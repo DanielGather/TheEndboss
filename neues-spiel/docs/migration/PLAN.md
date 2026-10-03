@@ -11,20 +11,21 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
   - *nicht portieren* = bewusst weggelassen (Begründung dabei, Gesamtliste unten).
 - **Arbeitsweise je Modul**: Tests zuerst portieren (rot sehen), dann implementieren (grün), `powershell -File tools/check.ps1` grün, Commit, Haken setzen. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp.
 - **Mit „Vorgabe" markierte Blöcke** sind der Auftragstext aus dem Projekt-Briefing, wörtlich übernommen. Alles unter „Befunde" stammt aus dem Lesen des Referenzcodes und ist meine Einschätzung, keine Vorgabe.
+- **Beschlüsse:** Alle 18 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Angepasst sind die Phasen 1, 4 und 8 sowie die Asset-Aufgaben in den Phasen 5, 7, 8 und 10; die Folgen für die Phasen 2 und 3 stehen dort im jeweils betroffenen Punkt. Abweichungen vom Referenzverhalten (Beschlüsse 4–15) stehen in `NOTES.md`.
 
 ## Übersicht
 
 | Phase | Titel | TS-Tests zu portieren | Status |
 |---|---|---|---|
 | 0 | Grundgerüst | – | erledigt |
-| 1 | Golden Samples (Stats) | 22 | offen |
+| 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | offen |
 | 2 | Domain-Basis | 56 | offen |
-| 3 | Idle-Engine | 74 (+ 1 neuer Simulationstest) | offen |
-| 4 | Raster, Schmiede, Spielstand | 137 (+ 10 offen, 26 nicht portiert) | offen |
+| 3 | Idle-Engine | 68 (6 entfallen, Beschluss 7; + 1 neuer Simulationstest) | offen |
+| 4 | Raster, Schmiede, Spielstand | 130 (7 entfallen, Beschluss 7; 36 nicht portiert; + neue `SaveData`-Tests) | offen |
 | 5 | Erste spielbare Scheibe | 5 (+ neuer Smoke-Test) | offen |
 | 6 | Restliche Idle-UI | 10 (teils ersetzt) | offen |
 | 7 | Boss-Arena | 39 | offen |
-| 8 | Dungeon | 135 (+ 3 Tilemap, falls Loader portiert) | offen |
+| 8 | Dungeon | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
 
@@ -48,23 +49,22 @@ Der Smoke-Test (`src/domain/smoke_tally.gd`, `tests/domain/test_smoke.gd`) kann 
 
 > **Vorgabe:** Phase 1 – Golden Samples (Stats). Quellen: stats.ts, character.config.ts, computeStats.ts, equipment.config.ts, validateEquipmentConfig.ts (+ Tests). Ergebnis: Outcome/Fehlercodes, Config-Resource, pure Domain-Funktion, typisierte Klasse statt Dictionary, Config-Test – alles dokumentiert in PATTERNS.md.
 
-Diese Phase legt die Muster fest, die alle späteren Phasen kopieren. `docs/migration/PATTERNS.md` entsteht hier.
+Diese Phase legt die Muster fest, die alle späteren Phasen kopieren. `docs/migration/PATTERNS.md` entsteht hier. Test-Ordner (Beschluss 1): `tests/config/`, `tests/ui/` und `tests/features/` spiegeln `src/config`, `src/ui` und `src/features`; ein Ordner wird mit dem ersten Test darin angelegt.
 
 - [ ] **Outcome + Fehlercodes** — neu (Regel 6) → `src/domain/outcome.gd`, `src/domain/error_codes.gd`, `tests/domain/test_outcome.gd` — *neu, Grundlage für alle Phasen*
 - [ ] **Charakterwerte (Definition)** — `features/character/model/stats.ts` (`StatKey`, `STAT_DEFS`, `formatStatValue`) → `src/domain/stats.gd` (Enum `StatKey`, Definitionen, `format_stat_value`) — *portieren*
-- [ ] **Basiswerte und Grenzen** — `features/character/config/character.config.ts` (`STAT_RANGES`) → `src/config/character_config.gd` + `.tres`, `tests/config/test_character_config.gd` (lädt `.tres`, ruft `validate()`) — *portieren*
+- [ ] **Basiswerte und Grenzen** — `features/character/config/character.config.ts` (`STAT_RANGES`) → `src/config/character_config.gd` + `.tres` mit `StatRange` (`min_value`, `max_value`; `max_value = INF` heißt „kein Cap", kein `has_max`; Beschluss 2), `tests/config/test_character_config.gd` (lädt `.tres`, ruft `validate()`) — *portieren*
 - [ ] **Statistik-Berechnung** — `features/character/model/computeStats.ts` (+ `computeStats.test.ts`, 15 Tests) → `src/domain/stat_calculator.gd`, typisierte Klassen `StatBlock`, `ActiveItem`, `StatBreakdown`, `FinalStats` (kein untypisiertes Dictionary), `tests/domain/test_stat_calculator.gd` — *portieren*
-- [ ] **Ausrüstungs-Stats** — `features/character/config/equipment.config.ts` (+ `equipment.config.test.ts`, 3 Tests) → `src/config/equipment_stats.gd` + `.tres` (5 Kupferteile), Test — *portieren*
-- [ ] **Config-Validierung** — `features/character/config/validateEquipmentConfig.ts` (+ `validateEquipmentConfig.test.ts`, 4 Tests) → `validate() -> Array[String]` an der Config-Resource (Regel 4), Test — *portieren*; `validateEquipmentConfigInDev` (console.warn beim Start) entfällt, ersetzt durch Config-Test und `GameContent.validate()` in Phase 2
+- [ ] **Ausrüstungs-Stats** — `features/character/config/equipment.config.ts` (+ `equipment.config.test.ts`, 3 Tests) → Pflichtfeld `stats` (typisierter Stat-Satz) direkt am Ausrüstungs-Item statt einer eigenen `EQUIPMENT_ITEM_DEFS`-Liste (Beschluss 3). Phase 1 baut die Stats-Klasse und lässt die 3 Tests mit Fixtures laufen; die fünf Kupferteile als `.tres` entstehen mit den Items in Phase 2 — *portieren*
 
 ### Befunde
 
 - `legacyIds` an `EquipmentItemDef` (und `saveItemIdRenames`) nicht portieren (Regel 11).
 - `percentBonus` hat im Referenzcode keine Quelle und ist immer 0. Das Feld bleibt trotzdem in `StatBreakdown`, weil `StatRow` generisch dafür gebaut ist. 1:1 übernehmen.
-- `StatRange.max` ist optional („kein Cap", z. B. Leben, Schaden). Regel 4 erlaubt `null` nur für „fachlich nichts". Muster für `PATTERNS.md` festlegen, z. B. `has_max: bool` oder `max_value = INF`.
+- `StatRange.max` ist im Referenzprojekt optional („kein Cap", z. B. Leben, Schaden). **Entschieden (Beschluss 2):** `max_value = INF` bedeutet „kein Cap", kein `has_max` und kein `null` (Regel 4). Das Muster kommt in `PATTERNS.md`.
 - `formatStatValue` rundet mit `Math.round((value + Number.EPSILON) * 100) / 100`. `Math.round` rundet bei .5 immer auf, `roundf` weg von null. Für positive Werte gleich, den `+EPSILON`-Trick aber mit übernehmen (der Kommentar nennt 1,005 und 0,25 als Anlass).
-- **Abhängigkeit auf Phase 2:** In `validateEquipmentConfig.test.ts` brauchen zwei von vier Tests die echte Item-Config (`ITEM_DEFS`). Phase 1 testet die Funktion mit Fixtures (sie nimmt `items` bereits als Parameter), die beiden anderen Tests ziehen in Phase 2 nach.
-- **Design-Frage:** Bekommt die Ausrüstung in Phase 2 das Pflichtfeld `stats` direkt am Item, wird der Teil der Validierung „ID existiert in ITEM_DEFS / Typ passt" strukturell unmöglich (Regel 4) und entfällt. Übrig bleibt die Prüfung auf doppelte IDs.
+- **Keine Abhängigkeit auf Phase 2 mehr:** Zwei der vier Tests von `validateEquipmentConfig.test.ts` brauchten die echte Item-Config. Mit Beschluss 3 entfallen alle vier Tests (siehe nächster Punkt).
+- **Entschieden (Beschluss 3):** Die Ausrüstung bekommt das Pflichtfeld `stats` direkt am Item. „ID existiert in `ITEM_DEFS`", „Typ passt" und „jedes Ausrüstungs-Item hat Stats" sind damit strukturell unmöglich (Regel 4). `validateEquipmentConfig.ts` (4 Tests) und `validateEquipmentConfigInDev` (console.warn beim Start) werden nicht portiert, Phase 1 hat 18 statt 22 Tests. Übrig bleibt die Prüfung auf doppelte IDs, sie liegt in `GameContent.validate()` (Phase 2).
 - `equipment.config.ts` importiert `BOSS_LOOT_EQUIPMENT_STATS_DEFS`. Phase 1 deckt nur die fünf Kupferteile ab, die Boss-Beute-Stats kommen mit Phase 4.
 - `characterStore.ts` (React-Selector) und `shared/types/characterStatValues.ts` (strukturelle Kopie von `StatKey` wegen der TS-Importregel) entfallen: *ersetzen* durch `GameState.get_final_stats()` (Phase 5) und den einen `StatBlock`.
 
@@ -80,7 +80,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 - [ ] **Leveling** — `leveling.ts` (+ `leveling.test.ts`, 6 Tests) → `src/domain/level_curve.gd`, Test — *portieren* (`LevelCurve`, `build_formula_curve`, `build_table_curve`, `apply_xp`, `xp_progress_fraction`)
 - [ ] **Level-Kurven je Skill** — `skillLevelCurves.ts` → `src/domain/skill_level_curves.gd` oder Methode an `GameContent` — *portieren*
 - [ ] **Berechtigung** — `eligibility.ts` (+ `eligibility.test.ts`, 4 Tests) → `src/domain/eligibility.gd`, Test — *portieren*; `RecipeBlockerCode` wird Teil von `ErrorCodes` (`RECIPE_LEVEL_TOO_LOW`, `RECIPE_MISSING_MATERIALS`)
-- [ ] **Items** — `items.config.ts` (+ `items.config.test.ts`, 6 Tests) → `src/config/item_def.gd` (Basis), `StackableItemDef`, `GridEquipmentItemDef` mit Pflichtfeld `shape`, `src/config/items/*.tres` (12 Ressourcen + 5 Ausrüstungsteile), Config-Test — *portieren*
+- [ ] **Items** — `items.config.ts` (+ `items.config.test.ts`, 6 Tests) → `src/config/item_def.gd` (Basis), `StackableItemDef`, `GridEquipmentItemDef` mit Pflichtfeldern `shape` und `stats` (Beschluss 3), `src/config/items/*.tres` (12 Ressourcen + 5 Ausrüstungsteile), Config-Test — *portieren*
 - [ ] **Inventar-Kategorien** — `inventoryCategories.ts` → `src/domain/inventory_category.gd` — *portieren* (`INVENTORY_SLOT_CAP = 16`)
 - [ ] **Mengen-Inventar** — `inventoryStock.ts` (+ `inventoryStock.test.ts`, 10 Tests) → `src/domain/inventory_stock.gd`, Test — *portieren*
 - [ ] **Besitz-Zählung** — `ownedItems.ts` (+ `ownedItems.test.ts`, 4 Tests) → `src/domain/owned_items.gd`, Test — *portieren*
@@ -112,8 +112,8 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 - [ ] **Sammeln** — `gathering.ts` (+ `gathering.test.ts`, 7 Tests) → `src/domain/gathering.gd` (`resolve_gathering`), Test — *portieren*
 - [ ] **Herstellen mit Zeit** — `processing.ts` (+ `processing.test.ts`, 11 Tests) → `src/domain/processing.gd` (`resolve_processing`), Test — *portieren*
 - [ ] **Aktions-Modifikatoren** — `actionModifiers.ts` (+ `actionModifiers.test.ts`, 5 Tests) → `src/domain/action_modifiers.gd`, Test — *portieren*
-- [ ] **Talent-Regeln** — `woodcuttingTalents.ts`, `miningTalents.ts`, `sawmillTalents.ts` (je 11 Tests) → `src/domain/talent_rules.gd`, Tests — *portieren*, siehe Befund (ein Modul oder drei)
-- [ ] **Account-Stats** — `accountStats.ts` (+ `accountStats.test.ts`, 11 Tests) → `src/domain/account_stats.gd` (typisierte Klasse), Test — *portieren*; `findAccountStatsPatchViolation` siehe Befund
+- [ ] **Talent-Regeln** — `woodcuttingTalents.ts`, `miningTalents.ts`, `sawmillTalents.ts` (je 11 Tests) → `src/domain/talent_rules.gd`, die 33 Tests der drei Dateien parametrisiert — *portieren* (Beschluss 6, siehe Befund)
+- [ ] **Account-Stats** — `accountStats.ts` (+ `accountStats.test.ts`, 11 Tests, davon 6 für `findAccountStatsPatchViolation`) → `src/domain/account_stats.gd` (typisierte Klasse), Test mit den übrigen 5 — *portieren*; `findAccountStatsPatchViolation` entfällt samt Tests (Beschluss 7)
 - [ ] **Fortschritts-Engine** — `progressionEngine.ts` (+ `progressionEngine.test.ts`, 7 Tests) → `src/domain/progression_engine.gd` (`apply_tick(state, elapsed_ms, content) -> TickResult`), typisierte Klasse `ProgressionState`, Test — *portieren*
 - [ ] **Ereignisse** — `types/resolveActions.ts` (`ResolveEvent`) → `src/domain/resolve_event.gd` (Enum-Typ statt String) — *portieren*
 - [ ] **Simulationstest** — neu → `tests/domain/test_idle_simulation.gd` (1000 Ticks à 100 ms, Erwartung aus der Config nachgerechnet, nicht aus dem eigenen Code) — *neu*
@@ -122,7 +122,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 - **Talent-Module sind strukturelle Kopien:** `woodcuttingTalents.ts`, `miningTalents.ts` und `sawmillTalents.ts` unterscheiden sich nach Normalisierung nur im Config-Namen und in der Zeilenumbruch-Formatierung einer Zeile. Vorschlag: ein `talent_rules.gd`, das den Talentbaum aus der `SkillConfig` liest. Die 3 × 11 Tests bleiben als parametrisierte Fälle erhalten. Das ist eine bewusste Abweichung, also in `NOTES.md` vermerken.
 - **`ProgressionState` ist ein `Pick<CharacterSaveData, …>`** und hängt damit an den Spielstand-Typen aus Phase 4 (`storageGrid`, `accountStats`, `yieldProgress` …). Vorschlag: `ProgressionState` in Phase 3 als eigene typisierte Klasse anlegen, die `SaveData` in Phase 4 zusammensetzt. `GridItemEntry` siehe Phase 2.
-- **Server-Plausibilitätsprüfung:** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) existiert nur, damit `save-character` einen manipulierten Client abweist. Lokal ohne Server gibt es keinen Client, dem zu misstrauen wäre. Entscheidung: streichen und in `NOTES.md` begründen, oder als Plausibilitätsprüfung beim Laden behalten (dann die Codes 1:1).
+- **Server-Plausibilitätsprüfung entfällt (Beschluss 7):** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) existierte nur, damit `save-character` einen manipulierten Client abweist. Lokal gibt es keinen Client, dem zu misstrauen wäre. Die Struktur prüft stattdessen `SaveData.from_dict` beim Laden (Phase 4). Die vier Codes werden nicht übernommen.
 - **Zahlentyp-Fallen bei „Integer-Centi-Mathe 1:1":** JavaScript kennt nur `number`. In GDScript ist `int / int` eine Ganzzahldivision (mit Warnung `INTEGER_DIVISION`), `Math.floor` entspricht `floori`, `Math.round` rundet bei negativen .5-Werten anders als `roundi`. Alle Werte der Engine sind nichtnegativ, dort stimmen sie überein. In `PATTERNS.md` festhalten: Centi-Werte als `int`, Division bewusst über `floori()`.
 - `applyTick` gibt dieselbe Objekt-Referenz zurück, wenn nichts zu tun ist (`gameStore` prüft darauf: `result.state === input`). In Godot stattdessen ein explizites Flag im `TickResult` (z. B. `changed: bool`).
 - `Math.random`-Parameter (`random: () => number`) kommen in der Referenz überall vor. Regel 5: `RandomNumberGenerator` als Parameter. Gilt ab hier für alle Würfel-Funktionen.
@@ -137,21 +137,20 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 - [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (`GridCell`, `ItemShape`, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
-- [ ] **Item-Upgrade** — `itemUpgrade.ts` (+ `itemUpgrade.test.ts`, 24 Tests), `itemUpgrades.config.ts` (+ `itemUpgrades.config.test.ts`, 10 Tests) → `src/domain/item_upgrade.gd` (`plan_item_upgrade`, `apply_item_upgrade`), `src/config/item_upgrade_config.gd` + `.tres`, Tests — *portieren*; `findItemUpgradesPatchViolation` siehe Befund
+- [ ] **Item-Upgrade** — `itemUpgrade.ts` (+ `itemUpgrade.test.ts`, 24 Tests), `itemUpgrades.config.ts` (+ `itemUpgrades.config.test.ts`, 10 Tests) → `src/domain/item_upgrade.gd` (`plan_item_upgrade`, `apply_item_upgrade`), `src/config/item_upgrade_config.gd` + `.tres`, Tests — *portieren*; `findItemUpgradesPatchViolation` entfällt samt 7 Tests (Beschluss 7), es bleiben 17 + 10 Tests
 - [ ] **Schmiede-Herstellen** — `smithingCraft.ts` (+ `smithingCraft.test.ts`, 13 Tests) → `src/domain/smithing_craft.gd` (`plan_smithing_craft`, `apply_smithing_craft`), Test — *portieren*
 - [ ] **Schmiede-Rezepte** — `smithingRecipes.config.ts` (+ `smithingRecipes.config.test.ts`, 9 Tests) → `src/config/smithing_recipe_def.gd` + `.tres` (5 Rezepte), Config-Test — *portieren*
 - [ ] **Boss-Beute** — `bossLoot.ts` (+ `bossLoot.test.ts`, 19 Tests), `bossLoot.types.ts`, `boss-loot/warlock.loot.ts` → `src/config/boss_loot_table.gd`, `boss_loot_drop.gd`, `warlock_loot.tres`, `src/domain/boss_loot.gd` (`roll_boss_loot_offer` mit `RandomNumberGenerator`), Tests — *portieren*; `legacyIds` und `LEGACY_BOSS_LOOT_ITEM_IDS` *nicht portieren*
 - [ ] **Boss-Beute abholen** — `bossLootClaim.ts` (+ `bossLootClaim.test.ts`, 5 Tests) → `src/domain/boss_loot_claim.gd`, Test — *portieren* (Codes `BOSS_LOOT_UNKNOWN_BOSS`, `BOSS_LOOT_ITEM_NOT_DROPPABLE`, `BOSS_LOOT_NO_STORAGE_SPACE` 1:1)
 - [ ] **Dungeon-Beute buchen** — `dungeonLoot.ts` (+ `dungeonLoot.test.ts`, 8 Tests) → `src/domain/dungeon_loot.gd`, Test — *portieren*
-- [ ] **Spielstand** — `types/characterSave.ts` → `src/domain/save_data.gd` (`SaveData`, `schema_version` = 1 entspricht TS-Schema v5, `to_dict`/`from_dict`), Test — *portieren*; `migrateCharacterSaveData` und die V1–V4-Typen *nicht portieren*
+- [ ] **Spielstand** — `types/characterSave.ts` → `src/domain/save_data.gd` (`SaveData`, `schema_version` = 1 entspricht TS-Schema v5, `to_dict`/`from_dict`) mit `boss_records` (je `boss_id` eine typisierte Klasse mit `attempts` und `wins`, beide `int`; Beschluss 9, Abweichung vom TS-Schema v5), Test — *portieren*; `migrateCharacterSaveData` und die V1–V4-Typen *nicht portieren*. **Strukturprüfung (Beschluss 7):** `from_dict` prüft Typen, unbekannte Item-IDs, negative Mengen und unbekannte `schema_version` und liefert ein `Outcome` mit stabilen Fehlercodes (neu in `error_codes.gd`), je Ablehnungsfall ein Test — *neu*
 - [ ] **Persistenz-Adapter** — neu → `src/adapters/save_repository.gd` (abstrakte Basis), `src/adapters/local_file_save_repository.gd` (JSON in `user://`, `.tmp` dann umbenennen), `tests/adapters/…` — *ersetzen* (statt Supabase-`character_saves`)
-- [ ] **Lager-Abgleich (Client/Server)** — `storageGridSync.ts` (+ `storageGridSync.test.ts`, 10 Tests) — *voraussichtlich nicht portieren*, Entscheidung in dieser Phase, siehe Befund
 
 ### Befunde
 
-- **`storageGridSync` und `expectedRevision` sind reine Server-Mechanik.** `mergeCraftedItemsIntoStorage` verhindert, dass ein veralteter Client dem Server Ausrüstung unterschiebt, `reconcileStorageGrid` gleicht danach ab, `revision`/`SAVE_REVISION_CONFLICT` fangen zwei gleichzeitige Tabs ab. Mit einer lokalen Datei und einem einzigen Prozess entfällt das Problem. Vorschlag: streichen, in `NOTES.md` begründen (Vorgabe aus dem Briefing). Der Teil von `placeNewItems`, der neue Items an die gewünschte Stelle legt, braucht keinen Ersatz: `smithingCraft` und `bossLootClaim` nutzen `addItemToGrid`.
-- **Weitere Server-Plausibilitätsprüfungen:** `findItemUpgradesPatchViolation` (Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH`, `SAVE_ITEM_UPGRADE_DECREASED`) gehört in dieselbe Kategorie wie `findAccountStatsPatchViolation` (Phase 3). Beide gemeinsam entscheiden.
-- **Lücke im Spielstand-Schema v5:** `boss_attempts` und `boss_wins` (Profil, Account-Stats) stehen im Referenzprojekt **nicht** im Spielstand, sondern in der Server-Tabelle `boss_encounter_results` (`core/api/bossResults.ts`, Insert-only). Ein `SaveData` in der Form von v5 hat dafür keinen Platz. Entscheidung vor Phase 4: `SaveData` um Boss-Zähler erweitern (Abweichung von v5, `NOTES.md`) oder die Anzeige streichen.
+- **`storageGridSync`, `revision` und `expectedRevision` sind reine Server-Mechanik und entfallen (Beschluss 8).** `mergeCraftedItemsIntoStorage` verhindert, dass ein veralteter Client dem Server Ausrüstung unterschiebt, `reconcileStorageGrid` gleicht danach ab, `revision`/`SAVE_REVISION_CONFLICT` fangen zwei gleichzeitige Tabs ab. Mit einer lokalen Datei und einem einzigen Prozess entfällt das Problem, die 10 Tests von `storageGridSync.test.ts` werden nicht portiert. Der Teil von `placeNewItems`, der neue Items an die gewünschte Stelle legt, braucht keinen Ersatz: `smithingCraft` und `bossLootClaim` nutzen `addItemToGrid`.
+- **`findItemUpgradesPatchViolation` entfällt (Beschluss 7)**, wie `findAccountStatsPatchViolation` in Phase 3. Die Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH` und `SAVE_ITEM_UPGRADE_DECREASED` werden nicht übernommen, 7 Tests entfallen. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (siehe Punkt „Spielstand"). Die neuen Fehlercodes legt diese Phase in `error_codes.gd` an.
+- **Lücke im Spielstand-Schema v5, entschieden (Beschluss 9):** `boss_attempts` und `boss_wins` stehen im Referenzprojekt **nicht** im Spielstand, sondern in der Server-Tabelle `boss_encounter_results` (`core/api/bossResults.ts`, Insert-only). `SaveData` bekommt deshalb `boss_records`: je `boss_id` eine typisierte Klasse mit `attempts` und `wins` (`int`). Profil und Account-Stats summieren daraus. Abweichung vom TS-Schema v5, in `NOTES.md`.
 - `GameContent` aus Phase 2 enthält ab hier auch die Boss-Items als Ausrüstungs-Ressourcen mit Stats (ersetzt `BOSS_LOOT_ITEM_DEFS` und `BOSS_LOOT_EQUIPMENT_STATS_DEFS`). Danach Phase-1/2-Tests zu „jedes Ausrüstungs-Item hat Stats" und „jedes Ausrüstungs-Item hat einen Upgrade-Eintrag" (`validateItemUpgradesConfig`) auf den vollen Bestand laufen lassen.
 - **Plan/Apply-Muster ist schon da:** `planSmithingCraft`/`applySmithingCraft`, `planItemUpgrade`/`applyItemUpgrade`, `planBossLootClaim`, `planGridMove`. Die Ergebnis-Union (`{ ok: true, … } | { ok: false, code }`) wird zu `Outcome` plus einer typisierten Plan-Klasse (Regel 4/5/6). Muster in `PATTERNS.md` aus Phase 1 kopieren.
 - Der Kommentar „Bewusst ohne Laufzeit-Import von items.config.ts" in `bossLoot.ts`/`bossLootClaim.ts` ist ein TS-Zyklus-Workaround. Entfällt (siehe Phase 2).
@@ -175,6 +174,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 - [ ] **Holzfäller-Panel** — `features/gathering-woodcutting/WoodcuttingPanel.tsx`, `WoodcuttingTalents.tsx` → `src/features/woodcutting/woodcutting_panel.tscn` + Skript, Tab „Talente" — *ersetzen*
 - [ ] **Loot-Panel** — `app/LootPanel.tsx` → `src/features/loot/loot_panel.tscn` (16 Slots, „n / 16 belegt") — *ersetzen*
 - [ ] **Assets** — `public/assets/items/` (4 PNGs: `copper_ore`, `iron_ore`, `copper_ingot`, `iron_ingot`) → `assets/items/` — *kopieren, sonst nichts*
+- [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/items/` — *neu*
 - [ ] **Smoke-Test** — neu → `tests/features/test_main_smoke.gd`: Hauptszene instanziieren, Ticks simulieren, Holzfäller-Aktion läuft und bringt Holz und XP — *neu*
 
 ### Befunde
@@ -241,6 +241,7 @@ Quellen liegen unter `game/` (Arena, Angriffe, Bosse), `features/player/` und `f
 - [ ] **Beute-Auswahl** — `BossLootChoice.tsx` (+ `BossLootChoice.test.ts`, 4 Tests), `useBossLootOffer.ts`, `BossMinigamePanel.tsx` → `src/features/boss_arena/boss_loot_choice.tscn`, Zustand `BossLootOffer` (`choosing`/`claiming`/`failed`/`claimed`) — *ersetzen*; die vier Tests prüfen HTML-Markup und werden zu Szenen- oder Zustands-Tests
 - [ ] **Account-Stats-Anbindung** — `BossMinigamePanel.handleEncounterEnd` (`reportBossEncounterResult`, `recordCombatTotals`) → `GameState.record_combat_totals` und lokale Boss-Zähler — *ersetzen*, siehe Lücke in Phase 4
 - [ ] **Assets** — `public/assets/bosses/` (5 PNGs), `public/assets/player/wizard/` (5 PNGs) → `assets/` — *kopieren*
+- [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/bosses/` und `assets/player/wizard/` — *neu*
 
 ### Befunde
 
@@ -262,7 +263,9 @@ Quellen liegen unter `game/` (Arena, Angriffe, Bosse), `features/player/` und `f
 
 Quellen liegen unter `features/dungeon/`.
 
-### 8a – Modell und Config (135 Tests)
+**Beschlüsse 14 und 15:** 8a hat 10 statt 11 Testdateien (`direction.ts` entfällt), die Testzahl sinkt um 15 auf 120. 8c ist ohne Tilemap, der Dungeon-Hintergrund ist eine einfarbige Fläche. Die Vorgabe oben ist wörtlich übernommen und nennt noch 11 Testdateien und die Tilemap-Frage.
+
+### 8a – Modell und Config (120 Tests)
 
 - [ ] **Fähigkeits-Typen** — `model/abilityTypes.ts`, `abilityUpgradeTypes.ts` → `src/config/dungeon/ability_def.gd`, `ability_upgrade_effect.gd` als Resource-Hierarchie je Effekt-Art (12 Varianten, Regel 4) — *portieren*
 - [ ] **Effektive Fähigkeits-Werte** — `model/computeEffectiveAbilityStats.ts` (+ Test, 33) → `src/domain/dungeon/ability_stats.gd`, Test — *portieren*
@@ -272,11 +275,10 @@ Quellen liegen unter `features/dungeon/`.
 - [ ] **Zielwahl** — `model/targeting.ts` (+ Test, 10) → `src/domain/dungeon/targeting.gd`, Test — *portieren*
 - [ ] **Level-Up-Auswahl** — `model/selectLevelUpChoices.ts` (+ Test, 16) → `src/domain/dungeon/level_up_choices.gd`, Test — *portieren*
 - [ ] **Gegner-Drops** — `model/rollEnemyDrops.ts` (+ Test, 8) → `src/domain/dungeon/enemy_drops.gd`, Test — *portieren*
-- [ ] **Blickrichtung (8 Sektoren)** — `model/direction.ts` (+ Test, 15) → `src/domain/dungeon/direction.gd`, Test — *portieren oder streichen*, siehe Befund
 - [ ] **Gegner-Typen** — `model/enemyTypes.ts` → `src/config/dungeon/enemy_def.gd` mit Unterklassen je Archetyp (`MeleeEnemyDef`, `RangedEnemyDef`, `MageEnemyDef`) statt optionaler Felder (Regel 4) — *portieren*
-- [ ] **Dungeon-Config** — `config/dungeon.config.ts` (10 Wellen à 30 s, `defeatAllEnemies`, Welt 3000×1688, Leveling, Loot) → `src/config/dungeon/dungeon_config.gd` + `.tres` — *portieren*
+- [ ] **Dungeon-Config** — `config/dungeon.config.ts` (10 Wellen à 30 s, `defeatAllEnemies`, Welt 3000×1688, Leveling, Loot) → `src/config/dungeon/dungeon_config.gd` + `.tres`, dazu `backgroundColor` (0x3a3a3a) aus `dungeon-tilemap.config.ts` (Beschluss 15) — *portieren*
 - [ ] **Fähigkeiten und Upgrades (Werte)** — `config/dungeon-abilities.config.ts` (+ Test, 2), `dungeon-ability-upgrades.config.ts`, `firewave.config.ts`, `flamecloak.config.ts`, `meteorshower.config.ts` → Resources + `.tres`, Config-Tests — *portieren*; Kopplung an `STAT_RANGES.attackDamage.default` beibehalten (Regel 9, der Test sichert das)
-- [ ] **Gegner und Sprites (Werte)** — `config/dungeon-enemies.config.ts` (+ Test, 9, `validateEnemyDrops`), `skeleton-melee.config.ts`, `skeleton-archer.config.ts`, `ghostfire.config.ts`, `dungeon-sprites.config.ts` (`DUNGEON_ANIMATED_SPRITE_DEFS`) → Resources + `.tres` — *portieren*
+- [ ] **Gegner und Sprites (Werte)** — `config/dungeon-enemies.config.ts` (+ Test, 9, `validateEnemyDrops`), `skeleton-melee.config.ts`, `skeleton-archer.config.ts`, `ghostfire.config.ts`, `dungeon-sprites.config.ts` (nur `DUNGEON_ANIMATED_SPRITE_DEFS`; `DUNGEON_SPRITE_DEFS` entfällt, Beschluss 14) → Resources + `.tres` — *portieren*
 - [ ] **Dev-Schalter** — `config/dungeon-dev.config.ts` (`disabledAbilityIds`, `startingXp`) → nur wirksam mit `OS.is_debug_build()` — *portieren*
 
 ### 8b – Engine und Controller
@@ -285,20 +287,21 @@ Quellen liegen unter `features/dungeon/`.
 - [ ] **Gegner** — `engine/EnemyController.ts` (65 KB), `animatedEnemySprite.visuals.ts`, `arrowProjectile.visuals.ts`, `ghostfireBeam.visuals.ts` → Gegner-Szenen je Archetyp, Entscheidungen (Abstand, Telegraph, Laser-Treffer-Intervall, Kollisionsauflösung) in `domain/` — *ersetzen (Darstellung) + portieren (Logik)*
 - [ ] **Fähigkeiten** — `engine/AbilityController.ts`, `FirewaveController.ts`, `FlameCloakController.ts`, `MeteorShowerController.ts` → Szenen/Skripte unter `src/features/dungeon/abilities/` — *ersetzen*
 - [ ] **EXP-Orbs und Item-Drops** — `engine/ExpOrbController.ts`, `ItemDropController.ts` → Szenen — *ersetzen*
-- [ ] **Platzhalter und alte Sprites** — `engine/enemyPlaceholder.visuals.ts` (Strichmensch-Fallback), `enemySprite.visuals.ts` (8-Richtungs-Sprites) — *nicht portieren*, siehe Befund
+- [ ] **Platzhalter und alte Sprites** — `engine/enemyPlaceholder.visuals.ts` (Strichmensch-Fallback), `enemySprite.visuals.ts` (8-Richtungs-Sprites), `model/direction.ts` (+ `direction.test.ts`, 15 Tests), `DUNGEON_SPRITE_DEFS` — *nicht portieren* (Beschluss 14, ungenutzt), siehe Befund
 - [ ] **Assets** — `public/assets/enemies/` (3 Ordner, 11 PNGs), `exp_orb/` (2), `sprites/Arrow01(32x32).png` → `assets/` — *kopieren*
+- [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/enemies/skeleton_melee`, `assets/enemies/skeleton_archer`, `assets/enemies/ghostfire_mage`, `assets/exp_orb/` und `assets/sprites/Arrow01(32x32).png` — *neu*
 
-### 8c – UI, HUD, Level-Up-Overlay, Tilemap
+### 8c – UI, HUD, Level-Up-Overlay (ohne Tilemap)
 
 - [ ] **Dungeon-UI** — `ui/DungeonScreen.tsx`, `DungeonStartScreen.tsx`, `DungeonHud.tsx`, `DungeonResultScreen.tsx`, `LevelUpOverlay.tsx` → `src/features/dungeon/ui/` (Level-Up-Overlay mit `PROCESS_MODE_WHEN_PAUSED`) — *ersetzen*
 - [ ] **Laufzeit-Zustand** — `store/dungeonRunSlice.ts` → Run-Zustand mit typisierten Signalen (`idle`/`running`/`levelUp`/`result`), kein Autoload — *ersetzen*
-- [ ] **Tilemap** — `config/dungeon-tilemap.config.ts`, `shared/tilemap/*` (`loadTiledMap`, `createTilemapView`, `bakeTileLayers`, `gid` + Test, 3), `public/assets/tilemap/` (`dungeon_arena.tmj`, 3 Tilesets, 61 Objekt-PNGs), `tools/generate-arena-map.mjs`, `objects-catalog.json` — *Entscheidung ausstehend, vor einem Addon fragen*, siehe Befund
+- [ ] **Dungeon-Hintergrund** — `engine/DungeonWorld.ts` (zeichnet die Hintergrundfläche mit `backgroundColor`) → einfarbige Fläche in der Dungeon-Szene (Welt 3000×1688), Farbe aus `DungeonConfig`, keine Tilemap — *ersetzen* (Beschluss 15)
 
 ### Befunde
 
-- **Tilemap im Referenzprojekt per Default aus:** `DUNGEON_TILEMAP_CONFIG.enabled` steht auf `false` (leere Map in `backgroundColor`). Die Map existiert (75×42 Kacheln à 16 px, Faktor 2, y-Sortierung der Deko), wird aber standardmäßig nicht gezeichnet. Optionen für Godot: (a) Tiled-Import-Addon, (b) Neuaufbau mit `TileMapLayer` und Szenen für die Deko, (c) einmaliger Konverter. **Ein Addon wird nicht ohne Rückfrage eingebunden** (Vorgabe). `generate-arena-map.mjs` ist ein Node-Skript und müsste für (b) oder (c) in GDScript neu entstehen oder die `.tmj` als Quelle behalten.
-- **`direction.ts` ist derzeit toter Code:** `DUNGEON_SPRITE_DEFS` hat nur den Eintrag `goblin` (8 Richtungs-PNGs unter `/assets/enemies/goblin/`), dieser Ordner existiert in `public/assets/enemies/` nicht mehr, und kein Gegner in `dungeon-enemies.config.ts` setzt `spriteId` (alle drei nutzen `animatedSpriteId`, gespiegelt statt 8 Richtungen). Trotzdem zählt das Briefing „11 Testdateien in dungeon/model" `direction.test.ts` mit. Vorschlag: nur portieren, wenn ein Gegner die 8-Richtungs-Schiene braucht, sonst streichen und in `NOTES.md` begründen, dabei die Zahl 11 → 10 vermerken.
-- `docs/reference/asset-lizenzen.md` listet noch die Goblin-Sprites (Pfad existiert nicht mehr). Beim Anlegen der Lizenztabelle in Phase 10 berücksichtigen.
+- **Tilemap zurückgestellt (Beschluss 15):** Im Referenzprojekt steht `DUNGEON_TILEMAP_CONFIG.enabled` auf `false` (leere Map in `backgroundColor`), die Map (75×42 Kacheln à 16 px, Faktor 2, y-Sortierung der Deko) wird standardmäßig nicht gezeichnet. Nicht Teil von Phase 8, nicht portiert und nicht kopiert: `config/dungeon-tilemap.config.ts` (bis auf `backgroundColor`), `shared/tilemap/*` (`loadTiledMap`, `createTilemapView`, `bakeTileLayers`, `gid` + 3 Tests), `public/assets/tilemap/` (`dungeon_arena.tmj`, 3 Tilesets, 61 Objekt-PNGs), `tools/generate-arena-map.mjs`, `objects-catalog.json`. Neubewertung frühestens nach Phase 9; ein Tiled-Import-Addon wird nicht ohne Rückfrage eingebunden.
+- **`direction.ts`, `enemySprite.visuals.ts` und `DUNGEON_SPRITE_DEFS` entfallen (Beschluss 14):** `DUNGEON_SPRITE_DEFS` hat nur den Eintrag `goblin` (8 Richtungs-PNGs unter `/assets/enemies/goblin/`), dieser Ordner existiert in `public/assets/enemies/` nicht mehr, und kein Gegner in `dungeon-enemies.config.ts` setzt `spriteId` (alle drei nutzen `animatedSpriteId`, gespiegelt statt 8 Richtungen). Das Briefing zählte `direction.test.ts` bei den „11 Testdateien in dungeon/model" mit. Es sind jetzt 10, die Testzahl von 8a sinkt um 15 (135 → 120).
+- `docs/reference/asset-lizenzen.md` listet noch die Goblin-Sprites (Pfad existiert nicht mehr). Die neue `docs/asset-lizenzen.md` führt nur, was tatsächlich in `assets/` liegt; Goblin und `player_sheet.png` kommen dort nicht vor.
 - Gegner-IDs sind historisch benannt: Wellen und Config nutzen `goblin_ranged` und `cultist_mage`, die Sprites heißen `skeleton_archer` und `ghostfire`. Die Zuordnung steht in `animatedSpriteId`. IDs 1:1 übernehmen, damit Config und Tests deckungsgleich bleiben.
 - `EnemyDef` hat archetypspezifische optionale Felder (`contactDamage?`, `arrowDamage?`, `laserDamage?` …). Genau das nennt Regel 4 als Anti-Muster: je Archetyp eine eigene Resource-Klasse mit Pflichtfeldern.
 - `AbilityUpgradeEffect` ist eine Union aus 12 Varianten. Ebenfalls Regel 4: Basisklasse plus eine Unterklasse je Effekt, `apply` ohne `type`-String-Vergleich.
@@ -348,13 +351,13 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 - [ ] **Einstellungen** — `Settings`-Autoload (Effekt-Qualität, Screen-Shake, Schadenszahlen, Vollbild) mit eigener Datei in `user://` über einen Adapter — *ersetzen* (statt `localStorage`)
 - [ ] **Windows-Export-Preset** — `export_presets.cfg` (bleibt versioniert, `export_credentials.cfg` ist ignoriert) — *neu*
 - [ ] **GodotSteam-Machbarkeit** — Audit S7 (`PlatformServices` fehlt) → Prüfbericht: Version für Godot 4.7, GDExtension oder Modul-Build, Aufwand; Schnittstelle in `src/adapters/` — *prüfen, nicht einbauen*
-- [ ] **Asset-Lizenzen** — Audit S9, `docs/reference/asset-lizenzen.md` → `docs/asset-lizenzen.md`, Tabelle je tatsächlich kopiertem Asset — *neu, braucht Angaben von dir*
+- [ ] **Asset-Lizenzen** — Audit S9, `docs/asset-lizenzen.md` (seit Phase 0 angelegt, seit Phase 5 je kopiertem Ordner eine Zeile) → alle Zeilen vor dem Export auf geklärt bringen — *braucht Angaben von dir*
 - [ ] **Entscheidung Supabase-Adapter** — `core/supabase/client.ts`, `core/auth/*`, `core/api/*`, `features/auth/*` — *Entscheidung*: lokal bleiben (nichts tun) oder eine `SaveRepository`-Implementierung gegen Supabase bauen
 
 ### Befunde
 
 - **Das Audit ist älter als der Referenzstand.** Es nennt serverseitigen Offline-Fortschritt (`resolve-actions`, `maxActiveGapMs`), normalisierte Tabellen statt JSON und einen Pflicht-Login als offene Konflikte. Der heutige Referenzcode hat bereits den lokalen Tick-Loop mit Delta-Cap (`gameConfig.maxTickDeltaMs`) und einen Ein-Block-Spielstand (`CharacterSaveData`, Schema v5). Als Quelle für offene Fragen taugt vor allem: S7, S9, S11–S15.
-- **Asset-Lizenzen sind ungeklärt.** `docs/reference/asset-lizenzen.md` sagt je Zeile „Quelle zu prüfen". Das Briefing sieht Lizenzen erst in dieser Phase, die Assets werden aber schon ab Phase 5 kopiert. Vorschlag: bei jedem Kopieren eine Zeile in `docs/asset-lizenzen.md` anlegen, Status „ungeklärt", und vor dem Export klären. Die Quellen kenne nur du.
+- **Asset-Lizenzen sind ungeklärt.** `docs/reference/asset-lizenzen.md` sagt je Zeile „Quelle zu prüfen". Entschieden (Beschluss 17): Bei jedem Kopieren von Assets (Phase 5, 7, 8) kommt pro Ordner eine Zeile in `docs/asset-lizenzen.md`, Status „ungeklärt"; geklärt wird vor dem Export. Die Quellen kennt nur Daniel.
 - **S13 Eingabe-Abstraktion** (Rebind-UI) und **S15** (`maxTickDeltaMs` als eigener konfigurierbarer Wert) sind mit Regel 3 und `GameConfig` bereits abgedeckt. Nur ein Rebind-UI fehlt, falls gewünscht.
 - **S11 Auflösung:** Stretch `canvas_items` mit Aspect `keep` ist in `project.godot` gesetzt. Die `devicePixelRatio`-Frage des Audits entfällt in Godot.
 
@@ -367,36 +370,38 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 | Auth und Server | `features/auth/*`, `core/auth/*`, `core/supabase/*`, `core/api/auth.ts`, `characters.ts`, `errors.ts`, `items.ts`, `recipes.ts`, `gatheringNodes.ts`, `talents.ts`, `gridMove.ts`, `bossLoot.ts`, `bossResults.ts`, `accountStats.ts`; Ordner `supabase/` | Kein Login, kein Server (Regel 11); `GameContent` ersetzt die Inhalts-Abfragen |
 | Save-Migrationen | `saveMigrationV1ToV2` (9 Tests), `V2ToV3` (4), `V3ToV4` (4), `V4ToV5` (4) | Schema beginnt bei Version 1 |
 | Legacy-Item-IDs | `saveItemIdRenames` (5 Tests), `legacyIds`, `LEGACY_BOSS_LOOT_ITEM_IDS` | Keine alten Spielstände |
-| Server-Plausibilität | `findAccountStatsPatchViolation`, `findItemUpgradesPatchViolation` | *Vorschlag*, Entscheidung in Phase 3/4 |
-| Client/Server-Abgleich | `storageGridSync` (10 Tests), `revision`, `expectedRevision` | *Vorschlag*, Entscheidung in Phase 4 |
+| Server-Plausibilität | `findAccountStatsPatchViolation`, `findItemUpgradesPatchViolation` (13 Tests) | Beschluss 7: kein Client, dem zu misstrauen wäre; `SaveData.from_dict` prüft die Struktur beim Laden |
+| Client/Server-Abgleich | `storageGridSync` (10 Tests), `revision`, `expectedRevision` | Beschluss 8: Server-Mechanik, lokal ein Prozess und eine Datei |
 | Effects-Framework | `features/effects/core/*` (außer Werten) | Durch Engine-Mittel ersetzt (Phase 9) |
 | Alte Spieler-Sprite-Schiene und Dev-Szene | `PlayerSprite.ts`, `spriteSheet.ts`, `PlayerDevScene.ts`, `PlayerDevScreen.tsx`, `PlayerRowGridPreview.tsx`, `player_sheet.png`, `fireball.visuals.ts` | Boss-Kampf nutzt den Wizard |
 | Passwort-Reset und Abmelden | `PasswordResetFlow.tsx`, Teile von `ProfileScreen.tsx` | Kein Konto |
 | Web-Reste | `index.css` (→ Theme), React-Hooks (`useNow`, `useOwnedItems`, `useSkillActionPanel`), `main.tsx` | Ersetzt durch Szenen, Signale, `GameContent.validate()` |
-| Dungeon-Platzhalter | `enemyPlaceholder.visuals.ts`; `enemySprite.visuals.ts` und `direction.ts` nur, wenn ungenutzt | Siehe Phase 8 |
+| Dungeon-Platzhalter und tote Sprite-Schiene | `enemyPlaceholder.visuals.ts`, `enemySprite.visuals.ts`, `direction.ts` (15 Tests), `DUNGEON_SPRITE_DEFS` | Beschluss 14: ungenutzt, siehe Phase 8 |
+| Tilemap | `config/dungeon-tilemap.config.ts` (bis auf `backgroundColor`), `shared/tilemap/*` (3 Tests), `public/assets/tilemap/`, `tools/generate-arena-map.mjs`, `objects-catalog.json` | Beschluss 15: zurückgestellt, Neubewertung frühestens nach Phase 9 |
+| Kleinere Streichungen | `currentHp` (Beschluss 10), Tap-zum-Drehen für Touch (Beschluss 11), Bildschirm-Knopf „Feuerball werfen" (Beschluss 13) | Totes Feld bzw. Web-Rest, für Desktop entbehrlich |
 | Root-Dokumente | `PRD-auth-account-stats-v1.md`, `public/assets/sprites/fireball/PRD_Feuerball_Animation.md` | Nicht kopiert; bei Bedarf in der Referenz nachlesen |
 
 ## Offene Entscheidungen (Übersicht)
 
-Jede Entscheidung gehört in die genannte Phase, das Ergebnis in `NOTES.md`.
+**Status: alle 18 Punkte entschieden** (Phase 0 abgenommen). Bei Punkt 16 ist das Vorgehen entschieden, der Renderer selbst fällt in Phase 9. Die Beschlüsse 4–15 weichen vom Referenzverhalten ab und stehen als Einträge in `NOTES.md`.
 
-| # | Phase | Frage | Vorschlag |
-|---|---|---|---|
-| 1 | 1 | Ort der Config-Tests (`tests/config/`, `tests/features/`, `tests/ui/`) | Neue Test-Ordner, die `src/config`, `src/features`, `src/ui` spiegeln |
-| 2 | 1 | `StatRange.max` optional: `has_max` oder `INF`? | `PATTERNS.md` festlegen |
-| 3 | 1/2 | Ausrüstungs-Stats am Item (Pflichtfeld) oder eigene Resource? | Am Item; Validierung „ID/Typ passt" entfällt |
-| 4 | 2 | `actionSpeedMultiplier` (Referenz: 20) | Default 1, nur im Debug-Build wirksam |
-| 5 | 2 | Fünf Skill-Config-Klassen oder eine `SkillConfig`? | Eine Klasse mit optionalem Talentbaum |
-| 6 | 3 | Drei Talent-Module oder ein generisches? | Ein Modul, die 33 Tests parametrisiert |
-| 7 | 3/4 | Server-Plausibilitätsprüfungen (`find…PatchViolation`) | Streichen, in `NOTES.md` begründen |
-| 8 | 4 | `storageGridSync`, `revision` | Streichen (nur eine Datei, ein Prozess) |
-| 9 | 4 | Boss-Versuche und Siege im lokalen Spielstand? | `SaveData` um Zähler erweitern oder Anzeige streichen |
-| 10 | 5 | `currentHp` (totes Feld) in `SaveData`? | Weglassen |
-| 11 | 6 | Tap-zum-Drehen für Touch | Streichen |
-| 12 | 7 | Arena 1800×1013 im Fenster 1920×1080 | Zentrieren, Rand dunkel füllen |
-| 13 | 7 | Bildschirm-Knopf „Feuerball werfen" | Streichen |
-| 14 | 8 | `direction.ts` (+ 15 Tests, derzeit ungenutzt) | Nur bei Bedarf portieren, sonst streichen und die Zahl 11 → 10 vermerken |
-| 15 | 8 | Tilemap: Addon, Neuaufbau oder Konverter | **Vor jedem Addon fragen**; Default der Referenz ist „Tilemap aus" |
-| 16 | 9 | Renderer (`gl_compatibility` oder anderer) | Messen, dann entscheiden |
-| 17 | 10 | Asset-Lizenzen und -Quellen | Von dir, ab Phase 5 pro Asset eine Zeile |
-| 18 | 10 | Supabase-Adapter | Lokal bleiben |
+| # | Phase | Frage | Vorschlag | Entscheidung |
+|---|---|---|---|---|
+| 1 | 1 | Ort der Config-Tests (`tests/config/`, `tests/features/`, `tests/ui/`) | Neue Test-Ordner, die `src/config`, `src/features`, `src/ui` spiegeln | Config-Tests in `tests/config/`, UI-Tests in `tests/ui/`, Feature-Tests in `tests/features/` (spiegeln `src/`). `CLAUDE.md` nennt die Struktur entsprechend. |
+| 2 | 1 | `StatRange.max` optional: `has_max` oder `INF`? | `PATTERNS.md` festlegen | `StatRange` mit `min_value` und `max_value`; `max_value = INF` bedeutet „kein Cap" (kein `has_max`). |
+| 3 | 1/2 | Ausrüstungs-Stats am Item (Pflichtfeld) oder eigene Resource? | Am Item; Validierung „ID/Typ passt" entfällt | Ausrüstungs-Stats als Pflichtfeld `stats` direkt am Item; die Validierung „ID/Typ passt" entfällt. |
+| 4 | 2 | `actionSpeedMultiplier` (Referenz: 20) | Default 1, nur im Debug-Build wirksam | Dev-Multiplikator: Default 1.0, nur wirksam bei `OS.is_debug_build()`; der Referenzwert 20 wird nicht übernommen. |
+| 5 | 2 | Fünf Skill-Config-Klassen oder eine `SkillConfig`? | Eine Klasse mit optionalem Talentbaum | Eine Klasse `SkillConfig` mit optionalem Talentbaum. |
+| 6 | 3 | Drei Talent-Module oder ein generisches? | Ein Modul, die 33 Tests parametrisiert | Ein generisches `talent_rules.gd`; die 33 Tests der drei Talent-Dateien werden parametrisiert übernommen. |
+| 7 | 3/4 | Server-Plausibilitätsprüfungen (`find…PatchViolation`) | Streichen, in `NOTES.md` begründen | Die `find…PatchViolation`-Prüfungen (Account-Stats, Item-Upgrades) werden gestrichen. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Typen, unbekannte Item-IDs, negative Mengen, unbekannte `schema_version`) und liefert `Outcome` mit stabilen Fehlercodes. |
+| 8 | 4 | `storageGridSync`, `revision` | Streichen (nur eine Datei, ein Prozess) | `storageGridSync`, `revision`, `expectedRevision` werden gestrichen. |
+| 9 | 4 | Boss-Versuche und Siege im lokalen Spielstand? | `SaveData` um Zähler erweitern oder Anzeige streichen | `SaveData` bekommt `boss_records`: je `boss_id` eine typisierte Klasse mit `attempts` und `wins` (`int`). Profil und Account-Stats summieren daraus. Abweichung vom TS-Schema v5. |
+| 10 | 5 | `currentHp` (totes Feld) in `SaveData`? | Weglassen | `currentHp` wird weggelassen. |
+| 11 | 6 | Tap-zum-Drehen für Touch | Streichen | Tap-zum-Drehen (Touch) wird gestrichen. |
+| 12 | 7 | Arena 1800×1013 im Fenster 1920×1080 | Zentrieren, Rand dunkel füllen | Arena-Koordinaten bleiben 1:1; die Arena wird per `Camera2D`-Zoom ins Fenster eingepasst (1800×1013 ist 16:9 wie 1920×1080, praktisch ohne Rand). Das entspricht dem Fit-Verhalten von `arenaViewport.ts`. |
+| 13 | 7 | Bildschirm-Knopf „Feuerball werfen" | Streichen | Der Knopf wird gestrichen. Der Hinweistext im Boss-Panel wird korrekt geschrieben: Linksklick = Feuerball, Leertaste = Blink. |
+| 14 | 8 | `direction.ts` (+ 15 Tests, derzeit ungenutzt) | Nur bei Bedarf portieren, sonst streichen und die Zahl 11 → 10 vermerken | `direction.ts`, `enemySprite.visuals.ts` und `DUNGEON_SPRITE_DEFS` werden gestrichen (ungenutzt). Phase 8a hat 10 statt 11 Testdateien, die Testzahl sinkt um 15. |
+| 15 | 8 | Tilemap: Addon, Neuaufbau oder Konverter | **Vor jedem Addon fragen**; Default der Referenz ist „Tilemap aus" | Tilemap ist zurückgestellt und nicht Teil von Phase 8. Der Dungeon-Hintergrund ist eine einfarbige Fläche (`backgroundColor` aus der Config). Tilemap-Assets, `shared/tilemap`, `tools/generate-arena-map.mjs` und die 3 Tilemap-Tests werden nicht portiert und nicht kopiert. Neubewertung frühestens nach Phase 9; ein Addon nur nach Rückfrage. |
+| 16 | 9 | Renderer (`gl_compatibility` oder anderer) | Messen, dann entscheiden | Renderer: in Phase 9 mit Messung entscheiden. |
+| 17 | 10 | Asset-Lizenzen und -Quellen | Von dir, ab Phase 5 pro Asset eine Zeile | `docs/asset-lizenzen.md` (Ordner/Datei, Phase, Quelle, Lizenz, Status, zunächst „ungeklärt"). In den Phasen 5, 7 und 8 kommt beim Kopieren pro Ordner eine Zeile dazu. |
+| 18 | 10 | Supabase-Adapter | Lokal bleiben | Es gibt keinen Supabase-Adapter; das Projekt bleibt lokal. |

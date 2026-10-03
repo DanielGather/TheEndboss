@@ -13,7 +13,67 @@ Eintragsform:
 
 ## Abweichungen im Spielcode
 
-Noch keine. Die in `PLAN.md` als „Vorschlag" markierten Entscheidungen (Tabelle „Offene Entscheidungen") landen hier, sobald sie getroffen sind.
+Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entscheidungen" in `PLAN.md`). Umgesetzt wird jeweils in der genannten Phase.
+
+## Dev-Multiplikator (Phase 2, Beschluss 4)
+**Referenz:** `devToolsConfig.actionSpeedMultiplier` steht auf 20. Der Kommentar sagt, vor dem Release auf 1 zurücksetzen; das wird nicht automatisch erkannt.
+**Hier:** Default 1.0, nur wirksam bei `OS.is_debug_build()`. Der Referenzwert 20 wird nicht übernommen.
+**Warum:** Ein Release-Build kann so nie mit beschleunigten Aktionen ausgeliefert werden, das Zurücksetzen muss niemand mehr vergessen.
+
+## Skill-Config (Phase 2, Beschluss 5)
+**Referenz:** Fünf getrennte Config-Dateien (`woodcutting`, `mining`, `sawmill`, `smelting`, `smithing`) mit derselben Form (`maxLevel`, `xpPerLevel`; bei Holzfäller, Bergbau und Sägewerk zusätzlich `skillPoints` und `talents`).
+**Hier:** Eine Klasse `SkillConfig` mit optionalem Talentbaum, dazu fünf `.tres`. Smelting und Smithing haben keinen Talentbaum (`null` = fachlich „keiner"). Die Werte bleiben unverändert.
+**Warum:** Gleiche Form, deshalb genügen eine Klasse und ein Config-Test je Klasse (Regel 8) statt fünf Klassen.
+
+## Talent-Regeln (Phase 3, Beschluss 6)
+**Referenz:** Drei Module `woodcuttingTalents.ts`, `miningTalents.ts` und `sawmillTalents.ts` mit je 11 Tests.
+**Hier:** Ein generisches `talent_rules.gd`, das den Talentbaum aus der `SkillConfig` liest. Die 33 Tests laufen parametrisiert, je Skill 11 Fälle.
+**Warum:** Die drei Module sind nach Normalisierung strukturelle Kopien. Sie unterscheiden sich nur im Config-Namen und im Zeilenumbruch einer Zeile.
+
+## Plausibilitätsprüfungen und Strukturprüfung (Phase 3/4, Beschluss 7)
+**Referenz:** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) und `findItemUpgradesPatchViolation` (Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH`, `SAVE_ITEM_UPGRADE_DECREASED`) weisen im Server-Pfad (`save-character`) einen manipulierten Client ab.
+**Hier:** Beide Prüfungen entfallen samt ihrer Tests (6 und 7) und samt der acht Codes. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Typen, unbekannte Item-IDs, negative Mengen, unbekannte `schema_version`) und liefert ein `Outcome` mit stabilen Fehlercodes. Diese Codes sind neu und entstehen in Phase 4 in `error_codes.gd`.
+**Warum:** Lokal gibt es keinen Server und keinen Client, dem zu misstrauen wäre. Eine beschädigte oder von Hand bearbeitete Datei fängt die Strukturprüfung beim Laden ab.
+
+## Lager-Abgleich und Revision (Phase 4, Beschluss 8)
+**Referenz:** `storageGridSync.ts` (`mergeCraftedItemsIntoStorage`, `reconcileStorageGrid`, 10 Tests) sowie `revision` und `expectedRevision` (`SAVE_REVISION_CONFLICT`).
+**Hier:** Entfällt ersatzlos.
+**Warum:** Reine Server-Mechanik: Sie schützt vor einem veralteten Client und vor zwei gleichzeitigen Tabs. Mit einer lokalen Datei und einem einzigen Prozess gibt es das Problem nicht. `smithingCraft` und `bossLootClaim` legen neue Items über `addItemToGrid` ab.
+
+## Boss-Zähler im Spielstand (Phase 4, Beschluss 9)
+**Referenz:** Das Spielstand-Schema v5 hat keine Boss-Zähler. `boss_attempts` und `boss_wins` stehen in der Server-Tabelle `boss_encounter_results` (Insert-only, `core/api/bossResults.ts`).
+**Hier:** `SaveData` bekommt `boss_records`: je `boss_id` eine typisierte Klasse mit `attempts` und `wins` (`int`). Profil und Account-Stats summieren daraus. Das ist eine Abweichung vom TS-Schema v5.
+**Warum:** Ohne Server gibt es die Tabelle nicht, Profil und Account-Stats brauchen die Zähler aber.
+
+## currentHp (Phase 5, Beschluss 10)
+**Referenz:** `currentHp` steht im Spielstand, ist aber laut Referenz ein totes Feld („kein Schreiber seit Entfernung des Auto-Kampfs").
+**Hier:** Wird weggelassen.
+**Warum:** Niemand schreibt es mehr.
+
+## Tap-zum-Drehen (Phase 6, Beschluss 11)
+**Referenz:** Touch-Eingabe „Tap zum Drehen" (Schwelle `GRID_ROTATION_UI.clickMaxMovementPx`).
+**Hier:** Entfällt. Gedreht wird nur per Action `rotate_item`.
+**Warum:** Rest aus der Web-Zeit. Das Steam-Audit (`docs/reference/steam-readiness-audit.md`, Abschnitt 4.2) fand keinen Mobile-Code, nur diese Eingabe-Konvention; für Desktop ist sie entbehrlich.
+
+## Arena im Fenster (Phase 7, Beschluss 12)
+**Referenz:** `arenaViewport.ts` (`computeArenaViewport`, `screenToWorld`) passt die Arena (1800×1013) per Fit ins Fenster ein.
+**Hier:** Die Arena-Koordinaten bleiben 1:1, die Arena wird per `Camera2D`-Zoom ins Fenster eingepasst. 1800×1013 ist 16:9 wie 1920×1080, es bleibt praktisch kein Rand.
+**Warum:** Das entspricht dem Fit-Verhalten von `arenaViewport.ts` und braucht keinen eigenen Viewport-Code.
+
+## Feuerball-Knopf und Hinweistext (Phase 7, Beschluss 13)
+**Referenz:** `BossArenaScreen` hat einen Bildschirm-Knopf „Feuerball werfen" (`throwFireball()`). Der Hinweistext in `BossMinigamePanel` sagt „Linksklick oder Leertaste zum Werfen".
+**Hier:** Der Knopf entfällt. Der Hinweistext lautet korrekt: Linksklick = Feuerball, Leertaste = Blink.
+**Warum:** Im Code feuert nur der Linksklick (gehalten = Dauerfeuer), die Leertaste ist Blink. Der Knopf ist für Desktop-Steam entbehrlich.
+
+## Richtungs-Sprites im Dungeon (Phase 8, Beschluss 14)
+**Referenz:** `model/direction.ts` (8 Sektoren, `direction.test.ts` mit 15 Tests), `enemySprite.visuals.ts` und `DUNGEON_SPRITE_DEFS` (einziger Eintrag `goblin` mit 8 Richtungs-PNGs).
+**Hier:** Alle drei entfallen. Phase 8a hat 10 statt 11 Testdateien, die Testzahl sinkt um 15 (135 → 120).
+**Warum:** Ungenutzt. Der Ordner `public/assets/enemies/goblin/` existiert nicht mehr, und kein Gegner in `dungeon-enemies.config.ts` setzt `spriteId` (alle nutzen `animatedSpriteId`).
+
+## Tilemap (Phase 8, Beschluss 15)
+**Referenz:** `DUNGEON_TILEMAP_CONFIG` (Default `enabled: false`), `shared/tilemap/*` (3 Tests), `public/assets/tilemap/` (`dungeon_arena.tmj`, 3 Tilesets, 61 Objekt-PNGs), `tools/generate-arena-map.mjs`, `objects-catalog.json`.
+**Hier:** Zurückgestellt, nicht Teil von Phase 8. Der Dungeon-Hintergrund ist eine einfarbige Fläche, `backgroundColor` (0x3a3a3a) wandert in die `DungeonConfig`. Tilemap-Assets, `shared/tilemap`, `generate-arena-map.mjs` und die 3 Tilemap-Tests werden nicht portiert und nicht kopiert. Neubewertung frühestens nach Phase 9; ein Addon nur nach Rückfrage.
+**Warum:** Im Referenzprojekt ist die Tilemap per Default aus (leere Map in `backgroundColor`), die einfarbige Fläche entspricht also dem Default-Verhalten. Das spart Addon, Konverter oder Neuaufbau in der größten Phase.
 
 ## Werkzeug und Projekteinstellungen (Phase 0)
 
@@ -26,7 +86,7 @@ Das sind keine Abweichungen im Spielverhalten, aber Festlegungen und Eigenheiten
 - **Renderer `gl_compatibility`** für das reine 2D-Spiel (größte Hardware-Reichweite). In Phase 9 neu bewerten.
 - **Aus der alten `project.godot` nicht übernommen:** die 3D-Physik-Einstellung (Jolt) und der D3D12-Treiber. Beides ist für ein reines 2D-Spiel mit `gl_compatibility` ohne Wirkung. Das Icon (`icon.svg`) bleibt.
 - **`godot --path .` startet noch nicht.** Es gibt bis Phase 5 keine Hauptszene, Godot beendet sich mit „no main scene defined". Geprüft wird bis dahin mit `--import` und `tools/check.ps1`.
-- **Altbestand `scenes/` und `scripts/`:** `scenes/main.tscn` und `scripts/player.gd` stammen aus dem Vorgänger-Projekt „Neues Spiel" (ein Quadrat mit Pfeiltasten-Steuerung) und gehören nicht zur Zielstruktur. Sie sind nicht eingecheckt und nicht in `project.godot` eingebunden.
+- **Altbestand `scenes/` und `scripts/`:** `scenes/main.tscn` und `scripts/player.gd` stammten aus dem Vorgänger-Projekt „Neues Spiel" (ein Quadrat mit Pfeiltasten-Steuerung) und gehörten nicht zur Zielstruktur. Sie wurden nach der Abnahme von Phase 0 gelöscht, ebenso die unversionierten Asset-Kopien unter `assets/` (nur `.gitkeep` bleibt). Assets werden pro Phase kopiert, siehe `docs/asset-lizenzen.md`.
 
 ## Spielname (Phase 0)
 
