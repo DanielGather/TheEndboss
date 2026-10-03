@@ -41,7 +41,7 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
 - [x] **Smoke-Test** — `SmokeTally` + `tests/domain/test_smoke.gd`, drei Gegenproben (rot → Exit 1, untypisiert → Exit 2, frische `class_name` ohne Import → grün)
 - [x] **CLAUDE.md**, **docs/reference/** (Momentaufnahme von Steam-Audit und Asset-Lizenzen), **PLAN.md**, **NOTES.md**, **README.md**
 
-Der Smoke-Test (`src/domain/smoke_tally.gd`, `tests/domain/test_smoke.gd`) kann in Phase 1 entfernt werden, sobald echte Domain-Tests den Unterbau belegen.
+Der Smoke-Test (`src/domain/smoke_tally.gd`, `tests/domain/test_smoke.gd`) wurde in Phase 1 entfernt, nachdem echte Domain-Tests den Unterbau belegen.
 
 ---
 
