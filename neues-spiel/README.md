@@ -1,6 +1,6 @@
 # TheEndboss
 
-Neuimplementierung des TypeScript-Idle-Spiels TheIdle in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatibility).
+TheEndboss ist die Neuimplementierung des TypeScript-Idle-Spiels TheIdle in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatibility).
 
 Das TypeScript-Projekt unter `C:\Programmieren\Privat\TheIdle` ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests. Es wird hier nur gelesen. Regeln, Ordnerstruktur und Arbeitsweise stehen in [`CLAUDE.md`](CLAUDE.md), der Fahrplan in [`docs/migration/PLAN.md`](docs/migration/PLAN.md), bewusste Abweichungen in [`docs/migration/NOTES.md`](docs/migration/NOTES.md).
 
