@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SkillConfig" format=3 uid="uid://bvobegfl1gv5f"]
+
+[ext_resource type="Script" path="res://src/config/skill_config.gd" id="1_drj2r"]
+
+[resource]
+script = ExtResource("1_drj2r")
+xp_per_level = Array[int]([50, 131, 232, 348, 475, 614, 762, 918, 1083, 1255, 1435, 1621, 1813, 2011, 2215, 2425, 2639, 2859, 3084])
