@@ -1,0 +1,87 @@
+class_name StatCalculator
+extends RefCounted
+## Reine, seiteneffektfreie Berechnung der Endwerte (PRD_Charakter_Werte_Ausruestung Abschnitt 5).
+## Reihenfolge je Wert:
+## 1. summe = basis + Σ flat-Boni
+## 2. ergebnis = summe × (1 + Σ percent-Boni)
+## 3. ergebnis auf [min, max] aus der `CharacterConfig` begrenzen
+##
+## Die Configs kommen als Parameter (Regel 5), nichts wird gelesen oder verändert.
+
+
+## Die Basiswerte jedes Charakters: direkt die Defaults aus der `CharacterConfig`. Bewusst nicht im
+## Spielstand gespeichert - eine Änderung der Config wirkt so sofort für jeden Charakter, nicht
+## nur für neu angelegte. Liefert jedes Mal einen neuen Block.
+static func create_base_stats(character_config: CharacterConfig) -> StatBlock:
+	var base_stats := StatBlock.new()
+	for definition in Stats.get_definitions():
+		var default_value := character_config.get_range(definition.key).default_value
+		base_stats.set_value(definition.key, default_value)
+	return base_stats
+
+
+## Die Werte eines Items nach Upgrades: jeder einzelne Wert wächst um `bonus_percent` Prozent
+## (0 = unverändert). Eine einzige Stelle dafür (zusammen mit `_upgrade_factor`), damit
+## Charakterwerte und Item-Anzeige nie auseinanderlaufen.
+static func scale_item_stats(item_stats: StatBlock, bonus_percent: float) -> StatBlock:
+	var upgrade_factor := _upgrade_factor(bonus_percent)
+	var scaled_stats := StatBlock.new()
+	for definition in Stats.get_definitions():
+		scaled_stats.set_value(
+			definition.key, item_stats.get_value(definition.key) * upgrade_factor
+		)
+	return scaled_stats
+
+
+## `equipment_stats_by_item_id` ordnet jeder Ausrüstungs-ID ihre flachen Boni zu. Item-IDs ohne
+## Eintrag wirken nicht.
+static func compute_stats(
+	base_stats: StatBlock,
+	active_items: Array[ActiveItem],
+	equipment_stats_by_item_id: Dictionary[String, StatBlock],
+	character_config: CharacterConfig
+) -> FinalStats:
+	var final_stats := FinalStats.new()
+	for definition in Stats.get_definitions():
+		var breakdown := _compute_breakdown(
+			definition.key,
+			base_stats.get_value(definition.key),
+			active_items,
+			equipment_stats_by_item_id,
+			character_config.get_range(definition.key)
+		)
+		final_stats.set_breakdown(definition.key, breakdown)
+	return final_stats
+
+
+static func _compute_breakdown(
+	stat_key: Stats.StatKey,
+	base_value: float,
+	active_items: Array[ActiveItem],
+	equipment_stats_by_item_id: Dictionary[String, StatBlock],
+	stat_range: StatRange
+) -> StatBreakdown:
+	var flat_bonus := 0.0
+	# percent_bonus hat aktuell keine Quelle (Items geben nur flache Boni) und bleibt 0 - das Feld
+	# existiert weiterhin, weil StatBreakdown/StatRow generisch für spätere Bonus-Quellen (z. B.
+	# Buffs) ausgelegt sind (PRD Abschnitt 5).
+	var percent_bonus := 0.0
+
+	for active_item in active_items:
+		if not equipment_stats_by_item_id.has(active_item.item_id):
+			continue
+		var item_value := equipment_stats_by_item_id[active_item.item_id].get_value(stat_key)
+		flat_bonus += item_value * _upgrade_factor(active_item.upgrade_bonus_percent)
+
+	var total := _clamp_to_range((base_value + flat_bonus) * (1.0 + percent_bonus), stat_range)
+	return StatBreakdown.create(base_value, flat_bonus, percent_bonus, total)
+
+
+## Faktor eines Upgrade-Bonus: 0 % = 1.0, 15 % = 1.15.
+static func _upgrade_factor(bonus_percent: float) -> float:
+	return 1.0 + bonus_percent / 100.0
+
+
+## Erst die Untergrenze, dann die Obergrenze (wie in TheIdle). max_value = INF ist "kein Cap".
+static func _clamp_to_range(value: float, stat_range: StatRange) -> float:
+	return minf(maxf(value, stat_range.min_value), stat_range.max_value)
