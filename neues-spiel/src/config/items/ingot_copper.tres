@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3 uid="uid://bcgyx8emrgsgt"]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_prjhb"]
+
+[resource]
+script = ExtResource("1_prjhb")
+id = "ingot_copper"
+display_name = "Kupferbarren"
+icon_ref = "ingot-copper"

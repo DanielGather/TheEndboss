@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3 uid="uid://c2oc36y1cf42f"]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_w1hny"]
+
+[resource]
+script = ExtResource("1_w1hny")
+id = "ingot_iron"
+display_name = "Eisenbarren"
+icon_ref = "ingot-iron"

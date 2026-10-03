@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3 uid="uid://b0ru0kji3ndqs"]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_my70f"]
+
+[resource]
+script = ExtResource("1_my70f")
+id = "raw_ore_iron"
+display_name = "Eisenerz"
+icon_ref = "ore-iron"

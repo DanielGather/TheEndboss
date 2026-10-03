@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3 uid="uid://dloo1e4il82ue"]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_s8u7q"]
+
+[resource]
+script = ExtResource("1_s8u7q")
+id = "ingot_mithril"
+display_name = "Mithril-Barren"
+icon_ref = "ingot-mithril"

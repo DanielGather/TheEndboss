@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://bdhwavv0g21gv"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_ydhm8"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_3kahn"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_c8isx"]
+
+[sub_resource type="Resource" id="Resource_50dd7"]
+script = ExtResource("2_3kahn")
+rows = PackedStringArray("XX", "XX", "XX")
+
+[sub_resource type="Resource" id="Resource_6fkkc"]
+script = ExtResource("3_c8isx")
+max_hp = 15.0
+hp_regen = 0.1
+attack_damage = 0.1
+
+[resource]
+script = ExtResource("1_ydhm8")
+equipment_slot = 3
+shape = SubResource("Resource_50dd7")
+stats = SubResource("Resource_6fkkc")
+id = "copper_legs"
+display_name = "Kupferbeinschienen"
+icon_ref = "equip-legs"

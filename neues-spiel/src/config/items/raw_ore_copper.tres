@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3 uid="uid://bhe6yeh56rprs"]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_lcnvd"]
+
+[resource]
+script = ExtResource("1_lcnvd")
+id = "raw_ore_copper"
+display_name = "Kupfererz"
+icon_ref = "ore-copper"

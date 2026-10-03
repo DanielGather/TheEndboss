@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://ddqkdrqb2364u"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_fw6lt"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_6x2d3"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_8jnjc"]
+
+[sub_resource type="Resource" id="Resource_vl5nm"]
+script = ExtResource("2_6x2d3")
+rows = PackedStringArray("XX", "XX")
+
+[sub_resource type="Resource" id="Resource_7udqf"]
+script = ExtResource("3_8jnjc")
+max_hp = 5.0
+hp_regen = 0.05
+
+[resource]
+script = ExtResource("1_fw6lt")
+equipment_slot = 1
+shape = SubResource("Resource_vl5nm")
+stats = SubResource("Resource_7udqf")
+id = "iron_hat"
+display_name = "Kupferhut"
+icon_ref = "equip-head"
