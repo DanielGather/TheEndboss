@@ -51,7 +51,7 @@ Der Smoke-Test (`src/domain/smoke_tally.gd`, `tests/domain/test_smoke.gd`) kann 
 
 Diese Phase legt die Muster fest, die alle späteren Phasen kopieren. `docs/migration/PATTERNS.md` entsteht hier. Test-Ordner (Beschluss 1): `tests/config/`, `tests/ui/` und `tests/features/` spiegeln `src/config`, `src/ui` und `src/features`; ein Ordner wird mit dem ersten Test darin angelegt.
 
-- [ ] **Outcome + Fehlercodes** — neu (Regel 6) → `src/domain/outcome.gd`, `src/domain/error_codes.gd`, `tests/domain/test_outcome.gd` — *neu, Grundlage für alle Phasen*
+- [x] **Outcome + Fehlercodes** — neu (Regel 6) → `src/domain/outcome.gd`, `src/domain/error_codes.gd`, `tests/domain/test_outcome.gd` — *neu, Grundlage für alle Phasen*
 - [ ] **Charakterwerte (Definition)** — `features/character/model/stats.ts` (`StatKey`, `STAT_DEFS`, `formatStatValue`) → `src/domain/stats.gd` (Enum `StatKey`, Definitionen, `format_stat_value`) — *portieren*
 - [ ] **Basiswerte und Grenzen** — `features/character/config/character.config.ts` (`STAT_RANGES`) → `src/config/character_config.gd` + `.tres` mit `StatRange` (`min_value`, `max_value`; `max_value = INF` heißt „kein Cap", kein `has_max`; Beschluss 2), `tests/config/test_character_config.gd` (lädt `.tres`, ruft `validate()`) — *portieren*
 - [ ] **Statistik-Berechnung** — `features/character/model/computeStats.ts` (+ `computeStats.test.ts`, 15 Tests) → `src/domain/stat_calculator.gd`, typisierte Klassen `StatBlock`, `ActiveItem`, `StatBreakdown`, `FinalStats` (kein untypisiertes Dictionary), `tests/domain/test_stat_calculator.gd` — *portieren*

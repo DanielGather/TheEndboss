@@ -1,0 +1,34 @@
+extends GutTest
+
+const ERROR_CODES_SCRIPT_PATH: String = "res://src/domain/error_codes.gd"
+
+
+func _all_codes() -> Dictionary:
+	var error_codes_script := load(ERROR_CODES_SCRIPT_PATH) as GDScript
+	return error_codes_script.get_script_constant_map()
+
+
+func test_every_code_equals_its_constant_name() -> void:
+	var codes := _all_codes()
+
+	assert_gt(codes.size(), 0, "ErrorCodes enthält keine Codes")
+	for constant_name: String in codes:
+		assert_eq(
+			codes[constant_name],
+			constant_name,
+			"Code %s weicht von seinem Namen ab" % constant_name
+		)
+
+
+func test_every_code_is_upper_snake_case() -> void:
+	var upper_snake_pattern := RegEx.create_from_string("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$")
+
+	for constant_name: String in _all_codes():
+		assert_not_null(
+			upper_snake_pattern.search(constant_name), "%s ist nicht UPPER_SNAKE" % constant_name
+		)
+
+
+func test_recipe_codes_match_the_reference_project() -> void:
+	assert_eq(ErrorCodes.RECIPE_LEVEL_TOO_LOW, "RECIPE_LEVEL_TOO_LOW")
+	assert_eq(ErrorCodes.RECIPE_MISSING_MATERIALS, "RECIPE_MISSING_MATERIALS")
