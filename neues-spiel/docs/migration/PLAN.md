@@ -89,7 +89,7 @@ Weiter gültig aus dem ursprünglichen Briefing: Items als Resource-Hierarchie, 
 
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
-- [ ] **Skill-Typen** — `shared/types/database.ts` (`SkillType`, `RecipeInput`) → `src/domain/skill_type.gd` (Enum nur `SMELTING` und `SMITHING`), `src/domain/recipe_input.gd` — *portieren*; `GATHERING_SKILLS`, `RECIPE_SKILLS`, die Skills `woodcutting`/`mining`/`sawmill`/`combat` und die Supabase-Zeilentypen derselben Datei (`CharacterRow`, `CharacterSaveRow`, `AccountStatsViewRow`, `BossEncounterResultRow`) *nicht portieren*
+- [x] **Skill-Typen** — `shared/types/database.ts` (`SkillType`, `RecipeInput`) → `src/domain/skills.gd` (`Skills.SkillType`, Enum nur `SMELTING` und `SMITHING`, wie `Stats.StatKey`), `src/domain/recipe_input.gd` (Resource mit `validate()`) — *portieren*; `GATHERING_SKILLS`, `RECIPE_SKILLS`, die Skills `woodcutting`/`mining`/`sawmill`/`combat` und die Supabase-Zeilentypen derselben Datei (`CharacterRow`, `CharacterSaveRow`, `AccountStatsViewRow`, `BossEncounterResultRow`) *nicht portieren*
 - [ ] **Leveling** — `leveling.ts` (+ `leveling.test.ts`, 6 Tests) → `src/domain/level_curve.gd`, Test — *portieren* (`LevelCurve`, `build_formula_curve`, `build_table_curve`, `apply_xp`, `xp_progress_fraction`)
 - [ ] **Level-Kurven (2 Skills)** — `skillLevelCurves.ts` → `src/domain/skill_level_curves.gd` oder Methode an `GameContent` (`curve_for_skill`) — *portieren*; nur Schmelzen und Schmieden, ein Zweig je Enum-Wert
 - [ ] **Berechtigung** — `eligibility.ts` (+ `eligibility.test.ts`, 4 Tests) → `src/domain/eligibility.gd`, Test — *portieren*; `RecipeBlockerCode` wird Teil von `ErrorCodes` (`RECIPE_LEVEL_TOO_LOW`, `RECIPE_MISSING_MATERIALS`)
