@@ -27,8 +27,8 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 |---|---|---|---|
 | 0 | Grundgerüst | – | erledigt |
 | 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | erledigt |
-| 2 | Domain-Basis | 50 (15 entfallen mit den Idle-Modulen; 9 Tests der Schmiede-Rezepte aus Phase 4 vorgezogen) | offen |
-| 3 | Raster und Item-Upgrade | 76 (7 entfallen, Beschluss 7) | offen |
+| 2 | Domain-Basis | 54 (15 entfallen mit den Idle-Modulen; 9 Tests der Schmiede-Rezepte aus Phase 4 und 4 Form-Tests aus Phase 3 vorgezogen) | offen |
+| 3 | Raster und Item-Upgrade | 72 (7 entfallen, Beschluss 7; 4 Form-Tests in Phase 2 vorgezogen) | offen |
 | 4a | Handwerk und Beute | 49 (7 entfallen, Beschluss 7 und `accountResourceTotals`; + 11 neu geschriebene Tests für das Schmelz-Herstellen) | offen |
 | 4b | Spielstand | 0 (alle Tests neu: `SaveData`, Strukturprüfung, Repository) | offen |
 | 5 | Erste spielbare Scheibe | 0 (`formatActionDuration` entfällt; neu: Feature-Flags-Test, Smoke-Test) | offen |
@@ -38,7 +38,7 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
 
-Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 362 (18 + 50 + 76 + 49 + 10 + 39 + 120). Mit den Idle-Modulen entfallen 83 Tests (Gathering 7, Gathering-Nodes 6, Herstellen mit Zeit 11, Aktions-Modifikatoren 5, Talente 33, Skill-Configs von Holzfäller, Bergbau und Sägewerk 9, Fortschritts-Engine 7, Dauer-Format 5).
+Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 362 (18 + 54 + 72 + 49 + 10 + 39 + 120). Mit den Idle-Modulen entfallen 83 Tests (Gathering 7, Gathering-Nodes 6, Herstellen mit Zeit 11, Aktions-Modifikatoren 5, Talente 33, Skill-Configs von Holzfäller, Bergbau und Sägewerk 9, Fortschritts-Engine 7, Dauer-Format 5).
 
 ---
 
@@ -93,6 +93,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 - [x] **Leveling** — `leveling.ts` (+ `leveling.test.ts`, 6 Tests) → `src/domain/level_curve.gd` (`LevelCurve`, `build_formula_curve`, `build_table_curve`, `apply_xp`, `xp_progress_fraction`), `src/domain/xp_application.gd` (Ergebnis von `apply_xp`), Test — *portieren*
 - [ ] **Level-Kurven (2 Skills)** — `skillLevelCurves.ts` → `src/domain/skill_level_curves.gd` oder Methode an `GameContent` (`curve_for_skill`) — *portieren*; nur Schmelzen und Schmieden, ein Zweig je Enum-Wert
 - [ ] **Berechtigung** — `eligibility.ts` (+ `eligibility.test.ts`, 4 Tests) → `src/domain/eligibility.gd`, Test — *portieren*; `RecipeBlockerCode` wird Teil von `ErrorCodes` (`RECIPE_LEVEL_TOO_LOW`, `RECIPE_MISSING_MATERIALS`)
+- [x] **Item-Form** — `inventoryGrid.ts` (`parseShapeRows`, `describeShapeRowsProblem`; 4 Tests aus `inventoryGrid.test.ts`) → `src/domain/item_shape.gd` (`ItemShape`, Resource mit `rows`, `parse_rows`, `describe_rows_problem`, `validate()`), `tests/domain/test_item_shape.gd` — *portieren* (aus Phase 3 vorgezogen: `shape` ist Pflichtfeld jeder Ausrüstung, `ItemShape` muss sich deshalb selbst prüfen; Zellen sind `Vector2i` statt `GridCell`)
 - [ ] **Items** — `items.config.ts` (+ `items.config.test.ts`, 6 Tests) → `src/config/item_def.gd` (Basis), `StackableItemDef` (Erze, Barren), `GridEquipmentItemDef` mit Pflichtfeldern `shape` und `stats` (Beschluss 3), `src/config/items/*.tres` (6 Ressourcen: Kupfer-, Eisen- und Mithril-Erz sowie -Barren, dazu 5 Ausrüstungsteile; keine `raw_log_*`, keine `plank_*`), Config-Test — *portieren*
 - [ ] **Inventar-Kategorien** — `inventoryCategories.ts` → `src/domain/inventory_category.gd` — *portieren* (`INVENTORY_SLOT_CAP = 16`)
 - [ ] **Mengen-Inventar** — `inventoryStock.ts` (+ `inventoryStock.test.ts`, 10 Tests) → `src/domain/inventory_stock.gd`, Test — *portieren*
@@ -124,7 +125,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
-- [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (`GridCell`, `ItemShape`, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
+- [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests, davon 4 für die Form schon in Phase 2, bleiben 45), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (Zellen als `Vector2i`, `ItemShape` aus Phase 2, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
 - [ ] **Item-Upgrade** — `itemUpgrade.ts` (+ `itemUpgrade.test.ts`, 24 Tests), `itemUpgrades.config.ts` (+ `itemUpgrades.config.test.ts`, 10 Tests) → `src/domain/item_upgrade.gd` (`plan_item_upgrade`, `apply_item_upgrade`), `src/config/item_upgrade_config.gd` + `.tres`, Tests — *portieren*; `findItemUpgradesPatchViolation` entfällt samt 7 Tests (Beschluss 7), es bleiben 17 + 10 Tests
 
 ### Befunde
