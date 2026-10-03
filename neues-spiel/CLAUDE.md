@@ -1,0 +1,123 @@
+# Coding Rules
+
+Diese Regeln gelten für den gesamten Code in diesem Projekt (Godot 4.7, GDScript). Halte dich beim Schreiben und Ändern von Code an sie.
+
+TheIdle (Godot) ist die Neuimplementierung des TypeScript-Spiels unter `C:\Programmieren\Privat\TheIdle`. Dieses Projekt ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests – dort wird nichts geändert.
+
+## Grundlagen
+
+- Godot 4.7.2, GDScript, **statische Typisierung überall**: Variablen, Parameter, Rückgabewerte, `Array[T]`, `Dictionary[K, V]`. `untyped_declaration` steht in `project.godot` auf *Error*.
+- Bezeichner Englisch, Kommentare und UI-Texte Deutsch. Dateien `snake_case.gd`, `class_name` in PascalCase, Konstanten und Enum-Werte `UPPER_SNAKE`, Signale in Vergangenheitsform (`level_changed`). Einrückung mit Tabs, Skripte UTF-8 ohne BOM.
+- Vor jedem Commit: `powershell -File tools/check.ps1` (gdformat, gdlint, Tests). Nur Tests: `powershell -File tools/run_tests.ps1`. Der Runner importiert das Projekt, führt GUT headless aus und liefert auch dann Exit-Code ≠ 0, wenn ein Skript nicht lädt – GUT meldet ein Skript mit Parse-Error sonst fälschlich als grün.
+- Godot-Binary: `godot` im PATH, alternativ Umgebungsvariable `GODOT_BIN`. Parst gdformat/gdlint eine neue Godot-Syntax nicht, wird das Skript nicht verbogen, sondern in `docs/migration/NOTES.md` vermerkt.
+- Eingecheckt werden `.uid`- und `.import`-Dateien, nicht `.godot/`.
+
+## Ordnerstruktur
+
+    src/domain/      reine Spielregeln, kein Node (Stats, Leveling, Gathering, Raster, Crafting, Save-Daten)
+    src/config/      Resource-Klassen + .tres: jeder Spielwert editierbar (Regel 8)
+    src/adapters/    alles Externe: Savefile, Steam, DisplayServer, später Supabase (Regel 3)
+    src/autoloads/   wenige Singletons (GameState, SaveService, Settings)
+    src/features/    Szenen + Skripte je Feature (woodcutting, dungeon, boss_arena, …)
+    src/ui/          wiederverwendbare UI-Bausteine, Theme
+    assets/          Sprites, Tilesets, Icons
+    tests/           spiegelt src/domain und src/adapters
+    tools/           run_tests.ps1, check.ps1
+    docs/migration/  PLAN.md (Fahrplan + Haken), PATTERNS.md (Vorlagen), NOTES.md (Abweichungen)
+
+Abhängigkeitsrichtung: `features` → `domain`/`config`; `adapters` → `domain`. `domain` importiert nie aus `features`, `adapters` oder `autoloads`.
+
+## 1. Happy Path sichtbar halten
+
+Keine tief verschachtelten if/else-Blöcke. Vorbedingungen (Existenz, Berechtigung, Gültigkeit) stehen am Funktionsanfang als Guard Clauses mit frühem `return`. Die Kernlogik steht auf oberster Ebene.
+
+## 2. Nach Bedeutung benennen
+
+Keine generischen Namen wie `data`, `result`, `item`, `value`, wenn es einen fachlichen Namen gibt (`pending_order` statt `data`, `process_order()` statt `handle()`). Wichtige Konzepte sollen sofort erkennbar sein.
+
+## 3. Externe Systeme hinter einer Grenze kapseln
+
+Dateisystem (`user://`), `DisplayServer`/`OS`, Steam, später Supabase/HTTP kommen nur in `adapters/` vor. Dort werden Antworten an einer Stelle in projektinterne Typen umgewandelt; der Rest kennt nur die Schnittstelle (z. B. `SaveRepository` als abstrakte Basisklasse). Eingaben nur über InputMap-Actions, nie feste Tasten im Verhaltenscode.
+
+## 4. Ungültige Zustände unmöglich machen
+
+GDScript kennt weder Sum-Types noch Pflichtfelder. Ersatz:
+- Enums statt String-IDs, wo die Menge feststeht.
+- Pro Zustand eine eigene Klasse mit Pflichtfeldern, erzeugt über `static func create(...)`, die ungültige Eingaben ablehnt (z. B. `PaidOrder` mit garantierter `order_id`/`payment_id`).
+- Kein untypisiertes `Dictionary` in der Domain. Dictionaries nur an der Serialisierungsgrenze (`from_dict`/`to_dict`), dort sofort in typisierte Klassen umwandeln.
+- Config-Resources prüfen sich selbst (`validate() -> Array[String]`).
+- `null` nur, wo es fachlich „nichts" bedeutet (z. B. keine aktive Aktion).
+
+## 5. Entscheidung von Aktion trennen
+
+Skripte in `domain/` erweitern nur `RefCounted`/`Resource`. Sie nutzen keine Nodes, Autoloads, `Time`, `OS`, `FileAccess` und kein `randf()`. Zeit (`elapsed_ms`), `RandomNumberGenerator` und die Configs (gebündelt in einem `GameContent`-Objekt) kommen als Parameter. Muster: `plan_*()` entscheidet (Plan oder `Outcome.failure`), `apply_*()` wendet an; Autoload oder Szene führt aus und speichert. Das gilt besonders für Berechtigungen, Preise, Validierung, Retry-Logik und Benachrichtigungen.
+
+## 6. Fehler nutzbar machen
+
+GDScript hat keine Exceptions, deshalb sind Fehler Rückgabewerte:
+
+```gdscript
+class_name Outcome extends RefCounted
+
+var is_ok: bool
+## Stabiler, maschinenlesbarer Code in UPPER_SNAKE, z. B. "SMITHING_MISSING_MATERIALS". Leer bei Erfolg.
+var code: String
+## Menschenlesbare Nachricht.
+var message: String
+
+static func success() -> Outcome: ...
+static func failure(error_code: String, error_message: String) -> Outcome: ...
+```
+
+Codes stehen zentral in `error_codes.gd`; Codes aus dem Referenzprojekt werden 1:1 übernommen. Loggen mit `push_error("CODE: Kontext")` inklusive IDs, nie Passwörter, Tokens, Secrets oder ganze Save-Dateien. `assert` nur für Programmierfehler, nie für Spieler- oder Datenfehler.
+
+## 7. Änderungen fokussiert halten
+
+Ein Commit hat einen Zweck. Keine Mischung aus Feature, Refactoring und UI. Szenenumbau (`.tscn`/`.tres`) und Logikänderung kommen in getrennte Commits, weil der Editor gern umformatiert. Assets werden erst kopiert, wenn eine Phase sie braucht.
+
+## 8. Jeder Spielwert einzeln konfigurierbar, sauber getrennt
+
+Alle Zahlen-, Farb- und Zeitwerte neuer Zauber, Bosse, Berufe usw. stehen in einer Config-Resource (`src/config/`, Skript + `.tres`), nie im Verhaltens- oder Visuals-Code. Jede Mechanik hat eine eigene `@export_group`/Sub-Resource (`movement`, `shape`, `enrage`). Jedes `@export` bekommt einen `##`-Kommentar (erscheint als Tooltip im Inspector). Szenen referenzieren die Config (`@export var config: FireballConfig`) und enthalten keine eigenen Spielwerte. Bewusst unabhängige Werte (Hitbox-Radius vs. sichtbare Größe) bleiben getrennte Felder. Zu jeder Resource-Klasse gibt es einen Test, der alle zugehörigen `.tres` lädt und `validate()` aufruft.
+
+```gdscript
+class_name FireballConfig extends Resource
+
+@export_group("Projectile")
+## Fluggeschwindigkeit in Einheiten pro Sekunde.
+@export var projectile_speed: float = 700.0
+## Basis-Abklingzeit in Sekunden, vor cooldown_reduction.
+@export var base_cooldown_s: float = 0.5
+
+@export_group("Explosion")
+@export var explosion_duration_ms: int = 180
+@export var explosion_radius: float = 26.0
+```
+
+## 9. Charakterwerte fließen immer in Fähigkeiten ein
+
+Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.get_final_stats()`): Schaden aus `attack_damage`, Krit aus `crit_chance`/`crit_damage`, Heilung aus `lifesteal`/`hp_regen`, Tempo aus `move_speed`, Abklingzeit aus `cooldown_reduction`. Kein paralleler Wert in der Fähigkeits-Config; sie darf nur Unabhängiges definieren (Projektilgeschwindigkeit, Reichweite, Basis-Cooldown vor der Reduktion). Die UI hört auf das Signal `stats_changed`, statt Werte zu cachen. Neue Charakterwerte, die noch keine Fähigkeit nutzt, sind ein Bug.
+
+**Warum:** Sonst wirken Änderungen an Ausrüstung/Basiswerten nicht überall. Im Referenzprojekt hatte beim Feuerball 100 % Krit-Chance keinen Effekt, weil der Schaden fest in der Config stand.
+
+## 10. Godot-Idiome
+
+- „Call down, signal up": Eltern rufen Kinder direkt, Kinder melden per typisiertem Signal (`signal level_changed(skill: SkillType, new_level: int)`). `GameState` ersetzt den Zustand-Store und emittiert Änderungen; die UI verbindet sich in `_ready()`.
+- Keine Pfade wie `get_node("../..")`: `@export`-Referenzen oder `%UniqueName`; `@onready` mit Typ.
+- Eingaben nur über InputMap-Actions (in `project.godot`). Dev-Funktionen (Hitbox-Debug) nur mit `OS.is_debug_build()`.
+- Fortschritt entsteht nur im Loop: `delta` wird im Autoload akkumuliert und auf `max_tick_delta_ms` gedeckelt. Kein Nachrechnen aus Realzeit-Differenzen, kein Offline-Fortschritt.
+- Pausieren über `get_tree().paused`; Overlays bekommen `PROCESS_MODE_WHEN_PAUSED`.
+- UI aus Containern (VBox/HBox/Grid/Margin) und einem zentralen Theme (`src/ui/theme.tres`), keine festen Pixelpositionen. Eine Szene hat einen Zweck; Komposition statt tiefer Vererbung.
+- Treffererkennung bleibt reine Kreis-Mathematik in `domain/` (testbar, 1:1 aus dem Referenzprojekt portierbar); keine Godot-Physik, solange es keinen konkreten Grund gibt.
+- Spielstand = JSON in `user://`, atomar geschrieben (erst `.tmp`, dann umbenennen), mit `schema_version` im Dokument. Resources (`.tres`) sind nur für Configs; ein Spielstand wird nie per `ResourceLoader` geladen.
+
+## 11. Portierung aus TheIdle
+
+- Pro Schritt ein Modul/Commit. Erst die `*.test.ts` als GUT-Tests portieren (rot sehen), dann implementieren (grün). Die TS-Tests sind die Spezifikation. Erwartete Werte aus der Config nachrechnen, nicht aus dem eigenen Godot-Code ableiten.
+- Verhalten, Config-Werte, Fehlercodes und die erklärenden Kommentare 1:1 übernehmen. Bewusste Abweichungen kommen in `docs/migration/NOTES.md`.
+- Nicht portieren: Save-Migrationen V1–V4, Legacy-Item-IDs, Auth/Supabase, das Effects-Framework (durch Engine-Mittel ersetzt).
+- Neue Muster zuerst in `docs/migration/PATTERNS.md` nachschlagen und kopieren, nicht neu erfinden.
+- Nach jedem Modul: `tools/check.ps1` grün, Commit, Haken in `docs/migration/PLAN.md`. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp – nicht in die nächste Phase laufen.
+
+---
+
+**Leitgedanke:** Mach die *nächste* Änderung leichter. Code ist nicht schwierig wegen der ersten Version, sondern weil die nächsten 50 Änderungen schwerer werden, als sie sein müssten.
