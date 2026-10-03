@@ -1,4 +1,4 @@
-# TheIdle (Godot)
+# TheEndboss
 
 Neuimplementierung des TypeScript-Idle-Spiels TheIdle in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatibility).
 

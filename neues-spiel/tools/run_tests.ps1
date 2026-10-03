@@ -5,7 +5,7 @@
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Set-Location $projectRoot
 $godot = if ($env:GODOT_BIN) { $env:GODOT_BIN } else { "godot" }
-$log = Join-Path ([IO.Path]::GetTempPath()) "theidle_gut_output.txt"
+$log = Join-Path ([IO.Path]::GetTempPath()) "theendboss_gut_output.txt"
 
 # Neue class_name-Dateien muessen erst im Projekt registriert werden.
 cmd /c "`"$godot`" --headless --path . --import > NUL 2>&1"

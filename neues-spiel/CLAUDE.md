@@ -2,7 +2,7 @@
 
 Diese Regeln gelten für den gesamten Code in diesem Projekt (Godot 4.7, GDScript). Halte dich beim Schreiben und Ändern von Code an sie.
 
-TheIdle (Godot) ist die Neuimplementierung des TypeScript-Spiels unter `C:\Programmieren\Privat\TheIdle`. Dieses Projekt ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests – dort wird nichts geändert.
+TheEndboss ist die Godot-Neuimplementierung des TypeScript-Spiels TheIdle (Referenz: `C:\Programmieren\Privat\TheIdle`). TheIdle ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests – dort wird nichts geändert.
 
 ## Grundlagen
 

@@ -27,3 +27,9 @@ Das sind keine Abweichungen im Spielverhalten, aber Festlegungen und Eigenheiten
 - **Aus der alten `project.godot` nicht übernommen:** die 3D-Physik-Einstellung (Jolt) und der D3D12-Treiber. Beides ist für ein reines 2D-Spiel mit `gl_compatibility` ohne Wirkung. Das Icon (`icon.svg`) bleibt.
 - **`godot --path .` startet noch nicht.** Es gibt bis Phase 5 keine Hauptszene, Godot beendet sich mit „no main scene defined". Geprüft wird bis dahin mit `--import` und `tools/check.ps1`.
 - **Altbestand `scenes/` und `scripts/`:** `scenes/main.tscn` und `scripts/player.gd` stammen aus dem Vorgänger-Projekt „Neues Spiel" (ein Quadrat mit Pfeiltasten-Steuerung) und gehören nicht zur Zielstruktur. Sie sind nicht eingecheckt und nicht in `project.godot` eingebunden.
+
+## Spielname (Phase 0)
+
+**Referenz:** Das Spiel heißt TheIdle.
+**Hier:** Das Spiel heißt TheEndboss (`config/name` in `project.godot`, bestimmt den Fenstertitel). Das Referenzprojekt behält seinen Namen, alle Verweise darauf bleiben unverändert.
+**Warum:** Neuer Spielname. Der `user://`-Pfad ändert sich entsprechend (`%APPDATA%\Godot\app_userdata\TheEndboss`); Spielstände unter dem alten Namen gibt es noch nicht.

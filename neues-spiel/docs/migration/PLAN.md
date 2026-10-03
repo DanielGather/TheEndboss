@@ -1,4 +1,4 @@
-# Migrationsplan: TheIdle (TypeScript) → Godot
+# Migrationsplan: TheIdle (TypeScript) → TheEndboss (Godot)
 
 Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `CLAUDE.md`, besonders Regel 11 (Portierung).
 
