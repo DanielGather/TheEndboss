@@ -30,10 +30,10 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 **Hier:** `StatRange.validate()` (nur endliche Zahlen, `max_value` darf `INF` sein, `min_value` ≤ `max_value`, Basiswert innerhalb der Grenzen), `CharacterConfig.validate()` (alle acht Bereiche vorhanden) und `StatBlock.validate()` (nur endliche Werte, negative erlaubt).
 **Warum:** Regel 8 verlangt `validate()` an jeder Config-Klasse. Die Invarianten sind neu und aus den Werten der Referenz abgeleitet (alle bestehenden Werte erfüllen sie).
 
-## Kupferhut: Referenz-Test und Referenz-Config widersprechen sich (Phase 1, offen für Phase 2)
+## Kupferhut: Referenz-Test und Referenz-Config widersprechen sich (Phase 1, entschieden für Phase 2)
 **Referenz:** `equipment.config.ts` gibt dem `iron_hat` `maxHp: 5` und `hpRegen: 0.05` (die Kommentare daneben sagen +10 und +0,25). `equipment.config.test.ts` erwartet +10 Leben und +0,25 Leben/s. Der Test ist in TheIdle rot: `npx vitest run src/features/character/config/equipment.config.test.ts` meldet `expected 105 to be 110` (Stand 2026-10-03, Referenzprojekt unverändert). Die Kupferschultern (15 / 0,15) stimmen mit ihrem Test überein.
 **Hier:** Die Fixtures in `tests/domain/test_equipment_stats.gd` folgen dem Test (+10 / +0,25). Die `.tres` des Kupferhuts entsteht erst mit den Items in Phase 2.
-**Offen:** Welche Werte gelten für `iron_hat` in Phase 2: die Config (5 / 0,05) oder Test und Kommentar (10 / 0,25)? Die Entscheidung bestimmt, ob die Fixtures dort die Werte der `.tres` übernehmen oder die `.tres` die Test-Werte.
+**Entschieden (Daniel): egal, die Werte werden ohnehin später angepasst.** Phase 2 übernimmt die Config-Werte 1:1 (Regel 11), also `iron_hat` mit +5 Leben und +0,05 Leben/s. Die Erwartung im Kupferhut-Test wird dann auf diese Werte gesetzt (105 Leben, 1,05 Regeneration bei Basis 100 und 1).
 
 ## Werkzeug-Eigenheiten aus Phase 1
 - Die GDScript-Fallen aus der Portierung stehen mit ihrer Lösung in `PATTERNS.md`: `gdlint`-Grenze von 6 `return` je Funktion, fehlende Default-Werte in `.tres`, `str(110.0)` ergibt `"110.0"`, `Math.round` gegen `roundi`, Umformatierung von Dictionary-Literalen durch `gdformat`.
