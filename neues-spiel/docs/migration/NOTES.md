@@ -43,6 +43,7 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 ## Werkzeug-Eigenheiten aus Phase 1
 - Die GDScript-Fallen aus der Portierung stehen mit ihrer Lösung in `PATTERNS.md`: `gdlint`-Grenze von 6 `return` je Funktion, fehlende Default-Werte in `.tres`, `str(110.0)` ergibt `"110.0"`, `Math.round` gegen `roundi`, Umformatierung von Dictionary-Literalen durch `gdformat`.
 - **Smoke-Test entfernt:** `SmokeTally` und `test_smoke.gd` (Phase 0) sind weg. Die Phase-1-Tests belegen denselben Unterbau (`class_name`, typisierte Dictionaries, GUT-Lauf) mit echtem Code.
+- **Werkzeug aus Phase 2:** gdtoolkit 4.5.0 parst `@abstract` (Godot 4.5+) und formatiert `@abstract class_name Foo` in eine Zeile, deshalb nutzen `ItemDef` und `RecipeDef` es. `gdlint` erlaubt höchstens 20 öffentliche Methoden je Skript. Windows PowerShell 5.1 zerstört mit `Get-Content | Set-Content` die Umlaute (ANSI statt UTF-8); Dateien nur mit Edit/Write oder Python ändern. Die Einzelheiten stehen in `PATTERNS.md`, Abschnitt 10.
 - **Test-Hilfe `tests/config/resource_scan.gd`:** findet alle `.tres` einer Resource-Klasse für den Config-Test (Regel 8). Sie liegt in `tests/config/`, weil sie nur dort gebraucht wird.
 
 ## Skill-Config (Phase 2, Beschluss 5)
@@ -119,6 +120,26 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 **Referenz:** `gameConfig.maxTickDeltaMs` (1000 ms) deckelt das Delta des Ticks im `gameStore`.
 **Hier:** Dungeon und Boss-Kampf deckeln `delta` selbst auf `max_frame_delta_ms` aus der `GameConfig` (Startwert 1000, der Referenzwert). Der `GameState` hat keinen Tick.
 **Warum:** Es gibt keinen Tick mehr, aber ein Ruckler oder ein gezogenes Fenster darf in einem Echtzeit-Lauf nicht als großer Zeitsprung gutgeschrieben werden.
+
+## Skills, Items und Rezepte als typisierte Klassen (Phase 2)
+**Referenz:** `SkillType` ist ein String-Union mit sechs Skills (dazu `GATHERING_SKILLS` und `RECIPE_SKILLS`). `ItemDef` ist eine Union mit `item_type`, `equipment_slot` und `shape` als Zeilenliste. `RecipeDef` hat `skill_type` und `action_duration_seconds`, `SmithingRecipeDef` ist eine eigene Form.
+**Hier:** `Skills.SkillType` ist ein Enum mit `SMELTING` und `SMITHING` (`src/domain/skills.gd`, wie `Stats.StatKey`). `ItemDef` ist abstrakt, `StackableItemDef` (Erze, Barren) und `GridEquipmentItemDef` (Pflichtfelder `equipment_slot`, `shape`, `stats`) sind getrennte Klassen; `consumable` entfällt, weil es kein Verbrauchsgut gibt. `RecipeDef` ist abstrakt mit `SmeltingRecipeDef` (`output_quantity`) und `SmithingRecipeDef` (genau ein Stück); der Skill ergibt sich aus der Klasse, `action_duration_seconds` entfällt. Die Form ist ein `ItemShape` mit Zellen als `Vector2i` statt `GridCell`. Die Emoji-Icons aus `equipment.config.ts` werden nicht übernommen, das Item hat nur `icon_ref`; die Darstellung folgt in Phase 5.
+**Warum:** Regel 4. Ein Rohstoff mit Slot, ein Schmelz-Rezept mit Skill „smithing" oder Ausrüstung ohne Form sind nicht darstellbar. Zwei Tests der Referenz entfallen dadurch als Laufzeittest: „rejects a resource item with an equipment_slot set" (ersetzt durch eine Strukturprüfung) und „rejects a non-recipe skill_type" (ersetzt durch eine Prüfung von `get_skill_type()`).
+
+## Config-Validierung strenger als die Referenz (Phase 2)
+**Referenz:** Nur die Schmiede-Rezepte werden auf fehlende Zutaten und auf ein `required_level` im Level-Bereich geprüft. Items brauchen nur eine ID und ein `icon_ref`.
+**Hier:** `RecipeDef.validate()` verlangt für beide Rezeptarten mindestens eine Zutat und ein Level von mindestens 1, `GameContent.validate()` prüft für beide `required_level` gegen das Höchstlevel des Skills. Jedes Item braucht zusätzlich einen `display_name`.
+**Warum:** Dieselben Invarianten für beide Rezeptarten, Regel 8. Alle Werte der Referenz erfüllen sie.
+
+## Mengen-Inventar, Besitz-Zählung und Levelkurve (Phase 2)
+**Referenz:** `adjustInventoryQuantity(inventory, itemId, delta, slotCap)` liest `ITEM_DEFS_BY_ID` per Import und schreibt bei einer unbekannten ID `console.error`. `countItemsInGrids(...grids)` nimmt beliebig viele Raster. `leveling.ts` hat eine `DEFAULT_CURVE` (99 Level) für jeden Skill ohne eigene Kurve, `xpForNextLevel` gibt auf dem Höchstlevel `null` zurück.
+**Hier:** `InventoryStock.adjust_quantity(inventory, item_id, delta, game_content, slot_cap)` bekommt den Inhalt als Parameter und loggt nicht (der Aufrufer bekommt `false`). `OwnedItems.count_items_in_grids(active_grid, storage_grid)` nimmt die zwei Raster, die es gibt. `LevelCurve` ist eine Klasse mit Instanzmethoden; `default_curve()` bleibt nur als Vergleichswert für die Tests, jeder Skill hat seine Kurve in der `SkillConfig` (`GameContent.get_level_curve`). `xp_for_next_level` gibt `null` zurück (Rückgabetyp `Variant`).
+**Warum:** Configs kommen als Parameter (Regel 5), die Domain loggt nicht (Regel 6).
+
+## Kommentar zur Schmiede-Kurve ist veraltet (Phase 2)
+**Referenz:** `smithing.config.ts` sagt, die Kurve entspreche „1:1 der bisherigen generischen 99-Level-Formelkurve". Die Werte (60, 120, 180, 500, 614, … 12 500) sind aber von Hand eingestellt und weichen davon ab. Nur die Schmelz-Kurve (50, 131, 232, …) ist die Formelkurve, bei Level 20 gekappt.
+**Hier:** Die Config-Werte beider Skills werden 1:1 übernommen (Regel 11). Der Test „Kurve = Formelkurve" gilt nur für das Schmelzen.
+**Warum:** Maßgeblich sind die Werte, nicht der Kommentar.
 
 ## Werkzeug und Projekteinstellungen (Phase 0)
 

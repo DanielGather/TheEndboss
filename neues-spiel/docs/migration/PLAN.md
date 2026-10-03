@@ -27,7 +27,7 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 |---|---|---|---|
 | 0 | Grundgerüst | – | erledigt |
 | 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | erledigt |
-| 2 | Domain-Basis | 54 (15 entfallen mit den Idle-Modulen; 9 Tests der Schmiede-Rezepte aus Phase 4 und 4 Form-Tests aus Phase 3 vorgezogen) | offen |
+| 2 | Domain-Basis | 54 (15 entfallen mit den Idle-Modulen; 9 Tests der Schmiede-Rezepte aus Phase 4 und 4 Form-Tests aus Phase 3 vorgezogen) | erledigt |
 | 3 | Raster und Item-Upgrade | 72 (7 entfallen, Beschluss 7; 4 Form-Tests in Phase 2 vorgezogen) | offen |
 | 4a | Handwerk und Beute | 49 (7 entfallen, Beschluss 7 und `accountResourceTotals`; + 11 neu geschriebene Tests für das Schmelz-Herstellen) | offen |
 | 4b | Spielstand | 0 (alle Tests neu: `SaveData`, Strukturprüfung, Repository) | offen |
@@ -125,7 +125,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
-- [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests, davon 4 für die Form schon in Phase 2, bleiben 45), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (Zellen als `Vector2i`, `ItemShape` aus Phase 2, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
+- [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests, davon 4 für die Form schon in Phase 2, bleiben 45), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (Zellen als `Vector2i`, `ItemShape` und `GridItemEntry` aus Phase 2, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
 - [ ] **Item-Upgrade** — `itemUpgrade.ts` (+ `itemUpgrade.test.ts`, 24 Tests), `itemUpgrades.config.ts` (+ `itemUpgrades.config.test.ts`, 10 Tests) → `src/domain/item_upgrade.gd` (`plan_item_upgrade`, `apply_item_upgrade`), `src/config/item_upgrade_config.gd` + `.tres`, Tests — *portieren*; `findItemUpgradesPatchViolation` entfällt samt 7 Tests (Beschluss 7), es bleiben 17 + 10 Tests
 
 ### Befunde
