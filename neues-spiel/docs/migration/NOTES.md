@@ -15,7 +15,7 @@ Eintragsform:
 
 Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entscheidungen" in `PLAN.md`). Umgesetzt wird jeweils in der genannten Phase.
 
-## Kein Idle-Spiel (Phasen 2–6, Umplanung)
+## Kein Idle-Spiel (Phasen 2–6, Umplanung, Beschluss 19)
 **Referenz:** Idle-Spiel mit Tick-Engine (`progressionEngine.ts`, 100-ms-Tick, Autosave-Timer), Gathering (Holzfäller, Bergbau), zeitbasiertem Herstellen (Sägewerk, Schmelzen), Talenten und Talentpunkten. Im Spielstand stehen dafür `activeAction`, `yieldProgress`, `bankedProgressMs` und `accountResourceTotals`.
 **Hier:** Handwerk auf Knopfdruck: Schmelzen und Schmieden stellen sofort her, ohne Produktionszeit. Echtzeit gibt es nur in Dungeon und Boss-Kampf. Der Spielstand ändert sich nur durch Spieleraktionen und durch das Ergebnis eines Laufs; `GameState` hat keine `_process`-Schleife, keinen Tick und keinen Autosave-Timer. Es bleiben zwei Skills (Schmelzen, Schmieden) und 11 Items (6 Ressourcen, 5 Ausrüstungsteile). Rohstoffquelle ist der Dungeon. Was entfällt, steht in der Tabelle „Nicht portieren" in `PLAN.md`.
 **Warum:** Neues Spielkonzept: TheEndboss ist kein Idle-Spiel mehr.
@@ -45,24 +45,14 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 - **Smoke-Test entfernt:** `SmokeTally` und `test_smoke.gd` (Phase 0) sind weg. Die Phase-1-Tests belegen denselben Unterbau (`class_name`, typisierte Dictionaries, GUT-Lauf) mit echtem Code.
 - **Test-Hilfe `tests/config/resource_scan.gd`:** findet alle `.tres` einer Resource-Klasse für den Config-Test (Regel 8). Sie liegt in `tests/config/`, weil sie nur dort gebraucht wird.
 
-## Dev-Multiplikator (Phase 2, Beschluss 4)
-**Referenz:** `devToolsConfig.actionSpeedMultiplier` steht auf 20. Der Kommentar sagt, vor dem Release auf 1 zurücksetzen; das wird nicht automatisch erkannt.
-**Hier:** Default 1.0, nur wirksam bei `OS.is_debug_build()`. Der Referenzwert 20 wird nicht übernommen.
-**Warum:** Ein Release-Build kann so nie mit beschleunigten Aktionen ausgeliefert werden, das Zurücksetzen muss niemand mehr vergessen.
-
 ## Skill-Config (Phase 2, Beschluss 5)
 **Referenz:** Fünf getrennte Config-Dateien (`woodcutting`, `mining`, `sawmill`, `smelting`, `smithing`) mit derselben Form (`maxLevel`, `xpPerLevel`; bei Holzfäller, Bergbau und Sägewerk zusätzlich `skillPoints` und `talents`).
-**Hier:** Eine Klasse `SkillConfig` mit optionalem Talentbaum, dazu fünf `.tres`. Smelting und Smithing haben keinen Talentbaum (`null` = fachlich „keiner"). Die Werte bleiben unverändert.
-**Warum:** Gleiche Form, deshalb genügen eine Klasse und ein Config-Test je Klasse (Regel 8) statt fünf Klassen.
+**Hier:** Eine Klasse `SkillConfig` (`max_level`, Level-Kurve `xp_per_level`) für Schmelzen und Schmieden, dazu zwei `.tres`. Kein Talentbaum, keine optionalen Felder. Die Werte bleiben unverändert.
+**Warum:** Gleiche Form, deshalb genügen eine Klasse und ein Config-Test je Klasse (Regel 8). Holzfäller, Bergbau, Sägewerk und die Talente entfallen (siehe „Kein Idle-Spiel"), damit braucht es weder `skillPoints` noch ein `null` für „kein Talentbaum" (Regel 4).
 
-## Talent-Regeln (Phase 3, Beschluss 6)
-**Referenz:** Drei Module `woodcuttingTalents.ts`, `miningTalents.ts` und `sawmillTalents.ts` mit je 11 Tests.
-**Hier:** Ein generisches `talent_rules.gd`, das den Talentbaum aus der `SkillConfig` liest. Die 33 Tests laufen parametrisiert, je Skill 11 Fälle.
-**Warum:** Die drei Module sind nach Normalisierung strukturelle Kopien. Sie unterscheiden sich nur im Config-Namen und im Zeilenumbruch einer Zeile.
-
-## Plausibilitätsprüfungen und Strukturprüfung (Phase 3/4, Beschluss 7)
+## Plausibilitätsprüfungen und Strukturprüfung (Phase 3/4a/4b, Beschluss 7)
 **Referenz:** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) und `findItemUpgradesPatchViolation` (Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH`, `SAVE_ITEM_UPGRADE_DECREASED`) weisen im Server-Pfad (`save-character`) einen manipulierten Client ab.
-**Hier:** Beide Prüfungen entfallen samt ihrer Tests (6 und 7) und samt der acht Codes. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Typen, unbekannte Item-IDs, negative Mengen, unbekannte `schema_version`) und liefert ein `Outcome` mit stabilen Fehlercodes. Diese Codes sind neu und entstehen in Phase 4 in `error_codes.gd`.
+**Hier:** Beide Prüfungen entfallen samt ihrer Tests (6 und 7) und samt der acht Codes. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Typen, unbekannte Item-IDs, negative Mengen, unbekannte `schema_version`) und liefert ein `Outcome` mit stabilen Fehlercodes. Diese Codes sind neu und entstehen in Phase 4b in `error_codes.gd`.
 **Warum:** Lokal gibt es keinen Server und keinen Client, dem zu misstrauen wäre. Eine beschädigte oder von Hand bearbeitete Datei fängt die Strukturprüfung beim Laden ab.
 
 ## Lager-Abgleich und Revision (Phase 4, Beschluss 8)
@@ -104,6 +94,31 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 **Referenz:** `DUNGEON_TILEMAP_CONFIG` (Default `enabled: false`), `shared/tilemap/*` (3 Tests), `public/assets/tilemap/` (`dungeon_arena.tmj`, 3 Tilesets, 61 Objekt-PNGs), `tools/generate-arena-map.mjs`, `objects-catalog.json`.
 **Hier:** Zurückgestellt, nicht Teil von Phase 8. Der Dungeon-Hintergrund ist eine einfarbige Fläche, `backgroundColor` (0x3a3a3a) wandert in die `DungeonConfig`. Tilemap-Assets, `shared/tilemap`, `generate-arena-map.mjs` und die 3 Tilemap-Tests werden nicht portiert und nicht kopiert. Neubewertung frühestens nach Phase 9; ein Addon nur nach Rückfrage.
 **Warum:** Im Referenzprojekt ist die Tilemap per Default aus (leere Map in `backgroundColor`), die einfarbige Fläche entspricht also dem Default-Verhalten. Das spart Addon, Konverter oder Neuaufbau in der größten Phase.
+
+## Schmelzen ohne Produktionszeit (Phase 4a, Beschluss 20)
+**Referenz:** Schmelzen läuft über die Zeit-Engine (`processing.ts`): `recipes.config.ts` gibt jedem Rezept eine `action_duration_seconds` (300, 600 und 900 s). Nur die Schmiede stellt sofort her (`smithingCraft.ts`).
+**Hier:** Schmelzen ist wie Schmieden ein sofortiges Herstellen ohne Produktionszeit (`plan_smelting_craft`/`apply_smelting_craft`, Vorbild `smithingCraft.ts`, Tests neu geschrieben). Eingabe, Ausgabe, Level-Anforderung und XP bleiben 1:1 aus `recipes.config.ts`, `action_duration_seconds` entfällt.
+**Warum:** Es gibt keinen Tick und keinen laufenden Fortschritt mehr; beide Handwerke arbeiten damit gleich.
+
+## Erz nur aus Dungeon-Drops (Phase 2/8, Beschluss 21)
+**Referenz:** Erz entsteht beim Bergbau (`gatheringNodes.config.ts`: Kupfer-, Eisen- und Mithril-Erz) und zusätzlich als Dungeon-Drop. Die Gegner in `dungeon-enemies.config.ts` droppen heute nur `raw_ore_copper` und `ingot_copper`.
+**Hier:** Erz kommt nur aus Dungeon-Drops. Die Schmelz-Rezepte für Eisen- und Mithril-Erz bleiben als Config-Daten erhalten, sind aber unerreichbar, bis ein Gegner das Erz droppt. Die Drops stellt Daniel später in der Gegner-Config ein.
+**Warum:** Der Bergbau entfällt, der Dungeon ist die einzige Rohstoffquelle. Die Rezepte als Daten zu behalten kostet nichts, und die Gegner-Config ist der Ort, an dem Drops ohnehin festgelegt werden.
+
+## Speichern ohne Autosave-Timer (Phase 5, Beschluss 22)
+**Referenz:** `autosaveIntervalMs` (10 000 ms) speichert in einem Takt; zusätzlich wird bei abgeschlossenem Zyklus, Aktions-Start und -Stopp, beim Wechsel des Tabs auf unsichtbar und bei `beforeunload` gespeichert.
+**Hier:** Der `SaveService` speichert nach jeder Spieleraktion, bei Lauf- oder Kampfende, bei `NOTIFICATION_WM_CLOSE_REQUEST` und bei Fokusverlust. Kein Autosave-Timer, kein Tick.
+**Warum:** Der Spielstand ändert sich nur durch Aktionen und Lauf-Ergebnisse. Ein Timer hätte nichts zu speichern, was nicht schon gespeichert ist.
+
+## Debug-Item-Geber (Phase 5, Beschluss 23)
+**Referenz:** Rohstoffe für Schmelze und Schmiede kommen aus dem Bergbau, zum Testen beschleunigt durch `devToolsConfig.actionSpeedMultiplier`. Einen Item-Geber gibt es nicht.
+**Hier:** Ein Debug-Item-Geber, nur wirksam bei `OS.is_debug_build()`, gibt Erze und Barren.
+**Warum:** Ohne Bergbau gibt es vor dem Dungeon keine Rohstoffquelle, Schmelze und Schmiede wären sonst nicht testbar. Dev-Funktionen gehören nur in den Debug-Build (Regel 10).
+
+## Delta in den Echtzeit-Läufen (Phase 7/8, Beschluss 24)
+**Referenz:** `gameConfig.maxTickDeltaMs` (1000 ms) deckelt das Delta des Ticks im `gameStore`.
+**Hier:** Dungeon und Boss-Kampf deckeln `delta` selbst auf `max_frame_delta_ms` aus der `GameConfig` (Startwert 1000, der Referenzwert). Der `GameState` hat keinen Tick.
+**Warum:** Es gibt keinen Tick mehr, aber ein Ruckler oder ein gezogenes Fenster darf in einem Echtzeit-Lauf nicht als großer Zeitsprung gutgeschrieben werden.
 
 ## Werkzeug und Projekteinstellungen (Phase 0)
 
