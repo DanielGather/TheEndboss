@@ -1,0 +1,131 @@
+class_name Stats
+extends RefCounted
+## Zentrale Definition aller Charakterwerte (PRD_Charakter_Werte_Ausruestung Abschnitt 3).
+## Ein neuer Wert = ein Eintrag in `StatKey`, in `_build_definitions()`, ein Feld in `StatBlock`
+## und `FinalStats` sowie ein Bereich in `CharacterConfig` - sonst nirgendwo hartkodiert.
+
+## Reihenfolge = Anzeigereihenfolge und Berechnungsreihenfolge.
+enum StatKey {
+	MAX_HP,
+	HP_REGEN,
+	ATTACK_DAMAGE,
+	MOVE_SPEED,
+	CRIT_CHANCE,
+	CRIT_DAMAGE,
+	LIFESTEAL,
+	COOLDOWN_REDUCTION,
+}
+
+## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %).
+enum StatFormat {
+	NUMBER,
+	PER_SECOND,
+	PERCENT,
+}
+
+## Entspricht Number.EPSILON in JavaScript (2^-52). Gleicht Fließkomma-Rundungsfehler aus.
+const FLOAT_EPSILON: float = 2.220446049250313e-16
+
+static var _definitions: Array[StatDefinition] = _build_definitions()
+
+
+static func get_definitions() -> Array[StatDefinition]:
+	return _definitions
+
+
+static func get_definition(stat_key: StatKey) -> StatDefinition:
+	return _definitions[stat_key]
+
+
+static func format_stat_value(stat_format: StatFormat, value: float) -> String:
+	match stat_format:
+		StatFormat.PERCENT:
+			return "%d %%" % _round_half_up(value * 100.0)
+		StatFormat.PER_SECOND:
+			return "%s/s" % _format_rounded_to_two_decimals(value)
+		StatFormat.NUMBER:
+			return _format_rounded_to_two_decimals(value)
+	assert(false, "Unbekanntes StatFormat: %d" % stat_format)
+	return ""
+
+
+static func _build_definitions() -> Array[StatDefinition]:
+	var definitions: Array[StatDefinition] = [
+		StatDefinition.create(
+			StatKey.MAX_HP, "Leben", "Maximale Gesundheit.", "♥", StatFormat.NUMBER
+		),
+		StatDefinition.create(
+			StatKey.HP_REGEN,
+			"Lebensregeneration",
+			"Stellt Leben mit der Zeit wieder her.",
+			"✚",
+			StatFormat.PER_SECOND
+		),
+		StatDefinition.create(
+			StatKey.ATTACK_DAMAGE,
+			"Angriffsschaden",
+			"Grundschaden pro Angriff.",
+			"⚔",
+			StatFormat.NUMBER
+		),
+		StatDefinition.create(
+			StatKey.MOVE_SPEED,
+			"Bewegungstempo",
+			"Bewegungsgeschwindigkeit (Boss-Minigame).",
+			"➶",
+			StatFormat.NUMBER
+		),
+		StatDefinition.create(
+			StatKey.CRIT_CHANCE,
+			"Kritische Trefferchance",
+			"Chance auf einen kritischen Treffer.",
+			"✶",
+			StatFormat.PERCENT
+		),
+		StatDefinition.create(
+			StatKey.CRIT_DAMAGE,
+			"Kritischer Schaden",
+			"Schaden bei kritischen Treffern.",
+			"✹",
+			StatFormat.PERCENT
+		),
+		StatDefinition.create(
+			StatKey.LIFESTEAL,
+			"Lebensraub",
+			"Ein Teil des Schadens heilt dich.",
+			"♦",
+			StatFormat.PERCENT
+		),
+		StatDefinition.create(
+			StatKey.COOLDOWN_REDUCTION,
+			"Abklingzeitverringerung",
+			"Verringert die Abklingzeit von Fähigkeiten.",
+			"⧗",
+			StatFormat.PERCENT
+		),
+	]
+	return definitions
+
+
+## Rundet wie JavaScripts Math.round: .5 immer nach oben (-12.5 wird -12). `roundi` würde bei
+## negativen Werten von null weg runden.
+static func _round_half_up(value: float) -> int:
+	return floori(value + 0.5)
+
+
+## 2 statt 1 Nachkommastelle, weil Item-Boni wie hp_regen mit 2 Nachkommastellen konfiguriert
+## werden (z. B. 0,25) - bei nur 1 Nachkommastelle würde 0,25 sichtbar auf 0,3 hochgerundet.
+## +FLOAT_EPSILON kompensiert Fließkomma-Rundungsfehler wie bei 1,005. Gebaut aus Ganzzahlen,
+## weil str(110.0) in Godot "110.0" ergibt (JavaScript: "110") und Nullen am Ende stehen bleiben.
+static func _format_rounded_to_two_decimals(value: float) -> String:
+	var rounded_hundredths := _round_half_up((value + FLOAT_EPSILON) * 100.0)
+	var sign_prefix := "-" if rounded_hundredths < 0 else ""
+	var absolute_hundredths := absi(rounded_hundredths)
+	var whole_part := floori(absolute_hundredths / 100.0)
+	var hundredths_part := absolute_hundredths % 100
+
+	if hundredths_part == 0:
+		return "%s%d" % [sign_prefix, whole_part]
+	if hundredths_part % 10 == 0:
+		return "%s%d.%d" % [sign_prefix, whole_part, floori(hundredths_part / 10.0)]
+	return "%s%d.%02d" % [sign_prefix, whole_part, hundredths_part]

@@ -1,0 +1,130 @@
+extends GutTest
+
+# Erwartete Texte und Icons stammen aus STAT_DEFS in TheIdle (features/character/model/stats.ts).
+
+
+func _assert_definition(
+	stat_key: Stats.StatKey,
+	expected_label: String,
+	expected_description: String,
+	expected_icon: String,
+	expected_format: Stats.StatFormat
+) -> void:
+	var definition := Stats.get_definition(stat_key)
+
+	assert_eq(definition.key, stat_key)
+	assert_eq(definition.label, expected_label)
+	assert_eq(definition.description, expected_description)
+	assert_eq(definition.icon, expected_icon)
+	assert_eq(definition.format, expected_format)
+
+
+func test_there_is_one_definition_per_stat_key_in_declaration_order() -> void:
+	var definitions := Stats.get_definitions()
+	var stat_keys := Stats.StatKey.values()
+
+	assert_eq(stat_keys.size(), 8)
+	assert_eq(definitions.size(), stat_keys.size())
+	for index in stat_keys.size():
+		assert_eq(definitions[index].key, stat_keys[index])
+
+
+func test_get_definition_returns_the_definition_of_the_requested_key() -> void:
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		assert_eq(Stats.get_definition(stat_key).key, stat_key)
+
+
+func test_definitions_match_the_reference_project() -> void:
+	_assert_definition(
+		Stats.StatKey.MAX_HP, "Leben", "Maximale Gesundheit.", "♥", Stats.StatFormat.NUMBER
+	)
+	_assert_definition(
+		Stats.StatKey.HP_REGEN,
+		"Lebensregeneration",
+		"Stellt Leben mit der Zeit wieder her.",
+		"✚",
+		Stats.StatFormat.PER_SECOND
+	)
+	_assert_definition(
+		Stats.StatKey.ATTACK_DAMAGE,
+		"Angriffsschaden",
+		"Grundschaden pro Angriff.",
+		"⚔",
+		Stats.StatFormat.NUMBER
+	)
+	_assert_definition(
+		Stats.StatKey.MOVE_SPEED,
+		"Bewegungstempo",
+		"Bewegungsgeschwindigkeit (Boss-Minigame).",
+		"➶",
+		Stats.StatFormat.NUMBER
+	)
+	_assert_definition(
+		Stats.StatKey.CRIT_CHANCE,
+		"Kritische Trefferchance",
+		"Chance auf einen kritischen Treffer.",
+		"✶",
+		Stats.StatFormat.PERCENT
+	)
+	_assert_definition(
+		Stats.StatKey.CRIT_DAMAGE,
+		"Kritischer Schaden",
+		"Schaden bei kritischen Treffern.",
+		"✹",
+		Stats.StatFormat.PERCENT
+	)
+	_assert_definition(
+		Stats.StatKey.LIFESTEAL,
+		"Lebensraub",
+		"Ein Teil des Schadens heilt dich.",
+		"♦",
+		Stats.StatFormat.PERCENT
+	)
+	_assert_definition(
+		Stats.StatKey.COOLDOWN_REDUCTION,
+		"Abklingzeitverringerung",
+		"Verringert die Abklingzeit von Fähigkeiten.",
+		"⧗",
+		Stats.StatFormat.PERCENT
+	)
+
+
+func test_percent_format_shows_whole_percent() -> void:
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.05), "5 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 2.0), "200 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0), "0 %")
+
+
+func test_percent_format_rounds_half_up_like_math_round() -> void:
+	# 12,5 % ergibt in JavaScript 13 %, -12,5 % ergibt -12 % (Math.round rundet .5 immer auf).
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.125), "13 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, -0.125), "-12 %")
+
+
+func test_number_format_drops_trailing_zeros() -> void:
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 110.0), "110")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 12.5), "12.5")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.0), "0")
+
+
+func test_number_format_keeps_two_decimals_for_item_bonuses_like_regen() -> void:
+	# Mit nur einer Nachkommastelle würde 0,25 sichtbar zu 0,3 (siehe Kommentar in stats.ts).
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.25), "0.25")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.05), "0.05")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.254), "0.25")
+
+
+func test_number_format_compensates_floating_point_error_like_1_005() -> void:
+	# 1.005 * 100 ergibt 100.49999999999999 und würde ohne +EPSILON auf 1 abrunden.
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 1.005), "1.01")
+
+
+func test_number_format_handles_negative_values() -> void:
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, -1.25), "-1.25")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, -0.001), "0")
+
+
+func test_per_second_format_appends_the_unit() -> void:
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.25), "1.25/s")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 0.0), "0/s")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.005), "1.01/s")
