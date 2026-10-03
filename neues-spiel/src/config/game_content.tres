@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="GameContent" format=3 uid="uid://ccb7hd0jrb1r3"]
+
+[ext_resource type="Resource" path="res://src/config/character_config.tres" id="1_1a3cb"]
+[ext_resource type="Resource" path="res://src/config/game_config.tres" id="2_p8tax"]
+[ext_resource type="Script" path="res://src/config/item_def.gd" id="3_cyv36"]
+[ext_resource type="Resource" path="res://src/config/items/raw_ore_copper.tres" id="4_bomp6"]
+[ext_resource type="Resource" path="res://src/config/items/raw_ore_iron.tres" id="5_5p4iq"]
+[ext_resource type="Resource" path="res://src/config/items/raw_ore_mithril.tres" id="6_slpjn"]
+[ext_resource type="Resource" path="res://src/config/items/ingot_copper.tres" id="7_p4sko"]
+[ext_resource type="Resource" path="res://src/config/items/ingot_iron.tres" id="8_mi25f"]
+[ext_resource type="Resource" path="res://src/config/items/ingot_mithril.tres" id="9_f283e"]
+[ext_resource type="Resource" path="res://src/config/items/iron_hat.tres" id="10_wtcx4"]
+[ext_resource type="Resource" path="res://src/config/items/iron_shoulders.tres" id="11_bv6kv"]
+[ext_resource type="Resource" path="res://src/config/items/copper_gloves.tres" id="12_cusyj"]
+[ext_resource type="Resource" path="res://src/config/items/copper_legs.tres" id="13_2svbn"]
+[ext_resource type="Resource" path="res://src/config/items/copper_boots.tres" id="14_8g3xs"]
+[ext_resource type="Script" path="res://src/config/game_content.gd" id="15_2xm2w"]
+[ext_resource type="Script" path="res://src/config/smelting_recipe_def.gd" id="16_ls4jl"]
+[ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_copper.tres" id="17_haeyq"]
+[ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_iron.tres" id="18_eokf4"]
+[ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_mithril.tres" id="19_qngse"]
+[ext_resource type="Resource" path="res://src/config/skills/smelting.tres" id="20_sq1m7"]
+[ext_resource type="Script" path="res://src/config/smithing_recipe_def.gd" id="21_ce3kk"]
+[ext_resource type="Resource" path="res://src/config/recipes/craft_iron_hat.tres" id="22_4o1cw"]
+[ext_resource type="Resource" path="res://src/config/recipes/craft_iron_shoulders.tres" id="23_6gw0f"]
+[ext_resource type="Resource" path="res://src/config/recipes/craft_copper_gloves.tres" id="24_jc86b"]
+[ext_resource type="Resource" path="res://src/config/recipes/craft_copper_legs.tres" id="25_saixi"]
+[ext_resource type="Resource" path="res://src/config/recipes/craft_copper_boots.tres" id="26_6a6bh"]
+[ext_resource type="Resource" path="res://src/config/skills/smithing.tres" id="27_sj2dd"]
+
+[resource]
+script = ExtResource("15_2xm2w")
+character_config = ExtResource("1_1a3cb")
+game_config = ExtResource("2_p8tax")
+smelting_skill = ExtResource("20_sq1m7")
+smithing_skill = ExtResource("27_sj2dd")
+items = Array[ExtResource("3_cyv36")]([ExtResource("4_bomp6"), ExtResource("5_5p4iq"), ExtResource("6_slpjn"), ExtResource("7_p4sko"), ExtResource("8_mi25f"), ExtResource("9_f283e"), ExtResource("10_wtcx4"), ExtResource("11_bv6kv"), ExtResource("12_cusyj"), ExtResource("13_2svbn"), ExtResource("14_8g3xs")])
+smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtResource("18_eokf4"), ExtResource("19_qngse")])
+smithing_recipes = Array[ExtResource("21_ce3kk")]([ExtResource("22_4o1cw"), ExtResource("23_6gw0f"), ExtResource("24_jc86b"), ExtResource("25_saixi"), ExtResource("26_6a6bh")])

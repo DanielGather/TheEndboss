@@ -1,0 +1,76 @@
+class_name ContentFixture
+extends RefCounted
+## Test-Hilfe: ein kleiner, gültiger `GameContent` zum gezielten Kaputtmachen (Ablehnungsfälle der
+## Config-Tests). Domain-Tests laden dagegen die echte `game_content.tres`, wie die Referenz-Tests
+## die echten Configs importieren. Eine geladene .tres wird nie verändert (der Cache ist geteilt).
+
+const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
+
+
+## 2 Rohstoffe, 1 Ausrüstung, je 1 Schmelz- und Schmiede-Rezept, beide Skills bis Level 3.
+static func build_content() -> GameContent:
+	var content := GameContent.new()
+	content.character_config = load(CHARACTER_CONFIG_PATH) as CharacterConfig
+	content.game_config = GameConfig.new()
+	content.smelting_skill = build_skill(3, [10, 20])
+	content.smithing_skill = build_skill(3, [10, 20])
+	content.items = [
+		build_stackable("raw_ore_copper"),
+		build_stackable("ingot_copper"),
+		build_equipment("iron_hat"),
+	]
+	content.smelting_recipes = [
+		build_smelting_recipe("smelt_ingot_copper", "ingot_copper", "raw_ore_copper")
+	]
+	content.smithing_recipes = [build_smithing_recipe("craft_iron_hat", "iron_hat", "ingot_copper")]
+	return content
+
+
+static func build_skill(max_level: int, steps: Array[int]) -> SkillConfig:
+	var skill_config := SkillConfig.new()
+	skill_config.max_level = max_level
+	skill_config.xp_per_level = steps
+	return skill_config
+
+
+static func build_stackable(item_id: String) -> StackableItemDef:
+	var stackable := StackableItemDef.new()
+	stackable.id = item_id
+	stackable.display_name = item_id
+	stackable.icon_ref = item_id
+	return stackable
+
+
+static func build_equipment(item_id: String) -> GridEquipmentItemDef:
+	var equipment := GridEquipmentItemDef.new()
+	equipment.id = item_id
+	equipment.display_name = item_id
+	equipment.icon_ref = item_id
+	equipment.equipment_slot = GridEquipmentItemDef.EquipmentSlot.HEAD
+	equipment.shape = ItemShape.from_rows(PackedStringArray(["XX", "XX"]))
+	equipment.stats = StatBlock.with_values({Stats.StatKey.MAX_HP: 5.0})
+	return equipment
+
+
+static func build_smelting_recipe(
+	recipe_id: String, output_item_id: String, input_item_id: String
+) -> SmeltingRecipeDef:
+	var recipe := SmeltingRecipeDef.new()
+	recipe.id = recipe_id
+	recipe.output_item_id = output_item_id
+	recipe.required_level = 1
+	recipe.xp_reward = 10
+	recipe.inputs = [RecipeInput.create(input_item_id, 2)]
+	return recipe
+
+
+static func build_smithing_recipe(
+	recipe_id: String, output_item_id: String, input_item_id: String
+) -> SmithingRecipeDef:
+	var recipe := SmithingRecipeDef.new()
+	recipe.id = recipe_id
+	recipe.output_item_id = output_item_id
+	recipe.required_level = 1
+	recipe.xp_reward = 30
+	recipe.inputs = [RecipeInput.create(input_item_id, 3)]
+	return recipe
