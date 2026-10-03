@@ -18,7 +18,7 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
 | Phase | Titel | TS-Tests zu portieren | Status |
 |---|---|---|---|
 | 0 | Grundgerüst | – | erledigt |
-| 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | offen |
+| 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | erledigt |
 | 2 | Domain-Basis | 56 | offen |
 | 3 | Idle-Engine | 68 (6 entfallen, Beschluss 7; + 1 neuer Simulationstest) | offen |
 | 4 | Raster, Schmiede, Spielstand | 130 (7 entfallen, Beschluss 7; 36 nicht portiert; + neue `SaveData`-Tests) | offen |

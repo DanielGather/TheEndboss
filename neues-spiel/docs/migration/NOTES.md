@@ -15,6 +15,31 @@ Eintragsform:
 
 Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entscheidungen" in `PLAN.md`). Umgesetzt wird jeweils in der genannten Phase.
 
+## Charakterwerte als typisierte Klassen (Phase 1, Beschluss 2 und 3)
+**Referenz:** `Record<StatKey, number>` für Basiswerte, Item-Boni und Endwerte, `StatRange.max` ist optional. Die Ausrüstung steht als eigene Liste `EQUIPMENT_ITEM_DEFS` neben `ITEM_DEFS`, dazu `validateEquipmentConfig.ts` (4 Tests) und `validateEquipmentConfigInDev`.
+**Hier:** Enum `Stats.StatKey`, die Klassen `StatBlock` (acht Pflichtwerte) und `FinalStats`, `StatRange.max_value = INF` für „kein Cap". Die Ausrüstungs-Stats werden ein Pflichtfeld `stats` am Item (Phase 2). Phase 1 hat 18 portierte Tests statt 22, die vier Tests von `validateEquipmentConfig` entfallen. Die Prüfung auf doppelte IDs übernimmt `GameContent.validate()` (Phase 2).
+**Warum:** Regel 4. „ID existiert in `ITEM_DEFS`", „Typ passt" und „jedes Ausrüstungs-Item hat Stats" sind mit dem Pflichtfeld strukturell unmöglich, eine Laufzeitprüfung wäre überflüssig.
+
+## Ausrüstungs-Stats als Parameter (Phase 1)
+**Referenz:** `computeStats(base, activeItems, itemDefs)` bekommt die Liste der `EquipmentItemDef` (id, name, icon, stats) und liest `STAT_RANGES` per Import.
+**Hier:** `StatCalculator.compute_stats(base_stats, active_items, equipment_stats_by_item_id, character_config)` bekommt die Zuordnung Item-ID → flache Boni als `Dictionary[String, StatBlock]` und die `CharacterConfig` als Parameter. Name und Icon gehören ab Phase 2 zum Item.
+**Warum:** Es gibt in Phase 1 noch keine Item-Klassen, und Configs kommen als Parameter (Regel 5). Phase 2 kann die Zuordnung aus `GameContent` liefern, ohne die Signatur zu ändern.
+
+## Config-Validierung (Phase 1)
+**Referenz:** `STAT_RANGES` und die Item-Stats haben keine eigene Prüfung außer dem Typsystem.
+**Hier:** `StatRange.validate()` (nur endliche Zahlen, `max_value` darf `INF` sein, `min_value` ≤ `max_value`, Basiswert innerhalb der Grenzen), `CharacterConfig.validate()` (alle acht Bereiche vorhanden) und `StatBlock.validate()` (nur endliche Werte, negative erlaubt).
+**Warum:** Regel 8 verlangt `validate()` an jeder Config-Klasse. Die Invarianten sind neu und aus den Werten der Referenz abgeleitet (alle bestehenden Werte erfüllen sie).
+
+## Kupferhut: Referenz-Test und Referenz-Config widersprechen sich (Phase 1, offen für Phase 2)
+**Referenz:** `equipment.config.ts` gibt dem `iron_hat` `maxHp: 5` und `hpRegen: 0.05` (die Kommentare daneben sagen +10 und +0,25). `equipment.config.test.ts` erwartet +10 Leben und +0,25 Leben/s. Der Test ist in TheIdle rot: `npx vitest run src/features/character/config/equipment.config.test.ts` meldet `expected 105 to be 110` (Stand 2026-10-03, Referenzprojekt unverändert). Die Kupferschultern (15 / 0,15) stimmen mit ihrem Test überein.
+**Hier:** Die Fixtures in `tests/domain/test_equipment_stats.gd` folgen dem Test (+10 / +0,25). Die `.tres` des Kupferhuts entsteht erst mit den Items in Phase 2.
+**Offen:** Welche Werte gelten für `iron_hat` in Phase 2: die Config (5 / 0,05) oder Test und Kommentar (10 / 0,25)? Die Entscheidung bestimmt, ob die Fixtures dort die Werte der `.tres` übernehmen oder die `.tres` die Test-Werte.
+
+## Werkzeug-Eigenheiten aus Phase 1
+- Die GDScript-Fallen aus der Portierung stehen mit ihrer Lösung in `PATTERNS.md`: `gdlint`-Grenze von 6 `return` je Funktion, fehlende Default-Werte in `.tres`, `str(110.0)` ergibt `"110.0"`, `Math.round` gegen `roundi`, Umformatierung von Dictionary-Literalen durch `gdformat`.
+- **Smoke-Test entfernt:** `SmokeTally` und `test_smoke.gd` (Phase 0) sind weg. Die Phase-1-Tests belegen denselben Unterbau (`class_name`, typisierte Dictionaries, GUT-Lauf) mit echtem Code.
+- **Test-Hilfe `tests/config/resource_scan.gd`:** findet alle `.tres` einer Resource-Klasse für den Config-Test (Regel 8). Sie liegt in `tests/config/`, weil sie nur dort gebraucht wird.
+
 ## Dev-Multiplikator (Phase 2, Beschluss 4)
 **Referenz:** `devToolsConfig.actionSpeedMultiplier` steht auf 20. Der Kommentar sagt, vor dem Release auf 1 zurücksetzen; das wird nicht automatisch erkannt.
 **Hier:** Default 1.0, nur wirksam bei `OS.is_debug_build()`. Der Referenzwert 20 wird nicht übernommen.
@@ -80,7 +105,7 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 Das sind keine Abweichungen im Spielverhalten, aber Festlegungen und Eigenheiten, die man später sonst suchen würde.
 
 - **gdformat schreibt unter Windows CRLF.** Formatiert `gdformat` eine Datei um, steht danach CRLF im Arbeitsverzeichnis, obwohl `.editorconfig` LF verlangt. Im Repository landet trotzdem LF, weil `.gitattributes` `* text=auto eol=lf` setzt. Git meldet dabei einmalig „CRLF will be replaced by LF". Die Meldung ist harmlos. Eine Datei, die `gdformat` nicht ändert, bleibt unverändert.
-- **gdtoolkit 4.5.0 versteht die Godot-4.7-Syntax, die wir bisher nutzen.** Geprüft am Smoke-Test: `Dictionary[String, int]` wird von `gdformat` und `gdlint` geparst. Sollte ein späteres Skript eine Syntax enthalten, die sie nicht lesen, wird es nicht verbogen, sondern hier eingetragen (Regel in `CLAUDE.md`).
+- **gdtoolkit 4.5.0 versteht die Godot-4.7-Syntax, die wir bisher nutzen.** Geprüft am Smoke-Test (Phase 0, inzwischen entfernt): `Dictionary[String, int]` wird von `gdformat` und `gdlint` geparst. Die Phase-1-Klassen bestätigen es (`Dictionary[String, StatBlock]`, `Dictionary[Stats.StatKey, float]`-Literale, Sonderzeichen in Strings). Sollte ein späteres Skript eine Syntax enthalten, die sie nicht lesen, wird es nicht verbogen, sondern hier eingetragen (Regel in `CLAUDE.md`).
 - **GUT ist auf 9.6.1 gepinnt.** Beim Testlauf meldet GUT, dass 9.7.1 verfügbar ist. Ein Update ist eine eigene Änderung (Regel 7), nicht Teil des Grundgerüsts.
 - **`.gitignore`:** Zusätzlich zu `.godot/` und `/android/` sind `*.translation` und `export_credentials.cfg` ausgeschlossen. `export_presets.cfg` bleibt bewusst versioniert, weil Phase 10 ein Windows-Export-Preset braucht und die Datei keine Zugangsdaten enthält (die stehen in `export_credentials.cfg`).
 - **Renderer `gl_compatibility`** für das reine 2D-Spiel (größte Hardware-Reichweite). In Phase 9 neu bewerten.
