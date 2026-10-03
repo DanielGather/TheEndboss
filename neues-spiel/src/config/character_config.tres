@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CharacterConfig" format=3 uid="uid://b66wu76qy0acf"]
+
+[ext_resource type="Script" path="res://src/config/stat_range.gd" id="1_m4a6c"]
+[ext_resource type="Script" path="res://src/config/character_config.gd" id="2_rpd4y"]
+
+[sub_resource type="Resource" id="Resource_ma7ug"]
+script = ExtResource("1_m4a6c")
+default_value = 1.0
+
+[sub_resource type="Resource" id="Resource_yu6t6"]
+script = ExtResource("1_m4a6c")
+max_value = 0.4
+
+[sub_resource type="Resource" id="Resource_t6g0q"]
+script = ExtResource("1_m4a6c")
+default_value = 0.05
+max_value = 1.0
+
+[sub_resource type="Resource" id="Resource_2uwva"]
+script = ExtResource("1_m4a6c")
+default_value = 2.0
+min_value = 1.0
+max_value = 5.0
+
+[sub_resource type="Resource" id="Resource_wg0ve"]
+script = ExtResource("1_m4a6c")
+
+[sub_resource type="Resource" id="Resource_hy3e0"]
+script = ExtResource("1_m4a6c")
+max_value = 0.5
+
+[sub_resource type="Resource" id="Resource_oviwu"]
+script = ExtResource("1_m4a6c")
+default_value = 100.0
+min_value = 1.0
+
+[sub_resource type="Resource" id="Resource_p857t"]
+script = ExtResource("1_m4a6c")
+default_value = 400.0
+min_value = 50.0
+max_value = 600.0
+
+[resource]
+script = ExtResource("2_rpd4y")
+max_hp = SubResource("Resource_oviwu")
+hp_regen = SubResource("Resource_wg0ve")
+attack_damage = SubResource("Resource_ma7ug")
+move_speed = SubResource("Resource_p857t")
+crit_chance = SubResource("Resource_t6g0q")
+crit_damage = SubResource("Resource_2uwva")
+lifesteal = SubResource("Resource_hy3e0")
+cooldown_reduction = SubResource("Resource_yu6t6")

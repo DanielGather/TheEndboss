@@ -1,5 +1,17 @@
 extends GutTest
 
+const CONFIG_DIRECTORY: String = "res://src/config"
+const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
+
+
+func _assert_range(
+	stat_range: StatRange, expected_default: float, expected_min: float, expected_max: float
+) -> void:
+	assert_not_null(stat_range, "Bereich fehlt")
+	assert_eq(stat_range.default_value, expected_default, "default_value")
+	assert_eq(stat_range.min_value, expected_min, "min_value")
+	assert_eq(stat_range.max_value, expected_max, "max_value")
+
 
 func _build_valid_config() -> CharacterConfig:
 	var config := CharacterConfig.new()
@@ -58,3 +70,29 @@ func test_invalid_range_is_reported_with_the_stat_name() -> void:
 	assert_gt(problems.size(), 0)
 	for problem in problems:
 		assert_string_contains(problem, "MOVE_SPEED")
+
+
+func test_all_character_config_files_are_valid() -> void:
+	var configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, CharacterConfig)
+
+	assert_gt(configs.size(), 0, "Keine CharacterConfig-.tres unter %s gefunden" % CONFIG_DIRECTORY)
+	for config in configs:
+		assert_eq((config as CharacterConfig).validate(), [] as Array[String], config.resource_path)
+
+
+func test_character_config_has_the_values_of_the_reference_project() -> void:
+	# Erwartete Werte aus STAT_RANGES in TheIdle (features/character/config/character.config.ts).
+	# INF steht dort für "max fehlt", also kein Cap.
+	var config := load(CHARACTER_CONFIG_PATH) as CharacterConfig
+	assert_not_null(config, "%s lässt sich nicht als CharacterConfig laden" % CHARACTER_CONFIG_PATH)
+	if config == null:
+		return
+
+	_assert_range(config.max_hp, 100.0, 1.0, INF)
+	_assert_range(config.hp_regen, 0.0, 0.0, INF)
+	_assert_range(config.attack_damage, 1.0, 0.0, INF)
+	_assert_range(config.move_speed, 400.0, 50.0, 600.0)
+	_assert_range(config.crit_chance, 0.05, 0.0, 1.0)
+	_assert_range(config.crit_damage, 2.0, 1.0, 5.0)
+	_assert_range(config.lifesteal, 0.0, 0.0, 0.5)
+	_assert_range(config.cooldown_reduction, 0.0, 0.0, 0.4)
