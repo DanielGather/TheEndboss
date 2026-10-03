@@ -55,7 +55,7 @@ Diese Phase legt die Muster fest, die alle späteren Phasen kopieren. `docs/migr
 - [x] **Charakterwerte (Definition)** — `features/character/model/stats.ts` (`StatKey`, `STAT_DEFS`, `formatStatValue`) → `src/domain/stats.gd` (Enum `StatKey`, Definitionen, `format_stat_value`) — *portieren*
 - [x] **Basiswerte und Grenzen** — `features/character/config/character.config.ts` (`STAT_RANGES`) → `src/config/character_config.gd` + `.tres` mit `StatRange` (`min_value`, `max_value`; `max_value = INF` heißt „kein Cap", kein `has_max`; Beschluss 2), `tests/config/test_character_config.gd` (lädt `.tres`, ruft `validate()`) — *portieren*
 - [x] **Statistik-Berechnung** — `features/character/model/computeStats.ts` (+ `computeStats.test.ts`, 15 Tests) → `src/domain/stat_calculator.gd`, typisierte Klassen `StatBlock`, `ActiveItem`, `StatBreakdown`, `FinalStats` (kein untypisiertes Dictionary), `tests/domain/test_stat_calculator.gd` — *portieren*
-- [ ] **Ausrüstungs-Stats** — `features/character/config/equipment.config.ts` (+ `equipment.config.test.ts`, 3 Tests) → Pflichtfeld `stats` (typisierter Stat-Satz) direkt am Ausrüstungs-Item statt einer eigenen `EQUIPMENT_ITEM_DEFS`-Liste (Beschluss 3). Phase 1 baut die Stats-Klasse und lässt die 3 Tests mit Fixtures laufen; die fünf Kupferteile als `.tres` entstehen mit den Items in Phase 2 — *portieren*
+- [x] **Ausrüstungs-Stats** — `features/character/config/equipment.config.ts` (+ `equipment.config.test.ts`, 3 Tests) → Pflichtfeld `stats` (typisierter Stat-Satz) direkt am Ausrüstungs-Item statt einer eigenen `EQUIPMENT_ITEM_DEFS`-Liste (Beschluss 3). Phase 1 baut die Stats-Klasse und lässt die 3 Tests mit Fixtures laufen; die fünf Kupferteile als `.tres` entstehen mit den Items in Phase 2 — *portieren*
 
 ### Befunde
 
