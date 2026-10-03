@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Export-Zugangsdaten (nie einchecken). export_presets.cfg bleibt bewusst versioniert.
+export_credentials.cfg
