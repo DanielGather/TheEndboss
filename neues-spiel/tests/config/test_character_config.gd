@@ -1,0 +1,60 @@
+extends GutTest
+
+
+func _build_valid_config() -> CharacterConfig:
+	var config := CharacterConfig.new()
+	config.max_hp = _build_range(100.0, 1.0, INF)
+	config.hp_regen = _build_range(0.0, 0.0, INF)
+	config.attack_damage = _build_range(1.0, 0.0, INF)
+	config.move_speed = _build_range(400.0, 50.0, 600.0)
+	config.crit_chance = _build_range(0.05, 0.0, 1.0)
+	config.crit_damage = _build_range(2.0, 1.0, 5.0)
+	config.lifesteal = _build_range(0.0, 0.0, 0.5)
+	config.cooldown_reduction = _build_range(0.0, 0.0, 0.4)
+	return config
+
+
+func _build_range(default_value: float, min_value: float, max_value: float) -> StatRange:
+	var stat_range := StatRange.new()
+	stat_range.default_value = default_value
+	stat_range.min_value = min_value
+	stat_range.max_value = max_value
+	return stat_range
+
+
+func test_get_range_returns_the_range_of_each_stat() -> void:
+	var config := _build_valid_config()
+
+	assert_same(config.get_range(Stats.StatKey.MAX_HP), config.max_hp)
+	assert_same(config.get_range(Stats.StatKey.HP_REGEN), config.hp_regen)
+	assert_same(config.get_range(Stats.StatKey.ATTACK_DAMAGE), config.attack_damage)
+	assert_same(config.get_range(Stats.StatKey.MOVE_SPEED), config.move_speed)
+	assert_same(config.get_range(Stats.StatKey.CRIT_CHANCE), config.crit_chance)
+	assert_same(config.get_range(Stats.StatKey.CRIT_DAMAGE), config.crit_damage)
+	assert_same(config.get_range(Stats.StatKey.LIFESTEAL), config.lifesteal)
+	assert_same(config.get_range(Stats.StatKey.COOLDOWN_REDUCTION), config.cooldown_reduction)
+
+
+func test_complete_config_is_valid() -> void:
+	assert_eq(_build_valid_config().validate(), [] as Array[String])
+
+
+func test_missing_range_is_reported_with_the_stat_name() -> void:
+	var config := _build_valid_config()
+	config.crit_chance = null
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "CRIT_CHANCE")
+
+
+func test_invalid_range_is_reported_with_the_stat_name() -> void:
+	var config := _build_valid_config()
+	config.move_speed = _build_range(400.0, 600.0, 50.0)
+
+	var problems := config.validate()
+
+	assert_gt(problems.size(), 0)
+	for problem in problems:
+		assert_string_contains(problem, "MOVE_SPEED")

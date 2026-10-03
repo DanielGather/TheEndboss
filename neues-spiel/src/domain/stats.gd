@@ -37,6 +37,11 @@ static func get_definition(stat_key: StatKey) -> StatDefinition:
 	return _definitions[stat_key]
 
 
+## Name des Enum-Werts (z. B. "MAX_HP") für Log- und Fehlermeldungen.
+static func get_key_name(stat_key: StatKey) -> String:
+	return StatKey.keys()[stat_key]
+
+
 static func format_stat_value(stat_format: StatFormat, value: float) -> String:
 	match stat_format:
 		StatFormat.PERCENT:

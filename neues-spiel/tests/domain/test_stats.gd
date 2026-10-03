@@ -34,6 +34,11 @@ func test_get_definition_returns_the_definition_of_the_requested_key() -> void:
 		assert_eq(Stats.get_definition(stat_key).key, stat_key)
 
 
+func test_key_name_is_the_enum_name_for_messages() -> void:
+	assert_eq(Stats.get_key_name(Stats.StatKey.MAX_HP), "MAX_HP")
+	assert_eq(Stats.get_key_name(Stats.StatKey.COOLDOWN_REDUCTION), "COOLDOWN_REDUCTION")
+
+
 func test_definitions_match_the_reference_project() -> void:
 	_assert_definition(
 		Stats.StatKey.MAX_HP, "Leben", "Maximale Gesundheit.", "♥", Stats.StatFormat.NUMBER
