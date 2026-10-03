@@ -14,7 +14,7 @@ TheEndboss ist die Godot-Neuimplementierung des TypeScript-Spiels TheIdle (Refer
 
 ## Ordnerstruktur
 
-    src/domain/      reine Spielregeln, kein Node (Stats, Leveling, Gathering, Raster, Crafting, Save-Daten)
+    src/domain/      reine Spielregeln, kein Node (Stats, Leveling, Raster, Handwerk, Beute, Save-Daten)
     src/config/      Resource-Klassen + .tres: jeder Spielwert editierbar (Regel 8)
     src/adapters/    alles Externe: Savefile, Steam, DisplayServer, später Supabase (Regel 3)
     src/autoloads/   wenige Singletons (GameState, SaveService, Settings)
@@ -104,7 +104,7 @@ Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.g
 - „Call down, signal up": Eltern rufen Kinder direkt, Kinder melden per typisiertem Signal (`signal level_changed(skill: SkillType, new_level: int)`). `GameState` ersetzt den Zustand-Store und emittiert Änderungen; die UI verbindet sich in `_ready()`.
 - Keine Pfade wie `get_node("../..")`: `@export`-Referenzen oder `%UniqueName`; `@onready` mit Typ.
 - Eingaben nur über InputMap-Actions (in `project.godot`). Dev-Funktionen (Hitbox-Debug) nur mit `OS.is_debug_build()`.
-- Fortschritt entsteht nur im Loop: `delta` wird im Autoload akkumuliert und auf `max_tick_delta_ms` gedeckelt. Kein Nachrechnen aus Realzeit-Differenzen, kein Offline-Fortschritt.
+- Der Spielstand ändert sich nur durch Spieleraktionen (Herstellen, Raster, Upgrade) und durch das Ergebnis eines Dungeon-Laufs oder Boss-Kampfs. Es gibt keinen Idle-Fortschritt, keinen Offline-Fortschritt und keinen Tick im `GameState`. `delta` gibt es nur in den Echtzeit-Läufen (Dungeon, Boss); sie deckeln es auf `max_frame_delta_ms` aus der Config und melden am Ende ein Ergebnis.
 - Pausieren über `get_tree().paused`; Overlays bekommen `PROCESS_MODE_WHEN_PAUSED`.
 - UI aus Containern (VBox/HBox/Grid/Margin) und einem zentralen Theme (`src/ui/theme.tres`), keine festen Pixelpositionen. Eine Szene hat einen Zweck; Komposition statt tiefer Vererbung.
 - Treffererkennung bleibt reine Kreis-Mathematik in `domain/` (testbar, 1:1 aus dem Referenzprojekt portierbar); keine Godot-Physik, solange es keinen konkreten Grund gibt.
@@ -114,7 +114,7 @@ Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.g
 
 - Pro Schritt ein Modul/Commit. Erst die `*.test.ts` als GUT-Tests portieren (rot sehen), dann implementieren (grün). Die TS-Tests sind die Spezifikation. Erwartete Werte aus der Config nachrechnen, nicht aus dem eigenen Godot-Code ableiten.
 - Verhalten, Config-Werte, Fehlercodes und die erklärenden Kommentare 1:1 übernehmen. Bewusste Abweichungen kommen in `docs/migration/NOTES.md`.
-- Nicht portieren: Save-Migrationen V1–V4, Legacy-Item-IDs, Auth/Supabase, das Effects-Framework (durch Engine-Mittel ersetzt).
+- Nicht portieren: Save-Migrationen V1–V4, Legacy-Item-IDs, Auth/Supabase, das Effects-Framework (durch Engine-Mittel ersetzt), Holzfäller/Bergbau/Sägewerk, Gathering, Talente, Tick-Engine.
 - Neue Muster zuerst in `docs/migration/PATTERNS.md` nachschlagen und kopieren, nicht neu erfinden.
 - Nach jedem Modul: `tools/check.ps1` grün, Commit, Haken in `docs/migration/PLAN.md`. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp – nicht in die nächste Phase laufen.
 

@@ -1,10 +1,10 @@
 # TheEndboss
 
-TheEndboss ist die Neuimplementierung des TypeScript-Idle-Spiels TheIdle in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatibility).
+TheEndboss ist ein Spiel in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatibility) mit Schmelze, Schmiede, Dungeon, Boss-Kampf, Charakter und Profil – kein Idle-Spiel. Hergestellt wird auf Knopfdruck, Echtzeit gibt es nur im Dungeon und im Boss-Kampf. Es entsteht als Neuimplementierung von Teilen des TypeScript-Spiels TheIdle.
 
 Das TypeScript-Projekt unter `C:\Programmieren\Privat\TheIdle` ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests. Es wird hier nur gelesen. Regeln, Ordnerstruktur und Arbeitsweise stehen in [`CLAUDE.md`](CLAUDE.md), der Fahrplan in [`docs/migration/PLAN.md`](docs/migration/PLAN.md), bewusste Abweichungen in [`docs/migration/NOTES.md`](docs/migration/NOTES.md).
 
-**Stand:** Phase 0 (Grundgerüst). Es gibt noch keine Spielszene.
+**Stand:** Phase 1 (Golden Samples) abgeschlossen, Phase 2 offen. Es gibt noch keine Spielszene.
 
 ## Voraussetzungen
 

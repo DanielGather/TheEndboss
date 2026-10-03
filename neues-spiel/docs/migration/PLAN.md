@@ -10,8 +10,16 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
   - *ersetzen* = gleiche Funktion mit Godot-Bordmitteln statt Pixi, React oder Supabase.
   - *nicht portieren* = bewusst weggelassen (Begründung dabei, Gesamtliste unten).
 - **Arbeitsweise je Modul**: Tests zuerst portieren (rot sehen), dann implementieren (grün), `powershell -File tools/check.ps1` grün, Commit, Haken setzen. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp.
-- **Mit „Vorgabe" markierte Blöcke** sind der Auftragstext aus dem Projekt-Briefing, wörtlich übernommen. Alles unter „Befunde" stammt aus dem Lesen des Referenzcodes und ist meine Einschätzung, keine Vorgabe.
+- **Mit „Vorgabe“ markierte Blöcke** sind der Auftragstext, wörtlich übernommen: bei den Phasen 2 bis 6 der Text der Umplanung „kein Idle-Spiel“ (siehe unten), bei den übrigen das ursprüngliche Projekt-Briefing. Alles unter „Befunde“ stammt aus dem Lesen des Referenzcodes und ist meine Einschätzung, keine Vorgabe.
 - **Beschlüsse:** Alle 18 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Angepasst sind die Phasen 1, 4 und 8 sowie die Asset-Aufgaben in den Phasen 5, 7, 8 und 10; die Folgen für die Phasen 2 und 3 stehen dort im jeweils betroffenen Punkt. Abweichungen vom Referenzverhalten (Beschlüsse 4–15) stehen in `NOTES.md`.
+
+## Umplanung: kein Idle-Spiel
+
+Das Spiel ist **kein Idle-Spiel** mehr. Es besteht nur noch aus Schmelze, Schmiede, Dungeon, Boss-Kampf, Charakter (Stats, Ausrüstungsraster) und Profil. Es gibt keinen Idle- und keinen Offline-Fortschritt. Rohstoffquelle ist ausschließlich der Dungeon (Gegner-Drops). Hergestellt wird auf Knopfdruck, Echtzeit läuft nur in Dungeon und Boss-Kampf.
+
+**Entfällt komplett:** Holzfäller, Bergbau, Sägewerk (Panels, Configs, Talente), `gathering.ts`, `gatheringNodes.config.ts`, `processing.ts` (zeitbasiertes Herstellen), `actionModifiers.ts`, `progressionEngine.ts` (Tick), `devTools.config.ts`, `yieldProgress`, `activeAction`, `bankedProgressMs`, `accountResourceTotals`, Talentpunkte und `spend_talent_point`, die Hooks `useNow`/`useSkillActionPanel`, die Items `raw_log_*` und `plank_*` und der Skill „combat“ (im Referenzcode ungenutzt). Die Einzelheiten stehen in der Tabelle „Nicht portieren“ unten, die Begründung in `NOTES.md` („Kein Idle-Spiel“).
+
+Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt es nicht mehr, Phase 4 ist in 4a und 4b geteilt, Phase 5 ist die erste spielbare Scheibe ohne Tick). Die Phasen 1 und 7 bis 10 sind inhaltlich unverändert, ergänzt ist nur die Anbindung ans Spiel: Dungeon und Boss buchen ihre Ergebnisse über `GameState.collect_dungeon_loot` und `GameState.record_combat_totals`.
 
 ## Übersicht
 
@@ -19,15 +27,18 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
 |---|---|---|---|
 | 0 | Grundgerüst | – | erledigt |
 | 1 | Golden Samples (Stats) | 18 (4 entfallen, Beschluss 3) | erledigt |
-| 2 | Domain-Basis | 56 | offen |
-| 3 | Idle-Engine | 68 (6 entfallen, Beschluss 7; + 1 neuer Simulationstest) | offen |
-| 4 | Raster, Schmiede, Spielstand | 130 (7 entfallen, Beschluss 7; 36 nicht portiert; + neue `SaveData`-Tests) | offen |
-| 5 | Erste spielbare Scheibe | 5 (+ neuer Smoke-Test) | offen |
-| 6 | Restliche Idle-UI | 10 (teils ersetzt) | offen |
+| 2 | Domain-Basis | 50 (15 entfallen mit den Idle-Modulen; 9 Tests der Schmiede-Rezepte aus Phase 4 vorgezogen) | offen |
+| 3 | Raster und Item-Upgrade | 76 (7 entfallen, Beschluss 7) | offen |
+| 4a | Handwerk und Beute | 49 (7 entfallen, Beschluss 7 und `accountResourceTotals`; + 11 neu geschriebene Tests für das Schmelz-Herstellen) | offen |
+| 4b | Spielstand | 0 (alle Tests neu: `SaveData`, Strukturprüfung, Repository) | offen |
+| 5 | Erste spielbare Scheibe | 0 (`formatActionDuration` entfällt; neu: Feature-Flags-Test, Smoke-Test) | offen |
+| 6 | Restliche UI | 10 (teils ersetzt) | offen |
 | 7 | Boss-Arena | 39 | offen |
 | 8 | Dungeon | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
+
+Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 362 (18 + 50 + 76 + 49 + 10 + 39 + 120). Mit den Idle-Modulen entfallen 83 Tests (Gathering 7, Gathering-Nodes 6, Herstellen mit Zeit 11, Aktions-Modifikatoren 5, Talente 33, Skill-Configs von Holzfäller, Bergbau und Sägewerk 9, Fortschritts-Engine 7, Dauer-Format 5).
 
 ---
 
@@ -65,153 +76,162 @@ Diese Phase legt die Muster fest, die alle späteren Phasen kopieren. `docs/migr
 - `formatStatValue` rundet mit `Math.round((value + Number.EPSILON) * 100) / 100`. `Math.round` rundet bei .5 immer auf, `roundf` weg von null. Für positive Werte gleich, den `+EPSILON`-Trick aber mit übernehmen (der Kommentar nennt 1,005 und 0,25 als Anlass).
 - **Keine Abhängigkeit auf Phase 2 mehr:** Zwei der vier Tests von `validateEquipmentConfig.test.ts` brauchten die echte Item-Config. Mit Beschluss 3 entfallen alle vier Tests (siehe nächster Punkt).
 - **Entschieden (Beschluss 3):** Die Ausrüstung bekommt das Pflichtfeld `stats` direkt am Item. „ID existiert in `ITEM_DEFS`", „Typ passt" und „jedes Ausrüstungs-Item hat Stats" sind damit strukturell unmöglich (Regel 4). `validateEquipmentConfig.ts` (4 Tests) und `validateEquipmentConfigInDev` (console.warn beim Start) werden nicht portiert, Phase 1 hat 18 statt 22 Tests. Übrig bleibt die Prüfung auf doppelte IDs, sie liegt in `GameContent.validate()` (Phase 2).
-- `equipment.config.ts` importiert `BOSS_LOOT_EQUIPMENT_STATS_DEFS`. Phase 1 deckt nur die fünf Kupferteile ab, die Boss-Beute-Stats kommen mit Phase 4.
+- `equipment.config.ts` importiert `BOSS_LOOT_EQUIPMENT_STATS_DEFS`. Phase 1 deckt nur die fünf Kupferteile ab, die Boss-Beute-Stats kommen mit Phase 4a.
 - `characterStore.ts` (React-Selector) und `shared/types/characterStatValues.ts` (strukturelle Kopie von `StatKey` wegen der TS-Importregel) entfallen: *ersetzen* durch `GameState.get_final_stats()` (Phase 5) und den einen `StatBlock`.
 
 ---
 
 ## Phase 2 – Domain-Basis
 
-> **Vorgabe:** Phase 2 – Domain-Basis. Quellen: leveling, skillLevelCurves, eligibility, items.config, inventoryCategories, inventoryStock, ownedItems, game.config, devTools.config, gatheringNodes.config, recipes.config, woodcutting/mining/sawmill/smelting/smithing.config. Besonderheiten: Items als Resource-Hierarchie, Ausrüstung mit Pflichtfeld `shape` (Regel 4); alle Configs als `.tres` plus Config-Test; Configs gebündelt als `GameContent`.
+> **Vorgabe (Umplanung):** Phase 2 Domain-Basis: SkillType nur SMELTING und SMITHING; Leveling; Level-Kurven (2 Skills); Eligibility; Items (Erze, Barren, Ausrüstung mit Pflichtfeld `shape`; keine Holz-/Brett-Items); Inventar-Kategorien, -Stock, Besitz; GameConfig nur mit `max_frame_delta_ms` (Tick- und Autosave-Intervall entfallen); Rezept-Configs für Schmelze und Schmiede, beide OHNE Produktionszeit; Skill-Configs für smelting und smithing ohne Talentbaum; GameContent.
+
+Weiter gültig aus dem ursprünglichen Briefing: Items als Resource-Hierarchie, Ausrüstung mit Pflichtfeld `shape` (Regel 4), alle Configs als `.tres` plus Config-Test, Configs gebündelt als `GameContent`.
 
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
-- [ ] **Skill-Typen** — `shared/types/database.ts` (`SkillType`, `GATHERING_SKILLS`, `RECIPE_SKILLS`, `RecipeInput`) → `src/domain/skill_type.gd` (Enum), `src/domain/recipe_input.gd` — *portieren*; die Supabase-Zeilentypen derselben Datei (`CharacterRow`, `CharacterSaveRow`, `AccountStatsViewRow`, `BossEncounterResultRow`) *nicht portieren*
+- [ ] **Skill-Typen** — `shared/types/database.ts` (`SkillType`, `RecipeInput`) → `src/domain/skill_type.gd` (Enum nur `SMELTING` und `SMITHING`), `src/domain/recipe_input.gd` — *portieren*; `GATHERING_SKILLS`, `RECIPE_SKILLS`, die Skills `woodcutting`/`mining`/`sawmill`/`combat` und die Supabase-Zeilentypen derselben Datei (`CharacterRow`, `CharacterSaveRow`, `AccountStatsViewRow`, `BossEncounterResultRow`) *nicht portieren*
 - [ ] **Leveling** — `leveling.ts` (+ `leveling.test.ts`, 6 Tests) → `src/domain/level_curve.gd`, Test — *portieren* (`LevelCurve`, `build_formula_curve`, `build_table_curve`, `apply_xp`, `xp_progress_fraction`)
-- [ ] **Level-Kurven je Skill** — `skillLevelCurves.ts` → `src/domain/skill_level_curves.gd` oder Methode an `GameContent` — *portieren*
+- [ ] **Level-Kurven (2 Skills)** — `skillLevelCurves.ts` → `src/domain/skill_level_curves.gd` oder Methode an `GameContent` (`curve_for_skill`) — *portieren*; nur Schmelzen und Schmieden, ein Zweig je Enum-Wert
 - [ ] **Berechtigung** — `eligibility.ts` (+ `eligibility.test.ts`, 4 Tests) → `src/domain/eligibility.gd`, Test — *portieren*; `RecipeBlockerCode` wird Teil von `ErrorCodes` (`RECIPE_LEVEL_TOO_LOW`, `RECIPE_MISSING_MATERIALS`)
-- [ ] **Items** — `items.config.ts` (+ `items.config.test.ts`, 6 Tests) → `src/config/item_def.gd` (Basis), `StackableItemDef`, `GridEquipmentItemDef` mit Pflichtfeldern `shape` und `stats` (Beschluss 3), `src/config/items/*.tres` (12 Ressourcen + 5 Ausrüstungsteile), Config-Test — *portieren*
+- [ ] **Items** — `items.config.ts` (+ `items.config.test.ts`, 6 Tests) → `src/config/item_def.gd` (Basis), `StackableItemDef` (Erze, Barren), `GridEquipmentItemDef` mit Pflichtfeldern `shape` und `stats` (Beschluss 3), `src/config/items/*.tres` (6 Ressourcen: Kupfer-, Eisen- und Mithril-Erz sowie -Barren, dazu 5 Ausrüstungsteile; keine `raw_log_*`, keine `plank_*`), Config-Test — *portieren*
 - [ ] **Inventar-Kategorien** — `inventoryCategories.ts` → `src/domain/inventory_category.gd` — *portieren* (`INVENTORY_SLOT_CAP = 16`)
 - [ ] **Mengen-Inventar** — `inventoryStock.ts` (+ `inventoryStock.test.ts`, 10 Tests) → `src/domain/inventory_stock.gd`, Test — *portieren*
 - [ ] **Besitz-Zählung** — `ownedItems.ts` (+ `ownedItems.test.ts`, 4 Tests) → `src/domain/owned_items.gd`, Test — *portieren*
-- [ ] **Spiel-Zeitwerte** — `game.config.ts` (`tickIntervalMs` 100, `maxTickDeltaMs` 1000, `autosaveIntervalMs` 10 000) → `src/config/game_config.gd` + `.tres`, Config-Test — *portieren*
-- [ ] **Dev-Werkzeuge** — `devTools.config.ts` → `src/config/dev_tools_config.gd` + `.tres`, Config-Test — *portieren*, aber siehe Befund zum Wert 20
-- [ ] **Sammel-Nodes** — `gatheringNodes.config.ts` (+ `gatheringNodes.config.test.ts`, 6 Tests) → `src/config/gathering_node_def.gd` + `.tres` (6 Nodes), Config-Test — *portieren*
-- [ ] **Rezepte (Sägewerk, Schmelze)** — `recipes.config.ts` (+ `recipes.config.test.ts`, 7 Tests) → `src/config/recipe_def.gd` + `.tres` (6 Rezepte), Config-Test — *portieren*
-- [ ] **Skill-Configs** — `woodcutting.config.ts` (3 Tests), `mining.config.ts` (3), `sawmill.config.ts` (3), `smelting.config.ts` (2), `smithing.config.ts` (2) → `src/config/skill_config.gd` + 5 `.tres` (Level-Kurve, Skillpunkte, optionaler Talentbaum), Config-Tests — *portieren*
-- [ ] **GameContent** — neu → `src/config/game_content.gd` + `.tres`, bündelt alle Configs und prüft Verweise (`validate()`: doppelte IDs, unbekannte Item-IDs in Nodes und Rezepten, Ausrüstung nie als Zeit-Rezept-Ergebnis) — ersetzt die `validate*`-Aufrufe aus `main.tsx` — *ersetzen*
+- [ ] **Spiel-Zeitwerte** — `game.config.ts` → `src/config/game_config.gd` + `.tres` mit nur einem Feld, `max_frame_delta_ms` (Referenz: `maxTickDeltaMs` = 1000), Config-Test — *portieren (gekürzt)*; `tickIntervalMs` und `autosaveIntervalMs` entfallen
+- [ ] **Schmelz-Rezepte** — `recipes.config.ts` (+ `recipes.config.test.ts`, 7 Tests) → `src/config/recipe_def.gd` + `.tres` (3 Rezepte), **ohne `action_duration_seconds`** (keine Produktionszeit), Config-Test — *portieren*; die drei Sägewerk-Rezepte *nicht portieren*; Eingabe, Ausgabe, Level-Anforderung und XP 1:1
+- [ ] **Schmiede-Rezepte** — `smithingRecipes.config.ts` (+ `smithingRecipes.config.test.ts`, 9 Tests) → `src/config/smithing_recipe_def.gd` + `.tres` (5 Rezepte, alle mit Kupferbarren), Config-Test — *portieren* (aus Phase 4 vorgezogen, siehe Befund); die Schmiede hat in der Referenz nie eine Produktionszeit gehabt
+- [ ] **Skill-Configs** — `smelting.config.ts` (2 Tests), `smithing.config.ts` (2 Tests) → `src/config/skill_config.gd` (`max_level`, Level-Kurve `xp_per_level`; kein Talentbaum) + 2 `.tres`, Config-Tests — *portieren*
+- [ ] **GameContent** — neu → `src/config/game_content.gd` + `.tres`, bündelt alle Configs und prüft Verweise (`validate()`: doppelte IDs, unbekannte Item-IDs in Rezepten, Ausrüstung nie als Schmelz-Rezept-Ergebnis, Ausrüstung als Ergebnis jedes Schmiede-Rezepts) — ersetzt die `validate*`-Aufrufe aus `main.tsx` — *ersetzen*
 
 ### Befunde
 
-- **Reihenfolge:** `ownedItems.ts` braucht `GridItemEntry` aus `inventoryGrid.ts` (Phase 4), ebenso `ProgressionState` in Phase 3. Vorschlag: den kleinen typisierten `GridItemEntry` (`instance_id`, `item_id`, `column`, `row`, `rotation_quarter_turns`) schon in Phase 2 als eigene Datei anlegen.
-- **Import-Zyklus entfällt:** `items.config.ts` importiert `BOSS_LOOT_ITEM_DEFS` aus `bossLoot.ts`. Mit `GameContent` als gebündeltem Objekt gibt es den Zyklus nicht mehr. Die Boss-Items kommen in Phase 4 als normale `GridEquipmentItemDef`-Ressourcen dazu.
-- **`devToolsConfig.actionSpeedMultiplier` steht im Referenzprojekt auf 20** (Kommentar: vor dem Release auf 1 zurücksetzen, wird nicht automatisch erkannt). Entscheidung vor Phase 2 nötig: Default 1 und nur im Debug-Build wirksam (`OS.is_debug_build()`), oder 1:1 übernehmen. Ergebnis in `NOTES.md`.
-- Die fünf Skill-Configs haben dieselbe Form (`maxLevel`, `xpPerLevel`, bei Holzfäller/Bergbau/Sägewerk zusätzlich `skillPoints` und `talents`). Vorschlag: eine Resource-Klasse `SkillConfig` mit optionalem `TalentTreeConfig` statt fünf Klassen. Regel 8 verlangt dann nur einen Test je Klasse, aber alle fünf `.tres` laden. Smelting und Smithing haben keinen Talentbaum (`null` = fachlich „keiner").
-- Die Reihenfolge der Kurven-Länge ist eine Invariante: `xpPerLevel.length == maxLevel - 1` (steht in jedem `validate*`).
+- **Reihenfolge:** `ownedItems.ts` braucht `GridItemEntry` aus `inventoryGrid.ts` (Phase 3). Vorschlag: den kleinen typisierten `GridItemEntry` (`instance_id`, `item_id`, `column`, `row`, `rotation_quarter_turns`) schon in Phase 2 als eigene Datei anlegen.
+- **Import-Zyklus entfällt:** `items.config.ts` importiert `BOSS_LOOT_ITEM_DEFS` aus `bossLoot.ts`. Mit `GameContent` als gebündeltem Objekt gibt es den Zyklus nicht mehr. Die Boss-Items kommen in Phase 4a als normale `GridEquipmentItemDef`-Ressourcen dazu.
+- **Schmiede-Rezepte in Phase 2:** Die Vorgabe nennt sie in Phase 2 („Rezept-Configs für Schmelze und Schmiede") und noch einmal in Phase 4a. Sie liegen hier, weil `GameContent.validate()` dann schon alle Rezepte kennt; Phase 4a nutzt sie nur. Soll die Config stattdessen mit `smithing_craft` nach 4a, wandern die Zeile und die 9 Tests dorthin.
+- **Item-Bestand 11 statt 17:** Mit Holzfäller und Sägewerk entfallen `raw_log_*` und `plank_*` (6 Items). Tests, die eines davon als „irgendein Ressourcen-Item" benutzen, wechseln auf ein Kupfer-Item: `inventoryGrid.test.ts` (2 Stellen), `bossLootClaim.test.ts` (1), `smithingCraft.test.ts` (unbeteiligtes Inventar). Das sind reine Fixture-Änderungen, die Testzahlen bleiben.
+- **Schmelz-Rezepte (Zahlen aus `recipes.config.ts`):** Kupferbarren = 10 Kupfererz, Stufe 1, 10 XP; Eisenbarren = 1 Eisenerz, Stufe 10, 30 XP; Mithril-Barren = 1 Mithril-Erz, Stufe 20, 80 XP; Ausgabe jeweils 1. `xp_reward` ist überall eine ganze XP-Zahl (`int`). `action_duration_seconds` und die zugehörige Prüfung in `validateRecipesConfig` entfallen. Der Test „rejects a non-recipe skill_type" nimmt in der Referenz `woodcutting`; hier prüft er `SMITHING` an einem Schmelz-Rezept.
+- **Skill-Config:** Beide Skills haben `maxLevel` 20. Die Länge der Kurve ist eine Invariante: `xpPerLevel.length == maxLevel - 1` (steht in jedem `validate*`). Eine Klasse mit zwei `.tres` genügt, Regel 8 verlangt einen Test je Klasse, geladen werden beide `.tres`.
+- **Zahlentypen:** Die Level-Kurve rechnet mit `pow` (Float) und `Math.floor` (`floori(50.0 * pow(l, 1.4))`). XP, Mengen und Stufen sind `int`. In GDScript ist `int / int` eine Ganzzahldivision (Warnung `INTEGER_DIVISION`), gewollte Ganzzahl-Division läuft über `floori()` (siehe `PATTERNS.md`, Abschnitt 7). Die Integer-Centi-Mathe der Referenz gehörte zu Gathering, Herstellen und Talenten und entfällt mit ihnen.
+- **`max_frame_delta_ms`:** Der Referenzwert 1000 ms stammt vom 100-ms-Tick und ist für einzelne Frames in Dungeon und Boss großzügig. Er ist der Startwert; ob er passt, zeigt sich in Phase 7 und lässt sich dann in der `.tres` ändern.
 - Item-Icon-Farben sind im Referenzprojekt fest in `ItemIcon.tsx` einkodiert (Verstoß gegen Regel 8). In Phase 5 als Config-Resource anlegen.
-- Der Config-Test pro Resource-Klasse braucht einen Ort. Vorschlag: `tests/config/` (spiegelt `src/config/`). Das geht über die Zeile „tests spiegelt src/domain und src/adapters" in `CLAUDE.md` hinaus und ist deshalb eine Entscheidung.
+- Der Config-Test pro Resource-Klasse braucht einen Ort. Vorschlag: `tests/config/` (spiegelt `src/config/`). Das geht über die Zeile „tests spiegelt src/domain und src/adapters" in `CLAUDE.md` hinaus und ist deshalb eine Entscheidung (Beschluss 1).
 
 ---
 
-## Phase 3 – Idle-Engine
+## Phase 3 – Raster und Item-Upgrade
 
-> **Vorgabe:** Phase 3 – Idle-Engine. Quellen: gathering, processing, actionModifiers, woodcutting-/mining-/sawmillTalents, accountStats, progressionEngine, ResolveEvent. Besonderheiten: `apply_tick(state, elapsed_ms, content)` rein; Integer-Centi-Mathe 1:1; zusätzlich ein Simulationstest (1000 Ticks à 100 ms), erwartete Werte aus der Config nachgerechnet.
-
-Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
-
-- [ ] **Sammeln** — `gathering.ts` (+ `gathering.test.ts`, 7 Tests) → `src/domain/gathering.gd` (`resolve_gathering`), Test — *portieren*
-- [ ] **Herstellen mit Zeit** — `processing.ts` (+ `processing.test.ts`, 11 Tests) → `src/domain/processing.gd` (`resolve_processing`), Test — *portieren*
-- [ ] **Aktions-Modifikatoren** — `actionModifiers.ts` (+ `actionModifiers.test.ts`, 5 Tests) → `src/domain/action_modifiers.gd`, Test — *portieren*
-- [ ] **Talent-Regeln** — `woodcuttingTalents.ts`, `miningTalents.ts`, `sawmillTalents.ts` (je 11 Tests) → `src/domain/talent_rules.gd`, die 33 Tests der drei Dateien parametrisiert — *portieren* (Beschluss 6, siehe Befund)
-- [ ] **Account-Stats** — `accountStats.ts` (+ `accountStats.test.ts`, 11 Tests, davon 6 für `findAccountStatsPatchViolation`) → `src/domain/account_stats.gd` (typisierte Klasse), Test mit den übrigen 5 — *portieren*; `findAccountStatsPatchViolation` entfällt samt Tests (Beschluss 7)
-- [ ] **Fortschritts-Engine** — `progressionEngine.ts` (+ `progressionEngine.test.ts`, 7 Tests) → `src/domain/progression_engine.gd` (`apply_tick(state, elapsed_ms, content) -> TickResult`), typisierte Klasse `ProgressionState`, Test — *portieren*
-- [ ] **Ereignisse** — `types/resolveActions.ts` (`ResolveEvent`) → `src/domain/resolve_event.gd` (Enum-Typ statt String) — *portieren*
-- [ ] **Simulationstest** — neu → `tests/domain/test_idle_simulation.gd` (1000 Ticks à 100 ms, Erwartung aus der Config nachgerechnet, nicht aus dem eigenen Code) — *neu*
-
-### Befunde
-
-- **Talent-Module sind strukturelle Kopien:** `woodcuttingTalents.ts`, `miningTalents.ts` und `sawmillTalents.ts` unterscheiden sich nach Normalisierung nur im Config-Namen und in der Zeilenumbruch-Formatierung einer Zeile. Vorschlag: ein `talent_rules.gd`, das den Talentbaum aus der `SkillConfig` liest. Die 3 × 11 Tests bleiben als parametrisierte Fälle erhalten. Das ist eine bewusste Abweichung, also in `NOTES.md` vermerken.
-- **`ProgressionState` ist ein `Pick<CharacterSaveData, …>`** und hängt damit an den Spielstand-Typen aus Phase 4 (`storageGrid`, `accountStats`, `yieldProgress` …). Vorschlag: `ProgressionState` in Phase 3 als eigene typisierte Klasse anlegen, die `SaveData` in Phase 4 zusammensetzt. `GridItemEntry` siehe Phase 2.
-- **Server-Plausibilitätsprüfung entfällt (Beschluss 7):** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) existierte nur, damit `save-character` einen manipulierten Client abweist. Lokal gibt es keinen Client, dem zu misstrauen wäre. Die Struktur prüft stattdessen `SaveData.from_dict` beim Laden (Phase 4). Die vier Codes werden nicht übernommen.
-- **Zahlentyp-Fallen bei „Integer-Centi-Mathe 1:1":** JavaScript kennt nur `number`. In GDScript ist `int / int` eine Ganzzahldivision (mit Warnung `INTEGER_DIVISION`), `Math.floor` entspricht `floori`, `Math.round` rundet bei negativen .5-Werten anders als `roundi`. Alle Werte der Engine sind nichtnegativ, dort stimmen sie überein. In `PATTERNS.md` festhalten: Centi-Werte als `int`, Division bewusst über `floori()`.
-- `applyTick` gibt dieselbe Objekt-Referenz zurück, wenn nichts zu tun ist (`gameStore` prüft darauf: `result.state === input`). In Godot stattdessen ein explizites Flag im `TickResult` (z. B. `changed: bool`).
-- `Math.random`-Parameter (`random: () => number`) kommen in der Referenz überall vor. Regel 5: `RandomNumberGenerator` als Parameter. Gilt ab hier für alle Würfel-Funktionen.
-- `activeAction.startedAt` (ISO-String) wird im Referenzprojekt nirgends zur Berechnung genutzt (kein Offline-Fortschritt). Beim Anlegen von `SaveData` in Phase 4 prüfen, ob das Feld gebraucht wird.
-
----
-
-## Phase 4 – Raster, Schmiede, Spielstand
-
-> **Vorgabe:** Phase 4 – Raster, Schmiede, Spielstand. Quellen: inventoryGrid, itemUpgrade (+ Config), smithingCraft, smithingRecipes, bossLoot*, dungeonLoot, characterSave. Besonderheiten: `SaveData` mit Schema-Version 1 = Form des TS-Schemas v5, `to_dict`/`from_dict` als einzige Dictionary-Grenze; `SaveRepository` + `LocalFileSaveRepository` (JSON, `user://`, atomar); Server-Sync-Logik (storageGridSync, expectedRevision) nur portieren, wenn lokal nötig, sonst begründet in NOTES.md streichen.
+> **Vorgabe (Umplanung):** Phase 3 Raster und Item-Upgrade: inventoryGrid (+ Config), itemUpgrade (+ Config); gridGeometry bleibt in Phase 6.
 
 Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 - [ ] **Raster-Logik** — `inventoryGrid.ts` (+ `inventoryGrid.test.ts`, 49 Tests), `inventoryGrid.config.ts` → `src/domain/inventory_grid.gd` (`GridCell`, `ItemShape`, `GridPlacement`, `GridLayouts`, `GridMove`, `check_placement`, `find_first_fit`, `plan_grid_move`, `repair_grid_layouts`, `build_starter_storage_grid`), `src/config/inventory_grid_config.gd` + `.tres` (aktiv 4×6, Lager 12×12, Starter-Items), Tests — *portieren*
 - [ ] **Item-Upgrade** — `itemUpgrade.ts` (+ `itemUpgrade.test.ts`, 24 Tests), `itemUpgrades.config.ts` (+ `itemUpgrades.config.test.ts`, 10 Tests) → `src/domain/item_upgrade.gd` (`plan_item_upgrade`, `apply_item_upgrade`), `src/config/item_upgrade_config.gd` + `.tres`, Tests — *portieren*; `findItemUpgradesPatchViolation` entfällt samt 7 Tests (Beschluss 7), es bleiben 17 + 10 Tests
-- [ ] **Schmiede-Herstellen** — `smithingCraft.ts` (+ `smithingCraft.test.ts`, 13 Tests) → `src/domain/smithing_craft.gd` (`plan_smithing_craft`, `apply_smithing_craft`), Test — *portieren*
-- [ ] **Schmiede-Rezepte** — `smithingRecipes.config.ts` (+ `smithingRecipes.config.test.ts`, 9 Tests) → `src/config/smithing_recipe_def.gd` + `.tres` (5 Rezepte), Config-Test — *portieren*
+
+### Befunde
+
+- **`findItemUpgradesPatchViolation` entfällt (Beschluss 7).** Die Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH` und `SAVE_ITEM_UPGRADE_DECREASED` werden nicht übernommen. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Phase 4b).
+- **Plan/Apply-Muster ist schon da:** `planItemUpgrade`/`applyItemUpgrade` und `planGridMove`. Die Ergebnis-Union (`{ ok: true, … } | { ok: false, code }`) wird zu `Outcome` plus einer typisierten Plan-Klasse (Regel 4/5/6). Muster in `PATTERNS.md` (Abschnitte 2 und 5) kopieren.
+- Die Starter-Items (`iron_hat`, `copper_gloves`, `copper_boots`) landen im Lager eines neuen Charakters. Im Referenzprojekt legt die Edge Function `create-character` den Start-Spielstand an. Lokal: `SaveData.create_new()` (Phase 4b), das `build_starter_storage_grid` nutzt.
+- Fixtures mit `raw_log_normal` (2 Stellen in `inventoryGrid.test.ts`) wechseln auf ein Kupfer-Item, siehe Phase 2.
+- Nach Phase 4a (Boss-Items) die Tests „jedes Ausrüstungs-Item hat einen Upgrade-Eintrag" (`validateItemUpgradesConfig`) auf den vollen Bestand laufen lassen.
+
+---
+
+## Phase 4 – Handwerk, Beute, Spielstand
+
+> **Vorgabe (Umplanung):** Phase 4 Handwerk, Beute, Spielstand, in 4a und 4b mit Stopp dazwischen. 4a: smithingCraft, Schmiede-Rezepte, NEU Schmelz-Herstellen (`plan_smelting_craft`/`apply_smelting_craft` nach dem Vorbild von smithingCraft, Tests neu geschrieben; Eingabe, Ausgabe, Level-Anforderung und XP aus recipes.config.ts 1:1), bossLoot (+ Claim), dungeonLoot, `GameEvent` (CRAFTED, LEVEL_UP) als Ersatz für ResolveEvent. 4b: SaveData Schema 1 (skills smelting/smithing, inventory, active_grid, storage_grid, account_stats, item_upgrades, boss_records), Strukturprüfung in from_dict, SaveRepository + LocalFileSaveRepository.
+
+Weiter gültig aus dem ursprünglichen Briefing: `to_dict`/`from_dict` sind die einzige Dictionary-Grenze; `LocalFileSaveRepository` schreibt JSON in `user://`, atomar.
+
+**Stopp nach 4a:** Bericht (fertig / bewusst anders / offene Fragen), dann erst 4b.
+
+Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
+
+### 4a – Handwerk und Beute (49 portierte Tests + 11 neue)
+
+- [ ] **Account-Stats** — `accountStats.ts` (+ `accountStats.test.ts`, 11 Tests, davon 6 für `findAccountStatsPatchViolation`) → `src/domain/account_stats.gd` (typisierte Klasse mit `equipment_crafted_count`, `total_damage_dealt`, `dungeon_kill_count`; `create_empty`, `add_combat_run_totals`), Test mit den übrigen 5 — *portieren*; `findAccountStatsPatchViolation` entfällt samt Tests (Beschluss 7). Steht nicht in der Vorgabe, wird aber von `smithing_craft` (Zähler `equipment_crafted_count`) und von `GameState.record_combat_totals` gebraucht
+- [ ] **Ereignisse** — `types/resolveActions.ts` (`ResolveEvent`) → `src/domain/game_event.gd` (`GameEvent` mit Enum-Art `CRAFTED` und `LEVEL_UP`, Skill, Meldung) — *ersetzen*; `gathered` und `processing_stopped` entfallen mit Gathering und Tick
+- [ ] **Schmiede-Herstellen** — `smithingCraft.ts` (+ `smithingCraft.test.ts`, 13 Tests) → `src/domain/smithing_craft.gd` (`plan_smithing_craft`, `apply_smithing_craft`), Test — *portieren* (Codes `SMITHING_UNKNOWN_RECIPE`, `SMITHING_LEVEL_TOO_LOW`, `SMITHING_MISSING_MATERIALS`, `SMITHING_STORAGE_FULL` 1:1; Ereignis `processed` wird `CRAFTED`)
+- Schmiede-Rezepte — Config und 9 Tests liegen seit Phase 2 (siehe dort); `plan_smithing_craft` liest sie über `GameContent`
+- [ ] **Schmelz-Herstellen** — neu, Vorbild `smithingCraft.ts` → `src/domain/smelting_craft.gd` (`plan_smelting_craft`, `apply_smelting_craft`), `tests/domain/test_smelting_craft.gd` — *neu*; Eingabe, Ausgabe, Level-Anforderung und XP aus `recipes.config.ts` 1:1, sofortiges Herstellen ohne Produktionszeit
 - [ ] **Boss-Beute** — `bossLoot.ts` (+ `bossLoot.test.ts`, 19 Tests), `bossLoot.types.ts`, `boss-loot/warlock.loot.ts` → `src/config/boss_loot_table.gd`, `boss_loot_drop.gd`, `warlock_loot.tres`, `src/domain/boss_loot.gd` (`roll_boss_loot_offer` mit `RandomNumberGenerator`), Tests — *portieren*; `legacyIds` und `LEGACY_BOSS_LOOT_ITEM_IDS` *nicht portieren*
 - [ ] **Boss-Beute abholen** — `bossLootClaim.ts` (+ `bossLootClaim.test.ts`, 5 Tests) → `src/domain/boss_loot_claim.gd`, Test — *portieren* (Codes `BOSS_LOOT_UNKNOWN_BOSS`, `BOSS_LOOT_ITEM_NOT_DROPPABLE`, `BOSS_LOOT_NO_STORAGE_SPACE` 1:1)
-- [ ] **Dungeon-Beute buchen** — `dungeonLoot.ts` (+ `dungeonLoot.test.ts`, 8 Tests) → `src/domain/dungeon_loot.gd`, Test — *portieren*
-- [ ] **Spielstand** — `types/characterSave.ts` → `src/domain/save_data.gd` (`SaveData`, `schema_version` = 1 entspricht TS-Schema v5, `to_dict`/`from_dict`) mit `boss_records` (je `boss_id` eine typisierte Klasse mit `attempts` und `wins`, beide `int`; Beschluss 9, Abweichung vom TS-Schema v5), Test — *portieren*; `migrateCharacterSaveData` und die V1–V4-Typen *nicht portieren*. **Strukturprüfung (Beschluss 7):** `from_dict` prüft Typen, unbekannte Item-IDs, negative Mengen und unbekannte `schema_version` und liefert ein `Outcome` mit stabilen Fehlercodes (neu in `error_codes.gd`), je Ablehnungsfall ein Test — *neu*
+- [ ] **Dungeon-Beute buchen** — `dungeonLoot.ts` (+ `dungeonLoot.test.ts`, 8 Tests, 7 bleiben) → `src/domain/dungeon_loot.gd`, Test — *portieren*; ohne `accountResourceTotals`: der Test „counts the collected resources in the all-time totals" entfällt, im Test „skips an unknown item id" fällt die Prüfung der Summen weg
+
+### 4b – Spielstand (alle Tests neu)
+
+- [ ] **Spielstand** — `types/characterSave.ts` → `src/domain/save_data.gd` (`SaveData`, `schema_version` = 1; Felder: `skills` für `SMELTING` und `SMITHING` mit Level und XP, `inventory`, `active_grid`, `storage_grid`, `account_stats`, `item_upgrades`, `boss_records`; `to_dict`/`from_dict`) mit `boss_records` (je `boss_id` eine typisierte Klasse mit `attempts` und `wins`, beide `int`; Beschluss 9, Abweichung vom TS-Schema v5), Test — *portieren*; `migrateCharacterSaveData` und die V1–V4-Typen *nicht portieren*. **Strukturprüfung (Beschluss 7):** `from_dict` prüft Typen, unbekannte Item-IDs, negative Mengen und unbekannte `schema_version` und liefert ein `Outcome` mit stabilen Fehlercodes (neu in `error_codes.gd`), je Ablehnungsfall ein Test — *neu*
 - [ ] **Persistenz-Adapter** — neu → `src/adapters/save_repository.gd` (abstrakte Basis), `src/adapters/local_file_save_repository.gd` (JSON in `user://`, `.tmp` dann umbenennen), `tests/adapters/…` — *ersetzen* (statt Supabase-`character_saves`)
 
 ### Befunde
 
-- **`storageGridSync`, `revision` und `expectedRevision` sind reine Server-Mechanik und entfallen (Beschluss 8).** `mergeCraftedItemsIntoStorage` verhindert, dass ein veralteter Client dem Server Ausrüstung unterschiebt, `reconcileStorageGrid` gleicht danach ab, `revision`/`SAVE_REVISION_CONFLICT` fangen zwei gleichzeitige Tabs ab. Mit einer lokalen Datei und einem einzigen Prozess entfällt das Problem, die 10 Tests von `storageGridSync.test.ts` werden nicht portiert. Der Teil von `placeNewItems`, der neue Items an die gewünschte Stelle legt, braucht keinen Ersatz: `smithingCraft` und `bossLootClaim` nutzen `addItemToGrid`.
-- **`findItemUpgradesPatchViolation` entfällt (Beschluss 7)**, wie `findAccountStatsPatchViolation` in Phase 3. Die Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH` und `SAVE_ITEM_UPGRADE_DECREASED` werden nicht übernommen, 7 Tests entfallen. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (siehe Punkt „Spielstand"). Die neuen Fehlercodes legt diese Phase in `error_codes.gd` an.
-- **Lücke im Spielstand-Schema v5, entschieden (Beschluss 9):** `boss_attempts` und `boss_wins` stehen im Referenzprojekt **nicht** im Spielstand, sondern in der Server-Tabelle `boss_encounter_results` (`core/api/bossResults.ts`, Insert-only). `SaveData` bekommt deshalb `boss_records`: je `boss_id` eine typisierte Klasse mit `attempts` und `wins` (`int`). Profil und Account-Stats summieren daraus. Abweichung vom TS-Schema v5, in `NOTES.md`.
-- `GameContent` aus Phase 2 enthält ab hier auch die Boss-Items als Ausrüstungs-Ressourcen mit Stats (ersetzt `BOSS_LOOT_ITEM_DEFS` und `BOSS_LOOT_EQUIPMENT_STATS_DEFS`). Danach Phase-1/2-Tests zu „jedes Ausrüstungs-Item hat Stats" und „jedes Ausrüstungs-Item hat einen Upgrade-Eintrag" (`validateItemUpgradesConfig`) auf den vollen Bestand laufen lassen.
-- **Plan/Apply-Muster ist schon da:** `planSmithingCraft`/`applySmithingCraft`, `planItemUpgrade`/`applyItemUpgrade`, `planBossLootClaim`, `planGridMove`. Die Ergebnis-Union (`{ ok: true, … } | { ok: false, code }`) wird zu `Outcome` plus einer typisierten Plan-Klasse (Regel 4/5/6). Muster in `PATTERNS.md` aus Phase 1 kopieren.
-- Der Kommentar „Bewusst ohne Laufzeit-Import von items.config.ts" in `bossLoot.ts`/`bossLootClaim.ts` ist ein TS-Zyklus-Workaround. Entfällt (siehe Phase 2).
+- **Zustandsklasse statt `ProgressionState`:** `SmithingCraftState` ist in der Referenz ein `Pick<ProgressionState, "skills" | "inventory" | "storageGrid" | "accountStats">`. `ProgressionState` gehörte zum Tick und entfällt. Vorschlag: in 4a eine kleine typisierte Klasse mit genau diesen Feldern anlegen, die `smithing_craft` und `smelting_craft` lesen und schreiben. In 4b wird `SaveData` daraus zusammengesetzt (plus Raster, Upgrades, Boss-Zähler).
+- **Plan/Apply-Muster ist schon da:** `planSmithingCraft`/`applySmithingCraft`, `planBossLootClaim`. Das Schmelz-Herstellen folgt demselben Muster. Muster in `PATTERNS.md` (Abschnitte 2 und 5) kopieren.
+- **Schmelz-Herstellen, Aufbau der neuen Tests (Vorschlag, 11 Tests):** Vorbild sind die 13 Tests von `smithingCraft.test.ts`, ohne die zwei Raster-Fälle („continues numbering", „unique instance id and a non-overlapping spot"). Plan: Rezept bekannt, unbekannte ID, Level zu niedrig, Material fehlt, Inventar der Kategorie voll (5). Apply: Ergebnis kommt ins Mengen-Inventar, nicht ins Raster; Eingabe wird abgezogen und Unbeteiligtes bleibt; XP nur auf Schmelzen und Ereignis `CRAFTED`; Ereignis `LEVEL_UP` beim Levelaufstieg; Account-Stats bleiben unberührt; der Eingabe-Zustand wird nicht verändert (6). Die Fehlercodes folgen dem Muster der `SMITHING_*`-Codes (`SMELTING_UNKNOWN_RECIPE`, `SMELTING_LEVEL_TOO_LOW`, `SMELTING_MISSING_MATERIALS`) und sind neu.
+- **16-Slot-Regel beim Schmelzen:** `resolveProcessing` prüfte sie nicht, die Buchung (`adjustInventoryQuantity`) verwarf das Ergebnis eines neuen Items bei voller Kategorie, nachdem das Material schon abgezogen war. Das Schmelz-Herstellen soll das schon im Plan ablehnen (neuer Code `SMELTING_INVENTORY_FULL`), analog zu `SMITHING_STORAGE_FULL`, damit kein Material verloren geht.
 - `smithingCraft.ts` vergibt Instanz-IDs als `crafted-<equipmentCraftedCount>`. Das 1:1 übernehmen: der Zähler sinkt nie, die IDs bleiben eindeutig. Die Begründung „der Server erkennt neue Stücke an unbekannten IDs" entfällt als Motiv, die Regel bleibt.
-- Die Starter-Items (`iron_hat`, `copper_gloves`, `copper_boots`) landen im Lager eines neuen Charakters. Im Referenzprojekt legt die Edge Function `create-character` den Start-Spielstand an. Lokal: `SaveData.create_new()` oder Ähnliches.
+- `GameContent` aus Phase 2 enthält ab 4a auch die Boss-Items als Ausrüstungs-Ressourcen mit Stats (ersetzt `BOSS_LOOT_ITEM_DEFS` und `BOSS_LOOT_EQUIPMENT_STATS_DEFS`). Danach die Tests zu „jedes Ausrüstungs-Item hat Stats" und „jedes Ausrüstungs-Item hat einen Upgrade-Eintrag" auf den vollen Bestand laufen lassen.
+- Der Kommentar „Bewusst ohne Laufzeit-Import von items.config.ts" in `bossLoot.ts`/`bossLootClaim.ts` ist ein TS-Zyklus-Workaround. Entfällt (siehe Phase 2).
+- `Math.random`-Parameter (`random: () => number`) kommen in `bossLoot.ts` und später im Dungeon (Drops, Meteor-Platzierung) vor. Regel 5: `RandomNumberGenerator` als Parameter. Gilt ab hier für alle Würfel-Funktionen.
+- **Server-Plausibilitätsprüfung entfällt (Beschluss 7):** `findAccountStatsPatchViolation` (Codes `SAVE_INVALID_ACCOUNT_STATS`, `SAVE_EQUIPMENT_COUNT_DECREASED`, `SAVE_DAMAGE_TOTAL_DECREASED`, `SAVE_DUNGEON_KILLS_DECREASED`) existierte nur, damit `save-character` einen manipulierten Client abweist. Lokal gibt es keinen Client, dem zu misstrauen wäre. Die Struktur prüft stattdessen `SaveData.from_dict` beim Laden (4b). Die vier Codes werden nicht übernommen.
+- **`storageGridSync`, `revision` und `expectedRevision` sind reine Server-Mechanik und entfallen (Beschluss 8).** `mergeCraftedItemsIntoStorage` verhindert, dass ein veralteter Client dem Server Ausrüstung unterschiebt, `reconcileStorageGrid` gleicht danach ab, `revision`/`SAVE_REVISION_CONFLICT` fangen zwei gleichzeitige Tabs ab. Mit einer lokalen Datei und einem einzigen Prozess entfällt das Problem, die 10 Tests von `storageGridSync.test.ts` werden nicht portiert. Der Teil von `placeNewItems`, der neue Items an die gewünschte Stelle legt, braucht keinen Ersatz: `smithingCraft` und `bossLootClaim` nutzen `addItemToGrid`.
+- **Lücke im Spielstand-Schema v5, entschieden (Beschluss 9):** `boss_attempts` und `boss_wins` stehen im Referenzprojekt **nicht** im Spielstand, sondern in der Server-Tabelle `boss_encounter_results` (`core/api/bossResults.ts`, Insert-only). `SaveData` bekommt deshalb `boss_records`: je `boss_id` eine typisierte Klasse mit `attempts` und `wins` (`int`). Profil und Account-Stats summieren daraus. Abweichung vom TS-Schema v5, in `NOTES.md`.
+- **Raster-Reparatur beim Laden:** `migrateCharacterSaveData` ruft bei jedem Laden `repairGridLayouts` (`withRepairedGrids`) auf, damit Raster zu geänderten Item-Formen passen. Das ist kein Migrationscode und gehört zu `SaveData.from_dict`.
+- Nicht im Spielstand (gegenüber dem TS-Schema v5): `talents`, `activeAction`, `yieldProgress`, `accountResourceTotals`, `currentHp` (Beschluss 10), `baseStats`, `revision`. Skills gibt es nur für Schmelzen und Schmieden.
 
 ---
 
 ## Phase 5 – Erste spielbare Scheibe
 
-> **Vorgabe:** Phase 5 – Erste spielbare Scheibe. Autoload `GameState` (Zustand + Signale), Tick-Akkumulator in `_process` (gedeckelt auf `max_tick_delta_ms`), Autosave-Timer, Hauptszene + Navigation + Feature-Flags (Resource), zentrales Theme, UI-Bausteine aus shared/ui, Holzfäller-Panel, Item-Icons. Nur die benötigten Assets kopieren. Smoke-Test, der die Hauptszene instanziiert und Ticks simuliert.
+> **Vorgabe (Umplanung):** Phase 5 Erste spielbare Scheibe: `GameState` (Zustand + Signale, KEINE `_process`-Schleife, KEIN Tick, KEIN Autosave-Timer), `SaveService` (speichert nach jeder Spieleraktion, bei Lauf- oder Kampfende, bei `NOTIFICATION_WM_CLOSE_REQUEST` und bei Fokusverlust), Feature-Flags (smelting, smithing, boss, dungeon, character, profile), Hauptszene + Navigation, Theme, UI-Bausteine, Loot-/Inventar-Panel, Schmelz-Panel (Rezeptliste, Detail, Herstellen-Knopf), Debug-Item-Geber (nur Debug-Build, damit Schmelze und Schmiede vor dem Dungeon testbar sind), Assets (die 4 Item-PNGs), Smoke-Test: Erz geben -> schmelzen -> Barren und XP.
 
-- [ ] **GameState (Autoload)** — `core/state/gameStore.ts` → `src/autoloads/game_state.gd`: Zustand, Signale (`stats_changed`, `skill_changed`, `inventory_changed`, `grid_changed`, `events_added` …), `get_final_stats()`, Tick-Akkumulator in `_process` (Delta gedeckelt auf `max_tick_delta_ms`), Autosave-Timer, Aktionen `start_action`, `stop_action`, `craft_smithing_recipe`, `upgrade_item`, `spend_talent_point`, `move_grid_item`, `claim_boss_loot`, `record_combat_totals`, `collect_dungeon_loot`, `reset_progress` — *ersetzen* (Persistenz lokal statt Supabase)
-- [ ] **SaveService (Autoload)** — neu → `src/autoloads/save_service.gd`, dünner Wrapper über `SaveRepository` — *ersetzen*
-- [ ] **Feature-Flags** — `features.config.ts` → `src/config/feature_flags.gd` + `.tres`, Config-Test — *portieren*
-- [ ] **Hauptszene + Navigation** — `App.tsx`, `app/featureRegistry.ts` → `src/features/main/main.tscn` + `main.gd` (Seitenleiste, Eintrag je aktivem Feature, „läuft im Hintergrund"-Punkt) — *ersetzen*
+- [ ] **GameState (Autoload)** — `core/state/gameStore.ts` → `src/autoloads/game_state.gd`: Zustand, Signale (`stats_changed`, `skill_changed`, `inventory_changed`, `grid_changed`, `events_added` …), `get_final_stats()`, Aktionen `craft_smelting_recipe`, `craft_smithing_recipe`, `upgrade_item`, `move_grid_item`, `claim_boss_loot`, `record_combat_totals`, `collect_dungeon_loot`, `reset_progress`. **Keine `_process`-Schleife, kein Tick, kein Autosave-Timer.** Entfallen: `start_action`, `stop_action`, `spend_talent_point` — *ersetzen* (Persistenz lokal statt Supabase)
+- [ ] **SaveService (Autoload)** — neu → `src/autoloads/save_service.gd`, dünner Wrapper über `SaveRepository`; speichert nach jeder Spieleraktion, bei Lauf- oder Kampfende (`collect_dungeon_loot`, `record_combat_totals`), bei `NOTIFICATION_WM_CLOSE_REQUEST` und bei Fokusverlust (`NOTIFICATION_APPLICATION_FOCUS_OUT`) — *ersetzen*
+- [ ] **Feature-Flags** — `features.config.ts` → `src/config/feature_flags.gd` + `.tres`, Config-Test — *portieren*; sechs Flags: `smelting`, `smithing`, `boss`, `dungeon`, `character`, `profile` (als Enum, Regel 4)
+- [ ] **Hauptszene + Navigation** — `App.tsx`, `app/featureRegistry.ts` → `src/features/main/main.tscn` + `main.gd` (Seitenleiste, Eintrag je aktivem Feature) — *ersetzen*; der „läuft im Hintergrund"-Punkt entfällt, es läuft nichts im Hintergrund
 - [ ] **Theme** — `index.css` (25 KB) → `src/ui/theme.tres`, Container statt fester Pixelpositionen — *ersetzen*
-- [ ] **UI-Bausteine** — `shared/ui/Panel.tsx`, `ProgressBar.tsx`, `SkillBadge.tsx`, `ActionRow.tsx` → `src/ui/panel.tscn`, `progress_bar.tscn`, `skill_badge.tscn`, `action_row.tscn` — *ersetzen*
+- [ ] **UI-Bausteine** — `shared/ui/Panel.tsx`, `ProgressBar.tsx`, `SkillBadge.tsx` → `src/ui/panel.tscn`, `progress_bar.tscn`, `skill_badge.tscn` — *ersetzen*; `ActionRow.tsx` *nicht portieren* (nur von Holzfäller, Bergbau und Sägewerk benutzt)
+- [ ] **Rezept-Bausteine** — `shared/ui/RecipeLayout.tsx`, `RecipeList.tsx`, `RecipeDetailHeader.tsx`, `RecipeMaterials.tsx`, `RecipeIcon.tsx`, `recipeUi.config.ts`, `equipmentSlotLabels.ts` → `src/ui/recipe_*.tscn`, `src/config/recipe_ui_config.gd` + `.tres` — *ersetzen* (aus Phase 6 vorgezogen: das Schmelz-Panel braucht sie, das Schmiede-Panel in Phase 6 nutzt sie dann mit)
 - [ ] **Item-Icon** — `shared/ui/ItemIcon.tsx`, `itemImages.config.ts` → `src/ui/item_icon.tscn`, Icon-Farben als Config-Resource (`src/config/item_icon_config.gd` + `.tres`) — *ersetzen*
-- [ ] **Dauer-Format** — `shared/ui/formatActionDuration.ts` (+ `formatActionDuration.test.ts`, 5 Tests) → `src/ui/format_action_duration.gd`, `tests/ui/test_format_action_duration.gd` — *portieren*
-- [ ] **Holzfäller-Panel** — `features/gathering-woodcutting/WoodcuttingPanel.tsx`, `WoodcuttingTalents.tsx` → `src/features/woodcutting/woodcutting_panel.tscn` + Skript, Tab „Talente" — *ersetzen*
-- [ ] **Loot-Panel** — `app/LootPanel.tsx` → `src/features/loot/loot_panel.tscn` (16 Slots, „n / 16 belegt") — *ersetzen*
+- [ ] **Schmelz-Panel** — `features/processing-smelting/SmeltingPanel.tsx`, `ui/SmeltingRecipeDetail.tsx` → `src/features/smelting/smelting_panel.tscn` + Skript: Rezeptliste, Detail (Material, Ergebnis, Level, XP), Herstellen-Knopf — *ersetzen*; keine Dauer-Anzeige und kein Fortschrittsbalken, das Herstellen ist sofort
+- [ ] **Loot-/Inventar-Panel** — `app/LootPanel.tsx` → `src/features/loot/loot_panel.tscn` (16 Slots, „n / 16 belegt") — *ersetzen*
+- [ ] **Debug-Item-Geber** — neu → `src/features/debug/debug_item_giver.tscn` (nur wenn `OS.is_debug_build()`): gibt Erze und Barren, damit Schmelze und Schmiede vor dem Dungeon testbar sind — *neu*
 - [ ] **Assets** — `public/assets/items/` (4 PNGs: `copper_ore`, `iron_ore`, `copper_ingot`, `iron_ingot`) → `assets/items/` — *kopieren, sonst nichts*
 - [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/items/` — *neu*
-- [ ] **Smoke-Test** — neu → `tests/features/test_main_smoke.gd`: Hauptszene instanziieren, Ticks simulieren, Holzfäller-Aktion läuft und bringt Holz und XP — *neu*
+- [ ] **Smoke-Test** — neu → `tests/features/test_main_smoke.gd`: Hauptszene instanziieren, Kupfererz geben, `smelt_ingot_copper` herstellen; erwartet (aus `recipes.config.ts` nachgerechnet): 10 Kupfererz weg, 1 Kupferbarren im Inventar, +10 Schmelz-XP, Spielstand gespeichert (Fake-`SaveRepository`). Kein Tick, kein Warten — *neu*
 
 ### Befunde
 
-- Zu ersetzen oder ersatzlos wegfallend aus `gameStore.ts`: `revision`, `SAVE_REVISION_CONFLICT`, `reloadFromServer`, `gridMoveInFlight`/`inFlightPersist` (gab es nur wegen der Server-Aufrufe), `flushOnUnload` (`beforeunload`) → `NOTIFICATION_WM_CLOSE_REQUEST`, `visibilitychange` → `NOTIFICATION_APPLICATION_FOCUS_OUT`/`_IN`. Die Referenz setzt beim Zurückkehren die Zeitbasis neu (kein Nachholen), das Delta-Cap erledigt in Godot der Akkumulator.
-- Im Referenzprojekt laufen `spendTalentPoint`, `moveGridItem` und `claimBossLoot` über Edge Functions. **Lokal gibt es dafür noch keinen Code**: `GameState` muss sie selbst mit den Domain-Regeln ausführen. Talente brauchen zusätzlich `can_spend_talent_point` (liegt in Phase 3). Da das Holzfäller-Panel den Talente-Tab enthält, gehört `spend_talent_point` in diese Phase.
+- Zu ersetzen oder ersatzlos wegfallend aus `gameStore.ts`: `revision`, `SAVE_REVISION_CONFLICT`, `reloadFromServer`, `gridMoveInFlight`/`inFlightPersist` (gab es nur wegen der Server-Aufrufe), `flushOnUnload` (`beforeunload`) → `NOTIFICATION_WM_CLOSE_REQUEST`, `visibilitychange` → Speichern bei `NOTIFICATION_APPLICATION_FOCUS_OUT`. Die Zeitbasis, das Delta-Cap im Akkumulator und der Autosave-Timer entfallen mit dem Tick.
+- Im Referenzprojekt laufen `moveGridItem` und `claimBossLoot` über Edge Functions. **Lokal gibt es dafür noch keinen Code**: `GameState` muss sie selbst mit den Domain-Regeln ausführen (`plan_grid_move`, `plan_boss_loot_claim`). `spendTalentPoint` entfällt mit den Talenten.
 - `events` im Store wird auf `MAX_KEPT_EVENTS = 20` gekappt. Übernehmen.
-- `withoutRetiredActiveAction` (verwirft ein altes `smithing`-`activeAction`) ist Legacy-Behandlung und entfällt, weil `SaveData` bei Schema 1 neu beginnt.
-- `currentHp` ist laut Referenz ein totes Feld („kein Schreiber seit Entfernung des Auto-Kampfs"). In `SaveData` weglassen oder bewusst mitführen, dann in `NOTES.md`.
+- `activeAction` und `withRetiredActiveAction` entfallen komplett (kein laufender Zustand mehr). `currentHp` wird weggelassen (Beschluss 10).
 - Die Initialisierung des Referenzprojekts ruft alle `validate*` nur im Dev-Modus (`main.tsx`). In Godot: `GameContent.validate()` beim Start im Debug-Build, Fehler laut ausgeben.
-- `useSkillActionPanel` (React-Hook) rechnet den Fortschrittsbalken über dieselbe Modifikator-Funktion wie der Tick. Gleiche Quelle beibehalten: das Panel liest `ActionModifiers`, nicht eine eigene Formel.
-- Assets: Nur die vier Item-PNGs werden in dieser Phase gebraucht. Für Holz, Bretter und Mithril gibt es im Referenzprojekt keine Bilder, es sind Farb-Platzhalter. Lizenzlage aller Assets siehe Phase 10.
+- Debug-Item-Geber, Vorschlag: nicht an den Spielregeln vorbei schreiben, sondern über dieselbe Buchung wie Dungeon-Beute (`GameState.collect_dungeon_loot`), damit die 16-Slot-Regel gilt und der `SaveService` speichert.
+- Assets: Nur die vier Item-PNGs werden in dieser Phase gebraucht. Für Mithril gibt es im Referenzprojekt keine Bilder, es sind Farb-Platzhalter (Holz und Bretter entfallen mit den Items). Lizenzlage aller Assets siehe Phase 10.
 
 ---
 
-## Phase 6 – Restliche Idle-UI
+## Phase 6 – Restliche UI
 
-> **Vorgabe:** Phase 6 – Restliche Idle-UI. Bergbau, Sägewerk, Schmelzen, Schmiede, Charakter-Screen, Raster-UI (Drag & Drop mit Godot-Bordmitteln, Rotation per Action `rotate_item`), Item-Tooltip, Upgrade-Panel, Profil ohne Auth (Fortschritt zurücksetzen, Account-Stats).
+> **Vorgabe (Umplanung):** Phase 6 Restliche UI: Schmiede, Charakter-Screen, Raster-UI (+ gridGeometry), Item-Tooltip, Upgrade-Panel, Profil ohne Auth.
 
-- [ ] **Bergbau** — `features/gathering-mining/MiningPanel.tsx`, `MiningTalents.tsx` → `src/features/mining/` — *ersetzen*
-- [ ] **Sägewerk** — `features/processing-sawmill/SawmillPanel.tsx`, `SawmillTalents.tsx` → `src/features/sawmill/` — *ersetzen*
-- [ ] **Rezept-Bausteine** — `shared/ui/RecipeLayout.tsx`, `RecipeList.tsx`, `RecipeDetailHeader.tsx`, `RecipeMaterials.tsx`, `RecipeIcon.tsx`, `recipeUi.config.ts`, `equipmentSlotLabels.ts` → `src/ui/recipe_*.tscn`, `src/config/recipe_ui_config.gd` + `.tres` — *ersetzen*
-- [ ] **Schmelzen** — `features/processing-smelting/SmeltingPanel.tsx`, `ui/SmeltingRecipeDetail.tsx` → `src/features/smelting/` — *ersetzen*
-- [ ] **Schmiede** — `features/crafting-smithing/SmithingPanel.tsx`, `ui/RecipeDetail.tsx`, `config/smithingUi.config.ts` → `src/features/smithing/`, UI-Texte als Config-Resource — *ersetzen*
+Weiter gültig aus dem ursprünglichen Briefing: Raster-UI mit Drag & Drop per Godot-Bordmitteln und Rotation per Action `rotate_item`; Profil mit „Fortschritt zurücksetzen" und Account-Stats.
+
+- [ ] **Schmiede** — `features/crafting-smithing/SmithingPanel.tsx`, `ui/RecipeDetail.tsx`, `config/smithingUi.config.ts` → `src/features/smithing/`, UI-Texte als Config-Resource, nutzt die Rezept-Bausteine aus Phase 5 — *ersetzen*
 - [ ] **Charakter-Screen** — `features/character/ui/CharacterScreen.tsx`, `StatList.tsx`, `StatRow.tsx`, `ItemStatList.tsx` → `src/features/character/` — *ersetzen*
 - [ ] **Raster-UI** — `features/inventory-grid/ui/GridBoard.tsx`, `InventoryGrids.tsx`, `config/inventoryGridUi.config.ts` → `src/features/inventory_grid/` (Drag & Drop mit `_get_drag_data`/`_can_drop_data`/`_drop_data`, Rotation per Action `rotate_item`, Vorschau grün/rot), UI-Werte als Config-Resource — *ersetzen*
 - [ ] **Raster-Geometrie** — `features/inventory-grid/ui/gridGeometry.ts` (+ `gridGeometry.test.ts`, 10 Tests) → `src/domain/grid_geometry.gd` (`get_shape_bounds`, `pointer_to_grid_position`), Test — *portieren*; `placeTooltip` und `isPointerInside` *ersetzen* durch Godot-Tooltip und `Control`-Rechteck
 - [ ] **Item-Tooltip** — `features/inventory-grid/ui/ItemTooltip.tsx` → `_make_custom_tooltip` an der Item-Zelle — *ersetzen*
 - [ ] **Upgrade-Panel** — `features/inventory-grid/ui/UpgradePanel.tsx` → `src/features/inventory_grid/upgrade_panel.tscn` (Rechtsklick wählt, Kosten und Stärke der nächsten Stufe) — *ersetzen*
-- [ ] **Profil ohne Auth** — `features/profile/ui/ProfileScreen.tsx`, `ResetProgressButton.tsx` (zweistufige Bestätigung), `AccountStatsPanel.tsx` → `src/features/profile/` — *ersetzen*; `PasswordResetFlow.tsx`, Abmelden und E-Mail-Anzeige *nicht portieren*
+- [ ] **Profil ohne Auth** — `features/profile/ui/ProfileScreen.tsx`, `ResetProgressButton.tsx` (zweistufige Bestätigung), `AccountStatsPanel.tsx` → `src/features/profile/` (Fortschritt zurücksetzen über `GameState.reset_progress`) — *ersetzen*; `PasswordResetFlow.tsx`, Abmelden und E-Mail-Anzeige *nicht portieren*
 
 ### Befunde
 
 - Der Tap-zum-Drehen für Touch (`GRID_ROTATION_UI.clickMaxMovementPx`) ist ein Rest aus der Web-Zeit. Das Audit (`docs/reference/steam-readiness-audit.md`, Abschnitt 4.2) fand keinen Mobile-Code, nur diese Eingabe-Konvention. Für Desktop entbehrlich, Entscheidung in dieser Phase.
 - `rotateKey: "r"` steht im Referenzprojekt als Config-Wert. In Godot Action `rotate_item` in der InputMap (Regel 3), kein Tastenwert in der Config.
 - Die Rechtsklick-Auswahl und die UI-Farben (`GRID_TILE_UI`, `GRID_PREVIEW_UI`, `GRID_TOOLTIP_UI`) sind reine Darstellungswerte: ins Theme oder in eine Config-Resource (Regel 8).
-- **`AccountStatsPanel`:** `total_character_level` ist im Referenzprojekt ein DB-Trigger (Summe aller Skill-Level), Boss-Zähler siehe Lücke in Phase 4. Lokal: Gesamtlevel aus `SaveData` berechnen.
+- **`AccountStatsPanel`:** `total_character_level` ist im Referenzprojekt ein DB-Trigger (Summe aller Skill-Level), Boss-Zähler siehe Lücke in Phase 4b. Lokal: Gesamtlevel aus `SaveData` berechnen (Summe der Level von Schmelzen und Schmieden), Boss-Zähler aus `boss_records`.
 - Der Header zeigt „Charakter-Level" (`character.level`), ebenfalls vom DB-Trigger. Dieselbe lokale Berechnung nutzen.
 
 ---
@@ -239,7 +259,7 @@ Quellen liegen unter `game/` (Arena, Angriffe, Bosse), `features/player/` und `f
 - [ ] **Boss-Orchestrierung** — `features/combat-boss-minigame/game/BossGame.ts` (24 KB), `BossArenaScreen.tsx`, `aimCursor.visuals.ts`, `entityHealthBar.visuals.ts` → `src/features/boss_arena/boss_arena.tscn` + Skripte — *ersetzen*
 - [ ] **Schadenszahl-Art** — `features/combat-boss-minigame/game/damageNumberKind.ts` (+ Test, 2) → `src/domain/combat/damage_number_kind.gd`, Test — *portieren*
 - [ ] **Beute-Auswahl** — `BossLootChoice.tsx` (+ `BossLootChoice.test.ts`, 4 Tests), `useBossLootOffer.ts`, `BossMinigamePanel.tsx` → `src/features/boss_arena/boss_loot_choice.tscn`, Zustand `BossLootOffer` (`choosing`/`claiming`/`failed`/`claimed`) — *ersetzen*; die vier Tests prüfen HTML-Markup und werden zu Szenen- oder Zustands-Tests
-- [ ] **Account-Stats-Anbindung** — `BossMinigamePanel.handleEncounterEnd` (`reportBossEncounterResult`, `recordCombatTotals`) → `GameState.record_combat_totals` und lokale Boss-Zähler — *ersetzen*, siehe Lücke in Phase 4
+- [ ] **Account-Stats-Anbindung** — `BossMinigamePanel.handleEncounterEnd` (`reportBossEncounterResult`, `recordCombatTotals`) → `GameState.record_combat_totals` (Schaden, Dungeon-Kills) und lokale Boss-Zähler in `boss_records` — *ersetzen*, siehe Lücke in Phase 4b
 - [ ] **Assets** — `public/assets/bosses/` (5 PNGs), `public/assets/player/wizard/` (5 PNGs) → `assets/` — *kopieren*
 - [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/bosses/` und `assets/player/wizard/` — *neu*
 
@@ -253,7 +273,8 @@ Quellen liegen unter `game/` (Arena, Angriffe, Bosse), `features/player/` und `f
 - **Arena-Größe:** `ARENA_CONFIG` ist 1800×1013, das Projektfenster 1920×1080 mit Stretch `keep`. Die Arena-Koordinaten bleiben 1:1, sie füllen das Fenster aber nicht ganz. Entscheidung: zentrieren und den Rand dunkel füllen (entspricht dem Letterbox-Verhalten der Referenz) oder die Arena am Fenster ausrichten. Ergebnis in `NOTES.md`.
 - `warlock.behavior.ts` und `BossGame.ts` vermischen Entscheidung, Zeit und Pixi-Objekte. Die Trennung (Regel 5) ist Teil der Aufgabe: Phasenwechsel (`getPhaseByHpPercent` plus „höchste erreichte Phase", einmalig), Timer, Zielwahl, Schaden in `domain/`, Spawnen und Bewegen in der Szene.
 - Alle Zufallsquellen (`Math.random`, `randomBetween`) werden zu `RandomNumberGenerator`-Parametern.
-- `reportBossEncounterResult` schreibt Sieg oder Niederlage in eine Server-Tabelle. Lokal siehe Phase 4.
+- `reportBossEncounterResult` schreibt Sieg oder Niederlage in eine Server-Tabelle. Lokal siehe Phase 4b.
+- **Anbindung nach der Umplanung:** Der Boss-Kampf ist ein Echtzeit-Lauf. Er deckelt `delta` auf `max_frame_delta_ms` aus der `GameConfig` und meldet am Ende ein Ergebnis, das `GameState.record_combat_totals` bucht (der `SaveService` speichert dann). Die gewählte Beute läuft über `GameState.claim_boss_loot` (Phase 5). Im `GameState` gibt es keinen Tick.
 
 ---
 
@@ -301,6 +322,7 @@ Quellen liegen unter `features/dungeon/`.
 
 - **Tilemap zurückgestellt (Beschluss 15):** Im Referenzprojekt steht `DUNGEON_TILEMAP_CONFIG.enabled` auf `false` (leere Map in `backgroundColor`), die Map (75×42 Kacheln à 16 px, Faktor 2, y-Sortierung der Deko) wird standardmäßig nicht gezeichnet. Nicht Teil von Phase 8, nicht portiert und nicht kopiert: `config/dungeon-tilemap.config.ts` (bis auf `backgroundColor`), `shared/tilemap/*` (`loadTiledMap`, `createTilemapView`, `bakeTileLayers`, `gid` + 3 Tests), `public/assets/tilemap/` (`dungeon_arena.tmj`, 3 Tilesets, 61 Objekt-PNGs), `tools/generate-arena-map.mjs`, `objects-catalog.json`. Neubewertung frühestens nach Phase 9; ein Tiled-Import-Addon wird nicht ohne Rückfrage eingebunden.
 - **`direction.ts`, `enemySprite.visuals.ts` und `DUNGEON_SPRITE_DEFS` entfallen (Beschluss 14):** `DUNGEON_SPRITE_DEFS` hat nur den Eintrag `goblin` (8 Richtungs-PNGs unter `/assets/enemies/goblin/`), dieser Ordner existiert in `public/assets/enemies/` nicht mehr, und kein Gegner in `dungeon-enemies.config.ts` setzt `spriteId` (alle drei nutzen `animatedSpriteId`, gespiegelt statt 8 Richtungen). Das Briefing zählte `direction.test.ts` bei den „11 Testdateien in dungeon/model" mit. Es sind jetzt 10, die Testzahl von 8a sinkt um 15 (135 → 120).
+- **Anbindung nach der Umplanung:** Der Dungeon ist ein Echtzeit-Lauf und die einzige Rohstoffquelle des Spiels. Er deckelt `delta` auf `max_frame_delta_ms` aus der `GameConfig`, meldet am Ende ein Ergebnis und bucht es über `GameState.collect_dungeon_loot` (Beute) und `GameState.record_combat_totals` (Schaden, Kills). Danach speichert der `SaveService`. Die Gegner-Drops stehen schon in `dungeon-enemies.config.ts` (heute nur `raw_ore_copper` und `ingot_copper`); Eisen- und Mithril-Erz droppt noch kein Gegner.
 - `docs/reference/asset-lizenzen.md` listet noch die Goblin-Sprites (Pfad existiert nicht mehr). Die neue `docs/asset-lizenzen.md` führt nur, was tatsächlich in `assets/` liegt; Goblin und `player_sheet.png` kommen dort nicht vor.
 - Gegner-IDs sind historisch benannt: Wellen und Config nutzen `goblin_ranged` und `cultist_mage`, die Sprites heißen `skeleton_archer` und `ghostfire`. Die Zuordnung steht in `animatedSpriteId`. IDs 1:1 übernehmen, damit Config und Tests deckungsgleich bleiben.
 - `EnemyDef` hat archetypspezifische optionale Felder (`contactDamage?`, `arrowDamage?`, `laserDamage?` …). Genau das nennt Regel 4 als Anti-Muster: je Archetyp eine eigene Resource-Klasse mit Pflichtfeldern.
@@ -358,7 +380,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 
 - **Das Audit ist älter als der Referenzstand.** Es nennt serverseitigen Offline-Fortschritt (`resolve-actions`, `maxActiveGapMs`), normalisierte Tabellen statt JSON und einen Pflicht-Login als offene Konflikte. Der heutige Referenzcode hat bereits den lokalen Tick-Loop mit Delta-Cap (`gameConfig.maxTickDeltaMs`) und einen Ein-Block-Spielstand (`CharacterSaveData`, Schema v5). Als Quelle für offene Fragen taugt vor allem: S7, S9, S11–S15.
 - **Asset-Lizenzen sind ungeklärt.** `docs/reference/asset-lizenzen.md` sagt je Zeile „Quelle zu prüfen". Entschieden (Beschluss 17): Bei jedem Kopieren von Assets (Phase 5, 7, 8) kommt pro Ordner eine Zeile in `docs/asset-lizenzen.md`, Status „ungeklärt"; geklärt wird vor dem Export. Die Quellen kennt nur Daniel.
-- **S13 Eingabe-Abstraktion** (Rebind-UI) und **S15** (`maxTickDeltaMs` als eigener konfigurierbarer Wert) sind mit Regel 3 und `GameConfig` bereits abgedeckt. Nur ein Rebind-UI fehlt, falls gewünscht.
+- **S13 Eingabe-Abstraktion** (Rebind-UI) und **S15** (`maxTickDeltaMs` als eigener konfigurierbarer Wert) sind mit Regel 3 und `GameConfig` (`max_frame_delta_ms`) bereits abgedeckt. Nur ein Rebind-UI fehlt, falls gewünscht.
 - **S11 Auflösung:** Stretch `canvas_items` mit Aspect `keep` ist in `project.godot` gesetzt. Die `devicePixelRatio`-Frage des Audits entfällt in Godot.
 
 ---
@@ -367,6 +389,13 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 
 | Bereich | Quelle | Grund |
 |---|---|---|
+| Holzfäller, Bergbau, Sägewerk | `features/gathering-woodcutting/*`, `features/gathering-mining/*`, `features/processing-sawmill/*` (Panels, Talente-Tabs), `woodcutting.config.ts`, `mining.config.ts`, `sawmill.config.ts` (je 3 Tests), die drei Sägewerk-Rezepte aus `recipes.config.ts` | Umplanung: kein Idle-Spiel, Rohstoffquelle ist der Dungeon |
+| Gathering | `gathering.ts` (7 Tests), `gatheringNodes.config.ts` (6 Tests) | Umplanung: nichts wird mehr gesammelt |
+| Talente | `woodcuttingTalents.ts`, `miningTalents.ts`, `sawmillTalents.ts` (33 Tests), Talentpunkte, `spend_talent_point`, `can_spend_talent_point` | Umplanung: Talente gab es nur für Holzfäller, Bergbau und Sägewerk |
+| Zeitbasiertes Herstellen und Tick-Engine | `processing.ts` (11 Tests), `actionModifiers.ts` (5), `progressionEngine.ts` (7), `devTools.config.ts`, `tickIntervalMs` und `autosaveIntervalMs` aus `game.config.ts` | Umplanung: Herstellen ist sofort, es gibt keinen Tick und keinen Autosave-Timer. Übrig bleibt `maxTickDeltaMs` als `max_frame_delta_ms` für Dungeon und Boss |
+| Idle-Zustand im Spielstand | `yieldProgress`, `activeAction`, `bankedProgressMs`, `accountResourceTotals` | Umplanung: kein laufender Fortschritt, keine Rohstoff-Summen |
+| Idle-UI | Hooks `useNow` und `useSkillActionPanel`, `ActionRow.tsx`, `formatActionDuration.ts` (5 Tests) | Umplanung: keine Aktionen mit Dauer und Fortschrittsbalken (`formatActionDuration` zeigte nur die Schmelzzeit an) |
+| Holz-Items und Skill „combat“ | Items `raw_log_normal`, `raw_log_oak`, `raw_log_iron`, `plank_normal`, `plank_oak`, `plank_iron`; Skills `woodcutting`, `mining`, `sawmill`, `combat` | Umplanung; „combat“ ist im Referenzcode ungenutzt |
 | Auth und Server | `features/auth/*`, `core/auth/*`, `core/supabase/*`, `core/api/auth.ts`, `characters.ts`, `errors.ts`, `items.ts`, `recipes.ts`, `gatheringNodes.ts`, `talents.ts`, `gridMove.ts`, `bossLoot.ts`, `bossResults.ts`, `accountStats.ts`; Ordner `supabase/` | Kein Login, kein Server (Regel 11); `GameContent` ersetzt die Inhalts-Abfragen |
 | Save-Migrationen | `saveMigrationV1ToV2` (9 Tests), `V2ToV3` (4), `V3ToV4` (4), `V4ToV5` (4) | Schema beginnt bei Version 1 |
 | Legacy-Item-IDs | `saveItemIdRenames` (5 Tests), `legacyIds`, `LEGACY_BOSS_LOOT_ITEM_IDS` | Keine alten Spielstände |
@@ -375,7 +404,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 | Effects-Framework | `features/effects/core/*` (außer Werten) | Durch Engine-Mittel ersetzt (Phase 9) |
 | Alte Spieler-Sprite-Schiene und Dev-Szene | `PlayerSprite.ts`, `spriteSheet.ts`, `PlayerDevScene.ts`, `PlayerDevScreen.tsx`, `PlayerRowGridPreview.tsx`, `player_sheet.png`, `fireball.visuals.ts` | Boss-Kampf nutzt den Wizard |
 | Passwort-Reset und Abmelden | `PasswordResetFlow.tsx`, Teile von `ProfileScreen.tsx` | Kein Konto |
-| Web-Reste | `index.css` (→ Theme), React-Hooks (`useNow`, `useOwnedItems`, `useSkillActionPanel`), `main.tsx` | Ersetzt durch Szenen, Signale, `GameContent.validate()` |
+| Web-Reste | `index.css` (→ Theme), React-Hook `useOwnedItems`, `main.tsx` | Ersetzt durch Szenen, Signale, `GameContent.validate()` |
 | Dungeon-Platzhalter und tote Sprite-Schiene | `enemyPlaceholder.visuals.ts`, `enemySprite.visuals.ts`, `direction.ts` (15 Tests), `DUNGEON_SPRITE_DEFS` | Beschluss 14: ungenutzt, siehe Phase 8 |
 | Tilemap | `config/dungeon-tilemap.config.ts` (bis auf `backgroundColor`), `shared/tilemap/*` (3 Tests), `public/assets/tilemap/`, `tools/generate-arena-map.mjs`, `objects-catalog.json` | Beschluss 15: zurückgestellt, Neubewertung frühestens nach Phase 9 |
 | Kleinere Streichungen | `currentHp` (Beschluss 10), Tap-zum-Drehen für Touch (Beschluss 11), Bildschirm-Knopf „Feuerball werfen" (Beschluss 13) | Totes Feld bzw. Web-Rest, für Desktop entbehrlich |

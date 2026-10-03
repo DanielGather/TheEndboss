@@ -32,7 +32,7 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats). Spätere Phasen kopieren sie, 
 - Jeder Wert ist ein benanntes, typisiertes Feld (`stat_block.max_hp`). Es kann also weder fehlen noch `null` sein. Wo über alle Werte iteriert wird, gibt es `get_value(stat_key)` und `set_value(stat_key, …)` mit `match`.
 - Objekte entstehen über `static func create(…)` mit Pflichtparametern. Hat der Zustand Bedingungen, lehnt `create` ungültige Eingaben ab. Eine Resource, die in einer `.tres` stehen soll, erbt von `Resource` und hat `@export`-Felder (`StatBlock`), alles andere von `RefCounted`.
 - Ein Feld, das eine Instanz haben muss, bekommt sie im Initialisierer (`var max_hp: StatBreakdown = StatBreakdown.new()`), nicht `null`.
-- Dictionaries gibt es in der Domain nur typisiert (`Dictionary[String, StatBlock]`, `Dictionary[Stats.StatKey, float]`) und für Nachschlagetabellen. Untypisierte Dictionaries gibt es nur an der Serialisierungsgrenze (`to_dict`/`from_dict`, ab Phase 4), dort wird sofort in typisierte Klassen umgewandelt.
+- Dictionaries gibt es in der Domain nur typisiert (`Dictionary[String, StatBlock]`, `Dictionary[Stats.StatKey, float]`) und für Nachschlagetabellen. Untypisierte Dictionaries gibt es nur an der Serialisierungsgrenze (`to_dict`/`from_dict`, ab Phase 4b), dort wird sofort in typisierte Klassen umgewandelt.
 - Ein langes Dictionary-Literal steht in einer typisierten Variable vor dem Aufruf. Direkt als mehrzeiliges Argument hat `gdformat` den Aufruf zu `StatBlock . with_values(` umgebaut.
 
 ## 4. Config-Injection
@@ -70,5 +70,5 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats). Spätere Phasen kopieren sie, 
 
 - `Math.round(x)` rundet .5 immer nach oben, `roundi` bei negativen Werten von null weg. 1:1 ist `floori(x + 0.5)` (`-12.5` wird `-12`).
 - `str(110.0)` ergibt in Godot `"110.0"`, in JavaScript `"110"`. Zahlen für die Anzeige werden aus Ganzzahlen gebaut (Hundertstel als `int`, Vor- und Nachkommastellen per `%d`) und die Nullen am Ende weggelassen.
-- `int / int` ist in GDScript eine Ganzzahldivision und erzeugt die Warnung `INTEGER_DIVISION`. Gewollte Ganzzahl-Division läuft über `floori(a / b_als_float)`. Ab Phase 3 (Integer-Centi-Mathe) sind Centi-Werte `int`, die Division bleibt bewusst über `floori()`.
+- `int / int` ist in GDScript eine Ganzzahldivision und erzeugt die Warnung `INTEGER_DIVISION`. Gewollte Ganzzahl-Division läuft über `floori(a / b_als_float)`. XP, Mengen und Stufen sind `int`; die Integer-Centi-Mathe der Referenz gehörte zu Gathering und Herstellen mit Zeit und entfällt (kein Idle-Spiel).
 - `Number.EPSILON` heißt hier `Stats.FLOAT_EPSILON` (2,220446049250313e-16), damit Rundungen wie 1,005 → 1,01 identisch bleiben.

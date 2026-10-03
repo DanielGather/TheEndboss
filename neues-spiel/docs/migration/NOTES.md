@@ -15,6 +15,11 @@ Eintragsform:
 
 Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entscheidungen" in `PLAN.md`). Umgesetzt wird jeweils in der genannten Phase.
 
+## Kein Idle-Spiel (Phasen 2–6, Umplanung)
+**Referenz:** Idle-Spiel mit Tick-Engine (`progressionEngine.ts`, 100-ms-Tick, Autosave-Timer), Gathering (Holzfäller, Bergbau), zeitbasiertem Herstellen (Sägewerk, Schmelzen), Talenten und Talentpunkten. Im Spielstand stehen dafür `activeAction`, `yieldProgress`, `bankedProgressMs` und `accountResourceTotals`.
+**Hier:** Handwerk auf Knopfdruck: Schmelzen und Schmieden stellen sofort her, ohne Produktionszeit. Echtzeit gibt es nur in Dungeon und Boss-Kampf. Der Spielstand ändert sich nur durch Spieleraktionen und durch das Ergebnis eines Laufs; `GameState` hat keine `_process`-Schleife, keinen Tick und keinen Autosave-Timer. Es bleiben zwei Skills (Schmelzen, Schmieden) und 11 Items (6 Ressourcen, 5 Ausrüstungsteile). Rohstoffquelle ist der Dungeon. Was entfällt, steht in der Tabelle „Nicht portieren" in `PLAN.md`.
+**Warum:** Neues Spielkonzept: TheEndboss ist kein Idle-Spiel mehr.
+
 ## Charakterwerte als typisierte Klassen (Phase 1, Beschluss 2 und 3)
 **Referenz:** `Record<StatKey, number>` für Basiswerte, Item-Boni und Endwerte, `StatRange.max` ist optional. Die Ausrüstung steht als eigene Liste `EQUIPMENT_ITEM_DEFS` neben `ITEM_DEFS`, dazu `validateEquipmentConfig.ts` (4 Tests) und `validateEquipmentConfigInDev`.
 **Hier:** Enum `Stats.StatKey`, die Klassen `StatBlock` (acht Pflichtwerte) und `FinalStats`, `StatRange.max_value = INF` für „kein Cap". Die Ausrüstungs-Stats werden ein Pflichtfeld `stats` am Item (Phase 2). Phase 1 hat 18 portierte Tests statt 22, die vier Tests von `validateEquipmentConfig` entfallen. Die Prüfung auf doppelte IDs übernimmt `GameContent.validate()` (Phase 2).
