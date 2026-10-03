@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SmithingRecipeDef" format=3 uid="uid://bgqf10tni0h4j"]
+
+[ext_resource type="Script" path="res://src/domain/recipe_input.gd" id="1_4v0b8"]
+[ext_resource type="Script" path="res://src/config/smithing_recipe_def.gd" id="2_pbeho"]
+
+[sub_resource type="Resource" id="Resource_4gbwa"]
+script = ExtResource("1_4v0b8")
+item_id = "ingot_copper"
+quantity = 2
+
+[resource]
+script = ExtResource("2_pbeho")
+id = "craft_copper_boots"
+output_item_id = "copper_boots"
+xp_reward = 30
+inputs = Array[ExtResource("1_4v0b8")]([SubResource("Resource_4gbwa")])

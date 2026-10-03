@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SmeltingRecipeDef" format=3 uid="uid://c7d6usflok6aa"]
+
+[ext_resource type="Script" path="res://src/domain/recipe_input.gd" id="1_e47rd"]
+[ext_resource type="Script" path="res://src/config/smelting_recipe_def.gd" id="2_xsgqi"]
+
+[sub_resource type="Resource" id="Resource_v562a"]
+script = ExtResource("1_e47rd")
+item_id = "raw_ore_copper"
+quantity = 10
+
+[resource]
+script = ExtResource("2_xsgqi")
+id = "smelt_ingot_copper"
+output_item_id = "ingot_copper"
+xp_reward = 10
+inputs = Array[ExtResource("1_e47rd")]([SubResource("Resource_v562a")])
