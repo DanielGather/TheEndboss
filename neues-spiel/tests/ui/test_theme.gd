@@ -74,3 +74,19 @@ func test_the_variations_the_game_relies_on_are_defined() -> void:
 		&"DimLabel", &"DangerLabel", &"SecondaryButton", &"NavButton"
 	]:
 		assert_ne(theme.get_type_variation_base(variation_name), &"", String(variation_name))
+
+
+func test_the_tooltip_has_the_frame_of_the_reference_project() -> void:
+	# GRID_TOOLTIP_UI: background #14161c, borderColor #4a5170 (Godot setzt den Tooltip in ein
+	# Popup mit der Theme-Variante `TooltipPanel`, der Inhalt aus `_make_custom_tooltip` liegt darin).
+	var theme := load(THEME_PATH) as Theme
+
+	assert_eq(theme.get_type_variation_base(&"TooltipPanel"), &"PopupPanel")
+	var panel_style := theme.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat
+	assert_not_null(panel_style, "TooltipPanel hat keinen Panel-Rahmen")
+	if panel_style == null:
+		return
+	assert_eq(panel_style.bg_color, Color("#14161c"))
+	assert_eq(panel_style.border_color, Color("#4a5170"))
+	assert_eq(panel_style.border_width_left, 1)
+	assert_eq(panel_style.corner_radius_top_left, 6)
