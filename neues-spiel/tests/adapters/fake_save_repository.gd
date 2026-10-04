@@ -8,6 +8,8 @@ extends SaveRepository
 ## Ein Schnappschuss, weil `SaveData` zwar nie verändert wird, ein Test aber den Stand zum Zeitpunkt
 ## des Speicherns sehen will.
 var saved_documents: Array[Dictionary] = []
+## Was `get_location` liefert.
+var location: String = "fake://savegame.json"
 ## Was `load_game` liefert. null = Datei fehlt (ein neuer Charakter).
 var load_outcome: Outcome = null
 ## Was `save_game` liefert. null = Erfolg.
@@ -35,6 +37,10 @@ func save_game(save_data: SaveData) -> Outcome:
 		during_save.call()
 	_saves_in_progress -= 1
 	return Outcome.success() if save_outcome == null else save_outcome
+
+
+func get_location() -> String:
+	return location
 
 
 func load_game(game_content: GameContent) -> Outcome:

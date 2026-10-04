@@ -25,6 +25,10 @@ func _init(save_path: String = DEFAULT_SAVE_PATH) -> void:
 	_save_path = save_path
 
 
+func get_location() -> String:
+	return ProjectSettings.globalize_path(_save_path)
+
+
 func save_game(save_data: SaveData) -> Outcome:
 	var json_text := JSON.stringify(save_data.to_dict(), "\t", true, true)
 	var temporary_path := _save_path + _TEMPORARY_SUFFIX

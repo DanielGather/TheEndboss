@@ -9,6 +9,11 @@ extends RefCounted
 ## Beide Funktionen werfen nie: Ein Fehler ist ein `Outcome.failure()` mit einem `SAVE_*`-Code.
 ## Loggen übernimmt der Aufrufer (Regel 6).
 
+## Wo der Spielstand liegt, als Text für die Anzeige (der Ladefehler-Dialog nennt den Pfad, damit
+## der Spieler die Datei findet). Beim Datei-Adapter ist es der Pfad des Betriebssystems, nie
+## `user://`: Die Oberfläche kennt weder das Dateisystem noch `user://` (Regel 3).
+@abstract func get_location() -> String
+
 ## Schreibt den Spielstand. Erfolg: `Outcome.success()`. Fehlschlag: SAVE_WRITE_FAILED; der zuvor
 ## gespeicherte Spielstand bleibt dann unverändert.
 @abstract func save_game(save_data: SaveData) -> Outcome

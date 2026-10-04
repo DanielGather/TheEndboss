@@ -138,6 +138,11 @@ func start_new_character_after_load_failure() -> Outcome:
 	return Outcome.success()
 
 
+## Wo der Spielstand liegt (Pfad des Betriebssystems): Der Ladefehler-Dialog nennt ihn.
+func get_save_location() -> String:
+	return _save_service.get_save_location()
+
+
 ## Läuft ein Spiel (der Spielstand ist geladen)?
 func has_game() -> bool:
 	return load_state == LoadState.LOADED

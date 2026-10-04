@@ -50,6 +50,14 @@ func has_repository() -> bool:
 	return _repository != null
 
 
+## Wo der Spielstand liegt (Pfad des Betriebssystems, für die Anzeige im Ladefehler-Dialog); ohne
+## Repository ein leerer Text.
+func get_save_location() -> String:
+	if _repository == null:
+		return ""
+	return _repository.get_location()
+
+
 ## Wartet der Service nach einem Ladefehler auf die Entscheidung des Spielers?
 func is_blocked() -> bool:
 	return _is_blocked
