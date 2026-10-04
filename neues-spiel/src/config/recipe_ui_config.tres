@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RecipeUiConfig" format=3 uid="uid://puiys4xdsle4"]
+
+[ext_resource type="Script" path="res://src/config/recipe_ui_config.gd" id="1_bad2u"]
+
+[resource]
+script = ExtResource("1_bad2u")
