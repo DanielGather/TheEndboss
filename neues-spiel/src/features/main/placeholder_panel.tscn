@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cuxe8rrd3v8s0"]
+
+[ext_resource type="Script" path="res://src/features/main/placeholder_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="2_panel"]
+
+[node name="PlaceholderPanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="TitledPanel" parent="." instance=ExtResource("2_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MessageLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Kommt später."

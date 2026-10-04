@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FeatureRegistry" format=3 uid="uid://bjj463ub3yjgg"]
+
+[ext_resource type="Script" path="res://src/features/main/feature_entry.gd" id="1_3eom8"]
+[ext_resource type="PackedScene" path="res://src/features/smelting/smelting_panel.tscn" id="2_slv24"]
+[ext_resource type="Script" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
+
+[sub_resource type="Resource" id="Resource_73jtf"]
+script = ExtResource("1_3eom8")
+label = "Schmelze"
+panel_scene = ExtResource("2_slv24")
+
+[sub_resource type="Resource" id="Resource_58vi2"]
+script = ExtResource("1_3eom8")
+feature = 1
+label = "Schmiede"
+
+[sub_resource type="Resource" id="Resource_hmtjk"]
+script = ExtResource("1_3eom8")
+feature = 2
+label = "Boss"
+
+[sub_resource type="Resource" id="Resource_db8fa"]
+script = ExtResource("1_3eom8")
+feature = 3
+label = "Dungeon"
+
+[sub_resource type="Resource" id="Resource_dryeu"]
+script = ExtResource("1_3eom8")
+feature = 4
+label = "Charakter"
+
+[sub_resource type="Resource" id="Resource_wqrsu"]
+script = ExtResource("1_3eom8")
+feature = 5
+label = "Profil"
+
+[resource]
+script = ExtResource("3_tr0cq")
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu")])

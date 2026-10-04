@@ -1,0 +1,140 @@
+extends GutTest
+
+# Portiert aus featureRegistry.ts (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): die
+# Navigation der Hauptszene hat einen Eintrag je Feature (Beschriftung und Panel); die
+# eingeschalteten Features (`FeatureFlags`) erscheinen in der Reihenfolge des Enums. Holzfäller,
+# Bergbau und Sägewerk entfallen (Beschluss 19). Belegt ist in 5b nur das Schmelzen, die übrigen
+# Einträge haben noch kein Panel (`panel_scene` leer) und zeigen den Platzhalter "kommt später".
+#
+# Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
+# (Beschriftungen wie in `FEATURE_REGISTRY` der Referenz).
+
+const REGISTRY_DIRECTORY: String = "res://src/features"
+const REGISTRY_PATH: String = "res://src/features/main/feature_registry.tres"
+const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
+
+
+func _entry(
+	feature: FeatureFlags.Feature, label: String, panel_scene: PackedScene = null
+) -> FeatureEntry:
+	var entry := FeatureEntry.new()
+	entry.feature = feature
+	entry.label = label
+	entry.panel_scene = panel_scene
+	return entry
+
+
+## Eine Registry mit einem Eintrag je Feature (Beschriftung = Name des Enum-Werts).
+func _complete_registry() -> FeatureRegistry:
+	var entries: Array[FeatureEntry] = []
+	for feature: FeatureFlags.Feature in FeatureFlags.Feature.values():
+		entries.append(_entry(feature, FeatureFlags.Feature.keys()[feature]))
+	var registry := FeatureRegistry.new()
+	registry.entries = entries
+	return registry
+
+
+func test_all_feature_registry_files_are_valid() -> void:
+	var all_registries := ResourceScan.load_all_of_class(REGISTRY_DIRECTORY, FeatureRegistry)
+
+	assert_gt(all_registries.size(), 0, "Keine FeatureRegistry-.tres unter %s" % REGISTRY_DIRECTORY)
+	for registry in all_registries:
+		var problems := (registry as FeatureRegistry).validate()
+		assert_eq(problems, [] as Array[String], registry.resource_path)
+
+
+func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
+	# FEATURE_REGISTRY in featureRegistry.ts: Schmelze, Schmiede, Boss, Dungeon, Charakter, Profil.
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
+	if registry == null:
+		return
+
+	var expected_labels: Dictionary[FeatureFlags.Feature, String] = {
+		FeatureFlags.Feature.SMELTING: "Schmelze",
+		FeatureFlags.Feature.SMITHING: "Schmiede",
+		FeatureFlags.Feature.BOSS: "Boss",
+		FeatureFlags.Feature.DUNGEON: "Dungeon",
+		FeatureFlags.Feature.CHARACTER: "Charakter",
+		FeatureFlags.Feature.PROFILE: "Profil",
+	}
+	for feature in expected_labels:
+		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
+
+
+func test_only_smelting_has_a_panel_in_this_phase() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+
+	for entry in registry.entries:
+		var should_be_built := entry.feature == FeatureFlags.Feature.SMELTING
+		assert_eq(entry.is_built(), should_be_built, entry.label)
+
+
+func test_the_real_registry_covers_every_feature_of_the_flags() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+
+	for feature: FeatureFlags.Feature in FeatureFlags.Feature.values():
+		assert_not_null(registry.get_entry(feature), FeatureFlags.Feature.keys()[feature])
+
+
+func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> void:
+	var registry := _complete_registry()
+	var flags := FeatureFlags.new()
+	flags.smithing = false
+	flags.dungeon = false
+
+	var labels: Array[String] = []
+	for entry in registry.get_enabled_entries(flags):
+		labels.append(entry.label)
+
+	assert_eq(labels, ["SMELTING", "BOSS", "CHARACTER", "PROFILE"] as Array[String])
+
+
+func test_the_real_flags_enable_all_six_entries() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	var game_content := load(GAME_CONTENT_PATH) as GameContent
+
+	assert_eq(registry.get_enabled_entries(game_content.feature_flags).size(), 6)
+
+
+func test_an_entry_without_a_panel_is_not_built() -> void:
+	assert_false(_entry(FeatureFlags.Feature.BOSS, "Boss").is_built())
+	assert_true(_entry(FeatureFlags.Feature.BOSS, "Boss", PackedScene.new()).is_built())
+
+
+func test_get_entry_of_a_missing_feature_is_null() -> void:
+	var registry := FeatureRegistry.new()
+
+	assert_null(registry.get_entry(FeatureFlags.Feature.BOSS))
+
+
+func test_a_complete_registry_is_valid() -> void:
+	assert_eq(_complete_registry().validate(), [] as Array[String])
+
+
+func test_a_missing_feature_is_rejected() -> void:
+	var registry := _complete_registry()
+	registry.entries.remove_at(2)
+
+	assert_string_contains(" ".join(registry.validate()), "BOSS")
+
+
+func test_a_duplicate_feature_is_rejected() -> void:
+	var registry := _complete_registry()
+	registry.entries.append(_entry(FeatureFlags.Feature.SMELTING, "Nochmal"))
+
+	assert_string_contains(" ".join(registry.validate()), "SMELTING")
+
+
+func test_an_empty_label_is_rejected() -> void:
+	var registry := _complete_registry()
+	registry.entries[0].label = ""
+
+	assert_string_contains(" ".join(registry.validate()), "label fehlt")
+
+
+func test_a_missing_entry_is_rejected() -> void:
+	var registry := _complete_registry()
+	registry.entries[1] = null
+
+	assert_string_contains(" ".join(registry.validate()), "entries[1] fehlt")
