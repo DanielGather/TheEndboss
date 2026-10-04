@@ -1,6 +1,6 @@
 # Muster zum Kopieren
 
-Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resource-Hierarchie, `GameContent`), Phase 3 (Raster, Item-Upgrade: Pläne mit Nutzdaten, Config-Baum), Phase 4a (Herstellen, Würfel) und Phase 4b (Dictionary-Grenze, Spielstand). Spätere Phasen kopieren sie, statt neue zu erfinden (Regel 11 in `CLAUDE.md`). Jeder Abschnitt nennt die Datei, an der man das Muster abliest. Wo ein Muster nicht passt, wird es hier geändert und nicht im Einzelfall umgangen.
+Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resource-Hierarchie, `GameContent`), Phase 3 (Raster, Item-Upgrade: Pläne mit Nutzdaten, Config-Baum), Phase 4a (Herstellen, Würfel), Phase 4b (Dictionary-Grenze, Spielstand) und Phase 5a (Autoloads). Spätere Phasen kopieren sie, statt neue zu erfinden (Regel 11 in `CLAUDE.md`). Jeder Abschnitt nennt die Datei, an der man das Muster abliest. Wo ein Muster nicht passt, wird es hier geändert und nicht im Einzelfall umgangen.
 
 ## 1. Config-Resource
 
@@ -185,3 +185,26 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 - **Shell-Heredocs mit sehr langem Testinhalt** brachen zweimal wegen eines Anführungszeichens im Inhalt ab. Lange Dateien mit dem Write-Werkzeug schreiben, kurze Textersetzungen mit einem `.mjs`-Skript (Zeilenende der Datei erhalten).
 - **Integerdivision in Tests meldet die Warnung `INTEGER_DIVISION`** (z. B. `hat_index / 2`): `floori(hat_index / 2.0)` oder `int(länge / 2.0)`.
 - **Ein Test, der Ordner im Temp-Verzeichnis anlegt, muss sie auch wieder löschen** (zuerst Unterordner, dann Dateien, dann der Ordner selbst); sonst sammeln sich Reste. Nach dem Lauf prüfen: keine `theendboss_save_test_*` im Temp-Verzeichnis, keine `savegame.json` unter `%APPDATA%\Godot\app_userdata\TheEndboss`.
+
+## 19. Autoload ohne `class_name`, Tests mit eigener Instanz
+
+**Vorlage:** `src/autoloads/save_service.gd`, `src/autoloads/game_state.gd`, `tests/autoloads/game_state_test_case.gd`, `save_service_test_case.gd`, `tests/adapters/fake_save_repository.gd`
+
+- **Kein `class_name` im Autoload-Skript:** Er würde den Autoload-Namen verdecken (`GameState` wäre dann die Klasse, nicht der Singleton). Tests laden das Skript (`const GameStateScript = preload("res://src/autoloads/game_state.gd")`) und typisieren damit (`var game_state: GameStateScript`).
+- **Tests nehmen eine eigene Instanz:** `autofree(GameStateScript.new())`, nie im Szenenbaum, `_notification(NOTIFICATION_WM_CLOSE_REQUEST)` direkt aufgerufen. Abhängigkeiten kommen über `setup(...)` herein (`GameState.setup(content, save_service)`, `SaveService.setup(repository)`); `_ready()` ist nur die Zusammenstellung der Produktion (Inhalt laden, Debug-Prüfung). So berührt kein Testlauf den echten Spielstand. Der echte Autoload ist ein Singleton und behält seinen Zustand zwischen Tests: Wer ihn braucht (Smoke-Test in 5b), ruft `setup` selbst auf.
+- **Der Autoload lädt nichts von selbst:** Das Laden des Spielstands ist `start()`, aufgerufen von der Hauptszene. Ein Registrierungstest (`test_autoload_registration.gd`) prüft, dass die Autoloads in `project.godot` stehen, der Inhalt geladen und gültig ist und der Spielstand unberührt bleibt.
+- **Reihenfolge in `project.godot`:** Ein Skript, das den Autoload-Namen benutzt (`SaveService` in `GameState._ready`), lädt nur, wenn der Autoload eingetragen ist (sonst `Identifier "SaveService" not declared`). Der Eintrag kommt im selben oder in einem früheren Commit; eine `project.godot` nach dem Lauf mit `git diff` prüfen, ob Godot sie umgeschrieben hat.
+- **Fälschung statt Datei:** `FakeSaveRepository` hat `save_outcome`, `load_outcome`, `set_aside_outcome` zum Vorgeben und `saved_documents`, `set_aside_times`, `load_count` zum Prüfen. Ein Integrationstest je Weg nimmt dazu das echte `LocalFileSaveRepository` im Temp-Verzeichnis (`SaveFileTestCase`).
+- **Basisklasse der Tests** (`GameStateTestCase`): `start_with(save_data)` lädt über die Fälschung, leert die Schreibvorgänge und beginnt erst dann, die Signale zu beobachten, damit ein Test nur sieht, was seine Aktion auslöst. `assert_saved_once()` (genau ein Schreiben, und es ist der Stand des Spiels), `assert_rejected_without_effect(outcome, code, state_before)` (Code, kein Signal, kein Schreiben, derselbe Stand).
+- **Aktion = Guard, plan, apply, Stand ersetzen, Signale, speichern.** `GameState` baut den kleinen Zustand der Domain (`CraftingState`, `ItemUpgradeState`, `BossLootClaimState`) aus der `SaveData`, führt `plan_*` aus, gibt bei einem Fehlschlag das `Outcome` unverändert zurück und übernimmt sonst das Ergebnis von `apply_*` mit `SaveData.with_*`. Welche Signale kommen, folgt aus dem Vergleich der Teile alt gegen neu; Voraussetzung ist, dass kein Wertobjekt je verändert wird.
+- **`push_error` im geprüften Code lässt den Test scheitern,** bis er es mit `assert_push_error("Text")` bestätigt (jeder Fehler einmal). Den Wortlaut prüft man mit `get_errors()` und `contains_text`; danach `handled = true`.
+
+## 20. Stolperfallen aus Phase 5a
+
+- **Zeilenenden sind im Projekt gemischt** (`file` zeigt CRLF und LF). Ein Skript, das Text ersetzt, liest das Zeilenende der Datei, rechnet auf LF um und schreibt es zurück; sonst finden mehrzeilige Muster nichts (alle Mutationen eines Laufs meldeten „Muster fehlt").
+- **Mutationsproben als Skript:** Für jede Mutation das Original ersetzen, `powershell -File tools/run_tests.ps1` laufen lassen (Exit ≠ 0 heißt: erkannt), im `finally` das Original zurückschreiben und am Ende mit `diff -q` gegen eine Kopie prüfen. Ein Muster, das nicht passt, ist ein Fehler des Skripts und kein überlebender Mutant.
+- **Äquivalente Mutanten gibt es auch hier:** Dass `SaveService.load_game` nach einem Fehler `_current_save_data` auf `null` setzt, ändert nichts, solange der Service blockiert ist (`request_save` kehrt dann zuerst zurück). Das ist doppelte Sicherheit und kein Testloch.
+- **`godot --headless --path .` ohne Hauptszene hängt:** Es meldet „Can't run project: no main scene defined" und beendet sich nicht (auch ohne Autoloads). Als Startprobe taugt der GUT-Lauf (`-s addons/gut/gut_cmdln.gd`), der alle Autoloads lädt; für einen Einzelversuch einen Prozess mit Zeitlimit starten.
+- **Vor dem Beenden eines Godot-Prozesses die Befehlszeile prüfen** (`Get-CimInstance Win32_Process`): Der Editor des Entwicklers kann auf demselben Projekt laufen und darf nicht beendet werden. Ein hängender Lauf besteht aus zwei Prozessen (Konsolen-Starter und Godot), beide gehören zusammen.
+- **`Remove-Item -Recurse` auf einer Variablen wird vom Werkzeug blockiert.** Ein Temp-Ordner geht mit `cmd /c rd /s /q "<voller Pfad>"`.
+- **Die gdlint-Reihenfolge ist Signale, Enums, Konstanten, exportierte Variablen, öffentliche, private** (`class-definitions-order`); ein Autoload mit Enum und Signalen muss die Signale vor das Enum setzen.
