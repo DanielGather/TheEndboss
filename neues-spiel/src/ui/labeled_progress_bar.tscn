@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bvcycbn030qrm"]
+
+[ext_resource type="Script" path="res://src/ui/labeled_progress_bar.gd" id="1_script"]
+
+[node name="LabeledProgressBar" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="CaptionLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Bar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false

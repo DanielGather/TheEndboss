@@ -26,7 +26,7 @@ func _list_scene_files(directory_path: String) -> Array[String]:
 ## Alle Namen, die Szenen als `theme_type_variation` setzen, mit der Szene, die sie nennt.
 func _collect_used_variations() -> Dictionary[String, String]:
 	var used_variations: Dictionary[String, String] = {}
-	var variation_pattern := RegEx.create_from_string('theme_type_variation = "([^"]+)"')
+	var variation_pattern := RegEx.create_from_string('theme_type_variation = &?"([^"]+)"')
 	for scene_path in _list_scene_files(SCENE_ROOT):
 		var scene_text := FileAccess.get_file_as_string(scene_path)
 		for found in variation_pattern.search_all(scene_text):
