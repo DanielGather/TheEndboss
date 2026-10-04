@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="UpgradeUiConfig" format=3 uid="uid://slgkh1j87tpq"]
+
+[ext_resource type="Script" path="res://src/config/upgrade_ui_config.gd" id="1_1a1vm"]
+
+[resource]
+script = ExtResource("1_1a1vm")

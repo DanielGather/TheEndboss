@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="InventoryGridUiConfig" format=3 uid="uid://nkvkmvltclhp"]
+
+[ext_resource type="Script" path="res://src/config/inventory_grid_ui_config.gd" id="1_dibw2"]
+
+[resource]
+script = ExtResource("1_dibw2")
