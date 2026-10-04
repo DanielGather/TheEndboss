@@ -5,6 +5,8 @@ extends GutTest
 # übrigen Texte des Verbessern-Fensters schreibt die Referenz fest in `UpgradePanel.tsx`
 # ("Verbessern", "Nicht verbesserbar", "Stufe N / M", "· +N % auf alle Werte", "Nächste Stufe: +N %
 # (gesamt +M %)", "Kosten", "Höchste Stufe erreicht."); hier stehen alle in `UpgradeUiConfig`
+# (bis auf die Kostenzeilen "Name: vorhanden / nötig": Die zeigt der Baustein `RecipeMaterials` der
+# Rezept-Fenster, mit Symbol und rotem Fehlenden)
 # (wie `SmithingUiConfig`, PATTERNS 23). Die Meldung, warum ein Verbessern nicht geht, kommt wie
 # in der Referenz aus der Domain (`plan_item_upgrade`, Codes `ITEM_UPGRADE_*`) und steht nicht hier.
 #
@@ -58,13 +60,6 @@ func test_the_next_step_heading_is_built_like_the_reference() -> void:
 	assert_eq(config.next_step_format % ["5", "10"], "Nächste Stufe: +5 % (gesamt +10 %)")
 
 
-func test_a_cost_line_shows_owned_and_needed_quantity() -> void:
-	# "{Name}: {vorhanden} / {nötig}".
-	var config := load(UPGRADE_UI_CONFIG_PATH) as UpgradeUiConfig
-
-	assert_eq(config.cost_format % ["Eisenbarren", 2, 5], "Eisenbarren: 2 / 5")
-
-
 func test_a_default_config_has_no_problems() -> void:
 	assert_eq(UpgradeUiConfig.new().validate(), [] as Array[String])
 
@@ -110,38 +105,3 @@ func test_a_next_step_format_needs_two_text_placeholders() -> void:
 	config.next_step_format = "Nächste Stufe: +%s %%"
 
 	assert_string_contains(_problems_text(config), "next_step_format")
-
-
-func test_a_cost_format_needs_name_then_owned_then_needed() -> void:
-	var config := UpgradeUiConfig.new()
-	config.cost_format = "%d / %d: %s"
-
-	assert_string_contains(_problems_text(config), "cost_format")
-
-
-func test_a_cost_format_without_the_quantities_is_rejected() -> void:
-	var config := UpgradeUiConfig.new()
-	config.cost_format = "%s"
-
-	assert_string_contains(_problems_text(config), "cost_format")
-
-
-func test_a_cost_format_with_only_one_quantity_is_rejected() -> void:
-	var config := UpgradeUiConfig.new()
-	config.cost_format = "%s: %d"
-
-	assert_string_contains(_problems_text(config), "cost_format")
-
-
-func test_a_cost_format_with_three_quantities_is_rejected() -> void:
-	var config := UpgradeUiConfig.new()
-	config.cost_format = "%s: %d / %d / %d"
-
-	assert_string_contains(_problems_text(config), "cost_format")
-
-
-func test_a_cost_format_with_two_names_is_rejected() -> void:
-	var config := UpgradeUiConfig.new()
-	config.cost_format = "%s %s: %d / %d"
-
-	assert_string_contains(_problems_text(config), "cost_format")

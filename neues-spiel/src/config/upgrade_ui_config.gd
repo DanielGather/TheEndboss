@@ -7,8 +7,9 @@ extends Resource
 ## Meldung, warum ein Verbessern nicht geht (`ITEM_UPGRADE_*`), kommt wie in der Referenz aus der
 ## Domain (`plan_item_upgrade`) und steht nicht hier.
 ##
-## Kosten, Stufenzahl und Stärke je Stufe stehen in der `ItemUpgradeConfig`, Farbe und Größe der
-## Stufenmarke am Item in der `InventoryGridUiConfig`, Farben und Abstände im Theme.
+## Die Kostenzeilen (Material, vorhanden / nötig) zeigt der Baustein `RecipeMaterials` der
+## Rezept-Fenster. Kosten, Stufenzahl und Stärke je Stufe stehen in der `ItemUpgradeConfig`, Farbe
+## und Größe der Stufenmarke am Item in der `InventoryGridUiConfig`, Farben und Abstände im Theme.
 
 @export_group("Fenster")
 ## Titel des Fensters (`Panel title="Verbessern"`).
@@ -33,9 +34,6 @@ extends Resource
 @export var next_step_format: String = "Nächste Stufe: +%s %% (gesamt +%s %%)"
 ## Überschrift über den Kosten (angezeigt in Großbuchstaben).
 @export var cost_heading: String = "Kosten"
-## Eine Kostenzeile; zuerst `%s` (Name des Materials), dann `%d` (vorhandene Menge) und `%d` (nötige
-## Menge).
-@export var cost_format: String = "%s: %d / %d"
 ## Beschriftung des Knopfs (`upgradeButton`).
 @export var upgrade_button: String = "Verbessern"
 
@@ -63,18 +61,4 @@ func validate() -> Array[String]:
 		problems.append('level_bonus_format braucht einmal "%s" (den Gesamtbonus).')
 	if next_step_format.count("%s") != 2:
 		problems.append('next_step_format braucht zweimal "%s" (Zuwachs, Gesamtbonus).')
-	if not _is_cost_format_valid():
-		problems.append(
-			'cost_format braucht erst "%s" (Material), dann zweimal "%d" (vorhanden, nötig).'
-		)
 	return problems
-
-
-func _is_cost_format_valid() -> bool:
-	var name_position := cost_format.find("%s")
-	var first_quantity_position := cost_format.find("%d")
-	return (
-		cost_format.count("%s") == 1
-		and cost_format.count("%d") == 2
-		and name_position < first_quantity_position
-	)
