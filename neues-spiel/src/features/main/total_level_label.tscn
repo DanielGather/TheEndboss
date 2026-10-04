@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dk0apjo3qpiih"]
+
+[ext_resource type="Script" path="res://src/features/main/total_level_label.gd" id="1_script"]
+
+[node name="TotalLevelLabel" type="Label"]
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 2
+script = ExtResource("1_script")

@@ -38,6 +38,15 @@ func get_progress(skill_type: Skills.SkillType) -> SkillProgress:
 	return progress
 
 
+## Das Gesamtlevel: die Summe der Level aller Skills (Beschluss 37; in TheIdle ein DB-Trigger,
+## `total_character_level`). Die XP zählen nicht; ein neuer Skill zählt automatisch mit.
+func get_total_level() -> int:
+	var total_level := 0
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		total_level += get_progress(skill_type).level
+	return total_level
+
+
 ## Ein neues `SkillSet`, in dem der Stand von `skill_type` durch `new_progress` ersetzt ist. Der
 ## andere Skill ist dasselbe Objekt wie hier.
 func with_progress(skill_type: Skills.SkillType, new_progress: SkillProgress) -> SkillSet:

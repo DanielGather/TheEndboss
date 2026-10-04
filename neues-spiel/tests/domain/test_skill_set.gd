@@ -44,3 +44,31 @@ func test_replacing_smelting_leaves_smithing_alone() -> void:
 	assert_eq(replaced.get_progress(Skills.SkillType.SMELTING).level, 2)
 	assert_eq(replaced.get_progress(Skills.SkillType.SMITHING).level, 1)
 	assert_eq(replaced.get_progress(Skills.SkillType.SMITHING).xp, 0)
+
+
+# Gesamtlevel (Beschluss 37)
+
+
+func test_the_total_level_of_a_new_character_is_the_number_of_skills() -> void:
+	# Beide Skills stehen auf Level 1: 1 + 1.
+	assert_eq(SkillSet.create_initial().get_total_level(), 2)
+
+
+func test_the_total_level_is_the_sum_of_the_levels_of_smelting_and_smithing() -> void:
+	var skills := SkillSet.create(SkillProgress.create(3, 200), SkillProgress.create(7, 900))
+
+	assert_eq(skills.get_total_level(), 10)
+
+
+func test_the_total_level_ignores_the_xp() -> void:
+	var skills := SkillSet.create(SkillProgress.create(2, 0), SkillProgress.create(2, 5000))
+
+	assert_eq(skills.get_total_level(), 4)
+
+
+func test_the_total_level_follows_a_changed_skill() -> void:
+	var skills := SkillSet.create_initial().with_progress(
+		Skills.SkillType.SMITHING, SkillProgress.create(5, 400)
+	)
+
+	assert_eq(skills.get_total_level(), 6, "1 (Schmelzen) + 5 (Schmieden)")
