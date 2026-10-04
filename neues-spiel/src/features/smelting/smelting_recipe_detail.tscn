@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://b43ebn75drc38"]
+
+[ext_resource type="Script" path="res://src/features/smelting/smelting_recipe_detail.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_detail_header.tscn" id="2_header"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="3_materials"]
+
+[node name="SmeltingRecipeDetail" type="PanelContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"DetailPanel"
+script = ExtResource("1_script")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Header" parent="Column" instance=ExtResource("2_header")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResultHeading" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "ERGEBNIS"
+
+[node name="ResultLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MaterialsHeading" type="Label" parent="Column"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "MATERIALIEN"
+
+[node name="Materials" parent="Column" instance=ExtResource("3_materials")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RewardLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="CraftButton" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Herstellen"
+
+[node name="BlockedLabel" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+
+[node name="FeedbackLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3

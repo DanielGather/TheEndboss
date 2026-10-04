@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://btagkfyey0so1"]
+
+[ext_resource type="Script" path="res://src/features/smelting/smelting_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="2_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/skill_badge.tscn" id="3_badge"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_layout.tscn" id="4_layout"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_list.tscn" id="5_list"]
+[ext_resource type="PackedScene" path="res://src/features/smelting/smelting_recipe_detail.tscn" id="6_detail"]
+
+[node name="SmeltingPanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="TitledPanel" parent="." instance=ExtResource("2_panel")]
+layout_mode = 2
+title = "Schmelze"
+
+[node name="NotLoadedLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Der Spielstand ist noch nicht geladen."
+
+[node name="LoadedContent" type="VBoxContainer" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SkillBadge" parent="TitledPanel/LoadedContent" instance=ExtResource("3_badge")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RecipeLayout" parent="TitledPanel/LoadedContent" instance=ExtResource("4_layout")]
+unique_name_in_owner = true
+layout_mode = 2
+empty_text = "Wähle links einen Barren aus, um Material und Belohnung zu sehen."
+
+[node name="RecipeList" parent="TitledPanel/LoadedContent/RecipeLayout" instance=ExtResource("5_list")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Detail" parent="TitledPanel/LoadedContent/RecipeLayout" instance=ExtResource("6_detail")]
+unique_name_in_owner = true
+layout_mode = 2
