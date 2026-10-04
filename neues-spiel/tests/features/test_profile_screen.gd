@@ -1,0 +1,53 @@
+extends UiStateTestCase
+
+# Portiert aus ProfileScreen.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): das
+# Profil ist eine Spalte aus dem Profil-Fenster mit "Fortschritt zurücksetzen" und darunter den
+# Account-Stats. Ohne Konto (Beschluss 36) entfallen Charaktername, E-Mail, "Abmelden" und der
+# Passwort-Reset; übrig bleibt der zweistufige Reset-Knopf.
+
+const ProfileScreenScene = preload("res://src/features/profile/profile_screen.tscn")
+
+## Alle Beschriftungen, die das Profil haben darf: der Reset-Knopf mit seinen zwei Stufen.
+const ALLOWED_BUTTON_TEXTS: Array[String] = [
+	"Fortschritt zurücksetzen", "Ja, endgültig zurücksetzen", "Abbrechen"
+]
+
+
+func _build_screen() -> Control:
+	return add_child_autofree(ProfileScreenScene.instantiate()) as Control
+
+
+func test_the_profile_panel_comes_first_and_the_account_stats_below() -> void:
+	var screen := _build_screen()
+
+	var profile_panel := screen.get_node("%ProfilePanel")
+	var stats_panel := screen.get_node("%AccountStatsPanel")
+	assert_true(profile_panel is TitledPanel)
+	assert_eq((profile_panel as TitledPanel).title, "Profil")
+	assert_true(stats_panel is AccountStatsPanel)
+	assert_lt(profile_panel.get_index(), stats_panel.get_index())
+
+
+func test_the_profile_panel_holds_the_reset_button() -> void:
+	var screen := _build_screen()
+
+	var reset_button := screen.get_node("%ResetProgressButton")
+	assert_true(reset_button is ResetProgressButton)
+	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(reset_button))
+
+
+func test_there_is_no_sign_out_no_password_reset_and_no_account_data() -> void:
+	var screen := _build_screen()
+
+	for found_button in screen.find_children("*", "Button", true, false):
+		assert_has(ALLOWED_BUTTON_TEXTS, (found_button as Button).text)
+
+
+func test_the_screen_follows_the_game() -> void:
+	var screen := _build_screen()
+
+	start_game_with(SaveFixture.rich_save())
+
+	var first_tile := screen.get_node("%AccountStatsPanel").get_node("%Tiles").get_child(0)
+	assert_eq((first_tile.get_node("%ValueLabel") as Label).text, "5")
+	assert_true((screen.get_node("%ResetProgressButton") as Control).visible)

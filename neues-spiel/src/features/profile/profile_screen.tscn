@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://kjmeyr0grt7"]
+
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="1_panel"]
+[ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="2_reset"]
+[ext_resource type="PackedScene" path="res://src/features/profile/account_stats_panel.tscn" id="3_stats"]
+
+[node name="ProfileScreen" type="VBoxContainer"]
+
+[node name="ProfilePanel" parent="." instance=ExtResource("1_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+title = "Profil"
+
+[node name="ResetProgressButton" parent="ProfilePanel" instance=ExtResource("2_reset")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AccountStatsPanel" parent="." instance=ExtResource("3_stats")]
+unique_name_in_owner = true
+layout_mode = 2
