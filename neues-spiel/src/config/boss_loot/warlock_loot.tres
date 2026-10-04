@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BossLootTable" format=3 uid="uid://ckpjnm8i8bpn5"]
+
+[ext_resource type="Script" path="res://src/config/boss_loot_drop.gd" id="1_76cij"]
+[ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="2_d25r3"]
+
+[sub_resource type="Resource" id="Resource_btc07"]
+script = ExtResource("1_76cij")
+item_id = "warlock_helm"
+drop_chance = 11.0
+
+[sub_resource type="Resource" id="Resource_uucl3"]
+script = ExtResource("1_76cij")
+item_id = "warlock_chestplate"
+drop_chance = 7.0
+
+[sub_resource type="Resource" id="Resource_txu7o"]
+script = ExtResource("1_76cij")
+item_id = "warlock_trousers"
+drop_chance = 15.0
+
+[sub_resource type="Resource" id="Resource_i3wic"]
+script = ExtResource("1_76cij")
+item_id = "warlock_gloves"
+drop_chance = 17.0
+
+[sub_resource type="Resource" id="Resource_5wlvh"]
+script = ExtResource("1_76cij")
+item_id = "warlock_claws"
+drop_chance = 8.0
+
+[sub_resource type="Resource" id="Resource_veb5s"]
+script = ExtResource("1_76cij")
+item_id = "warlock_boots"
+drop_chance = 20.0
+
+[sub_resource type="Resource" id="Resource_wveij"]
+script = ExtResource("1_76cij")
+item_id = "warlock_treads"
+drop_chance = 16.0
+
+[sub_resource type="Resource" id="Resource_5xvjb"]
+script = ExtResource("1_76cij")
+item_id = "warlock_pauldrons"
+drop_chance = 4.0
+
+[sub_resource type="Resource" id="Resource_vcalq"]
+script = ExtResource("1_76cij")
+item_id = "warlock_necklace"
+drop_chance = 1.0
+
+[sub_resource type="Resource" id="Resource_v1rsn"]
+script = ExtResource("1_76cij")
+item_id = "warlock_ring"
+drop_chance = 1.0
+
+[resource]
+script = ExtResource("2_d25r3")
+boss_id = "warlock"
+offered_item_count = 2
+drops = Array[ExtResource("1_76cij")]([SubResource("Resource_btc07"), SubResource("Resource_uucl3"), SubResource("Resource_txu7o"), SubResource("Resource_i3wic"), SubResource("Resource_5wlvh"), SubResource("Resource_veb5s"), SubResource("Resource_wveij"), SubResource("Resource_5xvjb"), SubResource("Resource_vcalq"), SubResource("Resource_v1rsn")])
