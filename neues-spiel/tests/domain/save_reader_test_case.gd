@@ -25,3 +25,10 @@ func assert_loaded(outcome: Outcome) -> SaveData:
 	if not outcome is LoadedSave:
 		return SaveData.create_new(SaveFixture.load_content())
 	return (outcome as LoadedSave).save_data
+
+
+## Liest das Dokument mit `SaveData.from_dict` (Struktur, Inhalt, Raster-Reparatur). Ohne Angabe
+## gilt der echte Inhalt.
+func read_document(document: Variant, content: GameContent = null) -> Outcome:
+	var used_content := SaveFixture.load_content() if content == null else content
+	return SaveData.from_dict(document, used_content)

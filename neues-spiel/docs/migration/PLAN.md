@@ -11,7 +11,7 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
   - *nicht portieren* = bewusst weggelassen (Begründung dabei, Gesamtliste unten).
 - **Arbeitsweise je Modul**: Tests zuerst portieren (rot sehen), dann implementieren (grün), `powershell -File tools/check.ps1` grün, Commit, Haken setzen. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp.
 - **Mit „Vorgabe“ markierte Blöcke** sind der Auftragstext, wörtlich übernommen: bei den Phasen 2 bis 6 der Text der Umplanung „kein Idle-Spiel“ (siehe unten), bei den übrigen das ursprüngliche Projekt-Briefing. Alles unter „Befunde“ stammt aus dem Lesen des Referenzcodes und ist meine Einschätzung, keine Vorgabe.
-- **Beschlüsse:** Alle 27 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Die Beschlüsse 1–18 stammen aus der Abnahme von Phase 0, die Beschlüsse 19–24 aus der Umplanung „kein Idle-Spiel", die Beschlüsse ab 25 aus den Berichten zu den Teilphasen 4a und 4b; dadurch ist Beschluss 5 geändert und sind die Beschlüsse 4 und 6 gegenstandslos. Abweichungen vom Referenzverhalten (Beschlüsse 5, 7–15 und 19–27) stehen in `NOTES.md`.
+- **Beschlüsse:** Alle 28 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Die Beschlüsse 1–18 stammen aus der Abnahme von Phase 0, die Beschlüsse 19–24 aus der Umplanung „kein Idle-Spiel", die Beschlüsse ab 25 aus den Berichten zu den Teilphasen 4a und 4b; dadurch ist Beschluss 5 geändert und sind die Beschlüsse 4 und 6 gegenstandslos. Abweichungen vom Referenzverhalten (Beschlüsse 5, 7–15 und 19–28) stehen in `NOTES.md`.
 
 ## Umplanung: kein Idle-Spiel
 
@@ -130,7 +130,7 @@ Quellen liegen unter `shared/game-rules/`, sofern nicht anders angegeben.
 
 ### Befunde
 
-- **`findItemUpgradesPatchViolation` entfällt (Beschluss 7).** Die Codes `SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH` und `SAVE_ITEM_UPGRADE_DECREASED` werden nicht übernommen. Stattdessen prüft `SaveData.from_dict` die Struktur beim Laden (Phase 4b).
+- **`findItemUpgradesPatchViolation` entfällt (Beschluss 7).** `SAVE_ITEM_UPGRADE_DECREASED` ("sinkt nie") gibt es lokal nicht. Die drei übrigen Codes (`SAVE_INVALID_ITEM_UPGRADES`, `SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE`, `SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH`) gelten in 4b mit gleicher Bedeutung für die Prüfung beim Laden: `SaveData.from_dict` prüft Struktur und Inhalt der Datei für sich allein (`SaveContentCheck`).
 - **Plan/Apply-Muster ist schon da:** `planItemUpgrade`/`applyItemUpgrade` und `planGridMove`. Die Ergebnis-Union (`{ ok: true, … } | { ok: false, code }`) wird zu `Outcome` plus einer typisierten Plan-Klasse (Regel 4/5/6). Muster in `PATTERNS.md` (Abschnitte 2 und 5) kopieren.
 - Die Starter-Items (`iron_hat`, `copper_gloves`, `copper_boots`) landen im Lager eines neuen Charakters. Im Referenzprojekt legt die Edge Function `create-character` den Start-Spielstand an. Lokal: `SaveData.create_new()` (Phase 4b), das `build_starter_storage_grid` nutzt.
 - Fixtures mit `raw_log_normal` (2 Stellen in `inventoryGrid.test.ts`) wechseln auf ein Kupfer-Item, siehe Phase 2.
@@ -427,7 +427,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 
 ## Offene Entscheidungen (Übersicht)
 
-**Status: alle 27 Punkte entschieden.** Die Punkte 1–18 stammen aus der Abnahme von Phase 0 (Punkt 4 bis 6 sind durch die Umplanung „kein Idle-Spiel" geändert oder entfallen), die Punkte 19–24 aus der Umplanung, die Punkte ab 25 aus den Berichten zu 4a und 4b. Bei Punkt 16 ist das Vorgehen entschieden, der Renderer selbst fällt in Phase 9. Die Beschlüsse 5, 7–15 und 19–27 weichen vom Referenzverhalten ab und stehen als Einträge in `NOTES.md`.
+**Status: alle 28 Punkte entschieden.** Die Punkte 1–18 stammen aus der Abnahme von Phase 0 (Punkt 4 bis 6 sind durch die Umplanung „kein Idle-Spiel" geändert oder entfallen), die Punkte 19–24 aus der Umplanung, die Punkte ab 25 aus den Berichten zu 4a und 4b. Bei Punkt 16 ist das Vorgehen entschieden, der Renderer selbst fällt in Phase 9. Die Beschlüsse 5, 7–15 und 19–28 weichen vom Referenzverhalten ab und stehen als Einträge in `NOTES.md`.
 
 | # | Phase | Frage | Vorschlag | Entscheidung |
 |---|---|---|---|---|
@@ -458,3 +458,4 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 | 25 | 4a/4b | Kaputtes Ergebnis-Item beim Schmelzen: welcher Code? | `SMELTING_UNKNOWN_RECIPE` (spart einen Code) | Eigener Code `SMELTING_UNKNOWN_OUTPUT_ITEM` (Config-Fehler am Ergebnis-Item, nach `GameContent.validate()` unmöglich). `SMELTING_UNKNOWN_RECIPE` bleibt der unbekannten Rezept-ID vorbehalten. Der `push_error` nennt Rezept und Item. |
 | 26 | 4b | Verfallene Dungeon-Beute bei voller Kategorie | `apply_dungeon_loot` gibt die verfallenen Posten zurück, damit die UI sie anzeigen kann | `apply_dungeon_loot` bleibt wie in der Referenz (gibt nichts zurück). Stattdessen macht `GameContent.validate()` den Fall unmöglich: Je Inventar-Kategorie darf es nicht mehr verschiedene Stackable-Items geben, als `INVENTORY_SLOT_CAP` (16) erlaubt. |
 | 27 | 4b | Woher kommt die Instanz-ID der Boss-Beute? | `boss-loot-<n>` mit Zähler `boss_loot_claim_count` in `SaveData` | `boss-loot-<n>`, Zähler `boss_loot_claim_count` in `SaveData` (≥ 0). `plan_boss_loot_claim` bildet die ID aus dem Zähler, `apply_boss_loot_claim` erhöht ihn. Zwei Claims ergeben verschiedene IDs, `crafted-<n>` kollidiert nie. Kommt eine dritte Quelle für Ausrüstungs-Instanzen dazu, wird auf einen gemeinsamen Zähler umgestellt. |
+| 28 | 3/4b | Reparatur mit Item ohne Form: ändern oder im Laden ablehnen? | (a) `SaveData.from_dict` lehnt solche Items ab, die Reparatur bleibt 1:1; (b) die Reparatur ignoriert Items ohne Form (Abweichung) | (a): Die Reparatur (`repair_grid_layouts`) bleibt 1:1 wie in der Referenz, ohne Abweichung. `SaveData.from_dict` lehnt stattdessen Items ab, die in einem Raster nichts zu suchen haben: unbekannte Item-ID (`SAVE_UNKNOWN_ITEM`), Nicht-Ausrüstung (`SAVE_GRID_CONTAINS_NON_EQUIPMENT`) und Ausrüstung ohne gültige Form (`GRID_UNKNOWN_ITEM`). |

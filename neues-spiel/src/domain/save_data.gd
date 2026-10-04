@@ -86,9 +86,36 @@ static func create_new(game_content: GameContent) -> SaveData:
 	)
 
 
+## Das Dokument (aus der Datei) als Spielstand: erst lesen und die Form prüfen
+## (`SaveDictReader`), dann gegen den Inhalt prüfen (`SaveContentCheck`), dann die Raster
+## reparieren (`InventoryGrid.repair_grid_layouts`, in der Referenz `withRepairedGrids`: Items,
+## die nach einer Änderung der Item-Formen über den Rand ragen oder überlappen, rücken an die erste
+## freie Stelle). Erfolg ist ein `LoadedSave`, ein Fehlschlag ein `Outcome.failure()` mit
+## stabilem `SAVE_*`-Code (siehe `ErrorCodes`). Das übergebene Dokument bleibt unverändert.
+## Gegenstück: `to_dict`.
+static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
+	var read_outcome := SaveDictReader.read(raw_data)
+	if not read_outcome.is_ok:
+		return read_outcome
+	var read_save_data := (read_outcome as LoadedSave).save_data
+
+	var content_outcome := SaveContentCheck.check(read_save_data, game_content)
+	if not content_outcome.is_ok:
+		return content_outcome
+	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
+
+
 ## Der Schlüssel eines Skills im Dokument ("smelting", "smithing").
 static func get_skill_key(skill_type: Skills.SkillType) -> String:
 	return Skills.get_key_name(skill_type).to_lower()
+
+
+## Alle Einträge beider Raster: erst das aktive Raster, dann das Lager.
+func get_all_grid_entries() -> Array[GridItemEntry]:
+	var all_entries: Array[GridItemEntry] = []
+	all_entries.append_array(active_grid)
+	all_entries.append_array(storage_grid)
+	return all_entries
 
 
 ## Das Dokument für die Datei: nur Zahlen, Texte, Listen und Dictionaries. Eine Kopie, die
@@ -124,6 +151,24 @@ func to_dict() -> Dictionary:
 
 
 ## Eine untypisierte Kopie: Das Dokument ist die Grenze zur Datei, dort gibt es keine Typen.
+## Dieser Spielstand mit repariertem Raster-Layout; dasselbe Objekt, wenn nichts zu tun war.
+func _with_repaired_grids(game_content: GameContent) -> SaveData:
+	var layouts := GridLayouts.create(active_grid, storage_grid)
+	var repaired_layouts := InventoryGrid.repair_grid_layouts(layouts, game_content)
+	if repaired_layouts == layouts:
+		return self
+	return SaveData.create(
+		skills,
+		inventory,
+		repaired_layouts.active_grid,
+		repaired_layouts.storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
 static func _int_map_to_dictionary(int_map: Dictionary[String, int]) -> Dictionary:
 	var written_map := {}
 	for key in int_map:
