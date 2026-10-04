@@ -47,7 +47,7 @@ Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 362 (18 + 5
 > **Vorgabe:** Phase 0 – Grundgerüst (dieser Schritt).
 
 - [x] **Projektgerüst** — `project.godot` (gl_compatibility, 1920×1080, `canvas_items`/`keep`, Nearest-Filter, Pixel-Snapping, `untyped_declaration` = Error), `.gitignore`, `.gitattributes`, `.editorconfig`, Ordnerstruktur
-- [x] **GUT 9.6.1** — `addons/gut`, Plugin aktiv, `.gutconfig.json`
+- [x] **GUT 9.7.1** — `addons/gut`, Plugin aktiv, `.gutconfig.json` (anfangs 9.6.1, vor Phase 4a auf 9.7.1 aktualisiert, siehe `NOTES.md`)
 - [x] **Test-Runner** — `tools/run_tests.ps1` (Exit 2 bei nicht ladbaren Skripten), `tools/check.ps1` (gdformat → gdlint → Tests)
 - [x] **Smoke-Test** — `SmokeTally` + `tests/domain/test_smoke.gd`, drei Gegenproben (rot → Exit 1, untypisiert → Exit 2, frische `class_name` ohne Import → grün)
 - [x] **CLAUDE.md**, **docs/reference/** (Momentaufnahme von Steam-Audit und Asset-Lizenzen), **PLAN.md**, **NOTES.md**, **README.md**
