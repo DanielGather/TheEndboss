@@ -11,7 +11,7 @@ Fahrplan und Haken für die Neuimplementierung. Verbindlich sind die Regeln in `
   - *nicht portieren* = bewusst weggelassen (Begründung dabei, Gesamtliste unten).
 - **Arbeitsweise je Modul**: Tests zuerst portieren (rot sehen), dann implementieren (grün), `powershell -File tools/check.ps1` grün, Commit, Haken setzen. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp.
 - **Mit „Vorgabe“ markierte Blöcke** sind der Auftragstext, wörtlich übernommen: bei den Phasen 2 bis 6 der Text der Umplanung „kein Idle-Spiel“ (siehe unten), bei den übrigen das ursprüngliche Projekt-Briefing. Alles unter „Befunde“ stammt aus dem Lesen des Referenzcodes und ist meine Einschätzung, keine Vorgabe.
-- **Beschlüsse:** Alle 35 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Die Beschlüsse 1–18 stammen aus der Abnahme von Phase 0, die Beschlüsse 19–24 aus der Umplanung „kein Idle-Spiel", die Beschlüsse ab 25 aus den Berichten zu den Teilphasen 4a und 4b (29 bis 31 gelten für 5a, 32 bis 35 für 5b); dadurch ist Beschluss 5 geändert und sind die Beschlüsse 4 und 6 gegenstandslos. Abweichungen vom Referenzverhalten (Beschlüsse 5, 7–15, 19–31 und 33–35) stehen in `NOTES.md`.
+- **Beschlüsse:** Alle 37 Punkte der Tabelle „Offene Entscheidungen" (ganz unten) sind entschieden. Wo ein Befund in den Phasen noch „Vorschlag" oder „Entscheidung nötig" sagt, gilt die Tabelle. Die Beschlüsse 1–18 stammen aus der Abnahme von Phase 0, die Beschlüsse 19–24 aus der Umplanung „kein Idle-Spiel", die Beschlüsse ab 25 aus den Berichten zu den Teilphasen 4a und 4b (29 bis 31 gelten für 5a, 32 bis 35 für 5b, 36 und 37 für 6a); dadurch ist Beschluss 5 geändert und sind die Beschlüsse 4 und 6 gegenstandslos. Abweichungen vom Referenzverhalten (Beschlüsse 5, 7–15, 19–31 und 33–37) stehen in `NOTES.md`.
 
 ## Umplanung: kein Idle-Spiel
 
@@ -33,13 +33,14 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 | 4b | Spielstand | 0 (alle Tests neu: `SaveData`, Strukturprüfung, Repository; 146 neue Tests) | erledigt |
 | 5a | Zustand und Speichern (ohne Oberfläche) | 0 (`formatActionDuration` entfällt; alle Tests neu: Feature-Flags, Wiederherstellen, Wegsichern, SaveService, GameState, Endwerte; 159 neue Tests, insgesamt 755) | erledigt |
 | 5b | Oberfläche (alles mit Szenen) | 0 (alle Tests neu: Config, UI-Bausteine, Panels, Hauptszene, Smoke-Test; 239 neue Tests, insgesamt 994) | erledigt |
-| 6 | Restliche UI | 10 (teils ersetzt) | offen |
+| 6a | Schmiede, Profil, Charakter-Screen mit Stat-Anzeige | 0 (alle Tests neu) | offen |
+| 6b | Raster-UI, Raster-Geometrie, Item-Tooltip, Upgrade-Panel (im Charakter-Screen) | 10 (teils ersetzt) | offen |
 | 7 | Boss-Arena | 39 | offen |
 | 8 | Dungeon | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
 
-Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 360 (18 + 54 + 72 + 47 + 10 + 39 + 120; der Plan sagte 362, bis in 4a die zwei `legacyIds`-Tests von `bossLoot.test.ts` mit den Legacy-IDs wegfielen). Mit den Idle-Modulen entfallen 83 Tests (Gathering 7, Gathering-Nodes 6, Herstellen mit Zeit 11, Aktions-Modifikatoren 5, Talente 33, Skill-Configs von Holzfäller, Bergbau und Sägewerk 9, Fortschritts-Engine 7, Dauer-Format 5).
+Die Summe der portierten Tests ohne die Effekt-Tests aus Phase 9 ist 360 (18 + 54 + 72 + 47 + 10 [6b] + 39 + 120; der Plan sagte 362, bis in 4a die zwei `legacyIds`-Tests von `bossLoot.test.ts` mit den Legacy-IDs wegfielen). Mit den Idle-Modulen entfallen 83 Tests (Gathering 7, Gathering-Nodes 6, Herstellen mit Zeit 11, Aktions-Modifikatoren 5, Talente 33, Skill-Configs von Holzfäller, Bergbau und Sägewerk 9, Fortschritts-Engine 7, Dauer-Format 5).
 
 ---
 
@@ -264,21 +265,36 @@ Gebaut in 22 Commits plus dem Doku-Commit: vorab das Zeilenenden-Skript (Beschlu
 
 Weiter gültig aus dem ursprünglichen Briefing: Raster-UI mit Drag & Drop per Godot-Bordmitteln und Rotation per Action `rotate_item`; Profil mit „Fortschritt zurücksetzen" und Account-Stats.
 
-- [ ] **Schmiede** — `features/crafting-smithing/SmithingPanel.tsx`, `ui/RecipeDetail.tsx`, `config/smithingUi.config.ts` → `src/features/smithing/`, UI-Texte als Config-Resource, nutzt die Rezept-Bausteine aus Phase 5 — *ersetzen*
-- [ ] **Charakter-Screen** — `features/character/ui/CharacterScreen.tsx`, `StatList.tsx`, `StatRow.tsx`, `ItemStatList.tsx` → `src/features/character/` — *ersetzen*
-- [ ] **Raster-UI** — `features/inventory-grid/ui/GridBoard.tsx`, `InventoryGrids.tsx`, `config/inventoryGridUi.config.ts` → `src/features/inventory_grid/` (Drag & Drop mit `_get_drag_data`/`_can_drop_data`/`_drop_data`, Rotation per Action `rotate_item`, Vorschau grün/rot), UI-Werte als Config-Resource — *ersetzen*
+Phase 6 ist in zwei Teile geteilt, mit Stopp und Bericht dazwischen:
+
+- **6a – Schmiede, Profil, Charakter-Screen mit der Stat-Anzeige:** drei Screens, je Screen ein Commit (Tests zuerst). Das Raster kommt in 6b; der Charakter-Screen bekommt dafür schon seinen Platz, aber noch keinen Inhalt.
+- **6b – Raster-UI, Raster-Geometrie, Item-Tooltip, Upgrade-Panel:** alles, was im Charakter-Screen neben den Werten steht.
+
+### 6a – Schmiede, Profil, Charakter-Screen (Stat-Anzeige)
+
+- [ ] **Item-Werte (Baustein)** — `features/character/ui/ItemStatList.tsx` → `src/ui/item_stat_list.tscn`: die Werte ≠ 0 eines Items als Liste („+2 Leben“, „+5 % Kritische Trefferchance“), liest sie aus dem `StatBlock` der Ausrüstung (Config), rechnet nichts. Gebraucht von der Schmiede (und in 6b vom Tooltip) — *ersetzen*
+- [ ] **Schmiede** — `features/crafting-smithing/SmithingPanel.tsx`, `ui/RecipeDetail.tsx`, `config/smithingUi.config.ts` → `src/features/smithing/` (`smithing_panel.tscn`, `smithing_recipe_detail.tscn`), Texte als Config-Resource `src/config/smithing_ui_config.gd` + `.tres` (Config-Test), nutzt die Rezept-Bausteine aus 5b; Detail mit Material, benötigtem Level, XP und den Werten des Ergebnis-Items; Meldung unter dem Herstellen-Knopf für `SMITHING_LEVEL_TOO_LOW`, `SMITHING_MISSING_MATERIALS`, `SMITHING_STORAGE_FULL` (Grund aus `plan_smithing_craft`, dafür `GameState.check_smithing_recipe`); Eintrag in der Registry — *ersetzen*
+- [ ] **Charakter-Screen (Stat-Anzeige)** — `features/character/ui/CharacterScreen.tsx`, `StatList.tsx`, `StatRow.tsx` → `src/features/character/` (`character_screen.tscn`, `stat_list.tscn`, `stat_row.tscn`): je Charakterwert Basiswert, Ausrüstungsbonus und Endwert, ausschließlich aus `GameState.get_final_stats()` (Regel 9), aktualisiert über `stats_changed`; ein leerer Platz für das Raster (6b); Eintrag in der Registry — *ersetzen*
+- [ ] **Gesamtlevel** (Beschluss 37) — `SkillSet.get_total_level()` (Summe der Level von Schmelzen und Schmieden), in der Kopfzeile der Hauptszene („Gesamtlevel N“ statt „Charakter-Level N“) — *ersetzen*
+- [ ] **Profil ohne Auth** (Beschluss 36) — `features/profile/ui/ProfileScreen.tsx`, `ResetProgressButton.tsx` (zweistufige Bestätigung), `AccountStatsPanel.tsx` → `src/features/profile/` (`profile_screen.tscn`, `account_stats_panel.tscn`, `reset_progress_button.tscn`), `src/domain/account_summary.gd` (die sechs Zahlen aus `SaveData`: Gesamtlevel, gefertigte Ausrüstung, Boss-Versuche und -Siege aus `boss_records`, Schaden, Dungeon-Kills); „Fortschritt zurücksetzen“ über `GameState.reset_progress`; Eintrag in der Registry — *ersetzen*; `PasswordResetFlow.tsx`, Abmelden, Name und E-Mail-Anzeige und „Produzierte Ressourcen“ *nicht portieren*
+- [ ] **Navigation** — `feature_registry.tres`: Schmiede, Charakter und Profil haben ein Panel, Boss und Dungeon bleiben Platzhalter
+
+### 6b – Raster, Tooltip, Upgrade
+
+- [ ] **Raster-UI** — `features/inventory-grid/ui/GridBoard.tsx`, `InventoryGrids.tsx`, `config/inventoryGridUi.config.ts` → `src/features/inventory_grid/` (Drag & Drop mit `_get_drag_data`/`_can_drop_data`/`_drop_data`, Rotation per Action `rotate_item`, Vorschau grün/rot), UI-Werte als Config-Resource; sitzt im Charakter-Screen auf dem Platz aus 6a — *ersetzen*
 - [ ] **Raster-Geometrie** — `features/inventory-grid/ui/gridGeometry.ts` (+ `gridGeometry.test.ts`, 10 Tests) → `src/domain/grid_geometry.gd` (`get_shape_bounds`, `pointer_to_grid_position`), Test — *portieren*; `placeTooltip` und `isPointerInside` *ersetzen* durch Godot-Tooltip und `Control`-Rechteck
-- [ ] **Item-Tooltip** — `features/inventory-grid/ui/ItemTooltip.tsx` → `_make_custom_tooltip` an der Item-Zelle — *ersetzen*
+- [ ] **Item-Tooltip** — `features/inventory-grid/ui/ItemTooltip.tsx` → `_make_custom_tooltip` an der Item-Zelle (nutzt `ItemStatList` aus 6a) — *ersetzen*
 - [ ] **Upgrade-Panel** — `features/inventory-grid/ui/UpgradePanel.tsx` → `src/features/inventory_grid/upgrade_panel.tscn` (Rechtsklick wählt, Kosten und Stärke der nächsten Stufe) — *ersetzen*
-- [ ] **Profil ohne Auth** — `features/profile/ui/ProfileScreen.tsx`, `ResetProgressButton.tsx` (zweistufige Bestätigung), `AccountStatsPanel.tsx` → `src/features/profile/` (Fortschritt zurücksetzen über `GameState.reset_progress`) — *ersetzen*; `PasswordResetFlow.tsx`, Abmelden und E-Mail-Anzeige *nicht portieren*
 
 ### Befunde
 
 - Der Tap-zum-Drehen für Touch (`GRID_ROTATION_UI.clickMaxMovementPx`) ist ein Rest aus der Web-Zeit. Das Audit (`docs/reference/steam-readiness-audit.md`, Abschnitt 4.2) fand keinen Mobile-Code, nur diese Eingabe-Konvention. Für Desktop entbehrlich, Entscheidung in dieser Phase.
 - `rotateKey: "r"` steht im Referenzprojekt als Config-Wert. In Godot Action `rotate_item` in der InputMap (Regel 3), kein Tastenwert in der Config.
 - Die Rechtsklick-Auswahl und die UI-Farben (`GRID_TILE_UI`, `GRID_PREVIEW_UI`, `GRID_TOOLTIP_UI`) sind reine Darstellungswerte: ins Theme oder in eine Config-Resource (Regel 8).
-- **`AccountStatsPanel`:** `total_character_level` ist im Referenzprojekt ein DB-Trigger (Summe aller Skill-Level), Boss-Zähler siehe Lücke in Phase 4b. Lokal: Gesamtlevel aus `SaveData` berechnen (Summe der Level von Schmelzen und Schmieden), Boss-Zähler aus `boss_records`.
-- Der Header zeigt „Charakter-Level" (`character.level`), ebenfalls vom DB-Trigger. Dieselbe lokale Berechnung nutzen.
+- **`AccountStatsPanel`:** `total_character_level` ist im Referenzprojekt ein DB-Trigger (Summe aller Skill-Level), Boss-Zähler siehe Lücke in Phase 4b. Lokal: Gesamtlevel aus `SaveData` berechnen (Summe der Level von Schmelzen und Schmieden, Beschluss 37), Boss-Zähler aus `boss_records`.
+- Der Header zeigt „Charakter-Level" (`character.level`), ebenfalls vom DB-Trigger. Dieselbe lokale Berechnung nutzen (Beschluss 37).
+- **Profil ohne Konto (Beschluss 36):** Das Profil der Referenz zeigt Charaktername und E-Mail, bietet „Abmelden“ und den Passwort-Reset und setzt den Fortschritt serverseitig zurück (der Login bleibt). Lokal gibt es nichts davon außer dem Zurücksetzen, und das ohne Sicherung der alten Datei.
+- **Schmiede-Rezepte in der Liste:** `SmithingPanel.tsx` sortiert nach Level (stabil, gleiche Level behalten die Reihenfolge der Config). Übernehmen.
 
 ---
 
@@ -458,7 +474,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 
 ## Offene Entscheidungen (Übersicht)
 
-**Status: alle 35 Punkte entschieden.** Die Punkte 1–18 stammen aus der Abnahme von Phase 0 (Punkt 4 bis 6 sind durch die Umplanung „kein Idle-Spiel" geändert oder entfallen), die Punkte 19–24 aus der Umplanung, die Punkte ab 25 aus den Berichten zu 4a und 4b (29 bis 31 gelten für 5a, 32 bis 35 für 5b). Bei Punkt 16 ist das Vorgehen entschieden, der Renderer selbst fällt in Phase 9. Die Beschlüsse 5, 7–15, 19–31 und 33–35 weichen vom Referenzverhalten ab und stehen als Einträge in `NOTES.md`.
+**Status: alle 37 Punkte entschieden.** Die Punkte 1–18 stammen aus der Abnahme von Phase 0 (Punkt 4 bis 6 sind durch die Umplanung „kein Idle-Spiel" geändert oder entfallen), die Punkte 19–24 aus der Umplanung, die Punkte ab 25 aus den Berichten zu 4a und 4b (29 bis 31 gelten für 5a, 32 bis 35 für 5b) und aus dem Auftrag zu 6a (36 und 37). Bei Punkt 16 ist das Vorgehen entschieden, der Renderer selbst fällt in Phase 9. Die Beschlüsse 5, 7–15, 19–31 und 33–37 weichen vom Referenzverhalten ab und stehen als Einträge in `NOTES.md`.
 
 | # | Phase | Frage | Vorschlag | Entscheidung |
 |---|---|---|---|---|
@@ -497,3 +513,5 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 | 33 | 5b | Wer startet das Spiel und verdrahtet das echte Repository? | `GameState.start()` aus der Hauptszene, die das Repository mitbringt | `GameState.start()` ruft die Hauptszene in `_ready()` auf. Sie ist die einzige Stelle, die das echte `LocalFileSaveRepository` verdrahtet (`SaveService.setup`), und nur, wenn der `SaveService` noch keins hat: Was ein Test vorher gesetzt hat, überschreibt sie nicht (`GameState.setup` ruft der Autoload selbst in `_ready()` auf, die Hauptszene ruft es nicht erneut). `GameState.start()` verdrahtet deshalb selbst nichts mehr und lädt nur. Der Smoke-Test setzt vorher Fälschungen. |
 | 34 | 5b | Ladefehler-Dialog: Wortlaut und Knöpfe | Deutscher Satz mit Erklärung, Code und Pfad klein darunter | Der Dialog zeigt einen deutschen Satz, der erklärt, was passiert ist und was jeder Knopf tut („Neu anfangen" sichert die beschädigte Datei als `savegame.corrupt-<Zeit>.json` im selben Ordner und beginnt ein neues Spiel; „Beenden" schließt das Spiel, ohne etwas zu verändern), darunter klein den Fehlercode (`GameState.load_failure.code`) und den Dateipfad. „Beenden" ist `get_tree().quit()`; der Dialog meldet es per Signal an die Hauptszene, die es ausführt (Call down, signal up, und testbar). Solange er offen ist, ist das Spiel nicht zu sehen und nichts läuft. |
 | 35 | 5b | Panels: wann lesen sie den `GameState`? | `refresh()` einmal in `_ready()`, danach bei jedem Signal | Kinder-`_ready()` läuft vor dem `_ready()` der Hauptszene: Die Panels sind schon da, wenn `start()` läuft. Jedes Panel hat eine `refresh()`, die den aktuellen `GameState` liest und mit „noch nicht geladen" umgehen kann; sie läuft einmal in `_ready()` und danach bei jedem relevanten Signal. Kein Panel cached Zustand (Auswahl und Meldungen der Oberfläche sind kein Spielzustand). Ein eigenes Signal für „geladen" braucht es nicht: `GameState.load_state_changed` gibt es seit 5a, und `_adopt` meldet beim Laden jedes Teilsignal einmal. |
+| 36 | 6a | Profil: Fortschritt zurücksetzen, ohne Konto | `ResetProgressButton` wie in der Referenz, Sicherung der alten Datei als Option | Wie in der Referenz zweistufig bestätigt (`ResetProgressButton`: „Fortschritt zurücksetzen“, dann „Wirklich zurücksetzen? …“ mit „Ja, endgültig zurücksetzen“ und „Abbrechen“), **ohne Sicherung der alten Datei**, über `GameState.reset_progress` (neuer Charakter mit den Starter-Items, gespeichert). Es gibt keinen Namen, keine E-Mail, kein Abmelden und keinen Passwort-Reset (kein Konto). |
+| 37 | 6a | Gesamtlevel statt „Charakter-Level“ | Summe der Level, aus `SaveData` berechnet | Das Gesamtlevel (im Profil und in der Kopfzeile, wo die Referenz „Charakter-Level“ zeigt) ist die Summe der Level von Schmelzen und Schmieden, berechnet aus `SaveData` (`SkillSet.get_total_level()`); kein gespeicherter Wert, kein DB-Trigger. |
