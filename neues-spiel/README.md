@@ -29,7 +29,7 @@ Das funktioniert erst ab Teilphase 5b; vorher meldet Godot „no main scene defi
 godot --path . -s res://tools/screenshot.gd -- res://src/features/main/main.tscn main.png 1280x720 rich
 ```
 
-Ohne `--headless` (ein Fenster öffnet sich kurz). Argumente nach `--`: Szene, Zieldatei (nur im Temp-Ordner, ein Name ohne Ordner landet in `%TEMP%/theendboss_screenshots/`), optional `BreitexHöhe` (Standard 1920x1080) und der Spielstand-Zustand `new`, `rich` oder `damaged`. Das Skript verdrahtet den Autoloads eine eigene Spielstand-Datei im Temp-Ordner; der echte Spielstand wird nie berührt.
+Ohne `--headless` (ein Fenster öffnet sich kurz). Argumente nach `--`: Szene, Zieldatei (nur im Temp-Ordner, ein Name ohne Ordner landet in `%TEMP%/theendboss_screenshots/`), optional `BreitexHöhe` (Standard 1920x1080), der Spielstand-Zustand `new`, `rich` oder `damaged` und das Wort `start` (ruft `GameState.start()` auf, für einzelne Panels; die Hauptszene startet das Spiel selbst). Das Skript verdrahtet den Autoloads eine eigene Spielstand-Datei im Temp-Ordner; der echte Spielstand wird nie berührt.
 
 ## Tests und Prüfung
 

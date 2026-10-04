@@ -3,7 +3,8 @@ extends SceneTree
 ## Hand zu starten. Läuft OHNE `--headless` (ein Fenster öffnet sich kurz, ohne Fenster gibt es kein
 ## Bild):
 ##
-##   godot --path . -s res://tools/screenshot.gd -- <szene.tscn> <ziel.png> [BreitexHöhe] [zustand]
+##   godot --path . -s res://tools/screenshot.gd -- <szene.tscn> <ziel.png> [BreitexHöhe]
+##       [zustand] [start]
 ##
 ##   <szene.tscn>   Szene, z. B. res://src/features/main/main.tscn (auch ein Pfad außerhalb des
 ##                  Projekts).
@@ -16,6 +17,8 @@ extends SceneTree
 ##                  die Schrift wird kleiner.
 ##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP) oder `damaged`
 ##                  (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
+##   start          Das Wort `start`: Das Skript ruft `GameState.start()` vor der Szene auf. Für
+##                  einzelne Panels nötig (die Hauptszene startet das Spiel selbst).
 ##
 ## Die Autoloads (`SaveService`, `GameState`) sind in diesem Modus vorhanden. Das Skript verdrahtet
 ## ihnen eine eigene Spielstand-Datei im Temp-Ordner, damit der echte Spielstand unter `user://`
@@ -42,6 +45,7 @@ func _initialize() -> void:
 	var target_path := _resolve_target_path(arguments[1])
 	var image_size := _parse_size(arguments[2]) if arguments.size() > 2 else BASE_SIZE
 	var state_name := arguments[3] if arguments.size() > 3 else "new"
+	var should_start_game := arguments.size() > 4 and arguments[4] == "start"
 	if target_path.is_empty() or image_size == Vector2i.ZERO:
 		return
 
@@ -52,13 +56,23 @@ func _initialize() -> void:
 	if not _prepare_save_file(state_name):
 		return
 
+	# Die Autoloads sind schon im Baum, ihr `_ready()` läuft aber erst mit dem ersten Bild.
+	await process_frame
+	if should_start_game:
+		root.get_node("GameState").start()
+
 	var viewport := SubViewport.new()
 	viewport.size = image_size
 	viewport.size_2d_override = BASE_SIZE
 	viewport.size_2d_override_stretch = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
-	viewport.add_child(scene.instantiate())
+	# Die Szene füllt den Bildschirm wie im Spiel: Ein Container als Wurzel (Panel, Spalte) bekäme
+	# sonst nur seine Mindestgröße.
+	var holder := MarginContainer.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	viewport.add_child(holder)
+	holder.add_child(scene.instantiate())
 	for frame in FRAMES_TO_WAIT:
 		await process_frame
 
@@ -157,6 +171,8 @@ func _build_rich_save(game_content: GameContent) -> SaveData:
 		"raw_ore_iron": 3,
 		"ingot_copper": 5,
 		"ingot_iron": 1,
+		"raw_ore_mithril": 1,
+		"ingot_mithril": 12,
 	}
 	var skills := SkillSet.create(SkillProgress.create(2, 120), SkillProgress.create(1, 0))
 	return SaveData.create_new(game_content).with_inventory(inventory).with_skills(skills)
