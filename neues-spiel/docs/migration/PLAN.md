@@ -414,7 +414,7 @@ Quellen liegen unter `features/effects/`.
 
 Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe Befund) und `docs/reference/asset-lizenzen.md`.
 
-- [ ] **Vollbild** — Audit S8/S12 (`BossArenaScreen.tsx`, `DungeonScreen.tsx` Knöpfe) → `src/adapters/display_adapter.gd` (`DisplayServer`), Actions `toggle_fullscreen` auf F11 und Alt+Enter — *ersetzen*
+- [x] **Vollbild** (vorgezogen nach 5b, auf Wunsch von Daniel: „egal welcher Bildschirm vernünftig im Vollbild“, siehe `NOTES.md`) — Audit S8/S12 (`BossArenaScreen.tsx`, `DungeonScreen.tsx` Knöpfe) → `src/adapters/display_adapter.gd` (`DisplayServer`), Actions `toggle_fullscreen` auf F11 und Alt+Enter — *ersetzen*
 - [ ] **Pause bei Fokusverlust** — Audit S14 → `NOTIFICATION_APPLICATION_FOCUS_OUT`/`_IN` mit `get_tree().paused`, Config-Wert „läuft ohne Fokus weiter" — *neu*
 - [ ] **Einstellungen** — `Settings`-Autoload (Effekt-Qualität, Screen-Shake, Schadenszahlen, Vollbild) mit eigener Datei in `user://` über einen Adapter — *ersetzen* (statt `localStorage`)
 - [ ] **Windows-Export-Preset** — `export_presets.cfg` (bleibt versioniert, `export_credentials.cfg` ist ignoriert) — *neu*
@@ -427,7 +427,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 - **Das Audit ist älter als der Referenzstand.** Es nennt serverseitigen Offline-Fortschritt (`resolve-actions`, `maxActiveGapMs`), normalisierte Tabellen statt JSON und einen Pflicht-Login als offene Konflikte. Der heutige Referenzcode hat bereits den lokalen Tick-Loop mit Delta-Cap (`gameConfig.maxTickDeltaMs`) und einen Ein-Block-Spielstand (`CharacterSaveData`, Schema v5). Als Quelle für offene Fragen taugt vor allem: S7, S9, S11–S15.
 - **Asset-Lizenzen sind ungeklärt.** `docs/reference/asset-lizenzen.md` sagt je Zeile „Quelle zu prüfen". Entschieden (Beschluss 17): Bei jedem Kopieren von Assets (Phase 5, 7, 8) kommt pro Ordner eine Zeile in `docs/asset-lizenzen.md`, Status „ungeklärt"; geklärt wird vor dem Export. Die Quellen kennt nur Daniel.
 - **S13 Eingabe-Abstraktion** (Rebind-UI) und **S15** (`maxTickDeltaMs` als eigener konfigurierbarer Wert) sind mit Regel 3 und `GameConfig` (`max_frame_delta_ms`) bereits abgedeckt. Nur ein Rebind-UI fehlt, falls gewünscht.
-- **S11 Auflösung:** Stretch `canvas_items` mit Aspect `keep` ist in `project.godot` gesetzt. Die `devicePixelRatio`-Frage des Audits entfällt in Godot.
+- **S11 Auflösung:** Stretch `canvas_items` mit Aspect `expand` (seit dem Vollbild-Nachtrag zu 5b, vorher `keep`) ist in `project.godot` gesetzt. Die `devicePixelRatio`-Frage des Audits entfällt in Godot.
 
 ---
 

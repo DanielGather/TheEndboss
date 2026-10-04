@@ -21,7 +21,7 @@ Das Godot-Projekt liegt im Ordner `neues-spiel/` (dort ist `project.godot`). Das
 godot --path .
 ```
 
-Startet die Hauptszene (`src/features/main/main.tscn`). Der Spielstand liegt in `savegame.json` unter `%APPDATA%\Godot\app_userdata\TheEndboss\`. Zum Bearbeiten im Editor: `godot --editor --path .`.
+Startet die Hauptszene (`src/features/main/main.tscn`) im Vollbild; F11 oder Alt+Enter schalten zwischen Vollbild und Fenster um. Der Spielstand liegt in `savegame.json` unter `%APPDATA%\Godot\app_userdata\TheEndboss\`. Zum Bearbeiten im Editor: `godot --editor --path .`.
 
 ## Bild einer Szene (Layout prüfen)
 
