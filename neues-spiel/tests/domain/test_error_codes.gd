@@ -32,3 +32,12 @@ func test_every_code_is_upper_snake_case() -> void:
 func test_recipe_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.RECIPE_LEVEL_TOO_LOW, "RECIPE_LEVEL_TOO_LOW")
 	assert_eq(ErrorCodes.RECIPE_MISSING_MATERIALS, "RECIPE_MISSING_MATERIALS")
+
+
+func test_grid_codes_match_the_reference_project() -> void:
+	assert_eq(ErrorCodes.GRID_OUT_OF_BOUNDS, "GRID_OUT_OF_BOUNDS")
+	assert_eq(ErrorCodes.GRID_OVERLAP, "GRID_OVERLAP")
+	assert_eq(ErrorCodes.GRID_NO_SPACE, "GRID_NO_SPACE")
+	assert_eq(ErrorCodes.GRID_UNKNOWN_ITEM, "GRID_UNKNOWN_ITEM")
+	assert_eq(ErrorCodes.GRID_DUPLICATE_INSTANCE, "GRID_DUPLICATE_INSTANCE")
+	assert_eq(ErrorCodes.GRID_ITEM_NOT_FOUND, "GRID_ITEM_NOT_FOUND")

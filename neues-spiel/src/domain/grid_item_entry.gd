@@ -35,3 +35,8 @@ static func create(
 ## Position als Vektor (x = Spalte, y = Zeile).
 func get_position() -> Vector2i:
 	return Vector2i(column, row)
+
+
+## Die Lage dieser Instanz ohne die IDs (Spalte, Zeile, Drehung).
+func get_placement() -> GridPlacement:
+	return GridPlacement.create(column, row, rotation_quarter_turns)

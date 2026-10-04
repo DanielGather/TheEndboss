@@ -39,7 +39,7 @@ static func parse_rows(shape_rows: PackedStringArray) -> Array[Vector2i]:
 		for column_index in shape_rows[row_index].length():
 			if shape_rows[row_index][column_index] == OCCUPIED_SYMBOL:
 				cells.append(Vector2i(column_index, row_index))
-	return _normalize(cells)
+	return normalize_cells(cells)
 
 
 ## Warum eine Zeilen-Form ungültig ist (lesbar für die Config-Validierung), oder ein leerer Text,
@@ -88,7 +88,10 @@ func validate() -> Array[String]:
 	return problems
 
 
-static func _normalize(cells: Array[Vector2i]) -> Array[Vector2i]:
+## Schiebt die Zellen so, dass die kleinste Spalte und die kleinste Zeile 0 sind (normalizeShape in
+## TheIdle). Auch `InventoryGrid.rotate_shape` normalisiert damit nach jeder Drehung. Die Liste
+## darf nicht leer sein.
+static func normalize_cells(cells: Array[Vector2i]) -> Array[Vector2i]:
 	var min_column := cells[0].x
 	var min_row := cells[0].y
 	for cell in cells:
