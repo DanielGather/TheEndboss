@@ -110,6 +110,100 @@ static func get_skill_key(skill_type: Skills.SkillType) -> String:
 	return Skills.get_key_name(skill_type).to_lower()
 
 
+## Ein neues `SaveData`, in dem genau ein Teil ausgetauscht ist (`with_*`). Alle anderen Teile
+## sind dieselben Objekte wie hier (nichts wird kopiert), dieses bleibt unverändert. `GameState`
+## ersetzt damit nach jeder Aktion seinen Stand.
+func with_skills(new_skills: SkillSet) -> SaveData:
+	return SaveData.create(
+		new_skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_inventory(new_inventory: Dictionary[String, int]) -> SaveData:
+	return SaveData.create(
+		skills,
+		new_inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		new_active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		new_storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_account_stats(new_account_stats: AccountStats) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		new_account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		new_item_upgrades,
+		boss_records,
+		boss_loot_claim_count
+	)
+
+
+func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		new_claim_count
+	)
+
+
 ## Alle Einträge beider Raster: erst das aktive Raster, dann das Lager.
 func get_all_grid_entries() -> Array[GridItemEntry]:
 	var all_entries: Array[GridItemEntry] = []

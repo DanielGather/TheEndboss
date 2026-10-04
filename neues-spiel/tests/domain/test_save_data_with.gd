@@ -1,0 +1,121 @@
+extends GutTest
+
+# Neu, ohne TS-Vorlage: Ein `SaveData` wird nie verändert (Wertobjekt, siehe save_data.gd).
+# `GameState` (Phase 5a) ersetzt seinen Stand nach jeder Aktion durch ein neues Objekt; die
+# `with_*`-Methoden geben eines zurück, in dem genau ein Teil ausgetauscht ist. Alle anderen Teile
+# sind dieselben Objekte wie im alten (nichts wird kopiert), das alte bleibt unverändert.
+
+
+func _base() -> SaveData:
+	return SaveFixture.rich_save()
+
+
+## Alle acht Teile außer dem genannten sind dieselben Objekte.
+func _assert_everything_but(changed: SaveData, original: SaveData, excluded_part: String) -> void:
+	var parts: Array[String] = [
+		"skills",
+		"inventory",
+		"active_grid",
+		"storage_grid",
+		"account_stats",
+		"item_upgrades",
+		"boss_records",
+	]
+	for part in parts:
+		if part != excluded_part:
+			assert_same(changed.get(part), original.get(part), part)
+	if excluded_part != "boss_loot_claim_count":
+		assert_eq(changed.boss_loot_claim_count, original.boss_loot_claim_count)
+
+
+func test_with_skills_replaces_only_the_skills() -> void:
+	var original := _base()
+	var new_skills := SkillSet.create_initial()
+
+	var changed := original.with_skills(new_skills)
+
+	assert_same(changed.skills, new_skills)
+	assert_ne(original.skills, new_skills)
+	_assert_everything_but(changed, original, "skills")
+
+
+func test_with_inventory_replaces_only_the_inventory() -> void:
+	var original := _base()
+	var new_inventory: Dictionary[String, int] = {"ingot_iron": 9}
+
+	var changed := original.with_inventory(new_inventory)
+
+	assert_same(changed.inventory, new_inventory)
+	assert_eq(original.inventory["raw_ore_copper"], 12)
+	_assert_everything_but(changed, original, "inventory")
+
+
+func test_with_active_grid_replaces_only_the_active_grid() -> void:
+	var original := _base()
+	var new_grid: Array[GridItemEntry] = []
+
+	var changed := original.with_active_grid(new_grid)
+
+	assert_same(changed.active_grid, new_grid)
+	assert_eq(original.active_grid.size(), 1)
+	_assert_everything_but(changed, original, "active_grid")
+
+
+func test_with_storage_grid_replaces_only_the_storage_grid() -> void:
+	var original := _base()
+	var new_grid: Array[GridItemEntry] = []
+
+	var changed := original.with_storage_grid(new_grid)
+
+	assert_same(changed.storage_grid, new_grid)
+	assert_eq(original.storage_grid.size(), 3)
+	_assert_everything_but(changed, original, "storage_grid")
+
+
+func test_with_account_stats_replaces_only_the_account_stats() -> void:
+	var original := _base()
+	var new_stats := AccountStats.create_empty()
+
+	var changed := original.with_account_stats(new_stats)
+
+	assert_same(changed.account_stats, new_stats)
+	assert_eq(original.account_stats.equipment_crafted_count, 2)
+	_assert_everything_but(changed, original, "account_stats")
+
+
+func test_with_item_upgrades_replaces_only_the_upgrades() -> void:
+	var original := _base()
+	var new_upgrades: Dictionary[String, int] = {"crafted-0": 3}
+
+	var changed := original.with_item_upgrades(new_upgrades)
+
+	assert_same(changed.item_upgrades, new_upgrades)
+	assert_eq(original.item_upgrades["crafted-0"], 2)
+	_assert_everything_but(changed, original, "item_upgrades")
+
+
+func test_with_boss_loot_claim_count_replaces_only_the_counter() -> void:
+	var original := _base()
+
+	var changed := original.with_boss_loot_claim_count(5)
+
+	assert_eq(changed.boss_loot_claim_count, 5)
+	assert_eq(original.boss_loot_claim_count, 1)
+	_assert_everything_but(changed, original, "boss_loot_claim_count")
+
+
+func test_every_with_method_returns_a_new_object() -> void:
+	var original := _base()
+
+	assert_ne(original.with_skills(original.skills), original)
+	assert_ne(original.with_boss_loot_claim_count(1), original)
+
+
+func test_with_methods_can_be_chained() -> void:
+	var original := _base()
+
+	var changed := original.with_boss_loot_claim_count(7).with_inventory({"ingot_iron": 1})
+
+	assert_eq(changed.boss_loot_claim_count, 7)
+	assert_eq(changed.inventory, {"ingot_iron": 1})
+	assert_same(changed.skills, original.skills)
