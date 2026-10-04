@@ -8,6 +8,11 @@ extends RefCounted
 ##      nur mit einem gültigen Plan aufrufbar.
 ## Zustand und Speichern gehören `GameState` (Phase 5, `craft_smithing_recipe`).
 
+## Präfix der Instanz-IDs gefertigter Stücke. Zusammen mit `equipment_crafted_count` ergibt sich
+## `crafted-<n>`; `SaveData.from_dict` prüft, dass keine ID mit diesem Präfix den Zähler
+## vorwegnimmt.
+const INSTANCE_ID_PREFIX: String = "crafted-"
+
 
 ## Entscheidet, ob das Rezept jetzt hergestellt werden darf. Erfolg ist ein `SmithingCraftPlan`.
 ## Fehlschlag, in dieser Reihenfolge: SMITHING_UNKNOWN_RECIPE, SMITHING_LEVEL_TOO_LOW,
@@ -90,4 +95,4 @@ static func apply_smithing_craft(
 ## IDs eindeutig. (Die Begründung der Referenz, der Server erkenne neue Stücke an unbekannten IDs,
 ## gilt lokal nicht mehr; die Regel bleibt.)
 static func _next_crafted_instance_id(state: CraftingState) -> String:
-	return "crafted-%d" % state.account_stats.equipment_crafted_count
+	return "%s%d" % [INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]

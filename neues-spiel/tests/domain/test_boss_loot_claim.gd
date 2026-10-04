@@ -9,6 +9,10 @@ extends GutTest
 # - Das Ergebnis ist ein `BossLootClaimPlan` (Erfolg) oder ein `Outcome` mit dem Code.
 # - Fehlercodes und Meldungen sind 1:1 die der Referenz; "kein Platz" ist der übersetzte
 #   GRID_NO_SPACE (BOSS_LOOT_NO_STORAGE_SPACE).
+# - Die Instanz-ID kommt nicht mehr von außen (in der Referenz `boss-loot-<uuid>` aus der Edge
+#   Function), sondern aus dem Zähler `boss_loot_claim_count` im Zustand: `boss-loot-<n>`. Der Plan
+#   bildet die ID, `apply_boss_loot_claim` erhöht den Zähler (Beschluss 27). Die Tests, die in der
+#   Referenz eine ID mitgeben, prüfen deshalb die ID aus dem Zähler.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const WARLOCK: String = "warlock"
@@ -20,17 +24,17 @@ func before_all() -> void:
 	_game_content = load(GAME_CONTENT_PATH) as GameContent
 
 
+func _state(
+	storage_grid: Array[GridItemEntry], boss_loot_claim_count: int = 0
+) -> BossLootClaimState:
+	return BossLootClaimState.create(storage_grid, boss_loot_claim_count)
+
+
 func _claim(
-	storage_grid: Array[GridItemEntry],
-	boss_id: String,
-	item_id: String,
-	instance_id: String,
-	content: GameContent = null
+	state: BossLootClaimState, boss_id: String, item_id: String, content: GameContent = null
 ) -> Outcome:
 	var used_content := _game_content if content == null else content
-	return BossLootClaim.plan_boss_loot_claim(
-		storage_grid, boss_id, item_id, instance_id, used_content
-	)
+	return BossLootClaim.plan_boss_loot_claim(state, boss_id, item_id, used_content)
 
 
 ## Das Lager komplett mit Ringen (1 Zelle) füllen, Größe aus der Config.
@@ -45,13 +49,21 @@ func _ring_filled_storage() -> Array[GridItemEntry]:
 	return filled_storage
 
 
-func test_it_puts_the_chosen_item_with_the_given_instance_id_into_the_empty_storage() -> void:
-	var outcome := _claim([], WARLOCK, "warlock_helm", "boss-loot-1")
+## Plan prüfen und ausführen; das Ergebnis ist der neue Zustand.
+func _claimed(state: BossLootClaimState, boss_id: String, item_id: String) -> BossLootClaimState:
+	var outcome := _claim(state, boss_id, item_id)
+	assert_true(outcome.is_ok, "erwartet einen gültigen Plan, bekam %s" % outcome.code)
+	return BossLootClaim.apply_boss_loot_claim(state, outcome as BossLootClaimPlan)
+
+
+func test_it_puts_the_chosen_item_with_the_instance_id_of_the_counter_into_the_empty_storage(
+) -> void:
+	var outcome := _claim(_state([], 7), WARLOCK, "warlock_helm")
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
 	assert_eq(
 		GridFixture.describe((outcome as BossLootClaimPlan).storage_grid),
-		["boss-loot-1:warlock_helm@0,0/0"]
+		["boss-loot-7:warlock_helm@0,0/0"]
 	)
 
 
@@ -60,7 +72,7 @@ func test_it_leaves_existing_items_alone_and_does_not_change_its_input() -> void
 		GridItemEntry.create("crafted-0", "warlock_helm", 0, 0, 0)
 	]
 
-	var outcome := _claim(existing, WARLOCK, "warlock_ring", "boss-loot-2")
+	var outcome := _claim(_state(existing, 2), WARLOCK, "warlock_ring")
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
 	var storage_grid := (outcome as BossLootClaimPlan).storage_grid
@@ -70,7 +82,7 @@ func test_it_leaves_existing_items_alone_and_does_not_change_its_input() -> void
 
 
 func test_it_rejects_an_unknown_boss() -> void:
-	var outcome := _claim([], "no_such_boss", "warlock_helm", "boss-loot-1")
+	var outcome := _claim(_state([]), "no_such_boss", "warlock_helm")
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.BOSS_LOOT_UNKNOWN_BOSS)
@@ -78,8 +90,8 @@ func test_it_rejects_an_unknown_boss() -> void:
 
 
 func test_it_rejects_an_item_that_does_not_belong_to_the_bosses_loot() -> void:
-	var equipment_of_another_source := _claim([], WARLOCK, "iron_hat", "boss-loot-1")
-	var resource_item := _claim([], WARLOCK, "ingot_copper", "boss-loot-1")
+	var equipment_of_another_source := _claim(_state([]), WARLOCK, "iron_hat")
+	var resource_item := _claim(_state([]), WARLOCK, "ingot_copper")
 
 	assert_eq(equipment_of_another_source.code, ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE)
 	assert_eq(resource_item.code, ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE)
@@ -89,7 +101,7 @@ func test_it_rejects_an_item_that_does_not_belong_to_the_bosses_loot() -> void:
 
 
 func test_it_reports_a_full_storage_instead_of_losing_the_item() -> void:
-	var outcome := _claim(_ring_filled_storage(), WARLOCK, "warlock_helm", "boss-loot-1")
+	var outcome := _claim(_state(_ring_filled_storage()), WARLOCK, "warlock_helm")
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE)
@@ -100,7 +112,7 @@ func test_it_reports_a_full_storage_instead_of_losing_the_item() -> void:
 
 
 func test_it_checks_the_boss_before_the_item() -> void:
-	var outcome := _claim([], "no_such_boss", "does_not_exist", "boss-loot-1")
+	var outcome := _claim(_state([]), "no_such_boss", "does_not_exist")
 
 	assert_eq(outcome.code, ErrorCodes.BOSS_LOOT_UNKNOWN_BOSS)
 
@@ -114,23 +126,21 @@ func test_an_item_with_a_drop_chance_of_0_can_still_be_claimed() -> void:
 	loot_table.boss_id = "test_boss"
 	content.boss_loot_tables = [loot_table] as Array[BossLootTable]
 
-	var outcome := _claim([], "test_boss", "iron_hat", "boss-loot-1", content)
+	var outcome := _claim(_state([]), "test_boss", "iron_hat", content)
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
 
 
 func test_the_chosen_item_goes_to_the_first_free_spot_without_overlapping() -> void:
-	var first := _claim([], WARLOCK, "warlock_helm", "boss-loot-1") as BossLootClaimPlan
-	var second := _claim(first.storage_grid, WARLOCK, "warlock_helm", "boss-loot-2")
+	var after_first := _claimed(_state([]), WARLOCK, "warlock_helm")
+	var after_second := _claimed(after_first, WARLOCK, "warlock_helm")
 
-	assert_true(second.is_ok, second.code)
-	var storage_grid := (second as BossLootClaimPlan).storage_grid
 	assert_eq(
-		GridFixture.describe(storage_grid),
-		["boss-loot-1:warlock_helm@0,0/0", "boss-loot-2:warlock_helm@2,0/0"]
+		GridFixture.describe(after_second.storage_grid),
+		["boss-loot-0:warlock_helm@0,0/0", "boss-loot-1:warlock_helm@2,0/0"]
 	)
 	var layout_check := InventoryGrid.validate_grid_layout(
-		storage_grid,
+		after_second.storage_grid,
 		_game_content.inventory_grid_config.storage_grid_size,
 		_game_content.get_equipment_shapes_by_item_id()
 	)
@@ -147,8 +157,80 @@ func test_an_item_of_the_table_without_a_shape_is_a_data_error_not_a_full_storag
 	content.boss_loot_tables = [loot_table] as Array[BossLootTable]
 	(content.items[2] as GridEquipmentItemDef).shape = null
 
-	var outcome := _claim([], "test_boss", "iron_hat", "boss-loot-7", content)
+	var outcome := _claim(_state([], 7), "test_boss", "iron_hat", content)
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.GRID_UNKNOWN_ITEM)
 	assert_push_error('Item "iron_hat" (Instanz "boss-loot-7")')
+
+
+# Instanz-ID und Zähler (Beschluss 27)
+
+
+func test_the_instance_id_is_boss_loot_followed_by_the_counter() -> void:
+	var outcome := _claim(_state([], 12), WARLOCK, "warlock_ring")
+
+	assert_eq((outcome as BossLootClaimPlan).instance_id, "boss-loot-12")
+	assert_eq(BossLootClaim.INSTANCE_ID_PREFIX, "boss-loot-")
+
+
+func test_two_claims_get_different_instance_ids() -> void:
+	var after_first := _claimed(_state([]), WARLOCK, "warlock_ring")
+	var second_plan := _claim(after_first, WARLOCK, "warlock_ring") as BossLootClaimPlan
+	var first_id := after_first.storage_grid[0].instance_id
+
+	assert_eq(first_id, "boss-loot-0")
+	assert_eq(second_plan.instance_id, "boss-loot-1")
+	assert_ne(first_id, second_plan.instance_id)
+
+
+func test_applying_a_claim_raises_the_counter_by_one_and_takes_the_storage_of_the_plan() -> void:
+	var state := _state([], 4)
+	var plan := _claim(state, WARLOCK, "warlock_ring") as BossLootClaimPlan
+
+	var claimed := BossLootClaim.apply_boss_loot_claim(state, plan)
+
+	assert_eq(claimed.boss_loot_claim_count, 5)
+	assert_same(claimed.storage_grid, plan.storage_grid)
+
+
+func test_planning_and_applying_do_not_change_the_state_they_were_given() -> void:
+	var state := _state([], 4)
+
+	_claimed(state, WARLOCK, "warlock_ring")
+
+	assert_eq(state.boss_loot_claim_count, 4)
+	assert_eq(state.storage_grid.size(), 0)
+
+
+func test_a_rejected_claim_does_not_use_up_an_instance_id() -> void:
+	var state := _state(_ring_filled_storage(), 3)
+
+	var rejected := _claim(state, WARLOCK, "warlock_helm")
+
+	assert_eq(rejected.code, ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE)
+	assert_eq(state.boss_loot_claim_count, 3, "nur apply zählt")
+
+
+func test_a_claimed_id_never_equals_a_crafted_id_even_with_the_same_number() -> void:
+	# Beide Zähler beginnen bei 0 und wachsen unabhängig: crafted-3 und boss-loot-3 sind
+	# verschiedene Instanz-IDs und liegen nebeneinander im Lager.
+	var crafted_state := CraftingState.create(
+		SkillSet.create_initial(), {"ingot_copper": 3}, [], AccountStats.create(3, 0.0, 0)
+	)
+	var crafted_plan := SmithingCraft.plan_smithing_craft(
+		crafted_state, "craft_iron_hat", _game_content
+	)
+	var crafted_grid := (crafted_plan as SmithingCraftPlan).storage_grid_with_item
+	assert_eq(crafted_grid[0].instance_id, "crafted-3")
+
+	var claimed := _claimed(_state(crafted_grid, 3), WARLOCK, "warlock_ring")
+
+	assert_eq(claimed.storage_grid[1].instance_id, "boss-loot-3")
+	assert_ne(claimed.storage_grid[0].instance_id, claimed.storage_grid[1].instance_id)
+	var layout_check := InventoryGrid.validate_grid_layout(
+		claimed.storage_grid,
+		_game_content.inventory_grid_config.storage_grid_size,
+		_game_content.get_equipment_shapes_by_item_id()
+	)
+	assert_true(layout_check.is_ok, layout_check.code)

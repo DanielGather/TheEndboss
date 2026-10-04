@@ -246,6 +246,10 @@ func test_a_recipe_whose_item_has_no_shape_is_reported_as_a_data_error_not_as_a_
 	assert_push_error('Item "iron_hat" (Instanz "crafted-0")')
 
 
+func test_the_instance_id_prefix_is_crafted() -> void:
+	assert_eq(SmithingCraft.INSTANCE_ID_PREFIX, "crafted-")
+
+
 func test_the_plan_names_the_storage_grid_with_the_new_item_at_the_end() -> void:
 	var outcome := SmithingCraft.plan_smithing_craft(_base_state(), "craft_iron_hat", _game_content)
 
