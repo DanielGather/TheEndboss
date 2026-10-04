@@ -195,6 +195,21 @@ func craft_smithing_recipe(recipe_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Fragt, ob dieses Schmiede-Rezept jetzt herstellbar wäre: Erfolg, oder der Fehlschlag mit Code
+## und Meldung, die `craft_smithing_recipe` zurückgäbe (Rezept, Level, Material, Platz im Lager).
+## Ändert nichts, meldet kein Signal und speichert nicht; die Schmiede zeigt den Grund neben dem
+## Knopf.
+func check_smithing_recipe(recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := SmithingCraft.plan_smithing_craft(_crafting_state(), recipe_id, game_content)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
 ## Verbessert eine Item-Instanz im aktiven Raster oder Lager um eine Stufe.
 func upgrade_item(instance_id: String) -> Outcome:
 	var guard := _require_game()
