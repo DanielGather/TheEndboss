@@ -14,6 +14,10 @@ config/name="TheEndboss"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+SaveService="*res://src/autoloads/save_service.gd"
+
 [debug]
 
 gdscript/warnings/untyped_declaration=2
