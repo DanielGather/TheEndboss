@@ -57,6 +57,10 @@ const SAVE_READ_FAILED: String = "SAVE_READ_FAILED"
 const SAVE_WRITE_FAILED: String = "SAVE_WRITE_FAILED"
 const SAVE_NO_LOAD_FAILURE: String = "SAVE_NO_LOAD_FAILURE"
 
+# Spielzustand (GameState). In TheIdle hat jede Aktion ihren eigenen "kein Charakter"-Code
+# (SMITHING_NO_CHARACTER, ITEM_UPGRADE_NO_CHARACTER, BOSS_LOOT_NO_CHARACTER); hier gibt es einen.
+const GAME_STATE_NOT_LOADED: String = "GAME_STATE_NOT_LOADED"
+
 # Item-Upgrade (itemUpgrade.ts)
 const ITEM_UPGRADE_UNKNOWN_INSTANCE: String = "ITEM_UPGRADE_UNKNOWN_INSTANCE"
 const ITEM_UPGRADE_NOT_UPGRADABLE: String = "ITEM_UPGRADE_NOT_UPGRADABLE"

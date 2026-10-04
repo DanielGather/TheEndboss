@@ -1,0 +1,428 @@
+extends Node
+## GameState (Autoload): der Spielzustand und die Aktionen des Spielers (`gameStore.ts` in
+## TheIdle). Er hält die `SaveData`, führt die Domain-Regeln aus (`plan_*` entscheidet, `apply_*`
+## wendet an, Regel 5), ersetzt danach seinen Stand durch einen neuen, meldet die Änderung per
+## typisiertem Signal (Regel 10: "Call down, signal up", die UI hört auf die Signale, statt Werte
+## zu cachen) und fordert beim `SaveService` das Speichern an.
+##
+## Der Spielstand ändert sich nur durch Spieleraktionen und durch das Ergebnis eines Dungeon-Laufs
+## oder Boss-Kampfs. Es gibt keine `_process`-Schleife, keinen Tick und keinen Autosave-Timer; die
+## Echtzeit-Läufe (Phase 7 und 8) deckeln ihr `delta` selbst und melden am Ende ein Ergebnis.
+##
+## Zustände (`LoadState`): `NOT_LOADED` (vor dem Laden), `LOADED` (das Spiel läuft) und
+## `LOAD_FAILED` (der Spielstand ließ sich nicht laden; das Spiel wartet auf die Entscheidung des
+## Spielers: `start_new_character_after_load_failure()` oder Beenden, Beschluss 29). Solange kein
+## Spiel geladen ist, weist jede Aktion mit GAME_STATE_NOT_LOADED ab und es wird nichts
+## gespeichert.
+##
+## Eine Aktion gibt ein `Outcome` zurück: Erfolg oder Fehlschlag mit stabilem Code der Domain
+## (`SMITHING_MISSING_MATERIALS`, `GRID_OVERLAP`, ...); ein Fehlschlag ändert nichts, speichert
+## nichts und meldet kein Signal. Ein gescheitertes Speichern hält das Spiel nicht an: Der Code
+## wird mit `push_error` geloggt (nie Spielstandinhalte), die Aktion selbst ist gelungen.
+##
+## Der Autoload lädt den Spielstand nicht von selbst, sondern mit `start()` aus der Hauptszene
+## (Phase 5b): sonst berührte jeder Testlauf den echten Spielstand. Wie der `SaveService` hat er
+## keinen `class_name` (er würde den Autoload-Namen verdecken).
+
+## Der Ladezustand hat gewechselt (z. B. nach dem Laden oder nach "Neu anfangen").
+signal load_state_changed(new_state: LoadState)
+## Die Endwerte können sich geändert haben (aktives Raster oder Upgrade-Stufen). Die UI liest
+## `get_final_stats()` neu, statt Werte zu cachen (Regel 9).
+signal stats_changed
+## Level oder XP dieses Skills haben sich geändert.
+signal skill_changed(skill_type: Skills.SkillType)
+## Das Mengen-Inventar (Rohstoffe und Barren) hat sich geändert.
+signal inventory_changed
+## Das aktive Raster oder das Lager hat sich geändert.
+signal grid_changed
+## Upgrade-Stufen haben sich geändert.
+signal item_upgrades_changed
+## Die All-Time-Zähler haben sich geändert.
+signal account_stats_changed
+## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
+signal events_added(added_events: Array[GameEvent])
+## `events` wurde geleert (Fortschritt zurückgesetzt).
+signal events_cleared
+
+enum LoadState {
+	NOT_LOADED,
+	LOADED,
+	LOAD_FAILED,
+}
+
+const SaveServiceScript = preload("res://src/autoloads/save_service.gd")
+
+const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
+## So viele Ereignisse hält `events` höchstens (MAX_KEPT_EVENTS in TheIdle).
+const MAX_KEPT_EVENTS: int = 20
+
+## Alle Configs des Spiels (`game_content.tres`); Tests und `setup` setzen einen eigenen.
+var game_content: GameContent = null
+var load_state: LoadState = LoadState.NOT_LOADED
+## Der Grund, warum der Spielstand nicht geladen wurde (Code und Meldung); null außer im Zustand
+## `LOAD_FAILED`. Die UI zeigt ihn im Dialog "Neu anfangen / Beenden".
+var load_failure: Outcome = null
+## Der Spielstand. Wird nie verändert, jede Aktion ersetzt ihn durch einen neuen. null, solange kein
+## Spiel geladen ist.
+var save_data: SaveData = null
+## Die letzten Ereignisse, neueste zuerst, höchstens `MAX_KEPT_EVENTS`.
+var events: Array[GameEvent] = []
+
+var _save_service: SaveServiceScript = null
+
+
+func _ready() -> void:
+	setup(load(GAME_CONTENT_PATH) as GameContent, SaveService)
+	# Im Debug-Build laut melden, wenn der Inhalt nicht stimmt (Referenz: main.tsx im Dev-Modus).
+	if OS.is_debug_build():
+		report_content_problems(game_content)
+
+
+## Setzt Inhalt und `SaveService` (Autoload in der Produktion, Tests geben eigene) und vergisst
+## einen früheren Zustand.
+func setup(content: GameContent, save_service: SaveServiceScript) -> void:
+	if _save_service != null and _save_service.save_failed.is_connected(_on_save_failed):
+		_save_service.save_failed.disconnect(_on_save_failed)
+	game_content = content
+	_save_service = save_service
+	_save_service.save_failed.connect(_on_save_failed)
+	save_data = null
+	load_failure = null
+	events = []
+	load_state = LoadState.NOT_LOADED
+
+
+## Startet das Spiel: Der Spielstand wird geladen (Aufruf der Hauptszene). Hat der `SaveService`
+## noch kein Repository, bekommt er das lokale mit dem Standardpfad.
+func start() -> void:
+	if not _save_service.has_repository():
+		_save_service.setup(LocalFileSaveRepository.new())
+	load_game()
+
+
+## Lädt den Spielstand. Gelingt es, läuft das Spiel (`LOADED`, alle Signale werden gemeldet, damit
+## sich eine Ansicht füllen kann; eine fehlende Datei ist ein neuer Charakter). Scheitert es,
+## wartet das Spiel im Zustand `LOAD_FAILED` auf die Entscheidung des Spielers und nichts wird
+## gespeichert.
+func load_game() -> void:
+	var outcome := _save_service.load_game(game_content)
+	if outcome.is_ok:
+		_adopt((outcome as LoadedSave).save_data)
+		return
+
+	save_data = null
+	load_failure = outcome
+	push_error(
+		"%s: Der Spielstand konnte nicht geladen werden. %s" % [outcome.code, outcome.message]
+	)
+	_set_load_state(LoadState.LOAD_FAILED)
+
+
+## "Neu anfangen" nach einem Ladefehler: Die beschädigte Datei wird als
+## `savegame.corrupt-<Zeit>.json` gesichert (nie gelöscht) und ein neuer Charakter beginnt.
+## Scheitert das Sichern, bleibt das Spiel im Zustand `LOAD_FAILED`. "Beenden" braucht keine
+## Aktion: Der Aufrufer beendet das Spiel, ohne dass etwas gespeichert wird.
+func start_new_character_after_load_failure() -> Outcome:
+	if load_state != LoadState.LOAD_FAILED:
+		return Outcome.failure(
+			ErrorCodes.SAVE_NO_LOAD_FAILURE,
+			"Es gibt keinen Ladefehler, der Spielstand wird nicht angefasst."
+		)
+	var outcome := _save_service.start_new_character(
+		game_content, int(Time.get_unix_time_from_system())
+	)
+	if not outcome.is_ok:
+		push_error("%s: Neu anfangen gescheitert. %s" % [outcome.code, outcome.message])
+		return outcome
+	_adopt((outcome as LoadedSave).save_data)
+	return Outcome.success()
+
+
+## Läuft ein Spiel (der Spielstand ist geladen)?
+func has_game() -> bool:
+	return load_state == LoadState.LOADED
+
+
+## Die Endwerte des Charakters (Regel 9): Ausrüstung im aktiven Raster mit ihren Upgrade-Stufen.
+## Jede Fähigkeit liest ihre Zahlen hier (Schaden aus `attack_damage`, Krit aus `crit_chance` und
+## `crit_damage`, Heilung aus `lifesteal` und `hp_regen`, Tempo aus `move_speed`, Abklingzeit aus
+## `cooldown_reduction`). Ohne Spiel sind es die Basiswerte.
+func get_final_stats() -> FinalStats:
+	if save_data == null:
+		return CharacterStats.compute_final_stats([], {}, game_content)
+	return CharacterStats.compute_final_stats(
+		save_data.active_grid, save_data.item_upgrades, game_content
+	)
+
+
+# Aktionen
+
+
+## Schmilzt ein Rezept sofort (ohne Produktionszeit): Material weg, Barren ins Inventar, XP.
+func craft_smelting_recipe(recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := _crafting_state()
+	var plan := SmeltingCraft.plan_smelting_craft(state, recipe_id, game_content)
+	if not plan.is_ok:
+		return plan
+	_commit_crafting(
+		SmeltingCraft.apply_smelting_craft(state, plan as SmeltingCraftPlan, game_content)
+	)
+	return Outcome.success()
+
+
+## Stellt ein Schmiede-Rezept sofort her: Barren weg, das Stück ins Lager, XP.
+func craft_smithing_recipe(recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := _crafting_state()
+	var plan := SmithingCraft.plan_smithing_craft(state, recipe_id, game_content)
+	if not plan.is_ok:
+		return plan
+	_commit_crafting(
+		SmithingCraft.apply_smithing_craft(state, plan as SmithingCraftPlan, game_content)
+	)
+	return Outcome.success()
+
+
+## Verbessert eine Item-Instanz im aktiven Raster oder Lager um eine Stufe.
+func upgrade_item(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := ItemUpgradeState.create(
+		save_data.inventory, save_data.active_grid, save_data.storage_grid, save_data.item_upgrades
+	)
+	var plan := ItemUpgrade.plan_item_upgrade(state, instance_id, game_content.item_upgrade_config)
+	if not plan.is_ok:
+		return plan
+
+	var upgraded := ItemUpgrade.apply_item_upgrade(state, plan as ItemUpgradePlan)
+	_commit(save_data.with_inventory(upgraded.inventory).with_item_upgrades(upgraded.item_upgrades))
+	return Outcome.success()
+
+
+## Verschiebt ein Item im oder zwischen den Rastern. In TheIdle lief das über eine Edge Function.
+func move_grid_item(move: GridMove) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var layouts := GridLayouts.create(save_data.active_grid, save_data.storage_grid)
+	var plan := InventoryGrid.plan_grid_move(layouts, move, game_content)
+	if not plan.is_ok:
+		return plan
+
+	var moved_layouts := (plan as GridMovePlan).resulting_layouts
+	_commit(
+		save_data.with_active_grid(moved_layouts.active_grid).with_storage_grid(
+			moved_layouts.storage_grid
+		)
+	)
+	return Outcome.success()
+
+
+## Legt das nach einem Boss-Sieg gewählte Beuteteil ins Lager (Instanz-ID `boss-loot-<n>`). Ein
+## Fehlschlag (z. B. volles Lager) ändert nichts: Die Auswahl bleibt offen.
+func claim_boss_loot(boss_id: String, item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := BossLootClaimState.create(save_data.storage_grid, save_data.boss_loot_claim_count)
+	var plan := BossLootClaim.plan_boss_loot_claim(state, boss_id, item_id, game_content)
+	if not plan.is_ok:
+		return plan
+
+	var claimed := BossLootClaim.apply_boss_loot_claim(state, plan as BossLootClaimPlan)
+	_commit(
+		save_data.with_storage_grid(claimed.storage_grid).with_boss_loot_claim_count(
+			claimed.boss_loot_claim_count
+		)
+	)
+	return Outcome.success()
+
+
+## Schreibt den Beitrag eines beendeten Dungeon-Laufs oder Boss-Kampfs auf die All-Time-Zähler und
+## speichert (Lauf- oder Kampfende).
+func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	_commit(
+		save_data.with_account_stats(
+			AccountStats.add_combat_run_totals(save_data.account_stats, run_totals)
+		)
+	)
+	return Outcome.success()
+
+
+## Bucht die in einem Dungeon-Lauf eingesammelten Gegner-Drops ins Inventar und speichert (am
+## Laufende). Ein Lauf ohne Beute ändert nichts und speichert nichts.
+func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if not DungeonLoot.has_dungeon_loot(loot):
+		return Outcome.success()
+
+	_commit(
+		save_data.with_inventory(
+			DungeonLoot.apply_dungeon_loot(save_data.inventory, loot, game_content)
+		)
+	)
+	return Outcome.success()
+
+
+## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items.
+func reset_progress() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	_adopt(SaveData.create_new(game_content))
+	_request_save()
+	return Outcome.success()
+
+
+## Meldet jedes Problem des Inhalts laut (`push_error`) und gibt ihre Zahl zurück. Das Gegenstück zu
+## den `validate*`-Aufrufen in `main.tsx`, hier beim Start im Debug-Build.
+func report_content_problems(content: GameContent) -> int:
+	var problems := content.validate()
+	for problem in problems:
+		push_error("GameContent ungültig: %s" % problem)
+	return problems.size()
+
+
+# Innere Hilfen
+
+
+func _require_game() -> Outcome:
+	if not has_game():
+		return Outcome.failure(ErrorCodes.GAME_STATE_NOT_LOADED, "Es ist kein Spielstand geladen.")
+	return Outcome.success()
+
+
+func _crafting_state() -> CraftingState:
+	return CraftingState.create(
+		save_data.skills, save_data.inventory, save_data.storage_grid, save_data.account_stats
+	)
+
+
+func _commit_crafting(result: CraftResult) -> void:
+	var crafted := result.state
+	var updated_save_data := (
+		save_data
+		. with_skills(crafted.skills)
+		. with_inventory(crafted.inventory)
+		. with_storage_grid(crafted.storage_grid)
+		. with_account_stats(crafted.account_stats)
+	)
+	_replace_save_data(updated_save_data)
+	_add_events(result.events)
+	_request_save()
+
+
+## Übernimmt den neuen Stand einer Aktion: Signale, Speichern.
+func _commit(updated_save_data: SaveData) -> void:
+	_replace_save_data(updated_save_data)
+	_request_save()
+
+
+## Das Spiel läuft mit diesem Stand (geladen, neu angefangen oder zurückgesetzt): Alles wird
+## gemeldet, damit sich eine Ansicht komplett neu füllt.
+func _adopt(adopted_save_data: SaveData) -> void:
+	save_data = adopted_save_data
+	load_failure = null
+	if not events.is_empty():
+		events = []
+		events_cleared.emit()
+	_set_load_state(LoadState.LOADED)
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		skill_changed.emit(skill_type)
+	inventory_changed.emit()
+	grid_changed.emit()
+	item_upgrades_changed.emit()
+	account_stats_changed.emit()
+	stats_changed.emit()
+
+
+func _set_load_state(new_state: LoadState) -> void:
+	if load_state == new_state:
+		return
+	load_state = new_state
+	load_state_changed.emit(new_state)
+
+
+## Ersetzt den Stand und meldet, was sich geändert hat (Vergleich der Teile). Die Endwerte hängen
+## nur am aktiven Raster und an den Upgrade-Stufen.
+func _replace_save_data(updated_save_data: SaveData) -> void:
+	var previous := save_data
+	save_data = updated_save_data
+
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		var before := previous.skills.get_progress(skill_type)
+		var after := updated_save_data.skills.get_progress(skill_type)
+		if before.level != after.level or before.xp != after.xp:
+			skill_changed.emit(skill_type)
+	if previous.inventory != updated_save_data.inventory:
+		inventory_changed.emit()
+	if (
+		previous.active_grid != updated_save_data.active_grid
+		or previous.storage_grid != updated_save_data.storage_grid
+	):
+		grid_changed.emit()
+	if previous.item_upgrades != updated_save_data.item_upgrades:
+		item_upgrades_changed.emit()
+	if previous.account_stats != updated_save_data.account_stats:
+		account_stats_changed.emit()
+	if _final_stats_may_have_changed(previous, updated_save_data):
+		stats_changed.emit()
+
+
+## Die Endwerte hängen nur am aktiven Raster und an den Upgrade-Stufen seiner Items: Ein anderes
+## aktives Raster oder eine andere Stufe eines Items darin ändert sie, eine Stufe eines Items im
+## Lager nicht.
+func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> bool:
+	if previous.active_grid != current.active_grid:
+		return true
+	for grid_entry in current.active_grid:
+		var level_before := ItemUpgrade.get_item_upgrade_level(
+			previous.item_upgrades, grid_entry.instance_id
+		)
+		var level_after := ItemUpgrade.get_item_upgrade_level(
+			current.item_upgrades, grid_entry.instance_id
+		)
+		if level_before != level_after:
+			return true
+	return false
+
+
+## Hängt neue Ereignisse vorn an (neueste zuerst) und kappt die Liste auf `MAX_KEPT_EVENTS`.
+func _add_events(new_events: Array[GameEvent]) -> void:
+	if new_events.is_empty():
+		return
+	var kept_events: Array[GameEvent] = []
+	kept_events.append_array(new_events)
+	kept_events.append_array(events)
+	if kept_events.size() > MAX_KEPT_EVENTS:
+		kept_events.resize(MAX_KEPT_EVENTS)
+	events = kept_events
+	events_added.emit(new_events)
+
+
+func _request_save() -> void:
+	_save_service.request_save(save_data)
+
+
+## Ein gescheitertes Speichern hält das Spiel nicht an. Geloggt werden Code und Meldung des
+## Repositorys (Pfad und Grund), nie Spielstandinhalte.
+func _on_save_failed(code: String, message: String) -> void:
+	push_error("%s: Speichern fehlgeschlagen. %s" % [code, message])

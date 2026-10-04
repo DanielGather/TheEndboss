@@ -101,6 +101,10 @@ func test_save_file_codes_are_new() -> void:
 	assert_eq(ErrorCodes.SAVE_NO_LOAD_FAILURE, "SAVE_NO_LOAD_FAILURE")
 
 
+func test_game_state_code_replaces_the_no_character_codes_of_the_reference() -> void:
+	assert_eq(ErrorCodes.GAME_STATE_NOT_LOADED, "GAME_STATE_NOT_LOADED")
+
+
 func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
