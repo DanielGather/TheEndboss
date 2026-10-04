@@ -9,14 +9,17 @@ extends Resource
 ## (`GridEquipmentItemDef.shape`), Kosten und Prozente der Upgrades in der `ItemUpgradeConfig`, die
 ## Texte des Verbessern-Fensters in der `UpgradeUiConfig`. Das Drehen ist die Action `rotate_item`,
 ## das Wählen die Action `select_item` (Beschlüsse 38 und 39), nicht hier. Den Rahmen des Tooltips
-## bestimmt das Theme (`TooltipPanel`); Position, Abstand zum Zeiger und Rand zum Fenster setzt
-## Godot selbst.
+## bestimmt das Theme (`TooltipPanel`); Größe, Position, Abstand zum Zeiger und Rand zum Fenster
+## setzt Godot selbst (`maxWidthPx`, `offsetPx`, `screenMarginPx` und `zIndex` entfallen).
 
 @export_group("Zellen")
 ## Kantenlänge einer Rasterzelle in Pixeln der Basisauflösung 1920x1080 (`cellSizePx`).
 @export var cell_size_px: int = 44
 ## Kantenlänge des Symbols, das beim Ziehen am Mauszeiger hängt (`floatingIconSizePx`).
 @export var drag_icon_size_px: int = 28
+## Kantenlänge des Symbols in der Zelle eines Items. Die Referenz zeichnet es als Text in
+## Schriftgröße, hier ist es ein Bild und hat einen eigenen Wert.
+@export var cell_icon_size_px: int = 28
 
 @export_group("Raster")
 ## Dicke des Rahmens um ein Raster in Pixeln.
@@ -59,8 +62,8 @@ extends Resource
 @export var upgrade_badge_font_size_px: int = 11
 
 @export_group("Tooltip")
-## Höchstbreite des Infokastens am Zeiger in Pixeln (`maxWidthPx`); längere Zeilen brechen um.
-@export var tooltip_max_width_px: int = 260
+## Kantenlänge des Symbols neben dem Namen im Tooltip.
+@export var tooltip_icon_size_px: int = 24
 ## Text im Tooltip, wenn alle Werte des Items 0 sind (`noStatsText`).
 @export var no_stats_text: String = "Keine Werte"
 
@@ -83,8 +86,9 @@ func validate() -> Array[String]:
 	var positive_sizes: Dictionary[String, int] = {
 		"cell_size_px": cell_size_px,
 		"drag_icon_size_px": drag_icon_size_px,
+		"cell_icon_size_px": cell_icon_size_px,
 		"upgrade_badge_font_size_px": upgrade_badge_font_size_px,
-		"tooltip_max_width_px": tooltip_max_width_px,
+		"tooltip_icon_size_px": tooltip_icon_size_px,
 	}
 	for size_name in positive_sizes:
 		if positive_sizes[size_name] <= 0:

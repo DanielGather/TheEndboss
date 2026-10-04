@@ -14,7 +14,9 @@ func _problems_text(config: InventoryGridUiConfig) -> String:
 
 
 func test_a_size_of_zero_or_less_is_rejected() -> void:
-	for property_name: String in ["cell_size_px", "drag_icon_size_px", "tooltip_max_width_px"]:
+	for property_name: String in [
+		"cell_size_px", "drag_icon_size_px", "cell_icon_size_px", "tooltip_icon_size_px"
+	]:
 		for bad_size: int in [0, -1]:
 			var config := _valid_config()
 			config.set(property_name, bad_size)

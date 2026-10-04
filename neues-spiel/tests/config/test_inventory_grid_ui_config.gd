@@ -44,6 +44,16 @@ func test_the_real_config_has_the_sizes_of_the_reference_project() -> void:
 	assert_eq(config.drag_icon_size_px, 28)
 
 
+func test_the_icon_sizes_in_the_cell_and_in_the_tooltip_are_their_own_values() -> void:
+	# Die Referenz zeichnet das Symbol als Text (Emoji) in Schriftgröße; hier ist es ein Bild
+	# (`ItemIcon`) mit eigener Größe: 28 px in der Zelle (so groß wie das Symbol beim Ziehen, aber
+	# ein eigener Wert, Beschluss 40) und 24 px im Tooltip (so groß wie das Material-Symbol).
+	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
+
+	assert_eq(config.cell_icon_size_px, 28)
+	assert_eq(config.tooltip_icon_size_px, 24)
+
+
 func test_the_real_config_has_the_tile_colors_of_the_reference_project() -> void:
 	# GRID_TILE_UI: background #2b3042, borderColor #4a5170, hoverBackground #3a4263,
 	# hoverBorderColor #8a94c4, selectedBorderColor #ffd54f, activeGridBorderColor #4caf50,
@@ -102,11 +112,12 @@ func test_the_real_config_has_the_grid_frame_of_the_reference_project() -> void:
 	assert_eq(config.grid_border_color, Color("#2c303c"))
 
 
-func test_the_real_config_has_the_tooltip_values_of_the_reference_project() -> void:
-	# GRID_TOOLTIP_UI: maxWidthPx 260, noStatsText "Keine Werte" (Farben im Theme: TooltipPanel).
+func test_the_real_config_has_the_tooltip_text_of_the_reference_project() -> void:
+	# GRID_TOOLTIP_UI: noStatsText "Keine Werte". Nicht übernommen, weil Godot den Tooltip selbst
+	# dimensioniert und setzt: maxWidthPx, offsetPx, screenMarginPx und zIndex; Farben und Rahmen
+	# stehen im Theme (TooltipPanel).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.tooltip_max_width_px, 260)
 	assert_eq(config.no_stats_text, "Keine Werte")
 
 
