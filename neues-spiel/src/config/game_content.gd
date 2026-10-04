@@ -40,6 +40,10 @@ extends Resource
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
 @export var item_upgrade_config: ItemUpgradeConfig
 
+@export_group("Beute")
+## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
+@export var boss_loot_tables: Array[BossLootTable] = []
+
 
 ## Das Item mit dieser ID, oder null, wenn es keins gibt.
 func get_item(item_id: String) -> ItemDef:
@@ -60,6 +64,14 @@ func get_smithing_recipe(recipe_id: String) -> SmithingRecipeDef:
 	for recipe in smithing_recipes:
 		if recipe != null and recipe.id == recipe_id:
 			return recipe
+	return null
+
+
+## Die Beutetabelle dieses Bosses, oder null, wenn er keine hat.
+func get_boss_loot_table(boss_id: String) -> BossLootTable:
+	for loot_table in boss_loot_tables:
+		if loot_table != null and loot_table.boss_id == boss_id:
+			return loot_table
 	return null
 
 
@@ -107,6 +119,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_items())
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_item_upgrades())
+	problems.append_array(_validate_boss_loot())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -248,6 +261,42 @@ func _find_upgrade_reference_problems(upgrade_def: ItemUpgradeDef) -> Array[Stri
 						% [prefix, step_index + 1, cost_entry.item_id]
 					)
 				)
+	return problems
+
+
+## Die Beutetabellen gegen die Item-Liste (validateBossLootTables in TheIdle plus "jedes Boss-Item
+## steht in ITEM_DEFS und hat Stat-Werte"): jede `boss_id` und jedes Beuteteil kommt nur einmal vor,
+## und jedes Beuteteil ist eine Ausrüstung aus `items` (damit hat es Form und Stats als
+## Pflichtfelder). Was eine Tabelle allein prüfen kann, steht in `BossLootTable.validate()`.
+func _validate_boss_loot() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_boss_ids: Dictionary[String, bool] = {}
+	var table_by_item_id: Dictionary[String, String] = {}
+	for table_index in boss_loot_tables.size():
+		var loot_table := boss_loot_tables[table_index]
+		if loot_table == null:
+			problems.append("boss_loot_tables[%d] fehlt." % table_index)
+			continue
+		var prefix := 'Beute "%s"' % loot_table.boss_id
+		_append_prefixed(problems, prefix, loot_table.validate())
+		if seen_boss_ids.has(loot_table.boss_id):
+			problems.append('doppelte boss_id "%s".' % loot_table.boss_id)
+		seen_boss_ids[loot_table.boss_id] = true
+
+		for drop in loot_table.drops:
+			if drop == null or drop.item_id.is_empty():
+				continue
+			if not get_item(drop.item_id) is GridEquipmentItemDef:
+				problems.append('%s: "%s" ist kein Ausrüstungs-Item.' % [prefix, drop.item_id])
+			var first_boss_id: String = table_by_item_id.get(drop.item_id, loot_table.boss_id)
+			if first_boss_id != loot_table.boss_id:
+				problems.append(
+					(
+						'%s: "%s" steht schon in der Beute von "%s".'
+						% [prefix, drop.item_id, first_boss_id]
+					)
+				)
+			table_by_item_id[drop.item_id] = first_boss_id
 	return problems
 
 

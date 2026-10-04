@@ -39,6 +39,8 @@
 [ext_resource type="Resource" path="res://src/config/items/warlock_pauldrons.tres" id="37_wl007"]
 [ext_resource type="Resource" path="res://src/config/items/warlock_necklace.tres" id="38_wl008"]
 [ext_resource type="Resource" path="res://src/config/items/warlock_ring.tres" id="39_wl009"]
+[ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="40_bl001"]
+[ext_resource type="Resource" path="res://src/config/boss_loot/warlock_loot.tres" id="41_bl002"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -51,3 +53,4 @@ smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtR
 smithing_recipes = Array[ExtResource("21_ce3kk")]([ExtResource("22_4o1cw"), ExtResource("23_6gw0f"), ExtResource("24_jc86b"), ExtResource("25_saixi"), ExtResource("26_6a6bh")])
 inventory_grid_config = ExtResource("28_k3m9q")
 item_upgrade_config = ExtResource("29_w7n2d")
+boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])

@@ -95,6 +95,12 @@ func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:
 	for loaded_recipe in ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SmithingRecipeDef):
 		assert_has(smithing_ids, (loaded_recipe as RecipeDef).id, loaded_recipe.resource_path)
 
+	var boss_ids: Array[String] = []
+	for loot_table in content.boss_loot_tables:
+		boss_ids.append(loot_table.boss_id)
+	for loaded_table in ResourceScan.load_all_of_class(CONFIG_DIRECTORY, BossLootTable):
+		assert_has(boss_ids, (loaded_table as BossLootTable).boss_id, loaded_table.resource_path)
+
 
 # Nachschlagen
 
