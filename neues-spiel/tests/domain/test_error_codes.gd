@@ -50,6 +50,17 @@ func test_smithing_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.SMITHING_STORAGE_FULL, "SMITHING_STORAGE_FULL")
 
 
+func test_smelting_codes_are_new_and_few() -> void:
+	# Level und Material nutzen RECIPE_LEVEL_TOO_LOW / RECIPE_MISSING_MATERIALS (Eligibility).
+	assert_eq(ErrorCodes.SMELTING_UNKNOWN_RECIPE, "SMELTING_UNKNOWN_RECIPE")
+	assert_eq(ErrorCodes.SMELTING_INVENTORY_FULL, "SMELTING_INVENTORY_FULL")
+	var smelting_codes: Array[String] = []
+	for constant_name: String in _all_codes():
+		if constant_name.begins_with("SMELTING_"):
+			smelting_codes.append(constant_name)
+	assert_eq(smelting_codes.size(), 2, "weitere SMELTING_*-Codes: %s" % [smelting_codes])
+
+
 func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
