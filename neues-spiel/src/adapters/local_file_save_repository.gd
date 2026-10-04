@@ -58,6 +58,34 @@ func load_game(game_content: GameContent) -> Outcome:
 	return LoadedSave.create(SaveData.create_new(game_content), true)
 
 
+func set_aside_corrupt_save(unix_time: int) -> Outcome:
+	if not _path_exists(_save_path):
+		return Outcome.success()
+
+	# Doppelpunkte sind in Dateinamen unter Windows nicht erlaubt.
+	var time_text := Time.get_datetime_string_from_unix_time(unix_time).replace(":", "-")
+	var base_path := _save_path.get_basename()
+	var extension := _save_path.get_extension()
+	var set_aside_path := "%s.corrupt-%s.%s" % [base_path, time_text, extension]
+	# Godots rename ersetzt eine vorhandene Zieldatei: Eine frühere Sicherung darf nie überschrieben
+	# werden, auch nicht bei zwei Sicherungen in derselben Sekunde.
+	var attempt := 2
+	while _path_exists(set_aside_path):
+		set_aside_path = "%s.corrupt-%s-%d.%s" % [base_path, time_text, attempt, extension]
+		attempt += 1
+
+	var rename_error := DirAccess.rename_absolute(_save_path, set_aside_path)
+	if rename_error != OK:
+		return Outcome.failure(
+			ErrorCodes.SAVE_WRITE_FAILED,
+			(
+				'Der Spielstand "%s" ließ sich nicht nach "%s" sichern: %s'
+				% [_save_path, set_aside_path, error_string(rename_error)]
+			)
+		)
+	return Outcome.success()
+
+
 ## Gibt es an diesem Pfad eine Datei oder einen Ordner? (Ein Ordner an der Stelle der Datei ist kein
 ## "fehlt", sondern ein Fehler beim Lesen.)
 func _path_exists(path: String) -> bool:

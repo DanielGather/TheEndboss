@@ -18,3 +18,10 @@ extends RefCounted
 ## SAVE_READ_FAILED (nicht lesbar), SAVE_FILE_CORRUPT (kein gültiges Dokument) oder der Code von
 ## `SaveData.from_dict`. Eine beschädigte Datei wird nie überschrieben oder gelöscht.
 @abstract func load_game(game_content: GameContent) -> Outcome
+
+## Sichert die beschädigte Spielstand-Datei, damit ein neuer Charakter beginnen kann (Beschluss 29,
+## "Neu anfangen" nach einem Ladefehler): Sie wird in `savegame.corrupt-<Zeit>.json` umbenannt, nie
+## gelöscht und nie über eine frühere Sicherung geschrieben. `unix_time` ist die Zeit in Sekunden
+## (UTC), sie kommt als Parameter, damit der Name testbar ist. Gibt es keine Datei, ist das ein
+## Erfolg ohne Wirkung. Fehlschlag: SAVE_WRITE_FAILED; die Datei bleibt dann, wo sie war.
+@abstract func set_aside_corrupt_save(unix_time: int) -> Outcome
