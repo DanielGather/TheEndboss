@@ -22,6 +22,19 @@ extends Resource
 @export var starter_storage_item_ids: Array[String] = []
 
 
+## Die Größe des Rasters mit diesem Namen (x = Spalten, y = Zeilen).
+func get_grid_size(grid_name: GridLayouts.GridName) -> Vector2i:
+	var grid_size := Vector2i.ZERO
+	match grid_name:
+		GridLayouts.GridName.ACTIVE:
+			grid_size = active_grid_size
+		GridLayouts.GridName.STORAGE:
+			grid_size = storage_grid_size
+		_:
+			assert(false, "Unbekanntes Raster: %d" % grid_name)
+	return grid_size
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Starter-Items Ausrüstung sind und in
 ## ein leeres Raster passen, prüft `GameContent`.
 func validate() -> Array[String]:

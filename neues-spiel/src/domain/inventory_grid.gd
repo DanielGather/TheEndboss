@@ -9,10 +9,22 @@ extends RefCounted
 ## normalisiert (`ItemShape.get_cells()`). `shape_by_item_id` ordnet jeder Ausrüstungs-ID ihre
 ## `ItemShape` zu (`GameContent.get_equipment_shapes_by_item_id()`). Ein Item ohne Eintrag oder mit
 ## ungültiger Form hat keine Form und wird als GRID_UNKNOWN_ITEM gemeldet.
+##
+## Die Funktionen auf ganzen Layouts (`plan_grid_move`, `repair_grid_layouts`,
+## `build_starter_storage_grid`) bekommen stattdessen den `GameContent`: Formen und Rastergrößen
+## stehen dort.
 
 ## Alle möglichen Drehungen in Vierteldrehungen, in der Reihenfolge, in der `find_first_fit` sie
 ## ausprobiert.
 const ROTATIONS: Array[int] = [0, 1, 2, 3]
+
+## Wohin ein Item aus dem aktiven Raster nach der Reparatur zieht: erst ins aktive Raster, dann ins
+## Lager.
+const _ACTIVE_THEN_STORAGE: Array[GridLayouts.GridName] = [
+	GridLayouts.GridName.ACTIVE, GridLayouts.GridName.STORAGE
+]
+## Ein Lager-Item bleibt im Lager.
+const _STORAGE_ONLY: Array[GridLayouts.GridName] = [GridLayouts.GridName.STORAGE]
 
 const _ERROR_MESSAGES: Dictionary[String, String] = {
 	ErrorCodes.GRID_ITEM_NOT_FOUND: "Dieses Item liegt in keinem der beiden Raster.",
@@ -154,6 +166,108 @@ static func add_item_to_grid(
 	return GridAddition.create(new_entries)
 
 
+## Die Beispiel-Items aus `InventoryGridConfig.starter_storage_item_ids` als fertig platziertes
+## Lager-Raster. Instanz-IDs sind deterministisch (`starter-<Index>-<Item-ID>`), damit zwei Aufrufe
+## dasselbe Raster liefern. Ein Starter-Item ohne Platz fehlt, der Index zählt trotzdem weiter.
+static func build_starter_storage_grid(game_content: GameContent) -> Array[GridItemEntry]:
+	var grid_config := game_content.inventory_grid_config
+	var shape_by_item_id := game_content.get_equipment_shapes_by_item_id()
+	var storage_grid: Array[GridItemEntry] = []
+	for starter_index in grid_config.starter_storage_item_ids.size():
+		var starter_item_id := grid_config.starter_storage_item_ids[starter_index]
+		var addition := add_item_to_grid(
+			storage_grid,
+			grid_config.storage_grid_size,
+			shape_by_item_id,
+			starter_item_id,
+			"starter-%d-%s" % [starter_index, starter_item_id]
+		)
+		if addition.is_ok:
+			storage_grid = (addition as GridAddition).entries
+	return storage_grid
+
+
+## Entscheidung für ein Verschieben (innerhalb eines Rasters oder von Raster zu Raster): gültig oder
+## nicht, plus das resultierende Layout. Ändert nichts am Eingang. Erfolg ist ein `GridMovePlan`.
+## Fehlschlag: GRID_ITEM_NOT_FOUND (die Instanz liegt in keinem Raster), GRID_UNKNOWN_ITEM (das Item
+## hat keine Form) oder der Fehler von `check_placement` im Zielraster.
+static func plan_grid_move(
+	layouts: GridLayouts, move: GridMove, game_content: GameContent
+) -> Outcome:
+	var moved_entry := _find_entry(layouts, move.instance_id)
+	if moved_entry == null:
+		return _failure(ErrorCodes.GRID_ITEM_NOT_FOUND)
+
+	var shape_by_item_id := game_content.get_equipment_shapes_by_item_id()
+	var shape := _get_cells(shape_by_item_id, moved_entry.item_id)
+	if shape.is_empty():
+		return _failure(ErrorCodes.GRID_UNKNOWN_ITEM)
+
+	var placement_check := check_placement(
+		layouts.get_grid(move.target_grid),
+		game_content.inventory_grid_config.get_grid_size(move.target_grid),
+		shape_by_item_id,
+		shape,
+		move.placement,
+		move.instance_id
+	)
+	if not placement_check.is_ok:
+		return placement_check
+
+	var moved_item := GridItemEntry.create(
+		moved_entry.instance_id,
+		moved_entry.item_id,
+		move.placement.column,
+		move.placement.row,
+		move.placement.rotation_quarter_turns
+	)
+	var layouts_after_move := GridLayouts.create(
+		_without_instance(layouts.active_grid, move.instance_id),
+		_without_instance(layouts.storage_grid, move.instance_id)
+	)
+	layouts_after_move.get_grid(move.target_grid).append(moved_item)
+	return GridMovePlan.create(layouts_after_move)
+
+
+## Räumt gespeicherte Raster nach einer Änderung der Item-Formen in der Config auf: Items, die jetzt
+## über den Rand ragen oder ein anderes überlappen, rücken an die erste freie Stelle desselben
+## Rasters, sonst ins Lager. Es geht nie ein Item verloren (passt es nirgends, bleibt es
+## unverändert). Deterministisch. Gibt dieselben Layouts zurück (dasselbe Objekt), wenn nichts zu
+## tun war.
+static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent) -> GridLayouts:
+	var grid_config := game_content.inventory_grid_config
+	var shape_by_item_id := game_content.get_equipment_shapes_by_item_id()
+	var active_split := _split_by_fit(
+		layouts.active_grid, grid_config.active_grid_size, shape_by_item_id
+	)
+	var storage_split := _split_by_fit(
+		layouts.storage_grid, grid_config.storage_grid_size, shape_by_item_id
+	)
+	if active_split.displaced.is_empty() and storage_split.displaced.is_empty():
+		return layouts
+
+	var repaired := GridLayouts.create(active_split.kept, storage_split.kept)
+	var still_homeless: Array[GridItemEntry] = []
+	repaired = _relocate_all(
+		active_split.displaced,
+		_ACTIVE_THEN_STORAGE,
+		repaired,
+		still_homeless,
+		shape_by_item_id,
+		grid_config
+	)
+	repaired = _relocate_all(
+		storage_split.displaced,
+		_STORAGE_ONLY,
+		repaired,
+		still_homeless,
+		shape_by_item_id,
+		grid_config
+	)
+	repaired.storage_grid.append_array(still_homeless)
+	return repaired
+
+
 static func _failure(error_code: String) -> Outcome:
 	return Outcome.failure(error_code, _ERROR_MESSAGES[error_code])
 
@@ -204,3 +318,104 @@ static func _fits(
 		if not _is_inside_grid(grid_cell, grid_size) or occupied_cells.has(grid_cell):
 			return false
 	return true
+
+
+## Die Instanz mit dieser ID, erst im aktiven Raster gesucht, dann im Lager. Null, wenn sie in
+## keinem liegt.
+static func _find_entry(layouts: GridLayouts, instance_id: String) -> GridItemEntry:
+	for grid_entry in layouts.active_grid:
+		if grid_entry.instance_id == instance_id:
+			return grid_entry
+	for grid_entry in layouts.storage_grid:
+		if grid_entry.instance_id == instance_id:
+			return grid_entry
+	return null
+
+
+static func _without_instance(
+	entries: Array[GridItemEntry], instance_id: String
+) -> Array[GridItemEntry]:
+	var remaining_entries: Array[GridItemEntry] = []
+	for grid_entry in entries:
+		if grid_entry.instance_id != instance_id:
+			remaining_entries.append(grid_entry)
+	return remaining_entries
+
+
+## Teilt ein Raster der Reihe nach in Einträge, die (neben den schon behaltenen) noch passen, und
+## in verdrängte.
+static func _split_by_fit(
+	entries: Array[GridItemEntry],
+	grid_size: Vector2i,
+	shape_by_item_id: Dictionary[String, ItemShape]
+) -> _FitSplit:
+	var split := _FitSplit.new()
+	for grid_entry in entries:
+		var shape := _get_cells(shape_by_item_id, grid_entry.item_id)
+		# Ohne Form (Config-Fehler) bleibt das Item unverändert, statt zu verschwinden.
+		var fits := (
+			shape.is_empty()
+			or (
+				check_placement(
+					split.kept, grid_size, shape_by_item_id, shape, grid_entry.get_placement()
+				)
+				. is_ok
+			)
+		)
+		if fits:
+			split.kept.append(grid_entry)
+		else:
+			split.displaced.append(grid_entry)
+	return split
+
+
+## Legt alle verdrängten Einträge der Reihe nach um. Wer nirgends Platz findet, kommt in
+## `still_homeless`.
+static func _relocate_all(
+	displaced_entries: Array[GridItemEntry],
+	grid_order: Array[GridLayouts.GridName],
+	layouts: GridLayouts,
+	still_homeless: Array[GridItemEntry],
+	shape_by_item_id: Dictionary[String, ItemShape],
+	grid_config: InventoryGridConfig
+) -> GridLayouts:
+	var relocated_layouts := layouts
+	for displaced_entry in displaced_entries:
+		var next_layouts := _relocate(
+			displaced_entry, grid_order, relocated_layouts, shape_by_item_id, grid_config
+		)
+		if next_layouts == null:
+			still_homeless.append(displaced_entry)
+		else:
+			relocated_layouts = next_layouts
+	return relocated_layouts
+
+
+## Neue Layouts mit dem Eintrag an der ersten freien Stelle des ersten Rasters aus `grid_order`, in
+## dem er Platz hat (mit derselben Instanz- und Item-ID). Null, wenn nirgends.
+static func _relocate(
+	displaced_entry: GridItemEntry,
+	grid_order: Array[GridLayouts.GridName],
+	layouts: GridLayouts,
+	shape_by_item_id: Dictionary[String, ItemShape],
+	grid_config: InventoryGridConfig
+) -> GridLayouts:
+	for grid_name in grid_order:
+		var addition := add_item_to_grid(
+			layouts.get_grid(grid_name),
+			grid_config.get_grid_size(grid_name),
+			shape_by_item_id,
+			displaced_entry.item_id,
+			displaced_entry.instance_id
+		)
+		if addition.is_ok:
+			return layouts.with_grid(grid_name, (addition as GridAddition).entries)
+	return null
+
+
+## Ergebnis von `_split_by_fit`: die Einträge, die bleiben, und die verdrängten.
+class _FitSplit:
+	extends RefCounted
+
+	var kept: Array[GridItemEntry] = []
+	var displaced: Array[GridItemEntry] = []

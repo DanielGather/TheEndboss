@@ -83,3 +83,12 @@ func test_the_same_starter_item_may_be_listed_twice() -> void:
 	config.starter_storage_item_ids = ["iron_hat", "iron_hat"] as Array[String]
 
 	assert_eq(config.validate(), [] as Array[String])
+
+
+func test_the_size_of_each_grid_is_found_by_its_name() -> void:
+	var config := InventoryGridConfig.new()
+	config.active_grid_size = Vector2i(3, 5)
+	config.storage_grid_size = Vector2i(7, 9)
+
+	assert_eq(config.get_grid_size(GridLayouts.GridName.ACTIVE), Vector2i(3, 5))
+	assert_eq(config.get_grid_size(GridLayouts.GridName.STORAGE), Vector2i(7, 9))

@@ -1,9 +1,10 @@
 extends GutTest
 
-# Portiert aus inventoryGrid.test.ts (TheIdle), 9 Tests: "validateGridLayout" (5) und
-# "inventoryGrid.config" (4). Die Config-Tests laufen gegen die echte `game_content.tres`
-# (`getItemShape` aus ITEM_DEFS wird zu `GameContent.get_equipment_shapes_by_item_id()`). Der Test
-# zu buildStarterStorageGrid folgt mit dem Starter-Raster.
+# Portiert aus inventoryGrid.test.ts (TheIdle), 10 Tests: "validateGridLayout" (5),
+# "inventoryGrid.config" (4) und "buildStarterStorageGrid" (1). Die Config-Tests laufen gegen die
+# echte `game_content.tres` (`getItemShape` aus ITEM_DEFS wird zu
+# `GameContent.get_equipment_shapes_by_item_id()`). Zusätze am Ende: Starter-Raster mit einem
+# kleinen, gebauten Inhalt.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -111,3 +112,64 @@ func test_every_equipment_item_fits_into_the_empty_storage_and_active_grid() -> 
 			),
 			"%s im aktiven Raster" % item_id
 		)
+
+
+# buildStarterStorageGrid
+
+
+func test_every_starter_item_is_placed_without_overlap_and_with_stable_ids() -> void:
+	var storage_grid := InventoryGrid.build_starter_storage_grid(_content)
+
+	var item_ids: Array[String] = []
+	for grid_entry in storage_grid:
+		item_ids.append(grid_entry.item_id)
+	assert_eq(item_ids, _content.inventory_grid_config.starter_storage_item_ids)
+	assert_true(
+		(
+			InventoryGrid
+			. validate_grid_layout(
+				storage_grid,
+				_content.inventory_grid_config.storage_grid_size,
+				_content.get_equipment_shapes_by_item_id()
+			)
+			. is_ok
+		)
+	)
+	assert_eq(
+		GridFixture.describe(InventoryGrid.build_starter_storage_grid(_content)),
+		GridFixture.describe(storage_grid)
+	)
+
+
+# Zusätze: Starter-Raster mit gebautem Inhalt
+
+
+func test_the_instance_ids_contain_the_index_and_the_item_id() -> void:
+	var storage_grid := InventoryGrid.build_starter_storage_grid(_content)
+
+	var instance_ids: Array[String] = []
+	for grid_entry in storage_grid:
+		instance_ids.append(grid_entry.instance_id)
+	assert_eq(
+		instance_ids,
+		["starter-0-iron_hat", "starter-1-copper_gloves", "starter-2-copper_boots"] as Array[String]
+	)
+
+
+func test_a_starter_item_without_space_is_skipped_and_the_index_still_counts() -> void:
+	var content := ContentFixture.build_content()
+	content.inventory_grid_config.storage_grid_size = Vector2i(2, 2)
+	content.inventory_grid_config.starter_storage_item_ids = (
+		["iron_hat", "iron_hat"] as Array[String]
+	)
+
+	var storage_grid := InventoryGrid.build_starter_storage_grid(content)
+
+	assert_eq(GridFixture.describe(storage_grid), ["starter-0-iron_hat:iron_hat@0,0/0"])
+
+
+func test_without_starter_items_the_storage_starts_empty() -> void:
+	var content := ContentFixture.build_content()
+	content.inventory_grid_config.starter_storage_item_ids = [] as Array[String]
+
+	assert_eq(InventoryGrid.build_starter_storage_grid(content).size(), 0)
