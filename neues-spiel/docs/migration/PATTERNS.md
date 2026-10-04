@@ -62,7 +62,7 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 - `toBe` → `assert_eq`, `toBeCloseTo` → `assert_almost_eq` mit Toleranz, `toEqual` auf einem Record → ein `assert_eq` je Feld. Erwartete Zahlen werden aus der Config oder der Referenz nachgerechnet, nicht aus dem eigenen Godot-Code abgeleitet (Regel 11).
 - **Config-Test (Regel 8):** je Resource-Klasse `ResourceScan.load_all_of_class("res://src/config", MeineConfig)`, `assert_gt(…size(), 0)`, dann `validate()` je Datei, plus ein Test, der die Werte gegen Zahlen aus der Referenz prüft (siehe Abschnitt 1, fehlende Defaults). Sub-Resources ohne eigene Datei deckt die Eltern-Resource über `validate()` ab, die Kinder haben eigene Unit-Tests mit gebauten Instanzen (`tests/config/test_stat_range.gd`).
 - **Rot sehen:** Fehlt die Klasse noch, bricht `tools/run_tests.ps1` mit Exit-Code 2 ab, weil das Test-Skript nicht lädt. Das gilt als rot. Fehlt nur die Datei oder der Wert, schlagen die Asserts fehl (Exit 1). Ein Test, der sofort grün ist, bekommt eine Gegenprobe: Wert verändern, rot sehen, zurücksetzen.
-- Vor `tools/check.ps1` einmal `gdformat src tests` laufen lassen: Das Skript prüft nur (`--check`) und formatiert nichts.
+- Vor `tools/check.ps1` einmal `tools/format.ps1` laufen lassen: `check.ps1` prüft nur (`--check`) und formatiert nichts. `format.ps1` ruft `gdformat src tests` auf und stellt danach LF-Zeilenenden her (`gdformat` allein schreibt unter Windows CRLF).
 
 ## 7. Zahlen aus der Referenz übernehmen
 
@@ -128,7 +128,7 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 ## 13. Stolperfallen aus Phase 3
 
 - **Referenz-Tests können eine falsche Implementierung durchlassen.** Die drei Drehtests von `rotateShape` bestehen auch, wenn x und y vertauscht (gespiegelt) statt gedreht wird. Deshalb nach dem Grünwerden **eine Mutation probieren**: eine Stelle der Implementierung absichtlich verändern (Vorzeichen, `>=` zu `>`, Prüfung auskommentieren), `tools/run_tests.ps1` muss rot werden, dann zurücksetzen. Hält ein Test die Mutation nicht auf, fehlt ein Test (in Phase 3: Drehrichtung, Fallback ins Lager mit Position, "passt nirgends").
-- **Mutationen per Regex, zeilenweise.** `gdformat` schreibt unter Windows CRLF; ein Textmuster über mehrere Zeilen passt dann nicht. Zeilenweise ersetzen (`[regex]::Replace`), Datei vorher lesen und danach mit `[Text.UTF8Encoding]::new($false)` zurückschreiben.
+- **Mutationen per Regex.** Seit `tools/format.ps1` sind alle Skripte LF (Beschluss 32); ein mehrzeiliges Textmuster passt also. Wer die Datei danach zurückschreibt, nimmt `[Text.UTF8Encoding]::new($false)` (kein BOM, siehe Abschnitt 20).
 - **Typisierte Literale gehen direkt als Argument:** `takes({"a": 1}, ["x"])` mit Parametern `Dictionary[String, int]` und `Array[String]` ist in Godot 4.7 gültig (im Gegensatz zu `as Array[Array]`, Abschnitt 10). Auch `const X: Dictionary[String, Array]` und `Array[int]`-Konstanten gehen. Nur `for x in [...]` braucht einen Typ (`for x: int in [1, 2]`).
 - **Neue `class_name`-Klassen für ein Einmal-Skript** (Abschnitt 1, `.tres` erzeugen) müssen vorher mit `godot --headless --path . --import` registriert sein, sonst kennt das Skript sie nicht.
 - **`GameContent` wächst mit jeder Config um ein Feld.** `game_content.tres` bekommt eine Zeile `[ext_resource …]` und eine Zeile `feld = ExtResource(…)`; der Test `test_the_real_content_bundles_all_configs` und `test_missing_configs_are_reported` (Anzahl der Probleme) wachsen mit.
@@ -201,7 +201,7 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 
 ## 20. Stolperfallen aus Phase 5a
 
-- **Zeilenenden sind im Projekt gemischt** (`file` zeigt CRLF und LF). Ein Skript, das Text ersetzt, liest das Zeilenende der Datei, rechnet auf LF um und schreibt es zurück; sonst finden mehrzeilige Muster nichts (alle Mutationen eines Laufs meldeten „Muster fehlt").
+- **Zeilenenden: überall LF** (seit Beschluss 32; `git ls-files --eol` zeigt nur `w/lf` und `w/none`). `gdformat` schreibt unter Windows CRLF, deshalb formatiert man mit `tools/format.ps1`, nie mit `gdformat` allein. Ein Skript, das Text ersetzt, schreibt mit `[IO.File]::WriteAllText(pfad, text, (New-Object Text.UTF8Encoding($false)))` zurück: `Set-Content` in Windows PowerShell 5.1 schreibt ein BOM, an dem `gdlint` scheitert. Wer eine `.tres` oder `.tscn` von Hand ändert, behält LF (sie sind nicht Teil von `format.ps1`).
 - **Mutationsproben als Skript:** Für jede Mutation das Original ersetzen, `powershell -File tools/run_tests.ps1` laufen lassen (Exit ≠ 0 heißt: erkannt), im `finally` das Original zurückschreiben und am Ende mit `diff -q` gegen eine Kopie prüfen. Ein Muster, das nicht passt, ist ein Fehler des Skripts und kein überlebender Mutant.
 - **Äquivalente Mutanten gibt es auch hier:** Dass `SaveService.load_game` nach einem Fehler `_current_save_data` auf `null` setzt, ändert nichts, solange der Service blockiert ist (`request_save` kehrt dann zuerst zurück). Das ist doppelte Sicherheit und kein Testloch.
 - **`godot --headless --path .` ohne Hauptszene hängt:** Es meldet „Can't run project: no main scene defined" und beendet sich nicht (auch ohne Autoloads). Als Startprobe taugt der GUT-Lauf (`-s addons/gut/gut_cmdln.gd`), der alle Autoloads lädt; für einen Einzelversuch einen Prozess mit Zeitlimit starten.

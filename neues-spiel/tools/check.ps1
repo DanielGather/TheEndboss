@@ -13,7 +13,7 @@ foreach ($tool in "gdformat", "gdlint") {
 Write-Host "== gdformat --check src tests =="
 gdformat --check src tests
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "`nFEHLER: gdformat meldet Abweichungen (Abhilfe: gdformat src tests)." -ForegroundColor Red
+    Write-Host "`nFEHLER: gdformat meldet Abweichungen (Abhilfe: powershell -File tools/format.ps1)." -ForegroundColor Red
     exit 1
 }
 

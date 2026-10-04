@@ -39,4 +39,4 @@ Vor jedem Commit alles prüfen (`gdformat --check`, `gdlint`, Tests; bricht beim
 powershell -File tools/check.ps1
 ```
 
-Fehlerhaftes Format korrigiert `gdformat src tests`.
+Fehlerhaftes Format korrigiert `powershell -File tools/format.ps1` (ruft `gdformat src tests` auf und stellt danach LF-Zeilenenden her; `gdformat` allein schreibt unter Windows CRLF).
