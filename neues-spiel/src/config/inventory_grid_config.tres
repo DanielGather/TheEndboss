@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="InventoryGridConfig" format=3 uid="uid://xem8h6ti1wfo"]
+
+[ext_resource type="Script" path="res://src/config/inventory_grid_config.gd" id="1_uwb5p"]
+
+[resource]
+script = ExtResource("1_uwb5p")
+starter_storage_item_ids = Array[String](["iron_hat", "copper_gloves", "copper_boots"])

@@ -1,0 +1,46 @@
+class_name InventoryGridConfig
+extends Resource
+## Rastergrößen und Starter-Items des Ausrüstungs-Inventars (inventoryGrid.config.ts in TheIdle).
+##
+## Die FORM eines Ausrüstungs-Items steht nicht hier, sondern am Item
+## (`GridEquipmentItemDef.shape`).
+##
+## Zwei getrennte Raster:
+## - aktiv: Items darin zählen für die Charakterwerte (kleines Raster = begrenzter Platz).
+## - Lager: Reserve zum Ausprobieren, hier zählen keine Werte.
+
+@export_group("Rastergrößen")
+## Größe des aktiven Rasters: x = Spalten, y = Zeilen. Referenzwert: 4 x 6.
+@export var active_grid_size: Vector2i = Vector2i(4, 6)
+## Größe des Lagers: x = Spalten, y = Zeilen. Referenzwert: 12 x 12.
+@export var storage_grid_size: Vector2i = Vector2i(12, 12)
+
+@export_group("Starter-Items")
+## Beispiel-Items zum Ausprobieren: landen im Lager eines neuen Charakters. Leere Liste = keine
+## Starter-Items. Jede ID muss eine Ausrüstung sein (hat dann automatisch eine Form); das prüft
+## `GameContent.validate()`. Dieselbe ID darf mehrfach vorkommen.
+@export var starter_storage_item_ids: Array[String] = []
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Starter-Items Ausrüstung sind und in
+## ein leeres Raster passen, prüft `GameContent`.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	_append_grid_size_problem(problems, "active_grid_size", active_grid_size)
+	_append_grid_size_problem(problems, "storage_grid_size", storage_grid_size)
+	for item_index in starter_storage_item_ids.size():
+		if starter_storage_item_ids[item_index].is_empty():
+			problems.append("starter_storage_item_ids[%d]: ID fehlt." % item_index)
+	return problems
+
+
+func _append_grid_size_problem(
+	problems: Array[String], field_name: String, grid_size: Vector2i
+) -> void:
+	if grid_size.x <= 0 or grid_size.y <= 0:
+		problems.append(
+			(
+				"%s braucht mindestens 1 Spalte und 1 Zeile (ist %d x %d)."
+				% [field_name, grid_size.x, grid_size.y]
+			)
+		)
