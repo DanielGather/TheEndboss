@@ -12,9 +12,11 @@ extends SceneTree
 ##                  ein Pfad ohne Ordner landet in <Temp>/theendboss_screenshots/.
 ##   BreitexHöhe    Bildgröße, Standard 1920x1080 (z. B. 1280x720). Gerendert wird in einen
 ##                  SubViewport, nicht in das Fenster (das sich unter die Bildschirmgröße
-##                  zwingen ließe); bei 1280x720 ist der Inhalt wie in der Produktion mit
-##                  Stretch `canvas_items` skaliert: Das Layout bleibt das von 1920x1080, nur
-##                  die Schrift wird kleiner.
+##                  zwingen ließe); der Inhalt ist wie in der Produktion mit Stretch
+##                  `canvas_items` und Seitenverhältnis `expand` skaliert: Bei 16:9 bleibt das
+##                  Layout das von 1920x1080 (1280x720: nur die Schrift wird kleiner), bei einem
+##                  breiteren oder höheren Format (3840x1080, 1280x1024) wächst die Fläche in
+##                  dieser Richtung.
 ##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP) oder `damaged`
 ##                  (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
 ##   start          Das Wort `start`: Das Skript ruft `GameState.start()` vor der Szene auf. Für
@@ -63,7 +65,7 @@ func _initialize() -> void:
 
 	var viewport := SubViewport.new()
 	viewport.size = image_size
-	viewport.size_2d_override = BASE_SIZE
+	viewport.size_2d_override = _expanded_size(image_size)
 	viewport.size_2d_override_stretch = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
@@ -89,6 +91,13 @@ func _initialize() -> void:
 		)
 	)
 	quit(0)
+
+
+## Die Größe des Inhalts bei Stretch `expand`: Der Maßstab ist der kleinere der beiden Faktoren, die
+## Fläche wächst in die andere Richtung.
+func _expanded_size(window_size: Vector2i) -> Vector2i:
+	var scale_factor := minf(float(window_size.x) / BASE_SIZE.x, float(window_size.y) / BASE_SIZE.y)
+	return Vector2i(roundi(window_size.x / scale_factor), roundi(window_size.y / scale_factor))
 
 
 func _fail(reason: String) -> void:
