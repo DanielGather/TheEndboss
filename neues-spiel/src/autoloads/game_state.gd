@@ -21,8 +21,9 @@ extends Node
 ## wird mit `push_error` geloggt (nie Spielstandinhalte), die Aktion selbst ist gelungen.
 ##
 ## Der Autoload lädt den Spielstand nicht von selbst, sondern mit `start()` aus der Hauptszene
-## (Phase 5b): sonst berührte jeder Testlauf den echten Spielstand. Wie der `SaveService` hat er
-## keinen `class_name` (er würde den Autoload-Namen verdecken).
+## (Phase 5b): sonst berührte jeder Testlauf den echten Spielstand. Auch das Repository bringt die
+## Hauptszene mit (`SaveService.setup`). Wie der `SaveService` hat er keinen `class_name` (er würde
+## den Autoload-Namen verdecken).
 
 ## Der Ladezustand hat gewechselt (z. B. nach dem Laden oder nach "Neu anfangen").
 signal load_state_changed(new_state: LoadState)
@@ -92,11 +93,10 @@ func setup(content: GameContent, save_service: SaveServiceScript) -> void:
 	load_state = LoadState.NOT_LOADED
 
 
-## Startet das Spiel: Der Spielstand wird geladen (Aufruf der Hauptszene). Hat der `SaveService`
-## noch kein Repository, bekommt er das lokale mit dem Standardpfad.
+## Startet das Spiel: Der Spielstand wird geladen (Aufruf der Hauptszene, Beschluss 33). Das
+## Repository verdrahtet die Hauptszene vorher, als einzige Stelle: Hier wird nichts angelegt, damit
+## ein Test, der eine Fälschung gesetzt hat, nie auf dem echten Spielstand landet.
 func start() -> void:
-	if not _save_service.has_repository():
-		_save_service.setup(LocalFileSaveRepository.new())
 	load_game()
 
 
