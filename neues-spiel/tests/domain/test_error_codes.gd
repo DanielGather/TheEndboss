@@ -98,6 +98,7 @@ func test_save_file_codes_are_new() -> void:
 	assert_eq(ErrorCodes.SAVE_FILE_CORRUPT, "SAVE_FILE_CORRUPT")
 	assert_eq(ErrorCodes.SAVE_READ_FAILED, "SAVE_READ_FAILED")
 	assert_eq(ErrorCodes.SAVE_WRITE_FAILED, "SAVE_WRITE_FAILED")
+	assert_eq(ErrorCodes.SAVE_NO_LOAD_FAILURE, "SAVE_NO_LOAD_FAILURE")
 
 
 func test_item_upgrade_codes_match_the_reference_project() -> void:
