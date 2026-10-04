@@ -1,0 +1,336 @@
+class_name SaveDictReader
+extends RefCounted
+## Liest ein untypisiertes Spielstand-Dokument (aus der JSON-Datei) und wandelt es sofort in
+## typisierte Klassen um: die Lese-Richtung der Dictionary-Grenze (`SaveData.from_dict`, die
+## Schreib-Richtung ist `SaveData.to_dict`). Geprüft werden hier nur Dinge, die kein `GameContent`
+## brauchen:
+##   - die Schema-Version (UNKNOWN_SAVE_SCHEMA_VERSION),
+##   - die Form: jedes Feld ist da, kein unbekanntes Feld, richtiger Typ, ganze Zahlen
+##     (SAVE_INVALID_STRUCTURE). Godots JSON kennt nur `float`; eine ganze Zahl wie 3.0 gilt als 3,
+##   - Wertebereiche: Level ab 1 und XP ab 0 (SAVE_INVALID_SKILL), Zähler ab 0
+##     (SAVE_INVALID_ACCOUNT_STATS, SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT), Boss-Siege höchstens so
+##     viele wie Versuche (SAVE_INVALID_BOSS_RECORDS).
+## Was Items, Skill-Obergrenzen, Upgrades und Instanz-IDs betrifft, prüft `SaveContentCheck`.
+##
+## Der Leser merkt sich den ersten Fehler in der Reihenfolge des Dokuments und liest danach mit
+## Ersatzwerten weiter, damit die `create`-Funktionen der Klassen nie einen ungültigen Wert
+## bekommen; mit einem Fehler wird das Ergebnis verworfen.
+
+const _DOCUMENT_KEYS: Array[String] = [
+	SaveData.KEY_SKILLS,
+	SaveData.KEY_INVENTORY,
+	SaveData.KEY_ACTIVE_GRID,
+	SaveData.KEY_STORAGE_GRID,
+	SaveData.KEY_ACCOUNT_STATS,
+	SaveData.KEY_ITEM_UPGRADES,
+	SaveData.KEY_BOSS_RECORDS,
+	SaveData.KEY_BOSS_LOOT_CLAIM_COUNT,
+]
+const _SKILL_KEYS: Array[String] = ["level", "xp"]
+const _ACCOUNT_STATS_KEYS: Array[String] = [
+	"equipment_crafted_count", "total_damage_dealt", "dungeon_kill_count"
+]
+const _GRID_ENTRY_KEYS: Array[String] = [
+	"instance_id", "item_id", "column", "row", "rotation_quarter_turns"
+]
+const _BOSS_RECORD_KEYS: Array[String] = ["attempts", "wins"]
+
+## Die größte Ganzzahl, die ein Fließkommawert noch genau darstellt (2 hoch 53).
+const _MAX_EXACT_INTEGER: float = 9007199254740992.0
+
+## Der erste Fehler, der beim Lesen auftrat; null, solange alles gut war.
+var _failure: Outcome = null
+
+
+## Liest das Dokument. Erfolg ist ein `LoadedSave`, sonst ein `Outcome.failure()` mit dem Code des
+## ersten Fehlers.
+static func read(raw_data: Variant) -> Outcome:
+	var reader := SaveDictReader.new()
+	return reader._read_document(raw_data)
+
+
+func _read_document(raw_data: Variant) -> Outcome:
+	if typeof(raw_data) != TYPE_DICTIONARY:
+		return Outcome.failure(ErrorCodes.SAVE_INVALID_STRUCTURE, "Der Spielstand ist kein Objekt.")
+	var document: Dictionary = raw_data
+
+	var version_check := _check_schema_version(document)
+	if not version_check.is_ok:
+		return version_check
+
+	var expected_keys: Array[String] = [SaveData.KEY_SCHEMA_VERSION]
+	expected_keys.append_array(_DOCUMENT_KEYS)
+	if not _has_exactly_keys(document, "Spielstand", expected_keys):
+		return _failure
+
+	var save_data := SaveData.create(
+		_read_skills(document[SaveData.KEY_SKILLS], SaveData.KEY_SKILLS),
+		_read_int_map(document[SaveData.KEY_INVENTORY], SaveData.KEY_INVENTORY),
+		_read_grid(document[SaveData.KEY_ACTIVE_GRID], SaveData.KEY_ACTIVE_GRID),
+		_read_grid(document[SaveData.KEY_STORAGE_GRID], SaveData.KEY_STORAGE_GRID),
+		_read_account_stats(document[SaveData.KEY_ACCOUNT_STATS], SaveData.KEY_ACCOUNT_STATS),
+		_read_int_map(document[SaveData.KEY_ITEM_UPGRADES], SaveData.KEY_ITEM_UPGRADES),
+		_read_boss_records(document[SaveData.KEY_BOSS_RECORDS], SaveData.KEY_BOSS_RECORDS),
+		_read_claim_count(document[SaveData.KEY_BOSS_LOOT_CLAIM_COUNT])
+	)
+	if _failure != null:
+		return _failure
+	return LoadedSave.create(save_data)
+
+
+## Die Version steht im Dokument selbst und wird zuerst geprüft: Ein Dokument einer anderen Version
+## hat eine andere Form, der Grund ist die Version.
+func _check_schema_version(document: Dictionary) -> Outcome:
+	if not document.has(SaveData.KEY_SCHEMA_VERSION):
+		return Outcome.failure(
+			ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION,
+			"Unbekannte Schema-Version: das Feld %s fehlt." % SaveData.KEY_SCHEMA_VERSION
+		)
+	var version: Variant = document[SaveData.KEY_SCHEMA_VERSION]
+	if not _is_whole_number(version) or int(version) != SaveData.SCHEMA_VERSION:
+		return Outcome.failure(
+			ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION,
+			(
+				"Unbekannte Schema-Version: %s (erwartet: %d)."
+				% [str(version), SaveData.SCHEMA_VERSION]
+			)
+		)
+	return Outcome.success()
+
+
+func _read_skills(raw: Variant, label: String) -> SkillSet:
+	var skills := SkillSet.create_initial()
+	var document := _as_dictionary(raw, label)
+	var skill_keys: Array[String] = []
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		skill_keys.append(SaveData.get_skill_key(skill_type))
+	if not _has_exactly_keys(document, label, skill_keys):
+		return skills
+
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		var skill_key := SaveData.get_skill_key(skill_type)
+		var progress := _read_skill_progress(document[skill_key], "%s.%s" % [label, skill_key])
+		skills = skills.with_progress(skill_type, progress)
+	return skills
+
+
+func _read_skill_progress(raw: Variant, label: String) -> SkillProgress:
+	var document := _as_dictionary(raw, label)
+	if not _has_exactly_keys(document, label, _SKILL_KEYS):
+		return SkillProgress.create_initial()
+
+	var level := _read_int(document["level"], "%s.level" % label)
+	var xp := _read_int(document["xp"], "%s.xp" % label)
+	var is_valid := _require(
+		level >= 1 and xp >= 0,
+		ErrorCodes.SAVE_INVALID_SKILL,
+		(
+			"%s: Level muss mindestens 1 und XP dürfen nicht negativ sein (Level %d, XP %d)."
+			% [label, level, xp]
+		)
+	)
+	if not is_valid:
+		return SkillProgress.create_initial()
+	return SkillProgress.create(level, xp)
+
+
+func _read_account_stats(raw: Variant, label: String) -> AccountStats:
+	var document := _as_dictionary(raw, label)
+	if not _has_exactly_keys(document, label, _ACCOUNT_STATS_KEYS):
+		return AccountStats.create_empty()
+
+	var crafted_count := _read_int(
+		document["equipment_crafted_count"], "%s.equipment_crafted_count" % label
+	)
+	var damage_dealt := _read_number(
+		document["total_damage_dealt"], "%s.total_damage_dealt" % label
+	)
+	var kill_count := _read_int(document["dungeon_kill_count"], "%s.dungeon_kill_count" % label)
+	var code := ErrorCodes.SAVE_INVALID_ACCOUNT_STATS
+	var is_valid := (
+		_require(
+			crafted_count >= 0,
+			code,
+			"%s.equipment_crafted_count: muss eine ganze Zahl ab 0 sein." % label
+		)
+		and _require(
+			is_finite(damage_dealt) and damage_dealt >= 0.0,
+			code,
+			"%s.total_damage_dealt: muss eine endliche Zahl ab 0 sein." % label
+		)
+		and _require(
+			kill_count >= 0, code, "%s.dungeon_kill_count: muss eine ganze Zahl ab 0 sein." % label
+		)
+	)
+	if not is_valid:
+		return AccountStats.create_empty()
+	return AccountStats.create(crafted_count, damage_dealt, kill_count)
+
+
+func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossRecord]:
+	var records: Dictionary[String, BossRecord] = {}
+	var document := _as_dictionary(raw, label)
+	for boss_key: Variant in document:
+		if typeof(boss_key) != TYPE_STRING or (boss_key as String).is_empty():
+			_fail_structure("%s: eine boss_id ist kein Text oder leer." % label)
+			continue
+		var boss_id: String = boss_key
+		var record_label := "%s.%s" % [label, boss_id]
+		var record_document := _as_dictionary(document[boss_id], record_label)
+		if not _has_exactly_keys(record_document, record_label, _BOSS_RECORD_KEYS):
+			continue
+
+		var attempts := _read_int(record_document["attempts"], "%s.attempts" % record_label)
+		var wins := _read_int(record_document["wins"], "%s.wins" % record_label)
+		var is_valid := _require(
+			wins >= 0 and attempts >= wins,
+			ErrorCodes.SAVE_INVALID_BOSS_RECORDS,
+			(
+				"%s: Siege (%d) dürfen nicht negativ und nicht mehr als Versuche (%d) sein."
+				% [record_label, wins, attempts]
+			)
+		)
+		if is_valid:
+			records[boss_id] = BossRecord.create(attempts, wins)
+	return records
+
+
+func _read_claim_count(raw: Variant) -> int:
+	var claim_count := _read_int(raw, SaveData.KEY_BOSS_LOOT_CLAIM_COUNT)
+	var is_valid := _require(
+		claim_count >= 0,
+		ErrorCodes.SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT,
+		"%s: darf nicht negativ sein (ist %d)." % [SaveData.KEY_BOSS_LOOT_CLAIM_COUNT, claim_count]
+	)
+	return claim_count if is_valid else 0
+
+
+func _read_grid(raw: Variant, label: String) -> Array[GridItemEntry]:
+	var grid_entries: Array[GridItemEntry] = []
+	if typeof(raw) != TYPE_ARRAY:
+		_fail_structure("%s: keine Liste." % label)
+		return grid_entries
+
+	var raw_entries: Array = raw
+	for entry_index in raw_entries.size():
+		grid_entries.append(
+			_read_grid_entry(raw_entries[entry_index], "%s[%d]" % [label, entry_index])
+		)
+	return grid_entries
+
+
+func _read_grid_entry(raw: Variant, label: String) -> GridItemEntry:
+	var document := _as_dictionary(raw, label)
+	if not _has_exactly_keys(document, label, _GRID_ENTRY_KEYS):
+		return _placeholder_entry()
+
+	var instance_id := _read_text(document["instance_id"], "%s.instance_id" % label)
+	var item_id := _read_text(document["item_id"], "%s.item_id" % label)
+	var column := _read_int(document["column"], "%s.column" % label)
+	var row := _read_int(document["row"], "%s.row" % label)
+	var rotation := _read_int(
+		document["rotation_quarter_turns"], "%s.rotation_quarter_turns" % label
+	)
+	var is_valid := _require(
+		rotation >= 0 and rotation <= 3,
+		ErrorCodes.SAVE_INVALID_STRUCTURE,
+		"%s.rotation_quarter_turns: muss 0 bis 3 sein (ist %d)." % [label, rotation]
+	)
+	if not is_valid:
+		return _placeholder_entry()
+	return GridItemEntry.create(instance_id, item_id, column, row, rotation)
+
+
+## Texte (Item-IDs) als Schlüssel mit ganzen Zahlen als Werten (Inventar, Upgrade-Stufen).
+func _read_int_map(raw: Variant, label: String) -> Dictionary[String, int]:
+	var quantities: Dictionary[String, int] = {}
+	var document := _as_dictionary(raw, label)
+	for key: Variant in document:
+		if typeof(key) != TYPE_STRING or (key as String).is_empty():
+			_fail_structure("%s: ein Schlüssel ist kein Text oder leer." % label)
+			continue
+		var item_id: String = key
+		quantities[item_id] = _read_int(document[item_id], "%s.%s" % [label, item_id])
+	return quantities
+
+
+func _read_int(raw: Variant, label: String) -> int:
+	if not _is_whole_number(raw):
+		_fail_structure("%s: keine ganze Zahl." % label)
+		return 0
+	return int(raw)
+
+
+func _read_number(raw: Variant, label: String) -> float:
+	if typeof(raw) != TYPE_INT and typeof(raw) != TYPE_FLOAT:
+		_fail_structure("%s: keine Zahl." % label)
+		return 0.0
+	return float(raw)
+
+
+func _read_text(raw: Variant, label: String) -> String:
+	if typeof(raw) != TYPE_STRING or (raw as String).is_empty():
+		_fail_structure("%s: kein Text oder leer." % label)
+		return "invalid"
+	return raw
+
+
+## Ein Dictionary oder, mit Fehler, ein leeres.
+func _as_dictionary(raw: Variant, label: String) -> Dictionary:
+	if typeof(raw) != TYPE_DICTIONARY:
+		_fail_structure("%s: kein Objekt." % label)
+		return {}
+	var document: Dictionary = raw
+	return document
+
+
+## Hat das Dictionary genau diese Felder? Meldet jedes fehlende und jedes unbekannte (ein Feld aus
+## einem anderen Schema würde beim nächsten Speichern still verschwinden).
+func _has_exactly_keys(document: Dictionary, label: String, expected_keys: Array[String]) -> bool:
+	var has_expected_keys := true
+	for key: Variant in document:
+		if typeof(key) != TYPE_STRING or not expected_keys.has(key):
+			_fail_structure('%s: unbekanntes Feld "%s".' % [label, str(key)])
+			has_expected_keys = false
+	for expected_key in expected_keys:
+		if not document.has(expected_key):
+			_fail_structure('%s: das Feld "%s" fehlt.' % [label, expected_key])
+			has_expected_keys = false
+	return has_expected_keys
+
+
+## Ganze Zahl? JSON liefert auch ganze Zahlen als `float`.
+func _is_whole_number(raw: Variant) -> bool:
+	var is_whole := false
+	match typeof(raw):
+		TYPE_INT:
+			is_whole = true
+		TYPE_FLOAT:
+			var number: float = raw
+			is_whole = (
+				is_finite(number)
+				and number == floorf(number)
+				and absf(number) <= _MAX_EXACT_INTEGER
+			)
+	return is_whole
+
+
+## Gilt die Bedingung? Wenn nicht, wird der Fehler gemerkt (der erste bleibt).
+func _require(condition: bool, error_code: String, message: String) -> bool:
+	if not condition:
+		_fail(error_code, message)
+	return condition
+
+
+func _fail_structure(message: String) -> void:
+	_fail(ErrorCodes.SAVE_INVALID_STRUCTURE, message)
+
+
+func _fail(error_code: String, message: String) -> void:
+	if _failure == null:
+		_failure = Outcome.failure(error_code, message)
+
+
+## Ersatz für einen unlesbaren Eintrag: Das Ergebnis wird mit dem Fehler verworfen.
+func _placeholder_entry() -> GridItemEntry:
+	return GridItemEntry.create("invalid", "invalid", 0, 0, 0)

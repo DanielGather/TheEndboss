@@ -68,6 +68,17 @@ func test_smelting_codes_are_new_and_few() -> void:
 	assert_eq(smelting_codes.size(), 3, "weitere SMELTING_*-Codes: %s" % [smelting_codes])
 
 
+func test_save_codes_for_the_structure_match_the_reference_or_are_new() -> void:
+	# Aus der Referenz (save-character, characterSave.ts), gleiche Bedeutung:
+	assert_eq(ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "UNKNOWN_SAVE_SCHEMA_VERSION")
+	assert_eq(ErrorCodes.SAVE_INVALID_SKILL, "SAVE_INVALID_SKILL")
+	assert_eq(ErrorCodes.SAVE_INVALID_ACCOUNT_STATS, "SAVE_INVALID_ACCOUNT_STATS")
+	# Neu in 4b (die Referenz prüft die Form des Dokuments nicht, sie hat Typen):
+	assert_eq(ErrorCodes.SAVE_INVALID_STRUCTURE, "SAVE_INVALID_STRUCTURE")
+	assert_eq(ErrorCodes.SAVE_INVALID_BOSS_RECORDS, "SAVE_INVALID_BOSS_RECORDS")
+	assert_eq(ErrorCodes.SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT, "SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT")
+
+
 func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")

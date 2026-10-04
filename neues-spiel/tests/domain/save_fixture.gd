@@ -48,3 +48,14 @@ static func rich_save() -> SaveData:
 		boss_records,
 		1
 	)
+
+
+## `rich_save()` als Dokument; ein Test ändert genau einen Teil, um einen Ablehnungsfall zu bauen.
+static func rich_document() -> Dictionary:
+	return rich_save().to_dict()
+
+
+## Das Dokument, wie es nach dem Speichern als JSON-Text und dem Laden zurückkommt: alle Zahlen sind
+## `float` (Godots JSON kennt nur diesen Zahlentyp).
+static func through_json(document: Dictionary) -> Variant:
+	return JSON.parse_string(JSON.stringify(document, "", true, true))

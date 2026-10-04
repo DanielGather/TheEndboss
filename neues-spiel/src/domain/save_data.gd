@@ -108,7 +108,7 @@ func to_dict() -> Dictionary:
 	return {
 		KEY_SCHEMA_VERSION: SCHEMA_VERSION,
 		KEY_SKILLS: skills_document,
-		KEY_INVENTORY: inventory.duplicate(),
+		KEY_INVENTORY: _int_map_to_dictionary(inventory),
 		KEY_ACTIVE_GRID: _grid_to_array(active_grid),
 		KEY_STORAGE_GRID: _grid_to_array(storage_grid),
 		KEY_ACCOUNT_STATS:
@@ -117,10 +117,18 @@ func to_dict() -> Dictionary:
 			"total_damage_dealt": account_stats.total_damage_dealt,
 			"dungeon_kill_count": account_stats.dungeon_kill_count,
 		},
-		KEY_ITEM_UPGRADES: item_upgrades.duplicate(),
+		KEY_ITEM_UPGRADES: _int_map_to_dictionary(item_upgrades),
 		KEY_BOSS_RECORDS: boss_records_document,
 		KEY_BOSS_LOOT_CLAIM_COUNT: boss_loot_claim_count,
 	}
+
+
+## Eine untypisierte Kopie: Das Dokument ist die Grenze zur Datei, dort gibt es keine Typen.
+static func _int_map_to_dictionary(int_map: Dictionary[String, int]) -> Dictionary:
+	var written_map := {}
+	for key in int_map:
+		written_map[key] = int_map[key]
+	return written_map
 
 
 static func _grid_to_array(grid_entries: Array[GridItemEntry]) -> Array:
