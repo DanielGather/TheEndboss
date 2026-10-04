@@ -1,0 +1,52 @@
+class_name SkillSet
+extends RefCounted
+## Der Stand beider Skills (`skills` in characterSave.ts, dort `Record<SkillType, { level, xp }>`).
+## Jeder Skill hat ein benanntes Feld, wie `StatBlock` die Charakterwerte: Ein Skill kann weder
+## fehlen noch `null` sein. Ein neuer Skill = ein Feld hier, ein Zweig in `get_progress` und
+## `with_progress` (siehe `Skills`).
+##
+## Wie die anderen Wertobjekte wird ein `SkillSet` nach `create` nie verändert; `with_progress` gibt
+## ein neues zurück.
+
+## Stand des Schmelzens.
+var smelting: SkillProgress
+## Stand des Schmiedens.
+var smithing: SkillProgress
+
+
+static func create(smelting_progress: SkillProgress, smithing_progress: SkillProgress) -> SkillSet:
+	var skills := SkillSet.new()
+	skills.smelting = smelting_progress
+	skills.smithing = smithing_progress
+	return skills
+
+
+## Ein neuer Charakter: beide Skills auf Level 1 ohne XP.
+static func create_initial() -> SkillSet:
+	return create(SkillProgress.create_initial(), SkillProgress.create_initial())
+
+
+func get_progress(skill_type: Skills.SkillType) -> SkillProgress:
+	var progress: SkillProgress = null
+	match skill_type:
+		Skills.SkillType.SMELTING:
+			progress = smelting
+		Skills.SkillType.SMITHING:
+			progress = smithing
+		_:
+			assert(false, "Unbekannter SkillType: %d" % skill_type)
+	return progress
+
+
+## Ein neues `SkillSet`, in dem der Stand von `skill_type` durch `new_progress` ersetzt ist. Der
+## andere Skill ist dasselbe Objekt wie hier.
+func with_progress(skill_type: Skills.SkillType, new_progress: SkillProgress) -> SkillSet:
+	var updated_skills := SkillSet.create(smelting, smithing)
+	match skill_type:
+		Skills.SkillType.SMELTING:
+			updated_skills.smelting = new_progress
+		Skills.SkillType.SMITHING:
+			updated_skills.smithing = new_progress
+		_:
+			assert(false, "Unbekannter SkillType: %d" % skill_type)
+	return updated_skills
