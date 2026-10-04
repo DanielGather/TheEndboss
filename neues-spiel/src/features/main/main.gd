@@ -17,6 +17,11 @@ extends Control
 @export var registry: FeatureRegistry
 ## Der Platzhalter für ein Feature ohne Panel.
 @export var placeholder_scene: PackedScene
+## Größe des Fensters nach dem Zurückschalten aus dem Vollbild.
+@export var display_config: DisplayConfig
+## Schaltet zwischen Vollbild und Fenster um (F11, Alt+Enter). null = der Adapter für das echte
+## Fenster; ein Test setzt eine Fälschung.
+var display_adapter: DisplayAdapter = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 
@@ -27,6 +32,8 @@ var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 
 
 func _ready() -> void:
+	if display_adapter == null:
+		display_adapter = DisplayAdapter.new(display_config)
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -76,6 +83,13 @@ func _add_panel(entry: FeatureEntry) -> Control:
 func _show_feature(feature: FeatureFlags.Feature) -> void:
 	for panel_feature in _panels_by_feature:
 		_panels_by_feature[panel_feature].visible = panel_feature == feature
+
+
+## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fullscreen"):
+		display_adapter.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
 
 
 ## Das Spiel ist nur zu sehen, solange es läuft; bei einem Ladefehler steht allein der Dialog da

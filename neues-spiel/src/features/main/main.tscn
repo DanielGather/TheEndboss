@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bsdwb44typsav"]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/features/main/main.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/features/main/feature_registry.tres" id="2_registry"]
@@ -6,8 +6,10 @@
 [ext_resource type="PackedScene" path="res://src/features/loot/loot_panel.tscn" id="4_loot"]
 [ext_resource type="PackedScene" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
 [ext_resource type="PackedScene" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
+[ext_resource type="Resource" path="res://src/config/display_config.tres" id="7_display"]
 
 [node name="Main" type="Control"]
+texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,6 +19,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 registry = ExtResource("2_registry")
 placeholder_scene = ExtResource("3_placeholder")
+display_config = ExtResource("7_display")
 
 [node name="GameLayout" type="MarginContainer" parent="."]
 unique_name_in_owner = true

@@ -123,6 +123,43 @@ func test_the_debug_item_giver_is_there_in_a_debug_build() -> void:
 	assert_not_null(main.find_child("DebugItemGiver", true, false))
 
 
+# Darstellung und Vollbild
+
+
+func test_the_interface_is_filtered_linearly_so_text_stays_even_at_any_scale() -> void:
+	var main := _build_main()
+
+	assert_eq(main.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR)
+
+
+func test_the_toggle_fullscreen_action_switches_the_display() -> void:
+	var fake_display := FakeDisplayAdapter.new()
+	var main := MainScene.instantiate() as MainScreen
+	main.display_adapter = fake_display
+	add_child_autofree(main)
+	var toggle_event := InputEventAction.new()
+	toggle_event.action = "toggle_fullscreen"
+	toggle_event.pressed = true
+
+	main._unhandled_input(toggle_event)
+
+	assert_eq(fake_display.toggle_count, 1)
+
+
+func test_another_input_does_not_switch_the_display() -> void:
+	var fake_display := FakeDisplayAdapter.new()
+	var main := MainScene.instantiate() as MainScreen
+	main.display_adapter = fake_display
+	add_child_autofree(main)
+	var other_event := InputEventAction.new()
+	other_event.action = "ui_accept"
+	other_event.pressed = true
+
+	main._unhandled_input(other_event)
+
+	assert_eq(fake_display.toggle_count, 0)
+
+
 # Laden und Ladefehler
 
 
