@@ -7,6 +7,26 @@ extends RefCounted
 ## Krit, Heilung, Tempo, Abklingzeit), nie aus einer eigenen Config-Zahl.
 
 
+## Die Werte eines Items auf dieser Upgrade-Stufe, für Tooltip und Verbessern-Fenster (in TheIdle
+## rechnen `ItemTooltip.tsx`, `InventoryGrids.tsx` und `UpgradePanel.tsx` das je selbst aus). Es
+## sind dieselben zwei Schritte wie in `compute_final_stats`:
+## `ItemUpgrade.get_upgrade_bonus_percent` summiert die Schritte der `ItemUpgradeConfig`,
+## `StatCalculator.scale_item_stats` wendet sie auf alle Werte an. So nennt die Anzeige am Item
+## genau den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
+## Rohstoff) hat keine Werte.
+static func compute_item_stats(
+	item_id: String, upgrade_level: int, game_content: GameContent
+) -> StatBlock:
+	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
+	if equipment == null or equipment.stats == null:
+		return StatBlock.new()
+
+	var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
+		item_id, upgrade_level, game_content.item_upgrade_config
+	)
+	return StatCalculator.scale_item_stats(equipment.stats, upgrade_bonus_percent)
+
+
 ## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es
 ## wird gar nicht übergeben). Jede Instanz zählt einzeln mit ihrer Upgrade-Stufe aus
 ## `item_upgrades` (Instanz-ID -> Stufe, fehlend = 0): `ItemUpgrade.get_upgrade_bonus_percent`
