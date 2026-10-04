@@ -5,8 +5,11 @@ extends SaveRepository
 ##
 ## Atomar schreiben (Regel 10): erst vollständig in `<Pfad>.tmp`, dann über die Datei umbenennen.
 ## Bricht das Schreiben ab, bleibt der alte Spielstand unversehrt; eine liegengebliebene `.tmp`
-## überschreibt das nächste Speichern, und das Laden liest sie nie. Unter Windows entfernt Godots
-## `rename` die Zieldatei vor dem Verschieben (auf Linux und macOS ersetzt es sie atomar).
+## überschreibt das nächste Speichern. Unter Windows entfernt Godots `rename` die Zieldatei vor dem
+## Verschieben (auf Linux und macOS ersetzt es sie atomar); ein Absturz genau dazwischen lässt nur
+## die vollständige `.tmp` zurück. Deshalb stellt das Laden daraus wieder her (Beschluss 30), aber
+## nur, wenn die Hauptdatei fehlt und die `.tmp` die volle Prüfung von `SaveData.from_dict`
+## besteht. Existiert die Hauptdatei, wird die `.tmp` ignoriert, auch bei einer beschädigten.
 ##
 ## Der Pfad ist ein Parameter, damit Tests in ein Temp-Verzeichnis schreiben.
 
@@ -44,17 +47,31 @@ func save_game(save_data: SaveData) -> Outcome:
 
 
 func load_game(game_content: GameContent) -> Outcome:
-	var save_file := FileAccess.open(_save_path, FileAccess.READ)
+	if _path_exists(_save_path):
+		return _read_save_file(_save_path, game_content)
+
+	# Keine Hauptdatei: Entweder ist es der allererste Start, oder ein Absturz beim Ersetzen hat nur
+	# die vollständige .tmp zurückgelassen.
+	var temporary_outcome := _read_save_file(_save_path + _TEMPORARY_SUFFIX, game_content)
+	if temporary_outcome.is_ok:
+		return temporary_outcome
+	return LoadedSave.create(SaveData.create_new(game_content), true)
+
+
+## Gibt es an diesem Pfad eine Datei oder einen Ordner? (Ein Ordner an der Stelle der Datei ist kein
+## "fehlt", sondern ein Fehler beim Lesen.)
+func _path_exists(path: String) -> bool:
+	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
+
+
+## Liest und prüft eine Spielstand-Datei (Hauptdatei oder .tmp).
+func _read_save_file(path: String, game_content: GameContent) -> Outcome:
+	var save_file := FileAccess.open(path, FileAccess.READ)
 	if save_file == null:
 		var open_error := FileAccess.get_open_error()
-		if open_error == ERR_FILE_NOT_FOUND:
-			return LoadedSave.create(SaveData.create_new(game_content), true)
 		return Outcome.failure(
 			ErrorCodes.SAVE_READ_FAILED,
-			(
-				'Der Spielstand "%s" lässt sich nicht lesen: %s'
-				% [_save_path, error_string(open_error)]
-			)
+			'Der Spielstand "%s" lässt sich nicht lesen: %s' % [path, error_string(open_error)]
 		)
 
 	var json_text := save_file.get_as_text()
@@ -67,7 +84,7 @@ func load_game(game_content: GameContent) -> Outcome:
 			ErrorCodes.SAVE_FILE_CORRUPT,
 			(
 				'Der Spielstand "%s" ist kein gültiges JSON (Zeile %d: %s).'
-				% [_save_path, json.get_error_line(), json.get_error_message()]
+				% [path, json.get_error_line(), json.get_error_message()]
 			)
 		)
 	return SaveData.from_dict(json.data, game_content)
