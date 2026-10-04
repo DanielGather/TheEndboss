@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://7b32odalk4y"]
+
+[ext_resource type="Script" path="res://src/features/inventory_grid/inventory_grids.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_grid/item_grid_board.tscn" id="4_board"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_grid/upgrade_panel.tscn" id="5_upgrade"]
+
+[node name="InventoryGrids" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Row" type="HFlowContainer" parent="."]
+layout_mode = 2
+
+[node name="ActivePanel" parent="Row" instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ActiveBoard" parent="Row/ActivePanel" instance=ExtResource("4_board")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="StoragePanel" parent="Row" instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="StorageBoard" parent="Row/StoragePanel" instance=ExtResource("4_board")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+grid_name = 1
+
+[node name="UpgradePanel" parent="Row" instance=ExtResource("5_upgrade")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="HintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="ErrorLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
