@@ -28,6 +28,7 @@ func test_a_negative_frame_width_is_rejected() -> void:
 	for property_name: String in [
 		"grid_border_width_px",
 		"grid_line_width_px",
+		"tile_border_width_px",
 		"upgrade_badge_outline_px",
 		"upgrade_badge_inset_px"
 	]:
@@ -41,6 +42,7 @@ func test_a_frame_width_of_zero_is_accepted() -> void:
 	var config := _valid_config()
 	config.grid_border_width_px = 0
 	config.grid_line_width_px = 0
+	config.tile_border_width_px = 0
 
 	assert_eq(config.validate(), [] as Array[String])
 

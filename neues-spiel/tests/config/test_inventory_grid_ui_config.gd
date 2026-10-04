@@ -69,6 +69,13 @@ func test_the_real_config_has_the_tile_colors_of_the_reference_project() -> void
 	assert_almost_eq(config.dragged_opacity, 0.3, 0.0001)
 
 
+func test_the_real_config_has_the_tile_border_width_of_the_reference_project() -> void:
+	# index.css, .item-grid__tile: border: 1px solid (innerhalb der Zelle, `box-sizing: border-box`).
+	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
+
+	assert_eq(config.tile_border_width_px, 1)
+
+
 func test_the_real_config_has_the_preview_colors_of_the_reference_project() -> void:
 	# GRID_PREVIEW_UI: validColor rgba(76, 175, 80, 0.5), invalidColor rgba(224, 92, 92, 0.5).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig

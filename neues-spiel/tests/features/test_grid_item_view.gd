@@ -70,6 +70,22 @@ func test_the_view_keeps_the_ids_of_the_entry() -> void:
 	assert_eq(view.grid_name, GridLayouts.GridName.ACTIVE)
 
 
+func test_the_border_lies_inside_the_cell() -> void:
+	# index.css: border 1px solid mit border-box: Der Strich liegt innerhalb der Zelle. Ein Strich der
+	# Breite 1 ist um 0,5 nach innen verschoben, damit er genau eine Pixelreihe füllt.
+	var cell_rect := Rect2(88.0, 44.0, 44.0, 44.0)
+
+	var border_rect := GridItemView.get_border_rect(cell_rect, 1)
+
+	assert_eq(border_rect, Rect2(88.5, 44.5, 43.0, 43.0))
+
+
+func test_a_wider_border_moves_further_inside() -> void:
+	var border_rect := GridItemView.get_border_rect(Rect2(0.0, 0.0, 44.0, 44.0), 3)
+
+	assert_eq(border_rect, Rect2(1.5, 1.5, 41.0, 41.0))
+
+
 func test_an_item_without_upgrade_has_no_badge() -> void:
 	var view := build_view("iron_hat")
 

@@ -39,6 +39,8 @@ extends Resource
 @export var tile_background: Color = Color("#2b3042")
 ## Rahmen einer Item-Zelle (`borderColor`).
 @export var tile_border_color: Color = Color("#4a5170")
+## Dicke dieses Rahmens in Pixeln (`border: 1px`); er liegt innerhalb der Zelle. 0 = kein Rahmen.
+@export var tile_border_width_px: int = 1
 ## Hintergrund aller Zellen des Items unter dem Mauszeiger (`hoverBackground`).
 @export var hover_background: Color = Color("#3a4263")
 ## Rahmen aller Zellen des Items unter dem Mauszeiger (`hoverBorderColor`).
@@ -106,6 +108,7 @@ func validate() -> Array[String]:
 	var frame_widths: Dictionary[String, int] = {
 		"grid_border_width_px": grid_border_width_px,
 		"grid_line_width_px": grid_line_width_px,
+		"tile_border_width_px": tile_border_width_px,
 		"upgrade_badge_outline_px": upgrade_badge_outline_px,
 		"upgrade_badge_inset_px": upgrade_badge_inset_px,
 	}

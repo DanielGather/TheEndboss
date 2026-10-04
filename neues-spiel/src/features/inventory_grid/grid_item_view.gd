@@ -126,6 +126,13 @@ func get_tile_border_color() -> Color:
 	return ui_config.tile_border_color
 
 
+## Das Rechteck, dessen Linie der Rahmen einer Zelle ist: Der Strich liegt innerhalb der Zelle
+## (`box-sizing: border-box`), also um die halbe Breite nach innen verschoben, damit er genau die
+## äußeren Pixelreihen füllt.
+static func get_border_rect(cell_rect: Rect2, border_width_px: int) -> Rect2:
+	return cell_rect.grow(-border_width_px / 2.0)
+
+
 func _draw() -> void:
 	var background_color := get_tile_background()
 	var border_color := get_tile_border_color()
@@ -133,8 +140,13 @@ func _draw() -> void:
 	for cell in _cells:
 		var cell_rect := Rect2(Vector2(cell) * cell_edge, Vector2(cell_edge, cell_edge))
 		draw_rect(cell_rect, background_color)
-		# Der Rahmen liegt innerhalb der Zelle (`box-sizing: border-box`, 1 px).
-		draw_rect(cell_rect.grow(-0.5), border_color, false, 1.0)
+		if ui_config.tile_border_width_px > 0:
+			draw_rect(
+				get_border_rect(cell_rect, ui_config.tile_border_width_px),
+				border_color,
+				false,
+				float(ui_config.tile_border_width_px)
+			)
 
 
 ## Nur die Zellen der Form gehören zum Item.
