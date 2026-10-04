@@ -117,6 +117,7 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_validate_configs())
 	problems.append_array(_validate_items())
+	problems.append_array(_validate_inventory_slots())
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_loot())
@@ -167,6 +168,34 @@ func _validate_items() -> Array[String]:
 		if seen_ids.has(item.id):
 			problems.append('doppelte Item-ID "%s".' % item.id)
 		seen_ids[item.id] = true
+	return problems
+
+
+## Es darf je Kategorie des Mengen-Inventars nicht mehr verschiedene Stackable-Items geben, als
+## `InventoryCategory.INVENTORY_SLOT_CAP` Slots erlaubt (Beschluss 26). Dann passt jedes Item,
+## das es gibt, immer ins Inventar: Beute und Schmelz-Ergebnisse verfallen nie, weil die Kategorie
+## voll ist (in TheIdle verfielen sie still). Ausrüstung zählt nicht, sie liegt nur in den Rastern.
+func _validate_inventory_slots() -> Array[String]:
+	var problems: Array[String] = []
+	var stackable_count_by_category: Dictionary[InventoryCategory.Category, int] = {}
+	for item in items:
+		if item is StackableItemDef:
+			var category := InventoryCategory.category_for_item(item)
+			var count_so_far: int = stackable_count_by_category.get(category, 0)
+			stackable_count_by_category[category] = count_so_far + 1
+
+	var slot_cap := InventoryCategory.INVENTORY_SLOT_CAP
+	for category in stackable_count_by_category:
+		var stackable_count := stackable_count_by_category[category]
+		if stackable_count <= slot_cap:
+			continue
+		var category_name: String = InventoryCategory.Category.keys()[category]
+		problems.append(
+			(
+				"Kategorie %s: %d Stackable-Items, erlaubt sind höchstens %d (INVENTORY_SLOT_CAP)."
+				% [category_name, stackable_count, slot_cap]
+			)
+		)
 	return problems
 
 

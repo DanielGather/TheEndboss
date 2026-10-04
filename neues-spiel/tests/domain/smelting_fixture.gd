@@ -13,7 +13,9 @@ static func state(inventory: Dictionary[String, int], smelting_level: int = 1) -
 
 
 ## `ContentFixture.build_content()` (Rezept: 2 raw_ore_copper -> 1 ingot_copper, +10 XP) mit
-## `filler_count` zusätzlichen Rohstoffen (filler_0, filler_1, ...).
+## `filler_count` zusätzlichen Rohstoffen (filler_0, filler_1, ...). Mit mehr als 16 Rohstoffen
+## ist der Inhalt absichtlich ungültig (`GameContent.validate()` meldet es, Beschluss 26): Er dient
+## nur dazu, die 16-Slot-Regel von `InventoryStock` zu prüfen, die als Sicherung bleibt.
 static func content_with_fillers(filler_count: int) -> GameContent:
 	var content := ContentFixture.build_content()
 	for filler_index in filler_count:
