@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DisplayConfig" format=3 uid="uid://c4vmm38bvkno1"]
+
+[ext_resource type="Script" path="res://src/config/display_config.gd" id="1_fwtg7"]
+
+[resource]
+script = ExtResource("1_fwtg7")
