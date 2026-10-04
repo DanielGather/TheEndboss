@@ -1,0 +1,141 @@
+class_name SaveData
+extends RefCounted
+## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 1 (`CharacterSaveData`, Schema
+## v5, in characterSave.ts). `to_dict` und `from_dict` sind die einzige Dictionary-Grenze: Nur dort
+## gibt es untypisierte Dictionaries, `from_dict` wandelt sofort in typisierte Klassen um und prüft
+## die Struktur (`SaveDictReader`) und den Inhalt (`SaveContentCheck`).
+##
+## Nicht im Spielstand gegenüber Schema v5: `talents`, `activeAction`, `yieldProgress`,
+## `accountResourceTotals`, `currentHp` (Beschluss 10), `baseStats`, `revision`. Neu: `boss_records`
+## (Beschluss 9) und `boss_loot_claim_count` (Beschluss 27). Es gibt keine Migrationen: das Schema
+## beginnt bei Version 1.
+##
+## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
+## seinen Stand durch ein neues Objekt.
+
+## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
+const SCHEMA_VERSION: int = 1
+
+# Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
+const KEY_SCHEMA_VERSION: String = "schema_version"
+const KEY_SKILLS: String = "skills"
+const KEY_INVENTORY: String = "inventory"
+const KEY_ACTIVE_GRID: String = "active_grid"
+const KEY_STORAGE_GRID: String = "storage_grid"
+const KEY_ACCOUNT_STATS: String = "account_stats"
+const KEY_ITEM_UPGRADES: String = "item_upgrades"
+const KEY_BOSS_RECORDS: String = "boss_records"
+const KEY_BOSS_LOOT_CLAIM_COUNT: String = "boss_loot_claim_count"
+
+## Level und XP von Schmelzen und Schmieden.
+var skills: SkillSet
+## Menge je Item-ID im Mengen-Inventar (Rohstoffe und Barren; Ausrüstung liegt nur in den Rastern).
+var inventory: Dictionary[String, int] = {}
+## Items im aktiven Raster (zählen für die Charakterwerte).
+var active_grid: Array[GridItemEntry] = []
+## Items im Lager.
+var storage_grid: Array[GridItemEntry] = []
+## All-Time-Zähler (gefertigte Stücke, Schaden, Kills).
+var account_stats: AccountStats
+## Upgrade-Stufe je Item-Instanz (Instanz-ID -> Stufe). Eine fehlende Instanz hat Stufe 0.
+var item_upgrades: Dictionary[String, int] = {}
+## Versuche und Siege je Boss (`boss_id` -> `BossRecord`).
+var boss_records: Dictionary[String, BossRecord] = {}
+## Wie oft Boss-Beute abgeholt wurde; liefert die Instanz-IDs `boss-loot-<n>`.
+var boss_loot_claim_count: int
+
+
+static func create(
+	skill_set: SkillSet,
+	quantities: Dictionary[String, int],
+	active_entries: Array[GridItemEntry],
+	storage_entries: Array[GridItemEntry],
+	stats: AccountStats,
+	upgrade_levels: Dictionary[String, int],
+	records: Dictionary[String, BossRecord],
+	claim_count: int
+) -> SaveData:
+	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
+	assert(stats != null, "Der Spielstand braucht die Account-Stats.")
+	assert(claim_count >= 0, "Der Zähler der Beute-Abholungen ist nie negativ: %d" % claim_count)
+	var save_data := SaveData.new()
+	save_data.skills = skill_set
+	save_data.inventory = quantities
+	save_data.active_grid = active_entries
+	save_data.storage_grid = storage_entries
+	save_data.account_stats = stats
+	save_data.item_upgrades = upgrade_levels
+	save_data.boss_records = records
+	save_data.boss_loot_claim_count = claim_count
+	return save_data
+
+
+## Ein neuer Charakter (`create-character` in TheIdle): beide Skills auf Level 1, leeres Inventar,
+## leeres aktives Raster, die Starter-Items im Lager (`InventoryGrid.build_starter_storage_grid`),
+## alle Zähler null.
+static func create_new(game_content: GameContent) -> SaveData:
+	return create(
+		SkillSet.create_initial(),
+		{},
+		[],
+		InventoryGrid.build_starter_storage_grid(game_content),
+		AccountStats.create_empty(),
+		{},
+		{},
+		0
+	)
+
+
+## Der Schlüssel eines Skills im Dokument ("smelting", "smithing").
+static func get_skill_key(skill_type: Skills.SkillType) -> String:
+	return Skills.get_key_name(skill_type).to_lower()
+
+
+## Das Dokument für die Datei: nur Zahlen, Texte, Listen und Dictionaries. Eine Kopie, die
+## `SaveData` nicht mehr berührt. Gegenstück: `from_dict`.
+func to_dict() -> Dictionary:
+	var skills_document := {}
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		var progress := skills.get_progress(skill_type)
+		skills_document[get_skill_key(skill_type)] = {"level": progress.level, "xp": progress.xp}
+
+	var boss_records_document := {}
+	for boss_id in boss_records:
+		boss_records_document[boss_id] = {
+			"attempts": boss_records[boss_id].attempts, "wins": boss_records[boss_id].wins
+		}
+
+	return {
+		KEY_SCHEMA_VERSION: SCHEMA_VERSION,
+		KEY_SKILLS: skills_document,
+		KEY_INVENTORY: inventory.duplicate(),
+		KEY_ACTIVE_GRID: _grid_to_array(active_grid),
+		KEY_STORAGE_GRID: _grid_to_array(storage_grid),
+		KEY_ACCOUNT_STATS:
+		{
+			"equipment_crafted_count": account_stats.equipment_crafted_count,
+			"total_damage_dealt": account_stats.total_damage_dealt,
+			"dungeon_kill_count": account_stats.dungeon_kill_count,
+		},
+		KEY_ITEM_UPGRADES: item_upgrades.duplicate(),
+		KEY_BOSS_RECORDS: boss_records_document,
+		KEY_BOSS_LOOT_CLAIM_COUNT: boss_loot_claim_count,
+	}
+
+
+static func _grid_to_array(grid_entries: Array[GridItemEntry]) -> Array:
+	var written_entries := []
+	for grid_entry in grid_entries:
+		(
+			written_entries
+			. append(
+				{
+					"instance_id": grid_entry.instance_id,
+					"item_id": grid_entry.item_id,
+					"column": grid_entry.column,
+					"row": grid_entry.row,
+					"rotation_quarter_turns": grid_entry.rotation_quarter_turns,
+				}
+			)
+		)
+	return written_entries
