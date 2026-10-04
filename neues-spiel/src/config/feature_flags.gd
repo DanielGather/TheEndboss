@@ -1,0 +1,72 @@
+class_name FeatureFlags
+extends Resource
+## Der zentrale Ein-Aus-Schalter für jedes Feature-Modul (FEATURE_FLAGS in features.config.ts in
+## TheIdle). Ein Flag auf false nimmt das Modul aus der Navigation der Hauptszene (Phase 5b); mehr
+## darf dafür nicht nötig sein. Es gibt keinen Hintergrundbetrieb mehr, der sonst mit abzuschalten
+## wäre. Die Features sind ein Enum (Regel 4): Holzfäller, Bergbau und Sägewerk entfallen mit dem
+## Idle-Spiel (Beschluss 19), es bleiben die sechs Module des Spiels.
+##
+## Ein neues Feature = ein Eintrag in `Feature`, ein Feld hier und ein Zweig in `is_enabled`.
+
+enum Feature {
+	SMELTING,
+	SMITHING,
+	BOSS,
+	DUNGEON,
+	CHARACTER,
+	PROFILE,
+}
+
+@export_group("Features")
+## Schmelze: Rohstoffe zu Barren verarbeiten.
+@export var smelting: bool = true
+## Schmiede: aus Barren Ausrüstung herstellen.
+@export var smithing: bool = true
+## Boss-Kampf (Warlock) mit Beute-Auswahl.
+@export var boss: bool = true
+## Dungeon: einzige Rohstoffquelle des Spiels.
+@export var dungeon: bool = true
+## Charakter-Screen: Werte, Ausrüstungsraster und Upgrades.
+@export var character: bool = true
+## Profil: Account-Stats und Fortschritt zurücksetzen.
+@export var profile: bool = true
+
+
+func is_enabled(feature: Feature) -> bool:
+	var enabled := false
+	match feature:
+		Feature.SMELTING:
+			enabled = smelting
+		Feature.SMITHING:
+			enabled = smithing
+		Feature.BOSS:
+			enabled = boss
+		Feature.DUNGEON:
+			enabled = dungeon
+		Feature.CHARACTER:
+			enabled = character
+		Feature.PROFILE:
+			enabled = profile
+		_:
+			assert(false, "Unbekanntes Feature: %d" % feature)
+	return enabled
+
+
+## Die eingeschalteten Features in der Reihenfolge des Enums (das ist die Reihenfolge der
+## Navigation).
+func get_enabled_features() -> Array[Feature]:
+	var enabled_features: Array[Feature] = []
+	for feature: Feature in Feature.values():
+		if is_enabled(feature):
+			enabled_features.append(feature)
+	return enabled_features
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if get_enabled_features().is_empty():
+		problems.append(
+			"mindestens ein Feature muss eingeschaltet sein (die Navigation wäre leer)."
+		)
+	return problems

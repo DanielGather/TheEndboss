@@ -26,6 +26,7 @@ static func build_content() -> GameContent:
 	content.smithing_recipes = [build_smithing_recipe("craft_iron_hat", "iron_hat", "ingot_copper")]
 	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
 	content.item_upgrade_config = build_item_upgrade_config()
+	content.feature_flags = FeatureFlags.new()
 	return content
 
 

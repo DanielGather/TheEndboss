@@ -44,6 +44,10 @@ extends Resource
 ## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
 @export var boss_loot_tables: Array[BossLootTable] = []
 
+@export_group("Features")
+## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
+@export var feature_flags: FeatureFlags
+
 
 ## Das Item mit dieser ID, oder null, wenn es keins gibt.
 func get_item(item_id: String) -> ItemDef:
@@ -145,6 +149,11 @@ func _validate_configs() -> Array[String]:
 		problems.append("game_config fehlt.")
 	else:
 		_append_prefixed(problems, "game_config", game_config.validate())
+
+	if feature_flags == null:
+		problems.append("feature_flags fehlt.")
+	else:
+		_append_prefixed(problems, "feature_flags", feature_flags.validate())
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
 		var skill_config := get_skill_config(skill_type)

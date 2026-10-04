@@ -63,6 +63,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.smithing_skill)
 	assert_not_null(content.inventory_grid_config)
 	assert_not_null(content.item_upgrade_config)
+	assert_not_null(content.feature_flags)
 	assert_eq(content.items.size(), 21, "6 Ressourcen, 5 Kupferteile und 10 Warlock-Teile")
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
@@ -185,10 +186,11 @@ func test_missing_configs_are_reported() -> void:
 	content.smithing_skill = null
 	content.inventory_grid_config = null
 	content.item_upgrade_config = null
+	content.feature_flags = null
 
 	var problems := content.validate()
 
-	assert_eq(problems.size(), 6, "Probleme: %s" % [problems])
+	assert_eq(problems.size(), 7, "Probleme: %s" % [problems])
 
 
 func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
@@ -203,6 +205,18 @@ func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
 	assert_string_contains(problems[0], "icon_ref")
 	assert_string_contains(problems[1], "smelt_ingot_copper")
 	assert_string_contains(problems[1], "xp_reward")
+
+
+func test_invalid_feature_flags_are_reported_with_their_name() -> void:
+	var content := ContentFixture.build_content()
+	content.feature_flags.smelting = false
+	content.feature_flags.smithing = false
+	content.feature_flags.boss = false
+	content.feature_flags.dungeon = false
+	content.feature_flags.character = false
+	content.feature_flags.profile = false
+
+	_assert_single_problem(content.validate(), "feature_flags")
 
 
 func test_an_invalid_skill_config_is_reported_with_the_skill_name() -> void:
