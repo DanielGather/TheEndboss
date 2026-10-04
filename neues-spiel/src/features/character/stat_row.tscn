@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://bl5cg4nqmp2bh"]
+
+[ext_resource type="Script" path="res://src/features/character/stat_row.gd" id="1_script"]
+
+[node name="StatRow" type="MarginContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_script")
+
+[node name="Frame" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"StatRowButton"
+
+[node name="Content" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EntryContentMargin"
+
+[node name="Column" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Content/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconLabel" type="Label" parent="Content/Column/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+
+[node name="Texts" type="VBoxContainer" parent="Content/Column/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="Content/Column/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescriptionLabel" type="Label" parent="Content/Column/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Values" type="HBoxContainer" parent="Content/Column/Row"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ValueLabel" type="Label" parent="Content/Column/Row/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BonusLabel" type="Label" parent="Content/Column/Row/Values"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="BreakdownLabel" type="Label" parent="Content/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

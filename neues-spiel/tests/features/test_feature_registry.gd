@@ -65,7 +65,7 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 func test_the_built_features_have_a_panel_and_the_others_do_not() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var built_features: Array[FeatureFlags.Feature] = [
-		FeatureFlags.Feature.SMELTING, FeatureFlags.Feature.SMITHING
+		FeatureFlags.Feature.SMELTING, FeatureFlags.Feature.SMITHING, FeatureFlags.Feature.CHARACTER
 	]
 
 	for entry in registry.entries:

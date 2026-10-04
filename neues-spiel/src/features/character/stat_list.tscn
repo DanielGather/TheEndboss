@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dn4v8bk6lmecl"]
+
+[ext_resource type="Script" path="res://src/features/character/stat_list.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="2_panel"]
+
+[node name="StatList" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="TitledPanel" parent="." instance=ExtResource("2_panel")]
+layout_mode = 2
+title = "Werteübersicht"
+
+[node name="NotLoadedLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Der Spielstand ist noch nicht geladen."
+
+[node name="Rows" type="GridContainer" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2

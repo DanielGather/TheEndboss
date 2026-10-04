@@ -1,0 +1,93 @@
+class_name StatRow
+extends MarginContainer
+## Eine Zeile der Werteübersicht (StatRow.tsx in TheIdle): Symbol, Name, Erklärung und der Endwert;
+## hat die Ausrüstung einen flachen Bonus, steht er als Etikett daneben ("+5") und der Wert ist
+## hervorgehoben. Ein Klick klappt die Aufschlüsselung auf und zu: "Basis X · Ausrüstung +Y ·
+## Gesamt Z" (mit "(+N %)", wenn es einen Prozent-Bonus gibt; der hat im Spiel noch keine Quelle,
+## die Zeile ist wie in der Referenz generisch dafür gebaut).
+##
+## Der Baustein zeigt nur, was er bekommt (`show_stat`: Definition und Aufschlüsselung, beides aus
+## `GameState.get_final_stats()`), und kennt den `GameState` nicht. Der Knopf (`%Frame`) liegt unter
+## dem Inhalt und füllt die Zeile; der Inhalt fängt keine Klicks.
+
+var _stat_definition: StatDefinition = null
+var _stat_breakdown: StatBreakdown = null
+var _is_breakdown_shown: bool = false
+
+@onready var _frame: Button = %Frame
+@onready var _icon_label: Label = %IconLabel
+@onready var _name_label: Label = %NameLabel
+@onready var _description_label: Label = %DescriptionLabel
+@onready var _value_label: Label = %ValueLabel
+@onready var _bonus_label: Label = %BonusLabel
+@onready var _breakdown_label: Label = %BreakdownLabel
+
+
+## Der Text der Aufschlüsselung (`StatRow.tsx`): Basis, Ausrüstung (mit Vorzeichen, auch bei 0) und
+## Gesamt, jeweils im Format des Werts.
+static func format_breakdown(definition: StatDefinition, breakdown: StatBreakdown) -> String:
+	var equipment_text := _format_signed(definition, breakdown.flat_bonus, true)
+	if breakdown.percent_bonus != 0.0:
+		var percent_sign := "+" if breakdown.percent_bonus > 0.0 else ""
+		equipment_text += (
+			" (%s%s)"
+			% [
+				percent_sign,
+				Stats.format_stat_value(Stats.StatFormat.PERCENT, breakdown.percent_bonus)
+			]
+		)
+	return (
+		"Basis %s · Ausrüstung %s · Gesamt %s"
+		% [
+			Stats.format_stat_value(definition.format, breakdown.base),
+			equipment_text,
+			Stats.format_stat_value(definition.format, breakdown.total)
+		]
+	)
+
+
+## Ein Wert mit Vorzeichen: "+5", "-3". Null bekommt das Plus nur, wenn `plus_for_zero` gesetzt ist
+## (die Aufschlüsselung schreibt "Ausrüstung +0", das Etikett zeigt eine 0 gar nicht).
+static func _format_signed(
+	definition: StatDefinition, value: float, plus_for_zero: bool = false
+) -> String:
+	var sign_prefix := "+" if value > 0.0 or (plus_for_zero and value == 0.0) else ""
+	return sign_prefix + Stats.format_stat_value(definition.format, value)
+
+
+func _ready() -> void:
+	_frame.pressed.connect(_on_frame_pressed)
+	_update_breakdown()
+
+
+## Zeigt diesen Wert. Eine aufgeklappte Aufschlüsselung bleibt offen und zeigt die neuen Zahlen.
+func show_stat(definition: StatDefinition, breakdown: StatBreakdown) -> void:
+	_stat_definition = definition
+	_stat_breakdown = breakdown
+	_icon_label.text = definition.icon
+	_name_label.text = definition.label
+	_description_label.text = definition.description
+
+	var has_flat_bonus := breakdown.flat_bonus != 0.0
+	var has_bonus := has_flat_bonus or breakdown.percent_bonus != 0.0
+	_value_label.text = Stats.format_stat_value(definition.format, breakdown.total)
+	_value_label.theme_type_variation = &"AccentLabel" if has_bonus else &""
+	_bonus_label.visible = has_flat_bonus
+	_bonus_label.text = _format_signed(definition, breakdown.flat_bonus)
+	_update_breakdown()
+
+
+func is_breakdown_shown() -> bool:
+	return _is_breakdown_shown
+
+
+func _update_breakdown() -> void:
+	_breakdown_label.visible = _is_breakdown_shown
+	_frame.set_pressed_no_signal(_is_breakdown_shown)
+	if _stat_definition != null:
+		_breakdown_label.text = format_breakdown(_stat_definition, _stat_breakdown)
+
+
+func _on_frame_pressed() -> void:
+	_is_breakdown_shown = not _is_breakdown_shown
+	_update_breakdown()
