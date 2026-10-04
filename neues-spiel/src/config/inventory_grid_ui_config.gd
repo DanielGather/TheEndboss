@@ -58,8 +58,9 @@ extends Resource
 @export_group("Verbessern-Marke")
 ## Farbe der "+2"-Marke am Item, sobald es verbessert wurde (`badgeColor`).
 @export var upgrade_badge_color: Color = Color("#ffd54f")
-## Schriftgröße dieser Marke in Pixeln der Basisauflösung (`badgeFontSizePx`).
-@export var upgrade_badge_font_size_px: int = 11
+## Schriftgröße dieser Marke in Pixeln der Basisauflösung (`badgeFontSizePx`, dort 11 px bei
+## einer Grundschrift von 16 px; hier 16 px bei der Grundschrift 24 px des Themes).
+@export var upgrade_badge_font_size_px: int = 16
 ## Farbe des Umrisses um die Marke, damit sie auf jeder Zellfarbe lesbar bleibt (`text-shadow`).
 @export var upgrade_badge_outline_color: Color = Color.BLACK
 ## Dicke dieses Umrisses in Pixeln. 0 = kein Umriss.

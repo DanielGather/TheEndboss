@@ -94,11 +94,13 @@ func test_the_preview_colors_are_half_transparent_and_differ() -> void:
 
 
 func test_the_real_config_has_the_upgrade_badge_of_the_reference_project() -> void:
-	# GRID_UPGRADE_UI: badgeColor #ffd54f, badgeFontSizePx 11.
+	# GRID_UPGRADE_UI: badgeColor #ffd54f, badgeFontSizePx 11. Die Größe ist bewusst anders: Die
+	# Referenz setzt 11 px bei einer Grundschrift von 16 px, das Theme hier hat 24 px (Faktor 1,5);
+	# 11 px waren bei 1280x720 nur noch ein Punkt (Beschluss 40, NOTES).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
 	assert_eq(config.upgrade_badge_color, Color("#ffd54f"))
-	assert_eq(config.upgrade_badge_font_size_px, 11)
+	assert_eq(config.upgrade_badge_font_size_px, 16)
 
 
 func test_the_real_config_has_the_badge_outline_and_inset_of_the_reference_project() -> void:
