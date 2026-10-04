@@ -4,7 +4,7 @@ TheEndboss ist ein Spiel in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatib
 
 Das TypeScript-Projekt unter `C:\Programmieren\Privat\TheIdle` ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests. Es wird hier nur gelesen. Regeln, Ordnerstruktur und Arbeitsweise stehen in [`CLAUDE.md`](CLAUDE.md), der Fahrplan in [`docs/migration/PLAN.md`](docs/migration/PLAN.md), bewusste Abweichungen in [`docs/migration/NOTES.md`](docs/migration/NOTES.md).
 
-**Stand:** Phase 0 bis 3 und Teilphase 4a (Handwerk und Beute) abgeschlossen, 4b (Spielstand) offen. Es gibt noch keine Spielszene.
+**Stand:** Phase 0 bis 4 abgeschlossen (4a Handwerk und Beute, 4b Spielstand), Phase 5 (erste spielbare Scheibe) offen. Es gibt noch keine Spielszene.
 
 ## Voraussetzungen
 

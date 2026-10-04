@@ -1,6 +1,6 @@
 # Muster zum Kopieren
 
-Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resource-Hierarchie, `GameContent`), Phase 3 (Raster, Item-Upgrade: Pläne mit Nutzdaten, Config-Baum) und Phase 4a (Herstellen, Würfel). Spätere Phasen kopieren sie, statt neue zu erfinden (Regel 11 in `CLAUDE.md`). Jeder Abschnitt nennt die Datei, an der man das Muster abliest. Wo ein Muster nicht passt, wird es hier geändert und nicht im Einzelfall umgangen.
+Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resource-Hierarchie, `GameContent`), Phase 3 (Raster, Item-Upgrade: Pläne mit Nutzdaten, Config-Baum), Phase 4a (Herstellen, Würfel) und Phase 4b (Dictionary-Grenze, Spielstand). Spätere Phasen kopieren sie, statt neue zu erfinden (Regel 11 in `CLAUDE.md`). Jeder Abschnitt nennt die Datei, an der man das Muster abliest. Wo ein Muster nicht passt, wird es hier geändert und nicht im Einzelfall umgangen.
 
 ## 1. Config-Resource
 
@@ -163,3 +163,25 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 - **`for`-Variablen brauchen auch in Tests einen Typ** (`for warlock_item: GridEquipmentItemDef in …values()`); sonst meldet der Runner einen Ladefehler (Exit 2), obwohl alle Tests grün sind.
 - **Ein Bash-`cd` in das Referenzprojekt verschiebt das Arbeitsverzeichnis** der anderen Werkzeuge. Dort mit absoluten Pfaden lesen oder danach zurückwechseln.
 - **Äquivalente Mutanten:** `InventoryStock.adjust_quantity` lehnt Menge 0 und unbekannte IDs selbst ab. Fällt ein Guard davor weg (`quantity <= 0`, das `continue` nach dem Logging), bleibt jeder Test grün, weil sich das Verhalten nicht ändert. Das ist kein Testloch; der Test für das Logging selbst (`assert_push_error`) fängt den Mutanten ohne `push_error`.
+
+## 17. Dictionary-Grenze: Schreiben, Lesen, Prüfen, Speichern
+
+**Vorlage:** `src/domain/save_data.gd` (`to_dict`, `from_dict`), `save_dict_reader.gd`, `save_content_check.gd`, `src/adapters/save_repository.gd` mit `local_file_save_repository.gd`, Tests `tests/domain/save_fixture.gd`, `save_reader_test_case.gd`, `tests/adapters/save_file_test_case.gd`
+
+- **Schreiben:** `to_dict` gibt ein untypisiertes Dictionary zurück, auch aus typisierten Maps (`_int_map_to_dictionary`): An der Grenze zur Datei gibt es keine Typen, und ein typisiertes Dictionary nähme in einem Ablehnungs-Test den falschen Wert (4.5 statt 4) gar nicht erst an. Die Feldnamen stehen einmal als `KEY_*`-Konstanten, beide Richtungen nutzen sie.
+- **Lesen in drei Schritten, erste Ablehnung gewinnt:** (1) `SaveDictReader`: Version, Form (genau die Felder, keine unbekannten), ganze Zahlen, Wertebereiche ohne Inhalt; (2) `SaveContentCheck`: alles, was `GameContent` braucht, als Liste von `Callable`s (`[_check_skills, _check_inventory, …]`, jede gibt ein `Outcome`); (3) Reparatur. `from_dict` verändert das Dokument nie (ein Test vergleicht es mit einer tiefen Kopie).
+- **Der Leser merkt sich den ersten Fehler** (`_failure`) und liest mit Ersatzwerten weiter, damit die `create`-Funktionen mit `assert` nie einen ungültigen Wert sehen. Hilfen: `_require(bedingung, code, text)`, `_read_int`, `_has_exactly_keys`. Zahlen aus JSON sind `float`: `_is_whole_number` akzeptiert 3.0, lehnt 1.5 und alles ab 2 hoch 53 ab.
+- **Codes:** die der Referenz, wo die Bedeutung gleich ist (`save-character`); neu nur, was dort ein Typ ausdrückt (`SAVE_INVALID_STRUCTURE`). Ein Wert, der keine Zahl ist, ist ein Strukturfehler, eine Zahl außerhalb des Bereichs bekommt den Code des Feldes.
+- **Tests:** Ein gültiges Dokument (`SaveFixture.rich_document()`), genau ein Teil wird kaputtgemacht, `assert_rejected(outcome, code, text)` prüft Code und Meldung. Die Fixture hat selbst einen Test (`test_the_rich_save_is_valid_for_the_real_content`), sonst prüften alle Ablehnungs-Tests etwas anderes als gedacht. Gemeinsame Hilfen stehen in einer Basisklasse mit `class_name` (`SaveReaderTestCase extends GutTest`); die Testdateien erben davon.
+- **Repository:** Abstrakte Basis (`@abstract class_name SaveRepository`) mit `save_game`/`load_game`, beide geben ein `Outcome` und werfen nie. Der Datei-Adapter bekommt den Pfad als Parameter (`_init(save_path = DEFAULT_SAVE_PATH)`); seine Tests schreiben in `OS.get_temp_dir()/theendboss_save_test_…` und löschen es in `after_each` (`SaveFileTestCase`). „Fehlt die Datei?" fragt man mit `FileAccess.open` und `FileAccess.get_open_error() == ERR_FILE_NOT_FOUND`, nicht mit `file_exists` (ein Ordner an der Stelle wäre sonst „fehlt").
+
+## 18. Stolperfallen aus Phase 4b
+
+- **`JSON.parse_string` liefert alle Zahlen als `float`.** Der Leser wandelt ganze Zahlen zurück. `JSON.stringify(daten, einrückung, sort_keys, full_precision)` schreibt ohne `full_precision = true` nur etwa 15 Stellen (0.1 + 0.2 wird 0.3, 1/3 wird 0.333333333333333) und verliert beim Laden Stellen.
+- **`DirAccess.rename_absolute` ersetzt die Zieldatei;** unter Windows entfernt Godot sie zuerst und verschiebt dann. Atomar im strengen Sinn ist das nur auf Linux und macOS.
+- **Typisierte Dictionaries ändern den Wert beim Schreiben** (`Dictionary[String, int]["a"] = 4.5` gibt 4 oder einen Fehler). Wer einen kaputten Wert in ein Test-Dokument schreiben will, braucht ein untypisiertes Dictionary.
+- **Mutationen per `sed` greifen nicht, wenn `gdformat` die Zeile umbrochen hat** oder das Muster Anführungszeichen mit Backslash enthält. Nach jeder Mutation `diff -q` gegen das Original (oder `grep` des geänderten Musters) prüfen, sonst gilt eine „überlebte" Mutation fälschlich als Testloch. Wirklich nicht testbar: ein Schreibfehler mitten im Schreiben (voller Datenträger).
+- **Die Grenze von 20 öffentlichen Funktionen gilt je Datei:** Die Tests einer Datei zählen mit `before_all`, `before_each` und `after_each`; Hilfen und Hooks in einer Basisklasse zählen für die Unterklasse nicht (so wurde aus einer Testdatei mit 25 Funktionen eine Basisklasse und zwei Dateien).
+- **Shell-Heredocs mit sehr langem Testinhalt** brachen zweimal wegen eines Anführungszeichens im Inhalt ab. Lange Dateien mit dem Write-Werkzeug schreiben, kurze Textersetzungen mit einem `.mjs`-Skript (Zeilenende der Datei erhalten).
+- **Integerdivision in Tests meldet die Warnung `INTEGER_DIVISION`** (z. B. `hat_index / 2`): `floori(hat_index / 2.0)` oder `int(länge / 2.0)`.
+- **Ein Test, der Ordner im Temp-Verzeichnis anlegt, muss sie auch wieder löschen** (zuerst Unterordner, dann Dateien, dann der Ordner selbst); sonst sammeln sich Reste. Nach dem Lauf prüfen: keine `theendboss_save_test_*` im Temp-Verzeichnis, keine `savegame.json` unter `%APPDATA%\Godot\app_userdata\TheEndboss`.
