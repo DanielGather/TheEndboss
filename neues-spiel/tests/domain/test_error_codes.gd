@@ -93,6 +93,13 @@ func test_save_codes_for_the_content_match_the_reference_or_are_new() -> void:
 	assert_eq(ErrorCodes.SAVE_INSTANCE_ID_NOT_ISSUED, "SAVE_INSTANCE_ID_NOT_ISSUED")
 
 
+func test_save_file_codes_are_new() -> void:
+	# Die Referenz speichert über Supabase; hier gibt es eine Datei (LocalFileSaveRepository).
+	assert_eq(ErrorCodes.SAVE_FILE_CORRUPT, "SAVE_FILE_CORRUPT")
+	assert_eq(ErrorCodes.SAVE_READ_FAILED, "SAVE_READ_FAILED")
+	assert_eq(ErrorCodes.SAVE_WRITE_FAILED, "SAVE_WRITE_FAILED")
+
+
 func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
