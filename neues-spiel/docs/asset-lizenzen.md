@@ -7,5 +7,4 @@
 
 | Ordner/Datei | Phase | Quelle | Lizenz | Status |
 |---|---|---|---|---|
-
-Noch keine Assets kopiert.
+| `assets/items/` (`copper_ore.png`, `iron_ore.png`, `copper_ingot.png`, `iron_ingot.png`, je 24×24 px) | 5b | Aus `public/assets/items/` des Referenzprojekts TheIdle kopiert; die ursprüngliche Quelle ist dort nicht dokumentiert | ungeklärt | ungeklärt |

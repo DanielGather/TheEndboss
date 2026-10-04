@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="ItemIconConfig" format=3 uid="uid://cuger0gjxdh3x"]
+
+[ext_resource type="Script" path="res://src/config/item_icon_def.gd" id="1_k3vpl"]
+[ext_resource type="Texture2D" path="res://assets/items/copper_ore.png" id="2_cga7i"]
+[ext_resource type="Texture2D" path="res://assets/items/iron_ore.png" id="3_teylv"]
+[ext_resource type="Texture2D" path="res://assets/items/copper_ingot.png" id="4_xulo6"]
+[ext_resource type="Texture2D" path="res://assets/items/iron_ingot.png" id="5_th72d"]
+[ext_resource type="Script" path="res://src/config/item_icon_config.gd" id="6_74t57"]
+
+[sub_resource type="Resource" id="Resource_cssd5"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ore-copper"
+placeholder_color = Color(0.78039217, 0.48235294, 0.23137255, 1)
+texture = ExtResource("2_cga7i")
+
+[sub_resource type="Resource" id="Resource_n2wiq"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ore-iron"
+placeholder_color = Color(0.5529412, 0.5529412, 0.5529412, 1)
+texture = ExtResource("3_teylv")
+
+[sub_resource type="Resource" id="Resource_2b1pd"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ore-mithril"
+placeholder_color = Color(0.43529412, 0.72156864, 0.7882353, 1)
+
+[sub_resource type="Resource" id="Resource_iavcs"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ingot-copper"
+placeholder_color = Color(0.8784314, 0.5411765, 0.23529412, 1)
+texture = ExtResource("4_xulo6")
+
+[sub_resource type="Resource" id="Resource_wupgc"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ingot-iron"
+placeholder_color = Color(0.6901961, 0.6901961, 0.6901961, 1)
+texture = ExtResource("5_th72d")
+
+[sub_resource type="Resource" id="Resource_5lcev"]
+script = ExtResource("1_k3vpl")
+icon_ref = "ingot-mithril"
+placeholder_color = Color(0.56078434, 0.84705883, 0.9098039, 1)
+
+[sub_resource type="Resource" id="Resource_ird22"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-head"
+placeholder_color = Color(0.4862745, 0.36078432, 1, 1)
+
+[sub_resource type="Resource" id="Resource_48y4t"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-chest"
+placeholder_color = Color(0.36078432, 0.4862745, 1, 1)
+
+[sub_resource type="Resource" id="Resource_7q65e"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-legs"
+placeholder_color = Color(0.36078432, 0.7490196, 1, 1)
+
+[sub_resource type="Resource" id="Resource_g6m81"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-weapon"
+placeholder_color = Color(1, 0.36078432, 0.36078432, 1)
+
+[sub_resource type="Resource" id="Resource_w27ak"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-shoulders"
+placeholder_color = Color(0.36078432, 1, 0.72156864, 1)
+
+[sub_resource type="Resource" id="Resource_0raa6"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-hands"
+placeholder_color = Color(1, 0.72156864, 0.36078432, 1)
+
+[sub_resource type="Resource" id="Resource_fb3m3"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-feet"
+placeholder_color = Color(0.78431374, 0.36078432, 1, 1)
+
+[sub_resource type="Resource" id="Resource_fvycg"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-neck"
+placeholder_color = Color(1, 0.36078432, 0.65882355, 1)
+
+[sub_resource type="Resource" id="Resource_xt1w0"]
+script = ExtResource("1_k3vpl")
+icon_ref = "equip-ring"
+placeholder_color = Color(1, 0.89411765, 0.36078432, 1)
+
+[resource]
+script = ExtResource("6_74t57")
+icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0")])
