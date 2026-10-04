@@ -22,12 +22,18 @@ extends SceneTree
 ##   start          Das Wort `start`: Das Skript ruft `GameState.start()` vor der Szene auf. Für
 ##                  einzelne Panels nötig (die Hauptszene startet das Spiel selbst).
 ##
+## Die Umgebungsvariable `SHOT_EXTRA_FRAMES=<n>` lässt es n Bilder länger warten (siehe unten).
+##
 ## Die Autoloads (`SaveService`, `GameState`) sind in diesem Modus vorhanden. Das Skript verdrahtet
 ## ihnen eine eigene Spielstand-Datei im Temp-Ordner, damit der echte Spielstand unter `user://`
 ## nie berührt wird, und räumt sie danach auf. Die Szene startet damit in dem Zustand, den sie in
 ## der Produktion hätte (die Hauptszene lädt den Spielstand selbst).
 
 const FRAMES_TO_WAIT: int = 3
+## Umgebungsvariable: so viele Bilder wartet das Werkzeug zusätzlich, bevor es das Bild macht. Für
+## Hilfsszenen, die einen Zustand über mehrere Bilder herstellen (ein Ziehen mit Mausereignissen,
+## ein Tooltip, der erst nach seiner Verzögerung erscheint).
+const EXTRA_FRAMES_VARIABLE: String = "SHOT_EXTRA_FRAMES"
 ## Die Größe, für die das Spiel gebaut ist (viewport_width und viewport_height in project.godot).
 const BASE_SIZE: Vector2i = Vector2i(1920, 1080)
 const SCREENSHOT_DIRECTORY_NAME: String = "theendboss_screenshots"
@@ -75,7 +81,10 @@ func _initialize() -> void:
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	viewport.add_child(holder)
 	holder.add_child(scene.instantiate())
-	for frame in FRAMES_TO_WAIT:
+	var frames_to_wait := (
+		FRAMES_TO_WAIT + maxi(0, OS.get_environment(EXTRA_FRAMES_VARIABLE).to_int())
+	)
+	for frame in frames_to_wait:
 		await process_frame
 
 	var image := viewport.get_texture().get_image()
