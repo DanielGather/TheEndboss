@@ -7,8 +7,8 @@ extends RefCounted
 const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
 
 
-## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item), je 1 Schmelz- und Schmiede-Rezept, beide
-## Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12).
+## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
+## Schmiede-Rezept, beide Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12).
 static func build_content() -> GameContent:
 	var content := GameContent.new()
 	content.character_config = load(CHARACTER_CONFIG_PATH) as CharacterConfig
@@ -25,6 +25,7 @@ static func build_content() -> GameContent:
 	]
 	content.smithing_recipes = [build_smithing_recipe("craft_iron_hat", "iron_hat", "ingot_copper")]
 	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
+	content.item_upgrade_config = build_item_upgrade_config()
 	return content
 
 
@@ -32,6 +33,28 @@ static func build_inventory_grid_config(starter_item_ids: Array[String]) -> Inve
 	var grid_config := InventoryGridConfig.new()
 	grid_config.starter_storage_item_ids = starter_item_ids
 	return grid_config
+
+
+## Ein Eintrag für iron_hat: Schritt 1 = +5 % für 2 Kupferbarren, Schritt 2 = +10 % für 4.
+static func build_item_upgrade_config() -> ItemUpgradeConfig:
+	var upgrade_def := ItemUpgradeDef.new()
+	upgrade_def.item_id = "iron_hat"
+	upgrade_def.steps = (
+		[build_upgrade_step(5.0, "ingot_copper", 2), build_upgrade_step(10.0, "ingot_copper", 4)]
+		as Array[ItemUpgradeStepDef]
+	)
+	var upgrade_config := ItemUpgradeConfig.new()
+	upgrade_config.upgrades = [upgrade_def] as Array[ItemUpgradeDef]
+	return upgrade_config
+
+
+static func build_upgrade_step(
+	bonus_percent: float, cost_item_id: String, cost_quantity: int
+) -> ItemUpgradeStepDef:
+	var step := ItemUpgradeStepDef.new()
+	step.bonus_percent = bonus_percent
+	step.cost = [RecipeInput.create(cost_item_id, cost_quantity)] as Array[RecipeInput]
+	return step
 
 
 static func build_skill(max_level: int, steps: Array[int]) -> SkillConfig:

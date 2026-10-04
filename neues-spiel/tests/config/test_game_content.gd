@@ -43,6 +43,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.smelting_skill)
 	assert_not_null(content.smithing_skill)
 	assert_not_null(content.inventory_grid_config)
+	assert_not_null(content.item_upgrade_config)
 	assert_eq(content.items.size(), 11, "6 Ressourcen und 5 Ausrüstungsteile")
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
@@ -162,10 +163,11 @@ func test_missing_configs_are_reported() -> void:
 	content.smelting_skill = null
 	content.smithing_skill = null
 	content.inventory_grid_config = null
+	content.item_upgrade_config = null
 
 	var problems := content.validate()
 
-	assert_eq(problems.size(), 5, "Probleme: %s" % [problems])
+	assert_eq(problems.size(), 6, "Probleme: %s" % [problems])
 
 
 func test_problems_of_a_child_are_prefixed_with_its_id() -> void:

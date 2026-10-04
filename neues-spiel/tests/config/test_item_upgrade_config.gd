@@ -36,13 +36,6 @@ func _assert_single_problem(problems: Array[String], expected_text: String) -> v
 		assert_string_contains(problems[0], expected_text)
 
 
-func _step(bonus_percent: float, cost_item_id: String, cost_quantity: int) -> ItemUpgradeStepDef:
-	var step := ItemUpgradeStepDef.new()
-	step.bonus_percent = bonus_percent
-	step.cost = [RecipeInput.create(cost_item_id, cost_quantity)] as Array[RecipeInput]
-	return step
-
-
 func _config_with(upgrade_defs: Array[ItemUpgradeDef]) -> ItemUpgradeConfig:
 	var config := ItemUpgradeConfig.new()
 	config.upgrades = upgrade_defs
@@ -58,7 +51,11 @@ func _def(item_id: String, steps: Array[ItemUpgradeStepDef]) -> ItemUpgradeDef:
 
 func _valid_steps() -> Array[ItemUpgradeStepDef]:
 	return (
-		[_step(5.0, "ingot_copper", 2), _step(10.0, "ingot_copper", 4)] as Array[ItemUpgradeStepDef]
+		[
+			ContentFixture.build_upgrade_step(5.0, "ingot_copper", 2),
+			ContentFixture.build_upgrade_step(10.0, "ingot_copper", 4)
+		]
+		as Array[ItemUpgradeStepDef]
 	)
 
 
@@ -139,7 +136,9 @@ func test_a_duplicate_item_id_is_rejected() -> void:
 
 func test_a_step_without_a_positive_bonus_percent_is_rejected() -> void:
 	for invalid_bonus: float in [0.0, -5.0, NAN, INF]:
-		var steps: Array[ItemUpgradeStepDef] = [_step(invalid_bonus, "ingot_copper", 2)]
+		var steps: Array[ItemUpgradeStepDef] = [
+			ContentFixture.build_upgrade_step(invalid_bonus, "ingot_copper", 2)
+		]
 		var config := _config_with([_def("iron_hat", steps)] as Array[ItemUpgradeDef])
 
 		var problems := config.validate()
@@ -160,7 +159,9 @@ func test_a_step_without_any_cost_is_rejected() -> void:
 
 func test_a_cost_quantity_that_is_not_above_zero_is_rejected() -> void:
 	for invalid_quantity: int in [0, -3]:
-		var steps: Array[ItemUpgradeStepDef] = [_step(5.0, "ingot_copper", invalid_quantity)]
+		var steps: Array[ItemUpgradeStepDef] = [
+			ContentFixture.build_upgrade_step(5.0, "ingot_copper", invalid_quantity)
+		]
 		var config := _config_with([_def("iron_hat", steps)] as Array[ItemUpgradeDef])
 
 		_assert_single_problem(config.validate(), "quantity")
@@ -176,7 +177,9 @@ func test_a_blank_item_id_is_rejected() -> void:
 
 
 func test_an_empty_slot_in_a_list_is_reported() -> void:
-	var steps_with_gap: Array[ItemUpgradeStepDef] = [_step(5.0, "ingot_copper", 2), null]
+	var steps_with_gap: Array[ItemUpgradeStepDef] = [
+		ContentFixture.build_upgrade_step(5.0, "ingot_copper", 2), null
+	]
 	var config := _config_with([_def("iron_hat", steps_with_gap), null] as Array[ItemUpgradeDef])
 
 	var problems := config.validate()

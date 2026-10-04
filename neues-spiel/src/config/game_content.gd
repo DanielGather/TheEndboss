@@ -36,6 +36,10 @@ extends Resource
 ## Größen des aktiven Rasters und des Lagers sowie die Starter-Items.
 @export var inventory_grid_config: InventoryGridConfig
 
+@export_group("Upgrades")
+## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
+@export var item_upgrade_config: ItemUpgradeConfig
+
 
 ## Das Item mit dieser ID, oder null, wenn es keins gibt.
 func get_item(item_id: String) -> ItemDef:
@@ -102,6 +106,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_configs())
 	problems.append_array(_validate_items())
 	problems.append_array(_validate_inventory_grid())
+	problems.append_array(_validate_item_upgrades())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -190,6 +195,57 @@ func _find_shape_fit_problems() -> Array[String]:
 					(
 						'Item "%s": passt nicht in das leere %s (%d x %d).'
 						% [item_id, grid_label, grid_size.x, grid_size.y]
+					)
+				)
+	return problems
+
+
+## Die Upgrade-Config gegen die Item-Liste (validateItemUpgradesConfig in TheIdle): jeder Eintrag
+## gehört zu einer Ausrüstung, jede Zutat zu einem bekannten Item, und jede Ausrüstung hat einen
+## Eintrag (`steps` leer heißt "nicht verbesserbar"), damit kein Item ungewollt ohne Balancing
+## bleibt. Doppelte Einträge meldet schon `ItemUpgradeConfig.validate()`.
+func _validate_item_upgrades() -> Array[String]:
+	var problems: Array[String] = []
+	if item_upgrade_config == null:
+		problems.append("item_upgrade_config fehlt.")
+		return problems
+
+	_append_prefixed(problems, "item_upgrade_config", item_upgrade_config.validate())
+	for upgrade_def in item_upgrade_config.upgrades:
+		if upgrade_def != null:
+			problems.append_array(_find_upgrade_reference_problems(upgrade_def))
+	for item in items:
+		if item is GridEquipmentItemDef and item_upgrade_config.get_upgrade_def(item.id) == null:
+			problems.append(
+				(
+					'Item "%s": hat keinen Upgrade-Eintrag (steps leer heißt "nicht verbesserbar").'
+					% item.id
+				)
+			)
+	return problems
+
+
+func _find_upgrade_reference_problems(upgrade_def: ItemUpgradeDef) -> Array[String]:
+	var problems: Array[String] = []
+	var prefix := 'Upgrade "%s"' % upgrade_def.item_id
+	if (
+		not upgrade_def.item_id.is_empty()
+		and not get_item(upgrade_def.item_id) is GridEquipmentItemDef
+	):
+		problems.append("%s: kein Ausrüstungs-Item." % prefix)
+
+	for step_index in upgrade_def.steps.size():
+		var step := upgrade_def.steps[step_index]
+		if step == null:
+			continue
+		for cost_entry in step.cost:
+			if cost_entry == null or cost_entry.item_id.is_empty():
+				continue
+			if get_item(cost_entry.item_id) == null:
+				problems.append(
+					(
+						'%s, Schritt %d: Kosten-Item "%s" ist unbekannt.'
+						% [prefix, step_index + 1, cost_entry.item_id]
 					)
 				)
 	return problems
