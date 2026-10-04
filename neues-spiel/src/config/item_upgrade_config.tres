@@ -1,0 +1,185 @@
+[gd_resource type="Resource" script_class="ItemUpgradeConfig" format=3 uid="uid://cs0bcxqkh1wv0"]
+
+[ext_resource type="Script" path="res://src/config/item_upgrade_config.gd" id="1_1rica"]
+[ext_resource type="Script" path="res://src/config/item_upgrade_def.gd" id="2_ipdji"]
+[ext_resource type="Script" path="res://src/config/item_upgrade_step_def.gd" id="3_gqs4i"]
+[ext_resource type="Script" path="res://src/domain/recipe_input.gd" id="4_ex2yi"]
+
+[sub_resource type="Resource" id="Resource_my4m8"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 2
+
+[sub_resource type="Resource" id="Resource_cc0u1"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_my4m8")])
+
+[sub_resource type="Resource" id="Resource_bqend"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 4
+
+[sub_resource type="Resource" id="Resource_tjrwn"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 10.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_bqend")])
+
+[sub_resource type="Resource" id="Resource_2qw7i"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_q0cxt"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 15.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_2qw7i")])
+
+[sub_resource type="Resource" id="Resource_7hj0f"]
+script = ExtResource("2_ipdji")
+item_id = "iron_hat"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_cc0u1"), SubResource("Resource_tjrwn"), SubResource("Resource_q0cxt")])
+
+[sub_resource type="Resource" id="Resource_mq5dt"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_s4ww0"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_mq5dt")])
+
+[sub_resource type="Resource" id="Resource_kr1e7"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 5
+
+[sub_resource type="Resource" id="Resource_tddfh"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 10.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_kr1e7")])
+
+[sub_resource type="Resource" id="Resource_q3tew"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 8
+
+[sub_resource type="Resource" id="Resource_nypba"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 15.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_q3tew")])
+
+[sub_resource type="Resource" id="Resource_whwvu"]
+script = ExtResource("2_ipdji")
+item_id = "iron_shoulders"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_s4ww0"), SubResource("Resource_tddfh"), SubResource("Resource_nypba")])
+
+[sub_resource type="Resource" id="Resource_s6v7i"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 2
+
+[sub_resource type="Resource" id="Resource_r7ye6"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_s6v7i")])
+
+[sub_resource type="Resource" id="Resource_nne7j"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 4
+
+[sub_resource type="Resource" id="Resource_o5dpg"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 10.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_nne7j")])
+
+[sub_resource type="Resource" id="Resource_c1ok6"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_65n0w"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 15.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_c1ok6")])
+
+[sub_resource type="Resource" id="Resource_a4fmf"]
+script = ExtResource("2_ipdji")
+item_id = "copper_gloves"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_r7ye6"), SubResource("Resource_o5dpg"), SubResource("Resource_65n0w")])
+
+[sub_resource type="Resource" id="Resource_txfyg"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_abny1"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_txfyg")])
+
+[sub_resource type="Resource" id="Resource_f7nfo"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 5
+
+[sub_resource type="Resource" id="Resource_m2vqy"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 10.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_f7nfo")])
+
+[sub_resource type="Resource" id="Resource_7mnpf"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 8
+
+[sub_resource type="Resource" id="Resource_i5sm8"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 15.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_7mnpf")])
+
+[sub_resource type="Resource" id="Resource_yysmp"]
+script = ExtResource("2_ipdji")
+item_id = "copper_legs"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_abny1"), SubResource("Resource_m2vqy"), SubResource("Resource_i5sm8")])
+
+[sub_resource type="Resource" id="Resource_xd2wg"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 2
+
+[sub_resource type="Resource" id="Resource_pl3gg"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_xd2wg")])
+
+[sub_resource type="Resource" id="Resource_ukblc"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_k8bvv"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 10.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_ukblc")])
+
+[sub_resource type="Resource" id="Resource_rmhjf"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_copper"
+quantity = 5
+
+[sub_resource type="Resource" id="Resource_8wkcg"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 15.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_rmhjf")])
+
+[sub_resource type="Resource" id="Resource_7lbdv"]
+script = ExtResource("2_ipdji")
+item_id = "copper_boots"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_pl3gg"), SubResource("Resource_k8bvv"), SubResource("Resource_8wkcg")])
+
+[resource]
+script = ExtResource("1_1rica")
+upgrades = Array[ExtResource("2_ipdji")]([SubResource("Resource_7hj0f"), SubResource("Resource_whwvu"), SubResource("Resource_a4fmf"), SubResource("Resource_yysmp"), SubResource("Resource_7lbdv")])
