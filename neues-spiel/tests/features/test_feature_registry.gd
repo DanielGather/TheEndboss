@@ -3,8 +3,9 @@ extends GutTest
 # Portiert aus featureRegistry.ts (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): die
 # Navigation der Hauptszene hat einen Eintrag je Feature (Beschriftung und Panel); die
 # eingeschalteten Features (`FeatureFlags`) erscheinen in der Reihenfolge des Enums. Holzfäller,
-# Bergbau und Sägewerk entfallen (Beschluss 19). Belegt ist in 5b nur das Schmelzen, die übrigen
-# Einträge haben noch kein Panel (`panel_scene` leer) und zeigen den Platzhalter "kommt später".
+# Bergbau und Sägewerk entfallen (Beschluss 19). Belegt sind Schmelze, Schmiede, Charakter und
+# Profil (6a); Boss und Dungeon haben noch kein Panel (`panel_scene` leer) und zeigen den
+# Platzhalter "kommt später".
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
 # (Beschriftungen wie in `FEATURE_REGISTRY` der Referenz).

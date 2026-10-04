@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage: Ein Feature der Navigation ohne eigenes Panel zeigt einen Platzhalter, der
-# seinen Namen nennt und "kommt später" sagt (5b: nur die Schmelze ist belegt).
+# seinen Namen nennt und "kommt später" sagt (ab 6a sind nur noch Boss und Dungeon ohne Panel).
 
 const PlaceholderPanelScene = preload("res://src/features/main/placeholder_panel.tscn")
 

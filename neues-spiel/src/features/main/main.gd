@@ -2,9 +2,10 @@ class_name MainScreen
 extends Control
 ## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Navigation mit einem
 ## Eintrag je eingeschaltetem Feature (`FeatureFlags`), in der Mitte das Panel des gewählten
-## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Belegt ist in 5b nur die
-## Schmelze, die übrigen Features zeigen einen Platzhalter "kommt später". Dass etwas "im
-## Hintergrund läuft", gibt es nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
+## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Belegt sind Schmelze,
+## Schmiede, Charakter und Profil, Boss und Dungeon zeigen einen Platzhalter "kommt später". In der
+## Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt es
+## nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
 ##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat

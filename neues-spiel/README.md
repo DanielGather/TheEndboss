@@ -4,7 +4,7 @@ TheEndboss ist ein Spiel in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatib
 
 Das TypeScript-Projekt unter `C:\Programmieren\Privat\TheIdle` ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests. Es wird hier nur gelesen. Regeln, Ordnerstruktur und Arbeitsweise stehen in [`CLAUDE.md`](CLAUDE.md), der Fahrplan in [`docs/migration/PLAN.md`](docs/migration/PLAN.md), bewusste Abweichungen in [`docs/migration/NOTES.md`](docs/migration/NOTES.md).
 
-**Stand:** Phase 0 bis 5 abgeschlossen (4a Handwerk und Beute, 4b Spielstand, 5a Zustand und Speichern mit den Autoloads `SaveService` und `GameState`, 5b Oberfläche der ersten Scheibe). Spielbar ist die Schmelze: Die Hauptszene hat Navigation, Schmelz-Fenster und Loot-Fenster, im Debug-Build einen Item-Geber für Erze und Barren. Die übrigen Features der Navigation zeigen „Kommt später.“
+**Stand:** Phase 0 bis 5 und 6a abgeschlossen (4a Handwerk und Beute, 4b Spielstand, 5a Zustand und Speichern mit den Autoloads `SaveService` und `GameState`, 5b Oberfläche der ersten Scheibe, 6a Schmiede, Charakter-Screen mit Werteübersicht und Profil). Spielbar sind Schmelze und Schmiede, der Charakter-Screen zeigt die Werte (das Ausrüstungsraster kommt in 6b), das Profil die Account-Stats und „Fortschritt zurücksetzen“. Die Hauptszene hat Navigation, Loot-Fenster, gibt das Gesamtlevel in der Kopfzeile an und hat im Debug-Build einen Item-Geber für Erze und Barren. Boss und Dungeon zeigen „Kommt später.“
 
 ## Voraussetzungen
 
