@@ -58,10 +58,16 @@ func test_the_first_panel_is_the_smelting_panel() -> void:
 	assert_true(_panels(main)[0] is SmeltingPanel)
 
 
+func test_the_second_panel_is_the_smithing_panel() -> void:
+	var main := _build_main()
+
+	assert_true(_panels(main)[1] is SmithingPanel)
+
+
 func test_the_features_without_a_panel_show_the_placeholder() -> void:
 	var main := _build_main()
 
-	for panel_index in range(1, 6):
+	for panel_index: int in [2, 3, 4, 5]:
 		assert_true(_panels(main)[panel_index] is PlaceholderPanel, "Panel %d" % panel_index)
 
 

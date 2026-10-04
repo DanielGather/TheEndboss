@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/features/main/feature_entry.gd" id="1_3eom8"]
 [ext_resource type="PackedScene" path="res://src/features/smelting/smelting_panel.tscn" id="2_slv24"]
+[ext_resource type="PackedScene" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
 [ext_resource type="Script" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
@@ -13,6 +14,7 @@ panel_scene = ExtResource("2_slv24")
 script = ExtResource("1_3eom8")
 feature = 1
 label = "Schmiede"
+panel_scene = ExtResource("4_smith")
 
 [sub_resource type="Resource" id="Resource_hmtjk"]
 script = ExtResource("1_3eom8")

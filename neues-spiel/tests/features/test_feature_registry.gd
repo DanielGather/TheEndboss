@@ -62,12 +62,14 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
 
 
-func test_only_smelting_has_a_panel_in_this_phase() -> void:
+func test_the_built_features_have_a_panel_and_the_others_do_not() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	var built_features: Array[FeatureFlags.Feature] = [
+		FeatureFlags.Feature.SMELTING, FeatureFlags.Feature.SMITHING
+	]
 
 	for entry in registry.entries:
-		var should_be_built := entry.feature == FeatureFlags.Feature.SMELTING
-		assert_eq(entry.is_built(), should_be_built, entry.label)
+		assert_eq(entry.is_built(), built_features.has(entry.feature), entry.label)
 
 
 func test_the_real_registry_covers_every_feature_of_the_flags() -> void:
