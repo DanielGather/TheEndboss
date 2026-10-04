@@ -166,6 +166,33 @@ static func add_item_to_grid(
 	return GridAddition.create(new_entries)
 
 
+## Wie `add_item_to_grid`, für Aufrufer mit einem eigenen Code für "kein Platz" (Schmieden:
+## SMITHING_STORAGE_FULL, Boss-Beute: BOSS_LOOT_NO_STORAGE_SPACE). GRID_NO_SPACE wird in diesen Code
+## übersetzt. GRID_UNKNOWN_ITEM kann nach `GameContent.validate()` nicht auftreten (jede Ausrüstung
+## hat eine gültige Form, Rezepte und Beute verweisen nur auf Ausrüstung): Es ist ein Daten- oder
+## Programmierfehler und wird deshalb mit Kontext geloggt und als Fehlschlag gemeldet, nicht
+## verschluckt. Die Ausnahme von "die Domain loggt nicht" gilt nur für diesen Fall.
+static func add_item_with_full_failure(
+	entries: Array[GridItemEntry],
+	grid_size: Vector2i,
+	shape_by_item_id: Dictionary[String, ItemShape],
+	item_id: String,
+	instance_id: String,
+	full_code: String,
+	full_message: String
+) -> Outcome:
+	var addition := add_item_to_grid(entries, grid_size, shape_by_item_id, item_id, instance_id)
+	if addition.is_ok:
+		return addition
+	if addition.code == ErrorCodes.GRID_NO_SPACE:
+		return Outcome.failure(full_code, full_message)
+
+	push_error(
+		'%s: Item "%s" (Instanz "%s") hat keine Form.' % [addition.code, item_id, instance_id]
+	)
+	return addition
+
+
 ## Die Beispiel-Items aus `InventoryGridConfig.starter_storage_item_ids` als fertig platziertes
 ## Lager-Raster. Instanz-IDs sind deterministisch (`starter-<Index>-<Item-ID>`), damit zwei Aufrufe
 ## dasselbe Raster liefern. Ein Starter-Item ohne Platz fehlt, der Index zählt trotzdem weiter.
