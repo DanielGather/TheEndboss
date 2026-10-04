@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DebugItemGiverConfig" format=3 uid="uid://bgocgknqaxpo6"]
+
+[ext_resource type="Script" path="res://src/config/debug_item_giver_config.gd" id="1_esdpc"]
+
+[resource]
+script = ExtResource("1_esdpc")

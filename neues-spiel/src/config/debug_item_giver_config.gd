@@ -1,0 +1,16 @@
+class_name DebugItemGiverConfig
+extends Resource
+## Einstellungen des Debug-Item-Gebers (Beschluss 23): Er gibt Rohstoffe und Barren, damit Schmelze
+## und Schmiede vor dem Dungeon testbar sind. Nur im Debug-Build wirksam (Regel 10).
+
+@export_group("Geben")
+## Wie viele Stück ein Klick gibt. Zehn Kupfererz sind genau ein Kupferbarren (recipes.config.ts).
+@export var quantity_per_click: int = 10
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if quantity_per_click <= 0:
+		problems.append("quantity_per_click muss größer als 0 sein (ist %d)." % quantity_per_click)
+	return problems
