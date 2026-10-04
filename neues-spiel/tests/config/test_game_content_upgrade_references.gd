@@ -81,7 +81,10 @@ func test_an_equipment_item_without_an_upgrade_entry_is_rejected() -> void:
 # Zusätze: Fälle ohne TS-Vorlage
 
 
-func test_every_real_equipment_item_has_an_upgrade_entry() -> void:
+func test_every_real_equipment_item_has_stats_and_an_upgrade_entry() -> void:
+	# Ersetzt "jedes Ausrüstungs-Item hat Stats" (validateEquipmentConfig, Beschluss 3: Pflichtfeld)
+	# und "jedes Ausrüstungs-Item hat einen Upgrade-Eintrag" (validateItemUpgradesConfig) auf dem
+	# vollen Bestand: 5 Kupferteile und 10 Warlock-Teile.
 	var content := load(GAME_CONTENT_PATH) as GameContent
 	assert_not_null(content)
 	if content == null:
@@ -92,10 +95,13 @@ func test_every_real_equipment_item_has_an_upgrade_entry() -> void:
 		if not content_item is GridEquipmentItemDef:
 			continue
 		equipment_count += 1
+		var equipment := content_item as GridEquipmentItemDef
+		assert_not_null(equipment.stats, "%s: Stats" % equipment.id)
 		assert_not_null(
-			content.item_upgrade_config.get_upgrade_def(content_item.id), content_item.id
+			content.item_upgrade_config.get_upgrade_def(equipment.id),
+			"%s: Upgrade-Eintrag" % equipment.id
 		)
-	assert_gt(equipment_count, 0)
+	assert_eq(equipment_count, 15, "5 Kupferteile und 10 Warlock-Teile")
 
 
 func test_an_equipment_item_that_is_not_upgradable_still_needs_an_entry() -> void:

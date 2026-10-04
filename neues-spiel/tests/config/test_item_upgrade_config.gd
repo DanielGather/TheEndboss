@@ -18,8 +18,8 @@ const CONFIG_DIRECTORY: String = "res://src/config"
 const ITEM_UPGRADE_CONFIG_PATH: String = "res://src/config/item_upgrade_config.tres"
 
 # Erwartung aus ITEM_UPGRADE_DEFS in TheIdle (shared/game-rules/itemUpgrades.config.ts): je Item
-# drei Schritte mit +5 %, +10 % und +15 %, die Kosten in Kupferbarren je Schritt. Die zehn
-# Warlock-Teile der Referenz kommen mit den Boss-Items (Phase 4a).
+# drei Schritte. Die fünf Kupferteile geben +5 %, +10 % und +15 % und kosten Kupferbarren, die
+# zehn Warlock-Teile (Boss-Beute) geben je +5 % und kosten Eisenbarren.
 const EXPECTED_COPPER_COSTS: Dictionary[String, Array] = {
 	"iron_hat": [2, 4, 6],
 	"iron_shoulders": [3, 5, 8],
@@ -27,7 +27,20 @@ const EXPECTED_COPPER_COSTS: Dictionary[String, Array] = {
 	"copper_legs": [3, 5, 8],
 	"copper_boots": [2, 3, 5],
 }
-const EXPECTED_BONUS_PERCENTS: Array[float] = [5.0, 10.0, 15.0]
+const EXPECTED_COPPER_BONUS_PERCENTS: Array[float] = [5.0, 10.0, 15.0]
+const EXPECTED_WARLOCK_IRON_COSTS: Dictionary[String, Array] = {
+	"warlock_helm": [2, 4, 6],
+	"warlock_chestplate": [3, 6, 9],
+	"warlock_trousers": [2, 4, 6],
+	"warlock_gloves": [2, 4, 6],
+	"warlock_claws": [2, 4, 6],
+	"warlock_boots": [2, 4, 6],
+	"warlock_treads": [2, 4, 6],
+	"warlock_pauldrons": [3, 5, 8],
+	"warlock_necklace": [3, 6, 9],
+	"warlock_ring": [3, 6, 9],
+}
+const EXPECTED_WARLOCK_BONUS_PERCENTS: Array[float] = [5.0, 5.0, 5.0]
 
 
 func _assert_single_problem(problems: Array[String], expected_text: String) -> void:
@@ -74,30 +87,56 @@ func test_all_item_upgrade_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_config_has_the_values_of_the_reference_project() -> void:
+func _load_real_config() -> ItemUpgradeConfig:
 	var config := load(ITEM_UPGRADE_CONFIG_PATH) as ItemUpgradeConfig
 	assert_not_null(
 		config, "%s lässt sich nicht als ItemUpgradeConfig laden" % ITEM_UPGRADE_CONFIG_PATH
 	)
-	if config == null:
-		return
+	return config
 
-	assert_eq(config.upgrades.size(), EXPECTED_COPPER_COSTS.size())
-	for item_id: String in EXPECTED_COPPER_COSTS:
+
+## Jeder Eintrag hat drei Schritte mit einer Zutat (`cost_item_id`), den erwarteten Prozenten und
+## den erwarteten Mengen.
+func _assert_steps(
+	config: ItemUpgradeConfig,
+	expected_costs: Dictionary[String, Array],
+	cost_item_id: String,
+	expected_bonus_percents: Array[float]
+) -> void:
+	for item_id: String in expected_costs:
 		var steps := config.get_steps(item_id)
 		assert_eq(steps.size(), 3, item_id)
 		for step_index in steps.size():
 			var step_label := "%s, Schritt %d" % [item_id, step_index + 1]
 			assert_eq(
-				steps[step_index].bonus_percent, EXPECTED_BONUS_PERCENTS[step_index], step_label
+				steps[step_index].bonus_percent, expected_bonus_percents[step_index], step_label
 			)
 			assert_eq(steps[step_index].cost.size(), 1, step_label)
-			assert_eq(steps[step_index].cost[0].item_id, "ingot_copper", step_label)
+			assert_eq(steps[step_index].cost[0].item_id, cost_item_id, step_label)
 			assert_eq(
-				steps[step_index].cost[0].quantity,
-				EXPECTED_COPPER_COSTS[item_id][step_index],
-				step_label
+				steps[step_index].cost[0].quantity, expected_costs[item_id][step_index], step_label
 			)
+
+
+func test_the_real_config_has_the_values_of_the_reference_project() -> void:
+	var config := _load_real_config()
+	if config == null:
+		return
+
+	assert_eq(
+		config.upgrades.size(), EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size()
+	)
+	_assert_steps(config, EXPECTED_COPPER_COSTS, "ingot_copper", EXPECTED_COPPER_BONUS_PERCENTS)
+
+
+func test_the_real_config_has_the_warlock_values_of_the_reference_project() -> void:
+	var config := _load_real_config()
+	if config == null:
+		return
+
+	_assert_steps(
+		config, EXPECTED_WARLOCK_IRON_COSTS, "ingot_iron", EXPECTED_WARLOCK_BONUS_PERCENTS
+	)
 
 
 # Nachschlagen

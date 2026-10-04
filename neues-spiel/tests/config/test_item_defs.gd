@@ -4,7 +4,7 @@ extends GutTest
 # - "accepts the real config as shipped": lädt alle Item-.tres und ruft validate() auf.
 # - "rejects a duplicate id": braucht die ganze Item-Liste, steht deshalb in test_game_content.gd.
 # - "lets necklaces and rings occupy exactly one inventory cell": Hals- und Ringitems sind in der
-#   Referenz Boss-Beute und kommen erst mit den Boss-Items in Phase 4a; bis dahin wartet der Test.
+#   Referenz Boss-Beute (Warlock-Halskette und -Ring), sie kamen mit den Boss-Items in Phase 4a.
 # - "rejects an equipment item without an equipment_slot": das Feld heißt hier `equipment_slot` und
 #   steht bei fehlender Angabe auf UNSET, validate() meldet es.
 # - "rejects a resource item with an equipment_slot set": entfällt als Laufzeittest, weil
@@ -85,11 +85,21 @@ func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	var jewelry_slots := [
 		GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING
 	]
+	var found_slots: Array[int] = []
 	for equipment: GridEquipmentItemDef in _load_equipment_by_id().values():
 		if equipment.equipment_slot in jewelry_slots:
+			found_slots.append(equipment.equipment_slot)
 			assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
 
-	pending("Hals- und Ringitems sind Boss-Beute und kommen mit den Boss-Items in Phase 4a.")
+	# Genau ein Halsband und ein Ring, sonst liefe die Schleife oben ins Leere.
+	found_slots.sort()
+	assert_eq(
+		found_slots,
+		(
+			[GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING]
+			as Array[int]
+		)
+	)
 
 
 func test_equipment_without_an_equipment_slot_is_rejected() -> void:
@@ -210,12 +220,11 @@ func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_r
 	var equipment_by_id := _load_equipment_by_id()
 	var slot := GridEquipmentItemDef.EquipmentSlot
 
-	var found_ids := equipment_by_id.keys()
-	found_ids.sort()
-	assert_eq(
-		found_ids, ["copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"]
-	)
-	if equipment_by_id.size() != 5:
+	for copper_id: String in [
+		"copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"
+	]:
+		assert_has(equipment_by_id, copper_id)
+	if not equipment_by_id.has("iron_hat") or equipment_by_id.size() < 5:
 		return
 
 	var expected: Array = [
@@ -236,9 +245,10 @@ func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_r
 func test_equipment_has_the_stats_of_the_reference_project() -> void:
 	# Erwartung aus EQUIPMENT_ITEM_DEFS (equipment.config.ts). Der Kupferhut hat dort 5 Leben und
 	# 0,05 Leben/s (die Kommentare nennen +10 und +0,25), siehe docs/migration/NOTES.md.
+	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd.
 	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 5:
-		fail_test("Erwartet 5 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
+	if equipment_by_id.size() != 15:
+		fail_test("Erwartet 15 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
 		return
 
 	_assert_stats(

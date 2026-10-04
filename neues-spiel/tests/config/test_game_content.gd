@@ -9,6 +9,25 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
+# Alle 15 Ausrüstungs-Items, alphabetisch: 5 Kupferteile und 10 Warlock-Teile (Boss-Beute).
+const ALL_EQUIPMENT_IDS: Array[String] = [
+	"copper_boots",
+	"copper_gloves",
+	"copper_legs",
+	"iron_hat",
+	"iron_shoulders",
+	"warlock_boots",
+	"warlock_chestplate",
+	"warlock_claws",
+	"warlock_gloves",
+	"warlock_helm",
+	"warlock_necklace",
+	"warlock_pauldrons",
+	"warlock_ring",
+	"warlock_treads",
+	"warlock_trousers",
+]
+
 
 func _load_real_content() -> GameContent:
 	var content := load(GAME_CONTENT_PATH) as GameContent
@@ -44,7 +63,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.smithing_skill)
 	assert_not_null(content.inventory_grid_config)
 	assert_not_null(content.item_upgrade_config)
-	assert_eq(content.items.size(), 11, "6 Ressourcen und 5 Ausrüstungsteile")
+	assert_eq(content.items.size(), 21, "6 Ressourcen, 5 Kupferteile und 10 Warlock-Teile")
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
 
@@ -112,7 +131,7 @@ func test_the_equipment_stats_are_listed_by_item_id_without_resources() -> void:
 	assert_eq(stats_by_item_id["iron_hat"].max_hp, 5.0)
 
 
-func test_the_real_equipment_stats_cover_all_five_copper_pieces() -> void:
+func test_the_real_equipment_stats_cover_all_equipment_items() -> void:
 	var content := _load_real_content()
 	if content == null:
 		return
@@ -121,9 +140,7 @@ func test_the_real_equipment_stats_cover_all_five_copper_pieces() -> void:
 	var item_ids := stats_by_item_id.keys()
 	item_ids.sort()
 
-	assert_eq(
-		item_ids, ["copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"]
-	)
+	assert_eq(item_ids, ALL_EQUIPMENT_IDS)
 	assert_almost_eq(stats_by_item_id["iron_hat"].max_hp, 5.0, CLOSE_ENOUGH)
 
 
@@ -136,7 +153,7 @@ func test_the_equipment_shapes_are_listed_by_item_id_without_resources() -> void
 	assert_eq(shape_by_item_id["iron_hat"].rows, PackedStringArray(["XX", "XX"]))
 
 
-func test_the_real_equipment_shapes_cover_all_five_copper_pieces() -> void:
+func test_the_real_equipment_shapes_cover_all_equipment_items() -> void:
 	var content := _load_real_content()
 	if content == null:
 		return
@@ -144,9 +161,7 @@ func test_the_real_equipment_shapes_cover_all_five_copper_pieces() -> void:
 	var item_ids := content.get_equipment_shapes_by_item_id().keys()
 	item_ids.sort()
 
-	assert_eq(
-		item_ids, ["copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"]
-	)
+	assert_eq(item_ids, ALL_EQUIPMENT_IDS)
 
 
 # validate()

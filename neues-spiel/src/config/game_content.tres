@@ -29,6 +29,16 @@
 [ext_resource type="Resource" path="res://src/config/skills/smithing.tres" id="27_sj2dd"]
 [ext_resource type="Resource" path="res://src/config/inventory_grid_config.tres" id="28_k3m9q"]
 [ext_resource type="Resource" path="res://src/config/item_upgrade_config.tres" id="29_w7n2d"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_helm.tres" id="30_wl000"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_chestplate.tres" id="31_wl001"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_trousers.tres" id="32_wl002"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_gloves.tres" id="33_wl003"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_claws.tres" id="34_wl004"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_boots.tres" id="35_wl005"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_treads.tres" id="36_wl006"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_pauldrons.tres" id="37_wl007"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_necklace.tres" id="38_wl008"]
+[ext_resource type="Resource" path="res://src/config/items/warlock_ring.tres" id="39_wl009"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -36,7 +46,7 @@ character_config = ExtResource("1_1a3cb")
 game_config = ExtResource("2_p8tax")
 smelting_skill = ExtResource("20_sq1m7")
 smithing_skill = ExtResource("27_sj2dd")
-items = Array[ExtResource("3_cyv36")]([ExtResource("4_bomp6"), ExtResource("5_5p4iq"), ExtResource("6_slpjn"), ExtResource("7_p4sko"), ExtResource("8_mi25f"), ExtResource("9_f283e"), ExtResource("10_wtcx4"), ExtResource("11_bv6kv"), ExtResource("12_cusyj"), ExtResource("13_2svbn"), ExtResource("14_8g3xs")])
+items = Array[ExtResource("3_cyv36")]([ExtResource("4_bomp6"), ExtResource("5_5p4iq"), ExtResource("6_slpjn"), ExtResource("7_p4sko"), ExtResource("8_mi25f"), ExtResource("9_f283e"), ExtResource("10_wtcx4"), ExtResource("11_bv6kv"), ExtResource("12_cusyj"), ExtResource("13_2svbn"), ExtResource("14_8g3xs"), ExtResource("30_wl000"), ExtResource("31_wl001"), ExtResource("32_wl002"), ExtResource("33_wl003"), ExtResource("34_wl004"), ExtResource("35_wl005"), ExtResource("36_wl006"), ExtResource("37_wl007"), ExtResource("38_wl008"), ExtResource("39_wl009")])
 smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtResource("18_eokf4"), ExtResource("19_qngse")])
 smithing_recipes = Array[ExtResource("21_ce3kk")]([ExtResource("22_4o1cw"), ExtResource("23_6gw0f"), ExtResource("24_jc86b"), ExtResource("25_saixi"), ExtResource("26_6a6bh")])
 inventory_grid_config = ExtResource("28_k3m9q")

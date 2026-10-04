@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://cywbaxltoyao3"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_hfxm3"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_850fk"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_y60lq"]
+
+[sub_resource type="Resource" id="Resource_s7hss"]
+script = ExtResource("2_850fk")
+rows = PackedStringArray("X.", "XX")
+
+[sub_resource type="Resource" id="Resource_saljn"]
+script = ExtResource("3_y60lq")
+max_hp = 25.0
+hp_regen = 0.05
+move_speed = 70.0
+crit_chance = 0.01
+
+[resource]
+script = ExtResource("1_hfxm3")
+equipment_slot = 7
+shape = SubResource("Resource_s7hss")
+stats = SubResource("Resource_saljn")
+id = "warlock_treads"
+display_name = "Warlock-Schreiter"
+icon_ref = "equip-feet"

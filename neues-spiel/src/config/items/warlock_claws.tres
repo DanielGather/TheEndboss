@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://pr6hg85xyqpx"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_mtdvs"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_gxviy"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_r7gnw"]
+
+[sub_resource type="Resource" id="Resource_3q1he"]
+script = ExtResource("2_gxviy")
+rows = PackedStringArray("XX", "XX")
+
+[sub_resource type="Resource" id="Resource_p5a4i"]
+script = ExtResource("3_r7gnw")
+max_hp = 5.0
+attack_damage = 0.15
+move_speed = 10.0
+crit_chance = 0.02
+
+[resource]
+script = ExtResource("1_mtdvs")
+equipment_slot = 6
+shape = SubResource("Resource_3q1he")
+stats = SubResource("Resource_p5a4i")
+id = "warlock_claws"
+display_name = "Warlock-Klauen"
+icon_ref = "equip-hands"
