@@ -1,10 +1,16 @@
 extends UiStateTestCase
 
 # Portiert aus CharacterScreen.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): der
-# Charakter-Screen ist eine Spalte aus der Werteübersicht (`StatList`) und darunter dem
-# Ausrüstungsraster (`InventoryGrids`). Das Raster kommt erst in Phase 6b; der Screen hat dafür
-# schon seinen Platz (`GridHost`), aber noch keinen Inhalt. Laden und Ladefehler zeigt die
-# Werteübersicht selbst ("noch nicht geladen"), der Screen hat keinen eigenen Zustand.
+# Charakter-Screen ist eine Spalte aus der Werteübersicht (`StatList`) und darunter den
+# Ausrüstungsrastern (`InventoryGrids`, seit Phase 6b). Laden und Ladefehler zeigt die
+# Werteübersicht selbst ("noch nicht geladen"), der Screen hat keinen eigenen Zustand. Die Werte
+# ändern sich sofort, wenn ein Item ins aktive Raster oder heraus verschoben oder verbessert wird
+# (Signal `stats_changed`, Regel 9): Die Tests legen ein Item mit `_drop_data` am Raster ab, wie
+# Godots Drag & Drop es beim Loslassen tut.
+#
+# Erwartete Werte (aus der Config, von Hand): Basis Leben 100, jeder Kupferhut (iron_hat) +5 Leben;
+# Upgrade-Stufe 1 des Huts +5 % (5,25 Leben); aktives Raster 4 x 6, Lager 12 x 12; die
+# Starter-Items liegen im Lager, der Hut starter-0-iron_hat bei Spalte 0, Zeile 0 (2 x 2 Zellen).
 
 const CharacterScreenScene = preload("res://src/features/character/character_screen.tscn")
 
@@ -21,13 +27,23 @@ func test_the_screen_shows_the_stat_list_first() -> void:
 	assert_eq(stat_list.get_index(), 0)
 
 
-func test_the_screen_has_an_empty_place_for_the_grid_below_the_stats() -> void:
+func test_the_screen_shows_the_grids_below_the_stats() -> void:
 	var screen := _build_screen()
 
 	var grid_host := screen.get_node("%GridHost") as Control
-	assert_eq(grid_host.get_child_count(), 0, "das Raster kommt in Phase 6b")
+	assert_eq(grid_host.get_child_count(), 1, "die Raster sitzen auf dem Platz aus 6a")
+	assert_true(grid_host.get_child(0) is InventoryGrids)
 	assert_gt(grid_host.get_index(), screen.get_node("%StatList").get_index())
 	assert_ne(grid_host.size_flags_vertical & Control.SIZE_EXPAND, 0, "der Platz füllt den Rest")
+
+
+func test_the_screen_has_both_grids() -> void:
+	var screen := _build_screen()
+
+	var boards := screen.find_children("*", "ItemGridBoard", true, false)
+	assert_eq(boards.size(), 2)
+	assert_eq((boards[0] as ItemGridBoard).grid_name, GridLayouts.GridName.ACTIVE)
+	assert_eq((boards[1] as ItemGridBoard).grid_name, GridLayouts.GridName.STORAGE)
 
 
 func test_the_stats_follow_the_game_through_the_screen() -> void:
@@ -43,3 +59,78 @@ func test_before_the_game_is_loaded_the_stat_list_says_so() -> void:
 	var screen := _build_screen()
 
 	assert_true((screen.get_node("%StatList").get_node("%NotLoadedLabel") as Label).visible)
+
+
+# Werte und Raster gehören zusammen (Regel 9)
+
+
+func _active_board(screen: Control) -> ItemGridBoard:
+	return screen.find_children("*", "ItemGridBoard", true, false)[0] as ItemGridBoard
+
+
+func _storage_board(screen: Control) -> ItemGridBoard:
+	return screen.find_children("*", "ItemGridBoard", true, false)[1] as ItemGridBoard
+
+
+func _max_hp_text(screen: Control) -> String:
+	var first_row := screen.get_node("%StatList").get_node("%Rows").get_child(0)
+	return (first_row.get_node("%ValueLabel") as Label).text
+
+
+## Legt dieses Starter-Item aus dem Lager bei (column, row) ins aktive Raster, so wie Godot beim
+## Loslassen: `_drop_data` am aktiven Raster mit den Daten des Ziehens.
+func _drop_into_the_active_grid(
+	screen: Control, instance_id: String, column: int, row: int
+) -> void:
+	var drag_data := GridDragData.create(instance_id, "iron_hat", GridLayouts.GridName.STORAGE, 0)
+	var pointer := Vector2(2, 2) + Vector2(column + 1, row + 1) * 44.0
+	_active_board(screen)._drop_data(pointer, drag_data)
+
+
+func test_dropping_an_item_into_the_active_grid_raises_the_value_at_once() -> void:
+	var screen := _build_screen()
+	start_game_with(new_character_with_inventory({}))
+	assert_eq(_max_hp_text(screen), "100", "ohne Ausrüstung die Basis")
+
+	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+
+	assert_eq(_max_hp_text(screen), "105", "der Kupferhut gibt +5 Leben")
+
+
+func test_dropping_it_back_into_the_storage_lowers_the_value_at_once() -> void:
+	var screen := _build_screen()
+	start_game_with(new_character_with_inventory({}))
+	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+	var hat_data := GridDragData.create(
+		"starter-0-iron_hat", "iron_hat", GridLayouts.GridName.ACTIVE, 0
+	)
+
+	_storage_board(screen)._drop_data(Vector2(2, 2) + Vector2(7, 5) * 44.0, hat_data)
+
+	assert_eq(_max_hp_text(screen), "100")
+
+
+func test_a_refused_drop_leaves_the_value_alone() -> void:
+	var screen := _build_screen()
+	start_game_with(new_character_with_inventory({}))
+	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+
+	# Die Handschuhe auf den Hut (aktives Raster 0,0 bis 1,1): überlappt, abgelehnt.
+	var gloves_data := GridDragData.create(
+		"starter-1-copper_gloves", "copper_gloves", GridLayouts.GridName.STORAGE, 0
+	)
+	_active_board(screen)._drop_data(Vector2(2, 2) + Vector2(1, 1) * 44.0, gloves_data)
+
+	assert_eq(_max_hp_text(screen), "105")
+
+
+func test_upgrading_an_equipped_item_raises_the_value_at_once() -> void:
+	var screen := _build_screen()
+	start_game_with(new_character_with_inventory({"ingot_copper": 5}))
+	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+
+	var outcome := GameState.upgrade_item("starter-0-iron_hat")
+
+	assert_true(outcome.is_ok, outcome.message)
+	# 100 + 5 * 1,05 Leben, angezeigt mit zwei Nachkommastellen.
+	assert_eq(_max_hp_text(screen), "105.25")

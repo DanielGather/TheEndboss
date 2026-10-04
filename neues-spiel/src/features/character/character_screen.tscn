@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c5ma6537b2ap6"]
 
 [ext_resource type="PackedScene" path="res://src/features/character/stat_list.tscn" id="1_stats"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_grid/inventory_grids.tscn" id="2_grids"]
 
 [node name="CharacterScreen" type="VBoxContainer"]
 
@@ -12,3 +13,6 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="InventoryGrids" parent="GridHost" instance=ExtResource("2_grids")]
+layout_mode = 2
