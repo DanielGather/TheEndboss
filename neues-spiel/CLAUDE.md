@@ -23,7 +23,7 @@ TheEndboss ist die Godot-Neuimplementierung des TypeScript-Spiels TheIdle (Refer
     src/ui/          wiederverwendbare UI-Bausteine, Theme
     assets/          Sprites, Tilesets, Icons
     tests/           spiegelt src/ (domain, config, adapters, features, ui)
-    tools/           run_tests.ps1, check.ps1
+    tools/           run_tests.ps1, check.ps1, format.ps1, screenshot.gd
     docs/migration/  PLAN.md (Fahrplan + Haken), PATTERNS.md (Vorlagen), NOTES.md (Abweichungen)
 
 Abhängigkeitsrichtung: `features` → `domain`/`config`; `adapters` → `domain`. `domain` importiert nie aus `features`, `adapters` oder `autoloads`.

@@ -1,0 +1,170 @@
+extends SceneTree
+## Macht ein Bild einer Szene, damit sich Layout und Lesbarkeit prüfen lassen, ohne das Spiel von
+## Hand zu starten. Läuft OHNE `--headless` (ein Fenster öffnet sich kurz, ohne Fenster gibt es kein
+## Bild):
+##
+##   godot --path . -s res://tools/screenshot.gd -- <szene.tscn> <ziel.png> [BreitexHöhe] [zustand]
+##
+##   <szene.tscn>   Szene, z. B. res://src/features/main/main.tscn (auch ein Pfad außerhalb des
+##                  Projekts).
+##   <ziel.png>     Zieldatei. Nur im Temp-Ordner (Regel: nie ins Repository, nie nach user://);
+##                  ein Pfad ohne Ordner landet in <Temp>/theendboss_screenshots/.
+##   BreitexHöhe    Bildgröße, Standard 1920x1080 (z. B. 1280x720). Gerendert wird in einen
+##                  SubViewport, nicht in das Fenster (das sich unter die Bildschirmgröße
+##                  zwingen ließe); bei 1280x720 ist der Inhalt wie in der Produktion mit
+##                  Stretch `canvas_items` skaliert: Das Layout bleibt das von 1920x1080, nur
+##                  die Schrift wird kleiner.
+##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP) oder `damaged`
+##                  (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
+##
+## Die Autoloads (`SaveService`, `GameState`) sind in diesem Modus vorhanden. Das Skript verdrahtet
+## ihnen eine eigene Spielstand-Datei im Temp-Ordner, damit der echte Spielstand unter `user://`
+## nie berührt wird, und räumt sie danach auf. Die Szene startet damit in dem Zustand, den sie in
+## der Produktion hätte (die Hauptszene lädt den Spielstand selbst).
+
+const FRAMES_TO_WAIT: int = 3
+## Die Größe, für die das Spiel gebaut ist (viewport_width und viewport_height in project.godot).
+const BASE_SIZE: Vector2i = Vector2i(1920, 1080)
+const SCREENSHOT_DIRECTORY_NAME: String = "theendboss_screenshots"
+const SAVE_DIRECTORY_NAME: String = "theendboss_screenshot_save"
+const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
+
+var _save_directory: String = ""
+
+
+func _initialize() -> void:
+	var arguments := OS.get_cmdline_user_args()
+	if arguments.size() < 2:
+		_fail("Aufruf: -- <szene.tscn> <ziel.png> [BreitexHöhe] [new|rich|damaged]")
+		return
+
+	var scene_path := arguments[0]
+	var target_path := _resolve_target_path(arguments[1])
+	var image_size := _parse_size(arguments[2]) if arguments.size() > 2 else BASE_SIZE
+	var state_name := arguments[3] if arguments.size() > 3 else "new"
+	if target_path.is_empty() or image_size == Vector2i.ZERO:
+		return
+
+	var scene := load(scene_path) as PackedScene
+	if scene == null:
+		_fail("Szene nicht ladbar: %s" % scene_path)
+		return
+	if not _prepare_save_file(state_name):
+		return
+
+	var viewport := SubViewport.new()
+	viewport.size = image_size
+	viewport.size_2d_override = BASE_SIZE
+	viewport.size_2d_override_stretch = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	viewport.add_child(scene.instantiate())
+	for frame in FRAMES_TO_WAIT:
+		await process_frame
+
+	var image := viewport.get_texture().get_image()
+	var save_error := image.save_png(target_path)
+	_clean_up_save_directory()
+	if save_error != OK:
+		_fail("Bild nicht gespeichert (%s): %s" % [error_string(save_error), target_path])
+		return
+	print(
+		(
+			"Bild: %s (%dx%d, Zustand %s)"
+			% [target_path, image.get_width(), image.get_height(), state_name]
+		)
+	)
+	quit(0)
+
+
+func _fail(reason: String) -> void:
+	printerr("FEHLER: %s" % reason)
+	_clean_up_save_directory()
+	quit(1)
+
+
+## Nur der Temp-Ordner ist erlaubt: nie ins Repository (`res://` und der Projektordner), nie nach
+## `user://`. Ein Name ohne Ordner kommt nach `<Temp>/theendboss_screenshots/`.
+func _resolve_target_path(requested_path: String) -> String:
+	var temp_directory := OS.get_temp_dir().replace("\\", "/").trim_suffix("/")
+	var target_path := requested_path.replace("\\", "/")
+	if not target_path.contains("/"):
+		target_path = "%s/%s/%s" % [temp_directory, SCREENSHOT_DIRECTORY_NAME, target_path]
+
+	var forbidden_prefixes: Array[String] = [
+		"res://",
+		"user://",
+		ProjectSettings.globalize_path("res://").replace("\\", "/"),
+		ProjectSettings.globalize_path("user://").replace("\\", "/"),
+	]
+	for forbidden_prefix in forbidden_prefixes:
+		if target_path.begins_with(forbidden_prefix):
+			_fail("Das Ziel liegt im Projekt oder in user://: %s" % target_path)
+			return ""
+	if not target_path.begins_with(temp_directory):
+		_fail("Das Ziel muss im Temp-Ordner (%s) liegen: %s" % [temp_directory, target_path])
+		return ""
+	if target_path.get_extension().to_lower() != "png":
+		_fail("Das Ziel muss eine .png-Datei sein: %s" % target_path)
+		return ""
+
+	DirAccess.make_dir_recursive_absolute(target_path.get_base_dir())
+	return target_path
+
+
+func _parse_size(size_text: String) -> Vector2i:
+	var parts := size_text.to_lower().split("x")
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		_fail('Ungültige Größe "%s" (erwartet: BreitexHöhe, z. B. 1280x720)' % size_text)
+		return Vector2i.ZERO
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+## Verdrahtet den Autoloads eine Spielstand-Datei im Temp-Ordner und legt den gewünschten Zustand
+## hinein. Gibt `false` zurück (und beendet), wenn der Zustand unbekannt ist.
+func _prepare_save_file(state_name: String) -> bool:
+	if not state_name in ["new", "rich", "damaged"]:
+		_fail('Unbekannter Zustand "%s" (new, rich oder damaged)' % state_name)
+		return false
+
+	var temp_directory := OS.get_temp_dir().replace("\\", "/").trim_suffix("/")
+	_save_directory = "%s/%s" % [temp_directory, SAVE_DIRECTORY_NAME]
+	_clean_up_save_directory()
+	DirAccess.make_dir_recursive_absolute(_save_directory)
+	var save_path := "%s/savegame.json" % _save_directory
+	var repository := LocalFileSaveRepository.new(save_path)
+
+	var game_content := load(GAME_CONTENT_PATH) as GameContent
+	if state_name == "rich":
+		var outcome := repository.save_game(_build_rich_save(game_content))
+		if not outcome.is_ok:
+			_fail("Spielstand nicht geschrieben: %s" % outcome.message)
+			return false
+	elif state_name == "damaged":
+		var damaged_file := FileAccess.open(save_path, FileAccess.WRITE)
+		damaged_file.store_string("{ das ist kein gültiges JSON")
+		damaged_file.close()
+
+	var save_service := root.get_node("SaveService")
+	save_service.setup(repository)
+	return true
+
+
+## Ein Spielstand, in dem sich alles zeigt: Erze und Barren im Inventar, Schmelz-Level 2.
+func _build_rich_save(game_content: GameContent) -> SaveData:
+	var inventory: Dictionary[String, int] = {
+		"raw_ore_copper": 34,
+		"raw_ore_iron": 3,
+		"ingot_copper": 5,
+		"ingot_iron": 1,
+	}
+	var skills := SkillSet.create(SkillProgress.create(2, 120), SkillProgress.create(1, 0))
+	return SaveData.create_new(game_content).with_inventory(inventory).with_skills(skills)
+
+
+func _clean_up_save_directory() -> void:
+	if _save_directory.is_empty() or not DirAccess.dir_exists_absolute(_save_directory):
+		return
+	for file_name in DirAccess.get_files_at(_save_directory):
+		DirAccess.remove_absolute("%s/%s" % [_save_directory, file_name])
+	DirAccess.remove_absolute(_save_directory)
