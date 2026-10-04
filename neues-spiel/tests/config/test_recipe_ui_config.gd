@@ -5,7 +5,8 @@ extends GutTest
 # `RecipeUiConfig`, gemeinsam für alle Rezept-Fenster (Schmelze, später Schmiede).
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
-# gegen die Zahlen der Referenz.
+# gegen die Zahlen der Referenz. Dazu kommen zwei Werte, die in der Referenz in `index.css` stehen
+# (`.recipe-list { width: 260px }`, `.recipe-list__entry--locked { opacity: 0.55 }`).
 
 const CONFIG_DIRECTORY: String = "res://src/config"
 const RECIPE_UI_CONFIG_PATH: String = "res://src/config/recipe_ui_config.tres"
@@ -17,6 +18,8 @@ func _valid_config() -> RecipeUiConfig:
 	config.detail_icon_size_px = 84
 	config.material_icon_size_px = 24
 	config.icon_inset_px = 6
+	config.list_width_px = 260
+	config.locked_entry_opacity = 0.55
 	return config
 
 
@@ -39,6 +42,8 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 	assert_eq(config.detail_icon_size_px, 84)
 	assert_eq(config.material_icon_size_px, 24)
 	assert_eq(config.icon_inset_px, 6)
+	assert_eq(config.list_width_px, 260)
+	assert_almost_eq(config.locked_entry_opacity, 0.55, 0.0001)
 
 
 func test_a_valid_config_has_no_problems() -> void:
@@ -60,6 +65,21 @@ func test_a_negative_inset_is_rejected() -> void:
 	config.icon_inset_px = -1
 
 	assert_string_contains(" ".join(config.validate()), "icon_inset_px")
+
+
+func test_a_list_width_of_zero_is_rejected() -> void:
+	var config := _valid_config()
+	config.list_width_px = 0
+
+	assert_string_contains(" ".join(config.validate()), "list_width_px")
+
+
+func test_an_opacity_outside_zero_to_one_is_rejected() -> void:
+	for opacity: float in [-0.1, 0.0, 1.1]:
+		var config := _valid_config()
+		config.locked_entry_opacity = opacity
+
+		assert_string_contains(" ".join(config.validate()), "locked_entry_opacity")
 
 
 func test_an_inset_that_leaves_no_room_for_the_icon_is_rejected() -> void:

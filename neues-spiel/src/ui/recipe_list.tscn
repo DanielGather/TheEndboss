@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dx82cqgobky6x"]
+
+[ext_resource type="Script" path="res://src/ui/recipe_list.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/recipe_ui_config.tres" id="2_config"]
+
+[node name="RecipeList" type="VBoxContainer"]
+size_flags_horizontal = 0
+size_flags_vertical = 0
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")

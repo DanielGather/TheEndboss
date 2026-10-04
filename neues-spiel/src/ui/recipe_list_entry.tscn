@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dnjx5lowcnh86"]
+
+[ext_resource type="Script" path="res://src/ui/recipe_list_entry.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/recipe_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_icon.tscn" id="3_icon"]
+
+[node name="RecipeListEntry" type="MarginContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Frame" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"RecipeEntryButton"
+
+[node name="Content" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EntryContentMargin"
+
+[node name="Row" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RecipeIcon" parent="Content/Row" instance=ExtResource("3_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Texts" type="VBoxContainer" parent="Content/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="Content/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LevelLabel" type="Label" parent="Content/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+
+[node name="OwnedLabel" type="Label" parent="Content/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2

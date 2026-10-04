@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bxu5d1g57522p"]
+
+[ext_resource type="Script" path="res://src/ui/recipe_layout.gd" id="1_script"]
+
+[node name="RecipeLayout" type="HBoxContainer"]
+theme_type_variation = &"WideGapHBox"
+script = ExtResource("1_script")
+
+[node name="HintPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"HintPanel"
+
+[node name="HintLabel" type="Label" parent="HintPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3

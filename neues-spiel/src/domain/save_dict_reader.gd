@@ -3,8 +3,7 @@ extends RefCounted
 ## Liest ein untypisiertes Spielstand-Dokument (aus der JSON-Datei) und wandelt es sofort in
 ## typisierte Klassen um: die Lese-Richtung der Dictionary-Grenze (`SaveData.from_dict`, die
 ## Schreib-Richtung ist `SaveData.to_dict`). Geprüft werden hier nur Dinge, die kein `GameContent`
-## brauchen:
-##   - die Schema-Version (UNKNOWN_SAVE_SCHEMA_VERSION),
+## brauchen:   - die Schema-Version (UNKNOWN_SAVE_SCHEMA_VERSION),
 ##   - die Form: jedes Feld ist da, kein unbekanntes Feld, richtiger Typ, ganze Zahlen
 ##     (SAVE_INVALID_STRUCTURE). Godots JSON kennt nur `float`; eine ganze Zahl wie 3.0 gilt als 3,
 ##   - Wertebereiche: Level ab 1 und XP ab 0 (SAVE_INVALID_SKILL), Zähler ab 0

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://cmgs843dffyjn"]
+
+[ext_resource type="Script" path="res://src/ui/recipe_material_entry.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/recipe_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="3_icon"]
+
+[node name="RecipeMaterialEntry" type="HBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Icon" parent="." instance=ExtResource("3_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AmountLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2

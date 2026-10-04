@@ -1,7 +1,8 @@
 class_name RecipeUiConfig
 extends Resource
 ## Die Darstellung der Rezept-Fenster (RECIPE_ICON_UI in recipeUi.config.ts in TheIdle): Größen der
-## Rezept-Symbole. Gemeinsam für Schmelze und Schmiede. Die Rezepte selbst (Level, XP, Material)
+## Rezept-Symbole, dazu Breite der Liste und Abblendung gesperrter Einträge (in der Referenz
+## `index.css`). Gemeinsam für Schmelze und Schmiede. Die Rezepte selbst (Level, XP, Material)
 ## stehen in den Rezept-Configs, Farben und Abstände der Spalten im Theme (`src/ui/theme.tres`).
 
 @export_group("Symbole")
@@ -16,6 +17,12 @@ extends Resource
 ## echtes Symbol statt des Item-Bilds einsetzen (siehe `RecipeIcon`).
 @export var icon_inset_px: int = 6
 
+@export_group("Liste")
+## Breite der Rezeptliste links, in Pixeln der Basisauflösung 1920x1080.
+@export var list_width_px: int = 260
+## Deckkraft (0 bis 1) eines gesperrten Listeneintrags, dessen Level noch fehlt.
+@export var locked_entry_opacity: float = 0.55
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -24,6 +31,12 @@ func validate() -> Array[String]:
 		var icon_size: int = get(size_name)
 		if icon_size <= 0:
 			problems.append("%s muss größer als 0 sein (ist %d)." % [size_name, icon_size])
+	if list_width_px <= 0:
+		problems.append("list_width_px muss größer als 0 sein (ist %d)." % list_width_px)
+	if locked_entry_opacity <= 0.0 or locked_entry_opacity > 1.0:
+		problems.append(
+			"locked_entry_opacity muss in (0, 1] liegen (ist %s)." % locked_entry_opacity
+		)
 	if icon_inset_px < 0:
 		problems.append("icon_inset_px darf nicht negativ sein (ist %d)." % icon_inset_px)
 	elif 2 * icon_inset_px >= mini(list_icon_size_px, detail_icon_size_px):
