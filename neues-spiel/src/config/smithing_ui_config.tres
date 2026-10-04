@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SmithingUiConfig" format=3 uid="uid://b310b2c8l2s2b"]
+
+[ext_resource type="Script" path="res://src/config/smithing_ui_config.gd" id="1_boj5p"]
+
+[resource]
+script = ExtResource("1_boj5p")
