@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_legs.tres" id="25_saixi"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_boots.tres" id="26_6a6bh"]
 [ext_resource type="Resource" path="res://src/config/skills/smithing.tres" id="27_sj2dd"]
+[ext_resource type="Resource" path="res://src/config/inventory_grid_config.tres" id="28_k3m9q"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -37,3 +38,4 @@ smithing_skill = ExtResource("27_sj2dd")
 items = Array[ExtResource("3_cyv36")]([ExtResource("4_bomp6"), ExtResource("5_5p4iq"), ExtResource("6_slpjn"), ExtResource("7_p4sko"), ExtResource("8_mi25f"), ExtResource("9_f283e"), ExtResource("10_wtcx4"), ExtResource("11_bv6kv"), ExtResource("12_cusyj"), ExtResource("13_2svbn"), ExtResource("14_8g3xs")])
 smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtResource("18_eokf4"), ExtResource("19_qngse")])
 smithing_recipes = Array[ExtResource("21_ce3kk")]([ExtResource("22_4o1cw"), ExtResource("23_6gw0f"), ExtResource("24_jc86b"), ExtResource("25_saixi"), ExtResource("26_6a6bh")])
+inventory_grid_config = ExtResource("28_k3m9q")

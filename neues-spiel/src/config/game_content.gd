@@ -32,6 +32,10 @@ extends Resource
 ## Alle Schmiede-Rezepte.
 @export var smithing_recipes: Array[SmithingRecipeDef] = []
 
+@export_group("Inventar")
+## Größen des aktiven Rasters und des Lagers sowie die Starter-Items.
+@export var inventory_grid_config: InventoryGridConfig
+
 
 ## Das Item mit dieser ID, oder null, wenn es keins gibt.
 func get_item(item_id: String) -> ItemDef:
@@ -81,11 +85,23 @@ func get_equipment_stats_by_item_id() -> Dictionary[String, StatBlock]:
 	return stats_by_item_id
 
 
+## Ordnet jeder Ausrüstungs-ID ihre Form zu (getItemShape in TheIdle; Eingabe für `InventoryGrid`).
+## Rohstoffe haben keine Form, sie lassen sich nie ins Raster legen. Eine ungültige Form steht
+## trotzdem drin, `InventoryGrid` behandelt sie wie "keine Form".
+func get_equipment_shapes_by_item_id() -> Dictionary[String, ItemShape]:
+	var shape_by_item_id: Dictionary[String, ItemShape] = {}
+	for item in items:
+		if item is GridEquipmentItemDef and item.shape != null:
+			shape_by_item_id[item.id] = item.shape
+	return shape_by_item_id
+
+
 ## Prüft sich selbst und alle Verweise (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_validate_configs())
 	problems.append_array(_validate_items())
+	problems.append_array(_validate_inventory_grid())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -133,6 +149,49 @@ func _validate_items() -> Array[String]:
 		if seen_ids.has(item.id):
 			problems.append('doppelte Item-ID "%s".' % item.id)
 		seen_ids[item.id] = true
+	return problems
+
+
+## Das Raster-Setup (validateInventoryGridConfig in TheIdle): die Config selbst, jedes Starter-Item
+## ist eine Ausrüstung und jede Form passt in ein leeres Raster. Ohne einen Tippfehler in der Form
+## wäre das Item unsichtbar und gefertigte Teile fänden keinen Platz. Dass jede Ausrüstung eine
+## gültige Form hat, prüft schon `GridEquipmentItemDef.validate()`.
+func _validate_inventory_grid() -> Array[String]:
+	var problems: Array[String] = []
+	if inventory_grid_config == null:
+		problems.append("inventory_grid_config fehlt.")
+		return problems
+
+	var config_problems := inventory_grid_config.validate()
+	_append_prefixed(problems, "inventory_grid_config", config_problems)
+	for starter_item_id in inventory_grid_config.starter_storage_item_ids:
+		if not get_item(starter_item_id) is GridEquipmentItemDef:
+			problems.append('Starter-Item "%s" ist kein Ausrüstungs-Item.' % starter_item_id)
+	if config_problems.is_empty():
+		problems.append_array(_find_shape_fit_problems())
+	return problems
+
+
+## Jede gültige Form muss in das leere aktive Raster und in das leere Lager passen.
+func _find_shape_fit_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var shape_by_item_id := get_equipment_shapes_by_item_id()
+	var empty_grids: Dictionary[String, Vector2i] = {
+		"aktive Raster": inventory_grid_config.active_grid_size,
+		"Lager": inventory_grid_config.storage_grid_size,
+	}
+	for item_id in shape_by_item_id:
+		if shape_by_item_id[item_id].get_cells().is_empty():
+			continue  # ungültige Form: schon als Item-Problem gemeldet
+		for grid_label in empty_grids:
+			var grid_size := empty_grids[grid_label]
+			if InventoryGrid.find_first_fit([], grid_size, shape_by_item_id, item_id) == null:
+				problems.append(
+					(
+						'Item "%s": passt nicht in das leere %s (%d x %d).'
+						% [item_id, grid_label, grid_size.x, grid_size.y]
+					)
+				)
 	return problems
 
 

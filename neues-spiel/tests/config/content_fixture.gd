@@ -7,7 +7,8 @@ extends RefCounted
 const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
 
 
-## 2 Rohstoffe, 1 Ausrüstung, je 1 Schmelz- und Schmiede-Rezept, beide Skills bis Level 3.
+## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item), je 1 Schmelz- und Schmiede-Rezept, beide
+## Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12).
 static func build_content() -> GameContent:
 	var content := GameContent.new()
 	content.character_config = load(CHARACTER_CONFIG_PATH) as CharacterConfig
@@ -23,7 +24,14 @@ static func build_content() -> GameContent:
 		build_smelting_recipe("smelt_ingot_copper", "ingot_copper", "raw_ore_copper")
 	]
 	content.smithing_recipes = [build_smithing_recipe("craft_iron_hat", "iron_hat", "ingot_copper")]
+	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
 	return content
+
+
+static func build_inventory_grid_config(starter_item_ids: Array[String]) -> InventoryGridConfig:
+	var grid_config := InventoryGridConfig.new()
+	grid_config.starter_storage_item_ids = starter_item_ids
+	return grid_config
 
 
 static func build_skill(max_level: int, steps: Array[int]) -> SkillConfig:

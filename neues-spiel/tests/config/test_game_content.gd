@@ -42,6 +42,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.game_config)
 	assert_not_null(content.smelting_skill)
 	assert_not_null(content.smithing_skill)
+	assert_not_null(content.inventory_grid_config)
 	assert_eq(content.items.size(), 11, "6 Ressourcen und 5 Ausrüstungsteile")
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
@@ -125,6 +126,28 @@ func test_the_real_equipment_stats_cover_all_five_copper_pieces() -> void:
 	assert_almost_eq(stats_by_item_id["iron_hat"].max_hp, 5.0, CLOSE_ENOUGH)
 
 
+func test_the_equipment_shapes_are_listed_by_item_id_without_resources() -> void:
+	var content := ContentFixture.build_content()
+
+	var shape_by_item_id := content.get_equipment_shapes_by_item_id()
+
+	assert_eq(shape_by_item_id.keys(), ["iron_hat"])
+	assert_eq(shape_by_item_id["iron_hat"].rows, PackedStringArray(["XX", "XX"]))
+
+
+func test_the_real_equipment_shapes_cover_all_five_copper_pieces() -> void:
+	var content := _load_real_content()
+	if content == null:
+		return
+
+	var item_ids := content.get_equipment_shapes_by_item_id().keys()
+	item_ids.sort()
+
+	assert_eq(
+		item_ids, ["copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"]
+	)
+
+
 # validate()
 
 
@@ -138,10 +161,11 @@ func test_missing_configs_are_reported() -> void:
 	content.game_config = null
 	content.smelting_skill = null
 	content.smithing_skill = null
+	content.inventory_grid_config = null
 
 	var problems := content.validate()
 
-	assert_eq(problems.size(), 4, "Probleme: %s" % [problems])
+	assert_eq(problems.size(), 5, "Probleme: %s" % [problems])
 
 
 func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
