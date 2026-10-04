@@ -71,3 +71,23 @@ func test_a_panel_without_children_has_an_empty_content_area() -> void:
 	var panel := _build_panel("Loot")
 
 	assert_eq(panel.get_content().get_child_count(), 0)
+
+
+func test_a_long_title_wraps_instead_of_widening_the_panel() -> void:
+	# Ein schmales Panel (das aktive Raster, 180 px breit) darf von seiner Überschrift ("Aktives
+	# Raster (Werte zählen)") nicht breit gezogen werden: Die Überschrift bricht um.
+	var panel := _build_panel("Aktives Raster (Werte zählen)")
+
+	assert_ne(_title_label(panel).autowrap_mode, TextServer.AUTOWRAP_OFF)
+
+
+func test_a_narrow_content_decides_the_width_not_the_title() -> void:
+	var narrow_content := Control.new()
+	narrow_content.custom_minimum_size = Vector2(180, 40)
+	var panel := _build_panel("Aktives Raster (Werte zählen)", [narrow_content] as Array[Control])
+
+	var minimum_width := panel.get_combined_minimum_size().x
+
+	# Die Überschrift allein wäre rund 340 px breit; mit Umbruch bestimmt der Inhalt die Breite
+	# (180 px plus der Rand des Panels).
+	assert_lt(minimum_width, 260.0)
