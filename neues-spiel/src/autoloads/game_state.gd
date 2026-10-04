@@ -216,9 +216,7 @@ func upgrade_item(instance_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 
-	var state := ItemUpgradeState.create(
-		save_data.inventory, save_data.active_grid, save_data.storage_grid, save_data.item_upgrades
-	)
+	var state := _item_upgrade_state()
 	var plan := ItemUpgrade.plan_item_upgrade(state, instance_id, game_content.item_upgrade_config)
 	if not plan.is_ok:
 		return plan
@@ -228,14 +226,46 @@ func upgrade_item(instance_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Fragt, ob diese Item-Instanz jetzt verbessert werden dürfte: Erfolg, oder der Fehlschlag mit
+## Code und Meldung, die `upgrade_item` zurückgäbe (ITEM_UPGRADE_*). Ändert nichts, meldet kein
+## Signal und speichert nicht; das Verbessern-Fenster zeigt den Grund neben dem Knopf (in TheIdle
+## ruft `UpgradePanel.tsx` dafür `planItemUpgrade` selbst auf).
+func check_item_upgrade(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := ItemUpgrade.plan_item_upgrade(
+		_item_upgrade_state(), instance_id, game_content.item_upgrade_config
+	)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
+## Fragt, ob dieses Verschieben jetzt gültig wäre: Erfolg, oder der Fehlschlag mit Code und Meldung,
+## die `move_grid_item` zurückgäbe (GRID_ITEM_NOT_FOUND, GRID_UNKNOWN_ITEM, GRID_OUT_OF_BOUNDS,
+## GRID_OVERLAP). Ändert nichts, meldet kein Signal und speichert nicht; das Raster fragt bei jeder
+## Mausbewegung über dem Raster, um die Vorschau grün oder rot zu zeichnen (in TheIdle ruft
+## `InventoryGrids.tsx` dafür `planGridMove` selbst auf).
+func check_grid_move(move: GridMove) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryGrid.plan_grid_move(_grid_layouts(), move, game_content)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
 ## Verschiebt ein Item im oder zwischen den Rastern. In TheIdle lief das über eine Edge Function.
 func move_grid_item(move: GridMove) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	var layouts := GridLayouts.create(save_data.active_grid, save_data.storage_grid)
-	var plan := InventoryGrid.plan_grid_move(layouts, move, game_content)
+	var plan := InventoryGrid.plan_grid_move(_grid_layouts(), move, game_content)
 	if not plan.is_ok:
 		return plan
 
@@ -334,6 +364,16 @@ func _crafting_state() -> CraftingState:
 	return CraftingState.create(
 		save_data.skills, save_data.inventory, save_data.storage_grid, save_data.account_stats
 	)
+
+
+func _item_upgrade_state() -> ItemUpgradeState:
+	return ItemUpgradeState.create(
+		save_data.inventory, save_data.active_grid, save_data.storage_grid, save_data.item_upgrades
+	)
+
+
+func _grid_layouts() -> GridLayouts:
+	return GridLayouts.create(save_data.active_grid, save_data.storage_grid)
 
 
 func _commit_crafting(result: CraftResult) -> void:
