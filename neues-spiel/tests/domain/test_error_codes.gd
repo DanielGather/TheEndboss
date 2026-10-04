@@ -43,6 +43,13 @@ func test_grid_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.GRID_ITEM_NOT_FOUND, "GRID_ITEM_NOT_FOUND")
 
 
+func test_smithing_codes_match_the_reference_project() -> void:
+	assert_eq(ErrorCodes.SMITHING_UNKNOWN_RECIPE, "SMITHING_UNKNOWN_RECIPE")
+	assert_eq(ErrorCodes.SMITHING_LEVEL_TOO_LOW, "SMITHING_LEVEL_TOO_LOW")
+	assert_eq(ErrorCodes.SMITHING_MISSING_MATERIALS, "SMITHING_MISSING_MATERIALS")
+	assert_eq(ErrorCodes.SMITHING_STORAGE_FULL, "SMITHING_STORAGE_FULL")
+
+
 func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
