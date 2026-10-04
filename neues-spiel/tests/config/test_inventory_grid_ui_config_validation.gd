@@ -25,7 +25,12 @@ func test_a_size_of_zero_or_less_is_rejected() -> void:
 
 
 func test_a_negative_frame_width_is_rejected() -> void:
-	for property_name: String in ["grid_border_width_px", "grid_line_width_px"]:
+	for property_name: String in [
+		"grid_border_width_px",
+		"grid_line_width_px",
+		"upgrade_badge_outline_px",
+		"upgrade_badge_inset_px"
+	]:
 		var config := _valid_config()
 		config.set(property_name, -1)
 

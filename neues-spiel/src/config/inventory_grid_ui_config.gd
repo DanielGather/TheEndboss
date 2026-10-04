@@ -60,6 +60,12 @@ extends Resource
 @export var upgrade_badge_color: Color = Color("#ffd54f")
 ## Schriftgröße dieser Marke in Pixeln der Basisauflösung (`badgeFontSizePx`).
 @export var upgrade_badge_font_size_px: int = 11
+## Farbe des Umrisses um die Marke, damit sie auf jeder Zellfarbe lesbar bleibt (`text-shadow`).
+@export var upgrade_badge_outline_color: Color = Color.BLACK
+## Dicke dieses Umrisses in Pixeln. 0 = kein Umriss.
+@export var upgrade_badge_outline_px: int = 2
+## Abstand der Marke zur rechten und zur unteren Kante der Zelle in Pixeln.
+@export var upgrade_badge_inset_px: int = 2
 
 @export_group("Tooltip")
 ## Kantenlänge des Symbols neben dem Namen im Tooltip.
@@ -99,6 +105,8 @@ func validate() -> Array[String]:
 	var frame_widths: Dictionary[String, int] = {
 		"grid_border_width_px": grid_border_width_px,
 		"grid_line_width_px": grid_line_width_px,
+		"upgrade_badge_outline_px": upgrade_badge_outline_px,
+		"upgrade_badge_inset_px": upgrade_badge_inset_px,
 	}
 	for width_name in frame_widths:
 		if frame_widths[width_name] < 0:

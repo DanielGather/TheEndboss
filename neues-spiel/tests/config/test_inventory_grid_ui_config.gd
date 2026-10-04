@@ -101,6 +101,16 @@ func test_the_real_config_has_the_upgrade_badge_of_the_reference_project() -> vo
 	assert_eq(config.upgrade_badge_font_size_px, 11)
 
 
+func test_the_real_config_has_the_badge_outline_and_inset_of_the_reference_project() -> void:
+	# index.css, .item-grid__upgrade-badge: right 2px, bottom 1px (hier ein Wert, 2 px),
+	# text-shadow: 0 0 2px #000 (ein schwarzer Umriss von 2 px).
+	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
+
+	assert_eq(config.upgrade_badge_outline_color, Color.BLACK)
+	assert_eq(config.upgrade_badge_outline_px, 2)
+	assert_eq(config.upgrade_badge_inset_px, 2)
+
+
 func test_the_real_config_has_the_grid_frame_of_the_reference_project() -> void:
 	# index.css, .item-grid: border 2px solid var(--panel-border) (#2c303c), Linien 1 px in
 	# derselben Farbe.
