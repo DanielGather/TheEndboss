@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://bwp212abc4wlv"]
+
+[ext_resource type="Script" path="res://src/features/main/load_failure_dialog.gd" id="1_script"]
+
+[node name="LoadFailureDialog" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Dimmer" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimmerPanel"
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dialog" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_type_variation = &"ErrorDialogPanel"
+
+[node name="Column" type="VBoxContainer" parent="Center/Dialog"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Center/Dialog/Column"]
+layout_mode = 2
+theme_type_variation = &"ErrorTitleLabel"
+text = "Spielstand konnte nicht geladen werden"
+
+[node name="ExplanationLabel" type="Label" parent="Center/Dialog/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Dein Spielstand konnte nicht geladen werden: Die Datei ist beschädigt oder lässt sich nicht lesen. Mit „Neu anfangen“ wird die beschädigte Datei als savegame.corrupt-<Zeit>.json im selben Ordner gesichert (sie wird nicht gelöscht) und ein neues Spiel beginnt. Mit „Beenden“ schließt sich das Spiel, und es wird nichts verändert."
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Dialog/Column"]
+layout_mode = 2
+
+[node name="StartOverButton" type="Button" parent="Center/Dialog/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Neu anfangen"
+
+[node name="QuitButton" type="Button" parent="Center/Dialog/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Beenden"
+
+[node name="ErrorLabel" type="Label" parent="Center/Dialog/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="DetailsLabel" type="Label" parent="Center/Dialog/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
