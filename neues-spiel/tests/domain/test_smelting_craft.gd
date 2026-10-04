@@ -131,7 +131,7 @@ func test_it_does_not_count_the_slot_of_an_input_that_is_only_partly_used_up_as_
 	assert_eq(outcome.code, ErrorCodes.SMELTING_INVENTORY_FULL)
 
 
-func test_a_recipe_with_an_unknown_result_is_a_data_error_not_a_full_inventory() -> void:
+func test_a_recipe_with_an_unknown_output_item_is_a_data_error_with_its_own_code() -> void:
 	# Nach GameContent.validate() unmöglich; hier mit einem absichtlich kaputten Inhalt.
 	var content := ContentFixture.build_content()
 	content.smelting_recipes[0].output_item_id = "does_not_exist"
@@ -141,8 +141,12 @@ func test_a_recipe_with_an_unknown_result_is_a_data_error_not_a_full_inventory()
 	)
 
 	assert_false(outcome.is_ok)
-	assert_eq(outcome.code, ErrorCodes.SMELTING_UNKNOWN_RECIPE)
-	assert_push_error('Rezept "smelt_ingot_copper" hat das unbekannte Ergebnis "does_not_exist"')
+	assert_eq(outcome.code, ErrorCodes.SMELTING_UNKNOWN_OUTPUT_ITEM)
+	assert_ne(outcome.code, ErrorCodes.SMELTING_UNKNOWN_RECIPE, "das Rezept ist bekannt")
+	assert_ne(outcome.code, ErrorCodes.SMELTING_INVENTORY_FULL, "kein Platzproblem")
+	assert_push_error(
+		'Rezept "smelt_ingot_copper" hat das unbekannte Ergebnis-Item "does_not_exist"'
+	)
 
 
 func test_planning_does_not_change_the_state() -> void:

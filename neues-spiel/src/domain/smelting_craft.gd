@@ -13,9 +13,11 @@ extends RefCounted
 
 ## Entscheidet, ob das Rezept jetzt hergestellt werden darf. Erfolg ist ein `SmeltingCraftPlan`.
 ## Fehlschlag, in dieser Reihenfolge: SMELTING_UNKNOWN_RECIPE, RECIPE_LEVEL_TOO_LOW und
-## RECIPE_MISSING_MATERIALS (beide aus `Eligibility`), SMELTING_INVENTORY_FULL (das Ergebnis ist ein
-## neues Item und die Kategorie hat schon 16 verschiedene; dann wird auch kein Material
-## verbraucht - die Referenz zog das Material ab und verwarf das Ergebnis still).
+## RECIPE_MISSING_MATERIALS (beide aus `Eligibility`), SMELTING_UNKNOWN_OUTPUT_ITEM (das Rezept
+## verweist auf ein Ergebnis-Item, das es nicht gibt: ein Config-Fehler, nach
+## `GameContent.validate()` unmöglich), SMELTING_INVENTORY_FULL (das Ergebnis ist ein neues Item
+## und die Kategorie hat schon 16 verschiedene; dann wird auch kein Material verbraucht - die
+## Referenz zog das Material ab und verwarf das Ergebnis still).
 ##
 ## Der Platz wird nach dem Abziehen der Zutaten geprüft: Verbraucht das Schmelzen eine Zutat ganz,
 ## ist deren Slot danach frei und das Ergebnis darf ihn belegen.
@@ -39,13 +41,13 @@ static func plan_smelting_craft(
 	if game_content.get_item(recipe.output_item_id) == null:
 		push_error(
 			(
-				'%s: Rezept "%s" hat das unbekannte Ergebnis "%s".'
-				% [ErrorCodes.SMELTING_UNKNOWN_RECIPE, recipe.id, recipe.output_item_id]
+				'%s: Rezept "%s" hat das unbekannte Ergebnis-Item "%s".'
+				% [ErrorCodes.SMELTING_UNKNOWN_OUTPUT_ITEM, recipe.id, recipe.output_item_id]
 			)
 		)
 		return Outcome.failure(
-			ErrorCodes.SMELTING_UNKNOWN_RECIPE,
-			"Rezept hat ein unbekanntes Ergebnis: %s" % recipe_id
+			ErrorCodes.SMELTING_UNKNOWN_OUTPUT_ITEM,
+			'Das Ergebnis-Item "%s" des Rezepts gibt es nicht.' % recipe.output_item_id
 		)
 
 	var inventory_after: Dictionary[String, int] = state.inventory.duplicate()

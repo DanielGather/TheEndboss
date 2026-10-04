@@ -59,12 +59,13 @@ func test_boss_loot_codes_match_the_reference_project() -> void:
 func test_smelting_codes_are_new_and_few() -> void:
 	# Level und Material nutzen RECIPE_LEVEL_TOO_LOW / RECIPE_MISSING_MATERIALS (Eligibility).
 	assert_eq(ErrorCodes.SMELTING_UNKNOWN_RECIPE, "SMELTING_UNKNOWN_RECIPE")
+	assert_eq(ErrorCodes.SMELTING_UNKNOWN_OUTPUT_ITEM, "SMELTING_UNKNOWN_OUTPUT_ITEM")
 	assert_eq(ErrorCodes.SMELTING_INVENTORY_FULL, "SMELTING_INVENTORY_FULL")
 	var smelting_codes: Array[String] = []
 	for constant_name: String in _all_codes():
 		if constant_name.begins_with("SMELTING_"):
 			smelting_codes.append(constant_name)
-	assert_eq(smelting_codes.size(), 2, "weitere SMELTING_*-Codes: %s" % [smelting_codes])
+	assert_eq(smelting_codes.size(), 3, "weitere SMELTING_*-Codes: %s" % [smelting_codes])
 
 
 func test_item_upgrade_codes_match_the_reference_project() -> void:

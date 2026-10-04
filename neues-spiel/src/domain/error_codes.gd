@@ -30,6 +30,7 @@ const BOSS_LOOT_NO_STORAGE_SPACE: String = "BOSS_LOOT_NO_STORAGE_SPACE"
 # Schmelzen (neu: in TheIdle schmilzt die Zeit-Engine, processing.ts). Level und Material nutzen
 # RECIPE_LEVEL_TOO_LOW und RECIPE_MISSING_MATERIALS.
 const SMELTING_UNKNOWN_RECIPE: String = "SMELTING_UNKNOWN_RECIPE"
+const SMELTING_UNKNOWN_OUTPUT_ITEM: String = "SMELTING_UNKNOWN_OUTPUT_ITEM"
 const SMELTING_INVENTORY_FULL: String = "SMELTING_INVENTORY_FULL"
 
 # Item-Upgrade (itemUpgrade.ts)
