@@ -60,6 +60,22 @@ func test_the_next_step_heading_is_built_like_the_reference() -> void:
 	assert_eq(config.next_step_format % ["5", "10"], "Nächste Stufe: +5 % (gesamt +10 %)")
 
 
+func test_the_real_config_has_a_window_width() -> void:
+	# index.css, .character-screen__upgrade: flex 1 1 240px, min-width 220px, max-width 340px. Mit der
+	# größeren Schrift des Spiels (Theme 24 px statt 16 px) ist es die obere Grenze.
+	var config := load(UPGRADE_UI_CONFIG_PATH) as UpgradeUiConfig
+
+	assert_eq(config.panel_width_px, 340)
+
+
+func test_a_window_width_of_zero_or_less_is_rejected() -> void:
+	for bad_width: int in [0, -1]:
+		var config := UpgradeUiConfig.new()
+		config.panel_width_px = bad_width
+
+		assert_string_contains(_problems_text(config), "panel_width_px")
+
+
 func test_a_default_config_has_no_problems() -> void:
 	assert_eq(UpgradeUiConfig.new().validate(), [] as Array[String])
 

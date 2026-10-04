@@ -1,0 +1,120 @@
+extends UpgradePanelTestCase
+
+# Zu test_upgrade_panel.gd: der Knopf "Verbessern" und die Zustände ohne nächste Stufe. Der Grund,
+# warum ein Verbessern nicht geht, kommt von `GameState.check_item_upgrade` (Code und Meldung der
+# Domain, `plan_item_upgrade`): `ITEM_UPGRADE_MISSING_MATERIALS` ("Nicht genug Material") steht
+# unter dem Knopf, bei `ITEM_UPGRADE_MAX_LEVEL` und `ITEM_UPGRADE_NOT_UPGRADABLE` gibt es keinen
+# Knopf, sondern einen Text (wie in der Referenz: "Höchste Stufe erreicht." und "Nicht
+# verbesserbar"). Erwartete Werte: siehe `UpgradePanelTestCase`.
+
+
+func _start_with_an_item_that_has_no_steps() -> UpgradePanel:
+	# Der kleine Inhalt der Config-Tests mit einem Item ohne Upgrade-Schritte.
+	var content := ContentFixture.build_content()
+	content.item_upgrade_config.upgrades[0].steps = [] as Array[ItemUpgradeStepDef]
+	GameState.setup(content, SaveService)
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
+	repository.load_outcome = LoadedSave.create(
+		SaveData.create_new(content).with_inventory({"ingot_copper": 9}).with_active_grid(active)
+	)
+	GameState.start()
+	var panel := build_panel()
+	panel.show_selection(HAT)
+	return panel
+
+
+# Knopf
+
+
+func test_the_button_has_the_text_of_the_reference_project() -> void:
+	start_with_hat({"ingot_copper": 2})
+	var panel := build_panel_with_hat_selected()
+
+	assert_eq(upgrade_button(panel).text, "Verbessern")
+
+
+func test_with_enough_material_the_button_is_on() -> void:
+	start_with_hat({"ingot_copper": 2})
+	var panel := build_panel_with_hat_selected()
+
+	assert_true(is_shown(panel, "UpgradeButton"))
+	assert_false(upgrade_button(panel).disabled)
+	assert_false(is_shown(panel, "BlockedLabel"), "kein Grund nötig")
+
+
+func test_with_too_little_material_the_button_is_off_and_says_why() -> void:
+	start_with_hat({"ingot_copper": 1})
+	var panel := build_panel_with_hat_selected()
+
+	assert_true(upgrade_button(panel).disabled)
+	assert_true(is_shown(panel, "BlockedLabel"))
+	assert_eq(label_text(panel, "BlockedLabel"), "Nicht genug Material")
+
+
+func test_the_reason_is_the_message_of_the_domain() -> void:
+	# Dieselbe Entscheidung wie beim Verbessern: GameState.check_item_upgrade.
+	start_with_hat({"ingot_copper": 1})
+	var panel := build_panel_with_hat_selected()
+
+	var reason := GameState.check_item_upgrade(HAT)
+
+	assert_eq(reason.code, ErrorCodes.ITEM_UPGRADE_MISSING_MATERIALS)
+	assert_eq(label_text(panel, "BlockedLabel"), reason.message)
+
+
+func test_exactly_the_needed_amount_is_enough() -> void:
+	start_with_hat({"ingot_copper": 2})
+	var panel := build_panel_with_hat_selected()
+
+	assert_false(upgrade_button(panel).disabled)
+	assert_eq(cost_lines(panel), ["Kupferbarren 2 / 2"] as Array[String])
+
+
+# Höchste Stufe (ITEM_UPGRADE_MAX_LEVEL)
+
+
+func test_on_the_highest_level_the_panel_says_so_and_has_no_button() -> void:
+	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	var panel := build_panel_with_hat_selected()
+
+	assert_true(is_shown(panel, "MaxLevelLabel"))
+	assert_eq(label_text(panel, "MaxLevelLabel"), "Höchste Stufe erreicht.")
+	assert_false(is_shown(panel, "UpgradeButton"))
+	assert_false(is_shown(panel, "BlockedLabel"))
+
+
+func test_on_the_highest_level_there_is_no_next_step() -> void:
+	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	var panel := build_panel_with_hat_selected()
+
+	assert_eq(label_text(panel, "LevelLabel"), "Stufe 3 / 3 · +30 % auf alle Werte")
+	assert_false(is_shown(panel, "NextStepHeading"))
+	assert_false(is_shown(panel, "StatList"))
+	assert_false(is_shown(panel, "CostHeading"))
+	assert_false(is_shown(panel, "Materials"))
+
+
+func test_below_the_highest_level_the_max_text_is_hidden() -> void:
+	start_with_hat({"ingot_copper": 99}, {HAT: 2})
+	var panel := build_panel_with_hat_selected()
+
+	assert_false(is_shown(panel, "MaxLevelLabel"))
+	assert_true(is_shown(panel, "NextStepHeading"))
+
+
+# Nicht verbesserbar (ITEM_UPGRADE_NOT_UPGRADABLE)
+
+
+func test_an_item_without_steps_says_it_is_not_upgradable() -> void:
+	var panel := _start_with_an_item_that_has_no_steps()
+
+	assert_eq(label_text(panel, "LevelLabel"), "Nicht verbesserbar")
+	assert_false(is_shown(panel, "UpgradeButton"))
+	assert_false(is_shown(panel, "NextStepHeading"))
+	assert_false(is_shown(panel, "Materials"))
+
+
+func test_an_item_without_steps_is_not_on_the_highest_level() -> void:
+	var panel := _start_with_an_item_that_has_no_steps()
+
+	assert_false(is_shown(panel, "MaxLevelLabel"), "es gibt keine Stufen, die man erreichen könnte")

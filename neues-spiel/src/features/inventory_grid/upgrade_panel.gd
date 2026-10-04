@@ -1,0 +1,160 @@
+class_name UpgradePanel
+extends VBoxContainer
+## Das Verbessern-Fenster (UpgradePanel.tsx in TheIdle): Für das per Rechtsklick gewählte Item
+## (Beschluss 39) zeigt es die aktuelle Stufe, die nächste Stufe (Zuwachs, Gesamtbonus und die Werte
+## danach), die Kosten mit der vorhandenen Menge und den Knopf "Verbessern". Ist alles verbessert,
+## steht "Höchste Stufe erreicht." da, hat das Item keine Stufen, "Nicht verbesserbar" (beides ohne
+## Knopf).
+##
+## Das Panel liest nur den `GameState` und ruft dessen Aktion `upgrade_item` auf; den Grund, warum
+## ein Verbessern nicht geht, fragt es mit `check_item_upgrade` (Code und Meldung der Domain, in der
+## Referenz ruft das Panel `planItemUpgrade` selbst auf). Die Werte der nächsten Stufe rechnet
+## `CharacterStats.compute_item_stats`: dieselbe Skalierung wie die Endwerte. Es hält keinen
+## Spielzustand (Beschluss 35): `refresh()` liest den Stand neu, einmal in `_ready()` und bei jedem
+## Signal, das die Anzeige ändert; nur die gewählte Instanz und die Meldung sind Zustand der
+## Oberfläche. Ist die gewählte Instanz nicht mehr in einem Raster (oder das Spiel nicht geladen),
+## ist nichts gewählt. Die Texte stehen in der `UpgradeUiConfig`.
+
+## Texte und Breite des Fensters.
+@export var ui_config: UpgradeUiConfig
+
+var _selected_instance_id: String = ""
+
+@onready var _titled_panel: TitledPanel = %TitledPanel
+@onready var _no_selection_label: Label = %NoSelectionLabel
+@onready var _content: VBoxContainer = %Content
+@onready var _icon: ItemIcon = %Icon
+@onready var _name_label: Label = %NameLabel
+@onready var _level_label: Label = %LevelLabel
+@onready var _next_step_heading: Label = %NextStepHeading
+@onready var _stat_list: ItemStatList = %StatList
+@onready var _cost_heading: Label = %CostHeading
+@onready var _materials: RecipeMaterials = %Materials
+@onready var _max_level_label: Label = %MaxLevelLabel
+@onready var _upgrade_button: Button = %UpgradeButton
+@onready var _blocked_label: Label = %BlockedLabel
+@onready var _feedback_label: Label = %FeedbackLabel
+
+
+func _ready() -> void:
+	custom_minimum_size.x = ui_config.panel_width_px
+	_titled_panel.title = ui_config.panel_title
+	_no_selection_label.text = ui_config.no_selection
+	_cost_heading.text = ui_config.cost_heading.to_upper()
+	_max_level_label.text = ui_config.max_level_reached
+	_upgrade_button.text = ui_config.upgrade_button
+	_upgrade_button.pressed.connect(_on_upgrade_button_pressed)
+	GameState.load_state_changed.connect(_on_load_state_changed)
+	GameState.inventory_changed.connect(refresh)
+	GameState.item_upgrades_changed.connect(refresh)
+	GameState.grid_changed.connect(refresh)
+	refresh()
+
+
+## Wählt das Item mit dieser Instanz-ID (leer = nichts gewählt) und nimmt die Meldung des letzten
+## Verbesserns weg.
+func show_selection(instance_id: String) -> void:
+	_selected_instance_id = instance_id
+	_feedback_label.visible = false
+	refresh()
+
+
+## Liest den `GameState` und zeigt das gewählte Item.
+func refresh() -> void:
+	var selected_entry := _find_selected_entry()
+	_no_selection_label.visible = selected_entry == null
+	_content.visible = selected_entry != null
+	if selected_entry == null:
+		return
+
+	var game_content := GameState.game_content
+	var item := game_content.get_item(selected_entry.item_id) as GridEquipmentItemDef
+	var upgrade_steps := game_content.item_upgrade_config.get_steps(selected_entry.item_id)
+	var current_level := ItemUpgrade.get_item_upgrade_level(
+		GameState.save_data.item_upgrades, selected_entry.instance_id
+	)
+
+	_icon.show_item(item)
+	_name_label.text = item.display_name
+	_level_label.text = _build_level_text(
+		selected_entry.item_id, current_level, upgrade_steps.size()
+	)
+
+	var has_next_step := current_level < upgrade_steps.size()
+	_next_step_heading.visible = has_next_step
+	_stat_list.visible = has_next_step
+	_cost_heading.visible = has_next_step
+	_materials.visible = has_next_step
+	_upgrade_button.visible = has_next_step
+	# "Höchste Stufe erreicht." gibt es nur für ein Item mit Stufen, alle sind erreicht.
+	_max_level_label.visible = not upgrade_steps.is_empty() and not has_next_step
+	if not has_next_step:
+		_blocked_label.visible = false
+		return
+
+	var next_step := upgrade_steps[current_level]
+	var bonus_after_upgrade := ItemUpgrade.get_upgrade_bonus_percent(
+		selected_entry.item_id, current_level + 1, game_content.item_upgrade_config
+	)
+	_next_step_heading.text = (
+		(
+			ui_config.next_step_format
+			% [_format_percent(next_step.bonus_percent), _format_percent(bonus_after_upgrade)]
+		)
+		. to_upper()
+	)
+	_stat_list.show_stats(
+		CharacterStats.compute_item_stats(selected_entry.item_id, current_level + 1, game_content)
+	)
+	_materials.show_materials(next_step.cost, game_content, GameState.save_data.inventory)
+
+	var blocker := GameState.check_item_upgrade(selected_entry.instance_id)
+	_upgrade_button.disabled = not blocker.is_ok
+	_blocked_label.visible = not blocker.is_ok
+	_blocked_label.text = blocker.message
+
+
+## Der Eintrag der gewählten Instanz (erst im aktiven Raster gesucht, dann im Lager); null, wenn
+## nichts gewählt ist, das Spiel nicht läuft oder die Instanz in keinem Raster liegt.
+func _find_selected_entry() -> GridItemEntry:
+	if _selected_instance_id.is_empty() or not GameState.has_game():
+		return null
+
+	var save_data := GameState.save_data
+	for grid: Array[GridItemEntry] in [save_data.active_grid, save_data.storage_grid]:
+		for grid_entry in grid:
+			if grid_entry.instance_id == _selected_instance_id:
+				return grid_entry
+	return null
+
+
+## "Stufe 1 / 3 · +5 % auf alle Werte" (der Zusatz ab Stufe 1), ohne Stufen "Nicht verbesserbar".
+func _build_level_text(item_id: String, current_level: int, step_count: int) -> String:
+	if step_count == 0:
+		return ui_config.not_upgradable
+
+	var level_text := ui_config.level_format % [current_level, step_count]
+	if current_level > 0:
+		var total_bonus := ItemUpgrade.get_upgrade_bonus_percent(
+			item_id, current_level, GameState.game_content.item_upgrade_config
+		)
+		level_text += ui_config.level_bonus_format % _format_percent(total_bonus)
+	return level_text
+
+
+## Ein Prozentwert ohne überflüssige Nullen ("5", "7.5"), gerundet wie die übrigen Werte.
+func _format_percent(percent_value: float) -> String:
+	return Stats.format_stat_value(Stats.StatFormat.NUMBER, percent_value)
+
+
+func _on_upgrade_button_pressed() -> void:
+	if _selected_instance_id.is_empty():
+		return
+
+	var outcome := GameState.upgrade_item(_selected_instance_id)
+	_feedback_label.visible = not outcome.is_ok
+	_feedback_label.text = outcome.message
+
+
+func _on_load_state_changed(_new_state: int) -> void:
+	refresh()

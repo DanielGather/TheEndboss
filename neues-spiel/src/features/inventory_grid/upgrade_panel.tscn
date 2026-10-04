@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://blpbv8mlmk40d"]
+
+[ext_resource type="Script" path="res://src/features/inventory_grid/upgrade_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/upgrade_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+[ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="5_stats"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="6_materials"]
+
+[node name="UpgradePanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NoSelectionLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="TitledPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="TitledPanel/Content"]
+layout_mode = 2
+
+[node name="Icon" parent="TitledPanel/Content/Header" instance=ExtResource("4_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="NameLabel" type="Label" parent="TitledPanel/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="LevelLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="NextStepHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+autowrap_mode = 3
+
+[node name="StatList" parent="TitledPanel/Content" instance=ExtResource("5_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CostHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="Materials" parent="TitledPanel/Content" instance=ExtResource("6_materials")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MaxLevelLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Actions" type="VBoxContainer" parent="TitledPanel/Content"]
+layout_mode = 2
+
+[node name="UpgradeButton" type="Button" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="BlockedLabel" type="Label" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3

@@ -17,6 +17,11 @@ extends Resource
 ## Hinweis, solange kein Item gewählt ist (`noSelectionText`).
 @export var no_selection: String = "Rechtsklick auf ein Item, um es zu verbessern."
 
+@export_group("Layout")
+## Breite des Fensters in Pixeln der Basisauflösung 1920x1080 (`.character-screen__upgrade` in
+## index.css: 240 px, höchstens 340 px).
+@export var panel_width_px: int = 340
+
 @export_group("Stufe")
 ## Aktuelle Stufe; zuerst `%d` (Stufe), dann `%d` (Zahl der Stufen).
 @export var level_format: String = "Stufe %d / %d"
@@ -43,6 +48,9 @@ extends Resource
 ## bricht erst beim Einsetzen).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if panel_width_px <= 0:
+		problems.append("panel_width_px muss größer als 0 sein (ist %d)." % panel_width_px)
+
 	var plain_texts: Dictionary[String, String] = {
 		"panel_title": panel_title,
 		"no_selection": no_selection,
