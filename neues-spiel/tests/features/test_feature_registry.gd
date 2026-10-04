@@ -90,6 +90,18 @@ func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> voi
 	assert_eq(labels, ["SMELTING", "BOSS", "CHARACTER", "PROFILE"] as Array[String])
 
 
+func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
+	# `validate()` meldet so eine Registry; die Navigation darf trotzdem keinen leeren Eintrag haben.
+	var registry := _complete_registry()
+	registry.entries.remove_at(1)
+
+	var entries := registry.get_enabled_entries(FeatureFlags.new())
+
+	assert_eq(entries.size(), 5)
+	for entry in entries:
+		assert_not_null(entry)
+
+
 func test_the_real_flags_enable_all_six_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
