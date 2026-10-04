@@ -50,6 +50,12 @@ func test_smithing_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.SMITHING_STORAGE_FULL, "SMITHING_STORAGE_FULL")
 
 
+func test_boss_loot_codes_match_the_reference_project() -> void:
+	assert_eq(ErrorCodes.BOSS_LOOT_UNKNOWN_BOSS, "BOSS_LOOT_UNKNOWN_BOSS")
+	assert_eq(ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE, "BOSS_LOOT_ITEM_NOT_DROPPABLE")
+	assert_eq(ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE, "BOSS_LOOT_NO_STORAGE_SPACE")
+
+
 func test_smelting_codes_are_new_and_few() -> void:
 	# Level und Material nutzen RECIPE_LEVEL_TOO_LOW / RECIPE_MISSING_MATERIALS (Eligibility).
 	assert_eq(ErrorCodes.SMELTING_UNKNOWN_RECIPE, "SMELTING_UNKNOWN_RECIPE")
