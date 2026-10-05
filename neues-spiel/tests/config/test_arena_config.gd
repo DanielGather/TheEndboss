@@ -3,8 +3,9 @@ extends GutTest
 # Portiert aus arena.config.ts (TheIdle, game/arena/), ohne TS-Test (die Referenz hat keinen):
 # der feste logische Raum der Boss-Arena. Die Spiellogik rechnet nur in diesen Einheiten, die echte
 # Fenstergröße ist allein Sache der Einpassung (Camera2D-Zoom, Beschluss 12).
-# Neu gegenüber der Referenz: `background_color` (0x14161c). In BossGame.ts stand sie fest im Code
-# (`.fill(0x14161c)`), hier ist sie ein Config-Wert (Regel 8).
+# Neu gegenüber der Referenz: `background_color` (0x14161c) und `player_start_bottom_margin` (120).
+# In BossGame.ts standen beide fest im Code (`.fill(0x14161c)`, `ARENA_CONFIG.height - 120`), hier
+# sind sie Config-Werte (Regel 8).
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
 # der Referenz.
@@ -32,6 +33,7 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.height, 1013.0)
 	assert_eq(config.letterbox_color, Color8(0x0a, 0x0a, 0x0d))
 	assert_eq(config.background_color, Color8(0x14, 0x16, 0x1c))
+	assert_eq(config.player_start_bottom_margin, 120.0)
 
 
 func test_the_size_is_a_vector_of_width_and_height() -> void:
@@ -55,3 +57,37 @@ func test_a_size_that_is_not_positive_and_finite_is_rejected() -> void:
 
 func test_the_default_config_is_valid() -> void:
 	assert_eq(ArenaConfig.new().validate(), [] as Array[String])
+
+
+func test_the_player_starts_in_the_middle_above_the_bottom_edge() -> void:
+	# BossGame: x = width / 2, y = height - 120: 900 und 1013 - 120 = 893.
+	var config := ArenaConfig.new()
+
+	assert_eq(config.get_player_start_position(), Vector2(900.0, 893.0))
+
+
+func test_the_start_position_follows_size_and_margin() -> void:
+	var config := ArenaConfig.new()
+	config.width = 1000.0
+	config.height = 500.0
+	config.player_start_bottom_margin = 50.0
+
+	assert_eq(config.get_player_start_position(), Vector2(500.0, 450.0))
+
+
+func test_a_margin_below_zero_or_beyond_the_height_is_rejected() -> void:
+	for invalid_margin: float in [-1.0, NAN, 1014.0]:
+		var config := ArenaConfig.new()
+		config.player_start_bottom_margin = invalid_margin
+
+		assert_string_contains(
+			" ".join(config.validate()), "player_start_bottom_margin", "%s" % invalid_margin
+		)
+
+
+func test_a_margin_of_zero_or_the_whole_height_is_valid() -> void:
+	for valid_margin: float in [0.0, 1013.0]:
+		var config := ArenaConfig.new()
+		config.player_start_bottom_margin = valid_margin
+
+		assert_eq(config.validate(), [] as Array[String], "%s" % valid_margin)
