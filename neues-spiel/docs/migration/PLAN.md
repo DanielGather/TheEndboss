@@ -35,7 +35,10 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 | 5b | Oberfläche (alles mit Szenen) | 0 (alle Tests neu: Config, UI-Bausteine, Panels, Hauptszene, Smoke-Test; 239 neue Tests, insgesamt 994) | erledigt |
 | 6a | Schmiede, Profil, Charakter-Screen mit Stat-Anzeige | 0 (alle Tests neu; 185 neue Tests, insgesamt 1206) | erledigt |
 | 6b | Raster-UI, Raster-Geometrie, Item-Tooltip, Upgrade-Panel (im Charakter-Screen) | 4 (6 von 10 durch Godot ersetzt: `isPointerInside`, `placeTooltip`; alle übrigen Tests neu, 313 neue Tests, insgesamt 1519) | erledigt |
-| 7 | Boss-Arena | 39 | offen |
+| 7a | Grundlage und Spielfigur (Sprites, InputMap, Arena-Configs, Sprite-Helfer, Spielfigur, Arena-Rahmen) | 0 (alle Tests neu: die Referenz hat keine zu `arenaGeometry`, `spriteSheet.utils`, `playerMovement`) | in Arbeit |
+| 7b | Angriffe der Spielfigur (Zielen, Abklingzeit, Feuerball, Blink) | 23 (aim 8, cooldown 3, blink 9, fireball 3) | offen |
+| 7c | Boss (Warlock) | 10 (`warlockHitbox`) | offen |
+| 7d | Kampfablauf und Anbindung (Beute-Auswahl, Ergebnis, Profil) | 6 (`damageNumberKind` 2, `BossLootChoice` 4) | offen |
 | 8 | Dungeon | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
@@ -321,40 +324,64 @@ Gebaut in 22 Commits (Beschlüsse 38 bis 40 vorab, dann je Komponente einer, Tes
 
 Quellen liegen unter `game/` (Arena, Angriffe, Bosse), `features/player/` und `features/combat-boss-minigame/`.
 
-- [ ] **InputMap-Actions** — `project.godot` (neu): `move_up/down/left/right`, `blink`, `fire`, `debug_toggle` — *neu, als erster Schritt*
-- [ ] **Arena-Config** — `game/arena/arena.config.ts` (1800×1013), `arenaGeometry.ts`, `player.config.ts` → `src/config/arena_config.gd`, `player_combat_config.gd` + `.tres`, `src/domain/combat/arena_geometry.gd` — *portieren*
-- [ ] **Arena-Viewport** — `game/arena/arenaViewport.ts` (`computeArenaViewport`, `screenToWorld`) — *ersetzen* durch Godot-Stretch und `get_global_mouse_position()`
+Die Phase ist in vier Teile geteilt, mit Stopp und Bericht nach jedem Teil. Die Sprites liegen in `assets/charakter/wizard/` (Spielfigur) und `assets/boss/` (Boss), nicht in `assets/player/wizard/` und `assets/bosses/`, wie der Plan zuerst sagte. Es sind dieselben Dateien wie in der Referenz (`public/assets/charakter/wizard/`, `public/assets/bosses/`, gleicher Hash), deshalb gelten deren Werte; sie stehen mit der Bildzuordnung in `docs/sprites.md`.
+
+| Teil | Titel | TS-Tests zu portieren | Status |
+|---|---|---|---|
+| 7a | Grundlage und Spielfigur | 0 (die Referenz hat keine Tests zu `arenaGeometry`, `spriteSheet.utils` und `playerMovement`; alle Tests neu) | in Arbeit |
+| 7b | Angriffe der Spielfigur (Zielen, Abklingzeit, Feuerball, Blink) | 23 (aim 8, cooldown 3, blink 9, fireball 3) | offen |
+| 7c | Boss (Warlock) | 10 (`warlockHitbox`) | offen |
+| 7d | Kampfablauf und Anbindung (Beute-Auswahl, Ergebnis, Profil) | 6 (`damageNumberKind` 2, `BossLootChoice` 4) | offen |
+
+### 7a – Grundlage und Spielfigur
+
+- [ ] **Sprites und Inventur** — `public/assets/charakter/wizard/` (5 PNGs), `public/assets/bosses/` (5 PNGs) → `assets/charakter/wizard/`, `assets/boss/` (vom Nutzer abgelegt, Hash gleich der Referenz), Tabelle mit Bildgröße, Frame-Größe, Frame-Anzahl, Blickrichtung und Inhalt in `docs/sprites.md`; je Ordner eine Zeile in `docs/asset-lizenzen.md` (Quelle kennt nur Daniel, Status „ungeklärt") — *kopieren/neu*
+- [ ] **InputMap-Actions** — `project.godot` (neu): `move_up/down/left/right` (WASD und Pfeile), `blink` (Leertaste), `fire` (linke Maustaste), `debug_toggle` (H, nur im Debug-Build wirksam), Test — *neu, als erster Schritt*
+- [ ] **Arena-Config** — `game/arena/arena.config.ts` (1800×1013, Randfarbe) → `src/config/arena_config.gd` + `.tres` — *portieren*
+- [ ] **Spieler-Config** — `game/arena/player.config.ts` → `src/config/player_combat_config.gd` + `.tres` (Kontaktschaden, Unverwundbarkeit, Regeneration im Boss-Kampf, Lebensleiste; `maxHp` und `speed` kommen aus den Endwerten) — *portieren*
+- [ ] **Arena-Geometrie** — `game/arena/arenaGeometry.ts` → `src/domain/combat/arena_geometry.gd` (`distance_to_farthest_corner`, dazu das Begrenzen der Figur auf die Arena aus `BossGame.updatePlayerMovement`), Tests neu — *portieren*
+- [ ] **Arena-Viewport** — `game/arena/arenaViewport.ts` (`computeArenaViewport`, `screenToWorld`) → `Camera2D`-Zoom aus einer reinen Funktion (`ArenaGeometry.compute_fit_zoom`) und `get_global_mouse_position()` (ab 7b) — *ersetzen* (Beschluss 12)
+- [ ] **Sprite-Sheet-Hilfen** — `shared/sprites/spriteSheet.utils.ts` (`loadPixelArtSheet`, `sliceSheetFrames`, `frameIndexAtTime`, `animationDurationMs`) → reine Rechenfunktionen in `src/domain/sprite_sheet_math.gd` (Frame-Rechtecke, Bildindex zur Zeit, Dauer), `src/config/sprite_clip_def.gd` (Datei, 1-basierte Bildnummern, fps, loop) und ein dünner Helfer `src/ui/sprite_frames_builder.gd`, der daraus `SpriteFrames` baut; wird auch von Phase 8 genutzt — *ersetzen*
+- [ ] **Spielfigur: Config** — `features/player/wizard.config.ts` → `src/config/wizard_sprite_config.gd` + `.tres` (Frame-Größe, Skalierung, Anker, Fußversatz, Mündungspunkt, Hitbox, Debug-Farben, die vier Clips `idle`/`walk`/`cast`/`death`; `cast` und `death` werden in 7b und 7d benutzt) — *portieren*
+- [ ] **Spielfigur: Bewegung** — `features/player/playerMovement.ts` (`normalizeMovementVector`, Blickrichtung), `playerInput.ts` → `src/domain/combat/player_movement.gd`, Eingabe über `Input.get_vector` — *portieren/ersetzen*
+- [ ] **Spielfigur: Szene** — `WizardSprite.ts` (Idle, Walk, Spiegeln, Mündungspunkt, Hitbox, Debug-Overlay), `wizardTextures.ts` → `src/features/player/player_character.tscn` — *portieren (Werte, Blickrichtung) + ersetzen (Sprite)*
+- [ ] **Arena-Rahmen** — `BossArenaScreen.tsx` (nur Hintergrund, Spielfigur, Bildeinpassung) → `src/features/boss_arena/boss_arena.tscn`, Navigationseintrag „Boss“ öffnet sie im ganzen Fenster, Esc führt zurück (Pausenmenü: Phase 10) — *ersetzen*
+
+### 7b – Angriffe der Spielfigur
+
 - [ ] **Zielen und Abklingzeit** — `game/attacks/shared/aim.utils.ts` (+ Test, 8), `cooldown.utils.ts` (+ Test, 3) → `src/domain/combat/aim.gd`, `cooldown.gd`, Tests — *portieren*
 - [ ] **Blink** — `game/attacks/blink/blink.config.ts`, `blink.behavior.ts` (+ Test, 9) → `src/config/blink_config.gd` + `.tres`, `src/domain/combat/blink.gd`, Test — *portieren*; `keys` (Space) *ersetzen* durch Action `blink`
 - [ ] **Feuerball (Logik)** — `game/attacks/fireball/fireball.config.ts`, `fireball.behavior.ts` (`rollFireballDamage`, + Test, 3) → `src/config/fireball_config.gd` + `.tres`, `src/domain/combat/fireball_damage.gd`, Test — *portieren*; Schaden, Krit und Abklingzeit aus `get_final_stats()` (Regel 9)
-- [ ] **Feuerball (Darstellung)** — `wizardFireball.config.ts`, `wizardFireball.visuals.ts`, `fireball.visualConfig.ts` (nur `hitboxRadius`), `fireball.visuals.ts` → Config-Resource + Szene — *ersetzen*; `fireball.visuals.ts` (alte Sheet-Variante) *nicht portieren*
+- [ ] **Feuerball (Darstellung)** — `wizardFireball.config.ts`, `wizardFireball.visuals.ts`, `fireball.visualConfig.ts` (nur `hitboxRadius`), `fireball.visuals.ts` → Config-Resource + Szene (`Wizard_Fireball.png`) — *ersetzen*; `fireball.visuals.ts` (alte Sheet-Variante) *nicht portieren*
+- [ ] **Zielcursor und Wurf** — `aimCursor.visuals.ts`, `WizardSprite.playCast` (Cast-Animation, Blickrichtung zum Ziel mit `facing_deadzone_px`), Dauerfeuer bei gehaltener Maustaste (Action `fire`), Blink in die gehaltene Richtung (Action `blink`) — *ersetzen*
+
+### 7c – Boss (Warlock)
+
 - [ ] **Boss-Phasen und Gefahrenzonen** — `game/bosses/shared/bossPhase.types.ts`, `bossPhase.utils.ts`, `bossMover.ts` → `src/domain/combat/boss_phase.gd`, `boss_mover.gd`, Tests — *portieren*
 - [ ] **Warlock-Hitboxen** — `game/bosses/warlock/warlockHitbox.ts` (+ Test, 10) → `src/domain/combat/warlock_hitbox.gd` (`circle_intersects_obb`, `circle_intersects_ellipse`, `apply_growth_curve`), Test — *portieren* (Regel 10: reine Kreis-Mathematik)
 - [ ] **Warlock-Config** — `warlock.gameplay.config.ts`, `warlock.config.ts` → `src/config/warlock_gameplay_config.gd` und `warlock_visual_config.gd` + `.tres`, mit eigener `@export_group` je Mechanik (`movement`, `enrage`, `phase1..3`) — *portieren*
 - [ ] **Warlock-Verhalten** — `warlock.behavior.ts` (22 KB), `warlockSpriteSheet.ts`, `warlock.visuals.ts`, `starShape.visuals.ts` → Entscheidung (Phasen, Timer, Zielwahl, Schaden) in `src/domain/combat/`, Ausführung als Szene in `src/features/boss_arena/` — *portieren (Logik) + ersetzen (Darstellung)*
-- [ ] **Spielfigur (Wizard)** — `features/player/wizard.config.ts`, `WizardSprite.ts`, `wizardTextures.ts`, `playerMovement.ts` (`normalizeMovementVector`, `resolveFacingDirection`) → `src/config/wizard_sprite_config.gd` + `.tres`, `SpriteFrames` aus Config-Werten, Szene — *portieren (Werte, Blickrichtung) + ersetzen (Sprite)*
-- [ ] **Sprite-Sheet-Hilfen** — `shared/sprites/spriteSheet.utils.ts` (`loadPixelArtSheet`, `sliceSheetFrames`, `frameIndexAtTime`, `animationDurationMs`) → ein Helfer, der `SpriteFrames` aus Config-Werten (Datei, 1-basierte Bildnummern, fps, loop) baut, `tests/…` — *ersetzen*; wird auch von Phase 8 genutzt
-- [ ] **Eingabe** — `features/player/playerInput.ts`, `playerConfig.ts` (`keys`) — *ersetzen* durch `Input.get_vector("move_left", …)`; `get_vector` hebt gegenläufige Tasten schon auf und normalisiert diagonal
-- [ ] **Boss-Orchestrierung** — `features/combat-boss-minigame/game/BossGame.ts` (24 KB), `BossArenaScreen.tsx`, `aimCursor.visuals.ts`, `entityHealthBar.visuals.ts` → `src/features/boss_arena/boss_arena.tscn` + Skripte — *ersetzen*
+
+### 7d – Kampfablauf und Anbindung
+
+- [ ] **Boss-Orchestrierung** — `features/combat-boss-minigame/game/BossGame.ts` (24 KB), `BossArenaScreen.tsx`, `entityHealthBar.visuals.ts` → Kampfablauf in `src/features/boss_arena/` (Kontaktschaden, Unverwundbarkeit, Regeneration, Lebensleisten, Tod mit `death`-Clip und Verzögerung des Ergebnisses, Sieg und Niederlage) — *ersetzen*
 - [ ] **Schadenszahl-Art** — `features/combat-boss-minigame/game/damageNumberKind.ts` (+ Test, 2) → `src/domain/combat/damage_number_kind.gd`, Test — *portieren*
 - [ ] **Beute-Auswahl** — `BossLootChoice.tsx` (+ `BossLootChoice.test.ts`, 4 Tests), `useBossLootOffer.ts`, `BossMinigamePanel.tsx` → `src/features/boss_arena/boss_loot_choice.tscn`, Zustand `BossLootOffer` (`choosing`/`claiming`/`failed`/`claimed`) — *ersetzen*; die vier Tests prüfen HTML-Markup und werden zu Szenen- oder Zustands-Tests
-- [ ] **Account-Stats-Anbindung** — `BossMinigamePanel.handleEncounterEnd` (`reportBossEncounterResult`, `recordCombatTotals`) → `GameState.record_combat_totals` (Schaden, Dungeon-Kills) und lokale Boss-Zähler in `boss_records` — *ersetzen*, siehe Lücke in Phase 4b
-- [ ] **Assets** — `public/assets/bosses/` (5 PNGs), `public/assets/player/wizard/` (5 PNGs) → `assets/` — *kopieren*
-- [ ] **Asset-Lizenzen** — beim Kopieren pro Ordner eine Zeile in `docs/asset-lizenzen.md` ergänzen (Phase, Quelle, Lizenz, Status „ungeklärt"): hier `assets/bosses/` und `assets/player/wizard/` — *neu*
+- [ ] **Account-Stats-Anbindung** — `BossMinigamePanel.handleEncounterEnd` (`reportBossEncounterResult`, `recordCombatTotals`) → `GameState.record_combat_totals` (Schaden, Dungeon-Kills) und lokale Boss-Zähler in `boss_records` (`GameState.record_boss_result`, Signal für den `AccountStatsPanel`) — *ersetzen*, siehe Lücke in Phase 4b
 
 ### Befunde
 
-- **Hinweistext veraltet:** `BossMinigamePanel` sagt „Linksklick oder Leertaste zum Werfen". Im Code feuert nur der Linksklick (gehalten = Dauerfeuer), die Leertaste ist Blink (`BLINK_CONFIG.keys`, `BossGame.ts`). Das Briefing (fire = Linksklick, blink = Leertaste) deckt sich mit dem Code. UI-Text in Godot korrigiert schreiben.
-- Zusätzlich gibt es in `BossArenaScreen` einen Bildschirm-Knopf, der `throwFireball()` auslöst. Für Desktop-Steam entbehrlich, Entscheidung in dieser Phase.
-- **`features/player/PlayerSprite.ts`, `spriteSheet.ts`, `PlayerDevScene.ts`, `PlayerDevScreen.tsx`, `PlayerRowGridPreview.tsx`** und `assets/sprites/player_sheet.png` gehören zur alten Sprite-Schiene und zur Dev-Testszene (`?devPlayer`). Der Boss-Kampf nutzt `WizardSprite`. *Nicht portieren.*
+- **Hinweistext veraltet (7d):** `BossMinigamePanel` sagt „Linksklick oder Leertaste zum Werfen". Im Code feuert nur der Linksklick (gehalten = Dauerfeuer), die Leertaste ist Blink (`BLINK_CONFIG.keys`, `BossGame.ts`). Das Briefing (fire = Linksklick, blink = Leertaste) deckt sich mit dem Code. UI-Text in Godot korrigiert schreiben.
+- Zusätzlich gibt es in `BossArenaScreen` einen Bildschirm-Knopf, der `throwFireball()` auslöst. Für Desktop-Steam entbehrlich, entschieden: gestrichen (Beschluss 13).
+- **`features/player/PlayerSprite.ts`, `spriteSheet.ts`, `PlayerDevScene.ts`, `PlayerDevScreen.tsx`, `PlayerRowGridPreview.tsx`** und `assets/sprites/player_sheet.png` gehören zur alten Sprite-Schiene und zur Dev-Testszene (`?devPlayer`). Der Boss-Kampf nutzt `WizardSprite`. *Nicht portieren.* Dazu gehören auch `PLAYER_CONFIG` aus `features/player/playerConfig.ts` (Sheet mit 48-px-Bildern, vier Blickrichtungen) und `resolveFacingDirection` (vier Richtungen, `diagonalFacing`): Die Spielfigur hat nur zwei Blickrichtungen (rechts, gespiegelt links), `WizardSprite.update` setzt sie aus der horizontalen Achse. In 7a gilt diese Regel (Eintrag in `NOTES.md`).
 - Tasten stehen im Referenzprojekt als `event.code`-Listen in Configs (`PLAYER_CONFIG.keys`, `BLINK_CONFIG.keys`). In Godot ausschließlich InputMap (Regel 3). Das Debug-Hitbox-Umschalten (`H`) nur mit `OS.is_debug_build()` (Regel 10).
 - Die Referenz hat drei getrennte Startwerte für das Hitbox-Debug (`WARLOCK_CONFIG.debug.showHitboxes`, `WIZARD_SPRITE_CONFIG.debug.showHitboxes`, `DUNGEON_CONFIG.debug.showHitboxes`), alle per Taste H umschaltbar. Ein gemeinsamer Schalter (Action `debug_toggle`) genügt.
-- **Arena-Größe:** `ARENA_CONFIG` ist 1800×1013, das Projektfenster 1920×1080 mit Stretch `keep`. Die Arena-Koordinaten bleiben 1:1, sie füllen das Fenster aber nicht ganz. Entscheidung: zentrieren und den Rand dunkel füllen (entspricht dem Letterbox-Verhalten der Referenz) oder die Arena am Fenster ausrichten. Ergebnis in `NOTES.md`.
+- **Arena-Größe:** `ARENA_CONFIG` ist 1800×1013, das Projektfenster 1920×1080 mit Stretch `canvas_items` und Seitenverhältnis `expand`. Die Arena-Koordinaten bleiben 1:1, die Arena wird per `Camera2D`-Zoom eingepasst (Beschluss 12); was bei einem anderen Seitenverhältnis übrig bleibt, füllt die Randfarbe der Config. Ergebnis in `NOTES.md`.
 - `warlock.behavior.ts` und `BossGame.ts` vermischen Entscheidung, Zeit und Pixi-Objekte. Die Trennung (Regel 5) ist Teil der Aufgabe: Phasenwechsel (`getPhaseByHpPercent` plus „höchste erreichte Phase", einmalig), Timer, Zielwahl, Schaden in `domain/`, Spawnen und Bewegen in der Szene.
 - Alle Zufallsquellen (`Math.random`, `randomBetween`) werden zu `RandomNumberGenerator`-Parametern.
-- **Boss-Zähler im Profil (aus 6a):** Der `AccountStatsPanel` zeigt Boss-Versuche und -Siege aus `boss_records`, hört aber nur auf `skill_changed`, `account_stats_changed` und `load_state_changed`. Der Boss-Kampf braucht eine Aktion `GameState.record_boss_result` (Versuch und Sieg in `boss_records`) mit einem Signal, auf das das Panel hört (ein Test wie `test_a_combat_result_updates_damage_and_kills`).
+- **Boss-Zähler im Profil (aus 6a, 7d):** Der `AccountStatsPanel` zeigt Boss-Versuche und -Siege aus `boss_records`, hört aber nur auf `skill_changed`, `account_stats_changed` und `load_state_changed`. Der Boss-Kampf braucht eine Aktion `GameState.record_boss_result` (Versuch und Sieg in `boss_records`) mit einem Signal, auf das das Panel hört (ein Test wie `test_a_combat_result_updates_damage_and_kills`).
 - `reportBossEncounterResult` schreibt Sieg oder Niederlage in eine Server-Tabelle. Lokal siehe Phase 4b.
-- **Anbindung nach der Umplanung:** Der Boss-Kampf ist ein Echtzeit-Lauf. Er deckelt `delta` auf `max_frame_delta_ms` aus der `GameConfig` (Beschluss 24) und meldet am Ende ein Ergebnis, das `GameState.record_combat_totals` bucht (der `SaveService` speichert dann). Die gewählte Beute läuft über `GameState.claim_boss_loot` (Phase 5). Im `GameState` gibt es keinen Tick.
+- **Anbindung nach der Umplanung (7d):** Der Boss-Kampf ist ein Echtzeit-Lauf. Er deckelt `delta` auf `max_frame_delta_ms` aus der `GameConfig` (Beschluss 24) und meldet am Ende ein Ergebnis, das `GameState.record_combat_totals` bucht (der `SaveService` speichert dann). Die gewählte Beute läuft über `GameState.claim_boss_loot` (Phase 5). Im `GameState` gibt es keinen Tick. Das Deckeln steht ab 7a im Arena-Rahmen (`FrameDelta.cap_ms`).
 
 ---
 
