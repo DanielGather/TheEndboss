@@ -4,7 +4,7 @@ TheEndboss ist ein Spiel in Godot 4.7 (GDScript, reines 2D, Renderer GL Compatib
 
 Das TypeScript-Projekt unter `C:\Programmieren\Privat\TheIdle` ist die **Referenz** für Verhalten, Config-Werte, Fehlercodes und Tests. Es wird hier nur gelesen. Regeln, Ordnerstruktur und Arbeitsweise stehen in [`CLAUDE.md`](CLAUDE.md), der Fahrplan in [`docs/migration/PLAN.md`](docs/migration/PLAN.md), bewusste Abweichungen in [`docs/migration/NOTES.md`](docs/migration/NOTES.md).
 
-**Stand:** Phase 0 bis 5, 6a und 6b abgeschlossen (4a Handwerk und Beute, 4b Spielstand, 5a Zustand und Speichern mit den Autoloads `SaveService` und `GameState`, 5b Oberfläche der ersten Scheibe, 6a Schmiede, Charakter-Screen mit Werteübersicht und Profil, 6b Ausrüstungsraster mit Drag & Drop, Tooltip und Verbessern-Fenster). Spielbar sind Schmelze und Schmiede, der Charakter-Screen zeigt die Werte und beide Raster (Items ziehen, mit R drehen, per Rechtsklick wählen und verbessern), das Profil die Account-Stats und „Fortschritt zurücksetzen“. Die Hauptszene hat Navigation, Loot-Fenster, gibt das Gesamtlevel in der Kopfzeile an und hat im Debug-Build einen Item-Geber für Erze und Barren. Boss und Dungeon zeigen „Kommt später.“
+**Stand:** Phase 0 bis 5, 6a, 6b und 7a abgeschlossen (4a Handwerk und Beute, 4b Spielstand, 5a Zustand und Speichern mit den Autoloads `SaveService` und `GameState`, 5b Oberfläche der ersten Scheibe, 6a Schmiede, Charakter-Screen mit Werteübersicht und Profil, 6b Ausrüstungsraster mit Drag & Drop, Tooltip und Verbessern-Fenster, 7a Grundlage der Boss-Arena: Spielfigur, Arena im ganzen Fenster). Spielbar sind Schmelze und Schmiede, der Charakter-Screen zeigt die Werte und beide Raster (Items ziehen, mit R drehen, per Rechtsklick wählen und verbessern), das Profil die Account-Stats und „Fortschritt zurücksetzen“. Der Knopf „Boss“ öffnet die Boss-Arena im ganzen Fenster: Die Spielfigur läuft mit WASD oder den Pfeiltasten (Tempo aus den Charakterwerten), Esc führt zurück, im Debug-Build zeigt H Hitbox, Körpermitte und Mündungspunkt. Boss, Angriffe und Kampfablauf folgen in 7b bis 7d. Die Hauptszene hat Navigation, Loot-Fenster, gibt das Gesamtlevel in der Kopfzeile an und hat im Debug-Build einen Item-Geber für Erze und Barren. Der Dungeon zeigt „Kommt später.“
 
 ## Voraussetzungen
 
@@ -22,6 +22,8 @@ godot --path .
 ```
 
 Startet die Hauptszene (`src/features/main/main.tscn`) im Vollbild; F11 oder Alt+Enter schalten zwischen Vollbild und Fenster um. Der Spielstand liegt in `savegame.json` unter `%APPDATA%\Godot\app_userdata\TheEndboss\`. Zum Bearbeiten im Editor: `godot --editor --path .`.
+
+**Boss-Arena (ab 7a):** Der Knopf „Boss“ öffnet die Arena im ganzen Fenster. Bewegen mit WASD oder den Pfeiltasten (Tempo aus den Charakterwerten, also mit der Ausrüstung im aktiven Raster), Esc führt zurück, H zeigt im Debug-Build (Start über `godot`, nicht im exportierten Spiel) Hitbox, Körpermitte und Mündungspunkt der Figur. Die Tasten sind Actions der InputMap in `project.godot` (`move_*`, `blink`, `fire`, `debug_toggle`); Leertaste (Blink) und linke Maustaste (Feuerball) belegen die Angriffe ab 7b. Die Bilder liegen in `assets/charakter/wizard/` und `assets/boss/`, Maße und Bildzuordnung in `docs/sprites.md`.
 
 ## Bild einer Szene (Layout prüfen)
 
