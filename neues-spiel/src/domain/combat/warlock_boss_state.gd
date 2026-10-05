@@ -153,16 +153,37 @@ func advance(
 	_move(delta_ms, player, arena_size, rng)
 	_advance_phase()
 
+	var interval_divisor := _get_ability_interval_divisor()
 	var damage_to_player := 0.0
-	var bolt_tick := _bolts.advance(delta_ms, _mover.position, player, arena_size, 1.0, rng)
+	var bolt_tick := _bolts.advance(
+		delta_ms, _mover.position, player, arena_size, interval_divisor, rng
+	)
 	damage_to_player += bolt_tick.damage_to_player
 	if _phase >= BossPhase.Phase.TWO:
-		var wave_tick := _waves.advance(delta_ms, _mover.position, player, arena_size, 1.0)
+		var wave_tick := _waves.advance(
+			delta_ms, _mover.position, player, arena_size, interval_divisor
+		)
 		damage_to_player += wave_tick.damage_to_player
 	if _phase >= BossPhase.Phase.THREE:
-		var pillar_tick := _pillars.advance(delta_ms, player, arena_size, 1.0, rng)
+		var pillar_tick := _pillars.advance(delta_ms, player, arena_size, interval_divisor, rng)
 		damage_to_player += pillar_tick.damage_to_player
 	return damage_to_player
+
+
+## Die Wut, Teil 1 (`enrageAbilitySpeedMultiplier`): ab Phase 3 teilt dieser Faktor alle Abstände
+## der Fähigkeiten, sie kommen also öfter; davor 1 (keine Änderung).
+func _get_ability_interval_divisor() -> float:
+	if _phase == BossPhase.Phase.THREE:
+		return _gameplay.enrage.ability_speed_multiplier
+	return 1.0
+
+
+## Die Wut, Teil 2 (`enrageMovementSpeedMultiplier`): ab Phase 3 multipliziert dieser Faktor die
+## Geschwindigkeit der Bewegung, unabhängig vom Faktor der Fähigkeiten; davor 1.
+func _get_movement_speed_multiplier() -> float:
+	if _phase == BossPhase.Phase.THREE:
+		return _gameplay.enrage.movement_speed_multiplier
+	return 1.0
 
 
 ## Die Bewegung: Ist das nächste Geschoss in höchstens `telegraph_duration_s` fällig, bremst der
@@ -181,7 +202,7 @@ func _move(
 		WarlockShapes.get_boss_radius(_visual),
 		player,
 		_gameplay.movement,
-		1.0,
+		_get_movement_speed_multiplier(),
 		should_telegraph,
 		rng
 	)

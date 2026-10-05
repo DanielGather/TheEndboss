@@ -15,6 +15,10 @@ const STEP_MS: float = 100.0
 func _gameplay() -> WarlockGameplayConfig:
 	var config := WarlockBossFixture.quiet_gameplay_config()
 	config.wave.damage = 0.0
+	# Die Wut (Phase 3) hat eigene Tests (`test_warlock_boss_enrage.gd`): Hier gilt der Takt ohne
+	# sie.
+	config.enrage.ability_speed_multiplier = 1.0
+	config.enrage.movement_speed_multiplier = 1.0
 	return config
 
 
