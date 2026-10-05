@@ -12,6 +12,15 @@ extends Resource
 ## (contactInvulnerabilitySeconds): 1.
 @export var contact_invulnerability_s: float = 1.0
 
+@export_group("Unverwundbarkeit")
+## Länge eines Abschnitts beim Flackern der Figur während der Unverwundbarkeit (Millisekunden): In
+## jedem zweiten Abschnitt der Restzeit ist sie abgeblendet. In BossGame.ts stand der Wert fest im
+## Code (`Math.floor(rest / 100) % 2`): 100.
+@export var invulnerability_flicker_period_ms: float = 100.0
+## Deckkraft der Figur in den abgeblendeten Abschnitten, 0 bis 1. In BossGame.ts stand der Wert
+## fest im Code: 0.4.
+@export var invulnerability_flicker_alpha: float = 0.4
+
 @export_group("Regeneration")
 ## Wirkt `hp_regen` aus den Charakterwerten auch im Boss-Kampf? Referenzwert
 ## (hpRegenEnabledInBossFight): true.
@@ -34,6 +43,24 @@ func validate() -> Array[String]:
 			(
 				"contact_invulnerability_s muss endlich und mindestens 0 sein (ist %s)."
 				% contact_invulnerability_s
+			)
+		)
+	if not is_finite(invulnerability_flicker_period_ms) or invulnerability_flicker_period_ms <= 0.0:
+		problems.append(
+			(
+				"invulnerability_flicker_period_ms muss endlich und größer als 0 sein (ist %s)."
+				% invulnerability_flicker_period_ms
+			)
+		)
+	if (
+		is_nan(invulnerability_flicker_alpha)
+		or invulnerability_flicker_alpha < 0.0
+		or invulnerability_flicker_alpha > 1.0
+	):
+		problems.append(
+			(
+				"invulnerability_flicker_alpha muss zwischen 0 und 1 liegen (ist %s)."
+				% invulnerability_flicker_alpha
 			)
 		)
 	if health_bar == null:

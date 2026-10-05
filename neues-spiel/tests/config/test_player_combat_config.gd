@@ -53,6 +53,46 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.health_bar.fill_color, Color8(0xb3, 0x3a, 0x3a))
 
 
+func test_the_real_config_has_the_flicker_values_of_the_reference() -> void:
+	# In BossGame.updateInvulnerability standen sie fest im Code: `Math.floor(rest / 100) % 2` und
+	# die Deckkraft 0.4 der abgeblendeten Abschnitte.
+	var config := load(PLAYER_COMBAT_CONFIG_PATH) as PlayerCombatConfig
+	if config == null:
+		return
+
+	assert_eq(config.invulnerability_flicker_period_ms, 100.0)
+	assert_eq(config.invulnerability_flicker_alpha, 0.4)
+
+
+func test_a_flicker_period_of_zero_below_zero_or_not_finite_is_rejected() -> void:
+	# Die Periode ist der Teiler der Restzeit: Bei 0 gäbe es eine Division durch 0.
+	for invalid_period: float in [0.0, -100.0, NAN, INF]:
+		var config := _build_valid_config()
+		config.invulnerability_flicker_period_ms = invalid_period
+
+		assert_string_contains(
+			" ".join(config.validate()), "invulnerability_flicker_period_ms", "%s" % invalid_period
+		)
+
+
+func test_a_flicker_alpha_outside_zero_to_one_or_not_a_number_is_rejected() -> void:
+	for invalid_alpha: float in [-0.1, 1.1, NAN]:
+		var config := _build_valid_config()
+		config.invulnerability_flicker_alpha = invalid_alpha
+
+		assert_string_contains(
+			" ".join(config.validate()), "invulnerability_flicker_alpha", "%s" % invalid_alpha
+		)
+
+
+func test_the_edges_of_the_flicker_alpha_are_valid() -> void:
+	for edge_alpha: float in [0.0, 1.0]:
+		var config := _build_valid_config()
+		config.invulnerability_flicker_alpha = edge_alpha
+
+		assert_eq(config.validate(), [] as Array[String], "%s" % edge_alpha)
+
+
 func test_a_valid_config_has_no_problems() -> void:
 	assert_eq(_build_valid_config().validate(), [] as Array[String])
 
