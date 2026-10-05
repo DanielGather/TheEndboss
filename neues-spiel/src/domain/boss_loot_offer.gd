@@ -1,0 +1,96 @@
+class_name BossLootOffer
+extends RefCounted
+## Die Beute-Auswahl nach einem Boss-Sieg (`BossLootOffer` und `BossLootClaimStatus` in
+## useBossLootOffer.ts in TheIdle, Regel 5): die angebotenen Items und wo die Auswahl steht.
+## Zustände: `CHOOSING` (der Spieler wählt), `CLAIMING` (das gewählte Item wird abgeholt, die
+## Auswahl ist gesperrt), `FAILED` (das Abholen ist gescheitert, z. B. BOSS_LOOT_NO_STORAGE_SPACE
+## bei vollem Lager: die Auswahl bleibt offen, mit der Meldung der Domain) und `CLAIMED` (das Item
+## liegt im Lager; nur dieser Zustand kennt das gewählte Item).
+##
+## Das Objekt entscheidet nur, wann gewählt werden darf; das Abholen selbst ist
+## `GameState.claim_boss_loot` (`BossLootClaim`). Die Szene ruft `begin_claim`, dann die Aktion und
+## gibt ihr `Outcome` an `finish_claim`. Wie `BossEncounter` gehört es dem Lauf, nie dem
+## Spielstand.
+
+enum Phase { CHOOSING, CLAIMING, FAILED, CLAIMED }
+
+## Die angebotenen Item-IDs in der Reihenfolge der Ziehung. Nach `create` nie verändert.
+var offered_item_ids: Array[String]
+
+var _phase: Phase = Phase.CHOOSING
+var _claiming_item_id: String = ""
+var _claimed_item_id: String = ""
+var _failure: Outcome = null
+
+
+## Ein Angebot mit diesen Items (mindestens eines, keines doppelt).
+static func create(item_ids: Array[String]) -> BossLootOffer:
+	assert(not item_ids.is_empty(), "Ein Angebot hat mindestens ein Item.")
+	var distinct_item_ids: Dictionary[String, bool] = {}
+	for item_id in item_ids:
+		distinct_item_ids[item_id] = true
+	assert(distinct_item_ids.size() == item_ids.size(), "Ein Item wird nie doppelt angeboten.")
+	var offer := BossLootOffer.new()
+	offer.offered_item_ids = item_ids.duplicate()
+	return offer
+
+
+## Zieht das Angebot nach einem Sieg (`rollBossLootOffer`). `null`, wenn nichts fallen kann (keine
+## Beute mit `drop_chance` über 0): Dann gibt es nichts zu wählen.
+static func roll(loot_table: BossLootTable, rng: RandomNumberGenerator) -> BossLootOffer:
+	var item_ids := BossLoot.roll_boss_loot_offer(loot_table, rng)
+	if item_ids.is_empty():
+		return null
+	return create(item_ids)
+
+
+func get_phase() -> Phase:
+	return _phase
+
+
+## Darf gewählt werden? In `CHOOSING` und in `FAILED` (die Auswahl bleibt nach einem Fehlschlag
+## offen); während des Abholens und danach nicht.
+func is_choosable() -> bool:
+	return _phase == Phase.CHOOSING or _phase == Phase.FAILED
+
+
+## Der Spieler wählt dieses Item: Das Abholen beginnt und sperrt die Auswahl. Gibt zurück, ob die
+## Wahl gilt; nicht gewählt werden kann außerhalb von `CHOOSING` und `FAILED` und ein Item, das
+## nicht angeboten wurde.
+func begin_claim(item_id: String) -> bool:
+	if not is_choosable() or not offered_item_ids.has(item_id):
+		return false
+	_phase = Phase.CLAIMING
+	_claiming_item_id = item_id
+	_failure = null
+	return true
+
+
+## Das Ergebnis des Abholens (`GameState.claim_boss_loot`): Erfolg legt das Item ins Lager
+## (`CLAIMED`), ein Fehlschlag lässt die Auswahl offen (`FAILED`, Code und Meldung bleiben für die
+## Anzeige). Gibt zurück, ob das Ergebnis gilt: nur während des Abholens.
+func finish_claim(claim_outcome: Outcome) -> bool:
+	if _phase != Phase.CLAIMING:
+		return false
+	if claim_outcome.is_ok:
+		_phase = Phase.CLAIMED
+		_claimed_item_id = _claiming_item_id
+	else:
+		_phase = Phase.FAILED
+		_failure = claim_outcome
+	return true
+
+
+## Das Item, das gerade abgeholt wird (leer, wenn nicht abgeholt wird).
+func get_claiming_item_id() -> String:
+	return _claiming_item_id if _phase == Phase.CLAIMING else ""
+
+
+## Das abgeholte Item (leer, solange nichts abgeholt ist).
+func get_claimed_item_id() -> String:
+	return _claimed_item_id
+
+
+## Warum das letzte Abholen gescheitert ist (`null`, außer in `FAILED`).
+func get_failure() -> Outcome:
+	return _failure
