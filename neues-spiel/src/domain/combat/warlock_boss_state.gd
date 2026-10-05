@@ -20,6 +20,7 @@ var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _bolts: WarlockBoltAbility
 var _waves: WarlockWaveAbility
+var _pillars: WarlockPillarAbility
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). Der Generator
@@ -37,6 +38,7 @@ static func create(
 	boss._mover = BossMoverState.create_at(start_position)
 	boss._bolts = WarlockBoltAbility.create(gameplay.bolt, rng)
 	boss._waves = WarlockWaveAbility.create(gameplay.wave, visual)
+	boss._pillars = WarlockPillarAbility.create(gameplay.pillars, visual)
 	return boss
 
 
@@ -114,6 +116,21 @@ func get_wave_box(wave: WarlockWave) -> ObbShape:
 	return _waves.get_box_of(wave)
 
 
+## Die Feuersäulen in Warnung oder Schaden (eine Kopie); nur ab Phase 3 gibt es welche.
+func get_pillar_zones() -> Array[HazardZone]:
+	return _pillars.get_zones()
+
+
+## Die Säulen, die gerade ausklingen (eine Kopie).
+func get_pillar_fade_outs() -> Array[WarlockPillarFadeOut]:
+	return _pillars.get_fade_outs()
+
+
+## Die Hitbox einer Säule jetzt (Kollision und Debug-Overlay benutzen dieselbe Form).
+func get_pillar_ellipse(zone: HazardZone) -> EllipseShape:
+	return _pillars.get_ellipse_of(zone)
+
+
 ## Die Geschwindigkeit der Bewegung in Einheiten pro Sekunde.
 func get_velocity() -> Vector2:
 	return _mover.velocity
@@ -142,6 +159,9 @@ func advance(
 	if _phase >= BossPhase.Phase.TWO:
 		var wave_tick := _waves.advance(delta_ms, _mover.position, player, arena_size, 1.0)
 		damage_to_player += wave_tick.damage_to_player
+	if _phase >= BossPhase.Phase.THREE:
+		var pillar_tick := _pillars.advance(delta_ms, player, arena_size, 1.0, rng)
+		damage_to_player += pillar_tick.damage_to_player
 	return damage_to_player
 
 
