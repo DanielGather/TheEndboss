@@ -32,7 +32,8 @@ extends FullscreenFeature
 ## (7c und 7d).
 ##
 ## Im Debug-Build steht ein Übungsziel in der Arena (`PracticeTarget`), an dem sich die Angriffe
-## ohne Boss prüfen lassen; im Release-Build gibt es es nicht.
+## ohne Boss prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
+## Krit, letztem Schaden und den Abklingzeiten; im Release-Build gibt es beides nicht.
 ## Esc (Action `ui_cancel`) meldet `exit_requested`, ein Pausenmenü kommt in Phase 10. Das Overlay
 ## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
 ## `debug_toggle` um, nur im Debug-Build.
@@ -76,6 +77,7 @@ var _vitals: PlayerVitals = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _practice_target: PracticeTarget = null
+var _practice_readout: PracticeReadout = null
 
 @onready var _camera: Camera2D = %Camera
 @onready var _player: PlayerCharacter = %Player
@@ -143,6 +145,7 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	if Input.is_action_pressed(&"fire"):
 		_try_fire_at(aim_point)
 	_update_aim_cursor(aim_point)
+	_update_practice_readout()
 
 
 ## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
@@ -196,6 +199,11 @@ func get_damage_dealt() -> float:
 ## Das Übungsziel (nur im Debug-Build, sonst `null`).
 func get_practice_target() -> PracticeTarget:
 	return _practice_target
+
+
+## Die Anzeige des Übungsziels (nur im Debug-Build, sonst `null`).
+func get_practice_readout() -> PracticeReadout:
+	return _practice_readout
 
 
 ## Das Leben der Spielfigur in diesem Lauf.
@@ -281,7 +289,8 @@ func _get_target_hitbox() -> CircleHitbox:
 	return _practice_target.get_hitbox()
 
 
-## Das Übungsziel steht zwischen Boden und Spielfigur; nur im Debug-Build.
+## Das Übungsziel steht zwischen Boden und Spielfigur, die Anzeige liegt in einer eigenen Ebene
+## darüber; beides nur im Debug-Build.
 func _install_practice_target() -> void:
 	if not is_debug_build:
 		return
@@ -289,6 +298,31 @@ func _install_practice_target() -> void:
 	var world := _floor.get_parent()
 	world.add_child(_practice_target)
 	world.move_child(_practice_target, _floor.get_index() + 1)
+	_practice_readout = practice_readout_scene.instantiate() as PracticeReadout
+	add_child(_practice_readout)
+	_update_practice_readout()
+
+
+## Die Zeilen der Anzeige frisch aus dem Stand dieses Frames: Ziel, Spielfigur und die beiden
+## Abklingzeiten mit der Verringerung aus den Endwerten (Regel 9).
+func _update_practice_readout() -> void:
+	if _practice_readout == null:
+		return
+	var fireball_duration_ms := Cooldown.calculate_cooldown_ms(
+		_weapon.fireball_config.base_cooldown_s, _fireball_stats.cooldown_reduction
+	)
+	var blink_duration_ms := Cooldown.calculate_cooldown_ms(
+		blink_config.base_cooldown_s, _cooldown_reduction
+	)
+	var lines := PracticeReport.build_lines(
+		_practice_target.state,
+		_vitals,
+		_weapon.get_cooldown(),
+		fireball_duration_ms,
+		_blink.cooldown,
+		blink_duration_ms
+	)
+	_practice_readout.show_report(lines)
 
 
 ## Ein Treffer: Der verursachte Schaden zählt voll (auch der Überlauf), das Ziel nimmt den Wurf, die
