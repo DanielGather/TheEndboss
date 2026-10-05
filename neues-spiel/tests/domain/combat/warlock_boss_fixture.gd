@@ -26,6 +26,17 @@ static func build(
 	)
 
 
+## Die Config der Referenz, aber der Boss steht praktisch still (Tempo 0,0001: Er bewegt sich in
+## einer Sekunde um weniger als einen Tausendstel Pixel) und schießt in festem Takt von 1 s. So
+## hängen Tests zu den Fähigkeiten nicht von seinem Weg ab.
+static func still_gameplay_config() -> WarlockGameplayConfig:
+	var config := WarlockFixture.build_gameplay_config()
+	config.movement.speed = 0.0001
+	config.bolt.min_interval_s = 1.0
+	config.bolt.max_interval_s = 1.0
+	return config
+
+
 static func player_at(point: Vector2, radius: float = 18.0) -> CircleHitbox:
 	return CircleHitbox.create(point, radius)
 

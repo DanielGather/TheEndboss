@@ -92,14 +92,28 @@ func heal_on_player_miss(miss_count: int) -> void:
 	heal(heal_per_miss * miss_count)
 
 
+## Wie lange es bis zum nächsten Geschoss dauert, in Millisekunden.
+func get_ms_until_next_bolt() -> float:
+	return _bolts.get_ms_until_next_bolt()
+
+
+## Die Geschosse in der Luft (eine Kopie).
+func get_bolts() -> Array[WarlockBolt]:
+	return _bolts.get_bolts()
+
+
 ## Ein Frame des Boss (`update`). `delta_ms` ist das auf `max_frame_delta_ms` gedeckelte Delta,
 ## `player` die Hitbox der Figur. Gibt den gesamten Schaden an der Figur in diesem Frame zurück; ihn
 ## wendet der Aufrufer an.
 func advance(
-	_delta_ms: float, _player: CircleHitbox, _arena_size: Vector2, _rng: RandomNumberGenerator
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	_advance_phase()
-	return 0.0
+
+	var damage_to_player := 0.0
+	var bolt_tick := _bolts.advance(delta_ms, _mover.position, player, arena_size, 1.0, rng)
+	damage_to_player += bolt_tick.damage_to_player
+	return damage_to_player
 
 
 ## Wechselt die Phase, wenn das Leben die nächste Schwelle erreicht hat (`advancePhase`): einseitig,
