@@ -36,6 +36,10 @@ extends Resource
 @export var back_button: String = "Zurück"
 
 @export_group("Beute")
+## Kantenlänge des Symbols auf einer Karte, in Pixeln der Basisauflösung. Die Referenz hat 40
+## (`size={40}` in BossLootChoice.tsx); die Oberfläche hier ist größer als dort (Schrift 24 statt
+## 16 px), das Symbol wächst mit.
+@export var loot_icon_size_px: int = 60
 ## Aufforderung über den angebotenen Items.
 @export var loot_prompt: String = "Wähle eine Beute:"
 ## Beschriftung des Knopfes unter jedem angebotenen Item.
@@ -66,6 +70,8 @@ func validate() -> Array[String]:
 		if plain_texts[text_name].strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 
+	if loot_icon_size_px <= 0:
+		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if victory_format.count("%s") != 1:
 		problems.append('victory_format braucht genau einen Platzhalter "%s" (der Boss).')
 	if claimed_format.count("%s") != 1:

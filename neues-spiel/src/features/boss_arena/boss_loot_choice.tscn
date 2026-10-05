@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dlrcir43cr0jl"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/boss_loot_choice.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/boss_encounter_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_loot_card.tscn" id="3_card"]
+
+[node name="BossLootChoice" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+card_scene = ExtResource("3_card")
+
+[node name="PromptLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Cards" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="ClaimedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="ErrorLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="NoteLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

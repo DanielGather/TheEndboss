@@ -65,6 +65,23 @@ func test_the_real_config_has_the_new_texts_of_the_godot_version() -> void:
 	)
 
 
+func test_the_icon_of_a_loot_card_is_larger_than_in_the_reference_like_the_rest_of_the_ui() -> void:
+	# Referenz: 40 px bei 16 px Schrift; hier 24 px Schrift (Faktor 1,5): 60.
+	var config := load(UI_CONFIG_PATH) as BossEncounterUiConfig
+
+	assert_eq(config.loot_icon_size_px, 60)
+
+
+func test_a_loot_icon_size_of_zero_or_less_is_rejected() -> void:
+	var config := BossEncounterUiConfig.new()
+
+	config.loot_icon_size_px = 0
+	assert_string_contains(" ".join(config.validate()), "loot_icon_size_px")
+
+	config.loot_icon_size_px = -8
+	assert_string_contains(" ".join(config.validate()), "loot_icon_size_px")
+
+
 func test_the_hint_names_the_real_controls_fireball_with_the_left_click_and_blink_with_space(
 ) -> void:
 	# Beschluss 13: Linksklick = Feuerball, Leertaste = Blink (die Referenz sagte "Linksklick oder
