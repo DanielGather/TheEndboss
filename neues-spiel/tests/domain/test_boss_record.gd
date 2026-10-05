@@ -66,6 +66,45 @@ func test_the_first_result_of_a_new_record_is_one_attempt() -> void:
 	assert_eq([lost.attempts, lost.wins], [1, 0])
 
 
+func test_a_result_for_a_boss_without_a_record_creates_it() -> void:
+	var records: Dictionary[String, BossRecord] = {}
+
+	var updated := BossRecord.add_result_to_records(records, "warlock", true)
+
+	assert_eq(updated.keys(), ["warlock"])
+	assert_eq([updated["warlock"].attempts, updated["warlock"].wins], [1, 1])
+
+
+func test_a_result_for_a_boss_with_a_record_adds_to_it() -> void:
+	var records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(5, 2)}
+
+	var updated := BossRecord.add_result_to_records(records, "warlock", false)
+
+	assert_eq([updated["warlock"].attempts, updated["warlock"].wins], [6, 2])
+
+
+func test_a_result_leaves_the_records_of_other_bosses_as_they_are() -> void:
+	var other_record := BossRecord.create(3, 1)
+	var records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(5, 2), "other_boss": other_record
+	}
+
+	var updated := BossRecord.add_result_to_records(records, "warlock", true)
+
+	assert_same(updated["other_boss"], other_record)
+
+
+func test_adding_a_result_to_the_records_does_not_change_the_given_records() -> void:
+	var warlock_record := BossRecord.create(5, 2)
+	var records: Dictionary[String, BossRecord] = {"warlock": warlock_record}
+
+	var updated := BossRecord.add_result_to_records(records, "warlock", true)
+
+	assert_ne(updated, records, "ein neues Dictionary")
+	assert_same(records["warlock"], warlock_record)
+	assert_eq(warlock_record.attempts, 5)
+
+
 func test_a_run_of_results_keeps_wins_at_most_the_attempts() -> void:
 	var record := BossRecord.create_empty()
 	var results: Array[bool] = [true, false, false, true, true]

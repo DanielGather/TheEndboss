@@ -40,6 +40,8 @@ signal grid_changed
 signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
 signal account_stats_changed
+## Die Versuche und Siege gegen Bosse haben sich geändert (der Profil-Bildschirm hört darauf).
+signal boss_records_changed
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -314,6 +316,28 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 	return Outcome.success()
 
 
+## Bucht das Ergebnis eines beendeten Boss-Kampfes (`reportBossEncounterResult` in TheIdle): einen
+## Versuch, bei einem Sieg zusätzlich einen Sieg, in `boss_records` des Bosses, und speichert. Ein
+## Boss, der in den Inhalten nicht vorkommt (er hat keine Beutetabelle), wird abgelehnt. Der Schaden
+## des Kampfes kommt getrennt über `record_combat_totals`.
+func record_boss_result(boss_id: String, is_victory: bool) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if game_content.get_boss_loot_table(boss_id) == null:
+		return Outcome.failure(
+			ErrorCodes.BOSS_RESULT_UNKNOWN_BOSS,
+			"Dieser Boss ist unbekannt, sein Ergebnis wird nicht gebucht."
+		)
+
+	_commit(
+		save_data.with_boss_records(
+			BossRecord.add_result_to_records(save_data.boss_records, boss_id, is_victory)
+		)
+	)
+	return Outcome.success()
+
+
 ## Bucht die in einem Dungeon-Lauf eingesammelten Gegner-Drops ins Inventar und speichert (am
 ## Laufende). Ein Lauf ohne Beute ändert nichts und speichert nichts.
 func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
@@ -411,6 +435,7 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	grid_changed.emit()
 	item_upgrades_changed.emit()
 	account_stats_changed.emit()
+	boss_records_changed.emit()
 	stats_changed.emit()
 
 
@@ -443,6 +468,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		item_upgrades_changed.emit()
 	if previous.account_stats != updated_save_data.account_stats:
 		account_stats_changed.emit()
+	if previous.boss_records != updated_save_data.boss_records:
+		boss_records_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

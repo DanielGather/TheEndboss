@@ -137,6 +137,33 @@ func test_a_combat_result_updates_damage_and_kills() -> void:
 	assert_eq(values[5], "4")
 
 
+func test_a_boss_result_updates_attempts_and_wins() -> void:
+	var panel := _build_panel()
+	start_game_with(new_character_with_inventory({}))
+
+	GameState.record_boss_result("warlock", true)
+	GameState.record_boss_result("warlock", false)
+
+	var values := _values(panel)
+	assert_eq(values[2], "2", "Boss-Versuche")
+	assert_eq(values[3], "1", "Boss-Siege")
+
+
+func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
+	# Jedes Buchen meldet nur `boss_records_changed`; der Test ändert den Stand hinter dem Rücken
+	# des Panels, damit nur dieses Signal die Kacheln auffrischen kann.
+	var panel := _build_panel()
+	start_game_with(new_character_with_inventory({}))
+	var records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(4, 3)}
+	GameState.save_data = GameState.save_data.with_boss_records(records)
+
+	GameState.boss_records_changed.emit()
+
+	var values := _values(panel)
+	assert_eq(values[2], "4")
+	assert_eq(values[3], "3")
+
+
 func test_crafting_updates_the_counter_and_the_total_level() -> void:
 	var panel := _build_panel()
 	# 55 Schmiede-XP + 30 aus dem Kupferhut = 85: Level 2 beginnt bei 60 XP.

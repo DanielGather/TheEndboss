@@ -27,6 +27,9 @@ const BOSS_LOOT_UNKNOWN_BOSS: String = "BOSS_LOOT_UNKNOWN_BOSS"
 const BOSS_LOOT_ITEM_NOT_DROPPABLE: String = "BOSS_LOOT_ITEM_NOT_DROPPABLE"
 const BOSS_LOOT_NO_STORAGE_SPACE: String = "BOSS_LOOT_NO_STORAGE_SPACE"
 
+# Boss-Ergebnis buchen (neu: in TheIdle schreibt der Server es, reportBossEncounterResult)
+const BOSS_RESULT_UNKNOWN_BOSS: String = "BOSS_RESULT_UNKNOWN_BOSS"
+
 # Schmelzen (neu: in TheIdle schmilzt die Zeit-Engine, processing.ts). Level und Material nutzen
 # RECIPE_LEVEL_TOO_LOW und RECIPE_MISSING_MATERIALS.
 const SMELTING_UNKNOWN_RECIPE: String = "SMELTING_UNKNOWN_RECIPE"

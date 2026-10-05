@@ -7,8 +7,8 @@ extends VBoxContainer
 ## Kills haben Tausenderpunkte (`GermanNumberFormat`, `formatTotal` der Referenz).
 ##
 ## Das Panel liest nur den `GameState` (Beschluss 35): `refresh()` einmal in `_ready()` und danach
-## bei jedem Signal, das die Zahlen ändert. Die Boss-Zahlen ändern sich erst mit dem Boss-Kampf
-## (Phase 7), der dafür ein Signal meldet.
+## bei jedem Signal, das die Zahlen ändert. Die Boss-Zahlen ändert das Ende eines Boss-Kampfes
+## (`GameState.record_boss_result`), das dafür `boss_records_changed` meldet.
 
 const AccountStatTileScene = preload("res://src/features/profile/account_stat_tile.tscn")
 
@@ -32,6 +32,7 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.skill_changed.connect(_on_skill_changed)
 	GameState.account_stats_changed.connect(refresh)
+	GameState.boss_records_changed.connect(refresh)
 	refresh()
 
 

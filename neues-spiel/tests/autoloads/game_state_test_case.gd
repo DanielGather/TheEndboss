@@ -83,6 +83,7 @@ func assert_rejected_without_effect(
 		"grid_changed",
 		"item_upgrades_changed",
 		"account_stats_changed",
+		"boss_records_changed",
 		"events_added"
 	]:
 		assert_signal_not_emitted(game_state, signal_name)

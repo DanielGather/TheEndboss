@@ -56,6 +56,12 @@ func test_boss_loot_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE, "BOSS_LOOT_NO_STORAGE_SPACE")
 
 
+func test_the_boss_result_code_is_new() -> void:
+	# In TheIdle schreibt der Server das Ergebnis (`reportBossEncounterResult`); hier bucht es
+	# `GameState.record_boss_result` und lehnt einen unbekannten Boss ab.
+	assert_eq(ErrorCodes.BOSS_RESULT_UNKNOWN_BOSS, "BOSS_RESULT_UNKNOWN_BOSS")
+
+
 func test_smelting_codes_are_new_and_few() -> void:
 	# Level und Material nutzen RECIPE_LEVEL_TOO_LOW / RECIPE_MISSING_MATERIALS (Eligibility).
 	assert_eq(ErrorCodes.SMELTING_UNKNOWN_RECIPE, "SMELTING_UNKNOWN_RECIPE")

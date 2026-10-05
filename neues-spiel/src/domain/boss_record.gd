@@ -31,3 +31,15 @@ static func create_empty() -> BossRecord:
 ## ein Versuch, ein Sieg zählt zusätzlich als Sieg. Gibt ein neues Objekt zurück.
 static func add_result(record: BossRecord, is_victory: bool) -> BossRecord:
 	return create(record.attempts + 1, record.wins + (1 if is_victory else 0))
+
+
+## Schreibt das Ergebnis dieses Boss in die Zähler aller Bosse gut: Hat er noch keinen, beginnt er
+## bei null. Gibt neue Zähler zurück (die Records der anderen Bosse sind dieselben Objekte), die
+## übergebenen bleiben unverändert.
+static func add_result_to_records(
+	records: Dictionary[String, BossRecord], boss_id: String, is_victory: bool
+) -> Dictionary[String, BossRecord]:
+	var previous_record: BossRecord = records.get(boss_id, create_empty())
+	var updated_records: Dictionary[String, BossRecord] = records.duplicate()
+	updated_records[boss_id] = add_result(previous_record, is_victory)
+	return updated_records
