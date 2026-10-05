@@ -82,6 +82,8 @@ signal boss_defeated
 ## Gegen wen der Kampf läuft und wie lange der Ergebnis-Bildschirm nach dem Sieg wartet. Die
 ## Wartezeit nach dem Tod der Figur steht in der `WizardSpriteConfig`.
 @export var encounter_config: BossEncounterConfig
+## Der Hinweistext im Kampf (Linksklick = Feuerball, Leertaste = Blink, Beschluss 13).
+@export var encounter_ui_config: BossEncounterUiConfig
 
 ## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
 ## Einhängen, um den Release-Build nachzustellen.
@@ -129,6 +131,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
+@onready var _hint_label: Label = %HintLabel
 
 
 func _ready() -> void:
@@ -155,6 +158,7 @@ func _ready() -> void:
 	if boss_loot_rng == null:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
+	_hint_label.text = _build_hint_text()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
@@ -308,6 +312,21 @@ func _read_movement_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
+## Der Hinweistext im Kampf: Die Tasten kommen aus der InputMap (Regel 3), der Satz aus der Config.
+## Gegenüber der Referenz korrigiert (Beschluss 13): Linksklick = Feuerball, Leertaste = Blink.
+func _build_hint_text() -> String:
+	var move_actions: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
+	return (
+		encounter_ui_config.hint_format
+		% [
+			InputActionText.get_keys_text(move_actions),
+			InputActionText.get_key_text(&"fire"),
+			InputActionText.get_key_text(&"blink"),
+			InputActionText.get_key_text(&"ui_cancel"),
+		]
+	)
+
+
 ## Darf die Figur handeln (feuern, blinken)? Nur im laufenden Kampf und solange sie lebt: Mit dem
 ## Tod, noch im selben Frame, sperrt die Referenz `tryFireAtAim` (`beginDefeat`).
 func _is_fighting() -> bool:
@@ -344,6 +363,7 @@ func _decide_encounter() -> void:
 		return
 	_aim_cursor.release()
 	_player.set_figure_alpha(1.0)
+	_hint_label.visible = false
 
 
 ## Ein Frame nach der Entscheidung (`updateDefeatSequence`): Die Figur steht (Eingabe gesperrt),
