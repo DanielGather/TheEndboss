@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FireballConfig" format=3 uid="uid://1yfaddx8bp1h"]
+
+[ext_resource type="Script" path="res://src/config/fireball_config.gd" id="1_4aijr"]
+
+[resource]
+script = ExtResource("1_4aijr")
