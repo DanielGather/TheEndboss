@@ -335,7 +335,7 @@ Die Phase ist in vier Teile geteilt, mit Stopp und Bericht nach jedem Teil. Die 
 
 ### 7a – Grundlage und Spielfigur
 
-- [ ] **Sprites und Inventur** — `public/assets/charakter/wizard/` (5 PNGs), `public/assets/bosses/` (5 PNGs) → `assets/charakter/wizard/`, `assets/boss/` (vom Nutzer abgelegt, Hash gleich der Referenz), Tabelle mit Bildgröße, Frame-Größe, Frame-Anzahl, Blickrichtung und Inhalt in `docs/sprites.md`; je Ordner eine Zeile in `docs/asset-lizenzen.md` (Quelle kennt nur Daniel, Status „ungeklärt") — *kopieren/neu*
+- [x] **Sprites und Inventur** — `public/assets/charakter/wizard/` (5 PNGs), `public/assets/bosses/` (5 PNGs) → `assets/charakter/wizard/`, `assets/boss/` (vom Nutzer abgelegt, Hash gleich der Referenz), Tabelle mit Bildgröße, Frame-Größe, Frame-Anzahl, Blickrichtung und Inhalt in `docs/sprites.md`; je Ordner eine Zeile in `docs/asset-lizenzen.md` (Quelle kennt nur Daniel, Status „ungeklärt") — *kopieren/neu*
 - [ ] **InputMap-Actions** — `project.godot` (neu): `move_up/down/left/right` (WASD und Pfeile), `blink` (Leertaste), `fire` (linke Maustaste), `debug_toggle` (H, nur im Debug-Build wirksam), Test — *neu, als erster Schritt*
 - [ ] **Arena-Config** — `game/arena/arena.config.ts` (1800×1013, Randfarbe) → `src/config/arena_config.gd` + `.tres` — *portieren*
 - [ ] **Spieler-Config** — `game/arena/player.config.ts` → `src/config/player_combat_config.gd` + `.tres` (Kontaktschaden, Unverwundbarkeit, Regeneration im Boss-Kampf, Lebensleiste; `maxHp` und `speed` kommen aus den Endwerten) — *portieren*
