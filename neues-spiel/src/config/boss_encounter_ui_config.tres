@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="BossEncounterUiConfig" format=3 uid="uid://b6hq0n6a17xvs"]
+
+[ext_resource type="Script" path="res://src/config/boss_encounter_ui_config.gd" id="1_3phoq"]
+
+[resource]
+script = ExtResource("1_3phoq")

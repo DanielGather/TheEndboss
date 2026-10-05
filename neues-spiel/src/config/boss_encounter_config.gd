@@ -1,0 +1,32 @@
+class_name BossEncounterConfig
+extends Resource
+## Die Werte eines Boss-Kampfes, die weder zum Boss noch zur Spielfigur gehören: gegen wen er
+## läuft und wann der Ergebnis-Bildschirm erscheint (`BOSS_ID` in BossMinigamePanel.tsx in
+## TheIdle). Die Wartezeit nach dem Tod der Spielfigur steht in der `WizardSpriteConfig`
+## (`death_result_delay_ms`, Referenz: `death.delayResultScreenMs`), die Spielzahlen des Boss in
+## `WarlockGameplayConfig`. Die Texte des Kampfablaufs stehen in `BossEncounterUiConfig`.
+
+@export_group("Boss")
+## Gegen wen der Kampf läuft: dieselbe ID wie die der Beutetabelle (`BossLootTable.boss_id`), unter
+## der das Ergebnis gebucht (`GameState.record_boss_result`) und die Beute abgeholt wird.
+## Referenzwert (`BOSS_ID`): "warlock".
+@export var boss_id: String = "warlock"
+
+@export_group("Ergebnis")
+## So lange vergeht (Millisekunden) zwischen dem Tod des Boss und dem Ergebnis-Bildschirm, damit
+## sein `death`-Clip (875 ms) zu sehen ist. Die Referenz zeigt den Bildschirm sofort (der Boss hat
+## dort keine Todesanimation).
+@export var victory_result_delay_ms: int = 1200
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Dass die ID eine Beutetabelle hat, prüft der
+## Config-Test (die Config kennt die Inhalte nicht).
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if boss_id.strip_edges().is_empty():
+		problems.append("boss_id fehlt.")
+	if victory_result_delay_ms < 0:
+		problems.append(
+			"victory_result_delay_ms muss mindestens 0 sein (ist %d)." % victory_result_delay_ms
+		)
+	return problems
