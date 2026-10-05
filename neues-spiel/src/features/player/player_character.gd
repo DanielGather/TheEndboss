@@ -1,7 +1,7 @@
 class_name PlayerCharacter
 extends Node2D
 ## Die Spielfigur "Wizard" (`WizardSprite.ts` in TheIdle): ein `AnimatedSprite2D` mit den Clips aus
-## der `WizardSpriteConfig` (Idle, Walk und Cast; der Tod kommt in 7d), gespiegelt nach
+## der `WizardSpriteConfig` (Idle, Walk, Cast und Death), gespiegelt nach
 ## Blickrichtung. `position` ist die Körpermitte (der Anker im Bild); die Logik rechnet mit ihr,
 ## das Bild hängt mit dem Anker daran. Sie gilt für Boss-Kampf und Dungeon (die Config ist die
 ## eine Figur).
@@ -29,6 +29,8 @@ var _animation_state: PlayerMovement.AnimationState = PlayerMovement.AnimationSt
 var _cast_elapsed_ms: float = 0.0
 ## Der Schuss, der auf das Release-Bild wartet (leer = keiner wartet).
 var _pending_release: Callable = Callable()
+## Ist die Figur tot? Dann spielt der Clip `death`, sie steht still und wirft nicht mehr.
+var _is_dead: bool = false
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 @onready var _debug_overlay: PlayerDebugOverlay = %DebugOverlay
@@ -52,6 +54,8 @@ func _ready() -> void:
 func advance(
 	delta_ms: float, movement_input: Vector2, move_speed: float, arena_size: Vector2
 ) -> void:
+	if _is_dead:
+		return
 	_cast_elapsed_ms += delta_ms
 	facing = PlayerMovement.resolve_facing(movement_input, facing)
 	var hitbox_radius := PlayerBody.get_hitbox(position, config).radius
@@ -62,7 +66,6 @@ func advance(
 
 	var speed_px_per_s := PlayerMovement.get_speed_px_per_s(_previous_position, position, delta_ms)
 	_previous_position = position
-	# Der Tod (der erste Wert) kommt in 7d.
 	var new_state := PlayerMovement.resolve_animation_state(
 		false,
 		_is_cast_running(),
@@ -80,6 +83,8 @@ func advance(
 ## soll: sofort oder, mit `cast_sync_projectile_to_release_frame`, beim Release-Bild. Ein noch
 ## wartender Schuss kommt vorher heraus (er geht nicht verloren). Die Stabspitze zählt beim Release.
 func play_cast(aim_dx: float, release: Callable) -> void:
+	if _is_dead:
+		return
 	_flush_pending_release()
 	facing = PlayerMovement.resolve_facing_toward_aim(aim_dx, facing, config.facing_deadzone_px)
 	_cast_elapsed_ms = 0.0
@@ -92,6 +97,22 @@ func play_cast(aim_dx: float, release: Callable) -> void:
 		_pending_release = release
 		return
 	_call_release(release)
+
+
+## Der Tod (`WizardSprite.playDeath`): Der Clip `death` spielt einmal und bleibt auf dem letzten
+## Bild liegen. Die Figur steht danach still, schaut in dieselbe Richtung weiter und wirft nicht
+## mehr; ein Schuss, der noch auf sein Release-Bild wartete, kommt nie heraus (`advance` tut bei
+## toter Figur nichts). Ein zweiter Aufruf ändert nichts (`_enter_state` startet denselben Zustand
+## nicht neu). Wie lange der Ergebnis-Bildschirm wartet, entscheidet der Kampf (`BossEncounter`).
+func play_death() -> void:
+	_is_dead = true
+	_enter_state(PlayerMovement.AnimationState.DEATH)
+	_refresh_view()
+
+
+## Ist die Figur tot (`play_death` wurde gerufen)?
+func is_dead() -> bool:
+	return _is_dead
 
 
 ## Setzt die Figur auf diese Körpermitte (Start). Das ist kein Weg: Die Animation läuft nicht an.

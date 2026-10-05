@@ -47,6 +47,14 @@ func _exit_tree() -> void:
 	cursor_adapter.show_system_cursor()
 
 
+## Gibt den Mauszeiger des Betriebssystems zurück und blendet das Fadenkreuz aus: Der Kampf ist
+## entschieden, der Ergebnis-Bildschirm liegt über der Arena, und der Spieler braucht seinen Zeiger
+## für die Knöpfe.
+func release() -> void:
+	visible = false
+	cursor_adapter.show_system_cursor()
+
+
 ## Wo die Spielfigur und das Fadenkreuz sind (Arena-Einheiten; das Fadenkreuz schon auf die Arena
 ## begrenzt, die Linie beginnt trotzdem an der echten Spielfigur) und ob der Feuerball bereit ist.
 func show_aim(player_position: Vector2, crosshair_position: Vector2, can_fire: bool) -> void:

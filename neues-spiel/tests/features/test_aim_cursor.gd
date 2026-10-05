@@ -90,6 +90,20 @@ func test_the_system_cursor_is_hidden_while_the_aim_cursor_is_in_the_scene() -> 
 	assert_eq(_fake_adapter.show_count, 0)
 
 
+func test_releasing_shows_the_system_cursor_and_hides_the_crosshair() -> void:
+	# Der Ergebnis-Bildschirm bleibt in der Arena: Der Spieler braucht seinen Mauszeiger, um die
+	# Knöpfe zu klicken, und das Fadenkreuz soll nicht über dem Bildschirm schweben.
+	_cursor.release()
+
+	assert_eq(_fake_adapter.show_count, 1)
+	assert_false(_cursor.visible)
+
+
+func test_the_cursor_is_not_released_before_it_is_asked_to() -> void:
+	assert_true(_cursor.visible)
+	assert_eq(_fake_adapter.show_count, 0)
+
+
 func test_the_system_cursor_is_shown_again_when_the_aim_cursor_leaves_the_scene() -> void:
 	remove_child(_cursor)
 
