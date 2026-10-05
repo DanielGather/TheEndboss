@@ -82,6 +82,16 @@ func heal(amount: float) -> void:
 	_hp = minf(_gameplay.max_hp, _hp + amount)
 
 
+## Heilung bei Fehlschuss (`healOnPlayerMiss`): `miss_count` Feuerbälle haben in diesem Frame die
+## Arena verlassen, ohne zu treffen; jeder heilt `miss_heal_percent_of_max_hp` Prozent des vollen
+## Lebens, mehrere summieren sich. Gilt in jeder Phase.
+func heal_on_player_miss(miss_count: int) -> void:
+	if miss_count <= 0:
+		return
+	var heal_per_miss := (_gameplay.miss_heal_percent_of_max_hp / 100.0) * _gameplay.max_hp
+	heal(heal_per_miss * miss_count)
+
+
 ## Ein Frame des Boss (`update`). `delta_ms` ist das auf `max_frame_delta_ms` gedeckelte Delta,
 ## `player` die Hitbox der Figur. Gibt den gesamten Schaden an der Figur in diesem Frame zurück; ihn
 ## wendet der Aufrufer an.
