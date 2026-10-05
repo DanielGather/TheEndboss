@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://dmj8xaqo1nv6e"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/boss_result_screen.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/boss_encounter_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_loot_choice.tscn" id="4_choice"]
+
+[node name="BossResultScreen" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Dimmer" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimmerPanel"
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" parent="Center" instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+
+[node name="MessageLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="LootChoice" parent="Center/Panel" instance=ExtResource("4_choice")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="RetryButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"

@@ -1,0 +1,106 @@
+class_name BossResultScreen
+extends Control
+## Der Ergebnis-Bildschirm nach einem Boss-Kampf (die Phase `result` in BossArenaScreen.tsx und das
+## Panel "Sieg!" oder "Niederlage" in TheIdle): ein Rahmen über dem abgedunkelten Kampf mit der
+## Überschrift, einem Satz, nach einem Sieg der Beute-Auswahl (`BossLootChoice`) und den Knöpfen
+## "Wiederholen" (neu: ein neuer Kampf) und "Zurück". Die Referenz hat nur "Zurück".
+##
+## Er ist wie die Panels der einzige Teil, der den `GameState` anfasst (Beschluss 35): Die Wahl
+## eines Items holt es mit `GameState.claim_boss_loot` ab, das Ergebnis geht an den Zustand der
+## Auswahl (`BossLootOffer`: Erfolg `CLAIMED`, ein Fehlschlag lässt die Auswahl offen, z. B. bei
+## vollem Lager mit der Meldung der Domain). Das Angebot zieht die Arena (sie hat den Zufall) und
+## gibt es mit; den Kampf bucht ebenfalls sie, der Bildschirm zeigt nur an und holt die Beute ab.
+##
+## Wiederholen und Zurück führt er nicht selbst aus, er meldet den Wunsch (Regel 10: Call down,
+## signal up). Wer den Bildschirm verlässt, verliert eine noch nicht abgeholte Auswahl.
+
+## Der Spieler will einen neuen Kampf.
+signal retry_requested
+## Der Spieler will zurück zur Hauptszene.
+signal back_requested
+
+## Überschriften, Texte und Knöpfe.
+@export var ui_config: BossEncounterUiConfig
+
+## Gegen wen der Kampf lief (die Beute gehört ihm); leer nach einer Niederlage.
+var _boss_id: String = ""
+## Die Auswahl nach einem Sieg; `null` ohne Sieg oder wenn nichts fallen kann.
+var _offer: BossLootOffer = null
+
+@onready var _panel: TitledPanel = %Panel
+@onready var _message_label: Label = %MessageLabel
+@onready var _loot_choice: BossLootChoice = %LootChoice
+@onready var _retry_button: Button = %RetryButton
+@onready var _back_button: Button = %BackButton
+
+
+func _ready() -> void:
+	_retry_button.text = ui_config.retry_button
+	_back_button.text = ui_config.back_button
+	_retry_button.pressed.connect(_on_retry_pressed)
+	_back_button.pressed.connect(_on_back_pressed)
+	_loot_choice.item_chosen.connect(_on_item_chosen)
+
+
+## Zeigt den Sieg. `loot_offer` ist die gezogene Auswahl (`null`, wenn nichts fallen kann: dann gibt
+## es nichts zu wählen).
+func show_victory(boss_id: String, loot_offer: BossLootOffer) -> void:
+	_boss_id = boss_id
+	_offer = loot_offer
+	_panel.title = ui_config.victory_title
+	_message_label.text = ui_config.victory_format % ui_config.boss_name
+	_show_screen()
+
+
+## Zeigt die Niederlage: keine Beute.
+func show_defeat() -> void:
+	_boss_id = ""
+	_offer = null
+	_panel.title = ui_config.defeat_title
+	_message_label.text = ui_config.defeat_text
+	_show_screen()
+
+
+## Die Auswahl, die gerade gezeigt wird (`null` ohne).
+func get_offer() -> BossLootOffer:
+	return _offer
+
+
+func _show_screen() -> void:
+	visible = true
+	_refresh_choice()
+
+
+func _refresh_choice() -> void:
+	_loot_choice.visible = _offer != null
+	if _offer != null:
+		_loot_choice.show_offer(_offer, GameState.game_content)
+
+
+## Die Wahl: Die Auswahl sperrt sich (`begin_claim`), das Item kommt ins Lager (eine Aktion des
+## `GameState`, die der `SaveService` speichert), das Ergebnis geht an die Auswahl. Ein volles Lager
+## ist ein gewöhnlicher Fall und wird nur gezeigt; jeder andere Fehlschlag (unbekannter Boss, Item
+## nicht in der Beute, kein Spielstand) kann nur ein Fehler der Daten oder des Codes sein und wird
+## mit Code und IDs geloggt (nie Spielstandinhalte).
+func _on_item_chosen(item_id: String) -> void:
+	if _offer == null or not _offer.begin_claim(item_id):
+		return
+
+	var claim_outcome := GameState.claim_boss_loot(_boss_id, item_id)
+	_offer.finish_claim(claim_outcome)
+	if not claim_outcome.is_ok and claim_outcome.code != ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE:
+		push_error(
+			(
+				"%s: Beute abholen gescheitert (Boss %s, Item %s). %s"
+				% [claim_outcome.code, _boss_id, item_id, claim_outcome.message]
+			)
+		)
+	_refresh_choice()
+
+
+func _on_retry_pressed() -> void:
+	retry_requested.emit()
+
+
+func _on_back_pressed() -> void:
+	back_requested.emit()
