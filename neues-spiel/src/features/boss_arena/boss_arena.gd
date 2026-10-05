@@ -20,14 +20,27 @@ extends FullscreenFeature
 ## und Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
 ## Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den Mauszeiger.
 ##
+## Das Leben der Spielfigur (`PlayerVitals`): voll mit `max_hp`, geheilt von `hp_regen` (Leben pro
+## Sekunde, auch im Boss-Kampf, Schalter in der `PlayerCombatConfig`) und `lifesteal` (Anteil des
+## verursachten Schadens, vor dem Überlauf, also die Zahl von `get_damage_dealt`). Alles aus den
+## Endwerten (Regel 9). Schaden an der Figur, Tod und Ergebnis kommen mit Boss und Kampfablauf
+## (7c und 7d).
+##
 ## Im Debug-Build steht ein Übungsziel in der Arena (`PracticeTarget`), an dem sich die Angriffe
 ## ohne Boss prüfen lassen; im Release-Build gibt es es nicht.
 ## Esc (Action `ui_cancel`) meldet `exit_requested`, ein Pausenmenü kommt in Phase 10. Das Overlay
 ## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
 ## `debug_toggle` um, nur im Debug-Build.
 
+## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
+## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
+signal player_hp_changed(hp: float, max_hp: float)
+
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
+## Die Zahlen des Spielers im Kampf, die nicht aus den Charakterwerten kommen (Regeneration an oder
+## aus, Flackern der Unverwundbarkeit, Kontaktschaden für 7d).
+@export var player_combat_config: PlayerCombatConfig
 ## Die Szene einer Schadenszahl.
 @export var damage_number_scene: PackedScene
 ## Die Szene des Übungsziels (nur im Debug-Build).
@@ -43,6 +56,11 @@ var is_debug_build: bool = OS.is_debug_build()
 var _move_speed: float = 0.0
 ## Schaden, Krit und Abklingzeit des Feuerballs, aus den Endwerten.
 var _fireball_stats: FireballCombatStats = null
+## Heilung der Spielfigur: Leben pro Sekunde und Anteil des verursachten Schadens (Endwerte).
+var _hp_regen: float = 0.0
+var _lifesteal: float = 0.0
+## Das Leben der Spielfigur in diesem Lauf (entsteht in `_refresh_stats`).
+var _vitals: PlayerVitals = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _practice_target: PracticeTarget = null
@@ -104,6 +122,7 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
 	var movement_input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	_player.advance(delta_ms, movement_input, _move_speed, arena_config.get_size())
+	_update_life(delta_ms)
 	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
 	if Input.is_action_pressed(&"fire"):
 		_try_fire_at(aim_point)
@@ -145,11 +164,38 @@ func get_practice_target() -> PracticeTarget:
 	return _practice_target
 
 
-## Alle Zahlen der Fähigkeiten stehen in den Endwerte (Regel 9): Ausrüstung im aktiven Raster zählt.
+## Das Leben der Spielfigur in diesem Lauf.
+func get_player_vitals() -> PlayerVitals:
+	return _vitals
+
+
+## Alle Zahlen stehen in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt. Ändern sie
+## sich bei offener Arena (`stats_changed`), gelten die neuen ab dem nächsten Frame; ein höheres
+## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben darauf.
 func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_move_speed = final_stats.move_speed.total
 	_fireball_stats = FireballCombatStats.from_final_stats(final_stats)
+	_hp_regen = final_stats.hp_regen.total
+	_lifesteal = final_stats.lifesteal.total
+	if _vitals == null:
+		_vitals = PlayerVitals.create(final_stats.max_hp.total)
+		return
+	var max_hp_before := _vitals.max_hp
+	_vitals.set_max_hp(final_stats.max_hp.total)
+	# Ändert sich das Leben dabei (ein niedrigeres Maximum begrenzt es), hat sich auch das Maximum
+	# geändert; ein höheres Maximum allein ändert das Leben nicht, die Leiste braucht es trotzdem.
+	if _vitals.max_hp != max_hp_before:
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+
+## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt.
+func _update_life(delta_ms: float) -> void:
+	var hp_before := _vitals.hp
+	_vitals.tick(delta_ms)
+	_vitals.regenerate(_hp_regen, delta_ms, player_combat_config.hp_regen_enabled_in_boss_fight)
+	if _vitals.hp != hp_before:
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
 ## Der Schussbefehl: Die Abklingzeit startet sofort, die Cast-Animation gibt den Feuerball frei.
@@ -196,11 +242,21 @@ func _install_practice_target() -> void:
 ## Schadenszahl erscheint an der Einschlagstelle.
 func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 	_damage_dealt += damage_roll.damage
+	_heal_by_lifesteal(damage_roll.damage)
 	if _practice_target != null:
 		_practice_target.take_hit(damage_roll)
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_hit(hit_position, damage_roll)
 	_damage_numbers.add_child(number)
+
+
+## Lebensraub: Der verursachte Schaden mal `lifesteal` heilt, vor dem Überlauf, nicht über das
+## maximale Leben.
+func _heal_by_lifesteal(damage_dealt: float) -> void:
+	var hp_before := _vitals.hp
+	_vitals.apply_lifesteal(damage_dealt, _lifesteal)
+	if _vitals.hp != hp_before:
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
 func _on_fireball_missed(_impact_position: Vector2) -> void:
