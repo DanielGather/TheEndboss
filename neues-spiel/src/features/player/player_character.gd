@@ -1,17 +1,21 @@
 class_name PlayerCharacter
 extends Node2D
 ## Die Spielfigur "Wizard" (`WizardSprite.ts` in TheIdle): ein `AnimatedSprite2D` mit den Clips aus
-## der `WizardSpriteConfig` (Idle und Walk; Zauber und Tod kommen in 7b und 7d), gespiegelt nach
+## der `WizardSpriteConfig` (Idle, Walk und Cast; der Tod kommt in 7d), gespiegelt nach
 ## Blickrichtung. `position` ist die Körpermitte (der Anker im Bild); die Logik rechnet mit ihr,
 ## das Bild hängt mit dem Anker daran. Sie gilt für Boss-Kampf und Dungeon (die Config ist die
 ## eine Figur).
 ##
 ## Die Szene führt nur aus: Was zu tun ist, entscheidet die Domain (`PlayerMovement`: Richtung,
-## Blick, Schritt, Zustand der Animation; `PlayerBody`: Hitbox, Mündungspunkt, Füße). Der Aufrufer
-## (die Arena) liest die Eingabe, deckelt das Delta (`FrameDelta`, Beschluss 24) und gibt die
-## Geschwindigkeit aus den Endwerten mit (`move_speed`, Regel 9); die Figur kennt weder
-## `GameState` noch die Eingabe. Die Hitbox ist ein Kreis aus Daten (`get_hitbox`), unabhängig von
-## der Größe des Bildes; Treffer entscheidet die Domain.
+## Blick, Schritt, Zustand der Animation; `CastTiming`: Dauer und Release-Bild des Casts;
+## `PlayerBody`: Hitbox, Mündungspunkt, Füße). Der Aufrufer (die Arena) liest die Eingabe, deckelt
+## das Delta (`FrameDelta`, Beschluss 24) und gibt die Geschwindigkeit aus den Endwerten mit
+## (`move_speed`, Regel 9); die Figur kennt weder `GameState` noch die Eingabe. Die Hitbox ist ein
+## Kreis aus Daten (`get_hitbox`), unabhängig von der Größe des Bildes; Treffer entscheidet die
+## Domain.
+##
+## Der Schuss: `play_cast` dreht die Figur zum Ziel, spielt den Cast und ruft `release`, sobald der
+## Feuerball erscheinen soll (sofort oder beim Release-Bild der Config).
 
 ## Größe, Anker, Mündungspunkt, Hitbox, Clips und Debug-Farben der Figur.
 @export var config: WizardSpriteConfig
@@ -21,6 +25,10 @@ var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 
 var _previous_position: Vector2 = Vector2.ZERO
 var _animation_state: PlayerMovement.AnimationState = PlayerMovement.AnimationState.IDLE
+## Millisekunden seit dem letzten Schussbefehl; zählt nur, solange `_animation_state` der Cast ist.
+var _cast_elapsed_ms: float = 0.0
+## Der Schuss, der auf das Release-Bild wartet (leer = keiner wartet).
+var _pending_release: Callable = Callable()
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 @onready var _debug_overlay: PlayerDebugOverlay = %DebugOverlay
@@ -44,24 +52,46 @@ func _ready() -> void:
 func advance(
 	delta_ms: float, movement_input: Vector2, move_speed: float, arena_size: Vector2
 ) -> void:
+	_cast_elapsed_ms += delta_ms
 	facing = PlayerMovement.resolve_facing(movement_input, facing)
 	var hitbox_radius := PlayerBody.get_hitbox(position, config).radius
 	position = PlayerMovement.advance_position(
 		position, movement_input, move_speed, delta_ms / 1000.0, hitbox_radius, arena_size
 	)
+	_release_pending_shot_if_due()
 
 	var speed_px_per_s := PlayerMovement.get_speed_px_per_s(_previous_position, position, delta_ms)
 	_previous_position = position
-	# Zauber und Tod (die ersten beiden Werte) kommen in 7b und 7d.
+	# Der Tod (der erste Wert) kommt in 7d.
 	var new_state := PlayerMovement.resolve_animation_state(
 		false,
-		false,
+		_is_cast_running(),
 		not movement_input.is_zero_approx(),
 		speed_px_per_s,
 		config.walk_threshold_px_per_s
 	)
 	_enter_state(new_state)
 	_refresh_view()
+
+
+## Der Schussbefehl (`WizardSprite.playCast`): Die Figur schaut zum Ziel (`aim_dx` ist Zielpunkt
+## minus Körpermitte, erst hinter der Totzone der Config), der Cast beginnt von vorn (bei kurzer
+## Abklingzeit neu, nie gestapelt), und `release` wird gerufen, sobald der Feuerball erscheinen
+## soll: sofort oder, mit `cast_sync_projectile_to_release_frame`, beim Release-Bild. Ein noch
+## wartender Schuss kommt vorher heraus (er geht nicht verloren). Die Stabspitze zählt beim Release.
+func play_cast(aim_dx: float, release: Callable) -> void:
+	_flush_pending_release()
+	facing = PlayerMovement.resolve_facing_toward_aim(aim_dx, facing, config.facing_deadzone_px)
+	_cast_elapsed_ms = 0.0
+	_enter_state(PlayerMovement.AnimationState.CAST)
+	# `play` mit demselben Namen setzt eine laufende Animation nicht zurück.
+	_sprite.set_frame_and_progress(0, 0.0)
+	_refresh_view()
+
+	if config.cast_sync_projectile_to_release_frame:
+		_pending_release = release
+		return
+	_call_release(release)
 
 
 ## Setzt die Figur auf diese Körpermitte (Start). Das ist kein Weg: Die Animation läuft nicht an.
@@ -107,6 +137,35 @@ func _enter_state(new_state: PlayerMovement.AnimationState) -> void:
 		return
 	_animation_state = new_state
 	_sprite.play(WizardSpriteConfig.get_clip_name(new_state))
+
+
+## Läuft der Cast noch? Er hat Vorrang vor Laufen und Stehen, bis sein Clip zu Ende ist.
+func _is_cast_running() -> bool:
+	if _animation_state != PlayerMovement.AnimationState.CAST:
+		return false
+	return CastTiming.is_cast_running(_cast_elapsed_ms, config.cast.frames.size(), config.cast.fps)
+
+
+## Ist das Release-Bild erreicht, kommt der wartende Schuss heraus (`releasePendingIfDue`).
+func _release_pending_shot_if_due() -> void:
+	if not _pending_release.is_valid() or _animation_state != PlayerMovement.AnimationState.CAST:
+		return
+	var is_due := CastTiming.is_release_due(
+		_cast_elapsed_ms, config.cast.frames.size(), config.cast.fps, config.cast_release_frame
+	)
+	if is_due:
+		_flush_pending_release()
+
+
+func _flush_pending_release() -> void:
+	var release := _pending_release
+	_pending_release = Callable()
+	_call_release(release)
+
+
+func _call_release(release: Callable) -> void:
+	if release.is_valid():
+		release.call()
 
 
 ## Spiegeln nach Blickrichtung (um den Anker) und die Marker des Debug-Overlays nachführen.
