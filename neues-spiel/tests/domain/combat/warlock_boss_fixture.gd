@@ -37,6 +37,16 @@ static func still_gameplay_config() -> WarlockGameplayConfig:
 	return config
 
 
+## Die Config der Referenz, aber der Boss steht praktisch still und schießt nicht in absehbarer Zeit
+## (Takt 100 s): Nur Welle und Säulen kommen, wenn die Phase sie freischaltet.
+static func quiet_gameplay_config() -> WarlockGameplayConfig:
+	var config := WarlockFixture.build_gameplay_config()
+	config.movement.speed = 0.0001
+	config.bolt.min_interval_s = 100.0
+	config.bolt.max_interval_s = 100.0
+	return config
+
+
 ## Die Config der Referenz, aber ohne Geschoss in absehbarer Zeit (Takt 100 s): Der Boss wandert,
 ## ohne zu telegraphieren oder zu schießen.
 static func wandering_gameplay_config() -> WarlockGameplayConfig:

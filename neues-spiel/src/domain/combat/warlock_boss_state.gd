@@ -19,6 +19,7 @@ var _hp: float
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _bolts: WarlockBoltAbility
+var _waves: WarlockWaveAbility
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). Der Generator
@@ -35,6 +36,7 @@ static func create(
 	boss._hp = gameplay.max_hp
 	boss._mover = BossMoverState.create_at(start_position)
 	boss._bolts = WarlockBoltAbility.create(gameplay.bolt, rng)
+	boss._waves = WarlockWaveAbility.create(gameplay.wave, visual)
 	return boss
 
 
@@ -102,6 +104,16 @@ func get_bolts() -> Array[WarlockBolt]:
 	return _bolts.get_bolts()
 
 
+## Die Wellen unterwegs (eine Kopie); nur ab Phase 2 gibt es welche.
+func get_waves() -> Array[WarlockWave]:
+	return _waves.get_waves()
+
+
+## Das Rechteck einer Welle jetzt (Kollision und Debug-Overlay benutzen dieselbe Form).
+func get_wave_box(wave: WarlockWave) -> ObbShape:
+	return _waves.get_box_of(wave)
+
+
 ## Die Geschwindigkeit der Bewegung in Einheiten pro Sekunde.
 func get_velocity() -> Vector2:
 	return _mover.velocity
@@ -127,6 +139,9 @@ func advance(
 	var damage_to_player := 0.0
 	var bolt_tick := _bolts.advance(delta_ms, _mover.position, player, arena_size, 1.0, rng)
 	damage_to_player += bolt_tick.damage_to_player
+	if _phase >= BossPhase.Phase.TWO:
+		var wave_tick := _waves.advance(delta_ms, _mover.position, player, arena_size, 1.0)
+		damage_to_player += wave_tick.damage_to_player
 	return damage_to_player
 
 
