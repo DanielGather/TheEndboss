@@ -94,6 +94,17 @@ func test_with_item_upgrades_replaces_only_the_upgrades() -> void:
 	_assert_everything_but(changed, original, "item_upgrades")
 
 
+func test_with_boss_records_replaces_only_the_boss_records() -> void:
+	var original := _base()
+	var new_records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(9, 4)}
+
+	var changed := original.with_boss_records(new_records)
+
+	assert_same(changed.boss_records, new_records)
+	assert_eq(original.boss_records["warlock"].attempts, 5)
+	_assert_everything_but(changed, original, "boss_records")
+
+
 func test_with_boss_loot_claim_count_replaces_only_the_counter() -> void:
 	var original := _base()
 

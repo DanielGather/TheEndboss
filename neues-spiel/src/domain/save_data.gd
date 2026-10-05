@@ -191,6 +191,19 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 	)
 
 
+func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		new_boss_records,
+		boss_loot_claim_count
+	)
+
+
 func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 	return SaveData.create(
 		skills,

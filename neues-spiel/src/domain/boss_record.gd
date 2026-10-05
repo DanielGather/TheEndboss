@@ -25,3 +25,9 @@ static func create(attempt_count: int, win_count: int) -> BossRecord:
 ## Ein Boss, gegen den noch nie gekämpft wurde.
 static func create_empty() -> BossRecord:
 	return create(0, 0)
+
+
+## Schreibt das Ergebnis eines Kampfes gut (`reportBossEncounterResult` in TheIdle): Jeder Kampf ist
+## ein Versuch, ein Sieg zählt zusätzlich als Sieg. Gibt ein neues Objekt zurück.
+static func add_result(record: BossRecord, is_victory: bool) -> BossRecord:
+	return create(record.attempts + 1, record.wins + (1 if is_victory else 0))
