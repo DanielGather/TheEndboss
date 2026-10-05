@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WarlockGameplayConfig" format=3 uid="uid://c5xcmwcrj07l4"]
+
+[ext_resource type="Script" path="res://src/config/warlock_bolt_config.gd" id="1_8mt8g"]
+[ext_resource type="Script" path="res://src/config/warlock_enrage_config.gd" id="2_r04cc"]
+[ext_resource type="Script" path="res://src/config/boss_movement_config.gd" id="3_hlt6p"]
+[ext_resource type="Script" path="res://src/config/warlock_pillars_config.gd" id="4_hqxep"]
+[ext_resource type="Script" path="res://src/config/warlock_gameplay_config.gd" id="5_76qca"]
+[ext_resource type="Script" path="res://src/config/warlock_wave_config.gd" id="6_3l6p8"]
+
+[sub_resource type="Resource" id="Resource_3c36q"]
+script = ExtResource("1_8mt8g")
+
+[sub_resource type="Resource" id="Resource_ywpol"]
+script = ExtResource("2_r04cc")
+
+[sub_resource type="Resource" id="Resource_trfco"]
+script = ExtResource("3_hlt6p")
+
+[sub_resource type="Resource" id="Resource_msfw0"]
+script = ExtResource("4_hqxep")
+
+[sub_resource type="Resource" id="Resource_n45np"]
+script = ExtResource("6_3l6p8")
+
+[resource]
+script = ExtResource("5_76qca")
+movement = SubResource("Resource_trfco")
+enrage = SubResource("Resource_ywpol")
+bolt = SubResource("Resource_3c36q")
+wave = SubResource("Resource_n45np")
+pillars = SubResource("Resource_msfw0")
