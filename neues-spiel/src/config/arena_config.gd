@@ -30,6 +30,12 @@ func get_size() -> Vector2:
 	return Vector2(width, height)
 
 
+## Wo der Boss beginnt: in der Mitte der Arena (`BossGame.mount` in TheIdle: `width / 2, height /
+## 2`).
+func get_boss_start_position() -> Vector2:
+	return Vector2(width / 2.0, height / 2.0)
+
+
 ## Wo die Spielfigur beginnt: in der Mitte, `player_start_bottom_margin` über dem unteren Rand.
 func get_player_start_position() -> Vector2:
 	return Vector2(width / 2.0, height - player_start_bottom_margin)

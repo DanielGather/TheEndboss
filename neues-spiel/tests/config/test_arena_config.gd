@@ -66,6 +66,21 @@ func test_the_player_starts_in_the_middle_above_the_bottom_edge() -> void:
 	assert_eq(config.get_player_start_position(), Vector2(900.0, 893.0))
 
 
+func test_the_boss_starts_in_the_middle_of_the_arena() -> void:
+	# BossGame.mount: `ARENA_CONFIG.width / 2, ARENA_CONFIG.height / 2`: 900 und 506,5.
+	var config := ArenaConfig.new()
+
+	assert_eq(config.get_boss_start_position(), Vector2(900.0, 506.5))
+
+
+func test_the_boss_start_follows_the_size() -> void:
+	var config := ArenaConfig.new()
+	config.width = 1000.0
+	config.height = 500.0
+
+	assert_eq(config.get_boss_start_position(), Vector2(500.0, 250.0))
+
+
 func test_the_start_position_follows_size_and_margin() -> void:
 	var config := ArenaConfig.new()
 	config.width = 1000.0
