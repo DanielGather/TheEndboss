@@ -10,8 +10,9 @@ extends Control
 ## Ein Feature, dessen Panel die ganze Breite braucht (Charakter), blendet die Seitenspalte aus
 ## (`FeatureEntry.shows_side_column`). Der Boss hat kein Panel: Sein Knopf öffnet die Arena
 ## (`FeatureEntry.fullscreen_scene`) im ganzen Fenster und blendet das Spiel-Layout aus; sie bittet
-## mit `exit_requested` (Esc) um das Schließen, danach ist das Layout wieder da und das Feature
-## gewählt, das es vorher war (der Knopf schaltet nichts um).
+## mit `exit_requested` (Esc, "Zurück") um das Schließen, danach ist das Layout wieder da und das
+## Feature gewählt, das es vorher war (der Knopf schaltet nichts um). Mit `restart_requested`
+## ("Wiederholen") ersetzt die Hauptszene sie durch eine neue Instanz desselben Eintrags.
 ##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat
@@ -32,6 +33,9 @@ var display_adapter: DisplayAdapter = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 var _open_fullscreen_scene: FullscreenFeature = null
+## Der Eintrag, dessen Vollbild-Szene offen ist (für "Wiederholen": eine neue Instanz desselben
+## Eintrags).
+var _open_fullscreen_entry: FeatureEntry = null
 
 @onready var _game_layout: Control = %GameLayout
 @onready var _navigation: VBoxContainer = %Navigation
@@ -105,7 +109,9 @@ func _show_feature(feature: FeatureFlags.Feature) -> void:
 
 
 ## Öffnet die Vollbild-Szene des Eintrags (die Arena) und blendet das Spiel-Layout aus. Eine schon
-## offene Szene bleibt die einzige.
+## offene Szene bleibt die einzige. Die Wünsche der Szene gelten nur ihr selbst (`bind`): Eine
+## Szene, die schon ersetzt oder geschlossen ist, aber im selben Bild noch einmal fragt, trifft ihre
+## Nachfolgerin nicht.
 func _open_scene_of(entry: FeatureEntry) -> void:
 	if _open_fullscreen_scene != null:
 		return
@@ -113,23 +119,34 @@ func _open_scene_of(entry: FeatureEntry) -> void:
 	assert(
 		fullscreen_scene != null, "Die Registry prüft: fullscreen_scene ist ein FullscreenFeature"
 	)
-	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene)
+	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene.bind(fullscreen_scene))
+	fullscreen_scene.restart_requested.connect(_restart_fullscreen_scene.bind(fullscreen_scene))
 	_open_fullscreen_scene = fullscreen_scene
+	_open_fullscreen_entry = entry
 	add_child(fullscreen_scene)
 	_update_for_load_state()
 
 
-## Schließt die offene Vollbild-Szene und zeigt das Spiel-Layout wieder. `remove_child` zuerst:
-## Die Szene bittet aus ihrer eigenen Eingabe um das Schließen, `queue_free` löscht erst am Ende
-## des Bildes.
-func _close_fullscreen_scene() -> void:
-	if _open_fullscreen_scene == null:
+## Schließt diese Vollbild-Szene, wenn sie die offene ist, und zeigt das Spiel-Layout wieder.
+## `remove_child` zuerst: Die Szene bittet aus ihrer eigenen Eingabe um das Schließen, `queue_free`
+## löscht erst am Ende des Bildes.
+func _close_fullscreen_scene(closing_scene: FullscreenFeature) -> void:
+	if closing_scene != _open_fullscreen_scene:
 		return
-	var closing_scene := _open_fullscreen_scene
 	_open_fullscreen_scene = null
 	remove_child(closing_scene)
 	closing_scene.queue_free()
 	_update_for_load_state()
+
+
+## "Wiederholen": Die offene Szene wird durch eine neue Instanz desselben Eintrags ersetzt (die
+## Arena beginnt einen frischen Kampf). Das Layout bleibt dabei ausgeblendet.
+func _restart_fullscreen_scene(restarting_scene: FullscreenFeature) -> void:
+	if restarting_scene != _open_fullscreen_scene:
+		return
+	var entry := _open_fullscreen_entry
+	_close_fullscreen_scene(restarting_scene)
+	_open_scene_of(entry)
 
 
 ## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.

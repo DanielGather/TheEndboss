@@ -127,6 +127,107 @@ func test_the_arena_can_be_opened_again_after_closing() -> void:
 	assert_false(_game_layout(main).visible)
 
 
+# Wiederholen (Phase 7d): Der Knopf des Ergebnis-Bildschirms meldet `restart_requested`; die
+# Hauptszene ersetzt die Arena durch eine neue Instanz desselben Eintrags. So beginnt alles frisch
+# (Figur, Boss, Feuerbälle, Abklingzeiten), ohne dass sich die Arena Stück für Stück zurücksetzt.
+
+
+func _arenas(main: MainScreen) -> Array[Node]:
+	return main.find_children("*", "BossArena", true, false)
+
+
+func test_a_restart_replaces_the_arena_by_a_new_one() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+
+	first_arena.restart_requested.emit()
+
+	var arenas := _arenas(main)
+	assert_eq(arenas.size(), 1, "genau eine Arena")
+	assert_ne(arenas[0], first_arena)
+	assert_false(first_arena.is_inside_tree())
+
+
+func test_the_menu_stays_hidden_during_a_restart() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+
+	first_arena.restart_requested.emit()
+
+	assert_false(_game_layout(main).visible)
+
+
+func test_the_new_arena_starts_a_fresh_fight() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+	first_arena.get_boss().take_damage(100.0)
+	first_arena.run_frame_with_aim(0.016, Vector2(900.0, 300.0))
+	assert_eq(first_arena.get_encounter().get_phase(), BossEncounter.Phase.VICTORY)
+
+	first_arena.restart_requested.emit()
+
+	var new_arena := _arenas(main)[0] as BossArena
+	assert_eq(new_arena.get_encounter().get_phase(), BossEncounter.Phase.RUNNING)
+	assert_eq(new_arena.get_boss().get_hp_fraction(), 1.0)
+	assert_eq((new_arena.get_node("%Player") as PlayerCharacter).position, Vector2(900.0, 893.0))
+
+
+func test_a_restart_asked_twice_in_one_frame_restarts_once() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+
+	first_arena.restart_requested.emit()
+	var second_arena := _arenas(main)[0]
+	first_arena.restart_requested.emit()
+
+	assert_eq(_arenas(main).size(), 1)
+	assert_same(_arenas(main)[0], second_arena, "die alte Arena ersetzt die neue nicht noch einmal")
+
+
+func test_a_restart_from_an_arena_that_was_closed_opens_nothing() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+	first_arena.exit_requested.emit()
+
+	first_arena.restart_requested.emit()
+
+	assert_eq(_arenas(main).size(), 0)
+	assert_true(_game_layout(main).visible)
+
+
+func test_a_closed_arena_asking_to_leave_does_not_close_its_successor() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+	first_arena.restart_requested.emit()
+
+	first_arena.exit_requested.emit()
+
+	assert_eq(_arenas(main).size(), 1, "die neue Arena bleibt offen")
+	assert_false(_game_layout(main).visible)
+
+
+func test_leaving_closes_the_new_arena_and_shows_the_menu() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+	first_arena.restart_requested.emit()
+	var new_arena := _arenas(main)[0] as BossArena
+
+	new_arena.exit_requested.emit()
+
+	assert_eq(_arenas(main).size(), 0)
+	assert_true(_game_layout(main).visible)
+
+
+func test_the_old_arena_is_freed_after_a_restart() -> void:
+	var main := build_main()
+	var first_arena := _open_arena(main)
+
+	first_arena.restart_requested.emit()
+	await wait_process_frames(1)
+
+	assert_false(is_instance_valid(first_arena))
+
+
 func test_the_fullscreen_switch_still_works_while_the_arena_is_open() -> void:
 	var fake_display := FakeDisplayAdapter.new()
 	var main := MainScene.instantiate() as MainScreen
