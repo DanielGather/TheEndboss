@@ -367,10 +367,60 @@ Prüfung des Aussehens mit `tools/screenshot.gd` und einer Hilfsszene (außerhal
 
 ### 7c – Boss (Warlock)
 
-- [ ] **Boss-Phasen und Gefahrenzonen** — `game/bosses/shared/bossPhase.types.ts`, `bossPhase.utils.ts`, `bossMover.ts` → `src/domain/combat/boss_phase.gd`, `boss_mover.gd`, Tests — *portieren*
-- [ ] **Warlock-Hitboxen** — `game/bosses/warlock/warlockHitbox.ts` (+ Test, 10) → `src/domain/combat/warlock_hitbox.gd` (`circle_intersects_obb`, `circle_intersects_ellipse`, `apply_growth_curve`), Test — *portieren* (Regel 10: reine Kreis-Mathematik)
-- [ ] **Warlock-Config** — `warlock.gameplay.config.ts`, `warlock.config.ts` → `src/config/warlock_gameplay_config.gd` und `warlock_visual_config.gd` + `.tres`, mit eigener `@export_group` je Mechanik (`movement`, `enrage`, `phase1..3`) — *portieren*
-- [ ] **Warlock-Verhalten** — `warlock.behavior.ts` (22 KB), `warlockSpriteSheet.ts`, `warlock.visuals.ts`, `starShape.visuals.ts` → Entscheidung (Phasen, Timer, Zielwahl, Schaden) in `src/domain/combat/`, Ausführung als Szene in `src/features/boss_arena/` — *portieren (Logik) + ersetzen (Darstellung)*
+Quellen: `game/bosses/warlock/` (`warlock.behavior.ts`, `warlock.gameplay.config.ts`, `warlock.config.ts`, `warlock.visuals.ts`, `warlockSpriteSheet.ts`, `warlockHitbox.ts` + Test), `game/bosses/shared/` (`bossPhase.types.ts`, `bossPhase.utils.ts`, `bossMover.ts`), dazu aus `BossGame.ts` die Stellen, die den Boss anfassen (Kontaktschaden, Schaden an Figur und Boss, Heilung bei Fehlschuss).
+
+#### Inventar der Mechaniken
+
+Der Warlock ist ein Kreis (Hitbox-Radius 11 × Skalierung 5 = **55** Einheiten) mit **100 Leben**, der in der Mitte der Arena beginnt und je nach Leben in drei Phasen kämpft. Die Phasen sind additiv und einseitig: Wer Phase 3 erreicht hat, behält die Mechaniken von Phase 1 und 2. Alle Zahlen unten sind die der Referenz (`warlock.gameplay.config.ts`, wenn nicht anders genannt); Optik, Skalierung, Anker und Hitbox-Radius stehen in `warlock.config.ts` und gelten, weil die Dateien byte-identisch sind (`docs/sprites.md`).
+
+Reihenfolge eines Frames in der Referenz (`WarlockBoss.update`, danach `BossGame.update`): Bewegung (mit Telegraph und Wut) → Phasenwechsel prüfen → Animationszustand → Geschoss → Welle (ab Phase 2) → Säulen (ab Phase 3) → Ausklingen der Säulen → Blick und Darstellung; danach Schaden an der Figur anwenden, Kontaktschaden, dann der Feuerball (Treffer, Fehlschuss-Heilung).
+
+| # | Mechanik | Ab wann | Zahlen (Referenz) | Sprites (Datei, Bilder) |
+|---|---|---|---|---|
+| 1 | **Leben, Schaden, Phasenwechsel** | immer | `max_hp` 100; Schwellen Phase 1 = 1,0, Phase 2 = 0,7, Phase 3 = 0,25 (aktiv, sobald `hp / max_hp ≤ Schwelle`); es zählt die **höchste erreichte Phase**, nie zurück, jeder Wechsel genau einmal. Eintritt Phase 2 setzt den Wellen-Timer auf 0 (erste Welle sofort), Eintritt Phase 3 setzt den Säulen-Timer auf 0 und löst **einmal** einen Cast aus (die einzelnen Säulen lösen ihn danach nicht mehr aus). Ein Sprung von 100 % auf 20 % überspringt Phase 2 nicht still: die Welle beginnt trotzdem sofort, weil ihr Timer bei 0 startet. | – |
+| 2 | **Bewegung (Wandern)** | immer | `speed` 200, `accel_seconds` 0,3 (von 0 auf volle Geschwindigkeit und zurück), `min_target_distance` 300, `edge_margin` 40 (Rand = Radius + 40 = 95). Ziel: bis zu 20 Zufallsversuche im Rand, Abstand ≥ 300 zum Standort, sonst die weiteste Ecke. Ziel erreicht bei Abstand ≤ 4, dann neues Ziel. Der Boss wird aus der Hitbox der Figur hinausgeschoben (nie die Figur) und im Rand gehalten. | `walk`: `Warlock_Walk.png`, Bilder 1–8, 10 fps, Schleife; im Stand (Geschwindigkeit ≤ 1) wird Bild 1 gehalten, kein Idle-Clip |
+| 3 | **Telegraph** | immer | `telegraph.duration_seconds` 0,5: Ist das nächste Geschoss in höchstens 0,5 s fällig, bremst der Boss (gleiche Beschleunigung) auf 0 und steht still; danach wird ein neues Ziel gewählt. | – |
+| 4 | **Geschoss** (`frostbolt`) | Phase 1 (immer) | `damage` 5, `speed` 550, Abstand zwischen zwei Schüssen zufällig 1,0 bis 2,5 s (auch der erste), `hit_radius` 10 (unabhängig von der Bildgröße). Fliegt gerade von der Boss-Mitte auf die Position, an der die Figur beim Abschuss stand. Treffer: Abstand ≤ 10 + Radius der Figur (das Geschoss verschwindet); weg, wenn mehr als 30 Einheiten außerhalb der Arena. Löst einen Cast aus. | `Warlock_Death.png` **Bild 9** (senkrechte Nadel), Skalierung 3, Drehpunkt (49,5; 48), Drehung = Flugwinkel + 90° |
+| 5 | **Welle** (`waterWave`) | Phase 2 | `damage` 20, `interval_seconds` 3,0 (fest; erste sofort beim Eintritt), `start_radius` 0, `reach_percent` 100, `speed` 225, `start_length_px` 60, `end_length_px` 600, `growth_duration_seconds` 2,5, `growth_curve` linear (oder `easeOut`), `thickness_px` 9, `hitbox_padding_px` 0. Die Position läuft vom Boss in Richtung der Figur (Winkel beim Auslösen) mit 225 pro Sekunde, bis die Strecke die Entfernung zur weitesten Ecke mal `reach_percent / 100` übersteigt. Die Länge wächst auf einer eigenen Uhr von 60 auf 600 in 2,5 s. Hitbox: gedrehtes Rechteck (halbe Dicke = Dicke/2 + Padding, halbe Länge = Länge/2 + Padding), trifft höchstens einmal je Welle. Löst einen Cast aus. | `Warlock_Attack02_Effect.png` **Bild 2**, Ausschnitt (48, 8, 3, 50), auf Dicke × Länge gestreckt; Tönung (`null` = Original), Glow (aus) |
+| 6 | **Feuersäulen** (`blizzard`) | Phase 3 | `damage` 8, `zone_count` 10 gleichzeitig, `spawn_interval_seconds` 0,25 (nur wenn weniger als 10 stehen; sind alle belegt, bleibt der Timer bei ≤ 0 und es kommt sofort eine neue, sobald eine frei wird), `zone_radius` 50 (nur für den Randabstand beim Platzieren: 50 + 10), `warning_duration_seconds` 1,0, `active_duration_seconds` 2,5. Position gleichverteilt in der Arena mit Rand 60. Zustände Warnung → aktiv → weg; beim Ende des aktiven Zustands spielt ein Ausklingen (200 ms, kein Schaden). Schaden nur aktiv, einmal je Säule. Hitbox: Ellipse mit Halbachsen 14 × 5 mal Skalierung 3 = 42 × 15 um die Ringmitte (Versatz 0, Multiplikator 1,0). Gezeichnet nach y sortiert (weiter unten = weiter vorn). | `Warlock_Attack02_Effect.png`: Warnung **Bild 3** (statisch), Schaden **Bilder 4–7** (10 fps, Schleife), Ausklingen **Bilder 8–9** (10 fps, einmal); Skalierung 3, Anker (49,5; 54,5) |
+| 7 | **Wut (Enrage)** | Phase 3 | `ability_speed_multiplier` 2,0: alle Abstände der Fähigkeiten durch 2 (Geschoss, Welle, Säulen; wirkt beim nächsten Neuansetzen des Timers); `movement_speed_multiplier` 2,5: Geschwindigkeit mal 2,5. | – |
+| 8 | **Heilung bei Fehlschuss** (`missHeal`) | immer | `heal_percent_of_max_hp` 2: Jeder Feuerball, der die Arena verlässt, ohne zu treffen, heilt 2 % von `max_hp` (mehrere im selben Frame summieren sich); nie über `max_hp`; ein besiegter Boss heilt nicht. | – |
+| 9 | **Animationszustände und Blick** | immer | Zustände `walk`, `cast`, `hurt`; Vorrang cast > hurt > walk. Cast: 6 Bilder bei 12 fps = 500 ms, startet bei jedem Auslösen neu, auch mitten im Cast. Hurt: 4 Bilder bei 14 fps = 285,7 ms, bei Schaden, aber **nicht während eines Casts** (der Treffer verbraucht dann den Mindestabstand nicht), und höchstens alle `hurt.cooldown_ms` 600 ms. Blick (`facing` = „movement“): nach der Bewegungsrichtung (Totzone: \|Geschwindigkeit x\| > 1), beim Casten zur Figur; die Alternative „player“ schaut immer zur Figur. | `cast`: `Warlock_Attack02.png`, Bilder 1–6, 12 fps, einmal (Bild 4 = Kugel am hellsten, `release_frame` 4 reserviert); `hurt`: `Warlock_Hurt.png`, Bilder 1–4, 14 fps, einmal |
+| 10 | **Kampf mit der Figur** (`BossGame`) | immer | Kontaktschaden: Abstand der Kreise ≤ Radius des Boss + Radius der Figur und die Figur nicht unverwundbar → `contact_damage` 10 (`PlayerCombatConfig`) und `contact_invulnerability_s` 1,0. Schaden von Geschoss, Welle und Säulen trifft die Figur **ohne** Prüfung auf Unverwundbarkeit. Der Feuerball trifft den Kreis (Radius 55) an der Boss-Mitte; sein Schaden kommt aus den Endwerten (Regel 9, unverändert aus 7b). Besiegt bei `hp ≤ 0`. | `death`: `Warlock_Death.png`, Bilder 1–7 (siehe Frage 1) |
+| 11 | **Anzeige** | immer | Lebensleiste über dem Boss: `width` 70, `height` 7, `offset_y` 100, `corner_radius` 4, Hintergrund 0x000000 mit Alpha 0,35, Füllung 0xb33a3a. Debug-Overlay (`debug_toggle`): Kreise für Boss (grün 0x00ff00), Figur (türkis 0x00ffff) und Geschosse (gelb 0xffff00), Rechteck der Welle (violett 0xff00ff), Ellipsen der Säulen (Warnung gelb 0xffe066, Schaden rot 0xff3333), Linienbreite 2, Alpha 0,9. | – |
+
+**Zufall:** `Math.random()` kommt an drei Stellen vor (Abstand der Geschosse, Ziel der Bewegung, Position der Säulen). Alle werden zu einem `RandomNumberGenerator`-Parameter. Reihenfolge der Würfe wie in der Referenz: erst x, dann y.
+
+**Welche Sprites brauchen die Mechaniken, und fehlt eines?** Nein, es fehlt keins: Alle fünf Sheets liegen in `assets/boss/` und decken Bewegung, Cast, Hurt, Geschoss, Welle und Säulen ab. Eine Zuordnung ist nicht aus der Referenz zu entnehmen:
+
+1. **`death`-Clip des Boss.** Die Referenz hat keinen (der Boss ist bei `hp ≤ 0` sofort „Sieg“, `files.death` liefert nur Bild 9 als Geschoss). Der Auftrag verlangt `death`. Annahme: **Bilder 1–7** von `Warlock_Death.png` (Stehen, dunkler, zerfasert, Fetzen), 8 fps, einmal, bleibt auf dem letzten Bild liegen. Alternative: alle 11 Bilder (danach Stern, Nadel, Funken, leer: der Boss löst sich auf). Es ist ein Config-Wert (`death.frames`).
+
+**Nicht portiert:** `starShape.visuals.ts` (kein Warlock-Code, ein allgemeiner „Zacken-Boss“ für spätere Bosse; nichts importiert ihn), der Startwert `debug.showHitboxes` des Warlock (ein gemeinsamer Schalter, Beschluss aus 7a). **Als Config-Werte übernommen, aber von der Referenz nicht gelesen** (Gruppe „Nicht benutzt“, wie in 7b): `cast.release_frame`, `cast.sync_ability_to_release_frame`, `pillar.display_name`; `isPointInZone` und `HazardZone.radius` sind im Warlock ungenutzt (Säulen prüfen die Ellipse), werden aber mit den Zonen portiert.
+
+**Anders als in der Referenz, bewusst** (Einträge in `NOTES.md`): `hitbox.offset` des Boss wirkt (in der Referenz liest nur `radiusPx` jemand; bei Wert 0 ändert sich nichts); Schwellen und Zahlen heißen nach der Fähigkeit statt nach dem ersten Entwurf (`frostbolt` → `bolt`, `waterWave` → `wave`, `blizzard` → `pillars`).
+
+#### Reihenfolge (eine Mechanik oder ein Baustein je Commit, Tests zuerst)
+
+- [ ] **Inventar** — dieser Abschnitt
+- [ ] **Hitboxen** — `warlockHitbox.ts` (+ Test, 10) → `src/domain/combat/warlock_hitbox.gd` (`ObbShape`, `EllipseShape`, `circle_intersects_obb`, `circle_intersects_ellipse`, `apply_growth_curve`; `lerp` ist `lerpf`) — *portieren*
+- [ ] **Phasen nach Leben** — `bossPhase.utils.ts` (`getPhaseByHpPercent`), `bossPhase.types.ts` → `src/domain/combat/boss_phase.gd` mit `HpThresholdPhase` — *portieren*, Tests neu (die Referenz hat keine)
+- [ ] **Gefahrenzonen** — `tickHazardZones`, `isPointInZone`, `HazardZone` → `src/domain/combat/hazard_zone.gd` — *portieren*, Tests neu
+- [ ] **Gameplay-Config** — `warlock.gameplay.config.ts` → `src/config/warlock_gameplay_config.gd` + `.tres` mit Sub-Resources je Mechanik (`BossMovementConfig`, `WarlockEnrageConfig`, `WarlockBoltConfig`, `WarlockWaveConfig`, `WarlockPillarsConfig`) — *portieren*
+- [ ] **Bewegung und Telegraph** — `bossMover.ts` → `src/domain/combat/boss_mover.gd` (`BossMoverState`, `tick`) — *portieren*, Tests neu
+- [ ] **Optik-Config** — `warlock.config.ts` → `src/config/warlock_visual_config.gd` + `.tres` (Clips als `SpriteClipDef`) — *portieren*
+- [ ] **Leben und Phasenwechsel des Boss** — `WarlockBoss` (`hp`, `takeDamage`, `heal`, `advancePhase`) → `src/domain/combat/warlock_boss_state.gd`
+- [ ] **Heilung bei Fehlschuss** — `healOnPlayerMiss`
+- [ ] **Geschoss** — `updateFrostbolts`, `spawnFrostbolt` → `src/domain/combat/warlock_bolt_ability.gd`
+- [ ] **Welle** — `updateWaterWaves`, `currentWavePose`, `currentWaveObb` → `src/domain/combat/warlock_wave_ability.gd`
+- [ ] **Feuersäulen** — `updateBlizzard`, `spawnHazardZone` → `src/domain/combat/warlock_pillar_ability.gd`
+- [ ] **Wut** — `enrageAbilitySpeedMultiplier`, `enrageMovementSpeedMultiplier`
+- [ ] **Animationszustände und Blick** — `triggerCast`, `triggerHurt`, `advanceWarlockState`, `resolveFacingRight` → `src/domain/combat/warlock_animation.gd`
+- [ ] **Ein Frame des Boss** — `WarlockBoss.update` verbindet alles in der Reihenfolge der Referenz
+- [ ] **Boss-Szene** — Körper mit `AnimatedSprite2D` (`walk`, `cast`, `hurt`, `death`), Blick, Hurt → `src/features/boss_arena/warlock_boss.tscn`
+- [ ] **Lebensleiste** — `entityHealthBar.visuals.ts` → `src/features/boss_arena/entity_health_bar.tscn` (für Boss und Figur)
+- [ ] **Geschosse, Wellen und Säulen als Szenen** — `warlock.visuals.ts`
+- [ ] **Debug-Overlay des Boss** — `drawWarlockDebugHitboxes`
+- [ ] **Boss in der Arena** — Kontaktschaden, Schaden an der Figur, Treffer des Feuerballs, Heilung bei Fehlschuss, Besiegt-Signal
 
 ### 7d – Kampfablauf und Anbindung
 
