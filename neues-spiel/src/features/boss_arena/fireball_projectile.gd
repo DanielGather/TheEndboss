@@ -1,0 +1,83 @@
+class_name FireballProjectile
+extends Node2D
+## Ein fliegender Feuerball in der Szene (`FireballFlight` in wizardFireball.visuals.ts in TheIdle):
+## ein `AnimatedSprite2D` mit dem Flug-Clip der `FireballSpriteConfig`, in Flugrichtung gedreht und
+## nie gespiegelt (der Schweif zeigt immer nach hinten). `position` ist der Flugkopf; das Bild hängt
+## mit seinem Drehpunkt daran.
+##
+## Die Szene führt nur aus: Wo der Feuerball ist und was er trifft, entscheidet die Domain
+## (`FireballFlight`); das Geschoss folgt ihr (`sync_to_flight`). Gedreht wird die Wurzel, skaliert
+## das Bild; der Trefferkreis des Debug-Overlays hängt an der Wurzel und bleibt deshalb unabhängig
+## von der Größe des Sprites (Regel 8).
+
+## Wie fein der Trefferkreis gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
+const ARC_POINT_COUNT: int = 32
+
+## Der Feuerball der Domain, dem dieses Geschoss folgt (Position, Richtung, Schaden).
+var flight: FireballFlight = null
+
+var _sprite_frames: SpriteFrames = null
+var _config: FireballSpriteConfig = null
+var _hit_radius: float = 0.0
+var _is_debug_visible: bool = false
+
+@onready var _sprite: AnimatedSprite2D = %Sprite
+
+
+## Gibt dem Geschoss, was es zum Zeigen braucht. Wird vor dem Einhängen aufgerufen; angewendet wird
+## es in `_ready()`.
+func setup(
+	new_flight: FireballFlight,
+	shared_frames: SpriteFrames,
+	sprite_config: FireballSpriteConfig,
+	hit_radius: float
+) -> void:
+	flight = new_flight
+	_sprite_frames = shared_frames
+	_config = sprite_config
+	_hit_radius = hit_radius
+
+
+func _ready() -> void:
+	_sprite.sprite_frames = _sprite_frames
+	# Das Bild hängt mit seinem Drehpunkt (dem Flugkopf) an der Position, die Skalierung wirkt um ihn.
+	_sprite.offset = -_config.pivot_px
+	_sprite.scale = Vector2.ONE * _config.flight_scale
+	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
+	position = flight.position
+	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)
+
+
+## Setzt das Geschoss auf die Position des Feuerballs der Domain.
+func sync_to_flight() -> void:
+	position = flight.position
+
+
+## Der Radius des Trefferkreises (Arena-Einheiten), unabhängig von der Größe des Sprites.
+func get_hit_radius() -> float:
+	return _hit_radius
+
+
+## Zeigt den Trefferkreis (Action `debug_toggle`, nur im Debug-Build).
+func set_debug_visible(should_show: bool) -> void:
+	_is_debug_visible = should_show
+	queue_redraw()
+
+
+func is_debug_visible() -> bool:
+	return _is_debug_visible
+
+
+func _draw() -> void:
+	if not _is_debug_visible:
+		return
+	draw_arc(
+		Vector2.ZERO,
+		_hit_radius,
+		0.0,
+		TAU,
+		ARC_POINT_COUNT,
+		_config.debug_hitbox_color,
+		_config.debug_line_width_px,
+		true
+	)

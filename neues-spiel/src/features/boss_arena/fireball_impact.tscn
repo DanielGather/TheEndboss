@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cjpwffgyhw8q3"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/fireball_impact.gd" id="1_script"]
+
+[node name="FireballImpact" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+unique_name_in_owner = true
+centered = false
