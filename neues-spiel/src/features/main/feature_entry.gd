@@ -1,8 +1,9 @@
 class_name FeatureEntry
 extends Resource
 ## Ein Eintrag der Navigation (`FeatureRegistryEntry` in featureRegistry.ts in TheIdle): welches
-## Feature, wie der Knopf heißt und welches Panel er zeigt. Ein Eintrag ohne Panel (`panel_scene`
-## leer) zeigt den Platzhalter "kommt später".
+## Feature, wie der Knopf heißt und was er zeigt: ein Panel (`panel_scene`) oder eine Szene, die das
+## ganze Fenster füllt (`fullscreen_scene`, die Boss-Arena), nie beides. Ein Eintrag ohne beides
+## zeigt den Platzhalter "kommt später".
 
 @export_group("Eintrag")
 ## Das Feature, zu dem der Eintrag gehört (Schalter in `FeatureFlags`).
@@ -11,6 +12,10 @@ extends Resource
 @export var label: String = ""
 ## Die Szene des Panels. Leer = das Feature ist noch nicht gebaut (Platzhalter).
 @export var panel_scene: PackedScene = null
+## Eine Szene, die das ganze Fenster füllt (die Boss-Arena). Der Navigationsknopf öffnet sie, statt
+## ein Panel zu zeigen; ihre Wurzel ist ein `FullscreenFeature`, das mit `exit_requested` (Esc)
+## um das Schließen bittet. Nie zusammen mit `panel_scene`. Leer = kein Vollbild.
+@export var fullscreen_scene: PackedScene = null
 
 @export_group("Layout")
 ## Zeigt die Hauptszene neben dem Panel die Seitenspalte (Loot-Fenster und im Debug-Build der
@@ -19,6 +24,11 @@ extends Resource
 @export var shows_side_column: bool = true
 
 
-## Hat das Feature schon ein eigenes Panel?
+## Hat das Feature schon etwas (ein Panel oder eine Vollbild-Szene)?
 func is_built() -> bool:
-	return panel_scene != null
+	return panel_scene != null or fullscreen_scene != null
+
+
+## Öffnet der Navigationsknopf eine Vollbild-Szene, statt ein Panel zu zeigen?
+func opens_fullscreen_scene() -> bool:
+	return fullscreen_scene != null

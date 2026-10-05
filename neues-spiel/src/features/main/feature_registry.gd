@@ -31,7 +31,8 @@ func get_enabled_entries(feature_flags: FeatureFlags) -> Array[FeatureEntry]:
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jedes Feature hat genau einen Eintrag mit
-## Beschriftung.
+## Beschriftung, und ein Eintrag hat nicht Panel und Vollbild-Szene zugleich; die Wurzel einer
+## Vollbild-Szene ist ein `FullscreenFeature`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var seen_features: Dictionary[FeatureFlags.Feature, bool] = {}
@@ -42,6 +43,7 @@ func validate() -> Array[String]:
 			continue
 		if entry.label.is_empty():
 			problems.append("entries[%d]: label fehlt." % entry_index)
+		problems.append_array(_find_scene_problems(entry_index, entry))
 		if seen_features.has(entry.feature):
 			problems.append(
 				"Feature %s hat mehrere Einträge." % FeatureFlags.Feature.keys()[entry.feature]
@@ -51,4 +53,20 @@ func validate() -> Array[String]:
 	for feature: FeatureFlags.Feature in FeatureFlags.Feature.values():
 		if not seen_features.has(feature):
 			problems.append("Feature %s hat keinen Eintrag." % FeatureFlags.Feature.keys()[feature])
+	return problems
+
+
+func _find_scene_problems(entry_index: int, entry: FeatureEntry) -> Array[String]:
+	var problems: Array[String] = []
+	if entry.panel_scene != null and entry.fullscreen_scene != null:
+		problems.append(
+			"entries[%d]: panel_scene und fullscreen_scene schließen sich aus." % entry_index
+		)
+	if entry.fullscreen_scene != null:
+		var scene_root := entry.fullscreen_scene.instantiate()
+		if not scene_root is FullscreenFeature:
+			problems.append(
+				"entries[%d]: fullscreen_scene muss ein FullscreenFeature sein." % entry_index
+			)
+		scene_root.free()
 	return problems

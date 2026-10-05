@@ -1,0 +1,10 @@
+class_name FullscreenFeature
+extends Node2D
+## Die Wurzel einer Szene, die das ganze Fenster füllt (die Boss-Arena, später der Dungeon): Die
+## Hauptszene öffnet sie über `FeatureEntry.fullscreen_scene`, blendet das Spiel-Layout aus und
+## schließt sie, wenn sie um das Schließen bittet. Call down, signal up (Regel 10): Die Szene weiß
+## nichts von der Hauptszene, sie meldet nur ihren Wunsch (Esc).
+
+## Die Szene möchte geschlossen werden (Esc). Die Hauptszene schließt sie und zeigt das Spiel-Layout
+## wieder.
+signal exit_requested
