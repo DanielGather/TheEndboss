@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="WarlockVisualConfig" format=3 uid="uid://ciytlqtnnvn2x"]
+
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_2nt0x"]
+[ext_resource type="Texture2D" path="res://assets/boss/Warlock_Attack02.png" id="2_h8y7f"]
+[ext_resource type="Texture2D" path="res://assets/boss/Warlock_Death.png" id="3_0jiqc"]
+[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="4_14qx6"]
+[ext_resource type="Texture2D" path="res://assets/boss/Warlock_Hurt.png" id="5_kgvjn"]
+[ext_resource type="Texture2D" path="res://assets/boss/Warlock_Attack02_Effect.png" id="6_3oiw2"]
+[ext_resource type="Script" path="res://src/config/warlock_visual_config.gd" id="7_s26bf"]
+[ext_resource type="Texture2D" path="res://assets/boss/Warlock_Walk.png" id="8_et5va"]
+
+[sub_resource type="Resource" id="Resource_kea40"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("2_h8y7f")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_dwckp"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("3_0jiqc")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7])
+fps = 8.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_csfoi"]
+script = ExtResource("4_14qx6")
+width = 70.0
+height = 7.0
+corner_radius = 4.0
+offset_y = 100.0
+
+[sub_resource type="Resource" id="Resource_up32x"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("5_kgvjn")
+frames = Array[int]([1, 2, 3, 4])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_b4u43"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("6_3oiw2")
+frames = Array[int]([4, 5, 6, 7])
+
+[sub_resource type="Resource" id="Resource_2vo57"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("6_3oiw2")
+frames = Array[int]([8, 9])
+loop = false
+
+[sub_resource type="Resource" id="Resource_k8iyy"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("6_3oiw2")
+frames = Array[int]([3])
+loop = false
+
+[sub_resource type="Resource" id="Resource_eoya4"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("3_0jiqc")
+frames = Array[int]([9])
+
+[sub_resource type="Resource" id="Resource_r8g3x"]
+script = ExtResource("1_2nt0x")
+sheet = ExtResource("8_et5va")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[resource]
+script = ExtResource("7_s26bf")
+walk = SubResource("Resource_r8g3x")
+cast = SubResource("Resource_kea40")
+hurt = SubResource("Resource_up32x")
+death = SubResource("Resource_dwckp")
+projectile = SubResource("Resource_eoya4")
+wave_sheet = ExtResource("6_3oiw2")
+pillar_warning = SubResource("Resource_k8iyy")
+pillar_damage = SubResource("Resource_b4u43")
+pillar_fade_out = SubResource("Resource_2vo57")
+health_bar = SubResource("Resource_csfoi")
