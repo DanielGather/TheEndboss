@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ArenaConfig" format=3 uid="uid://bekeijiahyl4a"]
+
+[ext_resource type="Script" path="res://src/config/arena_config.gd" id="1_jmm06"]
+
+[resource]
+script = ExtResource("1_jmm06")
