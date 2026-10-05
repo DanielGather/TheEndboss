@@ -7,6 +7,7 @@
 
 [node name="BossLootCard" type="PanelContainer"]
 custom_minimum_size = Vector2(380, 0)
+size_flags_horizontal = 3
 theme_type_variation = &"DetailPanel"
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
@@ -41,6 +42,7 @@ theme_type_variation = &"DimLabel"
 [node name="StatList" parent="Column" instance=ExtResource("4_stats")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="ChooseButton" type="Button" parent="Column"]
 unique_name_in_owner = true
