@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_boss.tscn" id="11_boss"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="12_bar"]
 [ext_resource type="Resource" path="res://src/config/boss_encounter_config.tres" id="13_encounter"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_result_screen.tscn" id="14_result"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -61,4 +62,10 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="Camera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+
+[node name="ResultLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result")]
 unique_name_in_owner = true

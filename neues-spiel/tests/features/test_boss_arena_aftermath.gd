@@ -1,4 +1,4 @@
-extends ArenaCombatTestCase
+extends ArenaEncounterTestCase
 
 # Portiert aus `BossGame.updateDefeatSequence` und `beginDefeat` (BossGame.ts, TheIdle): Nach dem
 # Tod der Spielfigur laufen Boss und schon abgefeuerte Feuerbälle weiter (außer
@@ -14,14 +14,7 @@ extends ArenaCombatTestCase
 # sind es rund 402 Einheiten (36 Frames), bis zum linken Rand mit dem Rand von 30 rund 1002 (90
 # Frames).
 
-const AIM: Vector2 = Vector2(900.0, 300.0)
-const BOSS_POINT: Vector2 = Vector2(900.0, 506.0)
 const LEFT_POINT: Vector2 = Vector2(100.0, 902.0)
-
-
-func before_each() -> void:
-	super.before_each()
-	start_a_new_game()
 
 
 func _lose(arena: BossArena) -> void:

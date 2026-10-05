@@ -8,3 +8,7 @@ extends Node2D
 ## Die Szene möchte geschlossen werden (Esc). Die Hauptszene schließt sie und zeigt das Spiel-Layout
 ## wieder.
 signal exit_requested
+## Die Szene möchte von vorn beginnen (der Knopf "Wiederholen" nach einem Kampf). Die Hauptszene
+## ersetzt sie durch eine neue Instanz desselben Eintrags: So beginnt alles frisch, ohne dass die
+## Szene sich Stück für Stück zurücksetzen muss.
+signal restart_requested

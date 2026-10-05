@@ -1,4 +1,4 @@
-extends ArenaCombatTestCase
+extends ArenaEncounterTestCase
 
 # Portiert aus `BossGame.update`, `applyDamageToPlayer`, `applyDamageToBoss`, `beginDefeat` und
 # `finish` (BossGame.ts, TheIdle): Der Kampf der Arena folgt der Zustandsfolge von `BossEncounter`
@@ -10,14 +10,6 @@ extends ArenaCombatTestCase
 # neu. Zahlen: ein Frame 16 ms, Wartezeit nach dem Tod der Figur 1200 ms (die Entscheidung selbst
 # zählt nicht: Nach 75 weiteren Frames ist das Ergebnis da), nach dem Sieg ebenfalls 1200 ms.
 # Ablauf nach der Entscheidung (Boss, Feuerbälle, Einfrieren): test_boss_arena_aftermath.gd.
-
-const FRAMES_OF_THE_DELAY: int = 75
-const AIM: Vector2 = Vector2(900.0, 300.0)
-
-
-func before_each() -> void:
-	super.before_each()
-	start_a_new_game()
 
 
 func _phase_of(arena: BossArena) -> BossEncounter.Phase:

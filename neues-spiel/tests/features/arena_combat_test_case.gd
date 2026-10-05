@@ -154,42 +154,6 @@ func last_launch_damage(arena: BossArena) -> DamageRoll:
 	return projectiles[projectiles.size() - 1].flight.damage_roll
 
 
-## Ein laufendes Spiel mit einem neuen Charakter: Das Ende eines Kampfes bucht sein Ergebnis in den
-## `GameState`, der dafür geladen sein muss.
-func start_a_new_game() -> void:
-	start_game_with(SaveData.create_new(game_content))
-
-
-## Die Spielfigur verliert ihr ganzes Leben (der Kampf ist am Ende des nächsten Frames verloren).
-func kill_the_player(arena: BossArena) -> void:
-	var vitals := arena.get_player_vitals()
-	vitals.take_damage(vitals.max_hp)
-
-
-## Der Boss verliert sein ganzes Leben (der Kampf ist am Ende des nächsten Frames gewonnen).
-func defeat_the_boss(arena: BossArena) -> void:
-	arena.get_boss().take_damage(arena.get_boss().get_max_hp())
-
-
-## Die Config der Spielfigur mit dieser Wartezeit nach dem Tod und diesem Einfrieren.
-func player_config_with_death(delay_ms: int, freezes_world: bool) -> WizardSpriteConfig:
-	var config := (
-		load("res://src/config/wizard_sprite_config.tres").duplicate() as WizardSpriteConfig
-	)
-	config.death_result_delay_ms = delay_ms
-	config.death_freezes_world = freezes_world
-	return config
-
-
-## Die Config des Kampfes mit dieser Wartezeit nach dem Sieg.
-func encounter_config_with_victory_delay(delay_ms: int) -> BossEncounterConfig:
-	var config := (
-		load("res://src/config/boss_encounter_config.tres").duplicate() as BossEncounterConfig
-	)
-	config.victory_result_delay_ms = delay_ms
-	return config
-
-
 ## Ein neuer Charakter mit diesem Ausrüstungsstück im aktiven Raster, geladen (`stats_changed`
 ## wirkt danach auf eine schon offene Arena nur, wenn der Test es selbst auslöst).
 func start_game_with_active_item(item_id: String) -> void:

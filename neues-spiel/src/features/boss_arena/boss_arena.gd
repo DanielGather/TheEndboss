@@ -128,6 +128,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
+@onready var _result_screen: BossResultScreen = %ResultScreen
 
 
 func _ready() -> void:
@@ -151,6 +152,11 @@ func _ready() -> void:
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
 	)
 	_encounter.start()
+	if boss_loot_rng == null:
+		boss_loot_rng = RandomNumberGenerator.new()
+		boss_loot_rng.randomize()
+	_result_screen.retry_requested.connect(restart_requested.emit)
+	_result_screen.back_requested.connect(exit_requested.emit)
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -359,9 +365,48 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 		_enter_result()
 
 
-## Das Ergebnis ist erreicht (genau einmal).
+## Das Ergebnis ist erreicht (genau einmal): Es wird gebucht und der Bildschirm gezeigt. Gebucht
+## wird erst jetzt, nie während des Kampfes: Ein Absturz mitten im Kampf lässt den Spielstand, wie
+## er vor dem Kampf war. Nach einem Sieg zieht die Arena das Angebot der Beute und gibt es dem
+## Bildschirm.
 func _enter_result() -> void:
-	pass
+	var is_victory := _encounter.get_ending() == BossEncounter.Ending.VICTORY
+	_book_result(is_victory)
+	if is_victory:
+		_result_screen.show_victory(encounter_config.boss_id, _roll_loot_offer())
+	else:
+		_result_screen.show_defeat()
+
+
+## Schaden und Ergebnis des Kampfes gehen an den `GameState` (`BossMinigamePanel.handleEncounterEnd`
+## in TheIdle: `recordCombatTotals` und `reportBossEncounterResult`); der `SaveService` speichert
+## nach jeder Aktion. Der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss,
+## kein Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt,
+## nie mit Spielstandinhalten.
+func _book_result(is_victory: bool) -> void:
+	var totals_outcome := GameState.record_combat_totals(CombatRunTotals.create(_damage_dealt, 0))
+	_log_booking_failure(totals_outcome, "Schaden")
+	var result_outcome := GameState.record_boss_result(encounter_config.boss_id, is_victory)
+	_log_booking_failure(result_outcome, "Ergebnis")
+
+
+func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void:
+	if booking_outcome.is_ok:
+		return
+	push_error(
+		(
+			"%s: %s des Boss-Kampfes nicht gebucht (Boss %s). %s"
+			% [booking_outcome.code, booked_part, encounter_config.boss_id, booking_outcome.message]
+		)
+	)
+
+
+## Das Angebot der Beute nach dem Sieg (`rollBossLootOffer`); `null`, wenn der Boss keine Beute hat.
+func _roll_loot_offer() -> BossLootOffer:
+	var loot_table := GameState.game_content.get_boss_loot_table(encounter_config.boss_id)
+	if loot_table == null:
+		return null
+	return BossLootOffer.roll(loot_table, boss_loot_rng)
 
 
 ## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur

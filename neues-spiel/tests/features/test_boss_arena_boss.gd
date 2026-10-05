@@ -4,7 +4,8 @@ extends ArenaCombatTestCase
 # (BossGame.ts, TheIdle): Der Warlock steht in der Arena (Mitte (900, 506,5)), der Feuerball der
 # Spielfigur trifft ihn statt des Übungsziels (das es mit Boss nicht gibt), jeder Treffer senkt sein
 # Leben um den Schaden aus den Endwerten (Regel 9, unverändert aus 7b), jeder Fehlschuss heilt ihn
-# um 2 %, bei 0 Leben ist er besiegt (Signal `boss_defeated`; das Ergebnis kommt mit 7d). Die
+# um 2 %, bei 0 Leben ist er besiegt (Signal `boss_defeated`; das Ergebnis des Kampfes:
+# test_boss_arena_encounter.gd und test_boss_arena_result.gd). Die
 # Referenz hat dazu keinen Test, alle Tests sind neu. Zahlen: Basis-Angriffsschaden 1, Seed 14 (kein
 # Krit), Boss mit Radius 55 und 100 Leben; die Figur steht bei (900, 893), die Stabspitze bei (972,
 # 902).
@@ -216,6 +217,9 @@ func test_the_lethal_hit_defeats_the_boss_and_the_arena_says_so_once() -> void:
 
 
 func test_after_the_defeat_fireballs_fly_on_without_hitting() -> void:
+	# 121 Frames sind länger als die Wartezeit bis zum Ergebnis: Das Spiel muss laufen, damit es
+	# das Ergebnis buchen kann.
+	start_game_with(SaveData.create_new(game_content))
 	var arena := build_arena_with_boss()
 	_boss_of(arena).take_damage(100.0)
 	var damage_before := arena.get_damage_dealt()
@@ -230,6 +234,7 @@ func test_after_the_defeat_fireballs_fly_on_without_hitting() -> void:
 
 
 func test_a_miss_after_the_defeat_does_not_heal_the_boss() -> void:
+	start_game_with(SaveData.create_new(game_content))
 	var arena := build_arena_with_boss()
 	_boss_of(arena).take_damage(100.0)
 	Input.action_press(&"fire")
