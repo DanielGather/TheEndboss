@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dmm3qqwwtqpmh"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/entity_health_bar.gd" id="1_script"]
+
+[node name="EntityHealthBar" type="Node2D"]
+script = ExtResource("1_script")
