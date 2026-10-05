@@ -47,11 +47,12 @@ func advance(delta_s: float) -> void:
 
 ## Was ist mit dem Feuerball? Ein Treffer ist: Abstand der Mitten <= Radius des Feuerballs plus
 ## Radius des Ziels. Er zählt vor dem Verlassen der Arena. Verlassen hat er sie, sobald er mehr als
-## `exit_margin` außerhalb liegt (genau auf dem Rand fliegt er noch).
+## `exit_margin` außerhalb liegt (genau auf dem Rand fliegt er noch). `target` ist `null`, wenn es
+## nichts zu treffen gibt (ein Release-Build ohne Gegner): Der Feuerball fliegt dann nur.
 func get_status(
 	target: CircleHitbox, hit_radius: float, arena_size: Vector2, exit_margin: float
 ) -> Status:
-	if position.distance_to(target.center) <= hit_radius + target.radius:
+	if target != null and position.distance_to(target.center) <= hit_radius + target.radius:
 		return Status.HIT
 
 	var has_left_the_arena := (

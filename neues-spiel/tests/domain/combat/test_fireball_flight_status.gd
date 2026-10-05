@@ -119,6 +119,21 @@ func test_a_hit_counts_before_leaving_the_arena() -> void:
 	assert_eq(_status_at(Vector2(-40.0, 500.0), target), FireballFlight.Status.HIT)
 
 
+# Ohne Ziel (ein Release-Build ohne Gegner): nichts zu treffen, der Feuerball fliegt nur
+
+
+func test_without_a_target_a_fireball_inside_the_arena_is_flying() -> void:
+	var flight := FlightFixture.flight_at(Vector2(900.0, 500.0))
+
+	assert_eq(flight.get_status(null, HIT_RADIUS, ARENA, MARGIN), FireballFlight.Status.FLYING)
+
+
+func test_without_a_target_it_still_leaves_the_arena() -> void:
+	var flight := FlightFixture.flight_at(Vector2(1831.0, 500.0))
+
+	assert_eq(flight.get_status(null, HIT_RADIUS, ARENA, MARGIN), FireballFlight.Status.LEFT_ARENA)
+
+
 # Der Ort des Einschlags: ein Fehlschuss schlägt am Rand der Arena ein, nicht außerhalb
 
 
