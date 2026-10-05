@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PracticeTargetConfig" format=3 uid="uid://24c2t2xvr3j1"]
+
+[ext_resource type="Script" path="res://src/config/practice_target_config.gd" id="1_dwg1o"]
+
+[resource]
+script = ExtResource("1_dwg1o")
