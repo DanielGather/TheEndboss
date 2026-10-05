@@ -30,6 +30,19 @@ static func resolve_facing(movement_input: Vector2, previous_facing: Facing) -> 
 	return Facing.RIGHT if movement_input.x > 0.0 else Facing.LEFT
 
 
+## Die Blickrichtung beim Schuss (`WizardSprite.playCast`): Die Figur schaut zum Ziel. `aim_dx` ist
+## Zielpunkt minus Körpermitte; erst ein x-Anteil von mehr als `deadzone_px` dreht sie (gegen
+## Flackern, wenn das Ziel fast senkrecht über oder unter ihr liegt), sonst bleibt der letzte Blick.
+## Die Totzone steht in der `WizardSpriteConfig` (`facing_deadzone_px`), sie wird nicht mit der
+## Skalierung malgenommen.
+static func resolve_facing_toward_aim(
+	aim_dx: float, previous_facing: Facing, deadzone_px: float
+) -> Facing:
+	if absf(aim_dx) <= deadzone_px:
+		return previous_facing
+	return Facing.RIGHT if aim_dx > 0.0 else Facing.LEFT
+
+
 ## 1 für rechts, -1 für links (`facing: 1 | -1` der Referenz): Es spiegelt die Figur und ihren
 ## Mündungspunkt.
 static func get_facing_sign(facing: Facing) -> float:
