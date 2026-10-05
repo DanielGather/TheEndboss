@@ -24,3 +24,17 @@ static func create(
 	style.duration_ms = shown_for_ms
 	style.fade_start_fraction = fade_start
 	return style
+
+
+## Wie weit die Anzeige ist, 0 (neu) bis 1 (vorbei); davor und danach bleibt es bei 0 und 1.
+func get_progress(age_ms: float) -> float:
+	return clampf(age_ms / duration_ms, 0.0, 1.0)
+
+
+## Die Deckkraft (`damageNumberAlpha` in damageNumbers.ts): bis `fade_start_fraction` der Dauer
+## voll sichtbar, danach linear bis 0.
+func get_alpha(age_ms: float) -> float:
+	var progress := get_progress(age_ms)
+	if progress <= fade_start_fraction:
+		return 1.0
+	return maxf(0.0, 1.0 - (progress - fade_start_fraction) / (1.0 - fade_start_fraction))
