@@ -1,10 +1,20 @@
 class_name BossArena
 extends FullscreenFeature
-## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7c: Boden, Spielfigur,
-## Bildeinpassung, die Angriffe der Spielfigur und der Warlock. Die Arena rechnet in den festen
-## Einheiten der `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster ein (Beschluss
-## 12, Ersatz für `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe der Config. Der
-## Kampfablauf (Tod der Figur, Ergebnis, Beute) kommt in 7d.
+## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7d: Boden, Spielfigur,
+## Bildeinpassung, die Angriffe der Spielfigur, der Warlock und der Kampfablauf. Die Arena rechnet
+## in den festen Einheiten der `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster
+## ein (Beschluss 12, Ersatz für `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe
+## der Config.
+##
+## Der Kampfablauf (`BossEncounter`, Phase 7d): Die Arena beginnt den Kampf beim Öffnen (bereit,
+## läuft). Hat der Boss 0 Leben, ist es der Sieg, hat die Spielfigur 0 Leben, die Niederlage;
+## entschieden wird am Ende des Frames, ein Sieg im selben Frame schlägt eine Niederlage (wie
+## `finish("victory")` der Referenz). Mit der Entscheidung ist der Kampf vorbei: keine Eingabe, kein
+## Schuss, kein Blink, kein Schaden mehr, das Fadenkreuz gibt den Mauszeiger zurück. Die Figur
+## spielt ihren Tod (`death`), Boss und Feuerbälle laufen weiter (außer `death_freezes_world`),
+## treffen aber nicht mehr und heilen nicht; nach der Wartezeit (Tod der Figur:
+## `death_result_delay_ms` der `WizardSpriteConfig`, Sieg: `BossEncounterConfig`) ist das Ergebnis
+## erreicht, und die Welt steht still (nur Feuerbälle in der Luft fliegen aus).
 ##
 ## Sie ist ein Echtzeit-Lauf: `run_frame` liest die Eingabe (`Input.get_vector` auf den Actions
 ## `move_*`, `Input.is_action_pressed` auf `fire`, `get_global_mouse_position()` als Zielpunkt),
@@ -31,7 +41,7 @@ extends FullscreenFeature
 ## Endwerten (Regel 9). Schaden bekommt die Figur von den Angriffen des Warlock (Geschoss, Welle,
 ## Säulen: ohne Prüfung auf Unverwundbarkeit, wie in der Referenz) und vom Kontakt (`ContactDamage`:
 ## Berührung des Kreises, 10 Schaden, danach 1 s unverwundbar). Eine Leiste (`EntityHealthBar`) über
-## der Figur zeigt das Leben. Der Tod der Figur und das Ergebnis kommen mit 7d.
+## der Figur zeigt das Leben. Bei 0 Leben ist der Kampf verloren (siehe oben).
 ##
 ## Der Warlock (`WarlockBoss`, `boss_scene`) steht in der Mitte der Arena. Er bekommt das gedeckelte
 ## Delta, die Hitbox der Figur und die Größe der Arena und gibt den Schaden an der Figur zurück;
@@ -49,13 +59,14 @@ extends FullscreenFeature
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
 signal player_hp_changed(hp: float, max_hp: float)
-## Der Boss hat 0 Leben (einmal je Kampf). Das Ergebnis des Kampfes (Sieg, Beute) kommt mit 7d.
+## Der Boss hat 0 Leben (einmal je Kampf). Den Sieg entscheidet der Kampfablauf am Ende des Frames
+## (`get_encounter`).
 signal boss_defeated
 
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
 ## Die Zahlen des Spielers im Kampf, die nicht aus den Charakterwerten kommen (Regeneration an oder
-## aus, Flackern der Unverwundbarkeit, Kontaktschaden für 7d).
+## aus, Flackern der Unverwundbarkeit, Kontaktschaden).
 @export var player_combat_config: PlayerCombatConfig
 ## Sprungweite, Basis-Abklingzeit und Unverwundbarkeit von Blink.
 @export var blink_config: BlinkConfig
@@ -68,6 +79,9 @@ signal boss_defeated
 ## Die Szene des Boss (`WarlockBoss`). Leer (`null`): kein Boss, dann gilt im Debug-Build das
 ## Übungsziel.
 @export var boss_scene: PackedScene
+## Gegen wen der Kampf läuft und wie lange der Ergebnis-Bildschirm nach dem Sieg wartet. Die
+## Wartezeit nach dem Tod der Figur steht in der `WizardSpriteConfig`.
+@export var encounter_config: BossEncounterConfig
 
 ## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
 ## Einhängen, um den Release-Build nachzustellen.
@@ -79,6 +93,12 @@ var boss_gameplay_config: WarlockGameplayConfig = null
 ## Die Zufallsquelle des Boss (leer: seine eigene, aus dem Zufall gesät). Ein Test setzt einen mit
 ## festem Seed vor dem Einhängen.
 var boss_rng: RandomNumberGenerator = null
+## Die Zufallsquelle der Beute nach einem Sieg (leer: aus dem Zufall gesät). Ein Test setzt einen
+## mit festem Seed vor dem Einhängen.
+var boss_loot_rng: RandomNumberGenerator = null
+
+## Der Ablauf dieses Kampfes (entsteht in `_ready`): bereit, läuft, Sieg oder Niederlage, Ergebnis.
+var _encounter: BossEncounter = null
 
 ## Das Tempo der Figur in Einheiten pro Sekunde, aus den Endwerten.
 var _move_speed: float = 0.0
@@ -127,6 +147,10 @@ func _ready() -> void:
 	_player_health_bar.setup(player_combat_config.health_bar)
 	_update_player_health_bar()
 	_install_practice_target()
+	_encounter = BossEncounter.create(
+		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
+	)
+	_encounter.start()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -156,30 +180,32 @@ func run_frame(raw_delta_s: float) -> void:
 	run_frame_with_aim(raw_delta_s, get_global_mouse_position())
 
 
-## Ein Frame mit diesem Zielpunkt (Arena-Einheiten): Eingabe lesen, Delta deckeln, die Figur einen
-## Schritt gehen lassen, die Feuerbälle fliegen lassen, bei gehaltener Action `fire` feuern. Die
-## Reihenfolge ist die der Referenz (`BossGame.update`): erst bewegen und fliegen, dann feuern, so
-## fliegt ein neuer Feuerball erst im nächsten Frame.
+## Ein Frame mit diesem Zielpunkt (Arena-Einheiten). Läuft der Kampf: Eingabe lesen, Delta deckeln,
+## die Figur einen Schritt gehen lassen, die Feuerbälle fliegen lassen, bei gehaltener Action `fire`
+## feuern. Die Reihenfolge ist die der Referenz (`BossGame.update`): erst bewegen und fliegen, dann
+## feuern, so fliegt ein neuer Feuerball erst im nächsten Frame. Ist er entschieden, läuft der
+## Nachlauf (`_run_aftermath_frame`), beim Ergebnis steht die Welt still.
 func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	var max_frame_delta_ms := GameState.game_content.game_config.max_frame_delta_ms
 	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
-	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
-	_blink.tick(delta_ms)
-	_update_life(delta_ms)
-	_advance_boss(delta_ms)
-	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
-	if Input.is_action_pressed(&"fire"):
-		_try_fire_at(aim_point)
-	_update_player_health_bar()
-	_update_aim_cursor(aim_point)
-	_update_practice_readout()
+	match _encounter.get_phase():
+		BossEncounter.Phase.RUNNING:
+			_run_fight_frame(delta_ms, aim_point)
+		BossEncounter.Phase.VICTORY, BossEncounter.Phase.DEFEAT:
+			_run_aftermath_frame(delta_ms)
+		BossEncounter.Phase.RESULT:
+			_weapon.advance(delta_ms, arena_config.get_size(), null)
 
 
 ## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
 ## Achse wie die Bewegung, damit Blink nie eine eigene Eingabe braucht). Ohne gehaltene Richtung
-## oder während der Abklingzeit geschieht nichts. Der Sprung setzt die Figur direkt (nicht
-## `place_at`): Die Figur zählt im nächsten Frame als laufend, weil sie sich schnell bewegt hat.
+## oder während der Abklingzeit geschieht nichts, ebenso nach der Entscheidung des Kampfes (die
+## Referenz sperrt `tryBlink` mit `ended` und der Niederlage). Der Sprung setzt die Figur direkt
+## (nicht `place_at`): Die Figur zählt im nächsten Frame als laufend, weil sie sich schnell bewegt
+## hat.
 func try_blink() -> void:
+	if not _is_fighting():
+		return
 	var walkable_rect := ArenaGeometry.get_walkable_rect(
 		_player.get_hitbox().radius, arena_config.get_size()
 	)
@@ -245,6 +271,11 @@ func get_blink() -> BlinkAbility:
 	return _blink
 
 
+## Der Ablauf dieses Kampfes (bereit, läuft, Sieg oder Niederlage, Ergebnis).
+func get_encounter() -> BossEncounter:
+	return _encounter
+
+
 ## Alle Zahlen stehen in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt. Ändern sie
 ## sich bei offener Arena (`stats_changed`), gelten die neuen ab dem nächsten Frame; ein höheres
 ## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben darauf.
@@ -269,6 +300,68 @@ func _refresh_stats() -> void:
 ## Die Bewegungsrichtung der Actions `move_*` (die Eingabe der Figur, auch die Richtung von Blink).
 func _read_movement_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+
+
+## Darf die Figur handeln (feuern, blinken)? Nur im laufenden Kampf und solange sie lebt: Mit dem
+## Tod, noch im selben Frame, sperrt die Referenz `tryFireAtAim` (`beginDefeat`).
+func _is_fighting() -> bool:
+	return _encounter.get_phase() == BossEncounter.Phase.RUNNING and _vitals.is_alive()
+
+
+## Ein Frame des laufenden Kampfes; am Ende steht fest, ob er entschieden ist.
+func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
+	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
+	_blink.tick(delta_ms)
+	_update_life(delta_ms)
+	_advance_boss(delta_ms)
+	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
+	if Input.is_action_pressed(&"fire") and _is_fighting():
+		_try_fire_at(aim_point)
+	_update_player_health_bar()
+	_update_aim_cursor(aim_point)
+	_update_practice_readout()
+	_decide_encounter()
+
+
+## Ist der Kampf zu Ende? Hat der Boss 0 Leben, ist es der Sieg (er schlägt eine Niederlage im
+## selben Frame), hat die Figur 0 Leben, die Niederlage. Die Entscheidung beendet den Kampf: Das
+## Fadenkreuz gibt den Mauszeiger zurück, die Figur flackert nicht mehr (und stirbt bei der
+## Niederlage).
+func _decide_encounter() -> void:
+	var is_boss_defeated := _boss != null and _boss.is_defeated()
+	if is_boss_defeated:
+		_encounter.report_victory()
+	elif not _vitals.is_alive():
+		_encounter.report_defeat()
+		_player.play_death()
+	else:
+		return
+	_aim_cursor.release()
+	_player.set_figure_alpha(1.0)
+
+
+## Ein Frame nach der Entscheidung (`updateDefeatSequence`): Die Figur steht (Eingabe gesperrt),
+## Boss und Feuerbälle laufen weiter, außer die Config friert die Welt beim Tod ein; Schaden und
+## Treffer zählen nicht mehr. Läuft die Wartezeit ab, ist das Ergebnis erreicht.
+func _run_aftermath_frame(delta_ms: float) -> void:
+	var is_world_frozen := (
+		_encounter.get_ending() == BossEncounter.Ending.DEFEAT
+		and _player.config.death_freezes_world
+	)
+	_player.advance(delta_ms, Vector2.ZERO, _move_speed, arena_config.get_size())
+	if not is_world_frozen:
+		if _boss != null:
+			# Sein Schaden an der Figur gilt nicht mehr.
+			_boss.advance(delta_ms, _player.get_hitbox(), arena_config.get_size())
+		_weapon.advance(delta_ms, arena_config.get_size(), null)
+	_update_player_health_bar()
+	if _encounter.advance(delta_ms):
+		_enter_result()
+
+
+## Das Ergebnis ist erreicht (genau einmal).
+func _enter_result() -> void:
+	pass
 
 
 ## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur
@@ -382,6 +475,10 @@ func _heal_by_lifesteal(damage_dealt: float) -> void:
 
 
 func _on_fireball_missed(_impact_position: Vector2) -> void:
+	# Nach der Entscheidung heilt ein Fehlschuss nicht mehr (die Referenz wendet `missCount` in der
+	# Todesphase nicht an).
+	if _encounter.get_phase() != BossEncounter.Phase.RUNNING:
+		return
 	if _boss != null:
 		_boss.heal_on_player_miss(1)
 	elif _practice_target != null:
@@ -435,7 +532,7 @@ func _apply_contact_damage() -> void:
 
 
 ## Schaden an der Figur (`applyDamageToPlayer`): Das Leben sinkt höchstens bis 0, die Leiste hört
-## auf das Signal. Der Tod der Figur kommt mit 7d.
+## auf das Signal. Der Tod der Figur entscheidet am Ende des Frames `_decide_encounter`.
 func _damage_player(amount: float) -> void:
 	if amount <= 0.0:
 		return

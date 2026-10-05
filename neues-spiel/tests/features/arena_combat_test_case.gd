@@ -21,11 +21,18 @@ const COMBAT_ACTIONS: Array[StringName] = [
 ]
 
 var fake_cursor: FakeCursorAdapter
+## Ersetzt die Config des Kampfes (Boss-ID, Wartezeit nach dem Sieg), bevor die Arena eingehängt
+## wird (die Arena legt den Kampf in `_ready` an). Leer: die Config der Szene.
+var encounter_config_override: BossEncounterConfig = null
+## Ersetzt die Config der Spielfigur (Wartezeit und Einfrieren beim Tod) vor dem Einhängen.
+var player_config_override: WizardSpriteConfig = null
 
 
 func after_each() -> void:
 	for action in COMBAT_ACTIONS:
 		Input.action_release(action)
+	encounter_config_override = null
+	player_config_override = null
 	super.after_each()
 
 
@@ -62,6 +69,11 @@ func _instantiate_arena(
 		arena.boss_scene = null
 	arena.boss_gameplay_config = boss_gameplay
 	arena.boss_rng = seeded(1) if with_boss else null
+	arena.boss_loot_rng = seeded(3)
+	if encounter_config_override != null:
+		arena.encounter_config = encounter_config_override
+	if player_config_override != null:
+		(arena.get_node("%Player") as PlayerCharacter).config = player_config_override
 	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
 	add_child_autofree(arena)
 	weapon_of(arena).rng = seeded(14)
@@ -140,6 +152,42 @@ func use_base_stats(base_values: Dictionary[Stats.StatKey, float]) -> void:
 func last_launch_damage(arena: BossArena) -> DamageRoll:
 	var projectiles := weapon_of(arena).get_projectiles()
 	return projectiles[projectiles.size() - 1].flight.damage_roll
+
+
+## Ein laufendes Spiel mit einem neuen Charakter: Das Ende eines Kampfes bucht sein Ergebnis in den
+## `GameState`, der dafür geladen sein muss.
+func start_a_new_game() -> void:
+	start_game_with(SaveData.create_new(game_content))
+
+
+## Die Spielfigur verliert ihr ganzes Leben (der Kampf ist am Ende des nächsten Frames verloren).
+func kill_the_player(arena: BossArena) -> void:
+	var vitals := arena.get_player_vitals()
+	vitals.take_damage(vitals.max_hp)
+
+
+## Der Boss verliert sein ganzes Leben (der Kampf ist am Ende des nächsten Frames gewonnen).
+func defeat_the_boss(arena: BossArena) -> void:
+	arena.get_boss().take_damage(arena.get_boss().get_max_hp())
+
+
+## Die Config der Spielfigur mit dieser Wartezeit nach dem Tod und diesem Einfrieren.
+func player_config_with_death(delay_ms: int, freezes_world: bool) -> WizardSpriteConfig:
+	var config := (
+		load("res://src/config/wizard_sprite_config.tres").duplicate() as WizardSpriteConfig
+	)
+	config.death_result_delay_ms = delay_ms
+	config.death_freezes_world = freezes_world
+	return config
+
+
+## Die Config des Kampfes mit dieser Wartezeit nach dem Sieg.
+func encounter_config_with_victory_delay(delay_ms: int) -> BossEncounterConfig:
+	var config := (
+		load("res://src/config/boss_encounter_config.tres").duplicate() as BossEncounterConfig
+	)
+	config.victory_result_delay_ms = delay_ms
+	return config
 
 
 ## Ein neuer Charakter mit diesem Ausrüstungsstück im aktiven Raster, geladen (`stats_changed`

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/practice_readout.tscn" id="8_readout"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_boss.tscn" id="11_boss"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="12_bar"]
+[ext_resource type="Resource" path="res://src/config/boss_encounter_config.tres" id="13_encounter"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -23,6 +24,7 @@ damage_number_scene = ExtResource("6_number")
 practice_target_scene = ExtResource("7_target")
 practice_readout_scene = ExtResource("8_readout")
 boss_scene = ExtResource("11_boss")
+encounter_config = ExtResource("13_encounter")
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
 unique_name_in_owner = true

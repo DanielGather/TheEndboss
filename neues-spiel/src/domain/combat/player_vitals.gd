@@ -8,7 +8,7 @@ extends RefCounted
 ## tote Figur (0 Leben).
 ##
 ## Das Objekt hat Zustand und wird verändert; der Spielstand ändert sich dadurch nie (das Leben
-## gehört dem Lauf). Tod und Ergebnis kommen in Phase 7d.
+## gehört dem Lauf). Tod und Ergebnis des Kampfes entscheidet `BossEncounter` (Phase 7d).
 
 ## Das maximale Leben (`max_hp` der Endwerte).
 var max_hp: float
