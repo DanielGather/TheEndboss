@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dvr7pwq7dlio"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/warlock_boss.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/warlock_gameplay_config.tres" id="2_gameplay"]
+[ext_resource type="Resource" path="res://src/config/warlock_visual_config.tres" id="3_visual"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_body.tscn" id="4_body"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_bolt_view.tscn" id="5_bolt"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_wave_view.tscn" id="6_wave"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_pillar_view.tscn" id="7_pillar"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="8_bar"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_debug_overlay.tscn" id="9_overlay"]
+
+[node name="WarlockBoss" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+gameplay_config = ExtResource("2_gameplay")
+visual_config = ExtResource("3_visual")
+body_scene = ExtResource("4_body")
+bolt_view_scene = ExtResource("5_bolt")
+wave_view_scene = ExtResource("6_wave")
+pillar_view_scene = ExtResource("7_pillar")
+
+[node name="Pillars" type="Node2D" parent="."]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Waves" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Bolts" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="HealthBar" parent="." instance=ExtResource("8_bar")]
+unique_name_in_owner = true
+
+[node name="DebugOverlay" parent="." instance=ExtResource("9_overlay")]
+unique_name_in_owner = true
+visible = false
