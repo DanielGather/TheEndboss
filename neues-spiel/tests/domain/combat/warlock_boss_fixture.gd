@@ -37,6 +37,24 @@ static func still_gameplay_config() -> WarlockGameplayConfig:
 	return config
 
 
+## Die Config der Referenz, aber ohne Geschoss in absehbarer Zeit (Takt 100 s): Der Boss wandert,
+## ohne zu telegraphieren oder zu schießen.
+static func wandering_gameplay_config() -> WarlockGameplayConfig:
+	var config := WarlockFixture.build_gameplay_config()
+	config.bolt.min_interval_s = 100.0
+	config.bolt.max_interval_s = 100.0
+	return config
+
+
+## Die Config der Referenz, aber mit festem Takt von 1 s für das Geschoss: Der Boss wandert und
+## bremst in jeder Sekunde einmal (Telegraph in den letzten 0,5 s).
+static func shooting_gameplay_config() -> WarlockGameplayConfig:
+	var config := WarlockFixture.build_gameplay_config()
+	config.bolt.min_interval_s = 1.0
+	config.bolt.max_interval_s = 1.0
+	return config
+
+
 static func player_at(point: Vector2, radius: float = 18.0) -> CircleHitbox:
 	return CircleHitbox.create(point, radius)
 

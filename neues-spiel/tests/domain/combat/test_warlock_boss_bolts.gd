@@ -106,22 +106,26 @@ func test_the_boss_keeps_shooting_in_every_phase() -> void:
 
 
 func test_the_next_interval_is_rolled_with_the_generator_of_the_step() -> void:
-	# Beim Abschuss würfelt der Generator des Schritts genau einen Abstand.
-	var boss := _boss()
-	var rng := BossMoverFixture.seeded(3)
-	var twin := BossMoverFixture.seeded(3)
-	twin.randf()
+	# Der erste Schritt würfelt das Wanderziel (zwei Würfe: bei Seed 1 gilt der erste Versuch, siehe
+	# test_warlock_boss_movement.gd), der Abschuss im zehnten Schritt genau einen Abstand dazu.
 	var far_player := BossMoverFixture.far_player()
-
+	var boss := _boss()
+	var rng := BossMoverFixture.seeded(1)
+	var twin := BossMoverFixture.seeded(1)
+	twin.randf()
+	twin.randf()
 	for step in 9:
 		boss.advance(STEP_MS, far_player, WarlockBossFixture.ARENA_SIZE, rng)
-	assert_eq(rng.randf(), BossMoverFixture.seeded(3).randf(), "vor dem Abschuss kein Wurf")
+	assert_eq(rng.randf(), twin.randf(), "vor dem Abschuss nur das Ziel: zwei Würfe")
 
-	rng = BossMoverFixture.seeded(3)
 	boss = _boss()
+	rng = BossMoverFixture.seeded(1)
+	twin = BossMoverFixture.seeded(1)
+	for roll in 3:
+		twin.randf()
 	for step in 10:
 		boss.advance(STEP_MS, far_player, WarlockBossFixture.ARENA_SIZE, rng)
-	assert_eq(rng.randf(), twin.randf(), "ein Abschuss, ein Wurf")
+	assert_eq(rng.randf(), twin.randf(), "ein Abschuss, ein Wurf dazu")
 
 
 func test_the_bolt_speed_comes_from_the_config() -> void:

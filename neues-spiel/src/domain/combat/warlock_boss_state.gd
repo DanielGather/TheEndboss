@@ -102,18 +102,54 @@ func get_bolts() -> Array[WarlockBolt]:
 	return _bolts.get_bolts()
 
 
+## Die Geschwindigkeit der Bewegung in Einheiten pro Sekunde.
+func get_velocity() -> Vector2:
+	return _mover.velocity
+
+
+## Steht der Boss gerade still, weil das nächste Geschoss gleich kommt (Telegraph)?
+func is_telegraphing() -> bool:
+	return _mover.mode == BossMoverState.Mode.TELEGRAPHING
+
+
 ## Ein Frame des Boss (`update`). `delta_ms` ist das auf `max_frame_delta_ms` gedeckelte Delta,
 ## `player` die Hitbox der Figur. Gibt den gesamten Schaden an der Figur in diesem Frame zurück; ihn
 ## wendet der Aufrufer an.
+##
+## Reihenfolge wie in der Referenz: erst die Bewegung (mit Telegraph), dann der Phasenwechsel, dann
+## die Fähigkeiten; sie starten auf der Position, die der Boss nach der Bewegung hat.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
+	_move(delta_ms, player, arena_size, rng)
 	_advance_phase()
 
 	var damage_to_player := 0.0
 	var bolt_tick := _bolts.advance(delta_ms, _mover.position, player, arena_size, 1.0, rng)
 	damage_to_player += bolt_tick.damage_to_player
 	return damage_to_player
+
+
+## Die Bewegung: Ist das nächste Geschoss in höchstens `telegraph_duration_s` fällig, bremst der
+## Boss und steht still (`shouldTelegraph`), damit der Schuss lesbar ist. Der Radius seiner Hitbox
+## gilt für den Rand der Arena und als Abstand zur Figur.
+func _move(
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
+) -> void:
+	var should_telegraph := (
+		_bolts.get_ms_until_next_bolt() <= _gameplay.telegraph_duration_s * 1000.0
+	)
+	_mover = BossMover.tick(
+		_mover,
+		delta_ms,
+		arena_size,
+		WarlockShapes.get_boss_radius(_visual),
+		player,
+		_gameplay.movement,
+		1.0,
+		should_telegraph,
+		rng
+	)
 
 
 ## Wechselt die Phase, wenn das Leben die nächste Schwelle erreicht hat (`advancePhase`): einseitig,
