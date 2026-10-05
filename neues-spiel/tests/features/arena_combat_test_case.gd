@@ -34,11 +34,34 @@ func after_each() -> void:
 ## beim Anlegen). Der Generator der Waffe hat den Seed 14 (erster Wurf 0,9965: kein Krit bei den
 ## 5 % der Basis-Krit-Chance), sonst würfelte `_ready()` ihn zufällig.
 func build_arena(is_debug_build: bool = true, blink_override: BlinkConfig = null) -> BossArena:
+	return _instantiate_arena(is_debug_build, blink_override, null, false)
+
+
+## Eine Arena mit dem Warlock. Der Boss steht still (`quiet_gameplay_config`: kein Geschoss in
+## absehbarer Zeit), wenn `gameplay` leer ist; sonst gilt diese Config. Sein Generator hat den Seed
+## 1. Ein Übungsziel gibt es mit Boss nicht.
+func build_arena_with_boss(
+	gameplay: WarlockGameplayConfig = null, is_debug_build: bool = true
+) -> BossArena:
+	var boss_config := gameplay if gameplay != null else WarlockBossFixture.quiet_gameplay_config()
+	return _instantiate_arena(is_debug_build, null, boss_config, true)
+
+
+func _instantiate_arena(
+	is_debug_build: bool,
+	blink_override: BlinkConfig,
+	boss_gameplay: WarlockGameplayConfig,
+	with_boss: bool
+) -> BossArena:
 	fake_cursor = FakeCursorAdapter.new()
 	var arena := BossArenaScene.instantiate() as BossArena
 	arena.is_debug_build = is_debug_build
 	if blink_override != null:
 		arena.blink_config = blink_override
+	if not with_boss:
+		arena.boss_scene = null
+	arena.boss_gameplay_config = boss_gameplay
+	arena.boss_rng = seeded(1) if with_boss else null
 	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
 	add_child_autofree(arena)
 	weapon_of(arena).rng = seeded(14)

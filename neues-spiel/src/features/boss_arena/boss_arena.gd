@@ -1,23 +1,23 @@
 class_name BossArena
 extends FullscreenFeature
-## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7b: Boden, Spielfigur,
-## Bildeinpassung und die Angriffe der Spielfigur. Die Arena rechnet in den festen Einheiten der
-## `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster ein (Beschluss 12, Ersatz für
-## `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe der Config. Boss und
-## Kampfablauf kommen in 7c und 7d.
+## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7c: Boden, Spielfigur,
+## Bildeinpassung, die Angriffe der Spielfigur und der Warlock. Die Arena rechnet in den festen
+## Einheiten der `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster ein (Beschluss
+## 12, Ersatz für `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe der Config. Der
+## Kampfablauf (Tod der Figur, Ergebnis, Beute) kommt in 7d.
 ##
 ## Sie ist ein Echtzeit-Lauf: `run_frame` liest die Eingabe (`Input.get_vector` auf den Actions
 ## `move_*`, `Input.is_action_pressed` auf `fire`, `get_global_mouse_position()` als Zielpunkt),
 ## deckelt das Delta auf `max_frame_delta_ms` der `GameConfig` (Beschluss 24) und lässt die Figur
 ## einen Schritt gehen. Alle Zahlen der Fähigkeiten kommen aus den Endwerten (Regel 9): Tempo aus
-## `move_speed`, Schaden aus `attack_damage`, Krit aus `crit_chance` und `crit_damage`,
-## Abklingzeit aus `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed`
-## kommt, statt Werte festzuhalten.
+## `move_speed`, Schaden aus `attack_damage`, Krit aus `crit_chance` und `crit_damage`, Abklingzeit
+## aus `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed` kommt, statt
+## Werte festzuhalten.
 ##
 ## Der Feuerball: `fire` gehalten ist Dauerfeuer in Richtung der Mausposition. Der Befehl startet
 ## die Abklingzeit und die Cast-Animation; die Figur gibt den Feuerball an der Stabspitze frei, er
-## fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe (`FireballWeapon`) meldet Treffer
-## und Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
+## fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe (`FireballWeapon`) meldet Treffer und
+## Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
 ## Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den Mauszeiger.
 ##
 ## Blink (`BlinkAbility`): Die Action `blink` (Leertaste) springt in die gehaltene Bewegungsrichtung
@@ -28,12 +28,20 @@ extends FullscreenFeature
 ## Das Leben der Spielfigur (`PlayerVitals`): voll mit `max_hp`, geheilt von `hp_regen` (Leben pro
 ## Sekunde, auch im Boss-Kampf, Schalter in der `PlayerCombatConfig`) und `lifesteal` (Anteil des
 ## verursachten Schadens, vor dem Überlauf, also die Zahl von `get_damage_dealt`). Alles aus den
-## Endwerten (Regel 9). Schaden an der Figur, Tod und Ergebnis kommen mit Boss und Kampfablauf
-## (7c und 7d).
+## Endwerten (Regel 9). Schaden bekommt die Figur von den Angriffen des Warlock (Geschoss, Welle,
+## Säulen: ohne Prüfung auf Unverwundbarkeit, wie in der Referenz) und vom Kontakt (`ContactDamage`:
+## Berührung des Kreises, 10 Schaden, danach 1 s unverwundbar). Eine Leiste (`EntityHealthBar`) über
+## der Figur zeigt das Leben. Der Tod der Figur und das Ergebnis kommen mit 7d.
 ##
-## Im Debug-Build steht ein Übungsziel in der Arena (`PracticeTarget`), an dem sich die Angriffe
-## ohne Boss prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
-## Krit, letztem Schaden und den Abklingzeiten; im Release-Build gibt es beides nicht.
+## Der Warlock (`WarlockBoss`, `boss_scene`) steht in der Mitte der Arena. Er bekommt das gedeckelte
+## Delta, die Hitbox der Figur und die Größe der Arena und gibt den Schaden an der Figur zurück;
+## sein Kreis ist das Ziel des Feuerballs: Ein Treffer senkt sein Leben um den Schaden aus den
+## Endwerten (Regel 9), ein Fehlschuss heilt ihn um 2 %, bei 0 Leben meldet die Arena
+## `boss_defeated`. Ohne `boss_scene` gibt es keinen Boss.
+##
+## Im Debug-Build steht in einer Arena ohne Boss ein Übungsziel (`PracticeTarget`), an dem sich die
+## Angriffe prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
+## Krit, letztem Schaden und den Abklingzeiten; mit Boss und im Release-Build gibt es beides nicht.
 ## Esc (Action `ui_cancel`) meldet `exit_requested`, ein Pausenmenü kommt in Phase 10. Das Overlay
 ## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
 ## `debug_toggle` um, nur im Debug-Build.
@@ -41,6 +49,8 @@ extends FullscreenFeature
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
 signal player_hp_changed(hp: float, max_hp: float)
+## Der Boss hat 0 Leben (einmal je Kampf). Das Ergebnis des Kampfes (Sieg, Beute) kommt mit 7d.
+signal boss_defeated
 
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
@@ -55,10 +65,20 @@ signal player_hp_changed(hp: float, max_hp: float)
 @export var practice_target_scene: PackedScene
 ## Die Szene der Anzeige des Übungsziels (nur im Debug-Build).
 @export var practice_readout_scene: PackedScene
+## Die Szene des Boss (`WarlockBoss`). Leer (`null`): kein Boss, dann gilt im Debug-Build das
+## Übungsziel.
+@export var boss_scene: PackedScene
 
 ## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
 ## Einhängen, um den Release-Build nachzustellen.
 var is_debug_build: bool = OS.is_debug_build()
+
+## Ersetzt die Spielzahlen des Boss (leer: die der Boss-Szene). Ein Test setzt sie vor dem
+## Einhängen.
+var boss_gameplay_config: WarlockGameplayConfig = null
+## Die Zufallsquelle des Boss (leer: seine eigene, aus dem Zufall gesät). Ein Test setzt einen mit
+## festem Seed vor dem Einhängen.
+var boss_rng: RandomNumberGenerator = null
 
 ## Das Tempo der Figur in Einheiten pro Sekunde, aus den Endwerten.
 var _move_speed: float = 0.0
@@ -76,11 +96,13 @@ var _lifesteal: float = 0.0
 var _vitals: PlayerVitals = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
+var _boss: WarlockBoss = null
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
 
 @onready var _camera: Camera2D = %Camera
 @onready var _player: PlayerCharacter = %Player
+@onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
 @onready var _weapon: FireballWeapon = %Fireballs
 @onready var _aim_cursor: AimCursor = %AimCursor
 @onready var _damage_numbers: Node2D = %DamageNumbers
@@ -95,12 +117,15 @@ func _ready() -> void:
 	_letterbox_fill.color = arena_config.letterbox_color
 	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
+	_install_boss()
 	apply_debug_availability()
 	_blink = BlinkAbility.create(blink_config)
 	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
 	_weapon.hit_registered.connect(_on_fireball_hit)
 	_weapon.fireball_missed.connect(_on_fireball_missed)
+	_player_health_bar.setup(player_combat_config.health_bar)
+	_update_player_health_bar()
 	_install_practice_target()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
@@ -141,9 +166,11 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
 	_blink.tick(delta_ms)
 	_update_life(delta_ms)
+	_advance_boss(delta_ms)
 	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
 	if Input.is_action_pressed(&"fire"):
 		_try_fire_at(aim_point)
+	_update_player_health_bar()
 	_update_aim_cursor(aim_point)
 	_update_practice_readout()
 
@@ -173,20 +200,17 @@ func fit_camera_to(view_size: Vector2) -> void:
 
 
 ## Schaltet das Debug-Overlay um (Hitbox, Körpermitte und Mündungspunkt der Figur, Trefferkreise der
-## Feuerbälle). Im Release-Build tut es nichts (Regel 10).
+## Feuerbälle, alle Hitboxen des Boss). Im Release-Build tut es nichts (Regel 10).
 func toggle_debug(is_debug: bool = is_debug_build) -> void:
 	if not is_debug:
 		return
-	var should_show := not _player.is_debug_visible()
-	_player.set_debug_visible(should_show)
-	_weapon.set_debug_visible(should_show)
+	_set_debug_visible(not _player.is_debug_visible())
 
 
 ## Im Release-Build ist das Overlay aus, auch wenn die Config es einschaltet.
 func apply_debug_availability(is_debug: bool = is_debug_build) -> void:
 	if not is_debug:
-		_player.set_debug_visible(false)
-		_weapon.set_debug_visible(false)
+		_set_debug_visible(false)
 
 
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf (dieselbe Zahl wie
@@ -196,7 +220,12 @@ func get_damage_dealt() -> float:
 	return _damage_dealt
 
 
-## Das Übungsziel (nur im Debug-Build, sonst `null`).
+## Der Warlock (`null`, wenn die Arena keine `boss_scene` hat).
+func get_boss() -> WarlockBoss:
+	return _boss
+
+
+## Das Übungsziel (nur im Debug-Build ohne Boss, sonst `null`).
 func get_practice_target() -> PracticeTarget:
 	return _practice_target
 
@@ -283,7 +312,11 @@ func _update_aim_cursor(aim_point: Vector2) -> void:
 	_aim_cursor.show_aim(_player.position, crosshair_position, _weapon.can_throw())
 
 
+## Das Ziel des Feuerballs: der Kreis des Boss (ein besiegter Boss ist kein Ziel mehr), ohne Boss
+## das Übungsziel, sonst nichts.
 func _get_target_hitbox() -> CircleHitbox:
+	if _boss != null:
+		return null if _boss.is_defeated() else _boss.get_hitbox()
 	if _practice_target == null:
 		return null
 	return _practice_target.get_hitbox()
@@ -292,7 +325,7 @@ func _get_target_hitbox() -> CircleHitbox:
 ## Das Übungsziel steht zwischen Boden und Spielfigur, die Anzeige liegt in einer eigenen Ebene
 ## darüber; beides nur im Debug-Build.
 func _install_practice_target() -> void:
-	if not is_debug_build:
+	if not is_debug_build or _boss != null:
 		return
 	_practice_target = practice_target_scene.instantiate() as PracticeTarget
 	var world := _floor.get_parent()
@@ -330,7 +363,9 @@ func _update_practice_readout() -> void:
 func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 	_damage_dealt += damage_roll.damage
 	_heal_by_lifesteal(damage_roll.damage)
-	if _practice_target != null:
+	if _boss != null:
+		_boss.take_damage(damage_roll.damage)
+	elif _practice_target != null:
 		_practice_target.take_hit(damage_roll)
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_hit(hit_position, damage_roll)
@@ -347,9 +382,79 @@ func _heal_by_lifesteal(damage_dealt: float) -> void:
 
 
 func _on_fireball_missed(_impact_position: Vector2) -> void:
-	if _practice_target != null:
+	if _boss != null:
+		_boss.heal_on_player_miss(1)
+	elif _practice_target != null:
 		_practice_target.register_miss()
 
 
 func _on_viewport_size_changed() -> void:
 	fit_camera_to(get_viewport().get_visible_rect().size)
+
+
+## Der Warlock steht zwischen Boden und Spielfigur, in der Mitte der Arena. Sein Generator ist der
+## der Arena, wenn sie einen hat (ein Test); ein Boss, der besiegt wird, meldet es nach oben.
+func _install_boss() -> void:
+	if boss_scene == null:
+		return
+	_boss = boss_scene.instantiate() as WarlockBoss
+	if boss_gameplay_config != null:
+		_boss.gameplay_config = boss_gameplay_config
+	var world := _floor.get_parent()
+	world.add_child(_boss)
+	world.move_child(_boss, _floor.get_index() + 1)
+	if boss_rng != null:
+		_boss.rng = boss_rng
+	_boss.begin(arena_config.get_boss_start_position())
+	_boss.defeated.connect(_on_boss_defeated)
+
+
+## Ein Frame des Boss (`BossGame.update`): Er bewegt sich und greift an, der Schaden seiner Angriffe
+## geht auf die Figur (ohne Prüfung auf Unverwundbarkeit), danach prüft die Arena den Kontakt.
+func _advance_boss(delta_ms: float) -> void:
+	if _boss == null:
+		return
+	var damage_to_player := _boss.advance(delta_ms, _player.get_hitbox(), arena_config.get_size())
+	_damage_player(damage_to_player)
+	_apply_contact_damage()
+
+
+## Kontaktschaden (`updateContactDamage`): Berührt der Boss die verwundbare Figur, bekommt sie
+## `contact_damage` und ist `contact_invulnerability_s` lang unverwundbar. Ein besiegter Boss tut
+## nichts.
+func _apply_contact_damage() -> void:
+	if _boss.is_defeated():
+		return
+	var is_hit := ContactDamage.is_hit(
+		_boss.get_hitbox(), _player.get_hitbox(), _vitals.is_invulnerable()
+	)
+	if not is_hit:
+		return
+	_vitals.grant_invulnerability(player_combat_config.contact_invulnerability_s * 1000.0)
+	_damage_player(player_combat_config.contact_damage)
+
+
+## Schaden an der Figur (`applyDamageToPlayer`): Das Leben sinkt höchstens bis 0, die Leiste hört
+## auf das Signal. Der Tod der Figur kommt mit 7d.
+func _damage_player(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	_vitals.take_damage(amount)
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+
+## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben.
+func _update_player_health_bar() -> void:
+	_player_health_bar.position = _player.position
+	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
+
+
+func _set_debug_visible(should_show: bool) -> void:
+	_player.set_debug_visible(should_show)
+	_weapon.set_debug_visible(should_show)
+	if _boss != null:
+		_boss.set_debug_visible(should_show)
+
+
+func _on_boss_defeated() -> void:
+	boss_defeated.emit()
