@@ -10,9 +10,11 @@ extends VBoxContainer
 ## - Ein abgelehntes Verschieben erscheint als Meldung "Verschieben fehlgeschlagen: ..." (die
 ##   Meldung der Domain, `GRID_*`); das nächste Verschieben, das gelingt, nimmt sie weg.
 ## - Der Hinweis nennt die Taste zum Drehen aus der InputMap (Action `rotate_item`).
-## Die Raster und das Fenster liegen in einer Flow-Zeile: Ist nicht genug Breite da, rutscht das
-## Verbessern-Fenster darunter (`flex-wrap` der Referenz). Titel und Texte stehen in der
-## `InventoryGridUiConfig`.
+## Die Raster und das Fenster liegen in einer festen Zeile von links nach rechts: aktives Raster,
+## Lager, Verbessern-Fenster. Anders als die Referenz (`flex-wrap`) bricht sie nicht um. Sie ist
+## rund 1130 px breit (Zellen 44 px, Verbessern-Fenster 340 px) und passt nur in die Mittelspalte,
+## wenn die Hauptszene dort die Seitenspalte ausblendet (`FeatureEntry.shows_side_column`). Titel
+## und Texte stehen in der `InventoryGridUiConfig`.
 
 ## Titel der Raster, Hinweis und Meldung.
 @export var ui_config: InventoryGridUiConfig

@@ -68,6 +68,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="SideColumn" type="VBoxContainer" parent="GameLayout/Frame/Body"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 

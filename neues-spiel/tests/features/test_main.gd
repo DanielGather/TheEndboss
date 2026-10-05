@@ -77,6 +77,53 @@ func test_the_debug_item_giver_is_there_in_a_debug_build() -> void:
 	assert_not_null(main.find_child("DebugItemGiver", true, false))
 
 
+# Seitenspalte (Loot und Debug-Geber): Das Charakter-Fenster stellt Raster, Lager und Verbessern-
+# Fenster nebeneinander und braucht die ganze Breite; dort ist die Spalte ausgeblendet.
+
+
+func _press_navigation_button(main: MainScreen, label: String) -> void:
+	for button in nav_buttons(main):
+		if button.text == label:
+			button.pressed.emit()
+			return
+	fail_test('Kein Navigationsknopf "%s"' % label)
+
+
+func _side_column(main: MainScreen) -> Control:
+	return main.get_node("%SideColumn") as Control
+
+
+func test_the_side_column_is_visible_in_the_first_feature() -> void:
+	var main := build_main()
+
+	assert_true(_side_column(main).visible)
+
+
+func test_the_character_screen_hides_the_side_column() -> void:
+	var main := build_main()
+
+	_press_navigation_button(main, "Charakter")
+
+	assert_false(_side_column(main).visible)
+
+
+func test_leaving_the_character_screen_shows_the_side_column_again() -> void:
+	var main := build_main()
+	_press_navigation_button(main, "Charakter")
+
+	_press_navigation_button(main, "Schmiede")
+
+	assert_true(_side_column(main).visible)
+
+
+func test_the_side_column_stays_for_every_feature_but_the_character_screen() -> void:
+	var main := build_main()
+
+	for button in nav_buttons(main):
+		button.pressed.emit()
+		assert_eq(_side_column(main).visible, button.text != "Charakter", button.text)
+
+
 # Darstellung und Vollbild
 
 

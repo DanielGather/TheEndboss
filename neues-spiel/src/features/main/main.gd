@@ -7,6 +7,9 @@ extends Control
 ## Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt es
 ## nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
 ##
+## Ein Feature, dessen Panel die ganze Breite braucht (Charakter), blendet die Seitenspalte aus
+## (`FeatureEntry.shows_side_column`).
+##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat
 ## (was ein Test vorher gesetzt hat, bleibt). Danach ruft sie `GameState.start()`. Die Panels sind
@@ -29,6 +32,7 @@ var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 @onready var _game_layout: Control = %GameLayout
 @onready var _navigation: VBoxContainer = %Navigation
 @onready var _panel_host: VBoxContainer = %PanelHost
+@onready var _side_column: VBoxContainer = %SideColumn
 @onready var _load_failure_dialog: LoadFailureDialog = %LoadFailureDialog
 
 
@@ -84,6 +88,7 @@ func _add_panel(entry: FeatureEntry) -> Control:
 func _show_feature(feature: FeatureFlags.Feature) -> void:
 	for panel_feature in _panels_by_feature:
 		_panels_by_feature[panel_feature].visible = panel_feature == feature
+	_side_column.visible = registry.get_entry(feature).shows_side_column
 
 
 ## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.

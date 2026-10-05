@@ -10,7 +10,7 @@
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 
-[node name="Row" type="HFlowContainer" parent="."]
+[node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2
 
 [node name="ActivePanel" parent="Row" instance=ExtResource("3_panel")]

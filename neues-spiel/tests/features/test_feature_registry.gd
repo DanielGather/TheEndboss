@@ -76,6 +76,22 @@ func test_the_built_features_have_a_panel_and_the_others_do_not() -> void:
 		assert_eq(entry.is_built(), built_features.has(entry.feature), entry.label)
 
 
+func test_an_entry_shows_the_side_column_by_default() -> void:
+	assert_true(FeatureEntry.new().shows_side_column)
+
+
+func test_only_the_character_screen_hides_the_side_column() -> void:
+	# Raster, Lager und Verbessern-Fenster stehen dort in einer Zeile und brauchen die Breite.
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
+	if registry == null:
+		return
+
+	for entry in registry.entries:
+		var expected_to_show := entry.feature != FeatureFlags.Feature.CHARACTER
+		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
+
+
 func test_the_real_registry_covers_every_feature_of_the_flags() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 

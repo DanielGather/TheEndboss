@@ -12,6 +12,12 @@ extends Resource
 ## Die Szene des Panels. Leer = das Feature ist noch nicht gebaut (Platzhalter).
 @export var panel_scene: PackedScene = null
 
+@export_group("Layout")
+## Zeigt die Hauptszene neben dem Panel die Seitenspalte (Loot-Fenster und im Debug-Build der
+## Item-Geber)? Aus für ein Panel, das die ganze Breite braucht (Charakter: Raster, Lager und
+## Verbessern-Fenster in einer Zeile).
+@export var shows_side_column: bool = true
+
 
 ## Hat das Feature schon ein eigenes Panel?
 func is_built() -> bool:
