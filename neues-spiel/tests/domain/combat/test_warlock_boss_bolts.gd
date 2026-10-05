@@ -30,10 +30,10 @@ func test_the_boss_shoots_after_the_first_interval() -> void:
 
 	for step in 9:
 		WarlockBossFixture.step(boss, STEP_MS, far_player)
-	assert_eq(boss.get_bolts().size(), 0, "nach 900 ms noch kein Geschoss")
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 0, "nach 900 ms noch kein Geschoss")
 
 	WarlockBossFixture.step(boss, STEP_MS, far_player)
-	assert_eq(boss.get_bolts().size(), 1, "nach 1000 ms eins")
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 1, "nach 1000 ms eins")
 
 
 func test_the_first_interval_is_rolled_once_when_the_boss_is_created() -> void:
@@ -50,11 +50,11 @@ func test_the_first_interval_is_rolled_once_when_the_boss_is_created() -> void:
 
 func test_the_time_to_the_next_bolt_is_readable() -> void:
 	var boss := _boss()
-	assert_eq(boss.get_ms_until_next_bolt(), 1000.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 1000.0)
 
 	WarlockBossFixture.step(boss, 300.0)
 
-	assert_eq(boss.get_ms_until_next_bolt(), 700.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 700.0)
 
 
 func test_the_bolt_starts_at_the_boss_and_flies_at_the_player() -> void:
@@ -65,7 +65,7 @@ func test_the_bolt_starts_at_the_boss_and_flies_at_the_player() -> void:
 
 	_run_one_second(boss, player)
 
-	var bolt := boss.get_bolts()[0]
+	var bolt := boss.get_bolt_ability().get_bolts()[0]
 	assert_almost_eq(bolt.position.x, 955.0, 0.001)
 	assert_almost_eq(bolt.position.y, 506.0, 0.001)
 	assert_almost_eq(bolt.velocity.x, 550.0, 0.001)
@@ -80,7 +80,7 @@ func test_a_bolt_that_hits_the_player_returns_its_damage_from_the_step() -> void
 	var damage := _run_one_second(boss, player)
 
 	assert_eq(damage, 5.0)
-	assert_eq(boss.get_bolts().size(), 0)
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 0)
 
 
 func test_no_damage_comes_back_while_nothing_hits() -> void:
@@ -96,13 +96,13 @@ func test_the_boss_keeps_shooting_in_every_phase() -> void:
 	var boss := _boss()
 	var far_player := BossMoverFixture.far_player()
 	_run_one_second(boss, far_player)
-	assert_eq(boss.get_bolts().size(), 1)
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 1)
 
 	boss.take_damage(80.0)
 	_run_one_second(boss, far_player)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
-	assert_eq(boss.get_bolts().size(), 2)
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 2)
 
 
 func test_the_next_interval_is_rolled_with_the_generator_of_the_step() -> void:
@@ -136,7 +136,7 @@ func test_the_bolt_speed_comes_from_the_config() -> void:
 
 	_run_one_second(boss, player)
 
-	assert_almost_eq(boss.get_bolts()[0].velocity.x, 100.0, 0.001)
+	assert_almost_eq(boss.get_bolt_ability().get_bolts()[0].velocity.x, 100.0, 0.001)
 
 
 func test_the_bolt_damage_comes_from_the_config() -> void:

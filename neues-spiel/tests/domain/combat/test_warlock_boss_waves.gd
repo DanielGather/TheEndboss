@@ -35,7 +35,7 @@ func test_there_is_no_wave_in_phase_one() -> void:
 	_steps(boss, 50)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.ONE)
-	assert_eq(boss.get_waves().size(), 0)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 0)
 
 
 func test_the_first_wave_comes_in_the_step_that_enters_phase_two() -> void:
@@ -44,7 +44,7 @@ func test_the_first_wave_comes_in_the_step_that_enters_phase_two() -> void:
 	_steps(boss, 1)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 
 func test_a_wave_comes_when_phase_two_is_skipped_too() -> void:
@@ -55,18 +55,18 @@ func test_a_wave_comes_when_phase_two_is_skipped_too() -> void:
 	_steps(boss, 1)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 
 func test_the_waves_keep_coming_every_three_seconds() -> void:
 	# Takt 3 s: Die erste im 1. Schritt, die zweite im 31. (30 Schritte zu 100 ms später).
 	var boss := _phase_two_boss()
 	_steps(boss, 30)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 	_steps(boss, 1)
 
-	assert_eq(boss.get_waves().size(), 2)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 2)
 
 
 func test_the_waves_keep_coming_after_the_boss_enters_phase_three() -> void:
@@ -77,9 +77,9 @@ func test_the_waves_keep_coming_after_the_boss_enters_phase_three() -> void:
 	_steps(boss, 1)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
-	assert_eq(boss.get_waves().size(), 1, "die Welle von Phase 2 läuft weiter")
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1, "die Welle von Phase 2 läuft weiter")
 	_steps(boss, 30)
-	assert_eq(boss.get_waves().size(), 2)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 2)
 
 
 func test_a_wave_starts_at_the_boss_and_travels_toward_the_player() -> void:
@@ -88,7 +88,7 @@ func test_a_wave_starts_at_the_boss_and_travels_toward_the_player() -> void:
 
 	_steps(boss, 1, player)
 
-	var wave := boss.get_waves()[0]
+	var wave := boss.get_wave_ability().get_waves()[0]
 	assert_almost_eq(wave.origin.x, 900.0, 0.01)
 	assert_almost_eq(wave.origin.y, 506.0, 0.01)
 	assert_almost_eq(wave.travel_angle_rad, 0.0, 0.0001)
@@ -139,7 +139,7 @@ func test_the_box_of_a_wave_is_readable_for_the_overlay() -> void:
 	var boss := _phase_two_boss()
 	_steps(boss, 1, WarlockBossFixture.player_at(Vector2(1500.0, 506.0)))
 
-	var box := boss.get_wave_box(boss.get_waves()[0])
+	var box := boss.get_wave_ability().get_box_of(boss.get_wave_ability().get_waves()[0])
 
 	# Nach 100 ms: Mitte bei 900 + 22,5, Länge 60 + 540 * 0,04 = 81,6 (halbe 40,8), halbe Dicke 4,5.
 	assert_almost_eq(box.center.x, 922.5, 0.01)

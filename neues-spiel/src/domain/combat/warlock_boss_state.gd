@@ -96,39 +96,22 @@ func heal_on_player_miss(miss_count: int) -> void:
 	heal(heal_per_miss * miss_count)
 
 
-## Wie lange es bis zum nächsten Geschoss dauert, in Millisekunden.
-func get_ms_until_next_bolt() -> float:
-	return _bolts.get_ms_until_next_bolt()
+## Das Geschoss als Fähigkeit: Die Szene liest daraus die Geschosse in der Luft und die Zeit bis zum
+## nächsten (nur lesen; den Takt führt allein `advance`).
+func get_bolt_ability() -> WarlockBoltAbility:
+	return _bolts
 
 
-## Die Geschosse in der Luft (eine Kopie).
-func get_bolts() -> Array[WarlockBolt]:
-	return _bolts.get_bolts()
+## Die Welle als Fähigkeit: Wellen unterwegs und ihre Rechtecke; nur ab Phase 2 gibt es welche (nur
+## lesen).
+func get_wave_ability() -> WarlockWaveAbility:
+	return _waves
 
 
-## Die Wellen unterwegs (eine Kopie); nur ab Phase 2 gibt es welche.
-func get_waves() -> Array[WarlockWave]:
-	return _waves.get_waves()
-
-
-## Das Rechteck einer Welle jetzt (Kollision und Debug-Overlay benutzen dieselbe Form).
-func get_wave_box(wave: WarlockWave) -> ObbShape:
-	return _waves.get_box_of(wave)
-
-
-## Die Feuersäulen in Warnung oder Schaden (eine Kopie); nur ab Phase 3 gibt es welche.
-func get_pillar_zones() -> Array[HazardZone]:
-	return _pillars.get_zones()
-
-
-## Die Säulen, die gerade ausklingen (eine Kopie).
-func get_pillar_fade_outs() -> Array[WarlockPillarFadeOut]:
-	return _pillars.get_fade_outs()
-
-
-## Die Hitbox einer Säule jetzt (Kollision und Debug-Overlay benutzen dieselbe Form).
-func get_pillar_ellipse(zone: HazardZone) -> EllipseShape:
-	return _pillars.get_ellipse_of(zone)
+## Die Feuersäulen als Fähigkeit: Säulen in Warnung oder Schaden, Ausklingen und ihre Ellipsen; nur
+## ab Phase 3 gibt es welche (nur lesen).
+func get_pillar_ability() -> WarlockPillarAbility:
+	return _pillars
 
 
 ## Die Geschwindigkeit der Bewegung in Einheiten pro Sekunde.

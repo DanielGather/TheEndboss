@@ -38,13 +38,13 @@ func _steps(boss: WarlockBossState, count: int, player: CircleHitbox = null) -> 
 func test_there_are_no_pillars_in_phase_one_or_two() -> void:
 	var boss := WarlockBossFixture.build(_gameplay())
 	_steps(boss, 20)
-	assert_eq(boss.get_pillar_zones().size(), 0, "Phase 1")
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 0, "Phase 1")
 
 	boss.take_damage(30.0)
 	_steps(boss, 20)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)
-	assert_eq(boss.get_pillar_zones().size(), 0, "Phase 2")
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 0, "Phase 2")
 
 
 func test_the_first_pillar_comes_in_the_step_that_enters_phase_three() -> void:
@@ -53,7 +53,7 @@ func test_the_first_pillar_comes_in_the_step_that_enters_phase_three() -> void:
 	_steps(boss, 1)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 
 func test_pillars_come_when_the_boss_skips_straight_to_phase_three() -> void:
@@ -62,20 +62,20 @@ func test_pillars_come_when_the_boss_skips_straight_to_phase_three() -> void:
 
 	_steps(boss, 1)
 
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 
 func test_more_pillars_follow_every_quarter_second_up_to_the_limit() -> void:
 	# Takt 0,25 s: Die zweite kommt im 4. Schritt (Zähler 250, 150, 50, -50), Obergrenze 10.
 	var boss := _phase_three_boss()
 	_steps(boss, 3)
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_pillar_zones().size(), 2)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 2)
 
 	_steps(boss, 60)
-	assert_eq(boss.get_pillar_zones().size(), 10)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 10)
 
 
 func test_a_pillar_is_placed_with_the_rolls_after_the_target_of_the_boss() -> void:
@@ -90,7 +90,7 @@ func test_a_pillar_is_placed_with_the_rolls_after_the_target_of_the_boss() -> vo
 
 	_steps(boss, 1)
 
-	var zone := boss.get_pillar_zones()[0]
+	var zone := boss.get_pillar_ability().get_zones()[0]
 	assert_almost_eq(zone.position.x, expected_x, 0.01)
 	assert_almost_eq(zone.position.y, expected_y, 0.01)
 
@@ -124,7 +124,7 @@ func test_the_pillar_count_comes_from_the_config() -> void:
 
 	_steps(boss, 40)
 
-	assert_eq(boss.get_pillar_zones().size(), 3)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 3)
 
 
 func test_an_ended_pillar_leaves_a_fade_out_the_boss_can_show() -> void:
@@ -140,16 +140,16 @@ func test_an_ended_pillar_leaves_a_fade_out_the_boss_can_show() -> void:
 	for step in 4:
 		WarlockBossFixture.step(boss, 50.0)
 
-	assert_eq(boss.get_pillar_zones().size(), 0)
-	assert_eq(boss.get_pillar_fade_outs().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 0)
+	assert_eq(boss.get_pillar_ability().get_fade_outs().size(), 1)
 
 
 func test_the_ellipse_of_a_pillar_is_readable_for_the_overlay() -> void:
 	var boss := _phase_three_boss()
 	_steps(boss, 1)
-	var zone := boss.get_pillar_zones()[0]
+	var zone := boss.get_pillar_ability().get_zones()[0]
 
-	var ellipse := boss.get_pillar_ellipse(zone)
+	var ellipse := boss.get_pillar_ability().get_ellipse_of(zone)
 
 	assert_eq(ellipse.center, zone.position)
 	assert_eq(ellipse.radius_x, 42.0)

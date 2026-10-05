@@ -143,7 +143,7 @@ func test_the_boss_does_not_telegraph_while_the_next_shot_is_far() -> void:
 		WarlockBossFixture.step(boss, 100.0)
 
 	assert_false(boss.is_telegraphing())
-	assert_eq(boss.get_ms_until_next_bolt(), 500.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 500.0)
 
 
 func test_the_boss_telegraphs_when_the_next_shot_is_due_within_half_a_second() -> void:
@@ -152,10 +152,10 @@ func test_the_boss_telegraphs_when_the_next_shot_is_due_within_half_a_second() -
 	var boss := _shooting_boss()
 	for step in 4:
 		WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_ms_until_next_bolt(), 600.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 600.0)
 	WarlockBossFixture.step(boss, 100.0)
 	assert_false(boss.is_telegraphing(), "mit 600 ms Rest fährt er noch")
-	assert_eq(boss.get_ms_until_next_bolt(), 500.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 500.0)
 
 	WarlockBossFixture.step(boss, 100.0)
 
@@ -199,7 +199,7 @@ func test_the_boss_is_still_telegraphing_in_the_step_that_shoots() -> void:
 		WarlockBossFixture.step(boss, 100.0)
 
 	assert_true(boss.is_telegraphing())
-	assert_eq(boss.get_bolts().size(), 1)
+	assert_eq(boss.get_bolt_ability().get_bolts().size(), 1)
 
 
 func test_the_boss_wanders_again_in_the_step_after_the_shot() -> void:
@@ -209,7 +209,7 @@ func test_the_boss_wanders_again_in_the_step_after_the_shot() -> void:
 		WarlockBossFixture.step(boss, 100.0)
 
 	assert_false(boss.is_telegraphing(), "der Schuss hat den Zähler zurückgesetzt")
-	assert_eq(boss.get_ms_until_next_bolt(), 900.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 900.0)
 
 
 func test_the_telegraph_time_comes_from_the_config() -> void:
@@ -219,12 +219,12 @@ func test_the_telegraph_time_comes_from_the_config() -> void:
 	var boss := WarlockBossFixture.build(gameplay)
 	for step in 6:
 		WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_ms_until_next_bolt(), 400.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 400.0)
 	assert_false(boss.is_telegraphing())
 
 	WarlockBossFixture.step(boss, 100.0)
 	WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_ms_until_next_bolt(), 200.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 200.0)
 	assert_false(boss.is_telegraphing(), "vor dem Schritt standen noch 300 ms")
 
 	WarlockBossFixture.step(boss, 100.0)
@@ -245,7 +245,7 @@ func test_a_bolt_starts_at_the_position_the_boss_has_after_moving() -> void:
 
 	WarlockBossFixture.step(boss, 1000.0, player)
 
-	var bolt := boss.get_bolts()[0]
+	var bolt := boss.get_bolt_ability().get_bolts()[0]
 	var start_of_bolt := bolt.position - bolt.velocity * 1.0
 	assert_almost_eq(start_of_bolt.x, boss.get_position().x, 0.01)
 	assert_almost_eq(start_of_bolt.y, boss.get_position().y, 0.01)

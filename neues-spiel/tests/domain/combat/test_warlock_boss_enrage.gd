@@ -112,11 +112,15 @@ func test_in_phase_three_the_next_bolt_comes_after_half_the_interval() -> void:
 	# Takt 1 s: Der erste Abstand bleibt 1000 ms, nach dem ersten Schuss (10. Schritt) ist der
 	# nächste 1000 / 2 = 500 ms.
 	var boss := _prepared_boss(75.0)
-	assert_eq(boss.get_ms_until_next_bolt(), 1000.0, "der erste Abstand gilt unverändert")
+	assert_eq(
+		boss.get_bolt_ability().get_ms_until_next_bolt(),
+		1000.0,
+		"der erste Abstand gilt unverändert"
+	)
 
 	_steps(boss, 10)
 
-	assert_eq(boss.get_ms_until_next_bolt(), 500.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 500.0)
 
 
 func test_before_phase_three_the_bolt_interval_is_not_shortened() -> void:
@@ -124,7 +128,7 @@ func test_before_phase_three_the_bolt_interval_is_not_shortened() -> void:
 
 	_steps(boss, 10)
 
-	assert_eq(boss.get_ms_until_next_bolt(), 1000.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 1000.0)
 
 
 func test_the_ability_factor_comes_from_the_config_for_bolts() -> void:
@@ -134,7 +138,7 @@ func test_the_ability_factor_comes_from_the_config_for_bolts() -> void:
 
 	_steps(boss, 10)
 
-	assert_eq(boss.get_ms_until_next_bolt(), 250.0)
+	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 250.0)
 
 
 # --- Welle ---
@@ -144,24 +148,24 @@ func test_in_phase_three_the_waves_come_every_one_and_a_half_seconds() -> void:
 	# Die Welle des Vorbereitens (Phase 3, Schritt 0 ms) setzt den Takt auf 3000 / 2 = 1500 ms: 14
 	# Schritte lassen noch 100, der 15. löst die zweite Welle aus.
 	var boss := _prepared_boss(75.0)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 	_steps(boss, 14)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_waves().size(), 2)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 2)
 
 
 func test_in_phase_two_the_waves_come_every_three_seconds() -> void:
 	var boss := _prepared_boss(50.0)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 	_steps(boss, 29)
-	assert_eq(boss.get_waves().size(), 1)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_waves().size(), 2)
+	assert_eq(boss.get_wave_ability().get_waves().size(), 2)
 
 
 # --- Säulen ---
@@ -172,13 +176,13 @@ func test_in_phase_three_the_pillars_come_every_125_ms() -> void:
 	# Schritt zu 100 ms lässt 25, der zweite löst die nächste Säule aus (ohne Wut erst der dritte:
 	# 250, 150, 50, -50).
 	var boss := _prepared_boss(75.0)
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_pillar_zones().size(), 2)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 2)
 
 
 func test_the_ability_factor_comes_from_the_config_for_pillars() -> void:
@@ -188,7 +192,7 @@ func test_the_ability_factor_comes_from_the_config_for_pillars() -> void:
 	var boss := _prepared_boss(75.0, gameplay)
 
 	_steps(boss, 2)
-	assert_eq(boss.get_pillar_zones().size(), 1)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 1)
 
 	_steps(boss, 1)
-	assert_eq(boss.get_pillar_zones().size(), 2)
+	assert_eq(boss.get_pillar_ability().get_zones().size(), 2)
