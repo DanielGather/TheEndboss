@@ -21,6 +21,7 @@ var _mover: BossMoverState
 var _bolts: WarlockBoltAbility
 var _waves: WarlockWaveAbility
 var _pillars: WarlockPillarAbility
+var _animation: WarlockAnimation = WarlockAnimation.new()
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). Der Generator
@@ -74,9 +75,12 @@ func get_hitbox() -> CircleHitbox:
 	return WarlockShapes.get_boss_hitbox(_mover.position, _visual)
 
 
-## Schaden am Boss (`takeDamage`): Das Leben sinkt höchstens bis 0.
+## Schaden am Boss (`takeDamage`): Das Leben sinkt höchstens bis 0, und der Boss reagiert (die
+## Treffer-Reaktion, außer er zaubert gerade oder die letzte war vor weniger als
+## `hurt_cooldown_ms`).
 func take_damage(amount: float) -> void:
 	_hp = maxf(0.0, _hp - amount)
+	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
 ## Heilt den Boss (`heal`), höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.
@@ -114,6 +118,17 @@ func get_pillar_ability() -> WarlockPillarAbility:
 	return _pillars
 
 
+## Die Animationszustände und der Blick: Die Szene liest daraus Zustand, Blickrichtung und den
+## Neustart des Bildes (`consume_restart`); alles andere führt allein `advance`.
+func get_animation() -> WarlockAnimation:
+	return _animation
+
+
+## Hält der Boss das erste Laufbild (PRD: im Stand kein Idle)? Ja, wenn er läuft, aber stillsteht.
+func is_holding_first_frame() -> bool:
+	return _animation.is_holding_first_frame(_mover.velocity, _visual.stationary_speed_threshold)
+
+
 ## Die Geschwindigkeit der Bewegung in Einheiten pro Sekunde.
 func get_velocity() -> Vector2:
 	return _mover.velocity
@@ -129,28 +144,52 @@ func is_telegraphing() -> bool:
 ## wendet der Aufrufer an.
 ##
 ## Reihenfolge wie in der Referenz: erst die Bewegung (mit Telegraph), dann der Phasenwechsel, dann
-## die Fähigkeiten; sie starten auf der Position, die der Boss nach der Bewegung hat.
+## die Uhr der Animationszustände, dann die Fähigkeiten (sie starten auf der Position, die der Boss
+## nach der Bewegung hat, und lösen den Zauber aus), zuletzt der Blick.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	_move(delta_ms, player, arena_size, rng)
 	_advance_phase()
+	_animation.advance(delta_ms, _visual.get_cast_duration_ms(), _visual.get_hurt_duration_ms())
 
-	var interval_divisor := _get_ability_interval_divisor()
-	var damage_to_player := 0.0
-	var bolt_tick := _bolts.advance(
-		delta_ms, _mover.position, player, arena_size, interval_divisor, rng
+	var damage_to_player := _advance_abilities(delta_ms, player, arena_size, rng)
+	_animation.resolve_facing(
+		_mover.position,
+		player.center,
+		_mover.velocity.x,
+		_visual.facing,
+		_visual.stationary_speed_threshold
 	)
-	damage_to_player += bolt_tick.damage_to_player
-	if _phase >= BossPhase.Phase.TWO:
-		var wave_tick := _waves.advance(
-			delta_ms, _mover.position, player, arena_size, interval_divisor
-		)
-		damage_to_player += wave_tick.damage_to_player
-	if _phase >= BossPhase.Phase.THREE:
-		var pillar_tick := _pillars.advance(delta_ms, player, arena_size, interval_divisor, rng)
-		damage_to_player += pillar_tick.damage_to_player
 	return damage_to_player
+
+
+## Die Fähigkeiten dieser Phase: das Geschoss immer, die Welle ab Phase 2, die Säulen ab Phase 3.
+## Gibt ihren Schaden an der Figur zurück.
+func _advance_abilities(
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
+) -> float:
+	var interval_divisor := _get_ability_interval_divisor()
+	var damage_to_player := _collect(
+		_bolts.advance(delta_ms, _mover.position, player, arena_size, interval_divisor, rng)
+	)
+	if _phase >= BossPhase.Phase.TWO:
+		damage_to_player += _collect(
+			_waves.advance(delta_ms, _mover.position, player, arena_size, interval_divisor)
+		)
+	if _phase >= BossPhase.Phase.THREE:
+		damage_to_player += _collect(
+			_pillars.advance(delta_ms, player, arena_size, interval_divisor, rng)
+		)
+	return damage_to_player
+
+
+## Ein Geschoss oder eine Welle löst den Zauber aus (`triggerCast` in `spawnFrostbolt` und
+## `spawnWaterWave`); die Säulen tun es nicht. Gibt den Schaden zurück.
+func _collect(tick: WarlockAbilityTick) -> float:
+	if tick.did_cast:
+		_animation.trigger_cast()
+	return tick.damage_to_player
 
 
 ## Die Wut, Teil 1 (`enrageAbilitySpeedMultiplier`): ab Phase 3 teilt dieser Faktor alle Abstände
@@ -193,5 +232,11 @@ func _move(
 
 ## Wechselt die Phase, wenn das Leben die nächste Schwelle erreicht hat (`advancePhase`): einseitig,
 ## die höchste erreichte Phase zählt, ein großer Treffer darf Phasen überspringen.
+##
+## Der Eintritt in Phase 3 löst einmal einen Zauber aus (der einmalige Einleitungs-Cast: Die
+## einzelnen Säulen lösen ihn danach nicht mehr aus).
 func _advance_phase() -> void:
+	var phase_before := _phase
 	_phase = BossPhase.advance(_phase, get_hp_fraction(), _gameplay.get_phase_thresholds())
+	if _phase != phase_before and _phase == BossPhase.Phase.THREE:
+		_animation.trigger_cast()
