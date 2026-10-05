@@ -1,26 +1,57 @@
 class_name BossArena
 extends FullscreenFeature
-## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7a: Boden, Spielfigur
-## und Bildeinpassung. Die Arena rechnet in den festen Einheiten der `ArenaConfig` (1800 x 1013);
-## eine `Camera2D` passt sie ins Fenster ein (Beschluss 12, Ersatz für `computeArenaViewport`),
-## was nicht 16:9 passt, füllt die Randfarbe der Config. Boss, Angriffe und Kampfablauf kommen in
-## 7b bis 7d.
+## Die Boss-Arena (`BossArenaScreen.tsx` und `BossGame.ts` in TheIdle), Phase 7b: Boden, Spielfigur,
+## Bildeinpassung und die Angriffe der Spielfigur. Die Arena rechnet in den festen Einheiten der
+## `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster ein (Beschluss 12, Ersatz für
+## `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe der Config. Boss und
+## Kampfablauf kommen in 7c und 7d.
 ##
 ## Sie ist ein Echtzeit-Lauf: `run_frame` liest die Eingabe (`Input.get_vector` auf den Actions
-## `move_*`), deckelt das Delta auf `max_frame_delta_ms` der `GameConfig` (Beschluss 24) und lässt
-## die Figur einen Schritt gehen. Die Geschwindigkeit ist `get_final_stats().move_speed` (Regel 9);
-## die Arena liest sie neu, wenn `GameState.stats_changed` kommt, statt einen Wert festzuhalten.
+## `move_*`, `Input.is_action_pressed` auf `fire`, `get_global_mouse_position()` als Zielpunkt),
+## deckelt das Delta auf `max_frame_delta_ms` der `GameConfig` (Beschluss 24) und lässt die Figur
+## einen Schritt gehen. Alle Zahlen der Fähigkeiten kommen aus den Endwerten (Regel 9): Tempo aus
+## `move_speed`, Schaden aus `attack_damage`, Krit aus `crit_chance` und `crit_damage`,
+## Abklingzeit aus `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed`
+## kommt, statt Werte festzuhalten.
+##
+## Der Feuerball: `fire` gehalten ist Dauerfeuer in Richtung der Mausposition. Der Befehl startet
+## die Abklingzeit und die Cast-Animation; die Figur gibt den Feuerball an der Stabspitze frei, er
+## fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe (`FireballWeapon`) meldet Treffer
+## und Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
+## Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den Mauszeiger.
+##
+## Im Debug-Build steht ein Übungsziel in der Arena (`PracticeTarget`), an dem sich die Angriffe
+## ohne Boss prüfen lassen; im Release-Build gibt es es nicht.
 ## Esc (Action `ui_cancel`) meldet `exit_requested`, ein Pausenmenü kommt in Phase 10. Das Overlay
-## mit Hitbox, Körpermitte und Mündungspunkt schaltet `debug_toggle` um, nur im Debug-Build.
+## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
+## `debug_toggle` um, nur im Debug-Build.
 
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
+## Die Szene einer Schadenszahl.
+@export var damage_number_scene: PackedScene
+## Die Szene des Übungsziels (nur im Debug-Build).
+@export var practice_target_scene: PackedScene
+## Die Szene der Anzeige des Übungsziels (nur im Debug-Build).
+@export var practice_readout_scene: PackedScene
+
+## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
+## Einhängen, um den Release-Build nachzustellen.
+var is_debug_build: bool = OS.is_debug_build()
 
 ## Das Tempo der Figur in Einheiten pro Sekunde, aus den Endwerten.
 var _move_speed: float = 0.0
+## Schaden, Krit und Abklingzeit des Feuerballs, aus den Endwerten.
+var _fireball_stats: FireballCombatStats = null
+## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
+var _damage_dealt: float = 0.0
+var _practice_target: PracticeTarget = null
 
 @onready var _camera: Camera2D = %Camera
 @onready var _player: PlayerCharacter = %Player
+@onready var _weapon: FireballWeapon = %Fireballs
+@onready var _aim_cursor: AimCursor = %AimCursor
+@onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 
@@ -33,8 +64,11 @@ func _ready() -> void:
 	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
 	apply_debug_availability()
-	_refresh_move_speed()
-	GameState.stats_changed.connect(_refresh_move_speed)
+	_refresh_stats()
+	GameState.stats_changed.connect(_refresh_stats)
+	_weapon.hit_registered.connect(_on_fireball_hit)
+	_weapon.fireball_missed.connect(_on_fireball_missed)
+	_install_practice_target()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -55,13 +89,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_debug()
 
 
-## Ein Frame: Eingabe lesen, Delta deckeln, die Figur einen Schritt gehen lassen. `raw_delta_s` ist
-## das Delta der Engine in Sekunden.
+## Ein Frame mit der Mausposition der Arena als Zielpunkt: Die Kamera rechnet das Fenster in
+## Arena-Einheiten zurück. `raw_delta_s` ist das Delta der Engine in Sekunden.
 func run_frame(raw_delta_s: float) -> void:
+	run_frame_with_aim(raw_delta_s, get_global_mouse_position())
+
+
+## Ein Frame mit diesem Zielpunkt (Arena-Einheiten): Eingabe lesen, Delta deckeln, die Figur einen
+## Schritt gehen lassen, die Feuerbälle fliegen lassen, bei gehaltener Action `fire` feuern. Die
+## Reihenfolge ist die der Referenz (`BossGame.update`): erst bewegen und fliegen, dann feuern, so
+## fliegt ein neuer Feuerball erst im nächsten Frame.
+func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	var max_frame_delta_ms := GameState.game_content.game_config.max_frame_delta_ms
 	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
 	var movement_input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	_player.advance(delta_ms, movement_input, _move_speed, arena_config.get_size())
+	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
+	if Input.is_action_pressed(&"fire"):
+		_try_fire_at(aim_point)
+	_update_aim_cursor(aim_point)
 
 
 ## Passt die Arena in eine Fläche dieser Größe ein: Die Kamera sitzt in der Mitte der Arena, ihr
@@ -70,22 +116,96 @@ func fit_camera_to(view_size: Vector2) -> void:
 	_camera.zoom = Vector2.ONE * ArenaGeometry.compute_fit_zoom(view_size, arena_config.get_size())
 
 
-## Schaltet das Debug-Overlay um. Im Release-Build tut es nichts (Regel 10).
-func toggle_debug(is_debug_build: bool = OS.is_debug_build()) -> void:
-	if not is_debug_build:
+## Schaltet das Debug-Overlay um (Hitbox, Körpermitte und Mündungspunkt der Figur, Trefferkreise der
+## Feuerbälle). Im Release-Build tut es nichts (Regel 10).
+func toggle_debug(is_debug: bool = OS.is_debug_build()) -> void:
+	if not is_debug:
 		return
-	_player.set_debug_visible(not _player.is_debug_visible())
+	var should_show := not _player.is_debug_visible()
+	_player.set_debug_visible(should_show)
+	_weapon.set_debug_visible(should_show)
 
 
 ## Im Release-Build ist das Overlay aus, auch wenn die Config es einschaltet.
-func apply_debug_availability(is_debug_build: bool = OS.is_debug_build()) -> void:
-	if not is_debug_build:
+func apply_debug_availability(is_debug: bool = OS.is_debug_build()) -> void:
+	if not is_debug:
 		_player.set_debug_visible(false)
+		_weapon.set_debug_visible(false)
 
 
-## Das Tempo steht in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt.
-func _refresh_move_speed() -> void:
-	_move_speed = GameState.get_final_stats().move_speed.total
+## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf (dieselbe Zahl wie
+## `account_stats.total_damage_dealt`, wenn der Kampf-Lauf sie bucht, und die Zahl, aus der der
+## Lebensraub rechnet).
+func get_damage_dealt() -> float:
+	return _damage_dealt
+
+
+## Das Übungsziel (nur im Debug-Build, sonst `null`).
+func get_practice_target() -> PracticeTarget:
+	return _practice_target
+
+
+## Alle Zahlen der Fähigkeiten stehen in den Endwerte (Regel 9): Ausrüstung im aktiven Raster zählt.
+func _refresh_stats() -> void:
+	var final_stats := GameState.get_final_stats()
+	_move_speed = final_stats.move_speed.total
+	_fireball_stats = FireballCombatStats.from_final_stats(final_stats)
+
+
+## Der Schussbefehl: Die Abklingzeit startet sofort, die Cast-Animation gibt den Feuerball frei.
+## Der Zielpunkt gilt wie beim Klick, die Stabspitze wie beim Abschuss.
+func _try_fire_at(aim_point: Vector2) -> void:
+	if not _weapon.can_throw():
+		return
+	_weapon.start_cooldown(_fireball_stats.cooldown_reduction)
+	_player.play_cast(aim_point.x - _player.position.x, func() -> void: _launch_fireball(aim_point))
+
+
+## Der Feuerball startet an der Stabspitze und fliegt von dort GERADE auf den Zielpunkt (nicht
+## parallel zur Linie Körpermitte-Ziel).
+func _launch_fireball(aim_point: Vector2) -> void:
+	var muzzle := _player.get_muzzle_position()
+	var direction_rad := Aim.launch_angle_rad(_player.position, muzzle, aim_point)
+	_weapon.launch(muzzle, direction_rad, _fireball_stats)
+
+
+## Fadenkreuz auf den Zielpunkt, höchstens am Rand der Arena (die Linie beginnt trotzdem an der
+## echten Figur); weiß, wenn der Feuerball bereit ist.
+func _update_aim_cursor(aim_point: Vector2) -> void:
+	var crosshair_position := aim_point.clamp(Vector2.ZERO, arena_config.get_size())
+	_aim_cursor.show_aim(_player.position, crosshair_position, _weapon.can_throw())
+
+
+func _get_target_hitbox() -> CircleHitbox:
+	if _practice_target == null:
+		return null
+	return _practice_target.get_hitbox()
+
+
+## Das Übungsziel steht zwischen Boden und Spielfigur; nur im Debug-Build.
+func _install_practice_target() -> void:
+	if not is_debug_build:
+		return
+	_practice_target = practice_target_scene.instantiate() as PracticeTarget
+	var world := _floor.get_parent()
+	world.add_child(_practice_target)
+	world.move_child(_practice_target, _floor.get_index() + 1)
+
+
+## Ein Treffer: Der verursachte Schaden zählt voll (auch der Überlauf), das Ziel nimmt den Wurf, die
+## Schadenszahl erscheint an der Einschlagstelle.
+func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
+	_damage_dealt += damage_roll.damage
+	if _practice_target != null:
+		_practice_target.take_hit(damage_roll)
+	var number := damage_number_scene.instantiate() as DamageNumber
+	number.show_hit(hit_position, damage_roll)
+	_damage_numbers.add_child(number)
+
+
+func _on_fireball_missed(_impact_position: Vector2) -> void:
+	if _practice_target != null:
+		_practice_target.register_miss()
 
 
 func _on_viewport_size_changed() -> void:
