@@ -3,8 +3,9 @@ extends GutTest
 # Portiert aus WizardSprite.ts (`getHitbox`, `getMuzzlePosition`, `footY`, TheIdle,
 # features/player/); die Referenz hat dazu keinen Test, alle Tests sind neu, Werte von Hand
 # gerechnet. Die Hitbox ist nur ein Kreis aus Daten (`CircleHitbox`): Wer getroffen wird,
-# entscheidet die Domain, nicht die Szene (Regel 10). Mit den Werten der Referenz (`WizardSpriteConfig`-Standard): Skalierung 3,
-# Hitbox-Radius 6 (= 18), Mündungspunkt (24, 3) (= (72, 9)), Fußversatz 9 (= 27).
+# entscheidet die Domain, nicht die Szene (Regel 10). Mit den Werten der Referenz
+# (`WizardSpriteConfig`-Standard): Skalierung 3, Hitbox-Radius 6 gibt 18, Mündungspunkt
+# (24, 3) gibt (72, 9), Fußversatz 9 gibt 27.
 
 const POSITION: Vector2 = Vector2(100.0, 200.0)
 
