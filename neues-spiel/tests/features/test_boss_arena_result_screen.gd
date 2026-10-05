@@ -10,8 +10,6 @@ extends ArenaEncounterTestCase
 # Seed 3 (von Hand mit `BossLoot.roll_boss_loot_offer` gelesen): erster Wurf Handschuhe (4 Zellen),
 # zweiter Stiefel (2 Zellen). Beide passen nicht in die eine freie Zelle des vollen Lagers.
 
-const SCREEN_CONFIG_PATH: String = "res://src/config/boss_encounter_ui_config.tres"
-
 # Der Ergebnis-Bildschirm
 
 
