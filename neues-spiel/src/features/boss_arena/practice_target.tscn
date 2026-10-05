@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://3amsj6e3sb26"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/practice_target.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/practice_target_config.tres" id="2_config"]
+
+[node name="PracticeTarget" type="Node2D"]
+script = ExtResource("1_script")
+config = ExtResource("2_config")

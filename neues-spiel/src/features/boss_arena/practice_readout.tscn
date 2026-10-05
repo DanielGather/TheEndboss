@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://r75qmwodfcef"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/practice_readout.gd" id="1_script"]
+
+[node name="PracticeReadout" type="CanvasLayer"]
+layer = 1
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Panel" type="PanelContainer" parent="Margin"]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HintPanel"
+
+[node name="Report" type="Label" parent="Margin/Panel"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
