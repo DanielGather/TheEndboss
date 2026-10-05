@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="WizardSpriteConfig" format=3 uid="uid://chn182setshtf"]
+
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_uoy06"]
+[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Cast.png" id="2_mcqds"]
+[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Death.png" id="3_gcol8"]
+[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Idle.png" id="4_hpkrh"]
+[ext_resource type="Script" path="res://src/config/wizard_sprite_config.gd" id="5_ve0ab"]
+[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Walk.png" id="6_qd1nn"]
+
+[sub_resource type="Resource" id="Resource_a5ahw"]
+script = ExtResource("1_uoy06")
+sheet = ExtResource("2_mcqds")
+frames = Array[int]([5, 6, 7, 8, 9])
+fps = 16.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_5dnu7"]
+script = ExtResource("1_uoy06")
+sheet = ExtResource("3_gcol8")
+frames = Array[int]([1, 2, 3, 4])
+fps = 8.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_vuo8j"]
+script = ExtResource("1_uoy06")
+sheet = ExtResource("4_hpkrh")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_ryixr"]
+script = ExtResource("1_uoy06")
+sheet = ExtResource("6_qd1nn")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[resource]
+script = ExtResource("5_ve0ab")
+idle = SubResource("Resource_vuo8j")
+walk = SubResource("Resource_ryixr")
+cast = SubResource("Resource_a5ahw")
+death = SubResource("Resource_5dnu7")
