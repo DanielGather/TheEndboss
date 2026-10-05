@@ -169,6 +169,31 @@ func test_a_debug_build_leaves_the_markers_as_they_are() -> void:
 	assert_true(player.is_debug_visible())
 
 
+func test_a_release_arena_ignores_the_debug_toggle_action() -> void:
+	# Ein Flag für alles Debug (`is_debug_build`): Auch die Action tut dann nichts, obwohl der Test
+	# selbst in einem Debug-Build läuft.
+	var release_arena := BossArenaScene.instantiate() as BossArena
+	release_arena.is_debug_build = false
+	add_child_autofree(release_arena)
+
+	release_arena._unhandled_input(_action_event(&"debug_toggle"))
+
+	assert_false((release_arena.get_node("%Player") as PlayerCharacter).is_debug_visible())
+	assert_false((release_arena.get_node("%Fireballs") as FireballWeapon).is_debug_visible())
+
+
+func test_a_release_arena_starts_with_the_overlays_off_even_if_the_config_shows_them() -> void:
+	var release_arena := BossArenaScene.instantiate() as BossArena
+	release_arena.is_debug_build = false
+	var player := release_arena.get_node("%Player") as PlayerCharacter
+	var shown_config := player.config.duplicate() as WizardSpriteConfig
+	shown_config.debug_show_hitboxes = true
+	player.config = shown_config
+	add_child_autofree(release_arena)
+
+	assert_false(player.is_debug_visible())
+
+
 func test_the_debug_toggle_action_switches_the_markers() -> void:
 	if not OS.is_debug_build():
 		pending("Der Schalter wirkt nur im Debug-Build.")

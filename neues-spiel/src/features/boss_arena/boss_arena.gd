@@ -174,7 +174,7 @@ func fit_camera_to(view_size: Vector2) -> void:
 
 ## Schaltet das Debug-Overlay um (Hitbox, Körpermitte und Mündungspunkt der Figur, Trefferkreise der
 ## Feuerbälle). Im Release-Build tut es nichts (Regel 10).
-func toggle_debug(is_debug: bool = OS.is_debug_build()) -> void:
+func toggle_debug(is_debug: bool = is_debug_build) -> void:
 	if not is_debug:
 		return
 	var should_show := not _player.is_debug_visible()
@@ -183,7 +183,7 @@ func toggle_debug(is_debug: bool = OS.is_debug_build()) -> void:
 
 
 ## Im Release-Build ist das Overlay aus, auch wenn die Config es einschaltet.
-func apply_debug_availability(is_debug: bool = OS.is_debug_build()) -> void:
+func apply_debug_availability(is_debug: bool = is_debug_build) -> void:
 	if not is_debug:
 		_player.set_debug_visible(false)
 		_weapon.set_debug_visible(false)
