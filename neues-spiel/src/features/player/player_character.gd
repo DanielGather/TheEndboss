@@ -121,6 +121,16 @@ func get_animation_name() -> StringName:
 	return _sprite.animation
 
 
+## Die Deckkraft der Figur (`WizardSprite.alpha`): Blink blendet sie während der Unverwundbarkeit
+## ab (Flackern). Sie wirkt nur auf das Bild, nicht auf das Debug-Overlay.
+func set_figure_alpha(alpha: float) -> void:
+	_sprite.modulate.a = alpha
+
+
+func get_figure_alpha() -> float:
+	return _sprite.modulate.a
+
+
 ## Zeigt Hitbox, Körpermitte und Mündungspunkt (Action `debug_toggle`, nur im Debug-Build).
 func set_debug_visible(should_show: bool) -> void:
 	_debug_overlay.visible = should_show

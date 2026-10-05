@@ -99,6 +99,29 @@ func test_the_muzzle_is_at_the_staff_and_mirrors_with_the_facing() -> void:
 	assert_eq(_player.get_muzzle_position(), Vector2(228.0, 409.0))
 
 
+func test_the_figure_is_fully_visible_by_default() -> void:
+	assert_eq(_player.get_figure_alpha(), 1.0)
+	assert_eq(_sprite().modulate.a, 1.0)
+
+
+func test_the_alpha_of_the_figure_dims_the_sprite() -> void:
+	# Blink: Während der Unverwundbarkeit flackert die Figur (abgeblendet auf 0,4).
+	_player.set_figure_alpha(0.4)
+
+	# Die Deckkraft eines `Color` ist ein 32-Bit-Wert (0,4 wird 0,4000000059).
+	assert_almost_eq(_player.get_figure_alpha(), 0.4, 0.0001)
+	assert_almost_eq(_sprite().modulate.a, 0.4, 0.0001)
+
+
+func test_the_alpha_dims_only_the_sprite_not_the_debug_markers() -> void:
+	var overlay := _player.get_node("%DebugOverlay") as PlayerDebugOverlay
+
+	_player.set_figure_alpha(0.4)
+
+	assert_eq(overlay.modulate.a, 1.0)
+	assert_eq(_player.modulate.a, 1.0)
+
+
 func test_the_feet_are_below_the_body_center() -> void:
 	_player.place_at(Vector2(300.0, 400.0))
 

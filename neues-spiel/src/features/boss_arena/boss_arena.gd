@@ -20,6 +20,11 @@ extends FullscreenFeature
 ## und Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
 ## Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den Mauszeiger.
 ##
+## Blink (`BlinkAbility`): Die Action `blink` (Leertaste) springt in die gehaltene Bewegungsrichtung
+## um die Sprungweite der `BlinkConfig`, begrenzt auf die Arena, startet die Abklingzeit (aus
+## `cooldown_reduction`, derselben Quelle wie beim Feuerball) und macht die Figur kurz unverwundbar;
+## während der Unverwundbarkeit flackert sie. Ohne gehaltene Richtung geschieht nichts.
+##
 ## Das Leben der Spielfigur (`PlayerVitals`): voll mit `max_hp`, geheilt von `hp_regen` (Leben pro
 ## Sekunde, auch im Boss-Kampf, Schalter in der `PlayerCombatConfig`) und `lifesteal` (Anteil des
 ## verursachten Schadens, vor dem Überlauf, also die Zahl von `get_damage_dealt`). Alles aus den
@@ -41,6 +46,8 @@ signal player_hp_changed(hp: float, max_hp: float)
 ## Die Zahlen des Spielers im Kampf, die nicht aus den Charakterwerten kommen (Regeneration an oder
 ## aus, Flackern der Unverwundbarkeit, Kontaktschaden für 7d).
 @export var player_combat_config: PlayerCombatConfig
+## Sprungweite, Basis-Abklingzeit und Unverwundbarkeit von Blink.
+@export var blink_config: BlinkConfig
 ## Die Szene einer Schadenszahl.
 @export var damage_number_scene: PackedScene
 ## Die Szene des Übungsziels (nur im Debug-Build).
@@ -56,6 +63,11 @@ var is_debug_build: bool = OS.is_debug_build()
 var _move_speed: float = 0.0
 ## Schaden, Krit und Abklingzeit des Feuerballs, aus den Endwerten.
 var _fireball_stats: FireballCombatStats = null
+## Die Abklingzeit-Verringerung aus den Endwerten, für Blink (der Feuerball hat sie in
+## `_fireball_stats`).
+var _cooldown_reduction: float = 0.0
+## Blink mit seiner Abklingzeit (entsteht in `_ready` aus der `BlinkConfig`).
+var _blink: BlinkAbility = null
 ## Heilung der Spielfigur: Leben pro Sekunde und Anteil des verursachten Schadens (Endwerte).
 var _hp_regen: float = 0.0
 var _lifesteal: float = 0.0
@@ -82,6 +94,7 @@ func _ready() -> void:
 	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
 	apply_debug_availability()
+	_blink = BlinkAbility.create(blink_config)
 	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
 	_weapon.hit_registered.connect(_on_fireball_hit)
@@ -102,6 +115,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# keinen Viewport mehr.
 		get_viewport().set_input_as_handled()
 		exit_requested.emit()
+	elif event.is_action_pressed(&"blink"):
+		get_viewport().set_input_as_handled()
+		try_blink()
 	elif event.is_action_pressed(&"debug_toggle"):
 		get_viewport().set_input_as_handled()
 		toggle_debug()
@@ -120,13 +136,31 @@ func run_frame(raw_delta_s: float) -> void:
 func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 	var max_frame_delta_ms := GameState.game_content.game_config.max_frame_delta_ms
 	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
-	var movement_input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	_player.advance(delta_ms, movement_input, _move_speed, arena_config.get_size())
+	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
+	_blink.tick(delta_ms)
 	_update_life(delta_ms)
 	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
 	if Input.is_action_pressed(&"fire"):
 		_try_fire_at(aim_point)
 	_update_aim_cursor(aim_point)
+
+
+## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
+## Achse wie die Bewegung, damit Blink nie eine eigene Eingabe braucht). Ohne gehaltene Richtung
+## oder während der Abklingzeit geschieht nichts. Der Sprung setzt die Figur direkt (nicht
+## `place_at`): Die Figur zählt im nächsten Frame als laufend, weil sie sich schnell bewegt hat.
+func try_blink() -> void:
+	var walkable_rect := ArenaGeometry.get_walkable_rect(
+		_player.get_hitbox().radius, arena_config.get_size()
+	)
+	var direction := PlayerMovement.normalize_movement_vector(_read_movement_input())
+	var jump := _blink.use(_player.position, direction, walkable_rect, _cooldown_reduction)
+	if jump == null:
+		return
+	_player.position = jump.target_position
+	# Ein Blink während der Kontakt-Unverwundbarkeit verkürzt sie nicht (`grant_invulnerability`
+	# nimmt das Längere).
+	_vitals.grant_invulnerability(jump.invulnerability_ms)
 
 
 ## Passt die Arena in eine Fläche dieser Größe ein: Die Kamera sitzt in der Mitte der Arena, ihr
@@ -169,6 +203,11 @@ func get_player_vitals() -> PlayerVitals:
 	return _vitals
 
 
+## Blink mit seiner Abklingzeit (die Anzeige liest sie).
+func get_blink() -> BlinkAbility:
+	return _blink
+
+
 ## Alle Zahlen stehen in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt. Ändern sie
 ## sich bei offener Arena (`stats_changed`), gelten die neuen ab dem nächsten Frame; ein höheres
 ## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben darauf.
@@ -176,6 +215,7 @@ func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_move_speed = final_stats.move_speed.total
 	_fireball_stats = FireballCombatStats.from_final_stats(final_stats)
+	_cooldown_reduction = final_stats.cooldown_reduction.total
 	_hp_regen = final_stats.hp_regen.total
 	_lifesteal = final_stats.lifesteal.total
 	if _vitals == null:
@@ -189,13 +229,26 @@ func _refresh_stats() -> void:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
-## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt.
+## Die Bewegungsrichtung der Actions `move_*` (die Eingabe der Figur, auch die Richtung von Blink).
+func _read_movement_input() -> Vector2:
+	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+
+
+## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur
+## flackert, solange sie unverwundbar ist (jeder zweite Abschnitt abgeblendet).
 func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
 	_vitals.tick(delta_ms)
 	_vitals.regenerate(_hp_regen, delta_ms, player_combat_config.hp_regen_enabled_in_boss_fight)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+	var is_flickering_out := _vitals.is_flickering_out(
+		player_combat_config.invulnerability_flicker_period_ms
+	)
+	_player.set_figure_alpha(
+		player_combat_config.invulnerability_flicker_alpha if is_flickering_out else 1.0
+	)
 
 
 ## Der Schussbefehl: Die Abklingzeit startet sofort, die Cast-Animation gibt den Feuerball frei.

@@ -30,12 +30,15 @@ func after_each() -> void:
 
 
 ## Eine Arena mit Fälschung für den Mauszeiger. `is_debug_build` false = wie im Release-Build (kein
-## Übungsziel). Der Generator der Waffe hat den Seed 14 (erster Wurf 0,9965: kein Krit bei den
+## Übungsziel). `blink_override` ersetzt die `BlinkConfig` vor `_ready()` (die Fähigkeit liest sie
+## beim Anlegen). Der Generator der Waffe hat den Seed 14 (erster Wurf 0,9965: kein Krit bei den
 ## 5 % der Basis-Krit-Chance), sonst würfelte `_ready()` ihn zufällig.
-func build_arena(is_debug_build: bool = true) -> BossArena:
+func build_arena(is_debug_build: bool = true, blink_override: BlinkConfig = null) -> BossArena:
 	fake_cursor = FakeCursorAdapter.new()
 	var arena := BossArenaScene.instantiate() as BossArena
 	arena.is_debug_build = is_debug_build
+	if blink_override != null:
+		arena.blink_config = blink_override
 	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
 	add_child_autofree(arena)
 	weapon_of(arena).rng = seeded(14)
@@ -73,6 +76,12 @@ func target_of(arena: BossArena) -> PracticeTarget:
 func run_frames(arena: BossArena, count: int, aim_point: Vector2) -> void:
 	for frame in count:
 		arena.run_frame_with_aim(FRAME_S, aim_point)
+
+
+## Lässt die volle Abklingzeit von Blink vergehen (fünf Frames zu 1000 ms, der Deckel eines Frames).
+func wait_for_the_blink_cooldown(arena: BossArena) -> void:
+	for second in 5:
+		arena.run_frame_with_aim(1.0, Vector2(100.0, 902.0))
 
 
 ## Frames mit diesem Zielpunkt, bis der Feuerball das Ziel getroffen oder verfehlt hat (höchstens
