@@ -345,7 +345,7 @@ Die Phase ist in vier Teile geteilt, mit Stopp und Bericht nach jedem Teil. Die 
 - [x] **Spielfigur: Config** — `features/player/wizard.config.ts` → `src/config/wizard_sprite_config.gd` + `.tres` (Frame-Größe, Skalierung, Anker, Fußversatz, Mündungspunkt, Hitbox, Debug-Farben, die vier Clips `idle`/`walk`/`cast`/`death`; `cast` und `death` werden in 7b und 7d benutzt) — *portieren*
 - [x] **Spielfigur: Bewegung** — `features/player/playerMovement.ts` (`normalizeMovementVector`, Blickrichtung), `playerInput.ts` → `src/domain/combat/player_movement.gd`, Eingabe über `Input.get_vector` — *portieren/ersetzen*
 - [x] **Spielfigur: Szene** — `WizardSprite.ts` (Idle, Walk, Spiegeln, Mündungspunkt, Hitbox, Debug-Overlay), `wizardTextures.ts` → `src/features/player/player_character.tscn` — *portieren (Werte, Blickrichtung) + ersetzen (Sprite)*
-- [ ] **Arena-Rahmen** — `BossArenaScreen.tsx` (nur Hintergrund, Spielfigur, Bildeinpassung) → `src/features/boss_arena/boss_arena.tscn`, Navigationseintrag „Boss“ öffnet sie im ganzen Fenster, Esc führt zurück (Pausenmenü: Phase 10) — *ersetzen*
+- [x] **Arena-Rahmen** — `BossArenaScreen.tsx` (nur Hintergrund, Spielfigur, Bildeinpassung) → `src/features/boss_arena/boss_arena.tscn`, Navigationseintrag „Boss“ öffnet sie im ganzen Fenster, Esc führt zurück (Pausenmenü: Phase 10) — *ersetzen*
 
 ### 7b – Angriffe der Spielfigur
 

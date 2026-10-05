@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
 [ext_resource type="PackedScene" path="res://src/features/character/character_screen.tscn" id="5_char"]
 [ext_resource type="PackedScene" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_arena.tscn" id="7_arena"]
 [ext_resource type="Script" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
@@ -22,6 +23,7 @@ panel_scene = ExtResource("4_smith")
 script = ExtResource("1_3eom8")
 feature = 2
 label = "Boss"
+fullscreen_scene = ExtResource("7_arena")
 
 [sub_resource type="Resource" id="Resource_db8fa"]
 script = ExtResource("1_3eom8")

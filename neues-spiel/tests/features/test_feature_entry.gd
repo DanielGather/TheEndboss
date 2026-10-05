@@ -55,6 +55,19 @@ func test_an_entry_with_only_a_panel_does_not_open_a_fullscreen_scene() -> void:
 	assert_true(entry.is_built())
 
 
+func test_the_real_registry_opens_the_arena_for_the_boss_and_only_for_the_boss() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
+	if registry == null:
+		return
+
+	for entry in registry.entries:
+		var expected_to_open := entry.feature == FeatureFlags.Feature.BOSS
+		assert_eq(entry.opens_fullscreen_scene(), expected_to_open, entry.label)
+	var boss_scene := registry.get_entry(FeatureFlags.Feature.BOSS).fullscreen_scene
+	assert_eq(boss_scene.resource_path, "res://src/features/boss_arena/boss_arena.tscn")
+
+
 func test_an_entry_with_a_panel_and_a_fullscreen_scene_is_rejected() -> void:
 	var boss_entry := FeatureEntry.new()
 	boss_entry.panel_scene = PackedScene.new()

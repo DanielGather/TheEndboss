@@ -4,7 +4,8 @@ extends GutTest
 # Navigation der Hauptszene hat einen Eintrag je Feature (Beschriftung und Panel); die
 # eingeschalteten Features (`FeatureFlags`) erscheinen in der Reihenfolge des Enums. Holzfäller,
 # Bergbau und Sägewerk entfallen (Beschluss 19). Belegt sind Schmelze, Schmiede, Charakter und
-# Profil (6a); Boss und Dungeon haben noch kein Panel (`panel_scene` leer) und zeigen den
+# Profil (6a) mit einem Panel und der Boss (7a) mit einer Vollbild-Szene (die Arena, siehe
+# test_feature_entry.gd); der Dungeon hat noch nichts (`panel_scene` leer) und zeigt den
 # Platzhalter "kommt später".
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
@@ -63,11 +64,12 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
 
 
-func test_the_built_features_have_a_panel_and_the_others_do_not() -> void:
+func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var built_features: Array[FeatureFlags.Feature] = [
 		FeatureFlags.Feature.SMELTING,
 		FeatureFlags.Feature.SMITHING,
+		FeatureFlags.Feature.BOSS,
 		FeatureFlags.Feature.CHARACTER,
 		FeatureFlags.Feature.PROFILE
 	]

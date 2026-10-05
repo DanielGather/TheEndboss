@@ -3,12 +3,15 @@ extends Control
 ## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Navigation mit einem
 ## Eintrag je eingeschaltetem Feature (`FeatureFlags`), in der Mitte das Panel des gewählten
 ## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Belegt sind Schmelze,
-## Schmiede, Charakter und Profil, Boss und Dungeon zeigen einen Platzhalter "kommt später". In der
+## Schmiede, Charakter und Profil, der Dungeon zeigt einen Platzhalter "kommt später". In der
 ## Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt es
 ## nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
 ##
 ## Ein Feature, dessen Panel die ganze Breite braucht (Charakter), blendet die Seitenspalte aus
-## (`FeatureEntry.shows_side_column`).
+## (`FeatureEntry.shows_side_column`). Der Boss hat kein Panel: Sein Knopf öffnet die Arena
+## (`FeatureEntry.fullscreen_scene`) im ganzen Fenster und blendet das Spiel-Layout aus; sie bittet
+## mit `exit_requested` (Esc) um das Schließen, danach ist das Layout wieder da und das Feature
+## gewählt, das es vorher war (der Knopf schaltet nichts um).
 ##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat
@@ -28,6 +31,7 @@ extends Control
 var display_adapter: DisplayAdapter = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
+var _open_fullscreen_scene: FullscreenFeature = null
 
 @onready var _game_layout: Control = %GameLayout
 @onready var _navigation: VBoxContainer = %Navigation
@@ -49,26 +53,35 @@ func _ready() -> void:
 	_update_for_load_state()
 
 
-## Ein Navigationsknopf und ein Panel je eingeschaltetem Feature; das erste ist gewählt.
+## Ein Navigationsknopf je eingeschaltetem Feature, dazu ein Panel, außer der Eintrag öffnet eine
+## Vollbild-Szene (dann ein Knopf, der sie öffnet, ohne umzuschalten); das erste Panel ist gewählt.
 func _build_navigation() -> void:
 	var feature_flags := GameState.game_content.feature_flags
 	var button_group := ButtonGroup.new()
-	var enabled_entries := registry.get_enabled_entries(feature_flags)
-	for entry in enabled_entries:
-		_panels_by_feature[entry.feature] = _add_panel(entry)
-
+	var first_panel_button: Button = null
+	var first_panel_feature := FeatureFlags.Feature.SMELTING
+	for entry in registry.get_enabled_entries(feature_flags):
 		var nav_button := Button.new()
 		nav_button.text = entry.label
-		nav_button.toggle_mode = true
-		nav_button.button_group = button_group
 		nav_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nav_button.theme_type_variation = &"NavButton"
-		nav_button.pressed.connect(_show_feature.bind(entry.feature))
 		_navigation.add_child(nav_button)
 
-	if not enabled_entries.is_empty():
-		(_navigation.get_child(0) as Button).set_pressed_no_signal(true)
-		_show_feature(enabled_entries[0].feature)
+		if entry.opens_fullscreen_scene():
+			nav_button.pressed.connect(_open_scene_of.bind(entry))
+			continue
+
+		_panels_by_feature[entry.feature] = _add_panel(entry)
+		nav_button.toggle_mode = true
+		nav_button.button_group = button_group
+		nav_button.pressed.connect(_show_feature.bind(entry.feature))
+		if first_panel_button == null:
+			first_panel_button = nav_button
+			first_panel_feature = entry.feature
+
+	if first_panel_button != null:
+		first_panel_button.set_pressed_no_signal(true)
+		_show_feature(first_panel_feature)
 
 
 ## Das Panel des Features (oder der Platzhalter), zunächst unsichtbar.
@@ -91,6 +104,34 @@ func _show_feature(feature: FeatureFlags.Feature) -> void:
 	_side_column.visible = registry.get_entry(feature).shows_side_column
 
 
+## Öffnet die Vollbild-Szene des Eintrags (die Arena) und blendet das Spiel-Layout aus. Eine schon
+## offene Szene bleibt die einzige.
+func _open_scene_of(entry: FeatureEntry) -> void:
+	if _open_fullscreen_scene != null:
+		return
+	var fullscreen_scene := entry.fullscreen_scene.instantiate() as FullscreenFeature
+	assert(
+		fullscreen_scene != null, "Die Registry prüft: fullscreen_scene ist ein FullscreenFeature"
+	)
+	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene)
+	_open_fullscreen_scene = fullscreen_scene
+	add_child(fullscreen_scene)
+	_update_for_load_state()
+
+
+## Schließt die offene Vollbild-Szene und zeigt das Spiel-Layout wieder. `remove_child` zuerst:
+## Die Szene bittet aus ihrer eigenen Eingabe um das Schließen, `queue_free` löscht erst am Ende
+## des Bildes.
+func _close_fullscreen_scene() -> void:
+	if _open_fullscreen_scene == null:
+		return
+	var closing_scene := _open_fullscreen_scene
+	_open_fullscreen_scene = null
+	remove_child(closing_scene)
+	closing_scene.queue_free()
+	_update_for_load_state()
+
+
 ## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_fullscreen"):
@@ -98,10 +139,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Das Spiel ist nur zu sehen, solange es läuft; bei einem Ladefehler steht allein der Dialog da
-## (er zeigt sich selbst).
+## Das Spiel ist nur zu sehen, solange es läuft und keine Vollbild-Szene offen ist; bei einem
+## Ladefehler steht allein der Dialog da (er zeigt sich selbst).
 func _update_for_load_state() -> void:
-	_game_layout.visible = GameState.has_game()
+	_game_layout.visible = GameState.has_game() and _open_fullscreen_scene == null
 
 
 func _on_load_state_changed(_new_state: int) -> void:

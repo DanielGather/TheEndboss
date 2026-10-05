@@ -62,7 +62,7 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 	for button in nav_buttons(main):
 		labels.append(button.text)
 	assert_eq(labels, ["Schmelze", "Schmiede", "Boss", "Charakter", "Profil"] as Array[String])
-	assert_eq(panels(main).size(), 5)
+	assert_eq(panels(main).size(), 4)
 
 
 func test_the_loot_panel_is_part_of_the_main_scene() -> void:
@@ -116,10 +116,13 @@ func test_leaving_the_character_screen_shows_the_side_column_again() -> void:
 	assert_true(_side_column(main).visible)
 
 
-func test_the_side_column_stays_for_every_feature_but_the_character_screen() -> void:
+func test_the_side_column_stays_for_every_panel_but_the_character_screen() -> void:
+	# Der Boss hat kein Panel (sein Knopf öffnet die Arena, test_main_fullscreen.gd).
 	var main := build_main()
 
 	for button in nav_buttons(main):
+		if button.text == "Boss":
+			continue
 		button.pressed.emit()
 		assert_eq(_side_column(main).visible, button.text != "Charakter", button.text)
 

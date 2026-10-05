@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://bfjfkg0cmsj1i"]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/boss_arena.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/arena_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/features/player/player_character.tscn" id="3_player"]
+
+[node name="BossArena" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+arena_config = ExtResource("2_config")
+
+[node name="LetterboxLayer" type="CanvasLayer" parent="."]
+unique_name_in_owner = true
+layer = -1
+
+[node name="LetterboxFill" type="ColorRect" parent="LetterboxLayer"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Floor" type="ColorRect" parent="World"]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Player" parent="World" instance=ExtResource("3_player")]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera2D" parent="."]
+unique_name_in_owner = true
