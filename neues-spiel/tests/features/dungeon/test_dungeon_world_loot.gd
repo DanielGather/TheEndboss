@@ -65,7 +65,10 @@ func test_the_player_collects_the_items_into_the_loot_of_the_run() -> void:
 	assert_eq(world.get_item_drops().get_drops().size(), 0)
 	assert_eq(world.get_run().get_loot(), {"raw_ore_copper": 2} as Dictionary[String, int])
 	assert_eq(repository.saved_documents.size(), 0, "noch nicht gebucht")
-	world.forfeit()
+	# Der Orb des Toten brachte ein Level-up: Solange es wartet, gibt es keine Pause zum Aufgeben.
+	if not world.get_offered_choices().is_empty():
+		world.choose_upgrade(world.get_offered_choices()[0].id)
+	give_up(world)
 	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 2)
 
 

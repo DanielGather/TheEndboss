@@ -108,17 +108,19 @@ func _show_feature(feature: FeatureFlags.Feature) -> void:
 	_side_column.visible = registry.get_entry(feature).shows_side_column
 
 
-## Öffnet die Vollbild-Szene des Eintrags (die Arena) und blendet das Spiel-Layout aus. Eine schon
+## Öffnet die Vollbild-Szene des Eintrags (Arena, Dungeon) und blendet das Spiel-Layout aus; ein
+## Neustart (`is_restart`) sagt es der neuen Instanz (`opened_as_restart`). Eine schon
 ## offene Szene bleibt die einzige. Die Wünsche der Szene gelten nur ihr selbst (`bind`): Eine
 ## Szene, die schon ersetzt oder geschlossen ist, aber im selben Bild noch einmal fragt, trifft ihre
 ## Nachfolgerin nicht.
-func _open_scene_of(entry: FeatureEntry) -> void:
+func _open_scene_of(entry: FeatureEntry, is_restart: bool = false) -> void:
 	if _open_fullscreen_scene != null:
 		return
 	var fullscreen_scene := entry.fullscreen_scene.instantiate() as FullscreenFeature
 	assert(
 		fullscreen_scene != null, "Die Registry prüft: fullscreen_scene ist ein FullscreenFeature"
 	)
+	fullscreen_scene.opened_as_restart = is_restart
 	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene.bind(fullscreen_scene))
 	fullscreen_scene.restart_requested.connect(_restart_fullscreen_scene.bind(fullscreen_scene))
 	_open_fullscreen_scene = fullscreen_scene
@@ -146,7 +148,7 @@ func _restart_fullscreen_scene(restarting_scene: FullscreenFeature) -> void:
 		return
 	var entry := _open_fullscreen_entry
 	_close_fullscreen_scene(restarting_scene)
-	_open_scene_of(entry)
+	_open_scene_of(entry, true)
 
 
 ## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.

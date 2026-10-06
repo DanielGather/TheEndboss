@@ -81,3 +81,17 @@ func test_no_result_while_dying_only_after_the_delay() -> void:
 
 func test_a_ready_run_has_no_result() -> void:
 	assert_null(DungeonRun.create(_config, 1200.0).take_result())
+
+
+func test_stacked_level_ups_name_their_own_level_one_by_one() -> void:
+	# 10 + 15 = 25: Level 3 mit zwei gestauten Level-ups; das erste gehört zu Level 2.
+	var leveling := _run().get_leveling()
+	leveling.gain_xp(25)
+	assert_eq(leveling.get_pending_level_up_count(), 2)
+
+	leveling.take_pending_level_up()
+	assert_eq(leveling.get_offered_level(), 2)
+	leveling.take_pending_level_up()
+
+	assert_eq(leveling.get_offered_level(), 3)
+	assert_eq(leveling.get_pending_level_up_count(), 0)

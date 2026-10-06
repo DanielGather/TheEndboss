@@ -32,14 +32,17 @@ func after_each() -> void:
 	super.after_each()
 
 
-## Eine Welt mit den Inhalten dieses Tests. `is_debug_build` false = wie im Release-Build.
-func build_world(is_debug_build: bool = true) -> DungeonWorld:
+## Eine Welt mit den Inhalten dieses Tests. `is_debug_build` false = wie im Release-Build;
+## `starts_run` false = sie bleibt beim Start-Bildschirm (Phase "bereit").
+func build_world(is_debug_build: bool = true, starts_run: bool = true) -> DungeonWorld:
 	var world := DungeonWorldScene.instantiate() as DungeonWorld
 	world.content_override = build_content()
 	world.is_debug_build = is_debug_build
 	world.rng_override = seeded(4)
 	add_child_autofree(world)
 	world.set_process(false)
+	if starts_run:
+		world.start_run()
 	return world
 
 
@@ -80,6 +83,53 @@ func spawn_enemy(world: DungeonWorld, enemy_id: String, position: Vector2) -> Du
 	)
 	enemy.has_entered_world = true
 	return enemy
+
+
+## Aufgeben wie der Spieler: Pause (Esc), dann "Aufgeben" im Menü.
+func give_up(world: DungeonWorld) -> void:
+	world.pause()
+	world.forfeit()
+
+
+## Esc als Ereignis (die Welt bekommt es über `_unhandled_input`).
+func escape() -> InputEventAction:
+	var escape_event := InputEventAction.new()
+	escape_event.action = &"ui_cancel"
+	escape_event.pressed = true
+	return escape_event
+
+
+## Bringt die Figur um: fast kein Leben mehr, ein zäher Skelett-Nahkämpfer auf ihr; spielt Frames,
+## bis der Lauf nicht mehr läuft (höchstens 60).
+func kill_the_player(world: DungeonWorld) -> void:
+	world.get_player_vitals().take_damage(world.get_player_vitals().max_hp - 1.0)
+	var skeleton := spawn_enemy(world, "skeleton_melee", world.get_player().position)
+	skeleton.hp = 1000000.0
+	for frame in 60:
+		world.run_frame(FRAME_S)
+		if world.get_run().get_phase() != DungeonRun.Phase.RUNNING:
+			return
+
+
+## Spielt die Wartezeit nach dem Tod in Frames zu 100 ms ab (ein Frame ist auf
+## `max_frame_delta_ms` gedeckelt), bis auf den letzten, wenn `all_but_last`.
+func wait_for_the_death(world: DungeonWorld, all_but_last: bool = false) -> void:
+	var frames := roundi(world.get_player().config.death_result_delay_ms / 100.0)
+	for frame in frames - (1 if all_but_last else 0):
+		world.run_frame(0.1)
+
+
+## Die Wellen schicken niemanden (vor `build_world`): Der Lauf endet mit dem Ende der Wellen als
+## Sieg.
+func no_enemies_in_the_waves() -> void:
+	for wave in config.waves:
+		wave.spawns[0].count = 0
+
+
+## Spielt einen Lauf ohne Gegner (`no_enemies_in_the_waves`) bis zum Sieg nach 60 s.
+func win_the_run(world: DungeonWorld) -> void:
+	for second in 60:
+		world.run_frame(1.0)
 
 
 ## Die Endwerte des geladenen Spiels.

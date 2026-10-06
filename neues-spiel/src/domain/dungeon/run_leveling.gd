@@ -45,6 +45,17 @@ func gain_xp(amount: int) -> int:
 	return level_ups
 
 
+## Wie viele Level-ups noch auf ihre Wahl warten.
+func get_pending_level_up_count() -> int:
+	return _pending_level_ups
+
+
+## Das Level, zu dem das zuletzt genommene Level-up gehört: Bei gestauten Level-ups (eine große
+## Gutschrift) ist es das Level vor den noch wartenden.
+func get_offered_level() -> int:
+	return _level - _pending_level_ups
+
+
 func has_pending_level_up() -> bool:
 	return _pending_level_ups > 0
 

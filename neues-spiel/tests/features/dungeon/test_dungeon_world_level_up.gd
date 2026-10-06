@@ -1,0 +1,127 @@
+extends DungeonWorldTestCase
+
+# Neu (die Referenz hat keine Tests zu DungeonWorld.ts/LevelUpOverlay.tsx): Ein Level-up pausiert
+# den Baum und zeigt das Overlay mit `upgrade_choices_per_level_up` Karten aus
+# `LevelUpChoices.select`; eine Wahl (Klick, Enter oder `choose_upgrade`) gilt und setzt fort.
+# Config aus `DungeonConfigFixture`: EXP-Schwellen 10, 15, 22.
+
+
+func _overlay_of(world: DungeonWorld) -> LevelUpOverlay:
+	return world.get_node("%LevelUpOverlay") as LevelUpOverlay
+
+
+func test_a_level_up_pauses_and_shows_the_choices_of_the_config_in_the_overlay() -> void:
+	without_waves()
+	var world := build_world()
+	watch_signals(world)
+
+	world.gain_xp(10)
+
+	assert_true(get_tree().paused)
+	assert_eq(world.get_offered_choices().size(), config.upgrade_choices_per_level_up)
+	assert_signal_emitted(world, "level_up_offered")
+	var overlay := _overlay_of(world)
+	assert_true(overlay.visible)
+	var card_ids: Array[String] = []
+	for card in overlay.get_cards():
+		card_ids.append(card.get_option_id())
+	var offered_ids: Array[String] = []
+	for option in world.get_offered_choices():
+		offered_ids.append(option.id)
+	assert_eq(card_ids, offered_ids, "die Auswahl von LevelUpChoices.select")
+
+
+func test_the_overlay_runs_while_the_world_is_paused() -> void:
+	without_waves()
+	var world := build_world()
+
+	world.gain_xp(10)
+
+	assert_true(_overlay_of(world).can_process())
+	assert_false(world.can_process())
+
+
+func test_choosing_an_upgrade_applies_it_and_resumes() -> void:
+	without_waves()
+	var world := build_world()
+	watch_signals(world)
+	world.gain_xp(10)
+	var chosen := world.get_offered_choices()[0]
+
+	world.choose_upgrade(chosen.id)
+
+	assert_false(get_tree().paused)
+	assert_eq(world.get_run().get_leveling().get_chosen_upgrade_ids(), [chosen.id] as Array[String])
+	assert_signal_emitted(world, "run_resumed")
+	assert_eq(world.get_offered_choices().size(), 0)
+	assert_false(_overlay_of(world).visible)
+
+
+func test_a_click_on_a_card_chooses_its_upgrade() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var expected_id := world.get_offered_choices()[1].id
+
+	_overlay_of(world).get_cards()[1].get_button().pressed.emit()
+
+	assert_eq(
+		world.get_run().get_leveling().get_chosen_upgrade_ids(), [expected_id] as Array[String]
+	)
+	assert_false(get_tree().paused)
+
+
+func test_enter_on_the_focused_card_chooses_it() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var expected_id := world.get_offered_choices()[0].id
+	var enter := InputMap.action_get_events(&"ui_accept")[0].duplicate() as InputEventKey
+
+	enter.pressed = true
+	get_viewport().push_input(enter)
+	var release := enter.duplicate() as InputEventKey
+	release.pressed = false
+	get_viewport().push_input(release)
+
+	assert_eq(
+		world.get_run().get_leveling().get_chosen_upgrade_ids(), [expected_id] as Array[String]
+	)
+
+
+func test_every_level_of_a_big_xp_gain_gets_its_own_choice_with_its_level() -> void:
+	without_waves()
+	var world := build_world()
+	watch_signals(world)
+	world.gain_xp(25)
+	var prompt := _overlay_of(world).get_node("%PromptLabel") as Label
+	assert_string_contains(prompt.text, "Level 2")
+
+	world.choose_upgrade(world.get_offered_choices()[0].id)
+
+	assert_true(get_tree().paused, "das zweite Level-up")
+	assert_string_contains(prompt.text, "Level 3")
+	assert_signal_emit_count(world, "level_up_offered", 2)
+	assert_signal_not_emitted(world, "run_resumed")
+
+
+func test_without_pause_on_level_up_the_tree_keeps_running_and_the_overlay_still_works() -> void:
+	without_waves()
+	config.pause_on_level_up = false
+	var world := build_world()
+
+	world.gain_xp(10)
+
+	assert_false(get_tree().paused)
+	assert_eq(world.get_offered_choices().size(), config.upgrade_choices_per_level_up)
+	assert_true(_overlay_of(world).can_process(), "sonst nähme es keine Wahl an")
+
+
+func test_no_pause_menu_while_a_level_up_waits() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+
+	world.pause()
+
+	assert_false(world.is_paused())

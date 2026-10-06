@@ -8,13 +8,17 @@
 [ext_resource type="PackedScene" path="res://src/features/player/player_character.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/dungeon_fireball.tscn" id="8_fireball"]
-[ext_resource type="PackedScene" path="res://src/features/dungeon/level_up_placeholder.tscn" id="9_level_up"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/level_up_overlay.tscn" id="9_level_up"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firewave_view.tscn" id="10_firewave"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/flame_cloak_view.tscn" id="11_cloak"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/meteor_shower_view.tscn" id="12_meteor"]
 [ext_resource type="Script" path="res://src/features/dungeon/loot/exp_orbs_view.gd" id="13_orbs"]
 [ext_resource type="Script" path="res://src/features/dungeon/loot/item_drops_view.gd" id="14_drops"]
 [ext_resource type="Resource" path="res://src/config/item_icon_config.tres" id="15_icons"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_hud.tscn" id="16_hud"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="17_pause"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_start_screen.tscn" id="18_start"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_result_screen.tscn" id="19_result"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -85,5 +89,26 @@ z_index = 3200
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
 
-[node name="LevelUpPlaceholder" parent="." instance=ExtResource("9_level_up")]
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Hud" parent="HudLayer" instance=ExtResource("16_hud")]
+unique_name_in_owner = true
+
+[node name="ScreenLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="StartScreen" parent="ScreenLayer" instance=ExtResource("18_start")]
+unique_name_in_owner = true
+
+[node name="LevelUpOverlay" parent="ScreenLayer" instance=ExtResource("9_level_up")]
+unique_name_in_owner = true
+
+[node name="ResultScreen" parent="ScreenLayer" instance=ExtResource("19_result")]
+unique_name_in_owner = true
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause")]
 unique_name_in_owner = true

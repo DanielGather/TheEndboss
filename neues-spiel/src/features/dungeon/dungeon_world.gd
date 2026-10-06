@@ -1,30 +1,47 @@
 class_name DungeonWorld
 extends FullscreenFeature
-## Ein Dungeon-Lauf (`DungeonWorld.ts` in TheIdle, PRD_Dungeon_Survival_Modus): feste, nicht
-## scrollende Welt (3000 x 1688, eine `Camera2D` passt sie ganz ins Fenster ein, Beschluss 12),
-## Wellen von Gegnern, die am Rand erscheinen, die Spielfigur und der automatische Feuerball aus
-## Phase 7 (nicht neu gebaut: `PlayerCharacter`, `FireballFlight`, `FireballProjectile`), EXP und
-## Level-ups mit Pause, Endbedingung. Die Welt ist dünn: Entscheidungen treffen die Domain-Bausteine
-## (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`, `EnemyHorde`, `FireballAutoCast`, `FireballVolley`,
-## `LevelUpChoices`, `AbilityStats`), die Welt liest die Eingabe, ruft sie in der Reihenfolge der
-## Referenz (`update`) und zeigt das Ergebnis.
+## Ein Dungeon-Lauf (`DungeonWorld.ts` und `DungeonScreen.tsx` in TheIdle,
+## PRD_Dungeon_Survival_Modus): feste, nicht scrollende Welt (3000 x 1688, eine `Camera2D` passt
+## sie ganz ins Fenster ein, Beschluss 12), Wellen von Gegnern, die am Rand erscheinen, die
+## Spielfigur und der automatische Feuerball aus Phase 7 (nicht neu gebaut: `PlayerCharacter`,
+## `FireballFlight`, `FireballProjectile`), EXP und Level-ups mit Pause, Endbedingung. Die Welt ist
+## dünn:
+## Entscheidungen treffen die Domain-Bausteine (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`,
+## `EnemyHorde`, `FireballAutoCast`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt
+## liest die Eingabe, ruft sie in der Reihenfolge der Referenz (`update`) und zeigt das Ergebnis.
+##
+## Der Ablauf (Phase 8c): bereit → läuft → Ende. "Bereit" zeigt den Start-Bildschirm
+## (`DungeonStartScreen`) über der stillen Welt; "Dungeon betreten" beginnt den Lauf (`start_run`),
+## "Zurück" und Esc schließen. Öffnet die Hauptszene die Welt als Neustart ("Wiederholen",
+## `opened_as_restart`), beginnt der Lauf sofort. Im Lauf zeigt das HUD (`DungeonHud`) Leben, Level,
+## EXP, Zeit, Welle, Kills und Gegner. Esc pausiert mit dem Pausenmenü des Boss-Kampfs
+## (`PauseMenu`): "Weiterspielen" setzt fort, "Aufgeben" beendet den Lauf sofort wie mit dem Tod.
+## Das Ende ist ein Sieg, wenn die Endbedingung erfüllt ist (alle Wellen besiegt), sonst eine
+## Niederlage (Tod der Figur mit ihrer `death`-Animation und `death_result_delay_ms`, oder
+## Aufgeben). Dann steht die Welt, der Ergebnis-Bildschirm (`DungeonResultScreen`) zeigt das
+## Ergebnis, "Wiederholen" meldet `restart_requested`, "Zurück" und Esc `exit_requested`. Während
+## des Todes tut Esc nichts (das Ergebnis kommt nach der Wartezeit).
 ##
 ## Ein Frame (`run_frame`): das Delta auf `max_frame_delta_ms` deckeln (Beschluss 24), dann je nach
 ## Phase des Laufs: Läuft er, vergeht Laufzeit, die Figur geht, regeneriert, Gegner spawnen nach dem
 ## Wellenplan (höchstens `max_total_alive_enemies`), die Gegner bewegen sich und greifen an, der
 ## Feuerball zielt und trifft, am Ende wird die Endbedingung geprüft. Stirbt die Figur, wartet der
 ## Lauf auf ihre Todesanimation; Gegner und schon fliegende Feuerbälle laufen weiter (außer
-## `death_freezes_world`), treffen die Figur aber nicht mehr.
+## `death_freezes_world`), treffen die Figur aber nicht mehr. Bereit und nach dem Ende geschieht
+## nichts.
 ##
 ## Alle Zahlen der Figur kommen aus den Endwerten (Regel 9): Leben, Tempo, Regeneration, Lebensraub,
 ## Schaden, Krit und Abklingzeit (über `AbilityCharacterStats`); sie werden bei `stats_changed` neu
-## gelesen. Ein Level-up pausiert den Baum (`get_tree().paused`, `pause_on_level_up`) und meldet die
-## Auswahl (`level_up_offered`); `choose_upgrade` setzt den Lauf fort. Das Overlay kommt in 8c, bis
-## dahin zeigt ein Platzhalter Knöpfe. Gebucht wird erst am Ende (`collect_dungeon_loot`,
-## `record_combat_totals`); während des Laufs speichert nichts. Esc gibt auf (der Lauf endet wie mit
-## dem Tod, die Beute wird gebucht) und schließt. `debug_toggle` zeigt die Hitboxen, nur im
-## Debug-Build; die Dev-Schalter (`DungeonDevConfig`) wirken nur dort.
+## gelesen. Ein Level-up pausiert den Baum (`get_tree().paused`, `pause_on_level_up`) und zeigt das
+## Overlay (`LevelUpOverlay`, `PROCESS_MODE_WHEN_PAUSED`) mit der Auswahl aus
+## `LevelUpChoices.select`; `choose_upgrade` setzt den Lauf fort. Gebucht wird genau einmal am Ende
+## (`collect_dungeon_loot`, `record_combat_totals`) auf das Ergebnis aus `DungeonRun.take_result`;
+## während des Laufs speichert nichts, ein Absturz lässt den Spielstand, wie er vor dem Lauf war.
+## `debug_toggle` zeigt die Hitboxen, nur im Debug-Build; die Dev-Schalter (`DungeonDevConfig`)
+## wirken nur dort, die Start-EXP mit dem Beginn des Laufs.
 
+## Der Lauf hat begonnen ("Dungeon betreten" oder ein Neustart).
+signal run_started
 ## Das Leben der Figur hat sich geändert (Schaden, Regeneration, Lebensraub).
 signal player_hp_changed(hp: float, max_hp: float)
 ## Eine neue Welle hat begonnen (1-basiert, nur bei Wechsel).
@@ -33,7 +50,7 @@ signal wave_changed(wave_number: int)
 signal level_up_offered(choices: Array[AbilityUpgradeOption])
 ## Die Wahl ist getroffen und kein weiteres Level-up wartet: Der Lauf geht weiter.
 signal run_resumed
-## Der Lauf ist zu Ende und gebucht (einmal).
+## Der Lauf ist zu Ende und gebucht (einmal); der Ergebnis-Bildschirm ist zu sehen.
 signal run_finished(result: DungeonRunResult)
 
 ## Leben der Figur, Lebensleiste und Hinweise, die nicht aus den Charakterwerten kommen.
@@ -72,7 +89,6 @@ var _hp_regen: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _offered_choices: Array[AbilityUpgradeOption] = []
-var _is_finished: bool = false
 
 @onready var _camera: Camera2D = %Camera
 @onready var _floor: ColorRect = %Floor
@@ -87,7 +103,11 @@ var _is_finished: bool = false
 @onready var _orbs_view: ExpOrbsView = %ExpOrbs
 @onready var _drops_view: ItemDropsView = %ItemDrops
 @onready var _damage_numbers: Node2D = %DamageNumbers
-@onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
+@onready var _hud: DungeonHud = %Hud
+@onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
+@onready var _pause_menu: PauseMenu = %PauseMenu
+@onready var _start_screen: DungeonStartScreen = %StartScreen
+@onready var _result_screen: DungeonResultScreen = %ResultScreen
 
 
 func _ready() -> void:
@@ -104,7 +124,6 @@ func _ready() -> void:
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
 	_run = DungeonRun.create(_config, _player.config.death_result_delay_ms)
-	_run.start()
 	_schedule = SpawnSchedule.create(_config.waves)
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()
@@ -114,29 +133,43 @@ func _ready() -> void:
 	_drops_view.config = _config.item_drop
 	_drops_view.game_content = GameState.game_content
 	_enemies.setup(_config)
+	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
 	_player_health_bar.setup(player_combat_config.health_bar)
 	_set_debug_visible(is_debug_build and _config.debug_show_hitboxes)
-	_level_up_placeholder.upgrade_chosen.connect(choose_upgrade)
+	_connect_screens()
 	_current_wave = _run.get_wave_number()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 	_update_player_view()
-	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
+	_hud.visible = false
+	_start_screen.show_ability(_content.abilities.fireball)
+	if opened_as_restart:
+		start_run()
+	else:
+		_start_screen.open()
 
 
 func _process(delta: float) -> void:
 	run_frame(delta)
 
 
-## Esc gibt auf und schließt, `debug_toggle` schaltet die Hitboxen um (nur im Debug-Build).
+## Dass die Welt aus dem Baum geht (Zurück, Neustart, Schließen), hebt die Pause auf: Sie gehört dem
+## Baum, nicht der Welt, und hielte sonst das Spiel danach an.
+func _exit_tree() -> void:
+	if get_tree() != null:
+		get_tree().paused = false
+
+
+## Esc: vor dem Start und nach dem Ende schließen, im Lauf pausieren, während des Todes nichts.
+## `debug_toggle` schaltet die Hitboxen um (nur im Debug-Build). Während einer Pause (Menü,
+## Level-up) erreicht die Welt keine Eingabe; das Menü fängt Esc selbst.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		# Zuerst als erledigt markieren: Wer schließt, nimmt die Welt aus dem Baum.
 		get_viewport().set_input_as_handled()
-		forfeit()
-		exit_requested.emit()
+		_on_cancel_pressed()
 	elif event.is_action_pressed(&"debug_toggle"):
 		get_viewport().set_input_as_handled()
 		toggle_debug()
@@ -147,12 +180,27 @@ func run_frame(raw_delta_s: float) -> void:
 	var max_frame_delta_ms := GameState.game_content.game_config.max_frame_delta_ms
 	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
 	match _run.get_phase():
+		DungeonRun.Phase.READY, DungeonRun.Phase.ENDED:
+			return
 		DungeonRun.Phase.RUNNING:
 			_run_running_frame(delta_ms)
 		DungeonRun.Phase.DYING:
 			_run_dying_frame(delta_ms)
 	if _run.get_phase() == DungeonRun.Phase.ENDED:
 		_finish()
+
+
+## Beginnt den Lauf ("Dungeon betreten", `startRun` der Referenz): Der Start-Bildschirm geht, das
+## HUD kommt, die Dev-Start-EXP (nur im Debug-Build) zählt. Nur einmal.
+func start_run() -> void:
+	if not _run.start():
+		return
+	_start_screen.close()
+	_hud.visible = true
+	_hud.show_hp(_vitals.hp, _vitals.max_hp)
+	_hud.show_run(_run, _horde.get_alive_count())
+	run_started.emit()
+	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
 
 
 ## EXP gutschreiben (EXP-Orbs, Dev-Start-EXP): Jedes erreichte Level bekommt seine Auswahl.
@@ -171,17 +219,43 @@ func choose_upgrade(option_id: String) -> void:
 	_offered_choices = []
 	_run.get_leveling().choose_upgrade(option_id)
 	_unlock_chosen_abilities()
-	_level_up_placeholder.hide_choices()
+	_level_up_overlay.hide_choices()
 	_set_paused(false)
 	if not _offer_next_level_up():
 		run_resumed.emit()
 
 
-## Aufgeben (`forfeit`): Der Lauf endet sofort wie mit dem Tod; die Beute wird gebucht.
-func forfeit() -> void:
+## Pausiert den laufenden Lauf und zeigt das Menü. Vor dem Start, während des Todes, nach dem Ende
+## und während eines Level-ups geschieht nichts.
+func pause() -> void:
+	if not _is_playing():
+		return
+	_set_paused(true)
+	_pause_menu.open()
+
+
+## Setzt den Lauf nach der Pause fort.
+func resume() -> void:
+	if not is_paused():
+		return
 	_set_paused(false)
-	_run.forfeit()
-	_finish()
+	_pause_menu.close()
+
+
+## Aufgeben (`forfeit`, "Verlassen" der Referenz): Der Lauf endet sofort wie mit dem Tod, die Beute
+## wird gebucht, das Ergebnis erscheint. Nur aus dem Pausenmenü; nach dem Tod geht es nicht mehr
+## (`DungeonRun.forfeit`), gebucht wird so nie zweimal.
+func forfeit() -> void:
+	if not is_paused():
+		return
+	resume()
+	if _run.forfeit():
+		_finish()
+
+
+## Ist der Lauf pausiert (das Menü offen)?
+func is_paused() -> bool:
+	return _pause_menu.visible
 
 
 ## Passt die ganze Welt in eine Fläche dieser Größe ein (keine Kamera-Verfolgung, PRD 4).
@@ -260,6 +334,32 @@ func _refresh_stats() -> void:
 	else:
 		_vitals.set_max_hp(final_stats.max_hp.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+
+## Darf gespielt (und pausiert) werden? Nur im laufenden Lauf, solange die Figur lebt und kein
+## Level-up auf seine Wahl wartet.
+func _is_playing() -> bool:
+	return _run.is_running() and _vitals.is_alive() and _offered_choices.is_empty()
+
+
+func _on_cancel_pressed() -> void:
+	match _run.get_phase():
+		DungeonRun.Phase.READY, DungeonRun.Phase.ENDED:
+			exit_requested.emit()
+		DungeonRun.Phase.RUNNING:
+			pause()
+		# Stirbt die Figur (DYING), kommt das Ergebnis nach der Wartezeit; Esc greift nicht vor.
+
+
+## Die Bildschirme melden Wünsche, die Welt führt sie aus (Call down, signal up).
+func _connect_screens() -> void:
+	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
+	_start_screen.enter_requested.connect(start_run)
+	_start_screen.back_requested.connect(exit_requested.emit)
+	_result_screen.retry_requested.connect(restart_requested.emit)
+	_result_screen.back_requested.connect(exit_requested.emit)
+	_pause_menu.resume_requested.connect(resume)
+	_pause_menu.forfeit_requested.connect(forfeit)
 
 
 func _run_running_frame(delta_ms: float) -> void:
@@ -520,7 +620,11 @@ func _offer_next_level_up() -> bool:
 			continue
 		_offered_choices = choices
 		_set_paused(_config.pause_on_level_up)
-		_level_up_placeholder.show_choices(choices)
+		# Ohne Pause liefe das Overlay sonst nicht (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
+		_level_up_overlay.process_mode = (
+			Node.PROCESS_MODE_WHEN_PAUSED if _config.pause_on_level_up else Node.PROCESS_MODE_ALWAYS
+		)
+		_level_up_overlay.show_choices(choices, leveling.get_offered_level())
 		level_up_offered.emit(choices)
 		return true
 	return false
@@ -544,19 +648,21 @@ func _set_paused(should_pause: bool) -> void:
 		get_tree().paused = should_pause
 
 
-## Der Lauf ist zu Ende (einmal): Ergebnis bauen, buchen, melden. Gebucht wird erst jetzt, nie
-## während des Laufs; ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
+## Der Lauf ist zu Ende: Das Ergebnis gibt `take_result` genau einmal heraus, es wird gebucht, das
+## HUD geht, der Ergebnis-Bildschirm kommt. Gebucht wird erst jetzt, nie während des Laufs; ein
+## Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
 func _finish() -> void:
-	if _is_finished:
+	var result := _run.take_result()
+	if result == null:
 		return
-	_is_finished = true
-	var result := _run.build_result()
 	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
 	_log_booking_failure(loot_outcome, "Beute")
 	var totals_outcome := GameState.record_combat_totals(
 		CombatRunTotals.create(result.damage_dealt, result.kills)
 	)
 	_log_booking_failure(totals_outcome, "Schaden und Kills")
+	_hud.visible = false
+	_result_screen.show_result(result, GameState.game_content)
 	run_finished.emit(result)
 
 
@@ -573,6 +679,7 @@ func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void
 
 func _update_views() -> void:
 	_update_player_view()
+	_hud.show_run(_run, _horde.get_alive_count())
 	_enemies.sync(_horde)
 	_orbs_view.sync(_orbs, _player.position)
 	_drops_view.sync(_drops, _player.position)

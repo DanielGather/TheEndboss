@@ -1,6 +1,6 @@
 class_name FullscreenFeature
 extends Node2D
-## Die Wurzel einer Szene, die das ganze Fenster füllt (die Boss-Arena, später der Dungeon): Die
+## Die Wurzel einer Szene, die das ganze Fenster füllt (die Boss-Arena, der Dungeon): Die
 ## Hauptszene öffnet sie über `FeatureEntry.fullscreen_scene`, blendet das Spiel-Layout aus und
 ## schließt sie, wenn sie um das Schließen bittet. Call down, signal up (Regel 10): Die Szene weiß
 ## nichts von der Hauptszene, sie meldet nur ihren Wunsch (Esc).
@@ -12,3 +12,8 @@ signal exit_requested
 ## ersetzt sie durch eine neue Instanz desselben Eintrags: So beginnt alles frisch, ohne dass die
 ## Szene sich Stück für Stück zurücksetzen muss.
 signal restart_requested
+
+## Ist diese Instanz ein Neustart ("Wiederholen")? Die Hauptszene setzt es vor dem Einhängen. Eine
+## Szene mit einem Start-Bildschirm (der Dungeon) beginnt dann sofort, statt ihn noch einmal zu
+## zeigen; die Boss-Arena beginnt ohnehin sofort.
+var opened_as_restart: bool = false
