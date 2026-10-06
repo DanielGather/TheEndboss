@@ -42,3 +42,23 @@ Probe: Der Anker (50, 48) liegt in der Mitte der Inhaltsbox des Wizards (x 51,5;
 ## Cast-Animation
 
 Der Plan der Referenz nutzt vom Cast-Sheet nur die Schussphase (Bilder 5–9). Für das volle Ausholen (Bilder 1–9) würden `cast.frames` und `release_frame` in der Config angepasst (Referenz: `releaseFrame` 6, `syncProjectileToReleaseFrame` true); das ist ein Wert, kein Code.
+
+## Gegner des Dungeons (`assets/enemies/`, Phase 8a)
+
+Kopiert aus `TheIdle/public/assets/enemies/` (byte-identisch, SHA-Vergleich beim Kopieren), dazu `assets/exp_orb/` (zwei einzelne Bilder, kein Sheet). Dieselbe Form wie oben: eine Zeile, Bilder 100×100 px, die Figur schaut nach rechts. **Anders als die Tabelle oben ist diese nicht aus einem Kontaktbogen geprüft:** Größe und Bildzahl stammen aus den Dateiköpfen, die Bildnummern der Clips aus den Referenz-Configs (`skeleton-melee.config.ts`, `skeleton-archer.config.ts`, `ghostfire.config.ts`). Das Aussehen prüft Phase 8b mit den Szenen.
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `enemies/skeleton_melee/Skeleton_Walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife |
+| `enemies/skeleton_melee/Skeleton_Attack02.png` | 700×100 | 7 | `attack`: Bilder 1–7, 12 fps, einmal; Schlag bei Bild 4 (`Skeleton_Attack01.png` fehlt auch in der Referenz) |
+| `enemies/skeleton_melee/Skeleton_Death.png` | 400×100 | 4 | `death`: Bilder 1–4, 10 fps, einmal |
+| `enemies/skeleton_archer/Archer_Walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife |
+| `enemies/skeleton_archer/Archer_Attack.png` | 900×100 | 9 | `attack`: Bilder 1–9, 12 fps, einmal; Pfeil bei Bild 7 |
+| `enemies/skeleton_archer/Archer_Death.png` | 400×100 | 4 | `death`: Bilder 1–4, 10 fps, einmal |
+| `enemies/skeleton_archer/Archer_Arrow.png` | 100×100 | 1 | Standbild des Pfeils, Ausschnitt (41, 47, 20, 7) |
+| `enemies/ghostfire_mage/Ghostfire_Flying.png` | 600×100 | 6 | `walk` (Schweben): Bilder 1–6, 8 fps, Schleife |
+| `enemies/ghostfire_mage/Ghostfire_Cast.png` | 700×100 | 7 | Vorwarnung 1–3 (8 fps), Aktivphase 4–5 (10 fps), Rückstoß 6–7 (10 fps), je einmal |
+| `enemies/ghostfire_mage/Ghostfire_Death.png` | 600×100 | 6 | `death`: Bilder 1–6, 10 fps, einmal |
+| `enemies/ghostfire_mage/Ghostfire_Beam.png` | 300×100 | 3 | Strahl: Bild 1 Vorwarnung, 2 aktiv, 3 Verblassen |
+| `exp_orb/glowing-green-experience-orb-icon-8e5f.png` | 32×32 | 1 | EXP-Orb (Standard der `DungeonConfig`) |
+| `exp_orb/mystic-fruit_32px.png` | 36×36 | 1 | Alternative für den EXP-Orb (Frucht) |
