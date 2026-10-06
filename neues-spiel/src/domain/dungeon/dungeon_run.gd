@@ -1,0 +1,153 @@
+class_name DungeonRun
+extends RefCounted
+## Der Zustand eines Dungeon-Laufs (die Felder `elapsedSeconds`, `kills`, `damageDealt`, `level`,
+## `xp`, `pendingLevelUps`, `collectedLoot`, `chosenUpgradeIds`, `deathDelayRemainingMs` und `ended`
+## mit `gainXp`, `checkEndCondition`, `beginDeath`, `updateDeathSequence`, `forfeit` und `finish` in
+## DungeonWorld.ts und AbilityController.ts in TheIdle), nach dem Muster von `BossEncounter`: Die
+## Szene meldet, was geschieht, der Lauf entscheidet und zählt (Regel 5).
+##
+## Phasen: läuft → (Tod der Figur) stirbt → beendet, oder läuft → (Endbedingung oder Aufgeben)
+## beendet. Ab dem Tod läuft die Zeit nicht mehr und keine Endbedingung zählt; nach der Verzögerung
+## ist der Lauf beendet, und genau ein Aufruf meldet es. EXP, Level-ups und Upgrades führt
+## `RunLeveling`.
+## Zustand eines Laufs; der Spielstand ändert sich erst mit dem Ergebnis (`build_result`).
+
+enum Phase { RUNNING, DYING, ENDED }
+
+## Wie der Lauf ausging (`DungeonRunOutcome`); `NONE`, solange er nicht beendet ist.
+enum Ending { NONE, COMPLETED, DIED }
+
+var _config: DungeonConfig
+var _death_delay_ms: float
+var _phase: Phase = Phase.RUNNING
+var _ending: Ending = Ending.NONE
+var _death_delay_remaining_ms: float = 0.0
+var _elapsed_ms: float = 0.0
+var _leveling: RunLeveling
+var _kills: int = 0
+var _damage_dealt: float = 0.0
+var _loot: Dictionary[String, int] = {}
+
+
+## Ein laufender Lauf. `death_delay_ms` ist die Wartezeit zwischen dem Tod der Figur und dem Ende
+## (`death_result_delay_ms` der `WizardSpriteConfig`).
+static func create(config: DungeonConfig, death_delay_ms: float) -> DungeonRun:
+	var run := DungeonRun.new()
+	run._config = config
+	run._death_delay_ms = death_delay_ms
+	run._leveling = RunLeveling.create(config)
+	return run
+
+
+func get_phase() -> Phase:
+	return _phase
+
+
+func get_ending() -> Ending:
+	return _ending
+
+
+func is_running() -> bool:
+	return _phase == Phase.RUNNING
+
+
+## Lässt Laufzeit vergehen (das gedeckelte Delta in Millisekunden); nur solange der Lauf läuft.
+func advance_time(delta_ms: float) -> void:
+	if is_running():
+		_elapsed_ms += delta_ms
+
+
+func get_elapsed_seconds() -> float:
+	return _elapsed_ms / 1000.0
+
+
+## Die 1-basierte Nummer der zuletzt begonnenen Welle (`CurrentWave`).
+func get_wave_number() -> int:
+	return CurrentWave.get_number(_config.waves, get_elapsed_seconds())
+
+
+## EXP, Level-ups und gewählte Upgrades dieses Laufs.
+func get_leveling() -> RunLeveling:
+	return _leveling
+
+
+func record_kills(count: int) -> void:
+	_kills += count
+
+
+func get_kills() -> int:
+	return _kills
+
+
+## Schaden aller Fähigkeiten (die volle Zahl, auch über das Leben des Ziels hinaus).
+func add_damage_dealt(amount: float) -> void:
+	_damage_dealt += amount
+
+
+func get_damage_dealt() -> float:
+	return _damage_dealt
+
+
+## Ein eingesammeltes Item (`collectedLoot`).
+func collect_loot(item_id: String, quantity: int) -> void:
+	_loot[item_id] = _loot.get(item_id, 0) + quantity
+
+
+## Die eingesammelte Beute (eine Kopie).
+func get_loot() -> Dictionary[String, int]:
+	return _loot.duplicate()
+
+
+## Prüft die Endbedingung (`checkEndCondition`): Ist sie erfüllt, ist der Lauf geschafft. Nur ein
+## laufender Lauf kann so enden; gibt zurück, ob er jetzt geendet hat.
+func check_end(alive_enemy_count: int) -> bool:
+	if not is_running():
+		return false
+	if not _config.end_condition.is_met(get_elapsed_seconds(), alive_enemy_count):
+		return false
+	_end(Ending.COMPLETED)
+	return true
+
+
+## Die Figur hat 0 Leben (`beginDeath`): Der Lauf stirbt und endet nach der Verzögerung, ohne
+## Verzögerung sofort. Gibt zurück, ob die Meldung gilt (nur ein laufender Lauf stirbt).
+func report_death() -> bool:
+	if not is_running():
+		return false
+	_phase = Phase.DYING
+	_death_delay_remaining_ms = _death_delay_ms
+	if _death_delay_remaining_ms <= 0.0:
+		_end(Ending.DIED)
+	return true
+
+
+## Lässt die Todesverzögerung laufen (`updateDeathSequence`); genau der Aufruf, mit dem sie abläuft,
+## gibt `true` zurück.
+func advance_death(delta_ms: float) -> bool:
+	if _phase != Phase.DYING:
+		return false
+	_death_delay_remaining_ms -= delta_ms
+	if _death_delay_remaining_ms > 0.0:
+		return false
+	_end(Ending.DIED)
+	return true
+
+
+## Aufgeben (`forfeit`): Der Lauf endet sofort wie mit dem Tod der Figur. Gibt zurück, ob es galt.
+func forfeit() -> bool:
+	if _phase == Phase.ENDED:
+		return false
+	_end(Ending.DIED)
+	return true
+
+
+## Das Ergebnis mit den Zahlen dieses Laufs.
+func build_result() -> DungeonRunResult:
+	return DungeonRunResult.create(
+		_ending, get_elapsed_seconds(), _leveling.get_level(), _kills, _damage_dealt, get_loot()
+	)
+
+
+func _end(ending: Ending) -> void:
+	_phase = Phase.ENDED
+	_ending = ending

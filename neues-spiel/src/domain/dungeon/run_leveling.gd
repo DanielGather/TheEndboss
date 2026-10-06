@@ -1,0 +1,75 @@
+class_name RunLeveling
+extends RefCounted
+## EXP, Level und gewählte Upgrades eines Dungeon-Laufs (`level`, `xp`, `pendingLevelUps`, `gainXp`
+## und `currentLevelXpThreshold` in DungeonWorld.ts, `chosenUpgradeIds` und `getUpgradePickCounts`
+## in AbilityController.ts in TheIdle). Level-ups stauen sich: Eine Gutschrift kann mehrere
+## Schwellen auf einmal überspringen (mehrere Orbs zugleich), und jedes Level bekommt trotzdem seine
+## eigene Auswahl. Teil von `DungeonRun`; Zustand eines Laufs, nie im Spielstand.
+
+var _config: DungeonConfig
+var _level: int = 1
+var _xp: int = 0
+var _pending_level_ups: int = 0
+var _chosen_upgrade_ids: Array[String] = []
+
+
+static func create(config: DungeonConfig) -> RunLeveling:
+	var leveling := RunLeveling.new()
+	leveling._config = config
+	return leveling
+
+
+func get_level() -> int:
+	return _level
+
+
+func get_xp() -> int:
+	return _xp
+
+
+## Die EXP bis zum nächsten Level auf dem aktuellen Level.
+func get_xp_threshold() -> int:
+	return _config.get_xp_threshold(_level)
+
+
+## EXP gutschreiben (`gainXp`): Jede erreichte Schwelle hebt das Level und staut ein Level-up; der
+## Rest bleibt. Gibt die Zahl der neuen Level-ups zurück.
+func gain_xp(amount: int) -> int:
+	_xp += amount
+	var level_ups := 0
+	while _xp >= get_xp_threshold():
+		_xp -= get_xp_threshold()
+		_level += 1
+		level_ups += 1
+	_pending_level_ups += level_ups
+	return level_ups
+
+
+func has_pending_level_up() -> bool:
+	return _pending_level_ups > 0
+
+
+## Nimmt das nächste gestaute Level-up; `false`, wenn keines wartet.
+func take_pending_level_up() -> bool:
+	if not has_pending_level_up():
+		return false
+	_pending_level_ups -= 1
+	return true
+
+
+## Merkt sich ein gewähltes Upgrade (dieselbe ID darf mehrfach vorkommen: Stapel).
+func choose_upgrade(option_id: String) -> void:
+	_chosen_upgrade_ids.append(option_id)
+
+
+## Alle gewählten Upgrades in der Reihenfolge der Wahl (eine Kopie).
+func get_chosen_upgrade_ids() -> Array[String]:
+	return _chosen_upgrade_ids.duplicate()
+
+
+## Wie oft jede Option gewählt wurde (`getUpgradePickCounts`, für `max_picks_per_run`).
+func get_pick_counts() -> Dictionary[String, int]:
+	var counts: Dictionary[String, int] = {}
+	for option_id in _chosen_upgrade_ids:
+		counts[option_id] = counts.get(option_id, 0) + 1
+	return counts
