@@ -556,8 +556,8 @@ Gebaut in 21 Commits (je Modul einer, Tests zuerst, Mutationsproben je Modul), o
 - [ ] **Fähigkeiten** — `engine/AbilityController.ts`, `FirewaveController.ts`, `FlameCloakController.ts`, `MeteorShowerController.ts` → Szenen/Skripte unter `src/features/dungeon/abilities/` — *ersetzen*
 - [ ] **EXP-Orbs und Item-Drops** — `engine/ExpOrbController.ts`, `ItemDropController.ts` → Szenen — *ersetzen*
 - [ ] **Platzhalter und alte Sprites** — `engine/enemyPlaceholder.visuals.ts` (Strichmensch-Fallback), `enemySprite.visuals.ts` (8-Richtungs-Sprites), `model/direction.ts` (+ `direction.test.ts`, 15 Tests), `DUNGEON_SPRITE_DEFS` — *nicht portieren* (Beschluss 14, ungenutzt), siehe Befund
-- [ ] **Assets** — in 8a schon kopiert: `public/assets/enemies/` (3 Ordner, 11 PNGs) und `exp_orb/` (2). Offen: `sprites/Arrow01(32x32).png` → `assets/` (nur falls die Szene des Schützen es braucht; die Config nutzt `Archer_Arrow.png`) — *kopieren*
-- [ ] **Asset-Lizenzen** — in 8a für die vier Ordner eingetragen (Status „ungeklärt"); fehlt noch die Zeile für `assets/sprites/Arrow01(32x32).png`, sobald sie kopiert wird — *neu*
+- [x] **Assets** — in 8a schon kopiert: `public/assets/enemies/` (3 Ordner, 11 PNGs) und `exp_orb/` (2). In 8b: `sprites/Arrow01(32x32).png` → `assets/sprites/` (byte-identisch, Name unverändert; die Config des Schützen nutzt `Archer_Arrow.png`, Arrow01 ist der Standard-Pfeil der Referenz für Gegner ohne eigenen Pfeil) — *kopieren*
+- [x] **Asset-Lizenzen** — in 8a für die vier Ordner eingetragen (Status „ungeklärt"); in 8b die Zeile für `assets/sprites/Arrow01(32x32).png` — *neu*
 
 ### 8c – UI, HUD, Level-Up-Overlay (ohne Tilemap)
 
