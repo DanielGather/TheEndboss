@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firewave_view.tscn" id="10_firewave"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/flame_cloak_view.tscn" id="11_cloak"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/meteor_shower_view.tscn" id="12_meteor"]
+[ext_resource type="Script" path="res://src/features/dungeon/loot/exp_orbs_view.gd" id="13_orbs"]
+[ext_resource type="Script" path="res://src/features/dungeon/loot/item_drops_view.gd" id="14_drops"]
+[ext_resource type="Resource" path="res://src/config/item_icon_config.tres" id="15_icons"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -47,6 +50,17 @@ unique_name_in_owner = true
 
 [node name="Player" parent="World" instance=ExtResource("6_player")]
 unique_name_in_owner = true
+
+[node name="ItemDrops" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = 2600
+script = ExtResource("14_drops")
+icon_config = ExtResource("15_icons")
+
+[node name="ExpOrbs" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = 2700
+script = ExtResource("13_orbs")
 
 [node name="MeteorShower" parent="World" instance=ExtResource("12_meteor")]
 unique_name_in_owner = true

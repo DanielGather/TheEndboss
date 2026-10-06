@@ -65,6 +65,8 @@ var _auto_cast: FireballAutoCast = null
 var _firewave: AreaPulseAbility = null
 var _flame_cloak: AreaPulseAbility = null
 var _meteor_shower: MeteorShowerAbility = null
+var _orbs: ExpOrbField = null
+var _drops: ItemDropField = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
@@ -82,6 +84,8 @@ var _is_finished: bool = false
 @onready var _firewave_view: FirewaveView = %Firewave
 @onready var _flame_cloak_view: FlameCloakView = %FlameCloak
 @onready var _meteor_shower_view: MeteorShowerView = %MeteorShower
+@onready var _orbs_view: ExpOrbsView = %ExpOrbs
+@onready var _drops_view: ItemDropsView = %ItemDrops
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
 
@@ -103,6 +107,11 @@ func _ready() -> void:
 	_schedule = SpawnSchedule.create(_config.waves)
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()
+	_orbs = ExpOrbField.new()
+	_drops = ItemDropField.new()
+	_orbs_view.config = _config.exp_orb
+	_drops_view.config = _config.item_drop
+	_drops_view.game_content = GameState.game_content
 	_enemies.setup(_config)
 	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
@@ -223,6 +232,14 @@ func get_enemy_views() -> DungeonEnemies:
 	return _enemies
 
 
+func get_exp_orbs() -> ExpOrbField:
+	return _orbs
+
+
+func get_item_drops() -> ItemDropField:
+	return _drops
+
+
 ## Die Upgrades, die gerade zur Wahl stehen (leer, wenn kein Level-up wartet).
 func get_offered_choices() -> Array[AbilityUpgradeOption]:
 	return _offered_choices.duplicate()
@@ -253,10 +270,12 @@ func _run_running_frame(delta_ms: float) -> void:
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
 	_run.record_kills(step.deaths.size())
+	_drop_loot(step.deaths)
 	if _run.is_running():
 		_fire_fireball(delta_ms)
 		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
+		_collect_loot(delta_ms)
 		_run.check_end(_horde.get_alive_count())
 	_update_views()
 
@@ -271,6 +290,24 @@ func _run_dying_frame(delta_ms: float) -> void:
 		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
 	_run.advance_death(delta_ms)
 	_update_views()
+
+
+## Jeder Tote lässt einen EXP-Orb (seine `xp_reward`) und seine ausgewürfelten Drops fallen
+## (`EnemyDrops`, zwei Würfe je Eintrag).
+func _drop_loot(deaths: Array[EnemyDeath]) -> void:
+	for death in deaths:
+		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, _rng)
+		for rolled_drop in EnemyDrops.roll(death.enemy_def.drops, _rng):
+			_drops.spawn(death.position, rolled_drop, _config.item_drop, _rng)
+
+
+## Orbs und Items, die die Figur erreicht haben: EXP gutschreiben (vielleicht ein Level-up), Items
+## in die Beute des Laufs (gebucht wird erst am Ende).
+func _collect_loot(delta_ms: float) -> void:
+	var collected_xp := _orbs.advance(delta_ms, _player.position, _config.exp_orb)
+	for collected_drop in _drops.advance(delta_ms, _player.position, _config.item_drop):
+		_run.collect_loot(collected_drop.item_id, collected_drop.quantity)
+	gain_xp(collected_xp)
 
 
 func _update_wave() -> void:
@@ -533,6 +570,8 @@ func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void
 func _update_views() -> void:
 	_update_player_view()
 	_enemies.sync(_horde)
+	_orbs_view.sync(_orbs, _player.position)
+	_drops_view.sync(_drops, _player.position)
 
 
 ## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y), Leiste auf der Körpermitte.
