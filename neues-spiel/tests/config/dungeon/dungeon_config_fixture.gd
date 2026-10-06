@@ -27,7 +27,9 @@ static func build_config() -> DungeonConfig:
 
 	var exp_orb := ExpOrbLootConfig.new()
 	exp_orb.texture = EnemySpriteFixture.build_sheet(1)
+	exp_orb.motion = LootMotionConfig.new()
 	var item_drop := ItemDropLootConfig.new()
+	item_drop.motion = LootMotionConfig.new()
 
 	var config := DungeonConfig.new()
 	config.waves = [build_wave(0.0, 30.0), build_wave(30.0, 60.0)] as Array[DungeonWaveDef]

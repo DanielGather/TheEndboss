@@ -24,6 +24,13 @@ extends Resource
 ## (pickupRadiusPx): 40.
 @export var pickup_radius_px: float = 40.0
 
+@export_group("Bewegung")
+## Pop-Sprung, Schweben, Magnet und Schrumpfen.
+@export var motion: LootMotionConfig
+## Obergrenze sichtbarer Orbs; darüber wird die EXP eines neuen Orbs zum zuletzt gespawnten
+## addiert statt verworfen (mindestens 1). Referenzwert (effects expOrb.maxAlive): 60.
+@export var max_alive: int = 60
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -35,4 +42,11 @@ func validate() -> Array[String]:
 		ConfigChecks.find_positive_problems("fallback_radius_px", fallback_radius_px)
 	)
 	problems.append_array(ConfigChecks.find_positive_problems("pickup_radius_px", pickup_radius_px))
+	if motion == null:
+		problems.append("motion fehlt.")
+	else:
+		for motion_problem in motion.validate():
+			problems.append("motion: %s" % motion_problem)
+	if max_alive < 1:
+		problems.append("max_alive muss mindestens 1 sein (ist %d)." % max_alive)
 	return problems

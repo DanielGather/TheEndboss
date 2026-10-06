@@ -1,0 +1,41 @@
+class_name ExpOrbField
+extends RefCounted
+## Alle EXP-Orbs eines Laufs (`ExpOrbController` in TheIdle ohne die Darstellung): Spawn beim Tod
+## eines Gegners, Bewegung, Gutschrift beim Erreichen der Figur. Über `max_alive` wird die EXP eines
+## neuen Orbs zum zuletzt gespawnten addiert (`LootMotion.get_merge_index`), damit bei sehr vielen
+## Toden keine EXP verloren geht. Zustand eines Laufs.
+
+var _orbs: Array[ExpOrb] = []
+var _next_id: int = 1
+
+
+## Ein Orb mit `xp_reward` EXP am Ort des Todes; ohne EXP keiner.
+func spawn(
+	spawn_position: Vector2, xp_reward: int, config: ExpOrbLootConfig, rng: RandomNumberGenerator
+) -> void:
+	if xp_reward <= 0:
+		return
+	var merge_index := LootMotion.get_merge_index(_orbs.size(), config.max_alive)
+	if merge_index >= 0:
+		_orbs[merge_index].xp_reward += xp_reward
+		return
+	var pickup := LootPickup.spawn(spawn_position, config.motion, rng)
+	_orbs.append(ExpOrb.create(_next_id, pickup, xp_reward))
+	_next_id += 1
+
+
+## Ein Schritt aller Orbs; gibt die EXP der Orbs zurück, die die Figur jetzt erreicht haben.
+func advance(delta_ms: float, player_position: Vector2, config: ExpOrbLootConfig) -> int:
+	var collected_xp := 0
+	var remaining: Array[ExpOrb] = []
+	for orb in _orbs:
+		if orb.pickup.advance(delta_ms, player_position, config.pickup_radius_px, config.motion):
+			collected_xp += orb.xp_reward
+		else:
+			remaining.append(orb)
+	_orbs = remaining
+	return collected_xp
+
+
+func get_orbs() -> Array[ExpOrb]:
+	return _orbs

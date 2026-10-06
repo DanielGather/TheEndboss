@@ -2,9 +2,9 @@ class_name ItemDropLootConfig
 extends Resource
 ## Die Darstellung gedroppter Items (`DUNGEON_CONFIG.loot.itemDrop` in dungeon.config.ts in
 ## TheIdle): Größe, Aufnahmeradius und Ersatzkreis. WAS fällt und mit welcher Chance, steht je
-## Gegner (`EnemyDef.drops`); das Bild des Items kommt aus der `ItemIconConfig`, ohne Bild
-## erscheint der Ersatzkreis. Die Bewegung (Aufpoppen, Schweben, Magnet) ist Sache der Effekte
-## (Phase 9, `itemDrop` in effects.config.ts). Steht als Sub-Resource in der `DungeonConfig`.
+## Gegner (`EnemyDef.drops`); das Bild des Items kommt aus der `ItemIconConfig`, ohne Bild erscheint
+## der Ersatzkreis. Die Bewegung (Aufpoppen, Schweben, Magnet) steht in `motion` (`itemDrop` in
+## effects.config.ts, aus Phase 9 vorgezogen). Steht als Sub-Resource in der `DungeonConfig`.
 
 @export_group("Bild")
 ## Vergrößerung des Item-Bildes; 1 = Originalgröße (24 x 24 px). Referenzwert (spriteScale): 1.5.
@@ -22,6 +22,10 @@ extends Resource
 ## Farbe des Ersatzkreises. Referenzwert (fallbackCircle.color): #ffffff.
 @export var fallback_color: Color = Color.WHITE
 
+@export_group("Bewegung")
+## Pop-Sprung, Schweben, Magnet und Schrumpfen.
+@export var motion: LootMotionConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -31,4 +35,9 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("fallback_radius_px", fallback_radius_px)
 	)
+	if motion == null:
+		problems.append("motion fehlt.")
+	else:
+		for motion_problem in motion.validate():
+			problems.append("motion: %s" % motion_problem)
 	return problems
