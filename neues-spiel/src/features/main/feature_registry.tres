@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c5ma6537b2ap6" path="res://src/features/character/character_screen.tscn" id="5_char"]
 [ext_resource type="PackedScene" uid="uid://kjmeyr0grt7" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
 [ext_resource type="PackedScene" uid="uid://bfjfkg0cmsj1i" path="res://src/features/boss_arena/boss_arena.tscn" id="7_arena"]
+[ext_resource type="PackedScene" uid="uid://cvat7u8gwwxsb" path="res://src/features/dungeon/dungeon_world.tscn" id="8_dungeon"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -29,6 +30,7 @@ fullscreen_scene = ExtResource("7_arena")
 script = ExtResource("1_3eom8")
 feature = 3
 label = "Dungeon"
+fullscreen_scene = ExtResource("8_dungeon")
 
 [sub_resource type="Resource" id="Resource_dryeu"]
 script = ExtResource("1_3eom8")

@@ -4,9 +4,8 @@ extends GutTest
 # Navigation der Hauptszene hat einen Eintrag je Feature (Beschriftung und Panel); die
 # eingeschalteten Features (`FeatureFlags`) erscheinen in der Reihenfolge des Enums. Holzfäller,
 # Bergbau und Sägewerk entfallen (Beschluss 19). Belegt sind Schmelze, Schmiede, Charakter und
-# Profil (6a) mit einem Panel und der Boss (7a) mit einer Vollbild-Szene (die Arena, siehe
-# test_feature_entry.gd); der Dungeon hat noch nichts (`panel_scene` leer) und zeigt den
-# Platzhalter "kommt später".
+# Profil (6a) mit einem Panel, der Boss (7a) und der Dungeon (8c) mit einer Vollbild-Szene (Arena
+# und Dungeon-Welt mit Start-Bildschirm, siehe test_feature_entry.gd).
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
 # (Beschriftungen wie in `FEATURE_REGISTRY` der Referenz).
@@ -70,12 +69,24 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 		FeatureFlags.Feature.SMELTING,
 		FeatureFlags.Feature.SMITHING,
 		FeatureFlags.Feature.BOSS,
+		FeatureFlags.Feature.DUNGEON,
 		FeatureFlags.Feature.CHARACTER,
 		FeatureFlags.Feature.PROFILE
 	]
 
 	for entry in registry.entries:
 		assert_eq(entry.is_built(), built_features.has(entry.feature), entry.label)
+
+
+func test_the_dungeon_opens_its_world_in_the_whole_window() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	var dungeon := registry.get_entry(FeatureFlags.Feature.DUNGEON)
+
+	assert_true(dungeon.opens_fullscreen_scene())
+	assert_eq(
+		dungeon.fullscreen_scene.resource_path, "res://src/features/dungeon/dungeon_world.tscn"
+	)
+	assert_null(dungeon.panel_scene)
 
 
 func test_an_entry_shows_the_side_column_by_default() -> void:

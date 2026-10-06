@@ -2,17 +2,18 @@ class_name MainScreen
 extends Control
 ## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Navigation mit einem
 ## Eintrag je eingeschaltetem Feature (`FeatureFlags`), in der Mitte das Panel des gewählten
-## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Belegt sind Schmelze,
-## Schmiede, Charakter und Profil, der Dungeon zeigt einen Platzhalter "kommt später". In der
-## Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt es
-## nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
+## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Panels haben Schmelze,
+## Schmiede, Charakter und Profil; ein Eintrag ohne Szene zeigt den Platzhalter "kommt später". In
+## der Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt
+## es nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
 ##
 ## Ein Feature, dessen Panel die ganze Breite braucht (Charakter), blendet die Seitenspalte aus
-## (`FeatureEntry.shows_side_column`). Der Boss hat kein Panel: Sein Knopf öffnet die Arena
-## (`FeatureEntry.fullscreen_scene`) im ganzen Fenster und blendet das Spiel-Layout aus; sie bittet
-## mit `exit_requested` (Esc, "Zurück") um das Schließen, danach ist das Layout wieder da und das
-## Feature gewählt, das es vorher war (der Knopf schaltet nichts um). Mit `restart_requested`
-## ("Wiederholen") ersetzt die Hauptszene sie durch eine neue Instanz desselben Eintrags.
+## (`FeatureEntry.shows_side_column`). Boss und Dungeon haben kein Panel: Ihr Knopf öffnet die
+## Arena oder die Dungeon-Welt (`FeatureEntry.fullscreen_scene`) im ganzen Fenster und blendet das
+## Spiel-Layout aus; sie bittet mit `exit_requested` (Esc, "Zurück") um das Schließen, danach ist
+## das Layout wieder da und das Feature gewählt, das es vorher war (der Knopf schaltet nichts um).
+## Mit `restart_requested` ("Wiederholen") ersetzt die Hauptszene sie durch eine neue Instanz
+## desselben Eintrags.
 ##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat

@@ -1,10 +1,23 @@
 extends MainTestCase
 
 # Portiert aus App.tsx und featureRegistry.ts (TheIdle), ohne TS-Test (die Referenz hat keinen
-# dafür): welches Panel zu welchem Feature der Navigation gehört. Belegt sind Schmelze, Schmiede,
-# Charakter und Profil; der Dungeon zeigt den Platzhalter "kommt später". Der Boss hat kein Panel:
-# sein Knopf öffnet die Arena (test_main_fullscreen.gd), die Panels sind darum fünf, nicht sechs.
+# dafür): welches Panel zu welchem Feature der Navigation gehört. Panels haben Schmelze, Schmiede,
+# Charakter und Profil. Boss und Dungeon haben keines: Ihr Knopf öffnet die Arena oder die
+# Dungeon-Welt (test_main_fullscreen.gd, test_main_dungeon.gd), die Panels sind darum vier, nicht
+# sechs. Ein Eintrag ohne Szene zeigt den Platzhalter "kommt später" (in der echten Registry gibt
+# es seit 8c keinen mehr; der Test nimmt eine Kopie, in der dem Dungeon die Szene fehlt).
 # Navigation, Laden und Ladefehler: test_main.gd.
+
+const REGISTRY_PATH: String = "res://src/features/main/feature_registry.tres"
+
+
+## Die Hauptszene mit einer Registry, in der der Dungeon keine Szene hat.
+func _build_main_with_an_unbuilt_dungeon() -> MainScreen:
+	var registry := (load(REGISTRY_PATH) as FeatureRegistry).duplicate(true) as FeatureRegistry
+	registry.get_entry(FeatureFlags.Feature.DUNGEON).fullscreen_scene = null
+	var main := MainScene.instantiate() as MainScreen
+	main.registry = registry
+	return add_child_autofree(main) as MainScreen
 
 
 func test_the_first_panel_is_the_smelting_panel() -> void:
@@ -19,38 +32,40 @@ func test_the_second_panel_is_the_smithing_panel() -> void:
 	assert_true(panels(main)[1] is SmithingPanel)
 
 
-func test_the_fourth_panel_is_the_character_screen() -> void:
+func test_the_third_panel_is_the_character_screen() -> void:
 	var main := build_main()
 
-	var character_screen := panels(main)[3]
+	var character_screen := panels(main)[2]
 	assert_not_null(character_screen.find_child("StatList", true, false))
 	assert_not_null(character_screen.find_child("GridHost", true, false))
 
 
-func test_the_fifth_panel_is_the_profile_screen() -> void:
+func test_the_fourth_panel_is_the_profile_screen() -> void:
 	var main := build_main()
 
-	var profile_screen := panels(main)[4]
+	var profile_screen := panels(main)[3]
 	assert_not_null(profile_screen.find_child("AccountStatsPanel", true, false))
 	assert_not_null(profile_screen.find_child("ResetProgressButton", true, false))
 
 
-func test_the_feature_without_a_scene_shows_the_placeholder() -> void:
+func test_boss_and_dungeon_have_no_panel() -> void:
 	var main := build_main()
 
+	assert_eq(panels(main).size(), 4)
+	for panel in panels(main):
+		assert_false(panel is BossArena)
+		assert_false(panel is PlaceholderPanel)
+
+
+func test_a_feature_without_a_scene_shows_the_placeholder() -> void:
+	var main := _build_main_with_an_unbuilt_dungeon()
+
+	assert_eq(panels(main).size(), 5)
 	assert_true(panels(main)[2] is PlaceholderPanel)
 
 
-func test_the_boss_has_no_panel() -> void:
-	var main := build_main()
-
-	assert_eq(panels(main).size(), 5)
-	for panel in panels(main):
-		assert_false(panel is BossArena)
-
-
 func test_the_placeholder_names_the_feature_and_says_it_comes_later() -> void:
-	var main := build_main()
+	var main := _build_main_with_an_unbuilt_dungeon()
 
 	nav_buttons(main)[3].pressed.emit()
 

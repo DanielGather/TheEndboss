@@ -1,7 +1,8 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (Phase 7a): Ein Eintrag der Navigation kann statt eines Panels eine Szene
-# öffnen, die das ganze Fenster füllt (die Boss-Arena; Esc führt zurück). Ein Eintrag hat entweder
+# öffnen, die das ganze Fenster füllt (die Boss-Arena, seit 8c auch die Dungeon-Welt; Esc führt
+# zurück). Ein Eintrag hat entweder
 # ein Panel oder eine Vollbild-Szene, nie beides (Regel 4: Der ungültige Zustand ist nicht
 # darstellbar, die Registry lehnt ihn ab). Dazu: Die Wurzel jeder Vollbild-Szene ist ein
 # `FullscreenFeature` (das Signal `exit_requested`), damit die Hauptszene sie schließen kann.
@@ -55,14 +56,16 @@ func test_an_entry_with_only_a_panel_does_not_open_a_fullscreen_scene() -> void:
 	assert_true(entry.is_built())
 
 
-func test_the_real_registry_opens_the_arena_for_the_boss_and_only_for_the_boss() -> void:
+func test_the_real_registry_opens_a_fullscreen_scene_for_boss_and_dungeon_only() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
 		return
 
 	for entry in registry.entries:
-		var expected_to_open := entry.feature == FeatureFlags.Feature.BOSS
+		var expected_to_open := (
+			entry.feature in [FeatureFlags.Feature.BOSS, FeatureFlags.Feature.DUNGEON]
+		)
 		assert_eq(entry.opens_fullscreen_scene(), expected_to_open, entry.label)
 	var boss_scene := registry.get_entry(FeatureFlags.Feature.BOSS).fullscreen_scene
 	assert_eq(boss_scene.resource_path, "res://src/features/boss_arena/boss_arena.tscn")

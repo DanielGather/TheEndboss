@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://b2dl50eh8me26"]
-
-[ext_resource type="Script" path="res://src/features/dungeon/dungeon_launcher.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://src/features/dungeon/dungeon_world.tscn" id="2_world"]
-
-[node name="DungeonLauncher" type="Node"]
-script = ExtResource("1_script")
-world_scene = ExtResource("2_world")
