@@ -13,5 +13,9 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_meteor_shower_damage_boost(percent)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_meteor_damage_boost(percent)
+
+
 func validate() -> Array[String]:
 	return _find_percent_problems(percent)

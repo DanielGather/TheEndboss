@@ -14,6 +14,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_piercing(additional_hits)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_piercing(additional_hits)
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if additional_hits < 1:

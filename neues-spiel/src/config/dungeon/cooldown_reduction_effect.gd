@@ -14,5 +14,9 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_cooldown_reduction(percent)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_cooldown_reduction(percent)
+
+
 func validate() -> Array[String]:
 	return _find_percent_problems(percent)

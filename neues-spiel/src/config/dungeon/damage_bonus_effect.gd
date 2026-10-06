@@ -15,5 +15,9 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_damage_bonus(percent)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_damage_bonus(percent)
+
+
 func validate() -> Array[String]:
 	return _find_percent_problems(percent)

@@ -20,6 +20,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_additional_projectiles(count, angle_offset_deg, damage_multiplier)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_additional_projectiles(count, angle_offset_deg)
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if count < 1:

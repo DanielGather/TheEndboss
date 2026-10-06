@@ -15,5 +15,9 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_flat_damage_bonus(amount)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_flat_damage_bonus(amount)
+
+
 func validate() -> Array[String]:
 	return ConfigChecks.find_positive_problems("amount", amount)

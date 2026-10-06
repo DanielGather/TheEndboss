@@ -12,6 +12,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_meteor_shower_extra_strikes(count)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_meteor_extra_strikes(count)
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if count < 1:

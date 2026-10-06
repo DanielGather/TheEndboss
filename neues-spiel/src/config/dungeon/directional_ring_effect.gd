@@ -19,6 +19,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_directional_ring_tier(tier_angles_deg, damage_multiplier)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_directional_ring(tier_angles_deg.size())
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if tier_angles_deg.is_empty():

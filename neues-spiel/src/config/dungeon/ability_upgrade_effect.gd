@@ -10,6 +10,10 @@ extends Resource
 ## `compute*Stats` der Referenz). Die Summe wird nur hier verändert.
 @abstract func accumulate_into(tally: AbilityEffectTally) -> void
 
+## Die Stärke dieses Picks als Text für das Level-up-Overlay ("+5 % Schaden"): Die Zahlen kommen
+## aus diesem Effekt, die Vorlage aus den `UpgradeStrengthTexts` (eine Funktion je Art dort).
+@abstract func describe_strength(texts: UpgradeStrengthTexts) -> String
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 @abstract func validate() -> Array[String]
 

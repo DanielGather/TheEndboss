@@ -1,0 +1,93 @@
+extends GutTest
+
+# Neu (die Referenz zeigt im Level-up-Overlay nur Name und Beschreibung): die Stärke jedes Upgrades
+# als Text. Die Zahlen kommen aus dem Effekt der echten Option in `dungeon_abilities.tres`
+# (dungeon-ability-upgrades.config.ts: Doppelschuss 2 × 30°, 5 %, 5 %, 0,5, vier Ringstufen,
+# Durchschlag 1, Explosion 80 / 0,6, drei Freischaltungen, 15 %, 2 Meteore, 20 %, 20 %), nie aus
+# einem zweiten Wert. Regel 8: Config-Test mit `validate()`.
+
+const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
+const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
+
+const EXPECTED_STRENGTHS: Dictionary[String, String] = {
+	"fireball_double_shot": "+2 Feuerbälle (±30°)",
+	"fireball_cooldown_reduction": "−5 % Abklingzeit",
+	"fireball_damage_boost": "+5 % Schaden",
+	"fireball_base_damage_boost": "+0,5 Grundschaden",
+	"fireball_directional_ring": "+1 Ringstufe (von 4)",
+	"fireball_piercing": "+1 Gegner durchschlagen",
+	"fireball_explosion": "Explosion: Radius 80, 60 % Schaden",
+	"unlock_firewave": "Neue Fähigkeit",
+	"unlock_flame_cloak": "Neue Fähigkeit",
+	"unlock_meteor_shower": "Neue Fähigkeit",
+	"flame_cloak_radius_boost": "+15 % Radius",
+	"meteor_shower_extra_meteors": "+2 Meteore je Schauer",
+	"meteor_shower_radius_boost": "+20 % Radius",
+	"meteor_shower_damage_boost": "+20 % Schaden",
+}
+
+
+func _texts() -> UpgradeStrengthTexts:
+	return (load(UI_CONFIG_PATH) as DungeonUiConfig).strength_texts
+
+
+func test_every_real_option_shows_its_strength_from_its_effect() -> void:
+	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
+	assert_eq(abilities.upgrades.size(), EXPECTED_STRENGTHS.size(), "jede Option hat eine Zeile")
+
+	for option in abilities.upgrades:
+		assert_eq(
+			option.effect.describe_strength(_texts()),
+			EXPECTED_STRENGTHS.get(option.id, ""),
+			option.id
+		)
+
+
+func test_the_strength_follows_the_effect_not_a_second_value() -> void:
+	var effect := DamageBonusEffect.new()
+	effect.percent = 12.5
+
+	assert_eq(effect.describe_strength(_texts()), "+12,5 % Schaden")
+
+
+func test_the_explosion_shows_its_damage_as_a_percentage_of_the_hit() -> void:
+	var effect := ExplosionOnImpactEffect.new()
+	effect.radius_px = 95.5
+	effect.damage_multiplier = 1.25
+
+	assert_eq(effect.describe_strength(_texts()), "Explosion: Radius 95,5, 125 % Schaden")
+
+
+func test_the_ring_counts_its_tiers() -> void:
+	var effect := DirectionalRingEffect.new()
+	effect.tier_angles_deg = [PackedFloat64Array([90.0]), PackedFloat64Array([180.0])]
+
+	assert_eq(effect.describe_strength(_texts()), "+1 Ringstufe (von 2)")
+
+
+func test_numbers_use_a_comma_and_at_most_two_decimals() -> void:
+	assert_eq(UpgradeStrengthTexts.format_number(5.0), "5")
+	assert_eq(UpgradeStrengthTexts.format_number(0.5), "0,5")
+	assert_eq(UpgradeStrengthTexts.format_number(1.25), "1,25")
+	assert_eq(UpgradeStrengthTexts.format_number(1.005), "1,01")
+	assert_eq(UpgradeStrengthTexts.format_number(80.0), "80")
+
+
+func test_a_default_set_of_texts_is_valid() -> void:
+	assert_eq(UpgradeStrengthTexts.new().validate(), [] as Array[String])
+
+
+func test_a_template_without_its_placeholder_is_rejected() -> void:
+	var texts := UpgradeStrengthTexts.new()
+	texts.explosion_format = "Explosion: Radius {radius}"
+
+	assert_string_contains(" ".join(texts.validate()), "explosion_format")
+	assert_string_contains(" ".join(texts.validate()), "{damage}")
+
+
+func test_an_empty_text_is_rejected() -> void:
+	for property_name: String in ["unlock_text", "damage_bonus_format", "piercing_format"]:
+		var texts := UpgradeStrengthTexts.new()
+		texts.set(property_name, "  ")
+
+		assert_string_contains(" ".join(texts.validate()), property_name)

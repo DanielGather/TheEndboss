@@ -32,3 +32,18 @@ static func find_range_problems(
 			"%s muss zwischen %s und %s liegen (ist %s)." % [property_name, minimum, maximum, value]
 		)
 	return problems
+
+
+## Die Textvorlage ist nicht leer und enthält jeden benannten Platzhalter (`{percent}`), den der
+## Code mit `String.format` einsetzt; ein fehlender bliebe sonst still leer.
+static func find_template_problems(
+	property_name: String, template: String, placeholders: PackedStringArray
+) -> Array[String]:
+	var problems: Array[String] = []
+	if template.strip_edges().is_empty():
+		problems.append("%s darf nicht leer sein." % property_name)
+		return problems
+	for placeholder in placeholders:
+		if not template.contains("{%s}" % placeholder):
+			problems.append('%s braucht den Platzhalter "{%s}".' % [property_name, placeholder])
+	return problems

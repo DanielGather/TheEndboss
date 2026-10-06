@@ -52,3 +52,25 @@ func test_range_rejects_values_beyond_the_borders_and_not_finite_values() -> voi
 
 		assert_eq(problems.size(), 1, "%s" % invalid_value)
 		assert_string_contains(problems[0], "chance")
+
+
+func test_template_accepts_a_text_with_all_placeholders() -> void:
+	var problems := ConfigChecks.find_template_problems(
+		"hp_format", "HP: {hp} / {max_hp}", PackedStringArray(["hp", "max_hp"])
+	)
+
+	assert_eq(problems, [] as Array[String])
+
+
+func test_template_names_each_missing_placeholder() -> void:
+	var problems := ConfigChecks.find_template_problems(
+		"hp_format", "HP: {hp}", PackedStringArray(["hp", "max_hp"])
+	)
+
+	assert_eq(problems, ['hp_format braucht den Platzhalter "{max_hp}".'] as Array[String])
+
+
+func test_template_rejects_an_empty_text_once() -> void:
+	var problems := ConfigChecks.find_template_problems("title", "  ", PackedStringArray(["level"]))
+
+	assert_eq(problems, ["title darf nicht leer sein."] as Array[String])

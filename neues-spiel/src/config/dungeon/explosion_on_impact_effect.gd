@@ -16,6 +16,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_explosion(radius_px, damage_multiplier)
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_explosion(radius_px, damage_multiplier)
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(ConfigChecks.find_positive_problems("radius_px", radius_px))

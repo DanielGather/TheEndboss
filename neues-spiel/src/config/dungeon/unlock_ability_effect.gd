@@ -43,6 +43,10 @@ func unlocks(ability_id: DungeonAbility.Id) -> bool:
 	return ability != Unlockable.UNSET and get_unlocked_ability() == ability_id
 
 
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.describe_unlock()
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if ability == Unlockable.UNSET:

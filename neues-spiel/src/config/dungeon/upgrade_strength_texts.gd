@@ -1,0 +1,114 @@
+class_name UpgradeStrengthTexts
+extends Resource
+## Die Stärke eines Upgrades als Text für das Level-up-Overlay ("+5 % Schaden", "+2 Feuerbälle"),
+## neu gegenüber der Referenz (`LevelUpOverlay.tsx` zeigt nur Name und Beschreibung). Die Zahlen
+## kommen aus dem Effekt der Option (`AbilityUpgradeEffect.describe_strength` ruft die passende
+## Funktion hier), nie aus einem zweiten Wert: Ändert jemand den Effekt in der Config, ändert sich
+## die Anzeige mit. Die Vorlagen haben benannte Platzhalter in geschweiften Klammern (`{percent}`),
+## weil viele ein Prozentzeichen enthalten; `validate()` prüft, dass jeder Platzhalter da ist.
+
+@export_group("Feuerball")
+## Zusätzliche Projektile; Platzhalter `{count}` (Anzahl) und `{angle}` (Versatz in Grad).
+@export var additional_projectiles_format: String = "+{count} Feuerbälle (±{angle}°)"
+## Kürzere Abklingzeit; Platzhalter `{percent}`.
+@export var cooldown_reduction_format: String = "−{percent} % Abklingzeit"
+## Mehr Schaden in Prozent; Platzhalter `{percent}`.
+@export var damage_bonus_format: String = "+{percent} % Schaden"
+## Mehr Grundschaden; Platzhalter `{amount}`.
+@export var flat_damage_bonus_format: String = "+{amount} Grundschaden"
+## Feuerring; Platzhalter `{tiers}` (Zahl der Stufen).
+@export var directional_ring_format: String = "+1 Ringstufe (von {tiers})"
+## Durchschlag; Platzhalter `{hits}` (weitere Gegner).
+@export var piercing_format: String = "+{hits} Gegner durchschlagen"
+## Explosion beim Einschlag; Platzhalter `{radius}` und `{damage}` (Schaden in Prozent des
+## Treffers).
+@export var explosion_format: String = "Explosion: Radius {radius}, {damage} % Schaden"
+
+@export_group("Weitere Fähigkeiten")
+## Eine Fähigkeit freischalten (ohne Platzhalter).
+@export var unlock_text: String = "Neue Fähigkeit"
+## Größerer Radius (Flammenmantel, Meteorschauer); Platzhalter `{percent}`.
+@export var radius_boost_format: String = "+{percent} % Radius"
+## Mehr Meteore; Platzhalter `{count}`.
+@export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
+## Mehr Schaden der Meteore; Platzhalter `{percent}`.
+@export var meteor_damage_boost_format: String = "+{percent} % Schaden"
+
+
+## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
+static func format_number(value: float) -> String:
+	return Stats.format_stat_value(Stats.StatFormat.NUMBER, value).replace(".", ",")
+
+
+func describe_additional_projectiles(count: int, angle_offset_deg: float) -> String:
+	return additional_projectiles_format.format(
+		{"count": str(count), "angle": format_number(angle_offset_deg)}
+	)
+
+
+func describe_cooldown_reduction(percent: float) -> String:
+	return cooldown_reduction_format.format({"percent": format_number(percent)})
+
+
+func describe_damage_bonus(percent: float) -> String:
+	return damage_bonus_format.format({"percent": format_number(percent)})
+
+
+func describe_flat_damage_bonus(amount: float) -> String:
+	return flat_damage_bonus_format.format({"amount": format_number(amount)})
+
+
+func describe_directional_ring(tier_count: int) -> String:
+	return directional_ring_format.format({"tiers": str(tier_count)})
+
+
+func describe_piercing(additional_hits: int) -> String:
+	return piercing_format.format({"hits": str(additional_hits)})
+
+
+func describe_explosion(radius_px: float, damage_multiplier: float) -> String:
+	return explosion_format.format(
+		{"radius": format_number(radius_px), "damage": format_number(damage_multiplier * 100.0)}
+	)
+
+
+func describe_unlock() -> String:
+	return unlock_text
+
+
+func describe_radius_boost(percent: float) -> String:
+	return radius_boost_format.format({"percent": format_number(percent)})
+
+
+func describe_meteor_extra_strikes(count: int) -> String:
+	return meteor_extra_strikes_format.format({"count": str(count)})
+
+
+func describe_meteor_damage_boost(percent: float) -> String:
+	return meteor_damage_boost_format.format({"percent": format_number(percent)})
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
+## Platzhalter.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var required_placeholders: Dictionary[String, PackedStringArray] = {
+		"additional_projectiles_format": PackedStringArray(["count", "angle"]),
+		"cooldown_reduction_format": PackedStringArray(["percent"]),
+		"damage_bonus_format": PackedStringArray(["percent"]),
+		"flat_damage_bonus_format": PackedStringArray(["amount"]),
+		"directional_ring_format": PackedStringArray(["tiers"]),
+		"piercing_format": PackedStringArray(["hits"]),
+		"explosion_format": PackedStringArray(["radius", "damage"]),
+		"unlock_text": PackedStringArray(),
+		"radius_boost_format": PackedStringArray(["percent"]),
+		"meteor_extra_strikes_format": PackedStringArray(["count"]),
+		"meteor_damage_boost_format": PackedStringArray(["percent"]),
+	}
+	for property_name in required_placeholders:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, str(get(property_name)), required_placeholders[property_name]
+			)
+		)
+	return problems
