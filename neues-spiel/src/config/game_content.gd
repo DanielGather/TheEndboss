@@ -44,6 +44,10 @@ extends Resource
 ## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
 @export var boss_loot_tables: Array[BossLootTable] = []
 
+@export_group("Dungeon")
+## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
+@export var dungeon: DungeonContent
+
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
@@ -125,6 +129,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_loot())
+	problems.append_array(_validate_dungeon())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -335,6 +340,41 @@ func _validate_boss_loot() -> Array[String]:
 					)
 				)
 			table_by_item_id[drop.item_id] = first_boss_id
+	return problems
+
+
+## Der Dungeon (`validateEnemyDrops` in dungeon-enemies.config.ts in TheIdle): `DungeonContent`
+## prüft sich und die Verweise seiner Teile; hier die Verweise auf die Items. Jeder Drop eines
+## Gegners nennt ein Item, das es gibt, und keine Ausrüstung: Ausrüstung liegt nur in den Rastern,
+## das Mengen-Inventar nimmt nur Rohstoffe und Barren. Dass Chance und Menge stimmen, prüft
+## `ItemDropDef.validate()`.
+func _validate_dungeon() -> Array[String]:
+	var problems: Array[String] = []
+	if dungeon == null:
+		problems.append("dungeon fehlt.")
+		return problems
+
+	_append_prefixed(problems, "dungeon", dungeon.validate())
+	for enemy_def in dungeon.enemies:
+		if enemy_def != null:
+			problems.append_array(_find_drop_reference_problems(enemy_def))
+	return problems
+
+
+func _find_drop_reference_problems(enemy_def: EnemyDef) -> Array[String]:
+	var problems: Array[String] = []
+	for drop_index in enemy_def.drops.size():
+		var drop := enemy_def.drops[drop_index]
+		if drop == null or drop.item_id.is_empty():
+			continue
+		var prefix := 'dungeon: Gegner "%s": drops[%d]' % [enemy_def.id, drop_index]
+		var dropped_item := get_item(drop.item_id)
+		if dropped_item == null:
+			problems.append('%s: "%s" ist ein unbekanntes Item.' % [prefix, drop.item_id])
+		elif dropped_item is GridEquipmentItemDef:
+			problems.append(
+				'%s: "%s" ist Ausrüstung; nur Rohstoffe können droppen.' % [prefix, drop.item_id]
+			)
 	return problems
 
 

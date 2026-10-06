@@ -1,0 +1,43 @@
+class_name DungeonDevConfig
+extends Resource
+## Schalter nur zum lokalen Testen (`DUNGEON_DEV_CONFIG` in dungeon-dev.config.ts in TheIdle): Statt
+## jedes Mal einen ganzen Lauf durchzuspielen, lässt sich so gezielt eine einzelne Fähigkeit testen.
+## **Wirkt nur im Debug-Build**, nie im Export: Die Referenz mahnt "NICHT für den Release befüllt
+## lassen"; hier sorgt dafür die Abfrage mit `is_debug_build` (der Aufrufer gibt
+## `OS.is_debug_build()` mit, die Domain ruft `OS` nicht selbst, Regel 5 und 10).
+
+@export_group("Testen")
+## Fähigkeiten, die in JEDEM Dungeon-Lauf deaktiviert werden. Der Feuerball feuert dann nicht mehr
+## automatisch und macht keinen Schaden. Feuerwelle, Flammenmantel und Meteorschauer lassen sich
+## nicht mehr freischalten: Ihre Freischalt-Option (und beim Flammenmantel "größerer Radius")
+## verschwindet aus der Level-up-Auswahl, damit beim Testen keine andere Fähigkeit die raren Slots
+## wegnimmt. Leer = normales Spiel.
+@export var disabled_ability_ids: Array[DungeonAbility.Id] = []
+## EXP, die direkt bei Laufstart vergeben werden, über dieselbe Logik wie echte EXP-Orbs: Es lösen
+## also ein oder mehrere Level-ups mit Pause und Auswahl aus, ohne einen Gegner zu töten. Praktisch
+## mit `disabled_ability_ids`: Sind z. B. nur "Flammenmantel" testbar, bekommst du sofort die
+## Freischalt-Option angezeigt, statt in einer Sackgasse zu stecken (kein Schaden, keine Kills,
+## keine EXP). 0 = normales Spiel.
+@export var starting_xp: int = 0
+
+
+## Die abgeschalteten Fähigkeiten dieses Laufs: leer außerhalb des Debug-Builds. Gibt eine Kopie
+## zurück.
+func get_disabled_ability_ids(is_debug_build: bool) -> Array[DungeonAbility.Id]:
+	var ability_ids: Array[DungeonAbility.Id] = []
+	if is_debug_build:
+		ability_ids.assign(disabled_ability_ids)
+	return ability_ids
+
+
+## Die EXP zum Start dieses Laufs: 0 außerhalb des Debug-Builds.
+func get_starting_xp(is_debug_build: bool) -> int:
+	return starting_xp if is_debug_build else 0
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if starting_xp < 0:
+		problems.append("starting_xp muss mindestens 0 sein (ist %d)." % starting_xp)
+	return problems

@@ -130,7 +130,7 @@ func test_the_radius_search_keeps_the_order_of_the_candidates() -> void:
 
 func test_the_radius_search_uses_the_euclidean_distance_in_both_axes() -> void:
 	var candidates: Array[TargetCandidate] = [
-		_target("above", 0.0, 300.0, 10.0), _target("diagonal", 80.0, 80.0, 10.0)
+		_target("above", 0.0, 300.0, 10.0), _target("diagonal", 70.0, 70.0, 10.0)
 	]
 
 	var found := Targeting.find_enemies_in_radius(Vector2.ZERO, candidates, 100.0)

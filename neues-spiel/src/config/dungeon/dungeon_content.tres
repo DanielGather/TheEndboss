@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonContent" format=3 uid="uid://4xauckgyniin"]
+
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_abilities.tres" id="1_jktvg"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_dev_config.tres" id="2_ft8hl"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_config.tres" id="3_jftbm"]
+[ext_resource type="Script" path="res://src/config/dungeon/enemy_def.gd" id="4_h4mi5"]
+[ext_resource type="Resource" path="res://src/config/dungeon/enemies/skeleton_melee.tres" id="5_6o3ms"]
+[ext_resource type="Resource" path="res://src/config/dungeon/enemies/goblin_ranged.tres" id="6_r6iuv"]
+[ext_resource type="Resource" path="res://src/config/dungeon/enemies/cultist_mage.tres" id="7_s5kje"]
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_content.gd" id="8_7rtv2"]
+
+[resource]
+script = ExtResource("8_7rtv2")
+dungeon_config = ExtResource("3_jftbm")
+abilities = ExtResource("1_jktvg")
+enemies = Array[ExtResource("4_h4mi5")]([ExtResource("5_6o3ms"), ExtResource("6_r6iuv"), ExtResource("7_s5kje")])
+dev_config = ExtResource("2_ft8hl")

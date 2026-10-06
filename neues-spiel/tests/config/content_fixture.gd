@@ -8,7 +8,8 @@ const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
 
 
 ## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
-## Schmiede-Rezept, beide Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12).
+## Schmiede-Rezept, beide Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12), dazu ein
+## kleiner Dungeon (`DungeonContentFixture`: ein Nahkämpfer mit einem Kupfererz-Drop).
 static func build_content() -> GameContent:
 	var content := GameContent.new()
 	content.character_config = load(CHARACTER_CONFIG_PATH) as CharacterConfig
@@ -27,6 +28,7 @@ static func build_content() -> GameContent:
 	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
 	content.item_upgrade_config = build_item_upgrade_config()
 	content.feature_flags = FeatureFlags.new()
+	content.dungeon = DungeonContentFixture.build_content()
 	return content
 
 

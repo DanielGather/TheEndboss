@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DungeonDevConfig" format=3 uid="uid://dq0hiragcbs4p"]
+
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_dev_config.gd" id="1_houx6"]
+
+[resource]
+script = ExtResource("1_houx6")

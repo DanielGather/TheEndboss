@@ -64,6 +64,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.inventory_grid_config)
 	assert_not_null(content.item_upgrade_config)
 	assert_not_null(content.feature_flags)
+	assert_not_null(content.dungeon)
 	assert_eq(content.items.size(), 21, "6 Ressourcen, 5 Kupferteile und 10 Warlock-Teile")
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
