@@ -55,6 +55,12 @@ func test_the_player_and_the_spawn_limits_are_the_values_of_the_reference() -> v
 	assert_true(_config.enemies_collide_with_each_other)
 
 
+func test_the_constants_of_the_enemy_controller_are_the_values_of_the_reference() -> void:
+	# EnemyController.ts: KEEP_DISTANCE_HYSTERESIS_PX 15, `margin` der Pfeile 60.
+	assert_eq(_config.keep_distance_hysteresis_px, 15.0)
+	assert_eq(_config.arrow_exit_margin_px, 60.0)
+
+
 func test_there_are_ten_waves_of_thirty_seconds_in_a_row() -> void:
 	assert_eq(_config.waves.size(), 10)
 	for wave_index in _config.waves.size():

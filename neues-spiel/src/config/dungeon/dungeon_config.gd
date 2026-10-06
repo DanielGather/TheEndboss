@@ -44,6 +44,13 @@ enum NoTargetCooldown {
 ## an ist. Bei sehr vielen Gegnern aus, falls es die Leistung drückt. Referenzwert
 ## (enemies.collideWithEachOther): an.
 @export var enemies_collide_with_each_other: bool = true
+## Halbe Breite der Zone um den Wunschabstand, in der Schützen und Magier stehen bleiben, in
+## Einheiten (mindestens 0): Sie verhindert Zittern genau auf dem Abstand. In der Referenz eine
+## Konstante im Code (KEEP_DISTANCE_HYSTERESIS_PX in EnemyController.ts): 15.
+@export var keep_distance_hysteresis_px: float = 15.0
+## Wie weit ein Pfeil außerhalb der Welt fliegt, bevor er verschwindet, in Einheiten (mindestens
+## 0). In der Referenz eine Konstante im Code (`margin` in `updateArrows`): 60.
+@export var arrow_exit_margin_px: float = 60.0
 
 @export_group("Wellen")
 ## Die Wellen (Referenz: zehn à 30 Sekunden). Pro Welle stellst du ein, WELCHE Gegner und WIE VIELE
@@ -142,6 +149,14 @@ func _find_enemy_limit_problems() -> Array[String]:
 				% [spawn_margin_px, world_size]
 			)
 		)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems(
+			"keep_distance_hysteresis_px", keep_distance_hysteresis_px
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("arrow_exit_margin_px", arrow_exit_margin_px)
+	)
 	if max_total_alive_enemies < 1:
 		problems.append(
 			"max_total_alive_enemies muss mindestens 1 sein (ist %d)." % max_total_alive_enemies
