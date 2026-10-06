@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="RangedSpriteDef" format=3 uid="uid://b20nif1o2slc0"]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Arrow.png" id="1_kq5ee"]
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="2_lm26p"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Attack.png" id="3_ed7nd"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Death.png" id="4_u61q0"]
+[ext_resource type="Script" path="res://src/config/dungeon/ranged_sprite_def.gd" id="5_csp2t"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Walk.png" id="6_354qf"]
+
+[sub_resource type="Resource" id="Resource_p46xk"]
+script = ExtResource("2_lm26p")
+sheet = ExtResource("3_ed7nd")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_iqk12"]
+script = ExtResource("2_lm26p")
+sheet = ExtResource("4_u61q0")
+frames = Array[int]([1, 2, 3, 4])
+loop = false
+
+[sub_resource type="Resource" id="Resource_om578"]
+script = ExtResource("2_lm26p")
+sheet = ExtResource("6_354qf")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[resource]
+script = ExtResource("5_csp2t")
+attack = SubResource("Resource_p46xk")
+arrow_texture = ExtResource("1_kq5ee")
+anchor_px = Vector2(50, 58)
+walk = SubResource("Resource_om578")
+death = SubResource("Resource_iqk12")
+hitbox_offset_px = Vector2(0, -9)

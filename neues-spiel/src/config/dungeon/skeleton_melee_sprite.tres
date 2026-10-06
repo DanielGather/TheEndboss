@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MeleeSpriteDef" format=3 uid="uid://chieyp8u7coy8"]
+
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_ce2s4"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Attack02.png" id="2_dke4u"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Death.png" id="3_3v0or"]
+[ext_resource type="Script" path="res://src/config/dungeon/melee_sprite_def.gd" id="4_at4m3"]
+[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Walk.png" id="5_sys8t"]
+
+[sub_resource type="Resource" id="Resource_tv64q"]
+script = ExtResource("1_ce2s4")
+sheet = ExtResource("2_dke4u")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_0dmn5"]
+script = ExtResource("1_ce2s4")
+sheet = ExtResource("3_3v0or")
+frames = Array[int]([1, 2, 3, 4])
+loop = false
+
+[sub_resource type="Resource" id="Resource_vnct5"]
+script = ExtResource("1_ce2s4")
+sheet = ExtResource("5_sys8t")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[resource]
+script = ExtResource("4_at4m3")
+attack = SubResource("Resource_tv64q")
+walk = SubResource("Resource_vnct5")
+death = SubResource("Resource_0dmn5")
+hitbox_offset_px = Vector2(0, -7)

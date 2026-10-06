@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="MageSpriteDef" format=3 uid="uid://bd2e0kncwivwe"]
+
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Beam.png" id="1_tox61"]
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="2_210qk"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Cast.png" id="3_1vdsi"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="4_kjs67"]
+[ext_resource type="Script" path="res://src/config/dungeon/mage_sprite_def.gd" id="5_e3tx7"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="6_q3x3v"]
+
+[sub_resource type="Resource" id="Resource_liopq"]
+script = ExtResource("2_210qk")
+sheet = ExtResource("3_1vdsi")
+frames = Array[int]([4, 5])
+loop = false
+
+[sub_resource type="Resource" id="Resource_pnde2"]
+script = ExtResource("2_210qk")
+sheet = ExtResource("3_1vdsi")
+frames = Array[int]([6, 7])
+loop = false
+
+[sub_resource type="Resource" id="Resource_tfkpu"]
+script = ExtResource("2_210qk")
+sheet = ExtResource("3_1vdsi")
+frames = Array[int]([1, 2, 3])
+fps = 8.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_2w4nl"]
+script = ExtResource("2_210qk")
+sheet = ExtResource("4_kjs67")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+loop = false
+
+[sub_resource type="Resource" id="Resource_6x1nm"]
+script = ExtResource("2_210qk")
+sheet = ExtResource("6_q3x3v")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 8.0
+
+[resource]
+script = ExtResource("5_e3tx7")
+cast_windup = SubResource("Resource_tfkpu")
+cast_active = SubResource("Resource_liopq")
+cast_recoil = SubResource("Resource_pnde2")
+beam_texture = ExtResource("1_tox61")
+anchor_px = Vector2(52, 45)
+foot_offset_px = 6.0
+walk = SubResource("Resource_6x1nm")
+death = SubResource("Resource_2w4nl")
+hitbox_radius_px = 6.0
