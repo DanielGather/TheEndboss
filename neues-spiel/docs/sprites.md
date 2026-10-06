@@ -45,7 +45,15 @@ Der Plan der Referenz nutzt vom Cast-Sheet nur die Schussphase (Bilder 5–9). F
 
 ## Gegner des Dungeons (`assets/enemies/`, Phase 8a)
 
-Kopiert aus `TheIdle/public/assets/enemies/` (byte-identisch, SHA-Vergleich beim Kopieren), dazu `assets/exp_orb/` (zwei einzelne Bilder, kein Sheet). Dieselbe Form wie oben: eine Zeile, Bilder 100×100 px, die Figur schaut nach rechts. **Anders als die Tabelle oben ist diese nicht aus einem Kontaktbogen geprüft:** Größe und Bildzahl stammen aus den Dateiköpfen, die Bildnummern der Clips aus den Referenz-Configs (`skeleton-melee.config.ts`, `skeleton-archer.config.ts`, `ghostfire.config.ts`). Das Aussehen prüft Phase 8b mit den Szenen.
+Kopiert aus `TheIdle/public/assets/enemies/` (byte-identisch, SHA-Vergleich beim Kopieren), dazu `assets/exp_orb/` (zwei einzelne Bilder, kein Sheet). Dieselbe Form wie oben: eine Zeile, Bilder 100×100 px, die Figur schaut nach rechts.
+
+**Geprüft in Phase 8b mit Kontaktbögen** (je Gegner ein Bogen, je Clip zwei Zeilen: die Bilder in der Reihenfolge der echten `.tres`, darunter um den Anker gespiegelt; eingezeichnet Anker, Hitbox-Kreis, Inhaltsbox und beim Magier der Fußversatz; dazu die Inhaltsbox jedes Bildes als Zahl). Ergebnis: **Alle Werte der Configs passen, keine Korrektur nötig.**
+
+- **Skelett** (`skeleton_melee`): Walk 1–8 gleichmäßiger Schritt; Angriff 1 Ruhe, 2–3 Ausholen, **4–5 Hiebbogen** (Inhalt bis x 79), 6–7 zurück: `attack_hit_frame` 4 trifft den Beginn des Bogens. Tod 1 stehend, 2 Schwert fällt, 3–4 liegt. Anker (50, 57) = Mitte des Körpers an der Unterkante der Füße (Inhalt y bis 56); Hitbox Radius 8 um (50, 50) deckt Schädel und Rumpf.
+- **Skelett-Schütze** (`goblin_ranged`): Angriff 1–3 Spannen, 4–6 Zielen mit aufgelegtem Pfeil, **7 Abschuss** (Pfeil und Blitz bis x 76), 8–9 zurück: `release_frame` 7 passt. Die Mündung Anker (50, 58) + (10, −8) = (60, 50) liegt genau auf der Pfeilzeile in Bild 7 (y 50, ab x 60). Der Pfeil-Ausschnitt (41, 47, 20, 7) ist genau die Inhaltsbox von `Archer_Arrow.png`.
+- **Kultist „Ghostfire“** (`cultist_mage`): Flammenschädel, Flamme nach oben. Vorwarnung 1–3 Flamme wächst, **Aktivphase 4–5 Rückstoß nach links** (Inhalt x 34–56: Er feuert nach rechts), Rückstoß 6 noch weiter links, 7 zurück in die Grundpose; Tod 1–3 Flamme erlischt, 4–6 der Schädel fällt (unter den Anker, gewollt). Anker (52, 45) = Schädelmitte (Inhalt x 46–59), Fußversatz 6 = Unterkante des Schädels. Strahl: Bild 1 dünne Linie (Zeile 42), Bild 2 Bogen (x 0–14, y 32–54) und Körper (Zeilen 41–43), Bild 3 nur die Linie ohne Bogen; die Ausschnitte der Config treffen das pixelgenau.
+
+Der Bogen entsteht mit einem Hilfsskript (Python mit PIL, nicht im Repository), das die Werte über ein Godot-Skript aus den echten `.tres` liest.
 
 | Datei | Bild (px) | Bilder | Config |
 |---|---|---|---|
