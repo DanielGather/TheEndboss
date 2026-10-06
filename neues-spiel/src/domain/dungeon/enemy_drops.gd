@@ -1,0 +1,55 @@
+class_name EnemyDrops
+extends RefCounted
+## Das Auswürfeln der Drops eines gestorbenen Gegners (`rollEnemyDrops` in rollEnemyDrops.ts in
+## TheIdle): welche Items fallen und wie viele, eine reine Entscheidung ohne Spawn (Regel 5). Das
+## Erzeugen der sichtbaren Items macht die Szene (Phase 8b).
+##
+## Jeder Eintrag wird einzeln gewürfelt: erst die Dropchance (Prozent), bei Erfolg die Menge
+## zwischen `quantity_min` und `quantity_max` (beide eingeschlossen), in der Reihenfolge der Liste.
+##
+## **Würfe:** `roll` würfelt mit dem übergebenen `RandomNumberGenerator`, **zwei Würfe je Eintrag**
+## (Dropchance, Menge), auch wenn der Eintrag nicht fällt: ein Eintrag verbraucht immer gleich
+## viel. Die Referenz würfelt die Menge nur bei einem Treffer. Der Kern `roll_from_rolls` ist rein
+## und bekommt die Würfe als Liste (ein Generator lässt sich nicht auf genau 0,5 setzen).
+
+
+## Die Drops mit Würfen aus `rng`.
+static func roll(drops: Array[ItemDropDef], rng: RandomNumberGenerator) -> Array[RolledItemDrop]:
+	var rolls := PackedFloat64Array()
+	for drop in drops:
+		var chance_roll := rng.randf()
+		var quantity_roll := rng.randf()
+		rolls.append(chance_roll)
+		rolls.append(quantity_roll)
+	return roll_from_rolls(drops, rolls)
+
+
+## Der reine Kern: `rolls` hat zwei Einträge je Drop (Index 2 * i = Dropchance-Wurf,
+## 2 * i + 1 = Mengen-Wurf, beide 0 bis 1). Die Liste muss lang genug sein.
+static func roll_from_rolls(
+	drops: Array[ItemDropDef], rolls: PackedFloat64Array
+) -> Array[RolledItemDrop]:
+	assert(rolls.size() >= drops.size() * 2, "Zwei Würfe je Drop: %d Würfe" % rolls.size())
+	var rolled_drops: Array[RolledItemDrop] = []
+	for drop_index in drops.size():
+		var drop := drops[drop_index]
+		var chance_roll := rolls[drop_index * 2]
+		if not is_dropped(drop, chance_roll):
+			continue
+		var quantity := pick_quantity(drop, rolls[drop_index * 2 + 1])
+		rolled_drops.append(RolledItemDrop.create(drop.item_id, quantity))
+	return rolled_drops
+
+
+## Fällt der Drop bei diesem Wurf? Ein Wurf unter der Chance trifft (`random() * 100 <
+## dropChancePercent`). `randf()` liefert Werte in [0, 1] und damit auch genau 1,0; bei 100 %
+## zählt deshalb jeder Wurf, sonst wäre ein Wurf von 1,0 ein Fehlschlag. Bei 0 % trifft keiner.
+static func is_dropped(drop: ItemDropDef, chance_roll: float) -> bool:
+	return drop.drop_chance_percent >= 100.0 or chance_roll * 100.0 < drop.drop_chance_percent
+
+
+## Die Menge bei diesem Wurf: `min + floor(Wurf * (max - min + 1))`, höchstens `max` (ein Wurf von
+## genau 1,0 läge sonst eine Menge darüber).
+static func pick_quantity(drop: ItemDropDef, quantity_roll: float) -> int:
+	var quantity_range := drop.quantity_max - drop.quantity_min + 1
+	return mini(drop.quantity_min + floori(quantity_roll * quantity_range), drop.quantity_max)
