@@ -105,13 +105,15 @@ func _launch(muzzle: Vector2, player_position: Vector2) -> EnemyArrow:
 	if _enemy_def.sprite.aim_at == RangedSpriteDef.AimTime.START:
 		direction = _start_aim_direction
 	var sprite := _enemy_def.sprite
-	return EnemyArrow.launch(
+	var arrow := EnemyArrow.launch(
 		muzzle,
 		direction,
 		_enemy_def.arrow_speed_px,
 		_enemy_def.arrow_damage,
 		sprite.arrow_hitbox_radius_px * sprite.arrow_scale
 	)
+	arrow.sprite = sprite
+	return arrow
 
 
 func _frame_index_of(clip: SpriteClipDef) -> int:

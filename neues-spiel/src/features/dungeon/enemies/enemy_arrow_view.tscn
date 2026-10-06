@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://flro10os3ljr"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/enemies/enemy_arrow_view.gd" id="1_script"]
+
+[node name="EnemyArrowView" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+region_enabled = true

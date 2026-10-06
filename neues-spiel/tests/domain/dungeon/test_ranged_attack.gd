@@ -47,6 +47,7 @@ func test_the_arrow_comes_out_at_the_release_frame() -> void:
 	assert_almost_eq(arrow.velocity.y, 224.0, 0.001)
 	assert_eq(arrow.damage, 6.0)
 	assert_eq(arrow.hit_radius, 12.0)
+	assert_same(arrow.sprite, _enemy_def.sprite, "das Bild des Schützen")
 
 
 func test_only_one_arrow_per_shot() -> void:

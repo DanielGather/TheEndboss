@@ -15,6 +15,8 @@ var velocity: Vector2
 var damage: float
 ## Radius des Trefferkreises in Einheiten (beim Abschuss aus der Config fest).
 var hit_radius: float
+## Wie der Pfeil aussieht (Bild, Ausschnitt, Skalierung, Drehung); `null` = ohne Bild (Tests).
+var sprite: RangedSpriteDef = null
 
 
 ## Ein Pfeil an `origin` mit Richtung `direction` (Länge 1).

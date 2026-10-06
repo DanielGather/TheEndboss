@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dib2r0axkuhuj"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/enemies/melee_enemy_view.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/features/dungeon/enemies/enemy_debug_marks.gd" id="2_marks"]
+
+[node name="SkeletonMelee" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+centered = false
+region_enabled = true
+
+[node name="DebugMarks" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 3500
+z_as_relative = false
+script = ExtResource("2_marks")

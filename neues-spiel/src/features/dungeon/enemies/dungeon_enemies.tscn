@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dnrfx7j28i8e"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/enemies/dungeon_enemies.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/skeleton_melee.tscn" id="2_melee"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/enemy_arrow_view.tscn" id="3_arrow"]
+
+[node name="DungeonEnemies" type="Node2D"]
+script = ExtResource("1_script")
+view_scenes = Dictionary[String, PackedScene]({
+"skeleton_melee": ExtResource("2_melee")
+})
+arrow_scene = ExtResource("3_arrow")
+
+[node name="Corpses" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = -500
+
+[node name="Enemies" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Arrows" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = 3000
