@@ -1,0 +1,109 @@
+class_name AbilityStats
+extends RefCounted
+## Wendet Charakterwerte und gewählte Level-up-Upgrades auf die Basis-Fähigkeit an
+## (`computeEffectiveAbilityStats.ts` in TheIdle, PRD_Dungeon_Survival_Modus Abschnitt 5.2 und
+## 5.3). Eine reine Funktion ohne Szene und Zeit (Regel 5): Alles Nötige kommt als Parameter, die
+## Eingaben bleiben unverändert. Die Werte der drei freischaltbaren Fähigkeiten berechnen
+## `FirewaveStats`, `FlameCloakStats` und `MeteorShowerStats` auf demselben Weg.
+
+
+## Nur die Upgrade-Effekte, die für diese Fähigkeit gelten (`ANY` oder genau sie), in der
+## Reihenfolge der Wahl. `chosen_upgrade_ids` darf dieselbe ID mehrfach enthalten (Stapel, PRD 5.3:
+## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen.
+static func select_applicable_upgrade_effects(
+	ability_id: DungeonAbility.Id,
+	chosen_upgrade_ids: Array[String],
+	all_upgrade_options: Array[AbilityUpgradeOption]
+) -> Array[AbilityUpgradeEffect]:
+	var option_by_id: Dictionary[String, AbilityUpgradeOption] = {}
+	for option in all_upgrade_options:
+		option_by_id[option.id] = option
+
+	var effects: Array[AbilityUpgradeEffect] = []
+	for upgrade_id in chosen_upgrade_ids:
+		var option: AbilityUpgradeOption = option_by_id.get(upgrade_id)
+		if option == null or not option.applies_to(ability_id):
+			continue
+		effects.append(option.effect)
+	return effects
+
+
+## Die effektiven Werte der Fähigkeit. Reihenfolge der Schadensrechnung (die Referenz begründet sie
+## in den Kommentaren): erst der Grundschaden plus "Grundschaden erhöhen" (Variante A, damit die
+## Skalierung und der Prozent-Zuschlag den Flat-Anteil mitnehmen), dann mal `attack_damage` relativ
+## zum Basiswert, dann der Prozent-Zuschlag. Die Abklingzeit: die Formel der Charakterwerte
+## (`Cooldown`), danach jedes Upgrade multiplikativ.
+static func compute(
+	ability_def: AbilityDef,
+	character_stats: AbilityCharacterStats,
+	applied_effects: Array[AbilityUpgradeEffect]
+) -> EffectiveAbilityStats:
+	var tally := AbilityEffectTally.from_effects(applied_effects)
+
+	var cooldown_ms := (
+		Cooldown.calculate_cooldown_ms(
+			ability_def.base_cooldown_ms / 1000.0, character_stats.cooldown_reduction
+		)
+		* tally.cooldown_multiplier
+	)
+
+	# PRD 5.2: "nicht direkt attackDamage als Ersatz, sondern als Multiplikator".
+	var effective_base_damage := (
+		ability_def.get_base_damage(character_stats.attack_damage_baseline)
+		+ tally.flat_damage_bonus
+	)
+	var base_damage_per_hit := effective_base_damage * character_stats.get_damage_scale()
+
+	# Gilt für jeden Schuss gleichermaßen (auch für die zusätzlichen Projektile), weil deren
+	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
+	var damage_per_hit := base_damage_per_hit * (1.0 + tally.damage_bonus_percent / 100.0)
+
+	return EffectiveAbilityStats.create(
+		damage_per_hit,
+		maxf(0.0, cooldown_ms),
+		ability_def.base_range_px,
+		ability_def.projectile_speed_px,
+		character_stats.crit_chance,
+		character_stats.crit_damage,
+		character_stats.lifesteal,
+		_build_projectile_plans(tally),
+		tally.pierce_hit_limit,
+		tally.explosion_radius_px,
+		tally.explosion_damage_multiplier
+	)
+
+
+## Der Standard-Schuss, dann die Projektile des Doppelschusses, dann die des Rings.
+static func _build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
+	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
+	for angle_deg in _distribute_additional_projectile_angles(
+		tally.extra_projectile_count, tally.extra_projectile_angle_deg
+	):
+		plans.append(
+			AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
+		)
+	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
+		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
+			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
+	return plans
+
+
+## Verteilt N zusätzliche Projektile symmetrisch über [-angle, +angle]. Bei genau einem Stapel mit
+## `count` 2 sind es exakt -angle und +angle (PRD-Beispiel); die Verteilung bei mehr Stapeln ließ
+## das PRD als Implementierungsdetail offen: gleichmäßig über dieselbe Spannweite. Ein einzelnes
+## Projektil geht auf +angle.
+static func _distribute_additional_projectile_angles(
+	total_count: int, angle_offset_deg: float
+) -> Array[float]:
+	var angles: Array[float] = []
+	if total_count <= 0:
+		return angles
+	if total_count == 1:
+		angles.append(angle_offset_deg)
+		return angles
+
+	for projectile_index in total_count:
+		angles.append(
+			-angle_offset_deg + (2.0 * angle_offset_deg * projectile_index) / (total_count - 1)
+		)
+	return angles

@@ -1,0 +1,60 @@
+class_name EffectiveAbilityStats
+extends RefCounted
+## Charakterwerte und gewählte Upgrades, schon auf die Basis-Fähigkeit angewendet
+## (`EffectiveAbilityStats` in abilityTypes.ts in TheIdle; Ergebnis von `AbilityStats.compute`).
+## Nach `create` wird das Objekt nie verändert. `behavior` und `aoeRadiusPx` der Referenz fehlen,
+## weil sie nichts liest (NOTES.md).
+
+## Schaden eines Treffers des Standard-Schusses (vor Krit).
+var damage_per_hit: float
+## Zeit zwischen automatischen Schüssen in Millisekunden, nie unter 0.
+var cooldown_ms: float
+## Maximale Reichweite der Zielsuche in Einheiten.
+var range_px: float
+## Fluggeschwindigkeit in Einheiten pro Sekunde; 0 = sofort.
+var projectile_speed_px: float
+## Chance auf einen kritischen Treffer (aus den Charakterwerten).
+var crit_chance: float
+## Faktor eines kritischen Treffers (aus den Charakterwerten).
+var crit_damage: float
+## Lebensraub (aus den Charakterwerten).
+var lifesteal: float
+## Alle Schüsse einer Aktivierung, immer mindestens der Standard-Schuss (Winkel 0, Faktor 1) an
+## erster Stelle; danach die Projektile von "Doppelschuss", dann die des "Feuerrings".
+var projectiles: Array[AbilityProjectilePlan]
+## Zusätzliche Gegner, die ein Projektil durchschlägt (0 = kein Durchschlag).
+var pierce_hit_limit: int
+## Radius um den Einschlagspunkt für zusätzlichen Flächenschaden (0 = keine Explosion).
+var explosion_radius_px: float
+## Schaden der Explosion relativ zum auslösenden Treffer; nur relevant, wenn der Radius größer
+## als 0 ist.
+var explosion_damage_multiplier: float
+
+
+static func create(
+	hit_damage: float,
+	cooldown: float,
+	range_value: float,
+	projectile_speed: float,
+	crit_chance_value: float,
+	crit_damage_factor: float,
+	lifesteal_value: float,
+	projectile_plans: Array[AbilityProjectilePlan],
+	pierce_limit: int,
+	explosion_radius: float,
+	explosion_multiplier: float
+) -> EffectiveAbilityStats:
+	assert(not projectile_plans.is_empty(), "Mindestens der Standard-Schuss.")
+	var stats := EffectiveAbilityStats.new()
+	stats.damage_per_hit = hit_damage
+	stats.cooldown_ms = cooldown
+	stats.range_px = range_value
+	stats.projectile_speed_px = projectile_speed
+	stats.crit_chance = crit_chance_value
+	stats.crit_damage = crit_damage_factor
+	stats.lifesteal = lifesteal_value
+	stats.projectiles = projectile_plans
+	stats.pierce_hit_limit = pierce_limit
+	stats.explosion_radius_px = explosion_radius
+	stats.explosion_damage_multiplier = explosion_multiplier
+	return stats
