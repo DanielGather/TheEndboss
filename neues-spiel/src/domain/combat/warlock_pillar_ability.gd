@@ -108,17 +108,17 @@ func _tick_zones(delta_ms: float) -> void:
 
 
 ## Jede aktive Säule, die die Figur berührt und sie noch nicht getroffen hat, trifft sie: Schaden
-## und `has_hit_player`.
+## und `has_hit`.
 func _hit_player(player: CircleHitbox) -> float:
 	var damage := 0.0
 	for zone_index in _zones.size():
 		var zone := _zones[zone_index]
-		if zone.state != HazardZone.State.ACTIVE or zone.has_hit_player:
+		if zone.state != HazardZone.State.ACTIVE or zone.has_hit:
 			continue
 		if not WarlockHitbox.circle_intersects_ellipse(player, get_ellipse_of(zone)):
 			continue
 		damage += _config.damage
-		_zones[zone_index] = zone.with_player_hit()
+		_zones[zone_index] = zone.with_hit()
 	return damage
 
 

@@ -12,15 +12,9 @@ func _warning_zone(zone_id: int = 1) -> HazardZone:
 	return HazardZone.create_warning(zone_id, Vector2(100.0, 200.0), 50.0, WARNING_MS, ACTIVE_MS)
 
 
-func _active_zone(remaining_ms: float, has_hit_player: bool = false) -> HazardZone:
+func _active_zone(remaining_ms: float, has_hit: bool = false) -> HazardZone:
 	return HazardZone.create(
-		7,
-		Vector2(300.0, 400.0),
-		50.0,
-		HazardZone.State.ACTIVE,
-		remaining_ms,
-		ACTIVE_MS,
-		has_hit_player
+		7, Vector2(300.0, 400.0), 50.0, HazardZone.State.ACTIVE, remaining_ms, ACTIVE_MS, has_hit
 	)
 
 
@@ -38,7 +32,7 @@ func test_a_new_zone_starts_in_warning_with_the_full_warning_time() -> void:
 	assert_eq(zone.state, HazardZone.State.WARNING)
 	assert_eq(zone.remaining_ms, WARNING_MS)
 	assert_eq(zone.active_duration_ms, ACTIVE_MS)
-	assert_false(zone.has_hit_player)
+	assert_false(zone.has_hit)
 
 
 func test_a_zone_keeps_its_id_position_and_radius() -> void:
@@ -141,22 +135,22 @@ func test_a_tick_of_no_zones_gives_no_zones() -> void:
 
 
 func test_the_hit_flag_survives_the_change_to_active_and_further_ticks() -> void:
-	var hit_warning := _warning_zone().with_player_hit()
+	var hit_warning := _warning_zone().with_hit()
 
 	var active := _tick_one(hit_warning, 1000.0)
 	var later := HazardZone.tick_all(active, 100.0)
 
-	assert_true(active[0].has_hit_player)
-	assert_true(later[0].has_hit_player)
+	assert_true(active[0].has_hit)
+	assert_true(later[0].has_hit)
 
 
 func test_a_hit_marks_a_new_zone_and_leaves_the_old_one() -> void:
 	var zone := _active_zone(2000.0)
 
-	var hit_zone := zone.with_player_hit()
+	var hit_zone := zone.with_hit()
 
-	assert_true(hit_zone.has_hit_player)
-	assert_false(zone.has_hit_player)
+	assert_true(hit_zone.has_hit)
+	assert_false(zone.has_hit)
 	assert_eq(hit_zone.id, zone.id)
 	assert_eq(hit_zone.position, zone.position)
 	assert_eq(hit_zone.remaining_ms, zone.remaining_ms)

@@ -3,7 +3,9 @@ extends RefCounted
 ## Eine angekündigte Gefahrenzone am Boden (`HazardZone` in bossPhase.types.ts, `tickHazardZones`
 ## und `isPointInZone` in bossPhase.utils.ts in TheIdle, z. B. die Feuersäulen des Warlock): erst
 ## ein kurzes Warnfenster ohne Schaden, dann Schaden, solange sie aktiv ist, dann ist sie weg.
-## Allgemein genug für die Bodengefahren späterer Bosse.
+## Allgemein genug für die Bodengefahren späterer Bosse und für die Meteore des Dungeons
+## (`MeteorStrike` und `tickMeteorStrikes` in meteorStrike.ts: dieselbe Zustandsmaschine, siehe
+## `tests/domain/dungeon/test_meteor_strike.gd`).
 ##
 ## Ein Wertobjekt: Nach `create` ändert niemand ein Feld; eine Änderung (die Zeit läuft, die Figur
 ## wurde getroffen) ist eine neue Zone, damit sich ein Test oder eine Anzeige auf eine Zone
@@ -28,8 +30,8 @@ var state: State
 var remaining_ms: float
 ## Wie lange die Zone aktiv ist, in Millisekunden: So viel läuft nach der Warnung.
 var active_duration_ms: float
-## Hat die Zone die Figur schon getroffen? Sie trifft höchstens einmal.
-var has_hit_player: bool
+## Hat die Zone schon getroffen (die Figur, im Dungeon die Gegner)? Sie trifft höchstens einmal.
+var has_hit: bool
 
 
 static func create(
@@ -39,7 +41,7 @@ static func create(
 	zone_state: State,
 	zone_remaining_ms: float,
 	zone_active_duration_ms: float,
-	zone_has_hit_player: bool
+	zone_has_hit: bool
 ) -> HazardZone:
 	assert(zone_radius > 0.0, "Der Radius der Zone ist positiv: %f" % zone_radius)
 	assert(zone_remaining_ms > 0.0, "Die Zone hat noch Zeit: %f" % zone_remaining_ms)
@@ -51,7 +53,7 @@ static func create(
 	zone.state = zone_state
 	zone.remaining_ms = zone_remaining_ms
 	zone.active_duration_ms = zone_active_duration_ms
-	zone.has_hit_player = zone_has_hit_player
+	zone.has_hit = zone_has_hit
 	return zone
 
 
@@ -86,8 +88,8 @@ static func tick_all(zones: Array[HazardZone], delta_ms: float) -> Array[HazardZ
 	return remaining_zones
 
 
-## Dieselbe Zone, aber sie hat die Figur getroffen.
-func with_player_hit() -> HazardZone:
+## Dieselbe Zone, aber sie hat getroffen.
+func with_hit() -> HazardZone:
 	return create(id, position, radius, state, remaining_ms, active_duration_ms, true)
 
 
@@ -100,15 +102,9 @@ func contains_point(point: Vector2) -> bool:
 func _ticked(delta_ms: float) -> HazardZone:
 	var time_left_ms := remaining_ms - delta_ms
 	if time_left_ms > 0.0:
-		return create(id, position, radius, state, time_left_ms, active_duration_ms, has_hit_player)
+		return create(id, position, radius, state, time_left_ms, active_duration_ms, has_hit)
 	if state == State.WARNING:
 		return create(
-			id,
-			position,
-			radius,
-			State.ACTIVE,
-			active_duration_ms,
-			active_duration_ms,
-			has_hit_player
+			id, position, radius, State.ACTIVE, active_duration_ms, active_duration_ms, has_hit
 		)
 	return null

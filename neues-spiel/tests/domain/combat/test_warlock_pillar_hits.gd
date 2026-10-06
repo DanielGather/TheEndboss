@@ -63,7 +63,7 @@ func test_a_pillar_hits_each_player_only_once() -> void:
 		total += _advance(ability, 100.0, player).damage_to_player
 
 	assert_eq(total, 0.0)
-	assert_true(ability.get_zones()[0].has_hit_player)
+	assert_true(ability.get_zones()[0].has_hit)
 
 
 func test_a_pillar_that_turns_active_in_the_step_can_hit_in_that_step() -> void:
