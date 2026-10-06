@@ -104,6 +104,7 @@ func _ready() -> void:
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
 	_run = DungeonRun.create(_config, _player.config.death_result_delay_ms)
+	_run.start()
 	_schedule = SpawnSchedule.create(_config.waves)
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()

@@ -6,20 +6,23 @@ extends RefCounted
 ## DungeonWorld.ts und AbilityController.ts in TheIdle), nach dem Muster von `BossEncounter`: Die
 ## Szene meldet, was geschieht, der Lauf entscheidet und zählt (Regel 5).
 ##
-## Phasen: läuft → (Tod der Figur) stirbt → beendet, oder läuft → (Endbedingung oder Aufgeben)
-## beendet. Ab dem Tod läuft die Zeit nicht mehr und keine Endbedingung zählt; nach der Verzögerung
-## ist der Lauf beendet, und genau ein Aufruf meldet es. EXP, Level-ups und Upgrades führt
+## Phasen: bereit → (`start`) läuft → (Tod der Figur) stirbt → beendet, oder läuft → (Endbedingung
+## oder Aufgeben) beendet. "Bereit" ist der Start-Bildschirm (`DungeonStartScreen` der Referenz):
+## Es vergeht keine Zeit, nichts endet. Ab dem Tod läuft die Zeit nicht mehr, keine Endbedingung
+## zählt und Aufgeben geht nicht mehr; nach der Verzögerung ist der Lauf beendet, und genau ein
+## Aufruf meldet es. Das Ergebnis gibt `take_result` genau einmal heraus: Darauf bucht die Szene,
+## ohne eigenen Merker (wie `BossEncounter.advance`). EXP, Level-ups und Upgrades führt
 ## `RunLeveling`.
-## Zustand eines Laufs; der Spielstand ändert sich erst mit dem Ergebnis (`build_result`).
+## Zustand eines Laufs; der Spielstand ändert sich erst mit dem Ergebnis (`take_result`).
 
-enum Phase { RUNNING, DYING, ENDED }
+enum Phase { READY, RUNNING, DYING, ENDED }
 
 ## Wie der Lauf ausging (`DungeonRunOutcome`); `NONE`, solange er nicht beendet ist.
 enum Ending { NONE, COMPLETED, DIED }
 
 var _config: DungeonConfig
 var _death_delay_ms: float
-var _phase: Phase = Phase.RUNNING
+var _phase: Phase = Phase.READY
 var _ending: Ending = Ending.NONE
 var _death_delay_remaining_ms: float = 0.0
 var _elapsed_ms: float = 0.0
@@ -27,16 +30,26 @@ var _leveling: RunLeveling
 var _kills: int = 0
 var _damage_dealt: float = 0.0
 var _loot: Dictionary[String, int] = {}
+var _is_result_taken: bool = false
 
 
-## Ein laufender Lauf. `death_delay_ms` ist die Wartezeit zwischen dem Tod der Figur und dem Ende
-## (`death_result_delay_ms` der `WizardSpriteConfig`).
+## Ein Lauf, bereit zum Start. `death_delay_ms` ist die Wartezeit zwischen dem Tod der Figur und
+## dem Ende (`death_result_delay_ms` der `WizardSpriteConfig`).
 static func create(config: DungeonConfig, death_delay_ms: float) -> DungeonRun:
 	var run := DungeonRun.new()
 	run._config = config
 	run._death_delay_ms = death_delay_ms
 	run._leveling = RunLeveling.create(config)
 	return run
+
+
+## Beginnt den Lauf (`startRun` der Referenz, Knopf "Dungeon betreten"). Gibt zurück, ob es galt:
+## nur ein bereiter Lauf beginnt.
+func start() -> bool:
+	if _phase != Phase.READY:
+		return false
+	_phase = Phase.RUNNING
+	return true
 
 
 func get_phase() -> Phase:
@@ -133,9 +146,10 @@ func advance_death(delta_ms: float) -> bool:
 	return true
 
 
-## Aufgeben (`forfeit`): Der Lauf endet sofort wie mit dem Tod der Figur. Gibt zurück, ob es galt.
+## Aufgeben (`forfeit`): Der Lauf endet sofort wie mit dem Tod der Figur. Gibt zurück, ob es galt:
+## nur ein laufender Lauf; nach dem Tod endet er mit der Verzögerung, nicht noch einmal.
 func forfeit() -> bool:
-	if _phase == Phase.ENDED:
+	if not is_running():
 		return false
 	_end(Ending.DIED)
 	return true
@@ -146,6 +160,15 @@ func build_result() -> DungeonRunResult:
 	return DungeonRunResult.create(
 		_ending, get_elapsed_seconds(), _leveling.get_level(), _kills, _damage_dealt, get_loot()
 	)
+
+
+## Das Ergebnis zum Buchen, genau einmal: `null`, solange der Lauf nicht beendet ist oder wenn es
+## schon genommen wurde.
+func take_result() -> DungeonRunResult:
+	if _phase != Phase.ENDED or _is_result_taken:
+		return null
+	_is_result_taken = true
+	return build_result()
 
 
 func _end(ending: Ending) -> void:

@@ -3,7 +3,8 @@ extends GutTest
 # Neu (die Referenz hat keine Tests zu DungeonWorld.ts): der Zustand eines Laufs aus `update`,
 # `gainXp`, `resolvePendingLevelUps`, `chooseUpgrade`, `checkEndCondition`, `beginDeath`,
 # `updateDeathSequence`, `forfeit` und `finish`. Config aus `DungeonConfigFixture`: EXP-Schwellen
-# 10, 15, 22; Ende "alle besiegt" ab 60 s. Todesverzögerung 1200 ms.
+# 10, 15, 22; Ende "alle besiegt" ab 60 s. Todesverzögerung 1200 ms. Die Phase "bereit" und das
+# Ergebnis genau einmal prüft `test_dungeon_run_phases.gd`.
 
 var _config: DungeonConfig
 
@@ -12,14 +13,18 @@ func before_each() -> void:
 	_config = DungeonConfigFixture.build_config()
 
 
+## Ein gestarteter Lauf (die meisten Tests).
 func _run() -> DungeonRun:
-	return DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, 1200.0)
+	run.start()
+	return run
 
 
-func test_a_new_run_is_running_at_level_one_with_nothing_yet() -> void:
-	var run := _run()
+func test_a_new_run_is_ready_at_level_one_with_nothing_yet() -> void:
+	var run := DungeonRun.create(_config, 1200.0)
 
-	assert_eq(run.get_phase(), DungeonRun.Phase.RUNNING)
+	assert_eq(run.get_phase(), DungeonRun.Phase.READY)
+	assert_false(run.is_running())
 	assert_eq(run.get_ending(), DungeonRun.Ending.NONE)
 	assert_eq(run.get_leveling().get_level(), 1)
 	assert_eq(run.get_leveling().get_xp(), 0)
@@ -166,6 +171,7 @@ func test_the_death_delay_does_not_run_before_the_death() -> void:
 
 func test_without_a_delay_the_death_ends_at_once() -> void:
 	var run := DungeonRun.create(_config, 0.0)
+	run.start()
 
 	assert_true(run.report_death())
 	assert_eq(run.get_phase(), DungeonRun.Phase.ENDED)
