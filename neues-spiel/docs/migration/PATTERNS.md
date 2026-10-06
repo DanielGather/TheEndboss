@@ -434,3 +434,31 @@ Die Vorlagen aus Phase 1 (Golden Samples: Stats), Phase 2 (Domain-Basis: Resourc
 - **Heredocs und `\\`:** Die Shell-Umgebung dieses Werkzeugs machte aus `\\n` ein `\n`; Skripte mit Backslashes (Mutations-Skript, `.sh` mit `\\`) mit dem Write-Werkzeug schreiben.
 - **Überlebende Mutanten, die keine Lücke waren:** `total_count <= 0` gegen `< 0` (leere Schleife liefert dasselbe), der Faktor 1,0 der echten Feuerwelle (Mal 1 ändert nichts; ein Test mit Faktor 2 deckt ihn). Lücken waren: nur eine Achse getestet (`x` statt Abstand), nur eine Seite einer Grenze (`>=` ohne `<=`), ein Stapel statt zwei (`+=` gegen `=`), das erste Element mit dem Standardwert (Faktor 1,0 gegen 1,0).
 - **Zwei Stellen mit gleichem Text:** Wer ein Muster mutiert, prüft `grep -c`; sonst trifft es die falsche (`if drop == null or drop.item_id.is_empty()` steht in `GameContent` zweimal).
+
+
+## 37. Echtzeit-Lauf mit vielen Objekten: Domain je Objekt, eine Klasse je Art, Ansichten nach Nummer abgleichen
+
+**Vorlage:** `src/domain/dungeon/dungeon_enemy.gd` mit `melee_/ranged_/mage_dungeon_enemy.gd`, `melee_attack.gd`, `ranged_attack.gd`, `mage_laser.gd`, `enemy_horde.gd`, `dungeon_run.gd`, `spawn_schedule.gd`, `loot_pickup.gd`, `exp_orb_field.gd`; `src/features/dungeon/dungeon_world.gd`, `enemies/dungeon_enemies.gd`, `enemies/enemy_view.gd`; Tests `tests/domain/dungeon/`, `tests/features/dungeon/dungeon_world_test_case.gd`
+
+- **Ein Domain-Objekt je Gegner, eine Unterklasse je Archetyp,** zusammengesetzt aus kleinen Bausteinen (Bewegung, Angriff); die Fabrik sitzt an der Config (`EnemyDef.spawn_enemy`, abstrakt), so fragt niemand nach der Art. Eine Sammlung (`EnemyHorde`) ist die Reihenfolge eines Schritts der Referenz (ernten, bewegen, schieben, halten, angreifen, Pfeile, Leichen) und gibt das Ergebnis als Wertobjekt zurück (`HordeStep`).
+- **Animation in die Domain, wenn eine Entscheidung an ihrem Bild hängt** (Schaden beim Trefferbild, Pfeil beim Freigabebild, Cast-Abschnitte des Lasers): eine Uhr je Objekt, `get_frame_index()`. Die Szene zeigt nur das Bild (`Sprite2D` mit `region_enabled`, `region_rect` aus `SpriteSheetMath.get_frame_rect`), kein `AnimatedSprite2D` mit eigener Uhr.
+- **Phasenwechsel und Animationsuhr:** In der Referenz setzt ein Wechsel die Uhr auf 0 und das Delta desselben Schritts zählt danach mit. Tests lassen den Wechsel mit einem 1-ms-Schritt enden (`_let_pass`), sonst springt ein großer Schritt über den ganzen neuen Abschnitt.
+- **Ansichten nach Nummer abgleichen** (`DungeonEnemies.sync`, `ExpOrbsView.sync`): `Dictionary[int, Node]`, neu anlegen, nachführen, entfernen; jedes Domain-Objekt bekommt eine Nummer beim Anlegen (auch Pfeile und Leichen). Welche Szene eine Art bekommt, steht als `Dictionary[String, PackedScene]` an der Sammlung; ein Test prüft, dass jeder Gegner des Spiels eine hat.
+- **Tiefe über `z_index`** (Fuß-y, gedeckelt auf ±4096) statt `y_sort`, wenn Figur und Gegner verschiedene Ursprünge haben; Ebenen darunter und darüber mit festem `z_index` in der Szene (Leichen −500, Boden −1000, Effekte 2600 bis 3500). Debug-Marken mit `z_as_relative = false`.
+- **Die Welt ist dünn:** `run_frame(raw_delta_s)` deckelt das Delta und ruft die Bausteine; Treffer kommen als `Array[AbilityHit]` zurück und werden an einer Stelle angewendet (Schaden, Zahl, Lebensraub). Gebucht wird in `_finish()` einmal (`_is_finished`). Für Tests: `content_override`, `rng_override`, `is_debug_build` vor dem Einhängen, `set_process(false)` danach; Pause über `get_tree().paused` mit `after_each` zurücksetzen.
+- **Zahlen, die in der Referenz im Code standen,** werden beim Portieren der Controller Config-Werte mit Referenzwert-Test (Hysterese, Ränder, Farben, Deckkräfte, Wachstum).
+
+## 38. Stolperfallen aus Phase 8b
+
+- **Mutationsskript: Laufzeitfehler allein ist kein Kill.** Eine Fassung zählte jeden Lauf mit `SCRIPT ERROR` im Log als getötet; ein wackelnder Test (Gegner genau auf dem Rand in zufälliger Richtung, 32 Bit) machte so Überlebende zu „Kills“. Jetzt: getötet nur bei fehlgeschlagenem Test; vorher ein ungemutierter Lauf, mehrfach, wenn Zufall im Spiel ist. Gegenprobe mit einem wirkungslosen Mutanten (Kommentar), der überleben muss.
+- **Grenzwerte nie in schräger Richtung prüfen** (`zone + richtung * 144`): In 32 Bit liegt der Abstand mal knapp darüber, mal darunter. Achsenparallel oder 0,1 neben der Grenze.
+- **Generatoren ohne Seed in Tests** (`RandomNumberGenerator.new()` als Standardwert) machen Platzierungen zufällig: immer einen Seed setzen, wenn das Ergebnis von Würfen abhängt.
+- **Ein Frame ist auf `max_frame_delta_ms` gedeckelt** (1000): Tests, die eine Wartezeit über 1 s abspielen, nehmen viele kleine Frames.
+- **`cos(Winkel)` aus einem `Vector2`-Winkel** ist bei senkrechter Richtung knapp unter 0 (32 Bit): Seiten über das Vorzeichen von x bestimmen.
+- **Ein `-s`-Skript, das eine Klasse mit Autoload-Zugriff statisch kennt** (`var w: DungeonWorld`), kompiliert vor den Autoloads und scheitert („Identifier not found: GameState“): Szenen zur Laufzeit laden und dynamisch ansprechen (`Variant`).
+- **`_pass` ist ein Name aus `GutTest`;** eine Hilfsfunktion gleichen Namens ist ein Parse-Fehler („signature doesn't match the parent“).
+- **`Dictionary.duplicate()` an einer typisierten Variablen** braucht den Typ ausdrücklich (`var alive: Dictionary[String, int] = d.duplicate()`), sonst ist die `for`-Variable untypisiert.
+- **`Outcome` ist ein globaler Klassenname:** ein Enum gleichen Namens in einer Klasse ist mehrdeutig (`Ending` wie in `BossEncounter`).
+- **Bash-Heredocs mit `'`, `` ` `` und Umlauten** brachen mehrmals ab („unexpected EOF“): Dateien mit dem Write-Werkzeug schreiben.
+- **Lastmessung:** Teilmessung vor dem Optimieren (hier kostete das Bauen der Zielliste mehr als das O(n²)-Auseinanderschieben); Varianten (ohne Tode, ohne Feuerball) zeigen, ob Ausreißer von neuen Knoten kommen, bevor Pooling gebaut wird.
+

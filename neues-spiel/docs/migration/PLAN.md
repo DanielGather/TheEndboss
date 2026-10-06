@@ -40,7 +40,7 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 | 7c | Boss (Warlock) | 10 (`warlockHitbox`; 718 neue Tests, insgesamt 2895) | erledigt |
 | 7d | Kampfablauf und Anbindung (Beute-Auswahl, Ergebnis, Profil) | 4 (`BossLootChoice`; `damageNumberKind` 2 kam in 7b; 222 neue Tests, insgesamt 3117) | erledigt |
 | 8a | Dungeon: Modell und Config (ohne Szenen) | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert; 287 neue Tests, insgesamt 3534) | erledigt |
-| 8b | Dungeon: Engine und Controller (Gegner, Fähigkeiten, EXP-Orbs, Item-Drops) | 0 (alle Tests neu) | offen |
+| 8b | Dungeon: Engine und Controller (Gegner, Fähigkeiten, EXP-Orbs, Item-Drops) | 11 (`expOrbFx.test.ts`, aus Phase 9 vorgezogen; alle übrigen neu, 331 neue Tests, insgesamt 3866) | erledigt |
 | 8c | Dungeon: UI, HUD, Level-Up-Overlay, Ablauf (ohne Tilemap) | 0 (alle Tests neu) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
@@ -574,13 +574,33 @@ Gebaut in 21 Commits (je Modul einer, Tests zuerst, Mutationsproben je Modul), o
 
 Nicht portiert: Strichmenschen-Platzhalter und die 8-Richtungs-Sprites mit Wippen und `dyingBodies` (`spriteId`, Beschluss 14); die Aufrufe des `EffectsManager` (Treffer-Blitz, Partikel, Hitstop, Kamerawackeln, Schatten, Laser-Puls) kommen mit Phase 9; die Schadenszahl am Kopf des Gegners übernimmt `DamageNumber` (gibt es seit 7b).
 
-- [ ] **Welt und Ablauf** — `engine/DungeonWorld.ts` (42 KB) → `src/features/dungeon/dungeon_world.tscn` + Skripte (Spawnen nach Wellenplan, Endbedingung, Pause bei Level-Up) — *ersetzen*
-- [ ] **Gegner** — `engine/EnemyController.ts` (65 KB), `animatedEnemySprite.visuals.ts`, `arrowProjectile.visuals.ts`, `ghostfireBeam.visuals.ts` → Gegner-Szenen je Archetyp, Entscheidungen (Abstand, Telegraph, Laser-Treffer-Intervall, Kollisionsauflösung) in `domain/` — *ersetzen (Darstellung) + portieren (Logik)*
-- [ ] **Fähigkeiten** — `engine/AbilityController.ts`, `FirewaveController.ts`, `FlameCloakController.ts`, `MeteorShowerController.ts` → Szenen/Skripte unter `src/features/dungeon/abilities/` — *ersetzen*
-- [ ] **EXP-Orbs und Item-Drops** — `engine/ExpOrbController.ts`, `ItemDropController.ts` → Szenen — *ersetzen*
-- [ ] **Platzhalter und alte Sprites** — `engine/enemyPlaceholder.visuals.ts` (Strichmensch-Fallback), `enemySprite.visuals.ts` (8-Richtungs-Sprites), `model/direction.ts` (+ `direction.test.ts`, 15 Tests), `DUNGEON_SPRITE_DEFS` — *nicht portieren* (Beschluss 14, ungenutzt), siehe Befund
+- [x] **Welt und Ablauf** — `engine/DungeonWorld.ts` (42 KB) → `src/features/dungeon/dungeon_world.tscn` + `dungeon_world.gd` (Spawnen nach Wellenplan, Endbedingung, Pause bei Level-Up), Domain `spawn_schedule.gd`, `edge_spawn.gd`, `dungeon_run.gd`, `run_leveling.gd`, `dungeon_run_result.gd`; bis 8c `level_up_placeholder.tscn` und `dungeon_launcher.tscn` — *ersetzen*
+- [x] **Gegner** — `engine/EnemyController.ts` (65 KB), `animatedEnemySprite.visuals.ts`, `arrowProjectile.visuals.ts`, `ghostfireBeam.visuals.ts` → Gegner-Szenen je Archetyp, Entscheidungen (Abstand, Telegraph, Laser-Treffer-Intervall, Kollisionsauflösung) in `domain/` — *ersetzen (Darstellung) + portieren (Logik)*. Domain: `enemy_steering.gd`, `enemy_separation.gd`, `melee_attack.gd`, `ranged_attack.gd`, `enemy_arrow.gd`, `enemy_body.gd`, `mage_laser.gd`, `dungeon_enemy.gd` mit `melee_/ranged_/mage_dungeon_enemy.gd`, `enemy_corpse.gd`, `enemy_horde.gd`; Szenen unter `src/features/dungeon/enemies/`: `skeleton_melee.tscn`, `skeleton_archer.tscn`, `ghostfire.tscn` (mit `ghostfire_beam_view.gd`), `enemy_arrow_view.tscn`, `dungeon_enemies.tscn`
+- [x] **Fähigkeiten** — `engine/AbilityController.ts`, `FirewaveController.ts`, `FlameCloakController.ts`, `MeteorShowerController.ts` → Szenen/Skripte unter `src/features/dungeon/abilities/` (`dungeon_fireball.tscn`, `firewave_view.tscn`, `flame_cloak_view.tscn`, `meteor_shower_view.tscn`); Domain `FireballFlight.strike_crowd` (Durchschlag, Explosion), `fireball_volley.gd`, `fireball_auto_cast.gd`, `area_pulse_ability.gd`, `meteor_shower_ability.gd`, `ability_hit.gd` — *ersetzen*
+- [x] **EXP-Orbs und Item-Drops** — `engine/ExpOrbController.ts`, `ItemDropController.ts` → `src/features/dungeon/loot/` (`exp_orbs_view.gd`, `item_drops_view.gd`); Domain `loot_motion.gd` (expOrbFx.ts mit seinen 11 Tests, aus Phase 9 vorgezogen), `loot_pickup.gd`, `exp_orb_field.gd`, `item_drop_field.gd`; Config `loot_motion_config.gd` — *ersetzen*
+- [x] **Platzhalter und alte Sprites** — `engine/enemyPlaceholder.visuals.ts` (Strichmensch-Fallback), `enemySprite.visuals.ts` (8-Richtungs-Sprites), `model/direction.ts` (+ `direction.test.ts`, 15 Tests), `DUNGEON_SPRITE_DEFS` — *nicht portieren* (Beschluss 14, ungenutzt), siehe Befund
 - [x] **Assets** — in 8a schon kopiert: `public/assets/enemies/` (3 Ordner, 11 PNGs) und `exp_orb/` (2). In 8b: `sprites/Arrow01(32x32).png` → `assets/sprites/` (byte-identisch, Name unverändert; die Config des Schützen nutzt `Archer_Arrow.png`, Arrow01 ist der Standard-Pfeil der Referenz für Gegner ohne eigenen Pfeil) — *kopieren*
 - [x] **Asset-Lizenzen** — in 8a für die vier Ordner eingetragen (Status „ungeklärt"); in 8b die Zeile für `assets/sprites/Arrow01(32x32).png` — *neu*
+
+**Ergebnis 8b.** Gebaut in 28 Commits (je Mechanik oder Controller einer, Tests zuerst; dazu Asset, Kontaktbögen, Inventar). `check.ps1`-Lauf über alles: 3866 Tests (331 neue gegenüber 8a), **24 schlagen fehl, dieselben 24 wie vor 8b** (fremde Arbeitskopie: Basiswert 100 in `character_config.tres`); jeder Commit wurde nur gemacht, wenn Format und Lint sauber, alle Skripte ladbar und keine weiteren Tests rot waren. Mutationsproben je Domain-Modul: **309 Mutanten, 299 getötet, 10 äquivalent** (der Rest der Rechnung im Commit-Text je Modul; äquivalente Stellen sind vereinfacht, wo möglich). Das Skript wurde gegengeprüft: Ein Kommentar- und ein Rechen-Mutant ohne Wirkung überleben, ein Lauf zählt nur als getötet, wenn ein Test fehlschlägt (Laufzeitfehler allein reichten anfangs, siehe PATTERNS 38). Gefunden haben die Proben u. a.: Fixture-Werte, die zwei Clips ununterscheidbar machten (gleiche fps), Konfigwerte, die zufällig dem Standard glichen (Geschwindigkeit, Abklingzeit), Lücken bei Phasenwechseln, eine ungeprüfte Drehung, die genaue Obergrenze der Meteore, Aufnahme an der Ruheposition statt am schwebenden Bild.
+
+**Kontaktbögen der Gegner:** alle Config-Werte passen (keine Korrektur), Befund in `docs/sprites.md`.
+
+**Last (150 Gegner, 50 je Art, Figur unsterblich gehalten, Feuerball an, Messskript außerhalb des Repositorys):** Fenster 1920×1080 ohne VSync: Bildzeit im Mittel 7,4 ms (rund 135 fps), Median 6,7 ms, 95 % unter 11,1 ms; `run_frame` im Mittel 4,5 ms. Headless vorher 7,0 ms `run_frame`; zwei Verbesserungen (Zielliste je Frame zweimal statt dreimal, Hitbox-Radius ohne Objekt) brachten die Zahlen oben. Rund 2 % der Frames liegen über 16,7 ms (bis 32 ms); sie treten auch ohne Schadenszahlen, Tode und neue Knoten auf, Pooling würde sie nicht beheben. **Kein Pooling.**
+
+**Bewusst anders (gehört nach `NOTES.md`; dort liegen uncommittete Änderungen aus deiner Arbeitskopie, deshalb hier):**
+- Werte, die in der Referenz Konstanten im Code waren, sind Config-Werte (Regel 8): Hysterese 15 und Pfeil-Rand 60 (`DungeonConfig`), Debug-Farben (`DungeonConfig`), Randfarbe 0x050506, Ring der Feuerwelle (Deckkraft 0,8, Wachstum 0,15), Meteor-Strich 3 und Deckkräfte 0,7/0,55, Schrumpfen 0,8 der Orbs.
+- Bewegung der Orbs und Items (`expOrbFx.ts`, `effects.config.ts` `expOrb`/`itemDrop`) ist aus Phase 9 vorgezogen (`LootMotionConfig`), ohne Partikel. Phase 9 hat damit 11 Tests weniger.
+- Effekte des `EffectsManager` fehlen bis Phase 9 (Treffer-Blitz, Partikel, Hitstop, Kamerawackeln, Schatten, Laser-Puls, Pfeil-Spur, Schnitt-Effekt des Skeletts, `playOnPierce` und `scaleToAoeRadius` des Einschlags; beide in der Referenz aus).
+- Die Animation der Gegner zählt die Domain (sie entscheidet Treffer- und Freigabebild); die Szene setzt nur `region_rect` (kein `AnimatedSprite2D` je Gegner).
+- Tiefe über `z_index` = Fuß-y (Gegner und Figur auf derselben Skala), Leichen in einer Ebene darunter, Effekte darüber.
+- Der Magier dreht sich zur Strahlseite über das Vorzeichen von x statt `cos(Winkel) >= 0` (32-Bit-Winkel: senkrecht wäre sonst links).
+- Das unerreichbare Zurücksetzen des wartenden Pfeils am Clip-Ende (`arrowReleasePending = false`) ist gestrichen (Freigabebild liegt laut Prüfung im Clip).
+- `maxCorpses` 0: keine Leiche (die Referenz liefe in eine Endlosschleife).
+- Esc im Dungeon gibt auf: Lauf endet wie mit dem Tod, Beute wird gebucht, die Welt schließt (die Referenz hatte einen Knopf „Verlassen“).
+- Dev-Schalter und Hitbox-Debug nur im Debug-Build (wie in 8a angelegt).
+
+**Offene Fragen:** (1) Die Arbeitskopie hat in `boss_arena` ein Pausenmenü (Esc pausiert, „Aufgeben“ im Menü). Soll der Dungeon in 8c dasselbe bekommen statt „Esc gibt sofort auf“? (2) Bis 8c startet der Dungeon über `dungeon_launcher.tscn` (der Eintrag „Dungeon“ der `FeatureRegistry` hat noch keine Szene; die `.tres` hat Änderungen deiner Arbeitskopie, deshalb nicht angefasst). (3) Die Abweichungen oben müssen noch nach `NOTES.md`, sobald deine Änderungen dort committet sind. (4) Die Mithril-Items haben kein Bild (Ersatzkreis), Eisen- und Mithril-Erz droppt noch kein Gegner (Beschluss 21).
 
 ### 8c – UI, HUD, Level-Up-Overlay (ohne Tilemap)
 
