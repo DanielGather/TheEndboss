@@ -225,6 +225,22 @@ Die Einträge halten Beschlüsse fest (Nummern aus der Tabelle „Offene Entsche
 - **Nicht portiert:** `getActiveDungeonAbilityId` ist die Konstante `DungeonAbility.BASE_ABILITY`; `rollEnemyDrops`' `random: () => number` und `pickRandomSubset`'s Standard-`Math.random` entfallen (Parameter ist der Generator); `pickRandomSubset` ist nicht generisch (nur für Optionen, typisiert).
 **Warum:** Regel 4 (Klassen statt optionaler Felder), 5 (Zufall und Basiswerte als Parameter), 8 (jeder Wert einzeln) und 9 (Schaden aus den Endwerten).
 
+## Dungeon: Engine und Controller (Phase 8b)
+**Referenz:** `engine/DungeonWorld.ts`, `EnemyController.ts`, `AbilityController.ts`, `FirewaveController.ts`, `FlameCloakController.ts`, `MeteorShowerController.ts`, `ExpOrbController.ts`, `ItemDropController.ts` und die `*.visuals.ts` der Gegner.
+**Hier:** Bewusste Abweichungen (aus „Ergebnis 8b“ in `PLAN.md` übernommen):
+- **Konstanten als Config-Werte (Regel 8):** Hysterese 15 beim Abstandhalten und Pfeil-Rand 60 (`DungeonConfig`), Debug-Farben (`DungeonConfig`), Randfarbe 0x050506, Ring der Feuerwelle (Deckkraft 0,8, Wachstum 0,15), Meteor-Strich 3 und Deckkräfte 0,7/0,55, Schrumpfen 0,8 der Orbs.
+- **Bewegung der Orbs und Items aus Phase 9 vorgezogen** (`expOrbFx.ts`, `effects.config.ts` `expOrb`/`itemDrop` → `LootMotionConfig`), ohne Partikel. Phase 9 hat damit 11 Tests weniger.
+- **Effekte des `EffectsManager` fehlen bis Phase 9:** Treffer-Blitz, Partikel, Hitstop, Kamerawackeln, Schatten, Laser-Puls, Pfeil-Spur, Schnitt-Effekt des Skeletts, `playOnPierce` und `scaleToAoeRadius` des Einschlags (beide in der Referenz aus).
+- **Animation der Gegner zählt die Domain** (sie entscheidet Treffer- und Freigabebild); die Szene setzt nur `region_rect`, kein `AnimatedSprite2D` je Gegner.
+- **Tiefe über `z_index` = Fuß-y** (Gegner und Figur auf derselben Skala), Leichen in einer Ebene darunter, Effekte darüber.
+- **Blick des Magiers zur Strahlseite** über das Vorzeichen von x statt `cos(Winkel) >= 0` (32-Bit-Winkel: senkrecht wäre sonst links).
+- **Gestrichen:** das unerreichbare Zurücksetzen des wartenden Pfeils am Clip-Ende (`arrowReleasePending = false`); das Freigabebild liegt laut Prüfung immer im Clip.
+- **`maxCorpses` 0 heißt keine Leiche** (die Referenz liefe in eine Endlosschleife).
+- **Esc gab im Dungeon sofort auf** (Lauf endet wie mit dem Tod, Beute wird gebucht, die Welt schließt; die Referenz hatte einen Knopf „Verlassen“). Ab 8c ersetzt durch das Pausenmenü des Boss-Kampfs.
+- **Dev-Schalter und Hitbox-Debug nur im Debug-Build** (wie in 8a angelegt).
+- **Kein Pooling:** Die Messung mit 150 Gegnern (Mittel 7,4 ms je Bild) verlangt es nicht (M16).
+**Warum:** Regel 5 und 8; die Effekte gehören zu Phase 9, die Messung entscheidet über Pooling.
+
 ## Schmelzen ohne Produktionszeit (Phase 4a, Beschluss 20)
 **Referenz:** Schmelzen läuft über die Zeit-Engine (`processing.ts`): `recipes.config.ts` gibt jedem Rezept eine `action_duration_seconds` (300, 600 und 900 s). Nur die Schmiede stellt sofort her (`smithingCraft.ts`).
 **Hier:** Schmelzen ist wie Schmieden ein sofortiges Herstellen ohne Produktionszeit (`plan_smelting_craft`/`apply_smelting_craft`, Vorbild `smithingCraft.ts`, Tests neu geschrieben). Eingabe, Ausgabe, Level-Anforderung und XP bleiben 1:1 aus `recipes.config.ts`, `action_duration_seconds` entfällt.
