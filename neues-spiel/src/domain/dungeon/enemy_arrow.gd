@@ -5,6 +5,8 @@ extends RefCounted
 ## berühren, und verschwindet, wenn er mehr als den Rand außerhalb der Welt ist. Kreis-Mathematik
 ## (Regel 10); die Szene zeigt ihn nur. Zustand eines Laufs, nie im Spielstand.
 
+## Nummer im Lauf (vergibt `EnemyHorde.add_arrow`; die Szene ordnet Pfeil und Bild damit zu).
+var id: int = 0
 ## Mitte des Pfeils in Welt-Einheiten.
 var position: Vector2
 ## Flugrichtung mal Geschwindigkeit (Einheiten pro Sekunde).

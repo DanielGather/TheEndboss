@@ -38,6 +38,11 @@ extends Resource
 ## Die Sprites dieses Gegners (je Art ein eigener Typ in der Unterklasse).
 @abstract func get_sprite() -> EnemySpriteDef
 
+## Ein lebender Gegner dieser Art für den Lauf (`EnemyHorde.spawn`): Jede Art erzeugt ihre eigene
+## Klasse (`MeleeDungeonEnemy` ...), der Lauf fragt nie nach der Art. `walk_start_ms` ist die
+## Startzeit im Walk-Clip.
+@abstract func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> DungeonEnemy
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Eine Unterklasse hängt ihre Werte an. Gegen
 ## die Items prüft `GameContent`, gegen die Wellen `DungeonContent`.

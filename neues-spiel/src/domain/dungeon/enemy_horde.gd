@@ -1,0 +1,176 @@
+class_name EnemyHorde
+extends RefCounted
+## Alle Gegner eines Dungeon-Laufs mit ihren Pfeilen und Leichen (`EnemyController` in
+## EnemyController.ts in TheIdle, ohne die Darstellung): Spawnen, Ziele, Schaden und ein Schritt in
+## der Reihenfolge der Referenz (`update`): erst die Gestorbenen ernten, dann alle bewegen, dann
+## auseinanderschieben und in der Welt halten, dann alle angreifen lassen, dann die Pfeile, dann die
+## Leichen. Wann und wo gespawnt wird, entscheidet der Lauf (`SpawnSchedule`); die Szene zeigt die
+## Gegner nur (`DungeonEnemies`). Zustand eines Laufs, nie im Spielstand.
+
+var _enemies: Array[DungeonEnemy] = []
+var _arrows: Array[EnemyArrow] = []
+var _corpses: Array[EnemyCorpse] = []
+var _next_id: int = 1
+
+
+## Spawnt einen Gegner an `position` (Mitte der Hitbox). Mit `randomize_walk_start` beginnt sein
+## Walk-Clip zu einer zufälligen Zeit (ein Wurf, M13), sonst bei Bild 1.
+func spawn(enemy_def: EnemyDef, position: Vector2, rng: RandomNumberGenerator) -> DungeonEnemy:
+	var sprite := enemy_def.get_sprite()
+	var walk_start_ms := 0.0
+	if sprite.randomize_walk_start:
+		var walk_ms := SpriteSheetMath.get_animation_duration_ms(
+			sprite.walk.frames.size(), sprite.walk.fps
+		)
+		walk_start_ms = rng.randf() * walk_ms
+	var enemy := enemy_def.spawn_enemy(_take_id(), position, walk_start_ms)
+	_enemies.append(enemy)
+	return enemy
+
+
+## Wie viele Gegner leben (auch die, die gerade sterben, bis zum nächsten Schritt).
+func get_alive_count() -> int:
+	return _enemies.size()
+
+
+## Wie viele Gegner dieser Config-ID leben (`countAliveByDef`, für `max_alive` der Wellen).
+func count_alive_of(enemy_id: String) -> int:
+	var count := 0
+	for enemy in _enemies:
+		if enemy.get_def().id == enemy_id:
+			count += 1
+	return count
+
+
+## Die Gegner, die noch Ziel sein können (nicht die, die gerade sterben); die ID ist die Nummer als
+## Text, der Radius der der Hitbox.
+func get_targets() -> Array[TargetCandidate]:
+	var targets: Array[TargetCandidate] = []
+	for enemy in _enemies:
+		if enemy.is_dying():
+			continue
+		targets.append(
+			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox().radius)
+		)
+	return targets
+
+
+## Schaden am Gegner mit dieser Nummer. `false`, wenn es ihn nicht gibt oder er schon stirbt.
+func apply_damage(enemy_id: int, amount: float) -> bool:
+	var enemy := get_enemy(enemy_id)
+	if enemy == null:
+		return false
+	return enemy.take_damage(amount)
+
+
+## Der Gegner mit dieser Nummer, oder `null`, wenn er nicht (mehr) lebt.
+func get_enemy(enemy_id: int) -> DungeonEnemy:
+	for enemy in _enemies:
+		if enemy.id == enemy_id:
+			return enemy
+	return null
+
+
+func get_enemies() -> Array[DungeonEnemy]:
+	return _enemies
+
+
+func get_arrows() -> Array[EnemyArrow]:
+	return _arrows
+
+
+func get_corpses() -> Array[EnemyCorpse]:
+	return _corpses
+
+
+## Nimmt einen Pfeil auf (er bekommt eine Nummer).
+func add_arrow(arrow: EnemyArrow) -> void:
+	arrow.id = _take_id()
+	_arrows.append(arrow)
+
+
+## Ein Schritt aller Gegner (das gedeckelte Delta in Millisekunden) gegen den Kreis der Figur.
+func update(
+	delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig, rng: RandomNumberGenerator
+) -> HordeStep:
+	var deaths := _reap_dead()
+	for enemy in _enemies:
+		enemy.move(
+			delta_ms, player_hitbox.center, config.world_size, config.keep_distance_hysteresis_px
+		)
+	if config.enemies_collide_with_each_other:
+		_separate(config.world_size, rng)
+
+	var damage := 0.0
+	for enemy in _enemies:
+		var attack_result := enemy.attack(delta_ms, player_hitbox)
+		damage += attack_result.damage
+		if attack_result.arrow != null:
+			add_arrow(attack_result.arrow)
+	damage += _advance_arrows(delta_ms, player_hitbox, config)
+	_advance_corpses(delta_ms)
+	return HordeStep.create(damage, deaths)
+
+
+func _take_id() -> int:
+	var taken_id := _next_id
+	_next_id += 1
+	return taken_id
+
+
+## Entfernt die Gestorbenen und legt ihre Leichen ab; über `max_corpses` geht die älteste.
+func _reap_dead() -> Array[EnemyDeath]:
+	var deaths: Array[EnemyDeath] = []
+	var living: Array[DungeonEnemy] = []
+	for enemy in _enemies:
+		if not enemy.is_dying():
+			living.append(enemy)
+			continue
+		deaths.append(EnemyDeath.create(enemy.position, enemy.get_def()))
+		var max_corpses := enemy.get_def().get_sprite().max_corpses
+		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
+			_corpses.pop_front()
+		if max_corpses > 0:
+			_corpses.append(EnemyCorpse.create(_take_id(), enemy))
+	_enemies = living
+	return deaths
+
+
+## Auseinanderschieben (M5) und danach erneut in der Welt halten: Ein dichter Haufen an der Kante
+## könnte einen Gegner sonst über den Rand schieben.
+func _separate(world_size: Vector2, rng: RandomNumberGenerator) -> void:
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	var fixed_flags := PackedByteArray()
+	for enemy in _enemies:
+		positions.append(enemy.position)
+		radii.append(enemy.get_hitbox().radius)
+		fixed_flags.append(1 if enemy.is_fixed() else 0)
+	var moved := EnemySeparation.separate(positions, radii, fixed_flags, rng)
+	for index in _enemies.size():
+		_enemies[index].position = moved[index]
+		_enemies[index].contain(world_size)
+
+
+func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig) -> float:
+	var damage := 0.0
+	var flying: Array[EnemyArrow] = []
+	for arrow in _arrows:
+		arrow.advance(delta_ms / 1000.0)
+		if arrow.is_hitting(player_hitbox):
+			damage += arrow.damage
+			continue
+		if arrow.has_left_world(config.world_size, config.arrow_exit_margin_px):
+			continue
+		flying.append(arrow)
+	_arrows = flying
+	return damage
+
+
+func _advance_corpses(delta_ms: float) -> void:
+	var remaining: Array[EnemyCorpse] = []
+	for corpse in _corpses:
+		corpse.advance(delta_ms)
+		if not corpse.is_finished():
+			remaining.append(corpse)
+	_corpses = remaining

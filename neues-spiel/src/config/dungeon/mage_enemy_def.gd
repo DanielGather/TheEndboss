@@ -37,6 +37,10 @@ func get_sprite() -> EnemySpriteDef:
 	return sprite
 
 
+func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> DungeonEnemy:
+	return MageDungeonEnemy.create(enemy_id, self, position, walk_start_ms)
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	for property_name: String in [

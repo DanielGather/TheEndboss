@@ -27,6 +27,10 @@ func get_sprite() -> EnemySpriteDef:
 	return sprite
 
 
+func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> DungeonEnemy:
+	return RangedDungeonEnemy.create(enemy_id, self, position, walk_start_ms)
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	problems.append_array(ConfigChecks.find_positive_problems("arrow_damage", arrow_damage))
