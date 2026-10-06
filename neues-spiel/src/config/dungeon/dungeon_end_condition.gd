@@ -12,3 +12,10 @@ extends Resource
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 @abstract func validate() -> Array[String]
+
+
+## Meldungen, wenn die Bedingung nicht zu den Wellen passt. Die meisten Arten haben keine
+## Voraussetzung an die Wellen (leer); `DefeatAllEnemiesEndCondition` überschreibt es.
+func find_wave_problems(_waves: Array[DungeonWaveDef]) -> Array[String]:
+	var no_problems: Array[String] = []
+	return no_problems

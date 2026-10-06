@@ -73,3 +73,37 @@ func test_the_player_death_condition_is_never_met_by_time_or_enemies() -> void:
 
 	assert_false(condition.is_met(10000.0, 0))
 	assert_false(condition.is_met(0.0, 99))
+
+
+func _wave_ending_at(end_sec: float) -> DungeonWaveDef:
+	var wave := DungeonWaveDef.new()
+	wave.start_at_sec = 0.0
+	wave.end_at_sec = end_sec
+	return wave
+
+
+func test_defeat_all_wants_every_wave_to_end_by_its_last_wave_time() -> void:
+	var condition := _defeat_all(60.0)
+
+	assert_eq(
+		condition.find_wave_problems([_wave_ending_at(30.0), _wave_ending_at(60.0)]),
+		[] as Array[String]
+	)
+
+	var problems := condition.find_wave_problems([_wave_ending_at(30.0), _wave_ending_at(61.0)])
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "waves[1]")
+
+
+func test_defeat_all_does_not_accept_a_wave_without_an_end() -> void:
+	var problems := _defeat_all(60.0).find_wave_problems([_wave_ending_at(INF)])
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "waves[0] hat kein Ende")
+
+
+func test_the_other_conditions_have_no_wish_for_the_waves() -> void:
+	var waves: Array[DungeonWaveDef] = [_wave_ending_at(INF), _wave_ending_at(1000.0)]
+
+	assert_eq(_survival_timer(10.0).find_wave_problems(waves), [] as Array[String])
+	assert_eq(PlayerDeathEndCondition.new().find_wave_problems(waves), [] as Array[String])

@@ -1,0 +1,38 @@
+class_name DungeonConfigFixture
+extends RefCounted
+## Test-Hilfe für die Dungeon-Config: eine kleine, gültige Config (Welt 3000 x 1688, zwei Wellen
+## bis 60 s, "alle besiegen" ab 60 s), die ein Test gezielt kaputt macht. Die echte Config prüft
+## `test_dungeon_config.gd`.
+
+
+static func build_entry(enemy_id: String = "skeleton_melee") -> WaveSpawnEntryDef:
+	var entry := WaveSpawnEntryDef.new()
+	entry.enemy_id = enemy_id
+	entry.count = 5
+	entry.interval_ms = 500.0
+	return entry
+
+
+static func build_wave(start_at_sec: float, end_at_sec: float) -> DungeonWaveDef:
+	var wave := DungeonWaveDef.new()
+	wave.start_at_sec = start_at_sec
+	wave.end_at_sec = end_at_sec
+	wave.spawns = [build_entry()] as Array[WaveSpawnEntryDef]
+	return wave
+
+
+static func build_config() -> DungeonConfig:
+	var defeat_all := DefeatAllEnemiesEndCondition.new()
+	defeat_all.last_wave_ends_at_sec = 60.0
+
+	var exp_orb := ExpOrbLootConfig.new()
+	exp_orb.texture = EnemySpriteFixture.build_sheet(1)
+	var item_drop := ItemDropLootConfig.new()
+
+	var config := DungeonConfig.new()
+	config.waves = [build_wave(0.0, 30.0), build_wave(30.0, 60.0)] as Array[DungeonWaveDef]
+	config.end_condition = defeat_all
+	config.xp_per_level = [10, 15, 22] as Array[int]
+	config.exp_orb = exp_orb
+	config.item_drop = item_drop
+	return config
