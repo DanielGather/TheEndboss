@@ -1,0 +1,108 @@
+extends GutTest
+
+# Zu `AbilityUpgradeOption` (abilityUpgradeTypes.ts, TheIdle) gibt es in der Referenz keinen
+# eigenen Test; die Auswahl (`selectLevelUpChoices`) und der Dev-Filter haben ihre in
+# `test_level_up_choices.gd`. Hier: Pflichtfelder, `validate()`, wem eine Option gilt. Was die
+# Referenz als `appliesToAbilityId: string | "any"` schreibt, ist hier ein Enum (Regel 4).
+
+
+func _build_option(option_scope: AbilityUpgradeOption.Scope) -> AbilityUpgradeOption:
+	var piercing := PiercingEffect.new()
+	piercing.additional_hits = 1
+	var option := AbilityUpgradeOption.new()
+	option.id = "fireball_piercing"
+	option.label = "Durchschlag"
+	option.description = "Der Feuerball durchschlägt einen zusätzlichen Gegner."
+	option.scope = option_scope
+	option.effect = piercing
+	return option
+
+
+func _problems_of(option: AbilityUpgradeOption) -> String:
+	return " ".join(option.validate())
+
+
+func test_a_complete_option_is_valid() -> void:
+	assert_eq(_build_option(AbilityUpgradeOption.Scope.FIREBALL).validate(), [] as Array[String])
+
+
+func test_a_fresh_option_is_invalid() -> void:
+	assert_false(AbilityUpgradeOption.new().validate().is_empty())
+
+
+func test_a_missing_id_label_or_description_is_reported() -> void:
+	for property_name: String in ["id", "label", "description"]:
+		var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+		option.set(property_name, "")
+
+		assert_string_contains(_problems_of(option), property_name)
+
+
+func test_an_unset_scope_is_reported() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.UNSET)
+
+	assert_string_contains(_problems_of(option), "scope")
+
+
+func test_a_missing_effect_is_reported() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+	option.effect = null
+
+	assert_string_contains(_problems_of(option), "effect")
+
+
+func test_a_problem_of_the_effect_is_reported_with_its_prefix() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+	(option.effect as PiercingEffect).additional_hits = 0
+
+	assert_string_contains(_problems_of(option), "effect: additional_hits")
+
+
+func test_a_negative_pick_limit_is_reported_but_zero_means_unlimited() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+	assert_eq(option.max_picks_per_run, 0)
+	assert_false(option.has_pick_limit())
+	assert_eq(option.validate(), [] as Array[String])
+
+	option.max_picks_per_run = 3
+	assert_true(option.has_pick_limit())
+	assert_eq(option.validate(), [] as Array[String])
+
+	option.max_picks_per_run = -1
+	assert_string_contains(_problems_of(option), "max_picks_per_run")
+
+
+func test_an_option_may_require_another_but_not_itself() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+	assert_false(option.has_requirement())
+
+	option.requires_upgrade_id = "unlock_flame_cloak"
+	assert_true(option.has_requirement())
+	assert_eq(option.validate(), [] as Array[String])
+
+	option.requires_upgrade_id = option.id
+	assert_string_contains(_problems_of(option), "requires_upgrade_id")
+
+
+func test_an_option_for_any_ability_applies_to_each_but_is_scoped_to_none() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.ANY)
+
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		assert_true(option.applies_to(ability_id), DungeonAbility.get_key_name(ability_id))
+		assert_false(option.is_scoped_to(ability_id), DungeonAbility.get_key_name(ability_id))
+
+
+func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
+	var scopes: Dictionary[AbilityUpgradeOption.Scope, DungeonAbility.Id] = {
+		AbilityUpgradeOption.Scope.FIREBALL: DungeonAbility.Id.FIREBALL,
+		AbilityUpgradeOption.Scope.FIREWAVE: DungeonAbility.Id.FIREWAVE,
+		AbilityUpgradeOption.Scope.FLAME_CLOAK: DungeonAbility.Id.FLAME_CLOAK,
+		AbilityUpgradeOption.Scope.METEOR_SHOWER: DungeonAbility.Id.METEOR_SHOWER,
+	}
+
+	for option_scope in scopes:
+		var option := _build_option(option_scope)
+		for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+			var expected := ability_id == scopes[option_scope]
+			assert_eq(option.applies_to(ability_id), expected, "%s" % option_scope)
+			assert_eq(option.is_scoped_to(ability_id), expected, "%s" % option_scope)

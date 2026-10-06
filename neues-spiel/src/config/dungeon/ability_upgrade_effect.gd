@@ -1,0 +1,36 @@
+@abstract class_name AbilityUpgradeEffect
+extends Resource
+## Basis aller Level-up-Effekte (`AbilityUpgradeEffect` in abilityUpgradeTypes.ts in TheIdle, dort
+## eine Union aus 12 Varianten mit `type`-Text). Jede Art ist eine eigene Klasse mit ihren
+## Pflichtfeldern (Regel 4); eine Instanz der Basis gibt es nie. Statt eines `if effect.type === …`
+## je Effekt trägt jeder Effekt sich selbst in eine `AbilityEffectTally` ein: Die Berechnungen
+## (`AbilityStats`, `FlameCloakStats`, `MeteorShowerStats`) lesen nur die Summe.
+
+## Trägt den Effekt eines Picks in die Summe ein (`computeEffectiveAbilityStats` und die
+## `compute*Stats` der Referenz). Die Summe wird nur hier verändert.
+@abstract func accumulate_into(tally: AbilityEffectTally) -> void
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+@abstract func validate() -> Array[String]
+
+
+## Schaltet dieser Effekt die Fähigkeit frei? Nur `UnlockAbilityEffect` antwortet mit Ja (der
+## Dev-Filter `LevelUpChoices.filter_disabled_ability_options` fragt danach).
+func unlocks(_ability_id: DungeonAbility.Id) -> bool:
+	return false
+
+
+## Meldungen, wenn `percent` nicht in (0, 100] liegt (die Referenz: "0-100"); sonst leer.
+func _find_percent_problems(percent: float) -> Array[String]:
+	var problems: Array[String] = []
+	if not is_finite(percent) or percent <= 0.0 or percent > 100.0:
+		problems.append("percent muss größer als 0 und höchstens 100 sein (ist %s)." % percent)
+	return problems
+
+
+## Meldungen, wenn der Wert nicht endlich und größer als 0 ist; sonst leer.
+func _find_positive_problems(property_name: String, value: float) -> Array[String]:
+	var problems: Array[String] = []
+	if not is_finite(value) or value <= 0.0:
+		problems.append("%s muss endlich und größer als 0 sein (ist %s)." % [property_name, value])
+	return problems

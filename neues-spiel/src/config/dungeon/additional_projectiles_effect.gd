@@ -1,0 +1,29 @@
+class_name AdditionalProjectilesEffect
+extends AbilityUpgradeEffect
+## Zusätzliche Projektile (`additionalProjectiles`, Upgrade "Doppelschuss"): `count` weitere
+## Schüsse, gleichmäßig über [-angle, +angle] verteilt. Bei einem Stapel mit `count` 2 sind es
+## genau -angle und +angle. Mehrere Stapel addieren die Anzahl; Winkel und Faktor gibt der erste
+## Stapel vor (alle Stapel einer Option tragen dieselben Werte).
+
+@export_group("Projektile")
+## Anzahl zusätzlicher Projektile, die dieser Stapel beiträgt. Referenzwert (count): 2.
+@export var count: int = 0
+## Winkel-Versatz in Grad, symmetrisch als -angle/+angle angewendet. Referenzwert
+## (angleOffsetDeg): 30.
+@export var angle_offset_deg: float = 0.0
+## Schaden eines zusätzlichen Projektils relativ zum Standard-Schuss; 1 = gleicher Schaden.
+## Referenzwert (damageMultiplier): 1.
+@export var damage_multiplier: float = 1.0
+
+
+func accumulate_into(tally: AbilityEffectTally) -> void:
+	tally.add_additional_projectiles(count, angle_offset_deg, damage_multiplier)
+
+
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if count < 1:
+		problems.append("count muss mindestens 1 sein (ist %d)." % count)
+	problems.append_array(_find_positive_problems("angle_offset_deg", angle_offset_deg))
+	problems.append_array(_find_positive_problems("damage_multiplier", damage_multiplier))
+	return problems

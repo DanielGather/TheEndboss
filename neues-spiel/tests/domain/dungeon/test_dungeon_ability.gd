@@ -1,0 +1,20 @@
+extends GutTest
+
+# Zu `DungeonAbilityId` (abilityUpgradeTypes.ts) und `getActiveDungeonAbilityId` (activeAbility.ts,
+# TheIdle) gibt es in der Referenz keinen Test; beide Tests sind neu. Die IDs sind hier ein Enum
+# statt Texten (Regel 4); die Basis-Fähigkeit ist der Feuerball.
+
+
+func test_there_are_four_abilities() -> void:
+	assert_eq(DungeonAbility.Id.size(), 4)
+
+
+func test_the_base_ability_is_the_fireball() -> void:
+	assert_eq(DungeonAbility.BASE_ABILITY, DungeonAbility.Id.FIREBALL)
+
+
+func test_key_names_are_the_names_of_the_enum_values() -> void:
+	assert_eq(DungeonAbility.get_key_name(DungeonAbility.Id.FIREBALL), "FIREBALL")
+	assert_eq(DungeonAbility.get_key_name(DungeonAbility.Id.FIREWAVE), "FIREWAVE")
+	assert_eq(DungeonAbility.get_key_name(DungeonAbility.Id.FLAME_CLOAK), "FLAME_CLOAK")
+	assert_eq(DungeonAbility.get_key_name(DungeonAbility.Id.METEOR_SHOWER), "METEOR_SHOWER")

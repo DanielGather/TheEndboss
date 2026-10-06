@@ -1,0 +1,50 @@
+class_name UnlockAbilityEffect
+extends AbilityUpgradeEffect
+## Eine Fähigkeit freischalten (`unlockAbility`): Dieser Pick macht `ability` aktiv. Der Feuerball
+## fehlt im Enum, weil er von Anfang an aktiv ist: Ihn freizuschalten ist nicht darstellbar (in
+## der Referenz verbietet es nur der Typ `"firewave" | "flameCloak" | "meteorShower"`).
+
+## Die freischaltbaren Fähigkeiten. `UNSET` ist der Ausgangswert einer neuen Resource und ungültig.
+enum Unlockable {
+	UNSET,
+	FIREWAVE,
+	FLAME_CLOAK,
+	METEOR_SHOWER,
+}
+
+@export_group("Freischalten")
+## Welche Fähigkeit dieser Pick freischaltet (Pflicht).
+@export var ability: Unlockable = Unlockable.UNSET
+
+
+## Die freigeschaltete Fähigkeit als `DungeonAbility.Id`. Nur für einen gültigen Effekt (`ability`
+## gesetzt) aufrufen.
+func get_unlocked_ability() -> DungeonAbility.Id:
+	var ability_id: DungeonAbility.Id = DungeonAbility.Id.FIREWAVE
+	match ability:
+		Unlockable.FIREWAVE:
+			ability_id = DungeonAbility.Id.FIREWAVE
+		Unlockable.FLAME_CLOAK:
+			ability_id = DungeonAbility.Id.FLAME_CLOAK
+		Unlockable.METEOR_SHOWER:
+			ability_id = DungeonAbility.Id.METEOR_SHOWER
+		_:
+			assert(false, "Freischalten ohne Fähigkeit (UNSET).")
+	return ability_id
+
+
+func accumulate_into(tally: AbilityEffectTally) -> void:
+	if ability == Unlockable.UNSET:
+		return
+	tally.add_unlocked_ability(get_unlocked_ability())
+
+
+func unlocks(ability_id: DungeonAbility.Id) -> bool:
+	return ability != Unlockable.UNSET and get_unlocked_ability() == ability_id
+
+
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if ability == Unlockable.UNSET:
+		problems.append("ability fehlt.")
+	return problems

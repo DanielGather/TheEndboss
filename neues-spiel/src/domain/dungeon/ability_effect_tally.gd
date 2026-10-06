@@ -1,0 +1,123 @@
+class_name AbilityEffectTally
+extends RefCounted
+## Die Summe der gewählten Level-up-Effekte (die Zwischenvariablen in
+## `computeEffectiveAbilityStats`, `computeFlameCloakStats` und `computeMeteorShowerStats` in
+## TheIdle). Jeder Effekt trägt sich über `AbilityUpgradeEffect.accumulate_into` ein; die
+## Berechnungen lesen nur noch diese Felder und fragen nie nach der Art eines Effekts.
+##
+## Das Objekt hat Zustand und wird nur während des Aufsummierens (`from_effects`) verändert. Die
+## Regeln der Referenz stecken in den `add_*`-Methoden: Abklingzeit multipliziert, Prozente und
+## Mengen addieren, bei Projektilen, Ring und Explosion geben die Werte des **ersten** Stapels vor
+## (alle Stapel einer Option tragen ohnehin dieselben).
+
+## Faktor auf die Abklingzeit, 1 = unverändert (jeder Stapel: mal (1 - Prozent / 100)).
+var cooldown_multiplier: float = 1.0
+## Zuschlag auf den Schaden in Prozent, additiv.
+var damage_bonus_percent: float = 0.0
+## Zuschlag auf den Grundschaden, additiv (wirkt vor Skalierung und Prozent).
+var flat_damage_bonus: float = 0.0
+## Anzahl zusätzlicher Projektile ("Doppelschuss"), additiv.
+var extra_projectile_count: int = 0
+## Winkel-Versatz der zusätzlichen Projektile in Grad (vom ersten Stapel).
+var extra_projectile_angle_deg: float = 0.0
+## Schadensfaktor der zusätzlichen Projektile (vom ersten Stapel), 1 = wie der Standard-Schuss.
+var extra_projectile_damage_multiplier: float = 1.0
+## Wie viele Ring-Stufen freigeschaltet sind (ein Pick = eine Stufe).
+var ring_tier_count: int = 0
+## Die Winkel je Ring-Stufe (vom ersten Stapel).
+var ring_tier_angles_deg: Array[PackedFloat64Array] = []
+## Schadensfaktor der Ring-Projektile (vom ersten Stapel).
+var ring_damage_multiplier: float = 1.0
+## Zusätzliche Gegner, die ein Projektil durchschlägt, additiv.
+var pierce_hit_limit: int = 0
+## Radius der Explosion beim Einschlag (vom ersten Stapel), 0 = keine Explosion.
+var explosion_radius_px: float = 0.0
+## Schadensfaktor der Explosion (vom ersten Stapel).
+var explosion_damage_multiplier: float = 1.0
+## Die in dieser Reihenfolge freigeschalteten Fähigkeiten (Feuerwelle, Flammenmantel,
+## Meteorschauer).
+var unlocked_abilities: Array[DungeonAbility.Id] = []
+## Zuschlag auf den Radius des Flammenmantels in Prozent, additiv.
+var flame_cloak_radius_bonus_percent: float = 0.0
+## Zusätzliche Meteore je Spawn-Zeitpunkt, additiv.
+var meteor_extra_strikes: int = 0
+## Zuschlag auf den Radius der Meteore in Prozent, additiv.
+var meteor_radius_bonus_percent: float = 0.0
+## Zuschlag auf den Schaden der Meteore in Prozent, additiv.
+var meteor_damage_bonus_percent: float = 0.0
+
+var _has_additional_projectiles: bool = false
+var _has_ring: bool = false
+var _has_explosion: bool = false
+
+
+## Die Summe über die Effekte in der Reihenfolge der Wahl (dieselbe ID mehrfach = Stapel).
+static func from_effects(effects: Array[AbilityUpgradeEffect]) -> AbilityEffectTally:
+	var tally := AbilityEffectTally.new()
+	for effect in effects:
+		effect.accumulate_into(tally)
+	return tally
+
+
+func add_cooldown_reduction(percent: float) -> void:
+	cooldown_multiplier *= 1.0 - percent / 100.0
+
+
+func add_damage_bonus(percent: float) -> void:
+	damage_bonus_percent += percent
+
+
+func add_flat_damage_bonus(amount: float) -> void:
+	flat_damage_bonus += amount
+
+
+func add_additional_projectiles(count: int, angle_offset_deg: float, multiplier: float) -> void:
+	extra_projectile_count += count
+	if _has_additional_projectiles:
+		return
+	_has_additional_projectiles = true
+	extra_projectile_angle_deg = angle_offset_deg
+	extra_projectile_damage_multiplier = multiplier
+
+
+func add_directional_ring_tier(
+	tier_angles_deg: Array[PackedFloat64Array], multiplier: float
+) -> void:
+	ring_tier_count += 1
+	if _has_ring:
+		return
+	_has_ring = true
+	ring_tier_angles_deg = tier_angles_deg
+	ring_damage_multiplier = multiplier
+
+
+func add_piercing(additional_hits: int) -> void:
+	pierce_hit_limit += additional_hits
+
+
+func add_explosion(radius_px: float, multiplier: float) -> void:
+	if _has_explosion:
+		return
+	_has_explosion = true
+	explosion_radius_px = radius_px
+	explosion_damage_multiplier = multiplier
+
+
+func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:
+	unlocked_abilities.append(ability_id)
+
+
+func add_flame_cloak_radius_boost(percent: float) -> void:
+	flame_cloak_radius_bonus_percent += percent
+
+
+func add_meteor_shower_extra_strikes(count: int) -> void:
+	meteor_extra_strikes += count
+
+
+func add_meteor_shower_radius_boost(percent: float) -> void:
+	meteor_radius_bonus_percent += percent
+
+
+func add_meteor_shower_damage_boost(percent: float) -> void:
+	meteor_damage_bonus_percent += percent

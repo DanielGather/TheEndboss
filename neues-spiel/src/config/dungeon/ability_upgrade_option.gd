@@ -1,0 +1,108 @@
+class_name AbilityUpgradeOption
+extends Resource
+## Eine Option der Level-up-Auswahl (`AbilityUpgradeOption` in abilityUpgradeTypes.ts in TheIdle):
+## was der Spieler wählen kann, für welche Fähigkeit sie gilt, wie oft sie vorkommen darf und
+## wovon sie abhängt. Das Verhalten steckt im `effect` (eine Klasse je Art, Regel 4). Alle Optionen
+## stehen in der `DungeonAbilitiesConfig`.
+
+## Für welche Fähigkeit eine Option gilt (`appliesToAbilityId: string | "any"` der Referenz).
+## `UNSET` ist der Ausgangswert einer neuen Resource und ungültig.
+enum Scope {
+	UNSET,
+	## Für jede aktive Fähigkeit (die Freischalt-Optionen und die Boni der freigeschalteten).
+	ANY,
+	FIREBALL,
+	FIREWAVE,
+	FLAME_CLOAK,
+	METEOR_SHOWER,
+}
+
+@export_group("Anzeige")
+## Eindeutige ID, im Lauf mitgezählt (`maxPicksPerRun`, `requiresUpgradeId`), z. B.
+## "fireball_double_shot". Nie nachträglich ändern.
+@export var id: String = ""
+## Name in der Auswahl.
+@export var label: String = ""
+## Beschreibung in der Auswahl.
+@export_multiline var description: String = ""
+
+@export_group("Geltung")
+## Für welche Fähigkeit die Option gilt. Bei einem Level-up werden die Optionen der aktiven
+## Fähigkeit (Feuerball) und die für `ANY` angeboten (die Referenz filtert immer gegen den
+## Feuerball, die übrigen Fähigkeiten haben keinen eigenen Pool).
+@export var scope: Scope = Scope.UNSET
+
+@export_group("Wirkung")
+## Was die Option bewirkt: eine Klasse je Art (z. B. `DamageBonusEffect`).
+@export var effect: AbilityUpgradeEffect
+
+@export_group("Grenzen")
+## Wie oft die Option in einem Lauf höchstens gewählt werden darf, danach wird sie nicht mehr
+## angeboten. 0 = unbegrenzt (`maxPicksPerRun` der Referenz weggelassen).
+@export var max_picks_per_run: int = 0
+## ID der Option, die schon einmal gewählt sein muss, bevor diese erscheint (z. B. der Radius des
+## Flammenmantels erst nach dem Freischalten). Leer = von Anfang an verfügbar
+## (`requiresUpgradeId` weggelassen).
+@export var requires_upgrade_id: String = ""
+
+
+## Gilt die Option für diese Fähigkeit (`ANY` oder genau sie)?
+func applies_to(ability_id: DungeonAbility.Id) -> bool:
+	return scope == Scope.ANY or is_scoped_to(ability_id)
+
+
+## Gilt die Option ausdrücklich nur für diese Fähigkeit (nicht `ANY`)? Der Dev-Filter fragt so
+## nach Optionen einer abgeschalteten Fähigkeit.
+func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
+	return scope == _scope_of(ability_id)
+
+
+## Ist die Zahl der Wahlen je Lauf begrenzt?
+func has_pick_limit() -> bool:
+	return max_picks_per_run > 0
+
+
+## Hängt die Option von einer anderen ab?
+func has_requirement() -> bool:
+	return not requires_upgrade_id.is_empty()
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob `requires_upgrade_id` eine Option gibt und
+## die IDs eindeutig sind, prüft die `DungeonAbilitiesConfig`.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if id.is_empty():
+		problems.append("id fehlt.")
+	if label.is_empty():
+		problems.append("label fehlt.")
+	if description.is_empty():
+		problems.append("description fehlt.")
+	if scope == Scope.UNSET:
+		problems.append("scope fehlt.")
+	if max_picks_per_run < 0:
+		problems.append("max_picks_per_run darf nicht negativ sein (ist %d)." % max_picks_per_run)
+	if has_requirement() and requires_upgrade_id == id:
+		problems.append("requires_upgrade_id verweist auf die Option selbst.")
+
+	if effect == null:
+		problems.append("effect fehlt.")
+	else:
+		for effect_problem in effect.validate():
+			problems.append("effect: %s" % effect_problem)
+	return problems
+
+
+static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
+	var ability_scope: Scope = Scope.UNSET
+	match ability_id:
+		DungeonAbility.Id.FIREBALL:
+			ability_scope = Scope.FIREBALL
+		DungeonAbility.Id.FIREWAVE:
+			ability_scope = Scope.FIREWAVE
+		DungeonAbility.Id.FLAME_CLOAK:
+			ability_scope = Scope.FLAME_CLOAK
+		DungeonAbility.Id.METEOR_SHOWER:
+			ability_scope = Scope.METEOR_SHOWER
+		_:
+			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)
+	return ability_scope
