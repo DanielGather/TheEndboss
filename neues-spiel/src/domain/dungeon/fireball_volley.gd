@@ -1,0 +1,29 @@
+class_name FireballVolley
+extends RefCounted
+## Die Feuerbälle eines Schusses im Dungeon (`launchProjectiles` in AbilityController.ts in
+## TheIdle): je Plan der effektiven Werte ein Feuerball an der Stabspitze, Richtung = Grundwinkel
+## plus Versatz des Plans, mit eigenem Krit-Wurf (`FireballDamage.roll_fireball_damage` mit
+## `damage_per_hit` mal Faktor des Plans, Krit aus den Charakterwerten, Regel 9), Durchschlag und
+## Explosion aus den effektiven Werten. Eine reine Entscheidung (Regel 5), der Zufall als Generator.
+
+
+## Die Feuerbälle in der Reihenfolge der Pläne; ein Wurf je Feuerball.
+static func launch(
+	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+) -> Array[FireballFlight]:
+	var flights: Array[FireballFlight] = []
+	for plan in stats.projectiles:
+		var combat_stats := FireballCombatStats.create(
+			stats.damage_per_hit * plan.damage_multiplier, stats.crit_chance, stats.crit_damage, 0.0
+		)
+		var flight := FireballFlight.launch(
+			muzzle,
+			base_angle_rad + deg_to_rad(plan.angle_offset_deg),
+			stats.projectile_speed_px,
+			FireballDamage.roll_fireball_damage(combat_stats, rng)
+		)
+		flight.pierce_hits_remaining = stats.pierce_hit_limit
+		flight.explosion_radius = stats.explosion_radius_px
+		flight.explosion_damage_multiplier = stats.explosion_damage_multiplier
+		flights.append(flight)
+	return flights

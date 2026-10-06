@@ -44,3 +44,11 @@ func start(base_cooldown_s: float, cooldown_reduction: float) -> void:
 ## Lässt Zeit vergehen (das auf `max_frame_delta_ms` gedeckelte Delta des Frames).
 func tick(delta_ms: float) -> void:
 	_remaining_ms = maxf(0.0, _remaining_ms - delta_ms)
+
+
+## Startet die Abklingzeit mit einer schon fertig gerechneten Dauer in Millisekunden (die
+## Fähigkeiten des Dungeons: Formel und Upgrades stecken schon in `EffectiveAbilityStats`).
+## Ersetzt eine noch laufende. Eine Dauer von 0 oder weniger heißt sofort bereit.
+func start_ms(duration_ms: float) -> void:
+	_duration_ms = duration_ms
+	_remaining_ms = _duration_ms

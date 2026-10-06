@@ -103,3 +103,22 @@ func test_a_reduction_of_100_percent_is_ready_at_once() -> void:
 
 	assert_true(cooldown.is_ready())
 	assert_eq(cooldown.get_progress(), 0.0)
+
+
+func test_a_finished_duration_in_milliseconds_starts_as_it_is() -> void:
+	# Die Fähigkeiten des Dungeons rechnen Formel und Upgrades vorher (`EffectiveAbilityStats`).
+	var cooldown := AbilityCooldown.new()
+	cooldown.start_ms(420.0)
+
+	assert_eq(cooldown.get_remaining_ms(), 420.0)
+	assert_eq(cooldown.get_progress(), 1.0)
+	cooldown.tick(420.0)
+	assert_true(cooldown.is_ready())
+
+
+func test_a_negative_duration_counts_as_ready() -> void:
+	var cooldown := AbilityCooldown.new()
+	cooldown.start_ms(-5.0)
+
+	assert_true(cooldown.is_ready())
+	assert_eq(cooldown.get_progress(), 0.0)

@@ -25,6 +25,19 @@ var position: Vector2
 var velocity: Vector2
 ## Der beim Abschuss gewürfelte Schaden.
 var damage_roll: DamageRoll
+## Nur im Dungeon (Upgrade "Durchschlag", `pierceHitsRemaining`): wie viele weitere Gegner er noch
+## durchschlägt; 0 = der nächste Treffer ist der letzte. Beim Abschuss fest, damit spätere Upgrades
+## schon fliegende Feuerbälle nicht verändern.
+var pierce_hits_remaining: int = 0
+## Nur im Dungeon (Upgrade "Explosionsradius"): Radius des Flächenschadens um den Einschlag; 0 =
+## keine Explosion.
+var explosion_radius: float = 0.0
+## Schaden der Explosion relativ zum Treffer.
+var explosion_damage_multiplier: float = 1.0
+
+## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
+## zweimal.
+var _struck_target_ids: Dictionary[String, bool] = {}
 
 
 ## Ein Feuerball an `origin` (die Stabspitze) mit fester Flugrichtung `direction_rad` (Bogenmaß,
@@ -68,3 +81,34 @@ func get_status(
 ## Arena statt außerhalb des sichtbaren Bereichs (PRD 6.2: "Bahnende: Einschlag am Kartenrand").
 func get_impact_position(arena_size: Vector2) -> Vector2:
 	return Vector2(clampf(position.x, 0.0, arena_size.x), clampf(position.y, 0.0, arena_size.y))
+
+
+## Der Treffer in einer Menge von Gegnern (Dungeon, `advanceProjectiles`): der erste noch nicht
+## getroffene Gegner der Liste, dessen Kreis den Feuerball berührt (Abstand <= `hit_radius` plus
+## sein Radius). Mit Explosion bekommen alle anderen Gegner im Radius (ihr Radius zählt mit) den
+## Anteil des Schadens, ohne Krit-Flag. Mit Durchschlag fliegt er weiter (einer weniger), sonst ist
+## er zu Ende. `null`, wenn er keinen trifft.
+func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> CrowdStrike:
+	var struck: TargetCandidate = null
+	for candidate in candidates:
+		if _struck_target_ids.has(candidate.id):
+			continue
+		if position.distance_to(candidate.position) <= hit_radius + candidate.radius:
+			struck = candidate
+			break
+	if struck == null:
+		return null
+
+	_struck_target_ids[struck.id] = true
+	var hits: Array[AbilityHit] = [
+		AbilityHit.create(struck.id, damage_roll.damage, damage_roll.is_crit)
+	]
+	if explosion_radius > 0.0:
+		var splash_damage := damage_roll.damage * explosion_damage_multiplier
+		for splash_id in Targeting.find_enemies_in_radius(position, candidates, explosion_radius):
+			if splash_id != struck.id:
+				hits.append(AbilityHit.create(splash_id, splash_damage))
+	if pierce_hits_remaining > 0:
+		pierce_hits_remaining -= 1
+		return CrowdStrike.create(hits, false)
+	return CrowdStrike.create(hits, true)
