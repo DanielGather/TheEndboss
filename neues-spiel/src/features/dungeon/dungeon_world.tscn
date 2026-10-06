@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://cvat7u8gwwxsb"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/dungeon_world.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/player_combat_config.tres" id="2_combat"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/damage_number.tscn" id="3_number"]
+[ext_resource type="Resource" path="res://src/config/damage_number_config.tres" id="4_number_config"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/dungeon_enemies.tscn" id="5_enemies"]
+[ext_resource type="PackedScene" path="res://src/features/player/player_character.tscn" id="6_player"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/dungeon_fireball.tscn" id="8_fireball"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/level_up_placeholder.tscn" id="9_level_up"]
+
+[node name="DungeonWorld" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+player_combat_config = ExtResource("2_combat")
+damage_number_scene = ExtResource("3_number")
+damage_number_config = ExtResource("4_number_config")
+
+[node name="LetterboxLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="LetterboxFill" type="ColorRect" parent="LetterboxLayer"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Floor" type="ColorRect" parent="World"]
+unique_name_in_owner = true
+z_index = -1000
+mouse_filter = 2
+
+[node name="Enemies" parent="World" instance=ExtResource("5_enemies")]
+unique_name_in_owner = true
+
+[node name="Player" parent="World" instance=ExtResource("6_player")]
+unique_name_in_owner = true
+
+[node name="Fireball" parent="World" instance=ExtResource("8_fireball")]
+unique_name_in_owner = true
+z_index = 3000
+
+[node name="PlayerHealthBar" parent="World" instance=ExtResource("7_bar")]
+unique_name_in_owner = true
+z_index = 3100
+
+[node name="DamageNumbers" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = 3200
+
+[node name="Camera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+
+[node name="LevelUpPlaceholder" parent="." instance=ExtResource("9_level_up")]
+unique_name_in_owner = true

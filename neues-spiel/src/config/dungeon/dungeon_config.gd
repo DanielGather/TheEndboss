@@ -24,6 +24,9 @@ enum NoTargetCooldown {
 @export var player_start: Vector2 = Vector2(1500.0, 844.0)
 ## Farbe der Bodenfläche (Hintergrund der Welt). Referenzwert (backgroundColor): 0x3a3a3a.
 @export var background_color: Color = Color8(0x3a, 0x3a, 0x3a)
+## Farbe der Fläche außerhalb der Welt, wenn das Fenster nicht 16:9 ist (die Kamera passt die ganze
+## Welt ein). Referenzwert (Hintergrund der Pixi-App in DungeonWorld.mount): 0x050506.
+@export var letterbox_color: Color = Color8(0x05, 0x05, 0x06)
 
 @export_group("Spielfigur")
 ## Radius der Kollisionsgröße der Figur in Einheiten, unabhängig von den Charakterwerten und vom

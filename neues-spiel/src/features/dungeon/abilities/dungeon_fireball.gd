@@ -94,7 +94,6 @@ func is_debug_visible() -> bool:
 
 func _end_flight(projectile: FireballProjectile, impact_position: Vector2) -> void:
 	_spawn_impact(impact_position)
-	remove_child(projectile)
 	projectile.queue_free()
 
 

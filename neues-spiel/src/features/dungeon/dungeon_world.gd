@@ -1,0 +1,456 @@
+class_name DungeonWorld
+extends FullscreenFeature
+## Ein Dungeon-Lauf (`DungeonWorld.ts` in TheIdle, PRD_Dungeon_Survival_Modus): feste, nicht
+## scrollende Welt (3000 x 1688, eine `Camera2D` passt sie ganz ins Fenster ein, Beschluss 12),
+## Wellen von Gegnern, die am Rand erscheinen, die Spielfigur und der automatische Feuerball aus
+## Phase 7 (nicht neu gebaut: `PlayerCharacter`, `FireballFlight`, `FireballProjectile`), EXP und
+## Level-ups mit Pause, Endbedingung. Die Welt ist dünn: Entscheidungen treffen die Domain-Bausteine
+## (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`, `EnemyHorde`, `FireballAutoCast`, `FireballVolley`,
+## `LevelUpChoices`, `AbilityStats`), die Welt liest die Eingabe, ruft sie in der Reihenfolge der
+## Referenz (`update`) und zeigt das Ergebnis.
+##
+## Ein Frame (`run_frame`): das Delta auf `max_frame_delta_ms` deckeln (Beschluss 24), dann je nach
+## Phase des Laufs: Läuft er, vergeht Laufzeit, die Figur geht, regeneriert, Gegner spawnen nach dem
+## Wellenplan (höchstens `max_total_alive_enemies`), die Gegner bewegen sich und greifen an, der
+## Feuerball zielt und trifft, am Ende wird die Endbedingung geprüft. Stirbt die Figur, wartet der
+## Lauf auf ihre Todesanimation; Gegner und schon fliegende Feuerbälle laufen weiter (außer
+## `death_freezes_world`), treffen die Figur aber nicht mehr.
+##
+## Alle Zahlen der Figur kommen aus den Endwerten (Regel 9): Leben, Tempo, Regeneration, Lebensraub,
+## Schaden, Krit und Abklingzeit (über `AbilityCharacterStats`); sie werden bei `stats_changed` neu
+## gelesen. Ein Level-up pausiert den Baum (`get_tree().paused`, `pause_on_level_up`) und meldet die
+## Auswahl (`level_up_offered`); `choose_upgrade` setzt den Lauf fort. Das Overlay kommt in 8c, bis
+## dahin zeigt ein Platzhalter Knöpfe. Gebucht wird erst am Ende (`collect_dungeon_loot`,
+## `record_combat_totals`); während des Laufs speichert nichts. Esc gibt auf (der Lauf endet wie mit
+## dem Tod, die Beute wird gebucht) und schließt. `debug_toggle` zeigt die Hitboxen, nur im
+## Debug-Build; die Dev-Schalter (`DungeonDevConfig`) wirken nur dort.
+
+## Das Leben der Figur hat sich geändert (Schaden, Regeneration, Lebensraub).
+signal player_hp_changed(hp: float, max_hp: float)
+## Eine neue Welle hat begonnen (1-basiert, nur bei Wechsel).
+signal wave_changed(wave_number: int)
+## Ein Level-up wartet auf die Wahl; der Lauf ist pausiert (wenn die Config es will).
+signal level_up_offered(choices: Array[AbilityUpgradeOption])
+## Die Wahl ist getroffen und kein weiteres Level-up wartet: Der Lauf geht weiter.
+signal run_resumed
+## Der Lauf ist zu Ende und gebucht (einmal).
+signal run_finished(result: DungeonRunResult)
+
+## Leben der Figur, Lebensleiste und Hinweise, die nicht aus den Charakterwerten kommen.
+@export var player_combat_config: PlayerCombatConfig
+## Die Szene einer Schadenszahl.
+@export var damage_number_scene: PackedScene
+## Der Stil der Schadenszahlen (hier gelesen: wie weit über der Figur ihre Zahlen beginnen).
+@export var damage_number_config: DamageNumberConfig
+
+## Ist das ein Debug-Build? Bestimmt Hitbox-Debug und Dev-Schalter. Ein Test setzt es vor dem
+## Einhängen.
+var is_debug_build: bool = OS.is_debug_build()
+## Ersetzt die Dungeon-Inhalte des Spiels (leer: `GameState.game_content.dungeon`). Ein Test setzt
+## sie vor dem Einhängen.
+var content_override: DungeonContent = null
+## Die Zufallsquelle des Laufs (leer: aus dem Zufall gesät). Ein Test setzt einen mit festem Seed
+## vor dem Einhängen.
+var rng_override: RandomNumberGenerator = null
+
+var _content: DungeonContent = null
+var _config: DungeonConfig = null
+var _rng: RandomNumberGenerator = null
+var _run: DungeonRun = null
+var _schedule: SpawnSchedule = null
+var _horde: EnemyHorde = null
+var _vitals: PlayerVitals = null
+var _auto_cast: FireballAutoCast = null
+var _move_speed: float = 0.0
+var _hp_regen: float = 0.0
+var _ability_character_stats: AbilityCharacterStats = null
+var _current_wave: int = 0
+var _offered_choices: Array[AbilityUpgradeOption] = []
+var _is_finished: bool = false
+
+@onready var _camera: Camera2D = %Camera
+@onready var _floor: ColorRect = %Floor
+@onready var _letterbox_fill: ColorRect = %LetterboxFill
+@onready var _player: PlayerCharacter = %Player
+@onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
+@onready var _enemies: DungeonEnemies = %Enemies
+@onready var _fireball: DungeonFireball = %Fireball
+@onready var _damage_numbers: Node2D = %DamageNumbers
+@onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
+
+
+func _ready() -> void:
+	_content = content_override if content_override != null else GameState.game_content.dungeon
+	_config = _content.dungeon_config
+	_rng = rng_override
+	if _rng == null:
+		_rng = RandomNumberGenerator.new()
+		_rng.randomize()
+	_floor.position = Vector2.ZERO
+	_floor.size = _config.world_size
+	_floor.color = _config.background_color
+	_letterbox_fill.color = _config.letterbox_color
+	_camera.position = _config.world_size / 2.0
+	_player.place_at(_config.player_start)
+	_run = DungeonRun.create(_config, _player.config.death_result_delay_ms)
+	_schedule = SpawnSchedule.create(_config.waves)
+	_horde = EnemyHorde.new()
+	_auto_cast = FireballAutoCast.new()
+	_enemies.setup(_config)
+	_refresh_stats()
+	GameState.stats_changed.connect(_refresh_stats)
+	_player_health_bar.setup(player_combat_config.health_bar)
+	_set_debug_visible(is_debug_build and _config.debug_show_hitboxes)
+	_level_up_placeholder.upgrade_chosen.connect(choose_upgrade)
+	_current_wave = _run.get_wave_number()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	fit_camera_to(get_viewport().get_visible_rect().size)
+	_update_player_view()
+	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
+
+
+func _process(delta: float) -> void:
+	run_frame(delta)
+
+
+## Esc gibt auf und schließt, `debug_toggle` schaltet die Hitboxen um (nur im Debug-Build).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		# Zuerst als erledigt markieren: Wer schließt, nimmt die Welt aus dem Baum.
+		get_viewport().set_input_as_handled()
+		forfeit()
+		exit_requested.emit()
+	elif event.is_action_pressed(&"debug_toggle"):
+		get_viewport().set_input_as_handled()
+		toggle_debug()
+
+
+## Ein Frame mit dem Delta der Engine in Sekunden (die testbare Stelle).
+func run_frame(raw_delta_s: float) -> void:
+	var max_frame_delta_ms := GameState.game_content.game_config.max_frame_delta_ms
+	var delta_ms := FrameDelta.cap_ms(raw_delta_s * 1000.0, max_frame_delta_ms)
+	match _run.get_phase():
+		DungeonRun.Phase.RUNNING:
+			_run_running_frame(delta_ms)
+		DungeonRun.Phase.DYING:
+			_run_dying_frame(delta_ms)
+	if _run.get_phase() == DungeonRun.Phase.ENDED:
+		_finish()
+
+
+## EXP gutschreiben (EXP-Orbs, Dev-Start-EXP): Jedes erreichte Level bekommt seine Auswahl.
+func gain_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+	_run.get_leveling().gain_xp(amount)
+	_offer_next_level_up()
+
+
+## Die Wahl eines Upgrades beim Level-up (`chooseUpgrade`): Sie gilt ab sofort; wartet ein weiteres
+## Level-up, wird es gleich angeboten, sonst geht der Lauf weiter.
+func choose_upgrade(option_id: String) -> void:
+	if _offered_choices.is_empty():
+		return
+	_offered_choices = []
+	_run.get_leveling().choose_upgrade(option_id)
+	_level_up_placeholder.hide_choices()
+	_set_paused(false)
+	if not _offer_next_level_up():
+		run_resumed.emit()
+
+
+## Aufgeben (`forfeit`): Der Lauf endet sofort wie mit dem Tod; die Beute wird gebucht.
+func forfeit() -> void:
+	_set_paused(false)
+	_run.forfeit()
+	_finish()
+
+
+## Passt die ganze Welt in eine Fläche dieser Größe ein (keine Kamera-Verfolgung, PRD 4).
+func fit_camera_to(view_size: Vector2) -> void:
+	_camera.zoom = Vector2.ONE * ArenaGeometry.compute_fit_zoom(view_size, _config.world_size)
+
+
+## Schaltet die Hitboxen von Figur, Gegnern, Pfeilen und Feuerbällen um. Im Release-Build tut es
+## nichts (Regel 10).
+func toggle_debug() -> void:
+	if not is_debug_build:
+		return
+	_set_debug_visible(not _player.is_debug_visible())
+
+
+func get_run() -> DungeonRun:
+	return _run
+
+
+func get_horde() -> EnemyHorde:
+	return _horde
+
+
+func get_player_vitals() -> PlayerVitals:
+	return _vitals
+
+
+func get_player() -> PlayerCharacter:
+	return _player
+
+
+func get_fireball() -> DungeonFireball:
+	return _fireball
+
+
+func get_enemy_views() -> DungeonEnemies:
+	return _enemies
+
+
+## Die Upgrades, die gerade zur Wahl stehen (leer, wenn kein Level-up wartet).
+func get_offered_choices() -> Array[AbilityUpgradeOption]:
+	return _offered_choices.duplicate()
+
+
+## Die Endwerte (Regel 9): Ändern sie sich, gelten die neuen ab dem nächsten Frame; ein höheres
+## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
+func _refresh_stats() -> void:
+	var final_stats := GameState.get_final_stats()
+	_move_speed = final_stats.move_speed.total
+	_hp_regen = final_stats.hp_regen.total
+	_ability_character_stats = AbilityCharacterStats.from_final_stats(
+		final_stats, GameState.game_content.character_config
+	)
+	if _vitals == null:
+		_vitals = PlayerVitals.create(final_stats.max_hp.total)
+	else:
+		_vitals.set_max_hp(final_stats.max_hp.total)
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+
+func _run_running_frame(delta_ms: float) -> void:
+	_run.advance_time(delta_ms)
+	_update_wave()
+	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
+	_regenerate(delta_ms)
+	_spawn_enemies(delta_ms)
+	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
+	_damage_player(step.damage_to_player)
+	_run.record_kills(step.deaths.size())
+	if _run.is_running():
+		_fire_fireball(delta_ms)
+		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
+		_run.check_end(_horde.get_alive_count())
+	_update_views()
+
+
+## Die Figur ist tot (`updateDeathSequence`): Sie spielt ihren Tod; Gegner und Feuerbälle laufen
+## weiter, treffen die Figur nicht mehr (ihr Schaden zählt nicht), Kills zählen weiter.
+func _run_dying_frame(delta_ms: float) -> void:
+	_player.advance(delta_ms, Vector2.ZERO, _move_speed, _config.world_size)
+	if not _player.config.death_freezes_world:
+		var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
+		_run.record_kills(step.deaths.size())
+		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
+	_run.advance_death(delta_ms)
+	_update_views()
+
+
+func _update_wave() -> void:
+	var wave_number := _run.get_wave_number()
+	if wave_number == _current_wave:
+		return
+	_current_wave = wave_number
+	wave_changed.emit(wave_number)
+
+
+func _read_movement_input() -> Vector2:
+	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+
+
+func _regenerate(delta_ms: float) -> void:
+	var hp_before := _vitals.hp
+	_vitals.regenerate(_hp_regen, delta_ms, _config.hp_regen_enabled)
+	if _vitals.hp != hp_before:
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+
+
+## Der Wellenplan entscheidet, wer kommt; jeder Neue erscheint an einem Punkt am Rand.
+func _spawn_enemies(delta_ms: float) -> void:
+	var alive: Dictionary[String, int] = {}
+	for enemy in _horde.get_enemies():
+		var enemy_id := enemy.get_def().id
+		alive[enemy_id] = alive.get(enemy_id, 0) + 1
+	var to_spawn := _schedule.advance(
+		_run.get_elapsed_seconds(), delta_ms, alive, _config.max_total_alive_enemies
+	)
+	for enemy_id in to_spawn:
+		var enemy_def := _content.get_enemy(enemy_id)
+		var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
+		_horde.spawn(enemy_def, spawn_point, _rng)
+
+
+## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.
+## Bei 0 Leben beginnt der Tod.
+func _damage_player(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	_vitals.take_damage(amount)
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
+	if not _vitals.is_alive() and _run.report_death():
+		_player.play_death()
+
+
+## Der Feuerball (`AbilityController.update`): zielt auf den nächsten Gegner, startet die Cast-
+## Animation, und die Figur gibt die Salve an der Stabspitze frei. Ein Dev-Schalter (nur im Debug-
+## Build) schaltet ihn ab.
+func _fire_fireball(delta_ms: float) -> void:
+	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
+	if disabled.has(DungeonAbility.Id.FIREBALL):
+		return
+	var stats := AbilityStats.compute(
+		_content.abilities.fireball,
+		_ability_character_stats,
+		_applicable_effects(DungeonAbility.Id.FIREBALL)
+	)
+	var target := _auto_cast.advance(
+		delta_ms, _player.position, _horde.get_targets(), stats, _config.cooldown_while_no_target
+	)
+	if target == null:
+		return
+	var body_center := _player.position
+	_player.play_cast(
+		target.position.x - body_center.x,
+		func() -> void: _launch_volley(stats, body_center, target.position)
+	)
+
+
+## Die Salve startet an der Stabspitze und zielt von dort GERADE auf das Ziel (`launchAngleRad`).
+func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_point: Vector2) -> void:
+	var muzzle := _player.get_muzzle_position()
+	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
+	_fireball.launch_volley(FireballVolley.launch(stats, angle, muzzle, _rng))
+
+
+## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
+func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
+	return AbilityStats.select_applicable_upgrade_effects(
+		ability_id, _run.get_leveling().get_chosen_upgrade_ids(), _content.abilities.upgrades
+	)
+
+
+## Treffer anwenden (`applyAbilityDamage`): Schaden am Gegner mit Schadenszahl an seinem Kopf;
+## gezählt wird die volle Zahl jedes Treffers (wie in der Referenz), daraus heilt der Lebensraub.
+func _apply_hits(hits: Array[AbilityHit]) -> void:
+	if hits.is_empty():
+		return
+	var total_damage := 0.0
+	for hit in hits:
+		var enemy := _horde.get_enemy(int(hit.target_id))
+		if enemy != null and _horde.apply_damage(enemy.id, hit.amount):
+			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
+			_show_number(head, hit.amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
+		total_damage += hit.amount
+	_run.add_damage_dealt(total_damage)
+	_heal_by_lifesteal(total_damage)
+
+
+func _heal_by_lifesteal(damage_dealt: float) -> void:
+	var hp_before := _vitals.hp
+	_vitals.apply_lifesteal(damage_dealt, _ability_character_stats.lifesteal)
+	if _vitals.hp == hp_before:
+		return
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_show_number(_player_number_position(), _vitals.hp - hp_before, DamageNumberKind.Kind.HEAL)
+
+
+func _player_number_position() -> Vector2:
+	return _player.position - Vector2(0.0, damage_number_config.player_number_offset_y_px)
+
+
+func _show_number(number_position: Vector2, amount: float, kind: DamageNumberKind.Kind) -> void:
+	var number := damage_number_scene.instantiate() as DamageNumber
+	number.show_number(number_position, amount, kind)
+	_damage_numbers.add_child(number)
+
+
+## Bietet das nächste gestaute Level-up an (`resolvePendingLevelUps`): Eines ohne verfügbare
+## Optionen verfällt. Gibt zurück, ob jetzt eine Auswahl wartet.
+func _offer_next_level_up() -> bool:
+	var leveling := _run.get_leveling()
+	while leveling.take_pending_level_up():
+		var choices := _build_level_up_choices()
+		if choices.is_empty():
+			continue
+		_offered_choices = choices
+		_set_paused(_config.pause_on_level_up)
+		_level_up_placeholder.show_choices(choices)
+		level_up_offered.emit(choices)
+		return true
+	return false
+
+
+func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
+	var options := LevelUpChoices.filter_disabled_ability_options(
+		_content.abilities.upgrades, _content.dev_config.get_disabled_ability_ids(is_debug_build)
+	)
+	return LevelUpChoices.select(
+		DungeonAbility.BASE_ABILITY,
+		options,
+		_run.get_leveling().get_pick_counts(),
+		_config.upgrade_choices_per_level_up,
+		_rng
+	)
+
+
+func _set_paused(should_pause: bool) -> void:
+	if is_inside_tree():
+		get_tree().paused = should_pause
+
+
+## Der Lauf ist zu Ende (einmal): Ergebnis bauen, buchen, melden. Gebucht wird erst jetzt, nie
+## während des Laufs; ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
+func _finish() -> void:
+	if _is_finished:
+		return
+	_is_finished = true
+	var result := _run.build_result()
+	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
+	_log_booking_failure(loot_outcome, "Beute")
+	var totals_outcome := GameState.record_combat_totals(
+		CombatRunTotals.create(result.damage_dealt, result.kills)
+	)
+	_log_booking_failure(totals_outcome, "Schaden und Kills")
+	run_finished.emit(result)
+
+
+func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void:
+	if booking_outcome.is_ok:
+		return
+	push_error(
+		(
+			"%s: %s des Dungeon-Laufs nicht gebucht. %s"
+			% [booking_outcome.code, booked_part, booking_outcome.message]
+		)
+	)
+
+
+func _update_views() -> void:
+	_update_player_view()
+	_enemies.sync(_horde)
+
+
+## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y), Leiste auf der Körpermitte.
+func _update_player_view() -> void:
+	_player.z_index = clampi(
+		roundi(_player.get_foot_y()), -EnemyView.MAX_Z_INDEX, EnemyView.MAX_Z_INDEX
+	)
+	_player_health_bar.position = _player.position
+	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
+
+
+func _set_debug_visible(should_show: bool) -> void:
+	_player.set_debug_visible(should_show)
+	_enemies.set_debug_visible(should_show)
+	_fireball.set_debug_visible(should_show)
+
+
+func _on_viewport_size_changed() -> void:
+	fit_camera_to(get_viewport().get_visible_rect().size)

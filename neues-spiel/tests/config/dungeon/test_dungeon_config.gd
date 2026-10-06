@@ -43,6 +43,8 @@ func test_the_world_the_start_and_the_background_are_the_values_of_the_reference
 	assert_eq(_config.world_size, Vector2(3000.0, 1688.0))
 	assert_eq(_config.player_start, Vector2(1500.0, 844.0))
 	assert_eq(_config.background_color, Color8(0x3a, 0x3a, 0x3a))
+	# Hintergrund der Pixi-App (DungeonWorld.mount): 0x050506.
+	assert_eq(_config.letterbox_color, Color8(0x05, 0x05, 0x06))
 
 
 func test_the_player_and_the_spawn_limits_are_the_values_of_the_reference() -> void:
