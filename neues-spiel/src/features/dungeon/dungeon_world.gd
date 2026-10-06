@@ -203,11 +203,13 @@ func start_run() -> void:
 	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
 
 
-## EXP gutschreiben (EXP-Orbs, Dev-Start-EXP): Jedes erreichte Level bekommt seine Auswahl.
+## EXP gutschreiben (EXP-Orbs, Dev-Start-EXP): Jedes erreichte Level bekommt seine Auswahl. Das HUD
+## zeigt das neue Level sofort, auch wenn danach kein Frame mehr kommt (das Level-up pausiert).
 func gain_xp(amount: int) -> void:
 	if amount <= 0:
 		return
 	_run.get_leveling().gain_xp(amount)
+	_hud.show_run(_run, _horde.get_alive_count())
 	_offer_next_level_up()
 
 

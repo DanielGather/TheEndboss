@@ -89,6 +89,17 @@ func test_the_hud_follows_the_run() -> void:
 	assert_eq((_hud_of(world).get_node("%EnemiesLabel") as Label).text, "Gegner 1")
 
 
+func test_the_hud_shows_the_new_level_at_once_while_the_level_up_waits() -> void:
+	without_waves()
+	var world := build_world()
+	var caption := _hud_of(world).get_node("%XpBar").get_node("%CaptionLabel") as Label
+
+	world.gain_xp(12)
+
+	assert_true(get_tree().paused)
+	assert_eq(caption.text, "Level 2 · 2 / 15 EXP")
+
+
 func test_the_hud_shows_the_life_of_the_player() -> void:
 	without_waves()
 	var world := build_world()
