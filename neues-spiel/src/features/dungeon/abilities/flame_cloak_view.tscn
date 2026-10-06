@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ctqm3l4quxl4"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/abilities/flame_cloak_view.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/flame_cloak_config.tres" id="2_config"]
+
+[node name="FlameCloakView" type="Node2D"]
+script = ExtResource("1_script")
+config = ExtResource("2_config")

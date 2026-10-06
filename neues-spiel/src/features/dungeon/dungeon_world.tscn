@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/dungeon_fireball.tscn" id="8_fireball"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/level_up_placeholder.tscn" id="9_level_up"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firewave_view.tscn" id="10_firewave"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/flame_cloak_view.tscn" id="11_cloak"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -36,6 +37,9 @@ mouse_filter = 2
 unique_name_in_owner = true
 z_index = -1000
 mouse_filter = 2
+
+[node name="FlameCloak" parent="World" instance=ExtResource("11_cloak")]
+unique_name_in_owner = true
 
 [node name="Enemies" parent="World" instance=ExtResource("5_enemies")]
 unique_name_in_owner = true

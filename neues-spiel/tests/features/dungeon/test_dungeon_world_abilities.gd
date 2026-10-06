@@ -80,3 +80,57 @@ func test_the_next_pulse_comes_after_its_cooldown() -> void:
 	assert_eq(view.get_ring_count(), 0, "der erste Ring ist ausgeblendet")
 	world.run_frame(0.1)
 	assert_eq(view.get_ring_count(), 1, "der nächste Puls")
+
+
+func _flame_cloak_stats(effects: Array[AbilityUpgradeEffect] = []) -> FlameCloakStats:
+	return FlameCloakStats.compute(
+		game_content.dungeon.abilities.flame_cloak,
+		AbilityCharacterStats.from_final_stats(final_stats(), game_content.character_config),
+		effects
+	)
+
+
+func test_the_flame_cloak_ticks_on_every_enemy_in_its_aura() -> void:
+	# Radius 200 plus Gegnerradius 24: 220 entfernt getroffen, 230 nicht.
+	var world := build_world()
+	unlock(world, "unlock_flame_cloak")
+	var inside := spawn_enemy(world, "skeleton_melee", Vector2(1720.0, 844.0))
+	var outside := spawn_enemy(world, "skeleton_melee", Vector2(1500.0, 1074.0))
+	inside.hp = 1000000.0
+	outside.hp = 1000000.0
+
+	world.run_frame(FRAME_S)
+
+	assert_true(world.is_ability_unlocked(DungeonAbility.Id.FLAME_CLOAK))
+	assert_lt(inside.hp, 1000000.0)
+	assert_eq(outside.hp, 1000000.0)
+
+
+func test_the_flame_cloak_ticks_again_after_its_interval() -> void:
+	var world := build_world()
+	unlock(world, "unlock_flame_cloak")
+	var skeleton := spawn_enemy(world, "skeleton_melee", Vector2(1600.0, 844.0))
+	skeleton.hp = 1000000.0
+	world.run_frame(FRAME_S)
+	var after_first := skeleton.hp
+	var interval_frames := ceili(_flame_cloak_stats().tick_interval_ms / 16.0)
+
+	play_frames(world, interval_frames - 1)
+	assert_eq(skeleton.hp, after_first, "vor dem nächsten Tick")
+	play_frames(world, 1)
+	assert_lt(skeleton.hp, after_first)
+
+
+func test_the_aura_follows_the_player_with_the_radius_of_the_upgrades() -> void:
+	var world := build_world()
+	unlock(world, "unlock_flame_cloak")
+	world.run_frame(FRAME_S)
+	var view := world.get_node("%FlameCloak") as FlameCloakView
+	assert_true(view.visible)
+	assert_eq(view.position, world.get_player().position)
+	assert_almost_eq(view.get_radius(), 200.0, 0.001)
+
+	unlock(world, "flame_cloak_radius_boost")
+	world.run_frame(FRAME_S)
+
+	assert_almost_eq(view.get_radius(), 230.0, 0.001, "plus 15 %")

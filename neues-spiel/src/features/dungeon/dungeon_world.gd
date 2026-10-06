@@ -63,6 +63,7 @@ var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _firewave: AreaPulseAbility = null
+var _flame_cloak: AreaPulseAbility = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
@@ -78,6 +79,7 @@ var _is_finished: bool = false
 @onready var _enemies: DungeonEnemies = %Enemies
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _firewave_view: FirewaveView = %Firewave
+@onready var _flame_cloak_view: FlameCloakView = %FlameCloak
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
 
@@ -208,6 +210,8 @@ func is_ability_unlocked(ability_id: DungeonAbility.Id) -> bool:
 	match ability_id:
 		DungeonAbility.Id.FIREWAVE:
 			return _firewave != null
+		DungeonAbility.Id.FLAME_CLOAK:
+			return _flame_cloak != null
 	return ability_id == DungeonAbility.BASE_ABILITY
 
 
@@ -347,6 +351,8 @@ func _unlock_chosen_abilities() -> void:
 	var tally := AbilityEffectTally.from_effects(_applicable_effects(DungeonAbility.BASE_ABILITY))
 	if tally.unlocked_abilities.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
 		_firewave = AreaPulseAbility.new()
+	if tally.unlocked_abilities.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
+		_flame_cloak = AreaPulseAbility.new()
 
 
 ## Die freigeschalteten Fähigkeiten (`updateUnlockedAbilities`): je ihr Takt, ihre Treffer durch
@@ -369,6 +375,32 @@ func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate
 		if pulse != null:
 			_firewave_view.show_pulse(pulse)
 			_apply_hits(pulse.hits)
+	if _flame_cloak != null:
+		_advance_flame_cloak(delta_ms, enemies)
+
+
+## Der Flammenmantel: passive Aura, tickt unabhängig vom Feuerball; ihr Radius wächst mit
+## "größerer Radius" (`FlameCloakStats` mit den Effekten, die für ihn gelten).
+func _advance_flame_cloak(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
+	var stats := FlameCloakStats.compute(
+		_content.abilities.flame_cloak,
+		_ability_character_stats,
+		_applicable_effects(DungeonAbility.Id.FLAME_CLOAK)
+	)
+	_flame_cloak_view.show_aura(_player.position, stats.radius_px)
+	var pulse := _flame_cloak.advance(
+		delta_ms,
+		stats.tick_interval_ms,
+		_player.position,
+		stats.radius_px,
+		enemies,
+		FireballCombatStats.create(
+			stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0
+		),
+		_rng
+	)
+	if pulse != null:
+		_apply_hits(pulse.hits)
 
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
