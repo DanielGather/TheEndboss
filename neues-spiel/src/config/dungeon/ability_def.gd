@@ -55,16 +55,12 @@ func validate() -> Array[String]:
 		problems.append("description fehlt.")
 	if icon.is_empty():
 		problems.append("icon fehlt.")
-	_append_positive_problem(problems, "base_damage_factor", base_damage_factor)
-	_append_positive_problem(problems, "base_cooldown_ms", base_cooldown_ms)
-	_append_positive_problem(problems, "base_range_px", base_range_px)
-	if not is_finite(projectile_speed_px) or projectile_speed_px < 0.0:
-		problems.append(
-			"projectile_speed_px muss endlich und mindestens 0 sein (ist %s)." % projectile_speed_px
-		)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("base_damage_factor", base_damage_factor)
+	)
+	problems.append_array(ConfigChecks.find_positive_problems("base_cooldown_ms", base_cooldown_ms))
+	problems.append_array(ConfigChecks.find_positive_problems("base_range_px", base_range_px))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("projectile_speed_px", projectile_speed_px)
+	)
 	return problems
-
-
-func _append_positive_problem(problems: Array[String], property_name: String, value: float) -> void:
-	if not is_finite(value) or value <= 0.0:
-		problems.append("%s muss endlich und größer als 0 sein (ist %s)." % [property_name, value])

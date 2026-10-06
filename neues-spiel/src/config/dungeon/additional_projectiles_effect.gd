@@ -24,6 +24,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if count < 1:
 		problems.append("count muss mindestens 1 sein (ist %d)." % count)
-	problems.append_array(_find_positive_problems("angle_offset_deg", angle_offset_deg))
-	problems.append_array(_find_positive_problems("damage_multiplier", damage_multiplier))
+	problems.append_array(ConfigChecks.find_positive_problems("angle_offset_deg", angle_offset_deg))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("damage_multiplier", damage_multiplier)
+	)
 	return problems

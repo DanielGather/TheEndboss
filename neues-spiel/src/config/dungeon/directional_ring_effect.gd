@@ -31,5 +31,7 @@ func validate() -> Array[String]:
 			if not is_finite(angle):
 				problems.append("tier_angles_deg[%d] enthält einen ungültigen Winkel." % tier_index)
 				break
-	problems.append_array(_find_positive_problems("damage_multiplier", damage_multiplier))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("damage_multiplier", damage_multiplier)
+	)
 	return problems

@@ -16,4 +16,4 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 
 
 func validate() -> Array[String]:
-	return _find_positive_problems("amount", amount)
+	return ConfigChecks.find_positive_problems("amount", amount)

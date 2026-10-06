@@ -18,6 +18,8 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	problems.append_array(_find_positive_problems("radius_px", radius_px))
-	problems.append_array(_find_positive_problems("damage_multiplier", damage_multiplier))
+	problems.append_array(ConfigChecks.find_positive_problems("radius_px", radius_px))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("damage_multiplier", damage_multiplier)
+	)
 	return problems

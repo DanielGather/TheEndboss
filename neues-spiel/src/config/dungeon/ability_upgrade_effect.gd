@@ -26,11 +26,3 @@ func _find_percent_problems(percent: float) -> Array[String]:
 	if not is_finite(percent) or percent <= 0.0 or percent > 100.0:
 		problems.append("percent muss größer als 0 und höchstens 100 sein (ist %s)." % percent)
 	return problems
-
-
-## Meldungen, wenn der Wert nicht endlich und größer als 0 ist; sonst leer.
-func _find_positive_problems(property_name: String, value: float) -> Array[String]:
-	var problems: Array[String] = []
-	if not is_finite(value) or value <= 0.0:
-		problems.append("%s muss endlich und größer als 0 sein (ist %s)." % [property_name, value])
-	return problems
