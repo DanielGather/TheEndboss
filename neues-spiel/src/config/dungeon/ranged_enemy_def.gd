@@ -1,0 +1,40 @@
+class_name RangedEnemyDef
+extends EnemyDef
+## Ein Fernkämpfer (`archetype: "ranged"` in enemyTypes.ts in TheIdle): hält Abstand zur Figur und
+## schießt Pfeile. Beispiel: der Skelett-Schütze (`goblin_ranged`).
+
+@export_group("Pfeil")
+## Schaden eines Pfeils (größer als 0). Referenzwert des Schützen (arrowDamage): 6.
+@export var arrow_damage: float = 0.0
+## Fluggeschwindigkeit des Pfeils in Einheiten pro Sekunde (größer als 0). Referenzwert
+## (arrowSpeedPx): 280.
+@export var arrow_speed_px: float = 0.0
+
+@export_group("Verhalten")
+## Abstand, den der Gegner zur Figur zu halten versucht, in Einheiten (größer als 0). Referenzwert
+## (preferredRangePx): 850.
+@export var preferred_range_px: float = 0.0
+## Zeit zwischen zwei Schüssen in Millisekunden (größer als 0). Referenzwert (attackCooldownMs):
+## 3000.
+@export var attack_cooldown_ms: float = 0.0
+
+@export_group("Sprites")
+## Die Sprites (Walk, Angriff, Tod, Pfeil) und der Zeitpunkt des Schusses.
+@export var sprite: RangedSpriteDef
+
+
+func get_sprite() -> EnemySpriteDef:
+	return sprite
+
+
+func validate() -> Array[String]:
+	var problems := super.validate()
+	problems.append_array(ConfigChecks.find_positive_problems("arrow_damage", arrow_damage))
+	problems.append_array(ConfigChecks.find_positive_problems("arrow_speed_px", arrow_speed_px))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("preferred_range_px", preferred_range_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("attack_cooldown_ms", attack_cooldown_ms)
+	)
+	return problems
