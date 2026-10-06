@@ -85,7 +85,7 @@ func test_strikes_per_spawn_and_the_concurrent_limit_need_at_least_one() -> void
 
 	config = MeteorShowerConfig.new()
 	config.max_concurrent_strikes = 0
-	assert_string_contains(_problems_of(config), "max_concurrent_strikes")
+	assert_string_contains(_problems_of(config), "max_concurrent_strikes muss mindestens 1")
 
 
 func test_the_concurrent_limit_must_fit_one_spawn() -> void:
@@ -94,6 +94,14 @@ func test_the_concurrent_limit_must_fit_one_spawn() -> void:
 	config.max_concurrent_strikes = 4
 
 	assert_string_contains(_problems_of(config), "max_concurrent_strikes")
+
+
+func test_the_concurrent_limit_may_equal_one_spawn() -> void:
+	var config := MeteorShowerConfig.new()
+	config.strikes_per_spawn = 5
+	config.max_concurrent_strikes = 5
+
+	assert_eq(config.validate(), [] as Array[String])
 
 
 func test_the_overlap_fraction_must_lie_between_zero_and_one() -> void:

@@ -114,8 +114,9 @@ func test_an_explosion_needs_a_radius_and_a_damage_factor() -> void:
 	effect.radius_px = 0.0
 	assert_string_contains(_problems_of(effect), "radius_px")
 	effect.radius_px = 80.0
-	effect.damage_multiplier = -0.1
-	assert_string_contains(_problems_of(effect), "damage_multiplier")
+	for invalid_multiplier: float in [0.0, -0.1]:
+		effect.damage_multiplier = invalid_multiplier
+		assert_string_contains(_problems_of(effect), "damage_multiplier", "%s" % invalid_multiplier)
 
 
 func test_a_ring_needs_tiers_with_angles_and_a_damage_factor() -> void:
