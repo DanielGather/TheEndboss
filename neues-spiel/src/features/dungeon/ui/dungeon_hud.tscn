@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/dungeon/ui/dungeon_hud.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/labeled_progress_bar.tscn" id="3_bar"]
+
+[node name="DungeonHud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Top" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="Left" type="VBoxContainer" parent="Margin/Column/Top"]
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+
+[node name="HpBar" parent="Margin/Column/Top/Left" instance=ExtResource("3_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+bar_theme_variation = &"HpProgressBar"
+
+[node name="TimeLabel" type="Label" parent="Margin/Column/Top/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudTimerLabel"
+
+[node name="WaveLabel" type="Label" parent="Margin/Column/Top/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+
+[node name="KillsLabel" type="Label" parent="Margin/Column/Top/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnemiesLabel" type="Label" parent="Margin/Column/Top/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="XpBar" parent="Margin/Column/Top" instance=ExtResource("3_bar")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+bar_theme_variation = &"RunXpProgressBar"
+
+[node name="Spacer" type="Control" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1

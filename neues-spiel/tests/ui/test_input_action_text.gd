@@ -118,10 +118,23 @@ func test_the_move_actions_are_named_wasd() -> void:
 
 func test_keys_with_longer_names_are_separated() -> void:
 	InputMap.add_action(TEST_ACTION)
-	InputMap.action_add_event(TEST_ACTION, _key(KEY_UP))
+	InputMap.action_add_event(TEST_ACTION, _key(KEY_TAB))
 	var actions: Array[StringName] = [&"rotate_item", TEST_ACTION]
 
-	assert_eq(InputActionText.get_keys_text(actions), "R/Up")
+	assert_eq(InputActionText.get_keys_text(actions), "R/Tab")
+
+
+func test_the_arrow_keys_are_named_by_arrows() -> void:
+	# Die Karten des Level-up-Overlays wechseln mit `ui_left`/`ui_right` (Pfeiltasten, an den
+	# Tastencode gebunden wie `ui_cancel`).
+	assert_eq(InputActionText.get_key_text(&"ui_left"), "←")
+	assert_eq(InputActionText.get_key_text(&"ui_right"), "→")
+	assert_eq(InputActionText.get_key_text(&"ui_up"), "↑")
+	assert_eq(InputActionText.get_key_text(&"ui_down"), "↓")
+
+
+func test_the_accept_action_is_enter() -> void:
+	assert_eq(InputActionText.get_key_text(&"ui_accept"), "Enter")
 
 
 func test_an_action_without_an_event_gives_a_question_mark() -> void:

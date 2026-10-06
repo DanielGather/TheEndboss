@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/dungeon/ui/level_up_card.gd" id="1_script"]
+
+[node name="LevelUpCard" type="MarginContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_script")
+
+[node name="Frame" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"UpgradeCardButton"
+
+[node name="Content" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EntryContentMargin"
+
+[node name="Texts" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NameLabel" type="Label" parent="Content/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SlotLabel"
+autowrap_mode = 3
+
+[node name="StrengthLabel" type="Label" parent="Content/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="DescriptionLabel" type="Label" parent="Content/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

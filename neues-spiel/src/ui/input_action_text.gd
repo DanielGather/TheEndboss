@@ -3,7 +3,7 @@ extends RefCounted
 ## Der Name der Taste einer InputMap-Action für Hinweistexte ("Beim Ziehen mit R drehen"). Der Text
 ## kommt aus der InputMap (Regel 3), nicht fest aus dem Code: Wer die Belegung ändert, ändert den
 ## Hinweis mit. Die Namen der Engine sind englisch; wo es einen deutschen Namen gibt (Leertaste,
-## Linksklick, Esc), steht er in `GERMAN_NAMES`.
+## Linksklick, Esc) oder ein Zeichen (die Pfeiltasten), steht er in `GERMAN_NAMES`.
 
 ## Der Text, wenn eine Action keine Taste hat oder nicht existiert.
 const NO_KEY_TEXT: String = "?"
@@ -16,6 +16,10 @@ const GERMAN_NAMES: Dictionary[String, String] = {
 	"Left Mouse Button": "Linksklick",
 	"Right Mouse Button": "Rechtsklick",
 	"Middle Mouse Button": "Mittelklick",
+	"Left": "←",
+	"Right": "→",
+	"Up": "↑",
+	"Down": "↓",
 }
 
 

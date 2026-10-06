@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/dungeon/ui/dungeon_result_screen.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+
+[node name="DungeonResultScreen" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+item_icon_scene = ExtResource("4_icon")
+
+[node name="Dimmer" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimmerPanel"
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" parent="Center" instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+
+[node name="Numbers" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="DurationLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="KillsLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DamageLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Loot" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="LootHeadingLabel" type="Label" parent="Center/Panel/Loot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="LootList" type="VBoxContainer" parent="Center/Panel/Loot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="NoLootLabel" type="Label" parent="Center/Panel/Loot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="RetryButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"

@@ -1,0 +1,55 @@
+class_name DungeonHud
+extends Control
+## Das HUD eines laufenden Dungeons (DungeonHud.tsx in TheIdle): links oben das Leben als Leiste
+## ("HP: 87 / 100"), darunter groß die Laufzeit, die Welle, die Kills und (neu) die lebenden
+## Gegner; daneben die EXP-Leiste mit Level ("Level 2 · 3 / 15 EXP"); unten ein Hinweis auf die
+## Pause. Es fängt keine Klicks.
+##
+## Ein Baustein: Er kennt weder den `GameState` noch die Welt. Die Welt sagt ihm, was zu zeigen ist
+## (`show_hp`, `show_run`); der Lauf (`DungeonRun`) wird nur gelesen. Der Nachlauf der Lebensleiste
+## und der Puls der EXP-Leiste der Referenz kommen mit Phase 9 (Effekte).
+
+## Die Texte des HUD.
+@export var ui_config: DungeonUiConfig
+
+@onready var _hp_bar: LabeledProgressBar = %HpBar
+@onready var _xp_bar: LabeledProgressBar = %XpBar
+@onready var _time_label: Label = %TimeLabel
+@onready var _wave_label: Label = %WaveLabel
+@onready var _kills_label: Label = %KillsLabel
+@onready var _enemies_label: Label = %EnemiesLabel
+@onready var _hint_label: Label = %HintLabel
+
+
+func _ready() -> void:
+	_hint_label.text = ui_config.run_hint_format.format(
+		{"pause": InputActionText.get_key_text(&"ui_cancel")}
+	)
+
+
+## Das Leben: aufgerundet (wie `Math.ceil` der Referenz: 0,4 Leben sind noch "1"), das Maximum
+## gerundet; die Leiste ist leer, solange es kein Maximum gibt.
+func show_hp(hp: float, max_hp: float) -> void:
+	var fraction := hp / max_hp if max_hp > 0.0 else 0.0
+	_hp_bar.show_progress(
+		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
+	)
+
+
+## Zeit, Welle, Kills, lebende Gegner und EXP des Laufs.
+func show_run(run: DungeonRun, alive_enemy_count: int) -> void:
+	var leveling := run.get_leveling()
+	var threshold := leveling.get_xp_threshold()
+	var xp_values: Dictionary[String, String] = {
+		"level": str(leveling.get_level()),
+		"xp": str(leveling.get_xp()),
+		"threshold": str(threshold),
+	}
+	var xp_fraction := float(leveling.get_xp()) / threshold if threshold > 0 else 0.0
+	_xp_bar.show_progress(xp_fraction, ui_config.xp_format.format(xp_values))
+	_time_label.text = ui_config.time_format.format(
+		{"time": ElapsedTimeFormat.format_elapsed(run.get_elapsed_seconds())}
+	)
+	_wave_label.text = ui_config.wave_format.format({"wave": str(run.get_wave_number())})
+	_kills_label.text = ui_config.kills_format.format({"kills": str(run.get_kills())})
+	_enemies_label.text = ui_config.enemies_format.format({"enemies": str(alive_enemy_count)})

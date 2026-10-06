@@ -1,0 +1,109 @@
+class_name DungeonResultScreen
+extends Control
+## Der Ergebnis-Bildschirm nach einem Dungeon-Lauf (DungeonResultScreen.tsx in TheIdle): ein Rahmen
+## "Geschafft!" (alle Wellen besiegt) oder "Niederlage" (Tod oder Aufgeben) über dem abgedunkelten
+## Lauf mit Dauer, erreichtem Level, Kills, Schaden (neu) und der eingesammelten Beute (je Item
+## Symbol, Menge und Name; neu: "Keine Beute eingesammelt.", wo die Referenz die Zeile weglässt),
+## dazu "Wiederholen" (neu) und "Zurück".
+##
+## Ein Baustein: Er zeigt das Ergebnis, das die Welt schon gebucht hat, und fasst den `GameState`
+## nicht an (Namen und Symbole kommen aus dem `GameContent`, den die Welt mitgibt). Wiederholen und
+## Zurück meldet er als Wunsch (Regel 10).
+
+## Der Spieler will einen neuen Lauf.
+signal retry_requested
+## Der Spieler will zurück zur Hauptszene.
+signal back_requested
+
+## Überschriften, Zeilen und Knöpfe.
+@export var ui_config: DungeonUiConfig
+## Die Szene des Symbols eines Items.
+@export var item_icon_scene: PackedScene
+
+@onready var _panel: TitledPanel = %Panel
+@onready var _duration_label: Label = %DurationLabel
+@onready var _level_label: Label = %LevelLabel
+@onready var _kills_label: Label = %KillsLabel
+@onready var _damage_label: Label = %DamageLabel
+@onready var _loot_heading_label: Label = %LootHeadingLabel
+@onready var _loot_list: VBoxContainer = %LootList
+@onready var _no_loot_label: Label = %NoLootLabel
+@onready var _retry_button: Button = %RetryButton
+@onready var _back_button: Button = %BackButton
+
+
+func _ready() -> void:
+	_loot_heading_label.text = ui_config.loot_heading
+	_no_loot_label.text = ui_config.no_loot_text
+	_retry_button.text = ui_config.retry_button
+	_back_button.text = ui_config.back_button
+	_retry_button.pressed.connect(retry_requested.emit)
+	_back_button.pressed.connect(back_requested.emit)
+
+
+## Zeigt das Ergebnis. Die Beute steht in der Reihenfolge der Items im `GameContent` (stabil, egal
+## in welcher Reihenfolge sie fiel); eine unbekannte ID steht mit ihrer ID da (wie `?? itemId` der
+## Referenz). Der Fokus liegt auf "Wiederholen".
+func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
+	var is_victory := result.ending == DungeonRun.Ending.COMPLETED
+	_panel.title = ui_config.victory_title if is_victory else ui_config.defeat_title
+	_duration_label.text = ui_config.duration_format.format(
+		{"time": ElapsedTimeFormat.format_elapsed(result.elapsed_seconds)}
+	)
+	_level_label.text = ui_config.level_format.format({"level": str(result.level)})
+	_kills_label.text = ui_config.result_kills_format.format({"kills": str(result.kills)})
+	_damage_label.text = ui_config.damage_format.format(
+		{"damage": GermanNumberFormat.format_whole_number(result.damage_dealt)}
+	)
+	_show_loot(result.loot, game_content)
+	visible = true
+	_retry_button.grab_focus()
+
+
+## Die Zeilen der Beute, die gerade zu sehen sind (Menge und Name).
+func get_loot_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for row in _loot_list.get_children():
+		texts.append((row.get_node("Label") as Label).text)
+	return texts
+
+
+func _show_loot(loot: Dictionary[String, int], game_content: GameContent) -> void:
+	for row in _loot_list.get_children():
+		_loot_list.remove_child(row)
+		row.free()
+	for item_id in _sort_by_content(loot, game_content):
+		var quantity := loot[item_id]
+		if quantity <= 0:
+			continue
+		_add_loot_row(item_id, quantity, game_content.get_item(item_id))
+	_no_loot_label.visible = _loot_list.get_child_count() == 0
+
+
+func _sort_by_content(loot: Dictionary[String, int], game_content: GameContent) -> Array[String]:
+	var sorted_ids: Array[String] = []
+	for item in game_content.items:
+		if loot.has(item.id):
+			sorted_ids.append(item.id)
+	for item_id in loot:
+		if not sorted_ids.has(item_id):
+			sorted_ids.append(item_id)
+	return sorted_ids
+
+
+## Eine Zeile: erst eingehängt, dann gefüllt (das Symbol braucht seine Kinder, Abschnitt 21).
+func _add_loot_row(item_id: String, quantity: int, item: ItemDef) -> void:
+	var row := HBoxContainer.new()
+	_loot_list.add_child(row)
+	if item != null:
+		var icon := item_icon_scene.instantiate() as ItemIcon
+		icon.icon_size_px = ui_config.loot_icon_size_px
+		row.add_child(icon)
+		icon.show_item(item)
+	var label := Label.new()
+	label.name = "Label"
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.text = ui_config.loot_entry_format.format(
+		{"quantity": str(quantity), "name": item.display_name if item != null else item_id}
+	)
+	row.add_child(label)
