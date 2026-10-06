@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FirewaveConfig" format=3 uid="uid://bxx3xp5m8oxou"]
+
+[ext_resource type="Script" path="res://src/config/dungeon/firewave_config.gd" id="1_rqoj0"]
+
+[resource]
+script = ExtResource("1_rqoj0")

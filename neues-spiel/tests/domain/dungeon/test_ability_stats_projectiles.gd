@@ -166,3 +166,14 @@ func test_a_single_extra_projectile_goes_to_the_positive_angle() -> void:
 	single.count = 1
 
 	assert_eq(_angles_of([single]), [0.0, 30.0] as Array[float])
+
+
+func test_a_double_shot_projectile_carries_the_damage_factor_of_the_double_shot() -> void:
+	var double_shot := AbilityStatsFixture.build_double_shot()
+	double_shot.damage_multiplier = 0.5
+
+	var result := _compute([double_shot])
+
+	assert_eq(result.projectiles[0].damage_multiplier, 1.0)
+	assert_eq(result.projectiles[1].damage_multiplier, 0.5)
+	assert_eq(result.projectiles[2].damage_multiplier, 0.5)
