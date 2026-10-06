@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d0p1q2qpx68gx"]
 
-[ext_resource type="Script" path="res://src/features/main/main.gd" id="1_script"]
-[ext_resource type="Resource" path="res://src/features/main/feature_registry.tres" id="2_registry"]
-[ext_resource type="PackedScene" path="res://src/features/main/placeholder_panel.tscn" id="3_placeholder"]
-[ext_resource type="PackedScene" path="res://src/features/loot/loot_panel.tscn" id="4_loot"]
-[ext_resource type="PackedScene" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
-[ext_resource type="PackedScene" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
-[ext_resource type="Resource" path="res://src/config/display_config.tres" id="7_display"]
-[ext_resource type="PackedScene" path="res://src/features/main/total_level_label.tscn" id="8_level"]
+[ext_resource type="Script" uid="uid://df4fkso3i0mt7" path="res://src/features/main/main.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://bjj463ub3yjgg" path="res://src/features/main/feature_registry.tres" id="2_registry"]
+[ext_resource type="PackedScene" uid="uid://cuxe8rrd3v8s0" path="res://src/features/main/placeholder_panel.tscn" id="3_placeholder"]
+[ext_resource type="PackedScene" uid="uid://m28ogvs68ade" path="res://src/features/loot/loot_panel.tscn" id="4_loot"]
+[ext_resource type="PackedScene" uid="uid://bcg7jlmv1d3l2" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
+[ext_resource type="PackedScene" uid="uid://bwp212abc4wlv" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
+[ext_resource type="Resource" uid="uid://c4vmm38bvkno1" path="res://src/config/display_config.tres" id="7_display"]
+[ext_resource type="PackedScene" uid="uid://dk0apjo3qpiih" path="res://src/features/main/total_level_label.tscn" id="8_level"]
 
-[node name="Main" type="Control"]
+[node name="Main" type="Control" unique_id=483833685]
 texture_filter = 2
 layout_mode = 3
 anchors_preset = 15
@@ -22,7 +22,7 @@ registry = ExtResource("2_registry")
 placeholder_scene = ExtResource("3_placeholder")
 display_config = ExtResource("7_display")
 
-[node name="GameLayout" type="MarginContainer" parent="."]
+[node name="GameLayout" type="MarginContainer" parent="." unique_id=235165034]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -32,52 +32,52 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ScreenMargin"
 
-[node name="Frame" type="VBoxContainer" parent="GameLayout"]
+[node name="Frame" type="VBoxContainer" parent="GameLayout" unique_id=461636809]
 layout_mode = 2
 
-[node name="Header" type="HBoxContainer" parent="GameLayout/Frame"]
+[node name="Header" type="HBoxContainer" parent="GameLayout/Frame" unique_id=311773264]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="GameLayout/Frame/Header"]
+[node name="TitleLabel" type="Label" parent="GameLayout/Frame/Header" unique_id=2143861379]
 layout_mode = 2
 theme_type_variation = &"AppTitleLabel"
 text = "TheEndboss"
 
-[node name="TotalLevelLabel" parent="GameLayout/Frame/Header" instance=ExtResource("8_level")]
+[node name="TotalLevelLabel" parent="GameLayout/Frame/Header" unique_id=1948853460 instance=ExtResource("8_level")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Body" type="HBoxContainer" parent="GameLayout/Frame"]
+[node name="Body" type="HBoxContainer" parent="GameLayout/Frame" unique_id=553281245]
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"WideGapHBox"
 
-[node name="Navigation" type="VBoxContainer" parent="GameLayout/Frame/Body"]
+[node name="Navigation" type="VBoxContainer" parent="GameLayout/Frame/Body" unique_id=613399240]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="PanelScroll" type="ScrollContainer" parent="GameLayout/Frame/Body"]
+[node name="PanelScroll" type="ScrollContainer" parent="GameLayout/Frame/Body" unique_id=1793996096]
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
-[node name="PanelHost" type="VBoxContainer" parent="GameLayout/Frame/Body/PanelScroll"]
+[node name="PanelHost" type="VBoxContainer" parent="GameLayout/Frame/Body/PanelScroll" unique_id=1123452999]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SideColumn" type="VBoxContainer" parent="GameLayout/Frame/Body"]
+[node name="SideColumn" type="VBoxContainer" parent="GameLayout/Frame/Body" unique_id=1271141116]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 
-[node name="LootPanel" parent="GameLayout/Frame/Body/SideColumn" instance=ExtResource("4_loot")]
+[node name="LootPanel" parent="GameLayout/Frame/Body/SideColumn" unique_id=1368440317 instance=ExtResource("4_loot")]
 layout_mode = 2
 
-[node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn" instance=ExtResource("5_debug")]
+[node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn" unique_id=309503856 instance=ExtResource("5_debug")]
 layout_mode = 2
 
-[node name="LoadFailureDialog" parent="." instance=ExtResource("6_dialog")]
+[node name="LoadFailureDialog" parent="." unique_id=201546008 instance=ExtResource("6_dialog")]
 unique_name_in_owner = true
 layout_mode = 1

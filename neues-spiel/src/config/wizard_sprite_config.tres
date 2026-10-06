@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="WizardSpriteConfig" format=3 uid="uid://chn182setshtf"]
 
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_uoy06"]
-[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Cast.png" id="2_mcqds"]
-[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Death.png" id="3_gcol8"]
-[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Idle.png" id="4_hpkrh"]
-[ext_resource type="Script" path="res://src/config/wizard_sprite_config.gd" id="5_ve0ab"]
-[ext_resource type="Texture2D" path="res://assets/charakter/wizard/Wizard_Walk.png" id="6_qd1nn"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="1_uoy06"]
+[ext_resource type="Texture2D" uid="uid://bv8ylfr4rh00e" path="res://assets/charakter/wizard/Wizard_Cast.png" id="2_mcqds"]
+[ext_resource type="Texture2D" uid="uid://b47e0oyg3cg6s" path="res://assets/charakter/wizard/Wizard_Death.png" id="3_gcol8"]
+[ext_resource type="Texture2D" uid="uid://b2ghxxdgr3eh4" path="res://assets/charakter/wizard/Wizard_Idle.png" id="4_hpkrh"]
+[ext_resource type="Script" uid="uid://c8vc7wk412w4g" path="res://src/config/wizard_sprite_config.gd" id="5_ve0ab"]
+[ext_resource type="Texture2D" uid="uid://codv400r3j8l4" path="res://assets/charakter/wizard/Wizard_Walk.png" id="6_qd1nn"]
 
 [sub_resource type="Resource" id="Resource_a5ahw"]
 script = ExtResource("1_uoy06")

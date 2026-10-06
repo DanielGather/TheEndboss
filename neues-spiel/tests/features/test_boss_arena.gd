@@ -4,7 +4,7 @@ extends UiStateTestCase
 # Spielfigur, Bildeinpassung); ohne TS-Test, alle Tests sind neu. Die Arena rechnet in den festen
 # Einheiten der `ArenaConfig` (1800 x 1013), eine `Camera2D` passt sie ins Fenster ein
 # (Beschluss 12, Ersatz für `computeArenaViewport`); der Rand füllt die Randfarbe der Config. Esc
-# (Action `ui_cancel`) meldet `exit_requested`; ein Pausenmenü kommt in Phase 10. Das Debug-Overlay
+# (Action `ui_cancel`) pausiert den Kampf (test_boss_arena_pause.gd). Das Debug-Overlay
 # schaltet `debug_toggle` um, nur im Debug-Build. Bewegung, Geschwindigkeit und Delta:
 # test_boss_arena_movement.gd. Öffnen und Schließen durch die Hauptszene: test_main_fullscreen.gd.
 
@@ -104,13 +104,15 @@ func test_the_pixel_art_is_not_smoothed_even_inside_the_linearly_filtered_main_s
 	assert_eq(arena.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
 
 
-func test_escape_asks_to_close_the_arena() -> void:
+func test_escape_in_the_fight_pauses_instead_of_closing_the_arena() -> void:
 	var arena := _build_arena()
 	watch_signals(arena)
 
 	arena._unhandled_input(_action_event(&"ui_cancel"))
 
-	assert_signal_emit_count(arena, "exit_requested", 1)
+	assert_true(arena.is_paused())
+	assert_signal_not_emitted(arena, "exit_requested")
+	arena.resume()
 
 
 func test_another_input_does_not_close_the_arena() -> void:

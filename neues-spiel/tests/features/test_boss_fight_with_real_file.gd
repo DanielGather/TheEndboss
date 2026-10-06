@@ -141,7 +141,7 @@ func test_closing_the_window_in_the_middle_of_a_fight_saves_the_state_from_befor
 	assert_eq(_stored_files(), ["savegame.json"] as Array[String], "keine Reste")
 
 
-func test_leaving_the_arena_with_escape_in_the_middle_of_a_fight_books_nothing() -> void:
+func test_pausing_with_escape_and_closing_the_game_in_the_middle_of_a_fight_books_nothing() -> void:
 	var played := _write_a_played_save()
 	var main := start_game()
 	var arena := _open_arena(main)

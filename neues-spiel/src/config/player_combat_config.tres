@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="PlayerCombatConfig" format=3 uid="uid://x47kapjaang"]
 
-[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="1_686gb"]
-[ext_resource type="Script" path="res://src/config/player_combat_config.gd" id="2_2f062"]
+[ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="1_686gb"]
+[ext_resource type="Script" uid="uid://dxdepvmp4shhk" path="res://src/config/player_combat_config.gd" id="2_2f062"]
 
 [sub_resource type="Resource" id="Resource_y5uvd"]
 script = ExtResource("1_686gb")

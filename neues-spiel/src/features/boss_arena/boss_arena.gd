@@ -52,7 +52,10 @@ extends FullscreenFeature
 ## Im Debug-Build steht in einer Arena ohne Boss ein Übungsziel (`PracticeTarget`), an dem sich die
 ## Angriffe prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
 ## Krit, letztem Schaden und den Abklingzeiten; mit Boss und im Release-Build gibt es beides nicht.
-## Esc (Action `ui_cancel`) meldet `exit_requested`, ein Pausenmenü kommt in Phase 10. Das Overlay
+## Esc (Action `ui_cancel`) pausiert den laufenden Kampf (`get_tree().paused`) und öffnet das
+## Pausenmenü (`BossPauseMenu`): "Weiterspielen" (oder wieder Esc) setzt fort, "Aufgeben" beendet
+## den Kampf als Niederlage (`forfeit()` der Referenz, mit Tod, Ergebnis und Buchung). Außerhalb
+## des laufenden Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet Esc `exit_requested`. Das Overlay
 ## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
 ## `debug_toggle` um, nur im Debug-Build.
 
@@ -132,6 +135,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
 @onready var _hint_label: Label = %HintLabel
+@onready var _pause_menu: BossPauseMenu = %PauseMenu
 
 
 func _ready() -> void:
@@ -161,6 +165,8 @@ func _ready() -> void:
 	_hint_label.text = _build_hint_text()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
+	_pause_menu.resume_requested.connect(resume)
+	_pause_menu.forfeit_requested.connect(forfeit)
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -169,12 +175,23 @@ func _process(delta: float) -> void:
 	run_frame(delta)
 
 
-## Esc schließt, `debug_toggle` schaltet das Overlay um (nur im Debug-Build).
+## Dass die Arena aus dem Baum geht (Aufgeben, Zurück, Neustart), hebt die Pause auf: Sie gehört dem
+## Baum, nicht der Arena, und würde sonst das Spiel danach anhalten.
+func _exit_tree() -> void:
+	if get_tree() != null:
+		get_tree().paused = false
+
+
+## Esc pausiert den laufenden Kampf, sonst schließt es; `debug_toggle` schaltet das Overlay um (nur
+## im Debug-Build). Während der Pause erreicht die Arena keine Eingabe, das Menü fängt Esc selbst.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		# Zuerst als erledigt markieren: Wer schließt, nimmt die Arena aus dem Baum, danach gibt es
 		# keinen Viewport mehr.
 		get_viewport().set_input_as_handled()
+		if _is_fighting():
+			pause()
+			return
 		exit_requested.emit()
 	elif event.is_action_pressed(&"blink"):
 		get_viewport().set_input_as_handled()
@@ -227,6 +244,42 @@ func try_blink() -> void:
 	# Ein Blink während der Kontakt-Unverwundbarkeit verkürzt sie nicht (`grant_invulnerability`
 	# nimmt das Längere).
 	_vitals.grant_invulnerability(jump.invulnerability_ms)
+
+
+## Pausiert den laufenden Kampf und zeigt das Menü. Sonst geschieht nichts.
+func pause() -> void:
+	if not _is_fighting():
+		return
+	get_tree().paused = true
+	_aim_cursor.set_paused(true)
+	_pause_menu.open()
+
+
+## Setzt den Kampf nach der Pause fort.
+func resume() -> void:
+	if not is_paused():
+		return
+	get_tree().paused = false
+	_pause_menu.close()
+	_aim_cursor.set_paused(false)
+
+
+## Aufgeben (`forfeit()` der Referenz): Der Kampf endet als Niederlage, mit Tod der Figur, Ergebnis
+## und Buchung wie bei 0 Leben. Nur während der Pause.
+func forfeit() -> void:
+	if not is_paused():
+		return
+	resume()
+	if not _encounter.report_defeat():
+		return
+	_vitals.take_damage(_vitals.hp)
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_finish_fight_as_defeat()
+
+
+## Ist die Arena pausiert (das Menü offen)?
+func is_paused() -> bool:
+	return _pause_menu.visible
 
 
 ## Passt die Arena in eine Fläche dieser Größe ein: Die Kamera sitzt in der Mitte der Arena, ihr
@@ -356,11 +409,20 @@ func _decide_encounter() -> void:
 	var is_boss_defeated := _boss != null and _boss.is_defeated()
 	if is_boss_defeated:
 		_encounter.report_victory()
+		_end_fight()
 	elif not _vitals.is_alive():
 		_encounter.report_defeat()
-		_player.play_death()
-	else:
-		return
+		_finish_fight_as_defeat()
+
+
+## Die Niederlage ist gemeldet: Die Figur stirbt, der Kampf endet.
+func _finish_fight_as_defeat() -> void:
+	_player.play_death()
+	_end_fight()
+
+
+## Mit der Entscheidung endet die Eingabe: Der Mauszeiger kommt zurück, der Hinweis geht.
+func _end_fight() -> void:
 	_aim_cursor.release()
 	_player.set_figure_alpha(1.0)
 	_hint_label.visible = false

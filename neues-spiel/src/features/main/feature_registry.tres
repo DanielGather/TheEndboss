@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="FeatureRegistry" format=3 uid="uid://bjj463ub3yjgg"]
 
-[ext_resource type="Script" path="res://src/features/main/feature_entry.gd" id="1_3eom8"]
-[ext_resource type="PackedScene" path="res://src/features/smelting/smelting_panel.tscn" id="2_slv24"]
-[ext_resource type="PackedScene" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
-[ext_resource type="PackedScene" path="res://src/features/character/character_screen.tscn" id="5_char"]
-[ext_resource type="PackedScene" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_arena.tscn" id="7_arena"]
-[ext_resource type="Script" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
+[ext_resource type="Script" uid="uid://itfr4rcltgc1" path="res://src/features/main/feature_entry.gd" id="1_3eom8"]
+[ext_resource type="PackedScene" uid="uid://btagkfyey0so1" path="res://src/features/smelting/smelting_panel.tscn" id="2_slv24"]
+[ext_resource type="Script" uid="uid://d0iklxvtiy00d" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
+[ext_resource type="PackedScene" uid="uid://b3s4puf04vgh5" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
+[ext_resource type="PackedScene" uid="uid://c5ma6537b2ap6" path="res://src/features/character/character_screen.tscn" id="5_char"]
+[ext_resource type="PackedScene" uid="uid://kjmeyr0grt7" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
+[ext_resource type="PackedScene" uid="uid://bfjfkg0cmsj1i" path="res://src/features/boss_arena/boss_arena.tscn" id="7_arena"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")

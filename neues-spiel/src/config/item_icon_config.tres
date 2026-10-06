@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="ItemIconConfig" format=3 uid="uid://cuger0gjxdh3x"]
 
-[ext_resource type="Script" path="res://src/config/item_icon_def.gd" id="1_k3vpl"]
-[ext_resource type="Texture2D" path="res://assets/items/copper_ore.png" id="2_cga7i"]
-[ext_resource type="Texture2D" path="res://assets/items/iron_ore.png" id="3_teylv"]
-[ext_resource type="Texture2D" path="res://assets/items/copper_ingot.png" id="4_xulo6"]
-[ext_resource type="Texture2D" path="res://assets/items/iron_ingot.png" id="5_th72d"]
-[ext_resource type="Script" path="res://src/config/item_icon_config.gd" id="6_74t57"]
+[ext_resource type="Script" uid="uid://d3bvhh1n7gyod" path="res://src/config/item_icon_def.gd" id="1_k3vpl"]
+[ext_resource type="Texture2D" uid="uid://b4fxa24qh7wjq" path="res://assets/items/copper_ore.png" id="2_cga7i"]
+[ext_resource type="Texture2D" uid="uid://iqhqxuxfuwvg" path="res://assets/items/iron_ore.png" id="3_teylv"]
+[ext_resource type="Texture2D" uid="uid://uc43vc7l8p5c" path="res://assets/items/copper_ingot.png" id="4_xulo6"]
+[ext_resource type="Texture2D" uid="uid://dc5h5w0yid41v" path="res://assets/items/iron_ingot.png" id="5_th72d"]
+[ext_resource type="Script" uid="uid://dng8c6nxy50i6" path="res://src/config/item_icon_config.gd" id="6_74t57"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
 script = ExtResource("1_k3vpl")

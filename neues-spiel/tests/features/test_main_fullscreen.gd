@@ -61,9 +61,12 @@ func test_closing_the_arena_shows_the_menu_again() -> void:
 	assert_false(arena.is_inside_tree())
 
 
-func test_escape_in_the_arena_returns_to_the_menu() -> void:
+func test_escape_after_the_fight_in_the_arena_returns_to_the_menu() -> void:
+	# Im laufenden Kampf pausiert Esc (test_boss_arena_pause.gd), erst danach schließt es.
 	var main := build_main()
 	var arena := _open_arena(main)
+	arena.get_player_vitals().take_damage(arena.get_player_vitals().max_hp)
+	arena.run_frame_with_aim(0.016, Vector2.ZERO)
 
 	arena._unhandled_input(_escape_event())
 

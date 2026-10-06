@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_result_screen.tscn" id="14_result"]
 [ext_resource type="Resource" path="res://src/config/boss_encounter_ui_config.tres" id="15_ui"]
 
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_pause_menu.tscn" id="16_pause"]
+
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
 script = ExtResource("1_script")
@@ -86,6 +88,12 @@ mouse_filter = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause")]
+unique_name_in_owner = true
 
 [node name="ResultLayer" type="CanvasLayer" parent="."]
 layer = 2

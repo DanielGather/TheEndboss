@@ -55,6 +55,17 @@ func release() -> void:
 	cursor_adapter.show_system_cursor()
 
 
+## Die Pause beginnt oder endet: Während sie dauert, gehört der Mauszeiger dem Menü, danach wieder
+## dem Fadenkreuz. Die Arena pausiert nur im laufenden Kampf, nie nach `release`.
+func set_paused(is_paused: bool) -> void:
+	if is_paused:
+		visible = false
+		cursor_adapter.show_system_cursor()
+		return
+	visible = true
+	cursor_adapter.hide_system_cursor()
+
+
 ## Wo die Spielfigur und das Fadenkreuz sind (Arena-Einheiten; das Fadenkreuz schon auf die Arena
 ## begrenzt, die Linie beginnt trotzdem an der echten Spielfigur) und ob der Feuerball bereit ist.
 func show_aim(player_position: Vector2, crosshair_position: Vector2, can_fire: bool) -> void:

@@ -91,13 +91,14 @@ func test_the_movement_keys_and_the_key_to_leave_come_from_the_input_map_too() -
 
 func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:
 	# Beschluss 13: Der Knopf `throwFireball()` der Referenz entfällt. Die einzigen Knöpfe der Arena
-	# gehören dem Ergebnis-Bildschirm.
+	# gehören dem Ergebnis-Bildschirm und dem Pausenmenü.
 	var arena := build_arena_with_boss()
 	var result_screen := result_screen_of(arena)
+	var pause_menu := arena.get_node("%PauseMenu") as BossPauseMenu
 
 	var buttons_outside_the_result := 0
 	for button in arena.find_children("*", "Button", true, false):
-		if not result_screen.is_ancestor_of(button):
+		if not result_screen.is_ancestor_of(button) and not pause_menu.is_ancestor_of(button):
 			buttons_outside_the_result += 1
 
 	assert_eq(buttons_outside_the_result, 0)
