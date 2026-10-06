@@ -1,0 +1,14 @@
+@abstract class_name DungeonEndCondition
+extends Resource
+## Basis der Endbedingungen eines Dungeon-Laufs (`DungeonEndCondition` in waveTypes.ts in TheIdle,
+## dort eine Union aus `survivalTimer`, `playerDeath` und `defeatAllEnemies` mit `type`-Text und
+## `checkEndCondition` in DungeonWorld.ts). Jede Art ist eine eigene Klasse mit ihren Pflichtfeldern
+## (Regel 4), die Frage "ist der Lauf zu Ende?" eine Methode statt eines Vergleichs des Typ-Texts.
+## Der Tod der Figur beendet jeden Lauf, das entscheidet der Lauf selbst.
+
+## Ist die Bedingung erfüllt? `elapsed_seconds` ist die Laufzeit, `alive_enemy_count` die Zahl der
+## lebenden Gegner (jeweils des Lauf-Zustands, die Config liest nichts selbst).
+@abstract func is_met(elapsed_seconds: float, alive_enemy_count: int) -> bool
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+@abstract func validate() -> Array[String]
