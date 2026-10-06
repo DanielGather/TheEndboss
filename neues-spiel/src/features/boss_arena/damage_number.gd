@@ -14,7 +14,11 @@ extends Node2D
 @export var config: DamageNumberConfig
 
 var _hit_position: Vector2 = Vector2.ZERO
-var _damage_roll: DamageRoll = null
+var _amount: float = 0.0
+var _kind: DamageNumberKind.Kind = DamageNumberKind.Kind.BOSS_NORMAL
+## Wie weit über `_hit_position` die Zahl beginnt: im Boss-Kampf der Startpunkt der Config, im
+## Dungeon 0 (der Aufrufer gibt die Stelle genau an).
+var _spawn_offset_y_px: float = 0.0
 var _style: DamageNumberStyle = null
 var _age_ms: float = 0.0
 
@@ -25,12 +29,23 @@ var _age_ms: float = 0.0
 ## in `_ready()`.
 func show_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 	_hit_position = hit_position
-	_damage_roll = damage_roll
+	_amount = damage_roll.damage
+	_kind = DamageNumberKind.for_hit(damage_roll)
+	_spawn_offset_y_px = config.spawn_offset_y_px
+
+
+## Eine Zahl im Dungeon: genau an `number_position` (Kopf des Gegners, über der Figur), in der Art
+## `kind` (Treffer, Krit, Schaden an der Figur, Heilung). Vor dem Einhängen aufrufen.
+func show_number(number_position: Vector2, amount: float, kind: DamageNumberKind.Kind) -> void:
+	_hit_position = number_position
+	_amount = amount
+	_kind = kind
+	_spawn_offset_y_px = 0.0
 
 
 func _ready() -> void:
-	_style = config.get_style(DamageNumberKind.for_hit(_damage_roll))
-	_label.text = Stats.format_stat_value(Stats.StatFormat.NUMBER, _damage_roll.damage)
+	_style = config.get_style(_kind)
+	_label.text = Stats.format_stat_value(Stats.StatFormat.NUMBER, _amount)
 	_label.add_theme_color_override(&"font_color", _style.color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)
 	_label.add_theme_color_override(&"font_outline_color", config.outline_color)
@@ -39,7 +54,7 @@ func _ready() -> void:
 	# seiner Mitte auf der Position der Zahl.
 	_label.size = _label.get_minimum_size()
 	_label.position = -_label.size / 2.0
-	position = _hit_position - Vector2(0.0, config.spawn_offset_y_px)
+	position = _hit_position - Vector2(0.0, _spawn_offset_y_px)
 
 
 func _process(delta: float) -> void:
@@ -49,7 +64,7 @@ func _process(delta: float) -> void:
 ## Lässt Zeit vergehen: steigt, blendet aus und räumt sich am Ende der Dauer auf.
 func advance(delta_ms: float) -> void:
 	_age_ms += delta_ms
-	var start_position := _hit_position - Vector2(0.0, config.spawn_offset_y_px)
+	var start_position := _hit_position - Vector2(0.0, _spawn_offset_y_px)
 	position = start_position - Vector2(0.0, config.rise_distance_px * _style.get_progress(_age_ms))
 	modulate.a = _style.get_alpha(_age_ms)
 	if _age_ms >= _style.duration_ms:

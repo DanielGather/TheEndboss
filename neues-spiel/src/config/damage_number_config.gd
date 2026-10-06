@@ -29,6 +29,33 @@ extends Resource
 ## (bossFight.crit.fadeStartFraction): 0.55.
 @export var crit_fade_start_fraction: float = 0.55
 
+@export_group("Dungeon")
+## Farbe eines normalen Treffers am Gegner. Referenzwert (damageNumbers.normal.color): #FFFFFF.
+@export var dungeon_normal_color: Color = Color8(0xff, 0xff, 0xff)
+## Schriftgröße in Pixeln. Referenzwert (damageNumbers.normal.sizePx): 22.
+@export var dungeon_normal_font_size_px: int = 22
+## Farbe eines kritischen Treffers am Gegner. Referenzwert (damageNumbers.crit.color): #FFB020.
+@export var dungeon_crit_color: Color = Color8(0xff, 0xb0, 0x20)
+## Schriftgröße in Pixeln. Referenzwert (damageNumbers.crit.sizePx): 32.
+@export var dungeon_crit_font_size_px: int = 32
+## Farbe des Schadens an der Figur. Referenzwert (damageNumbers.player.color): #FF4040.
+@export var player_hit_color: Color = Color8(0xff, 0x40, 0x40)
+## Schriftgröße in Pixeln. Referenzwert (damageNumbers.player.sizePx): 24.
+@export var player_hit_font_size_px: int = 24
+## Farbe der Heilung durch Lebensraub. Referenzwert (damageNumbers.heal.color): #40E070.
+@export var heal_color: Color = Color8(0x40, 0xe0, 0x70)
+## Schriftgröße in Pixeln. Referenzwert (damageNumbers.heal.sizePx): 22.
+@export var heal_font_size_px: int = 22
+## Wie lange jede Zahl im Dungeon zu sehen ist (Millisekunden). Referenzwert
+## (damageNumbers.durationMs): 750.
+@export var dungeon_duration_ms: float = 750.0
+## Anteil der Dauer, in dem die Zahl im Dungeon voll deckend bleibt. Referenzwert: 0 (die Zahl
+## blendet von Anfang an aus, `fadeStartFraction` gibt es nur im Boss-Kampf).
+@export var dungeon_fade_start_fraction: float = 0.0
+## Startpunkt der Zahlen an der Figur über ihrer Körpermitte (nach oben, Einheiten). Referenzwert
+## (view25d.playerDamageNumberOffsetPx): 50.
+@export var player_number_offset_y_px: float = 50.0
+
 @export_group("Bewegung")
 ## Wie weit die Zahl während ihrer Dauer nach oben steigt (Arena-Einheiten). Referenzwert
 ## (damageNumbers.riseDistancePx): 44.
@@ -57,6 +84,14 @@ func get_style(kind: DamageNumberKind.Kind) -> DamageNumberStyle:
 			style = DamageNumberStyle.create(
 				crit_color, crit_font_size_px, crit_duration_ms, crit_fade_start_fraction
 			)
+		DamageNumberKind.Kind.DUNGEON_NORMAL:
+			style = _dungeon_style(dungeon_normal_color, dungeon_normal_font_size_px)
+		DamageNumberKind.Kind.DUNGEON_CRIT:
+			style = _dungeon_style(dungeon_crit_color, dungeon_crit_font_size_px)
+		DamageNumberKind.Kind.PLAYER_HIT:
+			style = _dungeon_style(player_hit_color, player_hit_font_size_px)
+		DamageNumberKind.Kind.HEAL:
+			style = _dungeon_style(heal_color, heal_font_size_px)
 		_:
 			assert(false, "Unbekannte Art der Schadenszahl: %d" % kind)
 	return style
@@ -69,6 +104,17 @@ func validate() -> Array[String]:
 		"normal", normal_font_size_px, normal_duration_ms, normal_fade_start_fraction, problems
 	)
 	_validate_kind("crit", crit_font_size_px, crit_duration_ms, crit_fade_start_fraction, problems)
+	for prefix: String in ["dungeon_normal", "dungeon_crit", "player_hit", "heal"]:
+		var font_size_px: int = get("%s_font_size_px" % prefix)
+		if font_size_px < 1:
+			problems.append(
+				"%s_font_size_px muss mindestens 1 sein (ist %d)." % [prefix, font_size_px]
+			)
+	_validate_kind("dungeon", 1, dungeon_duration_ms, dungeon_fade_start_fraction, problems)
+	if not is_finite(player_number_offset_y_px):
+		problems.append(
+			"player_number_offset_y_px muss endlich sein (ist %s)." % player_number_offset_y_px
+		)
 	if not is_finite(rise_distance_px) or rise_distance_px < 0.0:
 		problems.append(
 			"rise_distance_px muss endlich und mindestens 0 sein (ist %s)." % rise_distance_px
@@ -78,6 +124,12 @@ func validate() -> Array[String]:
 	if outline_size_px < 0:
 		problems.append("outline_size_px muss mindestens 0 sein (ist %d)." % outline_size_px)
 	return problems
+
+
+func _dungeon_style(color: Color, font_size_px: int) -> DamageNumberStyle:
+	return DamageNumberStyle.create(
+		color, font_size_px, dungeon_duration_ms, dungeon_fade_start_fraction
+	)
 
 
 func _validate_kind(
