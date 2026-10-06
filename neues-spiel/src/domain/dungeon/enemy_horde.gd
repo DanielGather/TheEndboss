@@ -50,7 +50,7 @@ func get_targets() -> Array[TargetCandidate]:
 		if enemy.is_dying():
 			continue
 		targets.append(
-			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox().radius)
+			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox_radius())
 		)
 	return targets
 
@@ -144,7 +144,7 @@ func _separate(world_size: Vector2, rng: RandomNumberGenerator) -> void:
 	var fixed_flags := PackedByteArray()
 	for enemy in _enemies:
 		positions.append(enemy.position)
-		radii.append(enemy.get_hitbox().radius)
+		radii.append(enemy.get_hitbox_radius())
 		fixed_flags.append(1 if enemy.is_fixed() else 0)
 	var moved := EnemySeparation.separate(positions, radii, fixed_flags, rng)
 	for index in _enemies.size():

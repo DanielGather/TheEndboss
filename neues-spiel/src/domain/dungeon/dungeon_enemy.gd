@@ -40,6 +40,12 @@ func get_hitbox() -> CircleHitbox:
 	return EnemyBody.get_hitbox(position, get_def().get_sprite())
 
 
+## Nur der Radius des Trefferkreises, ohne ein neues Objekt (läuft je Frame für jeden Gegner).
+func get_hitbox_radius() -> float:
+	var sprite := get_def().get_sprite()
+	return sprite.hitbox_radius_px * sprite.scale
+
+
 ## Stirbt er gleich (0 Leben oder weniger)?
 func is_dying() -> bool:
 	return hp <= 0.0
@@ -72,7 +78,7 @@ func move(
 
 ## Hält ihn in der Welt, sobald er einmal ganz drin war (M4); auch nach dem Auseinanderschieben.
 func contain(world_size: Vector2) -> void:
-	var radius := get_hitbox().radius
+	var radius := get_hitbox_radius()
 	if EnemySteering.is_inside_world(position, radius, world_size):
 		has_entered_world = true
 	position = EnemySteering.contain(position, radius, world_size, has_entered_world)

@@ -272,8 +272,11 @@ func _run_running_frame(delta_ms: float) -> void:
 	_run.record_kills(step.deaths.size())
 	_drop_loot(step.deaths)
 	if _run.is_running():
-		_fire_fireball(delta_ms)
-		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
+		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
+		# übrigen Fähigkeiten eine neue ohne die, die der Feuerball eben getötet hat.
+		var targets := _horde.get_targets()
+		_fire_fireball(delta_ms, targets)
+		_apply_hits(_fireball.advance(delta_ms, targets, _config.world_size))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_collect_loot(delta_ms)
 		_run.check_end(_horde.get_alive_count())
@@ -359,7 +362,7 @@ func _damage_player(amount: float) -> void:
 ## Der Feuerball (`AbilityController.update`): zielt auf den nächsten Gegner, startet die Cast-
 ## Animation, und die Figur gibt die Salve an der Stabspitze frei. Ein Dev-Schalter (nur im Debug-
 ## Build) schaltet ihn ab.
-func _fire_fireball(delta_ms: float) -> void:
+func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(DungeonAbility.Id.FIREBALL):
 		return
@@ -369,7 +372,7 @@ func _fire_fireball(delta_ms: float) -> void:
 		_applicable_effects(DungeonAbility.Id.FIREBALL)
 	)
 	var target := _auto_cast.advance(
-		delta_ms, _player.position, _horde.get_targets(), stats, _config.cooldown_while_no_target
+		delta_ms, _player.position, targets, stats, _config.cooldown_while_no_target
 	)
 	if target == null:
 		return

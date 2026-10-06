@@ -58,6 +58,7 @@ func test_the_hitbox_comes_from_the_sprite() -> void:
 
 	assert_eq(enemy.get_hitbox().center, Vector2(50.0, 60.0))
 	assert_eq(enemy.get_hitbox().radius, sprite.hitbox_radius_px * sprite.scale)
+	assert_eq(enemy.get_hitbox_radius(), sprite.hitbox_radius_px * sprite.scale, "ohne Objekt")
 
 
 func test_a_melee_enemy_chases_the_player_and_counts_as_moving() -> void:
