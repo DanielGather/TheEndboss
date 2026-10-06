@@ -1,20 +1,22 @@
-class_name BossPauseMenu
+class_name PauseMenu
 extends Control
-## Das Pausenmenü im Boss-Kampf (in der Referenz: der Knopf "Aufgeben", `forfeit()` in BossGame.ts):
-## ein Rahmen über dem abgedunkelten Kampf mit den Knöpfen "Weiterspielen" und "Aufgeben". Esc
-## schließt es wieder, wie "Weiterspielen".
+## Das Pausenmenü der Echtzeit-Läufe (Boss-Kampf und Dungeon; in der Referenz: die Knöpfe
+## "Aufgeben" in BossGame.ts und "Verlassen" in DungeonScreen.tsx): ein Rahmen über dem
+## abgedunkelten Lauf mit den Knöpfen "Weiterspielen" und "Aufgeben". Esc schließt es wieder, wie
+## "Weiterspielen". Ein Baustein für beide, keine zweite Variante.
 ##
 ## Es läuft nur, solange der Baum pausiert (`PROCESS_MODE_WHEN_PAUSED`, Regel 10), und führt nichts
-## selbst aus: Es meldet den Wunsch, die Arena pausiert, setzt fort oder gibt auf (Call down, signal
-## up).
+## selbst aus: Es meldet den Wunsch, der Lauf pausiert, setzt fort oder gibt auf (Call down, signal
+## up). Was "Aufgeben" bedeutet (Niederlage im Boss-Kampf, Ende mit Buchung im Dungeon), entscheidet
+## der Lauf.
 
 ## Der Spieler will weiterspielen (Knopf oder Esc).
 signal resume_requested
-## Der Spieler gibt den Kampf auf.
+## Der Spieler gibt den Lauf auf.
 signal forfeit_requested
 
 ## Überschrift und Knöpfe.
-@export var ui_config: BossEncounterUiConfig
+@export var ui_config: PauseMenuUiConfig
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _resume_button: Button = %ResumeButton

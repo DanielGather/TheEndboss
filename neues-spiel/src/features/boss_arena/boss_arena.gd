@@ -53,11 +53,11 @@ extends FullscreenFeature
 ## Angriffe prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
 ## Krit, letztem Schaden und den Abklingzeiten; mit Boss und im Release-Build gibt es beides nicht.
 ## Esc (Action `ui_cancel`) pausiert den laufenden Kampf (`get_tree().paused`) und öffnet das
-## Pausenmenü (`BossPauseMenu`): "Weiterspielen" (oder wieder Esc) setzt fort, "Aufgeben" beendet
-## den Kampf als Niederlage (`forfeit()` der Referenz, mit Tod, Ergebnis und Buchung). Außerhalb
-## des laufenden Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet Esc `exit_requested`. Das Overlay
-## mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet
-## `debug_toggle` um, nur im Debug-Build.
+## Pausenmenü (`PauseMenu`, derselbe Baustein wie im Dungeon): "Weiterspielen" (oder wieder Esc)
+## setzt fort, "Aufgeben" beendet den Kampf als Niederlage (`forfeit()` der Referenz, mit Tod,
+## Ergebnis und Buchung). Außerhalb des laufenden Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet
+## Esc `exit_requested`. Das Overlay mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen
+## der Feuerbälle schaltet `debug_toggle` um, nur im Debug-Build.
 
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
@@ -135,7 +135,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
 @onready var _hint_label: Label = %HintLabel
-@onready var _pause_menu: BossPauseMenu = %PauseMenu
+@onready var _pause_menu: PauseMenu = %PauseMenu
 
 
 func _ready() -> void:

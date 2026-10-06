@@ -16,8 +16,14 @@ func _escape() -> InputEventAction:
 	return escape
 
 
-func _menu_of(arena: BossArena) -> BossPauseMenu:
-	return arena.get_node("%PauseMenu") as BossPauseMenu
+func _menu_of(arena: BossArena) -> PauseMenu:
+	return arena.get_node("%PauseMenu") as PauseMenu
+
+
+func test_the_arena_uses_the_shared_pause_menu() -> void:
+	var arena := build_arena_with_boss()
+
+	assert_eq(_menu_of(arena).scene_file_path, "res://src/ui/pause_menu.tscn")
 
 
 func test_the_menu_is_hidden_while_the_fight_runs() -> void:

@@ -9,7 +9,8 @@ extends Resource
 ## Der Hinweistext nennt die Tasten nicht fest: `InputActionText` setzt sie aus der InputMap ein
 ## (Regel 3). Er ist gegenüber der Referenz korrigiert (Beschluss 13): Dort steht "Linksklick oder
 ## Leertaste zum Werfen", im Code feuert aber nur der Linksklick (gehalten: Dauerfeuer), die
-## Leertaste ist Blink; den Knopf zum Werfen auf dem Bildschirm gibt es nicht mehr.
+## Leertaste ist Blink; den Knopf zum Werfen auf dem Bildschirm gibt es nicht mehr. Die Texte des
+## Pausenmenüs stehen in der `PauseMenuUiConfig` (Boss-Kampf und Dungeon teilen das Menü).
 
 @export_group("Hinweis")
 ## Der Hinweistext im Kampf; vier `%s` in dieser Reihenfolge: die Tasten zum Bewegen, zum Feuerball,
@@ -18,14 +19,6 @@ extends Resource
 	"Bewegen: %s  ·  Zielen: Maus  ·  Feuerball: %s (halten: Dauerfeuer)"
 	+ "  ·  Blink: %s (in Laufrichtung)  ·  Verlassen: %s"
 )
-
-@export_group("Pause")
-## Überschrift des Pausenmenüs.
-@export var pause_title: String = "Pause"
-## Knopf: den Kampf fortsetzen.
-@export var resume_button: String = "Weiterspielen"
-## Knopf: den Kampf aufgeben (zählt als Niederlage).
-@export var forfeit_button: String = "Aufgeben"
 
 @export_group("Ergebnis")
 ## Der Name des Boss im Siegtext.
@@ -64,9 +57,6 @@ extends Resource
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var plain_texts: Dictionary[String, String] = {
-		"pause_title": pause_title,
-		"resume_button": resume_button,
-		"forfeit_button": forfeit_button,
 		"boss_name": boss_name,
 		"victory_title": victory_title,
 		"defeat_title": defeat_title,

@@ -94,7 +94,7 @@ func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:
 	# gehören dem Ergebnis-Bildschirm und dem Pausenmenü.
 	var arena := build_arena_with_boss()
 	var result_screen := result_screen_of(arena)
-	var pause_menu := arena.get_node("%PauseMenu") as BossPauseMenu
+	var pause_menu := arena.get_node("%PauseMenu") as PauseMenu
 
 	var buttons_outside_the_result := 0
 	for button in arena.find_children("*", "Button", true, false):
