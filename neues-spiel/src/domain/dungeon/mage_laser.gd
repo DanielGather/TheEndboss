@@ -49,6 +49,7 @@ var _clip_elapsed_ms: float = 0.0
 var _beam_phase: BeamPhase = BeamPhase.NONE
 var _beam_end_remaining_ms: float = 0.0
 var _cast_facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
+var _beam_origin: Vector2 = Vector2.ZERO
 
 
 ## `walk_start_ms` ist die Startzeit im Schwebe-Clip (zufällig gewählt vom Aufrufer, M13).
@@ -101,13 +102,11 @@ func get_laser_shape(position: Vector2) -> ObbShape:
 	)
 
 
-## Die Mündung des Strahl-Bildes (`beamMuzzlePoint`): Mitte plus Richtung mal
-## `beam_origin_radius_px` mal `beam_scale`.
-func get_beam_origin(position: Vector2) -> Vector2:
-	var sprite := _enemy_def.sprite
-	return (
-		position + Vector2.from_angle(_angle_rad) * sprite.beam_origin_radius_px * sprite.beam_scale
-	)
+## Wo das Strahl-Bild beginnt (`beamMuzzlePoint`, beim Beginn der Vorwarnung festgelegt wie
+## `beam.place`): die Mitte des Magiers plus die Richtung mal `beam_origin_radius_px` mal
+## `beam_scale`. Der Strahl bleibt dort, auch wenn der Magier beim Verblassen schon weiterschwebt.
+func get_beam_origin() -> Vector2:
+	return _beam_origin
 
 
 ## Die Blickrichtung: während eines Casts fest auf der Seite des Strahls (der Rückstoß soll nicht
@@ -165,6 +164,10 @@ func _begin_telegraph(position: Vector2, player_position: Vector2) -> void:
 	_phase = Phase.TELEGRAPH
 	_phase_remaining_ms = _enemy_def.laser_telegraph_ms
 	_angle_rad = (player_position - position).angle()
+	var sprite := _enemy_def.sprite
+	_beam_origin = (
+		position + Vector2.from_angle(_angle_rad) * sprite.beam_origin_radius_px * sprite.beam_scale
+	)
 	# `cos(Winkel) >= 0` der Referenz, über das Vorzeichen von x: Der Winkel ist hier in 32 Bit
 	# gerechnet, `cos(-PI / 2)` käme knapp unter 0 heraus und senkrecht wäre links statt rechts.
 	var is_beam_to_the_right := player_position.x - position.x >= 0.0

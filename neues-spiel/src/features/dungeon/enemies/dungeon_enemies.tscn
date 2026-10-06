@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/skeleton_melee.tscn" id="2_melee"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/enemy_arrow_view.tscn" id="3_arrow"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/skeleton_archer.tscn" id="4_archer"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/ghostfire.tscn" id="5_mage"]
 
 [node name="DungeonEnemies" type="Node2D"]
 script = ExtResource("1_script")
 view_scenes = Dictionary[String, PackedScene]({
+"cultist_mage": ExtResource("5_mage"),
 "goblin_ranged": ExtResource("4_archer"),
 "skeleton_melee": ExtResource("2_melee")
 })

@@ -73,12 +73,23 @@ func test_the_beam_starts_at_the_origin_radius_in_its_direction() -> void:
 	_enemy_def.sprite.beam_origin_radius_px = 5.0
 	_enemy_def.sprite.beam_scale = 2.0
 	var laser := MageLaser.create(_enemy_def, 0.0)
-	laser.advance(1500.0, MAGE, _player(0.0, 300.0))
+	laser.advance(1500.0, Vector2(100.0, 100.0), _player(100.0, 400.0))
 
-	var origin := laser.get_beam_origin(Vector2(100.0, 100.0))
+	var origin := laser.get_beam_origin()
 
 	assert_almost_eq(origin.x, 100.0, 0.001)
 	assert_almost_eq(origin.y, 110.0, 0.001)
+
+
+func test_the_beam_stays_where_it_began_while_it_fades() -> void:
+	var laser := MageLaser.create(_enemy_def, 0.0)
+	laser.advance(1500.0, Vector2(100.0, 100.0), _player(400.0, 100.0))
+	laser.advance(500.0, Vector2(100.0, 100.0), _player(400.0, 100.0))
+	laser.advance(2500.0, Vector2(100.0, 100.0), _player(400.0, 100.0))
+	laser.advance(50.0, Vector2(300.0, 300.0), _player(400.0, 100.0))
+
+	assert_eq(laser.get_beam_phase(), MageLaser.BeamPhase.END)
+	assert_eq(laser.get_beam_origin(), Vector2(100.0, 100.0))
 
 
 func test_the_cast_stages_follow_the_phases() -> void:
