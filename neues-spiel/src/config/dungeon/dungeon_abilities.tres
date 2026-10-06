@@ -1,0 +1,219 @@
+[gd_resource type="Resource" script_class="DungeonAbilitiesConfig" format=3 uid="uid://cgkcwh2jgmknj"]
+
+[ext_resource type="Script" path="res://src/config/dungeon/ability_def.gd" id="1_p24cg"]
+[ext_resource type="Resource" path="res://src/config/dungeon/firewave_config.tres" id="2_cfsau"]
+[ext_resource type="Resource" path="res://src/config/dungeon/flame_cloak_config.tres" id="3_bfg8y"]
+[ext_resource type="Resource" path="res://src/config/dungeon/meteor_shower_config.tres" id="4_odvn6"]
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_abilities_config.gd" id="5_ab0oh"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_option.gd" id="6_qdvuu"]
+[ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="7_8grdp"]
+[ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="8_q4wd7"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="9_i4tq1"]
+[ext_resource type="Script" path="res://src/config/dungeon/flat_damage_bonus_effect.gd" id="10_jo6u1"]
+[ext_resource type="Script" path="res://src/config/dungeon/directional_ring_effect.gd" id="11_ummh7"]
+[ext_resource type="Script" path="res://src/config/dungeon/piercing_effect.gd" id="12_4g05h"]
+[ext_resource type="Script" path="res://src/config/dungeon/explosion_on_impact_effect.gd" id="13_1todq"]
+[ext_resource type="Script" path="res://src/config/dungeon/unlock_ability_effect.gd" id="14_u7c3o"]
+[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_radius_boost_effect.gd" id="15_6khw1"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_extra_strikes_effect.gd" id="16_0ck3l"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
+
+[sub_resource type="Resource" id="Resource_brnwm"]
+script = ExtResource("1_p24cg")
+display_name = "Feuerball"
+description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
+icon = "🔥"
+
+[sub_resource type="Resource" id="Resource_h3atv"]
+script = ExtResource("7_8grdp")
+count = 2
+angle_offset_deg = 30.0
+
+[sub_resource type="Resource" id="Resource_iqlj2"]
+script = ExtResource("6_qdvuu")
+id = "fireball_double_shot"
+label = "Doppelschuss"
+description = "Feuert zwei zusätzliche Feuerbälle in einem Winkel von 30° links und rechts ab."
+scope = 2
+effect = SubResource("Resource_h3atv")
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="Resource_c8sge"]
+script = ExtResource("8_q4wd7")
+percent = 5.0
+
+[sub_resource type="Resource" id="Resource_ap7hp"]
+script = ExtResource("6_qdvuu")
+id = "fireball_cooldown_reduction"
+label = "Schnellere Zauber"
+description = "Reduziert den Cooldown der Fähigkeit um 5 %."
+scope = 2
+effect = SubResource("Resource_c8sge")
+
+[sub_resource type="Resource" id="Resource_q6qhv"]
+script = ExtResource("9_i4tq1")
+percent = 5.0
+
+[sub_resource type="Resource" id="Resource_2rh34"]
+script = ExtResource("6_qdvuu")
+id = "fireball_damage_boost"
+label = "Verstärkter Feuerball"
+description = "Erhöht den Schaden der Fähigkeit um 5 %."
+scope = 2
+effect = SubResource("Resource_q6qhv")
+
+[sub_resource type="Resource" id="Resource_twlsp"]
+script = ExtResource("10_jo6u1")
+amount = 0.5
+
+[sub_resource type="Resource" id="Resource_1pdos"]
+script = ExtResource("6_qdvuu")
+id = "fireball_base_damage_boost"
+label = "Grundschaden erhöhen"
+description = "Erhöht den Grundschaden der Fähigkeit um 0.5."
+scope = 2
+effect = SubResource("Resource_twlsp")
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="Resource_e7nu6"]
+script = ExtResource("11_ummh7")
+tier_angles_deg = Array[PackedFloat64Array]([PackedFloat64Array(45, -45), PackedFloat64Array(90, -90), PackedFloat64Array(135, -135), PackedFloat64Array(180)])
+
+[sub_resource type="Resource" id="Resource_vj5hl"]
+script = ExtResource("6_qdvuu")
+id = "fireball_directional_ring"
+label = "Feuerring"
+description = "Der Feuerball feuert zusätzlich in weitere Richtungen rund um das Ziel - mit jeder weiteren Wahl kommen mehr Richtungen hinzu, bis er rundum in alle 8 Richtungen schießt."
+scope = 2
+effect = SubResource("Resource_e7nu6")
+max_picks_per_run = 4
+
+[sub_resource type="Resource" id="Resource_yagxg"]
+script = ExtResource("12_4g05h")
+additional_hits = 1
+
+[sub_resource type="Resource" id="Resource_jajlq"]
+script = ExtResource("6_qdvuu")
+id = "fireball_piercing"
+label = "Durchschlag"
+description = "Der Feuerball durchschlägt einen zusätzlichen Gegner, bevor er vergeht."
+scope = 2
+effect = SubResource("Resource_yagxg")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="Resource_emq3l"]
+script = ExtResource("13_1todq")
+radius_px = 80.0
+damage_multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_6k6je"]
+script = ExtResource("6_qdvuu")
+id = "fireball_explosion"
+label = "Explosionsradius"
+description = "Der Feuerball verursacht beim Einschlag zusätzlichen Flächenschaden im Umkreis."
+scope = 2
+effect = SubResource("Resource_emq3l")
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="Resource_jgbj0"]
+script = ExtResource("14_u7c3o")
+ability = 1
+
+[sub_resource type="Resource" id="Resource_2xuf8"]
+script = ExtResource("6_qdvuu")
+id = "unlock_firewave"
+label = "Feuerwelle freischalten"
+description = "Schaltet die Feuerwelle frei: ein periodischer Flammenstoß rund um dich."
+scope = 1
+effect = SubResource("Resource_jgbj0")
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="Resource_r6cr0"]
+script = ExtResource("14_u7c3o")
+ability = 2
+
+[sub_resource type="Resource" id="Resource_gdas2"]
+script = ExtResource("6_qdvuu")
+id = "unlock_flame_cloak"
+label = "Flammenmantel freischalten"
+description = "Schaltet den Flammenmantel frei: eine dauerhafte Feuer-Aura um dich, die nahe Gegner versengt."
+scope = 1
+effect = SubResource("Resource_r6cr0")
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="Resource_hg376"]
+script = ExtResource("14_u7c3o")
+ability = 3
+
+[sub_resource type="Resource" id="Resource_ui1o5"]
+script = ExtResource("6_qdvuu")
+id = "unlock_meteor_shower"
+label = "Meteorschauer freischalten"
+description = "Schaltet den Meteorschauer frei: vorgewarnte Feuerschläge, die in deiner Nähe einschlagen."
+scope = 1
+effect = SubResource("Resource_hg376")
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="Resource_gknoy"]
+script = ExtResource("15_6khw1")
+percent = 15.0
+
+[sub_resource type="Resource" id="Resource_qnsa6"]
+script = ExtResource("6_qdvuu")
+id = "flame_cloak_radius_boost"
+label = "Flammenmantel: größerer Radius"
+description = "Vergrößert den Radius des Flammenmantels um 15 %."
+scope = 1
+effect = SubResource("Resource_gknoy")
+requires_upgrade_id = "unlock_flame_cloak"
+
+[sub_resource type="Resource" id="Resource_xlpsk"]
+script = ExtResource("16_0ck3l")
+count = 2
+
+[sub_resource type="Resource" id="Resource_35min"]
+script = ExtResource("6_qdvuu")
+id = "meteor_shower_extra_meteors"
+label = "Meteorschwarm"
+description = "Es fallen 2 zusätzliche Meteore, sobald ein neuer Meteor fällig ist."
+scope = 1
+effect = SubResource("Resource_xlpsk")
+max_picks_per_run = 3
+requires_upgrade_id = "unlock_meteor_shower"
+
+[sub_resource type="Resource" id="Resource_2k1dp"]
+script = ExtResource("17_ml18b")
+percent = 20.0
+
+[sub_resource type="Resource" id="Resource_8tirl"]
+script = ExtResource("6_qdvuu")
+id = "meteor_shower_radius_boost"
+label = "Meteorschauer: größerer Radius"
+description = "Vergrößert den Einschlagsradius der Meteore um 20 %."
+scope = 1
+effect = SubResource("Resource_2k1dp")
+max_picks_per_run = 5
+requires_upgrade_id = "unlock_meteor_shower"
+
+[sub_resource type="Resource" id="Resource_64lta"]
+script = ExtResource("18_e57li")
+percent = 20.0
+
+[sub_resource type="Resource" id="Resource_dvuje"]
+script = ExtResource("6_qdvuu")
+id = "meteor_shower_damage_boost"
+label = "Meteorschauer: mehr Schaden"
+description = "Erhöht den Schaden der Meteore um 20 %."
+scope = 1
+effect = SubResource("Resource_64lta")
+max_picks_per_run = 5
+requires_upgrade_id = "unlock_meteor_shower"
+
+[resource]
+script = ExtResource("5_ab0oh")
+fireball = SubResource("Resource_brnwm")
+firewave = ExtResource("2_cfsau")
+flame_cloak = ExtResource("3_bfg8y")
+meteor_shower = ExtResource("4_odvn6")
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("Resource_iqlj2"), SubResource("Resource_ap7hp"), SubResource("Resource_2rh34"), SubResource("Resource_1pdos"), SubResource("Resource_vj5hl"), SubResource("Resource_jajlq"), SubResource("Resource_6k6je"), SubResource("Resource_2xuf8"), SubResource("Resource_gdas2"), SubResource("Resource_ui1o5"), SubResource("Resource_qnsa6"), SubResource("Resource_35min"), SubResource("Resource_8tirl"), SubResource("Resource_dvuje")])

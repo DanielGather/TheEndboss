@@ -1,0 +1,91 @@
+class_name DungeonAbilitiesConfig
+extends Resource
+## Alle Fähigkeiten des Dungeons und ihre Level-up-Optionen in einem Objekt
+## (`DUNGEON_ABILITY_DEFS` in dungeon-abilities.config.ts, `FIREWAVE_CONFIG`, `FLAME_CLOAK_CONFIG`
+## und `METEOR_SHOWER_CONFIG` in TheIdle, dazu `DUNGEON_ABILITY_UPGRADE_OPTIONS` in
+## dungeon-ability-upgrades.config.ts). Der Feuerball ist die immer aktive Basis-Fähigkeit, die
+## übrigen drei schaltet ein Level-up frei (`UnlockAbilityEffect`). Eigene, vom Boss-Kampf
+## unabhängige Balance-Achse. **Schaden (Regel 9):** Die Grundschäden sind Vielfache des Basiswerts
+## von `attack_damage` (`base_damage_factor` und Verwandte), nie feste Zahlen.
+
+@export_group("Fähigkeiten")
+## Die Basis-Fähigkeit.
+@export var fireball: AbilityDef
+## Die freischaltbare Feuerwelle.
+@export var firewave: FirewaveConfig
+## Der freischaltbare Flammenmantel.
+@export var flame_cloak: FlameCloakConfig
+## Der freischaltbare Meteorschauer.
+@export var meteor_shower: MeteorShowerConfig
+
+@export_group("Level-up")
+## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
+## wird zufällig aus den gültigen Optionen gewählt.
+@export var upgrades: Array[AbilityUpgradeOption] = []
+
+
+## Die Option mit dieser ID, oder `null`, wenn es keine gibt.
+func get_upgrade(upgrade_id: String) -> AbilityUpgradeOption:
+	for option in upgrades:
+		if option != null and option.id == upgrade_id:
+			return option
+	return null
+
+
+## Prüft sich selbst und die Verweise der Optionen untereinander (Regel 8): doppelte IDs und
+## `requires_upgrade_id`, das keine Option nennt. Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if fireball == null:
+		problems.append("fireball fehlt.")
+	else:
+		_append_prefixed(problems, "fireball", fireball.validate())
+	if firewave == null:
+		problems.append("firewave fehlt.")
+	else:
+		_append_prefixed(problems, "firewave", firewave.validate())
+	if flame_cloak == null:
+		problems.append("flame_cloak fehlt.")
+	else:
+		_append_prefixed(problems, "flame_cloak", flame_cloak.validate())
+	if meteor_shower == null:
+		problems.append("meteor_shower fehlt.")
+	else:
+		_append_prefixed(problems, "meteor_shower", meteor_shower.validate())
+	problems.append_array(_find_upgrade_problems())
+	return problems
+
+
+func _find_upgrade_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var known_ids: Dictionary[String, bool] = {}
+	for option in upgrades:
+		if option != null:
+			known_ids[option.id] = true
+
+	var seen_ids: Dictionary[String, bool] = {}
+	for upgrade_index in upgrades.size():
+		var option := upgrades[upgrade_index]
+		if option == null:
+			problems.append("upgrades[%d] fehlt." % upgrade_index)
+			continue
+		var prefix := 'Option "%s"' % option.id
+		_append_prefixed(problems, prefix, option.validate())
+		if seen_ids.has(option.id):
+			problems.append('doppelte Option-ID "%s".' % option.id)
+		seen_ids[option.id] = true
+		if option.has_requirement() and not known_ids.has(option.requires_upgrade_id):
+			problems.append(
+				(
+					'%s: requires_upgrade_id "%s" nennt keine Option.'
+					% [prefix, option.requires_upgrade_id]
+				)
+			)
+	return problems
+
+
+func _append_prefixed(
+	problems: Array[String], prefix: String, child_problems: Array[String]
+) -> void:
+	for child_problem in child_problems:
+		problems.append("%s: %s" % [prefix, child_problem])
