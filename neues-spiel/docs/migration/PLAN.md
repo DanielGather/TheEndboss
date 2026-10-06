@@ -39,7 +39,9 @@ Die Phasen 2 bis 6 sind dafür neu zugeschnitten (Phase 3 „Idle-Engine“ gibt
 | 7b | Angriffe der Spielfigur (Zielen, Abklingzeit, Feuerball, Blink, Spielerleben, Übungsziel) | 25 (aim 8, cooldown 3, blink 9, fireball 3, dazu `damageNumberKind` 2, aus 7d vorgezogen; 404 neue Tests, insgesamt 2177) | erledigt |
 | 7c | Boss (Warlock) | 10 (`warlockHitbox`; 718 neue Tests, insgesamt 2895) | erledigt |
 | 7d | Kampfablauf und Anbindung (Beute-Auswahl, Ergebnis, Profil) | 4 (`BossLootChoice`; `damageNumberKind` 2 kam in 7b; 222 neue Tests, insgesamt 3117) | erledigt |
-| 8 | Dungeon | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
+| 8a | Dungeon: Modell und Config (ohne Szenen) | 120 (15 entfallen, Beschluss 14; Tilemap zurückgestellt, 3 Tests nicht portiert) | offen |
+| 8b | Dungeon: Engine und Controller (Gegner, Fähigkeiten, EXP-Orbs, Item-Drops) | 0 (alle Tests neu) | offen |
+| 8c | Dungeon: UI, HUD, Level-Up-Overlay, Ablauf (ohne Tilemap) | 0 (alle Tests neu) | offen |
 | 9 | Effekte und Politur | 64 (Framework wird ersetzt, Tests nur als Wertspezifikation) | offen |
 | 10 | Plattform | – | offen |
 
@@ -461,6 +463,70 @@ Reihenfolge eines Frames in der Referenz (`WarlockBoss.update`, danach `BossGame
 Quellen liegen unter `features/dungeon/`.
 
 **Beschlüsse 14 und 15:** 8a hat 10 statt 11 Testdateien (`direction.ts` entfällt), die Testzahl sinkt um 15 auf 120. 8c ist ohne Tilemap, der Dungeon-Hintergrund ist eine einfarbige Fläche. Die Vorgabe oben ist wörtlich übernommen und nennt noch 11 Testdateien und die Tilemap-Frage.
+
+### Inventar der Referenz (gelesen: `features/dungeon/model`, `config`, `engine`)
+
+**Gegner (3 Archetypen, je einer; IDs 1:1).** Alle haben `id`, `name`, `placeholderColor` (hier nur noch Farbe des Todes-Puffs), `animatedSpriteId`, `sizePx` (nur Schadenszahl-Höhe, die Hitbox steht am Sprite), `hp`, `moveSpeedPx`, `xpReward` und `drops` (je Eintrag `itemId`, `dropChancePercent` 0–100, `quantityMin`/`quantityMax`). Archetyp-Werte:
+
+| ID | Name | Archetyp | HP | Tempo | XP | Drops (Chance, Menge) | Werte des Archetyps |
+|---|---|---|---|---|---|---|---|
+| `skeleton_melee` | Skelett | melee | 10 | 240 | 12 | Kupfererz 50 % (1), Kupferbarren 0 % | `contactDamage` 8, `contactDamageCooldownMs` 800, `meleeVisualEffect` slash 150 ms |
+| `goblin_ranged` | Skelett-Schütze | ranged | 14 | 110 | 18 | Kupfererz 60 % (1–2), Kupferbarren 0 % | `arrowDamage` 6, `arrowSpeedPx` 280, `preferredRangePx` 850, `attackCooldownMs` 3000 |
+| `cultist_mage` | Kultist | mage | 26 | 90 | 24 | Kupfererz 80 % (1–3), Kupferbarren 2 % | `preferredRangePx` 700, Laser: Schaden 4, Dauer 2,5 s, Länge 900, Breite 12, Vorwarnung 500 ms, Abklingzeit 1500 ms, Trefferintervall 400 ms |
+
+Die Sprites (`skeleton-melee/archer`, `ghostfire.config.ts`, je ein Sheet-Satz) haben gemeinsam: Bildgröße, Skalierung, Fußanker, Blickwechsel-Totzone, Walk- und Death-Clip, Leichen (`lingerMs`, `fadeOutMs`, `maxCorpses`, Tiefe), Hitbox (Kreis, Radius, Versatz), Schatten. Dazu je Art: Nahkämpfer = Attack-Clip und Trefferbild; Schütze = Attack-Clip, Pfeil-Freigabebild, Zielzeitpunkt, Pfeil-Sprite (Ausschnitt, Skalierung, Mündung, Hitbox); Magier = Cast-Clip in drei Abschnitten (Windup, Active, Recoil) und Strahl (Bogen, Körper, Bilder je Phase, Vorwarn-Deckkraft, Dicke).
+
+**Fähigkeiten (4; immer aktiv ist nur der Feuerball).**
+
+| ID | Name | Wie | Werte (jeder einzeln konfigurierbar) |
+|---|---|---|---|
+| `fireball` | Feuerball | feuert automatisch auf den nächsten Gegner | `baseDamage` (= Basiswert `attack_damage`), Abklingzeit 500 ms, Reichweite 750, Geschossgeschwindigkeit 700; `behavior` und `aoeRadiusPx` werden nirgends gelesen (siehe `NOTES.md`) |
+| `firewave` | Feuerwelle | Puls rund um die Figur, freischaltbar | Schaden 1,0 mal Basiswert, Abklingzeit 4000 ms, Radius 220, Farbe, Ringdicke, Ausblendzeit |
+| `flameCloak` | Flammenmantel | Dauer-Aura, freischaltbar | Schaden je Tick 0,35 mal Basiswert, Tick 500 ms, Radius 200, Farbe, Deckkraft, Tiefe |
+| `meteorShower` | Meteorschauer | vorgewarnte Flächenschläge, freischaltbar | Schaden 1,5 mal Basiswert, Spawn-Intervall 2500 ms, Warnzeit 1500 ms, Aktivzeit 200 ms, Radius 120, 2 Schläge je Spawn, höchstens 12 gleichzeitig, Spawn-Radius 1000, höchste Überlappung 0,25, Farben |
+
+Alle Schäden skalieren mit `attack_damage / Basiswert`, Krit, Lebensraub und Abklingzeit kommen aus den Endwerten (Regel 9).
+
+**Upgrade-Arten (12 Effekt-Arten in 14 Optionen).** Jede Option hat `id`, Name, Beschreibung, wem sie gilt (`any` oder eine Fähigkeit), optional `maxPicksPerRun` und optional `requiresUpgradeId`.
+
+| Effekt-Art | Werte | Optionen |
+|---|---|---|
+| `additionalProjectiles` | `count`, `angleOffsetDeg`, `damageMultiplier` | Doppelschuss (2, 30°, 1,0; max. 1) |
+| `cooldownReduction` | `percent` (multiplikativ) | Schnellere Zauber (5 %) |
+| `damageBonus` | `percent` (additiv) | Verstärkter Feuerball (5 %) |
+| `flatDamageBonus` | `amount` (auf den Grundschaden) | Grundschaden erhöhen (0,5; max. 2) |
+| `directionalRing` | `tierAnglesDeg` (Stufen), `damageMultiplier` | Feuerring (vier Stufen 45°, 90°, 135°, 180°; max. 4) |
+| `piercing` | `additionalHits` | Durchschlag (1; max. 3) |
+| `explosionOnImpact` | `radiusPx`, `damageMultiplier` | Explosionsradius (80, 0,6; max. 1) |
+| `unlockAbility` | `abilityId` (Feuerwelle, Flammenmantel, Meteorschauer) | drei „freischalten“-Optionen (je max. 1) |
+| `flameCloakRadiusBoost` | `percent` | Flammenmantel: größerer Radius (15 %; erst nach „Flammenmantel freischalten“) |
+| `meteorShowerExtraStrikes` | `count` | Meteorschwarm (2; max. 3; erst nach „Meteorschauer freischalten“) |
+| `meteorShowerRadiusBoost` | `percent` | Meteorschauer: größerer Radius (20 %; max. 5; nach „Meteorschauer freischalten“) |
+| `meteorShowerDamageBoost` | `percent` | Meteorschauer: mehr Schaden (20 %; max. 5; nach „Meteorschauer freischalten“) |
+
+**Dungeon-Config (`dungeon.config.ts`).** Welt 3000×1688, Startpunkt (1500, 844); Figur: Hitbox 24, Regeneration an; Abstand zum Rand beim Spawnen 80; höchstens 150 Gegner; Gegner schieben sich auseinander (an); 10 Wellen à 30 s (Einträge je Welle: Gegner-ID, Anzahl, Intervall, optional `maxAlive`); Ende `defeatAllEnemies` ab 300 s (die Referenz kennt noch `survivalTimer` und `playerDeath`, die Config nutzt sie nicht); Leveling: 20 XP-Stufen, 3 Auswahlen je Level-up, Pause an; Zielwahl: Abklingzeit läuft ohne Ziel weiter; Beute: EXP-Orb (Bild, Skalierung, Ersatzkreis, Aufnahmeradius 40), Item-Drop (Skalierung 1,5, Aufnahmeradius 40, Ersatzkreis); Debug: Hitboxen aus. Dazu `backgroundColor` 0x3a3a3a (aus `dungeon-tilemap.config.ts`, Beschluss 15). `dungeon-dev.config.ts`: `disabledAbilityIds` und `startingXp`, beides leer.
+
+**Reine Entscheidungen (`model/`).** Effektive Fähigkeits-Werte (Upgrades auf eine Fähigkeit), Werte von Feuerwelle, Flammenmantel und Meteorschauer, Meteor-Zustand (Warnung → aktiv → weg) und Meteor-Platzierung, aktuelle Wellennummer, Zielwahl (nächstes Ziel, Ziele im Radius), Level-up-Auswahl (mit `maxPicksPerRun`, `requiresUpgradeId`, Dev-Filter), Gegner-Drops. `model/direction.ts` entfällt (Beschluss 14).
+
+### Wiederverwendung aus dem Boss-Kampf (nichts doppelt anlegen)
+
+| Baustein | Einsatz im Dungeon | Wann |
+|---|---|---|
+| `Cooldown.calculate_cooldown_ms`, `AbilityCooldown` | Abklingzeit jeder Fähigkeit und des Flammenmantel-Ticks; die Formel steht dort einmal | 8a (Formel), 8b (Zustand) |
+| `HazardZone` (`WARNING` → `ACTIVE` → weg, `tick_all`, Treffer „höchstens einmal“) | **ist** der Meteor-Zustand (`meteorStrike.ts`): kein eigenes `MeteorStrike`; das Feld `has_hit_player` heißt dazu `has_hit` (eigener Commit) | 8a |
+| `CircleHitbox` | Gegner-Kreise, bestehende Meteore in der Platzierung, Pfeile, Laser-Treffer | 8a, 8b |
+| `DamageRoll`, `FireballDamage.resolve_damage`, `FireballCombatStats` | Krit-Wurf aller Fähigkeiten (die Referenz ruft in allen vier Controllern `rollFireballDamage`); die Werte kommen aus `EffectiveAbilityStats` | 8b |
+| `FireballFlight`, `FireballProjectile`, `FireballImpact`, `FireballSpriteConfig` | Flug, Trefferprüfung und Aussehen des Feuerballs; Durchschlag und Explosion kommen in 8b als Erweiterung dazu, nicht als zweiter Feuerball | 8b |
+| `PlayerCharacter`, `PlayerMovement`, `PlayerBody`, `PlayerVitals`, `WizardSpriteConfig`, `PlayerCombatConfig` | die Spielfigur (Laufen, Tod, Leben, Unverwundbarkeit); die Config nennt schon „Boss-Kampf und Dungeon“ | 8b |
+| `DamageNumber`, `DamageNumberKind`, `DamageNumberStyle`, `DamageNumberConfig` | Schadenszahlen; `DamageNumberKind` bekommt die Arten des Dungeons (`normal`, `crit`, `player`, `heal`), wie dort angekündigt | 8b |
+| `EntityHealthBar`, `HealthBarConfig` | Lebensleisten der Gegner und der Figur | 8b |
+| `SpriteClipDef`, `SpriteSheetMath`, `SpriteFramesBuilder` | Clips der Gegner (Sheet, 1-basierte Bildnummern, fps, Schleife) und der Cast-Abschnitte des Magiers | 8a (Config), 8b |
+| `FrameDelta.cap_ms`, `GameConfig.max_frame_delta_ms`, `RandomBetween` | Deckel für `delta`, Zufallswerte zwischen Grenzen | 8b |
+| `BossEncounter` (Ablauf als Zustand der Domain), `BossResultScreen`, `BossLootCard`, `FullscreenFeature` mit `restart_requested`/`exit_requested` | Muster für den Lauf-Zustand und den Ergebnis-Bildschirm | 8c |
+| `InputActionText`, `LabeledProgressBar`, `ItemIcon`, `ItemIconConfig` | Hinweistext, Balken im HUD, Bilder der gedroppten Items | 8c, 8b |
+| `GameState.collect_dungeon_loot`, `DungeonLoot`, `record_combat_totals` | Buchung am Ende des Laufs (gibt es seit Phase 4a/5a) | 8c |
+
+Nicht wiederverwendet, weil die Spielfigur im Dungeon nicht zielt: `Aim`, `AimCursor`, `CursorAdapter`, `Blink` (kein Blink im Dungeon). Die Zielwahl des Dungeons ist „nächster Gegner“ und neu.
 
 ### 8a – Modell und Config (120 Tests)
 
