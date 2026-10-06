@@ -1,0 +1,92 @@
+@abstract class_name DungeonEnemy
+extends RefCounted
+## Ein lebender Gegner im Dungeon-Lauf (`EnemyInstance` in EnemyController.ts in TheIdle): Position
+## (die Mitte der Hitbox), Leben, Blickrichtung und sein Angriff. Je Archetyp eine Unterklasse
+## (`MeleeDungeonEnemy`, `RangedDungeonEnemy`, `MageDungeonEnemy`, Regel 4), die Bewegung und
+## Angriff aus den Bausteinen `EnemySteering`, `MeleeAttack`, `RangedAttack` und `MageLaser`
+## zusammensetzt; der Lauf fragt nie nach der Art. Die Szene liest den Zustand und zeichnet ihn nur.
+##
+## Schaden und Tod (M11, `applyDamage`): Das Leben sinkt; bei 0 oder darunter "stirbt der Gegner
+## gleich" (`pendingDeath`): Er ist kein Ziel mehr, nimmt keinen Schaden mehr und wird zu Beginn des
+## nächsten Schritts entfernt (`EnemyHorde`). Zustand eines Laufs, nie im Spielstand.
+
+## Eindeutige Nummer im Lauf (die Szene ordnet Gegner und Bild damit zu).
+var id: int
+## Die Mitte der Hitbox in Welt-Einheiten.
+var position: Vector2
+## Das aktuelle Leben; 0 oder weniger = stirbt gleich.
+var hp: float
+var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
+## Hat er sich im letzten Schritt bewegt? (Ohne Bewegung zeigt Walk Bild 1.)
+var is_moving: bool = false
+## War er schon einmal ganz in der Welt? Ab dann wird er in ihr gehalten (M4).
+var has_entered_world: bool = false
+
+## Die Config dieses Gegners.
+@abstract func get_def() -> EnemyDef
+
+## Ein Schritt des Angriffs (das gedeckelte Delta in Millisekunden) gegen die Figur.
+@abstract func attack(delta_ms: float, player_hitbox: CircleHitbox) -> EnemyAttackResult
+
+## Das Bild (0-basiert, Position im laufenden Clip), das die Szene zeigt.
+@abstract func get_frame_index() -> int
+
+## Der Schritt ohne das Halten in der Welt: die neue Position (oder die alte, wenn er steht).
+@abstract func _step(delta_ms: float, player_position: Vector2, hysteresis: float) -> Vector2
+
+
+## Der Trefferkreis (`hitRadiusPx`).
+func get_hitbox() -> CircleHitbox:
+	return EnemyBody.get_hitbox(position, get_def().get_sprite())
+
+
+## Stirbt er gleich (0 Leben oder weniger)?
+func is_dying() -> bool:
+	return hp <= 0.0
+
+
+## Schaden am Gegner. Gibt `false` zurück, wenn er schon stirbt (dann zählt der Treffer nicht).
+func take_damage(amount: float) -> bool:
+	if is_dying():
+		return false
+	hp -= amount
+	return true
+
+
+## Steht er beim Auseinanderschieben fest (der Magier während Vorwarnung und Strahl)?
+func is_fixed() -> bool:
+	return false
+
+
+## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten, Bewegung und
+## Blickrichtung nachführen.
+func move(
+	delta_ms: float, player_position: Vector2, world_size: Vector2, hysteresis: float
+) -> void:
+	var previous_position := position
+	position = _step(delta_ms, player_position, hysteresis)
+	contain(world_size)
+	is_moving = previous_position.distance_to(position) > 0.001
+	facing = _resolve_facing(player_position.x - position.x)
+
+
+## Hält ihn in der Welt, sobald er einmal ganz drin war (M4); auch nach dem Auseinanderschieben.
+func contain(world_size: Vector2) -> void:
+	var radius := get_hitbox().radius
+	if EnemySteering.is_inside_world(position, radius, world_size):
+		has_entered_world = true
+	position = EnemySteering.contain(position, radius, world_size, has_entered_world)
+
+
+## Die Blickrichtung zur Figur mit der Totzone der Sprite-Config (M6).
+func _resolve_facing(player_dx: float) -> PlayerMovement.Facing:
+	return PlayerMovement.resolve_facing_toward_aim(
+		player_dx, facing, get_def().get_sprite().facing_deadzone_px
+	)
+
+
+## Gemeinsamer Anfang von `create`: Nummer, Position, volles Leben.
+func _init_common(enemy_id: int, spawn_position: Vector2, enemy_def: EnemyDef) -> void:
+	id = enemy_id
+	position = spawn_position
+	hp = enemy_def.hp
