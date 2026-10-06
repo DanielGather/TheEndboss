@@ -28,6 +28,12 @@ extends Resource
 @export var ring_thickness_px: float = 6.0
 ## Dauer des Ausblendens in Millisekunden. Referenzwert (fadeDurationMs): 500.
 @export var fade_duration_ms: int = 500
+## Deckkraft des Rings beim Erscheinen, 0 bis 1. In der Referenz fest im Code (`alpha` des Strichs
+## in FirewaveController.spawnRing): 0,8.
+@export_range(0.0, 1.0, 0.01) var ring_alpha: float = 0.8
+## Um wie viel der Ring beim Ausblenden wächst (0,15 = am Ende 15 % größer, Strich mitgewachsen). In
+## der Referenz fest im Code (`1 + progress * 0.15` in advanceRings): 0,15.
+@export var ring_growth: float = 0.15
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -41,6 +47,8 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("ring_thickness_px", ring_thickness_px)
 	)
+	problems.append_array(ConfigChecks.find_range_problems("ring_alpha", ring_alpha, 0.0, 1.0))
+	problems.append_array(ConfigChecks.find_non_negative_problems("ring_growth", ring_growth))
 	if fade_duration_ms < 0:
 		problems.append("fade_duration_ms muss mindestens 0 sein (ist %d)." % fade_duration_ms)
 	return problems

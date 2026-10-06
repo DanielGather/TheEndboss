@@ -1,0 +1,19 @@
+class_name AreaPulse
+extends RefCounted
+## Ein Puls einer Fläche um die Figur (Feuerwelle, Tick des Flammenmantels): wo, wie groß und wen er
+## trifft. Die Szene zeigt ihn (Ring der Feuerwelle), die Welt wendet die Treffer an. Nach `create`
+## nie verändert.
+
+var center: Vector2
+var radius: float
+var hits: Array[AbilityHit]
+
+
+static func create(
+	pulse_center: Vector2, pulse_radius: float, pulse_hits: Array[AbilityHit]
+) -> AreaPulse:
+	var pulse := AreaPulse.new()
+	pulse.center = pulse_center
+	pulse.radius = pulse_radius
+	pulse.hits = pulse_hits
+	return pulse

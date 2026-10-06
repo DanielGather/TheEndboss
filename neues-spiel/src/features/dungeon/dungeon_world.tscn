@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/dungeon_fireball.tscn" id="8_fireball"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/level_up_placeholder.tscn" id="9_level_up"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firewave_view.tscn" id="10_firewave"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -41,6 +42,10 @@ unique_name_in_owner = true
 
 [node name="Player" parent="World" instance=ExtResource("6_player")]
 unique_name_in_owner = true
+
+[node name="Firewave" parent="World" instance=ExtResource("10_firewave")]
+unique_name_in_owner = true
+z_index = 2900
 
 [node name="Fireball" parent="World" instance=ExtResource("8_fireball")]
 unique_name_in_owner = true

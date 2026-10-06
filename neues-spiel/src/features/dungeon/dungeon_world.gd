@@ -61,6 +61,8 @@ var _schedule: SpawnSchedule = null
 var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
+## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
+var _firewave: AreaPulseAbility = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
@@ -75,6 +77,7 @@ var _is_finished: bool = false
 @onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
 @onready var _enemies: DungeonEnemies = %Enemies
 @onready var _fireball: DungeonFireball = %Fireball
+@onready var _firewave_view: FirewaveView = %Firewave
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
 
@@ -153,6 +156,7 @@ func choose_upgrade(option_id: String) -> void:
 		return
 	_offered_choices = []
 	_run.get_leveling().choose_upgrade(option_id)
+	_unlock_chosen_abilities()
 	_level_up_placeholder.hide_choices()
 	_set_paused(false)
 	if not _offer_next_level_up():
@@ -199,6 +203,14 @@ func get_fireball() -> DungeonFireball:
 	return _fireball
 
 
+## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
+func is_ability_unlocked(ability_id: DungeonAbility.Id) -> bool:
+	match ability_id:
+		DungeonAbility.Id.FIREWAVE:
+			return _firewave != null
+	return ability_id == DungeonAbility.BASE_ABILITY
+
+
 func get_enemy_views() -> DungeonEnemies:
 	return _enemies
 
@@ -236,6 +248,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	if _run.is_running():
 		_fire_fireball(delta_ms)
 		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
+		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_run.check_end(_horde.get_alive_count())
 	_update_views()
 
@@ -327,6 +340,35 @@ func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_poin
 	var muzzle := _player.get_muzzle_position()
 	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
 	_fireball.launch_volley(FireballVolley.launch(stats, angle, muzzle, _rng))
+
+
+## Legt die Fähigkeiten an, die ein gewähltes Upgrade freischaltet (`unlockAbility`), jede einmal.
+func _unlock_chosen_abilities() -> void:
+	var tally := AbilityEffectTally.from_effects(_applicable_effects(DungeonAbility.BASE_ABILITY))
+	if tally.unlocked_abilities.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
+		_firewave = AreaPulseAbility.new()
+
+
+## Die freigeschalteten Fähigkeiten (`updateUnlockedAbilities`): je ihr Takt, ihre Treffer durch
+## dieselbe Anwendung wie beim Feuerball. `enemies` sind die Ziele nach den Treffern des Feuerballs.
+func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
+	_firewave_view.advance(delta_ms)
+	if _firewave != null:
+		var stats := FirewaveStats.compute(_content.abilities.firewave, _ability_character_stats)
+		var pulse := _firewave.advance(
+			delta_ms,
+			stats.cooldown_ms,
+			_player.position,
+			stats.radius_px,
+			enemies,
+			FireballCombatStats.create(
+				stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
+			),
+			_rng
+		)
+		if pulse != null:
+			_firewave_view.show_pulse(pulse)
+			_apply_hits(pulse.hits)
 
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.

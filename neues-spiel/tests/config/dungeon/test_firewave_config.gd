@@ -36,6 +36,9 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.color, Color8(0xff, 0x6a, 0x00))
 	assert_eq(config.ring_thickness_px, 6.0)
 	assert_eq(config.fade_duration_ms, 500)
+	# Im Code von FirewaveController.ts: alpha 0.8, Wachstum 0.15.
+	assert_almost_eq(config.ring_alpha, 0.8, 0.0001)
+	assert_almost_eq(config.ring_growth, 0.15, 0.0001)
 
 
 func test_the_config_has_no_fixed_damage_value() -> void:
@@ -76,3 +79,17 @@ func test_a_negative_fade_duration_is_rejected_but_zero_is_valid() -> void:
 
 	config.fade_duration_ms = -1
 	assert_string_contains(_problems_of(config), "fade_duration_ms")
+
+
+func test_a_ring_alpha_outside_zero_to_one_or_a_negative_growth_is_rejected() -> void:
+	for invalid_alpha: float in [-0.1, 1.1, NAN]:
+		var config := FirewaveConfig.new()
+		config.ring_alpha = invalid_alpha
+		assert_string_contains(_problems_of(config), "ring_alpha", "%s" % invalid_alpha)
+	for invalid_growth: float in [-0.1, NAN, INF]:
+		var config := FirewaveConfig.new()
+		config.ring_growth = invalid_growth
+		assert_string_contains(_problems_of(config), "ring_growth", "%s" % invalid_growth)
+	var still := FirewaveConfig.new()
+	still.ring_growth = 0.0
+	assert_eq(still.validate(), [] as Array[String])
