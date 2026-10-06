@@ -162,3 +162,22 @@ func test_only_the_unlock_effect_unlocks_something() -> void:
 	assert_true(unlock.unlocks(DungeonAbility.Id.FLAME_CLOAK))
 	assert_false(unlock.unlocks(DungeonAbility.Id.FIREWAVE))
 	assert_false(piercing.unlocks(DungeonAbility.Id.FLAME_CLOAK))
+
+
+func test_a_ring_tier_with_several_invalid_angles_is_reported_once() -> void:
+	var tiers: Array[PackedFloat64Array] = [PackedFloat64Array([NAN, INF, -INF])]
+
+	var problems := _build_ring(tiers, 1.0).validate()
+
+	assert_eq(problems.size(), 1, "%s" % [problems])
+
+
+func test_an_unlock_effect_without_an_ability_unlocks_nothing() -> void:
+	var effect := UnlockAbilityEffect.new()
+	var tally := AbilityEffectTally.new()
+
+	effect.accumulate_into(tally)
+
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		assert_false(effect.unlocks(ability_id), DungeonAbility.get_key_name(ability_id))
+	assert_eq(tally.unlocked_abilities.size(), 0)
