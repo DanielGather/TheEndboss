@@ -49,6 +49,13 @@ extends Resource
 @export var warning_color: Color = Color8(0xff, 0xaa, 0x00)
 ## Farbe des Einschlags. Referenzwert (activeColor): 0xff2200.
 @export var active_color: Color = Color8(0xff, 0x22, 0x00)
+## Strichbreite des Warnrings in Einheiten (größer als 0). In der Referenz fest im Code
+## (`width: 3` in MeteorShowerController.syncVisuals): 3.
+@export var warning_line_width_px: float = 3.0
+## Deckkraft des Warnrings, 0 bis 1. Im Code der Referenz: 0,7.
+@export_range(0.0, 1.0, 0.01) var warning_alpha: float = 0.7
+## Deckkraft der Einschlagsfläche, 0 bis 1. Im Code der Referenz: 0,55.
+@export_range(0.0, 1.0, 0.01) var active_alpha: float = 0.55
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -88,4 +95,11 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("max_overlap_fraction", max_overlap_fraction, 0.0, 1.0)
 	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("warning_line_width_px", warning_line_width_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("warning_alpha", warning_alpha, 0.0, 1.0)
+	)
+	problems.append_array(ConfigChecks.find_range_problems("active_alpha", active_alpha, 0.0, 1.0))
 	return problems

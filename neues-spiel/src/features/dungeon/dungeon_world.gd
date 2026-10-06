@@ -64,6 +64,7 @@ var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _firewave: AreaPulseAbility = null
 var _flame_cloak: AreaPulseAbility = null
+var _meteor_shower: MeteorShowerAbility = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
@@ -80,6 +81,7 @@ var _is_finished: bool = false
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _firewave_view: FirewaveView = %Firewave
 @onready var _flame_cloak_view: FlameCloakView = %FlameCloak
+@onready var _meteor_shower_view: MeteorShowerView = %MeteorShower
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _level_up_placeholder: LevelUpPlaceholder = %LevelUpPlaceholder
 
@@ -212,6 +214,8 @@ func is_ability_unlocked(ability_id: DungeonAbility.Id) -> bool:
 			return _firewave != null
 		DungeonAbility.Id.FLAME_CLOAK:
 			return _flame_cloak != null
+		DungeonAbility.Id.METEOR_SHOWER:
+			return _meteor_shower != null
 	return ability_id == DungeonAbility.BASE_ABILITY
 
 
@@ -353,6 +357,8 @@ func _unlock_chosen_abilities() -> void:
 		_firewave = AreaPulseAbility.new()
 	if tally.unlocked_abilities.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
 		_flame_cloak = AreaPulseAbility.new()
+	if tally.unlocked_abilities.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower == null:
+		_meteor_shower = MeteorShowerAbility.new()
 
 
 ## Die freigeschalteten Fähigkeiten (`updateUnlockedAbilities`): je ihr Takt, ihre Treffer durch
@@ -377,6 +383,24 @@ func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate
 			_apply_hits(pulse.hits)
 	if _flame_cloak != null:
 		_advance_flame_cloak(delta_ms, enemies)
+	if _meteor_shower != null:
+		_advance_meteor_shower(delta_ms, enemies)
+
+
+## Der Meteorschauer: Schwünge in Spielernähe mit den Werten der Upgrades ("Meteorschwarm",
+## "größerer Radius", "mehr Schaden"), Schaden am Basiswert von `attack_damage` (Regel 9).
+func _advance_meteor_shower(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
+	var meteor_config := _content.abilities.meteor_shower
+	var stats := MeteorShowerStats.compute(
+		meteor_config,
+		_ability_character_stats,
+		_applicable_effects(DungeonAbility.Id.METEOR_SHOWER)
+	)
+	var hits := _meteor_shower.advance(
+		delta_ms, stats, meteor_config, _player.position, _config.world_size, enemies, _rng
+	)
+	_meteor_shower_view.show_zones(_meteor_shower.get_zones())
+	_apply_hits(hits)
 
 
 ## Der Flammenmantel: passive Aura, tickt unabhängig vom Feuerball; ihr Radius wächst mit

@@ -45,6 +45,10 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.max_overlap_fraction, 0.25)
 	assert_eq(config.warning_color, Color8(0xff, 0xaa, 0x00))
 	assert_eq(config.active_color, Color8(0xff, 0x22, 0x00))
+	# Im Code von MeteorShowerController.ts: Warnring width 3, alpha 0.7; Einschlag alpha 0.55.
+	assert_eq(config.warning_line_width_px, 3.0)
+	assert_almost_eq(config.warning_alpha, 0.7, 0.0001)
+	assert_almost_eq(config.active_alpha, 0.55, 0.0001)
 
 
 func test_the_config_has_no_fixed_damage_value() -> void:
@@ -117,3 +121,14 @@ func test_the_overlap_fraction_must_lie_between_zero_and_one() -> void:
 		var config := MeteorShowerConfig.new()
 		config.max_overlap_fraction = valid_fraction
 		assert_eq(config.validate(), [] as Array[String], "%s" % valid_fraction)
+
+
+func test_the_drawing_values_are_checked() -> void:
+	var thin := MeteorShowerConfig.new()
+	thin.warning_line_width_px = 0.0
+	assert_string_contains(" ".join(thin.validate()), "warning_line_width_px")
+	for property_name: String in ["warning_alpha", "active_alpha"]:
+		for invalid_alpha: float in [-0.1, 1.1, NAN]:
+			var config := MeteorShowerConfig.new()
+			config.set(property_name, invalid_alpha)
+			assert_string_contains(" ".join(config.validate()), property_name)

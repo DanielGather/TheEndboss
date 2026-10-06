@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bv8x5jgo07i2r"]
+
+[ext_resource type="Script" path="res://src/features/dungeon/abilities/meteor_shower_view.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/meteor_shower_config.tres" id="2_config"]
+
+[node name="MeteorShowerView" type="Node2D"]
+script = ExtResource("1_script")
+config = ExtResource("2_config")

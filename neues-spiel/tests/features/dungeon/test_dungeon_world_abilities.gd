@@ -134,3 +134,23 @@ func test_the_aura_follows_the_player_with_the_radius_of_the_upgrades() -> void:
 	world.run_frame(FRAME_S)
 
 	assert_almost_eq(view.get_radius(), 230.0, 0.001, "plus 15 %")
+
+
+func test_the_meteor_shower_drops_meteors_that_strike_after_their_warning() -> void:
+	var world := build_world()
+	unlock(world, "unlock_meteor_shower")
+	world.run_frame(FRAME_S)
+	var view := world.get_node("%MeteorShower") as MeteorShowerView
+	assert_true(world.is_ability_unlocked(DungeonAbility.Id.METEOR_SHOWER))
+	assert_eq(view.get_zone_count(), 2, "2 je Spawn")
+	# Ein Gegner mit viel Leben wird jeden Frame auf den ersten Meteor gestellt.
+	var target := spawn_enemy(world, "skeleton_melee", view.get_zones()[0].position)
+	target.hp = 1000000.0
+
+	for frame in 100:
+		target.position = view.get_zones()[0].position
+		world.run_frame(FRAME_S)
+		if target.hp < 1000000.0:
+			break
+
+	assert_lt(target.hp, 1000000.0, "der Einschlag trifft")
