@@ -90,6 +90,23 @@ enum NoTargetCooldown {
 ## umschaltbar über die Action `debug_toggle`, nur im Debug-Build. Referenzwert
 ## (debug.showHitboxes): aus.
 @export var debug_show_hitboxes: bool = false
+## Farbe des Hitbox-Kreises der Gegner und ihrer Pfeile. In der Referenz eine Konstante im Code
+## (DEBUG_HITBOX_COLOR in EnemyController.ts): 0x00ff00 mit Deckkraft 0,9.
+@export var debug_hitbox_color: Color = Color(0.0, 1.0, 0.0, 0.9)
+## Farbe des Ankers (Fußmitte, beim Magier Schädelmitte). Referenz (DEBUG_ANCHOR_COLOR): 0xff0000
+## mit Deckkraft 0,9.
+@export var debug_anchor_color: Color = Color(1.0, 0.0, 0.0, 0.9)
+## Farbe der Mündung des Schützen und des Strahls. Referenz (DEBUG_MUZZLE_COLOR): 0xffff00 mit
+## Deckkraft 0,9.
+@export var debug_muzzle_color: Color = Color(1.0, 1.0, 0.0, 0.9)
+## Farbe der Schadenszone des Laser-Strahls (Umriss). Referenz (DEBUG_LASER_ZONE_COLOR): 0xff00ff.
+@export var debug_laser_zone_color: Color = Color(1.0, 0.0, 1.0, 1.0)
+## Deckkraft der Füllung der Schadenszone während der Vorwarnung, 0 bis 1. Referenzwert: 0,12.
+@export_range(0.0, 1.0, 0.01) var debug_laser_zone_telegraph_alpha: float = 0.12
+## Deckkraft der Füllung der Schadenszone, solange der Strahl trifft, 0 bis 1. Referenzwert: 0,35.
+@export_range(0.0, 1.0, 0.01) var debug_laser_zone_active_alpha: float = 0.35
+## Linienbreite der Debug-Kreise in Einheiten (größer als 0). Referenzwert (`width`): 2.
+@export var debug_line_width_px: float = 2.0
 
 
 ## Die EXP bis zum nächsten Level für den Spieler auf diesem Level (`currentLevelXpThreshold` in
@@ -109,6 +126,7 @@ func validate() -> Array[String]:
 	problems.append_array(_find_wave_problems())
 	problems.append_array(_find_leveling_problems())
 	problems.append_array(_find_loot_problems())
+	problems.append_array(_find_debug_problems())
 	return problems
 
 
@@ -233,4 +251,22 @@ func _find_loot_problems() -> Array[String]:
 	else:
 		for drop_problem in item_drop.validate():
 			problems.append("item_drop: %s" % drop_problem)
+	return problems
+
+
+func _find_debug_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"debug_laser_zone_telegraph_alpha", debug_laser_zone_telegraph_alpha, 0.0, 1.0
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"debug_laser_zone_active_alpha", debug_laser_zone_active_alpha, 0.0, 1.0
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("debug_line_width_px", debug_line_width_px)
+	)
 	return problems
