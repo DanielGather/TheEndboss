@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b3s4puf04vgh5" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
 [ext_resource type="PackedScene" uid="uid://c5ma6537b2ap6" path="res://src/features/character/character_screen.tscn" id="5_char"]
 [ext_resource type="PackedScene" uid="uid://kjmeyr0grt7" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_select_panel.tscn" id="7_boss_select"]
+[ext_resource type="PackedScene" uid="uid://d4g88fskti5xb" path="res://src/features/boss_arena/boss_select_panel.tscn" id="7_boss_select"]
 [ext_resource type="PackedScene" uid="uid://cvat7u8gwwxsb" path="res://src/features/dungeon/dungeon_world.tscn" id="8_dungeon"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]

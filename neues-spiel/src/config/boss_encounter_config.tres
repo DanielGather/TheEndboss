@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BossEncounterConfig" format=3 uid="uid://cckjou2usleth"]
 
-[ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="1_4o1e6"]
+[ext_resource type="Script" uid="uid://dx4wffh7nmwc1" path="res://src/config/boss_encounter_config.gd" id="1_4o1e6"]
 
 [resource]
 script = ExtResource("1_4o1e6")

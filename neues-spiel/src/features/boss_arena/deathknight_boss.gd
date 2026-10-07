@@ -16,12 +16,16 @@ var _has_announced_defeat: bool = false
 @onready var _body: DeathknightBody = %Body
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _shield_bar: EntityHealthBar = %ShieldBar
+@onready var _cast_bar: EntityHealthBar = %CastBar
+@onready var _telegraph: AreaTelegraph = %AreaTelegraph
 
 
 func _ready() -> void:
 	_body.setup(config)
 	_health_bar.setup(config.health_bar)
 	_shield_bar.setup(config.shield_bar)
+	_cast_bar.setup(config.cast_bar)
+	_telegraph.setup(config.telegraph_color)
 
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben auf dieser Position (Mitte des Körpers).
@@ -34,15 +38,17 @@ func has_begun() -> bool:
 	return _state != null
 
 
-## Ein Frame: Der Deathknight hat noch keine Fähigkeiten und bewegt sich nicht, es gibt keinen
-## Schaden an der Figur; nur die Zeit für die Erneuerung des Schilds läuft. Ein Boss, der nicht
-## begonnen hat oder besiegt ist, tut nichts.
-func advance(delta_ms: float, _player: CircleHitbox, _arena_size: Vector2) -> float:
+## Ein Frame: Der Deathknight bewegt sich nicht. Die Zeit läuft für die Erneuerung des Schilds und
+## für den Flächenzauber; die Arena färbt sich mit dem Zauber ein (`arena_size` ist die Fläche).
+## Gibt den Schaden an der Figur zurück: tödlich, wenn der Zauber in diesem Frame fertig wird, sonst
+## 0. Ein Boss, der nicht begonnen hat oder besiegt ist, tut nichts.
+func advance(delta_ms: float, _player: CircleHitbox, arena_size: Vector2) -> float:
 	if _state == null or _state.is_defeated():
 		return 0.0
-	_state.advance(delta_ms)
+	var damage_to_player := _state.advance(delta_ms)
 	_sync_bars()
-	return 0.0
+	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
+	return damage_to_player
 
 
 ## Schaden am Boss (der Feuerball der Spielfigur, Regel 9): Er trifft erst das Schild, der Rest das
@@ -82,6 +88,11 @@ func get_max_hp() -> float:
 	return _state.get_max_hp()
 
 
+## Der Flächenzauber (nur lesen).
+func get_area_cast() -> AreaCast:
+	return _state.get_area_cast()
+
+
 ## Das Schild als Bruchteil des größten (0 bis 1; ohne Schild 0).
 func get_shield_fraction() -> float:
 	return _state.get_shield().get_fraction()
@@ -112,11 +123,13 @@ func _sync_body_and_bar() -> void:
 	_body.position = _state.get_position()
 	_health_bar.position = _state.get_position()
 	_shield_bar.position = _state.get_position()
+	_cast_bar.position = _state.get_position()
 	_sync_bars()
 
 
-## Die Leisten zeigen Leben und Schild; die Schildleiste steht nur da, wenn der Boss ein Schild hat
-## (und, je nach Config, solange es nicht zerstört ist).
+## Die Leisten zeigen Leben, Schild und Zauber; die Schildleiste steht nur da, wenn der Boss ein
+## Schild hat (und, je nach Config, solange es nicht zerstört ist), die Zauberleiste, solange ein
+## Zauber läuft oder fertig ist.
 func _sync_bars() -> void:
 	_health_bar.show_fraction(_state.get_hp_fraction())
 	var shield := _state.get_shield()
@@ -126,6 +139,9 @@ func _sync_bars() -> void:
 		and shield.has_shield()
 		and not (config.hides_shield_bar_when_broken and shield.is_broken())
 	)
+	var area_cast := _state.get_area_cast()
+	_cast_bar.show_fraction(area_cast.get_progress())
+	_cast_bar.visible = not _has_announced_defeat and area_cast.get_state() != AreaCast.State.IDLE
 
 
 func _announce_defeat() -> void:
@@ -133,4 +149,6 @@ func _announce_defeat() -> void:
 	_body.visible = false
 	_health_bar.visible = false
 	_shield_bar.visible = false
+	_cast_bar.visible = false
+	_telegraph.visible = false
 	defeated.emit()
