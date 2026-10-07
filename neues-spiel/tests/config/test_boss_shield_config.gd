@@ -28,20 +28,23 @@ func test_all_boss_shield_config_files_are_valid() -> void:
 	assert_eq(deathknight.shield.validate(), [] as Array[String])
 
 
-func test_the_shield_of_the_deathknight_starts_with_50_and_has_no_renewal_yet() -> void:
+func test_the_shield_of_the_deathknight_starts_with_50_and_returns_at_50_and_25_percent() -> void:
+	# Die Phasen des Flächenzaubers: zu Beginn (Schild voll) und bei jeder Erneuerung des Schilds.
 	var shield := (load(DEATHKNIGHT_CONFIG_PATH) as DeathknightConfig).shield
 
 	assert_eq(shield.max_shield, 50.0)
 	assert_eq(shield.start_shield, 50.0)
 	assert_true(shield.overflow_to_life)
-	assert_eq(shield.regen_mode, BossShieldConfig.RegenMode.NONE)
+	assert_eq(shield.regen_mode, BossShieldConfig.RegenMode.AT_HP_PERCENT)
+	assert_eq(shield.regen_hp_percent_thresholds, [50.0, 25.0] as Array[float])
+	assert_eq(shield.regen_restore_fraction, 1.0)
 
 
 func test_both_renewals_are_prepared_with_values_of_their_own() -> void:
 	var config := BossShieldConfig.new()
 
 	assert_eq(config.regen_delay_ms, 10000.0, "nach Zeit")
-	assert_eq(config.regen_hp_percent_thresholds, [50.0] as Array[float], "beim Leben")
+	assert_false(config.regen_hp_percent_thresholds.is_empty(), "beim Leben")
 	assert_eq(config.regen_restore_fraction, 1.0)
 	assert_eq(config.validate(), [] as Array[String])
 

@@ -30,7 +30,7 @@ enum RegenMode {
 
 @export_group("Erneuerung")
 ## Wie das Schild wiederkommt: gar nicht, nach fester Zeit oder bei einem Anteil am Leben.
-@export var regen_mode: RegenMode = RegenMode.NONE
+@export var regen_mode: RegenMode = RegenMode.AT_HP_PERCENT
 ## Wie viel vom größten Schild eine Erneuerung zurückgibt (1 = ganz voll), nie über `max_shield`.
 @export var regen_restore_fraction: float = 1.0
 
@@ -42,7 +42,7 @@ enum RegenMode {
 @export_group("Erneuerung beim Leben")
 ## Nur bei `AT_HP_PERCENT`: Anteile am vollen Leben in Prozent (0 bis 100), bei denen das Schild
 ## wiederkommt, sobald das Leben darauf oder darunter fällt. Jede Schwelle wirkt einmal je Kampf.
-@export var regen_hp_percent_thresholds: Array[float] = [50.0]
+@export var regen_hp_percent_thresholds: Array[float] = [80.0]
 
 
 ## Hat der Boss überhaupt ein Schild?

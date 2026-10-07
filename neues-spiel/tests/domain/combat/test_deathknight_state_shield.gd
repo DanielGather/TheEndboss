@@ -21,6 +21,7 @@ func _boss(
 	config.shield.regen_mode = mode
 	config.shield.regen_delay_ms = 10000.0
 	config.shield.regen_hp_percent_thresholds = [50.0] as Array[float]
+	config.area_cast = AreaCastConfig.new()
 	return DeathknightState.create(config, START)
 
 
@@ -138,6 +139,7 @@ func test_without_a_shield_the_boss_behaves_like_before() -> void:
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0
 	config.shield.start_shield = 0.0
+	config.area_cast = AreaCastConfig.new()
 	var boss := DeathknightState.create(config, START)
 
 	boss.take_damage(30.0)

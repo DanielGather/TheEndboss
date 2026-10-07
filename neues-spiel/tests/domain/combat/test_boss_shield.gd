@@ -114,3 +114,16 @@ func test_a_small_hit_lowers_the_shield_a_little() -> void:
 
 	assert_eq(shield.get_value(), 49.5)
 	assert_lt(shield.get_fraction(), 1.0)
+
+
+func test_the_break_count_counts_each_destruction_once() -> void:
+	var shield := _shield()
+	assert_eq(shield.get_break_count(), 0)
+
+	shield.absorb(20.0)
+	assert_eq(shield.get_break_count(), 0, "noch nicht zerstört")
+	shield.absorb(30.0)
+	assert_eq(shield.get_break_count(), 1)
+	shield.absorb(10.0)
+
+	assert_eq(shield.get_break_count(), 1, "ein leeres Schild geht nicht noch einmal kaputt")

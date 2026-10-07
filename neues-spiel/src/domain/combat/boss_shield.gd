@@ -13,6 +13,8 @@ var _value: float
 var _broken_ms: float = 0.0
 ## Die Schwellen, die in diesem Kampf schon gewirkt haben.
 var _used_thresholds: Array[float] = []
+## Wie oft das Schild in diesem Kampf zerstört wurde (auch wenn es im selben Schlag wiederkam).
+var _break_count: int = 0
 
 
 ## Ein Schild mit dem Anfangswert der Config.
@@ -44,6 +46,13 @@ func has_shield() -> bool:
 	return _config.has_shield()
 
 
+## Wie oft das Schild in diesem Kampf zerstört wurde. Es zählt auch, wenn die Erneuerung im selben
+## Schlag kam (das Leben fiel mit dem brechenden Treffer auf eine Schwelle): Der Zauber, der am
+## Schild hängt, muss auch dann unterbrochen werden.
+func get_break_count() -> int:
+	return _break_count
+
+
 ## Hat der Boss ein Schild, das gerade zerstört ist (leer)?
 func is_broken() -> bool:
 	return _config.has_shield() and _value <= 0.0
@@ -63,6 +72,7 @@ func absorb(damage: float) -> float:
 	_value -= absorbed_damage
 	if _value <= 0.0:
 		_broken_ms = 0.0
+		_break_count += 1
 	var excess_damage := damage - absorbed_damage
 	return excess_damage if _config.overflow_to_life else 0.0
 

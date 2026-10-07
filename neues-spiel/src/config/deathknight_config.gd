@@ -1,10 +1,10 @@
 class_name DeathknightConfig
 extends Resource
-## Alle Zahlen des Deathknight, des zweiten Boss. Er ist vorerst ein Kreis, der sich nicht bewegt
-## und nichts tut: Leben, Schild, Heilung bei Fehlschuss und Körper stehen hier, seine Fähigkeiten
-## und seine Optik kommen später (jede Mechanik bekommt dann eine eigene Gruppe oder Sub-Resource).
-## Neu, ohne Vorbild in TheIdle. Schaden, Krit und Abklingzeit der Spielfigur stehen nicht hier
-## (Regel 9).
+## Alle Zahlen des Deathknight, des zweiten Boss. Er ist vorerst ein Kreis, der sich nicht bewegt:
+## Leben, Schild, Flächenzauber (solange das Schild steht), Heilung bei Fehlschuss und Körper stehen
+## hier, seine weiteren Fähigkeiten und seine Optik kommen später (jede Mechanik bekommt dann eine
+## eigene Gruppe oder Sub-Resource). Neu, ohne Vorbild in TheIdle. Schaden, Krit und Abklingzeit der
+## Spielfigur stehen nicht hier (Regel 9).
 
 @export_group("Leben")
 ## Volles Leben des Boss.
@@ -14,6 +14,11 @@ extends Resource
 ## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
 ## trifft erst das Schild, dann das Leben.
 @export var shield: BossShieldConfig
+
+@export_group("Flächenzauber")
+## Der Zauber, den er wirkt, solange er ein Schild hat: Dauer und ob er überhaupt zaubert. Wann das
+## Schild (neu) da ist, steht in `shield` (Start und Anteile am Leben).
+@export var area_cast: AreaCastConfig
 
 @export_group("Heilung")
 ## Heilung bei jedem Fehlschuss (ein Feuerball verlässt die Arena, ohne zu treffen), in Prozent des
@@ -47,6 +52,16 @@ extends Resource
 ## Die Leiste verschwindet, solange das Schild zerstört ist. Aus: Der leere Hintergrund bleibt
 ## stehen (zeigt, dass ein Schild da war und vielleicht wiederkommt).
 @export var hides_shield_bar_when_broken: bool = false
+
+@export_group("Zauberleiste")
+## Größe, Lage und Farben der Zauberleiste: Sie füllt sich, bis der Zauber fertig ist. Sie steht
+## über der Schildleiste (`offset_y` größer als dort).
+@export var cast_bar: HealthBarConfig
+
+@export_group("Flächenzauber-Anzeige")
+## Farbe, mit der sich die ganze Arena einfärbt, je weiter der Zauber ist. Das Alpha ist die
+## Deckkraft beim fertigen Zauber; sie wächst mit dem Fortschritt von 0 an.
+@export var telegraph_color: Color = Color(0.85, 0.1, 0.1, 0.45)
 
 @export_group("Debug")
 ## Farbe des Hitbox-Kreises im Debug-Overlay (Action `debug_toggle`, nur im Debug-Build).
@@ -106,4 +121,14 @@ func _find_bar_and_shield_problems() -> Array[String]:
 	else:
 		for problem in shield.validate():
 			problems.append("shield: %s" % problem)
+	if cast_bar == null:
+		problems.append("cast_bar fehlt.")
+	else:
+		for problem in cast_bar.validate():
+			problems.append("cast_bar: %s" % problem)
+	if area_cast == null:
+		problems.append("area_cast fehlt.")
+	else:
+		for problem in area_cast.validate():
+			problems.append("area_cast: %s" % problem)
 	return problems

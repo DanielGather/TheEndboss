@@ -14,7 +14,9 @@ func _valid_config() -> DeathknightConfig:
 	var config := DeathknightConfig.new()
 	config.health_bar = HealthBarConfig.new()
 	config.shield_bar = HealthBarConfig.new()
+	config.cast_bar = HealthBarConfig.new()
 	config.shield = BossShieldConfig.new()
+	config.area_cast = AreaCastConfig.new()
 	return config
 
 
@@ -45,6 +47,8 @@ func test_the_real_config_has_the_values_of_the_first_version() -> void:
 	assert_not_null(config.health_bar)
 	assert_not_null(config.shield)
 	assert_not_null(config.shield_bar)
+	assert_not_null(config.area_cast)
+	assert_not_null(config.cast_bar)
 
 
 func test_the_hitbox_and_the_visible_body_are_separate_values() -> void:
@@ -163,3 +167,36 @@ func test_the_shield_bar_stands_above_the_health_bar() -> void:
 
 	assert_gt(config.shield_bar.offset_y, life_top, "höher als die Lebensleiste")
 	assert_gte(shield_bottom, life_top, "ohne Überlappung")
+
+
+func test_a_missing_area_cast_or_cast_bar_is_reported() -> void:
+	var config := _valid_config()
+	config.area_cast = null
+	config.cast_bar = null
+
+	assert_string_contains(_problems_of(config), "area_cast fehlt")
+	assert_string_contains(_problems_of(config), "cast_bar fehlt")
+
+
+func test_a_problem_of_the_area_cast_is_reported_with_its_name() -> void:
+	var config := _valid_config()
+	config.area_cast.cast_duration_ms = 0.0
+
+	assert_string_contains(_problems_of(config), "area_cast: cast_duration_ms")
+
+
+func test_a_problem_of_the_cast_bar_is_reported_with_its_name() -> void:
+	var config := _valid_config()
+	config.cast_bar.width = -1.0
+
+	assert_string_contains(_problems_of(config), "cast_bar: width")
+
+
+func test_the_cast_bar_stands_above_the_shield_bar() -> void:
+	var config := load(CONFIG_PATH) as DeathknightConfig
+
+	var shield_top := config.shield_bar.offset_y
+	var cast_bottom := config.cast_bar.offset_y - config.cast_bar.height
+
+	assert_gt(config.cast_bar.offset_y, shield_top)
+	assert_gte(cast_bottom, shield_top, "ohne Überlappung")

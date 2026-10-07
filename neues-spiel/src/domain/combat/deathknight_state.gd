@@ -1,15 +1,18 @@
 class_name DeathknightState
 extends RefCounted
-## Der Deathknight als Entscheidung: Schild, Leben und Kollisionskreis eines Boss, der still in der
-## Arena steht. Schaden trifft erst das Schild (`BossShield`), was darüber hinausgeht, das Leben.
-## Neu, ohne Vorbild in TheIdle. Die Szene (`DeathknightBoss`) zeigt ihn. Zustand eines
-## Echtzeit-Laufs: Er gehört nie in den Spielstand, der Kampf endet mit einem Ergebnis. Alle Zahlen
-## stehen in der `DeathknightConfig`; Fähigkeiten und Bewegung kommen später hinzu.
+## Der Deathknight als Entscheidung: Schild, Flächenzauber, Leben und Kollisionskreis eines Boss,
+## der still in der Arena steht. Schaden trifft erst das Schild (`BossShield`), was darüber
+## hinausgeht, das Leben. Solange das Schild steht, zaubert er (`AreaCast`): Wird der Zauber fertig,
+## ist der Schaden an der Figur tödlich; das Schild zu brechen unterbricht ihn. Neu, ohne Vorbild in
+## TheIdle. Die Szene (`DeathknightBoss`) zeigt ihn. Zustand eines Echtzeit-Laufs: Er gehört nie in
+## den Spielstand, der Kampf endet mit einem Ergebnis. Alle Zahlen stehen in der
+## `DeathknightConfig`; Fähigkeiten und Bewegung kommen später hinzu.
 
 var _config: DeathknightConfig
 var _position: Vector2
 var _hp: float
 var _shield: BossShield
+var _area_cast: AreaCast
 
 
 ## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers).
@@ -19,6 +22,7 @@ static func create(config: DeathknightConfig, start_position: Vector2) -> Deathk
 	boss._position = start_position
 	boss._hp = config.max_hp
 	boss._shield = BossShield.create(config.shield)
+	boss._area_cast = AreaCast.create(config.area_cast)
 	return boss
 
 
@@ -55,20 +59,35 @@ func get_shield() -> BossShield:
 	return _shield
 
 
-## Ein Frame: Die Zeit läuft für die Erneuerung des Schilds (das auf `max_frame_delta_ms` gedeckelte
-## Delta). Ein besiegter Boss tut nichts mehr.
-func advance(delta_ms: float) -> void:
+## Der Flächenzauber (nur lesen).
+func get_area_cast() -> AreaCast:
+	return _area_cast
+
+
+## Ein Frame (das auf `max_frame_delta_ms` gedeckelte Delta): Die Zeit läuft für die Erneuerung des
+## Schilds und für den Flächenzauber, der zaubert, solange das Schild steht. Gibt den Schaden an der
+## Figur in diesem Frame zurück: tödlich (`AreaCast.LETHAL_DAMAGE`) in dem Frame, in dem der Zauber
+## fertig wird, sonst 0. Ein besiegter Boss tut nichts mehr.
+func advance(delta_ms: float) -> float:
 	if is_defeated():
-		return
+		return 0.0
 	_shield.tick(delta_ms)
+	var is_shield_up := _shield.has_shield() and not _shield.is_broken()
+	var has_cast_hit := _area_cast.advance(delta_ms, is_shield_up)
+	return AreaCast.LETHAL_DAMAGE if has_cast_hit else 0.0
 
 
 ## Schaden am Boss: Er trifft erst das Schild, der Rest das Leben (das höchstens bis 0 sinkt).
-## Danach prüft das Schild, ob das Leben eine Schwelle seiner Erneuerung erreicht hat.
+## Bricht das Schild dabei, ist der Flächenzauber unterbrochen. Danach prüft das Schild, ob das
+## Leben eine Schwelle seiner Erneuerung erreicht hat (dann kommt es wieder, und die nächste Phase
+## beginnt).
 func take_damage(amount: float) -> void:
 	if is_defeated():
 		return
+	var break_count_before := _shield.get_break_count()
 	_hp = maxf(0.0, _hp - _shield.absorb(amount))
+	if _shield.get_break_count() != break_count_before:
+		_area_cast.interrupt()
 	if not is_defeated():
 		_shield.on_life_changed(get_hp_fraction())
 

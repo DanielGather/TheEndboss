@@ -17,6 +17,7 @@ func _config(max_hp: float = 100.0, miss_heal_percent: float = 2.0) -> Deathknig
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0
 	config.shield.start_shield = 0.0
+	config.area_cast = AreaCastConfig.new()
 	return config
 
 
