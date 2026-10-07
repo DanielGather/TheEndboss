@@ -61,7 +61,8 @@ extends FullscreenFeature
 ##
 ## Unten zeigt die Fähigkeitenleiste (`AbilityBar`) jede Fähigkeit mit Symbol, Taste und
 ## Abklingzeit: Feuerball (Linksklick) und Blink (Leertaste); Rechtsklick und 1, 2, 3 sind frei und
-## für spätere Fähigkeiten vorbereitet. Sie verschwindet mit der Entscheidung wie der Hinweis.
+## für spätere Fähigkeiten vorbereitet. Sie verschwindet mit der Entscheidung. Einen Hinweistext
+## mit den Tasten gibt es nicht mehr: Die Leiste nennt sie.
 
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
@@ -89,7 +90,7 @@ signal boss_defeated
 ## Gegen wen der Kampf läuft und wie lange der Ergebnis-Bildschirm nach dem Sieg wartet. Die
 ## Wartezeit nach dem Tod der Figur steht in der `WizardSpriteConfig`.
 @export var encounter_config: BossEncounterConfig
-## Der Hinweistext im Kampf (Linksklick = Feuerball, Leertaste = Blink, Beschluss 13).
+## Die Texte des Ergebnis-Bildschirms und der Beute-Auswahl.
 @export var encounter_ui_config: BossEncounterUiConfig
 
 ## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
@@ -138,7 +139,6 @@ var _practice_readout: PracticeReadout = null
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
-@onready var _hint_label: Label = %HintLabel
 @onready var _ability_bar: AbilityBar = %AbilityBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
 
@@ -167,7 +167,6 @@ func _ready() -> void:
 	if boss_loot_rng == null:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
-	_hint_label.text = _build_hint_text()
 	_update_ability_bar()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
@@ -371,21 +370,6 @@ func _read_movement_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
-## Der Hinweistext im Kampf: Die Tasten kommen aus der InputMap (Regel 3), der Satz aus der Config.
-## Gegenüber der Referenz korrigiert (Beschluss 13): Linksklick = Feuerball, Leertaste = Blink.
-func _build_hint_text() -> String:
-	var move_actions: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
-	return (
-		encounter_ui_config.hint_format
-		% [
-			InputActionText.get_keys_text(move_actions),
-			InputActionText.get_key_text(&"fire"),
-			InputActionText.get_key_text(&"blink"),
-			InputActionText.get_key_text(&"ui_cancel"),
-		]
-	)
-
-
 ## Darf die Figur handeln (feuern, blinken)? Nur im laufenden Kampf und solange sie lebt: Mit dem
 ## Tod, noch im selben Frame, sperrt die Referenz `tryFireAtAim` (`beginDefeat`).
 func _is_fighting() -> bool:
@@ -428,12 +412,10 @@ func _finish_fight_as_defeat() -> void:
 	_end_fight()
 
 
-## Mit der Entscheidung endet die Eingabe: Der Mauszeiger kommt zurück, Hinweis und
-## Fähigkeitenleiste gehen.
+## Mit der Entscheidung endet die Eingabe: Der Mauszeiger kommt zurück, die Fähigkeitenleiste geht.
 func _end_fight() -> void:
 	_aim_cursor.release()
 	_player.set_figure_alpha(1.0)
-	_hint_label.visible = false
 	_ability_bar.visible = false
 
 

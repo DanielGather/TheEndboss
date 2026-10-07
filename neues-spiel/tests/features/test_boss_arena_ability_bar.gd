@@ -2,8 +2,9 @@ extends ArenaEncounterTestCase
 
 # Neu, ohne Vorbild in TheIdle: Unten im Kampf zeigt die Fähigkeitenleiste Feuerball und Blink mit
 # ihrer Abklingzeit (aus der Fähigkeit selbst, Regel 9) und vier freie Plätze für später. Sie liegt
-# in der Ebene des Hinweises (die Kamera zoomt sie nicht), fängt keine Klicks und verschwindet mit
-# der Entscheidung des Kampfes. Der Baustein selbst: tests/ui/test_ability_bar.gd.
+# in der HUD-Ebene (die Kamera zoomt sie nicht), fängt keine Klicks und verschwindet mit der
+# Entscheidung des Kampfes. Einen Hinweistext mit den Tasten gibt es nicht mehr (die Leiste nennt
+# sie). Der Baustein selbst: tests/ui/test_ability_bar.gd.
 
 
 func _bar_of(arena: BossArena) -> AbilityBar:
@@ -69,3 +70,25 @@ func test_the_bar_lies_in_the_hud_layer_and_does_not_catch_clicks() -> void:
 	assert_not_null(layer)
 	assert_eq(_bar_of(arena).mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	assert_eq((_bar_of(arena).get_parent() as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+
+
+func test_there_is_no_hint_text_below_the_bar() -> void:
+	var arena := build_arena_with_boss()
+
+	assert_null(arena.get_node_or_null("%HintLabel"))
+	assert_eq(_bar_of(arena).get_parent().get_child_count(), 1, "nur die Leiste unten")
+
+
+func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:
+	# Beschluss 13: Der Knopf `throwFireball()` der Referenz entfällt. Die einzigen Knöpfe der Arena
+	# gehören dem Ergebnis-Bildschirm und dem Pausenmenü.
+	var arena := build_arena_with_boss()
+	var result_screen := result_screen_of(arena)
+	var pause_menu := arena.get_node("%PauseMenu") as PauseMenu
+
+	var buttons_outside_the_result := 0
+	for button in arena.find_children("*", "Button", true, false):
+		if not result_screen.is_ancestor_of(button) and not pause_menu.is_ancestor_of(button):
+			buttons_outside_the_result += 1
+
+	assert_eq(buttons_outside_the_result, 0)

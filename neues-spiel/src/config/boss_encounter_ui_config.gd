@@ -1,24 +1,13 @@
 class_name BossEncounterUiConfig
 extends Resource
-## Die Texte des Boss-Kampfes (Hinweistext in BossMinigamePanel.tsx, Ergebnis in
-## BossArenaScreen.tsx, Beute-Auswahl in BossLootChoice.tsx in TheIdle). Die Referenz schreibt sie
-## fest in die Komponenten, hier stehen alle an einer Stelle. Die Meldung bei vollem Lager kommt wie
-## in der Referenz aus der Domain (`plan_boss_loot_claim`, BOSS_LOOT_NO_STORAGE_SPACE) und steht
-## nicht hier.
+## Die Texte des Boss-Kampfes (Ergebnis in BossArenaScreen.tsx, Beute-Auswahl in
+## BossLootChoice.tsx in TheIdle). Die Referenz schreibt sie fest in die Komponenten, hier stehen
+## alle an einer Stelle. Die Meldung bei vollem Lager kommt wie in der Referenz aus der Domain
+## (`plan_boss_loot_claim`, BOSS_LOOT_NO_STORAGE_SPACE) und steht nicht hier.
 ##
-## Der Hinweistext nennt die Tasten nicht fest: `InputActionText` setzt sie aus der InputMap ein
-## (Regel 3). Er ist gegenüber der Referenz korrigiert (Beschluss 13): Dort steht "Linksklick oder
-## Leertaste zum Werfen", im Code feuert aber nur der Linksklick (gehalten: Dauerfeuer), die
-## Leertaste ist Blink; den Knopf zum Werfen auf dem Bildschirm gibt es nicht mehr. Die Texte des
-## Pausenmenüs stehen in der `PauseMenuUiConfig` (Boss-Kampf und Dungeon teilen das Menü).
-
-@export_group("Hinweis")
-## Der Hinweistext im Kampf; vier `%s` in dieser Reihenfolge: die Tasten zum Bewegen, zum Feuerball,
-## zu Blink und zum Verlassen.
-@export var hint_format: String = (
-	"Bewegen: %s  ·  Zielen: Maus  ·  Feuerball: %s (halten: Dauerfeuer)"
-	+ "  ·  Blink: %s (in Laufrichtung)  ·  Verlassen: %s"
-)
+## Den Hinweistext der Referenz (BossMinigamePanel.tsx) gibt es nicht: Die Tasten nennt die
+## Fähigkeitenleiste (`AbilityBarConfig`). Die Texte des Pausenmenüs stehen in der
+## `PauseMenuUiConfig` (Boss-Kampf und Dungeon teilen das Menü).
 
 @export_group("Ergebnis")
 ## Der Name des Boss im Siegtext.
@@ -77,8 +66,4 @@ func validate() -> Array[String]:
 		problems.append('victory_format braucht genau einen Platzhalter "%s" (der Boss).')
 	if claimed_format.count("%s") != 1:
 		problems.append('claimed_format braucht genau einen Platzhalter "%s" (das Item).')
-	if hint_format.count("%s") != 4:
-		problems.append(
-			'hint_format braucht vier Platzhalter "%s" (Bewegen, Feuerball, Blink, Verlassen).'
-		)
 	return problems

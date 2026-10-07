@@ -3,11 +3,9 @@ extends GutTest
 # Portiert aus BossMinigamePanel.tsx, BossArenaScreen.tsx und BossLootChoice.tsx (TheIdle), ohne
 # TS-Test für die Config (die Referenz schreibt die Texte fest in die Komponenten): "Sieg!",
 # "Niederlage", "Warlock ist besiegt.", "Versuch es erneut.", "Zurück", "Wähle eine Beute:",
-# "Auswählen", "<Name> liegt jetzt im Lager." und den Hinweistext. Der Hinweistext ist hier
-# korrigiert (Beschluss 13): Die Referenz sagt "Linksklick oder Leertaste zum Werfen", im Code
-# feuert aber nur der Linksklick, die Leertaste ist Blink. Die Tasten setzt `InputActionText` aus
-# der InputMap ein (Regel 3), der Text steht nur als Vorlage hier. Neu: "Wiederholen" und der
-# Hinweis, dass die Beute nur bis zum Verlassen des Bildschirms offen bleibt.
+# "Auswählen" und "<Name> liegt jetzt im Lager.". Den Hinweistext der Referenz gibt es nicht mehr
+# (die Fähigkeitenleiste nennt die Tasten). Neu: "Wiederholen" und der Hinweis, dass die Beute nur
+# bis zum Verlassen des Bildschirms offen bleibt.
 # Die Meldung bei vollem Lager kommt wie in der Referenz aus der Domain (`plan_boss_loot_claim`).
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Texte.
@@ -82,22 +80,6 @@ func test_a_loot_icon_size_of_zero_or_less_is_rejected() -> void:
 	assert_string_contains(" ".join(config.validate()), "loot_icon_size_px")
 
 
-func test_the_hint_names_the_real_controls_fireball_with_the_left_click_and_blink_with_space(
-) -> void:
-	# Beschluss 13: Linksklick = Feuerball, Leertaste = Blink (die Referenz sagte "Linksklick oder
-	# Leertaste zum Werfen"). Vier Platzhalter, in dieser Reihenfolge: Bewegen, Feuerball, Blink,
-	# Verlassen.
-	var config := load(UI_CONFIG_PATH) as BossEncounterUiConfig
-
-	var hint := config.hint_format % ["WASD", "Linksklick", "Leertaste", "Esc"]
-
-	assert_string_contains(hint, "Bewegen: WASD")
-	assert_string_contains(hint, "Feuerball: Linksklick")
-	assert_string_contains(hint, "Blink: Leertaste")
-	assert_string_contains(hint, "Verlassen: Esc")
-	assert_false(hint.contains("Werfen"), "der veraltete Text der Referenz")
-
-
 func test_a_default_config_has_no_problems() -> void:
 	assert_eq(BossEncounterUiConfig.new().validate(), [] as Array[String])
 
@@ -139,11 +121,7 @@ func test_the_claimed_text_with_more_than_one_placeholder_is_rejected() -> void:
 	assert_string_contains(" ".join(config.validate()), "claimed_format")
 
 
-func test_the_hint_needs_four_placeholders_for_the_keys() -> void:
-	var config := BossEncounterUiConfig.new()
-
-	config.hint_format = "Bewegen: %s, Feuerball: %s, Blink: %s"
-	assert_string_contains(" ".join(config.validate()), "hint_format")
-
-	config.hint_format = "Bewegen: %s, Feuerball: %s, Blink: %s, Verlassen: %s, Extra: %s"
-	assert_string_contains(" ".join(config.validate()), "hint_format")
+func test_the_config_has_no_hint_text_any_more() -> void:
+	# Die Fähigkeitenleiste nennt die Tasten; ein zweiter Text dafür wäre eine Quelle für
+	# Abweichungen.
+	assert_false("hint_format" in BossEncounterUiConfig.new())
