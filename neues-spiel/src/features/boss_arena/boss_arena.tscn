@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://src/config/boss_encounter_ui_config.tres" id="15_ui"]
 
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="16_pause"]
+[ext_resource type="PackedScene" uid="uid://dwi5pvqvf57c1" path="res://src/ui/ability_bar.tscn" id="17_abilities"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -80,10 +81,19 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"ScreenMargin"
 
-[node name="HintLabel" type="Label" parent="HudLayer/HudMargin"]
-unique_name_in_owner = true
+[node name="HudBottom" type="VBoxContainer" parent="HudLayer/HudMargin"]
 layout_mode = 2
 size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="AbilityBar" parent="HudLayer/HudMargin/HudBottom" instance=ExtResource("17_abilities")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="HintLabel" type="Label" parent="HudLayer/HudMargin/HudBottom"]
+unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 1

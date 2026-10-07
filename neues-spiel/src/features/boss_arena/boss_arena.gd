@@ -58,6 +58,10 @@ extends FullscreenFeature
 ## Ergebnis und Buchung). Außerhalb des laufenden Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet
 ## Esc `exit_requested`. Das Overlay mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen
 ## der Feuerbälle schaltet `debug_toggle` um, nur im Debug-Build.
+##
+## Unten zeigt die Fähigkeitenleiste (`AbilityBar`) jede Fähigkeit mit Symbol, Taste und
+## Abklingzeit: Feuerball (Linksklick) und Blink (Leertaste); Rechtsklick und 1, 2, 3 sind frei und
+## für spätere Fähigkeiten vorbereitet. Sie verschwindet mit der Entscheidung wie der Hinweis.
 
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
@@ -135,6 +139,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
 @onready var _hint_label: Label = %HintLabel
+@onready var _ability_bar: AbilityBar = %AbilityBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
 
 
@@ -163,6 +168,7 @@ func _ready() -> void:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
 	_hint_label.text = _build_hint_text()
+	_update_ability_bar()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
@@ -397,6 +403,7 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 		_try_fire_at(aim_point)
 	_update_player_health_bar()
 	_update_aim_cursor(aim_point)
+	_update_ability_bar()
 	_update_practice_readout()
 	_decide_encounter()
 
@@ -421,11 +428,13 @@ func _finish_fight_as_defeat() -> void:
 	_end_fight()
 
 
-## Mit der Entscheidung endet die Eingabe: Der Mauszeiger kommt zurück, der Hinweis geht.
+## Mit der Entscheidung endet die Eingabe: Der Mauszeiger kommt zurück, Hinweis und
+## Fähigkeitenleiste gehen.
 func _end_fight() -> void:
 	_aim_cursor.release()
 	_player.set_figure_alpha(1.0)
 	_hint_label.visible = false
+	_ability_bar.visible = false
 
 
 ## Ein Frame nach der Entscheidung (`updateDefeatSequence`): Die Figur steht (Eingabe gesperrt),
@@ -530,6 +539,12 @@ func _launch_fireball(aim_point: Vector2) -> void:
 func _update_aim_cursor(aim_point: Vector2) -> void:
 	var crosshair_position := aim_point.clamp(Vector2.ZERO, arena_config.get_size())
 	_aim_cursor.show_aim(_player.position, crosshair_position, _weapon.can_throw())
+
+
+## Die Abklingzeiten von Feuerball und Blink auf ihren Plätzen der Fähigkeitenleiste.
+func _update_ability_bar() -> void:
+	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.FIREBALL, _weapon.get_cooldown())
+	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
 
 
 ## Das Ziel des Feuerballs: der Kreis des Boss (ein besiegter Boss ist kein Ziel mehr), ohne Boss
