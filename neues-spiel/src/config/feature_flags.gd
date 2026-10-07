@@ -22,7 +22,7 @@ enum Feature {
 @export var smelting: bool = true
 ## Schmiede: aus Barren Ausrüstung herstellen.
 @export var smithing: bool = true
-## Boss-Kampf (Warlock) mit Beute-Auswahl.
+## Boss-Kämpfe (Boss-Auswahl: Warlock, Deathknight) mit Beute-Auswahl.
 @export var boss: bool = true
 ## Dungeon: einzige Rohstoffquelle des Spiels.
 @export var dungeon: bool = true

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://byqj0sirkyy0m"]
+
+[ext_resource type="Script" uid="uid://t6085mefrlp6" path="res://src/features/boss_arena/boss_select_row.gd" id="1_script"]
+
+[node name="BossSelectRow" type="HBoxContainer"]
+theme_type_variation = &"WideGapHBox"
+script = ExtResource("1_script")
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_type_variation = &"SlotLabel"
+
+[node name="RecordLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+
+[node name="FightButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2

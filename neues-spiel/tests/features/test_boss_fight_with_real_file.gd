@@ -41,6 +41,7 @@ func _write_a_played_save() -> SaveData:
 ## und der Test hängt nicht vom Zufall seiner Wege ab. Die Beute zieht ein Generator mit Seed 3.
 func _open_arena(main: MainScreen) -> BossArena:
 	find_button(main, "Boss").pressed.emit()
+	find_button(main, "Kampf beginnen").pressed.emit()
 	var arenas := main.find_children("*", "BossArena", true, false)
 	assert_eq(arenas.size(), 1, "die Arena ist offen")
 	var arena := arenas[0] as BossArena

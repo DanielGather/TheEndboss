@@ -1,0 +1,53 @@
+extends GutTest
+
+# Neu, ohne Vorbild in TheIdle: die Texte der Boss-Auswahl. Regel 8: Config-Test, der alle `.tres`
+# der Klasse lädt und `validate()` aufruft, plus die Texte. Die Namen der Bosse stehen nicht hier,
+# sondern bei den Bossen (`BossEncounterConfig.display_name`).
+
+const CONFIG_DIRECTORY: String = "res://src/config"
+const CONFIG_PATH: String = "res://src/config/boss_select_ui_config.tres"
+
+const TEXT_PROPERTIES: Array[String] = ["title", "intro", "not_loaded_text", "fight_button"]
+
+
+func test_all_boss_select_ui_config_files_are_valid() -> void:
+	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, BossSelectUiConfig)
+
+	assert_gt(all_configs.size(), 0, "Keine BossSelectUiConfig-.tres unter %s" % CONFIG_DIRECTORY)
+	for config in all_configs:
+		assert_eq(
+			(config as BossSelectUiConfig).validate(), [] as Array[String], config.resource_path
+		)
+
+
+func test_the_real_config_has_the_texts() -> void:
+	var config := load(CONFIG_PATH) as BossSelectUiConfig
+	assert_not_null(config, "%s lässt sich nicht als BossSelectUiConfig laden" % CONFIG_PATH)
+	if config == null:
+		return
+
+	assert_eq(config.title, "Boss-Auswahl")
+	assert_eq(config.fight_button, "Kampf beginnen")
+	assert_eq(config.record_format % [5, 2], "Versuche: 5  ·  Siege: 2")
+
+
+func test_every_empty_text_is_rejected() -> void:
+	for property_name in TEXT_PROPERTIES:
+		var config := BossSelectUiConfig.new()
+		config.set(property_name, "   ")
+
+		assert_string_contains(" ".join(config.validate()), property_name)
+
+
+func test_the_record_text_needs_two_number_placeholders() -> void:
+	var config := BossSelectUiConfig.new()
+
+	config.record_format = "Versuche: %d"
+	assert_string_contains(" ".join(config.validate()), "record_format")
+
+	config.record_format = "%d, %d, %d"
+	assert_string_contains(" ".join(config.validate()), "record_format")
+
+
+func test_a_default_config_is_valid() -> void:
+	assert_eq(BossSelectUiConfig.new().validate(), [] as Array[String])

@@ -1,10 +1,11 @@
 extends MainTestCase
 
-# Neu, ohne TS-Vorlage (Phase 7a): Der Navigationseintrag "Boss" öffnet die Arena im ganzen Fenster
-# statt eines Panels (`FeatureEntry.fullscreen_scene`). Die Hauptszene blendet dafür das Spiel-
-# Layout aus; Esc in der Arena (`exit_requested`) bringt es zurück. Der Knopf schaltet nicht um
-# (kein Toggle, keine Gruppe): Danach ist wieder das Feature gewählt, das es vorher war. Die Arena
-# selbst: test_boss_arena.gd. Navigation und Panels: test_main.gd und test_main_panels.gd.
+# Neu, ohne TS-Vorlage (Phase 7a): Die Boss-Auswahl (Navigationseintrag "Boss") bittet mit
+# `fullscreen_scene_requested` um die Arena, die die Hauptszene im ganzen Fenster öffnet. Die
+# Hauptszene blendet dafür das Spiel-Layout aus; Esc in der Arena (`exit_requested`) bringt es
+# zurück, danach ist wieder die Boss-Auswahl zu sehen. Die Arena selbst: test_boss_arena.gd.
+# Navigation und Panels: test_main.gd und test_main_panels.gd; die Auswahl:
+# test_boss_select_panel.gd.
 
 
 func _boss_button(main: MainScreen) -> Button:
@@ -17,6 +18,7 @@ func _boss_button(main: MainScreen) -> Button:
 
 func _open_arena(main: MainScreen) -> BossArena:
 	_boss_button(main).pressed.emit()
+	boss_fight_button(main).pressed.emit()
 	var arenas := main.find_children("*", "BossArena", true, false)
 	if arenas.is_empty():
 		return null
@@ -34,7 +36,7 @@ func _game_layout(main: MainScreen) -> Control:
 	return main.get_node("%GameLayout") as Control
 
 
-func test_the_boss_button_opens_the_arena() -> void:
+func test_the_fight_button_of_the_selection_opens_the_arena() -> void:
 	var main := build_main()
 
 	var arena := _open_arena(main)
@@ -96,16 +98,16 @@ func test_a_closed_arena_is_freed() -> void:
 	assert_false(is_instance_valid(arena))
 
 
-func test_the_boss_button_is_no_toggle_and_the_chosen_feature_stays() -> void:
+func test_after_closing_the_arena_the_boss_selection_is_still_chosen() -> void:
 	var main := build_main()
 	nav_buttons(main)[1].pressed.emit()
 
 	var arena := _open_arena(main)
 	arena.exit_requested.emit()
 
-	assert_false(_boss_button(main).button_pressed)
-	assert_false(_boss_button(main).toggle_mode)
-	assert_true(panels(main)[1].visible, "die Schmiede war gewählt und bleibt es")
+	assert_true(_boss_button(main).toggle_mode, "der Boss ist ein Panel mit Auswahl")
+	assert_true(panels(main)[2] is BossSelectPanel)
+	assert_true(panels(main)[2].visible, "die Auswahl war gewählt und bleibt es")
 	assert_eq(visible_panel_count(main), 1)
 
 
@@ -113,7 +115,7 @@ func test_a_second_press_does_not_open_a_second_arena() -> void:
 	var main := build_main()
 	_open_arena(main)
 
-	_boss_button(main).pressed.emit()
+	boss_fight_button(main).pressed.emit()
 
 	assert_eq(main.find_children("*", "BossArena", true, false).size(), 1)
 
@@ -247,7 +249,7 @@ func test_the_fullscreen_switch_still_works_while_the_arena_is_open() -> void:
 
 
 func test_the_first_feature_is_still_chosen_at_the_start() -> void:
-	# Der Boss steht in der Mitte der Navigation, ist aber kein Panel: Gewählt ist die Schmelze.
+	# Der Boss steht in der Mitte der Navigation: Gewählt ist trotzdem die Schmelze.
 	var main := build_main()
 
 	assert_true(nav_buttons(main)[0].button_pressed)

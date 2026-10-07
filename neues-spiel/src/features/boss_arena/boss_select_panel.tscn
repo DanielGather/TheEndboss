@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://d4g88fskti5xb"]
+
+[ext_resource type="Script" uid="uid://cdg3y6k73nabm" path="res://src/features/boss_arena/boss_select_panel.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://dk44hwgnvo5sq" path="res://src/config/boss_select_ui_config.tres" id="2_config"]
+[ext_resource type="Resource" uid="uid://i8i5a5bq2pye" path="res://src/features/boss_arena/boss_roster.tres" id="3_roster"]
+[ext_resource type="PackedScene" uid="uid://vae04ebbwoit" path="res://src/ui/titled_panel.tscn" id="4_panel"]
+
+[node name="BossSelectPanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+roster = ExtResource("3_roster")
+
+[node name="Panel" parent="." instance=ExtResource("4_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IntroLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="NotLoadedLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
