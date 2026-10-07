@@ -34,7 +34,17 @@ func _mouse_buttons_of(action: StringName) -> Array[MouseButton]:
 
 func test_every_arena_action_exists() -> void:
 	var arena_actions: Array[StringName] = [
-		&"move_up", &"move_down", &"move_left", &"move_right", &"blink", &"fire", &"debug_toggle"
+		&"move_up",
+		&"move_down",
+		&"move_left",
+		&"move_right",
+		&"blink",
+		&"fire",
+		&"debug_toggle",
+		&"ability_secondary",
+		&"ability_1",
+		&"ability_2",
+		&"ability_3",
 	]
 
 	for action in arena_actions:
@@ -67,9 +77,27 @@ func test_debug_toggle_is_the_h_key() -> void:
 	assert_eq(_physical_keycodes_of(&"debug_toggle"), [KEY_H] as Array[Key])
 
 
+func test_the_free_ability_slots_are_the_right_mouse_button_and_the_keys_1_2_3() -> void:
+	# Neu (Fähigkeitenleiste): Rechtsklick und 1, 2, 3 sind für spätere Fähigkeiten vorbereitet.
+	# Die Zifferntasten der Hauptreihe, nicht des Ziffernblocks.
+	assert_eq(_mouse_buttons_of(&"ability_secondary"), [MOUSE_BUTTON_RIGHT] as Array[MouseButton])
+	assert_eq(_physical_keycodes_of(&"ability_secondary"), [] as Array[Key])
+	assert_eq(_physical_keycodes_of(&"ability_1"), [KEY_1] as Array[Key])
+	assert_eq(_physical_keycodes_of(&"ability_2"), [KEY_2] as Array[Key])
+	assert_eq(_physical_keycodes_of(&"ability_3"), [KEY_3] as Array[Key])
+
+
 func test_no_key_belongs_to_two_arena_actions() -> void:
 	var arena_actions: Array[StringName] = [
-		&"move_up", &"move_down", &"move_left", &"move_right", &"blink", &"debug_toggle"
+		&"move_up",
+		&"move_down",
+		&"move_left",
+		&"move_right",
+		&"blink",
+		&"debug_toggle",
+		&"ability_1",
+		&"ability_2",
+		&"ability_3",
 	]
 	var owner_of_key: Dictionary[Key, StringName] = {}
 

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dwi5pvqvf57c1"]
+
+[ext_resource type="Script" uid="uid://c3holysav7hnw" path="res://src/ui/ability_bar.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://dxe504sa5tqwi" path="res://src/config/ability_bar_config.tres" id="2_config"]
+[ext_resource type="PackedScene" uid="uid://cubnyofu28qyf" path="res://src/ui/ability_slot.tscn" id="3_slot"]
+
+[node name="AbilityBar" type="HBoxContainer"]
+mouse_filter = 2
+alignment = 1
+script = ExtResource("1_script")
+config = ExtResource("2_config")
+slot_scene = ExtResource("3_slot")

@@ -1,0 +1,180 @@
+extends GutTest
+
+# Neu, ohne Vorbild in TheIdle: die Fähigkeitenleiste unten im Boss-Kampf. Die Plätze von links nach
+# rechts: Linksklick (Feuerball), Rechtsklick (frei), Leertaste (Blink), 1, 2, 3 (frei). Die Tasten
+# stehen in der InputMap (Regel 3), die Config nennt nur die Actions.
+#
+# Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft.
+
+const CONFIG_DIRECTORY: String = "res://src/config"
+const ABILITY_BAR_CONFIG_PATH: String = "res://src/config/ability_bar_config.tres"
+
+
+func _slot(
+	action: StringName, ability: AbilityBarSlotDef.Ability, placeholder_text: String = "x"
+) -> AbilityBarSlotDef:
+	var slot := AbilityBarSlotDef.new()
+	slot.action = action
+	slot.ability = ability
+	slot.placeholder_text = placeholder_text
+	return slot
+
+
+func _valid_config() -> AbilityBarConfig:
+	var config := AbilityBarConfig.new()
+	config.slots = [
+		_slot(&"fire", AbilityBarSlotDef.Ability.FIREBALL),
+		_slot(&"ability_1", AbilityBarSlotDef.Ability.NONE),
+	]
+	return config
+
+
+func _problems_of(config: AbilityBarConfig) -> String:
+	return " ".join(config.validate())
+
+
+func test_all_ability_bar_config_files_are_valid() -> void:
+	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, AbilityBarConfig)
+
+	assert_gt(all_configs.size(), 0, "Keine AbilityBarConfig-.tres unter %s" % CONFIG_DIRECTORY)
+	for config in all_configs:
+		assert_eq(
+			(config as AbilityBarConfig).validate(), [] as Array[String], config.resource_path
+		)
+
+
+func test_the_real_bar_has_fireball_and_blink_and_four_free_slots_in_this_order() -> void:
+	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
+	var actions: Array[StringName] = []
+	var abilities: Array[AbilityBarSlotDef.Ability] = []
+	for slot in config.slots:
+		actions.append(slot.action)
+		abilities.append(slot.ability)
+
+	assert_eq(
+		actions,
+		(
+			[&"fire", &"ability_secondary", &"blink", &"ability_1", &"ability_2", &"ability_3"]
+			as Array[StringName]
+		)
+	)
+	assert_eq(
+		abilities,
+		(
+			[
+				AbilityBarSlotDef.Ability.FIREBALL,
+				AbilityBarSlotDef.Ability.NONE,
+				AbilityBarSlotDef.Ability.BLINK,
+				AbilityBarSlotDef.Ability.NONE,
+				AbilityBarSlotDef.Ability.NONE,
+				AbilityBarSlotDef.Ability.NONE,
+			]
+			as Array[AbilityBarSlotDef.Ability]
+		)
+	)
+
+
+func test_every_action_of_the_real_bar_exists_in_the_input_map() -> void:
+	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
+
+	for slot in config.slots:
+		assert_true(InputMap.has_action(slot.action), "Action %s fehlt" % slot.action)
+
+
+func test_the_fireball_shows_a_picture_of_the_fireball_sheet() -> void:
+	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
+	var fireball_icon := config.slots[0].icon as AtlasTexture
+
+	assert_not_null(fireball_icon)
+	assert_eq(
+		fireball_icon.atlas.resource_path, "res://assets/charakter/wizard/Wizard_Fireball.png"
+	)
+	# Der Ausschnitt liegt im ersten Bild (0 bis 100 px) des Sheets.
+	assert_true(Rect2(0, 0, 100, 100).encloses(fireball_icon.region), str(fireball_icon.region))
+
+
+func test_the_config_has_no_key_and_no_cooldown_value() -> void:
+	# Regel 3: Die Tasten stehen in der InputMap; Regel 9: Die Abklingzeit kommt aus der Fähigkeit.
+	var config := AbilityBarConfig.new()
+	var slot := AbilityBarSlotDef.new()
+
+	for property_name: String in ["key", "keys", "base_cooldown_s", "cooldown_reduction"]:
+		assert_false(
+			property_name in config, "AbilityBarConfig darf %s nicht kennen" % property_name
+		)
+		assert_false(
+			property_name in slot, "AbilityBarSlotDef darf %s nicht kennen" % property_name
+		)
+
+
+func test_a_small_valid_config_is_valid() -> void:
+	assert_eq(_valid_config().validate(), [] as Array[String])
+
+
+func test_a_bar_needs_slots() -> void:
+	var config := _valid_config()
+	config.slots = []
+
+	assert_string_contains(_problems_of(config), "slots")
+
+
+func test_an_action_may_stand_on_only_one_slot() -> void:
+	var config := _valid_config()
+	config.slots.append(_slot(&"fire", AbilityBarSlotDef.Ability.BLINK))
+
+	assert_string_contains(_problems_of(config), "fire")
+
+
+func test_an_ability_may_stand_on_only_one_slot_but_free_slots_may_repeat() -> void:
+	var config := _valid_config()
+	config.slots.append(_slot(&"ability_2", AbilityBarSlotDef.Ability.NONE))
+	assert_eq(config.validate(), [] as Array[String], "zwei freie Plätze")
+
+	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.FIREBALL))
+	assert_string_contains(_problems_of(config), "FIREBALL")
+
+
+func test_a_slot_needs_an_action() -> void:
+	var config := _valid_config()
+	config.slots.append(_slot(&"", AbilityBarSlotDef.Ability.NONE))
+
+	assert_string_contains(_problems_of(config), "action")
+
+
+func test_an_ability_needs_a_picture_or_a_placeholder_but_a_free_slot_does_not() -> void:
+	var config := _valid_config()
+	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.BLINK, " "))
+
+	assert_string_contains(_problems_of(config), "placeholder_text")
+	config.slots[2].placeholder_text = "»"
+	config.slots.append(_slot(&"ability_3", AbilityBarSlotDef.Ability.NONE, ""))
+	assert_eq(config.validate(), [] as Array[String])
+
+
+func test_the_sizes_must_fit() -> void:
+	var config := _valid_config()
+	config.slot_size_px = 0
+	assert_string_contains(_problems_of(config), "slot_size_px")
+
+	config.slot_size_px = 48
+	config.icon_size_px = 49
+	assert_string_contains(_problems_of(config), "icon_size_px")
+
+	config.icon_size_px = 48
+	assert_eq(config.validate(), [] as Array[String], "Symbol so groß wie der Platz")
+
+
+func test_the_alpha_of_a_free_slot_lies_between_0_and_1() -> void:
+	for invalid_alpha: float in [-0.1, 1.1, NAN]:
+		var config := _valid_config()
+		config.empty_slot_alpha = invalid_alpha
+		assert_string_contains(_problems_of(config), "empty_slot_alpha", str(invalid_alpha))
+
+
+func test_the_threshold_for_the_remaining_time_is_finite_and_not_negative() -> void:
+	for invalid_threshold: float in [-1.0, INF, NAN]:
+		var config := _valid_config()
+		config.min_remaining_text_ms = invalid_threshold
+		assert_string_contains(
+			_problems_of(config), "min_remaining_text_ms", str(invalid_threshold)
+		)
