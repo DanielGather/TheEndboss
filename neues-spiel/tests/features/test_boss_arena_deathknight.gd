@@ -8,7 +8,8 @@ extends ArenaEncounterTestCase
 #
 # Zahlen: Boss bei (900, 506,5) mit Radius 60 und 100 Leben, Figur bei (900, 893) mit Hitbox-Radius
 # 18 (Abstand 386,5, weit außerhalb der Berührung), Basis-Angriffsschaden 1 (Seed 14, kein Krit),
-# Kontaktschaden 10.
+# Kontaktschaden 10, Schild 50 (nimmt den Schaden vor dem Leben auf; das Schild selbst:
+# test_deathknight_boss_shield.gd).
 
 const DeathknightArenaScene = preload("res://src/features/boss_arena/deathknight_arena.tscn")
 const DEATHKNIGHT: String = "deathknight"
@@ -29,6 +30,11 @@ func _build_deathknight_arena() -> BossArena:
 
 func _deathknight_of(arena: BossArena) -> DeathknightBoss:
 	return arena.get_boss() as DeathknightBoss
+
+
+## Der Boss verliert Schild und Leben (der Kampf ist am Ende des nächsten Frames gewonnen).
+func _defeat_the_deathknight(arena: BossArena) -> void:
+	arena.get_boss().take_damage(1000.0)
 
 
 func _record() -> BossRecord:
@@ -98,18 +104,29 @@ func test_the_boss_does_not_move_or_hurt_during_a_long_fight_far_away() -> void:
 # Feuerball und Kontakt
 
 
-func test_a_fireball_hit_lowers_the_life_of_the_deathknight_by_the_attack_damage() -> void:
+func test_a_fireball_hit_takes_the_attack_damage_from_the_shield_first() -> void:
 	var arena := _build_deathknight_arena()
 
 	hit_the_boss_once(arena)
 
 	assert_eq(arena.get_damage_dealt(), 1.0)
+	assert_eq(_deathknight_of(arena).get_shield_fraction(), 0.98, "49 von 50")
+	assert_eq(arena.get_boss().get_hp_fraction(), 1.0, "das Leben bleibt unberührt")
+
+
+func test_with_a_broken_shield_a_hit_lowers_the_life() -> void:
+	var arena := _build_deathknight_arena()
+	arena.get_boss().take_damage(50.0)
+
+	hit_the_boss_once(arena)
+
+	assert_eq(_deathknight_of(arena).get_shield_fraction(), 0.0)
 	assert_eq(arena.get_boss().get_hp_fraction(), 0.99)
 
 
 func test_a_missed_fireball_heals_the_boss_by_two_percent() -> void:
 	var arena := _build_deathknight_arena()
-	arena.get_boss().take_damage(50.0)
+	arena.get_boss().take_damage(100.0)
 
 	# Zielpunkt links oben außerhalb des Kreises: Der Feuerball verlässt die Arena.
 	Input.action_press(&"fire")
@@ -135,7 +152,7 @@ func test_the_arena_signals_the_victory_when_the_boss_is_defeated() -> void:
 	var arena := _build_deathknight_arena()
 	watch_signals(arena)
 
-	defeat_the_boss(arena)
+	_defeat_the_deathknight(arena)
 
 	assert_signal_emit_count(arena, "boss_defeated", 1)
 
@@ -145,7 +162,7 @@ func test_the_arena_signals_the_victory_when_the_boss_is_defeated() -> void:
 
 func test_a_victory_books_an_attempt_and_a_win_for_the_deathknight_only() -> void:
 	var arena := _build_deathknight_arena()
-	defeat_the_boss(arena)
+	_defeat_the_deathknight(arena)
 
 	run_frames(arena, 80, AIM)
 
@@ -166,7 +183,7 @@ func test_a_defeat_books_an_attempt_without_a_win() -> void:
 
 func test_the_victory_text_names_the_deathknight() -> void:
 	var arena := _build_deathknight_arena()
-	defeat_the_boss(arena)
+	_defeat_the_deathknight(arena)
 
 	run_frames(arena, 80, AIM)
 
@@ -178,7 +195,7 @@ func test_the_victory_text_names_the_deathknight() -> void:
 
 func test_the_deathknight_has_no_loot_yet_so_there_is_nothing_to_choose() -> void:
 	var arena := _build_deathknight_arena()
-	defeat_the_boss(arena)
+	_defeat_the_deathknight(arena)
 
 	run_frames(arena, 80, AIM)
 
@@ -188,6 +205,6 @@ func test_the_deathknight_has_no_loot_yet_so_there_is_nothing_to_choose() -> voi
 
 func test_the_boss_vanishes_with_the_victory() -> void:
 	var arena := _build_deathknight_arena()
-	defeat_the_boss(arena)
+	_defeat_the_deathknight(arena)
 
 	assert_false(_deathknight_of(arena).get_body().visible)
