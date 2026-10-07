@@ -10,11 +10,9 @@ extends Resource
 ## `PauseMenuUiConfig` (Boss-Kampf und Dungeon teilen das Menü).
 
 @export_group("Ergebnis")
-## Der Name des Boss im Siegtext.
-@export var boss_name: String = "Warlock"
 ## Überschrift nach einem Sieg.
 @export var victory_title: String = "Sieg!"
-## Siegtext; `%s` ist der Name des Boss.
+## Siegtext; `%s` ist der Name des Boss (`BossEncounterConfig.display_name`).
 @export var victory_format: String = "%s ist besiegt."
 ## Überschrift nach einer Niederlage.
 @export var defeat_title: String = "Niederlage"
@@ -46,7 +44,6 @@ extends Resource
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var plain_texts: Dictionary[String, String] = {
-		"boss_name": boss_name,
 		"victory_title": victory_title,
 		"defeat_title": defeat_title,
 		"defeat_text": defeat_text,

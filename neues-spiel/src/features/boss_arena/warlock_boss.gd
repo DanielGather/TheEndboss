@@ -1,5 +1,5 @@
 class_name WarlockBoss
-extends Node2D
+extends BossCharacter
 ## Der Warlock als Szene (`WarlockBoss` in warlock.behavior.ts in TheIdle, der Teil, der
 ## Pixi-Objekte anlegt, bewegt und aufräumt, und `WarlockBossSprite`/`warlock.visuals.ts`): Sie
 ## besitzt den Domain-Zustand (`WarlockBossState`: Leben, Phase, Bewegung, Fähigkeiten,
@@ -15,9 +15,6 @@ extends Node2D
 ## den Tod, was in der Luft ist verschwindet, und der Boss bewegt sich, schießt und trifft nicht
 ## mehr (in der Referenz endet der Kampf beim Sieg sofort).
 
-## Der Boss hat 0 Leben (einmal je Kampf). Die Arena meldet daraufhin den Sieg.
-signal defeated
-
 ## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Geschoss, Welle, Säulen.
 @export var gameplay_config: WarlockGameplayConfig
 ## Optik: Körper, Clips, Hitboxen, Lebensleiste, Debug-Farben.
@@ -30,11 +27,6 @@ signal defeated
 @export var wave_view_scene: PackedScene
 ## Die Szene einer Säule und ihres Ausklingens (`WarlockPillarView`).
 @export var pillar_view_scene: PackedScene
-
-## Die Zufallsquelle des Boss (Regel 5: als Parameter der Domain, nicht `randf()`): Ziele der
-## Bewegung, Abstand der Geschosse, Orte der Säulen. In `_ready()` aus dem Zufall gesät; ein Test
-## setzt einen mit festem Seed (vor `begin`, denn das Anlegen würfelt den ersten Abstand).
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _state: WarlockBossState = null
 var _body: WarlockBody = null

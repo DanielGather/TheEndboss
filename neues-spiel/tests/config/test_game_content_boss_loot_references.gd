@@ -31,9 +31,19 @@ func _table(boss_id: String, item_id: String = "iron_hat") -> BossLootTable:
 	return loot_table
 
 
+## Der Fixture-Inhalt mit diesen Tabellen und einem Boss je Tabelle (eine Tabelle eines unbekannten
+## Boss lehnt `GameContent` ab, siehe test_boss_encounters.gd).
 func _content_with(loot_tables: Array[BossLootTable]) -> GameContent:
 	var content := ContentFixture.build_content()
 	content.boss_loot_tables = loot_tables
+	var seen_boss_ids: Dictionary[String, bool] = {}
+	for loot_table in loot_tables:
+		if loot_table == null or seen_boss_ids.has(loot_table.boss_id):
+			continue
+		seen_boss_ids[loot_table.boss_id] = true
+		var encounter := BossEncounterConfig.new()
+		encounter.boss_id = loot_table.boss_id
+		content.boss_encounters.append(encounter)
 	return content
 
 

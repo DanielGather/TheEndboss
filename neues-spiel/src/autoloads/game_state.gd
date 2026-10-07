@@ -318,13 +318,13 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 
 ## Bucht das Ergebnis eines beendeten Boss-Kampfes (`reportBossEncounterResult` in TheIdle): einen
 ## Versuch, bei einem Sieg zusätzlich einen Sieg, in `boss_records` des Bosses, und speichert. Ein
-## Boss, der in den Inhalten nicht vorkommt (er hat keine Beutetabelle), wird abgelehnt. Der Schaden
-## des Kampfes kommt getrennt über `record_combat_totals`.
+## Boss, der in den Inhalten nicht vorkommt (`GameContent.boss_encounters`), wird abgelehnt. Der
+## Schaden des Kampfes kommt getrennt über `record_combat_totals`.
 func record_boss_result(boss_id: String, is_victory: bool) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	if game_content.get_boss_loot_table(boss_id) == null:
+	if game_content.get_boss_encounter(boss_id) == null:
 		return Outcome.failure(
 			ErrorCodes.BOSS_RESULT_UNKNOWN_BOSS,
 			"Dieser Boss ist unbekannt, sein Ergebnis wird nicht gebucht."

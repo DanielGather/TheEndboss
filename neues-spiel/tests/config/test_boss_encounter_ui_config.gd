@@ -14,7 +14,6 @@ const CONFIG_DIRECTORY: String = "res://src/config"
 const UI_CONFIG_PATH: String = "res://src/config/boss_encounter_ui_config.tres"
 
 const TEXT_PROPERTIES: Array[String] = [
-	"boss_name",
 	"victory_title",
 	"defeat_title",
 	"defeat_text",
@@ -46,7 +45,7 @@ func test_the_real_config_has_the_texts_of_the_reference_project() -> void:
 
 	assert_eq(config.victory_title, "Sieg!")
 	assert_eq(config.defeat_title, "Niederlage")
-	assert_eq(config.victory_format % config.boss_name, "Warlock ist besiegt.")
+	assert_eq(config.victory_format % "Warlock", "Warlock ist besiegt.")
 	assert_eq(config.defeat_text, "Versuch es erneut.")
 	assert_eq(config.back_button, "Zurück")
 	assert_eq(config.loot_prompt, "Wähle eine Beute:")

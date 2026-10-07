@@ -40,6 +40,11 @@ extends Resource
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
 @export var item_upgrade_config: ItemUpgradeConfig
 
+@export_group("Bosse")
+## Alle Bosse mit ID und Name, in der Reihenfolge der Boss-Auswahl. Ein Boss, der hier fehlt, ist
+## dem Spiel unbekannt: Sein Ergebnis wird nicht gebucht (`GameState.record_boss_result`).
+@export var boss_encounters: Array[BossEncounterConfig] = []
+
 @export_group("Beute")
 ## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
 @export var boss_loot_tables: Array[BossLootTable] = []
@@ -75,7 +80,16 @@ func get_smithing_recipe(recipe_id: String) -> SmithingRecipeDef:
 	return null
 
 
-## Die Beutetabelle dieses Bosses, oder null, wenn er keine hat.
+## Der Boss mit dieser ID, oder null, wenn es keinen gibt.
+func get_boss_encounter(boss_id: String) -> BossEncounterConfig:
+	for encounter in boss_encounters:
+		if encounter != null and encounter.boss_id == boss_id:
+			return encounter
+	return null
+
+
+## Die Beutetabelle dieses Bosses, oder null, wenn er keine hat (ein Boss ohne Tabelle lässt
+## nichts fallen).
 func get_boss_loot_table(boss_id: String) -> BossLootTable:
 	for loot_table in boss_loot_tables:
 		if loot_table != null and loot_table.boss_id == boss_id:
@@ -128,6 +142,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_inventory_slots())
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_item_upgrades())
+	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
 	problems.append_array(_validate_dungeon())
 
@@ -307,9 +322,27 @@ func _find_upgrade_reference_problems(upgrade_def: ItemUpgradeDef) -> Array[Stri
 	return problems
 
 
+## Die Bosse: jede ID kommt nur einmal vor, jeder Eintrag prüft sich selbst.
+func _validate_boss_encounters() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_boss_ids: Dictionary[String, bool] = {}
+	for encounter_index in boss_encounters.size():
+		var encounter := boss_encounters[encounter_index]
+		if encounter == null:
+			problems.append("boss_encounters[%d] fehlt." % encounter_index)
+			continue
+		for problem in encounter.validate():
+			problems.append('Boss "%s": %s' % [encounter.boss_id, problem])
+		if seen_boss_ids.has(encounter.boss_id):
+			problems.append('doppelte boss_id "%s" in boss_encounters.' % encounter.boss_id)
+		seen_boss_ids[encounter.boss_id] = true
+	return problems
+
+
 ## Die Beutetabellen gegen die Item-Liste (validateBossLootTables in TheIdle plus "jedes Boss-Item
-## steht in ITEM_DEFS und hat Stat-Werte"): jede `boss_id` und jedes Beuteteil kommt nur einmal vor,
-## und jedes Beuteteil ist eine Ausrüstung aus `items` (damit hat es Form und Stats als
+## steht in ITEM_DEFS und hat Stat-Werte"): jede `boss_id` kommt nur einmal vor und gehört zu einem
+## Boss aus `boss_encounters` (ein Boss darf aber ohne Tabelle sein), jedes Beuteteil kommt nur
+## einmal vor, und jedes Beuteteil ist eine Ausrüstung aus `items` (damit hat es Form und Stats als
 ## Pflichtfelder). Was eine Tabelle allein prüfen kann, steht in `BossLootTable.validate()`.
 func _validate_boss_loot() -> Array[String]:
 	var problems: Array[String] = []
@@ -325,6 +358,8 @@ func _validate_boss_loot() -> Array[String]:
 		if seen_boss_ids.has(loot_table.boss_id):
 			problems.append('doppelte boss_id "%s".' % loot_table.boss_id)
 		seen_boss_ids[loot_table.boss_id] = true
+		if get_boss_encounter(loot_table.boss_id) == null:
+			problems.append("%s: der Boss steht nicht in boss_encounters." % prefix)
 
 		for drop in loot_table.drops:
 			if drop == null or drop.item_id.is_empty():

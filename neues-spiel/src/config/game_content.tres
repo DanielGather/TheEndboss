@@ -39,6 +39,9 @@
 [ext_resource type="Resource" path="res://src/config/items/warlock_pauldrons.tres" id="37_wl007"]
 [ext_resource type="Resource" path="res://src/config/items/warlock_necklace.tres" id="38_wl008"]
 [ext_resource type="Resource" path="res://src/config/items/warlock_ring.tres" id="39_wl009"]
+[ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="44_be001"]
+[ext_resource type="Resource" path="res://src/config/boss_encounter_config.tres" id="45_be002"]
+[ext_resource type="Resource" path="res://src/config/deathknight_encounter_config.tres" id="46_be003"]
 [ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="40_bl001"]
 [ext_resource type="Resource" path="res://src/config/boss_loot/warlock_loot.tres" id="41_bl002"]
 [ext_resource type="Resource" path="res://src/config/feature_flags.tres" id="42_ff001"]
@@ -55,6 +58,7 @@ smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtR
 smithing_recipes = Array[ExtResource("21_ce3kk")]([ExtResource("22_4o1cw"), ExtResource("23_6gw0f"), ExtResource("24_jc86b"), ExtResource("25_saixi"), ExtResource("26_6a6bh")])
 inventory_grid_config = ExtResource("28_k3m9q")
 item_upgrade_config = ExtResource("29_w7n2d")
+boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])
 feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")

@@ -43,11 +43,13 @@ extends FullscreenFeature
 ## Berührung des Kreises, 10 Schaden, danach 1 s unverwundbar). Eine Leiste (`EntityHealthBar`) über
 ## der Figur zeigt das Leben. Bei 0 Leben ist der Kampf verloren (siehe oben).
 ##
-## Der Warlock (`WarlockBoss`, `boss_scene`) steht in der Mitte der Arena. Er bekommt das gedeckelte
-## Delta, die Hitbox der Figur und die Größe der Arena und gibt den Schaden an der Figur zurück;
-## sein Kreis ist das Ziel des Feuerballs: Ein Treffer senkt sein Leben um den Schaden aus den
-## Endwerten (Regel 9), ein Fehlschuss heilt ihn um 2 %, bei 0 Leben meldet die Arena
-## `boss_defeated`. Ohne `boss_scene` gibt es keinen Boss.
+## Der Boss (`BossCharacter`, `boss_scene`; der Warlock oder der Deathknight) steht in der Mitte der
+## Arena. Er bekommt das gedeckelte Delta, die Hitbox der Figur und die Größe der Arena und gibt den
+## Schaden an der Figur zurück; sein Kreis ist das Ziel des Feuerballs: Ein Treffer senkt sein Leben
+## um den Schaden aus den Endwerten (Regel 9), ein Fehlschuss heilt ihn (beim Warlock um 2 %), bei 0
+## Leben meldet die Arena `boss_defeated`. Ohne `boss_scene` gibt es keinen Boss. Die Arena kennt
+## nur die Schnittstelle `BossCharacter`; ein neuer Boss ist eine neue Szene und eine geerbte
+## Arena-Szene, keine Änderung hier.
 ##
 ## Im Debug-Build steht in einer Arena ohne Boss ein Übungsziel (`PracticeTarget`), an dem sich die
 ## Angriffe prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
@@ -84,8 +86,9 @@ signal boss_defeated
 @export var practice_target_scene: PackedScene
 ## Die Szene der Anzeige des Übungsziels (nur im Debug-Build).
 @export var practice_readout_scene: PackedScene
-## Die Szene des Boss (`WarlockBoss`). Leer (`null`): kein Boss, dann gilt im Debug-Build das
-## Übungsziel.
+## Die Szene des Boss (ein `BossCharacter`: Warlock, Deathknight). Leer (`null`): kein Boss, dann
+## gilt im Debug-Build das Übungsziel. Eine Arena je Boss ist eine geerbte Szene dieser mit anderem
+## Boss und anderem Kampf.
 @export var boss_scene: PackedScene
 ## Gegen wen der Kampf läuft und wie lange der Ergebnis-Bildschirm nach dem Sieg wartet. Die
 ## Wartezeit nach dem Tod der Figur steht in der `WizardSpriteConfig`.
@@ -126,7 +129,7 @@ var _lifesteal: float = 0.0
 var _vitals: PlayerVitals = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
-var _boss: WarlockBoss = null
+var _boss: BossCharacter = null
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
 
@@ -314,8 +317,8 @@ func get_damage_dealt() -> float:
 	return _damage_dealt
 
 
-## Der Warlock (`null`, wenn die Arena keine `boss_scene` hat).
-func get_boss() -> WarlockBoss:
+## Der Boss (`null`, wenn die Arena keine `boss_scene` hat).
+func get_boss() -> BossCharacter:
 	return _boss
 
 
@@ -613,14 +616,14 @@ func _on_viewport_size_changed() -> void:
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
 
-## Der Warlock steht zwischen Boden und Spielfigur, in der Mitte der Arena. Sein Generator ist der
+## Der Boss steht zwischen Boden und Spielfigur, in der Mitte der Arena. Sein Generator ist der
 ## der Arena, wenn sie einen hat (ein Test); ein Boss, der besiegt wird, meldet es nach oben.
 func _install_boss() -> void:
 	if boss_scene == null:
 		return
-	_boss = boss_scene.instantiate() as WarlockBoss
-	if boss_gameplay_config != null:
-		_boss.gameplay_config = boss_gameplay_config
+	_boss = boss_scene.instantiate() as BossCharacter
+	if boss_gameplay_config != null and _boss is WarlockBoss:
+		(_boss as WarlockBoss).gameplay_config = boss_gameplay_config
 	var world := _floor.get_parent()
 	world.add_child(_boss)
 	world.move_child(_boss, _floor.get_index() + 1)

@@ -48,7 +48,7 @@ func show_victory(boss_id: String, loot_offer: BossLootOffer) -> void:
 	_boss_id = boss_id
 	_offer = loot_offer
 	_panel.title = ui_config.victory_title
-	_message_label.text = ui_config.victory_format % ui_config.boss_name
+	_message_label.text = ui_config.victory_format % _get_boss_name(boss_id)
 	_show_screen()
 
 
@@ -64,6 +64,12 @@ func show_defeat() -> void:
 ## Die Auswahl, die gerade gezeigt wird (`null` ohne).
 func get_offer() -> BossLootOffer:
 	return _offer
+
+
+## Der Name des Boss aus den Inhalten; eine unbekannte ID (nur ein Fehler der Daten) zeigt die ID.
+func _get_boss_name(boss_id: String) -> String:
+	var encounter := GameState.game_content.get_boss_encounter(boss_id)
+	return boss_id if encounter == null else encounter.display_name
 
 
 func _show_screen() -> void:
