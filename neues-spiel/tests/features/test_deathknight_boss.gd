@@ -7,14 +7,26 @@ extends GutTest
 # test_boss_arena_deathknight.gd.
 #
 # Zahlen der Config: 100 Leben, Hitbox-Radius 60, Heilung 2 % je Fehlschuss, Start (900, 506,5).
+# Die Tests hier laufen ohne Schild (die Config der Szene mit `max_shield` 0), damit es um Leben und
+# Körper geht; das Schild mit seinen Leisten: test_deathknight_boss_shield.gd.
 
 const DeathknightBossScene = preload("res://src/features/boss_arena/deathknight_boss.tscn")
 const START: Vector2 = Vector2(900.0, 506.5)
 const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 
 
+func _config_without_shield() -> DeathknightConfig:
+	var config := load("res://src/config/deathknight_config.tres").duplicate() as DeathknightConfig
+	config.shield = BossShieldConfig.new()
+	config.shield.max_shield = 0.0
+	config.shield.start_shield = 0.0
+	return config
+
+
 func _build_boss(begin: bool = true) -> DeathknightBoss:
-	var boss := add_child_autofree(DeathknightBossScene.instantiate()) as DeathknightBoss
+	var boss := DeathknightBossScene.instantiate() as DeathknightBoss
+	boss.config = _config_without_shield()
+	add_child_autofree(boss)
 	if begin:
 		boss.begin(START)
 	return boss

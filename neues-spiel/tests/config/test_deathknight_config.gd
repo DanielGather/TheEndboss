@@ -13,6 +13,8 @@ const CONFIG_PATH: String = "res://src/config/deathknight_config.tres"
 func _valid_config() -> DeathknightConfig:
 	var config := DeathknightConfig.new()
 	config.health_bar = HealthBarConfig.new()
+	config.shield_bar = HealthBarConfig.new()
+	config.shield = BossShieldConfig.new()
 	return config
 
 
@@ -41,6 +43,8 @@ func test_the_real_config_has_the_values_of_the_first_version() -> void:
 	assert_eq(config.hitbox_radius, 60.0)
 	assert_eq(config.body_radius, 60.0)
 	assert_not_null(config.health_bar)
+	assert_not_null(config.shield)
+	assert_not_null(config.shield_bar)
 
 
 func test_the_hitbox_and_the_visible_body_are_separate_values() -> void:
@@ -126,3 +130,36 @@ func test_a_problem_of_the_health_bar_is_reported_with_its_name() -> void:
 	config.health_bar.width = 0.0
 
 	assert_string_contains(_problems_of(config), "health_bar: width")
+
+
+func test_a_missing_shield_or_shield_bar_is_reported() -> void:
+	var config := _valid_config()
+	config.shield = null
+	config.shield_bar = null
+
+	assert_string_contains(_problems_of(config), "shield fehlt")
+	assert_string_contains(_problems_of(config), "shield_bar fehlt")
+
+
+func test_a_problem_of_the_shield_is_reported_with_its_name() -> void:
+	var config := _valid_config()
+	config.shield.max_shield = -1.0
+
+	assert_string_contains(_problems_of(config), "shield: max_shield")
+
+
+func test_a_problem_of_the_shield_bar_is_reported_with_its_name() -> void:
+	var config := _valid_config()
+	config.shield_bar.height = 0.0
+
+	assert_string_contains(_problems_of(config), "shield_bar: height")
+
+
+func test_the_shield_bar_stands_above_the_health_bar() -> void:
+	var config := load(CONFIG_PATH) as DeathknightConfig
+
+	var life_top := config.health_bar.offset_y
+	var shield_bottom := config.shield_bar.offset_y - config.shield_bar.height
+
+	assert_gt(config.shield_bar.offset_y, life_top, "höher als die Lebensleiste")
+	assert_gte(shield_bottom, life_top, "ohne Überlappung")

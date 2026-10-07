@@ -3,7 +3,8 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle: der Deathknight, der zweite Boss, als Entscheidung. Vorerst ein
 # Kreis, der still steht: Leben, Schaden, Heilung bei Fehlschuss und Kollisionskreis. Die Zahlen
 # sind die der `DeathknightConfig` (100 Leben, 2 % Heilung je Fehlschuss, Hitbox-Radius 60), hier
-# mit einer eigenen Config nachgestellt; erwartet wird von Hand gerechnet.
+# mit einer eigenen Config nachgestellt, und zwar ohne Schild (`max_shield` 0), damit es hier nur um
+# das Leben geht; das Schild: test_deathknight_state_shield.gd. Erwartet wird von Hand gerechnet.
 
 const START: Vector2 = Vector2(900.0, 506.5)
 
@@ -13,6 +14,9 @@ func _config(max_hp: float = 100.0, miss_heal_percent: float = 2.0) -> Deathknig
 	config.max_hp = max_hp
 	config.miss_heal_percent_of_max_hp = miss_heal_percent
 	config.hitbox_radius = 60.0
+	config.shield = BossShieldConfig.new()
+	config.shield.max_shield = 0.0
+	config.shield.start_shield = 0.0
 	return config
 
 

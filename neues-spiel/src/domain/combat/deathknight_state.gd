@@ -1,13 +1,15 @@
 class_name DeathknightState
 extends RefCounted
-## Der Deathknight als Entscheidung: Leben und Kollisionskreis eines Boss, der still in der Arena
-## steht. Neu, ohne Vorbild in TheIdle. Die Szene (`DeathknightBoss`) zeigt ihn. Zustand eines
+## Der Deathknight als Entscheidung: Schild, Leben und Kollisionskreis eines Boss, der still in der
+## Arena steht. Schaden trifft erst das Schild (`BossShield`), was darüber hinausgeht, das Leben.
+## Neu, ohne Vorbild in TheIdle. Die Szene (`DeathknightBoss`) zeigt ihn. Zustand eines
 ## Echtzeit-Laufs: Er gehört nie in den Spielstand, der Kampf endet mit einem Ergebnis. Alle Zahlen
 ## stehen in der `DeathknightConfig`; Fähigkeiten und Bewegung kommen später hinzu.
 
 var _config: DeathknightConfig
 var _position: Vector2
 var _hp: float
+var _shield: BossShield
 
 
 ## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers).
@@ -16,6 +18,7 @@ static func create(config: DeathknightConfig, start_position: Vector2) -> Deathk
 	boss._config = config
 	boss._position = start_position
 	boss._hp = config.max_hp
+	boss._shield = BossShield.create(config.shield)
 	return boss
 
 
@@ -47,9 +50,27 @@ func get_hitbox() -> CircleHitbox:
 	return CircleHitbox.create(_position, _config.hitbox_radius)
 
 
-## Schaden am Boss: Das Leben sinkt höchstens bis 0.
+## Das Schild (nur lesen; ändern darf es allein der Boss über `take_damage` und `advance`).
+func get_shield() -> BossShield:
+	return _shield
+
+
+## Ein Frame: Die Zeit läuft für die Erneuerung des Schilds (das auf `max_frame_delta_ms` gedeckelte
+## Delta). Ein besiegter Boss tut nichts mehr.
+func advance(delta_ms: float) -> void:
+	if is_defeated():
+		return
+	_shield.tick(delta_ms)
+
+
+## Schaden am Boss: Er trifft erst das Schild, der Rest das Leben (das höchstens bis 0 sinkt).
+## Danach prüft das Schild, ob das Leben eine Schwelle seiner Erneuerung erreicht hat.
 func take_damage(amount: float) -> void:
-	_hp = maxf(0.0, _hp - amount)
+	if is_defeated():
+		return
+	_hp = maxf(0.0, _hp - _shield.absorb(amount))
+	if not is_defeated():
+		_shield.on_life_changed(get_hp_fraction())
 
 
 ## Heilt den Boss, höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.

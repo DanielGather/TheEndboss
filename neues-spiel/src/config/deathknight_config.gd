@@ -1,13 +1,19 @@
 class_name DeathknightConfig
 extends Resource
 ## Alle Zahlen des Deathknight, des zweiten Boss. Er ist vorerst ein Kreis, der sich nicht bewegt
-## und nichts tut: Leben, Heilung bei Fehlschuss und Körper stehen hier, seine Fähigkeiten und seine
-## Optik kommen später (jede Mechanik bekommt dann eine eigene Gruppe oder Sub-Resource). Neu, ohne
-## Vorbild in TheIdle. Schaden, Krit und Abklingzeit der Spielfigur stehen nicht hier (Regel 9).
+## und nichts tut: Leben, Schild, Heilung bei Fehlschuss und Körper stehen hier, seine Fähigkeiten
+## und seine Optik kommen später (jede Mechanik bekommt dann eine eigene Gruppe oder Sub-Resource).
+## Neu, ohne Vorbild in TheIdle. Schaden, Krit und Abklingzeit der Spielfigur stehen nicht hier
+## (Regel 9).
 
 @export_group("Leben")
 ## Volles Leben des Boss.
 @export var max_hp: float = 100.0
+
+@export_group("Schild")
+## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
+## trifft erst das Schild, dann das Leben.
+@export var shield: BossShieldConfig
 
 @export_group("Heilung")
 ## Heilung bei jedem Fehlschuss (ein Feuerball verlässt die Arena, ohne zu treffen), in Prozent des
@@ -33,6 +39,14 @@ extends Resource
 ## Größe, Lage und Farben der Leiste über dem Boss. Der Abstand nach oben ist die Höhe von der
 ## Körpermitte bis zur Unterkante der Leiste.
 @export var health_bar: HealthBarConfig
+
+@export_group("Schildleiste")
+## Größe, Lage und Farben der Leiste des Schilds. Sie steht über der Lebensleiste: Ihr Abstand nach
+## oben (`offset_y`) ist größer als der der Lebensleiste, damit beide nicht überlappen.
+@export var shield_bar: HealthBarConfig
+## Die Leiste verschwindet, solange das Schild zerstört ist. Aus: Der leere Hintergrund bleibt
+## stehen (zeigt, dass ein Schild da war und vielleicht wiederkommt).
+@export var hides_shield_bar_when_broken: bool = false
 
 @export_group("Debug")
 ## Farbe des Hitbox-Kreises im Debug-Overlay (Action `debug_toggle`, nur im Debug-Build).
@@ -71,9 +85,25 @@ func validate() -> Array[String]:
 		problems.append(
 			"debug_line_width muss endlich und größer als 0 sein (ist %s)." % debug_line_width
 		)
+	problems.append_array(_find_bar_and_shield_problems())
+	return problems
+
+
+func _find_bar_and_shield_problems() -> Array[String]:
+	var problems: Array[String] = []
 	if health_bar == null:
 		problems.append("health_bar fehlt.")
 	else:
 		for problem in health_bar.validate():
 			problems.append("health_bar: %s" % problem)
+	if shield_bar == null:
+		problems.append("shield_bar fehlt.")
+	else:
+		for problem in shield_bar.validate():
+			problems.append("shield_bar: %s" % problem)
+	if shield == null:
+		problems.append("shield fehlt.")
+	else:
+		for problem in shield.validate():
+			problems.append("shield: %s" % problem)
 	return problems
