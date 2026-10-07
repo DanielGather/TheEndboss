@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DeathknightConfig" format=3 uid="uid://ccdrvq3svx8ly"]
+
+[ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="1_bar"]
+[ext_resource type="Script" uid="uid://d3yb3gydwtts5" path="res://src/config/deathknight_config.gd" id="2_config"]
+
+[sub_resource type="Resource" id="Resource_bar"]
+script = ExtResource("1_bar")
+width = 70.0
+height = 7.0
+corner_radius = 4.0
+offset_y = 90.0
+
+[resource]
+script = ExtResource("2_config")
+health_bar = SubResource("Resource_bar")

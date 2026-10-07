@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dgx10q4o3rceo"]
+
+[ext_resource type="PackedScene" uid="uid://bfjfkg0cmsj1i" path="res://src/features/boss_arena/boss_arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" uid="uid://c7m8kvarillrl" path="res://src/features/boss_arena/deathknight_boss.tscn" id="2_boss"]
+[ext_resource type="Resource" uid="uid://0gga7r7fiisb" path="res://src/config/deathknight_encounter_config.tres" id="3_encounter"]
+
+[node name="BossArena" instance=ExtResource("1_arena")]
+boss_scene = ExtResource("2_boss")
+encounter_config = ExtResource("3_encounter")

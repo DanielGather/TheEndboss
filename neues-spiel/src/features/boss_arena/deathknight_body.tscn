@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dr15uwyua61i4"]
+
+[ext_resource type="Script" uid="uid://cadq5qocdi7nd" path="res://src/features/boss_arena/deathknight_body.gd" id="1_script"]
+
+[node name="DeathknightBody" type="Node2D"]
+script = ExtResource("1_script")

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c7m8kvarillrl"]
+
+[ext_resource type="Script" uid="uid://xwkqcn2h41kw" path="res://src/features/boss_arena/deathknight_boss.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://ccdrvq3svx8ly" path="res://src/config/deathknight_config.tres" id="2_config"]
+[ext_resource type="PackedScene" uid="uid://dr15uwyua61i4" path="res://src/features/boss_arena/deathknight_body.tscn" id="3_body"]
+[ext_resource type="PackedScene" uid="uid://dmm3qqwwtqpmh" path="res://src/features/boss_arena/entity_health_bar.tscn" id="4_bar"]
+
+[node name="DeathknightBoss" type="Node2D"]
+script = ExtResource("1_script")
+config = ExtResource("2_config")
+
+[node name="Body" parent="." instance=ExtResource("3_body")]
+unique_name_in_owner = true
+
+[node name="HealthBar" parent="." instance=ExtResource("4_bar")]
+unique_name_in_owner = true
