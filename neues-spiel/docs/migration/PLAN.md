@@ -691,6 +691,14 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 
 ---
 
+## Später (Ideen, nicht beschlossen)
+
+Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist gebaut oder fest zugesagt.
+
+- **Gewichtete Level-up-Auswahl im Dungeon.** Heute zieht `LevelUpChoices.select` gleichverteilt aus den wählbaren Optionen (`pick_random_subset`); keine Option ist wahrscheinlicher als eine andere. Idee: Jede `AbilityUpgradeOption` bekommt ein Gewicht (`weight`, Standard 1; als Config-Wert, Regel 8), die Ziehung wird gewichtet und bleibt ohne Wiederholung. So lassen sich seltene Upgrades und Freischaltungen einstellen, statt dass die Zahl der Feuerball-Upgrades die Chance auf eine neue Fähigkeit senkt. Berührt `ability_upgrade_option.gd`, `level_up_choices.gd` (mit Tests, der Zufall bleibt ein Parameter) und `dungeon_abilities.tres`.
+
+---
+
 ## Nicht portieren (Gesamtliste)
 
 | Bereich | Quelle | Grund |

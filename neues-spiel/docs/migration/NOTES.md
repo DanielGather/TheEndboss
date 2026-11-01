@@ -540,3 +540,29 @@ Das sind keine Abweichungen im Spielverhalten, aber Festlegungen und Eigenheiten
 **Hier:** Nahkämpfer Kontaktschaden 15, Erz-Drop 15 % (1–2), Abklingzeit weiter 800 ms (sie muss länger sein als der Schlag-Clip, sonst startet der Clip neu und der Schaden fällt nie). Schütze Leben 16, XP 14, Pfeilschaden 8, Pfeiltempo 290, Abklingzeit 2700 ms, Erz-Drop 30 % (1–2). Kultist XP 20, Laserschaden 8, Laserlänge 1200, kein Erz-Drop, Barren-Drop 5 %. Die Config-Tests prüfen diese Werte.
 **Schild des Deathknight:** Erneuerung beim Leben (`AT_HP_PERCENT`) bei 75, 50 und 25 % statt 50 und 25 %.
 **Warum:** Wunsch des Spielers (Balance). Die Tests der Szenen hängen nicht an diesen Werten, wo es nicht nötig ist (Schildleisten-Test setzt seine Schwelle selbst).
+
+## Lebensleiste im Boss-Kampf mit Zahl
+
+Bewusst anders als die Referenz: Im Boss-Kampf sind die Leisten von Spieler (`boss_fight_health_bar` in `PlayerCombatConfig`, 90 x 16) und Bossen (120 x 18) dicker und zeigen "aktuell / maximal" als Zahl im Balken (`HealthBarConfig.shows_value`). Der Dungeon behält die dezente Leiste (50 x 6). Lebensraub zeigt im Boss-Kampf wie im Dungeon eine grüne Heilzahl über der Leiste der Figur.
+
+## Schnellere Zauber gilt für alle Fähigkeiten
+
+Bewusst anders als die Referenz: Das Upgrade `fireball_cooldown_reduction` ("Reduziert den Cooldown aller Fähigkeiten um 5 %") hat den Scope `ANY` statt `FIREBALL`. Der Faktor wirkt auf die Abklingzeit des Feuerballs, der Feuerwelle, den Takt des Flammenmantels und den Abstand der Meteorschwünge (multiplikativ, wie die Abklingzeit-Verringerung des Charakters). Die ID bleibt, damit nichts anderes bricht. **Warum:** Wunsch des Spielers; zum Ausprobieren, ob es zu stark ist. Zurück auf den Feuerball: Scope wieder `FIREBALL` in `dungeon_abilities.tres`.
+
+## Prozentwerte mit einer Nachkommastelle
+
+`Stats.format_stat_value` zeigt Prozent mit höchstens einer Nachkommastelle und Komma ("7,2 %"), ganze Werte bleiben "7 %". Die Referenz rundet auf ganze Prozent. **Warum:** Eine Krit-Chance von 7,2 % wirkt mit 7,2 %, das Charakterfenster zeigte 7 % und passte nicht zur Fähigkeiten-Anzeige.
+
+## Dungeon-Wellen und Gegnergrenze (von Daniel eingestellt)
+
+**Referenz:** zehn Wellen mit 10 bis 25 Gegnern je Eintrag, höchstens 150 Gegner gleichzeitig (`maxTotalAliveEnemies`).
+**Hier:** `dungeon_config.tres` hat deutlich mehr Gegner (z. B. 75 bis 350 Skelette je Welle, Welle 10 mit 350 Skeletten im Takt 100 ms) und `max_total_alive_enemies = 5000`. Einträge mit `count = 0` spawnen nicht; die Validierung erlaubt deshalb 0 (negativ bleibt ungültig). Die Config-Tests prüfen diese Werte.
+**Warum:** Wunsch des Spielers (Balance).
+
+## Patchnotes im Spiel (neu, ohne Vorbild in TheIdle)
+
+TheIdle hat keine Patchnotes. Hier: `CHANGELOG.md` (eine Quelle, Format `## <Version> – <Datum>` mit `- `-Stichpunkten) wird von `Changelog.parse` gelesen (reine Domain, `GameVersion` vergleicht semantisch). Nach dem Laden entscheidet `PatchNotesPlan.plan_patch_notes`, die Hauptszene führt aus: erster Start merkt die Version still, eine neuere Version zeigt den Dialog `PatchNotesDialog` mit allen Abschnitten seit der gemerkten Version (bis einschließlich der aktuellen) und merkt sie erst nach "OK", ein Downgrade zeigt nichts. Gibt es im Bereich keinen Abschnitt, erscheint kein Dialog und die Version wird trotzdem gemerkt (das PRD sagt "kein Eintrag für die aktuelle Version"; hier zählt jeder Abschnitt dazwischen, damit ein ausgelassener Eintrag nicht die älteren verschluckt). Ein Klick auf die Versionsnummer zeigt alle Patchnotes.
+
+**Speicherort:** nicht im Spielstand, sondern `user://settings.cfg` (`LocalSettingsRepository`, Schlüssel `last_seen_version`), damit das Zurücksetzen des Fortschritts sie nicht berührt. Adapter: `SettingsRepository` (abstrakt), `ChangelogSource` / `FileChangelogSource`. Die Hauptszene nimmt in Tests Fälschungen über `MainScreen.default_settings_repository` und `default_changelog_source`, die `UiStateTestCase` setzt.
+
+**Export:** `.md` exportiert Godot nicht von selbst; im Preset "Windows Desktop" steht deshalb `include_filter="CHANGELOG.md"` in `export_presets.cfg`. Zu prüfen bei der Abnahme: Im Release-Build erscheint der Text.
