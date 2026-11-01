@@ -109,7 +109,8 @@ func test_there_are_fourteen_options_with_unique_ids_in_the_order_of_the_referen
 
 
 func test_the_fireball_options_have_the_labels_scope_and_limits_of_the_reference() -> void:
-	# [id, label, maxPicksPerRun]; alle gelten für den Feuerball.
+	# [id, label, maxPicksPerRun]; alle gelten für den Feuerball, außer "Schnellere Zauber": Das gilt
+	# bewusst für alle Fähigkeiten (Abweichung von der Referenz, docs/migration/NOTES.md).
 	var expected: Array = [
 		["fireball_double_shot", "Doppelschuss", 1],
 		["fireball_cooldown_reduction", "Schnellere Zauber", 0],
@@ -123,7 +124,12 @@ func test_the_fireball_options_have_the_labels_scope_and_limits_of_the_reference
 	for entry: Array in expected:
 		var option := _option(entry[0])
 		assert_eq(option.label, entry[1], entry[0])
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
+		var expected_scope := (
+			AbilityUpgradeOption.Scope.ANY
+			if entry[0] == "fireball_cooldown_reduction"
+			else AbilityUpgradeOption.Scope.FIREBALL
+		)
+		assert_eq(option.scope, expected_scope, entry[0])
 		assert_eq(option.max_picks_per_run, entry[2], entry[0])
 		assert_false(option.has_requirement(), entry[0])
 
@@ -208,3 +214,11 @@ func test_the_boosts_of_the_unlocked_abilities_wait_for_their_unlock() -> void:
 		"meteor_shower_damage_boost",
 	]:
 		assert_eq(_option(option_id).scope, AbilityUpgradeOption.Scope.ANY, option_id)
+
+
+func test_the_cooldown_reduction_option_applies_to_every_ability() -> void:
+	var option := _option("fireball_cooldown_reduction")
+
+	assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY)
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		assert_true(option.applies_to(ability_id))

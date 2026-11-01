@@ -18,13 +18,6 @@ extends Control
 @onready var _wave_label: Label = %WaveLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
-@onready var _hint_label: Label = %HintLabel
-
-
-func _ready() -> void:
-	_hint_label.text = ui_config.run_hint_format.format(
-		{"pause": InputActionText.get_key_text(&"ui_cancel")}
-	)
 
 
 ## Das Leben: aufgerundet (wie `Math.ceil` der Referenz: 0,4 Leben sind noch "1"), das Maximum

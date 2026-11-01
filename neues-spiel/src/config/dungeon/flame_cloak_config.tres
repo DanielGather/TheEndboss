@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FlameCloakConfig" format=3 uid="uid://d2bw1roh0t64d"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_config.gd" id="1_lrvey"]
+[ext_resource type="Script" uid="uid://d17vn88e3hcnt" path="res://src/config/dungeon/flame_cloak_config.gd" id="1_lrvey"]
 
 [resource]
 script = ExtResource("1_lrvey")

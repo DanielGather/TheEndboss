@@ -1,0 +1,175 @@
+class_name AbilityListUiConfig
+extends Resource
+## Texte und Maße der Fähigkeiten-Leiste am unteren Rand des Dungeons (neu, ohne Vorbild in der
+## Referenz): je gewählter Fähigkeit ein kleines Symbol ohne Text, im Infokasten (nur unter dem
+## Zeiger) alle Werte. Alle Texte stehen hier (Regel 8). Die Vorlagen haben benannte Platzhalter
+## in geschweiften Klammern (`{seconds}`); `validate()` prüft, dass jeder da ist.
+
+@export_group("Fähigkeiten")
+## Aussehen und Beschreibung des Feuerballs.
+@export var fireball: AbilityDisplay
+## Aussehen und Beschreibung der Feuerwelle.
+@export var firewave: AbilityDisplay
+## Aussehen und Beschreibung des Flammenmantels.
+@export var flame_cloak: AbilityDisplay
+## Aussehen und Beschreibung des Meteorschauers.
+@export var meteor_shower: AbilityDisplay
+
+@export_group("Werte")
+## Abklingzeit im Infokasten; Platzhalter `{seconds}` (Sekunden, mit Komma).
+@export var cooldown_format: String = "Abklingzeit {seconds} s"
+## Takt des Flammenmantels im Infokasten (er tickt, statt abzuklingen); Platzhalter `{seconds}`.
+@export var tick_interval_format: String = "Alle {seconds} s"
+## Schaden im Infokasten; Platzhalter `{damage}`.
+@export var damage_format: String = "Schaden {damage}"
+## Radius im Infokasten; Platzhalter `{radius}`.
+@export var radius_format: String = "Radius {radius}"
+## Farbe der dunklen Fläche, die beim Abklingen das Symbol abdeckt.
+@export var cooldown_overlay_color: Color = Color(0.0, 0.0, 0.0, 0.65)
+
+@export_group("Infokasten")
+## Krit-Chance; Platzhalter `{percent}` (Prozent).
+@export var crit_chance_format: String = "Krit-Chance {percent} %"
+## Krit-Schaden; Platzhalter `{factor}` (Faktor).
+@export var crit_damage_format: String = "Krit-Schaden ×{factor}"
+## Reichweite der Zielsuche (Feuerball); Platzhalter `{range}`.
+@export var range_format: String = "Reichweite {range}"
+## Schüsse je Einsatz (Feuerball); Platzhalter `{count}`.
+@export var projectiles_format: String = "Projektile {count}"
+## Durchschlag (Feuerball); Platzhalter `{hits}` (weitere Gegner).
+@export var pierce_format: String = "Durchschlag {hits} weitere Gegner"
+## Explosion beim Einschlag (Feuerball); Platzhalter `{radius}` und `{percent}` (Schaden relativ
+## zum Treffer).
+@export var explosion_format: String = "Explosion: Radius {radius}, {percent} % Schaden"
+## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
+@export var strikes_format: String = "Meteore je Schauer {count}"
+
+@export_group("Lage")
+## Abstand zwischen zwei Symbolen in Pixeln der Basisauflösung (1920 x 1080).
+@export var entry_gap_px: int = 6
+## Abstand der Leiste zum unteren Bildschirmrand in Pixeln der Basisauflösung.
+@export var bottom_margin_px: int = 6
+## Kantenlänge eines Symbols in Pixeln der Basisauflösung.
+@export var icon_size_px: int = 36
+
+
+## Aussehen und Text dieser Fähigkeit.
+func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
+	match ability_id:
+		DungeonAbility.Id.FIREBALL:
+			return fireball
+		DungeonAbility.Id.FIREWAVE:
+			return firewave
+		DungeonAbility.Id.FLAME_CLOAK:
+			return flame_cloak
+		_:
+			return meteor_shower
+
+
+## Die Abklingzeit im Eintrag ("Abklingzeit 2,5 s"; beim Flammenmantel "Alle 0,5 s").
+func format_cooldown(info: AbilityInfo) -> String:
+	var template := (
+		tick_interval_format
+		if info.ability_id == DungeonAbility.Id.FLAME_CLOAK
+		else cooldown_format
+	)
+	return template.format({"seconds": _number(info.cooldown_ms / 1000.0)})
+
+
+## Der Schaden im Eintrag ("Schaden 12").
+func format_damage(info: AbilityInfo) -> String:
+	return damage_format.format({"damage": _number(info.damage)})
+
+
+## Der Radius im Eintrag ("Radius 220"); leer, wenn die Fähigkeit keinen hat.
+func format_radius(info: AbilityInfo) -> String:
+	var radius_px := info.get_display_radius_px()
+	if radius_px <= 0.0:
+		return ""
+	return radius_format.format({"radius": _number(radius_px)})
+
+
+## Alle Werte der Fähigkeit für den Infokasten, eine Zeile je Wert; was es bei der Fähigkeit nicht
+## gibt, fehlt.
+func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
+	var lines := PackedStringArray()
+	lines.append(format_damage(info))
+	lines.append(format_cooldown(info))
+	lines.append(crit_chance_format.format({"percent": _number(info.crit_chance * 100.0)}))
+	lines.append(crit_damage_format.format({"factor": _number(info.crit_damage)}))
+	if info.range_px > 0.0:
+		lines.append(range_format.format({"range": _number(info.range_px)}))
+	if info.projectile_count > 0:
+		lines.append(projectiles_format.format({"count": str(info.projectile_count)}))
+	if info.pierce_hit_limit > 0:
+		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
+	if info.radius_px > 0.0:
+		lines.append(format_radius(info))
+	if info.explosion_radius_px > 0.0:
+		(
+			lines
+			. append(
+				(
+					explosion_format
+					. format(
+						{
+							"radius": _number(info.explosion_radius_px),
+							"percent": _number(info.explosion_damage_multiplier * 100.0),
+						}
+					)
+				)
+			)
+		)
+	if info.strikes_per_spawn > 0:
+		lines.append(strikes_format.format({"count": str(info.strikes_per_spawn)}))
+	return lines
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Fähigkeit ist beschrieben, jede Vorlage
+## hat ihre Platzhalter, die Maße sind sinnvoll.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var displays: Dictionary[String, AbilityDisplay] = {
+		"fireball": fireball,
+		"firewave": firewave,
+		"flame_cloak": flame_cloak,
+		"meteor_shower": meteor_shower,
+	}
+	for display_name in displays:
+		var display := displays[display_name]
+		if display == null:
+			problems.append("%s fehlt." % display_name)
+			continue
+		for display_problem in display.validate():
+			problems.append("%s: %s" % [display_name, display_problem])
+	var templates: Dictionary[String, PackedStringArray] = {
+		"cooldown_format": PackedStringArray(["seconds"]),
+		"tick_interval_format": PackedStringArray(["seconds"]),
+		"damage_format": PackedStringArray(["damage"]),
+		"radius_format": PackedStringArray(["radius"]),
+		"crit_chance_format": PackedStringArray(["percent"]),
+		"crit_damage_format": PackedStringArray(["factor"]),
+		"range_format": PackedStringArray(["range"]),
+		"projectiles_format": PackedStringArray(["count"]),
+		"pierce_format": PackedStringArray(["hits"]),
+		"explosion_format": PackedStringArray(["radius", "percent"]),
+		"strikes_format": PackedStringArray(["count"]),
+	}
+	for property_name in templates:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, str(get(property_name)), templates[property_name]
+			)
+		)
+	for size_name: String in ["entry_gap_px", "bottom_margin_px"]:
+		if int(get(size_name)) < 0:
+			problems.append(
+				"%s darf nicht negativ sein (ist %d)." % [size_name, int(get(size_name))]
+			)
+	if icon_size_px <= 0:
+		problems.append("icon_size_px muss größer als 0 sein (ist %d)." % icon_size_px)
+	return problems
+
+
+static func _number(value: float) -> String:
+	return UpgradeStrengthTexts.format_number(value)

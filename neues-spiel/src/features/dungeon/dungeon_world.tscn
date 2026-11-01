@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="17_pause"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_start_screen.tscn" id="18_start"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_result_screen.tscn" id="19_result"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/ability_list_bar.tscn" id="20_abilities"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -112,3 +113,11 @@ layer = 3
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause")]
 unique_name_in_owner = true
+
+[node name="AbilityLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 4
+
+[node name="AbilityList" parent="AbilityLayer" instance=ExtResource("20_abilities")]
+unique_name_in_owner = true
+visible = false

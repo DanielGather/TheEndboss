@@ -83,3 +83,31 @@ func test_the_damage_follows_the_factor_of_the_config() -> void:
 	var result := FirewaveStats.compute(double_config, AbilityStatsFixture.build_baseline_stats())
 
 	assert_almost_eq(result.damage_per_pulse, 200.0, 0.000001)
+
+
+func _cooldown_reduction(percent: float) -> CooldownReductionEffect:
+	var effect := CooldownReductionEffect.new()
+	effect.percent = percent
+	return effect
+
+
+func test_the_cooldown_reduction_upgrade_shortens_the_cooldown() -> void:
+	# "Schnellere Zauber" gilt für alle Fähigkeiten: 5 % weniger Abklingzeit.
+	var effects: Array[AbilityUpgradeEffect] = [_cooldown_reduction(5.0)]
+
+	var result := FirewaveStats.compute(
+		_config, AbilityStatsFixture.build_baseline_stats(), effects
+	)
+
+	assert_almost_eq(result.cooldown_ms, _config.base_cooldown_ms * 0.95, 0.000001)
+
+
+func test_cooldown_reduction_upgrades_multiply_with_each_other_and_the_character_reduction(
+) -> void:
+	var effects: Array[AbilityUpgradeEffect] = [_cooldown_reduction(5.0), _cooldown_reduction(5.0)]
+
+	var result := FirewaveStats.compute(
+		_config, AbilityStatsFixture.build_stats_with_reduction(0.4), effects
+	)
+
+	assert_almost_eq(result.cooldown_ms, _config.base_cooldown_ms * 0.6 * 0.95 * 0.95, 0.000001)

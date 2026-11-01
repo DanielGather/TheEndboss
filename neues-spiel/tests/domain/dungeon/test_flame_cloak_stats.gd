@@ -101,3 +101,13 @@ func test_the_real_config_gives_the_values_of_the_reference_at_baseline() -> voi
 	assert_almost_eq(result.damage_per_tick, 35.0, 0.000001)
 	assert_almost_eq(result.tick_interval_ms, 500.0, 0.000001)
 	assert_eq(result.radius_px, 200.0)
+
+
+func test_the_cooldown_reduction_upgrade_shortens_the_tick_interval() -> void:
+	var reduction := CooldownReductionEffect.new()
+	reduction.percent = 5.0
+	var effects: Array[AbilityUpgradeEffect] = [reduction]
+
+	var result := _compute(AbilityStatsFixture.build_baseline_stats(), effects)
+
+	assert_almost_eq(result.tick_interval_ms, _config.base_tick_interval_ms * 0.95, 0.000001)

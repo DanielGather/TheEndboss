@@ -154,3 +154,24 @@ func test_the_meteor_shower_drops_meteors_that_strike_after_their_warning() -> v
 			break
 
 	assert_lt(target.hp, 1000000.0, "der Einschlag trifft")
+
+
+func test_the_cooldown_reduction_upgrade_speeds_up_the_firewave_the_flame_cloak_and_the_meteors(
+) -> void:
+	var world := build_world()
+	unlock(world, "unlock_firewave")
+	unlock(world, "unlock_flame_cloak")
+	unlock(world, "unlock_meteor_shower")
+	var before := world.get_node("%AbilityList").get_entries() as Array[AbilityListEntry]
+	var cooldowns_before: Array[float] = []
+	for entry in before:
+		cooldowns_before.append(entry.get_info().cooldown_ms)
+
+	unlock(world, "fireball_cooldown_reduction")
+
+	var after := world.get_node("%AbilityList").get_entries() as Array[AbilityListEntry]
+	assert_eq(after.size(), 4)
+	for index in after.size():
+		assert_almost_eq(
+			after[index].get_info().cooldown_ms, cooldowns_before[index] * 0.95, 0.0001, str(index)
+		)

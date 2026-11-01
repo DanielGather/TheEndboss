@@ -10,6 +10,11 @@ extends RefCounted
 var _cooldown: AbilityCooldown = AbilityCooldown.new()
 
 
+## Der laufende Takt (nur lesen; für die Anzeige der Abklingzeit).
+func get_cooldown() -> AbilityCooldown:
+	return _cooldown
+
+
 ## Ein Schritt (das gedeckelte Delta). `interval_ms` ist die Zeit bis zum nächsten Puls (schon mit
 ## `cooldown_reduction`, aus den effektiven Werten). Gibt den Puls zurück, oder `null`.
 func advance(

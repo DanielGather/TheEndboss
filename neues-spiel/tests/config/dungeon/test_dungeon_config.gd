@@ -9,18 +9,20 @@ extends GutTest
 const CONFIG_DIRECTORY: String = "res://src/config/dungeon"
 const CONFIG_PATH: String = "res://src/config/dungeon/dungeon_config.tres"
 
-# Die zehn Wellen der Referenz (je 30 s): Gegner-ID, Anzahl, Intervall in ms.
+# Die zehn Wellen (je 30 s): Gegner-ID, Anzahl, Intervall in ms. Bewusst anders als die Referenz:
+# Daniel hat sie für mehr Gegner eingestellt (docs/migration/NOTES.md). Anzahl 0 heißt, dass der
+# Eintrag nicht spawnt.
 const EXPECTED_WAVES: Array = [
-	[["skeleton_melee", 15, 100.0], ["goblin_ranged", 2, 3000.0], ["cultist_mage", 1, 2000.0]],
-	[["skeleton_melee", 15, 1500.0], ["goblin_ranged", 4, 3000.0]],
-	[["goblin_ranged", 6, 2500.0], ["skeleton_melee", 12, 300.0]],
-	[["cultist_mage", 3, 6000.0], ["skeleton_melee", 10, 800.0]],
-	[["goblin_ranged", 10, 2200.0], ["cultist_mage", 3, 6000.0], ["skeleton_melee", 15, 100.0]],
-	[["skeleton_melee", 15, 1200.0], ["goblin_ranged", 6, 2500.0]],
+	[["skeleton_melee", 75, 200.0], ["goblin_ranged", 0, 3000.0], ["cultist_mage", 0, 2000.0]],
+	[["skeleton_melee", 125, 300.0], ["goblin_ranged", 0, 3000.0]],
+	[["goblin_ranged", 10, 2500.0], ["skeleton_melee", 75, 300.0]],
+	[["cultist_mage", 3, 6000.0], ["skeleton_melee", 75, 400.0]],
+	[["goblin_ranged", 10, 2200.0], ["cultist_mage", 3, 6000.0], ["skeleton_melee", 100, 250.0]],
+	[["skeleton_melee", 80, 300.0], ["goblin_ranged", 8, 1000.0]],
 	[["cultist_mage", 5, 4500.0], ["goblin_ranged", 8, 2200.0]],
-	[["skeleton_melee", 18, 1200.0], ["cultist_mage", 4, 5000.0]],
-	[["goblin_ranged", 12, 2000.0], ["cultist_mage", 5, 4500.0], ["skeleton_melee", 10, 1500.0]],
-	[["skeleton_melee", 20, 1200.0], ["goblin_ranged", 15, 1500.0], ["cultist_mage", 25, 2000.0]],
+	[["skeleton_melee", 75, 300.0], ["cultist_mage", 3, 3000.0]],
+	[["goblin_ranged", 12, 2000.0], ["cultist_mage", 5, 4500.0], ["skeleton_melee", 45, 800.0]],
+	[["skeleton_melee", 350, 100.0], ["goblin_ranged", 5, 500.0], ["cultist_mage", 10, 1000.0]],
 ]
 
 var _config: DungeonConfig
@@ -48,12 +50,12 @@ func test_the_world_the_start_and_the_background_are_the_values_of_the_reference
 
 
 func test_the_player_and_the_spawn_limits_are_the_values_of_the_reference() -> void:
-	# player: hitboxRadiusPx 24, hpRegenEnabled an; spawnMarginPx 80; maxTotalAliveEnemies 150;
-	# enemies.collideWithEachOther an.
+	# player: hitboxRadiusPx 24, hpRegenEnabled an; spawnMarginPx 80; enemies.collideWithEachOther an.
+	# maxTotalAliveEnemies ist bewusst 5000 statt 150 der Referenz (NOTES.md).
 	assert_eq(_config.player_hitbox_radius_px, 24.0)
 	assert_true(_config.hp_regen_enabled)
 	assert_eq(_config.spawn_margin_px, 80.0)
-	assert_eq(_config.max_total_alive_enemies, 150)
+	assert_eq(_config.max_total_alive_enemies, 5000)
 	assert_true(_config.enemies_collide_with_each_other)
 
 

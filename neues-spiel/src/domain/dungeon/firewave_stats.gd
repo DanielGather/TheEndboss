@@ -18,8 +18,11 @@ var crit_damage: float
 
 
 static func compute(
-	config: FirewaveConfig, character_stats: AbilityCharacterStats
+	config: FirewaveConfig,
+	character_stats: AbilityCharacterStats,
+	applied_effects: Array[AbilityUpgradeEffect] = []
 ) -> FirewaveStats:
+	var tally := AbilityEffectTally.from_effects(applied_effects)
 	var stats := FirewaveStats.new()
 	stats.damage_per_pulse = (
 		config.base_damage_factor
@@ -28,8 +31,11 @@ static func compute(
 	)
 	stats.cooldown_ms = maxf(
 		0.0,
-		Cooldown.calculate_cooldown_ms(
-			config.base_cooldown_ms / 1000.0, character_stats.cooldown_reduction
+		(
+			Cooldown.calculate_cooldown_ms(
+				config.base_cooldown_ms / 1000.0, character_stats.cooldown_reduction
+			)
+			* tally.cooldown_multiplier
 		)
 	)
 	stats.radius_px = config.radius_px

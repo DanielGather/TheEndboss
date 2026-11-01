@@ -40,8 +40,11 @@ static func compute(
 	)
 	stats.spawn_interval_ms = maxf(
 		0.0,
-		Cooldown.calculate_cooldown_ms(
-			config.spawn_interval_ms / 1000.0, character_stats.cooldown_reduction
+		(
+			Cooldown.calculate_cooldown_ms(
+				config.spawn_interval_ms / 1000.0, character_stats.cooldown_reduction
+			)
+			* tally.cooldown_multiplier
 		)
 	)
 	stats.radius_px = config.radius_px * (1.0 + tally.meteor_radius_bonus_percent / 100.0)

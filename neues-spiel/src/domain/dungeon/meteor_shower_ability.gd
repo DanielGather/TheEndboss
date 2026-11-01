@@ -49,6 +49,11 @@ func advance(
 	return hits
 
 
+## Der laufende Takt bis zum nächsten Schwung (nur lesen; für die Anzeige der Abklingzeit).
+func get_cooldown() -> AbilityCooldown:
+	return _spawn_cooldown
+
+
 ## Die Meteore (Warnung und Einschlag), in der Reihenfolge ihres Erscheinens.
 func get_zones() -> Array[HazardZone]:
 	return _zones.duplicate()

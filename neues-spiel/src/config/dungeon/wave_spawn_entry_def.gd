@@ -8,7 +8,8 @@ extends Resource
 ## ID des Gegners (siehe `EnemyDef.id`, z. B. "skeleton_melee"). Pflicht; ob es ihn gibt, prüft
 ## `DungeonContent`.
 @export var enemy_id: String = ""
-## Gesamtanzahl dieser Gegner in der Welle (mindestens 1).
+## Gesamtanzahl dieser Gegner in der Welle. 0 = dieser Eintrag spawnt nicht (zum Abschalten eines
+## Gegners in einer Welle, ohne den Eintrag zu löschen).
 @export var count: int = 0
 
 @export_group("Takt")
@@ -30,8 +31,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if enemy_id.is_empty():
 		problems.append("enemy_id fehlt.")
-	if count < 1:
-		problems.append("count muss mindestens 1 sein (ist %d)." % count)
+	if count < 0:
+		problems.append("count darf nicht negativ sein (ist %d)." % count)
 	problems.append_array(ConfigChecks.find_positive_problems("interval_ms", interval_ms))
 	if max_alive < 0:
 		problems.append("max_alive darf nicht negativ sein (ist %d)." % max_alive)

@@ -83,9 +83,3 @@ func test_a_new_run_starts_at_wave_one_with_zero_time() -> void:
 	assert_eq((hud.get_node("%TimeLabel") as Label).text, "Zeit 0:00")
 	assert_eq((hud.get_node("%WaveLabel") as Label).text, "Welle 1")
 	assert_eq(_caption(hud, "XpBar"), "Level 1 · 0 / 10 EXP")
-
-
-func test_the_hint_names_the_pause_key_of_the_input_map() -> void:
-	var hud := _build_hud()
-
-	assert_eq((hud.get_node("%HintLabel") as Label).text, "Pause: Esc")

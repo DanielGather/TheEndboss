@@ -104,6 +104,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _drops_view: ItemDropsView = %ItemDrops
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
+@onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _start_screen: DungeonStartScreen = %StartScreen
@@ -199,6 +200,7 @@ func start_run() -> void:
 	_hud.visible = true
 	_hud.show_hp(_vitals.hp, _vitals.max_hp)
 	_hud.show_run(_run, _horde.get_alive_count())
+	_refresh_ability_list()
 	run_started.emit()
 	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
 
@@ -223,6 +225,7 @@ func choose_upgrade(option_id: String) -> void:
 	_unlock_chosen_abilities()
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
+	_refresh_ability_list()
 	if not _offer_next_level_up():
 		run_resumed.emit()
 
@@ -336,6 +339,7 @@ func _refresh_stats() -> void:
 	else:
 		_vitals.set_max_hp(final_stats.max_hp.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_refresh_ability_list()
 
 
 ## Darf gespielt (und pausiert) werden? Nur im laufenden Lauf, solange die Figur lebt und kein
@@ -469,11 +473,7 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(DungeonAbility.Id.FIREBALL):
 		return
-	var stats := AbilityStats.compute(
-		_content.abilities.fireball,
-		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FIREBALL)
-	)
+	var stats := _compute_fireball_stats()
 	var target := _auto_cast.advance(
 		delta_ms, _player.position, targets, stats, _config.cooldown_while_no_target
 	)
@@ -483,6 +483,22 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	_player.play_cast(
 		target.position.x - body_center.x,
 		func() -> void: _launch_volley(stats, body_center, target.position)
+	)
+
+
+func _compute_firewave_stats() -> FirewaveStats:
+	return FirewaveStats.compute(
+		_content.abilities.firewave,
+		_ability_character_stats,
+		_applicable_effects(DungeonAbility.Id.FIREWAVE)
+	)
+
+
+func _compute_fireball_stats() -> EffectiveAbilityStats:
+	return AbilityStats.compute(
+		_content.abilities.fireball,
+		_ability_character_stats,
+		_applicable_effects(DungeonAbility.Id.FIREBALL)
 	)
 
 
@@ -509,7 +525,7 @@ func _unlock_chosen_abilities() -> void:
 func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
 	_firewave_view.advance(delta_ms)
 	if _firewave != null:
-		var stats := FirewaveStats.compute(_content.abilities.firewave, _ability_character_stats)
+		var stats := _compute_firewave_stats()
 		var pulse := _firewave.advance(
 			delta_ms,
 			stats.cooldown_ms,
@@ -621,12 +637,15 @@ func _offer_next_level_up() -> bool:
 		if choices.is_empty():
 			continue
 		_offered_choices = choices
+		_refresh_ability_list()
 		_set_paused(_config.pause_on_level_up)
 		# Ohne Pause liefe das Overlay sonst nicht (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
 		_level_up_overlay.process_mode = (
 			Node.PROCESS_MODE_WHEN_PAUSED if _config.pause_on_level_up else Node.PROCESS_MODE_ALWAYS
 		)
-		_level_up_overlay.show_choices(choices, leveling.get_offered_level())
+		_level_up_overlay.show_choices(
+			choices, leveling.get_offered_level(), leveling.get_pick_counts()
+		)
 		level_up_offered.emit(choices)
 		return true
 	return false
@@ -665,6 +684,7 @@ func _finish() -> void:
 	)
 	_log_booking_failure(totals_outcome, "Schaden und Kills")
 	_hud.visible = false
+	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
 	run_finished.emit(result)
 
@@ -683,9 +703,46 @@ func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void
 func _update_views() -> void:
 	_update_player_view()
 	_hud.show_run(_run, _horde.get_alive_count())
+	_refresh_ability_list()
 	_enemies.sync(_horde)
 	_orbs_view.sync(_orbs, _player.position)
 	_drops_view.sync(_drops, _player.position)
+
+
+## Die Fähigkeiten-Leiste unten: zeigt, was die freigeschalteten Fähigkeiten gerade können (Stats
+## mit Charakterwerten und gewählten Upgrades) und wie weit ihre Abklingzeit ist. Sichtbar nur im
+## laufenden Lauf ohne wartende Level-up-Wahl (das Overlay deckt sie sonst); die Pause lässt sie
+## stehen, damit man über die Fähigkeiten fahren kann.
+func _refresh_ability_list() -> void:
+	_ability_list.visible = _run.is_running() and _offered_choices.is_empty()
+	if not _ability_list.visible:
+		return
+	_ability_list.show_abilities(_build_ability_infos())
+
+
+## Die freigeschalteten Fähigkeiten in der Reihenfolge der Freischaltung, jede mit ihren aktuellen
+## Zahlen (dieselben Stats wie im Kampf, Regel 9).
+func _build_ability_infos() -> Array[AbilityInfo]:
+	var infos: Array[AbilityInfo] = [
+		AbilityInfo.from_fireball(_compute_fireball_stats(), _auto_cast.cooldown)
+	]
+	if _firewave != null:
+		infos.append(AbilityInfo.from_firewave(_compute_firewave_stats(), _firewave.get_cooldown()))
+	if _flame_cloak != null:
+		var cloak_stats := FlameCloakStats.compute(
+			_content.abilities.flame_cloak,
+			_ability_character_stats,
+			_applicable_effects(DungeonAbility.Id.FLAME_CLOAK)
+		)
+		infos.append(AbilityInfo.from_flame_cloak(cloak_stats, _flame_cloak.get_cooldown()))
+	if _meteor_shower != null:
+		var meteor_stats := MeteorShowerStats.compute(
+			_content.abilities.meteor_shower,
+			_ability_character_stats,
+			_applicable_effects(DungeonAbility.Id.METEOR_SHOWER)
+		)
+		infos.append(AbilityInfo.from_meteor_shower(meteor_stats, _meteor_shower.get_cooldown()))
+	return infos
 
 
 ## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y), Leiste auf der Körpermitte.

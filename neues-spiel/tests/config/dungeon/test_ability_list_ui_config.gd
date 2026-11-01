@@ -1,0 +1,166 @@
+extends GutTest
+
+# Neu, ohne TS-Vorlage (Regel 8): Der Config-Test lädt alle `.tres` der Klasse und ruft `validate()`
+# auf; dazu die Prüfungen der Vorlagen, Maße und Beschreibungen.
+
+const CONFIG_DIRECTORY: String = "res://src/config"
+
+
+func _build_valid_config() -> AbilityListUiConfig:
+	var config := AbilityListUiConfig.new()
+	config.fireball = _display("Feuerball")
+	config.firewave = _display("Feuerwelle")
+	config.flame_cloak = _display("Flammenmantel")
+	config.meteor_shower = _display("Meteorschauer")
+	return config
+
+
+func _display(display_name: String) -> AbilityDisplay:
+	var display := AbilityDisplay.new()
+	display.display_name = display_name
+	display.description = "Beschreibung"
+	return display
+
+
+func test_all_ability_list_ui_config_files_are_valid() -> void:
+	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, AbilityListUiConfig)
+
+	assert_gt(all_configs.size(), 0, "Keine AbilityListUiConfig-.tres unter %s" % CONFIG_DIRECTORY)
+	for config in all_configs:
+		assert_eq(
+			(config as AbilityListUiConfig).validate(), [] as Array[String], config.resource_path
+		)
+
+
+func test_a_valid_config_has_no_problems() -> void:
+	assert_eq(_build_valid_config().validate(), [] as Array[String])
+
+
+func test_every_ability_has_its_own_display() -> void:
+	var config := _build_valid_config()
+
+	assert_eq(config.get_display(DungeonAbility.Id.FIREBALL).display_name, "Feuerball")
+	assert_eq(config.get_display(DungeonAbility.Id.FIREWAVE).display_name, "Feuerwelle")
+	assert_eq(config.get_display(DungeonAbility.Id.FLAME_CLOAK).display_name, "Flammenmantel")
+	assert_eq(config.get_display(DungeonAbility.Id.METEOR_SHOWER).display_name, "Meteorschauer")
+
+
+func test_the_real_config_names_all_four_abilities() -> void:
+	var config := (
+		load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
+	)
+	if config == null:
+		return
+
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		assert_false(config.get_display(ability_id).display_name.is_empty())
+
+
+func test_a_missing_display_is_reported() -> void:
+	var config := _build_valid_config()
+	config.flame_cloak = null
+
+	assert_string_contains(" ".join(config.validate()), "flame_cloak fehlt")
+
+
+func test_a_broken_display_is_reported_with_its_name() -> void:
+	var config := _build_valid_config()
+	config.fireball.description = ""
+
+	assert_string_contains(" ".join(config.validate()), "fireball: description")
+
+
+func test_a_template_without_its_placeholder_is_rejected() -> void:
+	var config := _build_valid_config()
+	config.explosion_format = "Explosion: Radius {radius}"
+
+	assert_string_contains(" ".join(config.validate()), "{percent}")
+
+
+func test_bad_sizes_are_rejected() -> void:
+	var config := _build_valid_config()
+	config.icon_size_px = 0
+	config.entry_gap_px = -1
+
+	var problems := " ".join(config.validate())
+	assert_string_contains(problems, "icon_size_px")
+	assert_string_contains(problems, "entry_gap_px")
+
+
+func _fireball_info() -> AbilityInfo:
+	var plans: Array[AbilityProjectilePlan] = [
+		AbilityProjectilePlan.create(0.0, 1.0), AbilityProjectilePlan.create(30.0, 1.0)
+	]
+	var stats := EffectiveAbilityStats.create(
+		12.5, 2500.0, 750.0, 700.0, 0.25, 1.5, 0.1, plans, 2, 80.0, 0.5
+	)
+	return AbilityInfo.from_fireball(stats, AbilityCooldown.new())
+
+
+func test_the_entry_lines_show_cooldown_damage_and_radius_with_german_numbers() -> void:
+	var config := _build_valid_config()
+	var info := _fireball_info()
+
+	assert_eq(config.format_cooldown(info), "Abklingzeit 2,5 s")
+	assert_eq(config.format_damage(info), "Schaden 12,5")
+	assert_eq(config.format_radius(info), "Radius 80")
+
+
+func test_an_ability_without_radius_has_an_empty_radius_line() -> void:
+	var config := _build_valid_config()
+	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
+	var stats := EffectiveAbilityStats.create(
+		5.0, 500.0, 750.0, 700.0, 0.0, 1.0, 0.0, plans, 0, 0.0, 0.0
+	)
+
+	var info := AbilityInfo.from_fireball(stats, AbilityCooldown.new())
+
+	assert_eq(config.format_radius(info), "")
+
+
+func test_the_flame_cloak_shows_its_tick_interval_instead_of_a_cooldown() -> void:
+	var config := _build_valid_config()
+	var stats := FlameCloakStats.new()
+	stats.tick_interval_ms = 500.0
+
+	var info := AbilityInfo.from_flame_cloak(stats, AbilityCooldown.new())
+
+	assert_eq(config.format_cooldown(info), "Alle 0,5 s")
+
+
+func test_the_detail_lines_list_every_value_of_the_fireball() -> void:
+	var lines := _build_valid_config().build_detail_lines(_fireball_info())
+
+	assert_eq(
+		lines,
+		PackedStringArray(
+			[
+				"Schaden 12,5",
+				"Abklingzeit 2,5 s",
+				"Krit-Chance 25 %",
+				"Krit-Schaden ×1,5",
+				"Reichweite 750",
+				"Projektile 2",
+				"Durchschlag 2 weitere Gegner",
+				"Explosion: Radius 80, 50 % Schaden",
+			]
+		)
+	)
+
+
+func test_the_detail_lines_of_the_meteor_shower_have_radius_and_strikes_but_no_range() -> void:
+	var stats := MeteorShowerStats.new()
+	stats.damage_per_strike = 30.0
+	stats.spawn_interval_ms = 6000.0
+	stats.radius_px = 120.0
+	stats.strikes_per_spawn = 4
+	stats.crit_chance = 0.0
+	stats.crit_damage = 2.0
+
+	var lines := _build_valid_config().build_detail_lines(
+		AbilityInfo.from_meteor_shower(stats, AbilityCooldown.new())
+	)
+
+	assert_true(lines.has("Radius 120"))
+	assert_true(lines.has("Meteore je Schauer 4"))
+	assert_false(" ".join(lines).contains("Reichweite"))

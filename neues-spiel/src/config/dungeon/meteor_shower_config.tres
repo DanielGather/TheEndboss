@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="MeteorShowerConfig" format=3 uid="uid://b6e8jox6k5384"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_config.gd" id="1_ltxdo"]
+[ext_resource type="Script" uid="uid://dbonmrmqqpaq5" path="res://src/config/dungeon/meteor_shower_config.gd" id="1_ltxdo"]
 
 [resource]
 script = ExtResource("1_ltxdo")

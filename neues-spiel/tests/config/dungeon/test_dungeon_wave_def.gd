@@ -41,7 +41,7 @@ func test_a_spawn_entry_needs_an_enemy_a_count_and_an_interval() -> void:
 	assert_string_contains(_problems_of(entry), "enemy_id")
 
 	entry = _build_entry()
-	entry.count = 0
+	entry.count = -1
 	assert_string_contains(_problems_of(entry), "count")
 
 	for invalid_interval: float in [0.0, -1.0, NAN, INF]:
@@ -106,7 +106,7 @@ func test_a_wave_needs_at_least_one_spawn_entry() -> void:
 func test_a_problem_of_a_spawn_entry_is_reported_with_its_position() -> void:
 	var wave := _build_wave()
 	var broken_entry := _build_entry()
-	broken_entry.count = 0
+	broken_entry.count = -1
 	wave.spawns = [_build_entry(), broken_entry] as Array[WaveSpawnEntryDef]
 
 	assert_string_contains(_problems_of(wave), "spawns[1]: count")
@@ -117,3 +117,10 @@ func test_a_missing_spawn_entry_is_reported() -> void:
 	wave.spawns = [null] as Array[WaveSpawnEntryDef]
 
 	assert_string_contains(_problems_of(wave), "spawns[0]")
+
+
+func test_a_count_of_zero_switches_the_entry_off_and_is_valid() -> void:
+	var entry := _build_entry()
+	entry.count = 0
+
+	assert_eq(entry.validate(), [] as Array[String])

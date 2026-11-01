@@ -1,0 +1,103 @@
+class_name AbilityInfo
+extends RefCounted
+## Was eine Fähigkeit des Dungeons gerade kann, für die Fähigkeiten-Leiste (neu, ohne Vorbild in der
+## Referenz): Schaden, Abklingzeit, Radius und was sonst zu ihr gehört. Es rechnet nichts
+## selbst: Die
+## Zahlen stammen aus denselben Stats, die den Kampf antreiben (`AbilityStats`, `FirewaveStats`,
+## `FlameCloakStats`, `MeteorShowerStats`), und ändern sich mit ihnen (Regel 9: Charakterwerte und
+## gewählte Upgrades). Ein Wert von 0 heißt "gibt es bei dieser Fähigkeit nicht". Die Abklingzeit
+## `cooldown` ist der laufende Takt der Fähigkeit (nur lesen), `cooldown_ms` die Dauer, mit der der
+## nächste Takt startet.
+
+## Welche Fähigkeit.
+var ability_id: DungeonAbility.Id
+## Schaden eines Treffers, Pulses, Ticks oder Meteors (vor Krit).
+var damage: float = 0.0
+## Dauer der Abklingzeit in Millisekunden, schon mit `cooldown_reduction` (beim Flammenmantel das
+## Intervall zwischen zwei Ticks, beim Meteorschauer der Abstand zwischen zwei Schwüngen).
+var cooldown_ms: float = 0.0
+## Der laufende Takt: wie lange es bis zum nächsten Einsatz dauert.
+var cooldown: AbilityCooldown = null
+## Chance auf einen kritischen Treffer.
+var crit_chance: float = 0.0
+## Faktor eines kritischen Treffers.
+var crit_damage: float = 0.0
+## Radius der Fläche (Feuerwelle, Flammenmantel, Meteorschauer); 0 = keine Fläche.
+var radius_px: float = 0.0
+## Reichweite der Zielsuche (Feuerball); 0 = keine.
+var range_px: float = 0.0
+## Schüsse je Einsatz (Feuerball); 0 = kein Schuss.
+var projectile_count: int = 0
+## Zusätzliche Gegner, die ein Projektil durchschlägt (Feuerball).
+var pierce_hit_limit: int = 0
+## Radius der Explosion beim Einschlag (Feuerball); 0 = keine Explosion.
+var explosion_radius_px: float = 0.0
+## Schaden der Explosion relativ zum Treffer (Feuerball).
+var explosion_damage_multiplier: float = 0.0
+## Meteore je Schwung (Meteorschauer); 0 = kein Schwung.
+var strikes_per_spawn: int = 0
+
+
+static func from_fireball(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = DungeonAbility.Id.FIREBALL
+	info.damage = stats.damage_per_hit
+	info.cooldown_ms = stats.cooldown_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
+	info.range_px = stats.range_px
+	info.projectile_count = stats.projectiles.size()
+	info.pierce_hit_limit = stats.pierce_hit_limit
+	info.explosion_radius_px = stats.explosion_radius_px
+	info.explosion_damage_multiplier = stats.explosion_damage_multiplier
+	return info
+
+
+static func from_firewave(stats: FirewaveStats, cooldown_state: AbilityCooldown) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = DungeonAbility.Id.FIREWAVE
+	info.damage = stats.damage_per_pulse
+	info.cooldown_ms = stats.cooldown_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
+	info.radius_px = stats.radius_px
+	return info
+
+
+static func from_flame_cloak(
+	stats: FlameCloakStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = DungeonAbility.Id.FLAME_CLOAK
+	info.damage = stats.damage_per_tick
+	info.cooldown_ms = stats.tick_interval_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
+	info.radius_px = stats.radius_px
+	return info
+
+
+static func from_meteor_shower(
+	stats: MeteorShowerStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = DungeonAbility.Id.METEOR_SHOWER
+	info.damage = stats.damage_per_strike
+	info.cooldown_ms = stats.spawn_interval_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
+	info.radius_px = stats.radius_px
+	info.strikes_per_spawn = stats.strikes_per_spawn
+	return info
+
+
+## Der Radius, den die Leiste neben der Fähigkeit zeigt: ihre Fläche, beim Feuerball die Explosion
+## (0, wenn es keinen gibt).
+func get_display_radius_px() -> float:
+	return radius_px if radius_px > 0.0 else explosion_radius_px

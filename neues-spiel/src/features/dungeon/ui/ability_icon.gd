@@ -1,0 +1,74 @@
+class_name AbilityIcon
+extends Control
+## Das gezeichnete Symbol einer Fähigkeit in der Leiste (neu): Es gibt keine Bilder und die Schrift
+## hat keine Emoji, deshalb zeichnet der Baustein aus Kreisen, Bögen und einem Dreieck, was der
+## Fähigkeit am ähnlichsten sieht: Feuerball = Kugel mit Flammenschweif, Feuerwelle = Ringe um einen
+## Punkt, Flammenmantel = Aura um die Figur, Meteorschauer = Fels mit Schweif. Alle Maße sind
+## Anteile der Kantenlänge, das Symbol wächst also mit dem Feld.
+
+var _ability_id: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
+var _color: Color = Color.WHITE
+
+
+## Zeigt das Symbol dieser Fähigkeit in dieser Farbe.
+func show_ability(ability_id: DungeonAbility.Id, color: Color) -> void:
+	_ability_id = ability_id
+	_color = color
+	queue_redraw()
+
+
+func get_ability_id() -> DungeonAbility.Id:
+	return _ability_id
+
+
+func _draw() -> void:
+	var edge := minf(size.x, size.y)
+	if edge <= 0.0:
+		return
+	match _ability_id:
+		DungeonAbility.Id.FIREBALL:
+			_draw_fireball(edge)
+		DungeonAbility.Id.FIREWAVE:
+			_draw_firewave(edge)
+		DungeonAbility.Id.FLAME_CLOAK:
+			_draw_flame_cloak(edge)
+		DungeonAbility.Id.METEOR_SHOWER:
+			_draw_meteor(edge)
+
+
+## Kugel oben rechts, der Schweif läuft nach unten links.
+func _draw_fireball(edge: float) -> void:
+	var ball_center := Vector2(0.64, 0.38) * edge
+	var tail := PackedVector2Array(
+		[Vector2(0.1, 0.92) * edge, Vector2(0.38, 0.2) * edge, Vector2(0.82, 0.62) * edge]
+	)
+	draw_colored_polygon(tail, _color.darkened(0.25))
+	draw_circle(ball_center, 0.3 * edge, _color)
+	draw_circle(ball_center, 0.15 * edge, _color.lightened(0.55))
+
+
+## Drei Ringe um einen Punkt: der Puls geht von der Figur nach außen.
+func _draw_firewave(edge: float) -> void:
+	var center := Vector2(0.5, 0.5) * edge
+	draw_circle(center, 0.1 * edge, _color.lightened(0.4))
+	for ring_radius: float in [0.22, 0.34, 0.46]:
+		draw_arc(center, ring_radius * edge, 0.0, TAU, 32, _color, 0.06 * edge, true)
+
+
+## Eine halbtransparente Fläche mit Rand um einen Punkt: die Aura um die Figur.
+func _draw_flame_cloak(edge: float) -> void:
+	var center := Vector2(0.5, 0.5) * edge
+	draw_circle(center, 0.46 * edge, Color(_color, 0.35))
+	draw_arc(center, 0.44 * edge, 0.0, TAU, 32, _color, 0.07 * edge, true)
+	draw_circle(center, 0.12 * edge, _color.lightened(0.4))
+
+
+## Fels unten rechts, der Schweif zieht nach oben links.
+func _draw_meteor(edge: float) -> void:
+	var rock_center := Vector2(0.64, 0.64) * edge
+	var tail := PackedVector2Array(
+		[Vector2(0.08, 0.08) * edge, Vector2(0.88, 0.4) * edge, Vector2(0.4, 0.88) * edge]
+	)
+	draw_colored_polygon(tail, _color.darkened(0.25))
+	draw_circle(rock_center, 0.26 * edge, _color)
+	draw_circle(rock_center, 0.12 * edge, _color.lightened(0.5))
