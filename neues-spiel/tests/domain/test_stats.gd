@@ -94,16 +94,26 @@ func test_definitions_match_the_reference_project() -> void:
 	)
 
 
-func test_percent_format_shows_whole_percent() -> void:
+func test_percent_format_shows_whole_percent_without_decimals() -> void:
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.05), "5 %")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 2.0), "200 %")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0), "0 %")
 
 
-func test_percent_format_rounds_half_up_like_math_round() -> void:
-	# 12,5 % ergibt in JavaScript 13 %, -12,5 % ergibt -12 % (Math.round rundet .5 immer auf).
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.125), "13 %")
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, -0.125), "-12 %")
+func test_percent_format_shows_one_decimal_with_a_comma() -> void:
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.072), "7,2 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.125), "12,5 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, -0.125), "-12,5 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.005), "0,5 %")
+
+
+func test_percent_format_rounds_the_second_decimal_half_up_like_math_round() -> void:
+	# 12,55 % ergibt 12,6 %; -12,55 % ergibt -12,5 % (.5 rundet immer auf).
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.1255), "12,6 %")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, -0.1255), "-12,5 %")
+	assert_eq(
+		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0499), "5 %", "4,99 % rundet auf 5"
+	)
 
 
 func test_number_format_drops_trailing_zeros() -> void:
