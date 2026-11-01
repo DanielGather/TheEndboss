@@ -18,6 +18,7 @@ const PLAYER_COMBAT_CONFIG_PATH: String = "res://src/config/player_combat_config
 func _build_valid_config() -> PlayerCombatConfig:
 	var config := PlayerCombatConfig.new()
 	config.health_bar = HealthBarConfig.new()
+	config.boss_fight_health_bar = HealthBarConfig.new()
 	return config
 
 
@@ -134,3 +135,21 @@ func test_an_invulnerability_below_zero_or_not_a_number_is_rejected() -> void:
 		assert_string_contains(
 			" ".join(config.validate()), "contact_invulnerability_s", "%s" % invalid_seconds
 		)
+
+
+func test_the_boss_fight_bar_is_thicker_and_shows_the_life_as_a_number() -> void:
+	var config := load(PLAYER_COMBAT_CONFIG_PATH) as PlayerCombatConfig
+	if config == null:
+		return
+
+	assert_eq(config.boss_fight_health_bar.width, 90.0)
+	assert_eq(config.boss_fight_health_bar.height, 16.0)
+	assert_true(config.boss_fight_health_bar.shows_value)
+	assert_false(config.health_bar.shows_value, "der Dungeon behält die dezente Leiste")
+
+
+func test_a_missing_boss_fight_bar_is_reported() -> void:
+	var config := _build_valid_config()
+	config.boss_fight_health_bar = null
+
+	assert_string_contains(" ".join(config.validate()), "boss_fight_health_bar fehlt")

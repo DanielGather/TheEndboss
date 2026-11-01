@@ -207,11 +207,21 @@ func test_the_player_bar_shows_the_life_after_damage() -> void:
 
 
 func test_the_player_bar_takes_its_size_from_the_player_config() -> void:
-	# Spieler: Breite 50, Höhe 6, Abstand 50 (player.config.ts healthBar).
+	# Im Boss-Kampf die dickere Leiste mit Zahl (`boss_fight_health_bar`): Breite 90, Höhe 16,
+	# Abstand 54. Der Dungeon behält die dezente Leiste der Referenz (50, 6, 50).
 	var bar_rect := _bar_of(build_arena_with_boss()).get_bar_rect()
 
-	assert_eq(bar_rect.size, Vector2(50.0, 6.0))
-	assert_eq(bar_rect.position, Vector2(-25.0, -50.0))
+	assert_eq(bar_rect.size, Vector2(90.0, 16.0))
+	assert_eq(bar_rect.position, Vector2(-45.0, -54.0))
+
+
+func test_the_player_bar_shows_the_life_as_a_number() -> void:
+	var arena := build_arena_with_boss()
+
+	_touch_the_boss(arena)
+
+	assert_eq(_bar_of(arena).get_value_text(), "90 / 100")
+	assert_true(_bar_of(arena).has_value())
 
 
 func test_there_is_a_player_bar_without_a_boss_too() -> void:

@@ -25,10 +25,29 @@ extends Resource
 ## Füllung für das verbliebene Leben. Referenzwert (fillColor): 0xb33a3a.
 @export var fill_color: Color = Color8(0xb3, 0x3a, 0x3a)
 
+@export_group("Zahl")
+## Steht das Leben als Zahl ("aktuell / maximal") mittig im Balken? Nur Leisten, deren Aufrufer
+## `show_health` benutzt, zeigen sie. Neu gegenüber der Referenz (dort ohne Zahl).
+@export var shows_value: bool = false
+## Schriftgröße der Zahl in Arena-Einheiten. Sollte kleiner als die Höhe der Leiste sein.
+@export var value_font_size_px: int = 12
+## Farbe der Zahl.
+@export var value_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+## Farbe des Rands um die Zahl (hält sie auf heller und dunkler Füllung lesbar).
+@export var value_outline_color: Color = Color(0.0, 0.0, 0.0, 1.0)
+## Dicke des Rands um die Zahl in Arena-Einheiten.
+@export var value_outline_size_px: int = 3
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if value_font_size_px < 1:
+		problems.append("value_font_size_px muss mindestens 1 sein (ist %s)." % value_font_size_px)
+	if value_outline_size_px < 0:
+		problems.append(
+			"value_outline_size_px muss mindestens 0 sein (ist %s)." % value_outline_size_px
+		)
 	if not is_finite(width) or width <= 0.0:
 		problems.append("width muss endlich und größer als 0 sein (ist %s)." % width)
 	if not is_finite(height) or height <= 0.0:

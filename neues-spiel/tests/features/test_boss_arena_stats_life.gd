@@ -175,6 +175,41 @@ func test_the_lifesteal_stat_heals_a_share_of_the_damage_dealt() -> void:
 	assert_almost_eq(_vitals_of(arena).hp, 55.0, 0.0001)
 
 
+func test_lifesteal_shows_a_heal_number_above_the_player() -> void:
+	use_base_stats(
+		{
+			Stats.StatKey.ATTACK_DAMAGE: 10.0,
+			Stats.StatKey.CRIT_CHANCE: 0.0,
+			Stats.StatKey.LIFESTEAL: 0.5
+		}
+	)
+	var arena := build_arena()
+	_vitals_of(arena).take_damage(50.0)
+	var numbers_before := arena.find_child("DamageNumbers", true, false).get_child_count()
+
+	_hit_the_target_once(arena)
+
+	# Eine Zahl für den Treffer, eine für die Heilung.
+	assert_eq(arena.find_child("DamageNumbers", true, false).get_child_count(), numbers_before + 2)
+
+
+func test_without_a_heal_there_is_no_heal_number() -> void:
+	use_base_stats(
+		{
+			Stats.StatKey.ATTACK_DAMAGE: 10.0,
+			Stats.StatKey.CRIT_CHANCE: 0.0,
+			Stats.StatKey.LIFESTEAL: 0.5
+		}
+	)
+	var arena := build_arena()
+	var numbers_before := arena.find_child("DamageNumbers", true, false).get_child_count()
+
+	# Volles Leben: nichts zu heilen, nur die Zahl des Treffers.
+	_hit_the_target_once(arena)
+
+	assert_eq(arena.find_child("DamageNumbers", true, false).get_child_count(), numbers_before + 1)
+
+
 func test_equipment_that_adds_lifesteal_heals_on_a_hit() -> void:
 	# Warlock-Ring: +5 % Lebensraub (und +5 % Krit-Chance, +5 % Verringerung, keine Regeneration).
 	# Schaden 1 (kein Krit mit Seed 14: 0,9965 gegen 10 %): +0,05.

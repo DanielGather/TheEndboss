@@ -66,3 +66,21 @@ func test_an_offset_that_is_not_a_number_is_rejected() -> void:
 	config.offset_y = NAN
 
 	assert_string_contains(" ".join(config.validate()), "offset_y")
+
+
+func test_the_value_is_off_by_default() -> void:
+	assert_false(HealthBarConfig.new().shows_value)
+
+
+func test_a_font_size_below_one_is_rejected() -> void:
+	var config := _build_valid_config()
+	config.value_font_size_px = 0
+
+	assert_string_contains(" ".join(config.validate()), "value_font_size_px")
+
+
+func test_a_negative_outline_size_is_rejected() -> void:
+	var config := _build_valid_config()
+	config.value_outline_size_px = -1
+
+	assert_string_contains(" ".join(config.validate()), "value_outline_size_px")

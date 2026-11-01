@@ -160,7 +160,7 @@ func _ready() -> void:
 	GameState.stats_changed.connect(_refresh_stats)
 	_weapon.hit_registered.connect(_on_fireball_hit)
 	_weapon.fireball_missed.connect(_on_fireball_missed)
-	_player_health_bar.setup(player_combat_config.health_bar)
+	_player_health_bar.setup(player_combat_config.boss_fight_health_bar)
 	_update_player_health_bar()
 	_install_practice_target()
 	_encounter = BossEncounter.create(
@@ -606,8 +606,21 @@ func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 func _heal_by_lifesteal(damage_dealt: float) -> void:
 	var hp_before := _vitals.hp
 	_vitals.apply_lifesteal(damage_dealt, _lifesteal)
-	if _vitals.hp != hp_before:
-		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	if _vitals.hp == hp_before:
+		return
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_show_heal_number(_vitals.hp - hp_before)
+
+
+## Die grüne Heilzahl (wie im Dungeon) über der Spielfigur: knapp über der Lebensleiste.
+func _show_heal_number(healed_amount: float) -> void:
+	var number := damage_number_scene.instantiate() as DamageNumber
+	var heal_font_size_px := number.config.get_style(DamageNumberKind.Kind.HEAL).font_size_px
+	var offset_y_px := player_combat_config.boss_fight_health_bar.offset_y + heal_font_size_px / 2.0
+	number.show_number(
+		_player.position - Vector2(0.0, offset_y_px), healed_amount, DamageNumberKind.Kind.HEAL
+	)
+	_damage_numbers.add_child(number)
 
 
 func _on_fireball_missed(_impact_position: Vector2) -> void:
@@ -679,7 +692,7 @@ func _damage_player(amount: float) -> void:
 ## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben.
 func _update_player_health_bar() -> void:
 	_player_health_bar.position = _player.position
-	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
+	_player_health_bar.show_health(_vitals.hp, _vitals.max_hp)
 
 
 func _set_debug_visible(should_show: bool) -> void:

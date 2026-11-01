@@ -157,16 +157,18 @@ func test_the_real_config_has_the_pillar_values_of_the_reference() -> void:
 
 func test_the_real_config_has_the_health_bar_values_of_the_reference() -> void:
 	# healthBar { width 70, height 7, offsetY 100, cornerRadius 4, backgroundColor 0x000000,
-	# backgroundAlpha 0.35, fillColor 0xb33a3a }.
+	# backgroundAlpha 0.35, fillColor 0xb33a3a }. Bewusst anders (docs/migration/NOTES.md): Der
+	# Balken ist dicker (120 x 18, Ecken 6) und zeigt das Leben als Zahl; Lage und Farben bleiben.
 	var config := _load_real_config()
 	if config == null:
 		return
 	var bar := config.health_bar
 
-	assert_eq(bar.width, 70.0)
-	assert_eq(bar.height, 7.0)
+	assert_eq(bar.width, 120.0)
+	assert_eq(bar.height, 18.0)
 	assert_eq(bar.offset_y, 100.0)
-	assert_eq(bar.corner_radius, 4.0)
+	assert_eq(bar.corner_radius, 6.0)
+	assert_true(bar.shows_value)
 	_assert_color_close(bar.background_color, Color(0.0, 0.0, 0.0, 0.35), "Hintergrund")
 	_assert_color_close(bar.fill_color, Color8(0xb3, 0x3a, 0x3a), "Füllung")
 

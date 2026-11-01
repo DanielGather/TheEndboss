@@ -3,9 +3,19 @@
 [ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="1_686gb"]
 [ext_resource type="Script" uid="uid://dxdepvmp4shhk" path="res://src/config/player_combat_config.gd" id="2_2f062"]
 
+[sub_resource type="Resource" id="Resource_bossfight_bar"]
+script = ExtResource("1_686gb")
+width = 90.0
+height = 16.0
+corner_radius = 5.0
+offset_y = 54.0
+shows_value = true
+value_font_size_px = 13
+
 [sub_resource type="Resource" id="Resource_y5uvd"]
 script = ExtResource("1_686gb")
 
 [resource]
 script = ExtResource("2_2f062")
 health_bar = SubResource("Resource_y5uvd")
+boss_fight_health_bar = SubResource("Resource_bossfight_bar")

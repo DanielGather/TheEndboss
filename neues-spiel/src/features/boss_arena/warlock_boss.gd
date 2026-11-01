@@ -96,7 +96,7 @@ func take_damage(amount: float) -> void:
 	if _state == null:
 		return
 	_state.take_damage(amount)
-	_health_bar.show_fraction(_state.get_hp_fraction())
+	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 	if _state.is_defeated() and not _has_announced_defeat:
 		_announce_defeat()
 
@@ -106,7 +106,7 @@ func heal_on_player_miss(miss_count: int) -> void:
 	if _state == null:
 		return
 	_state.heal_on_player_miss(miss_count)
-	_health_bar.show_fraction(_state.get_hp_fraction())
+	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 
 
 ## Der Kollisionskreis des Boss: Er gilt für Kontaktschaden und Treffer des Feuerballs.
@@ -164,7 +164,7 @@ func _sync_body_and_bar() -> void:
 		animation.consume_restart()
 	)
 	_health_bar.position = _state.get_position()
-	_health_bar.show_fraction(_state.get_hp_fraction())
+	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 
 
 func _sync_bolt_views() -> void:

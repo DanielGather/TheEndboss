@@ -29,6 +29,9 @@ extends Resource
 @export_group("Lebensleiste")
 ## Die Leiste, die über der Spielfigur schwebt.
 @export var health_bar: HealthBarConfig
+## Die dickere Leiste mit Lebenszahl, die im Boss-Kampf über der Spielfigur schwebt (neu, ohne
+## Vorbild in der Referenz); der Dungeon nimmt weiter `health_bar`.
+@export var boss_fight_health_bar: HealthBarConfig
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -68,4 +71,9 @@ func validate() -> Array[String]:
 	else:
 		for problem in health_bar.validate():
 			problems.append("health_bar: %s" % problem)
+	if boss_fight_health_bar == null:
+		problems.append("boss_fight_health_bar fehlt.")
+	else:
+		for problem in boss_fight_health_bar.validate():
+			problems.append("boss_fight_health_bar: %s" % problem)
 	return problems

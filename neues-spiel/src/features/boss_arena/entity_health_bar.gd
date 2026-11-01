@@ -12,6 +12,7 @@ extends Node2D
 
 var _config: HealthBarConfig = null
 var _fraction: float = 1.0
+var _value_text: String = ""
 
 
 ## Die Config, aus der Maße und Farben kommen. Darf vor und nach dem Einhängen gerufen werden.
@@ -24,6 +25,24 @@ func setup(health_bar_config: HealthBarConfig) -> void:
 func show_fraction(hp_fraction: float) -> void:
 	_fraction = clampf(hp_fraction, 0.0, 1.0)
 	queue_redraw()
+
+
+## Zeigt Leben und Maximum: die Füllung zum Bruchteil und, wenn die Config es will (`shows_value`),
+## die Zahl "aktuell / maximal" mittig im Balken. Aufgerundet, damit ein lebender Gegner nie "0"
+## zeigt.
+func show_health(hp: float, max_hp: float) -> void:
+	_value_text = "%d / %d" % [ceili(maxf(hp, 0.0)), ceili(max_hp)]
+	show_fraction(hp / max_hp if max_hp > 0.0 else 0.0)
+
+
+## Der Text im Balken (leer, solange `show_health` nie gerufen wurde).
+func get_value_text() -> String:
+	return _value_text
+
+
+## Wird die Zahl gezeichnet?
+func has_value() -> bool:
+	return _config != null and _config.shows_value and not _value_text.is_empty()
 
 
 ## Der gezeigte Bruchteil, 0 bis 1.
@@ -62,6 +81,39 @@ func _draw() -> void:
 	draw_style_box(_build_style(_config.background_color), get_bar_rect())
 	if has_fill():
 		draw_style_box(_build_style(_config.fill_color), get_fill_rect())
+	if has_value():
+		_draw_value()
+
+
+## Die Zahl, mittig im Balken (waagerecht und senkrecht), mit Rand.
+func _draw_value() -> void:
+	var font := ThemeDB.fallback_font
+	var font_size := _config.value_font_size_px
+	var text_size := font.get_string_size(_value_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var bar_rect := get_bar_rect()
+	var baseline_y := (
+		bar_rect.get_center().y + (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
+	)
+	var text_origin := Vector2(bar_rect.get_center().x - text_size.x / 2.0, baseline_y)
+	draw_string_outline(
+		font,
+		text_origin,
+		_value_text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		_config.value_outline_size_px,
+		_config.value_outline_color
+	)
+	draw_string(
+		font,
+		text_origin,
+		_value_text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		_config.value_color
+	)
 
 
 func _build_style(color: Color) -> StyleBoxFlat:

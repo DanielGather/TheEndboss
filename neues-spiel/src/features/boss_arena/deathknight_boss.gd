@@ -131,7 +131,7 @@ func _sync_body_and_bar() -> void:
 ## Schild hat (und, je nach Config, solange es nicht zerstört ist), die Zauberleiste, solange ein
 ## Zauber läuft oder fertig ist.
 func _sync_bars() -> void:
-	_health_bar.show_fraction(_state.get_hp_fraction())
+	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 	var shield := _state.get_shield()
 	_shield_bar.show_fraction(shield.get_fraction())
 	_shield_bar.visible = (

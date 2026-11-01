@@ -124,3 +124,41 @@ func test_a_bar_without_a_config_is_not_a_problem_until_it_is_used() -> void:
 
 	assert_eq(bar.get_fraction(), 0.5)
 	assert_false(bar.has_config())
+
+
+func test_show_health_sets_the_fraction_and_the_text() -> void:
+	var config := _config()
+	config.shows_value = true
+	var bar := _bar(config)
+
+	bar.show_health(30.0, 120.0)
+
+	assert_eq(bar.get_fraction(), 0.25)
+	assert_eq(bar.get_value_text(), "30 / 120")
+	assert_true(bar.has_value())
+
+
+func test_the_text_rounds_the_life_up_so_a_living_target_never_shows_zero() -> void:
+	var bar := _bar()
+
+	bar.show_health(0.2, 100.0)
+	assert_eq(bar.get_value_text(), "1 / 100")
+
+	bar.show_health(-5.0, 100.0)
+	assert_eq(bar.get_value_text(), "0 / 100")
+
+
+func test_a_config_without_shows_value_draws_no_number() -> void:
+	var bar := _bar()
+
+	bar.show_health(50.0, 100.0)
+
+	assert_false(bar.has_value())
+
+
+func test_a_max_life_of_zero_shows_an_empty_bar() -> void:
+	var bar := _bar()
+
+	bar.show_health(0.0, 0.0)
+
+	assert_eq(bar.get_fraction(), 0.0)
