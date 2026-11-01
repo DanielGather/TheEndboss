@@ -47,6 +47,12 @@ text = "TheEndboss"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="VersionLabel" type="Label" parent="GameLayout/Frame/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"DimLabel"
+
 [node name="Body" type="HBoxContainer" parent="GameLayout/Frame" unique_id=553281245]
 layout_mode = 2
 size_flags_vertical = 3
