@@ -96,7 +96,7 @@ func test_the_damage_adds_to_what_was_there_before() -> void:
 
 
 func test_the_attempt_adds_to_the_earlier_results() -> void:
-	GameState.record_boss_result(WARLOCK, true)
+	GameState.record_boss_result(WARLOCK, true, 60000, 1, "0.1.0")
 	var arena := build_arena_with_boss()
 
 	lose_and_wait(arena)
@@ -112,7 +112,19 @@ func test_the_result_is_saved_after_both_bookings() -> void:
 
 	assert_eq(repository.saved_documents.size(), 2, "je Aktion ein Speichern")
 	assert_eq(repository.saved_documents[1], GameState.save_data.to_dict())
-	assert_eq(repository.saved_documents[1]["boss_records"], {WARLOCK: {"attempts": 1, "wins": 0}})
+	assert_eq(
+		repository.saved_documents[1]["boss_records"],
+		{
+			WARLOCK:
+			{
+				"attempts": 1,
+				"wins": 0,
+				"best_time_ms": -1,
+				"best_time_at_unix": 0,
+				"best_time_build": ""
+			}
+		}
+	)
 
 
 func test_the_result_is_booked_exactly_once() -> void:
@@ -182,3 +194,40 @@ func test_without_a_loaded_game_both_bookings_fail_and_are_logged_with_their_cod
 	assert_push_error("GAME_STATE_NOT_LOADED")
 	assert_push_error("GAME_STATE_NOT_LOADED")
 	assert_eq(arena.get_encounter().get_phase(), BossEncounter.Phase.RESULT, "der Bildschirm kommt")
+
+
+# Bestzeit und Spielzeit (neu, ohne TS-Vorlage: Vorbereitung der Rangliste)
+
+
+func test_a_victory_books_the_fight_time_as_best_time_and_play_time() -> void:
+	var arena := arena_with_a_weak_boss()
+
+	fight_until_the_result(arena)
+
+	var fight_time_ms := arena.get_encounter().get_fight_time_ms()
+	assert_gt(fight_time_ms, 0)
+	assert_eq(_record().best_time_ms, fight_time_ms)
+	assert_gt(_record().best_time_at_unix, 0, "der Zeitpunkt des Sieges")
+	assert_eq(_record().best_time_build, BuildInfoAdapter.get_version())
+	assert_eq(GameState.save_data.account_stats.play_time_ms, fight_time_ms)
+
+
+func test_a_defeat_books_the_play_time_but_no_best_time() -> void:
+	var arena := build_arena_with_boss()
+	run_frames(arena, 10, AIM)
+
+	lose_and_wait(arena)
+
+	assert_gt(GameState.save_data.account_stats.play_time_ms, 0)
+	assert_eq(_record().best_time_ms, -1)
+
+
+func test_the_aftermath_does_not_count_as_fight_time() -> void:
+	var arena := build_arena_with_boss()
+	kill_the_player(arena)
+	run_frames(arena, 1, AIM)
+	var fight_time_at_decision := arena.get_encounter().get_fight_time_ms()
+
+	run_frames(arena, 74, AIM)
+
+	assert_eq(arena.get_encounter().get_fight_time_ms(), fight_time_at_decision)

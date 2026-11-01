@@ -28,6 +28,7 @@ var _ending: Ending = Ending.NONE
 var _victory_delay_ms: float
 var _defeat_delay_ms: float
 var _result_delay_remaining_ms: float = 0.0
+var _fight_time_ms: float = 0.0
 
 
 ## Ein bereiter Kampf. Die Verzögerungen sind die Zeit zwischen der Entscheidung und dem
@@ -59,6 +60,20 @@ func get_ending() -> Ending:
 ## Entscheidung und nach dem Ergebnis ist es 0.
 func get_result_delay_remaining_ms() -> float:
 	return _result_delay_remaining_ms
+
+
+## Die reine Kampfdauer in Millisekunden: nur die Zeit in `RUNNING` (`advance_fight_time`), ohne
+## Nachlauf, Ergebnis-Bildschirm und Pause.
+func get_fight_time_ms() -> int:
+	return roundi(_fight_time_ms)
+
+
+## Zählt Kampfzeit (das gedeckelte Delta des Frames in Millisekunden). Nur ein laufender Kampf
+## zählt; davor, nach der Entscheidung und im Ergebnis geschieht nichts.
+func advance_fight_time(delta_ms: float) -> void:
+	if _phase != Phase.RUNNING:
+		return
+	_fight_time_ms += delta_ms
 
 
 ## Der Kampf beginnt. Nur ein bereiter Kampf kann beginnen; gibt zurück, ob es geschehen ist.

@@ -96,7 +96,9 @@ func test_with_item_upgrades_replaces_only_the_upgrades() -> void:
 
 func test_with_boss_records_replaces_only_the_boss_records() -> void:
 	var original := _base()
-	var new_records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(9, 4)}
+	var new_records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(9, 4, 90000, 1, "0.1.0")
+	}
 
 	var changed := original.with_boss_records(new_records)
 

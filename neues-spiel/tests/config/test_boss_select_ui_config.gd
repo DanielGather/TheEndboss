@@ -51,3 +51,17 @@ func test_the_record_text_needs_two_number_placeholders() -> void:
 
 func test_a_default_config_is_valid() -> void:
 	assert_eq(BossSelectUiConfig.new().validate(), [] as Array[String])
+
+
+func test_the_best_time_text_needs_one_text_placeholder() -> void:
+	var config := BossSelectUiConfig.new()
+
+	config.best_time_format = "Bestzeit"
+	assert_string_contains(" ".join(config.validate()), "best_time_format")
+
+	config.best_time_format = "%s und %s"
+	assert_string_contains(" ".join(config.validate()), "best_time_format")
+
+
+func test_the_best_time_text_shows_the_time() -> void:
+	assert_eq(BossSelectUiConfig.new().best_time_format % "1:30", "Bestzeit: 1:30")

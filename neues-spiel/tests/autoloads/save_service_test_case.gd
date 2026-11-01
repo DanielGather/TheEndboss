@@ -24,7 +24,7 @@ func before_each() -> void:
 ## Ein neuer Charakter mit `kill_count` Kills: Zum Unterscheiden zweier Stände.
 func save_data_with_kills(kill_count: int) -> SaveData:
 	var save_data := SaveData.create_new(game_content)
-	save_data.account_stats = AccountStats.create(0, 0.0, kill_count)
+	save_data.account_stats = AccountStats.create(0, 0.0, kill_count, 0, 0, 0)
 	return save_data
 
 

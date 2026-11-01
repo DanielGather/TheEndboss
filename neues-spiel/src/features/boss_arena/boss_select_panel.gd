@@ -68,11 +68,16 @@ func _add_row(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 	)
 	var row := BossSelectRowScene.instantiate() as BossSelectRow
 	_rows.add_child(row)
-	row.show_boss(
-		encounter.display_name,
-		ui_config.record_format % [record.attempts, record.wins],
-		ui_config.fight_button
-	)
+	var record_text: String = ui_config.record_format % [record.attempts, record.wins]
+	if record.has_best_time():
+		record_text += (
+			"  ·  "
+			+ (
+				ui_config.best_time_format
+				% ElapsedTimeFormat.format_elapsed(record.best_time_ms / 1000.0)
+			)
+		)
+	row.show_boss(encounter.display_name, record_text, ui_config.fight_button)
 	row.fight_requested.connect(fullscreen_scene_requested.emit.bind(entry.arena_scene))
 
 

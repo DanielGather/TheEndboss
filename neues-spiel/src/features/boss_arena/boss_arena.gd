@@ -381,6 +381,7 @@ func _is_fighting() -> bool:
 
 ## Ein Frame des laufenden Kampfes; am Ende steht fest, ob er entschieden ist.
 func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
+	_encounter.advance_fight_time(delta_ms)
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
 	_blink.tick(delta_ms)
 	_update_life(delta_ms)
@@ -460,9 +461,17 @@ func _enter_result() -> void:
 ## kein Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt,
 ## nie mit Spielstandinhalten.
 func _book_result(is_victory: bool) -> void:
-	var totals_outcome := GameState.record_combat_totals(CombatRunTotals.create(_damage_dealt, 0))
+	var totals_outcome := GameState.record_combat_totals(
+		CombatRunTotals.create(_damage_dealt, 0, _encounter.get_fight_time_ms())
+	)
 	_log_booking_failure(totals_outcome, "Schaden")
-	var result_outcome := GameState.record_boss_result(encounter_config.boss_id, is_victory)
+	var result_outcome := GameState.record_boss_result(
+		encounter_config.boss_id,
+		is_victory,
+		_encounter.get_fight_time_ms(),
+		int(Time.get_unix_time_from_system()),
+		BuildInfoAdapter.get_version()
+	)
 	_log_booking_failure(result_outcome, "Ergebnis")
 
 

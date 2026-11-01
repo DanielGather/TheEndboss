@@ -659,8 +659,9 @@ func _finish() -> void:
 		return
 	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
 	_log_booking_failure(loot_outcome, "Beute")
+	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	var totals_outcome := GameState.record_combat_totals(
-		CombatRunTotals.create(result.damage_dealt, result.kills)
+		CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)
 	)
 	_log_booking_failure(totals_outcome, "Schaden und Kills")
 	_hud.visible = false

@@ -8,7 +8,8 @@ extends RefCounted
 ##     (SAVE_INVALID_STRUCTURE). Godots JSON kennt nur `float`; eine ganze Zahl wie 3.0 gilt als 3,
 ##   - Wertebereiche: Level ab 1 und XP ab 0 (SAVE_INVALID_SKILL), Zähler ab 0
 ##     (SAVE_INVALID_ACCOUNT_STATS, SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT), Boss-Siege höchstens so
-##     viele wie Versuche (SAVE_INVALID_BOSS_RECORDS).
+##     viele wie Versuche, eine Bestzeit nur mit Sieg und größer als 0 (SAVE_INVALID_BOSS_RECORDS).
+## Vorher hebt `SaveMigration` ein Dokument der Version 1 auf die aktuelle Version.
 ## Was Items, Skill-Obergrenzen, Upgrades und Instanz-IDs betrifft, prüft `SaveContentCheck`.
 ##
 ## Der Leser merkt sich den ersten Fehler in der Reihenfolge des Dokuments und liest danach mit
@@ -27,12 +28,19 @@ const _DOCUMENT_KEYS: Array[String] = [
 ]
 const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
-	"equipment_crafted_count", "total_damage_dealt", "dungeon_kill_count"
+	"equipment_crafted_count",
+	"total_damage_dealt",
+	"dungeon_kill_count",
+	"dungeon_best_survival_ms",
+	"dungeon_best_kills",
+	"play_time_ms",
 ]
 const _GRID_ENTRY_KEYS: Array[String] = [
 	"instance_id", "item_id", "column", "row", "rotation_quarter_turns"
 ]
-const _BOSS_RECORD_KEYS: Array[String] = ["attempts", "wins"]
+const _BOSS_RECORD_KEYS: Array[String] = [
+	"attempts", "wins", "best_time_ms", "best_time_at_unix", "best_time_build"
+]
 
 ## Die größte Ganzzahl, die ein Fließkommawert noch genau darstellt (2 hoch 53).
 const _MAX_EXACT_INTEGER: float = 9007199254740992.0
@@ -51,7 +59,7 @@ static func read(raw_data: Variant) -> Outcome:
 func _read_document(raw_data: Variant) -> Outcome:
 	if typeof(raw_data) != TYPE_DICTIONARY:
 		return Outcome.failure(ErrorCodes.SAVE_INVALID_STRUCTURE, "Der Spielstand ist kein Objekt.")
-	var document: Dictionary = raw_data
+	var document: Dictionary = SaveMigration.upgrade(raw_data)
 
 	var version_check := _check_schema_version(document)
 	if not version_check.is_ok:
@@ -145,6 +153,11 @@ func _read_account_stats(raw: Variant, label: String) -> AccountStats:
 		document["total_damage_dealt"], "%s.total_damage_dealt" % label
 	)
 	var kill_count := _read_int(document["dungeon_kill_count"], "%s.dungeon_kill_count" % label)
+	var best_survival_ms := _read_int(
+		document["dungeon_best_survival_ms"], "%s.dungeon_best_survival_ms" % label
+	)
+	var best_kills := _read_int(document["dungeon_best_kills"], "%s.dungeon_best_kills" % label)
+	var play_time_ms := _read_int(document["play_time_ms"], "%s.play_time_ms" % label)
 	var code := ErrorCodes.SAVE_INVALID_ACCOUNT_STATS
 	var is_valid := (
 		_require(
@@ -160,10 +173,23 @@ func _read_account_stats(raw: Variant, label: String) -> AccountStats:
 		and _require(
 			kill_count >= 0, code, "%s.dungeon_kill_count: muss eine ganze Zahl ab 0 sein." % label
 		)
+		and _require(
+			best_survival_ms >= 0,
+			code,
+			"%s.dungeon_best_survival_ms: muss eine ganze Zahl ab 0 sein." % label
+		)
+		and _require(
+			best_kills >= 0, code, "%s.dungeon_best_kills: muss eine ganze Zahl ab 0 sein." % label
+		)
+		and _require(
+			play_time_ms >= 0, code, "%s.play_time_ms: muss eine ganze Zahl ab 0 sein." % label
+		)
 	)
 	if not is_valid:
 		return AccountStats.create_empty()
-	return AccountStats.create(crafted_count, damage_dealt, kill_count)
+	return AccountStats.create(
+		crafted_count, damage_dealt, kill_count, best_survival_ms, best_kills, play_time_ms
+	)
 
 
 func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossRecord]:
@@ -181,16 +207,43 @@ func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossR
 
 		var attempts := _read_int(record_document["attempts"], "%s.attempts" % record_label)
 		var wins := _read_int(record_document["wins"], "%s.wins" % record_label)
-		var is_valid := _require(
-			wins >= 0 and attempts >= wins,
-			ErrorCodes.SAVE_INVALID_BOSS_RECORDS,
-			(
-				"%s: Siege (%d) dürfen nicht negativ und nicht mehr als Versuche (%d) sein."
-				% [record_label, wins, attempts]
+		var best_time_ms := _read_int(
+			record_document["best_time_ms"], "%s.best_time_ms" % record_label
+		)
+		var best_time_at_unix := _read_int(
+			record_document["best_time_at_unix"], "%s.best_time_at_unix" % record_label
+		)
+		var best_time_build := _read_text_or_empty(
+			record_document["best_time_build"], "%s.best_time_build" % record_label
+		)
+		var code := ErrorCodes.SAVE_INVALID_BOSS_RECORDS
+		var is_valid := (
+			_require(
+				wins >= 0 and attempts >= wins,
+				code,
+				(
+					"%s: Siege (%d) dürfen nicht negativ und nicht mehr als Versuche (%d) sein."
+					% [record_label, wins, attempts]
+				)
+			)
+			and _require(
+				best_time_ms == BossRecord.NO_BEST_TIME_MS or (best_time_ms > 0 and wins > 0),
+				code,
+				(
+					"%s.best_time_ms: muss -1 sein oder größer als 0 mit mindestens einem Sieg (ist %d, Siege %d)."
+					% [record_label, best_time_ms, wins]
+				)
+			)
+			and _require(
+				best_time_at_unix >= 0,
+				code,
+				"%s.best_time_at_unix: darf nicht negativ sein." % record_label
 			)
 		)
 		if is_valid:
-			records[boss_id] = BossRecord.create(attempts, wins)
+			records[boss_id] = BossRecord.create(
+				attempts, wins, best_time_ms, best_time_at_unix, best_time_build
+			)
 	return records
 
 
@@ -271,6 +324,14 @@ func _read_text(raw: Variant, label: String) -> String:
 	if typeof(raw) != TYPE_STRING or (raw as String).is_empty():
 		_fail_structure("%s: kein Text oder leer." % label)
 		return "invalid"
+	return raw
+
+
+## Ein Text, auch ein leerer (die Version einer fehlenden Bestzeit).
+func _read_text_or_empty(raw: Variant, label: String) -> String:
+	if typeof(raw) != TYPE_STRING:
+		_fail_structure("%s: kein Text." % label)
+		return ""
 	return raw
 
 

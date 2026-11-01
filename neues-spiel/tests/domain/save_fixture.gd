@@ -8,9 +8,11 @@ extends RefCounted
 ##   - aktives Raster: crafted-0 (iron_hat, 2 x 2) bei Spalte 0, Zeile 0
 ##   - Lager: starter-0-iron_hat (2 x 2) bei 0,0; crafted-1 (copper_gloves, 2 x 2) bei 2,0;
 ##     boss-loot-0 (warlock_ring, 1 Zelle) bei 4,0
-##   - Account-Stats: 2 gefertigt, 480.5 Schaden, 17 Kills
+##   - Account-Stats: 2 gefertigt, 480.5 Schaden, 17 Kills, beste Laufzeit 125000 ms, beste Kills
+##     40, Spielzeit 3600000 ms
 ##   - Upgrades: crafted-0 auf Stufe 2 (iron_hat hat 3 Stufen), boss-loot-0 auf Stufe 1
-##   - Boss: warlock mit 5 Versuchen und 2 Siegen; 1 abgeholte Beute (boss-loot-0)
+##   - Boss: warlock mit 5 Versuchen, 2 Siegen und Bestzeit 90000 ms (Unix 1, Version 0.1.0);
+##     1 abgeholte Beute (boss-loot-0)
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -37,13 +39,15 @@ static func rich_save() -> SaveData:
 		entry("boss-loot-0", "warlock_ring", 4, 0),
 	]
 	var item_upgrades: Dictionary[String, int] = {"crafted-0": 2, "boss-loot-0": 1}
-	var boss_records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(5, 2)}
+	var boss_records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0")
+	}
 	return SaveData.create(
 		skills,
 		inventory,
 		active_grid,
 		storage_grid,
-		AccountStats.create(2, 480.5, 17),
+		AccountStats.create(2, 480.5, 17, 125000, 40, 3600000),
 		item_upgrades,
 		boss_records,
 		1

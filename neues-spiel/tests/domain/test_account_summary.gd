@@ -48,7 +48,8 @@ func test_the_boss_numbers_come_from_the_boss_records() -> void:
 
 func test_the_boss_numbers_add_up_over_all_bosses() -> void:
 	var records: Dictionary[String, BossRecord] = {
-		"warlock": BossRecord.create(5, 2), "other_boss": BossRecord.create(3, 3)
+		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0"),
+		"other_boss": BossRecord.create(3, 3, 90000, 1, "0.1.0")
 	}
 
 	var summary := AccountSummary.from_save_data(_save_with_bosses(records))
@@ -84,3 +85,11 @@ func test_the_summary_does_not_change_the_save() -> void:
 	AccountSummary.from_save_data(save_data)
 
 	assert_eq(save_data.to_dict(), document_before)
+
+
+func test_the_summary_carries_play_time_and_dungeon_bests() -> void:
+	var summary := AccountSummary.from_save_data(SaveFixture.rich_save())
+
+	assert_eq(summary.play_time_ms, 3600000)
+	assert_eq(summary.dungeon_best_survival_ms, 125000)
+	assert_eq(summary.dungeon_best_kills, 40)

@@ -16,35 +16,64 @@ var equipment_crafted_count: int
 var total_damage_dealt: float
 ## Besiegte Dungeon-Gegner. Nie negativ.
 var dungeon_kill_count: int
+## Längste Laufzeit eines Dungeon-Laufs in Millisekunden; 0, solange es keinen Lauf gab. Sinkt nie.
+var dungeon_best_survival_ms: int
+## Meiste Kills in einem Dungeon-Lauf. Sinkt nie.
+var dungeon_best_kills: int
+## Aktive Spielzeit in Boss-Arena und Dungeon in Millisekunden (nicht im Menü, nicht in der Pause).
+## Nie negativ.
+var play_time_ms: int
 
 
-static func create(crafted_count: int, damage_dealt: float, kill_count: int) -> AccountStats:
+static func create(
+	crafted_count: int,
+	damage_dealt: float,
+	kill_count: int,
+	best_survival_ms: int,
+	best_kills: int,
+	active_play_time_ms: int
+) -> AccountStats:
 	assert(crafted_count >= 0, "Der Fertigungszähler ist nie negativ: %d" % crafted_count)
 	assert(damage_dealt >= 0.0, "Der Gesamtschaden ist nie negativ: %f" % damage_dealt)
 	assert(kill_count >= 0, "Der Kill-Zähler ist nie negativ: %d" % kill_count)
+	assert(best_survival_ms >= 0, "Die beste Laufzeit ist nie negativ: %d" % best_survival_ms)
+	assert(best_kills >= 0, "Die besten Kills sind nie negativ: %d" % best_kills)
+	assert(active_play_time_ms >= 0, "Die Spielzeit ist nie negativ: %d" % active_play_time_ms)
 	var stats := AccountStats.new()
 	stats.equipment_crafted_count = crafted_count
 	stats.total_damage_dealt = damage_dealt
 	stats.dungeon_kill_count = kill_count
+	stats.dungeon_best_survival_ms = best_survival_ms
+	stats.dungeon_best_kills = best_kills
+	stats.play_time_ms = active_play_time_ms
 	return stats
 
 
 ## Ein neuer Charakter: jeder Zähler steht auf null.
 static func create_empty() -> AccountStats:
-	return create(0, 0.0, 0)
+	return create(0, 0.0, 0, 0, 0, 0)
 
 
-## Schreibt den Beitrag eines Dungeon-Laufs oder Boss-Kampfs gut. Der Fertigungszähler bleibt.
+## Schreibt den Beitrag eines Dungeon-Laufs oder Boss-Kampfs gut. Die Bestwerte übernehmen nur
+## Erhöhungen, die Spielzeit wird addiert. Der Fertigungszähler bleibt.
 static func add_combat_run_totals(stats: AccountStats, run_totals: CombatRunTotals) -> AccountStats:
 	return create(
 		stats.equipment_crafted_count,
 		stats.total_damage_dealt + run_totals.damage_dealt,
-		stats.dungeon_kill_count + run_totals.dungeon_kills
+		stats.dungeon_kill_count + run_totals.dungeon_kills,
+		maxi(stats.dungeon_best_survival_ms, run_totals.dungeon_survival_ms),
+		maxi(stats.dungeon_best_kills, run_totals.dungeon_kills),
+		stats.play_time_ms + run_totals.active_time_ms
 	)
 
 
-## Zählt ein gefertigtes Ausrüstungsstück dazu. Die Kampf-Zähler bleiben.
+## Zählt ein gefertigtes Ausrüstungsstück dazu. Alle anderen Zähler bleiben.
 static func add_crafted_equipment(stats: AccountStats) -> AccountStats:
 	return create(
-		stats.equipment_crafted_count + 1, stats.total_damage_dealt, stats.dungeon_kill_count
+		stats.equipment_crafted_count + 1,
+		stats.total_damage_dealt,
+		stats.dungeon_kill_count,
+		stats.dungeon_best_survival_ms,
+		stats.dungeon_best_kills,
+		stats.play_time_ms
 	)

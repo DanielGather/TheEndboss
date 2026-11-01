@@ -60,8 +60,8 @@ func test_a_document_without_a_schema_version_is_an_unknown_schema_version() -> 
 	)
 
 
-func test_a_schema_version_other_than_1_is_rejected() -> void:
-	for wrong_version: Variant in [0, 2, 5, "1", 1.5, null]:
+func test_a_schema_version_other_than_1_or_2_is_rejected() -> void:
+	for wrong_version: Variant in [0, 3, 5, "2", 1.5, null]:
 		var document := SaveFixture.rich_document()
 		document["schema_version"] = wrong_version
 
@@ -72,9 +72,9 @@ func test_a_schema_version_other_than_1_is_rejected() -> void:
 
 func test_the_schema_version_is_checked_before_the_rest_of_the_document() -> void:
 	# Ein Dokument einer anderen Version hat eine andere Form: Die Version ist der Grund.
-	var future_document := {"schema_version": 2, "something_new": []}
+	var future_document := {"schema_version": 3, "something_new": []}
 
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "2")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "3")
 
 
 func test_a_missing_top_level_field_is_rejected() -> void:

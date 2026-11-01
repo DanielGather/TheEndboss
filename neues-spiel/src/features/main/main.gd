@@ -44,11 +44,13 @@ var _open_fullscreen_packed_scene: PackedScene = null
 @onready var _panel_host: VBoxContainer = %PanelHost
 @onready var _side_column: VBoxContainer = %SideColumn
 @onready var _load_failure_dialog: LoadFailureDialog = %LoadFailureDialog
+@onready var _version_label: Label = %VersionLabel
 
 
 func _ready() -> void:
 	if display_adapter == null:
 		display_adapter = DisplayAdapter.new(display_config)
+	_version_label.text = "v%s" % BuildInfoAdapter.get_version()
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)

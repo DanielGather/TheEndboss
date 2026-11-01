@@ -15,6 +15,8 @@ extends Resource
 @export_group("Boss")
 ## Zeile mit den bisherigen Kämpfen; zwei `%d` in dieser Reihenfolge: Versuche, Siege.
 @export var record_format: String = "Versuche: %d  ·  Siege: %d"
+## Bestzeit eines Bosses, hinter die Zeile mit den Kämpfen gehängt; ein `%s`: die Zeit als "m:ss".
+@export var best_time_format: String = "Bestzeit: %s"
 ## Beschriftung des Knopfes, der den Kampf beginnt.
 @export var fight_button: String = "Kampf beginnen"
 
@@ -34,4 +36,6 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 	if record_format.count("%d") != 2:
 		problems.append('record_format braucht zwei Platzhalter "%d" (Versuche, Siege).')
+	if best_time_format.count("%s") != 1:
+		problems.append('best_time_format braucht einen Platzhalter "%s" (die Zeit).')
 	return problems

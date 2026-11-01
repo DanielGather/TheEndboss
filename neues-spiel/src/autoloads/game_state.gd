@@ -319,8 +319,16 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 ## Bucht das Ergebnis eines beendeten Boss-Kampfes (`reportBossEncounterResult` in TheIdle): einen
 ## Versuch, bei einem Sieg zusätzlich einen Sieg, in `boss_records` des Bosses, und speichert. Ein
 ## Boss, der in den Inhalten nicht vorkommt (`GameContent.boss_encounters`), wird abgelehnt. Der
-## Schaden des Kampfes kommt getrennt über `record_combat_totals`.
-func record_boss_result(boss_id: String, is_victory: bool) -> Outcome:
+## Schaden und Spielzeit des Kampfes kommen getrennt über `record_combat_totals`. Bei einem Sieg
+## gelten Kampfdauer, Zeitpunkt (Unix-Sekunden) und Spielversion als Bestzeit, wenn sie die alte
+## unterbieten; der Aufrufer gibt sie mit, `GameState` kennt keine Uhr.
+func record_boss_result(
+	boss_id: String,
+	is_victory: bool,
+	fight_time_ms: int,
+	finished_at_unix: int,
+	game_version: String
+) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -332,7 +340,14 @@ func record_boss_result(boss_id: String, is_victory: bool) -> Outcome:
 
 	_commit(
 		save_data.with_boss_records(
-			BossRecord.add_result_to_records(save_data.boss_records, boss_id, is_victory)
+			BossRecord.add_result_to_records(
+				save_data.boss_records,
+				boss_id,
+				is_victory,
+				fight_time_ms,
+				finished_at_unix,
+				game_version
+			)
 		)
 	)
 	return Outcome.success()

@@ -79,7 +79,10 @@ func test_the_tiles_have_the_labels_of_the_reference_in_order() -> void:
 				"Boss-Versuche",
 				"Boss-Siege",
 				"Schaden insgesamt",
-				"Dungeon-Kills"
+				"Dungeon-Kills",
+				"Gesamtspielzeit",
+				"Beste Dungeon-Laufzeit",
+				"Meiste Kills in einem Lauf"
 			]
 			as Array[String]
 		)
@@ -91,7 +94,7 @@ func test_a_new_character_shows_level_two_and_zeros() -> void:
 
 	start_game_with(new_character_with_inventory({}))
 
-	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0"] as Array[String])
+	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
 
 
 func test_the_numbers_come_from_the_save() -> void:
@@ -99,13 +102,15 @@ func test_the_numbers_come_from_the_save() -> void:
 
 	start_game_with(SaveFixture.rich_save())
 
-	assert_eq(_values(panel), ["5", "2", "5", "2", "481", "17"] as Array[String])
+	assert_eq(
+		_values(panel), ["5", "2", "5", "2", "481", "17", "60:00", "2:05", "40"] as Array[String]
+	)
 
 
 func test_large_numbers_have_thousands_dots() -> void:
 	var panel := _build_panel()
 	var save_data := SaveFixture.rich_save().with_account_stats(
-		AccountStats.create(2, 1234567.2, 1500)
+		AccountStats.create(2, 1234567.2, 1500, 0, 0, 0)
 	)
 
 	start_game_with(save_data)
@@ -141,8 +146,8 @@ func test_a_boss_result_updates_attempts_and_wins() -> void:
 	var panel := _build_panel()
 	start_game_with(new_character_with_inventory({}))
 
-	GameState.record_boss_result("warlock", true)
-	GameState.record_boss_result("warlock", false)
+	GameState.record_boss_result("warlock", true, 60000, 1, "0.1.0")
+	GameState.record_boss_result("warlock", false, 60000, 1, "0.1.0")
 
 	var values := _values(panel)
 	assert_eq(values[2], "2", "Boss-Versuche")
@@ -154,7 +159,9 @@ func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
 	# des Panels, damit nur dieses Signal die Kacheln auffrischen kann.
 	var panel := _build_panel()
 	start_game_with(new_character_with_inventory({}))
-	var records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create(4, 3)}
+	var records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(4, 3, 90000, 1, "0.1.0")
+	}
 	GameState.save_data = GameState.save_data.with_boss_records(records)
 
 	GameState.boss_records_changed.emit()
@@ -196,4 +203,4 @@ func test_a_reset_shows_the_new_character() -> void:
 
 	GameState.reset_progress()
 
-	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0"] as Array[String])
+	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])

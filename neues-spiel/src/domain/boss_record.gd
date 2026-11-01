@@ -2,44 +2,113 @@ class_name BossRecord
 extends RefCounted
 ## Versuche und Siege gegen einen Boss (Beschluss 9). In TheIdle stehen sie nicht im Spielstand,
 ## sondern in der Server-Tabelle `boss_encounter_results`; hier hat `SaveData` je `boss_id` einen
-## `BossRecord`. Nach `create` wird das Objekt nie verändert.
+## `BossRecord`. Dazu kommt die Bestzeit (neu gegenüber TheIdle, Vorbereitung der Rangliste). Nach
+## `create` wird das Objekt nie verändert.
+
+## `best_time_ms` eines Bosses ohne Sieg.
+const NO_BEST_TIME_MS: int = -1
 
 ## Wie oft der Kampf begonnen wurde. Nie negativ.
 var attempts: int
 ## Wie oft er gewonnen wurde. Nie negativ und nie mehr als `attempts`.
 var wins: int
+## Die schnellste Kampfdauer eines Sieges in Millisekunden (Beginn bis Entscheidung), größer als 0;
+## `NO_BEST_TIME_MS`, solange keine gemessen wurde. Ohne Sieg gibt es nie eine Bestzeit; ein Sieg
+## aus einem Spielstand der Version 1 hat noch keine (siehe `SaveMigration`).
+var best_time_ms: int
+## Zeitpunkt dieses Sieges (Unix-Sekunden); 0 ohne Bestzeit.
+var best_time_at_unix: int
+## Spielversion, in der die Bestzeit erzielt wurde; leer ohne Bestzeit.
+var best_time_build: String
 
 
-static func create(attempt_count: int, win_count: int) -> BossRecord:
+static func create(
+	attempt_count: int,
+	win_count: int,
+	best_time: int,
+	best_time_unix: int,
+	best_time_game_version: String
+) -> BossRecord:
 	assert(win_count >= 0, "Die Siege sind nie negativ: %d" % win_count)
 	assert(
 		attempt_count >= win_count,
 		"Es gibt nie mehr Siege (%d) als Versuche (%d)." % [win_count, attempt_count]
 	)
+	assert(
+		best_time == NO_BEST_TIME_MS or (best_time > 0 and win_count > 0),
+		(
+			"Eine Bestzeit ist größer als 0 und braucht einen Sieg (Siege %d, Zeit %d)."
+			% [win_count, best_time]
+		)
+	)
+	assert(best_time_unix >= 0, "Der Zeitpunkt der Bestzeit ist nie negativ: %d" % best_time_unix)
 	var record := BossRecord.new()
 	record.attempts = attempt_count
 	record.wins = win_count
+	record.best_time_ms = best_time
+	record.best_time_at_unix = best_time_unix
+	record.best_time_build = best_time_game_version
 	return record
 
 
 ## Ein Boss, gegen den noch nie gekämpft wurde.
 static func create_empty() -> BossRecord:
-	return create(0, 0)
+	return create(0, 0, NO_BEST_TIME_MS, 0, "")
+
+
+## Hat der Boss schon einen Sieg und damit eine Bestzeit?
+func has_best_time() -> bool:
+	return best_time_ms != NO_BEST_TIME_MS
 
 
 ## Schreibt das Ergebnis eines Kampfes gut (`reportBossEncounterResult` in TheIdle): Jeder Kampf ist
-## ein Versuch, ein Sieg zählt zusätzlich als Sieg. Gibt ein neues Objekt zurück.
-static func add_result(record: BossRecord, is_victory: bool) -> BossRecord:
-	return create(record.attempts + 1, record.wins + (1 if is_victory else 0))
+## ein Versuch, ein Sieg zählt zusätzlich als Sieg. Ein Sieg, der schneller war als die Bestzeit
+## (oder der erste), ersetzt alle drei Bestzeit-Felder; eine Niederlage ändert sie nie. Kampfdauer,
+## Zeitpunkt und Spielversion gibt der Aufrufer mit (die Domain kennt keine Uhr). Gibt ein neues
+## Objekt zurück.
+static func add_result(
+	record: BossRecord,
+	is_victory: bool,
+	fight_time_ms: int,
+	finished_at_unix: int,
+	game_version: String
+) -> BossRecord:
+	var attempt_count := record.attempts + 1
+	if not is_victory:
+		return create(
+			attempt_count,
+			record.wins,
+			record.best_time_ms,
+			record.best_time_at_unix,
+			record.best_time_build
+		)
+	# Ein Sieg dauert mindestens eine Millisekunde, sonst bräche die Invariante der Bestzeit.
+	var victory_time_ms := maxi(fight_time_ms, 1)
+	if record.has_best_time() and victory_time_ms >= record.best_time_ms:
+		return create(
+			attempt_count,
+			record.wins + 1,
+			record.best_time_ms,
+			record.best_time_at_unix,
+			record.best_time_build
+		)
+	return create(attempt_count, record.wins + 1, victory_time_ms, finished_at_unix, game_version)
 
 
 ## Schreibt das Ergebnis dieses Boss in die Zähler aller Bosse gut: Hat er noch keinen, beginnt er
 ## bei null. Gibt neue Zähler zurück (die Records der anderen Bosse sind dieselben Objekte), die
 ## übergebenen bleiben unverändert.
 static func add_result_to_records(
-	records: Dictionary[String, BossRecord], boss_id: String, is_victory: bool
+	records: Dictionary[String, BossRecord],
+	boss_id: String,
+	is_victory: bool,
+	fight_time_ms: int,
+	finished_at_unix: int,
+	game_version: String
 ) -> Dictionary[String, BossRecord]:
 	var previous_record: BossRecord = records.get(boss_id, create_empty())
 	var updated_records: Dictionary[String, BossRecord] = records.duplicate()
-	updated_records[boss_id] = add_result(previous_record, is_victory)
+	updated_records[boss_id] = add_result(
+		previous_record, is_victory, fight_time_ms, finished_at_unix, game_version
+	)
 	return updated_records

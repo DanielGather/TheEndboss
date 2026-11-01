@@ -9,7 +9,7 @@ extends GutTest
 
 
 func _stats(crafted_count: int, damage_dealt: float, kill_count: int) -> AccountStats:
-	return AccountStats.create(crafted_count, damage_dealt, kill_count)
+	return AccountStats.create(crafted_count, damage_dealt, kill_count, 0, 0, 0)
 
 
 # createEmptyAccountStats

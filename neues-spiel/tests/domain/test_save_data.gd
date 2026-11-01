@@ -16,8 +16,8 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_1() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 1)
+func test_the_schema_version_is_2() -> void:
+	assert_eq(SaveData.SCHEMA_VERSION, 2)
 
 
 func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
@@ -94,7 +94,7 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"storage_grid"
 		]
 	)
-	assert_eq(document["schema_version"], 1)
+	assert_eq(document["schema_version"], 2)
 
 
 func test_to_dict_writes_skills_and_account_stats() -> void:
@@ -106,7 +106,14 @@ func test_to_dict_writes_skills_and_account_stats() -> void:
 	)
 	assert_eq(
 		document["account_stats"],
-		{"equipment_crafted_count": 2, "total_damage_dealt": 480.5, "dungeon_kill_count": 17}
+		{
+			"equipment_crafted_count": 2,
+			"total_damage_dealt": 480.5,
+			"dungeon_kill_count": 17,
+			"dungeon_best_survival_ms": 125000,
+			"dungeon_best_kills": 40,
+			"play_time_ms": 3600000,
+		}
 	)
 
 
@@ -115,7 +122,19 @@ func test_to_dict_writes_inventory_upgrades_boss_records_and_the_claim_counter()
 
 	assert_eq(document["inventory"], {"raw_ore_copper": 12, "ingot_copper": 4, "ingot_iron": 0})
 	assert_eq(document["item_upgrades"], {"crafted-0": 2, "boss-loot-0": 1})
-	assert_eq(document["boss_records"], {"warlock": {"attempts": 5, "wins": 2}})
+	assert_eq(
+		document["boss_records"],
+		{
+			"warlock":
+			{
+				"attempts": 5,
+				"wins": 2,
+				"best_time_ms": 90000,
+				"best_time_at_unix": 1,
+				"best_time_build": "0.1.0",
+			}
+		}
+	)
 	assert_eq(document["boss_loot_claim_count"], 1)
 
 

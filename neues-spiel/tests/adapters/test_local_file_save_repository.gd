@@ -94,7 +94,7 @@ func test_the_file_is_readable_json_with_the_schema_version() -> void:
 
 func test_a_damage_total_keeps_its_precision_in_the_file() -> void:
 	var save_data := SaveFixture.rich_save()
-	save_data.account_stats = AccountStats.create(2, 0.1 + 0.2, 17)
+	save_data.account_stats = AccountStats.create(2, 0.1 + 0.2, 17, 0, 0, 0)
 	var save_repository := repository()
 
 	save_repository.save_game(save_data)

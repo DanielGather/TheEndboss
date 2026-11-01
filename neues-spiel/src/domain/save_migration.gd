@@ -1,0 +1,54 @@
+class_name SaveMigration
+extends RefCounted
+## Hebt ein älteres Spielstand-Dokument Stufe für Stufe auf die aktuelle Schema-Version
+## (`SaveData.SCHEMA_VERSION`), bevor `SaveDictReader` es liest. Der Leser verlangt genau die Felder
+## der aktuellen Version; ohne diesen Schritt würde jeder ältere Spielstand als beschädigt gelten.
+## Neue Version = neue Stufe in `upgrade`, die `n` auf `n + 1` hebt.
+##
+## Die Migration prüft nichts: Ist ein Teil des Dokuments kaputt (kein Objekt, falscher Typ), bleibt
+## er, wie er ist, und der Leser meldet den Fehler. Ein Dokument unbekannter Version bleibt
+## unverändert und wird vom Leser abgelehnt. Das übergebene Dokument bleibt unverändert.
+
+## Die Version, auf die Dokumente der Version 1 gehoben werden.
+const _VERSION_WITH_BEST_TIMES: int = 2
+
+
+## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
+static func upgrade(raw_data: Variant) -> Variant:
+	if typeof(raw_data) != TYPE_DICTIONARY:
+		return raw_data
+	var document: Dictionary = (raw_data as Dictionary).duplicate(true)
+	while _read_version(document) == _VERSION_WITH_BEST_TIMES - 1:
+		_upgrade_to_best_times(document)
+	return document
+
+
+## Version 1 → 2: Bestzeit je Boss, Dungeon-Bestwerte und Spielzeit in den Account-Stats.
+static func _upgrade_to_best_times(document: Dictionary) -> void:
+	var boss_records: Variant = document.get(SaveData.KEY_BOSS_RECORDS)
+	if typeof(boss_records) == TYPE_DICTIONARY:
+		for boss_id: Variant in boss_records:
+			var boss_record: Variant = boss_records[boss_id]
+			if typeof(boss_record) == TYPE_DICTIONARY:
+				boss_record["best_time_ms"] = BossRecord.NO_BEST_TIME_MS
+				boss_record["best_time_at_unix"] = 0
+				boss_record["best_time_build"] = ""
+
+	var account_stats: Variant = document.get(SaveData.KEY_ACCOUNT_STATS)
+	if typeof(account_stats) == TYPE_DICTIONARY:
+		account_stats["dungeon_best_survival_ms"] = 0
+		account_stats["dungeon_best_kills"] = 0
+		account_stats["play_time_ms"] = 0
+
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_BEST_TIMES
+
+
+## Die Version des Dokuments; 0, wenn sie fehlt oder keine ganze Zahl ist (JSON liefert auch ganze
+## Zahlen als `float`).
+static func _read_version(document: Dictionary) -> int:
+	var version: Variant = document.get(SaveData.KEY_SCHEMA_VERSION)
+	if typeof(version) == TYPE_INT:
+		return version
+	if typeof(version) == TYPE_FLOAT and is_finite(version) and version == floorf(version):
+		return int(version)
+	return 0

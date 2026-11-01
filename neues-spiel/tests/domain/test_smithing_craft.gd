@@ -161,7 +161,7 @@ func test_it_fires_a_level_up_event_when_the_xp_crosses_the_next_smithing_level(
 
 
 func test_it_keeps_the_combat_counters_when_it_updates_the_equipment_counter() -> void:
-	var state := _craft(_with_stats(AccountStats.create(1, 480.0, 17))).state
+	var state := _craft(_with_stats(AccountStats.create(1, 480.0, 17, 0, 0, 0))).state
 
 	assert_eq(state.account_stats.equipment_crafted_count, 2)
 	assert_eq(state.account_stats.total_damage_dealt, 480.0)
@@ -169,7 +169,7 @@ func test_it_keeps_the_combat_counters_when_it_updates_the_equipment_counter() -
 
 
 func test_it_continues_numbering_after_already_crafted_items() -> void:
-	var state := _craft(_with_stats(AccountStats.create(5, 0.0, 0))).state
+	var state := _craft(_with_stats(AccountStats.create(5, 0.0, 0, 0, 0, 0))).state
 
 	assert_eq(state.storage_grid[0].instance_id, "crafted-5")
 

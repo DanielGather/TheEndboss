@@ -109,7 +109,7 @@ func test_it_takes_input_output_and_xp_of_every_real_recipe_from_the_config() ->
 
 
 func test_it_leaves_account_stats_and_storage_grid_untouched() -> void:
-	var stats := AccountStats.create(3, 480.0, 17)
+	var stats := AccountStats.create(3, 480.0, 17, 0, 0, 0)
 	var storage_entries: Array[GridItemEntry] = [GridFixture.entry("keep-1", "iron_hat", 0, 0)]
 	var state := CraftingState.create(
 		SkillSet.create_initial(), {"raw_ore_copper": 10}, storage_entries, stats

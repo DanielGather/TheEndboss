@@ -1,20 +1,21 @@
 class_name SaveData
 extends RefCounted
-## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 1 (`CharacterSaveData`, Schema
+## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 2 (`CharacterSaveData`, Schema
 ## v5, in characterSave.ts). `to_dict` und `from_dict` sind die einzige Dictionary-Grenze: Nur dort
 ## gibt es untypisierte Dictionaries, `from_dict` wandelt sofort in typisierte Klassen um und prüft
 ## die Struktur (`SaveDictReader`) und den Inhalt (`SaveContentCheck`).
 ##
 ## Nicht im Spielstand gegenüber Schema v5: `talents`, `activeAction`, `yieldProgress`,
 ## `accountResourceTotals`, `currentHp` (Beschluss 10), `baseStats`, `revision`. Neu: `boss_records`
-## (Beschluss 9) und `boss_loot_claim_count` (Beschluss 27). Es gibt keine Migrationen: das Schema
-## beginnt bei Version 1.
+## (Beschluss 9) und `boss_loot_claim_count` (Beschluss 27). Version 2 ergänzt Bestzeiten, Dungeon-
+## Bestwerte und Spielzeit (Vorbereitung der Rangliste, keine TheIdle-Vorlage); ein Dokument der
+## Version 1 hebt `SaveMigration` vor dem Lesen an.
 ##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 1
+const SCHEMA_VERSION: int = 2
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -236,7 +237,11 @@ func to_dict() -> Dictionary:
 	var boss_records_document := {}
 	for boss_id in boss_records:
 		boss_records_document[boss_id] = {
-			"attempts": boss_records[boss_id].attempts, "wins": boss_records[boss_id].wins
+			"attempts": boss_records[boss_id].attempts,
+			"wins": boss_records[boss_id].wins,
+			"best_time_ms": boss_records[boss_id].best_time_ms,
+			"best_time_at_unix": boss_records[boss_id].best_time_at_unix,
+			"best_time_build": boss_records[boss_id].best_time_build,
 		}
 
 	return {
@@ -250,6 +255,9 @@ func to_dict() -> Dictionary:
 			"equipment_crafted_count": account_stats.equipment_crafted_count,
 			"total_damage_dealt": account_stats.total_damage_dealt,
 			"dungeon_kill_count": account_stats.dungeon_kill_count,
+			"dungeon_best_survival_ms": account_stats.dungeon_best_survival_ms,
+			"dungeon_best_kills": account_stats.dungeon_best_kills,
+			"play_time_ms": account_stats.play_time_ms,
 		},
 		KEY_ITEM_UPGRADES: _int_map_to_dictionary(item_upgrades),
 		KEY_BOSS_RECORDS: boss_records_document,

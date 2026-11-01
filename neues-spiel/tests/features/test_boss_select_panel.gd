@@ -96,12 +96,13 @@ func test_every_row_has_the_fight_button() -> void:
 
 func test_each_boss_shows_its_own_attempts_and_wins() -> void:
 	var records: Dictionary[String, BossRecord] = {
-		"warlock": BossRecord.create(5, 2), "deathknight": BossRecord.create(3, 0)
+		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0"),
+		"deathknight": BossRecord.create(3, 0, -1, 0, "")
 	}
 	start_game_with(_played_save_with_records(records))
 	var panel := _build_panel()
 
-	assert_eq(_record_of(panel.get_rows()[0]), "Versuche: 5  ·  Siege: 2")
+	assert_eq(_record_of(panel.get_rows()[0]), "Versuche: 5  ·  Siege: 2  ·  Bestzeit: 1:30")
 	assert_eq(_record_of(panel.get_rows()[1]), "Versuche: 3  ·  Siege: 0")
 
 
@@ -146,10 +147,10 @@ func test_a_booked_result_updates_the_numbers() -> void:
 	start_game_with(SaveData.create_new(game_content))
 	var panel := _build_panel()
 
-	GameState.record_boss_result("deathknight", true)
+	GameState.record_boss_result("deathknight", true, 60000, 1, "0.1.0")
 
 	assert_eq(panel.get_rows().size(), 2, "die Zeilen werden neu gebaut, nicht verdoppelt")
-	assert_eq(_record_of(panel.get_rows()[1]), "Versuche: 1  ·  Siege: 1")
+	assert_eq(_record_of(panel.get_rows()[1]), "Versuche: 1  ·  Siege: 1  ·  Bestzeit: 1:00")
 	assert_eq(_record_of(panel.get_rows()[0]), "Versuche: 0  ·  Siege: 0")
 
 

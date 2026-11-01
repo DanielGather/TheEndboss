@@ -1,7 +1,9 @@
 class_name AccountStatsPanel
 extends VBoxContainer
-## Die Account-Stats (AccountStatsPanel.tsx in TheIdle): sechs Kacheln mit Zahl und Beschriftung:
-## Gesamtlevel, Ausrüstung gecraftet, Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills.
+## Die Account-Stats (AccountStatsPanel.tsx in TheIdle): neun Kacheln mit Zahl und Beschriftung:
+## Gesamtlevel, Ausrüstung gecraftet, Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills
+## und (neu, Vorbereitung der Rangliste) Gesamtspielzeit, beste Dungeon-Laufzeit, meiste Kills in
+## einem Lauf.
 ## Lokal kommen alle Zahlen aus dem Spielstand (`AccountSummary`), nicht aus einer Server-View;
 ## "Produzierte Ressourcen" entfällt mit den `accountResourceTotals` (Beschluss 19). Schaden und
 ## Kills haben Tausenderpunkte (`GermanNumberFormat`, `formatTotal` der Referenz).
@@ -20,6 +22,9 @@ const TILE_LABELS: Array[String] = [
 	"Boss-Siege",
 	"Schaden insgesamt",
 	"Dungeon-Kills",
+	"Gesamtspielzeit",
+	"Beste Dungeon-Laufzeit",
+	"Meiste Kills in einem Lauf",
 ]
 
 @onready var _not_loaded_label: Label = %NotLoadedLabel
@@ -58,6 +63,9 @@ func _get_values(summary: AccountSummary) -> Array[String]:
 		str(summary.boss_wins),
 		GermanNumberFormat.format_whole_number(summary.total_damage_dealt),
 		GermanNumberFormat.format_whole_number(summary.dungeon_kill_count),
+		ElapsedTimeFormat.format_elapsed(summary.play_time_ms / 1000.0),
+		ElapsedTimeFormat.format_elapsed(summary.dungeon_best_survival_ms / 1000.0),
+		GermanNumberFormat.format_whole_number(summary.dungeon_best_kills),
 	]
 
 
