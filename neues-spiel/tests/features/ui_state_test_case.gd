@@ -18,9 +18,14 @@ func before_each() -> void:
 	repository = FakeSaveRepository.new()
 	SaveService.setup(repository)
 	GameState.setup(game_content, SaveService)
+	# Auch die Hauptszene berührt in keinem Test die echten Einstellungen oder Patchnotes.
+	MainScreen.default_settings_repository = FakeSettingsRepository.new()
+	MainScreen.default_changelog_source = FakeChangelogSource.new()
 
 
 func after_each() -> void:
+	MainScreen.default_settings_repository = null
+	MainScreen.default_changelog_source = null
 	SaveService.setup(null)
 	GameState.setup(game_content, SaveService)
 

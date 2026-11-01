@@ -1,0 +1,21 @@
+# Patchnotes
+
+## 0.1.3 – 02.11.2026
+- Neu: Unten rechts im Spiel gibt es einen Knopf „Patchnotes“, der alle Patchnotes öffnet
+
+## 0.1.2 – 01.11.2026
+- Neu: Patchnotes im Spiel. Nach einem Update erscheinen die Neuerungen einmal automatisch, ein Klick auf die Versionsnummer oben rechts zeigt sie jederzeit wieder
+- Neu: Die Lebensbalken im Boss-Kampf sind dicker und zeigen das Leben als Zahl (bei dir und beim Boss)
+- Neu: Lebensraub zeigt im Boss-Kampf eine grüne Heilzahl über deiner Figur
+- Neu: Die Auswahl beim Level-up im Dungeon besteht aus drei großen Kacheln nebeneinander. Farben zeigen, ob ein Upgrade eine neue Fähigkeit, eine Verbesserung oder nur Werte bringt, und wie oft es noch wählbar ist
+- Neu: Am unteren Rand des Dungeons zeigt eine kleine Leiste deine Fähigkeiten mit ihrer Abklingzeit. Fährst du mit der Maus darüber, siehst du Schaden, Abklingzeit, Radius und weitere Werte, auch im Pausenmenü
+- Geändert: „Schnellere Zauber“ verkürzt jetzt die Abklingzeit aller Fähigkeiten, nicht nur die des Feuerballs
+- Geändert: Prozentwerte im Charakterfenster zeigen eine Nachkommastelle, zum Beispiel 7,2 %
+- Geändert: Im Dungeon kommen deutlich mehr Gegner und höchstens 5000 gleichzeitig
+- Geändert: Der Hinweis zur Pause-Taste unten im Dungeon ist weg
+
+## 0.1.1 – 01.11.2026
+- Geändert: Nur die Versionsnummer wurde angehoben, das Spiel ist sonst unverändert
+
+## 0.1.0 – 01.11.2026
+- Erste Testversion

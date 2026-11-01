@@ -16,6 +16,11 @@ extends Control
 ## Feature gewählt, das es vorher war. Mit `restart_requested` ("Wiederholen") ersetzt die
 ## Hauptszene sie durch eine neue Instanz derselben Szene.
 ##
+## Patchnotes (PRD Patchnotes im Spiel): Ist das Spiel geladen, entscheidet `PatchNotesPlan`, ob
+## nach einem Update ein Dialog mit den Neuerungen erscheint; die gesehene Version merkt ein
+## `SettingsRepository` (nicht der Spielstand). Ein Klick auf die Versionsnummer in der Kopfzeile
+## öffnet alle Patchnotes.
+##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat
 ## (was ein Test vorher gesetzt hat, bleibt). Danach ruft sie `GameState.start()`. Die Panels sind
@@ -23,21 +28,37 @@ extends Control
 ## Ladens (Beschluss 35). Solange das Spiel nicht läuft, ist nur der Ladefehler-Dialog zu sehen:
 ## Es läuft kein Spiel, und nichts wird gespeichert (Beschluss 29).
 
+## Vorgabe für `settings_repository` aller Hauptszenen. Ein Test setzt hier eine Fälschung, damit
+## keine Hauptszene die echten Einstellungen berührt (wie beim `SaveService`); null im Spiel.
+static var default_settings_repository: SettingsRepository = null
+## Vorgabe für `changelog_source` aller Hauptszenen (null im Spiel).
+static var default_changelog_source: ChangelogSource = null
+
 ## Die Navigation: Beschriftung und Panel je Feature.
 @export var registry: FeatureRegistry
 ## Der Platzhalter für ein Feature ohne Panel.
 @export var placeholder_scene: PackedScene
+## Der Text des Knopfes unten rechts, der die Patchnotes öffnet.
+@export var patch_notes_ui_config: PatchNotesUiConfig
 ## Größe des Fensters nach dem Zurückschalten aus dem Vollbild.
 @export var display_config: DisplayConfig
 ## Schaltet zwischen Vollbild und Fenster um (F11, Alt+Enter). null = der Adapter für das echte
 ## Fenster; ein Test setzt eine Fälschung.
 var display_adapter: DisplayAdapter = null
+## Wo die gesehene Version steht. null = `default_settings_repository`, sonst die Datei unter
+## `user://`; ein Test setzt eine Fälschung.
+var settings_repository: SettingsRepository = null
+## Woher der Text der Patchnotes kommt. null = `default_changelog_source`, sonst `CHANGELOG.md`.
+var changelog_source: ChangelogSource = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 var _open_fullscreen_scene: FullscreenFeature = null
 ## Die Szene, aus der die offene Vollbild-Szene entstand (für "Wiederholen": eine neue Instanz
 ## derselben Szene).
 var _open_fullscreen_packed_scene: PackedScene = null
+var _changelog: Changelog = null
+var _has_checked_patch_notes: bool = false
+var _version_to_remember_after_ok: String = ""
 
 @onready var _game_layout: Control = %GameLayout
 @onready var _navigation: VBoxContainer = %Navigation
@@ -45,12 +66,18 @@ var _open_fullscreen_packed_scene: PackedScene = null
 @onready var _side_column: VBoxContainer = %SideColumn
 @onready var _load_failure_dialog: LoadFailureDialog = %LoadFailureDialog
 @onready var _version_label: Label = %VersionLabel
+@onready var _patch_notes_dialog: PatchNotesDialog = %PatchNotesDialog
+@onready var _patch_notes_button: Button = %PatchNotesButton
 
 
 func _ready() -> void:
 	if display_adapter == null:
 		display_adapter = DisplayAdapter.new(display_config)
 	_version_label.text = "v%s" % BuildInfoAdapter.get_version()
+	_version_label.gui_input.connect(_on_version_label_gui_input)
+	_patch_notes_button.text = patch_notes_ui_config.open_button
+	_patch_notes_button.pressed.connect(_show_all_patch_notes)
+	_setup_patch_notes()
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -59,6 +86,7 @@ func _ready() -> void:
 		SaveService.setup(LocalFileSaveRepository.new())
 	GameState.start()
 	_update_for_load_state()
+	_check_patch_notes()
 
 
 ## Ein Navigationsknopf je eingeschaltetem Feature, dazu ein Panel, außer der Eintrag öffnet eine
@@ -171,6 +199,73 @@ func _update_for_load_state() -> void:
 
 func _on_load_state_changed(_new_state: int) -> void:
 	_update_for_load_state()
+	_check_patch_notes()
+
+
+## Liest die Patchnotes und verdrahtet den Dialog.
+func _setup_patch_notes() -> void:
+	if settings_repository == null:
+		settings_repository = (
+			default_settings_repository
+			if default_settings_repository != null
+			else LocalSettingsRepository.new()
+		)
+	if changelog_source == null:
+		changelog_source = (
+			default_changelog_source
+			if default_changelog_source != null
+			else FileChangelogSource.new()
+		)
+	_changelog = Changelog.parse(changelog_source.load_text())
+	_patch_notes_dialog.closed.connect(_on_patch_notes_closed)
+
+
+## Nach dem Laden des Spiels, einmal: Der Plan entscheidet, ob der Dialog "Neu in Version X"
+## erscheint und welche Version zu merken ist. Ohne Dialog wird sofort gemerkt, mit Dialog nach
+## "OK".
+## Bei einem Ladefehler wartet die Prüfung, bis das Spiel läuft.
+func _check_patch_notes() -> void:
+	if _has_checked_patch_notes or not GameState.has_game():
+		return
+	_has_checked_patch_notes = true
+	var current_version := BuildInfoAdapter.get_version()
+	var plan := PatchNotesPlan.plan_patch_notes(
+		_changelog, settings_repository.load_last_seen_version(), current_version
+	)
+	if plan.should_show:
+		_version_to_remember_after_ok = plan.version_to_remember
+		_patch_notes_dialog.show_update(plan.entries, current_version)
+	elif not plan.version_to_remember.is_empty():
+		_remember_version(plan.version_to_remember)
+
+
+func _on_patch_notes_closed() -> void:
+	if _version_to_remember_after_ok.is_empty():
+		return
+	_remember_version(_version_to_remember_after_ok)
+	_version_to_remember_after_ok = ""
+
+
+func _remember_version(version: String) -> void:
+	var outcome := settings_repository.save_last_seen_version(version)
+	if not outcome.is_ok:
+		push_error("%s: Version %s nicht gemerkt. %s" % [outcome.code, version, outcome.message])
+
+
+## Ein Linksklick auf die Versionsnummer zeigt alle Patchnotes.
+func _on_version_label_gui_input(event: InputEvent) -> void:
+	var mouse_event := event as InputEventMouseButton
+	if (
+		mouse_event == null
+		or not mouse_event.pressed
+		or mouse_event.button_index != MOUSE_BUTTON_LEFT
+	):
+		return
+	_show_all_patch_notes()
+
+
+func _show_all_patch_notes() -> void:
+	_patch_notes_dialog.show_all(_changelog.get_entries())
 
 
 func _on_quit_chosen() -> void:
