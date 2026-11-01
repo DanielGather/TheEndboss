@@ -61,13 +61,13 @@ func test_the_melee_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.hp, 10.0)
 	assert_eq(enemy_def.move_speed_px, 240.0)
 	assert_eq(enemy_def.xp_reward, 12)
-	assert_eq(enemy_def.contact_damage, 8.0)
+	assert_eq(enemy_def.contact_damage, 15.0)
 	assert_eq(enemy_def.contact_damage_cooldown_ms, 800.0)
 	assert_eq(enemy_def.hit_effect, MeleeEnemyDef.HitEffect.SLASH)
 	assert_eq(enemy_def.hit_effect_duration_ms, 150.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 50.0 1-1", "ingot_copper 0.0 1-1"] as Array[String]
+		["raw_ore_copper 15.0 1-2", "ingot_copper 0.0 1-1"] as Array[String]
 	)
 
 
@@ -83,16 +83,16 @@ func test_the_ranged_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.display_name, "Skelett-Schütze")
 	assert_eq(enemy_def.death_puff_color, Color8(0x4b, 0xc9, 0x6b))
 	assert_eq(enemy_def.size_px, 34.0)
-	assert_eq(enemy_def.hp, 14.0)
+	assert_eq(enemy_def.hp, 16.0)
 	assert_eq(enemy_def.move_speed_px, 110.0)
-	assert_eq(enemy_def.xp_reward, 18)
-	assert_eq(enemy_def.arrow_damage, 6.0)
-	assert_eq(enemy_def.arrow_speed_px, 280.0)
+	assert_eq(enemy_def.xp_reward, 14)
+	assert_eq(enemy_def.arrow_damage, 8.0)
+	assert_eq(enemy_def.arrow_speed_px, 290.0)
 	assert_eq(enemy_def.preferred_range_px, 850.0)
-	assert_eq(enemy_def.attack_cooldown_ms, 3000.0)
+	assert_eq(enemy_def.attack_cooldown_ms, 2700.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 60.0 1-2", "ingot_copper 0.0 1-1"] as Array[String]
+		["raw_ore_copper 30.0 1-2", "ingot_copper 0.0 1-1"] as Array[String]
 	)
 
 
@@ -111,18 +111,18 @@ func test_the_mage_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.size_px, 30.0)
 	assert_eq(enemy_def.hp, 26.0)
 	assert_eq(enemy_def.move_speed_px, 90.0)
-	assert_eq(enemy_def.xp_reward, 24)
+	assert_eq(enemy_def.xp_reward, 20)
 	assert_eq(enemy_def.preferred_range_px, 700.0)
-	assert_eq(enemy_def.laser_damage, 4.0)
+	assert_eq(enemy_def.laser_damage, 8.0)
 	assert_eq(enemy_def.laser_duration_sec, 2.5)
-	assert_eq(enemy_def.laser_length_px, 900.0)
+	assert_eq(enemy_def.laser_length_px, 1200.0)
 	assert_eq(enemy_def.laser_width_px, 12.0)
 	assert_eq(enemy_def.laser_telegraph_ms, 500.0)
 	assert_eq(enemy_def.laser_cooldown_ms, 1500.0)
 	assert_eq(enemy_def.laser_hit_interval_ms, 400.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 80.0 1-3", "ingot_copper 2.0 1-1"] as Array[String]
+		["raw_ore_copper 0.0 1-3", "ingot_copper 5.0 1-1"] as Array[String]
 	)
 
 

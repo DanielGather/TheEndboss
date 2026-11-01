@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="MageSpriteDef" format=3 uid="uid://bd2e0kncwivwe"]
 
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Beam.png" id="1_tox61"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="2_210qk"]
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Cast.png" id="3_1vdsi"]
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="4_kjs67"]
-[ext_resource type="Script" path="res://src/config/dungeon/mage_sprite_def.gd" id="5_e3tx7"]
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="6_q3x3v"]
+[ext_resource type="Texture2D" uid="uid://do1x7vac6risf" path="res://assets/enemies/ghostfire_mage/Ghostfire_Beam.png" id="1_tox61"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="2_210qk"]
+[ext_resource type="Texture2D" uid="uid://708dkrj0rl3l" path="res://assets/enemies/ghostfire_mage/Ghostfire_Cast.png" id="3_1vdsi"]
+[ext_resource type="Texture2D" uid="uid://bcltjbwdqi31x" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="4_kjs67"]
+[ext_resource type="Script" uid="uid://bdvjhkbpgxk3b" path="res://src/config/dungeon/mage_sprite_def.gd" id="5_e3tx7"]
+[ext_resource type="Texture2D" uid="uid://d3ko6u8wa37ky" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="6_q3x3v"]
 
 [sub_resource type="Resource" id="Resource_liopq"]
 script = ExtResource("2_210qk")

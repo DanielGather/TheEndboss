@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="RangedSpriteDef" format=3 uid="uid://b20nif1o2slc0"]
 
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Arrow.png" id="1_kq5ee"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="2_lm26p"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Attack.png" id="3_ed7nd"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Death.png" id="4_u61q0"]
-[ext_resource type="Script" path="res://src/config/dungeon/ranged_sprite_def.gd" id="5_csp2t"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_archer/Archer_Walk.png" id="6_354qf"]
+[ext_resource type="Texture2D" uid="uid://b1pjj8dtpovy8" path="res://assets/enemies/skeleton_archer/Archer_Arrow.png" id="1_kq5ee"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="2_lm26p"]
+[ext_resource type="Texture2D" uid="uid://cl5rk46t8gm1v" path="res://assets/enemies/skeleton_archer/Archer_Attack.png" id="3_ed7nd"]
+[ext_resource type="Texture2D" uid="uid://d20sy3xurrhkr" path="res://assets/enemies/skeleton_archer/Archer_Death.png" id="4_u61q0"]
+[ext_resource type="Script" uid="uid://ck6uvtf2aq684" path="res://src/config/dungeon/ranged_sprite_def.gd" id="5_csp2t"]
+[ext_resource type="Texture2D" uid="uid://du3pd14ptw7xf" path="res://assets/enemies/skeleton_archer/Archer_Walk.png" id="6_354qf"]
 
 [sub_resource type="Resource" id="Resource_p46xk"]
 script = ExtResource("2_lm26p")

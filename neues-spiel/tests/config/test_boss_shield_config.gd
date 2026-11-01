@@ -28,7 +28,8 @@ func test_all_boss_shield_config_files_are_valid() -> void:
 	assert_eq(deathknight.shield.validate(), [] as Array[String])
 
 
-func test_the_shield_of_the_deathknight_starts_with_50_and_returns_at_50_and_25_percent() -> void:
+func test_the_shield_of_the_deathknight_starts_with_50_and_returns_at_75_50_and_25_percent(
+) -> void:
 	# Die Phasen des Flächenzaubers: zu Beginn (Schild voll) und bei jeder Erneuerung des Schilds.
 	var shield := (load(DEATHKNIGHT_CONFIG_PATH) as DeathknightConfig).shield
 
@@ -36,7 +37,7 @@ func test_the_shield_of_the_deathknight_starts_with_50_and_returns_at_50_and_25_
 	assert_eq(shield.start_shield, 50.0)
 	assert_true(shield.overflow_to_life)
 	assert_eq(shield.regen_mode, BossShieldConfig.RegenMode.AT_HP_PERCENT)
-	assert_eq(shield.regen_hp_percent_thresholds, [50.0, 25.0] as Array[float])
+	assert_eq(shield.regen_hp_percent_thresholds, [75.0, 50.0, 25.0] as Array[float])
 	assert_eq(shield.regen_restore_fraction, 1.0)
 
 

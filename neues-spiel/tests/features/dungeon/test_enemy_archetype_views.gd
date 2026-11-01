@@ -101,7 +101,7 @@ func test_in_the_telegraph_the_mage_winds_up_and_the_beam_line_shows_faintly_wit
 
 
 func test_the_active_beam_is_stretched_to_the_damage_zone_with_its_arc() -> void:
-	# Länge 900 minus Körper-Versatz 6: 894 auf 86 Pixel; Breite 12 auf 3 Pixel (FIT_HITBOX).
+	# Länge 1200 minus Körper-Versatz 6: 1194 auf 86 Pixel; Breite 12 auf 3 Pixel (FIT_HITBOX).
 	var enemy := _spawn_mage()
 	_horde.update(1500.0, _player(Vector2(1300.0, 800.0)), _config, _rng)
 	_horde.update(500.0, _player(Vector2(1300.0, 800.0)), _config, _rng)
@@ -112,7 +112,7 @@ func test_the_active_beam_is_stretched_to_the_damage_zone_with_its_arc() -> void
 	assert_true(beam.get_arc().visible)
 	assert_eq(beam.get_arc().region_rect, Rect2(100.0, 32.0, 14.0, 22.0), "Strahl-Bild 2")
 	assert_eq(beam.get_body().position, Vector2(6.0, 0.0))
-	assert_almost_eq(beam.get_body().scale.x, 894.0 / 86.0, 0.0001)
+	assert_almost_eq(beam.get_body().scale.x, 1194.0 / 86.0, 0.0001)
 	assert_almost_eq(beam.get_body().scale.y, 4.0, 0.0001)
 	assert_almost_eq(beam.rotation, 0.0, 0.0001, "nach rechts")
 

@@ -20,6 +20,7 @@ func _config(
 	var config := load("res://src/config/deathknight_config.tres").duplicate() as DeathknightConfig
 	config.shield = config.shield.duplicate() as BossShieldConfig
 	config.shield.regen_mode = mode
+	config.shield.regen_hp_percent_thresholds = [50.0] as Array[float]
 	return config
 
 

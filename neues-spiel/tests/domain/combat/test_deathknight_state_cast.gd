@@ -107,7 +107,7 @@ func test_more_phases_are_just_more_thresholds() -> void:
 	var boss := _boss([75.0, 50.0, 25.0])
 	var expected_life := [75.0, 50.0, 25.0]
 
-	for life in expected_life:
+	for life: float in expected_life:
 		boss.take_damage(75.0)
 		assert_eq(boss.get_hp(), life)
 		assert_eq(boss.get_shield().get_value(), 50.0, "Phase bei %s Leben" % life)

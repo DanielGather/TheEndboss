@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="MeleeSpriteDef" format=3 uid="uid://chieyp8u7coy8"]
 
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_ce2s4"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Attack02.png" id="2_dke4u"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Death.png" id="3_3v0or"]
-[ext_resource type="Script" path="res://src/config/dungeon/melee_sprite_def.gd" id="4_at4m3"]
-[ext_resource type="Texture2D" path="res://assets/enemies/skeleton_melee/Skeleton_Walk.png" id="5_sys8t"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="1_ce2s4"]
+[ext_resource type="Texture2D" uid="uid://daqrprncpyv6n" path="res://assets/enemies/skeleton_melee/Skeleton_Attack02.png" id="2_dke4u"]
+[ext_resource type="Texture2D" uid="uid://jw3dguvn3df2" path="res://assets/enemies/skeleton_melee/Skeleton_Death.png" id="3_3v0or"]
+[ext_resource type="Script" uid="uid://bf0l657lqdrc2" path="res://src/config/dungeon/melee_sprite_def.gd" id="4_at4m3"]
+[ext_resource type="Texture2D" uid="uid://cf0dbhjdd2iuw" path="res://assets/enemies/skeleton_melee/Skeleton_Walk.png" id="5_sys8t"]
 
 [sub_resource type="Resource" id="Resource_tv64q"]
 script = ExtResource("1_ce2s4")

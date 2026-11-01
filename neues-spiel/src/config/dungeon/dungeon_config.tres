@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="DungeonConfig" format=3 uid="uid://d4qib8vrbbfs"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/defeat_all_enemies_end_condition.gd" id="1_mqdgl"]
-[ext_resource type="Script" path="res://src/config/dungeon/exp_orb_loot_config.gd" id="2_f1ixo"]
-[ext_resource type="Script" path="res://src/config/dungeon/loot_motion_config.gd" id="2_witxk"]
-[ext_resource type="Texture2D" path="res://assets/exp_orb/glowing-green-experience-orb-icon-8e5f.png" id="3_witxk"]
-[ext_resource type="Script" path="res://src/config/dungeon/item_drop_loot_config.gd" id="4_avi2l"]
-[ext_resource type="Script" path="res://src/config/dungeon/dungeon_config.gd" id="5_s6lt6"]
-[ext_resource type="Script" path="res://src/config/dungeon/dungeon_wave_def.gd" id="6_m285k"]
-[ext_resource type="Script" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="7_rcepw"]
+[ext_resource type="Script" uid="uid://c0u404otdrk5g" path="res://src/config/dungeon/defeat_all_enemies_end_condition.gd" id="1_mqdgl"]
+[ext_resource type="Script" uid="uid://oys6ak4vu8ey" path="res://src/config/dungeon/exp_orb_loot_config.gd" id="2_f1ixo"]
+[ext_resource type="Script" uid="uid://bnehrs4v8eu3" path="res://src/config/dungeon/loot_motion_config.gd" id="2_witxk"]
+[ext_resource type="Texture2D" uid="uid://da7vsq35rljic" path="res://assets/exp_orb/glowing-green-experience-orb-icon-8e5f.png" id="3_witxk"]
+[ext_resource type="Script" uid="uid://b76hn65rww2qd" path="res://src/config/dungeon/item_drop_loot_config.gd" id="4_avi2l"]
+[ext_resource type="Script" uid="uid://cxj42jg3f8m2v" path="res://src/config/dungeon/dungeon_config.gd" id="5_s6lt6"]
+[ext_resource type="Script" uid="uid://dfjit6ad703ii" path="res://src/config/dungeon/dungeon_wave_def.gd" id="6_m285k"]
+[ext_resource type="Script" uid="uid://chwi0bo7toyr3" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="7_rcepw"]
 
 [sub_resource type="Resource" id="Resource_vhk0e"]
 script = ExtResource("1_mqdgl")

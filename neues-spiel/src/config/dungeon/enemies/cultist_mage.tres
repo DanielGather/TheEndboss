@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="MageEnemyDef" format=3 uid="uid://cvo25ua5tsvuh"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/item_drop_def.gd" id="1_c8w8s"]
-[ext_resource type="Script" path="res://src/config/dungeon/mage_enemy_def.gd" id="2_u82nf"]
-[ext_resource type="Resource" path="res://src/config/dungeon/ghostfire_sprite.tres" id="3_e6yio"]
+[ext_resource type="Script" uid="uid://smvdogv8urge" path="res://src/config/dungeon/item_drop_def.gd" id="1_c8w8s"]
+[ext_resource type="Script" uid="uid://b00lfpicgkang" path="res://src/config/dungeon/mage_enemy_def.gd" id="2_u82nf"]
+[ext_resource type="Resource" uid="uid://bd2e0kncwivwe" path="res://src/config/dungeon/ghostfire_sprite.tres" id="3_e6yio"]
 
 [sub_resource type="Resource" id="Resource_h21s6"]
 script = ExtResource("1_c8w8s")
 item_id = "raw_ore_copper"
-drop_chance_percent = 80.0
 quantity_max = 3
 
 [sub_resource type="Resource" id="Resource_dctgn"]
 script = ExtResource("1_c8w8s")
 item_id = "ingot_copper"
-drop_chance_percent = 2.0
+drop_chance_percent = 5.0
 
 [resource]
 script = ExtResource("2_u82nf")
 preferred_range_px = 700.0
-laser_damage = 4.0
+laser_damage = 8.0
 laser_duration_sec = 2.5
-laser_length_px = 900.0
+laser_length_px = 1200.0
 laser_width_px = 12.0
 laser_telegraph_ms = 500.0
 laser_cooldown_ms = 1500.0
@@ -32,5 +31,5 @@ death_puff_color = Color(0.5411765, 0.29411766, 0.7882353, 1)
 size_px = 30.0
 hp = 26.0
 move_speed_px = 90.0
-xp_reward = 24
+xp_reward = 20
 drops = Array[ExtResource("1_c8w8s")]([SubResource("Resource_h21s6"), SubResource("Resource_dctgn")])

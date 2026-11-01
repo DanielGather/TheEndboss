@@ -3,7 +3,18 @@
 [ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="1_bar"]
 [ext_resource type="Script" uid="uid://d3yb3gydwtts5" path="res://src/config/deathknight_config.gd" id="2_config"]
 [ext_resource type="Script" uid="uid://tqlfs4ktm8nc" path="res://src/config/boss_shield_config.gd" id="3_shield"]
-[ext_resource type="Script" path="res://src/config/area_cast_config.gd" id="4_cast"]
+[ext_resource type="Script" uid="uid://cukd3v8ou7ab" path="res://src/config/area_cast_config.gd" id="4_cast"]
+
+[sub_resource type="Resource" id="Resource_area_cast"]
+script = ExtResource("4_cast")
+
+[sub_resource type="Resource" id="Resource_cast_bar"]
+script = ExtResource("1_bar")
+width = 70.0
+height = 7.0
+corner_radius = 4.0
+offset_y = 110.0
+fill_color = Color(0.95, 0.6509804, 0.2, 1)
 
 [sub_resource type="Resource" id="Resource_bar"]
 script = ExtResource("1_bar")
@@ -15,10 +26,7 @@ offset_y = 90.0
 [sub_resource type="Resource" id="Resource_shield"]
 script = ExtResource("3_shield")
 regen_mode = 2
-regen_hp_percent_thresholds = Array[float]([50.0, 25.0])
-
-[sub_resource type="Resource" id="Resource_area_cast"]
-script = ExtResource("4_cast")
+regen_hp_percent_thresholds = Array[float]([75.0, 50.0, 25.0])
 
 [sub_resource type="Resource" id="Resource_shield_bar"]
 script = ExtResource("1_bar")
@@ -27,14 +35,6 @@ height = 7.0
 corner_radius = 4.0
 offset_y = 100.0
 fill_color = Color(0.29803923, 0.6039216, 0.9019608, 1)
-
-[sub_resource type="Resource" id="Resource_cast_bar"]
-script = ExtResource("1_bar")
-width = 70.0
-height = 7.0
-corner_radius = 4.0
-offset_y = 110.0
-fill_color = Color(0.95, 0.6509804, 0.2, 1)
 
 [resource]
 script = ExtResource("2_config")
