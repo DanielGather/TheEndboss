@@ -1,0 +1,2 @@
+# Export-Builds (werden per butler zu itch.io hochgeladen, nicht ins Git)
+/build/
