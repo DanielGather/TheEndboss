@@ -52,3 +52,7 @@ func validate() -> Array[String]:
 	if ability == Unlockable.UNSET:
 		problems.append("ability fehlt.")
 	return problems
+
+
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.NEW_ABILITY

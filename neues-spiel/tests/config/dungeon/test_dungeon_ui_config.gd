@@ -111,3 +111,58 @@ func test_sizes_of_zero_or_less_are_rejected() -> void:
 		config.set(property_name, 0)
 
 		assert_string_contains(" ".join(config.validate()), property_name)
+
+
+func test_the_three_kinds_have_different_texts_and_colors() -> void:
+	var config := DungeonUiConfig.new()
+	var texts: Array[String] = []
+	var colors: Array[Color] = []
+	for kind: UpgradeKind.Kind in UpgradeKind.Kind.values():
+		texts.append(config.get_kind_text(kind))
+		colors.append(config.get_kind_color(kind))
+
+	assert_eq(texts.size(), 3)
+	assert_ne(texts[0], texts[1])
+	assert_ne(texts[1], texts[2])
+	assert_ne(colors[0], colors[1])
+	assert_ne(colors[1], colors[2])
+
+
+func test_an_empty_kind_text_or_a_negative_gap_is_rejected() -> void:
+	var config := DungeonUiConfig.new()
+	config.strength_texts = UpgradeStrengthTexts.new()
+	config.upgrade_kind_stat_boost_text = ""
+	config.level_up_card_gap_px = -1
+
+	var problems := " ".join(config.validate())
+	assert_string_contains(problems, "upgrade_kind_stat_boost_text")
+	assert_string_contains(problems, "level_up_card_gap_px")
+
+
+func _option_with_limit(max_picks: int) -> AbilityUpgradeOption:
+	var option := AbilityUpgradeOption.new()
+	option.max_picks_per_run = max_picks
+	return option
+
+
+func test_a_limited_option_shows_how_many_picks_are_left() -> void:
+	var config := DungeonUiConfig.new()
+
+	assert_eq(config.get_picks_text(_option_with_limit(3), 0), "Noch 3 von 3 Wahlen")
+	assert_eq(config.get_picks_text(_option_with_limit(3), 1), "Noch 2 von 3 Wahlen")
+
+
+func test_the_last_pick_and_an_unlimited_option_have_their_own_text() -> void:
+	var config := DungeonUiConfig.new()
+
+	assert_eq(config.get_picks_text(_option_with_limit(3), 2), config.picks_last_text)
+	assert_eq(config.get_picks_text(_option_with_limit(1), 0), config.picks_last_text)
+	assert_eq(config.get_picks_text(_option_with_limit(0), 7), config.picks_unlimited_text)
+
+
+func test_the_pick_template_needs_its_placeholders() -> void:
+	var config := DungeonUiConfig.new()
+	config.strength_texts = UpgradeStrengthTexts.new()
+	config.picks_remaining_format = "Noch {remaining}"
+
+	assert_string_contains(" ".join(config.validate()), "{max}")

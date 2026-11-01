@@ -24,6 +24,11 @@ func unlocks(_ability_id: DungeonAbility.Id) -> bool:
 	return false
 
 
+## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.IMPROVEMENT
+
+
 ## Meldungen, wenn `percent` nicht in (0, 100] liegt (die Referenz: "0-100"); sonst leer.
 func _find_percent_problems(percent: float) -> Array[String]:
 	var problems: Array[String] = []

@@ -37,8 +37,6 @@ extends Resource
 @export var kills_format: String = "Kills {kills}"
 ## Lebende Gegner (neu); Platzhalter `{enemies}`.
 @export var enemies_format: String = "Gegner {enemies}"
-## Hinweis unten im Lauf; Platzhalter `{pause}` (die Taste der Pause).
-@export var run_hint_format: String = "Pause: {pause}"
 
 @export_group("Level-up")
 ## Überschrift des Overlays. Referenz: "Level Up!".
@@ -48,8 +46,34 @@ extends Resource
 ## Hinweis zur Bedienung; Platzhalter `{previous}`, `{next}` (Tasten zum Wechseln der Karte) und
 ## `{accept}` (Taste zum Wählen).
 @export var level_up_hint_format := "{previous}/{next}: wechseln · {accept}: wählen · oder klicken"
-## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080).
+## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
+## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
+## Abstand zwischen den Karten in Pixeln der Basisauflösung.
+@export var level_up_card_gap_px: int = 32
+## Abstand der Karten zum Rand des Bildschirms in Pixeln der Basisauflösung.
+@export var level_up_screen_margin_px: int = 48
+## Kennzeichen einer Karte, die eine neue Fähigkeit freischaltet.
+@export var upgrade_kind_new_ability_text: String = "NEUE FÄHIGKEIT"
+## Kennzeichen einer Karte, die eine Fähigkeit verbessert (verändert, wie sie wirkt).
+@export var upgrade_kind_improvement_text: String = "VERBESSERUNG"
+## Kennzeichen einer Karte, die nur Werte erhöht.
+@export var upgrade_kind_stat_boost_text: String = "WERTE"
+## Wie oft die Option noch wählbar ist, wenn sie begrenzt ist; Platzhalter `{remaining}` (noch
+## offen, mindestens 2) und `{max}` (Grenze je Lauf).
+@export var picks_remaining_format: String = "Noch {remaining} von {max} Wahlen"
+## Wie `picks_remaining_format`, wenn es die letzte Wahl ist.
+@export var picks_last_text: String = "Letzte Wahl"
+## Für Optionen ohne Grenze.
+@export var picks_unlimited_text: String = "Beliebig oft wählbar"
+## Schriftfarbe auf dem farbigen Kennzeichen (dunkel, damit sie auf allen Farben lesbar bleibt).
+@export var upgrade_kind_badge_text_color: Color = Color8(0x10, 0x12, 0x18)
+## Farbe des Kennzeichens, des Rahmens und der Stärke einer Karte "Neue Fähigkeit".
+@export var upgrade_kind_new_ability_color: Color = Color8(0xe0, 0xa0, 0x30)
+## Farbe des Kennzeichens und der Kopfzeile einer Karte "Verbesserung".
+@export var upgrade_kind_improvement_color: Color = Color8(0x4c, 0x9a, 0xe6)
+## Farbe des Kennzeichens und der Kopfzeile einer Karte "Werte".
+@export var upgrade_kind_stat_boost_color: Color = Color8(0x4c, 0xaf, 0x50)
 ## Die Stärke jedes Upgrades ("+5 % Schaden"), aus dem Effekt der Option.
 @export var strength_texts: UpgradeStrengthTexts
 
@@ -80,6 +104,41 @@ extends Resource
 @export var back_button: String = "Zurück"
 
 
+## Das Kennzeichen einer Art ("NEUE FÄHIGKEIT").
+func get_kind_text(kind: UpgradeKind.Kind) -> String:
+	match kind:
+		UpgradeKind.Kind.NEW_ABILITY:
+			return upgrade_kind_new_ability_text
+		UpgradeKind.Kind.IMPROVEMENT:
+			return upgrade_kind_improvement_text
+		_:
+			return upgrade_kind_stat_boost_text
+
+
+## Wie oft die Option noch gewählt werden kann, als Text für die Karte. `picks_taken` ist, wie oft
+## sie in diesem Lauf schon gewählt wurde.
+func get_picks_text(option: AbilityUpgradeOption, picks_taken: int) -> String:
+	if not option.has_pick_limit():
+		return picks_unlimited_text
+	var remaining := maxi(option.max_picks_per_run - picks_taken, 0)
+	if remaining <= 1:
+		return picks_last_text
+	return picks_remaining_format.format(
+		{"remaining": str(remaining), "max": str(option.max_picks_per_run)}
+	)
+
+
+## Die Farbe einer Art.
+func get_kind_color(kind: UpgradeKind.Kind) -> Color:
+	match kind:
+		UpgradeKind.Kind.NEW_ABILITY:
+			return upgrade_kind_new_ability_color
+		UpgradeKind.Kind.IMPROVEMENT:
+			return upgrade_kind_improvement_color
+		_:
+			return upgrade_kind_stat_boost_color
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jeder Text ist gesetzt, jede Vorlage hat ihre
 ## Platzhalter, die Maße sind positiv, die Texte der Stärke sind da und gültig.
 func validate() -> Array[String]:
@@ -96,10 +155,15 @@ func validate() -> Array[String]:
 		"wave_format": PackedStringArray(["wave"]),
 		"kills_format": PackedStringArray(["kills"]),
 		"enemies_format": PackedStringArray(["enemies"]),
-		"run_hint_format": PackedStringArray(["pause"]),
 		"level_up_title": PackedStringArray(),
 		"level_up_prompt_format": PackedStringArray(["level"]),
 		"level_up_hint_format": PackedStringArray(["previous", "next", "accept"]),
+		"picks_remaining_format": PackedStringArray(["remaining", "max"]),
+		"picks_last_text": PackedStringArray(),
+		"picks_unlimited_text": PackedStringArray(),
+		"upgrade_kind_new_ability_text": PackedStringArray(),
+		"upgrade_kind_improvement_text": PackedStringArray(),
+		"upgrade_kind_stat_boost_text": PackedStringArray(),
 		"victory_title": PackedStringArray(),
 		"defeat_title": PackedStringArray(),
 		"duration_format": PackedStringArray(["time"]),
@@ -125,6 +189,9 @@ func validate() -> Array[String]:
 				% level_up_card_min_width_px
 			)
 		)
+	for gap_name: String in ["level_up_card_gap_px", "level_up_screen_margin_px"]:
+		if int(get(gap_name)) < 0:
+			problems.append("%s darf nicht negativ sein (ist %d)." % [gap_name, int(get(gap_name))])
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if strength_texts == null:

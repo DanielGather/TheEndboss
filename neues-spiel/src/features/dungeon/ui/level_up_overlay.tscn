@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://src/features/dungeon/ui/level_up_overlay.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/level_up_card.tscn" id="3_card"]
-[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="4_panel"]
 
 [node name="LevelUpOverlay" type="Control"]
 process_mode = 2
@@ -27,7 +26,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"DimmerPanel"
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,20 +35,27 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" parent="Center" instance=ExtResource("4_panel")]
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_type_variation = &"WideGapVBox"
+
+[node name="TitleLabel" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"AppTitleLabel"
+horizontal_alignment = 1
 
-[node name="PromptLabel" type="Label" parent="Center/Panel"]
+[node name="PromptLabel" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 1
 
-[node name="Cards" type="HBoxContainer" parent="Center/Panel"]
+[node name="Cards" type="HBoxContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"WideGapHBox"
+size_flags_vertical = 3
 
-[node name="HintLabel" type="Label" parent="Center/Panel"]
+[node name="HintLabel" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"

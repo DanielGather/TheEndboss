@@ -21,3 +21,7 @@ func describe_strength(texts: UpgradeStrengthTexts) -> String:
 
 func validate() -> Array[String]:
 	return ConfigChecks.find_positive_problems("amount", amount)
+
+
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.STAT_BOOST

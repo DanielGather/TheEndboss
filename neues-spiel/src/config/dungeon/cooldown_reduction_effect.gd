@@ -20,3 +20,7 @@ func describe_strength(texts: UpgradeStrengthTexts) -> String:
 
 func validate() -> Array[String]:
 	return _find_percent_problems(percent)
+
+
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.STAT_BOOST

@@ -94,7 +94,7 @@ func test_the_title_and_the_prompt_with_the_reached_level() -> void:
 
 	overlay.show_choices(_three_options(), 4)
 
-	assert_eq((overlay.get_node("%Panel") as TitledPanel).title, "Level Up!")
+	assert_eq((overlay.get_node("%TitleLabel") as Label).text, "LEVEL UP!")
 	assert_eq(
 		(overlay.get_node("%PromptLabel") as Label).text, "Level 4 erreicht. Wähle ein Upgrade:"
 	)
@@ -186,3 +186,58 @@ func test_without_the_pause_the_cards_get_no_keys() -> void:
 	get_viewport().push_input(_key_of(&"ui_accept", false))
 
 	assert_signal_not_emitted(overlay, "upgrade_chosen")
+
+
+func test_the_cards_stand_side_by_side_with_the_gap_of_the_config() -> void:
+	var overlay := _build_overlay()
+
+	overlay.show_choices(_three_options(), 3)
+
+	var cards_row := overlay.get_node("%Cards") as HBoxContainer
+	assert_eq(cards_row.get_theme_constant(&"separation"), overlay.ui_config.level_up_card_gap_px)
+	assert_eq(cards_row.size_flags_vertical, Control.SIZE_EXPAND_FILL, "bis nach unten")
+
+
+func test_a_card_shows_its_kind_with_text_and_color_of_the_config() -> void:
+	var overlay := _build_overlay()
+	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
+	var options: Array[AbilityUpgradeOption] = [
+		abilities.get_upgrade("unlock_firewave"),
+		abilities.get_upgrade("fireball_piercing"),
+		abilities.get_upgrade("fireball_damage_boost"),
+	]
+
+	overlay.show_choices(options, 3)
+
+	var expected_kinds: Array[UpgradeKind.Kind] = [
+		UpgradeKind.Kind.NEW_ABILITY, UpgradeKind.Kind.IMPROVEMENT, UpgradeKind.Kind.STAT_BOOST
+	]
+	var cards := overlay.get_cards()
+	for card_index in cards.size():
+		var kind := expected_kinds[card_index]
+		assert_eq(cards[card_index].get_kind(), kind)
+		assert_eq(
+			(cards[card_index].get_node("%KindLabel") as Label).text,
+			overlay.ui_config.get_kind_text(kind)
+		)
+		assert_eq(
+			(cards[card_index].get_node("%StrengthLabel") as Label).get_theme_color(&"font_color"),
+			overlay.ui_config.get_kind_color(kind)
+		)
+
+
+func test_a_card_shows_how_often_its_upgrade_can_still_be_chosen() -> void:
+	var overlay := _build_overlay()
+	var options := _three_options()
+	# Durchschlag erlaubt 3 Wahlen (Config); zweimal gewählt bleibt die letzte.
+	var pick_counts: Dictionary[String, int] = {"fireball_piercing": 2}
+
+	overlay.show_choices(options, 3, pick_counts)
+
+	var cards := overlay.get_cards()
+	for card_index in cards.size():
+		var expected := overlay.ui_config.get_picks_text(
+			options[card_index], pick_counts.get(options[card_index].id, 0)
+		)
+		assert_eq((cards[card_index].get_node("%PicksLabel") as Label).text, expected)
+	assert_eq((cards[1].get_node("%PicksLabel") as Label).text, overlay.ui_config.picks_last_text)

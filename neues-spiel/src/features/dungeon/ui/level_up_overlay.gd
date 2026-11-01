@@ -1,9 +1,10 @@
 class_name LevelUpOverlay
 extends Control
-## Das Level-up-Overlay (LevelUpOverlay.tsx in TheIdle): ein Rahmen "Level Up!" über dem
-## abgedunkelten Lauf mit einer Karte je angebotenem Upgrade (`LevelUpCard`: Name, Stärke und
-## Beschreibung aus der Config). Wie viele es sind, entscheidet die Welt mit
-## `LevelUpChoices.select` (`upgrade_choices_per_level_up`); das Overlay zeigt, was es bekommt.
+## Das Level-up-Overlay (LevelUpOverlay.tsx in TheIdle): "Level Up!" über dem abgedunkelten Lauf
+## mit einer Karte je angebotenem Upgrade (`LevelUpCard`: Art, Name, Stärke und Beschreibung aus
+## der Config), nebeneinander mit Abstand und so hoch, wie der Bildschirm es zulässt. Wie viele es
+## sind, entscheidet die Welt mit `LevelUpChoices.select` (`upgrade_choices_per_level_up`); das
+## Overlay zeigt, was es bekommt.
 ##
 ## Es läuft nur, solange der Baum pausiert (`PROCESS_MODE_WHEN_PAUSED`, in der Szene), denn die Welt
 ## pausiert beim Level-up (`pause_on_level_up`). Bedienung mit der Maus (Klick auf eine Karte) und
@@ -19,7 +20,8 @@ signal upgrade_chosen(option_id: String)
 ## Die Szene einer Karte.
 @export var card_scene: PackedScene
 
-@onready var _panel: TitledPanel = %Panel
+@onready var _margin: MarginContainer = %Margin
+@onready var _title_label: Label = %TitleLabel
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _cards: HBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
@@ -27,7 +29,10 @@ signal upgrade_chosen(option_id: String)
 
 func _ready() -> void:
 	visible = false
-	_panel.title = ui_config.level_up_title
+	_title_label.text = ui_config.level_up_title.to_upper()
+	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
+		_margin.add_theme_constant_override(side, ui_config.level_up_screen_margin_px)
+	_cards.add_theme_constant_override(&"separation", ui_config.level_up_card_gap_px)
 	var keys: Dictionary[String, String] = {
 		"previous": InputActionText.get_key_text(&"ui_left"),
 		"next": InputActionText.get_key_text(&"ui_right"),
@@ -36,14 +41,18 @@ func _ready() -> void:
 	_hint_label.text = ui_config.level_up_hint_format.format(keys)
 
 
-## Zeigt je Option eine Karte; `level` ist das erreichte Level. Die erste Karte bekommt den Fokus.
-func show_choices(options: Array[AbilityUpgradeOption], level: int) -> void:
+## Zeigt je Option eine Karte; `level` ist das erreichte Level, `pick_counts` (Option-ID → wie oft
+## in diesem Lauf gewählt) füllt die Anzeige, wie oft eine Option noch geht. Die erste Karte
+## bekommt den Fokus.
+func show_choices(
+	options: Array[AbilityUpgradeOption], level: int, pick_counts: Dictionary[String, int] = {}
+) -> void:
 	_clear()
 	_prompt_label.text = ui_config.level_up_prompt_format.format({"level": str(level)})
 	for option in options:
 		var card := card_scene.instantiate() as LevelUpCard
 		_cards.add_child(card)
-		card.show_option(option, ui_config.strength_texts, ui_config.level_up_card_min_width_px)
+		card.show_option(option, ui_config, pick_counts.get(option.id, 0))
 		card.chosen.connect(upgrade_chosen.emit)
 	_link_focus()
 	visible = true
