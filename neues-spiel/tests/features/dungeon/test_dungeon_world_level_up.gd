@@ -77,6 +77,7 @@ func test_enter_on_the_focused_card_chooses_it() -> void:
 	without_waves()
 	var world := build_world()
 	world.gain_xp(10)
+	(world.get_node("%LevelUpOverlay") as LevelUpOverlay).advance(10000.0)
 	var expected_id := world.get_offered_choices()[0].id
 	var enter := InputMap.action_get_events(&"ui_accept")[0].duplicate() as InputEventKey
 

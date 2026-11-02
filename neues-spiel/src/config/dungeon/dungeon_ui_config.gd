@@ -102,9 +102,11 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var level_up_title: String = "Level Up!"
 ## Zeile unter der Überschrift; Platzhalter `{level}` (das erreichte Level).
 @export var level_up_prompt_format: String = "Level {level} erreicht. Wähle ein Upgrade:"
-## Hinweis zur Bedienung; Platzhalter `{previous}`, `{next}` (Tasten zum Wechseln der Karte) und
-## `{accept}` (Taste zum Wählen).
-@export var level_up_hint_format := "{previous}/{next}: wechseln · {accept}: wählen · oder klicken"
+## Hinweis zur Bedienung; Platzhalter `{previous}`, `{next}` (Tasten zum Wechseln der Karte),
+## `{accept}` (Taste zum Wählen) und `{numbers}` (Zifferntasten, z. B. "1-3").
+@export var level_up_hint_format: String = (
+	"{previous}/{next}: wechseln · {numbers}: direkt wählen" + " · {accept}: wählen · oder klicken"
+)
 ## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
 ## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
@@ -135,6 +137,35 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var upgrade_kind_stat_boost_color: Color = Color8(0x4c, 0xaf, 0x50)
 ## Die Stärke jedes Upgrades ("+5 % Schaden"), aus dem Effekt der Option.
 @export var strength_texts: UpgradeStrengthTexts
+
+@export_group("Seltenheit")
+## Beschriftung einer normalen Karte.
+@export var rarity_common_text: String = "NORMAL"
+## Beschriftung einer seltenen Karte.
+@export var rarity_rare_text: String = "SELTEN"
+## Beschriftung einer legendären Karte.
+@export var rarity_legendary_text: String = "LEGENDÄR"
+## Beschriftung einer Verschmelzung.
+@export var rarity_fusion_text: String = "VERSCHMELZUNG"
+## Stufenanzeige, wenn das Upgrade neu ist.
+@export var stage_new_text: String = "NEU"
+## Stufenanzeige, wenn das Upgrade schon gewählt wurde; Platzhalter `{current}` (jetzige Stufe) und
+## `{next}` (Stufe nach der Wahl).
+@export var stage_format: String = "Stufe {current} → {next}"
+## Nach dem Erscheinen der Karten reagieren sie so lange nicht auf Eingaben (gegen versehentliche
+## Klicks), in Millisekunden. 0 = aus. Beispiel: 300.
+@export var level_up_input_lock_ms: float = 300.0
+## Dauer des Einfliegens einer legendären Karte oder Verschmelzung in Millisekunden. 0 = aus.
+@export var card_entry_duration_ms: float = 250.0
+## Größe, mit der eine solche Karte beginnt, im Verhältnis zur endgültigen (größer als 0, höchstens
+## 1). Beispiel: 0,9.
+@export_range(0.1, 1.0, 0.01) var card_entry_start_scale: float = 0.9
+## Breite der Glanzlinie als Anteil der Kartenbreite (größer als 0, höchstens 1). Beispiel: 0,25.
+@export_range(0.01, 1.0, 0.01) var shimmer_width: float = 0.25
+## Dauer eines Durchlaufs der Glanzlinie in Millisekunden (größer als 0). Beispiel: 2200.
+@export var shimmer_period_ms: float = 2200.0
+## Deckkraft der Glanzlinie in der Mitte, von 0 bis 1. Beispiel: 0,35.
+@export_range(0.0, 1.0, 0.01) var shimmer_strength: float = 0.35
 
 @export_group("Endlos")
 ## Überschrift der Frage am Ende einer geschafften Stufe.
@@ -208,6 +239,27 @@ func get_rating_color(rating: RecommendedPower.Rating) -> Color:
 		RecommendedPower.Rating.FAIR:
 			return rating_fair_color
 	return rating_easy_color
+
+
+## Die Beschriftung einer Seltenheit ("SELTEN").
+func get_rarity_text(rarity: UpgradeRarity.Rarity) -> String:
+	match rarity:
+		UpgradeRarity.Rarity.RARE:
+			return rarity_rare_text
+		UpgradeRarity.Rarity.LEGENDARY:
+			return rarity_legendary_text
+		UpgradeRarity.Rarity.FUSION:
+			return rarity_fusion_text
+		_:
+			return rarity_common_text
+
+
+## Die Stufenanzeige einer Karte: "NEU" oder "Stufe 2 → 3". `picks_taken` ist, wie oft die Option
+## in diesem Lauf schon gewählt wurde.
+func get_stage_text(picks_taken: int) -> String:
+	if picks_taken <= 0:
+		return stage_new_text
+	return stage_format.format({"current": str(picks_taken), "next": str(picks_taken + 1)})
 
 
 ## Das Kennzeichen einer Art ("NEUE FÄHIGKEIT").
@@ -287,7 +339,13 @@ func validate() -> Array[String]:
 		"enemies_format": PackedStringArray(["enemies"]),
 		"level_up_title": PackedStringArray(),
 		"level_up_prompt_format": PackedStringArray(["level"]),
-		"level_up_hint_format": PackedStringArray(["previous", "next", "accept"]),
+		"level_up_hint_format": PackedStringArray(["previous", "next", "accept", "numbers"]),
+		"rarity_common_text": PackedStringArray(),
+		"rarity_rare_text": PackedStringArray(),
+		"rarity_legendary_text": PackedStringArray(),
+		"rarity_fusion_text": PackedStringArray(),
+		"stage_new_text": PackedStringArray(),
+		"stage_format": PackedStringArray(["current", "next"]),
 		"picks_remaining_format": PackedStringArray(["remaining", "max"]),
 		"picks_last_text": PackedStringArray(),
 		"picks_unlimited_text": PackedStringArray(),
@@ -337,6 +395,11 @@ func validate() -> Array[String]:
 			problems.append(
 				"%s darf nicht negativ sein (ist %d)." % [count_name, int(get(count_name))]
 			)
+	for time_name: String in ["level_up_input_lock_ms", "card_entry_duration_ms"]:
+		problems.append_array(ConfigChecks.find_non_negative_problems(time_name, get(time_name)))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("shimmer_period_ms", shimmer_period_ms)
+	)
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if strength_texts == null:

@@ -1,18 +1,26 @@
 class_name LevelUpCard
 extends MarginContainer
 ## Eine Karte der Level-up-Auswahl (ein `<button className="dungeon-level-up__choice">` in
-## LevelUpOverlay.tsx in TheIdle): Art (neue Fähigkeit, Verbesserung oder nur Werte, farbig
-## gekennzeichnet), Name, Stärke und Beschreibung eines Upgrades aus der Config. Die
+## LevelUpOverlay.tsx in TheIdle): Seltenheit (Rahmen und Beschriftung in ihrer Farbe), Art (neue
+## Fähigkeit, Verbesserung oder nur Werte, farbig gekennzeichnet), Name, Stufe ("NEU" oder
+## "Stufe 2 → 3"), Stärke und Beschreibung eines Upgrades aus der Config. Legendäre Karten und
+## Verschmelzungen haben zusätzlich eine wandernde Glanzlinie und fliegen kurz ein. Die
 ## ganze Karte ist ein Knopf (`%Frame`, fokussierbar: Pfeiltasten und Enter wie die Maus); der
 ## Inhalt liegt darüber und fängt keine Klicks. Sie entscheidet nichts, sie meldet die Wahl.
 
 ## Der Spieler hat dieses Upgrade gewählt (Klick oder Enter).
 signal chosen(option_id: String)
 
+const ShimmerShader = preload("res://src/ui/card_shimmer.gdshader")
+
 var _option_id: String = ""
+var _rarity: UpgradeRarity.Rarity = UpgradeRarity.Rarity.COMMON
 var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 
 @onready var _frame: Button = %Frame
+@onready var _rarity_label: Label = %RarityLabel
+@onready var _stage_label: Label = %StageLabel
+@onready var _shimmer: ColorRect = %Shimmer
 @onready var _kind_badge: PanelContainer = %KindBadge
 @onready var _kind_label: Label = %KindLabel
 @onready var _name_label: Label = %NameLabel
@@ -23,15 +31,24 @@ var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 
 func _ready() -> void:
 	_frame.pressed.connect(_on_frame_pressed)
+	resized.connect(_update_pivot)
 
 
 ## Zeigt diese Option; die Stärke kommt aus ihrem Effekt (`describe_strength`), die Art ebenfalls
 ## (`get_kind`), Texte und Farben der Art aus der `ui_config`. `picks_taken` ist, wie oft die
 ## Option in diesem Lauf schon gewählt wurde (für die Anzeige, wie oft sie noch geht).
 func show_option(
-	option: AbilityUpgradeOption, ui_config: DungeonUiConfig, picks_taken: int = 0
+	option: AbilityUpgradeOption,
+	ui_config: DungeonUiConfig,
+	picks_taken: int = 0,
+	pool: UpgradePoolConfig = null
 ) -> void:
 	_option_id = option.id
+	_rarity = option.rarity
+	var rarity_color := (pool if pool != null else UpgradePoolConfig.new()).get_color(option.rarity)
+	_rarity_label.text = ui_config.get_rarity_text(option.rarity)
+	_rarity_label.add_theme_color_override(&"font_color", rarity_color)
+	_stage_label.text = ui_config.get_stage_text(picks_taken)
 	var stack_effect := option.get_effect_for_stack(picks_taken + 1)
 	_kind = stack_effect.get_kind()
 	var kind_color := ui_config.get_kind_color(_kind)
@@ -43,8 +60,23 @@ func show_option(
 	_kind_label.text = ui_config.get_kind_text(_kind)
 	_kind_label.add_theme_color_override(&"font_color", ui_config.upgrade_kind_badge_text_color)
 	_kind_badge.add_theme_stylebox_override(&"panel", _build_badge_style(kind_color))
-	_tint_frame(kind_color)
+	_tint_frame(rarity_color)
 	custom_minimum_size.x = ui_config.level_up_card_min_width_px
+	var is_special := option.rarity >= UpgradeRarity.Rarity.LEGENDARY
+	_shimmer.visible = is_special
+	if is_special:
+		_start_shimmer(ui_config, rarity_color)
+		_play_entry(ui_config)
+
+
+## Sperrt oder gibt die Karte frei (gegen versehentliche Klicks direkt nach dem Erscheinen).
+func set_locked(is_locked: bool) -> void:
+	_frame.disabled = is_locked
+
+
+## Die Seltenheit der gezeigten Option.
+func get_rarity() -> UpgradeRarity.Rarity:
+	return _rarity
 
 
 ## Die Art der gezeigten Option.
@@ -59,6 +91,40 @@ func get_option_id() -> String:
 ## Der Knopf der Karte (für Fokus und Nachbarn der Tastatur).
 func get_button() -> Button:
 	return _frame
+
+
+## Die Glanzlinie: ein Shader auf einem Rechteck über der Karte, Farbe der Seltenheit.
+func _start_shimmer(ui_config: DungeonUiConfig, rarity_color: Color) -> void:
+	var material := ShaderMaterial.new()
+	material.shader = ShimmerShader
+	material.set_shader_parameter(&"shimmer_color", rarity_color.lightened(0.5))
+	material.set_shader_parameter(&"band_width", ui_config.shimmer_width)
+	material.set_shader_parameter(&"period_s", ui_config.shimmer_period_ms / 1000.0)
+	material.set_shader_parameter(&"strength", ui_config.shimmer_strength)
+	_shimmer.material = material
+
+
+## Die Karte fährt kurz ein: von kleiner und durchsichtig auf ihre Größe. Läuft auch in der Pause.
+func _play_entry(ui_config: DungeonUiConfig) -> void:
+	if ui_config.card_entry_duration_ms <= 0.0 or not is_inside_tree():
+		return
+	var duration_s := ui_config.card_entry_duration_ms / 1000.0
+	modulate.a = 0.0
+	scale = Vector2.ONE * ui_config.card_entry_start_scale
+	_update_pivot()
+	var entry := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel()
+	entry.tween_property(self, "modulate:a", 1.0, duration_s)
+	(
+		entry
+		. tween_property(self, "scale", Vector2.ONE, duration_s)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
+
+
+## Die Karte skaliert um ihre Mitte.
+func _update_pivot() -> void:
+	pivot_offset = size / 2.0
 
 
 ## Das Kennzeichen: ein Streifen in der Farbe der Art über die ganze Breite der Karte.
@@ -81,4 +147,6 @@ func _tint_frame(kind_color: Color) -> void:
 
 
 func _on_frame_pressed() -> void:
+	if _frame.disabled:
+		return
 	chosen.emit(_option_id)

@@ -13,8 +13,13 @@ func after_each() -> void:
 	get_tree().paused = false
 
 
-func _build_overlay() -> LevelUpOverlay:
+## Ein Overlay ohne Eingabesperre (die meisten Tests klicken sofort; die Sperre prüfen eigene
+## Tests mit `_build_overlay(true)`). Die Config wird kopiert, die echte bleibt unverändert.
+func _build_overlay(keeps_input_lock: bool = false) -> LevelUpOverlay:
 	var overlay := OverlayScene.instantiate() as LevelUpOverlay
+	overlay.ui_config = overlay.ui_config.duplicate() as DungeonUiConfig
+	if not keeps_input_lock:
+		overlay.ui_config.level_up_input_lock_ms = 0.0
 	add_child_autofree(overlay)
 	return overlay
 
@@ -149,10 +154,11 @@ func test_the_focus_stays_in_the_row_of_cards() -> void:
 
 func test_the_hint_names_the_keys_of_the_input_map() -> void:
 	var overlay := _build_overlay()
+	overlay.show_choices(_three_options(), 2)
 
 	var hint := (overlay.get_node("%HintLabel") as Label).text
 
-	assert_eq(hint, "←/→: wechseln · Enter: wählen · oder klicken")
+	assert_eq(hint, "←/→: wechseln · 1-3: direkt wählen · Enter: wählen · oder klicken")
 
 
 func test_hiding_removes_the_cards() -> void:

@@ -25,6 +25,9 @@ enum Scope {
 @export var label: String = ""
 ## Beschreibung in der Auswahl.
 @export_multiline var description: String = ""
+## Symbol der Option (ein Emoji oder Zeichen) für die Leiste der gewählten Upgrades im Lauf.
+## Leer = der erste Buchstabe des Namens.
+@export var icon: String = ""
 
 @export_group("Geltung")
 ## Für welche Fähigkeit die Option gilt. Bei einem Level-up werden die Optionen der aktiven
