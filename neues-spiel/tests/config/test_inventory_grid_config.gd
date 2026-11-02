@@ -29,8 +29,9 @@ func test_all_inventory_grid_config_files_are_valid() -> void:
 
 
 func test_inventory_grid_config_has_the_values_of_the_reference_project() -> void:
-	# Erwartung: ACTIVE_GRID_SIZE = 4 x 6, STORAGE_GRID_SIZE = 12 x 12 und STARTER_STORAGE_ITEM_IDS
-	# in TheIdle (shared/game-rules/inventoryGrid.config.ts).
+	# Erwartung: ACTIVE_GRID_SIZE = 4 x 6 und STORAGE_GRID_SIZE = 12 x 12 in TheIdle
+	# (shared/game-rules/inventoryGrid.config.ts). Bewusst anders (Wunsch von Daniel): keine
+	# Starter-Items, ein neuer Charakter beginnt mit leerem Lager.
 	var config := load(INVENTORY_GRID_CONFIG_PATH) as InventoryGridConfig
 	assert_not_null(
 		config, "%s lässt sich nicht als InventoryGridConfig laden" % INVENTORY_GRID_CONFIG_PATH
@@ -40,10 +41,7 @@ func test_inventory_grid_config_has_the_values_of_the_reference_project() -> voi
 
 	assert_eq(config.active_grid_size, Vector2i(4, 6))
 	assert_eq(config.storage_grid_size, Vector2i(12, 12))
-	assert_eq(
-		config.starter_storage_item_ids,
-		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
-	)
+	assert_eq(config.starter_storage_item_ids, [] as Array[String])
 
 
 func test_the_default_config_is_valid_and_has_no_starter_items() -> void:

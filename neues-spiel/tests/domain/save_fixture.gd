@@ -17,8 +17,15 @@ extends RefCounted
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
 
+## Die echten Inhalte, aber mit Starter-Items im Lager: Im Spiel beginnt man ohne Items, viele Tests
+## brauchen aber welche zum Verschieben.
 static func load_content() -> GameContent:
-	return load(GAME_CONTENT_PATH) as GameContent
+	var content := (load(GAME_CONTENT_PATH) as GameContent).duplicate() as GameContent
+	content.inventory_grid_config = content.inventory_grid_config.duplicate() as InventoryGridConfig
+	content.inventory_grid_config.starter_storage_item_ids = (
+		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
+	)
+	return content
 
 
 static func entry(

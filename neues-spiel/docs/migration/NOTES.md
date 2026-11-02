@@ -685,3 +685,7 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 
 - **Ursache des abgeschnittenen Fensters:** Die Seitenspalte (Loot, im Debug-Build zwei Debug-Fenster) war mit 1002 px Mindesthöhe höher als die Basisauflösung (1080 px) abzüglich Kopf- und Fußzeile; das Layout wuchs über den Bildschirm. `SideColumn` ist jetzt ein `ScrollContainer` (Inhalt in `SideContent`), das Layout hat dadurch eine kleine Mindesthöhe. Test: `test_main_footer.gd`.
 - **Beenden:** `QuitButton` unten links in der Fußzeile, ruft wie der Ladefehler-Dialog `get_tree().quit()`. Gespeichert ist schon, weil jede Aktion den Stand sofort schreibt.
+
+## Keine Starter-Items
+
+- **Bewusst anders als TheIdle (Wunsch von Daniel):** `starter_storage_item_ids` in `inventory_grid_config.tres` ist leer, ein neuer Charakter beginnt mit leerem Lager und leerem Inventar. Die Mechanik (`build_starter_storage_grid`) bleibt. Die Tests nehmen über `SaveFixture.load_content()` Starter-Items dazu, weil viele ein Item zum Verschieben brauchen.

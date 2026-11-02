@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_uwb5p")
-starter_storage_item_ids = Array[String](["iron_hat", "copper_gloves", "copper_boots"])
+starter_storage_item_ids = Array[String]([])

@@ -12,7 +12,7 @@ var _content: GameContent
 
 
 func before_all() -> void:
-	_content = load(GAME_CONTENT_PATH) as GameContent
+	_content = SaveFixture.load_content()
 	assert_not_null(_content, "%s lässt sich nicht als GameContent laden" % GAME_CONTENT_PATH)
 
 

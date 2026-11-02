@@ -9,6 +9,7 @@
 - Neu: Am Ende einer geschafften Stufe kannst du „Endlos weiterspielen“. Dann wird es mit jeder Minute schwieriger, bis du fällst; die Stufe zählt als geschafft
 - Geändert: Das Dungeon-Fenster ist neu gestaltet. „Dungeon“ in der Navigation öffnet rechts eine lange Leiste je Dungeon mit Name, Fortschritt, der Reihe der Stufen zum Anklicken (die nächsten gesperrt zur Vorschau), deiner Stärke gegen die Empfehlung und „Dungeon betreten“. Der Lauf beginnt sofort
 - Neu: Unten links gibt es einen Knopf „Beenden“, der das Spiel schließt
+- Geändert: Ein neuer Charakter beginnt ohne Items (vorher lagen Eisenhut, Kupferhandschuhe und Kupferstiefel im Lager)
 - Behoben: Das Fenster war höher als der Bildschirm, sodass der Titel oben und der Patchnotes-Knopf unten abgeschnitten waren. Die rechte Spalte (Loot) scrollt jetzt selbst
 - Geändert: Level-up-Upgrades haben Grenzen: Die Abklingzeit sinkt im Lauf nicht unter 25 % und es gibt höchstens 8 zusätzliche Projektile
 
