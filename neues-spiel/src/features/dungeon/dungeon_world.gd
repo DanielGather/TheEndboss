@@ -108,6 +108,8 @@ var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
+## Radius des Flammenmantels in diesem Bild, 0 ohne Mantel (für die Anfälligkeit der Gegner darin).
+var _cloak_radius_px: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _offered_choices: Array[AbilityUpgradeOption] = []
@@ -616,6 +618,21 @@ func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate
 		if pulse != null:
 			_firewave_view.show_pulse(pulse)
 			_apply_hits(pulse.hits)
+			if _run_bonuses.firewave_second_wave_delay_ms > 0.0:
+				_firewave.schedule_follow_up(_run_bonuses.firewave_second_wave_delay_ms)
+		var follow_up := _firewave.advance_follow_up(
+			delta_ms,
+			_player.position,
+			stats.radius_px,
+			enemies,
+			FireballCombatStats.create(
+				stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
+			),
+			_rng
+		)
+		if follow_up != null:
+			_firewave_view.show_pulse(follow_up)
+			_apply_hits(follow_up.hits)
 	if _flame_cloak != null:
 		_advance_flame_cloak(delta_ms, enemies)
 	if _meteor_shower != null:
@@ -649,6 +666,7 @@ func _advance_flame_cloak(delta_ms: float, enemies: Array[TargetCandidate]) -> v
 		_config.upgrade_limits
 	)
 	_flame_cloak_view.show_aura(_player.position, stats.radius_px)
+	_cloak_radius_px = stats.radius_px
 	var pulse := _flame_cloak.advance(
 		delta_ms,
 		stats.tick_interval_ms,
@@ -682,10 +700,18 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 	var total_damage := 0.0
 	for hit in hits:
 		var enemy := _horde.get_enemy(int(hit.target_id))
-		if enemy != null and _horde.apply_damage(enemy.id, hit.amount):
+		var amount := hit.amount
+		if enemy != null:
+			amount *= CloakVulnerability.get_damage_factor(
+				_run_bonuses.cloak_vulnerability_percent,
+				enemy.position,
+				_player.position,
+				_cloak_radius_px
+			)
+		if enemy != null and _horde.apply_damage(enemy.id, amount):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
-			_show_number(head, hit.amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
-		total_damage += hit.amount
+			_show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
+		total_damage += amount
 	_run.add_damage_dealt(total_damage)
 	_heal_by_lifesteal(total_damage)
 

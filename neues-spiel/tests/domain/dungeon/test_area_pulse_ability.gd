@@ -90,3 +90,45 @@ func test_the_center_and_radius_are_those_of_the_call() -> void:
 	assert_eq(pulse.radius, 50.0)
 	assert_eq(pulse.hits.size(), 1)
 	assert_eq(pulse.hits[0].target_id, "0")
+
+
+# Zweiter Puls (Stufe 5 der Feuerwelle)
+
+
+func test_a_scheduled_follow_up_comes_after_its_delay_and_hits_the_enemies_again() -> void:
+	var ability := AreaPulseAbility.new()
+	var rng := RandomNumberGenerator.new()
+	var enemies := _enemies([100.0])
+	ability.schedule_follow_up(400.0)
+
+	var early := ability.advance_follow_up(300.0, Vector2.ZERO, 220.0, enemies, _stats(), rng)
+	var due := ability.advance_follow_up(100.0, Vector2.ZERO, 220.0, enemies, _stats(), rng)
+
+	assert_null(early)
+	assert_not_null(due)
+	assert_eq(due.hits.size(), 1)
+	assert_eq(due.hits[0].amount, 10.0)
+
+
+func test_a_follow_up_comes_only_once_and_not_without_being_scheduled() -> void:
+	var ability := AreaPulseAbility.new()
+	var rng := RandomNumberGenerator.new()
+	var enemies := _enemies([100.0])
+
+	assert_null(ability.advance_follow_up(1000.0, Vector2.ZERO, 220.0, enemies, _stats(), rng))
+
+	ability.schedule_follow_up(100.0)
+	assert_not_null(ability.advance_follow_up(100.0, Vector2.ZERO, 220.0, enemies, _stats(), rng))
+	assert_null(ability.advance_follow_up(1000.0, Vector2.ZERO, 220.0, enemies, _stats(), rng))
+
+
+func test_the_follow_up_does_not_touch_the_cooldown_of_the_main_pulse() -> void:
+	var ability := AreaPulseAbility.new()
+	var rng := RandomNumberGenerator.new()
+	var enemies := _enemies([100.0])
+	ability.advance(16.0, 4000.0, Vector2.ZERO, 220.0, enemies, _stats(), rng)
+	ability.schedule_follow_up(100.0)
+
+	ability.advance_follow_up(100.0, Vector2.ZERO, 220.0, enemies, _stats(), rng)
+
+	assert_null(ability.advance(16.0, 4000.0, Vector2.ZERO, 220.0, enemies, _stats(), rng))
