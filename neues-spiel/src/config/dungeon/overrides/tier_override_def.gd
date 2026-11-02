@@ -15,6 +15,8 @@ extends Resource
 @export var director: DirectorOverride
 ## Andere Elite-Werte auf dieser Stufe (optional).
 @export var elite: EliteOverride
+## Ersetzt den Gegner-Pool des Dungeons auf dieser Stufe komplett (leer = der Pool des Dungeons).
+@export var enemy_pool: Array[EnemyPoolEntry] = []
 ## Überschreibungen einzelner Gegner auf dieser Stufe; sie gelten nach denen des Dungeons.
 @export var enemy_overrides: Array[DungeonEnemyOverride] = []
 

@@ -25,6 +25,7 @@ const _DOCUMENT_KEYS: Array[String] = [
 	SaveData.KEY_ITEM_UPGRADES,
 	SaveData.KEY_BOSS_RECORDS,
 	SaveData.KEY_BOSS_LOOT_CLAIM_COUNT,
+	SaveData.KEY_DUNGEON_PROGRESS,
 ]
 const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
@@ -38,6 +39,7 @@ const _ACCOUNT_STATS_KEYS: Array[String] = [
 const _GRID_ENTRY_KEYS: Array[String] = [
 	"instance_id", "item_id", "column", "row", "rotation_quarter_turns"
 ]
+const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts", "wins", "best_time_ms", "best_time_at_unix", "best_time_build"
 ]
@@ -78,7 +80,10 @@ func _read_document(raw_data: Variant) -> Outcome:
 		_read_account_stats(document[SaveData.KEY_ACCOUNT_STATS], SaveData.KEY_ACCOUNT_STATS),
 		_read_int_map(document[SaveData.KEY_ITEM_UPGRADES], SaveData.KEY_ITEM_UPGRADES),
 		_read_boss_records(document[SaveData.KEY_BOSS_RECORDS], SaveData.KEY_BOSS_RECORDS),
-		_read_claim_count(document[SaveData.KEY_BOSS_LOOT_CLAIM_COUNT])
+		_read_claim_count(document[SaveData.KEY_BOSS_LOOT_CLAIM_COUNT]),
+		_read_dungeon_progress(
+			document[SaveData.KEY_DUNGEON_PROGRESS], SaveData.KEY_DUNGEON_PROGRESS
+		)
 	)
 	if _failure != null:
 		return _failure
@@ -190,6 +195,39 @@ func _read_account_stats(raw: Variant, label: String) -> AccountStats:
 	return AccountStats.create(
 		crafted_count, damage_dealt, kill_count, best_survival_ms, best_kills, play_time_ms
 	)
+
+
+func _read_dungeon_progress(
+	raw: Variant, label: String
+) -> Dictionary[String, DungeonProgressEntry]:
+	var progress: Dictionary[String, DungeonProgressEntry] = {}
+	var document := _as_dictionary(raw, label)
+	for dungeon_key: Variant in document:
+		if typeof(dungeon_key) != TYPE_STRING or (dungeon_key as String).is_empty():
+			_fail_structure("%s: eine dungeon_id ist kein Text oder leer." % label)
+			continue
+		var dungeon_id: String = dungeon_key
+		var entry_label := "%s.%s" % [label, dungeon_id]
+		var entry_document := _as_dictionary(document[dungeon_id], entry_label)
+		if not _has_exactly_keys(entry_document, entry_label, _DUNGEON_PROGRESS_KEYS):
+			continue
+		var cleared_tier := _read_int(
+			entry_document["highest_cleared_tier"], "%s.highest_cleared_tier" % entry_label
+		)
+		var selected_tier := _read_int(
+			entry_document["last_selected_tier"], "%s.last_selected_tier" % entry_label
+		)
+		var is_valid := _require(
+			cleared_tier >= 0 and selected_tier >= 1,
+			ErrorCodes.SAVE_INVALID_DUNGEON_PROGRESS,
+			(
+				"%s: Die höchste geschaffte Stufe ist mindestens 0 und die gewählte mindestens 1 (%d, %d)."
+				% [entry_label, cleared_tier, selected_tier]
+			)
+		)
+		if is_valid:
+			progress[dungeon_id] = DungeonProgressEntry.create(cleared_tier, selected_tier)
+	return progress
 
 
 func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossRecord]:

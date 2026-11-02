@@ -163,15 +163,54 @@ func _find_dungeon_reference_problems() -> Array[String]:
 						% [prefix, wave_index, entry_index, entry.enemy_id]
 					)
 				)
+		_append_unlock_reference_problems(problems, prefix, dungeon)
+		_append_pool_reference_problems(problems, prefix, dungeon.enemy_pool)
 		_append_enemy_override_problems(problems, prefix, dungeon.enemy_overrides)
 		for tier_override in dungeon.tier_overrides:
 			if tier_override != null:
+				_append_pool_reference_problems(
+					problems,
+					"%s: Stufe %d" % [prefix, tier_override.tier],
+					tier_override.enemy_pool
+				)
 				_append_enemy_override_problems(
 					problems,
 					"%s: Stufe %d" % [prefix, tier_override.tier],
 					tier_override.enemy_overrides
 				)
 	return problems
+
+
+func _append_unlock_reference_problems(
+	problems: Array[String], prefix: String, dungeon: DungeonDef
+) -> void:
+	var requirement := dungeon.unlock_requirement
+	if requirement == null or requirement.dungeon_id.is_empty():
+		return
+	var required_dungeon := get_dungeon(requirement.dungeon_id)
+	if required_dungeon == null:
+		problems.append(
+			'%s: unlock_requirement: Dungeon "%s" ist unbekannt.' % [prefix, requirement.dungeon_id]
+		)
+	elif not required_dungeon.has_tier(requirement.tier):
+		problems.append(
+			(
+				'%s: unlock_requirement: Dungeon "%s" hat keine Stufe %d.'
+				% [prefix, requirement.dungeon_id, requirement.tier]
+			)
+		)
+
+
+func _append_pool_reference_problems(
+	problems: Array[String], prefix: String, pool: Array[EnemyPoolEntry]
+) -> void:
+	for entry_index in pool.size():
+		var entry := pool[entry_index]
+		if entry == null or entry.enemy_id.is_empty() or get_enemy(entry.enemy_id) != null:
+			continue
+		problems.append(
+			'%s: enemy_pool[%d]: Gegner "%s" ist unbekannt.' % [prefix, entry_index, entry.enemy_id]
+		)
 
 
 func _append_enemy_override_problems(

@@ -28,4 +28,5 @@ size_px = 34.0
 hp = 16.0
 move_speed_px = 110.0
 xp_reward = 14
+spawn_cost = 3.0
 drops = Array[ExtResource("1_miilo")]([SubResource("Resource_ub0a6"), SubResource("Resource_15326")])

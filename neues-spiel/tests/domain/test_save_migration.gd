@@ -40,10 +40,10 @@ func test_a_migrated_document_keeps_everything_it_had() -> void:
 	assert_eq(save_data.boss_loot_claim_count, 1)
 
 
-func test_a_migrated_save_is_written_as_version_2() -> void:
+func test_a_migrated_save_is_written_as_version_3() -> void:
 	var save_data := assert_loaded(read_document(_load_v1_document()))
 
-	assert_eq(save_data.to_dict()["schema_version"], 2)
+	assert_eq(save_data.to_dict()["schema_version"], 3)
 
 
 func test_the_json_round_trip_of_a_version_1_file_loads_too() -> void:
@@ -54,7 +54,7 @@ func test_the_json_round_trip_of_a_version_1_file_loads_too() -> void:
 	assert_eq(save_data.boss_records["warlock"].wins, 2)
 
 
-func test_a_version_2_document_survives_the_round_trip_unchanged() -> void:
+func test_a_current_document_survives_the_round_trip_unchanged() -> void:
 	var original := SaveFixture.rich_save()
 
 	var reloaded := assert_loaded(read_document(SaveFixture.through_json(original.to_dict())))
@@ -79,10 +79,10 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 3
+	future_document["schema_version"] = 4
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "3")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "4")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:

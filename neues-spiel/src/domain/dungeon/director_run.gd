@@ -1,0 +1,83 @@
+class_name DirectorRun
+extends RefCounted
+## Der Wellen-Director eines Laufs (`DirectorController`, PRD_Dungeon_Skalierung 7.3): Er führt das
+## Credit-Konto und kauft im Takt `tick_ms` über den `SpawnPlanner`. Pro Takt kommen
+## `Rate x tick_ms` Credits dazu (Rate = `base_credits_per_sec` mal Stufen-Kurve mal Zeit-Kurve),
+## das Konto überschreitet nie `max_banked_credits`. Vor Ablauf von `start_delay_sec` geschieht
+## nichts (kein Zuwachs, kein Kauf). Die Welt spawnt, was `advance` zurückgibt. Zustand eines
+## Laufs, nie im Spielstand.
+
+var _director: DirectorConfig
+var _planner: SpawnPlanner
+var _tier: int = 1
+var _credits: float = 0.0
+var _ms_since_tick: float = 0.0
+
+
+## Ein Director über den Pool der Stufe (Preise: `EnemyPoolEntry.get_cost`). Das Konto beginnt mit
+## `starting_credits`.
+static func create(
+	director: DirectorConfig,
+	entries: Array[EnemyPoolEntry],
+	entry_costs: PackedFloat64Array,
+	tier: int
+) -> DirectorRun:
+	var run := DirectorRun.new()
+	run._director = director
+	run._planner = SpawnPlanner.create(entries, entry_costs, director, tier)
+	run._tier = tier
+	run._credits = minf(director.starting_credits, director.max_banked_credits)
+	return run
+
+
+## Das Konto jetzt.
+func get_credits() -> float:
+	return _credits
+
+
+## Ein Schritt (das gedeckelte Delta in Millisekunden) bei Laufzeit `elapsed_seconds` (schon um
+## diesen Schritt weitergezählt). Gibt zurück, was in diesem Schritt zu spawnen ist (leer, solange
+## kein Takt abläuft). Die Zahlen der Lebenden bleiben dem Aufrufer; Packs eines früheren Takts im
+## selben Schritt zählt der Director mit.
+func advance(
+	elapsed_seconds: float,
+	delta_ms: float,
+	alive_by_enemy_id: Dictionary[String, int],
+	total_alive: int,
+	max_total_alive: int,
+	rng: RandomNumberGenerator
+) -> SpawnPlan:
+	var step_plan := SpawnPlan.new()
+	if not _director.enabled or elapsed_seconds < _director.start_delay_sec:
+		return step_plan
+
+	var alive := alive_by_enemy_id.duplicate()
+	_ms_since_tick += delta_ms
+	while _ms_since_tick >= _director.tick_ms:
+		_ms_since_tick -= _director.tick_ms
+		_credits = minf(
+			_credits + _get_credits_per_tick(elapsed_seconds), _director.max_banked_credits
+		)
+		var tick_plan := _planner.plan(
+			_credits,
+			elapsed_seconds,
+			alive,
+			total_alive + step_plan.get_total_count(),
+			max_total_alive,
+			rng
+		)
+		_credits -= tick_plan.spent_credits
+		for group in tick_plan.groups:
+			alive[group.enemy_id] = alive.get(group.enemy_id, 0) + group.count
+		step_plan.add_all(tick_plan)
+	return step_plan
+
+
+func _get_credits_per_tick(elapsed_seconds: float) -> float:
+	var minutes := elapsed_seconds / RunEnemyScaling.SECONDS_PER_MINUTE
+	var credits_per_second := (
+		_director.base_credits_per_sec
+		* _director.credits_per_tier.evaluate(_tier - 1)
+		* _director.credits_per_minute.evaluate(minutes)
+	)
+	return credits_per_second * _director.tick_ms / 1000.0

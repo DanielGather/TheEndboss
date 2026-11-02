@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# GameState bündelt alle Aktionen des Spielers an einer Stelle; mehr als 20 sind hier gewollt.
 extends Node
 ## GameState (Autoload): der Spielzustand und die Aktionen des Spielers (`gameStore.ts` in
 ## TheIdle). Er hält die `SaveData`, führt die Domain-Regeln aus (`plan_*` entscheidet, `apply_*`
@@ -311,6 +313,22 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 	_commit(
 		save_data.with_account_stats(
 			AccountStats.add_combat_run_totals(save_data.account_stats, run_totals)
+		)
+	)
+	return Outcome.success()
+
+
+## Bucht das Ergebnis eines Dungeon-Laufs auf die Stufe: Sie ist die zuletzt gewählte, und war der
+## Lauf geschafft, hebt sie die höchste geschaffte Stufe an (`DungeonProgress.apply_run_result`).
+## Speichert (Laufende). Der Aufrufer gibt den Dungeon mit.
+func record_dungeon_result(dungeon: DungeonDef, tier: int, is_cleared: bool) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	_commit(
+		save_data.with_dungeon_progress(
+			DungeonProgress.apply_run_result(save_data.dungeon_progress, dungeon, tier, is_cleared)
 		)
 	)
 	return Outcome.success()

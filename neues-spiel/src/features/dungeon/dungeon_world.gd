@@ -73,10 +73,12 @@ var rng_override: RandomNumberGenerator = null
 var _content: DungeonContent = null
 var _config: DungeonConfig = null
 var _dungeon: DungeonDef = null
+var _tier: int = 1
 var _rng: RandomNumberGenerator = null
 var _run: DungeonRun = null
 var _schedule: SpawnSchedule = null
 var _enemy_scaling: RunEnemyScaling = null
+var _director: DirectorRun = null
 var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
@@ -119,7 +121,10 @@ func _ready() -> void:
 	_rng = rng_override
 	if _rng == null:
 		_rng = RandomNumberGenerator.new()
-		_rng.randomize()
+		if _config.debug_rng_seed != 0:
+			_rng.seed = _config.debug_rng_seed
+		else:
+			_rng.randomize()
 	_floor.position = Vector2.ZERO
 	_floor.size = _config.world_size
 	_floor.color = _config.background_color
@@ -128,11 +133,13 @@ func _ready() -> void:
 	_player.place_at(_config.player_start)
 	_dungeon = _content.get_first_dungeon()
 	var tier := _dungeon.min_tier
+	_tier = tier
 	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
 	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
 	_enemy_scaling = RunEnemyScaling.create(
 		_content.create_resolver(), _dungeon, _content.enemies, tier
 	)
+	_director = _build_director(tier)
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
@@ -446,19 +453,66 @@ func _regenerate(delta_ms: float) -> void:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
-## Der Wellenplan entscheidet, wer kommt; jeder Neue erscheint an einem Punkt am Rand.
+## Der Wellenplan (feste Wellen) und der Director (Pool) entscheiden, wer kommt; jeder Neue
+## erscheint an einem Punkt am Rand. Feste Wellen kosten keine Credits, zählen aber zur Obergrenze.
 func _spawn_enemies(delta_ms: float) -> void:
+	if _dungeon.uses_scripted_waves():
+		var to_spawn := _schedule.advance(
+			_run.get_elapsed_seconds(),
+			delta_ms,
+			_count_alive_by_id(),
+			_config.max_total_alive_enemies
+		)
+		for enemy_id in to_spawn:
+			var enemy_def := _enemy_scaling.scale(enemy_id, _run.get_elapsed_seconds())
+			var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
+			_horde.spawn(enemy_def, spawn_point, _rng)
+	if _director != null:
+		_spawn_director_packs(delta_ms)
+
+
+func _spawn_director_packs(delta_ms: float) -> void:
+	var spawn_plan := _director.advance(
+		_run.get_elapsed_seconds(),
+		delta_ms,
+		_count_alive_by_id(),
+		_horde.get_alive_count(),
+		_config.max_total_alive_enemies,
+		_rng
+	)
+	var director_config := _enemy_scaling.get_director()
+	for group in spawn_plan.groups:
+		var positions := EdgeSpawn.pick_pack(
+			group.side,
+			group.along_roll,
+			group.count,
+			_config.world_size,
+			_config.spawn_margin_px,
+			director_config.pack_spread_px,
+			_rng
+		)
+		for position in positions:
+			var enemy_def := _enemy_scaling.scale(group.enemy_id, _run.get_elapsed_seconds())
+			_horde.spawn(enemy_def, position, _rng)
+
+
+func _count_alive_by_id() -> Dictionary[String, int]:
 	var alive: Dictionary[String, int] = {}
 	for enemy in _horde.get_enemies():
 		var enemy_id := enemy.get_def().id
 		alive[enemy_id] = alive.get(enemy_id, 0) + 1
-	var to_spawn := _schedule.advance(
-		_run.get_elapsed_seconds(), delta_ms, alive, _config.max_total_alive_enemies
-	)
-	for enemy_id in to_spawn:
-		var enemy_def := _enemy_scaling.scale(enemy_id, _run.get_elapsed_seconds())
-		var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
-		_horde.spawn(enemy_def, spawn_point, _rng)
+	return alive
+
+
+## Der Director dieses Laufs, oder `null`, wenn der Dungeon nur feste Wellen hat.
+func _build_director(tier: int) -> DirectorRun:
+	if not _dungeon.uses_director():
+		return null
+	var pool := _dungeon.get_enemy_pool(tier)
+	var entry_costs := PackedFloat64Array()
+	for entry in pool:
+		entry_costs.append(entry.get_cost(_content.get_enemy(entry.enemy_id)))
+	return DirectorRun.create(_enemy_scaling.get_director(), pool, entry_costs, tier)
 
 
 ## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.
@@ -685,6 +739,10 @@ func _finish() -> void:
 		return
 	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
 	_log_booking_failure(loot_outcome, "Beute")
+	var progress_outcome := GameState.record_dungeon_result(
+		_dungeon, _tier, result.ending == DungeonRun.Ending.COMPLETED
+	)
+	_log_booking_failure(progress_outcome, "Fortschritt")
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	var totals_outcome := GameState.record_combat_totals(
 		CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)

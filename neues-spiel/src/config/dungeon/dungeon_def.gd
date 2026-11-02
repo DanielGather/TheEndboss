@@ -5,9 +5,20 @@ extends Resource
 ## neue `.tres` dieser Klasse in `DungeonContent.dungeons`, ohne Code. Die Welt, das
 ## Leveling und die Beute stehen in der `DungeonConfig` und gelten für alle Dungeons.
 ##
-## Was Etappe 1 des PRD enthält: Stufen, feste Wellen (der bisherige Ablauf, "scripted"),
-## Endbedingung und die Override-Hierarchie. Gegner-Pool, Director-Betrieb, Modifikatoren,
-## Overtime und Boss kommen mit ihren PRD-Schritten.
+## Wer spawnt, bestimmt `spawn_mode`: feste Wellen (`scripted_waves`, der bisherige Ablauf), der
+## Wellen-Director aus dem `enemy_pool`, oder beides. Modifikatoren, Overtime und Boss kommen mit
+## ihren PRD-Schritten.
+
+## Wer die Gegner spawnt (`SpawnMode` in PRD_Dungeon_Skalierung 7.5).
+enum SpawnMode {
+	## Nur die festen Wellen (wie bisher). Das PRD macht `HYBRID` zum Standard für neue Dungeons;
+	## hier ist `SCRIPTED` der Standard, damit ein leerer Pool nicht ungültig ist.
+	SCRIPTED,
+	## Nur der Director aus dem Pool.
+	DIRECTOR,
+	## Der Director läuft dauerhaft, die festen Wellen kommen als Ereignisse dazu.
+	HYBRID,
+}
 
 @export_group("Dungeon")
 ## Eindeutige ID (z. B. "crypt").
@@ -19,6 +30,10 @@ extends Resource
 ## Reihenfolge in der Auswahl, kleinste zuerst. Der Dungeon mit der kleinsten Zahl ist der erste.
 @export var sort_order: int = 0
 
+@export_group("Freischaltung")
+## Was geschafft sein muss, damit der Dungeon wählbar ist (optional, leer = von Anfang an).
+@export var unlock_requirement: DungeonUnlockRequirement
+
 @export_group("Stufen")
 ## Niedrigste Stufe (mindestens 1), meist 1. Auf ihr beginnt der Lauf.
 @export var min_tier: int = 1
@@ -26,9 +41,16 @@ extends Resource
 @export var max_tier: int = 0
 
 @export_group("Ablauf")
-## Wann der Lauf endet (z. B. alle besiegen nach der letzten Welle).
+## Wer spawnt: feste Wellen, Director oder beides.
+@export var spawn_mode: SpawnMode = SpawnMode.SCRIPTED
+## Wann der Lauf endet (z. B. alle besiegen nach der letzten Welle). "Alle besiegen" passt nur zu
+## `SCRIPTED`: Der Director spawnt dauerhaft weiter.
 @export var end_condition: DungeonEndCondition
-## Die festen Wellen (der bisherige Ablauf). Pro Welle stellst du ein, WELCHE Gegner und WIE VIELE
+## Der Gegner-Pool für den Director (nötig bei `DIRECTOR` und `HYBRID`). Eine Stufe kann ihn
+## komplett ersetzen (`TierOverrideDef.enemy_pool`).
+@export var enemy_pool: Array[EnemyPoolEntry] = []
+## Die festen Wellen (der bisherige Ablauf; nötig bei `SCRIPTED` und `HYBRID`). Pro Welle
+## stellst du ein, WELCHE Gegner und WIE VIELE
 ## davon kommen. Läuft eine Welle ab, bevor alle Einheiten gespawnt sind, spawnt der Rest nicht mehr
 ## nach; die nächste Welle beginnt trotzdem pünktlich.
 @export var scripted_waves: Array[DungeonWaveDef] = []
@@ -50,6 +72,24 @@ extends Resource
 ## Gibt es diese Stufe in diesem Dungeon?
 func has_tier(tier: int) -> bool:
 	return tier >= min_tier and (max_tier == 0 or tier <= max_tier)
+
+
+## Läuft der Director in diesem Dungeon?
+func uses_director() -> bool:
+	return spawn_mode != SpawnMode.SCRIPTED
+
+
+## Spawnen die festen Wellen in diesem Dungeon?
+func uses_scripted_waves() -> bool:
+	return spawn_mode != SpawnMode.DIRECTOR
+
+
+## Der Pool dieser Stufe: der ersetzende Pool der Stufe, sonst der des Dungeons.
+func get_enemy_pool(tier: int) -> Array[EnemyPoolEntry]:
+	var tier_override := find_tier_override(tier)
+	if tier_override != null and not tier_override.enemy_pool.is_empty():
+		return tier_override.enemy_pool
+	return enemy_pool
 
 
 ## Die Überschreibung dieses Gegners in diesem Dungeon, oder `null`.
@@ -76,6 +116,11 @@ func validate() -> Array[String]:
 		problems.append("id fehlt.")
 	if display_name.is_empty():
 		problems.append("display_name fehlt.")
+	if unlock_requirement != null:
+		for requirement_problem in unlock_requirement.validate():
+			problems.append("unlock_requirement: %s" % requirement_problem)
+		if unlock_requirement.dungeon_id == id:
+			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
 	problems.append_array(_find_tier_problems())
 	problems.append_array(_find_wave_problems())
 	problems.append_array(_find_override_problems())
@@ -98,8 +143,12 @@ func _find_tier_problems() -> Array[String]:
 
 func _find_wave_problems() -> Array[String]:
 	var problems: Array[String] = []
-	if scripted_waves.is_empty():
+	if uses_scripted_waves() and scripted_waves.is_empty():
 		problems.append("scripted_waves ist leer.")
+	if uses_director():
+		problems.append_array(_find_pool_problems())
+		if end_condition is DefeatAllEnemiesEndCondition:
+			problems.append("end_condition: Alle besiegen endet nie, solange der Director spawnt.")
 	for wave_index in scripted_waves.size():
 		var wave := scripted_waves[wave_index]
 		if wave == null:
@@ -119,6 +168,33 @@ func _find_wave_problems() -> Array[String]:
 			valid_waves.append(wave)
 	for end_problem in end_condition.find_wave_problems(valid_waves):
 		problems.append("end_condition: %s" % end_problem)
+	return problems
+
+
+func _find_pool_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if enemy_pool.is_empty():
+		problems.append("enemy_pool ist leer (nötig mit Director).")
+	problems.append_array(_find_pool_entry_problems("enemy_pool", enemy_pool))
+	for tier_override in tier_overrides:
+		if tier_override != null:
+			problems.append_array(
+				_find_pool_entry_problems(
+					"tier_overrides (Stufe %d).enemy_pool" % tier_override.tier,
+					tier_override.enemy_pool
+				)
+			)
+	return problems
+
+
+func _find_pool_entry_problems(pool_name: String, pool: Array[EnemyPoolEntry]) -> Array[String]:
+	var problems: Array[String] = []
+	for entry_index in pool.size():
+		if pool[entry_index] == null:
+			problems.append("%s[%d] fehlt." % [pool_name, entry_index])
+			continue
+		for entry_problem in pool[entry_index].validate():
+			problems.append("%s[%d]: %s" % [pool_name, entry_index, entry_problem])
 	return problems
 
 

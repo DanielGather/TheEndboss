@@ -11,6 +11,8 @@ extends RefCounted
 
 ## Die Version, auf die Dokumente der Version 1 gehoben werden.
 const _VERSION_WITH_BEST_TIMES: int = 2
+## Die Version, auf die Dokumente der Version 2 gehoben werden.
+const _VERSION_WITH_DUNGEON_PROGRESS: int = 3
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -20,7 +22,15 @@ static func upgrade(raw_data: Variant) -> Variant:
 	var document: Dictionary = (raw_data as Dictionary).duplicate(true)
 	while _read_version(document) == _VERSION_WITH_BEST_TIMES - 1:
 		_upgrade_to_best_times(document)
+	while _read_version(document) == _VERSION_WITH_DUNGEON_PROGRESS - 1:
+		_upgrade_to_dungeon_progress(document)
 	return document
+
+
+## Version 2 → 3: Fortschritt je Dungeon, anfangs leer.
+static func _upgrade_to_dungeon_progress(document: Dictionary) -> void:
+	document[SaveData.KEY_DUNGEON_PROGRESS] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_DUNGEON_PROGRESS
 
 
 ## Version 1 → 2: Bestzeit je Boss, Dungeon-Bestwerte und Spielzeit in den Account-Stats.

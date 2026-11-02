@@ -109,3 +109,24 @@ func test_a_world_closed_on_the_start_screen_books_nothing() -> void:
 	world.get_parent().remove_child(world)
 
 	assert_eq(repository.saved_documents.size(), 0)
+
+
+func test_a_won_run_books_the_tier_as_cleared() -> void:
+	no_enemies_in_the_waves()
+	var world := build_world()
+
+	win_the_run(world)
+
+	var entry: DungeonProgressEntry = GameState.save_data.dungeon_progress[dungeon.id]
+	assert_eq(entry.highest_cleared_tier, dungeon.min_tier)
+	assert_eq(entry.last_selected_tier, dungeon.min_tier)
+
+
+func test_a_lost_run_books_no_cleared_tier_but_remembers_the_tier() -> void:
+	var world := _prepared_world()
+
+	give_up(world)
+
+	var entry: DungeonProgressEntry = GameState.save_data.dungeon_progress[dungeon.id]
+	assert_eq(entry.highest_cleared_tier, 0)
+	assert_eq(entry.last_selected_tier, dungeon.min_tier)

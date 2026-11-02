@@ -31,6 +31,11 @@ extends Resource
 ## Wert je Orb (PRD 5.3).
 @export var xp_reward: int = 0
 
+@export_group("Director")
+## Credits, die ein Exemplar den Wellen-Director kostet (größer als 0). Beispiel: Nahkämpfer 1,
+## Schütze 3, Magier 5. Ein Pool-Eintrag kann den Wert pro Dungeon überschreiben.
+@export var spawn_cost: float = 1.0
+
 @export_group("Beute")
 ## Items, die der Gegner beim Tod fallen lassen kann. Leere Liste = er lässt nichts fallen.
 @export var drops: Array[ItemDropDef] = []
@@ -81,6 +86,7 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_positive_problems("size_px", size_px))
 	problems.append_array(ConfigChecks.find_positive_problems("hp", hp))
 	problems.append_array(ConfigChecks.find_positive_problems("move_speed_px", move_speed_px))
+	problems.append_array(ConfigChecks.find_positive_problems("spawn_cost", spawn_cost))
 	if xp_reward < 0:
 		problems.append("xp_reward muss mindestens 0 sein (ist %d)." % xp_reward)
 

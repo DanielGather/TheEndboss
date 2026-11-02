@@ -32,4 +32,5 @@ size_px = 30.0
 hp = 26.0
 move_speed_px = 90.0
 xp_reward = 20
+spawn_cost = 5.0
 drops = Array[ExtResource("1_c8w8s")]([SubResource("Resource_h21s6"), SubResource("Resource_dctgn")])

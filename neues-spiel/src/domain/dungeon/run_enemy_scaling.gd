@@ -9,6 +9,7 @@ const SECONDS_PER_MINUTE: float = 60.0
 
 var _tier: int = 1
 var _resolved_by_enemy_id: Dictionary[String, ResolvedValues] = {}
+var _director: DirectorConfig
 
 
 ## Löst alle `enemies` für `dungeon` auf `tier` auf.
@@ -17,6 +18,7 @@ static func create(
 ) -> RunEnemyScaling:
 	var scaling := RunEnemyScaling.new()
 	scaling._tier = tier
+	scaling._director = resolver.resolve(dungeon, null, tier).director
 	for enemy_def in enemies:
 		scaling._resolved_by_enemy_id[enemy_def.id] = resolver.resolve(dungeon, enemy_def, tier)
 	return scaling
@@ -24,6 +26,11 @@ static func create(
 
 func get_tier() -> int:
 	return _tier
+
+
+## Die Director-Config dieser Stufe in diesem Dungeon (nur lesen).
+func get_director() -> DirectorConfig:
+	return _director
 
 
 ## Die aufgelösten Werte dieses Gegners (nur lesen).

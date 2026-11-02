@@ -18,6 +18,14 @@ enum NoTargetCooldown {
 	PAUSE,
 }
 
+## Wie die Stufen eines Dungeons freigeschaltet werden (`unlockMode` des PRD).
+enum TierUnlockMode {
+	## Eine geschaffte Stufe schaltet die nächsten frei (`unlock_ahead`).
+	SEQUENTIAL,
+	## Alle Stufen sind wählbar (z. B. zum Testen).
+	ALL,
+}
+
 @export_group("Welt")
 ## Größe der Welt in Einheiten (die Referenz: `world.widthPx` und `heightPx`).
 @export var world_size: Vector2 = Vector2(3000.0, 1688.0)
@@ -56,6 +64,15 @@ enum NoTargetCooldown {
 ## 0). In der Referenz eine Konstante im Code (`margin` in `updateArrows`): 60.
 @export var arrow_exit_margin_px: float = 60.0
 
+@export_group("Stufen")
+## Wie Stufen freigeschaltet werden (PRD_Dungeon_Skalierung 13.2).
+@export var tier_unlock_mode: TierUnlockMode = TierUnlockMode.SEQUENTIAL
+## Diese Stufe ist ohne Fortschritt wählbar (mindestens 1). Beispiel: 1.
+@export var start_unlocked_tier: int = 1
+## Wählbar bis zur höchsten geschafften Stufe plus diesen Wert (mindestens 0), nur mit
+## `SEQUENTIAL`. Beispiel: 1 = nach Stufe 3 ist Stufe 4 wählbar.
+@export var unlock_ahead: int = 1
+
 @export_group("Leveling")
 ## EXP bis zum nächsten Level je Level (Index 0 = Level 1 zu 2), jeder Eintrag mindestens 1. Läuft
 ## die Liste aus, bleibt die letzte Schwelle für alle weiteren Level-ups bestehen. Referenzwerte
@@ -84,6 +101,10 @@ enum NoTargetCooldown {
 ## umschaltbar über die Action `debug_toggle`, nur im Debug-Build. Referenzwert
 ## (debug.showHitboxes): aus.
 @export var debug_show_hitboxes: bool = false
+## Fester Zufalls-Seed des Laufs für Tests und Balancing (PRD_Dungeon_Skalierung 15). 0 = jeder
+## Lauf bekommt einen zufälligen Seed. Mit einem Seed ist ein Lauf bei gleichen Eingaben
+## reproduzierbar. Beispiel: 12345.
+@export var debug_rng_seed: int = 0
 ## Farbe des Hitbox-Kreises der Gegner und ihrer Pfeile. In der Referenz eine Konstante im Code
 ## (DEBUG_HITBOX_COLOR in EnemyController.ts): 0x00ff00 mit Deckkraft 0,9.
 @export var debug_hitbox_color: Color = Color(0.0, 1.0, 0.0, 0.9)
@@ -117,6 +138,7 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_find_world_problems())
 	problems.append_array(_find_enemy_limit_problems())
+	problems.append_array(_find_tier_unlock_problems())
 	problems.append_array(_find_leveling_problems())
 	problems.append_array(_find_loot_problems())
 	problems.append_array(_find_debug_problems())
@@ -182,6 +204,17 @@ func _is_world_valid() -> bool:
 		and world_size.x > 0.0
 		and world_size.y > 0.0
 	)
+
+
+func _find_tier_unlock_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if start_unlocked_tier < 1:
+		problems.append(
+			"start_unlocked_tier muss mindestens 1 sein (ist %d)." % start_unlocked_tier
+		)
+	if unlock_ahead < 0:
+		problems.append("unlock_ahead muss mindestens 0 sein (ist %d)." % unlock_ahead)
+	return problems
 
 
 func _find_leveling_problems() -> Array[String]:

@@ -15,7 +15,7 @@ extends RefCounted
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 2
+const SCHEMA_VERSION: int = 3
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -27,6 +27,7 @@ const KEY_ACCOUNT_STATS: String = "account_stats"
 const KEY_ITEM_UPGRADES: String = "item_upgrades"
 const KEY_BOSS_RECORDS: String = "boss_records"
 const KEY_BOSS_LOOT_CLAIM_COUNT: String = "boss_loot_claim_count"
+const KEY_DUNGEON_PROGRESS: String = "dungeon_progress"
 
 ## Level und XP von Schmelzen und Schmieden.
 var skills: SkillSet
@@ -44,6 +45,10 @@ var item_upgrades: Dictionary[String, int] = {}
 var boss_records: Dictionary[String, BossRecord] = {}
 ## Wie oft Boss-Beute abgeholt wurde; liefert die Instanz-IDs `boss-loot-<n>`.
 var boss_loot_claim_count: int
+## Höchste geschaffte und zuletzt gewählte Stufe je Dungeon (`dungeon_id` ->
+## `DungeonProgressEntry`).
+## Ein Dungeon ohne Eintrag hat keinen Fortschritt.
+var dungeon_progress: Dictionary[String, DungeonProgressEntry] = {}
 
 
 static func create(
@@ -54,7 +59,8 @@ static func create(
 	stats: AccountStats,
 	upgrade_levels: Dictionary[String, int],
 	records: Dictionary[String, BossRecord],
-	claim_count: int
+	claim_count: int,
+	progress: Dictionary[String, DungeonProgressEntry] = {}
 ) -> SaveData:
 	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
 	assert(stats != null, "Der Spielstand braucht die Account-Stats.")
@@ -68,6 +74,7 @@ static func create(
 	save_data.item_upgrades = upgrade_levels
 	save_data.boss_records = records
 	save_data.boss_loot_claim_count = claim_count
+	save_data.dungeon_progress = progress
 	return save_data
 
 
@@ -123,7 +130,8 @@ func with_skills(new_skills: SkillSet) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -136,7 +144,8 @@ func with_inventory(new_inventory: Dictionary[String, int]) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -149,7 +158,8 @@ func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -162,7 +172,8 @@ func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -175,7 +186,8 @@ func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 		new_account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -188,7 +200,8 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 		account_stats,
 		new_item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
@@ -201,7 +214,22 @@ func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> Save
 		account_stats,
 		item_upgrades,
 		new_boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
+	)
+
+
+func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry]) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count,
+		new_progress
 	)
 
 
@@ -214,7 +242,8 @@ func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		new_claim_count
+		new_claim_count,
+		dungeon_progress
 	)
 
 
@@ -244,6 +273,13 @@ func to_dict() -> Dictionary:
 			"best_time_build": boss_records[boss_id].best_time_build,
 		}
 
+	var dungeon_progress_document := {}
+	for dungeon_id in dungeon_progress:
+		dungeon_progress_document[dungeon_id] = {
+			"highest_cleared_tier": dungeon_progress[dungeon_id].highest_cleared_tier,
+			"last_selected_tier": dungeon_progress[dungeon_id].last_selected_tier,
+		}
+
 	return {
 		KEY_SCHEMA_VERSION: SCHEMA_VERSION,
 		KEY_SKILLS: skills_document,
@@ -262,6 +298,7 @@ func to_dict() -> Dictionary:
 		KEY_ITEM_UPGRADES: _int_map_to_dictionary(item_upgrades),
 		KEY_BOSS_RECORDS: boss_records_document,
 		KEY_BOSS_LOOT_CLAIM_COUNT: boss_loot_claim_count,
+		KEY_DUNGEON_PROGRESS: dungeon_progress_document,
 	}
 
 
@@ -280,7 +317,8 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		account_stats,
 		item_upgrades,
 		boss_records,
-		boss_loot_claim_count
+		boss_loot_claim_count,
+		dungeon_progress
 	)
 
 
