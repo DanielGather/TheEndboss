@@ -45,6 +45,7 @@ static func build_config() -> DungeonConfig:
 
 	var config := DungeonConfig.new()
 	config.xp_per_level = [10, 15, 22] as Array[int]
+	config.upgrade_limits = UpgradeLimits.new()
 	config.exp_orb = exp_orb
 	config.item_drop = item_drop
 	return config

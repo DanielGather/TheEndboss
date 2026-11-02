@@ -20,9 +20,10 @@ var crit_damage: float
 static func compute(
 	config: FirewaveConfig,
 	character_stats: AbilityCharacterStats,
-	applied_effects: Array[AbilityUpgradeEffect] = []
+	applied_effects: Array[AbilityUpgradeEffect] = [],
+	limits: UpgradeLimits = null
 ) -> FirewaveStats:
-	var tally := AbilityEffectTally.from_effects(applied_effects)
+	var tally := AbilityEffectTally.from_effects(applied_effects, limits)
 	var stats := FirewaveStats.new()
 	stats.damage_per_pulse = (
 		config.base_damage_factor

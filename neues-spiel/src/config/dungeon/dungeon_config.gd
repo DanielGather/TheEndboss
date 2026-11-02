@@ -73,6 +73,11 @@ enum TierUnlockMode {
 ## `SEQUENTIAL`. Beispiel: 1 = nach Stufe 3 ist Stufe 4 wählbar.
 @export var unlock_ahead: int = 1
 
+@export_group("Upgrade-Grenzen")
+## Grenzen für Abklingzeit und zusätzliche Projektile durch Level-up-Upgrades
+## (PRD_Dungeon_Skalierung 12).
+@export var upgrade_limits: UpgradeLimits
+
 @export_group("Leveling")
 ## EXP bis zum nächsten Level je Level (Index 0 = Level 1 zu 2), jeder Eintrag mindestens 1. Läuft
 ## die Liste aus, bleibt die letzte Schwelle für alle weiteren Level-ups bestehen. Referenzwerte
@@ -140,6 +145,11 @@ func validate() -> Array[String]:
 	problems.append_array(_find_enemy_limit_problems())
 	problems.append_array(_find_tier_unlock_problems())
 	problems.append_array(_find_leveling_problems())
+	if upgrade_limits == null:
+		problems.append("upgrade_limits fehlt.")
+	else:
+		for limit_problem in upgrade_limits.validate():
+			problems.append("upgrade_limits: %s" % limit_problem)
 	problems.append_array(_find_loot_problems())
 	problems.append_array(_find_debug_problems())
 	return problems

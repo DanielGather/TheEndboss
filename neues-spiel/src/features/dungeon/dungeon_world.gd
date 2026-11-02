@@ -604,7 +604,8 @@ func _compute_firewave_stats() -> FirewaveStats:
 	return FirewaveStats.compute(
 		_content.abilities.firewave,
 		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FIREWAVE)
+		_applicable_effects(DungeonAbility.Id.FIREWAVE),
+		_config.upgrade_limits
 	)
 
 
@@ -612,7 +613,8 @@ func _compute_fireball_stats() -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		_content.abilities.fireball,
 		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FIREBALL)
+		_applicable_effects(DungeonAbility.Id.FIREBALL),
+		_config.upgrade_limits
 	)
 
 
@@ -667,7 +669,8 @@ func _advance_meteor_shower(delta_ms: float, enemies: Array[TargetCandidate]) ->
 	var stats := MeteorShowerStats.compute(
 		meteor_config,
 		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.METEOR_SHOWER)
+		_applicable_effects(DungeonAbility.Id.METEOR_SHOWER),
+		_config.upgrade_limits
 	)
 	var hits := _meteor_shower.advance(
 		delta_ms, stats, meteor_config, _player.position, _config.world_size, enemies, _rng
@@ -682,7 +685,8 @@ func _advance_flame_cloak(delta_ms: float, enemies: Array[TargetCandidate]) -> v
 	var stats := FlameCloakStats.compute(
 		_content.abilities.flame_cloak,
 		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FLAME_CLOAK)
+		_applicable_effects(DungeonAbility.Id.FLAME_CLOAK),
+		_config.upgrade_limits
 	)
 	_flame_cloak_view.show_aura(_player.position, stats.radius_px)
 	var pulse := _flame_cloak.advance(
@@ -955,14 +959,16 @@ func _build_ability_infos() -> Array[AbilityInfo]:
 		var cloak_stats := FlameCloakStats.compute(
 			_content.abilities.flame_cloak,
 			_ability_character_stats,
-			_applicable_effects(DungeonAbility.Id.FLAME_CLOAK)
+			_applicable_effects(DungeonAbility.Id.FLAME_CLOAK),
+			_config.upgrade_limits
 		)
 		infos.append(AbilityInfo.from_flame_cloak(cloak_stats, _flame_cloak.get_cooldown()))
 	if _meteor_shower != null:
 		var meteor_stats := MeteorShowerStats.compute(
 			_content.abilities.meteor_shower,
 			_ability_character_stats,
-			_applicable_effects(DungeonAbility.Id.METEOR_SHOWER)
+			_applicable_effects(DungeonAbility.Id.METEOR_SHOWER),
+			_config.upgrade_limits
 		)
 		infos.append(AbilityInfo.from_meteor_shower(meteor_stats, _meteor_shower.get_cooldown()))
 	return infos

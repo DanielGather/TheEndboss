@@ -1,17 +1,27 @@
 class_name CooldownReductionEffect
 extends AbilityUpgradeEffect
 ## Kürzere Abklingzeit (`cooldownReduction`, Upgrade "Schnellere Zauber"): jeder Stapel verkürzt die
-## verbleibende Abklingzeit um `percent`. Stapel **multiplizieren** sich (zwei Stapel mit 50 %
-## ergeben 25 % der Zeit), damit sie nie unter 0 fällt.
+## verbleibende Abklingzeit um `percent`. Wie sich Stapel verbinden, sagt `stacking`; eine
+## Untergrenze für alles zusammen setzt `UpgradeLimits.min_cooldown_multiplier`.
+
+## Wie sich mehrere Stapel verbinden (`stacking` in PRD_Dungeon_Skalierung 12).
+enum Stacking {
+	## Jeder Stapel wirkt auf die verbleibende Zeit (zwei Stapel mit 50 % ergeben 25 % der Zeit).
+	MULTIPLICATIVE,
+	## Die Prozente addieren sich (zwei Stapel mit 20 % ergeben 60 % der Zeit, nie unter 0).
+	ADDITIVE,
+}
 
 @export_group("Abklingzeit")
 ## Verkürzung in Prozent (größer als 0, höchstens 100), multiplikativ auf die verbleibende
 ## Abklingzeit. Referenzwert (percent): 5.
 @export var percent: float = 0.0
+## Wie sich mehrere Stapel dieser Option verbinden. Referenz: `MULTIPLICATIVE`.
+@export var stacking: Stacking = Stacking.MULTIPLICATIVE
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
-	tally.add_cooldown_reduction(percent)
+	tally.add_cooldown_reduction(percent, stacking)
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:

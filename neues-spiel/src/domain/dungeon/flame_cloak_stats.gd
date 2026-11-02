@@ -20,9 +20,10 @@ var crit_damage: float
 static func compute(
 	config: FlameCloakConfig,
 	character_stats: AbilityCharacterStats,
-	applied_effects: Array[AbilityUpgradeEffect]
+	applied_effects: Array[AbilityUpgradeEffect],
+	limits: UpgradeLimits = null
 ) -> FlameCloakStats:
-	var tally := AbilityEffectTally.from_effects(applied_effects)
+	var tally := AbilityEffectTally.from_effects(applied_effects, limits)
 
 	var stats := FlameCloakStats.new()
 	stats.damage_per_tick = (

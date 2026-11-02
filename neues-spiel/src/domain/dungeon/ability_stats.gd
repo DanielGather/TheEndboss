@@ -36,9 +36,10 @@ static func select_applicable_upgrade_effects(
 static func compute(
 	ability_def: AbilityDef,
 	character_stats: AbilityCharacterStats,
-	applied_effects: Array[AbilityUpgradeEffect]
+	applied_effects: Array[AbilityUpgradeEffect],
+	limits: UpgradeLimits = null
 ) -> EffectiveAbilityStats:
-	var tally := AbilityEffectTally.from_effects(applied_effects)
+	var tally := AbilityEffectTally.from_effects(applied_effects, limits)
 
 	var cooldown_ms := (
 		Cooldown.calculate_cooldown_ms(

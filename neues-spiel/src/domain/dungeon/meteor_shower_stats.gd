@@ -24,9 +24,10 @@ var crit_damage: float
 static func compute(
 	config: MeteorShowerConfig,
 	character_stats: AbilityCharacterStats,
-	applied_effects: Array[AbilityUpgradeEffect]
+	applied_effects: Array[AbilityUpgradeEffect],
+	limits: UpgradeLimits = null
 ) -> MeteorShowerStats:
-	var tally := AbilityEffectTally.from_effects(applied_effects)
+	var tally := AbilityEffectTally.from_effects(applied_effects, limits)
 
 	var base_damage_per_strike := (
 		config.base_damage_factor

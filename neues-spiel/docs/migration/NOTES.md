@@ -627,3 +627,10 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 - **Fenster:** `DebugBalancingWindow` (aus Containern im Code gebaut, ein Werkzeug) mit Dungeon, Gegner, Stufenbereich und Minute; der Tooltip auf Leben, Schaden und Tempo nennt Stufen- und Zeitfaktor und die Ebene der Hierarchie. Geöffnet wird es über `DebugBalancingPanel` in der Seitenspalte neben dem Item-Geber; im Release-Build entfernt es sich selbst (Regel 10). Texte, Spalten, Zahlenformat und Minuten stehen in `BalancingUiConfig`.
 - **CSV:** `BalancingCsvExporter` (Adapter, Regel 3) schreibt `balancing_preview.csv` in den Benutzerordner (`user://`); Trennzeichen `;`, Dezimalkomma wie im deutschen Excel (beides einstellbar).
 - **Abweichung vom PRD:** Das PRD spricht vom Dev-Schalter `devTools.dungeonBalancing`; hier gilt der Debug-Build. Der Dungeon-Auswahl-Hinweis "Treffer bis Kill" nutzt immer den Feuerball.
+
+## Dungeon-Skalierung, Etappe 6: Grenzen der Level-up-Upgrades (PRD-Schritt 11)
+
+- **`maxStacks`** gab es schon als `AbilityUpgradeOption.max_picks_per_run` (die Option wird danach nicht mehr angeboten, die Karte zeigt "Noch n von m Wahlen"); es ist nichts Neues nötig.
+- **`stacking`:** `CooldownReductionEffect.stacking` (`MULTIPLICATIVE` wie bisher, `ADDITIVE` addiert die Prozente, Faktor `1 - Summe`, nie unter 0). Beide Arten zusammen multiplizieren sich.
+- **Grenzen:** `UpgradeLimits` (`DungeonConfig.upgrade_limits`): `min_cooldown_multiplier` 0,25 und `max_additional_projectiles` 8. Sie gelten in `AbilityEffectTally.from_effects` und damit für Feuerball, Feuerwelle, Flammenmantel und Meteorschauer; ohne übergebene Grenzen (Tests, Stärke-Berechnung ohne Upgrades) gibt es keine. Statt `leveling.limits` des PRD steht es flach als eigene Gruppe in der `DungeonConfig`.
+- **Werte nicht angefasst:** `fireball_cooldown_reduction` bleibt bei 5 % und ohne Wahl-Grenze (Daniels Balance, siehe "Schnellere Zauber gilt für alle Fähigkeiten"). Die Untergrenze 0,25 greift damit erst nach etwa 27 Wahlen; das PRD schlägt 20 %, multiplikativ, höchstens 5 Wahlen vor.

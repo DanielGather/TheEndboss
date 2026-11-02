@@ -46,21 +46,45 @@ var meteor_radius_bonus_percent: float = 0.0
 ## Zuschlag auf den Schaden der Meteore in Prozent, additiv.
 var meteor_damage_bonus_percent: float = 0.0
 
+var _multiplicative_cooldown: float = 1.0
+var _additive_cooldown_percent: float = 0.0
 var _has_additional_projectiles: bool = false
 var _has_ring: bool = false
 var _has_explosion: bool = false
 
 
 ## Die Summe über die Effekte in der Reihenfolge der Wahl (dieselbe ID mehrfach = Stapel).
-static func from_effects(effects: Array[AbilityUpgradeEffect]) -> AbilityEffectTally:
+## Mit `limits` (sonst `null` = ohne Grenzen) gelten danach die Grenzen der Upgrades.
+static func from_effects(
+	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null
+) -> AbilityEffectTally:
 	var tally := AbilityEffectTally.new()
 	for effect in effects:
 		effect.accumulate_into(tally)
+	if limits != null:
+		tally.apply_limits(limits)
 	return tally
 
 
-func add_cooldown_reduction(percent: float) -> void:
-	cooldown_multiplier *= 1.0 - percent / 100.0
+## Hält Abklingzeit und zusätzliche Projektile in den Grenzen (PRD_Dungeon_Skalierung 12).
+func apply_limits(limits: UpgradeLimits) -> void:
+	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
+	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
+
+
+## Multiplikative Stapel multiplizieren den Faktor, additive addieren ihre Prozente (Faktor =
+## 1 minus die Summe, nie unter 0); beide Arten zusammen multiplizieren sich.
+func add_cooldown_reduction(
+	percent: float,
+	stacking: CooldownReductionEffect.Stacking = CooldownReductionEffect.Stacking.MULTIPLICATIVE
+) -> void:
+	if stacking == CooldownReductionEffect.Stacking.ADDITIVE:
+		_additive_cooldown_percent += percent
+	else:
+		_multiplicative_cooldown *= 1.0 - percent / 100.0
+	cooldown_multiplier = (
+		_multiplicative_cooldown * maxf(0.0, 1.0 - _additive_cooldown_percent / 100.0)
+	)
 
 
 func add_damage_bonus(percent: float) -> void:

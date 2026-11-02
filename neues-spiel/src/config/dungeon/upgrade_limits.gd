@@ -1,0 +1,40 @@
+class_name UpgradeLimits
+extends Resource
+## Die Grenzen der Level-up-Upgrades im Lauf (`leveling.limits` in PRD_Dungeon_Skalierung 12):
+## Ohne sie wirkt zum Beispiel "Schnellere Zauber" bei jeder Wahl noch einmal multiplikativ, und
+## fünf Wahlen ergeben ein Vielfaches an Schaden, das keine Gegnerkurve auffängt. Die Grenzen
+## gelten nach allen Wahlen. Wie oft eine einzelne Option wählbar ist, steht an der Option selbst
+## (`AbilityUpgradeOption.max_picks_per_run`).
+
+@export_group("Abklingzeit")
+## Kleinster Faktor, auf den die Upgrades die Abklingzeit zusammen senken, von 0 (ausgeschlossen)
+## bis 1. Beispiel: 0.25 = die Abklingzeit sinkt im Lauf nie unter 25 % des Werts beim Betreten.
+@export_range(0.0, 1.0, 0.01) var min_cooldown_multiplier: float = 0.25
+
+@export_group("Projektile")
+## Höchstzahl zusätzlicher Projektile durch Upgrades (mindestens 0). Beispiel: 8.
+@export var max_additional_projectiles: int = 8
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if (
+		not is_finite(min_cooldown_multiplier)
+		or min_cooldown_multiplier <= 0.0
+		or min_cooldown_multiplier > 1.0
+	):
+		problems.append(
+			(
+				"min_cooldown_multiplier muss größer als 0 und höchstens 1 sein (ist %s)."
+				% min_cooldown_multiplier
+			)
+		)
+	if max_additional_projectiles < 0:
+		problems.append(
+			(
+				"max_additional_projectiles muss mindestens 0 sein (ist %d)."
+				% max_additional_projectiles
+			)
+		)
+	return problems
