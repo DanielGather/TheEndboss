@@ -608,5 +608,15 @@ Umgesetzt sind PRD-Schritte 1–4: Kurven, Override-Hierarchie, Gegner-Skalierun
 - **Zufall:** Elite-Würfe der Welt laufen über einen eigenen Generator (`Seed + 1`), damit der Hauptzufall unverändert bleibt.
 - **Affix "Explosiv":** `AffixDef` mit `DeathExplosionEffect` (`explosive.tres`: Vorwarnung 600 ms, Radius 90, Schaden 15, skaliert mit dem Schaden-Multiplikator des Gegners). Beim Tod entsteht eine `DeathExplosion`: ein sichtbarer Warnkreis, dann genau ein Treffer auf die Figur, wenn ihr Kreis den Radius berührt, dann ein kurzer Blitz. Alle Deckkraft-, Breiten- und Segmentwerte der Darstellung stehen in `DeathExplosionEffect` und `EliteVisualConfig`. Neue Affixe mit anderen Wirkungen sind eine weitere Unterklasse von `AffixEffect`.
 - **Darstellung:** Ring (`EliteMarks`) in der Farbe des ersten Affixes, optional Leuchtring, bei mehreren Affixen Farbpunkte; `ExplosionView` zeichnet die Explosion. Beides wurde nur durch Tests geprüft.
-- **Noch offen aus PRD 8:** die Affixe Flink, Geschützt und Teilend; Modifikatoren (8.4).
+- **Noch offen aus PRD 8:** Modifikatoren (8.4). Die übrigen Affixe stehen unten (Etappe 4b).
 - **Krypta:** Sie spielt jetzt mit Elites (2 % Grundchance, wächst mit Zeit und Stufe); die Elite-Config wird nicht per Dungeon-Override abgeschaltet.
+
+## Dungeon-Skalierung, Etappe 4b: die weiteren Affixe
+
+Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
+- **Flink** (`StatMultiplierEffect`, Tempo x1,4): Der Faktor geht beim Spawnen in die Multiplikatoren ein (deshalb werden die Affixe vor den Werten gewürfelt), das Tempo-Maximum gilt danach.
+- **Geschützt** (`ShieldEffect`, `ShieldRuntime`): Schild = 50 % des Lebens beim Spawnen, fängt Schaden vor dem Leben ab, nach 3 s ohne Treffer füllt es sich mit 20 % des Maximums pro Sekunde (nur die Zeit nach der Pause zählt). Statt eines zweiten Balkens ein Bogen um den Ring, der sich mit dem Schild leert (es gibt keine Lebensleisten über Gegnern).
+- **Teilend** (`SplitEffect`, `SplitSpawn`): Beim Tod zwei Kopien mit 40 % des Lebens des toten Elites und Größe x0,7 im Kreis um die Todesstelle. Die Welt spawnt sie als normale Gegner (kein Elite, keine Affixe, also keine Kettenteilung), solange die Obergrenze es zulässt. Nur der Elite zählt als Kill der Teilung.
+- **Teleportierend** (neu, nicht im PRD; `TeleportEffect`, `TeleportRuntime`): Alle 6 s wählt der Elite einen Landepunkt 250 Einheiten um die Figur in zufälliger Richtung, zeigt ihn 600 ms als Kreis und springt dann. Ein Magier springt nicht, solange er zielt oder feuert. Die Zahlen sind meine Vorschläge, nicht abgestimmt.
+- **Unverträglichkeiten:** Es sind noch keine eingetragen (`incompatible_with` ist leer).
+- **Zustand im Lauf:** `AffixRuntime` (Schild, Teleport-Takt) hängt am Gegner; `EnemyHorde.update` lässt sie laufen, `DungeonEnemy.take_damage` lässt das Schild zuerst aufnehmen.

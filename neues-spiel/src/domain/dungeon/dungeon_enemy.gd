@@ -21,8 +21,13 @@ var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 var is_moving: bool = false
 ## Was ihn zum Elite macht (Affixe, Größe, Aussehen); `null` bei einem normalen Gegner.
 var elite: EliteInfo = null
+## Der Faktor der Größe (Bild und Hitbox): bei einem Elite `size_scale`, bei einer Kopie des
+## Affixes "Teilend" kleiner, sonst 1.
+var size_scale: float = 1.0
 ## War er schon einmal ganz in der Welt? Ab dann wird er in ihr gehalten (M4).
 var has_entered_world: bool = false
+
+var _affix_runtimes: Array[AffixRuntime] = []
 
 ## Die Config dieses Gegners.
 @abstract func get_def() -> EnemyDef
@@ -48,9 +53,30 @@ func get_hitbox_radius() -> float:
 	return sprite.hitbox_radius_px * sprite.scale * get_size_scale()
 
 
-## Der Faktor der Größe: bei einem Elite `size_scale`, sonst 1.
+## Der Faktor der Größe (Bild und Hitbox).
 func get_size_scale() -> float:
-	return elite.size_scale if elite != null else 1.0
+	return size_scale
+
+
+## Der Zustand der Affixe (Schild, Teleport-Takt).
+func get_affix_runtimes() -> Array[AffixRuntime]:
+	return _affix_runtimes
+
+
+## Macht ihn zum Elite: Affixe samt ihrem Zustand und die Größe.
+func make_elite(elite_info: EliteInfo) -> void:
+	elite = elite_info
+	size_scale = elite_info.size_scale
+	_affix_runtimes = elite_info.create_runtimes(hp)
+
+
+## Lässt die Affixe laufen (Schild füllt sich, Teleport-Takt), das gedeckelte Delta in
+## Millisekunden.
+func advance_affixes(
+	delta_ms: float, player_position: Vector2, world_size: Vector2, rng: RandomNumberGenerator
+) -> void:
+	for runtime in _affix_runtimes:
+		runtime.advance(self, delta_ms, player_position, world_size, rng)
 
 
 ## Stirbt er gleich (0 Leben oder weniger)?
@@ -62,7 +88,10 @@ func is_dying() -> bool:
 func take_damage(amount: float) -> bool:
 	if is_dying():
 		return false
-	hp -= amount
+	var remaining := amount
+	for runtime in _affix_runtimes:
+		remaining = runtime.absorb_damage(remaining)
+	hp -= remaining
 	return true
 
 

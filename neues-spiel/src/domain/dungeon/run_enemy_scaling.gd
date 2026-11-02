@@ -47,22 +47,25 @@ func get_resolved(enemy_id: String) -> ResolvedValues:
 
 
 ## Die Multiplikatoren dieses Gegners nach `elapsed_seconds` Laufzeit, als Elite mit den
-## Elite-Multiplikatoren.
+## Elite-Multiplikatoren und den Faktoren seiner `affixes`.
 func get_multipliers(
-	enemy_id: String, elapsed_seconds: float, is_elite: bool = false
+	enemy_id: String, elapsed_seconds: float, is_elite: bool = false, affixes: Array[AffixDef] = []
 ) -> EnemyStatMultipliers:
 	return EnemyStatMultipliers.compute(
 		get_resolved(enemy_id).scaling,
 		_tier,
 		elapsed_seconds / SECONDS_PER_MINUTE,
-		_elite.multipliers if is_elite else null
+		_elite.multipliers if is_elite else null,
+		affixes
 	)
 
 
 ## Das Abbild dieses Gegners mit den Werten nach `elapsed_seconds` Laufzeit (als Elite mit den
-## Elite-Multiplikatoren).
-func scale(enemy_id: String, elapsed_seconds: float, is_elite: bool = false) -> EnemyDef:
+## Elite-Multiplikatoren und den Faktoren seiner `affixes`).
+func scale(
+	enemy_id: String, elapsed_seconds: float, is_elite: bool = false, affixes: Array[AffixDef] = []
+) -> EnemyDef:
 	var resolved := get_resolved(enemy_id)
 	return resolved.enemy_def.scaled(
-		get_multipliers(enemy_id, elapsed_seconds, is_elite), resolved.scaling.limits
+		get_multipliers(enemy_id, elapsed_seconds, is_elite, affixes), resolved.scaling.limits
 	)

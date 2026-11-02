@@ -397,6 +397,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
 	_run.record_kills(step.deaths.size())
+	_spawn_splits(step.deaths)
 	_drop_loot(step.deaths)
 	if _run.is_running():
 		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
@@ -505,21 +506,45 @@ func _spawn_director_packs(delta_ms: float) -> void:
 			_spawn_enemy(group.enemy_id, positions[member_index], member_index < group.elite_count)
 
 
-## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe.
+## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe (ihre
+## Faktoren gehen in die Werte ein, deshalb werden sie vorher gewürfelt).
 func _spawn_enemy(enemy_id: String, spawn_point: Vector2, is_elite: bool) -> void:
 	var elapsed_seconds := _run.get_elapsed_seconds()
-	var enemy_def := _enemy_scaling.scale(enemy_id, elapsed_seconds, is_elite)
-	var elite: EliteInfo = null
+	var affixes: Array[AffixDef] = []
 	if is_elite:
-		elite = EliteRoll.build(
+		affixes = EliteRoll.roll_affixes(
 			_enemy_scaling.get_elite(),
 			_content.affixes,
-			enemy_def,
+			_content.get_enemy(enemy_id),
 			_tier,
-			_enemy_scaling.get_multipliers(enemy_id, elapsed_seconds, true).damage,
 			_elite_rng
 		)
+	var enemy_def := _enemy_scaling.scale(enemy_id, elapsed_seconds, is_elite, affixes)
+	var elite: EliteInfo = null
+	if is_elite:
+		elite = EliteInfo.create(
+			affixes,
+			_enemy_scaling.get_elite(),
+			_enemy_scaling.get_multipliers(enemy_id, elapsed_seconds, true, affixes).damage
+		)
 	_horde.spawn(enemy_def, spawn_point, _rng, elite)
+
+
+## Die Kopien, die Tode abgespalten haben (Affix "Teilend"): normale Gegner mit weniger Leben und
+## kleiner, solange die Obergrenze aller Gegner es zulässt.
+func _spawn_splits(deaths: Array[EnemyDeath]) -> void:
+	for death in deaths:
+		for split in death.splits:
+			if _horde.get_alive_count() >= _config.max_total_alive_enemies:
+				return
+			var child := _horde.spawn(
+				_enemy_scaling.scale(split.enemy_id, _run.get_elapsed_seconds()),
+				split.position,
+				_rng
+			)
+			child.hp = split.hp
+			child.size_scale = split.size_scale
+			child.has_entered_world = split.has_entered_world
 
 
 func _count_alive_by_id() -> Dictionary[String, int]:

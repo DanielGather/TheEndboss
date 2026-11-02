@@ -28,7 +28,8 @@ func spawn(
 		)
 		walk_start_ms = rng.randf() * walk_ms
 	var enemy := enemy_def.spawn_enemy(_take_id(), position, walk_start_ms)
-	enemy.elite = elite
+	if elite != null:
+		enemy.make_elite(elite)
 	_enemies.append(enemy)
 	return enemy
 
@@ -105,6 +106,8 @@ func update(
 ) -> HordeStep:
 	var deaths := _reap_dead()
 	for enemy in _enemies:
+		enemy.advance_affixes(delta_ms, player_hitbox.center, config.world_size, rng)
+	for enemy in _enemies:
 		enemy.move(
 			delta_ms, player_hitbox.center, config.world_size, config.keep_distance_hysteresis_px
 		)
@@ -137,9 +140,13 @@ func _reap_dead() -> Array[EnemyDeath]:
 		if not enemy.is_dying():
 			living.append(enemy)
 			continue
-		deaths.append(EnemyDeath.create(enemy.position, enemy.get_def()))
+		var splits: Array[SplitSpawn] = []
 		if enemy.elite != null:
 			_explosions.append_array(enemy.elite.create_death_explosions(enemy.position))
+			splits = enemy.elite.create_splits(
+				enemy.position, enemy.get_def(), enemy.has_entered_world
+			)
+		deaths.append(EnemyDeath.create(enemy.position, enemy.get_def(), splits))
 		var max_corpses := enemy.get_def().get_sprite().max_corpses
 		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
 			_corpses.pop_front()

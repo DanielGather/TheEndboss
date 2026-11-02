@@ -8,10 +8,15 @@ extends RefCounted
 var position: Vector2
 ## Seine Config (EXP, Drops, Farbe des Todes-Puffs).
 var enemy_def: EnemyDef
+## Die Gegner, die der Tod abspaltet (Affix "Teilend"); leer bei einem normalen Gegner.
+var splits: Array[SplitSpawn]
 
 
-static func create(death_position: Vector2, dead_enemy_def: EnemyDef) -> EnemyDeath:
+static func create(
+	death_position: Vector2, dead_enemy_def: EnemyDef, death_splits: Array[SplitSpawn] = []
+) -> EnemyDeath:
 	var death := EnemyDeath.new()
 	death.position = death_position
 	death.enemy_def = dead_enemy_def
+	death.splits = death_splits
 	return death

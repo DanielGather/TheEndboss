@@ -30,6 +30,27 @@ func get_outline_color() -> Color:
 	return affixes[0].color if not affixes.is_empty() else Color.WHITE
 
 
+## Der Zustand der Affixe am neuen Gegner (z. B. das Schild); `enemy_hp` ist sein Leben beim
+## Spawnen.
+func create_runtimes(enemy_hp: float) -> Array[AffixRuntime]:
+	var runtimes: Array[AffixRuntime] = []
+	for affix in affixes:
+		var runtime := affix.effect.create_runtime(enemy_hp, affix.color)
+		if runtime != null:
+			runtimes.append(runtime)
+	return runtimes
+
+
+## Die Gegner, die der Tod abspaltet (Affix "Teilend").
+func create_splits(
+	position: Vector2, dead_def: EnemyDef, has_entered_world: bool
+) -> Array[SplitSpawn]:
+	var splits: Array[SplitSpawn] = []
+	for affix in affixes:
+		splits.append_array(affix.effect.create_splits(position, dead_def, has_entered_world))
+	return splits
+
+
 ## Die Explosionen, die beim Tod an dieser Stelle entstehen (eine je Affix mit Todeswirkung).
 func create_death_explosions(position: Vector2) -> Array[DeathExplosion]:
 	var explosions: Array[DeathExplosion] = []

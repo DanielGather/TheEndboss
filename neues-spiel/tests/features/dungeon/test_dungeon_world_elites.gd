@@ -14,6 +14,7 @@ func _build_elite_world() -> DungeonWorld:
 	var world := DungeonWorldScene.instantiate() as DungeonWorld
 	var content := build_content()
 	content.elite = elite
+	content.affixes = [real.get_affix("explosive")] as Array[AffixDef]
 	world.content_override = content
 	world.rng_override = seeded(4)
 	add_child_autofree(world)
@@ -143,3 +144,46 @@ func test_the_explosion_view_disappears_after_the_flash() -> void:
 
 	assert_eq(world.get_horde().get_explosions().size(), 0)
 	assert_eq(world.get_enemy_views().get_explosion_view_count(), 0)
+
+
+func test_a_killed_splitting_elite_becomes_two_smaller_normal_enemies() -> void:
+	without_waves()
+	var world := _build_elite_world()
+	var skeleton := game_content.dungeon.get_enemy("skeleton_melee")
+	var affixes: Array[AffixDef] = [game_content.dungeon.get_affix("splitting")]
+	var elite_info := EliteInfo.create(affixes, game_content.dungeon.elite, 1.0)
+	var elite := world.get_horde().spawn(skeleton, Vector2(1500.0, 300.0), seeded(2), elite_info)
+	elite.has_entered_world = true
+	elite.hp = 0.0
+
+	world.run_frame(FRAME_S)
+
+	var children := world.get_horde().get_enemies()
+	assert_eq(children.size(), 2)
+	for child in children:
+		assert_null(child.elite)
+		assert_almost_eq(child.hp, skeleton.hp * 0.4, 0.01)
+		assert_almost_eq(child.get_size_scale(), 0.7, 0.001)
+	assert_eq(world.get_run().get_kills(), 1, "nur der Elite zählt als getötet")
+
+
+func test_the_copies_of_a_split_do_not_split_again() -> void:
+	without_waves()
+	var world := _build_elite_world()
+	var affixes: Array[AffixDef] = [game_content.dungeon.get_affix("splitting")]
+	var elite_info := EliteInfo.create(affixes, game_content.dungeon.elite, 1.0)
+	var elite := world.get_horde().spawn(
+		game_content.dungeon.get_enemy("skeleton_melee"),
+		Vector2(1500.0, 300.0),
+		seeded(2),
+		elite_info
+	)
+	elite.has_entered_world = true
+	elite.hp = 0.0
+	world.run_frame(FRAME_S)
+
+	for child in world.get_horde().get_enemies():
+		child.hp = 0.0
+	world.run_frame(FRAME_S)
+
+	assert_eq(world.get_horde().get_enemies().size(), 0)
