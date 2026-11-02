@@ -620,3 +620,10 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 - **Teleportierend** (neu, nicht im PRD; `TeleportEffect`, `TeleportRuntime`): Alle 6 s wählt der Elite einen Landepunkt 250 Einheiten um die Figur in zufälliger Richtung, zeigt ihn 600 ms als Kreis und springt dann. Ein Magier springt nicht, solange er zielt oder feuert. Die Zahlen sind meine Vorschläge, nicht abgestimmt.
 - **Unverträglichkeiten:** Es sind noch keine eingetragen (`incompatible_with` ist leer).
 - **Zustand im Lauf:** `AffixRuntime` (Schild, Teleport-Takt) hängt am Gegner; `EnemyHorde.update` lässt sie laufen, `DungeonEnemy.take_damage` lässt das Schild zuerst aufnehmen.
+
+## Dungeon-Skalierung, Etappe 5: Balancing-Vorschau (PRD-Schritt 12)
+
+- **Rechnung:** `BalancingPreview.build_rows` (rein) nutzt die Funktionen des Spiels (`DungeonValueResolver`, `EnemyStatMultipliers`, `EnemyDef.scaled`, `DirectorRun.compute_credits_per_second`, `EliteRoll`, `TierAssessment`), keine Kopie der Formeln. `BalancingRow` kennt die Zellen und Überschriften, `BalancingCsv` baut den Text; Tabelle und CSV zeigen damit dieselben Zahlen. Hits: Treffer bis Kill nutzt den mittleren Treffer des Feuerballs ohne Upgrades (mit Krit), Treffer bis Tod das maximale Leben durch den Schaden eines Treffers des Gegners (`EnemyDef.get_hit_damage`).
+- **Fenster:** `DebugBalancingWindow` (aus Containern im Code gebaut, ein Werkzeug) mit Dungeon, Gegner, Stufenbereich und Minute; der Tooltip auf Leben, Schaden und Tempo nennt Stufen- und Zeitfaktor und die Ebene der Hierarchie. Geöffnet wird es über `DebugBalancingPanel` in der Seitenspalte neben dem Item-Geber; im Release-Build entfernt es sich selbst (Regel 10). Texte, Spalten, Zahlenformat und Minuten stehen in `BalancingUiConfig`.
+- **CSV:** `BalancingCsvExporter` (Adapter, Regel 3) schreibt `balancing_preview.csv` in den Benutzerordner (`user://`); Trennzeichen `;`, Dezimalkomma wie im deutschen Excel (beides einstellbar).
+- **Abweichung vom PRD:** Das PRD spricht vom Dev-Schalter `devTools.dungeonBalancing`; hier gilt der Debug-Build. Der Dungeon-Auswahl-Hinweis "Treffer bis Kill" nutzt immer den Feuerball.

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/debug/debug_balancing_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+
+[node name="DebugBalancingPanel" type="VBoxContainer" node_paths=PackedStringArray("open_button")]
+script = ExtResource("1_script")
+open_button = NodePath("TitledPanel/OpenButton")
+dungeon_ui_config = ExtResource("2_config")
+
+[node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
+layout_mode = 2
+title = "Debug: Balancing"
+
+[node name="OpenButton" type="Button" parent="TitledPanel"]
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"

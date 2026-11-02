@@ -31,6 +31,18 @@ static func create(
 	return run
 
 
+## Die Credit-Rate pro Sekunde auf dieser Stufe nach `minutes` Minuten: `base_credits_per_sec` mal
+## Stufen-Kurve mal Zeit-Kurve (PRD 7.3). Auch die Balancing-Vorschau rechnet damit.
+static func compute_credits_per_second(
+	director: DirectorConfig, tier: int, minutes: float
+) -> float:
+	return (
+		director.base_credits_per_sec
+		* director.credits_per_tier.evaluate(tier - 1)
+		* director.credits_per_minute.evaluate(minutes)
+	)
+
+
 ## Das Konto jetzt.
 func get_credits() -> float:
 	return _credits
@@ -76,9 +88,4 @@ func advance(
 
 func _get_credits_per_tick(elapsed_seconds: float) -> float:
 	var minutes := elapsed_seconds / RunEnemyScaling.SECONDS_PER_MINUTE
-	var credits_per_second := (
-		_director.base_credits_per_sec
-		* _director.credits_per_tier.evaluate(_tier - 1)
-		* _director.credits_per_minute.evaluate(minutes)
-	)
-	return credits_per_second * _director.tick_ms / 1000.0
+	return compute_credits_per_second(_director, _tier, minutes) * _director.tick_ms / 1000.0

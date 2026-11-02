@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://m28ogvs68ade" path="res://src/features/loot/loot_panel.tscn" id="4_loot"]
 [ext_resource type="PackedScene" uid="uid://bcg7jlmv1d3l2" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
 [ext_resource type="PackedScene" uid="uid://bwp212abc4wlv" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
+[ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
 [ext_resource type="Resource" uid="uid://c4vmm38bvkno1" path="res://src/config/display_config.tres" id="7_display"]
 [ext_resource type="PackedScene" uid="uid://dk0apjo3qpiih" path="res://src/features/main/total_level_label.tscn" id="8_level"]
 [ext_resource type="PackedScene" path="res://src/ui/patch_notes_dialog.tscn" id="9_patch_notes"]
@@ -88,6 +89,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn" unique_id=309503856 instance=ExtResource("5_debug")]
+layout_mode = 2
+
+[node name="DebugBalancingPanel" parent="GameLayout/Frame/Body/SideColumn" instance=ExtResource("11_balancing")]
 layout_mode = 2
 
 [node name="Footer" type="HBoxContainer" parent="GameLayout/Frame"]

@@ -9,6 +9,7 @@ extends RefCounted
 const SCALING_PATH: String = "res://src/config/dungeon/scaling/enemy_scaling.tres"
 const DIRECTOR_PATH: String = "res://src/config/dungeon/scaling/director.tres"
 const ELITE_PATH: String = "res://src/config/dungeon/scaling/elite.tres"
+const BALANCING_PATH: String = "res://src/config/dungeon/balancing_ui_config.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -44,6 +45,7 @@ static func build_content() -> DungeonContent:
 	content.scaling = load(SCALING_PATH).duplicate_deep() as EnemyScalingConfig
 	content.director = load(DIRECTOR_PATH).duplicate_deep() as DirectorConfig
 	content.elite = load(ELITE_PATH).duplicate_deep() as EliteConfig
+	content.balancing_ui = load(BALANCING_PATH) as BalancingUiConfig
 	content.power = PowerConfig.new()
 	content.recommended_power = RecommendedPowerConfig.new()
 	content.abilities = build_abilities()

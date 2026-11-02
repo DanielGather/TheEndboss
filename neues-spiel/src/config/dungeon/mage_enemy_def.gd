@@ -33,6 +33,10 @@ extends EnemyDef
 @export var sprite: MageSpriteDef
 
 
+func get_hit_damage() -> float:
+	return laser_damage
+
+
 func get_archetype() -> Archetype:
 	return Archetype.MAGE
 

@@ -29,6 +29,21 @@ static func compute(
 	)
 
 
+## Der Schaden, den ein Treffer des Feuerballs ohne Upgrades im Mittel macht (mit Krit).
+static func get_expected_hit_damage(
+	final_stats: FinalStats, ability_def: AbilityDef, character_config: CharacterConfig
+) -> float:
+	var character_stats := AbilityCharacterStats.from_final_stats(final_stats, character_config)
+	var ability_stats := AbilityStats.compute(
+		ability_def, character_stats, [] as Array[AbilityUpgradeEffect]
+	)
+	return ability_stats.damage_per_hit * _get_crit_factor(character_stats)
+
+
+static func _get_crit_factor(character_stats: AbilityCharacterStats) -> float:
+	return 1.0 + character_stats.crit_chance * (character_stats.crit_damage - 1.0)
+
+
 ## Dps, EHP und der Rohwert der Power (noch nicht normiert, `power` ist hier der Rohwert).
 static func _measure(
 	final_stats: FinalStats,
@@ -40,7 +55,7 @@ static func _measure(
 	var ability_stats := AbilityStats.compute(
 		ability_def, character_stats, [] as Array[AbilityUpgradeEffect]
 	)
-	var crit_factor := 1.0 + character_stats.crit_chance * (character_stats.crit_damage - 1.0)
+	var crit_factor := _get_crit_factor(character_stats)
 	var shots_per_second := ability_stats.projectiles.size() / (ability_stats.cooldown_ms / 1000.0)
 	var dps := ability_stats.damage_per_hit * crit_factor * shots_per_second
 

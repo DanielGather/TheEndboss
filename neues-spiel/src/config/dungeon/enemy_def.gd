@@ -62,6 +62,9 @@ const ALL_ARCHETYPES: int = 7
 ## Die Art dieses Gegners.
 @abstract func get_archetype() -> Archetype
 
+## Der Schaden eines Treffers an der Figur (Kontakt, Pfeil oder Laser).
+@abstract func get_hit_damage() -> float
+
 ## Die Sprites dieses Gegners (je Art ein eigener Typ in der Unterklasse).
 @abstract func get_sprite() -> EnemySpriteDef
 

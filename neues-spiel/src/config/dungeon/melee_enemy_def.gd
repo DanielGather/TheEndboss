@@ -33,6 +33,10 @@ enum HitEffect {
 @export var sprite: MeleeSpriteDef
 
 
+func get_hit_damage() -> float:
+	return contact_damage
+
+
 func get_archetype() -> Archetype:
 	return Archetype.MELEE
 

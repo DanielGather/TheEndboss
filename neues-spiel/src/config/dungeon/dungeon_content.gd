@@ -44,6 +44,10 @@ extends Resource
 ## Alle Gegner (Nahkämpfer, Schützen, Magier). Eine Welle nennt sie über die `id`.
 @export var enemies: Array[EnemyDef] = []
 
+@export_group("Balancing")
+## Texte, Spalten und Zahlenformat der Balancing-Vorschau (nur Debug-Build).
+@export var balancing_ui: BalancingUiConfig
+
 @export_group("Testen")
 ## Schalter zum lokalen Testen; wirken nur im Debug-Build.
 @export var dev_config: DungeonDevConfig
@@ -118,6 +122,10 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "dev_config", dev_config.validate())
 
+	if balancing_ui == null:
+		problems.append("balancing_ui fehlt.")
+	else:
+		_append_prefixed(problems, "balancing_ui", balancing_ui.validate())
 	problems.append_array(_find_scaling_problems())
 	problems.append_array(_find_affix_problems())
 	problems.append_array(_find_dungeon_problems())
