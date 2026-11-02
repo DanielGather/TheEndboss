@@ -1,0 +1,31 @@
+class_name DungeonRunBooking
+extends RefCounted
+## Das Buchen des Ergebnisses eines Dungeon-Laufs in den Spielstand (aus `DungeonWorld` ausgelöst,
+## damit die Welt Platz behält): Beute, Fortschritt der Stufe, Schaden und Kills. Gebucht wird erst
+## am Ende, nie während des Laufs. Ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
+
+
+## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft?
+static func book(
+	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool
+) -> void:
+	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
+	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
+	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
+	_log_failure(
+		GameState.record_combat_totals(
+			CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)
+		),
+		"Schaden und Kills"
+	)
+
+
+static func _log_failure(booking_outcome: Outcome, booked_part: String) -> void:
+	if booking_outcome.is_ok:
+		return
+	push_error(
+		(
+			"%s: %s des Dungeon-Laufs nicht gebucht. %s"
+			% [booking_outcome.code, booked_part, booking_outcome.message]
+		)
+	)

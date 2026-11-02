@@ -856,8 +856,6 @@ func _finish() -> void:
 	var result := _run.take_result()
 	if result == null:
 		return
-	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
-	_log_booking_failure(loot_outcome, "Beute")
 	var highest_before := DungeonProgress.get_highest_unlocked_tier(
 		_get_progress(), _dungeon, _config
 	)
@@ -865,15 +863,9 @@ func _finish() -> void:
 		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
 		result.elapsed_seconds
 	)
-	var progress_outcome := GameState.record_dungeon_result(_dungeon, _tier, is_cleared)
-	_log_booking_failure(progress_outcome, "Fortschritt")
+	DungeonRunBooking.book(result, _dungeon, _tier, is_cleared)
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier
-	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
-	var totals_outcome := GameState.record_combat_totals(
-		CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)
-	)
-	_log_booking_failure(totals_outcome, "Schaden und Kills")
 	_hud.visible = false
 	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
@@ -891,17 +883,6 @@ func _finish() -> void:
 		)
 	)
 	run_finished.emit(result)
-
-
-func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void:
-	if booking_outcome.is_ok:
-		return
-	push_error(
-		(
-			"%s: %s des Dungeon-Laufs nicht gebucht. %s"
-			% [booking_outcome.code, booked_part, booking_outcome.message]
-		)
-	)
 
 
 func _update_views() -> void:
