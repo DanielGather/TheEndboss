@@ -129,6 +129,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
+@onready var _upgrade_bar: UpgradeBar = %UpgradeBar
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
@@ -894,9 +895,24 @@ func _update_views() -> void:
 ## stehen, damit man über die Fähigkeiten fahren kann.
 func _refresh_ability_list() -> void:
 	_ability_list.visible = _run.is_running() and _offered_choices.is_empty()
+	_upgrade_bar.visible = _ability_list.visible
 	if not _ability_list.visible:
 		return
 	_ability_list.show_abilities(_build_ability_infos())
+	_refresh_upgrade_bar()
+
+
+## Die gewählten Upgrades mit ihren Stufen, in der Reihenfolge der ersten Wahl (eine Verschmelzung
+## ersetzt ihre Voraussetzungen und nimmt deren Platz in der Leiste).
+func _refresh_upgrade_bar() -> void:
+	var upgrades := _run.get_leveling().get_upgrades()
+	var stacks := upgrades.get_pick_counts()
+	var shown_options: Array[AbilityUpgradeOption] = []
+	for option_id in stacks:
+		var option := _content.abilities.get_upgrade(option_id)
+		if option != null and not upgrades.is_replaced(option_id):
+			shown_options.append(option)
+	_upgrade_bar.show_upgrades(shown_options, stacks)
 
 
 ## Die freigeschalteten Fähigkeiten in der Reihenfolge der Freischaltung, jede mit ihren aktuellen

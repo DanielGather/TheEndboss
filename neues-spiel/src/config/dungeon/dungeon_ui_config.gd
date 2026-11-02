@@ -167,6 +167,22 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 ## Deckkraft der Glanzlinie in der Mitte, von 0 bis 1. Beispiel: 0,35.
 @export_range(0.0, 1.0, 0.01) var shimmer_strength: float = 0.35
 
+@export_group("Upgrade-Leiste")
+## Kantenlänge eines Eintrags der Leiste der gewählten Upgrades in Pixeln der Basisauflösung.
+@export var upgrade_bar_icon_size_px: int = 40
+## Abstand zwischen den Einträgen in Pixeln.
+@export var upgrade_bar_gap_px: int = 6
+## Abstand der Leiste zum linken und unteren Rand in Pixeln.
+@export var upgrade_bar_margin_px: int = 8
+## Breite des Rahmens in der Farbe der Seltenheit in Pixeln.
+@export var upgrade_bar_border_px: int = 2
+## Hintergrund eines Eintrags.
+@export var upgrade_bar_background_color: Color = Color(0.07, 0.08, 0.11, 0.85)
+## Deckkraft eines verbrauchten Upgrades (Phönixasche) von 0 bis 1. Beispiel: 0,4.
+@export_range(0.0, 1.0, 0.05) var upgrade_bar_consumed_alpha: float = 0.4
+## Tooltip eines Eintrags; Platzhalter `{name}`, `{stack}` (Stufe) und `{strength}` (Wirkung).
+@export var upgrade_bar_tooltip_format: String = "{name} · Stufe {stack}\n{strength}"
+
 @export_group("Endlos")
 ## Überschrift der Frage am Ende einer geschafften Stufe.
 @export var endless_offer_title: String = "Geschafft!"
@@ -346,6 +362,7 @@ func validate() -> Array[String]:
 		"rarity_fusion_text": PackedStringArray(),
 		"stage_new_text": PackedStringArray(),
 		"stage_format": PackedStringArray(["current", "next"]),
+		"upgrade_bar_tooltip_format": PackedStringArray(["name", "stack", "strength"]),
 		"picks_remaining_format": PackedStringArray(["remaining", "max"]),
 		"picks_last_text": PackedStringArray(),
 		"picks_unlimited_text": PackedStringArray(),
@@ -400,6 +417,11 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("shimmer_period_ms", shimmer_period_ms)
 	)
+	for size_name: String in ["upgrade_bar_icon_size_px", "upgrade_bar_border_px"]:
+		if int(get(size_name)) <= 0:
+			problems.append(
+				"%s muss größer als 0 sein (ist %d)." % [size_name, int(get(size_name))]
+			)
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if strength_texts == null:

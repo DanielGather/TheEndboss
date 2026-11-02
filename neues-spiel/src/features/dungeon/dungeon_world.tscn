@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="17_pause"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_result_screen.tscn" id="19_result"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/ability_list_bar.tscn" id="20_abilities"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/upgrade_bar.tscn" id="30_upgrade_bar"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
 
 [node name="DungeonWorld" type="Node2D"]
@@ -119,5 +120,9 @@ process_mode = 3
 layer = 4
 
 [node name="AbilityList" parent="AbilityLayer" instance=ExtResource("20_abilities")]
+unique_name_in_owner = true
+visible = false
+
+[node name="UpgradeBar" parent="AbilityLayer" instance=ExtResource("30_upgrade_bar")]
 unique_name_in_owner = true
 visible = false

@@ -131,3 +131,27 @@ func test_no_pause_menu_while_a_level_up_waits() -> void:
 	world.pause()
 
 	assert_false(world.is_paused())
+
+
+func test_the_chosen_upgrades_appear_in_the_upgrade_bar_with_their_stage() -> void:
+	without_waves()
+	var world := build_world()
+	var bar := world.get_node("%UpgradeBar") as UpgradeBar
+	assert_eq(bar.get_entries().size(), 0)
+
+	for pick in 2:
+		world.gain_xp(world.get_run().get_leveling().get_xp_threshold())
+		world.choose_upgrade("glowing_power")
+
+	assert_true(bar.visible)
+	assert_eq(bar.get_entries().size(), 1)
+	assert_eq(bar.get_entries()[0].get_stack_text(), "2")
+
+
+func test_the_upgrade_bar_hides_while_a_choice_waits() -> void:
+	without_waves()
+	var world := build_world()
+
+	world.gain_xp(10)
+
+	assert_false((world.get_node("%UpgradeBar") as UpgradeBar).visible)
