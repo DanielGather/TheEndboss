@@ -19,7 +19,10 @@ func before_each() -> void:
 	_dungeon = DungeonConfigFixture.build_dungeon()
 	_enemy_def = EnemyFixture.build_melee("skeleton_melee")
 	_resolver = DungeonValueResolver.create(
-		_global_scaling, ScalingFixture.build_director(), ScalingFixture.build_elite()
+		_global_scaling,
+		ScalingFixture.build_director(),
+		ScalingFixture.build_elite(),
+		RecommendedPowerConfig.new()
 	)
 
 

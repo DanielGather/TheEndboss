@@ -39,6 +39,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 
+[node name="TierLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SlotLabel"
+
+[node name="TierOutcomeLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TierUnlockedLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
 [node name="Numbers" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_type_variation = &"TightVBox"
@@ -79,6 +94,11 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+
+[node name="NextTierButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="RetryButton" type="Button" parent="Center/Panel/Buttons"]

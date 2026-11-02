@@ -53,6 +53,12 @@ signal run_resumed
 ## Der Lauf ist zu Ende und gebucht (einmal); der Ergebnis-Bildschirm ist zu sehen.
 signal run_finished(result: DungeonRunResult)
 
+## Dungeon und Stufe, mit denen die nächste Welt als Neustart beginnt ("Wiederholen", "Nächste
+## Stufe"): Die Hauptszene ersetzt die Welt durch eine neue Instanz, die davon liest. Leer = die
+## Auswahl aus dem Spielstand. Nur ein Neustart (`opened_as_restart`) liest und leert es.
+static var restart_dungeon_id: String = ""
+static var restart_tier: int = 0
+
 ## Leben der Figur, Lebensleiste und Hinweise, die nicht aus den Charakterwerten kommen.
 @export var player_combat_config: PlayerCombatConfig
 ## Die Szene einer Schadenszahl.
@@ -131,15 +137,7 @@ func _ready() -> void:
 	_letterbox_fill.color = _config.letterbox_color
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
-	_dungeon = _content.get_first_dungeon()
-	var tier := _dungeon.min_tier
-	_tier = tier
-	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
-	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
-	_enemy_scaling = RunEnemyScaling.create(
-		_content.create_resolver(), _dungeon, _content.enemies, tier
-	)
-	_director = _build_director(tier)
+	_pick_initial_selection()
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
@@ -154,12 +152,12 @@ func _ready() -> void:
 	_player_health_bar.setup(player_combat_config.health_bar)
 	_set_debug_visible(is_debug_build and _config.debug_show_hitboxes)
 	_connect_screens()
-	_current_wave = _run.get_wave_number()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 	_update_player_view()
 	_hud.visible = false
 	_start_screen.show_ability(_content.abilities.fireball)
+	_refresh_start_screen()
 	if opened_as_restart:
 		start_run()
 	else:
@@ -212,6 +210,7 @@ func start_run() -> void:
 		return
 	_start_screen.close()
 	_hud.visible = true
+	_hud.show_tier(_dungeon.display_name, _tier)
 	_hud.show_hp(_vitals.hp, _vitals.max_hp)
 	_hud.show_run(_run, _horde.get_alive_count())
 	_refresh_ability_list()
@@ -373,10 +372,12 @@ func _on_cancel_pressed() -> void:
 
 ## Die Bildschirme melden Wünsche, die Welt führt sie aus (Call down, signal up).
 func _connect_screens() -> void:
+	_start_screen.selection_changed.connect(_on_selection_changed)
 	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
 	_start_screen.enter_requested.connect(start_run)
 	_start_screen.back_requested.connect(exit_requested.emit)
 	_result_screen.retry_requested.connect(restart_requested.emit)
+	_result_screen.next_tier_requested.connect(_on_next_tier_requested)
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
@@ -730,6 +731,94 @@ func _set_paused(should_pause: bool) -> void:
 		get_tree().paused = should_pause
 
 
+## Die Auswahl am Anfang: nach einem Neustart die vorgemerkte, sonst die letzte aus dem Spielstand
+## (der erste freie Dungeon, seine zuletzt gewählte Stufe), auf die wählbaren Stufen begrenzt.
+func _pick_initial_selection() -> void:
+	var progress := _get_progress()
+	var dungeon: DungeonDef = null
+	var tier := 0
+	if opened_as_restart:
+		dungeon = _content.get_dungeon(restart_dungeon_id)
+		tier = restart_tier
+		restart_dungeon_id = ""
+		restart_tier = 0
+	if dungeon == null or not DungeonProgress.is_dungeon_unlocked(progress, dungeon):
+		dungeon = _find_first_unlocked_dungeon(progress)
+		tier = DungeonProgress.get_entry(progress, dungeon).last_selected_tier
+	_select(dungeon, _clamp_tier(dungeon, tier))
+
+
+func _find_first_unlocked_dungeon(progress: Dictionary[String, DungeonProgressEntry]) -> DungeonDef:
+	for dungeon in _content.get_dungeons_sorted():
+		if DungeonProgress.is_dungeon_unlocked(progress, dungeon):
+			return dungeon
+	return _content.get_first_dungeon()
+
+
+## Die Stufe, begrenzt auf die Stufen des Dungeons, die wählbar sind.
+func _clamp_tier(dungeon: DungeonDef, tier: int) -> int:
+	var highest := DungeonProgress.get_highest_unlocked_tier(_get_progress(), dungeon, _config)
+	return clampi(tier, dungeon.min_tier, maxi(highest, dungeon.min_tier))
+
+
+## Stellt den Lauf auf diesen Dungeon und diese Stufe ein (nur solange er bereit ist): Lauf,
+## Wellenplan, Gegnerwerte und Director beginnen von vorn.
+func _select(dungeon: DungeonDef, tier: int) -> void:
+	_dungeon = dungeon
+	_tier = tier
+	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
+	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
+	_enemy_scaling = RunEnemyScaling.create(
+		_content.create_resolver(), _dungeon, _content.enemies, tier
+	)
+	_director = _build_director(tier)
+	_current_wave = _run.get_wave_number()
+
+
+func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
+	if GameState.save_data == null:
+		return {}
+	return GameState.save_data.dungeon_progress
+
+
+## Zeigt Dungeons, Stufenwahl und Bewertung des Start-Bildschirms für die jetzige Auswahl.
+func _refresh_start_screen() -> void:
+	var progress := _get_progress()
+	var choices: Array[DungeonChoice] = []
+	for dungeon in _content.get_dungeons_sorted():
+		choices.append(DungeonChoice.create(dungeon, progress, _content.dungeons))
+	_start_screen.show_dungeons(choices, _dungeon)
+	var highest := DungeonProgress.get_highest_unlocked_tier(progress, _dungeon, _config)
+	_start_screen.show_tier_range(_dungeon.min_tier, maxi(highest, _dungeon.min_tier), _tier)
+	var game_content := GameState.game_content
+	_start_screen.show_assessment(
+		TierAssessment.assess(
+			_content,
+			_dungeon,
+			_tier,
+			GameState.get_final_stats(),
+			CharacterStats.compute_final_stats([], {}, game_content),
+			game_content.character_config
+		)
+	)
+
+
+func _on_selection_changed(dungeon: DungeonDef, tier: int) -> void:
+	if _run.get_phase() != DungeonRun.Phase.READY:
+		return
+	var wanted_tier := tier
+	if dungeon != _dungeon:
+		wanted_tier = DungeonProgress.get_entry(_get_progress(), dungeon).last_selected_tier
+	_select(dungeon, _clamp_tier(dungeon, wanted_tier))
+	_refresh_start_screen()
+
+
+func _on_next_tier_requested() -> void:
+	restart_dungeon_id = _dungeon.id
+	restart_tier = _tier + 1
+	restart_requested.emit()
+
+
 ## Der Lauf ist zu Ende: Das Ergebnis gibt `take_result` genau einmal heraus, es wird gebucht, das
 ## HUD geht, der Ergebnis-Bildschirm kommt. Gebucht wird erst jetzt, nie während des Laufs; ein
 ## Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
@@ -739,10 +828,14 @@ func _finish() -> void:
 		return
 	var loot_outcome := GameState.collect_dungeon_loot(result.loot)
 	_log_booking_failure(loot_outcome, "Beute")
-	var progress_outcome := GameState.record_dungeon_result(
-		_dungeon, _tier, result.ending == DungeonRun.Ending.COMPLETED
+	var highest_before := DungeonProgress.get_highest_unlocked_tier(
+		_get_progress(), _dungeon, _config
 	)
+	var is_cleared := result.ending == DungeonRun.Ending.COMPLETED
+	var progress_outcome := GameState.record_dungeon_result(_dungeon, _tier, is_cleared)
 	_log_booking_failure(progress_outcome, "Fortschritt")
+	restart_dungeon_id = _dungeon.id
+	restart_tier = _tier
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	var totals_outcome := GameState.record_combat_totals(
 		CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)
@@ -751,6 +844,19 @@ func _finish() -> void:
 	_hud.visible = false
 	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
+	var highest_after := DungeonProgress.get_highest_unlocked_tier(
+		_get_progress(), _dungeon, _config
+	)
+	_result_screen.show_tier_outcome(
+		_dungeon.display_name,
+		_tier,
+		is_cleared,
+		highest_after if highest_after > highest_before else 0,
+		(
+			is_cleared
+			and DungeonProgress.is_tier_unlocked(_get_progress(), _dungeon, _config, _tier + 1)
+		)
+	)
 	run_finished.emit(result)
 
 

@@ -24,7 +24,55 @@ extends Resource
 ## Knopf: zurück zur Hauptszene (neu; die Referenz zeigt den Start-Bildschirm als Seite).
 @export var start_back_button: String = "Zurück"
 
+@export_group("Auswahl")
+## Überschrift über der Liste der Dungeons (PRD_Dungeon_Skalierung 14.1).
+@export var dungeon_heading: String = "Dungeon wählen"
+## Höchste geschaffte Stufe auf der Karte; Platzhalter `{tier}`.
+@export var highest_tier_format: String = "Höchste Stufe: {tier}"
+## Auf der Karte, solange keine Stufe geschafft ist.
+@export var no_progress_text: String = "Noch keine Stufe geschafft"
+## Hinweis auf einem gesperrten Dungeon; Platzhalter `{dungeon}` (Name) und `{tier}`.
+@export var locked_format: String = "Gesperrt – freischalten: {dungeon} Stufe {tier}"
+## Beschriftung der Stufenwahl.
+@export var tier_label: String = "Stufe"
+## Knopf: eine Stufe niedriger.
+@export var tier_minus_button: String = "-"
+## Knopf: eine Stufe höher.
+@export var tier_plus_button: String = "+"
+## Hinweis unter der Stufenwahl; Platzhalter `{tier}` (die höchste wählbare Stufe).
+@export var tier_unlocked_format: String = "Wählbar bis Stufe {tier}"
+
+@export_group("Stärke")
+## Die Stärke des Charakters (PRD_Dungeon_Skalierung 14.2); Platzhalter `{power}`.
+@export var power_player_format: String = "Deine Stärke: {power}"
+## Die empfohlene Stärke der gewählten Stufe; Platzhalter `{power}`.
+@export var power_recommended_format: String = "Empfohlen: {power}"
+## Die Bewertung; Platzhalter `{rating}` (eines der vier Wörter unten). Die Farbe allein trägt die
+## Bewertung nie, das Wort steht immer da.
+@export var rating_format: String = "Bewertung: {rating}"
+## Bewertung unter `very_hard_below`.
+@export var rating_very_hard_text: String = "Sehr schwer"
+## Bewertung unter `hard_below`.
+@export var rating_hard_text: String = "Schwer"
+## Bewertung unter `fair_below`.
+@export var rating_fair_text: String = "Angemessen"
+## Bewertung darüber.
+@export var rating_easy_text: String = "Leicht"
+## Farbe von "Sehr schwer" (Rot).
+@export var rating_very_hard_color: Color = Color8(0xe8, 0x62, 0x62)
+## Farbe von "Schwer" (Orange).
+@export var rating_hard_color: Color = Color8(0xe8, 0xa2, 0x3a)
+## Farbe von "Angemessen" (Grün).
+@export var rating_fair_color: Color = Color8(0x5c, 0xc2, 0x6a)
+## Farbe von "Leicht" (Grau).
+@export var rating_easy_color: Color = Color8(0xa8, 0xac, 0xb6)
+## Erklärung der Stärke als Tooltip; Platzhalter `{dps}` und `{ehp}`.
+@export_multiline
+var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebenspunkte: {ehp}"
+
 @export_group("HUD")
+## Dungeon und Stufe im HUD; Platzhalter `{dungeon}` und `{tier}`.
+@export var tier_format: String = "{dungeon} · Stufe {tier}"
 ## Leben; Platzhalter `{hp}` (aufgerundet) und `{max_hp}` (gerundet). Referenz: "HP: 87 / 100".
 @export var hp_format: String = "HP: {hp} / {max_hp}"
 ## EXP-Leiste; Platzhalter `{level}`, `{xp}` und `{threshold}`. Referenz: "Level 2 · 3 / 15 EXP".
@@ -78,6 +126,16 @@ extends Resource
 @export var strength_texts: UpgradeStrengthTexts
 
 @export_group("Ergebnis")
+## Dungeon und Stufe im Ergebnis; Platzhalter `{dungeon}` und `{tier}`.
+@export var result_tier_format: String = "{dungeon} · Stufe {tier}"
+## Die Stufe war geschafft.
+@export var tier_cleared_text: String = "Stufe geschafft"
+## Die Stufe war nicht geschafft.
+@export var tier_failed_text: String = "Stufe nicht geschafft"
+## Eine neue Stufe ist frei; Platzhalter `{tier}`.
+@export var tier_unlocked_result_format: String = "Stufe {tier} freigeschaltet!"
+## Knopf: die nächste Stufe spielen.
+@export var next_tier_button: String = "Nächste Stufe"
 ## Überschrift nach einem Sieg (alle Wellen besiegt). Referenz: "Geschafft!".
 @export var victory_title: String = "Geschafft!"
 ## Überschrift nach dem Tod oder dem Aufgeben. Referenz: "Niederlage".
@@ -102,6 +160,30 @@ extends Resource
 @export var retry_button: String = "Wiederholen"
 ## Knopf: zurück zur Hauptszene. Referenz: "Zurück".
 @export var back_button: String = "Zurück"
+
+
+## Das Wort der Bewertung ("Sehr schwer").
+func get_rating_text(rating: RecommendedPower.Rating) -> String:
+	match rating:
+		RecommendedPower.Rating.VERY_HARD:
+			return rating_very_hard_text
+		RecommendedPower.Rating.HARD:
+			return rating_hard_text
+		RecommendedPower.Rating.FAIR:
+			return rating_fair_text
+	return rating_easy_text
+
+
+## Die Farbe der Bewertung.
+func get_rating_color(rating: RecommendedPower.Rating) -> Color:
+	match rating:
+		RecommendedPower.Rating.VERY_HARD:
+			return rating_very_hard_color
+		RecommendedPower.Rating.HARD:
+			return rating_hard_color
+		RecommendedPower.Rating.FAIR:
+			return rating_fair_color
+	return rating_easy_color
 
 
 ## Das Kennzeichen einer Art ("NEUE FÄHIGKEIT").
@@ -149,6 +231,28 @@ func validate() -> Array[String]:
 		"start_ability_heading": PackedStringArray(),
 		"enter_button": PackedStringArray(),
 		"start_back_button": PackedStringArray(),
+		"dungeon_heading": PackedStringArray(),
+		"highest_tier_format": PackedStringArray(["tier"]),
+		"no_progress_text": PackedStringArray(),
+		"locked_format": PackedStringArray(["dungeon", "tier"]),
+		"tier_label": PackedStringArray(),
+		"tier_minus_button": PackedStringArray(),
+		"tier_plus_button": PackedStringArray(),
+		"tier_unlocked_format": PackedStringArray(["tier"]),
+		"power_player_format": PackedStringArray(["power"]),
+		"power_recommended_format": PackedStringArray(["power"]),
+		"rating_format": PackedStringArray(["rating"]),
+		"rating_very_hard_text": PackedStringArray(),
+		"rating_hard_text": PackedStringArray(),
+		"rating_fair_text": PackedStringArray(),
+		"rating_easy_text": PackedStringArray(),
+		"power_tooltip_format": PackedStringArray(["dps", "ehp"]),
+		"tier_format": PackedStringArray(["dungeon", "tier"]),
+		"result_tier_format": PackedStringArray(["dungeon", "tier"]),
+		"tier_cleared_text": PackedStringArray(),
+		"tier_failed_text": PackedStringArray(),
+		"tier_unlocked_result_format": PackedStringArray(["tier"]),
+		"next_tier_button": PackedStringArray(),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),

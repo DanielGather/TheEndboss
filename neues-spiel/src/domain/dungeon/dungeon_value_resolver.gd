@@ -16,16 +16,21 @@ extends RefCounted
 var _global_scaling: EnemyScalingConfig
 var _global_director: DirectorConfig
 var _global_elite: EliteConfig
+var _global_power: RecommendedPowerConfig
 
 
 ## Ein Resolver über die globalen Configs (Ebene 1).
 static func create(
-	global_scaling: EnemyScalingConfig, global_director: DirectorConfig, global_elite: EliteConfig
+	global_scaling: EnemyScalingConfig,
+	global_director: DirectorConfig,
+	global_elite: EliteConfig,
+	global_power: RecommendedPowerConfig
 ) -> DungeonValueResolver:
 	var resolver := DungeonValueResolver.new()
 	resolver._global_scaling = global_scaling
 	resolver._global_director = global_director
 	resolver._global_elite = global_elite
+	resolver._global_power = global_power
 	return resolver
 
 
@@ -36,6 +41,7 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 	resolved.scaling = _global_scaling.duplicate_deep()
 	resolved.director = _global_director.duplicate_deep()
 	resolved.elite = _global_elite.duplicate_deep()
+	resolved.recommended_power = _global_power.duplicate_deep()
 
 	var enemy_id := ""
 	if enemy_def != null:
@@ -70,6 +76,13 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 		dungeon.elite,
 		ResolvedValues.Origin.DUNGEON
 	)
+	_layer(
+		resolved,
+		ResolvedValues.POWER_PREFIX,
+		resolved.recommended_power,
+		dungeon.power,
+		ResolvedValues.Origin.DUNGEON
+	)
 	_layer_enemy(
 		resolved, dungeon.find_enemy_override(enemy_id), ResolvedValues.Origin.DUNGEON_ENEMY
 	)
@@ -95,6 +108,13 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 			ResolvedValues.ELITE_PREFIX,
 			resolved.elite,
 			tier_override.elite,
+			ResolvedValues.Origin.TIER
+		)
+		_layer(
+			resolved,
+			ResolvedValues.POWER_PREFIX,
+			resolved.recommended_power,
+			tier_override.power,
 			ResolvedValues.Origin.TIER
 		)
 		_layer_enemy(

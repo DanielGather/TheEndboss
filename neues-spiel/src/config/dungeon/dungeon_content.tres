@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/scaling/enemy_scaling.tres" id="11_scaling"]
 [ext_resource type="Resource" path="res://src/config/dungeon/scaling/director.tres" id="12_director"]
 [ext_resource type="Resource" path="res://src/config/dungeon/scaling/elite.tres" id="13_elite"]
+[ext_resource type="Resource" path="res://src/config/dungeon/power/power.tres" id="14_power"]
+[ext_resource type="Resource" path="res://src/config/dungeon/power/recommended_power.tres" id="15_recpower"]
 
 [resource]
 script = ExtResource("8_7rtv2")
@@ -25,3 +27,5 @@ dungeons = Array[ExtResource("10_defscript")]([ExtResource("9_crypt")])
 scaling = ExtResource("11_scaling")
 director = ExtResource("12_director")
 elite = ExtResource("13_elite")
+power = ExtResource("14_power")
+recommended_power = ExtResource("15_recpower")

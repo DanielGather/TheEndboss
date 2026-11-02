@@ -15,6 +15,8 @@ extends Resource
 @export var director: DirectorOverride
 ## Andere Elite-Werte auf dieser Stufe (optional).
 @export var elite: EliteOverride
+## Andere empfohlene Stärke auf dieser Stufe (optional).
+@export var power: RecommendedPowerOverride
 ## Ersetzt den Gegner-Pool des Dungeons auf dieser Stufe komplett (leer = der Pool des Dungeons).
 @export var enemy_pool: Array[EnemyPoolEntry] = []
 ## Überschreibungen einzelner Gegner auf dieser Stufe; sie gelten nach denen des Dungeons.
@@ -37,6 +39,7 @@ func validate() -> Array[String]:
 	_append_override_problems(problems, "scaling", scaling)
 	_append_override_problems(problems, "director", director)
 	_append_override_problems(problems, "elite", elite)
+	_append_override_problems(problems, "power", power)
 	for override_index in enemy_overrides.size():
 		var enemy_override := enemy_overrides[override_index]
 		if enemy_override == null:

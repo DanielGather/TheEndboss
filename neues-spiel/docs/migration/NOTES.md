@@ -591,3 +591,11 @@ Umgesetzt sind PRD-Schritte 1–4: Kurven, Override-Hierarchie, Gegner-Skalierun
 - **Fortschritt:** `SaveData.dungeon_progress` (Schema **3**, `SaveMigration` 2 → 3 setzt ein leeres Objekt). `DungeonProgress` (rein) entscheidet Stufen- und Dungeon-Freischaltung und bucht das Ergebnis; `GameState.record_dungeon_result` führt aus und speichert am Laufende. "Geschafft" ist `Ending.COMPLETED`.
 - **Freischaltung:** `tier_unlock_mode`, `start_unlocked_tier`, `unlock_ahead` stehen flach in der `DungeonConfig`. Der Dev-Schalter "alle Stufen" (PRD 13.2) fehlt noch; `ALL` leistet dasselbe in der Config.
 - **Offen:** `endlessClearAtSec` (Stufe in Endlos-Dungeons mit `playerDeath` gilt als geschafft) gibt es nicht; es gibt noch keinen solchen Dungeon. Die Welt spielt weiter die niedrigste Stufe, die Wahl kommt mit der UI (Schritt 7).
+
+## Dungeon-Skalierung, Etappe 3: Stärke und Oberfläche (PRD-Schritte 7 und 8)
+
+- **Stärke:** `PlayerPower` (DPS aus Feuerball ohne Upgrades, EHP, Normierung auf den Standard-Charakter) und `RecommendedPower` (`DERIVED`, `CURVE`, `TABLE`, Bewertung nach Schwellen); `TierAssessment` fasst beides für eine Stufe zusammen. Die empfohlene Stärke ist pro Dungeon und Stufe überschreibbar (`RecommendedPowerOverride`). Ohne gesetzten Referenz-Gegner zählt der erste des Pools, sonst der erste der ersten festen Welle.
+- **Keine eigene Dungeon-Auswahl-Szene:** Die Karten der Dungeons stehen oben im Start-Bildschirm (`DungeonStartScreen`), darunter Stufenwahl (−/+/Direkteingabe) und Stärke-Anzeige. Der Wechsel des Dungeons oder der Stufe stellt den Lauf neu ein (`DungeonWorld._select`), solange er bereit ist. Gesperrte Dungeons sind abgeblendet und nennen im Text, was fehlt; die Bewertung steht als Wort und in der Farbe (nie nur Farbe).
+- **Neustart:** "Wiederholen" und "Nächste Stufe" ersetzen die Welt durch eine neue Instanz; Dungeon und Stufe reicht `DungeonWorld.restart_dungeon_id` und `restart_tier` (statisch, nur ein Neustart liest und leert es) weiter. Das Öffnen aus dem Menü nimmt die zuletzt gespielte Stufe aus dem Spielstand, begrenzt auf die freien.
+- **Noch offen aus PRD 14:** Modifikatoren auf Karte und Start-Screen (es gibt noch keine), Banner für feste Wellen (`label` an `DungeonWaveDef` fehlt) und für die Overtime.
+- Die Oberfläche wurde nur durch Tests geprüft, nicht im Spiel angesehen.

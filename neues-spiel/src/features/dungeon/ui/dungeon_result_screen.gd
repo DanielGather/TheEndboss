@@ -12,6 +12,8 @@ extends Control
 
 ## Der Spieler will einen neuen Lauf.
 signal retry_requested
+## Der Spieler will die nächste Stufe spielen.
+signal next_tier_requested
 ## Der Spieler will zurück zur Hauptszene.
 signal back_requested
 
@@ -21,6 +23,10 @@ signal back_requested
 @export var item_icon_scene: PackedScene
 
 @onready var _panel: TitledPanel = %Panel
+@onready var _tier_label: Label = %TierLabel
+@onready var _tier_outcome_label: Label = %TierOutcomeLabel
+@onready var _tier_unlocked_label: Label = %TierUnlockedLabel
+@onready var _next_tier_button: Button = %NextTierButton
 @onready var _duration_label: Label = %DurationLabel
 @onready var _level_label: Label = %LevelLabel
 @onready var _kills_label: Label = %KillsLabel
@@ -37,6 +43,8 @@ func _ready() -> void:
 	_no_loot_label.text = ui_config.no_loot_text
 	_retry_button.text = ui_config.retry_button
 	_back_button.text = ui_config.back_button
+	_next_tier_button.text = ui_config.next_tier_button
+	_next_tier_button.pressed.connect(next_tier_requested.emit)
 	_retry_button.pressed.connect(retry_requested.emit)
 	_back_button.pressed.connect(back_requested.emit)
 
@@ -58,6 +66,27 @@ func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
 	_show_loot(result.loot, game_content)
 	visible = true
 	_retry_button.grab_focus()
+
+
+## Stufe und Ausgang (PRD_Dungeon_Skalierung 14.4): ob sie geschafft ist, welche Stufe dadurch neu
+## frei wurde (`newly_unlocked_tier`, 0 = keine) und ob "Nächste Stufe" möglich ist (`next_tier`
+## ist wählbar). Der Fokus liegt dann auf "Nächste Stufe".
+func show_tier_outcome(
+	dungeon_name: String, tier: int, is_cleared: bool, newly_unlocked_tier: int, can_play_next: bool
+) -> void:
+	_tier_label.text = ui_config.result_tier_format.format(
+		{"dungeon": dungeon_name, "tier": str(tier)}
+	)
+	_tier_outcome_label.text = (
+		ui_config.tier_cleared_text if is_cleared else ui_config.tier_failed_text
+	)
+	_tier_unlocked_label.visible = newly_unlocked_tier > 0
+	_tier_unlocked_label.text = ui_config.tier_unlocked_result_format.format(
+		{"tier": str(newly_unlocked_tier)}
+	)
+	_next_tier_button.visible = can_play_next
+	if can_play_next:
+		_next_tier_button.grab_focus()
 
 
 ## Die Zeilen der Beute, die gerade zu sehen sind (Menge und Name).

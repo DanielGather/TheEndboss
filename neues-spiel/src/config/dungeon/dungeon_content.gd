@@ -26,6 +26,12 @@ extends Resource
 ## Die globalen Elite-Werte (Ebene 1).
 @export var elite: EliteConfig
 
+@export_group("Stärke")
+## Die Formel der Spielerstärke.
+@export var power: PowerConfig
+## Die globale empfohlene Stärke und die Bewertung (Ebene 1).
+@export var recommended_power: RecommendedPowerConfig
+
 @export_group("Fähigkeiten")
 ## Feuerball, die drei freischaltbaren Fähigkeiten und alle Level-up-Optionen.
 @export var abilities: DungeonAbilitiesConfig
@@ -55,6 +61,18 @@ func get_dungeon(dungeon_id: String) -> DungeonDef:
 	return null
 
 
+## Alle Dungeons nach `sort_order`, der kleinste zuerst (bei gleicher Zahl wie in `dungeons`).
+func get_dungeons_sorted() -> Array[DungeonDef]:
+	var sorted_dungeons: Array[DungeonDef] = []
+	for dungeon in dungeons:
+		if dungeon != null:
+			sorted_dungeons.append(dungeon)
+	sorted_dungeons.sort_custom(
+		func(a: DungeonDef, b: DungeonDef) -> bool: return a.sort_order < b.sort_order
+	)
+	return sorted_dungeons
+
+
 ## Der Dungeon mit der kleinsten `sort_order` (der Standard), oder `null` ohne Dungeons.
 func get_first_dungeon() -> DungeonDef:
 	var first_dungeon: DungeonDef = null
@@ -69,7 +87,7 @@ func get_first_dungeon() -> DungeonDef:
 
 ## Ein Resolver über die globalen Configs (`DungeonValueResolver`).
 func create_resolver() -> DungeonValueResolver:
-	return DungeonValueResolver.create(scaling, director, elite)
+	return DungeonValueResolver.create(scaling, director, elite, recommended_power)
 
 
 ## Prüft sich selbst und die Verweise untereinander (Regel 8). Leere Liste = gültig.
@@ -98,7 +116,11 @@ func validate() -> Array[String]:
 func _find_scaling_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var global_configs: Dictionary[String, Object] = {
-		"scaling": scaling, "director": director, "elite": elite
+		"scaling": scaling,
+		"director": director,
+		"elite": elite,
+		"power": power,
+		"recommended_power": recommended_power,
 	}
 	for config_name in global_configs:
 		var global_config := global_configs[config_name]

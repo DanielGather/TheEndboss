@@ -44,6 +44,8 @@ static func build_content() -> DungeonContent:
 	content.scaling = load(SCALING_PATH).duplicate_deep() as EnemyScalingConfig
 	content.director = load(DIRECTOR_PATH).duplicate_deep() as DirectorConfig
 	content.elite = load(ELITE_PATH).duplicate_deep() as EliteConfig
+	content.power = PowerConfig.new()
+	content.recommended_power = RecommendedPowerConfig.new()
 	content.abilities = build_abilities()
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]
 	content.dev_config = DungeonDevConfig.new()

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RecommendedPowerConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/power/recommended_power_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")

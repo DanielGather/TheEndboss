@@ -14,6 +14,7 @@ extends Control
 
 @onready var _hp_bar: LabeledProgressBar = %HpBar
 @onready var _xp_bar: LabeledProgressBar = %XpBar
+@onready var _tier_label: Label = %TierLabel
 @onready var _time_label: Label = %TimeLabel
 @onready var _wave_label: Label = %WaveLabel
 @onready var _kills_label: Label = %KillsLabel
@@ -27,6 +28,11 @@ func show_hp(hp: float, max_hp: float) -> void:
 	_hp_bar.show_progress(
 		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
 	)
+
+
+## Dungeon und Stufe des Laufs (PRD_Dungeon_Skalierung 14.3).
+func show_tier(dungeon_name: String, tier: int) -> void:
+	_tier_label.text = ui_config.tier_format.format({"dungeon": dungeon_name, "tier": str(tier)})
 
 
 ## Zeit, Welle, Kills, lebende Gegner und EXP des Laufs.
