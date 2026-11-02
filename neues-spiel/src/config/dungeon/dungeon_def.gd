@@ -55,6 +55,11 @@ enum SpawnMode {
 ## nach; die nächste Welle beginnt trotzdem pünktlich.
 @export var scripted_waves: Array[DungeonWaveDef] = []
 
+@export_group("Boss")
+## Der Boss des Dungeons (optional); nötig für die Endbedingung `BossKilledEndCondition`. Der Boss
+## selbst folgt in einem eigenen PRD, hier ist nur der Anschluss.
+@export var boss: DungeonBossDef
+
 @export_group("Modifikatoren")
 ## IDs der Modifikatoren, die in diesem Dungeon gelten (`DungeonContent.modifiers`). Beispiel:
 ## ["swarm"].
@@ -139,9 +144,20 @@ func validate() -> Array[String]:
 			problems.append("unlock_requirement: %s" % requirement_problem)
 		if unlock_requirement.dungeon_id == id:
 			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
+	problems.append_array(_find_boss_problems())
 	problems.append_array(_find_tier_problems())
 	problems.append_array(_find_wave_problems())
 	problems.append_array(_find_override_problems())
+	return problems
+
+
+func _find_boss_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if boss != null:
+		for boss_problem in boss.validate():
+			problems.append("boss: %s" % boss_problem)
+	if end_condition is BossKilledEndCondition and boss == null:
+		problems.append("end_condition: Die Endbedingung Boss besiegt braucht einen boss.")
 	return problems
 
 

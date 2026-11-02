@@ -113,10 +113,10 @@ func get_loot() -> Dictionary[String, int]:
 
 ## Prüft die Endbedingung (`checkEndCondition`): Ist sie erfüllt, ist der Lauf geschafft. Nur ein
 ## laufender Lauf kann so enden; gibt zurück, ob er jetzt geendet hat.
-func check_end(alive_enemy_count: int) -> bool:
+func check_end(alive_enemy_count: int, boss_killed: bool = false) -> bool:
 	if not is_running():
 		return false
-	if not _dungeon.end_condition.is_met(get_elapsed_seconds(), alive_enemy_count):
+	if not _dungeon.end_condition.is_met(get_elapsed_seconds(), alive_enemy_count, boss_killed):
 		return false
 	_end(Ending.COMPLETED)
 	return true

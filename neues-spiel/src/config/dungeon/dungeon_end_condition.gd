@@ -7,8 +7,10 @@ extends Resource
 ## Der Tod der Figur beendet jeden Lauf, das entscheidet der Lauf selbst.
 
 ## Ist die Bedingung erfüllt? `elapsed_seconds` ist die Laufzeit, `alive_enemy_count` die Zahl der
-## lebenden Gegner (jeweils des Lauf-Zustands, die Config liest nichts selbst).
-@abstract func is_met(elapsed_seconds: float, alive_enemy_count: int) -> bool
+## lebenden Gegner und `boss_killed`, ob der Boss des Dungeons besiegt ist (jeweils des
+## Lauf-Zustands, die Config liest nichts selbst).
+@abstract
+func is_met(elapsed_seconds: float, alive_enemy_count: int, boss_killed: bool = false) -> bool
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 @abstract func validate() -> Array[String]

@@ -119,3 +119,111 @@ func test_the_input_positions_stay_unchanged() -> void:
 	)
 
 	assert_eq(positions, PackedVector2Array([Vector2(100.0, 0.0), Vector2(130.0, 0.0)]))
+
+
+# Raster statt aller Paare (Performance-Pass, PRD_Dungeon_Skalierung 15): Das Ergebnis ist
+# dasselbe wie bei der Prüfung aller Paare nacheinander (die Rechnung der Referenz).
+
+
+## Die Prüfung aller Paare nacheinander, wie `separate` sie vor dem Raster machte.
+func _separate_all_pairs(
+	positions: PackedVector2Array,
+	radii: PackedFloat32Array,
+	fixed_flags: PackedByteArray,
+	rng: RandomNumberGenerator
+) -> PackedVector2Array:
+	var moved := positions.duplicate()
+	for first in moved.size():
+		for second in range(first + 1, moved.size()):
+			var offset := moved[second] - moved[first]
+			var min_distance := radii[first] + radii[second]
+			var distance_squared := offset.length_squared()
+			if distance_squared >= min_distance * min_distance:
+				continue
+			var is_first_fixed := fixed_flags[first] == 1
+			var is_second_fixed := fixed_flags[second] == 1
+			if is_first_fixed and is_second_fixed:
+				continue
+			var distance := sqrt(distance_squared)
+			var normal := (
+				EnemySeparation._random_normal(rng) if distance == 0.0 else offset / distance
+			)
+			var overlap := min_distance - distance
+			if is_first_fixed:
+				moved[second] += normal * overlap
+			elif is_second_fixed:
+				moved[first] -= normal * overlap
+			else:
+				moved[first] -= normal * (overlap / 2.0)
+				moved[second] += normal * (overlap / 2.0)
+	return moved
+
+
+func _random_scene(count: int, area: Vector2, seed_value: int) -> Array:
+	var scene_rng := RandomNumberGenerator.new()
+	scene_rng.seed = seed_value
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	var fixed_flags := PackedByteArray()
+	for _index in count:
+		positions.append(Vector2(scene_rng.randf() * area.x, scene_rng.randf() * area.y))
+		radii.append(scene_rng.randf_range(8.0, 30.0))
+		fixed_flags.append(1 if scene_rng.randf() < 0.05 else 0)
+	return [positions, radii, fixed_flags]
+
+
+func test_the_grid_gives_exactly_the_result_of_checking_all_pairs_in_dense_scenes() -> void:
+	for seed_value in 8:
+		var scene := _random_scene(300, Vector2(500.0, 400.0), seed_value)
+		var rng_all := RandomNumberGenerator.new()
+		rng_all.seed = 7
+		var rng_grid := RandomNumberGenerator.new()
+		rng_grid.seed = 7
+
+		var expected := _separate_all_pairs(scene[0], scene[1], scene[2], rng_all)
+		var actual := EnemySeparation.separate(scene[0], scene[1], scene[2], rng_grid)
+
+		assert_eq(actual, expected, "Szene %d" % seed_value)
+
+
+func test_the_grid_gives_the_same_result_in_a_sparse_scene_and_with_enemies_on_one_point() -> void:
+	var sparse := _random_scene(200, Vector2(3000.0, 1688.0), 3)
+	assert_eq(
+		EnemySeparation.separate(sparse[0], sparse[1], sparse[2], DirectorFixture.seeded(1)),
+		_separate_all_pairs(sparse[0], sparse[1], sparse[2], DirectorFixture.seeded(1))
+	)
+
+	var pile_positions := PackedVector2Array()
+	var pile_radii := PackedFloat32Array()
+	var pile_flags := PackedByteArray()
+	for _index in 20:
+		pile_positions.append(Vector2(100.0, 100.0))
+		pile_radii.append(20.0)
+		pile_flags.append(0)
+	assert_eq(
+		EnemySeparation.separate(pile_positions, pile_radii, pile_flags, DirectorFixture.seeded(5)),
+		_separate_all_pairs(pile_positions, pile_radii, pile_flags, DirectorFixture.seeded(5)),
+		"auch die Zufallsrichtung wird in derselben Reihenfolge gewürfelt"
+	)
+
+
+func test_empty_single_and_zero_radius_scenes_stay_as_they_are() -> void:
+	var rng := DirectorFixture.seeded(1)
+	assert_eq(
+		EnemySeparation.separate(
+			PackedVector2Array(), PackedFloat32Array(), PackedByteArray(), rng
+		),
+		PackedVector2Array()
+	)
+	var single := PackedVector2Array([Vector2(5.0, 5.0)])
+	assert_eq(
+		EnemySeparation.separate(single, PackedFloat32Array([10.0]), PackedByteArray([0]), rng),
+		single
+	)
+	var points := PackedVector2Array([Vector2(1.0, 1.0), Vector2(1.0, 1.0)])
+	assert_eq(
+		EnemySeparation.separate(
+			points, PackedFloat32Array([0.0, 0.0]), PackedByteArray([0, 0]), rng
+		),
+		points
+	)

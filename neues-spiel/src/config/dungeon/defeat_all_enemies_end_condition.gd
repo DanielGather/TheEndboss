@@ -9,7 +9,7 @@ extends DungeonEndCondition
 @export var last_wave_ends_at_sec: float = 0.0
 
 
-func is_met(elapsed_seconds: float, alive_enemy_count: int) -> bool:
+func is_met(elapsed_seconds: float, alive_enemy_count: int, _boss_killed: bool = false) -> bool:
 	return elapsed_seconds >= last_wave_ends_at_sec and alive_enemy_count == 0
 
 

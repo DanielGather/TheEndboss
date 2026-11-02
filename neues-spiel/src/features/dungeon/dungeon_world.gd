@@ -40,6 +40,8 @@ extends FullscreenFeature
 ## `debug_toggle` zeigt die Hitboxen, nur im Debug-Build; die Dev-Schalter (`DungeonDevConfig`)
 ## wirken nur dort, die Start-EXP mit dem Beginn des Laufs.
 
+## Es ist Zeit für den Boss des Dungeons (nur der Anschluss, der Boss folgt in einem eigenen PRD).
+signal boss_spawn_requested(boss: DungeonBossDef)
 ## Der Lauf hat begonnen ("Dungeon betreten" oder ein Neustart).
 signal run_started
 ## Das Leben der Figur hat sich geändert (Schaden, Regeneration, Lebensraub).
@@ -69,6 +71,9 @@ static var restart_tier: int = 0
 ## Ist das ein Debug-Build? Bestimmt Hitbox-Debug und Dev-Schalter. Ein Test setzt es vor dem
 ## Einhängen.
 var is_debug_build: bool = OS.is_debug_build()
+## Der Anschluss für den Boss des Dungeons: Das Boss-Framework meldet über `report_killed`, dass er
+## besiegt ist. Wird beim Einstellen des Laufs neu angelegt.
+var boss_hook: BossHook = null
 ## Ersetzt die Dungeon-Inhalte des Spiels (leer: `GameState.game_content.dungeon`). Ein Test setzt
 ## sie vor dem Einhängen.
 var content_override: DungeonContent = null
@@ -395,6 +400,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_run.advance_time(delta_ms)
 	_update_wave()
 	_update_overtime()
+	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_regenerate(delta_ms)
 	_spawn_enemies(delta_ms)
@@ -411,7 +417,7 @@ func _run_running_frame(delta_ms: float) -> void:
 		_apply_hits(_fireball.advance(delta_ms, targets, _config.world_size))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_collect_loot(delta_ms)
-		_run.check_end(_horde.get_alive_count())
+		_run.check_end(_horde.get_alive_count(), boss_hook.is_killed())
 	_update_views()
 
 
@@ -456,6 +462,12 @@ func _update_wave() -> void:
 		_hud.show_banner(wave_label)
 
 
+## Meldet den Boss einmal, wenn seine Zeit gekommen ist.
+func _update_boss() -> void:
+	if boss_hook.claim_if_due(_run.get_elapsed_seconds()):
+		boss_spawn_requested.emit(_dungeon.boss)
+
+
 ## Zeigt den Hinweis der Druckphase einmal, wenn sie beginnt.
 func _update_overtime() -> void:
 	var overtime := _enemy_scaling.get_overtime()
@@ -492,7 +504,7 @@ func _spawn_enemies(delta_ms: float) -> void:
 		for enemy_id in to_spawn:
 			var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
 			_spawn_enemy(enemy_id, spawn_point, EliteRoll.roll_is_elite(elite_chance, _elite_rng))
-	if _director != null:
+	if _director != null and not boss_hook.is_director_paused():
 		_spawn_director_packs(delta_ms)
 
 
@@ -821,6 +833,7 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_director = _build_director(tier)
 	_current_wave = _run.get_wave_number()
 	_is_overtime_announced = false
+	boss_hook = BossHook.create(_dungeon.boss)
 	if _vitals != null:
 		_refresh_stats()
 

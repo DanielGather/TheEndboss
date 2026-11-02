@@ -4,7 +4,7 @@ extends DungeonEndCondition
 ## Hat keine Werte.
 
 
-func is_met(_elapsed_seconds: float, _alive_enemy_count: int) -> bool:
+func is_met(_elapsed_seconds: float, _alive_enemy_count: int, _boss_killed: bool = false) -> bool:
 	return false
 
 
