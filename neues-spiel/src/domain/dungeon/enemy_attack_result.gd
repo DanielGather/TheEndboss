@@ -7,6 +7,8 @@ extends RefCounted
 var damage: float
 ## Der in diesem Schritt abgeschossene Pfeil, oder `null`, wenn keiner entstand.
 var arrow: EnemyArrow
+## Die Heilungsreduktion, die dieser Angriff auslöst (Treffer des Strahls), oder `null`.
+var debuff: HealingReductionDef = null
 
 
 static func create(damage_to_player: float, new_arrow: EnemyArrow = null) -> EnemyAttackResult:

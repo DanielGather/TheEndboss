@@ -7,6 +7,8 @@ extends RefCounted
 var damage_to_player: float
 ## Die zu Beginn des Schritts entfernten, gestorbenen Gegner.
 var deaths: Array[EnemyDeath]
+## Die Heilungsreduktionen, die Angriffe in diesem Schritt ausgelöst haben (je Treffer eine).
+var debuffs: Array[HealingReductionDef] = []
 
 
 static func create(damage: float, dead_enemies: Array[EnemyDeath]) -> HordeStep:

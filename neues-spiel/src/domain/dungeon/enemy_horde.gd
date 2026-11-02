@@ -124,15 +124,20 @@ func update(
 		_separate(config.world_size, rng)
 
 	var damage := 0.0
+	var debuffs: Array[HealingReductionDef] = []
 	for enemy in _enemies:
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
 		damage += attack_result.damage
+		if attack_result.debuff != null:
+			debuffs.append(attack_result.debuff)
 		if attack_result.arrow != null:
 			add_arrow(attack_result.arrow)
 	damage += _advance_arrows(delta_ms, player_hitbox, config)
 	damage += _advance_explosions(delta_ms, player_hitbox)
 	_advance_corpses(delta_ms)
-	return HordeStep.create(damage, deaths)
+	var step := HordeStep.create(damage, deaths)
+	step.debuffs = debuffs
+	return step
 
 
 func _take_id() -> int:

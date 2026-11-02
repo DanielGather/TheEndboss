@@ -29,6 +29,14 @@ func take_heal_for_hit(
 	return result.heal
 
 
+## Gibt Budget zurück, das nicht verheilt wurde (Heilungsreduktion, volles Leben): Das Budget sinkt
+## nur um die tatsächliche Heilung. Höchstens bis zum Vorrat von einer Sekunde.
+func give_back(amount: float, max_hp: float, rules: LifestealRules) -> void:
+	if _budget == INF or amount <= 0.0:
+		return
+	_budget = minf(max_hp * rules.max_heal_per_sec_ratio, _budget + amount)
+
+
 ## Was gerade im Budget ist (für die Anzeige im Dev-Panel); vor dem ersten `refill` 0.
 func get_budget() -> float:
 	return 0.0 if _budget == INF else _budget

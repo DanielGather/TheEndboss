@@ -15,6 +15,7 @@ extends Node2D
 
 var _hit_position: Vector2 = Vector2.ZERO
 var _amount: float = 0.0
+var _text: String = ""
 var _kind: DamageNumberKind.Kind = DamageNumberKind.Kind.BOSS_NORMAL
 ## Wie weit über `_hit_position` die Zahl beginnt: im Boss-Kampf der Startpunkt der Config, im
 ## Dungeon 0 (der Aufrufer gibt die Stelle genau an).
@@ -43,9 +44,17 @@ func show_number(number_position: Vector2, amount: float, kind: DamageNumberKind
 	_spawn_offset_y_px = 0.0
 
 
+## Ein kurzer Text statt einer Zahl (Hinweis über der Figur). Vor dem Einhängen aufrufen.
+func show_text(text_position: Vector2, text: String, kind: DamageNumberKind.Kind) -> void:
+	show_number(text_position, 0.0, kind)
+	_text = text
+
+
 func _ready() -> void:
 	_style = config.get_style(_kind)
-	_label.text = Stats.format_stat_value(Stats.StatFormat.NUMBER, _amount)
+	_label.text = (
+		_text if not _text.is_empty() else Stats.format_stat_value(Stats.StatFormat.NUMBER, _amount)
+	)
 	_label.add_theme_color_override(&"font_color", _style.color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)
 	_label.add_theme_color_override(&"font_outline_color", config.outline_color)

@@ -16,6 +16,7 @@ var _banner_serial: int = 0
 
 @onready var _hp_bar: LabeledProgressBar = %HpBar
 @onready var _xp_bar: LabeledProgressBar = %XpBar
+@onready var _debuff_indicator: DebuffIndicator = %DebuffIndicator
 @onready var _banner_label: Label = %BannerLabel
 @onready var _tier_label: Label = %TierLabel
 @onready var _time_label: Label = %TimeLabel
@@ -31,6 +32,17 @@ func show_hp(hp: float, max_hp: float) -> void:
 	_hp_bar.show_progress(
 		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
 	)
+
+
+## Zeigt die Heilungsreduktion neben dem Lebensbalken (Zeichen, ablaufender Ring, Stärke) und gibt
+## dem Lebensbalken einen Rand in ihrer Farbe; `null` blendet beides aus.
+func show_debuff(debuff: ActiveDebuff) -> void:
+	if debuff == null:
+		_debuff_indicator.hide_debuff()
+		_hp_bar.clear_border()
+		return
+	_debuff_indicator.show_debuff(debuff)
+	_hp_bar.show_border(debuff.def.tint_color, ui_config.debuff_hp_border_px)
 
 
 ## Zeigt einen Hinweis (Welle, Druckphase) für `banner_duration_ms`; ein neuer ersetzt den alten.

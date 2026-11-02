@@ -28,6 +28,11 @@ extends EnemyDef
 ## Strahl (`laser_cooldown_ms`). Referenzwert (laserHitIntervalMs): 400.
 @export var laser_hit_interval_ms: float = 0.0
 
+@export_group("Wirkung auf die Figur")
+## Die Heilungsreduktion, die jeder Schadenstreffer des Strahls auslöst (Geisterbrand). Leer =
+## keine.
+@export var on_hit_debuff: HealingReductionDef = null
+
 @export_group("Sprites")
 ## Die Sprites (Schweben, Cast, Tod, Strahl).
 @export var sprite: MageSpriteDef

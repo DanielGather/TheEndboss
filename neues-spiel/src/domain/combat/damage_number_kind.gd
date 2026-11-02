@@ -20,6 +20,10 @@ enum Kind {
 	PLAYER_HIT,
 	## Heilung der Figur durch Lebensraub im Dungeon (`heal`).
 	HEAL,
+	## Eine Heilung, die eine Heilungsreduktion gemindert hat (gedämpfte Farbe).
+	HEAL_REDUCED,
+	## Ein kurzer Hinweis über der Figur ("Geisterbrand: Heilung -50 %").
+	HINT,
 }
 
 

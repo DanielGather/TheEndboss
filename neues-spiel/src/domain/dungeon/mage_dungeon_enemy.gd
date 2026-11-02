@@ -44,7 +44,10 @@ func attack(delta_ms: float, player_hitbox: CircleHitbox) -> EnemyAttackResult:
 	var damage := _laser.advance(delta_ms, position, player_hitbox)
 	if _laser.get_cast_stage() != MageLaser.CastStage.NONE:
 		facing = _resolve_facing(player_hitbox.center.x - position.x)
-	return EnemyAttackResult.create(damage)
+	var result := EnemyAttackResult.create(damage)
+	if damage > 0.0:
+		result.debuff = _enemy_def.on_hit_debuff
+	return result
 
 
 func get_frame_index() -> int:

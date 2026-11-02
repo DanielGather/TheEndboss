@@ -24,6 +24,9 @@ var max_hp: float
 ## Das aktuelle Leben, 0 bis `max_hp`.
 var hp: float
 
+## Die aktiven Heilungsreduktionen (Geisterbrand); jede Heilung außer einer Belohnung fragt sie.
+var debuffs: PlayerDebuffs = PlayerDebuffs.new()
+
 var _invulnerability_remaining_ms: float = 0.0
 
 
@@ -62,10 +65,13 @@ func set_max_hp(new_max_hp: float) -> void:
 ## Regeneration, Lebensraub und Upgrades rufen sie auf, keine Heilung erhöht `hp` selbst. Heilt
 ## höchstens bis `max_hp` und nie eine tote Figur. Gibt die tatsächliche Heilung zurück.
 ## `source` benennt die Quelle (`SOURCE_*`) für Statistik und Fehlersuche.
-func heal(amount: float, _source: StringName) -> float:
+func heal(amount: float, source: StringName) -> float:
 	if amount <= 0.0 or hp <= 0.0:
 		return 0.0
-	var healed := minf(amount, max_hp - hp)
+	var reduced_amount := amount
+	if source != SOURCE_REWARD:
+		reduced_amount = HealingCalc.apply(amount, debuffs.get_active_reductions())
+	var healed := minf(reduced_amount, max_hp - hp)
 	hp += healed
 	return healed
 
@@ -94,6 +100,7 @@ func apply_lifesteal(damage_dealt: float, lifesteal: float) -> void:
 ## Heilung im Sinne von `heal`: Heilungsreduktion gilt dafür nicht.
 func revive(hp_ratio: float) -> void:
 	hp = max_hp * clampf(hp_ratio, 0.0, 1.0)
+	debuffs.clear()
 
 
 ## Macht die Figur für `duration_ms` Millisekunden unverwundbar. Ein Fenster, das noch länger
@@ -115,6 +122,7 @@ func get_invulnerability_remaining_ms() -> float:
 ## Lässt Zeit vergehen (das gedeckelte Delta des Frames in Millisekunden).
 func tick(delta_ms: float) -> void:
 	_invulnerability_remaining_ms = maxf(0.0, _invulnerability_remaining_ms - delta_ms)
+	debuffs.tick(delta_ms)
 
 
 ## Flackert die Figur gerade aus (`isBlinkedOut` in `updateInvulnerability`)? Während der

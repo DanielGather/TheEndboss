@@ -183,6 +183,16 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 ## Tooltip eines Eintrags; Platzhalter `{name}`, `{stack}` (Stufe) und `{strength}` (Wirkung).
 @export var upgrade_bar_tooltip_format: String = "{name} · Stufe {stack}\n{strength}"
 
+@export_group("Heilungsreduktion")
+## Anzeige der Stärke neben dem Zeichen; Platzhalter `{percent}`.
+@export var debuff_reduction_format: String = "−{percent} %"
+## Kantenlänge des Kreises neben dem Lebensbalken in Pixeln der Basisauflösung.
+@export var debuff_indicator_size_px: int = 40
+## Breite des ablaufenden Rings in Pixeln.
+@export var debuff_ring_width_px: float = 4.0
+## Breite des Rands um den Lebensbalken, solange es wirkt, in Pixeln (0 = kein Rand).
+@export var debuff_hp_border_px: int = 2
+
 @export_group("Endlos")
 ## Überschrift der Frage am Ende einer geschafften Stufe.
 @export var endless_offer_title: String = "Geschafft!"
@@ -363,6 +373,7 @@ func validate() -> Array[String]:
 		"stage_new_text": PackedStringArray(),
 		"stage_format": PackedStringArray(["current", "next"]),
 		"upgrade_bar_tooltip_format": PackedStringArray(["name", "stack", "strength"]),
+		"debuff_reduction_format": PackedStringArray(["percent"]),
 		"picks_remaining_format": PackedStringArray(["remaining", "max"]),
 		"picks_last_text": PackedStringArray(),
 		"picks_unlimited_text": PackedStringArray(),
@@ -417,7 +428,12 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("shimmer_period_ms", shimmer_period_ms)
 	)
-	for size_name: String in ["upgrade_bar_icon_size_px", "upgrade_bar_border_px"]:
+	problems.append_array(
+		ConfigChecks.find_positive_problems("debuff_ring_width_px", debuff_ring_width_px)
+	)
+	for size_name: String in [
+		"upgrade_bar_icon_size_px", "upgrade_bar_border_px", "debuff_indicator_size_px"
+	]:
 		if int(get(size_name)) <= 0:
 			problems.append(
 				"%s muss größer als 0 sein (ist %d)." % [size_name, int(get(size_name))]

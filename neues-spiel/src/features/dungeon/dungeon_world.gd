@@ -435,12 +435,15 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_vitals.tick(delta_ms)
+	_show_debuff()
 	_behaviors.advance_views(delta_ms)
 	_regenerate(delta_ms)
 	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.lifesteal_rules)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
+	for debuff in step.debuffs:
+		_afflict(debuff)
 	_run.record_kills(step.deaths.size())
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step.deaths)
@@ -595,6 +598,27 @@ func _damage_player(amount: float) -> void:
 		_player.play_death()
 
 
+## Eine Heilungsreduktion trifft die Figur (Treffer des Strahls); unverwundbar ist sie davor sicher.
+## Beim ersten Treffer eines Laufs erscheint ein kurzer Hinweis über der Figur.
+func _afflict(debuff: HealingReductionDef) -> void:
+	if _vitals.is_invulnerable():
+		return
+	if _vitals.debuffs.apply(debuff):
+		var hint := damage_number_scene.instantiate() as DamageNumber
+		hint.show_text(
+			_player_number_position(), debuff.describe_hint(), DamageNumberKind.Kind.HINT
+		)
+		_damage_numbers.add_child(hint)
+	_show_debuff()
+
+
+## HUD, Farbton der Figur und Rand der Lebensleiste folgen der stärksten aktiven Reduktion.
+func _show_debuff() -> void:
+	var strongest := _vitals.debuffs.get_strongest()
+	_hud.show_debuff(strongest)
+	_player.set_figure_tint(strongest.def.tint_color if strongest != null else Color.WHITE)
+
+
 ## Phönixasche fängt den ersten Tod ab. Gibt zurück, ob die Figur wiederbelebt wurde.
 func _revive_with_phoenix_ash() -> bool:
 	var revive := _behaviors.revive_with_phoenix_ash(
@@ -608,6 +632,7 @@ func _revive_with_phoenix_ash() -> bool:
 		return false
 	_apply_hits(revive.create_hits(_player.position, _horde.get_targets()))
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_show_debuff()
 	return true
 
 
@@ -713,10 +738,16 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 ## Heilung durch `PlayerVitals.heal`.
 func _heal_by_lifesteal(amount: float) -> void:
 	var healed := _vitals.heal(amount, PlayerVitals.SOURCE_LIFESTEAL)
+	_lifesteal_budget.give_back(amount - healed, _vitals.max_hp, _content.lifesteal_rules)
 	if healed <= 0.0:
 		return
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_show_number(_player_number_position(), healed, DamageNumberKind.Kind.HEAL)
+	var kind := (
+		DamageNumberKind.Kind.HEAL_REDUCED
+		if _vitals.debuffs.has_active()
+		else DamageNumberKind.Kind.HEAL
+	)
+	_show_number(_player_number_position(), healed, kind)
 
 
 func _player_number_position() -> Vector2:

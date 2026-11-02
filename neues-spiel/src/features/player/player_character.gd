@@ -148,6 +148,15 @@ func set_figure_alpha(alpha: float) -> void:
 	_sprite.modulate.a = alpha
 
 
+## Der Farbton der Figur (Geisterbrand); Weiß = unverändert. Die Deckkraft bleibt (Blinken).
+func set_figure_tint(tint: Color) -> void:
+	_sprite.modulate = Color(tint.r, tint.g, tint.b, _sprite.modulate.a)
+
+
+func get_figure_tint() -> Color:
+	return Color(_sprite.modulate.r, _sprite.modulate.g, _sprite.modulate.b)
+
+
 func get_figure_alpha() -> float:
 	return _sprite.modulate.a
 
