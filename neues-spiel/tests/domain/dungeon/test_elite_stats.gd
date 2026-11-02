@@ -109,7 +109,7 @@ func test_an_elite_in_a_pack_costs_the_cost_multiplier_times_more() -> void:
 	assert_eq(spawn_plan.groups[0].cost, 4.0)
 
 
-func test_a_unit_stays_normal_when_the_account_cannot_pay_for_the_elite() -> void:
+func test_an_elite_is_bought_on_credit_when_the_account_only_covers_the_normal_price() -> void:
 	var director := DirectorFixture.build_director()
 	director.max_spawns_per_tick = 1
 	var elite := ScalingFixture.build_elite()
@@ -119,13 +119,37 @@ func test_a_unit_stays_normal_when_the_account_cannot_pay_for_the_elite() -> voi
 	var entries: Array[EnemyPoolEntry] = [DirectorFixture.build_entry("skeleton_melee", 1.0, 1, 1)]
 	var planner := SpawnPlanner.create(entries, PackedFloat64Array([1.0]), director, elite, 1)
 
-	var spawn_plan := planner.plan(3.0, 0.0, {}, 0, 1000, DirectorFixture.seeded(1))
+	var spawn_plan := planner.plan(1.0, 0.0, {}, 0, 1000, DirectorFixture.seeded(1))
 
-	assert_eq(spawn_plan.groups[0].elite_count, 0)
-	assert_eq(spawn_plan.groups[0].cost, 1.0)
+	assert_eq(spawn_plan.groups[0].elite_count, 1, "mit 1 Credit, obwohl der Elite 4 kostet")
+	assert_eq(spawn_plan.groups[0].cost, 4.0)
+	assert_eq(spawn_plan.spent_credits - 1.0, 3.0, "3 Credits Schulden")
 
 
-func test_no_elite_without_chance_and_the_spent_credits_never_exceed_the_account() -> void:
+func test_after_buying_on_credit_nothing_is_bought_until_the_debt_is_paid() -> void:
+	var director := DirectorFixture.build_director()
+	director.max_spawns_per_tick = 10
+	director.base_credits_per_sec = 1.0
+	director.tick_ms = 1000.0
+	var elite := ScalingFixture.build_elite()
+	elite.base_chance = 1.0
+	elite.max_chance = 1.0
+	elite.cost_multiplier = 4.0
+	var entries: Array[EnemyPoolEntry] = [DirectorFixture.build_entry("skeleton_melee", 1.0, 1, 1)]
+	var director_run := DirectorRun.create(director, elite, entries, PackedFloat64Array([1.0]), 1)
+	var rng := DirectorFixture.seeded(1)
+
+	var counts: Array[int] = []
+	for second in 8:
+		counts.append(
+			director_run.advance(second + 1.0, 1000.0, {}, 0, 1000, rng).get_total_count()
+		)
+
+	# Sekunde 1: 1 Credit, Elite für 4 (Konto -3). Danach 3 Sekunden Pause, dann wieder einer.
+	assert_eq(counts, [1, 0, 0, 0, 1, 0, 0, 0] as Array[int])
+
+
+func test_the_normal_part_of_the_spent_credits_never_exceeds_the_account() -> void:
 	var director := DirectorFixture.build_director()
 	var elite := ScalingFixture.build_elite()
 	elite.base_chance = 0.5
@@ -136,9 +160,11 @@ func test_no_elite_without_chance_and_the_spent_credits_never_exceed_the_account
 	for seed_value in 50:
 		var spawn_plan := planner.plan(9.0, 0.0, {}, 0, 1000, DirectorFixture.seeded(seed_value))
 
-		assert_lte(spawn_plan.spent_credits, 9.0, "Seed %d" % seed_value)
+		var surcharge := 0.0
 		for group in spawn_plan.groups:
 			assert_lte(group.elite_count, group.count)
+			surcharge += group.elite_count * 2.0
+		assert_lte(spawn_plan.spent_credits - surcharge, 9.0, "Seed %d" % seed_value)
 
 
 func test_an_affix_checks_its_values() -> void:

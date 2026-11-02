@@ -86,11 +86,11 @@ func test_the_director_gets_more_credits_in_the_overtime() -> void:
 	director.max_spawns_per_tick = 100000
 	var entries: Array[EnemyPoolEntry] = [DirectorFixture.build_entry("skeleton_melee", 1.0, 1, 1)]
 	var plain := DirectorRun.create(
-		director, ScalingFixture.build_elite(), entries, PackedFloat64Array([1.0]), 1
+		director, DirectorFixture.build_no_elites(), entries, PackedFloat64Array([1.0]), 1
 	)
 	var pressured := DirectorRun.create(
 		director,
-		ScalingFixture.build_elite(),
+		DirectorFixture.build_no_elites(),
 		entries,
 		PackedFloat64Array([1.0]),
 		1,

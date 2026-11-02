@@ -71,9 +71,10 @@ func test_the_pack_size_is_within_the_range_and_limited_by_the_account() -> void
 		assert_eq(group.cost, group.count * 1.0)
 
 
-func test_an_entry_that_cannot_pay_its_smallest_pack_is_not_a_candidate() -> void:
+func test_when_the_chosen_entry_is_too_expensive_the_director_saves_instead_of_buying_cheaper(
+) -> void:
 	var entries: Array[EnemyPoolEntry] = [
-		DirectorFixture.build_entry("mage", 1000.0, 2, 2),
+		DirectorFixture.build_entry("mage", 1000000.0, 2, 2),
 		DirectorFixture.build_entry("skeleton_melee", 1.0),
 	]
 	var planner := DirectorFixture.build_planner(
@@ -82,8 +83,25 @@ func test_an_entry_that_cannot_pay_its_smallest_pack_is_not_a_candidate() -> voi
 
 	var spawn_plan := _plan(planner, 4.0)
 
-	assert_eq(spawn_plan.get_count_of("mage"), 0, "2 mal 5 Credits sind nicht bezahlbar")
-	assert_gt(spawn_plan.get_count_of("skeleton_melee"), 0)
+	assert_eq(
+		spawn_plan.groups.size(), 0, "2 mal 5 Credits sind nicht bezahlbar, also wird gespart"
+	)
+	assert_eq(spawn_plan.spent_credits, 0.0)
+
+
+func test_an_expensive_entry_is_bought_once_the_account_covers_it() -> void:
+	var entries: Array[EnemyPoolEntry] = [
+		DirectorFixture.build_entry("mage", 1000000.0, 2, 2),
+		DirectorFixture.build_entry("skeleton_melee", 1.0),
+	]
+	var director := DirectorFixture.build_director()
+	director.max_spawns_per_tick = 1
+	var planner := DirectorFixture.build_planner(entries, [5.0, 1.0], director)
+
+	var spawn_plan := _plan(planner, 10.0)
+
+	assert_eq(spawn_plan.get_count_of("mage"), 2)
+	assert_eq(spawn_plan.spent_credits, 10.0)
 
 
 func test_availability_by_time_and_tier_is_respected() -> void:

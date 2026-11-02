@@ -14,7 +14,7 @@ func before_each() -> void:
 
 func _create(tier: int = 1) -> DirectorRun:
 	return DirectorRun.create(
-		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1.0]), tier
+		_director, DirectorFixture.build_no_elites(), _entries, PackedFloat64Array([1.0]), tier
 	)
 
 
@@ -86,7 +86,7 @@ func test_the_account_never_exceeds_the_maximum() -> void:
 	_director.max_banked_credits = 5.0
 	_entries = [DirectorFixture.build_entry("expensive")]
 	var director_run := DirectorRun.create(
-		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1000.0]), 1
+		_director, DirectorFixture.build_no_elites(), _entries, PackedFloat64Array([1000.0]), 1
 	)
 
 	for second in 100:
@@ -100,7 +100,7 @@ func test_the_rate_follows_the_tier_and_time_curves() -> void:
 	_director.credits_per_minute = ScalingFixture.build_linear(1.0)
 	_entries = [DirectorFixture.build_entry("expensive")]
 	var director_run := DirectorRun.create(
-		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1000.0]), 3
+		_director, DirectorFixture.build_no_elites(), _entries, PackedFloat64Array([1000.0]), 3
 	)
 
 	# Stufe 3: x3. Minute 1 (60 s): x2. Rate 1 mal 3 mal 2 = 6 Credits/s, ein Takt von 1 s.

@@ -1,27 +1,21 @@
 extends GutTest
 
-# Config-Test nach Regel 8 für den echten Dungeon (`crypt.tres`): Die Wellen und die Endbedingung
-# stammen aus dem bisherigen `dungeon.config.ts` (TheIdle) und sind unverändert aus der
-# `DungeonConfig` hierher gezogen (PRD_Dungeon_Skalierung, Migration in 7.5). Die Ablehnungsfälle
-# stehen in `test_dungeon_def_validation.gd`.
+# Config-Test nach Regel 8 für den echten Dungeon (`crypt.tres`): Director-Pool, Ereignisse und
+# Endbedingung. Die Ablehnungsfälle stehen in `test_dungeon_def_validation.gd`.
 
 const DUNGEON_DIRECTORY: String = "res://src/config/dungeon/dungeons"
 const CRYPT_PATH: String = "res://src/config/dungeon/dungeons/crypt.tres"
 
-# Die zehn Wellen (je 30 s): Gegner-ID, Anzahl, Intervall in ms. Bewusst anders als die Referenz:
-# Daniel hat sie für mehr Gegner eingestellt (docs/migration/NOTES.md). Anzahl 0 heißt, dass der
-# Eintrag nicht spawnt.
-const EXPECTED_WAVES: Array = [
-	[["skeleton_melee", 75, 200.0], ["goblin_ranged", 0, 3000.0], ["cultist_mage", 0, 2000.0]],
-	[["skeleton_melee", 125, 300.0], ["goblin_ranged", 0, 3000.0]],
-	[["goblin_ranged", 10, 2500.0], ["skeleton_melee", 75, 300.0]],
-	[["cultist_mage", 3, 6000.0], ["skeleton_melee", 75, 400.0]],
-	[["goblin_ranged", 10, 2200.0], ["cultist_mage", 3, 6000.0], ["skeleton_melee", 100, 250.0]],
-	[["skeleton_melee", 80, 300.0], ["goblin_ranged", 8, 1000.0]],
-	[["cultist_mage", 5, 4500.0], ["goblin_ranged", 8, 2200.0]],
-	[["skeleton_melee", 75, 300.0], ["cultist_mage", 3, 3000.0]],
-	[["goblin_ranged", 12, 2000.0], ["cultist_mage", 5, 4500.0], ["skeleton_melee", 45, 800.0]],
-	[["skeleton_melee", 350, 100.0], ["goblin_ranged", 5, 500.0], ["cultist_mage", 10, 1000.0]],
+# Die Ereignisse der Krypta (feste Wellen zusätzlich zum Director): Startzeit in Sekunden, dann je
+# Eintrag Gegner-ID, Anzahl, Intervall in ms. Die Krypta läuft als `HYBRID`; die Mengen der Gegner
+# kommen sonst vom Director aus dem Pool (docs/migration/NOTES.md).
+const EXPECTED_EVENTS: Array = [
+	[0.0, [["skeleton_melee", 15, 200.0]]],
+	[60.0, [["skeleton_melee", 60, 150.0]]],
+	[120.0, [["skeleton_melee", 100, 100.0]]],
+	[180.0, [["cultist_mage", 3, 4000.0]]],
+	[240.0, [["goblin_ranged", 8, 1500.0], ["skeleton_melee", 60, 300.0]]],
+	[270.0, [["skeleton_melee", 200, 100.0], ["cultist_mage", 5, 2000.0]]],
 ]
 
 var _dungeon: DungeonDef
@@ -46,37 +40,46 @@ func test_the_crypt_is_the_migrated_dungeon_with_unlimited_tiers() -> void:
 	assert_eq(_dungeon.max_tier, 0, "0 = unbegrenzt")
 
 
-func test_there_are_ten_waves_of_thirty_seconds_in_a_row() -> void:
-	assert_eq(_dungeon.scripted_waves.size(), 10)
-	for wave_index in _dungeon.scripted_waves.size():
-		assert_eq(
-			_dungeon.scripted_waves[wave_index].start_at_sec,
-			30.0 * wave_index,
-			"Welle %d" % wave_index
-		)
-		assert_eq(
-			_dungeon.scripted_waves[wave_index].end_at_sec,
-			30.0 * (wave_index + 1),
-			"Welle %d" % wave_index
-		)
+func test_the_crypt_runs_the_director_with_events_on_top() -> void:
+	assert_eq(_dungeon.spawn_mode, DungeonDef.SpawnMode.HYBRID)
+	assert_true(_dungeon.uses_director())
+	assert_true(_dungeon.uses_scripted_waves())
 
 
-func test_every_wave_spawns_the_enemies_counts_and_intervals_of_the_reference() -> void:
-	for wave_index in EXPECTED_WAVES.size():
-		var expected_entries: Array = EXPECTED_WAVES[wave_index]
-		var wave := _dungeon.scripted_waves[wave_index]
-		assert_eq(wave.spawns.size(), expected_entries.size(), "Welle %d" % wave_index)
+func test_the_events_are_the_waves_with_their_enemies_counts_and_intervals() -> void:
+	assert_eq(_dungeon.scripted_waves.size(), EXPECTED_EVENTS.size())
+	for event_index in EXPECTED_EVENTS.size():
+		var expected_event: Array = EXPECTED_EVENTS[event_index]
+		var expected_entries: Array = expected_event[1]
+		var wave := _dungeon.scripted_waves[event_index]
+		assert_eq(wave.start_at_sec, expected_event[0], "Ereignis %d" % event_index)
+		assert_eq(wave.spawns.size(), expected_entries.size(), "Ereignis %d" % event_index)
 		for entry_index in expected_entries.size():
 			var expected_entry: Array = expected_entries[entry_index]
-			var entry := wave.spawns[entry_index]
-			var label := "Welle %d, Eintrag %d" % [wave_index, entry_index]
-			assert_eq(entry.enemy_id, expected_entry[0], label)
-			assert_eq(entry.count, expected_entry[1], label)
-			assert_eq(entry.interval_ms, expected_entry[2], label)
-			assert_false(entry.has_alive_limit(), label)
+			var label := "Ereignis %d, Eintrag %d" % [event_index, entry_index]
+			assert_eq(wave.spawns[entry_index].enemy_id, expected_entry[0], label)
+			assert_eq(wave.spawns[entry_index].count, expected_entry[1], label)
+			assert_eq(wave.spawns[entry_index].interval_ms, expected_entry[2], label)
 
 
-func test_the_run_ends_when_the_last_wave_has_ended_and_no_enemy_is_left() -> void:
-	# endCondition: defeatAllEnemies, lastWaveEndsAtSec = MAX_WAVES * WAVE_DURATION_SEC = 300.
-	assert_true(_dungeon.end_condition is DefeatAllEnemiesEndCondition)
-	assert_eq((_dungeon.end_condition as DefeatAllEnemiesEndCondition).last_wave_ends_at_sec, 300.0)
+func test_the_pool_has_the_three_enemies_with_their_availability_and_limits() -> void:
+	var pool := _dungeon.enemy_pool
+
+	assert_eq(pool.size(), 3)
+	assert_eq(
+		[pool[0].enemy_id, pool[0].weight, pool[0].pack_min, pool[0].pack_max],
+		["skeleton_melee", 10.0, 2, 5]
+	)
+	assert_eq(
+		[pool[1].enemy_id, pool[1].available_from_sec, pool[1].max_alive],
+		["goblin_ranged", 30.0, 8]
+	)
+	assert_eq(
+		[pool[2].enemy_id, pool[2].available_from_sec, pool[2].max_alive], ["cultist_mage", 90.0, 3]
+	)
+	assert_not_null(pool[2].weight_per_minute, "Magier werden mit der Zeit häufiger")
+
+
+func test_the_run_ends_after_300_seconds_because_the_director_never_stops_spawning() -> void:
+	assert_true(_dungeon.end_condition is SurvivalTimerEndCondition)
+	assert_eq((_dungeon.end_condition as SurvivalTimerEndCondition).duration_sec, 300.0)

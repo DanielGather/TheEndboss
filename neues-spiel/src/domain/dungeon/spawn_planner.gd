@@ -1,11 +1,11 @@
 class_name SpawnPlanner
 extends RefCounted
-## Die Auswahllogik des Directors (`planSpawns` in PRD_Dungeon_Skalierung 7.3, Schritte a bis d und
-## g; der Elite-Wurf e kommt mit PRD-Schritt 9): Aus den Einträgen des Pools, die jetzt verfügbar
-## sind, wird nach Gewicht ein Eintrag gewählt, eine Packgröße gewürfelt und gekauft, bis kein
-## Eintrag mehr passt oder `max_spawns_per_tick` erreicht ist. Rein (Regel 5): Zufall kommt als
-## Parameter, gleicher Seed und gleicher Zustand geben denselben Plan. Die Würfe geschehen immer in
-## der Reihenfolge Eintrag, Packgröße, Seite, Ort.
+## Die Auswahllogik des Directors (`planSpawns` in PRD_Dungeon_Skalierung 7.3, Schritte a bis e und
+## g): Aus den Einträgen des Pools, die jetzt verfügbar sind, wird nach Gewicht ein Eintrag gewählt,
+## eine Packgröße gewürfelt und gekauft, bis das Konto für den Gewählten nicht reicht oder
+## `max_spawns_per_tick` erreicht ist. Rein (Regel 5): Zufall kommt als Parameter, gleicher Seed und
+## gleicher Zustand geben denselben Plan. Die Würfe geschehen immer in der Reihenfolge Eintrag,
+## Packgröße, Seite, Ort.
 
 var _entries: Array[EnemyPoolEntry] = []
 var _entry_costs: PackedFloat64Array = PackedFloat64Array()
@@ -56,10 +56,15 @@ func plan(
 	for _purchase in _director.max_spawns_per_tick:
 		if alive_total >= max_total_alive:
 			break
-		var candidates := _find_candidates(remaining_credits, elapsed_seconds, alive)
+		var candidates := _find_candidates(elapsed_seconds, alive)
 		if candidates.is_empty():
 			break
 		var entry_index := _pick_by_weight(candidates, minutes, rng)
+		# Ist der Gewählte noch zu teuer, spart der Director (die Credits bleiben im Konto), statt
+		# etwas Billigeres zu nehmen: Sonst käme ein teurer Gegner nie vor, weil das Konto immer
+		# gleich für Billiges ausgegeben würde. Die Wahl wird im nächsten Takt neu gewürfelt.
+		if _entry_costs[entry_index] * _entries[entry_index].pack_min > remaining_credits:
+			break
 		var group := _buy_pack(
 			entry_index, remaining_credits, alive, max_total_alive - alive_total, minutes, rng
 		)
@@ -70,19 +75,15 @@ func plan(
 	return spawn_plan
 
 
-## Die Indizes der Einträge, die jetzt gekauft werden dürfen: verfügbar, unter `max_alive` und für
-## mindestens ein kleinstes Pack bezahlbar.
-func _find_candidates(
-	credits: float, elapsed_seconds: float, alive: Dictionary[String, int]
-) -> Array[int]:
+## Die Indizes der Einträge, aus denen jetzt gewählt wird: verfügbar und unter `max_alive`. Ob der
+## gewählte bezahlbar ist, entscheidet der Einkauf (er spart dann, siehe `plan`).
+func _find_candidates(elapsed_seconds: float, alive: Dictionary[String, int]) -> Array[int]:
 	var candidates: Array[int] = []
 	for entry_index in _entries.size():
 		var entry := _entries[entry_index]
 		if not entry.is_available(elapsed_seconds, _tier):
 			continue
 		if entry.max_alive > 0 and alive.get(entry.enemy_id, 0) >= entry.max_alive:
-			continue
-		if _entry_costs[entry_index] * entry.pack_min > credits:
 			continue
 		candidates.append(entry_index)
 	return candidates
@@ -122,24 +123,23 @@ func _buy_pack(
 	var sides := _get_allowed_sides()
 	var side := sides[rng.randi_range(0, sides.size() - 1)]
 	var along_roll := rng.randf()
-	var elite_count := _roll_elite_count(pack_size, unit_cost, credits, minutes, rng)
+	var elite_count := _roll_elite_count(pack_size, minutes, rng)
 	var cost := unit_cost * pack_size + unit_cost * (_elite.cost_multiplier - 1.0) * elite_count
 	return SpawnGroup.create(entry.enemy_id, pack_size, cost, side, along_roll, elite_count)
 
 
 ## Wie viele des Packs Elites sind (PRD 7.3 e): Jedes Exemplar wird gewürfelt; ein Elite kostet
-## `cost_multiplier` mal so viel, reicht das Konto dafür nicht, bleibt es ein normales Exemplar.
-func _roll_elite_count(
-	pack_size: int, unit_cost: float, credits: float, minutes: float, rng: RandomNumberGenerator
-) -> int:
+## `cost_multiplier` mal so viel. Weicht vom PRD ab: Das PRD lässt ein Exemplar normal, wenn das
+## Konto den Aufschlag nicht deckt. Der Director gibt sein Konto aber laufend bis auf einen Rest
+## aus, dann gäbe es nie einen Elite. Deshalb kauft er den Elite auf Kredit: Das Konto darf dadurch
+## ins Minus gehen und füllt sich aus den nächsten Einnahmen, solange kauft er nichts (der Elite
+## kostet also wirklich das Mehrfache).
+func _roll_elite_count(pack_size: int, minutes: float, rng: RandomNumberGenerator) -> int:
 	var chance := EliteRoll.get_chance(_elite, _tier, minutes, _elite_chance_multiplier)
-	var extra_cost := unit_cost * (_elite.cost_multiplier - 1.0)
-	var spare_credits := credits - unit_cost * pack_size
 	var elite_count := 0
 	for _unit in pack_size:
-		if EliteRoll.roll_is_elite(chance, rng) and spare_credits >= extra_cost:
+		if EliteRoll.roll_is_elite(chance, rng):
 			elite_count += 1
-			spare_credits -= extra_cost
 	return elite_count
 
 

@@ -35,8 +35,16 @@ static func build_planner(
 	entries: Array[EnemyPoolEntry], costs: Array[float], director: DirectorConfig, tier: int = 1
 ) -> SpawnPlanner:
 	return SpawnPlanner.create(
-		entries, PackedFloat64Array(costs), director, ScalingFixture.build_elite(), tier
+		entries, PackedFloat64Array(costs), director, build_no_elites(), tier
 	)
+
+
+## Elite-Werte ohne Elites: Tests des Directors, die nichts mit Elites zu tun haben, bekommen so
+## genau die Credits, die sie rechnen (ein Elite kauft auf Kredit und verändert die Zahlen).
+static func build_no_elites() -> EliteConfig:
+	var elite := ScalingFixture.build_elite()
+	elite.enabled = false
+	return elite
 
 
 static func seeded(seed_value: int) -> RandomNumberGenerator:

@@ -1,217 +1,134 @@
 [gd_resource type="Resource" script_class="DungeonDef" format=3]
 
-[ext_resource type="Script" uid="uid://c0u404otdrk5g" path="res://src/config/dungeon/defeat_all_enemies_end_condition.gd" id="1_mqdgl"]
-[ext_resource type="Script" uid="uid://dfjit6ad703ii" path="res://src/config/dungeon/dungeon_wave_def.gd" id="6_m285k"]
-[ext_resource type="Script" uid="uid://chwi0bo7toyr3" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="7_rcepw"]
-[ext_resource type="Script" path="res://src/config/dungeon/dungeon_def.gd" id="9_dungeon"]
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_wave_def.gd" id="1_wave"]
+[ext_resource type="Script" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="2_entry"]
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_def.gd" id="3_dungeon"]
+[ext_resource type="Script" path="res://src/config/dungeon/survival_timer_end_condition.gd" id="4_timer"]
+[ext_resource type="Script" path="res://src/config/dungeon/enemy_pool_entry.gd" id="5_pool"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="6_linear"]
 [ext_resource type="Script" path="res://src/config/dungeon/overrides/enemy_scaling_override.gd" id="10_sov"]
 [ext_resource type="Script" path="res://src/config/dungeon/scaling/enemy_scaling_config.gd" id="11_cfg"]
 [ext_resource type="Script" path="res://src/config/dungeon/scaling/stat_scaling.gd" id="12_stat"]
 [ext_resource type="Script" path="res://src/config/dungeon/scaling/no_scaling_curve.gd" id="13_none"]
 
-[sub_resource type="Resource" id="Resource_vhk0e"]
-script = ExtResource("1_mqdgl")
-last_wave_ends_at_sec = 300.0
+[sub_resource type="Resource" id="end_timer"]
+script = ExtResource("4_timer")
+duration_sec = 300.0
 
-[sub_resource type="Resource" id="Resource_2ddmv"]
-script = ExtResource("7_rcepw")
+[sub_resource type="Resource" id="mage_weight_curve"]
+script = ExtResource("6_linear")
+per_step = 0.3
+
+[sub_resource type="Resource" id="pool_skeleton"]
+script = ExtResource("5_pool")
 enemy_id = "skeleton_melee"
-count = 75
+weight = 10.0
+pack_min = 2
+pack_max = 5
+
+[sub_resource type="Resource" id="pool_archer"]
+script = ExtResource("5_pool")
+enemy_id = "goblin_ranged"
+weight = 3.0
+pack_max = 2
+available_from_sec = 30.0
+max_alive = 8
+
+[sub_resource type="Resource" id="pool_mage"]
+script = ExtResource("5_pool")
+enemy_id = "cultist_mage"
+weight = 1.0
+weight_per_minute = SubResource("mage_weight_curve")
+available_from_sec = 90.0
+max_alive = 3
+
+[sub_resource type="Resource" id="e1_skel"]
+script = ExtResource("2_entry")
+enemy_id = "skeleton_melee"
+count = 15
 interval_ms = 200.0
 
-[sub_resource type="Resource" id="Resource_bo21s"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-interval_ms = 3000.0
-
-[sub_resource type="Resource" id="Resource_e63lw"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-interval_ms = 2000.0
-
-[sub_resource type="Resource" id="Resource_6eox3"]
-script = ExtResource("6_m285k")
+[sub_resource type="Resource" id="event_1"]
+script = ExtResource("1_wave")
+start_at_sec = 0.0
 end_at_sec = 30.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_2ddmv"), SubResource("Resource_bo21s"), SubResource("Resource_e63lw")])
+spawns = Array[ExtResource("2_entry")]([SubResource("e1_skel")])
 
-[sub_resource type="Resource" id="Resource_ls745"]
-script = ExtResource("7_rcepw")
+[sub_resource type="Resource" id="e2_skel"]
+script = ExtResource("2_entry")
 enemy_id = "skeleton_melee"
-count = 125
-interval_ms = 300.0
+count = 60
+interval_ms = 150.0
 
-[sub_resource type="Resource" id="Resource_nmid6"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-interval_ms = 3000.0
-
-[sub_resource type="Resource" id="Resource_ahyqu"]
-script = ExtResource("6_m285k")
-start_at_sec = 30.0
-end_at_sec = 60.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_ls745"), SubResource("Resource_nmid6")])
-
-[sub_resource type="Resource" id="Resource_mxkxg"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 10
-interval_ms = 2500.0
-
-[sub_resource type="Resource" id="Resource_yjq5q"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 75
-interval_ms = 300.0
-
-[sub_resource type="Resource" id="Resource_pr77a"]
-script = ExtResource("6_m285k")
+[sub_resource type="Resource" id="event_2"]
+script = ExtResource("1_wave")
 start_at_sec = 60.0
 end_at_sec = 90.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_mxkxg"), SubResource("Resource_yjq5q")])
+label = "Skelett-Schwarm"
+spawns = Array[ExtResource("2_entry")]([SubResource("e2_skel")])
 
-[sub_resource type="Resource" id="Resource_j52sq"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-count = 3
-interval_ms = 6000.0
-
-[sub_resource type="Resource" id="Resource_7hpec"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 75
-interval_ms = 400.0
-
-[sub_resource type="Resource" id="Resource_d8qxt"]
-script = ExtResource("6_m285k")
-start_at_sec = 90.0
-end_at_sec = 120.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_j52sq"), SubResource("Resource_7hpec")])
-
-[sub_resource type="Resource" id="Resource_r7l0s"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 10
-interval_ms = 2200.0
-
-[sub_resource type="Resource" id="Resource_mof5p"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-count = 3
-interval_ms = 6000.0
-
-[sub_resource type="Resource" id="Resource_610at"]
-script = ExtResource("7_rcepw")
+[sub_resource type="Resource" id="e3_skel"]
+script = ExtResource("2_entry")
 enemy_id = "skeleton_melee"
 count = 100
-interval_ms = 250.0
-
-[sub_resource type="Resource" id="Resource_b2u56"]
-script = ExtResource("6_m285k")
-start_at_sec = 120.0
-end_at_sec = 150.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_r7l0s"), SubResource("Resource_mof5p"), SubResource("Resource_610at")])
-
-[sub_resource type="Resource" id="Resource_d1o4e"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 80
-interval_ms = 300.0
-
-[sub_resource type="Resource" id="Resource_llrci"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 8
-interval_ms = 1000.0
-
-[sub_resource type="Resource" id="Resource_vkx67"]
-script = ExtResource("6_m285k")
-start_at_sec = 150.0
-end_at_sec = 180.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_d1o4e"), SubResource("Resource_llrci")])
-
-[sub_resource type="Resource" id="Resource_vmp5r"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-count = 5
-interval_ms = 4500.0
-
-[sub_resource type="Resource" id="Resource_n1e7y"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 8
-interval_ms = 2200.0
-
-[sub_resource type="Resource" id="Resource_f3ysg"]
-script = ExtResource("6_m285k")
-start_at_sec = 180.0
-end_at_sec = 210.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_vmp5r"), SubResource("Resource_n1e7y")])
-
-[sub_resource type="Resource" id="Resource_0l2ci"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 75
-interval_ms = 300.0
-
-[sub_resource type="Resource" id="Resource_ophkq"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-count = 3
-interval_ms = 3000.0
-
-[sub_resource type="Resource" id="Resource_xxlwj"]
-script = ExtResource("6_m285k")
-start_at_sec = 210.0
-end_at_sec = 240.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_0l2ci"), SubResource("Resource_ophkq")])
-
-[sub_resource type="Resource" id="Resource_s62bw"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 12
-interval_ms = 2000.0
-
-[sub_resource type="Resource" id="Resource_eiel0"]
-script = ExtResource("7_rcepw")
-enemy_id = "cultist_mage"
-count = 5
-interval_ms = 4500.0
-
-[sub_resource type="Resource" id="Resource_6tepe"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 45
-interval_ms = 800.0
-
-[sub_resource type="Resource" id="Resource_8urr4"]
-script = ExtResource("6_m285k")
-start_at_sec = 240.0
-end_at_sec = 270.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_s62bw"), SubResource("Resource_eiel0"), SubResource("Resource_6tepe")])
-
-[sub_resource type="Resource" id="Resource_mg2kb"]
-script = ExtResource("7_rcepw")
-enemy_id = "skeleton_melee"
-count = 350
 interval_ms = 100.0
 
-[sub_resource type="Resource" id="Resource_veopp"]
-script = ExtResource("7_rcepw")
-enemy_id = "goblin_ranged"
-count = 5
-interval_ms = 500.0
+[sub_resource type="Resource" id="event_3"]
+script = ExtResource("1_wave")
+start_at_sec = 120.0
+end_at_sec = 150.0
+label = "Horde!"
+spawns = Array[ExtResource("2_entry")]([SubResource("e3_skel")])
 
-[sub_resource type="Resource" id="Resource_hq72u"]
-script = ExtResource("7_rcepw")
+[sub_resource type="Resource" id="e4_mage"]
+script = ExtResource("2_entry")
 enemy_id = "cultist_mage"
-count = 10
-interval_ms = 1000.0
+count = 3
+interval_ms = 4000.0
 
-[sub_resource type="Resource" id="Resource_2bnd0"]
-script = ExtResource("6_m285k")
+[sub_resource type="Resource" id="event_4"]
+script = ExtResource("1_wave")
+start_at_sec = 180.0
+end_at_sec = 210.0
+label = "Die Kultisten kommen"
+spawns = Array[ExtResource("2_entry")]([SubResource("e4_mage")])
+
+[sub_resource type="Resource" id="e5_archer"]
+script = ExtResource("2_entry")
+enemy_id = "goblin_ranged"
+count = 8
+interval_ms = 1500.0
+
+[sub_resource type="Resource" id="e5_skel"]
+script = ExtResource("2_entry")
+enemy_id = "skeleton_melee"
+count = 60
+interval_ms = 300.0
+
+[sub_resource type="Resource" id="event_5"]
+script = ExtResource("1_wave")
+start_at_sec = 240.0
+end_at_sec = 270.0
+spawns = Array[ExtResource("2_entry")]([SubResource("e5_archer"), SubResource("e5_skel")])
+
+[sub_resource type="Resource" id="e6_skel"]
+script = ExtResource("2_entry")
+enemy_id = "skeleton_melee"
+count = 200
+interval_ms = 100.0
+
+[sub_resource type="Resource" id="e6_mage"]
+script = ExtResource("2_entry")
+enemy_id = "cultist_mage"
+count = 5
+interval_ms = 2000.0
+
+[sub_resource type="Resource" id="event_6"]
+script = ExtResource("1_wave")
 start_at_sec = 270.0
 end_at_sec = 300.0
-spawns = Array[ExtResource("7_rcepw")]([SubResource("Resource_mg2kb"), SubResource("Resource_veopp"), SubResource("Resource_hq72u")])
+label = "Letzte Welle!"
+spawns = Array[ExtResource("2_entry")]([SubResource("e6_skel"), SubResource("e6_mage")])
 
 [sub_resource type="Resource" id="no_time_scaling_curve"]
 script = ExtResource("13_none")
@@ -231,11 +148,14 @@ script = ExtResource("10_sov")
 overridden_fields = PackedStringArray("hp.per_minute", "damage.per_minute", "move_speed.per_minute")
 values = SubResource("crypt_scaling_values")
 
+
 [resource]
-script = ExtResource("9_dungeon")
+script = ExtResource("3_dungeon")
 id = "crypt"
 display_name = "Krypta"
 description = "Skelette ohne Ende. Bleib in Bewegung."
-end_condition = SubResource("Resource_vhk0e")
-scripted_waves = Array[ExtResource("6_m285k")]([SubResource("Resource_6eox3"), SubResource("Resource_ahyqu"), SubResource("Resource_pr77a"), SubResource("Resource_d8qxt"), SubResource("Resource_b2u56"), SubResource("Resource_vkx67"), SubResource("Resource_f3ysg"), SubResource("Resource_xxlwj"), SubResource("Resource_8urr4"), SubResource("Resource_2bnd0")])
+spawn_mode = 2
+end_condition = SubResource("end_timer")
+enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_skeleton"), SubResource("pool_archer"), SubResource("pool_mage")])
+scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2"), SubResource("event_3"), SubResource("event_4"), SubResource("event_5"), SubResource("event_6")])
 scaling = SubResource("crypt_scaling")

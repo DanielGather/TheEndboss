@@ -75,11 +75,11 @@ func test_the_director_buys_more_with_the_swarm_modifier() -> void:
 	director.max_banked_credits = 1000.0
 	var entries: Array[EnemyPoolEntry] = [DirectorFixture.build_entry("skeleton_melee", 1.0, 1, 1)]
 	var normal := DirectorRun.create(
-		director, ScalingFixture.build_elite(), entries, PackedFloat64Array([1.0]), 1
+		director, DirectorFixture.build_no_elites(), entries, PackedFloat64Array([1.0]), 1
 	)
 	var swarm := DirectorRun.create(
 		director,
-		ScalingFixture.build_elite(),
+		DirectorFixture.build_no_elites(),
 		entries,
 		PackedFloat64Array([1.0]),
 		1,
