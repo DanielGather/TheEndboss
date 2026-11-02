@@ -100,6 +100,7 @@ var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
+var _sparks: SparkField = SparkField.new()
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
@@ -123,6 +124,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
+@onready var _spark_view: SparkView = %Sparks
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
@@ -423,7 +425,7 @@ func _run_running_frame(delta_ms: float) -> void:
 		_fire_fireball(delta_ms, targets)
 		_apply_hits(_fireball.advance(delta_ms, targets, _config.world_size))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
-		_collect_loot(delta_ms)
+		_advance_sparks(delta_ms, _collect_loot(delta_ms))
 		_check_end()
 	_update_views()
 
@@ -482,7 +484,7 @@ func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 
 ## Orbs und Items, die die Figur erreicht haben: EXP gutschreiben (vielleicht ein Level-up), Items
 ## in die Beute des Laufs (gebucht wird erst am Ende).
-func _collect_loot(delta_ms: float) -> void:
+func _collect_loot(delta_ms: float) -> int:
 	var collected_xp := _orbs.advance(
 		delta_ms,
 		_player.position,
@@ -492,6 +494,36 @@ func _collect_loot(delta_ms: float) -> void:
 	for collected_drop in _drops.advance(delta_ms, _player.position, _config.item_drop):
 		_run.collect_loot(collected_drop.item_id, collected_drop.quantity)
 	gain_xp(collected_xp)
+	return _orbs.get_last_collected_count()
+
+
+## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner; ihre Treffer
+## wirken wie die des Feuerballs. Der Schaden ist ein Anteil des effektiven Schadens des Feuerballs.
+func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
+	var params := _run_bonuses.spark_souls_params
+	if params == null:
+		return
+	var targets := _horde.get_targets()
+	if collected_orbs > 0:
+		var fireball := _compute_fireball_stats()
+		_sparks.spawn(
+			_player.position,
+			collected_orbs * _run_bonuses.sparks_per_orb,
+			_run_bonuses.spark_pierce,
+			params,
+			targets,
+			FireballCombatStats.create(
+				fireball.damage_per_hit * params.damage_ratio,
+				fireball.crit_chance,
+				fireball.crit_damage,
+				0.0
+			),
+			_rng
+		)
+		_spark_view.flash_at(_player.position)
+	_apply_hits(_sparks.advance(delta_ms, targets, params))
+	_spark_view.show_sparks(_sparks.get_sparks(), params)
+	_spark_view.advance(delta_ms)
 
 
 func _update_wave() -> void:

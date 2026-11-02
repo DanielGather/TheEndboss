@@ -1,0 +1,93 @@
+class_name SparkField
+extends RefCounted
+## Alle Funken eines Laufs ("Funkenseelen", PRD Fähigkeiten-Upgrades 7.1): Jeder eingesammelte
+## EXP-Orb schießt Funken auf die nächsten Gegner. Ein Funke fliegt gerade auf die Stelle seines
+## Ziels zu, trifft jeden Gegner höchstens einmal, durchschlägt so viele weitere, wie die Stufe
+## erlaubt, und vergeht an der Reichweite. Ohne Ziel in Reichweite entsteht kein Funke. Mehr als
+## `max_active_sparks` fliegen nie gleichzeitig. Reine Rechnung mit Kreis-Mathematik (Regel 5/10),
+## der Zufall (Krit) kommt als Parameter. Zustand eines Laufs.
+
+var _sparks: Array[Spark] = []
+
+
+## Schießt `count` Funken von `origin` auf die nächsten Gegner in Reichweite; hat der Funke k-ter
+## Nummer kein eigenes Ziel mehr, nimmt er eines der gefundenen noch einmal. `damage_stats` trägt
+## den Schaden je Funken (schon mit `damage_ratio`) samt Krit-Werten.
+func spawn(
+	origin: Vector2,
+	count: int,
+	pierce: int,
+	params: SparkSoulsParams,
+	enemies: Array[TargetCandidate],
+	damage_stats: FireballCombatStats,
+	rng: RandomNumberGenerator
+) -> void:
+	var targets := _find_nearest_targets(origin, enemies, params.range_px, count)
+	if targets.is_empty():
+		return
+	for spark_index in count:
+		if _sparks.size() >= params.max_active_sparks:
+			return
+		var target := targets[spark_index % targets.size()]
+		var damage_roll := FireballDamage.roll_fireball_damage(damage_stats, rng)
+		_sparks.append(
+			Spark.create(
+				origin, origin.direction_to(target.position), params.range_px, pierce, damage_roll
+			)
+		)
+
+
+## Ein Schritt aller Funken. Gibt die Treffer zurück; vergangene Funken sind danach weg.
+func advance(
+	delta_ms: float, enemies: Array[TargetCandidate], params: SparkSoulsParams
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	var living: Array[Spark] = []
+	for spark in _sparks:
+		var distance := minf(params.speed_px * delta_ms / 1000.0, spark.range_left)
+		spark.move(distance, params.trail_length)
+		if _hit_enemies(spark, enemies, params.hit_radius_px, hits) and spark.pierce_left < 0:
+			continue
+		if spark.range_left > 0.0:
+			living.append(spark)
+	_sparks = living
+	return hits
+
+
+## Die fliegenden Funken (nur lesen).
+func get_sparks() -> Array[Spark]:
+	return _sparks
+
+
+## Wendet die Treffer des Funkens an: jeder Gegner in Reichweite, den er noch nicht traf, nimmt den
+## Schaden und kostet einen Durchschlag. Gibt zurück, ob etwas getroffen wurde.
+func _hit_enemies(
+	spark: Spark, enemies: Array[TargetCandidate], hit_radius: float, hits: Array[AbilityHit]
+) -> bool:
+	var hit_any := false
+	for enemy in enemies:
+		if spark.pierce_left < 0:
+			break
+		if spark.has_hit(enemy.id):
+			continue
+		if spark.position.distance_to(enemy.position) > enemy.radius + hit_radius:
+			continue
+		spark.register_hit(enemy.id)
+		hits.append(AbilityHit.create(enemy.id, spark.damage, spark.is_crit))
+		hit_any = true
+	return hit_any
+
+
+## Die `count` nächsten Gegner in Reichweite, der nächste zuerst.
+func _find_nearest_targets(
+	origin: Vector2, enemies: Array[TargetCandidate], range_px: float, count: int
+) -> Array[TargetCandidate]:
+	var in_range: Array[TargetCandidate] = []
+	for enemy in enemies:
+		if origin.distance_to(enemy.position) <= range_px:
+			in_range.append(enemy)
+	in_range.sort_custom(
+		func(a: TargetCandidate, b: TargetCandidate) -> bool:
+			return origin.distance_squared_to(a.position) < origin.distance_squared_to(b.position)
+	)
+	return in_range.slice(0, count)

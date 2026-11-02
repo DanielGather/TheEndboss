@@ -7,6 +7,7 @@ extends RefCounted
 
 var _orbs: Array[ExpOrb] = []
 var _next_id: int = 1
+var _last_collected_count: int = 0
 
 
 ## Ein Orb mit `xp_reward` EXP am Ort des Todes; ohne EXP keiner.
@@ -33,16 +34,23 @@ func advance(
 	pickup_radius_factor: float = 1.0
 ) -> int:
 	var collected_xp := 0
+	_last_collected_count = 0
 	var remaining: Array[ExpOrb] = []
 	for orb in _orbs:
 		if orb.pickup.advance(
 			delta_ms, player_position, config.pickup_radius_px * pickup_radius_factor, config.motion
 		):
 			collected_xp += orb.xp_reward
+			_last_collected_count += 1
 		else:
 			remaining.append(orb)
 	_orbs = remaining
 	return collected_xp
+
+
+## Wie viele Orbs der letzte Schritt (`advance`) eingesammelt hat (für "Funkenseelen").
+func get_last_collected_count() -> int:
+	return _last_collected_count
 
 
 func get_orbs() -> Array[ExpOrb]:

@@ -31,6 +31,8 @@ extends Resource
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
+## Funkenseelen; Platzhalter `{count}` (Funken je Orb) und `{pierce}` (durchschlagene Gegner).
+@export var spark_souls_format: String = "{count} Funken je EXP-Orb, durchschlagen {pierce} Gegner"
 ## Zusatz bei Regeneration mit Sofortheilung; Platzhalter `{percent}` (Anteil des fehlenden Lebens).
 @export var regen_instant_heal_suffix_format: String = " · heilt {percent} % des fehlenden Lebens"
 ## Sofortheilung (Ersatzkarte); Platzhalter `{percent}` (Anteil des fehlenden Lebens).
@@ -107,6 +109,10 @@ func describe_regen_bonus(amount_per_s: float, instant_heal_fraction: float = 0.
 	return text
 
 
+func describe_spark_souls(sparks_per_orb: int, pierce: int) -> String:
+	return spark_souls_format.format({"count": str(sparks_per_orb), "pierce": str(pierce)})
+
+
 func describe_instant_heal(missing_fraction: float) -> String:
 	return instant_heal_format.format({"percent": format_number(missing_fraction * 100.0)})
 
@@ -155,6 +161,7 @@ func validate() -> Array[String]:
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
 		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
+		"spark_souls_format": PackedStringArray(["count", "pierce"]),
 		"instant_heal_format": PackedStringArray(["percent"]),
 		"instant_xp_format": PackedStringArray(["amount"]),
 		"cloak_vulnerability_format": PackedStringArray(["percent"]),

@@ -54,6 +54,12 @@ var area_bonus_percent: float = 0.0
 var cloak_vulnerability_percent: float = 0.0
 ## Zeit bis zum zweiten Puls der Feuerwelle in Millisekunden; 0 = kein zweiter Puls.
 var firewave_second_wave_delay_ms: float = 0.0
+## Die Werte von "Funkenseelen" (die höchste gewählte Stufe); `null` ohne das Upgrade.
+var spark_souls_params: SparkSoulsParams = null
+## Funken je eingesammeltem Orb (Stufe von "Funkenseelen").
+var sparks_per_orb: int = 0
+## Wie viele weitere Gegner ein Funke durchschlägt.
+var spark_pierce: int = 0
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -114,6 +120,12 @@ func add_cloak_vulnerability(percent: float) -> void:
 
 func add_second_wave(delay_ms: float) -> void:
 	firewave_second_wave_delay_ms = delay_ms
+
+
+func set_spark_souls(params: SparkSoulsParams, sparks: int, pierce: int) -> void:
+	spark_souls_params = params
+	sparks_per_orb = sparks
+	spark_pierce = pierce
 
 
 func add_pickup_radius_bonus(percent: float) -> void:
