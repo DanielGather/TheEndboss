@@ -34,7 +34,9 @@ static func build_director() -> DirectorConfig:
 static func build_planner(
 	entries: Array[EnemyPoolEntry], costs: Array[float], director: DirectorConfig, tier: int = 1
 ) -> SpawnPlanner:
-	return SpawnPlanner.create(entries, PackedFloat64Array(costs), director, tier)
+	return SpawnPlanner.create(
+		entries, PackedFloat64Array(costs), director, ScalingFixture.build_elite(), tier
+	)
 
 
 static func seeded(seed_value: int) -> RandomNumberGenerator:

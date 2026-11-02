@@ -599,3 +599,14 @@ Umgesetzt sind PRD-Schritte 1–4: Kurven, Override-Hierarchie, Gegner-Skalierun
 - **Neustart:** "Wiederholen" und "Nächste Stufe" ersetzen die Welt durch eine neue Instanz; Dungeon und Stufe reicht `DungeonWorld.restart_dungeon_id` und `restart_tier` (statisch, nur ein Neustart liest und leert es) weiter. Das Öffnen aus dem Menü nimmt die zuletzt gespielte Stufe aus dem Spielstand, begrenzt auf die freien.
 - **Noch offen aus PRD 14:** Modifikatoren auf Karte und Start-Screen (es gibt noch keine), Banner für feste Wellen (`label` an `DungeonWaveDef` fehlt) und für die Overtime.
 - Die Oberfläche wurde nur durch Tests geprüft, nicht im Spiel angesehen.
+
+## Dungeon-Skalierung, Etappe 4: Elites und der Affix "Explosiv" (PRD-Schritt 9, erster Affix)
+
+- **Elite-Wurf:** `EliteRoll` (rein): Chance `min(max_chance, base_chance x Stufen-Kurve x Zeit-Kurve)`, Anzahl Affixe nach `affix_count`, Wahl nach Gewicht mit `min_tier`, Art des Gegners und Unverträglichkeit. Bei Chance 0 wird nicht gewürfelt. Die Elite-Config kommt aus der Override-Hierarchie (`RunEnemyScaling.get_elite`).
+- **Werte:** Elite-Multiplikatoren (Leben x4, Schaden x1,5, EXP x5, Größe x1,35) gehen in `EnemyStatMultipliers.compute` ein; die harten Grenzen gelten danach auch für Elites. Die Größe wirkt auf Bild und Hitbox (`DungeonEnemy.get_size_scale`); die Mündung des Schützen wächst nicht mit.
+- **Director:** Jedes Exemplar eines Packs wird auf Elite gewürfelt; ein Elite kostet `cost_multiplier` mal so viel, reicht das Konto nicht, bleibt es normal (PRD 7.3 e). Feste Wellen würfeln mit der normalen Chance (`eliteChanceOverride` je Eintrag fehlt noch).
+- **Zufall:** Elite-Würfe der Welt laufen über einen eigenen Generator (`Seed + 1`), damit der Hauptzufall unverändert bleibt.
+- **Affix "Explosiv":** `AffixDef` mit `DeathExplosionEffect` (`explosive.tres`: Vorwarnung 600 ms, Radius 90, Schaden 15, skaliert mit dem Schaden-Multiplikator des Gegners). Beim Tod entsteht eine `DeathExplosion`: ein sichtbarer Warnkreis, dann genau ein Treffer auf die Figur, wenn ihr Kreis den Radius berührt, dann ein kurzer Blitz. Alle Deckkraft-, Breiten- und Segmentwerte der Darstellung stehen in `DeathExplosionEffect` und `EliteVisualConfig`. Neue Affixe mit anderen Wirkungen sind eine weitere Unterklasse von `AffixEffect`.
+- **Darstellung:** Ring (`EliteMarks`) in der Farbe des ersten Affixes, optional Leuchtring, bei mehreren Affixen Farbpunkte; `ExplosionView` zeichnet die Explosion. Beides wurde nur durch Tests geprüft.
+- **Noch offen aus PRD 8:** die Affixe Flink, Geschützt und Teilend; Modifikatoren (8.4).
+- **Krypta:** Sie spielt jetzt mit Elites (2 % Grundchance, wächst mit Zeit und Stufe); die Elite-Config wird nicht per Dungeon-Override abgeschaltet.

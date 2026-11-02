@@ -10,12 +10,16 @@ extends RefCounted
 var _enemies: Array[DungeonEnemy] = []
 var _arrows: Array[EnemyArrow] = []
 var _corpses: Array[EnemyCorpse] = []
+var _explosions: Array[DeathExplosion] = []
 var _next_id: int = 1
 
 
 ## Spawnt einen Gegner an `position` (Mitte der Hitbox). Mit `randomize_walk_start` beginnt sein
-## Walk-Clip zu einer zufälligen Zeit (ein Wurf, M13), sonst bei Bild 1.
-func spawn(enemy_def: EnemyDef, position: Vector2, rng: RandomNumberGenerator) -> DungeonEnemy:
+## Walk-Clip zu einer zufälligen Zeit (ein Wurf, M13), sonst bei Bild 1. Mit `elite` ist es ein
+## Elite.
+func spawn(
+	enemy_def: EnemyDef, position: Vector2, rng: RandomNumberGenerator, elite: EliteInfo = null
+) -> DungeonEnemy:
 	var sprite := enemy_def.get_sprite()
 	var walk_start_ms := 0.0
 	if sprite.randomize_walk_start:
@@ -24,6 +28,7 @@ func spawn(enemy_def: EnemyDef, position: Vector2, rng: RandomNumberGenerator) -
 		)
 		walk_start_ms = rng.randf() * walk_ms
 	var enemy := enemy_def.spawn_enemy(_take_id(), position, walk_start_ms)
+	enemy.elite = elite
 	_enemies.append(enemy)
 	return enemy
 
@@ -83,6 +88,11 @@ func get_corpses() -> Array[EnemyCorpse]:
 	return _corpses
 
 
+## Die Explosionen, die gerade warnen oder blitzen.
+func get_explosions() -> Array[DeathExplosion]:
+	return _explosions
+
+
 ## Nimmt einen Pfeil auf (er bekommt eine Nummer).
 func add_arrow(arrow: EnemyArrow) -> void:
 	arrow.id = _take_id()
@@ -108,6 +118,7 @@ func update(
 		if attack_result.arrow != null:
 			add_arrow(attack_result.arrow)
 	damage += _advance_arrows(delta_ms, player_hitbox, config)
+	damage += _advance_explosions(delta_ms, player_hitbox)
 	_advance_corpses(delta_ms)
 	return HordeStep.create(damage, deaths)
 
@@ -127,6 +138,8 @@ func _reap_dead() -> Array[EnemyDeath]:
 			living.append(enemy)
 			continue
 		deaths.append(EnemyDeath.create(enemy.position, enemy.get_def()))
+		if enemy.elite != null:
+			_explosions.append_array(enemy.elite.create_death_explosions(enemy.position))
 		var max_corpses := enemy.get_def().get_sprite().max_corpses
 		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
 			_corpses.pop_front()
@@ -164,6 +177,18 @@ func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: Dunge
 			continue
 		flying.append(arrow)
 	_arrows = flying
+	return damage
+
+
+## Lässt die Explosionen laufen; gibt den Schaden an der Figur zurück.
+func _advance_explosions(delta_ms: float, player_hitbox: CircleHitbox) -> float:
+	var damage := 0.0
+	var remaining: Array[DeathExplosion] = []
+	for explosion in _explosions:
+		damage += explosion.advance(delta_ms, player_hitbox)
+		if not explosion.is_finished():
+			remaining.append(explosion)
+	_explosions = remaining
 	return damage
 
 

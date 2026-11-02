@@ -17,11 +17,13 @@ var _dungeon_config: DungeonConfig = null
 var _enemy_views: Dictionary[int, EnemyView] = {}
 var _arrow_views: Dictionary[int, EnemyArrowView] = {}
 var _corpse_views: Dictionary[int, EnemyCorpseView] = {}
+var _explosion_views: Dictionary[DeathExplosion, ExplosionView] = {}
 var _is_debug_visible: bool = false
 
 @onready var _corpse_layer: Node2D = %Corpses
 @onready var _enemy_layer: Node2D = %Enemies
 @onready var _arrow_layer: Node2D = %Arrows
+@onready var _explosion_layer: Node2D = %Explosions
 
 
 ## Die Config des Laufs (Debug-Farben). Vor dem ersten `sync` aufrufen.
@@ -34,6 +36,7 @@ func sync(horde: EnemyHorde) -> void:
 	_sync_enemies(horde.get_enemies())
 	_sync_arrows(horde.get_arrows())
 	_sync_corpses(horde.get_corpses())
+	_sync_explosions(horde.get_explosions())
 
 
 ## Zeigt die Debug-Marken aller Gegner und Pfeile (Action `debug_toggle`, nur im Debug-Build).
@@ -64,6 +67,10 @@ func get_arrow_view_count() -> int:
 
 func get_corpse_view_count() -> int:
 	return _corpse_views.size()
+
+
+func get_explosion_view_count() -> int:
+	return _explosion_views.size()
 
 
 func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
@@ -120,6 +127,24 @@ func _sync_corpses(corpses: Array[EnemyCorpse]) -> void:
 		if not seen.has(corpse_id):
 			_free_view(_corpse_views[corpse_id])
 			_corpse_views.erase(corpse_id)
+
+
+func _sync_explosions(explosions: Array[DeathExplosion]) -> void:
+	var seen: Dictionary[DeathExplosion, bool] = {}
+	for explosion in explosions:
+		seen[explosion] = true
+		var view: ExplosionView = _explosion_views.get(explosion)
+		if view != null:
+			view.sync()
+			continue
+		view = ExplosionView.new()
+		view.setup(explosion)
+		_explosion_layer.add_child(view)
+		_explosion_views[explosion] = view
+	for explosion: DeathExplosion in _explosion_views.keys():
+		if not seen.has(explosion):
+			_free_view(_explosion_views[explosion])
+			_explosion_views.erase(explosion)
 
 
 func _free_view(view: Node) -> void:

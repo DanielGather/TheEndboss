@@ -10,6 +10,7 @@ const SECONDS_PER_MINUTE: float = 60.0
 var _tier: int = 1
 var _resolved_by_enemy_id: Dictionary[String, ResolvedValues] = {}
 var _director: DirectorConfig
+var _elite: EliteConfig
 
 
 ## Löst alle `enemies` für `dungeon` auf `tier` auf.
@@ -18,7 +19,9 @@ static func create(
 ) -> RunEnemyScaling:
 	var scaling := RunEnemyScaling.new()
 	scaling._tier = tier
-	scaling._director = resolver.resolve(dungeon, null, tier).director
+	var dungeon_values := resolver.resolve(dungeon, null, tier)
+	scaling._director = dungeon_values.director
+	scaling._elite = dungeon_values.elite
 	for enemy_def in enemies:
 		scaling._resolved_by_enemy_id[enemy_def.id] = resolver.resolve(dungeon, enemy_def, tier)
 	return scaling
@@ -33,15 +36,33 @@ func get_director() -> DirectorConfig:
 	return _director
 
 
+## Die Elite-Config dieser Stufe in diesem Dungeon (nur lesen).
+func get_elite() -> EliteConfig:
+	return _elite
+
+
 ## Die aufgelösten Werte dieses Gegners (nur lesen).
 func get_resolved(enemy_id: String) -> ResolvedValues:
 	return _resolved_by_enemy_id[enemy_id]
 
 
-## Das Abbild dieses Gegners mit den Werten nach `elapsed_seconds` Laufzeit.
-func scale(enemy_id: String, elapsed_seconds: float) -> EnemyDef:
-	var resolved := get_resolved(enemy_id)
-	var multipliers := EnemyStatMultipliers.compute(
-		resolved.scaling, _tier, elapsed_seconds / SECONDS_PER_MINUTE
+## Die Multiplikatoren dieses Gegners nach `elapsed_seconds` Laufzeit, als Elite mit den
+## Elite-Multiplikatoren.
+func get_multipliers(
+	enemy_id: String, elapsed_seconds: float, is_elite: bool = false
+) -> EnemyStatMultipliers:
+	return EnemyStatMultipliers.compute(
+		get_resolved(enemy_id).scaling,
+		_tier,
+		elapsed_seconds / SECONDS_PER_MINUTE,
+		_elite.multipliers if is_elite else null
 	)
-	return resolved.enemy_def.scaled(multipliers, resolved.scaling.limits)
+
+
+## Das Abbild dieses Gegners mit den Werten nach `elapsed_seconds` Laufzeit (als Elite mit den
+## Elite-Multiplikatoren).
+func scale(enemy_id: String, elapsed_seconds: float, is_elite: bool = false) -> EnemyDef:
+	var resolved := get_resolved(enemy_id)
+	return resolved.enemy_def.scaled(
+		get_multipliers(enemy_id, elapsed_seconds, is_elite), resolved.scaling.limits
+	)

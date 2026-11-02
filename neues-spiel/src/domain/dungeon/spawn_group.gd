@@ -7,7 +7,9 @@ extends RefCounted
 var enemy_id: String
 ## Wie viele Exemplare (mindestens 1).
 var count: int
-## Die Credits, die das Pack gekostet hat.
+## Wie viele davon Elites sind (die ersten `elite_count`; 0 bis `count`).
+var elite_count: int
+## Die Credits, die das Pack gekostet hat (Elites kosten mehr).
 var cost: float
 ## An welcher Seite der Welt es erscheint.
 var side: DirectorConfig.Side
@@ -20,13 +22,15 @@ static func create(
 	group_count: int,
 	group_cost: float,
 	group_side: DirectorConfig.Side,
-	group_along_roll: float
+	group_along_roll: float,
+	group_elite_count: int = 0
 ) -> SpawnGroup:
 	assert(group_count >= 1, "Ein Pack hat mindestens ein Exemplar: %d" % group_count)
 	var group := SpawnGroup.new()
 	group.enemy_id = group_enemy_id
 	group.count = group_count
 	group.cost = group_cost
+	group.elite_count = group_elite_count
 	group.side = group_side
 	group.along_roll = group_along_roll
 	return group

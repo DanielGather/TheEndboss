@@ -19,6 +19,8 @@ var hp: float
 var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 ## Hat er sich im letzten Schritt bewegt? (Ohne Bewegung zeigt Walk Bild 1.)
 var is_moving: bool = false
+## Was ihn zum Elite macht (Affixe, Größe, Aussehen); `null` bei einem normalen Gegner.
+var elite: EliteInfo = null
 ## War er schon einmal ganz in der Welt? Ab dann wird er in ihr gehalten (M4).
 var has_entered_world: bool = false
 
@@ -37,13 +39,18 @@ var has_entered_world: bool = false
 
 ## Der Trefferkreis (`hitRadiusPx`).
 func get_hitbox() -> CircleHitbox:
-	return EnemyBody.get_hitbox(position, get_def().get_sprite())
+	return CircleHitbox.create(position, get_hitbox_radius())
 
 
 ## Nur der Radius des Trefferkreises, ohne ein neues Objekt (läuft je Frame für jeden Gegner).
 func get_hitbox_radius() -> float:
 	var sprite := get_def().get_sprite()
-	return sprite.hitbox_radius_px * sprite.scale
+	return sprite.hitbox_radius_px * sprite.scale * get_size_scale()
+
+
+## Der Faktor der Größe: bei einem Elite `size_scale`, sonst 1.
+func get_size_scale() -> float:
+	return elite.size_scale if elite != null else 1.0
 
 
 ## Stirbt er gleich (0 Leben oder weniger)?

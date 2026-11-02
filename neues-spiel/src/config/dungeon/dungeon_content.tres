@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/scaling/elite.tres" id="13_elite"]
 [ext_resource type="Resource" path="res://src/config/dungeon/power/power.tres" id="14_power"]
 [ext_resource type="Resource" path="res://src/config/dungeon/power/recommended_power.tres" id="15_recpower"]
+[ext_resource type="Resource" path="res://src/config/dungeon/affixes/explosive.tres" id="16_explosive"]
+[ext_resource type="Script" path="res://src/config/dungeon/affixes/affix_def.gd" id="17_affixscript"]
 
 [resource]
 script = ExtResource("8_7rtv2")
@@ -29,3 +31,4 @@ director = ExtResource("12_director")
 elite = ExtResource("13_elite")
 power = ExtResource("14_power")
 recommended_power = ExtResource("15_recpower")
+affixes = Array[ExtResource("17_affixscript")]([ExtResource("16_explosive")])

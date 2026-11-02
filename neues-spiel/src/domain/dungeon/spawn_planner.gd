@@ -10,6 +10,7 @@ extends RefCounted
 var _entries: Array[EnemyPoolEntry] = []
 var _entry_costs: PackedFloat64Array = PackedFloat64Array()
 var _director: DirectorConfig
+var _elite: EliteConfig
 var _tier: int = 1
 
 
@@ -19,6 +20,7 @@ static func create(
 	entries: Array[EnemyPoolEntry],
 	entry_costs: PackedFloat64Array,
 	director: DirectorConfig,
+	elite: EliteConfig,
 	tier: int
 ) -> SpawnPlanner:
 	assert(entries.size() == entry_costs.size(), "Zu jedem Eintrag gehört ein Preis.")
@@ -26,6 +28,7 @@ static func create(
 	planner._entries = entries
 	planner._entry_costs = entry_costs
 	planner._director = director
+	planner._elite = elite
 	planner._tier = tier
 	return planner
 
@@ -55,7 +58,7 @@ func plan(
 			break
 		var entry_index := _pick_by_weight(candidates, minutes, rng)
 		var group := _buy_pack(
-			entry_index, remaining_credits, alive, max_total_alive - alive_total, rng
+			entry_index, remaining_credits, alive, max_total_alive - alive_total, minutes, rng
 		)
 		spawn_plan.add(group)
 		remaining_credits -= group.cost
@@ -102,6 +105,7 @@ func _buy_pack(
 	credits: float,
 	alive: Dictionary[String, int],
 	room_for_enemies: int,
+	minutes: float,
 	rng: RandomNumberGenerator
 ) -> SpawnGroup:
 	var entry := _entries[entry_index]
@@ -115,7 +119,25 @@ func _buy_pack(
 	var sides := _get_allowed_sides()
 	var side := sides[rng.randi_range(0, sides.size() - 1)]
 	var along_roll := rng.randf()
-	return SpawnGroup.create(entry.enemy_id, pack_size, unit_cost * pack_size, side, along_roll)
+	var elite_count := _roll_elite_count(pack_size, unit_cost, credits, minutes, rng)
+	var cost := unit_cost * pack_size + unit_cost * (_elite.cost_multiplier - 1.0) * elite_count
+	return SpawnGroup.create(entry.enemy_id, pack_size, cost, side, along_roll, elite_count)
+
+
+## Wie viele des Packs Elites sind (PRD 7.3 e): Jedes Exemplar wird gewürfelt; ein Elite kostet
+## `cost_multiplier` mal so viel, reicht das Konto dafür nicht, bleibt es ein normales Exemplar.
+func _roll_elite_count(
+	pack_size: int, unit_cost: float, credits: float, minutes: float, rng: RandomNumberGenerator
+) -> int:
+	var chance := EliteRoll.get_chance(_elite, _tier, minutes)
+	var extra_cost := unit_cost * (_elite.cost_multiplier - 1.0)
+	var spare_credits := credits - unit_cost * pack_size
+	var elite_count := 0
+	for _unit in pack_size:
+		if EliteRoll.roll_is_elite(chance, rng) and spare_credits >= extra_cost:
+			elite_count += 1
+			spare_credits -= extra_cost
+	return elite_count
 
 
 func _get_allowed_sides() -> Array[DirectorConfig.Side]:

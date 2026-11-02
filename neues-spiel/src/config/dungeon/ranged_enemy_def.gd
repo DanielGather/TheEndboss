@@ -23,6 +23,10 @@ extends EnemyDef
 @export var sprite: RangedSpriteDef
 
 
+func get_archetype() -> Archetype:
+	return Archetype.RANGED
+
+
 func get_sprite() -> EnemySpriteDef:
 	return sprite
 

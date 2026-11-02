@@ -58,6 +58,7 @@ func build_content() -> DungeonContent:
 	content.scaling = real.scaling
 	content.director = real.director
 	content.elite = real.elite
+	content.affixes = real.affixes
 	content.power = real.power
 	content.recommended_power = real.recommended_power
 	content.abilities = real.abilities

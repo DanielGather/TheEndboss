@@ -13,7 +13,9 @@ func before_each() -> void:
 
 
 func _create(tier: int = 1) -> DirectorRun:
-	return DirectorRun.create(_director, _entries, PackedFloat64Array([1.0]), tier)
+	return DirectorRun.create(
+		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1.0]), tier
+	)
 
 
 func _advance(director_run: DirectorRun, elapsed_seconds: float, delta_ms: float) -> SpawnPlan:
@@ -83,7 +85,9 @@ func test_a_long_step_runs_several_ticks() -> void:
 func test_the_account_never_exceeds_the_maximum() -> void:
 	_director.max_banked_credits = 5.0
 	_entries = [DirectorFixture.build_entry("expensive")]
-	var director_run := DirectorRun.create(_director, _entries, PackedFloat64Array([1000.0]), 1)
+	var director_run := DirectorRun.create(
+		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1000.0]), 1
+	)
 
 	for second in 100:
 		_advance(director_run, second + 1.0, 1000.0)
@@ -95,7 +99,9 @@ func test_the_rate_follows_the_tier_and_time_curves() -> void:
 	_director.credits_per_tier = ScalingFixture.build_linear(1.0)
 	_director.credits_per_minute = ScalingFixture.build_linear(1.0)
 	_entries = [DirectorFixture.build_entry("expensive")]
-	var director_run := DirectorRun.create(_director, _entries, PackedFloat64Array([1000.0]), 3)
+	var director_run := DirectorRun.create(
+		_director, ScalingFixture.build_elite(), _entries, PackedFloat64Array([1000.0]), 3
+	)
 
 	# Stufe 3: x3. Minute 1 (60 s): x2. Rate 1 mal 3 mal 2 = 6 Credits/s, ein Takt von 1 s.
 	_advance(director_run, 60.0, 1000.0)

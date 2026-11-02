@@ -8,6 +8,19 @@ extends Resource
 ## jeder Wert einzeln editierbar (Regel 8). Die Sprites hängen direkt am Gegner (`sprite` der
 ## Unterklasse) statt über `animatedSpriteId` an einer Tabelle.
 
+## Die Art eines Gegners als Bit (für `AffixDef.allowed_archetypes`).
+enum Archetype {
+	## Nahkämpfer (`MeleeEnemyDef`).
+	MELEE = 1,
+	## Schütze (`RangedEnemyDef`).
+	RANGED = 2,
+	## Magier (`MageEnemyDef`).
+	MAGE = 4,
+}
+
+## Alle Arten zusammen.
+const ALL_ARCHETYPES: int = 7
+
 @export_group("Gegner")
 ## Eindeutige ID, in den Wellen der `DungeonConfig` genannt (z. B. "skeleton_melee"). Die IDs sind
 ## historisch benannt und bleiben wie in der Referenz: `goblin_ranged` und `cultist_mage` sind
@@ -45,6 +58,9 @@ extends Resource
 ## der Override-Hierarchie, PRD_Dungeon_Skalierung 4). Leer = die globale gilt. Beispiel: Der
 ## Magier wächst nur um 12 % je Stufe, `overridden_fields = ["hp.per_tier"]`.
 @export var scaling: EnemyScalingOverride
+
+## Die Art dieses Gegners.
+@abstract func get_archetype() -> Archetype
 
 ## Die Sprites dieses Gegners (je Art ein eigener Typ in der Unterklasse).
 @abstract func get_sprite() -> EnemySpriteDef

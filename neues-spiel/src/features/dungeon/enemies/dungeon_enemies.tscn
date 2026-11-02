@@ -22,6 +22,10 @@ z_index = -500
 [node name="Enemies" type="Node2D" parent="."]
 unique_name_in_owner = true
 
+[node name="Explosions" type="Node2D" parent="."]
+unique_name_in_owner = true
+z_index = 2000
+
 [node name="Arrows" type="Node2D" parent="."]
 unique_name_in_owner = true
 z_index = 3000

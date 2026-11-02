@@ -81,6 +81,9 @@ var _config: DungeonConfig = null
 var _dungeon: DungeonDef = null
 var _tier: int = 1
 var _rng: RandomNumberGenerator = null
+## Eigener Zufall für Elite-Würfe (aus dem Seed des Laufs abgeleitet, ohne den Hauptzufall zu
+## verbrauchen: Die Würfe der Gegner bleiben, wie sie waren).
+var _elite_rng: RandomNumberGenerator = null
 var _run: DungeonRun = null
 var _schedule: SpawnSchedule = null
 var _enemy_scaling: RunEnemyScaling = null
@@ -131,6 +134,8 @@ func _ready() -> void:
 			_rng.seed = _config.debug_rng_seed
 		else:
 			_rng.randomize()
+	_elite_rng = RandomNumberGenerator.new()
+	_elite_rng.seed = _rng.seed + 1
 	_floor.position = Vector2.ZERO
 	_floor.size = _config.world_size
 	_floor.color = _config.background_color
@@ -464,10 +469,14 @@ func _spawn_enemies(delta_ms: float) -> void:
 			_count_alive_by_id(),
 			_config.max_total_alive_enemies
 		)
+		var elite_chance := EliteRoll.get_chance(
+			_enemy_scaling.get_elite(),
+			_tier,
+			_run.get_elapsed_seconds() / RunEnemyScaling.SECONDS_PER_MINUTE
+		)
 		for enemy_id in to_spawn:
-			var enemy_def := _enemy_scaling.scale(enemy_id, _run.get_elapsed_seconds())
 			var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
-			_horde.spawn(enemy_def, spawn_point, _rng)
+			_spawn_enemy(enemy_id, spawn_point, EliteRoll.roll_is_elite(elite_chance, _elite_rng))
 	if _director != null:
 		_spawn_director_packs(delta_ms)
 
@@ -492,9 +501,25 @@ func _spawn_director_packs(delta_ms: float) -> void:
 			director_config.pack_spread_px,
 			_rng
 		)
-		for position in positions:
-			var enemy_def := _enemy_scaling.scale(group.enemy_id, _run.get_elapsed_seconds())
-			_horde.spawn(enemy_def, position, _rng)
+		for member_index in positions.size():
+			_spawn_enemy(group.enemy_id, positions[member_index], member_index < group.elite_count)
+
+
+## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe.
+func _spawn_enemy(enemy_id: String, spawn_point: Vector2, is_elite: bool) -> void:
+	var elapsed_seconds := _run.get_elapsed_seconds()
+	var enemy_def := _enemy_scaling.scale(enemy_id, elapsed_seconds, is_elite)
+	var elite: EliteInfo = null
+	if is_elite:
+		elite = EliteRoll.build(
+			_enemy_scaling.get_elite(),
+			_content.affixes,
+			enemy_def,
+			_tier,
+			_enemy_scaling.get_multipliers(enemy_id, elapsed_seconds, true).damage,
+			_elite_rng
+		)
+	_horde.spawn(enemy_def, spawn_point, _rng, elite)
 
 
 func _count_alive_by_id() -> Dictionary[String, int]:
@@ -513,7 +538,9 @@ func _build_director(tier: int) -> DirectorRun:
 	var entry_costs := PackedFloat64Array()
 	for entry in pool:
 		entry_costs.append(entry.get_cost(_content.get_enemy(entry.enemy_id)))
-	return DirectorRun.create(_enemy_scaling.get_director(), pool, entry_costs, tier)
+	return DirectorRun.create(
+		_enemy_scaling.get_director(), _enemy_scaling.get_elite(), pool, entry_costs, tier
+	)
 
 
 ## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.

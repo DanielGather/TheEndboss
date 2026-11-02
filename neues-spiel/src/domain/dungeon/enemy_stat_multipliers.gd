@@ -19,9 +19,11 @@ var projectile_speed: float = 1.0
 var xp_reward: float = 1.0
 
 
-## Die Multiplikatoren auf Stufe `tier` (1-basiert) nach `minutes` Minuten Laufzeit. Auf Stufe 1 in
-## Minute 0 sind alle 1, solange die Kurven bei 0 den Wert 1 haben.
-static func compute(scaling: EnemyScalingConfig, tier: int, minutes: float) -> EnemyStatMultipliers:
+## `elite` (sonst `null`) zusätzlich die Elite-Multiplikatoren für Leben, Schaden und EXP. Auf
+## Stufe 1 in Minute 0 sind alle 1, solange die Kurven bei 0 den Wert 1 haben.
+static func compute(
+	scaling: EnemyScalingConfig, tier: int, minutes: float, elite: EliteMultipliers = null
+) -> EnemyStatMultipliers:
 	var multipliers := EnemyStatMultipliers.new()
 	multipliers.hp = _combine(scaling.hp, tier, minutes)
 	multipliers.damage = _combine(scaling.damage, tier, minutes)
@@ -29,6 +31,10 @@ static func compute(scaling: EnemyScalingConfig, tier: int, minutes: float) -> E
 	multipliers.attack_speed = _combine(scaling.attack_speed, tier, minutes)
 	multipliers.projectile_speed = _combine(scaling.projectile_speed, tier, minutes)
 	multipliers.xp_reward = _combine(scaling.xp_reward, tier, minutes)
+	if elite != null:
+		multipliers.hp *= elite.hp
+		multipliers.damage *= elite.damage
+		multipliers.xp_reward *= elite.xp_reward
 	return multipliers
 
 

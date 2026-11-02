@@ -26,6 +26,10 @@ extends Resource
 ## Die globalen Elite-Werte (Ebene 1).
 @export var elite: EliteConfig
 
+@export_group("Affixe")
+## Alle Affixe, die ein Elite bekommen kann (PRD_Dungeon_Skalierung 8.2).
+@export var affixes: Array[AffixDef] = []
+
 @export_group("Stärke")
 ## Die Formel der Spielerstärke.
 @export var power: PowerConfig
@@ -50,6 +54,14 @@ func get_enemy(enemy_id: String) -> EnemyDef:
 	for enemy_def in enemies:
 		if enemy_def != null and enemy_def.id == enemy_id:
 			return enemy_def
+	return null
+
+
+## Der Affix mit dieser ID, oder `null`, wenn es keinen gibt.
+func get_affix(affix_id: String) -> AffixDef:
+	for affix in affixes:
+		if affix != null and affix.id == affix_id:
+			return affix
 	return null
 
 
@@ -107,6 +119,7 @@ func validate() -> Array[String]:
 		_append_prefixed(problems, "dev_config", dev_config.validate())
 
 	problems.append_array(_find_scaling_problems())
+	problems.append_array(_find_affix_problems())
 	problems.append_array(_find_dungeon_problems())
 	problems.append_array(_find_enemy_problems())
 	problems.append_array(_find_dungeon_reference_problems())
@@ -128,6 +141,32 @@ func _find_scaling_problems() -> Array[String]:
 			problems.append("%s fehlt." % config_name)
 			continue
 		_append_prefixed(problems, config_name, global_config.validate())
+	return problems
+
+
+func _find_affix_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_ids: Dictionary[String, bool] = {}
+	for affix_index in affixes.size():
+		var affix := affixes[affix_index]
+		if affix == null:
+			problems.append("affixes[%d] fehlt." % affix_index)
+			continue
+		_append_prefixed(problems, 'Affix "%s"' % affix.id, affix.validate())
+		if seen_ids.has(affix.id):
+			problems.append('doppelte Affix-ID "%s".' % affix.id)
+		seen_ids[affix.id] = true
+	for affix in affixes:
+		if affix == null:
+			continue
+		for other_id in affix.incompatible_with:
+			if get_affix(other_id) == null:
+				problems.append(
+					(
+						'Affix "%s": incompatible_with nennt "%s", den es nicht gibt.'
+						% [affix.id, other_id]
+					)
+				)
 	return problems
 
 

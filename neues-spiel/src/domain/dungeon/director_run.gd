@@ -18,13 +18,14 @@ var _ms_since_tick: float = 0.0
 ## `starting_credits`.
 static func create(
 	director: DirectorConfig,
+	elite: EliteConfig,
 	entries: Array[EnemyPoolEntry],
 	entry_costs: PackedFloat64Array,
 	tier: int
 ) -> DirectorRun:
 	var run := DirectorRun.new()
 	run._director = director
-	run._planner = SpawnPlanner.create(entries, entry_costs, director, tier)
+	run._planner = SpawnPlanner.create(entries, entry_costs, director, elite, tier)
 	run._tier = tier
 	run._credits = minf(director.starting_credits, director.max_banked_credits)
 	return run

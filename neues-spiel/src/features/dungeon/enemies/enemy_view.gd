@@ -32,6 +32,10 @@ func setup(shown_enemy: DungeonEnemy, dungeon_config: DungeonConfig) -> void:
 
 
 func _ready() -> void:
+	if enemy.elite != null:
+		var marks := EliteMarks.new()
+		marks.setup(enemy)
+		add_child(marks)
 	_sprite.centered = false
 	_sprite.region_enabled = true
 	_debug_marks.view = self
@@ -45,10 +49,14 @@ func sync() -> void:
 	z_index = clampi(
 		roundi(EnemyBody.get_depth_y(enemy.position, sprite_def)), -MAX_Z_INDEX, MAX_Z_INDEX
 	)
-	_sprite.position = EnemyBody.get_foot(enemy.position, sprite_def) - enemy.position
+	var size_scale := enemy.get_size_scale()
+	_sprite.position = (
+		(EnemyBody.get_foot(enemy.position, sprite_def) - enemy.position) * size_scale
+	)
 	_sprite.offset = -sprite_def.anchor_px
-	_sprite.scale = Vector2(
-		sprite_def.scale * PlayerMovement.get_facing_sign(enemy.facing), sprite_def.scale
+	_sprite.scale = (
+		Vector2(sprite_def.scale * PlayerMovement.get_facing_sign(enemy.facing), sprite_def.scale)
+		* size_scale
 	)
 	var clip := _get_clip()
 	_sprite.texture = clip.sheet
