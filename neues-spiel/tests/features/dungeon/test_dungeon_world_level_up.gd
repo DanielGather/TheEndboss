@@ -64,6 +64,7 @@ func test_a_click_on_a_card_chooses_its_upgrade() -> void:
 	var world := build_world()
 	world.gain_xp(10)
 	var expected_id := world.get_offered_choices()[1].id
+	_overlay_of(world).advance(10000.0)
 
 	_overlay_of(world).get_cards()[1].get_button().pressed.emit()
 
