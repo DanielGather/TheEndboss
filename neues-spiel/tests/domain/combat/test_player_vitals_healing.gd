@@ -118,3 +118,36 @@ func test_lifesteal_of_several_hits_adds_up() -> void:
 	_vitals.apply_lifesteal(30.0, 0.1)
 
 	assert_almost_eq(_vitals.hp, 54.0, 0.0001)
+
+
+# Die zentrale Heilung (PRD Fähigkeiten-Upgrades 10.3)
+
+
+func test_heal_returns_the_actual_amount_and_never_goes_above_the_maximum() -> void:
+	_vitals.hp = 60.0
+
+	var healed := _vitals.heal(25.0, PlayerVitals.SOURCE_UPGRADE)
+	var capped := _vitals.heal(100.0, PlayerVitals.SOURCE_UPGRADE)
+
+	assert_eq(healed, 25.0)
+	assert_eq(capped, 15.0, "nur bis zum maximalen Leben")
+	assert_eq(_vitals.hp, _vitals.max_hp)
+
+
+func test_heal_does_nothing_for_zero_negative_or_a_dead_figure() -> void:
+	_vitals.hp = 50.0
+	assert_eq(_vitals.heal(0.0, PlayerVitals.SOURCE_REGEN), 0.0)
+	assert_eq(_vitals.heal(-5.0, PlayerVitals.SOURCE_REGEN), 0.0)
+	assert_eq(_vitals.hp, 50.0)
+
+	_vitals.hp = 0.0
+	assert_eq(_vitals.heal(10.0, PlayerVitals.SOURCE_UPGRADE), 0.0)
+	assert_eq(_vitals.hp, 0.0)
+
+
+func test_the_dungeon_does_not_raise_the_life_of_the_figure_by_itself() -> void:
+	# Jede Heilung im Dungeon geht durch `PlayerVitals.heal` (Akzeptanzkriterium 18).
+	var world_script := FileAccess.get_file_as_string("res://src/features/dungeon/dungeon_world.gd")
+
+	var assignment := RegEx.create_from_string("_vitals\\.hp\\s*[-+*/]?=(?!=)")
+	assert_null(assignment.search(world_script))

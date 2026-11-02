@@ -10,6 +10,13 @@ extends RefCounted
 ## Das Objekt hat Zustand und wird verändert; der Spielstand ändert sich dadurch nie (das Leben
 ## gehört dem Lauf). Tod und Ergebnis des Kampfes entscheidet `BossEncounter` (Phase 7d).
 
+## Quelle der Heilung durch Regeneration (`heal`).
+const SOURCE_REGEN: StringName = &"regen"
+## Quelle der Heilung durch Lebensraub (`heal`).
+const SOURCE_LIFESTEAL: StringName = &"lifesteal"
+## Quelle der Heilung durch ein Upgrade (Glutherz, Ersatzkarte).
+const SOURCE_UPGRADE: StringName = &"upgrade"
+
 ## Das maximale Leben (`max_hp` der Endwerte).
 var max_hp: float
 ## Das aktuelle Leben, 0 bis `max_hp`.
@@ -49,6 +56,18 @@ func set_max_hp(new_max_hp: float) -> void:
 	hp = minf(hp, max_hp)
 
 
+## Die einzige Stelle, an der die Figur Leben zurückbekommt (PRD Fähigkeiten-Upgrades 10.3):
+## Regeneration, Lebensraub und Upgrades rufen sie auf, keine Heilung erhöht `hp` selbst. Heilt
+## höchstens bis `max_hp` und nie eine tote Figur. Gibt die tatsächliche Heilung zurück.
+## `source` benennt die Quelle (`SOURCE_*`) für Statistik und Fehlersuche.
+func heal(amount: float, _source: StringName) -> float:
+	if amount <= 0.0 or hp <= 0.0:
+		return 0.0
+	var healed := minf(amount, max_hp - hp)
+	hp += healed
+	return healed
+
+
 ## Regeneration (`updateHpRegen`): `hp_regen` Leben pro Sekunde über `delta_ms` Millisekunden, aus
 ## den Endwerten. Nichts bei ausgeschalteter Regeneration (`hp_regen_enabled_in_boss_fight` der
 ## `PlayerCombatConfig`), ohne Regeneration, bei voller und bei toter Figur.
@@ -57,7 +76,7 @@ func regenerate(hp_regen_per_s: float, delta_ms: float, is_enabled: bool) -> voi
 		return
 	if hp <= 0.0 or hp >= max_hp:
 		return
-	hp = minf(max_hp, hp + hp_regen_per_s * (delta_ms / 1000.0))
+	heal(hp_regen_per_s * (delta_ms / 1000.0), SOURCE_REGEN)
 
 
 ## Lebensraub (`applyLifesteal`): "geheilt = verursachter Schaden mal lifesteal (nicht über
@@ -66,7 +85,7 @@ func regenerate(hp_regen_per_s: float, delta_ms: float, is_enabled: bool) -> voi
 func apply_lifesteal(damage_dealt: float, lifesteal: float) -> void:
 	if lifesteal <= 0.0 or hp <= 0.0:
 		return
-	hp = minf(max_hp, hp + damage_dealt * lifesteal)
+	heal(damage_dealt * lifesteal, SOURCE_LIFESTEAL)
 
 
 ## Macht die Figur für `duration_ms` Millisekunden unverwundbar. Ein Fenster, das noch länger
