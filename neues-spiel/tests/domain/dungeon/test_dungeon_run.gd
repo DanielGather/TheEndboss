@@ -7,21 +7,23 @@ extends GutTest
 # Ergebnis genau einmal prüft `test_dungeon_run_phases.gd`.
 
 var _config: DungeonConfig
+var _dungeon: DungeonDef
 
 
 func before_each() -> void:
 	_config = DungeonConfigFixture.build_config()
+	_dungeon = DungeonConfigFixture.build_dungeon()
 
 
 ## Ein gestarteter Lauf (die meisten Tests).
 func _run() -> DungeonRun:
-	var run := DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, _dungeon, 1200.0)
 	run.start()
 	return run
 
 
 func test_a_new_run_is_ready_at_level_one_with_nothing_yet() -> void:
-	var run := DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, _dungeon, 1200.0)
 
 	assert_eq(run.get_phase(), DungeonRun.Phase.READY)
 	assert_false(run.is_running())
@@ -170,7 +172,7 @@ func test_the_death_delay_does_not_run_before_the_death() -> void:
 
 
 func test_without_a_delay_the_death_ends_at_once() -> void:
-	var run := DungeonRun.create(_config, 0.0)
+	var run := DungeonRun.create(_config, _dungeon, 0.0)
 	run.start()
 
 	assert_true(run.report_death())

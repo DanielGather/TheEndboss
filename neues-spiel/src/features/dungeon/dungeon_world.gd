@@ -72,9 +72,11 @@ var rng_override: RandomNumberGenerator = null
 
 var _content: DungeonContent = null
 var _config: DungeonConfig = null
+var _dungeon: DungeonDef = null
 var _rng: RandomNumberGenerator = null
 var _run: DungeonRun = null
 var _schedule: SpawnSchedule = null
+var _enemy_scaling: RunEnemyScaling = null
 var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
@@ -124,8 +126,13 @@ func _ready() -> void:
 	_letterbox_fill.color = _config.letterbox_color
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
-	_run = DungeonRun.create(_config, _player.config.death_result_delay_ms)
-	_schedule = SpawnSchedule.create(_config.waves)
+	_dungeon = _content.get_first_dungeon()
+	var tier := _dungeon.min_tier
+	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
+	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
+	_enemy_scaling = RunEnemyScaling.create(
+		_content.create_resolver(), _dungeon, _content.enemies, tier
+	)
 	_horde = EnemyHorde.new()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
@@ -449,7 +456,7 @@ func _spawn_enemies(delta_ms: float) -> void:
 		_run.get_elapsed_seconds(), delta_ms, alive, _config.max_total_alive_enemies
 	)
 	for enemy_id in to_spawn:
-		var enemy_def := _content.get_enemy(enemy_id)
+		var enemy_def := _enemy_scaling.scale(enemy_id, _run.get_elapsed_seconds())
 		var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
 		_horde.spawn(enemy_def, spawn_point, _rng)
 

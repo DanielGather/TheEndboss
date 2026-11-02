@@ -6,20 +6,22 @@ extends GutTest
 # Aufgeben nach dem Tod. Config aus `DungeonConfigFixture`, Todesverzögerung 1200 ms.
 
 var _config: DungeonConfig
+var _dungeon: DungeonDef
 
 
 func before_each() -> void:
 	_config = DungeonConfigFixture.build_config()
+	_dungeon = DungeonConfigFixture.build_dungeon()
 
 
 func _run() -> DungeonRun:
-	var run := DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, _dungeon, 1200.0)
 	run.start()
 	return run
 
 
 func test_start_begins_the_run_once() -> void:
-	var run := DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, _dungeon, 1200.0)
 
 	assert_true(run.start())
 	assert_eq(run.get_phase(), DungeonRun.Phase.RUNNING)
@@ -28,7 +30,7 @@ func test_start_begins_the_run_once() -> void:
 
 
 func test_a_ready_run_lets_no_time_pass_and_neither_dies_nor_ends() -> void:
-	var run := DungeonRun.create(_config, 1200.0)
+	var run := DungeonRun.create(_config, _dungeon, 1200.0)
 	run.advance_time(61000.0)
 
 	assert_eq(run.get_elapsed_seconds(), 0.0)
@@ -80,7 +82,7 @@ func test_no_result_while_dying_only_after_the_delay() -> void:
 
 
 func test_a_ready_run_has_no_result() -> void:
-	assert_null(DungeonRun.create(_config, 1200.0).take_result())
+	assert_null(DungeonRun.create(_config, _dungeon, 1200.0).take_result())
 
 
 func test_stacked_level_ups_name_their_own_level_one_by_one() -> void:

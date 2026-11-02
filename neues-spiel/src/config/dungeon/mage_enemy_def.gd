@@ -41,6 +41,15 @@ func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> Dung
 	return MageDungeonEnemy.create(enemy_id, self, position, walk_start_ms)
 
 
+func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
+	super(multipliers, limits)
+	laser_damage *= multipliers.damage
+	laser_cooldown_ms = maxf(
+		laser_cooldown_ms / multipliers.attack_speed, limits.attack_cooldown_ms_min
+	)
+	laser_telegraph_ms = maxf(laser_telegraph_ms, limits.laser_telegraph_ms_min)
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	for property_name: String in [

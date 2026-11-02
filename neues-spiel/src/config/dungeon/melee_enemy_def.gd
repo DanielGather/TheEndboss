@@ -41,6 +41,14 @@ func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> Dung
 	return MeleeDungeonEnemy.create(enemy_id, self, position, walk_start_ms)
 
 
+func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
+	super(multipliers, limits)
+	contact_damage *= multipliers.damage
+	contact_damage_cooldown_ms = maxf(
+		contact_damage_cooldown_ms / multipliers.attack_speed, limits.attack_cooldown_ms_min
+	)
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	problems.append_array(ConfigChecks.find_positive_problems("contact_damage", contact_damage))

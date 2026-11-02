@@ -31,6 +31,17 @@ func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> Dung
 	return RangedDungeonEnemy.create(enemy_id, self, position, walk_start_ms)
 
 
+func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
+	super(multipliers, limits)
+	arrow_damage *= multipliers.damage
+	arrow_speed_px = minf(
+		arrow_speed_px * multipliers.projectile_speed, limits.projectile_speed_px_max
+	)
+	attack_cooldown_ms = maxf(
+		attack_cooldown_ms / multipliers.attack_speed, limits.attack_cooldown_ms_min
+	)
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	problems.append_array(ConfigChecks.find_positive_problems("arrow_damage", arrow_damage))

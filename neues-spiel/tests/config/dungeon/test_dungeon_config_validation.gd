@@ -81,63 +81,6 @@ func test_at_least_one_enemy_may_be_alive() -> void:
 	assert_string_contains(_problems_of(config), "max_total_alive_enemies")
 
 
-func test_waves_are_required_and_a_problem_of_a_wave_is_reported_with_its_position() -> void:
-	var config := DungeonConfigFixture.build_config()
-	config.waves = [] as Array[DungeonWaveDef]
-	assert_string_contains(_problems_of(config), "waves")
-
-	config = DungeonConfigFixture.build_config()
-	var broken_wave := DungeonConfigFixture.build_wave(30.0, 60.0)
-	broken_wave.spawns = [] as Array[WaveSpawnEntryDef]
-	config.waves = (
-		[DungeonConfigFixture.build_wave(0.0, 30.0), broken_wave] as Array[DungeonWaveDef]
-	)
-	assert_string_contains(_problems_of(config), "waves[1]: spawns")
-
-	config.waves = [null] as Array[DungeonWaveDef]
-	assert_string_contains(_problems_of(config), "waves[0]")
-
-
-func test_an_end_condition_is_required_and_its_problems_are_reported() -> void:
-	var config := DungeonConfigFixture.build_config()
-	config.end_condition = null
-	assert_string_contains(_problems_of(config), "end_condition")
-
-	config.end_condition = DefeatAllEnemiesEndCondition.new()
-	assert_string_contains(_problems_of(config), "end_condition: last_wave_ends_at_sec")
-
-
-func test_defeat_all_must_not_end_before_the_last_wave_ends() -> void:
-	var config := DungeonConfigFixture.build_config()
-	var condition := DefeatAllEnemiesEndCondition.new()
-	condition.last_wave_ends_at_sec = 59.0
-	config.end_condition = condition
-
-	assert_string_contains(_problems_of(config), "end_condition")
-
-	condition.last_wave_ends_at_sec = 60.0
-	assert_eq(config.validate(), [] as Array[String])
-
-
-func test_defeat_all_needs_waves_with_an_end() -> void:
-	var config := DungeonConfigFixture.build_config()
-	var endless_wave := DungeonConfigFixture.build_wave(0.0, INF)
-	config.waves = [endless_wave] as Array[DungeonWaveDef]
-
-	assert_string_contains(_problems_of(config), "end_condition")
-
-
-func test_other_end_conditions_do_not_care_about_the_wave_ends() -> void:
-	var config := DungeonConfigFixture.build_config()
-	var timer := SurvivalTimerEndCondition.new()
-	timer.duration_sec = 10.0
-	config.end_condition = timer
-	assert_eq(config.validate(), [] as Array[String])
-
-	config.end_condition = PlayerDeathEndCondition.new()
-	assert_eq(config.validate(), [] as Array[String])
-
-
 func test_the_xp_table_needs_entries_of_at_least_one() -> void:
 	var config := DungeonConfigFixture.build_config()
 	config.xp_per_level = [] as Array[int]

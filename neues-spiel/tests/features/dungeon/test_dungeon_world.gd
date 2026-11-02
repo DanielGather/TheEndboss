@@ -138,7 +138,7 @@ func test_the_player_is_sorted_by_its_feet_like_the_enemies() -> void:
 
 func test_a_new_wave_is_reported_once() -> void:
 	# Wellen ohne Gegner (Anzahl 0): Die Figur überlebt die 31 Sekunden sicher.
-	for wave in config.waves:
+	for wave in dungeon.scripted_waves:
 		wave.spawns[0].count = 0
 	var world := build_world()
 	watch_signals(world)

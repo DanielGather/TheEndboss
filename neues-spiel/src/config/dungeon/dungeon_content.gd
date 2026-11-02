@@ -1,7 +1,8 @@
 class_name DungeonContent
 extends Resource
-## Alles, was zum Dungeon gehört, in einem Objekt: die Config des Laufs, die Fähigkeiten mit ihren
-## Optionen, die Gegner und die Dev-Schalter. Es ist ein Teil des `GameContent` (Feld `dungeon`);
+## Alles, was zum Dungeon gehört, in einem Objekt: die Config des Laufs, die Dungeons mit ihren
+## Stufen und Wellen, die globale Skalierung, die Fähigkeiten mit ihren Optionen, die Gegner und die
+## Dev-Schalter. Es ist ein Teil des `GameContent` (Feld `dungeon`);
 ## `validate()` prüft die Teile und was einer allein nicht wissen kann: Die Gegner der Wellen
 ## existieren, Gegner-IDs sind eindeutig. Die Items der Drops prüft `GameContent`, denn nur dort
 ## gibt es die Items. Die Domain-Funktionen des Dungeons bekommen die einzelnen Teile als
@@ -9,8 +10,21 @@ extends Resource
 ## `AbilityStats.compute(ability_def, ...)`).
 
 @export_group("Lauf")
-## Welt, Wellen, Endbedingung, Leveling, Zielwahl, Beute.
+## Welt, Leveling, Zielwahl, Beute (gilt für alle Dungeons).
 @export var dungeon_config: DungeonConfig
+
+@export_group("Dungeons")
+## Alle Dungeons mit Stufen, Wellen und Endbedingung. Der erste nach `sort_order` ist der
+## Standard-Dungeon.
+@export var dungeons: Array[DungeonDef] = []
+
+@export_group("Skalierung")
+## Die globale Gegner-Skalierung (Ebene 1 der Override-Hierarchie).
+@export var scaling: EnemyScalingConfig
+## Der globale Director (Ebene 1).
+@export var director: DirectorConfig
+## Die globalen Elite-Werte (Ebene 1).
+@export var elite: EliteConfig
 
 @export_group("Fähigkeiten")
 ## Feuerball, die drei freischaltbaren Fähigkeiten und alle Level-up-Optionen.
@@ -33,6 +47,31 @@ func get_enemy(enemy_id: String) -> EnemyDef:
 	return null
 
 
+## Der Dungeon mit dieser ID, oder `null`, wenn es keinen gibt.
+func get_dungeon(dungeon_id: String) -> DungeonDef:
+	for dungeon in dungeons:
+		if dungeon != null and dungeon.id == dungeon_id:
+			return dungeon
+	return null
+
+
+## Der Dungeon mit der kleinsten `sort_order` (der Standard), oder `null` ohne Dungeons.
+func get_first_dungeon() -> DungeonDef:
+	var first_dungeon: DungeonDef = null
+	for dungeon in dungeons:
+		if (
+			dungeon != null
+			and (first_dungeon == null or dungeon.sort_order < first_dungeon.sort_order)
+		):
+			first_dungeon = dungeon
+	return first_dungeon
+
+
+## Ein Resolver über die globalen Configs (`DungeonValueResolver`).
+func create_resolver() -> DungeonValueResolver:
+	return DungeonValueResolver.create(scaling, director, elite)
+
+
 ## Prüft sich selbst und die Verweise untereinander (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -49,8 +88,41 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "dev_config", dev_config.validate())
 
+	problems.append_array(_find_scaling_problems())
+	problems.append_array(_find_dungeon_problems())
 	problems.append_array(_find_enemy_problems())
-	problems.append_array(_find_wave_reference_problems())
+	problems.append_array(_find_dungeon_reference_problems())
+	return problems
+
+
+func _find_scaling_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var global_configs: Dictionary[String, Object] = {
+		"scaling": scaling, "director": director, "elite": elite
+	}
+	for config_name in global_configs:
+		var global_config := global_configs[config_name]
+		if global_config == null:
+			problems.append("%s fehlt." % config_name)
+			continue
+		_append_prefixed(problems, config_name, global_config.validate())
+	return problems
+
+
+func _find_dungeon_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if dungeons.is_empty():
+		problems.append("dungeons ist leer.")
+	var seen_ids: Dictionary[String, bool] = {}
+	for dungeon_index in dungeons.size():
+		var dungeon := dungeons[dungeon_index]
+		if dungeon == null:
+			problems.append("dungeons[%d] fehlt." % dungeon_index)
+			continue
+		_append_prefixed(problems, 'Dungeon "%s"' % dungeon.id, dungeon.validate())
+		if seen_ids.has(dungeon.id):
+			problems.append('doppelte Dungeon-ID "%s".' % dungeon.id)
+		seen_ids[dungeon.id] = true
 	return problems
 
 
@@ -69,27 +141,63 @@ func _find_enemy_problems() -> Array[String]:
 	return problems
 
 
-## Jeder Eintrag jeder Welle nennt einen Gegner, den es gibt.
-func _find_wave_reference_problems() -> Array[String]:
+## Jeder Eintrag jeder Welle und jede Überschreibung nennt einen Gegner, den es gibt, und die
+## Basisfelder einer Überschreibung gibt es an diesem Gegner.
+func _find_dungeon_reference_problems() -> Array[String]:
 	var problems: Array[String] = []
-	if dungeon_config == null:
-		return problems
-
-	for wave_index in dungeon_config.waves.size():
-		var wave := dungeon_config.waves[wave_index]
-		if wave == null:
+	for dungeon in dungeons:
+		if dungeon == null:
 			continue
-		for entry_index in wave.spawns.size():
-			var entry := wave.spawns[entry_index]
-			if entry == null or entry.enemy_id.is_empty() or get_enemy(entry.enemy_id) != null:
+		var prefix := 'Dungeon "%s"' % dungeon.id
+		for wave_index in dungeon.scripted_waves.size():
+			var wave := dungeon.scripted_waves[wave_index]
+			if wave == null:
 				continue
+			for entry_index in wave.spawns.size():
+				var entry := wave.spawns[entry_index]
+				if entry == null or entry.enemy_id.is_empty() or get_enemy(entry.enemy_id) != null:
+					continue
+				problems.append(
+					(
+						'%s: scripted_waves[%d].spawns[%d]: Gegner "%s" ist unbekannt.'
+						% [prefix, wave_index, entry_index, entry.enemy_id]
+					)
+				)
+		_append_enemy_override_problems(problems, prefix, dungeon.enemy_overrides)
+		for tier_override in dungeon.tier_overrides:
+			if tier_override != null:
+				_append_enemy_override_problems(
+					problems,
+					"%s: Stufe %d" % [prefix, tier_override.tier],
+					tier_override.enemy_overrides
+				)
+	return problems
+
+
+func _append_enemy_override_problems(
+	problems: Array[String], prefix: String, enemy_overrides: Array[DungeonEnemyOverride]
+) -> void:
+	for enemy_override in enemy_overrides:
+		if enemy_override == null or enemy_override.enemy_id.is_empty():
+			continue
+		var enemy_def := get_enemy(enemy_override.enemy_id)
+		if enemy_def == null:
 			problems.append(
 				(
-					'waves[%d].spawns[%d]: Gegner "%s" ist unbekannt.'
-					% [wave_index, entry_index, entry.enemy_id]
+					'%s: enemy_overrides: Gegner "%s" ist unbekannt.'
+					% [prefix, enemy_override.enemy_id]
 				)
 			)
-	return problems
+			continue
+		if enemy_override.base == null:
+			continue
+		for base_problem in enemy_override.base.find_problems(enemy_def):
+			problems.append(
+				(
+					'%s: enemy_overrides "%s": base: %s'
+					% [prefix, enemy_override.enemy_id, base_problem]
+				)
+			)
 
 
 func _append_prefixed(

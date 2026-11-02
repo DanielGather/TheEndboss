@@ -14,6 +14,8 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left",
 
 ## Die Config der Welt im Test (vor `build_world` änderbar).
 var config: DungeonConfig
+## Der Dungeon der Welt im Test mit seinen Wellen (vor `build_world` änderbar).
+var dungeon: DungeonDef
 ## Die Dev-Schalter der Welt im Test (vor `build_world` änderbar).
 var dev_config: DungeonDevConfig
 
@@ -22,6 +24,7 @@ func before_each() -> void:
 	super.before_each()
 	start_game_with(SaveData.create_new(game_content))
 	config = DungeonConfigFixture.build_config()
+	dungeon = DungeonConfigFixture.build_dungeon()
 	dev_config = DungeonDevConfig.new()
 
 
@@ -51,6 +54,10 @@ func build_content() -> DungeonContent:
 	var real := game_content.dungeon
 	var content := DungeonContent.new()
 	content.dungeon_config = config
+	content.dungeons = [dungeon] as Array[DungeonDef]
+	content.scaling = real.scaling
+	content.director = real.director
+	content.elite = real.elite
 	content.abilities = real.abilities
 	content.enemies = real.enemies
 	content.dev_config = dev_config
@@ -72,8 +79,8 @@ func play_frames(world: DungeonWorld, count: int) -> void:
 ## Ein Lauf ohne Wellen: Nur, was der Test selbst spawnt, ist da (Ende erst nach 60 s).
 func without_waves() -> void:
 	var wave := DungeonConfigFixture.build_wave(1000.0, 1060.0)
-	config.waves = [wave] as Array[DungeonWaveDef]
-	(config.end_condition as DefeatAllEnemiesEndCondition).last_wave_ends_at_sec = 1060.0
+	dungeon.scripted_waves = [wave] as Array[DungeonWaveDef]
+	(dungeon.end_condition as DefeatAllEnemiesEndCondition).last_wave_ends_at_sec = 1060.0
 
 
 ## Spawnt einen echten Gegner dieser ID an dieser Stelle (schon in der Welt).
@@ -122,7 +129,7 @@ func wait_for_the_death(world: DungeonWorld, all_but_last: bool = false) -> void
 ## Die Wellen schicken niemanden (vor `build_world`): Der Lauf endet mit dem Ende der Wellen als
 ## Sieg.
 func no_enemies_in_the_waves() -> void:
-	for wave in config.waves:
+	for wave in dungeon.scripted_waves:
 		wave.spawns[0].count = 0
 
 

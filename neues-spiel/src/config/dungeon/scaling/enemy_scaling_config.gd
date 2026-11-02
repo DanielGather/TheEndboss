@@ -1,0 +1,54 @@
+class_name EnemyScalingConfig
+extends Resource
+## Wie Gegnerwerte mit Stufe und Laufzeit wachsen (`EnemyScalingConfig` in
+## PRD_Dungeon_Skalierung 6.1). Endwert = Basiswert x Stufen-Kurve x Zeit-Kurve, danach auf
+## `limits` begrenzt (`EnemyStatScaler`). Es gibt eine globale Instanz (`DungeonContent.scaling`);
+## Gegnertyp, Dungeon, Dungeon-Gegner und Stufe überschreiben einzelne Felder
+## (`EnemyScalingOverride`, Reihenfolge in PRD 4). Wer die Kurven ändert, ändert sie hier.
+
+@export_group("Kurven")
+## Leben. Wirkt auf `hp`.
+@export var hp: StatScaling
+## Schaden. Wirkt auf Kontakt-, Pfeil- und Laserschaden.
+@export var damage: StatScaling
+## Lauftempo. Wirkt auf `move_speed_px` (Grenze: `limits.move_speed_px_max`).
+@export var move_speed: StatScaling
+## Angriffstempo. Größer als 1 = schneller: Die Abklingzeiten (Kontakt, Schuss, Laser-Pause) werden
+## durch den Multiplikator geteilt (Grenze: `limits.attack_cooldown_ms_min`).
+@export var attack_speed: StatScaling
+## Geschosstempo. Wirkt auf die Pfeilgeschwindigkeit (Grenze: `limits.projectile_speed_px_max`).
+@export var projectile_speed: StatScaling
+## EXP-Belohnung. Standard: keine Skalierung, denn wer auf hohen Stufen schneller levelt, wird
+## zusätzlich stärker.
+@export var xp_reward: StatScaling
+
+@export_group("Grenzen")
+## Die harten Grenzen nach allen Multiplikatoren.
+@export var limits: EnemyScalingLimits
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var named_scalings: Dictionary[String, StatScaling] = {
+		"hp": hp,
+		"damage": damage,
+		"move_speed": move_speed,
+		"attack_speed": attack_speed,
+		"projectile_speed": projectile_speed,
+		"xp_reward": xp_reward,
+	}
+	for scaling_name in named_scalings:
+		var scaling := named_scalings[scaling_name]
+		if scaling == null:
+			problems.append("%s fehlt." % scaling_name)
+			continue
+		for scaling_problem in scaling.validate():
+			problems.append("%s: %s" % [scaling_name, scaling_problem])
+
+	if limits == null:
+		problems.append("limits fehlt.")
+		return problems
+	for limit_problem in limits.validate():
+		problems.append("limits: %s" % limit_problem)
+	return problems

@@ -1,7 +1,8 @@
 class_name DungeonConfig
 extends Resource
 ## Die Zahlen des Dungeons (`DUNGEON_CONFIG` in dungeon.config.ts in TheIdle, PRD
-## Dungeon_Survival_Modus 6.3 und 9): Welt, Wellen, Endbedingung, Leveling, Zielwahl und Beute.
+## Dungeon_Survival_Modus 6.3 und 9): Welt, Leveling, Zielwahl und Beute. Wellen und Endbedingung
+## stehen seit PRD_Dungeon_Skalierung je Dungeon in der `DungeonDef`.
 ## Maximales Leben und Tempo der Figur stehen bewusst NICHT hier, sondern kommen aus den Endwerten
 ## (`GameState.get_final_stats()`, PRD 8): dieser Block enthält nur arena-eigene Werte, keine
 ## Charakterwerte. Die Hintergrundfarbe stammt aus dungeon-tilemap.config.ts (`backgroundColor`,
@@ -54,16 +55,6 @@ enum NoTargetCooldown {
 ## Wie weit ein Pfeil außerhalb der Welt fliegt, bevor er verschwindet, in Einheiten (mindestens
 ## 0). In der Referenz eine Konstante im Code (`margin` in `updateArrows`): 60.
 @export var arrow_exit_margin_px: float = 60.0
-
-@export_group("Wellen")
-## Die Wellen (Referenz: zehn à 30 Sekunden). Pro Welle stellst du ein, WELCHE Gegner und WIE VIELE
-## davon kommen. Läuft eine Welle ab, bevor alle Einheiten gespawnt sind, spawnt der Rest nicht
-## mehr nach; die nächste Welle beginnt trotzdem pünktlich.
-@export var waves: Array[DungeonWaveDef] = []
-## Wann der Lauf endet. Referenz: alle Gegner besiegen, ab dem Ende der letzten Welle
-## (`DefeatAllEnemiesEndCondition`, 300 Sekunden = 10 Wellen mal 30). Ändern sich Zahl oder Dauer
-## der Wellen, muss dieser Wert mit.
-@export var end_condition: DungeonEndCondition
 
 @export_group("Leveling")
 ## EXP bis zum nächsten Level je Level (Index 0 = Level 1 zu 2), jeder Eintrag mindestens 1. Läuft
@@ -126,7 +117,6 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_find_world_problems())
 	problems.append_array(_find_enemy_limit_problems())
-	problems.append_array(_find_wave_problems())
 	problems.append_array(_find_leveling_problems())
 	problems.append_array(_find_loot_problems())
 	problems.append_array(_find_debug_problems())
@@ -192,32 +182,6 @@ func _is_world_valid() -> bool:
 		and world_size.x > 0.0
 		and world_size.y > 0.0
 	)
-
-
-func _find_wave_problems() -> Array[String]:
-	var problems: Array[String] = []
-	if waves.is_empty():
-		problems.append("waves ist leer.")
-	for wave_index in waves.size():
-		var wave := waves[wave_index]
-		if wave == null:
-			problems.append("waves[%d] fehlt." % wave_index)
-			continue
-		for wave_problem in wave.validate():
-			problems.append("waves[%d]: %s" % [wave_index, wave_problem])
-
-	if end_condition == null:
-		problems.append("end_condition fehlt.")
-		return problems
-	for end_problem in end_condition.validate():
-		problems.append("end_condition: %s" % end_problem)
-	var valid_waves: Array[DungeonWaveDef] = []
-	for wave in waves:
-		if wave != null:
-			valid_waves.append(wave)
-	for end_problem in end_condition.find_wave_problems(valid_waves):
-		problems.append("end_condition: %s" % end_problem)
-	return problems
 
 
 func _find_leveling_problems() -> Array[String]:

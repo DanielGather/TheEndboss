@@ -94,7 +94,7 @@ func test_a_duplicate_enemy_id_is_reported() -> void:
 
 func test_a_wave_that_names_an_unknown_enemy_is_reported_with_wave_and_entry() -> void:
 	var content := DungeonContentFixture.build_content()
-	content.dungeon_config.waves[1].spawns[0].enemy_id = "goblin_ranged"
+	content.dungeons[0].scripted_waves[1].spawns[0].enemy_id = "goblin_ranged"
 
 	var problems := _problems_of(content)
 
@@ -107,7 +107,7 @@ func test_waves_may_name_every_enemy_of_the_content() -> void:
 		[EnemyFixture.build_melee("skeleton_melee"), EnemyFixture.build_ranged("goblin_ranged")]
 		as Array[EnemyDef]
 	)
-	content.dungeon_config.waves[1].spawns[0].enemy_id = "goblin_ranged"
+	content.dungeons[0].scripted_waves[1].spawns[0].enemy_id = "goblin_ranged"
 
 	assert_eq(content.validate(), [] as Array[String])
 
@@ -129,8 +129,8 @@ func test_an_enemy_without_a_wave_is_valid() -> void:
 
 func test_a_missing_wave_does_not_stop_the_check_of_the_others() -> void:
 	var content := DungeonContentFixture.build_content()
-	content.dungeon_config.waves[0] = null
-	content.dungeon_config.waves[1].spawns[0].enemy_id = "ghost"
+	content.dungeons[0].scripted_waves[0] = null
+	content.dungeons[0].scripted_waves[1].spawns[0].enemy_id = "ghost"
 
 	var problems := _problems_of(content)
 

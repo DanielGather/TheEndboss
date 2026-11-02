@@ -556,7 +556,7 @@ Bewusst anders als die Referenz: Das Upgrade `fireball_cooldown_reduction` ("Red
 ## Dungeon-Wellen und Gegnergrenze (von Daniel eingestellt)
 
 **Referenz:** zehn Wellen mit 10 bis 25 Gegnern je Eintrag, höchstens 150 Gegner gleichzeitig (`maxTotalAliveEnemies`).
-**Hier:** `dungeon_config.tres` hat deutlich mehr Gegner (z. B. 75 bis 350 Skelette je Welle, Welle 10 mit 350 Skeletten im Takt 100 ms) und `max_total_alive_enemies = 5000`. Einträge mit `count = 0` spawnen nicht; die Validierung erlaubt deshalb 0 (negativ bleibt ungültig). Die Config-Tests prüfen diese Werte.
+**Hier:** `dungeons/crypt.tres` (früher `dungeon_config.tres`, siehe "Dungeon-Skalierung") hat deutlich mehr Gegner (z. B. 75 bis 350 Skelette je Welle, Welle 10 mit 350 Skeletten im Takt 100 ms) und `max_total_alive_enemies = 5000`. Einträge mit `count = 0` spawnen nicht; die Validierung erlaubt deshalb 0 (negativ bleibt ungültig). Die Config-Tests prüfen diese Werte.
 **Warum:** Wunsch des Spielers (Balance).
 
 ## Patchnotes im Spiel (neu, ohne Vorbild in TheIdle)
@@ -566,3 +566,18 @@ TheIdle hat keine Patchnotes. Hier: `CHANGELOG.md` (eine Quelle, Format `## <Ver
 **Speicherort:** nicht im Spielstand, sondern `user://settings.cfg` (`LocalSettingsRepository`, Schlüssel `last_seen_version`), damit das Zurücksetzen des Fortschritts sie nicht berührt. Adapter: `SettingsRepository` (abstrakt), `ChangelogSource` / `FileChangelogSource`. Die Hauptszene nimmt in Tests Fälschungen über `MainScreen.default_settings_repository` und `default_changelog_source`, die `UiStateTestCase` setzt.
 
 **Export:** `.md` exportiert Godot nicht von selbst; im Preset "Windows Desktop" steht deshalb `include_filter="CHANGELOG.md"` in `export_presets.cfg`. Zu prüfen bei der Abnahme: Im Release-Build erscheint der Text.
+
+## Dungeon-Skalierung, Etappe 1 (neu, ohne Vorbild in TheIdle; PRD `docs/PRD_Dungeon_Skalierung.md`)
+
+Umgesetzt sind PRD-Schritte 1–4: Kurven, Override-Hierarchie, Gegner-Skalierung, Dungeons als Resource. Abweichungen vom PRD (TypeScript) zu Godot:
+
+- **Kurven:** `ScalingCurve` ist eine abstrakte Resource mit je einer Klasse pro `mode` (`NoScalingCurve`, `LinearScalingCurve`, `ExponentialScalingCurve`, `TableScalingCurve`, Regel 4) statt einer Union. `min`/`max` sind `min_multiplier`/`max_multiplier` (Standard `-INF`/`INF`, wie `end_at_sec` bei den Wellen).
+- **Overrides (`DeepPartial`):** GDScript hat keine optionalen Felder. Eine Überschreibung (`ConfigOverride`, je Config-Art eine Unterklasse) trägt eine vollständige typisierte Config (`values`) und die Liste `overridden_fields` mit Pfaden wie `hp.per_tier` oder `base_chance`; nur diese Felder gelten. Resources und Listen werden kopiert/ersetzt. `validate()` meldet Tippfehler in den Pfaden (`ConfigFieldPath`). Basiswerte pro Dungeon (`enemyOverrides[id].base`) sind auf Zahlenwerte beschränkt (`EnemyBaseOverride`).
+- **`enemyOverrides` und `tierOverrides`** sind Listen (`Array[DungeonEnemyOverride]`, `Array[TierOverrideDef]`) mit `enemy_id` bzw. `tier` statt Dictionaries.
+- **`computeEnemyStats`:** `EnemyDef.scaled(multipliers, limits)` gibt eine Kopie der Gegner-Config mit skalierten Werten zurück (statt eines `EnemyRuntimeStats`); der Gegner liest sie wie bisher aus `get_def()`. Die Multiplikatoren berechnet `EnemyStatMultipliers.compute`; `RunEnemyScaling` löst beim Laufstart je Gegner einmal auf (`DungeonValueResolver`) und skaliert beim Spawn nach Laufzeit (`timeScalingAppliesAt: 'spawn'`; `'continuous'` und die Overtime-Kurve fehlen noch, sie kommen mit ihren Schritten).
+- **Grenzen:** `limits` gelten immer, auch auf Stufe 1 (liegt ein Basiswert außerhalb, wird er begrenzt). Die Vorwarnzeit des Lasers wird nur nach unten begrenzt.
+- **EXP-Belohnung** wächst standardmäßig nicht (`xp_reward` mit `NoScalingCurve`), wie im PRD empfohlen.
+- **Spawn-Seiten** des Directors sind eine Bitmaske (`spawn_sides`, im Inspector Häkchen) statt einer Liste.
+- **Krypta spielt unverändert (Akzeptanzkriterium 13):** Die globale Zeit-Kurve (+8 % Leben, +4 % Schaden, +2 % Tempo je Minute) würde den Bestands-Dungeon über 5 Minuten merklich verändern. Die Krypta (`dungeons/crypt.tres`) schaltet sie deshalb per Dungeon-Override ab (`hp.per_minute`, `damage.per_minute`, `move_speed.per_minute`); die Stufen-Kurven gelten ab Stufe 2. Neue Dungeons erben die Zeit-Kurve.
+- **Migration:** `waves` und `end_condition` wanderten aus der `DungeonConfig` in die `DungeonDef` (`scripted_waves`, `end_condition`); der Ablauf ist unverändert. `spawn_mode`, `enemy_pool`, Modifikatoren, Overtime, Boss und `unlock_requirement` fehlen noch (spätere Schritte). Die Welt spielt vorerst den Dungeon mit der kleinsten `sort_order` auf seiner niedrigsten Stufe (`DungeonContent.get_first_dungeon`).
+- **Noch ohne Verbraucher:** `DirectorConfig` und `EliteConfig` samt Überschreibungen werden aufgelöst (PRD 4), aber noch nicht gelesen.

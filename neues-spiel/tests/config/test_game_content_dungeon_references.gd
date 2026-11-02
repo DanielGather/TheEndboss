@@ -108,7 +108,7 @@ func test_a_problem_of_the_dungeon_is_reported_with_its_prefix() -> void:
 
 func test_an_unreachable_enemy_of_a_wave_is_reported_through_the_game_content() -> void:
 	var content := ContentFixture.build_content()
-	content.dungeon.dungeon_config.waves[0].spawns[0].enemy_id = "ghost"
+	content.dungeon.dungeons[0].scripted_waves[0].spawns[0].enemy_id = "ghost"
 
 	var problems := content.validate()
 

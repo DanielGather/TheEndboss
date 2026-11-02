@@ -24,7 +24,9 @@ func _fill(hud: DungeonHud, bar_name: String) -> float:
 
 
 func _running_run() -> DungeonRun:
-	var run := DungeonRun.create(DungeonConfigFixture.build_config(), 1200.0)
+	var run := DungeonRun.create(
+		DungeonConfigFixture.build_config(), DungeonConfigFixture.build_dungeon(), 1200.0
+	)
 	run.start()
 	return run
 

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EliteConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="lin"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/elite_multipliers.gd" id="mul"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/elite_visual_config.gd" id="vis"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/elite_affix_count.gd" id="aff"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/elite_config.gd" id="el"]
+
+[sub_resource type="Resource" id="e_tier"]
+script = ExtResource("lin")
+per_step = 0.1
+
+[sub_resource type="Resource" id="e_min"]
+script = ExtResource("lin")
+per_step = 0.25
+
+[sub_resource type="Resource" id="mult"]
+script = ExtResource("mul")
+
+[sub_resource type="Resource" id="vis"]
+script = ExtResource("vis")
+
+[sub_resource type="Resource" id="aff0"]
+script = ExtResource("aff")
+max_count = 1
+
+[sub_resource type="Resource" id="aff1"]
+script = ExtResource("aff")
+from_tier = 10
+max_count = 2
+
+[sub_resource type="Resource" id="aff2"]
+script = ExtResource("aff")
+from_tier = 20
+min_count = 2
+max_count = 3
+
+[resource]
+script = ExtResource("el")
+chance_per_tier = SubResource("e_tier")
+chance_per_minute = SubResource("e_min")
+multipliers = SubResource("mult")
+affix_count = Array[ExtResource("aff")]([SubResource("aff0"), SubResource("aff1"), SubResource("aff2")])
+visual = SubResource("vis")

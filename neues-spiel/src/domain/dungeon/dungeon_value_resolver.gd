@@ -1,0 +1,133 @@
+class_name DungeonValueResolver
+extends RefCounted
+## Löst die Werte eines Dungeons auf (`resolveDungeonValues` in PRD_Dungeon_Skalierung 4): Von der
+## globalen Config aus werden fünf Ebenen darübergelegt, jede ändert nur ihre gesetzten Felder
+## (`ConfigOverrideMerge`), eine spätere schlägt eine frühere:
+##
+## 1. global (die Configs des Resolvers), 2. Gegnertyp (`EnemyDef.scaling`), 3. Dungeon
+## (`DungeonDef.scaling`, `director`, `elite`), 4. Dungeon-Gegner (`DungeonDef.enemy_overrides`),
+## 5. Stufe (`DungeonDef.tier_overrides`, darin zuerst die Ebenen des Dungeons, dann die Gegner der
+## Stufe). Basiswerte (`EnemyBaseOverride`) kennen nur die Ebenen 4 und 5.
+##
+## Die Funktion ist rein (Regel 5): Weder die globalen Configs noch die des Dungeons werden
+## verändert, jedes Ergebnis ist eine eigene Kopie. Der Lauf berechnet es beim Start einmal und
+## merkt es sich, nicht pro Frame.
+
+var _global_scaling: EnemyScalingConfig
+var _global_director: DirectorConfig
+var _global_elite: EliteConfig
+
+
+## Ein Resolver über die globalen Configs (Ebene 1).
+static func create(
+	global_scaling: EnemyScalingConfig, global_director: DirectorConfig, global_elite: EliteConfig
+) -> DungeonValueResolver:
+	var resolver := DungeonValueResolver.new()
+	resolver._global_scaling = global_scaling
+	resolver._global_director = global_director
+	resolver._global_elite = global_elite
+	return resolver
+
+
+## Die Werte für diesen Dungeon und diese Stufe; mit `enemy_def` (ein Gegner des Inhalts, `null` =
+## keiner) auch dessen Skalierung und Basiswerte.
+func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedValues:
+	var resolved := ResolvedValues.new()
+	resolved.scaling = _global_scaling.duplicate_deep()
+	resolved.director = _global_director.duplicate_deep()
+	resolved.elite = _global_elite.duplicate_deep()
+
+	var enemy_id := ""
+	if enemy_def != null:
+		enemy_id = enemy_def.id
+		resolved.enemy_def = enemy_def.duplicate() as EnemyDef
+		_layer(
+			resolved,
+			ResolvedValues.SCALING_PREFIX,
+			resolved.scaling,
+			enemy_def.scaling,
+			ResolvedValues.Origin.ENEMY
+		)
+
+	_layer(
+		resolved,
+		ResolvedValues.SCALING_PREFIX,
+		resolved.scaling,
+		dungeon.scaling,
+		ResolvedValues.Origin.DUNGEON
+	)
+	_layer(
+		resolved,
+		ResolvedValues.DIRECTOR_PREFIX,
+		resolved.director,
+		dungeon.director,
+		ResolvedValues.Origin.DUNGEON
+	)
+	_layer(
+		resolved,
+		ResolvedValues.ELITE_PREFIX,
+		resolved.elite,
+		dungeon.elite,
+		ResolvedValues.Origin.DUNGEON
+	)
+	_layer_enemy(
+		resolved, dungeon.find_enemy_override(enemy_id), ResolvedValues.Origin.DUNGEON_ENEMY
+	)
+
+	var tier_override := dungeon.find_tier_override(tier)
+	if tier_override != null:
+		_layer(
+			resolved,
+			ResolvedValues.SCALING_PREFIX,
+			resolved.scaling,
+			tier_override.scaling,
+			ResolvedValues.Origin.TIER
+		)
+		_layer(
+			resolved,
+			ResolvedValues.DIRECTOR_PREFIX,
+			resolved.director,
+			tier_override.director,
+			ResolvedValues.Origin.TIER
+		)
+		_layer(
+			resolved,
+			ResolvedValues.ELITE_PREFIX,
+			resolved.elite,
+			tier_override.elite,
+			ResolvedValues.Origin.TIER
+		)
+		_layer_enemy(
+			resolved, tier_override.find_enemy_override(enemy_id), ResolvedValues.Origin.TIER
+		)
+	return resolved
+
+
+## Eine Ebene eines Gegner-Eintrags: erst die Basiswerte, dann die Skalierung.
+func _layer_enemy(
+	resolved: ResolvedValues, enemy_override: DungeonEnemyOverride, origin: ResolvedValues.Origin
+) -> void:
+	if enemy_override == null:
+		return
+	if resolved.enemy_def != null:
+		_layer(
+			resolved, ResolvedValues.BASE_PREFIX, resolved.enemy_def, enemy_override.base, origin
+		)
+	_layer(
+		resolved, ResolvedValues.SCALING_PREFIX, resolved.scaling, enemy_override.scaling, origin
+	)
+
+
+## Legt eine Überschreibung auf das Ziel und merkt die Herkunft jedes ihrer Felder.
+func _layer(
+	resolved: ResolvedValues,
+	prefix: String,
+	target: Object,
+	field_override: ConfigOverride,
+	origin: ResolvedValues.Origin
+) -> void:
+	if field_override == null:
+		return
+	ConfigOverrideMerge.apply(target, field_override)
+	for field_path in field_override.overridden_fields:
+		resolved.record("%s.%s" % [prefix, field_path], origin)

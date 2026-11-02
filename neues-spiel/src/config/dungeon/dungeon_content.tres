@@ -9,9 +9,19 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/enemies/cultist_mage.tres" id="7_s5kje"]
 [ext_resource type="Script" path="res://src/config/dungeon/dungeon_content.gd" id="8_7rtv2"]
 
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeons/crypt.tres" id="9_crypt"]
+[ext_resource type="Script" path="res://src/config/dungeon/dungeon_def.gd" id="10_defscript"]
+[ext_resource type="Resource" path="res://src/config/dungeon/scaling/enemy_scaling.tres" id="11_scaling"]
+[ext_resource type="Resource" path="res://src/config/dungeon/scaling/director.tres" id="12_director"]
+[ext_resource type="Resource" path="res://src/config/dungeon/scaling/elite.tres" id="13_elite"]
+
 [resource]
 script = ExtResource("8_7rtv2")
 dungeon_config = ExtResource("3_jftbm")
 abilities = ExtResource("1_jktvg")
 enemies = Array[ExtResource("4_h4mi5")]([ExtResource("5_6o3ms"), ExtResource("6_r6iuv"), ExtResource("7_s5kje")])
 dev_config = ExtResource("2_ft8hl")
+dungeons = Array[ExtResource("10_defscript")]([ExtResource("9_crypt")])
+scaling = ExtResource("11_scaling")
+director = ExtResource("12_director")
+elite = ExtResource("13_elite")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DirectorConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="lin"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/director_config.gd" id="dir"]
+
+[sub_resource type="Resource" id="c_tier"]
+script = ExtResource("lin")
+per_step = 0.03
+max_multiplier = 2.5
+
+[sub_resource type="Resource" id="c_min"]
+script = ExtResource("lin")
+per_step = 0.35
+
+[resource]
+script = ExtResource("dir")
+credits_per_tier = SubResource("c_tier")
+credits_per_minute = SubResource("c_min")

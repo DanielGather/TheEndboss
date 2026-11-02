@@ -20,7 +20,7 @@ enum Phase { READY, RUNNING, DYING, ENDED }
 ## Wie der Lauf ausging (`DungeonRunOutcome`); `NONE`, solange er nicht beendet ist.
 enum Ending { NONE, COMPLETED, DIED }
 
-var _config: DungeonConfig
+var _dungeon: DungeonDef
 var _death_delay_ms: float
 var _phase: Phase = Phase.READY
 var _ending: Ending = Ending.NONE
@@ -33,11 +33,11 @@ var _loot: Dictionary[String, int] = {}
 var _is_result_taken: bool = false
 
 
-## Ein Lauf, bereit zum Start. `death_delay_ms` ist die Wartezeit zwischen dem Tod der Figur und
-## dem Ende (`death_result_delay_ms` der `WizardSpriteConfig`).
-static func create(config: DungeonConfig, death_delay_ms: float) -> DungeonRun:
+## Ein Lauf, bereit zum Start, in diesem Dungeon. `death_delay_ms` ist die Wartezeit zwischen dem
+## Tod der Figur und dem Ende (`death_result_delay_ms` der `WizardSpriteConfig`).
+static func create(config: DungeonConfig, dungeon: DungeonDef, death_delay_ms: float) -> DungeonRun:
 	var run := DungeonRun.new()
-	run._config = config
+	run._dungeon = dungeon
 	run._death_delay_ms = death_delay_ms
 	run._leveling = RunLeveling.create(config)
 	return run
@@ -76,7 +76,7 @@ func get_elapsed_seconds() -> float:
 
 ## Die 1-basierte Nummer der zuletzt begonnenen Welle (`CurrentWave`).
 func get_wave_number() -> int:
-	return CurrentWave.get_number(_config.waves, get_elapsed_seconds())
+	return CurrentWave.get_number(_dungeon.scripted_waves, get_elapsed_seconds())
 
 
 ## EXP, Level-ups und gewählte Upgrades dieses Laufs.
@@ -116,7 +116,7 @@ func get_loot() -> Dictionary[String, int]:
 func check_end(alive_enemy_count: int) -> bool:
 	if not is_running():
 		return false
-	if not _config.end_condition.is_met(get_elapsed_seconds(), alive_enemy_count):
+	if not _dungeon.end_condition.is_met(get_elapsed_seconds(), alive_enemy_count):
 		return false
 	_end(Ending.COMPLETED)
 	return true

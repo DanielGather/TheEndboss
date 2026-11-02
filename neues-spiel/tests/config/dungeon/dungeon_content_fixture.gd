@@ -2,8 +2,13 @@ class_name DungeonContentFixture
 extends RefCounted
 ## Test-Hilfe: ein kleiner, gültiger `DungeonContent` zum gezielten Kaputtmachen (Ablehnungsfälle).
 ## Passt zum `ContentFixture` (Items `raw_ore_copper` und `ingot_copper`, Ausrüstung `iron_hat`):
-## ein Nahkämpfer `skeleton_melee` mit einem Kupfererz-Drop, zwei Wellen, die ihn nennen, und ein
-## paar Optionen, davon eine mit Voraussetzung. Die echten Werte prüfen die Tests der Klassen.
+## ein Nahkämpfer `skeleton_melee` mit einem Kupfererz-Drop, ein Dungeon mit zwei Wellen, die ihn
+## nennen, die echte globale Skalierung (als Kopie) und ein paar Optionen, davon eine mit
+## Voraussetzung. Die echten Werte prüfen die Tests der Klassen.
+
+const SCALING_PATH: String = "res://src/config/dungeon/scaling/enemy_scaling.tres"
+const DIRECTOR_PATH: String = "res://src/config/dungeon/scaling/director.tres"
+const ELITE_PATH: String = "res://src/config/dungeon/scaling/elite.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -35,6 +40,10 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 static func build_content() -> DungeonContent:
 	var content := DungeonContent.new()
 	content.dungeon_config = DungeonConfigFixture.build_config()
+	content.dungeons = [DungeonConfigFixture.build_dungeon()] as Array[DungeonDef]
+	content.scaling = load(SCALING_PATH).duplicate_deep() as EnemyScalingConfig
+	content.director = load(DIRECTOR_PATH).duplicate_deep() as DirectorConfig
+	content.elite = load(ELITE_PATH).duplicate_deep() as EliteConfig
 	content.abilities = build_abilities()
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]
 	content.dev_config = DungeonDevConfig.new()

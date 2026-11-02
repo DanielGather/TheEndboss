@@ -35,13 +35,39 @@ extends Resource
 ## Items, die der Gegner beim Tod fallen lassen kann. Leere Liste = er lässt nichts fallen.
 @export var drops: Array[ItemDropDef] = []
 
+@export_group("Skalierung")
+## Überschreibt die globale Skalierung (`DungeonContent.scaling`) nur für diesen Gegnertyp (Ebene 2
+## der Override-Hierarchie, PRD_Dungeon_Skalierung 4). Leer = die globale gilt. Beispiel: Der
+## Magier wächst nur um 12 % je Stufe, `overridden_fields = ["hp.per_tier"]`.
+@export var scaling: EnemyScalingOverride
+
 ## Die Sprites dieses Gegners (je Art ein eigener Typ in der Unterklasse).
 @abstract func get_sprite() -> EnemySpriteDef
+
+
+## Ein Abbild mit den Werten nach Stufe und Laufzeit (`computeEnemyStats` in
+## PRD_Dungeon_Skalierung 6.2): Leben, Schaden, Tempo, Abklingzeiten, Geschosstempo und EXP mal
+## `multipliers`, dann auf `limits` begrenzt. Der Gegner behält die Werte, die er beim Spawnen
+## bekam. Sprites, Drops und alle übrigen Werte teilt das Abbild mit dem Original, das unverändert
+## bleibt.
+func scaled(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> EnemyDef:
+	var scaled_def := duplicate() as EnemyDef
+	scaled_def._scale_in_place(multipliers, limits)
+	return scaled_def
+
 
 ## Ein lebender Gegner dieser Art für den Lauf (`EnemyHorde.spawn`): Jede Art erzeugt ihre eigene
 ## Klasse (`MeleeDungeonEnemy` ...), der Lauf fragt nie nach der Art. `walk_start_ms` ist die
 ## Startzeit im Walk-Clip.
 @abstract func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> DungeonEnemy
+
+
+## Skaliert die Werte dieser Instanz (`scaled` ruft es am Abbild auf). Eine Unterklasse ruft
+## `super` und skaliert danach ihre eigenen Werte.
+func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
+	hp *= multipliers.hp
+	move_speed_px = minf(move_speed_px * multipliers.move_speed, limits.move_speed_px_max)
+	xp_reward = maxi(0, roundi(xp_reward * multipliers.xp_reward))
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Eine Unterklasse hängt ihre Werte an. Gegen
@@ -65,6 +91,10 @@ func validate() -> Array[String]:
 			continue
 		for drop_problem in drop.validate():
 			problems.append("drops[%d]: %s" % [drop_index, drop_problem])
+
+	if scaling != null:
+		for scaling_problem in scaling.find_problems():
+			problems.append("scaling: %s" % scaling_problem)
 
 	var sprite := get_sprite()
 	if sprite == null:

@@ -9,7 +9,7 @@ TheEndboss ist die Godot-Neuimplementierung des TypeScript-Spiels TheIdle (Refer
 - Godot 4.7.2, GDScript, **statische Typisierung überall**: Variablen, Parameter, Rückgabewerte, `Array[T]`, `Dictionary[K, V]`. `untyped_declaration` steht in `project.godot` auf *Error*.
 - Bezeichner Englisch, Kommentare und UI-Texte Deutsch. Dateien `snake_case.gd`, `class_name` in PascalCase, Konstanten und Enum-Werte `UPPER_SNAKE`, Signale in Vergangenheitsform (`level_changed`). Einrückung mit Tabs, Skripte UTF-8 ohne BOM.
 - Formatieren: `powershell -File tools/format.ps1`, nicht `gdformat` direkt. Unter Windows schreibt `gdformat` CRLF, das Skript stellt danach LF ohne BOM her (das Repository ist überall LF).
-- Vor jedem Commit: `powershell -File tools/check.ps1` (gdformat, gdlint, Tests). Nur Tests: `powershell -File tools/run_tests.ps1`. Der Runner importiert das Projekt, führt GUT headless aus und liefert auch dann Exit-Code ≠ 0, wenn ein Skript nicht lädt – GUT meldet ein Skript mit Parse-Error sonst fälschlich als grün.
+- Vor jedem Commit: `powershell -File tools/check.ps1` (gdformat, gdlint, Tests). Nur Tests: `powershell -File tools/run_tests.ps1` (Befehl für Tests und Fehlerprüfung nach jeder Etappe). Der Runner importiert das Projekt (`godot --headless --path . --import`, meldet Parse-Fehler der Skripte), führt GUT headless aus und liefert auch dann Exit-Code ≠ 0, wenn ein Skript nicht lädt – GUT meldet ein Skript mit Parse-Error sonst fälschlich als grün.
 - Godot-Binary: `godot` im PATH, alternativ Umgebungsvariable `GODOT_BIN`. Parst gdformat/gdlint eine neue Godot-Syntax nicht, wird das Skript nicht verbogen, sondern in `docs/migration/NOTES.md` vermerkt.
 - Eingecheckt werden `.uid`- und `.import`-Dateien, nicht `.godot/`.
 
