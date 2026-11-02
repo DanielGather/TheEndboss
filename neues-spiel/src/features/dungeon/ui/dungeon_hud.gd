@@ -12,8 +12,11 @@ extends Control
 ## Die Texte des HUD.
 @export var ui_config: DungeonUiConfig
 
+var _banner_serial: int = 0
+
 @onready var _hp_bar: LabeledProgressBar = %HpBar
 @onready var _xp_bar: LabeledProgressBar = %XpBar
+@onready var _banner_label: Label = %BannerLabel
 @onready var _tier_label: Label = %TierLabel
 @onready var _time_label: Label = %TimeLabel
 @onready var _wave_label: Label = %WaveLabel
@@ -28,6 +31,22 @@ func show_hp(hp: float, max_hp: float) -> void:
 	_hp_bar.show_progress(
 		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
 	)
+
+
+## Zeigt einen Hinweis (Welle, Druckphase) für `banner_duration_ms`; ein neuer ersetzt den alten.
+func show_banner(text: String) -> void:
+	_banner_label.text = text
+	_banner_label.visible = true
+	_banner_serial += 1
+	var shown_serial := _banner_serial
+	await get_tree().create_timer(ui_config.banner_duration_ms / 1000.0).timeout
+	if shown_serial == _banner_serial:
+		_banner_label.visible = false
+
+
+## Der Text des Hinweises, solange er zu sehen ist; sonst leer.
+func get_banner_text() -> String:
+	return _banner_label.text if _banner_label.visible else ""
 
 
 ## Dungeon und Stufe des Laufs (PRD_Dungeon_Skalierung 14.3).

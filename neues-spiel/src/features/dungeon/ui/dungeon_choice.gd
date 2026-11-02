@@ -14,12 +14,15 @@ var highest_cleared_tier: int
 var required_dungeon_name: String
 ## Die Stufe, die dort geschafft sein muss; 0, wenn der Dungeon frei ist.
 var required_tier: int
+## Die Namen der Modifikatoren des Dungeons.
+var modifier_labels: Array[String]
 
 
 static func create(
 	choice_dungeon: DungeonDef,
 	progress: Dictionary[String, DungeonProgressEntry],
-	all_dungeons: Array[DungeonDef]
+	all_dungeons: Array[DungeonDef],
+	dungeon_modifiers: Array[DungeonModifierDef] = []
 ) -> DungeonChoice:
 	var choice := DungeonChoice.new()
 	choice.dungeon = choice_dungeon
@@ -27,6 +30,8 @@ static func create(
 	choice.highest_cleared_tier = (
 		DungeonProgress.get_entry(progress, choice_dungeon).highest_cleared_tier
 	)
+	for modifier in dungeon_modifiers:
+		choice.modifier_labels.append(modifier.label)
 	var requirement := choice_dungeon.unlock_requirement
 	if requirement != null and not choice.is_unlocked:
 		choice.required_tier = requirement.tier

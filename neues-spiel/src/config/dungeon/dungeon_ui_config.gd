@@ -70,7 +70,18 @@ extends Resource
 @export_multiline
 var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebenspunkte: {ehp}"
 
+@export_group("Modifikatoren")
+## Überschrift über den Modifikatoren auf dem Start-Bildschirm.
+@export var modifiers_heading: String = "Modifikatoren"
+## Eine Zeile eines Modifikators; Platzhalter `{label}` und `{description}`.
+@export var modifier_entry_format: String = "{label}: {description}"
+## Die Modifikatoren auf der Karte eines Dungeons; Platzhalter `{labels}` (durch Komma getrennt).
+@export var modifiers_card_format: String = "Modifikatoren: {labels}"
+
 @export_group("HUD")
+## Wie lange ein Hinweis (Welle, Druckphase) im HUD zu sehen ist, in Millisekunden (größer als 0).
+## Beispiel: 2000.
+@export var banner_duration_ms: float = 2000.0
 ## Dungeon und Stufe im HUD; Platzhalter `{dungeon}` und `{tier}`.
 @export var tier_format: String = "{dungeon} · Stufe {tier}"
 ## Leben; Platzhalter `{hp}` (aufgerundet) und `{max_hp}` (gerundet). Referenz: "HP: 87 / 100".
@@ -253,6 +264,9 @@ func validate() -> Array[String]:
 		"tier_failed_text": PackedStringArray(),
 		"tier_unlocked_result_format": PackedStringArray(["tier"]),
 		"next_tier_button": PackedStringArray(),
+		"modifiers_heading": PackedStringArray(),
+		"modifier_entry_format": PackedStringArray(["label", "description"]),
+		"modifiers_card_format": PackedStringArray(["labels"]),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),
@@ -296,6 +310,9 @@ func validate() -> Array[String]:
 	for gap_name: String in ["level_up_card_gap_px", "level_up_screen_margin_px"]:
 		if int(get(gap_name)) < 0:
 			problems.append("%s darf nicht negativ sein (ist %d)." % [gap_name, int(get(gap_name))])
+	problems.append_array(
+		ConfigChecks.find_positive_problems("banner_duration_ms", banner_duration_ms)
+	)
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if strength_texts == null:

@@ -11,17 +11,27 @@ var _tier: int = 1
 var _resolved_by_enemy_id: Dictionary[String, ResolvedValues] = {}
 var _director: DirectorConfig
 var _elite: EliteConfig
+var _overtime: OvertimeConfig
+var _modifiers: ActiveModifiers
 
 
 ## Löst alle `enemies` für `dungeon` auf `tier` auf.
 static func create(
-	resolver: DungeonValueResolver, dungeon: DungeonDef, enemies: Array[EnemyDef], tier: int
+	resolver: DungeonValueResolver,
+	dungeon: DungeonDef,
+	enemies: Array[EnemyDef],
+	tier: int,
+	modifiers: ActiveModifiers = null
 ) -> RunEnemyScaling:
 	var scaling := RunEnemyScaling.new()
 	scaling._tier = tier
+	scaling._modifiers = (
+		modifiers if modifiers != null else ActiveModifiers.create([] as Array[DungeonModifierDef])
+	)
 	var dungeon_values := resolver.resolve(dungeon, null, tier)
 	scaling._director = dungeon_values.director
 	scaling._elite = dungeon_values.elite
+	scaling._overtime = dungeon_values.overtime
 	for enemy_def in enemies:
 		scaling._resolved_by_enemy_id[enemy_def.id] = resolver.resolve(dungeon, enemy_def, tier)
 	return scaling
@@ -36,6 +46,16 @@ func get_director() -> DirectorConfig:
 	return _director
 
 
+## Die Druckphase dieses Dungeons (nur lesen).
+func get_overtime() -> OvertimeConfig:
+	return _overtime
+
+
+## Die Modifikatoren dieses Laufs (nur lesen).
+func get_modifiers() -> ActiveModifiers:
+	return _modifiers
+
+
 ## Die Elite-Config dieser Stufe in diesem Dungeon (nur lesen).
 func get_elite() -> EliteConfig:
 	return _elite
@@ -47,17 +67,22 @@ func get_resolved(enemy_id: String) -> ResolvedValues:
 
 
 ## Die Multiplikatoren dieses Gegners nach `elapsed_seconds` Laufzeit, als Elite mit den
-## Elite-Multiplikatoren und den Faktoren seiner `affixes`.
+## Elite-Multiplikatoren und den Faktoren seiner `affixes`, dazu Modifikatoren und Druckphase.
 func get_multipliers(
 	enemy_id: String, elapsed_seconds: float, is_elite: bool = false, affixes: Array[AffixDef] = []
 ) -> EnemyStatMultipliers:
-	return EnemyStatMultipliers.compute(
-		get_resolved(enemy_id).scaling,
+	var resolved := get_resolved(enemy_id)
+	var multipliers := EnemyStatMultipliers.compute(
+		resolved.scaling,
 		_tier,
 		elapsed_seconds / SECONDS_PER_MINUTE,
 		_elite.multipliers if is_elite else null,
 		affixes
 	)
+	_modifiers.apply_to_enemy(resolved.enemy_def, multipliers)
+	multipliers.hp *= _overtime.get_hp_multiplier(elapsed_seconds)
+	multipliers.damage *= _overtime.get_damage_multiplier(elapsed_seconds)
+	return multipliers
 
 
 ## Das Abbild dieses Gegners mit den Werten nach `elapsed_seconds` Laufzeit (als Elite mit den

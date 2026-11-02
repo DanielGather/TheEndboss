@@ -7,8 +7,10 @@ extends RefCounted
 
 ## Die Wahrscheinlichkeit, dass ein neuer Gegner ein Elite ist: `min(max_chance, base_chance x
 ## Stufen-Kurve x Zeit-Kurve)`; 0, wenn Elites aus sind oder die Stufe unter `min_tier_for_elites`
-## liegt.
-static func get_chance(config: EliteConfig, tier: int, minutes: float) -> float:
+## liegt. `chance_multiplier` ist der Faktor der Modifikatoren (vor der Obergrenze).
+static func get_chance(
+	config: EliteConfig, tier: int, minutes: float, chance_multiplier: float = 1.0
+) -> float:
 	if not config.enabled or tier < config.min_tier_for_elites:
 		return 0.0
 	var chance := (
@@ -16,7 +18,7 @@ static func get_chance(config: EliteConfig, tier: int, minutes: float) -> float:
 		* config.chance_per_tier.evaluate(tier - 1)
 		* config.chance_per_minute.evaluate(minutes)
 	)
-	return minf(config.max_chance, chance)
+	return minf(config.max_chance, chance * chance_multiplier)
 
 
 ## Würfelt, ob es ein Elite wird. Bei Wahrscheinlichkeit 0 wird nicht gewürfelt.

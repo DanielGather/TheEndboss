@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DungeonModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/dungeon_modifier_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/modifier_effect.gd" id="2_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/enemy_modifier_effect.gd" id="3_enemy"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/director_modifier_effect.gd" id="4_director"]
+
+[sub_resource type="Resource" id="effect_credits"]
+script = ExtResource("4_director")
+multiply = 1.4
+
+[sub_resource type="Resource" id="effect_hp"]
+script = ExtResource("3_enemy")
+archetypes = 1
+multiply = 0.7
+
+[resource]
+script = ExtResource("1_def")
+id = "swarm"
+label = "Schwarm"
+description = "Mehr Gegner pro Sekunde, aber die Nahkämpfer haben 30 % weniger Leben."
+effects = Array[ExtResource("2_base")]([SubResource("effect_credits"), SubResource("effect_hp")])

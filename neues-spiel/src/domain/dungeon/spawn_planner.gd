@@ -11,6 +11,7 @@ var _entries: Array[EnemyPoolEntry] = []
 var _entry_costs: PackedFloat64Array = PackedFloat64Array()
 var _director: DirectorConfig
 var _elite: EliteConfig
+var _elite_chance_multiplier: float = 1.0
 var _tier: int = 1
 
 
@@ -21,7 +22,8 @@ static func create(
 	entry_costs: PackedFloat64Array,
 	director: DirectorConfig,
 	elite: EliteConfig,
-	tier: int
+	tier: int,
+	elite_chance_multiplier: float = 1.0
 ) -> SpawnPlanner:
 	assert(entries.size() == entry_costs.size(), "Zu jedem Eintrag gehört ein Preis.")
 	var planner := SpawnPlanner.new()
@@ -29,6 +31,7 @@ static func create(
 	planner._entry_costs = entry_costs
 	planner._director = director
 	planner._elite = elite
+	planner._elite_chance_multiplier = elite_chance_multiplier
 	planner._tier = tier
 	return planner
 
@@ -129,7 +132,7 @@ func _buy_pack(
 func _roll_elite_count(
 	pack_size: int, unit_cost: float, credits: float, minutes: float, rng: RandomNumberGenerator
 ) -> int:
-	var chance := EliteRoll.get_chance(_elite, _tier, minutes)
+	var chance := EliteRoll.get_chance(_elite, _tier, minutes, _elite_chance_multiplier)
 	var extra_cost := unit_cost * (_elite.cost_multiplier - 1.0)
 	var spare_credits := credits - unit_cost * pack_size
 	var elite_count := 0

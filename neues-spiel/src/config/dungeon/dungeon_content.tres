@@ -23,6 +23,11 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/affixes/splitting.tres" id="20_splitting"]
 [ext_resource type="Resource" path="res://src/config/dungeon/affixes/teleporting.tres" id="21_teleporting"]
 [ext_resource type="Resource" path="res://src/config/dungeon/balancing_ui_config.tres" id="22_balancing"]
+[ext_resource type="Resource" path="res://src/config/dungeon/modifiers/long_lasers.tres" id="23_lasers"]
+[ext_resource type="Resource" path="res://src/config/dungeon/modifiers/swarm.tres" id="24_swarm"]
+[ext_resource type="Resource" path="res://src/config/dungeon/modifiers/fragile.tres" id="25_fragile"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/dungeon_modifier_def.gd" id="26_modscript"]
+[ext_resource type="Resource" path="res://src/config/dungeon/overtime.tres" id="27_overtime"]
 
 [resource]
 script = ExtResource("8_7rtv2")
@@ -38,3 +43,5 @@ power = ExtResource("14_power")
 recommended_power = ExtResource("15_recpower")
 affixes = Array[ExtResource("17_affixscript")]([ExtResource("16_explosive"), ExtResource("18_swift"), ExtResource("19_shielded"), ExtResource("20_splitting"), ExtResource("21_teleporting")])
 balancing_ui = ExtResource("22_balancing")
+modifiers = Array[ExtResource("26_modscript")]([ExtResource("23_lasers"), ExtResource("24_swarm"), ExtResource("25_fragile")])
+overtime = ExtResource("27_overtime")

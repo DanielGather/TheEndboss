@@ -17,6 +17,8 @@ extends Resource
 @export var elite: EliteOverride
 ## Andere empfohlene Stärke auf dieser Stufe (optional).
 @export var power: RecommendedPowerOverride
+## IDs von Modifikatoren, die auf dieser Stufe zusätzlich gelten.
+@export var add_modifiers: PackedStringArray = PackedStringArray()
 ## Ersetzt den Gegner-Pool des Dungeons auf dieser Stufe komplett (leer = der Pool des Dungeons).
 @export var enemy_pool: Array[EnemyPoolEntry] = []
 ## Überschreibungen einzelner Gegner auf dieser Stufe; sie gelten nach denen des Dungeons.

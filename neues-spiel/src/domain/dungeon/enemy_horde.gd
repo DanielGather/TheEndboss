@@ -39,6 +39,15 @@ func get_alive_count() -> int:
 	return _enemies.size()
 
 
+## Wie viele Gegner leben, je Config-ID (die Summe ist `get_alive_count`).
+func count_alive_by_id() -> Dictionary[String, int]:
+	var alive: Dictionary[String, int] = {}
+	for enemy in _enemies:
+		var enemy_id := enemy.get_def().id
+		alive[enemy_id] = alive.get(enemy_id, 0) + 1
+	return alive
+
+
 ## Wie viele Gegner dieser Config-ID leben (`countAliveByDef`, für `max_alive` der Wellen).
 func count_alive_of(enemy_id: String) -> int:
 	var count := 0

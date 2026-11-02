@@ -18,7 +18,11 @@ func before_each() -> void:
 	_global_scaling.hp = ScalingFixture.build_stat(ScalingFixture.build_exponential(1.18))
 	_global_scaling.damage = ScalingFixture.build_stat(ScalingFixture.build_exponential(1.10))
 	_resolver = DungeonValueResolver.create(
-		_global_scaling, ScalingFixture.build_director(), ScalingFixture.build_elite(), _config
+		_global_scaling,
+		ScalingFixture.build_director(),
+		ScalingFixture.build_elite(),
+		_config,
+		OvertimeConfig.new()
 	)
 
 

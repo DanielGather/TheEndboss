@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DungeonModifierDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/dungeon_modifier_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/modifier_effect.gd" id="2_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/modifiers/enemy_modifier_effect.gd" id="3_enemy"]
+
+[sub_resource type="Resource" id="effect_duration"]
+script = ExtResource("3_enemy")
+archetypes = 4
+stat = 6
+multiply = 1.3
+
+[sub_resource type="Resource" id="effect_length"]
+script = ExtResource("3_enemy")
+archetypes = 4
+stat = 7
+multiply = 1.2
+
+[resource]
+script = ExtResource("1_def")
+id = "long_lasers"
+label = "Gebündelte Magie"
+description = "Die Laser der Magier dauern 30 % länger und sind 20 % länger."
+effects = Array[ExtResource("2_base")]([SubResource("effect_duration"), SubResource("effect_length")])

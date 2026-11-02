@@ -55,7 +55,14 @@ enum SpawnMode {
 ## nach; die nächste Welle beginnt trotzdem pünktlich.
 @export var scripted_waves: Array[DungeonWaveDef] = []
 
+@export_group("Modifikatoren")
+## IDs der Modifikatoren, die in diesem Dungeon gelten (`DungeonContent.modifiers`). Beispiel:
+## ["swarm"].
+@export var modifiers: PackedStringArray = PackedStringArray()
+
 @export_group("Überschreibungen")
+## Andere Druckphase in diesem Dungeon (Ebene 3, optional); die globale ist ausgeschaltet.
+@export var overtime: OvertimeOverride
 ## Andere Gegner-Skalierung in diesem Dungeon (Ebene 3 der Hierarchie, optional).
 @export var scaling: EnemyScalingOverride
 ## Anderer Director in diesem Dungeon (Ebene 3, optional).
@@ -74,6 +81,15 @@ enum SpawnMode {
 ## Gibt es diese Stufe in diesem Dungeon?
 func has_tier(tier: int) -> bool:
 	return tier >= min_tier and (max_tier == 0 or tier <= max_tier)
+
+
+## Die IDs der Modifikatoren auf dieser Stufe: die des Dungeons, dann die der Stufe.
+func get_modifier_ids(tier: int) -> PackedStringArray:
+	var ids := modifiers.duplicate()
+	var tier_override := find_tier_override(tier)
+	if tier_override != null:
+		ids.append_array(tier_override.add_modifiers)
+	return ids
 
 
 ## Läuft der Director in diesem Dungeon?
@@ -202,7 +218,7 @@ func _find_pool_entry_problems(pool_name: String, pool: Array[EnemyPoolEntry]) -
 
 func _find_override_problems() -> Array[String]:
 	var problems: Array[String] = []
-	for override_name: String in ["scaling", "director", "elite", "power"]:
+	for override_name: String in ["scaling", "director", "elite", "power", "overtime"]:
 		var field_override: ConfigOverride = get(override_name)
 		if field_override == null:
 			continue

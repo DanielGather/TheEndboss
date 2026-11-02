@@ -22,7 +22,8 @@ func before_each() -> void:
 		_global_scaling,
 		ScalingFixture.build_director(),
 		ScalingFixture.build_elite(),
-		RecommendedPowerConfig.new()
+		RecommendedPowerConfig.new(),
+		OvertimeConfig.new()
 	)
 
 

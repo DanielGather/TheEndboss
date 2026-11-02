@@ -11,6 +11,10 @@ extends Resource
 ## INF = bis zum Dungeon-Ende (`endAtSec` der Referenz weggelassen).
 @export var end_at_sec: float = INF
 
+@export_group("Anzeige")
+## Hinweis im HUD, wenn die Welle beginnt (optional, leer = keiner). Beispiel: "Horde!".
+@export var label: String = ""
+
 @export_group("Gegner")
 ## Was in der Welle spawnt (mindestens ein Eintrag).
 @export var spawns: Array[WaveSpawnEntryDef] = []

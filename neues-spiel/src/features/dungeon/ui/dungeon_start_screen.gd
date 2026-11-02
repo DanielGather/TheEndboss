@@ -24,6 +24,7 @@ var _selected_dungeon: DungeonDef = null
 @onready var _panel: TitledPanel = %Panel
 @onready var _dungeon_heading_label: Label = %DungeonHeadingLabel
 @onready var _dungeon_list: VBoxContainer = %DungeonList
+@onready var _modifiers_label: Label = %ModifiersLabel
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_minus_button: Button = %TierMinusButton
 @onready var _tier_spin_box: SpinBox = %TierSpinBox
@@ -110,6 +111,20 @@ func show_tier_range(min_tier: int, max_tier: int, tier: int) -> void:
 	_tier_hint_label.text = ui_config.tier_unlocked_format.format({"tier": str(max_tier)})
 
 
+## Die Modifikatoren der gewählten Stufe mit ihrer Erklärung (PRD_Dungeon_Skalierung 14.2); ohne
+## Modifikatoren ist die Zeile weg.
+func show_modifiers(active: Array[DungeonModifierDef]) -> void:
+	_modifiers_label.visible = not active.is_empty()
+	var lines: Array[String] = [ui_config.modifiers_heading]
+	for modifier in active:
+		lines.append(
+			ui_config.modifier_entry_format.format(
+				{"label": modifier.label, "description": modifier.description}
+			)
+		)
+	_modifiers_label.text = "\n".join(lines)
+
+
 ## Die Stärke des Charakters, die empfohlene und die Bewertung: als Wort und in der Farbe.
 func show_assessment(assessment: TierAssessment) -> void:
 	_player_power_label.text = ui_config.power_player_format.format(
@@ -170,6 +185,10 @@ func _build_card_text(choice: DungeonChoice) -> String:
 		)
 	else:
 		lines.append(ui_config.no_progress_text)
+	if not choice.modifier_labels.is_empty():
+		lines.append(
+			ui_config.modifiers_card_format.format({"labels": ", ".join(choice.modifier_labels)})
+		)
 	return "\n".join(lines)
 
 

@@ -9,6 +9,7 @@ extends RefCounted
 const SCALING_PATH: String = "res://src/config/dungeon/scaling/enemy_scaling.tres"
 const DIRECTOR_PATH: String = "res://src/config/dungeon/scaling/director.tres"
 const ELITE_PATH: String = "res://src/config/dungeon/scaling/elite.tres"
+const OVERTIME_PATH: String = "res://src/config/dungeon/overtime.tres"
 const BALANCING_PATH: String = "res://src/config/dungeon/balancing_ui_config.tres"
 
 
@@ -47,6 +48,7 @@ static func build_content() -> DungeonContent:
 	content.elite = load(ELITE_PATH).duplicate_deep() as EliteConfig
 	content.balancing_ui = load(BALANCING_PATH) as BalancingUiConfig
 	content.power = PowerConfig.new()
+	content.overtime = load(OVERTIME_PATH).duplicate_deep() as OvertimeConfig
 	content.recommended_power = RecommendedPowerConfig.new()
 	content.abilities = build_abilities()
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]

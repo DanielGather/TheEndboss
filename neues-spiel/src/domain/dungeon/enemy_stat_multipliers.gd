@@ -17,6 +17,14 @@ var attack_speed: float = 1.0
 var projectile_speed: float = 1.0
 ## EXP-Belohnung.
 var xp_reward: float = 1.0
+## Dauer des Laser-Strahls (nur Modifikatoren).
+var laser_duration: float = 1.0
+## Länge des Laser-Strahls (nur Modifikatoren).
+var laser_length: float = 1.0
+## Breite des Laser-Strahls (nur Modifikatoren).
+var laser_width: float = 1.0
+## Abstand, den Schützen und Magier zur Figur halten (nur Modifikatoren).
+var preferred_range: float = 1.0
 
 
 ## `elite` (sonst `null`) zusätzlich die Elite-Multiplikatoren für Leben, Schaden und EXP, mit

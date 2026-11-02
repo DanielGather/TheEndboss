@@ -80,6 +80,8 @@ var _content: DungeonContent = null
 var _config: DungeonConfig = null
 var _dungeon: DungeonDef = null
 var _tier: int = 1
+var _modifiers: ActiveModifiers = null
+var _is_overtime_announced: bool = false
 var _rng: RandomNumberGenerator = null
 ## Eigener Zufall für Elite-Würfe (aus dem Seed des Laufs abgeleitet, ohne den Hauptzufall zu
 ## verbrauchen: Die Würfe der Gegner bleiben, wie sie waren).
@@ -347,6 +349,7 @@ func get_offered_choices() -> Array[AbilityUpgradeOption]:
 ## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
 func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
+	_modifiers.apply_to_player(final_stats)
 	_move_speed = final_stats.move_speed.total
 	_hp_regen = final_stats.hp_regen.total
 	_ability_character_stats = AbilityCharacterStats.from_final_stats(
@@ -391,6 +394,7 @@ func _connect_screens() -> void:
 func _run_running_frame(delta_ms: float) -> void:
 	_run.advance_time(delta_ms)
 	_update_wave()
+	_update_overtime()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_regenerate(delta_ms)
 	_spawn_enemies(delta_ms)
@@ -447,6 +451,18 @@ func _update_wave() -> void:
 		return
 	_current_wave = wave_number
 	wave_changed.emit(wave_number)
+	var wave_label := _dungeon.scripted_waves[wave_number - 1].label
+	if not wave_label.is_empty():
+		_hud.show_banner(wave_label)
+
+
+## Zeigt den Hinweis der Druckphase einmal, wenn sie beginnt.
+func _update_overtime() -> void:
+	var overtime := _enemy_scaling.get_overtime()
+	if _is_overtime_announced or not overtime.is_active(_run.get_elapsed_seconds()):
+		return
+	_is_overtime_announced = true
+	_hud.show_banner(overtime.banner_text)
 
 
 func _read_movement_input() -> Vector2:
@@ -465,15 +481,13 @@ func _regenerate(delta_ms: float) -> void:
 func _spawn_enemies(delta_ms: float) -> void:
 	if _dungeon.uses_scripted_waves():
 		var to_spawn := _schedule.advance(
-			_run.get_elapsed_seconds(),
-			delta_ms,
-			_count_alive_by_id(),
-			_config.max_total_alive_enemies
+			_run.get_elapsed_seconds(), delta_ms, _horde.count_alive_by_id(), _get_max_total_alive()
 		)
 		var elite_chance := EliteRoll.get_chance(
 			_enemy_scaling.get_elite(),
 			_tier,
-			_run.get_elapsed_seconds() / RunEnemyScaling.SECONDS_PER_MINUTE
+			_run.get_elapsed_seconds() / RunEnemyScaling.SECONDS_PER_MINUTE,
+			_modifiers.get_director_multiplier(ModifierEffect.DirectorKey.ELITE_CHANCE)
 		)
 		for enemy_id in to_spawn:
 			var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
@@ -482,13 +496,21 @@ func _spawn_enemies(delta_ms: float) -> void:
 		_spawn_director_packs(delta_ms)
 
 
+## Die Obergrenze gleichzeitig lebender Gegner mit dem Faktor der Modifikatoren.
+func _get_max_total_alive() -> int:
+	var factor := _modifiers.get_director_multiplier(
+		ModifierEffect.DirectorKey.MAX_TOTAL_ALIVE_ENEMIES
+	)
+	return maxi(1, roundi(_config.max_total_alive_enemies * factor))
+
+
 func _spawn_director_packs(delta_ms: float) -> void:
 	var spawn_plan := _director.advance(
 		_run.get_elapsed_seconds(),
 		delta_ms,
-		_count_alive_by_id(),
+		_horde.count_alive_by_id(),
 		_horde.get_alive_count(),
-		_config.max_total_alive_enemies,
+		_get_max_total_alive(),
 		_rng
 	)
 	var director_config := _enemy_scaling.get_director()
@@ -506,28 +528,12 @@ func _spawn_director_packs(delta_ms: float) -> void:
 			_spawn_enemy(group.enemy_id, positions[member_index], member_index < group.elite_count)
 
 
-## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe (ihre
-## Faktoren gehen in die Werte ein, deshalb werden sie vorher gewürfelt).
+## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe.
 func _spawn_enemy(enemy_id: String, spawn_point: Vector2, is_elite: bool) -> void:
-	var elapsed_seconds := _run.get_elapsed_seconds()
-	var affixes: Array[AffixDef] = []
-	if is_elite:
-		affixes = EliteRoll.roll_affixes(
-			_enemy_scaling.get_elite(),
-			_content.affixes,
-			_content.get_enemy(enemy_id),
-			_tier,
-			_elite_rng
-		)
-	var enemy_def := _enemy_scaling.scale(enemy_id, elapsed_seconds, is_elite, affixes)
-	var elite: EliteInfo = null
-	if is_elite:
-		elite = EliteInfo.create(
-			affixes,
-			_enemy_scaling.get_elite(),
-			_enemy_scaling.get_multipliers(enemy_id, elapsed_seconds, true, affixes).damage
-		)
-	_horde.spawn(enemy_def, spawn_point, _rng, elite)
+	var prepared := PreparedEnemy.build(
+		_enemy_scaling, _content, _tier, enemy_id, is_elite, _run.get_elapsed_seconds(), _elite_rng
+	)
+	_horde.spawn(prepared.enemy_def, spawn_point, _rng, prepared.elite)
 
 
 ## Die Kopien, die Tode abgespalten haben (Affix "Teilend"): normale Gegner mit weniger Leben und
@@ -535,7 +541,7 @@ func _spawn_enemy(enemy_id: String, spawn_point: Vector2, is_elite: bool) -> voi
 func _spawn_splits(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
 		for split in death.splits:
-			if _horde.get_alive_count() >= _config.max_total_alive_enemies:
+			if _horde.get_alive_count() >= _get_max_total_alive():
 				return
 			var child := _horde.spawn(
 				_enemy_scaling.scale(split.enemy_id, _run.get_elapsed_seconds()),
@@ -547,14 +553,6 @@ func _spawn_splits(deaths: Array[EnemyDeath]) -> void:
 			child.has_entered_world = split.has_entered_world
 
 
-func _count_alive_by_id() -> Dictionary[String, int]:
-	var alive: Dictionary[String, int] = {}
-	for enemy in _horde.get_enemies():
-		var enemy_id := enemy.get_def().id
-		alive[enemy_id] = alive.get(enemy_id, 0) + 1
-	return alive
-
-
 ## Der Director dieses Laufs, oder `null`, wenn der Dungeon nur feste Wellen hat.
 func _build_director(tier: int) -> DirectorRun:
 	if not _dungeon.uses_director():
@@ -564,7 +562,13 @@ func _build_director(tier: int) -> DirectorRun:
 	for entry in pool:
 		entry_costs.append(entry.get_cost(_content.get_enemy(entry.enemy_id)))
 	return DirectorRun.create(
-		_enemy_scaling.get_director(), _enemy_scaling.get_elite(), pool, entry_costs, tier
+		_enemy_scaling.get_director(),
+		_enemy_scaling.get_elite(),
+		pool,
+		entry_costs,
+		tier,
+		_modifiers,
+		_enemy_scaling.get_overtime()
 	)
 
 
@@ -790,31 +794,17 @@ func _set_paused(should_pause: bool) -> void:
 ## Die Auswahl am Anfang: nach einem Neustart die vorgemerkte, sonst die letzte aus dem Spielstand
 ## (der erste freie Dungeon, seine zuletzt gewählte Stufe), auf die wählbaren Stufen begrenzt.
 func _pick_initial_selection() -> void:
-	var progress := _get_progress()
-	var dungeon: DungeonDef = null
-	var tier := 0
+	var selection := DungeonSelection.pick_initial(
+		_content,
+		_config,
+		_get_progress(),
+		restart_dungeon_id if opened_as_restart else "",
+		restart_tier if opened_as_restart else 0
+	)
 	if opened_as_restart:
-		dungeon = _content.get_dungeon(restart_dungeon_id)
-		tier = restart_tier
 		restart_dungeon_id = ""
 		restart_tier = 0
-	if dungeon == null or not DungeonProgress.is_dungeon_unlocked(progress, dungeon):
-		dungeon = _find_first_unlocked_dungeon(progress)
-		tier = DungeonProgress.get_entry(progress, dungeon).last_selected_tier
-	_select(dungeon, _clamp_tier(dungeon, tier))
-
-
-func _find_first_unlocked_dungeon(progress: Dictionary[String, DungeonProgressEntry]) -> DungeonDef:
-	for dungeon in _content.get_dungeons_sorted():
-		if DungeonProgress.is_dungeon_unlocked(progress, dungeon):
-			return dungeon
-	return _content.get_first_dungeon()
-
-
-## Die Stufe, begrenzt auf die Stufen des Dungeons, die wählbar sind.
-func _clamp_tier(dungeon: DungeonDef, tier: int) -> int:
-	var highest := DungeonProgress.get_highest_unlocked_tier(_get_progress(), dungeon, _config)
-	return clampi(tier, dungeon.min_tier, maxi(highest, dungeon.min_tier))
+	_select(selection.dungeon, selection.tier)
 
 
 ## Stellt den Lauf auf diesen Dungeon und diese Stufe ein (nur solange er bereit ist): Lauf,
@@ -824,11 +814,15 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_tier = tier
 	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
 	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
+	_modifiers = ActiveModifiers.create(_content.find_modifiers(_dungeon.get_modifier_ids(tier)))
 	_enemy_scaling = RunEnemyScaling.create(
-		_content.create_resolver(), _dungeon, _content.enemies, tier
+		_content.create_resolver(), _dungeon, _content.enemies, tier, _modifiers
 	)
 	_director = _build_director(tier)
 	_current_wave = _run.get_wave_number()
+	_is_overtime_announced = false
+	if _vitals != null:
+		_refresh_stats()
 
 
 func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
@@ -840,10 +834,9 @@ func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
 ## Zeigt Dungeons, Stufenwahl und Bewertung des Start-Bildschirms für die jetzige Auswahl.
 func _refresh_start_screen() -> void:
 	var progress := _get_progress()
-	var choices: Array[DungeonChoice] = []
-	for dungeon in _content.get_dungeons_sorted():
-		choices.append(DungeonChoice.create(dungeon, progress, _content.dungeons))
+	var choices := DungeonSelection.build_choices(_content, progress)
 	_start_screen.show_dungeons(choices, _dungeon)
+	_start_screen.show_modifiers(_modifiers.modifiers)
 	var highest := DungeonProgress.get_highest_unlocked_tier(progress, _dungeon, _config)
 	_start_screen.show_tier_range(_dungeon.min_tier, maxi(highest, _dungeon.min_tier), _tier)
 	var game_content := GameState.game_content
@@ -865,7 +858,7 @@ func _on_selection_changed(dungeon: DungeonDef, tier: int) -> void:
 	var wanted_tier := tier
 	if dungeon != _dungeon:
 		wanted_tier = DungeonProgress.get_entry(_get_progress(), dungeon).last_selected_tier
-	_select(dungeon, _clamp_tier(dungeon, wanted_tier))
+	_select(dungeon, DungeonSelection.clamp_tier(_config, _get_progress(), dungeon, wanted_tier))
 	_refresh_start_screen()
 
 

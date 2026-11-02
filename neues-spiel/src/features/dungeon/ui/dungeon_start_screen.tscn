@@ -79,6 +79,13 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"DimLabel"
 
+[node name="ModifiersLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
 [node name="Power" type="PanelContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_type_variation = &"DetailPanel"

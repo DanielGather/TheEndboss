@@ -60,6 +60,8 @@ func build_content() -> DungeonContent:
 	content.elite = real.elite
 	content.affixes = real.affixes
 	content.power = real.power
+	content.modifiers = real.modifiers
+	content.overtime = real.overtime
 	content.balancing_ui = real.balancing_ui
 	content.recommended_power = real.recommended_power
 	content.abilities = real.abilities

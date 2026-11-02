@@ -17,6 +17,7 @@ var _global_scaling: EnemyScalingConfig
 var _global_director: DirectorConfig
 var _global_elite: EliteConfig
 var _global_power: RecommendedPowerConfig
+var _global_overtime: OvertimeConfig
 
 
 ## Ein Resolver über die globalen Configs (Ebene 1).
@@ -24,13 +25,15 @@ static func create(
 	global_scaling: EnemyScalingConfig,
 	global_director: DirectorConfig,
 	global_elite: EliteConfig,
-	global_power: RecommendedPowerConfig
+	global_power: RecommendedPowerConfig,
+	global_overtime: OvertimeConfig
 ) -> DungeonValueResolver:
 	var resolver := DungeonValueResolver.new()
 	resolver._global_scaling = global_scaling
 	resolver._global_director = global_director
 	resolver._global_elite = global_elite
 	resolver._global_power = global_power
+	resolver._global_overtime = global_overtime
 	return resolver
 
 
@@ -42,6 +45,7 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 	resolved.director = _global_director.duplicate_deep()
 	resolved.elite = _global_elite.duplicate_deep()
 	resolved.recommended_power = _global_power.duplicate_deep()
+	resolved.overtime = _global_overtime.duplicate_deep()
 
 	var enemy_id := ""
 	if enemy_def != null:
@@ -81,6 +85,13 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 		ResolvedValues.POWER_PREFIX,
 		resolved.recommended_power,
 		dungeon.power,
+		ResolvedValues.Origin.DUNGEON
+	)
+	_layer(
+		resolved,
+		ResolvedValues.OVERTIME_PREFIX,
+		resolved.overtime,
+		dungeon.overtime,
 		ResolvedValues.Origin.DUNGEON
 	)
 	_layer_enemy(

@@ -12,6 +12,8 @@ var _planner: SpawnPlanner
 var _tier: int = 1
 var _credits: float = 0.0
 var _ms_since_tick: float = 0.0
+var _credits_multiplier: float = 1.0
+var _overtime: OvertimeConfig = null
 
 
 ## Ein Director über den Pool der Stufe (Preise: `EnemyPoolEntry.get_cost`). Das Konto beginnt mit
@@ -21,11 +23,24 @@ static func create(
 	elite: EliteConfig,
 	entries: Array[EnemyPoolEntry],
 	entry_costs: PackedFloat64Array,
-	tier: int
+	tier: int,
+	modifiers: ActiveModifiers = null,
+	overtime: OvertimeConfig = null
 ) -> DirectorRun:
 	var run := DirectorRun.new()
 	run._director = director
-	run._planner = SpawnPlanner.create(entries, entry_costs, director, elite, tier)
+	var elite_chance_multiplier := 1.0
+	if modifiers != null:
+		run._credits_multiplier = modifiers.get_director_multiplier(
+			ModifierEffect.DirectorKey.CREDITS_PER_SEC
+		)
+		elite_chance_multiplier = modifiers.get_director_multiplier(
+			ModifierEffect.DirectorKey.ELITE_CHANCE
+		)
+	run._overtime = overtime
+	run._planner = SpawnPlanner.create(
+		entries, entry_costs, director, elite, tier, elite_chance_multiplier
+	)
 	run._tier = tier
 	run._credits = minf(director.starting_credits, director.max_banked_credits)
 	return run
@@ -50,7 +65,8 @@ func get_credits() -> float:
 
 ## Ein Schritt (das gedeckelte Delta in Millisekunden) bei Laufzeit `elapsed_seconds` (schon um
 ## diesen Schritt weitergezählt). Gibt zurück, was in diesem Schritt zu spawnen ist (leer, solange
-## kein Takt abläuft). Die Zahlen der Lebenden bleiben dem Aufrufer; Packs eines früheren Takts im
+## kein Takt abläuft). Die Credit-Rate enthält die Faktoren der Modifikatoren und der
+## Druckphase. Die Zahlen der Lebenden bleiben dem Aufrufer; Packs eines früheren Takts im
 ## selben Schritt zählt der Director mit.
 func advance(
 	elapsed_seconds: float,
@@ -88,4 +104,12 @@ func advance(
 
 func _get_credits_per_tick(elapsed_seconds: float) -> float:
 	var minutes := elapsed_seconds / RunEnemyScaling.SECONDS_PER_MINUTE
-	return compute_credits_per_second(_director, _tier, minutes) * _director.tick_ms / 1000.0
+	var overtime_multiplier := 1.0
+	if _overtime != null:
+		overtime_multiplier = _overtime.get_credits_multiplier(elapsed_seconds)
+	var credits_per_second := (
+		compute_credits_per_second(_director, _tier, minutes)
+		* _credits_multiplier
+		* overtime_multiplier
+	)
+	return credits_per_second * _director.tick_ms / 1000.0

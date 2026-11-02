@@ -42,6 +42,7 @@ func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> Dung
 func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
 	super(multipliers, limits)
 	arrow_damage *= multipliers.damage
+	preferred_range_px *= multipliers.preferred_range
 	arrow_speed_px = minf(
 		arrow_speed_px * multipliers.projectile_speed, limits.projectile_speed_px_max
 	)

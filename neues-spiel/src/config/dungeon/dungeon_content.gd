@@ -30,6 +30,12 @@ extends Resource
 ## Alle Affixe, die ein Elite bekommen kann (PRD_Dungeon_Skalierung 8.2).
 @export var affixes: Array[AffixDef] = []
 
+@export_group("Modifikatoren")
+## Alle Modifikatoren (PRD_Dungeon_Skalierung 8.4); ein Dungeon nennt sie über ihre ID.
+@export var modifiers: Array[DungeonModifierDef] = []
+## Die globale Druckphase (Ebene 1); ausgeschaltet, ein Dungeon schaltet sie ein.
+@export var overtime: OvertimeConfig
+
 @export_group("Stärke")
 ## Die Formel der Spielerstärke.
 @export var power: PowerConfig
@@ -59,6 +65,24 @@ func get_enemy(enemy_id: String) -> EnemyDef:
 		if enemy_def != null and enemy_def.id == enemy_id:
 			return enemy_def
 	return null
+
+
+## Der Modifikator mit dieser ID, oder `null`, wenn es keinen gibt.
+func get_modifier(modifier_id: String) -> DungeonModifierDef:
+	for modifier in modifiers:
+		if modifier != null and modifier.id == modifier_id:
+			return modifier
+	return null
+
+
+## Die Modifikatoren zu diesen IDs (unbekannte werden übersprungen; `validate` meldet sie).
+func find_modifiers(modifier_ids: PackedStringArray) -> Array[DungeonModifierDef]:
+	var found: Array[DungeonModifierDef] = []
+	for modifier_id in modifier_ids:
+		var modifier := get_modifier(modifier_id)
+		if modifier != null:
+			found.append(modifier)
+	return found
 
 
 ## Der Affix mit dieser ID, oder `null`, wenn es keinen gibt.
@@ -103,7 +127,7 @@ func get_first_dungeon() -> DungeonDef:
 
 ## Ein Resolver über die globalen Configs (`DungeonValueResolver`).
 func create_resolver() -> DungeonValueResolver:
-	return DungeonValueResolver.create(scaling, director, elite, recommended_power)
+	return DungeonValueResolver.create(scaling, director, elite, recommended_power, overtime)
 
 
 ## Prüft sich selbst und die Verweise untereinander (Regel 8). Leere Liste = gültig.
@@ -128,6 +152,7 @@ func validate() -> Array[String]:
 		_append_prefixed(problems, "balancing_ui", balancing_ui.validate())
 	problems.append_array(_find_scaling_problems())
 	problems.append_array(_find_affix_problems())
+	problems.append_array(_find_modifier_problems())
 	problems.append_array(_find_dungeon_problems())
 	problems.append_array(_find_enemy_problems())
 	problems.append_array(_find_dungeon_reference_problems())
@@ -175,6 +200,25 @@ func _find_affix_problems() -> Array[String]:
 						% [affix.id, other_id]
 					)
 				)
+	return problems
+
+
+func _find_modifier_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if overtime == null:
+		problems.append("overtime fehlt.")
+	else:
+		_append_prefixed(problems, "overtime", overtime.validate())
+	var seen_ids: Dictionary[String, bool] = {}
+	for modifier_index in modifiers.size():
+		var modifier := modifiers[modifier_index]
+		if modifier == null:
+			problems.append("modifiers[%d] fehlt." % modifier_index)
+			continue
+		_append_prefixed(problems, 'Modifikator "%s"' % modifier.id, modifier.validate())
+		if seen_ids.has(modifier.id):
+			problems.append('doppelte Modifikator-ID "%s".' % modifier.id)
+		seen_ids[modifier.id] = true
 	return problems
 
 
@@ -233,6 +277,7 @@ func _find_dungeon_reference_problems() -> Array[String]:
 					)
 				)
 		_append_unlock_reference_problems(problems, prefix, dungeon)
+		_append_modifier_reference_problems(problems, prefix, dungeon)
 		_append_pool_reference_problems(problems, prefix, dungeon.enemy_pool)
 		_append_enemy_override_problems(problems, prefix, dungeon.enemy_overrides)
 		for tier_override in dungeon.tier_overrides:
@@ -248,6 +293,19 @@ func _find_dungeon_reference_problems() -> Array[String]:
 					tier_override.enemy_overrides
 				)
 	return problems
+
+
+func _append_modifier_reference_problems(
+	problems: Array[String], prefix: String, dungeon: DungeonDef
+) -> void:
+	var named_ids: Array[PackedStringArray] = [dungeon.modifiers]
+	for tier_override in dungeon.tier_overrides:
+		if tier_override != null:
+			named_ids.append(tier_override.add_modifiers)
+	for ids in named_ids:
+		for modifier_id in ids:
+			if get_modifier(modifier_id) == null:
+				problems.append('%s: Modifikator "%s" ist unbekannt.' % [prefix, modifier_id])
 
 
 func _append_unlock_reference_problems(

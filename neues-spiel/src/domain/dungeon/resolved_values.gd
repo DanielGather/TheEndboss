@@ -26,6 +26,7 @@ const DIRECTOR_PREFIX: String = "director"
 const ELITE_PREFIX: String = "elite"
 const BASE_PREFIX: String = "base"
 const POWER_PREFIX: String = "power"
+const OVERTIME_PREFIX: String = "overtime"
 
 ## Die Gegner-Skalierung für diesen Gegner (ohne Gegner: Ebenen ohne Gegner).
 var scaling: EnemyScalingConfig
@@ -33,6 +34,8 @@ var scaling: EnemyScalingConfig
 var director: DirectorConfig
 ## Die Elite-Werte.
 var elite: EliteConfig
+## Die Druckphase (Zeitpunkt, Kurven, Hinweis).
+var overtime: OvertimeConfig
 ## Die empfohlene Stärke (Modus, Basis, Schwellen).
 var recommended_power: RecommendedPowerConfig
 ## Der Gegner mit seinen Basiswerten in diesem Dungeon auf dieser Stufe (eine Kopie mit den

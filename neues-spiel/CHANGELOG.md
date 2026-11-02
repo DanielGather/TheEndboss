@@ -2,6 +2,10 @@
 
 ## 0.1.3 – 02.11.2026
 - Neu: Unten rechts im Spiel gibt es einen Knopf „Patchnotes“, der alle Patchnotes öffnet
+- Neu: Dungeon-Stufen. Vor dem Lauf wählst du eine Stufe; jede geschaffte Stufe schaltet die nächste frei. Höhere Stufen haben stärkere Gegner
+- Neu: Der Start-Bildschirm des Dungeons zeigt deine Stärke, die empfohlene Stärke der Stufe und eine Bewertung (Sehr schwer, Schwer, Angemessen, Leicht). Nach einem Lauf gibt es „Nächste Stufe“
+- Neu: Elite-Gegner. Sie sind größer, haben einen farbigen Ring und mehr Leben, Schaden und EXP. Dazu gibt es Affixe: Explosiv (explodiert beim Tod nach einer sichtbaren Warnung), Flink, Geschützt (Schild), Teilend (zerfällt in zwei kleinere Gegner) und Teleportierend
+- Geändert: Level-up-Upgrades haben Grenzen: Die Abklingzeit sinkt im Lauf nicht unter 25 % und es gibt höchstens 8 zusätzliche Projektile
 
 ## 0.1.2 – 01.11.2026
 - Neu: Patchnotes im Spiel. Nach einem Update erscheinen die Neuerungen einmal automatisch, ein Klick auf die Versionsnummer oben rechts zeigt sie jederzeit wieder

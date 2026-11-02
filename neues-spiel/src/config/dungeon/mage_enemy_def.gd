@@ -52,6 +52,10 @@ func spawn_enemy(enemy_id: int, position: Vector2, walk_start_ms: float) -> Dung
 func _scale_in_place(multipliers: EnemyStatMultipliers, limits: EnemyScalingLimits) -> void:
 	super(multipliers, limits)
 	laser_damage *= multipliers.damage
+	laser_duration_sec *= multipliers.laser_duration
+	laser_length_px *= multipliers.laser_length
+	laser_width_px *= multipliers.laser_width
+	preferred_range_px *= multipliers.preferred_range
 	laser_cooldown_ms = maxf(
 		laser_cooldown_ms / multipliers.attack_speed, limits.attack_cooldown_ms_min
 	)
