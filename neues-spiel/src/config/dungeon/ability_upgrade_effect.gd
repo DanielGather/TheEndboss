@@ -33,6 +33,12 @@ func get_granted_ability_id() -> int:
 	return NO_ABILITY
 
 
+## Wirkt der Effekt auf eine Fähigkeit mit diesen Tags (`AbilityTag`-Bitfeld)? Die meisten gelten
+## für jede Fähigkeit; `AreaBonusEffect` nur für Flächen und Auren.
+func applies_to_tags(_ability_tags: int) -> bool:
+	return true
+
+
 ## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
 func get_kind() -> UpgradeKind.Kind:
 	return UpgradeKind.Kind.IMPROVEMENT

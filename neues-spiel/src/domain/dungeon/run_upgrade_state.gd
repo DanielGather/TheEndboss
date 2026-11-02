@@ -48,6 +48,17 @@ func get_chosen_ids() -> Array[String]:
 	return _chosen_ids.duplicate()
 
 
+## Die Effekte aller Wahlen in der Reihenfolge der Wahl (ein Stapel zählt mehrfach). Eine
+## unbekannte Option (ohne `configure`) wird übersprungen.
+func get_chosen_effects() -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	for option_id in _chosen_ids:
+		var option: AbilityUpgradeOption = _options_by_id.get(option_id)
+		if option != null:
+			effects.append(option.effect)
+	return effects
+
+
 ## Wie oft jede Option gewählt wurde.
 func get_pick_counts() -> Dictionary[String, int]:
 	var counts: Dictionary[String, int] = {}

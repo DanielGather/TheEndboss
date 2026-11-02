@@ -106,6 +106,8 @@ var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
+## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
+var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _offered_choices: Array[AbilityUpgradeOption] = []
@@ -247,6 +249,7 @@ func choose_upgrade(option_id: String) -> void:
 	_offered_choices = []
 	_run.get_leveling().choose_upgrade(chosen_option)
 	_unlock_chosen_abilities()
+	_refresh_stats()
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
 	_refresh_ability_list()
@@ -355,7 +358,10 @@ func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_modifiers.apply_to_player(final_stats)
 	_move_speed = final_stats.move_speed.total
-	_hp_regen = final_stats.hp_regen.total
+	_run_bonuses = AbilityEffectTally.from_effects(
+		_run.get_leveling().get_upgrades().get_chosen_effects()
+	)
+	_hp_regen = final_stats.hp_regen.total + _run_bonuses.hp_regen_bonus
 	_ability_character_stats = AbilityCharacterStats.from_final_stats(
 		final_stats, GameState.game_content.character_config
 	)
@@ -474,7 +480,12 @@ func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 ## Orbs und Items, die die Figur erreicht haben: EXP gutschreiben (vielleicht ein Level-up), Items
 ## in die Beute des Laufs (gebucht wird erst am Ende).
 func _collect_loot(delta_ms: float) -> void:
-	var collected_xp := _orbs.advance(delta_ms, _player.position, _config.exp_orb)
+	var collected_xp := _orbs.advance(
+		delta_ms,
+		_player.position,
+		_config.exp_orb,
+		1.0 + _run_bonuses.pickup_radius_bonus_percent / 100.0
+	)
 	for collected_drop in _drops.advance(delta_ms, _player.position, _config.item_drop):
 		_run.collect_loot(collected_drop.item_id, collected_drop.quantity)
 	gain_xp(collected_xp)
@@ -656,7 +667,10 @@ func _advance_flame_cloak(delta_ms: float, enemies: Array[TargetCandidate]) -> v
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
 func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	return AbilityStats.select_applicable_upgrade_effects(
-		ability_id, _run.get_leveling().get_chosen_upgrade_ids(), _content.abilities.upgrades
+		ability_id,
+		_run.get_leveling().get_chosen_upgrade_ids(),
+		_content.abilities.upgrades,
+		_content.abilities.get_ability_tags()[ability_id]
 	)
 
 

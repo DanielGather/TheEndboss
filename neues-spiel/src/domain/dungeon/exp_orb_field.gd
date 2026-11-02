@@ -25,11 +25,19 @@ func spawn(
 
 
 ## Ein Schritt aller Orbs; gibt die EXP der Orbs zurück, die die Figur jetzt erreicht haben.
-func advance(delta_ms: float, player_position: Vector2, config: ExpOrbLootConfig) -> int:
+## `pickup_radius_factor` vergrößert den Aufsammelradius (Upgrade "Magnetismus"), 1 = unverändert.
+func advance(
+	delta_ms: float,
+	player_position: Vector2,
+	config: ExpOrbLootConfig,
+	pickup_radius_factor: float = 1.0
+) -> int:
 	var collected_xp := 0
 	var remaining: Array[ExpOrb] = []
 	for orb in _orbs:
-		if orb.pickup.advance(delta_ms, player_position, config.pickup_radius_px, config.motion):
+		if orb.pickup.advance(
+			delta_ms, player_position, config.pickup_radius_px * pickup_radius_factor, config.motion
+		):
 			collected_xp += orb.xp_reward
 		else:
 			remaining.append(orb)

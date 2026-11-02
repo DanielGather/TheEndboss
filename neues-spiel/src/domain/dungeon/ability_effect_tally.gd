@@ -46,6 +46,13 @@ var meteor_radius_bonus_percent: float = 0.0
 ## Zuschlag auf den Schaden der Meteore in Prozent, additiv.
 var meteor_damage_bonus_percent: float = 0.0
 
+## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
+var area_bonus_percent: float = 0.0
+## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
+var pickup_radius_bonus_percent: float = 0.0
+## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
+var hp_regen_bonus: float = 0.0
+
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
 var _has_additional_projectiles: bool = false
@@ -89,6 +96,18 @@ func add_cooldown_reduction(
 
 func add_damage_bonus(percent: float) -> void:
 	damage_bonus_percent += percent
+
+
+func add_area_bonus(percent: float) -> void:
+	area_bonus_percent += percent
+
+
+func add_pickup_radius_bonus(percent: float) -> void:
+	pickup_radius_bonus_percent += percent
+
+
+func add_regen_bonus(amount_per_s: float) -> void:
+	hp_regen_bonus += amount_per_s
 
 
 func add_flat_damage_bonus(amount: float) -> void:

@@ -30,6 +30,7 @@ static func compute(
 		config.base_damage_per_tick_factor
 		* character_stats.attack_damage_baseline
 		* character_stats.get_damage_scale()
+		* (1.0 + tally.damage_bonus_percent / 100.0)
 	)
 	stats.tick_interval_ms = maxf(
 		0.0,
@@ -40,7 +41,10 @@ static func compute(
 			* tally.cooldown_multiplier
 		)
 	)
-	stats.radius_px = config.radius_px * (1.0 + tally.flame_cloak_radius_bonus_percent / 100.0)
+	stats.radius_px = (
+		config.radius_px
+		* (1.0 + (tally.flame_cloak_radius_bonus_percent + tally.area_bonus_percent) / 100.0)
+	)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
 	return stats

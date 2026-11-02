@@ -37,7 +37,8 @@ static func compute(
 
 	var stats := MeteorShowerStats.new()
 	stats.damage_per_strike = (
-		base_damage_per_strike * (1.0 + tally.meteor_damage_bonus_percent / 100.0)
+		base_damage_per_strike
+		* (1.0 + (tally.meteor_damage_bonus_percent + tally.damage_bonus_percent) / 100.0)
 	)
 	stats.spawn_interval_ms = maxf(
 		0.0,
@@ -48,7 +49,10 @@ static func compute(
 			* tally.cooldown_multiplier
 		)
 	)
-	stats.radius_px = config.radius_px * (1.0 + tally.meteor_radius_bonus_percent / 100.0)
+	stats.radius_px = (
+		config.radius_px
+		* (1.0 + (tally.meteor_radius_bonus_percent + tally.area_bonus_percent) / 100.0)
+	)
 	stats.strikes_per_spawn = config.strikes_per_spawn + tally.meteor_extra_strikes
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage

@@ -29,6 +29,7 @@ static func compute(
 		config.base_damage_factor
 		* character_stats.attack_damage_baseline
 		* character_stats.get_damage_scale()
+		* (1.0 + tally.damage_bonus_percent / 100.0)
 	)
 	stats.cooldown_ms = maxf(
 		0.0,
@@ -39,7 +40,7 @@ static func compute(
 			* tally.cooldown_multiplier
 		)
 	)
-	stats.radius_px = config.radius_px
+	stats.radius_px = config.radius_px * (1.0 + tally.area_bonus_percent / 100.0)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
 	return stats

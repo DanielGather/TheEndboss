@@ -24,6 +24,14 @@ extends Resource
 ## Treffers).
 @export var explosion_format: String = "Explosion: Radius {radius}, {damage} % Schaden"
 
+@export_group("Allgemein")
+## Größere Flächen und Auren; Platzhalter `{percent}`.
+@export var area_bonus_format: String = "+{percent} % Fläche"
+## Größerer Aufsammelradius der EXP-Orbs; Platzhalter `{percent}`.
+@export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
+## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
+@export var regen_bonus_format: String = "+{amount} Leben/s"
+
 @export_group("Weitere Fähigkeiten")
 ## Eine Fähigkeit freischalten (ohne Platzhalter).
 @export var unlock_text: String = "Neue Fähigkeit"
@@ -72,6 +80,18 @@ func describe_explosion(radius_px: float, damage_multiplier: float) -> String:
 	)
 
 
+func describe_area_bonus(percent: float) -> String:
+	return area_bonus_format.format({"percent": format_number(percent)})
+
+
+func describe_pickup_radius(percent: float) -> String:
+	return pickup_radius_format.format({"percent": format_number(percent)})
+
+
+func describe_regen_bonus(amount_per_s: float) -> String:
+	return regen_bonus_format.format({"amount": format_number(amount_per_s)})
+
+
 func describe_unlock() -> String:
 	return unlock_text
 
@@ -100,6 +120,9 @@ func validate() -> Array[String]:
 		"directional_ring_format": PackedStringArray(["tiers"]),
 		"piercing_format": PackedStringArray(["hits"]),
 		"explosion_format": PackedStringArray(["radius", "damage"]),
+		"area_bonus_format": PackedStringArray(["percent"]),
+		"pickup_radius_format": PackedStringArray(["percent"]),
+		"regen_bonus_format": PackedStringArray(["amount"]),
 		"unlock_text": PackedStringArray(),
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),

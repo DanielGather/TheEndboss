@@ -6,14 +6,19 @@ extends RefCounted
 ## Eingaben bleiben unverändert. Die Werte der drei freischaltbaren Fähigkeiten berechnen
 ## `FirewaveStats`, `FlameCloakStats` und `MeteorShowerStats` auf demselben Weg.
 
+## Alle Tag-Bits gesetzt: Der Aufrufer filtert nicht nach Tags.
+const ALL_TAGS: int = -1
 
-## Nur die Upgrade-Effekte, die für diese Fähigkeit gelten (`ANY` oder genau sie), in der
+
+## Nur die Upgrade-Effekte, die für diese Fähigkeit gelten (`ANY` oder genau sie), und, bei einem
+## Tag-Filter des Effekts, deren Tags (`ability_tags`) dazu passen, in der
 ## Reihenfolge der Wahl. `chosen_upgrade_ids` darf dieselbe ID mehrfach enthalten (Stapel, PRD 5.3:
 ## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen.
 static func select_applicable_upgrade_effects(
 	ability_id: DungeonAbility.Id,
 	chosen_upgrade_ids: Array[String],
-	all_upgrade_options: Array[AbilityUpgradeOption]
+	all_upgrade_options: Array[AbilityUpgradeOption],
+	ability_tags: int = ALL_TAGS
 ) -> Array[AbilityUpgradeEffect]:
 	var option_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 	for option in all_upgrade_options:
@@ -23,6 +28,8 @@ static func select_applicable_upgrade_effects(
 	for upgrade_id in chosen_upgrade_ids:
 		var option: AbilityUpgradeOption = option_by_id.get(upgrade_id)
 		if option == null or not option.applies_to(ability_id):
+			continue
+		if not option.effect.applies_to_tags(ability_tags):
 			continue
 		effects.append(option.effect)
 	return effects

@@ -80,9 +80,8 @@ func test_stacks_radius_boosts_additively_not_multiplicatively() -> void:
 
 func test_effects_of_other_abilities_change_nothing() -> void:
 	var piercing := AbilityStatsFixture.build_piercing()
-	var damage_boost := AbilityStatsFixture.build_damage_upgrade()
 
-	var result := _compute(AbilityStatsFixture.build_baseline_stats(), [piercing, damage_boost])
+	var result := _compute(AbilityStatsFixture.build_baseline_stats(), [piercing])
 
 	assert_eq(result.radius_px, _config.radius_px)
 	assert_almost_eq(result.damage_per_tick, _base_damage_per_tick(), 0.000001)
