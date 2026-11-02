@@ -2,7 +2,8 @@ class_name SplitSpawn
 extends RefCounted
 ## Ein Gegner, der beim Tod eines Elites mit dem Affix "Teilend" entsteht (PRD_Dungeon_Skalierung
 ## 8.2): welcher, wo, mit wie viel Leben und in welcher Größe. Die Welt spawnt ihn als normalen
-## Gegner (kein Elite, keine Affixe: es gibt keine Kettenteilung). Nach `create` nie verändert.
+## Gegner mit dem Ring des Elites (`look`), aber ohne Affixe: es gibt keine Kettenteilung.
+## Nach `create` nie verändert.
 
 ## Welcher Gegner (`EnemyDef.id`), derselbe wie der tote.
 var enemy_id: String
@@ -12,6 +13,9 @@ var position: Vector2
 var hp: float
 ## Der Faktor seiner Größe.
 var size_scale: float
+## Der Elite-Look der Kopie (Ring in der Farbe des toten Elites, ohne Wirkung); null = sieht aus
+## wie ein normaler Gegner.
+var look: EliteInfo = null
 ## Stand der tote Gegner schon in der Welt? Dann steht auch dieser dort.
 var has_entered_world: bool
 

@@ -8,8 +8,8 @@ extends Resource
 @export var hp: float = 4.0
 ## Schaden-Multiplikator (größer als 0). Beispiel: 1.5.
 @export var damage: float = 1.5
-## Größe in Darstellung und Hitbox (größer als 0). Beispiel: 1.35.
-@export var size_scale: float = 1.35
+## Größe in Darstellung und Hitbox (größer als 0). Beispiel: 1.75 = Elites sind 75 % größer.
+@export var size_scale: float = 1.75
 ## EXP-Multiplikator (größer als 0). Beispiel: 5.
 @export var xp_reward: float = 5.0
 

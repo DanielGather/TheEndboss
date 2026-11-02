@@ -101,7 +101,7 @@ func test_the_elite_config_has_the_defaults_of_the_prd() -> void:
 	assert_eq(_elite.min_tier_for_elites, 1)
 	assert_eq(_elite.multipliers.hp, 4.0)
 	assert_eq(_elite.multipliers.damage, 1.5)
-	assert_eq(_elite.multipliers.size_scale, 1.35)
+	assert_eq(_elite.multipliers.size_scale, 1.75)
 	assert_eq(_elite.multipliers.xp_reward, 5.0)
 	assert_eq(_elite.visual.outline_width_px, 3.0)
 	assert_true(_elite.visual.glow)

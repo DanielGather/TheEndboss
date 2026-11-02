@@ -6,6 +6,7 @@
 - Neu: Dungeon-Stufen. Vor dem Lauf wählst du eine Stufe; jede geschaffte Stufe schaltet die nächste frei. Höhere Stufen haben stärkere Gegner
 - Neu: Der Start-Bildschirm des Dungeons zeigt deine Stärke, die empfohlene Stärke der Stufe und eine Bewertung (Sehr schwer, Schwer, Angemessen, Leicht). Nach einem Lauf gibt es „Nächste Stufe“
 - Neu: Elite-Gegner. Sie sind größer, haben einen farbigen Ring und mehr Leben, Schaden und EXP. Dazu gibt es Affixe: Explosiv (explodiert beim Tod nach einer sichtbaren Warnung), Flink, Geschützt (Schild), Teilend (zerfällt in zwei kleinere Gegner) und Teleportierend
+- Geändert: Elite-Gegner sind jetzt deutlich größer (75 % statt 35 %), mit dem Affix Teilend noch etwas mehr. Die kleineren Kopien nach der Teilung behalten den Ring des Elites, damit man sie weiter erkennt
 - Neu: Am Ende einer geschafften Stufe kannst du „Endlos weiterspielen“. Dann wird es mit jeder Minute schwieriger, bis du fällst; die Stufe zählt als geschafft
 - Geändert: Das Dungeon-Fenster ist neu gestaltet. „Dungeon“ in der Navigation öffnet rechts eine lange Leiste je Dungeon mit Name, Fortschritt, der Reihe der Stufen zum Anklicken (die nächsten gesperrt zur Vorschau), deiner Stärke gegen die Empfehlung und „Dungeon betreten“. Der Lauf beginnt sofort
 - Neu: Unten links gibt es einen Knopf „Beenden“, der das Spiel schließt

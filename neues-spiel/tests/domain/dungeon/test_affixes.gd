@@ -179,6 +179,27 @@ func test_the_death_of_a_splitting_elite_reports_the_splits_and_a_normal_death_n
 	assert_eq(split_counts, [0, 2] as Array[int])
 
 
+func test_a_splitting_elite_is_bigger_than_other_elites() -> void:
+	var base_size := _content.elite.multipliers.size_scale
+
+	assert_almost_eq(_elite_with("splitting").size_scale, base_size * 1.2, TOLERANCE)
+	assert_almost_eq(_elite_with("swift").size_scale, base_size, TOLERANCE)
+
+
+func test_the_copies_inherit_the_ring_color_but_have_no_affixes() -> void:
+	var elite := _elite_with("splitting")
+
+	var splits := elite.create_splits(Vector2.ZERO, EnemyFixture.build_melee(), true)
+
+	for split in splits:
+		assert_eq(split.look.get_outline_color(), elite.get_outline_color())
+		assert_eq(split.look.affixes.size(), 0)
+		assert_eq(split.look.size_scale, split.size_scale)
+		assert_eq(
+			split.look.create_splits(Vector2.ZERO, EnemyFixture.build_melee(), true).size(), 0
+		)
+
+
 func test_a_split_copy_is_a_normal_enemy_that_cannot_split_again() -> void:
 	var horde := EnemyHorde.new()
 	var rng := DirectorFixture.seeded(1)

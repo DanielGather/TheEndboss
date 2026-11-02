@@ -61,7 +61,9 @@ func test_an_elite_has_four_times_the_hp_and_the_bigger_size() -> void:
 	)
 
 	assert_almost_eq(enemy.hp, base_hp * 4.0, 0.001)
-	assert_almost_eq(enemy.get_size_scale(), 1.35, 0.001)
+	assert_almost_eq(
+		enemy.get_size_scale(), game_content.dungeon.elite.multipliers.size_scale, 0.001
+	)
 
 
 func test_the_view_of_an_elite_has_a_ring_and_is_bigger() -> void:
@@ -85,7 +87,9 @@ func test_the_view_of_an_elite_has_a_ring_and_is_bigger() -> void:
 	assert_false(_has_marks(normal_view))
 	assert_true(_has_marks(elite_view))
 	assert_almost_eq(
-		elite_view.get_sprite().scale.y, normal_view.get_sprite().scale.y * 1.35, 0.001
+		elite_view.get_sprite().scale.y,
+		normal_view.get_sprite().scale.y * elite_info.size_scale,
+		0.001
 	)
 
 
@@ -146,7 +150,7 @@ func test_the_explosion_view_disappears_after_the_flash() -> void:
 	assert_eq(world.get_enemy_views().get_explosion_view_count(), 0)
 
 
-func test_a_killed_splitting_elite_becomes_two_smaller_normal_enemies() -> void:
+func test_a_killed_splitting_elite_becomes_two_smaller_copies_with_its_ring() -> void:
 	without_waves()
 	var world := _build_elite_world()
 	var skeleton := game_content.dungeon.get_enemy("skeleton_melee")
@@ -161,10 +165,34 @@ func test_a_killed_splitting_elite_becomes_two_smaller_normal_enemies() -> void:
 	var children := world.get_horde().get_enemies()
 	assert_eq(children.size(), 2)
 	for child in children:
-		assert_null(child.elite)
+		assert_not_null(child.elite, "die Kopie behält den Elite-Look")
+		assert_eq(child.elite.get_outline_color(), affixes[0].color, "Ring in der Farbe des Elites")
+		assert_eq(child.elite.affixes.size(), 0, "aber keine Affixe")
+		assert_eq(child.get_affix_runtimes().size(), 0)
 		assert_almost_eq(child.hp, skeleton.hp * 0.4, 0.01)
 		assert_almost_eq(child.get_size_scale(), 0.7, 0.001)
 	assert_eq(world.get_run().get_kills(), 1, "nur der Elite zählt als getötet")
+
+
+func test_the_ring_of_a_copy_is_drawn() -> void:
+	without_waves()
+	var world := _build_elite_world()
+	var affixes: Array[AffixDef] = [game_content.dungeon.get_affix("splitting")]
+	var elite_info := EliteInfo.create(affixes, game_content.dungeon.elite, 1.0)
+	var elite := world.get_horde().spawn(
+		game_content.dungeon.get_enemy("skeleton_melee"),
+		Vector2(1500.0, 300.0),
+		seeded(2),
+		elite_info
+	)
+	elite.has_entered_world = true
+	elite.hp = 0.0
+
+	world.run_frame(FRAME_S)
+	world.run_frame(FRAME_S)
+
+	var marks := world.find_children("*", "EliteMarks", true, false)
+	assert_eq(marks.size(), 2, "ein Ring je Kopie")
 
 
 func test_the_copies_of_a_split_do_not_split_again() -> void:

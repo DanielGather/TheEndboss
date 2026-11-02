@@ -34,6 +34,11 @@ func create_splits(
 	return [] as Array[SplitSpawn]
 
 
+## Mit welchem Faktor dieser Affix die Größe des Elites zusätzlich ändert (Standard 1 = gar nicht).
+func get_elite_size_multiplier() -> float:
+	return 1.0
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	return []

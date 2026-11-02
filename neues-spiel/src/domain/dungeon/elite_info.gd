@@ -10,6 +10,8 @@ var affixes: Array[AffixDef]
 var size_scale: float
 ## Das Aussehen (Umriss, Leuchten, Affix-Punkte).
 var visual: EliteVisualConfig
+## Die Farbe des Umrisses.
+var outline_color: Color
 ## Der gesamte Schaden-Multiplikator des Gegners (Stufe, Zeit, Elite): Er skaliert Explosionen.
 var damage_multiplier: float
 
@@ -20,14 +22,29 @@ static func create(
 	var info := EliteInfo.new()
 	info.affixes = elite_affixes
 	info.size_scale = config.multipliers.size_scale
+	for affix in elite_affixes:
+		info.size_scale *= affix.effect.get_elite_size_multiplier()
+	info.outline_color = elite_affixes[0].color if not elite_affixes.is_empty() else Color.WHITE
 	info.visual = config.visual
 	info.damage_multiplier = total_damage_multiplier
 	return info
 
 
+## Der Elite-Look einer Kopie (Affix "Teilend"): derselbe Ring wie beim toten Elite, aber ohne
+## Affixe, also ohne Wirkung (keine weitere Teilung, keine Explosion). `child_size_scale` ist die
+## Größe der Kopie.
+func create_split_look(child_size_scale: float) -> EliteInfo:
+	var look := EliteInfo.new()
+	look.size_scale = child_size_scale
+	look.visual = visual
+	look.outline_color = outline_color
+	look.damage_multiplier = damage_multiplier
+	return look
+
+
 ## Die Farbe des Umrisses: die des ersten Affixes, ohne Affix weiß.
 func get_outline_color() -> Color:
-	return affixes[0].color if not affixes.is_empty() else Color.WHITE
+	return outline_color
 
 
 ## Der Zustand der Affixe am neuen Gegner (z. B. das Schild); `enemy_hp` ist sein Leben beim
@@ -48,6 +65,8 @@ func create_splits(
 	var splits: Array[SplitSpawn] = []
 	for affix in affixes:
 		splits.append_array(affix.effect.create_splits(position, dead_def, has_entered_world))
+	for split in splits:
+		split.look = create_split_look(split.size_scale)
 	return splits
 
 

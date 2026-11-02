@@ -689,3 +689,8 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 ## Keine Starter-Items
 
 - **Bewusst anders als TheIdle (Wunsch von Daniel):** `starter_storage_item_ids` in `inventory_grid_config.tres` ist leer, ein neuer Charakter beginnt mit leerem Lager und leerem Inventar. Die Mechanik (`build_starter_storage_grid`) bleibt. Die Tests nehmen über `SaveFixture.load_content()` Starter-Items dazu, weil viele ein Item zum Verschieben brauchen.
+
+## Elites größer, Teilend-Kopien mit Ring
+
+- **Größe:** `EliteMultipliers.size_scale` von 1,35 auf 1,75 (PRD-Standard war 1,35). Neu `AffixEffect.get_elite_size_multiplier()`; `SplitEffect.elite_size_multiplier` (1,2) macht Teilend-Elites noch größer (1,75 x 1,2 = 2,1).
+- **Kopien:** Bleiben normale Gegner ohne Elite-Werte und Affixe (keine Kettenteilung), tragen aber den Elite-Look: `SplitSpawn.look` (`EliteInfo.create_split_look`) mit Ring und Leuchten in der Farbe des Elites, in der Größe der Kopie. Bewusst ohne Affix-Punkte.

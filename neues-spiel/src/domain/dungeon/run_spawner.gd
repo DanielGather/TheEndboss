@@ -87,6 +87,7 @@ func spawn_splits(deaths: Array[EnemyDeath], elapsed_seconds: float) -> void:
 			)
 			child.hp = split.hp
 			child.size_scale = split.size_scale
+			child.elite = split.look
 			child.has_entered_world = split.has_entered_world
 
 
