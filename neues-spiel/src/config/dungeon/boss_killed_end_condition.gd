@@ -8,5 +8,9 @@ func is_met(_elapsed_seconds: float, _alive_enemy_count: int, boss_killed: bool 
 	return boss_killed
 
 
+func describe(texts: DungeonInfoUiConfig) -> String:
+	return texts.end_boss_text
+
+
 func validate() -> Array[String]:
 	return []

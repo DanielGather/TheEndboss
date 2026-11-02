@@ -41,6 +41,13 @@ func create_death_explosion(
 	return DeathExplosion.create(position, blast_damage, self, affix_color)
 
 
+func get_description_values() -> Dictionary[String, String]:
+	return {
+		"radius": UpgradeStrengthTexts.format_number(radius_px),
+		"schaden": UpgradeStrengthTexts.format_number(damage),
+	}
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(ConfigChecks.find_positive_problems("telegraph_ms", telegraph_ms))

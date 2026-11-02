@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/upgrade_pool_config.tres" id="1_pool"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_stat_weights.tres" id="1_weights"]
 [ext_resource type="Resource" path="res://src/config/dungeon/lifesteal_rules.tres" id="1_rules"]
+[ext_resource type="Resource" path="res://src/config/dungeon/drop_display_config.tres" id="1_dropdisplay"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_info_ui_config.tres" id="1_infoui"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_dev_config.tres" id="2_ft8hl"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_config.tres" id="3_jftbm"]
 [ext_resource type="Script" path="res://src/config/dungeon/enemy_def.gd" id="4_h4mi5"]
@@ -39,6 +41,8 @@ abilities = ExtResource("1_jktvg")
 upgrade_pool = ExtResource("1_pool")
 stat_weights = ExtResource("1_weights")
 lifesteal_rules = ExtResource("1_rules")
+drop_display = ExtResource("1_dropdisplay")
+info_ui = ExtResource("1_infoui")
 enemies = Array[ExtResource("4_h4mi5")]([ExtResource("5_6o3ms"), ExtResource("6_r6iuv"), ExtResource("7_s5kje")])
 dev_config = ExtResource("2_ft8hl")
 dungeons = Array[ExtResource("10_defscript")]([ExtResource("9_crypt")])

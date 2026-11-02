@@ -43,6 +43,13 @@ func create_splits(
 	return splits
 
 
+func get_description_values() -> Dictionary[String, String]:
+	return {
+		"anzahl": str(count),
+		"prozent": UpgradeStrengthTexts.format_number(child_hp_multiplier * 100.0),
+	}
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if count < 1:

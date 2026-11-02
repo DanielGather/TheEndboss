@@ -39,6 +39,11 @@ func get_elite_size_multiplier() -> float:
 	return 1.0
 
 
+## Die Werte für die Platzhalter der Beschreibung (`AffixDef.description`), z. B. `{radius}`.
+func get_description_values() -> Dictionary[String, String]:
+	return {}
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	return []

@@ -55,6 +55,8 @@ static func build_content() -> DungeonContent:
 	content.upgrade_pool = UpgradePoolConfig.new()
 	content.stat_weights = DungeonStatWeights.new()
 	content.lifesteal_rules = LifestealRules.new()
+	content.drop_display = DropDisplayConfig.new()
+	content.info_ui = DungeonInfoUiConfig.new()
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]
 	content.dev_config = DungeonDevConfig.new()
 	return content

@@ -27,6 +27,10 @@ func create_runtime(_enemy_hp: float, affix_color: Color) -> AffixRuntime:
 	return TeleportRuntime.create(self, affix_color)
 
 
+func get_description_values() -> Dictionary[String, String]:
+	return {"sekunden": UpgradeStrengthTexts.format_number(interval_sec)}
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(ConfigChecks.find_positive_problems("interval_sec", interval_sec))

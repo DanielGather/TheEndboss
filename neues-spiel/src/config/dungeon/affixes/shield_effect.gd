@@ -26,6 +26,10 @@ func create_runtime(enemy_hp: float, affix_color: Color) -> AffixRuntime:
 	return ShieldRuntime.create(self, enemy_hp, affix_color)
 
 
+func get_description_values() -> Dictionary[String, String]:
+	return {"prozent": UpgradeStrengthTexts.format_number(shield_percent_of_hp * 100.0)}
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(

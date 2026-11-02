@@ -10,5 +10,6 @@ script = ExtResource("2_effect")
 script = ExtResource("1_def")
 id = "shielded"
 display_name = "Geschützt"
+description = "Trägt ein Schild mit {prozent} % seines Lebens, das sich nach einer Weile wieder auflädt."
 color = Color(0.35, 0.55, 1, 1)
 effect = SubResource("effect")

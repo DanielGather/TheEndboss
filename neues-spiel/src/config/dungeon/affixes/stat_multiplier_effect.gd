@@ -35,5 +35,9 @@ func modify_multipliers(multipliers: EnemyStatMultipliers) -> void:
 			multipliers.attack_speed *= multiply
 
 
+func get_description_values() -> Dictionary[String, String]:
+	return {"prozent": UpgradeStrengthTexts.format_number((multiply - 1.0) * 100.0)}
+
+
 func validate() -> Array[String]:
 	return ConfigChecks.find_positive_problems("multiply", multiply)

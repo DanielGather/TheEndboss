@@ -48,6 +48,12 @@ extends Resource
 ## Regeln der Level-up-Auswahl: Kartenzahl, Seltenheit, Pity, Limits, Farben.
 @export var upgrade_pool: UpgradePoolConfig
 
+@export_group("Info-Box")
+## Wie die Info-Box die Beute zeigt (Häufigkeit, Prozent, Zusammenfassung).
+@export var drop_display: DropDisplayConfig
+## Texte, Maße und Farben der Info-Box.
+@export var info_ui: DungeonInfoUiConfig
+
 @export_group("Ausrüstung und Heilung")
 ## Wie stark Ausrüstungsboni im Dungeon zählen.
 @export var stat_weights: DungeonStatWeights
@@ -165,6 +171,14 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "upgrade_pool", upgrade_pool.validate())
 		problems.append_array(_find_filler_problems())
+	if drop_display == null:
+		problems.append("drop_display fehlt.")
+	else:
+		_append_prefixed(problems, "drop_display", drop_display.validate())
+	if info_ui == null:
+		problems.append("info_ui fehlt.")
+	else:
+		_append_prefixed(problems, "info_ui", info_ui.validate())
 	if stat_weights == null:
 		problems.append("stat_weights fehlt.")
 	else:

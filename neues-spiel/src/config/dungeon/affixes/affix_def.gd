@@ -11,6 +11,9 @@ extends Resource
 @export var display_name: String = ""
 ## Farbe des Umrisses und der Wirkung.
 @export var color: Color = Color.WHITE
+## Was der Affix tut, für die Info-Box. Platzhalter aus den Werten der Wirkung (z. B. `{radius}`,
+## `{schaden}`, `{prozent}`), die `AffixEffect.get_description_values` liefert.
+@export_multiline var description: String = ""
 
 @export_group("Auswahl")
 ## Häufigkeit bei der Zufallsauswahl (größer als 0). Beispiel: 1.
@@ -25,6 +28,13 @@ extends Resource
 @export_group("Wirkung")
 ## Was der Affix bewirkt.
 @export var effect: AffixEffect
+
+
+## Die Beschreibung mit den Werten der Wirkung eingesetzt.
+func describe() -> String:
+	if effect == null:
+		return description
+	return description.format(effect.get_description_values())
 
 
 ## Passt der Affix zu dieser Gegner-Art?

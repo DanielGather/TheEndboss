@@ -10,5 +10,6 @@ script = ExtResource("2_effect")
 script = ExtResource("1_def")
 id = "explosive"
 display_name = "Explosiv"
+description = "Explodiert kurz nach dem Tod im Umkreis von {radius}. Halte Abstand, wenn der rote Kreis erscheint."
 color = Color(1, 0.478, 0.102, 1)
 effect = SubResource("effect")

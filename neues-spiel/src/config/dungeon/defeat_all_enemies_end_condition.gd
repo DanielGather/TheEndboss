@@ -34,5 +34,9 @@ func find_wave_problems(waves: Array[DungeonWaveDef]) -> Array[String]:
 	return problems
 
 
+func describe(texts: DungeonInfoUiConfig) -> String:
+	return texts.end_defeat_all_text
+
+
 func validate() -> Array[String]:
 	return ConfigChecks.find_positive_problems("last_wave_ends_at_sec", last_wave_ends_at_sec)

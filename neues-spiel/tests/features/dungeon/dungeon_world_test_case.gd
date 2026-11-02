@@ -68,6 +68,8 @@ func build_content() -> DungeonContent:
 	content.upgrade_pool = real.upgrade_pool
 	content.stat_weights = real.stat_weights
 	content.lifesteal_rules = real.lifesteal_rules
+	content.drop_display = real.drop_display
+	content.info_ui = real.info_ui
 	content.enemies = real.enemies
 	content.dev_config = dev_config
 	return content

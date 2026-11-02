@@ -12,6 +12,9 @@ extends Resource
 @abstract
 func is_met(elapsed_seconds: float, alive_enemy_count: int, boss_killed: bool = false) -> bool
 
+## Die Bedingung als Satz für die Info-Box, aus den Vorlagen der Texte.
+@abstract func describe(texts: DungeonInfoUiConfig) -> String
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 @abstract func validate() -> Array[String]
 
