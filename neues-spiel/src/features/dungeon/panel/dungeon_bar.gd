@@ -1,0 +1,177 @@
+class_name DungeonBar
+extends PanelContainer
+## Eine Leiste des Dungeon-Fensters: ein Dungeon mit Name, Beschreibung, Fortschritt, Stufenreihe,
+## Modifikatoren der gewählten Stufe, Stärke gegen Empfehlung und dem Knopf "Dungeon betreten".
+## Ein Baustein ohne eigene Regeln: Das Fenster (`DungeonPanel`) entscheidet, was gezeigt wird; die
+## Leiste zeigt es und meldet die Wünsche (Stufe gewählt, betreten). Ein gesperrter Dungeon ist
+## abgeblendet, zeigt statt der Stufen, was fehlt (als Text, nicht nur als Farbe), und lässt sich
+## nicht betreten.
+
+## Der Spieler hat eine Stufe dieses Dungeons gewählt.
+signal tier_selected(dungeon: DungeonDef, tier: int)
+## Der Spieler will diesen Dungeon auf der gewählten Stufe betreten.
+signal enter_requested(dungeon: DungeonDef, tier: int)
+
+## Texte, Farben der Bewertung und Maße der Stufenknöpfe.
+@export var ui_config: DungeonUiConfig
+
+var _dungeon: DungeonDef = null
+var _selected_tier: int = 0
+
+@onready var _name_label: Label = %NameLabel
+@onready var _status_label: Label = %StatusLabel
+@onready var _description_label: Label = %DescriptionLabel
+@onready var _tier_strip: HFlowContainer = %TierStrip
+@onready var _modifiers_label: Label = %ModifiersLabel
+@onready var _assessment_row: HBoxContainer = %AssessmentRow
+@onready var _player_power_label: Label = %PlayerPowerLabel
+@onready var _recommended_power_label: Label = %RecommendedPowerLabel
+@onready var _rating_label: Label = %RatingLabel
+@onready var _selected_label: Label = %SelectedLabel
+@onready var _enter_button: Button = %EnterButton
+
+
+func _ready() -> void:
+	_enter_button.text = ui_config.enter_button
+	_enter_button.pressed.connect(_on_enter_pressed)
+
+
+## Zeigt den Dungeon: Name, Beschreibung, und je nach Freischaltung die Stufenreihe oder den
+## Hinweis, was fehlt. Die Stufenreihe füllt `show_tiers`.
+func show_choice(choice: DungeonChoice) -> void:
+	_dungeon = choice.dungeon
+	_name_label.text = choice.dungeon.display_name
+	_description_label.text = choice.dungeon.description
+	_description_label.visible = not choice.dungeon.description.is_empty()
+	modulate = Color.WHITE if choice.is_unlocked else ui_config.locked_modulate
+	_tier_strip.visible = choice.is_unlocked
+	_assessment_row.visible = choice.is_unlocked
+	_selected_label.visible = choice.is_unlocked
+	_modifiers_label.visible = false
+	_enter_button.disabled = not choice.is_unlocked
+	_status_label.text = _build_status_text(choice)
+
+
+## Die Stufenknöpfe: `first_tier` bis `last_unlocked_tier` wählbar, danach `locked_count` gesperrte
+## zur Vorschau. `selected_tier` ist hervorgehoben (die Auswahl löst kein Signal aus).
+func show_tiers(
+	first_tier: int, last_unlocked_tier: int, locked_count: int, selected_tier: int
+) -> void:
+	_selected_tier = selected_tier
+	for button in _tier_strip.get_children():
+		_tier_strip.remove_child(button)
+		button.free()
+	var button_group := ButtonGroup.new()
+	for tier in range(first_tier, last_unlocked_tier + locked_count + 1):
+		_tier_strip.add_child(_build_tier_button(tier, tier <= last_unlocked_tier, button_group))
+	_show_selected_tier()
+
+
+## Modifikatoren der gewählten Stufe; ohne ist die Zeile weg.
+func show_modifiers(active: Array[DungeonModifierDef]) -> void:
+	_modifiers_label.visible = not active.is_empty()
+	var labels: Array[String] = []
+	var explanations: Array[String] = []
+	for modifier in active:
+		labels.append(modifier.label)
+		explanations.append(
+			ui_config.modifier_entry_format.format(
+				{"label": modifier.label, "description": modifier.description}
+			)
+		)
+	_modifiers_label.text = ui_config.modifiers_card_format.format({"labels": ", ".join(labels)})
+	_modifiers_label.tooltip_text = "\n".join(explanations)
+
+
+## Stärke des Charakters, empfohlene Stärke und Bewertung (Wort und Farbe).
+func show_assessment(assessment: TierAssessment) -> void:
+	_player_power_label.text = ui_config.power_player_format.format(
+		{"power": GermanNumberFormat.format_whole_number(assessment.player.power)}
+	)
+	_player_power_label.tooltip_text = (
+		ui_config
+		. power_tooltip_format
+		. format(
+			{
+				"dps": GermanNumberFormat.format_whole_number(assessment.player.dps),
+				"ehp": GermanNumberFormat.format_whole_number(assessment.player.ehp),
+			}
+		)
+	)
+	_recommended_power_label.text = ui_config.power_recommended_format.format(
+		{"power": GermanNumberFormat.format_whole_number(assessment.recommended_power)}
+	)
+	_rating_label.text = ui_config.rating_format.format(
+		{"rating": ui_config.get_rating_text(assessment.rating)}
+	)
+	_rating_label.add_theme_color_override(
+		&"font_color", ui_config.get_rating_color(assessment.rating)
+	)
+
+
+## Die Stufenknöpfe von links nach rechts (zum Prüfen).
+func get_tier_buttons() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for button in _tier_strip.get_children():
+		buttons.append(button as Button)
+	return buttons
+
+
+## Der Knopf "Dungeon betreten" (zum Prüfen).
+func get_enter_button() -> Button:
+	return _enter_button
+
+
+## Der Text neben dem Namen: der Fortschritt oder, was zur Freischaltung fehlt.
+func get_status_text() -> String:
+	return _status_label.text
+
+
+## Der Text der Bewertung, wie er gerade zu sehen ist.
+func get_rating_text() -> String:
+	return _rating_label.text
+
+
+## Die Zeile der Modifikatoren, wie sie gerade zu sehen ist.
+func get_modifiers_text() -> String:
+	return _modifiers_label.text
+
+
+func _build_tier_button(tier: int, is_unlocked: bool, button_group: ButtonGroup) -> Button:
+	var button := Button.new()
+	button.text = str(tier)
+	button.theme_type_variation = &"NavButton"
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.toggle_mode = true
+	button.button_group = button_group
+	button.custom_minimum_size = Vector2.ONE * ui_config.tier_button_min_size_px
+	button.disabled = not is_unlocked
+	if not is_unlocked:
+		button.tooltip_text = ui_config.tier_locked_tooltip_format.format({"tier": str(tier)})
+	button.set_pressed_no_signal(tier == _selected_tier)
+	button.pressed.connect(_on_tier_pressed.bind(tier))
+	return button
+
+
+func _show_selected_tier() -> void:
+	_selected_label.text = ui_config.tier_selected_format.format({"tier": str(_selected_tier)})
+
+
+func _build_status_text(choice: DungeonChoice) -> String:
+	if not choice.is_unlocked:
+		return ui_config.locked_format.format(
+			{"dungeon": choice.required_dungeon_name, "tier": str(choice.required_tier)}
+		)
+	if choice.highest_cleared_tier > 0:
+		return ui_config.highest_tier_format.format({"tier": str(choice.highest_cleared_tier)})
+	return ui_config.no_progress_text
+
+
+func _on_tier_pressed(tier: int) -> void:
+	_selected_tier = tier
+	_show_selected_tier()
+	tier_selected.emit(_dungeon, tier)
+
+
+func _on_enter_pressed() -> void:
+	enter_requested.emit(_dungeon, _selected_tier)

@@ -56,18 +56,19 @@ func test_an_entry_with_only_a_panel_does_not_open_a_fullscreen_scene() -> void:
 	assert_true(entry.is_built())
 
 
-func test_the_real_registry_opens_a_fullscreen_scene_for_the_dungeon_only() -> void:
+func test_the_real_registry_opens_no_fullscreen_scene_from_the_navigation() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
 		return
 
 	for entry in registry.entries:
-		var expected_to_open := entry.feature == FeatureFlags.Feature.DUNGEON
-		assert_eq(entry.opens_fullscreen_scene(), expected_to_open, entry.label)
-	# Der Boss zeigt die Boss-Auswahl; sie bittet selbst um die Arena des gewählten Boss.
+		assert_false(entry.opens_fullscreen_scene(), entry.label)
+	# Boss und Dungeon zeigen ihre Auswahl; sie bittet selbst um die Arena bzw. die Welt.
 	var boss_panel := registry.get_entry(FeatureFlags.Feature.BOSS).panel_scene
 	assert_eq(boss_panel.resource_path, "res://src/features/boss_arena/boss_select_panel.tscn")
+	var dungeon_panel := registry.get_entry(FeatureFlags.Feature.DUNGEON).panel_scene
+	assert_eq(dungeon_panel.resource_path, "res://src/features/dungeon/panel/dungeon_panel.tscn")
 
 
 func test_an_entry_with_a_panel_and_a_fullscreen_scene_is_rejected() -> void:

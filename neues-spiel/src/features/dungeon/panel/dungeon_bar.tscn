@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/dungeon/panel/dungeon_bar.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
+
+[node name="DungeonBar" type="PanelContainer"]
+size_flags_horizontal = 3
+theme_type_variation = &"DetailPanel"
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"WideGapVBox"
+
+[node name="Header" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Body/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="StatusLabel" type="Label" parent="Body/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 2
+
+[node name="DescriptionLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="TierStrip" type="HFlowContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ModifiersLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="AssessmentRow" type="HBoxContainer" parent="Body/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"WideGapHBox"
+
+[node name="PlayerPowerLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+
+[node name="RecommendedPowerLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RatingLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SelectedLabel" type="Label" parent="Body/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="EnterButton" type="Button" parent="Body/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2

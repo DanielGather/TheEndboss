@@ -78,22 +78,22 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 		assert_eq(entry.is_built(), built_features.has(entry.feature), entry.label)
 
 
-func test_the_dungeon_opens_its_world_in_the_whole_window() -> void:
+func test_the_dungeon_shows_its_selection_as_a_panel() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var dungeon := registry.get_entry(FeatureFlags.Feature.DUNGEON)
 
-	assert_true(dungeon.opens_fullscreen_scene())
+	assert_false(dungeon.opens_fullscreen_scene())
 	assert_eq(
-		dungeon.fullscreen_scene.resource_path, "res://src/features/dungeon/dungeon_world.tscn"
+		dungeon.panel_scene.resource_path, "res://src/features/dungeon/panel/dungeon_panel.tscn"
 	)
-	assert_null(dungeon.panel_scene)
+	assert_null(dungeon.fullscreen_scene)
 
 
 func test_an_entry_shows_the_side_column_by_default() -> void:
 	assert_true(FeatureEntry.new().shows_side_column)
 
 
-func test_only_the_character_screen_hides_the_side_column() -> void:
+func test_only_the_character_screen_and_the_dungeon_hide_the_side_column() -> void:
 	# Raster, Lager und Verbessern-Fenster stehen dort in einer Zeile und brauchen die Breite.
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
@@ -101,7 +101,10 @@ func test_only_the_character_screen_hides_the_side_column() -> void:
 		return
 
 	for entry in registry.entries:
-		var expected_to_show := entry.feature != FeatureFlags.Feature.CHARACTER
+		var expected_to_show := (
+			entry.feature != FeatureFlags.Feature.CHARACTER
+			and entry.feature != FeatureFlags.Feature.DUNGEON
+		)
 		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
 
 

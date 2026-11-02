@@ -44,6 +44,8 @@ signal item_upgrades_changed
 signal account_stats_changed
 ## Die Versuche und Siege gegen Bosse haben sich geändert (der Profil-Bildschirm hört darauf).
 signal boss_records_changed
+## Der Dungeon-Fortschritt (geschaffte Stufen, zuletzt gewählte Stufe) hat sich geändert.
+signal dungeon_progress_changed
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -469,6 +471,7 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	item_upgrades_changed.emit()
 	account_stats_changed.emit()
 	boss_records_changed.emit()
+	dungeon_progress_changed.emit()
 	stats_changed.emit()
 
 
@@ -503,6 +506,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		account_stats_changed.emit()
 	if previous.boss_records != updated_save_data.boss_records:
 		boss_records_changed.emit()
+	if previous.dungeon_progress != updated_save_data.dungeon_progress:
+		dungeon_progress_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

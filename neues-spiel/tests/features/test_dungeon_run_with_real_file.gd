@@ -27,14 +27,15 @@ func _write_a_played_save() -> SaveData:
 	return played
 
 
-## Öffnet den Dungeon über die Navigation und betritt ihn ("Dungeon betreten").
+## Öffnet das Dungeon-Fenster über die Navigation und betritt den ersten Dungeon ("Dungeon
+## betreten"): Die Welt öffnet sich und der Lauf beginnt sofort.
 func _enter_dungeon(main: MainScreen) -> DungeonWorld:
 	find_button(main, "Dungeon").pressed.emit()
+	find_button(main, "Dungeon betreten").pressed.emit()
 	var worlds := main.find_children("*", "DungeonWorld", true, false)
 	assert_eq(worlds.size(), 1, "die Welt ist offen")
 	var world := worlds[0] as DungeonWorld
 	world.set_process(false)
-	find_button(world, "Dungeon betreten").pressed.emit()
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
 	return world
 

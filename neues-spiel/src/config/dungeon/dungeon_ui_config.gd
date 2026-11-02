@@ -42,6 +42,32 @@ extends Resource
 ## Hinweis unter der Stufenwahl; Platzhalter `{tier}` (die höchste wählbare Stufe).
 @export var tier_unlocked_format: String = "Wählbar bis Stufe {tier}"
 
+@export_group("Dungeon-Fenster")
+## Überschrift des Dungeon-Fensters in der Hauptszene.
+@export var panel_title: String = "Dungeon"
+## Einleitung unter der Überschrift.
+@export var panel_intro: String = "Wähle einen Dungeon und eine Stufe. Stärkere Gegner je Stufe."
+## Hinweis, solange der Spielstand nicht geladen ist.
+@export var panel_not_loaded_text: String = "Der Spielstand ist noch nicht geladen."
+## Hinweis (Tooltip) an einer noch gesperrten Stufe; {tier} ist die Stufe.
+@export var tier_locked_tooltip_format: String = "Stufe {tier} ist noch gesperrt"
+## Anzeige der gewählten Stufe neben dem Knopf "Dungeon betreten"; {tier} ist die Stufe.
+@export var tier_selected_format: String = "Gewählt: Stufe {tier}"
+## Höchstzahl der Stufenknöpfe je Dungeon (freie und Vorschau zusammen), Stück. Bei mehr zeigt die
+## Leiste die höchsten. Beispiel: 20 = Stufe 31 bis 50, wenn 48 die höchste freie ist.
+@export var tier_strip_max_buttons: int = 20
+## Wie viele noch gesperrte Stufen hinter der letzten freien als Vorschau stehen, Stück.
+## Beispiel: 2 = bei Freigabe bis Stufe 5 sind auch 6 und 7 zu sehen (abgeblendet).
+@export var tier_strip_locked_preview_count: int = 2
+## Bei unbegrenzt freien Stufen: wie viele Stufen über der höchsten geschafften die Leiste zeigt.
+## Beispiel: 3 = nach Stufe 4 sind 1 bis 7 zu sehen.
+@export var tier_strip_unlimited_ahead_count: int = 3
+## Farbton über eine ganze Leiste eines gesperrten Dungeons (abgeblendet). Der Grund steht
+## zusätzlich als Text da.
+@export var locked_modulate: Color = Color(1.0, 1.0, 1.0, 0.55)
+## Mindestgröße eines Stufenknopfs in Pixeln (Breite und Höhe; für sicheres Klicken).
+@export var tier_button_min_size_px: int = 48
+
 @export_group("Stärke")
 ## Die Stärke des Charakters (PRD_Dungeon_Skalierung 14.2); Platzhalter `{power}`.
 @export var power_player_format: String = "Deine Stärke: {power}"
@@ -263,6 +289,11 @@ func validate() -> Array[String]:
 		"tier_minus_button": PackedStringArray(),
 		"tier_plus_button": PackedStringArray(),
 		"tier_unlocked_format": PackedStringArray(["tier"]),
+		"panel_title": PackedStringArray(),
+		"panel_intro": PackedStringArray(),
+		"panel_not_loaded_text": PackedStringArray(),
+		"tier_locked_tooltip_format": PackedStringArray(["tier"]),
+		"tier_selected_format": PackedStringArray(["tier"]),
 		"power_player_format": PackedStringArray(["power"]),
 		"power_recommended_format": PackedStringArray(["power"]),
 		"rating_format": PackedStringArray(["rating"]),
@@ -330,6 +361,18 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("banner_duration_ms", banner_duration_ms)
 	)
+	for count_name: String in ["tier_strip_max_buttons", "tier_button_min_size_px"]:
+		if int(get(count_name)) <= 0:
+			problems.append(
+				"%s muss größer als 0 sein (ist %d)." % [count_name, int(get(count_name))]
+			)
+	for count_name: String in [
+		"tier_strip_locked_preview_count", "tier_strip_unlimited_ahead_count"
+	]:
+		if int(get(count_name)) < 0:
+			problems.append(
+				"%s darf nicht negativ sein (ist %d)." % [count_name, int(get(count_name))]
+			)
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
 	if strength_texts == null:

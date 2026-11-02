@@ -673,3 +673,10 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 - **Config:** `DungeonDef.allows_endless_continuation` (Standard an; die Krypta nutzt es), Texte in `DungeonUiConfig` (Gruppe "Endlos"). Die Entscheidung hält `EndlessContinuation`.
 - **Aufgeräumt:** Das Spawnen (Wellenplan, Director, Teilungen, Obergrenze) steht in `RunSpawner`, weil `dungeon_world.gd` an die Zeilengrenze stieß.
 - **Verhältnis zu Endlos-Dungeons:** Ein Dungeon mit `PlayerDeathEndCondition` ist von Anfang an endlos und bekommt Zeitskalierung und Druckphase automatisch (siehe oben). Das Weiterspielen braucht keinen eigenen Dungeon.
+
+## Dungeon-Fenster: Leisten statt Start-Bildschirm in der Welt
+
+- **Neu (Wunsch von Daniel):** Der Eintrag "Dungeon" der Navigation ist jetzt ein Panel (`DungeonPanel`, `shows_side_column = false`) statt einer Vollbild-Szene. Je Dungeon eine Leiste (`DungeonBar`): Name, Fortschritt oder was zur Freischaltung fehlt (Text, nicht nur abgeblendet), Reihe der Stufenknöpfe (frei wählbar, danach gesperrte zur Vorschau mit Tooltip), Modifikatoren, Stärke/Empfehlung/Bewertung und "Dungeon betreten". Texte und Maße in `DungeonUiConfig` (Gruppe "Dungeon-Fenster"), Knöpfe mindestens 48 px.
+- **Start:** "Dungeon betreten" setzt `DungeonWorld.restart_dungeon_id`/`restart_tier` und bittet mit `fullscreen_scene_requested(scene, true)` um die Welt; das zweite Argument ist das bestehende `is_restart` der Hauptszene, die Welt beginnt also sofort wie nach "Wiederholen".
+- **Neues Signal:** `GameState.dungeon_progress_changed`, damit das Fenster nach einem Lauf den neuen Fortschritt zeigt.
+- **Offen:** Der `DungeonStartScreen` in der Welt ist über die Navigation nicht mehr erreichbar (nur noch in Tests/ohne `opened_as_restart`). Er kann entfernt werden, wenn Daniel zustimmt.

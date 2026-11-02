@@ -1,9 +1,9 @@
 extends MainTestCase
 
-# Neu (Phase 8c): Der Navigationseintrag "Dungeon" öffnet die Dungeon-Welt im ganzen Fenster mit
-# dem Start-Bildschirm (wie der Boss die Arena, test_main_fullscreen.gd). "Zurück" bringt das
-# Spiel-Layout zurück; "Wiederholen" nach einem Lauf öffnet eine neue Welt, die sofort läuft
-# (`opened_as_restart`), ohne den Start-Bildschirm noch einmal zu zeigen.
+# Neu (Wunsch von Daniel): Der Navigationseintrag "Dungeon" zeigt das Dungeon-Fenster mit einer
+# Leiste je Dungeon (die Navigation bleibt, test_dungeon_panel.gd). "Dungeon betreten" öffnet die
+# Dungeon-Welt im ganzen Fenster, und der Lauf beginnt sofort (`opened_as_restart`, wie nach
+# "Wiederholen"). Esc und "Zurück" bringen das Spiel-Layout mit dem Dungeon-Fenster zurück.
 
 
 func after_each() -> void:
@@ -23,8 +23,14 @@ func _worlds(main: MainScreen) -> Array[Node]:
 	return main.find_children("*", "DungeonWorld", true, false)
 
 
-func _open_dungeon(main: MainScreen) -> DungeonWorld:
+func _dungeon_panel(main: MainScreen) -> DungeonPanel:
+	return panels(main)[3] as DungeonPanel
+
+
+## Zeigt das Dungeon-Fenster und betritt den ersten Dungeon.
+func _enter_dungeon(main: MainScreen) -> DungeonWorld:
 	_dungeon_button(main).pressed.emit()
+	_dungeon_panel(main).get_bars()[0].get_enter_button().pressed.emit()
 	var worlds := _worlds(main)
 	if worlds.is_empty():
 		return null
@@ -37,42 +43,43 @@ func _game_layout(main: MainScreen) -> Control:
 	return main.get_node("%GameLayout") as Control
 
 
-func test_the_dungeon_button_opens_the_world_on_its_start_screen() -> void:
+func test_the_dungeon_button_shows_the_panel_and_keeps_the_navigation() -> void:
 	var main := build_main()
 
-	var world := _open_dungeon(main)
+	_dungeon_button(main).pressed.emit()
+
+	assert_true(_dungeon_panel(main).visible)
+	assert_true(_game_layout(main).visible)
+	assert_true(main.get_node("%Navigation").is_visible_in_tree())
+	assert_eq(_worlds(main).size(), 0, "die Welt öffnet erst mit dem Knopf der Leiste")
+
+
+func test_entering_opens_the_world_and_the_run_starts_at_once() -> void:
+	var main := build_main()
+
+	var world := _enter_dungeon(main)
 
 	assert_not_null(world, "keine Dungeon-Welt in der Hauptszene")
 	assert_false(_game_layout(main).visible)
-	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.READY)
-	assert_true((world.get_node("%StartScreen") as DungeonStartScreen).visible)
+	assert_true(world.opened_as_restart)
+	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
+	assert_false((world.get_node("%StartScreen") as DungeonStartScreen).visible)
 
 
-func test_the_dungeon_button_is_no_toggle() -> void:
+func test_leaving_the_world_shows_the_dungeon_panel_again() -> void:
 	var main := build_main()
-	nav_buttons(main)[1].pressed.emit()
+	var world := _enter_dungeon(main)
 
-	var world := _open_dungeon(main)
 	world.exit_requested.emit()
 
-	assert_false(_dungeon_button(main).toggle_mode)
-	assert_true(panels(main)[1].visible, "die Schmiede war gewählt und bleibt es")
-
-
-func test_back_on_the_start_screen_shows_the_menu_again() -> void:
-	var main := build_main()
-	var world := _open_dungeon(main)
-
-	(world.get_node("%StartScreen").get_node("%BackButton") as Button).pressed.emit()
-
 	assert_true(_game_layout(main).visible)
+	assert_true(_dungeon_panel(main).visible, "das Dungeon-Fenster war gewählt und bleibt es")
 	assert_eq(_worlds(main).size(), 0)
 
 
 func test_retry_after_a_run_opens_a_new_world_that_runs_at_once() -> void:
 	var main := build_main()
-	var first_world := _open_dungeon(main)
-	first_world.start_run()
+	var first_world := _enter_dungeon(main)
 	first_world.pause()
 	first_world.forfeit()
 
@@ -85,22 +92,13 @@ func test_retry_after_a_run_opens_a_new_world_that_runs_at_once() -> void:
 	assert_ne(new_world, first_world)
 	assert_true(new_world.opened_as_restart)
 	assert_eq(new_world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
-	assert_false((new_world.get_node("%StartScreen") as DungeonStartScreen).visible)
 	assert_false(_game_layout(main).visible)
 
 
-func test_the_first_opening_is_no_restart() -> void:
+func test_a_second_request_does_not_open_a_second_world() -> void:
 	var main := build_main()
+	_enter_dungeon(main)
 
-	var world := _open_dungeon(main)
-
-	assert_false(world.opened_as_restart)
-
-
-func test_a_second_press_does_not_open_a_second_world() -> void:
-	var main := build_main()
-	_open_dungeon(main)
-
-	_dungeon_button(main).pressed.emit()
+	_dungeon_panel(main).get_bars()[0].get_enter_button().pressed.emit()
 
 	assert_eq(_worlds(main).size(), 1)
