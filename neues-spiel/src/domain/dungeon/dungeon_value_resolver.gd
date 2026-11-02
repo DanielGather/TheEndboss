@@ -131,7 +131,32 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 		_layer_enemy(
 			resolved, tier_override.find_enemy_override(enemy_id), ResolvedValues.Origin.TIER
 		)
+	_apply_endless_rules(resolved, dungeon)
 	return resolved
+
+
+## Endlos-Dungeons (nur der Tod beendet den Lauf) werden automatisch immer schwieriger: Die
+## Skalierung über die Zeit gilt wie global eingestellt, auch wenn ein Override sie abschaltet, und
+## die Druckphase ist an. Beides lässt sich in den globalen Configs ausschalten.
+func _apply_endless_rules(resolved: ResolvedValues, dungeon: DungeonDef) -> void:
+	if not dungeon.is_endless():
+		return
+	if _global_scaling.time_scaling_always_in_endless:
+		for stat_name: String in [
+			"hp", "damage", "move_speed", "attack_speed", "projectile_speed", "xp_reward"
+		]:
+			var global_stat: StatScaling = _global_scaling.get(stat_name)
+			var stat: StatScaling = resolved.scaling.get(stat_name)
+			stat.per_minute = global_stat.per_minute.duplicate_deep()
+			resolved.record(
+				"%s.%s.per_minute" % [ResolvedValues.SCALING_PREFIX, stat_name],
+				ResolvedValues.Origin.GLOBAL
+			)
+	if _global_overtime.enabled_in_endless_dungeons:
+		resolved.overtime.enabled = true
+		resolved.record(
+			"%s.enabled" % ResolvedValues.OVERTIME_PREFIX, ResolvedValues.Origin.DUNGEON
+		)
 
 
 ## Eine Ebene eines Gegner-Eintrags: erst die Basiswerte, dann die Skalierung.

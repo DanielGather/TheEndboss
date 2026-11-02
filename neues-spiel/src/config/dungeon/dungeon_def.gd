@@ -46,6 +46,10 @@ enum SpawnMode {
 ## Wann der Lauf endet (z. B. alle besiegen nach der letzten Welle). "Alle besiegen" passt nur zu
 ## `SCRIPTED`: Der Director spawnt dauerhaft weiter.
 @export var end_condition: DungeonEndCondition
+## Nur für Endlos-Dungeons (Endbedingung `PlayerDeathEndCondition`): Ab dieser Laufzeit in Sekunden
+## gilt die Stufe als geschafft, auch wenn der Lauf später mit dem Tod endet (größer als 0).
+## Beispiel: 300 (PRD_Dungeon_Skalierung 10, `endlessClearAtSec`).
+@export var endless_clear_at_sec: float = 300.0
 ## Der Gegner-Pool für den Director (nötig bei `DIRECTOR` und `HYBRID`). Eine Stufe kann ihn
 ## komplett ersetzen (`TierOverrideDef.enemy_pool`).
 @export var enemy_pool: Array[EnemyPoolEntry] = []
@@ -97,6 +101,20 @@ func get_modifier_ids(tier: int) -> PackedStringArray:
 	return ids
 
 
+## Ist es ein Endlos-Dungeon, in dem nur der Tod den Lauf beendet (`PlayerDeathEndCondition`)?
+## Dort wird es automatisch immer schwieriger (siehe
+## `EnemyScalingConfig.time_scaling_always_in_endless` und
+## `OvertimeConfig.enabled_in_endless_dungeons`).
+func is_endless() -> bool:
+	return end_condition is PlayerDeathEndCondition
+
+
+## Gilt ein Lauf als geschafft? Wenn er durch seine Endbedingung endete (`completed`), und in einem
+## Endlos-Dungeon, wenn er `endless_clear_at_sec` erreicht hat, auch wenn er mit dem Tod endete.
+func is_run_cleared(completed: bool, elapsed_seconds: float) -> bool:
+	return completed or (is_endless() and elapsed_seconds >= endless_clear_at_sec)
+
+
 ## Läuft der Director in diesem Dungeon?
 func uses_director() -> bool:
 	return spawn_mode != SpawnMode.SCRIPTED
@@ -145,6 +163,9 @@ func validate() -> Array[String]:
 		if unlock_requirement.dungeon_id == id:
 			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
 	problems.append_array(_find_boss_problems())
+	problems.append_array(
+		ConfigChecks.find_positive_problems("endless_clear_at_sec", endless_clear_at_sec)
+	)
 	problems.append_array(_find_tier_problems())
 	problems.append_array(_find_wave_problems())
 	problems.append_array(_find_override_problems())

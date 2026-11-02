@@ -565,25 +565,6 @@ func _spawn_splits(deaths: Array[EnemyDeath]) -> void:
 			child.has_entered_world = split.has_entered_world
 
 
-## Der Director dieses Laufs, oder `null`, wenn der Dungeon nur feste Wellen hat.
-func _build_director(tier: int) -> DirectorRun:
-	if not _dungeon.uses_director():
-		return null
-	var pool := _dungeon.get_enemy_pool(tier)
-	var entry_costs := PackedFloat64Array()
-	for entry in pool:
-		entry_costs.append(entry.get_cost(_content.get_enemy(entry.enemy_id)))
-	return DirectorRun.create(
-		_enemy_scaling.get_director(),
-		_enemy_scaling.get_elite(),
-		pool,
-		entry_costs,
-		tier,
-		_modifiers,
-		_enemy_scaling.get_overtime()
-	)
-
-
 ## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.
 ## Bei 0 Leben beginnt der Tod.
 func _damage_player(amount: float) -> void:
@@ -830,7 +811,7 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_enemy_scaling = RunEnemyScaling.create(
 		_content.create_resolver(), _dungeon, _content.enemies, tier, _modifiers
 	)
-	_director = _build_director(tier)
+	_director = DirectorRun.create_for_dungeon(_dungeon, tier, _content, _enemy_scaling, _modifiers)
 	_current_wave = _run.get_wave_number()
 	_is_overtime_announced = false
 	boss_hook = BossHook.create(_dungeon.boss)
@@ -893,7 +874,9 @@ func _finish() -> void:
 	var highest_before := DungeonProgress.get_highest_unlocked_tier(
 		_get_progress(), _dungeon, _config
 	)
-	var is_cleared := result.ending == DungeonRun.Ending.COMPLETED
+	var is_cleared := _dungeon.is_run_cleared(
+		result.ending == DungeonRun.Ending.COMPLETED, result.elapsed_seconds
+	)
 	var progress_outcome := GameState.record_dungeon_result(_dungeon, _tier, is_cleared)
 	_log_booking_failure(progress_outcome, "Fortschritt")
 	restart_dungeon_id = _dungeon.id

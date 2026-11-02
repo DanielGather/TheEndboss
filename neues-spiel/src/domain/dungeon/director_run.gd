@@ -58,6 +58,32 @@ static func compute_credits_per_second(
 	)
 
 
+## Der Director für diesen Lauf mit dem Pool der Stufe und den Werten aus `enemy_scaling`; `null`,
+## wenn der Dungeon nur feste Wellen hat.
+static func create_for_dungeon(
+	dungeon: DungeonDef,
+	tier: int,
+	content: DungeonContent,
+	enemy_scaling: RunEnemyScaling,
+	modifiers: ActiveModifiers
+) -> DirectorRun:
+	if not dungeon.uses_director():
+		return null
+	var pool := dungeon.get_enemy_pool(tier)
+	var entry_costs := PackedFloat64Array()
+	for entry in pool:
+		entry_costs.append(entry.get_cost(content.get_enemy(entry.enemy_id)))
+	return create(
+		enemy_scaling.get_director(),
+		enemy_scaling.get_elite(),
+		pool,
+		entry_costs,
+		tier,
+		modifiers,
+		enemy_scaling.get_overtime()
+	)
+
+
 ## Das Konto jetzt.
 func get_credits() -> float:
 	return _credits

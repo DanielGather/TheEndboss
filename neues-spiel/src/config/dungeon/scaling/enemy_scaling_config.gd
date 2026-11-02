@@ -22,6 +22,12 @@ extends Resource
 ## zusätzlich stärker.
 @export var xp_reward: StatScaling
 
+@export_group("Endlos")
+## Gilt in Endlos-Dungeons (nur der Tod beendet den Lauf) die Skalierung über die Zeit immer wie
+## hier eingestellt, auch wenn der Dungeon sie per Override abschaltet? So wird es dort mit jeder
+## Minute schwieriger, ohne dass jeder Endlos-Dungeon es selbst einschalten muss.
+@export var time_scaling_always_in_endless: bool = true
+
 @export_group("Grenzen")
 ## Die harten Grenzen nach allen Multiplikatoren.
 @export var limits: EnemyScalingLimits

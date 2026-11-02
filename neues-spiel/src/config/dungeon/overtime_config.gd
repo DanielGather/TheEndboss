@@ -14,6 +14,11 @@ extends Resource
 ## Hinweis im HUD beim Beginn.
 @export var banner_text: String = "Die Dunkelheit erwacht …"
 
+@export_group("Endlos")
+## Gilt die Druckphase automatisch in Endlos-Dungeons (nur der Tod beendet den Lauf), auch wenn
+## `enabled` aus ist? So wird es dort nach `start_at_sec` immer schwieriger.
+@export var enabled_in_endless_dungeons: bool = true
+
 @export_group("Kurven")
 ## Multiplikator auf das Leben neuer Gegner (Eingabe: Minuten seit Beginn der Phase). Beispiel:
 ## Exponentiell mit 1.6.
