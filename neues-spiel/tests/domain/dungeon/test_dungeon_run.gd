@@ -90,9 +90,15 @@ func test_pending_level_ups_are_taken_one_by_one() -> void:
 
 func test_chosen_upgrades_are_remembered_in_order_with_their_counts() -> void:
 	var run := _run()
-	run.get_leveling().choose_upgrade("double_shot")
-	run.get_leveling().choose_upgrade("piercing")
-	run.get_leveling().choose_upgrade("piercing")
+	var double_shot := AbilityStatsFixture.build_option(
+		"double_shot", AbilityUpgradeOption.Scope.FIREBALL, AbilityStatsFixture.build_piercing()
+	)
+	var piercing := AbilityStatsFixture.build_option(
+		"piercing", AbilityUpgradeOption.Scope.FIREBALL, AbilityStatsFixture.build_piercing()
+	)
+	run.get_leveling().choose_upgrade(double_shot)
+	run.get_leveling().choose_upgrade(piercing)
+	run.get_leveling().choose_upgrade(piercing)
 
 	assert_eq(
 		run.get_leveling().get_chosen_upgrade_ids(),

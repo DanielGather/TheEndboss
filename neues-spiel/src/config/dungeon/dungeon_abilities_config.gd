@@ -24,6 +24,16 @@ extends Resource
 @export var upgrades: Array[AbilityUpgradeOption] = []
 
 
+## Die Tags jeder Fähigkeit als Bitfeld (`AbilityTag`), für die Ziehung der Level-up-Karten.
+func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
+	return {
+		DungeonAbility.Id.FIREBALL: fireball.traits.tags,
+		DungeonAbility.Id.FIREWAVE: firewave.traits.tags,
+		DungeonAbility.Id.FLAME_CLOAK: flame_cloak.traits.tags,
+		DungeonAbility.Id.METEOR_SHOWER: meteor_shower.traits.tags,
+	}
+
+
 ## Die Option mit dieser ID, oder `null`, wenn es keine gibt.
 func get_upgrade(upgrade_id: String) -> AbilityUpgradeOption:
 	for option in upgrades:

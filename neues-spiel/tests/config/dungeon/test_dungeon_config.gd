@@ -75,7 +75,6 @@ func test_leveling_is_the_table_of_the_reference() -> void:
 		2000
 	]
 	assert_eq(_config.xp_per_level, expected_table)
-	assert_eq(_config.upgrade_choices_per_level_up, 3)
 	assert_true(_config.pause_on_level_up)
 
 

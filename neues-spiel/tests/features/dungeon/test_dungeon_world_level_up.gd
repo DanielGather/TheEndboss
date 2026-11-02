@@ -2,7 +2,7 @@ extends DungeonWorldTestCase
 
 # Neu (die Referenz hat keine Tests zu DungeonWorld.ts/LevelUpOverlay.tsx): Ein Level-up pausiert
 # den Baum und zeigt das Overlay mit `upgrade_choices_per_level_up` Karten aus
-# `LevelUpChoices.select`; eine Wahl (Klick, Enter oder `choose_upgrade`) gilt und setzt fort.
+# dem `UpgradeRoller`; eine Wahl (Klick, Enter oder `choose_upgrade`) gilt und setzt fort.
 # Config aus `DungeonConfigFixture`: EXP-Schwellen 10, 15, 22.
 
 
@@ -18,7 +18,9 @@ func test_a_level_up_pauses_and_shows_the_choices_of_the_config_in_the_overlay()
 	world.gain_xp(10)
 
 	assert_true(get_tree().paused)
-	assert_eq(world.get_offered_choices().size(), config.upgrade_choices_per_level_up)
+	assert_eq(
+		world.get_offered_choices().size(), game_content.dungeon.upgrade_pool.choices_per_level_up
+	)
 	assert_signal_emitted(world, "level_up_offered")
 	var overlay := _overlay_of(world)
 	assert_true(overlay.visible)
@@ -28,7 +30,7 @@ func test_a_level_up_pauses_and_shows_the_choices_of_the_config_in_the_overlay()
 	var offered_ids: Array[String] = []
 	for option in world.get_offered_choices():
 		offered_ids.append(option.id)
-	assert_eq(card_ids, offered_ids, "die Auswahl von LevelUpChoices.select")
+	assert_eq(card_ids, offered_ids, "die Auswahl vom UpgradeRoller")
 
 
 func test_the_overlay_runs_while_the_world_is_paused() -> void:
@@ -113,7 +115,9 @@ func test_without_pause_on_level_up_the_tree_keeps_running_and_the_overlay_still
 	world.gain_xp(10)
 
 	assert_false(get_tree().paused)
-	assert_eq(world.get_offered_choices().size(), config.upgrade_choices_per_level_up)
+	assert_eq(
+		world.get_offered_choices().size(), game_content.dungeon.upgrade_pool.choices_per_level_up
+	)
 	assert_true(_overlay_of(world).can_process(), "sonst nähme es keine Wahl an")
 
 

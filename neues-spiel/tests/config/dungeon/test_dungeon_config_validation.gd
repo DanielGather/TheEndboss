@@ -90,13 +90,6 @@ func test_the_xp_table_needs_entries_of_at_least_one() -> void:
 	assert_string_contains(_problems_of(config), "xp_per_level[1]")
 
 
-func test_at_least_one_choice_per_level_up_is_needed() -> void:
-	var config := DungeonConfigFixture.build_config()
-	config.upgrade_choices_per_level_up = 0
-
-	assert_string_contains(_problems_of(config), "upgrade_choices_per_level_up")
-
-
 func test_the_loot_configs_are_required_and_their_problems_are_reported() -> void:
 	var config := DungeonConfigFixture.build_config()
 	config.exp_orb = null

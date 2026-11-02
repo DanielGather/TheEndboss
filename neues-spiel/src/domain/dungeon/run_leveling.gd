@@ -10,7 +10,7 @@ var _config: DungeonConfig
 var _level: int = 1
 var _xp: int = 0
 var _pending_level_ups: int = 0
-var _chosen_upgrade_ids: Array[String] = []
+var _upgrades: RunUpgradeState = RunUpgradeState.new()
 
 
 static func create(config: DungeonConfig) -> RunLeveling:
@@ -68,19 +68,21 @@ func take_pending_level_up() -> bool:
 	return true
 
 
-## Merkt sich ein gewähltes Upgrade (dieselbe ID darf mehrfach vorkommen: Stapel).
-func choose_upgrade(option_id: String) -> void:
-	_chosen_upgrade_ids.append(option_id)
+## Merkt sich ein gewähltes Upgrade (dieselbe Option darf mehrfach vorkommen: Stapel).
+func choose_upgrade(option: AbilityUpgradeOption) -> void:
+	_upgrades.apply(option)
+
+
+## Der Stand der Upgrades (Stufen, aktive Fähigkeiten, Pity); die Ziehung liest ihn.
+func get_upgrades() -> RunUpgradeState:
+	return _upgrades
 
 
 ## Alle gewählten Upgrades in der Reihenfolge der Wahl (eine Kopie).
 func get_chosen_upgrade_ids() -> Array[String]:
-	return _chosen_upgrade_ids.duplicate()
+	return _upgrades.get_chosen_ids()
 
 
 ## Wie oft jede Option gewählt wurde (`getUpgradePickCounts`, für `max_picks_per_run`).
 func get_pick_counts() -> Dictionary[String, int]:
-	var counts: Dictionary[String, int] = {}
-	for option_id in _chosen_upgrade_ids:
-		counts[option_id] = counts.get(option_id, 0) + 1
-	return counts
+	return _upgrades.get_pick_counts()

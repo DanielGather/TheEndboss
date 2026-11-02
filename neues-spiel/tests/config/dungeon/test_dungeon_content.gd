@@ -57,13 +57,13 @@ func test_missing_parts_are_reported_by_name() -> void:
 
 func test_problems_of_a_part_are_reported_with_its_name() -> void:
 	var content := DungeonContentFixture.build_content()
-	content.dungeon_config.upgrade_choices_per_level_up = 0
+	content.upgrade_pool.choices_per_level_up = 0
 	content.abilities.fireball.base_range_px = 0.0
 	content.dev_config.starting_xp = -1
 
 	var problems := _problems_of(content)
 
-	assert_string_contains(problems, "dungeon_config: upgrade_choices_per_level_up")
+	assert_string_contains(problems, "upgrade_pool: choices_per_level_up")
 	assert_string_contains(problems, "abilities: fireball: base_range_px")
 	assert_string_contains(problems, "dev_config: starting_xp")
 

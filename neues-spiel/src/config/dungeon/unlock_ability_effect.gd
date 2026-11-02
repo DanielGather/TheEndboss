@@ -39,6 +39,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.add_unlocked_ability(get_unlocked_ability())
 
 
+func get_granted_ability_id() -> int:
+	return NO_ABILITY if ability == Unlockable.UNSET else get_unlocked_ability()
+
+
 func unlocks(ability_id: DungeonAbility.Id) -> bool:
 	return ability != Unlockable.UNSET and get_unlocked_ability() == ability_id
 

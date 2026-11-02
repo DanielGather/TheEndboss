@@ -84,9 +84,6 @@ enum TierUnlockMode {
 ## (xpPerLevel): 10, 15, 22, 32, 45, 60, 80, 105, 135, 170, 210, 260, 320, 400, 500, 650, 850,
 ## 1100, 1500, 2000.
 @export var xp_per_level: Array[int] = []
-## Wie viele Upgrades bei einem Level-up zur Auswahl stehen (mindestens 1). Referenzwert
-## (upgradeChoicesPerLevelUp): 3.
-@export var upgrade_choices_per_level_up: int = 3
 ## Pausiert das Spiel bei einem Level-up, bis gewählt wurde? Referenzwert (pauseOnLevelUp): an.
 @export var pause_on_level_up: bool = true
 
@@ -239,13 +236,6 @@ func _find_leveling_problems() -> Array[String]:
 					% [level_index, xp_per_level[level_index]]
 				)
 			)
-	if upgrade_choices_per_level_up < 1:
-		problems.append(
-			(
-				"upgrade_choices_per_level_up muss mindestens 1 sein (ist %d)."
-				% upgrade_choices_per_level_up
-			)
-		)
 	return problems
 
 

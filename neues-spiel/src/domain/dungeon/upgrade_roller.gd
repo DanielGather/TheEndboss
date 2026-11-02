@@ -1,0 +1,233 @@
+class_name UpgradeRoller
+extends RefCounted
+## Die Ziehung der Karten bei einem Level-up (`UpgradeRoller` in PRD Fähigkeiten-Upgrades 5):
+## Seltenheit würfeln, daraus gewichtet ein ziehbares Upgrade wählen, Verschmelzung und Pity
+## garantieren, Ersatzkarten, wenn nichts mehr geht. Reine Funktionen ohne Szene (Regel 5); den
+## Zufall liefert der eine `RandomNumberGenerator` des Laufs, der Stand kommt als `RunUpgradeState`.
+##
+## Die einzige Veränderung: `roll` zählt den Pity-Zähler des Stands weiter (PRD 5, Schritt 4).
+## Abweichung vom PRD: Ersatzkarten erscheinen nur, wenn gar keine Karte ziehbar ist; sind es
+## weniger ziehbare als Plätze, bleibt die Auswahl kürzer (PRD 5, "statt Duplikate").
+
+
+## Die Karten dieses Level-ups, geordnet: Verschmelzung und Legendär links, dann Selten, dann
+## Normal. `options` sind alle Upgrades des Pools. Kann leer sein, wenn es weder ziehbare Karten
+## noch Ersatzkarten gibt.
+static func roll(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	var drawable := _find_drawable_options(state, options, config)
+	var cards: Array[AbilityUpgradeOption] = []
+
+	if config.fusion_guaranteed:
+		var fusions := _filter_by_rarity(drawable, UpgradeRarity.Rarity.FUSION)
+		if not fusions.is_empty():
+			cards.append(_pick_weighted(fusions, rng))
+	var pity_is_due := (
+		config.pity_after_level_ups > 0 and (state.pity_counter >= config.pity_after_level_ups)
+	)
+	if pity_is_due:
+		var legendaries := _filter_by_rarity(drawable, UpgradeRarity.Rarity.LEGENDARY)
+		if not legendaries.is_empty() and cards.size() < config.choices_per_level_up:
+			cards.append(_pick_weighted(legendaries, rng))
+
+	while cards.size() < config.choices_per_level_up:
+		var next_card := _draw_by_rarity(drawable, cards, config, rng)
+		if next_card == null:
+			break
+		cards.append(next_card)
+
+	if cards.is_empty():
+		cards = _pick_fillers(state, options, config)
+	_update_pity(state, cards)
+	return _sort_by_rarity(cards)
+
+
+## Ist das Upgrade jetzt ziehbar? Ersatzkarten werden hier nie gezogen (nur als Ersatz).
+static func is_drawable(
+	option: AbilityUpgradeOption, state: RunUpgradeState, config: UpgradePoolConfig
+) -> bool:
+	return (
+		not config.filler_upgrade_ids.has(option.id)
+		and option.applies_to(DungeonAbility.BASE_ABILITY)
+		and not state.is_replaced(option.id)
+		and not state.is_maxed(option.id)
+		and state.player_level >= option.min_player_level
+		and AbilityTag.matches_any(state.get_active_tags(), option.required_tags)
+		and _is_requirement_met(option, state)
+		and _fits_into_active_abilities(option, state, config)
+		and _is_rarity_allowed(option, state, config)
+		and _is_fusion_ready(option, state)
+	)
+
+
+static func _find_drawable_options(
+	state: RunUpgradeState, options: Array[AbilityUpgradeOption], config: UpgradePoolConfig
+) -> Array[AbilityUpgradeOption]:
+	var drawable: Array[AbilityUpgradeOption] = []
+	for option in options:
+		if is_drawable(option, state, config):
+			drawable.append(option)
+	return drawable
+
+
+static func _is_requirement_met(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	return not option.has_requirement() or state.get_stacks(option.requires_upgrade_id) > 0
+
+
+## Eine Option, die eine noch inaktive Fähigkeit bringt, braucht einen freien Platz.
+static func _fits_into_active_abilities(
+	option: AbilityUpgradeOption, state: RunUpgradeState, config: UpgradePoolConfig
+) -> bool:
+	var granted_ability_id := option.effect.get_granted_ability_id()
+	if granted_ability_id == AbilityUpgradeEffect.NO_ABILITY:
+		return true
+	if state.is_ability_active(granted_ability_id as DungeonAbility.Id):
+		return true
+	return state.get_active_ability_count() < config.max_active_abilities
+
+
+static func _is_rarity_allowed(
+	option: AbilityUpgradeOption, state: RunUpgradeState, config: UpgradePoolConfig
+) -> bool:
+	if option.rarity != UpgradeRarity.Rarity.LEGENDARY:
+		return true
+	return (
+		state.player_level >= config.legendary_min_player_level
+		and state.get_legendary_pick_count() < config.max_legendary_per_run
+	)
+
+
+## Eine Verschmelzung ist ziehbar, wenn alle Voraussetzungen auf Maximalstufe sind.
+static func _is_fusion_ready(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	if not option.is_fusion():
+		return true
+	for required_id in option.fusion_requires_ids:
+		if not state.is_maxed(required_id):
+			return false
+	return true
+
+
+## Eine Karte nach dem Ablauf des PRD: Seltenheit würfeln; ist deren Topf leer, die nächstniedrigere
+## versuchen, dann die nächsthöhere. `null`, wenn nichts mehr da ist.
+static func _draw_by_rarity(
+	drawable: Array[AbilityUpgradeOption],
+	taken: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> AbilityUpgradeOption:
+	var legendary_is_available := not (
+		_find_available(drawable, taken, UpgradeRarity.Rarity.LEGENDARY).is_empty()
+	)
+	var chosen_rarity := _roll_rarity(config, legendary_is_available, rng)
+	for rarity in _get_fallback_order(chosen_rarity):
+		var available := _find_available(drawable, taken, rarity)
+		if not available.is_empty():
+			return _pick_weighted(available, rng)
+	return null
+
+
+## Die ziehbaren Upgrades dieser Seltenheit, die noch nicht unter den Karten sind.
+static func _find_available(
+	drawable: Array[AbilityUpgradeOption],
+	taken: Array[AbilityUpgradeOption],
+	rarity: UpgradeRarity.Rarity
+) -> Array[AbilityUpgradeOption]:
+	var available: Array[AbilityUpgradeOption] = []
+	for option in _filter_by_rarity(drawable, rarity):
+		if not taken.has(option):
+			available.append(option)
+	return available
+
+
+## Würfelt die Seltenheit nach den Gewichten; Legendär zählt 0, wenn nichts Legendäres ziehbar ist.
+static func _roll_rarity(
+	config: UpgradePoolConfig, legendary_is_drawable: bool, rng: RandomNumberGenerator
+) -> UpgradeRarity.Rarity:
+	var weight_legendary := config.weight_legendary if legendary_is_drawable else 0.0
+	var roll := rng.randf() * (config.weight_common + config.weight_rare + weight_legendary)
+	if roll < config.weight_common:
+		return UpgradeRarity.Rarity.COMMON
+	if roll < config.weight_common + config.weight_rare:
+		return UpgradeRarity.Rarity.RARE
+	return UpgradeRarity.Rarity.LEGENDARY
+
+
+## Erst die gewürfelte Seltenheit, dann die niedrigeren (absteigend), dann die höheren.
+static func _get_fallback_order(chosen: UpgradeRarity.Rarity) -> Array[UpgradeRarity.Rarity]:
+	var order: Array[UpgradeRarity.Rarity] = []
+	var all_rarities: Array[UpgradeRarity.Rarity] = [
+		UpgradeRarity.Rarity.COMMON, UpgradeRarity.Rarity.RARE, UpgradeRarity.Rarity.LEGENDARY
+	]
+	for rarity in all_rarities:
+		if rarity <= chosen:
+			order.push_front(rarity)
+	for rarity in all_rarities:
+		if rarity > chosen:
+			order.append(rarity)
+	return order
+
+
+static func _filter_by_rarity(
+	options: Array[AbilityUpgradeOption], rarity: UpgradeRarity.Rarity
+) -> Array[AbilityUpgradeOption]:
+	var matching: Array[AbilityUpgradeOption] = []
+	for option in options:
+		if option.rarity == rarity:
+			matching.append(option)
+	return matching
+
+
+## Wählt nach `weight` einen Eintrag; ein Wurf je Aufruf.
+static func _pick_weighted(
+	options: Array[AbilityUpgradeOption], rng: RandomNumberGenerator
+) -> AbilityUpgradeOption:
+	var total_weight := 0.0
+	for option in options:
+		total_weight += option.weight
+	var roll := rng.randf() * total_weight
+	for option in options:
+		roll -= option.weight
+		if roll < 0.0:
+			return option
+	return options[options.size() - 1]
+
+
+## Die Ersatzkarten, soweit sie noch nicht an ihrer Grenze sind.
+static func _pick_fillers(
+	state: RunUpgradeState, options: Array[AbilityUpgradeOption], config: UpgradePoolConfig
+) -> Array[AbilityUpgradeOption]:
+	var fillers: Array[AbilityUpgradeOption] = []
+	for option in options:
+		var is_available := (
+			config.filler_upgrade_ids.has(option.id) and not state.is_maxed(option.id)
+		)
+		if is_available and fillers.size() < config.choices_per_level_up:
+			fillers.append(option)
+	return fillers
+
+
+## Mit einer legendären Karte (nicht Verschmelzung) geht der Zähler auf 0, sonst um 1 hoch.
+static func _update_pity(state: RunUpgradeState, cards: Array[AbilityUpgradeOption]) -> void:
+	for card in cards:
+		if card.rarity == UpgradeRarity.Rarity.LEGENDARY:
+			state.pity_counter = 0
+			return
+	state.pity_counter += 1
+
+
+## Verschmelzung und Legendär zuerst, dann Selten, dann Normal; innerhalb gleich bleibt die Ordnung.
+static func _sort_by_rarity(cards: Array[AbilityUpgradeOption]) -> Array[AbilityUpgradeOption]:
+	var sorted_cards: Array[AbilityUpgradeOption] = []
+	var order: Array[UpgradeRarity.Rarity] = [
+		UpgradeRarity.Rarity.FUSION,
+		UpgradeRarity.Rarity.LEGENDARY,
+		UpgradeRarity.Rarity.RARE,
+		UpgradeRarity.Rarity.COMMON,
+	]
+	for rarity in order:
+		sorted_cards.append_array(_filter_by_rarity(cards, rarity))
+	return sorted_cards

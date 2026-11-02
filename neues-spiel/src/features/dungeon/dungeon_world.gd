@@ -34,7 +34,7 @@ extends FullscreenFeature
 ## Schaden, Krit und Abklingzeit (über `AbilityCharacterStats`); sie werden bei `stats_changed` neu
 ## gelesen. Ein Level-up pausiert den Baum (`get_tree().paused`, `pause_on_level_up`) und zeigt das
 ## Overlay (`LevelUpOverlay`, `PROCESS_MODE_WHEN_PAUSED`) mit der Auswahl aus
-## `LevelUpChoices.select`; `choose_upgrade` setzt den Lauf fort. Gebucht wird genau einmal am Ende
+## dem `UpgradeRoller`; `choose_upgrade` setzt den Lauf fort. Gebucht wird genau einmal am Ende
 ## (`collect_dungeon_loot`, `record_combat_totals`) auf das Ergebnis aus `DungeonRun.take_result`;
 ## während des Laufs speichert nichts, ein Absturz lässt den Spielstand, wie er vor dem Lauf war.
 ## `debug_toggle` zeigt die Hitboxen, nur im Debug-Build; die Dev-Schalter (`DungeonDevConfig`)
@@ -240,8 +240,12 @@ func gain_xp(amount: int) -> void:
 func choose_upgrade(option_id: String) -> void:
 	if _offered_choices.is_empty():
 		return
+	var chosen_option := _content.abilities.get_upgrade(option_id)
+	if chosen_option == null:
+		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
+		return
 	_offered_choices = []
-	_run.get_leveling().choose_upgrade(option_id)
+	_run.get_leveling().choose_upgrade(chosen_option)
 	_unlock_chosen_abilities()
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
@@ -718,13 +722,9 @@ func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
 	var options := LevelUpChoices.filter_disabled_ability_options(
 		_content.abilities.upgrades, _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	)
-	return LevelUpChoices.select(
-		DungeonAbility.BASE_ABILITY,
-		options,
-		_run.get_leveling().get_pick_counts(),
-		_config.upgrade_choices_per_level_up,
-		_rng
-	)
+	var leveling := _run.get_leveling()
+	leveling.get_upgrades().player_level = leveling.get_offered_level()
+	return UpgradeRoller.roll(leveling.get_upgrades(), options, _content.upgrade_pool, _rng)
 
 
 func _set_paused(should_pause: bool) -> void:
@@ -755,6 +755,9 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_tier = tier
 	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
 	_modifiers = ActiveModifiers.create(_content.find_modifiers(_dungeon.get_modifier_ids(tier)))
+	_run.get_leveling().get_upgrades().configure(
+		_content.abilities.upgrades, _content.abilities.get_ability_tags()
+	)
 	_enemy_scaling = RunEnemyScaling.create(
 		_content.create_resolver(), _dungeon, _content.enemies, tier, _modifiers
 	)

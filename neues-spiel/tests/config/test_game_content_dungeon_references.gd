@@ -98,12 +98,12 @@ func test_a_missing_dungeon_is_reported() -> void:
 
 func test_a_problem_of_the_dungeon_is_reported_with_its_prefix() -> void:
 	var content := ContentFixture.build_content()
-	content.dungeon.dungeon_config.upgrade_choices_per_level_up = 0
+	content.dungeon.upgrade_pool.choices_per_level_up = 0
 
 	var problems := content.validate()
 
 	assert_eq(problems.size(), 1, "Probleme: %s" % [problems])
-	assert_string_contains(problems[0], "dungeon: dungeon_config: upgrade_choices_per_level_up")
+	assert_string_contains(problems[0], "dungeon: upgrade_pool: choices_per_level_up")
 
 
 func test_an_unreachable_enemy_of_a_wave_is_reported_through_the_game_content() -> void:

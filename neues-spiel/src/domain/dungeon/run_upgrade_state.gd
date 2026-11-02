@@ -1,0 +1,115 @@
+class_name RunUpgradeState
+extends RefCounted
+## Der Stand der Upgrades eines Dungeon-Laufs (`RunUpgradeState` in PRD Fähigkeiten-Upgrades 5):
+## welche Optionen wie oft gewählt wurden (Stufen), welche Fähigkeiten aktiv sind, wie viele
+## legendäre Upgrades schon dabei sind, der Mitleids-Zähler (Pity) und was eine Verschmelzung
+## ersetzt hat. Die Ziehung (`UpgradeRoller`) liest nur diesen Stand; `RunLeveling` besitzt ihn und
+## gibt Stufen und Wahlen aus ihm zurück. Zustand eines Laufs, nie im Spielstand.
+
+## Das Spieler-Level im Lauf; die Welt setzt es vor jeder Ziehung.
+var player_level: int = 1
+## Level-ups ohne angebotene legendäre Karte (Pity). `UpgradeRoller.roll` pflegt ihn.
+var pity_counter: int = 0
+
+var _chosen_ids: Array[String] = []
+var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
+var _ability_tags: Dictionary[DungeonAbility.Id, int] = {}
+var _options_by_id: Dictionary[String, AbilityUpgradeOption] = {}
+var _legendary_pick_count: int = 0
+var _replaced_ids: Dictionary[String, bool] = {}
+
+
+## Gibt dem Stand die Optionen und die Tags der Fähigkeiten (ohne beides geht ein Stand nur ohne
+## Tags und ohne Verschmelzung). `ability_tags` ist je Fähigkeit das Bitfeld `AbilityTag`.
+func configure(
+	options: Array[AbilityUpgradeOption], ability_tags: Dictionary[DungeonAbility.Id, int]
+) -> void:
+	_ability_tags = ability_tags
+	_options_by_id.clear()
+	for option in options:
+		_options_by_id[option.id] = option
+
+
+## Merkt sich eine Wahl: Stufe plus 1, legendäre zählen, neue Fähigkeiten werden aktiv. Eine
+## Verschmelzung ersetzt ihre Voraussetzungen samt deren Fähigkeiten (zwei Plätze werden einer).
+func apply(option: AbilityUpgradeOption) -> void:
+	_chosen_ids.append(option.id)
+	if option.rarity == UpgradeRarity.Rarity.LEGENDARY:
+		_legendary_pick_count += 1
+	if option.is_fusion():
+		_replace_required_options(option)
+	var granted_ability_id := option.effect.get_granted_ability_id()
+	if granted_ability_id != AbilityUpgradeEffect.NO_ABILITY:
+		_activate(granted_ability_id as DungeonAbility.Id)
+
+
+## Alle gewählten Upgrades in der Reihenfolge der Wahl (eine Kopie), dieselbe ID mehrfach = Stapel.
+func get_chosen_ids() -> Array[String]:
+	return _chosen_ids.duplicate()
+
+
+## Wie oft jede Option gewählt wurde.
+func get_pick_counts() -> Dictionary[String, int]:
+	var counts: Dictionary[String, int] = {}
+	for option_id in _chosen_ids:
+		counts[option_id] = counts.get(option_id, 0) + 1
+	return counts
+
+
+## Wie oft diese Option gewählt wurde (ihre Stufe).
+func get_stacks(option_id: String) -> int:
+	return _chosen_ids.count(option_id)
+
+
+## Hat eine Verschmelzung diese Option ersetzt? Sie wird dann nicht mehr angeboten.
+func is_replaced(option_id: String) -> bool:
+	return _replaced_ids.has(option_id)
+
+
+## Ist die Fähigkeit aktiv?
+func is_ability_active(ability_id: DungeonAbility.Id) -> bool:
+	return _active_ability_ids.has(ability_id)
+
+
+## Wie viele Fähigkeiten gleichzeitig aktiv sind, die Start-Fähigkeit eingerechnet.
+func get_active_ability_count() -> int:
+	return _active_ability_ids.size()
+
+
+## Alle Tags der aktiven Fähigkeiten zusammen (Bitfeld).
+func get_active_tags() -> int:
+	var mask := 0
+	for ability_id in _active_ability_ids:
+		mask |= _ability_tags.get(ability_id, 0)
+	return mask
+
+
+## Wie viele legendäre Upgrades gewählt wurden (Verschmelzungen zählen nicht).
+func get_legendary_pick_count() -> int:
+	return _legendary_pick_count
+
+
+## Hat diese Option ihre Maximalstufe erreicht? Eine unbegrenzte Option nie.
+func is_maxed(option_id: String) -> bool:
+	var option: AbilityUpgradeOption = _options_by_id.get(option_id)
+	return (
+		option != null
+		and option.has_pick_limit()
+		and get_stacks(option_id) >= option.max_picks_per_run
+	)
+
+
+func _activate(ability_id: DungeonAbility.Id) -> void:
+	if not _active_ability_ids.has(ability_id):
+		_active_ability_ids.append(ability_id)
+
+
+func _replace_required_options(fusion: AbilityUpgradeOption) -> void:
+	for required_id in fusion.fusion_requires_ids:
+		_replaced_ids[required_id] = true
+		var required_option: AbilityUpgradeOption = _options_by_id.get(required_id)
+		if required_option == null:
+			continue
+		var granted_ability_id := required_option.effect.get_granted_ability_id()
+		if granted_ability_id != AbilityUpgradeEffect.NO_ABILITY:
+			_active_ability_ids.erase(granted_ability_id as DungeonAbility.Id)

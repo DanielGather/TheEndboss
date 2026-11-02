@@ -3,7 +3,7 @@ extends Control
 ## Das Level-up-Overlay (LevelUpOverlay.tsx in TheIdle): "Level Up!" über dem abgedunkelten Lauf
 ## mit einer Karte je angebotenem Upgrade (`LevelUpCard`: Art, Name, Stärke und Beschreibung aus
 ## der Config), nebeneinander mit Abstand und so hoch, wie der Bildschirm es zulässt. Wie viele es
-## sind, entscheidet die Welt mit `LevelUpChoices.select` (`upgrade_choices_per_level_up`); das
+## sind, entscheidet die Welt mit dem `UpgradeRoller` (`choices_per_level_up`); das
 ## Overlay zeigt, was es bekommt.
 ##
 ## Es läuft nur, solange der Baum pausiert (`PROCESS_MODE_WHEN_PAUSED`, in der Szene), denn die Welt

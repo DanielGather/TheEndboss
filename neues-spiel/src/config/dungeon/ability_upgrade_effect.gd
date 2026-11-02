@@ -6,6 +6,9 @@ extends Resource
 ## je Effekt trägt jeder Effekt sich selbst in eine `AbilityEffectTally` ein: Die Berechnungen
 ## (`AbilityStats`, `FlameCloakStats`, `MeteorShowerStats`) lesen nur die Summe.
 
+## Kein Fähigkeits-Id (`get_granted_ability_id`).
+const NO_ABILITY: int = -1
+
 ## Trägt den Effekt eines Picks in die Summe ein (`computeEffectiveAbilityStats` und die
 ## `compute*Stats` der Referenz). Die Summe wird nur hier verändert.
 @abstract func accumulate_into(tally: AbilityEffectTally) -> void
@@ -22,6 +25,12 @@ extends Resource
 ## Dev-Filter `LevelUpChoices.filter_disabled_ability_options` fragt danach).
 func unlocks(_ability_id: DungeonAbility.Id) -> bool:
 	return false
+
+
+## Die Fähigkeit, die dieser Effekt aktiv macht (`DungeonAbility.Id`), oder `NO_ABILITY`. Der
+## Pool braucht es für die Obergrenze gleichzeitig aktiver Fähigkeiten.
+func get_granted_ability_id() -> int:
+	return NO_ABILITY
 
 
 ## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
