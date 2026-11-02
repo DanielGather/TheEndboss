@@ -1,6 +1,13 @@
 [gd_resource type="Resource" script_class="FlameCloakConfig" format=3 uid="uid://d2bw1roh0t64d"]
 
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
 [ext_resource type="Script" uid="uid://d17vn88e3hcnt" path="res://src/config/dungeon/flame_cloak_config.gd" id="1_lrvey"]
+
+[sub_resource type="Resource" id="Resource_traits"]
+script = ExtResource("traits_script")
+tags = 14
+lifesteal_coefficient = 0.1
 
 [resource]
 script = ExtResource("1_lrvey")
+traits = SubResource("Resource_traits")

@@ -12,6 +12,10 @@ extends Resource
 ## ändert sich der Schaden mit. `behavior` und `aoeRadiusPx` der Referenz liest nichts; sie sind
 ## nicht portiert (NOTES.md).
 
+@export_group("Upgrades")
+## Tags, Lebensraub-Koeffizient und Zusatzprojektile dieser Fähigkeit.
+@export var traits: AbilityTraits = AbilityTraits.new()
+
 @export_group("Anzeige")
 ## Name im Spiel. Referenzwert (name): "Feuerball".
 @export var display_name: String = ""
@@ -49,6 +53,11 @@ func get_base_damage(attack_damage_baseline: float) -> float:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if traits == null:
+		problems.append("traits fehlt.")
+	else:
+		for traits_problem in traits.validate():
+			problems.append("traits: %s" % traits_problem)
 	if display_name.is_empty():
 		problems.append("display_name fehlt.")
 	if description.is_empty():

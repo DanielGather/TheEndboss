@@ -7,6 +7,10 @@ extends Resource
 ## Basiswerts von `attack_damage` (`base_damage_factor`), damit der Schaden mit dem Charakterwert
 ## wächst.
 
+@export_group("Upgrades")
+## Tags, Lebensraub-Koeffizient und Zusatzprojektile dieser Fähigkeit.
+@export var traits: AbilityTraits = AbilityTraits.new()
+
 @export_group("Schaden")
 ## Grundschaden eines Meteors als Vielfaches des Basiswerts von `attack_damage` (größer als 0).
 ## Referenzwert (baseDamage): 1,5 mal der Basiswert.
@@ -61,6 +65,11 @@ extends Resource
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if traits == null:
+		problems.append("traits fehlt.")
+	else:
+		for traits_problem in traits.validate():
+			problems.append("traits: %s" % traits_problem)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("base_damage_factor", base_damage_factor)
 	)

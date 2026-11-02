@@ -106,3 +106,39 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 			var expected := ability_id == scopes[option_scope]
 			assert_eq(option.applies_to(ability_id), expected, "%s" % option_scope)
 			assert_eq(option.is_scoped_to(ability_id), expected, "%s" % option_scope)
+
+
+# Seltenheit, Voraussetzungen und Verschmelzung (PRD Fähigkeiten-Upgrades 4.2)
+
+
+func test_a_new_option_is_common_with_weight_one_and_no_requirements() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.FIREBALL)
+
+	assert_eq(option.rarity, UpgradeRarity.Rarity.COMMON)
+	assert_eq(option.weight, 1.0)
+	assert_eq(option.required_tags, 0)
+	assert_eq(option.min_player_level, 1)
+	assert_false(option.is_fusion())
+
+
+func test_a_weight_of_zero_or_a_level_below_one_is_rejected() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.FIREBALL)
+	option.weight = 0.0
+	option.min_player_level = 0
+
+	assert_string_contains(_problems_of(option), "weight")
+	assert_string_contains(_problems_of(option), "min_player_level")
+
+
+func test_a_fusion_needs_requirements_and_only_a_fusion_may_have_them() -> void:
+	var fusion := _build_option(AbilityUpgradeOption.Scope.ANY)
+	fusion.rarity = UpgradeRarity.Rarity.FUSION
+
+	assert_string_contains(_problems_of(fusion), "fusion_requires_ids fehlt")
+
+	fusion.fusion_requires_ids = PackedStringArray(["a", "b"])
+	assert_eq(fusion.validate(), [] as Array[String])
+
+	var common := _build_option(AbilityUpgradeOption.Scope.ANY)
+	common.fusion_requires_ids = PackedStringArray(["a"])
+	assert_string_contains(_problems_of(common), "nur für die Seltenheit Verschmelzung")

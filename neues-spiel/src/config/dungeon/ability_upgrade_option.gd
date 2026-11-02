@@ -36,6 +36,25 @@ enum Scope {
 ## Was die Option bewirkt: eine Klasse je Art (z. B. `DamageBonusEffect`).
 @export var effect: AbilityUpgradeEffect
 
+@export_group("Seltenheit")
+## Wie selten die Karte ist (bestimmt Ziehchance und Rahmenfarbe, `UpgradePoolConfig`).
+@export var rarity: UpgradeRarity.Rarity = UpgradeRarity.Rarity.COMMON
+## Relative Häufigkeit innerhalb der Seltenheit (größer als 0). Beispiel: 2 = doppelt so oft wie 1.
+@export var weight: float = 1.0
+
+@export_group("Voraussetzungen")
+## Mindestens eine aktive Fähigkeit muss einen dieser Tags haben (`AbilityTag`). 0 = keine
+## Voraussetzung. Beispiel: Fläche + Aura = "Weite Flammen" erscheint nur mit so einer Fähigkeit.
+@export_flags("Projektil:1", "Fläche:2", "Feuer:4", "Aura:8", "Bewegung:16")
+var required_tags: int = 0
+## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
+@export var min_player_level: int = 1
+
+@export_group("Verschmelzung")
+## Nur bei der Seltenheit Verschmelzung: IDs der Optionen, die auf Maximalstufe sein müssen. Sie
+## werden durch die Verschmelzung ersetzt. Beispiel: ["flame_cloak", "fire_wave"].
+@export var fusion_requires_ids: PackedStringArray = PackedStringArray()
+
 @export_group("Grenzen")
 ## Wie oft die Option in einem Lauf höchstens gewählt werden darf, danach wird sie nicht mehr
 ## angeboten. 0 = unbegrenzt (`maxPicksPerRun` der Referenz weggelassen).
@@ -62,6 +81,11 @@ func has_pick_limit() -> bool:
 	return max_picks_per_run > 0
 
 
+## Ist es eine Verschmelzung?
+func is_fusion() -> bool:
+	return rarity == UpgradeRarity.Rarity.FUSION
+
+
 ## Hängt die Option von einer anderen ab?
 func has_requirement() -> bool:
 	return not requires_upgrade_id.is_empty()
@@ -81,6 +105,13 @@ func validate() -> Array[String]:
 		problems.append("scope fehlt.")
 	if max_picks_per_run < 0:
 		problems.append("max_picks_per_run darf nicht negativ sein (ist %d)." % max_picks_per_run)
+	problems.append_array(ConfigChecks.find_positive_problems("weight", weight))
+	if min_player_level < 1:
+		problems.append("min_player_level muss mindestens 1 sein (ist %d)." % min_player_level)
+	if is_fusion() and fusion_requires_ids.is_empty():
+		problems.append("fusion_requires_ids fehlt (eine Verschmelzung braucht Voraussetzungen).")
+	if not is_fusion() and not fusion_requires_ids.is_empty():
+		problems.append("fusion_requires_ids gilt nur für die Seltenheit Verschmelzung.")
 	if has_requirement() and requires_upgrade_id == id:
 		problems.append("requires_upgrade_id verweist auf die Option selbst.")
 

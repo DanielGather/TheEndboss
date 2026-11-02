@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonAbilitiesConfig" format=3 uid="uid://cgkcwh2jgmknj"]
 
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
 [ext_resource type="Script" uid="uid://dui3vjyshnonb" path="res://src/config/dungeon/ability_def.gd" id="1_p24cg"]
 [ext_resource type="Resource" uid="uid://bxx3xp5m8oxou" path="res://src/config/dungeon/firewave_config.tres" id="2_cfsau"]
 [ext_resource type="Resource" uid="uid://d2bw1roh0t64d" path="res://src/config/dungeon/flame_cloak_config.tres" id="3_bfg8y"]
@@ -19,11 +20,18 @@
 [ext_resource type="Script" uid="uid://dxeuu7af1vhp2" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
 
+[sub_resource type="Resource" id="Resource_traits"]
+script = ExtResource("traits_script")
+tags = 5
+lifesteal_coefficient = 1.0
+can_receive_extra_projectiles = true
+
 [sub_resource type="Resource" id="Resource_brnwm"]
 script = ExtResource("1_p24cg")
 display_name = "Feuerball"
 description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
 icon = "🔥"
+traits = SubResource("Resource_traits")
 
 [sub_resource type="Resource" id="Resource_h3atv"]
 script = ExtResource("7_8grdp")

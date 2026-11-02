@@ -81,6 +81,11 @@ func _find_upgrade_problems() -> Array[String]:
 					% [prefix, option.requires_upgrade_id]
 				)
 			)
+		for required_id in option.fusion_requires_ids:
+			if not known_ids.has(required_id):
+				problems.append(
+					'%s: fusion_requires_ids "%s" nennt keine Option.' % [prefix, required_id]
+				)
 	return problems
 
 

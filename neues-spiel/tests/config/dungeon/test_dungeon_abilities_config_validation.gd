@@ -101,3 +101,12 @@ func test_a_wrong_scope_or_effect_does_not_stop_the_check_of_the_other_options()
 
 	assert_string_contains(problems, 'Option "a": effect')
 	assert_string_contains(problems, 'Option "b": label')
+
+
+func test_a_fusion_requirement_that_names_no_option_is_rejected() -> void:
+	var abilities := DungeonContentFixture.build_abilities()
+	var fusion := abilities.upgrades[0]
+	fusion.rarity = UpgradeRarity.Rarity.FUSION
+	fusion.fusion_requires_ids = PackedStringArray(["gibt_es_nicht"])
+
+	assert_string_contains(" ".join(abilities.validate()), "gibt_es_nicht")

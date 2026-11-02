@@ -1,0 +1,29 @@
+class_name AbilityTag
+extends RefCounted
+## Die Eigenschaften einer Fähigkeit, nach denen Upgrades sich richten (PRD Fähigkeiten-Upgrades
+## 4.1): Ein Upgrade nennt Tags statt einer Fähigkeit, so läuft der Pool weiter, wenn die
+## Start-Fähigkeit wechselt. Die Tags einer Fähigkeit sind ein Bitfeld (`@export_flags`), weil
+## ein Array von Enum-Werten sich nicht zuverlässig in eine `.tres` speichern lässt. Die Werte
+## sind Zweierpotenzen und müssen zu den Namen in `@export_flags` (`AbilityTraits`) passen.
+
+enum Tag {
+	PROJECTILE = 1,
+	AREA = 2,
+	FIRE = 4,
+	AURA = 8,
+	MOVEMENT = 16,
+}
+
+
+## Ein Bitfeld aus diesen Tags.
+static func to_mask(tags: Array[Tag]) -> int:
+	var mask := 0
+	for tag in tags:
+		mask |= tag
+	return mask
+
+
+## Haben `mask` und `required_mask` mindestens ein Tag gemeinsam? Ein leeres `required_mask` (0)
+## heißt "keine Voraussetzung" und trifft immer.
+static func matches_any(mask: int, required_mask: int) -> bool:
+	return required_mask == 0 or (mask & required_mask) != 0

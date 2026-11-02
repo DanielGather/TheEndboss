@@ -45,6 +45,8 @@ extends Resource
 @export_group("Fähigkeiten")
 ## Feuerball, die drei freischaltbaren Fähigkeiten und alle Level-up-Optionen.
 @export var abilities: DungeonAbilitiesConfig
+## Regeln der Level-up-Auswahl: Kartenzahl, Seltenheit, Pity, Limits, Farben.
+@export var upgrade_pool: UpgradePoolConfig
 
 @export_group("Gegner")
 ## Alle Gegner (Nahkämpfer, Schützen, Magier). Eine Welle nennt sie über die `id`.
@@ -130,6 +132,17 @@ func create_resolver() -> DungeonValueResolver:
 	return DungeonValueResolver.create(scaling, director, elite, recommended_power, overtime)
 
 
+## Nennen die Ersatzkarten des Pools Optionen, die es gibt?
+func _find_filler_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if abilities == null:
+		return problems
+	for filler_id in upgrade_pool.filler_upgrade_ids:
+		if abilities.get_upgrade(filler_id) == null:
+			problems.append('upgrade_pool: filler_upgrade_ids "%s" nennt keine Option.' % filler_id)
+	return problems
+
+
 ## Prüft sich selbst und die Verweise untereinander (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -141,6 +154,11 @@ func validate() -> Array[String]:
 		problems.append("abilities fehlt.")
 	else:
 		_append_prefixed(problems, "abilities", abilities.validate())
+	if upgrade_pool == null:
+		problems.append("upgrade_pool fehlt.")
+	else:
+		_append_prefixed(problems, "upgrade_pool", upgrade_pool.validate())
+		problems.append_array(_find_filler_problems())
 	if dev_config == null:
 		problems.append("dev_config fehlt.")
 	else:
