@@ -20,6 +20,9 @@
 [ext_resource type="Script" uid="uid://dxeuu7af1vhp2" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/regen_bonus_effect.gd" id="x_regen"]
+[ext_resource type="Script" path="res://src/config/dungeon/instant_heal_effect.gd" id="x_iheal"]
+[ext_resource type="Script" path="res://src/config/dungeon/instant_xp_effect.gd" id="x_ixp"]
 [ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="x_area"]
 [ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="x_pickup"]
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_vulnerability_effect.gd" id="x_vuln"]
@@ -284,10 +287,48 @@ effect = SubResource("G38")
 max_picks_per_run = 5
 requires_upgrade_id = "unlock_meteor_shower"
 
+[sub_resource type="Resource" id="H1"]
+script = ExtResource("x_regen")
+amount_per_s = 0.2
+instant_heal_missing_fraction = 0.25
+
+[sub_resource type="Resource" id="H2"]
+script = ExtResource("6_qdvuu")
+id = "ember_heart"
+label = "Glutherz"
+description = "Heilt sofort 25 % deines fehlenden Lebens und regeneriert 0,2 Leben pro Sekunde mehr, je Stufe. Erhöht nicht dein maximales Leben."
+scope = 1
+effect = SubResource("H1")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="H3"]
+script = ExtResource("x_iheal")
+missing_fraction = 0.5
+
+[sub_resource type="Resource" id="H4"]
+script = ExtResource("6_qdvuu")
+id = "filler_heal"
+label = "Verschnaufpause"
+description = "Es gibt gerade nichts Neues zu lernen. Heilt dich sofort um die Hälfte deines fehlenden Lebens."
+scope = 1
+effect = SubResource("H3")
+
+[sub_resource type="Resource" id="H5"]
+script = ExtResource("x_ixp")
+amount = 50
+
+[sub_resource type="Resource" id="H6"]
+script = ExtResource("6_qdvuu")
+id = "filler_exp"
+label = "Erfahrung"
+description = "Es gibt gerade nichts Neues zu lernen. Gibt dir sofort 50 EXP."
+scope = 1
+effect = SubResource("H5")
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
 firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6")])

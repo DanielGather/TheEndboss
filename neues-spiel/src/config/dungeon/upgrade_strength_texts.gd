@@ -31,6 +31,12 @@ extends Resource
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
+## Zusatz bei Regeneration mit Sofortheilung; Platzhalter `{percent}` (Anteil des fehlenden Lebens).
+@export var regen_instant_heal_suffix_format: String = " · heilt {percent} % des fehlenden Lebens"
+## Sofortheilung (Ersatzkarte); Platzhalter `{percent}` (Anteil des fehlenden Lebens).
+@export var instant_heal_format: String = "Heilt {percent} % des fehlenden Lebens"
+## Sofort-EXP (Ersatzkarte); Platzhalter `{amount}`.
+@export var instant_xp_format: String = "+{amount} EXP"
 ## Gegner im Flammenmantel nehmen mehr Schaden; Platzhalter `{percent}`.
 @export var cloak_vulnerability_format: String = "Gegner im Mantel: +{percent} % Schaden"
 ## Zweiter Puls der Feuerwelle; Platzhalter `{seconds}` (Abstand in Sekunden).
@@ -92,8 +98,21 @@ func describe_pickup_radius(percent: float) -> String:
 	return pickup_radius_format.format({"percent": format_number(percent)})
 
 
-func describe_regen_bonus(amount_per_s: float) -> String:
-	return regen_bonus_format.format({"amount": format_number(amount_per_s)})
+func describe_regen_bonus(amount_per_s: float, instant_heal_fraction: float = 0.0) -> String:
+	var text := regen_bonus_format.format({"amount": format_number(amount_per_s)})
+	if instant_heal_fraction > 0.0:
+		text += regen_instant_heal_suffix_format.format(
+			{"percent": format_number(instant_heal_fraction * 100.0)}
+		)
+	return text
+
+
+func describe_instant_heal(missing_fraction: float) -> String:
+	return instant_heal_format.format({"percent": format_number(missing_fraction * 100.0)})
+
+
+func describe_instant_xp(amount: int) -> String:
+	return instant_xp_format.format({"amount": str(amount)})
 
 
 func describe_cloak_vulnerability(percent: float) -> String:
@@ -135,6 +154,9 @@ func validate() -> Array[String]:
 		"area_bonus_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
+		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
+		"instant_heal_format": PackedStringArray(["percent"]),
+		"instant_xp_format": PackedStringArray(["amount"]),
 		"cloak_vulnerability_format": PackedStringArray(["percent"]),
 		"second_wave_format": PackedStringArray(["seconds"]),
 		"unlock_text": PackedStringArray(),

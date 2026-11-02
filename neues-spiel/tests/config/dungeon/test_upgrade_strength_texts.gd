@@ -26,6 +26,9 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"meteor_shower_extra_meteors": "+2 Meteore je Schauer",
 	"meteor_shower_radius_boost": "+20 % Radius",
 	"meteor_shower_damage_boost": "+20 % Schaden",
+	"ember_heart": "+0,2 Leben/s · heilt 25 % des fehlenden Lebens",
+	"filler_heal": "Heilt 50 % des fehlenden Lebens",
+	"filler_exp": "+50 EXP",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

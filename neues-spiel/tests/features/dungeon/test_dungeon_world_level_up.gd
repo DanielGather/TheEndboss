@@ -155,3 +155,28 @@ func test_the_upgrade_bar_hides_while_a_choice_waits() -> void:
 	world.gain_xp(10)
 
 	assert_false((world.get_node("%UpgradeBar") as UpgradeBar).visible)
+
+
+func test_ember_heart_heals_on_the_pick_and_raises_the_regeneration_not_the_maximum() -> void:
+	without_waves()
+	var world := build_world()
+	var max_hp := world.get_player_vitals().max_hp
+	world.get_player_vitals().hp = max_hp * 0.2
+	world.gain_xp(world.get_run().get_leveling().get_xp_threshold())
+
+	world.choose_upgrade("ember_heart")
+
+	assert_almost_eq(world.get_player_vitals().hp, max_hp * 0.2 + max_hp * 0.8 * 0.25, 0.001)
+	assert_eq(world.get_player_vitals().max_hp, max_hp, "kein zusätzliches maximales Leben")
+	assert_almost_eq(world._hp_regen, final_stats().hp_regen.total + 0.2, 0.0001)
+
+
+func test_the_exp_filler_gives_exp_on_the_pick() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(world.get_run().get_leveling().get_xp_threshold())
+	var xp_before := world.get_run().get_leveling().get_xp()
+
+	world.choose_upgrade("filler_exp")
+
+	assert_gt(world.get_run().get_leveling().get_xp(), xp_before)

@@ -14,8 +14,10 @@ extends RefCounted
 const SOURCE_REGEN: StringName = &"regen"
 ## Quelle der Heilung durch Lebensraub (`heal`).
 const SOURCE_LIFESTEAL: StringName = &"lifesteal"
-## Quelle der Heilung durch ein Upgrade (Glutherz, Ersatzkarte).
+## Quelle der Heilung durch ein Upgrade (Glutherz).
 const SOURCE_UPGRADE: StringName = &"upgrade"
+## Quelle einer Belohnung (Ersatzkarte "Heilung"): wird nie durch Heilungsreduktion gemindert.
+const SOURCE_REWARD: StringName = &"reward"
 
 ## Das maximale Leben (`max_hp` der Endwerte).
 var max_hp: float

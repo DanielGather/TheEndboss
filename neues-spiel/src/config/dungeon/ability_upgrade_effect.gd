@@ -33,6 +33,23 @@ func get_granted_ability_id() -> int:
 	return NO_ABILITY
 
 
+## Wie viel des fehlenden Lebens die Wahl sofort heilt (0 bis 1), 0 = nichts. Die Welt führt es
+## über `PlayerVitals.heal` aus (`InstantUpgradeEffects`).
+func get_instant_heal_missing_fraction() -> float:
+	return 0.0
+
+
+## Aus welcher Quelle diese Heilung kommt (`PlayerVitals.SOURCE_*`). Eine Belohnung
+## (`SOURCE_REWARD`) wird nicht von Geisterbrand gemindert.
+func get_heal_source() -> StringName:
+	return PlayerVitals.SOURCE_UPGRADE
+
+
+## Wie viel EXP die Wahl sofort gibt, 0 = nichts.
+func get_instant_xp() -> int:
+	return 0
+
+
 ## Wirkt der Effekt auf eine Fähigkeit mit diesen Tags (`AbilityTag`-Bitfeld)? Die meisten gelten
 ## für jede Fähigkeit; `AreaBonusEffect` nur für Flächen und Auren.
 func applies_to_tags(_ability_tags: int) -> bool:

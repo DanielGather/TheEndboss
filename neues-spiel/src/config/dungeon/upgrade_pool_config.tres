@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_pool")
+filler_upgrade_ids = PackedStringArray("filler_heal", "filler_exp")

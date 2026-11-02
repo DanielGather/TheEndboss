@@ -101,6 +101,9 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"meteor_shower_extra_meteors",
 		"meteor_shower_radius_boost",
 		"meteor_shower_damage_boost",
+		"ember_heart",
+		"filler_heal",
+		"filler_exp",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

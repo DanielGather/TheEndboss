@@ -99,17 +99,13 @@ var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
-var _firewave: AreaPulseAbility = null
-var _flame_cloak: AreaPulseAbility = null
-var _meteor_shower: MeteorShowerAbility = null
+var _unlocked: UnlockedAbilities
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
-## Radius des Flammenmantels in diesem Bild, 0 ohne Mantel (für die Anfälligkeit der Gegner darin).
-var _cloak_radius_px: float = 0.0
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _offered_choices: Array[AbilityUpgradeOption] = []
@@ -121,9 +117,6 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
 @onready var _enemies: DungeonEnemies = %Enemies
 @onready var _fireball: DungeonFireball = %Fireball
-@onready var _firewave_view: FirewaveView = %Firewave
-@onready var _flame_cloak_view: FlameCloakView = %FlameCloak
-@onready var _meteor_shower_view: MeteorShowerView = %MeteorShower
 @onready var _orbs_view: ExpOrbsView = %ExpOrbs
 @onready var _drops_view: ItemDropsView = %ItemDrops
 @onready var _damage_numbers: Node2D = %DamageNumbers
@@ -155,6 +148,13 @@ func _ready() -> void:
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
 	_horde = EnemyHorde.new()
+	_unlocked = UnlockedAbilities.create(
+		_content.abilities,
+		_config.upgrade_limits,
+		%Firewave as FirewaveView,
+		%FlameCloak as FlameCloakView,
+		%MeteorShower as MeteorShowerView
+	)
 	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
@@ -250,9 +250,16 @@ func choose_upgrade(option_id: String) -> void:
 		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
 		return
 	_offered_choices = []
-	_run.get_leveling().choose_upgrade(chosen_option)
+	var leveling := _run.get_leveling()
+	leveling.choose_upgrade(chosen_option)
+	var stack := leveling.get_upgrades().get_stacks(chosen_option.id)
+	var instant := InstantUpgradeEffects.apply(
+		chosen_option.get_effect_for_stack(stack), _vitals, leveling
+	)
+	if instant.healed > 0.0:
+		_show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
-	_unlock_chosen_abilities()
+	_unlocked.unlock(_run_bonuses.unlocked_abilities)
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
 	_refresh_ability_list()
@@ -328,14 +335,7 @@ func get_fireball() -> DungeonFireball:
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
 func is_ability_unlocked(ability_id: DungeonAbility.Id) -> bool:
-	match ability_id:
-		DungeonAbility.Id.FIREWAVE:
-			return _firewave != null
-		DungeonAbility.Id.FLAME_CLOAK:
-			return _flame_cloak != null
-		DungeonAbility.Id.METEOR_SHOWER:
-			return _meteor_shower != null
-	return ability_id == DungeonAbility.BASE_ABILITY
+	return _unlocked.is_unlocked(ability_id)
 
 
 func get_enemy_views() -> DungeonEnemies:
@@ -563,15 +563,6 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	)
 
 
-func _compute_firewave_stats() -> FirewaveStats:
-	return FirewaveStats.compute(
-		_content.abilities.firewave,
-		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FIREWAVE),
-		_config.upgrade_limits
-	)
-
-
 func _compute_fireball_stats() -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		_content.abilities.fireball,
@@ -588,99 +579,21 @@ func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_poin
 	_fireball.launch_volley(FireballVolley.launch(stats, angle, muzzle, _rng))
 
 
-## Legt die Fähigkeiten an, die ein gewähltes Upgrade freischaltet (`unlockAbility`), jede einmal.
-func _unlock_chosen_abilities() -> void:
-	var unlocked := _run_bonuses.unlocked_abilities
-	if unlocked.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
-		_firewave = AreaPulseAbility.new()
-	if unlocked.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
-		_flame_cloak = AreaPulseAbility.new()
-	if unlocked.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower == null:
-		_meteor_shower = MeteorShowerAbility.new()
-
-
-## Die freigeschalteten Fähigkeiten (`updateUnlockedAbilities`): je ihr Takt, ihre Treffer durch
-## dieselbe Anwendung wie beim Feuerball. `enemies` sind die Ziele nach den Treffern des Feuerballs.
+## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.
 func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
-	_firewave_view.advance(delta_ms)
-	if _firewave != null:
-		var stats := _compute_firewave_stats()
-		var pulse := _firewave.advance(
-			delta_ms,
-			stats.cooldown_ms,
-			_player.position,
-			stats.radius_px,
-			enemies,
-			FireballCombatStats.create(
-				stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
-			),
-			_rng
-		)
-		if pulse != null:
-			_firewave_view.show_pulse(pulse)
-			_apply_hits(pulse.hits)
-			if _run_bonuses.firewave_second_wave_delay_ms > 0.0:
-				_firewave.schedule_follow_up(_run_bonuses.firewave_second_wave_delay_ms)
-		var follow_up := _firewave.advance_follow_up(
-			delta_ms,
-			_player.position,
-			stats.radius_px,
-			enemies,
-			FireballCombatStats.create(
-				stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
-			),
-			_rng
-		)
-		if follow_up != null:
-			_firewave_view.show_pulse(follow_up)
-			_apply_hits(follow_up.hits)
-	if _flame_cloak != null:
-		_advance_flame_cloak(delta_ms, enemies)
-	if _meteor_shower != null:
-		_advance_meteor_shower(delta_ms, enemies)
+	_apply_hits(_unlocked.advance(delta_ms, enemies, _make_ability_frame()))
 
 
-## Der Meteorschauer: Schwünge in Spielernähe mit den Werten der Upgrades ("Meteorschwarm",
-## "größerer Radius", "mehr Schaden"), Schaden am Basiswert von `attack_damage` (Regel 9).
-func _advance_meteor_shower(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
-	var meteor_config := _content.abilities.meteor_shower
-	var stats := MeteorShowerStats.compute(
-		meteor_config,
+## Was die freigeschalteten Fähigkeiten in diesem Bild von der Welt brauchen.
+func _make_ability_frame() -> AbilityFrame:
+	return AbilityFrame.create(
 		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.METEOR_SHOWER),
-		_config.upgrade_limits
-	)
-	var hits := _meteor_shower.advance(
-		delta_ms, stats, meteor_config, _player.position, _config.world_size, enemies, _rng
-	)
-	_meteor_shower_view.show_zones(_meteor_shower.get_zones())
-	_apply_hits(hits)
-
-
-## Der Flammenmantel: passive Aura, tickt unabhängig vom Feuerball; ihr Radius wächst mit
-## "größerer Radius" (`FlameCloakStats` mit den Effekten, die für ihn gelten).
-func _advance_flame_cloak(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
-	var stats := FlameCloakStats.compute(
-		_content.abilities.flame_cloak,
-		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FLAME_CLOAK),
-		_config.upgrade_limits
-	)
-	_flame_cloak_view.show_aura(_player.position, stats.radius_px)
-	_cloak_radius_px = stats.radius_px
-	var pulse := _flame_cloak.advance(
-		delta_ms,
-		stats.tick_interval_ms,
+		_applicable_effects,
+		_run_bonuses,
 		_player.position,
-		stats.radius_px,
-		enemies,
-		FireballCombatStats.create(
-			stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0
-		),
+		_config.world_size,
 		_rng
 	)
-	if pulse != null:
-		_apply_hits(pulse.hits)
 
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
@@ -707,7 +620,7 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 				_run_bonuses.cloak_vulnerability_percent,
 				enemy.position,
 				_player.position,
-				_cloak_radius_px
+				_unlocked.cloak_radius_px
 			)
 		if enemy != null and _horde.apply_damage(enemy.id, amount):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
@@ -921,24 +834,7 @@ func _build_ability_infos() -> Array[AbilityInfo]:
 	var infos: Array[AbilityInfo] = [
 		AbilityInfo.from_fireball(_compute_fireball_stats(), _auto_cast.cooldown)
 	]
-	if _firewave != null:
-		infos.append(AbilityInfo.from_firewave(_compute_firewave_stats(), _firewave.get_cooldown()))
-	if _flame_cloak != null:
-		var cloak_stats := FlameCloakStats.compute(
-			_content.abilities.flame_cloak,
-			_ability_character_stats,
-			_applicable_effects(DungeonAbility.Id.FLAME_CLOAK),
-			_config.upgrade_limits
-		)
-		infos.append(AbilityInfo.from_flame_cloak(cloak_stats, _flame_cloak.get_cooldown()))
-	if _meteor_shower != null:
-		var meteor_stats := MeteorShowerStats.compute(
-			_content.abilities.meteor_shower,
-			_ability_character_stats,
-			_applicable_effects(DungeonAbility.Id.METEOR_SHOWER),
-			_config.upgrade_limits
-		)
-		infos.append(AbilityInfo.from_meteor_shower(meteor_stats, _meteor_shower.get_cooldown()))
+	infos.append_array(_unlocked.build_infos(_make_ability_frame()))
 	return infos
 
 
