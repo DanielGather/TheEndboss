@@ -52,7 +52,7 @@ static func is_drawable(
 ) -> bool:
 	return (
 		not config.filler_upgrade_ids.has(option.id)
-		and option.applies_to(DungeonAbility.BASE_ABILITY)
+		and _is_scope_active(option, state)
 		and not state.is_replaced(option.id)
 		and not state.is_maxed(option.id)
 		and state.player_level >= option.min_player_level
@@ -74,6 +74,14 @@ static func _find_drawable_options(
 	return drawable
 
 
+## Eine Option gilt für jede Fähigkeit (`ANY`) oder für eine bestimmte, und die muss aktiv sein.
+static func _is_scope_active(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		if option.is_scoped_to(ability_id):
+			return state.is_ability_active(ability_id)
+	return true
+
+
 static func _is_requirement_met(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
 	return not option.has_requirement() or state.get_stacks(option.requires_upgrade_id) > 0
 
@@ -82,7 +90,8 @@ static func _is_requirement_met(option: AbilityUpgradeOption, state: RunUpgradeS
 static func _fits_into_active_abilities(
 	option: AbilityUpgradeOption, state: RunUpgradeState, config: UpgradePoolConfig
 ) -> bool:
-	var granted_ability_id := option.effect.get_granted_ability_id()
+	var next_stack := state.get_stacks(option.id) + 1
+	var granted_ability_id := option.get_effect_for_stack(next_stack).get_granted_ability_id()
 	if granted_ability_id == AbilityUpgradeEffect.NO_ABILITY:
 		return true
 	if state.is_ability_active(granted_ability_id as DungeonAbility.Id):

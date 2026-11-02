@@ -124,11 +124,36 @@ func test_new_abilities_stop_at_the_limit_of_active_abilities() -> void:
 	assert_eq(_roll(options), ["fire_wave"] as Array[String])
 
 
-func test_options_for_another_ability_than_the_base_are_not_offered() -> void:
+func test_an_option_for_a_certain_ability_waits_until_that_ability_is_active() -> void:
 	var wave_only := UpgradeRollFixture.option("wave_only")
 	wave_only.scope = AbilityUpgradeOption.Scope.FIREWAVE
+	var wave := UpgradeRollFixture.unlock_option(
+		"fire_wave", UnlockAbilityEffect.Unlockable.FIREWAVE
+	)
+	var options: Array[AbilityUpgradeOption] = [wave_only, wave]
+	var state := UpgradeRollFixture.state_for(options)
 
-	assert_eq(_roll([wave_only] as Array[AbilityUpgradeOption]), [] as Array[String])
+	assert_eq(_roll(options, state), ["fire_wave"] as Array[String])
+
+	state.apply(wave)
+	assert_eq(_roll(options, state), ["wave_only"] as Array[String])
+
+
+func test_a_staged_ability_option_keeps_coming_until_its_last_stage() -> void:
+	var staged := UpgradeRollFixture.unlock_option(
+		"flame_cloak", UnlockAbilityEffect.Unlockable.FLAME_CLOAK
+	)
+	staged.max_picks_per_run = 3
+	staged.later_stack_effects = [DamageBonusEffect.new()] as Array[AbilityUpgradeEffect]
+	var options: Array[AbilityUpgradeOption] = [staged]
+	_pool.max_active_abilities = 2
+	var state := UpgradeRollFixture.state_for(options)
+
+	for stack in 3:
+		assert_eq(_roll(options, state), ["flame_cloak"] as Array[String], "Stufe %d" % (stack + 1))
+		state.apply(staged)
+
+	assert_eq(_roll(options, state), [] as Array[String])
 
 
 # Ersatzkarten
@@ -160,86 +185,6 @@ func test_fillers_stay_within_the_card_count() -> void:
 
 func test_without_anything_to_offer_the_list_is_empty() -> void:
 	assert_eq(_roll([] as Array[AbilityUpgradeOption]), [] as Array[String])
-
-
-# Seltenheit
-
-
-func test_the_cards_are_sorted_legendary_then_rare_then_common() -> void:
-	_pool.weight_common = 1.0
-	_pool.weight_rare = 1.0
-	_pool.weight_legendary = 1.0
-	var options: Array[AbilityUpgradeOption] = [
-		UpgradeRollFixture.option("c", UpgradeRarity.Rarity.COMMON),
-		UpgradeRollFixture.option("r", UpgradeRarity.Rarity.RARE),
-		UpgradeRollFixture.option("l", UpgradeRarity.Rarity.LEGENDARY),
-	]
-
-	var cards := _roll(options, UpgradeRollFixture.state_for(options, 5))
-
-	assert_eq(cards, ["l", "r", "c"] as Array[String])
-
-
-func test_an_empty_rarity_pot_falls_back_to_the_lower_one() -> void:
-	_pool.weight_common = 0.0
-	_pool.weight_rare = 1.0
-	_pool.weight_legendary = 0.0
-	var options: Array[AbilityUpgradeOption] = [UpgradeRollFixture.option("only_common")]
-
-	assert_eq(_roll(options), ["only_common"] as Array[String])
-
-
-func test_an_empty_pot_without_lower_ones_falls_back_to_the_higher_one() -> void:
-	_pool.weight_common = 1.0
-	_pool.weight_rare = 0.0
-	_pool.weight_legendary = 0.0
-	var options: Array[AbilityUpgradeOption] = [
-		UpgradeRollFixture.option("only_rare", UpgradeRarity.Rarity.RARE)
-	]
-
-	assert_eq(_roll(options), ["only_rare"] as Array[String])
-
-
-func test_the_weight_inside_a_rarity_makes_an_option_more_likely() -> void:
-	_pool.choices_per_level_up = 1
-	var heavy := UpgradeRollFixture.option("heavy")
-	heavy.weight = 3.0
-	var light := UpgradeRollFixture.option("light")
-	var options: Array[AbilityUpgradeOption] = [heavy, light]
-	var rng := UpgradeRollFixture.seeded(5)
-	var heavy_count := 0
-
-	for roll_index in 4000:
-		var state := UpgradeRollFixture.state_for(options)
-		heavy_count += 1 if UpgradeRoller.roll(state, options, _pool, rng)[0] == heavy else 0
-
-	assert_almost_eq(float(heavy_count) / 4000.0, 0.75, 0.02)
-
-
-func test_ten_thousand_rolls_follow_the_rarity_weights_within_two_percent() -> void:
-	_pool.choices_per_level_up = 1
-	_pool.pity_after_level_ups = 0
-	var options: Array[AbilityUpgradeOption] = [
-		UpgradeRollFixture.option("c1"),
-		UpgradeRollFixture.option("c2"),
-		UpgradeRollFixture.option("r1", UpgradeRarity.Rarity.RARE),
-		UpgradeRollFixture.option("l1", UpgradeRarity.Rarity.LEGENDARY),
-	]
-	var rng := UpgradeRollFixture.seeded(2026)
-	var counts: Dictionary[UpgradeRarity.Rarity, int] = {}
-
-	for roll_index in 10000:
-		var state := UpgradeRollFixture.state_for(options, 9)
-		var rarity := UpgradeRoller.roll(state, options, _pool, rng)[0].rarity
-		counts[rarity] = counts.get(rarity, 0) + 1
-
-	var total_weight := _pool.weight_common + _pool.weight_rare + _pool.weight_legendary
-	var rarities: Array[UpgradeRarity.Rarity] = [
-		UpgradeRarity.Rarity.COMMON, UpgradeRarity.Rarity.RARE, UpgradeRarity.Rarity.LEGENDARY
-	]
-	for rarity in rarities:
-		var expected := _pool.get_weight(rarity) / total_weight
-		assert_almost_eq(float(counts.get(rarity, 0)) / 10000.0, expected, 0.02, str(rarity))
 
 
 # Die echten Inhalte

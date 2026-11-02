@@ -32,10 +32,11 @@ func show_option(
 	option: AbilityUpgradeOption, ui_config: DungeonUiConfig, picks_taken: int = 0
 ) -> void:
 	_option_id = option.id
-	_kind = option.effect.get_kind()
+	var stack_effect := option.get_effect_for_stack(picks_taken + 1)
+	_kind = stack_effect.get_kind()
 	var kind_color := ui_config.get_kind_color(_kind)
 	_name_label.text = option.label
-	_strength_label.text = option.effect.describe_strength(ui_config.strength_texts)
+	_strength_label.text = stack_effect.describe_strength(ui_config.strength_texts)
 	_strength_label.add_theme_color_override(&"font_color", kind_color)
 	_description_label.text = option.description
 	_picks_label.text = ui_config.get_picks_text(option, picks_taken)

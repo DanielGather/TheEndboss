@@ -169,3 +169,20 @@ func test_the_new_effects_are_stat_boosts_and_invalid_values_are_rejected() -> v
 	assert_eq(_area(20.0).get_kind(), UpgradeKind.Kind.STAT_BOOST)
 	assert_string_contains(" ".join(ember.validate()), "amount_per_s")
 	assert_string_contains(" ".join(PickupRadiusEffect.new().validate()), "percent")
+
+
+func test_the_effect_of_each_stack_reaches_the_ability_stats() -> void:
+	var staged := AbilityStatsFixture.build_option(
+		"staged", AbilityUpgradeOption.Scope.ANY, _damage(10.0)
+	)
+	staged.later_stack_effects = [_damage(30.0)] as Array[AbilityUpgradeEffect]
+	var chosen: Array[String] = ["staged", "staged"]
+	var options: Array[AbilityUpgradeOption] = [staged]
+
+	var effects := AbilityStats.select_applicable_upgrade_effects(
+		DungeonAbility.Id.FIREWAVE, chosen, options
+	)
+	var wave := FirewaveStats.compute(FirewaveConfig.new(), _stats, effects)
+	var plain := FirewaveStats.compute(FirewaveConfig.new(), _stats, _effects([]))
+
+	assert_almost_eq(wave.damage_per_pulse, plain.damage_per_pulse * 1.4, TOLERANCE)

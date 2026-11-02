@@ -25,13 +25,16 @@ static func select_applicable_upgrade_effects(
 		option_by_id[option.id] = option
 
 	var effects: Array[AbilityUpgradeEffect] = []
+	var stack_by_id: Dictionary[String, int] = {}
 	for upgrade_id in chosen_upgrade_ids:
+		stack_by_id[upgrade_id] = stack_by_id.get(upgrade_id, 0) + 1
 		var option: AbilityUpgradeOption = option_by_id.get(upgrade_id)
 		if option == null or not option.applies_to(ability_id):
 			continue
-		if not option.effect.applies_to_tags(ability_tags):
+		var stack_effect := option.get_effect_for_stack(stack_by_id[upgrade_id])
+		if not stack_effect.applies_to_tags(ability_tags):
 			continue
-		effects.append(option.effect)
+		effects.append(stack_effect)
 	return effects
 
 
@@ -81,25 +84,26 @@ static func compute(
 	)
 
 
-## Der Standard-Schuss, dann die Projektile des Doppelschusses, dann die des Rings.
+## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings.
 static func _build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
-	for angle_deg in _distribute_additional_projectile_angles(
-		tally.extra_projectile_count, tally.extra_projectile_angle_deg
-	):
-		plans.append(
-			AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
-		)
+	var remaining_extra_projectiles := tally.extra_projectile_count
+	for fan in tally.extra_projectile_fans:
+		var fan_count := mini(fan.count, remaining_extra_projectiles)
+		remaining_extra_projectiles -= fan_count
+		for angle_deg in _distribute_additional_projectile_angles(fan_count, fan.angle_deg):
+			plans.append(
+				AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
+			)
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
 			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
 	return plans
 
 
-## Verteilt N zusätzliche Projektile symmetrisch über [-angle, +angle]. Bei genau einem Stapel mit
-## `count` 2 sind es exakt -angle und +angle (PRD-Beispiel); die Verteilung bei mehr Stapeln ließ
-## das PRD als Implementierungsdetail offen: gleichmäßig über dieselbe Spannweite. Ein einzelnes
-## Projektil geht auf +angle.
+## Verteilt N Projektile eines Fächers symmetrisch über [-angle, +angle]: bei 2 sind es exakt
+## -angle und +angle. Jeder Stapel hat seinen eigenen Fächer (PRD Fähigkeiten-Upgrades 7, Stufe 2:
+## ±30° und ±60°). Ein einzelnes Projektil geht auf +angle.
 static func _distribute_additional_projectile_angles(
 	total_count: int, angle_offset_deg: float
 ) -> Array[float]:

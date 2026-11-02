@@ -33,20 +33,36 @@ func test_adds_two_projectiles_at_minus_30_and_plus_30_degrees_for_one_double_sh
 		assert_eq(projectile.damage_multiplier, 1.0)
 
 
-func test_stacks_two_double_shot_selections_into_four_additional_evenly_spread_projectiles(
-) -> void:
-	var double_shot := AbilityStatsFixture.build_double_shot()
+func test_every_stack_brings_its_own_fan_so_two_stacks_give_the_inner_and_outer_pair() -> void:
+	var inner := AbilityStatsFixture.build_double_shot()
+	var outer := AbilityStatsFixture.build_double_shot()
+	outer.angle_offset_deg = 60.0
 
-	var result := _compute([double_shot, double_shot])
+	var result := _compute([inner, outer])
 
 	assert_eq(result.projectiles.size(), 5)  # 1 Standard + 4 zusätzliche
 	var extra_angles: Array[float] = []
 	for angle in AbilityStatsFixture.sorted_angles(result):
 		if angle != 0.0:
 			extra_angles.append(angle)
-	assert_eq(extra_angles.size(), 4)
-	for expected_angle: float in [-30.0, -10.0, 10.0, 30.0]:
-		assert_has(extra_angles, expected_angle)
+	assert_eq(extra_angles, [-60.0, -30.0, 30.0, 60.0] as Array[float])
+
+
+func test_the_limit_of_additional_projectiles_cuts_the_last_fan() -> void:
+	var inner := AbilityStatsFixture.build_double_shot()
+	var outer := AbilityStatsFixture.build_double_shot()
+	outer.angle_offset_deg = 60.0
+	var limits := UpgradeLimits.new()
+	limits.max_additional_projectiles = 3
+
+	var result := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[inner, outer] as Array[AbilityUpgradeEffect],
+		limits
+	)
+
+	assert_eq(result.projectiles.size(), 4, "1 Standard + 3 zusätzliche")
 
 
 func test_also_boosts_additional_double_shot_projectiles_since_their_multiplier_is_relative(

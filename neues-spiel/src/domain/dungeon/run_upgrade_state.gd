@@ -38,7 +38,9 @@ func apply(option: AbilityUpgradeOption) -> void:
 		_legendary_pick_count += 1
 	if option.is_fusion():
 		_replace_required_options(option)
-	var granted_ability_id := option.effect.get_granted_ability_id()
+	var granted_ability_id := (
+		option.get_effect_for_stack(get_stacks(option.id)).get_granted_ability_id()
+	)
 	if granted_ability_id != AbilityUpgradeEffect.NO_ABILITY:
 		_activate(granted_ability_id as DungeonAbility.Id)
 
@@ -52,10 +54,12 @@ func get_chosen_ids() -> Array[String]:
 ## unbekannte Option (ohne `configure`) wird übersprungen.
 func get_chosen_effects() -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
+	var stack_by_id: Dictionary[String, int] = {}
 	for option_id in _chosen_ids:
+		stack_by_id[option_id] = stack_by_id.get(option_id, 0) + 1
 		var option: AbilityUpgradeOption = _options_by_id.get(option_id)
 		if option != null:
-			effects.append(option.effect)
+			effects.append(option.get_effect_for_stack(stack_by_id[option_id]))
 	return effects
 
 

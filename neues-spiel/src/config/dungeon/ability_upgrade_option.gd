@@ -35,6 +35,10 @@ enum Scope {
 @export_group("Wirkung")
 ## Was die Option bewirkt: eine Klasse je Art (z. B. `DamageBonusEffect`).
 @export var effect: AbilityUpgradeEffect
+## Die Wirkung ab der zweiten Stufe, eine je Stufe (erster Eintrag = Stufe 2); hat die Option mehr
+## Stufen als Einträge, gilt der letzte weiter. Leer = `effect` wirkt bei jeder Stufe. Beispiel:
+## der Flammenmantel schaltet auf Stufe 1 frei und wird mit jeder weiteren Stufe stärker.
+@export var later_stack_effects: Array[AbilityUpgradeEffect] = []
 
 @export_group("Seltenheit")
 ## Wie selten die Karte ist (bestimmt Ziehchance und Rahmenfarbe, `UpgradePoolConfig`).
@@ -81,6 +85,13 @@ func has_pick_limit() -> bool:
 	return max_picks_per_run > 0
 
 
+## Die Wirkung dieser Stufe (1-basiert): `effect` für die erste, danach `later_stack_effects`.
+func get_effect_for_stack(stack: int) -> AbilityUpgradeEffect:
+	if stack <= 1 or later_stack_effects.is_empty():
+		return effect
+	return later_stack_effects[mini(stack - 2, later_stack_effects.size() - 1)]
+
+
 ## Ist es eine Verschmelzung?
 func is_fusion() -> bool:
 	return rarity == UpgradeRarity.Rarity.FUSION
@@ -120,6 +131,13 @@ func validate() -> Array[String]:
 	else:
 		for effect_problem in effect.validate():
 			problems.append("effect: %s" % effect_problem)
+	for stack_index in later_stack_effects.size():
+		var stack_effect := later_stack_effects[stack_index]
+		if stack_effect == null:
+			problems.append("later_stack_effects[%d] fehlt." % stack_index)
+			continue
+		for effect_problem in stack_effect.validate():
+			problems.append("later_stack_effects[%d]: %s" % [stack_index, effect_problem])
 	return problems
 
 

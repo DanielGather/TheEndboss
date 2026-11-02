@@ -94,3 +94,31 @@ func test_a_fusion_replaces_its_requirements_and_two_slots_become_one() -> void:
 		1,
 		"nur der Feuerball; die Verschmelzung bringt ihre eigene"
 	)
+
+
+func test_the_effect_of_each_stack_comes_from_the_option() -> void:
+	var staged := UpgradeRollFixture.option("staged")
+	var first := DamageBonusEffect.new()
+	var later := DamageBonusEffect.new()
+	staged.effect = first
+	staged.later_stack_effects = [later] as Array[AbilityUpgradeEffect]
+	var state := UpgradeRollFixture.state_for([staged] as Array[AbilityUpgradeOption])
+
+	state.apply(staged)
+	state.apply(staged)
+	state.apply(staged)
+
+	assert_eq(state.get_chosen_effects(), [first, later, later] as Array[AbilityUpgradeEffect])
+
+
+func test_only_the_first_stack_can_grant_the_ability() -> void:
+	var staged := UpgradeRollFixture.unlock_option(
+		"flame_cloak", UnlockAbilityEffect.Unlockable.FLAME_CLOAK
+	)
+	staged.later_stack_effects = [DamageBonusEffect.new()] as Array[AbilityUpgradeEffect]
+	var state := UpgradeRollFixture.state_for([staged] as Array[AbilityUpgradeOption])
+
+	state.apply(staged)
+	state.apply(staged)
+
+	assert_eq(state.get_active_ability_count(), 2, "Feuerball und Mantel, nicht doppelt")

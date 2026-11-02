@@ -142,3 +142,35 @@ func test_a_fusion_needs_requirements_and_only_a_fusion_may_have_them() -> void:
 	var common := _build_option(AbilityUpgradeOption.Scope.ANY)
 	common.fusion_requires_ids = PackedStringArray(["a"])
 	assert_string_contains(_problems_of(common), "nur für die Seltenheit Verschmelzung")
+
+
+# Wirkung je Stufe
+
+
+func test_without_later_effects_the_same_effect_works_on_every_stack() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.FIREBALL)
+
+	assert_eq(option.get_effect_for_stack(1), option.effect)
+	assert_eq(option.get_effect_for_stack(4), option.effect)
+
+
+func test_later_effects_take_over_from_the_second_stack_and_the_last_one_repeats() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.FIREBALL)
+	var second := DamageBonusEffect.new()
+	var third := DamageBonusEffect.new()
+	option.later_stack_effects = [second, third] as Array[AbilityUpgradeEffect]
+
+	assert_eq(option.get_effect_for_stack(1), option.effect)
+	assert_eq(option.get_effect_for_stack(2), second)
+	assert_eq(option.get_effect_for_stack(3), third)
+	assert_eq(option.get_effect_for_stack(5), third)
+
+
+func test_the_problems_of_a_later_effect_are_reported_with_its_index() -> void:
+	var option := _build_option(AbilityUpgradeOption.Scope.FIREBALL)
+	option.later_stack_effects = [DamageBonusEffect.new(), null] as Array[AbilityUpgradeEffect]
+
+	var problems := _problems_of(option)
+
+	assert_string_contains(problems, "later_stack_effects[0]: percent")
+	assert_string_contains(problems, "later_stack_effects[1] fehlt")

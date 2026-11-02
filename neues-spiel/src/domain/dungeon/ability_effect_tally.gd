@@ -20,6 +20,8 @@ var flat_damage_bonus: float = 0.0
 var extra_projectile_count: int = 0
 ## Winkel-Versatz der zusätzlichen Projektile in Grad (vom ersten Stapel).
 var extra_projectile_angle_deg: float = 0.0
+## Die Fächer der zusätzlichen Projektile, einer je Stapel in der Reihenfolge der Wahl.
+var extra_projectile_fans: Array[ProjectileFan] = []
 ## Schadensfaktor der zusätzlichen Projektile (vom ersten Stapel), 1 = wie der Standard-Schuss.
 var extra_projectile_damage_multiplier: float = 1.0
 ## Wie viele Ring-Stufen freigeschaltet sind (ein Pick = eine Stufe).
@@ -116,6 +118,7 @@ func add_flat_damage_bonus(amount: float) -> void:
 
 func add_additional_projectiles(count: int, angle_offset_deg: float, multiplier: float) -> void:
 	extra_projectile_count += count
+	extra_projectile_fans.append(ProjectileFan.create(count, angle_offset_deg))
 	if _has_additional_projectiles:
 		return
 	_has_additional_projectiles = true
