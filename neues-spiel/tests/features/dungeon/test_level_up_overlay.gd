@@ -24,7 +24,7 @@ func _three_options() -> Array[AbilityUpgradeOption]:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	return (
 		[
-			abilities.get_upgrade("fireball_double_shot"),
+			abilities.get_upgrade("multi_shot"),
 			abilities.get_upgrade("fireball_piercing"),
 			abilities.get_upgrade("fireball_explosion"),
 		]
@@ -202,9 +202,9 @@ func test_a_card_shows_its_kind_with_text_and_color_of_the_config() -> void:
 	var overlay := _build_overlay()
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	var options: Array[AbilityUpgradeOption] = [
-		abilities.get_upgrade("unlock_firewave"),
+		abilities.get_upgrade("fire_wave"),
 		abilities.get_upgrade("fireball_piercing"),
-		abilities.get_upgrade("fireball_damage_boost"),
+		abilities.get_upgrade("glowing_power"),
 	]
 
 	overlay.show_choices(options, 3)

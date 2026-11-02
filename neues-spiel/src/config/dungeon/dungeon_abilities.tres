@@ -19,6 +19,11 @@
 [ext_resource type="Script" uid="uid://datfq7xrhif0f" path="res://src/config/dungeon/meteor_shower_extra_strikes_effect.gd" id="16_0ck3l"]
 [ext_resource type="Script" uid="uid://dxeuu7af1vhp2" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="x_area"]
+[ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="x_pickup"]
+[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_vulnerability_effect.gd" id="x_vuln"]
+[ext_resource type="Script" path="res://src/config/dungeon/firewave_second_wave_effect.gd" id="x_wave2"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
@@ -33,188 +38,249 @@ description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
 icon = "🔥"
 traits = SubResource("Resource_traits")
 
-[sub_resource type="Resource" id="Resource_h3atv"]
+[sub_resource type="Resource" id="G1"]
 script = ExtResource("7_8grdp")
 count = 2
 angle_offset_deg = 30.0
 
-[sub_resource type="Resource" id="Resource_iqlj2"]
-script = ExtResource("6_qdvuu")
-id = "fireball_double_shot"
-label = "Doppelschuss"
-description = "Feuert zwei zusätzliche Feuerbälle in einem Winkel von 30° links und rechts ab."
-scope = 2
-effect = SubResource("Resource_h3atv")
-max_picks_per_run = 1
+[sub_resource type="Resource" id="G2"]
+script = ExtResource("7_8grdp")
+count = 2
+angle_offset_deg = 60.0
 
-[sub_resource type="Resource" id="Resource_c8sge"]
+[sub_resource type="Resource" id="O3"]
+script = ExtResource("6_qdvuu")
+id = "multi_shot"
+label = "Mehrfachschuss"
+description = "Feuert zusätzliche Feuerbälle im Fächer ab: zwei auf Stufe 1, vier auf Stufe 2."
+scope = 2
+effect = SubResource("G1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("G2")])
+rarity = 1
+required_tags = 1
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="G4"]
 script = ExtResource("8_q4wd7")
-percent = 5.0
+percent = 10.0
 
-[sub_resource type="Resource" id="Resource_ap7hp"]
+[sub_resource type="Resource" id="O5"]
 script = ExtResource("6_qdvuu")
-id = "fireball_cooldown_reduction"
-label = "Schnellere Zauber"
-description = "Reduziert den Cooldown aller Fähigkeiten um 5 %."
+id = "quick_cast"
+label = "Schnellzauber"
+description = "Verkürzt die Abklingzeit aller Fähigkeiten um 10 % je Stufe."
 scope = 1
-effect = SubResource("Resource_c8sge")
+effect = SubResource("G4")
+max_picks_per_run = 5
 
-[sub_resource type="Resource" id="Resource_q6qhv"]
+[sub_resource type="Resource" id="G6"]
 script = ExtResource("9_i4tq1")
-percent = 5.0
+percent = 15.0
 
-[sub_resource type="Resource" id="Resource_2rh34"]
+[sub_resource type="Resource" id="O7"]
 script = ExtResource("6_qdvuu")
-id = "fireball_damage_boost"
-label = "Verstärkter Feuerball"
-description = "Erhöht den Schaden der Fähigkeit um 5 %."
-scope = 2
-effect = SubResource("Resource_q6qhv")
+id = "glowing_power"
+label = "Glühende Macht"
+description = "Alle Fähigkeiten verursachen 15 % mehr Schaden je Stufe."
+scope = 1
+effect = SubResource("G6")
+max_picks_per_run = 5
 
-[sub_resource type="Resource" id="Resource_twlsp"]
+[sub_resource type="Resource" id="G8"]
+script = ExtResource("x_area")
+percent = 20.0
+
+[sub_resource type="Resource" id="O9"]
+script = ExtResource("6_qdvuu")
+id = "wide_flames"
+label = "Weite Flammen"
+description = "Flächen und Auren werden 20 % größer je Stufe."
+scope = 1
+effect = SubResource("G8")
+required_tags = 10
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="G10"]
+script = ExtResource("x_pickup")
+percent = 30.0
+
+[sub_resource type="Resource" id="O11"]
+script = ExtResource("6_qdvuu")
+id = "magnetism"
+label = "Magnetismus"
+description = "EXP-Orbs werden aus 30 % größerer Entfernung eingesammelt, je Stufe."
+scope = 1
+effect = SubResource("G10")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="G12"]
 script = ExtResource("10_jo6u1")
 amount = 0.5
 
-[sub_resource type="Resource" id="Resource_1pdos"]
+[sub_resource type="Resource" id="O13"]
 script = ExtResource("6_qdvuu")
 id = "fireball_base_damage_boost"
 label = "Grundschaden erhöhen"
 description = "Erhöht den Grundschaden der Fähigkeit um 0.5."
 scope = 2
-effect = SubResource("Resource_twlsp")
+effect = SubResource("G12")
 max_picks_per_run = 2
 
-[sub_resource type="Resource" id="Resource_e7nu6"]
+[sub_resource type="Resource" id="G14"]
 script = ExtResource("11_ummh7")
 tier_angles_deg = Array[PackedFloat64Array]([PackedFloat64Array(45, -45), PackedFloat64Array(90, -90), PackedFloat64Array(135, -135), PackedFloat64Array(180)])
 
-[sub_resource type="Resource" id="Resource_vj5hl"]
+[sub_resource type="Resource" id="O15"]
 script = ExtResource("6_qdvuu")
 id = "fireball_directional_ring"
 label = "Feuerring"
 description = "Der Feuerball feuert zusätzlich in weitere Richtungen rund um das Ziel - mit jeder weiteren Wahl kommen mehr Richtungen hinzu, bis er rundum in alle 8 Richtungen schießt."
 scope = 2
-effect = SubResource("Resource_e7nu6")
+effect = SubResource("G14")
+rarity = 1
 max_picks_per_run = 4
 
-[sub_resource type="Resource" id="Resource_yagxg"]
+[sub_resource type="Resource" id="G16"]
 script = ExtResource("12_4g05h")
 additional_hits = 1
 
-[sub_resource type="Resource" id="Resource_jajlq"]
+[sub_resource type="Resource" id="O17"]
 script = ExtResource("6_qdvuu")
 id = "fireball_piercing"
 label = "Durchschlag"
 description = "Der Feuerball durchschlägt einen zusätzlichen Gegner, bevor er vergeht."
 scope = 2
-effect = SubResource("Resource_yagxg")
+effect = SubResource("G16")
+rarity = 1
 max_picks_per_run = 3
 
-[sub_resource type="Resource" id="Resource_emq3l"]
+[sub_resource type="Resource" id="G18"]
 script = ExtResource("13_1todq")
 radius_px = 80.0
 damage_multiplier = 0.6
 
-[sub_resource type="Resource" id="Resource_6k6je"]
+[sub_resource type="Resource" id="O19"]
 script = ExtResource("6_qdvuu")
 id = "fireball_explosion"
 label = "Explosionsradius"
 description = "Der Feuerball verursacht beim Einschlag zusätzlichen Flächenschaden im Umkreis."
 scope = 2
-effect = SubResource("Resource_emq3l")
+effect = SubResource("G18")
+rarity = 1
 max_picks_per_run = 1
 
-[sub_resource type="Resource" id="Resource_jgbj0"]
+[sub_resource type="Resource" id="G20"]
 script = ExtResource("14_u7c3o")
 ability = 1
 
-[sub_resource type="Resource" id="Resource_2xuf8"]
-script = ExtResource("6_qdvuu")
-id = "unlock_firewave"
-label = "Feuerwelle freischalten"
-description = "Schaltet die Feuerwelle frei: ein periodischer Flammenstoß rund um dich."
-scope = 1
-effect = SubResource("Resource_jgbj0")
-max_picks_per_run = 1
+[sub_resource type="Resource" id="G21"]
+script = ExtResource("9_i4tq1")
+percent = 25.0
 
-[sub_resource type="Resource" id="Resource_r6cr0"]
+[sub_resource type="Resource" id="G22"]
+script = ExtResource("8_q4wd7")
+percent = 15.0
+
+[sub_resource type="Resource" id="G23"]
+script = ExtResource("x_area")
+percent = 25.0
+
+[sub_resource type="Resource" id="G24"]
+script = ExtResource("x_wave2")
+delay_ms = 400.0
+
+[sub_resource type="Resource" id="O25"]
+script = ExtResource("6_qdvuu")
+id = "fire_wave"
+label = "Feuerwelle"
+description = "Ein periodischer Flammenstoß rund um dich. Jede weitere Stufe macht ihn stärker."
+scope = 3
+effect = SubResource("G20")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("G21"), SubResource("G22"), SubResource("G23"), SubResource("G24")])
+max_picks_per_run = 5
+
+[sub_resource type="Resource" id="G26"]
 script = ExtResource("14_u7c3o")
 ability = 2
 
-[sub_resource type="Resource" id="Resource_gdas2"]
-script = ExtResource("6_qdvuu")
-id = "unlock_flame_cloak"
-label = "Flammenmantel freischalten"
-description = "Schaltet den Flammenmantel frei: eine dauerhafte Feuer-Aura um dich, die nahe Gegner versengt."
-scope = 1
-effect = SubResource("Resource_r6cr0")
-max_picks_per_run = 1
+[sub_resource type="Resource" id="G27"]
+script = ExtResource("15_6khw1")
+percent = 20.0
 
-[sub_resource type="Resource" id="Resource_hg376"]
+[sub_resource type="Resource" id="G28"]
+script = ExtResource("9_i4tq1")
+percent = 30.0
+
+[sub_resource type="Resource" id="G29"]
+script = ExtResource("8_q4wd7")
+percent = 20.0
+
+[sub_resource type="Resource" id="G30"]
+script = ExtResource("x_vuln")
+percent = 10.0
+
+[sub_resource type="Resource" id="O31"]
+script = ExtResource("6_qdvuu")
+id = "flame_cloak"
+label = "Flammenmantel"
+description = "Eine dauerhafte Feuer-Aura um dich, die nahe Gegner versengt. Jede weitere Stufe macht sie stärker."
+scope = 4
+effect = SubResource("G26")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("G27"), SubResource("G28"), SubResource("G29"), SubResource("G30")])
+max_picks_per_run = 5
+
+[sub_resource type="Resource" id="G32"]
 script = ExtResource("14_u7c3o")
 ability = 3
 
-[sub_resource type="Resource" id="Resource_ui1o5"]
+[sub_resource type="Resource" id="O33"]
 script = ExtResource("6_qdvuu")
 id = "unlock_meteor_shower"
 label = "Meteorschauer freischalten"
 description = "Schaltet den Meteorschauer frei: vorgewarnte Feuerschläge, die in deiner Nähe einschlagen."
 scope = 1
-effect = SubResource("Resource_hg376")
+effect = SubResource("G32")
 max_picks_per_run = 1
 
-[sub_resource type="Resource" id="Resource_gknoy"]
-script = ExtResource("15_6khw1")
-percent = 15.0
-
-[sub_resource type="Resource" id="Resource_qnsa6"]
-script = ExtResource("6_qdvuu")
-id = "flame_cloak_radius_boost"
-label = "Flammenmantel: größerer Radius"
-description = "Vergrößert den Radius des Flammenmantels um 15 %."
-scope = 1
-effect = SubResource("Resource_gknoy")
-requires_upgrade_id = "unlock_flame_cloak"
-
-[sub_resource type="Resource" id="Resource_xlpsk"]
+[sub_resource type="Resource" id="G34"]
 script = ExtResource("16_0ck3l")
 count = 2
 
-[sub_resource type="Resource" id="Resource_35min"]
+[sub_resource type="Resource" id="O35"]
 script = ExtResource("6_qdvuu")
 id = "meteor_shower_extra_meteors"
 label = "Meteorschwarm"
 description = "Es fallen 2 zusätzliche Meteore, sobald ein neuer Meteor fällig ist."
 scope = 1
-effect = SubResource("Resource_xlpsk")
+effect = SubResource("G34")
 max_picks_per_run = 3
 requires_upgrade_id = "unlock_meteor_shower"
 
-[sub_resource type="Resource" id="Resource_2k1dp"]
+[sub_resource type="Resource" id="G36"]
 script = ExtResource("17_ml18b")
 percent = 20.0
 
-[sub_resource type="Resource" id="Resource_8tirl"]
+[sub_resource type="Resource" id="O37"]
 script = ExtResource("6_qdvuu")
 id = "meteor_shower_radius_boost"
 label = "Meteorschauer: größerer Radius"
 description = "Vergrößert den Einschlagsradius der Meteore um 20 %."
 scope = 1
-effect = SubResource("Resource_2k1dp")
+effect = SubResource("G36")
 max_picks_per_run = 5
 requires_upgrade_id = "unlock_meteor_shower"
 
-[sub_resource type="Resource" id="Resource_64lta"]
+[sub_resource type="Resource" id="G38"]
 script = ExtResource("18_e57li")
 percent = 20.0
 
-[sub_resource type="Resource" id="Resource_dvuje"]
+[sub_resource type="Resource" id="O39"]
 script = ExtResource("6_qdvuu")
 id = "meteor_shower_damage_boost"
 label = "Meteorschauer: mehr Schaden"
 description = "Erhöht den Schaden der Meteore um 20 %."
 scope = 1
-effect = SubResource("Resource_64lta")
+effect = SubResource("G38")
 max_picks_per_run = 5
 requires_upgrade_id = "unlock_meteor_shower"
 
@@ -224,4 +290,4 @@ fireball = SubResource("Resource_brnwm")
 firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("Resource_iqlj2"), SubResource("Resource_ap7hp"), SubResource("Resource_2rh34"), SubResource("Resource_1pdos"), SubResource("Resource_vj5hl"), SubResource("Resource_jajlq"), SubResource("Resource_6k6je"), SubResource("Resource_2xuf8"), SubResource("Resource_gdas2"), SubResource("Resource_ui1o5"), SubResource("Resource_qnsa6"), SubResource("Resource_35min"), SubResource("Resource_8tirl"), SubResource("Resource_dvuje")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39")])

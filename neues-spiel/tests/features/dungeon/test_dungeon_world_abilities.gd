@@ -2,7 +2,7 @@ extends DungeonWorldTestCase
 
 # Neu (die Referenz hat keine Tests zu DungeonWorld.ts und den Controllern der Fähigkeiten): die
 # freischaltbaren Fähigkeiten in der Welt. Freigeschaltet wird über die Wahl der echten Option
-# ("unlock_firewave" ...); der Feuerball ist in diesen Tests abgeschaltet (Dev-Schalter), damit nur
+# ("fire_wave" ...); der Feuerball ist in diesen Tests abgeschaltet (Dev-Schalter), damit nur
 # die Fähigkeit trifft. Der Schaden hängt an `attack_damage` (Regel 9), deshalb vergleichen die
 # Tests mit den effektiven Werten der Domain, nicht mit festen Zahlen.
 
@@ -39,7 +39,7 @@ func test_without_unlocking_there_is_no_firewave() -> void:
 func test_the_firewave_pulses_at_once_after_unlocking_and_hits_every_enemy_in_its_radius() -> void:
 	# Radius 220 plus Gegnerradius 24: 150 und 240 entfernt getroffen, 400 nicht.
 	var world := build_world()
-	unlock(world, "unlock_firewave")
+	unlock(world, "fire_wave")
 	var near := spawn_enemy(world, "skeleton_melee", Vector2(1650.0, 844.0))
 	var edge := spawn_enemy(world, "skeleton_melee", Vector2(1500.0, 1084.0))
 	var far := spawn_enemy(world, "skeleton_melee", Vector2(1900.0, 844.0))
@@ -55,7 +55,7 @@ func test_the_firewave_pulses_at_once_after_unlocking_and_hits_every_enemy_in_it
 
 func test_the_firewave_damage_is_the_one_of_its_effective_stats() -> void:
 	var world := build_world()
-	unlock(world, "unlock_firewave")
+	unlock(world, "fire_wave")
 	var skeleton := spawn_enemy(world, "skeleton_melee", Vector2(1650.0, 844.0))
 	skeleton.hp = 1000000.0
 
@@ -70,7 +70,7 @@ func test_the_firewave_damage_is_the_one_of_its_effective_stats() -> void:
 
 func test_the_next_pulse_comes_after_its_cooldown() -> void:
 	var world := build_world()
-	unlock(world, "unlock_firewave")
+	unlock(world, "fire_wave")
 	world.run_frame(FRAME_S)
 	var cooldown_frames := ceili(_firewave_stats().cooldown_ms / 100.0)
 
@@ -93,7 +93,7 @@ func _flame_cloak_stats(effects: Array[AbilityUpgradeEffect] = []) -> FlameCloak
 func test_the_flame_cloak_ticks_on_every_enemy_in_its_aura() -> void:
 	# Radius 200 plus Gegnerradius 24: 220 entfernt getroffen, 230 nicht.
 	var world := build_world()
-	unlock(world, "unlock_flame_cloak")
+	unlock(world, "flame_cloak")
 	var inside := spawn_enemy(world, "skeleton_melee", Vector2(1720.0, 844.0))
 	var outside := spawn_enemy(world, "skeleton_melee", Vector2(1500.0, 1074.0))
 	inside.hp = 1000000.0
@@ -108,7 +108,7 @@ func test_the_flame_cloak_ticks_on_every_enemy_in_its_aura() -> void:
 
 func test_the_flame_cloak_ticks_again_after_its_interval() -> void:
 	var world := build_world()
-	unlock(world, "unlock_flame_cloak")
+	unlock(world, "flame_cloak")
 	var skeleton := spawn_enemy(world, "skeleton_melee", Vector2(1600.0, 844.0))
 	skeleton.hp = 1000000.0
 	world.run_frame(FRAME_S)
@@ -123,17 +123,17 @@ func test_the_flame_cloak_ticks_again_after_its_interval() -> void:
 
 func test_the_aura_follows_the_player_with_the_radius_of_the_upgrades() -> void:
 	var world := build_world()
-	unlock(world, "unlock_flame_cloak")
+	unlock(world, "flame_cloak")
 	world.run_frame(FRAME_S)
 	var view := world.get_node("%FlameCloak") as FlameCloakView
 	assert_true(view.visible)
 	assert_eq(view.position, world.get_player().position)
 	assert_almost_eq(view.get_radius(), 200.0, 0.001)
 
-	unlock(world, "flame_cloak_radius_boost")
+	unlock(world, "flame_cloak")
 	world.run_frame(FRAME_S)
 
-	assert_almost_eq(view.get_radius(), 230.0, 0.001, "plus 15 %")
+	assert_almost_eq(view.get_radius(), 240.0, 0.001, "Stufe 2: plus 20 %")
 
 
 func test_the_meteor_shower_drops_meteors_that_strike_after_their_warning() -> void:
@@ -159,19 +159,19 @@ func test_the_meteor_shower_drops_meteors_that_strike_after_their_warning() -> v
 func test_the_cooldown_reduction_upgrade_speeds_up_the_firewave_the_flame_cloak_and_the_meteors(
 ) -> void:
 	var world := build_world()
-	unlock(world, "unlock_firewave")
-	unlock(world, "unlock_flame_cloak")
+	unlock(world, "fire_wave")
+	unlock(world, "flame_cloak")
 	unlock(world, "unlock_meteor_shower")
 	var before := world.get_node("%AbilityList").get_entries() as Array[AbilityListEntry]
 	var cooldowns_before: Array[float] = []
 	for entry in before:
 		cooldowns_before.append(entry.get_info().cooldown_ms)
 
-	unlock(world, "fireball_cooldown_reduction")
+	unlock(world, "quick_cast")
 
 	var after := world.get_node("%AbilityList").get_entries() as Array[AbilityListEntry]
 	assert_eq(after.size(), 4)
 	for index in after.size():
 		assert_almost_eq(
-			after[index].get_info().cooldown_ms, cooldowns_before[index] * 0.95, 0.0001, str(index)
+			after[index].get_info().cooldown_ms, cooldowns_before[index] * 0.9, 0.0001, str(index)
 		)

@@ -74,11 +74,15 @@ static func _find_drawable_options(
 	return drawable
 
 
-## Eine Option gilt für jede Fähigkeit (`ANY`) oder für eine bestimmte, und die muss aktiv sein.
+## Eine Option gilt für jede Fähigkeit (`ANY`) oder für eine bestimmte. Die muss aktiv sein, es sei
+## denn, die Option schaltet sie gerade erst frei (Stufe 1 des Flammenmantels).
 static func _is_scope_active(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	var granted_ability_id := (
+		option.get_effect_for_stack(state.get_stacks(option.id) + 1).get_granted_ability_id()
+	)
 	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
 		if option.is_scoped_to(ability_id):
-			return state.is_ability_active(ability_id)
+			return state.is_ability_active(ability_id) or granted_ability_id == ability_id
 	return true
 
 

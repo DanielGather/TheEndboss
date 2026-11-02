@@ -84,19 +84,20 @@ func test_the_three_other_abilities_come_from_their_own_configs() -> void:
 	assert_eq(_config.meteor_shower.resource_path, CONFIG_DIRECTORY + "/meteor_shower_config.tres")
 
 
-func test_there_are_fourteen_options_with_unique_ids_in_the_order_of_the_reference() -> void:
+func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_ids() -> void:
 	var expected_ids: Array[String] = [
-		"fireball_double_shot",
-		"fireball_cooldown_reduction",
-		"fireball_damage_boost",
+		"multi_shot",
+		"quick_cast",
+		"glowing_power",
+		"wide_flames",
+		"magnetism",
 		"fireball_base_damage_boost",
 		"fireball_directional_ring",
 		"fireball_piercing",
 		"fireball_explosion",
-		"unlock_firewave",
-		"unlock_flame_cloak",
+		"fire_wave",
+		"flame_cloak",
 		"unlock_meteor_shower",
-		"flame_cloak_radius_boost",
 		"meteor_shower_extra_meteors",
 		"meteor_shower_radius_boost",
 		"meteor_shower_damage_boost",
@@ -108,45 +109,63 @@ func test_there_are_fourteen_options_with_unique_ids_in_the_order_of_the_referen
 	assert_eq(found_ids, expected_ids)
 
 
-func test_the_fireball_options_have_the_labels_scope_and_limits_of_the_reference() -> void:
-	# [id, label, maxPicksPerRun]; alle gelten für den Feuerball, außer "Schnellere Zauber": Das gilt
-	# bewusst für alle Fähigkeiten (Abweichung von der Referenz, docs/migration/NOTES.md).
+func test_the_normal_upgrades_have_the_values_of_the_prd() -> void:
+	# [id, Name, max. Stufen, Seltenheit, Geltung]
 	var expected: Array = [
-		["fireball_double_shot", "Doppelschuss", 1],
-		["fireball_cooldown_reduction", "Schnellere Zauber", 0],
-		["fireball_damage_boost", "Verstärkter Feuerball", 0],
-		["fireball_base_damage_boost", "Grundschaden erhöhen", 2],
-		["fireball_directional_ring", "Feuerring", 4],
-		["fireball_piercing", "Durchschlag", 3],
-		["fireball_explosion", "Explosionsradius", 1],
+		["quick_cast", "Schnellzauber", 5, AbilityUpgradeOption.Scope.ANY],
+		["glowing_power", "Glühende Macht", 5, AbilityUpgradeOption.Scope.ANY],
+		["wide_flames", "Weite Flammen", 3, AbilityUpgradeOption.Scope.ANY],
+		["magnetism", "Magnetismus", 3, AbilityUpgradeOption.Scope.ANY],
 	]
-
 	for entry: Array in expected:
 		var option := _option(entry[0])
 		assert_eq(option.label, entry[1], entry[0])
-		var expected_scope := (
-			AbilityUpgradeOption.Scope.ANY
-			if entry[0] == "fireball_cooldown_reduction"
-			else AbilityUpgradeOption.Scope.FIREBALL
-		)
-		assert_eq(option.scope, expected_scope, entry[0])
 		assert_eq(option.max_picks_per_run, entry[2], entry[0])
-		assert_false(option.has_requirement(), entry[0])
+		assert_eq(option.scope, entry[3], entry[0])
+		assert_eq(option.rarity, UpgradeRarity.Rarity.COMMON, entry[0])
+
+	assert_eq((_option("quick_cast").effect as CooldownReductionEffect).percent, 10.0)
+	assert_eq((_option("glowing_power").effect as DamageBonusEffect).percent, 15.0)
+	assert_eq((_option("wide_flames").effect as AreaBonusEffect).percent, 20.0)
+	assert_eq((_option("magnetism").effect as PickupRadiusEffect).percent, 30.0)
 
 
-func test_the_fireball_effects_have_the_values_of_the_reference() -> void:
-	var double_shot := _option("fireball_double_shot").effect as AdditionalProjectilesEffect
-	assert_eq(double_shot.count, 2)
-	assert_eq(double_shot.angle_offset_deg, 30.0)
-	assert_eq(double_shot.damage_multiplier, 1.0)
+func test_wide_flames_wait_for_an_area_or_an_aura() -> void:
+	var wide_flames := _option("wide_flames")
 
-	assert_eq(
-		(_option("fireball_cooldown_reduction").effect as CooldownReductionEffect).percent, 5.0
-	)
-	assert_eq((_option("fireball_damage_boost").effect as DamageBonusEffect).percent, 5.0)
+	assert_eq(wide_flames.required_tags, AbilityTag.Tag.AREA | AbilityTag.Tag.AURA)
+
+
+func test_multi_shot_is_rare_needs_a_projectile_and_adds_the_second_pair_at_60_degrees() -> void:
+	var multi_shot := _option("multi_shot")
+
+	assert_eq(multi_shot.rarity, UpgradeRarity.Rarity.RARE)
+	assert_eq(multi_shot.max_picks_per_run, 2)
+	assert_eq(multi_shot.required_tags, AbilityTag.Tag.PROJECTILE)
+	assert_eq(multi_shot.scope, AbilityUpgradeOption.Scope.FIREBALL)
+	var first := multi_shot.get_effect_for_stack(1) as AdditionalProjectilesEffect
+	var second := multi_shot.get_effect_for_stack(2) as AdditionalProjectilesEffect
+	assert_eq([first.count, first.angle_offset_deg, first.damage_multiplier], [2, 30.0, 1.0])
+	assert_eq([second.count, second.angle_offset_deg, second.damage_multiplier], [2, 60.0, 1.0])
+
+
+func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_planned() -> void:
+	# [id, Name, max. Stufen, Seltenheit]
+	var expected: Array = [
+		["fireball_base_damage_boost", "Grundschaden erhöhen", 2, UpgradeRarity.Rarity.COMMON],
+		["fireball_directional_ring", "Feuerring", 4, UpgradeRarity.Rarity.RARE],
+		["fireball_piercing", "Durchschlag", 3, UpgradeRarity.Rarity.RARE],
+		["fireball_explosion", "Explosionsradius", 1, UpgradeRarity.Rarity.RARE],
+	]
+	for entry: Array in expected:
+		var option := _option(entry[0])
+		assert_eq(option.label, entry[1], entry[0])
+		assert_eq(option.max_picks_per_run, entry[2], entry[0])
+		assert_eq(option.rarity, entry[3], entry[0])
+		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
+
 	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
 	assert_eq((_option("fireball_piercing").effect as PiercingEffect).additional_hits, 1)
-
 	var explosion := _option("fireball_explosion").effect as ExplosionOnImpactEffect
 	assert_eq(explosion.radius_px, 80.0)
 	assert_eq(explosion.damage_multiplier, 0.6)
@@ -166,59 +185,65 @@ func test_the_ring_has_the_four_tiers_of_the_reference() -> void:
 	assert_eq(ring_option.max_picks_per_run, ring.tier_angles_deg.size())
 
 
-func test_the_unlock_options_name_the_abilities_they_unlock() -> void:
-	var expected: Dictionary[String, DungeonAbility.Id] = {
-		"unlock_firewave": DungeonAbility.Id.FIREWAVE,
-		"unlock_flame_cloak": DungeonAbility.Id.FLAME_CLOAK,
-		"unlock_meteor_shower": DungeonAbility.Id.METEOR_SHOWER,
-	}
+func test_the_cloak_and_the_wave_have_five_stages_that_belong_to_their_ability() -> void:
+	var cloak := _option("flame_cloak")
+	var wave := _option("fire_wave")
 
-	for option_id in expected:
-		var option := _option(option_id)
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option_id)
-		assert_eq(option.max_picks_per_run, 1, option_id)
-		assert_false(option.has_requirement(), option_id)
-		assert_true(option.effect.unlocks(expected[option_id]), option_id)
+	assert_eq(cloak.scope, AbilityUpgradeOption.Scope.FLAME_CLOAK)
+	assert_eq(wave.scope, AbilityUpgradeOption.Scope.FIREWAVE)
+	for option: AbilityUpgradeOption in [cloak, wave]:
+		assert_eq(option.max_picks_per_run, 5, option.id)
+		assert_eq(option.rarity, UpgradeRarity.Rarity.COMMON, option.id)
+		assert_true(option.get_effect_for_stack(1) is UnlockAbilityEffect, option.id)
+		assert_eq(option.later_stack_effects.size(), 4, option.id)
+	assert_true(cloak.effect.unlocks(DungeonAbility.Id.FLAME_CLOAK))
+	assert_true(wave.effect.unlocks(DungeonAbility.Id.FIREWAVE))
 
 
-func test_the_boosts_of_the_unlocked_abilities_wait_for_their_unlock() -> void:
-	# [id, label, effect-Wert, maxPicksPerRun, requiresUpgradeId]
-	var cloak := _option("flame_cloak_radius_boost")
-	assert_eq(cloak.label, "Flammenmantel: größerer Radius")
-	assert_eq((cloak.effect as FlameCloakRadiusBoostEffect).percent, 15.0)
-	assert_eq(cloak.max_picks_per_run, 0, "unbegrenzt wiederholbar")
-	assert_eq(cloak.requires_upgrade_id, "unlock_flame_cloak")
+func test_the_cloak_stages_follow_the_prd() -> void:
+	var cloak := _option("flame_cloak")
+
+	assert_eq((cloak.get_effect_for_stack(2) as FlameCloakRadiusBoostEffect).percent, 20.0)
+	assert_eq((cloak.get_effect_for_stack(3) as DamageBonusEffect).percent, 30.0)
+	assert_eq((cloak.get_effect_for_stack(4) as CooldownReductionEffect).percent, 20.0)
+	assert_eq((cloak.get_effect_for_stack(5) as FlameCloakVulnerabilityEffect).percent, 10.0)
+
+
+func test_the_wave_stages_follow_the_prd() -> void:
+	var wave := _option("fire_wave")
+
+	assert_eq((wave.get_effect_for_stack(2) as DamageBonusEffect).percent, 25.0)
+	assert_eq((wave.get_effect_for_stack(3) as CooldownReductionEffect).percent, 15.0)
+	assert_eq((wave.get_effect_for_stack(4) as AreaBonusEffect).percent, 25.0)
+	assert_eq((wave.get_effect_for_stack(5) as FirewaveSecondWaveEffect).delay_ms, 400.0)
+
+
+func test_the_meteor_shower_keeps_its_unlock_and_three_boosts_that_wait_for_it() -> void:
+	var unlock := _option("unlock_meteor_shower")
+	assert_eq(unlock.scope, AbilityUpgradeOption.Scope.ANY)
+	assert_eq(unlock.max_picks_per_run, 1)
+	assert_true(unlock.effect.unlocks(DungeonAbility.Id.METEOR_SHOWER))
 
 	var swarm := _option("meteor_shower_extra_meteors")
 	assert_eq(swarm.label, "Meteorschwarm")
 	assert_eq((swarm.effect as MeteorShowerExtraStrikesEffect).count, 2)
 	assert_eq(swarm.max_picks_per_run, 3)
-	assert_eq(swarm.requires_upgrade_id, "unlock_meteor_shower")
 
 	var radius := _option("meteor_shower_radius_boost")
-	assert_eq(radius.label, "Meteorschauer: größerer Radius")
 	assert_eq((radius.effect as MeteorShowerRadiusBoostEffect).percent, 20.0)
 	assert_eq(radius.max_picks_per_run, 5)
-	assert_eq(radius.requires_upgrade_id, "unlock_meteor_shower")
 
 	var damage := _option("meteor_shower_damage_boost")
-	assert_eq(damage.label, "Meteorschauer: mehr Schaden")
 	assert_eq((damage.effect as MeteorShowerDamageBoostEffect).percent, 20.0)
 	assert_eq(damage.max_picks_per_run, 5)
-	assert_eq(damage.requires_upgrade_id, "unlock_meteor_shower")
 
-	for option_id: String in [
-		"flame_cloak_radius_boost",
-		"meteor_shower_extra_meteors",
-		"meteor_shower_radius_boost",
-		"meteor_shower_damage_boost",
-	]:
-		assert_eq(_option(option_id).scope, AbilityUpgradeOption.Scope.ANY, option_id)
+	for option: AbilityUpgradeOption in [swarm, radius, damage]:
+		assert_eq(option.requires_upgrade_id, "unlock_meteor_shower", option.id)
+		assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option.id)
 
 
-func test_the_cooldown_reduction_option_applies_to_every_ability() -> void:
-	var option := _option("fireball_cooldown_reduction")
+func test_the_cooldown_option_applies_to_every_ability() -> void:
+	var option := _option("quick_cast")
 
-	assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY)
 	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
 		assert_true(option.applies_to(ability_id))

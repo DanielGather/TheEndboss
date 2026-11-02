@@ -55,7 +55,7 @@ func test_the_fireball_entry_shows_the_damage_and_cooldown_of_its_effective_stat
 func test_an_unlocked_ability_gets_its_entry_after_the_fireball() -> void:
 	var world := build_world()
 
-	_unlock(world, "unlock_firewave")
+	_unlock(world, "fire_wave")
 
 	var entries := _bar_of(world).get_entries()
 	assert_eq(entries.size(), 2)
@@ -66,7 +66,7 @@ func test_the_cooldown_reduction_upgrade_shortens_the_shown_cooldown() -> void:
 	var world := build_world()
 	var cooldown_before := _fireball_entry(world).get_info().cooldown_ms
 
-	_unlock(world, "fireball_cooldown_reduction")
+	_unlock(world, "quick_cast")
 
 	assert_lt(_fireball_entry(world).get_info().cooldown_ms, cooldown_before)
 
@@ -75,24 +75,24 @@ func test_the_damage_upgrade_raises_the_shown_damage() -> void:
 	var world := build_world()
 	var damage_before := _fireball_entry(world).get_info().damage
 
-	_unlock(world, "fireball_damage_boost")
+	_unlock(world, "glowing_power")
 
 	assert_gt(_fireball_entry(world).get_info().damage, damage_before)
 
 
 func test_the_radius_upgrade_raises_the_shown_radius_of_the_flame_cloak() -> void:
 	var world := build_world()
-	_unlock(world, "unlock_flame_cloak")
+	_unlock(world, "flame_cloak")
 	var radius_before := _bar_of(world).get_entries()[1].get_info().radius_px
 
-	_unlock(world, "flame_cloak_radius_boost")
+	_unlock(world, "flame_cloak")
 
 	assert_gt(_bar_of(world).get_entries()[1].get_info().radius_px, radius_before)
 
 
 func test_the_timer_runs_with_the_frames() -> void:
 	var world := build_world()
-	_unlock(world, "unlock_firewave")
+	_unlock(world, "fire_wave")
 	play_frames(world, 5)
 	var entry: AbilityListEntry = _bar_of(world).get_entries()[1]
 	var covered_before := entry.get_covered_fraction()

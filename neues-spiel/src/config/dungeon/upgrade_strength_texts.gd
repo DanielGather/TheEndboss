@@ -31,6 +31,10 @@ extends Resource
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
+## Gegner im Flammenmantel nehmen mehr Schaden; Platzhalter `{percent}`.
+@export var cloak_vulnerability_format: String = "Gegner im Mantel: +{percent} % Schaden"
+## Zweiter Puls der Feuerwelle; Platzhalter `{seconds}` (Abstand in Sekunden).
+@export var second_wave_format: String = "Zweite Welle nach {seconds} s"
 
 @export_group("Weitere Fähigkeiten")
 ## Eine Fähigkeit freischalten (ohne Platzhalter).
@@ -92,6 +96,14 @@ func describe_regen_bonus(amount_per_s: float) -> String:
 	return regen_bonus_format.format({"amount": format_number(amount_per_s)})
 
 
+func describe_cloak_vulnerability(percent: float) -> String:
+	return cloak_vulnerability_format.format({"percent": format_number(percent)})
+
+
+func describe_second_wave(delay_ms: float) -> String:
+	return second_wave_format.format({"seconds": format_number(delay_ms / 1000.0)})
+
+
 func describe_unlock() -> String:
 	return unlock_text
 
@@ -123,6 +135,8 @@ func validate() -> Array[String]:
 		"area_bonus_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
+		"cloak_vulnerability_format": PackedStringArray(["percent"]),
+		"second_wave_format": PackedStringArray(["seconds"]),
 		"unlock_text": PackedStringArray(),
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),

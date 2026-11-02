@@ -50,6 +50,10 @@ var meteor_damage_bonus_percent: float = 0.0
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0
+## Zusätzlicher Schaden in Prozent, den Gegner im Flammenmantel von allem nehmen, additiv.
+var cloak_vulnerability_percent: float = 0.0
+## Zeit bis zum zweiten Puls der Feuerwelle in Millisekunden; 0 = kein zweiter Puls.
+var firewave_second_wave_delay_ms: float = 0.0
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -102,6 +106,14 @@ func add_damage_bonus(percent: float) -> void:
 
 func add_area_bonus(percent: float) -> void:
 	area_bonus_percent += percent
+
+
+func add_cloak_vulnerability(percent: float) -> void:
+	cloak_vulnerability_percent += percent
+
+
+func add_second_wave(delay_ms: float) -> void:
+	firewave_second_wave_delay_ms = delay_ms
 
 
 func add_pickup_radius_bonus(percent: float) -> void:

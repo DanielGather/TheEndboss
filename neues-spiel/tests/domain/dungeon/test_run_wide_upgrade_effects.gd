@@ -133,6 +133,7 @@ func test_regen_bonuses_add_up_in_the_tally() -> void:
 
 func test_the_orb_field_collects_from_further_away_with_a_bigger_pickup_radius() -> void:
 	var config := DungeonConfigFixture.build_config().exp_orb
+	config.motion.landing_spread_px = 0.0  # der Orb bleibt, wo er hinfällt
 	var field := ExpOrbField.new()
 	field.spawn(Vector2(config.pickup_radius_px * 1.5, 0.0), 5, config, RandomNumberGenerator.new())
 	var plain_xp := 0

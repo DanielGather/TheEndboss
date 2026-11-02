@@ -9,21 +9,42 @@ extends GutTest
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
 const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
 
+## Die Stärke der Stufe 1 jeder Option; die späteren Stufen stehen in `EXPECTED_LATER_STRENGTHS`.
 const EXPECTED_STRENGTHS: Dictionary[String, String] = {
-	"fireball_double_shot": "+2 Feuerbälle (±30°)",
-	"fireball_cooldown_reduction": "−5 % Abklingzeit",
-	"fireball_damage_boost": "+5 % Schaden",
+	"multi_shot": "+2 Feuerbälle (±30°)",
+	"quick_cast": "−10 % Abklingzeit",
+	"glowing_power": "+15 % Schaden",
+	"wide_flames": "+20 % Fläche",
+	"magnetism": "+30 % Aufsammelradius",
 	"fireball_base_damage_boost": "+0,5 Grundschaden",
 	"fireball_directional_ring": "+1 Ringstufe (von 4)",
 	"fireball_piercing": "+1 Gegner durchschlagen",
 	"fireball_explosion": "Explosion: Radius 80, 60 % Schaden",
-	"unlock_firewave": "Neue Fähigkeit",
-	"unlock_flame_cloak": "Neue Fähigkeit",
+	"fire_wave": "Neue Fähigkeit",
+	"flame_cloak": "Neue Fähigkeit",
 	"unlock_meteor_shower": "Neue Fähigkeit",
-	"flame_cloak_radius_boost": "+15 % Radius",
 	"meteor_shower_extra_meteors": "+2 Meteore je Schauer",
 	"meteor_shower_radius_boost": "+20 % Radius",
 	"meteor_shower_damage_boost": "+20 % Schaden",
+}
+
+## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.
+const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
+	"multi_shot": ["+2 Feuerbälle (±60°)"],
+	"flame_cloak":
+	[
+		"+20 % Radius",
+		"+30 % Schaden",
+		"−20 % Abklingzeit",
+		"Gegner im Mantel: +10 % Schaden",
+	],
+	"fire_wave":
+	[
+		"+25 % Schaden",
+		"−15 % Abklingzeit",
+		"+25 % Fläche",
+		"Zweite Welle nach 0,4 s",
+	],
 }
 
 
@@ -41,6 +62,20 @@ func test_every_real_option_shows_its_strength_from_its_effect() -> void:
 			EXPECTED_STRENGTHS.get(option.id, ""),
 			option.id
 		)
+
+
+func test_every_later_stage_shows_its_strength_from_its_effect() -> void:
+	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
+
+	for option_id in EXPECTED_LATER_STRENGTHS:
+		var option := abilities.get_upgrade(option_id)
+		var expected: Array = EXPECTED_LATER_STRENGTHS[option_id]
+		for stage_index in expected.size():
+			assert_eq(
+				option.get_effect_for_stack(stage_index + 2).describe_strength(_texts()),
+				expected[stage_index],
+				"%s Stufe %d" % [option_id, stage_index + 2]
+			)
 
 
 func test_the_strength_follows_the_effect_not_a_second_value() -> void:

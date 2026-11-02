@@ -248,8 +248,8 @@ func choose_upgrade(option_id: String) -> void:
 		return
 	_offered_choices = []
 	_run.get_leveling().choose_upgrade(chosen_option)
-	_unlock_chosen_abilities()
 	_refresh_stats()
+	_unlock_chosen_abilities()
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
 	_refresh_ability_list()
@@ -587,12 +587,12 @@ func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_poin
 
 ## Legt die Fähigkeiten an, die ein gewähltes Upgrade freischaltet (`unlockAbility`), jede einmal.
 func _unlock_chosen_abilities() -> void:
-	var tally := AbilityEffectTally.from_effects(_applicable_effects(DungeonAbility.BASE_ABILITY))
-	if tally.unlocked_abilities.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
+	var unlocked := _run_bonuses.unlocked_abilities
+	if unlocked.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
 		_firewave = AreaPulseAbility.new()
-	if tally.unlocked_abilities.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
+	if unlocked.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
 		_flame_cloak = AreaPulseAbility.new()
-	if tally.unlocked_abilities.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower == null:
+	if unlocked.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower == null:
 		_meteor_shower = MeteorShowerAbility.new()
 
 
