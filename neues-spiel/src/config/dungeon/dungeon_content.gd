@@ -48,6 +48,12 @@ extends Resource
 ## Regeln der Level-up-Auswahl: Kartenzahl, Seltenheit, Pity, Limits, Farben.
 @export var upgrade_pool: UpgradePoolConfig
 
+@export_group("Ausrüstung und Heilung")
+## Wie stark Ausrüstungsboni im Dungeon zählen.
+@export var stat_weights: DungeonStatWeights
+## Regeln für Lebensraub im Dungeon: ob er wirkt und wie viel er höchstens heilt.
+@export var lifesteal_rules: LifestealRules
+
 @export_group("Gegner")
 ## Alle Gegner (Nahkämpfer, Schützen, Magier). Eine Welle nennt sie über die `id`.
 @export var enemies: Array[EnemyDef] = []
@@ -159,6 +165,14 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "upgrade_pool", upgrade_pool.validate())
 		problems.append_array(_find_filler_problems())
+	if stat_weights == null:
+		problems.append("stat_weights fehlt.")
+	else:
+		_append_prefixed(problems, "stat_weights", stat_weights.validate())
+	if lifesteal_rules == null:
+		problems.append("lifesteal_rules fehlt.")
+	else:
+		_append_prefixed(problems, "lifesteal_rules", lifesteal_rules.validate())
 	if dev_config == null:
 		problems.append("dev_config fehlt.")
 	else:

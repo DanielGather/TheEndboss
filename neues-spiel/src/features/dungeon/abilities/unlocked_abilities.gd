@@ -94,11 +94,20 @@ func advance(
 	pulls = {}
 	_firewave_view.advance(delta_ms)
 	if _firewave != null:
-		hits.append_array(_advance_firewave(delta_ms, enemies, frame))
+		var wave_hits := _advance_firewave(delta_ms, enemies, frame)
+		hits.append_array(
+			AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
+		)
 	if _flame_cloak != null:
-		hits.append_array(_advance_flame_cloak(delta_ms, enemies, frame))
+		var cloak_hits := _advance_flame_cloak(delta_ms, enemies, frame)
+		hits.append_array(
+			AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
+		)
 	if _meteor_shower != null:
-		hits.append_array(_advance_meteor_shower(delta_ms, enemies, frame))
+		var meteor_hits := _advance_meteor_shower(delta_ms, enemies, frame)
+		hits.append_array(
+			AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
+		)
 	if _firestorm != null:
 		hits.append_array(_advance_firestorm(delta_ms, enemies, frame))
 	return hits
@@ -218,8 +227,9 @@ func _advance_firestorm(
 	vulnerability_percent = stats.vulnerability_percent
 	pulls = step.pulls
 	var hits: Array[AbilityHit] = []
-	hits.append_array(step.tick_hits)
-	hits.append_array(step.pulse_hits)
+	var config := _abilities.firestorm
+	hits.append_array(AbilityHit.tag_all(step.tick_hits, config.traits.lifesteal_coefficient))
+	hits.append_array(AbilityHit.tag_all(step.pulse_hits, config.pulse_lifesteal_coefficient))
 	return hits
 
 

@@ -25,6 +25,9 @@ extends AbilityUpgradeEffect
 ## Dicke des Rings in Einheiten (größer als 0). Beispiel: 10.
 @export var ring_thickness_px: float = 10.0
 
+## Wie stark die Explosion Lebensraub auslöst, von 0 bis 1. Beispiel: 0 = gar nicht.
+@export_range(0.0, 1.0, 0.05) var lifesteal_coefficient: float = 0.0
+
 @export_group("Zeitlupe")
 ## Tempo des Spiels während der Wiederbelebung (größer als 0, höchstens 1; 1 = keine Zeitlupe).
 ## Beispiel: 0,4.

@@ -46,7 +46,10 @@ func advance(
 	for spark in _sparks:
 		var distance := minf(params.speed_px * delta_ms / 1000.0, spark.range_left)
 		spark.move(distance, params.trail_length)
-		if _hit_enemies(spark, enemies, params.hit_radius_px, hits) and spark.pierce_left < 0:
+		if (
+			_hit_enemies(spark, enemies, params.hit_radius_px, params.lifesteal_coefficient, hits)
+			and spark.pierce_left < 0
+		):
 			continue
 		if spark.range_left > 0.0:
 			living.append(spark)
@@ -62,7 +65,11 @@ func get_sparks() -> Array[Spark]:
 ## Wendet die Treffer des Funkens an: jeder Gegner in Reichweite, den er noch nicht traf, nimmt den
 ## Schaden und kostet einen Durchschlag. Gibt zurück, ob etwas getroffen wurde.
 func _hit_enemies(
-	spark: Spark, enemies: Array[TargetCandidate], hit_radius: float, hits: Array[AbilityHit]
+	spark: Spark,
+	enemies: Array[TargetCandidate],
+	hit_radius: float,
+	lifesteal_coefficient: float,
+	hits: Array[AbilityHit]
 ) -> bool:
 	var hit_any := false
 	for enemy in enemies:
@@ -74,6 +81,7 @@ func _hit_enemies(
 			continue
 		spark.register_hit(enemy.id)
 		hits.append(AbilityHit.create(enemy.id, spark.damage, spark.is_crit))
+		hits[hits.size() - 1].lifesteal_coefficient = lifesteal_coefficient
 		hit_any = true
 	return hit_any
 

@@ -1,0 +1,42 @@
+class_name DungeonStatCalc
+extends RefCounted
+## Die Werte des Charakters im Dungeon (PRD Fähigkeiten-Upgrades 10.1): Ausrüstungsboni zählen mit
+## ihrem Gewicht (`DungeonStatWeights`), die Basiswerte immer voll. Reine Rechnung (Regel 5); der
+## gespeicherte Charakter bleibt unverändert.
+
+
+## Die Endwerte im Dungeon: je Wert `Basis + (Wert mit Ausrüstung - Basis) mal Gewicht`, begrenzt
+## auf Minimum und Maximum des Werts aus der `CharacterConfig`. `base_stats` sind die Endwerte ohne
+## Ausrüstung. Die Aufschlüsselung behält die Basis und gewichtet den Ausrüstungsbonus.
+static func apply_weights(
+	base_stats: FinalStats,
+	final_stats: FinalStats,
+	weights: DungeonStatWeights,
+	character_config: CharacterConfig
+) -> FinalStats:
+	var dungeon_stats := FinalStats.new()
+	for definition in Stats.get_definitions():
+		var base_total := base_stats.get_breakdown(definition.key).total
+		var full := final_stats.get_breakdown(definition.key)
+		var weight := weights.get_weight(definition.key)
+		var weighted_total := base_total + (full.total - base_total) * weight
+		var stat_range := character_config.get_range(definition.key)
+		var clamped_total := clampf(weighted_total, stat_range.min_value, stat_range.max_value)
+		dungeon_stats.set_breakdown(
+			definition.key,
+			StatBreakdown.create(
+				full.base, full.flat_bonus * weight, full.percent_bonus, clamped_total
+			)
+		)
+	return dungeon_stats
+
+
+## Die Endwerte des Charakters im Dungeon aus seinen Endwerten (`final_stats`): die Basiswerte ohne
+## Ausrüstung kommen aus den Inhalten. Eine Stelle für den Lauf, die Auswahl und die Bewertung.
+static func compute_dungeon_stats(final_stats: FinalStats, game_content: GameContent) -> FinalStats:
+	return apply_weights(
+		CharacterStats.compute_final_stats([], {}, game_content),
+		final_stats,
+		game_content.dungeon.stat_weights,
+		game_content.character_config
+	)

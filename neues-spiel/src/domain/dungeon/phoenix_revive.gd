@@ -39,4 +39,4 @@ func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[Abil
 	var hits: Array[AbilityHit] = []
 	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
 		hits.append(AbilityHit.create(target_id, explosion_damage))
-	return hits
+	return AbilityHit.tag_all(hits, effect.lifesteal_coefficient)

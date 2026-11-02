@@ -101,6 +101,7 @@ var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
+var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
@@ -379,7 +380,9 @@ func get_offered_choices() -> Array[AbilityUpgradeOption]:
 ## Die Endwerte (Regel 9): Ändern sie sich, gelten die neuen ab dem nächsten Frame; ein höheres
 ## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
 func _refresh_stats() -> void:
-	var final_stats := GameState.get_final_stats()
+	var final_stats := DungeonStatCalc.compute_dungeon_stats(
+		GameState.get_final_stats(), GameState.game_content
+	)
 	_modifiers.apply_to_player(final_stats)
 	_move_speed = final_stats.move_speed.total
 	_run_bonuses = AbilityEffectTally.from_effects(
@@ -434,6 +437,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_vitals.tick(delta_ms)
 	_behaviors.advance_views(delta_ms)
 	_regenerate(delta_ms)
+	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.lifesteal_rules)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
@@ -445,7 +449,12 @@ func _run_running_frame(delta_ms: float) -> void:
 		# übrigen Fähigkeiten eine neue ohne die, die der Feuerball eben getötet hat.
 		var targets := _horde.get_targets()
 		_fire_fireball(delta_ms, targets)
-		_apply_hits(_fireball.advance(delta_ms, targets, _config.world_size))
+		_apply_hits(
+			AbilityHit.tag_all(
+				_fireball.advance(delta_ms, targets, _config.world_size),
+				_content.abilities.fireball.traits.lifesteal_coefficient
+			)
+		)
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_advance_sparks(delta_ms, _collect_loot(delta_ms))
 		_check_end()
@@ -675,6 +684,7 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
 	var total_damage := 0.0
+	var lifesteal_heal := 0.0
 	for hit in hits:
 		var enemy := _horde.get_enemy(int(hit.target_id))
 		var amount := hit.amount
@@ -689,17 +699,24 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
 		total_damage += amount
+		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
+			amount,
+			_ability_character_stats.lifesteal,
+			hit.lifesteal_coefficient,
+			_content.lifesteal_rules
+		)
 	_run.add_damage_dealt(total_damage)
-	_heal_by_lifesteal(total_damage)
+	_heal_by_lifesteal(lifesteal_heal)
 
 
-func _heal_by_lifesteal(damage_dealt: float) -> void:
-	var hp_before := _vitals.hp
-	_vitals.apply_lifesteal(damage_dealt, _ability_character_stats.lifesteal)
-	if _vitals.hp == hp_before:
+## Die Heilung durch Lebensraub (schon nach Gewichtung, Koeffizient und Heilbudget) läuft wie jede
+## Heilung durch `PlayerVitals.heal`.
+func _heal_by_lifesteal(amount: float) -> void:
+	var healed := _vitals.heal(amount, PlayerVitals.SOURCE_LIFESTEAL)
+	if healed <= 0.0:
 		return
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_show_number(_player_number_position(), _vitals.hp - hp_before, DamageNumberKind.Kind.HEAL)
+	_show_number(_player_number_position(), healed, DamageNumberKind.Kind.HEAL)
 
 
 func _player_number_position() -> Vector2:

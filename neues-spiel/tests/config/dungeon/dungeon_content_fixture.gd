@@ -53,6 +53,8 @@ static func build_content() -> DungeonContent:
 	content.recommended_power = RecommendedPowerConfig.new()
 	content.abilities = build_abilities()
 	content.upgrade_pool = UpgradePoolConfig.new()
+	content.stat_weights = DungeonStatWeights.new()
+	content.lifesteal_rules = LifestealRules.new()
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]
 	content.dev_config = DungeonDevConfig.new()
 	return content

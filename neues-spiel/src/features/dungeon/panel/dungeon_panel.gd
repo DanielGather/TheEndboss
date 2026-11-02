@@ -117,7 +117,7 @@ func _show_tier_details(
 			dungeon_content,
 			dungeon,
 			tier,
-			GameState.get_final_stats(),
+			DungeonStatCalc.compute_dungeon_stats(GameState.get_final_stats(), game_content),
 			CharacterStats.compute_final_stats([], {}, game_content),
 			game_content.character_config
 		)

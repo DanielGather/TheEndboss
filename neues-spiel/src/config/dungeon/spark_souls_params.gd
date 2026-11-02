@@ -9,6 +9,10 @@ extends Resource
 ## Beispiel: 0,4 = 40 %. Krit wirkt; Lebensraub nicht (Koeffizient 0, `AbilityTraits`).
 @export var damage_ratio: float = 0.4
 
+@export_group("Lebensraub")
+## Wie stark Funken Lebensraub auslösen, von 0 bis 1. Beispiel: 0 = gar nicht.
+@export_range(0.0, 1.0, 0.05) var lifesteal_coefficient: float = 0.0
+
 @export_group("Flug")
 ## Fluggeschwindigkeit in Einheiten pro Sekunde (größer als 0). Beispiel: 600.
 @export var speed_px: float = 600.0

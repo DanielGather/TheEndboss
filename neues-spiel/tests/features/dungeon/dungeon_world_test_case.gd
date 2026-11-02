@@ -66,6 +66,8 @@ func build_content() -> DungeonContent:
 	content.recommended_power = real.recommended_power
 	content.abilities = real.abilities
 	content.upgrade_pool = real.upgrade_pool
+	content.stat_weights = real.stat_weights
+	content.lifesteal_rules = real.lifesteal_rules
 	content.enemies = real.enemies
 	content.dev_config = dev_config
 	return content
