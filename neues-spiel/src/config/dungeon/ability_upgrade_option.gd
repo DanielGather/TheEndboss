@@ -15,6 +15,7 @@ enum Scope {
 	FIREWAVE,
 	FLAME_CLOAK,
 	METEOR_SHOWER,
+	FIRESTORM,
 }
 
 @export_group("Anzeige")
@@ -95,6 +96,15 @@ func get_effect_for_stack(stack: int) -> AbilityUpgradeEffect:
 	return later_stack_effects[mini(stack - 2, later_stack_effects.size() - 1)]
 
 
+## Die Effekte der Stufen 1 bis `stack` in dieser Reihenfolge (Stufe 1 in `effect`, danach
+## `later_stack_effects`). Der Feuersturm misst daran den Schaden seiner Vorgänger auf Stufe 5.
+func get_effects_up_to_stack(stack: int) -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	for stage in range(1, stack + 1):
+		effects.append(get_effect_for_stack(stage))
+	return effects
+
+
 ## Ist es eine Verschmelzung?
 func is_fusion() -> bool:
 	return rarity == UpgradeRarity.Rarity.FUSION
@@ -155,6 +165,8 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.FLAME_CLOAK
 		DungeonAbility.Id.METEOR_SHOWER:
 			ability_scope = Scope.METEOR_SHOWER
+		DungeonAbility.Id.FIRESTORM:
+			ability_scope = Scope.FIRESTORM
 		_:
 			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)
 	return ability_scope

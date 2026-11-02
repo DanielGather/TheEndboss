@@ -27,9 +27,16 @@ display_name = "Meteorschauer"
 description = "Meteore schlagen nach einer Warnung in der Nähe der Figur ein und treffen alle Gegner im Radius."
 color = Color(0.8980392, 0.3019608, 0.3019608, 1)
 
+[sub_resource type="Resource" id="Resource_firestorm"]
+script = ExtResource("2_display")
+display_name = "Feuersturm"
+description = "Ein Wirbel aus Feuer um die Figur: brennt dauernd, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
+color = Color(1, 0.4784314, 0.16470589, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
 firewave = SubResource("Resource_firewave")
 flame_cloak = SubResource("Resource_flame_cloak")
 meteor_shower = SubResource("Resource_meteor_shower")
+firestorm = SubResource("Resource_firestorm")

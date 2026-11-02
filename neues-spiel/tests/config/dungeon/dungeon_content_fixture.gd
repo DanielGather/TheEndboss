@@ -19,6 +19,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.firewave = FirewaveConfig.new()
 	abilities.flame_cloak = FlameCloakConfig.new()
 	abilities.meteor_shower = MeteorShowerConfig.new()
+	abilities.firestorm = FirestormConfig.new()
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

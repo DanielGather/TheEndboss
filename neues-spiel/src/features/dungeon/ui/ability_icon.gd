@@ -34,6 +34,8 @@ func _draw() -> void:
 			_draw_flame_cloak(edge)
 		DungeonAbility.Id.METEOR_SHOWER:
 			_draw_meteor(edge)
+		DungeonAbility.Id.FIRESTORM:
+			_draw_firestorm(edge)
 
 
 ## Kugel oben rechts, der Schweif läuft nach unten links.
@@ -61,6 +63,16 @@ func _draw_flame_cloak(edge: float) -> void:
 	draw_circle(center, 0.46 * edge, Color(_color, 0.35))
 	draw_arc(center, 0.44 * edge, 0.0, TAU, 32, _color, 0.07 * edge, true)
 	draw_circle(center, 0.12 * edge, _color.lightened(0.4))
+
+
+## Ein Wirbel: Aura mit drei Flammen auf der Kreisbahn.
+func _draw_firestorm(edge: float) -> void:
+	var center := Vector2(0.5, 0.5) * edge
+	draw_circle(center, 0.46 * edge, Color(_color, 0.3))
+	draw_arc(center, 0.4 * edge, 0.0, TAU, 32, _color, 0.06 * edge, true)
+	for flame_index in 3:
+		var flame_position := center + Vector2.from_angle(TAU * flame_index / 3.0) * 0.26 * edge
+		draw_circle(flame_position, 0.09 * edge, _color.lightened(0.4))
 
 
 ## Fels unten rechts, der Schweif zieht nach oben links.

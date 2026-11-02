@@ -11,6 +11,8 @@ enum Id {
 	FIREWAVE,
 	FLAME_CLOAK,
 	METEOR_SHOWER,
+	## Die Verschmelzung aus Feuerwelle und Flammenmantel.
+	FIRESTORM,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/upgrade_bar.tscn" id="30_upgrade_bar"]
 [ext_resource type="Script" path="res://src/features/dungeon/abilities/spark_view.gd" id="31_spark_view"]
 [ext_resource type="Script" path="res://src/features/dungeon/abilities/phoenix_view.gd" id="32_phoenix_view"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firestorm_view.tscn" id="33_firestorm"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
 
 [node name="DungeonWorld" type="Node2D"]
@@ -77,6 +78,10 @@ z_index = 2800
 [node name="Firewave" parent="World" instance=ExtResource("10_firewave")]
 unique_name_in_owner = true
 z_index = 2900
+
+[node name="Firestorm" parent="World" instance=ExtResource("33_firestorm")]
+unique_name_in_owner = true
+z_index = -1
 
 [node name="Sparks" type="Node2D" parent="World"]
 unique_name_in_owner = true

@@ -97,6 +97,18 @@ static func from_meteor_shower(
 	return info
 
 
+static func from_firestorm(stats: FirestormStats, cooldown_state: AbilityCooldown) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = DungeonAbility.Id.FIRESTORM
+	info.damage = stats.damage_per_tick
+	info.cooldown_ms = stats.pulse_interval_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
+	info.radius_px = stats.radius_px
+	return info
+
+
 ## Der Radius, den die Leiste neben der Fähigkeit zeigt: ihre Fläche, beim Feuerball die Explosion
 ## (0, wenn es keinen gibt).
 func get_display_radius_px() -> float:

@@ -52,14 +52,16 @@ func get_chosen_ids() -> Array[String]:
 
 
 ## Die Effekte aller Wahlen in der Reihenfolge der Wahl (ein Stapel zählt mehrfach). Eine
-## unbekannte Option (ohne `configure`) wird übersprungen.
+## unbekannte Option (ohne `configure`) und eine von einer Verschmelzung ersetzte werden
+## übersprungen:
+## Der Feuersturm ersetzt Feuerwelle und Flammenmantel samt ihren Stufen.
 func get_chosen_effects() -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
 	var stack_by_id: Dictionary[String, int] = {}
 	for option_id in _chosen_ids:
 		stack_by_id[option_id] = stack_by_id.get(option_id, 0) + 1
 		var option: AbilityUpgradeOption = _options_by_id.get(option_id)
-		if option != null:
+		if option != null and not is_replaced(option_id):
 			effects.append(option.get_effect_for_stack(stack_by_id[option_id]))
 	return effects
 
@@ -109,6 +111,23 @@ func get_active_tags() -> int:
 	for ability_id in _active_ability_ids:
 		mask |= _ability_tags.get(ability_id, 0)
 	return mask
+
+
+## Wie viele aktive Fähigkeiten diese Verschmelzung ersetzen würde (für den Platz: zwei werden
+## eine).
+func count_abilities_replaced_by(fusion: AbilityUpgradeOption) -> int:
+	var count := 0
+	for required_id in fusion.fusion_requires_ids:
+		var required_option: AbilityUpgradeOption = _options_by_id.get(required_id)
+		if required_option == null:
+			continue
+		var granted_ability_id := required_option.effect.get_granted_ability_id()
+		if (
+			granted_ability_id != AbilityUpgradeEffect.NO_ABILITY
+			and is_ability_active(granted_ability_id as DungeonAbility.Id)
+		):
+			count += 1
+	return count
 
 
 ## Wie viele legendäre Upgrades gewählt wurden (Verschmelzungen zählen nicht).

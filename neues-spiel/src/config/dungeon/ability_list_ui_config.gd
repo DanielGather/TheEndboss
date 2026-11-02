@@ -14,6 +14,8 @@ extends Resource
 @export var flame_cloak: AbilityDisplay
 ## Aussehen und Beschreibung des Meteorschauers.
 @export var meteor_shower: AbilityDisplay
+## Der Feuersturm.
+@export var firestorm: AbilityDisplay
 
 @export_group("Werte")
 ## Abklingzeit im Infokasten; Platzhalter `{seconds}` (Sekunden, mit Komma).
@@ -62,6 +64,8 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 			return firewave
 		DungeonAbility.Id.FLAME_CLOAK:
 			return flame_cloak
+		DungeonAbility.Id.FIRESTORM:
+			return firestorm
 		_:
 			return meteor_shower
 
@@ -134,6 +138,7 @@ func validate() -> Array[String]:
 		"firewave": firewave,
 		"flame_cloak": flame_cloak,
 		"meteor_shower": meteor_shower,
+		"firestorm": firestorm,
 	}
 	for display_name in displays:
 		var display := displays[display_name]

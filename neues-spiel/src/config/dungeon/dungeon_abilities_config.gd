@@ -17,6 +17,8 @@ extends Resource
 @export var flame_cloak: FlameCloakConfig
 ## Der freischaltbare Meteorschauer.
 @export var meteor_shower: MeteorShowerConfig
+## Der Feuersturm, die Verschmelzung aus Feuerwelle und Flammenmantel.
+@export var firestorm: FirestormConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -31,6 +33,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.FIREWAVE: firewave.traits.tags,
 		DungeonAbility.Id.FLAME_CLOAK: flame_cloak.traits.tags,
 		DungeonAbility.Id.METEOR_SHOWER: meteor_shower.traits.tags,
+		DungeonAbility.Id.FIRESTORM: firestorm.traits.tags,
 	}
 
 
@@ -62,6 +65,10 @@ func validate() -> Array[String]:
 		problems.append("meteor_shower fehlt.")
 	else:
 		_append_prefixed(problems, "meteor_shower", meteor_shower.validate())
+	if firestorm == null:
+		problems.append("firestorm fehlt.")
+	else:
+		_append_prefixed(problems, "firestorm", firestorm.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

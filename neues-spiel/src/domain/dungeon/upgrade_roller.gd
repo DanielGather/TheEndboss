@@ -100,7 +100,10 @@ static func _fits_into_active_abilities(
 		return true
 	if state.is_ability_active(granted_ability_id as DungeonAbility.Id):
 		return true
-	return state.get_active_ability_count() < config.max_active_abilities
+	var active_count := state.get_active_ability_count()
+	if option.is_fusion():
+		active_count -= state.count_abilities_replaced_by(option)
+	return active_count < config.max_active_abilities
 
 
 static func _is_rarity_allowed(

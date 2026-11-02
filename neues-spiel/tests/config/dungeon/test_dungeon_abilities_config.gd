@@ -106,6 +106,7 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"filler_exp",
 		"spark_souls",
 		"phoenix_ash",
+		"firestorm",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

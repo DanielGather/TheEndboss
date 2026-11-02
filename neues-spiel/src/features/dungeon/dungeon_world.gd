@@ -155,7 +155,8 @@ func _ready() -> void:
 		_config.upgrade_limits,
 		%Firewave as FirewaveView,
 		%FlameCloak as FlameCloakView,
-		%MeteorShower as MeteorShowerView
+		%MeteorShower as MeteorShowerView,
+		%Firestorm as FirestormView
 	)
 	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
@@ -261,7 +262,7 @@ func choose_upgrade(option_id: String) -> void:
 	if instant.healed > 0.0:
 		_show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
-	_unlocked.unlock(_run_bonuses.unlocked_abilities)
+	_unlocked.sync(_run_bonuses.unlocked_abilities)
 	_level_up_overlay.hide_choices()
 	_set_paused(false)
 	_refresh_ability_list()
@@ -621,6 +622,10 @@ func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_poin
 ## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.
 func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
 	_apply_hits(_unlocked.advance(delta_ms, enemies, _make_ability_frame()))
+	for enemy_id in _unlocked.pulls:
+		var pulled_enemy := _horde.get_enemy(int(enemy_id))
+		if pulled_enemy != null:
+			pulled_enemy.position += _unlocked.pulls[enemy_id]
 
 
 ## Was die freigeschalteten Fähigkeiten in diesem Bild von der Welt brauchen.
@@ -656,10 +661,10 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 		var amount := hit.amount
 		if enemy != null:
 			amount *= CloakVulnerability.get_damage_factor(
-				_run_bonuses.cloak_vulnerability_percent,
+				_unlocked.vulnerability_percent,
 				enemy.position,
 				_player.position,
-				_unlocked.cloak_radius_px
+				_unlocked.vulnerability_radius_px
 			)
 		if enemy != null and _horde.apply_damage(enemy.id, amount):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)

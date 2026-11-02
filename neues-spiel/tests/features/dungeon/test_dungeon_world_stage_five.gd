@@ -57,7 +57,7 @@ func test_enemies_in_the_cloak_take_more_damage_from_everything_at_stage_five() 
 	inside.hp = 1000000.0
 	outside.hp = 1000000.0
 	world.run_frame(FRAME_S)
-	var cloak_radius := world._unlocked.cloak_radius_px
+	var cloak_radius := world._unlocked.vulnerability_radius_px
 	assert_gt(cloak_radius, 0.0)
 	var hit := AbilityHit.create(str(outside.id), 100.0)
 	var hit_inside := AbilityHit.create(str(inside.id), 100.0)

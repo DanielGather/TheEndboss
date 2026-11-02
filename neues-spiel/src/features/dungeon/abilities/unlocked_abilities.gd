@@ -1,22 +1,31 @@
 class_name UnlockedAbilities
 extends RefCounted
-## Die freigeschalteten Fähigkeiten eines Dungeon-Laufs: Feuerwelle, Flammenmantel und
-## Meteorschauer mit ihrem Takt und ihren Ansichten (`updateUnlockedAbilities` in TheIdle). Aus der
-## Welt herausgelöst, damit sie Platz für weitere Fähigkeiten behält. Die Welt gibt je Bild den
-## Stand der Figur und der Upgrades (`AbilityFrame`) und wendet die gelieferten Treffer an; die
-## Klasse selbst kennt weder Welt noch Spielstand. Zustand eines Laufs.
+## Die freigeschalteten Fähigkeiten eines Dungeon-Laufs: Feuerwelle, Flammenmantel, Meteorschauer
+## und der Feuersturm, die Verschmelzung der ersten beiden, mit ihrem Takt und ihren Ansichten
+## (`updateUnlockedAbilities` in TheIdle). Aus der Welt herausgelöst, damit sie Platz für weitere
+## Fähigkeiten behält. Die Welt gibt je Bild den Stand der Figur und der Upgrades (`AbilityFrame`)
+## und wendet die gelieferten Treffer an; die Klasse selbst kennt weder Welt noch Spielstand.
+## Zustand eines Laufs.
 
-## Radius des Flammenmantels in diesem Bild, 0 ohne Mantel (für die Anfälligkeit der Gegner darin).
-var cloak_radius_px: float = 0.0
+## Radius der Fläche, in der Gegner mehr Schaden nehmen (Stufe 5 des Flammenmantels, Feuersturm),
+## 0 ohne eine solche Fläche. Die Mitte ist die Figur.
+var vulnerability_radius_px: float = 0.0
+## Wie viel Prozent mehr Schaden Gegner in dieser Fläche von allem nehmen.
+var vulnerability_percent: float = 0.0
+## Wie weit der Feuersturm Gegner in diesem Bild zur Figur zieht (Gegner-ID → Verschiebung). Die
+## Welt wendet es an.
+var pulls: Dictionary[String, Vector2] = {}
 
 var _abilities: DungeonAbilitiesConfig
 var _limits: UpgradeLimits
 var _firewave: AreaPulseAbility = null
 var _flame_cloak: AreaPulseAbility = null
 var _meteor_shower: MeteorShowerAbility = null
+var _firestorm: FirestormAbility = null
 var _firewave_view: FirewaveView
 var _flame_cloak_view: FlameCloakView
 var _meteor_shower_view: MeteorShowerView
+var _firestorm_view: FirestormView
 
 
 static func create(
@@ -24,7 +33,8 @@ static func create(
 	limits: UpgradeLimits,
 	firewave_view: FirewaveView,
 	flame_cloak_view: FlameCloakView,
-	meteor_shower_view: MeteorShowerView
+	meteor_shower_view: MeteorShowerView,
+	firestorm_view: FirestormView
 ) -> UnlockedAbilities:
 	var unlocked := UnlockedAbilities.new()
 	unlocked._abilities = abilities
@@ -32,17 +42,30 @@ static func create(
 	unlocked._firewave_view = firewave_view
 	unlocked._flame_cloak_view = flame_cloak_view
 	unlocked._meteor_shower_view = meteor_shower_view
+	unlocked._firestorm_view = firestorm_view
 	return unlocked
 
 
-## Legt die Fähigkeiten an, die gewählte Upgrades freischalten (`unlockAbility`), jede einmal.
-func unlock(unlocked_ids: Array[DungeonAbility.Id]) -> void:
+## Stellt die Fähigkeiten auf diesen Stand: Neue werden angelegt (`unlockAbility`), jede einmal;
+## eine, die nicht mehr dabei ist (von einer Verschmelzung ersetzt), verschwindet samt ihrer
+## Ansicht.
+func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 	if unlocked_ids.has(DungeonAbility.Id.FIREWAVE) and _firewave == null:
 		_firewave = AreaPulseAbility.new()
 	if unlocked_ids.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak == null:
 		_flame_cloak = AreaPulseAbility.new()
 	if unlocked_ids.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower == null:
 		_meteor_shower = MeteorShowerAbility.new()
+	if unlocked_ids.has(DungeonAbility.Id.FIRESTORM) and _firestorm == null:
+		_firestorm = FirestormAbility.new()
+	if not unlocked_ids.has(DungeonAbility.Id.FIREWAVE):
+		_firewave = null
+	if not unlocked_ids.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak != null:
+		_flame_cloak = null
+		_flame_cloak_view.visible = false
+	if not unlocked_ids.has(DungeonAbility.Id.FIRESTORM) and _firestorm != null:
+		_firestorm = null
+		_firestorm_view.hide_storm()
 
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
@@ -54,6 +77,8 @@ func is_unlocked(ability_id: DungeonAbility.Id) -> bool:
 			return _flame_cloak != null
 		DungeonAbility.Id.METEOR_SHOWER:
 			return _meteor_shower != null
+		DungeonAbility.Id.FIRESTORM:
+			return _firestorm != null
 	return ability_id == DungeonAbility.BASE_ABILITY
 
 
@@ -64,6 +89,9 @@ func advance(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
+	vulnerability_radius_px = 0.0
+	vulnerability_percent = 0.0
+	pulls = {}
 	_firewave_view.advance(delta_ms)
 	if _firewave != null:
 		hits.append_array(_advance_firewave(delta_ms, enemies, frame))
@@ -71,6 +99,8 @@ func advance(
 		hits.append_array(_advance_flame_cloak(delta_ms, enemies, frame))
 	if _meteor_shower != null:
 		hits.append_array(_advance_meteor_shower(delta_ms, enemies, frame))
+	if _firestorm != null:
+		hits.append_array(_advance_firestorm(delta_ms, enemies, frame))
 	return hits
 
 
@@ -89,6 +119,10 @@ func build_infos(frame: AbilityFrame) -> Array[AbilityInfo]:
 			AbilityInfo.from_meteor_shower(
 				_compute_meteor_shower(frame), _meteor_shower.get_cooldown()
 			)
+		)
+	if _firestorm != null:
+		infos.append(
+			AbilityInfo.from_firestorm(_compute_firestorm(frame), _firestorm.get_cooldown())
 		)
 	return infos
 
@@ -144,13 +178,15 @@ func _advance_meteor_shower(
 
 
 ## Der Flammenmantel: passive Aura, tickt unabhängig vom Feuerball; ihr Radius wächst mit
-## "größerer Radius" (`FlameCloakStats` mit den Effekten, die für ihn gelten).
+## "größerer Radius" (`FlameCloakStats` mit den Effekten, die für ihn gelten). Auf Stufe 5 nehmen
+## Gegner darin mehr Schaden.
 func _advance_flame_cloak(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
 	var stats := _compute_flame_cloak(frame)
 	_flame_cloak_view.show_aura(frame.player_position, stats.radius_px)
-	cloak_radius_px = stats.radius_px
+	vulnerability_radius_px = stats.radius_px
+	vulnerability_percent = frame.run_bonuses.cloak_vulnerability_percent
 	var pulse := _flame_cloak.advance(
 		delta_ms,
 		stats.tick_interval_ms,
@@ -165,6 +201,25 @@ func _advance_flame_cloak(
 	var hits: Array[AbilityHit] = []
 	if pulse != null:
 		hits.append_array(pulse.hits)
+	return hits
+
+
+## Der Feuersturm: Wirbel und Puls. Die Gegner im Wirbel sind anfälliger, die vom Puls getroffenen
+## werden beim Zurückziehen gesaugt (`pulls`).
+func _advance_firestorm(
+	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
+) -> Array[AbilityHit]:
+	var stats := _compute_firestorm(frame)
+	var step := _firestorm.advance(delta_ms, frame.player_position, stats, enemies, frame.rng)
+	_firestorm_view.show_storm(
+		frame.player_position, stats.radius_px, step.scale, delta_ms, step.reached_peak
+	)
+	vulnerability_radius_px = stats.radius_px * step.scale
+	vulnerability_percent = stats.vulnerability_percent
+	pulls = step.pulls
+	var hits: Array[AbilityHit] = []
+	hits.append_array(step.tick_hits)
+	hits.append_array(step.pulse_hits)
 	return hits
 
 
@@ -193,3 +248,23 @@ func _compute_meteor_shower(frame: AbilityFrame) -> MeteorShowerStats:
 		frame.effects_for.call(DungeonAbility.Id.METEOR_SHOWER),
 		_limits
 	)
+
+
+func _compute_firestorm(frame: AbilityFrame) -> FirestormStats:
+	var config := _abilities.firestorm
+	return FirestormStats.compute(
+		config,
+		_abilities,
+		frame.character_stats,
+		_stage_effects(config.cloak_option_id),
+		_stage_effects(config.wave_option_id),
+		frame.effects_for.call(DungeonAbility.Id.FIRESTORM),
+		_limits
+	)
+
+
+## Die Effekte aller Stufen einer Option (bis zur höchsten): das Maß, an dem der Feuersturm den
+## Schaden seiner Vorgänger auf Stufe 5 misst.
+func _stage_effects(option_id: String) -> Array[AbilityUpgradeEffect]:
+	var option := _abilities.get_upgrade(option_id)
+	return option.get_effects_up_to_stack(option.max_picks_per_run)

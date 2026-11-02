@@ -5,8 +5,8 @@ extends GutTest
 # statt Texten (Regel 4); die Basis-Fähigkeit ist der Feuerball.
 
 
-func test_there_are_four_abilities() -> void:
-	assert_eq(DungeonAbility.Id.size(), 4)
+func test_there_are_five_abilities_the_fire_storm_is_the_fusion() -> void:
+	assert_eq(DungeonAbility.Id.size(), 5)
 
 
 func test_the_base_ability_is_the_fireball() -> void:
