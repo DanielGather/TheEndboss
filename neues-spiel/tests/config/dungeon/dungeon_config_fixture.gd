@@ -33,6 +33,9 @@ static func build_dungeon(dungeon_id: String = "test_dungeon") -> DungeonDef:
 		[build_wave(0.0, 30.0), build_wave(30.0, 60.0)] as Array[DungeonWaveDef]
 	)
 	dungeon.end_condition = defeat_all
+	# Die meisten Tests wollen, dass ein geschaffter Lauf einfach endet; die Frage zum Weiterspielen
+	# prüfen eigene Tests.
+	dungeon.allows_endless_continuation = false
 	return dungeon
 
 

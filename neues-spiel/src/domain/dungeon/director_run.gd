@@ -84,6 +84,11 @@ static func create_for_dungeon(
 	)
 
 
+## Ersetzt die Druckphase, die den Zuwachs der Credits bestimmt.
+func set_overtime(overtime: OvertimeConfig) -> void:
+	_overtime = overtime
+
+
 ## Das Konto jetzt.
 func get_credits() -> float:
 	return _credits

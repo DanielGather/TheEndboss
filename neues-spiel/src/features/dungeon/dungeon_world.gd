@@ -86,15 +86,15 @@ var _config: DungeonConfig = null
 var _dungeon: DungeonDef = null
 var _tier: int = 1
 var _modifiers: ActiveModifiers = null
+var _endless: EndlessContinuation = null
 var _is_overtime_announced: bool = false
 var _rng: RandomNumberGenerator = null
 ## Eigener Zufall für Elite-Würfe (aus dem Seed des Laufs abgeleitet, ohne den Hauptzufall zu
 ## verbrauchen: Die Würfe der Gegner bleiben, wie sie waren).
 var _elite_rng: RandomNumberGenerator = null
 var _run: DungeonRun = null
-var _schedule: SpawnSchedule = null
+var _spawner: RunSpawner = null
 var _enemy_scaling: RunEnemyScaling = null
-var _director: DirectorRun = null
 var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
@@ -129,6 +129,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _start_screen: DungeonStartScreen = %StartScreen
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
+@onready var _endless_offer: EndlessOfferOverlay = %EndlessOffer
 
 
 func _ready() -> void:
@@ -149,8 +150,8 @@ func _ready() -> void:
 	_letterbox_fill.color = _config.letterbox_color
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
-	_pick_initial_selection()
 	_horde = EnemyHorde.new()
+	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
 	_drops = ItemDropField.new()
@@ -386,6 +387,8 @@ func _on_cancel_pressed() -> void:
 ## Die Bildschirme melden Wünsche, die Welt führt sie aus (Call down, signal up).
 func _connect_screens() -> void:
 	_start_screen.selection_changed.connect(_on_selection_changed)
+	_endless_offer.continue_requested.connect(_on_endless_continue_requested)
+	_endless_offer.finish_requested.connect(_on_endless_finish_requested)
 	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
 	_start_screen.enter_requested.connect(start_run)
 	_start_screen.back_requested.connect(exit_requested.emit)
@@ -403,11 +406,11 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_regenerate(delta_ms)
-	_spawn_enemies(delta_ms)
+	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
 	_run.record_kills(step.deaths.size())
-	_spawn_splits(step.deaths)
+	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step.deaths)
 	if _run.is_running():
 		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
@@ -417,8 +420,39 @@ func _run_running_frame(delta_ms: float) -> void:
 		_apply_hits(_fireball.advance(delta_ms, targets, _config.world_size))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_collect_loot(delta_ms)
-		_run.check_end(_horde.get_alive_count(), boss_hook.is_killed())
+		_check_end()
 	_update_views()
+
+
+## Prüft die Endbedingung. Ist die Stufe geschafft, fragt der Lauf zuerst, ob es endlos weitergeht
+## (`EndlessContinuation`); im Endlos-Modus gilt nur noch der Tod.
+func _check_end() -> void:
+	if _endless.is_continued():
+		return
+	var alive_count := _horde.get_alive_count()
+	var is_met := _dungeon.end_condition.is_met(
+		_run.get_elapsed_seconds(), alive_count, boss_hook.is_killed()
+	)
+	if _endless.should_offer(is_met):
+		_set_paused(true)
+		_endless_offer.open()
+		return
+	_run.check_end(alive_count, boss_hook.is_killed())
+
+
+func _on_endless_continue_requested() -> void:
+	_endless.accept(_run.get_elapsed_seconds())
+	_enemy_scaling.start_overtime(_endless.get_started_at_sec())
+	_spawner.set_overtime(_enemy_scaling.get_overtime())
+	_is_overtime_announced = false
+	_endless_offer.close()
+	_set_paused(false)
+
+
+func _on_endless_finish_requested() -> void:
+	_endless.decline()
+	_endless_offer.close()
+	_set_paused(false)
 
 
 ## Die Figur ist tot (`updateDeathSequence`): Sie spielt ihren Tod; Gegner und Feuerbälle laufen
@@ -486,83 +520,6 @@ func _regenerate(delta_ms: float) -> void:
 	_vitals.regenerate(_hp_regen, delta_ms, _config.hp_regen_enabled)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-
-
-## Der Wellenplan (feste Wellen) und der Director (Pool) entscheiden, wer kommt; jeder Neue
-## erscheint an einem Punkt am Rand. Feste Wellen kosten keine Credits, zählen aber zur Obergrenze.
-func _spawn_enemies(delta_ms: float) -> void:
-	if _dungeon.uses_scripted_waves():
-		var to_spawn := _schedule.advance(
-			_run.get_elapsed_seconds(), delta_ms, _horde.count_alive_by_id(), _get_max_total_alive()
-		)
-		var elite_chance := EliteRoll.get_chance(
-			_enemy_scaling.get_elite(),
-			_tier,
-			_run.get_elapsed_seconds() / RunEnemyScaling.SECONDS_PER_MINUTE,
-			_modifiers.get_director_multiplier(ModifierEffect.DirectorKey.ELITE_CHANCE)
-		)
-		for enemy_id in to_spawn:
-			var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
-			_spawn_enemy(enemy_id, spawn_point, EliteRoll.roll_is_elite(elite_chance, _elite_rng))
-	if _director != null and not boss_hook.is_director_paused():
-		_spawn_director_packs(delta_ms)
-
-
-## Die Obergrenze gleichzeitig lebender Gegner mit dem Faktor der Modifikatoren.
-func _get_max_total_alive() -> int:
-	var factor := _modifiers.get_director_multiplier(
-		ModifierEffect.DirectorKey.MAX_TOTAL_ALIVE_ENEMIES
-	)
-	return maxi(1, roundi(_config.max_total_alive_enemies * factor))
-
-
-func _spawn_director_packs(delta_ms: float) -> void:
-	var spawn_plan := _director.advance(
-		_run.get_elapsed_seconds(),
-		delta_ms,
-		_horde.count_alive_by_id(),
-		_horde.get_alive_count(),
-		_get_max_total_alive(),
-		_rng
-	)
-	var director_config := _enemy_scaling.get_director()
-	for group in spawn_plan.groups:
-		var positions := EdgeSpawn.pick_pack(
-			group.side,
-			group.along_roll,
-			group.count,
-			_config.world_size,
-			_config.spawn_margin_px,
-			director_config.pack_spread_px,
-			_rng
-		)
-		for member_index in positions.size():
-			_spawn_enemy(group.enemy_id, positions[member_index], member_index < group.elite_count)
-
-
-## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe.
-func _spawn_enemy(enemy_id: String, spawn_point: Vector2, is_elite: bool) -> void:
-	var prepared := PreparedEnemy.build(
-		_enemy_scaling, _content, _tier, enemy_id, is_elite, _run.get_elapsed_seconds(), _elite_rng
-	)
-	_horde.spawn(prepared.enemy_def, spawn_point, _rng, prepared.elite)
-
-
-## Die Kopien, die Tode abgespalten haben (Affix "Teilend"): normale Gegner mit weniger Leben und
-## kleiner, solange die Obergrenze aller Gegner es zulässt.
-func _spawn_splits(deaths: Array[EnemyDeath]) -> void:
-	for death in deaths:
-		for split in death.splits:
-			if _horde.get_alive_count() >= _get_max_total_alive():
-				return
-			var child := _horde.spawn(
-				_enemy_scaling.scale(split.enemy_id, _run.get_elapsed_seconds()),
-				split.position,
-				_rng
-			)
-			child.hp = split.hp
-			child.size_scale = split.size_scale
-			child.has_entered_world = split.has_entered_world
 
 
 ## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.
@@ -806,15 +763,17 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_dungeon = dungeon
 	_tier = tier
 	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
-	_schedule = SpawnSchedule.create(_dungeon.scripted_waves)
 	_modifiers = ActiveModifiers.create(_content.find_modifiers(_dungeon.get_modifier_ids(tier)))
 	_enemy_scaling = RunEnemyScaling.create(
 		_content.create_resolver(), _dungeon, _content.enemies, tier, _modifiers
 	)
-	_director = DirectorRun.create_for_dungeon(_dungeon, tier, _content, _enemy_scaling, _modifiers)
 	_current_wave = _run.get_wave_number()
 	_is_overtime_announced = false
 	boss_hook = BossHook.create(_dungeon.boss)
+	_endless = EndlessContinuation.create(_dungeon)
+	_spawner = RunSpawner.create(
+		_horde, _rng, _elite_rng, _content, _dungeon, tier, _enemy_scaling, _modifiers, boss_hook
+	)
 	if _vitals != null:
 		_refresh_stats()
 
@@ -875,7 +834,8 @@ func _finish() -> void:
 		_get_progress(), _dungeon, _config
 	)
 	var is_cleared := _dungeon.is_run_cleared(
-		result.ending == DungeonRun.Ending.COMPLETED, result.elapsed_seconds
+		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
+		result.elapsed_seconds
 	)
 	var progress_outcome := GameState.record_dungeon_result(_dungeon, _tier, is_cleared)
 	_log_booking_failure(progress_outcome, "Fortschritt")

@@ -51,6 +51,14 @@ func get_overtime() -> OvertimeConfig:
 	return _overtime
 
 
+## Der Lauf geht in den Endlos-Modus: Die Druckphase beginnt ab `start_at_sec` (die Laufzeit in
+## diesem Moment). Danach wachsen Leben und Schaden neuer Gegner nach den Kurven der Druckphase.
+func start_overtime(start_at_sec: float) -> void:
+	_overtime = _overtime.duplicate_deep() as OvertimeConfig
+	_overtime.enabled = true
+	_overtime.start_at_sec = start_at_sec
+
+
 ## Die Modifikatoren dieses Laufs (nur lesen).
 func get_modifiers() -> ActiveModifiers:
 	return _modifiers

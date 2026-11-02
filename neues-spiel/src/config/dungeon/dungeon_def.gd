@@ -46,6 +46,9 @@ enum SpawnMode {
 ## Wann der Lauf endet (z. B. alle besiegen nach der letzten Welle). "Alle besiegen" passt nur zu
 ## `SCRIPTED`: Der Director spawnt dauerhaft weiter.
 @export var end_condition: DungeonEndCondition
+## Darf der Spieler nach einer geschafften Stufe "Endlos weiterspielen"? Dann wird es ab diesem
+## Moment immer schwieriger (Druckphase), bis die Figur fällt; die Stufe zählt als geschafft.
+@export var allows_endless_continuation: bool = true
 ## Nur für Endlos-Dungeons (Endbedingung `PlayerDeathEndCondition`): Ab dieser Laufzeit in Sekunden
 ## gilt die Stufe als geschafft, auch wenn der Lauf später mit dem Tod endet (größer als 0).
 ## Beispiel: 300 (PRD_Dungeon_Skalierung 10, `endlessClearAtSec`).

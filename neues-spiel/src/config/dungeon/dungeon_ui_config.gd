@@ -136,6 +136,19 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 ## Die Stärke jedes Upgrades ("+5 % Schaden"), aus dem Effekt der Option.
 @export var strength_texts: UpgradeStrengthTexts
 
+@export_group("Endlos")
+## Überschrift der Frage am Ende einer geschafften Stufe.
+@export var endless_offer_title: String = "Geschafft!"
+## Text der Frage.
+@export_multiline var endless_offer_text: String = (
+	"Du hast die Stufe geschafft. Spiele endlos weiter: Es wird mit jeder Minute schwieriger, bis du"
+	+ " fällst. Die Stufe zählt als geschafft."
+)
+## Knopf: endlos weiterspielen.
+@export var endless_continue_button: String = "Endlos weiterspielen"
+## Knopf: den Lauf beenden.
+@export var endless_finish_button: String = "Beenden"
+
 @export_group("Ergebnis")
 ## Dungeon und Stufe im Ergebnis; Platzhalter `{dungeon}` und `{tier}`.
 @export var result_tier_format: String = "{dungeon} · Stufe {tier}"
@@ -264,6 +277,10 @@ func validate() -> Array[String]:
 		"tier_failed_text": PackedStringArray(),
 		"tier_unlocked_result_format": PackedStringArray(["tier"]),
 		"next_tier_button": PackedStringArray(),
+		"endless_offer_title": PackedStringArray(),
+		"endless_offer_text": PackedStringArray(),
+		"endless_continue_button": PackedStringArray(),
+		"endless_finish_button": PackedStringArray(),
 		"modifiers_heading": PackedStringArray(),
 		"modifier_entry_format": PackedStringArray(["label", "description"]),
 		"modifiers_card_format": PackedStringArray(["labels"]),

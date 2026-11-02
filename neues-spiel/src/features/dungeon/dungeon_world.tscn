@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_start_screen.tscn" id="18_start"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_result_screen.tscn" id="19_result"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/ability_list_bar.tscn" id="20_abilities"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -106,6 +107,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="ResultScreen" parent="ScreenLayer" instance=ExtResource("19_result")]
+unique_name_in_owner = true
+
+[node name="EndlessOffer" parent="ScreenLayer" instance=ExtResource("21_endless")]
 unique_name_in_owner = true
 
 [node name="PauseLayer" type="CanvasLayer" parent="."]
