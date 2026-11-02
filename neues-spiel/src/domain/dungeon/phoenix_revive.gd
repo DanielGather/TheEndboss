@@ -1,0 +1,42 @@
+class_name PhoenixRevive
+extends RefCounted
+## Die Wiederbelebung durch Phönixasche (PRD Fähigkeiten-Upgrades 8.1): ob sie greift und was sie
+## bewirkt. Reine Entscheidung (Regel 5); die Welt führt sie aus (Leben, Unverwundbarkeit,
+## Explosion, Zeitlupe). Greift höchstens einmal je Lauf.
+
+## Der Effekt, der wiederbelebt hat.
+var effect: PhoenixAshEffect
+## Die Explosion trifft jeden Gegner in dieser Entfernung von der Figur.
+var explosion_radius_px: float
+## Schaden der Explosion.
+var explosion_damage: float
+
+
+## Greift Phönixasche jetzt? Wenn das Upgrade gewählt ist, noch nicht verbraucht und die Figur tot.
+## Gibt dann die Wiederbelebung zurück und merkt den Effekt als verbraucht, sonst `null`.
+## `start_ability_damage` ist der effektive Schaden der Start-Fähigkeit pro Treffer.
+static func try_revive(
+	run_effects: AbilityEffectTally,
+	upgrades: RunUpgradeState,
+	vitals: PlayerVitals,
+	start_ability_damage: float
+) -> PhoenixRevive:
+	var effect := run_effects.phoenix_ash
+	if effect == null or upgrades.is_effect_consumed(effect) or vitals.is_alive():
+		return null
+	upgrades.consume_effect(effect)
+	vitals.revive(effect.revive_hp_ratio)
+	vitals.grant_invulnerability(effect.invulnerable_sec * 1000.0)
+	var revive := PhoenixRevive.new()
+	revive.effect = effect
+	revive.explosion_radius_px = effect.explosion_radius_px
+	revive.explosion_damage = start_ability_damage * effect.explosion_damage_ratio
+	return revive
+
+
+## Die Treffer der Explosion: jeder Gegner im Kreis um die Figur, ohne Krit.
+func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
+		hits.append(AbilityHit.create(target_id, explosion_damage))
+	return hits

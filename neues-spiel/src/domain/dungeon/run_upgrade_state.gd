@@ -17,6 +17,7 @@ var _ability_tags: Dictionary[DungeonAbility.Id, int] = {}
 var _options_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 var _legendary_pick_count: int = 0
 var _replaced_ids: Dictionary[String, bool] = {}
+var _consumed_effects: Array[AbilityUpgradeEffect] = []
 
 
 ## Gibt dem Stand die Optionen und die Tags der Fähigkeiten (ohne beides geht ein Stand nur ohne
@@ -79,6 +80,17 @@ func get_stacks(option_id: String) -> int:
 ## Hat eine Verschmelzung diese Option ersetzt? Sie wird dann nicht mehr angeboten.
 func is_replaced(option_id: String) -> bool:
 	return _replaced_ids.has(option_id)
+
+
+## Merkt einen verbrauchten Effekt (Phönixasche): Das Upgrade bleibt gewählt, wirkt aber nicht mehr.
+func consume_effect(effect: AbilityUpgradeEffect) -> void:
+	if not _consumed_effects.has(effect):
+		_consumed_effects.append(effect)
+
+
+## Ist dieser Effekt verbraucht?
+func is_effect_consumed(effect: AbilityUpgradeEffect) -> bool:
+	return _consumed_effects.has(effect)
 
 
 ## Ist die Fähigkeit aktiv?

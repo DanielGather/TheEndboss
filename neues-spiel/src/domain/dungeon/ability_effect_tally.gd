@@ -60,6 +60,8 @@ var spark_souls_params: SparkSoulsParams = null
 var sparks_per_orb: int = 0
 ## Wie viele weitere Gegner ein Funke durchschlägt.
 var spark_pierce: int = 0
+## Phönixasche, wenn gewählt, sonst `null`.
+var phoenix_ash: PhoenixAshEffect = null
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.

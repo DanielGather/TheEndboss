@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Eine describe_*-Funktion je Effektart; mehr als 20 sind hier gewollt (ein Text-Katalog).
 class_name UpgradeStrengthTexts
 extends Resource
 ## Die Stärke eines Upgrades als Text für das Level-up-Overlay ("+5 % Schaden", "+2 Feuerbälle"),
@@ -33,6 +35,9 @@ extends Resource
 @export var regen_bonus_format: String = "+{amount} Leben/s"
 ## Funkenseelen; Platzhalter `{count}` (Funken je Orb) und `{pierce}` (durchschlagene Gegner).
 @export var spark_souls_format: String = "{count} Funken je EXP-Orb, durchschlagen {pierce} Gegner"
+## Phönixasche; Platzhalter `{percent}` (Leben nach der Wiederbelebung in Prozent des Maximums).
+@export
+var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, dazu eine Explosion"
 ## Zusatz bei Regeneration mit Sofortheilung; Platzhalter `{percent}` (Anteil des fehlenden Lebens).
 @export var regen_instant_heal_suffix_format: String = " · heilt {percent} % des fehlenden Lebens"
 ## Sofortheilung (Ersatzkarte); Platzhalter `{percent}` (Anteil des fehlenden Lebens).
@@ -113,6 +118,10 @@ func describe_spark_souls(sparks_per_orb: int, pierce: int) -> String:
 	return spark_souls_format.format({"count": str(sparks_per_orb), "pierce": str(pierce)})
 
 
+func describe_phoenix_ash(revive_hp_ratio: float) -> String:
+	return phoenix_ash_format.format({"percent": format_number(revive_hp_ratio * 100.0)})
+
+
 func describe_instant_heal(missing_fraction: float) -> String:
 	return instant_heal_format.format({"percent": format_number(missing_fraction * 100.0)})
 
@@ -162,6 +171,7 @@ func validate() -> Array[String]:
 		"regen_bonus_format": PackedStringArray(["amount"]),
 		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
 		"spark_souls_format": PackedStringArray(["count", "pierce"]),
+		"phoenix_ash_format": PackedStringArray(["percent"]),
 		"instant_heal_format": PackedStringArray(["percent"]),
 		"instant_xp_format": PackedStringArray(["amount"]),
 		"cloak_vulnerability_format": PackedStringArray(["percent"]),

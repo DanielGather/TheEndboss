@@ -125,6 +125,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
 @onready var _spark_view: SparkView = %Sparks
+@onready var _phoenix_view: PhoenixView = %Phoenix
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
@@ -411,6 +412,8 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_overtime()
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
+	_vitals.tick(delta_ms)
+	_phoenix_view.advance(delta_ms)
 	_regenerate(delta_ms)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
@@ -568,11 +571,30 @@ func _regenerate(delta_ms: float) -> void:
 func _damage_player(amount: float) -> void:
 	if amount <= 0.0:
 		return
+	if _vitals.is_invulnerable():
+		return
 	_vitals.take_damage(amount)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
-	if not _vitals.is_alive() and _run.report_death():
+	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():
 		_player.play_death()
+
+
+## Phönixasche fängt den ersten Tod ab: Leben, Unverwundbarkeit, Explosion und Zeitlupe. Gibt
+## zurück, ob die Figur wiederbelebt wurde.
+func _revive_with_phoenix_ash() -> bool:
+	var revive := PhoenixRevive.try_revive(
+		_run_bonuses,
+		_run.get_leveling().get_upgrades(),
+		_vitals,
+		_compute_fireball_stats().damage_per_hit
+	)
+	if revive == null:
+		return false
+	_phoenix_view.play(_player.position, revive.effect)
+	_apply_hits(revive.create_hits(_player.position, _horde.get_targets()))
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	return true
 
 
 ## Der Feuerball (`AbilityController.update`): zielt auf den nächsten Gegner, startet die Cast-
@@ -853,11 +875,15 @@ func _refresh_upgrade_bar() -> void:
 	var upgrades := _run.get_leveling().get_upgrades()
 	var stacks := upgrades.get_pick_counts()
 	var shown_options: Array[AbilityUpgradeOption] = []
+	var consumed_ids: Array[String] = []
 	for option_id in stacks:
 		var option := _content.abilities.get_upgrade(option_id)
-		if option != null and not upgrades.is_replaced(option_id):
-			shown_options.append(option)
-	_upgrade_bar.show_upgrades(shown_options, stacks)
+		if option == null or upgrades.is_replaced(option_id):
+			continue
+		shown_options.append(option)
+		if upgrades.is_effect_consumed(option.effect):
+			consumed_ids.append(option_id)
+	_upgrade_bar.show_upgrades(shown_options, stacks, consumed_ids)
 
 
 ## Die freigeschalteten Fähigkeiten in der Reihenfolge der Freischaltung, jede mit ihren aktuellen
@@ -877,6 +903,12 @@ func _update_player_view() -> void:
 	)
 	_player_health_bar.position = _player.position
 	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
+	var is_flickering_out := _vitals.is_flickering_out(
+		player_combat_config.invulnerability_flicker_period_ms
+	)
+	_player.set_figure_alpha(
+		player_combat_config.invulnerability_flicker_alpha if is_flickering_out else 1.0
+	)
 
 
 func _set_debug_visible(should_show: bool) -> void:

@@ -30,6 +30,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"filler_heal": "Heilt 50 % des fehlenden Lebens",
 	"filler_exp": "+50 EXP",
 	"spark_souls": "1 Funken je EXP-Orb, durchschlagen 0 Gegner",
+	"phoenix_ash": "Einmal wiederbeleben mit 50 % Leben, dazu eine Explosion",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

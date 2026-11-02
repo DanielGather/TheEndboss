@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://dxeuu7af1vhp2" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
 [ext_resource type="Resource" path="res://src/config/dungeon/spark_souls_params.tres" id="x_sparkparams"]
 [ext_resource type="Script" path="res://src/config/dungeon/regen_bonus_effect.gd" id="x_regen"]
@@ -356,10 +357,23 @@ later_stack_effects = Array[ExtResource("x_base")]([SubResource("S2"), SubResour
 rarity = 1
 max_picks_per_run = 3
 
+[sub_resource type="Resource" id="P1"]
+script = ExtResource("x_phoenix")
+
+[sub_resource type="Resource" id="P2"]
+script = ExtResource("6_qdvuu")
+id = "phoenix_ash"
+label = "Phönixasche"
+description = "Fällt dein Leben auf 0, stirbst du einmal nicht: Eine Explosion schleudert die Gegner zurück, du kehrst mit der Hälfte deines Lebens zurück und bist kurz unverwundbar."
+scope = 1
+effect = SubResource("P1")
+rarity = 2
+max_picks_per_run = 1
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
 firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2")])

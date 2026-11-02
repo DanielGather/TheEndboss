@@ -90,6 +90,12 @@ func apply_lifesteal(damage_dealt: float, lifesteal: float) -> void:
 	heal(damage_dealt * lifesteal, SOURCE_LIFESTEAL)
 
 
+## Belebt eine tote Figur wieder (Phönixasche): Das Leben ist `hp_ratio` des Maximums. Keine
+## Heilung im Sinne von `heal`: Heilungsreduktion gilt dafür nicht.
+func revive(hp_ratio: float) -> void:
+	hp = max_hp * clampf(hp_ratio, 0.0, 1.0)
+
+
 ## Macht die Figur für `duration_ms` Millisekunden unverwundbar. Ein Fenster, das noch länger
 ## läuft, wird nie verkürzt (ein Blink während der Kontakt-Unverwundbarkeit).
 func grant_invulnerability(duration_ms: float) -> void:
