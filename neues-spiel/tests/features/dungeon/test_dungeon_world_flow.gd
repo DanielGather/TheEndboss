@@ -1,13 +1,9 @@
 extends DungeonWorldTestCase
 
 # Neu (die Referenz hat keine Tests zu DungeonScreen.tsx): der Ablauf bereit → läuft → Ende.
-# Bereit zeigt den Start-Bildschirm über der stillen Welt; "Dungeon betreten" beginnt den Lauf mit
-# HUD; ein Neustart beginnt sofort; das Ende zeigt den Ergebnis-Bildschirm (Sieg: alle Wellen
-# besiegt; Niederlage: Tod nach der Wartezeit), dessen Knöpfe "Wiederholen" und "Zurück" melden.
-
-
-func _start_screen_of(world: DungeonWorld) -> DungeonStartScreen:
-	return world.get_node("%StartScreen") as DungeonStartScreen
+# Bereit ist die stille Welt ohne HUD; `start_run` beginnt den Lauf mit HUD; ein Neustart
+# beginnt sofort; das Ende zeigt den Ergebnis-Bildschirm (Sieg: alle Wellen besiegt; Niederlage:
+# Tod nach der Wartezeit), dessen Knöpfe "Wiederholen" und "Zurück" melden.
 
 
 func _result_screen_of(world: DungeonWorld) -> DungeonResultScreen:
@@ -18,14 +14,12 @@ func _hud_of(world: DungeonWorld) -> DungeonHud:
 	return world.get_node("%Hud") as DungeonHud
 
 
-func test_a_new_world_is_ready_with_the_start_screen_and_without_hud() -> void:
+func test_a_new_world_is_ready_without_hud() -> void:
 	var world := build_world(true, false)
 
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.READY)
-	assert_true(_start_screen_of(world).visible)
 	assert_false(_hud_of(world).visible)
 	assert_false(_result_screen_of(world).visible)
-	assert_eq((_start_screen_of(world).get_node("%AbilityNameLabel") as Label).text, "Feuerball")
 
 
 func test_while_ready_nothing_happens() -> void:
@@ -38,32 +32,30 @@ func test_while_ready_nothing_happens() -> void:
 	assert_eq(world.get_player().position, config.player_start)
 
 
-func test_enter_starts_the_run_with_the_hud() -> void:
+func test_starting_the_run_shows_the_hud() -> void:
 	var world := build_world(true, false)
 	watch_signals(world)
 
-	(_start_screen_of(world).get_node("%EnterButton") as Button).pressed.emit()
+	world.start_run()
 
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
-	assert_false(_start_screen_of(world).visible)
 	assert_true(_hud_of(world).visible)
 	assert_signal_emit_count(world, "run_started", 1)
 	play_frames(world, 10)
 	assert_gt(world.get_run().get_elapsed_seconds(), 0.0)
 
 
-func test_back_and_escape_on_the_start_screen_close() -> void:
+func test_escape_on_a_world_that_has_not_started_closes_it() -> void:
 	var world := build_world(true, false)
 	watch_signals(world)
 
-	(_start_screen_of(world).get_node("%BackButton") as Button).pressed.emit()
 	world._unhandled_input(escape())
 
-	assert_signal_emit_count(world, "exit_requested", 2)
+	assert_signal_emit_count(world, "exit_requested", 1)
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.READY)
 
 
-func test_a_restart_begins_at_once_without_the_start_screen() -> void:
+func test_a_restart_begins_at_once() -> void:
 	var world := DungeonWorldScene.instantiate() as DungeonWorld
 	world.content_override = build_content()
 	world.rng_override = seeded(4)
@@ -73,7 +65,6 @@ func test_a_restart_begins_at_once_without_the_start_screen() -> void:
 	world.set_process(false)
 
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
-	assert_false(_start_screen_of(world).visible)
 	assert_true(_hud_of(world).visible)
 
 

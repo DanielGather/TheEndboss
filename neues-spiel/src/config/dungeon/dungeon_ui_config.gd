@@ -1,46 +1,22 @@
 class_name DungeonUiConfig
 extends Resource
-## Texte und Maße der Oberfläche des Dungeons (`DungeonStartScreen.tsx`, `DungeonHud.tsx`,
+## Texte und Maße der Oberfläche des Dungeons (`DungeonHud.tsx`,
 ## `LevelUpOverlay.tsx` und `DungeonResultScreen.tsx` in TheIdle). Die Referenz schreibt die Texte
 ## fest in die Komponenten, hier stehen alle an einer Stelle (Regel 8). Die Vorlagen haben benannte
 ## Platzhalter in geschweiften Klammern (`{hp}`); `validate()` prüft, dass jeder da ist. Die Tasten
 ## stehen nie im Text: `InputActionText` setzt sie aus der InputMap ein (Regel 3).
 
 @export_group("Start")
-## Überschrift des Start-Bildschirms. Referenz: "Dungeon".
-@export var start_title: String = "Dungeon"
-## Einleitung; Platzhalter `{move}` (die Tasten zum Bewegen) und `{pause}` (die Taste der Pause).
-## Gegenüber der Referenz ("WASD zum Bewegen - deine Fähigkeit feuert automatisch auf den jeweils
-## nächsten Gegner") nennt sie die Tasten aus der InputMap und die Pause.
-@export_multiline var start_intro_format: String = (
-	"Überlebe Wellen von Gegnern, die von allen Seiten angreifen. Bewegen: {move}. Dein Feuerball"
-	+ " zielt von selbst und feuert automatisch auf den jeweils nächsten Gegner. Sammle EXP-Orbs,"
-	+ " um im Lauf aufzusteigen und deine Fähigkeit zu verbessern. Pause: {pause}."
-)
-## Überschrift über der Fähigkeit, mit der der Lauf beginnt.
-@export var start_ability_heading: String = "Deine Fähigkeit"
 ## Knopf: den Lauf beginnen. Referenz: "Dungeon betreten".
 @export var enter_button: String = "Dungeon betreten"
-## Knopf: zurück zur Hauptszene (neu; die Referenz zeigt den Start-Bildschirm als Seite).
-@export var start_back_button: String = "Zurück"
 
 @export_group("Auswahl")
-## Überschrift über der Liste der Dungeons (PRD_Dungeon_Skalierung 14.1).
-@export var dungeon_heading: String = "Dungeon wählen"
 ## Höchste geschaffte Stufe auf der Karte; Platzhalter `{tier}`.
 @export var highest_tier_format: String = "Höchste Stufe: {tier}"
 ## Auf der Karte, solange keine Stufe geschafft ist.
 @export var no_progress_text: String = "Noch keine Stufe geschafft"
 ## Hinweis auf einem gesperrten Dungeon; Platzhalter `{dungeon}` (Name) und `{tier}`.
 @export var locked_format: String = "Gesperrt – freischalten: {dungeon} Stufe {tier}"
-## Beschriftung der Stufenwahl.
-@export var tier_label: String = "Stufe"
-## Knopf: eine Stufe niedriger.
-@export var tier_minus_button: String = "-"
-## Knopf: eine Stufe höher.
-@export var tier_plus_button: String = "+"
-## Hinweis unter der Stufenwahl; Platzhalter `{tier}` (die höchste wählbare Stufe).
-@export var tier_unlocked_format: String = "Wählbar bis Stufe {tier}"
 
 @export_group("Dungeon-Fenster")
 ## Überschrift des Dungeon-Fensters in der Hauptszene.
@@ -97,8 +73,6 @@ extends Resource
 var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebenspunkte: {ehp}"
 
 @export_group("Modifikatoren")
-## Überschrift über den Modifikatoren auf dem Start-Bildschirm.
-@export var modifiers_heading: String = "Modifikatoren"
 ## Eine Zeile eines Modifikators; Platzhalter `{label}` und `{description}`.
 @export var modifier_entry_format: String = "{label}: {description}"
 ## Die Modifikatoren auf der Karte eines Dungeons; Platzhalter `{labels}` (durch Komma getrennt).
@@ -276,19 +250,10 @@ func get_kind_color(kind: UpgradeKind.Kind) -> Color:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var templates: Dictionary[String, PackedStringArray] = {
-		"start_title": PackedStringArray(),
-		"start_intro_format": PackedStringArray(["move", "pause"]),
-		"start_ability_heading": PackedStringArray(),
 		"enter_button": PackedStringArray(),
-		"start_back_button": PackedStringArray(),
-		"dungeon_heading": PackedStringArray(),
 		"highest_tier_format": PackedStringArray(["tier"]),
 		"no_progress_text": PackedStringArray(),
 		"locked_format": PackedStringArray(["dungeon", "tier"]),
-		"tier_label": PackedStringArray(),
-		"tier_minus_button": PackedStringArray(),
-		"tier_plus_button": PackedStringArray(),
-		"tier_unlocked_format": PackedStringArray(["tier"]),
 		"panel_title": PackedStringArray(),
 		"panel_intro": PackedStringArray(),
 		"panel_not_loaded_text": PackedStringArray(),
@@ -312,7 +277,6 @@ func validate() -> Array[String]:
 		"endless_offer_text": PackedStringArray(),
 		"endless_continue_button": PackedStringArray(),
 		"endless_finish_button": PackedStringArray(),
-		"modifiers_heading": PackedStringArray(),
 		"modifier_entry_format": PackedStringArray(["label", "description"]),
 		"modifiers_card_format": PackedStringArray(["labels"]),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),

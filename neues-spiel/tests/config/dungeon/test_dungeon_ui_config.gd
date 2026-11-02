@@ -27,7 +27,6 @@ func test_all_dungeon_ui_config_files_are_valid() -> void:
 func test_the_real_config_has_the_texts_of_the_reference_project() -> void:
 	var config := _config()
 
-	assert_eq(config.start_title, "Dungeon")
 	assert_eq(config.enter_button, "Dungeon betreten")
 	assert_eq(config.hp_format.format({"hp": "87", "max_hp": "100"}), "HP: 87 / 100")
 	assert_eq(
@@ -46,15 +45,6 @@ func test_the_real_config_has_the_texts_of_the_reference_project() -> void:
 		config.loot_entry_format.format({"quantity": "3", "name": "Kupfererz"}), "3× Kupfererz"
 	)
 	assert_eq(config.back_button, "Zurück")
-
-
-func test_the_start_text_says_that_the_fireball_aims_by_itself_and_names_the_keys() -> void:
-	var intro := _config().start_intro_format.format({"move": "WASD", "pause": "Esc"})
-
-	assert_string_contains(intro, "Bewegen: WASD")
-	assert_string_contains(intro, "Pause: Esc")
-	assert_string_contains(intro, "zielt von selbst")
-	assert_string_contains(intro, "automatisch auf den jeweils nächsten Gegner")
 
 
 func test_the_real_config_has_the_new_texts_of_the_godot_version() -> void:
@@ -96,7 +86,7 @@ func test_a_template_without_its_placeholder_is_rejected() -> void:
 
 
 func test_an_empty_text_is_rejected() -> void:
-	for property_name: String in ["start_title", "enter_button", "retry_button", "no_loot_text"]:
+	for property_name: String in ["panel_title", "enter_button", "retry_button", "no_loot_text"]:
 		var config := DungeonUiConfig.new()
 		config.strength_texts = UpgradeStrengthTexts.new()
 		config.set(property_name, "")

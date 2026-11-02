@@ -40,6 +40,8 @@ static var default_changelog_source: ChangelogSource = null
 @export var placeholder_scene: PackedScene
 ## Der Text des Knopfes unten rechts, der die Patchnotes öffnet.
 @export var patch_notes_ui_config: PatchNotesUiConfig
+## Beschriftung des Knopfes unten links, der das Spiel schließt.
+@export var quit_button_text: String = "Beenden"
 ## Größe des Fensters nach dem Zurückschalten aus dem Vollbild.
 @export var display_config: DisplayConfig
 ## Schaltet zwischen Vollbild und Fenster um (F11, Alt+Enter). null = der Adapter für das echte
@@ -63,11 +65,12 @@ var _version_to_remember_after_ok: String = ""
 @onready var _game_layout: Control = %GameLayout
 @onready var _navigation: VBoxContainer = %Navigation
 @onready var _panel_host: VBoxContainer = %PanelHost
-@onready var _side_column: VBoxContainer = %SideColumn
+@onready var _side_column: ScrollContainer = %SideColumn
 @onready var _load_failure_dialog: LoadFailureDialog = %LoadFailureDialog
 @onready var _version_label: Label = %VersionLabel
 @onready var _patch_notes_dialog: PatchNotesDialog = %PatchNotesDialog
 @onready var _patch_notes_button: Button = %PatchNotesButton
+@onready var _quit_button: Button = %QuitButton
 
 
 func _ready() -> void:
@@ -77,6 +80,8 @@ func _ready() -> void:
 	_version_label.gui_input.connect(_on_version_label_gui_input)
 	_patch_notes_button.text = patch_notes_ui_config.open_button
 	_patch_notes_button.pressed.connect(_show_all_patch_notes)
+	_quit_button.text = quit_button_text
+	_quit_button.pressed.connect(_on_quit_chosen)
 	_setup_patch_notes()
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
@@ -268,5 +273,6 @@ func _show_all_patch_notes() -> void:
 	_patch_notes_dialog.show_all(_changelog.get_entries())
 
 
+## Beendet das Spiel. Gespeichert ist schon: Jede Aktion schreibt den Stand sofort (`SaveService`).
 func _on_quit_chosen() -> void:
 	get_tree().quit()

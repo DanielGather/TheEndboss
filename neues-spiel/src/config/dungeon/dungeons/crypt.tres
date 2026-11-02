@@ -1,23 +1,21 @@
-[gd_resource type="Resource" script_class="DungeonDef" format=3]
+[gd_resource type="Resource" script_class="DungeonDef" format=3 uid="uid://dci0wm50luhwf"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/dungeon_wave_def.gd" id="1_wave"]
-[ext_resource type="Script" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="2_entry"]
-[ext_resource type="Script" path="res://src/config/dungeon/dungeon_def.gd" id="3_dungeon"]
-[ext_resource type="Script" path="res://src/config/dungeon/survival_timer_end_condition.gd" id="4_timer"]
-[ext_resource type="Script" path="res://src/config/dungeon/enemy_pool_entry.gd" id="5_pool"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="6_linear"]
-[ext_resource type="Script" path="res://src/config/dungeon/overrides/enemy_scaling_override.gd" id="10_sov"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/enemy_scaling_config.gd" id="11_cfg"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/stat_scaling.gd" id="12_stat"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/no_scaling_curve.gd" id="13_none"]
+[ext_resource type="Script" uid="uid://dfjit6ad703ii" path="res://src/config/dungeon/dungeon_wave_def.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://chwi0bo7toyr3" path="res://src/config/dungeon/wave_spawn_entry_def.gd" id="2_entry"]
+[ext_resource type="Script" uid="uid://dplf6oe1b1gpq" path="res://src/config/dungeon/overrides/dungeon_enemy_override.gd" id="2_lwu3p"]
+[ext_resource type="Script" uid="uid://dhbmo23llnx4y" path="res://src/config/dungeon/dungeon_def.gd" id="3_dungeon"]
+[ext_resource type="Script" uid="uid://b1nkj305wg231" path="res://src/config/dungeon/survival_timer_end_condition.gd" id="4_timer"]
+[ext_resource type="Script" uid="uid://d3wj7pgnh0p85" path="res://src/config/dungeon/enemy_pool_entry.gd" id="5_pool"]
+[ext_resource type="Script" uid="uid://cs8lkru6x06n3" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="6_linear"]
+[ext_resource type="Script" uid="uid://clnlsqncqlj76" path="res://src/config/dungeon/overrides/enemy_scaling_override.gd" id="10_sov"]
+[ext_resource type="Script" uid="uid://bun02j7fstske" path="res://src/config/dungeon/scaling/enemy_scaling_config.gd" id="11_cfg"]
+[ext_resource type="Script" uid="uid://dd33mbhukjadu" path="res://src/config/dungeon/scaling/stat_scaling.gd" id="12_stat"]
+[ext_resource type="Script" uid="uid://bw3uwi0xx7p7m" path="res://src/config/dungeon/overrides/tier_override_def.gd" id="12_uuk5h"]
+[ext_resource type="Script" uid="uid://quewb01fthq0" path="res://src/config/dungeon/scaling/no_scaling_curve.gd" id="13_none"]
 
 [sub_resource type="Resource" id="end_timer"]
 script = ExtResource("4_timer")
 duration_sec = 300.0
-
-[sub_resource type="Resource" id="mage_weight_curve"]
-script = ExtResource("6_linear")
-per_step = 0.3
 
 [sub_resource type="Resource" id="pool_skeleton"]
 script = ExtResource("5_pool")
@@ -34,13 +32,34 @@ pack_max = 2
 available_from_sec = 30.0
 max_alive = 8
 
+[sub_resource type="Resource" id="mage_weight_curve"]
+script = ExtResource("6_linear")
+per_step = 0.3
+
 [sub_resource type="Resource" id="pool_mage"]
 script = ExtResource("5_pool")
 enemy_id = "cultist_mage"
-weight = 1.0
 weight_per_minute = SubResource("mage_weight_curve")
 available_from_sec = 90.0
 max_alive = 3
+
+[sub_resource type="Resource" id="no_time_scaling_curve"]
+script = ExtResource("13_none")
+
+[sub_resource type="Resource" id="no_time_scaling"]
+script = ExtResource("12_stat")
+per_minute = SubResource("no_time_scaling_curve")
+
+[sub_resource type="Resource" id="crypt_scaling_values"]
+script = ExtResource("11_cfg")
+hp = SubResource("no_time_scaling")
+damage = SubResource("no_time_scaling")
+move_speed = SubResource("no_time_scaling")
+
+[sub_resource type="Resource" id="crypt_scaling"]
+script = ExtResource("10_sov")
+values = SubResource("crypt_scaling_values")
+overridden_fields = PackedStringArray("hp.per_minute", "damage.per_minute", "move_speed.per_minute")
 
 [sub_resource type="Resource" id="e1_skel"]
 script = ExtResource("2_entry")
@@ -50,7 +69,6 @@ interval_ms = 200.0
 
 [sub_resource type="Resource" id="event_1"]
 script = ExtResource("1_wave")
-start_at_sec = 0.0
 end_at_sec = 30.0
 spawns = Array[ExtResource("2_entry")]([SubResource("e1_skel")])
 
@@ -130,25 +148,6 @@ end_at_sec = 300.0
 label = "Letzte Welle!"
 spawns = Array[ExtResource("2_entry")]([SubResource("e6_skel"), SubResource("e6_mage")])
 
-[sub_resource type="Resource" id="no_time_scaling_curve"]
-script = ExtResource("13_none")
-
-[sub_resource type="Resource" id="no_time_scaling"]
-script = ExtResource("12_stat")
-per_minute = SubResource("no_time_scaling_curve")
-
-[sub_resource type="Resource" id="crypt_scaling_values"]
-script = ExtResource("11_cfg")
-hp = SubResource("no_time_scaling")
-damage = SubResource("no_time_scaling")
-move_speed = SubResource("no_time_scaling")
-
-[sub_resource type="Resource" id="crypt_scaling"]
-script = ExtResource("10_sov")
-overridden_fields = PackedStringArray("hp.per_minute", "damage.per_minute", "move_speed.per_minute")
-values = SubResource("crypt_scaling_values")
-
-
 [resource]
 script = ExtResource("3_dungeon")
 id = "crypt"
@@ -158,4 +157,5 @@ spawn_mode = 2
 end_condition = SubResource("end_timer")
 enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_skeleton"), SubResource("pool_archer"), SubResource("pool_mage")])
 scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2"), SubResource("event_3"), SubResource("event_4"), SubResource("event_5"), SubResource("event_6")])
+modifiers = PackedStringArray()
 scaling = SubResource("crypt_scaling")

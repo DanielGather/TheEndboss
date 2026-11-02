@@ -17,7 +17,6 @@
 [ext_resource type="Resource" path="res://src/config/item_icon_config.tres" id="15_icons"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_hud.tscn" id="16_hud"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="17_pause"]
-[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_start_screen.tscn" id="18_start"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dungeon_result_screen.tscn" id="19_result"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/ability_list_bar.tscn" id="20_abilities"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
@@ -99,9 +98,6 @@ unique_name_in_owner = true
 
 [node name="ScreenLayer" type="CanvasLayer" parent="."]
 layer = 2
-
-[node name="StartScreen" parent="ScreenLayer" instance=ExtResource("18_start")]
-unique_name_in_owner = true
 
 [node name="LevelUpOverlay" parent="ScreenLayer" instance=ExtResource("9_level_up")]
 unique_name_in_owner = true

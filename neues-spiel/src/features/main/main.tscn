@@ -6,11 +6,11 @@
 [ext_resource type="PackedScene" uid="uid://m28ogvs68ade" path="res://src/features/loot/loot_panel.tscn" id="4_loot"]
 [ext_resource type="PackedScene" uid="uid://bcg7jlmv1d3l2" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
 [ext_resource type="PackedScene" uid="uid://bwp212abc4wlv" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
-[ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
 [ext_resource type="Resource" uid="uid://c4vmm38bvkno1" path="res://src/config/display_config.tres" id="7_display"]
 [ext_resource type="PackedScene" uid="uid://dk0apjo3qpiih" path="res://src/features/main/total_level_label.tscn" id="8_level"]
 [ext_resource type="PackedScene" path="res://src/ui/patch_notes_dialog.tscn" id="9_patch_notes"]
 [ext_resource type="Resource" path="res://src/config/patch_notes_ui_config.tres" id="10_patch_notes_config"]
+[ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
 
 [node name="Main" type="Control" unique_id=483833685]
 texture_filter = 2
@@ -23,8 +23,8 @@ grow_vertical = 2
 script = ExtResource("1_script")
 registry = ExtResource("2_registry")
 placeholder_scene = ExtResource("3_placeholder")
-display_config = ExtResource("7_display")
 patch_notes_ui_config = ExtResource("10_patch_notes_config")
+display_config = ExtResource("7_display")
 
 [node name="GameLayout" type="MarginContainer" parent="." unique_id=235165034]
 unique_name_in_owner = true
@@ -55,9 +55,9 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
+tooltip_text = "Patchnotes anzeigen"
 mouse_filter = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Patchnotes anzeigen"
 theme_type_variation = &"DimLabel"
 
 [node name="Body" type="HBoxContainer" parent="GameLayout/Frame" unique_id=553281245]
@@ -80,28 +80,38 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SideColumn" type="VBoxContainer" parent="GameLayout/Frame/Body" unique_id=1271141116]
+[node name="SideColumn" type="ScrollContainer" parent="GameLayout/Frame/Body" unique_id=1271141116]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="LootPanel" parent="GameLayout/Frame/Body/SideColumn" unique_id=1368440317 instance=ExtResource("4_loot")]
-layout_mode = 2
-
-[node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn" unique_id=309503856 instance=ExtResource("5_debug")]
-layout_mode = 2
-
-[node name="DebugBalancingPanel" parent="GameLayout/Frame/Body/SideColumn" instance=ExtResource("11_balancing")]
-layout_mode = 2
-
-[node name="Footer" type="HBoxContainer" parent="GameLayout/Frame"]
-layout_mode = 2
-
-[node name="FooterSpacer" type="Control" parent="GameLayout/Frame/Footer"]
+[node name="SideContent" type="VBoxContainer" parent="GameLayout/Frame/Body/SideColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PatchNotesButton" type="Button" parent="GameLayout/Frame/Footer"]
+[node name="LootPanel" parent="GameLayout/Frame/Body/SideColumn/SideContent" unique_id=1368440317 instance=ExtResource("4_loot")]
+layout_mode = 2
+
+[node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn/SideContent" unique_id=309503856 instance=ExtResource("5_debug")]
+layout_mode = 2
+
+[node name="DebugBalancingPanel" parent="GameLayout/Frame/Body/SideColumn/SideContent" unique_id=1323923256 instance=ExtResource("11_balancing")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="GameLayout/Frame" unique_id=1176199502]
+layout_mode = 2
+
+[node name="QuitButton" type="Button" parent="GameLayout/Frame/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="FooterSpacer" type="Control" parent="GameLayout/Frame/Footer" unique_id=2059341293]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PatchNotesButton" type="Button" parent="GameLayout/Frame/Footer" unique_id=1564324827]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
@@ -110,6 +120,6 @@ theme_type_variation = &"SecondaryButton"
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="PatchNotesDialog" parent="." instance=ExtResource("9_patch_notes")]
+[node name="PatchNotesDialog" parent="." unique_id=843176567 instance=ExtResource("9_patch_notes")]
 unique_name_in_owner = true
 layout_mode = 1

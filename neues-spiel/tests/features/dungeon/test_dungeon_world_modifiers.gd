@@ -1,13 +1,8 @@
 extends DungeonWorldTestCase
 
 # Neu (PRD_Dungeon_Skalierung 8.4, 9, 14.1 bis 14.3 und Akzeptanzkriterien 18 und 19): Modifikatoren
-# des Dungeons gelten im Lauf (Figur, Gegner, Gegnergrenze) und stehen auf Karte und
-# Start-Bildschirm;
-# die Druckphase und eine feste Welle zeigen ihren Hinweis im HUD.
-
-
-func _start_screen_of(world: DungeonWorld) -> DungeonStartScreen:
-	return world.get_node("%StartScreen") as DungeonStartScreen
+# des Dungeons gelten im Lauf (Figur, Gegner, Gegnergrenze); die Anzeige vor dem Lauf steht in
+# test_dungeon_panel.gd; die Druckphase und eine feste Welle zeigen ihren Hinweis im HUD.
 
 
 func _hud_of(world: DungeonWorld) -> DungeonHud:
@@ -35,31 +30,16 @@ func test_without_a_modifier_the_player_has_the_full_hp() -> void:
 	assert_eq(world.get_player_vitals().max_hp, final_stats().max_hp.total)
 
 
-func test_the_start_screen_lists_the_modifiers_with_their_description() -> void:
-	dungeon.modifiers = PackedStringArray(["swarm", "fragile"])
-	var world := build_world(true, false)
-
-	var label := _start_screen_of(world).get_node("%ModifiersLabel") as Label
-
-	assert_true(label.visible)
-	assert_string_contains(label.text, "Modifikatoren")
-	assert_string_contains(label.text, "Schwarm: Mehr Gegner pro Sekunde")
-	assert_string_contains(label.text, "Zerbrechlich: Deine Figur hat 20 % weniger")
-
-
-func test_the_start_screen_hides_the_line_without_modifiers() -> void:
-	var world := build_world(true, false)
-
-	assert_false((_start_screen_of(world).get_node("%ModifiersLabel") as Label).visible)
-
-
-func test_the_card_of_the_dungeon_names_its_modifiers() -> void:
-	dungeon.modifiers = PackedStringArray(["swarm"])
-	var world := build_world(true, false)
-
-	var card_text := _start_screen_of(world).get_dungeon_cards()[0].text
-
-	assert_string_contains(card_text, "Modifikatoren: Schwarm")
+func _build_restarted_world(tier: int) -> DungeonWorld:
+	DungeonWorld.restart_dungeon_id = dungeon.id
+	DungeonWorld.restart_tier = tier
+	var world := DungeonWorldScene.instantiate() as DungeonWorld
+	world.content_override = build_content()
+	world.opened_as_restart = true
+	world.rng_override = seeded(4)
+	add_child_autofree(world)
+	world.set_process(false)
+	return world
 
 
 func test_a_tier_modifier_is_active_only_on_that_tier() -> void:
@@ -68,15 +48,16 @@ func test_a_tier_modifier_is_active_only_on_that_tier() -> void:
 	dungeon.tier_overrides = [tier_override] as Array[TierOverrideDef]
 	GameState.record_dungeon_result(dungeon, 1, true)
 	without_waves()
-	var world := build_world(true, false)
-	assert_false((_start_screen_of(world).get_node("%ModifiersLabel") as Label).visible)
 
-	_start_screen_of(world).selection_changed.emit(dungeon, 2)
+	var world_on_tier_two := _build_restarted_world(2)
+	var world_on_tier_one := _build_restarted_world(1)
 
-	assert_true((_start_screen_of(world).get_node("%ModifiersLabel") as Label).visible)
-	assert_almost_eq(world.get_player_vitals().max_hp, final_stats().max_hp.total * 0.8, 0.001)
-	_start_screen_of(world).selection_changed.emit(dungeon, 1)
-	assert_eq(world.get_player_vitals().max_hp, final_stats().max_hp.total, "Stufe 1 ohne")
+	assert_almost_eq(
+		world_on_tier_two.get_player_vitals().max_hp, final_stats().max_hp.total * 0.8, 0.001
+	)
+	assert_eq(
+		world_on_tier_one.get_player_vitals().max_hp, final_stats().max_hp.total, "Stufe 1 ohne"
+	)
 
 
 func test_the_overtime_shows_its_banner_once_when_it_starts() -> void:

@@ -63,7 +63,6 @@ func test_entering_opens_the_world_and_the_run_starts_at_once() -> void:
 	assert_false(_game_layout(main).visible)
 	assert_true(world.opened_as_restart)
 	assert_eq(world.get_run().get_phase(), DungeonRun.Phase.RUNNING)
-	assert_false((world.get_node("%StartScreen") as DungeonStartScreen).visible)
 
 
 func test_leaving_the_world_shows_the_dungeon_panel_again() -> void:

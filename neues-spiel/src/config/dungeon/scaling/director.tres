@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="DirectorConfig" format=3]
+[gd_resource type="Resource" script_class="DirectorConfig" format=3 uid="uid://72b0ciohca00"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="lin"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/director_config.gd" id="dir"]
+[ext_resource type="Script" uid="uid://c2866xt61te3p" path="res://src/config/dungeon/scaling/director_config.gd" id="dir"]
+[ext_resource type="Script" uid="uid://cs8lkru6x06n3" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="lin"]
+
+[sub_resource type="Resource" id="c_min"]
+script = ExtResource("lin")
+per_step = 0.35
 
 [sub_resource type="Resource" id="c_tier"]
 script = ExtResource("lin")
 per_step = 0.03
 max_multiplier = 2.5
-
-[sub_resource type="Resource" id="c_min"]
-script = ExtResource("lin")
-per_step = 0.35
 
 [resource]
 script = ExtResource("dir")

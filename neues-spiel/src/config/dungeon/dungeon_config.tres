@@ -5,10 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://da7vsq35rljic" path="res://assets/exp_orb/glowing-green-experience-orb-icon-8e5f.png" id="3_witxk"]
 [ext_resource type="Script" uid="uid://b76hn65rww2qd" path="res://src/config/dungeon/item_drop_loot_config.gd" id="4_avi2l"]
 [ext_resource type="Script" uid="uid://cxj42jg3f8m2v" path="res://src/config/dungeon/dungeon_config.gd" id="5_s6lt6"]
-[ext_resource type="Script" path="res://src/config/dungeon/upgrade_limits.gd" id="9_limits"]
-
-[sub_resource type="Resource" id="Resource_limits"]
-script = ExtResource("9_limits")
+[ext_resource type="Script" uid="uid://d3tmdnvjufqkt" path="res://src/config/dungeon/upgrade_limits.gd" id="9_limits"]
 
 [sub_resource type="Resource" id="Resource_avi2l"]
 script = ExtResource("2_witxk")
@@ -25,10 +22,13 @@ script = ExtResource("2_witxk")
 script = ExtResource("4_avi2l")
 motion = SubResource("Resource_s6lt6")
 
+[sub_resource type="Resource" id="Resource_limits"]
+script = ExtResource("9_limits")
+
 [resource]
 script = ExtResource("5_s6lt6")
 max_total_alive_enemies = 5000
+upgrade_limits = SubResource("Resource_limits")
 xp_per_level = Array[int]([10, 15, 22, 32, 45, 60, 80, 105, 135, 170, 210, 260, 320, 400, 500, 650, 850, 1100, 1500, 2000])
 exp_orb = SubResource("Resource_oddne")
 item_drop = SubResource("Resource_e36te")
-upgrade_limits = SubResource("Resource_limits")

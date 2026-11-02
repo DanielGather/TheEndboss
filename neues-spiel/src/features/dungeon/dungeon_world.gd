@@ -10,10 +10,10 @@ extends FullscreenFeature
 ## `EnemyHorde`, `FireballAutoCast`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt
 ## liest die Eingabe, ruft sie in der Reihenfolge der Referenz (`update`) und zeigt das Ergebnis.
 ##
-## Der Ablauf (Phase 8c): bereit → läuft → Ende. "Bereit" zeigt den Start-Bildschirm
-## (`DungeonStartScreen`) über der stillen Welt; "Dungeon betreten" beginnt den Lauf (`start_run`),
-## "Zurück" und Esc schließen. Öffnet die Hauptszene die Welt als Neustart ("Wiederholen",
-## `opened_as_restart`), beginnt der Lauf sofort. Im Lauf zeigt das HUD (`DungeonHud`) Leben, Level,
+## Der Ablauf: bereit → läuft → Ende. Dungeon und Stufe wählt das Dungeon-Fenster der Hauptszene
+## (`DungeonPanel`) vor; es öffnet die Welt mit `opened_as_restart`, und der Lauf beginnt sofort
+## (`start_run`), ebenso nach "Wiederholen" und "Nächste Stufe". Esc schließt eine Welt, die noch
+## nicht läuft. Im Lauf zeigt das HUD (`DungeonHud`) Leben, Level,
 ## EXP, Zeit, Welle, Kills und Gegner. Esc pausiert mit dem Pausenmenü des Boss-Kampfs
 ## (`PauseMenu`): "Weiterspielen" setzt fort, "Aufgeben" beendet den Lauf sofort wie mit dem Tod.
 ## Das Ende ist ein Sieg, wenn die Endbedingung erfüllt ist (alle Wellen besiegt), sonst eine
@@ -127,7 +127,6 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
-@onready var _start_screen: DungeonStartScreen = %StartScreen
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
 @onready var _endless_offer: EndlessOfferOverlay = %EndlessOffer
 
@@ -169,12 +168,8 @@ func _ready() -> void:
 	fit_camera_to(get_viewport().get_visible_rect().size)
 	_update_player_view()
 	_hud.visible = false
-	_start_screen.show_ability(_content.abilities.fireball)
-	_refresh_start_screen()
 	if opened_as_restart:
 		start_run()
-	else:
-		_start_screen.open()
 
 
 func _process(delta: float) -> void:
@@ -216,12 +211,11 @@ func run_frame(raw_delta_s: float) -> void:
 		_finish()
 
 
-## Beginnt den Lauf ("Dungeon betreten", `startRun` der Referenz): Der Start-Bildschirm geht, das
-## HUD kommt, die Dev-Start-EXP (nur im Debug-Build) zählt. Nur einmal.
+## Beginnt den Lauf (`startRun` der Referenz): Das HUD kommt, die Dev-Start-EXP (nur im
+## Debug-Build) zählt. Nur einmal.
 func start_run() -> void:
 	if not _run.start():
 		return
-	_start_screen.close()
 	_hud.visible = true
 	_hud.show_tier(_dungeon.display_name, _tier)
 	_hud.show_hp(_vitals.hp, _vitals.max_hp)
@@ -386,12 +380,9 @@ func _on_cancel_pressed() -> void:
 
 ## Die Bildschirme melden Wünsche, die Welt führt sie aus (Call down, signal up).
 func _connect_screens() -> void:
-	_start_screen.selection_changed.connect(_on_selection_changed)
 	_endless_offer.continue_requested.connect(_on_endless_continue_requested)
 	_endless_offer.finish_requested.connect(_on_endless_finish_requested)
 	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
-	_start_screen.enter_requested.connect(start_run)
-	_start_screen.back_requested.connect(exit_requested.emit)
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.next_tier_requested.connect(_on_next_tier_requested)
 	_result_screen.back_requested.connect(exit_requested.emit)
@@ -782,37 +773,6 @@ func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
 	if GameState.save_data == null:
 		return {}
 	return GameState.save_data.dungeon_progress
-
-
-## Zeigt Dungeons, Stufenwahl und Bewertung des Start-Bildschirms für die jetzige Auswahl.
-func _refresh_start_screen() -> void:
-	var progress := _get_progress()
-	var choices := DungeonSelection.build_choices(_content, progress)
-	_start_screen.show_dungeons(choices, _dungeon)
-	_start_screen.show_modifiers(_modifiers.modifiers)
-	var highest := DungeonProgress.get_highest_unlocked_tier(progress, _dungeon, _config)
-	_start_screen.show_tier_range(_dungeon.min_tier, maxi(highest, _dungeon.min_tier), _tier)
-	var game_content := GameState.game_content
-	_start_screen.show_assessment(
-		TierAssessment.assess(
-			_content,
-			_dungeon,
-			_tier,
-			GameState.get_final_stats(),
-			CharacterStats.compute_final_stats([], {}, game_content),
-			game_content.character_config
-		)
-	)
-
-
-func _on_selection_changed(dungeon: DungeonDef, tier: int) -> void:
-	if _run.get_phase() != DungeonRun.Phase.READY:
-		return
-	var wanted_tier := tier
-	if dungeon != _dungeon:
-		wanted_tier = DungeonProgress.get_entry(_get_progress(), dungeon).last_selected_tier
-	_select(dungeon, DungeonSelection.clamp_tier(_config, _get_progress(), dungeon, wanted_tier))
-	_refresh_start_screen()
 
 
 func _on_next_tier_requested() -> void:
