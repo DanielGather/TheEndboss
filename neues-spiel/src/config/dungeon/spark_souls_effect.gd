@@ -1,7 +1,7 @@
 class_name SparkSoulsEffect
 extends AbilityUpgradeEffect
-## Eine Stufe von "Funkenseelen" (PRD Fähigkeiten-Upgrades 7.1): Wie viele Funken ein Orb
-## schießt und wie viele Gegner sie durchschlagen. Die Stufen stehen als Effekte der Option (Stufe 1 in
+## Eine Stufe von "Funkenseelen" (PRD Fähigkeiten-Upgrades 7.1): Wie viele Funken ein Orb schießt
+## und wie viele Gegner sie durchschlagen. Die Stufen stehen als Effekte der Option (Stufe 1 in
 ## `effect`, die weiteren in `later_stack_effects`); die gemeinsamen Werte in `params`. Die höchste
 ## gewählte Stufe gilt, die Werte ersetzen die der vorigen.
 
