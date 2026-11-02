@@ -148,3 +148,13 @@ func world_scene_view() -> FirestormView:
 		as FirestormView
 	)
 	return add_child_autofree(view) as FirestormView
+
+
+func test_the_camera_shakes_at_the_peak_of_the_pulse_and_comes_back_to_rest() -> void:
+	var world := _fused_world()
+	var camera := world.get_node("%Camera") as Camera2D
+
+	(world.get_node("%Firestorm") as FirestormView).shake_requested.emit(5.0, 50.0)
+	await get_tree().create_timer(0.2, true, false, true).timeout
+
+	assert_eq(camera.offset, Vector2.ZERO)

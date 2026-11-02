@@ -304,6 +304,24 @@ func is_paused() -> bool:
 
 
 ## Passt die ganze Welt in eine Fläche dieser Größe ein (keine Kamera-Verfolgung, PRD 4).
+## Lässt die Kamera kurz wackeln (Puls des Feuersturms): Der Versatz springt zufällig und klingt in
+## `duration_ms` Millisekunden ab. Läuft in echter Zeit, also auch in der Zeitlupe.
+func _shake_camera(strength_px: float, duration_ms: float) -> void:
+	if strength_px <= 0.0 or duration_ms <= 0.0 or not is_inside_tree():
+		return
+	var shake := create_tween().set_ignore_time_scale(true)
+	shake.tween_method(
+		func(fade: float) -> void:
+			_camera.offset = (
+				Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength_px * fade
+			),
+		1.0,
+		0.0,
+		duration_ms / 1000.0
+	)
+	shake.tween_callback(func() -> void: _camera.offset = Vector2.ZERO)
+
+
 func fit_camera_to(view_size: Vector2) -> void:
 	_camera.zoom = Vector2.ONE * ArenaGeometry.compute_fit_zoom(view_size, _config.world_size)
 
@@ -404,6 +422,7 @@ func _connect_screens() -> void:
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
+	(%Firestorm as FirestormView).shake_requested.connect(_shake_camera)
 
 
 func _run_running_frame(delta_ms: float) -> void:
