@@ -1,0 +1,75 @@
+class_name UpgradeBehaviors
+extends RefCounted
+## Die Sonderverhalten gewählter Upgrades im Lauf (`BehaviorEffect` in PRD Fähigkeiten-Upgrades
+## 4.3): Funkenseelen schießen Funken je eingesammeltem Orb, Phönixasche fängt den Tod ab. Aus der
+## Welt herausgelöst, damit sie Platz behält. Die Welt gibt den Stand des Bildes und wendet die
+## gelieferten Treffer an; die Klasse kennt weder Welt noch Spielstand. Zustand eines Laufs.
+
+var _sparks: SparkField = SparkField.new()
+var _spark_view: SparkView
+var _phoenix_view: PhoenixView
+
+
+static func create(spark_view: SparkView, phoenix_view: PhoenixView) -> UpgradeBehaviors:
+	var behaviors := UpgradeBehaviors.new()
+	behaviors._spark_view = spark_view
+	behaviors._phoenix_view = phoenix_view
+	return behaviors
+
+
+## Lässt die Optik altern (Blitz, Explosion).
+func advance_views(delta_ms: float) -> void:
+	_phoenix_view.advance(delta_ms)
+	_spark_view.advance(delta_ms)
+
+
+## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner. Der Schaden ist
+## ein Anteil des effektiven Schadens des Feuerballs (`fireball`). Gibt die Treffer dieses Bildes
+## zurück.
+func advance_sparks(
+	delta_ms: float,
+	collected_orbs: int,
+	player_position: Vector2,
+	targets: Array[TargetCandidate],
+	fireball: EffectiveAbilityStats,
+	run_bonuses: AbilityEffectTally,
+	rng: RandomNumberGenerator
+) -> Array[AbilityHit]:
+	var params := run_bonuses.spark_souls_params
+	if params == null:
+		return [] as Array[AbilityHit]
+	if collected_orbs > 0:
+		_sparks.spawn(
+			player_position,
+			collected_orbs * run_bonuses.sparks_per_orb,
+			run_bonuses.spark_pierce,
+			params,
+			targets,
+			FireballCombatStats.create(
+				fireball.damage_per_hit * params.damage_ratio,
+				fireball.crit_chance,
+				fireball.crit_damage,
+				0.0
+			),
+			rng
+		)
+		_spark_view.flash_at(player_position)
+	var hits := _sparks.advance(delta_ms, targets, params)
+	_spark_view.show_sparks(_sparks.get_sparks(), params)
+	return hits
+
+
+## Phönixasche fängt den ersten Tod ab: Leben, Unverwundbarkeit, Explosion und Zeitlupe. Gibt die
+## Wiederbelebung zurück (ihre Treffer wendet die Welt an) oder `null`, wenn nichts abgefangen
+## wurde.
+func revive_with_phoenix_ash(
+	run_bonuses: AbilityEffectTally,
+	upgrades: RunUpgradeState,
+	vitals: PlayerVitals,
+	player_position: Vector2,
+	fireball_damage: float
+) -> PhoenixRevive:
+	var revive := PhoenixRevive.try_revive(run_bonuses, upgrades, vitals, fireball_damage)
+	if revive != null:
+		_phoenix_view.play(player_position, revive.effect)
+	return revive

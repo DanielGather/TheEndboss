@@ -100,7 +100,7 @@ var _vitals: PlayerVitals = null
 var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
-var _sparks: SparkField = SparkField.new()
+var _behaviors: UpgradeBehaviors
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
@@ -124,8 +124,6 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
-@onready var _spark_view: SparkView = %Sparks
-@onready var _phoenix_view: PhoenixView = %Phoenix
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
@@ -151,6 +149,7 @@ func _ready() -> void:
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
 	_horde = EnemyHorde.new()
+	_behaviors = UpgradeBehaviors.create(%Sparks as SparkView, %Phoenix as PhoenixView)
 	_unlocked = UnlockedAbilities.create(
 		_content.abilities,
 		_config.upgrade_limits,
@@ -413,7 +412,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_vitals.tick(delta_ms)
-	_phoenix_view.advance(delta_ms)
+	_behaviors.advance_views(delta_ms)
 	_regenerate(delta_ms)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
@@ -501,32 +500,19 @@ func _collect_loot(delta_ms: float) -> int:
 
 
 ## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner; ihre Treffer
-## wirken wie die des Feuerballs. Der Schaden ist ein Anteil des effektiven Schadens des Feuerballs.
+## wirken wie die des Feuerballs.
 func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
-	var params := _run_bonuses.spark_souls_params
-	if params == null:
-		return
-	var targets := _horde.get_targets()
-	if collected_orbs > 0:
-		var fireball := _compute_fireball_stats()
-		_sparks.spawn(
+	_apply_hits(
+		_behaviors.advance_sparks(
+			delta_ms,
+			collected_orbs,
 			_player.position,
-			collected_orbs * _run_bonuses.sparks_per_orb,
-			_run_bonuses.spark_pierce,
-			params,
-			targets,
-			FireballCombatStats.create(
-				fireball.damage_per_hit * params.damage_ratio,
-				fireball.crit_chance,
-				fireball.crit_damage,
-				0.0
-			),
+			_horde.get_targets(),
+			_compute_fireball_stats(),
+			_run_bonuses,
 			_rng
 		)
-		_spark_view.flash_at(_player.position)
-	_apply_hits(_sparks.advance(delta_ms, targets, params))
-	_spark_view.show_sparks(_sparks.get_sparks(), params)
-	_spark_view.advance(delta_ms)
+	)
 
 
 func _update_wave() -> void:
@@ -580,18 +566,17 @@ func _damage_player(amount: float) -> void:
 		_player.play_death()
 
 
-## Phönixasche fängt den ersten Tod ab: Leben, Unverwundbarkeit, Explosion und Zeitlupe. Gibt
-## zurück, ob die Figur wiederbelebt wurde.
+## Phönixasche fängt den ersten Tod ab. Gibt zurück, ob die Figur wiederbelebt wurde.
 func _revive_with_phoenix_ash() -> bool:
-	var revive := PhoenixRevive.try_revive(
+	var revive := _behaviors.revive_with_phoenix_ash(
 		_run_bonuses,
 		_run.get_leveling().get_upgrades(),
 		_vitals,
+		_player.position,
 		_compute_fireball_stats().damage_per_hit
 	)
 	if revive == null:
 		return false
-	_phoenix_view.play(_player.position, revive.effect)
 	_apply_hits(revive.create_hits(_player.position, _horde.get_targets()))
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	return true
