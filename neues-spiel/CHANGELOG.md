@@ -13,6 +13,12 @@
 - Geändert: Ein neuer Charakter beginnt ohne Items (vorher lagen Eisenhut, Kupferhandschuhe und Kupferstiefel im Lager)
 - Behoben: Das Fenster war höher als der Bildschirm, sodass der Titel oben und der Patchnotes-Knopf unten abgeschnitten waren. Die rechte Spalte (Loot) scrollt jetzt selbst
 - Geändert: Level-up-Upgrades haben Grenzen: Die Abklingzeit sinkt im Lauf nicht unter 25 % und es gibt höchstens 8 zusätzliche Projektile
+- Neu: Level-up-Karten haben eine Seltenheit (Gewöhnlich, Selten, Episch, Legendär) mit eigener Farbe und Glanz. Sie zeigen die Stufe des Upgrades, fliegen kurz ein und lassen sich auch mit den Zifferntasten wählen. Pech wird ausgeglichen: Nach mehreren Level-ups ohne seltene Karte steigt die Chance darauf
+- Neu: Viele neue Upgrades mit mehreren Stufen, zum Beispiel Mehrfachschuss, Schnellzauber, Glühende Macht, Breite Flammen, Magnetismus, Feuermantel, Feuerwelle und Glutherz. Eine Leiste unten zeigt, was du in diesem Lauf gewählt hast
+- Neu: Funkenseelen (Funken, die Gegner suchen), Phönixasche (einmal wiederbeleben) und die Verschmelzung Feuersturm aus Feuermantel und Feuerwelle auf der höchsten Stufe, mit Kamerawackeln
+- Neu: Magier belegen dich mit Geisterbrand: Du wirst für kurze Zeit schlechter geheilt. Ein Kreis im Bild und die Farbe der Figur zeigen es
+- Geändert: Im Dungeon zählt Ausrüstung bei manchen Werten nur zur Hälfte (Regeneration, Tempo, Lebensraub, Abklingzeit); das Lebensraub-Heilen hat ein Limit je Sekunde. Pro Dungeon und Stufe lässt sich die Gewichtung ändern
+- Neu: An jeder Dungeon-Leiste gibt es ein „i“ mit allen Regeln, Werten, Gegnern, Elite-Affixen und der Beute. Mit Klick bleibt die Info angepinnt, im Pausenmenü ist sie auch da
 
 ## 0.1.2 – 01.11.2026
 - Neu: Patchnotes im Spiel. Nach einem Update erscheinen die Neuerungen einmal automatisch, ein Klick auf die Versionsnummer oben rechts zeigt sie jederzeit wieder

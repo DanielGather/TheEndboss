@@ -694,3 +694,19 @@ Zusammen mit Daniel besprochen (Werte wie im PRD, wo es eines gibt):
 
 - **Größe:** `EliteMultipliers.size_scale` von 1,35 auf 1,75 (PRD-Standard war 1,35). Neu `AffixEffect.get_elite_size_multiplier()`; `SplitEffect.elite_size_multiplier` (1,2) macht Teilend-Elites noch größer (1,75 x 1,2 = 2,1).
 - **Kopien:** Bleiben normale Gegner ohne Elite-Werte und Affixe (keine Kettenteilung), tragen aber den Elite-Look: `SplitSpawn.look` (`EliteInfo.create_split_look`) mit Ring und Leuchten in der Farbe des Elites, in der Größe der Kopie. Bewusst ohne Affix-Punkte.
+
+## Fähigkeiten, Upgrades und Seltenheit (PRD_Faehigkeiten_Upgrades_Seltenheit)
+
+Das bestehende Optionssystem wurde erweitert, es gibt kein zweites.
+
+- **Namen:** `AbilityUpgradeOption` und `AbilityUpgradeEffect` statt `UpgradeDef`/`StatEffect` aus dem PRD; Bezeichner und IDs englisch, Dateien unter `src/`.
+- **Gewichtung:** `DungeonStatWeights` hat ein Feld je Wert statt eines Dictionarys (Inspector-Tooltip, Tippfehler fallen auf). Neu: `StatWeightsOverride` an `DungeonDef` (Ebene 3) und `TierOverrideDef` (Ebene 5), aufgelöst in `DungeonValueResolver` (`ResolvedValues.stat_weights`, Vorsatz `stat_weights`). Das Balancing-Fenster rechnet mit der Von-Stufe.
+- **Stufen:** `max_picks_per_run` bleibt statt `max_stacks`; `later_stack_effects` trägt die Wirkung je Stufe. Tags als Bitmaske, `UpgradePoolConfig` ohne eigene Upgrade-Liste (die steht im Katalog).
+- **Kartentext:** Beschreibung statisch, die Stärke steht in einer eigenen Zeile (kein `{wert}`-Platzhalter). Icons sind Buchstaben/Symbole, keine Bilddateien.
+- **Ersatzkarten:** Nur, wenn nichts anderes ziehbar ist.
+- **Verstärkter Feuerball** wurde durch Glühende Macht ersetzt; **Meteorschauer** behält seine alten Upgrades (keine fünf Stufen).
+- **Geisterbrand:** Der Hinweis erscheint als Text über der Figur wie die Schadenszahlen.
+- **Info-Box:** Das „i“ sitzt an der `DungeonBar` (Dungeon-Fenster) statt auf einem Start-Bildschirm, der entfiel.
+- **Dev-Panel (F7):** nur im Debug-Build, meldet Wünsche, die Welt führt sie aus.
+- **Schnellere Zauber:** als Schnellzauber mit −10 % je Stufe.
+- **Auslagerungen** wegen der Zeilengrenze: `UnlockedAbilities`, `UpgradeBehaviors`, `DungeonRunBooking`, `DungeonCamera`.
