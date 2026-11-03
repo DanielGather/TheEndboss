@@ -1,0 +1,78 @@
+class_name DevUpgradePanel
+extends PanelContainer
+## Das Dev-Panel des Dungeons (PRD Fähigkeiten-Upgrades 14, F7, nur im Debug-Build): ein Upgrade
+## direkt geben, ein Level-up auslösen, nur legendäre Karten ziehen, Geisterbrand auslösen und den
+## Pity-Zähler samt Heilbudget sehen. Es entscheidet nichts: Es meldet die Wünsche, die Welt führt
+## sie aus (Call down, signal up). Texte stehen in `DungeonDevConfig`.
+
+## Der Spieler will dieses Upgrade (ohne die Ziehung, aber mit seiner Maximalstufe).
+signal give_requested(option_id: String)
+## Der Spieler will ein Level-up auslösen.
+signal level_up_requested
+## Der Spieler schaltet "Nur Legendär ziehen" um.
+signal only_legendary_toggled(is_enabled: bool)
+## Der Spieler will Geisterbrand auslösen.
+signal ghostfire_requested
+
+var _texts: DungeonDevConfig = null
+var _option_ids: Array[String] = []
+
+@onready var _title_label: Label = %TitleLabel
+@onready var _upgrade_select: OptionButton = %UpgradeSelect
+@onready var _give_button: Button = %GiveButton
+@onready var _level_up_button: Button = %LevelUpButton
+@onready var _only_legendary_check: CheckBox = %OnlyLegendaryCheck
+@onready var _ghostfire_button: Button = %GhostfireButton
+@onready var _state_label: Label = %StateLabel
+
+
+func _ready() -> void:
+	visible = false
+	_give_button.pressed.connect(_on_give_pressed)
+	_level_up_button.pressed.connect(level_up_requested.emit)
+	_only_legendary_check.toggled.connect(only_legendary_toggled.emit)
+	_ghostfire_button.pressed.connect(ghostfire_requested.emit)
+
+
+## Füllt die Auswahl mit allen Upgrades und setzt die Texte.
+func setup(texts: DungeonDevConfig, options: Array[AbilityUpgradeOption]) -> void:
+	_texts = texts
+	_title_label.text = texts.panel_title
+	_give_button.text = texts.give_button_text
+	_level_up_button.text = texts.level_up_button_text
+	_only_legendary_check.text = texts.only_legendary_text
+	_ghostfire_button.text = texts.ghostfire_button_text
+	_upgrade_select.clear()
+	_option_ids.clear()
+	for option in options:
+		_upgrade_select.add_item(option.label)
+		_option_ids.append(option.id)
+
+
+## Zeigt den Pity-Zähler und das Heilbudget.
+func show_state(pity: int, lifesteal_budget: float) -> void:
+	_state_label.text = _texts.state_format.format(
+		{"pity": str(pity), "budget": UpgradeStrengthTexts.format_number(lifesteal_budget)}
+	)
+
+
+## Wählt dieses Upgrade in der Liste aus (zum Prüfen).
+func select_option(option_id: String) -> void:
+	_upgrade_select.select(_option_ids.find(option_id))
+
+
+## Wie viele Upgrades zur Wahl stehen (zum Prüfen).
+func get_option_count() -> int:
+	return _option_ids.size()
+
+
+## Der Text der Zustandszeile (zum Prüfen).
+func get_state_text() -> String:
+	return _state_label.text
+
+
+func _on_give_pressed() -> void:
+	var selected_index := _upgrade_select.selected
+	if selected_index < 0 or selected_index >= _option_ids.size():
+		return
+	give_requested.emit(_option_ids[selected_index])

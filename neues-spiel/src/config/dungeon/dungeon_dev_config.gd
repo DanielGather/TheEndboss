@@ -20,6 +20,20 @@ extends Resource
 ## keine EXP). 0 = normales Spiel.
 @export var starting_xp: int = 0
 
+@export_group("Dev-Panel (F7)")
+## Überschrift des Dev-Panels.
+@export var panel_title: String = "Dev: Upgrades"
+## Knopf: das gewählte Upgrade geben (ohne Ziehung, mit Maximalstufe).
+@export var give_button_text: String = "Geben"
+## Knopf: ein Level-up auslösen.
+@export var level_up_button_text: String = "Level-up auslösen"
+## Schalter: nur legendäre Karten ziehen.
+@export var only_legendary_text: String = "Nur Legendär ziehen"
+## Knopf: Geisterbrand auslösen.
+@export var ghostfire_button_text: String = "Geisterbrand auslösen"
+## Zeile mit Pity-Zähler und Heilbudget; Platzhalter `{pity}` und `{budget}`.
+@export var state_format: String = "Pity: {pity} · Heilbudget: {budget}"
+
 
 ## Die abgeschalteten Fähigkeiten dieses Laufs: leer außerhalb des Debug-Builds. Gibt eine Kopie
 ## zurück.
@@ -40,4 +54,18 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if starting_xp < 0:
 		problems.append("starting_xp muss mindestens 0 sein (ist %d)." % starting_xp)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"state_format", state_format, PackedStringArray(["pity", "budget"])
+		)
+	)
+	for text_name: String in [
+		"panel_title",
+		"give_button_text",
+		"level_up_button_text",
+		"only_legendary_text",
+		"ghostfire_button_text",
+	]:
+		if str(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
 	return problems

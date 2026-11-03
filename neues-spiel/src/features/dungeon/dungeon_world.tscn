@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firestorm_view.tscn" id="33_firestorm"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="35_info_popup"]
 [ext_resource type="Script" path="res://src/features/dungeon/dungeon_camera.gd" id="36_camera"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dev_upgrade_panel.tscn" id="37_dev_panel"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
 
 [node name="DungeonWorld" type="Node2D"]
@@ -145,6 +146,9 @@ layer = 4
 [node name="AbilityList" parent="AbilityLayer" instance=ExtResource("20_abilities")]
 unique_name_in_owner = true
 visible = false
+
+[node name="DevPanel" parent="AbilityLayer" instance=ExtResource("37_dev_panel")]
+unique_name_in_owner = true
 
 [node name="UpgradeBar" parent="AbilityLayer" instance=ExtResource("30_upgrade_bar")]
 unique_name_in_owner = true

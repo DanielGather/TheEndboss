@@ -12,6 +12,8 @@ extends Control
 ## Die Szene eines Eintrags.
 @export var entry_scene: PackedScene
 
+var _shown_signature: String = ""
+
 @onready var _margin: MarginContainer = %Margin
 @onready var _row: HFlowContainer = %Row
 
@@ -29,6 +31,10 @@ func show_upgrades(
 	stacks: Dictionary[String, int],
 	consumed_ids: Array[String] = []
 ) -> void:
+	var signature := _build_signature(options, stacks, consumed_ids)
+	if signature == _shown_signature:
+		return
+	_shown_signature = signature
 	for old_entry in _row.get_children():
 		_row.remove_child(old_entry)
 		old_entry.queue_free()
@@ -46,3 +52,18 @@ func get_entries() -> Array[UpgradeBarEntry]:
 	for child in _row.get_children():
 		entries.append(child as UpgradeBarEntry)
 	return entries
+
+
+## Wodurch sich die gezeigten Einträge unterscheiden. Die Welt fragt jedes Bild; neu gebaut wird nur
+## bei einer Änderung.
+func _build_signature(
+	options: Array[AbilityUpgradeOption],
+	stacks: Dictionary[String, int],
+	consumed_ids: Array[String]
+) -> String:
+	var parts: Array[String] = []
+	for option in options:
+		parts.append(
+			"%s:%d:%s" % [option.id, stacks.get(option.id, 1), consumed_ids.has(option.id)]
+		)
+	return ",".join(parts)

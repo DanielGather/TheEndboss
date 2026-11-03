@@ -101,6 +101,7 @@ var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
+var _dev_only_legendary: bool = false
 var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
@@ -125,6 +126,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
+@onready var _dev_panel: DevUpgradePanel = %DevPanel
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _result_screen: DungeonResultScreen = %ResultScreen
@@ -203,6 +205,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"debug_toggle"):
 		get_viewport().set_input_as_handled()
 		toggle_debug()
+	elif is_debug_build and event.is_action_pressed(&"dev_upgrade_panel"):
+		get_viewport().set_input_as_handled()
+		_dev_panel.visible = not _dev_panel.visible
 
 
 ## Ein Frame mit dem Delta der Engine in Sekunden (die testbare Stelle).
@@ -254,6 +259,17 @@ func choose_upgrade(option_id: String) -> void:
 		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
 		return
 	_offered_choices = []
+	_apply_chosen_option(chosen_option)
+	_level_up_overlay.hide_choices()
+	_set_paused(false)
+	_refresh_ability_list()
+	if not _offer_next_level_up():
+		run_resumed.emit()
+
+
+## Wendet eine gewählte Option an: Stufe merken, Sofortwirkung (Heilung, EXP), Werte und
+## Fähigkeiten neu rechnen.
+func _apply_chosen_option(chosen_option: AbilityUpgradeOption) -> void:
 	var leveling := _run.get_leveling()
 	leveling.choose_upgrade(chosen_option)
 	var stack := leveling.get_upgrades().get_stacks(chosen_option.id)
@@ -264,11 +280,26 @@ func choose_upgrade(option_id: String) -> void:
 		_show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
 	_unlocked.sync(_run_bonuses.unlocked_abilities)
-	_level_up_overlay.hide_choices()
-	_set_paused(false)
+
+
+## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
+func _dev_give_upgrade(option_id: String) -> void:
+	var option := _content.abilities.get_upgrade(option_id)
+	if not is_debug_build or option == null:
+		return
+	if _run.get_leveling().get_upgrades().is_maxed(option_id):
+		return
+	_apply_chosen_option(option)
 	_refresh_ability_list()
-	if not _offer_next_level_up():
-		run_resumed.emit()
+
+
+## Dev-Panel: Geisterbrand auslösen (die Heilungsreduktion des ersten Magiers der Inhalte).
+func _dev_afflict_ghostfire() -> void:
+	for enemy in _content.enemies:
+		var mage := enemy as MageEnemyDef
+		if mage != null and mage.on_hit_debuff != null:
+			_afflict(mage.on_hit_debuff)
+			return
 
 
 ## Pausiert den laufenden Lauf und zeigt das Menü. Vor dem Start, während des Todes, nach dem Ende
@@ -410,6 +441,15 @@ func _connect_screens() -> void:
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
 	_pause_menu.rules_requested.connect(_show_rules)
 	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
+	_dev_panel.setup(_content.dev_config, _content.abilities.upgrades)
+	_dev_panel.give_requested.connect(_dev_give_upgrade)
+	_dev_panel.level_up_requested.connect(
+		func() -> void: gain_xp(_run.get_leveling().get_xp_threshold())
+	)
+	_dev_panel.only_legendary_toggled.connect(
+		func(is_enabled: bool) -> void: _dev_only_legendary = is_enabled
+	)
+	_dev_panel.ghostfire_requested.connect(_dev_afflict_ghostfire)
 
 
 func _run_running_frame(delta_ms: float) -> void:
@@ -771,6 +811,11 @@ func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
 	var options := LevelUpChoices.filter_disabled_ability_options(
 		_content.abilities.upgrades, _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	)
+	if _dev_only_legendary:
+		options = options.filter(
+			func(option: AbilityUpgradeOption) -> bool:
+				return option.rarity >= UpgradeRarity.Rarity.LEGENDARY
+		)
 	var leveling := _run.get_leveling()
 	leveling.get_upgrades().player_level = leveling.get_offered_level()
 	return UpgradeRoller.roll(leveling.get_upgrades(), options, _content.upgrade_pool, _rng)
@@ -881,6 +926,9 @@ func _update_views() -> void:
 	_enemies.sync(_horde)
 	_orbs_view.sync(_orbs, _player.position)
 	_drops_view.sync(_drops, _player.position)
+	if _dev_panel.visible:
+		var upgrade_state := _run.get_leveling().get_upgrades()
+		_dev_panel.show_state(upgrade_state.pity_counter, _lifesteal_budget.get_budget())
 
 
 ## Die Fähigkeiten-Leiste unten: zeigt, was die freigeschalteten Fähigkeiten gerade können (Stats
