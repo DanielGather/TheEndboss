@@ -87,8 +87,8 @@ func _hit_enemies(
 	return hit_any
 
 
-## Die `count` nächsten Gegner in Reichweite, der nächste zuerst. Eine Auswahl der Besten statt einer
-## Sortierung aller Gegner: Es sind nur wenige Funken, aber viele Gegner.
+## Die `count` nächsten Gegner in Reichweite, der nächste zuerst. Eine Auswahl der Besten statt
+## einer Sortierung aller Gegner: Es sind nur wenige Funken, aber viele Gegner.
 func _find_nearest_targets(
 	origin: Vector2, enemies: Array[TargetCandidate], range_px: float, count: int
 ) -> Array[TargetCandidate]:

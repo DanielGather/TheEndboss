@@ -1,8 +1,9 @@
 extends SceneTree
-## Misst die Kosten des Upgrade-Systems im Lauf (PRD Fähigkeiten-Upgrades 17.30): Feuersturm und Funken
-## mit vielen Gegnern, die Werte des Feuersturms (rechnet die Welt jedes Bild), die Ziehung der
-## Karten und der Bau der Info-Box. Aufruf: `godot --headless --path . -s tools/benchmark_upgrades.gd`.
-## Gemessen wird die Rechenzeit je Aufruf in Mikrosekunden, ohne Darstellung.
+## Misst die Kosten des Upgrade-Systems im Lauf (PRD Fähigkeiten-Upgrades 17.30): Feuersturm und
+## Funken mit vielen Gegnern, die Werte des Feuersturms (rechnet die Welt jedes Bild), die Ziehung
+## der Karten und der Bau der Info-Box. Aufruf:
+## `godot --headless --path . -s tools/benchmark_upgrades.gd`. Gemessen wird die Rechenzeit je
+## Aufruf in Mikrosekunden, ohne Darstellung.
 
 const ENEMY_COUNT: int = 150
 const REPEATS: int = 2000
