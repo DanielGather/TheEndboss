@@ -75,9 +75,10 @@ func _hit_enemies(
 	for enemy in enemies:
 		if spark.pierce_left < 0:
 			break
-		if spark.has_hit(enemy.id):
+		var reach := enemy.radius + hit_radius
+		if spark.position.distance_squared_to(enemy.position) > reach * reach:
 			continue
-		if spark.position.distance_to(enemy.position) > enemy.radius + hit_radius:
+		if spark.has_hit(enemy.id):
 			continue
 		spark.register_hit(enemy.id)
 		hits.append(AbilityHit.create(enemy.id, spark.damage, spark.is_crit))
@@ -86,16 +87,26 @@ func _hit_enemies(
 	return hit_any
 
 
-## Die `count` nächsten Gegner in Reichweite, der nächste zuerst.
+## Die `count` nächsten Gegner in Reichweite, der nächste zuerst. Eine Auswahl der Besten statt einer
+## Sortierung aller Gegner: Es sind nur wenige Funken, aber viele Gegner.
 func _find_nearest_targets(
 	origin: Vector2, enemies: Array[TargetCandidate], range_px: float, count: int
 ) -> Array[TargetCandidate]:
-	var in_range: Array[TargetCandidate] = []
+	var nearest: Array[TargetCandidate] = []
+	var nearest_distances: Array[float] = []
+	var range_squared := range_px * range_px
 	for enemy in enemies:
-		if origin.distance_to(enemy.position) <= range_px:
-			in_range.append(enemy)
-	in_range.sort_custom(
-		func(a: TargetCandidate, b: TargetCandidate) -> bool:
-			return origin.distance_squared_to(a.position) < origin.distance_squared_to(b.position)
-	)
-	return in_range.slice(0, count)
+		var distance_squared := origin.distance_squared_to(enemy.position)
+		if distance_squared > range_squared:
+			continue
+		var insert_at := nearest_distances.size()
+		while insert_at > 0 and nearest_distances[insert_at - 1] > distance_squared:
+			insert_at -= 1
+		if insert_at >= count:
+			continue
+		nearest.insert(insert_at, enemy)
+		nearest_distances.insert(insert_at, distance_squared)
+		if nearest.size() > count:
+			nearest.pop_back()
+			nearest_distances.pop_back()
+	return nearest
