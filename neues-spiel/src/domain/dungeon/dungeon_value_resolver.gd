@@ -18,15 +18,18 @@ var _global_director: DirectorConfig
 var _global_elite: EliteConfig
 var _global_power: RecommendedPowerConfig
 var _global_overtime: OvertimeConfig
+var _global_stat_weights: DungeonStatWeights
 
 
-## Ein Resolver über die globalen Configs (Ebene 1).
+## Ein Resolver über die globalen Configs (Ebene 1). Ohne `global_stat_weights` gelten die
+## Standardgewichte.
 static func create(
 	global_scaling: EnemyScalingConfig,
 	global_director: DirectorConfig,
 	global_elite: EliteConfig,
 	global_power: RecommendedPowerConfig,
-	global_overtime: OvertimeConfig
+	global_overtime: OvertimeConfig,
+	global_stat_weights: DungeonStatWeights = null
 ) -> DungeonValueResolver:
 	var resolver := DungeonValueResolver.new()
 	resolver._global_scaling = global_scaling
@@ -34,6 +37,9 @@ static func create(
 	resolver._global_elite = global_elite
 	resolver._global_power = global_power
 	resolver._global_overtime = global_overtime
+	resolver._global_stat_weights = global_stat_weights
+	if resolver._global_stat_weights == null:
+		resolver._global_stat_weights = DungeonStatWeights.new()
 	return resolver
 
 
@@ -46,6 +52,7 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 	resolved.elite = _global_elite.duplicate_deep()
 	resolved.recommended_power = _global_power.duplicate_deep()
 	resolved.overtime = _global_overtime.duplicate_deep()
+	resolved.stat_weights = _global_stat_weights.duplicate_deep()
 
 	var enemy_id := ""
 	if enemy_def != null:
@@ -94,6 +101,13 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 		dungeon.overtime,
 		ResolvedValues.Origin.DUNGEON
 	)
+	_layer(
+		resolved,
+		ResolvedValues.STAT_WEIGHTS_PREFIX,
+		resolved.stat_weights,
+		dungeon.stat_weights,
+		ResolvedValues.Origin.DUNGEON
+	)
 	_layer_enemy(
 		resolved, dungeon.find_enemy_override(enemy_id), ResolvedValues.Origin.DUNGEON_ENEMY
 	)
@@ -126,6 +140,13 @@ func resolve(dungeon: DungeonDef, enemy_def: EnemyDef, tier: int) -> ResolvedVal
 			ResolvedValues.POWER_PREFIX,
 			resolved.recommended_power,
 			tier_override.power,
+			ResolvedValues.Origin.TIER
+		)
+		_layer(
+			resolved,
+			ResolvedValues.STAT_WEIGHTS_PREFIX,
+			resolved.stat_weights,
+			tier_override.stat_weights,
 			ResolvedValues.Origin.TIER
 		)
 		_layer_enemy(

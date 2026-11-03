@@ -394,7 +394,7 @@ func get_offered_choices() -> Array[AbilityUpgradeOption]:
 ## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
 func _refresh_stats() -> void:
 	var final_stats := DungeonStatCalc.compute_dungeon_stats(
-		GameState.get_final_stats(), GameState.game_content
+		GameState.get_final_stats(), GameState.game_content, _dungeon, _tier
 	)
 	_modifiers.apply_to_player(final_stats)
 	_move_speed = final_stats.move_speed.total

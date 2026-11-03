@@ -17,6 +17,8 @@ extends Resource
 @export var elite: EliteOverride
 ## Andere empfohlene Stärke auf dieser Stufe (optional).
 @export var power: RecommendedPowerOverride
+## Andere Gewichtung der Ausrüstung auf dieser Stufe (optional).
+@export var stat_weights: StatWeightsOverride
 ## IDs von Modifikatoren, die auf dieser Stufe zusätzlich gelten.
 @export var add_modifiers: PackedStringArray = PackedStringArray()
 ## Ersetzt den Gegner-Pool des Dungeons auf dieser Stufe komplett (leer = der Pool des Dungeons).
@@ -42,6 +44,7 @@ func validate() -> Array[String]:
 	_append_override_problems(problems, "director", director)
 	_append_override_problems(problems, "elite", elite)
 	_append_override_problems(problems, "power", power)
+	_append_override_problems(problems, "stat_weights", stat_weights)
 	for override_index in enemy_overrides.size():
 		var enemy_override := enemy_overrides[override_index]
 		if enemy_override == null:

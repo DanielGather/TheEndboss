@@ -33,10 +33,17 @@ static func apply_weights(
 
 ## Die Endwerte des Charakters im Dungeon aus seinen Endwerten (`final_stats`): die Basiswerte ohne
 ## Ausrüstung kommen aus den Inhalten. Eine Stelle für den Lauf, die Auswahl und die Bewertung.
-static func compute_dungeon_stats(final_stats: FinalStats, game_content: GameContent) -> FinalStats:
+## Mit `dungeon` gelten die Überschreibungen der Gewichtung dieses Dungeons und dieser Stufe,
+## ohne die globale Gewichtung.
+static func compute_dungeon_stats(
+	final_stats: FinalStats, game_content: GameContent, dungeon: DungeonDef = null, tier: int = 1
+) -> FinalStats:
+	var weights := game_content.dungeon.stat_weights
+	if dungeon != null:
+		weights = game_content.dungeon.create_resolver().resolve(dungeon, null, tier).stat_weights
 	return apply_weights(
 		CharacterStats.compute_final_stats([], {}, game_content),
 		final_stats,
-		game_content.dungeon.stat_weights,
+		weights,
 		game_content.character_config
 	)

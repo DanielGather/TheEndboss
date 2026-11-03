@@ -27,6 +27,7 @@ const ELITE_PREFIX: String = "elite"
 const BASE_PREFIX: String = "base"
 const POWER_PREFIX: String = "power"
 const OVERTIME_PREFIX: String = "overtime"
+const STAT_WEIGHTS_PREFIX: String = "stat_weights"
 
 ## Die Gegner-Skalierung für diesen Gegner (ohne Gegner: Ebenen ohne Gegner).
 var scaling: EnemyScalingConfig
@@ -38,6 +39,8 @@ var elite: EliteConfig
 var overtime: OvertimeConfig
 ## Die empfohlene Stärke (Modus, Basis, Schwellen).
 var recommended_power: RecommendedPowerConfig
+## Wie stark die Ausrüstung im Dungeon zählt (die globale Gewichtung mit den Überschreibungen).
+var stat_weights: DungeonStatWeights
 ## Der Gegner mit seinen Basiswerten in diesem Dungeon auf dieser Stufe (eine Kopie mit den
 ## Überschreibungen); `null`, wenn kein Gegner gefragt war.
 var enemy_def: EnemyDef = null

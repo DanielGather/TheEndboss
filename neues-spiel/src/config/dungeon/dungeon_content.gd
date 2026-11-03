@@ -141,7 +141,9 @@ func get_first_dungeon() -> DungeonDef:
 
 ## Ein Resolver über die globalen Configs (`DungeonValueResolver`).
 func create_resolver() -> DungeonValueResolver:
-	return DungeonValueResolver.create(scaling, director, elite, recommended_power, overtime)
+	return DungeonValueResolver.create(
+		scaling, director, elite, recommended_power, overtime, stat_weights
+	)
 
 
 ## Nennen die Ersatzkarten des Pools Optionen, die es gibt?

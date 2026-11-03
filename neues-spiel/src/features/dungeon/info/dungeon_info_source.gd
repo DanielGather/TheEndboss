@@ -18,6 +18,6 @@ static func build(dungeon: DungeonDef, tier: int) -> DungeonInfoData:
 		dungeon,
 		tier,
 		full_stats,
-		DungeonStatCalc.compute_dungeon_stats(full_stats, game_content),
+		DungeonStatCalc.compute_dungeon_stats(full_stats, game_content, dungeon, tier),
 		ABILITY_LIST_UI
 	)

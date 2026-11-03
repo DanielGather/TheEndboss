@@ -83,6 +83,8 @@ enum SpawnMode {
 @export var elite: EliteOverride
 ## Andere empfohlene Stärke in diesem Dungeon (Ebene 3, optional).
 @export var power: RecommendedPowerOverride
+## Andere Gewichtung der Ausrüstung im Dungeon (Ebene 3, optional), z. B. Lebensraub zählt nicht.
+@export var stat_weights: StatWeightsOverride
 ## Überschreibungen einzelner Gegner in diesem Dungeon (Ebene 4): andere Basiswerte oder Skalierung.
 ## Je Gegner höchstens ein Eintrag.
 @export var enemy_overrides: Array[DungeonEnemyOverride] = []
@@ -258,7 +260,9 @@ func _find_pool_entry_problems(pool_name: String, pool: Array[EnemyPoolEntry]) -
 
 func _find_override_problems() -> Array[String]:
 	var problems: Array[String] = []
-	for override_name: String in ["scaling", "director", "elite", "power", "overtime"]:
+	for override_name: String in [
+		"scaling", "director", "elite", "power", "overtime", "stat_weights"
+	]:
 		var field_override: ConfigOverride = get(override_name)
 		if field_override == null:
 			continue
