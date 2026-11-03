@@ -112,7 +112,7 @@ var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _offered_choices: Array[AbilityUpgradeOption] = []
 
-@onready var _camera: Camera2D = %Camera
+@onready var _camera: DungeonCamera = %Camera
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _player: PlayerCharacter = %Player
@@ -305,26 +305,8 @@ func is_paused() -> bool:
 
 
 ## Passt die ganze Welt in eine Fläche dieser Größe ein (keine Kamera-Verfolgung, PRD 4).
-## Lässt die Kamera kurz wackeln (Puls des Feuersturms): Der Versatz springt zufällig und klingt in
-## `duration_ms` Millisekunden ab. Läuft in echter Zeit, also auch in der Zeitlupe.
-func _shake_camera(strength_px: float, duration_ms: float) -> void:
-	if strength_px <= 0.0 or duration_ms <= 0.0 or not is_inside_tree():
-		return
-	var shake := create_tween().set_ignore_time_scale(true)
-	shake.tween_method(
-		func(fade: float) -> void:
-			_camera.offset = (
-				Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength_px * fade
-			),
-		1.0,
-		0.0,
-		duration_ms / 1000.0
-	)
-	shake.tween_callback(func() -> void: _camera.offset = Vector2.ZERO)
-
-
 func fit_camera_to(view_size: Vector2) -> void:
-	_camera.zoom = Vector2.ONE * ArenaGeometry.compute_fit_zoom(view_size, _config.world_size)
+	_camera.fit_to(view_size, _config.world_size)
 
 
 ## Schaltet die Hitboxen von Figur, Gegnern, Pfeilen und Feuerbällen um. Im Release-Build tut es
@@ -427,7 +409,7 @@ func _connect_screens() -> void:
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
 	_pause_menu.rules_requested.connect(_show_rules)
-	(%Firestorm as FirestormView).shake_requested.connect(_shake_camera)
+	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
 
 
 func _run_running_frame(delta_ms: float) -> void:
