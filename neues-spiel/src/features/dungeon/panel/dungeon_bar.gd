@@ -11,6 +11,8 @@ extends PanelContainer
 signal tier_selected(dungeon: DungeonDef, tier: int)
 ## Der Spieler will diesen Dungeon auf der gewählten Stufe betreten.
 signal enter_requested(dungeon: DungeonDef, tier: int)
+## Der Spieler hat auf das "i" geklickt: Die Info-Box soll angepinnt werden.
+signal info_pinned(dungeon: DungeonDef, tier: int)
 
 ## Texte, Farben der Bewertung und Maße der Stufenknöpfe.
 @export var ui_config: DungeonUiConfig
@@ -19,6 +21,7 @@ var _dungeon: DungeonDef = null
 var _selected_tier: int = 0
 
 @onready var _name_label: Label = %NameLabel
+@onready var _info_button: InfoButton = %InfoButton
 @onready var _status_label: Label = %StatusLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _tier_strip: HFlowContainer = %TierStrip
@@ -34,6 +37,7 @@ var _selected_tier: int = 0
 func _ready() -> void:
 	_enter_button.text = ui_config.enter_button
 	_enter_button.pressed.connect(_on_enter_pressed)
+	_info_button.pressed.connect(_on_info_pressed)
 
 
 ## Zeigt den Dungeon: Name, Beschreibung, und je nach Freischaltung die Stufenreihe oder den
@@ -109,6 +113,25 @@ func show_assessment(assessment: TierAssessment) -> void:
 	)
 
 
+## Richtet das "i" ein: Beschriftung und Tooltip aus den Texten der Box, und die Fabrik, die die Box
+## für den Tooltip baut (sie bekommt die gewählte Stufe).
+func setup_info(texts: DungeonInfoUiConfig, box_factory: Callable) -> void:
+	_info_button.text = texts.info_button_text
+	_info_button.tooltip_text = texts.info_button_tooltip
+	_info_button.tooltip_factory = func() -> Control:
+		return box_factory.call(_dungeon, _selected_tier)
+
+
+## Die gewählte Stufe.
+func get_selected_tier() -> int:
+	return _selected_tier
+
+
+## Das "i" (zum Prüfen und Bedienen).
+func get_info_button() -> InfoButton:
+	return _info_button
+
+
 ## Die Stufenknöpfe von links nach rechts (zum Prüfen).
 func get_tier_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
@@ -171,6 +194,10 @@ func _on_tier_pressed(tier: int) -> void:
 	_selected_tier = tier
 	_show_selected_tier()
 	tier_selected.emit(_dungeon, tier)
+
+
+func _on_info_pressed() -> void:
+	info_pinned.emit(_dungeon, _selected_tier)
 
 
 func _on_enter_pressed() -> void:

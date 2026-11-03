@@ -217,3 +217,56 @@ func test_without_a_loaded_game_a_hint_replaces_the_bars() -> void:
 
 	assert_eq(_panel.get_bars().size(), 0)
 	assert_true((_panel.get_node("%NotLoadedLabel") as Label).visible)
+
+
+# Die Info-Box (PRD Fähigkeiten-Upgrades 11.1 und 17.21)
+
+
+func test_every_bar_has_an_info_button_with_the_texts_of_the_box() -> void:
+	_build_panel()
+
+	for bar in _panel.get_bars():
+		assert_eq(bar.get_info_button().text, "i")
+		assert_eq(bar.get_info_button().tooltip_text, "Regeln dieses Dungeons")
+		assert_gte(bar.get_info_button().custom_minimum_size.x, 44.0)
+
+
+func test_hovering_the_button_builds_the_box_for_the_selected_tier_as_a_tooltip() -> void:
+	_build_panel()
+	_clear_tier(2)
+	var crypt_bar := _panel.get_bars()[0]
+	crypt_bar.get_tier_buttons()[1].pressed.emit()
+
+	var tooltip := crypt_bar.get_info_button()._make_custom_tooltip("") as DungeonInfoPanel
+	add_child_autofree(tooltip)
+	await get_tree().process_frame
+
+	assert_not_null(tooltip)
+	assert_eq((tooltip.get_node("%TitleLabel") as Label).text, "Krypta · Stufe 2")
+	assert_true(tooltip.get_section_headings().has("Regeln"))
+
+
+func test_clicking_the_button_pins_the_box_in_a_window_for_the_selected_tier() -> void:
+	_build_panel()
+	var crypt_bar := _panel.get_bars()[0]
+
+	crypt_bar.get_info_button().pressed.emit()
+
+	var popup := _panel.get_info_popup()
+	assert_not_null(popup)
+	assert_true(popup.visible)
+	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Krypta · Stufe 1")
+	popup.get_close_button().pressed.emit()
+	assert_false(popup.visible)
+
+
+func test_the_box_content_follows_the_tier_when_it_changes() -> void:
+	_build_panel()
+	_clear_tier(2)
+	var crypt_bar := _panel.get_bars()[0]
+	crypt_bar.get_tier_buttons()[1].pressed.emit()
+
+	crypt_bar.get_info_button().pressed.emit()
+
+	var title := _panel.get_info_popup().get_panel().get_node("%TitleLabel") as Label
+	assert_eq(title.text, "Krypta · Stufe 2")

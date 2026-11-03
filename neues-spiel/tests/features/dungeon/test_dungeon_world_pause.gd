@@ -143,3 +143,26 @@ func test_the_pause_holds_enemies_spawns_time_and_orbs() -> void:
 
 	assert_gt(world.get_run().get_elapsed_seconds(), elapsed, "nach der Pause geht es weiter")
 	assert_ne(enemy.position, enemy_position)
+
+
+func test_the_pause_menu_offers_the_rules_of_the_dungeon_and_shows_the_box() -> void:
+	var world := build_world()
+	world.pause()
+	var rules_button := world.get_node("%PauseMenu").get_rules_button() as Button
+
+	assert_true(rules_button.visible)
+	assert_eq(rules_button.text, "Dungeon-Regeln")
+	rules_button.pressed.emit()
+
+	var popup := world.get_node("%InfoPopup") as DungeonInfoPopup
+	assert_true(popup.visible)
+	assert_string_contains(
+		(popup.get_panel().get_node("%TitleLabel") as Label).text, dungeon.display_name
+	)
+	popup.hide()
+
+
+func test_the_pause_menu_of_the_boss_fight_has_no_rules_button() -> void:
+	var menu := add_child_autofree(load("res://src/ui/pause_menu.tscn").instantiate()) as PauseMenu
+
+	assert_false(menu.get_rules_button().visible)

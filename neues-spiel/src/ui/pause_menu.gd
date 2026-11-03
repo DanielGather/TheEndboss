@@ -14,6 +14,8 @@ extends Control
 signal resume_requested
 ## Der Spieler gibt den Lauf auf.
 signal forfeit_requested
+## Der Spieler will die Regeln des Dungeons lesen (nur im Dungeon, `show_rules_button`).
+signal rules_requested
 
 ## Überschrift und Knöpfe.
 @export var ui_config: PauseMenuUiConfig
@@ -21,6 +23,7 @@ signal forfeit_requested
 @onready var _panel: TitledPanel = %Panel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _forfeit_button: Button = %ForfeitButton
+@onready var _rules_button: Button = %RulesButton
 
 
 func _ready() -> void:
@@ -29,6 +32,18 @@ func _ready() -> void:
 	_forfeit_button.text = ui_config.forfeit_button
 	_resume_button.pressed.connect(resume_requested.emit)
 	_forfeit_button.pressed.connect(forfeit_requested.emit)
+	_rules_button.pressed.connect(rules_requested.emit)
+
+
+## Zeigt den Knopf für die Regeln des Dungeons (im Boss-Kampf gibt es ihn nicht) mit diesem Text.
+func show_rules_button(text: String) -> void:
+	_rules_button.text = text
+	_rules_button.visible = true
+
+
+## Der Knopf für die Regeln (zum Prüfen).
+func get_rules_button() -> Button:
+	return _rules_button
 
 
 ## Esc setzt fort, solange das Menü offen ist.

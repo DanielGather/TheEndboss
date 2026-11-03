@@ -425,6 +425,8 @@ func _connect_screens() -> void:
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
+	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
+	_pause_menu.rules_requested.connect(_show_rules)
 	(%Firestorm as FirestormView).shake_requested.connect(_shake_camera)
 
 
@@ -841,6 +843,11 @@ func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
 	if GameState.save_data == null:
 		return {}
 	return GameState.save_data.dungeon_progress
+
+
+## Das Pausenmenü zeigt die Regeln dieses Dungeons und dieser Stufe als angepinnte Box.
+func _show_rules() -> void:
+	(%InfoPopup as DungeonInfoPopup).show_info(DungeonInfoSource.build(_dungeon, _tier))
 
 
 func _on_next_tier_requested() -> void:

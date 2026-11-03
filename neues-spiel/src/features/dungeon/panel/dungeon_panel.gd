@@ -16,6 +16,8 @@ extends VBoxContainer
 signal fullscreen_scene_requested(scene: PackedScene, starts_at_once: bool)
 
 const DungeonBarScene = preload("res://src/features/dungeon/panel/dungeon_bar.tscn")
+const InfoBoxScene = preload("res://src/features/dungeon/info/dungeon_info_panel.tscn")
+const InfoPopupScene = preload("res://src/features/dungeon/info/dungeon_info_popup.tscn")
 
 ## Texte und Maße.
 @export var ui_config: DungeonUiConfig
@@ -23,6 +25,7 @@ const DungeonBarScene = preload("res://src/features/dungeon/panel/dungeon_bar.ts
 @export var world_scene: PackedScene
 
 var _selected_tiers: Dictionary[String, int] = {}
+var _info_popup: DungeonInfoPopup = null
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _intro_label: Label = %IntroLabel
@@ -72,6 +75,8 @@ func _add_bar(
 	var bar := DungeonBarScene.instantiate() as DungeonBar
 	_bars.add_child(bar)
 	bar.show_choice(choice)
+	bar.setup_info(GameState.game_content.dungeon.info_ui, _build_info_box)
+	bar.info_pinned.connect(_on_info_pinned)
 	bar.tier_selected.connect(_on_tier_selected)
 	bar.enter_requested.connect(_on_enter_requested)
 	if not choice.is_unlocked:
@@ -131,6 +136,26 @@ func _get_selected_tier(
 		dungeon.id, DungeonProgress.get_entry(progress, dungeon).last_selected_tier
 	)
 	return DungeonSelection.clamp_tier(config, progress, dungeon, wanted_tier)
+
+
+## Die Box als Tooltip: eine frische Szene mit dem Inhalt für diesen Dungeon und diese Stufe.
+func _build_info_box(dungeon: DungeonDef, tier: int) -> Control:
+	var box := InfoBoxScene.instantiate() as DungeonInfoPanel
+	box.ready.connect(box.show_info.bind(DungeonInfoSource.build(dungeon, tier)))
+	return box
+
+
+## Der Klick auf das "i" pinnt die Box als Fenster an.
+func _on_info_pinned(dungeon: DungeonDef, tier: int) -> void:
+	if _info_popup == null:
+		_info_popup = InfoPopupScene.instantiate() as DungeonInfoPopup
+		add_child(_info_popup)
+	_info_popup.show_info(DungeonInfoSource.build(dungeon, tier))
+
+
+## Das angepinnte Fenster (zum Prüfen), oder `null`, solange noch keins geöffnet wurde.
+func get_info_popup() -> DungeonInfoPopup:
+	return _info_popup
 
 
 func _on_tier_selected(dungeon: DungeonDef, tier: int) -> void:

@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/features/dungeon/abilities/spark_view.gd" id="31_spark_view"]
 [ext_resource type="Script" path="res://src/features/dungeon/abilities/phoenix_view.gd" id="32_phoenix_view"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firestorm_view.tscn" id="33_firestorm"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="35_info_popup"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
 
 [node name="DungeonWorld" type="Node2D"]
@@ -130,6 +131,9 @@ unique_name_in_owner = true
 layer = 3
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause")]
+unique_name_in_owner = true
+
+[node name="InfoPopup" parent="PauseLayer" instance=ExtResource("35_info_popup")]
 unique_name_in_owner = true
 
 [node name="AbilityLayer" type="CanvasLayer" parent="."]
