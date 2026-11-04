@@ -35,6 +35,12 @@ signal selected(instance_id: String)
 ## setzt es, die Ansicht kennt die Config nicht.
 @export var is_mirror_allowed: bool = true
 
+## Hintergrund der Zellen dieses Items, wenn es nicht überfahren wird (Rahmen: ihre Rahmenfarbe);
+## durchsichtig (Alpha 0) = der normale Hintergrund. Das Raster setzt es vor `show_entry`.
+var tile_tint: Color = Color.TRANSPARENT
+## Zusätzliche Zeilen im Infokasten (Rahmen und Items im Rahmen); das Raster setzt sie.
+var extra_tooltip_lines: Array[String] = []
+
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
 ## Das Raster, in dem das Item liegt.
@@ -122,6 +128,8 @@ func is_being_dragged() -> bool:
 func get_tile_background() -> Color:
 	if _is_hovered:
 		return ui_config.hover_background
+	if tile_tint.a > 0.0:
+		return tile_tint
 	return ui_config.tile_background
 
 
@@ -198,7 +206,7 @@ func _input(event: InputEvent) -> void:
 ## Anzeigen frei, jeder Aufruf baut einen neuen.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
-	tooltip.show_item(_item, _item_stats, _upgrade_level)
+	tooltip.show_item(_item, _item_stats, _upgrade_level, extra_tooltip_lines)
 	return tooltip
 
 

@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/grid_item_view.tscn" id="3_view"]
 [ext_resource type="Script" path="res://src/features/inventory_grid/grid_preview_layer.gd" id="4_layer"]
+[ext_resource type="Resource" path="res://src/config/frame_ui_config.tres" id="5_frame_cfg"]
+[ext_resource type="Script" path="res://src/features/inventory_grid/frame_bonus_layer.gd" id="6_frame_layer"]
 
 [node name="ItemGridBoard" type="Control"]
 layout_mode = 3
@@ -11,6 +13,7 @@ anchors_preset = 0
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 item_view_scene = ExtResource("3_view")
+frame_ui_config = ExtResource("5_frame_cfg")
 
 [node name="Items" type="Control" parent="."]
 unique_name_in_owner = true
@@ -21,6 +24,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="FrameLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_frame_layer")
 
 [node name="PreviewLayer" type="Control" parent="."]
 unique_name_in_owner = true

@@ -35,19 +35,29 @@ signal move_rejected(message: String)
 @export var ui_config: InventoryGridUiConfig
 ## Ein Item im Raster (`GridItemView`).
 @export var item_view_scene: PackedScene
+## Farben, Maße und Texte der Rahmen (Juwelier): Bonusfelder, Füllstand, Leuchten, Vorschau.
+@export var frame_ui_config: FrameUiConfig
 
 var _selected_instance_id: String = ""
 ## Die Daten des Ziehens, dessen Vorschau gerade gezeigt wird (null = keine Vorschau).
 var _tracked_drag_data: GridDragData = null
 var _last_drop_position: Vector2 = Vector2.ZERO
 var _is_preview_valid: bool = false
+## Die Rahmenboni des aktiven Rasters (leer im Lager und ohne das Feature Juwelier).
+var _frame_result: FrameBonusResult = FrameBonusResult.new()
+## Die Rahmen dieses Rasters, wie die Rahmen-Schicht sie zeichnet.
+var _frame_displays: Array[FrameDisplay] = []
+## Die Rahmen-Items dieses Rasters je Instanz (für Name und Boni im Infokasten).
+var _frame_items: Dictionary[String, GridEquipmentItemDef] = {}
 
 @onready var _items: Control = %Items
+@onready var _frame_layer: FrameBonusLayer = %FrameLayer
 @onready var _preview_layer: GridPreviewLayer = %PreviewLayer
 
 
 func _ready() -> void:
 	_preview_layer.configure(ui_config.cell_size_px, _get_origin())
+	_frame_layer.configure(ui_config.cell_size_px, _get_origin(), frame_ui_config)
 	_update_size()
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.grid_changed.connect(refresh)
@@ -68,16 +78,32 @@ func refresh() -> void:
 		# Tooltip), und ein Aufruf aus einem Item heraus löst nie ein `refresh()` aus.
 		_items.remove_child(old_view)
 		old_view.free()
+	_frame_result = FrameBonusResult.new()
+	_frame_displays = []
+	_frame_items = {}
+	_frame_layer.show_frames(_frame_displays)
 	if not GameState.has_game():
 		return
 
 	var game_content := GameState.game_content
-	for grid_entry in _get_entries():
+	var entries := _get_entries()
+	# Rahmen wirken nur im aktiven Raster; ohne das Feature Juwelier zeigt das Raster keinen.
+	if grid_name == GridLayouts.GridName.ACTIVE:
+		_frame_result = CharacterStats.compute_frame_bonus(entries, game_content)
+	var is_jewelcrafting_on := CharacterStats.is_jewelcrafting_enabled(game_content)
+	for grid_entry in entries:
+		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
+		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
+			_frame_items[grid_entry.instance_id] = item
+	for grid_entry in entries:
 		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
 		# Ein Item ohne Form meldet `GameContent.validate()`; hier gibt es nichts zu zeigen.
 		if item == null or item.shape == null:
 			continue
 		_add_item_view(grid_entry, item)
+		if _frame_items.has(grid_entry.instance_id):
+			_frame_displays.append(_build_frame_display(grid_entry, item))
+	_frame_layer.show_frames(_frame_displays)
 
 
 ## Markiert das Item mit dieser Instanz-ID als gewählt; eine leere ID oder eine, die nicht in diesem
@@ -117,8 +143,19 @@ func get_preview_color() -> Color:
 	return _preview_layer.color
 
 
+## Die Rahmen, die dieses Raster zeigt (nur mit dem Feature Juwelier).
+func get_frame_displays() -> Array[FrameDisplay]:
+	return _frame_displays
+
+
+## Die Rahmen-Schicht (Bonusfelder, Füllstand, Leuchten, Hervorhebung beim Ziehen).
+func get_frame_layer() -> FrameBonusLayer:
+	return _frame_layer
+
+
 ## Nimmt die Vorschau weg und hört nicht mehr auf die Drehung des Ziehens.
 func clear_preview() -> void:
+	_frame_layer.clear_highlight()
 	_preview_layer.clear()
 	_is_preview_valid = false
 	_untrack_drag()
@@ -216,11 +253,15 @@ func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> vo
 		GameState.save_data.item_upgrades, grid_entry.instance_id
 	)
 	var item_stats := CharacterStats.compute_item_stats(
-		item.id, upgrade_level, GameState.game_content
+		item.id,
+		upgrade_level,
+		GameState.game_content,
+		_frame_result.get_item_multiplier(grid_entry.instance_id)
 	)
 
 	var view := item_view_scene.instantiate() as GridItemView
 	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
+	_set_frame_look(view, grid_entry, item)
 	_items.add_child(view)
 	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
 	view.position = (
@@ -228,6 +269,68 @@ func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> vo
 	)
 	view.set_selected(grid_entry.instance_id == _selected_instance_id)
 	view.selected.connect(_on_item_selected)
+
+
+## Rahmenfarbe und Zusatzzeilen des Infokastens: für einen Rahmen seine Boni und der Stand, für ein
+## Item im Rahmen der Rahmenbonus.
+func _set_frame_look(
+	view: GridItemView, grid_entry: GridItemEntry, item: GridEquipmentItemDef
+) -> void:
+	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
+		return
+	if item.frame != null:
+		view.tile_tint = _dim_if_in_storage(frame_ui_config.frame_color)
+		var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
+		view.extra_tooltip_lines = FrameTooltipLines.for_frame(
+			item.frame, item.shape, status, frame_ui_config
+		)
+		return
+
+	var frame_instance_id: String = _frame_result.frame_of_item.get(grid_entry.instance_id, "")
+	if frame_instance_id.is_empty() or not _frame_items.has(frame_instance_id):
+		return
+	var frame_status := _frame_result.frame_statuses[frame_instance_id]
+	view.extra_tooltip_lines = FrameTooltipLines.for_item_in_frame(
+		_frame_items[frame_instance_id].display_name,
+		_frame_result.get_item_multiplier(grid_entry.instance_id),
+		frame_status.is_complete,
+		frame_ui_config
+	)
+
+
+func _dim_if_in_storage(color: Color) -> Color:
+	var shown_color := color
+	if grid_name == GridLayouts.GridName.STORAGE:
+		shown_color.a *= frame_ui_config.storage_dim_factor
+	return shown_color
+
+
+## Der Rahmen mit seinen Feldern im Raster; im aktiven Raster mit Füllstand, im Lager gedämpft und
+## ohne.
+func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> FrameDisplay:
+	var placement := grid_entry.get_placement()
+	var frame_shape := item.shape.get_cells()
+	var frame_cells := InventoryGrid.get_occupied_cells(frame_shape, placement)
+	var bonus_cells := InventoryGrid.get_bonus_cells(
+		frame_shape, item.shape.get_bonus_cells(), placement
+	)
+	var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
+	if status == null:
+		return FrameDisplay.create(
+			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true
+		)
+
+	var fill_format := (
+		frame_ui_config.complete_fill_format if status.is_complete else frame_ui_config.fill_format
+	)
+	return FrameDisplay.create(
+		grid_entry.instance_id,
+		frame_cells,
+		bonus_cells,
+		fill_format % [status.filled_count, status.total_count],
+		status.is_complete,
+		false
+	)
 
 
 ## Wohin würde das Item gelegt, wenn man den Zeiger jetzt losließe: das Verschieben (Eingabe der
@@ -250,6 +353,9 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	var drop := _Drop.new()
 	drop.move = GridMove.create(drag_data.instance_id, grid_name, placement)
 	drop.cells = InventoryGrid.get_occupied_cells(shape_cells, placement)
+	drop.bonus_cells = InventoryGrid.get_bonus_cells(
+		shape_cells, _get_bonus_shape_cells(drag_data.item_id), placement
+	)
 	return drop
 
 
@@ -263,6 +369,15 @@ func _get_shape_cells(item_id: String) -> Array[Vector2i]:
 	return item.shape.get_cells()
 
 
+## Die Bonusfelder der Form dieses Items; leer, wenn es kein Rahmen ist.
+func _get_bonus_shape_cells(item_id: String) -> Array[Vector2i]:
+	var item := GameState.game_content.get_item(item_id) as GridEquipmentItemDef
+	if item == null or item.shape == null:
+		var no_cells: Array[Vector2i] = []
+		return no_cells
+	return item.shape.get_bonus_cells()
+
+
 ## Zeigt die Zielzellen in der Farbe der Antwort der Domain und gibt die Antwort zurück.
 func _update_preview(drag_data: GridDragData, at_position: Vector2) -> bool:
 	var drop := _build_drop(at_position, drag_data)
@@ -271,7 +386,27 @@ func _update_preview(drag_data: GridDragData, at_position: Vector2) -> bool:
 		ui_config.preview_valid_color if _is_preview_valid else ui_config.preview_invalid_color
 	)
 	_preview_layer.show_cells(_keep_cells_inside_grid(drop.cells), preview_color)
+	_update_frame_highlight(drop)
 	return _is_preview_valid
+
+
+## Beim Ziehen eines Rahmens leuchten seine Bonusfelder an der Zielstelle; beim Ziehen eines Items
+## die Bonusfelder, auf denen es KOMPLETT läge (nur wenn es dort passt, nur im aktiven Raster).
+func _update_frame_highlight(drop: _Drop) -> void:
+	_frame_layer.clear_highlight()
+	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
+		return
+	if not drop.bonus_cells.is_empty():
+		_frame_layer.show_highlight(
+			_keep_cells_inside_grid(drop.bonus_cells), frame_ui_config.frame_bonus_preview_color
+		)
+		return
+	if not _is_preview_valid or grid_name != GridLayouts.GridName.ACTIVE:
+		return
+	for frame_display in _frame_displays:
+		if frame_display.contains_all_in_bonus_cells(drop.cells):
+			_frame_layer.show_highlight(drop.cells, frame_ui_config.item_fits_color)
+			return
 
 
 func _keep_cells_inside_grid(cells: Array[Vector2i]) -> Array[Vector2i]:
@@ -342,3 +477,5 @@ class _Drop:
 
 	var move: GridMove
 	var cells: Array[Vector2i]
+	## Bonusfelder, wenn das gezogene Item ein Rahmen ist; sonst leer.
+	var bonus_cells: Array[Vector2i]

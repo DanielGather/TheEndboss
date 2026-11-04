@@ -9,7 +9,7 @@ extends VBoxContainer
 ## ein Popup mit der Theme-Variante `TooltipPanel` (Rahmen und Hintergrund), bestimmt Größe und Ort
 ## und hält den Rand zum Fenster ein (`placeTooltip` der Referenz entfällt). Der Baustein kennt den
 ## `GameState` nicht und rechnet nichts: Er bekommt das Item, seine Werte (schon mit dem
-## Upgrade-Bonus, `CharacterStats.compute_item_stats`) und die Stufe.
+## Upgrade- und Rahmenbonus, `CharacterStats.compute_item_stats`) und die Stufe.
 
 ## Farbe der Stufenmarke, Größe des Symbols und der Text ohne Werte.
 @export var ui_config: InventoryGridUiConfig
@@ -17,6 +17,8 @@ extends VBoxContainer
 var _item: GridEquipmentItemDef = null
 var _item_stats: StatBlock = null
 var _upgrade_level: int = 0
+var _extra_lines: Array[String] = []
+var _extra_labels: Array[Label] = []
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
@@ -35,10 +37,18 @@ func _ready() -> void:
 ## Zeigt dieses Item mit diesen Werten (schon mit dem Upgrade-Bonus) auf dieser Stufe (0 = nie
 ## verbessert, dann gibt es keine Stufenmarke). Darf vor dem Einhängen in den Baum aufgerufen
 ## werden: `_make_custom_tooltip` füllt den Baustein, bevor Godot ihn einhängt.
-func show_item(item: GridEquipmentItemDef, item_stats: StatBlock, upgrade_level: int) -> void:
+## `extra_lines` sind weitere Zeilen unter den Werten (Rahmen: Boni und Füllstand, Item im Rahmen:
+## der Rahmenbonus), siehe `FrameTooltipLines`.
+func show_item(
+	item: GridEquipmentItemDef,
+	item_stats: StatBlock,
+	upgrade_level: int,
+	extra_lines: Array[String] = []
+) -> void:
 	_item = item
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
+	_extra_lines = extra_lines
 	if is_node_ready():
 		_refresh()
 
@@ -57,3 +67,17 @@ func _refresh() -> void:
 	_no_stats_label.visible = not has_stats
 	if has_stats:
 		_stat_list.show_stats(_item_stats)
+	_show_extra_lines()
+
+
+func _show_extra_lines() -> void:
+	for old_label in _extra_labels:
+		remove_child(old_label)
+		old_label.free()
+	_extra_labels.clear()
+	for line in _extra_lines:
+		var extra_label := Label.new()
+		extra_label.text = line
+		extra_label.theme_type_variation = &"DimLabel"
+		add_child(extra_label)
+		_extra_labels.append(extra_label)

@@ -38,14 +38,7 @@ static func compute_final_stats(
 	item_upgrades: Dictionary[String, int],
 	game_content: GameContent
 ) -> FinalStats:
-	# Ohne das Feature Juwelier wirken Rahmen nicht (PRD Juwelier 8).
-	var frame_bonus := FrameBonusResult.new()
-	if _is_jewelcrafting_enabled(game_content):
-		frame_bonus = FrameBonusCalc.compute(
-			active_grid,
-			game_content.get_equipment_shapes_by_item_id(),
-			game_content.get_frames_by_item_id()
-		)
+	var frame_bonus := compute_frame_bonus(active_grid, game_content)
 	var active_items: Array[ActiveItem] = []
 	for grid_entry in active_grid:
 		var upgrade_level := ItemUpgrade.get_item_upgrade_level(
@@ -70,7 +63,22 @@ static func compute_final_stats(
 	)
 
 
-static func _is_jewelcrafting_enabled(game_content: GameContent) -> bool:
+## Die Rahmenboni des aktiven Rasters. Ohne das Feature Juwelier wirken Rahmen nicht (PRD Juwelier
+## 8): Das Ergebnis ist dann leer, jeder Faktor 1.0.
+static func compute_frame_bonus(
+	active_grid: Array[GridItemEntry], game_content: GameContent
+) -> FrameBonusResult:
+	if not is_jewelcrafting_enabled(game_content):
+		return FrameBonusResult.new()
+	return FrameBonusCalc.compute(
+		active_grid,
+		game_content.get_equipment_shapes_by_item_id(),
+		game_content.get_frames_by_item_id()
+	)
+
+
+## Ist das Feature Juwelier an (und damit Rahmenbonus und Rahmen-Anzeige)?
+static func is_jewelcrafting_enabled(game_content: GameContent) -> bool:
 	return (
 		game_content.feature_flags == null
 		or game_content.feature_flags.is_enabled(FeatureFlags.Feature.JEWELCRAFTING)
