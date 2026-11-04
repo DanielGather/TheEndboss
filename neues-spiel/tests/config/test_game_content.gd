@@ -9,13 +9,31 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 16 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, der Kupferne Keilrahmen (Juwelier) und
-# 10 Warlock-Teile (Boss-Beute).
+# Alle 34 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 19 Rahmen (Kupferner Keilrahmen und die
+# 18 des Rahmenkatalogs, Juwelier) und 10 Warlock-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
+	"copper_angle_frame",
+	"copper_bar_frame",
+	"copper_boot_frame",
 	"copper_boots",
+	"copper_chest_and_ring_frame",
+	"copper_cross_frame",
+	"copper_crystal_frame",
+	"copper_diagonal_double_setting_frame",
+	"copper_double_setting_frame",
 	"copper_gloves",
 	"copper_legs",
+	"copper_lightning_frame",
+	"copper_octagon_frame",
+	"copper_pillar_frame",
+	"copper_rail_frame",
+	"copper_rod_frame",
+	"copper_setting_frame",
+	"copper_stairs_frame",
+	"copper_tee_frame",
+	"copper_triple_setting_frame",
 	"copper_wedge_frame",
+	"copper_zigzag_frame",
 	"iron_hat",
 	"iron_shoulders",
 	"warlock_boots",
@@ -68,7 +86,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.feature_flags)
 	assert_not_null(content.dungeon)
 	assert_eq(
-		content.items.size(), 22, "6 Ressourcen, 5 Kupferteile, 1 Rahmen und 10 Warlock-Teile"
+		content.items.size(), 40, "6 Ressourcen, 5 Kupferteile, 19 Rahmen und 10 Warlock-Teile"
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)

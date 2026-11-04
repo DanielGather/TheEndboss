@@ -3,10 +3,12 @@
 [ext_resource type="Script" path="res://src/features/debug/debug_item_giver.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/debug_item_giver_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="Resource" path="res://src/config/jewelcrafting_ui_config.tres" id="4_jewelcrafting"]
 
 [node name="DebugItemGiver" type="VBoxContainer"]
 script = ExtResource("1_script")
 config = ExtResource("2_config")
+jewelcrafting_ui_config = ExtResource("4_jewelcrafting")
 
 [node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
 layout_mode = 2

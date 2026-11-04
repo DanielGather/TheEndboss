@@ -16,6 +16,8 @@ script = ExtResource("3_stats")
 script = ExtResource("4_frame")
 item_bonus = 0.1
 complete_item_bonus = 0.1
+catalog_group = 0
+sort_order = 0
 
 [resource]
 script = ExtResource("1_item")

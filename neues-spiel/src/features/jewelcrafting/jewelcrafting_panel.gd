@@ -25,6 +25,51 @@ var _selected_recipe_id: String = ""
 @onready var _detail: JewelcraftingRecipeDetail = %Detail
 
 
+## Die Rezepte in der Reihenfolge des Katalogs: nach Gruppe (Groß, Klein, Mehrfach) und
+## `sort_order` des Rahmens, bei Gleichstand nach Level, dann nach Name des Rahmens. Rezepte, deren
+## Ergebnis kein Rahmen ist, stehen am Ende. Die übergebene Liste bleibt unverändert.
+static func sort_recipes_by_catalog(
+	recipes: Array[JewelcraftingRecipeDef], game_content: GameContent
+) -> Array[RecipeDef]:
+	var sorted_recipes: Array[RecipeDef] = []
+	sorted_recipes.assign(recipes)
+	sorted_recipes.sort_custom(
+		func(first: RecipeDef, second: RecipeDef) -> bool:
+			return _is_listed_before(first, second, game_content)
+	)
+	return sorted_recipes
+
+
+static func _is_listed_before(
+	first: RecipeDef, second: RecipeDef, game_content: GameContent
+) -> bool:
+	var first_frame := _get_frame(first, game_content)
+	var second_frame := _get_frame(second, game_content)
+	if first_frame == null or second_frame == null:
+		return first_frame != null and second_frame == null
+	if first_frame.catalog_group != second_frame.catalog_group:
+		return first_frame.catalog_group < second_frame.catalog_group
+	if first_frame.sort_order != second_frame.sort_order:
+		return first_frame.sort_order < second_frame.sort_order
+	if first.required_level != second.required_level:
+		return first.required_level < second.required_level
+	return _get_name(first, game_content) < _get_name(second, game_content)
+
+
+static func _get_frame(recipe: RecipeDef, game_content: GameContent) -> FrameDef:
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	if output_item == null:
+		return null
+	return output_item.frame
+
+
+static func _get_name(recipe: RecipeDef, game_content: GameContent) -> String:
+	var output_item := game_content.get_item(recipe.output_item_id)
+	if output_item == null:
+		return ""
+	return output_item.display_name
+
+
 func _ready() -> void:
 	_titled_panel.title = ui_config.panel_title
 	_not_loaded_label.text = ui_config.not_loaded
@@ -57,12 +102,12 @@ func refresh() -> void:
 	var owned_quantities := OwnedItems.count_items_in_grids(
 		save_data.active_grid, save_data.storage_grid
 	)
-	var unsorted_recipes: Array[SmithingRecipeDef] = []
-	unsorted_recipes.assign(game_content.jewelcrafting_recipes)
-	var recipes: Array[RecipeDef] = []
-	recipes.append_array(SmithingPanel.sort_recipes_by_level(unsorted_recipes))
+	var recipes := sort_recipes_by_catalog(game_content.jewelcrafting_recipes, game_content)
+	var section_titles: Array[String] = []
+	for recipe in recipes:
+		section_titles.append(_get_group_title(recipe, game_content))
 	_recipe_list.show_recipes(
-		recipes, game_content, progress.level, owned_quantities, _selected_recipe_id
+		recipes, game_content, progress.level, owned_quantities, _selected_recipe_id, section_titles
 	)
 
 	var selected_recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
@@ -75,6 +120,14 @@ func refresh() -> void:
 			owned_quantities.get(selected_recipe.output_item_id, 0),
 			GameState.check_jewelcrafting_recipe(selected_recipe.id)
 		)
+
+
+## Die Überschrift der Gruppe, zu der der Rahmen des Rezepts gehört; leer ohne Rahmen.
+func _get_group_title(recipe: RecipeDef, game_content: GameContent) -> String:
+	var frame := _get_frame(recipe, game_content)
+	if frame == null:
+		return ""
+	return ui_config.get_group_title(frame.catalog_group)
 
 
 func _on_recipe_selected(recipe_id: String) -> void:

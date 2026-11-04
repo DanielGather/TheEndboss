@@ -17,6 +17,11 @@ extends Resource
 ## Hinweis, solange kein Rezept gewählt ist.
 @export var nothing_selected: String = "Wähle links einen Rahmen aus, um Form und Boni zu sehen."
 
+@export_group("Katalog")
+## Überschriften der Gruppen in der Rezeptliste, in der Reihenfolge von `FrameDef.CatalogGroup`
+## (Groß, Klein, Mehrfach). Genau ein Eintrag je Gruppe.
+@export var catalog_group_titles: Array[String] = ["Groß", "Klein", "Mehrfach"]
+
 @export_group("Detail")
 ## Überschrift über der Formvorschau (angezeigt in Großbuchstaben).
 @export var shape_heading: String = "Form"
@@ -43,6 +48,11 @@ var shape_legend: String = "Kupferfarben: Rahmen. Getönt: Bonusfelder, hier leg
 @export var craft_button: String = "Herstellen"
 ## Meldung nach dem Herstellen; zuerst `%s` (Name des Rahmens), dann `%d` (XP).
 @export var crafted_format: String = "%s hergestellt, +%d XP."
+
+
+## Die Überschrift dieser Gruppe in der Rezeptliste.
+func get_group_title(group: FrameDef.CatalogGroup) -> String:
+	return catalog_group_titles[group]
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jeder Text ist gesetzt, und jede Vorlage hat
@@ -80,6 +90,17 @@ func validate() -> Array[String]:
 	for template_name in text_templates:
 		if not text_templates[template_name].contains("%s"):
 			problems.append('%s braucht den Platzhalter "%%s" (den Prozentwert).' % template_name)
+
+	if catalog_group_titles.size() != FrameDef.CatalogGroup.size():
+		problems.append(
+			(
+				"catalog_group_titles braucht genau %d Einträge, einen je Gruppe (ist %d)."
+				% [FrameDef.CatalogGroup.size(), catalog_group_titles.size()]
+			)
+		)
+	for title_index in catalog_group_titles.size():
+		if catalog_group_titles[title_index].strip_edges().is_empty():
+			problems.append("catalog_group_titles[%d] darf nicht leer sein." % title_index)
 
 	var name_position := crafted_format.find("%s")
 	var xp_position := crafted_format.find("%d")

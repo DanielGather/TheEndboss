@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_item"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+[ext_resource type="Script" path="res://src/config/frame_def.gd" id="4_frame"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray(".XXX.", "XOOOX", ".XXX.")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[sub_resource type="Resource" id="Resource_frame"]
+script = ExtResource("4_frame")
+item_bonus = 0.1
+complete_item_bonus = 0.1
+catalog_group = 1
+sort_order = 6
+
+[resource]
+script = ExtResource("1_item")
+equipment_slot = 10
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+frame = SubResource("Resource_frame")
+id = "copper_rod_frame"
+display_name = "Stab"
+icon_ref = "equip-frame"

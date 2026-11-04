@@ -741,6 +741,15 @@ Das bestehende Optionssystem wurde erweitert, es gibt kein zweites.
 - **Eingabe:** Die Action heißt `mirror_item` (Taste F), nicht `inventory_mirror`; `rotate_item` bleibt. `allow_mirror` steht in `InventoryGridConfig`.
 - **Aktives Raster 8 x 6** (Referenz 4 x 6), damit der Keilrahmen (6 x 5) hineinpasst. Das Lager bleibt 12 x 12.
 - **Juwelier** ist `Skills.SkillType.JEWELCRAFTING` (Enum statt `StringName`-ID), Config `skills/jewelcrafting.tres` mit der Kurve der Schmiede, Rezept `craft_copper_wedge_frame` (30 Kupferbarren, 15 XP, Level 1) als `JewelcraftingRecipeDef`. Eigene Fehlercodes `JEWELCRAFTING_*`. Rahmen zählen als gefertigte Ausrüstung (`crafted-<n>`).
-- **Spielstand:** Schema 4 enthält `mirrored` je Raster-Eintrag und den Skill `jewelcrafting` (Migration 3 → 4 setzt `false` und Level 1 / 0 XP).
+- **Spielstand:** Schema 5 enthält `mirrored` je Raster-Eintrag (Migration 3 → 4 setzt `false`) und den Skill `jewelcrafting` (Migration 4 → 5 setzt Level 1 / 0 XP).
 - **Feature-Flag `jewelcrafting`:** Aus nimmt den Juwelier aus der Navigation und schaltet den Rahmenbonus ab (`CharacterStats` rechnet dann keinen Rahmenfaktor).
 - **Dev:** Der Debug-Item-Geber hat einen Knopf „Kupferner Keilrahmen ins Lager“ (`GameState.add_debug_equipment_to_storage`, Instanz `debug-<n>`). Juwelier-Level setzen, Overlay und Konsolenausgabe von `FrameBonusResult` fehlen noch (kein F8-Skill-Screen im Projekt).
+
+## Rahmenkatalog (PRD_Rahmenkatalog)
+
+- **18 Rahmen als `.tres`:** Je Rahmen ein Item `src/config/items/<id>.tres` (nicht `res://data/items/frames/`: das Projekt nutzt `src/config/`) mit eigener `FrameDef` (keine geteilte Resource) und ein Rezept `src/config/recipes/craft_<id>.tres` (10 Kupferbarren, 15 XP, Level 1), je mit leerem Upgrade-Eintrag. Alle 18 Raster aus dem PRD sind unverändert übernommen: Sie sind geschlossen, die Rahmenfelder hängen (auch über Ecken) zusammen, die Zahlen der Übersichtstabelle stimmen, jede Form passt in 8 x 6, und für jeden Rahmen gibt es eine Beispiel-Füllung (die Tests halten sie als feste Tabelle in `FrameCatalogFixture`).
+- **Katalog-Felder als Enum:** `FrameDef.catalog_group` ist ein Enum `CatalogGroup { LARGE, SMALL, MULTI }` (Regel 4) statt `StringName`, dazu `sort_order`. Die Gruppennamen „Groß“, „Klein“, „Mehrfach“ stehen in `JewelcraftingUiConfig.catalog_group_titles` (je ein Eintrag je Enum-Wert).
+- **Keilrahmen bleibt bei 30 Kupferbarren** (das PRD nennt 20; Daniel hat 30 festgelegt). Er ist Gruppe Groß, `sort_order` 0.
+- **Keine Beschreibung:** `ItemDef` hat kein Beschreibungsfeld, die Rezeptkarte zeigt Bonusfelder und Boni. Das Icon ist weiter der gemeinsame Platzhalter `equip-frame`; die Formvorschau der Rezeptkarte ersetzt ein eigenes Icon.
+- **Juwelier-Fenster:** Die Rezepte stehen nach Gruppe, `sort_order`, Level und Name (`JewelcraftingPanel.sort_recipes_by_catalog`) mit Zwischenüberschriften. `RecipeList.show_recipes` hat dafür den optionalen Parameter `section_titles`; Schmelze und Schmiede übergeben keinen und sind unverändert.
+- **Dev:** Der Debug-Geber legt die Rahmen nach Katalog sortiert an („[Groß] Kupferner Keilrahmen ins Lager“); „Alle Rahmen prüfen“ schreibt je Rahmen eine Zeile in die Konsole (`FrameCatalogCheck.build_report`: Rahmen-/Bonusfelder, passt in 8 x 6).

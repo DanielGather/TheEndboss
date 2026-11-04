@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JewelcraftingRecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/domain/recipe_input.gd" id="1_input"]
+[ext_resource type="Script" path="res://src/config/jewelcrafting_recipe_def.gd" id="2_recipe"]
+
+[sub_resource type="Resource" id="Resource_ingots"]
+script = ExtResource("1_input")
+item_id = "ingot_copper"
+quantity = 10
+
+[resource]
+script = ExtResource("2_recipe")
+id = "craft_copper_triple_setting_frame"
+output_item_id = "copper_triple_setting_frame"
+xp_reward = 15
+inputs = Array[ExtResource("1_input")]([SubResource("Resource_ingots")])

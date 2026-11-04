@@ -3,7 +3,9 @@ extends VBoxContainer
 ## Der Debug-Item-Geber (Beschluss 23): je ein Knopf für jeden Rohstoff und Barren, der die
 ## eingestellte Menge gibt. Ohne Bergbau gibt es vor dem Dungeon keine Rohstoffquelle, Schmelze und
 ## Schmiede wären sonst nicht zu testen. Dazu je ein Knopf "Rahmen ins Lager" (PRD Juwelier 11),
-## um Rahmen ohne Herstellen auszuprobieren.
+## um Rahmen ohne Herstellen auszuprobieren: nach Katalog sortiert, die Gruppe vor dem Namen. Der
+## Knopf "Alle Rahmen prüfen" schreibt für jeden Rahmen eine Zeile in die Konsole (PRD
+## Rahmenkatalog 6).
 ##
 ## Er bucht über `GameState.collect_dungeon_loot`, nicht an den Spielregeln vorbei: Die
 ## 16-Slot-Regel
@@ -13,6 +15,8 @@ extends VBoxContainer
 
 ## Wie viel ein Klick gibt.
 @export var config: DebugItemGiverConfig
+## Die Gruppennamen der Rahmen (Groß, Klein, Mehrfach) vor ihren Knöpfen.
+@export var jewelcrafting_ui_config: JewelcraftingUiConfig
 
 @onready var _button_grid: GridContainer = %ButtonGrid
 @onready var _message_label: Label = %MessageLabel
@@ -32,9 +36,19 @@ func _ready() -> void:
 	for item in GameState.game_content.items:
 		if item is StackableItemDef:
 			_add_button(item as StackableItemDef)
+	var frame_items := _collect_frame_items()
+	for frame_item in FrameCatalogCheck.sort_frames(frame_items):
+		_add_frame_button(frame_item)
+	if not frame_items.is_empty():
+		_add_check_frames_button()
+
+
+func _collect_frame_items() -> Array[GridEquipmentItemDef]:
+	var frame_items: Array[GridEquipmentItemDef] = []
 	for item in GameState.game_content.items:
 		if item is GridEquipmentItemDef and item.frame != null:
-			_add_frame_button(item as GridEquipmentItemDef)
+			frame_items.append(item)
+	return frame_items
 
 
 func _add_button(item: StackableItemDef) -> void:
@@ -47,10 +61,43 @@ func _add_button(item: StackableItemDef) -> void:
 
 func _add_frame_button(frame_item: GridEquipmentItemDef) -> void:
 	var give_button := Button.new()
-	give_button.text = "%s ins Lager" % frame_item.display_name
+	give_button.text = (
+		"[%s] %s ins Lager"
+		% [
+			jewelcrafting_ui_config.get_group_title(frame_item.frame.catalog_group),
+			frame_item.display_name
+		]
+	)
 	give_button.theme_type_variation = &"SecondaryButton"
 	give_button.pressed.connect(_on_give_frame_pressed.bind(frame_item))
 	_button_grid.add_child(give_button)
+
+
+func _add_check_frames_button() -> void:
+	var check_button := Button.new()
+	check_button.text = "Alle Rahmen prüfen"
+	check_button.theme_type_variation = &"SecondaryButton"
+	check_button.pressed.connect(_on_check_frames_pressed)
+	_button_grid.add_child(check_button)
+
+
+## Schreibt je Rahmen eine Zeile in die Konsole und meldet die Zahl der Rahmen, die nicht ins aktive
+## Raster passen.
+func _on_check_frames_pressed() -> void:
+	var game_content := GameState.game_content
+	var report_lines := FrameCatalogCheck.build_report(
+		_collect_frame_items(), game_content.inventory_grid_config.active_grid_size
+	)
+	var misfit_count := 0
+	for report_line in report_lines:
+		print(report_line)
+		if report_line.contains("NICHT"):
+			misfit_count += 1
+	_message_label.text = (
+		"%d Rahmen geprüft, %d passen nicht ins aktive Raster (siehe Konsole)."
+		% [report_lines.size(), misfit_count]
+	)
+	_message_label.visible = true
 
 
 func _on_give_frame_pressed(frame_item: GridEquipmentItemDef) -> void:

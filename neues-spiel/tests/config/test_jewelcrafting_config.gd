@@ -32,7 +32,7 @@ func test_all_jewelcrafting_ui_config_files_are_valid() -> void:
 func test_all_jewelcrafting_recipe_files_are_valid() -> void:
 	var recipes := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, JewelcraftingRecipeDef)
 
-	assert_eq(recipes.size(), 1)
+	assert_eq(recipes.size(), 19, "Keilrahmen und die 18 Rahmen des Katalogs")
 	for recipe in recipes:
 		assert_eq(
 			(recipe as JewelcraftingRecipeDef).validate(), [] as Array[String], recipe.resource_path
@@ -100,7 +100,7 @@ func test_the_game_content_wires_the_skill_and_the_recipe() -> void:
 	assert_same(
 		content.get_skill_config(Skills.SkillType.JEWELCRAFTING), content.jewelcrafting_skill
 	)
-	assert_eq(content.jewelcrafting_recipes.size(), 1)
+	assert_eq(content.jewelcrafting_recipes.size(), 19)
 	assert_eq(content.validate(), [] as Array[String])
 
 
@@ -149,3 +149,32 @@ func test_the_jewelcrafting_ui_config_rejects_templates_without_their_placeholde
 	assert_string_contains(problems, "level_format")
 	assert_string_contains(problems, "placement_bonus_format")
 	assert_string_contains(problems, "crafted_format")
+
+
+func test_the_group_titles_are_gross_klein_mehrfach() -> void:
+	var config := JewelcraftingUiConfig.new()
+
+	assert_eq(config.get_group_title(FrameDef.CatalogGroup.LARGE), "Groß")
+	assert_eq(config.get_group_title(FrameDef.CatalogGroup.SMALL), "Klein")
+	assert_eq(config.get_group_title(FrameDef.CatalogGroup.MULTI), "Mehrfach")
+
+
+func test_a_missing_group_title_is_rejected() -> void:
+	var config := JewelcraftingUiConfig.new()
+	config.catalog_group_titles = ["Groß", "Klein"] as Array[String]
+
+	assert_string_contains("\n".join(config.validate()), "catalog_group_titles")
+
+
+func test_an_empty_group_title_is_rejected() -> void:
+	var config := JewelcraftingUiConfig.new()
+	config.catalog_group_titles = ["Groß", " ", "Mehrfach"] as Array[String]
+
+	assert_string_contains("\n".join(config.validate()), "catalog_group_titles[1]")
+
+
+func test_the_frame_def_defaults_to_the_large_group_without_order() -> void:
+	var frame := FrameDef.new()
+
+	assert_eq(frame.catalog_group, FrameDef.CatalogGroup.LARGE)
+	assert_eq(frame.sort_order, 0)

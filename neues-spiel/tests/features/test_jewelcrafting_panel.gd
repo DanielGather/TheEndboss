@@ -24,11 +24,28 @@ func _label(panel: JewelcraftingPanel, node_name: String) -> Label:
 	return _detail(panel).get_node("%" + node_name) as Label
 
 
-func _choose(panel: JewelcraftingPanel) -> void:
-	var list := panel.get_node("%RecipeList") as RecipeList
-	var entry := list.get_child(0) as RecipeListEntry
-	assert_eq(entry.get_recipe_id(), RECIPE_ID)
-	(entry.get_node("%Frame") as Button).pressed.emit()
+func _entries(panel: JewelcraftingPanel) -> Array[RecipeListEntry]:
+	var entries: Array[RecipeListEntry] = []
+	for child in (panel.get_node("%RecipeList") as RecipeList).get_children():
+		if child is RecipeListEntry:
+			entries.append(child)
+	return entries
+
+
+func _headings(panel: JewelcraftingPanel) -> Array[String]:
+	var headings: Array[String] = []
+	for child in (panel.get_node("%RecipeList") as RecipeList).get_children():
+		if child is Label:
+			headings.append((child as Label).text)
+	return headings
+
+
+func _choose(panel: JewelcraftingPanel, recipe_id: String = RECIPE_ID) -> void:
+	for entry in _entries(panel):
+		if entry.get_recipe_id() == recipe_id:
+			(entry.get_node("%Frame") as Button).pressed.emit()
+			return
+	fail_test("kein Eintrag für %s" % recipe_id)
 
 
 func _craft_button(panel: JewelcraftingPanel) -> Button:
@@ -59,14 +76,61 @@ func test_the_title_and_the_skill_name_are_juwelier() -> void:
 	)
 
 
-func test_the_list_shows_the_wedge_frame() -> void:
+func test_the_list_shows_the_wedge_frame_first() -> void:
 	var panel := _build_panel()
 	start_game_with(_character({}))
 
-	var list := panel.get_node("%RecipeList") as RecipeList
+	var entries := _entries(panel)
 
-	assert_eq(list.get_child_count(), 1)
-	assert_eq((list.get_child(0) as RecipeListEntry).get_recipe_id(), RECIPE_ID)
+	assert_eq(entries.size(), 19, "Keilrahmen und die 18 Rahmen des Katalogs")
+	assert_eq(entries[0].get_recipe_id(), RECIPE_ID)
+
+
+func test_the_list_has_a_heading_for_each_group() -> void:
+	var panel := _build_panel()
+	start_game_with(_character({}))
+
+	assert_eq(_headings(panel), ["GROß", "KLEIN", "MEHRFACH"] as Array[String])
+
+
+func test_a_heading_stands_right_before_the_first_frame_of_its_group() -> void:
+	var panel := _build_panel()
+	start_game_with(_character({}))
+
+	var children := (panel.get_node("%RecipeList") as RecipeList).get_children()
+
+	assert_true(children[0] is Label, "zuerst die Überschrift Groß")
+	assert_eq((children[1] as RecipeListEntry).get_recipe_id(), RECIPE_ID)
+	assert_eq((children[6] as RecipeListEntry).get_recipe_id(), "craft_copper_pillar_frame")
+	assert_eq((children[7] as Label).text, "KLEIN")
+	assert_eq((children[8] as RecipeListEntry).get_recipe_id(), "craft_copper_setting_frame")
+
+
+func test_the_frames_are_listed_in_the_order_of_the_catalog() -> void:
+	var panel := _build_panel()
+	start_game_with(_character({}))
+
+	var recipe_ids: Array[String] = []
+	for entry in _entries(panel):
+		recipe_ids.append(entry.get_recipe_id())
+
+	var expected_ids: Array[String] = ["craft_copper_wedge_frame"]
+	for frame_row: Array in FrameCatalogFixture.catalog():
+		expected_ids.append("craft_%s" % frame_row[0])
+	assert_eq(recipe_ids, expected_ids)
+
+
+func test_choosing_a_small_frame_shows_its_own_shape_and_cost() -> void:
+	var panel := _build_panel()
+	start_game_with(_character({"ingot_copper": 10}))
+
+	_choose(panel, "craft_copper_setting_frame")
+
+	var preview := _detail(panel).get_node("%Preview") as FramePatternPreview
+	assert_eq(preview.get_frame_cells().size(), 4)
+	assert_eq(preview.get_bonus_cells().size(), 1)
+	assert_eq(_label(panel, "BonusCellsLabel").text, "1 Bonusfelder")
+	assert_false(_craft_button(panel).disabled, "10 Kupferbarren genügen für die Fassung")
 
 
 func test_choosing_the_frame_shows_shape_bonuses_and_material() -> void:
