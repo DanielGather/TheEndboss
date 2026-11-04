@@ -4,7 +4,7 @@ extends VBoxContainer
 ## (Beschluss 39) zeigt es die aktuelle Stufe, die nächste Stufe (Zuwachs, Gesamtbonus und die Werte
 ## danach), die Kosten mit der vorhandenen Menge und den Knopf "Verbessern". Ist alles verbessert,
 ## steht "Höchste Stufe erreicht." da, hat das Item keine Stufen, "Nicht verbesserbar" (beides ohne
-## Knopf).
+## Knopf). Die Werte des Items stehen immer da: die der nächsten Stufe, sonst die aktuellen.
 ##
 ## Das Panel liest nur den `GameState` und ruft dessen Aktion `upgrade_item` auf; den Grund, warum
 ## ein Verbessern nicht geht, fragt es mit `check_item_upgrade` (Code und Meldung der Domain, in der
@@ -81,14 +81,18 @@ func refresh() -> void:
 	)
 
 	var has_next_step := current_level < upgrade_steps.size()
-	_next_step_heading.visible = has_next_step
-	_stat_list.visible = has_next_step
+	_next_step_heading.visible = true
+	_stat_list.visible = true
 	_cost_heading.visible = has_next_step
 	_materials.visible = has_next_step
 	_upgrade_button.visible = has_next_step
 	# "Höchste Stufe erreicht." gibt es nur für ein Item mit Stufen, alle sind erreicht.
 	_max_level_label.visible = not upgrade_steps.is_empty() and not has_next_step
 	if not has_next_step:
+		_next_step_heading.text = ui_config.current_stats_heading.to_upper()
+		_stat_list.show_stats(
+			CharacterStats.compute_item_stats(selected_entry.item_id, current_level, game_content)
+		)
 		_blocked_label.visible = false
 		return
 

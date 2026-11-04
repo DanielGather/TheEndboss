@@ -33,6 +33,11 @@ extends Resource
 ## Text, wenn alle Stufen erreicht sind.
 @export var max_level_reached: String = "Höchste Stufe erreicht."
 
+@export_group("Werte")
+## Überschrift über den Werten, wenn es keine nächste Stufe gibt (Höchststufe erreicht oder nicht
+## verbesserbar): Dann stehen darunter die aktuellen Werte des Items (angezeigt in Großbuchstaben).
+@export var current_stats_heading: String = "Aktuelle Werte"
+
 @export_group("Nächste Stufe")
 ## Überschrift über den Werten der nächsten Stufe; zuerst `%s` (Zuwachs dieser Stufe in Prozent),
 ## dann `%s` (Gesamtbonus danach in Prozent).
@@ -56,6 +61,7 @@ func validate() -> Array[String]:
 		"no_selection": no_selection,
 		"not_upgradable": not_upgradable,
 		"max_level_reached": max_level_reached,
+		"current_stats_heading": current_stats_heading,
 		"cost_heading": cost_heading,
 		"upgrade_button": upgrade_button,
 	}

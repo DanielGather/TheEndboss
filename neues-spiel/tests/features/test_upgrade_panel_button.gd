@@ -88,10 +88,19 @@ func test_on_the_highest_level_there_is_no_next_step() -> void:
 	var panel := build_panel_with_hat_selected()
 
 	assert_eq(label_text(panel, "LevelLabel"), "Stufe 3 / 3 · +30 % auf alle Werte")
-	assert_false(is_shown(panel, "NextStepHeading"))
-	assert_false(is_shown(panel, "StatList"))
 	assert_false(is_shown(panel, "CostHeading"))
 	assert_false(is_shown(panel, "Materials"))
+
+
+func test_on_the_highest_level_the_current_values_are_still_shown() -> void:
+	# Kupferhut auf Stufe 3 (+30 %): 5 * 1,3 = 6,5 Leben.
+	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	var panel := build_panel_with_hat_selected()
+
+	assert_true(is_shown(panel, "NextStepHeading"))
+	assert_eq(label_text(panel, "NextStepHeading"), "AKTUELLE WERTE")
+	assert_true(is_shown(panel, "StatList"))
+	assert_eq(stat_lines(panel)[0], "+6,5 Leben")
 
 
 func test_below_the_highest_level_the_max_text_is_hidden() -> void:
@@ -110,8 +119,9 @@ func test_an_item_without_steps_says_it_is_not_upgradable() -> void:
 
 	assert_eq(label_text(panel, "LevelLabel"), "Nicht verbesserbar")
 	assert_false(is_shown(panel, "UpgradeButton"))
-	assert_false(is_shown(panel, "NextStepHeading"))
 	assert_false(is_shown(panel, "Materials"))
+	assert_eq(label_text(panel, "NextStepHeading"), "AKTUELLE WERTE")
+	assert_true(is_shown(panel, "StatList"), "die Werte des Items stehen trotzdem da")
 
 
 func test_an_item_without_steps_is_not_on_the_highest_level() -> void:

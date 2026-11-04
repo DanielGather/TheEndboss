@@ -87,6 +87,7 @@ func test_an_empty_text_is_rejected() -> void:
 		"upgrade_button",
 		"not_upgradable",
 		"max_level_reached",
+		"current_stats_heading",
 		"cost_heading"
 	]:
 		var config := UpgradeUiConfig.new()

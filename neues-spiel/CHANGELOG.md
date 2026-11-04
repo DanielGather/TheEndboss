@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.3 – 03.11.2026
+- Geändert: Das Verbessern-Fenster zeigt die Werte des gewählten Items auch auf der höchsten Stufe (und bei Items ohne Stufen) unter „Aktuelle Werte“, nicht mehr nur die der nächsten Stufe
 - Neu: Rahmen im Inventar. Die Bonusfelder eines Rahmens sind leicht getönt (mit dünnem Rand, auch unter Items), am Rahmen steht der Füllstand („6 / 9“, bei vollem Rahmen „9 / 9 ✓“), und ein voller Rahmen leuchtet sanft. Beim Ziehen leuchten die Bonusfelder grün, auf denen ein Item komplett läge; beim Ziehen eines Rahmens siehst du seine Bonusfelder. Im Lager sind Rahmen gedämpft. Die Infokästen nennen die Boni und den Stand des Rahmens, Items im Rahmen zeigen „Kupferner Keilrahmen: +10 %“ und ihre Werte samt Bonus
 - Neu: Juwelier. Der neue Beruf stellt Rahmen her; der Kupferne Keilrahmen kostet 30 Kupferbarren (15 XP) und landet im Lager. Items, die komplett in den Bonusfeldern eines Rahmens liegen, bekommen +10 % auf alle Werte, bei vollem Rahmen +20 %. Rahmen wirken nur im aktiven Raster, und die Werteübersicht zeigt den Rahmenbonus als eigene Quelle. Das aktive Raster ist jetzt 8 x 6 groß
 - Neu: Items lassen sich beim Ziehen im Inventar mit F spiegeln (links und rechts vertauscht), zusätzlich zum Drehen mit R. Die Spiegelung bleibt nach dem Ablegen und beim Neustart erhalten. Der Hinweis unter den Rastern nennt beide Tasten
