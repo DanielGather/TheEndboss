@@ -29,6 +29,8 @@ static func get_label(equipment_slot: GridEquipmentItemDef.EquipmentSlot) -> Str
 			label = "Hals"
 		GridEquipmentItemDef.EquipmentSlot.RING:
 			label = "Ring"
+		GridEquipmentItemDef.EquipmentSlot.FRAME:
+			label = "Rahmen"
 		_:
 			assert(false, "Unbekannte Ausrüstungsart: %d" % equipment_slot)
 	return label

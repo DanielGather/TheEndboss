@@ -247,8 +247,8 @@ func test_equipment_has_the_stats_of_the_reference_project() -> void:
 	# 0,05 Leben/s (die Kommentare nennen +10 und +0,25), siehe docs/migration/NOTES.md.
 	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd.
 	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 15:
-		fail_test("Erwartet 15 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
+	if equipment_by_id.size() != 16:
+		fail_test("Erwartet 16 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
 		return
 
 	_assert_stats(

@@ -52,20 +52,38 @@ static func get_occupied_cells(shape: Array[Vector2i], placement: GridPlacement)
 	return occupied_cells
 
 
+## Die Bonusfelder eines Rahmens an dieser Stelle im Raster (gespiegelt, gedreht und verschoben,
+## wie die Rahmenfelder). Leer, wenn das Item kein Rahmen ist. Sie belegen nichts: Andere Items
+## dürfen
+## darauf liegen, nur im Raster müssen sie liegen (`check_placement`).
+static func get_bonus_cells(
+	shape: Array[Vector2i], bonus_shape: Array[Vector2i], placement: GridPlacement
+) -> Array[Vector2i]:
+	var offset := placement.get_position()
+	var bonus_cells: Array[Vector2i] = []
+	for cell in ShapeUtil.transform_bonus_cells(
+		shape, bonus_shape, placement.rotation_quarter_turns, placement.is_mirrored
+	):
+		bonus_cells.append(cell + offset)
+	return bonus_cells
+
+
 ## Prüft, ob ein Item mit dieser Form an dieser Stelle ins Raster passt. Fehlschlag mit
 ## GRID_OUT_OF_BOUNDS, GRID_UNKNOWN_ITEM (ein Item, das schon im Raster liegt, hat keine Form) oder
 ## GRID_OVERLAP, in dieser Reihenfolge. `ignored_instance_id` blendet beim Verschieben die eigene
-## alte Position aus (leer = nichts ausblenden).
+## alte Position aus (leer = nichts ausblenden). Ein Rahmen (`bonus_shape` nicht leer) muss auch mit
+## allen Bonusfeldern im Raster liegen.
 static func check_placement(
 	entries: Array[GridItemEntry],
 	grid_size: Vector2i,
 	shape_by_item_id: Dictionary[String, ItemShape],
 	shape: Array[Vector2i],
 	placement: GridPlacement,
-	ignored_instance_id: String = ""
+	ignored_instance_id: String = "",
+	bonus_shape: Array[Vector2i] = []
 ) -> Outcome:
 	var new_cells := get_occupied_cells(shape, placement)
-	for new_cell in new_cells:
+	for new_cell in new_cells + get_bonus_cells(shape, bonus_shape, placement):
 		if not _is_inside_grid(new_cell, grid_size):
 			return _failure(ErrorCodes.GRID_OUT_OF_BOUNDS)
 
@@ -96,11 +114,19 @@ static func find_first_fit(
 
 	# Die belegten Zellen werden einmal gesammelt statt für jede Stelle neu (gleiches Ergebnis wie
 	# ein `check_placement` je Stelle, nur ohne die Form jedes Items jedes Mal neu zu lesen).
+	var bonus_shape := _get_bonus_cells(shape_by_item_id, item_id)
 	for quarter_turns in ROTATIONS:
 		var rotated_shape := rotate_shape(shape, quarter_turns)
+		var rotated_bonus_cells := ShapeUtil.transform_bonus_cells(
+			shape, bonus_shape, quarter_turns, false
+		)
 		for row in grid_size.y:
 			for column in grid_size.x:
-				if _fits(rotated_shape, Vector2i(column, row), grid_size, occupied_cells):
+				var top_left := Vector2i(column, row)
+				if (
+					_fits(rotated_shape, top_left, grid_size, occupied_cells)
+					and _is_inside(rotated_bonus_cells, top_left, grid_size)
+				):
 					return GridPlacement.create(column, row, quarter_turns)
 	return null
 
@@ -124,6 +150,14 @@ static func validate_grid_layout(
 		if shape.is_empty():
 			return _failure(ErrorCodes.GRID_UNKNOWN_ITEM)
 
+		var bonus_cells := get_bonus_cells(
+			shape,
+			_get_bonus_cells(shape_by_item_id, grid_entry.item_id),
+			grid_entry.get_placement()
+		)
+		for bonus_cell in bonus_cells:
+			if not _is_inside_grid(bonus_cell, grid_size):
+				return _failure(ErrorCodes.GRID_OUT_OF_BOUNDS)
 		for cell in get_occupied_cells(shape, grid_entry.get_placement()):
 			if not _is_inside_grid(cell, grid_size):
 				return _failure(ErrorCodes.GRID_OUT_OF_BOUNDS)
@@ -234,7 +268,8 @@ static func plan_grid_move(
 		shape_by_item_id,
 		shape,
 		move.placement,
-		move.instance_id
+		move.instance_id,
+		_get_bonus_cells(shape_by_item_id, moved_entry.item_id)
 	)
 	if not placement_check.is_ok:
 		return placement_check
@@ -313,6 +348,25 @@ static func _get_cells(
 	return item_shape.get_cells()
 
 
+## Die Bonusfelder der Form dieses Items (nur Rahmen haben welche), sonst leer.
+static func _get_bonus_cells(
+	shape_by_item_id: Dictionary[String, ItemShape], item_id: String
+) -> Array[Vector2i]:
+	var item_shape: ItemShape = shape_by_item_id.get(item_id, null)
+	if item_shape == null:
+		var no_cells: Array[Vector2i] = []
+		return no_cells
+	return item_shape.get_bonus_cells()
+
+
+## Liegen alle Zellen (mit ihrer oberen linken Ecke auf `top_left`) im Raster?
+static func _is_inside(cells: Array[Vector2i], top_left: Vector2i, grid_size: Vector2i) -> bool:
+	for cell in cells:
+		if not _is_inside_grid(cell + top_left, grid_size):
+			return false
+	return true
+
+
 ## Trägt die Zellen aller Einträge (ohne `ignored_instance_id`) in `occupied_cells` ein. Gibt false
 ## zurück, sobald ein Eintrag keine Form hat; `occupied_cells` ist dann unvollständig.
 static func _collect_occupied_cells(
@@ -383,7 +437,13 @@ static func _split_by_fit(
 			shape.is_empty()
 			or (
 				check_placement(
-					split.kept, grid_size, shape_by_item_id, shape, grid_entry.get_placement()
+					split.kept,
+					grid_size,
+					shape_by_item_id,
+					shape,
+					grid_entry.get_placement(),
+					"",
+					_get_bonus_cells(shape_by_item_id, grid_entry.item_id)
 				)
 				. is_ok
 			)

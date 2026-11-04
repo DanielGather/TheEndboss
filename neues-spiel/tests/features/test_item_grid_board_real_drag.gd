@@ -8,10 +8,10 @@ extends ItemGridBoardTestCase
 # am Ende) wirklich so laufen.
 #
 # Erwartete Werte: siehe `ItemGridBoardTestCase` (Standard-Spielstand). Die beiden Raster liegen
-# nebeneinander im SubViewport: das aktive bei (10, 10), das Lager bei (300, 10).
+# nebeneinander im SubViewport: das aktive bei (10, 10), das Lager bei (400, 10).
 
 const ACTIVE_POSITION: Vector2 = Vector2(10, 10)
-const STORAGE_POSITION: Vector2 = Vector2(300, 10)
+const STORAGE_POSITION: Vector2 = Vector2(400, 10)
 
 var _viewport: SubViewport
 var _active_board: ItemGridBoard
@@ -22,7 +22,7 @@ func before_each() -> void:
 	super.before_each()
 	start_with_standard_save()
 	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(900, 700)
+	_viewport.size = Vector2i(1100, 700)
 	add_child_autofree(_viewport)
 	_active_board = _add_board(GridLayouts.GridName.ACTIVE, ACTIVE_POSITION)
 	_storage_board = _add_board(GridLayouts.GridName.STORAGE, STORAGE_POSITION)
@@ -171,9 +171,9 @@ func test_the_dragged_item_stays_pale_during_the_drag_and_opaque_after_it() -> v
 
 func test_r_during_the_drag_turns_the_item_before_the_drop() -> void:
 	# Die Schultern (3 x 1) liegen im Lager bei Spalte 6 (Zelle 6,0); gezogen und mit R gedreht
-	# passen sie senkrecht ins aktive Raster, waagerecht ragen sie über den Rand (Spalten 2 bis 4).
+	# passen sie senkrecht ins aktive Raster, waagerecht ragen sie über den Rand (Spalten 6 bis 8).
 	var shoulders_point := STORAGE_POSITION + Vector2(BORDER + 6.5 * CELL, BORDER + CELL / 2.0)
-	var target := ACTIVE_POSITION + pointer_at(3.5, 2.5)
+	var target := ACTIVE_POSITION + pointer_at(7.5, 2.5)
 
 	await _drag(shoulders_point, target, _press_r)
 
@@ -182,12 +182,12 @@ func test_r_during_the_drag_turns_the_item_before_the_drop() -> void:
 	if moved == null:
 		return
 	assert_eq(moved.rotation_quarter_turns, 1)
-	assert_eq(moved.get_position(), Vector2i(3, 1))
+	assert_eq(moved.get_position(), Vector2i(7, 1))
 
 
 func test_without_r_the_same_drop_is_refused() -> void:
 	var shoulders_point := STORAGE_POSITION + Vector2(BORDER + 6.5 * CELL, BORDER + CELL / 2.0)
-	var target := ACTIVE_POSITION + pointer_at(3.5, 2.5)
+	var target := ACTIVE_POSITION + pointer_at(7.5, 2.5)
 
 	await _drag(shoulders_point, target)
 

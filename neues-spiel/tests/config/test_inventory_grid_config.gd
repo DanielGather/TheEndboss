@@ -31,7 +31,8 @@ func test_all_inventory_grid_config_files_are_valid() -> void:
 func test_inventory_grid_config_has_the_values_of_the_reference_project() -> void:
 	# Erwartung: ACTIVE_GRID_SIZE = 4 x 6 und STORAGE_GRID_SIZE = 12 x 12 in TheIdle
 	# (shared/game-rules/inventoryGrid.config.ts). Bewusst anders (Wunsch von Daniel): keine
-	# Starter-Items, ein neuer Charakter beginnt mit leerem Lager.
+	# Starter-Items, ein neuer Charakter beginnt mit leerem Lager, und das aktive Raster ist 8 x 6,
+	# damit der Keilrahmen des Juwelier (PRD Juwelier) hineinpasst.
 	var config := load(INVENTORY_GRID_CONFIG_PATH) as InventoryGridConfig
 	assert_not_null(
 		config, "%s lässt sich nicht als InventoryGridConfig laden" % INVENTORY_GRID_CONFIG_PATH
@@ -39,7 +40,7 @@ func test_inventory_grid_config_has_the_values_of_the_reference_project() -> voi
 	if config == null:
 		return
 
-	assert_eq(config.active_grid_size, Vector2i(4, 6))
+	assert_eq(config.active_grid_size, Vector2i(8, 6))
 	assert_eq(config.storage_grid_size, Vector2i(12, 12))
 	assert_eq(config.starter_storage_item_ids, [] as Array[String])
 

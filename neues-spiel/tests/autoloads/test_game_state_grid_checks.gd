@@ -51,10 +51,10 @@ func test_an_occupied_target_names_the_code_and_the_message_of_the_move() -> voi
 
 
 func test_a_target_beyond_the_edge_names_the_code_and_the_message_of_the_move() -> void:
-	# Der Hut ist 2 breit: Ab Spalte 3 ragt er über die Spalten 0 bis 3 hinaus.
+	# Der Hut ist 2 breit: Ab Spalte 7 ragt er über die Spalten 0 bis 7 hinaus.
 	start_with(character_with_hat_in_the_storage())
 
-	var outcome := game_state.check_grid_move(_move_to_active(HAT, 3, 0, 0))
+	var outcome := game_state.check_grid_move(_move_to_active(HAT, 7, 0, 0))
 
 	assert_eq(outcome.code, ErrorCodes.GRID_OUT_OF_BOUNDS)
 	assert_eq(outcome.message, "Das Item ragt über den Rand des Rasters hinaus.")
@@ -79,12 +79,12 @@ func test_an_unknown_instance_is_named() -> void:
 
 
 func test_the_rotation_of_the_move_counts() -> void:
-	# Die Schultern sind 3 x 1: Bei Spalte 2 ragen sie (Spalten 2 bis 4) über den Rand, einmal
-	# gedreht (1 x 3) liegen sie in Spalte 2, Zeilen 0 bis 2.
+	# Die Schultern sind 3 x 1: Bei Spalte 6 ragen sie (Spalten 6 bis 8) über den Rand, einmal
+	# gedreht (1 x 3) liegen sie in Spalte 6, Zeilen 0 bis 2.
 	start_with(_character_with_shoulders_in_the_storage())
 
-	var upright := game_state.check_grid_move(_move_to_active(SHOULDERS, 2, 0, 0))
-	var turned := game_state.check_grid_move(_move_to_active(SHOULDERS, 2, 0, 1))
+	var upright := game_state.check_grid_move(_move_to_active(SHOULDERS, 6, 0, 0))
+	var turned := game_state.check_grid_move(_move_to_active(SHOULDERS, 6, 0, 1))
 
 	assert_eq(upright.code, ErrorCodes.GRID_OUT_OF_BOUNDS)
 	assert_true(turned.is_ok, "%s: %s" % [turned.code, turned.message])

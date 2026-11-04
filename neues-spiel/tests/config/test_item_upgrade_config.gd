@@ -123,8 +123,10 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 	if config == null:
 		return
 
+	# Dazu der Keilrahmen: Eintrag ohne Schritte ("nicht verbesserbar").
 	assert_eq(
-		config.upgrades.size(), EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size()
+		config.upgrades.size(),
+		EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size() + 1
 	)
 	_assert_steps(config, EXPECTED_COPPER_COSTS, "ingot_copper", EXPECTED_COPPER_BONUS_PERCENTS)
 

@@ -9,11 +9,13 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 15 Ausrüstungs-Items, alphabetisch: 5 Kupferteile und 10 Warlock-Teile (Boss-Beute).
+# Alle 16 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, der Kupferne Keilrahmen (Juwelier) und
+# 10 Warlock-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_boots",
 	"copper_gloves",
 	"copper_legs",
+	"copper_wedge_frame",
 	"iron_hat",
 	"iron_shoulders",
 	"warlock_boots",
@@ -65,7 +67,9 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.item_upgrade_config)
 	assert_not_null(content.feature_flags)
 	assert_not_null(content.dungeon)
-	assert_eq(content.items.size(), 21, "6 Ressourcen, 5 Kupferteile und 10 Warlock-Teile")
+	assert_eq(
+		content.items.size(), 22, "6 Ressourcen, 5 Kupferteile, 1 Rahmen und 10 Warlock-Teile"
+	)
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
 

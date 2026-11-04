@@ -206,9 +206,9 @@ func test_an_item_that_overlaps_another_moves_to_the_first_free_spot_of_its_grid
 
 
 func test_an_item_that_sticks_out_of_its_grid_moves_to_the_first_free_spot() -> void:
-	# iron_hat ist 2 Spalten breit, das aktive Raster 4 Spalten: Spalte 3 reicht über den Rand.
+	# iron_hat ist 2 Spalten breit, das aktive Raster 8 Spalten: Spalte 7 reicht über den Rand.
 	var document := SaveFixture.rich_document()
-	document["active_grid"] = [_grid_entry("starter-8-a", "iron_hat", 3, 0)]
+	document["active_grid"] = [_grid_entry("starter-8-a", "iron_hat", 7, 0)]
 	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
@@ -217,18 +217,18 @@ func test_an_item_that_sticks_out_of_its_grid_moves_to_the_first_free_spot() -> 
 
 
 func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() -> void:
-	# 4 x 6 Zellen fassen sechs 2 x 2-Helme; der siebte (auf dem ersten) muss ins Lager.
+	# 8 x 6 Zellen fassen zwölf 2 x 2-Helme; der dreizehnte (auf dem ersten) muss ins Lager.
 	var active_entries := []
-	for hat_index in 6:
+	for hat_index in 12:
 		active_entries.append(
 			_grid_entry(
 				"starter-%d-h" % hat_index,
 				"iron_hat",
-				(hat_index % 2) * 2,
-				floori(hat_index / 2.0) * 2
+				(hat_index % 4) * 2,
+				floori(hat_index / 4.0) * 2
 			)
 		)
-	active_entries.append(_grid_entry("starter-6-h", "iron_hat", 0, 0))
+	active_entries.append(_grid_entry("starter-12-h", "iron_hat", 0, 0))
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = active_entries
 	document["storage_grid"] = []
@@ -236,8 +236,8 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 
 	var save_data := assert_loaded(read_document(document))
 
-	assert_eq(save_data.active_grid.size(), 6)
-	assert_eq(GridFixture.describe(save_data.storage_grid), ["starter-6-h:iron_hat@0,0/0"])
+	assert_eq(save_data.active_grid.size(), 12)
+	assert_eq(GridFixture.describe(save_data.storage_grid), ["starter-12-h:iron_hat@0,0/0"])
 
 
 func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> void:

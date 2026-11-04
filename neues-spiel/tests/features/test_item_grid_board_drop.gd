@@ -196,7 +196,7 @@ func test_dropping_beyond_the_edge_changes_nothing_and_says_why() -> void:
 	var state_before := GameState.save_data
 	watch_signals(board)
 
-	board._drop_data(starter_hat_pointer_at(3, 2), drag_data_of(STARTER_HAT))
+	board._drop_data(starter_hat_pointer_at(7, 2), drag_data_of(STARTER_HAT))
 
 	assert_same(GameState.save_data, state_before)
 	assert_eq(repository.saved_documents.size(), 0)

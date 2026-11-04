@@ -61,7 +61,7 @@ func test_moving_an_unknown_instance_is_refused() -> void:
 func test_moving_out_of_the_grid_is_refused() -> void:
 	start_with(character_with_hat_in_the_storage())
 	var state_before := game_state.save_data
-	var move := GridMove.create(HAT, GridLayouts.GridName.ACTIVE, GridPlacement.create(3, 0, 0))
+	var move := GridMove.create(HAT, GridLayouts.GridName.ACTIVE, GridPlacement.create(7, 0, 0))
 
 	var outcome := game_state.move_grid_item(move)
 

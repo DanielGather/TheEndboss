@@ -84,3 +84,49 @@ func test_an_empty_shape_stays_empty() -> void:
 	var no_cells: Array[Vector2i] = []
 
 	assert_true(ShapeUtil.transform_cells(no_cells, 1, true).is_empty())
+
+
+# Bonusfelder: Sie werden mit derselben Verschiebung wie die Rahmenfelder normalisiert.
+
+
+func test_bonus_cells_follow_the_frame_when_rotated_and_mirrored() -> void:
+	# Quadrat-Rahmen 3x3 mit einem Bonusfeld in der Mitte rechts oben versetzt: ["XXX", "XOX", "XXX"].
+	var frame_cells: Array[Vector2i] = [
+		Vector2i(0, 0),
+		Vector2i(1, 0),
+		Vector2i(2, 0),
+		Vector2i(0, 1),
+		Vector2i(2, 1),
+		Vector2i(0, 2),
+		Vector2i(1, 2),
+		Vector2i(2, 2)
+	]
+	var bonus_cells: Array[Vector2i] = [Vector2i(1, 1)]
+
+	for mirrored: bool in [false, true]:
+		for quarter_turns in InventoryGrid.ROTATIONS:
+			var moved := ShapeUtil.transform_bonus_cells(
+				frame_cells, bonus_cells, quarter_turns, mirrored
+			)
+			assert_eq(moved, [Vector2i(1, 1)] as Array[Vector2i])
+
+
+func test_a_bonus_cell_keeps_its_place_relative_to_the_frame_cells() -> void:
+	# ["XX.", "XO."]-artig ist kein gültiger Rahmen, für die Mathematik genügt es: Das Bonusfeld liegt
+	# rechts unten neben dem Rahmen. Nach einer Vierteldrehung liegt es links unten.
+	var frame_cells: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]
+	var bonus_cells: Array[Vector2i] = [Vector2i(1, 1)]
+
+	var moved := ShapeUtil.transform_bonus_cells(frame_cells, bonus_cells, 1, false)
+
+	# Rahmen gedreht: (0,0)->(0,0), (1,0)->(0,1), (0,1)->(-1,0), normalisiert (+1 in x): (1,0), (1,1),
+	# (0,0).
+	# Bonus (1,1) -> (-1,1) -> (0,1).
+	assert_eq(moved, [Vector2i(0, 1)] as Array[Vector2i])
+
+
+func test_no_bonus_cells_stay_none() -> void:
+	var frame_cells: Array[Vector2i] = [Vector2i(0, 0)]
+	var no_cells: Array[Vector2i] = []
+
+	assert_true(ShapeUtil.transform_bonus_cells(frame_cells, no_cells, 2, true).is_empty())

@@ -10,8 +10,9 @@ extends Resource
 ## - Lager: Reserve zum Ausprobieren, hier zählen keine Werte.
 
 @export_group("Rastergrößen")
-## Größe des aktiven Rasters: x = Spalten, y = Zeilen. Referenzwert: 4 x 6.
-@export var active_grid_size: Vector2i = Vector2i(4, 6)
+## Größe des aktiven Rasters: x = Spalten, y = Zeilen. Referenzwert 4 x 6; hier 8 x 6, damit der
+## Keilrahmen des Juwelier (6 x 5, gedreht 5 x 6) samt Platz für Items hineinpasst.
+@export var active_grid_size: Vector2i = Vector2i(8, 6)
 ## Größe des Lagers: x = Spalten, y = Zeilen. Referenzwert: 12 x 12.
 @export var storage_grid_size: Vector2i = Vector2i(12, 12)
 

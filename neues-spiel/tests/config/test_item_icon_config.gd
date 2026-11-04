@@ -73,6 +73,7 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"equip-feet": "#c85cff",
 		"equip-neck": "#ff5ca8",
 		"equip-ring": "#ffe45c",
+		"equip-frame": "#b87333",
 	}
 	for icon_ref in expected_colors:
 		_assert_color(config.get_placeholder_color(icon_ref), expected_colors[icon_ref], icon_ref)

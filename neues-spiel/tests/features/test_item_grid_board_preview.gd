@@ -45,15 +45,15 @@ func test_an_occupied_spot_refuses_the_item_and_shows_a_red_preview() -> void:
 
 
 func test_a_spot_beyond_the_edge_refuses_the_item_and_shows_only_the_cells_inside() -> void:
-	# Bei Spalte 3 reicht der 2 breite Hut bis Spalte 4: Das Raster hat die Spalten 0 bis 3.
+	# Bei Spalte 7 reicht der 2 breite Hut bis Spalte 8: Das Raster hat die Spalten 0 bis 7.
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	var can_drop := board._can_drop_data(starter_hat_pointer_at(3, 2), drag_data_of(STARTER_HAT))
+	var can_drop := board._can_drop_data(starter_hat_pointer_at(7, 2), drag_data_of(STARTER_HAT))
 
 	assert_false(can_drop)
 	assert_false(board.is_preview_valid())
-	assert_eq(describe_cells(board.get_preview_cells()), "3,2 3,3", "nur die Zellen im Raster")
+	assert_eq(describe_cells(board.get_preview_cells()), "7,2 7,3", "nur die Zellen im Raster")
 
 
 func test_a_spot_beyond_the_bottom_edge_shows_only_the_cells_inside() -> void:

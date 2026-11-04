@@ -9,20 +9,20 @@ extends ItemGridBoardTestCase
 
 
 func test_the_rotation_of_the_drag_decides_the_cells() -> void:
-	# Die Schultern sind 3 x 1; um eine Vierteldrehung gedreht 1 x 3. Zeiger in Zellen (3,5 | 2,5).
+	# Die Schultern sind 3 x 1; um eine Vierteldrehung gedreht 1 x 3. Zeiger in Zellen (7,5 | 2,5).
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 	var shoulders_data := drag_data_of(SHOULDERS)
-	var pointer := pointer_at(3.5, 2.5)
+	var pointer := pointer_at(7.5, 2.5)
 
 	var upright := board._can_drop_data(pointer, shoulders_data)
-	assert_false(upright, "waagerecht ragt es über den rechten Rand (Spalten 2 bis 4)")
-	assert_eq(describe_cells(board.get_preview_cells()), "2,2 3,2")
+	assert_false(upright, "waagerecht ragt es über den rechten Rand (Spalten 6 bis 8)")
+	assert_eq(describe_cells(board.get_preview_cells()), "6,2 7,2")
 
 	shoulders_data.rotation_quarter_turns = 1
 	var turned := board._can_drop_data(pointer, shoulders_data)
-	assert_true(turned, "senkrecht passt es (Spalte 3, Zeilen 1 bis 3)")
-	assert_eq(describe_cells(board.get_preview_cells()), "3,1 3,2 3,3")
+	assert_true(turned, "senkrecht passt es (Spalte 7, Zeilen 1 bis 3)")
+	assert_eq(describe_cells(board.get_preview_cells()), "7,1 7,2 7,3")
 
 
 func test_turning_while_the_pointer_rests_updates_the_preview() -> void:
@@ -31,13 +31,13 @@ func test_turning_while_the_pointer_rests_updates_the_preview() -> void:
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 	var shoulders_data := drag_data_of(SHOULDERS)
-	board._can_drop_data(pointer_at(3.5, 2.5), shoulders_data)
+	board._can_drop_data(pointer_at(7.5, 2.5), shoulders_data)
 	assert_false(board.is_preview_valid())
 
 	shoulders_data.rotate_clockwise()
 
 	assert_true(board.is_preview_valid())
-	assert_eq(describe_cells(board.get_preview_cells()), "3,1 3,2 3,3")
+	assert_eq(describe_cells(board.get_preview_cells()), "7,1 7,2 7,3")
 	assert_eq(board.get_preview_color(), ui_config.preview_valid_color)
 
 
@@ -45,21 +45,21 @@ func test_each_turn_updates_the_preview_once_more() -> void:
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 	var shoulders_data := drag_data_of(SHOULDERS)
-	board._can_drop_data(pointer_at(3.5, 2.5), shoulders_data)
+	board._can_drop_data(pointer_at(7.5, 2.5), shoulders_data)
 
 	shoulders_data.rotate_clockwise()
 	shoulders_data.rotate_clockwise()
 
 	# Zweimal gedreht ist es wieder waagerecht.
 	assert_false(board.is_preview_valid())
-	assert_eq(describe_cells(board.get_preview_cells()), "2,2 3,2")
+	assert_eq(describe_cells(board.get_preview_cells()), "6,2 7,2")
 
 
 func test_a_grid_the_pointer_has_not_visited_ignores_the_rotation() -> void:
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 	var shoulders_data := drag_data_of(SHOULDERS)
-	board._can_drop_data(pointer_at(3.5, 2.5), shoulders_data)
+	board._can_drop_data(pointer_at(7.5, 2.5), shoulders_data)
 	board.clear_preview()
 
 	shoulders_data.rotate_clockwise()
@@ -155,7 +155,7 @@ func test_a_new_drag_replaces_the_one_the_preview_followed_before() -> void:
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 	var old_drag := drag_data_of(SHOULDERS)
 	var new_drag := drag_data_of(STARTER_HAT)
-	board._can_drop_data(pointer_at(3.5, 2.5), old_drag)
+	board._can_drop_data(pointer_at(7.5, 2.5), old_drag)
 	board._can_drop_data(starter_hat_pointer_at(2, 2), new_drag)
 
 	old_drag.rotate_clockwise()

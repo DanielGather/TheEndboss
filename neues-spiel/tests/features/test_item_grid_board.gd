@@ -20,7 +20,7 @@ func test_the_active_grid_is_as_large_as_its_cells_and_frame() -> void:
 
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	assert_eq(board.custom_minimum_size, Vector2(4 * CELL + 2 * BORDER, 6 * CELL + 2 * BORDER))
+	assert_eq(board.custom_minimum_size, Vector2(8 * CELL + 2 * BORDER, 6 * CELL + 2 * BORDER))
 
 
 func test_the_storage_is_as_large_as_its_cells_and_frame() -> void:

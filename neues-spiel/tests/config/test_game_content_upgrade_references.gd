@@ -101,7 +101,7 @@ func test_every_real_equipment_item_has_stats_and_an_upgrade_entry() -> void:
 			content.item_upgrade_config.get_upgrade_def(equipment.id),
 			"%s: Upgrade-Eintrag" % equipment.id
 		)
-	assert_eq(equipment_count, 15, "5 Kupferteile und 10 Warlock-Teile")
+	assert_eq(equipment_count, 16, "5 Kupferteile, 1 Rahmen und 10 Warlock-Teile")
 
 
 func test_an_equipment_item_that_is_not_upgradable_still_needs_an_entry() -> void:

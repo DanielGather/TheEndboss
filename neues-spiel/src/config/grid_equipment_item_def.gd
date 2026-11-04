@@ -18,6 +18,7 @@ enum EquipmentSlot {
 	FEET,
 	NECK,
 	RING,
+	FRAME,
 }
 
 @export_group("Ausrüstung")
@@ -28,6 +29,9 @@ enum EquipmentSlot {
 ## Flache Stat-Boni, solange das Item im aktiven Raster liegt. Pflicht. Alle acht Werte stehen
 ## einzeln im Block, 0 = kein Effekt.
 @export var stats: StatBlock
+## Nur bei einem Rahmen (Juwelier): seine Boni. Dann muss die Form Bonusfelder (O) haben, und ohne
+## Rahmen darf sie keine haben. Leer = normale Ausrüstung.
+@export var frame: FrameDef
 
 
 func validate() -> Array[String]:
@@ -40,10 +44,28 @@ func validate() -> Array[String]:
 	else:
 		for shape_problem in shape.validate():
 			problems.append("shape: %s" % shape_problem)
+		if shape.validate().is_empty():
+			problems.append_array(_find_frame_problems())
 
 	if stats == null:
 		problems.append("stats fehlt.")
 	else:
 		for stats_problem in stats.validate():
 			problems.append("stats: %s" % stats_problem)
+	return problems
+
+
+## Rahmen und Form gehören zusammen: Ein Rahmen braucht Bonusfelder, eine normale Ausrüstung hat
+## keine.
+func _find_frame_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if frame == null:
+		if shape.has_bonus_cells():
+			problems.append("shape hat Bonusfelder (O), aber frame fehlt.")
+		return problems
+
+	if not shape.has_bonus_cells():
+		problems.append("frame ist gesetzt, aber shape hat keine Bonusfelder (O).")
+	for frame_problem in frame.validate():
+		problems.append("frame: %s" % frame_problem)
 	return problems
