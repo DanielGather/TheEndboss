@@ -41,9 +41,25 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
-[node name="TierStrip" type="HFlowContainer" parent="Body"]
+[node name="TierRow" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="TierStrip" type="HFlowContainer" parent="Body/TierRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ModifierChoice" type="HFlowContainer" parent="Body/TierRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="ModifierChoiceTitle" type="Label" parent="Body/TierRow/ModifierChoice"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
 
 [node name="ModifiersLabel" type="Label" parent="Body"]
 unique_name_in_owner = true
