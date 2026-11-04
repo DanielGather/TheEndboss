@@ -23,13 +23,14 @@ static func create_base_stats(character_config: CharacterConfig) -> StatBlock:
 ## Die Werte eines Items nach Upgrades: jeder einzelne Wert wächst um `bonus_percent` Prozent
 ## (0 = unverändert). Eine einzige Stelle dafür (zusammen mit `_upgrade_factor`), damit
 ## Charakterwerte und Item-Anzeige nie auseinanderlaufen.
-static func scale_item_stats(item_stats: StatBlock, bonus_percent: float) -> StatBlock:
-	var upgrade_factor := _upgrade_factor(bonus_percent)
+## `frame_factor` ist der Faktor des Rahmens, in dem das Item liegt (1.0 = kein Rahmen).
+static func scale_item_stats(
+	item_stats: StatBlock, bonus_percent: float, frame_factor: float = 1.0
+) -> StatBlock:
+	var item_factor := _upgrade_factor(bonus_percent) * frame_factor
 	var scaled_stats := StatBlock.new()
 	for definition in Stats.get_definitions():
-		scaled_stats.set_value(
-			definition.key, item_stats.get_value(definition.key) * upgrade_factor
-		)
+		scaled_stats.set_value(definition.key, item_stats.get_value(definition.key) * item_factor)
 	return scaled_stats
 
 
@@ -62,6 +63,7 @@ static func _compute_breakdown(
 	stat_range: StatRange
 ) -> StatBreakdown:
 	var flat_bonus := 0.0
+	var frame_bonus := 0.0
 	# percent_bonus hat aktuell keine Quelle (Items geben nur flache Boni) und bleibt 0 - das Feld
 	# existiert weiterhin, weil StatBreakdown/StatRow generisch für spätere Bonus-Quellen (z. B.
 	# Buffs) ausgelegt sind (PRD Abschnitt 5).
@@ -71,10 +73,12 @@ static func _compute_breakdown(
 		if not equipment_stats_by_item_id.has(active_item.item_id):
 			continue
 		var item_value := equipment_stats_by_item_id[active_item.item_id].get_value(stat_key)
-		flat_bonus += item_value * _upgrade_factor(active_item.upgrade_bonus_percent)
+		var upgraded_value := item_value * _upgrade_factor(active_item.upgrade_bonus_percent)
+		flat_bonus += upgraded_value * active_item.frame_factor
+		frame_bonus += upgraded_value * (active_item.frame_factor - 1.0)
 
 	var total := _clamp_to_range((base_value + flat_bonus) * (1.0 + percent_bonus), stat_range)
-	return StatBreakdown.create(base_value, flat_bonus, percent_bonus, total)
+	return StatBreakdown.create(base_value, flat_bonus, percent_bonus, total, frame_bonus)
 
 
 ## Faktor eines Upgrade-Bonus: 0 % = 1.0, 15 % = 1.15.

@@ -14,8 +14,9 @@ extends RefCounted
 ## `StatCalculator.scale_item_stats` wendet sie auf alle Werte an. So nennt die Anzeige am Item
 ## genau den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
 ## Rohstoff) hat keine Werte.
+## `frame_factor`: Faktor des Rahmens, in dem das Item liegt (`FrameBonusCalc`); 1.0 = keiner.
 static func compute_item_stats(
-	item_id: String, upgrade_level: int, game_content: GameContent
+	item_id: String, upgrade_level: int, game_content: GameContent, frame_factor: float = 1.0
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
 	if equipment == null or equipment.stats == null:
@@ -24,7 +25,7 @@ static func compute_item_stats(
 	var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
 		item_id, upgrade_level, game_content.item_upgrade_config
 	)
-	return StatCalculator.scale_item_stats(equipment.stats, upgrade_bonus_percent)
+	return StatCalculator.scale_item_stats(equipment.stats, upgrade_bonus_percent, frame_factor)
 
 
 ## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es
@@ -37,6 +38,11 @@ static func compute_final_stats(
 	item_upgrades: Dictionary[String, int],
 	game_content: GameContent
 ) -> FinalStats:
+	var frame_bonus := FrameBonusCalc.compute(
+		active_grid,
+		game_content.get_equipment_shapes_by_item_id(),
+		game_content.get_frames_by_item_id()
+	)
 	var active_items: Array[ActiveItem] = []
 	for grid_entry in active_grid:
 		var upgrade_level := ItemUpgrade.get_item_upgrade_level(
@@ -45,7 +51,13 @@ static func compute_final_stats(
 		var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
 			grid_entry.item_id, upgrade_level, game_content.item_upgrade_config
 		)
-		active_items.append(ActiveItem.create(grid_entry.item_id, upgrade_bonus_percent))
+		active_items.append(
+			ActiveItem.create(
+				grid_entry.item_id,
+				upgrade_bonus_percent,
+				frame_bonus.get_item_multiplier(grid_entry.instance_id)
+			)
+		)
 
 	return StatCalculator.compute_stats(
 		StatCalculator.create_base_stats(game_content.character_config),

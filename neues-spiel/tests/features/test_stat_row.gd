@@ -196,3 +196,21 @@ func test_a_zero_equipment_bonus_still_shows_a_plus() -> void:
 	var breakdown_text := StatRow.format_breakdown(definition, _breakdown(100.0, 0.0, 0.0, 100.0))
 
 	assert_eq(breakdown_text, "Basis 100 · Ausrüstung +0 · Gesamt 100")
+
+
+func test_the_breakdown_lists_the_frame_part_separately() -> void:
+	# 105,5 Leben aus Ausrüstung, davon 0,5 vom Rahmen: Ausrüstung ohne Rahmen +5, Rahmen +0,5.
+	var definition := Stats.get_definition(Stats.StatKey.MAX_HP)
+	var breakdown := StatBreakdown.create(100.0, 5.5, 0.0, 105.5, 0.5)
+
+	var breakdown_text := StatRow.format_breakdown(definition, breakdown)
+
+	assert_eq(breakdown_text, "Basis 100 · Ausrüstung +5 · Rahmen +0.5 · Gesamt 105.5")
+
+
+func test_without_a_frame_the_breakdown_has_no_frame_part() -> void:
+	var definition := Stats.get_definition(Stats.StatKey.MAX_HP)
+
+	var breakdown_text := StatRow.format_breakdown(definition, _breakdown(100.0, 5.0, 0.0, 105.0))
+
+	assert_false(breakdown_text.contains("Rahmen"))
