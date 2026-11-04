@@ -3,7 +3,7 @@ extends RefCounted
 ## Eine Item-Instanz in einem Raster (GridItemEntry in inventoryGrid.ts): welches Item, wo und wie
 ## gedreht. Dasselbe Item darf mehrfach vorkommen, jede Instanz hat ihre eigene ID (z. B.
 ## "crafted-3"). Ob eine Instanz im aktiven Raster oder im Lager liegt, sagt die Liste, in der sie
-## steht.
+## steht. Die Form ist gedreht und, wenn `is_mirrored`, vorher gespiegelt (`ShapeUtil`).
 
 ## Eindeutige ID dieser Instanz, auch im Spielstand gespeichert.
 var instance_id: String
@@ -15,10 +15,17 @@ var column: int
 var row: int
 ## Drehung in Vierteldrehungen im Uhrzeigersinn, 0 bis 3.
 var rotation_quarter_turns: int
+## Ist die Form gespiegelt (links und rechts vertauscht, vor dem Drehen)?
+var is_mirrored: bool
 
 
 static func create(
-	instance: String, item: String, grid_column: int, grid_row: int, quarter_turns: int
+	instance: String,
+	item: String,
+	grid_column: int,
+	grid_row: int,
+	quarter_turns: int,
+	mirrored: bool = false
 ) -> GridItemEntry:
 	assert(
 		quarter_turns >= 0 and quarter_turns <= 3, "Drehung muss 0 bis 3 sein: %d" % quarter_turns
@@ -29,6 +36,7 @@ static func create(
 	entry.column = grid_column
 	entry.row = grid_row
 	entry.rotation_quarter_turns = quarter_turns
+	entry.is_mirrored = mirrored
 	return entry
 
 
@@ -37,6 +45,6 @@ func get_position() -> Vector2i:
 	return Vector2i(column, row)
 
 
-## Die Lage dieser Instanz ohne die IDs (Spalte, Zeile, Drehung).
+## Die Lage dieser Instanz ohne die IDs (Spalte, Zeile, Drehung, Spiegelung).
 func get_placement() -> GridPlacement:
-	return GridPlacement.create(column, row, rotation_quarter_turns)
+	return GridPlacement.create(column, row, rotation_quarter_turns, is_mirrored)

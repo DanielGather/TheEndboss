@@ -15,7 +15,7 @@ extends RefCounted
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 3
+const SCHEMA_VERSION: int = 4
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -341,6 +341,7 @@ static func _grid_to_array(grid_entries: Array[GridItemEntry]) -> Array:
 					"column": grid_entry.column,
 					"row": grid_entry.row,
 					"rotation_quarter_turns": grid_entry.rotation_quarter_turns,
+					"mirrored": grid_entry.is_mirrored,
 				}
 			)
 		)

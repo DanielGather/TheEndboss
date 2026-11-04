@@ -40,10 +40,51 @@ func test_a_migrated_document_keeps_everything_it_had() -> void:
 	assert_eq(save_data.boss_loot_claim_count, 1)
 
 
-func test_a_migrated_save_is_written_as_version_3() -> void:
+func test_a_migrated_save_is_written_as_version_4() -> void:
 	var save_data := assert_loaded(read_document(_load_v1_document()))
 
-	assert_eq(save_data.to_dict()["schema_version"], 3)
+	assert_eq(save_data.to_dict()["schema_version"], 4)
+
+
+func _version_3_document() -> Dictionary:
+	var document := SaveFixture.rich_document()
+	document["schema_version"] = 3
+	for grid_key: String in ["active_grid", "storage_grid"]:
+		for grid_entry: Dictionary in document[grid_key]:
+			grid_entry.erase("mirrored")
+	return document
+
+
+func test_a_version_3_document_gets_mirrored_false_on_every_item() -> void:
+	var save_data := assert_loaded(read_document(_version_3_document()))
+
+	assert_eq(save_data.get_all_grid_entries().size(), 4)
+	for grid_entry in save_data.get_all_grid_entries():
+		assert_false(grid_entry.is_mirrored, grid_entry.instance_id)
+	assert_eq(save_data.to_dict()["schema_version"], 4)
+
+
+func test_migrating_to_version_4_twice_changes_nothing_more() -> void:
+	var once: Variant = SaveMigration.upgrade(_version_3_document())
+
+	assert_eq(SaveMigration.upgrade(once), once)
+
+
+func test_a_mirrored_item_stays_mirrored_after_saving_and_loading() -> void:
+	var original := SaveFixture.rich_save()
+	original.active_grid[0] = SaveFixture.entry("crafted-0", "iron_hat", 0, 0, 1, true)
+
+	var reloaded := assert_loaded(read_document(SaveFixture.through_json(original.to_dict())))
+
+	assert_true(reloaded.active_grid[0].is_mirrored)
+	assert_eq(reloaded.active_grid[0].rotation_quarter_turns, 1)
+
+
+func test_a_grid_entry_without_a_boolean_for_mirrored_is_rejected() -> void:
+	var document := SaveFixture.rich_document()
+	document["active_grid"][0]["mirrored"] = 1
+
+	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "mirrored")
 
 
 func test_the_json_round_trip_of_a_version_1_file_loads_too() -> void:
@@ -79,10 +120,10 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 4
+	future_document["schema_version"] = 5
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "4")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "5")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:

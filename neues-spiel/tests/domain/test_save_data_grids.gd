@@ -265,4 +265,5 @@ func _grid_entry(instance_id: String, item_id: String, column: int, row: int) ->
 		"column": column,
 		"row": row,
 		"rotation_quarter_turns": 0,
+		"mirrored": false,
 	}

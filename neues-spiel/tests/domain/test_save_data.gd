@@ -17,7 +17,7 @@ func before_all() -> void:
 
 
 func test_the_schema_version_is_3() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 3)
+	assert_eq(SaveData.SCHEMA_VERSION, 4)
 
 
 func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
@@ -95,7 +95,7 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"storage_grid"
 		]
 	)
-	assert_eq(document["schema_version"], 3)
+	assert_eq(document["schema_version"], 4)
 
 
 func test_to_dict_writes_skills_and_account_stats() -> void:
@@ -150,7 +150,8 @@ func test_to_dict_writes_both_grids_entry_by_entry() -> void:
 				"item_id": "iron_hat",
 				"column": 0,
 				"row": 0,
-				"rotation_quarter_turns": 0
+				"rotation_quarter_turns": 0,
+				"mirrored": false
 			}
 		]
 	)
@@ -170,6 +171,15 @@ func test_to_dict_writes_a_rotation() -> void:
 	assert_eq(written["column"], 1)
 	assert_eq(written["row"], 2)
 	assert_eq(written["rotation_quarter_turns"], 3)
+
+
+func test_to_dict_writes_a_mirrored_item_as_mirrored() -> void:
+	var save_data := SaveFixture.rich_save()
+	save_data.active_grid[0] = SaveFixture.entry("crafted-0", "iron_hat", 1, 2, 1, true)
+
+	var written: Dictionary = save_data.to_dict()["active_grid"][0]
+
+	assert_true(written["mirrored"])
 
 
 func test_the_dictionary_is_a_copy_and_changing_it_does_not_change_the_save() -> void:

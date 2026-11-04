@@ -35,6 +35,10 @@ func _ready() -> void:
 	_active_panel.title = ui_config.active_grid_title
 	_storage_panel.title = ui_config.storage_grid_title
 	_hint_label.text = ui_config.hint_format % InputActionText.get_key_text(&"rotate_item")
+	if GameState.game_content != null and GameState.game_content.inventory_grid_config.allow_mirror:
+		_hint_label.text += (
+			ui_config.mirror_hint_format % InputActionText.get_key_text(&"mirror_item")
+		)
 	_error_label.visible = false
 	for board: ItemGridBoard in [_active_board, _storage_board]:
 		board.item_selected.connect(_on_item_selected)

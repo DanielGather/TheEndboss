@@ -57,3 +57,13 @@ func test_the_left_mouse_button_does_not_select_the_item() -> void:
 
 func test_select_item_has_no_other_input() -> void:
 	assert_eq(InputMap.action_get_events("select_item").size(), 1)
+
+
+func test_mirror_item_is_an_input_action_on_the_f_key() -> void:
+	assert_true(InputMap.has_action("mirror_item"))
+	assert_true(_key_event(KEY_F).is_action("mirror_item"))
+	assert_eq(InputMap.action_get_events("mirror_item").size(), 1)
+
+
+func test_the_rotate_key_does_not_mirror() -> void:
+	assert_false(_key_event(KEY_R).is_action("mirror_item"))

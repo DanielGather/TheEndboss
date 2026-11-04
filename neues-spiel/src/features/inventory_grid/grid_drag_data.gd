@@ -20,10 +20,16 @@ var item_id: String
 var source_grid: GridLayouts.GridName
 ## Drehung in Vierteldrehungen im Uhrzeigersinn, 0 bis 3.
 var rotation_quarter_turns: int
+## Ist das Item gespiegelt (links und rechts vertauscht, vor dem Drehen)?
+var is_mirrored: bool
 
 
 static func create(
-	instance: String, item: String, from_grid: GridLayouts.GridName, quarter_turns: int
+	instance: String,
+	item: String,
+	from_grid: GridLayouts.GridName,
+	quarter_turns: int,
+	mirrored: bool = false
 ) -> GridDragData:
 	assert(
 		quarter_turns >= 0 and quarter_turns <= 3, "Drehung muss 0 bis 3 sein: %d" % quarter_turns
@@ -33,10 +39,18 @@ static func create(
 	drag_data.item_id = item
 	drag_data.source_grid = from_grid
 	drag_data.rotation_quarter_turns = quarter_turns
+	drag_data.is_mirrored = mirrored
 	return drag_data
 
 
 ## Dreht das gezogene Item um eine Vierteldrehung im Uhrzeigersinn (nach 3 folgt wieder 0).
 func rotate_clockwise() -> void:
 	rotation_quarter_turns = (rotation_quarter_turns + 1) % 4
+	rotation_changed.emit()
+
+
+## Spiegelt das gezogene Item (links und rechts); ein zweites Mal hebt es wieder auf. Meldet
+## `rotation_changed`, weil die Vorschau sich wie bei einer Drehung neu rechnen muss.
+func mirror() -> void:
+	is_mirrored = not is_mirrored
 	rotation_changed.emit()

@@ -88,6 +88,34 @@ func test_r_rotates_the_dragged_item() -> void:
 	assert_eq(drag_data.rotation_quarter_turns, 1)
 
 
+func test_f_mirrors_the_dragged_item() -> void:
+	var view := build_view("iron_shoulders")
+	var drag_data := view._get_drag_data(Vector2.ZERO) as GridDragData
+
+	view._input(key_event(KEY_F))
+
+	assert_true(drag_data.is_mirrored)
+	assert_eq(drag_data.rotation_quarter_turns, 0)
+
+
+func test_f_does_nothing_when_mirroring_is_not_allowed() -> void:
+	var view := build_view("iron_shoulders")
+	view.is_mirror_allowed = false
+	var drag_data := view._get_drag_data(Vector2.ZERO) as GridDragData
+
+	view._input(key_event(KEY_F))
+
+	assert_false(drag_data.is_mirrored)
+
+
+func test_f_without_a_drag_mirrors_nothing() -> void:
+	var view := build_view("iron_shoulders")
+
+	view._input(key_event(KEY_F))
+
+	assert_false(view.is_being_dragged())
+
+
 func test_each_press_of_r_turns_another_quarter() -> void:
 	var view := build_view("iron_shoulders")
 	var drag_data := view._get_drag_data(Vector2.ZERO) as GridDragData

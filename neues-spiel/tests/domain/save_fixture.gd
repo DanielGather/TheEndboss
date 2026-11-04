@@ -29,9 +29,14 @@ static func load_content() -> GameContent:
 
 
 static func entry(
-	instance_id: String, item_id: String, column: int, row: int, quarter_turns: int = 0
+	instance_id: String,
+	item_id: String,
+	column: int,
+	row: int,
+	quarter_turns: int = 0,
+	is_mirrored: bool = false
 ) -> GridItemEntry:
-	return GridItemEntry.create(instance_id, item_id, column, row, quarter_turns)
+	return GridItemEntry.create(instance_id, item_id, column, row, quarter_turns, is_mirrored)
 
 
 static func rich_save() -> SaveData:

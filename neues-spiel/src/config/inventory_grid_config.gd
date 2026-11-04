@@ -15,6 +15,10 @@ extends Resource
 ## Größe des Lagers: x = Spalten, y = Zeilen. Referenzwert: 12 x 12.
 @export var storage_grid_size: Vector2i = Vector2i(12, 12)
 
+@export_group("Bedienung")
+## Dürfen Items beim Ziehen gespiegelt werden (Action `mirror_item`)? Aus = nur Drehen.
+@export var allow_mirror: bool = true
+
 @export_group("Starter-Items")
 ## Beispiel-Items zum Ausprobieren: landen im Lager eines neuen Charakters. Leere Liste = keine
 ## Starter-Items. Jede ID muss eine Ausrüstung sein (hat dann automatisch eine Form); das prüft

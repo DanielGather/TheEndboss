@@ -13,6 +13,8 @@ extends RefCounted
 const _VERSION_WITH_BEST_TIMES: int = 2
 ## Die Version, auf die Dokumente der Version 2 gehoben werden.
 const _VERSION_WITH_DUNGEON_PROGRESS: int = 3
+## Die Version, auf die Dokumente der Version 3 gehoben werden.
+const _VERSION_WITH_MIRRORING: int = 4
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -24,7 +26,21 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_best_times(document)
 	while _read_version(document) == _VERSION_WITH_DUNGEON_PROGRESS - 1:
 		_upgrade_to_dungeon_progress(document)
+	while _read_version(document) == _VERSION_WITH_MIRRORING - 1:
+		_upgrade_to_mirroring(document)
 	return document
+
+
+## Version 3 → 4: Jedes Item in den Rastern hat ein Feld `mirrored`, anfangs ungespiegelt.
+static func _upgrade_to_mirroring(document: Dictionary) -> void:
+	for grid_key: String in [SaveData.KEY_ACTIVE_GRID, SaveData.KEY_STORAGE_GRID]:
+		var grid_entries: Variant = document.get(grid_key)
+		if typeof(grid_entries) != TYPE_ARRAY:
+			continue
+		for grid_entry: Variant in grid_entries:
+			if typeof(grid_entry) == TYPE_DICTIONARY:
+				grid_entry["mirrored"] = false
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_MIRRORING
 
 
 ## Version 2 → 3: Fortschritt je Dungeon, anfangs leer.

@@ -92,7 +92,7 @@ func test_the_hint_names_the_key_from_the_input_map() -> void:
 
 	assert_eq(
 		(grids.get_node("%HintLabel") as Label).text,
-		"Item ziehen, um es zu verschieben. Beim Ziehen mit R drehen."
+		"Item ziehen, um es zu verschieben. Beim Ziehen mit R drehen. Mit F spiegeln."
 	)
 
 
@@ -282,7 +282,7 @@ func test_the_hint_follows_a_changed_key_binding() -> void:
 
 	assert_eq(
 		(grids.get_node("%HintLabel") as Label).text,
-		"Item ziehen, um es zu verschieben. Beim Ziehen mit Q drehen."
+		"Item ziehen, um es zu verschieben. Beim Ziehen mit Q drehen. Mit F spiegeln."
 	)
 	InputMap.action_erase_events(&"rotate_item")
 	for original_event in original_events:

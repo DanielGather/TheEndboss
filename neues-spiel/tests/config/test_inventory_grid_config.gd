@@ -90,3 +90,7 @@ func test_the_size_of_each_grid_is_found_by_its_name() -> void:
 
 	assert_eq(config.get_grid_size(GridLayouts.GridName.ACTIVE), Vector2i(3, 5))
 	assert_eq(config.get_grid_size(GridLayouts.GridName.STORAGE), Vector2i(7, 9))
+
+
+func test_mirroring_is_allowed_by_default() -> void:
+	assert_true(InventoryGridConfig.new().allow_mirror)

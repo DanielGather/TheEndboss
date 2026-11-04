@@ -104,3 +104,10 @@ func test_an_invisible_color_is_rejected() -> void:
 		config.set(property_name, Color(1, 1, 1, 0))
 
 		assert_string_contains(_problems_text(config), property_name)
+
+
+func test_a_mirror_hint_without_a_key_placeholder_is_rejected() -> void:
+	var config := _valid_config()
+	config.mirror_hint_format = " Mit F spiegeln."
+
+	assert_string_contains(_problems_text(config), "mirror_hint_format")

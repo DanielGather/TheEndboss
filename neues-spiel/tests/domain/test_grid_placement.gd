@@ -30,3 +30,15 @@ func test_an_entry_hands_out_its_placement() -> void:
 	assert_eq(placement.column, 2)
 	assert_eq(placement.row, 5)
 	assert_eq(placement.rotation_quarter_turns, 1)
+
+
+func test_a_placement_is_not_mirrored_unless_said_so() -> void:
+	assert_false(GridPlacement.create(2, 5, 1).is_mirrored)
+	assert_true(GridPlacement.create(2, 5, 1, true).is_mirrored)
+
+
+func test_an_entry_hands_out_its_mirroring_with_the_placement() -> void:
+	var entry := GridItemEntry.create("crafted-3", "iron_hat", 2, 5, 1, true)
+
+	assert_true(entry.is_mirrored)
+	assert_true(entry.get_placement().is_mirrored)

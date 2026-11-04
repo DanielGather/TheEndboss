@@ -13,7 +13,8 @@ extends Control
 ##   mit `_can_drop_data` und `_drop_data`. Der Mausfilter ist `PASS`, damit diese Fragen bis zum
 ##   Raster durchgereicht werden.
 ## - Action `rotate_item` (Beschluss 38): Nur während des Ziehens (`_input` ist sonst aus) dreht
-##   sie die Daten des Ziehens. Ein Klick ohne Ziehen dreht nichts (Beschluss 11).
+##   sie die Daten des Ziehens. Ein Klick ohne Ziehen dreht nichts (Beschluss 11). Ebenso spiegelt
+##   `mirror_item`, wenn `is_mirror_allowed` gesetzt ist.
 ## - Action `select_item` (Beschluss 39): Der Rechtsklick meldet `selected`.
 ## - `_make_custom_tooltip`: der Infokasten mit Name und Werten inklusive Upgrade-Bonus.
 ##
@@ -30,6 +31,9 @@ signal selected(instance_id: String)
 @export var tooltip_scene: PackedScene
 ## Das Symbol am Mauszeiger beim Ziehen (`ItemIcon`).
 @export var drag_icon_scene: PackedScene
+## Darf das Item beim Ziehen gespiegelt werden (`InventoryGridConfig.allow_mirror`)? Das Raster
+## setzt es, die Ansicht kennt die Config nicht.
+@export var is_mirror_allowed: bool = true
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -40,6 +44,7 @@ var _item: GridEquipmentItemDef = null
 var _item_stats: StatBlock = null
 var _upgrade_level: int = 0
 var _rotation_quarter_turns: int = 0
+var _is_mirrored: bool = false
 ## Die Zellen der gedrehten Form relativ zur oberen linken Ecke des Items.
 var _cells: Array[Vector2i] = []
 var _is_hovered: bool = false
@@ -81,7 +86,10 @@ func show_entry(
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
 	_rotation_quarter_turns = grid_entry.rotation_quarter_turns
-	_cells = InventoryGrid.rotate_shape(item.shape.get_cells(), _rotation_quarter_turns)
+	_is_mirrored = grid_entry.is_mirrored
+	_cells = ShapeUtil.transform_cells(
+		item.shape.get_cells(), _rotation_quarter_turns, _is_mirrored
+	)
 	# Ohne Text zeigt Godot keinen Tooltip; `_make_custom_tooltip` ersetzt den Inhalt.
 	tooltip_text = item.display_name
 	size = Vector2(GridGeometry.get_shape_bounds(_cells)) * float(ui_config.cell_size_px)
@@ -164,7 +172,9 @@ func _gui_input(event: InputEvent) -> void:
 ## Der Start des Ziehens. Das Item bleibt blass an seinem Platz, am Zeiger hängt sein Symbol, und
 ## solange es gezogen wird, dreht die Action `rotate_item` die Daten des Ziehens.
 func _get_drag_data(_at_position: Vector2) -> Variant:
-	_drag_data = GridDragData.create(instance_id, _item.id, grid_name, _rotation_quarter_turns)
+	_drag_data = GridDragData.create(
+		instance_id, _item.id, grid_name, _rotation_quarter_turns, _is_mirrored
+	)
 	set_process_input(true)
 	modulate.a = ui_config.dragged_opacity
 	# `set_drag_preview` gibt es nur während eines echten Ziehens (sonst ein Engine-Fehler).
@@ -174,10 +184,14 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 
 func _input(event: InputEvent) -> void:
-	if _drag_data == null or not event.is_action_pressed(&"rotate_item"):
+	if _drag_data == null:
 		return
-	_drag_data.rotate_clockwise()
-	get_viewport().set_input_as_handled()
+	if event.is_action_pressed(&"rotate_item"):
+		_drag_data.rotate_clockwise()
+		get_viewport().set_input_as_handled()
+	elif is_mirror_allowed and event.is_action_pressed(&"mirror_item"):
+		_drag_data.mirror()
+		get_viewport().set_input_as_handled()
 
 
 ## Der Infokasten: Name und Werte inklusive Upgrade-Bonus (`ItemTooltip`). Godot gibt ihn nach dem

@@ -38,23 +38,16 @@ const _ERROR_MESSAGES: Dictionary[String, String] = {
 
 ## Dreht eine Form im Uhrzeigersinn und normalisiert sie wieder auf (0, 0).
 static func rotate_shape(shape: Array[Vector2i], quarter_turns: int) -> Array[Vector2i]:
-	var rotated_cells: Array[Vector2i] = shape.duplicate()
-	if rotated_cells.is_empty():
-		return rotated_cells
-
-	for _turn in quarter_turns:
-		var turned_cells: Array[Vector2i] = []
-		for cell in rotated_cells:
-			turned_cells.append(Vector2i(-cell.y, cell.x))
-		rotated_cells = ItemShape.normalize_cells(turned_cells)
-	return rotated_cells
+	return ShapeUtil.transform_cells(shape, quarter_turns, false)
 
 
-## Zellen, die ein Item im Raster tatsächlich belegt (gedreht und verschoben).
+## Zellen, die ein Item im Raster tatsächlich belegt (gespiegelt, gedreht und verschoben).
 static func get_occupied_cells(shape: Array[Vector2i], placement: GridPlacement) -> Array[Vector2i]:
 	var offset := placement.get_position()
 	var occupied_cells: Array[Vector2i] = []
-	for cell in rotate_shape(shape, placement.rotation_quarter_turns):
+	for cell in ShapeUtil.transform_cells(
+		shape, placement.rotation_quarter_turns, placement.is_mirrored
+	):
 		occupied_cells.append(cell + offset)
 	return occupied_cells
 
@@ -160,7 +153,12 @@ static func add_item_to_grid(
 	var new_entries: Array[GridItemEntry] = entries.duplicate()
 	new_entries.append(
 		GridItemEntry.create(
-			instance_id, item_id, placement.column, placement.row, placement.rotation_quarter_turns
+			instance_id,
+			item_id,
+			placement.column,
+			placement.row,
+			placement.rotation_quarter_turns,
+			placement.is_mirrored
 		)
 	)
 	return GridAddition.create(new_entries)
@@ -246,7 +244,8 @@ static func plan_grid_move(
 		moved_entry.item_id,
 		move.placement.column,
 		move.placement.row,
-		move.placement.rotation_quarter_turns
+		move.placement.rotation_quarter_turns,
+		move.placement.is_mirrored
 	)
 	var layouts_after_move := GridLayouts.create(
 		_without_instance(layouts.active_grid, move.instance_id),

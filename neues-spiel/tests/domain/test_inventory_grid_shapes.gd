@@ -74,3 +74,44 @@ func test_the_rotated_shape_is_offset_by_the_placement_position() -> void:
 	)
 
 	assert_eq(cells, [Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3)] as Array[Vector2i])
+
+
+# Spiegeln (ohne TS-Vorlage)
+
+
+func test_a_mirrored_placement_occupies_the_mirrored_cells() -> void:
+	# ["X.", "XX"] gespiegelt: [".X", "XX"], an Position (3, 1).
+	var cells := InventoryGrid.get_occupied_cells(
+		GridFixture.cells("corner"), GridPlacement.create(3, 1, 0, true)
+	)
+
+	var expected_cells: Array[Vector2i] = [Vector2i(4, 1), Vector2i(3, 2), Vector2i(4, 2)]
+	assert_eq(_as_set(cells), _as_set(expected_cells))
+
+
+func test_rotate_shape_does_not_mirror() -> void:
+	assert_eq(
+		_as_set(InventoryGrid.rotate_shape(GridFixture.cells("corner"), 0)),
+		_as_set(GridFixture.cells("corner"))
+	)
+
+
+func test_moving_an_item_keeps_it_mirrored_where_it_was_dropped() -> void:
+	var shapes := GridFixture.shapes()
+	var entries: Array[GridItemEntry] = []
+	var addition := InventoryGrid.add_item_to_grid(
+		entries, Vector2i(4, 4), shapes, "corner", "corner-1"
+	)
+	assert_true(addition.is_ok)
+
+	var placement := GridPlacement.create(1, 1, 0, true)
+	var check := InventoryGrid.check_placement(
+		(addition as GridAddition).entries,
+		Vector2i(4, 4),
+		shapes,
+		GridFixture.cells("corner"),
+		placement,
+		"corner-1"
+	)
+
+	assert_true(check.is_ok)

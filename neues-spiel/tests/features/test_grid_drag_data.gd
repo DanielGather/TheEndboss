@@ -73,3 +73,32 @@ func test_the_signal_comes_after_the_rotation_changed() -> void:
 	assert_eq(rotations_seen, [1] as Array[int])
 	# Das Lambda hält `drag_data`: ohne Trennen bliebe ein Referenzzyklus (Leak beim Beenden).
 	drag_data.rotation_changed.disconnect(remember_rotation)
+
+
+func test_the_drag_starts_unmirrored_unless_the_item_was_mirrored() -> void:
+	assert_false(
+		GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0).is_mirrored
+	)
+	assert_true(
+		GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0, true).is_mirrored
+	)
+
+
+func test_mirroring_toggles_and_announces_the_change() -> void:
+	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	watch_signals(drag_data)
+
+	drag_data.mirror()
+	assert_true(drag_data.is_mirrored)
+	drag_data.mirror()
+	assert_false(drag_data.is_mirrored)
+
+	assert_signal_emit_count(drag_data, "rotation_changed", 2)
+
+
+func test_mirroring_does_not_change_the_rotation() -> void:
+	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 2)
+
+	drag_data.mirror()
+
+	assert_eq(drag_data.rotation_quarter_turns, 2)

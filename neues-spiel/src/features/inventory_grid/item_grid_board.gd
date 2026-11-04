@@ -220,6 +220,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> vo
 	)
 
 	var view := item_view_scene.instantiate() as GridItemView
+	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
 	_items.add_child(view)
 	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
 	view.position = (
@@ -233,7 +234,9 @@ func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> vo
 ## Domain) und die Zellen, die es belegen würde.
 func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	var shape_cells := _get_shape_cells(drag_data.item_id)
-	var rotated_cells := InventoryGrid.rotate_shape(shape_cells, drag_data.rotation_quarter_turns)
+	var rotated_cells := ShapeUtil.transform_cells(
+		shape_cells, drag_data.rotation_quarter_turns, drag_data.is_mirrored
+	)
 	var grid_position := GridGeometry.pointer_to_grid_position(
 		at_position,
 		_get_origin(),
@@ -241,7 +244,7 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 		GridGeometry.get_shape_bounds(rotated_cells)
 	)
 	var placement := GridPlacement.create(
-		grid_position.x, grid_position.y, drag_data.rotation_quarter_turns
+		grid_position.x, grid_position.y, drag_data.rotation_quarter_turns, drag_data.is_mirrored
 	)
 
 	var drop := _Drop.new()

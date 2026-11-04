@@ -37,7 +37,7 @@ const _ACCOUNT_STATS_KEYS: Array[String] = [
 	"play_time_ms",
 ]
 const _GRID_ENTRY_KEYS: Array[String] = [
-	"instance_id", "item_id", "column", "row", "rotation_quarter_turns"
+	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored"
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _BOSS_RECORD_KEYS: Array[String] = [
@@ -326,9 +326,10 @@ func _read_grid_entry(raw: Variant, label: String) -> GridItemEntry:
 		ErrorCodes.SAVE_INVALID_STRUCTURE,
 		"%s.rotation_quarter_turns: muss 0 bis 3 sein (ist %d)." % [label, rotation]
 	)
+	var is_mirrored := _read_bool(document["mirrored"], "%s.mirrored" % label)
 	if not is_valid:
 		return _placeholder_entry()
-	return GridItemEntry.create(instance_id, item_id, column, row, rotation)
+	return GridItemEntry.create(instance_id, item_id, column, row, rotation, is_mirrored)
 
 
 ## Texte (Item-IDs) als Schlüssel mit ganzen Zahlen als Werten (Inventar, Upgrade-Stufen).
@@ -349,6 +350,13 @@ func _read_int(raw: Variant, label: String) -> int:
 		_fail_structure("%s: keine ganze Zahl." % label)
 		return 0
 	return int(raw)
+
+
+func _read_bool(raw: Variant, label: String) -> bool:
+	if typeof(raw) != TYPE_BOOL:
+		_fail_structure("%s: kein Wahrheitswert." % label)
+		return false
+	return raw
 
 
 func _read_number(raw: Variant, label: String) -> float:

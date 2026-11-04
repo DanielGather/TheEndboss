@@ -75,7 +75,7 @@ func test_a_version_2_document_without_progress_loads_with_an_empty_progress() -
 	var save_data := assert_loaded(read_document(document))
 
 	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], 3)
+	assert_eq(save_data.to_dict()["schema_version"], 4)
 	assert_eq(save_data.inventory["raw_ore_copper"], 12)
 
 
@@ -114,7 +114,7 @@ func test_a_broken_form_of_the_progress_is_rejected_as_structure() -> void:
 		assert_eq(outcome.code, ErrorCodes.SAVE_INVALID_STRUCTURE)
 
 
-func test_a_version_1_document_is_migrated_through_both_steps() -> void:
+func test_a_version_1_document_is_migrated_through_all_steps() -> void:
 	var text := FileAccess.get_file_as_string("res://tests/domain/fixtures/savegame_v1.json")
 	if text.is_empty():
 		pending("kein Version-1-Fixture")
@@ -123,4 +123,4 @@ func test_a_version_1_document_is_migrated_through_both_steps() -> void:
 	var save_data := assert_loaded(read_document(JSON.parse_string(text)))
 
 	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], 3)
+	assert_eq(save_data.to_dict()["schema_version"], 4)

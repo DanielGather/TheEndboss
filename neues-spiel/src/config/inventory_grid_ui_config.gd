@@ -84,6 +84,9 @@ extends Resource
 ## Hinweis unter den Rastern; `%s` ist der Name der Taste, die `rotate_item` belegt (aus der
 ## InputMap, nicht fest eingetragen).
 @export var hint_format: String = "Item ziehen, um es zu verschieben. Beim Ziehen mit %s drehen."
+## Ergänzung des Hinweises, wenn Spiegeln erlaubt ist (`InventoryGridConfig.allow_mirror`); `%s` ist
+## der Name der Taste, die `mirror_item` belegt (aus der InputMap).
+@export var mirror_hint_format: String = " Mit %s spiegeln."
 ## Meldung, wenn ein Verschieben abgelehnt wurde; `%s` ist die Meldung der Domain (`GRID_*`).
 @export var move_failed_format: String = "Verschieben fehlgeschlagen: %s"
 
@@ -140,6 +143,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"storage_grid_title": storage_grid_title,
 		"no_stats_text": no_stats_text,
 		"hint_format": hint_format,
+		"mirror_hint_format": mirror_hint_format,
 		"move_failed_format": move_failed_format,
 	}
 	for text_name in texts:
@@ -148,5 +152,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 
 	if not hint_format.contains("%s"):
 		problems.append('hint_format braucht den Platzhalter "%s" (die Taste zum Drehen).')
+	if not mirror_hint_format.contains("%s"):
+		problems.append('mirror_hint_format braucht den Platzhalter "%s" (die Taste zum Spiegeln).')
 	if not move_failed_format.contains("%s"):
 		problems.append('move_failed_format braucht den Platzhalter "%s" (die Meldung der Domain).')
