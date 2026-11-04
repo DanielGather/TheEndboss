@@ -31,7 +31,8 @@ static func upgrade(raw_data: Variant) -> Variant:
 	return document
 
 
-## Version 3 → 4: Jedes Item in den Rastern hat ein Feld `mirrored`, anfangs ungespiegelt.
+## Version 3 → 4: Jedes Item in den Rastern hat ein Feld `mirrored`, anfangs ungespiegelt, und der
+## Juwelier steht auf Level 1 ohne XP.
 static func _upgrade_to_mirroring(document: Dictionary) -> void:
 	for grid_key: String in [SaveData.KEY_ACTIVE_GRID, SaveData.KEY_STORAGE_GRID]:
 		var grid_entries: Variant = document.get(grid_key)
@@ -40,6 +41,10 @@ static func _upgrade_to_mirroring(document: Dictionary) -> void:
 		for grid_entry: Variant in grid_entries:
 			if typeof(grid_entry) == TYPE_DICTIONARY:
 				grid_entry["mirrored"] = false
+	var skills: Variant = document.get(SaveData.KEY_SKILLS)
+	var jewelcrafting_key := SaveData.get_skill_key(Skills.SkillType.JEWELCRAFTING)
+	if typeof(skills) == TYPE_DICTIONARY and not skills.has(jewelcrafting_key):
+		skills[jewelcrafting_key] = {"level": 1, "xp": 0}
 	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_MIRRORING
 
 

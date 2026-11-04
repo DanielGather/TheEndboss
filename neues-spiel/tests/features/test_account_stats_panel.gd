@@ -8,7 +8,7 @@ extends UiStateTestCase
 # ("1.234.567", `formatTotal`). Das Panel liest nur den `GameState` (Beschluss 35).
 #
 # Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd): Schmelzen Level 3 und
-# Schmieden Level 2 = Gesamtlevel 5; 2 gefertigt; Warlock 5 Versuche und 2 Siege; 480,5 Schaden
+# Schmieden Level 2 = Gesamtlevel 6; 2 gefertigt; Warlock 5 Versuche und 2 Siege; 480,5 Schaden
 # (angezeigt 481, `Math.round`); 17 Kills.
 
 const AccountStatsPanelScene = preload("res://src/features/profile/account_stats_panel.tscn")
@@ -94,7 +94,7 @@ func test_a_new_character_shows_level_two_and_zeros() -> void:
 
 	start_game_with(new_character_with_inventory({}))
 
-	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
+	assert_eq(_values(panel), ["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
 
 
 func test_the_numbers_come_from_the_save() -> void:
@@ -103,7 +103,7 @@ func test_the_numbers_come_from_the_save() -> void:
 	start_game_with(SaveFixture.rich_save())
 
 	assert_eq(
-		_values(panel), ["5", "2", "5", "2", "481", "17", "60:00", "2:05", "40"] as Array[String]
+		_values(panel), ["6", "2", "5", "2", "481", "17", "60:00", "2:05", "40"] as Array[String]
 	)
 
 
@@ -125,7 +125,7 @@ func test_a_panel_built_after_the_game_started_shows_the_state_at_once() -> void
 
 	var panel := _build_panel()
 
-	assert_eq(_values(panel)[0], "5")
+	assert_eq(_values(panel)[0], "6")
 
 
 # Aktualisierung
@@ -180,7 +180,7 @@ func test_crafting_updates_the_counter_and_the_total_level() -> void:
 	GameState.craft_smithing_recipe("craft_iron_hat")
 
 	var values := _values(panel)
-	assert_eq(values[0], "3", "Gesamtlevel: 1 + 2")
+	assert_eq(values[0], "4", "Gesamtlevel: 1 + 2 + 1")
 	assert_eq(values[1], "1", "ein Stück gefertigt")
 
 
@@ -194,7 +194,7 @@ func test_the_total_level_listens_to_the_skill_signal() -> void:
 
 	GameState.skill_changed.emit(Skills.SkillType.SMELTING)
 
-	assert_eq(_values(panel)[0], "7")
+	assert_eq(_values(panel)[0], "8")
 
 
 func test_a_reset_shows_the_new_character() -> void:
@@ -203,4 +203,4 @@ func test_a_reset_shows_the_new_character() -> void:
 
 	GameState.reset_progress()
 
-	assert_eq(_values(panel), ["2", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
+	assert_eq(_values(panel), ["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])

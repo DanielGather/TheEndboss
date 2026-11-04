@@ -24,7 +24,7 @@ func _message_text(giver: DebugItemGiver) -> String:
 	return (giver.get_node("%MessageLabel") as Label).text
 
 
-func test_there_is_one_button_for_each_ore_and_ingot_in_the_order_of_the_content() -> void:
+func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_content() -> void:
 	var giver := _build_giver()
 
 	var texts: Array[String] = []
@@ -40,6 +40,7 @@ func test_there_is_one_button_for_each_ore_and_ingot_in_the_order_of_the_content
 				"+10 Kupferbarren",
 				"+10 Eisenbarren",
 				"+10 Mithril-Barren",
+				"Kupferner Keilrahmen ins Lager",
 			]
 			as Array[String]
 		)
@@ -115,3 +116,32 @@ func test_this_test_run_is_a_debug_build_so_the_giver_stays() -> void:
 
 	assert_true(DebugItemGiver.is_available())
 	assert_false(giver.is_queued_for_deletion())
+
+
+func test_the_frame_button_puts_the_frame_into_the_storage_and_saves() -> void:
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	_buttons(giver)[6].pressed.emit()
+
+	var frame_ids: Array[String] = []
+	for grid_entry in GameState.save_data.storage_grid:
+		if grid_entry.item_id == "copper_wedge_frame":
+			frame_ids.append(grid_entry.instance_id)
+	assert_eq(frame_ids, ["debug-0"] as Array[String])
+	assert_eq(_message_text(giver), "Kupferner Keilrahmen ins Lager gelegt.")
+	assert_eq(repository.saved_documents.size(), 1)
+
+
+func test_a_second_click_gets_a_new_instance_id() -> void:
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	_buttons(giver)[6].pressed.emit()
+	_buttons(giver)[6].pressed.emit()
+
+	var frame_ids: Array[String] = []
+	for grid_entry in GameState.save_data.storage_grid:
+		if grid_entry.item_id == "copper_wedge_frame":
+			frame_ids.append(grid_entry.instance_id)
+	assert_eq(frame_ids, ["debug-0", "debug-1"] as Array[String])

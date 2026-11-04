@@ -4,13 +4,14 @@ extends Resource
 ## TheIdle). Ein Flag auf false nimmt das Modul aus der Navigation der Hauptszene (Phase 5b); mehr
 ## darf dafür nicht nötig sein. Es gibt keinen Hintergrundbetrieb mehr, der sonst mit abzuschalten
 ## wäre. Die Features sind ein Enum (Regel 4): Holzfäller, Bergbau und Sägewerk entfallen mit dem
-## Idle-Spiel (Beschluss 19), es bleiben die sechs Module des Spiels.
+## Idle-Spiel (Beschluss 19), es bleiben die Module des Spiels (mit dem Juwelier sieben).
 ##
 ## Ein neues Feature = ein Eintrag in `Feature`, ein Feld hier und ein Zweig in `is_enabled`.
 
 enum Feature {
 	SMELTING,
 	SMITHING,
+	JEWELCRAFTING,
 	BOSS,
 	DUNGEON,
 	CHARACTER,
@@ -22,6 +23,8 @@ enum Feature {
 @export var smelting: bool = true
 ## Schmiede: aus Barren Ausrüstung herstellen.
 @export var smithing: bool = true
+## Juwelier: aus Barren Rahmen herstellen. Aus = auch der Rahmenbonus der Ausrüstung ist aus.
+@export var jewelcrafting: bool = true
 ## Boss-Kämpfe (Boss-Auswahl: Warlock, Deathknight) mit Beute-Auswahl.
 @export var boss: bool = true
 ## Dungeon: einzige Rohstoffquelle des Spiels.
@@ -39,6 +42,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = smelting
 		Feature.SMITHING:
 			enabled = smithing
+		Feature.JEWELCRAFTING:
+			enabled = jewelcrafting
 		Feature.BOSS:
 			enabled = boss
 		Feature.DUNGEON:

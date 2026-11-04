@@ -3,7 +3,7 @@ extends GutTest
 # Portiert aus features.config.ts (TheIdle), ohne TS-Vorlage für Tests (die Referenz hat keinen Test
 # dafür). `FEATURE_FLAGS` ist dort ein `Record<FeatureKey, boolean>`, "central on/off switch for
 # every feature module": Ein Flag auf false nimmt das Modul aus der Navigation. Hier sind die
-# Features ein Enum (Regel 4) mit den sechs Modulen des Spiels (Holzfäller, Bergbau und Sägewerk
+# Features ein Enum (Regel 4) mit den sieben Modulen des Spiels (Holzfäller, Bergbau und Sägewerk
 # entfallen, Beschluss 19); jedes hat ein bool-Feld in der Resource.
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft.
@@ -16,6 +16,7 @@ func _all_off() -> FeatureFlags:
 	var flags := FeatureFlags.new()
 	flags.smelting = false
 	flags.smithing = false
+	flags.jewelcrafting = false
 	flags.boss = false
 	flags.dungeon = false
 	flags.character = false
@@ -42,10 +43,10 @@ func test_the_real_flags_enable_every_feature_like_the_reference_project() -> vo
 		assert_true(flags.is_enabled(feature), FeatureFlags.Feature.keys()[feature])
 
 
-func test_the_features_are_the_six_modules_of_the_game() -> void:
+func test_the_features_are_the_seven_modules_of_the_game() -> void:
 	assert_eq(
 		FeatureFlags.Feature.keys(),
-		["SMELTING", "SMITHING", "BOSS", "DUNGEON", "CHARACTER", "PROFILE"]
+		["SMELTING", "SMITHING", "JEWELCRAFTING", "BOSS", "DUNGEON", "CHARACTER", "PROFILE"]
 	)
 
 
@@ -57,6 +58,8 @@ func test_each_flag_switches_exactly_its_own_feature() -> void:
 				flags.smelting = true
 			FeatureFlags.Feature.SMITHING:
 				flags.smithing = true
+			FeatureFlags.Feature.JEWELCRAFTING:
+				flags.jewelcrafting = true
 			FeatureFlags.Feature.BOSS:
 				flags.boss = true
 			FeatureFlags.Feature.DUNGEON:
@@ -81,6 +84,7 @@ func test_the_enabled_features_come_in_the_order_of_the_enum() -> void:
 		(
 			[
 				FeatureFlags.Feature.SMELTING,
+				FeatureFlags.Feature.JEWELCRAFTING,
 				FeatureFlags.Feature.BOSS,
 				FeatureFlags.Feature.CHARACTER,
 				FeatureFlags.Feature.PROFILE
@@ -101,7 +105,7 @@ func test_a_disabled_feature_is_not_enabled() -> void:
 func test_a_new_resource_enables_every_feature() -> void:
 	var flags := FeatureFlags.new()
 
-	assert_eq(flags.get_enabled_features().size(), 6)
+	assert_eq(flags.get_enabled_features().size(), 7)
 	assert_eq(flags.validate(), [] as Array[String])
 
 

@@ -106,8 +106,8 @@ func test_after_closing_the_arena_the_boss_selection_is_still_chosen() -> void:
 	arena.exit_requested.emit()
 
 	assert_true(_boss_button(main).toggle_mode, "der Boss ist ein Panel mit Auswahl")
-	assert_true(panels(main)[2] is BossSelectPanel)
-	assert_true(panels(main)[2].visible, "die Auswahl war gewählt und bleibt es")
+	assert_true(panels(main)[3] is BossSelectPanel)
+	assert_true(panels(main)[3].visible, "die Auswahl war gewählt und bleibt es")
 	assert_eq(visible_panel_count(main), 1)
 
 

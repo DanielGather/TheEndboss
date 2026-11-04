@@ -45,7 +45,8 @@ func test_all_feature_registry_files_are_valid() -> void:
 
 
 func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
-	# FEATURE_REGISTRY in featureRegistry.ts: Schmelze, Schmiede, Boss, Dungeon, Charakter, Profil.
+	# FEATURE_REGISTRY in featureRegistry.ts: Schmelze, Schmiede, Juwelier (neu), Boss, Dungeon,
+	# Charakter, Profil.
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
@@ -54,6 +55,7 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 	var expected_labels: Dictionary[FeatureFlags.Feature, String] = {
 		FeatureFlags.Feature.SMELTING: "Schmelze",
 		FeatureFlags.Feature.SMITHING: "Schmiede",
+		FeatureFlags.Feature.JEWELCRAFTING: "Juwelier",
 		FeatureFlags.Feature.BOSS: "Boss",
 		FeatureFlags.Feature.DUNGEON: "Dungeon",
 		FeatureFlags.Feature.CHARACTER: "Charakter",
@@ -68,6 +70,7 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 	var built_features: Array[FeatureFlags.Feature] = [
 		FeatureFlags.Feature.SMELTING,
 		FeatureFlags.Feature.SMITHING,
+		FeatureFlags.Feature.JEWELCRAFTING,
 		FeatureFlags.Feature.BOSS,
 		FeatureFlags.Feature.DUNGEON,
 		FeatureFlags.Feature.CHARACTER,
@@ -125,7 +128,9 @@ func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> voi
 	for entry in registry.get_enabled_entries(flags):
 		labels.append(entry.label)
 
-	assert_eq(labels, ["SMELTING", "BOSS", "CHARACTER", "PROFILE"] as Array[String])
+	assert_eq(
+		labels, ["SMELTING", "JEWELCRAFTING", "BOSS", "CHARACTER", "PROFILE"] as Array[String]
+	)
 
 
 func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
@@ -135,16 +140,16 @@ func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
 
 	var entries := registry.get_enabled_entries(FeatureFlags.new())
 
-	assert_eq(entries.size(), 5)
+	assert_eq(entries.size(), 6)
 	for entry in entries:
 		assert_not_null(entry)
 
 
-func test_the_real_flags_enable_all_six_entries() -> void:
+func test_the_real_flags_enable_all_seven_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
 
-	assert_eq(registry.get_enabled_entries(game_content.feature_flags).size(), 6)
+	assert_eq(registry.get_enabled_entries(game_content.feature_flags).size(), 7)
 
 
 func test_an_entry_without_a_panel_is_not_built() -> void:
@@ -164,7 +169,7 @@ func test_a_complete_registry_is_valid() -> void:
 
 func test_a_missing_feature_is_rejected() -> void:
 	var registry := _complete_registry()
-	registry.entries.remove_at(2)
+	registry.entries.remove_at(3)
 
 	assert_string_contains(" ".join(registry.validate()), "BOSS")
 

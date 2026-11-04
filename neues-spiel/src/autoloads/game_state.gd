@@ -216,6 +216,70 @@ func check_smithing_recipe(recipe_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Stellt ein Juwelier-Rezept sofort her: Barren weg, der Rahmen ins Lager, XP.
+func craft_jewelcrafting_recipe(recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := _crafting_state()
+	var plan := JewelcraftingCraft.plan_jewelcrafting_craft(state, recipe_id, game_content)
+	if not plan.is_ok:
+		return plan
+	_commit_crafting(
+		JewelcraftingCraft.apply_jewelcrafting_craft(
+			state, plan as JewelcraftingCraftPlan, game_content
+		)
+	)
+	return Outcome.success()
+
+
+## Fragt, ob dieses Juwelier-Rezept jetzt herstellbar wäre: Erfolg, oder der Fehlschlag mit Code
+## und Meldung, die `craft_jewelcrafting_recipe` zurückgäbe. Ändert nichts, meldet kein Signal und
+## speichert nicht; das Juwelier-Fenster zeigt den Grund neben dem Knopf.
+func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := JewelcraftingCraft.plan_jewelcrafting_craft(
+		_crafting_state(), recipe_id, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
+## Dev: legt ein Ausrüstungs-Item (z. B. einen Rahmen) ohne Herstellen ins Lager (Instanz-ID
+## `debug-<n>`). Nur der Debug-Item-Geber ruft das, und der gibt es nur im Debug-Build. Ein volles
+## Lager ändert nichts (GRID_NO_SPACE).
+func add_debug_equipment_to_storage(item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var used_instance_ids: Dictionary[String, bool] = {}
+	for grid_entry in save_data.get_all_grid_entries():
+		used_instance_ids[grid_entry.instance_id] = true
+	var debug_number := 0
+	while used_instance_ids.has("debug-%d" % debug_number):
+		debug_number += 1
+
+	var addition := InventoryGrid.add_item_with_full_failure(
+		save_data.storage_grid,
+		game_content.inventory_grid_config.storage_grid_size,
+		game_content.get_equipment_shapes_by_item_id(),
+		item_id,
+		"debug-%d" % debug_number,
+		ErrorCodes.GRID_NO_SPACE,
+		"Das Lager ist voll"
+	)
+	if not addition.is_ok:
+		return addition
+	_commit(save_data.with_storage_grid((addition as GridAddition).entries))
+	return Outcome.success()
+
+
 ## Verbessert eine Item-Instanz im aktiven Raster oder Lager um eine Stufe.
 func upgrade_item(instance_id: String) -> Outcome:
 	var guard := _require_game()

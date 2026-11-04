@@ -73,7 +73,7 @@ func _build_config(max_level: int, steps: Array[int]) -> SkillConfig:
 func test_all_skill_config_files_are_valid() -> void:
 	var skill_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SkillConfig)
 
-	assert_eq(skill_configs.size(), 2, "Erwartet: Schmelzen und Schmieden")
+	assert_eq(skill_configs.size(), 3, "Erwartet: Schmelzen, Schmieden und Juwelier")
 	for skill_config in skill_configs:
 		assert_eq(
 			(skill_config as SkillConfig).validate(),

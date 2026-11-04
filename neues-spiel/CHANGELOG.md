@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.3 – 03.11.2026
+- Neu: Juwelier. Der neue Beruf stellt Rahmen her; der Kupferne Keilrahmen kostet 30 Kupferbarren (15 XP) und landet im Lager. Items, die komplett in den Bonusfeldern eines Rahmens liegen, bekommen +10 % auf alle Werte, bei vollem Rahmen +20 %. Rahmen wirken nur im aktiven Raster, und die Werteübersicht zeigt den Rahmenbonus als eigene Quelle. Das aktive Raster ist jetzt 8 x 6 groß
 - Neu: Items lassen sich beim Ziehen im Inventar mit F spiegeln (links und rechts vertauscht), zusätzlich zum Drehen mit R. Die Spiegelung bleibt nach dem Ablegen und beim Neustart erhalten. Der Hinweis unter den Rastern nennt beide Tasten
 - Geändert: Die Anzeige „Welle N“ oben links im Dungeon ist weg, weil es keine durchgezählten Wellen mehr gibt. Hinweise bei Wellen mit Namen (zum Beispiel „Horde!“) erscheinen weiter
 - Neu: Modifikatoren zum Zuschalten. In der Dungeon-Leiste stehen neben den Stufen Schalter („Gebündelte Magie“, „Schwarm“, „Zerbrechlich“), mit denen du den Lauf freiwillig schwerer machst. Dafür fallen mehr Items: Schwarm +25 %, Zerbrechlich +20 %, Gebündelte Magie +15 %, bei mehreren zusammengezählt. EXP bleibt gleich. Die Leiste zeigt die gewählten Modifikatoren und den Beute-Bonus, „Wiederholen“ und „Nächste Stufe“ behalten die Wahl, und die Dungeon-Regeln erklären sie. Die Wahl gilt, solange das Dungeon-Fenster offen ist

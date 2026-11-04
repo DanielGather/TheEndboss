@@ -49,5 +49,5 @@ func test_the_screen_follows_the_game() -> void:
 	start_game_with(SaveFixture.rich_save())
 
 	var first_tile := screen.get_node("%AccountStatsPanel").get_node("%Tiles").get_child(0)
-	assert_eq((first_tile.get_node("%ValueLabel") as Label).text, "5")
+	assert_eq((first_tile.get_node("%ValueLabel") as Label).text, "6")
 	assert_true((screen.get_node("%ResetProgressButton") as Control).visible)

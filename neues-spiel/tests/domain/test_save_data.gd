@@ -103,7 +103,11 @@ func test_to_dict_writes_skills_and_account_stats() -> void:
 
 	assert_eq(
 		document["skills"],
-		{"smelting": {"level": 3, "xp": 150}, "smithing": {"level": 2, "xp": 70}}
+		{
+			"smelting": {"level": 3, "xp": 150},
+			"smithing": {"level": 2, "xp": 70},
+			"jewelcrafting": {"level": 1, "xp": 0}
+		}
 	)
 	assert_eq(
 		document["account_stats"],

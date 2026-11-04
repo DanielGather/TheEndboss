@@ -1,0 +1,151 @@
+extends GutTest
+
+# Neu, ohne TS-Vorlage (PRD Juwelier 7, 8 und 9): die Configs des Juweliers. Jede Resource-Klasse
+# hat einen Test, der alle zugehörigen .tres lädt und `validate()` aufruft (Regel 8). Erwartet nach
+# dem PRD: Level-Cap 20 und die XP-Kurve der Schmiede (smithing.tres), das Rezept des Keilrahmens
+# mit 30 Kupferbarren, 15 XP und Level 1, die Farben Kupfer (b87333) und Gold (ffc23d).
+
+const CONFIG_DIRECTORY: String = "res://src/config"
+const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
+const JEWELCRAFTING_SKILL_PATH: String = "res://src/config/skills/jewelcrafting.tres"
+const SMITHING_SKILL_PATH: String = "res://src/config/skills/smithing.tres"
+
+
+func test_all_frame_ui_config_files_are_valid() -> void:
+	var configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, FrameUiConfig)
+
+	assert_eq(configs.size(), 1)
+	for config in configs:
+		assert_eq((config as FrameUiConfig).validate(), [] as Array[String], config.resource_path)
+
+
+func test_all_jewelcrafting_ui_config_files_are_valid() -> void:
+	var configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, JewelcraftingUiConfig)
+
+	assert_eq(configs.size(), 1)
+	for config in configs:
+		assert_eq(
+			(config as JewelcraftingUiConfig).validate(), [] as Array[String], config.resource_path
+		)
+
+
+func test_all_jewelcrafting_recipe_files_are_valid() -> void:
+	var recipes := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, JewelcraftingRecipeDef)
+
+	assert_eq(recipes.size(), 1)
+	for recipe in recipes:
+		assert_eq(
+			(recipe as JewelcraftingRecipeDef).validate(), [] as Array[String], recipe.resource_path
+		)
+
+
+func test_the_frame_colors_are_copper_and_gold() -> void:
+	var config := load("res://src/config/frame_ui_config.tres") as FrameUiConfig
+
+	assert_eq(config.frame_color, Color("b87333"))
+	assert_eq(config.bonus_cell_color, Color(0.72, 0.45, 0.2, 0.18))
+	assert_eq(config.complete_glow_color, Color("ffc23d"))
+
+
+func test_a_frame_config_with_no_cell_size_is_rejected() -> void:
+	var config := FrameUiConfig.new()
+	config.preview_cell_size_px = 0
+	config.preview_bonus_border_px = -1
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 2)
+	assert_string_contains(problems[0], "preview_cell_size_px")
+	assert_string_contains(problems[1], "preview_bonus_border_px")
+
+
+func test_invisible_frame_colors_are_rejected() -> void:
+	var config := FrameUiConfig.new()
+	config.frame_color = Color(1, 1, 1, 0)
+	config.bonus_cell_color = Color(1, 1, 1, 0)
+
+	assert_eq(config.validate().size(), 2)
+
+
+func test_the_jewelcrafting_skill_has_level_cap_20_and_the_curve_of_the_smithing_skill() -> void:
+	var jewelcrafting := load(JEWELCRAFTING_SKILL_PATH) as SkillConfig
+	var smithing := load(SMITHING_SKILL_PATH) as SkillConfig
+
+	assert_eq(jewelcrafting.max_level, 20)
+	assert_eq(jewelcrafting.xp_per_level.size(), 19)
+	assert_eq(jewelcrafting.xp_per_level, smithing.xp_per_level)
+	assert_eq(jewelcrafting.validate(), [] as Array[String])
+
+
+func test_the_wedge_frame_recipe_costs_30_ingots_and_gives_15_xp_at_level_1() -> void:
+	var content := load(GAME_CONTENT_PATH) as GameContent
+
+	var recipe := content.get_jewelcrafting_recipe("craft_copper_wedge_frame")
+
+	assert_not_null(recipe)
+	assert_eq(recipe.output_item_id, "copper_wedge_frame")
+	assert_eq(recipe.required_level, 1)
+	assert_eq(recipe.xp_reward, 15)
+	assert_eq(recipe.inputs.size(), 1)
+	assert_eq(recipe.inputs[0].item_id, "ingot_copper")
+	assert_eq(recipe.inputs[0].quantity, 30)
+	assert_eq(recipe.get_skill_type(), Skills.SkillType.JEWELCRAFTING)
+	assert_eq(recipe.get_output_quantity(), 1)
+
+
+func test_the_game_content_wires_the_skill_and_the_recipe() -> void:
+	var content := load(GAME_CONTENT_PATH) as GameContent
+
+	assert_not_null(content.jewelcrafting_skill)
+	assert_same(
+		content.get_skill_config(Skills.SkillType.JEWELCRAFTING), content.jewelcrafting_skill
+	)
+	assert_eq(content.jewelcrafting_recipes.size(), 1)
+	assert_eq(content.validate(), [] as Array[String])
+
+
+func test_a_recipe_for_a_normal_equipment_item_is_rejected_by_the_game_content() -> void:
+	var content := ContentFixture.build_content()
+	var recipe := JewelcraftingRecipeDef.new()
+	recipe.id = "craft_hat_at_the_jeweler"
+	recipe.output_item_id = "iron_hat"
+	recipe.xp_reward = 5
+	recipe.inputs = [RecipeInput.create("ingot_copper", 1)]
+	content.jewelcrafting_recipes = [recipe]
+
+	var problems := " ".join(content.validate())
+
+	assert_string_contains(problems, "Juwelier-Rezept")
+	assert_string_contains(problems, "ist kein Rahmen")
+
+
+func test_a_jewelcrafting_recipe_above_the_skill_level_range_is_rejected() -> void:
+	var content := ContentFixture.build_content()
+	var recipe := (
+		(
+			(load(GAME_CONTENT_PATH) as GameContent)
+			. get_jewelcrafting_recipe("craft_copper_wedge_frame")
+			. duplicate()
+		)
+		as JewelcraftingRecipeDef
+	)
+	recipe.required_level = 999
+	content.items.append(load("res://src/config/items/copper_wedge_frame.tres") as ItemDef)
+	content.jewelcrafting_recipes = [recipe]
+
+	assert_string_contains(" ".join(content.validate()), "liegt über dem Höchstlevel")
+
+
+func test_the_jewelcrafting_ui_config_rejects_templates_without_their_placeholders() -> void:
+	var config := JewelcraftingUiConfig.new()
+	config.level_format = "Level"
+	config.placement_bonus_format = "Bonus"
+	config.crafted_format = "%d vor %s"
+	config.panel_title = " "
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "panel_title")
+	assert_string_contains(problems, "level_format")
+	assert_string_contains(problems, "placement_bonus_format")
+	assert_string_contains(problems, "crafted_format")

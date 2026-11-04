@@ -1,0 +1,101 @@
+class_name JewelcraftingRecipeDetail
+extends PanelContainer
+## Die rechte Spalte des Juwelier-Fensters (nach dem Muster von `SmithingRecipeDetail`): Kopf mit
+## Name und benötigtem Level, die Formvorschau des Rahmens (`FramePatternPreview`), seine Boni
+## (Platzierungs- und Vollständigkeitsbonus aus `FrameDef`), das Material mit vorhandener Menge, die
+## XP-Belohnung und der Knopf "Herstellen". Alle Texte stehen in der `JewelcraftingUiConfig`.
+##
+## Ist das Rezept nicht herstellbar, ist der Knopf aus und darunter steht die Meldung der Domain
+## (`JEWELCRAFTING_LEVEL_TOO_LOW`, `_MISSING_MATERIALS`, `_STORAGE_FULL`). Der Baustein bekommt den
+## Grund als `Outcome` und kennt den `GameState` nicht; das Panel führt die Aktion aus.
+
+## Der Spieler will dieses Rezept herstellen.
+signal craft_requested(recipe_id: String)
+
+## Die Texte des Juweliers.
+@export var ui_config: JewelcraftingUiConfig
+
+var _recipe_id: String = ""
+
+@onready var _header: RecipeDetailHeader = %Header
+@onready var _shape_heading: Label = %ShapeHeading
+@onready var _preview: FramePatternPreview = %Preview
+@onready var _legend_label: Label = %LegendLabel
+@onready var _bonus_heading: Label = %BonusHeading
+@onready var _bonus_cells_label: Label = %BonusCellsLabel
+@onready var _placement_bonus_label: Label = %PlacementBonusLabel
+@onready var _complete_bonus_label: Label = %CompleteBonusLabel
+@onready var _active_only_label: Label = %ActiveOnlyLabel
+@onready var _materials_heading: Label = %MaterialsHeading
+@onready var _materials: RecipeMaterials = %Materials
+@onready var _reward_label: Label = %RewardLabel
+@onready var _craft_button: Button = %CraftButton
+@onready var _blocked_label: Label = %BlockedLabel
+@onready var _feedback_label: Label = %FeedbackLabel
+
+
+## Der Prozentwert eines Bonus mit Vorzeichen: 0.1 wird "+10 %".
+static func format_bonus(bonus: float) -> String:
+	return "+%s %%" % UpgradeStrengthTexts.format_number(bonus * 100.0)
+
+
+func _ready() -> void:
+	_shape_heading.text = ui_config.shape_heading.to_upper()
+	_legend_label.text = ui_config.shape_legend
+	_bonus_heading.text = ui_config.bonus_heading.to_upper()
+	_active_only_label.text = ui_config.active_only_hint
+	_materials_heading.text = ui_config.materials_heading.to_upper()
+	_craft_button.text = ui_config.craft_button
+	_craft_button.pressed.connect(_on_craft_button_pressed)
+
+
+## Zeigt dieses Rezept. `inventory` ist das Mengen-Inventar (Barren), `owned_quantity` die Zahl der
+## Rahmen dieser Art in beiden Rastern, `blocker` der Grund, warum es nicht herstellbar ist (Erfolg
+## = herstellbar).
+func show_recipe(
+	recipe: JewelcraftingRecipeDef,
+	game_content: GameContent,
+	inventory: Dictionary[String, int],
+	owned_quantity: int,
+	blocker: Outcome
+) -> void:
+	_recipe_id = recipe.id
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	_header.show_header(
+		output_item,
+		EquipmentSlotLabels.get_label(output_item.equipment_slot),
+		ui_config.level_format % recipe.required_level,
+		blocker.code == ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW,
+		owned_quantity
+	)
+
+	_preview.show_shape(output_item.shape)
+	_bonus_cells_label.text = ui_config.bonus_cells_format % _preview.get_bonus_cells().size()
+	_placement_bonus_label.text = (
+		ui_config.placement_bonus_format % format_bonus(output_item.frame.item_bonus)
+	)
+	_complete_bonus_label.text = (
+		ui_config.complete_bonus_format % format_bonus(output_item.frame.complete_item_bonus)
+	)
+
+	_materials.show_materials(recipe.inputs, game_content, inventory)
+	_reward_label.text = ui_config.reward_format % recipe.xp_reward
+	_craft_button.disabled = not blocker.is_ok
+	_blocked_label.visible = not blocker.is_ok
+	_blocked_label.text = blocker.message
+
+
+## Zeigt eine Meldung unter dem Knopf: der Erfolg des letzten Herstellens oder der Grund, warum es
+## nicht ging (`is_error`, rot). Sie bleibt, bis `clear_feedback` sie wegnimmt.
+func show_feedback(message: String, is_error: bool) -> void:
+	_feedback_label.text = message
+	_feedback_label.theme_type_variation = &"DangerLabel" if is_error else &"AccentLabel"
+	_feedback_label.visible = true
+
+
+func clear_feedback() -> void:
+	_feedback_label.visible = false
+
+
+func _on_craft_button_pressed() -> void:
+	craft_requested.emit(_recipe_id)

@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/jewelcrafting/jewelcrafting_recipe_detail.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/jewelcrafting_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_detail_header.tscn" id="3_header"]
+[ext_resource type="Script" path="res://src/ui/frame_pattern_preview.gd" id="4_preview"]
+[ext_resource type="Resource" path="res://src/config/frame_ui_config.tres" id="5_frame_config"]
+[ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="6_materials"]
+
+[node name="JewelcraftingRecipeDetail" type="PanelContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"DetailPanel"
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Header" parent="Column" instance=ExtResource("3_header")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShapeHeading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="Preview" type="Control" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+script = ExtResource("4_preview")
+ui_config = ExtResource("5_frame_config")
+
+[node name="LegendLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="BonusHeading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="BonusCellsLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlacementBonusLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="CompleteBonusLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ActiveOnlyLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="MaterialsHeading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="Materials" parent="Column" instance=ExtResource("6_materials")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RewardLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Actions" type="VBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="CraftButton" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="BlockedLabel" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3

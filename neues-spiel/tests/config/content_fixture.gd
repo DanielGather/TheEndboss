@@ -16,6 +16,7 @@ static func build_content() -> GameContent:
 	content.game_config = GameConfig.new()
 	content.smelting_skill = build_skill(3, [10, 20])
 	content.smithing_skill = build_skill(3, [10, 20])
+	content.jewelcrafting_skill = build_skill(3, [10, 20])
 	content.items = [
 		build_stackable("raw_ore_copper"),
 		build_stackable("ingot_copper"),

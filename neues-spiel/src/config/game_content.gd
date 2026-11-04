@@ -21,6 +21,8 @@ extends Resource
 @export var smelting_skill: SkillConfig
 ## Levelkurve des Schmiedens.
 @export var smithing_skill: SkillConfig
+## Levelkurve des Juweliers.
+@export var jewelcrafting_skill: SkillConfig
 
 @export_group("Items")
 ## Alle Items: Rohstoffe, Barren und Ausrüstung.
@@ -31,6 +33,8 @@ extends Resource
 @export var smelting_recipes: Array[SmeltingRecipeDef] = []
 ## Alle Schmiede-Rezepte.
 @export var smithing_recipes: Array[SmithingRecipeDef] = []
+## Alle Juwelier-Rezepte (Rahmen).
+@export var jewelcrafting_recipes: Array[JewelcraftingRecipeDef] = []
 
 @export_group("Inventar")
 ## Größen des aktiven Rasters und des Lagers sowie die Starter-Items.
@@ -80,6 +84,13 @@ func get_smithing_recipe(recipe_id: String) -> SmithingRecipeDef:
 	return null
 
 
+func get_jewelcrafting_recipe(recipe_id: String) -> JewelcraftingRecipeDef:
+	for recipe in jewelcrafting_recipes:
+		if recipe != null and recipe.id == recipe_id:
+			return recipe
+	return null
+
+
 ## Der Boss mit dieser ID, oder null, wenn es keinen gibt.
 func get_boss_encounter(boss_id: String) -> BossEncounterConfig:
 	for encounter in boss_encounters:
@@ -104,6 +115,8 @@ func get_skill_config(skill_type: Skills.SkillType) -> SkillConfig:
 			skill_config = smelting_skill
 		Skills.SkillType.SMITHING:
 			skill_config = smithing_skill
+		Skills.SkillType.JEWELCRAFTING:
+			skill_config = jewelcrafting_skill
 		_:
 			assert(false, "Unbekannter SkillType: %d" % skill_type)
 	return skill_config
@@ -163,6 +176,12 @@ func validate() -> Array[String]:
 	smithing_recipe_list.assign(smithing_recipes)
 	problems.append_array(
 		_validate_recipes(smithing_recipe_list, "Schmiede-Rezept", smithing_skill)
+	)
+
+	var jewelcrafting_recipe_list: Array[RecipeDef] = []
+	jewelcrafting_recipe_list.assign(jewelcrafting_recipes)
+	problems.append_array(
+		_validate_recipes(jewelcrafting_recipe_list, "Juwelier-Rezept", jewelcrafting_skill)
 	)
 	return problems
 

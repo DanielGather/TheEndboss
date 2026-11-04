@@ -52,6 +52,7 @@ func _version_3_document() -> Dictionary:
 	for grid_key: String in ["active_grid", "storage_grid"]:
 		for grid_entry: Dictionary in document[grid_key]:
 			grid_entry.erase("mirrored")
+	document["skills"].erase("jewelcrafting")
 	return document
 
 
@@ -62,6 +63,44 @@ func test_a_version_3_document_gets_mirrored_false_on_every_item() -> void:
 	for grid_entry in save_data.get_all_grid_entries():
 		assert_false(grid_entry.is_mirrored, grid_entry.instance_id)
 	assert_eq(save_data.to_dict()["schema_version"], 4)
+
+
+func test_a_version_3_document_gets_jewelcrafting_at_level_1_without_xp() -> void:
+	var migrated: Dictionary = SaveMigration.upgrade(_version_3_document())
+
+	assert_eq(migrated["skills"]["jewelcrafting"], {"level": 1, "xp": 0})
+	var save_data := assert_loaded(read_document(_version_3_document()))
+	assert_eq(save_data.skills.jewelcrafting.level, 1)
+	assert_eq(save_data.skills.jewelcrafting.xp, 0)
+	assert_eq(save_data.skills.smithing.level, 2, "die anderen Skills bleiben")
+
+
+func test_a_version_1_document_loads_with_jewelcrafting_too() -> void:
+	var save_data := assert_loaded(read_document(_load_v1_document()))
+
+	assert_eq(save_data.skills.jewelcrafting.level, 1)
+
+
+func test_the_jewelcrafting_progress_survives_saving_and_loading() -> void:
+	var original := SaveFixture.rich_save().with_skills(
+		SkillSet.create_initial().with_progress(
+			Skills.SkillType.JEWELCRAFTING, SkillProgress.create(3, 150)
+		)
+	)
+
+	var reloaded := assert_loaded(read_document(SaveFixture.through_json(original.to_dict())))
+
+	assert_eq(reloaded.skills.jewelcrafting.level, 3)
+	assert_eq(reloaded.skills.jewelcrafting.xp, 150)
+
+
+func test_a_document_that_already_has_jewelcrafting_keeps_it_in_the_migration() -> void:
+	var document := _version_3_document()
+	document["skills"]["jewelcrafting"] = {"level": 4, "xp": 99}
+
+	var migrated: Dictionary = SaveMigration.upgrade(document)
+
+	assert_eq(migrated["skills"]["jewelcrafting"], {"level": 4, "xp": 99})
 
 
 func test_migrating_to_version_4_twice_changes_nothing_more() -> void:

@@ -24,7 +24,7 @@ func _worlds(main: MainScreen) -> Array[Node]:
 
 
 func _dungeon_panel(main: MainScreen) -> DungeonPanel:
-	return panels(main)[3] as DungeonPanel
+	return panels(main)[4] as DungeonPanel
 
 
 ## Zeigt das Dungeon-Fenster und betritt den ersten Dungeon.

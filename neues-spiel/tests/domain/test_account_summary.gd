@@ -28,7 +28,7 @@ func _save_with_bosses(records: Dictionary[String, BossRecord]) -> SaveData:
 func test_the_total_level_is_the_sum_of_the_skill_levels() -> void:
 	var summary := AccountSummary.from_save_data(SaveFixture.rich_save())
 
-	assert_eq(summary.total_level, 5, "3 (Schmelzen) + 2 (Schmieden)")
+	assert_eq(summary.total_level, 6, "3 (Schmelzen) + 2 (Schmieden) + 1 (Juwelier)")
 
 
 func test_the_counters_come_from_the_account_stats() -> void:
@@ -65,12 +65,12 @@ func test_without_any_boss_record_the_boss_numbers_are_zero() -> void:
 	assert_eq(summary.boss_wins, 0)
 
 
-func test_a_new_character_has_level_two_and_no_counters() -> void:
+func test_a_new_character_has_level_three_and_no_counters() -> void:
 	var content := SaveFixture.load_content()
 
 	var summary := AccountSummary.from_save_data(SaveData.create_new(content))
 
-	assert_eq(summary.total_level, 2)
+	assert_eq(summary.total_level, 3)
 	assert_eq(summary.equipment_crafted_count, 0)
 	assert_eq(summary.boss_attempts, 0)
 	assert_eq(summary.boss_wins, 0)

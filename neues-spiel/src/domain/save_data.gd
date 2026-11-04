@@ -113,7 +113,7 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
 
 
-## Der Schlüssel eines Skills im Dokument ("smelting", "smithing").
+## Der Schlüssel eines Skills im Dokument ("smelting", "smithing", "jewelcrafting").
 static func get_skill_key(skill_type: Skills.SkillType) -> String:
 	return Skills.get_key_name(skill_type).to_lower()
 

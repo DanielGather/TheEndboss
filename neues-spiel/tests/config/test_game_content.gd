@@ -216,6 +216,7 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	var content := ContentFixture.build_content()
 	content.feature_flags.smelting = false
 	content.feature_flags.smithing = false
+	content.feature_flags.jewelcrafting = false
 	content.feature_flags.boss = false
 	content.feature_flags.dungeon = false
 	content.feature_flags.character = false

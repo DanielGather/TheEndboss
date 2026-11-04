@@ -50,20 +50,20 @@ func test_replacing_smelting_leaves_smithing_alone() -> void:
 
 
 func test_the_total_level_of_a_new_character_is_the_number_of_skills() -> void:
-	# Beide Skills stehen auf Level 1: 1 + 1.
-	assert_eq(SkillSet.create_initial().get_total_level(), 2)
+	# Alle Skills stehen auf Level 1: 1 + 1 + 1.
+	assert_eq(SkillSet.create_initial().get_total_level(), 3)
 
 
-func test_the_total_level_is_the_sum_of_the_levels_of_smelting_and_smithing() -> void:
+func test_the_total_level_is_the_sum_of_the_levels_of_all_skills() -> void:
 	var skills := SkillSet.create(SkillProgress.create(3, 200), SkillProgress.create(7, 900))
 
-	assert_eq(skills.get_total_level(), 10)
+	assert_eq(skills.get_total_level(), 11)
 
 
 func test_the_total_level_ignores_the_xp() -> void:
 	var skills := SkillSet.create(SkillProgress.create(2, 0), SkillProgress.create(2, 5000))
 
-	assert_eq(skills.get_total_level(), 4)
+	assert_eq(skills.get_total_level(), 5)
 
 
 func test_the_total_level_follows_a_changed_skill() -> void:
@@ -71,4 +71,4 @@ func test_the_total_level_follows_a_changed_skill() -> void:
 		Skills.SkillType.SMITHING, SkillProgress.create(5, 400)
 	)
 
-	assert_eq(skills.get_total_level(), 6, "1 (Schmelzen) + 5 (Schmieden)")
+	assert_eq(skills.get_total_level(), 7, "1 (Schmelzen) + 5 (Schmieden) + 1 (Juwelier)")

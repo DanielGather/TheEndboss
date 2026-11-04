@@ -65,12 +65,12 @@ func test_the_character_screen_shows_the_equipped_piece_after_a_restart() -> voi
 
 func test_the_total_level_in_the_header_follows_the_game_across_a_restart() -> void:
 	var first_main := start_game()
-	assert_eq((first_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 2")
+	assert_eq((first_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
 	first_main.free()
 
 	var second_main := start_game()
 
-	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 2")
+	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
 
 
 func test_resetting_the_progress_needs_the_confirmation() -> void:
@@ -100,6 +100,6 @@ func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> v
 	assert_eq(GameState.save_data.skills.smithing.xp, 0)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(GameState.save_data.storage_grid.size(), 3, "die drei Starter-Items")
-	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 2")
+	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
 	var files := DirAccess.get_files_at(test_directory)
 	assert_eq(Array(files), ["savegame.json"], "keine Sicherung der alten Datei")

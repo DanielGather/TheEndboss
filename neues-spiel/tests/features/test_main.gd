@@ -15,7 +15,11 @@ func test_the_navigation_has_one_button_per_feature_in_the_order_of_the_flags() 
 	for button in nav_buttons(main):
 		labels.append(button.text)
 	assert_eq(
-		labels, ["Schmelze", "Schmiede", "Boss", "Dungeon", "Charakter", "Profil"] as Array[String]
+		labels,
+		(
+			["Schmelze", "Schmiede", "Juwelier", "Boss", "Dungeon", "Charakter", "Profil"]
+			as Array[String]
+		)
 	)
 
 
@@ -61,8 +65,10 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 	var labels: Array[String] = []
 	for button in nav_buttons(main):
 		labels.append(button.text)
-	assert_eq(labels, ["Schmelze", "Schmiede", "Boss", "Charakter", "Profil"] as Array[String])
-	assert_eq(panels(main).size(), 5)
+	assert_eq(
+		labels, ["Schmelze", "Schmiede", "Juwelier", "Boss", "Charakter", "Profil"] as Array[String]
+	)
+	assert_eq(panels(main).size(), 6)
 
 
 func test_the_loot_panel_is_part_of_the_main_scene() -> void:
