@@ -15,7 +15,7 @@ extends RefCounted
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 4
+const SCHEMA_VERSION: int = 5
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"

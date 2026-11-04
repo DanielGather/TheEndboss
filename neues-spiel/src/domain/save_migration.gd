@@ -15,6 +15,8 @@ const _VERSION_WITH_BEST_TIMES: int = 2
 const _VERSION_WITH_DUNGEON_PROGRESS: int = 3
 ## Die Version, auf die Dokumente der Version 3 gehoben werden.
 const _VERSION_WITH_MIRRORING: int = 4
+## Die Version, auf die Dokumente der Version 4 gehoben werden.
+const _VERSION_WITH_JEWELCRAFTING: int = 5
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -28,11 +30,21 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_dungeon_progress(document)
 	while _read_version(document) == _VERSION_WITH_MIRRORING - 1:
 		_upgrade_to_mirroring(document)
+	while _read_version(document) == _VERSION_WITH_JEWELCRAFTING - 1:
+		_upgrade_to_jewelcrafting(document)
 	return document
 
 
-## Version 3 → 4: Jedes Item in den Rastern hat ein Feld `mirrored`, anfangs ungespiegelt, und der
-## Juwelier steht auf Level 1 ohne XP.
+## Version 4 → 5: Der Juwelier steht auf Level 1 ohne XP.
+static func _upgrade_to_jewelcrafting(document: Dictionary) -> void:
+	var skills: Variant = document.get(SaveData.KEY_SKILLS)
+	var jewelcrafting_key := SaveData.get_skill_key(Skills.SkillType.JEWELCRAFTING)
+	if typeof(skills) == TYPE_DICTIONARY and not skills.has(jewelcrafting_key):
+		skills[jewelcrafting_key] = {"level": 1, "xp": 0}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_JEWELCRAFTING
+
+
+## Version 3 → 4: Jedes Item in den Rastern hat ein Feld `mirrored`, anfangs ungespiegelt.
 static func _upgrade_to_mirroring(document: Dictionary) -> void:
 	for grid_key: String in [SaveData.KEY_ACTIVE_GRID, SaveData.KEY_STORAGE_GRID]:
 		var grid_entries: Variant = document.get(grid_key)
@@ -41,10 +53,6 @@ static func _upgrade_to_mirroring(document: Dictionary) -> void:
 		for grid_entry: Variant in grid_entries:
 			if typeof(grid_entry) == TYPE_DICTIONARY:
 				grid_entry["mirrored"] = false
-	var skills: Variant = document.get(SaveData.KEY_SKILLS)
-	var jewelcrafting_key := SaveData.get_skill_key(Skills.SkillType.JEWELCRAFTING)
-	if typeof(skills) == TYPE_DICTIONARY and not skills.has(jewelcrafting_key):
-		skills[jewelcrafting_key] = {"level": 1, "xp": 0}
 	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_MIRRORING
 
 

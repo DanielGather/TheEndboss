@@ -40,10 +40,10 @@ func test_a_migrated_document_keeps_everything_it_had() -> void:
 	assert_eq(save_data.boss_loot_claim_count, 1)
 
 
-func test_a_migrated_save_is_written_as_version_4() -> void:
+func test_a_migrated_save_is_written_as_version_5() -> void:
 	var save_data := assert_loaded(read_document(_load_v1_document()))
 
-	assert_eq(save_data.to_dict()["schema_version"], 4)
+	assert_eq(save_data.to_dict()["schema_version"], 5)
 
 
 func _version_3_document() -> Dictionary:
@@ -62,7 +62,31 @@ func test_a_version_3_document_gets_mirrored_false_on_every_item() -> void:
 	assert_eq(save_data.get_all_grid_entries().size(), 4)
 	for grid_entry in save_data.get_all_grid_entries():
 		assert_false(grid_entry.is_mirrored, grid_entry.instance_id)
-	assert_eq(save_data.to_dict()["schema_version"], 4)
+	assert_eq(save_data.to_dict()["schema_version"], 5)
+
+
+func test_a_version_4_document_with_mirroring_but_without_jewelcrafting_is_migrated() -> void:
+	# Ein Spielstand, wie ihn die Version 4 vor dem Juwelier geschrieben hat.
+	var document := SaveFixture.rich_document()
+	document["schema_version"] = 4
+	document["skills"].erase("jewelcrafting")
+
+	var save_data := assert_loaded(read_document(document))
+
+	assert_eq(save_data.skills.jewelcrafting.level, 1)
+	assert_eq(save_data.skills.jewelcrafting.xp, 0)
+	assert_eq(save_data.skills.smithing.level, 2)
+	assert_eq(save_data.to_dict()["schema_version"], 5)
+
+
+func test_a_version_4_document_keeps_an_existing_jewelcrafting_entry() -> void:
+	var document := SaveFixture.rich_document()
+	document["schema_version"] = 4
+	document["skills"]["jewelcrafting"] = {"level": 7, "xp": 12}
+
+	var save_data := assert_loaded(read_document(document))
+
+	assert_eq(save_data.skills.jewelcrafting.level, 7)
 
 
 func test_a_version_3_document_gets_jewelcrafting_at_level_1_without_xp() -> void:
@@ -159,10 +183,10 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 5
+	future_document["schema_version"] = 6
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "5")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "6")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:
