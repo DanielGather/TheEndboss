@@ -35,6 +35,22 @@ func test_modifiers_of_the_tier_are_listed_with_their_description() -> void:
 	assert_true(_any_contains(rules, "Schwarm: Mehr Gegner pro Sekunde"), str(rules))
 
 
+func test_the_modifiers_the_player_can_switch_on_are_listed_with_their_loot_bonus() -> void:
+	var rules := _texts_of(_build(), "Regeln")
+
+	assert_true(_any_contains(rules, "Wählbar: Schwarm: Mehr Gegner pro Sekunde"), str(rules))
+	assert_true(_any_contains(rules, "(Beute +25 %)"), str(rules))
+
+
+func test_a_fixed_modifier_is_not_listed_a_second_time_as_selectable() -> void:
+	_dungeon = _dungeon.duplicate() as DungeonDef
+	_dungeon.modifiers = PackedStringArray(["swarm"])
+
+	var rules := _texts_of(_build(), "Regeln")
+
+	assert_false(_any_contains(rules, "Wählbar: Schwarm"), str(rules))
+
+
 func test_the_values_in_the_dungeon_show_the_loss_through_the_weights() -> void:
 	var stats := _texts_of(_build(), "Deine Werte im Dungeon")
 

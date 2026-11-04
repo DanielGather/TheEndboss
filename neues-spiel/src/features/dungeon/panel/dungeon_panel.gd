@@ -25,6 +25,8 @@ const InfoPopupScene = preload("res://src/features/dungeon/info/dungeon_info_pop
 @export var world_scene: PackedScene
 
 var _selected_tiers: Dictionary[String, int] = {}
+## Je Dungeon die zugeschalteten Modifikatoren (IDs); wie die Stufe nur, solange das Fenster lebt.
+var _chosen_modifier_ids: Dictionary[String, PackedStringArray] = {}
 var _info_popup: DungeonInfoPopup = null
 
 @onready var _panel: TitledPanel = %Panel
@@ -78,6 +80,7 @@ func _add_bar(
 	bar.setup_info(GameState.game_content.dungeon.info_ui, _build_info_box)
 	bar.info_pinned.connect(_on_info_pinned)
 	bar.tier_selected.connect(_on_tier_selected)
+	bar.modifier_toggled.connect(_on_modifier_toggled)
 	bar.enter_requested.connect(_on_enter_requested)
 	if not choice.is_unlocked:
 		return
@@ -115,7 +118,10 @@ func _count_preview_tiers(dungeon: DungeonDef, highest: int, last_unlocked: int)
 func _show_tier_details(
 	bar: DungeonBar, dungeon_content: DungeonContent, dungeon: DungeonDef, tier: int
 ) -> void:
-	bar.show_modifiers(dungeon_content.find_modifiers(dungeon.get_modifier_ids(tier)))
+	bar.show_selectable_modifiers(
+		dungeon_content.get_selectable_modifiers(), _get_chosen_modifier_ids(dungeon)
+	)
+	_show_active_modifiers(bar, dungeon_content, dungeon, tier)
 	var game_content := GameState.game_content
 	bar.show_assessment(
 		TierAssessment.assess(
@@ -129,6 +135,19 @@ func _show_tier_details(
 			game_content.character_config
 		)
 	)
+
+
+func _show_active_modifiers(
+	bar: DungeonBar, dungeon_content: DungeonContent, dungeon: DungeonDef, tier: int
+) -> void:
+	var active := dungeon_content.find_active_modifiers(
+		dungeon, tier, _get_chosen_modifier_ids(dungeon)
+	)
+	bar.show_modifiers(active, ActiveModifiers.create(active).get_loot_multiplier())
+
+
+func _get_chosen_modifier_ids(dungeon: DungeonDef) -> PackedStringArray:
+	return _chosen_modifier_ids.get(dungeon.id, PackedStringArray())
 
 
 func _get_selected_tier(
@@ -172,9 +191,24 @@ func _on_tier_selected(dungeon: DungeonDef, tier: int) -> void:
 	_show_tier_details(bar, GameState.game_content.dungeon, dungeon, tier)
 
 
+func _on_modifier_toggled(dungeon: DungeonDef, modifier_id: String, is_on: bool) -> void:
+	var chosen := _get_chosen_modifier_ids(dungeon)
+	var position := chosen.find(modifier_id)
+	if is_on and position < 0:
+		chosen.append(modifier_id)
+	elif not is_on and position >= 0:
+		chosen.remove_at(position)
+	_chosen_modifier_ids[dungeon.id] = chosen
+	var bar := _find_bar(dungeon)
+	if bar == null:
+		return
+	_show_active_modifiers(bar, GameState.game_content.dungeon, dungeon, bar.get_selected_tier())
+
+
 func _on_enter_requested(dungeon: DungeonDef, tier: int) -> void:
 	DungeonWorld.restart_dungeon_id = dungeon.id
 	DungeonWorld.restart_tier = tier
+	DungeonWorld.restart_modifier_ids = _get_chosen_modifier_ids(dungeon)
 	fullscreen_scene_requested.emit(world_scene, true)
 
 

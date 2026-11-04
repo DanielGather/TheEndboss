@@ -60,6 +60,36 @@ func test_a_tier_modifier_is_active_only_on_that_tier() -> void:
 	)
 
 
+func test_a_chosen_modifier_is_active_in_the_run_and_is_read_only_once() -> void:
+	without_waves()
+	DungeonWorld.restart_modifier_ids = PackedStringArray(["fragile"])
+
+	var world_with_choice := _build_restarted_world(1)
+	var world_after_it := _build_restarted_world(1)
+
+	assert_almost_eq(
+		world_with_choice.get_player_vitals().max_hp, final_stats().max_hp.total * 0.8, 0.001
+	)
+	assert_eq(
+		world_after_it.get_player_vitals().max_hp,
+		final_stats().max_hp.total,
+		"Die Wahl gilt nur für diesen Start"
+	)
+	assert_eq(DungeonWorld.restart_modifier_ids, PackedStringArray())
+
+
+func test_a_run_that_ends_keeps_the_chosen_modifiers_for_a_repeat() -> void:
+	no_enemies_in_the_waves()
+	DungeonWorld.restart_modifier_ids = PackedStringArray(["swarm"])
+	var world := _build_restarted_world(1)
+	win_the_run(world)
+
+	(world.get_node("%ResultScreen") as DungeonResultScreen).next_tier_requested.emit()
+
+	assert_eq(DungeonWorld.restart_modifier_ids, PackedStringArray(["swarm"]))
+	DungeonWorld.restart_modifier_ids = PackedStringArray()
+
+
 func test_the_overtime_shows_its_banner_once_when_it_starts() -> void:
 	var values := OvertimeConfig.new()
 	values.enabled = true

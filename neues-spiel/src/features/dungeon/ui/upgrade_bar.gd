@@ -46,6 +46,22 @@ func show_upgrades(
 		)
 
 
+## Die gewählten Upgrades eines Laufs mit ihren Stufen, in der Reihenfolge der ersten Wahl (eine
+## Verschmelzung ersetzt ihre Voraussetzungen und nimmt deren Platz in der Leiste).
+func show_run_upgrades(upgrades: RunUpgradeState, abilities: DungeonAbilitiesConfig) -> void:
+	var stacks := upgrades.get_pick_counts()
+	var shown_options: Array[AbilityUpgradeOption] = []
+	var consumed_ids: Array[String] = []
+	for option_id in stacks:
+		var option := abilities.get_upgrade(option_id)
+		if option == null or upgrades.is_replaced(option_id):
+			continue
+		shown_options.append(option)
+		if upgrades.is_effect_consumed(option.effect):
+			consumed_ids.append(option_id)
+	show_upgrades(shown_options, stacks, consumed_ids)
+
+
 ## Die Einträge von links nach rechts.
 func get_entries() -> Array[UpgradeBarEntry]:
 	var entries: Array[UpgradeBarEntry] = []

@@ -77,6 +77,14 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var modifier_entry_format: String = "{label}: {description}"
 ## Die Modifikatoren auf der Karte eines Dungeons; Platzhalter `{labels}` (durch Komma getrennt).
 @export var modifiers_card_format: String = "Modifikatoren: {labels}"
+## Beschriftung vor den Schaltern, mit denen der Spieler den Lauf schwerer macht.
+@export var modifier_choice_title: String = "Schwerer machen:"
+## Tooltip eines Schalters; Platzhalter `{description}` und `{bonus}` (Beute-Bonus in Prozent).
+@export_multiline
+var modifier_choice_tooltip_format: String = "{description}\nMehr Beute: +{bonus} %"
+## Anhang der Modifikator-Zeile, solange die Beute durch Modifikatoren steigt; Platzhalter
+## `{bonus}` (Summe in Prozent).
+@export var modifiers_loot_format: String = " · Beute +{bonus} %"
 
 @export_group("HUD")
 ## Wie lange ein Hinweis (Welle, Druckphase) im HUD zu sehen ist, in Millisekunden (größer als 0).
@@ -361,6 +369,9 @@ func validate() -> Array[String]:
 		"endless_finish_button": PackedStringArray(),
 		"modifier_entry_format": PackedStringArray(["label", "description"]),
 		"modifiers_card_format": PackedStringArray(["labels"]),
+		"modifier_choice_title": PackedStringArray(),
+		"modifier_choice_tooltip_format": PackedStringArray(["description", "bonus"]),
+		"modifiers_loot_format": PackedStringArray(["bonus"]),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),

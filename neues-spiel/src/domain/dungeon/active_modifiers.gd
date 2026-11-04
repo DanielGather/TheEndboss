@@ -35,6 +35,15 @@ func get_director_multiplier(key: ModifierEffect.DirectorKey) -> float:
 	return product
 
 
+## Der Faktor auf die Beute (nur Items): 1 plus die Summe der Beute-Boni aller Modifikatoren in
+## Prozent, z. B. 25 und 15 ergeben 1,4.
+func get_loot_multiplier() -> float:
+	var bonus_percent := 0.0
+	for modifier in modifiers:
+		bonus_percent += modifier.loot_bonus_percent
+	return 1.0 + bonus_percent / 100.0
+
+
 ## Multipliziert die Endwerte der Figur (`final_stats`, wird verändert) mit den Faktoren der
 ## Wirkungen. Gilt nur für den Lauf: Der Aufrufer reicht eine frische Kopie herein, nie den
 ## Spielstand.

@@ -15,6 +15,14 @@ extends Resource
 ## Symbol (optional).
 @export var icon: Texture2D
 
+@export_group("Wahl durch den Spieler")
+## Darf der Spieler den Modifikator vor dem Lauf zuschalten, um ihn schwerer zu machen? Feste
+## Modifikatoren eines Dungeons gelten immer, auch wenn dieser Haken fehlt.
+@export var is_selectable: bool = false
+## Wie viel mehr Beute (nur Items, keine EXP) der Modifikator bringt, in Prozent. Die Werte aller
+## geltenden Modifikatoren werden addiert (25 und 15 ergeben 40 % mehr).
+@export var loot_bonus_percent: float = 0.0
+
 @export_group("Wirkungen")
 ## Was der Modifikator bewirkt (mindestens eine).
 @export var effects: Array[ModifierEffect] = []
@@ -27,6 +35,9 @@ func validate() -> Array[String]:
 		problems.append("id fehlt.")
 	if label.is_empty():
 		problems.append("label fehlt.")
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("loot_bonus_percent", loot_bonus_percent)
+	)
 	if effects.is_empty():
 		problems.append("effects ist leer.")
 	for effect_index in effects.size():

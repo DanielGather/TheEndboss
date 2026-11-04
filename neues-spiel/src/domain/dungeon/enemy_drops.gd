@@ -13,15 +13,46 @@ extends RefCounted
 ## und bekommt die Würfe als Liste (ein Generator lässt sich nicht auf genau 0,5 setzen).
 
 
-## Die Drops mit Würfen aus `rng`.
-static func roll(drops: Array[ItemDropDef], rng: RandomNumberGenerator) -> Array[RolledItemDrop]:
+## Die Drops mit Würfen aus `rng`. `loot_multiplier` (Modifikatoren, `ActiveModifiers`) vergrößert
+## die Mengen (`scale_quantity`); bei 1 gibt es keinen zusätzlichen Wurf.
+static func roll(
+	drops: Array[ItemDropDef], rng: RandomNumberGenerator, loot_multiplier: float = 1.0
+) -> Array[RolledItemDrop]:
 	var rolls := PackedFloat64Array()
 	for drop in drops:
 		var chance_roll := rng.randf()
 		var quantity_roll := rng.randf()
 		rolls.append(chance_roll)
 		rolls.append(quantity_roll)
-	return roll_from_rolls(drops, rolls)
+	var rolled_drops := roll_from_rolls(drops, rolls)
+	if loot_multiplier <= 1.0:
+		return rolled_drops
+	var scaled_drops: Array[RolledItemDrop] = []
+	for rolled_drop in rolled_drops:
+		var scaled_quantity := scale_quantity(
+			rolled_drop.quantity,
+			loot_multiplier,
+			_roll_fraction(rolled_drop.quantity, loot_multiplier, rng)
+		)
+		scaled_drops.append(RolledItemDrop.create(rolled_drop.item_id, scaled_quantity))
+	return scaled_drops
+
+
+## Die Menge mal Faktor: der ganze Teil sicher, der Rest als Chance auf eins mehr (1 x 1,25 gibt
+## in einem von vier Fällen 2). So stimmt der Durchschnitt, auch wenn die Menge meist 1 ist.
+## `fraction_roll` (0 bis 1) entscheidet über den Rest; ein Wurf unter dem Rest trifft.
+static func scale_quantity(quantity: int, multiplier: float, fraction_roll: float) -> int:
+	var scaled := float(quantity) * multiplier
+	var whole := floori(scaled)
+	return whole + (1 if fraction_roll < scaled - float(whole) else 0)
+
+
+## Der Wurf für den Rest, nur wenn es einen gibt (sonst bleibt der Generator unberührt).
+static func _roll_fraction(quantity: int, multiplier: float, rng: RandomNumberGenerator) -> float:
+	var scaled := float(quantity) * multiplier
+	if scaled - floorf(scaled) <= 0.0:
+		return 1.0
+	return rng.randf()
 
 
 ## Der reine Kern: `rolls` hat zwei Einträge je Drop (Index 2 * i = Dropchance-Wurf,

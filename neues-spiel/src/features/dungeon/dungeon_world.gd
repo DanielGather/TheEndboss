@@ -60,6 +60,8 @@ signal run_finished(result: DungeonRunResult)
 ## Auswahl aus dem Spielstand. Nur ein Neustart (`opened_as_restart`) liest und leert es.
 static var restart_dungeon_id: String = ""
 static var restart_tier: int = 0
+## Die vom Spieler zugeschalteten Modifikatoren (IDs); gelesen und geleert wie `restart_tier`.
+static var restart_modifier_ids: PackedStringArray = PackedStringArray()
 
 ## Leben der Figur, Lebensleiste und Hinweise, die nicht aus den Charakterwerten kommen.
 @export var player_combat_config: PlayerCombatConfig
@@ -86,6 +88,7 @@ var _config: DungeonConfig = null
 var _dungeon: DungeonDef = null
 var _tier: int = 1
 var _modifiers: ActiveModifiers = null
+var _chosen_modifier_ids: PackedStringArray = PackedStringArray()
 var _endless: EndlessContinuation = null
 var _is_overtime_announced: bool = false
 var _rng: RandomNumberGenerator = null
@@ -538,7 +541,8 @@ func _run_dying_frame(delta_ms: float) -> void:
 func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
 		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, _rng)
-		for rolled_drop in EnemyDrops.roll(death.enemy_def.drops, _rng):
+		var loot_multiplier := _modifiers.get_loot_multiplier()
+		for rolled_drop in EnemyDrops.roll(death.enemy_def.drops, _rng, loot_multiplier):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, _rng)
 
 
@@ -839,8 +843,10 @@ func _pick_initial_selection() -> void:
 		restart_tier if opened_as_restart else 0
 	)
 	if opened_as_restart:
+		_chosen_modifier_ids = restart_modifier_ids
 		restart_dungeon_id = ""
 		restart_tier = 0
+		restart_modifier_ids = PackedStringArray()
 	_select(selection.dungeon, selection.tier)
 
 
@@ -850,7 +856,9 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_dungeon = dungeon
 	_tier = tier
 	_run = DungeonRun.create(_config, _dungeon, _player.config.death_result_delay_ms)
-	_modifiers = ActiveModifiers.create(_content.find_modifiers(_dungeon.get_modifier_ids(tier)))
+	_modifiers = ActiveModifiers.create(
+		_content.find_active_modifiers(_dungeon, tier, _chosen_modifier_ids)
+	)
 	_run.get_leveling().get_upgrades().configure(
 		_content.abilities.upgrades, _content.abilities.get_ability_tags()
 	)
@@ -882,6 +890,7 @@ func _show_rules() -> void:
 func _on_next_tier_requested() -> void:
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier + 1
+	restart_modifier_ids = _chosen_modifier_ids
 	restart_requested.emit()
 
 
@@ -902,6 +911,7 @@ func _finish() -> void:
 	DungeonRunBooking.book(result, _dungeon, _tier, is_cleared)
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier
+	restart_modifier_ids = _chosen_modifier_ids
 	_hud.visible = false
 	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
@@ -943,24 +953,7 @@ func _refresh_ability_list() -> void:
 	if not _ability_list.visible:
 		return
 	_ability_list.show_abilities(_build_ability_infos())
-	_refresh_upgrade_bar()
-
-
-## Die gewählten Upgrades mit ihren Stufen, in der Reihenfolge der ersten Wahl (eine Verschmelzung
-## ersetzt ihre Voraussetzungen und nimmt deren Platz in der Leiste).
-func _refresh_upgrade_bar() -> void:
-	var upgrades := _run.get_leveling().get_upgrades()
-	var stacks := upgrades.get_pick_counts()
-	var shown_options: Array[AbilityUpgradeOption] = []
-	var consumed_ids: Array[String] = []
-	for option_id in stacks:
-		var option := _content.abilities.get_upgrade(option_id)
-		if option == null or upgrades.is_replaced(option_id):
-			continue
-		shown_options.append(option)
-		if upgrades.is_effect_consumed(option.effect):
-			consumed_ids.append(option_id)
-	_upgrade_bar.show_upgrades(shown_options, stacks, consumed_ids)
+	_upgrade_bar.show_run_upgrades(_run.get_leveling().get_upgrades(), _content.abilities)
 
 
 ## Die freigeschalteten Fähigkeiten in der Reihenfolge der Freischaltung, jede mit ihren aktuellen

@@ -52,6 +52,34 @@ static func _build_rules(
 				)
 			)
 		)
+	var fixed_modifiers := content.find_modifiers(dungeon.get_modifier_ids(tier))
+	for modifier in content.get_selectable_modifiers():
+		if fixed_modifiers.has(modifier):
+			continue
+		(
+			section
+			. add(
+				(
+					InfoLine
+					. create(
+						(
+							texts
+							. selectable_modifier_line_format
+							. format(
+								{
+									"label": modifier.label,
+									"description": modifier.description,
+									"bonus":
+									GermanNumberFormat.format_whole_number(
+										roundf(modifier.loot_bonus_percent)
+									),
+								}
+							)
+						)
+					)
+				)
+			)
+		)
 	return section
 
 

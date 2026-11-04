@@ -99,6 +99,30 @@ func find_modifiers(modifier_ids: PackedStringArray) -> Array[DungeonModifierDef
 	return found
 
 
+## Die Modifikatoren, die der Spieler vor einem Lauf zuschalten darf, in der Reihenfolge der Liste.
+func get_selectable_modifiers() -> Array[DungeonModifierDef]:
+	var selectable: Array[DungeonModifierDef] = []
+	for modifier in modifiers:
+		if modifier != null and modifier.is_selectable:
+			selectable.append(modifier)
+	return selectable
+
+
+## Die Modifikatoren eines Laufs: die festen des Dungeons und der Stufe, dann die gewählten
+## (`chosen_ids`). Unbekannte und nicht wählbare IDs der Wahl werden übersprungen, jeder
+## Modifikator zählt einmal.
+func find_active_modifiers(
+	dungeon: DungeonDef, tier: int, chosen_ids: PackedStringArray
+) -> Array[DungeonModifierDef]:
+	var active := find_modifiers(dungeon.get_modifier_ids(tier))
+	for modifier_id in chosen_ids:
+		var modifier := get_modifier(modifier_id)
+		if modifier == null or not modifier.is_selectable or active.has(modifier):
+			continue
+		active.append(modifier)
+	return active
+
+
 ## Der Affix mit dieser ID, oder `null`, wenn es keinen gibt.
 func get_affix(affix_id: String) -> AffixDef:
 	for affix in affixes:

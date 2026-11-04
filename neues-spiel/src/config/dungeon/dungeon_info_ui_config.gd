@@ -72,6 +72,10 @@ var elite_description_text: String = "Elites sind größer, haben einen farbigen
 @export var end_boss_text: String = "Besiege den Boss"
 ## Eine Zeile je Modifikator; Platzhalter `{label}` und `{description}`.
 @export var modifier_line_format: String = "{label}: {description}"
+## Eine Zeile je Modifikator, den der Spieler vor dem Lauf zuschalten kann; Platzhalter `{label}`,
+## `{description}` und `{bonus}` (mehr Beute in Prozent).
+@export
+var selectable_modifier_line_format: String = "Wählbar: {label}: {description} (Beute +{bonus} %)"
 
 @export_group("Werte")
 ## Eine Zeile je geänderten Wert; Platzhalter `{stat}`, `{full}` (mit Ausrüstung) und `{dungeon}`.
@@ -232,6 +236,7 @@ func validate() -> Array[String]:
 		"title_format": PackedStringArray(["dungeon", "tier"]),
 		"end_survival_format": PackedStringArray(["time"]),
 		"modifier_line_format": PackedStringArray(["label", "description"]),
+		"selectable_modifier_line_format": PackedStringArray(["label", "description", "bonus"]),
 		"stat_line_format": PackedStringArray(["stat", "full", "dungeon"]),
 		"lifesteal_cap_format": PackedStringArray(["percent"]),
 		"partial_lifesteal_format": PackedStringArray(["abilities"]),

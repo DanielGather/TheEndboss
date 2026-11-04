@@ -20,11 +20,13 @@ func before_each() -> void:
 	_requested_start_at_once = false
 	DungeonWorld.restart_dungeon_id = ""
 	DungeonWorld.restart_tier = 0
+	DungeonWorld.restart_modifier_ids = PackedStringArray()
 
 
 func after_each() -> void:
 	DungeonWorld.restart_dungeon_id = ""
 	DungeonWorld.restart_tier = 0
+	DungeonWorld.restart_modifier_ids = PackedStringArray()
 	super.after_each()
 
 
