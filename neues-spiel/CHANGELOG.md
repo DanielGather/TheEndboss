@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.3 – 03.11.2026
+- Geändert: Die Anzeige „Welle N“ oben links im Dungeon ist weg, weil es keine durchgezählten Wellen mehr gibt. Hinweise bei Wellen mit Namen (zum Beispiel „Horde!“) erscheinen weiter
 - Neu: Modifikatoren zum Zuschalten. In der Dungeon-Leiste stehen neben den Stufen Schalter („Gebündelte Magie“, „Schwarm“, „Zerbrechlich“), mit denen du den Lauf freiwillig schwerer machst. Dafür fallen mehr Items: Schwarm +25 %, Zerbrechlich +20 %, Gebündelte Magie +15 %, bei mehreren zusammengezählt. EXP bleibt gleich. Die Leiste zeigt die gewählten Modifikatoren und den Beute-Bonus, „Wiederholen“ und „Nächste Stufe“ behalten die Wahl, und die Dungeon-Regeln erklären sie. Die Wahl gilt, solange das Dungeon-Fenster offen ist
 - Behoben: Magier (Kultisten) und Schützen kommen in der Krypta jetzt wirklich vor. Sie waren für den Director zu teuer und wurden fast nie gekauft (Kosten jetzt je 2)
 - Neu: Schaden, AOE-Radius und Bewegungsgeschwindigkeit sind jetzt Karten in vier Seltenheiten, die beim Level-up zufällig erscheinen: Normal (+2 %), Selten (+5 %), Episch (+9 %) und Legendär (+20 %, selten, mit Glanz). Die Karten „Glühende Macht“, „Weite Flammen“ und die neue „Schnelle Füße“ haben kein Limit pro Lauf. Die neue Seltenheit Episch hat eine violette Farbe

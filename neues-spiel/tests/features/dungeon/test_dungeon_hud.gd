@@ -60,7 +60,7 @@ func test_without_a_maximum_the_bar_is_empty() -> void:
 	assert_eq(_fill(hud, "HpBar"), 0.0)
 
 
-func test_the_run_shows_level_xp_time_wave_kills_and_enemies() -> void:
+func test_the_run_shows_level_xp_time_kills_and_enemies() -> void:
 	var hud := _build_hud()
 	var run := _running_run()
 	run.advance_time(65400.0)
@@ -72,16 +72,14 @@ func test_the_run_shows_level_xp_time_wave_kills_and_enemies() -> void:
 	assert_eq(_caption(hud, "XpBar"), "Level 2 · 3 / 15 EXP")
 	assert_almost_eq(_fill(hud, "XpBar"), 3.0 / 15.0, 0.001)
 	assert_eq((hud.get_node("%TimeLabel") as Label).text, "Zeit 1:05")
-	assert_eq((hud.get_node("%WaveLabel") as Label).text, "Welle 2")
 	assert_eq((hud.get_node("%KillsLabel") as Label).text, "Kills 7")
 	assert_eq((hud.get_node("%EnemiesLabel") as Label).text, "Gegner 12")
 
 
-func test_a_new_run_starts_at_wave_one_with_zero_time() -> void:
+func test_a_new_run_starts_with_zero_time() -> void:
 	var hud := _build_hud()
 
 	hud.show_run(_running_run(), 0)
 
 	assert_eq((hud.get_node("%TimeLabel") as Label).text, "Zeit 0:00")
-	assert_eq((hud.get_node("%WaveLabel") as Label).text, "Welle 1")
 	assert_eq(_caption(hud, "XpBar"), "Level 1 · 0 / 10 EXP")

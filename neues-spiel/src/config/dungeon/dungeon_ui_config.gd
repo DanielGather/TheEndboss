@@ -98,8 +98,6 @@ var modifier_choice_tooltip_format: String = "{description}\nMehr Beute: +{bonus
 @export var xp_format: String = "Level {level} · {xp} / {threshold} EXP"
 ## Laufzeit; Platzhalter `{time}` (m:ss). Referenz: "⏱ 1:05" (das Symbol fehlt der Schrift).
 @export var time_format: String = "Zeit {time}"
-## Welle; Platzhalter `{wave}`. Referenz: "Welle 3".
-@export var wave_format: String = "Welle {wave}"
 ## Kills; Platzhalter `{kills}`. Referenz: "☠ 12" (das Symbol fehlt der Schrift).
 @export var kills_format: String = "Kills {kills}"
 ## Lebende Gegner (neu); Platzhalter `{enemies}`.
@@ -375,7 +373,6 @@ func validate() -> Array[String]:
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),
-		"wave_format": PackedStringArray(["wave"]),
 		"kills_format": PackedStringArray(["kills"]),
 		"enemies_format": PackedStringArray(["enemies"]),
 		"level_up_title": PackedStringArray(),

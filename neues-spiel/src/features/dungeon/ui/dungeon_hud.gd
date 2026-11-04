@@ -20,7 +20,6 @@ var _banner_serial: int = 0
 @onready var _banner_label: Label = %BannerLabel
 @onready var _tier_label: Label = %TierLabel
 @onready var _time_label: Label = %TimeLabel
-@onready var _wave_label: Label = %WaveLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
 
@@ -80,6 +79,5 @@ func show_run(run: DungeonRun, alive_enemy_count: int) -> void:
 	_time_label.text = ui_config.time_format.format(
 		{"time": ElapsedTimeFormat.format_elapsed(run.get_elapsed_seconds())}
 	)
-	_wave_label.text = ui_config.wave_format.format({"wave": str(run.get_wave_number())})
 	_kills_label.text = ui_config.kills_format.format({"kills": str(run.get_kills())})
 	_enemies_label.text = ui_config.enemies_format.format({"enemies": str(alive_enemy_count)})

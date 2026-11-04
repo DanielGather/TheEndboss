@@ -33,7 +33,6 @@ func test_the_real_config_has_the_texts_of_the_reference_project() -> void:
 		config.xp_format.format({"level": "2", "xp": "3", "threshold": "15"}),
 		"Level 2 · 3 / 15 EXP"
 	)
-	assert_eq(config.wave_format.format({"wave": "3"}), "Welle 3")
 	assert_eq(config.level_up_title, "Level Up!")
 	assert_eq(config.victory_title, "Geschafft!")
 	assert_eq(config.defeat_title, "Niederlage")
