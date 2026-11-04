@@ -1,9 +1,12 @@
 class_name FirewaveView
 extends Node2D
-## Die Ringe der Feuerwelle (`spawnRing` und `advanceRings` in FirewaveController.ts in TheIdle): je
-## Puls ein Ring um die Figur mit dem Radius des Pulses, der über `fade_duration_ms` ausblendet und
-## dabei um `ring_growth` wächst. Nur Optik: Wen der Puls trifft, entscheidet `AreaPulseAbility`,
-## schon im Moment des Pulses. Die Zeit gibt die Welt (`advance`, gedeckeltes Delta).
+## Die Flammenwelle der Feuerwelle (`spawnRing` und `advanceRings` in FirewaveController.ts in
+## TheIdle): je Puls eine Welle, die in `expand_ms` von der Figur bis zum Radius des Pulses läuft.
+## Hinter der Front liegt ein durchgehendes Flammenband, darin stoßen Flammenpartikel nach außen,
+## dicht genug (`particle_spacing_px`), dass rundherum keine Lücke bleibt. Danach blendet sie über
+## `fade_duration_ms` aus und wächst dabei um `ring_growth`. Nur Optik: Wen der Puls trifft,
+## entscheidet `AreaPulseAbility`, schon im Moment des Pulses. Die Zeit gibt die Welt (`advance`,
+## gedeckeltes Delta).
 
 ## Farbe, Dicke, Deckkraft, Ausblenden und Wachstum des Rings.
 @export var config: FirewaveConfig
@@ -53,17 +56,53 @@ func get_ring_scale(ring_index: int) -> float:
 	return 1.0 + get_ring_progress(ring_index) * config.ring_growth
 
 
+## Der Radius der Wellenfront eines Rings: läuft schnell an und wird langsamer (ease-out), danach
+## wächst er mit dem Ausblenden.
+func get_front_radius(ring_index: int) -> float:
+	var ring := _rings[ring_index]
+	var travel := clampf(ring.age_ms / config.expand_ms, 0.0, 1.0)
+	var eased := 1.0 - pow(1.0 - travel, 3.0)
+	return ring.radius * eased * get_ring_scale(ring_index)
+
+
 func _draw() -> void:
 	for ring_index in _rings.size():
-		var ring := _rings[ring_index]
-		var ring_scale := get_ring_scale(ring_index)
-		draw_arc(
-			ring.center,
-			ring.radius * ring_scale,
-			0.0,
-			TAU,
-			96,
-			get_ring_color(ring_index),
-			config.ring_thickness_px * ring_scale,
-			true
-		)
+		_draw_wave(ring_index)
+
+
+func _draw_wave(ring_index: int) -> void:
+	var ring := _rings[ring_index]
+	var front := get_front_radius(ring_index)
+	if front <= 0.0:
+		return
+	var color := get_ring_color(ring_index)
+	var fade := 1.0 - get_ring_progress(ring_index)
+	var band := minf(config.band_width_px, front)
+	# Das Band ist ein einziger Bogen rundherum, damit nirgends eine Lücke bleibt.
+	draw_arc(
+		ring.center,
+		front - band * 0.5,
+		0.0,
+		TAU,
+		96,
+		Color(config.color, config.band_alpha * fade),
+		band,
+		true
+	)
+	draw_arc(ring.center, front, 0.0, TAU, 96, color, config.ring_thickness_px, true)
+	_draw_particles(ring, front, band, fade)
+
+
+## Flammenpartikel in gleichmäßigem Abstand entlang der Front; Versatz nach hinten und Größe
+## wechseln je Partikel (feste Rechnung statt Zufall, damit die Welle nicht flackert).
+func _draw_particles(ring: FirewaveRing, front: float, band: float, fade: float) -> void:
+	var count := maxi(int(ceilf(TAU * front / config.particle_spacing_px)), 12)
+	for particle_index in count:
+		var seed_value := fposmod(sin(particle_index * 12.9898) * 43758.5453, 1.0)
+		var angle := TAU * (particle_index + seed_value * 0.5) / count
+		var depth := band * seed_value
+		var size := config.particle_size_px * (0.6 + 0.8 * seed_value)
+		var particle_position := ring.center + Vector2.from_angle(angle) * (front - depth)
+		var heat := config.particle_color.lerp(config.color, seed_value)
+		draw_circle(particle_position, size, Color(heat, 0.85 * fade))
+		draw_circle(particle_position, size * 0.45, Color(heat.lightened(0.5), 0.9 * fade))

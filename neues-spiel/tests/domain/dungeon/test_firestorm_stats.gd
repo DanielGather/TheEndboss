@@ -40,7 +40,7 @@ func test_the_swirl_damage_is_a_share_of_the_cloak_damage_on_stage_five() -> voi
 
 	var stats := _compute()
 
-	assert_almost_eq(stats.damage_per_tick, cloak.damage_per_tick * 1.5, TOLERANCE)
+	assert_almost_eq(stats.damage_per_tick, cloak.damage_per_tick * 3.0, TOLERANCE)
 	assert_gt(
 		cloak.damage_per_tick,
 		_abilities.flame_cloak.base_damage_per_tick_factor * 100.0,
@@ -53,7 +53,7 @@ func test_the_pulse_damage_is_a_share_of_the_firewave_damage_on_stage_five() -> 
 
 	var stats := _compute()
 
-	assert_almost_eq(stats.pulse_damage, wave.damage_per_pulse * 1.5, TOLERANCE)
+	assert_almost_eq(stats.pulse_damage, wave.damage_per_pulse * 3.0, TOLERANCE)
 
 
 func test_the_values_of_the_prd_are_in_the_config() -> void:
@@ -85,6 +85,36 @@ func test_upgrades_for_the_firestorm_raise_damage_and_area_and_shorten_the_times
 	assert_almost_eq(boosted.radius_px, 140.0 * 1.2, TOLERANCE)
 	assert_almost_eq(boosted.tick_interval_ms, 360.0, TOLERANCE)
 	assert_almost_eq(boosted.pulse_interval_ms, 3600.0, TOLERANCE)
+
+
+func test_the_swirl_is_at_least_as_big_as_the_grown_radius_of_its_predecessors() -> void:
+	var no_effects: Array[AbilityUpgradeEffect] = []
+	var area := AreaBonusEffect.new()
+	area.percent = 20.0
+
+	var grown := FirestormStats.compute(
+		_config,
+		_abilities,
+		_character,
+		_stage_effects("flame_cloak"),
+		_stage_effects("fire_wave"),
+		no_effects,
+		null,
+		500.0
+	)
+	var small := FirestormStats.compute(
+		_config,
+		_abilities,
+		_character,
+		_stage_effects("flame_cloak"),
+		_stage_effects("fire_wave"),
+		[area] as Array[AbilityUpgradeEffect],
+		null,
+		100.0
+	)
+
+	assert_eq(grown.radius_px, 500.0, "der größere Radius der Vorgänger gilt")
+	assert_almost_eq(small.radius_px, 140.0 * 1.2, TOLERANCE, "ein kleinerer ändert nichts")
 
 
 func test_the_real_firestorm_config_is_valid_and_has_the_prd_tags() -> void:

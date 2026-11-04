@@ -64,67 +64,9 @@ func _draw() -> void:
 	var radius := _radius_px * _scale
 	if radius <= 0.0:
 		return
-	_draw_ring(visuals, radius)
-	_draw_embers(visuals, radius)
-	_draw_flames(visuals, radius)
+	AuraDrawing.draw_ring(self, visuals, radius, _time_s)
+	AuraDrawing.draw_embers(self, visuals, radius, _time_s)
+	AuraDrawing.draw_flames(self, visuals, radius, _time_s)
 	if _flash_remaining_ms > 0.0:
 		var fade := _flash_remaining_ms / maxf(visuals.pulse_screen_shake_ms, 1.0)
 		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.9, 0.7, visuals.pulse_flash_alpha * fade))
-
-
-## Der Bodenring: Textur, wenn gesetzt, sonst ein Ring aus Bögen; er dreht sich, seine Helligkeit
-## pulsiert leicht.
-func _draw_ring(visuals: FirestormVisuals, radius: float) -> void:
-	var pulse := 1.0 + visuals.ring_brightness_pulse * sin(_time_s * TAU)
-	var ring_color := Color(visuals.ring_color * pulse, visuals.ring_alpha)
-	var rotation_rad := deg_to_rad(visuals.ring_rotation_deg_per_sec) * _time_s
-	draw_set_transform(Vector2.ZERO, rotation_rad)
-	if visuals.ring_texture != null:
-		var edge := radius * 2.0
-		draw_texture_rect(
-			visuals.ring_texture, Rect2(-radius, -radius, edge, edge), false, ring_color
-		)
-	else:
-		draw_circle(Vector2.ZERO, radius, Color(ring_color, ring_color.a * 0.25))
-		for segment in 4:
-			var start := segment * TAU / 4.0
-			draw_arc(
-				Vector2.ZERO,
-				radius,
-				start,
-				start + TAU / 6.0,
-				12,
-				ring_color,
-				visuals.ring_thickness_px,
-				true
-			)
-	draw_set_transform(Vector2.ZERO, 0.0)
-
-
-## Die Flammen laufen auf einer Kreisbahn knapp innerhalb des Rings.
-func _draw_flames(visuals: FirestormVisuals, radius: float) -> void:
-	if visuals.flame_count <= 0:
-		return
-	var orbit_rad := deg_to_rad(visuals.flame_orbit_deg_per_sec) * _time_s
-	for flame_index in visuals.flame_count:
-		var angle := orbit_rad + TAU * flame_index / visuals.flame_count
-		var flame_position := Vector2.from_angle(angle) * radius * 0.85
-		draw_circle(flame_position, visuals.flame_size_px, Color(visuals.flame_color, 0.8))
-		draw_circle(
-			flame_position,
-			visuals.flame_size_px * 0.5,
-			Color(visuals.flame_color.lightened(0.5), 0.9)
-		)
-
-
-## Glut zieht in einer Spirale von außen nach innen und färbt sich von Gelb nach Dunkelrot.
-func _draw_embers(visuals: FirestormVisuals, radius: float) -> void:
-	for ember_index in visuals.ember_amount:
-		var phase := fposmod(
-			_time_s / visuals.ember_lifetime_sec + float(ember_index) / visuals.ember_amount, 1.0
-		)
-		var angle := TAU * (ember_index * 0.618 + visuals.ember_orbit_velocity * _time_s)
-		var ember_position := Vector2.from_angle(angle) * radius * (1.0 - phase)
-		var ember_color := visuals.ember_start_color.lerp(visuals.ember_end_color, phase)
-		ember_color.a = 1.0 - phase * phase
-		draw_circle(ember_position, visuals.ember_size_px, ember_color)

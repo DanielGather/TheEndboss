@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="FirewaveConfig" format=3 uid="uid://bxx3xp5m8oxou"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
-[ext_resource type="Script" path="res://src/config/dungeon/firewave_config.gd" id="1_rqoj0"]
+[ext_resource type="Script" uid="uid://q0w74m75vnn4" path="res://src/config/dungeon/firewave_config.gd" id="1_rqoj0"]
+[ext_resource type="Script" uid="uid://13k8g2x6wy1j" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")

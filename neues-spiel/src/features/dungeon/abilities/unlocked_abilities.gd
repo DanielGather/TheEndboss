@@ -193,7 +193,7 @@ func _advance_flame_cloak(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
 	var stats := _compute_flame_cloak(frame)
-	_flame_cloak_view.show_aura(frame.player_position, stats.radius_px)
+	_flame_cloak_view.show_aura(frame.player_position, stats.radius_px, delta_ms)
 	vulnerability_radius_px = stats.radius_px
 	vulnerability_percent = frame.run_bonuses.cloak_vulnerability_percent
 	var pulse := _flame_cloak.advance(
@@ -269,7 +269,8 @@ func _compute_firestorm(frame: AbilityFrame) -> FirestormStats:
 		_stage_effects(config.cloak_option_id),
 		_stage_effects(config.wave_option_id),
 		frame.effects_for.call(DungeonAbility.Id.FIRESTORM),
-		_limits
+		_limits,
+		maxf(_compute_flame_cloak(frame).radius_px, _compute_firewave(frame).radius_px)
 	)
 
 

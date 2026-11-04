@@ -27,13 +27,17 @@ extends Resource
 @export var radius_px: float = 200.0
 
 @export_group("Darstellung")
-## Farbe der Aura. Referenzwert (color): 0x33cc44.
-@export var color: Color = Color8(0x33, 0xcc, 0x44)
-## Deckkraft der Aura (größer als 0, höchstens 1). Referenzwert (alpha): 0.45.
-@export var alpha: float = 0.45
+## Farbe der Fläche. Referenz (color): 0x33cc44 (grün); hier Feuerfarbe, damit der Mantel zum
+## Feuersturm passt, der aus ihm entsteht.
+@export var color: Color = Color("ff7a2a")
+## Deckkraft der Fläche (größer als 0, höchstens 1). Referenz (alpha): 0.45; sehr niedrig, weil
+## Ring, Flammen und Glut ihre eigene Füllung mitbringen.
+@export var alpha: float = 0.08
 ## Zeichenreihenfolge (`z_index`). Negativ: unter der Spielfigur, damit sie sichtbar über der Aura
 ## steht statt vom halbtransparenten Kreis verblasst zu wirken. Referenzwert (zIndex): -1.
 @export var z_index: int = -1
+## Ring, kreisende Flammen und Glut in der Fläche (dieselbe Optik wie der Feuersturm).
+@export var visuals: FirestormVisuals = FirestormVisuals.new()
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -55,4 +59,9 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_positive_problems("radius_px", radius_px))
 	if not is_finite(alpha) or alpha <= 0.0 or alpha > 1.0:
 		problems.append("alpha muss größer als 0 und höchstens 1 sein (ist %s)." % alpha)
+	if visuals == null:
+		problems.append("visuals fehlt.")
+	else:
+		for visuals_problem in visuals.validate():
+			problems.append("visuals: %s" % visuals_problem)
 	return problems

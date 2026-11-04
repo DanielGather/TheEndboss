@@ -1,13 +1,18 @@
 [gd_resource type="Resource" script_class="FlameCloakConfig" format=3 uid="uid://d2bw1roh0t64d"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
 [ext_resource type="Script" uid="uid://d17vn88e3hcnt" path="res://src/config/dungeon/flame_cloak_config.gd" id="1_lrvey"]
+[ext_resource type="Script" uid="uid://13k8g2x6wy1j" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
+[ext_resource type="Script" uid="uid://buiu0ia7iw6lf" path="res://src/config/dungeon/firestorm_visuals.gd" id="visuals_script"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
 tags = 14
 lifesteal_coefficient = 0.1
 
+[sub_resource type="Resource" id="Resource_visuals"]
+script = ExtResource("visuals_script")
+
 [resource]
 script = ExtResource("1_lrvey")
 traits = SubResource("Resource_traits")
+visuals = SubResource("Resource_visuals")

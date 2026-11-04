@@ -39,6 +39,23 @@ extends Resource
 ## der Referenz fest im Code (`1 + progress * 0.15` in advanceRings): 0,15.
 @export var ring_growth: float = 0.15
 
+@export_group("Flammenwelle")
+## Dauer, in der die Welle von der Figur bis zum Radius des Pulses läuft, in Millisekunden
+## (größer als 0). Beispiel: 300.
+@export var expand_ms: float = 300.0
+## Breite des Flammenbandes hinter der Wellenfront in Einheiten (größer als 0). Es füllt den Ring
+## ohne Lücken. Beispiel: 70.
+@export var band_width_px: float = 70.0
+## Deckkraft des Bandes beim Erscheinen, 0 bis 1. Beispiel: 0,35.
+@export_range(0.0, 1.0, 0.01) var band_alpha: float = 0.35
+## Abstand der Flammenpartikel entlang der Front in Einheiten (größer als 0); kleiner = dichter,
+## so bleibt rundherum keine Lücke. Beispiel: 9.
+@export var particle_spacing_px: float = 9.0
+## Größe eines Flammenpartikels in Einheiten (größer als 0). Beispiel: 8.
+@export var particle_size_px: float = 8.0
+## Farbe der Partikel (heller als der Ring).
+@export var particle_color: Color = Color("ffb23a")
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -58,6 +75,13 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(ConfigChecks.find_range_problems("ring_alpha", ring_alpha, 0.0, 1.0))
 	problems.append_array(ConfigChecks.find_non_negative_problems("ring_growth", ring_growth))
+	for property_name: String in [
+		"expand_ms", "band_width_px", "particle_spacing_px", "particle_size_px"
+	]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(property_name, get(property_name))
+		)
+	problems.append_array(ConfigChecks.find_range_problems("band_alpha", band_alpha, 0.0, 1.0))
 	if fade_duration_ms < 0:
 		problems.append("fade_duration_ms muss mindestens 0 sein (ist %d)." % fade_duration_ms)
 	return problems

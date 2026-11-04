@@ -26,7 +26,7 @@ func test_all_flame_cloak_config_files_are_valid() -> void:
 
 func test_the_real_config_has_the_values_of_the_reference() -> void:
 	# FLAME_CLOAK_CONFIG: baseDamagePerTick = Basiswert mal 0,35, baseTickIntervalMs 500,
-	# radiusPx 200, color 0x33cc44, alpha 0.45, zIndex -1.
+	# radiusPx 200, zIndex -1; Farbe und Deckkraft bewusst anders als die Referenz (0x33cc44, 0.45).
 	var config := load(CONFIG_PATH) as FlameCloakConfig
 	assert_not_null(config, "%s lässt sich nicht als FlameCloakConfig laden" % CONFIG_PATH)
 	if config == null:
@@ -35,8 +35,8 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.base_damage_per_tick_factor, 0.35)
 	assert_eq(config.base_tick_interval_ms, 500.0)
 	assert_eq(config.radius_px, 200.0)
-	assert_eq(config.color, Color8(0x33, 0xcc, 0x44))
-	assert_eq(config.alpha, 0.45)
+	assert_eq(config.color, Color("ff7a2a"), "bewusst Feuerfarbe statt 0x33cc44")
+	assert_eq(config.alpha, 0.08)
 	assert_eq(config.z_index, -1)
 
 
@@ -76,3 +76,11 @@ func test_an_alpha_outside_zero_exclusive_to_one_is_rejected() -> void:
 	var opaque := FlameCloakConfig.new()
 	opaque.alpha = 1.0
 	assert_eq(opaque.validate(), [] as Array[String])
+
+
+func test_the_visuals_are_written_into_the_tres_so_the_export_keeps_them() -> void:
+	# Ein Objekt, das nur der Vorgabewert des Skripts ist, lässt der Export weg: Im Build war
+	# `visuals` dann null und der Mantel nur ein Kreis. Deshalb muss die .tres es ausdrücklich nennen.
+	var text := FileAccess.get_file_as_string("res://src/config/dungeon/flame_cloak_config.tres")
+
+	assert_string_contains(text, "visuals = SubResource(")

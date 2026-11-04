@@ -6,6 +6,10 @@ extends RefCounted
 ## kommen als Effekte herein (`cloak_stage_effects`, `wave_stage_effects`); die Upgrades des
 ## Feuersturms selbst (Schaden, Fläche, Abklingzeit) in `effects`. Nach `compute` nie verändert.
 
+## Der Radius des Wirbels ist mindestens der gewachsene Radius der Vorgänger (`inherited_radius_px`,
+## der größere von Flammenmantel und Feuerwelle mit allen ihren Boni), damit die Verschmelzung
+## nicht kleiner ist als das, woraus sie entstand.
+
 ## Schaden eines Ticks des Wirbels (vor Krit).
 var damage_per_tick: float
 ## Zeit zwischen zwei Ticks in Millisekunden, nie unter 0.
@@ -39,7 +43,8 @@ static func compute(
 	cloak_stage_effects: Array[AbilityUpgradeEffect],
 	wave_stage_effects: Array[AbilityUpgradeEffect],
 	effects: Array[AbilityUpgradeEffect],
-	limits: UpgradeLimits = null
+	limits: UpgradeLimits = null,
+	inherited_radius_px: float = 0.0
 ) -> FirestormStats:
 	var cloak_reference := FlameCloakStats.compute(
 		abilities.flame_cloak, character_stats, cloak_stage_effects, limits
@@ -55,7 +60,9 @@ static func compute(
 		cloak_reference.damage_per_tick * config.tick_damage_ratio * damage_factor
 	)
 	stats.pulse_damage = wave_reference.damage_per_pulse * config.pulse_damage_ratio * damage_factor
-	stats.radius_px = config.radius_px * (1.0 + tally.area_bonus_percent / 100.0)
+	stats.radius_px = maxf(
+		config.radius_px * (1.0 + tally.area_bonus_percent / 100.0), inherited_radius_px
+	)
 	stats.tick_interval_ms = _apply_cooldown(config.tick_interval_sec, character_stats, tally)
 	stats.pulse_interval_ms = _apply_cooldown(config.pulse_interval_sec, character_stats, tally)
 	stats.vulnerability_percent = config.vulnerability_percent

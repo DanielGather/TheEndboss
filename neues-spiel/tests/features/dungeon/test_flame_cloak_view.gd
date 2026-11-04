@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu: die Aura des Flammenmantels (FlameCloakController.ts): unsichtbar bis zum ersten Zeigen,
-# Farbe 0x33cc44 mit Deckkraft 0,45, unter der Figur (z_index -1).
+# Feuerfarbe mit Deckkraft 0,08 (Ring, Flammen und Glut darüber), unter der Figur (z_index -1).
 
 const SCENE: PackedScene = preload("res://src/features/dungeon/abilities/flame_cloak_view.tscn")
 
@@ -23,4 +23,4 @@ func test_showing_places_it_with_its_radius_and_fill_color() -> void:
 	assert_true(view.visible)
 	assert_eq(view.position, Vector2(10.0, 20.0))
 	assert_eq(view.get_radius(), 200.0)
-	assert_eq(view.get_fill_color(), Color(Color8(0x33, 0xcc, 0x44), 0.45))
+	assert_eq(view.get_fill_color(), Color(Color("ff7a2a"), 0.08))
