@@ -134,6 +134,15 @@ func get_equipment_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 	return shape_by_item_id
 
 
+## Ordnet jedem Rahmen-Item (Juwelier) seine Boni zu (Eingabe für `FrameBonusCalc`).
+func get_frames_by_item_id() -> Dictionary[String, FrameDef]:
+	var frame_by_item_id: Dictionary[String, FrameDef] = {}
+	for item in items:
+		if item is GridEquipmentItemDef and item.frame != null:
+			frame_by_item_id[item.id] = item.frame
+	return frame_by_item_id
+
+
 ## Prüft sich selbst und alle Verweise (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
