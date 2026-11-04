@@ -152,8 +152,8 @@ func test_a_splitting_elite_leaves_two_smaller_copies_with_40_percent_hp() -> vo
 	assert_eq(splits.size(), 2)
 	for split in splits:
 		assert_eq(split.enemy_id, "skeleton_melee")
-		assert_almost_eq(split.hp, 40.0, TOLERANCE)
-		assert_almost_eq(split.size_scale, 0.7, TOLERANCE)
+		assert_almost_eq(split.hp, 120.0, TOLERANCE)
+		assert_almost_eq(split.size_scale, 0.9, TOLERANCE)
 		assert_true(split.has_entered_world)
 		assert_almost_eq(split.position.distance_to(Vector2(200.0, 200.0)), 30.0, TOLERANCE)
 	assert_ne(splits[0].position, splits[1].position, "an verschiedenen Stellen")
@@ -182,7 +182,7 @@ func test_the_death_of_a_splitting_elite_reports_the_splits_and_a_normal_death_n
 func test_a_splitting_elite_is_bigger_than_other_elites() -> void:
 	var base_size := _content.elite.multipliers.size_scale
 
-	assert_almost_eq(_elite_with("splitting").size_scale, base_size * 1.2, TOLERANCE)
+	assert_almost_eq(_elite_with("splitting").size_scale, base_size * 1.4, TOLERANCE)
 	assert_almost_eq(_elite_with("swift").size_scale, base_size, TOLERANCE)
 
 
@@ -245,12 +245,12 @@ func test_the_teleport_waits_warns_and_then_lands_near_the_player() -> void:
 
 	enemy.advance_affixes(200.0, player, world, rng)
 	assert_true(teleport.is_telegraphing(), "nach 6 s warnt er")
-	assert_almost_eq(teleport.get_target().distance_to(player), 250.0, 0.01)
+	assert_almost_eq(teleport.get_target().distance_to(player), 150.0, 0.01)
 	assert_eq(enemy.position, start, "noch am alten Ort")
 
 	enemy.advance_affixes(700.0, player, world, rng)
 	assert_false(teleport.is_telegraphing())
-	assert_almost_eq(enemy.position.distance_to(player), 250.0, 0.01, "gelandet")
+	assert_almost_eq(enemy.position.distance_to(player), 150.0, 0.01, "gelandet")
 
 
 func test_the_teleport_target_stays_inside_the_world() -> void:
@@ -306,11 +306,11 @@ func test_the_real_affixes_have_the_values_of_the_prd_and_the_teleport_defaults(
 		[0.5, 3000.0, 0.2]
 	)
 	var split := _content.get_affix("splitting").effect as SplitEffect
-	assert_eq([split.count, split.child_hp_multiplier, split.child_size_scale], [2, 0.4, 0.7])
+	assert_eq([split.count, split.child_hp_multiplier, split.child_size_scale], [2, 1.2, 0.9])
 	var teleport := _content.get_affix("teleporting").effect as TeleportEffect
 	assert_eq(
 		[teleport.interval_sec, teleport.telegraph_ms, teleport.landing_distance_px],
-		[6.0, 600.0, 250.0]
+		[6.0, 600.0, 150.0]
 	)
 	var swift := _content.get_affix("swift").effect as StatMultiplierEffect
 	assert_eq([swift.stat, swift.multiply], [StatMultiplierEffect.Stat.MOVE_SPEED, 1.4])

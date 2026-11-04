@@ -119,6 +119,10 @@ Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.g
 - Neue Muster zuerst in `docs/migration/PATTERNS.md` nachschlagen und kopieren, nicht neu erfinden.
 - Nach jedem Modul: `tools/check.ps1` grün, Commit, Haken in `docs/migration/PLAN.md`. Am Ende einer Phase Bericht (fertig / bewusst anders / offene Fragen) und Stopp – nicht in die nächste Phase laufen.
 
+## 12. Neue Inhalte im Regeln-Fenster erklären
+
+Jede neue Fähigkeit, jeder Zauber, Gegner, Boss, Elite-Affix, jedes Upgrade und jeder Wert, den der Spieler sehen kann, bekommt einen Eintrag im Regeln-Fenster (Esc, „Dungeon-Regeln“), damit er ihn nachlesen kann. Der `DungeonInfoBuilder` baut die Abschnitte aus den Configs, jeder `InfoSection` gehört zu einer Seite (`InfoSection.Category`, Beschriftung in `DungeonInfoUiConfig.category_labels`). Eine neue Art von Inhalt bekommt eine neue Seite; ein neuer Begriff kommt als `StatTermDef` mit „i“-Tooltip dazu. Beschreibungen stehen in den Configs, nie im Builder-Code.
+
 ---
 
 **Leitgedanke:** Mach die *nächste* Änderung leichter. Code ist nicht schwierig wegen der ersten Version, sondern weil die nächsten 50 Änderungen schwerer werden, als sie sein müssten.

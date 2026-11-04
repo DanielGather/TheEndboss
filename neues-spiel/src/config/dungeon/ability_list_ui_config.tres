@@ -2,36 +2,114 @@
 
 [ext_resource type="Script" uid="uid://bvmgdlm5gsjr3" path="res://src/config/dungeon/ability_list_ui_config.gd" id="1_config"]
 [ext_resource type="Script" uid="uid://c1vt0jg37yhck" path="res://src/config/dungeon/ability_display.gd" id="2_display"]
+[ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="3_term"]
 
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
 description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Mehr Schüsse: Mehrfachschuss, Feuerring · Durchschlag · Explosionsradius"
 color = Color(1, 0.5058824, 0.1882353, 1)
-
-[sub_resource type="Resource" id="Resource_firewave"]
-script = ExtResource("2_display")
-display_name = "Feuerwelle"
-description = "Ein Flammenstoß rund um die Figur in festen Abständen. Er trifft alle Gegner im Radius."
-color = Color(1, 0.8, 0.2, 1)
-
-[sub_resource type="Resource" id="Resource_flame_cloak"]
-script = ExtResource("2_display")
-display_name = "Flammenmantel"
-description = "Eine Aura um die Figur, die alle Gegner in ihrem Radius fortlaufend verbrennt."
-color = Color(0.2, 0.8, 0.26666668, 1)
-
-[sub_resource type="Resource" id="Resource_meteor_shower"]
-script = ExtResource("2_display")
-display_name = "Meteorschauer"
-description = "Meteore schlagen nach einer Warnung in der Nähe der Figur ein und treffen alle Gegner im Radius."
-color = Color(0.8980392, 0.3019608, 0.3019608, 1)
 
 [sub_resource type="Resource" id="Resource_firestorm"]
 script = ExtResource("2_display")
 display_name = "Feuersturm"
 description = "Ein Wirbel aus Feuer um die Figur: brennt dauernd, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
+upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle und Flammenmantel · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.4784314, 0.16470589, 1)
+
+[sub_resource type="Resource" id="Resource_firewave"]
+script = ExtResource("2_display")
+display_name = "Feuerwelle"
+description = "Ein Flammenstoß rund um die Figur in festen Abständen. Er trifft alle Gegner im AOE-Radius."
+upgrade_hint = "Schaden: Glühende Macht, Stufen der Feuerwelle · AOE-Radius: Weite Flammen, Stufen der Feuerwelle · Tempo: Schnellzauber"
+color = Color(1, 0.8, 0.2, 1)
+
+[sub_resource type="Resource" id="Resource_flame_cloak"]
+script = ExtResource("2_display")
+display_name = "Flammenmantel"
+description = "Eine Aura um die Figur, die alle Gegner in ihrem AOE-Radius fortlaufend verbrennt."
+upgrade_hint = "Schaden: Glühende Macht, Stufen des Flammenmantels · AOE-Radius: Weite Flammen, Stufen des Flammenmantels · Tempo: Schnellzauber"
+color = Color(0.2, 0.8, 0.26666668, 1)
+
+[sub_resource type="Resource" id="Resource_meteor_shower"]
+script = ExtResource("2_display")
+display_name = "Meteorschauer"
+description = "Meteore schlagen nach einer Warnung in der Nähe der Figur ein und treffen alle Gegner im AOE-Radius."
+upgrade_hint = "Schaden: Glühende Macht, Meteorschauer: mehr Schaden · AOE-Radius: Weite Flammen, Meteorschauer: größerer AOE-Radius · Mehr Meteore: Meteorschwarm · Tempo: Schnellzauber"
+color = Color(0.8980392, 0.3019608, 0.3019608, 1)
+
+[sub_resource type="Resource" id="Term_1"]
+script = ExtResource("3_term")
+term = "Schaden"
+explanation = "Wie viel Schaden ein Treffer macht, bevor ein Krit ihn erhöht."
+affected_abilities = "Alle Fähigkeiten"
+boosted_by = "Glühende Macht, Grundschaden erhöhen (Feuerball), Stufen von Feuerwelle und Flammenmantel, dein Angriffsschaden aus Ausrüstung und Werten."
+color = Color(0.95, 0.42, 0.35, 1)
+
+[sub_resource type="Resource" id="Term_2"]
+script = ExtResource("3_term")
+term = "Abklingzeit"
+explanation = "Wie lange es dauert, bis die Fähigkeit wieder zuschlägt. Kürzer ist besser."
+affected_abilities = "Alle Fähigkeiten"
+boosted_by = "Schnellzauber, Stufen von Feuerwelle und Flammenmantel, Abklingzeit-Reduktion aus Ausrüstung."
+color = Color(0.4, 0.7, 0.95, 1)
+
+[sub_resource type="Resource" id="Term_3"]
+script = ExtResource("3_term")
+term = "Krit-Chance"
+explanation = "Wie wahrscheinlich ein Treffer kritisch ist und mehr Schaden macht."
+affected_abilities = "Alle Fähigkeiten"
+boosted_by = "Ausrüstung und Werte (Krit-Chance)."
+color = Color(0.98, 0.85, 0.3, 1)
+
+[sub_resource type="Resource" id="Term_4"]
+script = ExtResource("3_term")
+term = "Krit-Schaden"
+explanation = "Um welchen Faktor ein kritischer Treffer mehr Schaden macht."
+affected_abilities = "Alle Fähigkeiten"
+boosted_by = "Ausrüstung und Werte (Krit-Schaden)."
+color = Color(0.98, 0.62, 0.2, 1)
+
+[sub_resource type="Resource" id="Term_5"]
+script = ExtResource("3_term")
+term = "AOE-Radius"
+explanation = "Wie weit die Fläche oder Aura um dich reicht, in der Gegner Schaden nehmen."
+affected_abilities = "Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm"
+boosted_by = "Weite Flammen (+20 % je Stufe, wirkt auf alle vier). Nur für eine Fähigkeit: Stufen der Feuerwelle und des Flammenmantels, Meteorschauer: größerer AOE-Radius."
+color = Color(0.7, 0.5, 0.95, 1)
+
+[sub_resource type="Resource" id="Term_6"]
+script = ExtResource("3_term")
+term = "Explosionsradius"
+explanation = "Wie weit die Explosion beim Einschlag eines Feuerballs reicht."
+affected_abilities = "Feuerball"
+boosted_by = "Explosionsradius (schaltet die Explosion frei). Weite Flammen wirkt hier nicht."
+color = Color(0.95, 0.55, 0.25, 1)
+
+[sub_resource type="Resource" id="Term_7"]
+script = ExtResource("3_term")
+term = "Aufsammelradius"
+explanation = "Aus welcher Entfernung du EXP-Orbs einsammelst."
+affected_abilities = "EXP-Orbs"
+boosted_by = "Magnetismus (+30 % je Stufe)."
+color = Color(0.3, 0.8, 0.75, 1)
+
+[sub_resource type="Resource" id="Term_8"]
+script = ExtResource("3_term")
+term = "Projektile"
+explanation = "Wie viele Feuerbälle pro Schuss abgefeuert werden."
+affected_abilities = "Feuerball"
+boosted_by = "Mehrfachschuss, Feuerring."
+color = Color(0.45, 0.85, 0.45, 1)
+
+[sub_resource type="Resource" id="Term_9"]
+script = ExtResource("3_term")
+term = "Durchschlag"
+explanation = "Wie viele weitere Gegner ein Feuerball durchschlägt, bevor er vergeht."
+affected_abilities = "Feuerball"
+boosted_by = "Durchschlag."
+color = Color(0.95, 0.5, 0.75, 1)
 
 [resource]
 script = ExtResource("1_config")
@@ -40,3 +118,4 @@ firewave = SubResource("Resource_firewave")
 flame_cloak = SubResource("Resource_flame_cloak")
 meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9")])

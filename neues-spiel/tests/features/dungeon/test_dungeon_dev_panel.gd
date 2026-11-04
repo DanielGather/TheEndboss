@@ -80,7 +80,7 @@ func test_the_level_up_button_triggers_a_level_up_with_a_choice() -> void:
 	_panel(world).level_up_requested.emit()
 
 	assert_eq(world.get_run().get_leveling().get_level(), 2)
-	assert_eq(world.get_offered_choices().size(), 3)
+	assert_eq(world.get_offered_choices().size(), 4)
 
 
 func test_only_legendary_offers_only_legendary_cards_or_fillers() -> void:

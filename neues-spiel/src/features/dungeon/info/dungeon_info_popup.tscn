@@ -5,6 +5,7 @@
 
 [node name="DungeonInfoPopup" type="PopupPanel"]
 size = Vector2i(480, 700)
+theme_type_variation = &"RulesWindowPanel"
 script = ExtResource("1_script")
 
 [node name="Column" type="VBoxContainer" parent="."]
@@ -14,13 +15,22 @@ offset_right = 476.0
 offset_bottom = 696.0
 theme_type_variation = &"WideGapVBox"
 
-[node name="Scroll" type="ScrollContainer" parent="Column"]
-unique_name_in_owner = true
+[node name="Body" type="HBoxContainer" parent="Column"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_type_variation = &"WideGapHBox"
+
+[node name="Navigation" type="VBoxContainer" parent="Column/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Column/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
-[node name="Panel" parent="Column/Scroll" instance=ExtResource("2_panel")]
+[node name="Panel" parent="Column/Body/Scroll" instance=ExtResource("2_panel")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

@@ -4,10 +4,26 @@ extends RefCounted
 ## die Sonderform Verschmelzung. Die Seltenheit bestimmt Ziehchance, Rahmenfarbe und Beschriftung
 ## (`UpgradePoolConfig`, `DungeonUiConfig`).
 
+## Die Zahlen sind fest, weil die .tres sie speichern: Episch kam später dazu und steht deshalb
+## hinten, in der Rangfolge (`ORDER`) aber zwischen Selten und Legendär.
 enum Rarity {
-	COMMON,
-	RARE,
-	LEGENDARY,
+	COMMON = 0,
+	RARE = 1,
+	LEGENDARY = 2,
 	## Ersetzt mehrere Upgrades auf Maximalstufe durch eine Fähigkeit.
-	FUSION,
+	FUSION = 3,
+	EPIC = 4,
 }
+
+## Die Seltenheiten von gewöhnlich bis besonders (ohne Verschmelzung), für die Ziehung.
+const ORDER: Array[Rarity] = [Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY]
+
+## Alle Seltenheiten in der Reihenfolge der Anzeige (Listen im Regeln-Fenster).
+const DISPLAY_ORDER: Array[Rarity] = [
+	Rarity.COMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.FUSION
+]
+
+
+## Bekommt die Karte Glanz, Einflug und Sound? Legendär und Verschmelzung.
+static func is_special(rarity: Rarity) -> bool:
+	return rarity == Rarity.LEGENDARY or rarity == Rarity.FUSION

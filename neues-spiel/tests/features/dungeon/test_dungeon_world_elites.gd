@@ -169,8 +169,8 @@ func test_a_killed_splitting_elite_becomes_two_smaller_copies_with_its_ring() ->
 		assert_eq(child.elite.get_outline_color(), affixes[0].color, "Ring in der Farbe des Elites")
 		assert_eq(child.elite.affixes.size(), 0, "aber keine Affixe")
 		assert_eq(child.get_affix_runtimes().size(), 0)
-		assert_almost_eq(child.hp, skeleton.hp * 0.4, 0.01)
-		assert_almost_eq(child.get_size_scale(), 0.7, 0.001)
+		assert_almost_eq(child.hp, skeleton.hp * 1.2, 0.01)
+		assert_almost_eq(child.get_size_scale(), 0.9, 0.001)
 	assert_eq(world.get_run().get_kills(), 1, "nur der Elite zählt als getötet")
 
 

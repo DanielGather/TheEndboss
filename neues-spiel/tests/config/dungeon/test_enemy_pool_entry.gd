@@ -87,8 +87,8 @@ func test_the_real_enemies_cost_one_three_and_five_credits() -> void:
 	var content := load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent
 
 	assert_eq(content.get_enemy("skeleton_melee").spawn_cost, 1.0)
-	assert_eq(content.get_enemy("goblin_ranged").spawn_cost, 3.0)
-	assert_eq(content.get_enemy("cultist_mage").spawn_cost, 5.0)
+	assert_eq(content.get_enemy("goblin_ranged").spawn_cost, 2.0)
+	assert_eq(content.get_enemy("cultist_mage").spawn_cost, 2.0)
 
 
 func test_a_director_dungeon_needs_a_pool_and_no_defeat_all_end() -> void:

@@ -62,6 +62,8 @@ var sparks_per_orb: int = 0
 var spark_pierce: int = 0
 ## Phönixasche, wenn gewählt, sonst `null`.
 var phoenix_ash: PhoenixAshEffect = null
+## Zuschlag auf die Bewegungsgeschwindigkeit der Figur in Prozent, additiv.
+var move_speed_bonus_percent: float = 0.0
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -132,6 +134,10 @@ func set_spark_souls(params: SparkSoulsParams, sparks: int, pierce: int) -> void
 
 func add_pickup_radius_bonus(percent: float) -> void:
 	pickup_radius_bonus_percent += percent
+
+
+func add_move_speed_bonus(percent: float) -> void:
+	move_speed_bonus_percent += percent
 
 
 func add_regen_bonus(amount_per_s: float) -> void:

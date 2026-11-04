@@ -89,7 +89,17 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"multi_shot",
 		"quick_cast",
 		"glowing_power",
+		"glowing_power_rare",
+		"glowing_power_epic",
+		"glowing_power_legendary",
 		"wide_flames",
+		"wide_flames_rare",
+		"wide_flames_epic",
+		"wide_flames_legendary",
+		"swift_feet",
+		"swift_feet_rare",
+		"swift_feet_epic",
+		"swift_feet_legendary",
 		"magnetism",
 		"fireball_base_damage_boost",
 		"fireball_directional_ring",
@@ -119,8 +129,8 @@ func test_the_normal_upgrades_have_the_values_of_the_prd() -> void:
 	# [id, Name, max. Stufen, Seltenheit, Geltung]
 	var expected: Array = [
 		["quick_cast", "Schnellzauber", 5, AbilityUpgradeOption.Scope.ANY],
-		["glowing_power", "Glühende Macht", 5, AbilityUpgradeOption.Scope.ANY],
-		["wide_flames", "Weite Flammen", 3, AbilityUpgradeOption.Scope.ANY],
+		["glowing_power", "Glühende Macht", 0, AbilityUpgradeOption.Scope.ANY],
+		["wide_flames", "Weite Flammen", 0, AbilityUpgradeOption.Scope.ANY],
 		["magnetism", "Magnetismus", 3, AbilityUpgradeOption.Scope.ANY],
 	]
 	for entry: Array in expected:
@@ -131,9 +141,23 @@ func test_the_normal_upgrades_have_the_values_of_the_prd() -> void:
 		assert_eq(option.rarity, UpgradeRarity.Rarity.COMMON, entry[0])
 
 	assert_eq((_option("quick_cast").effect as CooldownReductionEffect).percent, 10.0)
-	assert_eq((_option("glowing_power").effect as DamageBonusEffect).percent, 15.0)
-	assert_eq((_option("wide_flames").effect as AreaBonusEffect).percent, 20.0)
+	assert_eq((_option("glowing_power").effect as DamageBonusEffect).percent, 2.0)
+	assert_eq((_option("wide_flames").effect as AreaBonusEffect).percent, 2.0)
 	assert_eq((_option("magnetism").effect as PickupRadiusEffect).percent, 30.0)
+
+
+func test_damage_area_and_speed_come_in_four_rarities_without_a_pick_limit() -> void:
+	var expected_percents: Array[float] = [2.0, 5.0, 9.0, 20.0]
+	var expected_rarities: Array[UpgradeRarity.Rarity] = UpgradeRarity.ORDER
+	for family: String in ["glowing_power", "wide_flames", "swift_feet"]:
+		for tier_index in 4:
+			var suffix := ["", "_rare", "_epic", "_legendary"][tier_index] as String
+			var option := _option(family + suffix)
+			assert_eq(option.rarity, expected_rarities[tier_index], option.id)
+			assert_eq(option.max_picks_per_run, 0, "kein Limit: %s" % option.id)
+			assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option.id)
+			assert_eq(option.effect.get("percent"), expected_percents[tier_index], option.id)
+	assert_true(_option("swift_feet").effect is MoveSpeedBonusEffect)
 
 
 func test_wide_flames_wait_for_an_area_or_an_aura() -> void:

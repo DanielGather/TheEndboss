@@ -144,4 +144,4 @@ func test_the_tooltip_lists_description_and_all_values() -> void:
 	assert_true(lines.has("Schaden 7"))
 	assert_true(lines.has("Abklingzeit 4 s"))
 	assert_true(lines.has("Krit-Chance 10 %"))
-	assert_true(lines.has("Radius 220"))
+	assert_true(lines.has("AOE-Radius 220"))

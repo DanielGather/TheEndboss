@@ -17,7 +17,7 @@ func test_the_real_pool_is_valid() -> void:
 func test_the_real_pool_has_the_start_values_of_the_prd() -> void:
 	var pool := _pool()
 
-	assert_eq(pool.choices_per_level_up, 3)
+	assert_eq(pool.choices_per_level_up, 4)
 	assert_eq([pool.weight_common, pool.weight_rare, pool.weight_legendary], [75.0, 22.0, 3.0])
 	assert_eq(pool.legendary_min_player_level, 5)
 	assert_eq(pool.max_legendary_per_run, 2)
@@ -64,6 +64,7 @@ func test_all_weights_zero_is_rejected() -> void:
 	var pool := UpgradePoolConfig.new()
 	pool.weight_common = 0.0
 	pool.weight_rare = 0.0
+	pool.weight_epic = 0.0
 	pool.weight_legendary = 0.0
 
 	assert_string_contains(" ".join(pool.validate()), "Mindestens ein Gewicht")

@@ -10,12 +10,8 @@ const CRYPT_PATH: String = "res://src/config/dungeon/dungeons/crypt.tres"
 # Eintrag Gegner-ID, Anzahl, Intervall in ms. Die Krypta läuft als `HYBRID`; die Mengen der Gegner
 # kommen sonst vom Director aus dem Pool (docs/migration/NOTES.md).
 const EXPECTED_EVENTS: Array = [
-	[0.0, [["skeleton_melee", 15, 200.0]]],
-	[60.0, [["skeleton_melee", 60, 150.0]]],
-	[120.0, [["skeleton_melee", 100, 100.0]]],
-	[180.0, [["cultist_mage", 3, 4000.0]]],
-	[240.0, [["goblin_ranged", 8, 1500.0], ["skeleton_melee", 60, 300.0]]],
-	[270.0, [["skeleton_melee", 200, 100.0], ["cultist_mage", 5, 2000.0]]],
+	[210.0, [["skeleton_melee", 100, 100.0]]],
+	[255.0, [["skeleton_melee", 100, 100.0]]],
 ]
 
 var _dungeon: DungeonDef

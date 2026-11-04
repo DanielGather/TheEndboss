@@ -143,6 +143,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var rarity_common_text: String = "NORMAL"
 ## Beschriftung einer seltenen Karte.
 @export var rarity_rare_text: String = "SELTEN"
+## Beschriftung einer epischen Karte.
+@export var rarity_epic_text: String = "EPISCH"
 ## Beschriftung einer legendären Karte.
 @export var rarity_legendary_text: String = "LEGENDÄR"
 ## Beschriftung einer Verschmelzung.
@@ -272,6 +274,8 @@ func get_rarity_text(rarity: UpgradeRarity.Rarity) -> String:
 	match rarity:
 		UpgradeRarity.Rarity.RARE:
 			return rarity_rare_text
+		UpgradeRarity.Rarity.EPIC:
+			return rarity_epic_text
 		UpgradeRarity.Rarity.LEGENDARY:
 			return rarity_legendary_text
 		UpgradeRarity.Rarity.FUSION:
@@ -368,6 +372,7 @@ func validate() -> Array[String]:
 		"level_up_hint_format": PackedStringArray(["previous", "next", "accept", "numbers"]),
 		"rarity_common_text": PackedStringArray(),
 		"rarity_rare_text": PackedStringArray(),
+		"rarity_epic_text": PackedStringArray(),
 		"rarity_legendary_text": PackedStringArray(),
 		"rarity_fusion_text": PackedStringArray(),
 		"stage_new_text": PackedStringArray(),

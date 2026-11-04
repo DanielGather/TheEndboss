@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="UpgradePoolConfig" format=3]
+[gd_resource type="Resource" script_class="UpgradePoolConfig" format=3 uid="uid://huu1jjtu4rl0"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/upgrade_pool_config.gd" id="1_pool"]
+[ext_resource type="Script" uid="uid://bvywqswpegghw" path="res://src/config/dungeon/upgrade_pool_config.gd" id="1_pool"]
 
 [resource]
 script = ExtResource("1_pool")
+choices_per_level_up = 4
 filler_upgrade_ids = PackedStringArray("filler_heal", "filler_exp")

@@ -36,6 +36,10 @@ var explosion_radius_px: float = 0.0
 var explosion_damage_multiplier: float = 0.0
 ## Meteore je Schwung (Meteorschauer); 0 = kein Schwung.
 var strikes_per_spawn: int = 0
+## Schaden des Pulses (Feuersturm, `damage` ist dort der Dauerschaden des Wirbels); 0 = kein Puls.
+var pulse_damage: float = 0.0
+## Radius, auf den sich der Puls ausdehnt (Feuersturm); 0 = kein Puls.
+var pulse_radius_px: float = 0.0
 
 
 static func from_fireball(
@@ -101,6 +105,8 @@ static func from_firestorm(stats: FirestormStats, cooldown_state: AbilityCooldow
 	var info := AbilityInfo.new()
 	info.ability_id = DungeonAbility.Id.FIRESTORM
 	info.damage = stats.damage_per_tick
+	info.pulse_damage = stats.pulse_damage
+	info.pulse_radius_px = stats.radius_px * stats.pulse_scale
 	info.cooldown_ms = stats.pulse_interval_ms
 	info.cooldown = cooldown_state
 	info.crit_chance = stats.crit_chance

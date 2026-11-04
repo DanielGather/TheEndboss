@@ -90,7 +90,7 @@ func test_the_strength_shows_the_numbers_of_the_effect() -> void:
 	assert_eq((cards[0].get_node("%StrengthLabel") as Label).text, "+2 Feuerbälle (±30°)")
 	assert_eq((cards[1].get_node("%StrengthLabel") as Label).text, "+1 Gegner durchschlagen")
 	assert_eq(
-		(cards[2].get_node("%StrengthLabel") as Label).text, "Explosion: Radius 80, 60 % Schaden"
+		(cards[2].get_node("%StrengthLabel") as Label).text, "Explosionsradius 80, 60 % Schaden"
 	)
 
 

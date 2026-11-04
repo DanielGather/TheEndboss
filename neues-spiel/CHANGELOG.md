@@ -1,6 +1,18 @@
 # Patchnotes
 
-## 0.1.3 – 02.11.2026
+## 0.1.3 – 03.11.2026
+- Behoben: Magier (Kultisten) und Schützen kommen in der Krypta jetzt wirklich vor. Sie waren für den Director zu teuer und wurden fast nie gekauft (Kosten jetzt je 2)
+- Neu: Schaden, AOE-Radius und Bewegungsgeschwindigkeit sind jetzt Karten in vier Seltenheiten, die beim Level-up zufällig erscheinen: Normal (+2 %), Selten (+5 %), Episch (+9 %) und Legendär (+20 %, selten, mit Glanz). Die Karten „Glühende Macht“, „Weite Flammen“ und die neue „Schnelle Füße“ haben kein Limit pro Lauf. Die neue Seltenheit Episch hat eine violette Farbe
+- Geändert: Der Infokasten des Feuersturms zeigt jetzt Aura-Schaden, Puls-Schaden und den Radius des Pulses
+- Behoben: Der Feuersturm ist nach der Verschmelzung nicht mehr kleiner als Flammenmantel und Feuerwelle vorher. Er übernimmt den größeren der beiden AOE-Radien mit allen Boni
+- Geändert: Der Feuersturm macht doppelt so viel Schaden (Wirbel und Puls)
+- Geändert: Flammenmantel und Feuerwelle sehen jetzt zum Feuersturm passend aus. Der Mantel ist eine Feuerfläche mit drehendem Ring, kreisenden Flammen und Glut nach innen (statt eines grünen Kreises). Die Feuerwelle ist eine Flammenwelle, die von dir nach außen läuft: ein durchgehendes Flammenband mit Partikeln, ohne Lücken
+- Geändert: Elite-Affixe: „Explosiv“ hat den dreifachen Radius (270 statt 90) und doppelten Schaden (30), „Teilend“ macht den Elite noch größer (um 40 % statt 20 %), die Kopien haben mehr Leben (120 % statt 40 %) und sind größer (0,9 statt 0,7), „Teleportierend“ landet näher am Spieler (150 statt 250)
+- Neu: Der Infokasten jeder Fähigkeit sagt jetzt, womit man sie verbessert. Die Dungeon-Regeln (Esc, „Dungeon-Regeln“) sind ein eigenes Menü mit linker Leiste: Überblick, Fähigkeiten, Upgrades, Werte, Gegner, Elite-Gegner, Affixe und Beute. Das Fenster füllt fast den ganzen Bildschirm, hat einen undurchsichtigen Hintergrund, und lange Texte brechen um, statt über den Rand zu laufen. Bei den Werten (Schaden, AOE-Radius, ...) erklärt ein „i“, welche Fähigkeiten betroffen sind und was den Wert erhöht; die Upgrades zeigen ihre Beschreibung mit der Farbe ihrer Seltenheit, jeder Gegner eine eigene Karte mit Leben, Schaden, Lauftempo und EXP, die Elites ihre Stärke
+- Geändert: Einheitliche Begriffe bei Größen: „AOE-Radius“ (Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm; ersetzt „Fläche“ und „Radius“), „Aufsammelradius“ (EXP-Orbs) und „Explosionsradius“ (Feuerball). „Weite Flammen“ und die Texte der Fähigkeiten nutzen diese Begriffe
+- Geändert: Level-ups kommen ab Level 10 schneller, die EXP-Kurve steigt flacher an. Bei jedem Level-up gibt es jetzt 4 statt 3 Karten zur Auswahl
+- Geändert: Hinweise im Dungeon (Wellen, Horden, Endlos-Modus) erscheinen jetzt groß in der Bildschirmmitte statt klein am oberen Rand
+- Geändert: Die Krypta hat weniger feste Wellen. In den ersten 3 Minuten kommt keine, danach je eine Horde mit 100 Skeletten bei 3:30 und bei 4:15
 - Neu: Unten rechts im Spiel gibt es einen Knopf „Patchnotes“, der alle Patchnotes öffnet
 - Geändert: Die Krypta wird jetzt von einem Director gesteuert: Er kauft laufend Gegner aus einem Pool (Skelette, Schützen, Magier), mit der Zeit werden es mehr. Dazu kommen feste Ereignisse (zum Beispiel „Horde!“ bei 2 Minuten). Der Lauf endet nach 5 Minuten
 - Neu: Dungeon-Stufen. Vor dem Lauf wählst du eine Stufe; jede geschaffte Stufe schaltet die nächste frei. Höhere Stufen haben stärkere Gegner

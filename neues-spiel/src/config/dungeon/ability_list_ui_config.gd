@@ -17,6 +17,12 @@ extends Resource
 ## Der Feuersturm.
 @export var firestorm: AbilityDisplay
 
+@export_group("Begriffe")
+## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
+@export var terms: Array[StatTermDef] = []
+## Zeile im Infokasten einer Fähigkeit, die zeigt, womit man sie verbessert; Platzhalter `{hint}`.
+@export var upgrade_hint_format: String = "Verbessern mit: {hint}"
+
 @export_group("Werte")
 ## Abklingzeit im Infokasten; Platzhalter `{seconds}` (Sekunden, mit Komma).
 @export var cooldown_format: String = "Abklingzeit {seconds} s"
@@ -24,8 +30,14 @@ extends Resource
 @export var tick_interval_format: String = "Alle {seconds} s"
 ## Schaden im Infokasten; Platzhalter `{damage}`.
 @export var damage_format: String = "Schaden {damage}"
-## Radius im Infokasten; Platzhalter `{radius}`.
-@export var radius_format: String = "Radius {radius}"
+## Dauerschaden des Wirbels, wenn die Fähigkeit auch einen Puls hat; Platzhalter `{damage}`.
+@export var aura_damage_format: String = "Aura-Schaden {damage}"
+## Schaden des Pulses (Feuersturm); Platzhalter `{damage}`.
+@export var pulse_damage_format: String = "Puls-Schaden {damage}"
+## Radius, auf den sich der Puls ausdehnt; Platzhalter `{radius}`.
+@export var pulse_radius_format: String = "Puls-AOE-Radius {radius}"
+## AOE-Radius im Infokasten; Platzhalter `{radius}`.
+@export var radius_format: String = "AOE-Radius {radius}"
 ## Farbe der dunklen Fläche, die beim Abklingen das Symbol abdeckt.
 @export var cooldown_overlay_color: Color = Color(0.0, 0.0, 0.0, 0.65)
 
@@ -42,7 +54,7 @@ extends Resource
 @export var pierce_format: String = "Durchschlag {hits} weitere Gegner"
 ## Explosion beim Einschlag (Feuerball); Platzhalter `{radius}` und `{percent}` (Schaden relativ
 ## zum Treffer).
-@export var explosion_format: String = "Explosion: Radius {radius}, {percent} % Schaden"
+@export var explosion_format: String = "Explosionsradius {radius}, {percent} % Schaden"
 ## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
 @export var strikes_format: String = "Meteore je Schauer {count}"
 
@@ -80,12 +92,13 @@ func format_cooldown(info: AbilityInfo) -> String:
 	return template.format({"seconds": _number(info.cooldown_ms / 1000.0)})
 
 
-## Der Schaden im Eintrag ("Schaden 12").
+## Der Schaden im Eintrag ("Schaden 12"; mit Puls "Aura-Schaden 12").
 func format_damage(info: AbilityInfo) -> String:
-	return damage_format.format({"damage": _number(info.damage)})
+	var template := aura_damage_format if info.pulse_damage > 0.0 else damage_format
+	return template.format({"damage": _number(info.damage)})
 
 
-## Der Radius im Eintrag ("Radius 220"); leer, wenn die Fähigkeit keinen hat.
+## Der Radius im Eintrag ("AOE-Radius 220"); leer, wenn die Fähigkeit keinen hat.
 func format_radius(info: AbilityInfo) -> String:
 	var radius_px := info.get_display_radius_px()
 	if radius_px <= 0.0:
@@ -93,11 +106,18 @@ func format_radius(info: AbilityInfo) -> String:
 	return radius_format.format({"radius": _number(radius_px)})
 
 
+## Die Zeile "Verbessern mit: ..." einer Fähigkeit.
+func format_upgrade_hint(display: AbilityDisplay) -> String:
+	return upgrade_hint_format.format({"hint": display.upgrade_hint})
+
+
 ## Alle Werte der Fähigkeit für den Infokasten, eine Zeile je Wert; was es bei der Fähigkeit nicht
 ## gibt, fehlt.
 func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 	var lines := PackedStringArray()
 	lines.append(format_damage(info))
+	if info.pulse_damage > 0.0:
+		lines.append(pulse_damage_format.format({"damage": _number(info.pulse_damage)}))
 	lines.append(format_cooldown(info))
 	lines.append(crit_chance_format.format({"percent": _number(info.crit_chance * 100.0)}))
 	lines.append(crit_damage_format.format({"factor": _number(info.crit_damage)}))
@@ -109,6 +129,8 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
+	if info.pulse_radius_px > 0.0:
+		lines.append(pulse_radius_format.format({"radius": _number(info.pulse_radius_px)}))
 	if info.explosion_radius_px > 0.0:
 		(
 			lines
@@ -151,6 +173,9 @@ func validate() -> Array[String]:
 		"cooldown_format": PackedStringArray(["seconds"]),
 		"tick_interval_format": PackedStringArray(["seconds"]),
 		"damage_format": PackedStringArray(["damage"]),
+		"aura_damage_format": PackedStringArray(["damage"]),
+		"pulse_damage_format": PackedStringArray(["damage"]),
+		"pulse_radius_format": PackedStringArray(["radius"]),
 		"radius_format": PackedStringArray(["radius"]),
 		"crit_chance_format": PackedStringArray(["percent"]),
 		"crit_damage_format": PackedStringArray(["factor"]),
@@ -159,6 +184,7 @@ func validate() -> Array[String]:
 		"pierce_format": PackedStringArray(["hits"]),
 		"explosion_format": PackedStringArray(["radius", "percent"]),
 		"strikes_format": PackedStringArray(["count"]),
+		"upgrade_hint_format": PackedStringArray(["hint"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -173,6 +199,13 @@ func validate() -> Array[String]:
 			)
 	if icon_size_px <= 0:
 		problems.append("icon_size_px muss größer als 0 sein (ist %d)." % icon_size_px)
+	for term_index in terms.size():
+		var term := terms[term_index]
+		if term == null:
+			problems.append("terms[%d] fehlt." % term_index)
+			continue
+		for term_problem in term.validate():
+			problems.append("terms[%d]: %s" % [term_index, term_problem])
 	return problems
 
 

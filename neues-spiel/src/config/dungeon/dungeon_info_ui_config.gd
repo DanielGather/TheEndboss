@@ -15,14 +15,51 @@ extends Resource
 @export var stats_heading: String = "Deine Werte im Dungeon"
 ## Überschrift der Heilungsregeln.
 @export var healing_heading: String = "Heilung"
+## Überschrift der Begriffe (AOE-Radius, Schaden, ...).
+@export var terms_heading: String = "Begriffe"
 ## Überschrift der Gegner.
 @export var enemies_heading: String = "Gegner"
-## Überschrift der Elites und ihrer Affixe.
+## Überschrift der Elites.
 @export var elites_heading: String = "Elite-Gegner"
+## Überschrift der Affixe.
+@export var affixes_heading: String = "Affixe"
 ## Überschrift der Beute.
 @export var drops_heading: String = "Beute"
-## Überschrift der möglichen Upgrades.
-@export var upgrades_heading: String = "Mögliche Upgrades"
+## Beschriftung der Seiten in der linken Leiste des Regeln-Fensters, in der Reihenfolge von
+## `InfoSection.Category`.
+@export var category_labels: Array[String] = [
+	"Überblick",
+	"Fähigkeiten",
+	"Upgrades",
+	"Werte",
+	"Gegner",
+	"Elite-Gegner",
+	"Affixe",
+	"Beute",
+]
+
+@export_group("Fähigkeiten und Begriffe")
+## Zeile über den Verbesserungen einer Fähigkeit.
+@export var ability_hint_heading: String = "Verbessern mit:"
+## Eine Verbesserung einer Fähigkeit; Platzhalter `{item}`.
+@export var ability_hint_item_format: String = "• {item}"
+## Ein Begriff in der Liste; Platzhalter `{term}` und `{explanation}`.
+@export var term_line_format: String = "{term}: {explanation}"
+## Tooltip am "i" eines Begriffs; Platzhalter `{explanation}`, `{affected}`, `{boosted_by}`.
+@export_multiline var term_tooltip_format: String = (
+	"{explanation}\n\nBetrifft: {affected}" + "\nErhöht durch: {boosted_by}"
+)
+## Beschriftung des Hinweises am "i" (die Schrift hat keine Symbole).
+@export var term_marker_text: String = "i"
+
+@export_group("Elites")
+## Was einen Elite ausmacht.
+@export
+var elite_description_text: String = "Elites sind größer, haben einen farbigen Ring und Affixe."
+## Stärke eines Elites gegenüber einem normalen Gegner; Platzhalter `{hp}`, `{damage}`, `{xp}`.
+@export var elite_strength_format: String = (
+	"Stärke: {hp}-faches Leben, " + "{damage}-facher Schaden, {xp}-fache EXP"
+)
 
 @export_group("Endbedingung")
 ## Überleben; Platzhalter `{time}` (m:ss).
@@ -53,12 +90,25 @@ extends Resource
 @export var debuff_line_format: String = "{name}: {description}"
 
 @export_group("Gegner")
-## Ein Gegner; Platzhalter `{name}` und `{timing}` (leer oder "ab Minute X").
-@export var enemy_line_format: String = "{name}{timing}"
-## Zeitversetzt im Pool; Platzhalter `{minute}`.
-@export var enemy_timing_format: String = " (ab Minute {minute})"
-## Der besondere Effekt eines Gegners hinter seiner Zeile; Platzhalter `{effect}`.
-@export var enemy_effect_format: String = " – {effect}"
+## Wann ein Gegner kommt, wenn nicht von Anfang an; Platzhalter `{minute}`.
+@export var enemy_timing_format: String = "Kommt ab Minute {minute}"
+## Wann ein Gegner kommt, wenn von Anfang an.
+@export var enemy_from_start_text: String = "Kommt von Anfang an"
+## Das Leben eines Gegners; Platzhalter `{value}`.
+@export var enemy_hp_format: String = "Leben: {value}"
+## Das Lauftempo eines Gegners; Platzhalter `{value}`.
+@export var enemy_speed_format: String = "Lauftempo: {value}"
+## Die EXP für den Kill; Platzhalter `{value}`.
+@export var enemy_xp_format: String = "EXP: {value}"
+## Schaden eines Nahkämpfers; Platzhalter `{damage}` und `{seconds}` (Pause zwischen Treffern).
+@export var enemy_contact_damage_format: String = "Schaden: {damage} pro Treffer, alle {seconds} s"
+## Schaden eines Schützen; Platzhalter `{damage}` und `{seconds}` (Pause zwischen Schüssen).
+@export var enemy_arrow_damage_format: String = "Schaden: {damage} pro Pfeil, alle {seconds} s"
+## Schaden eines Magiers; Platzhalter `{damage}` und `{seconds}` (Pause zwischen Strahlen).
+@export
+var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl alle {seconds} s"
+## Der besondere Effekt eines Gegners; Platzhalter `{effect}`.
+@export var enemy_effect_format: String = "Wirkung: {effect}"
 ## Chance auf einen Elite; Platzhalter `{percent}`.
 @export var elite_chance_format: String = "Elite-Chance: ca. {percent} %, steigt mit der Zeit"
 ## Anzahl der Affixe, wenn sie schwankt; Platzhalter `{min}` und `{max}`.
@@ -104,20 +154,23 @@ extends Resource
 @export var upgrade_group_common_text: String = "Normal"
 ## Zwischenüberschrift der seltenen Upgrades.
 @export var upgrade_group_rare_text: String = "Selten"
+## Zwischenüberschrift der epischen Upgrades.
+@export var upgrade_group_epic_text: String = "Episch"
 ## Zwischenüberschrift der legendären Upgrades.
 @export var upgrade_group_legendary_text: String = "Legendär"
 ## Zwischenüberschrift der Verschmelzungen.
 @export var upgrade_group_fusion_text: String = "Verschmelzung"
-## Knopf: die Liste der Upgrades ausklappen.
-@export var upgrades_show_text: String = "Mögliche Upgrades anzeigen"
-## Knopf: die Liste der Upgrades einklappen.
-@export var upgrades_hide_text: String = "Mögliche Upgrades verbergen"
 
 @export_group("Maße und Farben")
 ## Breite der Box in Pixeln der Basisauflösung (größer als 0).
 @export var panel_width_px: int = 420
-## Höhe der angepinnten Box in Pixeln (größer als 0); längerer Inhalt scrollt.
-@export var popup_height_px: int = 640
+## Gewünschte Breite eines Abschnitts im großen Fenster der Dungeon-Regeln in Pixeln (größer als
+## 0); daraus folgt, wie viele Spalten nebeneinander stehen. Die Abschnitte füllen ihre Spalte.
+@export var wide_section_width_px: int = 460
+## Breite der linken Leiste des Regeln-Fensters in Pixeln (größer als 0).
+@export var navigation_width_px: int = 260
+## Anteil des Bildschirms, den das Fenster der Dungeon-Regeln einnimmt (0,3 bis 1).
+@export_range(0.3, 1.0, 0.01) var popup_screen_ratio: float = 0.92
 ## Kantenlänge der Item-Symbole in Pixeln (größer als 0).
 @export var icon_size_px: int = 20
 ## Kantenlänge des Farbpunkts eines Affixes in Pixeln (größer als 0).
@@ -126,6 +179,14 @@ extends Resource
 @export var worse_color: Color = Color("e0a060")
 ## Farbe von Verbesserungen (Grün).
 @export var better_color: Color = Color("6fd08c")
+## Farbpunkt vor dem Leben eines Gegners.
+@export var enemy_hp_color: Color = Color("e05555")
+## Farbpunkt vor dem Schaden eines Gegners.
+@export var enemy_damage_color: Color = Color("f08a3c")
+## Farbpunkt vor dem Tempo eines Gegners.
+@export var enemy_speed_color: Color = Color("5ab4f0")
+## Farbpunkt vor den EXP eines Gegners.
+@export var enemy_xp_color: Color = Color("f0d040")
 
 
 ## Der Titel der Box.
@@ -138,12 +199,19 @@ func get_upgrade_group_text(rarity: UpgradeRarity.Rarity) -> String:
 	match rarity:
 		UpgradeRarity.Rarity.RARE:
 			return upgrade_group_rare_text
+		UpgradeRarity.Rarity.EPIC:
+			return upgrade_group_epic_text
 		UpgradeRarity.Rarity.LEGENDARY:
 			return upgrade_group_legendary_text
 		UpgradeRarity.Rarity.FUSION:
 			return upgrade_group_fusion_text
 		_:
 			return upgrade_group_common_text
+
+
+## Die Beschriftung der Seite in der linken Leiste.
+func get_category_label(category: InfoSection.Category) -> String:
+	return category_labels[category]
 
 
 ## Das Wort zu einer Häufigkeit.
@@ -168,8 +236,13 @@ func validate() -> Array[String]:
 		"lifesteal_cap_format": PackedStringArray(["percent"]),
 		"partial_lifesteal_format": PackedStringArray(["abilities"]),
 		"debuff_line_format": PackedStringArray(["name", "description"]),
-		"enemy_line_format": PackedStringArray(["name", "timing"]),
 		"enemy_timing_format": PackedStringArray(["minute"]),
+		"enemy_hp_format": PackedStringArray(["value"]),
+		"enemy_speed_format": PackedStringArray(["value"]),
+		"enemy_xp_format": PackedStringArray(["value"]),
+		"enemy_contact_damage_format": PackedStringArray(["damage", "seconds"]),
+		"enemy_arrow_damage_format": PackedStringArray(["damage", "seconds"]),
+		"enemy_laser_damage_format": PackedStringArray(["damage", "seconds"]),
 		"enemy_effect_format": PackedStringArray(["effect"]),
 		"elite_chance_format": PackedStringArray(["percent"]),
 		"elite_affix_range_format": PackedStringArray(["min", "max"]),
@@ -181,6 +254,10 @@ func validate() -> Array[String]:
 		"quantity_single_format": PackedStringArray(["count"]),
 		"quantity_range_format": PackedStringArray(["min", "max"]),
 		"source_some_format": PackedStringArray(["enemies"]),
+		"ability_hint_item_format": PackedStringArray(["item"]),
+		"term_line_format": PackedStringArray(["term", "explanation"]),
+		"elite_strength_format": PackedStringArray(["hp", "damage", "xp"]),
+		"term_tooltip_format": PackedStringArray(["explanation", "affected", "boosted_by"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -192,10 +269,15 @@ func validate() -> Array[String]:
 		"rules_heading",
 		"stats_heading",
 		"healing_heading",
+		"ability_hint_heading",
+		"terms_heading",
+		"term_marker_text",
 		"enemies_heading",
 		"elites_heading",
+		"enemy_from_start_text",
+		"affixes_heading",
+		"elite_description_text",
 		"drops_heading",
-		"upgrades_heading",
 		"end_defeat_all_text",
 		"end_endless_text",
 		"end_boss_text",
@@ -209,10 +291,9 @@ func validate() -> Array[String]:
 		"info_button_tooltip",
 		"close_button_text",
 		"pause_rules_button_text",
-		"upgrades_show_text",
-		"upgrades_hide_text",
 		"upgrade_group_common_text",
 		"upgrade_group_rare_text",
+		"upgrade_group_epic_text",
 		"upgrade_group_legendary_text",
 		"upgrade_group_fusion_text",
 	]
@@ -220,10 +301,26 @@ func validate() -> Array[String]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 	for size_name: String in [
-		"panel_width_px", "popup_height_px", "icon_size_px", "swatch_size_px"
+		"panel_width_px",
+		"wide_section_width_px",
+		"navigation_width_px",
+		"icon_size_px",
+		"swatch_size_px",
 	]:
 		if int(get(size_name)) <= 0:
 			problems.append(
 				"%s muss größer als 0 sein (ist %d)." % [size_name, int(get(size_name))]
 			)
+	if category_labels.size() != InfoSection.Category.size():
+		problems.append(
+			(
+				"category_labels braucht %d Einträge, einen je Seite (hat %d)."
+				% [InfoSection.Category.size(), category_labels.size()]
+			)
+		)
+	for label in category_labels:
+		if label.strip_edges().is_empty():
+			problems.append("category_labels darf keinen leeren Eintrag haben.")
+	if popup_screen_ratio < 0.3 or popup_screen_ratio > 1.0:
+		problems.append("popup_screen_ratio muss von 0,3 bis 1 sein (ist %s)." % popup_screen_ratio)
 	return problems

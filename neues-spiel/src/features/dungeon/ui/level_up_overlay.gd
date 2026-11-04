@@ -136,7 +136,7 @@ func _play_legendary_sound(options: Array[AbilityUpgradeOption]) -> void:
 	if upgrade_pool == null or upgrade_pool.legendary_sound == null:
 		return
 	for option in options:
-		if option.rarity >= UpgradeRarity.Rarity.LEGENDARY:
+		if UpgradeRarity.is_special(option.rarity):
 			_legendary_sound_player.stream = upgrade_pool.legendary_sound
 			_legendary_sound_player.play()
 			return

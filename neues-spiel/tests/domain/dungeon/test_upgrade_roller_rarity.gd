@@ -77,6 +77,7 @@ func test_ten_thousand_rolls_follow_the_rarity_weights_within_two_percent() -> v
 		UpgradeRollFixture.option("c1"),
 		UpgradeRollFixture.option("c2"),
 		UpgradeRollFixture.option("r1", UpgradeRarity.Rarity.RARE),
+		UpgradeRollFixture.option("e1", UpgradeRarity.Rarity.EPIC),
 		UpgradeRollFixture.option("l1", UpgradeRarity.Rarity.LEGENDARY),
 	]
 	var rng := UpgradeRollFixture.seeded(2026)
@@ -87,10 +88,27 @@ func test_ten_thousand_rolls_follow_the_rarity_weights_within_two_percent() -> v
 		var rarity := UpgradeRoller.roll(state, options, _pool, rng)[0].rarity
 		counts[rarity] = counts.get(rarity, 0) + 1
 
-	var total_weight := _pool.weight_common + _pool.weight_rare + _pool.weight_legendary
-	var rarities: Array[UpgradeRarity.Rarity] = [
-		UpgradeRarity.Rarity.COMMON, UpgradeRarity.Rarity.RARE, UpgradeRarity.Rarity.LEGENDARY
-	]
-	for rarity in rarities:
+	var total_weight := (
+		_pool.weight_common + _pool.weight_rare + _pool.weight_epic + _pool.weight_legendary
+	)
+	for rarity in UpgradeRarity.ORDER:
 		var expected := _pool.get_weight(rarity) / total_weight
 		assert_almost_eq(float(counts.get(rarity, 0)) / 10000.0, expected, 0.02, str(rarity))
+
+
+func test_an_epic_card_is_drawn_between_rare_and_legendary_and_sorted_there() -> void:
+	_pool.choices_per_level_up = 4
+	_pool.weight_common = 1.0
+	_pool.weight_rare = 1.0
+	_pool.weight_epic = 1.0
+	_pool.weight_legendary = 1.0
+	var options: Array[AbilityUpgradeOption] = [
+		UpgradeRollFixture.option("c", UpgradeRarity.Rarity.COMMON),
+		UpgradeRollFixture.option("r", UpgradeRarity.Rarity.RARE),
+		UpgradeRollFixture.option("e", UpgradeRarity.Rarity.EPIC),
+		UpgradeRollFixture.option("l", UpgradeRarity.Rarity.LEGENDARY),
+	]
+
+	var cards := _roll(options, UpgradeRollFixture.state_for(options, 5))
+
+	assert_eq(cards, ["l", "e", "r", "c"] as Array[String])

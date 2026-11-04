@@ -51,28 +51,10 @@ func test_the_constants_of_the_enemy_controller_are_the_values_of_the_reference(
 
 func test_leveling_is_the_table_of_the_reference() -> void:
 	# leveling: xpPerLevel [10, 15, 22, 32, 45, 60, 80, 105, 135, 170, 210, 260, 320, 400, 500,
-	# 650, 850, 1100, 1500, 2000], upgradeChoicesPerLevelUp 3, pauseOnLevelUp an.
+	# 650, 850, 1100, 1500, 2000], upgradeChoicesPerLevelUp 3, pauseOnLevelUp an. Bewusste Abweichung:
+	# ab Level 10 flachere Kurve (docs/migration/NOTES.md).
 	var expected_table: Array[int] = [
-		10,
-		15,
-		22,
-		32,
-		45,
-		60,
-		80,
-		105,
-		135,
-		170,
-		210,
-		260,
-		320,
-		400,
-		500,
-		650,
-		850,
-		1100,
-		1500,
-		2000
+		10, 15, 22, 32, 45, 60, 80, 105, 135, 165, 200, 240, 285, 335, 390, 450, 520, 600, 690, 790
 	]
 	assert_eq(_config.xp_per_level, expected_table)
 	assert_true(_config.pause_on_level_up)

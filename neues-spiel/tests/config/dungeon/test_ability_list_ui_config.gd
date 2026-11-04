@@ -20,6 +20,7 @@ func _display(display_name: String) -> AbilityDisplay:
 	var display := AbilityDisplay.new()
 	display.display_name = display_name
 	display.description = "Beschreibung"
+	display.upgrade_hint = "Schaden: Glühende Macht"
 	return display
 
 
@@ -73,7 +74,7 @@ func test_a_broken_display_is_reported_with_its_name() -> void:
 
 func test_a_template_without_its_placeholder_is_rejected() -> void:
 	var config := _build_valid_config()
-	config.explosion_format = "Explosion: Radius {radius}"
+	config.explosion_format = "Explosionsradius {radius}"
 
 	assert_string_contains(" ".join(config.validate()), "{percent}")
 
@@ -104,7 +105,21 @@ func test_the_entry_lines_show_cooldown_damage_and_radius_with_german_numbers() 
 
 	assert_eq(config.format_cooldown(info), "Abklingzeit 2,5 s")
 	assert_eq(config.format_damage(info), "Schaden 12,5")
-	assert_eq(config.format_radius(info), "Radius 80")
+	assert_eq(config.format_radius(info), "AOE-Radius 80")
+
+
+func test_an_ability_with_a_pulse_shows_aura_damage_and_the_pulse_values() -> void:
+	var config := _build_valid_config()
+	var info := _fireball_info()
+	info.damage = 12.5
+	info.pulse_damage = 40.0
+	info.pulse_radius_px = 350.0
+
+	var lines := config.build_detail_lines(info)
+
+	assert_true(lines.has("Aura-Schaden 12,5"), str(lines))
+	assert_true(lines.has("Puls-Schaden 40"), str(lines))
+	assert_true(lines.has("Puls-AOE-Radius 350"), str(lines))
 
 
 func test_an_ability_without_radius_has_an_empty_radius_line() -> void:
@@ -143,7 +158,7 @@ func test_the_detail_lines_list_every_value_of_the_fireball() -> void:
 				"Reichweite 750",
 				"Projektile 2",
 				"Durchschlag 2 weitere Gegner",
-				"Explosion: Radius 80, 50 % Schaden",
+				"Explosionsradius 80, 50 % Schaden",
 			]
 		)
 	)
@@ -162,6 +177,6 @@ func test_the_detail_lines_of_the_meteor_shower_have_radius_and_strikes_but_no_r
 		AbilityInfo.from_meteor_shower(stats, AbilityCooldown.new())
 	)
 
-	assert_true(lines.has("Radius 120"))
+	assert_true(lines.has("AOE-Radius 120"))
 	assert_true(lines.has("Meteore je Schauer 4"))
 	assert_false(" ".join(lines).contains("Reichweite"))

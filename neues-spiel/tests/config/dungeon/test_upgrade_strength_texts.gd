@@ -13,18 +13,28 @@ const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
 const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"multi_shot": "+2 Feuerbälle (±30°)",
 	"quick_cast": "−10 % Abklingzeit",
-	"glowing_power": "+15 % Schaden",
-	"wide_flames": "+20 % Fläche",
+	"glowing_power": "+2 % Schaden",
+	"glowing_power_rare": "+5 % Schaden",
+	"glowing_power_epic": "+9 % Schaden",
+	"glowing_power_legendary": "+20 % Schaden",
+	"wide_flames": "+2 % AOE-Radius",
+	"wide_flames_rare": "+5 % AOE-Radius",
+	"wide_flames_epic": "+9 % AOE-Radius",
+	"wide_flames_legendary": "+20 % AOE-Radius",
+	"swift_feet": "+2 % Bewegungsgeschwindigkeit",
+	"swift_feet_rare": "+5 % Bewegungsgeschwindigkeit",
+	"swift_feet_epic": "+9 % Bewegungsgeschwindigkeit",
+	"swift_feet_legendary": "+20 % Bewegungsgeschwindigkeit",
 	"magnetism": "+30 % Aufsammelradius",
 	"fireball_base_damage_boost": "+0,5 Grundschaden",
 	"fireball_directional_ring": "+1 Ringstufe (von 4)",
 	"fireball_piercing": "+1 Gegner durchschlagen",
-	"fireball_explosion": "Explosion: Radius 80, 60 % Schaden",
+	"fireball_explosion": "Explosionsradius 80, 60 % Schaden",
 	"fire_wave": "Neue Fähigkeit",
 	"flame_cloak": "Neue Fähigkeit",
 	"unlock_meteor_shower": "Neue Fähigkeit",
 	"meteor_shower_extra_meteors": "+2 Meteore je Schauer",
-	"meteor_shower_radius_boost": "+20 % Radius",
+	"meteor_shower_radius_boost": "+20 % AOE-Radius",
 	"meteor_shower_damage_boost": "+20 % Schaden",
 	"ember_heart": "+0,2 Leben/s · heilt 25 % des fehlenden Lebens",
 	"filler_heal": "Heilt 50 % des fehlenden Lebens",
@@ -39,7 +49,7 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 	"multi_shot": ["+2 Feuerbälle (±60°)"],
 	"flame_cloak":
 	[
-		"+20 % Radius",
+		"+20 % AOE-Radius",
 		"+30 % Schaden",
 		"−20 % Abklingzeit",
 		"Gegner im Mantel: +10 % Schaden",
@@ -53,7 +63,7 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 	[
 		"+25 % Schaden",
 		"−15 % Abklingzeit",
-		"+25 % Fläche",
+		"+25 % AOE-Radius",
 		"Zweite Welle nach 0,4 s",
 	],
 }
@@ -101,7 +111,7 @@ func test_the_explosion_shows_its_damage_as_a_percentage_of_the_hit() -> void:
 	effect.radius_px = 95.5
 	effect.damage_multiplier = 1.25
 
-	assert_eq(effect.describe_strength(_texts()), "Explosion: Radius 95,5, 125 % Schaden")
+	assert_eq(effect.describe_strength(_texts()), "Explosionsradius 95,5, 125 % Schaden")
 
 
 func test_the_ring_counts_its_tiers() -> void:
@@ -125,7 +135,7 @@ func test_a_default_set_of_texts_is_valid() -> void:
 
 func test_a_template_without_its_placeholder_is_rejected() -> void:
 	var texts := UpgradeStrengthTexts.new()
-	texts.explosion_format = "Explosion: Radius {radius}"
+	texts.explosion_format = "Explosionsradius {radius}"
 
 	assert_string_contains(" ".join(texts.validate()), "explosion_format")
 	assert_string_contains(" ".join(texts.validate()), "{damage}")

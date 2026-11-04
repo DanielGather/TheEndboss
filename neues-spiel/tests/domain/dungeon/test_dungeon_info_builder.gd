@@ -73,33 +73,17 @@ func test_with_lifesteal_switched_off_the_box_says_so() -> void:
 	assert_eq(healing, ["In diesem Dungeon wirkt kein Lebensraub."] as Array[String])
 
 
-func test_the_enemies_come_from_the_pool_with_their_start_minute_and_effect() -> void:
-	var enemies := _texts_of(_build(), "Gegner")
-
-	assert_eq(enemies[0], "Skelett")
-	assert_true(_any_contains(enemies, "Skelett-Schütze (ab Minute 0,5)"), str(enemies))
-	assert_true(_any_contains(enemies, "Kultist (ab Minute 1,5) – Treffer durch den Strahl"))
-	assert_false(_any_contains([enemies[0]], "–"), "ein Gegner ohne Effekt hat keinen")
-
-
-func test_elite_chance_and_affix_count_are_shown_as_rounded_values() -> void:
-	var elites := _texts_of(_build(), "Elite-Gegner")
-
-	assert_string_contains(elites[0], "ca. 4 %")
-	assert_string_contains(elites[0], "steigt mit der Zeit")
-	assert_eq(elites[1], "Affixe pro Elite: 1 bis 2")
-
-
 func test_every_affix_possible_on_the_tier_has_a_dot_in_its_color_and_a_description() -> void:
-	var section := _build().find_section("Elite-Gegner")
+	var section := _build().find_section("Affixe")
 
 	var affix_lines: Array[InfoLine] = []
 	for line in section.lines:
 		if line.has_swatch:
 			affix_lines.append(line)
+	assert_eq(section.category, InfoSection.Category.AFFIXES)
 	assert_eq(affix_lines.size(), _game_content.dungeon.affixes.size())
 	assert_string_contains(
-		affix_lines[0].text, "Explosiv: Explodiert kurz nach dem Tod im Umkreis von 90"
+		affix_lines[0].text, "Explosiv: Explodiert kurz nach dem Tod im Umkreis von 270"
 	)
 	assert_eq(affix_lines[0].swatch_color, _game_content.dungeon.affixes[0].color)
 
@@ -112,10 +96,8 @@ func test_an_affix_above_the_tier_is_left_out() -> void:
 	_game_content.dungeon.affixes = _game_content.dungeon.affixes.duplicate()
 	_game_content.dungeon.affixes.append(late)
 
-	var elites := _texts_of(_build(12), "Elite-Gegner")
-
-	assert_false(_any_contains(elites, "Spät"))
-	assert_true(_any_contains(_texts_of(_build(60), "Elite-Gegner"), "Spät"))
+	assert_false(_any_contains(_texts_of(_build(12), "Affixe"), "Spät"))
+	assert_true(_any_contains(_texts_of(_build(60), "Affixe"), "Spät"))
 
 
 func test_a_new_affix_appears_without_a_change_in_the_code() -> void:
@@ -126,20 +108,7 @@ func test_a_new_affix_appears_without_a_change_in_the_code() -> void:
 	_game_content.dungeon.affixes = _game_content.dungeon.affixes.duplicate()
 	_game_content.dungeon.affixes.append(fresh)
 
-	assert_true(_any_contains(_texts_of(_build(), "Elite-Gegner"), "Neu: Ganz neu."))
-
-
-func test_the_upgrades_are_grouped_by_rarity_and_start_collapsed() -> void:
-	var section := _build().find_section("Mögliche Upgrades")
-
-	assert_true(section.is_collapsible)
-	assert_eq(section.lines[0].text, "Normal")
-	assert_eq(section.lines[0].tone, InfoLine.Tone.SUBHEADING)
-	var texts := _texts_of(_build(), "Mögliche Upgrades")
-	assert_true(texts.has("Glühende Macht"))
-	assert_true(texts.has("Phönixasche"))
-	assert_true(texts.has("Feuersturm"))
-	assert_false(texts.has("Verschnaufpause"), "Ersatzkarten sind keine Auswahl")
+	assert_true(_any_contains(_texts_of(_build(), "Affixe"), "Neu: Ganz neu."))
 
 
 func test_the_config_texts_are_valid_and_the_affixes_have_descriptions() -> void:

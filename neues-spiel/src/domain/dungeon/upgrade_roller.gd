@@ -164,26 +164,31 @@ static func _roll_rarity(
 	config: UpgradePoolConfig, legendary_is_drawable: bool, rng: RandomNumberGenerator
 ) -> UpgradeRarity.Rarity:
 	var weight_legendary := config.weight_legendary if legendary_is_drawable else 0.0
-	var roll := rng.randf() * (config.weight_common + config.weight_rare + weight_legendary)
+	var roll := (
+		rng.randf()
+		* (config.weight_common + config.weight_rare + config.weight_epic + weight_legendary)
+	)
 	if roll < config.weight_common:
 		return UpgradeRarity.Rarity.COMMON
-	if roll < config.weight_common + config.weight_rare:
+	roll -= config.weight_common
+	if roll < config.weight_rare:
 		return UpgradeRarity.Rarity.RARE
+	roll -= config.weight_rare
+	if roll < config.weight_epic:
+		return UpgradeRarity.Rarity.EPIC
 	return UpgradeRarity.Rarity.LEGENDARY
 
 
 ## Erst die gewürfelte Seltenheit, dann die niedrigeren (absteigend), dann die höheren.
 static func _get_fallback_order(chosen: UpgradeRarity.Rarity) -> Array[UpgradeRarity.Rarity]:
 	var order: Array[UpgradeRarity.Rarity] = []
-	var all_rarities: Array[UpgradeRarity.Rarity] = [
-		UpgradeRarity.Rarity.COMMON, UpgradeRarity.Rarity.RARE, UpgradeRarity.Rarity.LEGENDARY
-	]
-	for rarity in all_rarities:
-		if rarity <= chosen:
-			order.push_front(rarity)
-	for rarity in all_rarities:
-		if rarity > chosen:
-			order.append(rarity)
+	var chosen_index := UpgradeRarity.ORDER.find(chosen)
+	for rarity_index in UpgradeRarity.ORDER.size():
+		if rarity_index <= chosen_index:
+			order.push_front(UpgradeRarity.ORDER[rarity_index])
+	for rarity_index in UpgradeRarity.ORDER.size():
+		if rarity_index > chosen_index:
+			order.append(UpgradeRarity.ORDER[rarity_index])
 	return order
 
 
@@ -241,6 +246,7 @@ static func _sort_by_rarity(cards: Array[AbilityUpgradeOption]) -> Array[Ability
 	var order: Array[UpgradeRarity.Rarity] = [
 		UpgradeRarity.Rarity.FUSION,
 		UpgradeRarity.Rarity.LEGENDARY,
+		UpgradeRarity.Rarity.EPIC,
 		UpgradeRarity.Rarity.RARE,
 		UpgradeRarity.Rarity.COMMON,
 	]

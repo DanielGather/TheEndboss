@@ -10,8 +10,6 @@ enum Tone {
 	WORSE,
 	## Eine Verbesserung (Grün).
 	BETTER,
-	## Eine Zwischenüberschrift innerhalb eines Abschnitts.
-	SUBHEADING,
 }
 
 ## Der Text der Zeile.
@@ -23,6 +21,12 @@ var swatch_color: Color = Color.WHITE
 var has_swatch: bool = false
 ## Das Symbol eines Items (`ItemDef.icon_ref`); leer = keins.
 var icon_ref: String = ""
+## Eigene Schriftfarbe (zum Beispiel der Name eines Upgrades in der Farbe seiner Seltenheit);
+## `has_color` sagt, ob es eine gibt. Sie schlägt die Farbe des Tons.
+var color: Color = Color.WHITE
+var has_color: bool = false
+## Erklärung für das "i" hinter der Zeile (Tooltip beim Darüberfahren); leer = kein "i".
+var tooltip: String = ""
 
 
 static func create(line_text: String, line_tone: Tone = Tone.NORMAL) -> InfoLine:
@@ -36,6 +40,19 @@ static func create(line_text: String, line_tone: Tone = Tone.NORMAL) -> InfoLine
 func with_swatch(color: Color) -> InfoLine:
 	swatch_color = color
 	has_swatch = true
+	return self
+
+
+## Dieselbe Zeile in dieser Schriftfarbe.
+func with_color(font_color: Color) -> InfoLine:
+	color = font_color
+	has_color = true
+	return self
+
+
+## Dieselbe Zeile mit einem "i", dessen Tooltip diesen Text zeigt.
+func with_tooltip(tooltip_text: String) -> InfoLine:
+	tooltip = tooltip_text
 	return self
 
 

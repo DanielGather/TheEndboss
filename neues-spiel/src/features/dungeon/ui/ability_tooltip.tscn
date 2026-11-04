@@ -17,6 +17,13 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
+[node name="HintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
 [node name="Lines" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2

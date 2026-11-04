@@ -29,6 +29,6 @@ script = ExtResource("9_limits")
 script = ExtResource("5_s6lt6")
 max_total_alive_enemies = 5000
 upgrade_limits = SubResource("Resource_limits")
-xp_per_level = Array[int]([10, 15, 22, 32, 45, 60, 80, 105, 135, 170, 210, 260, 320, 400, 500, 650, 850, 1100, 1500, 2000])
+xp_per_level = Array[int]([10, 15, 22, 32, 45, 60, 80, 105, 135, 165, 200, 240, 285, 335, 390, 450, 520, 600, 690, 790])
 exp_orb = SubResource("Resource_oddne")
 item_drop = SubResource("Resource_e36te")

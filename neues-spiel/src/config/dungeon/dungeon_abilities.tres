@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://src/config/dungeon/instant_heal_effect.gd" id="x_iheal"]
 [ext_resource type="Script" path="res://src/config/dungeon/instant_xp_effect.gd" id="x_ixp"]
 [ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="x_area"]
+[ext_resource type="Script" path="res://src/config/dungeon/move_speed_bonus_effect.gd" id="x_move"]
 [ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="x_pickup"]
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_vulnerability_effect.gd" id="x_vuln"]
 [ext_resource type="Script" path="res://src/config/dungeon/firewave_second_wave_effect.gd" id="x_wave2"]
@@ -80,32 +81,162 @@ scope = 1
 effect = SubResource("G4")
 max_picks_per_run = 5
 
-[sub_resource type="Resource" id="G6"]
+[sub_resource type="Resource" id="E_glowing_power_common"]
 script = ExtResource("9_i4tq1")
-percent = 15.0
+percent = 2.0
 
-[sub_resource type="Resource" id="O7"]
+[sub_resource type="Resource" id="O_glowing_power_common"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power"
 label = "Glühende Macht"
-description = "Alle Fähigkeiten verursachen 15 % mehr Schaden je Stufe."
+description = "Alle Fähigkeiten verursachen 2 % mehr Schaden."
 scope = 1
-effect = SubResource("G6")
-max_picks_per_run = 5
+effect = SubResource("E_glowing_power_common")
 
-[sub_resource type="Resource" id="G8"]
-script = ExtResource("x_area")
+[sub_resource type="Resource" id="E_glowing_power_rare"]
+script = ExtResource("9_i4tq1")
+percent = 5.0
+
+[sub_resource type="Resource" id="O_glowing_power_rare"]
+script = ExtResource("6_qdvuu")
+id = "glowing_power_rare"
+label = "Glühende Macht"
+description = "Alle Fähigkeiten verursachen 5 % mehr Schaden."
+scope = 1
+effect = SubResource("E_glowing_power_rare")
+rarity = 1
+
+[sub_resource type="Resource" id="E_glowing_power_epic"]
+script = ExtResource("9_i4tq1")
+percent = 9.0
+
+[sub_resource type="Resource" id="O_glowing_power_epic"]
+script = ExtResource("6_qdvuu")
+id = "glowing_power_epic"
+label = "Glühende Macht"
+description = "Alle Fähigkeiten verursachen 9 % mehr Schaden."
+scope = 1
+effect = SubResource("E_glowing_power_epic")
+rarity = 4
+
+[sub_resource type="Resource" id="E_glowing_power_legendary"]
+script = ExtResource("9_i4tq1")
 percent = 20.0
 
-[sub_resource type="Resource" id="O9"]
+[sub_resource type="Resource" id="O_glowing_power_legendary"]
+script = ExtResource("6_qdvuu")
+id = "glowing_power_legendary"
+label = "Glühende Macht"
+description = "Alle Fähigkeiten verursachen 20 % mehr Schaden."
+scope = 1
+effect = SubResource("E_glowing_power_legendary")
+rarity = 2
+
+[sub_resource type="Resource" id="E_wide_flames_common"]
+script = ExtResource("x_area")
+percent = 2.0
+
+[sub_resource type="Resource" id="O_wide_flames_common"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames"
 label = "Weite Flammen"
-description = "Flächen und Auren werden 20 % größer je Stufe."
+description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 2 %."
 scope = 1
-effect = SubResource("G8")
+effect = SubResource("E_wide_flames_common")
 required_tags = 10
-max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_wide_flames_rare"]
+script = ExtResource("x_area")
+percent = 5.0
+
+[sub_resource type="Resource" id="O_wide_flames_rare"]
+script = ExtResource("6_qdvuu")
+id = "wide_flames_rare"
+label = "Weite Flammen"
+description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 5 %."
+scope = 1
+effect = SubResource("E_wide_flames_rare")
+rarity = 1
+required_tags = 10
+
+[sub_resource type="Resource" id="E_wide_flames_epic"]
+script = ExtResource("x_area")
+percent = 9.0
+
+[sub_resource type="Resource" id="O_wide_flames_epic"]
+script = ExtResource("6_qdvuu")
+id = "wide_flames_epic"
+label = "Weite Flammen"
+description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 9 %."
+scope = 1
+effect = SubResource("E_wide_flames_epic")
+rarity = 4
+required_tags = 10
+
+[sub_resource type="Resource" id="E_wide_flames_legendary"]
+script = ExtResource("x_area")
+percent = 20.0
+
+[sub_resource type="Resource" id="O_wide_flames_legendary"]
+script = ExtResource("6_qdvuu")
+id = "wide_flames_legendary"
+label = "Weite Flammen"
+description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 20 %."
+scope = 1
+effect = SubResource("E_wide_flames_legendary")
+rarity = 2
+required_tags = 10
+
+[sub_resource type="Resource" id="E_swift_feet_common"]
+script = ExtResource("x_move")
+percent = 2.0
+
+[sub_resource type="Resource" id="O_swift_feet_common"]
+script = ExtResource("6_qdvuu")
+id = "swift_feet"
+label = "Schnelle Füße"
+description = "Du bewegst dich 2 % schneller."
+scope = 1
+effect = SubResource("E_swift_feet_common")
+
+[sub_resource type="Resource" id="E_swift_feet_rare"]
+script = ExtResource("x_move")
+percent = 5.0
+
+[sub_resource type="Resource" id="O_swift_feet_rare"]
+script = ExtResource("6_qdvuu")
+id = "swift_feet_rare"
+label = "Schnelle Füße"
+description = "Du bewegst dich 5 % schneller."
+scope = 1
+effect = SubResource("E_swift_feet_rare")
+rarity = 1
+
+[sub_resource type="Resource" id="E_swift_feet_epic"]
+script = ExtResource("x_move")
+percent = 9.0
+
+[sub_resource type="Resource" id="O_swift_feet_epic"]
+script = ExtResource("6_qdvuu")
+id = "swift_feet_epic"
+label = "Schnelle Füße"
+description = "Du bewegst dich 9 % schneller."
+scope = 1
+effect = SubResource("E_swift_feet_epic")
+rarity = 4
+
+[sub_resource type="Resource" id="E_swift_feet_legendary"]
+script = ExtResource("x_move")
+percent = 20.0
+
+[sub_resource type="Resource" id="O_swift_feet_legendary"]
+script = ExtResource("6_qdvuu")
+id = "swift_feet_legendary"
+label = "Schnelle Füße"
+description = "Du bewegst dich 20 % schneller."
+scope = 1
+effect = SubResource("E_swift_feet_legendary")
+rarity = 2
 
 [sub_resource type="Resource" id="G10"]
 script = ExtResource("x_pickup")
@@ -170,7 +301,7 @@ damage_multiplier = 0.6
 script = ExtResource("6_qdvuu")
 id = "fireball_explosion"
 label = "Explosionsradius"
-description = "Der Feuerball verursacht beim Einschlag zusätzlichen Flächenschaden im Umkreis."
+description = "Der Feuerball explodiert beim Einschlag und verursacht Schaden im Explosionsradius."
 scope = 2
 effect = SubResource("G18")
 rarity = 1
@@ -270,8 +401,8 @@ percent = 20.0
 [sub_resource type="Resource" id="O37"]
 script = ExtResource("6_qdvuu")
 id = "meteor_shower_radius_boost"
-label = "Meteorschauer: größerer Radius"
-description = "Vergrößert den Einschlagsradius der Meteore um 20 %."
+label = "Meteorschauer: größerer AOE-Radius"
+description = "Vergrößert den AOE-Radius der Meteore um 20 %."
 scope = 1
 effect = SubResource("G36")
 max_picks_per_run = 5
@@ -393,4 +524,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O7"), SubResource("O9"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2")])

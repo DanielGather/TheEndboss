@@ -24,13 +24,15 @@ extends Resource
 @export var piercing_format: String = "+{hits} Gegner durchschlagen"
 ## Explosion beim Einschlag; Platzhalter `{radius}` und `{damage}` (Schaden in Prozent des
 ## Treffers).
-@export var explosion_format: String = "Explosion: Radius {radius}, {damage} % Schaden"
+@export var explosion_format: String = "Explosionsradius {radius}, {damage} % Schaden"
 
 @export_group("Allgemein")
-## Größere Flächen und Auren; Platzhalter `{percent}`.
-@export var area_bonus_format: String = "+{percent} % Fläche"
+## Größerer AOE-Radius von Flächen und Auren; Platzhalter `{percent}`.
+@export var area_bonus_format: String = "+{percent} % AOE-Radius"
 ## Größerer Aufsammelradius der EXP-Orbs; Platzhalter `{percent}`.
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
+## Bewegungsgeschwindigkeit; Platzhalter `{percent}`.
+@export var move_speed_format: String = "+{percent} % Bewegungsgeschwindigkeit"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
 ## Funkenseelen; Platzhalter `{count}` (Funken je Orb) und `{pierce}` (durchschlagene Gegner).
@@ -52,8 +54,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export_group("Weitere Fähigkeiten")
 ## Eine Fähigkeit freischalten (ohne Platzhalter).
 @export var unlock_text: String = "Neue Fähigkeit"
-## Größerer Radius (Flammenmantel, Meteorschauer); Platzhalter `{percent}`.
-@export var radius_boost_format: String = "+{percent} % Radius"
+## Größerer AOE-Radius (Flammenmantel, Meteorschauer); Platzhalter `{percent}`.
+@export var radius_boost_format: String = "+{percent} % AOE-Radius"
 ## Mehr Meteore; Platzhalter `{count}`.
 @export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
@@ -99,6 +101,10 @@ func describe_explosion(radius_px: float, damage_multiplier: float) -> String:
 
 func describe_area_bonus(percent: float) -> String:
 	return area_bonus_format.format({"percent": format_number(percent)})
+
+
+func describe_move_speed(percent: float) -> String:
+	return move_speed_format.format({"percent": format_number(percent)})
 
 
 func describe_pickup_radius(percent: float) -> String:
@@ -168,6 +174,7 @@ func validate() -> Array[String]:
 		"explosion_format": PackedStringArray(["radius", "damage"]),
 		"area_bonus_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
+		"move_speed_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
 		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
 		"spark_souls_format": PackedStringArray(["count", "pierce"]),

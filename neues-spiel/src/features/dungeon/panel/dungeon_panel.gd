@@ -143,7 +143,11 @@ func _get_selected_tier(
 ## Die Box als Tooltip: eine frische Szene mit dem Inhalt für diesen Dungeon und diese Stufe.
 func _build_info_box(dungeon: DungeonDef, tier: int) -> Control:
 	var box := InfoBoxScene.instantiate() as DungeonInfoPanel
-	box.ready.connect(box.show_info.bind(DungeonInfoSource.build(dungeon, tier)))
+	box.ready.connect(
+		box.show_info.bind(
+			DungeonInfoSource.build(dungeon, tier), DungeonInfoData.TOOLTIP_CATEGORIES
+		)
+	)
 	return box
 
 

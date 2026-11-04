@@ -18,16 +18,15 @@ func before_each() -> void:
 func _data() -> DungeonInfoData:
 	var data := DungeonInfoData.new()
 	data.title = "Krypta · Stufe 2"
-	var rules := InfoSection.create("Regeln")
+	var rules := InfoSection.create("Regeln", InfoSection.Category.OVERVIEW)
 	rules.add(InfoLine.create("Überlebe 5:00 Minuten"))
 	rules.add(InfoLine.create("Lebensraub halbiert", InfoLine.Tone.WORSE))
 	rules.add(InfoLine.create("Mehr Tempo", InfoLine.Tone.BETTER))
 	data.add_section(rules)
-	var affixes := InfoSection.create("Elite-Gegner")
+	var affixes := InfoSection.create("Elite-Gegner", InfoSection.Category.AFFIXES)
 	affixes.add(InfoLine.create("Explosiv: knallt").with_swatch(Color.RED))
 	data.add_section(affixes)
-	var upgrades := InfoSection.create("Mögliche Upgrades", true)
-	upgrades.add(InfoLine.create("Normal", InfoLine.Tone.SUBHEADING))
+	var upgrades := InfoSection.create("Normal", InfoSection.Category.UPGRADES)
 	upgrades.add(InfoLine.create("Glühende Macht"))
 	data.add_section(upgrades)
 	return data
@@ -43,10 +42,7 @@ func test_the_panel_shows_the_title_and_the_sections_in_order() -> void:
 	var panel := _build_panel()
 
 	assert_eq((panel.get_node("%TitleLabel") as Label).text, "Krypta · Stufe 2")
-	assert_eq(
-		panel.get_section_headings(),
-		["Regeln", "Elite-Gegner", "Mögliche Upgrades"] as Array[String]
-	)
+	assert_eq(panel.get_section_headings(), ["Regeln", "Elite-Gegner", "Normal"] as Array[String])
 	assert_eq(
 		panel.get_line_texts("Regeln"),
 		["Überlebe 5:00 Minuten", "Lebensraub halbiert", "Mehr Tempo"] as Array[String]
@@ -61,7 +57,7 @@ func test_the_panel_is_as_wide_as_the_config_says() -> void:
 
 func test_a_disadvantage_is_muted_orange_and_an_improvement_green_not_only_by_color() -> void:
 	var panel := _build_panel()
-	var rules_box := panel.get_node("%Sections").get_child(0)
+	var rules_box := panel.find_section_box("Regeln")
 	var rows := (rules_box.get_meta(&"lines") as VBoxContainer).get_children()
 
 	var worse := rows[1].get_node("Text") as Label
@@ -73,7 +69,7 @@ func test_a_disadvantage_is_muted_orange_and_an_improvement_green_not_only_by_co
 
 func test_an_affix_has_a_colored_dot_before_its_text() -> void:
 	var panel := _build_panel()
-	var affix_box := panel.get_node("%Sections").get_child(1)
+	var affix_box := panel.find_section_box("Elite-Gegner")
 	var row := (affix_box.get_meta(&"lines") as VBoxContainer).get_child(0)
 
 	var swatch := row.get_child(0) as ColorRect
@@ -81,30 +77,11 @@ func test_an_affix_has_a_colored_dot_before_its_text() -> void:
 	assert_eq(swatch.custom_minimum_size, Vector2.ONE * _texts.swatch_size_px)
 
 
-func test_the_list_of_upgrades_starts_collapsed_and_the_button_toggles_it() -> void:
-	var panel := _build_panel()
-	var toggle := panel.find_toggle_button("Mögliche Upgrades")
-
-	assert_false(panel.is_section_expanded("Mögliche Upgrades"))
-	assert_eq(toggle.text, "Mögliche Upgrades anzeigen")
-
-	toggle.pressed.emit()
-	assert_true(panel.is_section_expanded("Mögliche Upgrades"))
-	assert_eq(toggle.text, "Mögliche Upgrades verbergen")
-
-	toggle.pressed.emit()
-	assert_false(panel.is_section_expanded("Mögliche Upgrades"))
-
-
-func test_a_normal_section_has_no_toggle_button() -> void:
-	assert_null(_build_panel().find_toggle_button("Regeln"))
-
-
 func test_showing_again_replaces_the_sections() -> void:
 	var panel := _build_panel()
 	var other := DungeonInfoData.new()
 	other.title = "Turm · Stufe 1"
-	var only := InfoSection.create("Regeln")
+	var only := InfoSection.create("Regeln", InfoSection.Category.OVERVIEW)
 	only.add(InfoLine.create("Besiege den Boss"))
 	other.add_section(only)
 
@@ -114,13 +91,61 @@ func test_showing_again_replaces_the_sections() -> void:
 	assert_eq(panel.get_section_headings(), ["Regeln"] as Array[String])
 
 
+func test_a_line_with_a_tooltip_gets_a_marker_that_explains_it() -> void:
+	var panel := _build_panel()
+	var data := DungeonInfoData.new()
+	var terms := InfoSection.create("Begriffe", InfoSection.Category.TERMS)
+	terms.add(InfoLine.create("AOE-Radius: Größe").with_tooltip("Betrifft: Feuerwelle"))
+	terms.add(InfoLine.create("Ohne Erklärung"))
+	data.add_section(terms)
+
+	panel.show_info(data)
+
+	var marker := panel.find_term_marker("AOE-Radius: Größe")
+	assert_not_null(marker)
+	assert_eq(marker.text, "i")
+	assert_eq(marker.tooltip_text, "Betrifft: Feuerwelle")
+	assert_null(panel.find_term_marker("Ohne Erklärung"))
+
+
+func test_the_panel_shows_only_the_chosen_pages() -> void:
+	var panel := add_child_autofree(PanelScene.instantiate()) as DungeonInfoPanel
+
+	panel.show_info(_data(), [InfoSection.Category.UPGRADES] as Array[InfoSection.Category])
+
+	assert_eq(panel.get_section_headings(), ["Normal"] as Array[String])
+
+
+func test_the_wide_window_spreads_the_sections_over_columns() -> void:
+	var panel := add_child_autofree(PanelScene.instantiate()) as DungeonInfoPanel
+	panel.is_wide = true
+	panel.column_count = 2
+
+	panel.show_info(_data())
+
+	assert_eq(panel.get_node("%Sections").get_child_count(), 2)
+	assert_eq(panel.get_section_headings().size(), 3)
+	for column in panel.get_node("%Sections").get_children():
+		assert_gt(column.get_child_count(), 0, "jede Spalte hat einen Abschnitt")
+
+
+func test_the_popup_has_a_navigation_with_a_button_per_page_and_shows_the_chosen_page() -> void:
+	var popup := add_child_autofree(PopupScene.instantiate()) as DungeonInfoPopup
+
+	popup.show_info(_data())
+
+	assert_eq(popup.get_navigation_labels(), ["Überblick", "Upgrades", "Affixe"] as Array[String])
+	assert_eq(popup.get_panel().get_section_headings(), ["Regeln"] as Array[String])
+	popup.select_category(InfoSection.Category.UPGRADES)
+	assert_eq(popup.get_panel().get_section_headings(), ["Normal"] as Array[String])
+
+
 func test_the_popup_shows_the_box_and_the_close_button_hides_it() -> void:
 	var popup := add_child_autofree(PopupScene.instantiate()) as DungeonInfoPopup
 
 	popup.show_info(_data())
 
 	assert_true(popup.visible)
-	assert_eq(popup.get_panel().get_section_headings().size(), 3)
 	assert_eq(popup.get_close_button().text, "Schließen")
 	assert_gte(popup.get_close_button().custom_minimum_size.y, 44.0)
 	popup.get_close_button().pressed.emit()

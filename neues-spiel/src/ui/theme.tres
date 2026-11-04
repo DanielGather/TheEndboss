@@ -406,6 +406,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ruleswin"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.0745098, 0.08235294, 0.105882354, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29803923, 0.6862745, 0.3137255, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_runxp"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -554,6 +570,11 @@ AccentLabel/font_sizes/font_size = 21
 AppTitleLabel/base_type = &"Label"
 AppTitleLabel/colors/font_color = Color(0.9098039, 0.9137255, 0.93333334, 1)
 AppTitleLabel/font_sizes/font_size = 38
+BannerLabel/base_type = &"Label"
+BannerLabel/colors/font_color = Color(0.9098039, 0.9137255, 0.93333334, 1)
+BannerLabel/colors/font_outline_color = Color(0.03137255, 0.03137255, 0.05, 1)
+BannerLabel/constants/outline_size = 10
+BannerLabel/font_sizes/font_size = 72
 Button/colors/font_color = Color(0.03137255, 0.07450981, 0.039215688, 1)
 Button/colors/font_disabled_color = Color(0.03137255, 0.07450981, 0.039215688, 0.7)
 Button/colors/font_focus_color = Color(0.03137255, 0.07450981, 0.039215688, 1)
@@ -645,6 +666,8 @@ RecipeEntryButton/styles/normal = SubResource("StyleBoxFlat_pvyr1")
 RecipeEntryButton/styles/pressed = SubResource("StyleBoxFlat_pbfpe")
 RecipeIconFrame/base_type = &"PanelContainer"
 RecipeIconFrame/styles/panel = SubResource("StyleBoxFlat_rvfwh")
+RulesWindowPanel/base_type = &"PopupPanel"
+RulesWindowPanel/styles/panel = SubResource("StyleBoxFlat_ruleswin")
 RunXpProgressBar/base_type = &"ProgressBar"
 RunXpProgressBar/styles/background = SubResource("StyleBoxFlat_y0aer")
 RunXpProgressBar/styles/fill = SubResource("StyleBoxFlat_runxp")

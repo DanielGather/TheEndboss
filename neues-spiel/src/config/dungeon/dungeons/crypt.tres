@@ -64,89 +64,28 @@ overridden_fields = PackedStringArray("hp.per_minute", "damage.per_minute", "mov
 [sub_resource type="Resource" id="e1_skel"]
 script = ExtResource("2_entry")
 enemy_id = "skeleton_melee"
-count = 15
-interval_ms = 200.0
+count = 100
+interval_ms = 100.0
 
 [sub_resource type="Resource" id="event_1"]
 script = ExtResource("1_wave")
-end_at_sec = 30.0
+start_at_sec = 210.0
+end_at_sec = 240.0
+label = "Skelett-Horde!"
 spawns = Array[ExtResource("2_entry")]([SubResource("e1_skel")])
 
 [sub_resource type="Resource" id="e2_skel"]
 script = ExtResource("2_entry")
 enemy_id = "skeleton_melee"
-count = 60
-interval_ms = 150.0
-
-[sub_resource type="Resource" id="event_2"]
-script = ExtResource("1_wave")
-start_at_sec = 60.0
-end_at_sec = 90.0
-label = "Skelett-Schwarm"
-spawns = Array[ExtResource("2_entry")]([SubResource("e2_skel")])
-
-[sub_resource type="Resource" id="e3_skel"]
-script = ExtResource("2_entry")
-enemy_id = "skeleton_melee"
 count = 100
 interval_ms = 100.0
 
-[sub_resource type="Resource" id="event_3"]
+[sub_resource type="Resource" id="event_2"]
 script = ExtResource("1_wave")
-start_at_sec = 120.0
-end_at_sec = 150.0
-label = "Horde!"
-spawns = Array[ExtResource("2_entry")]([SubResource("e3_skel")])
-
-[sub_resource type="Resource" id="e4_mage"]
-script = ExtResource("2_entry")
-enemy_id = "cultist_mage"
-count = 3
-interval_ms = 4000.0
-
-[sub_resource type="Resource" id="event_4"]
-script = ExtResource("1_wave")
-start_at_sec = 180.0
-end_at_sec = 210.0
-label = "Die Kultisten kommen"
-spawns = Array[ExtResource("2_entry")]([SubResource("e4_mage")])
-
-[sub_resource type="Resource" id="e5_archer"]
-script = ExtResource("2_entry")
-enemy_id = "goblin_ranged"
-count = 8
-interval_ms = 1500.0
-
-[sub_resource type="Resource" id="e5_skel"]
-script = ExtResource("2_entry")
-enemy_id = "skeleton_melee"
-count = 60
-interval_ms = 300.0
-
-[sub_resource type="Resource" id="event_5"]
-script = ExtResource("1_wave")
-start_at_sec = 240.0
-end_at_sec = 270.0
-spawns = Array[ExtResource("2_entry")]([SubResource("e5_archer"), SubResource("e5_skel")])
-
-[sub_resource type="Resource" id="e6_skel"]
-script = ExtResource("2_entry")
-enemy_id = "skeleton_melee"
-count = 200
-interval_ms = 100.0
-
-[sub_resource type="Resource" id="e6_mage"]
-script = ExtResource("2_entry")
-enemy_id = "cultist_mage"
-count = 5
-interval_ms = 2000.0
-
-[sub_resource type="Resource" id="event_6"]
-script = ExtResource("1_wave")
-start_at_sec = 270.0
-end_at_sec = 300.0
-label = "Letzte Welle!"
-spawns = Array[ExtResource("2_entry")]([SubResource("e6_skel"), SubResource("e6_mage")])
+start_at_sec = 255.0
+end_at_sec = 285.0
+label = "Skelett-Horde!"
+spawns = Array[ExtResource("2_entry")]([SubResource("e2_skel")])
 
 [resource]
 script = ExtResource("3_dungeon")
@@ -156,6 +95,6 @@ description = "Skelette ohne Ende. Bleib in Bewegung."
 spawn_mode = 2
 end_condition = SubResource("end_timer")
 enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_skeleton"), SubResource("pool_archer"), SubResource("pool_mage")])
-scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2"), SubResource("event_3"), SubResource("event_4"), SubResource("event_5"), SubResource("event_6")])
+scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2")])
 modifiers = PackedStringArray()
 scaling = SubResource("crypt_scaling")

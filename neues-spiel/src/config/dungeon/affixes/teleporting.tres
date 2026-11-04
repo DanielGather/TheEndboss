@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="AffixDef" format=3]
+[gd_resource type="Resource" script_class="AffixDef" format=3 uid="uid://bsbjo1edxbnrl"]
 
-[ext_resource type="Script" path="res://src/config/dungeon/affixes/affix_def.gd" id="1_def"]
-[ext_resource type="Script" path="res://src/config/dungeon/affixes/teleport_effect.gd" id="2_effect"]
+[ext_resource type="Script" uid="uid://n35d2o6urjsp" path="res://src/config/dungeon/affixes/affix_def.gd" id="1_def"]
+[ext_resource type="Script" uid="uid://dpvsgqyj1cvy3" path="res://src/config/dungeon/affixes/teleport_effect.gd" id="2_effect"]
 
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("2_effect")
+landing_distance_px = 150.0
 
 [resource]
 script = ExtResource("1_def")
 id = "teleporting"
 display_name = "Teleportierend"
-description = "Springt alle {sekunden} s an eine neue Stelle in deiner Nähe. Ein Kreis zeigt vorher, wo er landet."
 color = Color(0.75, 0.4, 1, 1)
+description = "Springt alle {sekunden} s an eine neue Stelle in deiner Nähe. Ein Kreis zeigt vorher, wo er landet."
+incompatible_with = null
 effect = SubResource("effect")

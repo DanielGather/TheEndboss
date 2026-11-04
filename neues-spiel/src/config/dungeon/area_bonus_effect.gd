@@ -9,7 +9,7 @@ extends AbilityUpgradeEffect
 ## Zuschlag in Prozent (größer als 0, höchstens 100), additiv über alle Stapel. Beispiel: 20.
 @export var percent: float = 0.0
 ## Welche Fähigkeiten profitieren: mindestens ein Tag muss passen. Beispiel: Fläche + Aura.
-@export_flags("Projektil:1", "Fläche:2", "Feuer:4", "Aura:8", "Bewegung:16")
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16")
 var affected_tags: int = AbilityTag.Tag.AREA | AbilityTag.Tag.AURA
 
 

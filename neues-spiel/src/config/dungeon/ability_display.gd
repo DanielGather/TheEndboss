@@ -8,6 +8,9 @@ extends Resource
 @export var display_name: String = ""
 ## Was die Fähigkeit tut, in einem oder zwei Sätzen (Infokasten).
 @export_multiline var description: String = ""
+## Womit man die Fähigkeit verbessert (Upgrades und Werte), kurz. Erscheint im Infokasten und
+## in den Dungeon-Regeln.
+@export_multiline var upgrade_hint: String = ""
 ## Farbe des Symbols und des Namens im Infokasten.
 @export var color: Color = Color.WHITE
 
@@ -19,4 +22,6 @@ func validate() -> Array[String]:
 		problems.append("display_name fehlt.")
 	if description.strip_edges().is_empty():
 		problems.append("description fehlt.")
+	if upgrade_hint.strip_edges().is_empty():
+		problems.append("upgrade_hint fehlt.")
 	return problems

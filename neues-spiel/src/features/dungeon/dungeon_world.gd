@@ -397,9 +397,11 @@ func _refresh_stats() -> void:
 		GameState.get_final_stats(), GameState.game_content, _dungeon, _tier
 	)
 	_modifiers.apply_to_player(final_stats)
-	_move_speed = final_stats.move_speed.total
 	_run_bonuses = AbilityEffectTally.from_effects(
 		_run.get_leveling().get_upgrades().get_chosen_effects()
+	)
+	_move_speed = (
+		final_stats.move_speed.total * (1.0 + _run_bonuses.move_speed_bonus_percent / 100.0)
 	)
 	_hp_regen = final_stats.hp_regen.total + _run_bonuses.hp_regen_bonus
 	_ability_character_stats = AbilityCharacterStats.from_final_stats(
@@ -814,7 +816,7 @@ func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
 	if _dev_only_legendary:
 		options = options.filter(
 			func(option: AbilityUpgradeOption) -> bool:
-				return option.rarity >= UpgradeRarity.Rarity.LEGENDARY
+				return UpgradeRarity.is_special(option.rarity)
 		)
 	var leveling := _run.get_leveling()
 	leveling.get_upgrades().player_level = leveling.get_offered_level()

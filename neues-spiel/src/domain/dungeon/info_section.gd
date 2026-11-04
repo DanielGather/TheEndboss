@@ -1,22 +1,46 @@
 class_name InfoSection
 extends RefCounted
-## Ein Abschnitt der Dungeon-Info-Box: Überschrift und Zeilen. Ein einklappbarer Abschnitt
-## (`is_collapsible`) startet eingeklappt (die Liste der möglichen Upgrades). Nach dem Bauen nie
-## verändert.
+## Ein Abschnitt der Dungeon-Info-Box: Überschrift, Zeilen und die Seite (`Category`), auf der er
+## im Regeln-Fenster steht. Nach dem Bauen nie verändert.
+
+## Die Seiten des Regeln-Fensters (Reihenfolge der linken Leiste). Ein neuer Inhalt wird hier
+## einsortiert, damit der Spieler ihn nachlesen kann; die Beschriftungen stehen in
+## `DungeonInfoUiConfig.category_labels` in derselben Reihenfolge.
+enum Category {
+	OVERVIEW,
+	ABILITIES,
+	UPGRADES,
+	TERMS,
+	ENEMIES,
+	ELITES,
+	AFFIXES,
+	DROPS,
+}
 
 ## Die Überschrift.
 var heading: String
+## Die Seite im Regeln-Fenster.
+var category: Category
 ## Die Zeilen von oben nach unten.
 var lines: Array[InfoLine] = []
-## Lässt sich der Abschnitt einklappen? Dann startet er eingeklappt.
-var is_collapsible: bool = false
+## Die Farbe der Überschrift (zum Beispiel die Seltenheit); `has_heading_color` sagt, ob es eine
+## gibt, sonst gilt die Farbe des Themes.
+var heading_color: Color = Color.WHITE
+var has_heading_color: bool = false
 
 
-static func create(section_heading: String, collapsible: bool = false) -> InfoSection:
+static func create(section_heading: String, section_category: Category) -> InfoSection:
 	var section := InfoSection.new()
 	section.heading = section_heading
-	section.is_collapsible = collapsible
+	section.category = section_category
 	return section
+
+
+## Färbt die Überschrift; gibt den Abschnitt zurück.
+func with_heading_color(color: Color) -> InfoSection:
+	heading_color = color
+	has_heading_color = true
+	return self
 
 
 func add(line: InfoLine) -> void:

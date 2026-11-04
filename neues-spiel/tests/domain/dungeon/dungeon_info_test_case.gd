@@ -34,6 +34,15 @@ func _texts_of(data: DungeonInfoData, heading: String) -> Array[String]:
 	return texts
 
 
+## Die Zeilentexte aller Abschnitte einer Seite.
+func _texts_in(data: DungeonInfoData, category: InfoSection.Category) -> Array[String]:
+	var texts: Array[String] = []
+	for section in data.get_sections([category] as Array[InfoSection.Category]):
+		for line in section.lines:
+			texts.append(line.text)
+	return texts
+
+
 func _any_contains(texts: Array[String], fragment: String) -> bool:
 	for text in texts:
 		if text.contains(fragment):

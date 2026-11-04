@@ -190,7 +190,7 @@ func test_without_anything_to_offer_the_list_is_empty() -> void:
 # Die echten Inhalte
 
 
-func test_the_real_pool_offers_three_different_cards_on_level_one() -> void:
+func test_the_real_pool_offers_four_different_cards_on_level_one() -> void:
 	var content := load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent
 	var options := content.abilities.upgrades
 	var state := RunUpgradeState.new()
@@ -200,4 +200,4 @@ func test_the_real_pool_offers_three_different_cards_on_level_one() -> void:
 		state, options, content.upgrade_pool, UpgradeRollFixture.seeded(3)
 	)
 
-	assert_eq(cards.size(), 3)
+	assert_eq(cards.size(), 4)

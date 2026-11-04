@@ -201,7 +201,7 @@ func test_the_real_explosive_affix_is_valid_and_has_the_values_of_the_prd() -> v
 	assert_eq(affix.validate(), [] as Array[String])
 	var effect := affix.effect as DeathExplosionEffect
 	assert_eq(effect.telegraph_ms, 600.0)
-	assert_eq(effect.radius_px, 90.0)
-	assert_eq(effect.damage, 15.0)
+	assert_eq(effect.radius_px, 270.0)
+	assert_eq(effect.damage, 30.0)
 	assert_true(effect.scales_with_damage)
 	assert_eq(affix.allowed_archetypes, 0, "alle Arten")

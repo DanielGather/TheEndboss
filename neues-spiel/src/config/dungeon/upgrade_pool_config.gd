@@ -15,6 +15,8 @@ extends Resource
 @export var weight_common: float = 75.0
 ## Relatives Gewicht von Selten. Beispiel: 22.
 @export var weight_rare: float = 22.0
+## Relatives Gewicht von Episch. Beispiel: 7.
+@export var weight_epic: float = 7.0
 ## Relatives Gewicht von Legendär. Beispiel: 3.
 @export var weight_legendary: float = 3.0
 ## Legendäre Karten erst ab diesem Spieler-Level im Lauf (mindestens 1). Beispiel: 5.
@@ -42,6 +44,8 @@ extends Resource
 @export var color_common: Color = Color("c8c8c8")
 ## Rahmenfarbe Selten.
 @export var color_rare: Color = Color("6a8cff")
+## Rahmenfarbe Episch.
+@export var color_epic: Color = Color("b36bff")
 ## Rahmenfarbe Legendär.
 @export var color_legendary: Color = Color("ffc23d")
 ## Rahmenfarbe Verschmelzung.
@@ -58,6 +62,8 @@ func get_weight(rarity: UpgradeRarity.Rarity) -> float:
 			weight = weight_common
 		UpgradeRarity.Rarity.RARE:
 			weight = weight_rare
+		UpgradeRarity.Rarity.EPIC:
+			weight = weight_epic
 		UpgradeRarity.Rarity.LEGENDARY:
 			weight = weight_legendary
 	return weight
@@ -69,6 +75,8 @@ func get_color(rarity: UpgradeRarity.Rarity) -> Color:
 	match rarity:
 		UpgradeRarity.Rarity.RARE:
 			color = color_rare
+		UpgradeRarity.Rarity.EPIC:
+			color = color_epic
 		UpgradeRarity.Rarity.LEGENDARY:
 			color = color_legendary
 		UpgradeRarity.Rarity.FUSION:
@@ -84,11 +92,11 @@ func validate() -> Array[String]:
 		problems.append(
 			"choices_per_level_up muss von 1 bis 6 sein (ist %d)." % choices_per_level_up
 		)
-	for weight_name: String in ["weight_common", "weight_rare", "weight_legendary"]:
+	for weight_name: String in ["weight_common", "weight_rare", "weight_epic", "weight_legendary"]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(weight_name, get(weight_name))
 		)
-	if weight_common + weight_rare + weight_legendary <= 0.0:
+	if weight_common + weight_rare + weight_epic + weight_legendary <= 0.0:
 		problems.append("Mindestens ein Gewicht muss größer als 0 sein.")
 	if legendary_min_player_level < 1:
 		problems.append(

@@ -12,6 +12,7 @@ var _config: AbilityListUiConfig = null
 
 @onready var _name_label: Label = %NameLabel
 @onready var _description_label: Label = %DescriptionLabel
+@onready var _hint_label: Label = %HintLabel
 @onready var _lines: VBoxContainer = %Lines
 
 
@@ -42,6 +43,7 @@ func _refresh() -> void:
 	_name_label.text = display.display_name
 	_name_label.add_theme_color_override(&"font_color", display.color)
 	_description_label.text = display.description
+	_hint_label.text = _config.format_upgrade_hint(display)
 	for old_line in _lines.get_children():
 		_lines.remove_child(old_line)
 		old_line.queue_free()

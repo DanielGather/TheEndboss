@@ -26,17 +26,23 @@ static func build(
 	data.add_section(_build_rules(content, dungeon, tier, texts))
 	data.add_section(_build_stats(full_stats, dungeon_stats, content.stat_weights, texts))
 	data.add_section(_build_healing(content, enemies, ability_list_ui, texts))
-	data.add_section(_build_enemies(enemies, texts))
+	for ability_section in _build_abilities(ability_list_ui, texts):
+		data.add_section(ability_section)
+	for upgrade_section in _build_upgrades(content, texts):
+		data.add_section(upgrade_section)
+	data.add_section(_build_terms(ability_list_ui, texts))
+	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts):
+		data.add_section(enemy_section)
 	data.add_section(_build_elites(content, dungeon, tier, texts))
+	data.add_section(_build_affixes(content, tier, texts))
 	data.add_section(_build_drops(game_content, enemies, texts))
-	data.add_section(_build_upgrades(content, texts))
 	return data
 
 
 static func _build_rules(
 	content: DungeonContent, dungeon: DungeonDef, tier: int, texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var section := InfoSection.create(texts.rules_heading)
+	var section := InfoSection.create(texts.rules_heading, InfoSection.Category.OVERVIEW)
 	section.add(InfoLine.create(dungeon.end_condition.describe(texts)))
 	for modifier in content.find_modifiers(dungeon.get_modifier_ids(tier)):
 		section.add(
@@ -56,7 +62,7 @@ static func _build_stats(
 	weights: DungeonStatWeights,
 	texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var section := InfoSection.create(texts.stats_heading)
+	var section := InfoSection.create(texts.stats_heading, InfoSection.Category.OVERVIEW)
 	for definition in Stats.get_definitions():
 		var full := full_stats.get_breakdown(definition.key).total
 		var in_dungeon := dungeon_stats.get_breakdown(definition.key).total
@@ -89,7 +95,7 @@ static func _build_healing(
 	ability_list_ui: AbilityListUiConfig,
 	texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var section := InfoSection.create(texts.healing_heading)
+	var section := InfoSection.create(texts.healing_heading, InfoSection.Category.OVERVIEW)
 	var rules := content.lifesteal_rules
 	if not rules.enabled:
 		section.add(InfoLine.create(texts.lifesteal_off_text, InfoLine.Tone.WORSE))
@@ -138,22 +144,81 @@ static func _find_partial_lifesteal_names(
 	return names
 
 
-static func _build_enemies(enemies: Array[EnemyInfo], texts: DungeonInfoUiConfig) -> InfoSection:
-	var section := InfoSection.create(texts.enemies_heading)
+## Eine Karte je Gegner: wann er kommt, Leben, Schaden, Tempo, EXP und sein besonderer Effekt. Die
+## Werte sind die dieses Dungeons und dieser Stufe (Basiswerte der Ebenen), ohne die Skalierung
+## über die Zeit.
+static func _build_enemies(
+	content: DungeonContent,
+	dungeon: DungeonDef,
+	tier: int,
+	enemies: Array[EnemyInfo],
+	texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var sections: Array[InfoSection] = []
+	var resolver := content.create_resolver()
 	for enemy_info in enemies:
-		var timing := ""
-		if enemy_info.available_from_sec > 0.0:
-			timing = texts.enemy_timing_format.format(
-				{"minute": UpgradeStrengthTexts.format_number(enemy_info.available_from_sec / 60.0)}
-			)
-		var text := texts.enemy_line_format.format(
-			{"name": enemy_info.enemy.display_name, "timing": timing}
+		var enemy := resolver.resolve(dungeon, enemy_info.enemy, tier).enemy_def
+		var section := InfoSection.create(enemy.display_name, InfoSection.Category.ENEMIES)
+		section.add(InfoLine.create(_describe_timing(enemy_info, texts)))
+		section.add(_stat_line(texts.enemy_hp_format, enemy.hp, texts.enemy_hp_color))
+		var damage_text := _describe_damage(enemy, texts)
+		if not damage_text.is_empty():
+			section.add(InfoLine.create(damage_text).with_swatch(texts.enemy_damage_color))
+		section.add(
+			_stat_line(texts.enemy_speed_format, enemy.move_speed_px, texts.enemy_speed_color)
 		)
-		var effect := _describe_effect(enemy_info.enemy)
+		section.add(_stat_line(texts.enemy_xp_format, enemy.xp_reward, texts.enemy_xp_color))
+		var effect := _describe_effect(enemy)
 		if not effect.is_empty():
-			text += texts.enemy_effect_format.format({"effect": effect})
-		section.add(InfoLine.create(text))
-	return section
+			section.add(
+				InfoLine.create(
+					texts.enemy_effect_format.format({"effect": effect}), InfoLine.Tone.WORSE
+				)
+			)
+		sections.append(section)
+	return sections
+
+
+static func _describe_timing(enemy_info: EnemyInfo, texts: DungeonInfoUiConfig) -> String:
+	if enemy_info.available_from_sec <= 0.0:
+		return texts.enemy_from_start_text
+	var minute := UpgradeStrengthTexts.format_number(enemy_info.available_from_sec / 60.0)
+	return texts.enemy_timing_format.format({"minute": minute})
+
+
+static func _stat_line(format: String, value: float, color: Color) -> InfoLine:
+	var text := format.format({"value": UpgradeStrengthTexts.format_number(value)})
+	return InfoLine.create(text).with_swatch(color)
+
+
+## Der Schaden eines Gegners mit der Pause zwischen zwei Angriffen (je nach Art).
+static func _describe_damage(enemy: EnemyDef, texts: DungeonInfoUiConfig) -> String:
+	var template := ""
+	var damage := 0.0
+	var cooldown_ms := 0.0
+	if enemy is MeleeEnemyDef:
+		template = texts.enemy_contact_damage_format
+		damage = (enemy as MeleeEnemyDef).contact_damage
+		cooldown_ms = (enemy as MeleeEnemyDef).contact_damage_cooldown_ms
+	elif enemy is RangedEnemyDef:
+		template = texts.enemy_arrow_damage_format
+		damage = (enemy as RangedEnemyDef).arrow_damage
+		cooldown_ms = (enemy as RangedEnemyDef).attack_cooldown_ms
+	elif enemy is MageEnemyDef:
+		template = texts.enemy_laser_damage_format
+		damage = (enemy as MageEnemyDef).laser_damage
+		cooldown_ms = (enemy as MageEnemyDef).laser_cooldown_ms
+	else:
+		return ""
+	return (
+		template
+		. format(
+			{
+				"damage": UpgradeStrengthTexts.format_number(damage),
+				"seconds": UpgradeStrengthTexts.format_number(cooldown_ms / 1000.0),
+			}
+		)
+	)
 
 
 ## Der besondere Effekt eines Gegners in einer Zeile (leer, wenn er keinen hat).
@@ -175,11 +240,34 @@ static func _collect_debuffs(enemies: Array[EnemyInfo]) -> Array[HealingReductio
 static func _build_elites(
 	content: DungeonContent, dungeon: DungeonDef, tier: int, texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var section := InfoSection.create(texts.elites_heading)
+	var section := InfoSection.create(texts.elites_heading, InfoSection.Category.ELITES)
 	var elite := content.create_resolver().resolve(dungeon, null, tier).elite
 	var chance := EliteRoll.get_chance(elite, tier, 0.0)
 	if chance <= 0.0:
 		return section
+	section.add(InfoLine.create(texts.elite_description_text))
+	var multipliers := elite.multipliers
+	(
+		section
+		. add(
+			(
+				InfoLine
+				. create(
+					(
+						texts
+						. elite_strength_format
+						. format(
+							{
+								"hp": UpgradeStrengthTexts.format_number(multipliers.hp),
+								"damage": UpgradeStrengthTexts.format_number(multipliers.damage),
+								"xp": UpgradeStrengthTexts.format_number(multipliers.xp_reward),
+							}
+						)
+					)
+				)
+			)
+		)
+	)
 	section.add(
 		InfoLine.create(
 			texts.elite_chance_format.format(
@@ -190,6 +278,14 @@ static func _build_elites(
 	var count_line := _describe_affix_count(elite, tier, texts)
 	if not count_line.is_empty():
 		section.add(InfoLine.create(count_line))
+	return section
+
+
+## Die Affixe, die auf dieser Stufe möglich sind, je mit Farbpunkt und Beschreibung.
+static func _build_affixes(
+	content: DungeonContent, tier: int, texts: DungeonInfoUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.affixes_heading, InfoSection.Category.AFFIXES)
 	for affix in content.affixes:
 		if affix.min_tier > tier:
 			continue
@@ -229,7 +325,7 @@ static func _describe_affix_count(
 static func _build_drops(
 	game_content: GameContent, enemies: Array[EnemyInfo], texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var section := InfoSection.create(texts.drops_heading)
+	var section := InfoSection.create(texts.drops_heading, InfoSection.Category.DROPS)
 	var display := game_content.dungeon.drop_display
 	for drop_entry in _collect_drops(enemies, display.merge_same_items):
 		var item := game_content.get_item(drop_entry.item_id)
@@ -302,23 +398,82 @@ static func _describe_source(
 	return texts.source_some_format.format({"enemies": ", ".join(drop_info.source_names)})
 
 
-## Alle Upgrades des Pools nach Seltenheit gruppiert, einklappbar (Ersatzkarten bleiben außen vor).
-static func _build_upgrades(content: DungeonContent, texts: DungeonInfoUiConfig) -> InfoSection:
-	var section := InfoSection.create(texts.upgrades_heading, true)
-	for rarity: UpgradeRarity.Rarity in UpgradeRarity.Rarity.values():
-		var names: Array[String] = []
+## Eine Karte je Fähigkeit: Beschreibung und der Hinweis, womit man sie verbessert.
+static func _build_abilities(
+	ability_list_ui: AbilityListUiConfig, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var sections: Array[InfoSection] = []
+	var displays: Array[AbilityDisplay] = [
+		ability_list_ui.fireball,
+		ability_list_ui.firewave,
+		ability_list_ui.flame_cloak,
+		ability_list_ui.meteor_shower,
+		ability_list_ui.firestorm,
+	]
+	for display in displays:
+		var section := InfoSection.create(display.display_name, InfoSection.Category.ABILITIES)
+		section.add(InfoLine.create(display.description))
+		section.add(InfoLine.create(texts.ability_hint_heading, InfoLine.Tone.BETTER))
+		for hint_item in display.upgrade_hint.split(" · "):
+			section.add(InfoLine.create(texts.ability_hint_item_format.format({"item": hint_item})))
+		sections.append(section)
+	return sections
+
+
+## Die Begriffe der Werte; ein "i" hinter jedem erklärt, was er bedeutet und was ihn erhöht.
+static func _build_terms(
+	ability_list_ui: AbilityListUiConfig, texts: DungeonInfoUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.terms_heading, InfoSection.Category.TERMS)
+	for term in ability_list_ui.terms:
+		var tooltip_text := (
+			texts
+			. term_tooltip_format
+			. format(
+				{
+					"explanation": term.explanation,
+					"affected": term.affected_abilities,
+					"boosted_by": term.boosted_by,
+				}
+			)
+		)
+		section.add(
+			(
+				InfoLine
+				. create(
+					texts.term_line_format.format(
+						{"term": term.term, "explanation": term.explanation}
+					)
+				)
+				. with_tooltip(tooltip_text)
+				. with_swatch(term.color)
+			)
+		)
+	return section
+
+
+## Alle Upgrades des Pools, ein Abschnitt je Seltenheit (Ersatzkarten bleiben außen vor).
+static func _build_upgrades(
+	content: DungeonContent, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var sections: Array[InfoSection] = []
+	for rarity in UpgradeRarity.DISPLAY_ORDER:
+		var rarity_color := content.upgrade_pool.get_color(rarity)
+		var section := InfoSection.create(
+			texts.get_upgrade_group_text(rarity), InfoSection.Category.UPGRADES
+		)
+		section.with_heading_color(rarity_color)
 		for option in content.abilities.upgrades:
 			if (
 				option.rarity == rarity
 				and not content.upgrade_pool.filler_upgrade_ids.has(option.id)
 			):
-				names.append(option.label)
-		if names.is_empty():
-			continue
-		section.add(InfoLine.create(texts.get_upgrade_group_text(rarity), InfoLine.Tone.SUBHEADING))
-		for upgrade_name in names:
-			section.add(InfoLine.create(upgrade_name))
-	return section
+				section.add(
+					InfoLine.create(option.label).with_swatch(rarity_color).with_color(rarity_color)
+				)
+				section.add(InfoLine.create(option.description))
+		sections.append(section)
+	return sections
 
 
 ## Die Gegner dieser Stufe mit der Zeit, ab der sie im Pool sind: Pool-Einträge (Director) und die

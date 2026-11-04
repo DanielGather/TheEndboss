@@ -6,7 +6,7 @@ extends Resource
 
 @export_group("Tags")
 ## Tags dieser Fähigkeit. Upgrades mit `required_tags` greifen, wenn mindestens ein Tag passt.
-@export_flags("Projektil:1", "Fläche:2", "Feuer:4", "Aura:8", "Bewegung:16") var tags: int = 0
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var tags: int = 0
 
 @export_group("Lebensraub")
 ## Wie stark Treffer dieser Fähigkeit Lebensraub auslösen, von 0 bis 1. Beispiel: 1 = voll,

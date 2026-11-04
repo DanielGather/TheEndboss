@@ -49,6 +49,9 @@ func show_option(
 	_rarity_label.text = ui_config.get_rarity_text(option.rarity)
 	_rarity_label.add_theme_color_override(&"font_color", rarity_color)
 	_stage_label.text = ui_config.get_stage_text(picks_taken)
+	# Karten ohne Wahl-Grenze (Schaden, AOE-Radius, Tempo in mehreren Seltenheiten) haben keine
+	# Stufe: Jede Seltenheit ist eine eigene Option.
+	_stage_label.visible = option.has_pick_limit()
 	var stack_effect := option.get_effect_for_stack(picks_taken + 1)
 	_kind = stack_effect.get_kind()
 	var kind_color := ui_config.get_kind_color(_kind)
@@ -62,7 +65,7 @@ func show_option(
 	_kind_badge.add_theme_stylebox_override(&"panel", _build_badge_style(kind_color))
 	_tint_frame(rarity_color)
 	custom_minimum_size.x = ui_config.level_up_card_min_width_px
-	var is_special := option.rarity >= UpgradeRarity.Rarity.LEGENDARY
+	var is_special := UpgradeRarity.is_special(option.rarity)
 	_shimmer.visible = is_special
 	if is_special:
 		_start_shimmer(ui_config, rarity_color)

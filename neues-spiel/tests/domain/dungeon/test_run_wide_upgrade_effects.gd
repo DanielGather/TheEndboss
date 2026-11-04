@@ -159,7 +159,7 @@ func test_the_new_effects_describe_their_strength_with_their_numbers() -> void:
 	var ember := RegenBonusEffect.new()
 	ember.amount_per_s = 0.2
 
-	assert_eq(_area(20.0).describe_strength(texts), "+20 % Fläche")
+	assert_eq(_area(20.0).describe_strength(texts), "+20 % AOE-Radius")
 	assert_eq(magnet.describe_strength(texts), "+30 % Aufsammelradius")
 	assert_eq(ember.describe_strength(texts), "+0,2 Leben/s")
 
@@ -187,3 +187,14 @@ func test_the_effect_of_each_stack_reaches_the_ability_stats() -> void:
 	var plain := FirewaveStats.compute(FirewaveConfig.new(), _stats, _effects([]))
 
 	assert_almost_eq(wave.damage_per_pulse, plain.damage_per_pulse * 1.4, TOLERANCE)
+
+
+func test_move_speed_bonuses_add_up_in_the_tally() -> void:
+	var first := MoveSpeedBonusEffect.new()
+	first.percent = 5.0
+	var second := MoveSpeedBonusEffect.new()
+	second.percent = 20.0
+
+	var tally := AbilityEffectTally.from_effects([first, second] as Array[AbilityUpgradeEffect])
+
+	assert_eq(tally.move_speed_bonus_percent, 25.0)
