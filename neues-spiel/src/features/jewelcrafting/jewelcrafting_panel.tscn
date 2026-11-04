@@ -33,7 +33,13 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RecipeList" parent="TitledPanel/LoadedContent/RecipeLayout" instance=ExtResource("6_list")]
+[node name="ListScroll" type="ScrollContainer" parent="TitledPanel/LoadedContent/RecipeLayout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+horizontal_scroll_mode = 0
+
+[node name="RecipeList" parent="TitledPanel/LoadedContent/RecipeLayout/ListScroll" instance=ExtResource("6_list")]
 unique_name_in_owner = true
 layout_mode = 2
 

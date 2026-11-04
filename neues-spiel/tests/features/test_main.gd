@@ -122,12 +122,14 @@ func test_leaving_the_character_screen_shows_the_side_column_again() -> void:
 	assert_true(_side_column(main).visible)
 
 
-func test_the_side_column_stays_for_every_panel_but_the_character_screen_and_the_dungeon() -> void:
+func test_the_side_column_stays_for_every_panel_that_does_not_need_the_width() -> void:
 	var main := build_main()
 
 	for button in nav_buttons(main):
 		button.pressed.emit()
-		var needs_width := button.text == "Charakter" or button.text == "Dungeon"
+		var needs_width := (
+			button.text == "Charakter" or button.text == "Dungeon" or button.text == "Juwelier"
+		)
 		assert_eq(_side_column(main).visible, not needs_width, button.text)
 
 

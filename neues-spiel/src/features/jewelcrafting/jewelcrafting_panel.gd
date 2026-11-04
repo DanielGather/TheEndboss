@@ -21,6 +21,7 @@ var _selected_recipe_id: String = ""
 @onready var _loaded_content: VBoxContainer = %LoadedContent
 @onready var _skill_badge: SkillBadge = %SkillBadge
 @onready var _recipe_layout: RecipeLayout = %RecipeLayout
+@onready var _list_scroll: ScrollContainer = %ListScroll
 @onready var _recipe_list: RecipeList = %RecipeList
 @onready var _detail: JewelcraftingRecipeDetail = %Detail
 
@@ -73,6 +74,7 @@ static func _get_name(recipe: RecipeDef, game_content: GameContent) -> String:
 func _ready() -> void:
 	_titled_panel.title = ui_config.panel_title
 	_not_loaded_label.text = ui_config.not_loaded
+	_list_scroll.custom_minimum_size.y = ui_config.list_height_px
 	_recipe_layout.empty_text = ui_config.nothing_selected
 	_recipe_layout.detail = _detail
 	_recipe_list.recipe_selected.connect(_on_recipe_selected)

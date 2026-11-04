@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.3 – 03.11.2026
+- Behoben: Das Juwelier-Fenster ragte bei manchen Rahmen (zum Beispiel Kupferner Keilrahmen, Schräge Doppelfassung) über den Bildschirm hinaus. Lange Rahmennamen brechen jetzt um, die Rezeptliste scrollt in einem eigenen Bereich, und die Seitenspalte ist im Juwelier-Fenster ausgeblendet, damit die Breite reicht
 - Neu: 18 neue Rahmen für den Juwelier: Kristall, Treppe, Blitz, Riegel, Säulenrahmen (Groß), Fassung, Schiene, Winkel, Achteck, Stiefel, Stab, T-Stück, Zickzack, Kreuz, Doppelfassung (Klein) sowie Dreifachfassung, Schräge Doppelfassung und Brust und Ring (Mehrfach). Jeder kostet 10 Kupferbarren, gibt 15 XP und hat dieselben Boni wie der Keilrahmen (+10 %, bei vollem Rahmen +20 %). Das Juwelier-Fenster zeigt die Rahmen nach Groß, Klein und Mehrfach sortiert
 - Geändert: Das Verbessern-Fenster zeigt die Werte des gewählten Items auch auf der höchsten Stufe (und bei Items ohne Stufen) unter „Aktuelle Werte“, nicht mehr nur die der nächsten Stufe
 - Neu: Rahmen im Inventar. Die Bonusfelder eines Rahmens sind leicht getönt (mit dünnem Rand, auch unter Items), am Rahmen steht der Füllstand („6 / 9“, bei vollem Rahmen „9 / 9 ✓“), und ein voller Rahmen leuchtet sanft. Beim Ziehen leuchten die Bonusfelder grün, auf denen ein Item komplett läge; beim Ziehen eines Rahmens siehst du seine Bonusfelder. Im Lager sind Rahmen gedämpft. Die Infokästen nennen die Boni und den Stand des Rahmens, Items im Rahmen zeigen „Kupferner Keilrahmen: +10 %“ und ihre Werte samt Bonus

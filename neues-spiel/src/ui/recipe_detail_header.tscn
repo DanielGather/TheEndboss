@@ -21,6 +21,7 @@ theme_type_variation = &"TightVBox"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DetailTitleLabel"
+autowrap_mode = 3
 
 [node name="MetaRow" type="HBoxContainer" parent="Texts"]
 layout_mode = 2

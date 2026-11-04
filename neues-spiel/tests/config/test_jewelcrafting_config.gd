@@ -178,3 +178,10 @@ func test_the_frame_def_defaults_to_the_large_group_without_order() -> void:
 
 	assert_eq(frame.catalog_group, FrameDef.CatalogGroup.LARGE)
 	assert_eq(frame.sort_order, 0)
+
+
+func test_the_list_height_must_be_positive() -> void:
+	var config := JewelcraftingUiConfig.new()
+	config.list_height_px = 0
+
+	assert_string_contains("\n".join(config.validate()), "list_height_px")

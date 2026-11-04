@@ -22,6 +22,11 @@ extends Resource
 ## (Groß, Klein, Mehrfach). Genau ein Eintrag je Gruppe.
 @export var catalog_group_titles: Array[String] = ["Groß", "Klein", "Mehrfach"]
 
+@export_group("Liste")
+## Höhe des Rezeptbereichs in Pixeln. Die Liste hat 19 Rezepte und scrollt in diesem Bereich, damit
+## das Fenster nicht höher als der Bildschirm wird und das Detail daneben sichtbar bleibt.
+@export var list_height_px: int = 640
+
 @export_group("Detail")
 ## Überschrift über der Formvorschau (angezeigt in Großbuchstaben).
 @export var shape_heading: String = "Form"
@@ -59,6 +64,8 @@ func get_group_title(group: FrameDef.CatalogGroup) -> String:
 ## die Platzhalter, die der Code einsetzt.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if list_height_px <= 0:
+		problems.append("list_height_px muss größer als 0 sein (ist %d)." % list_height_px)
 	var plain_texts: Dictionary[String, String] = {
 		"panel_title": panel_title,
 		"skill_name": skill_name,

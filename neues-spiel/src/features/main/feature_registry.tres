@@ -26,6 +26,7 @@ script = ExtResource("1_3eom8")
 feature = 2
 label = "Juwelier"
 panel_scene = ExtResource("9_jewel")
+shows_side_column = false
 
 [sub_resource type="Resource" id="Resource_hmtjk"]
 script = ExtResource("1_3eom8")

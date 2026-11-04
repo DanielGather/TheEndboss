@@ -96,8 +96,9 @@ func test_an_entry_shows_the_side_column_by_default() -> void:
 	assert_true(FeatureEntry.new().shows_side_column)
 
 
-func test_only_the_character_screen_and_the_dungeon_hide_the_side_column() -> void:
-	# Raster, Lager und Verbessern-Fenster stehen dort in einer Zeile und brauchen die Breite.
+func test_only_wide_screens_hide_the_side_column() -> void:
+	# Raster, Lager und Verbessern-Fenster (Charakter, Dungeon) und die Rezeptliste mit Detail des
+	# Juwelier (801 Pixel, neben Navigation und Seitenspalte blieben nur 546) brauchen die Breite.
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
@@ -107,6 +108,7 @@ func test_only_the_character_screen_and_the_dungeon_hide_the_side_column() -> vo
 		var expected_to_show := (
 			entry.feature != FeatureFlags.Feature.CHARACTER
 			and entry.feature != FeatureFlags.Feature.DUNGEON
+			and entry.feature != FeatureFlags.Feature.JEWELCRAFTING
 		)
 		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
 
