@@ -6,18 +6,22 @@
 theme_type_variation = &"WideGapHBox"
 script = ExtResource("1_script")
 
-[node name="NameLabel" type="Label" parent="."]
+[node name="Texts" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="Texts"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_type_variation = &"SlotLabel"
 
-[node name="RecordLabel" type="Label" parent="."]
+[node name="RecordLabel" type="Label" parent="Texts"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
 
 [node name="FightButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
