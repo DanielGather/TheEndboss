@@ -20,6 +20,9 @@ Die Projekt-Skills liegen in `.claude/skills/` (`ui-ux-pro-max`, `godot-ui-conta
 - Godot 4.7.2 (`winget install GodotEngine.GodotEngine`), im PATH als `godot` oder über `GODOT_BIN`.
 - Python 3 und `pip install gdtoolkit` (liefert `gdformat` und `gdlint`).
 - Beim ersten Mal das Projekt importieren: `godot --headless --path . --import`, danach `powershell -File tools/check.ps1`.
+- Zwei Dateien liegen im Google Drive des Nutzers und gehören nicht ins Repository: seine globale `CLAUDE.md` und sein Memory-Verzeichnis (`memory/`). Fehlen sie auf dem Rechner, sage dem Nutzer zu Beginn, wohin er sie legen soll:
+  - Globale `CLAUDE.md` nach `%USERPROFILE%\.claude\CLAUDE.md` (bei vorhandener Datei zusammenführen, nicht überschreiben).
+  - Der Inhalt von `memory/` (`MEMORY.md` und die Einzeldateien) nach `%USERPROFILE%\.claude\projects\<Wurzel des Git-Repositories, `:` und `\` durch `-` ersetzt>\memory\`, z. B. `C--Programmieren-Privat-TheEndboss` für den Klon in `C:\Programmieren\Privat\TheEndboss`. Liegt der Klon woanders, heißt der Ordner entsprechend anders.
 - Das Referenzprojekt `C:\Programmieren\Privat\TheIdle` wird nur zum Nachschlagen gebraucht; es ist nicht Teil dieses Repositories.
 
 ## Ordnerstruktur
