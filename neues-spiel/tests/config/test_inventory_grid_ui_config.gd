@@ -60,12 +60,12 @@ func test_the_real_config_has_the_tile_colors_of_the_reference_project() -> void
 	# draggedOpacity 0.3.
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.tile_background, Color("#2b3042"))
-	assert_eq(config.tile_border_color, Color("#4a5170"))
-	assert_eq(config.hover_background, Color("#3a4263"))
-	assert_eq(config.hover_border_color, Color("#8a94c4"))
+	assert_eq(config.tile_background, Color("#1e2638"))
+	assert_eq(config.tile_border_color, Color("#3a4660"))
+	assert_eq(config.hover_background, Color("#2a3550"))
+	assert_eq(config.hover_border_color, Color("#7b8fc0"))
 	assert_eq(config.selected_border_color, Color("#ffd54f"))
-	assert_eq(config.active_grid_border_color, Color("#4caf50"))
+	assert_eq(config.active_grid_border_color, Color("#34d399"))
 	assert_almost_eq(config.dragged_opacity, 0.3, 0.0001)
 
 
@@ -127,8 +127,8 @@ func test_the_real_config_has_the_grid_frame_of_the_reference_project() -> void:
 
 	assert_eq(config.grid_border_width_px, 2)
 	assert_eq(config.grid_line_width_px, 1)
-	assert_eq(config.grid_line_color, Color("#2c303c"))
-	assert_eq(config.grid_border_color, Color("#2c303c"))
+	assert_eq(config.grid_line_color, Color("#262e3f"))
+	assert_eq(config.grid_border_color, Color("#262e3f"))
 
 
 func test_the_real_config_has_the_tooltip_text_of_the_reference_project() -> void:

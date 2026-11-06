@@ -27,24 +27,24 @@ extends Resource
 ## Dicke der Rasterlinien zwischen den Zellen in Pixeln.
 @export var grid_line_width_px: int = 1
 ## Farbe der Rasterlinien (`--panel-border`).
-@export var grid_line_color: Color = Color("#2c303c")
+@export var grid_line_color: Color = Color("#262e3f")
 ## Farbe des Rahmens um das Lager (`--panel-border`).
-@export var grid_border_color: Color = Color("#2c303c")
+@export var grid_border_color: Color = Color("#262e3f")
 ## Farbe des Rahmens um das aktive Raster: dessen Items zählen für die Werte
 ## (`activeGridBorderColor`).
-@export var active_grid_border_color: Color = Color("#4caf50")
+@export var active_grid_border_color: Color = Color("#34d399")
 
 @export_group("Zellfarben")
 ## Hintergrund einer Zelle, die zu einem Item gehört (`background`).
-@export var tile_background: Color = Color("#2b3042")
+@export var tile_background: Color = Color("#1e2638")
 ## Rahmen einer Item-Zelle (`borderColor`).
-@export var tile_border_color: Color = Color("#4a5170")
+@export var tile_border_color: Color = Color("#3a4660")
 ## Dicke dieses Rahmens in Pixeln (`border: 1px`); er liegt innerhalb der Zelle. 0 = kein Rahmen.
 @export var tile_border_width_px: int = 1
 ## Hintergrund aller Zellen des Items unter dem Mauszeiger (`hoverBackground`).
-@export var hover_background: Color = Color("#3a4263")
+@export var hover_background: Color = Color("#2a3550")
 ## Rahmen aller Zellen des Items unter dem Mauszeiger (`hoverBorderColor`).
-@export var hover_border_color: Color = Color("#8a94c4")
+@export var hover_border_color: Color = Color("#7b8fc0")
 ## Rahmen aller Zellen des per Rechtsklick gewählten Items (`selectedBorderColor`).
 @export var selected_border_color: Color = Color("#ffd54f")
 ## Deckkraft (0 bis 1) des gezogenen Items an seinem alten Platz: Es bleibt blass stehen

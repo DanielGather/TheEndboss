@@ -1,6 +1,11 @@
 # Patchnotes
 
+## 0.1.4 – 06.11.2026
+- Behoben: Die Boss-Seite ragte über den Bildschirm hinaus. In der Boss-Auswahl stehen Name und Versuche/Siege jetzt übereinander, daneben der Knopf „Kampf beginnen“, und die Loot-Spalte ist schmaler (die langen Debug-Knöpfe darunter brechen um), damit die Seite in den Bildschirm passt
+- Geändert: Die komplette Oberfläche ist neu gestaltet, ohne dass sich Funktionen ändern. Tieferer, ruhigerer Hintergrund, weich abgesetzte Panels und Kacheln mit feinen Rändern und größeren Rundungen, ein frisches Smaragdgrün als Akzentfarbe, Knöpfe mit klaren Zuständen (Hover, gedrückt, deaktiviert) und ein sichtbarer Fokusring für die Tastaturbedienung. Die Navigation links ist zurückhaltend, der aktive Eintrag ist getönt und hat einen Akzentrand. Tooltips, Dialoge und das Regeln-Fenster haben Schatten, die Raster im Inventar passen farblich dazu
+
 ## 0.1.3 – 03.11.2026
+- Behoben: Die Profil-Ansicht ragte über den Bildschirm hinaus. Die Beschriftungen der Account-Stats brechen jetzt um, damit Profil und Seitenspalte nebeneinander passen
 - Behoben: Das Juwelier-Fenster ragte bei manchen Rahmen (zum Beispiel Kupferner Keilrahmen, Schräge Doppelfassung) über den Bildschirm hinaus. Lange Rahmennamen brechen jetzt um, die Rezeptliste scrollt in einem eigenen Bereich, und die Seitenspalte ist im Juwelier-Fenster ausgeblendet, damit die Breite reicht
 - Neu: 18 neue Rahmen für den Juwelier: Kristall, Treppe, Blitz, Riegel, Säulenrahmen (Groß), Fassung, Schiene, Winkel, Achteck, Stiefel, Stab, T-Stück, Zickzack, Kreuz, Doppelfassung (Klein) sowie Dreifachfassung, Schräge Doppelfassung und Brust und Ring (Mehrfach). Jeder kostet 10 Kupferbarren, gibt 15 XP und hat dieselben Boni wie der Keilrahmen (+10 %, bei vollem Rahmen +20 %). Das Juwelier-Fenster zeigt die Rahmen nach Groß, Klein und Mehrfach sortiert
 - Geändert: Das Verbessern-Fenster zeigt die Werte des gewählten Items auch auf der höchsten Stufe (und bei Items ohne Stufen) unter „Aktuelle Werte“, nicht mehr nur die der nächsten Stufe

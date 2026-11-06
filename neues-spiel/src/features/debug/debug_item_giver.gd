@@ -56,7 +56,7 @@ func _add_button(item: StackableItemDef) -> void:
 	give_button.text = "+%d %s" % [config.quantity_per_click, item.display_name]
 	give_button.theme_type_variation = &"SecondaryButton"
 	give_button.pressed.connect(_on_give_pressed.bind(item))
-	_button_grid.add_child(give_button)
+	_add_to_grid(give_button)
 
 
 func _add_frame_button(frame_item: GridEquipmentItemDef) -> void:
@@ -70,7 +70,7 @@ func _add_frame_button(frame_item: GridEquipmentItemDef) -> void:
 	)
 	give_button.theme_type_variation = &"SecondaryButton"
 	give_button.pressed.connect(_on_give_frame_pressed.bind(frame_item))
-	_button_grid.add_child(give_button)
+	_add_to_grid(give_button)
 
 
 func _add_check_frames_button() -> void:
@@ -78,7 +78,15 @@ func _add_check_frames_button() -> void:
 	check_button.text = "Alle Rahmen prüfen"
 	check_button.theme_type_variation = &"SecondaryButton"
 	check_button.pressed.connect(_on_check_frames_pressed)
-	_button_grid.add_child(check_button)
+	_add_to_grid(check_button)
+
+
+## Lange Knopftexte brechen um, statt die Spalte zu verbreitern (sonst ragt das Hauptfenster über
+## den Bildschirm hinaus); die Spalten teilen sich die Breite.
+func _add_to_grid(grid_button: Button) -> void:
+	grid_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	grid_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button_grid.add_child(grid_button)
 
 
 ## Schreibt je Rahmen eine Zeile in die Konsole und meldet die Zahl der Rahmen, die nicht ins aktive

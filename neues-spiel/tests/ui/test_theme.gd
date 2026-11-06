@@ -76,9 +76,10 @@ func test_the_variations_the_game_relies_on_are_defined() -> void:
 		assert_ne(theme.get_type_variation_base(variation_name), &"", String(variation_name))
 
 
-func test_the_tooltip_has_the_frame_of_the_reference_project() -> void:
-	# GRID_TOOLTIP_UI: background #14161c, borderColor #4a5170 (Godot setzt den Tooltip in ein
-	# Popup mit der Theme-Variante `TooltipPanel`, der Inhalt aus `_make_custom_tooltip` liegt darin).
+func test_the_tooltip_has_the_frame_of_the_ui_redesign() -> void:
+	# Bewusste Abweichung von GRID_TOOLTIP_UI (#14161c, #4a5170, Radius 6): UI-Überarbeitung, siehe
+	# docs/migration/NOTES.md. Godot setzt den Tooltip in ein Popup mit der Theme-Variante
+	# `TooltipPanel`, der Inhalt aus `_make_custom_tooltip` liegt darin.
 	var theme := load(THEME_PATH) as Theme
 
 	assert_eq(theme.get_type_variation_base(&"TooltipPanel"), &"PopupPanel")
@@ -86,7 +87,7 @@ func test_the_tooltip_has_the_frame_of_the_reference_project() -> void:
 	assert_not_null(panel_style, "TooltipPanel hat keinen Panel-Rahmen")
 	if panel_style == null:
 		return
-	assert_eq(panel_style.bg_color, Color("#14161c"))
-	assert_eq(panel_style.border_color, Color("#4a5170"))
+	assert_eq(panel_style.bg_color, Color("#0e131c", 0.98))
+	assert_eq(panel_style.border_color, Color("#364158"))
 	assert_eq(panel_style.border_width_left, 1)
-	assert_eq(panel_style.corner_radius_top_left, 6)
+	assert_eq(panel_style.corner_radius_top_left, 10)

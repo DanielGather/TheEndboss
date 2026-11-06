@@ -753,3 +753,10 @@ Das bestehende Optionssystem wurde erweitert, es gibt kein zweites.
 - **Keine Beschreibung:** `ItemDef` hat kein Beschreibungsfeld, die Rezeptkarte zeigt Bonusfelder und Boni. Das Icon ist weiter der gemeinsame Platzhalter `equip-frame`; die Formvorschau der Rezeptkarte ersetzt ein eigenes Icon.
 - **Juwelier-Fenster:** Die Rezepte stehen nach Gruppe, `sort_order`, Level und Name (`JewelcraftingPanel.sort_recipes_by_catalog`) mit Zwischenüberschriften. `RecipeList.show_recipes` hat dafür den optionalen Parameter `section_titles`; Schmelze und Schmiede übergeben keinen und sind unverändert.
 - **Dev:** Der Debug-Geber legt die Rahmen nach Katalog sortiert an („[Groß] Kupferner Keilrahmen ins Lager“); „Alle Rahmen prüfen“ schreibt je Rahmen eine Zeile in die Konsole (`FrameCatalogCheck.build_report`: Rahmen-/Bonusfelder, passt in 8 x 6).
+
+## UI-Überarbeitung (Theme)
+
+- **Neues Erscheinungsbild** in `src/ui/theme.tres`, keine Funktionsänderung: tieferer Hintergrund (#0b0e14), Flächen in drei Stufen (#111620 / #181e2b / #212939), feine Ränder (#262e3f), größere Radien (10 Knöpfe, 14 Panels), Akzent Smaragd (#34d399) statt dem alten Grün.
+- **Knöpfe:** Primärknopf mit sanftem Leuchten bei Hover, Sekundärknopf als Fläche mit Rand, Navigation ruhig (aktiver Eintrag getönt mit Akzentrand statt vollem Grün), Listen-Knöpfe (Rezept, Statuszeile, Upgrade-Karte) mit Fläche und Akzent bei Auswahl. Der Fokus ist ein 2 px Akzentring (vorher helles Grau), damit die Tastaturbedienung sichtbar bleibt.
+- **Tooltip** weicht bewusst vom Referenzprojekt ab (GRID_TOOLTIP_UI: #14161c, #4a5170, Radius 6): #0e131c, Rand #364158, Radius 10, Schatten. Der Test in `tests/ui/test_theme.gd` hält den neuen Rahmen fest.
+- **Raster-Farben** (`InventoryGridUiConfig`) an die neue Palette angeglichen: Linien/Rahmen #262e3f, aktives Raster #34d399, Item-Zellen #1e2638 / #3a4660, Hover #2a3550 / #7b8fc0 (Referenz: #2c303c, #4caf50, #2b3042, #4a5170, #3a4263, #8a94c4). Gewähltes Item (#ffd54f) und Upgrade-Marke bleiben.
