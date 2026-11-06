@@ -13,6 +13,15 @@ TheEndboss ist die Godot-Neuimplementierung des TypeScript-Spiels TheIdle (Refer
 - Godot-Binary: `godot` im PATH, alternativ Umgebungsvariable `GODOT_BIN`. Parst gdformat/gdlint eine neue Godot-Syntax nicht, wird das Skript nicht verbogen, sondern in `docs/migration/NOTES.md` vermerkt.
 - Eingecheckt werden `.uid`- und `.import`-Dateien, nicht `.godot/`.
 
+## Einrichtung auf einem neuen Rechner
+
+Die Projekt-Skills liegen in `.claude/skills/` (`ui-ux-pro-max`, `godot-ui-containers`, `godot-ui-theming`) und laden sich beim Öffnen des Projekts von selbst. Installiert werden müssen nur die Werkzeuge:
+
+- Godot 4.7.2 (`winget install GodotEngine.GodotEngine`), im PATH als `godot` oder über `GODOT_BIN`.
+- Python 3 und `pip install gdtoolkit` (liefert `gdformat` und `gdlint`).
+- Beim ersten Mal das Projekt importieren: `godot --headless --path . --import`, danach `powershell -File tools/check.ps1`.
+- Das Referenzprojekt `C:\Programmieren\Privat\TheIdle` wird nur zum Nachschlagen gebraucht; es ist nicht Teil dieses Repositories.
+
 ## Ordnerstruktur
 
     src/domain/      reine Spielregeln, kein Node (Stats, Leveling, Raster, Handwerk, Beute, Save-Daten)

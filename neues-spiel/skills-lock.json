@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "godot-ui-containers": {
+      "source": "thedivergentai/gd-agentic-skills",
+      "sourceType": "github",
+      "skillPath": "skills/godot-ui-containers/SKILL.md",
+      "computedHash": "e5bb74c23763a2b3a956e57cfc5659766ec4247c4f966bbfd7cde4c60a62d0e1"
+    },
+    "godot-ui-theming": {
+      "source": "thedivergentai/gd-agentic-skills",
+      "sourceType": "github",
+      "skillPath": "skills/godot-ui-theming/SKILL.md",
+      "computedHash": "7ff7d41a1ec2e791cae7d173e4d6ebc00cc2d135f28a3f49b26a17784279b4ff"
+    }
+  }
+}
