@@ -4,8 +4,9 @@ extends RefCounted
 ## gibt keine Produktionszeit. Zwei reine Schritte, kein I/O, keine Zeit:
 ##   1. `plan_jewelcrafting_craft`  - ENTSCHEIDUNG: darf dieses Rezept jetzt hergestellt werden?
 ##      (Rezept bekannt, Level, Material, Platz im Lager)
-##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen ins Lager legen, XP
-##      gutschreiben - nur mit einem gültigen Plan aufrufbar.
+##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen oder Schmuck ins Lager, XP
+##      gutschreiben; bei Schmuck wird die Qualität gewürfelt (`QualityRoll`, der Zufallsgenerator
+##      ist ein Parameter). Nur mit einem gültigen Plan aufrufbar.
 ## Zustand und Speichern gehören `GameState` (`craft_jewelcrafting_recipe`). Ein Rahmen zählt als
 ## gefertigte Ausrüstung und teilt sich den Zähler und das Präfix der Instanz-IDs mit der Schmiede
 ## (`SmithingCraft.INSTANCE_ID_PREFIX`).
@@ -54,7 +55,11 @@ static func plan_jewelcrafting_craft(
 ## dem Juwelier gut und zählt das gefertigte Stück. Gibt den neuen Zustand und die Ereignisse
 ## zurück; der übergebene Zustand bleibt unverändert.
 static func apply_jewelcrafting_craft(
-	state: CraftingState, plan: JewelcraftingCraftPlan, game_content: GameContent
+	state: CraftingState,
+	plan: JewelcraftingCraftPlan,
+	game_content: GameContent,
+	rng: RandomNumberGenerator,
+	forced_roll: QualityRollResult = null
 ) -> CraftResult:
 	var recipe := plan.recipe
 
@@ -89,11 +94,16 @@ static func apply_jewelcrafting_craft(
 		Skills.SkillType.JEWELCRAFTING,
 		SkillProgress.create(xp_application.new_level, xp_application.new_xp)
 	)
+	var instance_id := _next_crafted_instance_id(state)
+	var quality_roll := _roll_quality(state, recipe, game_content, rng, forced_roll)
 	var crafted_state := CraftingState.create(
 		skills,
 		inventory,
 		plan.storage_grid_with_item,
-		AccountStats.add_crafted_equipment(state.account_stats)
+		AccountStats.add_crafted_equipment(state.account_stats),
+		_with_rolled_quality(state.item_qualities, instance_id, quality_roll),
+		_with_rolled_effect(state.item_artwork_effects, instance_id, quality_roll),
+		_with_rolled_pity(state.quality_pity, quality_roll)
 	)
 	return CraftResult.create(crafted_state, events)
 
@@ -112,6 +122,61 @@ static func _find_unlocked_names(
 			unlocked_names.append(output_item.display_name)
 	unlocked_names.sort()
 	return unlocked_names
+
+
+## Würfelt die Qualität, wenn das Rezept eine bekommt (Schmuck, kein Rahmen); sonst null. Ein
+## erzwungenes Ergebnis (Dev) ersetzt den Wurf. Das Level des Rezepts steht im Rezept, das des
+## Berufs im Zustand vor dem Herstellen.
+static func _roll_quality(
+	state: CraftingState,
+	recipe: JewelcraftingRecipeDef,
+	game_content: GameContent,
+	rng: RandomNumberGenerator,
+	forced_roll: QualityRollResult
+) -> QualityRollResult:
+	if not QualityRoll.is_quality_recipe(recipe, game_content):
+		return null
+	if forced_roll != null:
+		return forced_roll
+	var pity_counter: int = state.quality_pity.get(Skills.SkillType.JEWELCRAFTING, 0)
+	return QualityRoll.roll(
+		game_content.quality_config,
+		game_content.artwork_effect_pool,
+		state.skills.jewelcrafting.level,
+		recipe.required_level,
+		pity_counter,
+		rng
+	)
+
+
+## Normal wird nicht gespeichert (eine fehlende Instanz ist Normal).
+static func _with_rolled_quality(
+	item_qualities: Dictionary[String, int], instance_id: String, quality_roll: QualityRollResult
+) -> Dictionary[String, int]:
+	var qualities: Dictionary[String, int] = item_qualities.duplicate()
+	if quality_roll != null and quality_roll.tier != ItemQuality.Tier.NORMAL:
+		qualities[instance_id] = quality_roll.tier
+	return qualities
+
+
+static func _with_rolled_effect(
+	item_artwork_effects: Dictionary[String, String],
+	instance_id: String,
+	quality_roll: QualityRollResult
+) -> Dictionary[String, String]:
+	var effects: Dictionary[String, String] = item_artwork_effects.duplicate()
+	if quality_roll != null and not quality_roll.effect_id.is_empty():
+		effects[instance_id] = quality_roll.effect_id
+	return effects
+
+
+static func _with_rolled_pity(
+	quality_pity: Dictionary[Skills.SkillType, int], quality_roll: QualityRollResult
+) -> Dictionary[Skills.SkillType, int]:
+	var pity_counters: Dictionary[Skills.SkillType, int] = quality_pity.duplicate()
+	if quality_roll != null:
+		pity_counters[Skills.SkillType.JEWELCRAFTING] = quality_roll.new_pity_counter
+	return pity_counters
 
 
 static func _next_crafted_instance_id(state: CraftingState) -> String:

@@ -32,7 +32,7 @@ func _craft(state: CraftingState) -> CraftResult:
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(state, RECIPE_ID, _game_content)
 	assert_true(outcome.is_ok, "erwartet einen gültigen Plan, bekam %s" % outcome.code)
 	return JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, outcome as JewelcraftingCraftPlan, _game_content
+		state, outcome as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
 

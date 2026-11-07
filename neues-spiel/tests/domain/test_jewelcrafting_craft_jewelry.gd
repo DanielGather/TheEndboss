@@ -53,7 +53,7 @@ func test_the_copper_ring_is_craftable_at_level_1_for_2_ingots_and_10_xp() -> vo
 	assert_true(outcome.is_ok, "erwartet einen gültigen Plan, bekam %s" % outcome.code)
 
 	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, outcome as JewelcraftingCraftPlan, _game_content
+		state, outcome as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
 	assert_eq(result.state.inventory["ingot_copper"], 0)
@@ -76,7 +76,7 @@ func test_the_copper_necklace_costs_3_ingots_gives_15_xp_and_takes_two_cells() -
 	var outcome := _plan("craft_copper_necklace", state)
 
 	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, outcome as JewelcraftingCraftPlan, _game_content
+		state, outcome as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
 	assert_eq(result.state.inventory["ingot_copper"], 0)
@@ -97,7 +97,7 @@ func test_the_signet_ring_needs_level_8_and_4_ingots_and_gives_20_xp() -> void:
 	assert_eq(missing.code, ErrorCodes.JEWELCRAFTING_MISSING_MATERIALS)
 	assert_true(enough.is_ok, "erwartet einen gültigen Plan, bekam %s" % enough.code)
 	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, enough as JewelcraftingCraftPlan, _game_content
+		state, enough as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 	assert_eq(result.state.skills.jewelcrafting.xp, 20)
 	assert_eq(result.state.inventory["ingot_copper"], 0)
@@ -124,7 +124,7 @@ func test_a_level_up_names_the_recipes_it_unlocks() -> void:
 	var plan := _plan("craft_copper_wedge_frame", state)
 
 	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, plan as JewelcraftingCraftPlan, _game_content
+		state, plan as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
 	assert_eq(result.state.skills.jewelcrafting.level, 3)
@@ -143,7 +143,7 @@ func test_a_level_up_that_unlocks_nothing_has_no_hint() -> void:
 	var plan := _plan("craft_copper_wedge_frame", state)
 
 	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, plan as JewelcraftingCraftPlan, _game_content
+		state, plan as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
 	assert_eq(result.state.skills.jewelcrafting.level, 6)

@@ -90,6 +90,12 @@ static func apply_smelting_craft(
 		SkillProgress.create(xp_application.new_level, xp_application.new_xp)
 	)
 	var crafted_state := CraftingState.create(
-		skills, plan.inventory_after.duplicate(), state.storage_grid, state.account_stats
+		skills,
+		plan.inventory_after.duplicate(),
+		state.storage_grid,
+		state.account_stats,
+		state.item_qualities,
+		state.item_artwork_effects,
+		state.quality_pity
 	)
 	return CraftResult.create(crafted_state, events)

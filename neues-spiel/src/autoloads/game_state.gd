@@ -74,8 +74,15 @@ var load_failure: Outcome = null
 var save_data: SaveData = null
 ## Die letzten Ereignisse, neueste zuerst, höchstens `MAX_KEPT_EVENTS`.
 var events: Array[GameEvent] = []
+## Der Zufallsgenerator für die Qualitätswürfe beim Herstellen (zufällig gesetzt; Tests setzen einen
+## festen Seed).
+var quality_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
+## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
+var _has_forced_quality: bool = false
+var _forced_tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+var _forced_effect_id: String = ""
 
 
 func _ready() -> void:
@@ -226,9 +233,10 @@ func craft_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 	var plan := JewelcraftingCraft.plan_jewelcrafting_craft(state, recipe_id, game_content)
 	if not plan.is_ok:
 		return plan
+	var forced_roll := _take_forced_roll(plan as JewelcraftingCraftPlan, state)
 	_commit_crafting(
 		JewelcraftingCraft.apply_jewelcrafting_craft(
-			state, plan as JewelcraftingCraftPlan, game_content
+			state, plan as JewelcraftingCraftPlan, game_content, quality_rng, forced_roll
 		)
 	)
 	return Outcome.success()
@@ -293,6 +301,80 @@ func add_debug_equipment_to_storage(
 			_with_debug_quality(save_data.item_qualities, instance_id, quality),
 			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
 			save_data.quality_pity
+		)
+	)
+	return Outcome.success()
+
+
+## Der Mitleids-Zähler dieses Berufs: Herstellungen mit Qualitätswurf ohne mindestens Meisterwerk.
+func get_quality_pity(skill_type: Skills.SkillType) -> int:
+	if not has_game():
+		return 0
+	return save_data.quality_pity.get(skill_type, 0)
+
+
+## Dev: Ist eine Qualität für die nächste Herstellung von Schmuck vorgemerkt?
+func has_forced_quality() -> bool:
+	return _has_forced_quality
+
+
+## Dev (nur Debug-Werkzeuge): Die nächste Herstellung von Schmuck bekommt diese Qualität statt eines
+## Wurfs. Ein Rahmen verbraucht sie nicht. Ein Kunstwerk braucht einen Effekt des Pools
+## (SAVE_INVALID_ARTWORK_EFFECT sonst); der Mitleids-Zähler läuft wie bei einem Wurf weiter.
+func debug_force_next_quality(tier: ItemQuality.Tier, artwork_effect_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if tier == ItemQuality.Tier.ARTWORK:
+		if game_content.artwork_effect_pool.get_effect(artwork_effect_id) == null:
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT, "Unbekannter Effekt: %s" % artwork_effect_id
+			)
+	_has_forced_quality = true
+	_forced_tier = tier
+	_forced_effect_id = artwork_effect_id
+	return Outcome.success()
+
+
+## Dev: Würfelt count Mal die Qualität dieses Rezepts (mit dem Level des Spielers und dem Stand
+## des Mitleids-Zählers, der von Wurf zu Wurf weiterläuft) und zählt die Stufen. Verbraucht kein
+## Material, legt nichts ins Lager, speichert nicht und nimmt den Zufallsgenerator des Spiels nicht
+## in Anspruch. Ein Rezept ohne Qualitätswurf (Rahmen, unbekannt) gibt eine leere Zählung.
+func debug_roll_distribution(recipe_id: String, count: int) -> Dictionary[ItemQuality.Tier, int]:
+	var counts: Dictionary[ItemQuality.Tier, int] = {}
+	if not has_game():
+		return counts
+	var recipe := game_content.get_jewelcrafting_recipe(recipe_id)
+	if recipe == null or not QualityRoll.is_quality_recipe(recipe, game_content):
+		return counts
+
+	var test_rng := RandomNumberGenerator.new()
+	var skill_level := save_data.skills.jewelcrafting.level
+	var pity_counter := get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+	for roll_index in count:
+		var rolled := QualityRoll.roll(
+			game_content.quality_config,
+			game_content.artwork_effect_pool,
+			skill_level,
+			recipe.required_level,
+			pity_counter,
+			test_rng
+		)
+		pity_counter = rolled.new_pity_counter
+		counts[rolled.tier] = counts.get(rolled.tier, 0) + 1
+	return counts
+
+
+## Dev: Setzt den Mitleids-Zähler dieses Berufs auf 0.
+func debug_reset_quality_pity(skill_type: Skills.SkillType) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var pity_counters: Dictionary[Skills.SkillType, int] = save_data.quality_pity.duplicate()
+	pity_counters.erase(skill_type)
+	_commit(
+		save_data.with_quality_data(
+			save_data.item_qualities, save_data.item_artwork_effects, pity_counters
 		)
 	)
 	return Outcome.success()
@@ -503,7 +585,25 @@ func _require_game() -> Outcome:
 
 func _crafting_state() -> CraftingState:
 	return CraftingState.create(
-		save_data.skills, save_data.inventory, save_data.storage_grid, save_data.account_stats
+		save_data.skills,
+		save_data.inventory,
+		save_data.storage_grid,
+		save_data.account_stats,
+		save_data.item_qualities,
+		save_data.item_artwork_effects,
+		save_data.quality_pity
+	)
+
+
+## Das vorgemerkte Ergebnis (Dev) für diese Herstellung, wenn das Rezept einen Wurf bekommt; es ist
+## danach verbraucht. Sonst null (dann würfelt `apply_jewelcrafting_craft`).
+func _take_forced_roll(plan: JewelcraftingCraftPlan, state: CraftingState) -> QualityRollResult:
+	if not _has_forced_quality or not QualityRoll.is_quality_recipe(plan.recipe, game_content):
+		return null
+	_has_forced_quality = false
+	var pity_counter: int = state.quality_pity.get(Skills.SkillType.JEWELCRAFTING, 0)
+	return QualityRoll.build_forced(
+		game_content.quality_config, _forced_tier, _forced_effect_id, pity_counter
 	)
 
 
@@ -543,6 +643,9 @@ func _commit_crafting(result: CraftResult) -> void:
 		. with_inventory(crafted.inventory)
 		. with_storage_grid(crafted.storage_grid)
 		. with_account_stats(crafted.account_stats)
+		. with_quality_data(
+			crafted.item_qualities, crafted.item_artwork_effects, crafted.quality_pity
+		)
 	)
 	_replace_save_data(updated_save_data)
 	_add_events(result.events)
