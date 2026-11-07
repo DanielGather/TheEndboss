@@ -18,6 +18,7 @@ var _item: GridEquipmentItemDef = null
 var _item_stats: StatBlock = null
 var _upgrade_level: int = 0
 var _extra_lines: Array[String] = []
+var _quality_look: QualityLook = null
 var _extra_labels: Array[Label] = []
 
 @onready var _icon: ItemIcon = %Icon
@@ -38,17 +39,20 @@ func _ready() -> void:
 ## verbessert, dann gibt es keine Stufenmarke). Darf vor dem Einhängen in den Baum aufgerufen
 ## werden: `_make_custom_tooltip` füllt den Baustein, bevor Godot ihn einhängt.
 ## `extra_lines` sind weitere Zeilen unter den Werten (Rahmen: Boni und Füllstand, Item im Rahmen:
-## der Rahmenbonus), siehe `FrameTooltipLines`.
+## der Rahmenbonus), siehe `FrameTooltipLines`. `quality_look` (null = Normal) setzt Name und Farbe
+## mit der Stufe und stellt die Qualitäts-Zeilen (bei einem Kunstwerk mit Effekt) vor die anderen.
 func show_item(
 	item: GridEquipmentItemDef,
 	item_stats: StatBlock,
 	upgrade_level: int,
-	extra_lines: Array[String] = []
+	extra_lines: Array[String] = [],
+	quality_look: QualityLook = null
 ) -> void:
 	_item = item
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
 	_extra_lines = extra_lines
+	_quality_look = quality_look
 	if is_node_ready():
 		_refresh()
 
@@ -58,7 +62,7 @@ func _refresh() -> void:
 		return
 
 	_icon.show_item(_item)
-	_name_label.text = _item.display_name
+	_show_name()
 	_upgrade_label.visible = _upgrade_level > 0
 	_upgrade_label.text = "+%d" % _upgrade_level
 
@@ -70,12 +74,26 @@ func _refresh() -> void:
 	_show_extra_lines()
 
 
+## Der Name des Items, mit Stufe und in der Farbe der Stufe, wenn das Item eine Qualität hat.
+func _show_name() -> void:
+	if _quality_look == null:
+		_name_label.text = _item.display_name
+		_name_label.remove_theme_color_override(&"font_color")
+		return
+	_name_label.text = _quality_look.name_text
+	_name_label.add_theme_color_override(&"font_color", _quality_look.color)
+
+
 func _show_extra_lines() -> void:
 	for old_label in _extra_labels:
 		remove_child(old_label)
 		old_label.free()
 	_extra_labels.clear()
-	for line in _extra_lines:
+	var all_lines: Array[String] = []
+	if _quality_look != null:
+		all_lines.append_array(_quality_look.lines)
+	all_lines.append_array(_extra_lines)
+	for line in all_lines:
 		var extra_label := Label.new()
 		extra_label.text = line
 		extra_label.theme_type_variation = &"DimLabel"

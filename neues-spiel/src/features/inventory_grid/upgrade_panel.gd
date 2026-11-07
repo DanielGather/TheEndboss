@@ -91,7 +91,13 @@ func refresh() -> void:
 	if not has_next_step:
 		_next_step_heading.text = ui_config.current_stats_heading.to_upper()
 		_stat_list.show_stats(
-			CharacterStats.compute_item_stats(selected_entry.item_id, current_level, game_content)
+			CharacterStats.compute_item_stats(
+				selected_entry.item_id,
+				current_level,
+				game_content,
+				1.0,
+				_get_quality_factor(selected_entry)
+			)
 		)
 		_blocked_label.visible = false
 		return
@@ -108,7 +114,13 @@ func refresh() -> void:
 		. to_upper()
 	)
 	_stat_list.show_stats(
-		CharacterStats.compute_item_stats(selected_entry.item_id, current_level + 1, game_content)
+		CharacterStats.compute_item_stats(
+			selected_entry.item_id,
+			current_level + 1,
+			game_content,
+			1.0,
+			_get_quality_factor(selected_entry)
+		)
 	)
 	_materials.show_materials(next_step.cost, game_content, GameState.save_data.inventory)
 
@@ -162,3 +174,12 @@ func _on_upgrade_button_pressed() -> void:
 
 func _on_load_state_changed(_new_state: int) -> void:
 	refresh()
+
+
+## Der Faktor der Qualität dieser Instanz auf ihre Werte (1.0 = Normal), damit die Werte hier zu
+## denen im Infokasten und in den Endwerten passen.
+func _get_quality_factor(selected_entry: GridItemEntry) -> float:
+	var quality_tier := ItemQuality.get_tier(
+		GameState.save_data.item_qualities, selected_entry.instance_id
+	)
+	return GameState.game_content.quality_config.get_stat_factor(quality_tier)

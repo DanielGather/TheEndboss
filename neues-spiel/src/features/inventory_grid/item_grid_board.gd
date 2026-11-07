@@ -252,16 +252,26 @@ func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> vo
 	var upgrade_level := ItemUpgrade.get_item_upgrade_level(
 		GameState.save_data.item_upgrades, grid_entry.instance_id
 	)
+	var quality_tier := ItemQuality.get_tier(
+		GameState.save_data.item_qualities, grid_entry.instance_id
+	)
 	var item_stats := CharacterStats.compute_item_stats(
 		item.id,
 		upgrade_level,
 		GameState.game_content,
-		_frame_result.get_item_multiplier(grid_entry.instance_id)
+		_frame_result.get_item_multiplier(grid_entry.instance_id),
+		GameState.game_content.quality_config.get_stat_factor(quality_tier)
 	)
 
 	var view := item_view_scene.instantiate() as GridItemView
 	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
 	_set_frame_look(view, grid_entry, item)
+	view.quality_look = QualityLook.create(
+		item,
+		quality_tier,
+		GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
+		GameState.game_content
+	)
 	_items.add_child(view)
 	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
 	view.position = (

@@ -40,6 +40,9 @@ signal selected(instance_id: String)
 var tile_tint: Color = Color.TRANSPARENT
 ## Zusätzliche Zeilen im Infokasten (Rahmen und Items im Rahmen); das Raster setzt sie.
 var extra_tooltip_lines: Array[String] = []
+## Die Qualität des Items (Randfarbe, Name und Zeilen im Infokasten); null = Normal. Das Raster
+## setzt sie vor `show_entry`.
+var quality_look: QualityLook = null
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -133,12 +136,14 @@ func get_tile_background() -> Color:
 	return ui_config.tile_background
 
 
-## Rahmen der Zellen: gewählt vor überfahren vor Ruhe.
+## Rahmen der Zellen: gewählt vor überfahren vor der Farbe der Qualität vor Ruhe.
 func get_tile_border_color() -> Color:
 	if _is_selected:
 		return ui_config.selected_border_color
 	if _is_hovered:
 		return ui_config.hover_border_color
+	if quality_look != null:
+		return quality_look.color
 	return ui_config.tile_border_color
 
 
@@ -150,19 +155,42 @@ static func get_border_rect(cell_rect: Rect2, border_width_px: int) -> Rect2:
 
 
 func _draw() -> void:
+	var border_width_px := get_border_width_px()
 	var background_color := get_tile_background()
 	var border_color := get_tile_border_color()
 	var cell_edge := float(ui_config.cell_size_px)
 	for cell in _cells:
 		var cell_rect := Rect2(Vector2(cell) * cell_edge, Vector2(cell_edge, cell_edge))
 		draw_rect(cell_rect, background_color)
-		if ui_config.tile_border_width_px > 0:
+		if border_width_px > 0:
 			draw_rect(
-				get_border_rect(cell_rect, ui_config.tile_border_width_px),
+				get_border_rect(cell_rect, border_width_px),
 				border_color,
 				false,
-				float(ui_config.tile_border_width_px)
+				float(border_width_px)
 			)
+		if quality_look != null and quality_look.is_artwork:
+			_draw_artwork_glow(cell_rect, border_width_px, border_color)
+
+
+## Randstärke: die der Qualität, sonst die normale.
+func get_border_width_px() -> int:
+	if quality_look != null:
+		return quality_look.border_width_px
+	return ui_config.tile_border_width_px
+
+
+## Der Glanz eines Kunstwerks: ein zweiter, durchsichtiger Rand innen an der Zelle.
+func _draw_artwork_glow(cell_rect: Rect2, border_width_px: int, border_color: Color) -> void:
+	var glow_color := border_color
+	glow_color.a = quality_look.glow_alpha
+	var glow_width_px := float(border_width_px) * 2.0
+	draw_rect(
+		get_border_rect(cell_rect.grow(-float(border_width_px)), int(glow_width_px)),
+		glow_color,
+		false,
+		glow_width_px
+	)
 
 
 ## Nur die Zellen der Form gehören zum Item.
@@ -206,7 +234,7 @@ func _input(event: InputEvent) -> void:
 ## Anzeigen frei, jeder Aufruf baut einen neuen.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
-	tooltip.show_item(_item, _item_stats, _upgrade_level, extra_tooltip_lines)
+	tooltip.show_item(_item, _item_stats, _upgrade_level, extra_tooltip_lines, quality_look)
 	return tooltip
 
 

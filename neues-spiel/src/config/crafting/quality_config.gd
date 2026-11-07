@@ -24,6 +24,21 @@ extends Resource
 ## Berufe, deren Ausrüstung (ohne Rahmen) eine Qualität bekommt. Die Schmiede später: ein Eintrag.
 @export var quality_enabled_skills: Array[Skills.SkillType] = []
 
+@export_group("Anzeige")
+## Name eines Items mit Qualität im Raster-Infokasten. Platzhalter: {item} (Name des Items) und
+## {quality} (Name der Stufe).
+@export var name_with_quality_format: String = "{item} ({quality})"
+## Zeile mit der Stufe im Infokasten. Platzhalter: {quality} (Name der Stufe) und {percent}
+## (Bonus auf alle Werte in Prozent, zum Beispiel 20).
+@export var tooltip_quality_format: String = "Qualität: {quality} (+{percent} %)"
+## Zeile mit dem Namen des Kunstwerk-Effekts im Infokasten, darunter steht seine Erklärung.
+## Platzhalter: {effect} (Name des Effekts).
+@export var tooltip_effect_format: String = "Kunstwerk-Effekt: {effect}"
+## Randstärke eines Items mit Qualität im Raster, in Pixeln.
+@export var grid_border_width_px: int = 2
+## Deckkraft des inneren Glanzes eines Kunstwerks im Raster (0 bis 1).
+@export var artwork_glow_alpha: float = 0.35
+
 
 ## Die Definition dieser Stufe, oder null, wenn es keine gibt.
 func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
@@ -53,6 +68,38 @@ func validate() -> Array[String]:
 			"pity_threshold_masterwork muss mindestens 1 sein (ist %d)." % pity_threshold_masterwork
 		)
 	problems.append_array(_find_skill_problems())
+	problems.append_array(_find_display_problems())
+	return problems
+
+
+func _find_display_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"name_with_quality_format",
+			name_with_quality_format,
+			PackedStringArray(["item", "quality"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"tooltip_quality_format",
+			tooltip_quality_format,
+			PackedStringArray(["quality", "percent"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"tooltip_effect_format", tooltip_effect_format, PackedStringArray(["effect"])
+		)
+	)
+	if grid_border_width_px < 1:
+		problems.append(
+			"grid_border_width_px muss mindestens 1 sein (ist %d)." % grid_border_width_px
+		)
+	problems.append_array(
+		ConfigChecks.find_range_problems("artwork_glow_alpha", artwork_glow_alpha, 0.0, 1.0)
+	)
 	return problems
 
 
