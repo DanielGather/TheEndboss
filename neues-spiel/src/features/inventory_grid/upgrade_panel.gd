@@ -19,6 +19,8 @@ extends VBoxContainer
 @export var ui_config: UpgradeUiConfig
 
 var _selected_instance_id: String = ""
+## Zeilen zur Qualität des gewählten Items (Stufe, bei einem Kunstwerk der Effekt) unter der Stufe.
+var _quality_labels: Array[Label] = []
 
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _no_selection_label: Label = %NoSelectionLabel
@@ -75,7 +77,7 @@ func refresh() -> void:
 	)
 
 	_icon.show_item(item)
-	_name_label.text = item.display_name
+	_show_name_and_quality(selected_entry, item)
 	_level_label.text = _build_level_text(
 		selected_entry.item_id, current_level, upgrade_steps.size()
 	)
@@ -183,3 +185,37 @@ func _get_quality_factor(selected_entry: GridItemEntry) -> float:
 		GameState.save_data.item_qualities, selected_entry.instance_id
 	)
 	return GameState.game_content.quality_config.get_stat_factor(quality_tier)
+
+
+## Name des Items, bei einer Qualität mit Stufe und in deren Farbe; darunter die Zeilen der Qualität
+## (Stufe mit Bonus, bei einem Kunstwerk Effekt und Erklärung), damit man sie auch nach dem
+## Rechtsklick sieht und nicht nur im Infokasten.
+func _show_name_and_quality(selected_entry: GridItemEntry, item: GridEquipmentItemDef) -> void:
+	for old_label in _quality_labels:
+		old_label.get_parent().remove_child(old_label)
+		old_label.free()
+	_quality_labels.clear()
+
+	var quality_look := QualityLook.create(
+		item,
+		ItemQuality.get_tier(GameState.save_data.item_qualities, selected_entry.instance_id),
+		GameState.save_data.item_artwork_effects.get(selected_entry.instance_id, ""),
+		GameState.game_content
+	)
+	if quality_look == null:
+		_name_label.text = item.display_name
+		_name_label.remove_theme_color_override(&"font_color")
+		return
+
+	_name_label.text = quality_look.name_text
+	_name_label.add_theme_color_override(&"font_color", quality_look.color)
+	var insert_index := _level_label.get_index() + 1
+	for line_index in quality_look.lines.size():
+		var quality_label := Label.new()
+		quality_label.name = "QualityLine%d" % line_index
+		quality_label.text = quality_look.lines[line_index]
+		quality_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quality_label.theme_type_variation = &"DimLabel" if line_index > 0 else &"AccentLabel"
+		_content.add_child(quality_label)
+		_content.move_child(quality_label, insert_index + line_index)
+		_quality_labels.append(quality_label)

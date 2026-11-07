@@ -153,11 +153,40 @@ func _on_craft_requested(recipe_id: String) -> void:
 		_detail.show_feedback(outcome.message, true)
 		return
 
-	var recipe := GameState.game_content.get_jewelcrafting_recipe(recipe_id)
-	var output_item := GameState.game_content.get_item(recipe.output_item_id)
-	_detail.show_feedback(
-		ui_config.crafted_format % [output_item.display_name, recipe.xp_reward], false
+	_show_crafted_message(GameState.game_content.get_jewelcrafting_recipe(recipe_id))
+
+
+## Die Meldung nach dem Herstellen. Hat das neue Stück eine Qualität, steht sie im Namen und die
+## Meldung hat die Farbe der Stufe; bei einem Kunstwerk folgt der Effekt.
+func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
+	var game_content := GameState.game_content
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	var crafted_instance_id := (
+		"%s%d"
+		% [
+			SmithingCraft.INSTANCE_ID_PREFIX,
+			GameState.save_data.account_stats.equipment_crafted_count - 1
+		]
 	)
+	var quality_look := QualityLook.create(
+		output_item,
+		ItemQuality.get_tier(GameState.save_data.item_qualities, crafted_instance_id),
+		GameState.save_data.item_artwork_effects.get(crafted_instance_id, ""),
+		game_content
+	)
+	if quality_look == null:
+		_detail.show_feedback(
+			ui_config.crafted_format % [output_item.display_name, recipe.xp_reward], false
+		)
+		return
+
+	var message := ui_config.crafted_format % [quality_look.name_text, recipe.xp_reward]
+	var effect := game_content.artwork_effect_pool.get_effect(
+		GameState.save_data.item_artwork_effects.get(crafted_instance_id, "")
+	)
+	if effect != null:
+		message += " " + ui_config.crafted_effect_format % effect.display_name
+	_detail.show_feedback(message, false, quality_look.color)
 
 
 func _on_load_state_changed(_new_state: int) -> void:

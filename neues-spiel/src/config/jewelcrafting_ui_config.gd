@@ -59,6 +59,9 @@ var shape_legend: String = "Kupferfarben: Rahmen. Getönt: Bonusfelder, hier leg
 @export var craft_button: String = "Herstellen"
 ## Meldung nach dem Herstellen; zuerst `%s` (Name des Rahmens), dann `%d` (XP).
 @export var crafted_format: String = "%s hergestellt, +%d XP."
+## Zusatz zur Meldung nach dem Herstellen eines Kunstwerks; `%s` ist der Name des Effekts. Er wird
+## hinter `crafted_format` gehängt.
+@export var crafted_effect_format: String = "Effekt: %s."
 
 
 ## Die Überschrift dieser Gruppe in der Rezeptliste.
@@ -116,6 +119,9 @@ func validate() -> Array[String]:
 	for title_index in catalog_group_titles.size():
 		if catalog_group_titles[title_index].strip_edges().is_empty():
 			problems.append("catalog_group_titles[%d] darf nicht leer sein." % title_index)
+
+	if not crafted_effect_format.contains("%s"):
+		problems.append('crafted_effect_format braucht den Platzhalter "%s" (Name des Effekts).')
 
 	var name_position := crafted_format.find("%s")
 	var xp_position := crafted_format.find("%d")

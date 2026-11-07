@@ -20,3 +20,17 @@ func test_an_empty_jewelry_group_title_or_stats_heading_is_rejected() -> void:
 
 	assert_string_contains(problems, "jewelry_group_title")
 	assert_string_contains(problems, "stats_heading")
+
+
+func test_the_effect_part_of_the_craft_message_has_a_text() -> void:
+	var config := JewelcraftingUiConfig.new()
+
+	assert_eq(config.crafted_effect_format, "Effekt: %s.")
+	assert_eq(config.validate(), [] as Array[String])
+
+
+func test_an_effect_message_without_its_placeholder_is_rejected() -> void:
+	var config := JewelcraftingUiConfig.new()
+	config.crafted_effect_format = "Effekt"
+
+	assert_string_contains(" ".join(config.validate()), "crafted_effect_format")

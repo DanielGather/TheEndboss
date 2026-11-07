@@ -119,9 +119,16 @@ func _show_stats(output_item: GridEquipmentItemDef) -> void:
 
 ## Zeigt eine Meldung unter dem Knopf: der Erfolg des letzten Herstellens oder der Grund, warum es
 ## nicht ging (`is_error`, rot). Sie bleibt, bis `clear_feedback` sie wegnimmt.
-func show_feedback(message: String, is_error: bool) -> void:
+## `accent_color` (durchsichtig = keine) färbt die Meldung, zum Beispiel in der Farbe der Qualität.
+func show_feedback(
+	message: String, is_error: bool, accent_color: Color = Color.TRANSPARENT
+) -> void:
 	_feedback_label.text = message
 	_feedback_label.theme_type_variation = &"DangerLabel" if is_error else &"AccentLabel"
+	if accent_color.a > 0.0:
+		_feedback_label.add_theme_color_override(&"font_color", accent_color)
+	else:
+		_feedback_label.remove_theme_color_override(&"font_color")
 	_feedback_label.visible = true
 
 
