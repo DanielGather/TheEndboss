@@ -109,3 +109,42 @@ func test_jewelry_with_a_full_storage_fails_without_using_material() -> void:
 	)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_STORAGE_FULL)
+
+
+# Level-up-Hinweis (PRD Juwelier v2, Abschnitt 6): Schaltet ein Level-up Rezepte frei, nennt die
+# Meldung sie. Nach der Tabelle in Abschnitt 4 und 3 sind das bei Level 3: Doppelfassung, Zickzack
+# und die Kupferkette.
+
+
+func test_a_level_up_names_the_recipes_it_unlocks() -> void:
+	var skills := SkillSet.create_initial().with_progress(
+		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(2, 100)
+	)
+	var state := _state({"ingot_copper": 20}, skills)
+	var plan := _plan("craft_copper_wedge_frame", state)
+
+	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
+		state, plan as JewelcraftingCraftPlan, _game_content
+	)
+
+	assert_eq(result.state.skills.jewelcrafting.level, 3)
+	assert_eq(
+		result.events[1].message,
+		"jewelcrafting ist jetzt Level 3! Neu: Doppelfassung, Kupferkette, Zickzack"
+	)
+
+
+func test_a_level_up_that_unlocks_nothing_has_no_hint() -> void:
+	# Level 6 (ab 600 XP) schaltet kein Rezept frei, kein Rahmen und kein Schmuck braucht es.
+	var skills := SkillSet.create_initial().with_progress(
+		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(5, 540)
+	)
+	var state := _state({"ingot_copper": 20}, skills)
+	var plan := _plan("craft_copper_wedge_frame", state)
+
+	var result := JewelcraftingCraft.apply_jewelcrafting_craft(
+		state, plan as JewelcraftingCraftPlan, _game_content
+	)
+
+	assert_eq(result.state.skills.jewelcrafting.level, 6)
+	assert_eq(result.events[1].message, "jewelcrafting ist jetzt Level 6!")

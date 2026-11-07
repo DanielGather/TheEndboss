@@ -40,10 +40,14 @@ static func crafted(
 	)
 
 
-## Der Skill hat ein neues Level erreicht: "smithing ist jetzt Level 2!".
-static func level_up(leveled_skill: Skills.SkillType, new_level: int) -> GameEvent:
-	return create(
-		Kind.LEVEL_UP,
-		leveled_skill,
+## Der Skill hat ein neues Level erreicht: "smithing ist jetzt Level 2!". Schaltet das Level
+## Inhalte frei, nennt `unlocked_names` sie: "jewelcrafting ist jetzt Level 5! Neu: Kreuz, Riegel".
+static func level_up(
+	leveled_skill: Skills.SkillType, new_level: int, unlocked_names: Array[String] = []
+) -> GameEvent:
+	var message := (
 		"%s ist jetzt Level %d!" % [Skills.get_key_name(leveled_skill).to_lower(), new_level]
 	)
+	if not unlocked_names.is_empty():
+		message += " Neu: %s" % ", ".join(unlocked_names)
+	return create(Kind.LEVEL_UP, leveled_skill, message)

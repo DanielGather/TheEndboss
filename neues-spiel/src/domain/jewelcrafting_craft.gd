@@ -76,7 +76,14 @@ static func apply_jewelcrafting_craft(
 		)
 	]
 	if xp_application.leveled_up:
-		events.append(GameEvent.level_up(Skills.SkillType.JEWELCRAFTING, xp_application.new_level))
+		var unlocked_names := _find_unlocked_names(
+			jewelcrafting_progress.level, xp_application.new_level, game_content
+		)
+		events.append(
+			GameEvent.level_up(
+				Skills.SkillType.JEWELCRAFTING, xp_application.new_level, unlocked_names
+			)
+		)
 
 	var skills := state.skills.with_progress(
 		Skills.SkillType.JEWELCRAFTING,
@@ -89,6 +96,22 @@ static func apply_jewelcrafting_craft(
 		AccountStats.add_crafted_equipment(state.account_stats)
 	)
 	return CraftResult.create(crafted_state, events)
+
+
+## Die Namen der Ergebnisse aller Rezepte, die ein Level-up von `old_level` auf `new_level`
+## freischaltet, alphabetisch (für den Hinweis "Neu: ..." in der Level-up-Meldung).
+static func _find_unlocked_names(
+	old_level: int, new_level: int, game_content: GameContent
+) -> Array[String]:
+	var unlocked_names: Array[String] = []
+	for recipe in game_content.jewelcrafting_recipes:
+		if recipe.required_level <= old_level or recipe.required_level > new_level:
+			continue
+		var output_item := game_content.get_item(recipe.output_item_id)
+		if output_item != null:
+			unlocked_names.append(output_item.display_name)
+	unlocked_names.sort()
+	return unlocked_names
 
 
 static func _next_crafted_instance_id(state: CraftingState) -> String:

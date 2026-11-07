@@ -168,7 +168,7 @@ func test_it_fires_a_level_up_event_when_the_xp_cross_the_next_level() -> void:
 	assert_eq(result.state.skills.jewelcrafting.xp, 105)
 	assert_eq(result.events.size(), 2)
 	assert_eq(result.events[1].kind, GameEvent.Kind.LEVEL_UP)
-	assert_eq(result.events[1].message, "jewelcrafting ist jetzt Level 2!")
+	assert_eq(result.events[1].message, "jewelcrafting ist jetzt Level 2! Neu: Achteck, Winkel")
 
 
 func test_it_continues_numbering_with_the_shared_crafted_counter() -> void:

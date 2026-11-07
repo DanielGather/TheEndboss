@@ -61,7 +61,7 @@ func test_a_level_up_adds_the_level_up_event() -> void:
 	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
 	assert_eq(game_state.save_data.skills.jewelcrafting.level, 2)
-	assert_eq(game_state.events[1].message, "jewelcrafting ist jetzt Level 2!")
+	assert_eq(game_state.events[1].message, "jewelcrafting ist jetzt Level 2! Neu: Achteck, Winkel")
 
 
 func test_crafting_without_enough_ingots_changes_nothing() -> void:

@@ -44,3 +44,17 @@ func test_every_skill_has_a_level_up_text_with_its_lowercase_key() -> void:
 		assert_eq(
 			event.message, "%s ist jetzt Level 5!" % Skills.get_key_name(skill_type).to_lower()
 		)
+
+
+func test_a_level_up_event_can_name_the_newly_unlocked_content() -> void:
+	var event := GameEvent.level_up(
+		Skills.SkillType.JEWELCRAFTING, 5, ["Kreuz", "Riegel"] as Array[String]
+	)
+
+	assert_eq(event.message, "jewelcrafting ist jetzt Level 5! Neu: Kreuz, Riegel")
+
+
+func test_a_level_up_event_without_unlocked_content_has_no_hint() -> void:
+	var event := GameEvent.level_up(Skills.SkillType.JEWELCRAFTING, 5, [] as Array[String])
+
+	assert_eq(event.message, "jewelcrafting ist jetzt Level 5!")
