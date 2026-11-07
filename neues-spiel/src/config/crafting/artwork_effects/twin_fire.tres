@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TwinFireEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/twin_fire_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "twin_fire"
+display_name = "Zwillingsfeuer"
+description = "Jeder {every_nth_shot}. Feuerball wird ein zweites Mal geschossen: auf dasselbe Ziel, leicht versetzt, mit eigenem Schadens- und Krit-Wurf."
+icon_ref = "artwork-twin-fire"
+every_nth_shot = 3
+angle_offset_deg = 8.0
+delay_ms = 80
+lifesteal_coefficient = 0.3

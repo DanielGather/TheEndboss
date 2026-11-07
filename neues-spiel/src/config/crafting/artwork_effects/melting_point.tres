@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MeltingPointEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/melting_point_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "melting_point"
+display_name = "Schmelzpunkt"
+description = "Jeder Treffer auf dasselbe Ziel erhöht den Schaden aller deiner Fähigkeiten an diesem Ziel um {bonus_percent} % (bis zu {max_stacks} Stapel). Die Stapel verfallen, wenn das Ziel {decay_after_s} s nicht getroffen wird."
+icon_ref = "artwork-melting-point"
+bonus_per_stack = 0.03
+max_stacks = 10
+decay_after_s = 3.0

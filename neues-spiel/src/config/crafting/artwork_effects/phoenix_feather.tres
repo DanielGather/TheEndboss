@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PhoenixFeatherEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/phoenix_feather_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "phoenix_feather"
+display_name = "Phönixfeder"
+description = "Einmal pro Lauf: Tödlicher Schaden lässt dich mit {revive_percent} % Leben überleben. Du bist {invulnerability_s} s unverwundbar, und eine Feuer-Explosion im Radius {explosion_radius} trifft Gegner mit {explosion_percent} % deines Angriffsschadens."
+icon_ref = "artwork-phoenix-feather"
+revive_hp_fraction = 0.3
+invulnerability_ms = 2000
+explosion_radius = 150.0
+explosion_damage_factor = 2.0
+lifesteal_coefficient = 0.3

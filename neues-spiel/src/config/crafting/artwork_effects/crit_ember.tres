@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CritEmberEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/crit_ember_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "crit_ember"
+display_name = "Krit-Glut"
+description = "Jeder kritische Treffer verkürzt die laufenden Abklingzeiten deiner Fähigkeiten um {cooldown_reduction_ms} ms, höchstens alle {internal_cooldown_ms} ms."
+icon_ref = "artwork-crit-ember"
+cooldown_reduction_ms = 150
+internal_cooldown_ms = 100
