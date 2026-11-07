@@ -1,0 +1,100 @@
+class_name QualityConfig
+extends Resource
+## Alle Werte der Crafting-Qualität (PRD Crafting-Qualität 3): die fünf Stufen, wie schnell die
+## Chancen mit dem Level wachsen, der Mitleids-Zähler und welche Berufe überhaupt Qualität haben.
+## Die Wurf-Logik kommt in einer späteren Etappe in die Domain und liest nur diese Config.
+
+@export_group("Stufen")
+## Genau eine Definition je Stufe von `ItemQuality.Tier`.
+@export var tiers: Array[QualityTierDef] = []
+
+@export_group("Chancen")
+## Wie viele Level das Berufslevel über dem Rezept-Level liegen muss, damit die Chancen ihr
+## Maximum (`chance_max`) erreichen. Dazwischen wachsen sie gleichmäßig.
+@export var levels_to_max: int = 10
+
+@export_group("Mitleid")
+## Ob der Mitleids-Zähler für Meisterwerk gilt.
+@export var pity_enabled: bool = true
+## Nach so vielen Herstellungen ohne mindestens Meisterwerk ist die nächste mindestens
+## Meisterwerk. Kunstwerk hat keinen Mitleids-Zähler.
+@export var pity_threshold_masterwork: int = 30
+
+@export_group("Berufe")
+## Berufe, deren Ausrüstung (ohne Rahmen) eine Qualität bekommt. Die Schmiede später: ein Eintrag.
+@export var quality_enabled_skills: Array[Skills.SkillType] = []
+
+
+## Die Definition dieser Stufe, oder null, wenn es keine gibt.
+func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
+	for tier_def in tiers:
+		if tier_def != null and tier_def.tier == tier:
+			return tier_def
+	return null
+
+
+## Prüft sich selbst und die Stufen (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(_find_tier_problems())
+	if levels_to_max < 1:
+		problems.append("levels_to_max muss mindestens 1 sein (ist %d)." % levels_to_max)
+	if pity_threshold_masterwork < 1:
+		problems.append(
+			"pity_threshold_masterwork muss mindestens 1 sein (ist %d)." % pity_threshold_masterwork
+		)
+	problems.append_array(_find_skill_problems())
+	return problems
+
+
+func _find_tier_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_tiers: Dictionary[ItemQuality.Tier, bool] = {}
+	for tier_index in tiers.size():
+		var tier_def := tiers[tier_index]
+		if tier_def == null:
+			problems.append("tiers[%d] fehlt." % tier_index)
+			continue
+		var label := ItemQuality.get_key_name(tier_def.tier)
+		for tier_problem in tier_def.validate():
+			problems.append("Stufe %s: %s" % [label, tier_problem])
+		if seen_tiers.has(tier_def.tier):
+			problems.append("Stufe %s ist doppelt definiert." % label)
+		seen_tiers[tier_def.tier] = true
+
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
+		if not seen_tiers.has(tier):
+			problems.append("Stufe %s fehlt." % ItemQuality.get_key_name(tier))
+	problems.append_array(_find_chance_sum_problems())
+	return problems
+
+
+## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder am Start noch am Maximum.
+func _find_chance_sum_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var start_sum := 0.0
+	var max_sum := 0.0
+	for tier_def in tiers:
+		if tier_def != null:
+			start_sum += tier_def.chance_start
+			max_sum += tier_def.chance_max
+	if start_sum > 1.0 or max_sum > 1.0:
+		problems.append(
+			(
+				"Die Summe der Chancen darf 100 %% nicht übersteigen (Start %s, Maximum %s)."
+				% [start_sum, max_sum]
+			)
+		)
+	return problems
+
+
+func _find_skill_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_skills: Dictionary[Skills.SkillType, bool] = {}
+	for skill_type in quality_enabled_skills:
+		if seen_skills.has(skill_type):
+			problems.append(
+				"quality_enabled_skills: %s ist doppelt." % Skills.get_key_name(skill_type)
+			)
+		seen_skills[skill_type] = true
+	return problems

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="QualityConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/quality_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/crafting/quality_tier_def.gd" id="2_tier"]
+
+[sub_resource type="Resource" id="Resource_normal"]
+script = ExtResource("2_tier")
+tier = 0
+display_name = "Normal"
+color = Color(0.78431374, 0.78431374, 0.78431374, 1)
+
+[sub_resource type="Resource" id="Resource_good"]
+script = ExtResource("2_tier")
+tier = 1
+display_name = "Gut"
+color = Color(0.37254903, 0.827451, 0.37254903, 1)
+stat_bonus = 0.05
+chance_start = 0.25
+chance_max = 0.3
+
+[sub_resource type="Resource" id="Resource_fine"]
+script = ExtResource("2_tier")
+tier = 2
+display_name = "Erlesen"
+color = Color(0.30980393, 0.6392157, 1, 1)
+stat_bonus = 0.1
+chance_start = 0.1
+chance_max = 0.15
+
+[sub_resource type="Resource" id="Resource_masterwork"]
+script = ExtResource("2_tier")
+tier = 3
+display_name = "Meisterwerk"
+color = Color(0.60784316, 0.41960785, 1, 1)
+stat_bonus = 0.2
+chance_start = 0.03
+chance_max = 0.05
+
+[sub_resource type="Resource" id="Resource_artwork"]
+script = ExtResource("2_tier")
+tier = 4
+display_name = "Kunstwerk"
+color = Color(1, 0.7607843, 0.23921569, 1)
+stat_bonus = 0.3
+chance_start = 0.001
+chance_max = 0.001
+
+[resource]
+script = ExtResource("1_config")
+tiers = Array[ExtResource("2_tier")]([SubResource("Resource_normal"), SubResource("Resource_good"), SubResource("Resource_fine"), SubResource("Resource_masterwork"), SubResource("Resource_artwork")])
+levels_to_max = 10
+pity_enabled = true
+pity_threshold_masterwork = 30
+quality_enabled_skills = Array[int]([2])
