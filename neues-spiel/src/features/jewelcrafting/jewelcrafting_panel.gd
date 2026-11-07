@@ -15,12 +15,14 @@ extends VBoxContainer
 @export var ui_config: JewelcraftingUiConfig
 
 var _selected_recipe_id: String = ""
+var _debug_tools: JewelcraftingDebugTools = null
 
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _loaded_content: VBoxContainer = %LoadedContent
 @onready var _skill_badge: SkillBadge = %SkillBadge
 @onready var _recipe_layout: RecipeLayout = %RecipeLayout
+@onready var _list_column: VBoxContainer = %ListColumn
 @onready var _list_scroll: ScrollContainer = %ListScroll
 @onready var _recipe_list: RecipeList = %RecipeList
 @onready var _detail: JewelcraftingRecipeDetail = %Detail
@@ -80,6 +82,9 @@ func _ready() -> void:
 	_recipe_layout.detail = _detail
 	_recipe_list.recipe_selected.connect(_on_recipe_selected)
 	_detail.craft_requested.connect(_on_craft_requested)
+	if JewelcraftingDebugTools.is_available():
+		_debug_tools = JewelcraftingDebugTools.new()
+		_list_column.add_child(_debug_tools)
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.skill_changed.connect(_on_skill_changed)
 	GameState.inventory_changed.connect(refresh)
@@ -114,6 +119,8 @@ func refresh() -> void:
 	)
 
 	var selected_recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	if _debug_tools != null:
+		_debug_tools.show_recipe(_selected_recipe_id)
 	_recipe_layout.show_detail(selected_recipe != null)
 	if selected_recipe != null:
 		_detail.show_recipe(
