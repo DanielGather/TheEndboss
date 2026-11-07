@@ -218,3 +218,18 @@ func test_after_making_the_panel_shows_the_numbers_and_confirms() -> void:
 	)
 	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt, +60 XP.")
 	assert_true(_craft_button(panel).disabled, "die Barren sind aufgebraucht")
+
+
+# Schmuck (PRD Juwelier v2, Abschnitt 6): Das Detail hat einen Bereich für die Werte des Items.
+
+
+func test_the_detail_has_a_hidden_stats_area_for_jewelry() -> void:
+	var panel := _build_panel()
+
+	var stats_heading := _detail(panel).get_node("%StatsHeading") as Label
+	var stat_list := _detail(panel).get_node("%StatList") as ItemStatList
+
+	assert_not_null(stats_heading)
+	assert_not_null(stat_list)
+	assert_false(stats_heading.visible, "ohne Schmuck gewählt bleibt der Bereich weg")
+	assert_false(stat_list.visible)
