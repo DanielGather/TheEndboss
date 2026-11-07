@@ -329,3 +329,17 @@ func test_making_the_ring_confirms_with_its_name_and_xp() -> void:
 	for grid_entry in GameState.save_data.storage_grid:
 		ring_in_storage = ring_in_storage or grid_entry.item_id == "copper_ring"
 	assert_true(ring_in_storage, "der Ring liegt im Lager")
+
+
+# Die Liste hat eine eigene Spalte (Platz für die Dev-Werkzeuge der Crafting-Qualität darunter).
+
+
+func test_the_recipe_list_stands_in_its_own_column_next_to_the_detail() -> void:
+	var panel := _build_panel()
+
+	var list_column := panel.get_node("%ListColumn") as VBoxContainer
+	var list_scroll := panel.get_node("%ListScroll") as ScrollContainer
+
+	assert_eq(list_scroll.get_parent(), list_column)
+	assert_eq(list_column.get_parent(), panel.get_node("%RecipeLayout"))
+	assert_eq((panel.get_node("%RecipeList") as RecipeList).get_parent(), list_scroll)
