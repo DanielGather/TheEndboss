@@ -3,7 +3,7 @@ extends GameStateTestCase
 # Neu, ohne TS-Vorlage (PRD Juwelier 8): Der `GameState` führt das Herstellen des Rahmens aus, nach
 # dem Muster von Schmelzen und Schmieden (test_game_state_crafting.gd). Erwartet aus der Config:
 # craft_copper_wedge_frame = Level 1, 20 x ingot_copper -> copper_wedge_frame (ins Lager), +60 XP;
-# jewelcrafting.tres: Level 2 ab 60 XP (Kurve der Schmiede bis zur neuen Kurve).
+# jewelcrafting.tres: Level 2 ab 60 XP.
 
 const RECIPE_ID: String = "craft_copper_wedge_frame"
 

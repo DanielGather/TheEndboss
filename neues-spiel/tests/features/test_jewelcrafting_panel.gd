@@ -214,7 +214,7 @@ func test_after_making_the_panel_shows_the_numbers_and_confirms() -> void:
 
 	assert_eq(
 		((panel.get_node("%SkillBadge") as Node).get_node("%XpDetailLabel") as Label).text,
-		"0 / 120 XP"
+		"0 / 90 XP"
 	)
 	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt, +60 XP.")
 	assert_true(_craft_button(panel).disabled, "die Barren sind aufgebraucht")

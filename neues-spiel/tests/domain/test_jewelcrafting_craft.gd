@@ -2,8 +2,8 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 8), nach dem Muster von test_smithing_craft.gd.
 # Erwartet nach PRD Juwelier v2 (Abschnitt 4): craft_copper_wedge_frame = Level 1, +60 XP, 20 x
-# ingot_copper -> copper_wedge_frame (PRD Abschnitt 7). jewelcrafting.tres hat die Kurve der
-# Schmiede: xp_per_level[0] = 60, also heben 45 vorhandene + 60 XP Level 1 auf Level 2 (XP 105).
+# ingot_copper -> copper_wedge_frame. Die Kurve des Juweliers (Abschnitt 5): xp_per_level[0] = 60,
+# 45 vorhandene + 60 XP heben Level 1 auf Level 2 (XP 105).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const RECIPE_ID: String = "craft_copper_wedge_frame"
@@ -213,3 +213,31 @@ func _gated_recipe() -> JewelcraftingRecipeDef:
 	gated.id = "gated"
 	gated.required_level = 5
 	return gated
+
+
+# Alte Spielstände (PRD Juwelier v2, Abschnitt 5): Das Level wird gespeichert, beim nächsten
+# Herstellen aber aus den XP und der neuen Kurve berechnet. Es braucht keine Migration.
+# Kumulierte Schwellen der neuen Kurve (von Hand): Level 19 ab 5420 XP, Level 20 ab 6220 XP.
+
+
+func test_a_saved_level_below_the_new_curve_is_recalculated_on_the_next_craft() -> void:
+	var old_save_skills := SkillSet.create_initial().with_progress(
+		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(10, 6000)
+	)
+
+	var result := _craft(_state({"ingot_copper": 20}, old_save_skills))
+
+	assert_eq(result.state.skills.jewelcrafting.xp, 6060)
+	assert_eq(result.state.skills.jewelcrafting.level, 19)
+	assert_eq(result.events[1].kind, GameEvent.Kind.LEVEL_UP)
+
+
+func test_a_saved_level_that_matches_the_xp_does_not_level_up_again() -> void:
+	var skills := SkillSet.create_initial().with_progress(
+		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(13, 2400)
+	)
+
+	var result := _craft(_state({"ingot_copper": 20}, skills))
+
+	assert_eq(result.state.skills.jewelcrafting.level, 13)
+	assert_eq(result.events.size(), 1)

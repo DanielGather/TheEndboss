@@ -2,8 +2,8 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 7, 8 und 9): die Configs des Juweliers. Jede Resource-Klasse
 # hat einen Test, der alle zugehörigen .tres lädt und `validate()` aufruft (Regel 8). Erwartet nach
-# dem PRD: Level-Cap 20 und die XP-Kurve der Schmiede (smithing.tres), das Rezept des Keilrahmens
-# mit 20 Kupferbarren, 60 XP und Level 1, die Farben Kupfer (b87333) und Gold (ffc23d).
+# dem PRD: Level-Cap 20, die eigene Kurve (PRD Juwelier v2, Abschnitt 5), das Rezept des
+# Keilrahmens mit 20 Kupferbarren, 60 XP und Level 1, die Farben Kupfer und Gold.
 
 const CONFIG_DIRECTORY: String = "res://src/config"
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
@@ -67,14 +67,38 @@ func test_invisible_frame_colors_are_rejected() -> void:
 	assert_eq(config.validate().size(), 2)
 
 
-func test_the_jewelcrafting_skill_has_level_cap_20_and_the_curve_of_the_smithing_skill() -> void:
+func test_the_jewelcrafting_skill_has_level_cap_20_and_the_curve_of_the_prd() -> void:
 	var jewelcrafting := load(JEWELCRAFTING_SKILL_PATH) as SkillConfig
-	var smithing := load(SMITHING_SKILL_PATH) as SkillConfig
+	var expected_curve: Array[int] = [
+		60, 90, 120, 150, 180, 200, 220, 240, 260, 280, 290, 310, 350, 400, 450, 520, 600, 700, 800
+	]
 
 	assert_eq(jewelcrafting.max_level, 20)
 	assert_eq(jewelcrafting.xp_per_level.size(), 19)
-	assert_eq(jewelcrafting.xp_per_level, smithing.xp_per_level)
+	assert_eq(jewelcrafting.xp_per_level, expected_curve)
+	for step_xp in jewelcrafting.xp_per_level:
+		assert_gt(step_xp, 0)
 	assert_eq(jewelcrafting.validate(), [] as Array[String])
+
+
+func test_level_13_needs_2400_xp_and_the_curve_has_no_kink() -> void:
+	var curve := (load(JEWELCRAFTING_SKILL_PATH) as SkillConfig).build_level_curve()
+
+	assert_eq(curve.xp_to_reach_level(13), 2400, "Summe der ersten 12 Schritte")
+	assert_eq(curve.level_for_xp(2399), 12)
+	assert_eq(curve.level_for_xp(2400), 13)
+	var previous_step := 0
+	for level in range(1, 20):
+		var step := curve.xp_to_reach_level(level + 1) - curve.xp_to_reach_level(level)
+		assert_gte(step, previous_step, "Schritt %d -> %d wird nie billiger" % [level, level + 1])
+		previous_step = step
+
+
+func test_the_smithing_curve_stays_as_it_was() -> void:
+	var smithing := load(SMITHING_SKILL_PATH) as SkillConfig
+
+	assert_eq(smithing.xp_per_level[8], 1600)
+	assert_eq(smithing.xp_per_level[9], 1255)
 
 
 func test_the_wedge_frame_recipe_costs_20_ingots_and_gives_60_xp_at_level_1() -> void:
