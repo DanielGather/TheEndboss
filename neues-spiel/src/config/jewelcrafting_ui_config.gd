@@ -15,19 +15,25 @@ extends Resource
 ## Hinweis, solange noch kein Spielstand geladen ist.
 @export var not_loaded: String = "Der Spielstand ist noch nicht geladen."
 ## Hinweis, solange kein Rezept gewählt ist.
-@export var nothing_selected: String = "Wähle links einen Rahmen aus, um Form und Boni zu sehen."
+@export var nothing_selected: String = "Wähle links einen Rahmen oder Schmuck aus."
 
 @export_group("Katalog")
 ## Überschriften der Gruppen in der Rezeptliste, in der Reihenfolge von `FrameDef.CatalogGroup`
 ## (Groß, Klein, Mehrfach). Genau ein Eintrag je Gruppe.
 @export var catalog_group_titles: Array[String] = ["Groß", "Klein", "Mehrfach"]
+## Überschrift der Gruppe Schmuck (Ringe und Halsketten) in der Rezeptliste. Sie steht vor den
+## Rahmen-Gruppen.
+@export var jewelry_group_title: String = "Schmuck"
 
 @export_group("Liste")
-## Höhe des Rezeptbereichs in Pixeln. Die Liste hat 19 Rezepte und scrollt in diesem Bereich, damit
+## Höhe des Rezeptbereichs in Pixeln. Die Liste hat über 20 Rezepte und scrollt in diesem Bereich,
+## damit
 ## das Fenster nicht höher als der Bildschirm wird und das Detail daneben sichtbar bleibt.
 @export var list_height_px: int = 640
 
 @export_group("Detail")
+## Überschrift über den Werten eines Schmuckstücks (angezeigt in Großbuchstaben).
+@export var stats_heading: String = "Werte"
 ## Überschrift über der Formvorschau (angezeigt in Großbuchstaben).
 @export var shape_heading: String = "Form"
 ## Erklärung unter der Formvorschau: Was Rahmen- und Bonusfelder sind.
@@ -71,6 +77,8 @@ func validate() -> Array[String]:
 		"skill_name": skill_name,
 		"not_loaded": not_loaded,
 		"nothing_selected": nothing_selected,
+		"jewelry_group_title": jewelry_group_title,
+		"stats_heading": stats_heading,
 		"shape_heading": shape_heading,
 		"shape_legend": shape_legend,
 		"bonus_heading": bonus_heading,

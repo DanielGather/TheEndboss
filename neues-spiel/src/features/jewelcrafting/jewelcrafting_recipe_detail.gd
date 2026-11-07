@@ -18,6 +18,8 @@ signal craft_requested(recipe_id: String)
 var _recipe_id: String = ""
 
 @onready var _header: RecipeDetailHeader = %Header
+@onready var _stats_heading: Label = %StatsHeading
+@onready var _stat_list: ItemStatList = %StatList
 @onready var _shape_heading: Label = %ShapeHeading
 @onready var _preview: FramePatternPreview = %Preview
 @onready var _legend_label: Label = %LegendLabel
@@ -40,6 +42,7 @@ static func format_bonus(bonus: float) -> String:
 
 
 func _ready() -> void:
+	_stats_heading.text = ui_config.stats_heading.to_upper()
 	_shape_heading.text = ui_config.shape_heading.to_upper()
 	_legend_label.text = ui_config.shape_legend
 	_bonus_heading.text = ui_config.bonus_heading.to_upper()
@@ -69,6 +72,33 @@ func show_recipe(
 		owned_quantity
 	)
 
+	_show_frame_parts(output_item)
+	_show_stats(output_item)
+
+	_materials.show_materials(recipe.inputs, game_content, inventory)
+	_reward_label.text = ui_config.reward_format % recipe.xp_reward
+	_craft_button.disabled = not blocker.is_ok
+	_blocked_label.visible = not blocker.is_ok
+	_blocked_label.text = blocker.message
+
+
+## Ein Rahmen zeigt Formvorschau und Boni, Schmuck (kein Rahmen) zeigt stattdessen seine Werte.
+func _show_frame_parts(output_item: GridEquipmentItemDef) -> void:
+	var is_frame := output_item.frame != null
+	for frame_only_node: CanvasItem in [
+		_shape_heading,
+		_preview,
+		_legend_label,
+		_bonus_heading,
+		_bonus_cells_label,
+		_placement_bonus_label,
+		_complete_bonus_label,
+		_active_only_label,
+	]:
+		frame_only_node.visible = is_frame
+	if not is_frame:
+		return
+
 	_preview.show_shape(output_item.shape)
 	_bonus_cells_label.text = ui_config.bonus_cells_format % _preview.get_bonus_cells().size()
 	_placement_bonus_label.text = (
@@ -78,11 +108,13 @@ func show_recipe(
 		ui_config.complete_bonus_format % format_bonus(output_item.frame.complete_item_bonus)
 	)
 
-	_materials.show_materials(recipe.inputs, game_content, inventory)
-	_reward_label.text = ui_config.reward_format % recipe.xp_reward
-	_craft_button.disabled = not blocker.is_ok
-	_blocked_label.visible = not blocker.is_ok
-	_blocked_label.text = blocker.message
+
+func _show_stats(output_item: GridEquipmentItemDef) -> void:
+	var has_stats := output_item.frame == null
+	_stats_heading.visible = has_stats
+	_stat_list.visible = has_stats
+	if has_stats:
+		_stat_list.show_stats(output_item.stats)
 
 
 ## Zeigt eine Meldung unter dem Knopf: der Erfolg des letzten Herstellens oder der Grund, warum es

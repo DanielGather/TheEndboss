@@ -2,8 +2,8 @@ class_name JewelcraftingPanel
 extends VBoxContainer
 ## Das Juwelier-Fenster (nach dem Muster von `SmithingPanel`): oben der Skill-Stand, links die Liste
 ## der herstellbaren Rahmen nach Level sortiert, rechts (nach dem Anklicken) das Detail mit
-## Formvorschau, Boni, Material und dem Knopf "Herstellen". Das Herstellen ist sofort; der Rahmen
-## landet im Lager.
+## Formvorschau und Boni (Rahmen) oder Werten (Schmuck), Material und dem Knopf "Herstellen". Das
+## Herstellen ist sofort; das Ergebnis landet im Lager.
 ##
 ## Das Panel liest nur den `GameState` und ruft dessen Aktion `craft_jewelcrafting_recipe` auf; den
 ## Grund, warum ein Rezept nicht herstellbar ist, fragt es mit `check_jewelcrafting_recipe`. Es hat
@@ -26,9 +26,9 @@ var _selected_recipe_id: String = ""
 @onready var _detail: JewelcraftingRecipeDetail = %Detail
 
 
-## Die Rezepte in der Reihenfolge des Katalogs: nach Gruppe (Groß, Klein, Mehrfach) und
-## `sort_order` des Rahmens, bei Gleichstand nach Level, dann nach Name des Rahmens. Rezepte, deren
-## Ergebnis kein Rahmen ist, stehen am Ende. Die übergebene Liste bleibt unverändert.
+## Die Rezepte in der Reihenfolge des Fensters: zuerst die Gruppe Schmuck, dann die Rahmen nach
+## Gruppe (Groß, Klein, Mehrfach). In jeder Gruppe nach benötigtem Level, bei Gleichstand nach
+## `sort_order` des Rahmens, dann nach Name des Ergebnisses. Die übergebene Liste bleibt gleich.
 static func sort_recipes_by_catalog(
 	recipes: Array[JewelcraftingRecipeDef], game_content: GameContent
 ) -> Array[RecipeDef]:
@@ -46,17 +46,18 @@ static func _is_listed_before(
 ) -> bool:
 	var first_frame := _get_frame(first, game_content)
 	var second_frame := _get_frame(second, game_content)
-	if first_frame == null or second_frame == null:
-		return first_frame != null and second_frame == null
-	if first_frame.catalog_group != second_frame.catalog_group:
+	if (first_frame == null) != (second_frame == null):
+		return first_frame == null
+	if first_frame != null and first_frame.catalog_group != second_frame.catalog_group:
 		return first_frame.catalog_group < second_frame.catalog_group
-	if first_frame.sort_order != second_frame.sort_order:
-		return first_frame.sort_order < second_frame.sort_order
 	if first.required_level != second.required_level:
 		return first.required_level < second.required_level
+	if first_frame != null and first_frame.sort_order != second_frame.sort_order:
+		return first_frame.sort_order < second_frame.sort_order
 	return _get_name(first, game_content) < _get_name(second, game_content)
 
 
+## Der Rahmen des Ergebnisses; null bei Schmuck (und bei einem unbekannten Item).
 static func _get_frame(recipe: RecipeDef, game_content: GameContent) -> FrameDef:
 	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
 	if output_item == null:
@@ -124,11 +125,12 @@ func refresh() -> void:
 		)
 
 
-## Die Überschrift der Gruppe, zu der der Rahmen des Rezepts gehört; leer ohne Rahmen.
+## Die Überschrift der Gruppe des Rezepts: Schmuck, wenn das Ergebnis kein Rahmen ist, sonst die
+## Katalog-Gruppe des Rahmens.
 func _get_group_title(recipe: RecipeDef, game_content: GameContent) -> String:
 	var frame := _get_frame(recipe, game_content)
 	if frame == null:
-		return ""
+		return ui_config.jewelry_group_title
 	return ui_config.get_group_title(frame.catalog_group)
 
 

@@ -101,12 +101,12 @@ func test_a_heading_stands_right_before_the_first_frame_of_its_group() -> void:
 
 	assert_true(children[0] is Label, "zuerst die Überschrift Groß")
 	assert_eq((children[1] as RecipeListEntry).get_recipe_id(), RECIPE_ID)
-	assert_eq((children[6] as RecipeListEntry).get_recipe_id(), "craft_copper_pillar_frame")
+	assert_eq((children[6] as RecipeListEntry).get_recipe_id(), "craft_copper_lightning_frame")
 	assert_eq((children[7] as Label).text, "KLEIN")
 	assert_eq((children[8] as RecipeListEntry).get_recipe_id(), "craft_copper_setting_frame")
 
 
-func test_the_frames_are_listed_in_the_order_of_the_catalog() -> void:
+func test_the_frames_are_listed_by_group_and_then_by_level() -> void:
 	var panel := _build_panel()
 	start_game_with(_character({}))
 
@@ -114,9 +114,35 @@ func test_the_frames_are_listed_in_the_order_of_the_catalog() -> void:
 	for entry in _entries(panel):
 		recipe_ids.append(entry.get_recipe_id())
 
-	var expected_ids: Array[String] = ["craft_copper_wedge_frame"]
-	for frame_row: Array in FrameCatalogFixture.catalog():
-		expected_ids.append("craft_%s" % frame_row[0])
+	# Von Hand nach PRD Juwelier v2 (Abschnitt 4): je Gruppe nach Level, bei Gleichstand nach der
+	# Reihenfolge im Katalog (sort_order).
+	var expected_frames: Array[String] = [
+		# Groß
+		"wedge",
+		"bar",
+		"crystal",
+		"stairs",
+		"pillar",
+		"lightning",
+		# Klein
+		"setting",
+		"rail",
+		"rod",
+		"angle",
+		"octagon",
+		"zigzag",
+		"double_setting",
+		"boot",
+		"tee",
+		"cross",
+		# Mehrfach
+		"diagonal_double_setting",
+		"triple_setting",
+		"chest_and_ring",
+	]
+	var expected_ids: Array[String] = []
+	for frame_name in expected_frames:
+		expected_ids.append("craft_copper_%s_frame" % frame_name)
 	assert_eq(recipe_ids, expected_ids)
 
 
