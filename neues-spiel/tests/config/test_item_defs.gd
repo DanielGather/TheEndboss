@@ -81,6 +81,7 @@ func test_all_item_files_are_valid() -> void:
 		assert_eq((item as ItemDef).validate(), [] as Array[String], item.resource_path)
 
 
+## Die Kupferkette ist laut PRD Juwelier v2 bewusst 1x2 (senkrecht) und deshalb ausgenommen.
 func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	var jewelry_slots := [
 		GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING
@@ -89,17 +90,15 @@ func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	for equipment: GridEquipmentItemDef in _load_equipment_by_id().values():
 		if equipment.equipment_slot in jewelry_slots:
 			found_slots.append(equipment.equipment_slot)
-			assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
+			if equipment.id != "copper_necklace":
+				assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
 
-	# Genau ein Halsband und ein Ring, sonst liefe die Schleife oben ins Leere.
+	# Zwei Halsketten (Warlock, Kupferkette) und drei Ringe (Warlock, Kupferring, Siegelring);
+	# sonst liefe die Schleife oben ins Leere.
 	found_slots.sort()
-	assert_eq(
-		found_slots,
-		(
-			[GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING]
-			as Array[int]
-		)
-	)
+	var neck_slot := GridEquipmentItemDef.EquipmentSlot.NECK
+	var ring_slot := GridEquipmentItemDef.EquipmentSlot.RING
+	assert_eq(found_slots, [neck_slot, neck_slot, ring_slot, ring_slot, ring_slot] as Array[int])
 
 
 func test_equipment_without_an_equipment_slot_is_rejected() -> void:
@@ -247,8 +246,8 @@ func test_equipment_has_the_stats_of_the_reference_project() -> void:
 	# 0,05 Leben/s (die Kommentare nennen +10 und +0,25), siehe docs/migration/NOTES.md.
 	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd.
 	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 34:
-		fail_test("Erwartet 34 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
+	if equipment_by_id.size() != 37:
+		fail_test("Erwartet 37 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
 		return
 
 	_assert_stats(

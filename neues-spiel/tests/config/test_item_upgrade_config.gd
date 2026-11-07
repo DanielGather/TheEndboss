@@ -123,10 +123,10 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 	if config == null:
 		return
 
-	# Dazu die 19 Rahmen: Einträge ohne Schritte ("nicht verbesserbar").
+	# Dazu die 19 Rahmen (Einträge ohne Schritte, "nicht verbesserbar") und die 3 Schmuckstücke.
 	assert_eq(
 		config.upgrades.size(),
-		EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size() + 19
+		EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size() + 19 + 3
 	)
 	_assert_steps(config, EXPECTED_COPPER_COSTS, "ingot_copper", EXPECTED_COPPER_BONUS_PERCENTS)
 

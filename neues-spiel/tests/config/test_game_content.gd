@@ -24,11 +24,14 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_gloves",
 	"copper_legs",
 	"copper_lightning_frame",
+	"copper_necklace",
 	"copper_octagon_frame",
 	"copper_pillar_frame",
 	"copper_rail_frame",
+	"copper_ring",
 	"copper_rod_frame",
 	"copper_setting_frame",
+	"copper_signet_ring",
 	"copper_stairs_frame",
 	"copper_tee_frame",
 	"copper_triple_setting_frame",
@@ -86,7 +89,9 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.feature_flags)
 	assert_not_null(content.dungeon)
 	assert_eq(
-		content.items.size(), 40, "6 Ressourcen, 5 Kupferteile, 19 Rahmen und 10 Warlock-Teile"
+		content.items.size(),
+		43,
+		"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen und 10 Warlock-Teile"
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)
