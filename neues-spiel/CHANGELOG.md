@@ -1,5 +1,13 @@
 # Patchnotes
 
+## 0.1.5 – 07.11.2026
+- Neu: Der Juwelier stellt jetzt Schmuck her. Der Kupferring (ab Level 1, 2 Kupferbarren) gibt +1,5 % Krit-Chance, die Kupferkette (ab Level 3, 3 Kupferbarren, belegt 1 x 2 Felder) +5 % Krit-Schaden und der Kupfer-Siegelring (ab Level 8, 4 Kupferbarren) +1 % Krit-Chance und +3 % Krit-Schaden. Schmuck landet im Lager, lässt sich ins aktive Raster legen, drehen, verbessern und zerstören; Ringe in einer Fassung bekommen den Rahmenbonus
+- Neu: Im Juwelier-Fenster gibt es die Gruppe „Schmuck“ vor den Rahmen. Bei Schmuck zeigt die Detailansicht seine Werte statt der Formvorschau
+- Geändert: Rahmen werden jetzt mit dem Juwelier-Level freigeschaltet: Level 1 Fassung, Schiene, Stab und Kupferner Keilrahmen, Level 2 Winkel und Achteck, Level 3 Doppelfassung und Zickzack, Level 4 T-Stück und Stiefel, Level 5 Kreuz und Riegel, Level 7 Schräge Doppelfassung und Kristall, Level 9 Dreifachfassung und Treppe, Level 11 Säulenrahmen und Brust und Ring, Level 13 Blitz. In jeder Gruppe sind die Rezepte nach Level sortiert
+- Geändert: Rahmen kosten und geben mehr XP nach Größe: klein 10 Kupferbarren und 25 XP, mehrfach 15 Kupferbarren und 35 XP, groß 20 Kupferbarren und 60 XP. Der Kupferne Keilrahmen kostet damit nur noch 20 statt 30 Kupferbarren
+- Geändert: Der Juwelier hat eine neue XP-Kurve ohne Knick bei Level 9 auf 10; Level 13 ist nach 2.400 XP erreicht. Bei bestehenden Spielständen bleibt das Level, bis du das nächste Mal etwas herstellst, dann wird es aus deinen XP neu berechnet
+- Neu: Schaltet ein Level-up des Juweliers neue Rezepte frei, nennt die Meldung sie („Neu: Kreuz, Riegel“)
+
 ## 0.1.4 – 06.11.2026
 - Behoben: Die Boss-Seite ragte über den Bildschirm hinaus. In der Boss-Auswahl stehen Name und Versuche/Siege jetzt übereinander, daneben der Knopf „Kampf beginnen“, und die Loot-Spalte ist schmaler (die langen Debug-Knöpfe darunter brechen um), damit die Seite in den Bildschirm passt
 - Geändert: Die komplette Oberfläche ist neu gestaltet, ohne dass sich Funktionen ändern. Tieferer, ruhigerer Hintergrund, weich abgesetzte Panels und Kacheln mit feinen Rändern und größeren Rundungen, ein frisches Smaragdgrün als Akzentfarbe, Knöpfe mit klaren Zuständen (Hover, gedrückt, deaktiviert) und ein sichtbarer Fokusring für die Tastaturbedienung. Die Navigation links ist zurückhaltend, der aktive Eintrag ist getönt und hat einen Akzentrand. Tooltips, Dialoge und das Regeln-Fenster haben Schatten, die Raster im Inventar passen farblich dazu
