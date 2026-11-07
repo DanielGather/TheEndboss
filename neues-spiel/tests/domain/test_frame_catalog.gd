@@ -3,8 +3,8 @@ extends GutTest
 # Neu, ohne TS-Vorlage (PRD Rahmenkatalog 7): Die 18 neuen Rahmen aus den `.tres`-Dateien gegen die
 # Tabelle des PRD (`FrameCatalogFixture`): Namen, Gruppe, Zahl der Rahmen- und Bonusfelder, Kosten,
 # XP, Level und Boni; dazu je Rahmen die Beispiel-Füllung (volle Belegung, Faktor 1,20 für alle
-# Items) und ohne ein Item (nicht voll, Faktor 1,10). Der Keilrahmen kostet 30 Kupferbarren (so
-# festgelegt, das PRD nennt 20) und gehört zur Gruppe Groß.
+# Items) und ohne ein Item (nicht voll, Faktor 1,10). Kosten, XP und Level der Rahmen stehen seit
+# PRD Juwelier v2 in test_frame_recipes.gd; der Keilrahmen gehört zur Gruppe Groß und kostet 20.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.00001

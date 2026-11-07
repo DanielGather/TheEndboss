@@ -32,7 +32,7 @@ func test_all_jewelcrafting_ui_config_files_are_valid() -> void:
 func test_all_jewelcrafting_recipe_files_are_valid() -> void:
 	var recipes := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, JewelcraftingRecipeDef)
 
-	assert_eq(recipes.size(), 19, "Keilrahmen und die 18 Rahmen des Katalogs")
+	assert_eq(recipes.size(), 22, "Keilrahmen, 18 Rahmen des Katalogs und 3 Schmuckstücke")
 	for recipe in recipes:
 		assert_eq(
 			(recipe as JewelcraftingRecipeDef).validate(), [] as Array[String], recipe.resource_path
@@ -124,7 +124,7 @@ func test_the_game_content_wires_the_skill_and_the_recipe() -> void:
 	assert_same(
 		content.get_skill_config(Skills.SkillType.JEWELCRAFTING), content.jewelcrafting_skill
 	)
-	assert_eq(content.jewelcrafting_recipes.size(), 19)
+	assert_eq(content.jewelcrafting_recipes.size(), 22)
 	assert_eq(content.validate(), [] as Array[String])
 
 

@@ -46,7 +46,7 @@ func test_every_frame_fits_into_the_panel_area_of_the_main_screen() -> void:
 			craft_button.get_global_rect().end.y - scroll.get_global_rect().position.y
 		)
 		assert_lte(button_bottom, scroll.size.y, "%s: Herstellen-Knopf" % label)
-	assert_eq(checked_recipes, 19)
+	assert_eq(checked_recipes, 22)
 
 
 func test_the_width_does_not_depend_on_the_name_of_the_frame() -> void:
@@ -56,7 +56,8 @@ func test_the_width_does_not_depend_on_the_name_of_the_frame() -> void:
 	var list := panel.get_node("%RecipeList") as RecipeList
 
 	# Seit PRD Juwelier v2 hat jeder Rahmen sein Freischalt-Level: "Juwelier-Level 13" ist eine
-	# Ziffer breiter als "Juwelier-Level 5". Verglichen werden deshalb Rahmen mit gleich vielen
+	# Ziffer breiter als "Juwelier-Level 5", und Schmuck hat statt der Formvorschau eine Wertliste.
+	# Verglichen werden deshalb Rezepte derselben Art (Rahmen oder Schmuck) mit gleich vielen
 	# Ziffern im Level; nur der Name darf die Breite nicht ändern.
 	var widths_by_level_digits: Dictionary[int, Dictionary] = {}
 	for child in list.get_children():
@@ -66,10 +67,17 @@ func test_the_width_does_not_depend_on_the_name_of_the_frame() -> void:
 			var recipe := GameState.game_content.get_jewelcrafting_recipe(
 				(child as RecipeListEntry).get_recipe_id()
 			)
-			var level_digits := str(recipe.required_level).length()
-			var widths: Dictionary = widths_by_level_digits.get(level_digits, {})
+			var is_frame := (
+				(
+					(GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef)
+					. frame
+				)
+				!= null
+			)
+			var layout_kind := str(recipe.required_level).length() * (1 if is_frame else -1)
+			var widths: Dictionary = widths_by_level_digits.get(layout_kind, {})
 			widths[host.get_combined_minimum_size().x] = true
-			widths_by_level_digits[level_digits] = widths
+			widths_by_level_digits[layout_kind] = widths
 
 	for level_digits in widths_by_level_digits:
 		var widths_of_group := widths_by_level_digits[level_digits]
@@ -77,7 +85,7 @@ func test_the_width_does_not_depend_on_the_name_of_the_frame() -> void:
 			widths_of_group.size(),
 			1,
 			(
-				"Level mit %d Ziffern: dieselbe Breite, gefunden: %s"
+				"Layout %d (Ziffern des Levels, negativ = Schmuck): dieselbe Breite, gefunden: %s"
 				% [level_digits, widths_of_group.keys()]
 			)
 		)
