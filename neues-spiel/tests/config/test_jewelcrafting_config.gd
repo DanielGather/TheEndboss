@@ -116,7 +116,7 @@ func test_a_recipe_for_a_normal_equipment_item_is_rejected_by_the_game_content()
 	var problems := " ".join(content.validate())
 
 	assert_string_contains(problems, "Juwelier-Rezept")
-	assert_string_contains(problems, "ist kein Rahmen")
+	assert_string_contains(problems, "weder Rahmen noch Schmuck")
 
 
 func test_a_jewelcrafting_recipe_above_the_skill_level_range_is_rejected() -> void:

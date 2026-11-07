@@ -33,7 +33,7 @@ extends Resource
 @export var smelting_recipes: Array[SmeltingRecipeDef] = []
 ## Alle Schmiede-Rezepte.
 @export var smithing_recipes: Array[SmithingRecipeDef] = []
-## Alle Juwelier-Rezepte (Rahmen).
+## Alle Juwelier-Rezepte (Rahmen und Schmuck).
 @export var jewelcrafting_recipes: Array[JewelcraftingRecipeDef] = []
 
 @export_group("Inventar")
