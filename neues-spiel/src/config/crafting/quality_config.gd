@@ -33,6 +33,15 @@ func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
 	return null
 
 
+## Der Faktor dieser Stufe auf alle Werte eines Items: 1 + `stat_bonus` (Meisterwerk: 1.2). Eine
+## Stufe ohne Definition gibt keinen Bonus (1.0).
+func get_stat_factor(tier: ItemQuality.Tier) -> float:
+	var tier_def := get_tier_def(tier)
+	if tier_def == null:
+		return 1.0
+	return 1.0 + tier_def.stat_bonus
+
+
 ## Prüft sich selbst und die Stufen (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []

@@ -169,7 +169,7 @@ func get_final_stats() -> FinalStats:
 	if save_data == null:
 		return CharacterStats.compute_final_stats([], {}, game_content)
 	return CharacterStats.compute_final_stats(
-		save_data.active_grid, save_data.item_upgrades, game_content
+		save_data.active_grid, save_data.item_upgrades, game_content, save_data.item_qualities
 	)
 
 

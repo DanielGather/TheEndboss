@@ -15,8 +15,13 @@ extends RefCounted
 ## genau den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
 ## Rohstoff) hat keine Werte.
 ## `frame_factor`: Faktor des Rahmens, in dem das Item liegt (`FrameBonusCalc`); 1.0 = keiner.
+## `quality_factor`: Faktor der Qualität (`QualityConfig.get_stat_factor`); 1.0 = Normal.
 static func compute_item_stats(
-	item_id: String, upgrade_level: int, game_content: GameContent, frame_factor: float = 1.0
+	item_id: String,
+	upgrade_level: int,
+	game_content: GameContent,
+	frame_factor: float = 1.0,
+	quality_factor: float = 1.0
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
 	if equipment == null or equipment.stats == null:
@@ -25,18 +30,22 @@ static func compute_item_stats(
 	var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
 		item_id, upgrade_level, game_content.item_upgrade_config
 	)
-	return StatCalculator.scale_item_stats(equipment.stats, upgrade_bonus_percent, frame_factor)
+	return StatCalculator.scale_item_stats(
+		equipment.stats, upgrade_bonus_percent, frame_factor, quality_factor
+	)
 
 
 ## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es
 ## wird gar nicht übergeben). Jede Instanz zählt einzeln mit ihrer Upgrade-Stufe aus
 ## `item_upgrades` (Instanz-ID -> Stufe, fehlend = 0): `ItemUpgrade.get_upgrade_bonus_percent`
 ## summiert die Schritte der `ItemUpgradeConfig`, `StatCalculator.scale_item_stats` wendet sie auf
-## alle Werte an.
+## alle Werte an. `item_qualities` (Instanz-ID -> Stufe, fehlend = Normal) ist der dritte Faktor je
+## Instanz (PRD Crafting-Qualität 4).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
-	game_content: GameContent
+	game_content: GameContent,
+	item_qualities: Dictionary[String, int] = {}
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(active_grid, game_content)
 	var active_items: Array[ActiveItem] = []
@@ -51,7 +60,10 @@ static func compute_final_stats(
 			ActiveItem.create(
 				grid_entry.item_id,
 				upgrade_bonus_percent,
-				frame_bonus.get_item_multiplier(grid_entry.instance_id)
+				frame_bonus.get_item_multiplier(grid_entry.instance_id),
+				game_content.quality_config.get_stat_factor(
+					ItemQuality.get_tier(item_qualities, grid_entry.instance_id)
+				)
 			)
 		)
 

@@ -23,11 +23,16 @@ static func create_base_stats(character_config: CharacterConfig) -> StatBlock:
 ## Die Werte eines Items nach Upgrades: jeder einzelne Wert wächst um `bonus_percent` Prozent
 ## (0 = unverändert). Eine einzige Stelle dafür (zusammen mit `_upgrade_factor`), damit
 ## Charakterwerte und Item-Anzeige nie auseinanderlaufen.
-## `frame_factor` ist der Faktor des Rahmens, in dem das Item liegt (1.0 = kein Rahmen).
+## `frame_factor` ist der Faktor des Rahmens, in dem das Item liegt (1.0 = kein Rahmen),
+## `quality_factor` der Faktor der Qualität der Instanz (1.0 = Normal). Reihenfolge: Basiswert x
+## Qualität x (1 + Upgrade-%) x Rahmen.
 static func scale_item_stats(
-	item_stats: StatBlock, bonus_percent: float, frame_factor: float = 1.0
+	item_stats: StatBlock,
+	bonus_percent: float,
+	frame_factor: float = 1.0,
+	quality_factor: float = 1.0
 ) -> StatBlock:
-	var item_factor := _upgrade_factor(bonus_percent) * frame_factor
+	var item_factor := quality_factor * _upgrade_factor(bonus_percent) * frame_factor
 	var scaled_stats := StatBlock.new()
 	for definition in Stats.get_definitions():
 		scaled_stats.set_value(definition.key, item_stats.get_value(definition.key) * item_factor)
@@ -73,7 +78,11 @@ static func _compute_breakdown(
 		if not equipment_stats_by_item_id.has(active_item.item_id):
 			continue
 		var item_value := equipment_stats_by_item_id[active_item.item_id].get_value(stat_key)
-		var upgraded_value := item_value * _upgrade_factor(active_item.upgrade_bonus_percent)
+		var upgraded_value := (
+			item_value
+			* active_item.quality_factor
+			* _upgrade_factor(active_item.upgrade_bonus_percent)
+		)
 		flat_bonus += upgraded_value * active_item.frame_factor
 		frame_bonus += upgraded_value * (active_item.frame_factor - 1.0)
 
