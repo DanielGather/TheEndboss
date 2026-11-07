@@ -1,6 +1,6 @@
 class_name SaveData
 extends RefCounted
-## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 2 (`CharacterSaveData`, Schema
+## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 6 (`CharacterSaveData`, Schema
 ## v5, in characterSave.ts). `to_dict` und `from_dict` sind die einzige Dictionary-Grenze: Nur dort
 ## gibt es untypisierte Dictionaries, `from_dict` wandelt sofort in typisierte Klassen um und prüft
 ## die Struktur (`SaveDictReader`) und den Inhalt (`SaveContentCheck`).
@@ -15,7 +15,7 @@ extends RefCounted
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 5
+const SCHEMA_VERSION: int = 6
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -28,6 +28,9 @@ const KEY_ITEM_UPGRADES: String = "item_upgrades"
 const KEY_BOSS_RECORDS: String = "boss_records"
 const KEY_BOSS_LOOT_CLAIM_COUNT: String = "boss_loot_claim_count"
 const KEY_DUNGEON_PROGRESS: String = "dungeon_progress"
+const KEY_ITEM_QUALITIES: String = "item_qualities"
+const KEY_ITEM_ARTWORK_EFFECTS: String = "item_artwork_effects"
+const KEY_QUALITY_PITY: String = "quality_pity"
 
 ## Level und XP von Schmelzen und Schmieden.
 var skills: SkillSet
@@ -49,6 +52,14 @@ var boss_loot_claim_count: int
 ## `DungeonProgressEntry`).
 ## Ein Dungeon ohne Eintrag hat keinen Fortschritt.
 var dungeon_progress: Dictionary[String, DungeonProgressEntry] = {}
+## Qualitätsstufe je Item-Instanz (Instanz-ID -> `ItemQuality.Tier` als Zahl). Eine fehlende Instanz
+## ist Normal. Nur Instanzen mit Qualitätswurf stehen hier (PRD Crafting-Qualität 6).
+var item_qualities: Dictionary[String, int] = {}
+## Kunstwerk-Effekt je Item-Instanz (Instanz-ID -> Effekt-ID), nur bei Kunstwerken.
+var item_artwork_effects: Dictionary[String, String] = {}
+## Mitleids-Zähler je Beruf: Herstellungen mit Qualitätswurf ohne mindestens Meisterwerk. Ein Beruf
+## ohne Eintrag steht auf 0.
+var quality_pity: Dictionary[Skills.SkillType, int] = {}
 
 
 static func create(
@@ -60,7 +71,10 @@ static func create(
 	upgrade_levels: Dictionary[String, int],
 	records: Dictionary[String, BossRecord],
 	claim_count: int,
-	progress: Dictionary[String, DungeonProgressEntry] = {}
+	progress: Dictionary[String, DungeonProgressEntry] = {},
+	qualities: Dictionary[String, int] = {},
+	artwork_effects: Dictionary[String, String] = {},
+	pity_counters: Dictionary[Skills.SkillType, int] = {}
 ) -> SaveData:
 	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
 	assert(stats != null, "Der Spielstand braucht die Account-Stats.")
@@ -75,6 +89,9 @@ static func create(
 	save_data.boss_records = records
 	save_data.boss_loot_claim_count = claim_count
 	save_data.dungeon_progress = progress
+	save_data.item_qualities = qualities
+	save_data.item_artwork_effects = artwork_effects
+	save_data.quality_pity = pity_counters
 	return save_data
 
 
@@ -131,7 +148,10 @@ func with_skills(new_skills: SkillSet) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -145,7 +165,10 @@ func with_inventory(new_inventory: Dictionary[String, int]) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -159,7 +182,10 @@ func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -173,7 +199,10 @@ func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -187,7 +216,10 @@ func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -201,7 +233,10 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 		new_item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -215,7 +250,10 @@ func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> Save
 		item_upgrades,
 		new_boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -229,7 +267,10 @@ func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		new_progress
+		new_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
 
 
@@ -243,8 +284,45 @@ func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 		item_upgrades,
 		boss_records,
 		new_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
+
+
+## Ein neuer Stand mit diesen Qualitätsdaten (Stufen, Kunstwerk-Effekte, Mitleids-Zähler).
+func with_quality_data(
+	new_item_qualities: Dictionary[String, int],
+	new_item_artwork_effects: Dictionary[String, String],
+	new_quality_pity: Dictionary[Skills.SkillType, int]
+) -> SaveData:
+	return SaveData.create(
+		skills,
+		inventory,
+		active_grid,
+		storage_grid,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count,
+		dungeon_progress,
+		new_item_qualities,
+		new_item_artwork_effects,
+		new_quality_pity
+	)
+
+
+## Dieser Stand ohne Qualität und Kunstwerk-Effekt der Instanz (beim Zerstören). Der Mitleids-Zähler
+## gehört dem Beruf und bleibt. Ohne Eintrag für die Instanz ist es derselbe Stand.
+func without_quality_of(instance_id: String) -> SaveData:
+	if not item_qualities.has(instance_id) and not item_artwork_effects.has(instance_id):
+		return self
+	var remaining_qualities: Dictionary[String, int] = item_qualities.duplicate()
+	remaining_qualities.erase(instance_id)
+	var remaining_effects: Dictionary[String, String] = item_artwork_effects.duplicate()
+	remaining_effects.erase(instance_id)
+	return with_quality_data(remaining_qualities, remaining_effects, quality_pity)
 
 
 ## Alle Einträge beider Raster: erst das aktive Raster, dann das Lager.
@@ -299,6 +377,9 @@ func to_dict() -> Dictionary:
 		KEY_BOSS_RECORDS: boss_records_document,
 		KEY_BOSS_LOOT_CLAIM_COUNT: boss_loot_claim_count,
 		KEY_DUNGEON_PROGRESS: dungeon_progress_document,
+		KEY_ITEM_QUALITIES: _int_map_to_dictionary(item_qualities),
+		KEY_ITEM_ARTWORK_EFFECTS: item_artwork_effects.duplicate(),
+		KEY_QUALITY_PITY: _pity_to_dictionary(),
 	}
 
 
@@ -318,8 +399,18 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		item_upgrades,
 		boss_records,
 		boss_loot_claim_count,
-		dungeon_progress
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity
 	)
+
+
+func _pity_to_dictionary() -> Dictionary:
+	var written_pity := {}
+	for skill_type in quality_pity:
+		written_pity[get_skill_key(skill_type)] = quality_pity[skill_type]
+	return written_pity
 
 
 static func _int_map_to_dictionary(int_map: Dictionary[String, int]) -> Dictionary:

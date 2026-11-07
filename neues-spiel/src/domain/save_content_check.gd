@@ -19,6 +19,12 @@ extends RefCounted
 ##   5. Upgrades: Stufe ab 0 (SAVE_INVALID_ITEM_UPGRADES), nur für Instanzen in einem Raster
 ##      (SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE), höchstens so viele Stufen wie Schritte in der
 ##      `ItemUpgradeConfig` (SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH)
+##   6. Qualität (PRD Crafting-Qualität 6): bekannte Stufe (SAVE_INVALID_ITEM_QUALITIES), nur für
+##      Instanzen in einem Raster (SAVE_ITEM_QUALITY_UNKNOWN_INSTANCE), nie für Rahmen und Boss-
+##      Beute (SAVE_ITEM_QUALITY_NOT_ALLOWED)
+##   7. Kunstwerk-Effekte: nur für Instanzen in einem Raster (SAVE_ARTWORK_EFFECT_UNKNOWN_INSTANCE),
+##      bekannte Effekt-ID im Pool (SAVE_INVALID_ARTWORK_EFFECT), nur an einem Kunstwerk
+##      (SAVE_ARTWORK_EFFECT_WITHOUT_ARTWORK)
 ## Überlappungen und Positionen außerhalb des Rasters lehnt die Prüfung nicht ab: Das repariert
 ## `InventoryGrid.repair_grid_layouts` danach (die Formen können sich zwischen zwei Versionen
 ## ändern).
@@ -31,7 +37,9 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 		_check_inventory,
 		_check_grid_items,
 		_check_instance_ids,
-		_check_item_upgrades
+		_check_item_upgrades,
+		_check_item_qualities,
+		_check_artwork_effects
 	]
 	for single_check in checks:
 		var outcome: Outcome = single_check.call(save_data, game_content)
@@ -211,3 +219,73 @@ static func _check_item_upgrades(save_data: SaveData, game_content: GameContent)
 				)
 			)
 	return Outcome.success()
+
+
+static func _check_item_qualities(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var item_id_by_instance_id := _map_instances_to_items(save_data)
+	var boss_item_ids := _collect_boss_item_ids(game_content)
+	for instance_id in save_data.item_qualities:
+		var tier_value := save_data.item_qualities[instance_id]
+		if not ItemQuality.Tier.values().has(tier_value):
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_ITEM_QUALITIES,
+				'item_qualities: "%s" hat die unbekannte Stufe %d.' % [instance_id, tier_value]
+			)
+		if not item_id_by_instance_id.has(instance_id):
+			return Outcome.failure(
+				ErrorCodes.SAVE_ITEM_QUALITY_UNKNOWN_INSTANCE,
+				'item_qualities: unbekannte Instanz "%s".' % instance_id
+			)
+		var item_id := item_id_by_instance_id[instance_id]
+		var item := game_content.get_item(item_id) as GridEquipmentItemDef
+		if item.frame != null or boss_item_ids.has(item_id):
+			return Outcome.failure(
+				ErrorCodes.SAVE_ITEM_QUALITY_NOT_ALLOWED,
+				'item_qualities: "%s" (%s) darf keine Qualität haben.' % [instance_id, item_id]
+			)
+	return Outcome.success()
+
+
+static func _check_artwork_effects(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var item_id_by_instance_id := _map_instances_to_items(save_data)
+	for instance_id in save_data.item_artwork_effects:
+		var effect_id := save_data.item_artwork_effects[instance_id]
+		if not item_id_by_instance_id.has(instance_id):
+			return Outcome.failure(
+				ErrorCodes.SAVE_ARTWORK_EFFECT_UNKNOWN_INSTANCE,
+				'item_artwork_effects: unbekannte Instanz "%s".' % instance_id
+			)
+		if game_content.artwork_effect_pool.get_effect(effect_id) == null:
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT,
+				(
+					'item_artwork_effects: "%s" hat den unbekannten Effekt "%s".'
+					% [instance_id, effect_id]
+				)
+			)
+		var quality: int = save_data.item_qualities.get(instance_id, ItemQuality.Tier.NORMAL)
+		if quality != ItemQuality.Tier.ARTWORK:
+			return Outcome.failure(
+				ErrorCodes.SAVE_ARTWORK_EFFECT_WITHOUT_ARTWORK,
+				(
+					'item_artwork_effects: "%s" ist kein Kunstwerk, hat aber einen Effekt.'
+					% instance_id
+				)
+			)
+	return Outcome.success()
+
+
+static func _map_instances_to_items(save_data: SaveData) -> Dictionary[String, String]:
+	var item_id_by_instance_id: Dictionary[String, String] = {}
+	for grid_entry in save_data.get_all_grid_entries():
+		item_id_by_instance_id[grid_entry.instance_id] = grid_entry.item_id
+	return item_id_by_instance_id
+
+
+## Die Item-IDs aller Boss-Beute; sie bekommt nie eine Qualität.
+static func _collect_boss_item_ids(game_content: GameContent) -> Dictionary[String, bool]:
+	var boss_item_ids: Dictionary[String, bool] = {}
+	for loot_table in game_content.boss_loot_tables:
+		for drop in loot_table.drops:
+			boss_item_ids[drop.item_id] = true
+	return boss_item_ids

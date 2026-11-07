@@ -92,6 +92,8 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_ring.tres" id="810_jw"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_necklace.tres" id="811_jw"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_signet_ring.tres" id="812_jw"]
+[ext_resource type="Resource" path="res://src/config/crafting/quality_config.tres" id="820_q"]
+[ext_resource type="Resource" path="res://src/config/crafting/artwork_effect_pool.tres" id="821_q"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -108,5 +110,7 @@ inventory_grid_config = ExtResource("28_k3m9q")
 item_upgrade_config = ExtResource("29_w7n2d")
 boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])
+quality_config = ExtResource("820_q")
+artwork_effect_pool = ExtResource("821_q")
 feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")

@@ -17,6 +17,8 @@ const _VERSION_WITH_DUNGEON_PROGRESS: int = 3
 const _VERSION_WITH_MIRRORING: int = 4
 ## Die Version, auf die Dokumente der Version 4 gehoben werden.
 const _VERSION_WITH_JEWELCRAFTING: int = 5
+## Die Version, auf die Dokumente der Version 5 gehoben werden.
+const _VERSION_WITH_QUALITY: int = 6
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -32,7 +34,20 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_mirroring(document)
 	while _read_version(document) == _VERSION_WITH_JEWELCRAFTING - 1:
 		_upgrade_to_jewelcrafting(document)
+	while _read_version(document) == _VERSION_WITH_QUALITY - 1:
+		_upgrade_to_quality(document)
 	return document
+
+
+## Version 5 → 6: Qualitätsstufen, Kunstwerk-Effekte und Mitleids-Zähler, anfangs leer (Normal).
+## Ein schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_quality(document: Dictionary) -> void:
+	for quality_key: String in [
+		SaveData.KEY_ITEM_QUALITIES, SaveData.KEY_ITEM_ARTWORK_EFFECTS, SaveData.KEY_QUALITY_PITY
+	]:
+		if not document.has(quality_key):
+			document[quality_key] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_QUALITY
 
 
 ## Version 4 → 5: Der Juwelier steht auf Level 1 ohne XP.

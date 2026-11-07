@@ -57,6 +57,12 @@ extends Resource
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
 @export var dungeon: DungeonContent
 
+@export_group("Crafting-Qualität")
+## Stufen, Chancen und Mitleids-Zähler der Crafting-Qualität.
+@export var quality_config: QualityConfig
+## Der Pool, aus dem ein Kunstwerk seinen Effekt zieht (jeder Effekt mit Gewicht und Werten).
+@export var artwork_effect_pool: ArtworkEffectPool
+
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
@@ -167,6 +173,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
 	problems.append_array(_validate_dungeon())
+	problems.append_array(_validate_quality())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -403,6 +410,21 @@ func _validate_boss_loot() -> Array[String]:
 					)
 				)
 			table_by_item_id[drop.item_id] = first_boss_id
+	return problems
+
+
+## Die Crafting-Qualität (PRD Crafting-Qualität): Stufen-Config und Effekt-Pool prüfen sich selbst.
+func _validate_quality() -> Array[String]:
+	var problems: Array[String] = []
+	if quality_config == null:
+		problems.append("quality_config fehlt.")
+	else:
+		_append_prefixed(problems, "quality_config", quality_config.validate())
+
+	if artwork_effect_pool == null:
+		problems.append("artwork_effect_pool fehlt.")
+	else:
+		_append_prefixed(problems, "artwork_effect_pool", artwork_effect_pool.validate())
 	return problems
 
 

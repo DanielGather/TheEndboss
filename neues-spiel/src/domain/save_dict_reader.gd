@@ -26,6 +26,9 @@ const _DOCUMENT_KEYS: Array[String] = [
 	SaveData.KEY_BOSS_RECORDS,
 	SaveData.KEY_BOSS_LOOT_CLAIM_COUNT,
 	SaveData.KEY_DUNGEON_PROGRESS,
+	SaveData.KEY_ITEM_QUALITIES,
+	SaveData.KEY_ITEM_ARTWORK_EFFECTS,
+	SaveData.KEY_QUALITY_PITY,
 ]
 const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
@@ -83,7 +86,12 @@ func _read_document(raw_data: Variant) -> Outcome:
 		_read_claim_count(document[SaveData.KEY_BOSS_LOOT_CLAIM_COUNT]),
 		_read_dungeon_progress(
 			document[SaveData.KEY_DUNGEON_PROGRESS], SaveData.KEY_DUNGEON_PROGRESS
-		)
+		),
+		_read_int_map(document[SaveData.KEY_ITEM_QUALITIES], SaveData.KEY_ITEM_QUALITIES),
+		_read_string_map(
+			document[SaveData.KEY_ITEM_ARTWORK_EFFECTS], SaveData.KEY_ITEM_ARTWORK_EFFECTS
+		),
+		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY)
 	)
 	if _failure != null:
 		return _failure
@@ -343,6 +351,52 @@ func _read_int_map(raw: Variant, label: String) -> Dictionary[String, int]:
 		var item_id: String = key
 		quantities[item_id] = _read_int(document[item_id], "%s.%s" % [label, item_id])
 	return quantities
+
+
+func _read_string_map(raw: Variant, label: String) -> Dictionary[String, String]:
+	var texts: Dictionary[String, String] = {}
+	var document := _as_dictionary(raw, label)
+	for key: Variant in document:
+		if typeof(key) != TYPE_STRING or (key as String).is_empty():
+			_fail_structure("%s: ein Schlüssel ist kein Text oder leer." % label)
+			continue
+		var text_key: String = key
+		if typeof(document[text_key]) != TYPE_STRING:
+			_fail_structure("%s.%s: kein Text." % [label, text_key])
+			continue
+		texts[text_key] = document[text_key]
+	return texts
+
+
+## Der Mitleids-Zähler je Beruf: bekannte Berufe, ganze Zahlen ab 0 (SAVE_INVALID_QUALITY_PITY).
+func _read_quality_pity(raw: Variant, label: String) -> Dictionary[Skills.SkillType, int]:
+	var pity_counters: Dictionary[Skills.SkillType, int] = {}
+	var document := _as_dictionary(raw, label)
+	for key: Variant in document:
+		var skill_type: Variant = _find_skill_type(key)
+		if skill_type == null:
+			_fail(
+				ErrorCodes.SAVE_INVALID_QUALITY_PITY,
+				"%s: unbekannter Beruf %s." % [label, str(key)]
+			)
+			continue
+		var counter := _read_int(document[key], "%s.%s" % [label, str(key)])
+		if not _require(
+			counter >= 0,
+			ErrorCodes.SAVE_INVALID_QUALITY_PITY,
+			"%s.%s: der Zähler darf nicht negativ sein (ist %d)." % [label, str(key), counter]
+		):
+			continue
+		pity_counters[skill_type as Skills.SkillType] = counter
+	return pity_counters
+
+
+## Der Beruf zu einem Schlüssel des Dokuments ("jewelcrafting"); null, wenn es ihn nicht gibt.
+func _find_skill_type(key: Variant) -> Variant:
+	for skill_type: Skills.SkillType in Skills.SkillType.values():
+		if typeof(key) == TYPE_STRING and SaveData.get_skill_key(skill_type) == key:
+			return skill_type
+	return null
 
 
 func _read_int(raw: Variant, label: String) -> int:
