@@ -55,14 +55,32 @@ func test_the_width_does_not_depend_on_the_name_of_the_frame() -> void:
 	var panel := main.find_children("*", "JewelcraftingPanel", true, false)[0] as JewelcraftingPanel
 	var list := panel.get_node("%RecipeList") as RecipeList
 
-	var widths: Dictionary[float, bool] = {}
+	# Seit PRD Juwelier v2 hat jeder Rahmen sein Freischalt-Level: "Juwelier-Level 13" ist eine
+	# Ziffer breiter als "Juwelier-Level 5". Verglichen werden deshalb Rahmen mit gleich vielen
+	# Ziffern im Level; nur der Name darf die Breite nicht ändern.
+	var widths_by_level_digits: Dictionary[int, Dictionary] = {}
 	for child in list.get_children():
 		if child is RecipeListEntry:
 			(child.get_node("%Frame") as Button).pressed.emit()
 			await wait_process_frames(3)
+			var recipe := GameState.game_content.get_jewelcrafting_recipe(
+				(child as RecipeListEntry).get_recipe_id()
+			)
+			var level_digits := str(recipe.required_level).length()
+			var widths: Dictionary = widths_by_level_digits.get(level_digits, {})
 			widths[host.get_combined_minimum_size().x] = true
+			widths_by_level_digits[level_digits] = widths
 
-	assert_eq(widths.size(), 1, "alle Rahmen: dieselbe Breite, gefunden: %s" % [widths.keys()])
+	for level_digits in widths_by_level_digits:
+		var widths_of_group := widths_by_level_digits[level_digits]
+		assert_eq(
+			widths_of_group.size(),
+			1,
+			(
+				"Level mit %d Ziffern: dieselbe Breite, gefunden: %s"
+				% [level_digits, widths_of_group.keys()]
+			)
+		)
 
 
 func test_the_recipe_list_scrolls_in_an_area_of_the_configured_height() -> void:

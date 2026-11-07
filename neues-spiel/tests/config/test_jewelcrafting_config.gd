@@ -3,7 +3,7 @@ extends GutTest
 # Neu, ohne TS-Vorlage (PRD Juwelier 7, 8 und 9): die Configs des Juweliers. Jede Resource-Klasse
 # hat einen Test, der alle zugehörigen .tres lädt und `validate()` aufruft (Regel 8). Erwartet nach
 # dem PRD: Level-Cap 20 und die XP-Kurve der Schmiede (smithing.tres), das Rezept des Keilrahmens
-# mit 30 Kupferbarren, 15 XP und Level 1, die Farben Kupfer (b87333) und Gold (ffc23d).
+# mit 20 Kupferbarren, 60 XP und Level 1, die Farben Kupfer (b87333) und Gold (ffc23d).
 
 const CONFIG_DIRECTORY: String = "res://src/config"
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
@@ -77,7 +77,7 @@ func test_the_jewelcrafting_skill_has_level_cap_20_and_the_curve_of_the_smithing
 	assert_eq(jewelcrafting.validate(), [] as Array[String])
 
 
-func test_the_wedge_frame_recipe_costs_30_ingots_and_gives_15_xp_at_level_1() -> void:
+func test_the_wedge_frame_recipe_costs_20_ingots_and_gives_60_xp_at_level_1() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
 
 	var recipe := content.get_jewelcrafting_recipe("craft_copper_wedge_frame")
@@ -85,10 +85,10 @@ func test_the_wedge_frame_recipe_costs_30_ingots_and_gives_15_xp_at_level_1() ->
 	assert_not_null(recipe)
 	assert_eq(recipe.output_item_id, "copper_wedge_frame")
 	assert_eq(recipe.required_level, 1)
-	assert_eq(recipe.xp_reward, 15)
+	assert_eq(recipe.xp_reward, 60)
 	assert_eq(recipe.inputs.size(), 1)
 	assert_eq(recipe.inputs[0].item_id, "ingot_copper")
-	assert_eq(recipe.inputs[0].quantity, 30)
+	assert_eq(recipe.inputs[0].quantity, 20)
 	assert_eq(recipe.get_skill_type(), Skills.SkillType.JEWELCRAFTING)
 	assert_eq(recipe.get_output_quantity(), 1)
 

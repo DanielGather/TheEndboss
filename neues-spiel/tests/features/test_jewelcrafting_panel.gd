@@ -149,12 +149,12 @@ func test_choosing_the_frame_shows_shape_bonuses_and_material() -> void:
 	assert_eq(
 		_label(panel, "CompleteBonusLabel").text, "Voll (alle Bonusfelder belegt): weitere +10 %"
 	)
-	assert_eq(_label(panel, "RewardLabel").text, "Belohnung: +15 XP")
+	assert_eq(_label(panel, "RewardLabel").text, "Belohnung: +60 XP")
 
 
 func test_the_button_is_off_with_a_reason_when_the_material_is_missing() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 29}))
+	start_game_with(_character({"ingot_copper": 19}))
 
 	_choose(panel)
 
@@ -162,9 +162,9 @@ func test_the_button_is_off_with_a_reason_when_the_material_is_missing() -> void
 	assert_eq(_label(panel, "BlockedLabel").text, "Nicht genug Material")
 
 
-func test_the_button_is_on_with_30_ingots() -> void:
+func test_the_button_is_on_with_20_ingots() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 30}))
+	start_game_with(_character({"ingot_copper": 20}))
 
 	_choose(panel)
 
@@ -181,7 +181,7 @@ func test_the_button_is_off_with_a_reason_when_the_storage_is_full() -> void:
 			full_storage.append(
 				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
 			)
-	start_game_with(_character({"ingot_copper": 30}).with_storage_grid(full_storage))
+	start_game_with(_character({"ingot_copper": 20}).with_storage_grid(full_storage))
 
 	_choose(panel)
 
@@ -191,7 +191,7 @@ func test_the_button_is_off_with_a_reason_when_the_storage_is_full() -> void:
 
 func test_pressing_make_crafts_the_frame_into_the_storage_with_xp() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 35}))
+	start_game_with(_character({"ingot_copper": 25}))
 	_choose(panel)
 
 	_craft_button(panel).pressed.emit()
@@ -201,20 +201,20 @@ func test_pressing_make_crafts_the_frame_into_the_storage_with_xp() -> void:
 	for grid_entry in GameState.save_data.storage_grid:
 		found_frame = found_frame or grid_entry.item_id == "copper_wedge_frame"
 	assert_true(found_frame, "der Rahmen liegt im Lager")
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 15)
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 60)
 	assert_eq(repository.saved_documents.size(), 1)
 
 
 func test_after_making_the_panel_shows_the_numbers_and_confirms() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 30}))
+	start_game_with(_character({"ingot_copper": 20}))
 	_choose(panel)
 
 	_craft_button(panel).pressed.emit()
 
 	assert_eq(
 		((panel.get_node("%SkillBadge") as Node).get_node("%XpDetailLabel") as Label).text,
-		"15 / 60 XP"
+		"0 / 120 XP"
 	)
-	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt, +15 XP.")
+	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt, +60 XP.")
 	assert_true(_craft_button(panel).disabled, "die Barren sind aufgebraucht")

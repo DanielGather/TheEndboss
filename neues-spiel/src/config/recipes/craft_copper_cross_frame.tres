@@ -12,5 +12,6 @@ quantity = 10
 script = ExtResource("2_recipe")
 id = "craft_copper_cross_frame"
 output_item_id = "copper_cross_frame"
-xp_reward = 15
+required_level = 5
+xp_reward = 25
 inputs = Array[ExtResource("1_input")]([SubResource("Resource_ingots")])

@@ -1,7 +1,7 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Juwelier v2, Abschnitt 7 und 9): die Ausgabe-PrÃ¼fung des Juweliers. Ein
-# Juwelier-Rezept darf einen Rahmen oder Schmuck (Slot RING oder NECK) ergeben, andere AusrÃ¼stung
+# Neu, ohne TS-Vorlage (PRD Juwelier v2, Abschnitt 7 und 9): die Ausgabe-Prüfung des Juweliers. Ein
+# Juwelier-Rezept darf einen Rahmen oder Schmuck (Slot RING oder NECK) ergeben, andere Ausrüstung
 # bleibt verboten.
 
 const SLOT := GridEquipmentItemDef.EquipmentSlot

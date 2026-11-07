@@ -2,8 +2,8 @@ extends GameStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 8): Der `GameState` führt das Herstellen des Rahmens aus, nach
 # dem Muster von Schmelzen und Schmieden (test_game_state_crafting.gd). Erwartet aus der Config:
-# craft_copper_wedge_frame = Level 1, 30 x ingot_copper -> copper_wedge_frame (ins Lager), +15 XP;
-# jewelcrafting.tres: Level 2 ab 60 XP.
+# craft_copper_wedge_frame = Level 1, 20 x ingot_copper -> copper_wedge_frame (ins Lager), +60 XP;
+# jewelcrafting.tres: Level 2 ab 60 XP (Kurve der Schmiede bis zur neuen Kurve).
 
 const RECIPE_ID: String = "craft_copper_wedge_frame"
 
@@ -16,7 +16,7 @@ func _find_frame(grid: Array[GridItemEntry]) -> GridItemEntry:
 
 
 func test_crafting_consumes_the_ingots_and_puts_the_frame_into_the_storage() -> void:
-	start_with(character_with_inventory({"ingot_copper": 35}))
+	start_with(character_with_inventory({"ingot_copper": 25}))
 
 	var outcome := game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
@@ -29,18 +29,18 @@ func test_crafting_consumes_the_ingots_and_puts_the_frame_into_the_storage() -> 
 	assert_eq(game_state.save_data.account_stats.equipment_crafted_count, 1)
 
 
-func test_crafting_grants_15_xp_to_jewelcrafting_only() -> void:
-	start_with(character_with_inventory({"ingot_copper": 30}))
+func test_crafting_grants_60_xp_to_jewelcrafting_only() -> void:
+	start_with(character_with_inventory({"ingot_copper": 20}))
 
 	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
-	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 15)
+	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 60)
 	assert_eq(game_state.save_data.skills.smithing.xp, 0)
 	assert_eq(game_state.save_data.skills.smelting.xp, 0)
 
 
 func test_crafting_announces_skill_inventory_and_grid_and_saves_once() -> void:
-	start_with(character_with_inventory({"ingot_copper": 30}))
+	start_with(character_with_inventory({"ingot_copper": 20}))
 
 	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
@@ -56,7 +56,7 @@ func test_a_level_up_adds_the_level_up_event() -> void:
 	var skills := SkillSet.create_initial().with_progress(
 		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(1, 45)
 	)
-	start_with(character_with_inventory({"ingot_copper": 30}).with_skills(skills))
+	start_with(character_with_inventory({"ingot_copper": 20}).with_skills(skills))
 
 	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
@@ -65,7 +65,7 @@ func test_a_level_up_adds_the_level_up_event() -> void:
 
 
 func test_crafting_without_enough_ingots_changes_nothing() -> void:
-	start_with(character_with_inventory({"ingot_copper": 29}))
+	start_with(character_with_inventory({"ingot_copper": 19}))
 	var state_before := game_state.save_data
 
 	var outcome := game_state.craft_jewelcrafting_recipe(RECIPE_ID)
@@ -76,7 +76,7 @@ func test_crafting_without_enough_ingots_changes_nothing() -> void:
 
 
 func test_crafting_an_unknown_recipe_is_refused() -> void:
-	start_with(character_with_inventory({"ingot_copper": 30}))
+	start_with(character_with_inventory({"ingot_copper": 20}))
 	var state_before := game_state.save_data
 
 	var outcome := game_state.craft_jewelcrafting_recipe("craft_nothing")
@@ -85,7 +85,7 @@ func test_crafting_an_unknown_recipe_is_refused() -> void:
 
 
 func test_the_check_names_the_reason_without_changing_anything() -> void:
-	start_with(character_with_inventory({"ingot_copper": 29}))
+	start_with(character_with_inventory({"ingot_copper": 19}))
 	var state_before := game_state.save_data
 
 	var outcome := game_state.check_jewelcrafting_recipe(RECIPE_ID)
@@ -96,7 +96,7 @@ func test_the_check_names_the_reason_without_changing_anything() -> void:
 
 
 func test_the_check_approves_a_craftable_recipe() -> void:
-	start_with(character_with_inventory({"ingot_copper": 30}))
+	start_with(character_with_inventory({"ingot_copper": 20}))
 
 	assert_true(game_state.check_jewelcrafting_recipe(RECIPE_ID).is_ok)
 	assert_not_saved()
