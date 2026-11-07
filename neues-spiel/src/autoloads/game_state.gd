@@ -252,11 +252,22 @@ func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 
 ## Dev: legt ein Ausrüstungs-Item (z. B. einen Rahmen) ohne Herstellen ins Lager (Instanz-ID
 ## `debug-<n>`). Nur der Debug-Item-Geber ruft das, und der gibt es nur im Debug-Build. Ein volles
-## Lager ändert nichts (GRID_NO_SPACE).
-func add_debug_equipment_to_storage(item_id: String) -> Outcome:
+## Lager ändert nichts (GRID_NO_SPACE). Mit einer Qualität über Normal steht sie samt Effekt
+## (`artwork_effect_id`, nur bei Kunstwerk) an der Instanz; eine unbekannte Effekt-ID ändert nichts
+## (SAVE_INVALID_ARTWORK_EFFECT).
+func add_debug_equipment_to_storage(
+	item_id: String,
+	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
+	artwork_effect_id: String = ""
+) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
+	if not artwork_effect_id.is_empty():
+		if game_content.artwork_effect_pool.get_effect(artwork_effect_id) == null:
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT, "Unbekannter Effekt: %s" % artwork_effect_id
+			)
 
 	var used_instance_ids: Dictionary[String, bool] = {}
 	for grid_entry in save_data.get_all_grid_entries():
@@ -264,19 +275,26 @@ func add_debug_equipment_to_storage(item_id: String) -> Outcome:
 	var debug_number := 0
 	while used_instance_ids.has("debug-%d" % debug_number):
 		debug_number += 1
+	var instance_id := "debug-%d" % debug_number
 
 	var addition := InventoryGrid.add_item_with_full_failure(
 		save_data.storage_grid,
 		game_content.inventory_grid_config.storage_grid_size,
 		game_content.get_equipment_shapes_by_item_id(),
 		item_id,
-		"debug-%d" % debug_number,
+		instance_id,
 		ErrorCodes.GRID_NO_SPACE,
 		"Das Lager ist voll"
 	)
 	if not addition.is_ok:
 		return addition
-	_commit(save_data.with_storage_grid((addition as GridAddition).entries))
+	_commit(
+		save_data.with_storage_grid((addition as GridAddition).entries).with_quality_data(
+			_with_debug_quality(save_data.item_qualities, instance_id, quality),
+			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
+			save_data.quality_pity
+		)
+	)
 	return Outcome.success()
 
 
@@ -487,6 +505,24 @@ func _crafting_state() -> CraftingState:
 	return CraftingState.create(
 		save_data.skills, save_data.inventory, save_data.storage_grid, save_data.account_stats
 	)
+
+
+func _with_debug_quality(
+	item_qualities: Dictionary[String, int], instance_id: String, quality: ItemQuality.Tier
+) -> Dictionary[String, int]:
+	var qualities: Dictionary[String, int] = item_qualities.duplicate()
+	if quality != ItemQuality.Tier.NORMAL:
+		qualities[instance_id] = quality
+	return qualities
+
+
+func _with_debug_effect(
+	item_artwork_effects: Dictionary[String, String], instance_id: String, effect_id: String
+) -> Dictionary[String, String]:
+	var effects: Dictionary[String, String] = item_artwork_effects.duplicate()
+	if not effect_id.is_empty():
+		effects[instance_id] = effect_id
+	return effects
 
 
 func _item_upgrade_state() -> ItemUpgradeState:

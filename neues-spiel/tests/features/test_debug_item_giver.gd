@@ -60,6 +60,12 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Mehrfach] Schräge Doppelfassung ins Lager",
 				"[Mehrfach] Brust und Ring ins Lager",
 				"Alle Rahmen prüfen",
+				"[Kunstwerk] Kupferring: Zwillingsfeuer ins Lager",
+				"[Kunstwerk] Kupferring: Glutkern ins Lager",
+				"[Kunstwerk] Kupferring: Funkenschild ins Lager",
+				"[Kunstwerk] Kupferring: Krit-Glut ins Lager",
+				"[Kunstwerk] Kupferring: Phönixfeder ins Lager",
+				"[Kunstwerk] Kupferring: Schmelzpunkt ins Lager",
 			]
 			as Array[String]
 		)
@@ -164,3 +170,68 @@ func test_a_second_click_gets_a_new_instance_id() -> void:
 		if grid_entry.item_id == "copper_wedge_frame":
 			frame_ids.append(grid_entry.instance_id)
 	assert_eq(frame_ids, ["debug-0", "debug-1"] as Array[String])
+
+
+# Kunstwerk-Ringe (PRD Crafting-Qualität 8, Debug-Item-Geber): ein Kupferring als Kunstwerk mit
+# jeweils einem Effekt des Pools, damit sich die Effekte im Spiel ausprobieren lassen.
+
+
+func _artwork_button(giver: DebugItemGiver, effect_name: String) -> Button:
+	for button in _buttons(giver):
+		if button.text == "[Kunstwerk] Kupferring: %s ins Lager" % effect_name:
+			return button
+	fail_test("kein Knopf für %s" % effect_name)
+	return Button.new()
+
+
+func _find_entry(item_id: String) -> GridItemEntry:
+	for grid_entry in GameState.save_data.storage_grid:
+		if grid_entry.item_id == item_id:
+			return grid_entry
+	return null
+
+
+func test_an_artwork_button_puts_a_ring_with_that_effect_into_the_storage() -> void:
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	_artwork_button(giver, "Glutkern").pressed.emit()
+
+	var ring := _find_entry("copper_ring")
+	assert_not_null(ring, "der Ring liegt im Lager")
+	assert_eq(GameState.save_data.item_qualities[ring.instance_id], ItemQuality.Tier.ARTWORK)
+	assert_eq(GameState.save_data.item_artwork_effects[ring.instance_id], "ember_core")
+	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
+	assert_eq(_message_text(giver), "Kupferring (Kunstwerk, Glutkern) ins Lager gelegt.")
+
+
+func test_every_artwork_button_gives_its_own_effect() -> void:
+	var expected_ids: Dictionary[String, String] = {
+		"Zwillingsfeuer": "twin_fire",
+		"Glutkern": "ember_core",
+		"Funkenschild": "spark_shield",
+		"Krit-Glut": "crit_ember",
+		"Phönixfeder": "phoenix_feather",
+		"Schmelzpunkt": "melting_point",
+	}
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	for effect_name in expected_ids:
+		_artwork_button(giver, effect_name).pressed.emit()
+
+	var found_effect_ids: Array[String] = []
+	found_effect_ids.assign(GameState.save_data.item_artwork_effects.values())
+	found_effect_ids.sort()
+	var expected_effect_ids: Array[String] = []
+	expected_effect_ids.assign(expected_ids.values())
+	expected_effect_ids.sort()
+	assert_eq(found_effect_ids, expected_effect_ids)
+
+
+func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:
+	assert_eq(DebugItemGiverConfig.new().artwork_ring_item_id, "copper_ring")
+	var config := DebugItemGiverConfig.new()
+	config.artwork_ring_item_id = " "
+
+	assert_string_contains(" ".join(config.validate()), "artwork_ring_item_id")

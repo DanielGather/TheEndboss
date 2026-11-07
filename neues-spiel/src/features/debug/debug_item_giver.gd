@@ -41,6 +41,7 @@ func _ready() -> void:
 		_add_frame_button(frame_item)
 	if not frame_items.is_empty():
 		_add_check_frames_button()
+	_add_artwork_ring_buttons()
 
 
 func _collect_frame_items() -> Array[GridEquipmentItemDef]:
@@ -71,6 +72,25 @@ func _add_frame_button(frame_item: GridEquipmentItemDef) -> void:
 	give_button.theme_type_variation = &"SecondaryButton"
 	give_button.pressed.connect(_on_give_frame_pressed.bind(frame_item))
 	_add_to_grid(give_button)
+
+
+## Je Effekt des Pools ein Knopf: ein Kunstwerk-Ring mit genau diesem Effekt ins Lager (PRD
+## Crafting-Qualität 8), um die Effekte im Spiel auszuprobieren.
+func _add_artwork_ring_buttons() -> void:
+	var ring_item := GameState.game_content.get_item(config.artwork_ring_item_id)
+	if ring_item == null:
+		return
+	for pool_entry in GameState.game_content.artwork_effect_pool.entries:
+		var artwork_button := Button.new()
+		artwork_button.text = (
+			"[Kunstwerk] %s: %s ins Lager"
+			% [ring_item.display_name, pool_entry.effect.display_name]
+		)
+		artwork_button.theme_type_variation = &"SecondaryButton"
+		artwork_button.pressed.connect(
+			_on_give_artwork_ring_pressed.bind(ring_item, pool_entry.effect)
+		)
+		_add_to_grid(artwork_button)
 
 
 func _add_check_frames_button() -> void:
@@ -112,6 +132,19 @@ func _on_give_frame_pressed(frame_item: GridEquipmentItemDef) -> void:
 	var outcome := GameState.add_debug_equipment_to_storage(frame_item.id)
 	if outcome.is_ok:
 		_message_label.text = "%s ins Lager gelegt." % frame_item.display_name
+	else:
+		_message_label.text = outcome.message
+	_message_label.visible = true
+
+
+func _on_give_artwork_ring_pressed(ring_item: ItemDef, effect: ArtworkEffectDef) -> void:
+	var outcome := GameState.add_debug_equipment_to_storage(
+		ring_item.id, ItemQuality.Tier.ARTWORK, effect.id
+	)
+	if outcome.is_ok:
+		_message_label.text = (
+			"%s (Kunstwerk, %s) ins Lager gelegt." % [ring_item.display_name, effect.display_name]
+		)
 	else:
 		_message_label.text = outcome.message
 	_message_label.visible = true

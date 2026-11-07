@@ -7,10 +7,16 @@ extends Resource
 ## Wie viele Stück ein Klick gibt. Zehn Kupfererz sind genau ein Kupferbarren (recipes.config.ts).
 @export var quantity_per_click: int = 10
 
+@export_group("Kunstwerk-Ringe")
+## Das Item, das die Knöpfe "Kunstwerk-Ring mit Effekt X" als Kunstwerk ins Lager legen.
+@export var artwork_ring_item_id: String = "copper_ring"
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if quantity_per_click <= 0:
 		problems.append("quantity_per_click muss größer als 0 sein (ist %d)." % quantity_per_click)
+	if artwork_ring_item_id.strip_edges().is_empty():
+		problems.append("artwork_ring_item_id darf nicht leer sein.")
 	return problems
