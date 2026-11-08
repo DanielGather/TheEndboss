@@ -17,8 +17,8 @@ func _gameplay() -> WarlockGameplayConfig:
 	config.wave.damage = 0.0
 	# Die Wut (Phase 3) hat eigene Tests (`test_warlock_boss_enrage.gd`): Hier gilt der Takt ohne
 	# sie.
-	config.enrage.ability_speed_multiplier = 1.0
-	config.enrage.movement_speed_multiplier = 1.0
+	config.phases.enrage_cooldown_multiplier = 1.0
+	config.phases.enrage_movement_speed_multiplier = 1.0
 	return config
 
 

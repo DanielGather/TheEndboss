@@ -66,7 +66,11 @@ static func build_visual_config() -> WarlockVisualConfig:
 static func build_gameplay_config() -> WarlockGameplayConfig:
 	var config := WarlockGameplayConfig.new()
 	config.movement = BossMovementConfig.new()
-	config.enrage = WarlockEnrageConfig.new()
+	# Bis die alten Fähigkeiten ersetzt sind, gelten die Zahlen der Referenz: Phase 2 bei 70 %, die
+	# Abstände in der Wut halbiert.
+	config.phases = WarlockPhasesConfig.new()
+	config.phases.phase2_hp_ratio = 0.7
+	config.phases.enrage_cooldown_multiplier = 0.5
 	config.bolt = WarlockBoltConfig.new()
 	config.wave = WarlockWaveConfig.new()
 	config.pillars = WarlockPillarsConfig.new()

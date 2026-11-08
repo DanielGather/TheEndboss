@@ -3,11 +3,11 @@ extends GutTest
 # Zu `enrageAbilitySpeedMultiplier` und `enrageMovementSpeedMultiplier` (warlock.behavior.ts,
 # TheIdle) gibt es in der Referenz keinen Test; alle Tests sind neu, die Erwartung von Hand
 # gerechnet. Die Wut gilt ab Phase 3: Alle Abstände der Fähigkeiten werden durch
-# `ability_speed_multiplier` (2) geteilt, die Geschwindigkeit der Bewegung wird mit
-# `movement_speed_multiplier` (2,5) multipliziert; beide unabhängig. Der Abstand wirkt beim nächsten
-# Neuansetzen eines Takts (der erste Abstand bleibt, wie er war). Eine Eigenheit der Referenz: Im
-# Frame, der Phase 3 beginnt, läuft die Bewegung noch mit dem Tempo von Phase 2 (sie kommt vor dem
-# Phasenwechsel), die Fähigkeiten schon mit der Wut.
+# `enrage_cooldown_multiplier` (hier 0,5) geteilt, die Geschwindigkeit der Bewegung wird mit
+# `enrage_movement_speed_multiplier` (2,5) multipliziert; beide unabhängig. Der Abstand wirkt beim
+# nächsten Neuansetzen eines Takts (der erste Abstand bleibt, wie er war). Eine Eigenheit der
+# Referenz: Im Frame, der Phase 3 beginnt, läuft die Bewegung noch mit dem Tempo von Phase 2 (sie
+# kommt vor dem Phasenwechsel), die Fähigkeiten schon mit der Wut.
 #
 # Aufbau: Der Boss wird mit einem Schritt von 0 ms "vorbereitet": Er wechselt in die gewünschte
 # Phase, wählt sein Ziel, und die Welle (Phase 2) und die erste Säule (Phase 3) werden gleich
@@ -71,7 +71,7 @@ func test_the_acceleration_scales_with_the_speed_in_phase_three() -> void:
 
 func test_the_movement_factor_comes_from_the_config() -> void:
 	var gameplay := _gameplay()
-	gameplay.enrage.movement_speed_multiplier = 1.5
+	gameplay.phases.enrage_movement_speed_multiplier = 1.5
 	var boss := _prepared_boss(75.0, gameplay)
 
 	WarlockBossFixture.step(boss, 1000.0)
@@ -96,8 +96,8 @@ func test_the_frame_that_enters_phase_three_still_moves_at_the_old_speed() -> vo
 
 func test_the_ability_factor_does_not_change_the_movement() -> void:
 	var gameplay := _gameplay()
-	gameplay.enrage.ability_speed_multiplier = 4.0
-	gameplay.enrage.movement_speed_multiplier = 1.0
+	gameplay.phases.enrage_cooldown_multiplier = 0.25
+	gameplay.phases.enrage_movement_speed_multiplier = 1.0
 	var boss := _prepared_boss(75.0, gameplay)
 
 	WarlockBossFixture.step(boss, 1000.0)
@@ -133,7 +133,7 @@ func test_before_phase_three_the_bolt_interval_is_not_shortened() -> void:
 
 func test_the_ability_factor_comes_from_the_config_for_bolts() -> void:
 	var gameplay := _gameplay()
-	gameplay.enrage.ability_speed_multiplier = 4.0
+	gameplay.phases.enrage_cooldown_multiplier = 0.25
 	var boss := _prepared_boss(75.0, gameplay)
 
 	_steps(boss, 10)
@@ -188,7 +188,7 @@ func test_in_phase_three_the_pillars_come_every_125_ms() -> void:
 func test_the_ability_factor_comes_from_the_config_for_pillars() -> void:
 	# Faktor 1: wie ohne Wut, die zweite Säule im dritten Schritt (Zähler 250, 150, 50, -50).
 	var gameplay := _gameplay()
-	gameplay.enrage.ability_speed_multiplier = 1.0
+	gameplay.phases.enrage_cooldown_multiplier = 1.0
 	var boss := _prepared_boss(75.0, gameplay)
 
 	_steps(boss, 2)
@@ -196,3 +196,42 @@ func test_the_ability_factor_comes_from_the_config_for_pillars() -> void:
 
 	_steps(boss, 1)
 	assert_eq(boss.get_pillar_ability().get_zones().size(), 2)
+
+
+# --- Faktoren der neuen Wut (PRD Abschnitt 5) ---
+
+
+func test_the_enrage_starts_exactly_at_the_enrage_ratio_and_stays() -> void:
+	var boss := WarlockBossFixture.build(_gameplay())
+	boss.take_damage(74.0)
+	WarlockBossFixture.step(boss, 16.0)
+	assert_false(boss.is_enraged())
+
+	boss.take_damage(1.0)
+	WarlockBossFixture.step(boss, 16.0)
+	assert_true(boss.is_enraged())
+
+	boss.heal(90.0)
+	WarlockBossFixture.step(boss, 16.0)
+	assert_true(boss.is_enraged())
+
+
+func test_the_cast_animation_ends_sooner_in_the_enrage() -> void:
+	# Bei Faktor 2 ist der Cast nach der halben Dauer vorbei; 0,6 der Dauer reichen in der Wut,
+	# ohne Wut läuft er noch.
+	var gameplay := _gameplay()
+	gameplay.phases.enrage_cast_speed_multiplier = 2.0
+	var visual := WarlockFixture.build_visual_config()
+	var cast_ms := visual.get_cast_duration_ms()
+	var calm := WarlockBossFixture.build(_gameplay(), visual)
+	var enraged := WarlockBossFixture.build(gameplay, visual)
+	enraged.take_damage(75.0)
+	WarlockBossFixture.step(enraged, 0.0)
+	calm.get_animation().trigger_cast()
+	enraged.get_animation().trigger_cast()
+
+	WarlockBossFixture.step(calm, cast_ms * 0.6)
+	WarlockBossFixture.step(enraged, cast_ms * 0.6)
+
+	assert_eq(calm.get_animation().state, WarlockAnimation.State.CAST)
+	assert_eq(enraged.get_animation().state, WarlockAnimation.State.WALK)

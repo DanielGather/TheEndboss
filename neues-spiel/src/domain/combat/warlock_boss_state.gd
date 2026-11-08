@@ -65,6 +65,12 @@ func get_phase() -> BossPhase.Phase:
 	return _phase
 
 
+## Ist die Wut ausgelöst? Sie beginnt einmal beim Lebensanteil `enrage_hp_ratio` (Phase 3) und
+## bleibt bis zum Ende des Kampfes.
+func is_enraged() -> bool:
+	return _phase == BossPhase.Phase.THREE
+
+
 ## Die Mitte des Körpers (die Position der Logik, der Anker im Bild).
 func get_position() -> Vector2:
 	return _mover.position
@@ -151,7 +157,11 @@ func advance(
 ) -> float:
 	_move(delta_ms, player, arena_size, rng)
 	_advance_phase()
-	_animation.advance(delta_ms, _visual.get_cast_duration_ms(), _visual.get_hurt_duration_ms())
+	_animation.advance(
+		delta_ms,
+		_visual.get_cast_duration_ms() / _get_cast_speed_multiplier(),
+		_visual.get_hurt_duration_ms()
+	)
 
 	var damage_to_player := _advance_abilities(delta_ms, player, arena_size, rng)
 	_animation.resolve_facing(
@@ -192,20 +202,33 @@ func _collect(tick: WarlockAbilityTick) -> float:
 	return tick.damage_to_player
 
 
-## Die Wut, Teil 1 (`enrageAbilitySpeedMultiplier`): ab Phase 3 teilt dieser Faktor alle Abstände
-## der Fähigkeiten, sie kommen also öfter; davor 1 (keine Änderung).
-func _get_ability_interval_divisor() -> float:
-	if _phase == BossPhase.Phase.THREE:
-		return _gameplay.enrage.ability_speed_multiplier
+## Die Wut, Teil 1: Abstände und Abklingzeiten der Fähigkeiten gelten mal diesem Faktor (kleiner als
+## 1 = öfter); ohne Wut 1 (keine Änderung).
+func _get_cooldown_multiplier() -> float:
+	if is_enraged():
+		return _gameplay.phases.enrage_cooldown_multiplier
 	return 1.0
 
 
-## Die Wut, Teil 2 (`enrageMovementSpeedMultiplier`): ab Phase 3 multipliziert dieser Faktor die
-## Geschwindigkeit der Bewegung, unabhängig vom Faktor der Fähigkeiten; davor 1.
+## Die Wut, Teil 2: Die Cast-Animation läuft mit diesem Tempo (größer als 1 = schneller); ohne Wut
+## 1. Die Vorwarnzeiten (`enrage_telegraph_multiplier`) braucht erst die Feuerwand.
+func _get_cast_speed_multiplier() -> float:
+	if is_enraged():
+		return _gameplay.phases.enrage_cast_speed_multiplier
+	return 1.0
+
+
+## Die Wut, Teil 3 (`enrageMovementSpeedMultiplier`): multipliziert die Geschwindigkeit der
+## Bewegung, unabhängig von den Faktoren der Fähigkeiten; ohne Wut 1.
 func _get_movement_speed_multiplier() -> float:
-	if _phase == BossPhase.Phase.THREE:
-		return _gameplay.enrage.movement_speed_multiplier
+	if is_enraged():
+		return _gameplay.phases.enrage_movement_speed_multiplier
 	return 1.0
+
+
+## Der Teiler der alten Fähigkeiten: Abstände geteilt durch ihn = Abstände mal Abkling-Faktor.
+func _get_ability_interval_divisor() -> float:
+	return 1.0 / _get_cooldown_multiplier()
 
 
 ## Die Bewegung: Ist das nächste Geschoss in höchstens `telegraph_duration_s` fällig, bremst der

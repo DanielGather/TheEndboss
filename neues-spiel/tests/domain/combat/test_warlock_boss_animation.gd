@@ -18,7 +18,11 @@ func _still_boss() -> WarlockBossState:
 
 
 func _quiet_boss() -> WarlockBossState:
-	return WarlockBossFixture.build(WarlockBossFixture.quiet_gameplay_config())
+	# Die Wut zaubert schneller (`enrage_cast_speed_multiplier`, eigener Test in
+	# `test_warlock_boss_enrage.gd`); hier zählen die Schritte der Referenz.
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.phases.enrage_cast_speed_multiplier = 1.0
+	return WarlockBossFixture.build(gameplay)
 
 
 func _steps(boss: WarlockBossState, count: int, player: CircleHitbox = null) -> void:

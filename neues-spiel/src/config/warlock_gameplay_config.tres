@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WarlockGameplayConfig" format=3 uid="uid://c5xcmwcrj07l4"]
 
 [ext_resource type="Script" uid="uid://bmlq66q0scd8y" path="res://src/config/warlock_bolt_config.gd" id="1_8mt8g"]
-[ext_resource type="Script" uid="uid://dw1uygasbg4l5" path="res://src/config/warlock_enrage_config.gd" id="2_r04cc"]
+[ext_resource type="Script" uid="uid://dw1uygasbg4l5" path="res://src/config/warlock_phases_config.gd" id="2_r04cc"]
 [ext_resource type="Script" uid="uid://bt122bu4v8sbe" path="res://src/config/boss_movement_config.gd" id="3_hlt6p"]
 [ext_resource type="Script" uid="uid://4qwik8kcwia0" path="res://src/config/warlock_pillars_config.gd" id="4_hqxep"]
 [ext_resource type="Script" uid="uid://lfoqcn3c816t" path="res://src/config/warlock_gameplay_config.gd" id="5_76qca"]
@@ -25,7 +25,7 @@ script = ExtResource("6_3l6p8")
 [resource]
 script = ExtResource("5_76qca")
 movement = SubResource("Resource_trfco")
-enrage = SubResource("Resource_ywpol")
+phases = SubResource("Resource_ywpol")
 bolt = SubResource("Resource_3c36q")
 wave = SubResource("Resource_n45np")
 pillars = SubResource("Resource_msfw0")

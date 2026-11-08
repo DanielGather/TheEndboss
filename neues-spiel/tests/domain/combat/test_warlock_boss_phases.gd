@@ -86,8 +86,8 @@ func test_a_reached_phase_is_kept_when_the_boss_heals() -> void:
 
 func test_the_phases_follow_the_thresholds_of_the_config() -> void:
 	var gameplay := WarlockFixture.build_gameplay_config()
-	gameplay.phase2_hp_threshold = 0.9
-	gameplay.phase3_hp_threshold = 0.6
+	gameplay.phases.phase2_hp_ratio = 0.9
+	gameplay.phases.enrage_hp_ratio = 0.6
 	var boss := WarlockBossFixture.build(gameplay)
 	boss.take_damage(10.0)
 	_step(boss)
