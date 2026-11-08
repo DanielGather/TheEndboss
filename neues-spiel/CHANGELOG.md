@@ -1,12 +1,22 @@
 # Patchnotes
 
-## 0.1.5 – 07.11.2026
+## 0.1.5 – 08.11.2026
 - Neu: Der Juwelier stellt jetzt Schmuck her. Der Kupferring (ab Level 1, 2 Kupferbarren) gibt +1,5 % Krit-Chance, die Kupferkette (ab Level 3, 3 Kupferbarren, belegt 1 x 2 Felder) +5 % Krit-Schaden und der Kupfer-Siegelring (ab Level 8, 4 Kupferbarren) +1 % Krit-Chance und +3 % Krit-Schaden. Schmuck landet im Lager, lässt sich ins aktive Raster legen, drehen, verbessern und zerstören; Ringe in einer Fassung bekommen den Rahmenbonus
 - Neu: Im Juwelier-Fenster gibt es die Gruppe „Schmuck“ vor den Rahmen. Bei Schmuck zeigt die Detailansicht seine Werte statt der Formvorschau
 - Geändert: Rahmen werden jetzt mit dem Juwelier-Level freigeschaltet: Level 1 Fassung, Schiene, Stab und Kupferner Keilrahmen, Level 2 Winkel und Achteck, Level 3 Doppelfassung und Zickzack, Level 4 T-Stück und Stiefel, Level 5 Kreuz und Riegel, Level 7 Schräge Doppelfassung und Kristall, Level 9 Dreifachfassung und Treppe, Level 11 Säulenrahmen und Brust und Ring, Level 13 Blitz. In jeder Gruppe sind die Rezepte nach Level sortiert
 - Geändert: Rahmen kosten und geben mehr XP nach Größe: klein 10 Kupferbarren und 25 XP, mehrfach 15 Kupferbarren und 35 XP, groß 20 Kupferbarren und 60 XP. Der Kupferne Keilrahmen kostet damit nur noch 20 statt 30 Kupferbarren
 - Geändert: Der Juwelier hat eine neue XP-Kurve ohne Knick bei Level 9 auf 10; Level 13 ist nach 2.400 XP erreicht. Bei bestehenden Spielständen bleibt das Level, bis du das nächste Mal etwas herstellst, dann wird es aus deinen XP neu berechnet
 - Neu: Schaltet ein Level-up des Juweliers neue Rezepte frei, nennt die Meldung sie („Neu: Kreuz, Riegel“)
+- Neu: Schmuck aus dem Juwelier bekommt beim Herstellen eine Qualität: Normal, Gut (+5 % auf alle Werte), Erlesen (+10 %), Meisterwerk (+20 %) oder Kunstwerk (+30 %, sehr selten: 0,1 %). Die Chancen steigen, je weiter dein Juwelier-Level über dem Level des Rezepts liegt (am höchsten 10 Level darüber). Wer 30 Mal hintereinander kein Meisterwerk hergestellt hat, bekommt beim nächsten Mal garantiert mindestens ein Meisterwerk. Rahmen haben keine Qualität
+- Neu: Die Qualität ist überall zu sehen: als farbiger Rand im Inventar (Gut grün, Erlesen blau, Meisterwerk violett, Kunstwerk gold mit Glanz), im Infokasten mit Name, Stufe und Bonus, im Fenster nach dem Rechtsklick auf ein Item und in der Meldung nach dem Herstellen. Die Qualität wirkt auf alle Werte des Items und rechnet mit Verbesserungen und Rahmen zusammen
+- Neu: Ein Kunstwerk bekommt außerdem einen zufälligen Effekt (Zwillingsfeuer, Glutkern, Funkenschild, Krit-Glut, Phönixfeder oder Schmelzpunkt), der mit Erklärung angezeigt wird. Die Effekte wirken noch nicht im Spiel, sie folgen in einem späteren Update
+- Geändert: Der Spielstand hat eine neue Version, damit er die Qualität der Items speichern kann. Alte Spielstände laden weiter, alle bisherigen Items sind Normal
+- Neu: Items im Inventar lassen sich zerstören. Rechtsklick auf ein Item (im aktiven Raster oder im Lager) wählt es, im Fenster daneben gibt es den Knopf „Zerstören“. Nach einer Rückfrage („Ja, zerstören“ oder „Abbrechen“) ist das Item samt seiner Verbesserungsstufe weg; Material kommt nicht zurück
+- Behoben: Beim Level-up erscheint derselbe Wert (zum Beispiel Glühende Macht) nie mehr zweimal, auch nicht in verschiedenen Seltenheiten
+- Neu: Beim Level-up lassen sich die Karten neu würfeln (Knopf unter den Karten oder Taste R, 5 Mal pro Lauf)
+- Neu: Zwei neue Upgrade-Karten für den Dungeon: „Scharfes Auge“ (+3 / +5 / +8 / +15 % Krit-Chance) und „Tödliche Wucht“ (+10 / +15 / +25 / +40 % Krit-Schaden) in Normal, Selten, Episch und Legendär
+- Neu: Im Dungeon öffnet Tab ein Charakterfenster mit allen Werten des Laufs: Leben, Regeneration, Lebensraub, Schaden mit Plus-Schaden, Krit-Chance, Krit-Schaden, Abklingzeit, Tempo, AOE-Radius, Aufsammelradius und was die gewählten Upgrades sonst bringen. Der Lauf ist dabei angehalten; Tab oder Esc schließt es
+- Neu: Der Feuersturm zeigt, wie viel mehr Schaden Gegner im Wirbel nehmen (Fähigkeiten-Leiste und Regeln-Fenster)
 
 ## 0.1.4 – 06.11.2026
 - Behoben: Die Boss-Seite ragte über den Bildschirm hinaus. In der Boss-Auswahl stehen Name und Versuche/Siege jetzt übereinander, daneben der Knopf „Kampf beginnen“, und die Loot-Spalte ist schmaler (die langen Debug-Knöpfe darunter brechen um), damit die Seite in den Bildschirm passt
