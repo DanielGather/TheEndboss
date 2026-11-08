@@ -1,0 +1,30 @@
+class_name PhoenixFeatherRevive
+extends PhoenixRevive
+## Die Wiederbelebung durch die Phönixfeder (PRD Crafting-Qualität 5.2): was ihre Feuer-Explosion
+## tut. Wie die der Phönixasche (`PhoenixRevive`), nur aus der Effekt-Config der Feder (`effect`
+## bleibt leer, die Feder hat keine Zeitlupe und kein eigenes Bild). Reine Daten (Regel 5): Dungeon
+## und Boss-Arena wenden sie an. Ohne Krit.
+
+## Anteil des Lebensraubs, der auf den Schaden der Explosion wirkt.
+var lifesteal_coefficient: float
+
+
+static func create_feather(radius: float, damage: float, lifesteal: float) -> PhoenixFeatherRevive:
+	var revive := PhoenixFeatherRevive.new()
+	revive.explosion_radius_px = radius
+	revive.explosion_damage = damage
+	revive.lifesteal_coefficient = lifesteal
+	return revive
+
+
+## Die Treffer im Dungeon: jeder Gegner im Kreis um die Figur.
+func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
+		hits.append(AbilityHit.create(target_id, explosion_damage))
+	return AbilityHit.tag_all(hits, lifesteal_coefficient)
+
+
+## Trifft die Explosion ein Ziel mit diesem Kreis (Boss-Kampf)?
+func reaches(center: Vector2, target: CircleHitbox) -> bool:
+	return center.distance_to(target.center) <= explosion_radius_px + target.radius
