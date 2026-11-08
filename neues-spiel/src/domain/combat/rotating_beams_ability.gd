@@ -37,6 +37,7 @@ var _telegraph_ms: float = 0.0
 var _start_angle_rad: float = 0.0
 var _rotation_direction: float = 1.0
 var _direction_change_s: float = INF
+var _rotation_speed_multiplier: float = 1.0
 var _hit_cooldown_remaining_ms: float = 0.0
 var _is_cast_requested: bool = false
 var _has_arrived: bool = false
@@ -181,13 +182,22 @@ func advance(
 	telegraph_multiplier: float,
 	can_start: bool,
 	is_available: bool,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	rotation_speed_multiplier: float = 1.0
 ) -> WarlockAbilityTick:
 	_hit_cooldown_remaining_ms = maxf(0.0, _hit_cooldown_remaining_ms - delta_ms)
 	var did_cast := false
 	var damage := 0.0
 	if _state == State.IDLE:
-		_wait(delta_ms, cooldown_multiplier, telegraph_multiplier, can_start, is_available, rng)
+		_wait(
+			delta_ms,
+			cooldown_multiplier,
+			telegraph_multiplier,
+			can_start,
+			is_available,
+			rng,
+			rotation_speed_multiplier
+		)
 	else:
 		did_cast = _advance_sequence(delta_ms)
 		if _state == State.ACTIVE:
@@ -205,7 +215,8 @@ func _wait(
 	telegraph_multiplier: float,
 	can_start: bool,
 	is_available: bool,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	rotation_speed_multiplier: float
 ) -> void:
 	if is_available:
 		_ms_until_next_cast = maxf(0.0, _ms_until_next_cast - delta_ms)
@@ -215,6 +226,7 @@ func _wait(
 
 	_start_angle_rad = rng.randf() * TAU if _config.randomize_start_angle else 0.0
 	_rotation_direction = (1.0 if rng.randf() < 0.5 else -1.0) if _config.random_direction else 1.0
+	_rotation_speed_multiplier = rotation_speed_multiplier
 	_direction_change_s = INF
 	if _config.change_direction:
 		_direction_change_s = (
@@ -313,7 +325,10 @@ func _get_rotation_rad() -> float:
 
 ## Wie viele Grad die Strahlen nach dieser Zeit ohne Richtungswechsel gedreht wären.
 func _get_turned_deg(elapsed_s: float, growth_per_s: float) -> float:
-	return _config.rotation_deg_per_sec * elapsed_s + 0.5 * growth_per_s * elapsed_s * elapsed_s
+	var base_deg := (
+		_config.rotation_deg_per_sec * elapsed_s + 0.5 * growth_per_s * elapsed_s * elapsed_s
+	)
+	return base_deg * _rotation_speed_multiplier
 
 
 ## Trifft einer der Strahlen die Figur und ist kein Schutz mehr nach dem letzten Treffer da? Mehrere

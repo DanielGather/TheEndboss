@@ -133,6 +133,18 @@ func test_a_miss_heal_outside_zero_to_one_hundred_percent_is_rejected() -> void:
 		assert_eq(edge.validate(), [] as Array[String], "%s" % valid_percent)
 
 
+func test_a_pause_below_zero_or_not_finite_is_rejected_but_zero_is_valid() -> void:
+	for invalid_seconds: float in [-1.0, NAN, INF]:
+		var config := _build_valid_config()
+		config.pause_after_big_mechanic_s = invalid_seconds
+
+		assert_string_contains(_problems_of(config), "pause_after_big_mechanic_s")
+
+	var none := _build_valid_config()
+	none.pause_after_big_mechanic_s = 0.0
+	assert_eq(none.validate(), [] as Array[String])
+
+
 func test_a_missing_part_is_reported_by_name() -> void:
 	for part_name: String in [
 		"movement",

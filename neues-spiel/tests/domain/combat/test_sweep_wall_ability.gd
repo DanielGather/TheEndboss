@@ -253,67 +253,36 @@ func test_a_wall_that_starts_ready_casts_in_the_first_step_the_phase_allows_it()
 	assert_true(_step(ability, rng).did_cast)
 
 
-func _run_double_wall(origin: SweepWallAbility.Origin, steps: int) -> Array:
-	var rng := _rng_for(origin)
-	var ability := SweepWallAbility.create(_config)
-	var origins: Array[int] = []
-	var casts := 0
-	var gap_seen := false
-	for step in steps:
-		var tick := ability.advance(STEP_MS, _far_player, ARENA, 1.0, 1.0, true, true, rng, true)
-		casts += 1 if tick.did_cast else 0
-		gap_seen = gap_seen or ability.get_state() == SweepWallAbility.State.GAP
-		if (
-			ability.get_state() == SweepWallAbility.State.TELEGRAPH
-			and (
-				origins.is_empty() or origins[-1] != ability.get_origin() or casts > origins.size()
+func test_a_requested_wall_comes_from_the_side_that_was_asked_for() -> void:
+	for origin: SweepWallAbility.Origin in [
+		SweepWallAbility.Origin.LEFT, SweepWallAbility.Origin.RIGHT
+	]:
+		var ability := SweepWallAbility.create(_config)
+		var rng := _rng_for(
+			(
+				SweepWallAbility.Origin.LEFT
+				if origin == SweepWallAbility.Origin.RIGHT
+				else SweepWallAbility.Origin.RIGHT
 			)
-		):
-			origins.append(ability.get_origin())
-	return [casts, gap_seen, origins]
-
-
-func test_in_the_enrage_a_second_wall_follows_from_the_other_side_after_the_gap() -> void:
-	# Wand 1: Zauber im 10. Schritt, Vorwarnung 12, Fahrt 27 Schritte (weg im 49.), dann 2,5 s Pause
-	# (25 Schritte), dann Vorwarnung und Fahrt der zweiten Wand.
-	_config.second_wall_gap_s = 2.5
-	var result := _run_double_wall(SweepWallAbility.Origin.LEFT, 80)
-
-	assert_eq(result[0], 2, "zwei Zauber")
-	assert_true(result[1], "Pause gesehen")
-	assert_eq(
-		result[2], [SweepWallAbility.Origin.LEFT, SweepWallAbility.Origin.RIGHT] as Array[int]
-	)
-
-
-func test_the_second_wall_comes_from_the_left_when_the_first_came_from_the_right() -> void:
-	var result := _run_double_wall(SweepWallAbility.Origin.RIGHT, 80)
-
-	assert_eq(
-		result[2], [SweepWallAbility.Origin.RIGHT, SweepWallAbility.Origin.LEFT] as Array[int]
-	)
-
-
-func test_the_gap_blocks_other_attacks() -> void:
-	var rng := _rng_for(SweepWallAbility.Origin.LEFT)
-	var ability := SweepWallAbility.create(_config)
-	for step in 49:
-		ability.advance(STEP_MS, _far_player, ARENA, 1.0, 1.0, true, true, rng, true)
-
-	assert_eq(ability.get_state(), SweepWallAbility.State.GAP)
-	assert_true(ability.is_active())
-
-
-func test_the_second_wall_can_hit_again() -> void:
-	var rng := _rng_for(SweepWallAbility.Origin.LEFT)
-	var ability := SweepWallAbility.create(_config)
-	var player := CircleHitbox.create(Vector2(900.0, 500.0), 18.0)
-	var total := 0.0
-	for step in 120:
-		total += (
-			ability
-			. advance(STEP_MS, player, ARENA, 1.0, 1.0, true, true, rng, true)
-			. damage_to_player
 		)
+		ability.request_cast_from(origin)
 
-	assert_eq(total, 80.0, "40 je Wand")
+		var tick := _step(ability, rng, true, false)
+
+		assert_true(tick.did_cast)
+		assert_eq(ability.get_origin(), origin)
+
+
+func test_a_requested_side_is_used_only_once() -> void:
+	var ability := SweepWallAbility.create(_config)
+	var rng := _rng_for(SweepWallAbility.Origin.LEFT)
+	ability.request_cast_from(SweepWallAbility.Origin.RIGHT)
+	_step(ability, rng, true, false)
+	for step in 60:
+		_step(ability, rng, true, false)
+	assert_eq(ability.get_state(), SweepWallAbility.State.IDLE)
+
+	ability.request_cast()
+	_step(ability, rng, true, false)
+
+	assert_eq(ability.get_origin(), SweepWallAbility.Origin.LEFT, "gewürfelt, nicht erzwungen")

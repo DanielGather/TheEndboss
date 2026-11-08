@@ -24,6 +24,12 @@ extends Resource
 ## Wann Phase 2 und die Wut beginnen und was die Wut ändert.
 @export var phases: WarlockPhasesConfig
 
+@export_group("Pause")
+## Nachdem Feuerwand und Strahlenkreuz beide vorbei sind, darf in dieser Zeit (Sekunden) keine der
+## beiden neu beginnen: So kommt die Arkankugel dazwischen zum Zug. Ohne Pause lösten sich die
+## großen Mechaniken ab, und der Warlock schösse nicht mehr.
+@export var pause_after_big_mechanic_s: float = 3.0
+
 @export_group("Heilung bei Fehlschuss")
 ## Für jeden Feuerball, der die Arena verlässt, ohne zu treffen, heilt der Warlock so viel Prozent
 ## seines vollen Lebens. In jeder Phase wirksam. Referenzwert (missHeal.healPercentOfMaxHp): 2.
@@ -64,6 +70,13 @@ func _find_own_problems() -> Array[String]:
 	var problems: Array[String] = []
 	if not is_finite(max_hp) or max_hp <= 0.0:
 		problems.append("max_hp muss endlich und größer als 0 sein (ist %s)." % max_hp)
+	if not is_finite(pause_after_big_mechanic_s) or pause_after_big_mechanic_s < 0.0:
+		problems.append(
+			(
+				"pause_after_big_mechanic_s muss endlich und mindestens 0 sein (ist %s)."
+				% pause_after_big_mechanic_s
+			)
+		)
 	if not is_finite(telegraph_duration_s) or telegraph_duration_s < 0.0:
 		problems.append(
 			(

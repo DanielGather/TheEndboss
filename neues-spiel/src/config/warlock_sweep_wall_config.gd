@@ -23,9 +23,9 @@ extends Resource
 @export var starts_ready: bool = true
 ## Kommt die Wand in der Wut zweimal hintereinander, die zweite von der Gegenseite?
 @export var enrage_second_wall: bool = true
-## Pause in Sekunden zwischen dem Ende der ersten und dem Beginn der Vorwarnung der zweiten Wand.
-## So lang, dass Blink nach dem Ausweichen der ersten wieder bereit sein kann.
-@export var second_wall_gap_s: float = 2.5
+## Wie viele Sekunden nach dem Beginn der ersten Wand die zweite beginnt (die Vorwarnung der
+## Gegenseite). Beide können zugleich unterwegs sein.
+@export var second_wall_delay_s: float = 2.0
 ## Ab welcher Boss-Phase die Wand verfügbar ist (1 = von Anfang an). In der Wut immer verfügbar.
 @export var min_phase: int = 2
 
@@ -113,7 +113,7 @@ func _get_positive_values() -> Dictionary[String, float]:
 func _get_non_negative_values() -> Dictionary[String, float]:
 	return {
 		"telegraph_s": telegraph_s,
-		"second_wall_gap_s": second_wall_gap_s,
+		"second_wall_delay_s": second_wall_delay_s,
 		"damage": damage,
 		"noise_scroll_speed": noise_scroll_speed,
 		"edge_flicker_hz": edge_flicker_hz,

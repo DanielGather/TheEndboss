@@ -165,23 +165,28 @@ func test_the_first_wall_comes_at_once_when_phase_two_begins() -> void:
 	assert_eq(boss.get_attacks().wall.get_state(), SweepWallAbility.State.TELEGRAPH)
 
 
-func test_in_the_enrage_the_wall_comes_twice_from_opposite_sides() -> void:
+func test_in_the_enrage_a_second_wall_starts_two_seconds_later_from_the_other_side() -> void:
 	var gameplay := _gameplay()
 	gameplay.sweep_wall.enrage_second_wall = true
+	gameplay.sweep_wall.second_wall_delay_s = 2.0
 	var boss := _boss(75.0, gameplay)
-	var origins: Array[int] = []
-	var was_telegraphing := false
+	var first_start := -1
+	var second_start := -1
+	var both_active := false
 	for step in 150:
 		_steps(boss, 1)
-		var is_telegraphing := (
-			boss.get_attacks().wall.get_state() == SweepWallAbility.State.TELEGRAPH
-		)
-		if is_telegraphing and not was_telegraphing:
-			origins.append(boss.get_attacks().wall.get_origin())
-		was_telegraphing = is_telegraphing
+		var first := boss.get_attacks().wall
+		var second := boss.get_attacks().wall_second
+		if first_start < 0 and first.is_active():
+			first_start = step
+		if second_start < 0 and second.is_active():
+			second_start = step
+		both_active = both_active or (first.is_active() and second.is_active())
 
-	assert_gte(origins.size(), 2)
-	assert_ne(origins[0], origins[1])
+	assert_gte(first_start, 0)
+	assert_eq(second_start - first_start, 20, "2 s nach dem Beginn der ersten")
+	assert_true(both_active, "beide sind zugleich unterwegs")
+	assert_ne(boss.get_attacks().wall.get_origin(), boss.get_attacks().wall_second.get_origin())
 
 
 func test_outside_the_enrage_the_wall_comes_once_per_cast() -> void:

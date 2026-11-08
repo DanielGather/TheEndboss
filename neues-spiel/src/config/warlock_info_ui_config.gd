@@ -61,10 +61,10 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 )
 ## Nur mit sofortiger erster Wand.
 @export var wall_first_text: String = "Die erste Wand kommt sofort, wenn Phase 2 beginnt."
-## Nur mit zweiter Wand in der Wut; Platzhalter `{gap}` (Sekunden).
+## Nur mit zweiter Wand in der Wut; Platzhalter `{delay}` (Sekunden).
 @export_multiline var wall_second_format: String = (
-	"In der Wut kommt die Wand zweimal hintereinander, die zweite von der Gegenseite, {gap} s "
-	+ "nach dem Ende der ersten: Bis dahin kann Blink wieder bereit sein."
+	"In der Wut kommt die Wand zweimal: Die zweite startet {delay} s nach der ersten von der "
+	+ "Gegenseite, beide sind dann zugleich unterwegs."
 )
 ## Abklingzeit; Platzhalter `{cooldown}` (Sekunden).
 @export var wall_cooldown_format: String = "Abklingzeit: {cooldown} s."
@@ -99,6 +99,8 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 	"Zu einem zufälligen Zeitpunkt zwischen Sekunde {change_min} und {change_max} wechselt die "
 	+ "Drehrichtung einmal."
 )
+## Nur wenn die Wut die Drehung beschleunigt; Platzhalter `{factor}`.
+@export var beams_enrage_speed_format: String = "In der Wut dreht es sich ×{factor} schneller."
 ## Nur mit Unverwundbarkeit in der Wut.
 @export
 var beams_immune_text: String = "In der Wut ist der Warlock unverwundbar, solange das Kreuz läuft."
@@ -192,6 +194,7 @@ func _get_texts() -> Dictionary[String, String]:
 		"beams_chance_text": beams_chance_text,
 		"beams_direction_change_format": beams_direction_change_format,
 		"beams_immune_text": beams_immune_text,
+		"beams_enrage_speed_format": beams_enrage_speed_format,
 		"beams_boss_multiplier_format": beams_boss_multiplier_format,
 		"beams_untargetable_text": beams_untargetable_text,
 		"beams_cooldown_format": beams_cooldown_format,

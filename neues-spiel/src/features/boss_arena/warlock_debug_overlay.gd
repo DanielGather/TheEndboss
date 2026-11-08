@@ -92,18 +92,19 @@ func build_outlines() -> Array[DebugOutline]:
 	return outlines
 
 
-## Die Feuerwand: ihr Rechteck jetzt und der überstrichene Bereich des letzten Schritts, solange sie
-## fährt.
+## Die Feuerwände: ihr Rechteck jetzt und der überstrichene Bereich des letzten Schritts, solange
+## sie fahren (in der Wut sind es zwei).
 func _build_wall_outlines() -> Array[DebugOutline]:
 	var outlines: Array[DebugOutline] = []
-	var wall := _boss.get_attacks().wall
-	var wall_box := wall.get_wall_box(_arena_size)
-	if wall_box == null:
-		return outlines
-	outlines.append(DebugOutline.create(get_obb_corners(wall_box), _visual.debug_wall_color))
-	outlines.append(
-		DebugOutline.create(get_obb_corners(wall.get_swept_box()), _visual.debug_swept_color)
-	)
+	var walls: Array[SweepWallAbility] = [_boss.get_attacks().wall, _boss.get_attacks().wall_second]
+	for wall in walls:
+		var wall_box: ObbShape = wall.get_wall_box(_arena_size)
+		if wall_box == null:
+			continue
+		outlines.append(DebugOutline.create(get_obb_corners(wall_box), _visual.debug_wall_color))
+		outlines.append(
+			DebugOutline.create(get_obb_corners(wall.get_swept_box()), _visual.debug_swept_color)
+		)
 	return outlines
 
 

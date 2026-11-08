@@ -56,6 +56,7 @@ var _last_arena_size: Vector2 = Vector2.ZERO
 
 @onready var _orbs: Node2D = %Orbs
 @onready var _sweep_wall_view: SweepWallView = %SweepWall
+@onready var _sweep_wall_second_view: SweepWallView = %SweepWallSecond
 @onready var _beams_view: RotatingBeamsView = %RotatingBeams
 @onready var _orb_effects: Node2D = %OrbEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
@@ -210,10 +211,14 @@ func _sync_body_and_bar() -> void:
 
 ## Die Feuerwand: Die Ansicht folgt dem Zustand der Domain; beim Losfahren wackelt die Kamera.
 func _sync_sweep_wall_view(arena_size: Vector2) -> void:
-	var wall := _state.get_attacks().wall
-	if _sweep_wall_view.get_arena_size() != arena_size:
-		_sweep_wall_view.setup(gameplay_config.sweep_wall, arena_size)
-	_sweep_wall_view.show_wall(wall)
+	_sync_one_wall(_sweep_wall_view, _state.get_attacks().wall, arena_size)
+	_sync_one_wall(_sweep_wall_second_view, _state.get_attacks().wall_second, arena_size)
+
+
+func _sync_one_wall(view: SweepWallView, wall: SweepWallAbility, arena_size: Vector2) -> void:
+	if view.get_arena_size() != arena_size:
+		view.setup(gameplay_config.sweep_wall, arena_size)
+	view.show_wall(wall)
 	if wall.consume_sweep_started():
 		shake_requested.emit(
 			gameplay_config.sweep_wall.screen_shake_px, gameplay_config.sweep_wall.screen_shake_ms
@@ -287,6 +292,7 @@ func _announce_defeat() -> void:
 	_body.play_death()
 	_release_all_orb_views()
 	_sweep_wall_view.hide_wall()
+	_sweep_wall_second_view.hide_wall()
 	_beams_view.hide_beams()
 	defeated.emit()
 

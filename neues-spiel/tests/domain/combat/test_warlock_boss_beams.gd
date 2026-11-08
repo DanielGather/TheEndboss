@@ -179,13 +179,13 @@ func test_the_heal_on_a_miss_works_in_the_enrage() -> void:
 	assert_eq(boss.get_hp() - hp_before, 4.0)
 
 
-func test_the_wall_and_the_beams_never_run_together_and_orbs_wait_for_both() -> void:
+func test_outside_the_enrage_the_wall_and_the_beams_never_run_together_and_orbs_wait() -> void:
 	var gameplay := _gameplay()
 	gameplay.sweep_wall.enabled = true
 	gameplay.sweep_wall.cooldown_s = 1.0
 	gameplay.arcane_orb.enabled = true
 	gameplay.arcane_orb.cooldown_s = 1.0
-	var boss := _boss(75.0, gameplay)
+	var boss := _boss(40.0, gameplay)
 	var wall_ran := false
 	var beams_ran := false
 
@@ -201,6 +201,29 @@ func test_the_wall_and_the_beams_never_run_together_and_orbs_wait_for_both() -> 
 
 	assert_true(wall_ran, "die Wand kam vor")
 	assert_true(beams_ran, "das Strahlenkreuz kam vor")
+
+
+func test_in_the_enrage_the_wall_and_the_beams_may_overlap_but_orbs_still_wait() -> void:
+	var gameplay := _gameplay()
+	gameplay.sweep_wall.enabled = true
+	gameplay.sweep_wall.cooldown_s = 1.0
+	gameplay.sweep_wall.starts_ready = false
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 1.0
+	var boss := _boss(75.0, gameplay)
+	var overlapped := false
+
+	for step in 1200:
+		_steps(boss, 1)
+		var wall_is_active := (
+			boss.get_attacks().wall.is_active() or boss.get_attacks().wall_second.is_active()
+		)
+		var beams_are_active := boss.get_attacks().beams.is_active()
+		overlapped = overlapped or (wall_is_active and beams_are_active)
+		if wall_is_active or beams_are_active:
+			assert_false(boss.get_attacks().orbs.is_casting(), "Schritt %d" % (step + 1))
+
+	assert_true(overlapped, "Wand und Kreuz liefen irgendwann zugleich")
 
 
 # --- Unverwundbar in der Wut ---
@@ -254,3 +277,19 @@ func test_the_immunity_can_be_switched_off() -> void:
 	boss.take_damage(10.0)
 
 	assert_eq(boss.get_hp(), hp_before - 10.0)
+
+
+func test_in_the_enrage_the_beams_turn_faster() -> void:
+	var calm_gameplay := _gameplay()
+	calm_gameplay.rotating_beams.enrage_rotation_multiplier = 2.0
+	var calm := _boss(40.0, calm_gameplay)
+	var angry := _boss(75.0, calm_gameplay)
+	# Der Zauber beginnt im 10. Schritt, das Drehen im 33.; Schritt 53 ist 2 s später.
+	_steps(calm, 53)
+	_steps(angry, 53)
+
+	var calm_deg := rad_to_deg(calm.get_attacks().beams.get_beam_angles()[0])
+	var angry_deg := rad_to_deg(angry.get_attacks().beams.get_beam_angles()[0])
+
+	assert_almost_eq(calm_deg, 85.0, 0.001)
+	assert_almost_eq(angry_deg, 170.0, 0.001)

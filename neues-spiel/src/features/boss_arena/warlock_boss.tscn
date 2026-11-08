@@ -23,6 +23,9 @@ orb_effect_scene = ExtResource("11_orb_effect")
 [node name="SweepWall" parent="." instance=ExtResource("12_wall")]
 unique_name_in_owner = true
 
+[node name="SweepWallSecond" parent="." instance=ExtResource("12_wall")]
+unique_name_in_owner = true
+
 [node name="RotatingBeams" parent="." instance=ExtResource("13_beams")]
 unique_name_in_owner = true
 

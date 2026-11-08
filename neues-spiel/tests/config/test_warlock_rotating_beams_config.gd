@@ -110,6 +110,7 @@ func test_values_that_must_be_positive_reject_zero_negative_and_not_finite() -> 
 		"cooldown_s",
 		"beam_width_px",
 		"boss_damage_taken_multiplier",
+		"enrage_rotation_multiplier",
 		"marker_radius_px",
 		"muzzle_radius_px",
 		"glow_width_factor",

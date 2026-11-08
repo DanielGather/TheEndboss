@@ -210,3 +210,12 @@ func test_the_beams_turn_back_after_the_direction_change() -> void:
 
 	assert_almost_eq(_degrees(_after(53).get_beam_angles()[0]), 85.0, 0.001)
 	assert_almost_eq(_degrees(_after(73).get_beam_angles()[0]), 350.0, 0.001)
+
+
+func test_the_rotation_speed_factor_of_the_enrage_scales_the_turn() -> void:
+	# Nach 2 s ohne Faktor 85 Grad (siehe oben), mit Faktor 2 genau doppelt so viel.
+	var ability := RotatingBeamsAbility.create(_config)
+	for step in 53:
+		ability.advance(STEP_MS, CENTER, _far_player, ARENA, 1.0, 1.0, true, true, _rng, 2.0)
+
+	assert_almost_eq(_degrees(ability.get_beam_angles()[0]), 170.0, 0.001)

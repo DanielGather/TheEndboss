@@ -7,6 +7,9 @@ extends RefCounted
 
 var orbs: ArcaneOrbAbility
 var wall: SweepWallAbility
+## Die zweite Wand der Wut: dieselbe Config, startet nie von selbst, sondern nur auf Wunsch
+## (`request_cast_from`) und kann zugleich mit der ersten unterwegs sein.
+var wall_second: SweepWallAbility
 var beams: RotatingBeamsAbility
 
 
@@ -14,5 +17,6 @@ static func create(gameplay: WarlockGameplayConfig) -> WarlockAttacks:
 	var attacks := WarlockAttacks.new()
 	attacks.orbs = ArcaneOrbAbility.create(gameplay.arcane_orb)
 	attacks.wall = SweepWallAbility.create(gameplay.sweep_wall)
+	attacks.wall_second = SweepWallAbility.create(gameplay.sweep_wall)
 	attacks.beams = RotatingBeamsAbility.create(gameplay.rotating_beams)
 	return attacks

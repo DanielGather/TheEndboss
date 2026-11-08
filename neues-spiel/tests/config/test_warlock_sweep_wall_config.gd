@@ -38,7 +38,7 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.cooldown_s, 8.0)
 	assert_true(config.starts_ready)
 	assert_true(config.enrage_second_wall)
-	assert_eq(config.second_wall_gap_s, 2.5)
+	assert_eq(config.second_wall_delay_s, 2.0)
 	assert_eq(config.min_phase, 2)
 	assert_eq(config.damage, 40.0)
 	assert_eq(config.color_core.to_html(false), "ff6a1a")

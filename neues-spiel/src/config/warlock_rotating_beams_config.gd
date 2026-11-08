@@ -51,6 +51,9 @@ extends Resource
 ## Drehtempo am Ende in Grad pro Sekunde (gleich dem Anfang = konstantes Tempo, es wächst
 ## gleichmäßig dorthin).
 @export var rotation_deg_per_sec_max: float = 55.0
+## Faktor auf beide Drehtempi in der Wut (1 = unverändert). Gilt für das Strahlenkreuz, das in der
+## Wut beginnt.
+@export var enrage_rotation_multiplier: float = 1.8
 ## Zufällige Drehrichtung? Aus: immer im Uhrzeigersinn.
 @export var random_direction: bool = true
 ## Wechselt die Drehrichtung während der Drehung einmal zu einem zufälligen Zeitpunkt?
@@ -128,6 +131,7 @@ func _get_positive_values() -> Dictionary[String, float]:
 		"cooldown_s": cooldown_s,
 		"beam_width_px": beam_width_px,
 		"boss_damage_taken_multiplier": boss_damage_taken_multiplier,
+		"enrage_rotation_multiplier": enrage_rotation_multiplier,
 		"marker_radius_px": marker_radius_px,
 		"muzzle_radius_px": muzzle_radius_px,
 		"glow_width_factor": glow_width_factor,

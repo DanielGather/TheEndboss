@@ -21,6 +21,9 @@ var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _attacks: WarlockAttacks
 var _animation: WarlockAnimation = WarlockAnimation.new()
+var _second_wall_countdown_ms: float = -1.0
+var _big_pause_ms: float = 0.0
+var _last_big_was_wall: bool = false
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers).
@@ -177,22 +180,12 @@ func advance(
 func _advance_abilities(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
-	# Während der Feuerwand und des Strahlenkreuzes startet keine andere Fähigkeit (die Kugeln in der
-	# Luft fliegen weiter), die beiden laufen nie zugleich, und beide warten, bis ein Zauber der Kugel
-	# fertig ist.
-	var damage_to_player := _collect(
-		_attacks.wall.advance(
-			delta_ms,
-			player,
-			arena_size,
-			_get_cooldown_multiplier(),
-			_get_telegraph_multiplier(),
-			not _attacks.orbs.is_casting() and not _attacks.beams.is_active(),
-			_gameplay.sweep_wall.is_available_in(_phase, is_enraged()),
-			rng,
-			is_enraged() and _gameplay.sweep_wall.enrage_second_wall
-		)
-	)
+	# Die Kugel startet nur, wenn weder Feuerwand noch Strahlenkreuz laufen (Kugeln in der Luft fliegen
+	# weiter). Die beiden großen Mechaniken warten auf einen Zauber der Kugel und auf die Pause nach
+	# der letzten; nur in der Wut dürfen sie sich überschneiden (dann kommt die Wand während des
+	# Kreuzes).
+	var can_start_big := _big_pause_ms <= 0.0 and not _attacks.orbs.is_casting()
+	var damage_to_player := _advance_walls(delta_ms, player, arena_size, rng, can_start_big)
 	damage_to_player += _collect(
 		_attacks.beams.advance(
 			delta_ms,
@@ -201,11 +194,14 @@ func _advance_abilities(
 			arena_size,
 			_get_cooldown_multiplier(),
 			_get_telegraph_multiplier(),
-			not _attacks.orbs.is_casting() and not _attacks.wall.is_active(),
+			can_start_big and (is_enraged() or not _is_wall_busy()) and not _wall_has_turn(),
 			_gameplay.rotating_beams.is_available_in(_phase, is_enraged()),
-			rng
+			rng,
+			_get_beams_rotation_multiplier()
 		)
 	)
+	if _attacks.beams.is_active():
+		_last_big_was_wall = false
 	if _attacks.beams.consume_arrival():
 		_mover = BossMoverState.create_at(arena_size / 2.0)
 	_animation.is_cast_held = _attacks.beams.is_holding_the_cast()
@@ -217,11 +213,117 @@ func _advance_abilities(
 			arena_size,
 			_get_cooldown_multiplier(),
 			_get_cast_release_delay_ms(),
-			not _attacks.wall.is_active() and not _attacks.beams.is_active(),
+			not _is_wall_busy() and not _attacks.beams.is_active(),
 			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
 		)
 	)
+	_update_big_pause(delta_ms)
 	return damage_to_player
+
+
+## Die Feuerwand und, in der Wut, die zweite von der Gegenseite: Sie startet `second_wall_delay_s`
+## nach der ersten und kann zugleich mit ihr unterwegs sein.
+func _advance_walls(
+	delta_ms: float,
+	player: CircleHitbox,
+	arena_size: Vector2,
+	rng: RandomNumberGenerator,
+	can_start_big: bool
+) -> float:
+	var wall_config := _gameplay.sweep_wall
+	var can_start_wall := (
+		can_start_big
+		and not _attacks.wall_second.is_active()
+		and _second_wall_countdown_ms < 0.0
+		and (is_enraged() or not _attacks.beams.is_active())
+		and not (
+			_last_big_was_wall
+			and _is_waiting(
+				_attacks.beams.get_ms_until_next_cast(),
+				_gameplay.rotating_beams.is_available_in(_phase, is_enraged())
+			)
+		)
+	)
+	var first_tick := _attacks.wall.advance(
+		delta_ms,
+		player,
+		arena_size,
+		_get_cooldown_multiplier(),
+		_get_telegraph_multiplier(),
+		can_start_wall,
+		wall_config.is_available_in(_phase, is_enraged()),
+		rng
+	)
+	if first_tick.did_cast:
+		_last_big_was_wall = true
+	if first_tick.did_cast and is_enraged() and wall_config.enrage_second_wall:
+		# Der Schritt des Zaubers zählt nicht mit: Die zweite Wand beginnt genau nach der Verzögerung.
+		_second_wall_countdown_ms = wall_config.second_wall_delay_s * 1000.0 + delta_ms
+	var damage := _collect(first_tick)
+
+	if _second_wall_countdown_ms >= 0.0:
+		_second_wall_countdown_ms -= delta_ms
+		if _second_wall_countdown_ms <= 0.0:
+			_second_wall_countdown_ms = -1.0
+			var other_side := (
+				SweepWallAbility.Origin.RIGHT
+				if _attacks.wall.get_origin() == SweepWallAbility.Origin.LEFT
+				else SweepWallAbility.Origin.LEFT
+			)
+			_attacks.wall_second.request_cast_from(other_side)
+	damage += _collect(
+		_attacks.wall_second.advance(
+			delta_ms,
+			player,
+			arena_size,
+			_get_cooldown_multiplier(),
+			_get_telegraph_multiplier(),
+			true,
+			false,
+			rng
+		)
+	)
+	return damage
+
+
+## Wartet eine Fähigkeit seit ihrem Ablauf darauf, dass sie starten darf (Uhr bei 0, Phase frei)?
+func _is_waiting(ms_until_next_cast: float, is_available: bool) -> bool:
+	return is_available and ms_until_next_cast <= 0.0
+
+
+## Hat die Feuerwand Vorrang vor dem Strahlenkreuz? Ja, wenn zuletzt das Kreuz dran war und die Wand
+## wartet: So lösen sie sich ab, und keine verhungert, wenn beide zugleich bereit sind.
+func _wall_has_turn() -> bool:
+	var wall_waits := _is_waiting(
+		_attacks.wall.get_ms_until_next_cast(),
+		_gameplay.sweep_wall.is_available_in(_phase, is_enraged())
+	)
+	return wall_waits and not _last_big_was_wall
+
+
+## Läuft eine der beiden Wände oder wartet die zweite noch auf ihren Beginn?
+func _is_wall_busy() -> bool:
+	return (
+		_attacks.wall.is_active()
+		or _attacks.wall_second.is_active()
+		or _second_wall_countdown_ms >= 0.0
+	)
+
+
+## Nach Feuerwand und Strahlenkreuz beginnt eine Pause, in der keine der beiden neu startet: Sonst
+## lösten sie sich ab, und die Arkankugel käme nie zum Zug.
+func _update_big_pause(delta_ms: float) -> void:
+	if _is_wall_busy() or _attacks.beams.is_active():
+		_big_pause_ms = _gameplay.pause_after_big_mechanic_s * 1000.0
+		return
+	_big_pause_ms = maxf(0.0, _big_pause_ms - delta_ms)
+
+
+## Das Drehtempo des Strahlenkreuzes, das jetzt beginnt: in der Wut schneller.
+func _get_beams_rotation_multiplier() -> float:
+	if is_enraged():
+		return _gameplay.rotating_beams.enrage_rotation_multiplier
+	return 1.0
 
 
 ## Ein Angriff, der beginnt, lässt den Boss zaubern (Arkankugel beim Zauber, Feuerwand beim Beginn

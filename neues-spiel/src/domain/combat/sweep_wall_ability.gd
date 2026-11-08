@@ -20,8 +20,6 @@ enum State {
 	TELEGRAPH,
 	## Die Wand fährt.
 	SWEEPING,
-	## Pause zwischen der ersten und der zweiten Wand der Wut (die Mechanik läuft noch).
-	GAP,
 }
 
 ## Von welcher Seite die Wand kommt.
@@ -40,8 +38,8 @@ var _center_x: float = 0.0
 var _swept_box: ObbShape = null
 var _has_hit_player: bool = false
 var _is_cast_requested: bool = false
-var _is_second_wall_pending: bool = false
-var _telegraph_multiplier: float = 1.0
+var _forced_origin: Origin = Origin.LEFT
+var _has_forced_origin: bool = false
 var _has_sweep_started: bool = false
 
 
@@ -109,6 +107,14 @@ func request_cast() -> void:
 	_is_cast_requested = true
 
 
+## Wünscht einen Zauber von dieser Seite im nächsten Schritt (die zweite Wand der Wut): wie
+## `request_cast`, aber mit festem Rand statt eines Wurfs.
+func request_cast_from(origin: Origin) -> void:
+	_forced_origin = origin
+	_has_forced_origin = true
+	_is_cast_requested = true
+
+
 ## Hat die Fahrt seit dem letzten Aufruf begonnen (für das Kamerawackeln der Szene)? Danach falsch.
 func consume_sweep_started() -> bool:
 	var was_started := _has_sweep_started
@@ -118,8 +124,7 @@ func consume_sweep_started() -> bool:
 
 ## Ein Schritt. `cooldown_multiplier` und `telegraph_multiplier` sind die Faktoren der Wut (1 ohne),
 ## `can_start` sagt, ob eine Fähigkeit starten darf, und `is_available`, ob die Phase die Wand
-## freigibt. `is_double` sagt, ob diese Wand von einer zweiten von der Gegenseite gefolgt wird (die
-## Wut). Gibt den Schaden an der Figur und zurück, ob ein Zauber begann (der Boss zaubert dann).
+## freigibt. Gibt den Schaden an der Figur und zurück, ob ein Zauber begann (der Boss zaubert dann).
 func advance(
 	delta_ms: float,
 	player: CircleHitbox,
@@ -128,8 +133,7 @@ func advance(
 	telegraph_multiplier: float,
 	can_start: bool,
 	is_available: bool,
-	rng: RandomNumberGenerator,
-	is_double: bool = false
+	rng: RandomNumberGenerator
 ) -> WarlockAbilityTick:
 	_swept_box = null
 	var did_cast := false
@@ -137,16 +141,8 @@ func advance(
 	match _state:
 		State.IDLE:
 			did_cast = _advance_idle(
-				delta_ms,
-				cooldown_multiplier,
-				telegraph_multiplier,
-				can_start,
-				is_available,
-				rng,
-				is_double
+				delta_ms, cooldown_multiplier, telegraph_multiplier, can_start, is_available, rng
 			)
-		State.GAP:
-			did_cast = _advance_gap(delta_ms)
 		State.TELEGRAPH:
 			_advance_telegraph(delta_ms, arena_size)
 		State.SWEEPING:
@@ -163,8 +159,7 @@ func _advance_idle(
 	telegraph_multiplier: float,
 	can_start: bool,
 	is_available: bool,
-	rng: RandomNumberGenerator,
-	is_double: bool
+	rng: RandomNumberGenerator
 ) -> bool:
 	if is_available:
 		_ms_until_next_cast = maxf(0.0, _ms_until_next_cast - delta_ms)
@@ -172,27 +167,12 @@ func _advance_idle(
 	if not can_start or not (is_due or _is_cast_requested):
 		return false
 
-	_origin = pick_origin(rng)
+	_origin = _forced_origin if _has_forced_origin else pick_origin(rng)
+	_has_forced_origin = false
 	_state = State.TELEGRAPH
 	_ms_in_state = 0.0
-	_telegraph_multiplier = telegraph_multiplier
-	_is_second_wall_pending = is_double
 	_telegraph_ms = _config.telegraph_s * 1000.0 * telegraph_multiplier
 	_ms_until_next_cast = _config.cooldown_s * 1000.0 * cooldown_multiplier
-	_has_hit_player = false
-	return true
-
-
-## Die Pause nach der ersten Wand der Wut: Danach warnt der Gegenrand, und der Boss zaubert noch
-## einmal. Gibt zurück, ob der Zauber in diesem Schritt begann.
-func _advance_gap(delta_ms: float) -> bool:
-	_ms_in_state += delta_ms
-	if _ms_in_state < _config.second_wall_gap_s * 1000.0:
-		return false
-	_origin = Origin.RIGHT if _origin == Origin.LEFT else Origin.LEFT
-	_state = State.TELEGRAPH
-	_ms_in_state = 0.0
-	_telegraph_ms = _config.telegraph_s * 1000.0 * _telegraph_multiplier
 	_has_hit_player = false
 	return true
 
@@ -229,9 +209,7 @@ func _advance_sweep(delta_ms: float, player: CircleHitbox, arena_size: Vector2) 
 		damage = _config.damage
 
 	if _is_outside_on_far_origin(arena_size):
-		_state = State.GAP if _is_second_wall_pending else State.IDLE
-		_is_second_wall_pending = false
-		_ms_in_state = 0.0
+		_state = State.IDLE
 	return damage
 
 
