@@ -26,13 +26,13 @@ extends Resource
 @export var second_wall_in_phase_two: bool = true
 ## Wie viele Sekunden nach dem Beginn der ersten Wand die zweite beginnt (die Vorwarnung der
 ## Gegenseite). Beide können zugleich unterwegs sein.
-@export var second_wall_delay_s: float = 2.0
+@export var second_wall_delay_s: float = 4.0
 ## Ab welcher Boss-Phase die Wand verfügbar ist (1 = von Anfang an). In der Wut immer verfügbar.
 @export var min_phase: int = 2
 
 @export_group("Schaden")
 ## Schaden an der Figur. Die Wand trifft jede Figur höchstens einmal.
-@export var damage: float = 40.0
+@export var damage: float = 30.0
 
 @export_group("Optik")
 ## Hauptfarbe der Wand.

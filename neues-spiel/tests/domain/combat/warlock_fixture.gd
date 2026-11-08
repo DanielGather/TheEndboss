@@ -70,19 +70,19 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	# Feste Zeitachse der Tests: erste Wand nach der Abklingzeit, keine zweite Wand in der Wut.
 	config.sweep_wall.starts_ready = false
 	# Die Zahlen, auf die sich die Erwartungen der Tests stützen (Balancing in den `.tres` ändert sie).
-	config.sweep_wall.damage = 40.0
+	config.sweep_wall.damage = 30.0
 	config.sweep_wall.cooldown_s = 8.0
-	config.sweep_wall.second_wall_delay_s = 2.0
+	config.sweep_wall.second_wall_delay_s = 4.0
 	config.sweep_wall.second_wall_in_phase_two = false
 	config.rotating_beams = _copy_of(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig
 	config.rotating_beams.enabled = false
 	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel.
 	config.rotating_beams.active_sec = 6.0
 	config.rotating_beams.change_direction = false
-	config.rotating_beams.enrage_immune = false
-	config.rotating_beams.damage_per_hit = 20.0
-	config.rotating_beams.cooldown_s = 16.0
-	config.rotating_beams.enrage_rotation_multiplier = 1.8
+	config.rotating_beams.enrage_damage_taken_multiplier = 1.0
+	config.rotating_beams.damage_per_hit = 25.0
+	config.rotating_beams.cooldown_s = 10.0
+	config.rotating_beams.enrage_rotation_multiplier = 1.5
 	return config
 
 

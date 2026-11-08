@@ -15,6 +15,7 @@ var _config: WarlockSweepWallConfig
 func before_each() -> void:
 	_config = WarlockSweepWallConfig.new()
 	_config.cooldown_s = 1.0
+	_config.damage = 40.0
 	_config.starts_ready = false
 	_config.second_wall_in_phase_two = false
 

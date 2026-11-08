@@ -101,9 +101,10 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 )
 ## Nur wenn die Wut die Drehung beschleunigt; Platzhalter `{factor}`.
 @export var beams_enrage_speed_format: String = "In der Wut dreht es sich ×{factor} schneller."
-## Nur mit Unverwundbarkeit in der Wut.
-@export
-var beams_immune_text: String = "In der Wut ist der Warlock unverwundbar, solange das Kreuz läuft."
+## Nur wenn der Warlock in der Wut weniger Schaden nimmt; Platzhalter `{percent}`.
+@export var beams_enrage_defense_format: String = (
+	"In der Wut nimmt der Warlock {percent} % weniger Schaden," + " solange das Kreuz läuft."
+)
 ## Nur bei mehr Schaden am Warlock; Platzhalter `{factor}`.
 @export var beams_boss_multiplier_format: String = "Er nimmt dabei {factor}-fachen Schaden."
 ## Wann der Warlock nicht treffbar ist.
@@ -193,7 +194,7 @@ func _get_texts() -> Dictionary[String, String]:
 		"beams_damage_format": beams_damage_format,
 		"beams_chance_text": beams_chance_text,
 		"beams_direction_change_format": beams_direction_change_format,
-		"beams_immune_text": beams_immune_text,
+		"beams_enrage_defense_format": beams_enrage_defense_format,
 		"beams_enrage_speed_format": beams_enrage_speed_format,
 		"beams_boss_multiplier_format": beams_boss_multiplier_format,
 		"beams_untargetable_text": beams_untargetable_text,

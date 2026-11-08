@@ -139,7 +139,7 @@ func test_a_beam_damages_the_player_through_advance() -> void:
 
 	var damage := _steps(boss, 33, player)
 
-	assert_eq(damage, 20.0)
+	assert_eq(damage, 25.0)
 
 
 func test_damage_to_the_boss_is_multiplied_while_the_beams_run() -> void:
@@ -226,28 +226,28 @@ func test_in_the_enrage_the_wall_and_the_beams_may_overlap_but_orbs_still_wait()
 	assert_true(overlapped, "Wand und Kreuz liefen irgendwann zugleich")
 
 
-# --- Unverwundbar in der Wut ---
+# --- Weniger Schaden in der Wut ---
 
 
-func _immune_gameplay() -> WarlockGameplayConfig:
+func _reduced_gameplay() -> WarlockGameplayConfig:
 	var gameplay := _gameplay()
-	gameplay.rotating_beams.enrage_immune = true
+	gameplay.rotating_beams.enrage_damage_taken_multiplier = 0.3
 	return gameplay
 
 
-func test_in_the_enrage_the_boss_takes_no_damage_while_the_beams_run() -> void:
-	var boss := _boss(75.0, _immune_gameplay())
+func test_in_the_enrage_the_boss_takes_70_percent_less_damage_while_the_beams_run() -> void:
+	var boss := _boss(75.0, _reduced_gameplay())
 	_steps(boss, 40)
 	assert_true(boss.get_attacks().beams.is_active())
 	var hp_before := boss.get_hp()
 
 	boss.take_damage(10.0)
 
-	assert_eq(boss.get_hp(), hp_before)
+	assert_almost_eq(boss.get_hp(), hp_before - 3.0, 0.001)
 
 
 func test_in_the_enrage_the_boss_takes_damage_again_after_the_beams() -> void:
-	var boss := _boss(75.0, _immune_gameplay())
+	var boss := _boss(75.0, _reduced_gameplay())
 	_steps(boss, 100)
 	assert_false(boss.get_attacks().beams.is_active())
 	var hp_before := boss.get_hp()
@@ -258,7 +258,7 @@ func test_in_the_enrage_the_boss_takes_damage_again_after_the_beams() -> void:
 
 
 func test_before_the_enrage_the_boss_takes_damage_while_the_beams_run() -> void:
-	var boss := _boss(40.0, _immune_gameplay())
+	var boss := _boss(40.0, _reduced_gameplay())
 	_steps(boss, 40)
 	var hp_before := boss.get_hp()
 
@@ -267,9 +267,9 @@ func test_before_the_enrage_the_boss_takes_damage_while_the_beams_run() -> void:
 	assert_eq(boss.get_hp(), hp_before - 10.0)
 
 
-func test_the_immunity_can_be_switched_off() -> void:
-	var gameplay := _immune_gameplay()
-	gameplay.rotating_beams.enrage_immune = false
+func test_the_damage_reduction_can_be_switched_off() -> void:
+	var gameplay := _reduced_gameplay()
+	gameplay.rotating_beams.enrage_damage_taken_multiplier = 1.0
 	var boss := _boss(75.0, gameplay)
 	_steps(boss, 40)
 	var hp_before := boss.get_hp()

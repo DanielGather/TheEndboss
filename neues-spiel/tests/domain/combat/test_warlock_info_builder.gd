@@ -5,8 +5,8 @@ extends GutTest
 # gerechnet. Jeder Angriff, die Phasen, die Wut und die Heilung bei Fehlschuss stehen im Fenster;
 # die Zahlen kommen aus der `WarlockGameplayConfig`, die Sätze aus der `WarlockInfoUiConfig`. Werte
 # der echten Config: Kugel alle 2 s, 15 Schaden, 380 pro Sekunde, Reichweite 1600; Wand Vorwarnung
-# 1,2 s, 60 breit, 700 pro Sekunde, 40 Schaden, alle 14 s ab Phase 2; Strahlenkreuz 4 Strahlen, 6 s,
-# Vorwarnung 1 s, 40 bis 55 Grad pro Sekunde, 20 Schaden, 0,5 s Schutz, Schutzradius 40, alle 20 s
+# 1,2 s, 60 breit, 700 pro Sekunde, 30 Schaden, alle 8 s ab Phase 2; Strahlenkreuz 4 Strahlen, 6 s,
+# Vorwarnung 1 s, 40 bis 55 Grad pro Sekunde, 25 Schaden, 0,5 s Schutz, Schutzradius 40, alle 10 s
 # ab Phase 2; Phase 2 bei 60 %, Wut bei 25 % mit Abklingzeit ×0,6, Zaubertempo ×1,3, Bewegung ×2,5;
 # Heilung 2 %.
 
@@ -24,12 +24,12 @@ func _gameplay() -> WarlockGameplayConfig:
 	gameplay.rotating_beams = gameplay.rotating_beams.duplicate() as WarlockRotatingBeamsConfig
 	gameplay.phases = gameplay.phases.duplicate() as WarlockPhasesConfig
 	# Die Zahlen der Erwartungen unten (die `.tres` dürfen anders abgestimmt sein).
-	gameplay.sweep_wall.damage = 40.0
+	gameplay.sweep_wall.damage = 30.0
 	gameplay.sweep_wall.cooldown_s = 8.0
 	gameplay.sweep_wall.second_wall_delay_s = 2.0
-	gameplay.rotating_beams.damage_per_hit = 20.0
-	gameplay.rotating_beams.cooldown_s = 16.0
-	gameplay.rotating_beams.enrage_rotation_multiplier = 1.8
+	gameplay.rotating_beams.damage_per_hit = 25.0
+	gameplay.rotating_beams.cooldown_s = 10.0
+	gameplay.rotating_beams.enrage_rotation_multiplier = 1.5
 	return gameplay
 
 
@@ -116,7 +116,7 @@ func test_the_wall_section_names_its_numbers_and_the_blink() -> void:
 	assert_string_contains(text, "1,2 s lang")
 	assert_string_contains(text, "60 Einheiten breit")
 	assert_string_contains(text, "700 Einheiten pro Sekunde")
-	assert_string_contains(text, "40 Schaden, höchstens einmal pro Wand")
+	assert_string_contains(text, "30 Schaden, höchstens einmal pro Wand")
 	assert_string_contains(text, "nur mit Blink")
 	assert_string_contains(text, "auch, wenn Blink gerade nicht bereit ist")
 	assert_string_contains(text, "Abklingzeit: 8 s")
@@ -132,11 +132,11 @@ func test_the_beams_section_names_its_numbers() -> void:
 	assert_string_contains(text, "1 s vorher")
 	assert_string_contains(text, "40° pro Sekunde")
 	assert_string_contains(text, "55° pro Sekunde")
-	assert_string_contains(text, "20 Schaden, danach 0,5 s Schutz")
+	assert_string_contains(text, "25 Schaden, danach 0,5 s Schutz")
 	assert_string_contains(text, "40 Einheiten um den Warlock")
 	assert_string_contains(text, "steht der Warlock still")
 	assert_string_contains(text, "nicht treffbar")
-	assert_string_contains(text, "Abklingzeit: 16 s")
+	assert_string_contains(text, "Abklingzeit: 10 s")
 	assert_string_contains(text, "Verfügbar: ab Phase 2, in der Wut immer")
 
 
@@ -146,6 +146,15 @@ func test_the_beams_section_mentions_a_damage_factor_for_the_boss_only_when_it_i
 	gameplay.rotating_beams.boss_damage_taken_multiplier = 1.5
 
 	assert_string_contains(_text_of(_build(gameplay), "Strahlenkreuz"), "1,5-fachen Schaden")
+
+
+func test_the_beams_section_mentions_the_enrage_defense_only_when_it_is_not_one() -> void:
+	var gameplay := _gameplay()
+	gameplay.rotating_beams.enrage_damage_taken_multiplier = 1.0
+	assert_false(_text_of(_build(gameplay), "Strahlenkreuz").contains("weniger Schaden"))
+	gameplay.rotating_beams.enrage_damage_taken_multiplier = 0.3
+
+	assert_string_contains(_text_of(_build(gameplay), "Strahlenkreuz"), "70 % weniger Schaden")
 
 
 func test_the_orb_section_mentions_a_fan_and_a_lead_only_when_they_are_set() -> void:

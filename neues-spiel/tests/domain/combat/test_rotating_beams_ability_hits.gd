@@ -21,6 +21,7 @@ var _rng: RandomNumberGenerator
 func before_each() -> void:
 	_config = WarlockRotatingBeamsConfig.new()
 	_config.cooldown_s = 1.0
+	_config.damage_per_hit = 20.0
 	_config.randomize_start_angle = false
 	_config.random_direction = false
 	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel (eigene Tests unten).

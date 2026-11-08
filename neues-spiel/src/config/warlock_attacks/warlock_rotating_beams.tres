@@ -6,5 +6,5 @@
 script = ExtResource("1_script")
 cooldown_s = 10.0
 enrage_rotation_multiplier = 1.5
-damage_per_hit = 1.0
+damage_per_hit = 25.0
 color_outer = Color(0.7019608, 0.0705882, 0.1019608, 1)

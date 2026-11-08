@@ -101,7 +101,7 @@ func test_a_quiet_frame_does_not_report_any_life() -> void:
 # --- Feuerwand ---
 
 
-func test_a_wall_that_reaches_the_player_takes_forty_life() -> void:
+func test_a_wall_that_reaches_the_player_takes_thirty_life() -> void:
 	# Vorwarnung 1,2 s, dann fährt die Wand 700 pro Sekunde bis zur Figur bei x = 900: höchstens
 	# 1 + 1,2 + 1,3 s, also unter 4 s (250 Frames zu 16 ms).
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
@@ -112,13 +112,13 @@ func test_a_wall_that_reaches_the_player_takes_forty_life() -> void:
 
 	assert_true(_run_until_the_player_is_hurt(arena, 300))
 
-	assert_eq(_hp_of(arena), 60.0)
+	assert_eq(_hp_of(arena), 70.0)
 
 
 # --- Strahlenkreuz ---
 
 
-func test_a_beam_that_reaches_the_player_takes_twenty_life() -> void:
+func test_a_beam_that_reaches_the_player_takes_twenty_five_life() -> void:
 	# Der Warlock springt in die Mitte, die Figur steht 387 unter ihm: Die Strahlen (Startwinkel 0,
 	# im Uhrzeigersinn) erreichen sie nach einigen Sekunden.
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
@@ -131,7 +131,7 @@ func test_a_beam_that_reaches_the_player_takes_twenty_life() -> void:
 
 	assert_true(_run_until_the_player_is_hurt(arena, 1000))
 
-	assert_eq(_hp_of(arena), 80.0)
+	assert_eq(_hp_of(arena), 75.0)
 
 
 # --- Kontakt ---

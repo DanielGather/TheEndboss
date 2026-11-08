@@ -208,8 +208,18 @@ static func _build_beams(
 				InfoLine.Tone.WORSE
 			)
 		)
-	if config.enrage_immune:
-		section.add(InfoLine.create(texts.beams_immune_text, InfoLine.Tone.WORSE))
+	if not is_equal_approx(config.enrage_damage_taken_multiplier, 1.0):
+		section.add(
+			InfoLine.create(
+				texts.beams_enrage_defense_format.format(
+					{
+						"percent":
+						_number(roundf((1.0 - config.enrage_damage_taken_multiplier) * 100.0))
+					}
+				),
+				InfoLine.Tone.WORSE
+			)
+		)
 	if not is_equal_approx(config.boss_damage_taken_multiplier, 1.0):
 		section.add(
 			InfoLine.create(

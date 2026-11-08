@@ -27,10 +27,10 @@ extends Resource
 ## Wie lange die Strahlen verblassen (Sekunden). Auch das ohne Schaden.
 @export var fade_out_sec: float = 0.3
 ## Abklingzeit in Sekunden. Die Wut verkürzt sie (`enrage_cooldown_multiplier`).
-@export var cooldown_s: float = 16.0
-## Ist der Warlock in der Wut unverwundbar, solange das Strahlenkreuz läuft (vom Ausblenden bis zum
-## Verblassen)? Feuerbälle treffen ihn dann ohne Wirkung.
-@export var enrage_immune: bool = true
+@export var cooldown_s: float = 10.0
+## Mit welchem Faktor trifft Schaden den Warlock in der Wut, solange das Strahlenkreuz läuft (vom
+## Ausblenden bis zum Verblassen)? 0.3 = 70 % weniger Schaden, 1 = normal, 0 = unverwundbar.
+@export var enrage_damage_taken_multiplier: float = 0.3
 ## Ab welcher Boss-Phase das Strahlenkreuz verfügbar ist. In der Wut immer verfügbar.
 @export var min_phase: int = 2
 
@@ -53,7 +53,7 @@ extends Resource
 @export var rotation_deg_per_sec_max: float = 55.0
 ## Faktor auf beide Drehtempi in der Wut (1 = unverändert). Gilt für das Strahlenkreuz, das in der
 ## Wut beginnt.
-@export var enrage_rotation_multiplier: float = 1.8
+@export var enrage_rotation_multiplier: float = 1.5
 ## Zufällige Drehrichtung? Aus: immer im Uhrzeigersinn.
 @export var random_direction: bool = true
 ## Wechselt die Drehrichtung während der Drehung einmal zu einem zufälligen Zeitpunkt?
@@ -66,7 +66,7 @@ extends Resource
 
 @export_group("Schaden")
 ## Schaden an der Figur bei einem Treffer (mehrere Strahlen gleichzeitig zählen als einer).
-@export var damage_per_hit: float = 20.0
+@export var damage_per_hit: float = 25.0
 ## Nach einem Treffer so lange kein weiterer Schaden (Sekunden), kein Schaden in jedem Frame.
 @export var hit_cooldown_sec: float = 0.5
 ## Schaden am Warlock mal diesem Faktor, solange er in der Mitte steht und treffbar ist (1 =
@@ -152,6 +152,7 @@ func _get_non_negative_values() -> Dictionary[String, float]:
 		"rotation_deg_per_sec_max": rotation_deg_per_sec_max,
 		"direction_change_min_sec": direction_change_min_sec,
 		"direction_change_max_sec": direction_change_max_sec,
+		"enrage_damage_taken_multiplier": enrage_damage_taken_multiplier,
 		"damage_per_hit": damage_per_hit,
 		"hit_cooldown_sec": hit_cooldown_sec,
 		"glow_alpha": glow_alpha,

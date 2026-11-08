@@ -132,7 +132,7 @@ func test_the_wall_damage_reaches_the_player_through_advance() -> void:
 
 	var damage := _steps(boss, 49, player)
 
-	assert_eq(damage, 40.0)
+	assert_eq(damage, 30.0)
 
 
 func test_the_telegraph_factor_of_the_enrage_shortens_the_warning() -> void:

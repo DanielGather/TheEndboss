@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 second_wall_delay_s = 4.0
-damage = 20.0
+damage = 30.0
 color_core = Color(1, 0.4156863, 0.1019608, 1)
 color_edge = Color(1, 0.8235294, 0.4784314, 1)
 color_back = Color(0.3529412, 0.0431373, 0.0431373, 1)
