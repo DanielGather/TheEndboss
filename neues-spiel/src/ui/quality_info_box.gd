@@ -17,7 +17,7 @@ var _effect_entries: Array[Array] = []
 @onready var _level_hint_label: Label = %LevelHintLabel
 @onready var _pity_label: Label = %PityLabel
 @onready var _effects_heading: Label = %EffectsHeading
-@onready var _effect_list: VBoxContainer = %EffectList
+@onready var _effect_list: GridContainer = %EffectList
 @onready var _effects_hint_label: Label = %EffectsHintLabel
 
 
@@ -27,7 +27,7 @@ func show_info(
 	game_content: GameContent, skill_level: int, recipe_level: int, pity_counter: int
 ) -> void:
 	var config := game_content.quality_config
-	custom_minimum_size.x = config.info_width_px
+	_effect_list.columns = config.info_effect_columns
 	_title_label.text = config.info_title
 	_tiers_heading.text = config.info_tiers_heading.to_upper()
 	_effects_heading.text = config.info_effects_heading.to_upper()
@@ -103,14 +103,17 @@ func _show_effects(pool: ArtworkEffectPool) -> void:
 	for entry in pool.entries:
 		var effect := entry.effect
 		_effect_entries.append([effect.display_name, effect.describe()])
+		var effect_cell := VBoxContainer.new()
+		effect_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_label := Label.new()
 		name_label.text = effect.display_name
 		name_label.theme_type_variation = &"AccentLabel"
-		_effect_list.add_child(name_label)
+		effect_cell.add_child(name_label)
 		var description_label := Label.new()
 		description_label.text = effect.describe()
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_effect_list.add_child(description_label)
+		effect_cell.add_child(description_label)
+		_effect_list.add_child(effect_cell)
 
 
 func _clear_children(container: Node) -> void:

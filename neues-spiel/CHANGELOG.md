@@ -2,7 +2,7 @@
 
 ## 0.1.6 – 08.11.2026
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“
-- Neu: Neben dem Skill-Stand gibt es ein „i“. Beim Darüberfahren zeigt es eine Infobox mit allen Qualitätsstufen (Bonus und Chance für das gewählte Rezept), dem Stand der Meisterwerk-Garantie und allen sechs Kunstwerk-Effekten mit ihren Zahlen; ein Klick öffnet sie als Fenster
+- Neu: Neben dem Skill-Stand gibt es ein „i“. Ein Klick öffnet ein großes Fenster mit allen Qualitätsstufen (Bonus und Chance für das gewählte Rezept), dem Stand der Meisterwerk-Garantie und allen sechs Kunstwerk-Effekten mit ihren Zahlen
 - Neu: Wird ein Schmuckstück Erlesen oder Meisterwerk, blitzt sein Symbol im Juwelier-Fenster in der Farbe der Stufe auf. Ein Kunstwerk öffnet ein eigenes Fenster mit Goldrand, Werten und seinem Effekt samt Erklärung; Klick oder Esc schließt es
 
 ## 0.1.5 – 08.11.2026

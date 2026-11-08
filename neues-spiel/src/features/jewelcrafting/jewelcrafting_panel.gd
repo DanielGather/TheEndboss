@@ -162,12 +162,10 @@ func _get_group_title(recipe: RecipeDef, game_content: GameContent) -> String:
 	return ui_config.get_group_title(frame.catalog_group)
 
 
-## Das "i": Text aus der Config, beim Darüberfahren die Box als Tooltip, per Klick ein Fenster.
+## Das "i": Text aus der Config, per Klick ein großes Fenster.
 func _setup_info_button() -> void:
 	var quality_config := GameState.game_content.quality_config
 	_info_button.text = quality_config.info_button_text
-	_info_button.tooltip_text = quality_config.info_button_tooltip
-	_info_button.tooltip_factory = _build_info_box
 	_info_button.pressed.connect(_on_info_pressed)
 
 
@@ -190,11 +188,14 @@ func _on_info_pressed() -> void:
 	if _info_popup == null:
 		_info_popup = PopupPanel.new()
 		add_child(_info_popup)
-	for old_box in _info_popup.get_children():
-		_info_popup.remove_child(old_box)
-		old_box.queue_free()
-	_info_popup.add_child(_build_info_box())
-	_info_popup.popup_centered()
+	for old_scroll in _info_popup.get_children():
+		_info_popup.remove_child(old_scroll)
+		old_scroll.queue_free()
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_build_info_box())
+	_info_popup.add_child(scroll)
+	_info_popup.popup_centered_ratio(GameState.game_content.quality_config.info_popup_screen_ratio)
 
 
 ## Das Fenster der Infobox (zum Prüfen), oder `null`, solange noch keins geöffnet wurde.

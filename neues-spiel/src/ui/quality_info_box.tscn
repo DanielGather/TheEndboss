@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/quality_info_box.gd" id="1_script"]
 
 [node name="QualityInfoBox" type="PanelContainer"]
+size_flags_horizontal = 3
 theme_type_variation = &"DetailPanel"
 script = ExtResource("1_script")
 
@@ -41,9 +42,10 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 
-[node name="EffectList" type="VBoxContainer" parent="Column"]
+[node name="EffectList" type="GridContainer" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2
+columns = 2
 
 [node name="EffectsHintLabel" type="Label" parent="Column"]
 unique_name_in_owner = true

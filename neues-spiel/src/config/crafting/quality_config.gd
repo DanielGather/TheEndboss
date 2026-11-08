@@ -77,12 +77,12 @@ extends Resource
 @export_group("Infobox")
 ## Beschriftung des Knopfs, der die Infobox im Juwelier-Fenster öffnet.
 @export var info_button_text: String = "i"
-## Tooltip-Text des Knopfs (die Box selbst erscheint beim Darüberfahren).
-@export var info_button_tooltip: String = "Qualität und Kunstwerk-Effekte"
 ## Titel der Infobox.
 @export var info_title: String = "Qualität beim Herstellen"
-## Breite der Infobox in Pixeln.
-@export var info_width_px: int = 460
+## Wie viel vom Bildschirm das Infobox-Fenster füllt (0 bis 1, je Richtung).
+@export var info_popup_screen_ratio: float = 0.9
+## Wie viele Spalten die Liste der Kunstwerk-Effekte im Fenster hat.
+@export var info_effect_columns: int = 2
 ## Überschrift über der Tabelle der Stufen.
 @export var info_tiers_heading: String = "Qualitätsstufen"
 ## Bonus einer Stufe in der Tabelle. Platzhalter: {percent} (Bonus auf alle Werte in Prozent).
@@ -222,7 +222,6 @@ func _find_info_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var plain_texts: Dictionary[String, String] = {
 		"info_button_text": info_button_text,
-		"info_button_tooltip": info_button_tooltip,
 		"info_title": info_title,
 		"info_tiers_heading": info_tiers_heading,
 		"info_effects_heading": info_effects_heading,
@@ -243,8 +242,15 @@ func _find_info_problems() -> Array[String]:
 				template_name, template_parts[0], PackedStringArray(template_parts[1])
 			)
 		)
-	if info_width_px < 1:
-		problems.append("info_width_px muss mindestens 1 sein (ist %d)." % info_width_px)
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"info_popup_screen_ratio", info_popup_screen_ratio, 0.3, 1.0
+		)
+	)
+	if info_effect_columns < 1:
+		problems.append(
+			"info_effect_columns muss mindestens 1 sein (ist %d)." % info_effect_columns
+		)
 	return problems
 
 
