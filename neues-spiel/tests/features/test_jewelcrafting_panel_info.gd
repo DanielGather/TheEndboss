@@ -83,3 +83,13 @@ func test_the_window_shows_the_pity_counter_of_the_skill() -> void:
 	var box := _popup_box(panel)
 
 	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 29 Herstellung(en).")
+
+
+func test_the_window_has_an_opaque_background() -> void:
+	var panel := _build_panel()
+	start_game_with(new_character_with_inventory({}))
+
+	_info_button(panel).pressed.emit()
+
+	var style := panel.get_info_popup().get_theme_stylebox(&"panel") as StyleBoxFlat
+	assert_eq(style.bg_color.a, 1.0)

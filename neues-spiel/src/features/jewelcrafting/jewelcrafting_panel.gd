@@ -187,6 +187,8 @@ func _build_info_box() -> Control:
 func _on_info_pressed() -> void:
 	if _info_popup == null:
 		_info_popup = PopupPanel.new()
+		# Deckender Hintergrund wie im Regeln-Fenster, sonst ist die Schrift schlecht lesbar.
+		_info_popup.theme_type_variation = &"RulesWindowPanel"
 		add_child(_info_popup)
 	for old_scroll in _info_popup.get_children():
 		_info_popup.remove_child(old_scroll)
