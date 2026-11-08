@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="16_pause"]
 [ext_resource type="PackedScene" uid="uid://dwi5pvqvf57c1" path="res://src/ui/ability_bar.tscn" id="17_abilities"]
 [ext_resource type="PackedScene" path="res://src/ui/artwork_effect_bar.tscn" id="99_effect_bar"]
+[ext_resource type="Script" uid="uid://br13l1dkrxrsw" path="res://src/features/dungeon/dungeon_camera.gd" id="98_camera"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -69,6 +70,7 @@ unique_name_in_owner = true
 
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
+script = ExtResource("98_camera")
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 layer = 1

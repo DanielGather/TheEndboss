@@ -140,7 +140,7 @@ var _boss: BossCharacter = null
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
 
-@onready var _camera: Camera2D = %Camera
+@onready var _camera: DungeonCamera = %Camera
 @onready var _player: PlayerCharacter = %Player
 @onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
 @onready var _weapon: FireballWeapon = %Fireballs
