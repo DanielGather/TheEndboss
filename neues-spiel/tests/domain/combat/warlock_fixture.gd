@@ -7,7 +7,11 @@ extends RefCounted
 ##
 ## Werte der Referenz, auf die sich die von Hand gerechneten Erwartungen der Tests stützen: Leben
 ## 100, Radius 11 mal Skalierung 5 = 55, Cast 6 Bilder bei 12 fps = 500 ms, Treffer 4 Bilder bei 14
-## fps = 285,71 ms, Ausklingen 2 Bilder bei 10 fps = 200 ms.
+## fps = 285,71 ms.
+
+const ORB_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_arcane_orb.tres"
+const WALL_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_sweep_wall.tres"
+const BEAMS_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_rotating_beams.tres"
 
 
 static func build_sheet(frame_count: int) -> Texture2D:
@@ -28,31 +32,21 @@ static func build_clip(
 
 
 ## Die Optik-Config der Referenz mit künstlichen Sheets gleicher Breite wie die echten (Laufen 8
-## Bilder, Zauber 6, Treffer 4, Tod 11, Effekte 9).
+## Bilder, Zauber 6, Treffer 4, Tod 11).
 static func build_visual_config() -> WarlockVisualConfig:
 	var config := WarlockVisualConfig.new()
 	var walk_sheet := build_sheet(8)
 	var cast_sheet := build_sheet(6)
 	var hurt_sheet := build_sheet(4)
 	var death_sheet := build_sheet(11)
-	var effect_sheet := build_sheet(9)
 	var walk_frames: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 	var cast_frames: Array[int] = [1, 2, 3, 4, 5, 6]
 	var hurt_frames: Array[int] = [1, 2, 3, 4]
 	var death_frames: Array[int] = [1, 2, 3, 4, 5, 6, 7]
-	var projectile_frames: Array[int] = [9]
-	var warning_frames: Array[int] = [3]
-	var damage_frames: Array[int] = [4, 5, 6, 7]
-	var fade_out_frames: Array[int] = [8, 9]
 	config.walk = build_clip(walk_sheet, walk_frames, 10.0, true)
 	config.cast = build_clip(cast_sheet, cast_frames, 12.0, false)
 	config.hurt = build_clip(hurt_sheet, hurt_frames, 14.0, false)
 	config.death = build_clip(death_sheet, death_frames, 8.0, false)
-	config.projectile = build_clip(death_sheet, projectile_frames, 10.0, true)
-	config.wave_sheet = effect_sheet
-	config.pillar_warning = build_clip(effect_sheet, warning_frames, 10.0, false)
-	config.pillar_damage = build_clip(effect_sheet, damage_frames, 10.0, true)
-	config.pillar_fade_out = build_clip(effect_sheet, fade_out_frames, 10.0, false)
 	var health_bar := HealthBarConfig.new()
 	health_bar.width = 70.0
 	health_bar.height = 7.0
@@ -62,50 +56,23 @@ static func build_visual_config() -> WarlockVisualConfig:
 	return config
 
 
-## Die Gameplay-Config mit den Werten der Referenz (die Klassen tragen sie als Standard).
+## Die Gameplay-Config mit den Werten des PRD und der Referenz (die Klassen tragen sie als Standard,
+## die Angriffe sind Kopien der echten `.tres`). Alle drei Angriffe sind ausgeschaltet: Ein Test,
+## der einen braucht, schaltet ihn selbst ein und stellt seine Zeiten.
 static func build_gameplay_config() -> WarlockGameplayConfig:
 	var config := WarlockGameplayConfig.new()
 	config.movement = BossMovementConfig.new()
-	# Bis die alten Fähigkeiten ersetzt sind, gelten die Zahlen der Referenz: Phase 2 bei 70 %, die
-	# Abstände in der Wut halbiert.
 	config.phases = WarlockPhasesConfig.new()
-	config.phases.phase2_hp_ratio = 0.7
-	config.phases.enrage_cooldown_multiplier = 0.5
-	config.arcane_orb = (
-		(
-			(
-				load("res://src/config/warlock_attacks/warlock_arcane_orb.tres")
-				as WarlockArcaneOrbConfig
-			)
-			. duplicate()
-		)
-		as WarlockArcaneOrbConfig
-	)
-	# Die Tests der alten Fähigkeiten brauchen die Kugel nicht; ihre eigenen Tests schalten sie ein.
+	config.arcane_orb = _copy_of(ORB_CONFIG_PATH) as WarlockArcaneOrbConfig
 	config.arcane_orb.enabled = false
-	config.sweep_wall = (
-		(
-			(
-				load("res://src/config/warlock_attacks/warlock_sweep_wall.tres")
-				as WarlockSweepWallConfig
-			)
-			. duplicate()
-		)
-		as WarlockSweepWallConfig
-	)
+	config.sweep_wall = _copy_of(WALL_CONFIG_PATH) as WarlockSweepWallConfig
 	config.sweep_wall.enabled = false
-	config.rotating_beams = (
-		(
-			(
-				load("res://src/config/warlock_attacks/warlock_rotating_beams.tres")
-				as WarlockRotatingBeamsConfig
-			)
-			. duplicate()
-		)
-		as WarlockRotatingBeamsConfig
-	)
+	config.rotating_beams = _copy_of(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig
 	config.rotating_beams.enabled = false
-	config.bolt = WarlockBoltConfig.new()
-	config.wave = WarlockWaveConfig.new()
-	config.pillars = WarlockPillarsConfig.new()
 	return config
+
+
+## Eine Kopie der geladenen Config: Godot cached die Datei, eine Änderung wirkte sonst auf alle
+## späteren Tests.
+static func _copy_of(path: String) -> Resource:
+	return load(path).duplicate()

@@ -48,7 +48,7 @@ func test_a_shot_shows_one_view_at_the_place_and_angle_of_the_orb() -> void:
 	steps(boss, 10, _far_player)
 
 	var views := _visible_views(boss)
-	var orb := boss.get_state().get_orb_ability().get_orbs()[0]
+	var orb := boss.get_state().get_attacks().orbs.get_orbs()[0]
 	assert_eq(views.size(), 1)
 	assert_eq(views[0].position, orb.position)
 	assert_almost_eq(views[0].rotation, orb.get_rotation_rad(), 0.0001)
@@ -64,7 +64,7 @@ func test_the_view_follows_the_orb() -> void:
 
 	assert_ne(_visible_views(boss)[0].position, before)
 	assert_eq(
-		_visible_views(boss)[0].position, boss.get_state().get_orb_ability().get_orbs()[0].position
+		_visible_views(boss)[0].position, boss.get_state().get_attacks().orbs.get_orbs()[0].position
 	)
 
 
@@ -132,8 +132,21 @@ func test_the_debug_overlay_outlines_every_orb_with_its_hit_radius() -> void:
 
 	# Boss, Figur und eine Kugel.
 	assert_eq(outlines.size(), 3)
-	var orb := boss.get_state().get_orb_ability().get_orbs()[0]
+	var orb := boss.get_state().get_attacks().orbs.get_orbs()[0]
 	for point in outlines[2].points:
 		assert_almost_eq(
 			point.distance_to(orb.position), boss.gameplay_config.arcane_orb.hitbox_radius_px, 0.01
 		)
+
+
+func test_the_layers_lie_body_wall_beams_orbs_effects_bar_overlay() -> void:
+	var boss := _build_orb_boss()
+	var wall := boss.get_node("%SweepWall")
+	var beams := boss.get_node("%RotatingBeams")
+
+	assert_lt(body_of(boss).get_index(), wall.get_index())
+	assert_lt(wall.get_index(), beams.get_index())
+	assert_lt(beams.get_index(), _orbs_of(boss).get_index())
+	assert_lt(_orbs_of(boss).get_index(), _effects_of(boss).get_index())
+	assert_lt(_effects_of(boss).get_index(), bar_of(boss).get_index())
+	assert_lt(bar_of(boss).get_index(), overlay_of(boss).get_index())

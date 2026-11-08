@@ -22,7 +22,7 @@ func _beams_gameplay() -> WarlockGameplayConfig:
 
 
 func _beams_of(arena: BossArena) -> RotatingBeamsAbility:
-	return (arena.get_boss() as WarlockBoss).get_state().get_rotating_beams_ability()
+	return (arena.get_boss() as WarlockBoss).get_state().get_attacks().beams
 
 
 ## Läuft, bis der Warlock zu verschwinden beginnt (höchstens `limit` Frames).

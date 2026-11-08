@@ -4,13 +4,10 @@
 [ext_resource type="Resource" path="res://src/config/warlock_gameplay_config.tres" id="2_gameplay"]
 [ext_resource type="Resource" path="res://src/config/warlock_visual_config.tres" id="3_visual"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_body.tscn" id="4_body"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_bolt_view.tscn" id="5_bolt"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_view.tscn" id="10_orb"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_effect.tscn" id="11_orb_effect"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/sweep_wall_view.tscn" id="12_wall"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/rotating_beams_view.tscn" id="13_beams"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_wave_view.tscn" id="6_wave"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_pillar_view.tscn" id="7_pillar"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="8_bar"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_debug_overlay.tscn" id="9_overlay"]
 
@@ -22,24 +19,11 @@ visual_config = ExtResource("3_visual")
 body_scene = ExtResource("4_body")
 orb_view_scene = ExtResource("10_orb")
 orb_effect_scene = ExtResource("11_orb_effect")
-bolt_view_scene = ExtResource("5_bolt")
-wave_view_scene = ExtResource("6_wave")
-pillar_view_scene = ExtResource("7_pillar")
-
-[node name="Pillars" type="Node2D" parent="."]
-unique_name_in_owner = true
-y_sort_enabled = true
-
-[node name="Waves" type="Node2D" parent="."]
-unique_name_in_owner = true
 
 [node name="SweepWall" parent="." instance=ExtResource("12_wall")]
 unique_name_in_owner = true
 
 [node name="RotatingBeams" parent="." instance=ExtResource("13_beams")]
-unique_name_in_owner = true
-
-[node name="Bolts" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="Orbs" type="Node2D" parent="."]

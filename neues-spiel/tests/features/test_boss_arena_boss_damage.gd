@@ -1,18 +1,16 @@
 extends ArenaCombatTestCase
 
 # Portiert aus `BossGame.update`, `updateContactDamage` und `applyDamageToPlayer` (BossGame.ts,
-# TheIdle): Der Schaden von Geschoss, Welle und Säulen kommt aus dem Frame des Boss und geht auf das
-# Leben der Spielfigur (ohne Prüfung auf Unverwundbarkeit, wie in der Referenz), der Kontaktschaden
-# trifft nur eine verwundbare Figur (10 Schaden, danach 1 s unverwundbar), die Leiste über der Figur
-# zeigt ihr Leben. Der Tod der Figur und das Ergebnis kommen mit 7d. Die Referenz hat dazu keinen
-# Test, alle Tests sind neu. Zahlen: Leben der Figur 100 (Basis), Schaden des Geschosses 5, der
-# Welle 20, Kontaktschaden 10; die Figur steht bei (900, 893) mit Radius 18, der Boss bei (900,
-# 506,5) mit Radius 55 (Berührung bis Abstand 73).
-#
-# Kontakt in der Referenz: Der Mover schiebt den Boss aus der Figur hinaus auf genau den
-# Mindestabstand (73), und die Berührung zählt bis einschließlich dieses Abstands. Positionen mit
-# exakter Rechnung (die Figur 40 unter dem Boss, er wird auf y = 473,5 geschoben) machen den Test
-# deterministisch.
+# TheIdle): Der Schaden von Arkankugel, Feuerwand und Strahlenkreuz kommt aus dem Frame des Boss und
+# geht auf das Leben der Spielfigur (ohne Prüfung auf Unverwundbarkeit, wie in der Referenz), der
+# Kontaktschaden trifft nur eine verwundbare Figur (10 Schaden, danach 1 s unverwundbar), die Leiste
+# über der Figur zeigt ihr Leben. Der Tod der Figur und das Ergebnis kommen mit 7d. Die Referenz hat
+# dazu keinen Test, alle Tests sind neu. Zahlen: Leben der Figur 100 (Basis), Schaden der Kugel 15,
+# der Wand 40, der Strahlen 20, Kontaktschaden 10; die Figur steht bei (900, 893) mit Radius 18, der
+# Boss bei (900, 506,5) mit Radius 55 (Berührung bis Abstand 73).  Kontakt in der Referenz: Der
+# Mover schiebt den Boss aus der Figur hinaus auf genau den Mindestabstand (73), und die Berührung
+# zählt bis einschließlich dieses Abstands. Positionen mit exakter Rechnung (die Figur 40 unter dem
+# Boss, er wird auf y = 473,5 geschoben) machen den Test deterministisch.
 
 const CONTACT_POINT: Vector2 = Vector2(900.0, 546.5)
 
@@ -42,20 +40,28 @@ func _touch_the_boss(arena: BossArena) -> void:
 	arena.run_frame_with_aim(FRAME_S, Vector2(900.0, 300.0))
 
 
-# --- Geschoss ---
+# --- Arkankugel ---
 
 
-func test_a_bolt_that_hits_the_player_takes_five_life() -> void:
-	var arena := build_arena_with_boss(WarlockBossFixture.still_gameplay_config())
+## Ein Boss, der still steht und jede Sekunde eine Arkankugel schießt (Schaden 15, 380 pro Sekunde).
+func _orb_gameplay() -> WarlockGameplayConfig:
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 1.0
+	return gameplay
+
+
+func test_an_orb_that_hits_the_player_takes_fifteen_life() -> void:
+	var arena := build_arena_with_boss(_orb_gameplay())
 
 	assert_true(_run_until_the_player_is_hurt(arena))
 
-	assert_eq(_hp_of(arena), 95.0)
+	assert_eq(_hp_of(arena), 85.0)
 
 
-func test_the_damage_of_a_bolt_comes_from_the_config() -> void:
-	var gameplay := WarlockBossFixture.still_gameplay_config()
-	gameplay.bolt.damage = 12.0
+func test_the_damage_of_an_orb_comes_from_the_config() -> void:
+	var gameplay := _orb_gameplay()
+	gameplay.arcane_orb.damage = 12.0
 	var arena := build_arena_with_boss(gameplay)
 
 	assert_true(_run_until_the_player_is_hurt(arena))
@@ -63,24 +69,24 @@ func test_the_damage_of_a_bolt_comes_from_the_config() -> void:
 	assert_eq(_hp_of(arena), 88.0)
 
 
-func test_a_bolt_hits_even_an_invulnerable_player() -> void:
+func test_an_orb_hits_even_an_invulnerable_player() -> void:
 	# Die Unverwundbarkeit (Blink, Kontakt) gilt nur gegen den Kontaktschaden, nicht gegen die
 	# Angriffe.
-	var arena := build_arena_with_boss(WarlockBossFixture.still_gameplay_config())
+	var arena := build_arena_with_boss(_orb_gameplay())
 	arena.get_player_vitals().grant_invulnerability(100000.0)
 
 	assert_true(_run_until_the_player_is_hurt(arena))
 
-	assert_eq(_hp_of(arena), 95.0)
+	assert_eq(_hp_of(arena), 85.0)
 
 
 func test_the_life_signal_reports_the_hit() -> void:
-	var arena := build_arena_with_boss(WarlockBossFixture.still_gameplay_config())
+	var arena := build_arena_with_boss(_orb_gameplay())
 	watch_signals(arena)
 
 	_run_until_the_player_is_hurt(arena)
 
-	assert_signal_emitted_with_parameters(arena, "player_hp_changed", [95.0, 100.0])
+	assert_signal_emitted_with_parameters(arena, "player_hp_changed", [85.0, 100.0])
 
 
 func test_a_quiet_frame_does_not_report_any_life() -> void:
@@ -92,15 +98,38 @@ func test_a_quiet_frame_does_not_report_any_life() -> void:
 	assert_signal_not_emitted(arena, "player_hp_changed")
 
 
-# --- Welle ---
+# --- Feuerwand ---
 
 
-func test_a_wave_that_reaches_the_player_takes_twenty_life() -> void:
-	# Phase 2 (der Boss hat 70 Leben): Die erste Welle kommt sofort und läuft nach unten zur Figur.
-	var arena := build_arena_with_boss()
-	arena.get_boss().take_damage(30.0)
+func test_a_wall_that_reaches_the_player_takes_forty_life() -> void:
+	# Vorwarnung 1,2 s, dann fährt die Wand 700 pro Sekunde bis zur Figur bei x = 900: höchstens
+	# 1 + 1,2 + 1,3 s, also unter 4 s (250 Frames zu 16 ms).
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.sweep_wall.enabled = true
+	gameplay.sweep_wall.min_phase = 1
+	gameplay.sweep_wall.cooldown_s = 1.0
+	var arena := build_arena_with_boss(gameplay)
 
-	assert_true(_run_until_the_player_is_hurt(arena))
+	assert_true(_run_until_the_player_is_hurt(arena, 300))
+
+	assert_eq(_hp_of(arena), 60.0)
+
+
+# --- Strahlenkreuz ---
+
+
+func test_a_beam_that_reaches_the_player_takes_twenty_life() -> void:
+	# Der Warlock springt in die Mitte, die Figur steht 387 unter ihm: Die Strahlen (Startwinkel 0,
+	# im Uhrzeigersinn) erreichen sie nach einigen Sekunden.
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.rotating_beams.enabled = true
+	gameplay.rotating_beams.min_phase = 1
+	gameplay.rotating_beams.cooldown_s = 1.0
+	gameplay.rotating_beams.randomize_start_angle = false
+	gameplay.rotating_beams.random_direction = false
+	var arena := build_arena_with_boss(gameplay)
+
+	assert_true(_run_until_the_player_is_hurt(arena, 1000))
 
 	assert_eq(_hp_of(arena), 80.0)
 

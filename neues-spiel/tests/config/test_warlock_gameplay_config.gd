@@ -2,7 +2,8 @@ extends GutTest
 
 # Zu `WARLOCK_GAMEPLAY_CONFIG` (warlock.gameplay.config.ts, TheIdle) gibt es in der Referenz keinen
 # Test. Regel 8: alle `.tres` der Klasse laden und `validate()` aufrufen, die Werte der Referenz und
-# jede Prüfung. Die Teile (`movement`, `phases`, `bolt`, `wave`, `pillars`) haben eigene Tests.
+# jede Prüfung. Die Teile (`movement`, `phases`, `arcane_orb`, `sweep_wall`, `rotating_beams`) haben
+# eigene Tests.
 #
 # Referenz: maxHp 100, telegraph.durationSeconds 0.5, missHeal.healPercentOfMaxHp 2,
 # die Schwellen der Phasen stehen in `WarlockPhasesConfig` (test_warlock_phases_config.gd).
@@ -34,9 +35,6 @@ func _build_valid_config() -> WarlockGameplayConfig:
 		(load(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig).duplicate()
 		as WarlockRotatingBeamsConfig
 	)
-	config.bolt = WarlockBoltConfig.new()
-	config.wave = WarlockWaveConfig.new()
-	config.pillars = WarlockPillarsConfig.new()
 	return config
 
 
@@ -63,7 +61,7 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.miss_heal_percent_of_max_hp, 2.0)
 
 
-func test_the_real_config_has_all_five_mechanics() -> void:
+func test_the_real_config_has_all_its_parts() -> void:
 	var config := load(GAMEPLAY_CONFIG_PATH) as WarlockGameplayConfig
 
 	assert_not_null(config.movement)
@@ -71,9 +69,6 @@ func test_the_real_config_has_all_five_mechanics() -> void:
 	assert_not_null(config.arcane_orb)
 	assert_not_null(config.sweep_wall)
 	assert_not_null(config.rotating_beams)
-	assert_not_null(config.bolt)
-	assert_not_null(config.wave)
-	assert_not_null(config.pillars)
 
 
 func test_the_thresholds_are_built_for_the_three_phases() -> void:
@@ -145,9 +140,6 @@ func test_a_missing_part_is_reported_by_name() -> void:
 		"arcane_orb",
 		"sweep_wall",
 		"rotating_beams",
-		"bolt",
-		"wave",
-		"pillars"
 	]:
 		var config := _build_valid_config()
 		config.set(part_name, null)
@@ -162,9 +154,6 @@ func test_a_problem_of_a_part_is_reported_with_the_name_of_the_part() -> void:
 	config.arcane_orb.damage = -1.0
 	config.sweep_wall.damage = -1.0
 	config.rotating_beams.damage_per_hit = -1.0
-	config.bolt.damage = -1.0
-	config.wave.interval_s = 0.0
-	config.pillars.zone_count = 0
 
 	var problems := _problems_of(config)
 
@@ -173,6 +162,3 @@ func test_a_problem_of_a_part_is_reported_with_the_name_of_the_part() -> void:
 	assert_string_contains(problems, "arcane_orb: damage")
 	assert_string_contains(problems, "sweep_wall: damage")
 	assert_string_contains(problems, "rotating_beams: damage_per_hit")
-	assert_string_contains(problems, "bolt: damage")
-	assert_string_contains(problems, "wave: interval_s")
-	assert_string_contains(problems, "pillars: zone_count")

@@ -83,7 +83,7 @@ func test_freezing_the_world_belongs_to_the_death_of_the_player_not_to_the_victo
 
 
 func test_the_fallen_player_takes_no_more_damage_and_the_bar_stays_empty() -> void:
-	var arena := build_arena_with_boss(WarlockBossFixture.still_gameplay_config())
+	var arena := build_arena_with_boss(WarlockBossFixture.quiet_gameplay_config())
 	_lose(arena)
 	watch_signals(arena)
 

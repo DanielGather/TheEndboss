@@ -2,25 +2,25 @@ class_name WarlockBoss
 extends BossCharacter
 ## Der Warlock als Szene (`WarlockBoss` in warlock.behavior.ts in TheIdle, der Teil, der
 ## Pixi-Objekte anlegt, bewegt und aufräumt, und `WarlockBossSprite`/`warlock.visuals.ts`): Sie
-## besitzt den Domain-Zustand (`WarlockBossState`: Leben, Phase, Bewegung, Fähigkeiten,
+## besitzt den Domain-Zustand (`WarlockBossState`: Leben, Phase, Bewegung, Angriffe,
 ## Animationszustand), führt ihn jeden Frame weiter (`advance`) und hält ihre Ansichten nach: den
-## Körper (`WarlockBody`), die Lebensleiste, für jedes Geschoss, jede Welle, jede Säule und jedes
-## Ausklingen eine Ansicht und das Debug-Overlay. Die Wurzel sitzt im Ursprung der Arena, ihre
+## Körper (`WarlockBody`), die Lebensleiste, die Feuerwand, das Strahlenkreuz, für jede Arkankugel
+## eine Ansicht aus einem Pool und das Debug-Overlay. Die Wurzel sitzt im Ursprung der Arena, ihre
 ## Kinder haben Arena-Koordinaten.
 ##
 ## Die Szene führt nur aus: Alles, was entschieden wird (Takt, Ziele, Treffer, Zustand), entscheidet
 ## die Domain; sie meldet den Schaden an der Figur als Rückgabe von `advance` und den Tod als Signal
-## (Regel 10: Call down, signal up). Die Ebenen von unten nach oben: Säulen (nach y sortiert),
-## Körper, Wellen, Geschosse, Lebensleiste, Debug-Overlay. Ist der Boss besiegt, spielt der Körper
-## den Tod, was in der Luft ist verschwindet, und der Boss bewegt sich, schießt und trifft nicht
-## mehr (in der Referenz endet der Kampf beim Sieg sofort).
+## (Regel 10: Call down, signal up). Die Ebenen von unten nach oben: Körper, Feuerwand,
+## Strahlenkreuz, Arkankugeln und ihre Effekte, Lebensleiste, Debug-Overlay. Ist der Boss besiegt,
+## spielt der Körper den Tod, was in der Luft ist verschwindet, und der Boss bewegt sich, greift an
+## und trifft nicht mehr (in der Referenz endet der Kampf beim Sieg sofort).
 
 ## Die Wut beginnt (einmal je Kampf). Die Arena lässt daraufhin die Kamera wackeln.
 signal enraged(shake_px: float, shake_ms: float)
 ## Die Feuerwand erscheint: Die Arena lässt die Kamera kurz wackeln.
 signal shake_requested(shake_px: float, shake_ms: float)
 
-## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Geschoss, Welle, Säulen.
+## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Arkankugel, Feuerwand, Strahlenkreuz.
 @export var gameplay_config: WarlockGameplayConfig
 ## Optik: Körper, Clips, Hitboxen, Lebensleiste, Debug-Farben.
 @export var visual_config: WarlockVisualConfig
@@ -30,32 +30,18 @@ signal shake_requested(shake_px: float, shake_ms: float)
 @export var orb_view_scene: PackedScene
 ## Die Szene eines kurzen Effekts der Arkankugel (`ArcaneOrbEffect`): Einschlag und Blitz.
 @export var orb_effect_scene: PackedScene
-## Die Szene eines Geschosses (`WarlockBoltView`).
-@export var bolt_view_scene: PackedScene
-## Die Szene einer Welle (`WarlockWaveView`).
-@export var wave_view_scene: PackedScene
-## Die Szene einer Säule und ihres Ausklingens (`WarlockPillarView`).
-@export var pillar_view_scene: PackedScene
 
 var _state: WarlockBossState = null
 var _body: WarlockBody = null
-var _effect_frames: SpriteFrames = null
 var _orb_art: ArcaneOrbArt = null
 var _orb_views: Dictionary[int, ArcaneOrbView] = {}
 var _orb_pool: Array[ArcaneOrbView] = []
-var _bolt_views: Dictionary[int, Node2D] = {}
-var _wave_views: Dictionary[int, Node2D] = {}
-var _zone_views: Dictionary[int, Node2D] = {}
-var _fade_out_views: Dictionary[int, Node2D] = {}
 var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
 var _has_announced_enrage: bool = false
 var _last_player: CircleHitbox = null
 var _last_arena_size: Vector2 = Vector2.ZERO
 
-@onready var _pillars: Node2D = %Pillars
-@onready var _waves: Node2D = %Waves
-@onready var _bolts: Node2D = %Bolts
 @onready var _orbs: Node2D = %Orbs
 @onready var _sweep_wall_view: SweepWallView = %SweepWall
 @onready var _beams_view: RotatingBeamsView = %RotatingBeams
@@ -66,26 +52,20 @@ var _last_arena_size: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	rng.randomize()
-	# Eine `SpriteFrames` für alle Geschosse und Säulen: Die Clips ändern sich nie.
-	_effect_frames = SpriteFramesBuilder.build(
-		visual_config.get_effect_clips(), visual_config.frame_size
-	)
 	_orb_art = ArcaneOrbArt.build(gameplay_config.arcane_orb)
-	# Der Körper bekommt die Config des Boss, bevor er bereit ist; er liegt über den Säulen.
+	# Der Körper bekommt die Config des Boss, bevor er bereit ist; er liegt ganz unten.
 	_body = body_scene.instantiate() as WarlockBody
 	_body.config = visual_config
 	add_child(_body)
-	move_child(_body, _pillars.get_index() + 1)
+	move_child(_body, 0)
 	_health_bar.setup(visual_config.health_bar)
-	_debug_overlay.setup(
-		visual_config, gameplay_config.bolt.hit_radius, gameplay_config.arcane_orb.hitbox_radius_px
-	)
+	_debug_overlay.setup(visual_config, gameplay_config.arcane_orb.hitbox_radius_px)
 
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben in Phase 1 auf dieser Position (Mitte des
-## Körpers). Das Anlegen würfelt den ersten Abstand des Geschosses.
+## Körpers).
 func begin(start_position: Vector2) -> void:
-	_state = WarlockBossState.create(gameplay_config, visual_config, start_position, rng)
+	_state = WarlockBossState.create(gameplay_config, visual_config, start_position)
 	_sync_body_and_bar()
 
 
@@ -109,9 +89,6 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_sweep_wall_view(arena_size)
 	_sync_rotating_beams_view(arena_size)
 	_sync_orb_views()
-	_sync_bolt_views()
-	_sync_wave_views()
-	_sync_pillar_views()
 	if _is_debug_visible:
 		_debug_overlay.show_shapes(_state, player, arena_size)
 	return damage_to_player
@@ -195,7 +172,7 @@ func _sync_body_and_bar() -> void:
 		animation.consume_restart(),
 		animation.is_cast_held
 	)
-	var opacity := _state.get_rotating_beams_ability().get_boss_opacity()
+	var opacity := _state.get_attacks().beams.get_boss_opacity()
 	_body.modulate = Color(1.0, 1.0, 1.0, opacity)
 	_health_bar.visible = opacity > 0.0
 	_health_bar.position = _state.get_position()
@@ -204,7 +181,7 @@ func _sync_body_and_bar() -> void:
 
 ## Die Feuerwand: Die Ansicht folgt dem Zustand der Domain; beim Losfahren wackelt die Kamera.
 func _sync_sweep_wall_view(arena_size: Vector2) -> void:
-	var wall := _state.get_sweep_wall_ability()
+	var wall := _state.get_attacks().wall
 	if _sweep_wall_view.get_arena_size() != arena_size:
 		_sweep_wall_view.setup(gameplay_config.sweep_wall, arena_size)
 	_sweep_wall_view.show_wall(wall)
@@ -216,7 +193,7 @@ func _sync_sweep_wall_view(arena_size: Vector2) -> void:
 
 ## Das Strahlenkreuz: Die Ansicht folgt dem Zustand der Domain; der Körper blendet mit aus und ein.
 func _sync_rotating_beams_view(arena_size: Vector2) -> void:
-	var beams := _state.get_rotating_beams_ability()
+	var beams := _state.get_attacks().beams
 	if _beams_view.get_arena_size() != arena_size:
 		_beams_view.setup(gameplay_config.rotating_beams, arena_size)
 	_beams_view.show_beams(beams, _state.get_position(), arena_size)
@@ -224,7 +201,7 @@ func _sync_rotating_beams_view(arena_size: Vector2) -> void:
 
 ## Die Kugeln der Domain als Ansichten aus dem Pool, dazu Blitz beim Abschuss und Einschlag.
 func _sync_orb_views() -> void:
-	var orb_ability := _state.get_orb_ability()
+	var orb_ability := _state.get_attacks().orbs
 	var alive_ids: Dictionary[int, bool] = {}
 	for orb in orb_ability.get_orbs():
 		alive_ids[orb.id] = true
@@ -264,89 +241,6 @@ func _play_orb_effect(effect_position: Vector2) -> ArcaneOrbEffect:
 	return effect
 
 
-func _sync_bolt_views() -> void:
-	var alive_ids: Dictionary[int, bool] = {}
-	for bolt in _state.get_bolt_ability().get_bolts():
-		alive_ids[bolt.id] = true
-		var view: WarlockBoltView = _bolt_views.get(bolt.id)
-		if view == null:
-			view = bolt_view_scene.instantiate() as WarlockBoltView
-			view.setup(bolt, _effect_frames, visual_config)
-			_bolts.add_child(view)
-			_bolt_views[bolt.id] = view
-			continue
-		view.sync_to_bolt()
-	_remove_stale_views(_bolt_views, alive_ids)
-
-
-func _sync_wave_views() -> void:
-	var wave_ability := _state.get_wave_ability()
-	var alive_ids: Dictionary[int, bool] = {}
-	for wave in wave_ability.get_waves():
-		alive_ids[wave.id] = true
-		var view: WarlockWaveView = _wave_views.get(wave.id)
-		if view == null:
-			view = wave_view_scene.instantiate() as WarlockWaveView
-			view.setup(visual_config)
-			_waves.add_child(view)
-			_wave_views[wave.id] = view
-		view.show_wave(
-			wave.get_position(),
-			wave.travel_angle_rad,
-			wave.get_length_px(gameplay_config.wave),
-			gameplay_config.wave.thickness_px
-		)
-	_remove_stale_views(_wave_views, alive_ids)
-
-
-## Säulen und Ausklingen liegen im selben Behälter (nach y sortiert).
-func _sync_pillar_views() -> void:
-	var pillar_ability := _state.get_pillar_ability()
-	var alive_zone_ids: Dictionary[int, bool] = {}
-	for zone in pillar_ability.get_zones():
-		alive_zone_ids[zone.id] = true
-		var view: WarlockPillarView = _zone_views.get(zone.id)
-		if view == null:
-			view = _add_pillar_view(_zone_views, zone.id)
-		view.show_zone(zone)
-	_remove_stale_views(_zone_views, alive_zone_ids)
-
-	var alive_fade_out_ids: Dictionary[int, bool] = {}
-	for fade_out in pillar_ability.get_fade_outs():
-		alive_fade_out_ids[fade_out.id] = true
-		var view: WarlockPillarView = _fade_out_views.get(fade_out.id)
-		if view == null:
-			view = _add_pillar_view(_fade_out_views, fade_out.id)
-		view.show_fade_out(fade_out)
-	_remove_stale_views(_fade_out_views, alive_fade_out_ids)
-
-
-func _add_pillar_view(views: Dictionary[int, Node2D], view_id: int) -> WarlockPillarView:
-	var view := pillar_view_scene.instantiate() as WarlockPillarView
-	view.setup(_effect_frames, visual_config)
-	_pillars.add_child(view)
-	views[view_id] = view
-	return view
-
-
-## Räumt jede Ansicht ab, deren Nummer nicht mehr in der Domain steht. `remove_child` vor
-## `queue_free`: Der Knoten ist sofort aus dem Behälter (er wird erst am Ende des Bildes
-## freigegeben).
-func _remove_stale_views(views: Dictionary[int, Node2D], alive_ids: Dictionary[int, bool]) -> void:
-	for view_id: int in views.keys():
-		if alive_ids.has(view_id):
-			continue
-		_free_view(views[view_id])
-		views.erase(view_id)
-
-
-func _free_view(view: Node2D) -> void:
-	view.get_parent().remove_child(view)
-	view.queue_free()
-
-
-## Die Wut beginnt (einmal je Kampf): Der Körper blitzt, bekommt seinen Farbton und zaubert
-## schneller; die Arena lässt die Kamera wackeln (`enraged`).
 func _announce_enrage() -> void:
 	_has_announced_enrage = true
 	var phases := gameplay_config.phases
@@ -365,10 +259,6 @@ func _announce_defeat() -> void:
 	_release_all_orb_views()
 	_sweep_wall_view.hide_wall()
 	_beams_view.hide_beams()
-	_free_all_views(_bolt_views)
-	_free_all_views(_wave_views)
-	_free_all_views(_zone_views)
-	_free_all_views(_fade_out_views)
 	defeated.emit()
 
 
@@ -377,9 +267,3 @@ func _release_all_orb_views() -> void:
 		_orb_views[orb_id].release()
 		_orb_pool.append(_orb_views[orb_id])
 	_orb_views.clear()
-
-
-func _free_all_views(views: Dictionary[int, Node2D]) -> void:
-	for view_id: int in views.keys():
-		_free_view(views[view_id])
-	views.clear()

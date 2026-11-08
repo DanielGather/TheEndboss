@@ -3,13 +3,12 @@ extends GutTest
 # Zu `update` (Bewegung und `shouldTelegraph`, warlock.behavior.ts, TheIdle) gibt es in der Referenz
 # keinen Test; alle Tests sind neu, die Erwartung von Hand gerechnet. Die Bewegung selbst prüft
 # `test_boss_mover*.gd` genau; hier die Verdrahtung im Boss: Er wandert mit den Werten der Config,
-# der Radius seiner Hitbox gilt für Rand und Figur, und er bremst (Telegraph), wenn das nächste
-# Geschoss in höchstens 0,5 s fällig ist. Boss bei (900, 506) in einer Arena von 1800 x 1013, Radius
-# 55, Rand 95 (x von 95 bis 1705, y von 95 bis 918), Tempo 200, Anfahrzeit 0,3 s.
-#
-# Seed 1 würfelt zuerst (0,3295590877533; 0,27659484744072): Ziel (625,590; 322,638), 330,03 vom
-# Start entfernt, also gleich gültig; Richtung (-0,8315; -0,5557), Geschwindigkeit (-166,29;
-# -111,12).
+# der Radius seiner Hitbox gilt für Rand und Figur, und er bremst (Telegraph), wenn die nächste
+# Arkankugel in höchstens 0,5 s fällig ist oder er sie gerade zaubert. Boss bei (900, 506) in einer
+# Arena von 1800 x 1013, Radius 55, Rand 95 (x von 95 bis 1705, y von 95 bis 918), Tempo 200,
+# Anfahrzeit 0,3 s.  Seed 1 würfelt zuerst (0,3295590877533; 0,27659484744072): Ziel (625,590;
+# 322,638), 330,03 vom Start entfernt, also gleich gültig; Richtung (-0,8315; -0,5557),
+# Geschwindigkeit (-166,29; -111,12).
 
 const START: Vector2 = WarlockBossFixture.START
 
@@ -18,7 +17,7 @@ func _wandering_boss() -> WarlockBossState:
 	return WarlockBossFixture.build(WarlockBossFixture.wandering_gameplay_config())
 
 
-## Ein Boss, der jede Sekunde schießt, also 0,5 s vor dem Schuss bremst.
+## Ein Boss, der jede Sekunde eine Kugel schießt, also 0,5 s vor dem Zauber bremst.
 func _shooting_boss() -> WarlockBossState:
 	return WarlockBossFixture.build(WarlockBossFixture.shooting_gameplay_config())
 
@@ -143,7 +142,7 @@ func test_the_boss_does_not_telegraph_while_the_next_shot_is_far() -> void:
 		WarlockBossFixture.step(boss, 100.0)
 
 	assert_false(boss.is_telegraphing())
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 500.0)
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 500.0)
 
 
 func test_the_boss_telegraphs_when_the_next_shot_is_due_within_half_a_second() -> void:
@@ -152,10 +151,10 @@ func test_the_boss_telegraphs_when_the_next_shot_is_due_within_half_a_second() -
 	var boss := _shooting_boss()
 	for step in 4:
 		WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 600.0)
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 600.0)
 	WarlockBossFixture.step(boss, 100.0)
 	assert_false(boss.is_telegraphing(), "mit 600 ms Rest fährt er noch")
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 500.0)
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 500.0)
 
 	WarlockBossFixture.step(boss, 100.0)
 
@@ -191,25 +190,31 @@ func test_the_boss_comes_to_a_stop_before_the_shot() -> void:
 	assert_eq(boss.get_velocity(), Vector2.ZERO)
 
 
-func test_the_boss_is_still_telegraphing_in_the_step_that_shoots() -> void:
-	# Vor dem 10. Schritt stehen noch 100 ms: Er bremst noch, der Schuss fällt in diesem Schritt.
+func test_the_boss_is_still_telegraphing_in_the_step_that_starts_the_cast() -> void:
+	# Vor dem 10. Schritt stehen noch 100 ms: Er bremst noch, der Zauber beginnt in diesem Schritt.
 	var boss := _shooting_boss()
 
 	for step in 10:
 		WarlockBossFixture.step(boss, 100.0)
 
 	assert_true(boss.is_telegraphing())
-	assert_eq(boss.get_bolt_ability().get_bolts().size(), 1)
+	assert_true(boss.get_attacks().orbs.is_casting())
 
 
-func test_the_boss_wanders_again_in_the_step_after_the_shot() -> void:
+func test_the_boss_stands_still_during_the_cast_and_wanders_again_after_the_shot() -> void:
+	# Der Zauber beginnt im 10. Schritt, die Kugel fliegt 250 ms später im 12. Schritt los: Bis dahin
+	# steht der Boss, im 13. Schritt wandert er wieder (700 ms bis zum nächsten Zauber).
 	var boss := _shooting_boss()
 
-	for step in 11:
+	for step in 12:
 		WarlockBossFixture.step(boss, 100.0)
+	assert_true(boss.is_telegraphing(), "im 12. Schritt noch")
+	assert_eq(boss.get_attacks().orbs.get_orbs().size(), 1)
 
-	assert_false(boss.is_telegraphing(), "der Schuss hat den Zähler zurückgesetzt")
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 900.0)
+	WarlockBossFixture.step(boss, 100.0)
+
+	assert_false(boss.is_telegraphing())
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 700.0)
 
 
 func test_the_telegraph_time_comes_from_the_config() -> void:
@@ -219,12 +224,12 @@ func test_the_telegraph_time_comes_from_the_config() -> void:
 	var boss := WarlockBossFixture.build(gameplay)
 	for step in 6:
 		WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 400.0)
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 400.0)
 	assert_false(boss.is_telegraphing())
 
 	WarlockBossFixture.step(boss, 100.0)
 	WarlockBossFixture.step(boss, 100.0)
-	assert_eq(boss.get_bolt_ability().get_ms_until_next_bolt(), 200.0)
+	assert_eq(boss.get_attacks().orbs.get_ms_until_next_cast(), 200.0)
 	assert_false(boss.is_telegraphing(), "vor dem Schritt standen noch 300 ms")
 
 	WarlockBossFixture.step(boss, 100.0)
@@ -234,19 +239,20 @@ func test_the_telegraph_time_comes_from_the_config() -> void:
 # --- Reihenfolge ---
 
 
-func test_a_bolt_starts_at_the_position_the_boss_has_after_moving() -> void:
-	# Referenz: erst die Bewegung, dann das Geschoss. Es startet auf der neuen Position des Boss,
-	# fliegt im selben Schritt (1 s) weiter und liegt danach `Geschwindigkeit * 1 s` davor.
-	var gameplay := WarlockBossFixture.wandering_gameplay_config()
-	gameplay.bolt.min_interval_s = 1.0
-	gameplay.bolt.max_interval_s = 1.0
-	var boss := WarlockBossFixture.build(gameplay)
+func test_an_orb_starts_at_the_position_the_boss_has_after_moving() -> void:
+	# Referenz: erst die Bewegung, dann der Angriff. Die Kugel startet auf der neuen Position des
+	# Boss (hier ohne Verzögerung am Freisetzungsbild), fliegt im selben Schritt (1 s) weiter und liegt
+	# danach `Geschwindigkeit * 1 s` davor.
+	var gameplay := WarlockBossFixture.shooting_gameplay_config()
+	var visual := WarlockFixture.build_visual_config()
+	visual.cast_sync_ability_to_release_frame = false
+	var boss := WarlockBossFixture.build(gameplay, visual)
 	var player := WarlockBossFixture.player_at(Vector2(1700.0, 900.0))
 
 	WarlockBossFixture.step(boss, 1000.0, player)
 
-	var bolt := boss.get_bolt_ability().get_bolts()[0]
-	var start_of_bolt := bolt.position - bolt.velocity * 1.0
-	assert_almost_eq(start_of_bolt.x, boss.get_position().x, 0.01)
-	assert_almost_eq(start_of_bolt.y, boss.get_position().y, 0.01)
+	var orb := boss.get_attacks().orbs.get_orbs()[0]
+	var start_of_orb := orb.position - orb.velocity * 1.0
+	assert_almost_eq(start_of_orb.x, boss.get_position().x, 0.01)
+	assert_almost_eq(start_of_orb.y, boss.get_position().y, 0.01)
 	assert_ne(boss.get_position(), START)

@@ -90,8 +90,8 @@ func advance(delta_ms: float, cast_duration_ms: float, hurt_duration_ms: float) 
 
 
 ## Wurde der Zustand seit dem letzten Aufruf neu ausgelöst (`forceRestart`)? Dann muss die Szene das
-## Bild von vorn beginnen, auch wenn der Zustand derselbe geblieben ist (eine Welle zaubert, während
-## noch das Geschoss gezaubert wird). Die Antwort ist nur einmal wahr.
+## Bild von vorn beginnen, auch wenn der Zustand derselbe geblieben ist (die Feuerwand zaubert,
+## während noch die Kugel gezaubert wird). Die Antwort ist nur einmal wahr.
 func consume_restart() -> bool:
 	var was_pending := _restart_pending
 	_restart_pending = false

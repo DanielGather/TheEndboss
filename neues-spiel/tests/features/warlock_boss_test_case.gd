@@ -5,8 +5,7 @@ extends GutTest
 ## Mitte der Arena (900, 506), dazu kurze Namen für die Knoten und das Abspielen von Frames.
 ##
 ## Der Boss in der Szene bekommt seine Configs über die Exporte, bevor er eingehängt wird. Der
-## Generator hat den Seed 1 (erster Wurf 0,3295590877533, siehe test_boss_mover_targets.gd): Er legt
-## beim Anlegen das erste Geschoss-Intervall fest.
+## Generator hat den Seed 1 (erster Wurf 0,3295590877533, siehe test_boss_mover_targets.gd).
 
 const WarlockBossScene = preload("res://src/features/boss_arena/warlock_boss.tscn")
 const ARENA_SIZE: Vector2 = WarlockBossFixture.ARENA_SIZE
@@ -60,18 +59,6 @@ func body_of(boss: WarlockBoss) -> WarlockBody:
 
 func bar_of(boss: WarlockBoss) -> EntityHealthBar:
 	return boss.get_node("%HealthBar") as EntityHealthBar
-
-
-func bolts_of(boss: WarlockBoss) -> Node2D:
-	return boss.get_node("%Bolts") as Node2D
-
-
-func waves_of(boss: WarlockBoss) -> Node2D:
-	return boss.get_node("%Waves") as Node2D
-
-
-func pillars_of(boss: WarlockBoss) -> Node2D:
-	return boss.get_node("%Pillars") as Node2D
 
 
 func overlay_of(boss: WarlockBoss) -> WarlockDebugOverlay:

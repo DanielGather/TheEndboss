@@ -6,9 +6,9 @@ extends RefCounted
 ## Kreis-Mathematik (Regel 10), die Entscheidung liegt hier; Schaden und Unverwundbarkeit wendet die
 ## Arena an (`PlayerCombatConfig.contact_damage`, `contact_invulnerability_s`).
 ##
-## Nur der Kontaktschaden achtet auf die Unverwundbarkeit; die Angriffe des Warlock (Geschoss,
-## Welle, Säulen) treffen die Figur auch dann, wie in der Referenz (`applyDamageToPlayer` ohne
-## Prüfung).
+## Nur der Kontaktschaden achtet auf die Unverwundbarkeit; die Angriffe des Warlock (Arkankugel,
+## Feuerwand, Strahlenkreuz) treffen die Figur auch dann, wie in der Referenz
+## (`applyDamageToPlayer` ohne Prüfung).
 
 
 ## Berühren sich die beiden Kreise? Genau auf der Summe der Radien zählt als Berührung.

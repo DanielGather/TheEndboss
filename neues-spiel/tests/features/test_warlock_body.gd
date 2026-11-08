@@ -84,7 +84,7 @@ func test_the_same_state_without_a_restart_keeps_the_picture_running() -> void:
 
 
 func test_a_restart_begins_the_same_clip_again() -> void:
-	# Eine Welle zaubert, während noch das Geschoss gezaubert wird: Das Bild beginnt von vorn.
+	# Die Feuerwand zaubert, während noch die Kugel gezaubert wird: Das Bild beginnt von vorn.
 	var body := _body()
 	body.show_state(CAST, true, false, true)
 	_sprite_of(body).set_frame_and_progress(3, 0.0)

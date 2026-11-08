@@ -44,9 +44,9 @@ func build_arena(is_debug_build: bool = true, blink_override: BlinkConfig = null
 	return _instantiate_arena(is_debug_build, blink_override, null, false)
 
 
-## Eine Arena mit dem Warlock. Der Boss steht still (`quiet_gameplay_config`: kein Geschoss in
-## absehbarer Zeit), wenn `gameplay` leer ist; sonst gilt diese Config. Sein Generator hat den Seed
-## 1. Ein Übungsziel gibt es mit Boss nicht.
+## Eine Arena mit dem Warlock. Der Boss steht still (`quiet_gameplay_config`: kein Angriff), wenn
+## `gameplay` leer ist; sonst gilt diese Config. Sein Generator hat den Seed 1. Ein Übungsziel gibt
+## es mit Boss nicht.
 func build_arena_with_boss(
 	gameplay: WarlockGameplayConfig = null, is_debug_build: bool = true
 ) -> BossArena:

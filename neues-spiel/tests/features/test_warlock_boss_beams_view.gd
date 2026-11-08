@@ -22,7 +22,6 @@ func _gameplay() -> WarlockGameplayConfig:
 	gameplay.rotating_beams.cooldown_s = 1.0
 	gameplay.rotating_beams.randomize_start_angle = false
 	gameplay.rotating_beams.random_direction = false
-	gameplay.wave.damage = 0.0
 	return gameplay
 
 
@@ -119,7 +118,7 @@ func test_the_beams_follow_the_angles_of_the_domain_while_they_turn() -> void:
 	_run_to(boss, 60)
 
 	var view := _view_of(boss)
-	var beams := boss.get_state().get_rotating_beams_ability()
+	var beams := boss.get_state().get_attacks().beams
 	assert_true(view.are_beams_visible())
 	assert_false(view.are_telegraph_lines_visible())
 	for beam_index in 4:

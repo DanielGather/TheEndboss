@@ -44,8 +44,8 @@ func test_a_walking_boss_plays_the_walk_clip() -> void:
 	assert_true((body_of(boss).get_node("%Sprite") as AnimatedSprite2D).is_playing())
 
 
-func test_a_shot_makes_the_body_cast() -> void:
-	var boss := build_boss(WarlockBossFixture.still_gameplay_config())
+func test_an_orb_makes_the_body_cast() -> void:
+	var boss := build_boss(WarlockBossFixture.shooting_gameplay_config())
 
 	steps(boss, 10)
 
@@ -53,7 +53,7 @@ func test_a_shot_makes_the_body_cast() -> void:
 
 
 func test_the_body_goes_back_to_walking_after_the_cast() -> void:
-	var boss := build_boss(WarlockBossFixture.still_gameplay_config())
+	var boss := build_boss(WarlockBossFixture.shooting_gameplay_config())
 	steps(boss, 10)
 
 	steps(boss, 5)
@@ -91,18 +91,21 @@ func test_the_body_looks_at_the_player_while_casting() -> void:
 
 
 func test_a_second_cast_while_casting_restarts_the_body_clip() -> void:
-	# Phase 2: Die Welle lässt den Körper zaubern; das Bild steht schon bei Bild 4. Der Eintritt in
-	# Phase 3 zaubert noch einmal (mitten im Cast): Das Bild beginnt von vorn.
-	var boss := build_quiet_boss()
-	boss.take_damage(30.0)
+	# Die Feuerwand lässt den Körper zaubern; das Bild steht schon bei Bild 4. Der Eintritt in die Wut
+	# zaubert noch einmal (mitten im Cast): Das Bild beginnt von vorn.
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.sweep_wall.enabled = true
+	gameplay.sweep_wall.min_phase = 1
+	gameplay.sweep_wall.cooldown_s = 0.1
+	var boss := build_boss(gameplay)
 	step(boss)
 	assert_eq(body_of(boss).get_animation_name(), &"cast")
 	(body_of(boss).get_node("%Sprite") as AnimatedSprite2D).set_frame_and_progress(3, 0.0)
 
-	boss.take_damage(45.0)
+	boss.take_damage(75.0)
 	step(boss)
 
-	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
+	assert_true(boss.get_state().is_enraged())
 	assert_eq(body_of(boss).get_animation_name(), &"cast")
 	assert_eq(body_of(boss).get_frame(), 0)
 

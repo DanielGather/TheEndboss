@@ -97,7 +97,7 @@ func test_the_defeat_plays_the_death_animation_of_the_player() -> void:
 
 
 func test_the_life_the_boss_takes_is_the_defeat() -> void:
-	# Kontakt und Geschoss bis zum Tod: Der Boss berührt die Figur (10 Schaden je Sekunde).
+	# Kontakt bis zum Tod: Der Boss berührt die Figur (10 Schaden je Sekunde).
 	var arena := build_arena_with_boss()
 	arena.get_player_vitals().take_damage(95.0)
 	player_of(arena).place_at(Vector2(900.0, 546.5))

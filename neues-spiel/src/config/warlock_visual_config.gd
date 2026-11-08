@@ -1,9 +1,9 @@
 class_name WarlockVisualConfig
 extends Resource
 ## Alle Optik-Werte des Warlock (`WARLOCK_CONFIG` in warlock.config.ts in TheIdle, PRD_Boss_Warlock_
-## Sprites): Größe, Anker und Hitbox des Körpers, die Clips (Laufen, Zauber, Treffer, Tod),
-## Geschoss, Welle und Feuersäulen mit ihren Hitboxen, die Lebensleiste und die Farben des
-## Debug-Overlays. Balancing (Schaden, Takt, Tempo) steht in der `WarlockGameplayConfig`. Alle
+## Sprites): Größe, Anker und Hitbox des Körpers, die Clips (Laufen, Zauber, Treffer, Tod), die
+## Lebensleiste und die Farben des Debug-Overlays. Die Optik der Angriffe steht in ihren eigenen
+## Configs. Balancing (Schaden, Takt, Tempo) steht in der `WarlockGameplayConfig`. Alle
 ## Sheets: eine Zeile quadratischer Bilder, die Figur schaut nach rechts (docs/sprites.md);
 ## Bildnummern sind 1-basiert. Die Startwerte stammen aus der Referenz; nachjustiert wird mit dem
 ## Debug-Overlay (Action `debug_toggle`). Alle Längen "px" sind Pixel des Sheets (vor der
@@ -25,14 +25,6 @@ const CLIP_CAST: StringName = &"cast"
 const CLIP_HURT: StringName = &"hurt"
 ## Name der Animation des Todes.
 const CLIP_DEATH: StringName = &"death"
-## Name des Geschoss-Bilds in den `SpriteFrames` der Effekte.
-const CLIP_PROJECTILE: StringName = &"projectile"
-## Name der Säule in der Warnung.
-const CLIP_PILLAR_WARNING: StringName = &"pillar_warning"
-## Name der Säule im Schaden.
-const CLIP_PILLAR_DAMAGE: StringName = &"pillar_damage"
-## Name der Säule beim Ausklingen.
-const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 
 @export_group("Bild")
 ## Kantenlänge eines Bildes in allen Sheets (Pixel des Sheets). Referenzwert (frameSize): 100.
@@ -66,7 +58,7 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 @export var cast: SpriteClipDef
 ## Treffer-Reaktion. Referenz: Warlock_Hurt.png, Bilder 1-4, 14 fps, einmal.
 @export var hurt: SpriteClipDef
-## Tod. Die Referenz hat keinen (`WARLOCK_CONFIG.files.death` liefert nur das Geschoss); Annahme:
+## Tod. Die Referenz hat keinen; Annahme:
 ## Warlock_Death.png, Bilder 1-7 (der Zusammenbruch), 8 fps, einmal, bleibt auf dem letzten Bild.
 @export var death: SpriteClipDef
 
@@ -74,62 +66,6 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 ## Mindestabstand zwischen zwei Treffer-Reaktionen in Millisekunden. Referenzwert (hurt.cooldownMs):
 ## 600.
 @export var hurt_cooldown_ms: float = 600.0
-
-@export_group("Geschoss")
-## Das Bild des Geschosses (eine senkrechte Nadel). Referenz: Warlock_Death.png, Bild 9.
-@export var projectile: SpriteClipDef
-## Vergrößerung des Geschosses. Referenzwert (projectile.scale): 3.
-@export var projectile_scale: float = 3.0
-## Drehpunkt im Bild (Mitte des Inhalts). Referenzwert (projectile.pivotPx): (49,5; 48).
-@export var projectile_pivot_px: Vector2 = Vector2(49.5, 48.0)
-## Die Drehung ist der Flugwinkel plus dieser Wert in Grad, weil die Nadel im Bild senkrecht steht.
-## Referenzwert (projectile.rotationOffsetDeg): 90.
-@export var projectile_rotation_offset_deg: float = 90.0
-
-@export_group("Welle")
-## Das Sheet der Welle und der Feuersäulen. Referenz: Warlock_Attack02_Effect.png.
-@export var wave_sheet: Texture2D
-## Bildnummer der Welle im Sheet. Referenzwert (wave.frame): 2.
-@export var wave_frame: int = 2
-## Der Inhalt der Welle im Bild (x, y, Breite, Höhe in Pixeln des Bildes): Nur dieser Ausschnitt
-## wird auf Dicke mal Länge gestreckt. Referenzwert (wave.sourceRect): (48, 8, 3, 50).
-@export var wave_source_rect: Rect2i = Rect2i(48, 8, 3, 50)
-## Drehung der Linie zusätzlich zur Flugrichtung, in Grad. Referenzwert (wave.rotationOffsetDeg): 0.
-@export var wave_rotation_offset_deg: float = 0.0
-## Tönung der Linie; Weiß = Originalfarbe aus dem Bild. Referenzwert (wave.tint): keine.
-@export var wave_tint: Color = Color.WHITE
-## An: Ein zweites, additives Bild hinter der Linie macht sie auf dunklem Grund besser sichtbar.
-## Referenzwert (wave.glow): aus.
-@export var wave_glow: bool = false
-## Deckkraft des Glows, 0 bis 1. In warlock.visuals.ts stand der Wert fest im Code: 0.5.
-@export var wave_glow_alpha: float = 0.5
-## Der Glow ist so viel breiter als die Linie (Faktor). In warlock.visuals.ts stand der Wert fest im
-## Code: 1.8.
-@export var wave_glow_width_factor: float = 1.8
-
-@export_group("Feuersäulen")
-## Vergrößerung einer Säule. Referenzwert (pillar.scale): 3.
-@export var pillar_scale: float = 3.0
-## Mitte des Rings im Bild (die Flamme ragt darüber hinaus). Referenzwert (pillar.anchorPx):
-## (49,5; 54,5).
-@export var pillar_anchor_px: Vector2 = Vector2(49.5, 54.5)
-## Die Warnung (kein Schaden): ein stehendes Bild. Referenz: Warlock_Attack02_Effect.png, Bild 3.
-@export var pillar_warning: SpriteClipDef
-## Der Schaden: Schleife. Referenz: Bilder 4-7, 10 fps (damageFps).
-@export var pillar_damage: SpriteClipDef
-## Das Ausklingen (kein Schaden): einmal. Referenz: Bilder 8-9, 10 fps (fadeOutFps).
-@export var pillar_fade_out: SpriteClipDef
-## Halbachse der Hitbox-Ellipse in x (Pixel des Sheets, wird mit `pillar_scale` multipliziert).
-## Referenzwert (pillar.hitbox.radiusXPx): 14.
-@export var pillar_hitbox_radius_x_px: float = 14.0
-## Halbachse der Hitbox-Ellipse in y. Referenzwert (pillar.hitbox.radiusYPx): 5.
-@export var pillar_hitbox_radius_y_px: float = 5.0
-## Verschiebung der Ellipse gegen die Ringmitte (Pixel des Sheets, wird mit `pillar_scale`
-## multipliziert). Referenzwerte (offsetXPx, offsetYPx): 0.
-@export var pillar_hitbox_offset_px: Vector2 = Vector2.ZERO
-## Faktor auf beide Halbachsen: macht die ganze Hitbox schnell größer oder kleiner. Referenzwert
-## (pillar.hitbox.multiplier): 1.
-@export var pillar_hitbox_multiplier: float = 1.0
 
 @export_group("Lebensleiste")
 ## Die Leiste über dem Boss, unabhängig von Skalierung und Hitbox einstellbar. Referenz
@@ -142,16 +78,8 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 @export var debug_boss_color: Color = Color(0.0, 1.0, 0.0, 0.9)
 ## Farbe des Kreises der Figur. Referenz (DEBUG_COLOR.player): 0x00ffff mit Alpha 0,9.
 @export var debug_player_color: Color = Color(0.0, 1.0, 1.0, 0.9)
-## Farbe der Kreise der Geschosse. Referenz (DEBUG_COLOR.projectile): 0xffff00 mit Alpha 0,9.
-@export var debug_projectile_color: Color = Color(1.0, 1.0, 0.0, 0.9)
-## Farbe des Rechtecks der Welle. Referenz (DEBUG_COLOR.wave): 0xff00ff mit Alpha 0,9.
-@export var debug_wave_color: Color = Color(1.0, 0.0, 1.0, 0.9)
-## Farbe der Ellipse einer warnenden Säule. Referenz (DEBUG_COLOR.pillarWarning): 0xffe066 mit
-## Alpha 0,9.
-@export var debug_pillar_warning_color: Color = Color(1.0, 0.8784314, 0.4, 0.9)
-## Farbe der Ellipse einer Säule im Schaden. Referenz (DEBUG_COLOR.pillarDamage): 0xff3333 mit
-## Alpha 0,9.
-@export var debug_pillar_damage_color: Color = Color(1.0, 0.2, 0.2, 0.9)
+## Farbe der Kreise der Arkankugeln. Referenz (DEBUG_COLOR.projectile): 0xffff00 mit Alpha 0,9.
+@export var debug_orb_color: Color = Color(1.0, 1.0, 0.0, 0.9)
 ## Breite der Umrisse in Arena-Einheiten. In warlock.visuals.ts stand sie fest im Code (`width: 2`).
 @export var debug_line_width_px: float = 2.0
 ## Farbe des Rechtecks der Feuerwand.
@@ -171,10 +99,6 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 ## Zaubers los. Referenzwert (cast.syncAbilityToReleaseFrame): an.
 @export var cast_sync_ability_to_release_frame: bool = true
 
-@export_group("Nicht benutzt")
-## Anzeigename der Fähigkeit. Die Referenz liest ihn nicht. Referenzwert (pillar.displayName).
-@export var pillar_display_name: String = "Feuersäulen"
-
 
 ## Die vier Clips des Körpers unter dem Namen ihrer Animation (für `SpriteFramesBuilder.build`).
 func get_body_clips() -> Dictionary[StringName, SpriteClipDef]:
@@ -183,16 +107,6 @@ func get_body_clips() -> Dictionary[StringName, SpriteClipDef]:
 	clips[CLIP_CAST] = cast
 	clips[CLIP_HURT] = hurt
 	clips[CLIP_DEATH] = death
-	return clips
-
-
-## Die Clips der Effekte (Geschoss und die drei Zustände der Säule) unter dem Namen ihrer Animation.
-func get_effect_clips() -> Dictionary[StringName, SpriteClipDef]:
-	var clips: Dictionary[StringName, SpriteClipDef] = {}
-	clips[CLIP_PROJECTILE] = projectile
-	clips[CLIP_PILLAR_WARNING] = pillar_warning
-	clips[CLIP_PILLAR_DAMAGE] = pillar_damage
-	clips[CLIP_PILLAR_FADE_OUT] = pillar_fade_out
 	return clips
 
 
@@ -216,13 +130,6 @@ func get_hurt_duration_ms() -> float:
 	return SpriteSheetMath.get_animation_duration_ms(hurt.frames.size(), hurt.fps)
 
 
-## Wie lange das Ausklingen einer Säule dauert, in Millisekunden (`PILLAR_FADE_OUT_DURATION_MS`).
-func get_pillar_fade_out_duration_ms() -> float:
-	return SpriteSheetMath.get_animation_duration_ms(
-		pillar_fade_out.frames.size(), pillar_fade_out.fps
-	)
-
-
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -231,8 +138,6 @@ func validate() -> Array[String]:
 		return problems
 	problems.append_array(_find_body_problems())
 	problems.append_array(_find_clip_problems())
-	problems.append_array(_find_projectile_and_wave_problems())
-	problems.append_array(_find_pillar_problems())
 	problems.append_array(_find_other_problems())
 	return problems
 
@@ -268,7 +173,6 @@ func _find_body_problems() -> Array[String]:
 func _find_clip_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var all_clips: Dictionary[StringName, SpriteClipDef] = get_body_clips()
-	all_clips.merge(get_effect_clips())
 	for clip_name in all_clips:
 		var clip := all_clips[clip_name]
 		if clip == null:
@@ -276,115 +180,6 @@ func _find_clip_problems() -> Array[String]:
 			continue
 		for clip_problem in clip.validate(frame_size):
 			problems.append("%s: %s" % [clip_name, clip_problem])
-	return problems
-
-
-func _find_projectile_and_wave_problems() -> Array[String]:
-	var problems: Array[String] = []
-	if not is_finite(projectile_scale) or projectile_scale <= 0.0:
-		problems.append(
-			"projectile_scale muss endlich und größer als 0 sein (ist %s)." % projectile_scale
-		)
-	if not _is_inside_frame(projectile_pivot_px):
-		problems.append(
-			(
-				"projectile_pivot_px muss im Bild liegen (0 bis %d, ist %s)."
-				% [frame_size, projectile_pivot_px]
-			)
-		)
-	if not is_finite(projectile_rotation_offset_deg):
-		problems.append(
-			(
-				"projectile_rotation_offset_deg muss endlich sein (ist %s)."
-				% projectile_rotation_offset_deg
-			)
-		)
-	problems.append_array(_find_wave_problems())
-	return problems
-
-
-func _find_wave_problems() -> Array[String]:
-	var problems: Array[String] = []
-	if wave_sheet == null:
-		problems.append("wave_sheet fehlt.")
-	else:
-		var frame_count := SpriteSheetMath.get_frame_count_in_sheet(
-			wave_sheet.get_width(), frame_size
-		)
-		if wave_frame < 1 or wave_frame > frame_count:
-			problems.append(
-				(
-					"wave_frame muss im Sheet liegen (1 bis %d, 1-basiert, ist %d)."
-					% [frame_count, wave_frame]
-				)
-			)
-	var source_rect := wave_source_rect
-	if (
-		source_rect.size.x <= 0
-		or source_rect.size.y <= 0
-		or source_rect.position.x < 0
-		or source_rect.position.y < 0
-		or source_rect.end.x > frame_size
-		or source_rect.end.y > frame_size
-	):
-		problems.append(
-			(
-				"wave_source_rect muss mit positiver Größe im Bild liegen (0 bis %d, ist %s)."
-				% [frame_size, source_rect]
-			)
-		)
-	if not is_finite(wave_rotation_offset_deg):
-		problems.append(
-			"wave_rotation_offset_deg muss endlich sein (ist %s)." % wave_rotation_offset_deg
-		)
-	if is_nan(wave_glow_alpha) or wave_glow_alpha < 0.0 or wave_glow_alpha > 1.0:
-		problems.append("wave_glow_alpha muss zwischen 0 und 1 liegen (ist %s)." % wave_glow_alpha)
-	if not is_finite(wave_glow_width_factor) or wave_glow_width_factor <= 0.0:
-		problems.append(
-			(
-				"wave_glow_width_factor muss endlich und größer als 0 sein (ist %s)."
-				% wave_glow_width_factor
-			)
-		)
-	return problems
-
-
-func _find_pillar_problems() -> Array[String]:
-	var problems: Array[String] = []
-	if not is_finite(pillar_scale) or pillar_scale <= 0.0:
-		problems.append("pillar_scale muss endlich und größer als 0 sein (ist %s)." % pillar_scale)
-	if not _is_inside_frame(pillar_anchor_px):
-		problems.append(
-			(
-				"pillar_anchor_px muss im Bild liegen (0 bis %d, ist %s)."
-				% [frame_size, pillar_anchor_px]
-			)
-		)
-	if not is_finite(pillar_hitbox_radius_x_px) or pillar_hitbox_radius_x_px <= 0.0:
-		problems.append(
-			(
-				"pillar_hitbox_radius_x_px muss endlich und größer als 0 sein (ist %s)."
-				% pillar_hitbox_radius_x_px
-			)
-		)
-	if not is_finite(pillar_hitbox_radius_y_px) or pillar_hitbox_radius_y_px <= 0.0:
-		problems.append(
-			(
-				"pillar_hitbox_radius_y_px muss endlich und größer als 0 sein (ist %s)."
-				% pillar_hitbox_radius_y_px
-			)
-		)
-	if not pillar_hitbox_offset_px.is_finite():
-		problems.append(
-			"pillar_hitbox_offset_px muss endlich sein (ist %s)." % pillar_hitbox_offset_px
-		)
-	if not is_finite(pillar_hitbox_multiplier) or pillar_hitbox_multiplier <= 0.0:
-		problems.append(
-			(
-				"pillar_hitbox_multiplier muss endlich und größer als 0 sein (ist %s)."
-				% pillar_hitbox_multiplier
-			)
-		)
 	return problems
 
 

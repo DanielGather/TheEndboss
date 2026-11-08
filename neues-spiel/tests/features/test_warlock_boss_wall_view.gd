@@ -23,7 +23,6 @@ func _gameplay() -> WarlockGameplayConfig:
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
 	gameplay.sweep_wall.enabled = true
 	gameplay.sweep_wall.cooldown_s = 1.0
-	gameplay.wave.damage = 0.0
 	return gameplay
 
 
@@ -68,7 +67,7 @@ func test_the_wall_replaces_the_telegraph_when_it_starts() -> void:
 
 func test_the_body_sits_at_the_place_of_the_wall() -> void:
 	var boss := _build_wall_boss()
-	var wall := boss.get_state().get_sweep_wall_ability()
+	var wall := boss.get_state().get_attacks().wall
 	steps(boss, 22, _far_player)
 
 	steps(boss, 3, _far_player)
@@ -81,7 +80,7 @@ func test_the_body_sits_at_the_place_of_the_wall() -> void:
 
 func test_the_edge_sits_at_the_front_of_the_wall() -> void:
 	var boss := _build_wall_boss()
-	var wall := boss.get_state().get_sweep_wall_ability()
+	var wall := boss.get_state().get_attacks().wall
 	steps(boss, 25, _far_player)
 
 	var edge := _view_of(boss).get_node("%Edge") as Line2D
@@ -125,7 +124,7 @@ func test_without_the_shader_the_body_uses_a_plain_additive_material() -> void:
 
 func test_with_the_shader_the_body_uses_the_wall_shader_with_the_direction() -> void:
 	var boss := _build_wall_boss()
-	var wall := boss.get_state().get_sweep_wall_ability()
+	var wall := boss.get_state().get_attacks().wall
 
 	steps(boss, 25, _far_player)
 
@@ -165,7 +164,7 @@ func test_the_debug_overlay_outlines_the_wall_and_its_swept_area() -> void:
 
 	assert_eq(_count_outlines_with_color(outlines, visual.debug_wall_color), 1)
 	assert_eq(_count_outlines_with_color(outlines, visual.debug_swept_color), 1)
-	var wall_box := boss.get_state().get_sweep_wall_ability().get_wall_box(ARENA_SIZE)
+	var wall_box := boss.get_state().get_attacks().wall.get_wall_box(ARENA_SIZE)
 	for outline in outlines:
 		if outline.color == visual.debug_wall_color:
 			assert_eq(outline.points.size(), 4)

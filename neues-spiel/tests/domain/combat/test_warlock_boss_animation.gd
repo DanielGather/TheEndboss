@@ -3,26 +3,38 @@ extends GutTest
 # Zu `triggerCast`, `triggerHurt`, `advanceWarlockState`, `advancePhase` und `updateVisual`
 # (warlock.behavior.ts, TheIdle) gibt es in der Referenz keinen Test; alle Tests sind neu, die
 # Erwartung von Hand gerechnet. Die Zustände selbst prüft `test_warlock_animation*.gd`; hier die
-# Verdrahtung im Boss: Er zaubert, wenn ein Geschoss oder eine Welle ausgelöst wird, und einmal beim
-# Eintritt in Phase 3 (die Säulen zaubern nicht); ein Treffer löst die Reaktion aus; der Blick folgt
-# der Bewegung, beim Zaubern der Figur. Cast 500 ms, Reaktion 285,7 ms, Mindestabstand 600 ms,
-# Schritte zu 100 ms.
+# Verdrahtung im Boss: Er zaubert, wenn eine Arkankugel oder die Feuerwand beginnt, und einmal
+# beim Eintritt in die Wut; ein Treffer löst die Reaktion aus; der Blick folgt der Bewegung, beim
+# Zaubern der Figur. Cast 500 ms, Reaktion 285,7 ms, Mindestabstand 600 ms, Schritte zu 100 ms.
 
 const STEP_MS: float = 100.0
 const RIGHT_OF_BOSS: Vector2 = Vector2(1700.0, 506.0)
 const LEFT_OF_BOSS: Vector2 = Vector2(100.0, 506.0)
 
 
+## Ein Boss, der still steht und alle Sekunde eine Arkankugel zaubert (Zauber im 10. Schritt).
 func _still_boss() -> WarlockBossState:
-	return WarlockBossFixture.build(WarlockBossFixture.still_gameplay_config())
+	var gameplay := WarlockBossFixture.shooting_gameplay_config()
+	gameplay.movement.speed = 0.0001
+	return WarlockBossFixture.build(gameplay)
 
 
+## Ein Boss, der still steht und nichts zaubert. Die Wut zaubert schneller
+## (`enrage_cast_speed_multiplier`, eigener Test in `test_warlock_boss_enrage.gd`); hier zählen die
+## Schritte der Referenz.
 func _quiet_boss() -> WarlockBossState:
-	# Die Wut zaubert schneller (`enrage_cast_speed_multiplier`, eigener Test in
-	# `test_warlock_boss_enrage.gd`); hier zählen die Schritte der Referenz.
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
 	gameplay.phases.enrage_cast_speed_multiplier = 1.0
 	return WarlockBossFixture.build(gameplay)
+
+
+## Ein Boss, dessen Feuerwand sofort beginnt (Abklingzeit 0,1 s): Sie zaubert im ersten Schritt.
+func _wall_boss(visual: WarlockVisualConfig = null) -> WarlockBossState:
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.sweep_wall.enabled = true
+	gameplay.sweep_wall.min_phase = 1
+	gameplay.sweep_wall.cooldown_s = 0.1
+	return WarlockBossFixture.build(gameplay, visual)
 
 
 func _steps(boss: WarlockBossState, count: int, player: CircleHitbox = null) -> void:
@@ -54,7 +66,7 @@ func test_a_moving_boss_does_not_hold_the_first_frame() -> void:
 # --- Cast ---
 
 
-func test_a_bolt_makes_the_boss_cast() -> void:
+func test_an_orb_makes_the_boss_cast() -> void:
 	var boss := _still_boss()
 
 	_steps(boss, 9)
@@ -68,7 +80,7 @@ func test_a_bolt_makes_the_boss_cast() -> void:
 
 
 func test_a_cast_triggered_by_an_ability_lasts_the_cast_duration() -> void:
-	# Der Schuss kommt nach der Uhr des Zustands: Sie steht bei 0 und läuft ab dem nächsten Schritt.
+	# Der Zauber beginnt nach der Uhr des Zustands: Sie steht bei 0 und läuft ab dem nächsten Schritt.
 	var boss := _still_boss()
 	_steps(boss, 10)
 
@@ -79,46 +91,39 @@ func test_a_cast_triggered_by_an_ability_lasts_the_cast_duration() -> void:
 	assert_eq(boss.get_animation().state, WarlockAnimation.State.WALK, "500 ms")
 
 
-func test_a_wave_makes_the_boss_cast() -> void:
-	var boss := _quiet_boss()
-	boss.take_damage(30.0)
+func test_the_wall_makes_the_boss_cast_when_its_warning_begins() -> void:
+	var boss := _wall_boss()
 
 	_steps(boss, 1)
 
-	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)
 	assert_eq(boss.get_animation().state, WarlockAnimation.State.CAST)
 	assert_true(boss.get_animation().consume_restart())
 
 
-func test_entering_phase_three_makes_the_boss_cast_once() -> void:
-	# Phase 2: Die Welle zaubert und ist nach 600 ms vorbei. Dann Phase 3: Der Eintritt zaubert
-	# (Säulen zaubern nicht, die nächste Welle kommt erst nach 3 s); weitere Säulen lösen es nicht
-	# wieder aus.
+func test_entering_the_enrage_makes_the_boss_cast_once() -> void:
+	# Phase 1 bis 25 % Leben: kein Zauber. Dann die Wut: Der Eintritt zaubert einmal.
 	var boss := _quiet_boss()
-	boss.take_damage(30.0)
-	_steps(boss, 8)
+	_steps(boss, 3)
 	assert_eq(boss.get_animation().state, WarlockAnimation.State.WALK)
 	boss.get_animation().consume_restart()
 
-	boss.take_damage(45.0)
+	boss.take_damage(75.0)
 	_steps(boss, 1)
-	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
-	assert_eq(boss.get_animation().state, WarlockAnimation.State.CAST, "Eintritt in Phase 3")
+	assert_true(boss.is_enraged())
+	assert_eq(boss.get_animation().state, WarlockAnimation.State.CAST, "Eintritt in die Wut")
 	assert_true(boss.get_animation().consume_restart())
 
 	_steps(boss, 20)
-	assert_eq(boss.get_animation().state, WarlockAnimation.State.WALK, "Säulen zaubern nicht")
+	assert_eq(boss.get_animation().state, WarlockAnimation.State.WALK)
 	assert_false(boss.get_animation().consume_restart())
 
 
-func test_the_cast_of_phase_three_counts_the_step_it_started_in() -> void:
+func test_the_cast_of_the_enrage_counts_the_step_it_started_in() -> void:
 	# Referenz: `advancePhase` löst den Cast aus, danach läuft `advanceWarlockState` im selben
 	# Frame: Nach dem Eintritt (100 ms) und drei weiteren Schritten sind 400 ms um, nach vier 500
 	# ms.
 	var boss := _quiet_boss()
-	boss.take_damage(30.0)
-	_steps(boss, 8)
-	boss.take_damage(45.0)
+	boss.take_damage(75.0)
 	_steps(boss, 1)
 
 	_steps(boss, 3)
@@ -128,7 +133,7 @@ func test_the_cast_of_phase_three_counts_the_step_it_started_in() -> void:
 	assert_eq(boss.get_animation().state, WarlockAnimation.State.WALK, "500 ms")
 
 
-func test_skipping_phase_two_still_casts_when_phase_three_begins() -> void:
+func test_skipping_phase_two_still_casts_when_the_enrage_begins() -> void:
 	var boss := _quiet_boss()
 	boss.take_damage(80.0)
 
@@ -138,11 +143,10 @@ func test_skipping_phase_two_still_casts_when_phase_three_begins() -> void:
 
 
 func test_the_cast_duration_follows_the_cast_clip_of_the_config() -> void:
-	# 6 Bilder bei 6 fps = 1000 ms. Die Welle löst den Zauber aus (nächste Welle erst nach 3 s).
+	# 6 Bilder bei 6 fps = 1000 ms. Die Feuerwand löst den Zauber aus (die nächste erst nach 14 s).
 	var visual := WarlockFixture.build_visual_config()
 	visual.cast.fps = 6.0
-	var boss := WarlockBossFixture.build(WarlockBossFixture.quiet_gameplay_config(), visual)
-	boss.take_damage(30.0)
+	var boss := _wall_boss(visual)
 	_steps(boss, 1)
 	assert_eq(boss.get_animation().state, WarlockAnimation.State.CAST)
 
@@ -208,7 +212,7 @@ func test_a_second_hit_within_the_minimum_gap_is_ignored_and_one_after_it_reacts
 func test_the_minimum_gap_comes_from_the_visual_config() -> void:
 	var visual := WarlockFixture.build_visual_config()
 	visual.hurt_cooldown_ms = 100.0
-	var boss := WarlockBossFixture.build(WarlockBossFixture.still_gameplay_config(), visual)
+	var boss := WarlockBossFixture.build(WarlockBossFixture.quiet_gameplay_config(), visual)
 	boss.take_damage(1.0)
 	_steps(boss, 3)
 

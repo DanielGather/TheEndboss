@@ -90,7 +90,7 @@ func test_the_boss_scene_of_the_arena_is_the_warlock() -> void:
 
 
 func test_the_boss_moves_with_the_frames_of_the_arena() -> void:
-	# Ein Boss mit der Config der Referenz wandert (ohne Geschoss in absehbarer Zeit).
+	# Ein Boss mit der Config der Referenz wandert (ohne Angriff).
 	var arena := build_arena_with_boss(WarlockBossFixture.wandering_gameplay_config())
 
 	run_frames(arena, 30, BOSS_POINT)

@@ -3,7 +3,7 @@ extends GutTest
 # Zu `WarlockBoss` (hp, takeDamage, heal, advancePhase, warlock.behavior.ts, TheIdle) gibt es in der
 # Referenz keinen Test; alle Tests sind neu, die Erwartung von Hand gerechnet. Hier: Leben, Schaden,
 # Heilung und Hitbox bei 100 Leben. Der Phasenwechsel steht in `test_warlock_boss_phases.gd`;
-# Heilung bei Fehlschuss, Geschoss, Bewegung, Welle, Säulen, Wut und Animation haben eigene
+# Heilung bei Fehlschuss, Angriffe, Bewegung, Wut und Animation haben eigene
 # Testdateien.
 
 
@@ -39,7 +39,7 @@ func test_the_maximum_comes_from_the_config() -> void:
 
 
 func test_a_new_boss_stands_where_it_was_put() -> void:
-	var boss := WarlockBossFixture.build(null, null, 1, Vector2(300.0, 400.0))
+	var boss := WarlockBossFixture.build(null, null, Vector2(300.0, 400.0))
 
 	assert_eq(boss.get_position(), Vector2(300.0, 400.0))
 

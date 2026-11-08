@@ -18,7 +18,7 @@ func _wall_gameplay() -> WarlockGameplayConfig:
 
 
 func _wall_of(arena: BossArena) -> SweepWallAbility:
-	return (arena.get_boss() as WarlockBoss).get_state().get_sweep_wall_ability()
+	return (arena.get_boss() as WarlockBoss).get_state().get_attacks().wall
 
 
 func test_the_wall_is_cast_while_blink_is_on_cooldown() -> void:

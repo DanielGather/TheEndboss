@@ -1,7 +1,7 @@
 extends GutTest
 
 # Die Prüfungen von `WarlockVisualConfig.validate()` zu Körper, Hitbox und Clips (Regel 8);
-# Geschoss, Welle, Säulen und der Rest stehen in `test_warlock_visual_config_effects.gd`, die Werte
+# Lebensleiste, Debug und Zauber stehen in `test_warlock_visual_config_effects.gd`, die Werte
 # der Referenz und die echten Sheets in `test_warlock_visual_config.gd`. Jede Prüfung bekommt einen
 # Test, der die Config gezielt kaputt macht: Grenzwerte (genau 0, genau am Rand des Bildes) gelten,
 # einen Schritt dahinter nicht.
@@ -100,10 +100,6 @@ func test_a_missing_clip_is_reported_by_name() -> void:
 		"cast",
 		"hurt",
 		"death",
-		"projectile",
-		"pillar_warning",
-		"pillar_damage",
-		"pillar_fade_out"
 	]:
 		var config := WarlockFixture.build_visual_config()
 		config.set(clip_name, null)
@@ -117,10 +113,3 @@ func test_a_problem_of_a_clip_is_reported_with_the_name_of_the_clip() -> void:
 	config.walk.frames = [1, 9] as Array[int]
 
 	assert_string_contains(_problems_of(config), "walk: frames[1]")
-
-
-func test_an_effect_clip_is_checked_against_its_sheet_too() -> void:
-	var config := WarlockFixture.build_visual_config()
-	config.pillar_damage.frames = [4, 10] as Array[int]
-
-	assert_string_contains(_problems_of(config), "pillar_damage: frames[1]")

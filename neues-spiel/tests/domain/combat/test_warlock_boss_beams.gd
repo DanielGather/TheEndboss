@@ -17,17 +17,13 @@ func _gameplay() -> WarlockGameplayConfig:
 	config.rotating_beams.cooldown_s = 1.0
 	config.rotating_beams.randomize_start_angle = false
 	config.rotating_beams.random_direction = false
-	# Die alte Welle (ab Phase 2) soll hier keinen Schaden machen.
-	config.wave.damage = 0.0
 	return config
 
 
 func _boss(
 	damage: float, gameplay: WarlockGameplayConfig = null, start: Vector2 = WarlockBossFixture.START
 ) -> WarlockBossState:
-	var boss := WarlockBossFixture.build(
-		gameplay if gameplay != null else _gameplay(), null, 1, start
-	)
+	var boss := WarlockBossFixture.build(gameplay if gameplay != null else _gameplay(), null, start)
 	boss.take_damage(damage)
 	WarlockBossFixture.step(boss, 0.0)
 	return boss
@@ -45,7 +41,7 @@ func test_in_phase_one_there_is_no_beam_cross() -> void:
 
 	_steps(boss, 40)
 
-	assert_eq(boss.get_rotating_beams_ability().get_state(), RotatingBeamsAbility.State.IDLE)
+	assert_eq(boss.get_attacks().beams.get_state(), RotatingBeamsAbility.State.IDLE)
 
 
 func test_in_phase_two_the_boss_fades_out_when_the_cooldown_has_passed() -> void:
@@ -53,9 +49,7 @@ func test_in_phase_two_the_boss_fades_out_when_the_cooldown_has_passed() -> void
 
 	_steps(boss, 10)
 
-	assert_eq(
-		boss.get_rotating_beams_ability().get_state(), RotatingBeamsAbility.State.TELEPORT_OUT
-	)
+	assert_eq(boss.get_attacks().beams.get_state(), RotatingBeamsAbility.State.TELEPORT_OUT)
 
 
 func test_in_the_enrage_the_beams_are_available_whatever_the_minimum_phase() -> void:
@@ -67,10 +61,8 @@ func test_in_the_enrage_the_beams_are_available_whatever_the_minimum_phase() -> 
 	_steps(calm, 10)
 	_steps(enraged, 10)
 
-	assert_eq(calm.get_rotating_beams_ability().get_state(), RotatingBeamsAbility.State.IDLE)
-	assert_eq(
-		enraged.get_rotating_beams_ability().get_state(), RotatingBeamsAbility.State.TELEPORT_OUT
-	)
+	assert_eq(calm.get_attacks().beams.get_state(), RotatingBeamsAbility.State.IDLE)
+	assert_eq(enraged.get_attacks().beams.get_state(), RotatingBeamsAbility.State.TELEPORT_OUT)
 
 
 func test_the_boss_cannot_be_hit_until_it_arrives_in_the_middle() -> void:
@@ -101,7 +93,6 @@ func test_the_boss_does_not_move_while_the_beams_run() -> void:
 	var gameplay := WarlockBossFixture.wandering_gameplay_config()
 	gameplay.rotating_beams.enabled = true
 	gameplay.rotating_beams.cooldown_s = 1.0
-	gameplay.wave.damage = 0.0
 	var boss := _boss(40.0, gameplay, Vector2(300.0, 300.0))
 	_steps(boss, 9)
 	assert_ne(boss.get_position(), Vector2(300.0, 300.0), "vorher wandert er")
@@ -118,7 +109,6 @@ func test_the_boss_moves_on_from_the_middle_after_the_beams() -> void:
 	var gameplay := WarlockBossFixture.wandering_gameplay_config()
 	gameplay.rotating_beams.enabled = true
 	gameplay.rotating_beams.cooldown_s = 1.0
-	gameplay.wave.damage = 0.0
 	var boss := _boss(40.0, gameplay, Vector2(300.0, 300.0))
 	_steps(boss, 96)
 
@@ -171,7 +161,7 @@ func test_damage_to_the_boss_is_multiplied_while_the_beams_run() -> void:
 func test_the_heal_on_a_miss_works_during_the_beams() -> void:
 	var boss := _boss(40.0)
 	_steps(boss, 40)
-	assert_true(boss.get_rotating_beams_ability().is_active())
+	assert_true(boss.get_attacks().beams.is_active())
 	var hp_before := boss.get_hp()
 
 	boss.heal_on_player_miss(1)
@@ -201,11 +191,11 @@ func test_the_wall_and_the_beams_never_run_together_and_orbs_wait_for_both() -> 
 
 	for step in 400:
 		_steps(boss, 1)
-		var wall_is_active := boss.get_sweep_wall_ability().is_active()
-		var beams_are_active := boss.get_rotating_beams_ability().is_active()
+		var wall_is_active := boss.get_attacks().wall.is_active()
+		var beams_are_active := boss.get_attacks().beams.is_active()
 		assert_false(wall_is_active and beams_are_active, "Schritt %d" % (step + 1))
 		if wall_is_active or beams_are_active:
-			assert_false(boss.get_orb_ability().is_casting(), "Schritt %d" % (step + 1))
+			assert_false(boss.get_attacks().orbs.is_casting(), "Schritt %d" % (step + 1))
 		wall_ran = wall_ran or wall_is_active
 		beams_ran = beams_ran or beams_are_active
 

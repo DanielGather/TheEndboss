@@ -15,53 +15,35 @@ const START: Vector2 = Vector2(900.0, 506.0)
 static func build(
 	gameplay: WarlockGameplayConfig = null,
 	visual: WarlockVisualConfig = null,
-	seed_value: int = 1,
 	position: Vector2 = START
 ) -> WarlockBossState:
 	return WarlockBossState.create(
 		gameplay if gameplay != null else WarlockFixture.build_gameplay_config(),
 		visual if visual != null else WarlockFixture.build_visual_config(),
-		position,
-		BossMoverFixture.seeded(seed_value)
+		position
 	)
 
 
-## Die Config der Referenz, aber der Boss steht praktisch still (Tempo 0,0001: Er bewegt sich in
-## einer Sekunde um weniger als einen Tausendstel Pixel) und schießt in festem Takt von 1 s. So
-## hängen Tests zu den Fähigkeiten nicht von seinem Weg ab.
-static func still_gameplay_config() -> WarlockGameplayConfig:
-	var config := WarlockFixture.build_gameplay_config()
-	config.movement.speed = 0.0001
-	config.bolt.min_interval_s = 1.0
-	config.bolt.max_interval_s = 1.0
-	return config
-
-
-## Die Config der Referenz, aber der Boss steht praktisch still und schießt nicht in absehbarer Zeit
-## (Takt 100 s): Nur Welle und Säulen kommen, wenn die Phase sie freischaltet.
+## Die Config des PRD, aber der Boss steht praktisch still (Tempo 0,0001: Er bewegt sich in einer
+## Sekunde um weniger als einen Tausendstel Pixel) und greift nicht an: So hängen Tests zu den
+## Angriffen nicht von seinem Weg ab, und ein Angriff kommt nur, wenn der Test ihn einschaltet.
 static func quiet_gameplay_config() -> WarlockGameplayConfig:
 	var config := WarlockFixture.build_gameplay_config()
 	config.movement.speed = 0.0001
-	config.bolt.min_interval_s = 100.0
-	config.bolt.max_interval_s = 100.0
 	return config
 
 
-## Die Config der Referenz, aber ohne Geschoss in absehbarer Zeit (Takt 100 s): Der Boss wandert,
-## ohne zu telegraphieren oder zu schießen.
+## Die Config des PRD, aber der Boss wandert, ohne anzugreifen: Er telegraphiert und bremst nie.
 static func wandering_gameplay_config() -> WarlockGameplayConfig:
-	var config := WarlockFixture.build_gameplay_config()
-	config.bolt.min_interval_s = 100.0
-	config.bolt.max_interval_s = 100.0
-	return config
+	return WarlockFixture.build_gameplay_config()
 
 
-## Die Config der Referenz, aber mit festem Takt von 1 s für das Geschoss: Der Boss wandert und
-## bremst in jeder Sekunde einmal (Telegraph in den letzten 0,5 s).
+## Die Config des PRD, aber mit einer Arkankugel im festen Takt von 1 s: Der Boss wandert und bremst
+## in jeder Sekunde einmal (Telegraph in den letzten 0,5 s und im Zauber).
 static func shooting_gameplay_config() -> WarlockGameplayConfig:
 	var config := WarlockFixture.build_gameplay_config()
-	config.bolt.min_interval_s = 1.0
-	config.bolt.max_interval_s = 1.0
+	config.arcane_orb.enabled = true
+	config.arcane_orb.cooldown_s = 1.0
 	return config
 
 

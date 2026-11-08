@@ -3,8 +3,9 @@ extends WarlockBossTestCase
 # Portiert aus `WarlockBoss` (warlock.behavior.ts, TheIdle: der Teil, der Pixi-Objekte anlegt,
 # bewegt und aufräumt), ohne TS-Test (die Referenz hat keinen). Die Boss-Szene besitzt den
 # Domain-Zustand (`WarlockBossState`), führt ihn pro Frame weiter (`advance`) und hält ihre
-# Ansichten nach: Körper, Lebensleiste, Debug-Overlay. Was in der Luft ist (Geschosse, Wellen,
-# Säulen), steht in `test_warlock_boss_effects.gd`, der Tod und die Anbindung an die Arena in
+# Ansichten nach: Körper, Lebensleiste, Debug-Overlay. Die Ansichten der Angriffe stehen in
+# `test_warlock_boss_orb_views.gd`, `test_warlock_boss_wall_view.gd` und
+# `test_warlock_boss_beams_view.gd`, der Tod und die Anbindung an die Arena in
 # `test_warlock_boss_defeat.gd`. Der Boss steht anfangs bei (900, 506).
 
 # --- Anfang ---
@@ -70,11 +71,19 @@ func test_the_body_gets_the_visual_config_of_the_boss() -> void:
 
 
 func test_the_damage_to_the_player_comes_back_from_the_step() -> void:
-	# Figur bei (960, 506), das Geschoss (nach 1 s Abstand) trifft mit 5.
-	var boss := build_boss(WarlockBossFixture.still_gameplay_config())
-	var player := player_at(Vector2(960.0, 506.0))
+	# Figur bei (980, 506), 80 vom Boss (er schiebt sie erst unter 73 weg). Die Kugel (nach 1 s
+	# Abklingzeit, ohne Verzögerung am Freisetzungsbild) liegt im Schritt des Abschusses bei 938 und
+	# trifft mit Trefferradius 40 (40 + 18 = 58 gegen Abstand 42) mit 15.
+	var visual := WarlockFixture.build_visual_config()
+	visual.cast_sync_ability_to_release_frame = false
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 1.0
+	gameplay.arcane_orb.hitbox_radius_px = 40.0
+	var boss := build_boss(gameplay, visual)
+	var player := player_at(Vector2(980.0, 506.0))
 
-	assert_eq(steps(boss, 10, player), 5.0)
+	assert_eq(steps(boss, 10, player), 15.0)
 
 
 func test_a_miss_heals_the_boss() -> void:
@@ -138,18 +147,22 @@ func test_the_overlay_shows_the_shapes_of_the_boss_and_the_player_once_on() -> v
 	assert_almost_eq(outlines[1].points[0].distance_to(Vector2(300.0, 800.0)), 18.0, 0.01)
 
 
-func test_the_overlay_takes_the_bolt_radius_from_the_gameplay_config() -> void:
-	var gameplay := WarlockBossFixture.still_gameplay_config()
-	gameplay.bolt.hit_radius = 33.0
-	var boss := build_boss(gameplay)
+func test_the_overlay_takes_the_orb_radius_from_the_gameplay_config() -> void:
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 1.0
+	gameplay.arcane_orb.hitbox_radius_px = 33.0
+	var visual := WarlockFixture.build_visual_config()
+	visual.cast_sync_ability_to_release_frame = false
+	var boss := build_boss(gameplay, visual)
 	boss.set_debug_visible(true)
 	steps(boss, 10, player_at(Vector2(1700.0, 506.0)))
 
 	var outlines := overlay_of(boss).build_outlines()
 
 	assert_eq(outlines.size(), 3)
-	var bolt_position := boss.get_state().get_bolt_ability().get_bolts()[0].position
-	assert_almost_eq(outlines[2].points[0].distance_to(bolt_position), 33.0, 0.01)
+	var orb_position := boss.get_state().get_attacks().orbs.get_orbs()[0].position
+	assert_almost_eq(outlines[2].points[0].distance_to(orb_position), 33.0, 0.01)
 
 
 func test_switching_the_overlay_on_shows_the_shapes_of_the_last_frame_at_once() -> void:
@@ -167,16 +180,3 @@ func test_switching_the_overlay_on_before_the_first_frame_shows_nothing_yet() ->
 	boss.set_debug_visible(true)
 
 	assert_eq(overlay_of(boss).build_outlines().size(), 0)
-
-
-func test_the_wave_thickness_of_the_config_stretches_the_wave_view() -> void:
-	# Dicke 21 auf Breite 3 des Ausschnitts: Faktor 7.
-	var gameplay := WarlockBossFixture.quiet_gameplay_config()
-	gameplay.wave.thickness_px = 21.0
-	var boss := build_boss(gameplay)
-	boss.take_damage(30.0)
-
-	step(boss, player_at(Vector2(1500.0, 506.0)))
-
-	var line := waves_of(boss).get_child(0).get_node("%Line") as Sprite2D
-	assert_almost_eq(line.scale.x, 7.0, 0.0001)

@@ -89,41 +89,21 @@ func test_a_defeated_boss_does_not_move_shoot_or_hit_any_more() -> void:
 
 
 func test_everything_in_the_air_disappears_with_the_defeat() -> void:
-	# Phase 3 mit Geschoss, Welle und Säule in der Luft; nach dem Tod sind die Ansichten weg.
-	var gameplay := WarlockBossFixture.still_gameplay_config()
-	var boss := build_boss(gameplay)
-	boss.take_damage(75.0)
-	var player := player_at(Vector2(1700.0, 506.0))
-	steps(boss, 12, player)
-	assert_gt(bolts_of(boss).get_child_count(), 0)
-	assert_gt(waves_of(boss).get_child_count(), 0)
-	assert_gt(pillars_of(boss).get_child_count(), 0)
-
-	boss.take_damage(100.0)
-
-	assert_eq(bolts_of(boss).get_child_count(), 0)
-	assert_eq(waves_of(boss).get_child_count(), 0)
-	assert_eq(pillars_of(boss).get_child_count(), 0)
-
-
-func test_a_fade_out_in_the_air_disappears_with_the_defeat_too() -> void:
-	# Eine Säule ist gerade zu Ende und klingt aus: Auch diese Ansicht verschwindet beim Tod.
+	# Eine Kugel in der Luft: Nach dem Tod ist ihre Ansicht versteckt (die Ansichten liegen im Pool).
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
-	gameplay.wave.damage = 0.0
-	gameplay.wave.interval_s = 100000.0
-	gameplay.pillars.zone_count = 1
-	gameplay.pillars.spawn_interval_s = 100000.0
-	gameplay.pillars.warning_duration_s = 0.1
-	gameplay.pillars.active_duration_s = 0.1
-	var boss := build_boss(gameplay)
-	boss.take_damage(75.0)
-	for index in 4:
-		boss.advance(50.0, far_player(), ARENA_SIZE)
-	assert_eq(pillars_of(boss).get_child_count(), 1, "das Ausklingen läuft noch")
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 1.0
+	var visual := WarlockFixture.build_visual_config()
+	visual.cast_sync_ability_to_release_frame = false
+	var boss := build_boss(gameplay, visual)
+	steps(boss, 10, player_at(Vector2(1700.0, 900.0)))
+	var orbs_node := boss.get_node("%Orbs")
+	assert_eq(orbs_node.get_child_count(), 1)
+	assert_true((orbs_node.get_child(0) as ArcaneOrbView).visible)
 
 	boss.take_damage(100.0)
 
-	assert_eq(pillars_of(boss).get_child_count(), 0)
+	assert_false((orbs_node.get_child(0) as ArcaneOrbView).visible)
 
 
 func test_a_defeated_boss_is_not_healed_by_a_miss() -> void:

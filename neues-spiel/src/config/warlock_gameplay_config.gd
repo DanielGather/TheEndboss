@@ -1,11 +1,11 @@
 class_name WarlockGameplayConfig
 extends Resource
 ## Alle Spielzahlen des Warlock (`WARLOCK_GAMEPLAY_CONFIG` in warlock.gameplay.config.ts in
-## TheIdle): Leben, Bewegung, Phasen mit Wut und die Fähigkeiten, damit Balancing nie das
-## Verhalten anfasst. Optik, Skalierung, Anker und Hitbox-Radius stehen in der
-## `WarlockVisualConfig`. Jede Mechanik hat eine eigene Gruppe, die größeren als eigene Resource
-## (Regel 8). Schaden, Tempo und Abklingzeit der *Spielfigur* stehen nicht hier: Sie kommen aus den
-## Endwerten (Regel 9).
+## TheIdle): Leben, Bewegung, Phasen mit Wut und die drei Angriffe (Arkankugel, Feuerwand,
+## Strahlenkreuz), damit Balancing nie das Verhalten anfasst. Optik, Skalierung, Anker und Hitbox-
+## Radius stehen in der `WarlockVisualConfig`. Jede Mechanik hat eine eigene Gruppe, die größeren
+## als eigene Resource (Regel 8). Schaden, Tempo und Abklingzeit der *Spielfigur* stehen nicht hier:
+## Sie kommen aus den Endwerten (Regel 9).
 
 @export_group("Leben")
 ## Das volle Leben des Warlock. Referenzwert (maxHp): 100.
@@ -16,7 +16,7 @@ extends Resource
 @export var movement: BossMovementConfig
 
 @export_group("Telegraph")
-## Ist das nächste Geschoss in so vielen Sekunden oder früher fällig, bremst der Boss und steht
+## Ist die nächste Arkankugel in so vielen Sekunden oder früher fällig, bremst der Boss und steht
 ## still, damit der Schuss lesbar ist. Referenzwert (telegraph.durationSeconds): 0.5.
 @export var telegraph_duration_s: float = 0.5
 
@@ -40,18 +40,6 @@ extends Resource
 @export_group("Strahlenkreuz")
 ## Das Strahlenkreuz.
 @export var rotating_beams: WarlockRotatingBeamsConfig
-
-@export_group("Phase 1: Geschoss")
-## Das Geschoss.
-@export var bolt: WarlockBoltConfig
-
-@export_group("Phase 2: Welle")
-## Die Welle.
-@export var wave: WarlockWaveConfig
-
-@export_group("Phase 3: Feuersäulen")
-## Die Feuersäulen.
-@export var pillars: WarlockPillarsConfig
 
 
 ## Die drei Schwellen für `BossPhase`: Phase 1 gilt ab vollem Leben, Phase 3 ist die Wut.
@@ -120,18 +108,6 @@ func _find_part_problems() -> Array[String]:
 		problems.append("rotating_beams fehlt.")
 	else:
 		problems.append_array(_with_prefix("rotating_beams", rotating_beams.validate()))
-	if bolt == null:
-		problems.append("bolt fehlt.")
-	else:
-		problems.append_array(_with_prefix("bolt", bolt.validate()))
-	if wave == null:
-		problems.append("wave fehlt.")
-	else:
-		problems.append_array(_with_prefix("wave", wave.validate()))
-	if pillars == null:
-		problems.append("pillars fehlt.")
-	else:
-		problems.append_array(_with_prefix("pillars", pillars.validate()))
 	return problems
 
 

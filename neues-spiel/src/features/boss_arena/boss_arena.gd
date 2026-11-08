@@ -4,67 +4,56 @@ extends FullscreenFeature
 ## Bildeinpassung, die Angriffe der Spielfigur, der Warlock und der Kampfablauf. Die Arena rechnet
 ## in den festen Einheiten der `ArenaConfig` (1800 x 1013); eine `Camera2D` passt sie ins Fenster
 ## ein (Beschluss 12, Ersatz für `computeArenaViewport`), was nicht 16:9 passt, füllt die Randfarbe
-## der Config.
-##
-## Der Kampfablauf (`BossEncounter`, Phase 7d): Die Arena beginnt den Kampf beim Öffnen (bereit,
-## läuft). Hat der Boss 0 Leben, ist es der Sieg, hat die Spielfigur 0 Leben, die Niederlage;
-## entschieden wird am Ende des Frames, ein Sieg im selben Frame schlägt eine Niederlage (wie
-## `finish("victory")` der Referenz). Mit der Entscheidung ist der Kampf vorbei: keine Eingabe, kein
-## Schuss, kein Blink, kein Schaden mehr, das Fadenkreuz gibt den Mauszeiger zurück. Die Figur
+## der Config.  Der Kampfablauf (`BossEncounter`, Phase 7d): Die Arena beginnt den Kampf beim Öffnen
+## (bereit, läuft). Hat der Boss 0 Leben, ist es der Sieg, hat die Spielfigur 0 Leben, die
+## Niederlage; entschieden wird am Ende des Frames, ein Sieg im selben Frame schlägt eine Niederlage
+## (wie `finish("victory")` der Referenz). Mit der Entscheidung ist der Kampf vorbei: keine Eingabe,
+## kein Schuss, kein Blink, kein Schaden mehr, das Fadenkreuz gibt den Mauszeiger zurück. Die Figur
 ## spielt ihren Tod (`death`), Boss und Feuerbälle laufen weiter (außer `death_freezes_world`),
 ## treffen aber nicht mehr und heilen nicht; nach der Wartezeit (Tod der Figur:
 ## `death_result_delay_ms` der `WizardSpriteConfig`, Sieg: `BossEncounterConfig`) ist das Ergebnis
-## erreicht, und die Welt steht still (nur Feuerbälle in der Luft fliegen aus).
-##
-## Sie ist ein Echtzeit-Lauf: `run_frame` liest die Eingabe (`Input.get_vector` auf den Actions
-## `move_*`, `Input.is_action_pressed` auf `fire`, `get_global_mouse_position()` als Zielpunkt),
-## deckelt das Delta auf `max_frame_delta_ms` der `GameConfig` (Beschluss 24) und lässt die Figur
-## einen Schritt gehen. Alle Zahlen der Fähigkeiten kommen aus den Endwerten (Regel 9): Tempo aus
-## `move_speed`, Schaden aus `attack_damage`, Krit aus `crit_chance` und `crit_damage`, Abklingzeit
-## aus `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed` kommt, statt
-## Werte festzuhalten.
-##
-## Der Feuerball: `fire` gehalten ist Dauerfeuer in Richtung der Mausposition. Der Befehl startet
-## die Abklingzeit und die Cast-Animation; die Figur gibt den Feuerball an der Stabspitze frei, er
-## fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe (`FireballWeapon`) meldet Treffer und
-## Fehlschüsse; die Arena zählt den verursachten Schaden (`get_damage_dealt`) und zeigt die
-## Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den Mauszeiger.
-##
-## Blink (`BlinkAbility`): Die Action `blink` (Leertaste) springt in die gehaltene Bewegungsrichtung
-## um die Sprungweite der `BlinkConfig`, begrenzt auf die Arena, startet die Abklingzeit (aus
-## `cooldown_reduction`, derselben Quelle wie beim Feuerball) und macht die Figur kurz unverwundbar;
-## während der Unverwundbarkeit flackert sie. Ohne gehaltene Richtung geschieht nichts.
-##
-## Das Leben der Spielfigur (`PlayerVitals`): voll mit `max_hp`, geheilt von `hp_regen` (Leben pro
-## Sekunde, auch im Boss-Kampf, Schalter in der `PlayerCombatConfig`) und `lifesteal` (Anteil des
-## verursachten Schadens, vor dem Überlauf, also die Zahl von `get_damage_dealt`). Alles aus den
-## Endwerten (Regel 9). Schaden bekommt die Figur von den Angriffen des Warlock (Geschoss, Welle,
-## Säulen: ohne Prüfung auf Unverwundbarkeit, wie in der Referenz) und vom Kontakt (`ContactDamage`:
-## Berührung des Kreises, 10 Schaden, danach 1 s unverwundbar). Eine Leiste (`EntityHealthBar`) über
-## der Figur zeigt das Leben. Bei 0 Leben ist der Kampf verloren (siehe oben).
-##
-## Der Boss (`BossCharacter`, `boss_scene`; der Warlock oder der Deathknight) steht in der Mitte der
-## Arena. Er bekommt das gedeckelte Delta, die Hitbox der Figur und die Größe der Arena und gibt den
-## Schaden an der Figur zurück; sein Kreis ist das Ziel des Feuerballs: Ein Treffer senkt sein Leben
-## um den Schaden aus den Endwerten (Regel 9), ein Fehlschuss heilt ihn (beim Warlock um 2 %), bei 0
-## Leben meldet die Arena `boss_defeated`. Ohne `boss_scene` gibt es keinen Boss. Die Arena kennt
-## nur die Schnittstelle `BossCharacter`; ein neuer Boss ist eine neue Szene und eine geerbte
-## Arena-Szene, keine Änderung hier.
-##
-## Im Debug-Build steht in einer Arena ohne Boss ein Übungsziel (`PracticeTarget`), an dem sich die
-## Angriffe prüfen lassen, dazu oben links eine Anzeige (`PracticeReadout`) mit Leben, Treffern,
-## Krit, letztem Schaden und den Abklingzeiten; mit Boss und im Release-Build gibt es beides nicht.
-## Esc (Action `ui_cancel`) pausiert den laufenden Kampf (`get_tree().paused`) und öffnet das
-## Pausenmenü (`PauseMenu`, derselbe Baustein wie im Dungeon): "Weiterspielen" (oder wieder Esc)
-## setzt fort, "Aufgeben" beendet den Kampf als Niederlage (`forfeit()` der Referenz, mit Tod,
-## Ergebnis und Buchung). Außerhalb des laufenden Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet
-## Esc `exit_requested`. Das Overlay mit Hitbox, Körpermitte, Mündungspunkt und den Trefferkreisen
-## der Feuerbälle schaltet `debug_toggle` um, nur im Debug-Build.
-##
-## Unten zeigt die Fähigkeitenleiste (`AbilityBar`) jede Fähigkeit mit Symbol, Taste und
-## Abklingzeit: Feuerball (Linksklick) und Blink (Leertaste); Rechtsklick und 1, 2, 3 sind frei und
-## für spätere Fähigkeiten vorbereitet. Sie verschwindet mit der Entscheidung. Einen Hinweistext
-## mit den Tasten gibt es nicht mehr: Die Leiste nennt sie.
+## erreicht, und die Welt steht still (nur Feuerbälle in der Luft fliegen aus).  Sie ist ein
+## Echtzeit-Lauf: `run_frame` liest die Eingabe (`Input.get_vector` auf den Actions `move_*`,
+## `Input.is_action_pressed` auf `fire`, `get_global_mouse_position()` als Zielpunkt), deckelt das
+## Delta auf `max_frame_delta_ms` der `GameConfig` (Beschluss 24) und lässt die Figur einen Schritt
+## gehen. Alle Zahlen der Fähigkeiten kommen aus den Endwerten (Regel 9): Tempo aus `move_speed`,
+## Schaden aus `attack_damage`, Krit aus `crit_chance` und `crit_damage`, Abklingzeit aus
+## `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed` kommt, statt Werte
+## festzuhalten.  Der Feuerball: `fire` gehalten ist Dauerfeuer in Richtung der Mausposition. Der
+## Befehl startet die Abklingzeit und die Cast-Animation; die Figur gibt den Feuerball an der
+## Stabspitze frei, er fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe
+## (`FireballWeapon`) meldet Treffer und Fehlschüsse; die Arena zählt den verursachten Schaden
+## (`get_damage_dealt`) und zeigt die Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den
+## Mauszeiger.  Blink (`BlinkAbility`): Die Action `blink` (Leertaste) springt in die gehaltene
+## Bewegungsrichtung um die Sprungweite der `BlinkConfig`, begrenzt auf die Arena, startet die
+## Abklingzeit (aus `cooldown_reduction`, derselben Quelle wie beim Feuerball) und macht die Figur
+## kurz unverwundbar; während der Unverwundbarkeit flackert sie. Ohne gehaltene Richtung geschieht
+## nichts.  Das Leben der Spielfigur (`PlayerVitals`): voll mit `max_hp`, geheilt von `hp_regen`
+## (Leben pro Sekunde, auch im Boss-Kampf, Schalter in der `PlayerCombatConfig`) und `lifesteal`
+## (Anteil des verursachten Schadens, vor dem Überlauf, also die Zahl von `get_damage_dealt`). Alles
+## aus den Endwerten (Regel 9). Schaden bekommt die Figur von den Angriffen des Warlock (Arkankugel,
+## Feuerwand, Strahlenkreuz: ohne Prüfung auf Unverwundbarkeit, wie in der Referenz) und vom Kontakt
+## (`ContactDamage`: Berührung des Kreises, 10 Schaden, danach 1 s unverwundbar). Eine Leiste
+## (`EntityHealthBar`) über der Figur zeigt das Leben. Bei 0 Leben ist der Kampf verloren (siehe
+## oben).  Der Boss (`BossCharacter`, `boss_scene`; der Warlock oder der Deathknight) steht in der
+## Mitte der Arena. Er bekommt das gedeckelte Delta, die Hitbox der Figur und die Größe der Arena
+## und gibt den Schaden an der Figur zurück; sein Kreis ist das Ziel des Feuerballs: Ein Treffer
+## senkt sein Leben um den Schaden aus den Endwerten (Regel 9), ein Fehlschuss heilt ihn (beim
+## Warlock um 2 %), bei 0 Leben meldet die Arena `boss_defeated`. Ohne `boss_scene` gibt es keinen
+## Boss. Die Arena kennt nur die Schnittstelle `BossCharacter`; ein neuer Boss ist eine neue Szene
+## und eine geerbte Arena-Szene, keine Änderung hier.  Im Debug-Build steht in einer Arena ohne Boss
+## ein Übungsziel (`PracticeTarget`), an dem sich die Angriffe prüfen lassen, dazu oben links eine
+## Anzeige (`PracticeReadout`) mit Leben, Treffern, Krit, letztem Schaden und den Abklingzeiten; mit
+## Boss und im Release-Build gibt es beides nicht. Esc (Action `ui_cancel`) pausiert den laufenden
+## Kampf (`get_tree().paused`) und öffnet das Pausenmenü (`PauseMenu`, derselbe Baustein wie im
+## Dungeon): "Weiterspielen" (oder wieder Esc) setzt fort, "Aufgeben" beendet den Kampf als
+## Niederlage (`forfeit()` der Referenz, mit Tod, Ergebnis und Buchung). Außerhalb des laufenden
+## Kampfes (Nachlauf, Ergebnis-Bildschirm) meldet Esc `exit_requested`. Das Overlay mit Hitbox,
+## Körpermitte, Mündungspunkt und den Trefferkreisen der Feuerbälle schaltet `debug_toggle` um, nur
+## im Debug-Build.  Unten zeigt die Fähigkeitenleiste (`AbilityBar`) jede Fähigkeit mit Symbol,
+## Taste und Abklingzeit: Feuerball (Linksklick) und Blink (Leertaste); Rechtsklick und 1, 2, 3 sind
+## frei und für spätere Fähigkeiten vorbereitet. Sie verschwindet mit der Entscheidung. Einen
+## Hinweistext mit den Tasten gibt es nicht mehr: Die Leiste nennt sie.
 
 ## Das Leben der Spielfigur hat sich geändert (Regeneration, Lebensraub, neue Ausrüstung): der neue
 ## Stand und das Maximum (`onPlayerHpChange` in BossGame.ts). Eine Lebensleiste hört darauf.
