@@ -8,6 +8,8 @@ extends RefCounted
 ## Die Schutz-Effekte der Kunstwerke im aktiven Raster (Funkenschild, Phönixfeder), zu Laufbeginn
 ## aus dem `GameState`; ihr Zustand gehört zu diesem Lauf.
 var defense: ArtworkDefense = ArtworkDefense.new()
+## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt), ebenso.
+var offense: ArtworkOffense = ArtworkOffense.new()
 
 var _sparks: SparkField = SparkField.new()
 var _spark_view: SparkView
@@ -18,13 +20,16 @@ static func create(spark_view: SparkView, phoenix_view: PhoenixView) -> UpgradeB
 	var behaviors := UpgradeBehaviors.new()
 	behaviors._spark_view = spark_view
 	behaviors._phoenix_view = phoenix_view
-	behaviors.defense = ArtworkDefense.create(GameState.get_active_artwork_effects())
+	var artwork_effects := GameState.get_active_artwork_effects()
+	behaviors.defense = ArtworkDefense.create(artwork_effects)
+	behaviors.offense = ArtworkOffense.create(artwork_effects)
 	return behaviors
 
 
 ## Lässt die Optik altern (Blitz, Explosion) und das Funkenschild (Fenster, Nachladen).
 func advance_views(delta_ms: float) -> void:
 	defense.tick(delta_ms)
+	offense.tick(delta_ms)
 	_phoenix_view.advance(delta_ms)
 	_spark_view.advance(delta_ms)
 
@@ -63,6 +68,22 @@ func advance_sparks(
 	var hits := _sparks.advance(delta_ms, targets, params)
 	_spark_view.show_sparks(_sparks.get_sparks(), params)
 	return hits
+
+
+## Kunstwerk-Effekte auf die Treffer dieses Bildes: Schmelzpunkt erhöht den Schaden (die Treffer
+## werden verändert), Krit-Glut verkürzt nach Krits die Abklingzeiten des Feuerballs (`fireball`)
+## und aller freigeschalteten Fähigkeiten.
+func apply_offense(
+	hits: Array[AbilityHit], fireball: AbilityCooldown, unlocked: UnlockedAbilities
+) -> void:
+	if not offense.has_any():
+		return
+	for hit in hits:
+		hit.amount = offense.amplify(hit.target_id, hit.amount, hit.is_crit)
+	var reduction_ms := offense.consume_cooldown_reduction_ms()
+	if reduction_ms > 0.0:
+		fireball.shorten(reduction_ms)
+		unlocked.shorten_cooldowns(reduction_ms)
 
 
 ## Nimmt das Funkenschild diesen Treffer auf (statt Schaden)? Verbraucht dann eine Ladung.

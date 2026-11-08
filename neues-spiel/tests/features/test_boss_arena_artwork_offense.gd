@@ -1,0 +1,81 @@
+extends ArenaEncounterTestCase
+
+# Neu, ohne TS-Vorlage (PRD Crafting-Qualität 5.2, Etappe 9): Im Boss-Kampf erhöht Schmelzpunkt den
+# Schaden mit jedem Treffer um 3 % (Stapel verfallen nach 3 s), und Krit-Glut verkürzt nach einem
+# Krit die Abklingzeiten von Feuerball und Blink um 150 ms.
+
+
+func _start_with_effects(effect_ids: Array[String]) -> void:
+	var entries: Array[GridItemEntry] = []
+	var qualities: Dictionary[String, int] = {}
+	var assigned: Dictionary[String, String] = {}
+	for index in effect_ids.size():
+		var instance_id := "crafted-%d" % index
+		entries.append(GridItemEntry.create(instance_id, "copper_ring", index, 0, 0))
+		qualities[instance_id] = ItemQuality.Tier.ARTWORK
+		assigned[instance_id] = effect_ids[index]
+	var save := SaveData.create_new(game_content)
+	save = save.with_active_grid(entries)
+	save = save.with_storage_grid([] as Array[GridItemEntry])
+	start_game_with(save.with_quality_data(qualities, assigned, save.quality_pity))
+
+
+func _hit(arena: BossArena, damage: float, is_crit: bool) -> void:
+	arena._on_effect_hit(Vector2(900.0, 300.0), DamageRoll.create(damage, is_crit), 0.0)
+
+
+func test_without_effects_the_damage_stays() -> void:
+	var arena := build_arena_with_boss()
+
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false)
+
+	assert_eq(arena.get_damage_dealt(), 200.0)
+
+
+func test_melting_point_raises_the_damage_with_each_hit() -> void:
+	_start_with_effects(["melting_point"] as Array[String])
+	var arena := build_arena_with_boss()
+
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false)
+
+	assert_almost_eq(arena.get_damage_dealt(), 309.0, 0.001, "100 + 103 + 106")
+
+
+func test_the_melting_stacks_decay_in_the_fight() -> void:
+	_start_with_effects(["melting_point"] as Array[String])
+	var arena := build_arena_with_boss()
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false)
+
+	arena._offense.tick(3000.0)
+	_hit(arena, 100.0, false)
+
+	assert_almost_eq(
+		arena.get_damage_dealt(), 303.0, 0.001, "100 + 103, dann verfallen: wieder 100"
+	)
+
+
+func test_a_crit_shortens_fireball_and_blink_cooldowns() -> void:
+	_start_with_effects(["crit_ember"] as Array[String])
+	var arena := build_arena_with_boss()
+	var weapon := arena.get_node("%Fireballs") as FireballWeapon
+	weapon.get_cooldown().start_ms(1000.0)
+	arena._blink.cooldown.start_ms(1000.0)
+
+	_hit(arena, 100.0, true)
+
+	assert_eq(weapon.get_cooldown().get_remaining_ms(), 850.0)
+	assert_eq(arena._blink.cooldown.get_remaining_ms(), 850.0)
+
+
+func test_a_normal_hit_does_not_shorten_the_cooldowns() -> void:
+	_start_with_effects(["crit_ember"] as Array[String])
+	var arena := build_arena_with_boss()
+	arena._blink.cooldown.start_ms(1000.0)
+
+	_hit(arena, 100.0, false)
+
+	assert_eq(arena._blink.cooldown.get_remaining_ms(), 1000.0)

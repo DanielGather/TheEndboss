@@ -113,6 +113,13 @@ func advance(
 	return hits
 
 
+## Verkürzt die laufenden Abklingzeiten aller freigeschalteten Fähigkeiten (Krit-Glut).
+func shorten_cooldowns(reduction_ms: float) -> void:
+	for ability: Object in [_firewave, _flame_cloak, _meteor_shower, _firestorm]:
+		if ability != null:
+			ability.get_cooldown().shorten(reduction_ms)
+
+
 ## Die freigeschalteten Fähigkeiten nach dem Feuerball, jede mit ihren aktuellen Zahlen (dieselben
 ## Stats wie im Kampf, Regel 9), in der Reihenfolge der Freischaltung.
 func build_infos(frame: AbilityFrame) -> Array[AbilityInfo]:

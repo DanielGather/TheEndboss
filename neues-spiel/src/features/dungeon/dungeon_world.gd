@@ -617,8 +617,7 @@ func _regenerate(delta_ms: float) -> void:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
-## Schaden an der Figur (`applyDamageToPlayer`): ohne Unverwundbarkeit, mit Schadenszahl über ihr.
-## Bei 0 Leben beginnt der Tod.
+## Schaden an der Figur (`applyDamageToPlayer`) mit Schadenszahl; bei 0 Leben beginnt der Tod.
 func _damage_player(amount: float) -> void:
 	if amount <= 0.0:
 		return
@@ -741,6 +740,7 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
+	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked)
 	var total_damage := 0.0
 	var lifesteal_heal := 0.0
 	for hit in hits:

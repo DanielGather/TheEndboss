@@ -73,6 +73,9 @@ signal player_hp_changed(hp: float, max_hp: float)
 ## (`get_encounter`).
 signal boss_defeated
 
+## Die Ziel-ID der Schmelzpunkt-Stapel: Boss und Übungsziel sind je ein einziges Ziel.
+const MELTING_TARGET_ID: String = "boss"
+
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
 ## Die Zahlen des Spielers im Kampf, die nicht aus den Charakterwerten kommen (Regeneration an oder
@@ -129,6 +132,8 @@ var _lifesteal: float = 0.0
 var _vitals: PlayerVitals = null
 ## Die Schutz-Effekte der Kunstwerke (Funkenschild, Phönixfeder); stehen zu Kampfbeginn fest.
 var _defense: ArtworkDefense = ArtworkDefense.new()
+## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt); stehen ebenfalls fest.
+var _offense: ArtworkOffense = ArtworkOffense.new()
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
@@ -178,6 +183,7 @@ func _ready() -> void:
 	# Die Effekte stehen zu Kampfbeginn fest (PRD Crafting-Qualität 5.1).
 	var artwork_effects := GameState.get_active_artwork_effects()
 	_defense = ArtworkDefense.create(artwork_effects)
+	_offense = ArtworkOffense.create(artwork_effects)
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
@@ -510,6 +516,7 @@ func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
 	var charges_before := _defense.get_charges()
 	_defense.tick(delta_ms)
+	_offense.tick(delta_ms)
 	if _defense.get_charges() != charges_before:
 		_show_defense()
 	_vitals.tick(delta_ms)
@@ -612,6 +619,7 @@ func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 func _on_effect_hit(
 	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float
 ) -> void:
+	damage_roll = _apply_offense(damage_roll)
 	_damage_dealt += damage_roll.damage
 	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
 	if _boss != null:
@@ -621,6 +629,19 @@ func _on_effect_hit(
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_hit(hit_position, damage_roll)
 	_damage_numbers.add_child(number)
+
+
+## Kunstwerk-Effekte auf einen Treffer: Schmelzpunkt erhöht den Schaden auf das Ziel (je Treffer ein
+## Stapel), Krit-Glut verkürzt nach einem Krit die Abklingzeiten von Feuerball und Blink.
+func _apply_offense(damage_roll: DamageRoll) -> DamageRoll:
+	if not _offense.has_any():
+		return damage_roll
+	var amount := _offense.amplify(MELTING_TARGET_ID, damage_roll.damage, damage_roll.is_crit)
+	var reduction_ms := _offense.consume_cooldown_reduction_ms()
+	if reduction_ms > 0.0:
+		_weapon.get_cooldown().shorten(reduction_ms)
+		_blink.cooldown.shorten(reduction_ms)
+	return DamageRoll.create(amount, damage_roll.is_crit)
 
 
 ## Lebensraub: Der verursachte Schaden mal `lifesteal` heilt, vor dem Überlauf, nicht über das
