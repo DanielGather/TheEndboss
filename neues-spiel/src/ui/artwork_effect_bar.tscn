@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/artwork_effect_bar.gd" id="1_script"]
+
+[node name="ArtworkEffectBar" type="HBoxContainer"]
+visible = false
+mouse_filter = 2
+script = ExtResource("1_script")
