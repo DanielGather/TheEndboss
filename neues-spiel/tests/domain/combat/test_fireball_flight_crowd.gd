@@ -97,3 +97,25 @@ func test_the_hit_radius_comes_from_the_parameter() -> void:
 
 	assert_null(_flight().strike_crowd(enemies, 29.9))
 	assert_not_null(_flight().strike_crowd(enemies, 30.0))
+
+
+func test_the_main_hit_carries_the_lifesteal_coefficient_of_the_flight() -> void:
+	var flight := _flight()
+	flight.lifesteal_coefficient = 0.3
+	var enemies: Array[TargetCandidate] = [_enemy("a", 146.5)]
+
+	var strike := flight.strike_crowd(enemies, HIT_RADIUS)
+
+	assert_eq(strike.hits[0].lifesteal_coefficient, 0.3)
+
+
+func test_the_splash_carries_its_own_lifesteal_coefficient() -> void:
+	var flight := _flight()
+	flight.explosion_radius = 90.0
+	flight.explosion_lifesteal_coefficient = 0.3
+	var enemies: Array[TargetCandidate] = [_enemy("a", 146.5), _enemy("b", 200.0)]
+
+	var strike := flight.strike_crowd(enemies, HIT_RADIUS)
+
+	assert_eq(strike.hits[0].lifesteal_coefficient, 1.0, "der direkte Treffer bleibt voll")
+	assert_eq(strike.hits[1].lifesteal_coefficient, 0.3)

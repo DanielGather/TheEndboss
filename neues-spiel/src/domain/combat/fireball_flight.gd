@@ -34,6 +34,15 @@ var pierce_hits_remaining: int = 0
 var explosion_radius: float = 0.0
 ## Schaden der Explosion relativ zum Treffer.
 var explosion_damage_multiplier: float = 1.0
+## Wie stark der Treffer dieses Feuerballs Lebensraub auslöst (1 = voll). Der zweite Feuerball des
+## Zwillingsfeuers setzt ihn auf den Wert aus seiner Config.
+var lifesteal_coefficient: float = 1.0
+## Wie stark der Flächenschaden der Explosion Lebensraub auslöst (Glutkern setzt den Wert).
+var explosion_lifesteal_coefficient: float = 1.0
+## Ist das der zweite Feuerball des Zwillingsfeuers (Kunstwerk-Effekt)? Er ist kein Fehlschuss.
+var is_twin: bool = false
+## Ist das ein Glutkern-Feuerball (Kunstwerk-Effekt, größer und heller, explodiert)?
+var is_ember_core: bool = false
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -100,14 +109,16 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		return null
 
 	_struck_target_ids[struck.id] = true
-	var hits: Array[AbilityHit] = [
-		AbilityHit.create(struck.id, damage_roll.damage, damage_roll.is_crit)
-	]
+	var main_hit := AbilityHit.create(struck.id, damage_roll.damage, damage_roll.is_crit)
+	main_hit.lifesteal_coefficient = lifesteal_coefficient
+	var hits: Array[AbilityHit] = [main_hit]
 	if explosion_radius > 0.0:
 		var splash_damage := damage_roll.damage * explosion_damage_multiplier
 		for splash_id in Targeting.find_enemies_in_radius(position, candidates, explosion_radius):
 			if splash_id != struck.id:
-				hits.append(AbilityHit.create(splash_id, splash_damage))
+				var splash_hit := AbilityHit.create(splash_id, splash_damage)
+				splash_hit.lifesteal_coefficient = explosion_lifesteal_coefficient
+				hits.append(splash_hit)
 	if pierce_hits_remaining > 0:
 		pierce_hits_remaining -= 1
 		return CrowdStrike.create(hits, false)
