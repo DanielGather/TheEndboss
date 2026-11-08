@@ -83,7 +83,11 @@ func test_freezing_the_world_belongs_to_the_death_of_the_player_not_to_the_victo
 
 
 func test_the_fallen_player_takes_no_more_damage_and_the_bar_stays_empty() -> void:
-	var arena := build_arena_with_boss(WarlockBossFixture.quiet_gameplay_config())
+	# Der Boss schießt oft Arkankugeln auf die Figur: Nach ihrem Tod trifft keine mehr.
+	var gameplay := WarlockBossFixture.quiet_gameplay_config()
+	gameplay.arcane_orb.enabled = true
+	gameplay.arcane_orb.cooldown_s = 0.2
+	var arena := build_arena_with_boss(gameplay)
 	_lose(arena)
 	watch_signals(arena)
 
