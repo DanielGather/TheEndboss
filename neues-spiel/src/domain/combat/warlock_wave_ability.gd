@@ -58,10 +58,7 @@ func advance(
 	var traveling: Array[WarlockWave] = []
 	for wave in _waves:
 		wave.advance(delta_ms, _config.speed)
-		if (
-			not wave.has_hit_player
-			and WarlockHitbox.circle_intersects_obb(player, get_box_of(wave))
-		):
+		if not wave.has_hit_player and ObbCollision.circle_intersects_obb(player, get_box_of(wave)):
 			wave.has_hit_player = true
 			damage += _config.damage
 		if not wave.is_spent():

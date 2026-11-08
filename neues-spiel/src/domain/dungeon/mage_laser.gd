@@ -183,7 +183,7 @@ func _begin_telegraph(position: Vector2, player_position: Vector2) -> void:
 func _advance_active(delta_ms: float, position: Vector2, player_hitbox: CircleHitbox) -> float:
 	_hit_cooldown_remaining_ms = maxf(0.0, _hit_cooldown_remaining_ms - delta_ms)
 	var damage := 0.0
-	var is_hit := WarlockHitbox.circle_intersects_obb(player_hitbox, get_laser_shape(position))
+	var is_hit := ObbCollision.circle_intersects_obb(player_hitbox, get_laser_shape(position))
 	if _hit_cooldown_remaining_ms <= 0.0 and is_hit:
 		damage = _enemy_def.laser_damage
 		_hit_cooldown_remaining_ms = _enemy_def.laser_hit_interval_ms
