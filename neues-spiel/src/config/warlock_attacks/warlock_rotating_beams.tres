@@ -1,41 +1,7 @@
-[gd_resource type="Resource" script_class="WarlockRotatingBeamsConfig" format=3]
+[gd_resource type="Resource" script_class="WarlockRotatingBeamsConfig" format=3 uid="uid://bxj40w1bdb6x0"]
 
-[ext_resource type="Script" path="res://src/config/warlock_rotating_beams_config.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cnadenj5irt8r" path="res://src/config/warlock_rotating_beams_config.gd" id="1_script"]
 
 [resource]
 script = ExtResource("1_script")
-enabled = true
-teleport_out_sec = 0.4
-teleport_marker_sec = 0.6
-teleport_in_sec = 0.3
-telegraph_sec = 1.0
-active_sec = 10.0
-fade_out_sec = 0.3
-cooldown_s = 20.0
-min_phase = 2
-beam_count = 4
-beam_width_px = 28.0
-inner_safe_radius_px = 40.0
-beam_length_buffer_px = 100.0
-randomize_start_angle = true
-rotation_deg_per_sec = 40.0
-rotation_deg_per_sec_max = 55.0
-random_direction = true
-change_direction = true
-direction_change_min_sec = 4.0
-direction_change_max_sec = 10.0
-damage_per_hit = 20.0
-hit_cooldown_sec = 0.5
-boss_damage_taken_multiplier = 1.0
-color_core = Color(1, 0.8156863, 0.7529412, 1)
 color_outer = Color(0.7019608, 0.0705882, 0.1019608, 1)
-color_marker = Color(1, 0.25, 0.15, 0.7)
-glow_width_factor = 2.2
-glow_alpha = 0.35
-particles_per_beam = 30
-teleport_particle_amount = 40
-marker_radius_px = 80.0
-muzzle_radius_px = 36.0
-pulse_hz = 4.0
-telegraph_alpha = 0.3
-telegraph_width_px = 4.0

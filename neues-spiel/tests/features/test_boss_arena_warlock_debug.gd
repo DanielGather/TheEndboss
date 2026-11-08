@@ -85,7 +85,7 @@ func test_the_enrage_key_starts_the_enrage_with_the_next_frame() -> void:
 	run_frames(arena, 1, AIM)
 
 	assert_true(boss.get_state().is_enraged())
-	assert_almost_eq(boss.get_hp_fraction(), 0.25, 0.0001)
+	assert_almost_eq(boss.get_hp_fraction(), 0.3, 0.0001)
 
 
 func test_the_enrage_key_does_not_heal_a_boss_that_is_already_low() -> void:

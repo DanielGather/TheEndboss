@@ -4,14 +4,14 @@
 [ext_resource type="Script" uid="uid://bt122bu4v8sbe" path="res://src/config/boss_movement_config.gd" id="3_hlt6p"]
 [ext_resource type="Script" uid="uid://lfoqcn3c816t" path="res://src/config/warlock_gameplay_config.gd" id="5_76qca"]
 [ext_resource type="Resource" path="res://src/config/warlock_attacks/warlock_arcane_orb.tres" id="7_orb"]
-[ext_resource type="Resource" path="res://src/config/warlock_attacks/warlock_sweep_wall.tres" id="8_wall"]
-[ext_resource type="Resource" path="res://src/config/warlock_attacks/warlock_rotating_beams.tres" id="9_beams"]
-
-[sub_resource type="Resource" id="Resource_ywpol"]
-script = ExtResource("2_r04cc")
+[ext_resource type="Resource" uid="uid://dvw4lh2rv6rlu" path="res://src/config/warlock_attacks/warlock_sweep_wall.tres" id="8_wall"]
+[ext_resource type="Resource" uid="uid://bxj40w1bdb6x0" path="res://src/config/warlock_attacks/warlock_rotating_beams.tres" id="9_beams"]
 
 [sub_resource type="Resource" id="Resource_trfco"]
 script = ExtResource("3_hlt6p")
+
+[sub_resource type="Resource" id="Resource_ywpol"]
+script = ExtResource("2_r04cc")
 
 [resource]
 script = ExtResource("5_76qca")

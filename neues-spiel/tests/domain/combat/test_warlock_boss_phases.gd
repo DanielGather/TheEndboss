@@ -1,8 +1,8 @@
 extends GutTest
 
 # Zu `advancePhase` (warlock.behavior.ts, TheIdle) gibt es in der Referenz keinen Test; alle Tests
-# sind neu, die Erwartung von Hand gerechnet. Der Phasenwechsel nach Leben: Schwellen 1, 0,6 und
-# 0,25 bei 100 Leben (Phase 3 ist die Wut), "höchste erreichte Phase", der Wechsel erst in
+# sind neu, die Erwartung von Hand gerechnet. Der Phasenwechsel nach Leben: Schwellen 1, 0,75 und
+# 0,3 bei 100 Leben (Phase 3 ist die Wut), "höchste erreichte Phase", der Wechsel erst in
 # `advance`. Leben, Schaden und Heilung in `test_warlock_boss_state.gd`.
 
 
@@ -19,16 +19,16 @@ func _step(boss: WarlockBossState) -> void:
 
 func test_the_phase_stays_one_above_the_second_threshold() -> void:
 	var boss := _boss()
-	boss.take_damage(39.0)
+	boss.take_damage(24.0)
 
 	_step(boss)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.ONE)
 
 
-func test_the_phase_becomes_two_at_exactly_60_percent() -> void:
+func test_the_phase_becomes_two_at_exactly_75_percent() -> void:
 	var boss := _boss()
-	boss.take_damage(40.0)
+	boss.take_damage(25.0)
 
 	_step(boss)
 
@@ -37,7 +37,7 @@ func test_the_phase_becomes_two_at_exactly_60_percent() -> void:
 
 func test_the_phase_stays_two_just_above_the_third_threshold() -> void:
 	var boss := _boss()
-	boss.take_damage(74.0)
+	boss.take_damage(69.0)
 
 	_step(boss)
 
@@ -100,15 +100,15 @@ func test_the_phases_follow_the_thresholds_of_the_config() -> void:
 
 
 func test_the_thresholds_are_fractions_of_the_maximum_health() -> void:
-	# 250 Leben: 60 % sind 150, also 100 Schaden.
+	# 250 Leben: 75 % sind 187,5, also 62,5 Schaden.
 	var gameplay := WarlockFixture.build_gameplay_config()
 	gameplay.max_hp = 250.0
 	var boss := WarlockBossFixture.build(gameplay)
-	boss.take_damage(99.0)
+	boss.take_damage(62.0)
 	_step(boss)
 	assert_eq(boss.get_phase(), BossPhase.Phase.ONE)
 
-	boss.take_damage(1.0)
+	boss.take_damage(0.5)
 	_step(boss)
 
 	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)

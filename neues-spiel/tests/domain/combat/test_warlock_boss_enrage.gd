@@ -166,7 +166,7 @@ func test_the_cooldown_factor_does_not_change_the_movement() -> void:
 
 func test_the_enrage_starts_exactly_at_the_enrage_ratio_and_stays() -> void:
 	var boss := WarlockBossFixture.build(_gameplay())
-	boss.take_damage(74.0)
+	boss.take_damage(69.0)
 	WarlockBossFixture.step(boss, 16.0)
 	assert_false(boss.is_enraged())
 

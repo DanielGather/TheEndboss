@@ -6,10 +6,10 @@ extends Resource
 ## Faktoren sind unabhängig voneinander einstellbar; 1 heißt keine Änderung.
 
 @export_group("Phasen")
-## Ab diesem Lebensanteil beginnt Phase 2 (0.6 = bei 60 % Leben).
-@export var phase2_hp_ratio: float = 0.6
-## Ab diesem Lebensanteil beginnt die Wut (0.25 = bei 25 % Leben).
-@export var enrage_hp_ratio: float = 0.25
+## Ab diesem Lebensanteil beginnt Phase 2 (0.75 = bei 75 % Leben).
+@export var phase2_hp_ratio: float = 0.75
+## Ab diesem Lebensanteil beginnt die Wut (0.3 = bei 30 % Leben).
+@export var enrage_hp_ratio: float = 0.3
 
 @export_group("Wut: Fähigkeiten")
 ## Multipliziert die Abklingzeiten aller Fähigkeiten in der Wut (0.6 = 40 % kürzer).

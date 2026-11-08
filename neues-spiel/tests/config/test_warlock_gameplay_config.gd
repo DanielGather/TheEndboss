@@ -78,9 +78,9 @@ func test_the_thresholds_are_built_for_the_three_phases() -> void:
 	assert_eq(thresholds[0].phase, BossPhase.Phase.ONE)
 	assert_eq(thresholds[0].hp_threshold, 1.0)
 	assert_eq(thresholds[1].phase, BossPhase.Phase.TWO)
-	assert_eq(thresholds[1].hp_threshold, 0.6)
+	assert_eq(thresholds[1].hp_threshold, 0.75)
 	assert_eq(thresholds[2].phase, BossPhase.Phase.THREE)
-	assert_eq(thresholds[2].hp_threshold, 0.25)
+	assert_eq(thresholds[2].hp_threshold, 0.3)
 
 
 func test_the_thresholds_follow_the_config() -> void:

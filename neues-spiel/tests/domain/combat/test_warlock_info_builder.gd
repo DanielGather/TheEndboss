@@ -112,7 +112,7 @@ func test_the_wall_section_names_its_numbers_and_the_blink() -> void:
 	assert_string_contains(text, "40 Schaden, höchstens einmal pro Wand")
 	assert_string_contains(text, "nur mit Blink")
 	assert_string_contains(text, "auch, wenn Blink gerade nicht bereit ist")
-	assert_string_contains(text, "Abklingzeit: 14 s")
+	assert_string_contains(text, "Abklingzeit: 10 s")
 	assert_string_contains(text, "Verfügbar: ab Phase 2, in der Wut immer")
 
 
@@ -204,9 +204,9 @@ func test_a_disabled_attack_has_no_section_and_is_missing_from_the_phases() -> v
 func test_the_phases_list_the_attacks_of_each_phase() -> void:
 	var text := _text_of(_build(), "Phasen")
 
-	assert_string_contains(text, "Phase 1 (volles Leben bis 60 %): Arkankugel")
-	assert_string_contains(text, "Phase 2 (60 % bis 25 %): Arkankugel, Feuerwand, Strahlenkreuz")
-	assert_string_contains(text, "Wut (ab 25 % Leben): Arkankugel, Feuerwand, Strahlenkreuz")
+	assert_string_contains(text, "Phase 1 (volles Leben bis 75 %): Arkankugel")
+	assert_string_contains(text, "Phase 2 (75 % bis 30 %): Arkankugel, Feuerwand, Strahlenkreuz")
+	assert_string_contains(text, "Wut (ab 30 % Leben): Arkankugel, Feuerwand, Strahlenkreuz")
 
 
 func test_the_phases_follow_the_phase_config() -> void:
@@ -227,13 +227,13 @@ func test_a_phase_without_attacks_says_so() -> void:
 
 	var text := _text_of(_build(gameplay), "Phasen")
 
-	assert_string_contains(text, "Phase 1 (volles Leben bis 60 %): keiner")
+	assert_string_contains(text, "Phase 1 (volles Leben bis 75 %): keiner")
 
 
 func test_the_enrage_names_its_factors() -> void:
 	var text := _text_of(_build(), "Wut")
 
-	assert_string_contains(text, "Bei 25 % Leben wird der Warlock wütend")
+	assert_string_contains(text, "Bei 30 % Leben wird der Warlock wütend")
 	assert_string_contains(text, "×0,6 (kürzer)")
 	assert_string_contains(text, "Tempo ×1,3")
 	assert_string_contains(text, "2,5-mal so schnell")
