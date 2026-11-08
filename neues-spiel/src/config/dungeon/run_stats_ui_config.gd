@@ -22,6 +22,9 @@ extends Resource
 ## Überschrift: Fläche und Bewegung.
 @export var reach_heading: String = "Reichweite und Tempo"
 
+## Überschrift: die Kunstwerk-Effekte der Ausrüstung (fehlt, wenn keiner gilt).
+@export var artwork_heading: String = "Kunstwerk-Effekte"
+
 @export_group("Überleben")
 ## Leben jetzt und maximal; Platzhalter `{hp}` und `{max_hp}`.
 @export var hp_format: String = "Leben|{hp} / {max_hp}"
@@ -120,6 +123,7 @@ func validate() -> Array[String]:
 		"title": title,
 		"paused_hint": paused_hint,
 		"survival_heading": survival_heading,
+		"artwork_heading": artwork_heading,
 		"offense_heading": offense_heading,
 		"reach_heading": reach_heading,
 	}

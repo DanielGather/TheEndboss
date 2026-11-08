@@ -18,6 +18,7 @@ var _character: AbilityCharacterStats = null
 var _bonuses: AbilityEffectTally = null
 var _hp: float = 0.0
 var _is_enabled: bool = false
+var _artwork_effects: ArtworkEffectSet = ArtworkEffectSet.new()
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _rows: VBoxContainer = %Rows
@@ -48,9 +49,11 @@ func set_hp(hp: float, _max_hp: float) -> void:
 	_hp = hp
 
 
-## Der Lauf hat begonnen: Das Fenster darf sich öffnen.
+## Der Lauf hat begonnen: Das Fenster darf sich öffnen. Die Kunstwerk-Effekte stehen ab jetzt fest
+## (PRD Crafting-Qualität 5.1) und ändern sich im Lauf nicht.
 func enable() -> void:
 	_is_enabled = true
+	_artwork_effects = GameState.get_active_artwork_effects()
 
 
 ## Der Lauf ist zu Ende (`run_finished`): Das Fenster öffnet sich nicht mehr.
@@ -109,6 +112,26 @@ func _refresh() -> void:
 	var limits := dungeon_config.upgrade_limits if dungeon_config != null else null
 	for line in ui_config.build_lines(_character, _bonuses, _hp, limits):
 		_rows.add_child(_build_row(line))
+	_add_artwork_effects()
+
+
+## Der Abschnitt der Kunstwerk-Effekte: Überschrift, dann je Effekt Name und Erklärung. Ohne Effekt
+## entfällt er.
+func _add_artwork_effects() -> void:
+	if _artwork_effects.is_empty():
+		return
+	_rows.add_child(_build_row(RunStatLine.heading(ui_config.artwork_heading)))
+	for effect in _artwork_effects.get_effects():
+		var effect_row := VBoxContainer.new()
+		var name_label := Label.new()
+		name_label.text = effect.display_name
+		name_label.theme_type_variation = &"AccentLabel"
+		effect_row.add_child(name_label)
+		var description_label := Label.new()
+		description_label.text = effect.describe()
+		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		effect_row.add_child(description_label)
+		_rows.add_child(effect_row)
 
 
 func _build_row(line: RunStatLine) -> Control:
