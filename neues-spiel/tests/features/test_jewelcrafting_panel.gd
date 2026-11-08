@@ -320,6 +320,8 @@ func test_making_the_ring_confirms_with_its_name_and_xp() -> void:
 	var panel := _build_panel()
 	start_game_with(_character({"ingot_copper": 2}))
 	_choose(panel, "craft_copper_ring")
+	# Der Wurf ist echter Zufall: ohne diese Vorgabe steht bei "Gut" und besser die Stufe im Namen.
+	GameState.debug_force_next_quality(ItemQuality.Tier.NORMAL, "")
 
 	_craft_button(panel).pressed.emit()
 
