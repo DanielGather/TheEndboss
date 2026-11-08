@@ -173,6 +173,17 @@ func get_final_stats() -> FinalStats:
 	)
 
 
+## Die Kunstwerk-Effekte, die im aktiven Raster gelten (PRD Crafting-Qualität 5.1). Dungeon und
+## Boss-Arena holen das Set zu Laufbeginn; es ändert sich während eines Laufs nicht. Ein Kunstwerk
+## im Lager zählt nicht.
+func get_active_artwork_effects() -> ArtworkEffectSet:
+	if save_data == null:
+		return ArtworkEffectSet.new()
+	return ArtworkEffectSet.from_grid(
+		save_data.active_grid, save_data.item_artwork_effects, game_content.artwork_effect_pool
+	)
+
+
 # Aktionen
 
 
