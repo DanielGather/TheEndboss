@@ -4,6 +4,7 @@
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“
 - Neu: Neben dem Skill-Stand gibt es ein „i“. Ein Klick öffnet ein großes Fenster mit allen Qualitätsstufen (Bonus und Chance für das gewählte Rezept), dem Stand der Meisterwerk-Garantie und allen sechs Kunstwerk-Effekten mit ihren Zahlen
 - Neu: Wird ein Schmuckstück Erlesen oder Meisterwerk, blitzt sein Symbol im Juwelier-Fenster in der Farbe der Stufe auf. Ein Kunstwerk öffnet ein eigenes Fenster mit Goldrand, Werten und seinem Effekt samt Erklärung; Klick oder Esc schließt es
+- Neu: Kunstwerk-Effekte im aktiven Inventar werden jetzt angezeigt: im Dungeon-Charakterfenster (Tab) als Abschnitt „Kunstwerk-Effekte“ mit Erklärung, im Boss-Kampf als kleine Leiste über der Fähigkeitenleiste (Erklärung beim Darüberfahren) und im Regeln-Fenster auf einer eigenen Seite „Kunstwerk-Effekte“. Ein Kunstwerk im Lager zählt nicht. Die Effekte wirken noch nicht, das folgt in den nächsten Updates
 
 ## 0.1.5 – 08.11.2026
 - Neu: Der Juwelier stellt jetzt Schmuck her. Der Kupferring (ab Level 1, 2 Kupferbarren) gibt +1,5 % Krit-Chance, die Kupferkette (ab Level 3, 3 Kupferbarren, belegt 1 x 2 Felder) +5 % Krit-Schaden und der Kupfer-Siegelring (ab Level 8, 4 Kupferbarren) +1 % Krit-Chance und +3 % Krit-Schaden. Schmuck landet im Lager, lässt sich ins aktive Raster legen, drehen, verbessern und zerstören; Ringe in einer Fassung bekommen den Rahmenbonus

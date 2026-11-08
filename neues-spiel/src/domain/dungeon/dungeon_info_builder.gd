@@ -38,6 +38,8 @@ static func build(
 	data.add_section(_build_elites(content, dungeon, tier, texts))
 	data.add_section(_build_affixes(content, tier, texts))
 	data.add_section(_build_drops(game_content, enemies, texts))
+	for artwork_section in _build_artwork_effects(game_content):
+		data.add_section(artwork_section)
 	return data
 
 
@@ -426,6 +428,26 @@ static func _describe_source(
 	if drop_info.source_names.size() >= enemy_count:
 		return texts.source_all_text
 	return texts.source_some_format.format({"enemies": ", ".join(drop_info.source_names)})
+
+
+## Die Seite der Kunstwerk-Effekte (PRD Crafting-Qualität 7.4): erst der Hinweis, dann je Effekt
+## Name und Erklärung mit den echten Zahlen. Texte und Zahlen stammen aus der `QualityConfig` und
+## den Effekt-Configs, nicht aus dem Dungeon.
+static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSection]:
+	var quality_config := game_content.quality_config
+	var sections: Array[InfoSection] = []
+	var note_section := InfoSection.create(
+		quality_config.info_effects_heading, InfoSection.Category.ARTWORK
+	)
+	note_section.add(InfoLine.create(quality_config.info_effects_hint))
+	sections.append(note_section)
+	for pool_entry in game_content.artwork_effect_pool.entries:
+		var effect_section := InfoSection.create(
+			pool_entry.effect.display_name, InfoSection.Category.ARTWORK
+		)
+		effect_section.add(InfoLine.create(pool_entry.effect.describe()))
+		sections.append(effect_section)
+	return sections
 
 
 ## Eine Karte je Fähigkeit: Beschreibung und der Hinweis, womit man sie verbessert.

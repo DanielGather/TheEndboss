@@ -15,6 +15,7 @@ enum Category {
 	ELITES,
 	AFFIXES,
 	DROPS,
+	ARTWORK,
 }
 
 ## Die Überschrift.

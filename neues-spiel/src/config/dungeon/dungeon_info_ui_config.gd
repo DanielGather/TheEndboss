@@ -36,6 +36,7 @@ extends Resource
 	"Elite-Gegner",
 	"Affixe",
 	"Beute",
+	"Kunstwerk-Effekte",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
