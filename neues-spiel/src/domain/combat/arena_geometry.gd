@@ -7,23 +7,6 @@ extends RefCounted
 ## die logischen Einheiten der `ArenaConfig`.
 
 
-## Abstand von `position` zur am weitesten entfernten der vier Ecken der Arena: die natürliche
-## Bezugsgröße "100 % = erreicht den Rand der Arena" für alles, was sich von einem beweglichen
-## Ursprung nach außen ausdehnt (z. B. die Wasserwelle des Warlocks), denn er ist eine obere
-## Schranke für den Abstand zu jedem Punkt in der Arena.
-static func distance_to_farthest_corner(position: Vector2, arena_size: Vector2) -> float:
-	var corners: Array[Vector2] = [
-		Vector2(0.0, 0.0),
-		Vector2(arena_size.x, 0.0),
-		Vector2(0.0, arena_size.y),
-		Vector2(arena_size.x, arena_size.y),
-	]
-	var farthest_distance := 0.0
-	for corner in corners:
-		farthest_distance = maxf(farthest_distance, position.distance_to(corner))
-	return farthest_distance
-
-
 ## Der Bereich, in dem die Mitte einer Figur mit diesem Hitbox-Radius liegen darf: die Arena,
 ## an jeder Seite um den Radius verkleinert.
 static func get_walkable_rect(radius: float, arena_size: Vector2) -> Rect2:

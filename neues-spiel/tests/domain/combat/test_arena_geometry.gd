@@ -9,54 +9,6 @@ extends GutTest
 const SMALL_ARENA: Vector2 = Vector2(300.0, 400.0)
 const REAL_ARENA: Vector2 = Vector2(1800.0, 1013.0)
 
-# distance_to_farthest_corner
-
-
-func test_the_farthest_corner_from_a_corner_is_the_opposite_one() -> void:
-	# Von (0, 0) ist (300, 400) am weitesten: 3-4-5, also 500.
-	var distance := ArenaGeometry.distance_to_farthest_corner(Vector2(0.0, 0.0), SMALL_ARENA)
-
-	assert_almost_eq(distance, 500.0, 0.0001)
-
-
-func test_the_farthest_corner_from_another_corner_is_still_the_diagonal() -> void:
-	# Von (300, 0) ist (0, 400) am weitesten, ebenfalls 500.
-	var distance := ArenaGeometry.distance_to_farthest_corner(Vector2(300.0, 0.0), SMALL_ARENA)
-
-	assert_almost_eq(distance, 500.0, 0.0001)
-
-
-func test_every_corner_is_equally_far_from_the_center() -> void:
-	# Die Hälfte der Diagonale: 250.
-	var distance := ArenaGeometry.distance_to_farthest_corner(Vector2(150.0, 200.0), SMALL_ARENA)
-
-	assert_almost_eq(distance, 250.0, 0.0001)
-
-
-func test_the_farthest_corner_of_an_off_center_point_is_the_one_across() -> void:
-	# Von (100, 100): (0, 0) 141,4; (300, 0) 223,6; (0, 400) 316,2; (300, 400) 360,555.
-	var distance := ArenaGeometry.distance_to_farthest_corner(Vector2(100.0, 100.0), SMALL_ARENA)
-
-	assert_almost_eq(distance, 360.5551, 0.0001)
-
-
-func test_the_real_arena_from_its_center_and_from_a_corner() -> void:
-	# sqrt(900² + 506,5²) und sqrt(1800² + 1013²), gerechnet mit der Arena aus arena.config.ts.
-	var from_center := ArenaGeometry.distance_to_farthest_corner(REAL_ARENA / 2.0, REAL_ARENA)
-	var from_corner := ArenaGeometry.distance_to_farthest_corner(Vector2.ZERO, REAL_ARENA)
-
-	# Vector2 rechnet in 32 Bit (Schrittweite bei 2000 etwa 0,0002): Toleranz 0,001.
-	assert_almost_eq(from_center, 1032.73532, 0.001)
-	assert_almost_eq(from_corner, 2065.47065, 0.001)
-
-
-func test_a_point_outside_the_arena_is_measured_to_the_farthest_corner_too() -> void:
-	# Von (-300, -400) ist (300, 400) am weitesten: 600 und 800 gehen auf, also 1000.
-	var distance := ArenaGeometry.distance_to_farthest_corner(Vector2(-300.0, -400.0), SMALL_ARENA)
-
-	assert_almost_eq(distance, 1000.0, 0.0001)
-
-
 # get_walkable_rect und clamp_to_arena
 
 

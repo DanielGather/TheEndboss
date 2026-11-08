@@ -1,9 +1,9 @@
 class_name ObbShape
 extends RefCounted
 ## Ein gedrehtes Rechteck (`ObbShape` in warlockHitbox.ts in TheIdle, Object-Oriented Bounding Box)
-## für die Welle des Warlock: Die lokale x-Achse ist die Dicke und liegt in Flugrichtung, die lokale
-## y-Achse ist die Länge und steht quer dazu. Nur Daten, nach `create` nie verändert; Treffer
-## entscheidet `WarlockHitbox` (Regel 10).
+## für Strahlen und Wand des Warlock und den Laser des Magiers im Dungeon: Die lokale x-Achse ist die
+## Dicke, die lokale y-Achse die Länge. Nur Daten, nach `create` nie verändert; Treffer entscheidet
+## `ObbCollision` (Regel 10).
 
 ## Mittelpunkt in Arena-Einheiten.
 var center: Vector2

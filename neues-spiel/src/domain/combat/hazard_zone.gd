@@ -1,7 +1,7 @@
 class_name HazardZone
 extends RefCounted
 ## Eine angekündigte Gefahrenzone am Boden (`HazardZone` in bossPhase.types.ts, `tickHazardZones`
-## und `isPointInZone` in bossPhase.utils.ts in TheIdle, z. B. die Feuersäulen des Warlock): erst
+## und `isPointInZone` in bossPhase.utils.ts in TheIdle, z. B. die Meteore des Dungeons): erst
 ## ein kurzes Warnfenster ohne Schaden, dann Schaden, solange sie aktiv ist, dann ist sie weg.
 ## Allgemein genug für die Bodengefahren späterer Bosse und für die Meteore des Dungeons
 ## (`MeteorStrike` und `tickMeteorStrikes` in meteorStrike.ts: dieselbe Zustandsmaschine, siehe
