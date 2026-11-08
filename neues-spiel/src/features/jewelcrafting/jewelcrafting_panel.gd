@@ -130,6 +130,20 @@ func refresh() -> void:
 			owned_quantities.get(selected_recipe.output_item_id, 0),
 			GameState.check_jewelcrafting_recipe(selected_recipe.id)
 		)
+		_detail.show_quality_line(_build_quality_line(selected_recipe, progress.level))
+
+
+## Die Kurzzeile mit den Qualitäts-Chancen; leer bei einem Rezept ohne Qualitätswurf (Rahmen).
+func _build_quality_line(recipe: JewelcraftingRecipeDef, skill_level: int) -> String:
+	var game_content := GameState.game_content
+	if not QualityRoll.is_quality_recipe(recipe, game_content):
+		return ""
+	return QualityRecipeLine.build(
+		game_content.quality_config,
+		skill_level,
+		recipe.required_level,
+		GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+	)
 
 
 ## Die Überschrift der Gruppe des Rezepts: Schmuck, wenn das Ergebnis kein Rahmen ist, sonst die

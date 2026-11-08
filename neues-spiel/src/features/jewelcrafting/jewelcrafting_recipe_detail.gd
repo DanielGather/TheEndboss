@@ -32,6 +32,7 @@ var _recipe_id: String = ""
 @onready var _materials: RecipeMaterials = %Materials
 @onready var _reward_label: Label = %RewardLabel
 @onready var _craft_button: Button = %CraftButton
+@onready var _quality_line_label: Label = %QualityLineLabel
 @onready var _blocked_label: Label = %BlockedLabel
 @onready var _feedback_label: Label = %FeedbackLabel
 
@@ -80,6 +81,12 @@ func show_recipe(
 	_craft_button.disabled = not blocker.is_ok
 	_blocked_label.visible = not blocker.is_ok
 	_blocked_label.text = blocker.message
+
+
+## Die Kurzzeile mit den Chancen unter dem Knopf; leer = ausgeblendet (Rezept ohne Qualität).
+func show_quality_line(line_text: String) -> void:
+	_quality_line_label.text = line_text
+	_quality_line_label.visible = not line_text.is_empty()
 
 
 ## Ein Rahmen zeigt Formvorschau und Boni, Schmuck (kein Rahmen) zeigt stattdessen seine Werte.
