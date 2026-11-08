@@ -21,6 +21,10 @@ enum State {
 
 ## Der Zustand, der gerade gilt.
 var state: State = State.WALK
+## Hält der Zauber an, statt nach seiner Dauer zum Laufen zurückzukehren (das Strahlenkreuz: Der
+## Boss steht mit leuchtender Kugel, solange die Strahlen laufen)? Die Szene hält dann das
+## Freisetzungsbild.
+var is_cast_held: bool = false
 ## Schaut der Boss nach rechts? Das Bild ist für rechts gezeichnet, links wird gespiegelt.
 var facing_right: bool = true
 
@@ -79,7 +83,7 @@ func advance(delta_ms: float, cast_duration_ms: float, hurt_duration_ms: float) 
 	_state_elapsed_ms += delta_ms
 	_hurt_cooldown_remaining_ms = maxf(0.0, _hurt_cooldown_remaining_ms - delta_ms)
 
-	if state == State.CAST and _state_elapsed_ms >= cast_duration_ms:
+	if state == State.CAST and _state_elapsed_ms >= cast_duration_ms and not is_cast_held:
 		state = State.WALK
 	elif state == State.HURT and _state_elapsed_ms >= hurt_duration_ms:
 		state = State.WALK

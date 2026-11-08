@@ -37,6 +37,10 @@ extends Resource
 ## Die Feuerwand.
 @export var sweep_wall: WarlockSweepWallConfig
 
+@export_group("Strahlenkreuz")
+## Das Strahlenkreuz.
+@export var rotating_beams: WarlockRotatingBeamsConfig
+
 @export_group("Phase 1: Geschoss")
 ## Das Geschoss.
 @export var bolt: WarlockBoltConfig
@@ -112,6 +116,10 @@ func _find_part_problems() -> Array[String]:
 		problems.append("sweep_wall fehlt.")
 	else:
 		problems.append_array(_with_prefix("sweep_wall", sweep_wall.validate()))
+	if rotating_beams == null:
+		problems.append("rotating_beams fehlt.")
+	else:
+		problems.append_array(_with_prefix("rotating_beams", rotating_beams.validate()))
 	if bolt == null:
 		problems.append("bolt fehlt.")
 	else:

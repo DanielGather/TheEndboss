@@ -563,11 +563,12 @@ func _update_ability_bar() -> void:
 	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
 
 
-## Das Ziel des Feuerballs: der Kreis des Boss (ein besiegter Boss ist kein Ziel mehr), ohne Boss
+## Das Ziel des Feuerballs: der Kreis des Boss (ein besiegter oder ausgeblendeter Boss ist kein
+## Ziel), ohne Boss
 ## das Übungsziel, sonst nichts.
 func _get_target_hitbox() -> CircleHitbox:
 	if _boss != null:
-		return null if _boss.is_defeated() else _boss.get_hitbox()
+		return null if _boss.is_defeated() or not _boss.is_targetable() else _boss.get_hitbox()
 	if _practice_target == null:
 		return null
 	return _practice_target.get_hitbox()
@@ -727,7 +728,7 @@ func _advance_boss(delta_ms: float) -> void:
 ## `contact_damage` und ist `contact_invulnerability_s` lang unverwundbar. Ein besiegter Boss tut
 ## nichts.
 func _apply_contact_damage() -> void:
-	if _boss.is_defeated():
+	if _boss.is_defeated() or not _boss.is_targetable():
 		return
 	var is_hit := ContactDamage.is_hit(
 		_boss.get_hitbox(), _player.get_hitbox(), _vitals.is_invulnerable()

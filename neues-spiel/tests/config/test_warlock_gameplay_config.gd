@@ -11,6 +11,7 @@ const CONFIG_DIRECTORY: String = "res://src/config"
 const GAMEPLAY_CONFIG_PATH: String = "res://src/config/warlock_gameplay_config.tres"
 const ORB_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_arcane_orb.tres"
 const WALL_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_sweep_wall.tres"
+const BEAMS_CONFIG_PATH: String = "res://src/config/warlock_attacks/warlock_rotating_beams.tres"
 
 
 func _problems_of(config: WarlockGameplayConfig) -> String:
@@ -28,6 +29,10 @@ func _build_valid_config() -> WarlockGameplayConfig:
 	)
 	config.sweep_wall = (
 		(load(WALL_CONFIG_PATH) as WarlockSweepWallConfig).duplicate() as WarlockSweepWallConfig
+	)
+	config.rotating_beams = (
+		(load(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig).duplicate()
+		as WarlockRotatingBeamsConfig
 	)
 	config.bolt = WarlockBoltConfig.new()
 	config.wave = WarlockWaveConfig.new()
@@ -65,6 +70,7 @@ func test_the_real_config_has_all_five_mechanics() -> void:
 	assert_not_null(config.phases)
 	assert_not_null(config.arcane_orb)
 	assert_not_null(config.sweep_wall)
+	assert_not_null(config.rotating_beams)
 	assert_not_null(config.bolt)
 	assert_not_null(config.wave)
 	assert_not_null(config.pillars)
@@ -134,7 +140,14 @@ func test_a_miss_heal_outside_zero_to_one_hundred_percent_is_rejected() -> void:
 
 func test_a_missing_part_is_reported_by_name() -> void:
 	for part_name: String in [
-		"movement", "phases", "arcane_orb", "sweep_wall", "bolt", "wave", "pillars"
+		"movement",
+		"phases",
+		"arcane_orb",
+		"sweep_wall",
+		"rotating_beams",
+		"bolt",
+		"wave",
+		"pillars"
 	]:
 		var config := _build_valid_config()
 		config.set(part_name, null)
@@ -148,6 +161,7 @@ func test_a_problem_of_a_part_is_reported_with_the_name_of_the_part() -> void:
 	config.phases.enrage_cooldown_multiplier = 0.0
 	config.arcane_orb.damage = -1.0
 	config.sweep_wall.damage = -1.0
+	config.rotating_beams.damage_per_hit = -1.0
 	config.bolt.damage = -1.0
 	config.wave.interval_s = 0.0
 	config.pillars.zone_count = 0
@@ -158,6 +172,7 @@ func test_a_problem_of_a_part_is_reported_with_the_name_of_the_part() -> void:
 	assert_string_contains(problems, "phases: enrage_cooldown_multiplier")
 	assert_string_contains(problems, "arcane_orb: damage")
 	assert_string_contains(problems, "sweep_wall: damage")
+	assert_string_contains(problems, "rotating_beams: damage_per_hit")
 	assert_string_contains(problems, "bolt: damage")
 	assert_string_contains(problems, "wave: interval_s")
 	assert_string_contains(problems, "pillars: zone_count")

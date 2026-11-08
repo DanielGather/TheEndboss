@@ -22,6 +22,7 @@ var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _orbs: ArcaneOrbAbility
 var _wall: SweepWallAbility
+var _beams: RotatingBeamsAbility
 var _bolts: WarlockBoltAbility
 var _waves: WarlockWaveAbility
 var _pillars: WarlockPillarAbility
@@ -43,6 +44,7 @@ static func create(
 	boss._mover = BossMoverState.create_at(start_position)
 	boss._orbs = ArcaneOrbAbility.create(gameplay.arcane_orb)
 	boss._wall = SweepWallAbility.create(gameplay.sweep_wall)
+	boss._beams = RotatingBeamsAbility.create(gameplay.rotating_beams)
 	boss._bolts = WarlockBoltAbility.create(gameplay.bolt, rng)
 	boss._waves = WarlockWaveAbility.create(gameplay.wave, visual)
 	boss._pillars = WarlockPillarAbility.create(gameplay.pillars, visual)
@@ -91,7 +93,7 @@ func get_hitbox() -> CircleHitbox:
 ## Treffer-Reaktion, außer er zaubert gerade oder die letzte war vor weniger als
 ## `hurt_cooldown_ms`).
 func take_damage(amount: float) -> void:
-	_hp = maxf(0.0, _hp - amount)
+	_hp = maxf(0.0, _hp - amount * _beams.get_damage_taken_multiplier())
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
@@ -122,6 +124,19 @@ func get_orb_ability() -> ArcaneOrbAbility:
 ## allein `advance`).
 func get_sweep_wall_ability() -> SweepWallAbility:
 	return _wall
+
+
+## Das Strahlenkreuz als Fähigkeit: Zustand, Winkel und Rechtecke der Strahlen und die Sichtbarkeit
+## des Boss (nur lesen; den Takt führt allein `advance`).
+func get_rotating_beams_ability() -> RotatingBeamsAbility:
+	return _beams
+
+
+## Kann der Boss getroffen werden? Nicht, solange er für das Strahlenkreuz ausblendet oder der
+## Bodenkreis in der Mitte allein glüht: Feuerbälle fliegen dann durch (und zählen als Fehlschuss),
+## und es gibt keinen Kontaktschaden.
+func is_targetable() -> bool:
+	return _beams.is_boss_targetable()
 
 
 ## Das Geschoss als Fähigkeit: Die Szene liest daraus die Geschosse in der Luft und die Zeit bis zum
@@ -198,8 +213,9 @@ func _advance_abilities(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	var interval_divisor := _get_ability_interval_divisor()
-	# Während der Feuerwand startet keine andere Fähigkeit (die Kugeln in der Luft fliegen weiter);
-	# die Wand wartet, bis ein Zauber der Kugel fertig ist.
+	# Während der Feuerwand und des Strahlenkreuzes startet keine andere Fähigkeit (die Kugeln in der
+	# Luft fliegen weiter), die beiden laufen nie zugleich, und beide warten, bis ein Zauber der Kugel
+	# fertig ist.
 	var damage_to_player := _collect(
 		_wall.advance(
 			delta_ms,
@@ -207,11 +223,27 @@ func _advance_abilities(
 			arena_size,
 			_get_cooldown_multiplier(),
 			_get_telegraph_multiplier(),
-			not _orbs.is_casting(),
+			not _orbs.is_casting() and not _beams.is_active(),
 			_gameplay.sweep_wall.is_available_in(_phase, is_enraged()),
 			rng
 		)
 	)
+	damage_to_player += _collect(
+		_beams.advance(
+			delta_ms,
+			_mover.position,
+			player,
+			arena_size,
+			_get_cooldown_multiplier(),
+			_get_telegraph_multiplier(),
+			not _orbs.is_casting() and not _wall.is_active(),
+			_gameplay.rotating_beams.is_available_in(_phase, is_enraged()),
+			rng
+		)
+	)
+	if _beams.consume_arrival():
+		_mover = BossMoverState.create_at(arena_size / 2.0)
+	_animation.is_cast_held = _beams.is_holding_the_cast()
 	damage_to_player += _collect(
 		_orbs.advance(
 			delta_ms,
@@ -220,7 +252,7 @@ func _advance_abilities(
 			arena_size,
 			_get_cooldown_multiplier(),
 			_get_cast_release_delay_ms(),
-			not _wall.is_active(),
+			not _wall.is_active() and not _beams.is_active(),
 			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
 		)
 	)
@@ -293,6 +325,10 @@ func _get_ability_interval_divisor() -> float:
 func _move(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> void:
+	# Während des Strahlenkreuzes bewegt sich der Boss nicht.
+	if _beams.is_active():
+		_mover = BossMoverState.create_at(_mover.position)
+		return
 	var should_telegraph := (
 		_bolts.get_ms_until_next_bolt() <= _gameplay.telegraph_duration_s * 1000.0
 	)

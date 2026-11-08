@@ -94,6 +94,17 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 		as WarlockSweepWallConfig
 	)
 	config.sweep_wall.enabled = false
+	config.rotating_beams = (
+		(
+			(
+				load("res://src/config/warlock_attacks/warlock_rotating_beams.tres")
+				as WarlockRotatingBeamsConfig
+			)
+			. duplicate()
+		)
+		as WarlockRotatingBeamsConfig
+	)
+	config.rotating_beams.enabled = false
 	config.bolt = WarlockBoltConfig.new()
 	config.wave = WarlockWaveConfig.new()
 	config.pillars = WarlockPillarsConfig.new()

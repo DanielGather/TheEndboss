@@ -143,6 +143,10 @@ func is_defeated() -> bool:
 	return _state != null and _state.is_defeated()
 
 
+func is_targetable() -> bool:
+	return _state != null and _state.is_targetable()
+
+
 func get_hp_fraction() -> float:
 	return _state.get_hp_fraction()
 

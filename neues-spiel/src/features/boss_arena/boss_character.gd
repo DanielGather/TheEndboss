@@ -36,6 +36,13 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @abstract func is_defeated() -> bool
 
+
+## Kann der Boss gerade getroffen werden? Ein Boss, der ausgeblendet ist (das Strahlenkreuz des
+## Warlock), ist kein Ziel des Feuerballs und macht keinen Kontaktschaden.
+func is_targetable() -> bool:
+	return true
+
+
 ## Das Leben als Bruchteil des vollen Lebens (0 bis 1).
 @abstract func get_hp_fraction() -> float
 
