@@ -139,3 +139,21 @@ func test_a_double_skill_in_the_quality_list_is_rejected() -> void:
 	config.quality_enabled_skills = [Skills.SkillType.JEWELCRAFTING, Skills.SkillType.JEWELCRAFTING]
 
 	assert_string_contains(" ".join(config.validate()), "quality_enabled_skills")
+
+
+func test_the_boss_bar_texts_need_their_placeholders() -> void:
+	var config := _valid_config()
+	config.bar_charges_format = "{name} ohne Ladungen"
+	config.bar_used_format = "verbraucht"
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "bar_charges_format")
+	assert_string_contains(problems, "bar_used_format")
+
+
+func test_the_used_alpha_must_be_between_0_and_1() -> void:
+	var config := _valid_config()
+	config.bar_used_alpha = 1.5
+
+	assert_string_contains(" ".join(config.validate()), "bar_used_alpha")

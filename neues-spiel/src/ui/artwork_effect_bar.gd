@@ -18,6 +18,8 @@ func show_effects(effect_set: ArtworkEffectSet) -> void:
 	for effect in effect_set.get_effects():
 		var chip := PanelContainer.new()
 		chip.tooltip_text = effect.describe()
+		chip.set_meta(&"effect_id", effect.id)
+		chip.set_meta(&"display_name", effect.display_name)
 		var name_label := Label.new()
 		name_label.text = effect.display_name
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -25,6 +27,30 @@ func show_effects(effect_set: ArtworkEffectSet) -> void:
 		add_child(chip)
 		_chips.append(chip)
 	visible = not _chips.is_empty()
+
+
+## Zeigt den Stand der Schutz-Effekte (PRD Crafting-Qualität 7.4): beim Funkenschild die übrigen
+## Ladungen, bei der Phönixfeder, ob sie verbraucht ist (abgeblendet). Texte und Abblendung aus der
+## `QualityConfig`. Die Arena ruft es, wenn sich der Stand ändert.
+func show_defense(defense: ArtworkDefense, config: QualityConfig) -> void:
+	for chip in _chips:
+		var label := chip.get_child(0) as Label
+		var effect_name: String = chip.get_meta(&"display_name")
+		match chip.get_meta(&"effect_id"):
+			"spark_shield":
+				var placeholders := {
+					"name": effect_name,
+					"charges": defense.get_charges(),
+					"max": defense.get_max_charges(),
+				}
+				label.text = config.bar_charges_format.format(placeholders)
+				chip.modulate.a = 1.0 if defense.get_charges() > 0 else config.bar_used_alpha
+			"phoenix_feather":
+				var is_used := defense.is_feather_used()
+				label.text = (
+					config.bar_used_format.format({"name": effect_name}) if is_used else effect_name
+				)
+				chip.modulate.a = config.bar_used_alpha if is_used else 1.0
 
 
 ## Die Namen der Chips von oben nach unten (zum Prüfen).
@@ -38,6 +64,6 @@ func get_chip_names() -> Array[String]:
 ## Der Tooltip des Chips mit diesem Namen (zum Prüfen); leer, wenn es keinen gibt.
 func get_chip_tooltip(effect_name: String) -> String:
 	for chip in _chips:
-		if (chip.get_child(0) as Label).text == effect_name:
+		if chip.get_meta(&"display_name") == effect_name:
 			return chip.tooltip_text
 	return ""

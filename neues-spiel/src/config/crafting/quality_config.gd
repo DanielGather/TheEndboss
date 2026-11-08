@@ -102,6 +102,15 @@ extends Resource
 	+ "Wirkt nur im aktiven Inventar, in Dungeon und Boss-Kampf."
 )
 
+@export_group("Effekt-Leiste im Boss-Kampf")
+## Beschriftung des Funkenschilds in der Leiste. Platzhalter: {name}, {charges} (übrige Ladungen)
+## und {max} (Ladungen zu Beginn).
+@export var bar_charges_format: String = "{name} {charges}/{max}"
+## Beschriftung der verbrauchten Phönixfeder in der Leiste. Platzhalter: {name}.
+@export var bar_used_format: String = "{name} (verbraucht)"
+## Wie sichtbar ein verbrauchter Effekt ist (0 = unsichtbar, 1 = voll).
+@export var bar_used_alpha: float = 0.5
+
 
 ## Die Definition dieser Stufe, oder null, wenn es keine gibt.
 func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
@@ -172,6 +181,7 @@ func _find_display_problems() -> Array[String]:
 	)
 	problems.append_array(_find_info_problems())
 	problems.append_array(_find_craft_moment_problems())
+	problems.append_array(_find_bar_problems())
 	for line_tier in recipe_line_tiers:
 		if get_tier_def(line_tier) == null:
 			problems.append("recipe_line_tiers: Stufe %d ist nicht definiert." % line_tier)
@@ -181,6 +191,24 @@ func _find_display_problems() -> Array[String]:
 		)
 	problems.append_array(
 		ConfigChecks.find_range_problems("artwork_glow_alpha", artwork_glow_alpha, 0.0, 1.0)
+	)
+	return problems
+
+
+func _find_bar_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"bar_charges_format", bar_charges_format, PackedStringArray(["name", "charges", "max"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"bar_used_format", bar_used_format, PackedStringArray(["name"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("bar_used_alpha", bar_used_alpha, 0.0, 1.0)
 	)
 	return problems
 
