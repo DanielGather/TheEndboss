@@ -18,6 +18,7 @@ const POINTS_PER_CIRCLE: int = 48
 
 var _visual: WarlockVisualConfig = null
 var _bolt_hit_radius: float = 0.0
+var _orb_hit_radius: float = 0.0
 var _boss: WarlockBossState = null
 var _player: CircleHitbox = null
 
@@ -48,11 +49,14 @@ static func get_ellipse_points(ellipse: EllipseShape, point_count: int) -> Packe
 	return points
 
 
-## Gibt dem Overlay die Config und den Trefferradius des Geschosses. Wird vor dem Einhängen oder
-## danach gerufen; gezeichnet wird erst, wenn `show_shapes` einen Boss nennt.
-func setup(visual: WarlockVisualConfig, bolt_hit_radius: float) -> void:
+## Gibt dem Overlay die Config und die Trefferradien von Geschoss und Arkankugel. Wird vor dem
+## Einhängen oder danach gerufen; gezeichnet wird erst, wenn `show_shapes` einen Boss nennt.
+func setup(
+	visual: WarlockVisualConfig, bolt_hit_radius: float, orb_hit_radius: float = 0.0
+) -> void:
 	_visual = visual
 	_bolt_hit_radius = bolt_hit_radius
+	_orb_hit_radius = orb_hit_radius
 	queue_redraw()
 
 
@@ -81,6 +85,10 @@ func build_outlines() -> Array[DebugOutline]:
 		_circle_outline(boss_hitbox.center, boss_hitbox.radius, _visual.debug_boss_color)
 	)
 	outlines.append(_circle_outline(_player.center, _player.radius, _visual.debug_player_color))
+	for orb in _boss.get_orb_ability().get_orbs():
+		outlines.append(
+			_circle_outline(orb.position, _orb_hit_radius, _visual.debug_projectile_color)
+		)
 	for bolt in _boss.get_bolt_ability().get_bolts():
 		outlines.append(
 			_circle_outline(bolt.position, _bolt_hit_radius, _visual.debug_projectile_color)

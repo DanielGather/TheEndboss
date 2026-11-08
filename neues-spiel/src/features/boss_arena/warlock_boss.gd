@@ -24,6 +24,10 @@ signal enraged(shake_px: float, shake_ms: float)
 @export var visual_config: WarlockVisualConfig
 ## Die Szene des Körpers (`WarlockBody`).
 @export var body_scene: PackedScene
+## Die Szene einer Arkankugel (`ArcaneOrbView`).
+@export var orb_view_scene: PackedScene
+## Die Szene eines kurzen Effekts der Arkankugel (`ArcaneOrbEffect`): Einschlag und Blitz.
+@export var orb_effect_scene: PackedScene
 ## Die Szene eines Geschosses (`WarlockBoltView`).
 @export var bolt_view_scene: PackedScene
 ## Die Szene einer Welle (`WarlockWaveView`).
@@ -34,6 +38,9 @@ signal enraged(shake_px: float, shake_ms: float)
 var _state: WarlockBossState = null
 var _body: WarlockBody = null
 var _effect_frames: SpriteFrames = null
+var _orb_art: ArcaneOrbArt = null
+var _orb_views: Dictionary[int, ArcaneOrbView] = {}
+var _orb_pool: Array[ArcaneOrbView] = []
 var _bolt_views: Dictionary[int, Node2D] = {}
 var _wave_views: Dictionary[int, Node2D] = {}
 var _zone_views: Dictionary[int, Node2D] = {}
@@ -46,6 +53,8 @@ var _last_player: CircleHitbox = null
 @onready var _pillars: Node2D = %Pillars
 @onready var _waves: Node2D = %Waves
 @onready var _bolts: Node2D = %Bolts
+@onready var _orbs: Node2D = %Orbs
+@onready var _orb_effects: Node2D = %OrbEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _debug_overlay: WarlockDebugOverlay = %DebugOverlay
 
@@ -56,13 +65,16 @@ func _ready() -> void:
 	_effect_frames = SpriteFramesBuilder.build(
 		visual_config.get_effect_clips(), visual_config.frame_size
 	)
+	_orb_art = ArcaneOrbArt.build(gameplay_config.arcane_orb)
 	# Der Körper bekommt die Config des Boss, bevor er bereit ist; er liegt über den Säulen.
 	_body = body_scene.instantiate() as WarlockBody
 	_body.config = visual_config
 	add_child(_body)
 	move_child(_body, _pillars.get_index() + 1)
 	_health_bar.setup(visual_config.health_bar)
-	_debug_overlay.setup(visual_config, gameplay_config.bolt.hit_radius)
+	_debug_overlay.setup(
+		visual_config, gameplay_config.bolt.hit_radius, gameplay_config.arcane_orb.hitbox_radius_px
+	)
 
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben in Phase 1 auf dieser Position (Mitte des
@@ -88,6 +100,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	if _state.is_enraged() and not _has_announced_enrage:
 		_announce_enrage()
 	_sync_body_and_bar()
+	_sync_orb_views()
 	_sync_bolt_views()
 	_sync_wave_views()
 	_sync_pillar_views()
@@ -171,6 +184,48 @@ func _sync_body_and_bar() -> void:
 	)
 	_health_bar.position = _state.get_position()
 	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
+
+
+## Die Kugeln der Domain als Ansichten aus dem Pool, dazu Blitz beim Abschuss und Einschlag.
+func _sync_orb_views() -> void:
+	var orb_ability := _state.get_orb_ability()
+	var alive_ids: Dictionary[int, bool] = {}
+	for orb in orb_ability.get_orbs():
+		alive_ids[orb.id] = true
+		var view: ArcaneOrbView = _orb_views.get(orb.id)
+		if view == null:
+			view = _acquire_orb_view()
+			_orb_views[orb.id] = view
+		view.show_orb(orb)
+	for orb_id: int in _orb_views.keys():
+		if alive_ids.has(orb_id):
+			continue
+		var released_view := _orb_views[orb_id]
+		released_view.release()
+		_orb_pool.append(released_view)
+		_orb_views.erase(orb_id)
+
+	for origin in orb_ability.consume_shot_origins():
+		_play_orb_effect(origin).play_muzzle_flash(gameplay_config.arcane_orb, _orb_art)
+	for hit_position in orb_ability.consume_hit_positions():
+		_play_orb_effect(hit_position).play_impact(gameplay_config.arcane_orb, _orb_art)
+
+
+## Eine freie Ansicht aus dem Pool, sonst eine neue.
+func _acquire_orb_view() -> ArcaneOrbView:
+	if not _orb_pool.is_empty():
+		return _orb_pool.pop_back()
+	var view := orb_view_scene.instantiate() as ArcaneOrbView
+	view.setup(gameplay_config.arcane_orb, _orb_art)
+	_orbs.add_child(view)
+	return view
+
+
+func _play_orb_effect(effect_position: Vector2) -> ArcaneOrbEffect:
+	var effect := orb_effect_scene.instantiate() as ArcaneOrbEffect
+	effect.position = effect_position
+	_orb_effects.add_child(effect)
+	return effect
 
 
 func _sync_bolt_views() -> void:
@@ -271,11 +326,19 @@ func _announce_enrage() -> void:
 func _announce_defeat() -> void:
 	_has_announced_defeat = true
 	_body.play_death()
+	_release_all_orb_views()
 	_free_all_views(_bolt_views)
 	_free_all_views(_wave_views)
 	_free_all_views(_zone_views)
 	_free_all_views(_fade_out_views)
 	defeated.emit()
+
+
+func _release_all_orb_views() -> void:
+	for orb_id: int in _orb_views.keys():
+		_orb_views[orb_id].release()
+		_orb_pool.append(_orb_views[orb_id])
+	_orb_views.clear()
 
 
 func _free_all_views(views: Dictionary[int, Node2D]) -> void:
