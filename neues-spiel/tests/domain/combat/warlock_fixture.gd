@@ -73,7 +73,7 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	config.sweep_wall.damage = 40.0
 	config.sweep_wall.cooldown_s = 8.0
 	config.sweep_wall.second_wall_delay_s = 2.0
-	config.sweep_wall.enrage_second_wall = false
+	config.sweep_wall.second_wall_in_phase_two = false
 	config.rotating_beams = _copy_of(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig
 	config.rotating_beams.enabled = false
 	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel.

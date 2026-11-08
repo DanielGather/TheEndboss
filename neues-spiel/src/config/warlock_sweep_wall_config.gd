@@ -21,8 +21,9 @@ extends Resource
 ## Kommt die erste Wand sofort, sobald die Phase sie freigibt (Phase 2)? Aus: erst nach einer vollen
 ## Abklingzeit.
 @export var starts_ready: bool = true
-## Kommt die Wand in der Wut zweimal hintereinander, die zweite von der Gegenseite?
-@export var enrage_second_wall: bool = true
+## Kommt die Wand in Phase 2 zweimal hintereinander, die zweite von der Gegenseite? In der Wut
+## kommt sie nur einmal (sie darf sich dann mit dem Strahlenkreuz überschneiden).
+@export var second_wall_in_phase_two: bool = true
 ## Wie viele Sekunden nach dem Beginn der ersten Wand die zweite beginnt (die Vorwarnung der
 ## Gegenseite). Beide können zugleich unterwegs sein.
 @export var second_wall_delay_s: float = 2.0

@@ -259,7 +259,11 @@ func _advance_walls(
 	)
 	if first_tick.did_cast:
 		_last_big_was_wall = true
-	if first_tick.did_cast and is_enraged() and wall_config.enrage_second_wall:
+	if (
+		first_tick.did_cast
+		and _phase == BossPhase.Phase.TWO
+		and wall_config.second_wall_in_phase_two
+	):
 		# Der Schritt des Zaubers zählt nicht mit: Die zweite Wand beginnt genau nach der Verzögerung.
 		_second_wall_countdown_ms = wall_config.second_wall_delay_s * 1000.0 + delta_ms
 	var damage := _collect(first_tick)

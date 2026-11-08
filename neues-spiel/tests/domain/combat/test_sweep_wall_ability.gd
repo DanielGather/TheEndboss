@@ -17,7 +17,7 @@ func before_each() -> void:
 	_config = WarlockSweepWallConfig.new()
 	_config.cooldown_s = 1.0
 	_config.starts_ready = false
-	_config.enrage_second_wall = false
+	_config.second_wall_in_phase_two = false
 
 
 ## Ein Generator, dessen Wurf diese Seite ergibt (gleicher Seed wie der Wurf der Fähigkeit).

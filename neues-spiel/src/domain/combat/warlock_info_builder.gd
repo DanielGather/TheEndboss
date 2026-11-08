@@ -95,7 +95,7 @@ static func _build_wall(config: WarlockSweepWallConfig, texts: WarlockInfoUiConf
 		InfoLine.create(texts.wall_damage_format.format({"damage": _number(config.damage)}))
 	)
 	section.add(InfoLine.create(texts.wall_dodge_text))
-	if config.enrage_second_wall:
+	if config.second_wall_in_phase_two:
 		section.add(
 			InfoLine.create(
 				texts.wall_second_format.format({"delay": _number(config.second_wall_delay_s)}),

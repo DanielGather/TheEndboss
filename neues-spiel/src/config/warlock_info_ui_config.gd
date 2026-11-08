@@ -61,9 +61,9 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 )
 ## Nur mit sofortiger erster Wand.
 @export var wall_first_text: String = "Die erste Wand kommt sofort, wenn Phase 2 beginnt."
-## Nur mit zweiter Wand in der Wut; Platzhalter `{delay}` (Sekunden).
+## Nur mit zweiter Wand in Phase 2; Platzhalter `{delay}` (Sekunden).
 @export_multiline var wall_second_format: String = (
-	"In der Wut kommt die Wand zweimal: Die zweite startet {delay} s nach der ersten von der "
+	"In Phase 2 kommt die Wand zweimal: Die zweite startet {delay} s nach der ersten von der "
 	+ "Gegenseite, beide sind dann zugleich unterwegs."
 )
 ## Abklingzeit; Platzhalter `{cooldown}` (Sekunden).

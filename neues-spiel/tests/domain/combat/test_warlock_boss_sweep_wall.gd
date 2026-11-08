@@ -165,11 +165,11 @@ func test_the_first_wall_comes_at_once_when_phase_two_begins() -> void:
 	assert_eq(boss.get_attacks().wall.get_state(), SweepWallAbility.State.TELEGRAPH)
 
 
-func test_in_the_enrage_a_second_wall_starts_two_seconds_later_from_the_other_side() -> void:
+func test_in_phase_two_a_second_wall_starts_two_seconds_later_from_the_other_side() -> void:
 	var gameplay := _gameplay()
-	gameplay.sweep_wall.enrage_second_wall = true
+	gameplay.sweep_wall.second_wall_in_phase_two = true
 	gameplay.sweep_wall.second_wall_delay_s = 2.0
-	var boss := _boss(75.0, gameplay)
+	var boss := _boss(40.0, gameplay)
 	var first_start := -1
 	var second_start := -1
 	var both_active := false
@@ -189,12 +189,12 @@ func test_in_the_enrage_a_second_wall_starts_two_seconds_later_from_the_other_si
 	assert_ne(boss.get_attacks().wall.get_origin(), boss.get_attacks().wall_second.get_origin())
 
 
-func test_outside_the_enrage_the_wall_comes_once_per_cast() -> void:
+func test_in_the_enrage_the_wall_comes_once_per_cast() -> void:
 	var gameplay := _gameplay()
-	gameplay.sweep_wall.enrage_second_wall = true
+	gameplay.sweep_wall.second_wall_in_phase_two = true
 	gameplay.sweep_wall.cooldown_s = 100.0
 	gameplay.sweep_wall.starts_ready = true
-	var boss := _boss(40.0, gameplay)
+	var boss := _boss(75.0, gameplay)
 	var telegraphs := 0
 	var was_telegraphing := false
 	for step in 150:
