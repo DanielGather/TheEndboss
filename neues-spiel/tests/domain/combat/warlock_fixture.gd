@@ -67,11 +67,15 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	config.arcane_orb.enabled = false
 	config.sweep_wall = _copy_of(WALL_CONFIG_PATH) as WarlockSweepWallConfig
 	config.sweep_wall.enabled = false
+	# Feste Zeitachse der Tests: erste Wand nach der Abklingzeit, keine zweite Wand in der Wut.
+	config.sweep_wall.starts_ready = false
+	config.sweep_wall.enrage_second_wall = false
 	config.rotating_beams = _copy_of(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig
 	config.rotating_beams.enabled = false
 	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel.
 	config.rotating_beams.active_sec = 6.0
 	config.rotating_beams.change_direction = false
+	config.rotating_beams.enrage_immune = false
 	return config
 
 

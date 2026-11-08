@@ -95,6 +95,15 @@ static func _build_wall(config: WarlockSweepWallConfig, texts: WarlockInfoUiConf
 		InfoLine.create(texts.wall_damage_format.format({"damage": _number(config.damage)}))
 	)
 	section.add(InfoLine.create(texts.wall_dodge_text))
+	if config.enrage_second_wall:
+		section.add(
+			InfoLine.create(
+				texts.wall_second_format.format({"gap": _number(config.second_wall_gap_s)}),
+				InfoLine.Tone.WORSE
+			)
+		)
+	if config.starts_ready:
+		section.add(InfoLine.create(texts.wall_first_text))
 	section.add(
 		InfoLine.create(texts.wall_cooldown_format.format({"cooldown": _number(config.cooldown_s)}))
 	)
@@ -190,6 +199,8 @@ static func _build_beams(
 			)
 		)
 	section.add(InfoLine.create(texts.beams_chance_text, InfoLine.Tone.BETTER))
+	if config.enrage_immune:
+		section.add(InfoLine.create(texts.beams_immune_text, InfoLine.Tone.WORSE))
 	if not is_equal_approx(config.boss_damage_taken_multiplier, 1.0):
 		section.add(
 			InfoLine.create(

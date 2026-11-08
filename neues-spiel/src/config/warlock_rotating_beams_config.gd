@@ -27,7 +27,10 @@ extends Resource
 ## Wie lange die Strahlen verblassen (Sekunden). Auch das ohne Schaden.
 @export var fade_out_sec: float = 0.3
 ## Abklingzeit in Sekunden. Die Wut verkürzt sie (`enrage_cooldown_multiplier`).
-@export var cooldown_s: float = 20.0
+@export var cooldown_s: float = 16.0
+## Ist der Warlock in der Wut unverwundbar, solange das Strahlenkreuz läuft (vom Ausblenden bis zum
+## Verblassen)? Feuerbälle treffen ihn dann ohne Wirkung.
+@export var enrage_immune: bool = true
 ## Ab welcher Boss-Phase das Strahlenkreuz verfügbar ist. In der Wut immer verfügbar.
 @export var min_phase: int = 2
 

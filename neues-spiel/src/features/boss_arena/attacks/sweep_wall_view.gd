@@ -72,7 +72,7 @@ func _draw() -> void:
 ## Zeigt den Zustand der Fähigkeit: Vorwarnung am Rand, fahrende Wand oder nichts.
 func show_wall(wall: SweepWallAbility) -> void:
 	match wall.get_state():
-		SweepWallAbility.State.IDLE:
+		SweepWallAbility.State.IDLE, SweepWallAbility.State.GAP:
 			hide_wall()
 		SweepWallAbility.State.TELEGRAPH:
 			_show_telegraph(wall)

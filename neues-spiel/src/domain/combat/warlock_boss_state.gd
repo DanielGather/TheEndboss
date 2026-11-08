@@ -78,6 +78,9 @@ func get_hitbox() -> CircleHitbox:
 ## Treffer-Reaktion, außer er zaubert gerade oder die letzte war vor weniger als
 ## `hurt_cooldown_ms`).
 func take_damage(amount: float) -> void:
+	# In der Wut ist der Warlock unverwundbar, solange das Strahlenkreuz läuft.
+	if is_enraged() and _gameplay.rotating_beams.enrage_immune and _attacks.beams.is_active():
+		return
 	_hp = maxf(0.0, _hp - amount * _attacks.beams.get_damage_taken_multiplier())
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
@@ -186,7 +189,8 @@ func _advance_abilities(
 			_get_telegraph_multiplier(),
 			not _attacks.orbs.is_casting() and not _attacks.beams.is_active(),
 			_gameplay.sweep_wall.is_available_in(_phase, is_enraged()),
-			rng
+			rng,
+			is_enraged() and _gameplay.sweep_wall.enrage_second_wall
 		)
 	)
 	damage_to_player += _collect(

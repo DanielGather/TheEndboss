@@ -12,8 +12,8 @@ extends Resource
 @export var enrage_hp_ratio: float = 0.3
 
 @export_group("Wut: Fähigkeiten")
-## Multipliziert die Abklingzeiten aller Fähigkeiten in der Wut (0.6 = 40 % kürzer).
-@export var enrage_cooldown_multiplier: float = 0.6
+## Multipliziert die Abklingzeiten aller Fähigkeiten in der Wut (0.5 = halb so lang).
+@export var enrage_cooldown_multiplier: float = 0.5
 ## Tempo der Cast-Animation in der Wut (1.3 = 30 % schneller).
 @export var enrage_cast_speed_multiplier: float = 1.3
 ## Multipliziert die Vorwarnzeiten in der Wut (1.0 = unverändert, damit Angriffe lesbar bleiben).

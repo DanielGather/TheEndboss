@@ -15,6 +15,8 @@ var _config: WarlockSweepWallConfig
 func before_each() -> void:
 	_config = WarlockSweepWallConfig.new()
 	_config.cooldown_s = 1.0
+	_config.starts_ready = false
+	_config.enrage_second_wall = false
 
 
 func _rng_for(side: SweepWallAbility.Origin) -> RandomNumberGenerator:

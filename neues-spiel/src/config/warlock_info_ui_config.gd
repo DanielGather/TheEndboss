@@ -59,6 +59,13 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 	"Ausweichen geht nur mit Blink durch die Wand hindurch (Leertaste in Richtung der Wand). Der "
 	+ "Warlock zaubert sie auch, wenn Blink gerade nicht bereit ist: Spar ihn dir dafür auf."
 )
+## Nur mit sofortiger erster Wand.
+@export var wall_first_text: String = "Die erste Wand kommt sofort, wenn Phase 2 beginnt."
+## Nur mit zweiter Wand in der Wut; Platzhalter `{gap}` (Sekunden).
+@export_multiline var wall_second_format: String = (
+	"In der Wut kommt die Wand zweimal hintereinander, die zweite von der Gegenseite, {gap} s "
+	+ "nach dem Ende der ersten: Bis dahin kann Blink wieder bereit sein."
+)
 ## Abklingzeit; Platzhalter `{cooldown}` (Sekunden).
 @export var wall_cooldown_format: String = "Abklingzeit: {cooldown} s."
 
@@ -92,6 +99,9 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 	"Zu einem zufälligen Zeitpunkt zwischen Sekunde {change_min} und {change_max} wechselt die "
 	+ "Drehrichtung einmal."
 )
+## Nur mit Unverwundbarkeit in der Wut.
+@export
+var beams_immune_text: String = "In der Wut ist der Warlock unverwundbar, solange das Kreuz läuft."
 ## Nur bei mehr Schaden am Warlock; Platzhalter `{factor}`.
 @export var beams_boss_multiplier_format: String = "Er nimmt dabei {factor}-fachen Schaden."
 ## Wann der Warlock nicht treffbar ist.
@@ -172,6 +182,8 @@ func _get_texts() -> Dictionary[String, String]:
 		"wall_description_format": wall_description_format,
 		"wall_damage_format": wall_damage_format,
 		"wall_dodge_text": wall_dodge_text,
+		"wall_first_text": wall_first_text,
+		"wall_second_format": wall_second_format,
 		"wall_cooldown_format": wall_cooldown_format,
 		"beams_heading": beams_heading,
 		"beams_description_format": beams_description_format,
@@ -179,6 +191,7 @@ func _get_texts() -> Dictionary[String, String]:
 		"beams_damage_format": beams_damage_format,
 		"beams_chance_text": beams_chance_text,
 		"beams_direction_change_format": beams_direction_change_format,
+		"beams_immune_text": beams_immune_text,
 		"beams_boss_multiplier_format": beams_boss_multiplier_format,
 		"beams_untargetable_text": beams_untargetable_text,
 		"beams_cooldown_format": beams_cooldown_format,

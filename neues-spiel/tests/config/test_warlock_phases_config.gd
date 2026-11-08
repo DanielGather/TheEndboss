@@ -21,7 +21,7 @@ func test_the_real_phases_have_the_values_of_the_prd() -> void:
 	var phases := gameplay.phases
 	assert_eq(phases.phase2_hp_ratio, 0.75)
 	assert_eq(phases.enrage_hp_ratio, 0.3)
-	assert_eq(phases.enrage_cooldown_multiplier, 0.6)
+	assert_eq(phases.enrage_cooldown_multiplier, 0.5)
 	assert_eq(phases.enrage_cast_speed_multiplier, 1.3)
 	assert_eq(phases.enrage_telegraph_multiplier, 1.0)
 	assert_eq(phases.enrage_movement_speed_multiplier, 2.5)

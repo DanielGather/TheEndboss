@@ -201,3 +201,56 @@ func test_the_wall_and_the_beams_never_run_together_and_orbs_wait_for_both() -> 
 
 	assert_true(wall_ran, "die Wand kam vor")
 	assert_true(beams_ran, "das Strahlenkreuz kam vor")
+
+
+# --- Unverwundbar in der Wut ---
+
+
+func _immune_gameplay() -> WarlockGameplayConfig:
+	var gameplay := _gameplay()
+	gameplay.rotating_beams.enrage_immune = true
+	return gameplay
+
+
+func test_in_the_enrage_the_boss_takes_no_damage_while_the_beams_run() -> void:
+	var boss := _boss(75.0, _immune_gameplay())
+	_steps(boss, 40)
+	assert_true(boss.get_attacks().beams.is_active())
+	var hp_before := boss.get_hp()
+
+	boss.take_damage(10.0)
+
+	assert_eq(boss.get_hp(), hp_before)
+
+
+func test_in_the_enrage_the_boss_takes_damage_again_after_the_beams() -> void:
+	var boss := _boss(75.0, _immune_gameplay())
+	_steps(boss, 100)
+	assert_false(boss.get_attacks().beams.is_active())
+	var hp_before := boss.get_hp()
+
+	boss.take_damage(10.0)
+
+	assert_eq(boss.get_hp(), hp_before - 10.0)
+
+
+func test_before_the_enrage_the_boss_takes_damage_while_the_beams_run() -> void:
+	var boss := _boss(40.0, _immune_gameplay())
+	_steps(boss, 40)
+	var hp_before := boss.get_hp()
+
+	boss.take_damage(10.0)
+
+	assert_eq(boss.get_hp(), hp_before - 10.0)
+
+
+func test_the_immunity_can_be_switched_off() -> void:
+	var gameplay := _immune_gameplay()
+	gameplay.rotating_beams.enrage_immune = false
+	var boss := _boss(75.0, gameplay)
+	_steps(boss, 40)
+	var hp_before := boss.get_hp()
+
+	boss.take_damage(10.0)
+
+	assert_eq(boss.get_hp(), hp_before - 10.0)

@@ -146,3 +146,58 @@ func test_the_telegraph_factor_of_the_enrage_shortens_the_warning() -> void:
 	_steps(boss, 1)
 
 	assert_eq(boss.get_attacks().wall.get_state(), SweepWallAbility.State.SWEEPING)
+
+
+# --- Sofortstart und zweite Wand ---
+
+
+func test_the_first_wall_comes_at_once_when_phase_two_begins() -> void:
+	var gameplay := _gameplay()
+	gameplay.sweep_wall.starts_ready = true
+	var boss := WarlockBossFixture.build(gameplay)
+	_steps(boss, 5)
+	assert_eq(boss.get_attacks().wall.get_state(), SweepWallAbility.State.IDLE, "Phase 1")
+
+	boss.take_damage(30.0)
+	_steps(boss, 1)
+
+	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)
+	assert_eq(boss.get_attacks().wall.get_state(), SweepWallAbility.State.TELEGRAPH)
+
+
+func test_in_the_enrage_the_wall_comes_twice_from_opposite_sides() -> void:
+	var gameplay := _gameplay()
+	gameplay.sweep_wall.enrage_second_wall = true
+	var boss := _boss(75.0, gameplay)
+	var origins: Array[int] = []
+	var was_telegraphing := false
+	for step in 150:
+		_steps(boss, 1)
+		var is_telegraphing := (
+			boss.get_attacks().wall.get_state() == SweepWallAbility.State.TELEGRAPH
+		)
+		if is_telegraphing and not was_telegraphing:
+			origins.append(boss.get_attacks().wall.get_origin())
+		was_telegraphing = is_telegraphing
+
+	assert_gte(origins.size(), 2)
+	assert_ne(origins[0], origins[1])
+
+
+func test_outside_the_enrage_the_wall_comes_once_per_cast() -> void:
+	var gameplay := _gameplay()
+	gameplay.sweep_wall.enrage_second_wall = true
+	gameplay.sweep_wall.cooldown_s = 100.0
+	gameplay.sweep_wall.starts_ready = true
+	var boss := _boss(40.0, gameplay)
+	var telegraphs := 0
+	var was_telegraphing := false
+	for step in 150:
+		_steps(boss, 1)
+		var is_telegraphing := (
+			boss.get_attacks().wall.get_state() == SweepWallAbility.State.TELEGRAPH
+		)
+		telegraphs += 1 if is_telegraphing and not was_telegraphing else 0
+		was_telegraphing = is_telegraphing
+
+	assert_eq(telegraphs, 1)

@@ -112,7 +112,7 @@ func test_the_wall_section_names_its_numbers_and_the_blink() -> void:
 	assert_string_contains(text, "40 Schaden, höchstens einmal pro Wand")
 	assert_string_contains(text, "nur mit Blink")
 	assert_string_contains(text, "auch, wenn Blink gerade nicht bereit ist")
-	assert_string_contains(text, "Abklingzeit: 10 s")
+	assert_string_contains(text, "Abklingzeit: 8 s")
 	assert_string_contains(text, "Verfügbar: ab Phase 2, in der Wut immer")
 
 
@@ -129,7 +129,7 @@ func test_the_beams_section_names_its_numbers() -> void:
 	assert_string_contains(text, "40 Einheiten um den Warlock")
 	assert_string_contains(text, "steht der Warlock still")
 	assert_string_contains(text, "nicht treffbar")
-	assert_string_contains(text, "Abklingzeit: 20 s")
+	assert_string_contains(text, "Abklingzeit: 16 s")
 	assert_string_contains(text, "Verfügbar: ab Phase 2, in der Wut immer")
 
 
@@ -234,7 +234,7 @@ func test_the_enrage_names_its_factors() -> void:
 	var text := _text_of(_build(), "Wut")
 
 	assert_string_contains(text, "Bei 30 % Leben wird der Warlock wütend")
-	assert_string_contains(text, "×0,6 (kürzer)")
+	assert_string_contains(text, "×0,5 (kürzer)")
 	assert_string_contains(text, "Tempo ×1,3")
 	assert_string_contains(text, "2,5-mal so schnell")
 	assert_false(text.contains("Vorwarnzeiten"), "unverändert: keine Zeile")
