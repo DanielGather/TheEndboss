@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" uid="uid://dwi5pvqvf57c1" path="res://src/ui/ability_bar.tscn" id="17_abilities"]
 [ext_resource type="PackedScene" path="res://src/ui/artwork_effect_bar.tscn" id="99_effect_bar"]
 [ext_resource type="Script" uid="uid://br13l1dkrxrsw" path="res://src/features/dungeon/dungeon_camera.gd" id="98_camera"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="97_info_popup"]
+[ext_resource type="Resource" path="res://src/config/warlock_info_ui_config.tres" id="96_warlock_info"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -31,6 +33,7 @@ damage_number_scene = ExtResource("6_number")
 practice_target_scene = ExtResource("7_target")
 practice_readout_scene = ExtResource("8_readout")
 boss_scene = ExtResource("11_boss")
+warlock_info_ui = ExtResource("96_warlock_info")
 encounter_config = ExtResource("13_encounter")
 encounter_ui_config = ExtResource("15_ui")
 
@@ -104,6 +107,9 @@ size_flags_vertical = 8
 layer = 3
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause")]
+unique_name_in_owner = true
+
+[node name="InfoPopup" parent="PauseLayer" instance=ExtResource("97_info_popup")]
 unique_name_in_owner = true
 
 [node name="ResultLayer" type="CanvasLayer" parent="."]

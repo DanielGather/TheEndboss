@@ -85,6 +85,8 @@ const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = 
 @export var practice_target_scene: PackedScene
 ## Die Szene der Anzeige des Übungsziels (nur im Debug-Build).
 @export var practice_readout_scene: PackedScene
+## Die Texte des Boss-Regeln-Fensters des Warlock (Pausenmenü, Regel 12).
+@export var warlock_info_ui: WarlockInfoUiConfig
 ## Die Szene des Boss (ein `BossCharacter`: Warlock, Deathknight). Leer (`null`): kein Boss, dann
 ## gilt im Debug-Build das Übungsziel. Eine Arena je Boss ist eine geerbte Szene dieser mit anderem
 ## Boss und anderem Kampf.
@@ -187,6 +189,7 @@ func _ready() -> void:
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
+	_offer_boss_rules()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -286,6 +289,22 @@ func try_blink() -> void:
 	# Ein Blink während der Kontakt-Unverwundbarkeit verkürzt sie nicht (`grant_invulnerability`
 	# nimmt das Längere).
 	_vitals.grant_invulnerability(jump.invulnerability_ms)
+
+
+## Gegen den Warlock bietet das Pausenmenü die Boss-Regeln an (Regel 12): ein Knopf, der das
+## Regeln-Fenster mit seinen Angriffen, Phasen und der Wut öffnet. Gegen andere Bosse gibt es ihn
+## nicht.
+func _offer_boss_rules() -> void:
+	if not _boss is WarlockBoss:
+		return
+	_pause_menu.show_rules_button(warlock_info_ui.rules_button_text)
+	_pause_menu.rules_requested.connect(_show_boss_rules)
+
+
+## Das Regeln-Fenster des Warlock, gebaut aus seiner Config und den Texten.
+func _show_boss_rules() -> void:
+	var gameplay := (_boss as WarlockBoss).gameplay_config
+	(%InfoPopup as DungeonInfoPopup).show_info(WarlockInfoBuilder.build(gameplay, warlock_info_ui))
 
 
 ## Pausiert den laufenden Kampf und zeigt das Menü. Sonst geschieht nichts.
