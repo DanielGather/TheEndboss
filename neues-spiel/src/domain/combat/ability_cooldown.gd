@@ -46,6 +46,12 @@ func tick(delta_ms: float) -> void:
 	_remaining_ms = maxf(0.0, _remaining_ms - delta_ms)
 
 
+## Verkürzt die laufende Abklingzeit um so viele Millisekunden (Krit-Glut), höchstens bis bereit.
+## Die Dauer als Bezug der Anzeige bleibt, eine bereite Fähigkeit bleibt bereit.
+func shorten(reduction_ms: float) -> void:
+	_remaining_ms = maxf(0.0, _remaining_ms - reduction_ms)
+
+
 ## Startet die Abklingzeit mit einer schon fertig gerechneten Dauer in Millisekunden (die
 ## Fähigkeiten des Dungeons: Formel und Upgrades stecken schon in `EffectiveAbilityStats`).
 ## Ersetzt eine noch laufende. Eine Dauer von 0 oder weniger heißt sofort bereit.
