@@ -43,6 +43,10 @@ var explosion_lifesteal_coefficient: float = 1.0
 var is_twin: bool = false
 ## Ist das ein Glutkern-Feuerball (Kunstwerk-Effekt, größer und heller, explodiert)?
 var is_ember_core: bool = false
+## Wie groß und wie hell das Geschoss aussieht (1 = normal); Glutkern setzt die Werte aus seiner
+## Config. Der Trefferkreis ändert sich dadurch nicht.
+var visual_scale: float = 1.0
+var visual_brightness: float = 1.0
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.

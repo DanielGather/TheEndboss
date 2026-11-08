@@ -42,7 +42,10 @@ func _ready() -> void:
 	_sprite.sprite_frames = _sprite_frames
 	# Das Bild hängt mit seinem Drehpunkt (dem Flugkopf) an der Position, die Skalierung wirkt um ihn.
 	_sprite.offset = -_config.pivot_px
-	_sprite.scale = Vector2.ONE * _config.flight_scale
+	_sprite.scale = Vector2.ONE * _config.flight_scale * flight.visual_scale
+	_sprite.modulate = Color(
+		flight.visual_brightness, flight.visual_brightness, flight.visual_brightness
+	)
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 	position = flight.position
 	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)

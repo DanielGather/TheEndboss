@@ -119,3 +119,20 @@ func test_marking_a_flight_as_twin_sets_the_lifesteal_coefficient() -> void:
 
 	assert_true(flight.is_twin)
 	assert_eq(flight.lifesteal_coefficient, 0.3)
+
+
+func test_an_ember_core_looks_bigger_and_brighter() -> void:
+	var effects := _effects_with(["ember_core"] as Array[String])
+	var flight := _new_flight()
+
+	effects.mark_ember_core(flight)
+
+	assert_eq(flight.visual_scale, 1.6)
+	assert_eq(flight.visual_brightness, 1.5)
+
+
+func test_a_normal_flight_looks_normal() -> void:
+	var flight := _new_flight()
+
+	assert_eq(flight.visual_scale, 1.0)
+	assert_eq(flight.visual_brightness, 1.0)

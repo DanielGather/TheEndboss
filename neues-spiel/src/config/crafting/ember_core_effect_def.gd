@@ -14,6 +14,13 @@ extends ArtworkEffectDef
 ## Schaden der Explosion relativ zum Treffer. 1.0 = so viel wie der Treffer. Kein eigener Krit.
 @export var damage_factor: float = 1.0
 
+@export_group("Aussehen")
+## Wie viel größer der Glutkern-Feuerball aussieht als ein normaler (1 = gleich groß). Der
+## Trefferkreis bleibt unabhängig davon.
+@export var visual_scale: float = 1.6
+## Wie viel heller der Glutkern-Feuerball aussieht (1 = gleich hell).
+@export var visual_brightness: float = 1.5
+
 @export_group("Lebensraub")
 ## Anteil des Lebensraubs der Spielfigur, der auf den Schaden der Explosion wirkt (0 bis 1).
 ## 0.3 = 30 %.
@@ -38,6 +45,10 @@ func validate() -> Array[String]:
 		problems.append("every_nth_shot muss mindestens 2 sein (ist %d)." % every_nth_shot)
 	problems.append_array(ConfigChecks.find_positive_problems("radius", radius))
 	problems.append_array(ConfigChecks.find_positive_problems("damage_factor", damage_factor))
+	problems.append_array(ConfigChecks.find_positive_problems("visual_scale", visual_scale))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("visual_brightness", visual_brightness)
+	)
 	problems.append_array(
 		ConfigChecks.find_range_problems("lifesteal_coefficient", lifesteal_coefficient, 0.0, 1.0)
 	)

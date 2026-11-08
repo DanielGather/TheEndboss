@@ -72,6 +72,8 @@ func test_ember_core_has_the_values_of_the_prd() -> void:
 	assert_eq(effect.every_nth_shot, 10)
 	assert_eq(effect.radius, 90.0)
 	assert_eq(effect.damage_factor, 1.0)
+	assert_eq(effect.visual_scale, 1.6)
+	assert_eq(effect.visual_brightness, 1.5)
 	assert_almost_eq(effect.lifesteal_coefficient, 0.3, CLOSE_ENOUGH)
 
 
