@@ -128,3 +128,59 @@ func test_an_item_without_steps_is_not_on_the_highest_level() -> void:
 	var panel := _start_with_an_item_that_has_no_steps()
 
 	assert_false(is_shown(panel, "MaxLevelLabel"), "es gibt keine Stufen, die man erreichen könnte")
+
+
+# Zerstören (mit Rückfrage)
+
+
+func _destroy_button(panel: UpgradePanel) -> Button:
+	return panel.get_node("%DestroyButton") as Button
+
+
+func test_the_destroy_button_asks_before_it_destroys() -> void:
+	start_with_hat()
+	var panel := build_panel_with_hat_selected()
+
+	_destroy_button(panel).pressed.emit()
+
+	assert_true(is_shown(panel, "ConfirmDestroy"))
+	assert_false(is_shown(panel, "DestroyButton"))
+	assert_true(
+		label_text(panel, "ConfirmDestroyLabel").begins_with("Kupferhut wirklich zerstören?")
+	)
+	assert_true(GameState.save_data.active_grid.size() > 0, "noch nichts zerstört")
+
+
+func test_cancelling_keeps_the_item() -> void:
+	start_with_hat()
+	var panel := build_panel_with_hat_selected()
+	_destroy_button(panel).pressed.emit()
+
+	(panel.get_node("%CancelDestroyButton") as Button).pressed.emit()
+
+	assert_false(is_shown(panel, "ConfirmDestroy"))
+	assert_true(is_shown(panel, "DestroyButton"))
+	assert_eq(GameState.save_data.active_grid.size(), 1)
+
+
+func test_confirming_destroys_the_item_and_its_level() -> void:
+	start_with_hat({}, {HAT: 2})
+	var panel := build_panel_with_hat_selected()
+	_destroy_button(panel).pressed.emit()
+
+	(panel.get_node("%ConfirmDestroyButton") as Button).pressed.emit()
+
+	assert_eq(GameState.save_data.active_grid.size(), 0)
+	assert_false(GameState.save_data.item_upgrades.has(HAT))
+	assert_false(is_shown(panel, "Content"), "das Item ist weg, nichts mehr gewählt")
+
+
+func test_choosing_another_item_closes_the_question() -> void:
+	start_with_hat()
+	var panel := build_panel_with_hat_selected()
+	_destroy_button(panel).pressed.emit()
+
+	panel.show_selection(RING)
+
+	assert_false(is_shown(panel, "ConfirmDestroy"))
+	assert_true(is_shown(panel, "DestroyButton"))

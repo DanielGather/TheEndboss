@@ -116,3 +116,7 @@ func test_item_upgrade_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_MAX_LEVEL, "ITEM_UPGRADE_MAX_LEVEL")
 	assert_eq(ErrorCodes.ITEM_UPGRADE_MISSING_MATERIALS, "ITEM_UPGRADE_MISSING_MATERIALS")
+
+
+func test_the_destroy_code_is_its_name() -> void:
+	assert_eq(ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "ITEM_DESTROY_UNKNOWN_INSTANCE")

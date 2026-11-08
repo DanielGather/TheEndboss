@@ -35,6 +35,11 @@ var _quality_labels: Array[Label] = []
 @onready var _max_level_label: Label = %MaxLevelLabel
 @onready var _upgrade_button: Button = %UpgradeButton
 @onready var _blocked_label: Label = %BlockedLabel
+@onready var _destroy_button: Button = %DestroyButton
+@onready var _confirm_destroy: VBoxContainer = %ConfirmDestroy
+@onready var _confirm_destroy_label: Label = %ConfirmDestroyLabel
+@onready var _confirm_destroy_button: Button = %ConfirmDestroyButton
+@onready var _cancel_destroy_button: Button = %CancelDestroyButton
 @onready var _feedback_label: Label = %FeedbackLabel
 
 
@@ -46,6 +51,12 @@ func _ready() -> void:
 	_max_level_label.text = ui_config.max_level_reached
 	_upgrade_button.text = ui_config.upgrade_button
 	_upgrade_button.pressed.connect(_on_upgrade_button_pressed)
+	_destroy_button.text = ui_config.destroy_button
+	_confirm_destroy_button.text = ui_config.destroy_confirm_button
+	_cancel_destroy_button.text = ui_config.destroy_cancel_button
+	_destroy_button.pressed.connect(_on_destroy_button_pressed)
+	_confirm_destroy_button.pressed.connect(_on_confirm_destroy_pressed)
+	_cancel_destroy_button.pressed.connect(_hide_destroy_confirmation)
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.inventory_changed.connect(refresh)
 	GameState.item_upgrades_changed.connect(refresh)
@@ -58,6 +69,7 @@ func _ready() -> void:
 func show_selection(instance_id: String) -> void:
 	_selected_instance_id = instance_id
 	_feedback_label.visible = false
+	_hide_destroy_confirmation()
 	refresh()
 
 
@@ -172,6 +184,33 @@ func _on_upgrade_button_pressed() -> void:
 	var outcome := GameState.upgrade_item(_selected_instance_id)
 	_feedback_label.visible = not outcome.is_ok
 	_feedback_label.text = outcome.message
+
+
+## Zerstören fragt erst nach: Der Knopf zeigt die Rückfrage mit dem Namen des Items.
+func _on_destroy_button_pressed() -> void:
+	var selected_entry := _find_selected_entry()
+	if selected_entry == null:
+		return
+
+	var item := GameState.game_content.get_item(selected_entry.item_id)
+	_confirm_destroy_label.text = ui_config.destroy_confirm_format % item.display_name
+	_destroy_button.visible = false
+	_confirm_destroy.visible = true
+
+
+func _on_confirm_destroy_pressed() -> void:
+	_hide_destroy_confirmation()
+	if _selected_instance_id.is_empty():
+		return
+
+	var outcome := GameState.destroy_item(_selected_instance_id)
+	_feedback_label.visible = not outcome.is_ok
+	_feedback_label.text = outcome.message
+
+
+func _hide_destroy_confirmation() -> void:
+	_destroy_button.visible = true
+	_confirm_destroy.visible = false
 
 
 func _on_load_state_changed(_new_state: int) -> void:

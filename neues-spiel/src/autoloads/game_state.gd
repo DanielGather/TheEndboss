@@ -396,6 +396,31 @@ func upgrade_item(instance_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Zerstört eine Item-Instanz im aktiven Raster oder Lager für immer (samt ihrer Upgrade-Stufe, ohne
+## Erstattung). Das Aufräumen des Spielers, `ItemDestruction` entscheidet.
+func destroy_item(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var state := _item_upgrade_state()
+	var plan := ItemDestruction.plan_item_destruction(state, instance_id)
+	if not plan.is_ok:
+		return plan
+
+	var remaining := ItemDestruction.apply_item_destruction(state, instance_id)
+	_commit(
+		(
+			save_data
+			. with_active_grid(remaining.active_grid)
+			. with_storage_grid(remaining.storage_grid)
+			. with_item_upgrades(remaining.item_upgrades)
+			. without_quality_of(instance_id)
+		)
+	)
+	return Outcome.success()
+
+
 ## Fragt, ob diese Item-Instanz jetzt verbessert werden dürfte: Erfolg, oder der Fehlschlag mit
 ## Code und Meldung, die `upgrade_item` zurückgäbe (ITEM_UPGRADE_*). Ändert nichts, meldet kein
 ## Signal und speichert nicht; das Verbessern-Fenster zeigt den Grund neben dem Knopf (in TheIdle

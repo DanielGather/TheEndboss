@@ -47,6 +47,16 @@ extends Resource
 ## Beschriftung des Knopfs (`upgradeButton`).
 @export var upgrade_button: String = "Verbessern"
 
+@export_group("Zerstören")
+## Knopf, der das gewählte Item wegwerfen will (fragt erst nach).
+@export var destroy_button: String = "Zerstören"
+## Rückfrage vor dem Zerstören; `%s` ist der Name des Items.
+@export var destroy_confirm_format: String = "%s wirklich zerstören? Das ist endgültig."
+## Knopf der Rückfrage, der das Item endgültig zerstört.
+@export var destroy_confirm_button: String = "Ja, zerstören"
+## Knopf der Rückfrage, der es doch behält.
+@export var destroy_cancel_button: String = "Abbrechen"
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jeder Text ist gesetzt, und jede Vorlage hat
 ## die Platzhalter, die der Code einsetzt, in der richtigen Reihenfolge (ein falscher Platzhalter
@@ -64,6 +74,9 @@ func validate() -> Array[String]:
 		"current_stats_heading": current_stats_heading,
 		"cost_heading": cost_heading,
 		"upgrade_button": upgrade_button,
+		"destroy_button": destroy_button,
+		"destroy_confirm_button": destroy_confirm_button,
+		"destroy_cancel_button": destroy_cancel_button,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -75,4 +88,6 @@ func validate() -> Array[String]:
 		problems.append('level_bonus_format braucht einmal "%s" (den Gesamtbonus).')
 	if next_step_format.count("%s") != 2:
 		problems.append('next_step_format braucht zweimal "%s" (Zuwachs, Gesamtbonus).')
+	if destroy_confirm_format.count("%s") != 1:
+		problems.append('destroy_confirm_format braucht einmal "%s" (den Namen des Items).')
 	return problems

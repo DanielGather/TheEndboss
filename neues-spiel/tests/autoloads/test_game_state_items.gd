@@ -90,6 +90,42 @@ func test_upgrading_past_the_highest_level_is_refused() -> void:
 	assert_rejected_without_effect(outcome, ErrorCodes.ITEM_UPGRADE_MAX_LEVEL, state_before)
 
 
+# Zerstören
+
+
+func test_destroying_removes_the_item_and_its_level_and_saves() -> void:
+	var upgrades: Dictionary[String, int] = {HAT: 2}
+	start_with(
+		character_with_hat_in_the_active_grid({"ingot_copper": 10}).with_item_upgrades(upgrades)
+	)
+
+	var outcome := game_state.destroy_item(HAT)
+
+	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
+	assert_eq(game_state.save_data.active_grid.size(), 0)
+	assert_eq(game_state.save_data.item_upgrades, {})
+	assert_eq(game_state.save_data.inventory, {"ingot_copper": 10}, "keine Erstattung")
+
+
+func test_destroying_an_item_of_the_active_grid_announces_grid_and_stats() -> void:
+	start_with(character_with_hat_in_the_active_grid())
+
+	game_state.destroy_item(HAT)
+
+	assert_signal_emit_count(game_state, "grid_changed", 1)
+	assert_signal_emit_count(game_state, "stats_changed", 1)
+	assert_almost_eq(game_state.get_final_stats().max_hp.total, 100.0, 0.0001)
+
+
+func test_destroying_an_unknown_instance_is_refused() -> void:
+	start_with(character_with_hat_in_the_active_grid())
+	var state_before := game_state.save_data
+
+	var outcome := game_state.destroy_item("no-such-instance")
+
+	assert_rejected_without_effect(outcome, ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, state_before)
+
+
 # Endwerte (Regel 9)
 
 

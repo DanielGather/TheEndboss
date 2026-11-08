@@ -80,6 +80,33 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 
+[node name="DestroyButton" type="Button" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ConfirmDestroy" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmDestroyLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmDestroy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="ConfirmDestroyButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmDestroy"]
+layout_mode = 2
+
+[node name="ConfirmDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CancelDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="BlockedLabel" type="Label" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
 visible = false

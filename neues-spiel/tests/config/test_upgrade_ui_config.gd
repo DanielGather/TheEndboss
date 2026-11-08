@@ -43,6 +43,10 @@ func test_the_real_config_has_the_texts_of_the_reference_project() -> void:
 	assert_eq(config.not_upgradable, "Nicht verbesserbar")
 	assert_eq(config.max_level_reached, "Höchste Stufe erreicht.")
 	assert_eq(config.cost_heading, "Kosten")
+	assert_eq(config.destroy_button, "Zerstören")
+	assert_eq(config.destroy_confirm_button, "Ja, zerstören")
+	assert_eq(config.destroy_cancel_button, "Abbrechen")
+	assert_eq(config.destroy_confirm_format % "Hut", "Hut wirklich zerstören? Das ist endgültig.")
 
 
 func test_the_level_line_is_built_like_the_reference() -> void:
