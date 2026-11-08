@@ -10,6 +10,7 @@ theme_type_variation = &"RulesWindowPanel"
 script = ExtResource("1_script")
 
 [node name="Column" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
 offset_left = 4.0
 offset_top = 4.0
 offset_right = 416.0
