@@ -1,10 +1,10 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 7.2, Etappe 5): Die Kurzzeile unter dem
-# Herstellen-Knopf nennt die Chancen für das gewählte Rezept und den Mitleids-Stand. Erwartet aus dem PRD, nicht aus
-# dem Code: Chance = lerp(Start, Max, Abstand / 10). Meisterwerk 3 % bis 5 %, Kunstwerk 0,1 %.
-# Kupferring (Rezept-Level 1) bei Juwelier-Level 6 hat 4 % Meisterwerk. Mitleid: spätestens die
-# 30. Herstellung ist mindestens Meisterwerk, "in 30" bei Zähler 0.
+# Herstellen-Knopf nennt die Chancen für das gewählte Rezept und den Mitleids-Stand. Erwartet
+# aus dem PRD, nicht aus dem Code: Chance = lerp(Start, Max, Abstand / 10). Meisterwerk 3 % bis
+# 5 %, Kunstwerk 0,1 %. Kupferring (Rezept-Level 1) bei Juwelier-Level 6 hat 4 % Meisterwerk.
+# Mitleid: spätestens die 30. Herstellung ist mindestens Meisterwerk, "in 30" bei Zähler 0.
 
 var _config: QualityConfig
 
