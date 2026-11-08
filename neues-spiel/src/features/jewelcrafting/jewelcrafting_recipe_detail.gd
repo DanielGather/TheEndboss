@@ -139,6 +139,16 @@ func show_feedback(
 	_feedback_label.visible = true
 
 
+## Lässt das Symbol des Rezepts nach dem Herstellen aufblitzen (siehe `RecipeDetailHeader`).
+func play_craft_flash(flash_color: Color, brightness: float, duration_s: float) -> void:
+	_header.flash_icon(flash_color, brightness, duration_s)
+
+
+## Die Farbe des Symbols im Kopf (zum Prüfen; Weiß = kein Blitz).
+func get_icon_modulate() -> Color:
+	return _header.get_icon_modulate()
+
+
 func clear_feedback() -> void:
 	_feedback_label.visible = false
 

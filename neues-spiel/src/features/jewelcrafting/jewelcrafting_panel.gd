@@ -12,6 +12,7 @@ extends VBoxContainer
 ## bleibt über ein `refresh()` erhalten. Alle Texte stehen in der `JewelcraftingUiConfig`.
 
 const InfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
+const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 
 ## Die Texte des Juweliers.
 @export var ui_config: JewelcraftingUiConfig
@@ -19,6 +20,7 @@ const InfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
 var _selected_recipe_id: String = ""
 var _debug_tools: JewelcraftingDebugTools = null
 var _info_popup: PopupPanel = null
+var _artwork_popup: ArtworkCraftedPopup = null
 
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
@@ -239,6 +241,8 @@ func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
 		)
 		return
 
+	_play_craft_moment(output_item, quality_look)
+
 	var message := ui_config.crafted_format % [quality_look.name_text, recipe.xp_reward]
 	var effect := game_content.artwork_effect_pool.get_effect(
 		GameState.save_data.item_artwork_effects.get(crafted_instance_id, "")
@@ -246,6 +250,37 @@ func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
 	if effect != null:
 		message += " " + ui_config.crafted_effect_format % effect.display_name
 	_detail.show_feedback(message, false, quality_look.color)
+
+
+## Der Herstell-Moment (PRD Crafting-Qualität 7.3): ab `craft_flash_min_tier` blitzt das Symbol in
+## der Farbe der Stufe, ein Kunstwerk öffnet zusätzlich sein Pop-up.
+func _play_craft_moment(output_item: GridEquipmentItemDef, quality_look: QualityLook) -> void:
+	var quality_config := GameState.game_content.quality_config
+	if quality_look.tier >= quality_config.craft_flash_min_tier:
+		_detail.play_craft_flash(
+			quality_look.color,
+			quality_config.craft_flash_brightness,
+			quality_config.craft_flash_duration_s
+		)
+	if not quality_look.is_artwork:
+		return
+
+	if _artwork_popup == null:
+		_artwork_popup = ArtworkPopupScene.instantiate() as ArtworkCraftedPopup
+		add_child(_artwork_popup)
+	var item_stats := CharacterStats.compute_item_stats(
+		output_item.id,
+		0,
+		GameState.game_content,
+		1.0,
+		quality_config.get_stat_factor(quality_look.tier)
+	)
+	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
+
+
+## Das Pop-up des Kunstwerks (zum Prüfen), oder `null`, solange noch keins hergestellt wurde.
+func get_artwork_popup() -> ArtworkCraftedPopup:
+	return _artwork_popup
 
 
 func _on_load_state_changed(_new_state: int) -> void:

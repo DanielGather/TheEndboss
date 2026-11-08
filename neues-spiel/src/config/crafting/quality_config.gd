@@ -53,6 +53,27 @@ extends Resource
 ## Trennzeichen zwischen den Teilen der Kurzzeile.
 @export var recipe_line_separator: String = " · "
 
+@export_group("Herstell-Moment")
+## Ab dieser Stufe blitzt das Symbol des Rezepts nach dem Herstellen in der Farbe der Stufe auf.
+## Ein Kunstwerk bekommt zusätzlich sein Pop-up.
+@export var craft_flash_min_tier: ItemQuality.Tier = ItemQuality.Tier.FINE
+## Wie lange der Blitz nachglüht, in Sekunden.
+@export var craft_flash_duration_s: float = 0.6
+## Wie hell der Blitz am Anfang ist: Faktor auf die Farbe der Stufe (1 = Farbe wie sie ist).
+@export var craft_flash_brightness: float = 1.8
+## Titel des Kunstwerk-Pop-ups. Platzhalter: {item} (Name des Items) und {quality} (Name der Stufe).
+@export var artwork_popup_title_format: String = "{item} – {quality}"
+## Beschriftung des Knopfs, der das Pop-up schließt.
+@export var artwork_popup_close_text: String = "Schließen"
+## Hinweis unter dem Knopf, wie sich das Pop-up schließen lässt.
+@export var artwork_popup_close_hint: String = "Klick oder Esc schließt das Fenster."
+## Kantenlänge des großen Symbols im Pop-up, in Pixeln.
+@export var artwork_popup_icon_size_px: int = 96
+## Randstärke des Pop-ups in der Farbe der Stufe, in Pixeln.
+@export var artwork_popup_border_width_px: int = 4
+## Größe des Glanzes um das Pop-up, in Pixeln (0 = kein Glanz).
+@export var artwork_popup_glow_size_px: int = 18
+
 @export_group("Infobox")
 ## Beschriftung des Knopfs, der die Infobox im Juwelier-Fenster öffnet.
 @export var info_button_text: String = "i"
@@ -150,6 +171,7 @@ func _find_display_problems() -> Array[String]:
 		)
 	)
 	problems.append_array(_find_info_problems())
+	problems.append_array(_find_craft_moment_problems())
 	for line_tier in recipe_line_tiers:
 		if get_tier_def(line_tier) == null:
 			problems.append("recipe_line_tiers: Stufe %d ist nicht definiert." % line_tier)
@@ -160,6 +182,39 @@ func _find_display_problems() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("artwork_glow_alpha", artwork_glow_alpha, 0.0, 1.0)
 	)
+	return problems
+
+
+func _find_craft_moment_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"artwork_popup_title_format",
+			artwork_popup_title_format,
+			PackedStringArray(["item", "quality"])
+		)
+	)
+	for text_name: String in ["artwork_popup_close_text", "artwork_popup_close_hint"]:
+		if str(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	if get_tier_def(craft_flash_min_tier) == null:
+		problems.append(
+			"craft_flash_min_tier: Stufe %d ist nicht definiert." % craft_flash_min_tier
+		)
+	if craft_flash_duration_s <= 0.0:
+		problems.append(
+			"craft_flash_duration_s muss größer als 0 sein (ist %s)." % craft_flash_duration_s
+		)
+	if craft_flash_brightness < 1.0:
+		problems.append(
+			"craft_flash_brightness muss mindestens 1 sein (ist %s)." % craft_flash_brightness
+		)
+	if artwork_popup_icon_size_px < 1:
+		problems.append("artwork_popup_icon_size_px muss mindestens 1 sein.")
+	if artwork_popup_border_width_px < 1:
+		problems.append("artwork_popup_border_width_px muss mindestens 1 sein.")
+	if artwork_popup_glow_size_px < 0:
+		problems.append("artwork_popup_glow_size_px darf nicht negativ sein.")
 	return problems
 
 
