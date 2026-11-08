@@ -64,6 +64,13 @@ signal boss_defeated
 
 ## Die Ziel-ID der Schmelzpunkt-Stapel: Boss und Übungsziel sind je ein einziges Ziel.
 const MELTING_TARGET_ID: String = "boss"
+## Die Debug-Tasten des Warlock (Actions der InputMap) und was sie auslösen.
+const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = {
+	&"debug_warlock_orb": WarlockBoss.DebugTrigger.ORB,
+	&"debug_warlock_wall": WarlockBoss.DebugTrigger.WALL,
+	&"debug_warlock_beams": WarlockBoss.DebugTrigger.BEAMS,
+	&"debug_warlock_enrage": WarlockBoss.DebugTrigger.ENRAGE,
+}
 
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
@@ -212,6 +219,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"debug_toggle"):
 		get_viewport().set_input_as_handled()
 		toggle_debug()
+	else:
+		_handle_warlock_debug_input(event)
+
+
+## Die Debug-Tasten des Warlock (F7 Kugel, F8 Feuerwand, F9 Strahlenkreuz, F10 Wut): Sie lösen im
+## Debug-Build den jeweiligen Angriff aus.
+func _handle_warlock_debug_input(event: InputEvent) -> void:
+	for action in WARLOCK_DEBUG_ACTIONS:
+		if event.is_action_pressed(action):
+			get_viewport().set_input_as_handled()
+			trigger_warlock_debug(WARLOCK_DEBUG_ACTIONS[action])
+			return
+
+
+## Löst einen Angriff oder die Wut des Warlock aus (nur im Debug-Build, nur im laufenden Kampf gegen
+## den Warlock). Im Release-Build tut es nichts (Regel 10).
+func trigger_warlock_debug(
+	trigger: WarlockBoss.DebugTrigger, is_debug: bool = is_debug_build
+) -> void:
+	if not is_debug or not _boss is WarlockBoss or not _is_fighting():
+		return
+	(_boss as WarlockBoss).trigger_debug(trigger)
 
 
 ## Ein Frame mit der Mausposition der Arena als Zielpunkt: Die Kamera rechnet das Fenster in

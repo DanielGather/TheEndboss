@@ -105,6 +105,13 @@ func get_attacks() -> WarlockAttacks:
 	return _attacks
 
 
+## Setzt das Leben auf die Schwelle der Wut, wenn es noch darüber liegt (Debug-Taste "Enrage
+## jetzt"): Die Wut beginnt dann im nächsten Schritt von `advance`, wie bei einem Treffer. Ein Boss,
+## der schon darunter ist, bleibt, wie er ist.
+func force_enrage() -> void:
+	_hp = minf(_hp, _gameplay.phases.enrage_hp_ratio * _gameplay.max_hp)
+
+
 ## Kann der Boss getroffen werden? Nicht, solange er für das Strahlenkreuz ausblendet oder der
 ## Bodenkreis in der Mitte allein glüht: Feuerbälle fliegen dann durch (und zählen als Fehlschuss),
 ## und es gibt keinen Kontaktschaden.

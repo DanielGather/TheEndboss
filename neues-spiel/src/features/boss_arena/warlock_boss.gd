@@ -20,6 +20,18 @@ signal enraged(shake_px: float, shake_ms: float)
 ## Die Feuerwand erscheint: Die Arena lässt die Kamera kurz wackeln.
 signal shake_requested(shake_px: float, shake_ms: float)
 
+## Was die Debug-Tasten im Boss-Kampf auslösen (PRD Warlock-Mechaniken, Abschnitt 9).
+enum DebugTrigger {
+	## Eine Arkankugel jetzt.
+	ORB,
+	## Die Feuerwand jetzt.
+	WALL,
+	## Das Strahlenkreuz jetzt.
+	BEAMS,
+	## Die Wut jetzt.
+	ENRAGE,
+}
+
 ## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Arkankugel, Feuerwand, Strahlenkreuz.
 @export var gameplay_config: WarlockGameplayConfig
 ## Optik: Körper, Clips, Hitboxen, Lebensleiste, Debug-Farben.
@@ -147,6 +159,23 @@ func get_state() -> WarlockBossState:
 ## Der Körper des Boss (die Szene legt ihn selbst an, damit er die Config des Boss bekommt).
 func get_body() -> WarlockBody:
 	return _body
+
+
+## Löst einen Angriff oder die Wut sofort aus (Debug-Tasten F7 bis F10, nur im Debug-Build): Die
+## Angriffe ignorieren Abklingzeit und Phase, aber nicht die Sperre der großen Mechaniken (sie
+## warten, bis sie dürfen); die Wut setzt das Leben auf ihre Schwelle.
+func trigger_debug(trigger: DebugTrigger) -> void:
+	if _state == null or _state.is_defeated():
+		return
+	match trigger:
+		DebugTrigger.ORB:
+			_state.get_attacks().orbs.request_cast()
+		DebugTrigger.WALL:
+			_state.get_attacks().wall.request_cast()
+		DebugTrigger.BEAMS:
+			_state.get_attacks().beams.request_cast()
+		DebugTrigger.ENRAGE:
+			_state.force_enrage()
 
 
 ## Zeigt die Hitboxen aller Teile (Action `debug_toggle`, nur im Debug-Build).
