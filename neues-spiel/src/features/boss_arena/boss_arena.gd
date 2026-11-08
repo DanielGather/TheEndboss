@@ -162,6 +162,7 @@ func _ready() -> void:
 	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
 	_install_boss()
+	_warn_if_the_wall_cannot_be_jumped()
 	apply_debug_availability()
 	_blink = BlinkAbility.create(blink_config)
 	_refresh_stats()
@@ -681,6 +682,17 @@ func _on_viewport_size_changed() -> void:
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
 
+## Warnt, wenn sich die Feuerwand des Warlock mit Blink nicht überspringen lässt (PRD Warlock-
+## Mechaniken, Abschnitt 3): Dann wäre sie nicht ausweichbar. Eine Warnung, kein Fehler.
+func _warn_if_the_wall_cannot_be_jumped() -> void:
+	if not _boss is WarlockBoss:
+		return
+	var wall_config := (_boss as WarlockBoss).gameplay_config.sweep_wall
+	var problem := wall_config.get_blink_problem(blink_config.distance, _player.get_hitbox().radius)
+	if problem != "":
+		push_warning(problem)
+
+
 ## Der Boss steht zwischen Boden und Spielfigur, in der Mitte der Arena. Sein Generator ist der
 ## der Arena, wenn sie einen hat (ein Test); ein Boss, der besiegt wird, meldet es nach oben.
 func _install_boss() -> void:
@@ -698,6 +710,7 @@ func _install_boss() -> void:
 	_boss.defeated.connect(_on_boss_defeated)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
+		(_boss as WarlockBoss).shake_requested.connect(_camera.shake)
 
 
 ## Ein Frame des Boss (`BossGame.update`): Er bewegt sich und greift an, der Schaden seiner Angriffe

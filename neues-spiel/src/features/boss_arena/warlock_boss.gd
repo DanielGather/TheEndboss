@@ -17,6 +17,8 @@ extends BossCharacter
 
 ## Die Wut beginnt (einmal je Kampf). Die Arena lässt daraufhin die Kamera wackeln.
 signal enraged(shake_px: float, shake_ms: float)
+## Die Feuerwand erscheint: Die Arena lässt die Kamera kurz wackeln.
+signal shake_requested(shake_px: float, shake_ms: float)
 
 ## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Geschoss, Welle, Säulen.
 @export var gameplay_config: WarlockGameplayConfig
@@ -49,11 +51,13 @@ var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
 var _has_announced_enrage: bool = false
 var _last_player: CircleHitbox = null
+var _last_arena_size: Vector2 = Vector2.ZERO
 
 @onready var _pillars: Node2D = %Pillars
 @onready var _waves: Node2D = %Waves
 @onready var _bolts: Node2D = %Bolts
 @onready var _orbs: Node2D = %Orbs
+@onready var _sweep_wall_view: SweepWallView = %SweepWall
 @onready var _orb_effects: Node2D = %OrbEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _debug_overlay: WarlockDebugOverlay = %DebugOverlay
@@ -96,16 +100,18 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	if _state == null or _state.is_defeated():
 		return 0.0
 	_last_player = player
+	_last_arena_size = arena_size
 	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
 	if _state.is_enraged() and not _has_announced_enrage:
 		_announce_enrage()
 	_sync_body_and_bar()
+	_sync_sweep_wall_view(arena_size)
 	_sync_orb_views()
 	_sync_bolt_views()
 	_sync_wave_views()
 	_sync_pillar_views()
 	if _is_debug_visible:
-		_debug_overlay.show_shapes(_state, player)
+		_debug_overlay.show_shapes(_state, player, arena_size)
 	return damage_to_player
 
 
@@ -165,7 +171,7 @@ func set_debug_visible(should_show: bool) -> void:
 	_is_debug_visible = should_show
 	_debug_overlay.visible = should_show
 	if should_show and _state != null and _last_player != null:
-		_debug_overlay.show_shapes(_state, _last_player)
+		_debug_overlay.show_shapes(_state, _last_player, _last_arena_size)
 
 
 func is_debug_visible() -> bool:
@@ -184,6 +190,18 @@ func _sync_body_and_bar() -> void:
 	)
 	_health_bar.position = _state.get_position()
 	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
+
+
+## Die Feuerwand: Die Ansicht folgt dem Zustand der Domain; beim Losfahren wackelt die Kamera.
+func _sync_sweep_wall_view(arena_size: Vector2) -> void:
+	var wall := _state.get_sweep_wall_ability()
+	if _sweep_wall_view.get_arena_size() != arena_size:
+		_sweep_wall_view.setup(gameplay_config.sweep_wall, arena_size)
+	_sweep_wall_view.show_wall(wall)
+	if wall.consume_sweep_started():
+		shake_requested.emit(
+			gameplay_config.sweep_wall.screen_shake_px, gameplay_config.sweep_wall.screen_shake_ms
+		)
 
 
 ## Die Kugeln der Domain als Ansichten aus dem Pool, dazu Blitz beim Abschuss und Einschlag.
@@ -327,6 +345,7 @@ func _announce_defeat() -> void:
 	_has_announced_defeat = true
 	_body.play_death()
 	_release_all_orb_views()
+	_sweep_wall_view.hide_wall()
 	_free_all_views(_bolt_views)
 	_free_all_views(_wave_views)
 	_free_all_views(_zone_views)

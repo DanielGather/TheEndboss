@@ -154,6 +154,10 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 @export var debug_pillar_damage_color: Color = Color(1.0, 0.2, 0.2, 0.9)
 ## Breite der Umrisse in Arena-Einheiten. In warlock.visuals.ts stand sie fest im Code (`width: 2`).
 @export var debug_line_width_px: float = 2.0
+## Farbe des Rechtecks der Feuerwand.
+@export var debug_wall_color: Color = Color(1.0, 0.4, 0.7, 0.9)
+## Farbe des überstrichenen Bereichs der Feuerwand im letzten Schritt.
+@export var debug_swept_color: Color = Color(1.0, 0.5, 0.0, 0.9)
 
 @export_group("Zauber")
 ## Bild des Zaubers (1-basiert), bei dem die Kugel am hellsten ist und die Arkankugel losfliegt.

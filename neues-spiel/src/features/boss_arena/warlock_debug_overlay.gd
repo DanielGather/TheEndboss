@@ -21,6 +21,7 @@ var _bolt_hit_radius: float = 0.0
 var _orb_hit_radius: float = 0.0
 var _boss: WarlockBossState = null
 var _player: CircleHitbox = null
+var _arena_size: Vector2 = Vector2.ZERO
 
 
 ## Die Ecken eines gedrehten Rechtecks in Arena-Koordinaten, in der Reihenfolge der Referenz:
@@ -62,9 +63,12 @@ func setup(
 
 ## Zeigt die Hitboxen dieses Boss und dieser Figur (jeden Frame gerufen, solange das Overlay an
 ## ist).
-func show_shapes(boss: WarlockBossState, player_hitbox: CircleHitbox) -> void:
+func show_shapes(
+	boss: WarlockBossState, player_hitbox: CircleHitbox, arena_size: Vector2 = Vector2.ZERO
+) -> void:
 	_boss = boss
 	_player = player_hitbox
+	_arena_size = arena_size
 	queue_redraw()
 
 
@@ -93,6 +97,7 @@ func build_outlines() -> Array[DebugOutline]:
 		outlines.append(
 			_circle_outline(bolt.position, _bolt_hit_radius, _visual.debug_projectile_color)
 		)
+	outlines.append_array(_build_wall_outlines())
 	var wave_ability := _boss.get_wave_ability()
 	for wave in wave_ability.get_waves():
 		var corners := get_obb_corners(wave_ability.get_box_of(wave))
@@ -105,6 +110,21 @@ func build_outlines() -> Array[DebugOutline]:
 		)
 		var points := get_ellipse_points(pillar_ability.get_ellipse_of(zone), POINTS_PER_CIRCLE)
 		outlines.append(DebugOutline.create(points, color))
+	return outlines
+
+
+## Die Feuerwand: ihr Rechteck jetzt und der überstrichene Bereich des letzten Schritts, solange sie
+## fährt.
+func _build_wall_outlines() -> Array[DebugOutline]:
+	var outlines: Array[DebugOutline] = []
+	var wall := _boss.get_sweep_wall_ability()
+	var wall_box := wall.get_wall_box(_arena_size)
+	if wall_box == null:
+		return outlines
+	outlines.append(DebugOutline.create(get_obb_corners(wall_box), _visual.debug_wall_color))
+	outlines.append(
+		DebugOutline.create(get_obb_corners(wall.get_swept_box()), _visual.debug_swept_color)
+	)
 	return outlines
 
 
