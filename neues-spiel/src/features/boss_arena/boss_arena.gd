@@ -160,6 +160,7 @@ func _ready() -> void:
 	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
 	_weapon.hit_registered.connect(_on_fireball_hit)
+	_weapon.effect_hit_registered.connect(_on_effect_hit)
 	_weapon.fireball_missed.connect(_on_fireball_missed)
 	_player_health_bar.setup(player_combat_config.boss_fight_health_bar)
 	_update_player_health_bar()
@@ -172,7 +173,7 @@ func _ready() -> void:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
 	_update_ability_bar()
-	# Die Effekte stehen zu Kampfbeginn fest (PRD Crafting-Qualität 5.1) und wirken ab Etappe 7.
+	# Die Effekte stehen zu Kampfbeginn fest (PRD Crafting-Qualität 5.1).
 	_artwork_effect_bar.show_effects(GameState.get_active_artwork_effects())
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
@@ -594,8 +595,16 @@ func _update_practice_readout() -> void:
 ## Ein Treffer: Der verursachte Schaden zählt voll (auch der Überlauf), das Ziel nimmt den Wurf, die
 ## Schadenszahl erscheint an der Einschlagstelle.
 func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
+	_on_effect_hit(hit_position, damage_roll, 1.0)
+
+
+## Ein Treffer des Feuerballs oder eines Kunstwerk-Effekts (zweiter Feuerball, Explosion des
+## Glutkerns): Schaden, Lebensraub (mal `lifesteal_factor`) und Schadenszahl.
+func _on_effect_hit(
+	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float
+) -> void:
 	_damage_dealt += damage_roll.damage
-	_heal_by_lifesteal(damage_roll.damage)
+	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
 	if _boss != null:
 		_boss.take_damage(damage_roll.damage)
 	elif _practice_target != null:
@@ -607,9 +616,9 @@ func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
 
 ## Lebensraub: Der verursachte Schaden mal `lifesteal` heilt, vor dem Überlauf, nicht über das
 ## maximale Leben.
-func _heal_by_lifesteal(damage_dealt: float) -> void:
+func _heal_by_lifesteal(damage_dealt: float, lifesteal_factor: float = 1.0) -> void:
 	var hp_before := _vitals.hp
-	_vitals.apply_lifesteal(damage_dealt, _lifesteal)
+	_vitals.apply_lifesteal(damage_dealt, _lifesteal * lifesteal_factor)
 	if _vitals.hp == hp_before:
 		return
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)

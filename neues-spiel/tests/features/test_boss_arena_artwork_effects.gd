@@ -58,3 +58,12 @@ func test_the_bar_disappears_with_the_decision() -> void:
 	run_frames(arena, 1, AIM)
 
 	assert_false(_bar_of(arena).visible)
+
+
+func test_an_effect_hit_counts_as_damage_dealt() -> void:
+	var arena := build_arena_with_boss()
+	var weapon := arena.get_node("%Fireballs") as FireballWeapon
+
+	weapon.effect_hit_registered.emit(Vector2(900.0, 300.0), DamageRoll.create(7.0, false), 0.3)
+
+	assert_eq(arena.get_damage_dealt(), 7.0)
