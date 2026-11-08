@@ -71,6 +71,18 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	config.phases = WarlockPhasesConfig.new()
 	config.phases.phase2_hp_ratio = 0.7
 	config.phases.enrage_cooldown_multiplier = 0.5
+	config.arcane_orb = (
+		(
+			(
+				load("res://src/config/warlock_attacks/warlock_arcane_orb.tres")
+				as WarlockArcaneOrbConfig
+			)
+			. duplicate()
+		)
+		as WarlockArcaneOrbConfig
+	)
+	# Die Tests der alten Fähigkeiten brauchen die Kugel nicht; ihre eigenen Tests schalten sie ein.
+	config.arcane_orb.enabled = false
 	config.bolt = WarlockBoltConfig.new()
 	config.wave = WarlockWaveConfig.new()
 	config.pillars = WarlockPillarsConfig.new()

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# (bis die alten Fähigkeiten entfernt sind)
 class_name WarlockBossState
 extends RefCounted
 ## Der Warlock als Entscheidung (`WarlockBoss` in warlock.behavior.ts in TheIdle, ohne Pixi): Leben,
@@ -18,6 +20,7 @@ var _visual: WarlockVisualConfig
 var _hp: float
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
+var _orbs: ArcaneOrbAbility
 var _bolts: WarlockBoltAbility
 var _waves: WarlockWaveAbility
 var _pillars: WarlockPillarAbility
@@ -37,6 +40,7 @@ static func create(
 	boss._visual = visual
 	boss._hp = gameplay.max_hp
 	boss._mover = BossMoverState.create_at(start_position)
+	boss._orbs = ArcaneOrbAbility.create(gameplay.arcane_orb)
 	boss._bolts = WarlockBoltAbility.create(gameplay.bolt, rng)
 	boss._waves = WarlockWaveAbility.create(gameplay.wave, visual)
 	boss._pillars = WarlockPillarAbility.create(gameplay.pillars, visual)
@@ -104,6 +108,12 @@ func heal_on_player_miss(miss_count: int) -> void:
 		return
 	var heal_per_miss := (_gameplay.miss_heal_percent_of_max_hp / 100.0) * _gameplay.max_hp
 	heal(heal_per_miss * miss_count)
+
+
+## Die Arkankugel als Fähigkeit: Kugeln in der Luft und die Zeit bis zum nächsten Zauber (nur
+## lesen; den Takt führt allein `advance`).
+func get_orb_ability() -> ArcaneOrbAbility:
+	return _orbs
 
 
 ## Das Geschoss als Fähigkeit: Die Szene liest daraus die Geschosse in der Luft und die Zeit bis zum
@@ -181,6 +191,18 @@ func _advance_abilities(
 ) -> float:
 	var interval_divisor := _get_ability_interval_divisor()
 	var damage_to_player := _collect(
+		_orbs.advance(
+			delta_ms,
+			_mover.position,
+			player,
+			arena_size,
+			_get_cooldown_multiplier(),
+			_get_cast_release_delay_ms(),
+			true,
+			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
+		)
+	)
+	damage_to_player += _collect(
 		_bolts.advance(delta_ms, _mover.position, player, arena_size, interval_divisor, rng)
 	)
 	if _phase >= BossPhase.Phase.TWO:
@@ -216,6 +238,12 @@ func _get_cast_speed_multiplier() -> float:
 	if is_enraged():
 		return _gameplay.phases.enrage_cast_speed_multiplier
 	return 1.0
+
+
+## Die Zeit vom Beginn des Zaubers bis zum Freisetzungsbild: In der Wut zaubert der Boss schneller,
+## das Bild kommt also früher.
+func _get_cast_release_delay_ms() -> float:
+	return _visual.get_cast_release_delay_ms() / _get_cast_speed_multiplier()
 
 
 ## Die Wut, Teil 3 (`enrageMovementSpeedMultiplier`): multipliziert die Geschwindigkeit der

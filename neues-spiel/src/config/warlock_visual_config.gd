@@ -155,14 +155,15 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 ## Breite der Umrisse in Arena-Einheiten. In warlock.visuals.ts stand sie fest im Code (`width: 2`).
 @export var debug_line_width_px: float = 2.0
 
-@export_group("Nicht benutzt")
-## Bild des Zaubers, bei dem die Kugel am hellsten ist ("Freisetzung", 1-basiert). Die Referenz
-## reserviert den Wert für eine spätere, rein optische Nutzung und liest ihn nicht. Referenzwert
-## (cast.releaseFrame): 4.
+@export_group("Zauber")
+## Bild des Zaubers (1-basiert), bei dem die Kugel am hellsten ist und die Arkankugel losfliegt.
+## Referenzwert (cast.releaseFrame): 4.
 @export var cast_release_frame: int = 4
-## Soll die Fähigkeit am Freisetzungsbild hängen? Die Referenz liest den Wert nicht: Die Logik folgt
-## allein den Timern der Gameplay-Config. Referenzwert (cast.syncAbilityToReleaseFrame): an.
+## Soll die Arkankugel erst am Freisetzungsbild losfliegen? Aus: Sie fliegt gleich beim Beginn des
+## Zaubers los. Referenzwert (cast.syncAbilityToReleaseFrame): an.
 @export var cast_sync_ability_to_release_frame: bool = true
+
+@export_group("Nicht benutzt")
 ## Anzeigename der Fähigkeit. Die Referenz liest ihn nicht. Referenzwert (pillar.displayName).
 @export var pillar_display_name: String = "Feuersäulen"
 
@@ -191,6 +192,15 @@ func get_effect_clips() -> Dictionary[StringName, SpriteClipDef]:
 ## warlock.behavior.ts): Danach geht der Boss vom Zaubern zurück zum Laufen.
 func get_cast_duration_ms() -> float:
 	return SpriteSheetMath.get_animation_duration_ms(cast.frames.size(), cast.fps)
+
+
+## Wie lange es vom Beginn des Zaubers bis zum Freisetzungsbild dauert, in Millisekunden (Bilder
+## davor durch fps); 0, wenn die Fähigkeit nicht am Freisetzungsbild hängt.
+func get_cast_release_delay_ms() -> float:
+	if not cast_sync_ability_to_release_frame:
+		return 0.0
+	var release_index := mini(cast_release_frame, cast.frames.size()) - 1
+	return release_index / cast.fps * 1000.0
 
 
 ## Wie lange die Treffer-Reaktion dauert, in Millisekunden (`HURT_DURATION_MS`).

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://4qwik8kcwia0" path="res://src/config/warlock_pillars_config.gd" id="4_hqxep"]
 [ext_resource type="Script" uid="uid://lfoqcn3c816t" path="res://src/config/warlock_gameplay_config.gd" id="5_76qca"]
 [ext_resource type="Script" uid="uid://lnr3qoobiwwd" path="res://src/config/warlock_wave_config.gd" id="6_3l6p8"]
+[ext_resource type="Resource" path="res://src/config/warlock_attacks/warlock_arcane_orb.tres" id="7_orb"]
 
 [sub_resource type="Resource" id="Resource_3c36q"]
 script = ExtResource("1_8mt8g")
@@ -26,6 +27,7 @@ script = ExtResource("6_3l6p8")
 script = ExtResource("5_76qca")
 movement = SubResource("Resource_trfco")
 phases = SubResource("Resource_ywpol")
+arcane_orb = ExtResource("7_orb")
 bolt = SubResource("Resource_3c36q")
 wave = SubResource("Resource_n45np")
 pillars = SubResource("Resource_msfw0")

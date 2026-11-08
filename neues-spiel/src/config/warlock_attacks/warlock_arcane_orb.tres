@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WarlockArcaneOrbConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/warlock_arcane_orb_config.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://dn524f6j3tnjp" path="res://src/config/fireball_sprite_config.tres" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_script")
+enabled = true
+min_phase = 1
+max_phase = 0
+cooldown_s = 2.0
+speed_px_per_sec = 380.0
+max_range_px = 1600.0
+arena_exit_margin_px = 30.0
+lead_factor = 0.0
+count = 1
+spread_deg = 15.0
+damage = 15.0
+hitbox_radius_px = 14.0
+sprite = ExtResource("2_sprite")
+use_fireball_sprite = true
+scale = 2.0
+color_core = Color(0.7490196, 0.8901961, 1, 1)
+color_mid = Color(0.3568627, 0.4823529, 1, 1)
+color_outer = Color(0.5411765, 0.1686275, 0.8862745, 1)
+glow_alpha = 0.4
+glow_radius_factor = 3.0
+glow_pulse_hz = 3.0
+glow_pulse_amount = 0.2
+trail_amount = 24
+trail_lifetime_s = 0.4
+trail_size_factor = 0.6
+impact_ms = 300.0
+impact_ring_radius_factor = 4.0
+impact_particle_amount = 16
+muzzle_flash_radius_px = 28.0
+muzzle_flash_ms = 150.0

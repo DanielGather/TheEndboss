@@ -29,6 +29,10 @@ extends Resource
 ## seines vollen Lebens. In jeder Phase wirksam. Referenzwert (missHeal.healPercentOfMaxHp): 2.
 @export var miss_heal_percent_of_max_hp: float = 2.0
 
+@export_group("Arkankugel")
+## Die Arkankugel, der Standardangriff.
+@export var arcane_orb: WarlockArcaneOrbConfig
+
 @export_group("Phase 1: Geschoss")
 ## Das Geschoss.
 @export var bolt: WarlockBoltConfig
@@ -96,6 +100,10 @@ func _find_part_problems() -> Array[String]:
 		problems.append("phases fehlt.")
 	else:
 		problems.append_array(_with_prefix("phases", phases.validate()))
+	if arcane_orb == null:
+		problems.append("arcane_orb fehlt.")
+	else:
+		problems.append_array(_with_prefix("arcane_orb", arcane_orb.validate()))
 	if bolt == null:
 		problems.append("bolt fehlt.")
 	else:
