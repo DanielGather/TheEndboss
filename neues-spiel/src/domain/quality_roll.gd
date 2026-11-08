@@ -82,6 +82,14 @@ static func roll(
 	)
 
 
+## In wie vielen Herstellungen das Mitleid greift (1 = die nächste ist mindestens Meisterwerk).
+## 0, wenn das Mitleid aus ist.
+static func get_crafts_until_pity(config: QualityConfig, pity_counter: int) -> int:
+	if not config.pity_enabled:
+		return 0
+	return maxi(config.pity_threshold_masterwork - pity_counter, 1)
+
+
 ## Ein bestimmtes Ergebnis statt eines Wurfs (Dev-Werkzeug "Nächste Qualität erzwingen"). Der Zähler
 ## wird wie bei einem echten Wurf fortgeschrieben. `effect_id` zählt nur bei einem Kunstwerk.
 static func build_forced(

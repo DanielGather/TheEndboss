@@ -39,6 +39,20 @@ extends Resource
 ## Deckkraft des inneren Glanzes eines Kunstwerks im Raster (0 bis 1).
 @export var artwork_glow_alpha: float = 0.35
 
+@export_group("Rezept-Kurzzeile")
+## Stufen, deren Chance in der Kurzzeile unter dem Herstellen-Knopf steht, in dieser Reihenfolge.
+@export var recipe_line_tiers: Array[ItemQuality.Tier] = [
+	ItemQuality.Tier.MASTERWORK, ItemQuality.Tier.ARTWORK
+]
+## Ein Eintrag der Kurzzeile. Platzhalter: {quality} (Name der Stufe) und {chance} (Chance in
+## Prozent mit Zeichen, zum Beispiel "4 %").
+@export var recipe_line_chance_format: String = "{quality} {chance}"
+## Der Mitleids-Teil der Kurzzeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality}
+## (Name der Stufe, auf die das Mitleid zielt) und {count} (Herstellungen bis zur Garantie).
+@export var recipe_line_pity_format: String = "garantiert {quality} in {count}"
+## Trennzeichen zwischen den Teilen der Kurzzeile.
+@export var recipe_line_separator: String = " · "
+
 
 ## Die Definition dieser Stufe, oder null, wenn es keine gibt.
 func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
@@ -93,6 +107,23 @@ func _find_display_problems() -> Array[String]:
 			"tooltip_effect_format", tooltip_effect_format, PackedStringArray(["effect"])
 		)
 	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"recipe_line_chance_format",
+			recipe_line_chance_format,
+			PackedStringArray(["quality", "chance"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"recipe_line_pity_format",
+			recipe_line_pity_format,
+			PackedStringArray(["quality", "count"])
+		)
+	)
+	for line_tier in recipe_line_tiers:
+		if get_tier_def(line_tier) == null:
+			problems.append("recipe_line_tiers: Stufe %d ist nicht definiert." % line_tier)
 	if grid_border_width_px < 1:
 		problems.append(
 			"grid_border_width_px muss mindestens 1 sein (ist %d)." % grid_border_width_px
