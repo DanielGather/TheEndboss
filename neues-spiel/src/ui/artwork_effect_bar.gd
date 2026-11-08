@@ -1,9 +1,10 @@
 class_name ArtworkEffectBar
-extends HBoxContainer
-## Die kleine Leiste mit den aktiven Kunstwerk-Effekten (PRD Crafting-Qualität 7.4), heute unten im
-## Boss-Kampf: je Effekt ein Chip mit dem Namen, die Erklärung steht im Tooltip. Ohne Effekt ist
-## die Leiste unsichtbar. Ein Baustein: Er kennt weder den `GameState` noch die Arena, die Arena
-## gibt ihm das `ArtworkEffectSet` zu Kampfbeginn. Nur die Chips fangen die Maus (für den Tooltip).
+extends VBoxContainer
+## Die kleine Leiste mit den aktiven Kunstwerk-Effekten (PRD Crafting-Qualität 7.4), heute
+## unten links im Boss-Kampf, als Spalte neben den Spells: je Effekt ein Chip mit dem Namen, die
+## Erklärung steht im Tooltip. Ohne Effekt ist die Leiste unsichtbar. Ein Baustein: Er kennt weder
+## den `GameState` noch die Arena, die Arena gibt ihm das `ArtworkEffectSet` zu Kampfbeginn. Nur
+## die Chips fangen die Maus (für den Tooltip).
 
 var _chips: Array[PanelContainer] = []
 
@@ -26,7 +27,7 @@ func show_effects(effect_set: ArtworkEffectSet) -> void:
 	visible = not _chips.is_empty()
 
 
-## Die Namen der Chips von links nach rechts (zum Prüfen).
+## Die Namen der Chips von oben nach unten (zum Prüfen).
 func get_chip_names() -> Array[String]:
 	var chip_names: Array[String] = []
 	for chip in _chips:

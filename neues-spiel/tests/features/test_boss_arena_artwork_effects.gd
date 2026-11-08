@@ -32,6 +32,17 @@ func test_an_artwork_in_the_active_grid_shows_a_chip() -> void:
 	assert_eq(_bar_of(arena).get_chip_names(), ["Glutkern"] as Array[String])
 
 
+func test_the_bar_sits_at_the_bottom_left_beside_the_ability_bar() -> void:
+	_start_with_artwork_in("active")
+	var arena := build_arena_with_boss()
+	var bar := _bar_of(arena)
+
+	assert_eq(bar.size_flags_horizontal, Control.SIZE_SHRINK_BEGIN)
+	assert_eq(bar.size_flags_vertical, Control.SIZE_SHRINK_END)
+	assert_not_null(bar.find_parent("HudLayer"))
+	assert_ne(bar.get_parent(), (arena.get_node("%AbilityBar") as Node).get_parent())
+
+
 func test_an_artwork_in_the_storage_shows_nothing() -> void:
 	_start_with_artwork_in("storage")
 	var arena := build_arena_with_boss()
