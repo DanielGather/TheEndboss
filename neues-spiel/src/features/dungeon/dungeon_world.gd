@@ -702,7 +702,7 @@ func _compute_fireball_stats() -> EffectiveAbilityStats:
 func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_point: Vector2) -> void:
 	var muzzle := _player.get_muzzle_position()
 	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
-	_fireball.launch_volley(FireballVolley.launch(stats, angle, muzzle, _rng))
+	_fireball.launch_shot(stats, angle, muzzle, _rng)
 
 
 ## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.

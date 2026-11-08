@@ -21,15 +21,56 @@ extends Node2D
 ## Die Szene eines Einschlags (`FireballImpact`).
 @export var impact_scene: PackedScene
 
+## Die Kunstwerk-Effekte des Feuerballs (Zwillingsfeuer, Glutkern). `_ready` füllt sie aus dem
+## aktiven Raster; sie gelten für den ganzen Lauf. Ein Test setzt eigene.
+var effects: FireballEffects = FireballEffects.new()
+
 var _sprite_frames: SpriteFrames = null
+var _pending_twins: Array[PendingTwin] = []
 var _projectiles: Array[FireballProjectile] = []
 var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
 
 
 func _ready() -> void:
+	effects = FireballEffects.create(GameState.get_active_artwork_effects())
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
+
+
+## Der zweite Feuerball des Zwillingsfeuers, der auf seinen Start wartet.
+class PendingTwin:
+	var remaining_ms: float
+	var flights: Array[FireballFlight]
+
+
+## Ein Schuss der Figur: die Salve, dazu was die Kunstwerk-Effekte daraus machen. Jeder Glutkern-
+## Schuss macht seine Feuerbälle zu Glutkernen, jeder Zwillings-Schuss schickt dieselbe Salve noch
+## einmal los (`delay`, leicht versetzt, eigener Wurf je Feuerball). Der Zähler gehört zum Lauf.
+func launch_shot(
+	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+) -> void:
+	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng)
+	if not effects.has_any():
+		launch_volley(flights)
+		return
+
+	var plan := effects.plan_next_shot()
+	if plan.is_ember_core:
+		for flight in flights:
+			effects.mark_ember_core(flight)
+	launch_volley(flights)
+	if not plan.fires_twin:
+		return
+
+	var twin := PendingTwin.new()
+	twin.remaining_ms = effects.get_twin_delay_ms()
+	twin.flights = FireballVolley.launch(
+		stats, base_angle_rad + effects.get_twin_angle_offset_rad(), muzzle, rng
+	)
+	for twin_flight in twin.flights:
+		effects.mark_twin(twin_flight)
+	_pending_twins.append(twin)
 
 
 ## Zeigt die Feuerbälle eines Schusses (alle an der Stabspitze, je mit eigener Richtung).
@@ -47,6 +88,7 @@ func launch_volley(flights: Array[FireballFlight]) -> void:
 func advance(
 	delta_ms: float, enemies: Array[TargetCandidate], world_size: Vector2
 ) -> Array[AbilityHit]:
+	_release_due_twins(delta_ms)
 	var hits: Array[AbilityHit] = []
 	var still_flying: Array[FireballProjectile] = []
 	for projectile in _projectiles:
@@ -90,6 +132,18 @@ func set_debug_visible(should_show: bool) -> void:
 
 func is_debug_visible() -> bool:
 	return _is_debug_visible
+
+
+## Lässt die wartenden Zwillinge laufen; wer an der Reihe ist, startet jetzt.
+func _release_due_twins(delta_ms: float) -> void:
+	var still_waiting: Array[PendingTwin] = []
+	for twin in _pending_twins:
+		twin.remaining_ms -= delta_ms
+		if twin.remaining_ms <= 0.0:
+			launch_volley(twin.flights)
+		else:
+			still_waiting.append(twin)
+	_pending_twins = still_waiting
 
 
 func _end_flight(projectile: FireballProjectile, impact_position: Vector2) -> void:
