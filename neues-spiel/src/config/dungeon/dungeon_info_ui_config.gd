@@ -37,6 +37,8 @@ extends Resource
 	"Affixe",
 	"Beute",
 	"Kunstwerk-Effekte",
+	"Angriffe",
+	"Phasen und Wut",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

@@ -16,6 +16,10 @@ enum Category {
 	AFFIXES,
 	DROPS,
 	ARTWORK,
+	## Die Angriffe eines Bosses (das Boss-Regeln-Fenster des Warlock, `WarlockInfoBuilder`).
+	BOSS_ATTACKS,
+	## Phasen, Wut und Heilung eines Bosses.
+	BOSS_PHASES,
 }
 
 ## Die Überschrift.
