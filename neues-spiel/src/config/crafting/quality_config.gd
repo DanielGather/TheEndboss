@@ -53,6 +53,34 @@ extends Resource
 ## Trennzeichen zwischen den Teilen der Kurzzeile.
 @export var recipe_line_separator: String = " · "
 
+@export_group("Infobox")
+## Beschriftung des Knopfs, der die Infobox im Juwelier-Fenster öffnet.
+@export var info_button_text: String = "i"
+## Tooltip-Text des Knopfs (die Box selbst erscheint beim Darüberfahren).
+@export var info_button_tooltip: String = "Qualität und Kunstwerk-Effekte"
+## Titel der Infobox.
+@export var info_title: String = "Qualität beim Herstellen"
+## Breite der Infobox in Pixeln.
+@export var info_width_px: int = 460
+## Überschrift über der Tabelle der Stufen.
+@export var info_tiers_heading: String = "Qualitätsstufen"
+## Bonus einer Stufe in der Tabelle. Platzhalter: {percent} (Bonus auf alle Werte in Prozent).
+@export var info_bonus_format: String = "+{percent} %"
+## Hinweis unter der Tabelle. Platzhalter: {levels} (Level über dem Rezept für die volle Chance).
+@export var info_level_hint: String = (
+	"Chancen steigen, je weiter dein Level über dem Rezept-Level liegt " + "(voll bei +{levels})."
+)
+## Mitleids-Zeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality} (Name der Stufe)
+## und {count} (Herstellungen bis zur Garantie).
+@export var info_pity_format: String = "Garantiert {quality} in {count} Herstellung(en)."
+## Überschrift über der Liste der Kunstwerk-Effekte.
+@export var info_effects_heading: String = "Kunstwerk-Effekte"
+## Hinweis unter der Liste der Effekte.
+@export var info_effects_hint: String = (
+	"Ein Kunstwerk bekommt einen zufälligen Effekt. Gleiche Effekte wirken nur einmal. "
+	+ "Wirkt nur im aktiven Inventar, in Dungeon und Boss-Kampf."
+)
+
 
 ## Die Definition dieser Stufe, oder null, wenn es keine gibt.
 func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
@@ -121,6 +149,7 @@ func _find_display_problems() -> Array[String]:
 			PackedStringArray(["quality", "count"])
 		)
 	)
+	problems.append_array(_find_info_problems())
 	for line_tier in recipe_line_tiers:
 		if get_tier_def(line_tier) == null:
 			problems.append("recipe_line_tiers: Stufe %d ist nicht definiert." % line_tier)
@@ -131,6 +160,36 @@ func _find_display_problems() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("artwork_glow_alpha", artwork_glow_alpha, 0.0, 1.0)
 	)
+	return problems
+
+
+func _find_info_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var plain_texts: Dictionary[String, String] = {
+		"info_button_text": info_button_text,
+		"info_button_tooltip": info_button_tooltip,
+		"info_title": info_title,
+		"info_tiers_heading": info_tiers_heading,
+		"info_effects_heading": info_effects_heading,
+		"info_effects_hint": info_effects_hint,
+	}
+	for text_name in plain_texts:
+		if plain_texts[text_name].strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	var templates: Dictionary[String, Array] = {
+		"info_bonus_format": [info_bonus_format, ["percent"]],
+		"info_level_hint": [info_level_hint, ["levels"]],
+		"info_pity_format": [info_pity_format, ["quality", "count"]],
+	}
+	for template_name in templates:
+		var template_parts: Array = templates[template_name]
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				template_name, template_parts[0], PackedStringArray(template_parts[1])
+			)
+		)
+	if info_width_px < 1:
+		problems.append("info_width_px muss mindestens 1 sein (ist %d)." % info_width_px)
 	return problems
 
 

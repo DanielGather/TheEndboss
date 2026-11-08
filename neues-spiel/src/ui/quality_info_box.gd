@@ -1,0 +1,119 @@
+class_name QualityInfoBox
+extends PanelContainer
+## Die Infobox im Juwelier-Fenster (PRD Crafting-Qualität 7.1): die Qualitätsstufen mit Bonus und
+## den aktuellen Chancen des gewählten Rezepts, der Mitleids-Stand und alle Kunstwerk-Effekte mit
+## den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und angepinntes Fenster. Alle Texte
+## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs.
+
+## Kein Rezept gewählt: die Tabelle zeigt nur die Boni, keine Chancen.
+const NO_RECIPE: int = -1
+
+var _tier_rows: Array[Array] = []
+var _effect_entries: Array[Array] = []
+
+@onready var _title_label: Label = %TitleLabel
+@onready var _tiers_heading: Label = %TiersHeading
+@onready var _tier_grid: GridContainer = %TierGrid
+@onready var _level_hint_label: Label = %LevelHintLabel
+@onready var _pity_label: Label = %PityLabel
+@onready var _effects_heading: Label = %EffectsHeading
+@onready var _effect_list: VBoxContainer = %EffectList
+@onready var _effects_hint_label: Label = %EffectsHintLabel
+
+
+## Zeigt die Box für diesen Spielstand: Berufslevel, Level des gewählten Rezepts (`NO_RECIPE` =
+## keins) und Mitleids-Zähler des Berufs.
+func show_info(
+	game_content: GameContent, skill_level: int, recipe_level: int, pity_counter: int
+) -> void:
+	var config := game_content.quality_config
+	custom_minimum_size.x = config.info_width_px
+	_title_label.text = config.info_title
+	_tiers_heading.text = config.info_tiers_heading.to_upper()
+	_effects_heading.text = config.info_effects_heading.to_upper()
+	_show_tiers(config, skill_level, recipe_level)
+	_level_hint_label.text = config.info_level_hint.format({"levels": str(config.levels_to_max)})
+	_pity_label.visible = config.pity_enabled
+	_pity_label.text = (
+		config
+		. info_pity_format
+		. format(
+			{
+				"quality": config.get_tier_def(ItemQuality.Tier.MASTERWORK).display_name,
+				"count": str(QualityRoll.get_crafts_until_pity(config, pity_counter)),
+			}
+		)
+	)
+	_effects_hint_label.text = config.info_effects_hint
+	_show_effects(game_content.artwork_effect_pool)
+
+
+## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit gewähltem Rezept) Chance.
+func get_tier_rows() -> Array[Array]:
+	return _tier_rows
+
+
+## Die Hinweise von oben nach unten, nur die sichtbaren: Level-Hinweis, Mitleid, Effekt-Hinweis.
+func get_hint_texts() -> Array[String]:
+	var hints: Array[String] = [_level_hint_label.text]
+	if _pity_label.visible:
+		hints.append(_pity_label.text)
+	hints.append(_effects_hint_label.text)
+	return hints
+
+
+## Die Effekte in der Reihenfolge des Pools: Name und Erklärung.
+func get_effect_entries() -> Array[Array]:
+	return _effect_entries
+
+
+func _show_tiers(config: QualityConfig, skill_level: int, recipe_level: int) -> void:
+	_clear_children(_tier_grid)
+	_tier_rows.clear()
+	var has_recipe := recipe_level != NO_RECIPE
+	_tier_grid.columns = 3 if has_recipe else 2
+	var chances: Dictionary[ItemQuality.Tier, float] = {}
+	if has_recipe:
+		chances = QualityRoll.get_chances(config, skill_level, recipe_level)
+	var remaining_chance := 1.0
+	for chance: float in chances.values():
+		remaining_chance -= chance
+	chances[ItemQuality.Tier.NORMAL] = remaining_chance
+
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
+		var tier_def := config.get_tier_def(tier)
+		var bonus_percent := UpgradeStrengthTexts.format_number(tier_def.stat_bonus * 100.0)
+		var row: Array = [
+			tier_def.display_name, config.info_bonus_format.format({"percent": bonus_percent})
+		]
+		if has_recipe:
+			row.append(QualityRecipeLine.format_chance(chances[tier]))
+		_tier_rows.append(row)
+		for cell_index in row.size():
+			var cell_label := Label.new()
+			cell_label.text = row[cell_index]
+			if cell_index == 0:
+				cell_label.add_theme_color_override(&"font_color", tier_def.color)
+			_tier_grid.add_child(cell_label)
+
+
+func _show_effects(pool: ArtworkEffectPool) -> void:
+	_clear_children(_effect_list)
+	_effect_entries.clear()
+	for entry in pool.entries:
+		var effect := entry.effect
+		_effect_entries.append([effect.display_name, effect.describe()])
+		var name_label := Label.new()
+		name_label.text = effect.display_name
+		name_label.theme_type_variation = &"AccentLabel"
+		_effect_list.add_child(name_label)
+		var description_label := Label.new()
+		description_label.text = effect.describe()
+		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_effect_list.add_child(description_label)
+
+
+func _clear_children(container: Node) -> void:
+	for old_child in container.get_children():
+		container.remove_child(old_child)
+		old_child.queue_free()
