@@ -76,7 +76,8 @@ func test_there_is_no_hint_text_below_the_bar() -> void:
 	var arena := build_arena_with_boss()
 
 	assert_null(arena.get_node_or_null("%HintLabel"))
-	assert_eq(_bar_of(arena).get_parent().get_child_count(), 1, "nur die Leiste unten")
+	# Unten liegen nur die Leisten: die Effekt-Leiste (Etappe 6) und die Fähigkeitenleiste.
+	assert_eq(_bar_of(arena).get_parent().get_child_count(), 2, "nur die Leisten unten")
 
 
 func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:

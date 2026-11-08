@@ -143,6 +143,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _result_screen: BossResultScreen = %ResultScreen
 @onready var _ability_bar: AbilityBar = %AbilityBar
+@onready var _artwork_effect_bar: ArtworkEffectBar = %ArtworkEffectBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
 
 
@@ -171,6 +172,8 @@ func _ready() -> void:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
 	_update_ability_bar()
+	# Die Effekte stehen zu Kampfbeginn fest (PRD Crafting-Qualität 5.1) und wirken ab Etappe 7.
+	_artwork_effect_bar.show_effects(GameState.get_active_artwork_effects())
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
@@ -421,6 +424,7 @@ func _end_fight() -> void:
 	_aim_cursor.release()
 	_player.set_figure_alpha(1.0)
 	_ability_bar.visible = false
+	_artwork_effect_bar.visible = false
 
 
 ## Ein Frame nach der Entscheidung (`updateDefeatSequence`): Die Figur steht (Eingabe gesperrt),
