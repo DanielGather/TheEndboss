@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/quality_info_box.gd" id="1_script"]
+
+[node name="QualityInfoBox" type="PanelContainer"]
+theme_type_variation = &"DetailPanel"
+script = ExtResource("1_script")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelTitleLabel"
+autowrap_mode = 3
+
+[node name="TiersHeading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="TierGrid" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 3
+
+[node name="LevelHintLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="PityLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="EffectsHeading" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="EffectList" type="VBoxContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EffectsHintLabel" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
