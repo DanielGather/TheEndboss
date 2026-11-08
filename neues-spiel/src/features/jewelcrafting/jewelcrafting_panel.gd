@@ -11,16 +11,20 @@ extends VBoxContainer
 ## jedem Signal, das die Anzeige ändert. Die Auswahl in der Liste ist Zustand der Oberfläche und
 ## bleibt über ein `refresh()` erhalten. Alle Texte stehen in der `JewelcraftingUiConfig`.
 
+const InfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
+
 ## Die Texte des Juweliers.
 @export var ui_config: JewelcraftingUiConfig
 
 var _selected_recipe_id: String = ""
 var _debug_tools: JewelcraftingDebugTools = null
+var _info_popup: PopupPanel = null
 
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _loaded_content: VBoxContainer = %LoadedContent
 @onready var _skill_badge: SkillBadge = %SkillBadge
+@onready var _info_button: InfoButton = %InfoButton
 @onready var _recipe_layout: RecipeLayout = %RecipeLayout
 @onready var _list_column: VBoxContainer = %ListColumn
 @onready var _list_scroll: ScrollContainer = %ListScroll
@@ -82,6 +86,7 @@ func _ready() -> void:
 	_recipe_layout.detail = _detail
 	_recipe_list.recipe_selected.connect(_on_recipe_selected)
 	_detail.craft_requested.connect(_on_craft_requested)
+	_setup_info_button()
 	if JewelcraftingDebugTools.is_available():
 		_debug_tools = JewelcraftingDebugTools.new()
 		_list_column.add_child(_debug_tools)
@@ -153,6 +158,46 @@ func _get_group_title(recipe: RecipeDef, game_content: GameContent) -> String:
 	if frame == null:
 		return ui_config.jewelry_group_title
 	return ui_config.get_group_title(frame.catalog_group)
+
+
+## Das "i": Text aus der Config, beim Darüberfahren die Box als Tooltip, per Klick ein Fenster.
+func _setup_info_button() -> void:
+	var quality_config := GameState.game_content.quality_config
+	_info_button.text = quality_config.info_button_text
+	_info_button.tooltip_text = quality_config.info_button_tooltip
+	_info_button.tooltip_factory = _build_info_box
+	_info_button.pressed.connect(_on_info_pressed)
+
+
+## Eine frische Infobox für das gewählte Rezept. Ist keins gewählt oder hat das Rezept keinen
+## Qualitätswurf (Rahmen), zeigt sie nur die Boni ohne Chancen.
+func _build_info_box() -> Control:
+	var game_content := GameState.game_content
+	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	var recipe_level := QualityInfoBox.NO_RECIPE
+	if recipe != null and QualityRoll.is_quality_recipe(recipe, game_content):
+		recipe_level = recipe.required_level
+	var box := InfoBoxScene.instantiate() as QualityInfoBox
+	var skill_level := GameState.save_data.skills.get_progress(Skills.SkillType.JEWELCRAFTING).level
+	var pity_counter := GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+	box.ready.connect(box.show_info.bind(game_content, skill_level, recipe_level, pity_counter))
+	return box
+
+
+func _on_info_pressed() -> void:
+	if _info_popup == null:
+		_info_popup = PopupPanel.new()
+		add_child(_info_popup)
+	for old_box in _info_popup.get_children():
+		_info_popup.remove_child(old_box)
+		old_box.queue_free()
+	_info_popup.add_child(_build_info_box())
+	_info_popup.popup_centered()
+
+
+## Das Fenster der Infobox (zum Prüfen), oder `null`, solange noch keins geöffnet wurde.
+func get_info_popup() -> PopupPanel:
+	return _info_popup
 
 
 func _on_recipe_selected(recipe_id: String) -> void:
