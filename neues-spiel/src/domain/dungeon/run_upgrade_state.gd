@@ -10,6 +10,11 @@ extends RefCounted
 var player_level: int = 1
 ## Level-ups ohne angebotene legendäre Karte (Pity). `UpgradeRoller.roll` pflegt ihn.
 var pity_counter: int = 0
+## Wie oft in diesem Lauf schon neu gewürfelt wurde (`UpgradePoolConfig.rerolls_per_run`).
+var rerolls_used: int = 0
+## Der Pity-Zähler vor der Ziehung des offenen Level-ups; ein Neu-Würfeln setzt ihn zurück, damit
+## es nicht als weiteres Level-up zählt (`UpgradeRoller.roll` merkt ihn sich).
+var pity_before_roll: int = 0
 
 var _chosen_ids: Array[String] = []
 var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Eine add_*-Funktion je Effektart; mehr als 20 sind hier gewollt (eine flache Summe).
 class_name AbilityEffectTally
 extends RefCounted
 ## Die Summe der gewählten Level-up-Effekte (die Zwischenvariablen in
@@ -64,6 +66,10 @@ var spark_pierce: int = 0
 var phoenix_ash: PhoenixAshEffect = null
 ## Zuschlag auf die Bewegungsgeschwindigkeit der Figur in Prozent, additiv.
 var move_speed_bonus_percent: float = 0.0
+## Zuschlag auf die Krit-Chance in Prozentpunkten, additiv.
+var crit_chance_bonus_percent: float = 0.0
+## Zuschlag auf den Krit-Schaden in Prozentpunkten, additiv.
+var crit_damage_bonus_percent: float = 0.0
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -138,6 +144,14 @@ func add_pickup_radius_bonus(percent: float) -> void:
 
 func add_move_speed_bonus(percent: float) -> void:
 	move_speed_bonus_percent += percent
+
+
+func add_crit_chance_bonus(percent: float) -> void:
+	crit_chance_bonus_percent += percent
+
+
+func add_crit_damage_bonus(percent: float) -> void:
+	crit_damage_bonus_percent += percent
 
 
 func add_regen_bonus(amount_per_s: float) -> void:

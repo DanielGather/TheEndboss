@@ -44,6 +44,8 @@ extends FullscreenFeature
 signal boss_spawn_requested(boss: DungeonBossDef)
 ## Der Lauf hat begonnen ("Dungeon betreten" oder ein Neustart).
 signal run_started
+## Die Werte des Laufs haben sich geändert (Upgrade, Ausrüstung); das Charakterfenster zeigt sie.
+signal run_stats_changed(character: AbilityCharacterStats, bonuses: AbilityEffectTally)
 ## Das Leben der Figur hat sich geändert (Schaden, Regeneration, Lebensraub).
 signal player_hp_changed(hp: float, max_hp: float)
 ## Eine neue Welle hat begonnen (1-basiert, nur bei Wechsel).
@@ -403,13 +405,13 @@ func _refresh_stats() -> void:
 	_run_bonuses = AbilityEffectTally.from_effects(
 		_run.get_leveling().get_upgrades().get_chosen_effects()
 	)
-	_move_speed = (
-		final_stats.move_speed.total * (1.0 + _run_bonuses.move_speed_bonus_percent / 100.0)
-	)
-	_hp_regen = final_stats.hp_regen.total + _run_bonuses.hp_regen_bonus
 	_ability_character_stats = AbilityCharacterStats.from_final_stats(
 		final_stats, GameState.game_content.character_config
 	)
+	_ability_character_stats = _ability_character_stats.with_run_bonuses(_run_bonuses)
+	_move_speed = _ability_character_stats.move_speed
+	_hp_regen = _ability_character_stats.hp_regen
+	run_stats_changed.emit(_ability_character_stats, _run_bonuses)
 	if _vitals == null:
 		_vitals = PlayerVitals.create(final_stats.max_hp.total)
 	else:
@@ -438,6 +440,7 @@ func _connect_screens() -> void:
 	_endless_offer.continue_requested.connect(_on_endless_continue_requested)
 	_endless_offer.finish_requested.connect(_on_endless_finish_requested)
 	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
+	_level_up_overlay.reroll_requested.connect(_reroll_level_up)
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.next_tier_requested.connect(_on_next_tier_requested)
 	_result_screen.back_requested.connect(exit_requested.emit)
@@ -798,22 +801,30 @@ func _offer_next_level_up() -> bool:
 		var choices := _build_level_up_choices()
 		if choices.is_empty():
 			continue
-		_offered_choices = choices
-		_refresh_ability_list()
-		_set_paused(_config.pause_on_level_up)
-		# Ohne Pause liefe das Overlay sonst nicht (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
-		_level_up_overlay.process_mode = (
-			Node.PROCESS_MODE_WHEN_PAUSED if _config.pause_on_level_up else Node.PROCESS_MODE_ALWAYS
-		)
-		_level_up_overlay.show_choices(
-			choices, leveling.get_offered_level(), leveling.get_pick_counts()
-		)
-		level_up_offered.emit(choices)
+		_present_level_up(choices)
 		return true
 	return false
 
 
-func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
+## Zeigt diese Karten im Overlay (beim ersten Würfeln und nach dem Neu-Würfeln).
+func _present_level_up(choices: Array[AbilityUpgradeOption]) -> void:
+	_offered_choices = choices
+	_refresh_ability_list()
+	_set_paused(_config.pause_on_level_up)
+	_level_up_overlay.show_run_choices(choices, _run.get_leveling(), _config.pause_on_level_up)
+	level_up_offered.emit(choices)
+
+
+## Der Spieler würfelt die Karten des offenen Level-ups neu; ohne Versuche bleibt alles.
+func _reroll_level_up() -> void:
+	if _offered_choices.is_empty():
+		return
+	var choices := _build_level_up_choices(true)
+	if not choices.is_empty():
+		_present_level_up(choices)
+
+
+func _build_level_up_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
 	var options := LevelUpChoices.filter_disabled_ability_options(
 		_content.abilities.upgrades, _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	)
@@ -822,9 +833,7 @@ func _build_level_up_choices() -> Array[AbilityUpgradeOption]:
 			func(option: AbilityUpgradeOption) -> bool:
 				return UpgradeRarity.is_special(option.rarity)
 		)
-	var leveling := _run.get_leveling()
-	leveling.get_upgrades().player_level = leveling.get_offered_level()
-	return UpgradeRoller.roll(leveling.get_upgrades(), options, _content.upgrade_pool, _rng)
+	return _run.get_leveling().roll_level_up(options, _content.upgrade_pool, _rng, is_reroll)
 
 
 func _set_paused(should_pause: bool) -> void:

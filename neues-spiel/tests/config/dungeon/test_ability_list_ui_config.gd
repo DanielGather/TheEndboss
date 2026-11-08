@@ -122,6 +122,20 @@ func test_an_ability_with_a_pulse_shows_aura_damage_and_the_pulse_values() -> vo
 	assert_true(lines.has("Puls-AOE-Radius 350"), str(lines))
 
 
+func test_an_ability_with_vulnerability_shows_the_percent() -> void:
+	var config := _build_valid_config()
+	var info := _fireball_info()
+	info.vulnerability_percent = 15.0
+
+	assert_true(config.build_detail_lines(info).has("Gegner im Wirbel: +15 % Schaden"))
+
+
+func test_an_ability_without_vulnerability_shows_no_such_line() -> void:
+	var lines := _build_valid_config().build_detail_lines(_fireball_info())
+
+	assert_false(" ".join(lines).contains("Wirbel"), str(lines))
+
+
 func test_an_ability_without_radius_has_an_empty_radius_line() -> void:
 	var config := _build_valid_config()
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]

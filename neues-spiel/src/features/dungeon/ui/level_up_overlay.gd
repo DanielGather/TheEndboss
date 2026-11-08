@@ -16,6 +16,8 @@ extends Control
 
 ## Der Spieler hat dieses Upgrade gewählt.
 signal upgrade_chosen(option_id: String)
+## Der Spieler will die Karten neu würfeln.
+signal reroll_requested
 
 ## Überschrift, Texte, Stärke der Upgrades und Breite der Karten.
 @export var ui_config: DungeonUiConfig
@@ -31,6 +33,7 @@ var _lock_remaining_ms: float = 0.0
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _cards: HBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
+@onready var _reroll_button: Button = %RerollButton
 @onready var _legendary_sound_player: AudioStreamPlayer = %LegendarySoundPlayer
 
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, ui_config.level_up_screen_margin_px)
 	_cards.add_theme_constant_override(&"separation", ui_config.level_up_card_gap_px)
+	_reroll_button.pressed.connect(_request_reroll)
 
 
 func _process(delta: float) -> void:
@@ -64,6 +68,10 @@ func get_lock_remaining_ms() -> float:
 ## Zifferntasten wählen die Karte mit dieser Nummer, sobald die Sperre vorbei ist.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or _lock_remaining_ms > 0.0:
+		return
+	if event.is_action_pressed(&"level_up_reroll"):
+		get_viewport().set_input_as_handled()
+		_request_reroll()
 		return
 	var cards := get_cards()
 	for card_index in cards.size():
@@ -96,6 +104,42 @@ func show_choices(
 	else:
 		_unlock_cards()
 	_play_legendary_sound(options)
+
+
+## Zeigt die Karten dieses Laufs samt Knopf zum Neu-Würfeln. Ohne Pause (`pauses_world` falsch)
+## liefe das Overlay sonst nicht (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
+func show_run_choices(
+	options: Array[AbilityUpgradeOption], leveling: RunLeveling, pauses_world: bool
+) -> void:
+	process_mode = Node.PROCESS_MODE_WHEN_PAUSED if pauses_world else Node.PROCESS_MODE_ALWAYS
+	show_choices(options, leveling.get_offered_level(), leveling.get_pick_counts())
+	var total := upgrade_pool.rerolls_per_run
+	show_rerolls(total - leveling.get_upgrades().rerolls_used, total)
+
+
+## Zeigt den Knopf zum Neu-Würfeln mit den übrigen Versuchen; bei 0 ist er gesperrt. Ohne
+## Versuche im Lauf (`total` 0) fehlt er ganz.
+func show_rerolls(left: int, total: int) -> void:
+	_reroll_button.visible = total > 0
+	_reroll_button.disabled = left <= 0
+	_reroll_button.text = (
+		ui_config
+		. level_up_reroll_format
+		. format(
+			{
+				"key": InputActionText.get_key_text(&"level_up_reroll"),
+				"left": str(left),
+				"total": str(total),
+			}
+		)
+	)
+
+
+## Knopf und Taste wirken erst nach der Eingabesperre und nur, solange Versuche übrig sind.
+func _request_reroll() -> void:
+	if not visible or _lock_remaining_ms > 0.0 or _reroll_button.disabled:
+		return
+	reroll_requested.emit()
 
 
 func hide_choices() -> void:

@@ -10,6 +10,11 @@ extends Resource
 ## Karten pro Level-up (1 bis 6). Beispiel: 3.
 @export_range(1, 6) var choices_per_level_up: int = 3
 
+@export_group("Neu würfeln")
+## Wie oft der Spieler die Karten eines Level-ups in einem Lauf neu würfeln darf (mindestens 0,
+## 0 = aus). Beispiel: 5.
+@export var rerolls_per_run: int = 5
+
 @export_group("Seltenheit – Ziehchancen pro Karte")
 ## Relatives Gewicht von Normal. Die Gewichte werden auf 100 % normiert; Beispiel: 75.
 @export var weight_common: float = 75.0
@@ -92,6 +97,8 @@ func validate() -> Array[String]:
 		problems.append(
 			"choices_per_level_up muss von 1 bis 6 sein (ist %d)." % choices_per_level_up
 		)
+	if rerolls_per_run < 0:
+		problems.append("rerolls_per_run darf nicht negativ sein (ist %d)." % rerolls_per_run)
 	for weight_name: String in ["weight_common", "weight_rare", "weight_epic", "weight_legendary"]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(weight_name, get(weight_name))

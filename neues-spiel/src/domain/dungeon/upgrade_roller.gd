@@ -6,6 +6,7 @@ extends RefCounted
 ## Zufall liefert der eine `RandomNumberGenerator` des Laufs, der Stand kommt als `RunUpgradeState`.
 ##
 ## Die einzige Veränderung: `roll` zählt den Pity-Zähler des Stands weiter (PRD 5, Schritt 4).
+## `reroll` würfelt dasselbe Level-up neu: Der Zähler startet wieder beim Stand vor `roll`.
 ## Abweichung vom PRD: Ersatzkarten erscheinen nur, wenn gar keine Karte ziehbar ist; sind es
 ## weniger ziehbare als Plätze, bleibt die Auswahl kürzer (PRD 5, "statt Duplikate").
 
@@ -14,6 +15,37 @@ extends RefCounted
 ## Normal. `options` sind alle Upgrades des Pools. Kann leer sein, wenn es weder ziehbare Karten
 ## noch Ersatzkarten gibt.
 static func roll(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	state.pity_before_roll = state.pity_counter
+	return _draw_cards(state, options, config, rng)
+
+
+## Würfelt die Karten des offenen Level-ups neu und verbraucht einen Versuch
+## (`UpgradePoolConfig.rerolls_per_run`). Leer, wenn keine Versuche mehr übrig sind oder nichts zu
+## ziehen ist; dann bleibt der Stand unverändert.
+static func reroll(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	if state.rerolls_used >= config.rerolls_per_run:
+		return []
+	var pity_after_roll := state.pity_counter
+	state.pity_counter = state.pity_before_roll
+	var cards := _draw_cards(state, options, config, rng)
+	if cards.is_empty():
+		state.pity_counter = pity_after_roll
+		return cards
+	state.rerolls_used += 1
+	return cards
+
+
+static func _draw_cards(
 	state: RunUpgradeState,
 	options: Array[AbilityUpgradeOption],
 	config: UpgradePoolConfig,
@@ -146,7 +178,8 @@ static func _draw_by_rarity(
 	return null
 
 
-## Die ziehbaren Upgrades dieser Seltenheit, die noch nicht unter den Karten sind.
+## Die ziehbaren Upgrades dieser Seltenheit, deren Werteart (`stat_family`) noch nicht unter den
+## Karten ist; dieselbe Werteart erscheint nie zweimal, auch nicht in anderer Seltenheit.
 static func _find_available(
 	drawable: Array[AbilityUpgradeOption],
 	taken: Array[AbilityUpgradeOption],
@@ -154,9 +187,18 @@ static func _find_available(
 ) -> Array[AbilityUpgradeOption]:
 	var available: Array[AbilityUpgradeOption] = []
 	for option in _filter_by_rarity(drawable, rarity):
-		if not taken.has(option):
+		if not _is_family_taken(option, taken):
 			available.append(option)
 	return available
+
+
+static func _is_family_taken(
+	option: AbilityUpgradeOption, taken: Array[AbilityUpgradeOption]
+) -> bool:
+	for taken_card in taken:
+		if taken_card == option or taken_card.get_family_id() == option.get_family_id():
+			return true
+	return false
 
 
 ## Würfelt die Seltenheit nach den Gewichten; Legendär zählt 0, wenn nichts Legendäres ziehbar ist.

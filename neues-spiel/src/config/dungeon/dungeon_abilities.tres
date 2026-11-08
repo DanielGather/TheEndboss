@@ -33,6 +33,9 @@
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_vulnerability_effect.gd" id="x_vuln"]
 [ext_resource type="Script" path="res://src/config/dungeon/firewave_second_wave_effect.gd" id="x_wave2"]
 
+[ext_resource type="Script" path="res://src/config/dungeon/crit_chance_bonus_effect.gd" id="x_critchance"]
+[ext_resource type="Script" path="res://src/config/dungeon/crit_damage_bonus_effect.gd" id="x_critdamage"]
+
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
 tags = 5
@@ -88,6 +91,7 @@ percent = 2.0
 [sub_resource type="Resource" id="O_glowing_power_common"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power"
+stat_family = "glowing_power"
 label = "Glühende Macht"
 description = "Alle Fähigkeiten verursachen 2 % mehr Schaden."
 scope = 1
@@ -100,6 +104,7 @@ percent = 5.0
 [sub_resource type="Resource" id="O_glowing_power_rare"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_rare"
+stat_family = "glowing_power"
 label = "Glühende Macht"
 description = "Alle Fähigkeiten verursachen 5 % mehr Schaden."
 scope = 1
@@ -113,6 +118,7 @@ percent = 9.0
 [sub_resource type="Resource" id="O_glowing_power_epic"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_epic"
+stat_family = "glowing_power"
 label = "Glühende Macht"
 description = "Alle Fähigkeiten verursachen 9 % mehr Schaden."
 scope = 1
@@ -126,6 +132,7 @@ percent = 20.0
 [sub_resource type="Resource" id="O_glowing_power_legendary"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_legendary"
+stat_family = "glowing_power"
 label = "Glühende Macht"
 description = "Alle Fähigkeiten verursachen 20 % mehr Schaden."
 scope = 1
@@ -139,6 +146,7 @@ percent = 2.0
 [sub_resource type="Resource" id="O_wide_flames_common"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames"
+stat_family = "wide_flames"
 label = "Weite Flammen"
 description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 2 %."
 scope = 1
@@ -152,6 +160,7 @@ percent = 5.0
 [sub_resource type="Resource" id="O_wide_flames_rare"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_rare"
+stat_family = "wide_flames"
 label = "Weite Flammen"
 description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 5 %."
 scope = 1
@@ -166,6 +175,7 @@ percent = 9.0
 [sub_resource type="Resource" id="O_wide_flames_epic"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_epic"
+stat_family = "wide_flames"
 label = "Weite Flammen"
 description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 9 %."
 scope = 1
@@ -180,6 +190,7 @@ percent = 20.0
 [sub_resource type="Resource" id="O_wide_flames_legendary"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_legendary"
+stat_family = "wide_flames"
 label = "Weite Flammen"
 description = "Der AOE-Radius von Feuerwelle, Flammenmantel, Meteorschauer und Feuersturm wächst um 20 %."
 scope = 1
@@ -194,6 +205,7 @@ percent = 2.0
 [sub_resource type="Resource" id="O_swift_feet_common"]
 script = ExtResource("6_qdvuu")
 id = "swift_feet"
+stat_family = "swift_feet"
 label = "Schnelle Füße"
 description = "Du bewegst dich 2 % schneller."
 scope = 1
@@ -206,6 +218,7 @@ percent = 5.0
 [sub_resource type="Resource" id="O_swift_feet_rare"]
 script = ExtResource("6_qdvuu")
 id = "swift_feet_rare"
+stat_family = "swift_feet"
 label = "Schnelle Füße"
 description = "Du bewegst dich 5 % schneller."
 scope = 1
@@ -219,6 +232,7 @@ percent = 9.0
 [sub_resource type="Resource" id="O_swift_feet_epic"]
 script = ExtResource("6_qdvuu")
 id = "swift_feet_epic"
+stat_family = "swift_feet"
 label = "Schnelle Füße"
 description = "Du bewegst dich 9 % schneller."
 scope = 1
@@ -232,6 +246,7 @@ percent = 20.0
 [sub_resource type="Resource" id="O_swift_feet_legendary"]
 script = ExtResource("6_qdvuu")
 id = "swift_feet_legendary"
+stat_family = "swift_feet"
 label = "Schnelle Füße"
 description = "Du bewegst dich 20 % schneller."
 scope = 1
@@ -422,6 +437,116 @@ effect = SubResource("G38")
 max_picks_per_run = 5
 requires_upgrade_id = "unlock_meteor_shower"
 
+[sub_resource type="Resource" id="E_sharp_eye_common"]
+script = ExtResource("x_critchance")
+percent = 3.0
+
+[sub_resource type="Resource" id="O_sharp_eye_common"]
+script = ExtResource("6_qdvuu")
+id = "sharp_eye"
+stat_family = "sharp_eye"
+label = "Scharfes Auge"
+description = "Deine Fähigkeiten haben 3 % mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_sharp_eye_common")
+
+[sub_resource type="Resource" id="E_sharp_eye_rare"]
+script = ExtResource("x_critchance")
+percent = 5.0
+
+[sub_resource type="Resource" id="O_sharp_eye_rare"]
+script = ExtResource("6_qdvuu")
+id = "sharp_eye_rare"
+stat_family = "sharp_eye"
+label = "Scharfes Auge"
+description = "Deine Fähigkeiten haben 5 % mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_sharp_eye_rare")
+rarity = 1
+
+[sub_resource type="Resource" id="E_sharp_eye_epic"]
+script = ExtResource("x_critchance")
+percent = 8.0
+
+[sub_resource type="Resource" id="O_sharp_eye_epic"]
+script = ExtResource("6_qdvuu")
+id = "sharp_eye_epic"
+stat_family = "sharp_eye"
+label = "Scharfes Auge"
+description = "Deine Fähigkeiten haben 8 % mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_sharp_eye_epic")
+rarity = 4
+
+[sub_resource type="Resource" id="E_deadly_force_common"]
+script = ExtResource("x_critdamage")
+percent = 10.0
+
+[sub_resource type="Resource" id="O_deadly_force_common"]
+script = ExtResource("6_qdvuu")
+id = "deadly_force"
+stat_family = "deadly_force"
+label = "Tödliche Wucht"
+description = "Deine Treffer machen bei einem Krit 10 % mehr Schaden."
+scope = 1
+effect = SubResource("E_deadly_force_common")
+
+[sub_resource type="Resource" id="E_deadly_force_rare"]
+script = ExtResource("x_critdamage")
+percent = 15.0
+
+[sub_resource type="Resource" id="O_deadly_force_rare"]
+script = ExtResource("6_qdvuu")
+id = "deadly_force_rare"
+stat_family = "deadly_force"
+label = "Tödliche Wucht"
+description = "Deine Treffer machen bei einem Krit 15 % mehr Schaden."
+scope = 1
+effect = SubResource("E_deadly_force_rare")
+rarity = 1
+
+[sub_resource type="Resource" id="E_deadly_force_epic"]
+script = ExtResource("x_critdamage")
+percent = 25.0
+
+[sub_resource type="Resource" id="O_deadly_force_epic"]
+script = ExtResource("6_qdvuu")
+id = "deadly_force_epic"
+stat_family = "deadly_force"
+label = "Tödliche Wucht"
+description = "Deine Treffer machen bei einem Krit 25 % mehr Schaden."
+scope = 1
+effect = SubResource("E_deadly_force_epic")
+rarity = 4
+
+[sub_resource type="Resource" id="E_sharp_eye_legendary"]
+script = ExtResource("x_critchance")
+percent = 15.0
+
+[sub_resource type="Resource" id="O_sharp_eye_legendary"]
+script = ExtResource("6_qdvuu")
+id = "sharp_eye_legendary"
+stat_family = "sharp_eye"
+label = "Scharfes Auge"
+description = "Deine Fähigkeiten haben 15 % mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_sharp_eye_legendary")
+rarity = 2
+
+[sub_resource type="Resource" id="E_deadly_force_legendary"]
+script = ExtResource("x_critdamage")
+percent = 40.0
+
+[sub_resource type="Resource" id="O_deadly_force_legendary"]
+script = ExtResource("6_qdvuu")
+id = "deadly_force_legendary"
+stat_family = "deadly_force"
+label = "Tödliche Wucht"
+description = "Deine Treffer machen bei einem Krit 40 % mehr Schaden."
+scope = 1
+effect = SubResource("E_deadly_force_legendary")
+rarity = 2
+
 [sub_resource type="Resource" id="H1"]
 script = ExtResource("x_regen")
 amount_per_s = 0.2
@@ -524,4 +649,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2")])

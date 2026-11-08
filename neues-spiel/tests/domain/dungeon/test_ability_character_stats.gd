@@ -64,3 +64,31 @@ func test_from_final_stats_takes_the_baseline_from_the_character_config() -> voi
 
 	assert_eq(stats.attack_damage_baseline, character_config.attack_damage.default_value)
 	assert_gt(stats.attack_damage_baseline, 0.0)
+
+
+func test_from_final_stats_keeps_life_regeneration_and_speed_for_the_display() -> void:
+	var character_config := load(CHARACTER_CONFIG_PATH) as CharacterConfig
+
+	var stats := AbilityCharacterStats.from_final_stats(
+		_final_stats_with_distinct_values(), character_config
+	)
+
+	assert_eq(stats.max_hp, 111.0)
+	assert_eq(stats.hp_regen, 2.5)
+	assert_eq(stats.move_speed, 333.0)
+
+
+func test_run_bonuses_raise_regeneration_and_speed() -> void:
+	var character_config := load(CHARACTER_CONFIG_PATH) as CharacterConfig
+	var stats := AbilityCharacterStats.from_final_stats(
+		_final_stats_with_distinct_values(), character_config
+	)
+	var tally := AbilityEffectTally.new()
+	tally.add_regen_bonus(0.5)
+	tally.add_move_speed_bonus(10.0)
+
+	var boosted := stats.with_run_bonuses(tally)
+
+	assert_almost_eq(boosted.hp_regen, 3.0, 0.0001)
+	assert_almost_eq(boosted.move_speed, 366.3, 0.0001)
+	assert_eq(boosted.max_hp, 111.0)

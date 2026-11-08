@@ -50,6 +50,7 @@ func test_invalid_values_are_rejected() -> void:
 		"pity_after_level_ups": -1.0,
 		"max_legendary_per_run": -1.0,
 		"max_active_abilities": 0.0,
+		"rerolls_per_run": -1.0,
 	}
 	for property_name in bad_values:
 		var pool := UpgradePoolConfig.new()

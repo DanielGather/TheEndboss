@@ -78,6 +78,19 @@ func get_upgrades() -> RunUpgradeState:
 	return _upgrades
 
 
+## Die Karten des offenen Level-ups, neu gewürfelt (`is_reroll`) oder zum ersten Mal.
+func roll_level_up(
+	options: Array[AbilityUpgradeOption],
+	pool: UpgradePoolConfig,
+	rng: RandomNumberGenerator,
+	is_reroll: bool
+) -> Array[AbilityUpgradeOption]:
+	_upgrades.player_level = get_offered_level()
+	if is_reroll:
+		return UpgradeRoller.reroll(_upgrades, options, pool, rng)
+	return UpgradeRoller.roll(_upgrades, options, pool, rng)
+
+
 ## Alle gewählten Upgrades in der Reihenfolge der Wahl (eine Kopie).
 func get_chosen_upgrade_ids() -> Array[String]:
 	return _upgrades.get_chosen_ids()

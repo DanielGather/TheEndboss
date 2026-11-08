@@ -20,6 +20,12 @@ var cooldown_reduction: float
 var lifesteal: float
 ## Der Basiswert des Angriffsschadens (`CharacterConfig.attack_damage.default_value`), größer als 0.
 var attack_damage_baseline: float
+## Maximales Leben (`max_hp`); nur für die Anzeige, die Fähigkeiten brauchen es nicht.
+var max_hp: float = 0.0
+## Regeneration in Leben pro Sekunde (`hp_regen`, im Lauf mit dem Zuschlag der Upgrades).
+var hp_regen: float = 0.0
+## Bewegungsgeschwindigkeit (`move_speed`, im Lauf mit dem Zuschlag der Upgrades).
+var move_speed: float = 0.0
 
 
 static func create(
@@ -41,12 +47,29 @@ static func create(
 	return stats
 
 
+## Dieselben Werte mit den Krit-Zuschlägen der Upgrades im Lauf (Prozentpunkte auf Krit-Chance und
+## Krit-Schaden). Die Krit-Chance bleibt bei höchstens 100 %. Das Original bleibt unverändert.
+func with_run_bonuses(bonuses: AbilityEffectTally) -> AbilityCharacterStats:
+	var boosted := AbilityCharacterStats.create(
+		attack_damage,
+		minf(1.0, crit_chance + bonuses.crit_chance_bonus_percent / 100.0),
+		crit_damage + bonuses.crit_damage_bonus_percent / 100.0,
+		cooldown_reduction,
+		lifesteal,
+		attack_damage_baseline
+	)
+	boosted.max_hp = max_hp
+	boosted.hp_regen = hp_regen + bonuses.hp_regen_bonus
+	boosted.move_speed = move_speed * (1.0 + bonuses.move_speed_bonus_percent / 100.0)
+	return boosted
+
+
 ## Die Werte aus den Endwerten des Charakters (jeweils der begrenzte `total`); der Basiswert des
 ## Angriffsschadens kommt aus der `CharacterConfig`.
 static func from_final_stats(
 	final_stats: FinalStats, character_config: CharacterConfig
 ) -> AbilityCharacterStats:
-	return create(
+	var stats := create(
 		final_stats.attack_damage.total,
 		final_stats.crit_chance.total,
 		final_stats.crit_damage.total,
@@ -54,6 +77,10 @@ static func from_final_stats(
 		final_stats.lifesteal.total,
 		character_config.attack_damage.default_value
 	)
+	stats.max_hp = final_stats.max_hp.total
+	stats.hp_regen = final_stats.hp_regen.total
+	stats.move_speed = final_stats.move_speed.total
+	return stats
 
 
 ## Wie viel mal der Basiswert der Charakter an Angriffsschaden hat: Mit diesem Faktor wird der

@@ -113,6 +113,9 @@ var modifier_choice_tooltip_format: String = "{description}\nMehr Beute: +{bonus
 @export var level_up_hint_format: String = (
 	"{previous}/{next}: wechseln · {numbers}: direkt wählen" + " · {accept}: wählen · oder klicken"
 )
+## Knopf unter den Karten zum Neu-Würfeln; Platzhalter `{key}` (Taste), `{left}` (übrige Versuche)
+## und `{total}` (Versuche im Lauf).
+@export var level_up_reroll_format: String = "Neu würfeln [{key}] · noch {left} von {total}"
 ## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
 ## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
@@ -378,6 +381,7 @@ func validate() -> Array[String]:
 		"level_up_title": PackedStringArray(),
 		"level_up_prompt_format": PackedStringArray(["level"]),
 		"level_up_hint_format": PackedStringArray(["previous", "next", "accept", "numbers"]),
+		"level_up_reroll_format": PackedStringArray(["key", "left", "total"]),
 		"rarity_common_text": PackedStringArray(),
 		"rarity_rare_text": PackedStringArray(),
 		"rarity_epic_text": PackedStringArray(),

@@ -33,6 +33,10 @@ extends Resource
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Bewegungsgeschwindigkeit; Platzhalter `{percent}`.
 @export var move_speed_format: String = "+{percent} % Bewegungsgeschwindigkeit"
+## Krit-Chance; Platzhalter `{percent}` (Prozentpunkte).
+@export var crit_chance_format: String = "+{percent} % Krit-Chance"
+## Krit-Schaden; Platzhalter `{percent}` (Prozentpunkte).
+@export var crit_damage_format: String = "+{percent} % Krit-Schaden"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
 ## Funkenseelen; Platzhalter `{count}` (Funken je Orb) und `{pierce}` (durchschlagene Gegner).
@@ -107,6 +111,14 @@ func describe_move_speed(percent: float) -> String:
 	return move_speed_format.format({"percent": format_number(percent)})
 
 
+func describe_crit_chance(percent: float) -> String:
+	return crit_chance_format.format({"percent": format_number(percent)})
+
+
+func describe_crit_damage(percent: float) -> String:
+	return crit_damage_format.format({"percent": format_number(percent)})
+
+
 func describe_pickup_radius(percent: float) -> String:
 	return pickup_radius_format.format({"percent": format_number(percent)})
 
@@ -175,6 +187,8 @@ func validate() -> Array[String]:
 		"area_bonus_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"move_speed_format": PackedStringArray(["percent"]),
+		"crit_chance_format": PackedStringArray(["percent"]),
+		"crit_damage_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
 		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
 		"spark_souls_format": PackedStringArray(["count", "pierce"]),

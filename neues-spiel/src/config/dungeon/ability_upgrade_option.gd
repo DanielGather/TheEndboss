@@ -26,6 +26,10 @@ enum Scope {
 @export var label: String = ""
 ## Beschreibung in der Auswahl.
 @export_multiline var description: String = ""
+## Gemeinsamer Name derselben Werteart in mehreren Seltenheiten, z. B. "glowing_power" für die
+## normale, seltene, epische und legendäre Glühende Macht. Eine Auswahl zeigt nie zwei Karten
+## derselben Familie. Leer = die Option steht allein (die Familie ist ihre `id`).
+@export var stat_family: String = ""
 ## Symbol der Option (ein Emoji oder Zeichen) für die Leiste der gewählten Upgrades im Lauf.
 ## Leer = der erste Buchstabe des Namens.
 @export var icon: String = ""
@@ -81,6 +85,11 @@ func applies_to(ability_id: DungeonAbility.Id) -> bool:
 ## nach Optionen einer abgeschalteten Fähigkeit.
 func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
 	return scope == _scope_of(ability_id)
+
+
+## Die Familie für die Auswahl: `stat_family`, ohne Eintrag die eigene `id`.
+func get_family_id() -> String:
+	return id if stat_family.is_empty() else stat_family
 
 
 ## Ist die Zahl der Wahlen je Lauf begrenzt?

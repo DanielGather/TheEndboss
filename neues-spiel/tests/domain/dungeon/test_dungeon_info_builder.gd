@@ -146,3 +146,12 @@ func test_a_template_without_its_placeholder_is_rejected() -> void:
 
 	assert_string_contains(problems, "drop_line_format")
 	assert_string_contains(problems, "close_button_text")
+
+
+func test_the_firestorm_card_names_its_vulnerability_from_the_config() -> void:
+	var percent := _game_content.dungeon.abilities.firestorm.vulnerability_percent
+	var firestorm_texts := _texts_of(_build(), "Feuersturm")
+
+	assert_true(
+		firestorm_texts.has("Gegner im Wirbel: +%s %% Schaden" % int(percent)), str(firestorm_texts)
+	)

@@ -40,6 +40,8 @@ var strikes_per_spawn: int = 0
 var pulse_damage: float = 0.0
 ## Radius, auf den sich der Puls ausdehnt (Feuersturm); 0 = kein Puls.
 var pulse_radius_px: float = 0.0
+## Wie viel Prozent mehr Schaden Gegner im Wirbel von allem nehmen (Feuersturm); 0 = keine.
+var vulnerability_percent: float = 0.0
 
 
 static func from_fireball(
@@ -107,6 +109,7 @@ static func from_firestorm(stats: FirestormStats, cooldown_state: AbilityCooldow
 	info.damage = stats.damage_per_tick
 	info.pulse_damage = stats.pulse_damage
 	info.pulse_radius_px = stats.radius_px * stats.pulse_scale
+	info.vulnerability_percent = stats.vulnerability_percent
 	info.cooldown_ms = stats.pulse_interval_ms
 	info.cooldown = cooldown_state
 	info.crit_chance = stats.crit_chance

@@ -198,3 +198,46 @@ func test_move_speed_bonuses_add_up_in_the_tally() -> void:
 	var tally := AbilityEffectTally.from_effects([first, second] as Array[AbilityUpgradeEffect])
 
 	assert_eq(tally.move_speed_bonus_percent, 25.0)
+
+
+func test_crit_bonuses_add_up_in_the_tally() -> void:
+	var chance := CritChanceBonusEffect.new()
+	chance.percent = 3.0
+	var more_chance := CritChanceBonusEffect.new()
+	more_chance.percent = 5.0
+	var damage := CritDamageBonusEffect.new()
+	damage.percent = 15.0
+	var more_damage := CritDamageBonusEffect.new()
+	more_damage.percent = 25.0
+
+	var tally := AbilityEffectTally.from_effects(
+		[chance, more_chance, damage, more_damage] as Array[AbilityUpgradeEffect]
+	)
+
+	assert_eq(tally.crit_chance_bonus_percent, 8.0)
+	assert_eq(tally.crit_damage_bonus_percent, 40.0)
+
+
+func test_crit_bonuses_raise_the_ability_stats_in_percentage_points() -> void:
+	var base := AbilityCharacterStats.create(10.0, 0.05, 2.0, 0.1, 0.02, 10.0)
+
+	var boosted := base.with_run_bonuses(_crit_tally(10.0, 25.0))
+
+	assert_almost_eq(boosted.crit_chance, 0.15, 0.0001)
+	assert_almost_eq(boosted.crit_damage, 2.25, 0.0001)
+	assert_eq(boosted.attack_damage, 10.0)
+	assert_eq(boosted.cooldown_reduction, 0.1)
+	assert_eq(base.crit_chance, 0.05, "das Original bleibt")
+
+
+func test_the_crit_chance_never_exceeds_one_hundred_percent() -> void:
+	var base := AbilityCharacterStats.create(10.0, 0.95, 2.0, 0.0, 0.0, 10.0)
+
+	assert_eq(base.with_run_bonuses(_crit_tally(10.0, 0.0)).crit_chance, 1.0)
+
+
+func _crit_tally(chance_percent: float, damage_percent: float) -> AbilityEffectTally:
+	var tally := AbilityEffectTally.new()
+	tally.add_crit_chance_bonus(chance_percent)
+	tally.add_crit_damage_bonus(damage_percent)
+	return tally

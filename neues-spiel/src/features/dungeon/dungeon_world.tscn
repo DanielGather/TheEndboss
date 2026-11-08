@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cvat7u8gwwxsb"]
 
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/run_stats_window.tscn" id="run_stats_window"]
 [ext_resource type="Script" path="res://src/features/dungeon/dungeon_world.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/player_combat_config.tres" id="2_combat"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/damage_number.tscn" id="3_number"]
@@ -130,6 +131,9 @@ unique_name_in_owner = true
 [node name="EndlessOffer" parent="ScreenLayer" instance=ExtResource("21_endless")]
 unique_name_in_owner = true
 
+[node name="RunStatsWindow" parent="ScreenLayer" instance=ExtResource("run_stats_window")]
+unique_name_in_owner = true
+
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 
@@ -153,3 +157,8 @@ unique_name_in_owner = true
 [node name="UpgradeBar" parent="AbilityLayer" instance=ExtResource("30_upgrade_bar")]
 unique_name_in_owner = true
 visible = false
+
+[connection signal="run_stats_changed" from="." to="ScreenLayer/RunStatsWindow" method="set_stats"]
+[connection signal="player_hp_changed" from="." to="ScreenLayer/RunStatsWindow" method="set_hp"]
+[connection signal="run_started" from="." to="ScreenLayer/RunStatsWindow" method="enable"]
+[connection signal="run_finished" from="." to="ScreenLayer/RunStatsWindow" method="disable"]

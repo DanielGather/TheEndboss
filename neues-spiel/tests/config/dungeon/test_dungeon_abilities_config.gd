@@ -100,6 +100,14 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"swift_feet_rare",
 		"swift_feet_epic",
 		"swift_feet_legendary",
+		"sharp_eye",
+		"sharp_eye_rare",
+		"sharp_eye_epic",
+		"sharp_eye_legendary",
+		"deadly_force",
+		"deadly_force_rare",
+		"deadly_force_epic",
+		"deadly_force_legendary",
 		"magnetism",
 		"fireball_base_damage_boost",
 		"fireball_directional_ring",
@@ -158,6 +166,29 @@ func test_damage_area_and_speed_come_in_four_rarities_without_a_pick_limit() -> 
 			assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option.id)
 			assert_eq(option.effect.get("percent"), expected_percents[tier_index], option.id)
 	assert_true(_option("swift_feet").effect is MoveSpeedBonusEffect)
+
+
+func test_the_crit_cards_have_four_rarities_with_the_agreed_values() -> void:
+	var families: Dictionary[String, Array] = {
+		"sharp_eye": [3.0, 5.0, 8.0, 15.0],
+		"deadly_force": [10.0, 15.0, 25.0, 40.0],
+	}
+	var rarities: Array[UpgradeRarity.Rarity] = [
+		UpgradeRarity.Rarity.COMMON,
+		UpgradeRarity.Rarity.RARE,
+		UpgradeRarity.Rarity.EPIC,
+		UpgradeRarity.Rarity.LEGENDARY
+	]
+	for family in families:
+		for tier_index in 4:
+			var suffix := ["", "_rare", "_epic", "_legendary"][tier_index] as String
+			var option := _option(family + suffix)
+			assert_eq(option.rarity, rarities[tier_index], option.id)
+			assert_eq(option.stat_family, family, option.id)
+			assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option.id)
+			assert_eq(option.effect.get("percent"), families[family][tier_index], option.id)
+	assert_true(_option("sharp_eye").effect is CritChanceBonusEffect)
+	assert_true(_option("deadly_force").effect is CritDamageBonusEffect)
 
 
 func test_wide_flames_wait_for_an_area_or_an_aura() -> void:

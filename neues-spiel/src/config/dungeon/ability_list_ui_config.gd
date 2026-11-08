@@ -36,6 +36,8 @@ extends Resource
 @export var pulse_damage_format: String = "Puls-Schaden {damage}"
 ## Radius, auf den sich der Puls ausdehnt; Platzhalter `{radius}`.
 @export var pulse_radius_format: String = "Puls-AOE-Radius {radius}"
+## Anfälligkeit der Gegner im Wirbel (Feuersturm); Platzhalter `{percent}` (Prozent).
+@export var vulnerability_format: String = "Gegner im Wirbel: +{percent} % Schaden"
 ## AOE-Radius im Infokasten; Platzhalter `{radius}`.
 @export var radius_format: String = "AOE-Radius {radius}"
 ## Farbe der dunklen Fläche, die beim Abklingen das Symbol abdeckt.
@@ -106,6 +108,11 @@ func format_radius(info: AbilityInfo) -> String:
 	return radius_format.format({"radius": _number(radius_px)})
 
 
+## Die Anfälligkeit im Eintrag ("Gegner im Wirbel: +15 % Schaden").
+func format_vulnerability(percent: float) -> String:
+	return vulnerability_format.format({"percent": _number(percent)})
+
+
 ## Die Zeile "Verbessern mit: ..." einer Fähigkeit.
 func format_upgrade_hint(display: AbilityDisplay) -> String:
 	return upgrade_hint_format.format({"hint": display.upgrade_hint})
@@ -129,6 +136,8 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
+	if info.vulnerability_percent > 0.0:
+		lines.append(format_vulnerability(info.vulnerability_percent))
 	if info.pulse_radius_px > 0.0:
 		lines.append(pulse_radius_format.format({"radius": _number(info.pulse_radius_px)}))
 	if info.explosion_radius_px > 0.0:
@@ -177,6 +186,7 @@ func validate() -> Array[String]:
 		"pulse_damage_format": PackedStringArray(["damage"]),
 		"pulse_radius_format": PackedStringArray(["radius"]),
 		"radius_format": PackedStringArray(["radius"]),
+		"vulnerability_format": PackedStringArray(["percent"]),
 		"crit_chance_format": PackedStringArray(["percent"]),
 		"crit_damage_format": PackedStringArray(["factor"]),
 		"range_format": PackedStringArray(["range"]),

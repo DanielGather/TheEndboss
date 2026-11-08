@@ -26,7 +26,9 @@ static func build(
 	data.add_section(_build_rules(content, dungeon, tier, texts))
 	data.add_section(_build_stats(full_stats, dungeon_stats, content.stat_weights, texts))
 	data.add_section(_build_healing(content, enemies, ability_list_ui, texts))
-	for ability_section in _build_abilities(ability_list_ui, texts):
+	for ability_section in _build_abilities(
+		ability_list_ui, texts, game_content.dungeon.abilities.firestorm.vulnerability_percent
+	):
 		data.add_section(ability_section)
 	for upgrade_section in _build_upgrades(content, texts):
 		data.add_section(upgrade_section)
@@ -428,7 +430,9 @@ static func _describe_source(
 
 ## Eine Karte je Fähigkeit: Beschreibung und der Hinweis, womit man sie verbessert.
 static func _build_abilities(
-	ability_list_ui: AbilityListUiConfig, texts: DungeonInfoUiConfig
+	ability_list_ui: AbilityListUiConfig,
+	texts: DungeonInfoUiConfig,
+	firestorm_vulnerability_percent: float
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	var displays: Array[AbilityDisplay] = [
@@ -441,6 +445,12 @@ static func _build_abilities(
 	for display in displays:
 		var section := InfoSection.create(display.display_name, InfoSection.Category.ABILITIES)
 		section.add(InfoLine.create(display.description))
+		if display == ability_list_ui.firestorm:
+			section.add(
+				InfoLine.create(
+					ability_list_ui.format_vulnerability(firestorm_vulnerability_percent)
+				)
+			)
 		section.add(InfoLine.create(texts.ability_hint_heading, InfoLine.Tone.BETTER))
 		for hint_item in display.upgrade_hint.split(" · "):
 			section.add(InfoLine.create(texts.ability_hint_item_format.format({"item": hint_item})))

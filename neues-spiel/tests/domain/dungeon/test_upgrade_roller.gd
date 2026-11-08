@@ -44,6 +44,29 @@ func test_it_offers_three_different_cards() -> void:
 	assert_eq(unique_ids.size(), 3)
 
 
+func test_it_never_offers_the_same_stat_in_two_rarities() -> void:
+	var options: Array[AbilityUpgradeOption] = []
+	var rarities: Array[UpgradeRarity.Rarity] = [
+		UpgradeRarity.Rarity.COMMON, UpgradeRarity.Rarity.RARE, UpgradeRarity.Rarity.EPIC
+	]
+	for rarity in rarities:
+		var variant := UpgradeRollFixture.option("power_%d" % rarity, rarity)
+		variant.stat_family = "power"
+		options.append(variant)
+	options.append_array(_commons(4))
+
+	for seed_value in 50:
+		var families: Array[String] = []
+		for card in UpgradeRoller.roll(
+			UpgradeRollFixture.state_for(options),
+			options,
+			_pool,
+			UpgradeRollFixture.seeded(seed_value)
+		):
+			assert_false(families.has(card.get_family_id()), "Seed %d" % seed_value)
+			families.append(card.get_family_id())
+
+
 func test_the_number_of_cards_follows_the_pool() -> void:
 	_pool.choices_per_level_up = 5
 
@@ -201,3 +224,43 @@ func test_the_real_pool_offers_four_different_cards_on_level_one() -> void:
 	)
 
 	assert_eq(cards.size(), 4)
+
+
+# Neu würfeln
+
+
+func test_a_reroll_gives_new_cards_and_uses_up_an_attempt() -> void:
+	var options := _commons(8)
+	var state := UpgradeRollFixture.state_for(options)
+
+	var first := UpgradeRoller.roll(state, options, _pool, UpgradeRollFixture.seeded(1))
+	var second := UpgradeRoller.reroll(state, options, _pool, UpgradeRollFixture.seeded(2))
+
+	assert_eq(second.size(), _pool.choices_per_level_up)
+	assert_ne(UpgradeRollFixture.ids_of(second), UpgradeRollFixture.ids_of(first))
+	assert_eq(state.rerolls_used, 1)
+
+
+func test_a_reroll_keeps_the_pity_of_a_single_level_up() -> void:
+	var options := _commons(8)
+	var state := UpgradeRollFixture.state_for(options)
+	state.pity_counter = 4
+
+	UpgradeRoller.roll(state, options, _pool, UpgradeRollFixture.seeded(1))
+	UpgradeRoller.reroll(state, options, _pool, UpgradeRollFixture.seeded(2))
+	UpgradeRoller.reroll(state, options, _pool, UpgradeRollFixture.seeded(3))
+
+	assert_eq(state.pity_counter, 5)
+
+
+func test_a_reroll_without_attempts_left_gives_nothing() -> void:
+	var options := _commons(8)
+	var state := UpgradeRollFixture.state_for(options)
+	_pool.rerolls_per_run = 1
+	UpgradeRoller.roll(state, options, _pool, UpgradeRollFixture.seeded(1))
+	UpgradeRoller.reroll(state, options, _pool, UpgradeRollFixture.seeded(2))
+
+	var third := UpgradeRoller.reroll(state, options, _pool, UpgradeRollFixture.seeded(3))
+
+	assert_true(third.is_empty())
+	assert_eq(state.rerolls_used, 1)

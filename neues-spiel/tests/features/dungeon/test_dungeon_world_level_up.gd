@@ -180,3 +180,62 @@ func test_the_exp_filler_gives_exp_on_the_pick() -> void:
 	world.choose_upgrade("filler_exp")
 
 	assert_gt(world.get_run().get_leveling().get_xp(), xp_before)
+
+
+func test_a_reroll_offers_new_cards_and_uses_up_one_attempt() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var pool_config := game_content.dungeon.upgrade_pool
+	var used_before := world.get_run().get_leveling().get_upgrades().rerolls_used
+
+	_overlay_of(world).reroll_requested.emit()
+
+	assert_eq(world.get_run().get_leveling().get_upgrades().rerolls_used, used_before + 1)
+	assert_eq(world.get_offered_choices().size(), pool_config.choices_per_level_up)
+	assert_eq(_overlay_of(world).get_cards().size(), pool_config.choices_per_level_up)
+	assert_true(get_tree().paused, "das Level-up bleibt offen")
+
+
+func test_a_reroll_does_not_count_as_another_level_up_for_the_pity() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var upgrades := world.get_run().get_leveling().get_upgrades()
+	var pity_after_first_offer := upgrades.pity_counter
+
+	_overlay_of(world).reroll_requested.emit()
+	_overlay_of(world).reroll_requested.emit()
+
+	assert_eq(upgrades.pity_counter, pity_after_first_offer)
+
+
+func test_no_reroll_is_possible_once_all_attempts_are_used() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var upgrades := world.get_run().get_leveling().get_upgrades()
+	upgrades.rerolls_used = game_content.dungeon.upgrade_pool.rerolls_per_run
+	var offered_before := world.get_offered_choices()
+
+	_overlay_of(world).reroll_requested.emit()
+
+	assert_eq(upgrades.rerolls_used, game_content.dungeon.upgrade_pool.rerolls_per_run)
+	assert_eq(world.get_offered_choices(), offered_before)
+
+
+func test_the_reroll_button_shows_the_attempts_left_and_asks_for_a_reroll() -> void:
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	var overlay := _overlay_of(world)
+	overlay.advance(10000.0)
+	var total := game_content.dungeon.upgrade_pool.rerolls_per_run
+	var button := overlay.get_node("%RerollButton") as Button
+	assert_string_contains(button.text, "noch %d von %d" % [total, total])
+	watch_signals(overlay)
+
+	button.pressed.emit()
+
+	assert_signal_emitted(overlay, "reroll_requested")
+	assert_string_contains(button.text, "noch %d von %d" % [total - 1, total])

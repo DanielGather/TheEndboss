@@ -1,0 +1,128 @@
+class_name RunStatsWindow
+extends Control
+## Das Charakterfenster im Dungeon (Tab): alle Werte, die im Lauf zählen, mit Leben, Krit, Tempo,
+## Plus-Schaden, AOE-Radius und mehr. Neu, ohne Vorbild in der Referenz. Es hält den Lauf an,
+## solange es offen ist, und schließt mit Tab, Esc oder dem Knopf.
+##
+## Es kennt die Welt nicht: Die Welt meldet geänderte Werte (`run_stats_changed`), das Leben
+## (`player_hp_changed`), Start und Ende des Laufs; die Zeilen baut `RunStatsUiConfig`. Geöffnet
+## wird nur im laufenden Lauf und nur, wenn nichts anderes den Baum anhält (Level-up, Pause).
+## Es läuft immer (`PROCESS_MODE_ALWAYS`), damit Tab auch im laufenden Spiel ankommt.
+
+## Texte des Fensters.
+@export var ui_config: RunStatsUiConfig
+## Grenzen der Upgrades (Abklingzeit) wie im Kampf.
+@export var dungeon_config: DungeonConfig
+
+var _character: AbilityCharacterStats = null
+var _bonuses: AbilityEffectTally = null
+var _hp: float = 0.0
+var _is_enabled: bool = false
+
+@onready var _panel: TitledPanel = %Panel
+@onready var _rows: VBoxContainer = %Rows
+@onready var _hint_label: Label = %HintLabel
+@onready var _close_button: Button = %CloseButton
+
+
+func _ready() -> void:
+	visible = false
+	_panel.title = ui_config.title
+	_hint_label.text = ui_config.paused_hint
+	_close_button.text = ui_config.close_button_format.format(
+		{"key": InputActionText.get_key_text(&"run_stats")}
+	)
+	_close_button.pressed.connect(close)
+
+
+## Die Werte des Laufs, wie die Welt sie meldet; ein offenes Fenster zeigt sie sofort.
+func set_stats(character: AbilityCharacterStats, bonuses: AbilityEffectTally) -> void:
+	_character = character
+	_bonuses = bonuses
+	if visible:
+		_refresh()
+
+
+## Das Leben jetzt.
+func set_hp(hp: float, _max_hp: float) -> void:
+	_hp = hp
+
+
+## Der Lauf hat begonnen: Das Fenster darf sich öffnen.
+func enable() -> void:
+	_is_enabled = true
+
+
+## Der Lauf ist zu Ende (`run_finished`): Das Fenster öffnet sich nicht mehr.
+func disable(_result: DungeonRunResult) -> void:
+	_is_enabled = false
+
+
+func open() -> void:
+	if visible or not _is_enabled or _character == null or get_tree().paused:
+		return
+	get_tree().paused = true
+	_refresh()
+	visible = true
+	_close_button.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	get_tree().paused = false
+
+
+## `_input` statt `_unhandled_input`: Tab ist in Godot auch "nächstes Steuerelement" und käme sonst
+## nicht bis hier.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"run_stats"):
+		get_viewport().set_input_as_handled()
+		if visible:
+			close()
+		else:
+			open()
+	elif visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+## Die Zeilen, wie sie zu sehen sind: "Name: Wert", Überschriften ohne Wert.
+func get_line_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for row in _rows.get_children():
+		if row is Label:
+			texts.append((row as Label).text)
+			continue
+		var parts := PackedStringArray()
+		for cell in row.get_children():
+			parts.append((cell as Label).text)
+		texts.append(": ".join(parts))
+	return texts
+
+
+func _refresh() -> void:
+	for old_row in _rows.get_children():
+		_rows.remove_child(old_row)
+		old_row.queue_free()
+	var limits := dungeon_config.upgrade_limits if dungeon_config != null else null
+	for line in ui_config.build_lines(_character, _bonuses, _hp, limits):
+		_rows.add_child(_build_row(line))
+
+
+func _build_row(line: RunStatLine) -> Control:
+	var name_label := Label.new()
+	name_label.text = line.label
+	if line.is_heading:
+		name_label.theme_type_variation = &"SectionHeadingLabel"
+		return name_label
+	var row := HBoxContainer.new()
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var value_label := Label.new()
+	value_label.text = line.value_text
+	value_label.theme_type_variation = &"AccentLabel"
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
+	return row
