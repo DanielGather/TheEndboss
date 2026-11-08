@@ -5,6 +5,10 @@ extends RefCounted
 ## Welt herausgelöst, damit sie Platz behält. Die Welt gibt den Stand des Bildes und wendet die
 ## gelieferten Treffer an; die Klasse kennt weder Welt noch Spielstand. Zustand eines Laufs.
 
+## Die Schutz-Effekte der Kunstwerke im aktiven Raster (Funkenschild, Phönixfeder), zu Laufbeginn
+## aus dem `GameState`; ihr Zustand gehört zu diesem Lauf.
+var defense: ArtworkDefense = ArtworkDefense.new()
+
 var _sparks: SparkField = SparkField.new()
 var _spark_view: SparkView
 var _phoenix_view: PhoenixView
@@ -14,11 +18,13 @@ static func create(spark_view: SparkView, phoenix_view: PhoenixView) -> UpgradeB
 	var behaviors := UpgradeBehaviors.new()
 	behaviors._spark_view = spark_view
 	behaviors._phoenix_view = phoenix_view
+	behaviors.defense = ArtworkDefense.create(GameState.get_active_artwork_effects())
 	return behaviors
 
 
-## Lässt die Optik altern (Blitz, Explosion).
+## Lässt die Optik altern (Blitz, Explosion) und das Funkenschild (Fenster, Nachladen).
 func advance_views(delta_ms: float) -> void:
+	defense.tick(delta_ms)
 	_phoenix_view.advance(delta_ms)
 	_spark_view.advance(delta_ms)
 
@@ -59,9 +65,15 @@ func advance_sparks(
 	return hits
 
 
-## Phönixasche fängt den ersten Tod ab: Leben, Unverwundbarkeit, Explosion und Zeitlupe. Gibt die
-## Wiederbelebung zurück (ihre Treffer wendet die Welt an) oder `null`, wenn nichts abgefangen
-## wurde.
+## Nimmt das Funkenschild diesen Treffer auf (statt Schaden)? Verbraucht dann eine Ladung.
+func absorb_hit() -> bool:
+	return defense.absorb_hit()
+
+
+## Der Tod wird abgefangen: erst von der Phönixfeder (Kunstwerk), dann von Phönixasche. Jede belebt
+## einmal wieder (Leben, Unverwundbarkeit, Explosion; Phönixasche auch mit Zeitlupe), beide
+## zusammen also zweimal. Gibt die Wiederbelebung zurück (ihre Treffer wendet die Welt an) oder
+## `null`, wenn nichts abgefangen wurde.
 func revive_with_phoenix_ash(
 	run_bonuses: AbilityEffectTally,
 	upgrades: RunUpgradeState,
@@ -69,6 +81,9 @@ func revive_with_phoenix_ash(
 	player_position: Vector2,
 	fireball_damage: float
 ) -> PhoenixRevive:
+	var feather_revive := defense.try_revive(vitals, fireball_damage)
+	if feather_revive != null:
+		return feather_revive
 	var revive := PhoenixRevive.try_revive(run_bonuses, upgrades, vitals, fireball_damage)
 	if revive != null:
 		_phoenix_view.play(player_position, revive.effect)

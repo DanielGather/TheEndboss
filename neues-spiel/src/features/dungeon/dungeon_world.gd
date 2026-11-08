@@ -622,7 +622,7 @@ func _regenerate(delta_ms: float) -> void:
 func _damage_player(amount: float) -> void:
 	if amount <= 0.0:
 		return
-	if _vitals.is_invulnerable():
+	if _vitals.is_invulnerable() or _behaviors.absorb_hit():
 		return
 	_vitals.take_damage(amount)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)

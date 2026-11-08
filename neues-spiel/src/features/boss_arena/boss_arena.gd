@@ -127,6 +127,8 @@ var _hp_regen: float = 0.0
 var _lifesteal: float = 0.0
 ## Das Leben der Spielfigur in diesem Lauf (entsteht in `_refresh_stats`).
 var _vitals: PlayerVitals = null
+## Die Schutz-Effekte der Kunstwerke (Funkenschild, Phönixfeder); stehen zu Kampfbeginn fest.
+var _defense: ArtworkDefense = ArtworkDefense.new()
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
@@ -174,7 +176,10 @@ func _ready() -> void:
 		boss_loot_rng.randomize()
 	_update_ability_bar()
 	# Die Effekte stehen zu Kampfbeginn fest (PRD Crafting-Qualität 5.1).
-	_artwork_effect_bar.show_effects(GameState.get_active_artwork_effects())
+	var artwork_effects := GameState.get_active_artwork_effects()
+	_defense = ArtworkDefense.create(artwork_effects)
+	_artwork_effect_bar.show_effects(artwork_effects)
+	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
@@ -503,6 +508,10 @@ func _roll_loot_offer() -> BossLootOffer:
 ## flackert, solange sie unverwundbar ist (jeder zweite Abschnitt abgeblendet).
 func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
+	var charges_before := _defense.get_charges()
+	_defense.tick(delta_ms)
+	if _defense.get_charges() != charges_before:
+		_show_defense()
 	_vitals.tick(delta_ms)
 	_vitals.regenerate(_hp_regen, delta_ms, player_combat_config.hp_regen_enabled_in_boss_fight)
 	if _vitals.hp != hp_before:
@@ -693,13 +702,37 @@ func _apply_contact_damage() -> void:
 	_damage_player(player_combat_config.contact_damage)
 
 
-## Schaden an der Figur (`applyDamageToPlayer`): Das Leben sinkt höchstens bis 0, die Leiste hört
-## auf das Signal. Der Tod der Figur entscheidet am Ende des Frames `_decide_encounter`.
+## Schaden an der Figur (`applyDamageToPlayer`): Das Funkenschild nimmt den Treffer auf, wenn es
+## kann. Sonst sinkt das Leben höchstens bis 0, die Leiste hört auf das Signal. Fällt es auf 0,
+## fängt die Phönixfeder den Tod ab; sonst entscheidet am Ende des Frames `_decide_encounter`.
 func _damage_player(amount: float) -> void:
 	if amount <= 0.0:
 		return
+	if _defense.absorb_hit():
+		_show_defense()
+		return
 	_vitals.take_damage(amount)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_revive_with_feather()
+
+
+## Die Phönixfeder fängt den Tod ab: Leben und Unverwundbarkeit setzt `ArtworkDefense`, die
+## Explosion gibt dem Ziel Zusatzschaden, wenn es im Radius ist (mit Lebensraub nach Config).
+func _revive_with_feather() -> void:
+	var revive := _defense.try_revive(_vitals, _fireball_stats.damage)
+	if revive == null:
+		return
+	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_show_defense()
+	var target := _get_target_hitbox()
+	if target != null and revive.reaches(_player.position, target):
+		var explosion_roll := DamageRoll.create(revive.explosion_damage, false)
+		_on_effect_hit(target.center, explosion_roll, revive.lifesteal_coefficient)
+
+
+## Die Leiste zeigt Ladungen des Funkenschilds und die verbrauchte Feder.
+func _show_defense() -> void:
+	_artwork_effect_bar.show_defense(_defense, GameState.game_content.quality_config)
 
 
 ## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben.
