@@ -15,6 +15,9 @@ extends BossCharacter
 ## den Tod, was in der Luft ist verschwindet, und der Boss bewegt sich, schießt und trifft nicht
 ## mehr (in der Referenz endet der Kampf beim Sieg sofort).
 
+## Die Wut beginnt (einmal je Kampf). Die Arena lässt daraufhin die Kamera wackeln.
+signal enraged(shake_px: float, shake_ms: float)
+
 ## Alle Spielzahlen: Leben, Phasen, Bewegung, Wut, Geschoss, Welle, Säulen.
 @export var gameplay_config: WarlockGameplayConfig
 ## Optik: Körper, Clips, Hitboxen, Lebensleiste, Debug-Farben.
@@ -37,6 +40,7 @@ var _zone_views: Dictionary[int, Node2D] = {}
 var _fade_out_views: Dictionary[int, Node2D] = {}
 var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
+var _has_announced_enrage: bool = false
 var _last_player: CircleHitbox = null
 
 @onready var _pillars: Node2D = %Pillars
@@ -81,6 +85,8 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		return 0.0
 	_last_player = player
 	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
+	if _state.is_enraged() and not _has_announced_enrage:
+		_announce_enrage()
 	_sync_body_and_bar()
 	_sync_bolt_views()
 	_sync_wave_views()
@@ -246,6 +252,20 @@ func _remove_stale_views(views: Dictionary[int, Node2D], alive_ids: Dictionary[i
 func _free_view(view: Node2D) -> void:
 	view.get_parent().remove_child(view)
 	view.queue_free()
+
+
+## Die Wut beginnt (einmal je Kampf): Der Körper blitzt, bekommt seinen Farbton und zaubert
+## schneller; die Arena lässt die Kamera wackeln (`enraged`).
+func _announce_enrage() -> void:
+	_has_announced_enrage = true
+	var phases := gameplay_config.phases
+	_body.show_enrage(
+		phases.enrage_tint,
+		phases.enrage_flash_color,
+		phases.enrage_screen_shake_ms,
+		phases.enrage_cast_speed_multiplier
+	)
+	enraged.emit(phases.enrage_screen_shake_px, phases.enrage_screen_shake_ms)
 
 
 func _announce_defeat() -> void:

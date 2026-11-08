@@ -696,6 +696,8 @@ func _install_boss() -> void:
 		_boss.rng = boss_rng
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
+	if _boss is WarlockBoss:
+		(_boss as WarlockBoss).enraged.connect(_camera.shake)
 
 
 ## Ein Frame des Boss (`BossGame.update`): Er bewegt sich und greift an, der Schaden seiner Angriffe

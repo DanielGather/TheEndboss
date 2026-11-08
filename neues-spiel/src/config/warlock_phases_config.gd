@@ -27,6 +27,9 @@ extends Resource
 @export_group("Wut: Optik")
 ## Farbton des Warlock ab dem Beginn der Wut (Weiß = keine Tönung).
 @export var enrage_tint: Color = Color(1.0, 0.75, 0.75)
+## Farbe des kurzen Blitzes beim Beginn der Wut; er klingt in `enrage_screen_shake_ms` auf
+## `enrage_tint` ab.
+@export var enrage_flash_color: Color = Color(1.0, 0.2, 0.2)
 ## Stärke des Kamerawackelns beim Beginn der Wut in Pixeln (0 = kein Wackeln).
 @export var enrage_screen_shake_px: float = 4.0
 ## Dauer des Kamerawackelns beim Beginn der Wut in Millisekunden.

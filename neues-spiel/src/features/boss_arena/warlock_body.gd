@@ -14,6 +14,7 @@ extends Node2D
 
 var _is_dead: bool = false
 var _is_holding_first_frame: bool = false
+var _cast_speed: float = 1.0
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -41,6 +42,7 @@ func show_state(
 	_sprite.scale = Vector2(config.scale * (1.0 if facing_right else -1.0), config.scale)
 
 	var clip_name := WarlockAnimation.get_clip_name(state)
+	_sprite.speed_scale = _cast_speed if state == WarlockAnimation.State.CAST else 1.0
 	if _sprite.animation != clip_name or restart:
 		_sprite.play(clip_name)
 		# `play` mit demselben Namen setzt eine laufende Animation nicht zurück.
@@ -53,6 +55,18 @@ func show_state(
 	elif _is_holding_first_frame:
 		_is_holding_first_frame = false
 		_sprite.play(clip_name)
+
+
+## Die Wut beginnt: Der Körper blitzt kurz in `flash_color` und bleibt danach in `tint`; der Cast
+## spielt mit `cast_speed` (größer als 1 = schneller). Der Blitz klingt in `flash_ms` ab.
+func show_enrage(tint: Color, flash_color: Color, flash_ms: float, cast_speed: float) -> void:
+	_cast_speed = cast_speed
+	_sprite.modulate = flash_color
+	if flash_ms <= 0.0 or not is_inside_tree():
+		_sprite.modulate = tint
+		return
+	var fading := create_tween()
+	fading.tween_property(_sprite, "modulate", tint, flash_ms / 1000.0)
 
 
 ## Der Tod: Der Clip `death` spielt einmal und bleibt auf dem letzten Bild liegen.
