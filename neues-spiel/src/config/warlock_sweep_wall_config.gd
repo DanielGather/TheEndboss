@@ -32,7 +32,7 @@ extends Resource
 @export var color_edge: Color = Color("ffd27a")
 ## Farbe der Rückseite der Wand (dunkel).
 @export var color_back: Color = Color("5a0b0b")
-## Farbe der Vorwarnung am Rand und der Pfeile.
+## Farbe der Vorwarnung am Rand.
 @export var color_telegraph: Color = Color(1.0, 0.15, 0.1, 0.55)
 ## Wand mit Shader (fließendes Rauschen)? Aus: ein einfacher Farbverlauf.
 @export var use_shader: bool = true
@@ -52,10 +52,6 @@ extends Resource
 @export var telegraph_strip_width_px: float = 48.0
 ## Wie oft der Streifen der Vorwarnung pro Sekunde pulsiert.
 @export var telegraph_pulse_hz: float = 3.0
-## Anzahl der Pfeile der Vorwarnung, die in Laufrichtung zeigen.
-@export var telegraph_chevron_count: int = 5
-## Größe eines Pfeils der Vorwarnung in Einheiten.
-@export var telegraph_chevron_size_px: float = 36.0
 ## Stärke des Kamerawackelns, wenn die Wand erscheint, in Einheiten (0 = kein Wackeln).
 @export var screen_shake_px: float = 3.0
 ## Dauer des Kamerawackelns in Millisekunden.
@@ -88,8 +84,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if min_phase < 1:
 		problems.append("min_phase muss mindestens 1 sein (ist %d)." % min_phase)
-	if telegraph_chevron_count < 0 or particle_amount < 0:
-		problems.append("telegraph_chevron_count und particle_amount müssen mindestens 0 sein.")
+	if particle_amount < 0:
+		problems.append("particle_amount muss mindestens 0 sein.")
 	problems.append_array(_find_problems_of(_get_positive_values(), true))
 	problems.append_array(_find_problems_of(_get_non_negative_values(), false))
 	return problems
@@ -103,7 +99,6 @@ func _get_positive_values() -> Dictionary[String, float]:
 		"trail_length_px": trail_length_px,
 		"edge_width_px": edge_width_px,
 		"telegraph_strip_width_px": telegraph_strip_width_px,
-		"telegraph_chevron_size_px": telegraph_chevron_size_px,
 	}
 
 

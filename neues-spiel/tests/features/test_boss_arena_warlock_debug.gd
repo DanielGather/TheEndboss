@@ -1,18 +1,19 @@
 extends ArenaCombatTestCase
 
-# Zu den Debug-Tasten des Warlock (PRD Warlock-Mechaniken, Abschnitt 9: F7 Arkankugel, F8
-# Feuerwand, F9 Strahlenkreuz, F10 Wut) gibt es keine Referenz in TheIdle: alle Tests sind neu. Die
-# Tasten sind Actions der InputMap (Regel 3) und wirken nur im Debug-Build und im laufenden Kampf
-# gegen den Warlock. F7 bis F9 ignorieren Abklingzeit und Phase, F10 setzt das Leben auf die
-# Schwelle der Wut. Der Warlock steht still und greift sonst nicht an (`quiet_gameplay_config`),
-# alle Angriffe haben die Abklingzeit von 20 bis 14 s und sind ab Phase 2 frei.
+# Zu den Debug-Tasten des Warlock (PRD Warlock-Mechaniken, Abschnitt 9, hier die Tasten 7
+# Arkankugel, 8 Feuerwand, 9 Strahlenkreuz, 0 Wut statt F7 bis F10: F8 beendet das Spiel im Godot-
+# Editor) gibt es keine Referenz in TheIdle: alle Tests sind neu. Die Tasten sind Actions der
+# InputMap (Regel 3) und wirken nur im Debug-Build und im laufenden Kampf gegen den Warlock. F7 bis
+# F9 ignorieren Abklingzeit und Phase, F10 setzt das Leben auf die Schwelle der Wut. Der Warlock
+# steht still und greift sonst nicht an (`quiet_gameplay_config`), alle Angriffe haben die
+# Abklingzeit von 20 bis 14 s und sind ab Phase 2 frei.
 
 const AIM: Vector2 = Vector2(100.0, 902.0)
 const DEBUG_ACTIONS: Dictionary[StringName, Key] = {
-	&"debug_warlock_orb": KEY_F7,
-	&"debug_warlock_wall": KEY_F8,
-	&"debug_warlock_beams": KEY_F9,
-	&"debug_warlock_enrage": KEY_F10,
+	&"debug_warlock_orb": KEY_7,
+	&"debug_warlock_wall": KEY_8,
+	&"debug_warlock_beams": KEY_9,
+	&"debug_warlock_enrage": KEY_0,
 }
 
 
@@ -35,7 +36,7 @@ func _press(arena: BossArena, action: StringName) -> void:
 	arena._unhandled_input(event)
 
 
-func test_the_debug_actions_exist_with_the_function_keys_f7_to_f10() -> void:
+func test_the_debug_actions_exist_with_the_keys_7_8_9_0() -> void:
 	for action in DEBUG_ACTIONS:
 		assert_true(InputMap.has_action(action), "Action %s fehlt in project.godot" % action)
 		var keycodes: Array[Key] = []
@@ -129,3 +130,26 @@ func test_a_forced_wall_does_not_start_while_the_beams_run() -> void:
 
 	assert_eq(_attacks_of(arena).wall.get_state(), SweepWallAbility.State.IDLE)
 	assert_true(_attacks_of(arena).beams.is_active())
+
+
+func test_the_debug_build_has_four_buttons_at_the_bottom_right_that_trigger_the_attacks() -> void:
+	var arena := build_arena_with_boss(_warlock_gameplay())
+	var buttons := arena.find_children("*", "WarlockDebugButtons", true, false)
+
+	assert_eq(buttons.size(), 1)
+	var panel := buttons[0] as WarlockDebugButtons
+	assert_eq(panel.get_child_count(), 4)
+	assert_eq(panel.anchor_left, 1.0)
+	assert_eq(panel.anchor_top, 1.0)
+	for button in panel.get_children():
+		assert_eq((button as Button).focus_mode, Control.FOCUS_NONE)
+
+	((panel.get_child(1)) as Button).pressed.emit()
+	run_frames(arena, 1, AIM)
+	assert_eq(_attacks_of(arena).wall.get_state(), SweepWallAbility.State.TELEGRAPH)
+
+
+func test_a_release_build_has_no_debug_buttons() -> void:
+	var arena := build_arena_with_boss(_warlock_gameplay(), false)
+
+	assert_eq(arena.find_children("*", "WarlockDebugButtons", true, false).size(), 0)

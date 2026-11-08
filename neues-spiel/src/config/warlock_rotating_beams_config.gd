@@ -23,7 +23,7 @@ extends Resource
 ## Wut kann sie verkürzen (`enrage_telegraph_multiplier`).
 @export var telegraph_sec: float = 1.0
 ## Wie lange die Strahlen sich drehen (Sekunden).
-@export var active_sec: float = 6.0
+@export var active_sec: float = 10.0
 ## Wie lange die Strahlen verblassen (Sekunden). Auch das ohne Schaden.
 @export var fade_out_sec: float = 0.3
 ## Abklingzeit in Sekunden. Die Wut verkürzt sie (`enrage_cooldown_multiplier`).
@@ -50,6 +50,13 @@ extends Resource
 @export var rotation_deg_per_sec_max: float = 55.0
 ## Zufällige Drehrichtung? Aus: immer im Uhrzeigersinn.
 @export var random_direction: bool = true
+## Wechselt die Drehrichtung während der Drehung einmal zu einem zufälligen Zeitpunkt?
+@export var change_direction: bool = true
+## Frühester Zeitpunkt des Richtungswechsels, in Sekunden nach Beginn der Drehung.
+@export var direction_change_min_sec: float = 4.0
+## Spätester Zeitpunkt des Richtungswechsels (gewürfelt zwischen diesem und dem frühesten Wert). Ist
+## er größer als die Drehzeit, bleibt es manchmal bei einer Richtung.
+@export var direction_change_max_sec: float = 10.0
 
 @export_group("Schaden")
 ## Schaden an der Figur bei einem Treffer (mehrere Strahlen gleichzeitig zählen als einer).
@@ -103,6 +110,8 @@ func validate() -> Array[String]:
 		problems.append("beam_count muss mindestens 1 sein (ist %d)." % beam_count)
 	if particles_per_beam < 0 or teleport_particle_amount < 0:
 		problems.append("particles_per_beam und teleport_particle_amount müssen mindestens 0 sein.")
+	if direction_change_max_sec < direction_change_min_sec:
+		problems.append("direction_change_max_sec muss mindestens direction_change_min_sec sein.")
 	if not is_finite(telegraph_alpha) or telegraph_alpha < 0.0 or telegraph_alpha > 1.0:
 		problems.append("telegraph_alpha muss zwischen 0 und 1 liegen (ist %s)." % telegraph_alpha)
 	problems.append_array(_find_problems_of(_get_positive_values(), true))
@@ -134,6 +143,8 @@ func _get_non_negative_values() -> Dictionary[String, float]:
 		"beam_length_buffer_px": beam_length_buffer_px,
 		"rotation_deg_per_sec": rotation_deg_per_sec,
 		"rotation_deg_per_sec_max": rotation_deg_per_sec_max,
+		"direction_change_min_sec": direction_change_min_sec,
+		"direction_change_max_sec": direction_change_max_sec,
 		"damage_per_hit": damage_per_hit,
 		"hit_cooldown_sec": hit_cooldown_sec,
 		"glow_alpha": glow_alpha,

@@ -190,6 +190,7 @@ func _ready() -> void:
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
+	_install_warlock_debug_buttons()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -226,7 +227,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_handle_warlock_debug_input(event)
 
 
-## Die Debug-Tasten des Warlock (F7 Kugel, F8 Feuerwand, F9 Strahlenkreuz, F10 Wut): Sie lösen im
+## Die Debug-Tasten des Warlock (7 Kugel, 8 Feuerwand, 9 Strahlenkreuz, 0 Wut): Sie lösen im
 ## Debug-Build den jeweiligen Angriff aus.
 func _handle_warlock_debug_input(event: InputEvent) -> void:
 	for action in WARLOCK_DEBUG_ACTIONS:
@@ -234,6 +235,15 @@ func _handle_warlock_debug_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			trigger_warlock_debug(WARLOCK_DEBUG_ACTIONS[action])
 			return
+
+
+## Im Debug-Build gegen den Warlock: Knöpfe unten rechts für Kugel, Wand, Kreuz und Wut.
+func _install_warlock_debug_buttons() -> void:
+	if not is_debug_build or not _boss is WarlockBoss:
+		return
+	var buttons := WarlockDebugButtons.new()
+	buttons.trigger_requested.connect(trigger_warlock_debug)
+	$HudLayer.add_child(buttons)
 
 
 ## Löst einen Angriff oder die Wut des Warlock aus (nur im Debug-Build, nur im laufenden Kampf gegen

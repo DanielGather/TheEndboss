@@ -13,13 +13,6 @@ extends Node2D
 const GRADIENT_TEXTURE_SIZE_PX: int = 64
 ## Wie fein ein Kreis oder Bogen gezeichnet wird (Zahl der Ecken; reine Zeichen-Auflösung).
 const ARC_POINTS: int = 24
-## Wie weit ein Pfeil-Bogen der Vorwarnung reicht (Bogenmaß) und wie groß seine Spitze ist.
-const ARROW_ARC_RAD: float = 0.7
-## Wie weit der Bogen von der Linie entfernt beginnt (Bogenmaß).
-const ARROW_ARC_START_RAD: float = 0.2
-const ARROW_HEAD_PX: float = 14.0
-## Wie weit die Pfeil-Bögen vom Warlock entfernt liegen, im Verhältnis zum inneren Schutzradius.
-const ARROW_RADIUS_FACTOR: float = 2.0
 ## Wie lange ein Funke der Strahlen lebt, in Sekunden, und wie schnell er seitlich wegfliegt.
 const SPARK_LIFETIME_S: float = 0.5
 const SPARK_SPEED_PX: float = 120.0
@@ -38,7 +31,6 @@ var _previous_state: RotatingBeamsAbility.State = RotatingBeamsAbility.State.IDL
 var _state: RotatingBeamsAbility.State = RotatingBeamsAbility.State.IDLE
 var _progress: float = 0.0
 var _boss_position: Vector2 = Vector2.ZERO
-var _rotation_direction: float = 1.0
 var _beam_angles: Array[float] = []
 var _glow_lines: Array[Line2D] = []
 var _core_lines: Array[Line2D] = []
@@ -78,8 +70,6 @@ func _draw() -> void:
 	match _state:
 		RotatingBeamsAbility.State.MARKER, RotatingBeamsAbility.State.TELEPORT_IN:
 			_draw_marker()
-		RotatingBeamsAbility.State.TELEGRAPH:
-			_draw_direction_arrows()
 
 
 ## Zeigt den Zustand der Fähigkeit mit den Strahlen auf der Mitte des Warlock.
@@ -88,7 +78,6 @@ func show_beams(beams: RotatingBeamsAbility, boss_position: Vector2, arena_size:
 	_state = beams.get_state()
 	_progress = beams.get_state_progress()
 	_boss_position = boss_position
-	_rotation_direction = beams.get_rotation_direction()
 	_beam_angles = beams.get_beam_angles()
 	if _state == RotatingBeamsAbility.State.IDLE:
 		_hide_everything()
@@ -225,42 +214,6 @@ func _draw_marker() -> void:
 		marker_color,
 		_config.telegraph_width_px
 	)
-
-
-## Pfeil-Bögen zwischen den Linien, in Drehrichtung: Sie zeigen vorab, wohin sich die Strahlen
-## drehen.
-func _draw_direction_arrows() -> void:
-	var radius := _config.inner_safe_radius_px * ARROW_RADIUS_FACTOR
-	var blink := 0.6 + 0.4 * sin(TAU * _config.pulse_hz * _time_s)
-	var color := Color(_config.color_outer, clampf(_config.telegraph_alpha * 2.5 * blink, 0.0, 1.0))
-	for angle in _beam_angles:
-		var from_angle := angle + _rotation_direction * ARROW_ARC_START_RAD
-		var to_angle := from_angle + _rotation_direction * ARROW_ARC_RAD
-		draw_arc(
-			_boss_position,
-			radius,
-			minf(from_angle, to_angle),
-			maxf(from_angle, to_angle),
-			ARC_POINTS,
-			color,
-			_config.telegraph_width_px
-		)
-		_draw_arrow_head(radius, to_angle, color)
-
-
-## Die Spitze eines Pfeil-Bogens am Ende des Bogens, in Drehrichtung.
-func _draw_arrow_head(radius: float, end_angle: float, color: Color) -> void:
-	var tip := _boss_position + Vector2.from_angle(end_angle) * radius
-	var tangent := Vector2.from_angle(end_angle + _rotation_direction * PI / 2.0)
-	var outward := Vector2.from_angle(end_angle)
-	var points := PackedVector2Array(
-		[
-			tip - tangent * ARROW_HEAD_PX + outward * ARROW_HEAD_PX / 2.0,
-			tip,
-			tip - tangent * ARROW_HEAD_PX - outward * ARROW_HEAD_PX / 2.0,
-		]
-	)
-	draw_polyline(points, color, _config.telegraph_width_px)
 
 
 ## Für jeden Strahl: dünne Linie der Vorwarnung, Glühen, Kern und Funken. Die Anzahl kommt aus der

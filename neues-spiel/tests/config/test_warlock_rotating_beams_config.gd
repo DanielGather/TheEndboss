@@ -35,7 +35,10 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.teleport_out_sec, 0.4)
 	assert_eq(config.teleport_marker_sec, 0.6)
 	assert_eq(config.telegraph_sec, 1.0)
-	assert_eq(config.active_sec, 6.0)
+	assert_eq(config.active_sec, 10.0)
+	assert_true(config.change_direction)
+	assert_eq(config.direction_change_min_sec, 4.0)
+	assert_eq(config.direction_change_max_sec, 10.0)
 	assert_eq(config.fade_out_sec, 0.3)
 	assert_eq(config.cooldown_s, 20.0)
 	assert_eq(config.min_phase, 2)
@@ -155,3 +158,18 @@ func test_the_telegraph_alpha_must_lie_between_zero_and_one() -> void:
 		config.telegraph_alpha = invalid_alpha
 
 		assert_string_contains(_problems_of(config), "telegraph_alpha", "%s" % invalid_alpha)
+
+
+func test_the_direction_change_window_must_not_end_before_it_starts() -> void:
+	var config := WarlockRotatingBeamsConfig.new()
+	config.direction_change_min_sec = 5.0
+	config.direction_change_max_sec = 4.0
+	var negative := WarlockRotatingBeamsConfig.new()
+	negative.direction_change_min_sec = -1.0
+	var same := WarlockRotatingBeamsConfig.new()
+	same.direction_change_min_sec = 3.0
+	same.direction_change_max_sec = 3.0
+
+	assert_string_contains(_problems_of(config), "direction_change_max_sec")
+	assert_string_contains(_problems_of(negative), "direction_change_min_sec")
+	assert_eq(same.validate(), [] as Array[String])

@@ -21,6 +21,9 @@ func before_each() -> void:
 	_config.cooldown_s = 1.0
 	_config.randomize_start_angle = false
 	_config.random_direction = false
+	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel (eigene Tests unten).
+	_config.active_sec = 6.0
+	_config.change_direction = false
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = 1
 

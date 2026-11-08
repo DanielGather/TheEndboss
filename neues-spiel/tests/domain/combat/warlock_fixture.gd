@@ -69,6 +69,9 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	config.sweep_wall.enabled = false
 	config.rotating_beams = _copy_of(BEAMS_CONFIG_PATH) as WarlockRotatingBeamsConfig
 	config.rotating_beams.enabled = false
+	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel.
+	config.rotating_beams.active_sec = 6.0
+	config.rotating_beams.change_direction = false
 	return config
 
 

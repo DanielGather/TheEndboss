@@ -20,6 +20,9 @@ func before_each() -> void:
 	_config.cooldown_s = 1.0
 	_config.randomize_start_angle = false
 	_config.random_direction = false
+	# Feste Zeitachse der Tests: 6 s Drehung, ohne Richtungswechsel (eigene Tests unten).
+	_config.active_sec = 6.0
+	_config.change_direction = false
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = 1
 
@@ -169,3 +172,41 @@ func test_the_long_axis_of_each_box_follows_its_beam() -> void:
 
 		assert_true(ObbCollision.circle_intersects_obb(on_beam, box), "Strahl %d" % beam_index)
 		assert_false(ObbCollision.circle_intersects_obb(beside_beam, box), "Strahl %d" % beam_index)
+
+
+# --- Richtungswechsel ---
+
+
+func test_the_direction_change_time_is_rolled_between_the_limits() -> void:
+	_config.change_direction = true
+	_config.direction_change_min_sec = 4.0
+	_config.direction_change_max_sec = 10.0
+	var seen: Array[float] = []
+	for seed_value in range(1, 21):
+		_rng.seed = seed_value
+		var change_s := _after(10).get_direction_change_s()
+		assert_between(change_s, 4.0, 10.0, "Seed %d" % seed_value)
+		seen.append(change_s)
+
+	assert_gt(seen.max() - seen.min(), 2.0, "die Zeitpunkte sind verschieden")
+
+
+func test_without_a_direction_change_there_is_none_and_no_roll_is_used() -> void:
+	var twin := RandomNumberGenerator.new()
+	twin.seed = 1
+
+	var ability := _after(10)
+
+	assert_eq(ability.get_direction_change_s(), INF)
+	assert_eq(_rng.randf(), twin.randf())
+
+
+func test_the_beams_turn_back_after_the_direction_change() -> void:
+	# Wechsel nach 2 s: 40 * 2 + 1,25 * 4 = 85 Grad; bei t = 4 wären es 180, es sind 2 * 85 - 180 =
+	# -10 Grad. Das Drehen beginnt im Schritt 33, Schritt 73 ist 4 s später.
+	_config.change_direction = true
+	_config.direction_change_min_sec = 2.0
+	_config.direction_change_max_sec = 2.0
+
+	assert_almost_eq(_degrees(_after(53).get_beam_angles()[0]), 85.0, 0.001)
+	assert_almost_eq(_degrees(_after(73).get_beam_angles()[0]), 350.0, 0.001)

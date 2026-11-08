@@ -1,7 +1,7 @@
 class_name SweepWallView
 extends Node2D
 ## Die Feuerwand in der Szene (PRD Warlock-Mechaniken, Abschnitt 3): In der Vorwarnung glüht der
-## Rand der Startseite (ein pulsierender Streifen mit Pfeilen in Laufrichtung), danach fährt der
+## Rand der Startseite (ein pulsierender roter Streifen), danach fährt der
 ## Körper der Wand (Shader oder Farbverlauf, additiv) mit heller, flackernder Vorderkante, Funken
 ## nach hinten und einem verblassenden Nachglühen. Die Ansicht führt nur aus: Zustand, Seite und Ort
 ## entscheidet die Domain (`SweepWallAbility`); die Ansicht folgt ihr (`show_wall`). Alle Farben,
@@ -64,12 +64,9 @@ func _draw() -> void:
 	var pulse := 0.6 + 0.4 * sin(TAU * _config.telegraph_pulse_hz * _time_s)
 	var strip_color := Color(_config.color_telegraph, _config.color_telegraph.a * pulse)
 	var strip_x := 0.0
-	var direction := 1.0
 	if _telegraph_origin == SweepWallAbility.Origin.RIGHT:
 		strip_x = _arena_size.x - _config.telegraph_strip_width_px
-		direction = -1.0
 	draw_rect(Rect2(strip_x, 0.0, _config.telegraph_strip_width_px, _arena_size.y), strip_color)
-	_draw_chevrons(strip_x + _config.telegraph_strip_width_px / 2.0, direction, strip_color)
 
 
 ## Zeigt den Zustand der Fähigkeit: Vorwarnung am Rand, fahrende Wand oder nichts.
@@ -145,22 +142,6 @@ func hide_wall() -> void:
 	_edge.visible = false
 	_sparks.emitting = false
 	queue_redraw()
-
-
-## Pfeile in Laufrichtung, gleichmäßig über die Höhe des Streifens verteilt.
-func _draw_chevrons(center_x: float, direction: float, color: Color) -> void:
-	var size := _config.telegraph_chevron_size_px
-	var count := _config.telegraph_chevron_count
-	for chevron_index in count:
-		var center_y := _arena_size.y * (chevron_index + 0.5) / count
-		var points := PackedVector2Array(
-			[
-				Vector2(center_x - direction * size / 2.0, center_y - size / 2.0),
-				Vector2(center_x + direction * size / 2.0, center_y),
-				Vector2(center_x - direction * size / 2.0, center_y + size / 2.0),
-			]
-		)
-		draw_polyline(points, Color(color, 1.0), _config.edge_width_px)
 
 
 func _setup_body() -> void:

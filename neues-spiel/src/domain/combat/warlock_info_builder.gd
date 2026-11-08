@@ -168,6 +168,27 @@ static func _build_beams(
 			)
 		)
 	)
+	if config.change_direction:
+		(
+			section
+			. add(
+				(
+					InfoLine
+					. create(
+						(
+							texts
+							. beams_direction_change_format
+							. format(
+								{
+									"change_min": _number(config.direction_change_min_sec),
+									"change_max": _number(config.direction_change_max_sec),
+								}
+							)
+						)
+					)
+				)
+			)
+		)
 	section.add(InfoLine.create(texts.beams_chance_text, InfoLine.Tone.BETTER))
 	if not is_equal_approx(config.boss_damage_taken_multiplier, 1.0):
 		section.add(

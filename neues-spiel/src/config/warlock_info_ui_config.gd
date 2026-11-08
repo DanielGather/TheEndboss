@@ -69,7 +69,7 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 @export_multiline var beams_description_format: String = (
 	"Der Warlock verschwindet, in der Mitte der Arena glüht ein roter Kreis, dann erscheint er "
 	+ "dort und {count} Strahlen im gleichen Abstand drehen sich {active} s lang um ihn. "
-	+ "Startwinkel und Drehrichtung sind zufällig; dünne Linien und Pfeile zeigen sie "
+	+ "Startwinkel und Drehrichtung sind zufällig; dünne Linien zeigen die Startrichtungen "
 	+ "{telegraph} s vorher."
 )
 ## Drehtempo; Platzhalter `{speed_start}`, `{speed_end}` (Grad pro Sekunde).
@@ -86,6 +86,11 @@ var orb_fan_format: String = "Pro Schuss fliegen {count} Kugeln im Fächer, {spr
 @export_multiline var beams_chance_text: String = (
 	"Während sich die Strahlen drehen, steht der Warlock still in der Mitte und lässt sich treffen: "
 	+ "Das ist deine Chance auf Schaden."
+)
+## Nur mit Richtungswechsel; Platzhalter `{change_min}`, `{change_max}` (Sekunden).
+@export var beams_direction_change_format: String = (
+	"Zu einem zufälligen Zeitpunkt zwischen Sekunde {change_min} und {change_max} wechselt die "
+	+ "Drehrichtung einmal."
 )
 ## Nur bei mehr Schaden am Warlock; Platzhalter `{factor}`.
 @export var beams_boss_multiplier_format: String = "Er nimmt dabei {factor}-fachen Schaden."
@@ -173,6 +178,7 @@ func _get_texts() -> Dictionary[String, String]:
 		"beams_speed_format": beams_speed_format,
 		"beams_damage_format": beams_damage_format,
 		"beams_chance_text": beams_chance_text,
+		"beams_direction_change_format": beams_direction_change_format,
 		"beams_boss_multiplier_format": beams_boss_multiplier_format,
 		"beams_untargetable_text": beams_untargetable_text,
 		"beams_cooldown_format": beams_cooldown_format,

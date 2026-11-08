@@ -36,6 +36,7 @@ var _ms_in_state: float = 0.0
 var _telegraph_ms: float = 0.0
 var _start_angle_rad: float = 0.0
 var _rotation_direction: float = 1.0
+var _direction_change_s: float = INF
 var _hit_cooldown_remaining_ms: float = 0.0
 var _is_cast_requested: bool = false
 var _has_arrived: bool = false
@@ -77,7 +78,12 @@ func get_start_angle() -> float:
 	return _start_angle_rad
 
 
-## Die Drehrichtung: +1 im Uhrzeigersinn, -1 dagegen.
+## Wann die Drehrichtung wechselt, in Sekunden nach Beginn der Drehung (`INF` = nie).
+func get_direction_change_s() -> float:
+	return _direction_change_s
+
+
+## Die Drehrichtung zu Beginn: +1 im Uhrzeigersinn, -1 dagegen.
 func get_rotation_direction() -> float:
 	return _rotation_direction
 
@@ -209,6 +215,12 @@ func _wait(
 
 	_start_angle_rad = rng.randf() * TAU if _config.randomize_start_angle else 0.0
 	_rotation_direction = (1.0 if rng.randf() < 0.5 else -1.0) if _config.random_direction else 1.0
+	_direction_change_s = INF
+	if _config.change_direction:
+		_direction_change_s = (
+			_config.direction_change_min_sec
+			+ rng.randf() * (_config.direction_change_max_sec - _config.direction_change_min_sec)
+		)
 	_telegraph_ms = _config.telegraph_sec * 1000.0 * telegraph_multiplier
 	_ms_until_next_cast = _config.cooldown_s * 1000.0 * cooldown_multiplier
 	_hit_cooldown_remaining_ms = 0.0
@@ -291,10 +303,17 @@ func _get_rotation_rad() -> float:
 	var growth_per_s := (
 		(_config.rotation_deg_per_sec_max - _config.rotation_deg_per_sec) / _config.active_sec
 	)
-	var turned_deg := (
-		_config.rotation_deg_per_sec * elapsed_s + 0.5 * growth_per_s * elapsed_s * elapsed_s
-	)
+	var turned_deg := _get_turned_deg(elapsed_s, growth_per_s)
+	if elapsed_s > _direction_change_s:
+		# Nach dem Wechsel läuft das Tempo weiter wie bisher, nur die Drehung geht zurück.
+		var turned_at_change := _get_turned_deg(_direction_change_s, growth_per_s)
+		turned_deg = 2.0 * turned_at_change - turned_deg
 	return deg_to_rad(turned_deg) * _rotation_direction
+
+
+## Wie viele Grad die Strahlen nach dieser Zeit ohne Richtungswechsel gedreht wären.
+func _get_turned_deg(elapsed_s: float, growth_per_s: float) -> float:
+	return _config.rotation_deg_per_sec * elapsed_s + 0.5 * growth_per_s * elapsed_s * elapsed_s
 
 
 ## Trifft einer der Strahlen die Figur und ist kein Schutz mehr nach dem letzten Treffer da? Mehrere

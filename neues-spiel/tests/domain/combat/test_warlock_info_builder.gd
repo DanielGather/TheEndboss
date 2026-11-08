@@ -120,7 +120,8 @@ func test_the_beams_section_names_its_numbers() -> void:
 	var text := _text_of(_build(), "Strahlenkreuz")
 
 	assert_string_contains(text, "4 Strahlen")
-	assert_string_contains(text, "6 s lang")
+	assert_string_contains(text, "10 s lang")
+	assert_string_contains(text, "zwischen Sekunde 4 und 10")
 	assert_string_contains(text, "1 s vorher")
 	assert_string_contains(text, "40° pro Sekunde")
 	assert_string_contains(text, "55° pro Sekunde")

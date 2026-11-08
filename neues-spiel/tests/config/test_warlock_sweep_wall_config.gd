@@ -113,7 +113,6 @@ func test_values_that_must_be_positive_reject_zero_negative_and_not_finite() -> 
 		"trail_length_px",
 		"edge_width_px",
 		"telegraph_strip_width_px",
-		"telegraph_chevron_size_px",
 	]:
 		for invalid_value: float in [0.0, -1.0, NAN, INF]:
 			var config := WarlockSweepWallConfig.new()
@@ -147,15 +146,11 @@ func test_values_that_may_be_zero_reject_negative_and_not_finite() -> void:
 		assert_eq(zero.validate(), [] as Array[String], value_name)
 
 
-func test_negative_counts_are_rejected_but_zero_is_valid() -> void:
-	var chevrons := WarlockSweepWallConfig.new()
-	chevrons.telegraph_chevron_count = -1
+func test_a_negative_particle_amount_is_rejected_but_zero_is_valid() -> void:
 	var particles := WarlockSweepWallConfig.new()
 	particles.particle_amount = -1
 	var none := WarlockSweepWallConfig.new()
-	none.telegraph_chevron_count = 0
 	none.particle_amount = 0
 
-	assert_string_contains(_problems_of(chevrons), "telegraph_chevron_count")
 	assert_string_contains(_problems_of(particles), "particle_amount")
 	assert_eq(none.validate(), [] as Array[String])
