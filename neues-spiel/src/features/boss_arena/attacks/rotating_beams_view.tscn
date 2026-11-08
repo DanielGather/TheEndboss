@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/attacks/rotating_beams_view.gd" id="1_script"]
+
+[node name="RotatingBeamsView" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Beams" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Burst" type="GPUParticles2D" parent="."]
+unique_name_in_owner = true
+emitting = false
+
+[node name="Muzzle" type="Sprite2D" parent="."]
+unique_name_in_owner = true

@@ -135,7 +135,6 @@ func test_values_that_may_be_zero_reject_negative_and_not_finite() -> void:
 		"hit_cooldown_sec",
 		"glow_alpha",
 		"pulse_hz",
-		"flow_speed_px",
 	]:
 		for invalid_value: float in [-1.0, NAN, INF]:
 			var config := WarlockRotatingBeamsConfig.new()

@@ -36,4 +36,3 @@ muzzle_radius_px = 36.0
 pulse_hz = 4.0
 telegraph_alpha = 0.3
 telegraph_width_px = 4.0
-flow_speed_px = 200.0

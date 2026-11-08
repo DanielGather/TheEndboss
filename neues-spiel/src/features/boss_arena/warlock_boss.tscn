@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_view.tscn" id="10_orb"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_effect.tscn" id="11_orb_effect"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/sweep_wall_view.tscn" id="12_wall"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/rotating_beams_view.tscn" id="13_beams"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_wave_view.tscn" id="6_wave"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_pillar_view.tscn" id="7_pillar"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="8_bar"]
@@ -33,6 +34,9 @@ y_sort_enabled = true
 unique_name_in_owner = true
 
 [node name="SweepWall" parent="." instance=ExtResource("12_wall")]
+unique_name_in_owner = true
+
+[node name="RotatingBeams" parent="." instance=ExtResource("13_beams")]
 unique_name_in_owner = true
 
 [node name="Bolts" type="Node2D" parent="."]

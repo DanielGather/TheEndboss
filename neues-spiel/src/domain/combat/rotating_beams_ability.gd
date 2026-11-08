@@ -138,6 +138,11 @@ func get_beam_boxes(origin: Vector2, arena_size: Vector2) -> Array[ObbShape]:
 	return boxes
 
 
+## Der innere Schutzradius um den Boss: Dort machen die Strahlen keinen Schaden.
+func get_inner_safe_radius() -> float:
+	return _config.inner_safe_radius_px
+
+
 ## Die Länge eines Strahls vom Boss aus: halbe Diagonale der Arena plus Puffer.
 func get_beam_length(arena_size: Vector2) -> float:
 	return arena_size.length() / 2.0 + _config.beam_length_buffer_px

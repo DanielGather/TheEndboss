@@ -158,6 +158,10 @@ const CLIP_PILLAR_FADE_OUT: StringName = &"pillar_fade_out"
 @export var debug_wall_color: Color = Color(1.0, 0.4, 0.7, 0.9)
 ## Farbe des überstrichenen Bereichs der Feuerwand im letzten Schritt.
 @export var debug_swept_color: Color = Color(1.0, 0.5, 0.0, 0.9)
+## Farbe der Rechtecke der Strahlen des Strahlenkreuzes.
+@export var debug_beam_color: Color = Color(1.0, 0.2, 0.2, 0.9)
+## Farbe des inneren Schutzradius um den Warlock (dort machen die Strahlen keinen Schaden).
+@export var debug_safe_radius_color: Color = Color(0.4, 1.0, 0.4, 0.9)
 
 @export_group("Zauber")
 ## Bild des Zaubers (1-basiert), bei dem die Kugel am hellsten ist und die Arkankugel losfliegt.

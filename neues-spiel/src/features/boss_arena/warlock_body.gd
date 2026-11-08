@@ -15,6 +15,7 @@ extends Node2D
 var _is_dead: bool = false
 var _is_holding_first_frame: bool = false
 var _cast_speed: float = 1.0
+var _is_holding_cast: bool = false
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -31,11 +32,16 @@ func _ready() -> void:
 	_is_holding_first_frame = true
 
 
-## Zeigt diesen Zustand (`updateWarlockBossSprite`). Wechselt der Zustand oder wurde er neu
+## Zeigt diesen Zustand (`updateWarlockBossSprite`). `hold_cast` hält den Zauber beim
+## Freisetzungsbild (Strahlenkreuz). Wechselt der Zustand oder wurde er neu
 ## ausgelöst (`restart`), beginnt der Clip von vorn; steht der Boss im Zustand `WALK` still, hält
 ## das Bild Bild 1 (`hold_first_frame`), sonst läuft es. Ein toter Boss ändert sich nicht mehr.
 func show_state(
-	state: WarlockAnimation.State, facing_right: bool, hold_first_frame: bool, restart: bool
+	state: WarlockAnimation.State,
+	facing_right: bool,
+	hold_first_frame: bool,
+	restart: bool,
+	hold_cast: bool = false
 ) -> void:
 	if _is_dead:
 		return
@@ -47,6 +53,9 @@ func show_state(
 		_sprite.play(clip_name)
 		# `play` mit demselben Namen setzt eine laufende Animation nicht zurück.
 		_sprite.set_frame_and_progress(0, 0.0)
+		_is_holding_cast = false
+
+	_hold_the_cast_frame(state == WarlockAnimation.State.CAST and hold_cast, clip_name)
 
 	if hold_first_frame:
 		_is_holding_first_frame = true
@@ -67,6 +76,22 @@ func show_enrage(tint: Color, flash_color: Color, flash_ms: float, cast_speed: f
 		return
 	var fading := create_tween()
 	fading.tween_property(_sprite, "modulate", tint, flash_ms / 1000.0)
+
+
+## Hält der Zauber an (das Strahlenkreuz), bleibt das Bild beim Freisetzungsbild stehen, bis der
+## Zauber nicht mehr gehalten wird; dann läuft er weiter.
+func _hold_the_cast_frame(should_hold: bool, clip_name: StringName) -> void:
+	if not should_hold:
+		if _is_holding_cast:
+			_is_holding_cast = false
+			_sprite.play(clip_name)
+		return
+	var release_index := mini(config.cast_release_frame, config.cast.frames.size()) - 1
+	if _sprite.frame < release_index:
+		return
+	_is_holding_cast = true
+	_sprite.pause()
+	_sprite.set_frame_and_progress(release_index, 0.0)
 
 
 ## Der Tod: Der Clip `death` spielt einmal und bleibt auf dem letzten Bild liegen.

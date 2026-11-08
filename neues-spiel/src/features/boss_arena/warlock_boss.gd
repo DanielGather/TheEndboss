@@ -58,6 +58,7 @@ var _last_arena_size: Vector2 = Vector2.ZERO
 @onready var _bolts: Node2D = %Bolts
 @onready var _orbs: Node2D = %Orbs
 @onready var _sweep_wall_view: SweepWallView = %SweepWall
+@onready var _beams_view: RotatingBeamsView = %RotatingBeams
 @onready var _orb_effects: Node2D = %OrbEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _debug_overlay: WarlockDebugOverlay = %DebugOverlay
@@ -106,6 +107,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		_announce_enrage()
 	_sync_body_and_bar()
 	_sync_sweep_wall_view(arena_size)
+	_sync_rotating_beams_view(arena_size)
 	_sync_orb_views()
 	_sync_bolt_views()
 	_sync_wave_views()
@@ -190,8 +192,12 @@ func _sync_body_and_bar() -> void:
 		animation.state,
 		animation.facing_right,
 		_state.is_holding_first_frame(),
-		animation.consume_restart()
+		animation.consume_restart(),
+		animation.is_cast_held
 	)
+	var opacity := _state.get_rotating_beams_ability().get_boss_opacity()
+	_body.modulate = Color(1.0, 1.0, 1.0, opacity)
+	_health_bar.visible = opacity > 0.0
 	_health_bar.position = _state.get_position()
 	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 
@@ -206,6 +212,14 @@ func _sync_sweep_wall_view(arena_size: Vector2) -> void:
 		shake_requested.emit(
 			gameplay_config.sweep_wall.screen_shake_px, gameplay_config.sweep_wall.screen_shake_ms
 		)
+
+
+## Das Strahlenkreuz: Die Ansicht folgt dem Zustand der Domain; der Körper blendet mit aus und ein.
+func _sync_rotating_beams_view(arena_size: Vector2) -> void:
+	var beams := _state.get_rotating_beams_ability()
+	if _beams_view.get_arena_size() != arena_size:
+		_beams_view.setup(gameplay_config.rotating_beams, arena_size)
+	_beams_view.show_beams(beams, _state.get_position(), arena_size)
 
 
 ## Die Kugeln der Domain als Ansichten aus dem Pool, dazu Blitz beim Abschuss und Einschlag.
@@ -350,6 +364,7 @@ func _announce_defeat() -> void:
 	_body.play_death()
 	_release_all_orb_views()
 	_sweep_wall_view.hide_wall()
+	_beams_view.hide_beams()
 	_free_all_views(_bolt_views)
 	_free_all_views(_wave_views)
 	_free_all_views(_zone_views)

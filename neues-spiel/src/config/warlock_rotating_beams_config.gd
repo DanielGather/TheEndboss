@@ -85,8 +85,6 @@ extends Resource
 @export var telegraph_alpha: float = 0.3
 ## Breite der dünnen Linien in der Vorwarnung in Einheiten.
 @export var telegraph_width_px: float = 4.0
-## Wie schnell der Verlauf der Strahlen fließt (Einheiten pro Sekunde).
-@export var flow_speed_px: float = 200.0
 
 
 ## Ist das Strahlenkreuz in dieser Phase verfügbar? In der Wut gilt jede Phase.
@@ -140,7 +138,6 @@ func _get_non_negative_values() -> Dictionary[String, float]:
 		"hit_cooldown_sec": hit_cooldown_sec,
 		"glow_alpha": glow_alpha,
 		"pulse_hz": pulse_hz,
-		"flow_speed_px": flow_speed_px,
 	}
 
 

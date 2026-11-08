@@ -98,6 +98,7 @@ func build_outlines() -> Array[DebugOutline]:
 			_circle_outline(bolt.position, _bolt_hit_radius, _visual.debug_projectile_color)
 		)
 	outlines.append_array(_build_wall_outlines())
+	outlines.append_array(_build_beam_outlines())
 	var wave_ability := _boss.get_wave_ability()
 	for wave in wave_ability.get_waves():
 		var corners := get_obb_corners(wave_ability.get_box_of(wave))
@@ -124,6 +125,22 @@ func _build_wall_outlines() -> Array[DebugOutline]:
 	outlines.append(DebugOutline.create(get_obb_corners(wall_box), _visual.debug_wall_color))
 	outlines.append(
 		DebugOutline.create(get_obb_corners(wall.get_swept_box()), _visual.debug_swept_color)
+	)
+	return outlines
+
+
+## Das Strahlenkreuz: die Rechtecke aller Strahlen und der innere Schutzradius um den Warlock,
+## solange die Strahlen drehen oder verblassen.
+func _build_beam_outlines() -> Array[DebugOutline]:
+	var outlines: Array[DebugOutline] = []
+	var beams := _boss.get_rotating_beams_ability()
+	if beams.get_state() != RotatingBeamsAbility.State.ACTIVE:
+		return outlines
+	var origin := _boss.get_position()
+	for box in beams.get_beam_boxes(origin, _arena_size):
+		outlines.append(DebugOutline.create(get_obb_corners(box), _visual.debug_beam_color))
+	outlines.append(
+		_circle_outline(origin, beams.get_inner_safe_radius(), _visual.debug_safe_radius_color)
 	)
 	return outlines
 
