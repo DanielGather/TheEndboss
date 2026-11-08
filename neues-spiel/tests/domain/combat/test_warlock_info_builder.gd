@@ -23,6 +23,13 @@ func _gameplay() -> WarlockGameplayConfig:
 	gameplay.sweep_wall = gameplay.sweep_wall.duplicate() as WarlockSweepWallConfig
 	gameplay.rotating_beams = gameplay.rotating_beams.duplicate() as WarlockRotatingBeamsConfig
 	gameplay.phases = gameplay.phases.duplicate() as WarlockPhasesConfig
+	# Die Zahlen der Erwartungen unten (die `.tres` dürfen anders abgestimmt sein).
+	gameplay.sweep_wall.damage = 40.0
+	gameplay.sweep_wall.cooldown_s = 8.0
+	gameplay.sweep_wall.second_wall_delay_s = 2.0
+	gameplay.rotating_beams.damage_per_hit = 20.0
+	gameplay.rotating_beams.cooldown_s = 16.0
+	gameplay.rotating_beams.enrage_rotation_multiplier = 1.8
 	return gameplay
 
 

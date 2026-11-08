@@ -184,7 +184,10 @@ func _advance_abilities(
 	# weiter). Die beiden großen Mechaniken warten auf einen Zauber der Kugel und auf die Pause nach
 	# der letzten; nur in der Wut dürfen sie sich überschneiden (dann kommt die Wand während des
 	# Kreuzes).
-	var can_start_big := _big_pause_ms <= 0.0 and not _attacks.orbs.is_casting()
+	# Die Pause gilt nur, wenn nichts läuft; während einer großen Mechanik darf in der Wut die andere
+	# beginnen.
+	var is_big_running := _is_wall_busy() or _attacks.beams.is_active()
+	var can_start_big := (_big_pause_ms <= 0.0 or is_big_running) and not _attacks.orbs.is_casting()
 	var damage_to_player := _advance_walls(delta_ms, player, arena_size, rng, can_start_big)
 	damage_to_player += _collect(
 		_attacks.beams.advance(

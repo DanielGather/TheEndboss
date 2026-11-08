@@ -51,3 +51,30 @@ func test_the_boss_keeps_shooting_orbs_in_phase_two_between_wall_and_beams() -> 
 	var casts := _count_orb_casts(boss, 3000)
 
 	assert_gt(casts, 20)
+
+
+func test_in_the_enrage_wall_and_beams_both_come_and_overlap_with_the_real_cooldowns() -> void:
+	# Mit den Abklingzeiten der Wut (Wand 4 s, Kreuz 8 s): Das Kreuz läuft 12 s, die Wand ist
+	# währenddessen wieder bereit und beginnt in der Wut mitten im Kreuz.
+	var boss := WarlockBossFixture.build(_real_attacks_gameplay())
+	boss.take_damage(75.0)
+	var player := CircleHitbox.create(Vector2(1700.0, 950.0), 18.0)
+	var walls := 0
+	var beams := 0
+	var overlaps := 0
+	var wall_was_active := false
+	var beams_were_active := false
+	for step in 3000:
+		WarlockBossFixture.step(boss, STEP_MS, player)
+		var attacks := boss.get_attacks()
+		var wall_is_active := attacks.wall.is_active()
+		var beams_are_active := attacks.beams.is_active()
+		walls += 1 if wall_is_active and not wall_was_active else 0
+		beams += 1 if beams_are_active and not beams_were_active else 0
+		overlaps += 1 if wall_is_active and beams_are_active else 0
+		wall_was_active = wall_is_active
+		beams_were_active = beams_are_active
+
+	assert_gt(walls, 3)
+	assert_gt(beams, 3)
+	assert_gt(overlaps, 0, "Wand und Kreuz überschneiden sich")
