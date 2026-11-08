@@ -33,6 +33,10 @@ extends Resource
 ## Die Arkankugel, der Standardangriff.
 @export var arcane_orb: WarlockArcaneOrbConfig
 
+@export_group("Feuerwand")
+## Die Feuerwand.
+@export var sweep_wall: WarlockSweepWallConfig
+
 @export_group("Phase 1: Geschoss")
 ## Das Geschoss.
 @export var bolt: WarlockBoltConfig
@@ -104,6 +108,10 @@ func _find_part_problems() -> Array[String]:
 		problems.append("arcane_orb fehlt.")
 	else:
 		problems.append_array(_with_prefix("arcane_orb", arcane_orb.validate()))
+	if sweep_wall == null:
+		problems.append("sweep_wall fehlt.")
+	else:
+		problems.append_array(_with_prefix("sweep_wall", sweep_wall.validate()))
 	if bolt == null:
 		problems.append("bolt fehlt.")
 	else:

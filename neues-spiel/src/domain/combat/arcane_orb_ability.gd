@@ -48,8 +48,8 @@ func is_casting() -> bool:
 	return _is_release_pending
 
 
-## Wünscht einen Zauber im nächsten Schritt, unabhängig von Abklingzeit, Phase und gesperrtem Start
-## (Debug-Taste); ein schon laufender Zauber bleibt.
+## Wünscht einen Zauber im nächsten Schritt, unabhängig von Abklingzeit und Phase (Debug-Taste); ein
+## schon laufender Zauber bleibt, und gesperrter Start gilt weiter.
 func request_cast() -> void:
 	_is_cast_requested = true
 
@@ -104,7 +104,7 @@ func _should_start_cast(can_start: bool, is_available: bool) -> bool:
 	if _is_release_pending:
 		return false
 	if _is_cast_requested:
-		return true
+		return can_start
 	return can_start and is_available and _ms_until_next_cast <= 0.0
 
 

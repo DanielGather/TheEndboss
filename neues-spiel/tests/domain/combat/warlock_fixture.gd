@@ -83,6 +83,17 @@ static func build_gameplay_config() -> WarlockGameplayConfig:
 	)
 	# Die Tests der alten Fähigkeiten brauchen die Kugel nicht; ihre eigenen Tests schalten sie ein.
 	config.arcane_orb.enabled = false
+	config.sweep_wall = (
+		(
+			(
+				load("res://src/config/warlock_attacks/warlock_sweep_wall.tres")
+				as WarlockSweepWallConfig
+			)
+			. duplicate()
+		)
+		as WarlockSweepWallConfig
+	)
+	config.sweep_wall.enabled = false
 	config.bolt = WarlockBoltConfig.new()
 	config.wave = WarlockWaveConfig.new()
 	config.pillars = WarlockPillarsConfig.new()

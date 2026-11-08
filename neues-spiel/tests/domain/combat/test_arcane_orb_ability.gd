@@ -143,15 +143,26 @@ func test_nothing_starts_while_the_phase_does_not_release_the_orb() -> void:
 	assert_eq(ability.get_orbs().size(), 0)
 
 
-func test_a_requested_cast_ignores_cooldown_phase_and_blocked_start() -> void:
+func test_a_requested_cast_ignores_cooldown_and_phase() -> void:
 	var ability := ArcaneOrbAbility.create(_config)
 	ability.request_cast()
 
-	var tick := _step(ability, null, 0.0, false, false)
+	var tick := _step(ability, null, 0.0, true, false)
 
 	assert_true(tick.did_cast)
 	assert_eq(ability.get_orbs().size(), 1)
 	assert_eq(ability.get_ms_until_next_cast(), 1000.0)
+
+
+func test_a_requested_cast_still_waits_while_starting_is_blocked() -> void:
+	var ability := ArcaneOrbAbility.create(_config)
+	ability.request_cast()
+
+	var blocked := _step(ability, null, 0.0, false, true)
+	assert_false(blocked.did_cast)
+
+	var allowed := _step(ability)
+	assert_false(allowed.did_cast, "Der Wunsch gilt nur für einen Schritt")
 
 
 # --- Richtung ---

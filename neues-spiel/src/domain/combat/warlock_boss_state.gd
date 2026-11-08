@@ -21,6 +21,7 @@ var _hp: float
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _orbs: ArcaneOrbAbility
+var _wall: SweepWallAbility
 var _bolts: WarlockBoltAbility
 var _waves: WarlockWaveAbility
 var _pillars: WarlockPillarAbility
@@ -41,6 +42,7 @@ static func create(
 	boss._hp = gameplay.max_hp
 	boss._mover = BossMoverState.create_at(start_position)
 	boss._orbs = ArcaneOrbAbility.create(gameplay.arcane_orb)
+	boss._wall = SweepWallAbility.create(gameplay.sweep_wall)
 	boss._bolts = WarlockBoltAbility.create(gameplay.bolt, rng)
 	boss._waves = WarlockWaveAbility.create(gameplay.wave, visual)
 	boss._pillars = WarlockPillarAbility.create(gameplay.pillars, visual)
@@ -114,6 +116,12 @@ func heal_on_player_miss(miss_count: int) -> void:
 ## lesen; den Takt führt allein `advance`).
 func get_orb_ability() -> ArcaneOrbAbility:
 	return _orbs
+
+
+## Die Feuerwand als Fähigkeit: Zustand, Seite und Rechtecke der Wand (nur lesen; den Takt führt
+## allein `advance`).
+func get_sweep_wall_ability() -> SweepWallAbility:
+	return _wall
 
 
 ## Das Geschoss als Fähigkeit: Die Szene liest daraus die Geschosse in der Luft und die Zeit bis zum
@@ -190,7 +198,21 @@ func _advance_abilities(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	var interval_divisor := _get_ability_interval_divisor()
+	# Während der Feuerwand startet keine andere Fähigkeit (die Kugeln in der Luft fliegen weiter);
+	# die Wand wartet, bis ein Zauber der Kugel fertig ist.
 	var damage_to_player := _collect(
+		_wall.advance(
+			delta_ms,
+			player,
+			arena_size,
+			_get_cooldown_multiplier(),
+			_get_telegraph_multiplier(),
+			not _orbs.is_casting(),
+			_gameplay.sweep_wall.is_available_in(_phase, is_enraged()),
+			rng
+		)
+	)
+	damage_to_player += _collect(
 		_orbs.advance(
 			delta_ms,
 			_mover.position,
@@ -198,7 +220,7 @@ func _advance_abilities(
 			arena_size,
 			_get_cooldown_multiplier(),
 			_get_cast_release_delay_ms(),
-			true,
+			not _wall.is_active(),
 			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
 		)
 	)
@@ -232,8 +254,14 @@ func _get_cooldown_multiplier() -> float:
 	return 1.0
 
 
-## Die Wut, Teil 2: Die Cast-Animation läuft mit diesem Tempo (größer als 1 = schneller); ohne Wut
-## 1. Die Vorwarnzeiten (`enrage_telegraph_multiplier`) braucht erst die Feuerwand.
+## Die Wut, Teil 2: Vorwarnzeiten der Fähigkeiten gelten mal diesem Faktor; ohne Wut 1.
+func _get_telegraph_multiplier() -> float:
+	if is_enraged():
+		return _gameplay.phases.enrage_telegraph_multiplier
+	return 1.0
+
+
+## Die Wut, Teil 3: Die Cast-Animation läuft mit diesem Tempo (größer als 1 = schneller); ohne Wut
 func _get_cast_speed_multiplier() -> float:
 	if is_enraged():
 		return _gameplay.phases.enrage_cast_speed_multiplier
@@ -246,7 +274,7 @@ func _get_cast_release_delay_ms() -> float:
 	return _visual.get_cast_release_delay_ms() / _get_cast_speed_multiplier()
 
 
-## Die Wut, Teil 3 (`enrageMovementSpeedMultiplier`): multipliziert die Geschwindigkeit der
+## Die Wut, Teil 4 (`enrageMovementSpeedMultiplier`): multipliziert die Geschwindigkeit der
 ## Bewegung, unabhängig von den Faktoren der Fähigkeiten; ohne Wut 1.
 func _get_movement_speed_multiplier() -> float:
 	if is_enraged():
