@@ -1,0 +1,50 @@
+class_name SoundEvent
+extends RefCounted
+## Die Ereignisse, zu denen das Spiel einen Ton spielen kann. Der Spielcode sagt nur "Ereignis X ist
+## passiert"; welche Datei, wie laut und wie oft gleichzeitig, steht in der `AudioConfig`. Ein
+## Ereignis ohne Datei ist erlaubt und bleibt still.
+
+## Neue Ereignisse nur am Ende der Liste ergänzen, die `.tres` speichern die Zahl.
+enum Id {
+	# Oberfläche
+	UI_CONFIRM,
+	UI_DENY,
+	UI_POP,
+	UI_INVENTORY_OPEN,
+	UI_ITEM_PLACED,
+	UI_ITEM_DESTROYED,
+	# Herstellen
+	CRAFT_DONE,
+	CRAFT_QUALITY_HIGH,
+	CRAFT_MASTERPIECE_ART,
+	CRAFT_LEVEL_UP,
+	# Spieler
+	FIREBALL_CAST,
+	BLINK,
+	PLAYER_HURT,
+	PLAYER_HEALED,
+	PLAYER_DEATH,
+	PLAYER_REVIVED,
+	# Dungeon
+	ENEMY_HIT,
+	ENEMY_DEATH,
+	ELITE_DEATH,
+	MAGE_BEAM_CHARGE,
+	LEVEL_UP,
+	LEGENDARY_CARD,
+	RUN_WON,
+	LOOT_COLLECTED,
+	# Boss
+	BOSS_APPEAR,
+	BOSS_HIT,
+	BOSS_CAST,
+	BOSS_ENRAGE,
+	BOSS_BEAMS_CHARGE,
+	BOSS_WALL_WARNING,
+	BOSS_DEFEATED,
+}
+
+
+## Name des Enum-Werts (z. B. "LEVEL_UP") für Meldungen.
+static func get_key_name(event: Id) -> String:
+	return Id.keys()[event]
