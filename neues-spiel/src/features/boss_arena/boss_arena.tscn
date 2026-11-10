@@ -26,6 +26,7 @@
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
 script = ExtResource("1_script")
+ambience_scene = 4
 arena_config = ExtResource("2_config")
 player_combat_config = ExtResource("9_combat")
 blink_config = ExtResource("10_blink")
