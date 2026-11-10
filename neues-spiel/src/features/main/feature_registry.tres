@@ -27,6 +27,7 @@ feature = 2
 label = "Juwelier"
 panel_scene = ExtResource("9_jewel")
 shows_side_column = false
+ambience_scene = 2
 
 [sub_resource type="Resource" id="Resource_hmtjk"]
 script = ExtResource("1_3eom8")
@@ -47,6 +48,7 @@ feature = 5
 label = "Charakter"
 panel_scene = ExtResource("5_char")
 shows_side_column = false
+select_sound = 3
 
 [sub_resource type="Resource" id="Resource_wqrsu"]
 script = ExtResource("1_3eom8")

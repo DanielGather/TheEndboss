@@ -45,3 +45,16 @@ func test_the_workshop_screens_name_the_workshop_ambience() -> void:
 	assert_eq(_ambience_of(FeatureFlags.Feature.SMITHING), AmbienceScene.Id.WORKSHOP)
 	assert_eq(_ambience_of(FeatureFlags.Feature.CHARACTER), AmbienceScene.Id.WORKSHOP)
 	assert_eq(_ambience_of(FeatureFlags.Feature.PROFILE), AmbienceScene.Id.WORKSHOP)
+
+
+func test_the_jeweler_has_its_own_ambience() -> void:
+	assert_eq(_ambience_of(FeatureFlags.Feature.JEWELCRAFTING), AmbienceScene.Id.JEWELER)
+
+
+func test_the_character_screen_plays_the_inventory_sound() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+
+	assert_eq(
+		registry.get_entry(FeatureFlags.Feature.CHARACTER).select_sound,
+		SoundEvent.Id.UI_INVENTORY_OPEN
+	)
