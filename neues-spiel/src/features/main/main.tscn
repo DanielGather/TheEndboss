@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/patch_notes_dialog.tscn" id="9_patch_notes"]
 [ext_resource type="Resource" path="res://src/config/patch_notes_ui_config.tres" id="10_patch_notes_config"]
 [ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
+[ext_resource type="PackedScene" path="res://src/features/settings/settings_window.tscn" id="12_settings"]
 
 [node name="Main" type="Control" unique_id=483833685]
 texture_filter = 2
@@ -59,6 +60,11 @@ tooltip_text = "Patchnotes anzeigen"
 mouse_filter = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"DimLabel"
+
+[node name="SettingsButton" type="Button" parent="GameLayout/Frame/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
 
 [node name="Body" type="HBoxContainer" parent="GameLayout/Frame" unique_id=553281245]
 layout_mode = 2
@@ -121,5 +127,9 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="PatchNotesDialog" parent="." unique_id=843176567 instance=ExtResource("9_patch_notes")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="SettingsWindow" parent="." instance=ExtResource("12_settings")]
 unique_name_in_owner = true
 layout_mode = 1

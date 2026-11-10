@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/pause_menu_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/features/settings/settings_window.tscn" id="4_settings"]
 
 [node name="PauseMenu" type="Control"]
 process_mode = 2
@@ -51,7 +52,16 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
+[node name="SettingsButton" type="Button" parent="Center/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
 [node name="ForfeitButton" type="Button" parent="Center/Panel/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
+
+[node name="SettingsWindow" parent="." instance=ExtResource("4_settings")]
+unique_name_in_owner = true
+layout_mode = 1
