@@ -1,0 +1,107 @@
+class_name SettingsUiConfig
+extends Resource
+## Texte und Maße des Einstellungen-Fensters (`SettingsWindow`, PRD Sound-System 3; neu, ohne
+## Vorbild in der Referenz). Die Vorlagen haben benannte Platzhalter in geschweiften Klammern
+## (`{percent}`); `validate()` prüft, dass jeder da ist.
+
+@export_group("Texte")
+## Überschrift des Fensters.
+@export var title: String = "Einstellungen"
+## Überschrift des Abschnitts mit den Lautstärken.
+@export var audio_section_title: String = "Ton"
+## Beschriftung des Reglers für den Kanal "Gesamt".
+@export var master_label: String = "Gesamt"
+## Beschriftung des Reglers für den Kanal "Ambiente" (Loops je Bildschirm, später Musik).
+@export var ambience_label: String = "Ambiente"
+## Beschriftung des Reglers für den Kanal "Effekte" (Kampf, Zauber, Treffer, Herstellen).
+@export var sfx_label: String = "Effekte"
+## Beschriftung des Reglers für den Kanal "Oberfläche" (Knöpfe, Fenster, Inventar).
+@export var ui_label: String = "Oberfläche"
+## Anzeige neben einem Regler; Platzhalter `{percent}` (0 bis 100).
+@export var percent_format: String = "{percent} %"
+## Beschriftung des Schalters, der allen Ton stumm macht.
+@export var muted_label: String = "Ton aus"
+## Knopf, der alle Lautstärken auf die Standardwerte zurücksetzt.
+@export var defaults_button: String = "Standard"
+## Knopf, der das Fenster schließt.
+@export var close_button: String = "Schließen"
+## Meldung, wenn die Einstellungen nicht gespeichert werden konnten.
+@export var save_failed_text: String = "Speichern fehlgeschlagen. Die Werte gelten bis zum Beenden."
+## Knopf in der Kopfzeile des Hauptfensters, der das Fenster öffnet.
+@export var open_button: String = "⚙ Einstellungen"
+## Knopf im Pausenmenü von Dungeon und Boss-Kampf, der das Fenster öffnet.
+@export var pause_menu_button: String = "Einstellungen"
+
+@export_group("Regler")
+## Schrittweite der Regler in Prozent (1 bis 100).
+@export var step_percent: int = 5
+## Mindestbreite eines Reglers in Pixeln der Basisauflösung (1920 x 1080).
+@export var slider_width_px: int = 320
+## Mindesthöhe eines Reglers in Pixeln der Basisauflösung (gut zu treffen mit der Maus).
+@export var slider_height_px: int = 32
+## Mindestbreite der Prozentanzeige neben einem Regler in Pixeln der Basisauflösung.
+@export var percent_label_width_px: int = 80
+## Mindestbreite der Beschriftung eines Reglers in Pixeln der Basisauflösung.
+@export var name_label_width_px: int = 160
+
+@export_group("Probeton")
+## Beim Bewegen des Reglers "Effekte" erklingt dieses Ereignis, damit man hört, was man einstellt.
+@export var sfx_preview_event: SoundEvent.Id = SoundEvent.Id.LEVEL_UP
+## Beim Bewegen des Reglers "Oberfläche" erklingt dieses Ereignis.
+@export var ui_preview_event: SoundEvent.Id = SoundEvent.Id.UI_POP
+## Der Probeton erklingt höchstens so oft: Mindestabstand in Millisekunden.
+@export var preview_min_interval_ms: int = 250
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var templates: Dictionary[String, PackedStringArray] = {
+		"title": PackedStringArray(),
+		"audio_section_title": PackedStringArray(),
+		"master_label": PackedStringArray(),
+		"ambience_label": PackedStringArray(),
+		"sfx_label": PackedStringArray(),
+		"ui_label": PackedStringArray(),
+		"percent_format": PackedStringArray(["percent"]),
+		"muted_label": PackedStringArray(),
+		"defaults_button": PackedStringArray(),
+		"close_button": PackedStringArray(),
+		"save_failed_text": PackedStringArray(),
+		"open_button": PackedStringArray(),
+		"pause_menu_button": PackedStringArray(),
+	}
+	for property_name in templates:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, str(get(property_name)), templates[property_name]
+			)
+		)
+	problems.append_array(
+		ConfigChecks.find_range_problems("step_percent", float(step_percent), 1.0, 100.0)
+	)
+	for size_name: String in [
+		"slider_width_px", "slider_height_px", "percent_label_width_px", "name_label_width_px"
+	]:
+		if int(get(size_name)) <= 0:
+			problems.append(
+				"%s muss größer als 0 sein (ist %d)." % [size_name, int(get(size_name))]
+			)
+	if preview_min_interval_ms < 0:
+		problems.append(
+			"preview_min_interval_ms muss mindestens 0 sein (ist %d)." % preview_min_interval_ms
+		)
+	return problems
+
+
+## Die Beschriftung des Reglers für diesen Kanal.
+func get_bus_label(bus_id: AudioBus.Id) -> String:
+	var label := master_label
+	match bus_id:
+		AudioBus.Id.AMBIENCE:
+			label = ambience_label
+		AudioBus.Id.SFX:
+			label = sfx_label
+		AudioBus.Id.UI:
+			label = ui_label
+	return label
