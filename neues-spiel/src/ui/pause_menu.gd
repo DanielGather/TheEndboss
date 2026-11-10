@@ -57,8 +57,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Zeigt das Menü; der Fokus liegt auf "Weiterspielen", damit Enter es auslöst.
 func open() -> void:
 	visible = true
+	AudioService.play(SoundEvent.Id.UI_POP)
+	AudioService.set_paused_ducking(true)
 	_resume_button.grab_focus()
 
 
 func close() -> void:
 	visible = false
+	AudioService.play(SoundEvent.Id.UI_POP)
+	AudioService.set_paused_ducking(false)

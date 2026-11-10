@@ -5,6 +5,8 @@ extends EnemyView
 ## (`GhostfireBeamView`). Im Debug zusätzlich die Mündung und die Schadenszone des Strahls
 ## (`drawLaserDebugZone`): blass in der Vorwarnung, kräftig, solange er trifft.
 
+var _was_charging: bool = false
+
 @onready var _beam: GhostfireBeamView = %Beam
 
 
@@ -12,6 +14,10 @@ func sync() -> void:
 	super.sync()
 	var mage := enemy as MageDungeonEnemy
 	_beam.show_laser(mage.get_laser(), mage.get_def() as MageEnemyDef)
+	var is_charging := mage.get_laser().get_beam_phase() == MageLaser.BeamPhase.TELEGRAPH
+	if is_charging and not _was_charging:
+		AudioService.play(SoundEvent.Id.MAGE_BEAM_CHARGE)
+	_was_charging = is_charging
 
 
 func get_beam() -> GhostfireBeamView:

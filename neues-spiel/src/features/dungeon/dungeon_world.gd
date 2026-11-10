@@ -300,11 +300,9 @@ func _dev_give_upgrade(option_id: String) -> void:
 
 ## Dev-Panel: Geisterbrand auslösen (die Heilungsreduktion des ersten Magiers der Inhalte).
 func _dev_afflict_ghostfire() -> void:
-	for enemy in _content.enemies:
-		var mage := enemy as MageEnemyDef
-		if mage != null and mage.on_hit_debuff != null:
-			_afflict(mage.on_hit_debuff)
-			return
+	var debuff := _content.find_first_on_hit_debuff()
+	if debuff != null:
+		_afflict(debuff)
 
 
 ## Pausiert den laufenden Lauf und zeigt das Menü. Vor dem Start, während des Todes, nach dem Ende
@@ -543,6 +541,7 @@ func _run_dying_frame(delta_ms: float) -> void:
 ## (`EnemyDrops`, zwei Würfe je Eintrag).
 func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
+		DungeonAudioCues.play_death(death)
 		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, _rng)
 		var loot_multiplier := _modifiers.get_loot_multiplier()
 		for rolled_drop in EnemyDrops.roll(death.enemy_def.drops, _rng, loot_multiplier):
@@ -788,6 +787,7 @@ func _player_number_position() -> Vector2:
 
 
 func _show_number(number_position: Vector2, amount: float, kind: DamageNumberKind.Kind) -> void:
+	DungeonAudioCues.play_number(kind)
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_number(number_position, amount, kind)
 	_damage_numbers.add_child(number)

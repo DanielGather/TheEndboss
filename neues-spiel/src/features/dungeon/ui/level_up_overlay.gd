@@ -76,7 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for card_index in cards.size():
 		if event.is_action_pressed(StringName("level_up_choice_%d" % (card_index + 1))):
 			get_viewport().set_input_as_handled()
-			upgrade_chosen.emit(cards[card_index].get_option_id())
+			_on_card_chosen(cards[card_index].get_option_id())
 			return
 
 
@@ -92,10 +92,11 @@ func show_choices(
 		var card := card_scene.instantiate() as LevelUpCard
 		_cards.add_child(card)
 		card.show_option(option, ui_config, pick_counts.get(option.id, 0), upgrade_pool)
-		card.chosen.connect(upgrade_chosen.emit)
+		card.chosen.connect(_on_card_chosen)
 	_link_focus()
 	_hint_label.text = _build_hint(options.size())
 	visible = true
+	AudioService.set_paused_ducking(true)
 	_lock_remaining_ms = ui_config.level_up_input_lock_ms
 	if _lock_remaining_ms > 0.0:
 		for card in get_cards():
@@ -137,6 +138,12 @@ func show_rerolls(left: int, total: int) -> void:
 	)
 
 
+## Eine Karte wurde gewählt (Klick, Enter oder Zifferntaste): Ton, dann die Meldung an die Welt.
+func _on_card_chosen(option_id: String) -> void:
+	AudioService.play(SoundEvent.Id.UI_POP)
+	upgrade_chosen.emit(option_id)
+
+
 ## Knopf und Taste wirken erst nach der Eingabesperre und nur, solange Versuche übrig sind.
 func _request_reroll() -> void:
 	if not visible or _lock_remaining_ms > 0.0 or _reroll_button.disabled:
@@ -146,6 +153,7 @@ func _request_reroll() -> void:
 
 func hide_choices() -> void:
 	visible = false
+	AudioService.set_paused_ducking(false)
 	_clear()
 
 

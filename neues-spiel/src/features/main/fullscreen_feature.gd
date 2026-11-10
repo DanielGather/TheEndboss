@@ -13,6 +13,10 @@ signal exit_requested
 ## Szene sich Stück für Stück zurücksetzen muss.
 signal restart_requested
 
+## Das Ambiente, das spielt, solange die Szene offen ist (`NONE` = unverändert lassen). Die
+## Hauptszene setzt es beim Öffnen und stellt beim Schließen das Ambiente des Panels wieder her.
+@export var ambience_scene: AmbienceScene.Id = AmbienceScene.Id.NONE
+
 ## Ist diese Instanz ein Neustart ("Wiederholen")? Die Hauptszene setzt es vor dem Einhängen. Eine
 ## Szene mit einem Start-Bildschirm (der Dungeon) beginnt dann sofort, statt ihn noch einmal zu
 ## zeigen; die Boss-Arena beginnt ohnehin sofort.

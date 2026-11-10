@@ -160,7 +160,9 @@ func _reap_dead() -> Array[EnemyDeath]:
 			splits = enemy.elite.create_splits(
 				enemy.position, enemy.get_def(), enemy.has_entered_world
 			)
-		deaths.append(EnemyDeath.create(enemy.position, enemy.get_def(), splits))
+		deaths.append(
+			EnemyDeath.create(enemy.position, enemy.get_def(), splits, enemy.elite != null)
+		)
 		var max_corpses := enemy.get_def().get_sprite().max_corpses
 		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
 			_corpses.pop_front()

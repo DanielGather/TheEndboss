@@ -170,6 +170,8 @@ func _open_fullscreen(packed_scene: PackedScene, is_restart: bool = false) -> vo
 	_open_fullscreen_scene = fullscreen_scene
 	_open_fullscreen_packed_scene = packed_scene
 	add_child(fullscreen_scene)
+	if fullscreen_scene.ambience_scene != AmbienceScene.Id.NONE:
+		AudioService.set_ambience(fullscreen_scene.ambience_scene)
 	_update_for_load_state()
 
 

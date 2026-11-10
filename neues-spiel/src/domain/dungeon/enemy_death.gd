@@ -10,13 +10,19 @@ var position: Vector2
 var enemy_def: EnemyDef
 ## Die Gegner, die der Tod abspaltet (Affix "Teilend"); leer bei einem normalen Gegner.
 var splits: Array[SplitSpawn]
+## War der Gegner ein Elite? (Der Ton beim Tod ist ein anderer.)
+var is_elite: bool
 
 
 static func create(
-	death_position: Vector2, dead_enemy_def: EnemyDef, death_splits: Array[SplitSpawn] = []
+	death_position: Vector2,
+	dead_enemy_def: EnemyDef,
+	death_splits: Array[SplitSpawn] = [],
+	was_elite: bool = false
 ) -> EnemyDeath:
 	var death := EnemyDeath.new()
 	death.position = death_position
 	death.enemy_def = dead_enemy_def
 	death.splits = death_splits
+	death.is_elite = was_elite
 	return death

@@ -50,6 +50,7 @@ class PendingTwin:
 func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> void:
+	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng)
 	if not effects.has_any():
 		launch_volley(flights)

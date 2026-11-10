@@ -105,6 +105,8 @@ func play_cast(aim_dx: float, release: Callable) -> void:
 ## toter Figur nichts). Ein zweiter Aufruf ändert nichts (`_enter_state` startet denselben Zustand
 ## nicht neu). Wie lange der Ergebnis-Bildschirm wartet, entscheidet der Kampf (`BossEncounter`).
 func play_death() -> void:
+	if not _is_dead:
+		AudioService.play(SoundEvent.Id.PLAYER_DEATH)
 	_is_dead = true
 	_enter_state(PlayerMovement.AnimationState.DEATH)
 	_refresh_view()

@@ -81,6 +81,16 @@ func get_enemy(enemy_id: String) -> EnemyDef:
 	return null
 
 
+## Die Heilungsreduktion, die der erste Magier der Inhalte mit seinem Strahl auslöst (Dev-Panel:
+## Geisterbrand), oder `null`, wenn keiner eine hat.
+func find_first_on_hit_debuff() -> HealingReductionDef:
+	for enemy_def in enemies:
+		var mage := enemy_def as MageEnemyDef
+		if mage != null and mage.on_hit_debuff != null:
+			return mage.on_hit_debuff
+	return null
+
+
 ## Der Modifikator mit dieser ID, oder `null`, wenn es keinen gibt.
 func get_modifier(modifier_id: String) -> DungeonModifierDef:
 	for modifier in modifiers:

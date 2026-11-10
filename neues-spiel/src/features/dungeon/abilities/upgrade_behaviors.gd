@@ -104,8 +104,10 @@ func revive_with_phoenix_ash(
 ) -> PhoenixRevive:
 	var feather_revive := defense.try_revive(vitals, fireball_damage)
 	if feather_revive != null:
+		AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 		return feather_revive
 	var revive := PhoenixRevive.try_revive(run_bonuses, upgrades, vitals, fireball_damage)
 	if revive != null:
+		AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 		_phoenix_view.play(player_position, revive.effect)
 	return revive
