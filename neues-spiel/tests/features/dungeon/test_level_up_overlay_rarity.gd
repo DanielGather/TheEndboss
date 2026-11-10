@@ -234,26 +234,25 @@ func test_a_number_without_a_card_chooses_nothing() -> void:
 # Sound
 
 
-func test_a_legendary_card_plays_the_sound_of_the_pool_if_there_is_one() -> void:
+func test_a_legendary_card_plays_the_legendary_card_event() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.LEGENDARY_CARD])
 	var overlay := _build_overlay()
-	overlay.upgrade_pool = overlay.upgrade_pool.duplicate() as UpgradePoolConfig
-	overlay.upgrade_pool.legendary_sound = AudioStreamGenerator.new()
 
 	overlay.show_choices(_three_rarities(), 5)
 
-	var player := overlay.get_node("%LegendarySoundPlayer") as AudioStreamPlayer
-	assert_eq(player.stream, overlay.upgrade_pool.legendary_sound)
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.LEGENDARY_CARD), 1)
+	AudioTestHelper.restore()
 
 
-func test_without_a_sound_or_without_a_legendary_card_nothing_is_played() -> void:
+func test_without_a_legendary_card_the_event_is_not_played() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.LEGENDARY_CARD])
 	var overlay := _build_overlay()
-	overlay.upgrade_pool = overlay.upgrade_pool.duplicate() as UpgradePoolConfig
-	overlay.upgrade_pool.legendary_sound = AudioStreamGenerator.new()
 	var commons: Array[AbilityUpgradeOption] = [_option("c", UpgradeRarity.Rarity.COMMON)]
 
 	overlay.show_choices(commons, 5)
 
-	assert_null((overlay.get_node("%LegendarySoundPlayer") as AudioStreamPlayer).stream)
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.LEGENDARY_CARD), 0)
+	AudioTestHelper.restore()
 
 
 # Config

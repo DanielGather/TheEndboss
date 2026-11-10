@@ -33,6 +33,40 @@ func test_a_level_up_pauses_and_shows_the_choices_of_the_config_in_the_overlay()
 	assert_eq(card_ids, offered_ids, "die Auswahl vom UpgradeRoller")
 
 
+func test_a_level_up_plays_the_level_up_event_once() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.LEVEL_UP])
+	without_waves()
+	var world := build_world()
+
+	world.gain_xp(10)
+
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.LEVEL_UP), 1)
+	AudioTestHelper.restore()
+
+
+func test_rerolling_the_choices_plays_no_second_level_up_sound() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.LEVEL_UP])
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+
+	_overlay_of(world).reroll_requested.emit()
+
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.LEVEL_UP), 1)
+	AudioTestHelper.restore()
+
+
+func test_a_level_up_without_a_file_for_the_event_plays_nothing() -> void:
+	AudioTestHelper.install_probe([])
+	without_waves()
+	var world := build_world()
+
+	world.gain_xp(10)
+
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.LEVEL_UP), 0)
+	AudioTestHelper.restore()
+
+
 func test_the_overlay_runs_while_the_world_is_paused() -> void:
 	without_waves()
 	var world := build_world()

@@ -23,7 +23,7 @@ signal reroll_requested
 @export var ui_config: DungeonUiConfig
 ## Die Szene einer Karte.
 @export var card_scene: PackedScene
-## Farben der Seltenheiten und der Sound für legendäre Karten.
+## Farben der Seltenheiten.
 @export var upgrade_pool: UpgradePoolConfig
 
 var _lock_remaining_ms: float = 0.0
@@ -34,7 +34,6 @@ var _lock_remaining_ms: float = 0.0
 @onready var _cards: HBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
 @onready var _reroll_button: Button = %RerollButton
-@onready var _legendary_sound_player: AudioStreamPlayer = %LegendarySoundPlayer
 
 
 func _ready() -> void:
@@ -112,9 +111,12 @@ func show_run_choices(
 	options: Array[AbilityUpgradeOption], leveling: RunLeveling, pauses_world: bool
 ) -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED if pauses_world else Node.PROCESS_MODE_ALWAYS
+	var is_new_level_up := not visible
 	show_choices(options, leveling.get_offered_level(), leveling.get_pick_counts())
 	var total := upgrade_pool.rerolls_per_run
 	show_rerolls(total - leveling.get_upgrades().rerolls_used, total)
+	if is_new_level_up:
+		_play_level_up_sound()
 
 
 ## Zeigt den Knopf zum Neu-Würfeln mit den übrigen Versuchen; bei 0 ist er gesperrt. Ohne
@@ -175,14 +177,17 @@ func _build_hint(card_count: int) -> String:
 	return ui_config.level_up_hint_format.format(keys)
 
 
-## Eine legendäre Karte oder Verschmelzung kündigt sich mit dem Sound des Pools an (falls gesetzt).
+## Der Level-up-Ton über den `AudioService` (Ereignis `LEVEL_UP`): einmal je Level-up, nicht beim
+## Neu-Würfeln (da ist das Overlay schon sichtbar).
+func _play_level_up_sound() -> void:
+	AudioService.play(SoundEvent.Id.LEVEL_UP)
+
+
+## Eine legendäre Karte oder Verschmelzung kündigt sich mit dem Ereignis `LEGENDARY_CARD` an.
 func _play_legendary_sound(options: Array[AbilityUpgradeOption]) -> void:
-	if upgrade_pool == null or upgrade_pool.legendary_sound == null:
-		return
 	for option in options:
 		if UpgradeRarity.is_special(option.rarity):
-			_legendary_sound_player.stream = upgrade_pool.legendary_sound
-			_legendary_sound_player.play()
+			AudioService.play(SoundEvent.Id.LEGENDARY_CARD)
 			return
 
 
