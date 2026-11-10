@@ -208,7 +208,10 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	clear_preview()
 	var outcome := GameState.move_grid_item(drop.move)
 	if not outcome.is_ok:
+		AudioService.play(SoundEvent.Id.UI_DENY)
 		move_rejected.emit(outcome.message)
+		return
+	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
 
 
 func _notification(what: int) -> void:

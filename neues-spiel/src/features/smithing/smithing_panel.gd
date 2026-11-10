@@ -100,11 +100,19 @@ func _on_recipe_selected(recipe_id: String) -> void:
 
 
 func _on_craft_requested(recipe_id: String) -> void:
+	var level_before := CraftingSounds.read_skill_level(Skills.SkillType.SMITHING)
 	var outcome := GameState.craft_smithing_recipe(recipe_id)
 	if not outcome.is_ok:
+		CraftingSounds.play_failure()
 		_detail.show_feedback(outcome.message, true)
 		return
 
+	CraftingSounds.play_success(
+		ItemQuality.Tier.NORMAL,
+		GameState.game_content.quality_config.craft_flash_min_tier,
+		level_before,
+		CraftingSounds.read_skill_level(Skills.SkillType.SMITHING)
+	)
 	var recipe := GameState.game_content.get_smithing_recipe(recipe_id)
 	var output_item := GameState.game_content.get_item(recipe.output_item_id)
 	_detail.show_feedback(

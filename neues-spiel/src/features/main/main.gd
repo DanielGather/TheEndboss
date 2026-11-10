@@ -60,6 +60,8 @@ var _open_fullscreen_scene: FullscreenFeature = null
 var _open_fullscreen_packed_scene: PackedScene = null
 var _changelog: Changelog = null
 var _has_checked_patch_notes: bool = false
+## Das Ambiente des offenen Panels: Es kommt zurück, wenn eine Vollbild-Szene schließt.
+var _panel_ambience_scene: AmbienceScene.Id = AmbienceScene.Id.NONE
 var _version_to_remember_after_ok: String = ""
 
 @onready var _game_layout: Control = %GameLayout
@@ -107,6 +109,7 @@ func _build_navigation() -> void:
 		nav_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nav_button.theme_type_variation = &"NavButton"
 		_navigation.add_child(nav_button)
+		nav_button.pressed.connect(AudioService.play.bind(entry.select_sound))
 
 		if entry.opens_fullscreen_scene():
 			nav_button.pressed.connect(_open_fullscreen.bind(entry.fullscreen_scene))
@@ -144,7 +147,10 @@ func _add_panel(entry: FeatureEntry) -> Control:
 func _show_feature(feature: FeatureFlags.Feature) -> void:
 	for panel_feature in _panels_by_feature:
 		_panels_by_feature[panel_feature].visible = panel_feature == feature
-	_side_column.visible = registry.get_entry(feature).shows_side_column
+	var entry := registry.get_entry(feature)
+	_side_column.visible = entry.shows_side_column
+	_panel_ambience_scene = entry.ambience_scene
+	AudioService.set_ambience(_panel_ambience_scene)
 
 
 ## Öffnet diese Vollbild-Szene (Arena, Dungeon) und blendet das Spiel-Layout aus; ein Neustart
@@ -176,6 +182,7 @@ func _close_fullscreen_scene(closing_scene: FullscreenFeature) -> void:
 	_open_fullscreen_scene = null
 	remove_child(closing_scene)
 	closing_scene.queue_free()
+	AudioService.set_ambience(_panel_ambience_scene)
 	_update_for_load_state()
 
 

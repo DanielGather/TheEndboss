@@ -212,12 +212,33 @@ func _on_recipe_selected(recipe_id: String) -> void:
 
 
 func _on_craft_requested(recipe_id: String) -> void:
+	var level_before := CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
 	var outcome := GameState.craft_jewelcrafting_recipe(recipe_id)
 	if not outcome.is_ok:
+		CraftingSounds.play_failure()
 		_detail.show_feedback(outcome.message, true)
 		return
 
-	_show_crafted_message(GameState.game_content.get_jewelcrafting_recipe(recipe_id))
+	var recipe := GameState.game_content.get_jewelcrafting_recipe(recipe_id)
+	CraftingSounds.play_success(
+		_read_crafted_tier(),
+		GameState.game_content.quality_config.craft_flash_min_tier,
+		level_before,
+		CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
+	)
+	_show_crafted_message(recipe)
+
+
+## Die Qualitätsstufe des Stücks, das gerade hergestellt wurde.
+func _read_crafted_tier() -> ItemQuality.Tier:
+	var crafted_instance_id := (
+		"%s%d"
+		% [
+			SmithingCraft.INSTANCE_ID_PREFIX,
+			GameState.save_data.account_stats.equipment_crafted_count - 1
+		]
+	)
+	return ItemQuality.get_tier(GameState.save_data.item_qualities, crafted_instance_id)
 
 
 ## Die Meldung nach dem Herstellen. Hat das neue Stück eine Qualität, steht sie im Namen und die

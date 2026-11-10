@@ -204,6 +204,7 @@ func _on_confirm_destroy_pressed() -> void:
 		return
 
 	var outcome := GameState.destroy_item(_selected_instance_id)
+	AudioService.play(SoundEvent.Id.UI_ITEM_DESTROYED if outcome.is_ok else SoundEvent.Id.UI_DENY)
 	_feedback_label.visible = not outcome.is_ok
 	_feedback_label.text = outcome.message
 

@@ -23,6 +23,13 @@ extends Resource
 ## Verbessern-Fenster in einer Zeile).
 @export var shows_side_column: bool = true
 
+@export_group("Ton")
+## Das Ereignis, das beim Klick auf den Navigationsknopf erklingt.
+@export var select_sound: SoundEvent.Id = SoundEvent.Id.UI_CONFIRM
+## Das Ambiente, das spielt, solange das Panel offen ist. Wirkt nur für ein Panel, nicht für eine
+## Vollbild-Szene (die setzt ihr Ambiente selbst).
+@export var ambience_scene: AmbienceScene.Id = AmbienceScene.Id.WORKSHOP
+
 
 ## Hat das Feature schon etwas (ein Panel oder eine Vollbild-Szene)?
 func is_built() -> bool:
