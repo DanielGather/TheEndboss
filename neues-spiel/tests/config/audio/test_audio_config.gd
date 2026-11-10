@@ -1,0 +1,193 @@
+extends GutTest
+
+# Neu, ohne TS-Vorlage (PRD Sound-System 2.3 und 8, Regel 8): Die echte `audio_config.tres` lädt und
+# ist gültig; Fehlfälle erzeugen je eine Meldung.
+
+const AUDIO_CONFIG_PATH: String = "res://src/config/audio/audio_config.tres"
+
+
+func _build_event_def(event: SoundEvent.Id) -> SoundEventDef:
+	var event_def := SoundEventDef.new()
+	event_def.event = event
+	return event_def
+
+
+func _build_ambience_def(scene: AmbienceScene.Id) -> AmbienceDef:
+	var ambience_def := AmbienceDef.new()
+	ambience_def.scene = scene
+	return ambience_def
+
+
+func test_the_audio_config_file_loads_and_is_valid() -> void:
+	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
+
+	assert_not_null(config)
+	assert_eq(config.validate(), [])
+
+
+func test_only_the_level_up_event_has_a_file_for_now() -> void:
+	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
+
+	var events_with_sound: Array[SoundEvent.Id] = []
+	for event_def in config.events:
+		if event_def.has_sound():
+			events_with_sound.append(event_def.event)
+
+	assert_eq(events_with_sound, [SoundEvent.Id.LEVEL_UP])
+	for ambience_def in config.ambiences:
+		assert_null(ambience_def.stream, AmbienceScene.get_key_name(ambience_def.scene))
+
+
+func test_the_level_up_event_plays_on_the_sfx_bus() -> void:
+	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
+
+	var level_up_bus: Variant = null
+	for event_def in config.events:
+		if event_def.event == SoundEvent.Id.LEVEL_UP:
+			level_up_bus = event_def.bus
+
+	assert_eq(level_up_bus, AudioBus.Id.SFX)
+
+
+func test_every_event_has_an_entry_and_the_ui_events_use_the_ui_bus() -> void:
+	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
+
+	var bus_by_event: Dictionary[SoundEvent.Id, AudioBus.Id] = {}
+	for event_def in config.events:
+		bus_by_event[event_def.event] = event_def.bus
+
+	assert_eq(bus_by_event.size(), SoundEvent.Id.size())
+	assert_eq(bus_by_event[SoundEvent.Id.UI_CONFIRM], AudioBus.Id.UI)
+	assert_eq(bus_by_event[SoundEvent.Id.FIREBALL_CAST], AudioBus.Id.SFX)
+
+
+func test_a_default_config_is_valid_and_has_the_suggested_defaults() -> void:
+	var config := AudioConfig.new()
+
+	assert_eq(config.validate(), [])
+	assert_true(config.enabled)
+	assert_eq(config.global_max_voices, 24)
+	assert_eq(config.pool_size, 32)
+	assert_eq(config.pause_ambience_volume_db, -8.0)
+	var settings := config.create_default_settings()
+	assert_almost_eq(settings.master, 0.8, 0.0001)
+	assert_almost_eq(settings.ambience, 0.6, 0.0001)
+	assert_almost_eq(settings.sfx, 0.8, 0.0001)
+	assert_almost_eq(settings.ui, 0.7, 0.0001)
+
+
+func test_an_event_without_a_file_is_not_an_error() -> void:
+	var config := AudioConfig.new()
+	config.events = [_build_event_def(SoundEvent.Id.BLINK)]
+
+	assert_eq(config.validate(), [])
+
+
+func test_a_duplicate_event_gives_one_message() -> void:
+	var config := AudioConfig.new()
+	config.events = [_build_event_def(SoundEvent.Id.BLINK), _build_event_def(SoundEvent.Id.BLINK)]
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "BLINK")
+
+
+func test_a_pitch_min_above_pitch_max_gives_one_message() -> void:
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.pitch_min = 1.2
+	event_def.pitch_max = 1.0
+
+	var problems := event_def.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "pitch_min")
+
+
+func test_a_pitch_of_zero_or_less_gives_one_message() -> void:
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.pitch_min = 0.0
+
+	assert_eq(event_def.validate().size(), 1)
+
+
+func test_zero_max_voices_gives_one_message() -> void:
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.max_voices = 0
+
+	var problems := event_def.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "max_voices")
+
+
+func test_negative_times_give_one_message_each() -> void:
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.min_interval_ms = -1
+	event_def.max_length_ms = -1
+	event_def.fade_out_ms = -1
+
+	assert_eq(event_def.validate().size(), 3)
+
+
+func test_an_empty_stream_entry_gives_one_message() -> void:
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.streams = [null]
+
+	assert_eq(event_def.validate().size(), 1)
+
+
+func test_a_default_volume_above_one_gives_one_message() -> void:
+	var config := AudioConfig.new()
+	config.default_sfx = 1.5
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "default_sfx")
+
+
+func test_a_global_limit_above_the_pool_size_gives_one_message() -> void:
+	var config := AudioConfig.new()
+	config.global_max_voices = 40
+	config.pool_size = 32
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "pool_size")
+
+
+func test_a_duplicate_ambience_scene_gives_one_message() -> void:
+	var config := AudioConfig.new()
+	config.ambiences = [
+		_build_ambience_def(AmbienceScene.Id.DUNGEON), _build_ambience_def(AmbienceScene.Id.DUNGEON)
+	]
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "DUNGEON")
+
+
+func test_an_ambience_for_the_scene_none_gives_one_message() -> void:
+	var ambience_def := _build_ambience_def(AmbienceScene.Id.NONE)
+
+	assert_eq(ambience_def.validate().size(), 1)
+
+
+func test_negative_ambience_fades_give_one_message_each() -> void:
+	var ambience_def := _build_ambience_def(AmbienceScene.Id.JEWELER)
+	ambience_def.fade_in_ms = -5
+	ambience_def.fade_out_ms = -5
+
+	assert_eq(ambience_def.validate().size(), 2)
+
+
+func test_problems_of_an_event_show_up_in_the_config() -> void:
+	var config := AudioConfig.new()
+	var event_def := _build_event_def(SoundEvent.Id.BLINK)
+	event_def.max_voices = 0
+	config.events = [event_def]
+
+	assert_eq(config.validate().size(), 1)

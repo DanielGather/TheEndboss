@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="AudioConfig" format=3 uid="uid://boq0m3c7bjix3"]
+
+[ext_resource type="Script" path="res://src/config/audio/ambience_def.gd" id="1_eyu5n"]
+[ext_resource type="Script" path="res://src/config/audio/sound_event_def.gd" id="2_oxm7l"]
+[ext_resource type="AudioStream" path="res://assets/audio/level_up.wav" id="3_w684l"]
+[ext_resource type="Script" path="res://src/config/audio/audio_config.gd" id="4_sy7qb"]
+
+[sub_resource type="Resource" id="Resource_4rtrs"]
+script = ExtResource("1_eyu5n")
+
+[sub_resource type="Resource" id="Resource_m532h"]
+script = ExtResource("1_eyu5n")
+scene = 2
+
+[sub_resource type="Resource" id="Resource_d2buq"]
+script = ExtResource("1_eyu5n")
+scene = 3
+
+[sub_resource type="Resource" id="Resource_ynrgl"]
+script = ExtResource("1_eyu5n")
+scene = 4
+
+[sub_resource type="Resource" id="Resource_5skhd"]
+script = ExtResource("1_eyu5n")
+scene = 5
+
+[sub_resource type="Resource" id="Resource_24g0l"]
+script = ExtResource("2_oxm7l")
+bus = 3
+
+[sub_resource type="Resource" id="Resource_tq1rb"]
+script = ExtResource("2_oxm7l")
+event = 1
+bus = 3
+
+[sub_resource type="Resource" id="Resource_bfqig"]
+script = ExtResource("2_oxm7l")
+event = 2
+bus = 3
+
+[sub_resource type="Resource" id="Resource_rhxsa"]
+script = ExtResource("2_oxm7l")
+event = 3
+bus = 3
+
+[sub_resource type="Resource" id="Resource_h2vyw"]
+script = ExtResource("2_oxm7l")
+event = 4
+bus = 3
+
+[sub_resource type="Resource" id="Resource_7oeok"]
+script = ExtResource("2_oxm7l")
+event = 5
+bus = 3
+
+[sub_resource type="Resource" id="Resource_b4ts8"]
+script = ExtResource("2_oxm7l")
+event = 6
+
+[sub_resource type="Resource" id="Resource_tdmxs"]
+script = ExtResource("2_oxm7l")
+event = 7
+
+[sub_resource type="Resource" id="Resource_lt65e"]
+script = ExtResource("2_oxm7l")
+event = 8
+
+[sub_resource type="Resource" id="Resource_3g2ec"]
+script = ExtResource("2_oxm7l")
+event = 9
+
+[sub_resource type="Resource" id="Resource_ksoun"]
+script = ExtResource("2_oxm7l")
+event = 10
+
+[sub_resource type="Resource" id="Resource_vspyd"]
+script = ExtResource("2_oxm7l")
+event = 11
+
+[sub_resource type="Resource" id="Resource_qwofj"]
+script = ExtResource("2_oxm7l")
+event = 12
+
+[sub_resource type="Resource" id="Resource_ic0k3"]
+script = ExtResource("2_oxm7l")
+event = 13
+
+[sub_resource type="Resource" id="Resource_kegrc"]
+script = ExtResource("2_oxm7l")
+event = 14
+
+[sub_resource type="Resource" id="Resource_itd32"]
+script = ExtResource("2_oxm7l")
+event = 15
+
+[sub_resource type="Resource" id="Resource_wnjvu"]
+script = ExtResource("2_oxm7l")
+event = 16
+
+[sub_resource type="Resource" id="Resource_5r5kg"]
+script = ExtResource("2_oxm7l")
+event = 17
+
+[sub_resource type="Resource" id="Resource_mfcgj"]
+script = ExtResource("2_oxm7l")
+event = 18
+
+[sub_resource type="Resource" id="Resource_q2gk1"]
+script = ExtResource("2_oxm7l")
+event = 19
+
+[sub_resource type="Resource" id="Resource_f6tvj"]
+script = ExtResource("2_oxm7l")
+event = 20
+streams = Array[AudioStream]([ExtResource("3_w684l")])
+max_voices = 1
+priority = 8
+
+[sub_resource type="Resource" id="Resource_ufqxh"]
+script = ExtResource("2_oxm7l")
+event = 21
+
+[sub_resource type="Resource" id="Resource_myn6d"]
+script = ExtResource("2_oxm7l")
+event = 22
+
+[sub_resource type="Resource" id="Resource_fcgtl"]
+script = ExtResource("2_oxm7l")
+event = 23
+
+[sub_resource type="Resource" id="Resource_ff8aa"]
+script = ExtResource("2_oxm7l")
+event = 24
+
+[sub_resource type="Resource" id="Resource_q3l4h"]
+script = ExtResource("2_oxm7l")
+event = 25
+
+[sub_resource type="Resource" id="Resource_36up4"]
+script = ExtResource("2_oxm7l")
+event = 26
+
+[sub_resource type="Resource" id="Resource_t1xfh"]
+script = ExtResource("2_oxm7l")
+event = 27
+
+[sub_resource type="Resource" id="Resource_gogfg"]
+script = ExtResource("2_oxm7l")
+event = 28
+
+[sub_resource type="Resource" id="Resource_2xi1v"]
+script = ExtResource("2_oxm7l")
+event = 29
+
+[sub_resource type="Resource" id="Resource_gbio0"]
+script = ExtResource("2_oxm7l")
+event = 30
+
+[resource]
+script = ExtResource("4_sy7qb")
+events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0")])
+ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd")])
