@@ -55,8 +55,6 @@ extends Resource
 @export var color_legendary: Color = Color("ffc23d")
 ## Rahmenfarbe Verschmelzung.
 @export var color_fusion: Color = Color("ff6a2b")
-## Sound beim Erscheinen einer legendären oder Verschmelzungs-Karte. Leer = kein Sound.
-@export var legendary_sound: AudioStream = null
 
 
 ## Das Gewicht dieser Seltenheit bei der Ziehung; die Verschmelzung wird nie gewürfelt (0).
