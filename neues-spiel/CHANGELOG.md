@@ -9,6 +9,7 @@
 - Geändert: Der Warlock ist schwerer. Die erste Feuerwand kommt sofort, wenn Phase 2 beginnt (75 % Leben), und in Phase 2 kommt sie zweimal (die zweite startet 4 s nach der ersten von der Gegenseite, beide sind zugleich unterwegs), in der Wut nur einmal; Wand alle 8 s, Strahlenkreuz alle 10 s. In der Wut (30 % Leben) kommt alles doppelt so schnell, das Strahlenkreuz dreht sich 1,5-mal so schnell, Wand und Kreuz dürfen sich überschneiden, und der Warlock nimmt 70 % weniger Schaden, solange das Strahlenkreuz läuft
 - Behoben: Der Warlock schoss nach einiger Zeit nicht mehr, weil sich Wand und Strahlenkreuz ohne Pause ablösten. Nach beiden gibt es jetzt 3 s Pause, in denen er wieder Kugeln schießt
 - Neu: Im Pausenmenü des Boss-Kampfes gegen den Warlock gibt es den Knopf „Boss-Regeln“. Das Fenster erklärt auf zwei Seiten alle Angriffe mit ihren Zahlen, die Phasen, die Wut und die Heilung bei Fehlschuss
+- Neu: Einstellungen mit Lautstärkereglern. Oben rechts im Hauptfenster (Knopf „⚙ Einstellungen“) und im Pausenmenü von Dungeon und Boss-Kampf stellst du Gesamt, Ambiente, Effekte und Oberfläche getrennt ein, dazu „Ton aus“ und „Standard“. Die Werte werden gespeichert und bleiben auch nach „Fortschritt zurücksetzen“ erhalten
 
 ## 0.1.6 – 08.11.2026
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“

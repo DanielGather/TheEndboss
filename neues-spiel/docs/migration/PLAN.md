@@ -656,6 +656,7 @@ Quellen liegen unter `features/effects/`.
 - [ ] **Hitstop und Zeit** — `core/timeScale.ts` (6) → `Engine.time_scale` oder gezielte Prozessverzögerung — *ersetzen*
 - [ ] **Framework-Kern** — `core/EffectsManager.ts`, `pools.ts` (4), `tween.ts` (8), `colors.ts`, `types.ts` — *nicht portieren* (Godot bringt Tween und Node-Pooling mit)
 - [ ] **Einstellungen** — `core/settings.ts` (`localStorage`), `ui/EffectSettings.tsx` → `Settings`-Autoload und Adapter (Phase 10), UI als Szene — *ersetzen*
+- [x] **Sound (Grundlage)** — `docs/PRD_Sound_System.md` (nur vorbereitet, keine neuen Sounds): Busse (`default_bus_layout.tres`), `SoundEvent`/`VoiceLimiter`/`AudioSettings` (Domain), `AudioConfig` + `audio_config.tres` (nur `LEVEL_UP` mit Datei), Autoload `AudioService`, Aufrufstellen in Navigation, Herstellen, Raster, Dungeon und Boss-Kampf, Anleitung `docs/sound_hinzufuegen.md`; Abweichungen in `NOTES.md` („Sound-System“) — *neu*
 - [ ] **Debug-Panel** — `debug/EffectDebugPanel.tsx` → Debug-Szene, nur Debug-Build — *ersetzen*
 - [ ] **Renderer-Wahl neu bewerten** — `gl_compatibility` gegen Forward+/Mobile (Partikelzahl, Shader, Zielhardware) — Entscheidung mit Messung, Ergebnis in `NOTES.md`
 
@@ -677,6 +678,7 @@ Grundlage ist `docs/reference/steam-readiness-audit.md` (Momentaufnahme, siehe B
 - [x] **Vollbild** (vorgezogen nach 5b, auf Wunsch von Daniel: „egal welcher Bildschirm vernünftig im Vollbild“, siehe `NOTES.md`) — Audit S8/S12 (`BossArenaScreen.tsx`, `DungeonScreen.tsx` Knöpfe) → `src/adapters/display_adapter.gd` (`DisplayServer`), Actions `toggle_fullscreen` auf F11 und Alt+Enter — *ersetzen*
 - [ ] **Pause bei Fokusverlust** — Audit S14 → `NOTIFICATION_APPLICATION_FOCUS_OUT`/`_IN` mit `get_tree().paused`, Config-Wert „läuft ohne Fokus weiter" — *neu*
 - [ ] **Einstellungen** — `Settings`-Autoload (Effekt-Qualität, Screen-Shake, Schadenszahlen, Vollbild) mit eigener Datei in `user://` über einen Adapter — *ersetzen* (statt `localStorage`)
+- [x] **Einstellungen-Menü, Teil Ton** — `SettingsWindow` (`src/features/settings/`) mit vier Lautstärkereglern, „Ton aus“ und „Standard“, gespeichert pro Gerät über `SettingsRepository` (Sektion `audio`); erreichbar über die Kopfzeile und das Pausenmenü; die übrigen Einstellungen (Effekt-Qualität, Screen-Shake, Schadenszahlen, Vollbild, Tastenbelegung) bleiben offen — *neu*
 - [ ] **Windows-Export-Preset** — `export_presets.cfg` (bleibt versioniert, `export_credentials.cfg` ist ignoriert) — *neu*
 - [ ] **GodotSteam-Machbarkeit** — Audit S7 (`PlatformServices` fehlt) → Prüfbericht: Version für Godot 4.7, GDExtension oder Modul-Build, Aufwand; Schnittstelle in `src/adapters/` — *prüfen, nicht einbauen*
 - [ ] **Asset-Lizenzen** — Audit S9, `docs/asset-lizenzen.md` (seit Phase 0 angelegt, seit Phase 5 je kopiertem Ordner eine Zeile) → alle Zeilen vor dem Export auf geklärt bringen — *braucht Angaben von dir*
