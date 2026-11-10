@@ -73,6 +73,8 @@ var _version_to_remember_after_ok: String = ""
 @onready var _patch_notes_dialog: PatchNotesDialog = %PatchNotesDialog
 @onready var _patch_notes_button: Button = %PatchNotesButton
 @onready var _quit_button: Button = %QuitButton
+@onready var _settings_button: Button = %SettingsButton
+@onready var _settings_window: SettingsWindow = %SettingsWindow
 
 
 func _ready() -> void:
@@ -85,6 +87,9 @@ func _ready() -> void:
 	_quit_button.text = quit_button_text
 	_quit_button.pressed.connect(_on_quit_chosen)
 	_setup_patch_notes()
+	_settings_button.text = _settings_window.ui_config.open_button
+	_settings_button.pressed.connect(_settings_window.open)
+	AudioService.use_settings_repository(settings_repository)
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)

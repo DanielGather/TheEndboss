@@ -24,6 +24,8 @@ signal rules_requested
 @onready var _resume_button: Button = %ResumeButton
 @onready var _forfeit_button: Button = %ForfeitButton
 @onready var _rules_button: Button = %RulesButton
+@onready var _settings_button: Button = %SettingsButton
+@onready var _settings_window: SettingsWindow = %SettingsWindow
 
 
 func _ready() -> void:
@@ -33,6 +35,8 @@ func _ready() -> void:
 	_resume_button.pressed.connect(resume_requested.emit)
 	_forfeit_button.pressed.connect(forfeit_requested.emit)
 	_rules_button.pressed.connect(rules_requested.emit)
+	_settings_button.text = _settings_window.ui_config.pause_menu_button
+	_settings_button.pressed.connect(_settings_window.open)
 
 
 ## Zeigt den Knopf für die Regeln des Dungeons (im Boss-Kampf gibt es ihn nicht) mit diesem Text.
@@ -48,7 +52,7 @@ func get_rules_button() -> Button:
 
 ## Esc setzt fort, solange das Menü offen ist.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed(&"ui_cancel"):
+	if not visible or _settings_window.visible or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	resume_requested.emit()

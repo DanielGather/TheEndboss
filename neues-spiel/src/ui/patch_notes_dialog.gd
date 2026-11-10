@@ -43,6 +43,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	AudioService.play(SoundEvent.Id.UI_POP)
 	closed.emit()
 
 
@@ -97,6 +98,7 @@ func _open(title: String, entries: Array[ChangelogEntry]) -> void:
 	_text.text = build_bbcode(entries)
 	_text.scroll_to_line(0)
 	visible = true
+	AudioService.play(SoundEvent.Id.UI_POP)
 	_close_button.grab_focus()
 
 

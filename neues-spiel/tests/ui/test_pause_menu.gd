@@ -82,3 +82,27 @@ func test_escape_while_hidden_does_nothing() -> void:
 	menu._unhandled_input(_escape())
 
 	assert_signal_not_emitted(menu, "resume_requested")
+
+
+func test_the_settings_button_opens_the_settings_window() -> void:
+	var menu := _build_menu()
+	var window := menu.get_node("%SettingsWindow") as SettingsWindow
+	var button := menu.get_node("%SettingsButton") as Button
+
+	assert_eq(button.text, window.ui_config.pause_menu_button)
+	assert_false(window.is_open())
+
+	button.pressed.emit()
+
+	assert_true(window.is_open())
+
+
+func test_escape_closes_only_the_settings_window_not_the_menu() -> void:
+	var menu := _build_menu()
+	menu.open()
+	(menu.get_node("%SettingsButton") as Button).pressed.emit()
+	watch_signals(menu)
+
+	menu._unhandled_input(_escape())
+
+	assert_signal_not_emitted(menu, "resume_requested")
