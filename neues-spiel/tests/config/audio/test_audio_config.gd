@@ -191,3 +191,13 @@ func test_problems_of_an_event_show_up_in_the_config() -> void:
 	config.events = [event_def]
 
 	assert_eq(config.validate().size(), 1)
+
+
+func test_a_negative_ducking_fade_gives_one_message() -> void:
+	var config := AudioConfig.new()
+	config.pause_ducking_fade_ms = -1
+
+	var problems := config.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "pause_ducking_fade_ms")

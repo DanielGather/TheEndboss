@@ -22,6 +22,9 @@ extends Resource
 @export var ambiences: Array[AmbienceDef] = []
 ## Im Pausenmenü wird das Ambiente um so viele dB leiser statt aus (0 oder negativ).
 @export var pause_ambience_volume_db: float = -8.0
+## So lange dauert das Leiser- und Wieder-Lauterwerden des Ambientes beim Pausenmenü, in
+## Millisekunden. 0 = sofort.
+@export var pause_ducking_fade_ms: int = 250
 
 @export_group("Standard-Lautstärken")
 ## Standard für "Gesamt", linear von 0 bis 1 (Knopf "Standard", erster Start).
@@ -56,6 +59,10 @@ func validate() -> Array[String]:
 	if not is_finite(pause_ambience_volume_db):
 		problems.append(
 			"pause_ambience_volume_db muss eine Zahl sein (ist %s)." % pause_ambience_volume_db
+		)
+	if pause_ducking_fade_ms < 0:
+		problems.append(
+			"pause_ducking_fade_ms muss mindestens 0 sein (ist %d)." % pause_ducking_fade_ms
 		)
 	problems.append_array(_find_default_volume_problems())
 	problems.append_array(_find_event_problems())

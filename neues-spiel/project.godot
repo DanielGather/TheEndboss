@@ -20,6 +20,7 @@ config/icon="uid://bph3y2mwnqukp"
 
 SaveService="*res://src/autoloads/save_service.gd"
 GameState="*res://src/autoloads/game_state.gd"
+AudioService="*res://src/autoloads/audio_service.gd"
 
 [debug]
 
