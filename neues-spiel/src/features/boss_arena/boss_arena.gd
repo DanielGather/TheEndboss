@@ -295,6 +295,7 @@ func try_blink() -> void:
 	var jump := _blink.use(_player.position, direction, walkable_rect, _cooldown_reduction)
 	if jump == null:
 		return
+	AudioService.play(SoundEvent.Id.BLINK)
 	_player.position = jump.target_position
 	# Ein Blink während der Kontakt-Unverwundbarkeit verkürzt sie nicht (`grant_invulnerability`
 	# nimmt das Längere).
@@ -673,6 +674,7 @@ func _on_effect_hit(
 	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
 	if _boss != null:
 		_boss.take_damage(damage_roll.damage)
+		AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
 		_practice_target.take_hit(damage_roll)
 	var number := damage_number_scene.instantiate() as DamageNumber
@@ -756,6 +758,7 @@ func _install_boss() -> void:
 		_boss.rng = boss_rng
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
+	AudioService.play(SoundEvent.Id.BOSS_APPEAR)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
 		(_boss as WarlockBoss).shake_requested.connect(_camera.shake)
@@ -796,6 +799,7 @@ func _damage_player(amount: float) -> void:
 		_show_defense()
 		return
 	_vitals.take_damage(amount)
+	AudioService.play(SoundEvent.Id.PLAYER_HURT)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_revive_with_feather()
 
@@ -806,6 +810,7 @@ func _revive_with_feather() -> void:
 	var revive := _defense.try_revive(_vitals, _fireball_stats.damage)
 	if revive == null:
 		return
+	AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_show_defense()
 	var target := _get_target_hitbox()
@@ -833,4 +838,5 @@ func _set_debug_visible(should_show: bool) -> void:
 
 
 func _on_boss_defeated() -> void:
+	AudioService.play(SoundEvent.Id.BOSS_DEFEATED)
 	boss_defeated.emit()

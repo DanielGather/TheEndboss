@@ -51,6 +51,7 @@ var _orb_pool: Array[ArcaneOrbView] = []
 var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
 var _has_announced_enrage: bool = false
+var _audio_cues: WarlockAudioCues = WarlockAudioCues.new()
 var _last_player: CircleHitbox = null
 var _last_arena_size: Vector2 = Vector2.ZERO
 
@@ -96,6 +97,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_last_player = player
 	_last_arena_size = arena_size
 	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
+	_audio_cues.observe(_state.get_attacks())
 	if _state.is_enraged() and not _has_announced_enrage:
 		_announce_enrage()
 	_sync_body_and_bar()
@@ -277,6 +279,7 @@ func _play_orb_effect(effect_position: Vector2) -> ArcaneOrbEffect:
 
 func _announce_enrage() -> void:
 	_has_announced_enrage = true
+	_audio_cues.play_enrage()
 	var phases := gameplay_config.phases
 	_body.show_enrage(
 		phases.enrage_tint,

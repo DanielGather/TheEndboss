@@ -83,6 +83,7 @@ class PendingTwin:
 ## der Schuss ein Glutkern, ist der Feuerball größer und explodiert; ein Zwillings-Schuss schickt
 ## nach der Verzögerung einen zweiten Feuerball mit eigenem Wurf hinterher.
 func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
+	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
 	var flight := _attack.launch(origin, direction_rad, stats, rng)
 	if not effects.has_any():
 		_add_projectile(flight)
