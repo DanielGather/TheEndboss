@@ -35,6 +35,7 @@ script = ExtResource("1_script")
 player_combat_config = ExtResource("2_combat")
 damage_number_scene = ExtResource("3_number")
 damage_number_config = ExtResource("4_number_config")
+ambience_scene = 3
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
 layer = -1
