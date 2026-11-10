@@ -15,3 +15,11 @@
 | `assets/enemies/ghostfire_mage/` (`Ghostfire_Flying.png`, `Ghostfire_Cast.png`, `Ghostfire_Death.png`, `Ghostfire_Beam.png`, Bilder 100×100 px) | 8a | Aus `public/assets/enemies/ghostfire_mage/` des Referenzprojekts TheIdle kopiert (byte-identisch); die ursprüngliche Quelle ist dort nicht dokumentiert | ungeklärt | ungeklärt |
 | `assets/sprites/Arrow01(32x32).png` (Einzelbild 32×32 px, Pfeil nach rechts, Inhalt x 7–25, y 13–19) | 8b | Aus `public/assets/sprites/` des Referenzprojekts TheIdle kopiert (byte-identisch); dort von Daniel abgelegt (Kommentar in `arrowProjectile.visuals.ts`), die ursprüngliche Quelle ist nicht dokumentiert | ungeklärt | ungeklärt |
 | `assets/exp_orb/` (`glowing-green-experience-orb-icon-8e5f.png` 32×32 px, `mystic-fruit_32px.png` 36×36 px) | 8a | Aus `public/assets/exp_orb/` des Referenzprojekts TheIdle kopiert (byte-identisch); die Dateinamen deuten auf eine fremde Quelle, dokumentiert ist sie dort nicht | ungeklärt | ungeklärt |
+
+## Sounds
+
+Dieselben Regeln wie oben: Pro Datei oder Ordner eine Zeile, Status `ungeklärt`, bis Daniel die Quelle nennt. Eine Sound-Datei kommt erst hier hinein, wenn sie in `assets/audio/` liegt (Anleitung: `docs/sound_hinzufuegen.md`). Der Ordner `SoundEffekte/` (Rohdateien) ist nicht Teil des Repositories.
+
+| Ordner/Datei | Phase | Quelle | Lizenz | Status |
+|---|---|---|---|---|
+| `assets/audio/spells/level_up.wav` (Ereignis `LEVEL_UP`) | 9 | Von Daniel abgelegt; die Quelle nennt nur Daniel | ungeklärt | ungeklärt |
