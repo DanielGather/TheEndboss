@@ -6,7 +6,9 @@ extends RefCounted
 ## Zurücksetzen des Fortschritts soll sie nicht berühren. Ein Test bekommt eine Fälschung dahinter
 ## oder schreibt in ein Temp-Verzeichnis.
 ##
-## Beide Funktionen werfen nie: Ein Fehler beim Schreiben ist ein `Outcome.failure()`, ein Fehler
+## Dazu kommen die Lautstärken (`AudioSettings`, PRD Sound-System 2.6): Auch sie gehören dem Gerät.
+##
+## Alle Funktionen werfen nie: Ein Fehler beim Schreiben ist ein `Outcome.failure()`, ein Fehler
 ## beim Lesen heißt "keine Version".
 
 ## Die Version, deren Patchnotes der Spieler zuletzt gesehen hat. Leer = noch keine (erster Start,
@@ -15,3 +17,11 @@ extends RefCounted
 
 ## Merkt diese Version als zuletzt gesehen. Fehlschlag: SETTINGS_WRITE_FAILED.
 @abstract func save_last_seen_version(version: String) -> Outcome
+
+## Die gespeicherten Lautstärken. null = noch keine gespeichert (erster Start, fehlende Datei): Dann
+## gelten die Standardwerte aus der `AudioConfig`. Einzelne fehlende oder unlesbare Werte werden zu
+## den Werten aus `fallback` (die Standardwerte), kein Absturz.
+@abstract func load_audio_settings(fallback: AudioSettings) -> AudioSettings
+
+## Merkt die Lautstärken. Fehlschlag: SETTINGS_WRITE_FAILED.
+@abstract func save_audio_settings(settings: AudioSettings) -> Outcome

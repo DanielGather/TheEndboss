@@ -9,6 +9,8 @@ const DEFAULT_SETTINGS_PATH: String = "user://settings.cfg"
 
 const _SECTION: String = "general"
 const _LAST_SEEN_VERSION_KEY: String = "last_seen_version"
+## Die Lautstärken stehen in einer eigenen Sektion (Schlüssel wie `AudioSettings.to_dict`).
+const _AUDIO_SECTION: String = "audio"
 
 var _settings_path: String
 
@@ -29,6 +31,32 @@ func save_last_seen_version(version: String) -> Outcome:
 	# Eine fehlende oder kaputte Datei ist kein Hindernis: Dann entsteht eine neue.
 	config_file.load(_settings_path)
 	config_file.set_value(_SECTION, _LAST_SEEN_VERSION_KEY, version)
+	return _write(config_file)
+
+
+func load_audio_settings(fallback: AudioSettings) -> AudioSettings:
+	var config_file := ConfigFile.new()
+	if config_file.load(_settings_path) != OK or not config_file.has_section(_AUDIO_SECTION):
+		return null
+	var stored_settings: Dictionary = {}
+	for key: String in fallback.to_dict():
+		if config_file.has_section_key(_AUDIO_SECTION, key):
+			stored_settings[key] = config_file.get_value(_AUDIO_SECTION, key)
+	if stored_settings.is_empty():
+		return null
+	return AudioSettings.from_dict(stored_settings, fallback)
+
+
+func save_audio_settings(settings: AudioSettings) -> Outcome:
+	var config_file := ConfigFile.new()
+	config_file.load(_settings_path)
+	var settings_to_store := settings.to_dict()
+	for key: String in settings_to_store:
+		config_file.set_value(_AUDIO_SECTION, key, settings_to_store[key])
+	return _write(config_file)
+
+
+func _write(config_file: ConfigFile) -> Outcome:
 	var save_error := config_file.save(_settings_path)
 	if save_error != OK:
 		return Outcome.failure(
