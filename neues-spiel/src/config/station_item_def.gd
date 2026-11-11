@@ -7,6 +7,7 @@ extends ItemDef
 ## Welche Arbeit die Station macht; danach richtet sich ihr Fenster.
 enum StationType {
 	SMELTER,
+	FORGE,
 }
 
 @export_group("Station")

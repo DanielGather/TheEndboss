@@ -68,9 +68,9 @@ func is_enabled(feature: Feature) -> bool:
 
 
 ## Ersetzt eine Station im Lager (Flag `stations_in_inventory`) das Navigations-Modul dieses
-## Features? Bisher nur der Schmelzofen für die Schmelze; Schmiede und Juwelier folgen.
+## Features? Bisher Schmelzofen und Schmiede; der Juwelier folgt.
 func is_replaced_by_station(feature: Feature) -> bool:
-	return stations_in_inventory and feature == Feature.SMELTING
+	return stations_in_inventory and (feature == Feature.SMELTING or feature == Feature.SMITHING)
 
 
 ## Die eingeschalteten Features in der Reihenfolge des Enums (das ist die Reihenfolge der

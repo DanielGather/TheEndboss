@@ -23,6 +23,8 @@ const _VERSION_WITH_QUALITY: int = 6
 const _VERSION_WITH_BAGS: int = 7
 ## Die Version, auf die Dokumente der Version 7 gehoben werden.
 const _VERSION_WITH_STATIONS: int = 8
+## Die Version, auf die Dokumente der Version 8 gehoben werden (Schmiede als Station).
+const _VERSION_WITH_FORGE: int = 9
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -44,7 +46,16 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_bags(document)
 	while _read_version(document) == _VERSION_WITH_STATIONS - 1:
 		_upgrade_to_stations(document)
+	while _read_version(document) == _VERSION_WITH_FORGE - 1:
+		_upgrade_to_forge(document)
 	return document
+
+
+## nur die an, die fehlen.
+## die an, die fehlen.
+static func _upgrade_to_forge(document: Dictionary) -> void:
+	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FORGE
 
 
 ## Version 7 → 8 (Inventar 2.0, Phase C): Stationen liegen im Lager. Die Migration kennt den

@@ -56,6 +56,14 @@ const SMELTER_NOTHING_TO_SMELT: String = "SMELTER_NOTHING_TO_SMELT"
 const SMELTER_OUTPUT_FULL: String = "SMELTER_OUTPUT_FULL"
 const SMELTER_OUTPUT_EMPTY: String = "SMELTER_OUTPUT_EMPTY"
 
+# Schmiede (Station, PRD Inventar 5.3); neu, nicht in der Referenz.
+const FORGE_UNKNOWN_STATION: String = "FORGE_UNKNOWN_STATION"
+const FORGE_NO_INGOTS: String = "FORGE_NO_INGOTS"
+const FORGE_INPUT_FULL: String = "FORGE_INPUT_FULL"
+const FORGE_MISSING_ADDITIVE: String = "FORGE_MISSING_ADDITIVE"
+const FORGE_OUTPUT_FULL: String = "FORGE_OUTPUT_FULL"
+const FORGE_OUTPUT_EMPTY: String = "FORGE_OUTPUT_EMPTY"
+
 # Spielstand lesen (SaveData.from_dict). Die Codes der Referenz (save-character, characterSave.ts)
 # gelten hier mit gleicher Bedeutung; neu sind die, die dort nur ein Typ ausdrückt.
 const UNKNOWN_SAVE_SCHEMA_VERSION: String = "UNKNOWN_SAVE_SCHEMA_VERSION"

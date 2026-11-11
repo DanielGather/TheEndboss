@@ -132,7 +132,8 @@ func test_the_real_game_content_knows_the_smelter_as_a_starter_station() -> void
 
 	assert_eq(content.validate(), [] as Array[String])
 	assert_eq(
-		content.inventory_grid_config.starter_station_item_ids, ["station_smelter"] as Array[String]
+		content.inventory_grid_config.starter_station_item_ids,
+		["station_smelter", "station_forge"] as Array[String]
 	)
 	assert_true(content.get_item_shapes_by_item_id().has("station_smelter"))
 

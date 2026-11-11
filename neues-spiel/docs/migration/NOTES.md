@@ -846,3 +846,14 @@ Stationen sind Items im Lager mit eigenen Fächern; als Erstes der Schmelzofen. 
 - **Flag `stations_in_inventory`** (Standard an): Die Navigation zeigt dann keinen Eintrag „Schmelze“ (`FeatureFlags.is_replaced_by_station`, `FeatureRegistry.get_enabled_entries`); mit `false` läuft alles wie vor Phase C (der Ofen liegt dann trotzdem im Lager und funktioniert). Die Test-Hilfe `SaveFixture.load_content` stellt das Flag auf `false`, damit die Tests der Hauptszene die Schmelze weiter prüfen.
 - **Glutkohle als Beute:** 5 % bei allen drei Gegnern (Elites haben ihren Beute-Faktor); PRD 5.4 nennt Elites und „kleine Chance bei allen“, die Zahlen stehen in den Gegner-Configs.
 - **Noch offen in Phase C:** Schmiede (Qualität für Rüstung, Knochenstaub, Geisteressenz, Rezeptliste im Fenster), Juwelier-Station; der alte Schmelz-Panel-Code bleibt, solange das Flag ihn noch ermöglicht.
+
+## Inventar 2.0, Phase C, Teil 2 (Schmiede)
+
+- **Station:** `station_forge.tres` (3×3; Barren 2×2 nur Barren, Zusatz 2×1 Knochenstaub/Geisteressenz, Fertig 4×4 nur Ausrüstung), `StationType.FORGE`. Neue Materialien `bone_dust` (Stapel 20) und `spirit_essence` (10), Icons als Platzhalterfarben.
+- **Gemeinsames:** `StationBays` (die drei Fächer einer Station) und `StationBulk` (alles Passende einfüllen, Ausgabe leeren) gehören Schmelzofen und Schmiede; `SmelterCraft` nutzt sie jetzt. Beim Leeren geht Ausrüstung mit ihrer Instanz-ID ins Lager (daran hängen Qualität und Upgrade), Material wie Beute in Taschen und Lager. `StationWindowContent` ist die gemeinsame Basis der Fenster.
+- **Schmieden:** `ForgeCraft.forge` nimmt die Barren aus der Eingabe (nicht aus dem Lager), bei gewähltem Zusatz ein Stück aus dem Zusatzfach, legt das Stück als `crafted-<n>` in die Ausgabe und bucht XP und Zähler über `SmithingCraft.apply_smithing_craft`. Die Qualität würfelt `QualityRoll.pick_tier` mit den Chancen aus `ForgeConfig` (PRD-Tabelle, je Zusatz ein `ForgeAdditiveDef`; Normal ist der Rest). Kein Level-Abstand, kein Mitleid (PRD 5.3: nur für Schmuck). Die Fehlercodes für Rezept, Level und Material bleiben die `SMITHING_*`, neu sind `FORGE_*`.
+- **Kunstwerk-Rüstung** hat keinen Effekt (PRD: offener Punkt); sie bekommt nur den Wertebonus, `item_artwork_effects` bleibt leer.
+- **Zusatz wählen:** Das gewählte Rezept und der Zusatz sind Zustand des Fensters (Knopf-Gruppen). Ein Zusatz, der nicht im Zusatzfach liegt, ist nicht wählbar.
+- **Spielstand Schema 9:** Wie bei 7 → 8 merkt die Migration (`8 → 9`) nur vor, dass die Starter-Stationen ins Lager gehören (`add_starter_stations` legt nur fehlende an), so bekommen schon umgestellte Spielstände die Schmiede.
+- **Navigation:** Das Flag `stations_in_inventory` blendet jetzt auch „Schmiede“ aus (`FeatureFlags.is_replaced_by_station`). Das alte Schmiede-Panel bleibt für `false`.
+- **Noch offen:** Drops für Knochenstaub und Geisteressenz (PRD 5.4: Skelett, Kultist; bewusst später), Juwelier-Station, die Kontext-Dateien.

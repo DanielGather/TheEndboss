@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "bone_dust"
+display_name = "Knochenstaub"
+icon_ref = "material-bone-dust"
+stack_max = 20
+short_name = "Staub"
+color = Color(0.7254902, 0.6862745, 0.6, 1)
+description = "Zusatz für die Schmiede: erhöht die Chance auf hochwertige Rüstung."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "spirit_essence"
+display_name = "Geisteressenz"
+icon_ref = "material-spirit-essence"
+stack_max = 10
+short_name = "Essenz"
+color = Color(0.2745098, 0.5686275, 0.7294118, 1)
+description = "Zusatz für die Schmiede: erhöht die Chance auf hochwertige Rüstung deutlich."

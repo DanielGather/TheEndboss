@@ -246,7 +246,9 @@ func _build_items_save(game_content: GameContent) -> SaveData:
 		"shot-gloves": ItemQuality.Tier.GOOD,
 		"shot-hat": ItemQuality.Tier.MASTERWORK,
 	}
-	var materials: Dictionary[String, int] = {"raw_ore_copper": 120, "ingot_copper": 30, "glow_coal": 3}
+	var materials: Dictionary[String, int] = {
+		"raw_ore_copper": 120, "ingot_copper": 30, "glow_coal": 3, "bone_dust": 4
+	}
 	var base_save := (
 		SaveData
 		. create_new(game_content)

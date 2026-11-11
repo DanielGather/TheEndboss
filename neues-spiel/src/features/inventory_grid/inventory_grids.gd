@@ -22,6 +22,8 @@ extends VBoxContainer
 @export var bag_window_content_scene: PackedScene
 ## Der Inhalt des Fensters eines Schmelzofens (`SmelterWindowContent`).
 @export var smelter_window_content_scene: PackedScene
+## Der Inhalt des Fensters einer Schmiede (`ForgeWindowContent`).
+@export var forge_window_content_scene: PackedScene
 
 ## Die per Rechtsklick gewählte Instanz (Zustand der Oberfläche; leer = nichts gewählt).
 var _selected_instance_id: String = ""
@@ -108,8 +110,8 @@ func _get_all_boards() -> Array[ItemGridBoard]:
 		for content_child in window.get_content().get_children():
 			if content_child is BagWindowContent:
 				boards.append((content_child as BagWindowContent).get_board())
-			elif content_child is SmelterWindowContent:
-				boards.append_array((content_child as SmelterWindowContent).get_boards())
+			elif content_child is StationWindowContent:
+				boards.append_array((content_child as StationWindowContent).get_boards())
 	return boards
 
 
@@ -141,7 +143,7 @@ func _on_bag_open_requested(bag_instance_id: String) -> void:
 	var item := GameState.game_content.get_item(bag_entry.item_id)
 	var content: Control = null
 	if item is StationItemDef:
-		content = _build_station_content(bag_instance_id)
+		content = _build_station_content(bag_instance_id, item as StationItemDef)
 	elif bag_window_content_scene != null:
 		content = _build_bag_content(bag_instance_id)
 	if content == null:
@@ -163,10 +165,15 @@ func _build_bag_content(bag_instance_id: String) -> BagWindowContent:
 	return content
 
 
-func _build_station_content(station_instance_id: String) -> SmelterWindowContent:
-	if smelter_window_content_scene == null:
+func _build_station_content(
+	station_instance_id: String, station_def: StationItemDef
+) -> StationWindowContent:
+	var content_scene := smelter_window_content_scene
+	if station_def.station_type == StationItemDef.StationType.FORGE:
+		content_scene = forge_window_content_scene
+	if content_scene == null:
 		return null
-	var content := smelter_window_content_scene.instantiate() as SmelterWindowContent
+	var content := content_scene.instantiate() as StationWindowContent
 	content.setup(station_instance_id)
 	for compartment_board in content.get_boards():
 		_connect_board(compartment_board)

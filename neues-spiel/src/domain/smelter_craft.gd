@@ -12,14 +12,6 @@ extends RefCounted
 ## den Fächern zählt für andere Berufe nicht (`ItemHoldings.get_quantities`).
 
 
-## Die drei Fächer einer Schmelzofen-Instanz als Container-Namen.
-class _Bays:
-	extends RefCounted
-	var input_id: String
-	var additive_id: String
-	var output_id: String
-
-
 ## Legt alles Erz aus Lager und Taschen in die Eingabe des Ofens (die Stapel, die der Filter der
 ## Eingabe annimmt). Passt nicht alles hinein, bleibt der Rest liegen. Erfolg ist ein
 ## `BulkTransferPlan`. Fehlschlag: SMELTER_UNKNOWN_STATION, SMELTER_NO_ORE (nirgends Erz) oder
@@ -31,23 +23,13 @@ static func plan_fill_ore(
 	if bays == null:
 		return _unknown_station_failure(station_id)
 
-	var input_def := holdings.get_container_def(bays.input_id, game_content)
-	var ore_stack_ids := _find_loose_stack_ids(holdings, input_def, game_content)
-	if ore_stack_ids.is_empty():
-		return Outcome.failure(ErrorCodes.SMELTER_NO_ORE, "Es gibt kein Erz zum Einfüllen.")
-
-	var updated := holdings
-	var moved_count := 0
-	for stack_id in ore_stack_ids:
-		var transfer := InventoryTransfer.plan_insert_into_container(
-			updated, stack_id, bays.input_id, game_content
-		)
-		if transfer.is_ok:
-			updated = (transfer as TransferPlan).holdings
-			moved_count += (transfer as TransferPlan).moved_count
-	if moved_count == 0:
-		return Outcome.failure(ErrorCodes.SMELTER_INPUT_FULL, "Die Eingabe des Ofens ist voll.")
-	return BulkTransferPlan.create(updated, moved_count)
+	return StationBulk.plan_fill_input(
+		holdings,
+		bays,
+		game_content,
+		Outcome.failure(ErrorCodes.SMELTER_NO_ORE, "Es gibt kein Erz zum Einfüllen."),
+		Outcome.failure(ErrorCodes.SMELTER_INPUT_FULL, "Die Eingabe des Ofens ist voll.")
+	)
 
 
 ## Schmilzt bis zu `max_ingots` Barren, einen nach dem anderen. Jeder Barren nimmt das Erz des
@@ -96,28 +78,20 @@ static func plan_empty_output(
 	var bays := _find_bays(holdings, station_id, game_content)
 	if bays == null:
 		return _unknown_station_failure(station_id)
-	var output_entries := holdings.get_container_entries(bays.output_id)
-	if output_entries.is_empty():
-		return Outcome.failure(ErrorCodes.SMELTER_OUTPUT_EMPTY, "Die Ausgabe ist leer.")
-
-	var updated := holdings
-	var moved_count := 0
-	for output_entry in output_entries:
-		var insertion := updated.with_material_added(
-			output_entry.item_id, output_entry.count, game_content
-		)
-		moved_count += output_entry.count - insertion.leftover_count
-		updated = _with_output_stack_reduced(
-			insertion.holdings, bays.output_id, output_entry, insertion.leftover_count
-		)
-	if moved_count == 0:
-		return Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Im Lager ist kein Platz für die Barren.")
-	return BulkTransferPlan.create(updated, moved_count)
+	return StationBulk.plan_empty_output(
+		holdings,
+		bays,
+		game_content,
+		Outcome.failure(ErrorCodes.SMELTER_OUTPUT_EMPTY, "Die Ausgabe ist leer."),
+		Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Im Lager ist kein Platz für die Barren.")
+	)
 
 
 ## Ein Barren: Erfolg ist ein `_SmeltStep`, Fehlschlag SMELTER_OUTPUT_FULL, RECIPE_LEVEL_TOO_LOW
 ## oder SMELTER_NOTHING_TO_SMELT.
-static func _smelt_one(state: CraftingState, bays: _Bays, game_content: GameContent) -> Outcome:
+static func _smelt_one(
+	state: CraftingState, bays: StationBays, game_content: GameContent
+) -> Outcome:
 	var holdings := state.holdings
 	var level := state.skills.smelting.level
 	var is_level_blocking := false
@@ -204,35 +178,6 @@ static func _has_ore(input_container: ItemContainer, ore_costs: _OreCosts) -> bo
 	return true
 
 
-## Die Stapel in Lager und Taschen (nicht in Fächern), die der Filter annimmt.
-static func _find_loose_stack_ids(
-	holdings: ItemHoldings, container_def: ContainerDef, game_content: GameContent
-) -> Array[String]:
-	var stack_ids: Array[String] = []
-	var loose_entries: Array[GridItemEntry] = []
-	loose_entries.append_array(holdings.storage_grid)
-	for container_id in holdings.bag_contents:
-		if not ContainerIds.is_compartment(container_id):
-			loose_entries.append_array(holdings.get_bag_entries(container_id))
-	for loose_entry in loose_entries:
-		var item := game_content.get_item(loose_entry.item_id)
-		if item is StackableItemDef and container_def.accepts(item):
-			stack_ids.append(loose_entry.instance_id)
-	return stack_ids
-
-
-static func _with_output_stack_reduced(
-	holdings: ItemHoldings, output_id: String, output_entry: GridItemEntry, remaining_count: int
-) -> ItemHoldings:
-	var output_entries: Array[GridItemEntry] = []
-	for container_entry in holdings.get_container_entries(output_id):
-		if container_entry.instance_id != output_entry.instance_id:
-			output_entries.append(container_entry)
-		elif remaining_count > 0:
-			output_entries.append(container_entry.with_count(remaining_count))
-	return holdings.with_container_entries(output_id, output_entries)
-
-
 static func _get_container(
 	holdings: ItemHoldings, container_id: String, game_content: GameContent
 ) -> ItemContainer:
@@ -245,23 +190,8 @@ static func _get_container(
 ## Die Fächer des Ofens mit dieser Instanz-ID; null, wenn sie kein Schmelzofen im Lager ist.
 static func _find_bays(
 	holdings: ItemHoldings, station_id: String, game_content: GameContent
-) -> _Bays:
-	var station_entry := holdings.find_entry(station_id)
-	if station_entry == null or holdings.find_container_id(station_id) != ContainerIds.STORAGE:
-		return null
-	var station_def := game_content.get_item(station_entry.item_id) as StationItemDef
-	if station_def == null or station_def.station_type != StationItemDef.StationType.SMELTER:
-		return null
-	var input := station_def.get_compartment_by_role(StationCompartmentDef.Role.INPUT)
-	var additive := station_def.get_compartment_by_role(StationCompartmentDef.Role.ADDITIVE)
-	var output := station_def.get_compartment_by_role(StationCompartmentDef.Role.OUTPUT)
-	if input == null or additive == null or output == null:
-		return null
-	var bays := _Bays.new()
-	bays.input_id = ContainerIds.of_compartment(station_id, input.id)
-	bays.additive_id = ContainerIds.of_compartment(station_id, additive.id)
-	bays.output_id = ContainerIds.of_compartment(station_id, output.id)
-	return bays
+) -> StationBays:
+	return StationBays.find(holdings, station_id, StationItemDef.StationType.SMELTER, game_content)
 
 
 static func _unknown_station_failure(station_id: String) -> Outcome:

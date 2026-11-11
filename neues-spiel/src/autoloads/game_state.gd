@@ -256,6 +256,66 @@ func empty_smelter_output(station_id: String) -> Outcome:
 	return _commit_bulk_transfer(plan)
 
 
+## Legt alle Barren aus Lager und Taschen in die Eingabe der Schmiede (PRD Inventar 5.3). Erfolg
+## ist ein `BulkTransferPlan`.
+func fill_forge_with_ingots(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := ForgeCraft.plan_fill_ingots(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
+
+
+## Schmiedet das Rezept in der Schmiede (Barren und Zusatz aus den Fächern, das Stück in die
+## Ausgabe, Qualität nach dem Zusatz, XP). `additive_item_id` leer = ohne Zusatz. Erfolg ist ein
+## `ForgeResult`.
+func forge_in_forge(station_id: String, recipe_id: String, additive_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var forging := ForgeCraft.forge(
+		_crafting_state(), station_id, recipe_id, additive_item_id, quality_rng, game_content
+	)
+	if not forging.is_ok:
+		return forging
+	var forge_result := forging as ForgeResult
+	_commit_crafting(CraftResult.create(forge_result.state, forge_result.events))
+	return forging
+
+
+## Fragt, ob die Schmiede dieses Rezept mit diesem Zusatz jetzt schmieden könnte (Erfolg oder der
+## Fehlschlag, den `forge_in_forge` gäbe). Ändert nichts, würfelt mit eigenem Zufall und speichert
+## nicht; das Fenster zeigt den Grund neben dem Knopf.
+func check_forge(station_id: String, recipe_id: String, additive_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var forging := ForgeCraft.forge(
+		_crafting_state(),
+		station_id,
+		recipe_id,
+		additive_item_id,
+		RandomNumberGenerator.new(),
+		game_content
+	)
+	if not forging.is_ok:
+		return forging
+	return Outcome.success()
+
+
+## Räumt das Fertige der Schmiede ins Lager. Erfolg ist ein `BulkTransferPlan`.
+func empty_forge_output(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := ForgeCraft.plan_empty_output(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
+
+
 ## Stellt ein Schmiede-Rezept sofort her: Barren weg, das Stück ins Lager, XP.
 func craft_smithing_recipe(recipe_id: String) -> Outcome:
 	var guard := _require_game()

@@ -43,6 +43,8 @@ extends Resource
 @export_group("Stationen")
 ## Regeln des Schmelzofens (Glutkohle).
 @export var smelter_config: SmelterConfig
+## Qualitätschancen der Schmiede je Zusatz.
+@export var forge_config: ForgeConfig
 
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
@@ -215,12 +217,20 @@ func _validate_stations() -> Array[String]:
 	if smelter_config == null:
 		if _has_stations():
 			problems.append("smelter_config fehlt (es gibt Stationen).")
+	else:
+		_append_prefixed(problems, "smelter_config", smelter_config.validate())
+		if not get_item(smelter_config.coal_item_id) is StackableItemDef:
+			problems.append(
+				'smelter_config: coal_item_id "%s" ist kein Material.' % smelter_config.coal_item_id
+			)
+	if forge_config == null:
+		if _has_stations():
+			problems.append("forge_config fehlt (es gibt Stationen).")
 		return problems
-	_append_prefixed(problems, "smelter_config", smelter_config.validate())
-	if not get_item(smelter_config.coal_item_id) is StackableItemDef:
-		problems.append(
-			'smelter_config: coal_item_id "%s" ist kein Material.' % smelter_config.coal_item_id
-		)
+	_append_prefixed(problems, "forge_config", forge_config.validate())
+	for additive_item_id in forge_config.get_additive_item_ids():
+		if not get_item(additive_item_id) is StackableItemDef:
+			problems.append('forge_config: Zusatz "%s" ist kein Material.' % additive_item_id)
 	return problems
 
 

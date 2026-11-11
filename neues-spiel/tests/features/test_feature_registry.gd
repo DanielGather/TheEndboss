@@ -158,8 +158,8 @@ func test_the_real_flags_enable_all_seven_features_and_six_navigation_entries() 
 	assert_eq(game_content.feature_flags.get_enabled_features().size(), 7)
 	assert_eq(
 		registry.get_enabled_entries(game_content.feature_flags).size(),
-		6,
-		"die Schmelze ersetzt der Schmelzofen im Lager"
+		5,
+		"Schmelze und Schmiede ersetzen die Stationen im Lager"
 	)
 
 
@@ -173,8 +173,10 @@ func test_with_the_stations_in_the_inventory_the_navigation_has_no_smelting_entr
 		labels.append(entry.label)
 
 	assert_false(labels.has("SMELTING"))
+	assert_false(labels.has("SMITHING"))
 	assert_true(flags.is_replaced_by_station(FeatureFlags.Feature.SMELTING))
-	assert_false(flags.is_replaced_by_station(FeatureFlags.Feature.SMITHING))
+	assert_true(flags.is_replaced_by_station(FeatureFlags.Feature.SMITHING))
+	assert_false(flags.is_replaced_by_station(FeatureFlags.Feature.JEWELCRAFTING))
 
 
 func test_without_the_flag_the_navigation_keeps_the_smelting_entry() -> void:

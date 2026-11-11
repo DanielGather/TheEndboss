@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/inventory_window/forge_window_content.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/forge_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="3_compartment"]
+
+[node name="ForgeWindowContent" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+compartment_scene = ExtResource("3_compartment")
+
+[node name="InfoLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChanceLabel" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+autowrap_mode = 0
+scroll_active = false
+
+[node name="Body" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="RecipesColumn" type="VBoxContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CompartmentsRow" type="HBoxContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AdditiveRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ButtonRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="FillButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ForgeButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EmptyButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2

@@ -18,11 +18,11 @@ func _ready() -> void:
 	(_grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit(
 		"starter-bag-0-bag_ore"
 	)
-	# Der Schmelzofen mit Erz und Kohle: einfüllen, dann sein Fenster öffnen.
-	var smelter_id := "starter-station-0-station_smelter"
-	GameState.fill_smelter_with_ore(smelter_id)
+	# Die Schmiede mit Barren: einfüllen, dann ihr Fenster öffnen.
+	var smelter_id := "starter-station-1-station_forge"
+	GameState.fill_forge_with_ingots(smelter_id)
 	for storage_stack in GameState.save_data.holdings.get_all_entries():
-		if storage_stack.item_id == "glow_coal":
+		if storage_stack.item_id == "bone_dust":
 			GameState.transfer_item(storage_stack.instance_id, smelter_id)
 			break
 	(_grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit(smelter_id)

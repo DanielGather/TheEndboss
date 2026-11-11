@@ -31,10 +31,10 @@ func _station_ids(save_data: SaveData) -> Array[String]:
 	return station_ids
 
 
-func test_the_migration_to_version_8_notes_that_the_starter_stations_are_due() -> void:
+func test_the_migration_notes_that_the_starter_stations_are_due() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(_version_7_document())
 
-	assert_eq(upgraded["schema_version"], 8)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_true(upgraded["add_starter_stations"])
 
 
@@ -137,3 +137,37 @@ func test_a_compartment_that_refuses_the_item_is_rejected() -> void:
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM)
+
+
+func test_a_version_8_document_gets_the_forge_but_keeps_the_smelter() -> void:
+	var document := SaveFixture.rich_document()
+	document["schema_version"] = 8
+	document["storage_grid"].resize(3)
+	document["bag_contents"] = {}
+	(
+		document["storage_grid"]
+		. append(
+			{
+				"instance_id": STATION_ID,
+				"item_id": "station_smelter",
+				"column": 6,
+				"row": 6,
+				"rotation_quarter_turns": 0,
+				"mirrored": false,
+				"count": 1,
+			}
+		)
+	)
+	var content := _content_with_starter_station()
+	content.inventory_grid_config.starter_station_item_ids = (
+		["station_smelter", "station_forge"] as Array[String]
+	)
+
+	var save_data := assert_loaded(read_document(document, content))
+
+	var station_ids: Array[String] = []
+	for storage_entry in save_data.storage_grid:
+		if storage_entry.item_id.begins_with("station_"):
+			station_ids.append(storage_entry.item_id)
+	station_ids.sort()
+	assert_eq(station_ids, ["station_forge", "station_smelter"] as Array[String])

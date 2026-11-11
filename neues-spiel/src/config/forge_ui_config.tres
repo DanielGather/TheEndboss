@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ForgeUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/forge_ui_config.gd" id="1_forgeui"]
+
+[resource]
+script = ExtResource("1_forgeui")
