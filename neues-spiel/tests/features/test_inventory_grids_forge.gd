@@ -170,9 +170,7 @@ func test_an_additive_changes_the_chance_line() -> void:
 	bone_button.pressed.emit()
 
 	var chance_text := (content.get_node("%ChanceLabel") as RichTextLabel).get_parsed_text()
-	assert_eq(
-		chance_text, "Normal 45 % · Gut 35 % · Erlesen 15 % · Meisterwerk 4,5 % · Kunstwerk 0,5 %"
-	)
+	assert_eq(chance_text, "Normal 30 % · Gut 35 % · Erlesen 25 % · Meisterwerk 10 %")
 
 
 func test_an_additive_that_is_not_there_cannot_be_chosen() -> void:

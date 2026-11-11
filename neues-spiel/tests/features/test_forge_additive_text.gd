@@ -3,8 +3,8 @@ extends BagUiTestCase
 # Neu: Die Wirkung der Schmiede-Zusätze steht im Text (Infokasten des Items, Tooltip der Zusatz-
 # Knöpfe, Zeile im Schmiede-Fenster). Erwartete Werte von Hand aus der Tabelle des PRD (5.3):
 #   ohne Zusatz   75 / 20 /  5 /  0   /  0   %
-#   Knochenstaub  45 / 35 / 15 /  4,5 /  0,5 %
-#   Geisteressenz 20 / 35 / 30 / 13   /  2   %
+#   Knochenstaub  30 / 35 / 25 / 10 /  0 %
+#   Geisteressenz 19 / 35 / 30 / 15 /  1 %
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const FORGE_UI_PATH: String = "res://src/config/forge_ui_config.tres"
@@ -24,7 +24,7 @@ func test_bone_dust_lists_every_change_against_the_base_chances() -> void:
 		lines,
 		(
 			[
-				"Normal: 75 % → 45 % (−30 %)",
+				"Normal: 75 % → 30 % (−45 %)",
 				"Gut: 20 % → 35 % (+15 %)",
 				"Erlesen: 5 % → 15 % (+10 %)",
 				"Meisterwerk: 0 % → 4,5 % (+4,5 %)",
@@ -42,7 +42,7 @@ func test_spirit_essence_has_different_lines_than_bone_dust() -> void:
 		lines,
 		(
 			[
-				"Normal: 75 % → 20 % (−55 %)",
+				"Normal: 75 % → 19 % (−56 %)",
 				"Gut: 20 % → 35 % (+15 %)",
 				"Erlesen: 5 % → 30 % (+25 %)",
 				"Meisterwerk: 0 % → 13 % (+13 %)",
@@ -76,7 +76,7 @@ func test_the_tooltip_of_an_additive_in_the_grid_shows_its_effect() -> void:
 
 	var dust_view := view_of(board, "dust-1")
 
-	assert_has(dust_view.extra_tooltip_lines, "Erlesen: 5 % → 15 % (+10 %)")
+	assert_has(dust_view.extra_tooltip_lines, "Erlesen: 5 % → 25 % (+20 %)")
 	assert_has(dust_view.extra_tooltip_lines, "3 / 20 im Stapel")
 
 

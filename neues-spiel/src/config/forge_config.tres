@@ -12,17 +12,16 @@ fine_chance = 0.05
 script = ExtResource("2_additive")
 item_id = "bone_dust"
 good_chance = 0.35
-fine_chance = 0.15
-masterwork_chance = 0.045
-artwork_chance = 0.005
+fine_chance = 0.25
+masterwork_chance = 0.1
 
 [sub_resource type="Resource" id="Resource_spirit"]
 script = ExtResource("2_additive")
 item_id = "spirit_essence"
 good_chance = 0.35
 fine_chance = 0.3
-masterwork_chance = 0.13
-artwork_chance = 0.02
+masterwork_chance = 0.15
+artwork_chance = 0.01
 
 [resource]
 script = ExtResource("1_forge")

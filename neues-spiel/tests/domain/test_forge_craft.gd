@@ -3,7 +3,7 @@ extends GutTest
 # Neu (PRD Inventar 5.3): `ForgeCraft.forge`, das Schmieden in der Schmiede-Station. Erwartete Werte
 # von Hand aus den Rezepten (Kupferhut, +30 XP; Kupferstiefel: 2 Kupferbarren; alle
 # Level 1) und aus der `ForgeConfig` des PRD (ohne Zusatz 75/20/5/0/0 %, Knochenstaub
-# 45/35/15/4,5/0,5 %, Geisteressenz 20/35/30/13/2 %). Die Qualität prüfen Tests mit festen Chancen
+# 30/35/25/10/0 %, Geisteressenz 19/35/30/15/1 %). Die Qualität prüfen Tests mit festen Chancen
 # (`ForgeFixture.content_with_fixed_chances`), damit kein Zufall im Test steckt.
 
 const HAT_RECIPE := "craft_iron_hat"
@@ -127,8 +127,8 @@ func test_the_real_chances_are_the_ones_of_the_prd() -> void:
 	var config := _content.forge_config
 	var expectations: Dictionary[String, Array] = {
 		"": [0.2, 0.05, 0.0, 0.0],
-		"bone_dust": [0.35, 0.15, 0.045, 0.005],
-		"spirit_essence": [0.35, 0.3, 0.13, 0.02],
+		"bone_dust": [0.35, 0.25, 0.1, 0.0],
+		"spirit_essence": [0.35, 0.3, 0.15, 0.01],
 	}
 	for additive_id in expectations:
 		var chances := ForgeCraft.get_chances(config, additive_id)
