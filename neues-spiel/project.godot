@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="TheEndboss"
-config/version="0.1.6"
+config/version="0.1.7"
 run/main_scene="res://src/features/main/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://bph3y2mwnqukp"
@@ -42,6 +42,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [gui]
 
+timers/tooltip_delay_sec=0.05
 theme/custom="res://src/ui/theme.tres"
 
 [input]
@@ -197,5 +198,5 @@ toggle_fullscreen={
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.0431, 0.0549, 0.0784, 1)
+environment/defaults/default_clear_color=Color(0.0471, 0.0745, 0.0667, 1)
 2d/snap/snap_2d_transforms_to_pixel=true

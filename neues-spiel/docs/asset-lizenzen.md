@@ -15,6 +15,7 @@
 | `assets/enemies/ghostfire_mage/` (`Ghostfire_Flying.png`, `Ghostfire_Cast.png`, `Ghostfire_Death.png`, `Ghostfire_Beam.png`, Bilder 100×100 px) | 8a | Aus `public/assets/enemies/ghostfire_mage/` des Referenzprojekts TheIdle kopiert (byte-identisch); die ursprüngliche Quelle ist dort nicht dokumentiert | ungeklärt | ungeklärt |
 | `assets/sprites/Arrow01(32x32).png` (Einzelbild 32×32 px, Pfeil nach rechts, Inhalt x 7–25, y 13–19) | 8b | Aus `public/assets/sprites/` des Referenzprojekts TheIdle kopiert (byte-identisch); dort von Daniel abgelegt (Kommentar in `arrowProjectile.visuals.ts`), die ursprüngliche Quelle ist nicht dokumentiert | ungeklärt | ungeklärt |
 | `assets/exp_orb/` (`glowing-green-experience-orb-icon-8e5f.png` 32×32 px, `mystic-fruit_32px.png` 36×36 px) | 8a | Aus `public/assets/exp_orb/` des Referenzprojekts TheIdle kopiert (byte-identisch); die Dateinamen deuten auf eine fremde Quelle, dokumentiert ist sie dort nicht | ungeklärt | ungeklärt |
+| `assets/fonts/` (`Inter-Variable.ttf`, Variable Font; Lizenztext `Inter-OFL.txt`) | Inventar-Look | Google Fonts (`github.com/google/fonts`, `ofl/inter`), Inter von Rasmus Andersson | SIL Open Font License 1.1 (kommerzielle Nutzung erlaubt, Lizenztext liegt bei) | geklärt |
 
 ## Sounds
 
