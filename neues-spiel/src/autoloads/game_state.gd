@@ -66,6 +66,8 @@ const SaveServiceScript = preload("res://src/autoloads/save_service.gd")
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 ## So viele Ereignisse hält `events` höchstens (MAX_KEPT_EVENTS in TheIdle).
 const MAX_KEPT_EVENTS: int = 20
+## So viele Barren rechnet die Vorschau des Schmelzofens höchstens durch (mehr passt nie hinein).
+const PREVIEW_INGOT_LIMIT: int = 1000
 
 ## Alle Configs des Spiels (`game_content.tres`); Tests und `setup` setzen einen eigenen.
 var game_content: GameContent = null
@@ -205,6 +207,53 @@ func craft_smelting_recipe(recipe_id: String) -> Outcome:
 		SmeltingCraft.apply_smelting_craft(state, plan as SmeltingCraftPlan, game_content)
 	)
 	return Outcome.success()
+
+
+## Legt alles Erz aus Lager und Taschen in die Eingabe des Schmelzofens (PRD Inventar 5.2). Erfolg
+## ist ein `BulkTransferPlan`.
+func fill_smelter_with_ore(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := SmelterCraft.plan_fill_ore(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
+
+
+## Schmilzt bis zu `max_ingots` Barren im Ofen (Erz und Kohle aus den Fächern, Barren in die
+## Ausgabe, XP). Erfolg ist ein `SmeltResult`.
+func smelt_in_smelter(station_id: String, max_ingots: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var smelting := SmelterCraft.smelt(_crafting_state(), station_id, max_ingots, game_content)
+	if not smelting.is_ok:
+		return smelting
+	var smelt_result := smelting as SmeltResult
+	_commit_crafting(CraftResult.create(smelt_result.state, smelt_result.events))
+	return smelting
+
+
+## Wie viele Barren der Ofen mit seinem Inhalt jetzt schmelzen könnte (Erfolg ist ein
+## `SmeltResult` oder der Fehlschlag von `smelt_in_smelter`). Ändert nichts, meldet kein Signal und
+## speichert nicht; das Fenster zeigt es in der Infozeile.
+func preview_smelter(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	return SmelterCraft.smelt(_crafting_state(), station_id, PREVIEW_INGOT_LIMIT, game_content)
+
+
+## Leert die Ausgabe des Ofens in Taschen und Lager. Erfolg ist ein `BulkTransferPlan`.
+func empty_smelter_output(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := SmelterCraft.plan_empty_output(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
 
 
 ## Stellt ein Schmiede-Rezept sofort her: Barren weg, das Stück ins Lager, XP.
@@ -749,6 +798,14 @@ func _commit_transfer(plan: Outcome) -> Outcome:
 	if not plan.is_ok:
 		return plan
 	_commit(save_data.with_holdings((plan as TransferPlan).holdings))
+	return plan
+
+
+## Wie `_commit_transfer` für eine Übergabe vieler Stapel (`BulkTransferPlan`).
+func _commit_bulk_transfer(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	_commit(save_data.with_holdings((plan as BulkTransferPlan).holdings))
 	return plan
 
 

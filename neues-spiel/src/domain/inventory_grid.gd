@@ -256,7 +256,7 @@ static func build_starter_storage_grid(game_content: GameContent) -> Array[GridI
 			"starter-%d-%s" % [starter_index, starter_item_id],
 			game_content
 		)
-	return add_starter_bags(storage_grid, game_content)
+	return add_starter_stations(add_starter_bags(storage_grid, game_content), game_content)
 
 
 ## Das Lager mit den Starter-Taschen aus `InventoryGridConfig.starter_bag_item_ids` dazu (an der
@@ -271,6 +271,26 @@ static func add_starter_bags(
 		var bag_item_id := grid_config.starter_bag_item_ids[bag_index]
 		storage_grid = _add_starter_item(
 			storage_grid, bag_item_id, "starter-bag-%d-%s" % [bag_index, bag_item_id], game_content
+		)
+	return storage_grid
+
+
+## Das Lager mit den Starter-Stationen aus `InventoryGridConfig.starter_station_item_ids` dazu (an
+## der ersten freien Stelle). Die Instanz-ID ist deterministisch
+## (`starter-station-<Index>-<Item-ID>`): Liegt eine Station mit dieser ID schon im Lager, bleibt
+## sie, so ergänzt der Aufruf nur, was fehlt. Eine Station ohne Platz fehlt.
+static func add_starter_stations(
+	storage_entries: Array[GridItemEntry], game_content: GameContent
+) -> Array[GridItemEntry]:
+	var grid_config := game_content.inventory_grid_config
+	var storage_grid := storage_entries
+	for station_index in grid_config.starter_station_item_ids.size():
+		var station_item_id := grid_config.starter_station_item_ids[station_index]
+		var station_instance_id := "starter-station-%d-%s" % [station_index, station_item_id]
+		if _has_instance(storage_grid, station_instance_id):
+			continue
+		storage_grid = _add_starter_item(
+			storage_grid, station_item_id, station_instance_id, game_content
 		)
 	return storage_grid
 
@@ -364,6 +384,13 @@ static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent)
 	)
 	repaired.storage_grid.append_array(still_homeless)
 	return repaired
+
+
+static func _has_instance(entries: Array[GridItemEntry], instance_id: String) -> bool:
+	for container_entry in entries:
+		if container_entry.instance_id == instance_id:
+			return true
+	return false
 
 
 static func _add_starter_item(

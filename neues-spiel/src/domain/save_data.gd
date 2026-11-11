@@ -17,11 +17,15 @@ extends RefCounted
 ## `SaveMigration` an; sein altes Mengen-Inventar steht dann kurz als `legacy_inventory` im
 ## Dokument, `SaveInventoryMigration` legt es nach dem Lesen in Taschen und Lager.
 ##
+## Version 8 (Inventar 2.0, Phase C): Stationen (Schmelzofen) liegen als Items im Lager, die Fächer
+## einer Station stehen wie Taschen in `bag_contents` (Name `<Instanz-ID>/<Fach>`). Ein Dokument der
+## Version 7 hebt `SaveMigration` an; `from_dict` legt dann die Starter-Stationen ins Lager.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 7
+const SCHEMA_VERSION: int = 8
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -30,6 +34,8 @@ const KEY_BAG_CONTENTS: String = "bag_contents"
 const KEY_NEXT_STACK_NUMBER: String = "next_stack_number"
 ## Nur in einem Dokument, das gerade von Version 6 angehoben wurde (das alte Mengen-Inventar).
 const KEY_LEGACY_INVENTORY: String = "legacy_inventory"
+## Nur in einem Dokument, das gerade von Version 7 angehoben wurde: Es bekommt die Stationen.
+const KEY_ADD_STARTER_STATIONS: String = "add_starter_stations"
 const KEY_ACTIVE_GRID: String = "active_grid"
 const KEY_STORAGE_GRID: String = "storage_grid"
 const KEY_ACCOUNT_STATS: String = "account_stats"
@@ -150,6 +156,12 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 	if read_save.is_migrated_from_inventory:
 		read_save_data = SaveInventoryMigration.place_legacy_inventory(
 			read_save_data, read_save.legacy_inventory, game_content
+		)
+	if read_save.needs_starter_stations:
+		read_save_data = read_save_data.with_holdings(
+			read_save_data.holdings.with_storage_grid(
+				InventoryGrid.add_starter_stations(read_save_data.storage_grid, game_content)
+			)
 		)
 	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
 

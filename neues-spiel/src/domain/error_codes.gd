@@ -48,6 +48,14 @@ const SMELTING_UNKNOWN_RECIPE: String = "SMELTING_UNKNOWN_RECIPE"
 const SMELTING_UNKNOWN_OUTPUT_ITEM: String = "SMELTING_UNKNOWN_OUTPUT_ITEM"
 const SMELTING_INVENTORY_FULL: String = "SMELTING_INVENTORY_FULL"
 
+# Schmelzofen (Station, PRD Inventar 5.2); neu, nicht in der Referenz.
+const SMELTER_UNKNOWN_STATION: String = "SMELTER_UNKNOWN_STATION"
+const SMELTER_NO_ORE: String = "SMELTER_NO_ORE"
+const SMELTER_INPUT_FULL: String = "SMELTER_INPUT_FULL"
+const SMELTER_NOTHING_TO_SMELT: String = "SMELTER_NOTHING_TO_SMELT"
+const SMELTER_OUTPUT_FULL: String = "SMELTER_OUTPUT_FULL"
+const SMELTER_OUTPUT_EMPTY: String = "SMELTER_OUTPUT_EMPTY"
+
 # Spielstand lesen (SaveData.from_dict). Die Codes der Referenz (save-character, characterSave.ts)
 # gelten hier mit gleicher Bedeutung; neu sind die, die dort nur ein Typ ausdrückt.
 const UNKNOWN_SAVE_SCHEMA_VERSION: String = "UNKNOWN_SAVE_SCHEMA_VERSION"

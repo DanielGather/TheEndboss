@@ -77,6 +77,8 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"bag-ore": "#5b4636",
 		"bag-leather-backpack": "#4a3b2a",
 		"bag-jewelry-box": "#6b2d5c",
+		"station-smelter": "#7a3320",
+		"material-glow-coal": "#3d302d",
 	}
 	for icon_ref in expected_colors:
 		_assert_color(config.get_placeholder_color(icon_ref), expected_colors[icon_ref], icon_ref)

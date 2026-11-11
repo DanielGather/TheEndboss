@@ -40,6 +40,10 @@ extends Resource
 ## Größen des aktiven Rasters und des Lagers sowie die Starter-Items.
 @export var inventory_grid_config: InventoryGridConfig
 
+@export_group("Stationen")
+## Regeln des Schmelzofens (Glutkohle).
+@export var smelter_config: SmelterConfig
+
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
 @export var item_upgrade_config: ItemUpgradeConfig
@@ -158,7 +162,7 @@ func get_equipment_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 func get_item_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 	var shape_by_item_id: Dictionary[String, ItemShape] = get_equipment_shapes_by_item_id()
 	for item in items:
-		if item is BagItemDef and item.shape != null:
+		if (item is BagItemDef or item is StationItemDef) and item.shape != null:
 			shape_by_item_id[item.id] = item.shape
 		elif item is StackableItemDef:
 			shape_by_item_id[item.id] = item.get_shape()
@@ -180,6 +184,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_configs())
 	problems.append_array(_validate_items())
 	problems.append_array(_validate_inventory_grid())
+	problems.append_array(_validate_stations())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
@@ -202,6 +207,28 @@ func validate() -> Array[String]:
 		_validate_recipes(jewelcrafting_recipe_list, "Juwelier-Rezept", jewelcrafting_skill)
 	)
 	return problems
+
+
+## Die Regeln des Schmelzofens, und dass die Glutkohle ein Material ist, das es gibt.
+func _validate_stations() -> Array[String]:
+	var problems: Array[String] = []
+	if smelter_config == null:
+		if _has_stations():
+			problems.append("smelter_config fehlt (es gibt Stationen).")
+		return problems
+	_append_prefixed(problems, "smelter_config", smelter_config.validate())
+	if not get_item(smelter_config.coal_item_id) is StackableItemDef:
+		problems.append(
+			'smelter_config: coal_item_id "%s" ist kein Material.' % smelter_config.coal_item_id
+		)
+	return problems
+
+
+func _has_stations() -> bool:
+	for item in items:
+		if item is StationItemDef:
+			return true
+	return false
 
 
 func _validate_configs() -> Array[String]:
@@ -264,6 +291,9 @@ func _validate_inventory_grid() -> Array[String]:
 	for starter_bag_id in inventory_grid_config.starter_bag_item_ids:
 		if not get_item(starter_bag_id) is BagItemDef:
 			problems.append('Starter-Tasche "%s" ist keine Tasche.' % starter_bag_id)
+	for starter_station_id in inventory_grid_config.starter_station_item_ids:
+		if not get_item(starter_station_id) is StationItemDef:
+			problems.append('Starter-Station "%s" ist keine Station.' % starter_station_id)
 	if config_problems.is_empty():
 		problems.append_array(_find_shape_fit_problems())
 	return problems

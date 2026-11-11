@@ -193,7 +193,7 @@ func test_taking_the_equipment_off_while_the_arena_is_open_lowers_the_next_shot(
 	run_frames(arena, 40, AIM_LEFT)
 
 	var unequip := GridMove.create(
-		"test-copper_legs", GridLayouts.GridName.STORAGE, GridPlacement.create(6, 0, 0)
+		"test-copper_legs", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 	_fire_once(arena)

@@ -98,13 +98,12 @@ static func _collect_containers(
 			grid_config.get_container_def(GridLayouts.GridName.STORAGE), save_data.storage_grid
 		),
 	]
-	for storage_entry in save_data.storage_grid:
-		var bag_def := game_content.get_item(storage_entry.item_id) as BagItemDef
-		if bag_def != null and save_data.holdings.bag_contents.has(storage_entry.instance_id):
+	for container_id in save_data.holdings.bag_contents:
+		var container_def := save_data.holdings.get_container_def(container_id, game_content)
+		if container_def != null:
 			containers.append(
 				_ContainerContents.create(
-					bag_def.container_def,
-					save_data.holdings.get_bag_entries(storage_entry.instance_id)
+					container_def, save_data.holdings.get_bag_entries(container_id)
 				)
 			)
 	return containers
@@ -113,17 +112,10 @@ static func _collect_containers(
 ## Gehört jeder Inhalt zu einer Tasche, die im Lager liegt?
 static func _check_bag_owners(save_data: SaveData, game_content: GameContent) -> Outcome:
 	for bag_id in save_data.holdings.bag_contents:
-		var is_bag_in_storage := false
-		for storage_entry in save_data.storage_grid:
-			if (
-				storage_entry.instance_id == bag_id
-				and game_content.get_item(storage_entry.item_id) is BagItemDef
-			):
-				is_bag_in_storage = true
-		if not is_bag_in_storage:
+		if save_data.holdings.get_container_def(bag_id, game_content) == null:
 			return Outcome.failure(
 				ErrorCodes.SAVE_BAG_CONTENTS_UNKNOWN_BAG,
-				'bag_contents: "%s" ist keine Tasche im Lager.' % bag_id
+				'bag_contents: "%s" ist keine Tasche oder kein Stationsfach im Lager.' % bag_id
 			)
 	return Outcome.success()
 

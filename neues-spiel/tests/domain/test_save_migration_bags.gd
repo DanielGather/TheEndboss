@@ -34,7 +34,7 @@ func _content_with_starter_bags() -> GameContent:
 func test_the_migration_to_version_7_renames_the_inventory_and_adds_the_new_fields() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(_version_6_document())
 
-	assert_eq(upgraded["schema_version"], 7)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_false(upgraded.has("inventory"))
 	assert_eq(
 		upgraded["legacy_inventory"], {"raw_ore_copper": 120, "ingot_copper": 4, "ingot_iron": 0}

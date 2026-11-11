@@ -18,6 +18,8 @@ enum Kind {
 static func of(item: ItemDef) -> Kind:
 	if item is BagItemDef:
 		return Kind.BAG
+	if item is StationItemDef:
+		return Kind.STATION
 	if item is GridEquipmentItemDef:
 		match (item as GridEquipmentItemDef).equipment_slot:
 			GridEquipmentItemDef.EquipmentSlot.FRAME:

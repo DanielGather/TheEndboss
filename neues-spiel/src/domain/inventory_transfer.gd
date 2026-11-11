@@ -40,6 +40,12 @@ static func plan_insert_into_container(
 	if source_container_id == target_container_id:
 		return _failure(ErrorCodes.TRANSFER_SAME_CONTAINER)
 
+	var station_def := _find_station_def(holdings, target_container_id, game_content)
+	if station_def != null:
+		return _plan_insert_into_station(
+			holdings, instance_id, target_container_id, station_def, game_content
+		)
+
 	var target_def := holdings.get_container_def(target_container_id, game_content)
 	if target_def == null:
 		return _failure(ErrorCodes.GRID_UNKNOWN_CONTAINER)
@@ -80,6 +86,44 @@ static func plan_insert_into_container(
 		source_entry.count - insertion.leftover_count,
 		insertion.leftover_count
 	)
+
+
+## Ein Item auf eine Station gezogen (oder per Shift + Klick in ihr offenes Fenster geschickt): Es
+## kommt in das erste Fach, das Shift + Klick annimmt (Eingabe, Zusatz) und sein Filter durchlässt
+## und in dem Platz ist. Fehlschlag: GRID_CONTAINER_REJECTS_ITEM, wenn kein Fach es annimmt, sonst
+## der Fehler des letzten Fachs, das es annahm (GRID_NO_SPACE).
+static func _plan_insert_into_station(
+	holdings: ItemHoldings,
+	instance_id: String,
+	station_instance_id: String,
+	station_def: StationItemDef,
+	game_content: GameContent
+) -> Outcome:
+	var failure := _failure(ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
+	for compartment in station_def.compartments:
+		if not compartment.accepts_quick_move():
+			continue
+		var plan := plan_insert_into_container(
+			holdings,
+			instance_id,
+			ContainerIds.of_compartment(station_instance_id, compartment.id),
+			game_content
+		)
+		if plan.is_ok:
+			return plan
+		if plan.code == ErrorCodes.GRID_NO_SPACE:
+			failure = plan
+	return failure
+
+
+## Die Definition der Station, wenn dieser Container-Name die Instanz einer Station im Lager ist.
+static func _find_station_def(
+	holdings: ItemHoldings, container_id: String, game_content: GameContent
+) -> StationItemDef:
+	if holdings.find_container_id(container_id) != ContainerIds.STORAGE:
+		return null
+	var station_entry := holdings.find_entry(container_id)
+	return game_content.get_item(station_entry.item_id) as StationItemDef
 
 
 ## Legt den Stapel `source_id` auf den Stapel `target_id` desselben Materials, soweit dessen

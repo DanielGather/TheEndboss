@@ -21,6 +21,8 @@ const _VERSION_WITH_JEWELCRAFTING: int = 5
 const _VERSION_WITH_QUALITY: int = 6
 ## Die Version, auf die Dokumente der Version 6 gehoben werden.
 const _VERSION_WITH_BAGS: int = 7
+## Die Version, auf die Dokumente der Version 7 gehoben werden.
+const _VERSION_WITH_STATIONS: int = 8
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -40,7 +42,17 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_quality(document)
 	while _read_version(document) == _VERSION_WITH_BAGS - 1:
 		_upgrade_to_bags(document)
+	while _read_version(document) == _VERSION_WITH_STATIONS - 1:
+		_upgrade_to_stations(document)
 	return document
+
+
+## Version 7 → 8 (Inventar 2.0, Phase C): Stationen liegen im Lager. Die Migration kennt den
+## Inhalt nicht; sie merkt nur vor, dass die Starter-Stationen noch ins Lager gehören
+## (`SaveData.from_dict` legt sie an).
+static func _upgrade_to_stations(document: Dictionary) -> void:
+	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_STATIONS
 
 
 ## Version 6 → 7 (Inventar 2.0): Jeder Eintrag in den Rastern hat ein Feld `count` (1), es gibt

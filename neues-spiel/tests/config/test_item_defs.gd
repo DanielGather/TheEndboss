@@ -23,6 +23,7 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"ingot_copper": ["Kupferbarren", "ingot-copper"],
 	"ingot_iron": ["Eisenbarren", "ingot-iron"],
 	"ingot_mithril": ["Mithril-Barren", "ingot-mithril"],
+	"glow_coal": ["Glutkohle", "material-glow-coal"],
 }
 
 
@@ -205,6 +206,7 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 	assert_eq(
 		found_ids,
 		[
+			"glow_coal",
 			"ingot_copper",
 			"ingot_iron",
 			"ingot_mithril",

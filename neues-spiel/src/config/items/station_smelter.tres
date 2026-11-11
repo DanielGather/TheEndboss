@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="StationItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/station_item_def.gd" id="1_station"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/config/container_def.gd" id="3_container"]
+[ext_resource type="Script" path="res://src/config/station_compartment_def.gd" id="4_compartment"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("XXXX", "XXXX", "XXXX")
+
+[sub_resource type="Resource" id="Resource_input_container"]
+script = ExtResource("3_container")
+size = Vector2i(3, 2)
+accepted_item_ids = Array[String](["raw_ore_copper", "raw_ore_iron", "raw_ore_mithril"])
+
+[sub_resource type="Resource" id="Resource_input"]
+script = ExtResource("4_compartment")
+id = "input"
+caption = "Eingabe (Erz)"
+role = 0
+container_def = SubResource("Resource_input_container")
+
+[sub_resource type="Resource" id="Resource_additive_container"]
+script = ExtResource("3_container")
+size = Vector2i(2, 1)
+accepted_item_ids = Array[String](["glow_coal"])
+
+[sub_resource type="Resource" id="Resource_additive"]
+script = ExtResource("4_compartment")
+id = "additive"
+caption = "Zusatz (Glutkohle)"
+role = 1
+container_def = SubResource("Resource_additive_container")
+
+[sub_resource type="Resource" id="Resource_output_container"]
+script = ExtResource("3_container")
+size = Vector2i(3, 2)
+accepted_item_ids = Array[String](["ingot_copper", "ingot_iron", "ingot_mithril"])
+
+[sub_resource type="Resource" id="Resource_output"]
+script = ExtResource("4_compartment")
+id = "output"
+caption = "Ausgabe (Barren)"
+role = 2
+container_def = SubResource("Resource_output_container")
+
+[resource]
+script = ExtResource("1_station")
+id = "station_smelter"
+display_name = "Schmelzofen"
+icon_ref = "station-smelter"
+short_name = "Ofen"
+color = Color(0.47843137, 0.2, 0.1254902, 1)
+description = "Erz hinein, Barren heraus. Mit Glutkohle braucht jeder Barren weniger Erz."
+shape = SubResource("Resource_shape")
+station_type = 0
+compartments = Array[ExtResource("4_compartment")]([SubResource("Resource_input"), SubResource("Resource_additive"), SubResource("Resource_output")])

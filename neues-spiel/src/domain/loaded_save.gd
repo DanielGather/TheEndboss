@@ -13,6 +13,9 @@ var is_new_character: bool
 var is_migrated_from_inventory: bool = false
 ## Das alte Mengen-Inventar (Item-ID -> Menge) eines Dokuments von Version 6.
 var legacy_inventory: Dictionary[String, int] = {}
+## Das Dokument kam von Schema-Version 7 oder älter: Die Starter-Stationen müssen noch ins Lager
+## (`InventoryGrid.add_starter_stations`). Sonst immer `false`.
+var needs_starter_stations: bool = false
 
 
 func _init() -> void:

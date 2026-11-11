@@ -28,6 +28,10 @@ extends Resource
 ## Taschen, die jeder neue und jeder umgestellte Spielstand einmalig im Lager bekommt (PRD Inventar
 ## 4.1, 6). Jede ID muss eine Tasche sein; das prüft `GameContent.validate()`.
 @export var starter_bag_item_ids: Array[String] = []
+## Stationen, die jeder Spielstand im Lager hat (PRD Inventar 5.1, 6): Neue Spielstände bekommen sie
+## beim Anlegen, ältere beim Laden, wenn eine fehlt. Jede ID muss eine Station sein; das prüft
+## `GameContent.validate()`.
+@export var starter_station_item_ids: Array[String] = []
 
 @export_group("Filter")
 ## Kategorien, die das aktive Raster annimmt (nur das, was Charakterwerte bringt).

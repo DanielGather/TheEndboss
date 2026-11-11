@@ -161,7 +161,7 @@ func test_moving_equipment_between_the_grids_changes_the_final_stats_and_announc
 	assert_almost_eq(game_state.get_final_stats().max_hp.total, 105.0, 0.0001)
 	assert_signal_emit_count(game_state, "stats_changed", 1)
 
-	var back := GridMove.create(HAT, GridLayouts.GridName.STORAGE, GridPlacement.create(6, 2, 0))
+	var back := GridMove.create(HAT, GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0))
 	game_state.move_grid_item(back)
 
 	assert_almost_eq(game_state.get_final_stats().max_hp.total, 100.0, 0.0001)

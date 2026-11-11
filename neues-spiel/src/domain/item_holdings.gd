@@ -114,11 +114,27 @@ func get_container_def(container_id: String, game_content: GameContent) -> Conta
 		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.ACTIVE)
 	if container_id == ContainerIds.STORAGE:
 		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.STORAGE)
+	if ContainerIds.is_compartment(container_id):
+		return _get_compartment_def(container_id, game_content)
 	for storage_entry in storage_grid:
 		if storage_entry.instance_id == container_id:
 			var bag_def := game_content.get_item(storage_entry.item_id) as BagItemDef
 			return null if bag_def == null else bag_def.container_def
 	return null
+
+
+## Die Namen der Fächer dieser Station (in der Reihenfolge ihrer Definition); leer, wenn die
+## Instanz keine Station im Lager ist.
+func get_compartment_container_ids(
+	station_instance_id: String, game_content: GameContent
+) -> Array[String]:
+	var container_ids: Array[String] = []
+	var station_def := _find_station_def(station_instance_id, game_content)
+	if station_def == null:
+		return container_ids
+	for compartment in station_def.compartments:
+		container_ids.append(ContainerIds.of_compartment(station_instance_id, compartment.id))
+	return container_ids
 
 
 ## Der Name des Containers, in dem diese Instanz liegt; leer, wenn sie in keinem liegt.
@@ -149,18 +165,21 @@ func has_instance(instance_id: String) -> bool:
 
 
 ## Wie viele Stück dieser Item-ID es gibt (alle Stapel und Container zusammen).
+## Was in einem Fach einer Station liegt, zählt nicht mit: Es steckt im Ofen und steht den anderen
+## Berufen nicht zur Verfügung (`with_taken` holt es auch nicht heraus).
 func count_of(item_id: String) -> int:
 	var total := 0
-	for container_entry in get_all_entries():
+	for container_entry in _get_available_entries():
 		if container_entry.item_id == item_id:
 			total += container_entry.count
 	return total
 
 
-## Item-ID -> Stückzahl über alle Container. Eingabe für `Eligibility` und die Rezept-Fenster.
+## Item-ID -> Stückzahl über Taschen und Lager (ohne Fächer von Stationen). Eingabe für
+## `Eligibility` und die Rezept-Fenster.
 func get_quantities() -> Dictionary[String, int]:
 	var quantities: Dictionary[String, int] = {}
-	for container_entry in get_all_entries():
+	for container_entry in _get_available_entries():
 		quantities[container_entry.item_id] = (
 			quantities.get(container_entry.item_id, 0) + container_entry.count
 		)
@@ -178,6 +197,9 @@ func without_instance(instance_id: String) -> ItemHoldings:
 	)
 	if bag_contents.has(instance_id):
 		updated = updated.with_bag_entries(instance_id, [] as Array[GridItemEntry])
+	for bag_id in bag_contents:
+		if ContainerIds.get_station_id(bag_id) == instance_id:
+			updated = updated.with_bag_entries(bag_id, [] as Array[GridItemEntry])
 	for bag_id in bag_contents:
 		var bag_entries := bag_contents[bag_id].entries
 		var remaining_entries := _without_instance_in(bag_entries, instance_id)
@@ -280,6 +302,32 @@ func with_material_added(
 	return HoldingsInsertion.create(
 		updated.with_next_stack_number(id_source.next_counter), remaining
 	)
+
+
+## Alle Einträge außer denen in Stationsfächern.
+func _get_available_entries() -> Array[GridItemEntry]:
+	var available_entries: Array[GridItemEntry] = []
+	available_entries.append_array(active_grid)
+	available_entries.append_array(storage_grid)
+	for bag_id in bag_contents:
+		if not ContainerIds.is_compartment(bag_id):
+			available_entries.append_array(bag_contents[bag_id].entries)
+	return available_entries
+
+
+func _find_station_def(station_instance_id: String, game_content: GameContent) -> StationItemDef:
+	for storage_entry in storage_grid:
+		if storage_entry.instance_id == station_instance_id:
+			return game_content.get_item(storage_entry.item_id) as StationItemDef
+	return null
+
+
+func _get_compartment_def(container_id: String, game_content: GameContent) -> ContainerDef:
+	var station_def := _find_station_def(ContainerIds.get_station_id(container_id), game_content)
+	if station_def == null:
+		return null
+	var compartment := station_def.get_compartment(ContainerIds.get_compartment_name(container_id))
+	return null if compartment == null else compartment.container_def
 
 
 ## Die Taschen im Lager in der Reihenfolge ihrer Lage (zeilenweise von oben links).

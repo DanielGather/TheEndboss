@@ -40,6 +40,7 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"+10 Kupferbarren",
 				"+10 Eisenbarren",
 				"+10 Mithril-Barren",
+				"+10 Glutkohle",
 				"[Groß] Kupferner Keilrahmen ins Lager",
 				"[Groß] Kristall ins Lager",
 				"[Groß] Treppe ins Lager",
@@ -147,7 +148,7 @@ func test_the_frame_button_puts_the_frame_into_the_storage_and_saves() -> void:
 	var giver := _build_giver()
 	start_game_with(new_character_with_inventory({}))
 
-	_buttons(giver)[6].pressed.emit()
+	_buttons(giver)[7].pressed.emit()
 
 	var frame_ids: Array[String] = []
 	for grid_entry in GameState.save_data.storage_grid:
@@ -162,8 +163,8 @@ func test_a_second_click_gets_a_new_instance_id() -> void:
 	var giver := _build_giver()
 	start_game_with(new_character_with_inventory({}))
 
-	_buttons(giver)[6].pressed.emit()
-	_buttons(giver)[6].pressed.emit()
+	_buttons(giver)[7].pressed.emit()
+	_buttons(giver)[7].pressed.emit()
 
 	var frame_ids: Array[String] = []
 	for grid_entry in GameState.save_data.storage_grid:

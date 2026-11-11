@@ -76,6 +76,9 @@ func _read_document(raw_data: Variant) -> Outcome:
 	var is_migrated := document.has(SaveData.KEY_LEGACY_INVENTORY)
 	if is_migrated:
 		expected_keys.append(SaveData.KEY_LEGACY_INVENTORY)
+	var needs_stations := document.has(SaveData.KEY_ADD_STARTER_STATIONS)
+	if needs_stations:
+		expected_keys.append(SaveData.KEY_ADD_STARTER_STATIONS)
 	if not _has_exactly_keys(document, "Spielstand", expected_keys):
 		return _failure
 
@@ -105,6 +108,7 @@ func _read_document(raw_data: Variant) -> Outcome:
 	var loaded_save := LoadedSave.create(save_data)
 	loaded_save.is_migrated_from_inventory = is_migrated
 	loaded_save.legacy_inventory = legacy_inventory
+	loaded_save.needs_starter_stations = needs_stations
 	return loaded_save
 
 

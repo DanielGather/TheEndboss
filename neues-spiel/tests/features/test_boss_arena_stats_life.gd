@@ -80,7 +80,7 @@ func test_taking_the_equipment_off_while_the_arena_is_open_cuts_the_life_to_the_
 	assert_eq(_vitals_of(arena).hp, 150.0)
 
 	var unequip := GridMove.create(
-		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(6, 0, 0)
+		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 

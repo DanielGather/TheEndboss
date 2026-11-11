@@ -28,6 +28,11 @@ static func load_content() -> GameContent:
 		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
 	)
 	content.inventory_grid_config.starter_bag_item_ids = [] as Array[String]
+	content.inventory_grid_config.starter_station_item_ids = [] as Array[String]
+	# Die Navigation behält Schmelze (die Tests der Hauptszene prüfen sie); die Stationen im Lager
+	# prüfen ihre eigenen Tests.
+	content.feature_flags = content.feature_flags.duplicate() as FeatureFlags
+	content.feature_flags.stations_in_inventory = false
 	return content
 
 

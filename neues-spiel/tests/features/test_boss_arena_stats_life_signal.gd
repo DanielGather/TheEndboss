@@ -92,7 +92,7 @@ func test_the_hp_signal_comes_when_the_maximum_changes_with_the_equipment() -> v
 	watch_signals(arena)
 
 	var unequip := GridMove.create(
-		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(6, 0, 0)
+		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 

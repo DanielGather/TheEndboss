@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "glow_coal"
+display_name = "Glutkohle"
+icon_ref = "material-glow-coal"
+stack_max = 20
+short_name = "Kohle"
+color = Color(0.23921569, 0.18823529, 0.1764706, 1)
+description = "Im Schmelzofen spart sie Erz: Mit einer Kohle pro Barren genügen 7 statt 10 Erz."
