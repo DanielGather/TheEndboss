@@ -3,8 +3,10 @@ extends Resource
 ## Ein Raster, das Items aufnimmt (PRD Inventar 7.1): Größe und Filter. Das Lager, das aktive
 ## Raster, das Innere einer Tasche und jedes Fach einer Station sind je ein Container. Der Filter
 ## lässt ein Item durch, wenn seine Kategorie oder seine Item-ID in einer der Listen steht; beide
-## Listen leer = alles erlaubt. Taschen und Stationen nimmt nur ein Container mit
-## `accepts_bags_and_stations` (das Lager) auf, auch bei leerem Filter.
+## Listen leer = alles erlaubt. Taschen und Stationen nimmt ein Container nur auf, wenn
+## `accepts_bags_and_stations` gesetzt ist (das Lager, auch bei leerem Filter) oder ihre ID einzeln
+## in `accepted_item_ids` steht (ein Rucksack nimmt so den Erzbeutel auf). Die Kategorie Tasche in
+## `accepted_categories` genügt nie.
 
 @export_group("Raster")
 ## Größe in Feldern (Spalten, Zeilen).
@@ -23,8 +25,10 @@ extends Resource
 ## Lässt der Filter dieses Item durch?
 func accepts(item: ItemDef) -> bool:
 	var kind := ItemCategory.of(item)
-	if ItemCategory.is_container_kind(kind) and not accepts_bags_and_stations:
-		return false
+	if ItemCategory.is_container_kind(kind):
+		# Taschen und Stationen nur, wo es erlaubt ist: überall (das Lager) oder einzeln benannt (ein
+		# Rucksack nimmt bestimmte Taschen an).
+		return accepts_bags_and_stations or accepted_item_ids.has(item.id)
 	if accepted_categories.is_empty() and accepted_item_ids.is_empty():
 		return true
 	return accepted_categories.has(kind) or accepted_item_ids.has(item.id)

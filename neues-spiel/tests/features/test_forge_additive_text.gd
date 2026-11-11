@@ -26,9 +26,8 @@ func test_bone_dust_lists_every_change_against_the_base_chances() -> void:
 			[
 				"Normal: 75 % → 30 % (−45 %)",
 				"Gut: 20 % → 35 % (+15 %)",
-				"Erlesen: 5 % → 15 % (+10 %)",
-				"Meisterwerk: 0 % → 4,5 % (+4,5 %)",
-				"Kunstwerk: 0 % → 0,5 % (+0,5 %)",
+				"Erlesen: 5 % → 25 % (+20 %)",
+				"Meisterwerk: 0 % → 10 % (+10 %)",
 			]
 			as Array[String]
 		)
@@ -45,8 +44,8 @@ func test_spirit_essence_has_different_lines_than_bone_dust() -> void:
 				"Normal: 75 % → 19 % (−56 %)",
 				"Gut: 20 % → 35 % (+15 %)",
 				"Erlesen: 5 % → 30 % (+25 %)",
-				"Meisterwerk: 0 % → 13 % (+13 %)",
-				"Kunstwerk: 0 % → 2 % (+2 %)",
+				"Meisterwerk: 0 % → 15 % (+15 %)",
+				"Kunstwerk: 0 % → 1 % (+1 %)",
 			]
 			as Array[String]
 		)

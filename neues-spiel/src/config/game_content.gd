@@ -304,9 +304,52 @@ func _validate_inventory_grid() -> Array[String]:
 	for starter_station_id in inventory_grid_config.starter_station_item_ids:
 		if not get_item(starter_station_id) is StationItemDef:
 			problems.append('Starter-Station "%s" ist keine Station.' % starter_station_id)
+	problems.append_array(_find_bag_nesting_problems())
 	if config_problems.is_empty():
 		problems.append_array(_find_shape_fit_problems())
 	return problems
+
+
+## Taschen in Taschen (PRD Inventar 2, Entscheidung 3, hier erweitert): Eine Tasche darf andere
+## Taschen annehmen, die ihr Filter einzeln nennt. Das müssen Taschen sein (keine Stationen), nie
+## sie selbst, und es darf keinen Kreis geben (A nimmt B, B nimmt A).
+func _find_bag_nesting_problems() -> Array[String]:
+	var problems: Array[String] = []
+	for item in items:
+		var bag := item as BagItemDef
+		if bag == null or bag.container_def == null:
+			continue
+		for accepted_id in bag.container_def.accepted_item_ids:
+			var accepted_item := get_item(accepted_id)
+			if (
+				accepted_item == null
+				or not ItemCategory.is_container_kind(ItemCategory.of(accepted_item))
+			):
+				continue
+			if not accepted_item is BagItemDef:
+				problems.append(
+					'Tasche "%s" nimmt "%s" an, aber das ist keine Tasche.' % [bag.id, accepted_id]
+				)
+			elif _can_reach_bag(accepted_item as BagItemDef, bag.id, []):
+				problems.append(
+					'Tasche "%s" nimmt "%s" an: Das ergibt einen Kreis.' % [bag.id, accepted_id]
+				)
+	return problems
+
+
+## Kann man von dieser Tasche aus über angenommene Taschen die Tasche `target_id` erreichen
+## (oder ist sie es selbst)?
+func _can_reach_bag(bag: BagItemDef, target_id: String, visited: Array[String]) -> bool:
+	if bag.id == target_id:
+		return true
+	if visited.has(bag.id) or bag.container_def == null:
+		return false
+	visited.append(bag.id)
+	for accepted_id in bag.container_def.accepted_item_ids:
+		var accepted_bag := get_item(accepted_id) as BagItemDef
+		if accepted_bag != null and _can_reach_bag(accepted_bag, target_id, visited):
+			return true
+	return false
 
 
 ## Jede gültige Form muss in das leere aktive Raster und in das leere Lager passen.

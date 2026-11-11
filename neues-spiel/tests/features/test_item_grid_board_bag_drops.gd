@@ -56,13 +56,22 @@ func test_dropping_an_item_a_bag_refuses_reports_the_reason() -> void:
 	)
 
 
-func test_a_bag_dropped_on_another_bag_is_refused() -> void:
+func test_a_bag_dropped_on_a_bag_that_does_not_name_it_is_refused() -> void:
+	start_with_bags()
+	var board := build_board(GridLayouts.GridName.STORAGE)
+
+	var can_drop := board._can_drop_data(pointer_at(6.5, 2.5), drag_data_of(PACK))
+
+	assert_false(can_drop, "der Rucksack passt nicht in den Erzbeutel")
+
+
+func test_the_ore_bag_dropped_on_the_backpack_is_accepted() -> void:
 	start_with_bags()
 	var board := build_board(GridLayouts.GridName.STORAGE)
 
 	var can_drop := board._can_drop_data(pointer_at(10.5, 3.5), drag_data_of(BAG))
 
-	assert_false(can_drop, "keine Tasche in einer Tasche")
+	assert_true(can_drop, "der Erzbeutel darf in den Rucksack")
 
 
 # Zusammenlegen

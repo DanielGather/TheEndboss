@@ -82,10 +82,60 @@ func test_the_jewelry_box_takes_jewelry_but_not_gear_or_material() -> void:
 	)
 
 
-func test_a_bag_cannot_go_into_another_bag() -> void:
-	var outcome := _transfer(_holdings(), JEWEL_BOX, BACKPACK)
+func test_the_backpack_takes_the_ore_bag_and_the_jewelry_box() -> void:
+	for bag_id: String in [ORE_BAG, JEWEL_BOX]:
+		var outcome := _transfer(_holdings(), bag_id, BACKPACK)
 
-	assert_eq(outcome.code, ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
+		assert_true(outcome.is_ok, "%s in den Rucksack: %s" % [bag_id, outcome.code])
+		assert_eq((outcome as TransferPlan).holdings.find_container_id(bag_id), BACKPACK)
+
+
+func test_the_ore_bag_and_the_jewelry_box_take_no_bags() -> void:
+	for target_id: String in [ORE_BAG, JEWEL_BOX]:
+		for bag_id: String in [BACKPACK, ORE_BAG, JEWEL_BOX]:
+			if bag_id == target_id:
+				continue
+			var outcome := _transfer(_holdings(), bag_id, target_id)
+
+			assert_eq(
+				outcome.code,
+				ErrorCodes.GRID_CONTAINER_REJECTS_ITEM,
+				"%s in %s" % [bag_id, target_id]
+			)
+
+
+func test_a_bag_in_the_backpack_keeps_its_contents_and_still_counts_and_is_found() -> void:
+	var holdings := _holdings().with_bag_entries(
+		ORE_BAG, [GridItemEntry.create("ore-in-bag", "raw_ore_copper", 0, 0, 0, false, 30)]
+	)
+
+	var moved := (_transfer(holdings, ORE_BAG, BACKPACK) as TransferPlan).holdings
+
+	assert_eq(moved.get_bag_entries(ORE_BAG).size(), 1, "der Inhalt wandert mit")
+	assert_eq(moved.count_of("raw_ore_copper"), 100, "70 lose im Lager und 30 im Beutel")
+	assert_eq(moved.get_container_def(ORE_BAG, _content).size, Vector2i(5, 4))
+	assert_eq(moved.with_taken("raw_ore_copper", 10, _content).count_of("raw_ore_copper"), 90)
+
+
+func test_new_ore_goes_into_the_ore_bag_even_inside_the_backpack() -> void:
+	var moved := (_transfer(_holdings(), ORE_BAG, BACKPACK) as TransferPlan).holdings
+
+	var insertion := moved.with_material_added("raw_ore_copper", 12, _content)
+
+	assert_eq(insertion.leftover_count, 0)
+	assert_eq(insertion.holdings.get_bag_entries(ORE_BAG)[0].count, 12)
+
+
+func test_taking_a_bag_out_of_the_game_takes_what_is_inside_it() -> void:
+	var holdings := _holdings().with_bag_entries(
+		ORE_BAG, [GridItemEntry.create("ore-in-bag", "raw_ore_copper", 0, 0, 0, false, 5)]
+	)
+	var nested := (_transfer(holdings, ORE_BAG, BACKPACK) as TransferPlan).holdings
+
+	var without_backpack := nested.without_instance(BACKPACK)
+
+	assert_false(without_backpack.has_instance("ore-in-bag"))
+	assert_false(without_backpack.bag_contents.has(ORE_BAG))
 
 
 func test_a_bag_cannot_go_into_itself() -> void:

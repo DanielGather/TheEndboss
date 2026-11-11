@@ -104,10 +104,16 @@ func test_the_filter_of_the_target_decides() -> void:
 	)
 
 
-func test_a_bag_does_not_go_into_another_bag() -> void:
+func test_the_backpack_does_not_go_into_the_ore_bag() -> void:
 	assert_eq(
-		_plan(_into_bag(ORE_BAG, BACKPACK, 0, 0)).code, ErrorCodes.GRID_CONTAINER_REJECTS_ITEM
+		_plan(_into_bag(BACKPACK, ORE_BAG, 0, 0)).code, ErrorCodes.GRID_CONTAINER_REJECTS_ITEM
 	)
+
+
+func test_the_ore_bag_goes_into_the_backpack_it_is_named_by() -> void:
+	var outcome := _plan(_into_bag(ORE_BAG, BACKPACK, 3, 3))
+
+	assert_true(outcome.is_ok, outcome.code)
 
 
 func test_a_cell_outside_the_bag_or_on_another_item_is_refused() -> void:

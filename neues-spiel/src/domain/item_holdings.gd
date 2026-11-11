@@ -107,8 +107,8 @@ func with_container_entries(
 	return with_bag_entries(container_id, new_entries)
 
 
-## Größe und Filter des Containers mit diesem Namen, oder null, wenn es ihn nicht gibt (eine Tasche,
-## die nicht im Lager liegt, ist kein Container).
+## Größe und Filter des Containers mit diesem Namen, oder null, wenn es ihn nicht gibt. Eine Tasche
+## ist ein Container, egal wo sie liegt (im Lager oder in einer anderen Tasche, die sie annimmt).
 func get_container_def(container_id: String, game_content: GameContent) -> ContainerDef:
 	if container_id == ContainerIds.ACTIVE:
 		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.ACTIVE)
@@ -116,11 +116,11 @@ func get_container_def(container_id: String, game_content: GameContent) -> Conta
 		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.STORAGE)
 	if ContainerIds.is_compartment(container_id):
 		return _get_compartment_def(container_id, game_content)
-	for storage_entry in storage_grid:
-		if storage_entry.instance_id == container_id:
-			var bag_def := game_content.get_item(storage_entry.item_id) as BagItemDef
-			return null if bag_def == null else bag_def.container_def
-	return null
+	var bag_entry := find_entry(container_id)
+	if bag_entry == null:
+		return null
+	var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
+	return null if bag_def == null else bag_def.container_def
 
 
 ## Die Namen der Fächer dieser Station (in der Reihenfolge ihrer Definition); leer, wenn die
@@ -187,7 +187,8 @@ func get_quantities() -> Dictionary[String, int]:
 
 
 ## Dieser Bestand ohne die Instanz (aus welchem Container auch immer). Eine Tasche nimmt ihren
-## Inhalt mit. Gibt es die Instanz nicht, ist es derselbe Bestand.
+## Inhalt mit, auch die Taschen darin samt deren Inhalt. Gibt es die Instanz nicht, ist es derselbe
+## Bestand.
 func without_instance(instance_id: String) -> ItemHoldings:
 	var updated := ItemHoldings.create(
 		_without_instance_in(active_grid, instance_id),
@@ -195,13 +196,14 @@ func without_instance(instance_id: String) -> ItemHoldings:
 		bag_contents,
 		next_stack_number
 	)
-	if bag_contents.has(instance_id):
-		updated = updated.with_bag_entries(instance_id, [] as Array[GridItemEntry])
-	for bag_id in bag_contents:
-		if ContainerIds.get_station_id(bag_id) == instance_id:
-			updated = updated.with_bag_entries(bag_id, [] as Array[GridItemEntry])
-	for bag_id in bag_contents:
-		var bag_entries := bag_contents[bag_id].entries
+	for removed_id in _collect_subtree_ids(instance_id):
+		if updated.bag_contents.has(removed_id):
+			updated = updated.with_bag_entries(removed_id, [] as Array[GridItemEntry])
+		for bag_id: String in updated.bag_contents.keys():
+			if ContainerIds.get_station_id(bag_id) == removed_id:
+				updated = updated.with_bag_entries(bag_id, [] as Array[GridItemEntry])
+	for bag_id: String in updated.bag_contents.keys():
+		var bag_entries := updated.bag_contents[bag_id].entries
 		var remaining_entries := _without_instance_in(bag_entries, instance_id)
 		if remaining_entries.size() != bag_entries.size():
 			updated = updated.with_bag_entries(bag_id, remaining_entries)
@@ -214,7 +216,7 @@ func without_instance(instance_id: String) -> ItemHoldings:
 func with_taken(item_id: String, quantity: int, game_content: GameContent) -> ItemHoldings:
 	var updated := self
 	var remaining := quantity
-	for bag_entry in _find_bags_in_storage(game_content):
+	for bag_entry in _find_all_bags(game_content):
 		if remaining <= 0:
 			break
 		var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
@@ -330,12 +332,31 @@ func _get_compartment_def(container_id: String, game_content: GameContent) -> Co
 	return null if compartment == null else compartment.container_def
 
 
-## Die Taschen im Lager in der Reihenfolge ihrer Lage (zeilenweise von oben links).
-func _find_bags_in_storage(game_content: GameContent) -> Array[GridItemEntry]:
+## Alle Taschen: erst die im Lager in der Reihenfolge ihrer Lage (zeilenweise von oben links), dann
+## die Taschen in diesen Taschen (je Tasche in der Reihenfolge ihrer Lage).
+func _find_all_bags(game_content: GameContent) -> Array[GridItemEntry]:
+	var all_bags := _find_bags_in(storage_grid, game_content)
+	for storage_bag: GridItemEntry in all_bags.duplicate():
+		all_bags.append_array(_find_nested_bags(storage_bag.instance_id, game_content))
+	return all_bags
+
+
+## Die Taschen in der Tasche `bag_instance_id` und in deren Taschen (Teilbaum, nach der Tiefe).
+func _find_nested_bags(bag_instance_id: String, game_content: GameContent) -> Array[GridItemEntry]:
+	var nested_bags := _find_bags_in(get_bag_entries(bag_instance_id), game_content)
+	for nested_bag: GridItemEntry in nested_bags.duplicate():
+		nested_bags.append_array(_find_nested_bags(nested_bag.instance_id, game_content))
+	return nested_bags
+
+
+## Die Taschen unter diesen Einträgen in der Reihenfolge ihrer Lage (zeilenweise von oben links).
+func _find_bags_in(
+	entries: Array[GridItemEntry], game_content: GameContent
+) -> Array[GridItemEntry]:
 	var bag_entries: Array[GridItemEntry] = []
-	for storage_entry in storage_grid:
-		if game_content.get_item(storage_entry.item_id) is BagItemDef:
-			bag_entries.append(storage_entry)
+	for container_entry in entries:
+		if game_content.get_item(container_entry.item_id) is BagItemDef:
+			bag_entries.append(container_entry)
 	bag_entries.sort_custom(
 		func(first: GridItemEntry, second: GridItemEntry) -> bool:
 			if first.row != second.row:
@@ -345,11 +366,19 @@ func _find_bags_in_storage(game_content: GameContent) -> Array[GridItemEntry]:
 	return bag_entries
 
 
+## Die Instanz und alles, was in ihr steckt (Taschen in Taschen), als IDs.
+func _collect_subtree_ids(instance_id: String) -> Array[String]:
+	var subtree_ids: Array[String] = [instance_id]
+	for inner_entry in get_bag_entries(instance_id):
+		subtree_ids.append_array(_collect_subtree_ids(inner_entry.instance_id))
+	return subtree_ids
+
+
 ## Die Taschen, deren Filter dieses Item annimmt: der engste Filter zuerst (ein Erzbeutel vor dem
 ## Rucksack), bei gleicher Enge in der Reihenfolge im Lager.
 func _find_accepting_bags(item: ItemDef, game_content: GameContent) -> Array[GridItemEntry]:
 	var accepting_bags: Array[GridItemEntry] = []
-	for bag_entry in _find_bags_in_storage(game_content):
+	for bag_entry in _find_all_bags(game_content):
 		var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
 		if bag_def.container_def.accepts(item):
 			accepting_bags.append(bag_entry)

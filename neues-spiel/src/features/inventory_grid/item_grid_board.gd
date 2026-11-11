@@ -419,11 +419,15 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 
 ## Die erlaubten Kategorien einer Tasche als Text ("Material, Schmuck"), "Alles" ohne Filter.
 func _build_filter_text(container_def: ContainerDef) -> String:
-	if container_def.accepted_categories.is_empty():
+	if container_def.accepted_categories.is_empty() and container_def.accepted_item_ids.is_empty():
 		return ui_config.bag_filter_all_text
 	var names: Array[String] = []
 	for kind in container_def.accepted_categories:
 		names.append(ui_config.get_kind_text(kind))
+	# Einzeln genannte Items (z. B. die Taschen, die ein Rucksack aufnimmt) mit ihrem Namen.
+	for accepted_id in container_def.accepted_item_ids:
+		var accepted_item := GameState.game_content.get_item(accepted_id)
+		names.append(accepted_id if accepted_item == null else accepted_item.display_name)
 	return ui_config.bag_filter_separator.join(names)
 
 

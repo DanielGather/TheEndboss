@@ -858,3 +858,10 @@ Stationen sind Items im Lager mit eigenen Fächern; als Erstes der Schmelzofen. 
 - **Navigation:** Das Flag `stations_in_inventory` blendet jetzt auch „Schmiede“ aus (`FeatureFlags.is_replaced_by_station`). Das alte Schmiede-Panel bleibt für `false`.
 - **Noch offen:** Drops für Knochenstaub und Geisteressenz (PRD 5.4: Skelett, Kultist; bewusst später), Juwelier-Station, die Kontext-Dateien.
 - **Rezeptauswahl statt Knopf-Spalte:** Das Schmiede-Fenster zeigt keine Rezeptliste mehr neben den Fächern, sondern den Knopf „Rezept wählen …“. Er ersetzt die Fächer durch eine scrollbare Liste (nach dem ersten Barren des Rezepts gruppiert, je Rezept Kosten, Werte des Stücks mit `ItemStatList`, XP; gesperrte grau). Ein Klick wählt und kehrt zurück, „Zurück“ bricht ab. Das gewählte Rezept steht mit seinen Werten über den Fächern. Die Auswahl ist eine Seite im Fenster, kein zweites Fenster (kein Unterfenster-Verhalten zu pflegen). Texte in `ForgeUiConfig`.
+
+## Taschen in Taschen
+
+- **Regel:** Ein Container nimmt Taschen und Stationen nur auf, wenn `accepts_bags_and_stations` gesetzt ist (Lager) oder ihre ID einzeln in `accepted_item_ids` steht; die Kategorie Tasche im Filter genügt nie. Der Lederrucksack nennt `bag_ore` und `bag_jewelry_box`. Das ändert die PRD-Entscheidung 3 („keine Verschachtelung“) bewusst nach Wunsch; Stationen bleiben nur im Lager.
+- **Config-Prüfung:** `GameContent` meldet eine Tasche, die sich selbst, eine Station oder einen Kreis (A nimmt B, B nimmt A) annimmt.
+- **Besitz:** Der Inhalt einer Tasche liegt weiter unter ihrer ID in `bag_contents`, egal wo sie liegt, und wandert deshalb mit. `get_container_def` findet jede Tasche, `with_taken` und `with_material_added` suchen alle Taschen (erst die im Lager, dann die darin; der engste Filter zuerst), `without_instance` nimmt den ganzen Teilbaum mit. Der Spielstand bleibt Schema 9 (Rucksack-Inhalt war schon vorher in `bag_contents` lesbar; `SaveContentCheck` prüft den Filter jeder Tasche).
+- **Infokasten:** Der Filter-Text einer Tasche nennt auch einzeln angenommene Items („Material, Ausrüstung, Schmuck, Rahmen, Erzbeutel, Schmuckschatulle“).

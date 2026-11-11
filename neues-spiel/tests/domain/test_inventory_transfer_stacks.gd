@@ -177,12 +177,21 @@ func test_shift_click_on_material_without_a_window_has_no_place() -> void:
 	assert_eq(outcome.code, ErrorCodes.QUICK_MOVE_NO_PLACE)
 
 
-func test_shift_click_on_a_bag_has_no_place() -> void:
-	var open: Array[String] = [BACKPACK]
+func test_shift_click_on_a_bag_has_no_place_in_a_bag_that_does_not_name_it() -> void:
+	var open: Array[String] = [ORE_BAG]
 
 	var outcome := _quick(_holdings(), JEWEL_BOX, open)
 
 	assert_eq(outcome.code, ErrorCodes.QUICK_MOVE_NO_PLACE)
+
+
+func test_shift_click_on_a_bag_goes_into_the_open_backpack() -> void:
+	var open: Array[String] = [BACKPACK]
+
+	var outcome := _quick(_holdings(), JEWEL_BOX, open)
+
+	assert_true(outcome.is_ok, outcome.code)
+	assert_eq((outcome as TransferPlan).target_container_id, BACKPACK)
 
 
 func test_shift_click_on_an_item_in_a_bag_sends_it_to_the_storage() -> void:
