@@ -21,3 +21,4 @@ stats = SubResource("Resource_7udqf")
 id = "iron_hat"
 display_name = "Kupferhut"
 icon_ref = "equip-head"
+color = Color(0.54, 0.32, 0.19, 1)

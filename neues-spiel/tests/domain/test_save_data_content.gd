@@ -2,31 +2,18 @@ extends SaveReaderTestCase
 
 # Neu, ohne TS-Vorlage (Beschluss 7): `SaveData.from_dict` prüft das gelesene Dokument gegen den
 # Inhalt (`SaveContentCheck`). Die Codes stammen aus `validatePatch` in save-character (TheIdle), wo
-# die Bedeutung gleich ist: SAVE_UNKNOWN_ITEM, SAVE_NEGATIVE_QUANTITY,
-# SAVE_INVENTORY_CONTAINS_EQUIPMENT, SAVE_INVENTORY_CAP_EXCEEDED, SAVE_INVALID_SKILL und aus
+# die Bedeutung gleich ist: SAVE_UNKNOWN_ITEM, SAVE_INVALID_SKILL und aus
 # `findItemUpgradesPatchViolation`: SAVE_INVALID_ITEM_UPGRADES, SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE,
 # SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH. Der Server prüfte dort einen Patch gegen den gespeicherten Stand
-# (nichts sinkt), hier prüft das Laden die Datei für sich allein. Diese Datei: Skills, Inventar,
-# Upgrade-Stufen. Raster und Instanz-IDs: test_save_data_grids.gd.
+# (nichts sinkt), hier prüft das Laden die Datei für sich allein. Diese Datei: Skills,
+# Upgrade-Stufen. Container: test_save_data_containers.gd, Instanz-IDs: test_save_data_grids.gd.
 #
 # Die Tests nutzen den echten Inhalt (Schmelzen und Schmieden: Höchstlevel 20; iron_hat: 3
-# Upgrade-Stufen). Nur die Deckel-Tests brauchen mehr Rohstoffe, als es gibt, und nutzen einen
-# kleinen Inhalt mit Füllern (`SmeltingFixture`, absichtlich ungültig), dessen neuer Charakter
-# gültig ist.
-
-
-## Der Fixture-Inhalt (2 Rohstoffe, iron_hat) mit so vielen Füllern, dass es `stackable_count`
-## Rohstoffe gibt.
-func _fixture_content(stackable_count: int) -> GameContent:
-	return SmeltingFixture.content_with_fillers(stackable_count - 2)
-
-
-## Trägt von jedem Rohstoff des Inhalts die Menge `quantity` ins Inventar des Dokuments ein.
-func _fill_inventory(document: Dictionary, content: GameContent, quantity: int) -> void:
-	for item in content.items:
-		if item is StackableItemDef:
-			document["inventory"][item.id] = quantity
-
+# Upgrade-Stufen).
+#
+# Das alte Mengen-Inventar (und seine Prüfungen: negative Menge, 16-Slot-Deckel) gibt es seit
+# Schema 7 nicht mehr; Material steht als Stapel in den Containern, das prüft
+# test_save_data_containers.gd.
 
 # Skills
 
@@ -63,64 +50,14 @@ func test_the_maximum_level_comes_from_each_skills_own_config() -> void:
 	assert_rejected(outcome, ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
 
 
-# Inventar
+# Unbekannte Items
 
 
-func test_an_unknown_item_in_the_inventory_is_rejected() -> void:
+func test_an_unknown_item_in_a_bag_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document["inventory"]["does_not_exist"] = 1
+	document["bag_contents"]["starter-bag-0-bag_ore"][0]["item_id"] = "does_not_exist"
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
-
-
-func test_an_equipment_item_in_the_inventory_is_rejected() -> void:
-	# Ausrüstung lebt seit Schema v2 der Referenz nur in den Rastern.
-	var document := SaveFixture.rich_document()
-	document["inventory"]["iron_hat"] = 1
-
-	assert_rejected(
-		read_document(document), ErrorCodes.SAVE_INVENTORY_CONTAINS_EQUIPMENT, "iron_hat"
-	)
-
-
-func test_a_negative_quantity_in_the_inventory_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["inventory"]["ingot_copper"] = -1
-
-	assert_rejected(read_document(document), ErrorCodes.SAVE_NEGATIVE_QUANTITY, "ingot_copper")
-
-
-func test_a_quantity_of_0_is_accepted() -> void:
-	var save_data := assert_loaded(read_document(SaveFixture.rich_document()))
-
-	assert_eq(save_data.inventory["ingot_iron"], 0)
-
-
-func test_more_different_items_than_the_slot_cap_in_one_category_are_rejected() -> void:
-	var content := _fixture_content(InventoryCategory.INVENTORY_SLOT_CAP + 1)
-	var document := SaveData.create_new(content).to_dict()
-	_fill_inventory(document, content, 1)
-
-	var outcome := read_document(document, content)
-
-	assert_rejected(outcome, ErrorCodes.SAVE_INVENTORY_CAP_EXCEEDED, "LOOT")
-
-
-func test_exactly_the_slot_cap_of_different_items_is_accepted() -> void:
-	var content := _fixture_content(InventoryCategory.INVENTORY_SLOT_CAP)
-	var document := SaveData.create_new(content).to_dict()
-	_fill_inventory(document, content, 1)
-
-	assert_loaded(read_document(document, content))
-
-
-func test_items_with_a_quantity_of_0_do_not_count_against_the_slot_cap() -> void:
-	var content := _fixture_content(InventoryCategory.INVENTORY_SLOT_CAP + 1)
-	var document := SaveData.create_new(content).to_dict()
-	_fill_inventory(document, content, 1)
-	document["inventory"]["raw_ore_copper"] = 0
-
-	assert_loaded(read_document(document, content))
 
 
 # Upgrade-Stufen

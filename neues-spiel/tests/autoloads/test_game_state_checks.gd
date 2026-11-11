@@ -34,14 +34,11 @@ func test_missing_material_names_the_code_and_the_message_of_the_craft() -> void
 
 
 func test_a_full_storage_names_the_code_and_the_message_of_the_craft() -> void:
-	var storage_size := game_content.inventory_grid_config.storage_grid_size
-	var full_storage: Array[GridItemEntry] = []
-	for row in storage_size.y:
-		for column in storage_size.x:
-			full_storage.append(
-				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
-			)
-	start_with(_hat_character(3).with_storage_grid(full_storage))
+	start_with(
+		SaveFixture.with_full_storage(
+			SaveData.create_new(game_content), {"ingot_copper": 3}, game_content
+		)
+	)
 
 	var outcome := game_state.check_smithing_recipe("craft_iron_hat")
 
@@ -54,7 +51,7 @@ func test_a_missing_level_names_the_code_and_the_level() -> void:
 	content.smithing_recipes[0].required_level = 2
 	game_state.setup(content, save_service)
 	repository.load_outcome = LoadedSave.create(
-		SaveData.create_new(content).with_inventory({"ingot_copper": 3})
+		SaveFixture.with_materials(SaveData.create_new(content), {"ingot_copper": 3}, content)
 	)
 	game_state.load_game()
 

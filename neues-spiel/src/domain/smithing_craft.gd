@@ -32,22 +32,21 @@ static func plan_smithing_craft(
 			ErrorCodes.SMITHING_LEVEL_TOO_LOW, "Benötigt Schmiede-Level %d" % recipe.required_level
 		)
 
-	if not Eligibility.has_enough_inputs(recipe.inputs, state.inventory):
+	if not Eligibility.has_enough_inputs(recipe.inputs, state.holdings.get_quantities()):
 		return Outcome.failure(ErrorCodes.SMITHING_MISSING_MATERIALS, "Nicht genug Material")
 
-	var addition := InventoryGrid.add_item_with_full_failure(
-		state.storage_grid,
-		game_content.inventory_grid_config.storage_grid_size,
-		game_content.get_equipment_shapes_by_item_id(),
+	var holdings_without_inputs := state.holdings.with_inputs_taken(recipe.inputs, game_content)
+	var addition := holdings_without_inputs.add_equipment_to_storage(
 		recipe.output_item_id,
 		_next_crafted_instance_id(state),
 		ErrorCodes.SMITHING_STORAGE_FULL,
-		"Das Lager ist voll"
+		"Das Lager ist voll",
+		game_content
 	)
 	if not addition.is_ok:
 		return addition
 
-	return SmithingCraftPlan.create(recipe, (addition as GridAddition).entries)
+	return SmithingCraftPlan.create(recipe, (addition as HoldingsAddition).holdings)
 
 
 ## Führt einen gültigen Plan aus: zieht das Material ab, legt das Stück ins Lager, schreibt die XP
@@ -57,10 +56,6 @@ static func apply_smithing_craft(
 	state: CraftingState, plan: SmithingCraftPlan, game_content: GameContent
 ) -> CraftResult:
 	var recipe := plan.recipe
-
-	var inventory: Dictionary[String, int] = state.inventory.duplicate()
-	for recipe_input in recipe.inputs:
-		inventory[recipe_input.item_id] -= recipe_input.quantity
 
 	var smithing_progress := state.skills.smithing
 	var xp_application := game_content.get_level_curve(Skills.SkillType.SMITHING).apply_xp(
@@ -84,8 +79,7 @@ static func apply_smithing_craft(
 	)
 	var crafted_state := CraftingState.create(
 		skills,
-		inventory,
-		plan.storage_grid_with_item,
+		plan.holdings_after,
 		AccountStats.add_crafted_equipment(state.account_stats),
 		state.item_qualities,
 		state.item_artwork_effects,

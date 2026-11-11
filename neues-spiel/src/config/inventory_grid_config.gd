@@ -25,6 +25,27 @@ extends Resource
 ## Starter-Items. Jede ID muss eine Ausrüstung sein (hat dann automatisch eine Form); das prüft
 ## `GameContent.validate()`. Dieselbe ID darf mehrfach vorkommen.
 @export var starter_storage_item_ids: Array[String] = []
+## Taschen, die jeder neue und jeder umgestellte Spielstand einmalig im Lager bekommt (PRD Inventar
+## 4.1, 6). Jede ID muss eine Tasche sein; das prüft `GameContent.validate()`.
+@export var starter_bag_item_ids: Array[String] = []
+
+@export_group("Filter")
+## Kategorien, die das aktive Raster annimmt (nur das, was Charakterwerte bringt).
+@export var active_grid_categories: Array[ItemCategory.Kind] = [
+	ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL, ItemCategory.Kind.FRAME
+]
+
+
+## Größe und Filter des Rasters mit diesem Namen als Container: das aktive Raster nimmt nur
+## `active_grid_categories` an, das Lager alles samt Taschen und Stationen (PRD Inventar 4.2).
+func get_container_def(grid_name: GridLayouts.GridName) -> ContainerDef:
+	var container_def := ContainerDef.new()
+	container_def.size = get_grid_size(grid_name)
+	if grid_name == GridLayouts.GridName.ACTIVE:
+		container_def.accepted_categories = active_grid_categories
+	else:
+		container_def.accepts_bags_and_stations = true
+	return container_def
 
 
 ## Die Größe des Rasters mit diesem Namen (x = Spalten, y = Zeilen).

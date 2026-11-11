@@ -28,8 +28,22 @@ extends Control
 signal item_selected(instance_id: String)
 ## Ein Ablegen wurde abgelehnt; `message` ist die Meldung der Domain (`GRID_*`).
 signal move_rejected(message: String)
+## Der Spieler will eine Tasche öffnen (Doppelklick oder Rechtsklick auf die Tasche).
+signal bag_open_requested(instance_id: String)
+## Der Spieler hat ein Item mit Shift angeklickt (schnell verschieben, PRD Inventar 4.4).
+signal quick_move_requested(instance_id: String)
+## Eine Kurzmeldung für den Spieler ("→ Erzbeutel", "Nicht alles passte hinein").
+signal toast_requested(message: String)
 
-## Welches Raster dieses ist (aktiv oder Lager).
+## Was das Ablegen tut: verschieben, in eine Tasche legen oder auf einen Stapel legen.
+enum DropKind {
+	MOVE,
+	TRANSFER,
+	MERGE,
+}
+
+## Welches Raster dieses ist (aktiv oder Lager). Bei dem Innenraster einer Tasche das Lager, damit
+## es nicht wie das aktive Raster aussieht.
 @export var grid_name: GridLayouts.GridName = GridLayouts.GridName.ACTIVE
 ## Farben und Maße des Rasters.
 @export var ui_config: InventoryGridUiConfig
@@ -38,7 +52,13 @@ signal move_rejected(message: String)
 ## Farben, Maße und Texte der Rahmen (Juwelier): Bonusfelder, Füllstand, Leuchten, Vorschau.
 @export var frame_ui_config: FrameUiConfig
 
+## Zeigt das Raster das Innere einer Tasche, deren Instanz-ID; leer = es zeigt das Raster
+## `grid_name`. Wer es setzt, tut das vor dem Einhängen in den Baum.
+var bag_instance_id: String = ""
+
 var _selected_instance_id: String = ""
+## Die Taschen, deren Fenster offen sind (ihr Item bekommt den grünen Innenrand).
+var _open_bag_ids: Array[String] = []
 ## Die Daten des Ziehens, dessen Vorschau gerade gezeigt wird (null = keine Vorschau).
 var _tracked_drag_data: GridDragData = null
 var _last_drop_position: Vector2 = Vector2.ZERO
@@ -96,13 +116,13 @@ func refresh() -> void:
 		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
 			_frame_items[grid_entry.instance_id] = item
 	for grid_entry in entries:
-		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
+		var item := game_content.get_item(grid_entry.item_id)
 		# Ein Item ohne Form meldet `GameContent.validate()`; hier gibt es nichts zu zeigen.
-		if item == null or item.shape == null:
+		if item == null or item.get_shape() == null:
 			continue
 		_add_item_view(grid_entry, item)
 		if _frame_items.has(grid_entry.instance_id):
-			_frame_displays.append(_build_frame_display(grid_entry, item))
+			_frame_displays.append(_build_frame_display(grid_entry, item as GridEquipmentItemDef))
 	_frame_layer.show_frames(_frame_displays)
 
 
@@ -114,6 +134,29 @@ func set_selected_instance_id(instance_id: String) -> void:
 		(view as GridItemView).set_selected(
 			not instance_id.is_empty() and view.instance_id == instance_id
 		)
+
+
+## Der Name dieses Containers (`ContainerIds`): "active", "storage" oder die Instanz-ID der Tasche.
+func get_container_id() -> String:
+	if not bag_instance_id.is_empty():
+		return bag_instance_id
+	return ContainerIds.of_grid(grid_name)
+
+
+## Setzt, welche Taschen ein offenes Fenster haben: Ihr Item im Raster bekommt den grünen
+## Innenrand.
+func set_open_bag_ids(open_bag_ids: Array[String]) -> void:
+	_open_bag_ids = open_bag_ids.duplicate()
+	for view in _items.get_children():
+		(view as GridItemView).set_open(_open_bag_ids.has((view as GridItemView).instance_id))
+
+
+## Die Ansichten der Items in diesem Raster.
+func get_item_views() -> Array[GridItemView]:
+	var views: Array[GridItemView] = []
+	for view in _items.get_children():
+		views.append(view as GridItemView)
+	return views
 
 
 ## Die Farbe des Rahmens: grün beim aktiven Raster (dessen Items zählen), sonst die normale.
@@ -206,12 +249,35 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	var drag_data: GridDragData = data
 	var drop := _build_drop(at_position, drag_data)
 	clear_preview()
-	var outcome := GameState.move_grid_item(drop.move)
+	var outcome := _execute_drop(drop, drag_data)
 	if not outcome.is_ok:
 		AudioService.play(SoundEvent.Id.UI_DENY)
 		move_rejected.emit(outcome.message)
 		return
 	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
+	if outcome is TransferPlan:
+		_announce_transfer(outcome as TransferPlan, drop)
+
+
+## Führt das Ablegen aus: verschieben, in eine Tasche legen oder Stapel zusammenlegen.
+func _execute_drop(drop: _Drop, drag_data: GridDragData) -> Outcome:
+	match drop.kind:
+		DropKind.TRANSFER:
+			return GameState.transfer_item(drag_data.instance_id, drop.target_instance_id)
+		DropKind.MERGE:
+			return GameState.merge_stacks(drag_data.instance_id, drop.target_instance_id)
+	return GameState.move_grid_item(drop.move)
+
+
+## Die Kurzmeldung nach dem Hineinlegen: wohin es ging, oder dass nur ein Teil hineinpasste.
+func _announce_transfer(plan: TransferPlan, drop: _Drop) -> void:
+	if plan.leftover_count > 0:
+		toast_requested.emit(ui_config.toast_partial_text)
+		return
+	if drop.kind == DropKind.TRANSFER:
+		var target_entry := GameState.save_data.holdings.find_entry(drop.target_instance_id)
+		var target_item := GameState.game_content.get_item(target_entry.item_id)
+		toast_requested.emit(ui_config.toast_moved_into_format % target_item.display_name)
 
 
 func _notification(what: int) -> void:
@@ -228,10 +294,19 @@ func _get_origin() -> Vector2:
 	return Vector2(border, border)
 
 
+## Die Größe des Rasters; die eines Taschen-Inneren kommt aus der Tasche (Null, wenn es sie nicht
+## (mehr) gibt).
 func _get_grid_size() -> Vector2i:
 	if GameState.game_content == null:
 		return Vector2i.ZERO
-	return GameState.game_content.inventory_grid_config.get_grid_size(grid_name)
+	if bag_instance_id.is_empty():
+		return GameState.game_content.inventory_grid_config.get_grid_size(grid_name)
+	if not GameState.has_game():
+		return Vector2i.ZERO
+	var container_def := GameState.save_data.holdings.get_container_def(
+		bag_instance_id, GameState.game_content
+	)
+	return Vector2i.ZERO if container_def == null else container_def.size
 
 
 ## Das Raster ist so groß wie seine Zellen plus Rahmen: ein Container kann es nicht kleiner machen.
@@ -245,43 +320,98 @@ func _update_size() -> void:
 
 
 func _get_entries() -> Array[GridItemEntry]:
-	var layouts := GridLayouts.create(
-		GameState.save_data.active_grid, GameState.save_data.storage_grid
-	)
-	return layouts.get_grid(grid_name)
+	return GameState.save_data.holdings.get_container_entries(get_container_id())
 
 
-func _add_item_view(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> void:
-	var upgrade_level := ItemUpgrade.get_item_upgrade_level(
-		GameState.save_data.item_upgrades, grid_entry.instance_id
-	)
-	var quality_tier := ItemQuality.get_tier(
-		GameState.save_data.item_qualities, grid_entry.instance_id
-	)
-	var item_stats := CharacterStats.compute_item_stats(
-		item.id,
-		upgrade_level,
-		GameState.game_content,
-		_frame_result.get_item_multiplier(grid_entry.instance_id),
-		GameState.game_content.quality_config.get_stat_factor(quality_tier)
-	)
-
+## Eine Ansicht für diesen Eintrag. Ausrüstung bekommt Werte und Qualität, Material eine Mengenzahl,
+## eine Tasche Marke, Streifen und ihre Zeilen im Infokasten.
+func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	var view := item_view_scene.instantiate() as GridItemView
 	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
-	_set_frame_look(view, grid_entry, item)
-	view.quality_look = QualityLook.create(
-		item,
-		quality_tier,
-		GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
-		GameState.game_content
-	)
+	view.show_label = GameState.game_content.feature_flags.inventory_labels
+	view.container_id = get_container_id()
+	var upgrade_level := 0
+	var item_stats := StatBlock.new()
+	var equipment := item as GridEquipmentItemDef
+	if equipment != null:
+		upgrade_level = ItemUpgrade.get_item_upgrade_level(
+			GameState.save_data.item_upgrades, grid_entry.instance_id
+		)
+		var quality_tier := ItemQuality.get_tier(
+			GameState.save_data.item_qualities, grid_entry.instance_id
+		)
+		item_stats = CharacterStats.compute_item_stats(
+			item.id,
+			upgrade_level,
+			GameState.game_content,
+			_frame_result.get_item_multiplier(grid_entry.instance_id),
+			GameState.game_content.quality_config.get_stat_factor(quality_tier)
+		)
+		_set_frame_look(view, grid_entry, equipment)
+		view.quality_look = QualityLook.create(
+			equipment,
+			quality_tier,
+			GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
+			GameState.game_content
+		)
+	else:
+		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
+		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
+		view.marker_text = _build_marker_text(item)
 	_items.add_child(view)
 	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
 	view.position = (
 		_get_origin() + Vector2(grid_entry.get_position()) * float(ui_config.cell_size_px)
 	)
 	view.set_selected(grid_entry.instance_id == _selected_instance_id)
+	view.set_open(_open_bag_ids.has(grid_entry.instance_id))
 	view.selected.connect(_on_item_selected)
+	view.activated.connect(_on_item_activated)
+	view.quick_move_requested.connect(_on_quick_move_requested)
+
+
+## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), sonst keine.
+func _build_marker_text(item: ItemDef) -> String:
+	var bag := item as BagItemDef
+	if bag == null or bag.container_def == null:
+		return ""
+	return ui_config.bag_marker_format % [bag.container_def.size.x, bag.container_def.size.y]
+
+
+## Zeilen im Infokasten: bei einem Stapel "27 / 50 im Stapel", bei einer Tasche Innengröße und
+## Filter und der Hinweis zum Öffnen.
+func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[String]:
+	var lines: Array[String] = []
+	var stackable := item as StackableItemDef
+	if stackable != null:
+		lines.append(
+			ui_config.tooltip_stack_format.format(
+				{"count": grid_entry.count, "max": stackable.stack_max}
+			)
+		)
+	var bag := item as BagItemDef
+	if bag != null and bag.container_def != null:
+		lines.append(
+			ui_config.tooltip_bag_format.format(
+				{
+					"width": bag.container_def.size.x,
+					"height": bag.container_def.size.y,
+					"filter": _build_filter_text(bag.container_def)
+				}
+			)
+		)
+		lines.append(ui_config.tooltip_bag_hint)
+	return lines
+
+
+## Die erlaubten Kategorien einer Tasche als Text ("Material, Schmuck"), "Alles" ohne Filter.
+func _build_filter_text(container_def: ContainerDef) -> String:
+	if container_def.accepted_categories.is_empty():
+		return ui_config.bag_filter_all_text
+	var names: Array[String] = []
+	for kind in container_def.accepted_categories:
+		names.append(ui_config.get_kind_text(kind))
+	return ui_config.bag_filter_separator.join(names)
 
 
 ## Rahmenfarbe und Zusatzzeilen des Infokastens: für einen Rahmen seine Boni und der Stand, für ein
@@ -347,8 +477,13 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 
 
 ## Wohin würde das Item gelegt, wenn man den Zeiger jetzt losließe: das Verschieben (Eingabe der
-## Domain) und die Zellen, die es belegen würde.
+## Domain) und die Zellen, die es belegen würde. Steht der Zeiger auf einer Tasche, würde das Item
+## hineingelegt, steht er auf einem Stapel desselben Materials, würden sie zusammengelegt; dann sind
+## die Zielzellen die des Items unter dem Zeiger.
 func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
+	var item_under_pointer := _find_view_under(at_position, drag_data)
+	if item_under_pointer != null:
+		return _build_container_drop(item_under_pointer)
 	var shape_cells := _get_shape_cells(drag_data.item_id)
 	var rotated_cells := ShapeUtil.transform_cells(
 		shape_cells, drag_data.rotation_quarter_turns, drag_data.is_mirrored
@@ -364,7 +499,10 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	)
 
 	var drop := _Drop.new()
-	drop.move = GridMove.create(drag_data.instance_id, grid_name, placement)
+	if bag_instance_id.is_empty():
+		drop.move = GridMove.create(drag_data.instance_id, grid_name, placement)
+	else:
+		drop.move = GridMove.create_in_bag(drag_data.instance_id, bag_instance_id, placement)
 	drop.cells = InventoryGrid.get_occupied_cells(shape_cells, placement)
 	drop.bonus_cells = InventoryGrid.get_bonus_cells(
 		shape_cells, _get_bonus_shape_cells(drag_data.item_id), placement
@@ -372,14 +510,56 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	return drop
 
 
-## Die Zellen der Form dieses Items; leer, wenn es keine Ausrüstung mit Form ist (die Domain lehnt
-## das Verschieben dann mit GRID_UNKNOWN_ITEM ab).
+## Das Item unter dem Zeiger, auf das das gezogene Item gelegt würde (eine Tasche oder ein Stapel
+## desselben Materials); null, wenn der Zeiger auf einem freien Feld oder auf einem anderen Item
+## steht, das nur im Weg wäre.
+func _find_view_under(at_position: Vector2, drag_data: GridDragData) -> GridItemView:
+	var cell_edge := float(ui_config.cell_size_px)
+	var pointer_cell := Vector2i(
+		floori((at_position.x - _get_origin().x) / cell_edge),
+		floori((at_position.y - _get_origin().y) / cell_edge)
+	)
+	for view in get_item_views():
+		var view_origin := Vector2i(((view.position - _get_origin()) / cell_edge).round())
+		if view.instance_id == drag_data.instance_id:
+			continue
+		if not view.get_cells().has(pointer_cell - view_origin):
+			continue
+		if _is_container_view(view) or _is_same_stack(view, drag_data):
+			return view
+	return null
+
+
+func _is_container_view(view: GridItemView) -> bool:
+	return ItemCategory.is_container_kind(ItemCategory.of(view.get_item()))
+
+
+func _is_same_stack(view: GridItemView, drag_data: GridDragData) -> bool:
+	return view.get_item() is StackableItemDef and view.get_item().id == drag_data.item_id
+
+
+## Das Ablegen auf ein Item: Hineinlegen in eine Tasche oder Zusammenlegen von Stapeln. Die
+## Zielzellen sind die Zellen des Items unter dem Zeiger.
+func _build_container_drop(target_view: GridItemView) -> _Drop:
+	var drop := _Drop.new()
+	drop.kind = DropKind.TRANSFER if _is_container_view(target_view) else DropKind.MERGE
+	drop.target_instance_id = target_view.instance_id
+	var view_origin := Vector2i(
+		((target_view.position - _get_origin()) / float(ui_config.cell_size_px)).round()
+	)
+	for cell in target_view.get_cells():
+		drop.cells.append(cell + view_origin)
+	return drop
+
+
+## Die Zellen der Form dieses Items; leer, wenn es keine Form hat (die Domain lehnt das Verschieben
+## dann mit GRID_UNKNOWN_ITEM ab).
 func _get_shape_cells(item_id: String) -> Array[Vector2i]:
-	var item := GameState.game_content.get_item(item_id) as GridEquipmentItemDef
-	if item == null or item.shape == null:
+	var item := GameState.game_content.get_item(item_id)
+	if item == null or item.get_shape() == null:
 		var no_cells: Array[Vector2i] = []
 		return no_cells
-	return item.shape.get_cells()
+	return item.get_shape().get_cells()
 
 
 ## Die Bonusfelder der Form dieses Items; leer, wenn es kein Rahmen ist.
@@ -394,19 +574,33 @@ func _get_bonus_shape_cells(item_id: String) -> Array[Vector2i]:
 ## Zeigt die Zielzellen in der Farbe der Antwort der Domain und gibt die Antwort zurück.
 func _update_preview(drag_data: GridDragData, at_position: Vector2) -> bool:
 	var drop := _build_drop(at_position, drag_data)
-	_is_preview_valid = GameState.check_grid_move(drop.move).is_ok
-	var preview_color := (
-		ui_config.preview_valid_color if _is_preview_valid else ui_config.preview_invalid_color
-	)
+	_is_preview_valid = _check_drop(drop, drag_data).is_ok
+	var preview_color := ui_config.preview_invalid_color
+	if _is_preview_valid:
+		preview_color = ui_config.preview_valid_color
+		if drop.kind != DropKind.MOVE:
+			preview_color = ui_config.preview_transfer_color
 	_preview_layer.show_cells(_keep_cells_inside_grid(drop.cells), preview_color)
 	_update_frame_highlight(drop)
 	return _is_preview_valid
+
+
+## Fragt die Domain, ob das Ablegen gültig wäre.
+func _check_drop(drop: _Drop, drag_data: GridDragData) -> Outcome:
+	match drop.kind:
+		DropKind.TRANSFER:
+			return GameState.check_item_transfer(drag_data.instance_id, drop.target_instance_id)
+		DropKind.MERGE:
+			return GameState.check_stack_merge(drag_data.instance_id, drop.target_instance_id)
+	return GameState.check_grid_move(drop.move)
 
 
 ## Beim Ziehen eines Rahmens leuchten seine Bonusfelder an der Zielstelle; beim Ziehen eines Items
 ## die Bonusfelder, auf denen es KOMPLETT läge (nur wenn es dort passt, nur im aktiven Raster).
 func _update_frame_highlight(drop: _Drop) -> void:
 	_frame_layer.clear_highlight()
+	if drop.kind != DropKind.MOVE:
+		return
 	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
 		return
 	if not drop.bonus_cells.is_empty():
@@ -476,8 +670,31 @@ func _ask_the_engine_again() -> void:
 	viewport.push_input(motion_in_place, true)
 
 
+## Rechtsklick: eine Tasche öffnet sich, alles andere wird fürs Verbessern gewählt.
 func _on_item_selected(instance_id: String) -> void:
+	if _is_container(instance_id):
+		bag_open_requested.emit(instance_id)
+		return
 	item_selected.emit(instance_id)
+
+
+## Doppelklick öffnet eine Tasche.
+func _on_item_activated(instance_id: String) -> void:
+	if _is_container(instance_id):
+		bag_open_requested.emit(instance_id)
+
+
+func _on_quick_move_requested(instance_id: String) -> void:
+	quick_move_requested.emit(instance_id)
+
+
+## Ist die Instanz eine Tasche oder Station (kein Wählen, sondern Öffnen)?
+func _is_container(instance_id: String) -> bool:
+	var grid_entry := GameState.save_data.holdings.find_entry(instance_id)
+	if grid_entry == null:
+		return false
+	var item := GameState.game_content.get_item(grid_entry.item_id)
+	return item != null and ItemCategory.is_container_kind(ItemCategory.of(item))
 
 
 func _on_load_state_changed(_new_state: int) -> void:
@@ -488,7 +705,11 @@ func _on_load_state_changed(_new_state: int) -> void:
 class _Drop:
 	extends RefCounted
 
+	var kind: DropKind = DropKind.MOVE
+	## Das Verschieben (nur bei `MOVE`).
 	var move: GridMove
+	## Die Instanz, in die oder auf die abgelegt wird (bei `TRANSFER` und `MERGE`).
+	var target_instance_id: String
 	var cells: Array[Vector2i]
 	## Bonusfelder, wenn das gezogene Item ein Rahmen ist; sonst leer.
 	var bonus_cells: Array[Vector2i]

@@ -34,16 +34,17 @@ func test_a_migrated_document_keeps_everything_it_had() -> void:
 	assert_eq(save_data.account_stats.equipment_crafted_count, 2)
 	assert_eq(save_data.account_stats.total_damage_dealt, 480.5)
 	assert_eq(save_data.account_stats.dungeon_kill_count, 17)
-	assert_eq(save_data.inventory["raw_ore_copper"], 12)
-	assert_eq(save_data.get_all_grid_entries().size(), 4)
+	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
+	assert_eq(save_data.holdings.count_of("ingot_copper"), 4)
+	assert_eq(save_data.get_all_grid_entries().size(), 6, "4 Items und 2 Stapel (Erz, Barren)")
 	assert_eq(save_data.boss_records["deathknight"].attempts, 1)
 	assert_eq(save_data.boss_loot_claim_count, 1)
 
 
-func test_a_migrated_save_is_written_as_version_6() -> void:
+func test_a_migrated_save_is_written_as_the_current_version() -> void:
 	var save_data := assert_loaded(read_document(_load_v1_document()))
 
-	assert_eq(save_data.to_dict()["schema_version"], 6)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func _version_3_document() -> Dictionary:
@@ -59,10 +60,10 @@ func _version_3_document() -> Dictionary:
 func test_a_version_3_document_gets_mirrored_false_on_every_item() -> void:
 	var save_data := assert_loaded(read_document(_version_3_document()))
 
-	assert_eq(save_data.get_all_grid_entries().size(), 4)
+	assert_eq(save_data.get_all_grid_entries().size(), 7)
 	for grid_entry in save_data.get_all_grid_entries():
 		assert_false(grid_entry.is_mirrored, grid_entry.instance_id)
-	assert_eq(save_data.to_dict()["schema_version"], 6)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_version_4_document_with_mirroring_but_without_jewelcrafting_is_migrated() -> void:
@@ -76,7 +77,7 @@ func test_a_version_4_document_with_mirroring_but_without_jewelcrafting_is_migra
 	assert_eq(save_data.skills.jewelcrafting.level, 1)
 	assert_eq(save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(save_data.skills.smithing.level, 2)
-	assert_eq(save_data.to_dict()["schema_version"], 6)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_version_4_document_keeps_an_existing_jewelcrafting_entry() -> void:
@@ -183,10 +184,10 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 7
+	future_document["schema_version"] = 8
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "7")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "8")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:
@@ -194,3 +195,5 @@ func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:
 	document["account_stats"] = 5
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "account_stats")
+
+# Version 6 -> 7 (Inventar 2.0): Mengen-Inventar wird zu Stapeln, jeder Spielstand bekommt Taschen

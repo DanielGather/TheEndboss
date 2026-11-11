@@ -34,6 +34,12 @@ enum Feature {
 ## Profil: Account-Stats und Fortschritt zurücksetzen.
 @export var profile: bool = true
 
+@export_group("Inventar 2.0")
+## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
+## der Items im Raster. Aus = die Items zeigen wie bisher nur ihr Symbol. Kein Modul der
+## Navigation, deshalb nicht im Enum `Feature`.
+@export var inventory_labels: bool = true
+
 
 func is_enabled(feature: Feature) -> bool:
 	var enabled := false

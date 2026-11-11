@@ -6,13 +6,13 @@ extends GutTest
 #
 # Unterschiede zur Referenz: `plan_grid_move` bekommt `GameContent` (Formen und Rastergrößen) statt
 # `shapeOf` mit Default und gibt ein `Outcome` zurück; Erfolg ist ein `GridMovePlan` mit dem neuen
-# Layout. Die Raster heißen `GridLayouts.GridName.ACTIVE` und `.STORAGE` statt "active"/"storage".
+# Besitz. Die Raster heißen `GridLayouts.GridName.ACTIVE` und `.STORAGE` statt "active"/"storage".
 # Zusätze am Ende: Fälle, die die Referenz nicht prüft.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
 var _content: GameContent
-var _layouts: GridLayouts
+var _holdings: ItemHoldings
 
 
 func before_all() -> void:
@@ -24,7 +24,7 @@ func before_each() -> void:
 	var storage_entries: Array[GridItemEntry] = [
 		GridFixture.entry("hat", "iron_hat", 0, 0), GridFixture.entry("boots", "copper_boots", 2, 0)
 	]
-	_layouts = GridLayouts.create([], storage_entries)
+	_holdings = ItemHoldings.create([], storage_entries)
 
 
 func _move(
@@ -34,7 +34,7 @@ func _move(
 
 
 func _plan(move: GridMove) -> Outcome:
-	return InventoryGrid.plan_grid_move(_layouts, move, _content)
+	return InventoryGrid.plan_grid_move(_holdings, move, _content)
 
 
 func test_an_item_moves_from_storage_into_the_active_grid() -> void:
@@ -45,9 +45,9 @@ func test_an_item_moves_from_storage_into_the_active_grid() -> void:
 	assert_not_null(plan)
 	if plan == null:
 		return
-	assert_eq(GridFixture.describe(plan.resulting_layouts.active_grid), ["hat:iron_hat@1,1/0"])
+	assert_eq(GridFixture.describe(plan.resulting_holdings.active_grid), ["hat:iron_hat@1,1/0"])
 	assert_eq(
-		GridFixture.describe(plan.resulting_layouts.storage_grid), ["boots:copper_boots@2,0/0"]
+		GridFixture.describe(plan.resulting_holdings.storage_grid), ["boots:copper_boots@2,0/0"]
 	)
 
 
@@ -82,12 +82,12 @@ func test_an_unknown_instance_is_rejected() -> void:
 	assert_eq(result.code, ErrorCodes.GRID_ITEM_NOT_FOUND)
 
 
-func test_the_input_layouts_are_not_mutated() -> void:
+func test_the_input_holdings_are_not_mutated() -> void:
 	_plan(_move("hat", GridLayouts.GridName.ACTIVE, 0, 0))
 
-	assert_eq(_layouts.active_grid.size(), 0)
+	assert_eq(_holdings.active_grid.size(), 0)
 	assert_eq(
-		GridFixture.describe(_layouts.storage_grid),
+		GridFixture.describe(_holdings.storage_grid),
 		["hat:iron_hat@0,0/0", "boots:copper_boots@2,0/0"]
 	)
 
@@ -97,7 +97,7 @@ func test_the_input_layouts_are_not_mutated() -> void:
 
 func test_an_item_moves_from_the_active_grid_back_into_storage() -> void:
 	var active_entries: Array[GridItemEntry] = [GridFixture.entry("hat", "iron_hat", 0, 0)]
-	_layouts = GridLayouts.create(active_entries, [])
+	_holdings = ItemHoldings.create(active_entries, [])
 
 	var result := _plan(_move("hat", GridLayouts.GridName.STORAGE, 5, 5))
 
@@ -105,8 +105,8 @@ func test_an_item_moves_from_the_active_grid_back_into_storage() -> void:
 	var plan := result as GridMovePlan
 	if plan == null:
 		return
-	assert_eq(GridFixture.describe(plan.resulting_layouts.active_grid), [] as Array[String])
-	assert_eq(GridFixture.describe(plan.resulting_layouts.storage_grid), ["hat:iron_hat@5,5/0"])
+	assert_eq(GridFixture.describe(plan.resulting_holdings.active_grid), [] as Array[String])
+	assert_eq(GridFixture.describe(plan.resulting_holdings.storage_grid), ["hat:iron_hat@5,5/0"])
 
 
 func test_the_moved_item_keeps_its_ids_and_takes_the_new_rotation() -> void:
@@ -117,13 +117,13 @@ func test_the_moved_item_keeps_its_ids_and_takes_the_new_rotation() -> void:
 	if plan == null:
 		return
 	assert_eq(
-		GridFixture.describe(plan.resulting_layouts.active_grid), ["boots:copper_boots@0,0/2"]
+		GridFixture.describe(plan.resulting_holdings.active_grid), ["boots:copper_boots@0,0/2"]
 	)
 
 
 func test_an_item_without_a_shape_cannot_be_moved() -> void:
 	var storage_entries: Array[GridItemEntry] = [GridFixture.entry("g", "ghost", 0, 0)]
-	_layouts = GridLayouts.create([], storage_entries)
+	_holdings = ItemHoldings.create([], storage_entries)
 
 	var result := _plan(_move("g", GridLayouts.GridName.ACTIVE, 0, 0))
 

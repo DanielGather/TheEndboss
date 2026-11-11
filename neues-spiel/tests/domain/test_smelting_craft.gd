@@ -9,8 +9,9 @@ extends GutTest
 # Erwartete Werte (von Hand aus recipes.config.ts, nicht aus dem Godot-Code):
 #   smelt_ingot_copper:  Level 1,  10 raw_ore_copper -> 1 ingot_copper
 #   smelt_ingot_iron:    Level 10,  1 raw_ore_iron   -> 1 ingot_iron
-# Die Tests zur 16-Slot-Regel nutzen einen kleinen Inhalt (`SmeltingFixture`: 2 Erz -> 1 Barren),
-# weil es nur 6 echte Rohstoffe gibt.
+# Die Tests zum Platz nutzen einen kleinen Inhalt (`SmeltingFixture`: 2 Erz -> 1 Barren, ein Lager
+# mit wenigen Feldern): Material liegt als Stapel im Lager, das Ergebnis braucht ein freies Feld
+# oder einen Stapel, auf den es passt.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -80,55 +81,41 @@ func test_it_checks_the_level_before_the_material() -> void:
 	assert_eq(outcome.code, ErrorCodes.RECIPE_LEVEL_TOO_LOW)
 
 
-func test_it_rejects_a_result_that_does_not_fit_into_the_full_category_so_no_material_is_lost(
-) -> void:
-	# 16 verschiedene Rohstoffe liegen im Inventar, das Erz ist verbraucht, der Barren wäre der
-	# 17. Slot. Die Referenz buchte das Material ab und verwarf den Barren still.
-	var inventory := SmeltingFixture.inventory_with_fillers(16, 2)
-	var state := SmeltingFixture.state(inventory)
+func test_it_rejects_a_result_that_finds_no_free_cell_so_no_material_is_lost() -> void:
+	# Ein Feld im Lager, 3 Erz liegen darin: Nach dem Schmelzen bleibt 1 Erz, das Feld bleibt
+	# belegt, der Barren hat keinen Platz. Die Referenz buchte das Material ab und verwarf den
+	# Barren still.
+	var content := SmeltingFixture.content_with_storage(Vector2i(1, 1))
+	var state := SmeltingFixture.state_in({"raw_ore_copper": 3}, content)
 
-	var outcome := _plan(state, "smelt_ingot_copper", SmeltingFixture.content_with_fillers(16))
+	var outcome := _plan(state, "smelt_ingot_copper", content)
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.SMELTING_INVENTORY_FULL)
-	assert_eq(state.inventory["raw_ore_copper"], 2, "geplant, nicht ausgeführt")
+	assert_eq(state.holdings.count_of("raw_ore_copper"), 3, "geplant, nicht ausgeführt")
 
 
-func test_it_accepts_a_result_that_stacks_onto_an_item_already_held_even_in_a_full_category(
+func test_it_accepts_a_result_that_stacks_onto_an_item_already_held_even_in_a_full_storage(
 ) -> void:
-	var inventory := SmeltingFixture.inventory_with_fillers(16, 2)
-	inventory["ingot_copper"] = 1
+	# Zwei Felder, beide belegt (Erz und Barren): Der neue Barren legt sich auf den Stapel.
+	var content := SmeltingFixture.content_with_storage(Vector2i(2, 1))
+	var state := SmeltingFixture.state_in({"raw_ore_copper": 3, "ingot_copper": 1}, content)
 
-	var outcome := _plan(
-		SmeltingFixture.state(inventory),
-		"smelt_ingot_copper",
-		SmeltingFixture.content_with_fillers(16)
-	)
+	var outcome := _plan(state, "smelt_ingot_copper", content)
 
 	assert_true(outcome.is_ok, outcome.code)
 
 
-func test_it_counts_the_slot_of_a_used_up_input_as_free() -> void:
-	# 15 Füller und das Erz: 16 Slots. Das Schmelzen verbraucht das ganze Erz, dessen Slot zählt
-	# danach nicht mehr, der neue Barren passt.
+func test_it_counts_the_cell_of_a_used_up_input_as_free() -> void:
+	# Ein Feld, 2 Erz: Das Schmelzen verbraucht den ganzen Stapel, sein Feld ist danach frei und
+	# der neue Barren passt.
+	var content := SmeltingFixture.content_with_storage(Vector2i(1, 1))
+
 	var outcome := _plan(
-		SmeltingFixture.state(SmeltingFixture.inventory_with_fillers(15, 2)),
-		"smelt_ingot_copper",
-		SmeltingFixture.content_with_fillers(15)
+		SmeltingFixture.state_in({"raw_ore_copper": 2}, content), "smelt_ingot_copper", content
 	)
 
 	assert_true(outcome.is_ok, outcome.code)
-
-
-func test_it_does_not_count_the_slot_of_an_input_that_is_only_partly_used_up_as_free() -> void:
-	# Wie davor, aber 5 Erz: nach dem Schmelzen bleiben 3 im Slot, er bleibt belegt.
-	var outcome := _plan(
-		SmeltingFixture.state(SmeltingFixture.inventory_with_fillers(15, 5)),
-		"smelt_ingot_copper",
-		SmeltingFixture.content_with_fillers(15)
-	)
-
-	assert_eq(outcome.code, ErrorCodes.SMELTING_INVENTORY_FULL)
 
 
 func test_a_recipe_with_an_unknown_output_item_is_a_data_error_with_its_own_code() -> void:
@@ -154,5 +141,5 @@ func test_planning_does_not_change_the_state() -> void:
 
 	_plan(state, "smelt_ingot_copper")
 
-	assert_eq(state.inventory, {"raw_ore_copper": 12})
+	assert_eq(state.holdings.count_of("raw_ore_copper"), 12)
 	assert_eq(state.skills.smelting.xp, 0)

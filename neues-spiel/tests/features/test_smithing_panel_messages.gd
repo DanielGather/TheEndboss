@@ -37,7 +37,9 @@ func test_a_missing_level_shows_the_message_under_the_button_and_a_red_level() -
 	var content := ContentFixture.build_content()
 	content.smithing_recipes[0].required_level = 2
 	GameState.setup(content, SaveService)
-	start_game_with(SaveData.create_new(content).with_inventory({"ingot_copper": 3}))
+	start_game_with(
+		SaveFixture.with_materials(SaveData.create_new(content), {"ingot_copper": 3}, content)
+	)
 
 	choose(panel, "craft_iron_hat")
 

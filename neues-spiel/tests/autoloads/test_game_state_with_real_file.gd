@@ -69,7 +69,7 @@ func test_after_starting_anew_the_game_saves_into_the_new_file_and_not_into_the_
 	_game_state.collect_dungeon_loot({"raw_ore_copper": 3})
 
 	var saved := loaded(repository().load_game(game_content))
-	assert_eq(saved.inventory, {"raw_ore_copper": 3})
+	assert_eq(SaveFixture.material_quantities(saved.holdings, game_content), {"raw_ore_copper": 3})
 	assert_eq(read_text(_set_aside_files()[0]), DAMAGED_TEXT, "die Kopie bleibt unverändert")
 
 

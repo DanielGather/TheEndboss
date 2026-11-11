@@ -22,3 +22,4 @@ stats = SubResource("Resource_6fkkc")
 id = "copper_legs"
 display_name = "Kupferbeinschienen"
 icon_ref = "equip-legs"
+color = Color(0.54, 0.32, 0.19, 1)

@@ -18,9 +18,9 @@ extends Resource
 @export var fullscreen_scene: PackedScene = null
 
 @export_group("Layout")
-## Zeigt die Hauptszene neben dem Panel die Seitenspalte (Loot-Fenster und im Debug-Build der
-## Item-Geber)? Aus für ein Panel, das die ganze Breite braucht (Charakter: Raster, Lager und
-## Verbessern-Fenster in einer Zeile).
+## Zeigt die Hauptszene neben dem Panel die Seitenspalte (im Debug-Build der Item-Geber)? Aus für
+## ein Panel, das die ganze Breite braucht (Charakter: Raster, Lager und Verbessern-Fenster in
+## einer Zeile).
 @export var shows_side_column: bool = true
 
 @export_group("Ton")

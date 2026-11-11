@@ -35,7 +35,12 @@ func _state(
 	pity: Dictionary[Skills.SkillType, int] = {}
 ) -> CraftingState:
 	return CraftingState.create(
-		skills, inventory, [], AccountStats.create_empty(), qualities, effects, pity
+		skills,
+		SaveFixture.holdings_with(inventory, _game_content),
+		AccountStats.create_empty(),
+		qualities,
+		effects,
+		pity
 	)
 
 
@@ -91,11 +96,15 @@ func test_a_normal_result_is_not_stored() -> void:
 
 func test_the_quality_belongs_to_the_instance_that_was_just_crafted() -> void:
 	var stats := AccountStats.create(5, 0.0, 0, 0, 0, 0)
-	var state := CraftingState.create(SkillSet.create_initial(), {"ingot_copper": 2}, [], stats)
+	var state := CraftingState.create(
+		SkillSet.create_initial(),
+		SaveFixture.holdings_with({"ingot_copper": 2}, _game_content),
+		stats
+	)
 
 	var result := _craft("craft_copper_ring", state, _rng(1), _forced(TIER.FINE))
 
-	assert_eq(result.state.storage_grid[0].instance_id, "crafted-5")
+	assert_eq(result.state.holdings.storage_grid[0].instance_id, "crafted-5")
 	assert_eq(result.state.item_qualities, {"crafted-5": TIER.FINE})
 
 

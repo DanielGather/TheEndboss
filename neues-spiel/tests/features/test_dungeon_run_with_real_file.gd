@@ -142,7 +142,7 @@ func test_the_end_of_a_run_is_booked_and_survives_a_restart() -> void:
 	main.free()
 
 	start_game()
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 7)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 7)
 	assert_eq(GameState.save_data.account_stats.dungeon_kill_count, 4)
 	assert_eq(GameState.save_data.account_stats.total_damage_dealt, 12.0)
 
@@ -157,7 +157,7 @@ func test_ore_from_the_dungeon_is_smelted_smithed_equipped_and_kept_after_a_rest
 	main.free()
 
 	var second_main := start_game()
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 30, "Erz im Inventar")
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 30, "Erz im Inventar")
 	for ingot in 3:
 		assert_true(GameState.craft_smelting_recipe("smelt_ingot_copper").is_ok, "schmelzen")
 	var instances_before := _storage_instance_ids()
@@ -174,8 +174,8 @@ func test_ore_from_the_dungeon_is_smelted_smithed_equipped_and_kept_after_a_rest
 	second_main.free()
 
 	start_game()
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 0)
-	assert_eq(GameState.save_data.inventory.get("ingot_copper", 0), 0)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 0)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0)
 	assert_eq(GameState.save_data.active_grid.size(), 1)
 	assert_eq(GameState.save_data.active_grid[0].instance_id, crafted_ids[0])
 	assert_eq(GameState.save_data.active_grid[0].item_id, "copper_gloves")

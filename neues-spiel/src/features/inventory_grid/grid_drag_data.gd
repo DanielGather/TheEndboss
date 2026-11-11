@@ -16,8 +16,10 @@ signal rotation_changed
 var instance_id: String
 ## ID der Item-Art (siehe `ItemDef.id`), für die Form beim Berechnen der Vorschau.
 var item_id: String
-## Das Raster, in dem das Item beim Start des Ziehens lag.
+## Das Raster, in dem das Item beim Start des Ziehens lag (bei einer Tasche: das Lager).
 var source_grid: GridLayouts.GridName
+## Der Container, in dem das Item lag (`ContainerIds`: "active", "storage" oder die Tasche).
+var source_container_id: String
 ## Drehung in Vierteldrehungen im Uhrzeigersinn, 0 bis 3.
 var rotation_quarter_turns: int
 ## Ist das Item gespiegelt (links und rechts vertauscht, vor dem Drehen)?
@@ -29,7 +31,8 @@ static func create(
 	item: String,
 	from_grid: GridLayouts.GridName,
 	quarter_turns: int,
-	mirrored: bool = false
+	mirrored: bool = false,
+	container_id: String = ""
 ) -> GridDragData:
 	assert(
 		quarter_turns >= 0 and quarter_turns <= 3, "Drehung muss 0 bis 3 sein: %d" % quarter_turns
@@ -38,6 +41,9 @@ static func create(
 	drag_data.instance_id = instance
 	drag_data.item_id = item
 	drag_data.source_grid = from_grid
+	drag_data.source_container_id = (
+		ContainerIds.of_grid(from_grid) if container_id.is_empty() else container_id
+	)
 	drag_data.rotation_quarter_turns = quarter_turns
 	drag_data.is_mirrored = mirrored
 	return drag_data

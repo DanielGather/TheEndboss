@@ -22,12 +22,10 @@ func test_the_state_is_still_there_after_closing_and_restarting() -> void:
 
 	var second_main := start_game()
 
-	var inventory := GameState.save_data.inventory
-	assert_eq(inventory["ingot_copper"], 1)
-	assert_eq(inventory["raw_ore_copper"], 0)
+	var holdings := GameState.save_data.holdings
+	assert_eq(holdings.count_of("ingot_copper"), 1)
+	assert_eq(holdings.count_of("raw_ore_copper"), 0)
 	assert_eq(GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING).xp, 10)
-	var loot_panel := second_main.find_child("LootPanel", true, false)
-	assert_eq((loot_panel.get_node("%CountLabel") as Label).text, "1 / 16 Slots belegt")
 	var smelting_panel := second_main.find_child("SmeltingPanel", true, false)
 	var badge := smelting_panel.get_node("%SkillBadge")
 	assert_eq((badge.get_node("%XpDetailLabel") as Label).text, "10 / 50 XP")

@@ -11,6 +11,9 @@ const _SECTION: String = "general"
 const _LAST_SEEN_VERSION_KEY: String = "last_seen_version"
 ## Die Lautstärken stehen in einer eigenen Sektion (Schlüssel wie `AudioSettings.to_dict`).
 const _AUDIO_SECTION: String = "audio"
+## Die Öffnen-Art der Inventar-Fenster steht in der Sektion "inventory".
+const _INVENTORY_SECTION: String = "inventory"
+const _WINDOW_OPEN_MODE_KEY: String = "window_open_mode"
 
 var _settings_path: String
 
@@ -53,6 +56,21 @@ func save_audio_settings(settings: AudioSettings) -> Outcome:
 	var settings_to_store := settings.to_dict()
 	for key: String in settings_to_store:
 		config_file.set_value(_AUDIO_SECTION, key, settings_to_store[key])
+	return _write(config_file)
+
+
+func load_window_open_mode(fallback: WindowOpenMode.Mode) -> WindowOpenMode.Mode:
+	var config_file := ConfigFile.new()
+	if config_file.load(_settings_path) != OK:
+		return fallback
+	var stored_key := str(config_file.get_value(_INVENTORY_SECTION, _WINDOW_OPEN_MODE_KEY, ""))
+	return WindowOpenMode.from_key(stored_key, fallback)
+
+
+func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome:
+	var config_file := ConfigFile.new()
+	config_file.load(_settings_path)
+	config_file.set_value(_INVENTORY_SECTION, _WINDOW_OPEN_MODE_KEY, WindowOpenMode.to_key(mode))
 	return _write(config_file)
 
 

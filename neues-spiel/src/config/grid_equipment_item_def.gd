@@ -34,6 +34,10 @@ enum EquipmentSlot {
 @export var frame: FrameDef
 
 
+func get_shape() -> ItemShape:
+	return shape
+
+
 func validate() -> Array[String]:
 	var problems := super.validate()
 	if equipment_slot == EquipmentSlot.UNSET:

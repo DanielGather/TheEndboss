@@ -21,7 +21,11 @@ func _state(
 	storage_grid: Array[GridItemEntry] = [],
 	stats: AccountStats = AccountStats.create_empty()
 ) -> CraftingState:
-	return CraftingState.create(skills, inventory, storage_grid, stats)
+	return CraftingState.create(
+		skills,
+		SaveFixture.holdings_with(inventory, _game_content, ItemHoldings.create([], storage_grid)),
+		stats
+	)
 
 
 func _base_state() -> CraftingState:
@@ -36,12 +40,15 @@ func _craft(state: CraftingState) -> CraftResult:
 	)
 
 
-## Das Lager bis zum Rand mit Ringen (eine Zelle) gefüllt: Es passt kein Rahmen mehr hinein.
+## Das Lager bis zum Rand mit Ringen (eine Zelle) gefüllt, bis auf das erste Feld (dort legt sich
+## der Stapel Barren ab): Es passt kein Rahmen mehr hinein, solange noch ein Barren dort liegt.
 func _full_storage_grid() -> Array[GridItemEntry]:
 	var storage_size := _game_content.inventory_grid_config.storage_grid_size
 	var full_storage: Array[GridItemEntry] = []
 	for row in storage_size.y:
 		for column in storage_size.x:
+			if row == 0 and column == 0:
+				continue  # das erste Feld bleibt frei: Dort liegt der Stapel Barren
 			full_storage.append(
 				GridItemEntry.create("full-%d-%d" % [column, row], "warlock_ring", column, row, 0)
 			)
@@ -107,7 +114,7 @@ func test_it_rejects_19_ingots() -> void:
 
 func test_it_rejects_a_full_storage_so_no_material_is_lost() -> void:
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
-		_state({"ingot_copper": 20}, SkillSet.create_initial(), _full_storage_grid()),
+		_state({"ingot_copper": 21}, SkillSet.create_initial(), _full_storage_grid()),
 		RECIPE_ID,
 		_game_content
 	)
@@ -133,14 +140,16 @@ func test_the_checks_come_in_the_order_level_material_storage() -> void:
 func test_it_consumes_20_ingots_and_keeps_unrelated_inventory() -> void:
 	var state := _craft(_state({"ingot_copper": 25, "raw_ore_copper": 4})).state
 
-	assert_eq(state.inventory, {"ingot_copper": 5, "raw_ore_copper": 4})
+	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 5, "raw_ore_copper": 4})
 
 
 func test_it_puts_the_frame_into_the_storage_grid() -> void:
 	var state := _craft(_base_state()).state
 
-	assert_eq(GridFixture.describe(state.storage_grid), ["crafted-0:copper_wedge_frame@0,0/0"])
-	assert_false(state.inventory.has("copper_wedge_frame"))
+	assert_eq(
+		GridFixture.describe(state.holdings.storage_grid), ["crafted-0:copper_wedge_frame@0,0/0"]
+	)
+	assert_eq(state.holdings.count_of("copper_wedge_frame"), 1)
 	assert_eq(state.account_stats.equipment_crafted_count, 1)
 
 
@@ -176,7 +185,7 @@ func test_it_continues_numbering_with_the_shared_crafted_counter() -> void:
 
 	var state := _craft(_state({"ingot_copper": 20}, SkillSet.create_initial(), [], stats)).state
 
-	assert_eq(state.storage_grid[0].instance_id, "crafted-5")
+	assert_eq(state.holdings.storage_grid[0].instance_id, "crafted-5")
 	assert_eq(state.account_stats.equipment_crafted_count, 6)
 
 
@@ -185,11 +194,11 @@ func test_two_frames_get_two_instance_ids_and_do_not_overlap() -> void:
 	var after_second := _craft(after_first).state
 
 	var instance_ids: Array[String] = []
-	for grid_entry in after_second.storage_grid:
+	for grid_entry in after_second.holdings.storage_grid:
 		instance_ids.append(grid_entry.instance_id)
 	assert_eq(instance_ids, ["crafted-0", "crafted-1"] as Array[String])
 	var layout_check := InventoryGrid.validate_grid_layout(
-		after_second.storage_grid,
+		after_second.holdings.storage_grid,
 		_game_content.inventory_grid_config.storage_grid_size,
 		_game_content.get_equipment_shapes_by_item_id()
 	)
@@ -201,8 +210,8 @@ func test_it_does_not_mutate_the_state_it_was_given() -> void:
 
 	_craft(state)
 
-	assert_eq(state.inventory, {"ingot_copper": 20})
-	assert_eq(state.storage_grid.size(), 0)
+	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 20})
+	assert_eq(state.holdings.storage_grid.size(), 1, "nur der Stapel Barren")
 	assert_eq(state.skills.jewelcrafting.xp, 0)
 
 

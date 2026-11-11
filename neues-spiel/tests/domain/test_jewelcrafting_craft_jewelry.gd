@@ -17,15 +17,22 @@ func _state(
 	skills: SkillSet = SkillSet.create_initial(),
 	storage_grid: Array[GridItemEntry] = []
 ) -> CraftingState:
-	return CraftingState.create(skills, inventory, storage_grid, AccountStats.create_empty())
+	return CraftingState.create(
+		skills,
+		SaveFixture.holdings_with(inventory, _game_content, ItemHoldings.create([], storage_grid)),
+		AccountStats.create_empty()
+	)
 
 
-## Das Lager bis zum Rand mit Ringen (eine Zelle) gefüllt: Es passt nichts mehr hinein.
+## Das Lager bis zum Rand mit Ringen (eine Zelle) gefüllt, bis auf das erste Feld (dort legt sich
+## der Stapel Barren ab): Es passt nichts mehr hinein, solange noch ein Barren dort liegt.
 func _full_storage_grid() -> Array[GridItemEntry]:
 	var storage_size := _game_content.inventory_grid_config.storage_grid_size
 	var full_storage: Array[GridItemEntry] = []
 	for row in storage_size.y:
 		for column in storage_size.x:
+			if row == 0 and column == 0:
+				continue  # das erste Feld bleibt frei: Dort liegt der Stapel Barren
 			full_storage.append(
 				GridItemEntry.create("full-%d-%d" % [column, row], "warlock_ring", column, row, 0)
 			)
@@ -56,8 +63,10 @@ func test_the_copper_ring_is_craftable_at_level_1_for_2_ingots_and_10_xp() -> vo
 		state, outcome as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
-	assert_eq(result.state.inventory["ingot_copper"], 0)
-	assert_eq(GridFixture.describe(result.state.storage_grid), ["crafted-0:copper_ring@0,0/0"])
+	assert_eq(result.state.holdings.count_of("ingot_copper"), 0)
+	assert_eq(
+		GridFixture.describe(result.state.holdings.storage_grid), ["crafted-0:copper_ring@0,0/0"]
+	)
 	assert_eq(result.state.skills.jewelcrafting.xp, 10)
 	assert_eq(result.state.account_stats.equipment_crafted_count, 1)
 
@@ -79,9 +88,12 @@ func test_the_copper_necklace_costs_3_ingots_gives_15_xp_and_takes_two_cells() -
 		state, outcome as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 
-	assert_eq(result.state.inventory["ingot_copper"], 0)
+	assert_eq(result.state.holdings.count_of("ingot_copper"), 0)
 	assert_eq(result.state.skills.jewelcrafting.xp, 15)
-	assert_eq(GridFixture.describe(result.state.storage_grid), ["crafted-0:copper_necklace@0,0/0"])
+	assert_eq(
+		GridFixture.describe(result.state.holdings.storage_grid),
+		["crafted-0:copper_necklace@0,0/0"]
+	)
 	var shapes := _game_content.get_equipment_shapes_by_item_id()
 	assert_eq(shapes["copper_necklace"].rows, PackedStringArray(["X", "X"]))
 
@@ -100,12 +112,12 @@ func test_the_signet_ring_needs_level_8_and_4_ingots_and_gives_20_xp() -> void:
 		state, enough as JewelcraftingCraftPlan, _game_content, RandomNumberGenerator.new()
 	)
 	assert_eq(result.state.skills.jewelcrafting.xp, 20)
-	assert_eq(result.state.inventory["ingot_copper"], 0)
+	assert_eq(result.state.holdings.count_of("ingot_copper"), 0)
 
 
 func test_jewelry_with_a_full_storage_fails_without_using_material() -> void:
 	var outcome := _plan(
-		"craft_copper_ring", _state({"ingot_copper": 2}, _skills_at_level(1), _full_storage_grid())
+		"craft_copper_ring", _state({"ingot_copper": 3}, _skills_at_level(1), _full_storage_grid())
 	)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_STORAGE_FULL)

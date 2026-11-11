@@ -58,7 +58,10 @@ func test_dungeon_loot_is_booked_into_the_inventory() -> void:
 	var outcome := game_state.collect_dungeon_loot({"raw_ore_copper": 3, "ingot_copper": 1})
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(game_state.save_data.inventory, {"ingot_copper": 3, "raw_ore_copper": 3})
+	assert_eq(
+		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
+		{"ingot_copper": 3, "raw_ore_copper": 3}
+	)
 
 
 func test_dungeon_loot_announces_the_inventory_and_saves_at_the_end_of_the_run() -> void:
@@ -67,7 +70,7 @@ func test_dungeon_loot_announces_the_inventory_and_saves_at_the_end_of_the_run()
 	game_state.collect_dungeon_loot({"raw_ore_copper": 3})
 
 	assert_signal_emit_count(game_state, "inventory_changed", 1)
-	assert_signal_not_emitted(game_state, "grid_changed")
+	assert_signal_emit_count(game_state, "grid_changed", 1)
 	assert_saved_once()
 
 
@@ -97,7 +100,10 @@ func test_an_unknown_item_in_the_loot_is_logged_and_skipped() -> void:
 
 	game_state.collect_dungeon_loot({"does_not_exist": 4, "raw_ore_copper": 1})
 
-	assert_eq(game_state.save_data.inventory, {"raw_ore_copper": 1})
+	assert_eq(
+		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
+		{"raw_ore_copper": 1}
+	)
 	assert_push_error('"does_not_exist"')
 
 
@@ -106,7 +112,9 @@ func test_an_unknown_item_in_the_loot_is_logged_and_skipped() -> void:
 
 func test_resetting_the_progress_begins_a_new_character() -> void:
 	var progressed := (
-		SaveFixture.rich_save().with_inventory({"ingot_copper": 40}).with_boss_loot_claim_count(3)
+		SaveFixture
+		. with_only_materials(SaveFixture.rich_save(), {"ingot_copper": 40}, game_content)
+		. with_boss_loot_claim_count(3)
 	)
 	start_with(progressed)
 
@@ -141,6 +149,47 @@ func test_the_state_after_a_reset_is_what_the_next_load_would_give() -> void:
 	assert_eq(repository.saved_documents[0], SaveData.create_new(game_content).to_dict())
 
 
+# Neustart mit Aufzeichnungen
+
+
+func test_a_restart_begins_a_new_character_but_keeps_account_stats_and_boss_records() -> void:
+	var progressed := SaveFixture.with_only_materials(
+		SaveFixture.rich_save(), {"ingot_copper": 40}, game_content
+	)
+	start_with(progressed)
+
+	var outcome := game_state.restart_keeping_records()
+
+	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
+	var expected := (
+		SaveData
+		. create_new(game_content)
+		. with_account_stats(progressed.account_stats)
+		. with_boss_records(progressed.boss_records)
+	)
+	assert_eq(game_state.save_data.to_dict(), expected.to_dict())
+	assert_gt(game_state.save_data.account_stats.total_damage_dealt, 0.0)
+	assert_gt(game_state.save_data.boss_records.size(), 0)
+
+
+func test_a_restart_announces_everything_and_saves_once() -> void:
+	start_with(SaveFixture.rich_save())
+
+	game_state.restart_keeping_records()
+
+	assert_signal_emitted(game_state, "inventory_changed")
+	assert_signal_emitted(game_state, "grid_changed")
+	assert_signal_emitted(game_state, "account_stats_changed")
+	assert_saved_once()
+
+
+func test_a_restart_without_a_game_fails() -> void:
+	var outcome := game_state.restart_keeping_records()
+
+	assert_false(outcome.is_ok)
+	assert_eq(outcome.code, ErrorCodes.GAME_STATE_NOT_LOADED)
+
+
 # Gescheitertes Speichern
 
 
@@ -153,7 +202,7 @@ func test_a_failed_save_is_logged_with_the_code_and_the_game_stays_playable() ->
 
 	assert_true(first.is_ok, "die Aktion selbst gelingt")
 	assert_true(second.is_ok)
-	assert_eq(game_state.save_data.inventory["ingot_copper"], 2)
+	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), 2)
 	assert_push_error("SAVE_WRITE_FAILED")
 	assert_push_error("SAVE_WRITE_FAILED")
 
@@ -185,4 +234,8 @@ func test_after_a_failed_save_the_next_successful_one_writes_the_newest_state() 
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_saved_once()
-	assert_eq(repository.saved_documents[0]["inventory"]["ingot_copper"], 2)
+	var saved_ingots := 0
+	for storage_entry: Dictionary in repository.saved_documents[0]["storage_grid"]:
+		if storage_entry["item_id"] == "ingot_copper":
+			saved_ingots += storage_entry["count"]
+	assert_eq(saved_ingots, 2, "beide Herstellungen stehen im gespeicherten Lager")

@@ -73,17 +73,16 @@ func test_the_grids_are_the_active_grid_and_the_storage() -> void:
 	)
 
 
-func test_the_panels_have_the_titles_of_the_reference_project() -> void:
+func test_the_fixed_windows_have_title_and_grey_addition() -> void:
 	_start_with_standard_save()
 	var grids := _build_grids()
 
-	assert_eq(
-		(grids.get_node("%ActivePanel") as TitledPanel).title, "Aktives Raster (Werte zählen)"
-	)
-	assert_eq(
-		(grids.get_node("%StoragePanel") as TitledPanel).title,
-		"Lager (Reserve, Werte zählen nicht)"
-	)
+	var active_window := grids.get_node("%ActivePanel") as InventoryWindow
+	var storage_window := grids.get_node("%StoragePanel") as InventoryWindow
+	assert_eq(active_window.get_title(), "Aktives Raster")
+	assert_eq(active_window.get_location_text(), "· zählt für Werte")
+	assert_eq(storage_window.get_title(), "Lager")
+	assert_eq(storage_window.get_location_text(), "· 12×12")
 
 
 func test_the_hint_names_the_key_from_the_input_map() -> void:

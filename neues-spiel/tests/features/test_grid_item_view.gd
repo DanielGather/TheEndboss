@@ -70,20 +70,58 @@ func test_the_view_keeps_the_ids_of_the_entry() -> void:
 	assert_eq(view.grid_name, GridLayouts.GridName.ACTIVE)
 
 
-func test_the_border_lies_inside_the_cell() -> void:
-	# index.css: border 1px solid mit border-box: Der Strich liegt innerhalb der Zelle. Ein Strich der
-	# Breite 1 ist um 0,5 nach innen verschoben, damit er genau eine Pixelreihe füllt.
-	var cell_rect := Rect2(88.0, 44.0, 44.0, 44.0)
-
-	var border_rect := GridItemView.get_border_rect(cell_rect, 1)
-
-	assert_eq(border_rect, Rect2(88.5, 44.5, 43.0, 43.0))
+# PRD Inventar-Look 2.1: Das Item ist EIN Block. Rand und Rundung gibt es nur an den Außenkanten
+# der Form, innen gehen die Zellen nahtlos ineinander über. Erwartete Werte von Hand: iron_hat
+# (2 x 2): die Zelle (0,0) hat Außenkanten links und oben, (1,1) rechts und unten.
+# copper_boots (L-Form (0,0), (0,1), (1,1)): die Zelle (0,1) hat links und unten Außenkanten und
+# keine rechts (dort liegt (1,1)).
 
 
-func test_a_wider_border_moves_further_inside() -> void:
-	var border_rect := GridItemView.get_border_rect(Rect2(0.0, 0.0, 44.0, 44.0), 3)
+func test_the_outer_sides_of_a_block_are_only_its_outline() -> void:
+	var view := build_view("iron_hat")
 
-	assert_eq(border_rect, Rect2(1.5, 1.5, 41.0, 41.0))
+	assert_eq(view._get_outer_sides(Vector2i(0, 0)), Vector4i(1, 1, 0, 0))
+	assert_eq(view._get_outer_sides(Vector2i(1, 0)), Vector4i(0, 1, 1, 0))
+	assert_eq(view._get_outer_sides(Vector2i(0, 1)), Vector4i(1, 0, 0, 1))
+	assert_eq(view._get_outer_sides(Vector2i(1, 1)), Vector4i(0, 0, 1, 1))
+
+
+func test_an_l_shape_has_no_outer_side_where_its_cells_touch() -> void:
+	var view := build_view("copper_boots")
+
+	assert_eq(view._get_outer_sides(Vector2i(0, 0)), Vector4i(1, 1, 1, 0))
+	assert_eq(view._get_outer_sides(Vector2i(0, 1)), Vector4i(1, 0, 0, 1))
+
+
+func test_the_style_rounds_only_outer_corners_and_borders_only_outer_sides() -> void:
+	var view := build_view("iron_hat")
+	var top_left := view._get_style(Vector4i(1, 1, 0, 0), false)
+	var inner := view._get_style(Vector4i(0, 0, 0, 0), false)
+
+	assert_eq(top_left.corner_radius_top_left, config.item_corner_radius_px)
+	assert_eq(top_left.corner_radius_top_right, 0)
+	assert_eq(top_left.border_width_left, config.tile_border_width_px)
+	assert_eq(top_left.border_width_right, 0)
+	assert_eq(inner.corner_radius_top_left, 0)
+	assert_eq(inner.border_width_top, 0)
+
+
+func test_the_styles_are_built_once_and_reused() -> void:
+	var view := build_view("iron_hat")
+
+	assert_same(
+		view._get_style(Vector4i(1, 1, 0, 0), false), view._get_style(Vector4i(1, 1, 0, 0), false)
+	)
+
+
+func test_the_gap_is_on_outer_sides_and_inner_sides_overlap() -> void:
+	var view := build_view("iron_hat")
+	var gap := float(config.item_gap_px)
+	var overlap := float(config.item_seam_overlap_px)
+
+	var rect := view._get_cell_rect(Vector2i(0, 0), CELL, Vector4i(1, 1, 0, 0))
+
+	assert_eq(rect, Rect2(gap, gap, CELL - gap + overlap, CELL - gap + overlap))
 
 
 func test_an_item_without_upgrade_has_no_badge() -> void:

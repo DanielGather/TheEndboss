@@ -25,3 +25,10 @@ extends RefCounted
 
 ## Merkt die Lautstärken. Fehlschlag: SETTINGS_WRITE_FAILED.
 @abstract func save_audio_settings(settings: AudioSettings) -> Outcome
+
+## Wie sich Fenster von Taschen und Stationen öffnen (PRD Inventar 3.4). Fehlt der Wert oder ist er
+## unlesbar, gilt `fallback`.
+@abstract func load_window_open_mode(fallback: WindowOpenMode.Mode) -> WindowOpenMode.Mode
+
+## Merkt die Öffnen-Art. Fehlschlag: SETTINGS_WRITE_FAILED.
+@abstract func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome

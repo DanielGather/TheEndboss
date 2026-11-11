@@ -7,3 +7,6 @@ script = ExtResource("1_w1hny")
 id = "ingot_iron"
 display_name = "Eisenbarren"
 icon_ref = "ingot-iron"
+stack_max = 20
+short_name = "Barr."
+color = Color(0.6, 0.6, 0.64, 1)

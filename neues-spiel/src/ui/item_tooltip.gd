@@ -14,16 +14,19 @@ extends VBoxContainer
 ## Farbe der Stufenmarke, Größe des Symbols und der Text ohne Werte.
 @export var ui_config: InventoryGridUiConfig
 
-var _item: GridEquipmentItemDef = null
+var _item: ItemDef = null
 var _item_stats: StatBlock = null
 var _upgrade_level: int = 0
 var _extra_lines: Array[String] = []
 var _quality_look: QualityLook = null
 var _extra_labels: Array[Label] = []
+var _show_details: bool = false
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
 @onready var _upgrade_label: Label = %UpgradeLabel
+@onready var _category_label: Label = %CategoryLabel
+@onready var _description_label: Label = %DescriptionLabel
 @onready var _stat_list: ItemStatList = %StatList
 @onready var _no_stats_label: Label = %NoStatsLabel
 
@@ -41,14 +44,18 @@ func _ready() -> void:
 ## `extra_lines` sind weitere Zeilen unter den Werten (Rahmen: Boni und Füllstand, Item im Rahmen:
 ## der Rahmenbonus), siehe `FrameTooltipLines`. `quality_look` (null = Normal) setzt Name und Farbe
 ## mit der Stufe und stellt die Qualitäts-Zeilen (bei einem Kunstwerk mit Effekt) vor die anderen.
+## `show_details` (Feature-Flag `inventory_labels`) fügt die Zeile "Kategorie · Größe" unter dem
+## Namen und die Beschreibung des Items unter den Werten hinzu.
 func show_item(
-	item: GridEquipmentItemDef,
+	item: ItemDef,
 	item_stats: StatBlock,
 	upgrade_level: int,
 	extra_lines: Array[String] = [],
-	quality_look: QualityLook = null
+	quality_look: QualityLook = null,
+	show_details: bool = false
 ) -> void:
 	_item = item
+	_show_details = show_details
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
 	_extra_lines = extra_lines
@@ -71,7 +78,21 @@ func _refresh() -> void:
 	_no_stats_label.visible = not has_stats
 	if has_stats:
 		_stat_list.show_stats(_item_stats)
+	_show_details_lines()
 	_show_extra_lines()
+
+
+## Kategorie und Größe unter dem Namen, die Beschreibung unter den Werten.
+func _show_details_lines() -> void:
+	_category_label.visible = _show_details
+	_description_label.visible = _show_details and not _item.description.is_empty()
+	if not _show_details:
+		return
+	var bounds := GridGeometry.get_shape_bounds(_item.get_shape().get_cells())
+	_category_label.text = ui_config.tooltip_category_format.format(
+		{"category": ui_config.get_category_text(_item), "size": "%d×%d" % [bounds.x, bounds.y]}
+	)
+	_description_label.text = _item.description
 
 
 ## Der Name des Items, mit Stufe und in der Farbe der Stufe, wenn das Item eine Qualität hat.
@@ -96,6 +117,6 @@ func _show_extra_lines() -> void:
 	for line in all_lines:
 		var extra_label := Label.new()
 		extra_label.text = line
-		extra_label.theme_type_variation = &"DimLabel"
+		extra_label.theme_type_variation = &"InventoryDimLabel"
 		add_child(extra_label)
 		_extra_labels.append(extra_label)

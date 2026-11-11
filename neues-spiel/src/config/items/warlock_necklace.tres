@@ -22,3 +22,5 @@ stats = SubResource("Resource_32ucd")
 id = "warlock_necklace"
 display_name = "Warlock-Halskette"
 icon_ref = "equip-neck"
+short_name = "Kette"
+color = Color(0.36, 0.22, 0.5, 1)

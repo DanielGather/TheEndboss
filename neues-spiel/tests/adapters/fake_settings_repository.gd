@@ -15,6 +15,10 @@ var audio_settings: AudioSettings = null
 var save_audio_outcome: Outcome = null
 ## Wie oft `save_audio_settings` aufgerufen wurde.
 var audio_save_count: int = 0
+## Was `load_window_open_mode` liefert.
+var window_open_mode: WindowOpenMode.Mode = WindowOpenMode.Mode.FLOATING
+## Was `save_window_open_mode` liefert. null = Erfolg.
+var save_window_open_mode_outcome: Outcome = null
 
 
 func load_last_seen_version() -> String:
@@ -38,4 +42,15 @@ func save_audio_settings(settings: AudioSettings) -> Outcome:
 	if save_audio_outcome != null:
 		return save_audio_outcome
 	audio_settings = settings
+	return Outcome.success()
+
+
+func load_window_open_mode(_fallback: WindowOpenMode.Mode) -> WindowOpenMode.Mode:
+	return window_open_mode
+
+
+func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome:
+	if save_window_open_mode_outcome != null:
+		return save_window_open_mode_outcome
+	window_open_mode = mode
 	return Outcome.success()

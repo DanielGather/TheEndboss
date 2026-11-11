@@ -23,3 +23,4 @@ stats = SubResource("Resource_hg4k0")
 id = "warlock_trousers"
 display_name = "Warlock-Hose"
 icon_ref = "equip-legs"
+color = Color(0.36, 0.22, 0.5, 1)

@@ -114,7 +114,9 @@ func test_an_upgrade_through_the_panel_is_still_there_after_a_restart() -> void:
 	first_main.free()
 	var second_main := start_game()
 	assert_eq(GameState.save_data.item_upgrades, {HAT: 1})
-	assert_eq(GameState.save_data.inventory["ingot_copper"], 5, "10 - 3 (Hut) - 2 (Stufe 1)")
+	assert_eq(
+		GameState.save_data.holdings.count_of("ingot_copper"), 5, "10 - 3 (Hut) - 2 (Stufe 1)"
+	)
 	find_button(second_main, "Charakter").pressed.emit()
 	assert_eq(_first_stat_value(second_main), "105.25")
 	var badge := (

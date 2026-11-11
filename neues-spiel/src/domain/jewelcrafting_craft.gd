@@ -33,22 +33,21 @@ static func plan_jewelcrafting_craft(
 			"Benötigt Juwelier-Level %d" % recipe.required_level
 		)
 
-	if not Eligibility.has_enough_inputs(recipe.inputs, state.inventory):
+	if not Eligibility.has_enough_inputs(recipe.inputs, state.holdings.get_quantities()):
 		return Outcome.failure(ErrorCodes.JEWELCRAFTING_MISSING_MATERIALS, "Nicht genug Material")
 
-	var addition := InventoryGrid.add_item_with_full_failure(
-		state.storage_grid,
-		game_content.inventory_grid_config.storage_grid_size,
-		game_content.get_equipment_shapes_by_item_id(),
+	var holdings_without_inputs := state.holdings.with_inputs_taken(recipe.inputs, game_content)
+	var addition := holdings_without_inputs.add_equipment_to_storage(
 		recipe.output_item_id,
 		_next_crafted_instance_id(state),
 		ErrorCodes.JEWELCRAFTING_STORAGE_FULL,
-		"Das Lager ist voll"
+		"Das Lager ist voll",
+		game_content
 	)
 	if not addition.is_ok:
 		return addition
 
-	return JewelcraftingCraftPlan.create(recipe, (addition as GridAddition).entries)
+	return JewelcraftingCraftPlan.create(recipe, (addition as HoldingsAddition).holdings)
 
 
 ## Führt einen gültigen Plan aus: zieht das Material ab, legt den Rahmen ins Lager, schreibt die XP
@@ -62,10 +61,6 @@ static func apply_jewelcrafting_craft(
 	forced_roll: QualityRollResult = null
 ) -> CraftResult:
 	var recipe := plan.recipe
-
-	var inventory: Dictionary[String, int] = state.inventory.duplicate()
-	for recipe_input in recipe.inputs:
-		inventory[recipe_input.item_id] -= recipe_input.quantity
 
 	var jewelcrafting_progress := state.skills.jewelcrafting
 	var xp_application := game_content.get_level_curve(Skills.SkillType.JEWELCRAFTING).apply_xp(
@@ -98,8 +93,7 @@ static func apply_jewelcrafting_craft(
 	var quality_roll := _roll_quality(state, recipe, game_content, rng, forced_roll)
 	var crafted_state := CraftingState.create(
 		skills,
-		inventory,
-		plan.storage_grid_with_item,
+		plan.holdings_after,
 		AccountStats.add_crafted_equipment(state.account_stats),
 		_with_rolled_quality(state.item_qualities, instance_id, quality_roll),
 		_with_rolled_effect(state.item_artwork_effects, instance_id, quality_roll),

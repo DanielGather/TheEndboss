@@ -18,22 +18,29 @@ extends VBoxContainer
 
 ## Titel der Raster, Hinweis und Meldung.
 @export var ui_config: InventoryGridUiConfig
+## Der Inhalt des Fensters einer Tasche (`BagWindowContent`).
+@export var bag_window_content_scene: PackedScene
 
 ## Die per Rechtsklick gewählte Instanz (Zustand der Oberfläche; leer = nichts gewählt).
 var _selected_instance_id: String = ""
 
-@onready var _active_panel: TitledPanel = %ActivePanel
-@onready var _storage_panel: TitledPanel = %StoragePanel
+@onready var _active_panel: InventoryWindow = %ActivePanel
+@onready var _storage_panel: InventoryWindow = %StoragePanel
+@onready var _active_caption: Label = %ActiveCaption
+@onready var _storage_caption: Label = %StorageCaption
 @onready var _active_board: ItemGridBoard = %ActiveBoard
 @onready var _storage_board: ItemGridBoard = %StorageBoard
+@onready var _active_occupancy_label: Label = %ActiveOccupancyLabel
+@onready var _storage_occupancy_label: Label = %StorageOccupancyLabel
 @onready var _upgrade_panel: UpgradePanel = %UpgradePanel
+@onready var _window_manager: InventoryWindowManager = %WindowManager
+@onready var _open_mode_button: Button = %OpenModeButton
 @onready var _hint_label: Label = %HintLabel
 @onready var _error_label: Label = %ErrorLabel
 
 
 func _ready() -> void:
-	_active_panel.title = ui_config.active_grid_title
-	_storage_panel.title = ui_config.storage_grid_title
+	_setup_fixed_windows()
 	_hint_label.text = ui_config.hint_format % InputActionText.get_key_text(&"rotate_item")
 	if GameState.game_content != null and GameState.game_content.inventory_grid_config.allow_mirror:
 		_hint_label.text += (
@@ -41,29 +48,151 @@ func _ready() -> void:
 		)
 	_error_label.visible = false
 	for board: ItemGridBoard in [_active_board, _storage_board]:
-		board.item_selected.connect(_on_item_selected)
-		board.move_rejected.connect(_on_move_rejected)
+		_connect_board(board)
+	_window_manager.windows_changed.connect(_update_open_bag_marks)
+	GameState.dungeon_loot_lost.connect(_on_dungeon_loot_lost)
 	GameState.grid_changed.connect(_on_grid_changed)
+	GameState.load_state_changed.connect(_on_load_state_changed)
+	_update_occupancy()
+	_open_mode_button.pressed.connect(_on_open_mode_pressed)
+	_window_manager.mode_changed.connect(_update_open_mode_button.unbind(1))
+	_update_open_mode_button()
+
+
+## Aktives Raster und Lager sind feste Fenster (PRD Inventar 3.4): Kopfzeile mit Titel und grauem
+## Zusatz, graue Zeile über dem Raster, kein ✕ und nicht verschiebbar.
+func _setup_fixed_windows() -> void:
+	if GameState.game_content == null:
+		return
+	var storage_size := GameState.game_content.inventory_grid_config.storage_grid_size
+	_active_panel.set_header(ui_config.active_grid_title, ui_config.active_grid_subtitle)
+	_storage_panel.set_header(
+		ui_config.storage_grid_title,
+		ui_config.storage_grid_subtitle_format % [storage_size.x, storage_size.y]
+	)
+	_active_caption.text = ui_config.active_grid_caption
+	_storage_caption.text = ui_config.storage_grid_caption
+	for fixed_window: InventoryWindow in [_active_panel, _storage_panel]:
+		fixed_window.is_closable = false
+		fixed_window.is_draggable = false
 
 
 ## Wählt das Item mit dieser Instanz-ID in beiden Rastern und im Verbessern-Fenster (leer = nichts).
 func _select(instance_id: String) -> void:
 	_selected_instance_id = instance_id
-	_active_board.set_selected_instance_id(instance_id)
-	_storage_board.set_selected_instance_id(instance_id)
+	for board in _get_all_boards():
+		board.set_selected_instance_id(instance_id)
 	_upgrade_panel.show_selection(instance_id)
 
 
+## Liegt die Instanz in irgendeinem Container (Raster oder Tasche)?
 func _is_in_a_grid(instance_id: String) -> bool:
-	if not GameState.has_game():
-		return false
-	for grid: Array[GridItemEntry] in [
-		GameState.save_data.active_grid, GameState.save_data.storage_grid
-	]:
-		for grid_entry in grid:
-			if grid_entry.instance_id == instance_id:
-				return true
-	return false
+	return GameState.has_game() and GameState.save_data.holdings.has_instance(instance_id)
+
+
+## Verbindet die Signale eines Rasters (auch die der Taschen-Fenster).
+func _connect_board(board: ItemGridBoard) -> void:
+	board.item_selected.connect(_on_item_selected)
+	board.move_rejected.connect(_on_move_rejected)
+	board.bag_open_requested.connect(_on_bag_open_requested)
+	board.quick_move_requested.connect(_on_quick_move_requested)
+	board.toast_requested.connect(_window_manager.show_toast)
+
+
+## Aktives Raster, Lager und die Raster aller offenen Taschen-Fenster.
+func _get_all_boards() -> Array[ItemGridBoard]:
+	var boards: Array[ItemGridBoard] = [_active_board, _storage_board]
+	for window in _window_manager.get_open_windows():
+		var content := _get_bag_content(window)
+		if content != null:
+			boards.append(content.get_board())
+	return boards
+
+
+func _get_bag_content(window: InventoryWindow) -> BagWindowContent:
+	for content_child in window.get_content().get_children():
+		if content_child is BagWindowContent:
+			return content_child as BagWindowContent
+	return null
+
+
+## Die Taschen mit offenem Fenster, das oberste Fenster zuerst.
+func _get_open_bag_ids() -> Array[String]:
+	var bag_ids: Array[String] = []
+	for window_key in _window_manager.get_open_window_keys_top_first():
+		bag_ids.append(String(window_key))
+	return bag_ids
+
+
+## Das Item jeder Tasche mit offenem Fenster bekommt den grünen Innenrand.
+func _update_open_bag_marks() -> void:
+	var open_bag_ids := _get_open_bag_ids()
+	for board in _get_all_boards():
+		board.set_open_bag_ids(open_bag_ids)
+
+
+## Öffnet das Fenster der Tasche (Doppelklick oder Rechtsklick); ein offenes Fenster kommt nach
+## vorne und blinkt.
+func _on_bag_open_requested(bag_instance_id: String) -> void:
+	var bag_entry := GameState.save_data.holdings.find_entry(bag_instance_id)
+	if bag_entry == null or bag_window_content_scene == null:
+		return
+	var window_key := StringName(bag_instance_id)
+	if _window_manager.is_window_open(window_key):
+		_window_manager.open_window(window_key, "", "", null, get_global_mouse_position())
+		return
+	var content := bag_window_content_scene.instantiate() as BagWindowContent
+	content.setup(bag_instance_id)
+	_connect_board(content.get_board())
+	content.bag_gone.connect(_on_bag_gone)
+	_window_manager.open_window(
+		window_key,
+		GameState.game_content.get_item(bag_entry.item_id).display_name,
+		ui_config.storage_grid_title,
+		content,
+		get_global_mouse_position()
+	)
+
+
+func _on_bag_gone(bag_instance_id: String) -> void:
+	_window_manager.close_window(StringName(bag_instance_id))
+
+
+## Shift + Klick (PRD Inventar 4.4): das Item geht ins oberste offene Fenster, das es annimmt, sonst
+## ins aktive Raster; ein Item außerhalb des Lagers geht ins Lager.
+func _on_quick_move_requested(instance_id: String) -> void:
+	var outcome := GameState.quick_move_item(instance_id, _get_open_bag_ids())
+	if not outcome.is_ok:
+		AudioService.play(SoundEvent.Id.UI_DENY)
+		_window_manager.show_toast(outcome.message)
+		return
+	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
+	var plan := outcome as TransferPlan
+	if plan.leftover_count > 0:
+		_window_manager.show_toast(ui_config.toast_partial_text)
+		return
+	_window_manager.show_toast(
+		ui_config.toast_moved_into_format % _get_container_title(plan.target_container_id)
+	)
+
+
+## Der Name eines Containers für die Kurzmeldung: Titel des Rasters oder Name der Tasche.
+func _get_container_title(container_id: String) -> String:
+	if container_id == ContainerIds.ACTIVE:
+		return ui_config.active_grid_title
+	if container_id == ContainerIds.STORAGE:
+		return ui_config.storage_grid_title
+	var bag_entry := GameState.save_data.holdings.find_entry(container_id)
+	return GameState.game_content.get_item(bag_entry.item_id).display_name
+
+
+## Beute, die keinen Platz fand (Dungeon-Ende): "Lager voll - 12 Kupfererz verloren".
+func _on_dungeon_loot_lost(lost_quantities: Dictionary[String, int]) -> void:
+	var messages: Array[String] = []
+	for item_id in lost_quantities:
+		var item_name := GameState.game_content.get_item(item_id).display_name
+		messages.append(ui_config.toast_loot_lost_format % [lost_quantities[item_id], item_name])
+	_window_manager.show_toast(" · ".join(messages))
 
 
 func _on_item_selected(instance_id: String) -> void:
@@ -75,7 +204,51 @@ func _on_move_rejected(message: String) -> void:
 	_error_label.visible = true
 
 
+## Die Zeilen "Belegt X / Y Felder" unter den Rastern (PRD Inventar 3.1). Ohne Feature-Flag
+## `inventory_labels` oder vor dem Laden bleiben sie leer.
+func _update_occupancy() -> void:
+	var labels: Dictionary[GridLayouts.GridName, Label] = {
+		GridLayouts.GridName.ACTIVE: _active_occupancy_label,
+		GridLayouts.GridName.STORAGE: _storage_occupancy_label,
+	}
+	var is_shown := GameState.has_game() and GameState.game_content.feature_flags.inventory_labels
+	for grid_name: GridLayouts.GridName in labels:
+		labels[grid_name].visible = is_shown
+		if is_shown:
+			labels[grid_name].text = _build_occupancy_text(grid_name)
+
+
+func _build_occupancy_text(grid_name: GridLayouts.GridName) -> String:
+	var game_content := GameState.game_content
+	var grid_size := game_content.inventory_grid_config.get_grid_size(grid_name)
+	var occupied_cells := InventoryGrid.count_occupied_cells(
+		GameState.save_data.holdings.get_container_entries(ContainerIds.of_grid(grid_name)),
+		game_content.get_item_shapes_by_item_id()
+	)
+	return ui_config.occupancy_format % [occupied_cells, grid_size.x * grid_size.y]
+
+
+## Der Knopf "Öffnen als: ..." (PRD Inventar 3.4) zeigt die aktuelle Art der Fenster.
+func _update_open_mode_button() -> void:
+	var mode_text := ui_config.open_mode_floating_text
+	if _window_manager.get_mode() == WindowOpenMode.Mode.SIDEBAR:
+		mode_text = ui_config.open_mode_sidebar_text
+	_open_mode_button.text = ui_config.open_mode_button_format % mode_text
+
+
+func _on_open_mode_pressed() -> void:
+	if _window_manager.get_mode() == WindowOpenMode.Mode.FLOATING:
+		_window_manager.set_mode(WindowOpenMode.Mode.SIDEBAR)
+	else:
+		_window_manager.set_mode(WindowOpenMode.Mode.FLOATING)
+
+
+func _on_load_state_changed(_new_state: int) -> void:
+	_update_occupancy()
+
+
 func _on_grid_changed() -> void:
+	_update_occupancy()
 	_error_label.visible = false
 	if not _selected_instance_id.is_empty() and not _is_in_a_grid(_selected_instance_id):
 		_select("")

@@ -7,3 +7,6 @@ script = ExtResource("1_s8u7q")
 id = "ingot_mithril"
 display_name = "Mithril-Barren"
 icon_ref = "ingot-mithril"
+stack_max = 20
+short_name = "Barr."
+color = Color(0.5, 0.7, 0.85, 1)

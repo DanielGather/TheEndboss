@@ -23,9 +23,13 @@ func before_all() -> void:
 	_game_content = load(GAME_CONTENT_PATH) as GameContent
 
 
-func _state(inventory: Dictionary[String, int]) -> CraftingState:
+func _holdings(materials: Dictionary[String, int]) -> ItemHoldings:
+	return SaveFixture.holdings_with(materials, _game_content)
+
+
+func _state(materials: Dictionary[String, int]) -> CraftingState:
 	return CraftingState.create(
-		SkillSet.create_initial(), inventory, [], AccountStats.create_empty()
+		SkillSet.create_initial(), _holdings(materials), AccountStats.create_empty()
 	)
 
 
@@ -39,31 +43,41 @@ func _craft(state: CraftingState, recipe_id: String = "craft_iron_hat") -> Craft
 	return SmithingCraft.apply_smithing_craft(state, outcome as SmithingCraftPlan, _game_content)
 
 
-## Das Lager komplett mit 2 x 2-Helmen füllen (Größe aus der Config).
+## Das Lager komplett mit 2 x 2-Helmen füllen (Größe aus der Config), bis auf den Block oben links:
+## Dort bleiben nur drei Felder (hinter dem ersten Feld, das ein Stapel Barren belegen kann), also
+## kein Platz für einen Helm.
 func _full_storage_grid() -> Array[GridItemEntry]:
 	var storage_size := _game_content.inventory_grid_config.storage_grid_size
 	var full_storage: Array[GridItemEntry] = []
 	for row in range(0, storage_size.y, 2):
 		for column in range(0, storage_size.x, 2):
+			if row == 0 and column == 0:
+				continue
 			full_storage.append(
 				GridItemEntry.create("full-%d-%d" % [row, column], "iron_hat", column, row, 0)
 			)
 	return full_storage
 
 
+## 4 Barren (3 braucht das Rezept) im ersten Feld eines sonst vollen Lagers: Nach dem Schmieden
+## bleibt ein Barren liegen, das Feld bleibt belegt, der Helm hat keinen Platz.
 func _with_storage(storage_grid: Array[GridItemEntry]) -> CraftingState:
 	return CraftingState.create(
-		SkillSet.create_initial(), {"ingot_copper": 3}, storage_grid, AccountStats.create_empty()
+		SkillSet.create_initial(),
+		SaveFixture.holdings_with(
+			{"ingot_copper": 4}, _game_content, ItemHoldings.create([], storage_grid)
+		),
+		AccountStats.create_empty()
 	)
 
 
 func _with_smithing(progress: SkillProgress) -> CraftingState:
 	var skills := SkillSet.create_initial().with_progress(Skills.SkillType.SMITHING, progress)
-	return CraftingState.create(skills, {"ingot_copper": 3}, [], AccountStats.create_empty())
+	return CraftingState.create(skills, _holdings({"ingot_copper": 3}), AccountStats.create_empty())
 
 
 func _with_stats(stats: AccountStats) -> CraftingState:
-	return CraftingState.create(SkillSet.create_initial(), {"ingot_copper": 3}, [], stats)
+	return CraftingState.create(SkillSet.create_initial(), _holdings({"ingot_copper": 3}), stats)
 
 
 # planSmithingCraft
@@ -122,18 +136,18 @@ func test_it_rejects_when_the_storage_grid_has_no_space_left_so_no_material_is_l
 # applySmithingCraft
 
 
-func test_it_puts_the_crafted_item_into_the_storage_grid_not_into_the_quantity_inventory() -> void:
+func test_it_puts_the_crafted_item_into_the_storage_grid_where_the_used_up_stack_was() -> void:
 	var state := _craft(_base_state()).state
 
-	assert_eq(GridFixture.describe(state.storage_grid), ["crafted-0:iron_hat@0,0/0"])
-	assert_false(state.inventory.has("iron_hat"))
+	assert_eq(GridFixture.describe(state.holdings.storage_grid), ["crafted-0:iron_hat@0,0/0"])
+	assert_eq(state.holdings.count_of("iron_hat"), 1)
 	assert_eq(state.account_stats.equipment_crafted_count, 1)
 
 
 func test_it_consumes_the_recipes_material_and_keeps_unrelated_inventory() -> void:
 	var state := _craft(_state({"ingot_copper": 7, "raw_ore_copper": 4})).state
 
-	assert_eq(state.inventory, {"ingot_copper": 4, "raw_ore_copper": 4})
+	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 4, "raw_ore_copper": 4})
 
 
 func test_it_grants_the_recipes_xp_to_smithing_only_and_fires_a_crafted_event() -> void:
@@ -171,7 +185,7 @@ func test_it_keeps_the_combat_counters_when_it_updates_the_equipment_counter() -
 func test_it_continues_numbering_after_already_crafted_items() -> void:
 	var state := _craft(_with_stats(AccountStats.create(5, 0.0, 0, 0, 0, 0))).state
 
-	assert_eq(state.storage_grid[0].instance_id, "crafted-5")
+	assert_eq(state.holdings.storage_grid[0].instance_id, "crafted-5")
 
 
 func test_it_gives_every_crafted_item_a_unique_instance_id_and_a_non_overlapping_spot() -> void:
@@ -179,11 +193,11 @@ func test_it_gives_every_crafted_item_a_unique_instance_id_and_a_non_overlapping
 	var after_second := _craft(after_first).state
 
 	var instance_ids: Array[String] = []
-	for grid_entry in after_second.storage_grid:
+	for grid_entry in after_second.holdings.storage_grid:
 		instance_ids.append(grid_entry.instance_id)
 	assert_eq(instance_ids, ["crafted-0", "crafted-1"] as Array[String])
 	var layout_check := InventoryGrid.validate_grid_layout(
-		after_second.storage_grid,
+		after_second.holdings.storage_grid,
 		_game_content.inventory_grid_config.storage_grid_size,
 		_game_content.get_equipment_shapes_by_item_id()
 	)
@@ -195,8 +209,8 @@ func test_it_does_not_mutate_the_state_it_was_given() -> void:
 
 	_craft(state)
 
-	assert_eq(state.inventory, {"ingot_copper": 3})
-	assert_eq(state.storage_grid.size(), 0)
+	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 3})
+	assert_eq(state.holdings.storage_grid.size(), 1, "nur der Stapel Barren")
 	assert_eq(state.skills.smithing.level, 1)
 	assert_eq(state.skills.smithing.xp, 0)
 	assert_eq(state.account_stats.equipment_crafted_count, 0)
@@ -210,8 +224,8 @@ func test_planning_does_not_change_the_state() -> void:
 
 	SmithingCraft.plan_smithing_craft(state, "craft_iron_hat", _game_content)
 
-	assert_eq(state.inventory, {"ingot_copper": 3})
-	assert_eq(state.storage_grid.size(), 0)
+	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 3})
+	assert_eq(state.holdings.storage_grid.size(), 1, "nur der Stapel Barren")
 	assert_eq(state.account_stats.equipment_crafted_count, 0)
 
 
@@ -219,7 +233,9 @@ func test_the_level_is_checked_before_the_material_and_the_material_before_the_s
 	var content := ContentFixture.build_content()
 	content.smithing_recipes[0].required_level = 5
 	var no_material_and_full_storage := CraftingState.create(
-		SkillSet.create_initial(), {}, _full_storage_grid(), AccountStats.create_empty()
+		SkillSet.create_initial(),
+		ItemHoldings.create([], _full_storage_grid()),
+		AccountStats.create_empty()
 	)
 
 	var level_first := SmithingCraft.plan_smithing_craft(
@@ -250,11 +266,11 @@ func test_the_instance_id_prefix_is_crafted() -> void:
 	assert_eq(SmithingCraft.INSTANCE_ID_PREFIX, "crafted-")
 
 
-func test_the_plan_names_the_storage_grid_with_the_new_item_at_the_end() -> void:
+func test_the_plan_names_the_holdings_with_the_new_item_in_the_storage() -> void:
 	var outcome := SmithingCraft.plan_smithing_craft(_base_state(), "craft_iron_hat", _game_content)
 
 	var plan := outcome as SmithingCraftPlan
-	assert_eq(GridFixture.describe(plan.storage_grid_with_item), ["crafted-0:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(plan.holdings_after.storage_grid), ["crafted-0:iron_hat@0,0/0"])
 
 
 func test_a_craft_that_reaches_the_xp_threshold_exactly_levels_up() -> void:

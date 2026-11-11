@@ -36,9 +36,9 @@ func start_with(save_data: SaveData) -> void:
 	watch_signals(game_state)
 
 
-## Ein neuer Charakter (Starter-Items im Lager) mit diesem Inventar.
-func character_with_inventory(inventory: Dictionary[String, int]) -> SaveData:
-	return SaveData.create_new(game_content).with_inventory(inventory)
+## Ein neuer Charakter (Starter-Items im Lager) mit diesen Materialien als Stapel im Lager.
+func character_with_inventory(materials: Dictionary[String, int]) -> SaveData:
+	return SaveFixture.with_materials(SaveData.create_new(game_content), materials, game_content)
 
 
 ## Ein Charakter mit einem Kupferhut im Lager (Instanz "hat-1" bei Spalte 6, Zeile 0, hinter den

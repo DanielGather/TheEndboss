@@ -136,7 +136,9 @@ func refresh() -> void:
 			_get_quality_factor(selected_entry)
 		)
 	)
-	_materials.show_materials(next_step.cost, game_content, GameState.save_data.inventory)
+	_materials.show_materials(
+		next_step.cost, game_content, GameState.save_data.holdings.get_quantities()
+	)
 
 	var blocker := GameState.check_item_upgrade(selected_entry.instance_id)
 	_upgrade_button.disabled = not blocker.is_ok
@@ -144,18 +146,12 @@ func refresh() -> void:
 	_blocked_label.text = blocker.message
 
 
-## Der Eintrag der gewählten Instanz (erst im aktiven Raster gesucht, dann im Lager); null, wenn
-## nichts gewählt ist, das Spiel nicht läuft oder die Instanz in keinem Raster liegt.
+## Der Eintrag der gewählten Instanz (aus irgendeinem Container); null, wenn nichts gewählt ist, das
+## Spiel nicht läuft oder die Instanz in keinem Container liegt.
 func _find_selected_entry() -> GridItemEntry:
 	if _selected_instance_id.is_empty() or not GameState.has_game():
 		return null
-
-	var save_data := GameState.save_data
-	for grid: Array[GridItemEntry] in [save_data.active_grid, save_data.storage_grid]:
-		for grid_entry in grid:
-			if grid_entry.instance_id == _selected_instance_id:
-				return grid_entry
-	return null
+	return GameState.save_data.holdings.find_entry(_selected_instance_id)
 
 
 ## "Stufe 1 / 3 · +5 % auf alle Werte" (der Zusatz ab Stufe 1), ohne Stufen "Nicht verbesserbar".

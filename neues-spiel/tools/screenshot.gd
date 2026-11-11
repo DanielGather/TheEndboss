@@ -17,8 +17,9 @@ extends SceneTree
 ##                  Layout das von 1920x1080 (1280x720: nur die Schrift wird kleiner), bei einem
 ##                  breiteren oder höheren Format (3840x1080, 1280x1024) wächst die Fläche in
 ##                  dieser Richtung.
-##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP) oder `damaged`
-##                  (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
+##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP), `items`
+##                  (Ausrüstung mit Qualitäten in beiden Rastern, für den Inventar-Look) oder
+##                  `damaged` (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
 ##   start          Das Wort `start`: Das Skript ruft `GameState.start()` vor der Szene auf. Für
 ##                  einzelne Panels nötig (die Hauptszene startet das Spiel selbst).
 ##
@@ -155,8 +156,8 @@ func _parse_size(size_text: String) -> Vector2i:
 ## Verdrahtet den Autoloads eine Spielstand-Datei im Temp-Ordner und legt den gewünschten Zustand
 ## hinein. Gibt `false` zurück (und beendet), wenn der Zustand unbekannt ist.
 func _prepare_save_file(state_name: String) -> bool:
-	if not state_name in ["new", "rich", "damaged"]:
-		_fail('Unbekannter Zustand "%s" (new, rich oder damaged)' % state_name)
+	if not state_name in ["new", "rich", "items", "damaged"]:
+		_fail('Unbekannter Zustand "%s" (new, rich, items oder damaged)' % state_name)
 		return false
 
 	var temp_directory := OS.get_temp_dir().replace("\\", "/").trim_suffix("/")
@@ -171,6 +172,11 @@ func _prepare_save_file(state_name: String) -> bool:
 		var outcome := repository.save_game(_build_rich_save(game_content))
 		if not outcome.is_ok:
 			_fail("Spielstand nicht geschrieben: %s" % outcome.message)
+			return false
+	elif state_name == "items":
+		var items_outcome := repository.save_game(_build_items_save(game_content))
+		if not items_outcome.is_ok:
+			_fail("Spielstand nicht geschrieben: %s" % items_outcome.message)
 			return false
 	elif state_name == "damaged":
 		var damaged_file := FileAccess.open(save_path, FileAccess.WRITE)
@@ -193,7 +199,64 @@ func _build_rich_save(game_content: GameContent) -> SaveData:
 		"ingot_mithril": 12,
 	}
 	var skills := SkillSet.create(SkillProgress.create(2, 120), SkillProgress.create(1, 0))
-	return SaveData.create_new(game_content).with_inventory(inventory).with_skills(skills)
+	return _with_materials(SaveData.create_new(game_content), inventory, game_content).with_skills(
+		skills
+	)
+
+
+## Der Spielstand mit diesen Materialien als Stapel (erst in passende Taschen, dann im Lager).
+func _with_materials(
+	save_data: SaveData, materials: Dictionary[String, int], game_content: GameContent
+) -> SaveData:
+	var holdings := save_data.holdings
+	for item_id in materials:
+		holdings = holdings.with_material_added(item_id, materials[item_id], game_content).holdings
+	return save_data.with_holdings(holdings)
+
+
+## Ein Spielstand mit Ausrüstung in beiden Rastern, darunter Qualitäten, damit sich Farben, Rand und
+## Beschriftung der Items zeigen.
+func _build_items_save(game_content: GameContent) -> SaveData:
+	var active_grid: Array[GridItemEntry] = [
+		GridItemEntry.create("shot-shoulders", "iron_shoulders", 0, 0, 0),
+		GridItemEntry.create("shot-ring", "copper_ring", 3, 0, 0),
+		GridItemEntry.create("shot-warlock-helm", "warlock_helm", 5, 0, 0),
+	]
+	var storage_grid: Array[GridItemEntry] = []
+	storage_grid.append_array(SaveData.create_new(game_content).storage_grid)
+	(
+		storage_grid
+		. append_array(
+			(
+				[
+					GridItemEntry.create("shot-hat", "iron_hat", 0, 4, 0),
+					GridItemEntry.create("shot-gloves", "copper_gloves", 2, 4, 0),
+					GridItemEntry.create("shot-boots", "copper_boots", 4, 4, 0),
+					GridItemEntry.create("shot-legs", "copper_legs", 6, 4, 0),
+					GridItemEntry.create("shot-necklace", "copper_necklace", 8, 4, 0),
+					GridItemEntry.create("shot-frame", "copper_bar_frame", 0, 7, 0),
+					GridItemEntry.create("shot-chest", "warlock_chestplate", 9, 4, 0),
+				]
+				as Array[GridItemEntry]
+			)
+		)
+	)
+	var qualities: Dictionary[String, int] = {
+		"shot-ring": ItemQuality.Tier.FINE,
+		"shot-gloves": ItemQuality.Tier.GOOD,
+		"shot-hat": ItemQuality.Tier.MASTERWORK,
+	}
+	var materials: Dictionary[String, int] = {"raw_ore_copper": 120, "ingot_copper": 30}
+	var base_save := (
+		SaveData
+		. create_new(game_content)
+		. with_active_grid(active_grid)
+		. with_storage_grid(storage_grid)
+		. with_quality_data(
+			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
+		)
+	)
+	return _with_materials(base_save, materials, game_content)
 
 
 func _clean_up_save_directory() -> void:

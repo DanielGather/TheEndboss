@@ -21,7 +21,10 @@ func test_crafting_consumes_the_ingots_and_puts_the_frame_into_the_storage() -> 
 	var outcome := game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(game_state.save_data.inventory, {"ingot_copper": 5})
+	assert_eq(
+		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
+		{"ingot_copper": 5}
+	)
 	var frame := _find_frame(game_state.save_data.storage_grid)
 	assert_not_null(frame, "der Rahmen liegt im Lager")
 	assert_eq(frame.instance_id, "crafted-0")

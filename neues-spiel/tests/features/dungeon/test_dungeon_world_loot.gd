@@ -69,7 +69,7 @@ func test_the_player_collects_the_items_into_the_loot_of_the_run() -> void:
 	if not world.get_offered_choices().is_empty():
 		world.choose_upgrade(world.get_offered_choices()[0].id)
 	give_up(world)
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 2)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 2)
 
 
 func test_loot_far_from_the_player_stays_on_the_floor() -> void:

@@ -7,13 +7,19 @@ extends SaveReaderTestCase
 # den Rand ragen oder überlappen, rücken an die erste freie Stelle
 # (`InventoryGrid.repair_grid_layouts` bleibt 1:1 wie in der Referenz).
 #
-# Codes: SAVE_UNKNOWN_ITEM (wie im Inventar), GRID_UNKNOWN_ITEM (aus dem Raster: "keine Form"),
-# GRID_DUPLICATE_INSTANCE (aus dem Raster), neu SAVE_GRID_CONTAINS_NON_EQUIPMENT (Gegenstück zu
-# SAVE_INVENTORY_CONTAINS_EQUIPMENT) und SAVE_INSTANCE_ID_NOT_ISSUED.
+# Seit Schema 7 prüft das auch die Taschen-Inhalte: jedes Item muss in den Filter seines Containers
+# passen (nur Ausrüstung im aktiven Raster, keine Tasche in einer Tasche), die Stückzahl liegt
+# zwischen 1 und der Stapelgröße, und ein Inhalt gehört zu einer Tasche im Lager.
+#
+# Codes: SAVE_UNKNOWN_ITEM, GRID_UNKNOWN_ITEM (aus dem Raster: "keine Form"),
+# GRID_DUPLICATE_INSTANCE
+# (aus dem Raster), SAVE_CONTAINER_REJECTS_ITEM, SAVE_INVALID_STACK_COUNT,
+# SAVE_BAG_CONTENTS_UNKNOWN_BAG und SAVE_INSTANCE_ID_NOT_ISSUED.
 #
 # Instanz-IDs: `crafted-N` nur mit N < equipment_crafted_count, `boss-loot-N` nur mit N <
-# boss_loot_claim_count (SaveFixture.rich_save: 2 gefertigt, 1 abgeholt); andere Präfixe, z. B. die
-# der Starter-Items, sind davon ausgenommen.
+# boss_loot_claim_count, `stack-N` nur mit N < next_stack_number (SaveFixture.rich_save: 2
+# gefertigt, 1 abgeholt, 2 Stapel); andere Präfixe, z. B. die der Starter-Items, sind davon
+# ausgenommen.
 
 # Unbekannte, formlose und falsche Items
 
@@ -26,15 +32,6 @@ func test_an_unknown_item_in_a_grid_is_rejected() -> void:
 		var outcome := read_document(document)
 
 		assert_rejected(outcome, ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
-
-
-func test_a_resource_item_in_a_grid_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["storage_grid"][1]["item_id"] = "ingot_copper"
-
-	assert_rejected(
-		read_document(document), ErrorCodes.SAVE_GRID_CONTAINS_NON_EQUIPMENT, "ingot_copper"
-	)
 
 
 func test_an_equipment_item_without_a_shape_in_a_grid_is_rejected() -> void:
@@ -157,17 +154,17 @@ func test_a_reserved_id_in_the_active_grid_is_checked_too() -> void:
 # Die erste Ablehnung in der Reihenfolge der Prüfungen
 
 
-func test_the_checks_run_in_the_order_skills_inventory_grids_ids_upgrades() -> void:
+func test_the_checks_run_in_the_order_skills_containers_ids_upgrades() -> void:
 	var document := SaveFixture.rich_document()
 	document["skills"]["smelting"]["level"] = 99
-	document["inventory"]["does_not_exist"] = 1
+	document["storage_grid"][0]["item_id"] = "does_not_exist"
 	document["item_upgrades"]["crafted-1000"] = 1
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
 
 	document["skills"]["smelting"]["level"] = 3
 	assert_rejected(read_document(document), ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
 
-	document["inventory"].erase("does_not_exist")
+	document["storage_grid"][0]["item_id"] = "iron_hat"
 	assert_rejected(
 		read_document(document), ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE, "crafted-1000"
 	)
@@ -185,7 +182,9 @@ func test_a_valid_layout_is_kept_as_it_is() -> void:
 		[
 			"starter-0-iron_hat:iron_hat@0,0/0",
 			"crafted-1:copper_gloves@2,0/0",
-			"boss-loot-0:warlock_ring@4,0/0"
+			"boss-loot-0:warlock_ring@4,0/0",
+			"starter-bag-0-bag_ore:bag_ore@5,0/0",
+			"stack-0:ingot_copper@0,2/0"
 		]
 	)
 
@@ -232,6 +231,7 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = active_entries
 	document["storage_grid"] = []
+	document["bag_contents"] = {}
 	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
@@ -246,6 +246,7 @@ func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> v
 		_grid_entry("crafted-0", "iron_hat", 0, 0), _grid_entry("crafted-1", "iron_hat", 0, 0)
 	]
 	document["storage_grid"] = []
+	document["bag_contents"] = {}
 	document["item_upgrades"] = {"crafted-0": 2, "crafted-1": 3}
 
 	var save_data := assert_loaded(read_document(document))
@@ -266,4 +267,5 @@ func _grid_entry(instance_id: String, item_id: String, column: int, row: int) ->
 		"row": row,
 		"rotation_quarter_turns": 0,
 		"mirrored": false,
+		"count": 1,
 	}

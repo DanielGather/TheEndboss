@@ -7,3 +7,6 @@ script = ExtResource("1_my70f")
 id = "raw_ore_iron"
 display_name = "Eisenerz"
 icon_ref = "ore-iron"
+stack_max = 50
+short_name = "Erz"
+color = Color(0.42, 0.42, 0.45, 1)

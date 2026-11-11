@@ -25,7 +25,10 @@ func test_smelting_consumes_the_ore_and_books_the_ingot() -> void:
 	var outcome := game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(game_state.save_data.inventory, {"raw_ore_copper": 15, "ingot_copper": 1})
+	assert_eq(
+		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
+		{"raw_ore_copper": 15, "ingot_copper": 1}
+	)
 
 
 func test_smelting_grants_the_xp_to_smelting_only() -> void:
@@ -38,7 +41,7 @@ func test_smelting_grants_the_xp_to_smelting_only() -> void:
 	assert_eq(game_state.save_data.skills.smithing.xp, 0)
 
 
-func test_smelting_announces_the_skill_and_the_inventory_but_not_the_grids_or_the_stats() -> void:
+func test_smelting_announces_the_skill_the_inventory_and_the_stacks_but_not_the_stats() -> void:
 	start_with(_smelting_character(10))
 
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
@@ -46,7 +49,7 @@ func test_smelting_announces_the_skill_and_the_inventory_but_not_the_grids_or_th
 	assert_signal_emit_count(game_state, "inventory_changed", 1)
 	assert_signal_emit_count(game_state, "skill_changed", 1)
 	assert_signal_emitted_with_parameters(game_state, "skill_changed", [Skills.SkillType.SMELTING])
-	assert_signal_not_emitted(game_state, "grid_changed")
+	assert_signal_emit_count(game_state, "grid_changed", 1)
 	assert_signal_not_emitted(game_state, "stats_changed")
 	assert_signal_not_emitted(game_state, "account_stats_changed")
 
@@ -120,7 +123,9 @@ func test_smelting_replaces_the_state_instead_of_changing_it() -> void:
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_ne(game_state.save_data, state_before)
-	assert_eq(state_before.inventory, {"raw_ore_copper": 10})
+	assert_eq(
+		SaveFixture.material_quantities(state_before.holdings, game_content), {"raw_ore_copper": 10}
+	)
 	assert_eq(state_before.skills.smelting.xp, 0)
 
 
@@ -133,7 +138,7 @@ func test_smithing_puts_the_piece_into_the_storage_and_consumes_the_ingots() -> 
 	var outcome := game_state.craft_smithing_recipe("craft_iron_hat")
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(game_state.save_data.inventory, {"ingot_copper": 0})
+	assert_eq(SaveFixture.material_quantities(game_state.save_data.holdings, game_content), {})
 	assert_eq(game_state.save_data.storage_grid.size(), 4, "3 Starter-Items und das neue Stück")
 	assert_eq(game_state.save_data.storage_grid[3].instance_id, "crafted-0")
 	assert_eq(game_state.save_data.storage_grid[3].item_id, "iron_hat")
@@ -195,21 +200,21 @@ func test_smithing_without_enough_material_changes_nothing_and_saves_nothing() -
 
 
 func test_smithing_with_a_full_storage_loses_no_material() -> void:
-	# Das Lager ist mit Ringen (1 Zelle) gefüllt.
-	var storage_size := game_content.inventory_grid_config.storage_grid_size
-	var full_storage: Array[GridItemEntry] = []
-	for row in storage_size.y:
-		for column in storage_size.x:
-			full_storage.append(
-				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
-			)
-	start_with(character_with_inventory({"ingot_copper": 3}).with_storage_grid(full_storage))
+	# Das Lager ist mit Ringen (1 Zelle) gefüllt, die Barren liegen in einem Erzbeutel darin.
+	start_with(
+		SaveFixture.with_full_storage(
+			SaveData.create_new(game_content), {"ingot_copper": 3}, game_content
+		)
+	)
 	var state_before := game_state.save_data
 
 	var outcome := game_state.craft_smithing_recipe("craft_iron_hat")
 
 	assert_rejected_without_effect(outcome, ErrorCodes.SMITHING_STORAGE_FULL, state_before)
-	assert_eq(game_state.save_data.inventory, {"ingot_copper": 3})
+	assert_eq(
+		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
+		{"ingot_copper": 3}
+	)
 
 
 func test_smithing_an_unknown_recipe_is_refused() -> void:

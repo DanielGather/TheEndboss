@@ -15,9 +15,7 @@ func _save_with_bosses(records: Dictionary[String, BossRecord]) -> SaveData:
 	var rich := SaveFixture.rich_save()
 	return SaveData.create(
 		rich.skills,
-		rich.inventory,
-		rich.active_grid,
-		rich.storage_grid,
+		rich.holdings,
 		rich.account_stats,
 		rich.item_upgrades,
 		records,

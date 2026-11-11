@@ -15,7 +15,11 @@ func _start_with_an_item_that_has_no_steps() -> UpgradePanel:
 	GameState.setup(content, SaveService)
 	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
 	repository.load_outcome = LoadedSave.create(
-		SaveData.create_new(content).with_inventory({"ingot_copper": 9}).with_active_grid(active)
+		(
+			SaveFixture
+			. with_materials(SaveData.create_new(content), {"ingot_copper": 9}, content)
+			. with_active_grid(active)
+		)
 	)
 	GameState.start()
 	var panel := build_panel()

@@ -23,3 +23,4 @@ stats = SubResource("Resource_llahm")
 id = "warlock_gloves"
 display_name = "Warlock-Handschuhe"
 icon_ref = "equip-hands"
+color = Color(0.36, 0.22, 0.5, 1)

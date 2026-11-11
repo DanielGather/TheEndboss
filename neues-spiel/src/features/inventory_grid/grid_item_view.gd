@@ -24,6 +24,10 @@ extends Control
 
 ## Der Spieler hat dieses Item per Rechtsklick gewählt (fürs Verbessern).
 signal selected(instance_id: String)
+## Der Spieler hat dieses Item doppelt angeklickt (eine Tasche öffnet sich).
+signal activated(instance_id: String)
+## Der Spieler hat dieses Item mit Shift angeklickt (schnell verschieben).
+signal quick_move_requested(instance_id: String)
 
 ## Farben und Maße des Rasters.
 @export var ui_config: InventoryGridUiConfig
@@ -34,6 +38,15 @@ signal selected(instance_id: String)
 ## Darf das Item beim Ziehen gespiegelt werden (`InventoryGridConfig.allow_mirror`)? Das Raster
 ## setzt es, die Ansicht kennt die Config nicht.
 @export var is_mirror_allowed: bool = true
+## Zeigt das Item seinen Schriftzug und seine Farbe (Feature-Flag `inventory_labels`)? Aus = wie
+## bisher das Symbol. Das Raster setzt es vor `show_entry`.
+@export var show_label: bool = false
+## Marke oben links (bei einer Tasche "▦ 5×4", die Innengröße); leer = keine. Das Raster setzt sie
+## vor `show_entry`.
+@export var marker_text: String = ""
+## Trägt das Item ein diagonales Streifenmuster (Taschen und Stationen)? Das Raster setzt es vor
+## `show_entry`.
+@export var has_stripes: bool = false
 
 ## Hintergrund der Zellen dieses Items, wenn es nicht überfahren wird (Rahmen: ihre Rahmenfarbe);
 ## durchsichtig (Alpha 0) = der normale Hintergrund. Das Raster setzt es vor `show_entry`.
@@ -46,10 +59,15 @@ var quality_look: QualityLook = null
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
-## Das Raster, in dem das Item liegt.
+## Das Raster, in dem das Item liegt (bei einem Item in einer Tasche das Lager).
 var grid_name: GridLayouts.GridName = GridLayouts.GridName.ACTIVE
+## Der Container, in dem das Item liegt (`ContainerIds`); leer = das Raster `grid_name`. Das Raster
+## setzt es für Items in einer Tasche.
+var container_id: String = ""
+## Wie viele Stück der Eintrag hält (Material); bei allem anderen 1.
+var stack_count: int = 1
 
-var _item: GridEquipmentItemDef = null
+var _item: ItemDef = null
 var _item_stats: StatBlock = null
 var _upgrade_level: int = 0
 var _rotation_quarter_turns: int = 0
@@ -57,7 +75,17 @@ var _is_mirrored: bool = false
 ## Die Zellen der gedrehten Form relativ zur oberen linken Ecke des Items.
 var _cells: Array[Vector2i] = []
 var _is_hovered: bool = false
+## Wie weit das Aufhellen beim Überfahren gerade ist (0 = Ruhe, 1 = ganz hell); der Tween fährt es.
+var _hover_amount: float = 0.0
+var _hover_tween: Tween = null
+## Die StyleBoxen der Zellen je Kombination aus Außenkanten, einmal gebaut (nicht in jedem
+## `_draw()`); `_style_signature` sagt, für welche Farben und Randbreite sie gebaut sind.
+var _style_cache: Dictionary[String, StyleBoxFlat] = {}
+var _style_signature: String = ""
+var _style_background: Color = Color.TRANSPARENT
 var _is_selected: bool = false
+## Ist das Fenster dieser Tasche offen (grüner Innenrand)?
+var _is_open: bool = false
 ## Irgendein Item wird gerade gezogen (Godot schickt `NOTIFICATION_DRAG_BEGIN` an alle Knoten).
 var _is_drag_active: bool = false
 ## Die Daten des Ziehens, solange dieses Item gezogen wird; sonst null.
@@ -65,6 +93,9 @@ var _drag_data: GridDragData = null
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _badge: Label = %UpgradeBadge
+@onready var _name_label: Label = %NameLabel
+@onready var _count_label: Label = %CountLabel
+@onready var _marker_label: Label = %MarkerLabel
 
 
 func _ready() -> void:
@@ -76,6 +107,21 @@ func _ready() -> void:
 	_badge.add_theme_color_override(&"font_color", ui_config.upgrade_badge_color)
 	_badge.add_theme_color_override(&"font_outline_color", ui_config.upgrade_badge_outline_color)
 	_badge.add_theme_constant_override(&"outline_size", ui_config.upgrade_badge_outline_px)
+	for extra_label: Label in [_count_label, _marker_label]:
+		extra_label.add_theme_color_override(&"font_color", ui_config.label_color)
+		extra_label.add_theme_color_override(&"font_shadow_color", ui_config.label_shadow_color)
+		extra_label.add_theme_constant_override(
+			&"shadow_offset_x", ui_config.label_shadow_offset_px
+		)
+		extra_label.add_theme_constant_override(
+			&"shadow_offset_y", ui_config.label_shadow_offset_px
+		)
+	_count_label.add_theme_font_size_override(&"font_size", ui_config.count_font_size_px)
+	_marker_label.add_theme_font_size_override(&"font_size", ui_config.marker_font_size_px)
+	_name_label.add_theme_color_override(&"font_color", ui_config.label_color)
+	_name_label.add_theme_color_override(&"font_shadow_color", ui_config.label_shadow_color)
+	_name_label.add_theme_constant_override(&"shadow_offset_x", ui_config.label_shadow_offset_px)
+	_name_label.add_theme_constant_override(&"shadow_offset_y", ui_config.label_shadow_offset_px)
 	_layout()
 
 
@@ -85,19 +131,20 @@ func _ready() -> void:
 func show_entry(
 	grid_entry: GridItemEntry,
 	from_grid: GridLayouts.GridName,
-	item: GridEquipmentItemDef,
+	item: ItemDef,
 	item_stats: StatBlock,
 	upgrade_level: int
 ) -> void:
 	instance_id = grid_entry.instance_id
 	grid_name = from_grid
+	stack_count = grid_entry.count
 	_item = item
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
 	_rotation_quarter_turns = grid_entry.rotation_quarter_turns
 	_is_mirrored = grid_entry.is_mirrored
 	_cells = ShapeUtil.transform_cells(
-		item.shape.get_cells(), _rotation_quarter_turns, _is_mirrored
+		item.get_shape().get_cells(), _rotation_quarter_turns, _is_mirrored
 	)
 	# Ohne Text zeigt Godot keinen Tooltip; `_make_custom_tooltip` ersetzt den Inhalt.
 	tooltip_text = item.display_name
@@ -111,6 +158,33 @@ func show_entry(
 func set_selected(is_selected: bool) -> void:
 	_is_selected = is_selected
 	queue_redraw()
+
+
+## Markiert eine Tasche, deren Fenster offen ist (grüner Innenrand), oder hebt es auf.
+func set_open(is_open: bool) -> void:
+	_is_open = is_open
+	queue_redraw()
+
+
+func is_open() -> bool:
+	return _is_open
+
+
+## Der Container, in dem das Item liegt (`ContainerIds`).
+func get_container_id() -> String:
+	if container_id.is_empty():
+		return ContainerIds.of_grid(grid_name)
+	return container_id
+
+
+## Die Item-Art (für die Vorschau und den Infokasten).
+func get_item() -> ItemDef:
+	return _item
+
+
+## Die Zellen der (gedrehten) Form relativ zur oberen linken Ecke des Items.
+func get_cells() -> Array[Vector2i]:
+	return _cells
 
 
 func is_selected() -> bool:
@@ -130,9 +204,32 @@ func is_being_dragged() -> bool:
 ## Hintergrund der Zellen: beim Überfahren der Hover-Hintergrund.
 func get_tile_background() -> Color:
 	if _is_hovered:
-		return ui_config.hover_background
+		return _get_hover_background()
+	return _get_resting_background()
+
+
+## Hat das Item eine eigene Farbe (Rahmenfarbe oder `ItemDef.color` mit Beschriftung)?
+func _has_own_color() -> bool:
+	if tile_tint.a > 0.0:
+		return true
+	return show_label and _item != null and _item.color.a > 0.0
+
+
+## Der Hintergrund beim Überfahren: ein Item mit eigener Farbe wird um `hover_lighten` heller, die
+## normale Zelle nimmt die Hover-Farbe.
+func _get_hover_background() -> Color:
+	if _has_own_color():
+		return _get_resting_background().lightened(ui_config.hover_lighten)
+	return ui_config.hover_background
+
+
+## Der Hintergrund in Ruhe: die Rahmenfarbe, sonst die Itemfarbe (mit Beschriftung), sonst die
+## normale Zellfarbe.
+func _get_resting_background() -> Color:
 	if tile_tint.a > 0.0:
 		return tile_tint
+	if show_label and _item != null and _item.color.a > 0.0:
+		return _item.color
 	return ui_config.tile_background
 
 
@@ -147,30 +244,113 @@ func get_tile_border_color() -> Color:
 	return ui_config.tile_border_color
 
 
-## Das Rechteck, dessen Linie der Rahmen einer Zelle ist: Der Strich liegt innerhalb der Zelle
-## (`box-sizing: border-box`), also um die halbe Breite nach innen verschoben, damit er genau die
-## äußeren Pixelreihen füllt.
-static func get_border_rect(cell_rect: Rect2, border_width_px: int) -> Rect2:
-	return cell_rect.grow(-border_width_px / 2.0)
-
-
+## Das Item ist EIN Block: Jede Zelle hat eine StyleBox, Rand und Rundung aber nur an den
+## Außenkanten der Form, innen gehen die Zellen nahtlos ineinander über (auch L-Formen).
 func _draw() -> void:
 	var border_width_px := get_border_width_px()
-	var background_color := get_tile_background()
-	var border_color := get_tile_border_color()
 	var cell_edge := float(ui_config.cell_size_px)
+	var resting_background := _get_resting_background()
+	var drawn_background := resting_background.lerp(_get_hover_background(), _hover_amount)
+	var border_color := get_tile_border_color()
+	_refresh_style_cache(drawn_background, border_color, border_width_px)
 	for cell in _cells:
-		var cell_rect := Rect2(Vector2(cell) * cell_edge, Vector2(cell_edge, cell_edge))
-		draw_rect(cell_rect, background_color)
-		if border_width_px > 0:
-			draw_rect(
-				get_border_rect(cell_rect, border_width_px),
-				border_color,
-				false,
-				float(border_width_px)
-			)
+		var open_sides := _get_outer_sides(cell)
+		var cell_rect := _get_cell_rect(cell, cell_edge, open_sides)
+		draw_style_box(_get_style(open_sides, false), cell_rect)
 		if quality_look != null and quality_look.is_artwork:
-			_draw_artwork_glow(cell_rect, border_width_px, border_color)
+			draw_style_box(_get_style(open_sides, true), cell_rect.grow(-float(border_width_px)))
+		if has_stripes:
+			_draw_stripes(cell_rect.grow(-float(border_width_px)))
+		if _is_open:
+			draw_rect(
+				cell_rect.grow(-float(border_width_px)),
+				ui_config.open_bag_border_color,
+				false,
+				float(ui_config.open_bag_border_width_px)
+			)
+
+
+## Diagonale Streifen in einem Rechteck (Taschen und Stationen), von rechts oben nach links unten.
+## Jede Linie läuft von einer Kante zur anderen, also nie über das Rechteck hinaus.
+func _draw_stripes(rect: Rect2) -> void:
+	var spacing := float(ui_config.bag_stripe_spacing_px)
+	var offset := spacing
+	while offset < rect.size.x + rect.size.y:
+		var start := (
+			rect.position + Vector2(minf(offset, rect.size.x), maxf(offset - rect.size.x, 0.0))
+		)
+		var end := (
+			rect.position + Vector2(maxf(offset - rect.size.y, 0.0), minf(offset, rect.size.y))
+		)
+		draw_line(start, end, ui_config.bag_stripe_color, ui_config.bag_stripe_width_px)
+		offset += spacing
+
+
+## Die Außenkanten einer Zelle: x = links, y = oben, z = rechts, w = unten (1 = Außenkante, also
+## ohne Nachbarzelle der Form dort).
+func _get_outer_sides(cell: Vector2i) -> Vector4i:
+	return Vector4i(
+		0 if _cells.has(cell + Vector2i.LEFT) else 1,
+		0 if _cells.has(cell + Vector2i.UP) else 1,
+		0 if _cells.has(cell + Vector2i.RIGHT) else 1,
+		0 if _cells.has(cell + Vector2i.DOWN) else 1
+	)
+
+
+## Das Rechteck der Zelle, an den Außenkanten um den Abstand `item_gap_px` nach innen gerückt. Ein
+## deckendes Item überlappt sich an den Innenkanten um `item_seam_overlap_px`, damit zwischen den
+## Zellen keine Naht bleibt.
+func _get_cell_rect(cell: Vector2i, cell_edge: float, outer_sides: Vector4i) -> Rect2:
+	var gap := float(ui_config.item_gap_px)
+	var overlap := 0.0
+	if _get_resting_background().a >= 1.0:
+		overlap = float(ui_config.item_seam_overlap_px)
+	return Rect2(Vector2(cell) * cell_edge, Vector2(cell_edge, cell_edge)).grow_individual(
+		overlap if outer_sides.x == 0 else -gap,
+		overlap if outer_sides.y == 0 else -gap,
+		overlap if outer_sides.z == 0 else -gap,
+		overlap if outer_sides.w == 0 else -gap
+	)
+
+
+func _get_style(outer_sides: Vector4i, is_glow: bool) -> StyleBoxFlat:
+	var key := "%s%s%s%s%s" % [outer_sides.x, outer_sides.y, outer_sides.z, outer_sides.w, is_glow]
+	if _style_cache.has(key):
+		return _style_cache[key]
+	var style := StyleBoxFlat.new()
+	style.anti_aliasing = true
+	var border_width_px := get_border_width_px()
+	if is_glow:
+		var glow_color := get_tile_border_color()
+		glow_color.a = quality_look.glow_alpha
+		style.draw_center = false
+		style.border_color = glow_color
+		border_width_px *= 2
+	else:
+		style.bg_color = _style_background
+		style.border_color = get_tile_border_color()
+	style.border_width_left = border_width_px * outer_sides.x
+	style.border_width_top = border_width_px * outer_sides.y
+	style.border_width_right = border_width_px * outer_sides.z
+	style.border_width_bottom = border_width_px * outer_sides.w
+	var radius := ui_config.item_corner_radius_px
+	style.corner_radius_top_left = radius * outer_sides.x * outer_sides.y
+	style.corner_radius_top_right = radius * outer_sides.z * outer_sides.y
+	style.corner_radius_bottom_right = radius * outer_sides.z * outer_sides.w
+	style.corner_radius_bottom_left = radius * outer_sides.x * outer_sides.w
+	_style_cache[key] = style
+	return style
+
+
+## Baut die StyleBoxen neu, wenn sich Farben oder Randbreite geändert haben (Hover, Wahl,
+## Qualität).
+func _refresh_style_cache(background: Color, border_color: Color, border_width_px: int) -> void:
+	var signature := "%s|%s|%d" % [background, border_color, border_width_px]
+	if signature == _style_signature:
+		return
+	_style_signature = signature
+	_style_background = background
+	_style_cache.clear()
 
 
 ## Randstärke: die der Qualität, sonst die normale.
@@ -178,19 +358,6 @@ func get_border_width_px() -> int:
 	if quality_look != null:
 		return quality_look.border_width_px
 	return ui_config.tile_border_width_px
-
-
-## Der Glanz eines Kunstwerks: ein zweiter, durchsichtiger Rand innen an der Zelle.
-func _draw_artwork_glow(cell_rect: Rect2, border_width_px: int, border_color: Color) -> void:
-	var glow_color := border_color
-	glow_color.a = quality_look.glow_alpha
-	var glow_width_px := float(border_width_px) * 2.0
-	draw_rect(
-		get_border_rect(cell_rect.grow(-float(border_width_px)), int(glow_width_px)),
-		glow_color,
-		false,
-		glow_width_px
-	)
 
 
 ## Nur die Zellen der Form gehören zum Item.
@@ -203,13 +370,23 @@ func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"select_item"):
 		selected.emit(instance_id)
 		accept_event()
+		return
+	var click := event as InputEventMouseButton
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT or not click.pressed:
+		return
+	if click.shift_pressed:
+		quick_move_requested.emit(instance_id)
+		accept_event()
+	elif click.double_click:
+		activated.emit(instance_id)
+		accept_event()
 
 
 ## Der Start des Ziehens. Das Item bleibt blass an seinem Platz, am Zeiger hängt sein Symbol, und
 ## solange es gezogen wird, dreht die Action `rotate_item` die Daten des Ziehens.
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	_drag_data = GridDragData.create(
-		instance_id, _item.id, grid_name, _rotation_quarter_turns, _is_mirrored
+		instance_id, _item.id, grid_name, _rotation_quarter_turns, _is_mirrored, get_container_id()
 	)
 	set_process_input(true)
 	modulate.a = ui_config.dragged_opacity
@@ -234,7 +411,9 @@ func _input(event: InputEvent) -> void:
 ## Anzeigen frei, jeder Aufruf baut einen neuen.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
-	tooltip.show_item(_item, _item_stats, _upgrade_level, extra_tooltip_lines, quality_look)
+	tooltip.show_item(
+		_item, _item_stats, _upgrade_level, extra_tooltip_lines, quality_look, show_label
+	)
 	return tooltip
 
 
@@ -242,9 +421,18 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN:
 		_is_drag_active = true
 		_is_hovered = false
+		_hover_amount = 0.0
 		queue_redraw()
 	elif what == NOTIFICATION_DRAG_END:
 		_end_drag()
+
+
+## Der Schriftzug des Items: bei höchstens `short_label_max_cells` Feldern der Kurzname, sonst der
+## volle Name. Leer ohne Beschriftung (Flag aus).
+func get_label_text() -> String:
+	if not show_label or _item == null:
+		return ""
+	return _item.get_grid_label(_cells.size(), ui_config.short_label_max_cells)
 
 
 ## Ordnet Symbol und Marke in der obersten linken Zelle an.
@@ -260,12 +448,45 @@ func _layout() -> void:
 	_icon.size = Vector2(ui_config.cell_icon_size_px, ui_config.cell_icon_size_px)
 	_icon.position = icon_cell_origin + (cell_extent - _icon.size) / 2.0
 	_icon.show_item(_item, true)
+	_icon.visible = not show_label
+	_layout_name_label()
 
 	_badge.visible = _upgrade_level > 0
 	_badge.text = "+%d" % _upgrade_level
 	_badge.reset_size()
 	var badge_inset := Vector2(ui_config.upgrade_badge_inset_px, ui_config.upgrade_badge_inset_px)
 	_badge.position = icon_cell_origin + cell_extent - _badge.size - badge_inset
+
+
+## Der Schriftzug füllt das Rechteck um die Form, mittig; zu langer Text wird abgeschnitten, nie
+## umgebrochen (`clip_text`).
+func _layout_name_label() -> void:
+	_layout_count_and_marker()
+	_name_label.visible = show_label
+	if not show_label:
+		return
+	var font_size_px := ui_config.label_font_size_px
+	if _cells.size() == 1:
+		font_size_px = ui_config.label_single_cell_font_size_px
+	_name_label.add_theme_font_size_override(&"font_size", font_size_px)
+	_name_label.text = get_label_text()
+	_name_label.position = Vector2.ZERO
+	_name_label.size = size
+
+
+## Die Mengenzahl unten rechts (nur bei Material) und die Marke oben links am Item.
+func _layout_count_and_marker() -> void:
+	_count_label.visible = _item is StackableItemDef
+	_count_label.text = str(stack_count)
+	_count_label.reset_size()
+	_marker_label.visible = not marker_text.is_empty()
+	_marker_label.text = marker_text
+	_marker_label.reset_size()
+	var inset_px := float(ui_config.upgrade_badge_inset_px)
+	var inset := Vector2(inset_px, inset_px)
+	var bounds := Vector2(GridGeometry.get_shape_bounds(_cells)) * float(ui_config.cell_size_px)
+	_count_label.position = bounds - _count_label.size - inset
+	_marker_label.position = inset
 
 
 ## Die oberste Zeile, darin die linkeste Zelle: Dort steht das Symbol (die Referenz nimmt dieselbe
@@ -303,9 +524,24 @@ func _on_mouse_entered() -> void:
 	if _is_drag_active:
 		return
 	_is_hovered = true
-	queue_redraw()
+	_fade_hover_to(1.0)
 
 
 func _on_mouse_exited() -> void:
 	_is_hovered = false
+	_fade_hover_to(0.0)
+
+
+## Fährt das Aufhellen in `ui_config.hover_tween_s` auf den Zielwert.
+func _fade_hover_to(target_amount: float) -> void:
+	if _hover_tween != null:
+		_hover_tween.kill()
+	_hover_tween = create_tween()
+	_hover_tween.tween_method(
+		_set_hover_amount, _hover_amount, target_amount, ui_config.hover_tween_s
+	)
+
+
+func _set_hover_amount(new_amount: float) -> void:
+	_hover_amount = new_amount
 	queue_redraw()

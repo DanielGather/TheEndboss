@@ -23,3 +23,4 @@ stats = SubResource("Resource_p5a4i")
 id = "warlock_claws"
 display_name = "Warlock-Klauen"
 icon_ref = "equip-hands"
+color = Color(0.36, 0.22, 0.5, 1)

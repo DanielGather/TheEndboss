@@ -60,41 +60,45 @@ func test_the_real_config_has_the_tile_colors_of_the_reference_project() -> void
 	# draggedOpacity 0.3.
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.tile_background, Color("#1e2638"))
-	assert_eq(config.tile_border_color, Color("#3a4660"))
-	assert_eq(config.hover_background, Color("#2a3550"))
-	assert_eq(config.hover_border_color, Color("#7b8fc0"))
+	# Bewusst anders als die Referenz: Smaragd-Palette des Inventar-Looks (PRD Inventar-Look 2.2,
+	# docs/PRD_Inventar_Look_Godot.md): Zellfarbe, Rand `rgba(0,0,0,0.45)`, Akzent #10b981.
+	assert_eq(config.tile_background, Color("#2b3a35"))
+	assert_eq(config.tile_border_color, Color(0.0, 0.0, 0.0, 0.45))
+	assert_eq(config.hover_background, Color("#3b4f48"))
+	assert_eq(config.hover_border_color, Color("#7fd8b4"))
 	assert_eq(config.selected_border_color, Color("#ffd54f"))
-	assert_eq(config.active_grid_border_color, Color("#34d399"))
+	assert_eq(config.active_grid_border_color, Color("#10b981"))
 	assert_almost_eq(config.dragged_opacity, 0.3, 0.0001)
 
 
 func test_the_real_config_has_the_tile_border_width_of_the_reference_project() -> void:
-	# index.css, .item-grid__tile: border: 1px solid (innerhalb der Zelle, `box-sizing: border-box`).
+	# Prototyp: border 2px solid #0007 (innerhalb des Items, nur an den Außenkanten).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.tile_border_width_px, 1)
+	assert_eq(config.tile_border_width_px, 2)
 
 
 func test_the_real_config_has_the_preview_colors_of_the_reference_project() -> void:
-	# GRID_PREVIEW_UI: validColor rgba(76, 175, 80, 0.5), invalidColor rgba(224, 92, 92, 0.5).
+	# PRD Inventar-Look 2.2: ok #10b981, bad #ef4444, jeweils mit 33 % Deckkraft.
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
 	assert_true(
-		config.preview_valid_color.is_equal_approx(Color(76 / 255.0, 175 / 255.0, 80 / 255.0, 0.5))
+		config.preview_valid_color.is_equal_approx(
+			Color(16 / 255.0, 185 / 255.0, 129 / 255.0, 0.33)
+		)
 	)
 	assert_true(
 		config.preview_invalid_color.is_equal_approx(
-			Color(224 / 255.0, 92 / 255.0, 92 / 255.0, 0.5)
+			Color(239 / 255.0, 68 / 255.0, 68 / 255.0, 0.33)
 		)
 	)
 
 
-func test_the_preview_colors_are_half_transparent_and_differ() -> void:
+func test_the_preview_colors_are_translucent_and_differ() -> void:
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_almost_eq(config.preview_valid_color.a, 0.5, 0.01)
-	assert_almost_eq(config.preview_invalid_color.a, 0.5, 0.01)
+	assert_almost_eq(config.preview_valid_color.a, 0.33, 0.01)
+	assert_almost_eq(config.preview_invalid_color.a, 0.33, 0.01)
 	assert_ne(config.preview_valid_color, config.preview_invalid_color)
 	assert_gt(config.preview_valid_color.g, config.preview_valid_color.r, "gültig ist grün")
 	assert_gt(config.preview_invalid_color.r, config.preview_invalid_color.g, "ungültig ist rot")
@@ -121,14 +125,14 @@ func test_the_real_config_has_the_badge_outline_and_inset_of_the_reference_proje
 
 
 func test_the_real_config_has_the_grid_frame_of_the_reference_project() -> void:
-	# index.css, .item-grid: border 2px solid var(--panel-border) (#2c303c), Linien 1 px in
-	# derselben Farbe.
+	# Bewusst anders: Linien 2 px (bei 1280x720 bleibt eine 1-px-Linie sonst unsichtbar) und die
+	# Linienfarbe `line` #24382f des Inventar-Looks (PRD Inventar-Look 2.2 und 2.5).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
 	assert_eq(config.grid_border_width_px, 2)
-	assert_eq(config.grid_line_width_px, 1)
-	assert_eq(config.grid_line_color, Color("#262e3f"))
-	assert_eq(config.grid_border_color, Color("#262e3f"))
+	assert_eq(config.grid_line_width_px, 2)
+	assert_eq(config.grid_line_color, Color("#24382f"))
+	assert_eq(config.grid_border_color, Color("#24382f"))
 
 
 func test_the_real_config_has_the_tooltip_text_of_the_reference_project() -> void:
@@ -144,8 +148,11 @@ func test_the_real_config_has_the_titles_of_the_reference_project() -> void:
 	# InventoryGrids.tsx, GRID_TITLES.
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.active_grid_title, "Aktives Raster (Werte zählen)")
-	assert_eq(config.storage_grid_title, "Lager (Reserve, Werte zählen nicht)")
+	# Bewusst anders: Titel und grauer Zusatz getrennt (Kopfzeile des festen Fensters).
+	assert_eq(config.active_grid_title, "Aktives Raster")
+	assert_eq(config.active_grid_subtitle, "· zählt für Werte")
+	assert_eq(config.storage_grid_title, "Lager")
+	assert_eq(config.storage_grid_subtitle_format, "· %d×%d")
 
 
 func test_the_real_config_has_a_german_hint_with_a_key_placeholder() -> void:

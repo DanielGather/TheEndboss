@@ -7,3 +7,6 @@ script = ExtResource("1_m38vn")
 id = "raw_ore_mithril"
 display_name = "Mithril-Erz"
 icon_ref = "ore-mithril"
+stack_max = 50
+short_name = "Erz"
+color = Color(0.35, 0.5, 0.6, 1)

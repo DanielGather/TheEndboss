@@ -9,7 +9,11 @@ const ProfileScreenScene = preload("res://src/features/profile/profile_screen.ts
 
 ## Alle Beschriftungen, die das Profil haben darf: der Reset-Knopf mit seinen zwei Stufen.
 const ALLOWED_BUTTON_TEXTS: Array[String] = [
-	"Fortschritt zurücksetzen", "Ja, endgültig zurücksetzen", "Abbrechen"
+	"Fortschritt zurücksetzen",
+	"Ja, endgültig zurücksetzen",
+	"Abbrechen",
+	"Neustart (Statistiken behalten)",
+	"Ja, neu starten",
 ]
 
 
@@ -34,6 +38,15 @@ func test_the_profile_panel_holds_the_reset_button() -> void:
 	var reset_button := screen.get_node("%ResetProgressButton")
 	assert_true(reset_button is ResetProgressButton)
 	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(reset_button))
+
+
+func test_the_profile_panel_holds_the_restart_button_that_keeps_records() -> void:
+	var screen := _build_screen()
+
+	var restart_buttons := screen.find_children("RestartProgressButton", "", true, false)
+	assert_eq(restart_buttons.size(), 1)
+	assert_true((restart_buttons[0] as ResetProgressButton).keeps_records)
+	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(restart_buttons[0]))
 
 
 func test_there_is_no_sign_out_no_password_reset_and_no_account_data() -> void:

@@ -111,3 +111,51 @@ func test_a_mirror_hint_without_a_key_placeholder_is_rejected() -> void:
 	config.mirror_hint_format = " Mit F spiegeln."
 
 	assert_string_contains(_problems_text(config), "mirror_hint_format")
+
+
+func test_a_label_size_of_zero_is_rejected() -> void:
+	for property_name: String in [
+		"label_font_size_px", "label_single_cell_font_size_px", "short_label_max_cells"
+	]:
+		var config := _valid_config()
+		config.set(property_name, 0)
+
+		assert_string_contains(_problems_text(config), property_name)
+
+
+func test_a_duration_of_zero_is_rejected() -> void:
+	for property_name: String in ["window_flash_duration_s", "toast_duration_s", "toast_fade_s"]:
+		var config := _valid_config()
+		config.set(property_name, 0.0)
+
+		assert_string_contains(_problems_text(config), property_name)
+
+
+func test_the_new_texts_need_their_placeholders() -> void:
+	var cases: Dictionary[String, String] = {
+		"occupancy_format": "Belegt",
+		"tooltip_category_format": "{category}",
+		"open_mode_button_format": "Öffnen",
+		"window_location_format": "in",
+	}
+	for property_name in cases:
+		var config := _valid_config()
+		config.set(property_name, cases[property_name])
+
+		assert_string_contains(_problems_text(config), property_name)
+
+
+func test_the_category_text_follows_the_equipment_slot() -> void:
+	var config := _valid_config()
+	var item := GridEquipmentItemDef.new()
+	var expected_texts: Dictionary[GridEquipmentItemDef.EquipmentSlot, String] = {
+		GridEquipmentItemDef.EquipmentSlot.HEAD: config.category_gear_text,
+		GridEquipmentItemDef.EquipmentSlot.FEET: config.category_gear_text,
+		GridEquipmentItemDef.EquipmentSlot.NECK: config.category_jewel_text,
+		GridEquipmentItemDef.EquipmentSlot.RING: config.category_jewel_text,
+		GridEquipmentItemDef.EquipmentSlot.FRAME: config.category_frame_text,
+	}
+	for equipment_slot in expected_texts:
+		item.equipment_slot = equipment_slot
+
+		assert_eq(config.get_category_text(item), expected_texts[equipment_slot])

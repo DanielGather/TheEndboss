@@ -54,9 +54,7 @@ func test_a_result_changes_no_other_part_of_the_save() -> void:
 
 	var after := game_state.save_data
 	assert_same(after.skills, before.skills)
-	assert_same(after.inventory, before.inventory)
-	assert_same(after.active_grid, before.active_grid)
-	assert_same(after.storage_grid, before.storage_grid)
+	assert_same(after.holdings, before.holdings)
 	assert_same(after.account_stats, before.account_stats)
 	assert_same(after.item_upgrades, before.item_upgrades)
 	assert_eq(after.boss_loot_claim_count, before.boss_loot_claim_count)

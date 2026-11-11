@@ -7,3 +7,6 @@ script = ExtResource("1_prjhb")
 id = "ingot_copper"
 display_name = "Kupferbarren"
 icon_ref = "ingot-copper"
+stack_max = 20
+short_name = "Barr."
+color = Color(0.761, 0.439, 0.239, 1)

@@ -21,30 +21,42 @@ extends Resource
 ## Schriftgröße, hier ist es ein Bild und hat einen eigenen Wert.
 @export var cell_icon_size_px: int = 28
 
+## Wie viel heller der Hintergrund eines Items mit Farbe beim Überfahren wird (0 bis 1, 0,08 = 8 %).
+@export var hover_lighten: float = 0.08
+## Dauer dieses Aufhellens in Sekunden.
+@export var hover_tween_s: float = 0.08
+## Radius der abgerundeten Außenecken eines Items in Pixeln.
+@export var item_corner_radius_px: int = 4
+## Abstand des Items zur Zellkante, nur an den Außenkanten, in Pixeln.
+@export var item_gap_px: int = 1
+## Wie weit sich die Zellen eines deckenden Items an den Innenkanten überlappen, in Pixeln.
+## Verhindert feine Nähte, wenn das Fenster verkleinert wird (1280x720).
+@export var item_seam_overlap_px: int = 1
+
 @export_group("Raster")
 ## Dicke des Rahmens um ein Raster in Pixeln.
 @export var grid_border_width_px: int = 2
 ## Dicke der Rasterlinien zwischen den Zellen in Pixeln.
-@export var grid_line_width_px: int = 1
+@export var grid_line_width_px: int = 2
 ## Farbe der Rasterlinien (`--panel-border`).
-@export var grid_line_color: Color = Color("#262e3f")
+@export var grid_line_color: Color = Color("#24382f")
 ## Farbe des Rahmens um das Lager (`--panel-border`).
-@export var grid_border_color: Color = Color("#262e3f")
+@export var grid_border_color: Color = Color("#24382f")
 ## Farbe des Rahmens um das aktive Raster: dessen Items zählen für die Werte
 ## (`activeGridBorderColor`).
-@export var active_grid_border_color: Color = Color("#34d399")
+@export var active_grid_border_color: Color = Color("#10b981")
 
 @export_group("Zellfarben")
 ## Hintergrund einer Zelle, die zu einem Item gehört (`background`).
-@export var tile_background: Color = Color("#1e2638")
+@export var tile_background: Color = Color("#2b3a35")
 ## Rahmen einer Item-Zelle (`borderColor`).
-@export var tile_border_color: Color = Color("#3a4660")
+@export var tile_border_color: Color = Color(0.0, 0.0, 0.0, 0.45)
 ## Dicke dieses Rahmens in Pixeln (`border: 1px`); er liegt innerhalb der Zelle. 0 = kein Rahmen.
-@export var tile_border_width_px: int = 1
+@export var tile_border_width_px: int = 2
 ## Hintergrund aller Zellen des Items unter dem Mauszeiger (`hoverBackground`).
-@export var hover_background: Color = Color("#2a3550")
+@export var hover_background: Color = Color("#3b4f48")
 ## Rahmen aller Zellen des Items unter dem Mauszeiger (`hoverBorderColor`).
-@export var hover_border_color: Color = Color("#7b8fc0")
+@export var hover_border_color: Color = Color("#7fd8b4")
 ## Rahmen aller Zellen des per Rechtsklick gewählten Items (`selectedBorderColor`).
 @export var selected_border_color: Color = Color("#ffd54f")
 ## Deckkraft (0 bis 1) des gezogenen Items an seinem alten Platz: Es bleibt blass stehen
@@ -53,9 +65,31 @@ extends Resource
 
 @export_group("Vorschau")
 ## Zielzellen, wenn das gezogene Item dort passt (`validColor`).
-@export var preview_valid_color: Color = Color(76.0 / 255.0, 175.0 / 255.0, 80.0 / 255.0, 0.5)
+@export var preview_valid_color: Color = Color(16.0 / 255.0, 185.0 / 255.0, 129.0 / 255.0, 0.33)
 ## Zielzellen, wenn das gezogene Item dort nicht passt (`invalidColor`).
-@export var preview_invalid_color: Color = Color(224.0 / 255.0, 92.0 / 255.0, 92.0 / 255.0, 0.5)
+@export var preview_invalid_color: Color = Color(239.0 / 255.0, 68.0 / 255.0, 68.0 / 255.0, 0.33)
+
+## Zielzellen beim Hineinlegen in eine Tasche und beim Zusammenlegen von Stapeln (blau), wenn es
+## geht; geht es nicht, gilt die rote Vorschau.
+@export var preview_transfer_color: Color = Color(59.0 / 255.0, 130.0 / 255.0, 246.0 / 255.0, 0.4)
+
+@export_group("Taschen und Stapel")
+## Marke oben links an einer Tasche; `%d×%d` sind die Spalten und Zeilen ihres Inneren.
+@export var bag_marker_format: String = "▦ %d×%d"
+## Schriftgröße der Marke in Pixeln.
+@export var marker_font_size_px: int = 11
+## Schriftgröße der Mengenzahl unten rechts an einem Stapel in Pixeln.
+@export var count_font_size_px: int = 14
+## Farbe der diagonalen Streifen auf einer Tasche (unterscheidet sie von Ausrüstung).
+@export var bag_stripe_color: Color = Color(1.0, 1.0, 1.0, 0.12)
+## Abstand der Streifen in Pixeln.
+@export var bag_stripe_spacing_px: int = 9
+## Breite der Streifen in Pixeln.
+@export var bag_stripe_width_px: float = 2.0
+## Farbe des inneren Randes einer Tasche, deren Fenster offen ist.
+@export var open_bag_border_color: Color = Color("#10b981")
+## Breite dieses inneren Randes in Pixeln.
+@export var open_bag_border_width_px: int = 2
 
 @export_group("Verbessern-Marke")
 ## Farbe der "+2"-Marke am Item, sobald es verbessert wurde (`badgeColor`).
@@ -70,17 +104,103 @@ extends Resource
 ## Abstand der Marke zur rechten und zur unteren Kante der Zelle in Pixeln.
 @export var upgrade_badge_inset_px: int = 2
 
+@export_group("Beschriftung")
+## Schriftgröße des Schriftzugs im Item (Prototyp: 11 px bei Grundschrift 16 px; hier bei 24 px).
+@export var label_font_size_px: int = 15
+## Schriftgröße bei Items mit nur einem Feld.
+@export var label_single_cell_font_size_px: int = 13
+## Bis zu dieser Zahl von Feldern zeigt das Item seinen Kurznamen (`ItemDef.short_name`), größere
+## den vollen Namen.
+@export var short_label_max_cells: int = 2
+## Farbe des Schriftzugs.
+@export var label_color: Color = Color.WHITE
+## Farbe des Schattens hinter dem Schriftzug.
+@export var label_shadow_color: Color = Color(0.0, 0.0, 0.0, 0.8)
+## Versatz des Schattens in Pixeln nach rechts und unten.
+@export var label_shadow_offset_px: int = 1
+
+@export_group("Belegt-Anzeige")
+## Zeile unter jedem Raster; erst die belegten, dann die vorhandenen Felder.
+@export var occupancy_format: String = "Belegt %d / %d Felder"
+
 @export_group("Tooltip")
 ## Kantenlänge des Symbols neben dem Namen im Tooltip.
 @export var tooltip_icon_size_px: int = 24
+## Zeile "Kategorie · Größe" im Infokasten; `{category}` und `{size}` (z. B. "2×3").
+@export var tooltip_category_format: String = "{category} · {size}"
+## Kategorie einer Ausrüstung (Kopf, Brust, Beine, Waffe, Schultern, Hände, Füße).
+@export var category_gear_text: String = "Ausrüstung"
+## Kategorie von Schmuck (Hals, Ring).
+@export var category_jewel_text: String = "Schmuck"
+## Kategorie eines Rahmens (Juwelier).
+@export var category_frame_text: String = "Rahmen"
+## Kategorie von Material (Erz, Barren).
+@export var category_material_text: String = "Material"
+## Kategorie einer Tasche.
+@export var category_bag_text: String = "Tasche"
+## Kategorie einer Station.
+@export var category_station_text: String = "Station"
+## Zeile bei einem Stapel; `{count}` Stück liegen da, `{max}` passen auf einen Stapel.
+@export var tooltip_stack_format: String = "{count} / {max} im Stapel"
+## Zeile bei einer Tasche; `{width}` und `{height}` sind die Innengröße, `{filter}` die erlaubten
+## Kategorien.
+@export var tooltip_bag_format: String = "Innen {width}×{height} · {filter}"
+## Hinweiszeile bei einer Tasche.
+@export var tooltip_bag_hint: String = "Doppelklick oder Rechtsklick öffnet"
+## Was eine Tasche ohne Filter annimmt.
+@export var bag_filter_all_text: String = "Alles"
+## Trenner der erlaubten Kategorien.
+@export var bag_filter_separator: String = ", "
+
+@export_group("Fenster")
+## Knopf zum Umschalten der Öffnen-Art; `%s` ist eine der beiden Beschriftungen unten.
+@export var open_mode_button_format: String = "Öffnen als: %s"
+## Beschriftung der Art "schwebende Fenster".
+@export var open_mode_floating_text: String = "schwebende Fenster"
+## Beschriftung der Art "Seitenleiste".
+@export var open_mode_sidebar_text: String = "Seitenleiste rechts"
+## Beschriftung des Schließen-Knopfes eines Fensters.
+@export var window_close_text: String = "✕"
+## Ort hinter dem Titel eines Fensters; `%s` ist der Ort ("Lager").
+@export var window_location_format: String = "· in %s"
+## Abstand eines neuen schwebenden Fensters rechts und oberhalb des Mauszeigers in Pixeln.
+@export var window_open_offset_px: Vector2i = Vector2i(18, -30)
+## Mindestabstand eines Fensters zum Rand des Bildbereichs in Pixeln.
+@export var window_margin_px: int = 8
+## Dauer des grünen Aufblinkens eines schon offenen Fensters in Sekunden.
+@export var window_flash_duration_s: float = 0.5
+## Dauer des Einblendens eines neuen Fensters in Sekunden.
+@export var window_open_duration_s: float = 0.12
+## Anfangsgröße (Faktor) eines neuen Fensters beim Einblenden; es wächst auf 1.
+@export var window_open_start_scale: float = 0.96
+## Farbe dieses Aufblinkens (Smaragd).
+@export var window_flash_color: Color = Color("#10b981")
+
+@export_group("Kurzmeldung")
+## Wie lange eine Kurzmeldung unten in der Mitte sichtbar bleibt, in Sekunden.
+@export var toast_duration_s: float = 1.8
+## Dauer des Ausblendens in Sekunden.
+@export var toast_fade_s: float = 0.2
+## Abstand der Kurzmeldung zum unteren Rand in Pixeln.
+@export var toast_bottom_margin_px: int = 22
 ## Text im Tooltip, wenn alle Werte des Items 0 sind (`noStatsText`).
 @export var no_stats_text: String = "Keine Werte"
 
 @export_group("Texte")
-## Titel des aktiven Rasters (`GRID_TITLES.active`).
-@export var active_grid_title: String = "Aktives Raster (Werte zählen)"
-## Titel des Lagers (`GRID_TITLES.storage`).
-@export var storage_grid_title: String = "Lager (Reserve, Werte zählen nicht)"
+## Titel des aktiven Rasters (Kopfzeile des festen Fensters).
+@export var active_grid_title: String = "Aktives Raster"
+## Grauer Zusatz hinter diesem Titel.
+@export var active_grid_subtitle: String = "· zählt für Werte"
+## Graue Zeile über dem aktiven Raster.
+@export var active_grid_caption: String = "Nur Ausrüstung, Schmuck, Rahmen"
+## Graue Zeile über dem Innenraster im Fenster einer Tasche.
+@export var bag_window_caption: String = "Inhalt"
+## Titel des Lagers (Kopfzeile des festen Fensters).
+@export var storage_grid_title: String = "Lager"
+## Grauer Zusatz hinter dem Lager-Titel; `%d×%d` sind Spalten und Zeilen.
+@export var storage_grid_subtitle_format: String = "· %d×%d"
+## Graue Zeile über dem Lager.
+@export var storage_grid_caption: String = "Alles hier zählt nicht für Werte"
 ## Hinweis unter den Rastern; `%s` ist der Name der Taste, die `rotate_item` belegt (aus der
 ## InputMap, nicht fest eingetragen).
 @export var hint_format: String = "Item ziehen, um es zu verschieben. Beim Ziehen mit %s drehen."
@@ -89,6 +209,12 @@ extends Resource
 @export var mirror_hint_format: String = " Mit %s spiegeln."
 ## Meldung, wenn ein Verschieben abgelehnt wurde; `%s` ist die Meldung der Domain (`GRID_*`).
 @export var move_failed_format: String = "Verschieben fehlgeschlagen: %s"
+## Kurzmeldung, wenn ein Item in eine Tasche gelegt wurde; `%s` ist ihr Name.
+@export var toast_moved_into_format: String = "→ %s"
+## Kurzmeldung, wenn nur ein Teil eines Stapels hineinpasste.
+@export var toast_partial_text: String = "Nicht alles passte hinein"
+## Kurzmeldung, wenn Beute keinen Platz fand; `%d` Stück `%s` (Name) gingen verloren.
+@export var toast_loot_lost_format: String = "Lager voll – %d %s verloren"
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: Maße sind positiv, Rahmen nicht negativ, die
@@ -101,6 +227,9 @@ func validate() -> Array[String]:
 		"cell_icon_size_px": cell_icon_size_px,
 		"upgrade_badge_font_size_px": upgrade_badge_font_size_px,
 		"tooltip_icon_size_px": tooltip_icon_size_px,
+		"label_font_size_px": label_font_size_px,
+		"label_single_cell_font_size_px": label_single_cell_font_size_px,
+		"short_label_max_cells": short_label_max_cells,
 	}
 	for size_name in positive_sizes:
 		if positive_sizes[size_name] <= 0:
@@ -114,6 +243,12 @@ func validate() -> Array[String]:
 		"tile_border_width_px": tile_border_width_px,
 		"upgrade_badge_outline_px": upgrade_badge_outline_px,
 		"upgrade_badge_inset_px": upgrade_badge_inset_px,
+		"label_shadow_offset_px": label_shadow_offset_px,
+		"window_margin_px": window_margin_px,
+		"toast_bottom_margin_px": toast_bottom_margin_px,
+		"item_corner_radius_px": item_corner_radius_px,
+		"item_gap_px": item_gap_px,
+		"item_seam_overlap_px": item_seam_overlap_px,
 	}
 	for width_name in frame_widths:
 		if frame_widths[width_name] < 0:
@@ -123,6 +258,29 @@ func validate() -> Array[String]:
 
 	if is_nan(dragged_opacity) or dragged_opacity <= 0.0 or dragged_opacity > 1.0:
 		problems.append("dragged_opacity muss in (0, 1] liegen (ist %s)." % dragged_opacity)
+
+	if is_nan(hover_lighten) or hover_lighten < 0.0 or hover_lighten > 1.0:
+		problems.append("hover_lighten muss in [0, 1] liegen (ist %s)." % hover_lighten)
+	if (
+		is_nan(window_open_start_scale)
+		or window_open_start_scale <= 0.0
+		or window_open_start_scale > 1.0
+	):
+		problems.append(
+			"window_open_start_scale muss in (0, 1] liegen (ist %s)." % window_open_start_scale
+		)
+	var durations_s: Dictionary[String, float] = {
+		"window_flash_duration_s": window_flash_duration_s,
+		"window_open_duration_s": window_open_duration_s,
+		"hover_tween_s": hover_tween_s,
+		"toast_duration_s": toast_duration_s,
+		"toast_fade_s": toast_fade_s,
+	}
+	for duration_name in durations_s:
+		if is_nan(durations_s[duration_name]) or durations_s[duration_name] <= 0.0:
+			problems.append(
+				"%s muss größer als 0 sein (ist %s)." % [duration_name, durations_s[duration_name]]
+			)
 
 	# Eine unsichtbare Vorschau ließe den Spieler nicht sehen, ob das Item passt.
 	var preview_colors: Dictionary[String, Color] = {
@@ -141,10 +299,36 @@ func _append_text_problems(problems: Array[String]) -> void:
 	var texts: Dictionary[String, String] = {
 		"active_grid_title": active_grid_title,
 		"storage_grid_title": storage_grid_title,
+		"active_grid_subtitle": active_grid_subtitle,
+		"active_grid_caption": active_grid_caption,
+		"storage_grid_subtitle_format": storage_grid_subtitle_format,
+		"storage_grid_caption": storage_grid_caption,
 		"no_stats_text": no_stats_text,
 		"hint_format": hint_format,
 		"mirror_hint_format": mirror_hint_format,
 		"move_failed_format": move_failed_format,
+		"toast_moved_into_format": toast_moved_into_format,
+		"toast_partial_text": toast_partial_text,
+		"bag_window_caption": bag_window_caption,
+		"toast_loot_lost_format": toast_loot_lost_format,
+		"bag_marker_format": bag_marker_format,
+		"tooltip_stack_format": tooltip_stack_format,
+		"tooltip_bag_format": tooltip_bag_format,
+		"tooltip_bag_hint": tooltip_bag_hint,
+		"bag_filter_all_text": bag_filter_all_text,
+		"category_material_text": category_material_text,
+		"category_bag_text": category_bag_text,
+		"category_station_text": category_station_text,
+		"occupancy_format": occupancy_format,
+		"tooltip_category_format": tooltip_category_format,
+		"category_gear_text": category_gear_text,
+		"category_jewel_text": category_jewel_text,
+		"category_frame_text": category_frame_text,
+		"open_mode_button_format": open_mode_button_format,
+		"open_mode_floating_text": open_mode_floating_text,
+		"open_mode_sidebar_text": open_mode_sidebar_text,
+		"window_close_text": window_close_text,
+		"window_location_format": window_location_format,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():
@@ -154,5 +338,53 @@ func _append_text_problems(problems: Array[String]) -> void:
 		problems.append('hint_format braucht den Platzhalter "%s" (die Taste zum Drehen).')
 	if not mirror_hint_format.contains("%s"):
 		problems.append('mirror_hint_format braucht den Platzhalter "%s" (die Taste zum Spiegeln).')
+	if not toast_moved_into_format.contains("%s"):
+		problems.append('toast_moved_into_format braucht den Platzhalter "%s" (den Namen).')
+	if not toast_loot_lost_format.contains("%d") or not toast_loot_lost_format.contains("%s"):
+		problems.append('toast_loot_lost_format braucht "%d" (Menge) und "%s" (Name).')
+	if not bag_marker_format.contains("%d"):
+		problems.append('bag_marker_format braucht die Platzhalter "%d" (Spalten und Zeilen).')
+	for placeholder: String in ["{count}", "{max}"]:
+		if not tooltip_stack_format.contains(placeholder):
+			problems.append("tooltip_stack_format braucht den Platzhalter %s." % placeholder)
+	for placeholder: String in ["{width}", "{height}", "{filter}"]:
+		if not tooltip_bag_format.contains(placeholder):
+			problems.append("tooltip_bag_format braucht den Platzhalter %s." % placeholder)
+	if bag_stripe_spacing_px <= 0:
+		problems.append("bag_stripe_spacing_px muss größer als 0 sein.")
 	if not move_failed_format.contains("%s"):
 		problems.append('move_failed_format braucht den Platzhalter "%s" (die Meldung der Domain).')
+	if not storage_grid_subtitle_format.contains("%d"):
+		problems.append(
+			'storage_grid_subtitle_format braucht die Platzhalter "%d" (Spalten und Zeilen).'
+		)
+	if not occupancy_format.contains("%d"):
+		problems.append('occupancy_format braucht die Platzhalter "%d" (belegt und vorhanden).')
+	for format_name: String in ["open_mode_button_format", "window_location_format"]:
+		if not String(get(format_name)).contains("%s"):
+			problems.append('%s braucht den Platzhalter "%s".' % [format_name, "%s"])
+	for placeholder: String in ["{category}", "{size}"]:
+		if not tooltip_category_format.contains(placeholder):
+			problems.append("tooltip_category_format braucht den Platzhalter %s." % placeholder)
+
+
+## Die Kategorie, die der Infokasten für dieses Item nennt (`ItemCategory`): Material, Ausrüstung,
+## Schmuck, Rahmen, Tasche oder Station.
+func get_category_text(item: ItemDef) -> String:
+	return get_kind_text(ItemCategory.of(item))
+
+
+## Der Name einer Kategorie.
+func get_kind_text(kind: ItemCategory.Kind) -> String:
+	match kind:
+		ItemCategory.Kind.FRAME:
+			return category_frame_text
+		ItemCategory.Kind.JEWEL:
+			return category_jewel_text
+		ItemCategory.Kind.MATERIAL:
+			return category_material_text
+		ItemCategory.Kind.BAG:
+			return category_bag_text
+		ItemCategory.Kind.STATION:
+			return category_station_text
+	return category_gear_text

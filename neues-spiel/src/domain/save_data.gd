@@ -1,6 +1,6 @@
 class_name SaveData
 extends RefCounted
-## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 6 (`CharacterSaveData`, Schema
+## Der gesamte Spielstand als eine typisierte Klasse, Schema-Version 7 (`CharacterSaveData`, Schema
 ## v5, in characterSave.ts). `to_dict` und `from_dict` sind die einzige Dictionary-Grenze: Nur dort
 ## gibt es untypisierte Dictionaries, `from_dict` wandelt sofort in typisierte Klassen um und prüft
 ## die Struktur (`SaveDictReader`) und den Inhalt (`SaveContentCheck`).
@@ -11,16 +11,25 @@ extends RefCounted
 ## Bestwerte und Spielzeit (Vorbereitung der Rangliste, keine TheIdle-Vorlage); ein Dokument der
 ## Version 1 hebt `SaveMigration` vor dem Lesen an.
 ##
+## Version 7 (Inventar 2.0, PRD Inventar 6): Es gibt kein Mengen-Inventar mehr. Material liegt als
+## Stapel (`count`) in den Rastern und in den Taschen (`bag_contents`, Instanz-ID der Tasche ->
+## Einträge); `next_stack_number` liefert die IDs neuer Stapel. Ein Dokument der Version 6 hebt
+## `SaveMigration` an; sein altes Mengen-Inventar steht dann kurz als `legacy_inventory` im
+## Dokument, `SaveInventoryMigration` legt es nach dem Lesen in Taschen und Lager.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 6
+const SCHEMA_VERSION: int = 7
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
 const KEY_SKILLS: String = "skills"
-const KEY_INVENTORY: String = "inventory"
+const KEY_BAG_CONTENTS: String = "bag_contents"
+const KEY_NEXT_STACK_NUMBER: String = "next_stack_number"
+## Nur in einem Dokument, das gerade von Version 6 angehoben wurde (das alte Mengen-Inventar).
+const KEY_LEGACY_INVENTORY: String = "legacy_inventory"
 const KEY_ACTIVE_GRID: String = "active_grid"
 const KEY_STORAGE_GRID: String = "storage_grid"
 const KEY_ACCOUNT_STATS: String = "account_stats"
@@ -34,12 +43,17 @@ const KEY_QUALITY_PITY: String = "quality_pity"
 
 ## Level und XP von Schmelzen und Schmieden.
 var skills: SkillSet
-## Menge je Item-ID im Mengen-Inventar (Rohstoffe und Barren; Ausrüstung liegt nur in den Rastern).
-var inventory: Dictionary[String, int] = {}
+## Alles, was der Spieler besitzt: aktives Raster, Lager, Taschen-Inhalte und der Zähler der
+## Stapel-IDs.
+var holdings: ItemHoldings
 ## Items im aktiven Raster (zählen für die Charakterwerte).
-var active_grid: Array[GridItemEntry] = []
-## Items im Lager.
-var storage_grid: Array[GridItemEntry] = []
+var active_grid: Array[GridItemEntry]:
+	get:
+		return holdings.active_grid
+## Items im Lager (Material als Stapel, Taschen, Ausrüstung).
+var storage_grid: Array[GridItemEntry]:
+	get:
+		return holdings.storage_grid
 ## All-Time-Zähler (gefertigte Stücke, Schaden, Kills).
 var account_stats: AccountStats
 ## Upgrade-Stufe je Item-Instanz (Instanz-ID -> Stufe). Eine fehlende Instanz hat Stufe 0.
@@ -64,9 +78,7 @@ var quality_pity: Dictionary[Skills.SkillType, int] = {}
 
 static func create(
 	skill_set: SkillSet,
-	quantities: Dictionary[String, int],
-	active_entries: Array[GridItemEntry],
-	storage_entries: Array[GridItemEntry],
+	item_holdings: ItemHoldings,
 	stats: AccountStats,
 	upgrade_levels: Dictionary[String, int],
 	records: Dictionary[String, BossRecord],
@@ -77,13 +89,12 @@ static func create(
 	pity_counters: Dictionary[Skills.SkillType, int] = {}
 ) -> SaveData:
 	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
+	assert(item_holdings != null, "Der Spielstand braucht seinen Besitz.")
 	assert(stats != null, "Der Spielstand braucht die Account-Stats.")
 	assert(claim_count >= 0, "Der Zähler der Beute-Abholungen ist nie negativ: %d" % claim_count)
 	var save_data := SaveData.new()
 	save_data.skills = skill_set
-	save_data.inventory = quantities
-	save_data.active_grid = active_entries
-	save_data.storage_grid = storage_entries
+	save_data.holdings = item_holdings
 	save_data.account_stats = stats
 	save_data.item_upgrades = upgrade_levels
 	save_data.boss_records = records
@@ -95,15 +106,13 @@ static func create(
 	return save_data
 
 
-## Ein neuer Charakter (`create-character` in TheIdle): beide Skills auf Level 1, leeres Inventar,
-## leeres aktives Raster, die Starter-Items im Lager (`InventoryGrid.build_starter_storage_grid`),
+## Ein neuer Charakter (`create-character` in TheIdle): beide Skills auf Level 1, leeres aktives
+## Raster, die Starter-Items und Taschen im Lager (`InventoryGrid.build_starter_storage_grid`),
 ## alle Zähler null.
 static func create_new(game_content: GameContent) -> SaveData:
 	return create(
 		SkillSet.create_initial(),
-		{},
-		[],
-		InventoryGrid.build_starter_storage_grid(game_content),
+		ItemHoldings.create([], InventoryGrid.build_starter_storage_grid(game_content)),
 		AccountStats.create_empty(),
 		{},
 		{},
@@ -111,9 +120,19 @@ static func create_new(game_content: GameContent) -> SaveData:
 	)
 
 
+## Ein Neustart von ganz vorne, der die Aufzeichnungen behält: Alles ist wie bei `create_new`, nur
+## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte) und die Boss-Rekorde stammen von hier.
+func restarted_keeping_records(game_content: GameContent) -> SaveData:
+	return SaveData.create_new(game_content).with_account_stats(account_stats).with_boss_records(
+		boss_records
+	)
+
+
 ## Das Dokument (aus der Datei) als Spielstand: erst lesen und die Form prüfen
-## (`SaveDictReader`), dann gegen den Inhalt prüfen (`SaveContentCheck`), dann die Raster
-## reparieren (`InventoryGrid.repair_grid_layouts`, in der Referenz `withRepairedGrids`: Items,
+## (`SaveDictReader`), dann gegen den Inhalt prüfen (`SaveContentCheck`), bei einem Dokument von
+## Version 6 das alte Mengen-Inventar in Taschen und Lager legen (`SaveInventoryMigration`), dann
+## die Raster reparieren (`InventoryGrid.repair_grid_layouts`, in der Referenz
+## `withRepairedGrids`: Items,
 ## die nach einer Änderung der Item-Formen über den Rand ragen oder überlappen, rücken an die erste
 ## freie Stelle). Erfolg ist ein `LoadedSave`, ein Fehlschlag ein `Outcome.failure()` mit
 ## stabilem `SAVE_*`-Code (siehe `ErrorCodes`). Das übergebene Dokument bleibt unverändert.
@@ -122,11 +141,16 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 	var read_outcome := SaveDictReader.read(raw_data)
 	if not read_outcome.is_ok:
 		return read_outcome
-	var read_save_data := (read_outcome as LoadedSave).save_data
+	var read_save := read_outcome as LoadedSave
+	var read_save_data := read_save.save_data
 
 	var content_outcome := SaveContentCheck.check(read_save_data, game_content)
 	if not content_outcome.is_ok:
 		return content_outcome
+	if read_save.is_migrated_from_inventory:
+		read_save_data = SaveInventoryMigration.place_legacy_inventory(
+			read_save_data, read_save.legacy_inventory, game_content
+		)
 	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
 
 
@@ -141,9 +165,7 @@ static func get_skill_key(skill_type: Skills.SkillType) -> String:
 func with_skills(new_skills: SkillSet) -> SaveData:
 	return SaveData.create(
 		new_skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -155,12 +177,10 @@ func with_skills(new_skills: SkillSet) -> SaveData:
 	)
 
 
-func with_inventory(new_inventory: Dictionary[String, int]) -> SaveData:
+func with_holdings(new_holdings: ItemHoldings) -> SaveData:
 	return SaveData.create(
 		skills,
-		new_inventory,
-		active_grid,
-		storage_grid,
+		new_holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -175,9 +195,7 @@ func with_inventory(new_inventory: Dictionary[String, int]) -> SaveData:
 func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		new_active_grid,
-		storage_grid,
+		holdings.with_active_grid(new_active_grid),
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -192,9 +210,7 @@ func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		new_storage_grid,
+		holdings.with_storage_grid(new_storage_grid),
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -209,9 +225,7 @@ func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		new_account_stats,
 		item_upgrades,
 		boss_records,
@@ -226,9 +240,7 @@ func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		new_item_upgrades,
 		boss_records,
@@ -243,9 +255,7 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		item_upgrades,
 		new_boss_records,
@@ -260,9 +270,7 @@ func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> Save
 func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry]) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -277,9 +285,7 @@ func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry
 func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -299,9 +305,7 @@ func with_quality_data(
 ) -> SaveData:
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -325,12 +329,9 @@ func without_quality_of(instance_id: String) -> SaveData:
 	return with_quality_data(remaining_qualities, remaining_effects, quality_pity)
 
 
-## Alle Einträge beider Raster: erst das aktive Raster, dann das Lager.
+## Alle Einträge aller Container: das aktive Raster, das Lager, dann die Taschen.
 func get_all_grid_entries() -> Array[GridItemEntry]:
-	var all_entries: Array[GridItemEntry] = []
-	all_entries.append_array(active_grid)
-	all_entries.append_array(storage_grid)
-	return all_entries
+	return holdings.get_all_entries()
 
 
 ## Das Dokument für die Datei: nur Zahlen, Texte, Listen und Dictionaries. Eine Kopie, die
@@ -361,9 +362,10 @@ func to_dict() -> Dictionary:
 	return {
 		KEY_SCHEMA_VERSION: SCHEMA_VERSION,
 		KEY_SKILLS: skills_document,
-		KEY_INVENTORY: _int_map_to_dictionary(inventory),
 		KEY_ACTIVE_GRID: _grid_to_array(active_grid),
 		KEY_STORAGE_GRID: _grid_to_array(storage_grid),
+		KEY_BAG_CONTENTS: _bag_contents_to_dictionary(),
+		KEY_NEXT_STACK_NUMBER: holdings.next_stack_number,
 		KEY_ACCOUNT_STATS:
 		{
 			"equipment_crafted_count": account_stats.equipment_crafted_count,
@@ -392,9 +394,9 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		return self
 	return SaveData.create(
 		skills,
-		inventory,
-		repaired_layouts.active_grid,
-		repaired_layouts.storage_grid,
+		holdings.with_active_grid(repaired_layouts.active_grid).with_storage_grid(
+			repaired_layouts.storage_grid
+		),
 		account_stats,
 		item_upgrades,
 		boss_records,
@@ -404,6 +406,13 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		item_artwork_effects,
 		quality_pity
 	)
+
+
+func _bag_contents_to_dictionary() -> Dictionary:
+	var written_contents := {}
+	for bag_id in holdings.bag_contents:
+		written_contents[bag_id] = _grid_to_array(holdings.bag_contents[bag_id].entries)
+	return written_contents
 
 
 func _pity_to_dictionary() -> Dictionary:
@@ -433,6 +442,7 @@ static func _grid_to_array(grid_entries: Array[GridItemEntry]) -> Array:
 					"row": grid_entry.row,
 					"rotation_quarter_turns": grid_entry.rotation_quarter_turns,
 					"mirrored": grid_entry.is_mirrored,
+					"count": grid_entry.count,
 				}
 			)
 		)

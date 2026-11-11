@@ -87,7 +87,8 @@ func test_the_tooltip_has_the_frame_of_the_ui_redesign() -> void:
 	assert_not_null(panel_style, "TooltipPanel hat keinen Panel-Rahmen")
 	if panel_style == null:
 		return
-	assert_eq(panel_style.bg_color, Color("#0e131c", 0.98))
-	assert_eq(panel_style.border_color, Color("#364158"))
+	# PRD Inventar-Look 2.4: bg #000000E6, Rand 1 px `line` #24382f, Radius 6.
+	assert_eq(panel_style.bg_color, Color("#000000e6"))
+	assert_eq(panel_style.border_color, Color("#24382f"))
 	assert_eq(panel_style.border_width_left, 1)
-	assert_eq(panel_style.corner_radius_top_left, 10)
+	assert_eq(panel_style.corner_radius_top_left, 6)

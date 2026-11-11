@@ -133,7 +133,7 @@ func refresh() -> void:
 		_detail.show_recipe(
 			selected_recipe,
 			game_content,
-			save_data.inventory,
+			save_data.holdings.get_quantities(),
 			owned_quantities.get(selected_recipe.output_item_id, 0),
 			GameState.check_jewelcrafting_recipe(selected_recipe.id)
 		)

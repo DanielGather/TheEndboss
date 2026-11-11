@@ -71,10 +71,10 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 	assert_eq(panels(main).size(), 6)
 
 
-func test_the_loot_panel_is_part_of_the_main_scene() -> void:
+func test_the_loot_panel_is_gone_because_material_lives_in_the_containers() -> void:
 	var main := build_main()
 
-	assert_not_null(main.find_child("LootPanel", true, false))
+	assert_null(main.find_child("LootPanel", true, false))
 
 
 func test_the_debug_item_giver_is_there_in_a_debug_build() -> void:

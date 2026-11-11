@@ -40,7 +40,7 @@ func start_game_with(save_data: SaveData) -> void:
 
 ## Ein neuer Charakter (Starter-Items im Lager) mit diesem Inventar.
 func new_character_with_inventory(inventory: Dictionary[String, int]) -> SaveData:
-	return SaveData.create_new(game_content).with_inventory(inventory)
+	return SaveFixture.with_materials(SaveData.create_new(game_content), inventory, game_content)
 
 
 ## Ein neuer Charakter mit diesem Schmelz-Stand (Level, XP).

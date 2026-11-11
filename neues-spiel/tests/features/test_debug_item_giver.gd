@@ -85,7 +85,7 @@ func test_a_click_books_the_items_into_the_inventory_and_saves() -> void:
 
 	_buttons(giver)[0].pressed.emit()
 
-	assert_eq(GameState.save_data.inventory["raw_ore_copper"], 13)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 13)
 	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
 
 
@@ -95,7 +95,7 @@ func test_a_click_on_an_item_that_was_not_owned_adds_a_new_slot() -> void:
 
 	_buttons(giver)[2].pressed.emit()
 
-	assert_eq(GameState.save_data.inventory["raw_ore_mithril"], 10)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_mithril"), 10)
 
 
 func test_the_quantity_comes_from_the_config() -> void:
@@ -109,7 +109,7 @@ func test_the_quantity_comes_from_the_config() -> void:
 	_buttons(giver)[0].pressed.emit()
 
 	assert_eq(_buttons(giver)[0].text, "+25 Kupfererz")
-	assert_eq(GameState.save_data.inventory["raw_ore_copper"], 25)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 25)
 
 
 func test_after_a_click_it_says_what_was_given() -> void:

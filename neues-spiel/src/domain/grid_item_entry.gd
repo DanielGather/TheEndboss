@@ -17,6 +17,8 @@ var row: int
 var rotation_quarter_turns: int
 ## Ist die Form gespiegelt (links und rechts vertauscht, vor dem Drehen)?
 var is_mirrored: bool
+## Wie viele Stück dieser Instanz ein Stapel (Material) hält; 1 bei allem, was nicht stapelt.
+var count: int
 
 
 static func create(
@@ -25,11 +27,13 @@ static func create(
 	grid_column: int,
 	grid_row: int,
 	quarter_turns: int,
-	mirrored: bool = false
+	mirrored: bool = false,
+	stack_count: int = 1
 ) -> GridItemEntry:
 	assert(
 		quarter_turns >= 0 and quarter_turns <= 3, "Drehung muss 0 bis 3 sein: %d" % quarter_turns
 	)
+	assert(stack_count >= 1, "Ein Eintrag hält mindestens ein Stück: %d" % stack_count)
 	var entry := GridItemEntry.new()
 	entry.instance_id = instance
 	entry.item_id = item
@@ -37,6 +41,7 @@ static func create(
 	entry.row = grid_row
 	entry.rotation_quarter_turns = quarter_turns
 	entry.is_mirrored = mirrored
+	entry.count = stack_count
 	return entry
 
 
@@ -48,3 +53,23 @@ func get_position() -> Vector2i:
 ## Die Lage dieser Instanz ohne die IDs (Spalte, Zeile, Drehung, Spiegelung).
 func get_placement() -> GridPlacement:
 	return GridPlacement.create(column, row, rotation_quarter_turns, is_mirrored)
+
+
+## Dieselbe Instanz mit einer anderen Stückzahl.
+func with_count(new_count: int) -> GridItemEntry:
+	return GridItemEntry.create(
+		instance_id, item_id, column, row, rotation_quarter_turns, is_mirrored, new_count
+	)
+
+
+## Dieselbe Instanz (ID, Item, Stückzahl) an einer anderen Stelle.
+func with_placement(new_placement: GridPlacement) -> GridItemEntry:
+	return GridItemEntry.create(
+		instance_id,
+		item_id,
+		new_placement.column,
+		new_placement.row,
+		new_placement.rotation_quarter_turns,
+		new_placement.is_mirrored,
+		count
+	)

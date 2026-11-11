@@ -153,6 +153,18 @@ func get_equipment_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 	return shape_by_item_id
 
 
+## Ordnet jedem Item, das ein Feld im Container belegen kann, seine Form zu: Ausrüstung und
+## Taschen mit ihrer Form, Material (Stapel) als ein Feld. Eingabe für `ItemContainer`.
+func get_item_shapes_by_item_id() -> Dictionary[String, ItemShape]:
+	var shape_by_item_id: Dictionary[String, ItemShape] = get_equipment_shapes_by_item_id()
+	for item in items:
+		if item is BagItemDef and item.shape != null:
+			shape_by_item_id[item.id] = item.shape
+		elif item is StackableItemDef:
+			shape_by_item_id[item.id] = item.get_shape()
+	return shape_by_item_id
+
+
 ## Ordnet jedem Rahmen-Item (Juwelier) seine Boni zu (Eingabe für `FrameBonusCalc`).
 func get_frames_by_item_id() -> Dictionary[String, FrameDef]:
 	var frame_by_item_id: Dictionary[String, FrameDef] = {}
@@ -167,7 +179,6 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_validate_configs())
 	problems.append_array(_validate_items())
-	problems.append_array(_validate_inventory_slots())
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
@@ -235,34 +246,6 @@ func _validate_items() -> Array[String]:
 	return problems
 
 
-## Es darf je Kategorie des Mengen-Inventars nicht mehr verschiedene Stackable-Items geben, als
-## `InventoryCategory.INVENTORY_SLOT_CAP` Slots erlaubt (Beschluss 26). Dann passt jedes Item,
-## das es gibt, immer ins Inventar: Beute und Schmelz-Ergebnisse verfallen nie, weil die Kategorie
-## voll ist (in TheIdle verfielen sie still). Ausrüstung zählt nicht, sie liegt nur in den Rastern.
-func _validate_inventory_slots() -> Array[String]:
-	var problems: Array[String] = []
-	var stackable_count_by_category: Dictionary[InventoryCategory.Category, int] = {}
-	for item in items:
-		if item is StackableItemDef:
-			var category := InventoryCategory.category_for_item(item)
-			var count_so_far: int = stackable_count_by_category.get(category, 0)
-			stackable_count_by_category[category] = count_so_far + 1
-
-	var slot_cap := InventoryCategory.INVENTORY_SLOT_CAP
-	for category in stackable_count_by_category:
-		var stackable_count := stackable_count_by_category[category]
-		if stackable_count <= slot_cap:
-			continue
-		var category_name: String = InventoryCategory.Category.keys()[category]
-		problems.append(
-			(
-				"Kategorie %s: %d Stackable-Items, erlaubt sind höchstens %d (INVENTORY_SLOT_CAP)."
-				% [category_name, stackable_count, slot_cap]
-			)
-		)
-	return problems
-
-
 ## Das Raster-Setup (validateInventoryGridConfig in TheIdle): die Config selbst, jedes Starter-Item
 ## ist eine Ausrüstung und jede Form passt in ein leeres Raster. Ohne einen Tippfehler in der Form
 ## wäre das Item unsichtbar und gefertigte Teile fänden keinen Platz. Dass jede Ausrüstung eine
@@ -278,6 +261,9 @@ func _validate_inventory_grid() -> Array[String]:
 	for starter_item_id in inventory_grid_config.starter_storage_item_ids:
 		if not get_item(starter_item_id) is GridEquipmentItemDef:
 			problems.append('Starter-Item "%s" ist kein Ausrüstungs-Item.' % starter_item_id)
+	for starter_bag_id in inventory_grid_config.starter_bag_item_ids:
+		if not get_item(starter_bag_id) is BagItemDef:
+			problems.append('Starter-Tasche "%s" ist keine Tasche.' % starter_bag_id)
 	if config_problems.is_empty():
 		problems.append_array(_find_shape_fit_problems())
 	return problems

@@ -54,27 +54,10 @@ func test_smelting_ore_gives_an_ingot_and_xp_and_saves() -> void:
 	assert_false(craft_button.disabled, "10 Kupfererz reichen")
 	craft_button.pressed.emit()
 
-	var inventory := GameState.save_data.inventory
-	assert_eq(inventory["raw_ore_copper"], 0, "10 Kupfererz verbraucht")
-	assert_eq(inventory["ingot_copper"], 1, "1 Kupferbarren")
+	var holdings := GameState.save_data.holdings
+	assert_eq(holdings.count_of("raw_ore_copper"), 0, "10 Kupfererz verbraucht")
+	assert_eq(holdings.count_of("ingot_copper"), 1, "1 Kupferbarren")
 	var progress := GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING)
 	assert_eq(progress.xp, 10, "+10 Schmelz-XP")
 	assert_eq(repository.saved_documents.size(), 1, "genau einmal gespeichert")
 	assert_eq(repository.saved_documents[0], GameState.save_data.to_dict())
-
-
-func test_the_loot_panel_shows_the_result() -> void:
-	var main := _build_main()
-	_find_button(main, "+10 Kupfererz").pressed.emit()
-	var smelting_panel := main.find_child("SmeltingPanel", true, false)
-	(
-		(smelting_panel.get_node("%RecipeList").get_child(0).get_node("%Frame") as Button)
-		. pressed
-		. emit()
-	)
-
-	(smelting_panel.get_node("%Detail").get_node("%CraftButton") as Button).pressed.emit()
-
-	# Das Erz ist aufgebraucht (Menge 0, nicht mehr gezeigt), der Barren liegt in Slot 1.
-	var loot_panel := main.find_child("LootPanel", true, false)
-	assert_eq((loot_panel.get_node("%CountLabel") as Label).text, "1 / 16 Slots belegt")

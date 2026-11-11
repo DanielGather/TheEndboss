@@ -18,9 +18,10 @@ extends RefCounted
 
 const _DOCUMENT_KEYS: Array[String] = [
 	SaveData.KEY_SKILLS,
-	SaveData.KEY_INVENTORY,
 	SaveData.KEY_ACTIVE_GRID,
 	SaveData.KEY_STORAGE_GRID,
+	SaveData.KEY_BAG_CONTENTS,
+	SaveData.KEY_NEXT_STACK_NUMBER,
 	SaveData.KEY_ACCOUNT_STATS,
 	SaveData.KEY_ITEM_UPGRADES,
 	SaveData.KEY_BOSS_RECORDS,
@@ -40,7 +41,7 @@ const _ACCOUNT_STATS_KEYS: Array[String] = [
 	"play_time_ms",
 ]
 const _GRID_ENTRY_KEYS: Array[String] = [
-	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored"
+	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored", "count"
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _BOSS_RECORD_KEYS: Array[String] = [
@@ -72,14 +73,15 @@ func _read_document(raw_data: Variant) -> Outcome:
 
 	var expected_keys: Array[String] = [SaveData.KEY_SCHEMA_VERSION]
 	expected_keys.append_array(_DOCUMENT_KEYS)
+	var is_migrated := document.has(SaveData.KEY_LEGACY_INVENTORY)
+	if is_migrated:
+		expected_keys.append(SaveData.KEY_LEGACY_INVENTORY)
 	if not _has_exactly_keys(document, "Spielstand", expected_keys):
 		return _failure
 
 	var save_data := SaveData.create(
 		_read_skills(document[SaveData.KEY_SKILLS], SaveData.KEY_SKILLS),
-		_read_int_map(document[SaveData.KEY_INVENTORY], SaveData.KEY_INVENTORY),
-		_read_grid(document[SaveData.KEY_ACTIVE_GRID], SaveData.KEY_ACTIVE_GRID),
-		_read_grid(document[SaveData.KEY_STORAGE_GRID], SaveData.KEY_STORAGE_GRID),
+		_read_holdings(document),
 		_read_account_stats(document[SaveData.KEY_ACCOUNT_STATS], SaveData.KEY_ACCOUNT_STATS),
 		_read_int_map(document[SaveData.KEY_ITEM_UPGRADES], SaveData.KEY_ITEM_UPGRADES),
 		_read_boss_records(document[SaveData.KEY_BOSS_RECORDS], SaveData.KEY_BOSS_RECORDS),
@@ -93,9 +95,17 @@ func _read_document(raw_data: Variant) -> Outcome:
 		),
 		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY)
 	)
+	var legacy_inventory: Dictionary[String, int] = {}
+	if is_migrated:
+		legacy_inventory = _read_int_map(
+			document[SaveData.KEY_LEGACY_INVENTORY], SaveData.KEY_LEGACY_INVENTORY
+		)
 	if _failure != null:
 		return _failure
-	return LoadedSave.create(save_data)
+	var loaded_save := LoadedSave.create(save_data)
+	loaded_save.is_migrated_from_inventory = is_migrated
+	loaded_save.legacy_inventory = legacy_inventory
+	return loaded_save
 
 
 ## Die Version steht im Dokument selbst und wird zuerst geprüft: Ein Dokument einer anderen Version
@@ -293,6 +303,44 @@ func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossR
 	return records
 
 
+## Aktives Raster, Lager, Taschen-Inhalte und der Zähler der Stapel-IDs.
+func _read_holdings(document: Dictionary) -> ItemHoldings:
+	var next_stack := _read_int(
+		document[SaveData.KEY_NEXT_STACK_NUMBER], SaveData.KEY_NEXT_STACK_NUMBER
+	)
+	if not _require(
+		next_stack >= 0,
+		ErrorCodes.SAVE_INVALID_STRUCTURE,
+		"%s: darf nicht negativ sein (ist %d)." % [SaveData.KEY_NEXT_STACK_NUMBER, next_stack]
+	):
+		next_stack = 0
+	return ItemHoldings.create(
+		_read_grid(document[SaveData.KEY_ACTIVE_GRID], SaveData.KEY_ACTIVE_GRID),
+		_read_grid(document[SaveData.KEY_STORAGE_GRID], SaveData.KEY_STORAGE_GRID),
+		_read_bag_contents(document[SaveData.KEY_BAG_CONTENTS], SaveData.KEY_BAG_CONTENTS),
+		next_stack
+	)
+
+
+func _read_bag_contents(raw: Variant, label: String) -> Dictionary[String, BagContents]:
+	var contents_by_bag_id: Dictionary[String, BagContents] = {}
+	var document := _as_dictionary(raw, label)
+	for key: Variant in document:
+		if typeof(key) != TYPE_STRING or (key as String).is_empty():
+			_fail_structure("%s: eine Instanz-ID ist kein Text oder leer." % label)
+			continue
+		var bag_id: String = key
+		var bag_entries := _read_grid(document[bag_id], "%s.%s" % [label, bag_id])
+		if not _require(
+			not bag_entries.is_empty(),
+			ErrorCodes.SAVE_INVALID_STRUCTURE,
+			"%s.%s: eine leere Tasche hat keinen Eintrag." % [label, bag_id]
+		):
+			continue
+		contents_by_bag_id[bag_id] = BagContents.create(bag_id, bag_entries)
+	return contents_by_bag_id
+
+
 func _read_claim_count(raw: Variant) -> int:
 	var claim_count := _read_int(raw, SaveData.KEY_BOSS_LOOT_CLAIM_COUNT)
 	var is_valid := _require(
@@ -335,9 +383,20 @@ func _read_grid_entry(raw: Variant, label: String) -> GridItemEntry:
 		"%s.rotation_quarter_turns: muss 0 bis 3 sein (ist %d)." % [label, rotation]
 	)
 	var is_mirrored := _read_bool(document["mirrored"], "%s.mirrored" % label)
+	var stack_count := _read_int(document["count"], "%s.count" % label)
+	is_valid = (
+		is_valid
+		and _require(
+			stack_count >= 1,
+			ErrorCodes.SAVE_INVALID_STACK_COUNT,
+			"%s.count: muss mindestens 1 sein (ist %d)." % [label, stack_count]
+		)
+	)
 	if not is_valid:
 		return _placeholder_entry()
-	return GridItemEntry.create(instance_id, item_id, column, row, rotation, is_mirrored)
+	return GridItemEntry.create(
+		instance_id, item_id, column, row, rotation, is_mirrored, stack_count
+	)
 
 
 ## Texte (Item-IDs) als Schlüssel mit ganzen Zahlen als Werten (Inventar, Upgrade-Stufen).

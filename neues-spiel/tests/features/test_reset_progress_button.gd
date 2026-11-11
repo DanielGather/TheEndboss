@@ -14,6 +14,7 @@ extends UiStateTestCase
 # leeres aktives Raster und alle Zähler auf null (inventoryGrid.config.ts).
 
 const ResetButtonScene = preload("res://src/features/profile/reset_progress_button.tscn")
+const RestartButtonScene = preload("res://src/features/profile/restart_progress_button.tscn")
 
 
 func _build_button() -> ResetProgressButton:
@@ -113,7 +114,7 @@ func test_confirming_resets_to_a_new_character() -> void:
 	assert_eq(save_data.skills.smelting.xp, 0)
 	assert_eq(save_data.skills.smithing.level, 1)
 	assert_eq(save_data.skills.smithing.xp, 0)
-	assert_eq(save_data.inventory, {})
+	assert_eq(SaveFixture.material_quantities(save_data.holdings, GameState.game_content), {})
 	assert_eq(save_data.active_grid.size(), 0)
 	assert_eq(save_data.storage_grid.size(), 3, "die drei Starter-Items")
 	assert_eq(save_data.account_stats.equipment_crafted_count, 0)
@@ -167,6 +168,27 @@ func test_the_reset_is_announced_to_the_interface() -> void:
 	assert_signal_emitted(GameState, "skill_changed")
 	assert_signal_emitted(GameState, "account_stats_changed")
 	assert_signal_emitted(GameState, "stats_changed")
+
+
+# Neustart mit Aufzeichnungen (keeps_records)
+
+
+func test_the_restart_variant_keeps_account_stats_and_boss_records() -> void:
+	var button := add_child_autofree(RestartButtonScene.instantiate()) as ResetProgressButton
+	_started_with_progress()
+	var stats_before := GameState.save_data.account_stats
+	var records_before := GameState.save_data.boss_records.size()
+	_press(button, "ResetButton")
+
+	_press(button, "ConfirmButton")
+
+	var save_data := GameState.save_data
+	assert_same(save_data.account_stats, stats_before)
+	assert_eq(save_data.boss_records.size(), records_before)
+	assert_eq(SaveFixture.material_quantities(save_data.holdings, GameState.game_content), {})
+	assert_eq(save_data.skills.smelting.level, 1)
+	assert_eq(save_data.storage_grid.size(), 3, "die drei Starter-Items")
+	assert_eq(repository.saved_documents.size(), 1)
 
 
 # Ohne Spiel

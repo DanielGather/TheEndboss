@@ -8,6 +8,11 @@ var save_data: SaveData
 ## Es gab noch keine Spielstand-Datei, `save_data` ist ein neuer Charakter (`SaveData.create_new`).
 ## Immer `false` bei `SaveData.from_dict`.
 var is_new_character: bool
+## Das Dokument kam von Schema-Version 6: Sein Mengen-Inventar steht in `legacy_inventory` und
+## muss noch in Taschen und Lager gelegt werden (`SaveInventoryMigration`). Sonst immer `false`.
+var is_migrated_from_inventory: bool = false
+## Das alte Mengen-Inventar (Item-ID -> Menge) eines Dokuments von Version 6.
+var legacy_inventory: Dictionary[String, int] = {}
 
 
 func _init() -> void:

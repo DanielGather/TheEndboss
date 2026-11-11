@@ -19,6 +19,8 @@ const _VERSION_WITH_MIRRORING: int = 4
 const _VERSION_WITH_JEWELCRAFTING: int = 5
 ## Die Version, auf die Dokumente der Version 5 gehoben werden.
 const _VERSION_WITH_QUALITY: int = 6
+## Die Version, auf die Dokumente der Version 6 gehoben werden.
+const _VERSION_WITH_BAGS: int = 7
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -36,7 +38,31 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_jewelcrafting(document)
 	while _read_version(document) == _VERSION_WITH_QUALITY - 1:
 		_upgrade_to_quality(document)
+	while _read_version(document) == _VERSION_WITH_BAGS - 1:
+		_upgrade_to_bags(document)
 	return document
+
+
+## Version 6 → 7 (Inventar 2.0): Jeder Eintrag in den Rastern hat ein Feld `count` (1), es gibt
+## `bag_contents` (leer) und `next_stack_number` (0), und das Mengen-Inventar heißt nun
+## `legacy_inventory`. Die Migration kennt den Inhalt nicht: Taschen und Stapel legt
+## `SaveInventoryMigration` nach dem Lesen an. Ein schon vorhandenes Feld bleibt.
+static func _upgrade_to_bags(document: Dictionary) -> void:
+	for grid_key: String in [SaveData.KEY_ACTIVE_GRID, SaveData.KEY_STORAGE_GRID]:
+		var grid_entries: Variant = document.get(grid_key)
+		if typeof(grid_entries) != TYPE_ARRAY:
+			continue
+		for grid_entry: Variant in grid_entries:
+			if typeof(grid_entry) == TYPE_DICTIONARY and not grid_entry.has("count"):
+				grid_entry["count"] = 1
+	if not document.has(SaveData.KEY_BAG_CONTENTS):
+		document[SaveData.KEY_BAG_CONTENTS] = {}
+	if not document.has(SaveData.KEY_NEXT_STACK_NUMBER):
+		document[SaveData.KEY_NEXT_STACK_NUMBER] = 0
+	if document.has("inventory") and not document.has(SaveData.KEY_LEGACY_INVENTORY):
+		document[SaveData.KEY_LEGACY_INVENTORY] = document["inventory"]
+	document.erase("inventory")
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_BAGS
 
 
 ## Version 5 → 6: Qualitätsstufen, Kunstwerk-Effekte und Mitleids-Zähler, anfangs leer (Normal).

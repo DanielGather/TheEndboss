@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="1_base"]
+
+[node name="RestartProgressButton" instance=ExtResource("1_base")]
+keeps_records = true
+
+[node name="ResetButton" parent="." index="0"]
+text = "Neustart (Statistiken behalten)"
+
+[node name="QuestionLabel" parent="ConfirmBox" index="0"]
+text = "Wirklich neu starten? Level, Inventar, Ausrüstung und Dungeon-Fortschritt gehen verloren. Spielzeit, Schaden, Kills und Boss-Rekorde bleiben."
+
+[node name="ConfirmButton" parent="ConfirmBox/Buttons" index="0"]
+text = "Ja, neu starten"

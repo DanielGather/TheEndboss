@@ -7,3 +7,6 @@ script = ExtResource("1_lcnvd")
 id = "raw_ore_copper"
 display_name = "Kupfererz"
 icon_ref = "ore-copper"
+stack_max = 50
+short_name = "Erz"
+color = Color(0.478, 0.31, 0.153, 1)

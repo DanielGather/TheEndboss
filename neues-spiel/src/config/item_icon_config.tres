@@ -91,6 +91,21 @@ script = ExtResource("1_k3vpl")
 icon_ref = "equip-frame"
 placeholder_color = Color(0.72156864, 0.4509804, 0.2, 1)
 
+[sub_resource type="Resource" id="Resource_bagore"]
+script = ExtResource("1_k3vpl")
+icon_ref = "bag-ore"
+placeholder_color = Color(0.35686275, 0.27450982, 0.21176471, 1)
+
+[sub_resource type="Resource" id="Resource_bagpack"]
+script = ExtResource("1_k3vpl")
+icon_ref = "bag-leather-backpack"
+placeholder_color = Color(0.2901961, 0.23137255, 0.16470589, 1)
+
+[sub_resource type="Resource" id="Resource_bagbox"]
+script = ExtResource("1_k3vpl")
+icon_ref = "bag-jewelry-box"
+placeholder_color = Color(0.41960785, 0.1764706, 0.36078432, 1)
+
 [resource]
 script = ExtResource("6_74t57")
-icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1")])
+icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1"), SubResource("Resource_bagore"), SubResource("Resource_bagpack"), SubResource("Resource_bagbox")])

@@ -1,0 +1,59 @@
+class_name BagWindowContent
+extends VBoxContainer
+## Der Inhalt des Fensters einer Tasche (PRD Inventar 3.4): das Innenraster mit grauer Überschrift
+## und der Zeile "Belegt X / Y Felder" darunter. Das Raster ist ein `ItemGridBoard` für den
+## Container dieser Tasche (`bag_instance_id`), es nimmt Items an und gibt sie her wie das Lager.
+## Verschwindet die Tasche (zerstört), meldet der Inhalt `bag_gone`, damit das Fenster zugeht.
+##
+## Wer ihn einhängt, ruft erst `setup` auf (vor dem Einhängen in den Baum) und verbindet die
+## Signale des Rasters (`get_board`).
+
+## Die Tasche gibt es nicht mehr im Lager.
+signal bag_gone(bag_instance_id: String)
+
+## Texte und Maße.
+@export var ui_config: InventoryGridUiConfig
+
+## Die Instanz-ID der Tasche, deren Inneres gezeigt wird.
+var bag_instance_id: String = ""
+
+@onready var _caption: Label = %Caption
+@onready var _occupancy_label: Label = %OccupancyLabel
+
+
+## Legt fest, welche Tasche gezeigt wird. Vor dem Einhängen in den Baum aufrufen.
+func setup(new_bag_instance_id: String) -> void:
+	bag_instance_id = new_bag_instance_id
+	get_board().bag_instance_id = new_bag_instance_id
+
+
+func _ready() -> void:
+	_caption.text = ui_config.bag_window_caption
+	GameState.grid_changed.connect(_update)
+	GameState.load_state_changed.connect(_update.unbind(1))
+	_update()
+
+
+## Das Raster mit dem Inhalt der Tasche (auch vor dem Einhängen in den Baum).
+func get_board() -> ItemGridBoard:
+	return get_node("%Board") as ItemGridBoard
+
+
+func _update() -> void:
+	if not GameState.has_game():
+		return
+	var container_def := GameState.save_data.holdings.get_container_def(
+		bag_instance_id, GameState.game_content
+	)
+	if container_def == null:
+		bag_gone.emit(bag_instance_id)
+		return
+	var holdings := GameState.save_data.holdings
+	var occupied_cells := InventoryGrid.count_occupied_cells(
+		holdings.get_bag_entries(bag_instance_id),
+		GameState.game_content.get_item_shapes_by_item_id()
+	)
+	_occupancy_label.text = (
+		ui_config.occupancy_format % [occupied_cells, container_def.size.x * container_def.size.y]
+	)
+	_occupancy_label.visible = GameState.game_content.feature_flags.inventory_labels

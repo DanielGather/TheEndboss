@@ -78,7 +78,7 @@ func test_forfeit_ends_the_run_books_the_loot_and_shows_the_result() -> void:
 
 	assert_false(get_tree().paused)
 	assert_eq(world.get_run().get_ending(), DungeonRun.Ending.DIED)
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 2)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 2)
 	assert_true((world.get_node("%ResultScreen") as DungeonResultScreen).visible)
 	assert_signal_not_emitted(world, "exit_requested", "der Ergebnis-Bildschirm bleibt")
 

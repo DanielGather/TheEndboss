@@ -5,7 +5,7 @@ extends Outcome
 ## `BossLootClaim.apply_boss_loot_claim` aufrufen.
 
 ## Das Lager mit dem Beuteteil am Ende. Das Lager im Zustand bleibt unverändert.
-var storage_grid: Array[GridItemEntry] = []
+var holdings: ItemHoldings
 ## Instanz-ID des neuen Beuteteils (`boss-loot-<Zähler>`), schon im `storage_grid` eingetragen.
 var instance_id: String
 
@@ -14,11 +14,10 @@ func _init() -> void:
 	super(true, "", "")
 
 
-static func create(
-	grid_entries: Array[GridItemEntry], new_instance_id: String
-) -> BossLootClaimPlan:
+static func create(holdings_result: ItemHoldings, new_instance_id: String) -> BossLootClaimPlan:
+	assert(holdings_result != null, "Ein Plan braucht den Besitz nach der Abholung.")
 	assert(not new_instance_id.is_empty(), "Ein Plan braucht die Instanz-ID des neuen Items.")
 	var plan := BossLootClaimPlan.new()
-	plan.storage_grid = grid_entries
+	plan.holdings = holdings_result
 	plan.instance_id = new_instance_id
 	return plan

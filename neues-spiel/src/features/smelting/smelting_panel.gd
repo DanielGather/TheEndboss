@@ -40,7 +40,7 @@ func refresh() -> void:
 		return
 
 	var game_content := GameState.game_content
-	var inventory := GameState.save_data.inventory
+	var inventory := GameState.save_data.holdings.get_quantities()
 	var smelting_progress := GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING)
 	_skill_badge.show_skill(
 		SKILL_NAME, smelting_progress, game_content.get_level_curve(Skills.SkillType.SMELTING)

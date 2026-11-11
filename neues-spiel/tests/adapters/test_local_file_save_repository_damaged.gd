@@ -58,14 +58,14 @@ func test_json_that_is_not_an_object_gives_the_structure_code() -> void:
 
 
 func test_a_save_of_another_schema_version_gives_the_version_code() -> void:
-	write_text(save_path(), '{"schema_version": 7}')
+	write_text(save_path(), '{"schema_version": 8}')
 
 	assert_eq(repository().load_game(game_content).code, ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION)
 
 
 func test_a_valid_document_with_an_unknown_item_gives_the_code_of_the_content_check() -> void:
 	var document := SaveFixture.rich_document()
-	document["inventory"]["does_not_exist"] = 1
+	document["bag_contents"]["starter-bag-0-bag_ore"][0]["item_id"] = "does_not_exist"
 	write_text(save_path(), JSON.stringify(document))
 
 	assert_eq(repository().load_game(game_content).code, ErrorCodes.SAVE_UNKNOWN_ITEM)

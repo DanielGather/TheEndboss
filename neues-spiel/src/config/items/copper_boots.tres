@@ -21,3 +21,4 @@ stats = SubResource("Resource_7uo6a")
 id = "copper_boots"
 display_name = "Kupferstiefel"
 icon_ref = "equip-feet"
+color = Color(0.54, 0.32, 0.19, 1)

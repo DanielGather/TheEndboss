@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="2_reset"]
 [ext_resource type="PackedScene" path="res://src/features/profile/account_stats_panel.tscn" id="3_stats"]
 
+[ext_resource type="PackedScene" path="res://src/features/profile/restart_progress_button.tscn" id="4_restart"]
+
 [node name="ProfileScreen" type="VBoxContainer"]
 
 [node name="ProfilePanel" parent="." instance=ExtResource("1_panel")]
@@ -13,6 +15,9 @@ title = "Profil"
 
 [node name="ResetProgressButton" parent="ProfilePanel" instance=ExtResource("2_reset")]
 unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RestartProgressButton" parent="ProfilePanel" instance=ExtResource("4_restart")]
 layout_mode = 2
 
 [node name="AccountStatsPanel" parent="." instance=ExtResource("3_stats")]

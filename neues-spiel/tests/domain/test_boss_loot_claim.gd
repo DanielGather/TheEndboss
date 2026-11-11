@@ -27,7 +27,7 @@ func before_all() -> void:
 func _state(
 	storage_grid: Array[GridItemEntry], boss_loot_claim_count: int = 0
 ) -> BossLootClaimState:
-	return BossLootClaimState.create(storage_grid, boss_loot_claim_count)
+	return BossLootClaimState.create(ItemHoldings.create([], storage_grid), boss_loot_claim_count)
 
 
 func _claim(
@@ -62,7 +62,7 @@ func test_it_puts_the_chosen_item_with_the_instance_id_of_the_counter_into_the_e
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
 	assert_eq(
-		GridFixture.describe((outcome as BossLootClaimPlan).storage_grid),
+		GridFixture.describe((outcome as BossLootClaimPlan).holdings.storage_grid),
 		["boss-loot-7:warlock_helm@0,0/0"]
 	)
 
@@ -75,7 +75,7 @@ func test_it_leaves_existing_items_alone_and_does_not_change_its_input() -> void
 	var outcome := _claim(_state(existing, 2), WARLOCK, "warlock_ring")
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
-	var storage_grid := (outcome as BossLootClaimPlan).storage_grid
+	var storage_grid := (outcome as BossLootClaimPlan).holdings.storage_grid
 	assert_eq(storage_grid.size(), 2)
 	assert_eq(GridFixture.describe(storage_grid).slice(0, 1), ["crafted-0:warlock_helm@0,0/0"])
 	assert_eq(GridFixture.describe(existing), ["crafted-0:warlock_helm@0,0/0"])
@@ -136,11 +136,11 @@ func test_the_chosen_item_goes_to_the_first_free_spot_without_overlapping() -> v
 	var after_second := _claimed(after_first, WARLOCK, "warlock_helm")
 
 	assert_eq(
-		GridFixture.describe(after_second.storage_grid),
+		GridFixture.describe(after_second.holdings.storage_grid),
 		["boss-loot-0:warlock_helm@0,0/0", "boss-loot-1:warlock_helm@2,0/0"]
 	)
 	var layout_check := InventoryGrid.validate_grid_layout(
-		after_second.storage_grid,
+		after_second.holdings.storage_grid,
 		_game_content.inventory_grid_config.storage_grid_size,
 		_game_content.get_equipment_shapes_by_item_id()
 	)
@@ -177,7 +177,7 @@ func test_the_instance_id_is_boss_loot_followed_by_the_counter() -> void:
 func test_two_claims_get_different_instance_ids() -> void:
 	var after_first := _claimed(_state([]), WARLOCK, "warlock_ring")
 	var second_plan := _claim(after_first, WARLOCK, "warlock_ring") as BossLootClaimPlan
-	var first_id := after_first.storage_grid[0].instance_id
+	var first_id := after_first.holdings.storage_grid[0].instance_id
 
 	assert_eq(first_id, "boss-loot-0")
 	assert_eq(second_plan.instance_id, "boss-loot-1")
@@ -191,7 +191,7 @@ func test_applying_a_claim_raises_the_counter_by_one_and_takes_the_storage_of_th
 	var claimed := BossLootClaim.apply_boss_loot_claim(state, plan)
 
 	assert_eq(claimed.boss_loot_claim_count, 5)
-	assert_same(claimed.storage_grid, plan.storage_grid)
+	assert_same(claimed.holdings.storage_grid, plan.holdings.storage_grid)
 
 
 func test_planning_and_applying_do_not_change_the_state_they_were_given() -> void:
@@ -200,7 +200,7 @@ func test_planning_and_applying_do_not_change_the_state_they_were_given() -> voi
 	_claimed(state, WARLOCK, "warlock_ring")
 
 	assert_eq(state.boss_loot_claim_count, 4)
-	assert_eq(state.storage_grid.size(), 0)
+	assert_eq(state.holdings.storage_grid.size(), 0)
 
 
 func test_a_rejected_claim_does_not_use_up_an_instance_id() -> void:
@@ -216,20 +216,24 @@ func test_a_claimed_id_never_equals_a_crafted_id_even_with_the_same_number() -> 
 	# Beide Zähler beginnen bei 0 und wachsen unabhängig: crafted-3 und boss-loot-3 sind
 	# verschiedene Instanz-IDs und liegen nebeneinander im Lager.
 	var crafted_state := CraftingState.create(
-		SkillSet.create_initial(), {"ingot_copper": 3}, [], AccountStats.create(3, 0.0, 0, 0, 0, 0)
+		SkillSet.create_initial(),
+		SaveFixture.holdings_with({"ingot_copper": 3}, _game_content),
+		AccountStats.create(3, 0.0, 0, 0, 0, 0)
 	)
 	var crafted_plan := SmithingCraft.plan_smithing_craft(
 		crafted_state, "craft_iron_hat", _game_content
 	)
-	var crafted_grid := (crafted_plan as SmithingCraftPlan).storage_grid_with_item
-	assert_eq(crafted_grid[0].instance_id, "crafted-3")
+	var crafted_holdings := (crafted_plan as SmithingCraftPlan).holdings_after
+	assert_eq(crafted_holdings.storage_grid[0].instance_id, "crafted-3")
 
-	var claimed := _claimed(_state(crafted_grid, 3), WARLOCK, "warlock_ring")
+	var claimed := _claimed(BossLootClaimState.create(crafted_holdings, 3), WARLOCK, "warlock_ring")
 
-	assert_eq(claimed.storage_grid[1].instance_id, "boss-loot-3")
-	assert_ne(claimed.storage_grid[0].instance_id, claimed.storage_grid[1].instance_id)
+	assert_eq(claimed.holdings.storage_grid[1].instance_id, "boss-loot-3")
+	assert_ne(
+		claimed.holdings.storage_grid[0].instance_id, claimed.holdings.storage_grid[1].instance_id
+	)
 	var layout_check := InventoryGrid.validate_grid_layout(
-		claimed.storage_grid,
+		claimed.holdings.storage_grid,
 		_game_content.inventory_grid_config.storage_grid_size,
 		_game_content.get_equipment_shapes_by_item_id()
 	)

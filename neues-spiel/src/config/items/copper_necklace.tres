@@ -20,3 +20,5 @@ stats = SubResource("Resource_stats")
 id = "copper_necklace"
 display_name = "Kupferkette"
 icon_ref = "equip-neck"
+short_name = "Kette"
+color = Color(0.54, 0.32, 0.19, 1)

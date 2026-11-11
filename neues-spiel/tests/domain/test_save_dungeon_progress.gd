@@ -48,7 +48,7 @@ func test_replacing_the_progress_keeps_every_other_part_and_the_original() -> vo
 	)
 
 	assert_true(original.dungeon_progress.is_empty())
-	assert_eq(changed.inventory, original.inventory)
+	assert_same(changed.holdings, original.holdings)
 	assert_eq(changed.boss_records, original.boss_records)
 	assert_eq(changed.boss_loot_claim_count, original.boss_loot_claim_count)
 	assert_eq(changed.item_upgrades, original.item_upgrades)
@@ -60,7 +60,7 @@ func test_every_other_replacement_keeps_the_progress() -> void:
 	var changed := (
 		save_data
 		. with_boss_loot_claim_count(5)
-		. with_inventory({} as Dictionary[String, int])
+		. with_holdings(ItemHoldings.create_empty())
 		. with_item_upgrades({} as Dictionary[String, int])
 	)
 
@@ -75,8 +75,8 @@ func test_a_version_2_document_without_progress_loads_with_an_empty_progress() -
 	var save_data := assert_loaded(read_document(document))
 
 	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], 6)
-	assert_eq(save_data.inventory["raw_ore_copper"], 12)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
+	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
 
 
 func test_a_document_without_the_progress_field_in_version_3_is_rejected() -> void:
@@ -123,4 +123,4 @@ func test_a_version_1_document_is_migrated_through_all_steps() -> void:
 	var save_data := assert_loaded(read_document(JSON.parse_string(text)))
 
 	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], 6)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)

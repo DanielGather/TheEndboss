@@ -15,6 +15,10 @@ enum Step {
 	CONFIRMING,
 }
 
+## Statt alles zurückzusetzen, einen Neustart machen, der Account-Stats und Boss-Rekorde behält
+## (`GameState.restart_keeping_records`).
+@export var keeps_records: bool = false
+
 var _step: Step = Step.IDLE
 
 @onready var _reset_button: Button = %ResetButton
@@ -54,7 +58,9 @@ func _on_cancel_button_pressed() -> void:
 
 
 func _on_confirm_button_pressed() -> void:
-	var outcome := GameState.reset_progress()
+	var outcome := (
+		GameState.restart_keeping_records() if keeps_records else GameState.reset_progress()
+	)
 	if not outcome.is_ok:
 		_message_label.text = outcome.message
 		_message_label.visible = true

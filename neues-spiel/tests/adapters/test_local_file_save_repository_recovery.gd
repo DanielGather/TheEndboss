@@ -77,9 +77,9 @@ func test_a_missing_main_file_with_an_empty_temporary_file_is_a_new_character() 
 
 
 func test_a_temporary_file_that_fails_the_full_check_is_a_new_character() -> void:
-	# Gültiges JSON, aber ein unbekanntes Item im Inventar: from_dict lehnt es ab.
+	# Gültiges JSON, aber ein unbekanntes Item in einer Tasche: from_dict lehnt es ab.
 	var document := SaveFixture.rich_document()
-	document["inventory"]["does_not_exist"] = 1
+	document["bag_contents"]["starter-bag-0-bag_ore"][0]["item_id"] = "does_not_exist"
 	write_text(_temporary_path(), JSON.stringify(document))
 
 	var outcome := repository().load_game(game_content)

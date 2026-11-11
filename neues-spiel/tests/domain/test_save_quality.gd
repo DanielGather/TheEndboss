@@ -13,7 +13,7 @@ const TIER := ItemQuality.Tier
 func _quality_save() -> SaveData:
 	var base_save := SaveFixture.rich_save()
 	var storage: Array[GridItemEntry] = base_save.storage_grid.duplicate()
-	storage.append(SaveFixture.entry("debug-0", "copper_ring", 6, 0))
+	storage.append(SaveFixture.entry("debug-0", "copper_ring", 8, 0))
 	var qualities: Dictionary[String, int] = {"debug-0": TIER.ARTWORK, "crafted-1": TIER.GOOD}
 	var effects: Dictionary[String, String] = {"debug-0": "twin_fire"}
 	var pity: Dictionary[Skills.SkillType, int] = {Skills.SkillType.JEWELCRAFTING: 7}
@@ -29,8 +29,8 @@ func _version_5_document() -> Dictionary:
 	return document
 
 
-func test_the_schema_version_is_6() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 6)
+func test_the_schema_version_is_at_least_6() -> void:
+	assert_gte(SaveData.SCHEMA_VERSION, 6)
 
 
 func test_a_new_character_has_no_quality_data() -> void:
@@ -47,7 +47,7 @@ func test_the_document_has_the_three_new_fields() -> void:
 	assert_eq(document["item_qualities"], {"debug-0": 4, "crafted-1": 1})
 	assert_eq(document["item_artwork_effects"], {"debug-0": "twin_fire"})
 	assert_eq(document["quality_pity"], {"jewelcrafting": 7})
-	assert_eq(document["schema_version"], 6)
+	assert_eq(document["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_the_quality_data_survives_the_json_round_trip() -> void:
@@ -65,7 +65,7 @@ func test_every_with_function_keeps_the_quality_data() -> void:
 	var original := _quality_save()
 	var changed_saves: Array[SaveData] = [
 		original.with_skills(original.skills),
-		original.with_inventory(original.inventory),
+		original.with_holdings(original.holdings),
 		original.with_active_grid(original.active_grid),
 		original.with_storage_grid(original.storage_grid),
 		original.with_account_stats(original.account_stats),
@@ -106,7 +106,7 @@ func test_removing_an_instance_without_quality_changes_nothing() -> void:
 func test_a_version_5_document_gets_empty_quality_fields() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(_version_5_document())
 
-	assert_eq(upgraded["schema_version"], 6)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["item_qualities"], {})
 	assert_eq(upgraded["item_artwork_effects"], {})
 	assert_eq(upgraded["quality_pity"], {})

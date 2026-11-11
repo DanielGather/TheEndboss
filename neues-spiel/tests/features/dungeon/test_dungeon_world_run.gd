@@ -36,7 +36,7 @@ func test_nothing_is_saved_during_the_run_only_at_its_end() -> void:
 	give_up(world)
 
 	assert_gt(repository.saved_documents.size(), 0)
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 3)
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 3)
 	assert_eq(GameState.save_data.account_stats.dungeon_kill_count, 2)
 	assert_eq(GameState.save_data.account_stats.total_damage_dealt, 17.0)
 

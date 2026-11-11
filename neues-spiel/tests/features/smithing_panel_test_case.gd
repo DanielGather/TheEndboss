@@ -56,19 +56,12 @@ func new_character_with_smithing(
 	return new_character_with_inventory(inventory).with_skills(skills)
 
 
-## Ein Charakter, dessen Lager bis zum Rand mit Ringen (eine Zelle) gefüllt ist: Es passt kein
-## weiteres Stück hinein. Die Zellen in `free_cells` bleiben frei (Spalte, Zeile); der Ring
-## "filler-<Spalte>-<Zeile>" liegt auf jeder anderen Zelle.
+## Ein Charakter, dessen Lager bis zum Rand mit Ringen (eine Zelle) gefüllt ist (siehe
+## `SaveFixture.with_full_storage`): Es passt kein weiteres Stück hinein. Die Zellen in `free_cells`
+## bleiben frei (Spalte, Zeile). Das Material liegt in einem Erzbeutel im Lager.
 func new_character_with_full_storage(
 	inventory: Dictionary[String, int], free_cells: Array[Vector2i] = []
 ) -> SaveData:
-	var storage_size := game_content.inventory_grid_config.storage_grid_size
-	var full_storage: Array[GridItemEntry] = []
-	for row in storage_size.y:
-		for column in storage_size.x:
-			if free_cells.has(Vector2i(column, row)):
-				continue
-			full_storage.append(
-				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
-			)
-	return new_character_with_inventory(inventory).with_storage_grid(full_storage)
+	return SaveFixture.with_full_storage(
+		SaveData.create_new(game_content), inventory, game_content, free_cells
+	)

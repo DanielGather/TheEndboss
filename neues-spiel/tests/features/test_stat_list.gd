@@ -234,7 +234,11 @@ func test_moving_equipment_into_the_active_grid_updates_the_rows() -> void:
 
 func test_an_upgrade_updates_the_rows() -> void:
 	var list := _build_list()
-	start_game_with(_character_with_hat_in_the_active_grid().with_inventory({"ingot_copper": 2}))
+	start_game_with(
+		SaveFixture.with_materials(
+			_character_with_hat_in_the_active_grid(), {"ingot_copper": 2}, GameState.game_content
+		)
+	)
 	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
 
 	var outcome := GameState.upgrade_item(HAT)

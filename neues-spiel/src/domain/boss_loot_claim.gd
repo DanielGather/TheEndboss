@@ -36,19 +36,17 @@ static func plan_boss_loot_claim(
 		)
 
 	var instance_id := "%s%d" % [INSTANCE_ID_PREFIX, state.boss_loot_claim_count]
-	var addition := InventoryGrid.add_item_with_full_failure(
-		state.storage_grid,
-		game_content.inventory_grid_config.storage_grid_size,
-		game_content.get_equipment_shapes_by_item_id(),
+	var addition := state.holdings.add_equipment_to_storage(
 		item_id,
 		instance_id,
 		ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE,
-		"Im Lager ist kein Platz mehr für dieses Item."
+		"Im Lager ist kein Platz mehr für dieses Item.",
+		game_content
 	)
 	if not addition.is_ok:
 		return addition
 
-	return BossLootClaimPlan.create((addition as GridAddition).entries, instance_id)
+	return BossLootClaimPlan.create((addition as HoldingsAddition).holdings, instance_id)
 
 
 ## Führt einen gültigen Plan aus: übernimmt das Lager des Plans und zählt die Abholung. Gibt den
@@ -56,4 +54,4 @@ static func plan_boss_loot_claim(
 static func apply_boss_loot_claim(
 	state: BossLootClaimState, plan: BossLootClaimPlan
 ) -> BossLootClaimState:
-	return BossLootClaimState.create(plan.storage_grid, state.boss_loot_claim_count + 1)
+	return BossLootClaimState.create(plan.holdings, state.boss_loot_claim_count + 1)

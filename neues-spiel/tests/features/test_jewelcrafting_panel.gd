@@ -207,14 +207,9 @@ func test_the_button_is_on_with_20_ingots() -> void:
 
 func test_the_button_is_off_with_a_reason_when_the_storage_is_full() -> void:
 	var panel := _build_panel()
-	var storage_size := game_content.inventory_grid_config.storage_grid_size
-	var full_storage: Array[GridItemEntry] = []
-	for row in storage_size.y:
-		for column in storage_size.x:
-			full_storage.append(
-				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
-			)
-	start_game_with(_character({"ingot_copper": 20}).with_storage_grid(full_storage))
+	start_game_with(
+		SaveFixture.with_full_storage(_character({}), {"ingot_copper": 20}, game_content)
+	)
 
 	_choose(panel)
 
@@ -229,7 +224,7 @@ func test_pressing_make_crafts_the_frame_into_the_storage_with_xp() -> void:
 
 	_craft_button(panel).pressed.emit()
 
-	assert_eq(GameState.save_data.inventory["ingot_copper"], 5)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 5)
 	var found_frame := false
 	for grid_entry in GameState.save_data.storage_grid:
 		found_frame = found_frame or grid_entry.item_id == "copper_wedge_frame"

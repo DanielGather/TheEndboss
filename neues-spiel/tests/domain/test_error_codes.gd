@@ -88,14 +88,13 @@ func test_save_codes_for_the_structure_match_the_reference_or_are_new() -> void:
 func test_save_codes_for_the_content_match_the_reference_or_are_new() -> void:
 	# Aus der Referenz (save-character, findItemUpgradesPatchViolation), gleiche Bedeutung:
 	assert_eq(ErrorCodes.SAVE_UNKNOWN_ITEM, "SAVE_UNKNOWN_ITEM")
-	assert_eq(ErrorCodes.SAVE_NEGATIVE_QUANTITY, "SAVE_NEGATIVE_QUANTITY")
-	assert_eq(ErrorCodes.SAVE_INVENTORY_CONTAINS_EQUIPMENT, "SAVE_INVENTORY_CONTAINS_EQUIPMENT")
-	assert_eq(ErrorCodes.SAVE_INVENTORY_CAP_EXCEEDED, "SAVE_INVENTORY_CAP_EXCEEDED")
 	assert_eq(ErrorCodes.SAVE_INVALID_ITEM_UPGRADES, "SAVE_INVALID_ITEM_UPGRADES")
 	assert_eq(ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE, "SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE")
 	assert_eq(ErrorCodes.SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH, "SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH")
 	# Neu in 4b:
-	assert_eq(ErrorCodes.SAVE_GRID_CONTAINS_NON_EQUIPMENT, "SAVE_GRID_CONTAINS_NON_EQUIPMENT")
+	assert_eq(ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM, "SAVE_CONTAINER_REJECTS_ITEM")
+	assert_eq(ErrorCodes.SAVE_INVALID_STACK_COUNT, "SAVE_INVALID_STACK_COUNT")
+	assert_eq(ErrorCodes.SAVE_BAG_CONTENTS_UNKNOWN_BAG, "SAVE_BAG_CONTENTS_UNKNOWN_BAG")
 	assert_eq(ErrorCodes.SAVE_INSTANCE_ID_NOT_ISSUED, "SAVE_INSTANCE_ID_NOT_ISSUED")
 
 

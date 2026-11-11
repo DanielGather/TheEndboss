@@ -8,7 +8,7 @@ extends Outcome
 var recipe: JewelcraftingRecipeDef
 ## Das Lager mit dem neuen Rahmen am Ende (Instanz-ID `crafted-<Zähler>`). Das Lager im Zustand
 ## bleibt unverändert.
-var storage_grid_with_item: Array[GridItemEntry] = []
+var holdings_after: ItemHoldings
 
 
 func _init() -> void:
@@ -16,10 +16,11 @@ func _init() -> void:
 
 
 static func create(
-	crafted_recipe: JewelcraftingRecipeDef, grid_entries: Array[GridItemEntry]
+	crafted_recipe: JewelcraftingRecipeDef, holdings_result: ItemHoldings
 ) -> JewelcraftingCraftPlan:
 	assert(crafted_recipe != null, "Ein Plan braucht ein Rezept.")
+	assert(holdings_result != null, "Ein Plan braucht den Besitz nach dem Herstellen.")
 	var plan := JewelcraftingCraftPlan.new()
 	plan.recipe = crafted_recipe
-	plan.storage_grid_with_item = grid_entries
+	plan.holdings_after = holdings_result
 	return plan

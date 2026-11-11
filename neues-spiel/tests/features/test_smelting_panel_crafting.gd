@@ -13,9 +13,9 @@ func test_pressing_make_smelts_the_ore_into_an_ingot_with_xp() -> void:
 
 	craft_button_of(panel).pressed.emit()
 
-	var inventory := GameState.save_data.inventory
-	assert_eq(inventory["raw_ore_copper"], 2, "10 Kupfererz verbraucht")
-	assert_eq(inventory["ingot_copper"], 1)
+	var holdings := GameState.save_data.holdings
+	assert_eq(holdings.count_of("raw_ore_copper"), 2, "10 Kupfererz verbraucht")
+	assert_eq(holdings.count_of("ingot_copper"), 1)
 	assert_eq(GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING).xp, 10)
 	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
 

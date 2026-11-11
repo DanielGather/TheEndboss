@@ -270,3 +270,21 @@ func test_equipment_has_the_stats_of_the_reference_project() -> void:
 		equipment_by_id["copper_boots"],
 		{Stats.StatKey.HP_REGEN: 0.15, Stats.StatKey.MOVE_SPEED: 50.0}
 	)
+
+
+func test_the_grid_label_is_the_short_name_only_for_small_items() -> void:
+	# PRD Inventar 3.1: bis `short_label_max_cells` Felder der Kurzname, sonst der volle Name.
+	var item := StackableItemDef.new()
+	item.display_name = "Kupferring"
+	item.short_name = "Ring"
+
+	assert_eq(item.get_grid_label(1, 2), "Ring")
+	assert_eq(item.get_grid_label(2, 2), "Ring")
+	assert_eq(item.get_grid_label(3, 2), "Kupferring")
+
+
+func test_the_grid_label_without_a_short_name_is_the_full_name() -> void:
+	var item := StackableItemDef.new()
+	item.display_name = "Kupferhut"
+
+	assert_eq(item.get_grid_label(1, 2), "Kupferhut")

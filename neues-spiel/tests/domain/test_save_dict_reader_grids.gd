@@ -3,42 +3,8 @@ extends SaveReaderTestCase
 # Neu, ohne TS-Vorlage: Der Leser (`SaveDictReader`) prüft die Raster und die Mengen-Dictionaries
 # von Inventar und Upgrades. Ob die Items existieren, Ausrüstung sind und eine Form haben, prüft
 # `SaveContentCheck` (test_save_data_grids.gd); hier geht es nur um die Form des Dokuments.
-# Ein Raster-Eintrag hat genau: instance_id, item_id, column, row, rotation_quarter_turns.
-
-
-func test_an_inventory_that_is_not_a_dictionary_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["inventory"] = [1, 2, 3]
-
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "inventory")
-
-
-func test_an_inventory_quantity_that_is_not_a_number_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["inventory"]["raw_ore_copper"] = "12"
-
-	assert_rejected(
-		read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "inventory.raw_ore_copper"
-	)
-
-
-func test_an_inventory_quantity_that_is_not_a_whole_number_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["inventory"]["ingot_copper"] = 4.5
-
-	assert_rejected(
-		read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "inventory.ingot_copper"
-	)
-
-
-func test_a_negative_inventory_quantity_is_still_read_and_the_content_check_rejects_it() -> void:
-	# Negative Mengen sind inhaltlich falsch (SAVE_NEGATIVE_QUANTITY), strukturell aber ganze Zahlen.
-	var document := SaveFixture.rich_document()
-	document["inventory"]["ingot_copper"] = -3
-
-	var save_data := assert_loaded(read_structure(document))
-
-	assert_eq(save_data.inventory["ingot_copper"], -3)
+# Ein Raster-Eintrag hat genau: instance_id, item_id, column, row, rotation_quarter_turns, mirrored,
+# count. Die Taschen-Inhalte (`bag_contents`) sind Listen solcher Einträge je Tasche.
 
 
 func test_item_upgrades_that_are_not_a_dictionary_are_rejected() -> void:
@@ -136,16 +102,18 @@ func test_the_order_of_the_grid_entries_is_kept() -> void:
 		[
 			"starter-0-iron_hat:iron_hat@0,0/0",
 			"crafted-1:copper_gloves@2,0/0",
-			"boss-loot-0:warlock_ring@4,0/0"
+			"boss-loot-0:warlock_ring@4,0/0",
+			"starter-bag-0-bag_ore:bag_ore@5,0/0",
+			"stack-0:ingot_copper@0,2/0"
 		]
 	)
 
 
-func test_empty_grids_and_an_empty_inventory_are_valid() -> void:
+func test_empty_grids_and_no_bag_contents_are_valid() -> void:
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = []
 	document["storage_grid"] = []
-	document["inventory"] = {}
+	document["bag_contents"] = {}
 	document["item_upgrades"] = {}
 	document["boss_records"] = {}
 
@@ -153,4 +121,4 @@ func test_empty_grids_and_an_empty_inventory_are_valid() -> void:
 
 	assert_eq(save_data.active_grid.size(), 0)
 	assert_eq(save_data.storage_grid.size(), 0)
-	assert_eq(save_data.inventory.size(), 0)
+	assert_eq(save_data.holdings.bag_contents.size(), 0)

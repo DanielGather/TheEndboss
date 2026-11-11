@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/inventory_window/inventory_window.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
+
+[node name="InventoryWindow" type="PanelContainer"]
+texture_filter = 2
+theme_type_variation = &"InventoryWindowPanel"
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="Header" type="PanelContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 13
+theme_type_variation = &"InventoryWindowHeader"
+
+[node name="HeaderRow" type="HBoxContainer" parent="Body/Header"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"InventoryTitleLabel"
+
+[node name="LocationLabel" type="Label" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="Spacer" type="Control" parent="Body/Header/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+
+[node name="CloseButton" type="Button" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"InventoryButton"
+
+[node name="Margin" type="MarginContainer" parent="Body"]
+layout_mode = 2
+theme_type_variation = &"InventoryWindowBody"
+
+[node name="Content" type="VBoxContainer" parent="Body/Margin"]
+unique_name_in_owner = true
+layout_mode = 2

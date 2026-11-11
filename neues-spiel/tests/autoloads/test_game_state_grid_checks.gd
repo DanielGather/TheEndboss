@@ -165,7 +165,7 @@ func test_an_unknown_instance_is_named_by_the_upgrade_check() -> void:
 	var outcome := game_state.check_item_upgrade("no-such-instance")
 
 	assert_eq(outcome.code, ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE)
-	assert_eq(outcome.message, "Dieses Item liegt in keinem der beiden Raster.")
+	assert_eq(outcome.message, "Dieses Item liegt in keinem Inventar.")
 
 
 func test_the_highest_level_is_named() -> void:
@@ -188,8 +188,10 @@ func test_an_item_without_steps_is_not_upgradable() -> void:
 	game_state.setup(content, save_service)
 	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
 	repository.load_outcome = LoadedSave.create(
-		SaveData.create_new(content).with_inventory({"ingot_copper": 9}).with_active_grid(
-			active_grid
+		(
+			SaveFixture
+			. with_materials(SaveData.create_new(content), {"ingot_copper": 9}, content)
+			. with_active_grid(active_grid)
 		)
 	)
 	game_state.load_game()

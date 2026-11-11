@@ -1,0 +1,88 @@
+extends GridItemViewTestCase
+
+# Neu (PRD Inventar 3.1, Phase A): Das Item im Raster zeigt seinen Schriftzug statt des Symbols,
+# mit der Farbe des Items. Items mit höchstens zwei Feldern zeigen den Kurznamen (falls es einen
+# gibt), größere den vollen Namen. Ohne das Flag `inventory_labels` bleibt alles wie vorher.
+# Erwartete Werte von Hand aus den Configs: copper_ring "X" (1 Feld, short_name "Ring", Name
+# "Kupferring"), copper_necklace "X","X" (2 Felder, "Kette"), iron_shoulders "XXX" (3 Felder, kein
+# Kurzname, "Kupferschultern"), iron_hat Farbe Color(0.54, 0.32, 0.19).
+
+
+func _label_view(item_id: String) -> GridItemView:
+	var view := add_child_autofree(ViewScene.instantiate()) as GridItemView
+	view.show_label = true
+	var item := game_content.get_item(item_id) as GridEquipmentItemDef
+	view.show_entry(
+		GridItemEntry.create("inst-1", item_id, 0, 0, 0),
+		GridLayouts.GridName.STORAGE,
+		item,
+		CharacterStats.compute_item_stats(item_id, 0, game_content),
+		0
+	)
+	return view
+
+
+func _name_label(view: GridItemView) -> Label:
+	return view.get_node("%NameLabel") as Label
+
+
+func test_a_one_cell_item_shows_its_short_name() -> void:
+	var view := _label_view("copper_ring")
+
+	assert_eq(view.get_label_text(), "Ring")
+	assert_eq(_name_label(view).text, "Ring")
+	assert_true(_name_label(view).visible)
+
+
+func test_a_two_cell_item_shows_its_short_name() -> void:
+	assert_eq(_label_view("copper_necklace").get_label_text(), "Kette")
+
+
+func test_a_larger_item_shows_its_full_name() -> void:
+	assert_eq(_label_view("iron_shoulders").get_label_text(), "Kupferschultern")
+
+
+func test_the_label_fills_the_item_and_replaces_the_icon() -> void:
+	var view := _label_view("iron_shoulders")
+
+	assert_eq(_name_label(view).size, view.size)
+	assert_false((view.get_node("%Icon") as Control).visible)
+
+
+func test_the_single_cell_item_uses_the_smaller_font() -> void:
+	var ring_font := _name_label(_label_view("copper_ring")).get_theme_font_size(&"font_size")
+	var hat_font := _name_label(_label_view("iron_hat")).get_theme_font_size(&"font_size")
+
+	assert_eq(ring_font, config.label_single_cell_font_size_px)
+	assert_eq(hat_font, config.label_font_size_px)
+
+
+func test_a_long_label_is_clipped_not_wrapped() -> void:
+	var label := _name_label(_label_view("iron_hat"))
+
+	assert_true(label.clip_text)
+	assert_eq(label.autowrap_mode, TextServer.AUTOWRAP_OFF)
+
+
+func test_the_item_background_is_its_color() -> void:
+	var view := _label_view("iron_hat")
+
+	assert_eq(view.get_tile_background(), Color(0.54, 0.32, 0.19, 1.0))
+
+
+func test_without_the_flag_nothing_changes() -> void:
+	var view := build_view("copper_ring")
+
+	assert_eq(view.get_label_text(), "")
+	assert_false(_name_label(view).visible)
+	assert_true((view.get_node("%Icon") as Control).visible)
+	assert_eq(view.get_tile_background(), config.tile_background)
+
+
+func test_a_colored_item_gets_eight_percent_lighter_when_hovered() -> void:
+	var view := _label_view("iron_hat")
+	var resting := view.get_tile_background()
+
+	view._on_mouse_entered()
+
+	assert_eq(view.get_tile_background(), resting.lightened(config.hover_lighten))

@@ -18,9 +18,11 @@ func test_a_valid_document_is_read_into_typed_classes() -> void:
 	assert_eq(save_data.skills.smelting.xp, 150)
 	assert_eq(save_data.skills.smithing.level, 2)
 	assert_eq(save_data.skills.smithing.xp, 70)
-	assert_eq(save_data.inventory, {"raw_ore_copper": 12, "ingot_copper": 4, "ingot_iron": 0})
+	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
+	assert_eq(save_data.holdings.count_of("ingot_copper"), 4)
+	assert_eq(save_data.holdings.next_stack_number, 2)
 	assert_eq(GridFixture.describe(save_data.active_grid), ["crafted-0:iron_hat@0,0/0"])
-	assert_eq(save_data.storage_grid.size(), 3)
+	assert_eq(save_data.storage_grid.size(), 5)
 	assert_eq(save_data.account_stats.equipment_crafted_count, 2)
 	assert_eq(save_data.account_stats.total_damage_dealt, 480.5)
 	assert_eq(save_data.account_stats.dungeon_kill_count, 17)
@@ -39,7 +41,7 @@ func test_numbers_from_a_json_file_are_floats_and_whole_ones_are_read_as_integer
 
 	assert_eq(typeof(save_data.skills.smelting.level), TYPE_INT)
 	assert_eq(save_data.skills.smelting.level, 3)
-	assert_eq(save_data.inventory["raw_ore_copper"], 12)
+	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
 	assert_eq(save_data.storage_grid[2].column, 4)
 	assert_eq(save_data.boss_loot_claim_count, 1)
 
@@ -60,8 +62,8 @@ func test_a_document_without_a_schema_version_is_an_unknown_schema_version() -> 
 	)
 
 
-func test_a_schema_version_other_than_1_to_6_is_rejected() -> void:
-	for wrong_version: Variant in [0, 7, 8, "6", 1.5, null]:
+func test_a_schema_version_other_than_1_to_7_is_rejected() -> void:
+	for wrong_version: Variant in [0, 8, 9, "7", 1.5, null]:
 		var document := SaveFixture.rich_document()
 		document["schema_version"] = wrong_version
 
@@ -72,16 +74,16 @@ func test_a_schema_version_other_than_1_to_6_is_rejected() -> void:
 
 func test_the_schema_version_is_checked_before_the_rest_of_the_document() -> void:
 	# Ein Dokument einer anderen Version hat eine andere Form: Die Version ist der Grund.
-	var future_document := {"schema_version": 7, "something_new": []}
+	var future_document := {"schema_version": 8, "something_new": []}
 
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "7")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "8")
 
 
 func test_a_missing_top_level_field_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document.erase("inventory")
+	document.erase("bag_contents")
 
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "inventory")
+	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "bag_contents")
 
 
 func test_an_unknown_top_level_field_is_rejected() -> void:

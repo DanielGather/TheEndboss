@@ -181,3 +181,61 @@ func test_before_an_item_is_shown_nothing_is_listed() -> void:
 
 	assert_eq(_stat_lines(tooltip).size(), 0)
 	assert_false((tooltip.get_node("%UpgradeLabel") as Label).visible)
+
+
+# PRD Inventar 3.2 (Phase A): mit `show_details` steht unter dem Namen "Kategorie · Größe" und unter
+# den Werten die Beschreibung. Erwartete Werte von Hand: iron_hat "XX","XX" = 2x2, Ausrüstung;
+# copper_ring "X" = 1x1, Schmuck.
+
+
+func _show_with_details(tooltip: ItemTooltip, item_id: String, description: String) -> void:
+	var item := _item(item_id)
+	item.description = description
+	tooltip.show_item(
+		item, CharacterStats.compute_item_stats(item_id, 0, _game_content), 0, [], null, true
+	)
+
+
+func test_the_details_show_category_and_size() -> void:
+	var tooltip := add_child_autofree(_instantiate()) as ItemTooltip
+
+	_show_with_details(tooltip, "iron_hat", "")
+
+	var category_label := tooltip.get_node("%CategoryLabel") as Label
+	assert_true(category_label.visible)
+	assert_eq(category_label.text, "Ausrüstung · 2×2")
+
+
+func test_jewelry_is_called_jewelry() -> void:
+	var tooltip := add_child_autofree(_instantiate()) as ItemTooltip
+
+	_show_with_details(tooltip, "copper_ring", "")
+
+	assert_eq((tooltip.get_node("%CategoryLabel") as Label).text, "Schmuck · 1×1")
+
+
+func test_the_details_show_the_description_when_there_is_one() -> void:
+	var tooltip := add_child_autofree(_instantiate()) as ItemTooltip
+
+	_show_with_details(tooltip, "iron_hat", "Ein stabiler Hut.")
+
+	var description_label := tooltip.get_node("%DescriptionLabel") as Label
+	assert_true(description_label.visible)
+	assert_eq(description_label.text, "Ein stabiler Hut.")
+
+
+func test_an_empty_description_shows_no_line() -> void:
+	var tooltip := add_child_autofree(_instantiate()) as ItemTooltip
+
+	_show_with_details(tooltip, "iron_hat", "")
+
+	assert_false((tooltip.get_node("%DescriptionLabel") as Label).visible)
+
+
+func test_without_details_the_tooltip_is_as_before() -> void:
+	var tooltip := add_child_autofree(_instantiate()) as ItemTooltip
+
+	_show(tooltip, "iron_hat", 0)
+
+	assert_false((tooltip.get_node("%CategoryLabel") as Label).visible)
+	assert_false((tooltip.get_node("%DescriptionLabel") as Label).visible)

@@ -90,8 +90,8 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		43,
-		"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen und 10 Warlock-Teile"
+		46,
+		"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile und 3 Taschen"
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
 	assert_eq(content.smithing_recipes.size(), 5)

@@ -17,7 +17,7 @@ func test_pressing_make_crafts_the_piece_into_the_storage_with_xp() -> void:
 
 	craft_button_of(panel).pressed.emit()
 
-	assert_eq(GameState.save_data.inventory["ingot_copper"], 1, "3 Barren verbraucht")
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 1, "3 Barren verbraucht")
 	var storage_ids: Array[String] = []
 	for grid_entry in GameState.save_data.storage_grid:
 		storage_ids.append(grid_entry.instance_id)
@@ -75,7 +75,7 @@ func test_a_refused_make_with_a_full_storage_loses_no_material() -> void:
 	detail_of(panel).craft_requested.emit("craft_iron_hat")
 
 	assert_eq(feedback_text_of(panel), "Das Lager ist voll")
-	assert_eq(GameState.save_data.inventory["ingot_copper"], 3)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 3)
 
 
 func test_choosing_another_recipe_clears_the_message() -> void:

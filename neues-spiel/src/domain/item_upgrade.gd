@@ -37,11 +37,10 @@ static func get_upgrade_bonus_percent(
 static func plan_item_upgrade(
 	state: ItemUpgradeState, instance_id: String, upgrade_config: ItemUpgradeConfig
 ) -> Outcome:
-	var grid_entry := _find_grid_entry(state, instance_id)
+	var grid_entry := state.holdings.find_entry(instance_id)
 	if grid_entry == null:
 		return Outcome.failure(
-			ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE,
-			"Dieses Item liegt in keinem der beiden Raster."
+			ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
 		)
 
 	var steps := upgrade_config.get_steps(grid_entry.item_id)
@@ -57,7 +56,7 @@ static func plan_item_upgrade(
 		)
 
 	var step := steps[current_level]
-	if not Eligibility.has_enough_inputs(step.cost, state.inventory):
+	if not Eligibility.has_enough_inputs(step.cost, state.holdings.get_quantities()):
 		return Outcome.failure(ErrorCodes.ITEM_UPGRADE_MISSING_MATERIALS, "Nicht genug Material")
 
 	return ItemUpgradePlan.create(instance_id, grid_entry.item_id, current_level + 1, step)
@@ -65,23 +64,10 @@ static func plan_item_upgrade(
 
 ## Führt einen gültigen Plan aus: zieht die Kosten ab und setzt die Stufe der Instanz. Gibt den
 ## neuen Zustand zurück; der übergebene bleibt unverändert, die beiden Raster sind dieselben Listen.
-static func apply_item_upgrade(state: ItemUpgradeState, plan: ItemUpgradePlan) -> ItemUpgradeState:
-	var inventory: Dictionary[String, int] = state.inventory.duplicate()
-	for cost_entry in plan.step.cost:
-		inventory[cost_entry.item_id] -= cost_entry.quantity
-
+static func apply_item_upgrade(
+	state: ItemUpgradeState, plan: ItemUpgradePlan, game_content: GameContent
+) -> ItemUpgradeState:
+	var holdings := state.holdings.with_inputs_taken(plan.step.cost, game_content)
 	var item_upgrades: Dictionary[String, int] = state.item_upgrades.duplicate()
 	item_upgrades[plan.instance_id] = plan.new_level
-	return ItemUpgradeState.create(inventory, state.active_grid, state.storage_grid, item_upgrades)
-
-
-## Die Instanz mit dieser ID, erst im aktiven Raster gesucht, dann im Lager. Null, wenn sie in
-## keinem liegt.
-static func _find_grid_entry(state: ItemUpgradeState, instance_id: String) -> GridItemEntry:
-	for grid_entry in state.active_grid:
-		if grid_entry.instance_id == instance_id:
-			return grid_entry
-	for grid_entry in state.storage_grid:
-		if grid_entry.instance_id == instance_id:
-			return grid_entry
-	return null
+	return ItemUpgradeState.create(holdings, item_upgrades)

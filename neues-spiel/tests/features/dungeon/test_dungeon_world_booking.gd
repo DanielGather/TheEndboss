@@ -17,7 +17,7 @@ func _prepared_world() -> DungeonWorld:
 
 
 func _assert_booked_once() -> void:
-	assert_eq(GameState.save_data.inventory.get("raw_ore_copper", 0), 3, "Beute einmal")
+	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 3, "Beute einmal")
 	assert_eq(GameState.save_data.account_stats.dungeon_kill_count, 2, "Kills einmal")
 	assert_eq(GameState.save_data.account_stats.total_damage_dealt, 17.0, "Schaden einmal")
 

@@ -2,7 +2,7 @@ class_name MainScreen
 extends Control
 ## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Navigation mit einem
 ## Eintrag je eingeschaltetem Feature (`FeatureFlags`), in der Mitte das Panel des gewählten
-## Features, rechts das Loot-Fenster (und im Debug-Build der Item-Geber). Panels haben Schmelze,
+## Features, rechts (im Debug-Build) der Item-Geber. Panels haben Schmelze,
 ## Schmiede, Charakter und Profil; ein Eintrag ohne Szene zeigt den Platzhalter "kommt später". In
 ## der Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt
 ## es nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
@@ -90,6 +90,7 @@ func _ready() -> void:
 	_settings_button.text = _settings_window.ui_config.open_button
 	_settings_button.pressed.connect(_settings_window.open)
 	AudioService.use_settings_repository(settings_repository)
+	InventoryWindowManager.settings_repository = settings_repository
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)

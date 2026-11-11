@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1_uwb5p")
 starter_storage_item_ids = Array[String]([])
+starter_bag_item_ids = Array[String](["bag_ore", "bag_leather_backpack", "bag_jewelry_box"])

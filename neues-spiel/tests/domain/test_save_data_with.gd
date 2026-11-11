@@ -10,13 +10,12 @@ func _base() -> SaveData:
 	return SaveFixture.rich_save()
 
 
-## Alle acht Teile außer dem genannten sind dieselben Objekte.
+## Alle Teile außer dem genannten sind dieselben Objekte. Die Raster und die Taschen-Inhalte stecken
+## im Besitz (`holdings`): Ändert ein `with_active_grid` das aktive Raster, ist `holdings` neu, aber
+## das Lager und die Taschen-Inhalte darin sind dieselben Listen.
 func _assert_everything_but(changed: SaveData, original: SaveData, excluded_part: String) -> void:
 	var parts: Array[String] = [
 		"skills",
-		"inventory",
-		"active_grid",
-		"storage_grid",
 		"account_stats",
 		"item_upgrades",
 		"boss_records",
@@ -24,6 +23,11 @@ func _assert_everything_but(changed: SaveData, original: SaveData, excluded_part
 	for part in parts:
 		if part != excluded_part:
 			assert_same(changed.get(part), original.get(part), part)
+	if excluded_part != "holdings":
+		for grid_part: String in ["active_grid", "storage_grid"]:
+			if grid_part != excluded_part:
+				assert_same(changed.get(grid_part), original.get(grid_part), grid_part)
+		assert_same(changed.holdings.bag_contents, original.holdings.bag_contents, "bag_contents")
 	if excluded_part != "boss_loot_claim_count":
 		assert_eq(changed.boss_loot_claim_count, original.boss_loot_claim_count)
 
@@ -39,15 +43,15 @@ func test_with_skills_replaces_only_the_skills() -> void:
 	_assert_everything_but(changed, original, "skills")
 
 
-func test_with_inventory_replaces_only_the_inventory() -> void:
+func test_with_holdings_replaces_only_the_holdings() -> void:
 	var original := _base()
-	var new_inventory: Dictionary[String, int] = {"ingot_iron": 9}
+	var new_holdings := ItemHoldings.create_empty()
 
-	var changed := original.with_inventory(new_inventory)
+	var changed := original.with_holdings(new_holdings)
 
-	assert_same(changed.inventory, new_inventory)
-	assert_eq(original.inventory["raw_ore_copper"], 12)
-	_assert_everything_but(changed, original, "inventory")
+	assert_same(changed.holdings, new_holdings)
+	assert_eq(original.holdings.count_of("raw_ore_copper"), 12)
+	_assert_everything_but(changed, original, "holdings")
 
 
 func test_with_active_grid_replaces_only_the_active_grid() -> void:
@@ -68,7 +72,7 @@ func test_with_storage_grid_replaces_only_the_storage_grid() -> void:
 	var changed := original.with_storage_grid(new_grid)
 
 	assert_same(changed.storage_grid, new_grid)
-	assert_eq(original.storage_grid.size(), 3)
+	assert_eq(original.storage_grid.size(), 5)
 	_assert_everything_but(changed, original, "storage_grid")
 
 
@@ -127,8 +131,8 @@ func test_every_with_method_returns_a_new_object() -> void:
 func test_with_methods_can_be_chained() -> void:
 	var original := _base()
 
-	var changed := original.with_boss_loot_claim_count(7).with_inventory({"ingot_iron": 1})
+	var changed := original.with_boss_loot_claim_count(7).with_holdings(ItemHoldings.create_empty())
 
 	assert_eq(changed.boss_loot_claim_count, 7)
-	assert_eq(changed.inventory, {"ingot_iron": 1})
+	assert_eq(changed.holdings.get_quantities(), {})
 	assert_same(changed.skills, original.skills)

@@ -39,7 +39,7 @@ func test_a_crafted_piece_is_still_there_after_a_restart() -> void:
 	first_main.free()
 	start_game()
 	assert_has(_storage_instance_ids(), "crafted-0")
-	assert_eq(GameState.save_data.inventory["ingot_copper"], 7, "10 - 3 Barren")
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 7, "10 - 3 Barren")
 	assert_eq(GameState.save_data.skills.smithing.xp, 30)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 1)
 
@@ -92,11 +92,15 @@ func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> v
 
 	find_button(first_main, "Ja, endgültig zurücksetzen").pressed.emit()
 
-	assert_eq(GameState.save_data.inventory, {})
+	assert_eq(
+		SaveFixture.material_quantities(GameState.save_data.holdings, GameState.game_content), {}
+	)
 	assert_does_not_have(_storage_instance_ids(), "crafted-0")
 	first_main.free()
 	var second_main := start_game()
-	assert_eq(GameState.save_data.inventory, {})
+	assert_eq(
+		SaveFixture.material_quantities(GameState.save_data.holdings, GameState.game_content), {}
+	)
 	assert_eq(GameState.save_data.skills.smithing.xp, 0)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(GameState.save_data.storage_grid.size(), 3, "die drei Starter-Items")

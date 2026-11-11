@@ -7,15 +7,16 @@ extends RefCounted
 ##
 ## Die Prüfungen laufen in dieser Reihenfolge, die erste Ablehnung gewinnt:
 ##   1. Skills: Level nicht über dem Höchstlevel der `SkillConfig` (SAVE_INVALID_SKILL)
-##   2. Inventar: bekannte Items (SAVE_UNKNOWN_ITEM), keine Ausrüstung
-##      (SAVE_INVENTORY_CONTAINS_EQUIPMENT), keine negative Menge (SAVE_NEGATIVE_QUANTITY), je
-##      Kategorie höchstens `INVENTORY_SLOT_CAP` Items mit Menge über 0
-##      (SAVE_INVENTORY_CAP_EXCEEDED)
-##   3. Raster: bekannte Items (SAVE_UNKNOWN_ITEM), nur Ausrüstung
-##      (SAVE_GRID_CONTAINS_NON_EQUIPMENT), jedes Item hat eine gültige Form (GRID_UNKNOWN_ITEM),
-##      Instanz-IDs über beide Raster eindeutig (GRID_DUPLICATE_INSTANCE)
+##   2. Container (Raster und Taschen): bekannte Items (SAVE_UNKNOWN_ITEM), jedes Item passt in den
+##      Filter seines Containers (SAVE_CONTAINER_REJECTS_ITEM; Taschen und Stationen nur im Lager,
+##      im aktiven Raster nur Ausrüstung), jedes Item hat eine gültige Form (GRID_UNKNOWN_ITEM),
+##      die Stückzahl liegt zwischen 1 und der Stapelgröße, Ausrüstung hat genau 1
+##      (SAVE_INVALID_STACK_COUNT), der Inhalt gehört zu einer Tasche im Lager
+##      (SAVE_BAG_CONTENTS_UNKNOWN_BAG), Instanz-IDs über alle Container eindeutig
+##      (GRID_DUPLICATE_INSTANCE)
 ##   4. Instanz-IDs: `crafted-N` nur mit N < equipment_crafted_count, `boss-loot-N` nur mit
-##      N < boss_loot_claim_count (SAVE_INSTANCE_ID_NOT_ISSUED), sonst kollidierte der nächste Fund
+##      N < boss_loot_claim_count, `stack-N` nur mit N < next_stack_number
+##      (SAVE_INSTANCE_ID_NOT_ISSUED), sonst kollidierte der nächste Fund
 ##   5. Upgrades: Stufe ab 0 (SAVE_INVALID_ITEM_UPGRADES), nur für Instanzen in einem Raster
 ##      (SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE), höchstens so viele Stufen wie Schritte in der
 ##      `ItemUpgradeConfig` (SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH)
@@ -34,7 +35,6 @@ extends RefCounted
 static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 	var checks: Array[Callable] = [
 		_check_skills,
-		_check_inventory,
 		_check_grid_items,
 		_check_instance_ids,
 		_check_item_upgrades,
@@ -63,64 +63,74 @@ static func _check_skills(save_data: SaveData, game_content: GameContent) -> Out
 	return Outcome.success()
 
 
-static func _check_inventory(save_data: SaveData, game_content: GameContent) -> Outcome:
-	var distinct_count_by_category: Dictionary[InventoryCategory.Category, int] = {}
-	for item_id in save_data.inventory:
-		var item := game_content.get_item(item_id)
-		if item == null:
-			return Outcome.failure(
-				ErrorCodes.SAVE_UNKNOWN_ITEM, 'inventory: unbekannte Item-ID "%s".' % item_id
+static func _check_grid_items(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var shape_by_item_id := game_content.get_item_shapes_by_item_id()
+	var seen_instance_ids: Dictionary[String, bool] = {}
+	var containers: Array[_ContainerContents] = _collect_containers(save_data, game_content)
+	for contents in containers:
+		for grid_entry in contents.entries:
+			var entry_outcome := _check_grid_entry(
+				grid_entry, contents.container_def, game_content, shape_by_item_id
 			)
-		if item is GridEquipmentItemDef:
-			return Outcome.failure(
-				ErrorCodes.SAVE_INVENTORY_CONTAINS_EQUIPMENT,
-				'inventory: "%s" gehört ins Raster, nicht ins Inventar.' % item_id
-			)
-		var quantity := save_data.inventory[item_id]
-		if quantity < 0:
-			return Outcome.failure(
-				ErrorCodes.SAVE_NEGATIVE_QUANTITY,
-				'inventory: Menge von "%s" darf nicht negativ sein (ist %d).' % [item_id, quantity]
-			)
-		if quantity > 0:
-			var category := InventoryCategory.category_for_item(item)
-			var count_so_far: int = distinct_count_by_category.get(category, 0)
-			distinct_count_by_category[category] = count_so_far + 1
+			if not entry_outcome.is_ok:
+				return entry_outcome
+			if seen_instance_ids.has(grid_entry.instance_id):
+				return Outcome.failure(
+					ErrorCodes.GRID_DUPLICATE_INSTANCE,
+					'Die Instanz "%s" liegt mehrfach in den Containern.' % grid_entry.instance_id
+				)
+			seen_instance_ids[grid_entry.instance_id] = true
+	return _check_bag_owners(save_data, game_content)
 
-	for category in distinct_count_by_category:
-		if distinct_count_by_category[category] > InventoryCategory.INVENTORY_SLOT_CAP:
-			return Outcome.failure(
-				ErrorCodes.SAVE_INVENTORY_CAP_EXCEEDED,
-				(
-					"inventory: Kategorie %s hat %d verschiedene Items, erlaubt sind %d."
-					% [
-						InventoryCategory.Category.keys()[category],
-						distinct_count_by_category[category],
-						InventoryCategory.INVENTORY_SLOT_CAP
-					]
+
+## Aktives Raster, Lager und jede Tasche mit Inhalt, je mit der Filter-Definition. Eine Tasche, die
+## es nicht im Lager gibt, hat keine Definition und kommt nicht vor (`_check_bag_owners` meldet
+## sie).
+static func _collect_containers(
+	save_data: SaveData, game_content: GameContent
+) -> Array[_ContainerContents]:
+	var grid_config := game_content.inventory_grid_config
+	var containers: Array[_ContainerContents] = [
+		_ContainerContents.create(
+			grid_config.get_container_def(GridLayouts.GridName.ACTIVE), save_data.active_grid
+		),
+		_ContainerContents.create(
+			grid_config.get_container_def(GridLayouts.GridName.STORAGE), save_data.storage_grid
+		),
+	]
+	for storage_entry in save_data.storage_grid:
+		var bag_def := game_content.get_item(storage_entry.item_id) as BagItemDef
+		if bag_def != null and save_data.holdings.bag_contents.has(storage_entry.instance_id):
+			containers.append(
+				_ContainerContents.create(
+					bag_def.container_def,
+					save_data.holdings.get_bag_entries(storage_entry.instance_id)
 				)
 			)
-	return Outcome.success()
+	return containers
 
 
-static func _check_grid_items(save_data: SaveData, game_content: GameContent) -> Outcome:
-	var shape_by_item_id := game_content.get_equipment_shapes_by_item_id()
-	var seen_instance_ids: Dictionary[String, bool] = {}
-	for grid_entry in save_data.get_all_grid_entries():
-		var entry_outcome := _check_grid_entry(grid_entry, game_content, shape_by_item_id)
-		if not entry_outcome.is_ok:
-			return entry_outcome
-		if seen_instance_ids.has(grid_entry.instance_id):
+## Gehört jeder Inhalt zu einer Tasche, die im Lager liegt?
+static func _check_bag_owners(save_data: SaveData, game_content: GameContent) -> Outcome:
+	for bag_id in save_data.holdings.bag_contents:
+		var is_bag_in_storage := false
+		for storage_entry in save_data.storage_grid:
+			if (
+				storage_entry.instance_id == bag_id
+				and game_content.get_item(storage_entry.item_id) is BagItemDef
+			):
+				is_bag_in_storage = true
+		if not is_bag_in_storage:
 			return Outcome.failure(
-				ErrorCodes.GRID_DUPLICATE_INSTANCE,
-				'Die Instanz "%s" liegt mehrfach in den Rastern.' % grid_entry.instance_id
+				ErrorCodes.SAVE_BAG_CONTENTS_UNKNOWN_BAG,
+				'bag_contents: "%s" ist keine Tasche im Lager.' % bag_id
 			)
-		seen_instance_ids[grid_entry.instance_id] = true
 	return Outcome.success()
 
 
 static func _check_grid_entry(
 	grid_entry: GridItemEntry,
+	container_def: ContainerDef,
 	game_content: GameContent,
 	shape_by_item_id: Dictionary[String, ItemShape]
 ) -> Outcome:
@@ -129,15 +139,15 @@ static func _check_grid_entry(
 		return Outcome.failure(
 			ErrorCodes.SAVE_UNKNOWN_ITEM,
 			(
-				'Raster: unbekannte Item-ID "%s" (Instanz "%s").'
+				'Container: unbekannte Item-ID "%s" (Instanz "%s").'
 				% [grid_entry.item_id, grid_entry.instance_id]
 			)
 		)
-	if not item is GridEquipmentItemDef:
+	if not container_def.accepts(item):
 		return Outcome.failure(
-			ErrorCodes.SAVE_GRID_CONTAINS_NON_EQUIPMENT,
+			ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM,
 			(
-				'Raster: "%s" ist keine Ausrüstung (Instanz "%s").'
+				'Container: "%s" passt nicht in den Filter des Containers (Instanz "%s").'
 				% [grid_entry.item_id, grid_entry.instance_id]
 			)
 		)
@@ -146,8 +156,19 @@ static func _check_grid_entry(
 		return Outcome.failure(
 			ErrorCodes.GRID_UNKNOWN_ITEM,
 			(
-				'Raster: "%s" hat keine gültige Form (Instanz "%s").'
+				'Container: "%s" hat keine gültige Form (Instanz "%s").'
 				% [grid_entry.item_id, grid_entry.instance_id]
+			)
+		)
+	var stack_max := 1
+	if item is StackableItemDef:
+		stack_max = (item as StackableItemDef).stack_max
+	if grid_entry.count < 1 or grid_entry.count > stack_max:
+		return Outcome.failure(
+			ErrorCodes.SAVE_INVALID_STACK_COUNT,
+			(
+				'Container: "%s" hat %d Stück, erlaubt sind 1 bis %d (Instanz "%s").'
+				% [grid_entry.item_id, grid_entry.count, stack_max, grid_entry.instance_id]
 			)
 		)
 	return Outcome.success()
@@ -157,6 +178,7 @@ static func _check_instance_ids(save_data: SaveData, _game_content: GameContent)
 	var issued_count_by_prefix: Dictionary[String, int] = {
 		SmithingCraft.INSTANCE_ID_PREFIX: save_data.account_stats.equipment_crafted_count,
 		BossLootClaim.INSTANCE_ID_PREFIX: save_data.boss_loot_claim_count,
+		ItemHoldings.STACK_ID_PREFIX: save_data.holdings.next_stack_number,
 	}
 	for grid_entry in save_data.get_all_grid_entries():
 		for prefix in issued_count_by_prefix:
@@ -238,7 +260,7 @@ static func _check_item_qualities(save_data: SaveData, game_content: GameContent
 			)
 		var item_id := item_id_by_instance_id[instance_id]
 		var item := game_content.get_item(item_id) as GridEquipmentItemDef
-		if item.frame != null or boss_item_ids.has(item_id):
+		if item == null or item.frame != null or boss_item_ids.has(item_id):
 			return Outcome.failure(
 				ErrorCodes.SAVE_ITEM_QUALITY_NOT_ALLOWED,
 				'item_qualities: "%s" (%s) darf keine Qualität haben.' % [instance_id, item_id]
@@ -289,3 +311,19 @@ static func _collect_boss_item_ids(game_content: GameContent) -> Dictionary[Stri
 		for drop in loot_table.drops:
 			boss_item_ids[drop.item_id] = true
 	return boss_item_ids
+
+
+## Die Einträge eines Containers mit seiner Filter-Definition (Eingabe von `_check_grid_items`).
+class _ContainerContents:
+	extends RefCounted
+
+	var container_def: ContainerDef
+	var entries: Array[GridItemEntry] = []
+
+	static func create(
+		def: ContainerDef, container_entries: Array[GridItemEntry]
+	) -> _ContainerContents:
+		var contents := _ContainerContents.new()
+		contents.container_def = def
+		contents.entries = container_entries
+		return contents

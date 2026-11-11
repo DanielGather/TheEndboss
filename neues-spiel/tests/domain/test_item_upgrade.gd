@@ -151,7 +151,7 @@ func test_planning_does_not_change_the_state() -> void:
 
 	ItemUpgrade.plan_item_upgrade(state, "hat-1", _upgrade_config)
 
-	assert_eq(state.inventory, {"ingot_copper": 20, "ingot_iron": 5})
+	assert_eq(ItemUpgradeFixture.materials(state), {"ingot_copper": 20, "ingot_iron": 5})
 	assert_eq(state.item_upgrades, {})
 
 
@@ -176,7 +176,14 @@ func test_the_instance_is_looked_up_in_the_active_grid_before_the_storage() -> v
 	# Dieselbe Instanz-ID darf es nie zweimal geben; kommt sie doch vor, gewinnt das aktive Raster.
 	var active_entries: Array[GridItemEntry] = [GridItemEntry.create("dup", "test_hat", 0, 0, 0)]
 	var storage_entries: Array[GridItemEntry] = [GridItemEntry.create("dup", "test_ring", 0, 0, 0)]
-	var state := ItemUpgradeState.create({"ingot_copper": 20}, active_entries, storage_entries, {})
+	var state := ItemUpgradeState.create(
+		SaveFixture.holdings_with(
+			{"ingot_copper": 20},
+			ItemUpgradeFixture.build_content(),
+			ItemHoldings.create(active_entries, storage_entries)
+		),
+		{}
+	)
 
 	var plan := _approved_plan(state, "dup")
 

@@ -35,15 +35,40 @@ static func build_upgrade_config() -> ItemUpgradeConfig:
 	return config
 
 
-## hat-1 im aktiven Raster, ring-1 und locked-1 im Lager.
+## Der Inhalt für die Upgrade-Tests: `ContentFixture.build_content()` plus die drei Test-Items als
+## Ausrüstung.
+static func build_content() -> GameContent:
+	var content := ContentFixture.build_content()
+	for item_id: String in ["test_hat", "test_ring", "test_locked"]:
+		content.items.append(ContentFixture.build_equipment(item_id))
+	content.items.append(ContentFixture.build_stackable("ingot_iron"))
+	return content
+
+
+## `ItemUpgrade.apply_item_upgrade` mit dem Inhalt dieser Fixture.
+static func apply(state: ItemUpgradeState, plan: ItemUpgradePlan) -> ItemUpgradeState:
+	return ItemUpgrade.apply_item_upgrade(state, plan, build_content())
+
+
+## Item-ID -> Menge der Materialien (Barren) im ganzen Besitz; die Test-Items zählen nicht mit.
+static func materials(state: ItemUpgradeState) -> Dictionary[String, int]:
+	return SaveFixture.material_quantities(state.holdings, build_content())
+
+
+## hat-1 im aktiven Raster, ring-1 und locked-1 im Lager (hinten rechts, die Materialien liegen als
+## Stapel davor). Die Materialien werden im Lager von `ContentFixture.build_content()` abgelegt.
 static func state(
-	inventory: Dictionary[String, int], item_upgrades: Dictionary[String, int]
+	materials: Dictionary[String, int], item_upgrades: Dictionary[String, int]
 ) -> ItemUpgradeState:
-	var active_entries: Array[GridItemEntry] = [_entry("hat-1", "test_hat")]
-	var storage_entries: Array[GridItemEntry] = [
-		_entry("ring-1", "test_ring"), _entry("locked-1", "test_locked")
-	]
-	return ItemUpgradeState.create(inventory, active_entries, storage_entries, item_upgrades)
+	var holdings := SaveFixture.holdings_with(materials, build_content())
+	var active_entries: Array[GridItemEntry] = [_entry("hat-1", "test_hat", 0, 0)]
+	var storage_entries: Array[GridItemEntry] = []
+	storage_entries.append_array(holdings.storage_grid)
+	storage_entries.append(_entry("ring-1", "test_ring", 10, 10))
+	storage_entries.append(_entry("locked-1", "test_locked", 11, 11))
+	return ItemUpgradeState.create(
+		holdings.with_active_grid(active_entries).with_storage_grid(storage_entries), item_upgrades
+	)
 
 
 ## 20 Kupferbarren, 5 Eisenbarren, nichts verbessert.
@@ -58,5 +83,5 @@ static func _upgrade_def(item_id: String, steps: Array[ItemUpgradeStepDef]) -> I
 	return upgrade_def
 
 
-static func _entry(instance_id: String, item_id: String) -> GridItemEntry:
-	return GridItemEntry.create(instance_id, item_id, 0, 0, 0)
+static func _entry(instance_id: String, item_id: String, column: int, row: int) -> GridItemEntry:
+	return GridItemEntry.create(instance_id, item_id, column, row, 0)

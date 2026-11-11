@@ -123,3 +123,16 @@ func test_one_enabled_feature_is_enough() -> void:
 	flags.profile = true
 
 	assert_eq(flags.validate(), [] as Array[String])
+
+
+func test_the_inventory_labels_flag_is_on_in_the_real_config() -> void:
+	var flags := load(FEATURE_FLAGS_PATH) as FeatureFlags
+
+	assert_true(flags.inventory_labels)
+
+
+func test_the_inventory_labels_flag_is_not_a_navigation_feature() -> void:
+	var flags := FeatureFlags.new()
+	flags.inventory_labels = false
+
+	assert_eq(flags.get_enabled_features().size(), FeatureFlags.Feature.size())

@@ -4,10 +4,12 @@ extends RefCounted
 ## Wert hat. Er ist gültig für den echten Inhalt (`game_content.tres`) und für die Prüfungen von
 ## `SaveData.from_dict`:
 ##   - Skills: Schmelzen Level 3 mit 150 XP, Schmieden Level 2 mit 70 XP
-##   - Inventar: 12 Kupfererz, 4 Kupferbarren, 0 Eisenbarren (ein Slot mit Menge 0)
 ##   - aktives Raster: crafted-0 (iron_hat, 2 x 2) bei Spalte 0, Zeile 0
 ##   - Lager: starter-0-iron_hat (2 x 2) bei 0,0; crafted-1 (copper_gloves, 2 x 2) bei 2,0;
-##     boss-loot-0 (warlock_ring, 1 Zelle) bei 4,0
+##     boss-loot-0 (warlock_ring, 1 Zelle) bei 4,0; die Tasche starter-bag-0-bag_ore (2 x 2) bei
+##     5,0; ein Stapel stack-0 mit 4 Kupferbarren bei 0,2
+##   - Erzbeutel: stack-1 mit 12 Kupfererz bei 0,0
+##   - next_stack_number 2
 ##   - Account-Stats: 2 gefertigt, 480.5 Schaden, 17 Kills, beste Laufzeit 125000 ms, beste Kills
 ##     40, Spielzeit 3600000 ms
 ##   - Upgrades: crafted-0 auf Stufe 2 (iron_hat hat 3 Stufen), boss-loot-0 auf Stufe 1
@@ -25,7 +27,92 @@ static func load_content() -> GameContent:
 	content.inventory_grid_config.starter_storage_item_ids = (
 		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
 	)
+	content.inventory_grid_config.starter_bag_item_ids = [] as Array[String]
 	return content
+
+
+## Der Bestand mit diesen Materialien als Stapel (Menge je Item-ID), abgelegt wie Beute: erst in
+## passende Taschen, dann im Lager. Ersetzt das alte Mengen-Inventar der Tests.
+static func holdings_with(
+	materials: Dictionary[String, int], content: GameContent, base: ItemHoldings = null
+) -> ItemHoldings:
+	var holdings := base if base != null else ItemHoldings.create_empty()
+	for item_id in materials:
+		if materials[item_id] > 0:
+			holdings = holdings.with_material_added(item_id, materials[item_id], content).holdings
+	return holdings
+
+
+## Der Spielstand mit diesen Materialien zusätzlich im Besitz.
+static func with_materials(
+	save_data: SaveData, materials: Dictionary[String, int], content: GameContent
+) -> SaveData:
+	return save_data.with_holdings(holdings_with(materials, content, save_data.holdings))
+
+
+## Der Spielstand mit genau diesen Materialien: alle vorhandenen Stapel (Lager und Taschen) werden
+## entfernt, die neuen als Stapel abgelegt. Ersetzt `with_inventory` der alten Tests.
+static func with_only_materials(
+	save_data: SaveData, materials: Dictionary[String, int], content: GameContent
+) -> SaveData:
+	var holdings := save_data.holdings.with_storage_grid(
+		_without_stacks(save_data.holdings.storage_grid, content)
+	)
+	for bag_id in save_data.holdings.bag_contents:
+		holdings = holdings.with_bag_entries(
+			bag_id, _without_stacks(save_data.holdings.get_bag_entries(bag_id), content)
+		)
+	return save_data.with_holdings(holdings_with(materials, content, holdings))
+
+
+static func _without_stacks(
+	entries: Array[GridItemEntry], content: GameContent
+) -> Array[GridItemEntry]:
+	var remaining: Array[GridItemEntry] = []
+	for grid_entry in entries:
+		if not content.get_item(grid_entry.item_id) is StackableItemDef:
+			remaining.append(grid_entry)
+	return remaining
+
+
+## Der Spielstand mit einem Lager, das bis zum Rand mit Ringen (eine Zelle) gefüllt ist: Es passt
+## kein weiteres Stück hinein. Die Zellen in `free_cells` bleiben frei (Spalte, Zeile); der Ring
+## "filler-<Spalte>-<Zeile>" liegt auf jeder anderen Zelle. Das Material liegt in einem Erzbeutel
+## ("full-bag", 2 x 2) in der unteren rechten Ecke des Lagers: So verbraucht das Herstellen
+## Material, ohne ein Feld im Lager freizugeben.
+static func with_full_storage(
+	save_data: SaveData,
+	materials: Dictionary[String, int],
+	content: GameContent,
+	free_cells: Array[Vector2i] = []
+) -> SaveData:
+	var storage_size := content.inventory_grid_config.storage_grid_size
+	var bag_corner := storage_size - Vector2i(2, 2)
+	var storage: Array[GridItemEntry] = []
+	for row in storage_size.y:
+		for column in storage_size.x:
+			var is_bag_cell := column >= bag_corner.x and row >= bag_corner.y
+			if is_bag_cell or free_cells.has(Vector2i(column, row)):
+				continue
+			storage.append(
+				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
+			)
+	storage.append(GridItemEntry.create("full-bag", "bag_ore", bag_corner.x, bag_corner.y, 0))
+	var holdings := save_data.holdings.with_storage_grid(storage)
+	return save_data.with_holdings(holdings_with(materials, content, holdings))
+
+
+## Item-ID -> Stückzahl nur der Materialien (Stapel) im ganzen Besitz; Ausrüstung und Taschen
+## zählen nicht mit.
+static func material_quantities(
+	holdings: ItemHoldings, content: GameContent
+) -> Dictionary[String, int]:
+	var quantities: Dictionary[String, int] = {}
+	var all_quantities := holdings.get_quantities()
+	for item_id in all_quantities:
+		if content.get_item(item_id) is StackableItemDef:
+			quantities[item_id] = all_quantities[item_id]
+	return quantities
 
 
 static func entry(
@@ -39,26 +126,33 @@ static func entry(
 	return GridItemEntry.create(instance_id, item_id, column, row, quarter_turns, is_mirrored)
 
 
+static func stack(
+	instance_id: String, item_id: String, column: int, row: int, count: int
+) -> GridItemEntry:
+	return GridItemEntry.create(instance_id, item_id, column, row, 0, false, count)
+
+
 static func rich_save() -> SaveData:
 	var skills := SkillSet.create(SkillProgress.create(3, 150), SkillProgress.create(2, 70))
-	var inventory: Dictionary[String, int] = {
-		"raw_ore_copper": 12, "ingot_copper": 4, "ingot_iron": 0
-	}
 	var active_grid: Array[GridItemEntry] = [entry("crafted-0", "iron_hat", 0, 0)]
 	var storage_grid: Array[GridItemEntry] = [
 		entry("starter-0-iron_hat", "iron_hat", 0, 0),
 		entry("crafted-1", "copper_gloves", 2, 0),
 		entry("boss-loot-0", "warlock_ring", 4, 0),
+		entry("starter-bag-0-bag_ore", "bag_ore", 5, 0),
+		stack("stack-0", "ingot_copper", 0, 2, 4),
 	]
+	var bag_entries: Array[GridItemEntry] = [stack("stack-1", "raw_ore_copper", 0, 0, 12)]
+	var bag_contents: Dictionary[String, BagContents] = {
+		"starter-bag-0-bag_ore": BagContents.create("starter-bag-0-bag_ore", bag_entries)
+	}
 	var item_upgrades: Dictionary[String, int] = {"crafted-0": 2, "boss-loot-0": 1}
 	var boss_records: Dictionary[String, BossRecord] = {
 		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0")
 	}
 	return SaveData.create(
 		skills,
-		inventory,
-		active_grid,
-		storage_grid,
+		ItemHoldings.create(active_grid, storage_grid, bag_contents, 2),
 		AccountStats.create(2, 480.5, 17, 125000, 40, 3600000),
 		item_upgrades,
 		boss_records,

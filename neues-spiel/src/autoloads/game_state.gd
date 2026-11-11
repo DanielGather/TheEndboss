@@ -34,10 +34,14 @@ signal load_state_changed(new_state: LoadState)
 signal stats_changed
 ## Level oder XP dieses Skills haben sich geändert.
 signal skill_changed(skill_type: Skills.SkillType)
-## Das Mengen-Inventar (Rohstoffe und Barren) hat sich geändert.
+## Die Menge eines Materials (Rohstoffe, Barren) hat sich geändert, in welchem Container auch
+## immer sie liegt.
 signal inventory_changed
-## Das aktive Raster oder das Lager hat sich geändert.
+## Das aktive Raster, das Lager oder der Inhalt einer Tasche hat sich geändert.
 signal grid_changed
+## Beim Ablegen der Beute eines Dungeon-Laufs war kein Platz mehr (Item-ID -> verfallene Menge).
+## Die UI zeigt dazu "Lager voll" (PRD Inventar 4.5).
+signal dungeon_loot_lost(lost_quantities: Dictionary[String, int])
 ## Upgrade-Stufen haben sich geändert.
 signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
@@ -296,19 +300,13 @@ func add_debug_equipment_to_storage(
 		debug_number += 1
 	var instance_id := "debug-%d" % debug_number
 
-	var addition := InventoryGrid.add_item_with_full_failure(
-		save_data.storage_grid,
-		game_content.inventory_grid_config.storage_grid_size,
-		game_content.get_equipment_shapes_by_item_id(),
-		item_id,
-		instance_id,
-		ErrorCodes.GRID_NO_SPACE,
-		"Das Lager ist voll"
+	var addition := save_data.holdings.add_equipment_to_storage(
+		item_id, instance_id, ErrorCodes.GRID_NO_SPACE, "Das Lager ist voll", game_content
 	)
 	if not addition.is_ok:
 		return addition
 	_commit(
-		save_data.with_storage_grid((addition as GridAddition).entries).with_quality_data(
+		save_data.with_holdings((addition as HoldingsAddition).holdings).with_quality_data(
 			_with_debug_quality(save_data.item_qualities, instance_id, quality),
 			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
 			save_data.quality_pity
@@ -402,8 +400,8 @@ func upgrade_item(instance_id: String) -> Outcome:
 	if not plan.is_ok:
 		return plan
 
-	var upgraded := ItemUpgrade.apply_item_upgrade(state, plan as ItemUpgradePlan)
-	_commit(save_data.with_inventory(upgraded.inventory).with_item_upgrades(upgraded.item_upgrades))
+	var upgraded := ItemUpgrade.apply_item_upgrade(state, plan as ItemUpgradePlan, game_content)
+	_commit(save_data.with_holdings(upgraded.holdings).with_item_upgrades(upgraded.item_upgrades))
 	return Outcome.success()
 
 
@@ -415,7 +413,7 @@ func destroy_item(instance_id: String) -> Outcome:
 		return guard
 
 	var state := _item_upgrade_state()
-	var plan := ItemDestruction.plan_item_destruction(state, instance_id)
+	var plan := ItemDestruction.plan_item_destruction(state, instance_id, game_content)
 	if not plan.is_ok:
 		return plan
 
@@ -423,8 +421,7 @@ func destroy_item(instance_id: String) -> Outcome:
 	_commit(
 		(
 			save_data
-			. with_active_grid(remaining.active_grid)
-			. with_storage_grid(remaining.storage_grid)
+			. with_holdings(remaining.holdings)
 			. with_item_upgrades(remaining.item_upgrades)
 			. without_quality_of(instance_id)
 		)
@@ -450,38 +447,108 @@ func check_item_upgrade(instance_id: String) -> Outcome:
 
 
 ## Fragt, ob dieses Verschieben jetzt gültig wäre: Erfolg, oder der Fehlschlag mit Code und Meldung,
-## die `move_grid_item` zurückgäbe (GRID_ITEM_NOT_FOUND, GRID_UNKNOWN_ITEM, GRID_OUT_OF_BOUNDS,
-## GRID_OVERLAP). Ändert nichts, meldet kein Signal und speichert nicht; das Raster fragt bei jeder
-## Mausbewegung über dem Raster, um die Vorschau grün oder rot zu zeichnen (in TheIdle ruft
+## die `move_grid_item` zurückgäbe (GRID_ITEM_NOT_FOUND, GRID_UNKNOWN_CONTAINER, GRID_UNKNOWN_ITEM,
+## GRID_CONTAINER_REJECTS_ITEM, GRID_OUT_OF_BOUNDS, GRID_OVERLAP). Ändert nichts, meldet kein Signal
+## und speichert nicht; das Raster fragt bei jeder Mausbewegung über dem Raster, um die Vorschau
+## grün oder rot zu zeichnen (in TheIdle ruft
 ## `InventoryGrids.tsx` dafür `planGridMove` selbst auf).
 func check_grid_move(move: GridMove) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	var plan := InventoryGrid.plan_grid_move(_grid_layouts(), move, game_content)
+	var plan := InventoryGrid.plan_grid_move(save_data.holdings, move, game_content)
 	if not plan.is_ok:
 		return plan
 	return Outcome.success()
 
 
-## Verschiebt ein Item im oder zwischen den Rastern. In TheIdle lief das über eine Edge Function.
+## Verschiebt ein Item im oder zwischen den Containern (aktives Raster, Lager, Innenraster der
+## Taschen). In TheIdle lief das über eine Edge Function.
 func move_grid_item(move: GridMove) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	var plan := InventoryGrid.plan_grid_move(_grid_layouts(), move, game_content)
+	var plan := InventoryGrid.plan_grid_move(save_data.holdings, move, game_content)
 	if not plan.is_ok:
 		return plan
 
-	var moved_layouts := (plan as GridMovePlan).resulting_layouts
-	_commit(
-		save_data.with_active_grid(moved_layouts.active_grid).with_storage_grid(
-			moved_layouts.storage_grid
-		)
-	)
+	_commit(save_data.with_holdings((plan as GridMovePlan).resulting_holdings))
 	return Outcome.success()
+
+
+## Fragt, ob dieses Item in den Container `target_container_id` (eine Tasche, das Lager) gelegt
+## werden dürfte (PRD Inventar 4.3): Erfolg oder der Fehlschlag, den `transfer_item` zurückgäbe.
+## Ändert nichts und speichert nicht; die Vorschau über einer Tasche färbt sich danach blau oder
+## rot.
+func check_item_transfer(instance_id: String, target_container_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryTransfer.plan_insert_into_container(
+		save_data.holdings, instance_id, target_container_id, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
+## Legt das Item an die erste freie Stelle des Containers (auf eine Tasche gezogen). Erfolg ist ein
+## `TransferPlan` mit Ziel und Menge (bei einem Stapel bleibt der Rest, der nicht mehr hineinpasste,
+## am Ursprungsort).
+func transfer_item(instance_id: String, target_container_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryTransfer.plan_insert_into_container(
+		save_data.holdings, instance_id, target_container_id, game_content
+	)
+	return _commit_transfer(plan)
+
+
+## Fragt, ob sich diese zwei Stapel zusammenlegen ließen (`merge_stacks` gäbe denselben Fehler).
+func check_stack_merge(source_id: String, target_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryTransfer.plan_merge_stacks(
+		save_data.holdings, source_id, target_id, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	return Outcome.success()
+
+
+## Legt den Stapel `source_id` auf den Stapel `target_id` (bis zur Stapelgröße). Erfolg ist ein
+## `TransferPlan`; was nicht mehr hineinpasst, bleibt im Quellstapel.
+func merge_stacks(source_id: String, target_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryTransfer.plan_merge_stacks(
+		save_data.holdings, source_id, target_id, game_content
+	)
+	return _commit_transfer(plan)
+
+
+## Shift + Klick (PRD Inventar 4.4): schickt das Item in das erste der offenen Fenster
+## (`open_bag_ids`, das oberste zuerst), das es annimmt, sonst ins aktive Raster; ein Item
+## außerhalb des Lagers geht ins Lager. Erfolg ist ein `TransferPlan`, ein Fehlschlag meldet "kein
+## passender Platz".
+func quick_move_item(instance_id: String, open_bag_ids: Array[String]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := InventoryTransfer.plan_quick_move(
+		save_data.holdings, instance_id, open_bag_ids, game_content
+	)
+	return _commit_transfer(plan)
 
 
 ## Legt das nach einem Boss-Sieg gewählte Beuteteil ins Lager (Instanz-ID `boss-loot-<n>`). Ein
@@ -491,14 +558,14 @@ func claim_boss_loot(boss_id: String, item_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 
-	var state := BossLootClaimState.create(save_data.storage_grid, save_data.boss_loot_claim_count)
+	var state := BossLootClaimState.create(save_data.holdings, save_data.boss_loot_claim_count)
 	var plan := BossLootClaim.plan_boss_loot_claim(state, boss_id, item_id, game_content)
 	if not plan.is_ok:
 		return plan
 
 	var claimed := BossLootClaim.apply_boss_loot_claim(state, plan as BossLootClaimPlan)
 	_commit(
-		save_data.with_storage_grid(claimed.storage_grid).with_boss_loot_claim_count(
+		save_data.with_holdings(claimed.holdings).with_boss_loot_claim_count(
 			claimed.boss_loot_claim_count
 		)
 	)
@@ -573,8 +640,9 @@ func record_boss_result(
 	return Outcome.success()
 
 
-## Bucht die in einem Dungeon-Lauf eingesammelten Gegner-Drops ins Inventar und speichert (am
-## Laufende). Ein Lauf ohne Beute ändert nichts und speichert nichts.
+## Legt die in einem Dungeon-Lauf eingesammelten Gegner-Drops als Stapel in passende Taschen und ins
+## Lager und speichert (am Laufende). Was keinen Platz mehr findet, verfällt und kommt als Signal
+## `dungeon_loot_lost`. Ein Lauf ohne Beute ändert nichts und speichert nichts.
 func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -582,11 +650,10 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	if not DungeonLoot.has_dungeon_loot(loot):
 		return Outcome.success()
 
-	_commit(
-		save_data.with_inventory(
-			DungeonLoot.apply_dungeon_loot(save_data.inventory, loot, game_content)
-		)
-	)
+	var booking := DungeonLoot.apply_dungeon_loot(save_data.holdings, loot, game_content)
+	_commit(save_data.with_holdings(booking.holdings))
+	if not booking.lost_quantities.is_empty():
+		dungeon_loot_lost.emit(booking.lost_quantities)
 	return Outcome.success()
 
 
@@ -597,6 +664,19 @@ func reset_progress() -> Outcome:
 		return guard
 
 	_adopt(SaveData.create_new(game_content))
+	_request_save()
+	return Outcome.success()
+
+
+## Neustart von ganz vorne (Profil-Button): Inventar, Raster, Skills, Upgrades und
+## Dungeon-Fortschritt wie bei einem neuen Charakter; Account-Stats (Spielzeit, Schaden, Kills) und
+## Boss-Rekorde bleiben.
+func restart_keeping_records() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	_adopt(save_data.restarted_keeping_records(game_content))
 	_request_save()
 	return Outcome.success()
 
@@ -622,8 +702,7 @@ func _require_game() -> Outcome:
 func _crafting_state() -> CraftingState:
 	return CraftingState.create(
 		save_data.skills,
-		save_data.inventory,
-		save_data.storage_grid,
+		save_data.holdings,
 		save_data.account_stats,
 		save_data.item_qualities,
 		save_data.item_artwork_effects,
@@ -662,13 +741,15 @@ func _with_debug_effect(
 
 
 func _item_upgrade_state() -> ItemUpgradeState:
-	return ItemUpgradeState.create(
-		save_data.inventory, save_data.active_grid, save_data.storage_grid, save_data.item_upgrades
-	)
+	return ItemUpgradeState.create(save_data.holdings, save_data.item_upgrades)
 
 
-func _grid_layouts() -> GridLayouts:
-	return GridLayouts.create(save_data.active_grid, save_data.storage_grid)
+## Übernimmt den Besitz eines gültigen Plans (oder gibt den Fehlschlag zurück) und speichert.
+func _commit_transfer(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	_commit(save_data.with_holdings((plan as TransferPlan).holdings))
+	return plan
 
 
 func _commit_crafting(result: CraftResult) -> void:
@@ -676,8 +757,7 @@ func _commit_crafting(result: CraftResult) -> void:
 	var updated_save_data := (
 		save_data
 		. with_skills(crafted.skills)
-		. with_inventory(crafted.inventory)
-		. with_storage_grid(crafted.storage_grid)
+		. with_holdings(crafted.holdings)
 		. with_account_stats(crafted.account_stats)
 		. with_quality_data(
 			crafted.item_qualities, crafted.item_artwork_effects, crafted.quality_pity
@@ -732,13 +812,10 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		var after := updated_save_data.skills.get_progress(skill_type)
 		if before.level != after.level or before.xp != after.xp:
 			skill_changed.emit(skill_type)
-	if previous.inventory != updated_save_data.inventory:
-		inventory_changed.emit()
-	if (
-		previous.active_grid != updated_save_data.active_grid
-		or previous.storage_grid != updated_save_data.storage_grid
-	):
+	if previous.holdings != updated_save_data.holdings:
 		grid_changed.emit()
+		if previous.holdings.get_quantities() != updated_save_data.holdings.get_quantities():
+			inventory_changed.emit()
 	if previous.item_upgrades != updated_save_data.item_upgrades:
 		item_upgrades_changed.emit()
 	if previous.account_stats != updated_save_data.account_stats:
