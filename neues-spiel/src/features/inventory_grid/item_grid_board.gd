@@ -675,12 +675,17 @@ func _ask_the_engine_again() -> void:
 	viewport.push_input(motion_in_place, true)
 
 
-## Rechtsklick: eine Tasche öffnet sich, alles andere wird fürs Verbessern gewählt.
+## Rechtsklick: eine Tasche oder Station öffnet sich, Ausrüstung wird fürs Verbessern gewählt,
+## alles andere (Material) tut nichts.
 func _on_item_selected(instance_id: String) -> void:
 	if _is_container(instance_id):
 		bag_open_requested.emit(instance_id)
 		return
-	item_selected.emit(instance_id)
+	var grid_entry := GameState.save_data.holdings.find_entry(instance_id)
+	if grid_entry == null:
+		return
+	if GameState.game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
+		item_selected.emit(instance_id)
 
 
 ## Doppelklick öffnet eine Tasche.

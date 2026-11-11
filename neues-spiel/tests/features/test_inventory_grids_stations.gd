@@ -244,3 +244,37 @@ func test_a_shift_click_sends_ore_into_the_open_smelter() -> void:
 
 	assert_eq(SmelterFixture.count_in(GameState.save_data.holdings, INPUT, "raw_ore_copper"), 20)
 	assert_eq(_manager(grids).get_toast().get_message(), "→ Schmelzofen")
+
+
+# Rechtsklick auf jede Art von Item (kein Absturz, nur Ausrüstung wird fürs Verbessern gewählt)
+
+
+func test_a_right_click_on_every_kind_of_item_never_breaks_the_upgrade_panel() -> void:
+	start_with_smelter(
+		[],
+		[],
+		[],
+		{
+			"raw_ore_copper": 5,
+			"ingot_copper": 3,
+			"glow_coal": 2,
+			"bone_dust": 1,
+			"spirit_essence": 1
+		}
+	)
+	var grids := _build_grids()
+	var board := _storage_board(grids)
+	var upgrade_panel := grids.get_node("%UpgradePanel") as UpgradePanel
+
+	for storage_entry in GameState.save_data.storage_grid:
+		upgrade_panel.show_selection("")
+		var storage_view := view_of(board, storage_entry.instance_id)
+		storage_view.selected.emit(storage_entry.instance_id)
+
+		var item := GameState.game_content.get_item(storage_entry.item_id)
+		var is_gear := item is GridEquipmentItemDef
+		assert_eq(
+			(upgrade_panel.get_node("%NoSelectionLabel") as Label).visible,
+			not is_gear,
+			"Rechtsklick auf %s" % storage_entry.item_id
+		)

@@ -151,7 +151,13 @@ func refresh() -> void:
 func _find_selected_entry() -> GridItemEntry:
 	if _selected_instance_id.is_empty() or not GameState.has_game():
 		return null
-	return GameState.save_data.holdings.find_entry(_selected_instance_id)
+	var selected_entry := GameState.save_data.holdings.find_entry(_selected_instance_id)
+	# Nur Ausrüstung lässt sich verbessern: Material, Taschen und Stationen zeigt das Fenster nie.
+	if selected_entry == null:
+		return null
+	if not GameState.game_content.get_item(selected_entry.item_id) is GridEquipmentItemDef:
+		return null
+	return selected_entry
 
 
 ## "Stufe 1 / 3 · +5 % auf alle Werte" (der Zusatz ab Stufe 1), ohne Stufen "Nicht verbesserbar".
