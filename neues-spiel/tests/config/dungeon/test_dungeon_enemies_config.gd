@@ -67,7 +67,7 @@ func test_the_melee_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.hit_effect_duration_ms, 150.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 15.0 1-2", "ingot_copper 0.0 1-1"] as Array[String]
+		["raw_ore_copper 15.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
 	)
 
 
@@ -92,7 +92,7 @@ func test_the_ranged_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.attack_cooldown_ms, 2700.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 30.0 1-2", "ingot_copper 0.0 1-1"] as Array[String]
+		["raw_ore_copper 30.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
 	)
 
 
@@ -122,12 +122,13 @@ func test_the_mage_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.laser_hit_interval_ms, 400.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 0.0 1-3", "ingot_copper 5.0 1-1"] as Array[String]
+		["raw_ore_copper 0.0 1-3", "ingot_copper 5.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
 	)
 
 
-func test_only_drops_copper_ore_and_copper_ingots() -> void:
-	# Design: Die Gegner des Dungeons füttern die Kupferwirtschaft. Eisen- und Mithril-Erz droppt
+func test_only_drops_copper_ore_copper_ingots_and_glow_coal() -> void:
+	# Design: Die Gegner des Dungeons füttern die Kupferwirtschaft, dazu die Glutkohle (PRD Inventar
+	# 5.4) für den Schmelzofen. Eisen- und Mithril-Erz droppt
 	# noch kein Gegner (Beschluss 21: Daniel stellt es später in der Gegner-Config ein).
 	var dropped_item_ids: Dictionary[String, bool] = {}
 	for enemy_def: EnemyDef in [_load_melee(), _load_ranged(), _load_mage()]:
@@ -137,7 +138,7 @@ func test_only_drops_copper_ore_and_copper_ingots() -> void:
 	var sorted_ids: Array[String] = []
 	sorted_ids.assign(dropped_item_ids.keys())
 	sorted_ids.sort()
-	assert_eq(sorted_ids, ["ingot_copper", "raw_ore_copper"] as Array[String])
+	assert_eq(sorted_ids, ["glow_coal", "ingot_copper", "raw_ore_copper"] as Array[String])
 
 
 func test_the_sprites_of_the_enemies_are_the_ones_of_their_kind() -> void:

@@ -14,6 +14,11 @@ quantity_max = 2
 script = ExtResource("1_miilo")
 item_id = "ingot_copper"
 
+[sub_resource type="Resource" id="Resource_coal"]
+script = ExtResource("1_miilo")
+item_id = "glow_coal"
+drop_chance_percent = 5.0
+
 [resource]
 script = ExtResource("2_ldj1d")
 arrow_damage = 8.0
@@ -29,4 +34,4 @@ hp = 16.0
 move_speed_px = 110.0
 xp_reward = 26
 spawn_cost = 2.0
-drops = Array[ExtResource("1_miilo")]([SubResource("Resource_ub0a6"), SubResource("Resource_15326")])
+drops = Array[ExtResource("1_miilo")]([SubResource("Resource_ub0a6"), SubResource("Resource_15326"), SubResource("Resource_coal")])

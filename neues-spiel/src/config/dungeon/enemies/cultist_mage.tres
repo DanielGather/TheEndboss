@@ -15,6 +15,11 @@ script = ExtResource("1_c8w8s")
 item_id = "ingot_copper"
 drop_chance_percent = 5.0
 
+[sub_resource type="Resource" id="Resource_coal"]
+script = ExtResource("1_c8w8s")
+item_id = "glow_coal"
+drop_chance_percent = 5.0
+
 [resource]
 script = ExtResource("2_u82nf")
 preferred_range_px = 700.0
@@ -35,4 +40,4 @@ hp = 26.0
 move_speed_px = 90.0
 xp_reward = 35
 spawn_cost = 2.0
-drops = Array[ExtResource("1_c8w8s")]([SubResource("Resource_h21s6"), SubResource("Resource_dctgn")])
+drops = Array[ExtResource("1_c8w8s")]([SubResource("Resource_h21s6"), SubResource("Resource_dctgn"), SubResource("Resource_coal")])
