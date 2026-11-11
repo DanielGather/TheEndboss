@@ -7,12 +7,14 @@
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/upgrade_panel.tscn" id="5_upgrade"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/inventory_window_manager.tscn" id="6_manager"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="7_bag"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_window/smelter_window_content.tscn" id="8_smelter"]
 
 [node name="InventoryGrids" type="VBoxContainer"]
 texture_filter = 2
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 bag_window_content_scene = ExtResource("7_bag")
+smelter_window_content_scene = ExtResource("8_smelter")
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

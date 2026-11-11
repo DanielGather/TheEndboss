@@ -14,21 +14,25 @@ signal bag_gone(bag_instance_id: String)
 ## Texte und Maße.
 @export var ui_config: InventoryGridUiConfig
 
-## Die Instanz-ID der Tasche, deren Inneres gezeigt wird.
+## Die Instanz-ID der Tasche, deren Inneres gezeigt wird (oder der Name eines Stationsfachs).
 var bag_instance_id: String = ""
+
+var _caption_text: String = ""
 
 @onready var _caption: Label = %Caption
 @onready var _occupancy_label: Label = %OccupancyLabel
 
 
-## Legt fest, welche Tasche gezeigt wird. Vor dem Einhängen in den Baum aufrufen.
-func setup(new_bag_instance_id: String) -> void:
+## Legt fest, welche Tasche (oder welches Fach einer Station) gezeigt wird und, wenn nötig, eine
+## eigene graue Überschrift (leer = die der Config). Vor dem Einhängen in den Baum aufrufen.
+func setup(new_bag_instance_id: String, caption_text: String = "") -> void:
 	bag_instance_id = new_bag_instance_id
+	_caption_text = caption_text
 	get_board().bag_instance_id = new_bag_instance_id
 
 
 func _ready() -> void:
-	_caption.text = ui_config.bag_window_caption
+	_caption.text = ui_config.bag_window_caption if _caption_text.is_empty() else _caption_text
 	GameState.grid_changed.connect(_update)
 	GameState.load_state_changed.connect(_update.unbind(1))
 	_update()

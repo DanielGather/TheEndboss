@@ -20,6 +20,8 @@ extends VBoxContainer
 @export var ui_config: InventoryGridUiConfig
 ## Der Inhalt des Fensters einer Tasche (`BagWindowContent`).
 @export var bag_window_content_scene: PackedScene
+## Der Inhalt des Fensters eines Schmelzofens (`SmelterWindowContent`).
+@export var smelter_window_content_scene: PackedScene
 
 ## Die per Rechtsklick gewählte Instanz (Zustand der Oberfläche; leer = nichts gewählt).
 var _selected_instance_id: String = ""
@@ -103,17 +105,12 @@ func _connect_board(board: ItemGridBoard) -> void:
 func _get_all_boards() -> Array[ItemGridBoard]:
 	var boards: Array[ItemGridBoard] = [_active_board, _storage_board]
 	for window in _window_manager.get_open_windows():
-		var content := _get_bag_content(window)
-		if content != null:
-			boards.append(content.get_board())
+		for content_child in window.get_content().get_children():
+			if content_child is BagWindowContent:
+				boards.append((content_child as BagWindowContent).get_board())
+			elif content_child is SmelterWindowContent:
+				boards.append_array((content_child as SmelterWindowContent).get_boards())
 	return boards
-
-
-func _get_bag_content(window: InventoryWindow) -> BagWindowContent:
-	for content_child in window.get_content().get_children():
-		if content_child is BagWindowContent:
-			return content_child as BagWindowContent
-	return null
 
 
 ## Die Taschen mit offenem Fenster, das oberste Fenster zuerst.
@@ -131,27 +128,51 @@ func _update_open_bag_marks() -> void:
 		board.set_open_bag_ids(open_bag_ids)
 
 
-## Öffnet das Fenster der Tasche (Doppelklick oder Rechtsklick); ein offenes Fenster kommt nach
-## vorne und blinkt.
+## Öffnet das Fenster der Tasche oder Station (Doppelklick oder Rechtsklick); ein offenes Fenster
+## kommt nach vorne und blinkt.
 func _on_bag_open_requested(bag_instance_id: String) -> void:
 	var bag_entry := GameState.save_data.holdings.find_entry(bag_instance_id)
-	if bag_entry == null or bag_window_content_scene == null:
+	if bag_entry == null:
 		return
 	var window_key := StringName(bag_instance_id)
 	if _window_manager.is_window_open(window_key):
 		_window_manager.open_window(window_key, "", "", null, get_global_mouse_position())
 		return
-	var content := bag_window_content_scene.instantiate() as BagWindowContent
-	content.setup(bag_instance_id)
-	_connect_board(content.get_board())
-	content.bag_gone.connect(_on_bag_gone)
+	var item := GameState.game_content.get_item(bag_entry.item_id)
+	var content: Control = null
+	if item is StationItemDef:
+		content = _build_station_content(bag_instance_id)
+	elif bag_window_content_scene != null:
+		content = _build_bag_content(bag_instance_id)
+	if content == null:
+		return
 	_window_manager.open_window(
 		window_key,
-		GameState.game_content.get_item(bag_entry.item_id).display_name,
+		item.display_name,
 		ui_config.storage_grid_title,
 		content,
 		get_global_mouse_position()
 	)
+
+
+func _build_bag_content(bag_instance_id: String) -> BagWindowContent:
+	var content := bag_window_content_scene.instantiate() as BagWindowContent
+	content.setup(bag_instance_id)
+	_connect_board(content.get_board())
+	content.bag_gone.connect(_on_bag_gone)
+	return content
+
+
+func _build_station_content(station_instance_id: String) -> SmelterWindowContent:
+	if smelter_window_content_scene == null:
+		return null
+	var content := smelter_window_content_scene.instantiate() as SmelterWindowContent
+	content.setup(station_instance_id)
+	for compartment_board in content.get_boards():
+		_connect_board(compartment_board)
+	content.toast_requested.connect(_window_manager.show_toast)
+	content.station_gone.connect(_on_bag_gone)
+	return content
 
 
 func _on_bag_gone(bag_instance_id: String) -> void:
@@ -176,13 +197,17 @@ func _on_quick_move_requested(instance_id: String) -> void:
 	)
 
 
-## Der Name eines Containers für die Kurzmeldung: Titel des Rasters oder Name der Tasche.
+## Der Name eines Containers für die Kurzmeldung: Titel des Rasters, Name der Tasche oder der
+## Station, zu der ein Fach gehört.
 func _get_container_title(container_id: String) -> String:
 	if container_id == ContainerIds.ACTIVE:
 		return ui_config.active_grid_title
 	if container_id == ContainerIds.STORAGE:
 		return ui_config.storage_grid_title
-	var bag_entry := GameState.save_data.holdings.find_entry(container_id)
+	var owner_id := container_id
+	if ContainerIds.is_compartment(container_id):
+		owner_id = ContainerIds.get_station_id(container_id)
+	var bag_entry := GameState.save_data.holdings.find_entry(owner_id)
 	return GameState.game_content.get_item(bag_entry.item_id).display_name
 
 

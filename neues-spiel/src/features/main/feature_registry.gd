@@ -24,6 +24,8 @@ func get_entry(feature: FeatureFlags.Feature) -> FeatureEntry:
 func get_enabled_entries(feature_flags: FeatureFlags) -> Array[FeatureEntry]:
 	var enabled_entries: Array[FeatureEntry] = []
 	for feature in feature_flags.get_enabled_features():
+		if feature_flags.is_replaced_by_station(feature):
+			continue
 		var entry := get_entry(feature)
 		if entry != null:
 			enabled_entries.append(entry)

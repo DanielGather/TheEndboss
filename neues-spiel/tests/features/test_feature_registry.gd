@@ -123,6 +123,7 @@ func test_the_real_registry_covers_every_feature_of_the_flags() -> void:
 func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> void:
 	var registry := _complete_registry()
 	var flags := FeatureFlags.new()
+	flags.stations_in_inventory = false
 	flags.smithing = false
 	flags.dungeon = false
 
@@ -140,18 +141,52 @@ func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
 	var registry := _complete_registry()
 	registry.entries.remove_at(1)
 
-	var entries := registry.get_enabled_entries(FeatureFlags.new())
+	var flags := FeatureFlags.new()
+	flags.stations_in_inventory = false
+
+	var entries := registry.get_enabled_entries(flags)
 
 	assert_eq(entries.size(), 6)
 	for entry in entries:
 		assert_not_null(entry)
 
 
-func test_the_real_flags_enable_all_seven_entries() -> void:
+func test_the_real_flags_enable_all_seven_features_and_six_navigation_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
 
-	assert_eq(registry.get_enabled_entries(game_content.feature_flags).size(), 7)
+	assert_eq(game_content.feature_flags.get_enabled_features().size(), 7)
+	assert_eq(
+		registry.get_enabled_entries(game_content.feature_flags).size(),
+		6,
+		"die Schmelze ersetzt der Schmelzofen im Lager"
+	)
+
+
+func test_with_the_stations_in_the_inventory_the_navigation_has_no_smelting_entry() -> void:
+	var registry := _complete_registry()
+	var flags := FeatureFlags.new()
+	flags.stations_in_inventory = true
+
+	var labels: Array[String] = []
+	for entry in registry.get_enabled_entries(flags):
+		labels.append(entry.label)
+
+	assert_false(labels.has("SMELTING"))
+	assert_true(flags.is_replaced_by_station(FeatureFlags.Feature.SMELTING))
+	assert_false(flags.is_replaced_by_station(FeatureFlags.Feature.SMITHING))
+
+
+func test_without_the_flag_the_navigation_keeps_the_smelting_entry() -> void:
+	var registry := _complete_registry()
+	var flags := FeatureFlags.new()
+	flags.stations_in_inventory = false
+
+	var labels: Array[String] = []
+	for entry in registry.get_enabled_entries(flags):
+		labels.append(entry.label)
+
+	assert_true(labels.has("SMELTING"))
 
 
 func test_an_entry_without_a_panel_is_not_built() -> void:

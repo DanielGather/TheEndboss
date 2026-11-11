@@ -55,6 +55,7 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 	# Die geladene feature_flags.tres ist geteilt und wird nie verändert (PATTERNS 9): Der Inhalt
 	# bekommt eigene Flags.
 	var flags_without_dungeon := FeatureFlags.new()
+	flags_without_dungeon.stations_in_inventory = false
 	flags_without_dungeon.dungeon = false
 	var content_without_dungeon := game_content.duplicate() as GameContent
 	content_without_dungeon.feature_flags = flags_without_dungeon

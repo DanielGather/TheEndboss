@@ -370,8 +370,11 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.quick_move_requested.connect(_on_quick_move_requested)
 
 
-## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), sonst keine.
+## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), bei einer Station "⚒", sonst
+## keine.
 func _build_marker_text(item: ItemDef) -> String:
+	if item is StationItemDef:
+		return ui_config.station_marker_text
 	var bag := item as BagItemDef
 	if bag == null or bag.container_def == null:
 		return ""
@@ -400,6 +403,8 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 				}
 			)
 		)
+		lines.append(ui_config.tooltip_bag_hint)
+	if item is StationItemDef:
 		lines.append(ui_config.tooltip_bag_hint)
 	return lines
 

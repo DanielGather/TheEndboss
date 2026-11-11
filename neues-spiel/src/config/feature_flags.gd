@@ -39,6 +39,10 @@ enum Feature {
 ## der Items im Raster. Aus = die Items zeigen wie bisher nur ihr Symbol. Kein Modul der
 ## Navigation, deshalb nicht im Enum `Feature`.
 @export var inventory_labels: bool = true
+## Phase C: Schmelzofen (und später Schmiede, Juwelier) sind Items im Lager, die ein Arbeitsfenster
+## öffnen. An = die Navigations-Einträge dieser Stationen verschwinden. Aus = alles wie vor Phase C.
+## Kein Modul der Navigation, deshalb nicht im Enum `Feature`.
+@export var stations_in_inventory: bool = true
 
 
 func is_enabled(feature: Feature) -> bool:
@@ -61,6 +65,12 @@ func is_enabled(feature: Feature) -> bool:
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled
+
+
+## Ersetzt eine Station im Lager (Flag `stations_in_inventory`) das Navigations-Modul dieses
+## Features? Bisher nur der Schmelzofen für die Schmelze; Schmiede und Juwelier folgen.
+func is_replaced_by_station(feature: Feature) -> bool:
+	return stations_in_inventory and feature == Feature.SMELTING
 
 
 ## Die eingeschalteten Features in der Reihenfolge des Enums (das ist die Reihenfolge der

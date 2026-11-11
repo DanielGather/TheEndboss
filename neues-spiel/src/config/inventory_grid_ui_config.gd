@@ -76,6 +76,8 @@ extends Resource
 @export_group("Taschen und Stapel")
 ## Marke oben links an einer Tasche; `%d×%d` sind die Spalten und Zeilen ihres Inneren.
 @export var bag_marker_format: String = "▦ %d×%d"
+## Marke oben links an einer Station.
+@export var station_marker_text: String = "⚒"
 ## Schriftgröße der Marke in Pixeln.
 @export var marker_font_size_px: int = 11
 ## Schriftgröße der Mengenzahl unten rechts an einem Stapel in Pixeln.
@@ -312,6 +314,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"bag_window_caption": bag_window_caption,
 		"toast_loot_lost_format": toast_loot_lost_format,
 		"bag_marker_format": bag_marker_format,
+		"station_marker_text": station_marker_text,
 		"tooltip_stack_format": tooltip_stack_format,
 		"tooltip_bag_format": tooltip_bag_format,
 		"tooltip_bag_hint": tooltip_bag_hint,
