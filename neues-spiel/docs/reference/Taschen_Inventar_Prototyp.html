@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheEndboss – Taschen-Inventar Prototyp</title>
+<style>
+:root{--bg:#0c1311;--panel:#14201c;--panel2:#1a2a25;--line:#24382f;--acc:#10b981;--txt:#d7e7df;--mut:#7f978c;--cell:38px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.4 system-ui,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden;height:100vh}
+#top{display:flex;gap:10px;align-items:center;padding:8px 14px;background:#0a100e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#top h1{font-size:15px;margin:0 6px 0 0;color:var(--acc)}
+button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}
+button.sel{background:var(--acc);color:#04120c;border-color:var(--acc)}
+.hint{color:var(--mut);font-size:12px}
+#main{display:flex;height:calc(100vh - 47px)}
+#desk{position:relative;flex:1;overflow:hidden}
+#dock{width:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:0;background:#0e1714}
+body.dockmode #dock{width:auto;min-width:320px;padding:10px;border-left:1px solid var(--line)}
+.win{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0009}
+#dock .win{position:relative;left:auto!important;top:auto!important;flex:none}
+.win.flash{animation:fl .6s}
+@keyframes fl{0%{border-color:var(--acc);box-shadow:0 0 0 4px #10b98166}}
+.wh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;background:var(--panel2);border-radius:8px 8px 0 0;cursor:move;font-weight:600}
+.wh .loc{font-weight:400;color:var(--mut);font-size:12px}
+.wh .x{margin-left:auto;padding:0 8px}
+.wb{padding:10px}
+.sub{color:var(--mut);font-size:11px;margin:0 0 4px}
+.foot{color:var(--mut);font-size:11px;margin-top:5px}
+.grid{position:relative;background-color:#0b1210;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--cell) var(--cell);border:1px solid var(--line);box-sizing:content-box}
+.it{position:absolute;border-radius:4px;border:2px solid #0007;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 2px #000;cursor:grab;overflow:hidden;padding:2px;line-height:1.1}
+.it .n{position:absolute;right:3px;bottom:1px;font-size:11px}
+.it .b{position:absolute;left:3px;top:1px;font-size:10px;opacity:.85}
+.it.bag{background-image:repeating-linear-gradient(45deg,#ffffff10 0 6px,transparent 6px 12px)}
+.it.open{outline:2px solid var(--acc);outline-offset:-4px}
+.prev{position:absolute;pointer-events:none;border-radius:4px;z-index:5}
+.ok{background:#10b98155;border:2px solid #10b981}.bad{background:#ef444455;border:2px solid #ef4444}.into{background:#3b82f655;border:2px solid #3b82f6}
+#ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.85}
+#ghost .it{cursor:grabbing}
+#tip{position:fixed;pointer-events:none;z-index:10000;background:#000e;border:1px solid var(--line);border-radius:6px;padding:6px 9px;max-width:260px;display:none;font-size:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:10001;pointer-events:none}
+.row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rec{display:flex;flex-direction:column;gap:4px;min-width:150px}
+.rec button{text-align:left;font-size:12px;padding:4px 8px}
+.info{font-size:12px;color:var(--txt);margin-top:8px;background:#0b1210;border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:420px}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Taschen-Inventar · Prototyp</h1>
+  <button id="mode">Öffnen als: schwebende Fenster</button>
+  <button id="addOre">+50 Erz</button>
+  <button id="reset">Zurücksetzen</button>
+  <span class="hint">Doppelklick/Rechtsklick öffnet · Ziehen + <b>R</b> dreht · <b>Shift+Klick</b> schnell verschieben · auf Tasche/Station ziehen legt hinein · <b>Esc</b> schließt</span>
+</div>
+<div id="main"><div id="desk"></div><div id="dock"></div></div>
+<div id="ghost"></div><div id="tip"></div><div id="toast"></div>
+<script>
+const CELL=38;
+const Q=[{n:'Normal',c:'#6b7280'},{n:'Gut',c:'#22c55e'},{n:'Erlesen',c:'#3b82f6'},{n:'Meisterwerk',c:'#a855f7'},{n:'Kunstwerk',c:'#f59e0b'}];
+const CATN={mat:'Material',gear:'Ausrüstung',jewel:'Schmuck',frame:'Rahmen',bag:'Tasche',station:'Station'};
+const ACCN={mat:'Materialien',gear:'Ausrüstung',jewel:'Schmuck',frame:'Rahmen',ore:'Kupfererz',bar:'Kupferbarren',coal:'Glutkohle',bone:'Knochenstaub',ess:'Geisteressenz'};
+const D={
+ ore:{name:'Kupfererz',short:'Erz',w:1,h:1,stack:50,cat:'mat',col:'#7a4f27'},
+ bar:{name:'Kupferbarren',short:'Barr.',w:1,h:1,stack:20,cat:'mat',col:'#c2703d'},
+ coal:{name:'Glutkohle',short:'Kohle',w:1,h:1,stack:20,cat:'mat',col:'#3f3f46',desc:'Zusatz im Schmelzofen: 7 statt 10 Erz pro Barren.'},
+ bone:{name:'Knochenstaub',short:'Kno.',w:1,h:1,stack:20,cat:'mat',col:'#8f8a84',desc:'Zusatz in der Schmiede: bessere Qualitätschance.'},
+ ess:{name:'Geisteressenz',short:'Ess.',w:1,h:1,stack:10,cat:'mat',col:'#0e7490',desc:'Zusatz in der Schmiede: deutlich bessere Qualitätschance.'},
+ hat:{name:'Kupferhut',w:2,h:2,cat:'gear',col:'#8a5230'},
+ shoulders:{name:'Kupferschultern',w:3,h:2,cat:'gear',col:'#8a5230'},
+ gloves:{name:'Kupferhandschuhe',w:2,h:2,cat:'gear',col:'#8a5230'},
+ legs:{name:'Kupferbeinschienen',w:2,h:3,cat:'gear',col:'#8a5230'},
+ boots:{name:'Kupferstiefel',w:2,h:2,cat:'gear',col:'#8a5230'},
+ ring:{name:'Kupferring',short:'Ring',w:1,h:1,cat:'jewel',col:'#a16207'},
+ chain:{name:'Kupferkette',short:'Kette',w:1,h:2,cat:'jewel',col:'#a16207'},
+ frame:{name:'Keilrahmen',w:3,h:1,cat:'frame',col:'#475569'},
+ orebag:{name:'Erzbeutel',w:2,h:2,cat:'bag',col:'#5b4636',bag:{w:5,h:4,acc:['mat']},desc:'Nur Materialien. Innen viel größer als außen.'},
+ pack:{name:'Lederrucksack',w:3,h:3,cat:'bag',col:'#4a3b2a',bag:{w:5,h:5,acc:['mat','gear','jewel','frame']},desc:'Allzwecktasche. Keine Taschen oder Stationen hinein.'},
+ jbox:{name:'Schmuckschatulle',short:'Schatulle',w:2,h:1,cat:'bag',col:'#6b2d5c',bag:{w:3,h:3,acc:['jewel']},desc:'Nur Schmuck.'},
+ smelter:{name:'Schmelzofen',w:4,h:3,cat:'station',col:'#7c2d12',st:'smelter',desc:'Station: Erz rein, Barren raus. Sofort, keine Wartezeit.'},
+ forge:{name:'Schmiede',w:3,h:3,cat:'station',col:'#334155',st:'forge',desc:'Station: Barren + Zusatz → Ausrüstung mit Qualität.'},
+};
+const RECIPES=[{k:'hat',bars:3},{k:'gloves',bars:2},{k:'boots',bars:2},{k:'shoulders',bars:3},{k:'legs',bars:4}];
+const CH={none:[75,20,5,0,0],bone:[45,35,15,4.5,.5],ess:[20,35,30,13,2]};
+
+const $=s=>document.querySelector(s);
+const desk=$('#desk'),dock=$('#dock'),ghost=$('#ghost'),tip=$('#tip');
+const prev=document.createElement('div');
+let C,uidN,cidN,wins=[],z=10,drag=null,pend=null,lastClick={uid:null,t:0},mouse={x:0,y:0};
+const fixed={};
+
+function newC(w,h,acc){const id='c'+(cidN++);C[id]={w,h,acc,items:[]};return id}
+function mk(k,x,y,count=1,q){const d=D[k];const it={uid:uidN++,k,x,y,w:d.w,h:d.h,count,q:q!=null?q:((d.cat==='gear'||d.cat==='jewel')?0:null)};
+ if(d.bag)it.inner=newC(d.bag.w,d.bag.h,d.bag.acc);
+ if(d.st==='smelter')it.slots={in:newC(3,2,['ore']),add:newC(2,1,['coal']),out:newC(3,2,['bar'])};
+ if(d.st==='forge'){it.slots={in:newC(2,2,['bar']),add:newC(2,1,['bone','ess']),out:newC(4,4,['gear'])};it.rec='hat'}
+ return it}
+function put(cid,it){C[cid].items.push(it);return it}
+
+function init(){
+ C={};uidN=1;cidN=1;
+ C.lager={w:10,h:8,acc:null,items:[]};
+ C.equip={w:8,h:6,acc:['gear','jewel','frame'],items:[]};
+ put('lager',mk('smelter',0,0));put('lager',mk('forge',4,0));
+ const p=put('lager',mk('pack',7,0));const ob=put('lager',mk('orebag',0,3));const jb=put('lager',mk('jbox',2,3));
+ put('lager',mk('ore',2,4,40));put('lager',mk('bar',3,4,6));put('lager',mk('coal',4,3,5));put('lager',mk('bone',5,3,6));put('lager',mk('ess',5,4,2));
+ put('lager',mk('gloves',6,3,1,1));put('lager',mk('legs',8,3));put('lager',mk('frame',0,5));
+ put(ob.inner,mk('ore',0,0,50));put(ob.inner,mk('ore',1,0,50));put(ob.inner,mk('ore',2,0,27));put(ob.inner,mk('bar',0,1,14));
+ put(p.inner,mk('hat',0,0,1,2));put(p.inner,mk('boots',2,0));put(p.inner,mk('ring',4,0));
+ put(jb.inner,mk('ring',0,0,1,3));put(jb.inner,mk('chain',1,0,1,1));
+ put('equip',mk('shoulders',0,0));put('equip',mk('ring',3,0,1,4));
+}
+
+/* ---------- Logik ---------- */
+function accepts(cid,k){const d=D[k];if((d.cat==='bag'||d.cat==='station')&&cid!=='lager')return false;const a=C[cid].acc;return !a||a.includes(d.cat)||a.includes(k)}
+function free(cid,x,y,w,h){return C[cid].items.every(o=>x+w<=o.x||o.x+o.w<=x||y+h<=o.y||o.y+o.h<=y)}
+function canPlace(cid,it,x,y){const c=C[cid];return accepts(cid,it.k)&&x>=0&&y>=0&&x+it.w<=c.w&&y+it.h<=c.h&&free(cid,x,y,it.w,it.h)}
+function findSpot(cid,it){const c=C[cid];for(const [w,h] of [[it.w,it.h],[it.h,it.w]])for(let y=0;y+h<=c.h;y++)for(let x=0;x+w<=c.w;x++)if(free(cid,x,y,w,h))return{x,y,w,h};return null}
+function stackRoom(cid,k){const d=D[k];if(!d.stack)return 0;return C[cid].items.filter(o=>o.k===k).reduce((s,o)=>s+d.stack-o.count,0)}
+function canFit(cid,it){if(!accepts(cid,it.k))return false;return stackRoom(cid,it.k)>=it.count||!!findSpot(cid,it)}
+function insertItem(cid,it){const d=D[it.k];
+ if(d.stack)for(const o of C[cid].items){if(o.k===it.k&&o.count<d.stack){const mv=Math.min(it.count,d.stack-o.count);o.count+=mv;it.count-=mv;if(!it.count)return true}}
+ const s=findSpot(cid,it);if(!s)return false;Object.assign(it,s);C[cid].items.push(it);return true}
+function addNew(cid,k,n,q){const d=D[k];while(n>0){const it=mk(k,0,0,d.stack?Math.min(n,d.stack):1,q);const c0=it.count;if(!insertItem(cid,it))return n-(c0-it.count);n-=c0}return 0}
+function count(cid,k){return C[cid].items.filter(o=>o.k===k).reduce((s,o)=>s+o.count,0)}
+function take(cid,k,n){const c=C[cid];for(const o of [...c.items])if(o.k===k&&n>0){const m=Math.min(n,o.count);o.count-=m;n-=m;if(!o.count)c.items.splice(c.items.indexOf(o),1)}}
+function locate(uid){for(const cid in C){const it=C[cid].items.find(o=>o.uid===uid);if(it)return{it,cid}}return null}
+function targetCids(T){const d=D[T.k];if(d.bag)return[T.inner];if(d.st)return[T.slots.in,T.slots.add];return[]}
+function bagCids(){const r=[];for(const cid in C)for(const o of C[cid].items)if(o.inner)r.push(o.inner);return r}
+function ownerName(cid){if(cid==='lager')return'Lager';if(cid==='equip')return'Aktives Raster';for(const c in C)for(const o of C[c].items){if(o.inner===cid||(o.slots&&Object.values(o.slots).includes(cid)))return D[o.k].name}return'?'}
+function used(cid){return C[cid].items.reduce((s,o)=>s+o.w*o.h,0)}
+function roll(t){let r=Math.random()*100;for(let i=0;i<t.length;i++){if((r-=t[i])<0)return i}return 0}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)}
+
+/* ---------- Darstellung ---------- */
+function itemEl(it,cid){const d=D[it.k];const e=document.createElement('div');e.className='it'+(d.bag||d.st?' bag':'');
+ e.style.cssText=`left:${it.x*CELL+1}px;top:${it.y*CELL+1}px;width:${it.w*CELL-2}px;height:${it.h*CELL-2}px;background-color:${d.col}`;
+ if(it.q!=null&&it.q>0)e.style.borderColor=Q[it.q].c;
+ const small=it.w*it.h<=2;if(it.w*it.h===1)e.style.fontSize='10px';
+ let h=`<span>${small&&d.short?d.short:d.name}</span>`;
+ if(d.stack)h+=`<span class="n">${it.count}</span>`;
+ if(d.bag)h+=`<span class="b">▦ ${d.bag.w}×${d.bag.h}</span>`;
+ if(d.st)h+=`<span class="b">⚒</span>`;
+ e.innerHTML=h;
+ if(wins.some(w=>w.uid===it.uid))e.classList.add('open');
+ e.dataset.uid=it.uid;e.dataset.cid=cid;return e}
+function gridEl(cid){const c=C[cid];const g=document.createElement('div');g.className='grid';g.dataset.cid=cid;g.style.width=c.w*CELL+'px';g.style.height=c.h*CELL+'px';
+ for(const it of c.items)g.appendChild(itemEl(it,cid));return g}
+function sec(label,cid,foot){const d=document.createElement('div');d.innerHTML=`<div class="sub">${label}</div>`;d.appendChild(gridEl(cid));if(foot){const f=document.createElement('div');f.className='foot';f.textContent=foot;d.appendChild(f)}return d}
+
+function renderAll(){
+ fixed.lager.querySelector('.wb').replaceChildren(sec('Alles hier zählt nicht für Werte',"lager",`Belegt ${used('lager')} / ${C.lager.w*C.lager.h} Felder`));
+ fixed.equip.querySelector('.wb').replaceChildren(sec('Nur Ausrüstung, Schmuck, Rahmen',"equip",`Belegt ${used('equip')} / 48 Felder`));
+ for(const w of [...wins]){const loc=locate(w.uid);const it=loc?loc.it:(drag&&drag.it.uid===w.uid?drag.it:null);
+  if(!it){closeWin(w,true);continue}renderWin(w,it,loc?loc.cid:null)}
+}
+function renderWin(w,it,cid){const d=D[it.k];
+ w.el.querySelector('.t').textContent=d.name;
+ w.el.querySelector('.loc').textContent=cid?'· in '+ownerName(cid):'· wird getragen';
+ const b=w.el.querySelector('.wb');b.replaceChildren();
+ if(d.bag){b.appendChild(sec(`Innen ${d.bag.w}×${d.bag.h} · nur ${d.bag.acc.map(a=>ACCN[a]).join(', ')}`,it.inner,`Belegt ${used(it.inner)} / ${d.bag.w*d.bag.h} Felder`));return}
+ const s=it.slots;const row=document.createElement('div');row.className='row';
+ if(d.st==='smelter'){
+  row.append(sec('Eingabe: Kupfererz',s.in),sec('Zusatz: Glutkohle',s.add),sec('Ausgabe: Barren',s.out));b.appendChild(row);
+  let ore=count(s.in,'ore'),coal=count(s.add,'coal'),n=0;while(true){const need=coal>0?7:10;if(ore<need)break;ore-=need;if(coal>0)coal--;n++}
+  const inf=document.createElement('div');inf.className='info';inf.innerHTML=`Im Ofen: <b>${count(s.in,'ore')}</b> Erz, <b>${count(s.add,'coal')}</b> Kohle → ergibt <b>${n}</b> Barren.<br><span class="hint">10 Erz = 1 Barren · mit Glutkohle nur 7 Erz (1 Kohle pro Barren)</span>`;b.appendChild(inf);
+  btns(b,w,[['fill','Alles Erz einfüllen'],['one','1 Barren'],['all','Alles schmelzen'],['empty','Ausgabe → Lager']]);
+ } else {
+  const rec=document.createElement('div');rec.className='rec';rec.innerHTML='<div class="sub">Rezept</div>';
+  for(const r of RECIPES){const bt=document.createElement('button');bt.textContent=`${D[r.k].name} · ${r.bars} Barren`;if(it.rec===r.k)bt.className='sel';bt.onclick=()=>{it.rec=r.k;renderAll()};rec.appendChild(bt)}
+  row.append(sec('Barren',s.in),sec('Zusatz',s.add),rec,sec('Fertig',s.out));b.appendChild(row);
+  const a=C[s.add].items[0];const key=a?a.k:'none';const t=CH[key];
+  const inf=document.createElement('div');inf.className='info';
+  inf.innerHTML=`Zusatz: <b>${a?D[a.k].name:'keiner'}</b> (1 pro Schmieden) · Barren drin: <b>${count(s.in,'bar')}</b><br>`+t.map((p,i)=>p?`<span style="color:${Q[i].c}">${Q[i].n} ${p}%</span>`:'').filter(Boolean).join(' · ');
+  b.appendChild(inf);
+  btns(b,w,[['fillbar','Barren einfüllen'],['craft','Schmieden'],['empty','Fertiges → Lager']]);
+ }
+}
+function btns(b,w,list){const d=document.createElement('div');d.className='btns';for(const [a,l] of list){const bt=document.createElement('button');bt.textContent=l;bt.onclick=()=>act(w,a);d.appendChild(bt)}b.appendChild(d)}
+
+/* ---------- Stationen ---------- */
+function pullInto(dst,k){let moved=0;for(const src of ['lager',...bagCids()])for(const o of [...C[src].items])if(o.k===k){const left=addNew(dst,k,o.count);moved+=o.count-left;o.count=left;if(!o.count)C[src].items.splice(C[src].items.indexOf(o),1)}return moved}
+function act(w,a){const loc=locate(w.uid);if(!loc)return;const it=loc.it,s=it.slots;
+ if(a==='fill'){const m=pullInto(s.in,'ore');toast(m?`${m} Erz eingefüllt`:'Kein Erz gefunden oder Ofen voll')}
+ if(a==='fillbar'){const m=pullInto(s.in,'bar');toast(m?`${m} Barren eingefüllt`:'Keine Barren gefunden oder Fach voll')}
+ if(a==='one'||a==='all'){let made=0,max=a==='one'?1:999;
+  while(made<max){const coal=count(s.add,'coal'),need=coal>0?7:10;if(count(s.in,'ore')<need)break;
+   if(stackRoom(s.out,'bar')<1&&!findSpot(s.out,{w:1,h:1})){toast('Ausgabe voll – erst leeren');break}
+   take(s.in,'ore',need);if(coal>0)take(s.add,'coal',1);addNew(s.out,'bar',1);made++}
+  if(made)toast(`${made} Barren geschmolzen`);else if(!toast.h||$('#toast').style.opacity==0)toast('Zu wenig Erz im Ofen')}
+ if(a==='craft'){const r=RECIPES.find(r=>r.k===it.rec);
+  if(count(s.in,'bar')<r.bars){toast(`Zu wenig Barren (${r.bars} nötig)`);}
+  else if(!findSpot(s.out,D[r.k])){toast('Fertig-Fach voll')}
+  else{const ad=C[s.add].items[0];const t=CH[ad?ad.k:'none'];take(s.in,'bar',r.bars);if(ad)take(s.add,ad.k,1);const q=roll(t);addNew(s.out,r.k,1,q);toast(`${D[r.k].name} – ${Q[q].n}!`)}}
+ if(a==='empty'){let fail=0;for(const o of [...C[s.out].items]){C[s.out].items.splice(C[s.out].items.indexOf(o),1);const ox=o.x,oy=o.y,ow=o.w,oh=o.h;if(!insertItem('lager',o)){Object.assign(o,{x:ox,y:oy,w:ow,h:oh});C[s.out].items.push(o);fail++}}toast(fail?'Lager voll!':'Ins Lager gelegt')}
+ renderAll()}
+
+/* ---------- Fenster ---------- */
+function front(el){el.style.zIndex=++z}
+function makeWin(closable){const el=document.createElement('div');el.className='win';el.innerHTML=`<div class="wh"><span class="t"></span><span class="loc"></span>${closable?'<button class="x">✕</button>':''}</div><div class="wb"></div>`;
+ const h=el.querySelector('.wh');
+ if(closable)el.addEventListener('pointerdown',()=>front(el));else el.style.zIndex=1;
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('button')||el.parentElement===dock)return;const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+  const mv=ev=>{el.style.left=Math.max(0,ev.clientX-sx)+'px';el.style.top=Math.max(0,ev.clientY-sy)+'px'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+ return el}
+function openWin(uid,mx,my){const loc=locate(uid);if(!loc)return;const d=D[loc.it.k];
+ if(!d.bag&&!d.st){toast(`${d.name} lässt sich nicht öffnen`);return}
+ const ex=wins.find(w=>w.uid===uid);if(ex){front(ex.el);ex.el.classList.remove('flash');void ex.el.offsetWidth;ex.el.classList.add('flash');return}
+ const el=makeWin(true);const w={uid,el};wins.push(w);el.querySelector('.x').onclick=()=>closeWin(w);
+ (document.body.classList.contains('dockmode')?dock:desk).appendChild(el);
+ renderAll();front(el);
+ if(el.parentElement===desk){const r=desk.getBoundingClientRect();let l=mx-r.left+18,t=my-r.top-30;
+  l=Math.min(l,desk.clientWidth-el.offsetWidth-8);t=Math.min(t,desk.clientHeight-el.offsetHeight-8);el.style.left=Math.max(4,l)+'px';el.style.top=Math.max(4,t)+'px'}
+ else el.scrollIntoView({block:'nearest'})}
+function closeWin(w,silent){w.el.remove();wins=wins.filter(x=>x!==w);if(!silent)renderAll()}
+
+/* ---------- Ziehen ---------- */
+function startDrag(){const loc=locate(pend.uid);if(!loc){pend=null;return}const it=loc.it;const arr=C[loc.cid].items;arr.splice(arr.indexOf(it),1);
+ const cl=(v,m)=>Math.max(0,Math.min(m,v));
+ drag={it,from:{cid:loc.cid,x:it.x,y:it.y,w:it.w,h:it.h},offX:cl(Math.floor((pend.sx-pend.rect.left)/CELL),it.w-1),offY:cl(Math.floor((pend.sy-pend.rect.top)/CELL),it.h-1)};
+ pend=null;tip.style.display='none';buildGhost();renderAll();moveDrag()}
+function buildGhost(){const e=itemEl({...drag.it,x:0,y:0},'');ghost.replaceChildren(e)}
+function computeDrop(){const el=document.elementFromPoint(mouse.x,mouse.y);if(!el)return null;const g=el.closest('.grid');if(!g)return null;
+ const cid=g.dataset.cid,r=g.getBoundingClientRect(),it=drag.it;
+ const cx=Math.floor((mouse.x-r.left)/CELL),cy=Math.floor((mouse.y-r.top)/CELL);
+ const T=C[cid].items.find(o=>cx>=o.x&&cx<o.x+o.w&&cy>=o.y&&cy<o.y+o.h);
+ if(T){const d=D[it.k],dt=D[T.k];
+  if(T.k===it.k&&d.stack&&T.count<d.stack)return{t:'merge',T,ok:true,g};
+  if(dt.bag||dt.st){const target=targetCids(T).find(c=>canFit(c,it));return{t:'into',T,target,ok:!!target,g}}}
+ const x=cx-drag.offX,y=cy-drag.offY;return{t:'place',cid,x,y,ok:canPlace(cid,it,x,y),g}}
+function moveDrag(){ghost.style.left=(mouse.x-drag.offX*CELL-CELL/2)+'px';ghost.style.top=(mouse.y-drag.offY*CELL-CELL/2)+'px';
+ const r=computeDrop();if(!r){prev.remove();return}
+ let x,y,w,h,cls;if(r.t==='place'){x=r.x;y=r.y;w=drag.it.w;h=drag.it.h;cls=r.ok?'ok':'bad'}else{x=r.T.x;y=r.T.y;w=r.T.w;h=r.T.h;cls=r.ok?'into':'bad'}
+ prev.className='prev '+cls;prev.style.cssText=`left:${x*CELL}px;top:${y*CELL}px;width:${w*CELL}px;height:${h*CELL}px`;if(prev.parentElement!==r.g)r.g.appendChild(prev)}
+function restore(it){const f=drag.from;Object.assign(it,{x:f.x,y:f.y,w:f.w,h:f.h});C[f.cid].items.push(it)}
+function finishDrop(){const r=computeDrop(),it=drag.it;
+ if(r&&r.ok){
+  if(r.t==='place'){it.x=r.x;it.y=r.y;C[r.cid].items.push(it)}
+  else if(r.t==='merge'){const mv=Math.min(it.count,D[it.k].stack-r.T.count);r.T.count+=mv;it.count-=mv;if(it.count>0)restore(it)}
+  else{const ow=it.w,oh=it.h;if(!insertItem(r.target,it)){it.w=ow;it.h=oh;restore(it);toast('Nicht alles passte hinein')}else toast(`→ ${ownerName(r.target)}`)}
+ }else{restore(it);if(r&&r.t!=='place')toast(`${D[it.k].name} passt dort nicht hinein`)}
+ drag=null;ghost.replaceChildren();prev.remove();renderAll()}
+
+function quickMove(uid){const loc=locate(uid);if(!loc)return;const {it,cid}=loc;let targets=[];
+ if(cid!=='lager')targets=['lager'];
+ else{for(const w of [...wins].sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex))){const l=locate(w.uid);if(l)targets.push(...targetCids(l.it))}
+  if(D[it.k].cat!=='mat')targets.push('equip')}
+ for(const t of targets){if(t===it.inner||!accepts(t,it.k))continue;const arr=C[cid].items;const c0=it.count,o={x:it.x,y:it.y,w:it.w,h:it.h};arr.splice(arr.indexOf(it),1);
+  if(insertItem(t,it)){toast(`→ ${ownerName(t)}`);renderAll();return}
+  Object.assign(it,o);arr.push(it);if(it.count<c0){toast(`Teilweise → ${ownerName(t)}`);renderAll();return}}
+ toast('Kein passender Platz in offenen Fenstern')}
+
+/* ---------- Eingaben ---------- */
+document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const ie=e.target.closest('.it');if(!ie||ie.closest('#ghost'))return;
+ pend={uid:+ie.dataset.uid,sx:e.clientX,sy:e.clientY,rect:ie.getBoundingClientRect(),shift:e.shiftKey};e.preventDefault()});
+document.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;
+ if(pend&&!drag&&Math.hypot(e.clientX-pend.sx,e.clientY-pend.sy)>4)startDrag();
+ if(drag){moveDrag();return}
+ const ie=e.target.closest&&e.target.closest('.it');
+ if(ie&&!pend){const l=locate(+ie.dataset.uid);if(l){const it=l.it,d=D[it.k];
+  let s=`<b>${d.name}</b>`;if(it.q!=null)s+=` <span style="color:${Q[it.q].c}">${Q[it.q].n}</span>`;
+  s+=`<br><span class="hint">${CATN[d.cat]} · ${d.w}×${d.h}</span>`;if(d.stack)s+=`<br>${it.count} / ${d.stack} im Stapel`;
+  if(d.bag)s+=`<br>Innen ${d.bag.w}×${d.bag.h} · ${d.bag.acc.map(a=>ACCN[a]).join(', ')}`;if(d.desc)s+=`<br>${d.desc}`;
+  if(d.bag||d.st)s+=`<br><i class="hint">Doppelklick oder Rechtsklick öffnet</i>`;
+  tip.innerHTML=s;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'}}
+ else tip.style.display='none'});
+document.addEventListener('pointerup',e=>{
+ if(drag){finishDrop();return}
+ if(pend){if(pend.shift)quickMove(pend.uid);else{const now=Date.now();if(lastClick.uid===pend.uid&&now-lastClick.t<380){openWin(pend.uid,e.clientX,e.clientY);lastClick.uid=null}else lastClick={uid:pend.uid,t:now}}}
+ pend=null});
+document.addEventListener('contextmenu',e=>{const ie=e.target.closest('.it');if(ie){e.preventDefault();if(!drag)openWin(+ie.dataset.uid,e.clientX,e.clientY)}});
+document.addEventListener('keydown',e=>{
+ if((e.key==='r'||e.key==='R')&&drag){const it=drag.it;[it.w,it.h]=[it.h,it.w];[drag.offX,drag.offY]=[Math.min(drag.offY,it.w-1),Math.min(drag.offX,it.h-1)];buildGhost();moveDrag()}
+ if(e.key==='Escape'){if(!wins.length)return;const top=[...wins].sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex))[0];closeWin(top)}});
+
+$('#mode').onclick=()=>{const dm=document.body.classList.toggle('dockmode');for(const w of wins)(dm?dock:desk).appendChild(w.el);
+ if(!dm)wins.forEach((w,i)=>{w.el.style.left=(790+i*24)+'px';w.el.style.top=(20+i*24)+'px'});
+ $('#mode').textContent='Öffnen als: '+(dm?'Seitenleiste rechts':'schwebende Fenster')};
+$('#addOre').onclick=()=>{const l=addNew('lager','ore',50);toast(l?`Lager voll – ${l} Erz verloren`:'+50 Erz ins Lager');renderAll()};
+$('#reset').onclick=()=>{for(const w of [...wins])closeWin(w,true);init();renderAll();toast('Zurückgesetzt')};
+
+prev.className='prev';
+fixed.lager=makeWin(false);fixed.lager.style.cssText='left:14px;top:14px;z-index:1';fixed.lager.querySelector('.t').textContent='Lager';fixed.lager.querySelector('.loc').textContent='· 10×8';desk.appendChild(fixed.lager);
+fixed.equip=makeWin(false);fixed.equip.style.cssText=`left:${14+10*CELL+40}px;top:14px;z-index:1`;fixed.equip.querySelector('.t').textContent='Aktives Raster';fixed.equip.querySelector('.loc').textContent='· zählt für Werte';desk.appendChild(fixed.equip);
+init();renderAll();
+</script>
+</body>
+</html>
