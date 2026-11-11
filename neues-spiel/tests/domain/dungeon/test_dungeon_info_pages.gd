@@ -12,7 +12,7 @@ func test_every_enemy_has_a_card_with_start_life_damage_speed_and_exp() -> void:
 	assert_true(skeleton.has("Leben: 10"), str(skeleton))
 	assert_true(skeleton.has("Schaden: 15 pro Treffer, alle 0,8 s"), str(skeleton))
 	assert_true(skeleton.has("Lauftempo: 240"), str(skeleton))
-	assert_true(skeleton.has("EXP: 12"), str(skeleton))
+	assert_true(skeleton.has("EXP: 22"), str(skeleton))
 	var archer := _texts_of(data, "Skelett-Schütze")
 	assert_eq(archer[0], "Kommt ab Minute 0,5")
 	assert_true(archer.has("Schaden: 8 pro Pfeil, alle 2,7 s"), str(archer))
