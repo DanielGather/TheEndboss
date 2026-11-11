@@ -51,8 +51,9 @@ static func upgrade(raw_data: Variant) -> Variant:
 	return document
 
 
+## Version 8 → 9 (Inventar 2.0, Phase C): Die Schmiede liegt als Station im Lager. Wie bei 7 → 8
+## wird nur vorgemerkt, dass die Starter-Stationen ins Lager gehören; `add_starter_stations` legt
 ## nur die an, die fehlen.
-## die an, die fehlen.
 static func _upgrade_to_forge(document: Dictionary) -> void:
 	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
 	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FORGE
