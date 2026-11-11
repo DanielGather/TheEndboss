@@ -51,6 +51,8 @@ enum DropKind {
 @export var item_view_scene: PackedScene
 ## Farben, Maße und Texte der Rahmen (Juwelier): Bonusfelder, Füllstand, Leuchten, Vorschau.
 @export var frame_ui_config: FrameUiConfig
+## Die Texte der Schmiede, für die Wirkung der Zusätze im Infokasten.
+@export var forge_ui_config: ForgeUiConfig
 
 ## Zeigt das Raster das Innere einer Tasche, deren Instanz-ID; leer = es zeigt das Raster
 ## `grid_name`. Wer es setzt, tut das vor dem Einhängen in den Baum.
@@ -94,10 +96,12 @@ func _exit_tree() -> void:
 func refresh() -> void:
 	_update_size()
 	for old_view in _items.get_children():
-		# Sofort freigeben: Nach `remove_child` kennt Godot das Item nicht mehr (Maus, Fokus,
-		# Tooltip), und ein Aufruf aus einem Item heraus löst nie ein `refresh()` aus.
+		# Erst aus dem Baum nehmen (dann kennt Godot das Item nicht mehr: Maus, Fokus, Tooltip), dann
+		# am Ende des Bildes freigeben. Sofort freigeben geht nicht: Shift + Klick ändert den
+		# Besitz aus dem Signal des Items heraus, und ein Objekt, das gerade ein Signal sendet, ist
+		# gesperrt.
 		_items.remove_child(old_view)
-		old_view.free()
+		old_view.queue_free()
 	_frame_result = FrameBonusResult.new()
 	_frame_displays = []
 	_frame_items = {}
@@ -406,6 +410,10 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 		lines.append(ui_config.tooltip_bag_hint)
 	if item is StationItemDef:
 		lines.append(ui_config.tooltip_bag_hint)
+	if forge_ui_config != null:
+		lines.append_array(
+			ForgeAdditiveText.build_lines(GameState.game_content, forge_ui_config, item.id)
+		)
 	return lines
 
 

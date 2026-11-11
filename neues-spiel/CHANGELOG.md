@@ -24,6 +24,9 @@
 - Neu: Die Schmiede. Jeder Spielstand hat im Lager eine Schmiede (3×3). Ihr Fenster hat die Fächer Barren (2×2), Zusatz (2×1) und Fertig (4×4). „Rezept wählen …“ öffnet eine scrollbare Rezeptliste, nach Barren gruppiert, mit Kosten, Werten des Stücks und XP (gesperrte Rezepte grau mit „ab Lvl X“). „Barren einfüllen“ holt Barren aus Lager und Taschen, „Schmieden“ stellt das gewählte Stück sofort her, „Fertiges → Lager“ räumt es weg. Barren und Zusätze kannst du auch auf die Schmiede ziehen oder mit Shift + Klick hineinschicken
 - Neu: Rüstung aus der Schmiede hat jetzt eine Qualität (Gut, Erlesen, Meisterwerk, Kunstwerk) mit +5 / +10 / +20 / +30 % auf alle Werte. Ohne Zusatz: Normal 75 %, Gut 20 %, Erlesen 5 %. Knochenstaub (Normal 45 %, Gut 35 %, Erlesen 15 %, Meisterwerk 4,5 %, Kunstwerk 0,5 %) und Geisteressenz (20 / 35 / 30 / 13 / 2 %) verbessern die Chancen; jedes Schmieden verbraucht einen Zusatz. Die Chancen stehen live im Fenster. Kunstwerk-Rüstung hat noch keinen Spezialeffekt
 - Neu: Die Materialien Knochenstaub (Stapel 20) und Geisteressenz (Stapel 10). Sie fallen noch nicht im Dungeon
+- Neu: Die Wirkung der Zusätze steht im Klartext: Im Schmiede-Fenster unter der Zusatz-Wahl, im Hover-Fenster der Zusatz-Knöpfe und im Infokasten des Items, jeweils mit allen Chancen vorher und nachher („Erlesen: 5 % → 15 % (+10 %)“)
+- Behoben: Rechtsklick auf Material (Erz, Barren, Kohle, Knochenstaub, Geisteressenz) ließ das Spiel abstürzen
+- Behoben: Shift + Klick auf einen Stapel in einer Tasche oder einem Fach ließ das Spiel abstürzen
 - Geändert: Die Navigationspunkte „Schmelze“ und „Schmiede“ sind weg, weil Schmelzofen und Schmiede im Lager ihre Aufgabe übernehmen. Material, das im Ofen liegt, steht den anderen Berufen nicht zur Verfügung. Alte Spielstände bekommen den Ofen beim Laden ins Lager
 
 ## 0.1.6 – 08.11.2026

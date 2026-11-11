@@ -31,6 +31,7 @@ var _additive_buttons: Dictionary[String, Button] = {}
 @onready var _back_button: Button = %BackButton
 @onready var _picker_title: Label = %PickerTitle
 @onready var _additive_row: HBoxContainer = %AdditiveRow
+@onready var _additive_effect_label: Label = %AdditiveEffectLabel
 @onready var _fill_button: Button = %FillButton
 @onready var _forge_button: Button = %ForgeButton
 @onready var _empty_button: Button = %EmptyButton
@@ -142,6 +143,7 @@ func _refresh() -> void:
 	for recipe_id in _recipe_buttons:
 		_update_recipe_button(game_content.get_smithing_recipe(recipe_id), level)
 	_update_additive_buttons(game_content, holdings.get_container_entries(additive_container_id))
+	_additive_effect_label.text = _build_additive_effect_text()
 	_info_label.text = _build_info_text(holdings.get_container_entries(input_container_id))
 	_chance_label.text = _build_chance_text()
 	_update_selected_stats()
@@ -196,10 +198,25 @@ func _update_additive_buttons(
 			{"name": game_content.get_item(additive_id).display_name, "count": available}
 		)
 		additive_button.disabled = available == 0
+		additive_button.tooltip_text = "\n".join(
+			ForgeAdditiveText.build_lines(game_content, ui_config, additive_id)
+		)
 		if available == 0 and _selected_additive_id == additive_id:
 			_selected_additive_id = ""
 		additive_button.set_pressed_no_signal(_selected_additive_id == additive_id)
 	_additive_buttons[""].set_pressed_no_signal(_selected_additive_id.is_empty())
+
+
+## Was der gewählte Zusatz an den Chancen ändert, Zeile für Zeile.
+func _build_additive_effect_text() -> String:
+	if _selected_additive_id.is_empty():
+		return ui_config.additive_effect_none_text
+	var game_content := GameState.game_content
+	var heading := ui_config.additive_effect_heading_format.format(
+		{"name": game_content.get_item(_selected_additive_id).display_name}
+	)
+	var lines := ForgeAdditiveText.build_lines(game_content, ui_config, _selected_additive_id)
+	return "\n".join([heading] + lines)
 
 
 func _build_info_text(input_entries: Array[GridItemEntry]) -> String:
@@ -239,7 +256,7 @@ func _build_chance_text() -> String:
 
 func _build_chance_part(tier: ItemQuality.Tier, chance: float) -> String:
 	var tier_def := GameState.game_content.quality_config.get_tier_def(tier)
-	var percent := String.num(chance * 100.0, 1).trim_suffix(".0") + " %"
+	var percent := ForgeAdditiveText.format_percent(chance)
 	var text := ui_config.chance_format.format(
 		{"quality": tier_def.display_name, "percent": percent}
 	)

@@ -42,6 +42,15 @@ extends Resource
 ## Knopf eines Zusatzes; `{name}` Name, `{count}` Menge im Zusatzfach.
 @export var additive_format: String = "{name} ({count})"
 
+@export_group("Wirkung des Zusatzes")
+## Überschrift der Wirkung eines gewählten Zusatzes; `{name}` Name des Zusatzes.
+@export var additive_effect_heading_format: String = "Wirkung von {name}:"
+## Text, wenn kein Zusatz gewählt ist.
+@export var additive_effect_none_text: String = "Ohne Zusatz gelten die Grundchancen."
+## Eine Zeile der Wirkung; `{quality}` Stufe, `{from}` Chance ohne Zusatz, `{to}` mit Zusatz,
+## `{delta}` die Änderung in Prozentpunkten.
+@export var additive_change_format: String = "{quality}: {from} → {to} ({delta})"
+
 @export_group("Zeilen")
 ## Infozeile, wenn noch kein Rezept gewählt ist.
 @export var nothing_selected_text: String = "Wähle ein Rezept."
@@ -70,6 +79,9 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var texts: Dictionary[String, String] = {
 		"fill_button_text": fill_button_text,
+		"additive_effect_heading_format": additive_effect_heading_format,
+		"additive_effect_none_text": additive_effect_none_text,
+		"additive_change_format": additive_change_format,
 		"pick_recipe_button_text": pick_recipe_button_text,
 		"picker_title": picker_title,
 		"picker_back_text": picker_back_text,
@@ -100,6 +112,8 @@ func validate() -> Array[String]:
 	var placeholders: Dictionary[String, Array] = {
 		"recipe_format": ["{name}", "{cost}"],
 		"cost_format": ["{count}"],
+		"additive_effect_heading_format": ["{name}"],
+		"additive_change_format": ["{quality}", "{from}", "{to}", "{delta}"],
 		"group_format": ["{material}"],
 		"reward_format": ["{xp}"],
 		"locked_recipe_format": ["{name}", "{level}"],

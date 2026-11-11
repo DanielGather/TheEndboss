@@ -24,6 +24,24 @@ static func get_chances(
 	return additive.get_chances()
 
 
+## Die Chance jeder Stufe, Normal eingeschlossen (Normal ist der Rest), bei diesem Zusatz. Leer,
+## wenn die Config den Zusatz nicht kennt.
+static func get_full_chances(
+	forge_config: ForgeConfig, additive_item_id: String
+) -> Dictionary[ItemQuality.Tier, float]:
+	var chances := get_chances(forge_config, additive_item_id)
+	if chances.is_empty():
+		return chances
+	var rest := 1.0
+	for tier in chances:
+		rest -= chances[tier]
+	var full_chances: Dictionary[ItemQuality.Tier, float] = {
+		ItemQuality.Tier.NORMAL: maxf(rest, 0.0)
+	}
+	full_chances.merge(chances)
+	return full_chances
+
+
 ## Legt alle Barren aus Lager und Taschen in die Eingabe. Fehlschlag: FORGE_UNKNOWN_STATION,
 ## FORGE_NO_INGOTS (nirgends Barren) oder FORGE_INPUT_FULL. Erfolg ist ein `BulkTransferPlan`.
 static func plan_fill_ingots(

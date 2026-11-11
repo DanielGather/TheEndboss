@@ -171,7 +171,7 @@ func test_an_additive_changes_the_chance_line() -> void:
 
 	var chance_text := (content.get_node("%ChanceLabel") as RichTextLabel).get_parsed_text()
 	assert_eq(
-		chance_text, "Normal 45 % · Gut 35 % · Erlesen 15 % · Meisterwerk 4.5 % · Kunstwerk 0.5 %"
+		chance_text, "Normal 45 % · Gut 35 % · Erlesen 15 % · Meisterwerk 4,5 % · Kunstwerk 0,5 %"
 	)
 
 
