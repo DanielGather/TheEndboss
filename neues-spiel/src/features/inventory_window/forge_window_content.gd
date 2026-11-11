@@ -1,14 +1,20 @@
 class_name ForgeWindowContent
 extends StationWindowContent
-## Der Inhalt des Fensters einer Schmiede (PRD Inventar 5.3): links die Rezeptliste als Knopf-Spalte
-## ("Kupferhut · 3 Barren", gesperrte grau mit "ab Lvl X"), rechts die Fächer (Barren, Zusatz,
-## Fertig), darüber die Infozeile und die Chancen in den Farben der Stufen (live nach gewähltem
-## Zusatz), darunter die Zusatz-Wahl und die Knöpfe "Barren einfüllen", "Schmieden" und "Fertiges →
-## Lager". Gewähltes Rezept und Zusatz sind Zustand der Oberfläche. Die Knöpfe rufen die Aktionen
+## Der Inhalt des Fensters einer Schmiede (PRD Inventar 5.3): oben die Infozeile mit dem gewählten
+## Rezept, dessen Werten und den Chancen in den Farben der Stufen (live nach gewähltem Zusatz),
+## darunter die Fächer (Barren, Zusatz, Fertig), die Zusatz-Wahl und die Knöpfe "Rezept wählen …",
+## "Barren einfüllen", "Schmieden" und "Fertiges → Lager".
+##
+## "Rezept wählen …" ersetzt die Fächer durch die Rezeptauswahl: eine scrollbare Liste, nach dem
+## Barren gruppiert, je Rezept mit Kosten, Level (gesperrte grau), Werten des Stücks und XP. Ein
+## Klick wählt das Rezept und kehrt zurück. So bleibt das Fenster klein, auch wenn es viele Rezepte
+## gibt. Gewähltes Rezept und Zusatz sind Zustand der Oberfläche. Die Knöpfe rufen die Aktionen
 ## des `GameState`; Fehler und Ergebnisse kommen als Kurzmeldung.
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: ForgeUiConfig
+## Die Werteliste eines Stücks (`ItemStatList`), je Rezept in der Auswahl.
+@export var stat_list_scene: PackedScene
 
 var _selected_recipe_id: String = ""
 var _selected_additive_id: String = ""
@@ -17,7 +23,13 @@ var _additive_buttons: Dictionary[String, Button] = {}
 
 @onready var _info_label: Label = %InfoLabel
 @onready var _chance_label: RichTextLabel = %ChanceLabel
-@onready var _recipes_column: VBoxContainer = %RecipesColumn
+@onready var _selected_stats: ItemStatList = %SelectedStats
+@onready var _main_page: VBoxContainer = %MainPage
+@onready var _picker_page: VBoxContainer = %PickerPage
+@onready var _recipe_list: VBoxContainer = %RecipeList
+@onready var _pick_button: Button = %PickRecipeButton
+@onready var _back_button: Button = %BackButton
+@onready var _picker_title: Label = %PickerTitle
 @onready var _additive_row: HBoxContainer = %AdditiveRow
 @onready var _fill_button: Button = %FillButton
 @onready var _forge_button: Button = %ForgeButton
@@ -26,32 +38,71 @@ var _additive_buttons: Dictionary[String, Button] = {}
 
 func _ready() -> void:
 	_fill_button.text = ui_config.fill_button_text
+	_pick_button.text = ui_config.pick_recipe_button_text
+	_back_button.text = ui_config.picker_back_text
+	_picker_title.text = ui_config.picker_title
+	_pick_button.pressed.connect(_show_picker.bind(true))
+	_back_button.pressed.connect(_show_picker.bind(false))
 	_forge_button.text = ui_config.forge_button_text
 	_empty_button.text = ui_config.empty_button_text
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_forge_button.pressed.connect(_on_forge_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
-	_build_recipe_buttons()
+	_build_recipe_list()
 	_build_additive_buttons()
 	_connect_refresh()
 	_refresh()
 
 
-func _build_recipe_buttons() -> void:
+## Die Rezeptauswahl: je Barren eine Gruppe, darin die Rezepte nach Level.
+func _build_recipe_list() -> void:
 	if not GameState.has_game():
 		return
+	var game_content := GameState.game_content
 	var recipes: Array[SmithingRecipeDef] = SmithingPanel.sort_recipes_by_level(
-		GameState.game_content.smithing_recipes
+		game_content.smithing_recipes
 	)
-	var button_group := ButtonGroup.new()
+	var groups: Dictionary[String, Array] = {}
 	for recipe in recipes:
-		var recipe_button := Button.new()
-		recipe_button.toggle_mode = true
-		recipe_button.button_group = button_group
-		recipe_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		recipe_button.pressed.connect(_on_recipe_pressed.bind(recipe.id))
-		_recipes_column.add_child(recipe_button)
-		_recipe_buttons[recipe.id] = recipe_button
+		var material_id := recipe.inputs[0].item_id if not recipe.inputs.is_empty() else ""
+		if not groups.has(material_id):
+			groups[material_id] = []
+		groups[material_id].append(recipe)
+	for material_id in groups:
+		var heading := Label.new()
+		heading.theme_type_variation = &"InventoryDimLabel"
+		var material_item := game_content.get_item(material_id)
+		heading.text = ui_config.group_format.format(
+			{"material": material_item.display_name if material_item != null else material_id}
+		)
+		_recipe_list.add_child(heading)
+		for recipe: SmithingRecipeDef in groups[material_id]:
+			_recipe_list.add_child(_build_recipe_row(recipe, game_content))
+
+
+## Eine Zeile der Auswahl: Knopf mit Name und Kosten, darunter Werte und Belohnung.
+func _build_recipe_row(recipe: SmithingRecipeDef, game_content: GameContent) -> VBoxContainer:
+	var row := VBoxContainer.new()
+	var recipe_button := Button.new()
+	recipe_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	recipe_button.pressed.connect(_on_recipe_pressed.bind(recipe.id))
+	row.add_child(recipe_button)
+	_recipe_buttons[recipe.id] = recipe_button
+
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	if output_item != null and ItemStatList.has_any_stat(output_item.stats):
+		var stat_list := stat_list_scene.instantiate() as ItemStatList
+		row.add_child(stat_list)
+		stat_list.show_stats(output_item.stats)
+	else:
+		var no_stats := Label.new()
+		no_stats.text = ui_config.no_stats_text
+		row.add_child(no_stats)
+	var reward := Label.new()
+	reward.theme_type_variation = &"InventoryDimLabel"
+	reward.text = ui_config.reward_format.format({"xp": recipe.xp_reward})
+	row.add_child(reward)
+	return row
 
 
 func _build_additive_buttons() -> void:
@@ -93,8 +144,24 @@ func _refresh() -> void:
 	_update_additive_buttons(game_content, holdings.get_container_entries(additive_container_id))
 	_info_label.text = _build_info_text(holdings.get_container_entries(input_container_id))
 	_chance_label.text = _build_chance_text()
+	_update_selected_stats()
 	_update_forge_button()
 	_empty_button.disabled = holdings.get_container_entries(output_container_id).is_empty()
+
+
+func _update_selected_stats() -> void:
+	var recipe := GameState.game_content.get_smithing_recipe(_selected_recipe_id)
+	var output_item: GridEquipmentItemDef = null
+	if recipe != null:
+		output_item = GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	_selected_stats.visible = output_item != null and ItemStatList.has_any_stat(output_item.stats)
+	if _selected_stats.visible:
+		_selected_stats.show_stats(output_item.stats)
+
+
+func _show_picker(is_shown: bool) -> void:
+	_picker_page.visible = is_shown
+	_main_page.visible = not is_shown
 
 
 func _update_recipe_button(recipe: SmithingRecipeDef, smithing_level: int) -> void:
@@ -110,7 +177,6 @@ func _update_recipe_button(recipe: SmithingRecipeDef, smithing_level: int) -> vo
 			{"name": item_name, "cost": _build_cost_text(recipe)}
 		)
 	recipe_button.disabled = is_locked
-	recipe_button.set_pressed_no_signal(recipe.id == _selected_recipe_id and not is_locked)
 
 
 func _update_additive_buttons(
@@ -191,6 +257,7 @@ func _update_forge_button() -> void:
 
 func _on_recipe_pressed(recipe_id: String) -> void:
 	_selected_recipe_id = recipe_id
+	_show_picker(false)
 	_refresh()
 
 

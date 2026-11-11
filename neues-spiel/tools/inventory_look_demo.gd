@@ -26,4 +26,13 @@ func _ready() -> void:
 			GameState.transfer_item(storage_stack.instance_id, smelter_id)
 			break
 	(_grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit(smelter_id)
+	# Rezeptauswahl der Schmiede zeigen, wenn die Umgebungsvariable gesetzt ist.
+	var forge_window := window_manager.get_open_window(StringName(smelter_id))
+	if forge_window != null and OS.get_environment("DEMO_PICKER") == "1":
+		(
+			(forge_window.get_content().get_child(0) as ForgeWindowContent)
+			. get_node("%PickRecipeButton")
+			. pressed
+			. emit()
+		)
 	window_manager.show_toast("→ Erzbeutel")

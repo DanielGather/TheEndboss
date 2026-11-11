@@ -12,6 +12,20 @@ extends Resource
 ## Räumt das Fertige ins Lager.
 @export var empty_button_text: String = "Fertiges → Lager"
 
+@export_group("Rezeptauswahl")
+## Knopf, der die Rezeptauswahl öffnet.
+@export var pick_recipe_button_text: String = "Rezept wählen …"
+## Titel der Rezeptauswahl.
+@export var picker_title: String = "Rezept wählen"
+## Knopf, der die Rezeptauswahl ohne Wahl schließt.
+@export var picker_back_text: String = "Zurück"
+## Überschrift einer Gruppe von Rezepten; `{material}` Name des Barrens, aus dem sie gemacht sind.
+@export var group_format: String = "{material}"
+## Zeile unter einem Rezept; `{xp}` die XP-Belohnung.
+@export var reward_format: String = "Belohnung: +{xp} XP"
+## Zeile unter einem Rezept ohne Werte.
+@export var no_stats_text: String = "Keine Werte"
+
 @export_group("Rezeptliste")
 ## Knopf eines Rezepts; `{name}` Name des Stücks, `{cost}` die Barren.
 @export var recipe_format: String = "{name} · {cost}"
@@ -56,6 +70,12 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var texts: Dictionary[String, String] = {
 		"fill_button_text": fill_button_text,
+		"pick_recipe_button_text": pick_recipe_button_text,
+		"picker_title": picker_title,
+		"picker_back_text": picker_back_text,
+		"group_format": group_format,
+		"reward_format": reward_format,
+		"no_stats_text": no_stats_text,
 		"forge_button_text": forge_button_text,
 		"empty_button_text": empty_button_text,
 		"recipe_format": recipe_format,
@@ -80,6 +100,8 @@ func validate() -> Array[String]:
 	var placeholders: Dictionary[String, Array] = {
 		"recipe_format": ["{name}", "{cost}"],
 		"cost_format": ["{count}"],
+		"group_format": ["{material}"],
+		"reward_format": ["{xp}"],
 		"locked_recipe_format": ["{name}", "{level}"],
 		"additive_format": ["{name}", "{count}"],
 		"info_format": ["{recipe}", "{ingots}"],

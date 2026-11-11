@@ -65,7 +65,9 @@ func _button(content: ForgeWindowContent, button_name: String) -> Button:
 
 
 func _recipe_button(content: ForgeWindowContent, label_start: String) -> Button:
-	for recipe_button in (content.get_node("%RecipesColumn") as VBoxContainer).get_children():
+	for recipe_button in (content.get_node("%RecipeList") as VBoxContainer).find_children(
+		"*", "Button", true, false
+	):
 		if (recipe_button as Button).text.begins_with(label_start):
 			return recipe_button as Button
 	return null
@@ -86,14 +88,46 @@ func test_the_forge_shows_the_marker_and_opens_a_window_with_three_compartments(
 	assert_eq(container_ids, [INPUT, ADDITIVE, OUTPUT] as Array[String])
 
 
-func test_the_recipes_are_listed_with_their_cost_and_locked_ones_with_the_level() -> void:
+func test_the_recipes_are_in_a_picker_grouped_by_ingot_with_cost_and_stats() -> void:
 	start_with_forge()
 	var grids := _build_grids()
 
 	var content := _open_forge(grids)
 
+	assert_false((content.get_node("%PickerPage") as Control).visible)
 	assert_not_null(_recipe_button(content, "Kupferhut · 3 Barren"))
 	assert_false(_recipe_button(content, "Kupferhut").disabled)
+	var list := content.get_node("%RecipeList") as VBoxContainer
+	var first_heading := list.get_child(0) as Label
+	assert_eq(first_heading.text, "Kupferbarren")
+	assert_gt(list.find_children("*", "ItemStatList", true, false).size(), 0)
+
+
+func test_the_pick_button_opens_the_picker_and_a_choice_closes_it() -> void:
+	start_with_forge([["ingot_copper", 10]])
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+
+	_button(content, "PickRecipeButton").pressed.emit()
+	assert_true((content.get_node("%PickerPage") as Control).visible)
+	assert_false((content.get_node("%MainPage") as Control).visible)
+
+	_recipe_button(content, "Kupferhut").pressed.emit()
+	assert_false((content.get_node("%PickerPage") as Control).visible)
+	assert_true((content.get_node("%MainPage") as Control).visible)
+	assert_string_contains((content.get_node("%InfoLabel") as Label).text, "Kupferhut")
+
+
+func test_the_back_button_closes_the_picker_without_a_choice() -> void:
+	start_with_forge()
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+	_button(content, "PickRecipeButton").pressed.emit()
+
+	_button(content, "BackButton").pressed.emit()
+
+	assert_true((content.get_node("%MainPage") as Control).visible)
+	assert_eq((content.get_node("%InfoLabel") as Label).text, "Wähle ein Rezept.")
 
 
 func test_nothing_is_selected_at_first_and_forging_is_off() -> void:
