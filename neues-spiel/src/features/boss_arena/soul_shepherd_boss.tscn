@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd_boss.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres" id="2_gameplay"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_visual_config.tres" id="3_visual"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/soul_shepherd/soul_shepherd_body.tscn" id="4_body"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_view.tscn" id="5_spear"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_effect.tscn" id="6_spear_effect"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soul_shepherd_debug_overlay.gd" id="8_overlay"]
+
+[node name="SoulShepherdBoss" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_script")
+gameplay_config = ExtResource("2_gameplay")
+visual_config = ExtResource("3_visual")
+spear_view_scene = ExtResource("5_spear")
+spear_effect_scene = ExtResource("6_spear_effect")
+
+[node name="GraveFields" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Body" parent="." instance=ExtResource("4_body")]
+unique_name_in_owner = true
+
+[node name="Spears" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="SpearEffects" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="HealthBar" parent="." instance=ExtResource("7_bar")]
+unique_name_in_owner = true
+
+[node name="DebugOverlay" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("8_overlay")
