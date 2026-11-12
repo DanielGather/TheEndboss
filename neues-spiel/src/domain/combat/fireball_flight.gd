@@ -90,6 +90,30 @@ func get_status(
 	return Status.LEFT_ARENA if has_left_the_arena else Status.FLYING
 
 
+## Das Ziel, das der Feuerball in diesem Frame trifft (Boss-Arena mit mehreren Zielen, PRD
+## Seelenhirte, Abschnitt 6): eines, das er berührt (Abstand der Mitten <= `hit_radius` plus Radius
+## des Ziels, wie `get_status`). Berührt er mehrere, das erste auf seinem Weg: das, in dessen
+## berührbaren Kreis er auf seiner geraden Bahn am frühesten eingetreten ist (nicht die Reihenfolge
+## der Liste; bei Gleichstand das vordere der Liste). `null`, wenn er keines berührt.
+func find_first_target(targets: Array[CombatTarget], hit_radius: float) -> CombatTarget:
+	var direction := velocity.normalized()
+	var first: CombatTarget = null
+	var first_entry := INF
+	for target in targets:
+		var reach := hit_radius + target.hitbox.radius
+		var offset := target.hitbox.center - position
+		if offset.length() > reach:
+			continue
+		# Eintrittspunkt auf der Bahn, gemessen ab der jetzigen Position (negativ = schon hinter ihr).
+		var along := offset.dot(direction)
+		var across_squared := offset.length_squared() - along * along
+		var entry := along - sqrt(maxf(0.0, reach * reach - across_squared))
+		if entry < first_entry:
+			first = target
+			first_entry = entry
+	return first
+
+
 ## Wo der Einschlag gezeigt wird: dort, wo der Feuerball ist, bei einem Fehlschuss am Rand der
 ## Arena statt außerhalb des sichtbaren Bereichs (PRD 6.2: "Bahnende: Einschlag am Kartenrand").
 func get_impact_position(arena_size: Vector2) -> Vector2:
