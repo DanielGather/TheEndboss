@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/recipe_info.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/recipe_picker_ui_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://src/ui/frame_pattern_preview.gd" id="3_preview"]
+[ext_resource type="Resource" path="res://src/config/frame_ui_config.tres" id="4_frame"]
+[ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="5_stats"]
+
+[node name="RecipeInfo" type="HBoxContainer"]
+theme_override_constants/separation = 10
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="PreviewBox" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Preview" type="Control" parent="PreviewBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_preview")
+ui_config = ExtResource("4_frame")
+
+[node name="Texts" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryTextLabel"
+autowrap_mode = 3
+
+[node name="SubtitleLabel" type="Label" parent="Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="FootprintLabel" type="Label" parent="Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="StatList" parent="Texts" instance=ExtResource("5_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+label_variation = &"InventoryAccentLabel"
+
+[node name="DetailLabel" type="Label" parent="Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryAccentLabel"
+autowrap_mode = 3

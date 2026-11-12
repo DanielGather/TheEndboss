@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="7_bag"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/smelter_window_content.tscn" id="8_smelter"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/forge_window_content.tscn" id="9_forge"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_window/jeweler_window_content.tscn" id="10_jeweler"]
 
 [node name="InventoryGrids" type="VBoxContainer"]
 texture_filter = 2
@@ -17,6 +18,7 @@ ui_config = ExtResource("2_config")
 bag_window_content_scene = ExtResource("7_bag")
 smelter_window_content_scene = ExtResource("8_smelter")
 forge_window_content_scene = ExtResource("9_forge")
+jeweler_window_content_scene = ExtResource("10_jeweler")
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2

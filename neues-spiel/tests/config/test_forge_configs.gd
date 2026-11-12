@@ -97,10 +97,10 @@ func test_the_real_ui_config_is_valid_and_has_the_texts_of_the_prd() -> void:
 
 func test_the_ui_config_needs_its_placeholders() -> void:
 	var config := ForgeUiConfig.new()
-	config.recipe_format = "Rezept"
+	config.stock_format = "Barren"
 	config.filled_format = "eingefüllt"
 
 	var problems := " ".join(config.validate())
 
-	assert_string_contains(problems, "recipe_format braucht den Platzhalter {name}")
+	assert_string_contains(problems, "stock_format braucht den Platzhalter {ingots}")
 	assert_string_contains(problems, "filled_format")

@@ -9,6 +9,7 @@ const STATION: String = "forge-1"
 const INPUT: String = "forge-1/ingots"
 const ADDITIVE: String = "forge-1/additive"
 const OUTPUT: String = "forge-1/output"
+const HAT_RECIPE: String = "craft_iron_hat"
 
 
 func start_with_forge(
@@ -64,13 +65,26 @@ func _button(content: ForgeWindowContent, button_name: String) -> Button:
 	return content.get_node("%" + button_name) as Button
 
 
-func _recipe_button(content: ForgeWindowContent, label_start: String) -> Button:
-	for recipe_button in (content.get_node("%RecipeList") as VBoxContainer).find_children(
-		"*", "Button", true, false
-	):
-		if (recipe_button as Button).text.begins_with(label_start):
-			return recipe_button as Button
-	return null
+func _picker(content: ForgeWindowContent) -> RecipePicker:
+	return content.get_recipe_picker()
+
+
+func _summary_title(content: ForgeWindowContent) -> String:
+	return (content.get_node("%Summary") as RecipeInfo).get_title_text()
+
+
+func _open_picker(content: ForgeWindowContent) -> RecipePicker:
+	_button(content, "PickRecipeButton").pressed.emit()
+	return _picker(content)
+
+
+## Öffnet die Rezeptübersicht und wählt die Karte dieses Rezepts.
+func _choose_recipe(content: ForgeWindowContent, recipe_id: String) -> void:
+	for card in _open_picker(content).get_cards():
+		if card.get_recipe_id() == recipe_id:
+			card.choose()
+			return
+	fail_test("Keine Karte für %s" % recipe_id)
 
 
 func test_the_forge_shows_the_marker_and_opens_a_window_with_three_compartments() -> void:
@@ -88,46 +102,66 @@ func test_the_forge_shows_the_marker_and_opens_a_window_with_three_compartments(
 	assert_eq(container_ids, [INPUT, ADDITIVE, OUTPUT] as Array[String])
 
 
-func test_the_recipes_are_in_a_picker_grouped_by_ingot_with_cost_and_stats() -> void:
+func test_the_picker_lists_all_recipes_as_cards_grouped_by_ingot() -> void:
 	start_with_forge()
 	var grids := _build_grids()
-
 	var content := _open_forge(grids)
 
-	assert_false((content.get_node("%PickerPage") as Control).visible)
-	assert_not_null(_recipe_button(content, "Kupferhut · 3 Barren"))
-	assert_false(_recipe_button(content, "Kupferhut").disabled)
-	var list := content.get_node("%RecipeList") as VBoxContainer
-	var first_heading := list.get_child(0) as Label
-	assert_eq(first_heading.text, "Kupferbarren")
-	assert_gt(list.find_children("*", "ItemStatList", true, false).size(), 0)
+	var picker := _open_picker(content)
+
+	assert_true(picker.visible)
+	assert_eq(picker.get_cards().size(), GameState.game_content.smithing_recipes.size())
+	assert_eq(picker.get_group_titles()[0], "KUPFERBARREN")
+	var hat_card: RecipeCard = null
+	for card in picker.get_cards():
+		if card.get_recipe_id() == HAT_RECIPE:
+			hat_card = card
+	assert_true(hat_card.is_choosable())
 
 
-func test_the_pick_button_opens_the_picker_and_a_choice_closes_it() -> void:
+func test_a_recipe_above_the_level_is_a_locked_card() -> void:
+	start_with_forge()
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+
+	var locked_count := 0
+	for card in _open_picker(content).get_cards():
+		if not card.is_choosable():
+			locked_count += 1
+
+	assert_eq(
+		locked_count,
+		(
+			GameState
+			. game_content
+			. smithing_recipes
+			. filter(func(recipe: SmithingRecipeDef) -> bool: return recipe.required_level > 1)
+			. size()
+		)
+	)
+
+
+func test_a_choice_closes_the_picker_and_shows_the_recipe() -> void:
 	start_with_forge([["ingot_copper", 10]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
 
-	_button(content, "PickRecipeButton").pressed.emit()
-	assert_true((content.get_node("%PickerPage") as Control).visible)
-	assert_false((content.get_node("%MainPage") as Control).visible)
+	_choose_recipe(content, HAT_RECIPE)
 
-	_recipe_button(content, "Kupferhut").pressed.emit()
-	assert_false((content.get_node("%PickerPage") as Control).visible)
-	assert_true((content.get_node("%MainPage") as Control).visible)
-	assert_string_contains((content.get_node("%InfoLabel") as Label).text, "Kupferhut")
+	assert_false(_picker(content).visible)
+	assert_eq(_summary_title(content), "Kupferhut")
 
 
-func test_the_back_button_closes_the_picker_without_a_choice() -> void:
+func test_the_close_button_closes_the_picker_without_a_choice() -> void:
 	start_with_forge()
 	var grids := _build_grids()
 	var content := _open_forge(grids)
-	_button(content, "PickRecipeButton").pressed.emit()
+	_open_picker(content)
 
-	_button(content, "BackButton").pressed.emit()
+	(_picker(content).get_node("%CloseButton") as Button).pressed.emit()
 
-	assert_true((content.get_node("%MainPage") as Control).visible)
-	assert_eq((content.get_node("%InfoLabel") as Label).text, "Wähle ein Rezept.")
+	assert_false(_picker(content).visible)
+	assert_eq(_summary_title(content), "Wähle ein Rezept.")
 
 
 func test_nothing_is_selected_at_first_and_forging_is_off() -> void:
@@ -136,7 +170,7 @@ func test_nothing_is_selected_at_first_and_forging_is_off() -> void:
 
 	var content := _open_forge(grids)
 
-	assert_eq((content.get_node("%InfoLabel") as Label).text, "Wähle ein Rezept.")
+	assert_eq(_summary_title(content), "Wähle ein Rezept.")
 	assert_true(_button(content, "ForgeButton").disabled)
 
 
@@ -145,12 +179,10 @@ func test_choosing_a_recipe_shows_it_and_the_chances_without_an_additive() -> vo
 	var grids := _build_grids()
 	var content := _open_forge(grids)
 
-	_recipe_button(content, "Kupferhut").pressed.emit()
+	_choose_recipe(content, HAT_RECIPE)
 
-	assert_eq(
-		(content.get_node("%InfoLabel") as Label).text,
-		"Kupferhut · 3 Barren · in der Schmiede: 10 Barren"
-	)
+	assert_eq(_summary_title(content), "Kupferhut")
+	assert_eq((content.get_node("%InfoLabel") as Label).text, "In der Schmiede: 10 Barren")
 	var chance_text := (content.get_node("%ChanceLabel") as RichTextLabel).get_parsed_text()
 	assert_eq(chance_text, "Normal 75 % · Gut 20 % · Erlesen 5 %")
 	assert_false(_button(content, "ForgeButton").disabled)
@@ -160,7 +192,7 @@ func test_an_additive_changes_the_chance_line() -> void:
 	start_with_forge([["ingot_copper", 10]], [["bone_dust", 3]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
-	_recipe_button(content, "Kupferhut").pressed.emit()
+	_choose_recipe(content, HAT_RECIPE)
 
 	var additive_row := content.get_node("%AdditiveRow") as HBoxContainer
 	var bone_button: Button = null
@@ -199,7 +231,7 @@ func test_forging_makes_the_piece_and_the_xp_and_the_toast() -> void:
 	start_with_forge([["ingot_copper", 10]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
-	_recipe_button(content, "Kupferhut").pressed.emit()
+	_choose_recipe(content, HAT_RECIPE)
 
 	_button(content, "ForgeButton").pressed.emit()
 
@@ -216,7 +248,7 @@ func test_the_forge_button_is_off_when_the_ingots_are_not_enough() -> void:
 	var grids := _build_grids()
 	var content := _open_forge(grids)
 
-	_recipe_button(content, "Kupferhut").pressed.emit()
+	_choose_recipe(content, HAT_RECIPE)
 
 	assert_true(_button(content, "ForgeButton").disabled)
 
@@ -225,7 +257,7 @@ func test_the_empty_button_moves_the_piece_into_the_storage() -> void:
 	start_with_forge([["ingot_copper", 10]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
-	_recipe_button(content, "Kupferhut").pressed.emit()
+	_choose_recipe(content, HAT_RECIPE)
 	_button(content, "ForgeButton").pressed.emit()
 
 	_button(content, "EmptyButton").pressed.emit()

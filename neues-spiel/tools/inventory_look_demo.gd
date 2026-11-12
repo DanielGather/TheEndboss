@@ -35,4 +35,15 @@ func _ready() -> void:
 			. pressed
 			. emit()
 		)
+	# Die Juwelier-Station, wenn die Umgebungsvariable gesetzt ist (DEMO_JEWELER=1).
+	if OS.get_environment("DEMO_JEWELER") == "1":
+		var jeweler_id := "starter-station-2-station_jeweler"
+		GameState.fill_jeweler_with_ingots(jeweler_id)
+		(_grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit(jeweler_id)
+		var jeweler_window := window_manager.get_open_window(StringName(jeweler_id))
+		var jeweler_content := jeweler_window.get_content().get_child(0) as JewelerWindowContent
+		if OS.get_environment("DEMO_PICKER") == "1":
+			(jeweler_content.get_node("%PickRecipeButton") as Button).pressed.emit()
+		elif OS.get_environment("DEMO_RECIPE") != "":
+			jeweler_content.call(&"_on_recipe_chosen", OS.get_environment("DEMO_RECIPE"))
 	window_manager.show_toast("→ Erzbeutel")

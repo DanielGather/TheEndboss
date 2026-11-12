@@ -9,6 +9,9 @@ extends VBoxContainer
 ## Der Baustein liest die Werte nur (den `StatBlock` der Ausrüstung aus der Config) und rechnet
 ## nichts; er kennt den `GameState` nicht.
 
+## Theme-Variante der Zeilen; kleinere Fenster (Stationen) nehmen eine kleinere.
+@export var label_variation: StringName = &"AccentLabel"
+
 
 ## Zeigt diese Werte (eine Zeile je Wert ungleich 0). Ohne Werte bleibt die Liste leer: Ob dann
 ## ein Hinweis wie "Keine Werte" erscheint, entscheidet der Aufrufer (`has_any_stat`).
@@ -20,7 +23,7 @@ func show_stats(stats: StatBlock) -> void:
 		surplus_entry.queue_free()
 	while get_child_count() < active_definitions.size():
 		var new_entry := Label.new()
-		new_entry.theme_type_variation = &"AccentLabel"
+		new_entry.theme_type_variation = label_variation
 		add_child(new_entry)
 
 	for entry_index in active_definitions.size():

@@ -1,0 +1,229 @@
+class_name JewelerWindowContent
+extends StationWindowContent
+## Der Inhalt des Fensters einer Juwelier-Station (PRD Inventar 5.5). Von oben nach unten: das
+## gewählte Rezept mit der Form des Stücks (`RecipeInfo`; bei einem Rahmen mit seinen Boni), die
+## Kurzzeile mit den aktuellen Qualitäts-Chancen, die Fächer (Barren, Fertig) und die Knöpfe "Rezept
+## wählen …", "Barren einfüllen", "Herstellen" und "Fertiges → Lager".
+##
+## "Rezept wählen …" öffnet die Rezeptübersicht (`RecipePicker`): ein großes Fenster mit einer Karte
+## je Rezept in den Gruppen Schmuck, Groß, Klein und Mehrfach; die Form zeigt, wie viele Felder ein
+## Stück belegt und wo ein Rahmen seine Bonusfelder hat. Das gewählte Rezept ist Zustand der
+## Oberfläche. Die Knöpfe rufen die Aktionen des `GameState`; Fehler und Ergebnisse kommen als
+## Kurzmeldung, ein Kunstwerk öffnet zusätzlich sein Pop-up.
+
+const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
+
+## Texte der Knöpfe, Zeilen und Meldungen.
+@export var ui_config: JewelerUiConfig
+## Gruppen-Überschriften des Juwelier-Fensters.
+@export var jewelcrafting_ui_config: JewelcraftingUiConfig
+
+var _selected_recipe_id: String = ""
+var _artwork_popup: ArtworkCraftedPopup = null
+
+@onready var _summary: RecipeInfo = %Summary
+@onready var _info_label: Label = %InfoLabel
+@onready var _quality_label: Label = %QualityLabel
+@onready var _pick_button: Button = %PickRecipeButton
+@onready var _fill_button: Button = %FillButton
+@onready var _craft_button: Button = %CraftButton
+@onready var _empty_button: Button = %EmptyButton
+
+
+func _ready() -> void:
+	_fill_button.text = ui_config.fill_button_text
+	_pick_button.text = ui_config.pick_recipe_button_text
+	_craft_button.text = ui_config.craft_button_text
+	_empty_button.text = ui_config.empty_button_text
+	_pick_button.pressed.connect(_on_pick_pressed)
+	_fill_button.pressed.connect(_on_fill_pressed)
+	_craft_button.pressed.connect(_on_craft_pressed)
+	_empty_button.pressed.connect(_on_empty_pressed)
+	_connect_refresh()
+	_refresh()
+
+
+## Die Rezepte der Übersicht in der Reihenfolge Schmuck, Groß, Klein, Mehrfach, darin nach Level.
+func _build_choices() -> Array[RecipeChoice]:
+	var game_content := GameState.game_content
+	var level := GameState.save_data.skills.jewelcrafting.level
+	var choices: Array[RecipeChoice] = []
+	for recipe: JewelcraftingRecipeDef in JewelcraftingPanel.sort_recipes_by_catalog(
+		game_content.jewelcrafting_recipes, game_content
+	):
+		var choice := _build_choice(recipe, level)
+		if choice != null:
+			choices.append(choice)
+	return choices
+
+
+func _build_choice(recipe: JewelcraftingRecipeDef, skill_level: int) -> RecipeChoice:
+	var game_content := GameState.game_content
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	if output_item == null:
+		return null
+	var group_title := jewelcrafting_ui_config.jewelry_group_title
+	var detail_lines: Array[String] = []
+	if output_item.frame != null:
+		group_title = jewelcrafting_ui_config.get_group_title(output_item.frame.catalog_group)
+		detail_lines = _build_frame_lines(output_item.frame)
+	return RecipeChoice.from_recipe(
+		recipe, group_title, detail_lines, skill_level, game_content, _summary.ui_config
+	)
+
+
+## Die Boni eines Rahmens als eine Zeile (statt der Werte, die ein Rahmen nicht hat).
+func _build_frame_lines(frame: FrameDef) -> Array[String]:
+	var lines: Array[String] = [
+		(
+			ui_config
+			. frame_bonus_format
+			. format(
+				{
+					"placement": JewelcraftingRecipeDetail.format_bonus(frame.item_bonus),
+					"complete": JewelcraftingRecipeDetail.format_bonus(frame.complete_item_bonus),
+				}
+			)
+		)
+	]
+	return lines
+
+
+func _refresh() -> void:
+	if not GameState.has_game():
+		return
+	var station_def := _find_station_def()
+	if station_def == null:
+		station_gone.emit(station_instance_id)
+		return
+
+	var holdings := GameState.save_data.holdings
+	var input_container_id := _get_container_id(station_def, StationCompartmentDef.Role.INPUT)
+	var output_container_id := _get_container_id(station_def, StationCompartmentDef.Role.OUTPUT)
+
+	_update_summary()
+	_info_label.text = ui_config.stock_format.format(
+		{"ingots": _count_items(holdings.get_container_entries(input_container_id))}
+	)
+	_update_quality_line()
+	_update_craft_button()
+	_empty_button.disabled = holdings.get_container_entries(output_container_id).is_empty()
+
+
+## Das gewählte Rezept oben im Fenster, oder der Hinweis, eins zu wählen.
+func _update_summary() -> void:
+	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	var choice: RecipeChoice = null
+	if recipe != null:
+		choice = _build_choice(recipe, GameState.save_data.skills.jewelcrafting.level)
+	if choice == null:
+		_summary.show_empty(_summary.ui_config.nothing_selected_text)
+		return
+	_summary.show_choice(choice)
+
+
+## Die Chancen auf Qualität beim gewählten Rezept; leer bei einem Rahmen (der hat keine).
+func _update_quality_line() -> void:
+	var game_content := GameState.game_content
+	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	var has_quality := recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
+	_quality_label.visible = has_quality
+	if has_quality:
+		_quality_label.text = QualityRecipeLine.build(
+			game_content.quality_config,
+			GameState.save_data.skills.jewelcrafting.level,
+			recipe.required_level,
+			GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+		)
+
+
+func _update_craft_button() -> void:
+	if _selected_recipe_id.is_empty():
+		_craft_button.disabled = true
+		return
+	_craft_button.disabled = not (
+		GameState.check_jeweler(station_instance_id, _selected_recipe_id).is_ok
+	)
+
+
+func _on_pick_pressed() -> void:
+	_open_recipe_picker(_build_choices(), _on_recipe_chosen)
+
+
+func _on_recipe_chosen(recipe_id: String) -> void:
+	_selected_recipe_id = recipe_id
+	_refresh()
+
+
+func _on_fill_pressed() -> void:
+	var outcome := GameState.fill_jeweler_with_ingots(station_instance_id)
+	if not outcome.is_ok:
+		_report_failure(outcome)
+		return
+	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
+	toast_requested.emit(ui_config.filled_format % (outcome as BulkTransferPlan).moved_count)
+
+
+func _on_craft_pressed() -> void:
+	var level_before := CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
+	var outcome := GameState.craft_in_jeweler(station_instance_id, _selected_recipe_id)
+	if not outcome.is_ok:
+		_report_failure(outcome)
+		return
+	var jeweler_result := outcome as JewelerResult
+	var quality_config := GameState.game_content.quality_config
+	CraftingSounds.play_success(
+		jeweler_result.tier,
+		quality_config.craft_flash_min_tier,
+		level_before,
+		CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
+	)
+	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	var output_item := (
+		GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	)
+	if jeweler_result.tier == ItemQuality.Tier.NORMAL:
+		toast_requested.emit(
+			ui_config.crafted_normal_format.format({"item": output_item.display_name})
+		)
+		return
+	var tier_name := quality_config.get_tier_def(jeweler_result.tier).display_name
+	toast_requested.emit(
+		ui_config.crafted_format.format({"item": output_item.display_name, "quality": tier_name})
+	)
+	_show_artwork_popup(output_item, jeweler_result)
+
+
+## Ein Kunstwerk öffnet sein Pop-up (PRD Crafting-Qualität 7.3), wie im Juwelier-Fenster.
+func _show_artwork_popup(output_item: GridEquipmentItemDef, jeweler_result: JewelerResult) -> void:
+	var game_content := GameState.game_content
+	var quality_look := QualityLook.create(
+		output_item, jeweler_result.tier, jeweler_result.effect_id, game_content
+	)
+	if quality_look == null or not quality_look.is_artwork:
+		return
+	if _artwork_popup == null:
+		_artwork_popup = ArtworkPopupScene.instantiate() as ArtworkCraftedPopup
+		add_child(_artwork_popup)
+	var quality_config := game_content.quality_config
+	var item_stats := CharacterStats.compute_item_stats(
+		output_item.id, 0, game_content, 1.0, quality_config.get_stat_factor(quality_look.tier)
+	)
+	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
+
+
+func _on_empty_pressed() -> void:
+	var outcome := GameState.empty_jeweler_output(station_instance_id)
+	if not outcome.is_ok:
+		_report_failure(outcome)
+		return
+	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
+	toast_requested.emit(ui_config.emptied_format % (outcome as BulkTransferPlan).moved_count)
+
+
+func _report_failure(outcome: Outcome) -> void:
+	CraftingSounds.play_failure()
+	if outcome.code == ErrorCodes.JEWELER_OUTPUT_FULL:
+		toast_requested.emit(ui_config.output_full_text)
+		return
+	toast_requested.emit(outcome.message)

@@ -24,6 +24,8 @@ extends VBoxContainer
 @export var smelter_window_content_scene: PackedScene
 ## Der Inhalt des Fensters einer Schmiede (`ForgeWindowContent`).
 @export var forge_window_content_scene: PackedScene
+## Der Inhalt des Fensters einer Juwelier-Station (`JewelerWindowContent`).
+@export var jeweler_window_content_scene: PackedScene
 
 ## Die per Rechtsklick gewählte Instanz (Zustand der Oberfläche; leer = nichts gewählt).
 var _selected_instance_id: String = ""
@@ -171,6 +173,8 @@ func _build_station_content(
 	var content_scene := smelter_window_content_scene
 	if station_def.station_type == StationItemDef.StationType.FORGE:
 		content_scene = forge_window_content_scene
+	elif station_def.station_type == StationItemDef.StationType.JEWELER:
+		content_scene = jeweler_window_content_scene
 	if content_scene == null:
 		return null
 	var content := content_scene.instantiate() as StationWindowContent

@@ -62,6 +62,8 @@ extends Resource
 @export_group("Vorschau")
 ## Kantenlänge eines Felds in der Formvorschau, in Pixeln.
 @export var preview_cell_size_px: int = 18
+## Farbe der leeren Felder im Raster hinter der Form (`FramePatternPreview.show_grid`).
+@export var preview_grid_color: Color = Color(1.0, 1.0, 1.0, 0.12)
 ## Breite der Linie um ein Bonusfeld in der Formvorschau, in Pixeln. 0 = keine Linie.
 @export var preview_bonus_border_px: int = 1
 

@@ -13,26 +13,8 @@ extends Resource
 @export var empty_button_text: String = "Fertiges → Lager"
 
 @export_group("Rezeptauswahl")
-## Knopf, der die Rezeptauswahl öffnet.
+## Knopf, der die Rezeptübersicht öffnet (Maße und Texte der Übersicht: `RecipePickerUiConfig`).
 @export var pick_recipe_button_text: String = "Rezept wählen …"
-## Titel der Rezeptauswahl.
-@export var picker_title: String = "Rezept wählen"
-## Knopf, der die Rezeptauswahl ohne Wahl schließt.
-@export var picker_back_text: String = "Zurück"
-## Überschrift einer Gruppe von Rezepten; `{material}` Name des Barrens, aus dem sie gemacht sind.
-@export var group_format: String = "{material}"
-## Zeile unter einem Rezept; `{xp}` die XP-Belohnung.
-@export var reward_format: String = "Belohnung: +{xp} XP"
-## Zeile unter einem Rezept ohne Werte.
-@export var no_stats_text: String = "Keine Werte"
-
-@export_group("Rezeptliste")
-## Knopf eines Rezepts; `{name}` Name des Stücks, `{cost}` die Barren.
-@export var recipe_format: String = "{name} · {cost}"
-## Die Barren eines Rezepts; `{count}` Stück.
-@export var cost_format: String = "{count} Barren"
-## Knopf eines Rezepts, dessen Level noch fehlt; `{name}` Name des Stücks, `{level}` Level.
-@export var locked_recipe_format: String = "{name} · ab Lvl {level}"
 
 @export_group("Zusatz")
 ## Beschriftung vor den Zusatz-Knöpfen.
@@ -52,10 +34,8 @@ extends Resource
 @export var additive_change_format: String = "{quality}: {from} → {to} ({delta})"
 
 @export_group("Zeilen")
-## Infozeile, wenn noch kein Rezept gewählt ist.
-@export var nothing_selected_text: String = "Wähle ein Rezept."
-## Infozeile; `{recipe}` das gewählte Rezept (Name und Kosten), `{ingots}` Barren in der Schmiede.
-@export var info_format: String = "{recipe} · in der Schmiede: {ingots} Barren"
+## Infozeile über den Fächern; `{ingots}` Barren in der Schmiede.
+@export var stock_format: String = "In der Schmiede: {ingots} Barren"
 ## Ein Eintrag der Chancenzeile; `{quality}` Name der Stufe, `{percent}` Chance, z. B. "20 %".
 @export var chance_format: String = "{quality} {percent}"
 ## Trennzeichen zwischen den Einträgen der Chancenzeile.
@@ -83,21 +63,12 @@ func validate() -> Array[String]:
 		"additive_effect_none_text": additive_effect_none_text,
 		"additive_change_format": additive_change_format,
 		"pick_recipe_button_text": pick_recipe_button_text,
-		"picker_title": picker_title,
-		"picker_back_text": picker_back_text,
-		"group_format": group_format,
-		"reward_format": reward_format,
-		"no_stats_text": no_stats_text,
 		"forge_button_text": forge_button_text,
 		"empty_button_text": empty_button_text,
-		"recipe_format": recipe_format,
-		"cost_format": cost_format,
-		"locked_recipe_format": locked_recipe_format,
 		"additive_label_text": additive_label_text,
 		"additive_none_text": additive_none_text,
 		"additive_format": additive_format,
-		"nothing_selected_text": nothing_selected_text,
-		"info_format": info_format,
+		"stock_format": stock_format,
 		"chance_format": chance_format,
 		"chance_separator": chance_separator,
 		"filled_format": filled_format,
@@ -110,15 +81,10 @@ func validate() -> Array[String]:
 		if texts[text_name].strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 	var placeholders: Dictionary[String, Array] = {
-		"recipe_format": ["{name}", "{cost}"],
-		"cost_format": ["{count}"],
 		"additive_effect_heading_format": ["{name}"],
 		"additive_change_format": ["{quality}", "{from}", "{to}", "{delta}"],
-		"group_format": ["{material}"],
-		"reward_format": ["{xp}"],
-		"locked_recipe_format": ["{name}", "{level}"],
 		"additive_format": ["{name}", "{count}"],
-		"info_format": ["{recipe}", "{ingots}"],
+		"stock_format": ["{ingots}"],
 		"chance_format": ["{quality}", "{percent}"],
 		"forged_format": ["{item}", "{quality}"],
 		"forged_normal_format": ["{item}"],

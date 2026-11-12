@@ -14,6 +14,8 @@ signal toast_requested(message: String)
 ## Die Station gibt es nicht mehr im Lager; das Fenster soll zugehen.
 signal station_gone(station_instance_id: String)
 
+const RecipePickerScene = preload("res://src/ui/recipe_picker.tscn")
+
 ## Das Fach: der Inhalt eines Taschen-Fensters (`BagWindowContent`), hier mit eigener Überschrift.
 @export var compartment_scene: PackedScene
 
@@ -21,6 +23,7 @@ signal station_gone(station_instance_id: String)
 var station_instance_id: String = ""
 
 var _compartment_contents: Array[BagWindowContent] = []
+var _recipe_picker: RecipePicker = null
 
 
 ## Legt fest, welche Station gezeigt wird, und baut ihre Fächer. Vor dem Einhängen in den Baum
@@ -47,6 +50,22 @@ func get_boards() -> Array[ItemGridBoard]:
 	for compartment_content in _compartment_contents:
 		boards.append(compartment_content.get_board())
 	return boards
+
+
+## Die Rezeptübersicht dieses Fensters, oder null, solange sie noch nie geöffnet wurde.
+func get_recipe_picker() -> RecipePicker:
+	return _recipe_picker
+
+
+## Öffnet die Rezeptübersicht mit diesen Rezepten; `on_chosen` bekommt die ID des gewählten. Die
+## Übersicht entsteht erst beim ersten Öffnen: Ein Unterfenster, das schon im Baum hängt, bläht
+## sonst das Fenster der Station auf.
+func _open_recipe_picker(choices: Array[RecipeChoice], on_chosen: Callable) -> void:
+	if _recipe_picker == null:
+		_recipe_picker = RecipePickerScene.instantiate() as RecipePicker
+		add_child(_recipe_picker)
+		_recipe_picker.recipe_chosen.connect(on_chosen)
+	_recipe_picker.open_with(choices)
 
 
 ## Liest den Stand neu und zeigt ihn. Die Unterklasse überschreibt es.
