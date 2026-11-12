@@ -13,6 +13,9 @@ var healing_multiplier: float = 1.0
 var profile: PlayerCombatProfile = null
 ## Hatte er das Profil schon, als der Kampf begann?
 var had_profile_at_begin: bool = false
+## Der Text, mit dem er Treffer abwehrt ("" = er wehrt nicht ab), und die abgewehrten Nummern.
+var deflection_text: String = ""
+var deflected_ids: Array[int] = []
 
 
 func begin(start_position: Vector2) -> void:
@@ -46,3 +49,9 @@ func set_player_profile(player_profile: PlayerCombatProfile) -> void:
 
 func get_player_healing_multiplier() -> float:
 	return healing_multiplier
+
+
+func deflect_hit(target_id: int, _hit_position: Vector2) -> String:
+	if deflection_text != "":
+		deflected_ids.append(target_id)
+	return deflection_text

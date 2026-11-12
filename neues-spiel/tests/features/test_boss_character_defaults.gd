@@ -86,6 +86,10 @@ func test_the_player_profile_changes_nothing() -> void:
 	assert_eq(boss.get_player_healing_multiplier(), 1.0)
 
 
+func test_no_hit_is_deflected() -> void:
+	assert_eq(_build_boss().deflect_hit(BossCharacter.BOSS_TARGET_ID, Vector2.ZERO), "")
+
+
 func test_the_healing_of_the_player_is_full() -> void:
 	assert_eq(_build_boss().get_player_healing_multiplier(), 1.0)
 

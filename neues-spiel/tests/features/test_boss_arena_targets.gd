@@ -91,6 +91,35 @@ func test_without_the_add_the_boss_is_hit() -> void:
 	assert_eq(damage_by_target.get(BossCharacter.BOSS_TARGET_ID), 1.0)
 
 
+# --- Abwehr (Immun) ---
+
+
+func test_a_deflected_hit_shows_the_text_and_counts_nothing() -> void:
+	# Schaden 10 und 50 % Lebensraub: Abgewehrt gibt es weder Schaden noch Heilung.
+	use_base_stats(
+		{
+			Stats.StatKey.ATTACK_DAMAGE: 10.0,
+			Stats.StatKey.CRIT_CHANCE: 0.0,
+			Stats.StatKey.LIFESTEAL: 0.5
+		}
+	)
+	var arena := _build_arena_with_fake_boss()
+	_boss_of(arena).targets = [_target(BossCharacter.BOSS_TARGET_ID, Vector2(900.0, 400.0), 55.0)]
+	_boss_of(arena).deflection_text = "Immun"
+	_vitals_of(arena).take_damage(50.0)
+
+	Input.action_press(&"fire")
+	arena.run_frame_with_aim(FRAME_S, BOSS_AIM)
+	Input.action_release(&"fire")
+	run_frames(arena, 80, BOSS_AIM)
+
+	assert_eq(_boss_of(arena).deflected_ids, [BossCharacter.BOSS_TARGET_ID] as Array[int])
+	assert_eq(_boss_of(arena).damage_by_target.size(), 0)
+	assert_eq(arena.get_damage_dealt(), 0.0)
+	assert_eq(_vitals_of(arena).hp, 50.0)
+	assert_eq(numbers_of(arena).get_child_count(), 1, "der Text statt einer Zahl")
+
+
 # --- Heilung bei Fehlschuss ---
 
 

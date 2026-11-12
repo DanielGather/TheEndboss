@@ -703,6 +703,11 @@ func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id:
 func _on_effect_hit(
 	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float, target_id: int
 ) -> void:
+	if _boss != null:
+		var deflection := _boss.deflect_hit(target_id, hit_position)
+		if deflection != "":
+			_show_deflection(hit_position, deflection)
+			return
 	damage_roll = _apply_offense(damage_roll, target_id)
 	_damage_dealt += damage_roll.damage
 	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
@@ -713,6 +718,13 @@ func _on_effect_hit(
 		_practice_target.take_hit(damage_roll)
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_hit(hit_position, damage_roll)
+	_damage_numbers.add_child(number)
+
+
+## Ein abgewehrter Treffer: der Text des Bosses (z. B. „Immun“) an der Einschlagstelle, kein Schaden.
+func _show_deflection(hit_position: Vector2, text: String) -> void:
+	var number := damage_number_scene.instantiate() as DamageNumber
+	number.show_text(hit_position, text, DamageNumberKind.Kind.HINT)
 	_damage_numbers.add_child(number)
 
 

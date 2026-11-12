@@ -100,6 +100,13 @@ func set_player_profile(_profile: PlayerCombatProfile) -> void:
 	pass
 
 
+## Wehrt dieses Ziel den Treffer ab (es ist gerade immun)? Dann gibt der Boss den Text zurück, den
+## die Arena statt einer Schadenszahl zeigt (sie zählt weder Schaden noch Lebensraub), und zeigt
+## seine Abwehr selbst. Standard: "" (kein Abwehren).
+func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
+	return ""
+
+
 ## Faktor auf Regeneration und Lebensraub der Spielfigur in diesem Frame. Standard: 1 (voll).
 func get_player_healing_multiplier() -> float:
 	return 1.0
