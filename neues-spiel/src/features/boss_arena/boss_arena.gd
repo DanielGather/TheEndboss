@@ -37,9 +37,12 @@ extends FullscreenFeature
 ## (`EntityHealthBar`) über der Figur zeigt das Leben. Bei 0 Leben ist der Kampf verloren (siehe
 ## oben).  Der Boss (`BossCharacter`, `boss_scene`; der Warlock oder der Deathknight) steht in der
 ## Mitte der Arena. Er bekommt das gedeckelte Delta, die Hitbox der Figur und die Größe der Arena
-## und gibt den Schaden an der Figur zurück; sein Kreis ist das Ziel des Feuerballs: Ein Treffer
-## senkt sein Leben um den Schaden aus den Endwerten (Regel 9), ein Fehlschuss heilt ihn (beim
-## Warlock um 2 %), bei 0 Leben meldet die Arena `boss_defeated`. Ohne `boss_scene` gibt es keinen
+## und gibt den Schaden an der Figur zurück; seine Ziele (`get_targets`, Standard: sein Kreis) sind
+## die Ziele des Feuerballs, der das erste auf seinem Weg trifft: Ein Treffer senkt das Leben des
+## Ziels um den Schaden aus den Endwerten (Regel 9), ein Fehlschuss heilt den Boss, wenn er das tut
+## (beim Warlock um 2 %), bei 0 Leben meldet die Arena `boss_defeated`. Er kann die Figur in einem
+## Kreis halten (Blink nicht), mehrere Kontaktkreise haben und ihre Heilung bremsen; vor `begin`
+## bekommt er ihr Profil (`PlayerCombatProfile`). Ohne `boss_scene` gibt es keinen
 ## Boss. Die Arena kennt nur die Schnittstelle `BossCharacter`; ein neuer Boss ist eine neue Szene
 ## und eine geerbte Arena-Szene, keine Änderung hier.  Im Debug-Build steht in einer Arena ohne Boss
 ## ein Übungsziel (`PracticeTarget`), an dem sich die Angriffe prüfen lassen, dazu oben links eine
@@ -62,8 +65,8 @@ signal player_hp_changed(hp: float, max_hp: float)
 ## (`get_encounter`).
 signal boss_defeated
 
-## Die Ziel-ID der Schmelzpunkt-Stapel: Boss und Übungsziel sind je ein einziges Ziel.
-const MELTING_TARGET_ID: String = "boss"
+## Die Nummer des Übungsziels in der Zielliste (es ist das einzige Ziel einer Arena ohne Boss).
+const PRACTICE_TARGET_ID: int = 0
 ## Die Debug-Tasten des Warlock (Actions der InputMap) und was sie auslösen.
 const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = {
 	&"debug_warlock_orb": WarlockBoss.DebugTrigger.ORB,
@@ -159,11 +162,12 @@ func _ready() -> void:
 	_letterbox_fill.color = arena_config.letterbox_color
 	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
+	# Die Endwerte zuerst: Der Boss bekommt vor `begin` das Profil der Spielfigur.
+	_refresh_stats()
 	_install_boss()
 	_warn_if_the_wall_cannot_be_jumped()
 	apply_debug_availability()
 	_blink = BlinkAbility.create(blink_config)
-	_refresh_stats()
 	GameState.stats_changed.connect(_refresh_stats)
 	_weapon.hit_registered.connect(_on_fireball_hit)
 	_weapon.effect_hit_registered.connect(_on_effect_hit)
@@ -276,7 +280,7 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 		BossEncounter.Phase.VICTORY, BossEncounter.Phase.DEFEAT:
 			_run_aftermath_frame(delta_ms)
 		BossEncounter.Phase.RESULT:
-			_weapon.advance(delta_ms, arena_config.get_size(), null)
+			_weapon.advance(delta_ms, arena_config.get_size(), [])
 
 
 ## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
@@ -446,11 +450,11 @@ func _is_fighting() -> bool:
 ## Ein Frame des laufenden Kampfes; am Ende steht fest, ob er entschieden ist.
 func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_encounter.advance_fight_time(delta_ms)
-	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
+	_move_player(delta_ms)
 	_blink.tick(delta_ms)
 	_update_life(delta_ms)
 	_advance_boss(delta_ms)
-	_weapon.advance(delta_ms, arena_config.get_size(), _get_target_hitbox())
+	_weapon.advance(delta_ms, arena_config.get_size(), _get_targets())
 	if Input.is_action_pressed(&"fire") and _is_fighting():
 		_try_fire_at(aim_point)
 	_update_player_health_bar()
@@ -458,6 +462,21 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_update_ability_bar()
 	_update_practice_readout()
 	_decide_encounter()
+
+
+## Die Figur geht einen Schritt. Schränkt der Boss ihre Bewegung ein (Knochengefängnis) und stand
+## sie vor dem Schritt im Kreis, bleibt ihre Hitbox darin. Wer draußen ist (hinausgeblinkt), wird
+## nicht zurückgeholt: Blink ist nicht eingeschränkt.
+func _move_player(delta_ms: float) -> void:
+	var position_before := _player.get_hitbox().center
+	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
+	if _boss == null:
+		return
+	var constraint := _boss.get_player_constraint()
+	if constraint == null or not constraint.contains(position_before):
+		return
+	var hitbox := _player.get_hitbox()
+	_player.position += constraint.clamp_center(hitbox) - hitbox.center
 
 
 ## Ist der Kampf zu Ende? Hat der Boss 0 Leben, ist es der Sieg (er schlägt eine Niederlage im
@@ -501,7 +520,7 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 		if _boss != null:
 			# Sein Schaden an der Figur gilt nicht mehr.
 			_boss.advance(delta_ms, _player.get_hitbox(), arena_config.get_size())
-		_weapon.advance(delta_ms, arena_config.get_size(), null)
+		_weapon.advance(delta_ms, arena_config.get_size(), [])
 	_update_player_health_bar()
 	if _encounter.advance(delta_ms):
 		_enter_result()
@@ -569,7 +588,11 @@ func _update_life(delta_ms: float) -> void:
 	if _defense.get_charges() != charges_before:
 		_show_defense()
 	_vitals.tick(delta_ms)
-	_vitals.regenerate(_hp_regen, delta_ms, player_combat_config.hp_regen_enabled_in_boss_fight)
+	_vitals.regenerate(
+		_hp_regen * _get_healing_multiplier(),
+		delta_ms,
+		player_combat_config.hp_regen_enabled_in_boss_fight
+	)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
@@ -611,15 +634,25 @@ func _update_ability_bar() -> void:
 	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
 
 
-## Das Ziel des Feuerballs: der Kreis des Boss (ein besiegter oder ausgeblendeter Boss ist kein
-## Ziel), ohne Boss
-## das Übungsziel, sonst nichts.
-func _get_target_hitbox() -> CircleHitbox:
+## Die Ziele des Feuerballs: die des Boss (ein besiegter oder ausgeblendeter Boss hat keine), ohne
+## Boss das Übungsziel, sonst keines.
+func _get_targets() -> Array[CombatTarget]:
 	if _boss != null:
-		return null if _boss.is_defeated() or not _boss.is_targetable() else _boss.get_hitbox()
+		return _boss.get_targets()
 	if _practice_target == null:
-		return null
-	return _practice_target.get_hitbox()
+		return []
+	return [
+		CombatTarget.create(
+			PRACTICE_TARGET_ID, _practice_target.get_hitbox(), CombatTarget.Kind.BOSS
+		)
+	]
+
+
+## Der Faktor des Boss auf Regeneration und Lebensraub der Figur; ohne Boss voll.
+func _get_healing_multiplier() -> float:
+	if _boss == null:
+		return 1.0
+	return _boss.get_player_healing_multiplier()
 
 
 ## Das Übungsziel steht zwischen Boden und Spielfigur, die Anzeige liegt in einer eigenen Ebene
@@ -660,20 +693,21 @@ func _update_practice_readout() -> void:
 
 ## Ein Treffer: Der verursachte Schaden zählt voll (auch der Überlauf), das Ziel nimmt den Wurf, die
 ## Schadenszahl erscheint an der Einschlagstelle.
-func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
-	_on_effect_hit(hit_position, damage_roll, 1.0)
+func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> void:
+	_on_effect_hit(hit_position, damage_roll, 1.0, target_id)
 
 
 ## Ein Treffer des Feuerballs oder eines Kunstwerk-Effekts (zweiter Feuerball, Explosion des
-## Glutkerns): Schaden, Lebensraub (mal `lifesteal_factor`) und Schadenszahl.
+## Glutkerns) auf das Ziel `target_id`: Schaden, Lebensraub (mal `lifesteal_factor`) und
+## Schadenszahl.
 func _on_effect_hit(
-	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float
+	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float, target_id: int
 ) -> void:
-	damage_roll = _apply_offense(damage_roll)
+	damage_roll = _apply_offense(damage_roll, target_id)
 	_damage_dealt += damage_roll.damage
 	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
 	if _boss != null:
-		_boss.take_damage(damage_roll.damage)
+		_boss.take_damage_on(target_id, damage_roll.damage)
 		AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
 		_practice_target.take_hit(damage_roll)
@@ -683,11 +717,12 @@ func _on_effect_hit(
 
 
 ## Kunstwerk-Effekte auf einen Treffer: Schmelzpunkt erhöht den Schaden auf das Ziel (je Treffer ein
-## Stapel), Krit-Glut verkürzt nach einem Krit die Abklingzeiten von Feuerball und Blink.
-func _apply_offense(damage_roll: DamageRoll) -> DamageRoll:
+## Stapel, je Ziel gezählt), Krit-Glut verkürzt nach einem Krit die Abklingzeiten von Feuerball und
+## Blink.
+func _apply_offense(damage_roll: DamageRoll, target_id: int) -> DamageRoll:
 	if not _offense.has_any():
 		return damage_roll
-	var amount := _offense.amplify(MELTING_TARGET_ID, damage_roll.damage, damage_roll.is_crit)
+	var amount := _offense.amplify(str(target_id), damage_roll.damage, damage_roll.is_crit)
 	var reduction_ms := _offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
 		_weapon.get_cooldown().shorten(reduction_ms)
@@ -699,7 +734,7 @@ func _apply_offense(damage_roll: DamageRoll) -> DamageRoll:
 ## maximale Leben.
 func _heal_by_lifesteal(damage_dealt: float, lifesteal_factor: float = 1.0) -> void:
 	var hp_before := _vitals.hp
-	_vitals.apply_lifesteal(damage_dealt, _lifesteal * lifesteal_factor)
+	_vitals.apply_lifesteal(damage_dealt, _lifesteal * lifesteal_factor * _get_healing_multiplier())
 	if _vitals.hp == hp_before:
 		return
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
@@ -723,7 +758,8 @@ func _on_fireball_missed(_impact_position: Vector2) -> void:
 	if _encounter.get_phase() != BossEncounter.Phase.RUNNING:
 		return
 	if _boss != null:
-		_boss.heal_on_player_miss(1)
+		if _boss.heals_on_player_miss():
+			_boss.heal_on_player_miss(1)
 	elif _practice_target != null:
 		_practice_target.register_miss()
 
@@ -756,12 +792,24 @@ func _install_boss() -> void:
 	world.move_child(_boss, _floor.get_index() + 1)
 	if boss_rng != null:
 		_boss.rng = boss_rng
+	_boss.set_player_profile(_build_player_profile())
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
 	AudioService.play(SoundEvent.Id.BOSS_APPEAR)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
 		(_boss as WarlockBoss).shake_requested.connect(_camera.shake)
+
+
+## Das Profil der Spielfigur beim Kampfstart (PRD Seelenhirte, Abschnitt 4): Schaden pro Sekunde und
+## Leben aus den Endwerten (Regel 9), verglichen mit den Grundwerten der `CharacterConfig`. Es steht
+## für den ganzen Kampf fest, auch wenn sich die Endwerte danach ändern.
+func _build_player_profile() -> PlayerCombatProfile:
+	return PlayerCombatProfile.from_stats(
+		GameState.get_final_stats(),
+		GameState.game_content.character_config,
+		_weapon.fireball_config.base_cooldown_s
+	)
 
 
 ## Ein Frame des Boss (`BossGame.update`): Er bewegt sich und greift an, der Schaden seiner Angriffe
@@ -774,19 +822,20 @@ func _advance_boss(delta_ms: float) -> void:
 	_apply_contact_damage()
 
 
-## Kontaktschaden (`updateContactDamage`): Berührt der Boss die verwundbare Figur, bekommt sie
-## `contact_damage` und ist `contact_invulnerability_s` lang unverwundbar. Ein besiegter Boss tut
-## nichts.
+## Kontaktschaden (`updateContactDamage`): Berührt einer der Kontaktkreise des Boss
+## (`get_contact_hitboxes`; ein besiegter Boss hat keine) die verwundbare Figur, bekommt sie
+## `contact_damage` und ist `contact_invulnerability_s` lang unverwundbar. Höchstens einmal je
+## Frame.
 func _apply_contact_damage() -> void:
-	if _boss.is_defeated() or not _boss.is_targetable():
+	for contact_hitbox in _boss.get_contact_hitboxes():
+		var is_hit := ContactDamage.is_hit(
+			contact_hitbox, _player.get_hitbox(), _vitals.is_invulnerable()
+		)
+		if not is_hit:
+			continue
+		_vitals.grant_invulnerability(player_combat_config.contact_invulnerability_s * 1000.0)
+		_damage_player(player_combat_config.contact_damage)
 		return
-	var is_hit := ContactDamage.is_hit(
-		_boss.get_hitbox(), _player.get_hitbox(), _vitals.is_invulnerable()
-	)
-	if not is_hit:
-		return
-	_vitals.grant_invulnerability(player_combat_config.contact_invulnerability_s * 1000.0)
-	_damage_player(player_combat_config.contact_damage)
 
 
 ## Schaden an der Figur (`applyDamageToPlayer`): Das Funkenschild nimmt den Treffer auf, wenn es
@@ -805,7 +854,7 @@ func _damage_player(amount: float) -> void:
 
 
 ## Die Phönixfeder fängt den Tod ab: Leben und Unverwundbarkeit setzt `ArtworkDefense`, die
-## Explosion gibt dem Ziel Zusatzschaden, wenn es im Radius ist (mit Lebensraub nach Config).
+## Explosion gibt jedem Ziel Zusatzschaden, das im Radius ist (mit Lebensraub nach Config).
 func _revive_with_feather() -> void:
 	var revive := _defense.try_revive(_vitals, _fireball_stats.damage)
 	if revive == null:
@@ -813,10 +862,12 @@ func _revive_with_feather() -> void:
 	AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_show_defense()
-	var target := _get_target_hitbox()
-	if target != null and revive.reaches(_player.position, target):
-		var explosion_roll := DamageRoll.create(revive.explosion_damage, false)
-		_on_effect_hit(target.center, explosion_roll, revive.lifesteal_coefficient)
+	var explosion_roll := DamageRoll.create(revive.explosion_damage, false)
+	for target in _get_targets():
+		if revive.reaches(_player.position, target.hitbox):
+			_on_effect_hit(
+				target.hitbox.center, explosion_roll, revive.lifesteal_coefficient, target.target_id
+			)
 
 
 ## Die Leiste zeigt Ladungen des Funkenschilds und die verbrauchte Feder.

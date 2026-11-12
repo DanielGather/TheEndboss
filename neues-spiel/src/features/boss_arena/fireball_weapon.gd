@@ -12,13 +12,14 @@ extends Node2D
 ## Abklingzeit beim Schussbefehl (`start_cooldown`) und löst den Abschuss aus (`launch`), wenn die
 ## Cast-Animation den Feuerball freigibt.
 
-## Ein Feuerball hat das Ziel getroffen: wo (Arena-Einheiten) und mit welchem Wurf.
-signal hit_registered(hit_position: Vector2, damage_roll: DamageRoll)
+## Ein Feuerball hat ein Ziel getroffen: wo (Arena-Einheiten), mit welchem Wurf und welches Ziel
+## (`CombatTarget.target_id`).
+signal hit_registered(hit_position: Vector2, damage_roll: DamageRoll, target_id: int)
 ## Ein Feuerball eines Kunstwerk-Effekts hat getroffen (der zweite des Zwillingsfeuers oder die
-## Explosion eines Glutkerns): wo, mit welchem Wurf und mit welchem Anteil des Lebensraubs. Der
-## Aufrufer behandelt ihn wie einen Treffer, nur ohne Fehlschuss-Folgen.
+## Explosion eines Glutkerns): wo, mit welchem Wurf, mit welchem Anteil des Lebensraubs und welches
+## Ziel. Der Aufrufer behandelt ihn wie einen Treffer, nur ohne Fehlschuss-Folgen.
 signal effect_hit_registered(
-	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float
+	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float, target_id: int
 )
 ## Ein Feuerball hat die Arena verlassen, ohne zu treffen: wo er am Rand einschlägt.
 signal fireball_missed(impact_position: Vector2)
@@ -106,23 +107,29 @@ func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -
 
 
 ## Ein Frame: lässt die Abklingzeit laufen, bewegt jeden Feuerball und meldet Treffer und
-## Fehlschüsse. `delta_ms` ist schon auf `max_frame_delta_ms` gedeckelt, `target` der Kreis, den die
-## Feuerbälle treffen können.
-func advance(delta_ms: float, arena_size: Vector2, target: CircleHitbox) -> void:
+## Fehlschüsse. `delta_ms` ist schon auf `max_frame_delta_ms` gedeckelt, `targets` sind die Ziele,
+## die die Feuerbälle treffen können (leer: nichts zu treffen); ein Feuerball trifft das erste auf
+## seinem Weg (`FireballFlight.find_first_target`).
+func advance(delta_ms: float, arena_size: Vector2, targets: Array[CombatTarget]) -> void:
 	_attack.tick(delta_ms)
 	_release_due_twins(delta_ms)
 
 	var still_flying: Array[FireballProjectile] = []
 	for projectile in _projectiles:
-		projectile.flight.advance(delta_ms / 1000.0)
-		var status := projectile.flight.get_status(
-			target, fireball_config.hit_radius, arena_size, fireball_config.arena_exit_margin
+		var flight := projectile.flight
+		flight.advance(delta_ms / 1000.0)
+		var struck := flight.find_first_target(targets, fireball_config.hit_radius)
+		if struck != null:
+			_resolve_hit(projectile, struck, targets)
+			continue
+		var status := flight.get_status(
+			null, fireball_config.hit_radius, arena_size, fireball_config.arena_exit_margin
 		)
 		if status == FireballFlight.Status.FLYING:
 			projectile.sync_to_flight()
 			still_flying.append(projectile)
 			continue
-		_resolve_ended_flight(projectile, status, arena_size, target)
+		_resolve_miss(projectile, arena_size)
 	_projectiles = still_flying
 
 
@@ -147,47 +154,47 @@ func is_debug_visible() -> bool:
 	return _is_debug_visible
 
 
-## Ein Feuerball hat getroffen oder die Arena verlassen: Einschlag zeigen, melden, abräumen. Der
-## zweite Feuerball des Zwillingsfeuers meldet sich als Effekt-Treffer und ist nie ein Fehlschuss;
-## ein Glutkern-Treffer meldet zusätzlich seine Explosion, wenn der Ziel-Kreis im Radius liegt.
-func _resolve_ended_flight(
-	projectile: FireballProjectile,
-	status: FireballFlight.Status,
-	arena_size: Vector2,
-	target: CircleHitbox
+## Ein Feuerball hat ein Ziel getroffen: Einschlag zeigen, melden, abräumen. Der zweite Feuerball
+## des Zwillingsfeuers meldet sich als Effekt-Treffer; ein Glutkern-Treffer meldet zusätzlich seine
+## Explosion an jedem Ziel, dessen Kreis im Radius liegt (auch am getroffenen).
+func _resolve_hit(
+	projectile: FireballProjectile, struck: CombatTarget, targets: Array[CombatTarget]
 ) -> void:
 	var flight := projectile.flight
-	if status == FireballFlight.Status.HIT:
-		_spawn_impact(flight.position)
-		_report_hit(flight, target)
-	else:
-		var impact_position := flight.get_impact_position(arena_size)
-		_spawn_impact(impact_position)
-		if not flight.is_twin:
-			fireball_missed.emit(impact_position)
+	_spawn_impact(flight.position)
 	projectile.queue_free()
-
-
-func _report_hit(flight: FireballFlight, target: CircleHitbox) -> void:
 	if flight.is_twin:
 		effect_hit_registered.emit(
-			flight.position, flight.damage_roll, flight.lifesteal_coefficient
+			flight.position, flight.damage_roll, flight.lifesteal_coefficient, struck.target_id
 		)
 		return
 
-	hit_registered.emit(flight.position, flight.damage_roll)
-	var is_in_explosion := (
-		flight.explosion_radius > 0.0
-		and target != null
-		and flight.position.distance_to(target.center) <= flight.explosion_radius + target.radius
+	hit_registered.emit(flight.position, flight.damage_roll, struck.target_id)
+	if flight.explosion_radius <= 0.0:
+		return
+	var explosion_roll := DamageRoll.create(
+		flight.damage_roll.damage * flight.explosion_damage_multiplier, false
 	)
-	if is_in_explosion:
-		var explosion_roll := DamageRoll.create(
-			flight.damage_roll.damage * flight.explosion_damage_multiplier, false
-		)
-		effect_hit_registered.emit(
-			flight.position, explosion_roll, flight.explosion_lifesteal_coefficient
-		)
+	for target in targets:
+		var reach := flight.explosion_radius + target.hitbox.radius
+		if flight.position.distance_to(target.hitbox.center) <= reach:
+			effect_hit_registered.emit(
+				flight.position,
+				explosion_roll,
+				flight.explosion_lifesteal_coefficient,
+				target.target_id
+			)
+
+
+## Ein Feuerball hat die Arena verlassen, ohne zu treffen: Einschlag am Rand, melden, abräumen. Der
+## zweite Feuerball des Zwillingsfeuers ist nie ein Fehlschuss.
+func _resolve_miss(projectile: FireballProjectile, arena_size: Vector2) -> void:
+	var flight := projectile.flight
+	var impact_position := flight.get_impact_position(arena_size)
+	_spawn_impact(impact_position)
+	if not flight.is_twin:
+		fireball_missed.emit(impact_position)
+	projectile.queue_free()
 
 
 ## Lässt die wartenden Zwillinge laufen; wer an der Reihe ist, fliegt jetzt los.

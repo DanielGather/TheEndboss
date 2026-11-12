@@ -6,9 +6,16 @@ extends Node2D
 ## nur diese Schnittstelle (Regel 3 gilt sinngemäß: Ein neuer Boss ändert die Arena nicht); was ein
 ## Boss sonst kann (Fähigkeiten, Phasen, Optik), steht in seiner eigenen Klasse. Die Wurzel sitzt im
 ## Ursprung der Arena, ihre Kinder haben Arena-Koordinaten.
+##
+## Ein Boss mit mehreren Zielen, einer Bewegungsgrenze für die Figur, eigenen Kontaktkreisen oder
+## gebremster Heilung (PRD Seelenhirte, Abschnitt 6) überschreibt die Funktionen unter
+## `get_targets`; ihr Standard ist das Verhalten von Warlock und Deathknight.
 
 ## Der Boss hat 0 Leben (einmal je Kampf). Die Arena meldet daraufhin den Sieg.
 signal defeated
+
+## Die Nummer des Boss selbst in `get_targets` (Standard: sein einziges Ziel).
+const BOSS_TARGET_ID: int = 0
 
 ## Die Zufallsquelle des Boss (Regel 5: als Parameter der Domain, nicht `randf()`). Ein Boss, der
 ## würfelt, sät sie in `_ready()` aus dem Zufall; ein Test setzt einen mit festem Seed (vor
@@ -50,3 +57,46 @@ func is_targetable() -> bool:
 
 ## Zeigt die Hitboxen des Boss (Action `debug_toggle`, nur im Debug-Build).
 @abstract func set_debug_visible(should_show: bool) -> void
+
+
+## Alle Ziele, die der Feuerball gerade treffen kann. Standard: nur der Boss selbst (leer, wenn er
+## besiegt oder nicht treffbar ist).
+func get_targets() -> Array[CombatTarget]:
+	if is_defeated() or not is_targetable():
+		return []
+	return [CombatTarget.create(BOSS_TARGET_ID, get_hitbox(), CombatTarget.Kind.BOSS)]
+
+
+## Schaden an einem bestimmten Ziel aus `get_targets`. Standard: leitet an `take_damage` weiter.
+func take_damage_on(_target_id: int, amount: float) -> void:
+	take_damage(amount)
+
+
+## Schränkt die Bewegung der Spielfigur ein (Knochengefängnis). Standard: `null` = frei.
+func get_player_constraint() -> PlayerConstraint:
+	return null
+
+
+## Kreise, die Kontaktschaden machen. Standard: der Boss selbst (keiner, wenn er besiegt oder nicht
+## treffbar ist).
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	if is_defeated() or not is_targetable():
+		return []
+	return [get_hitbox()]
+
+
+## Heilt dieser Boss bei einem Fehlschuss (`heal_on_player_miss`)? Standard: ja (Warlock,
+## Deathknight).
+func heals_on_player_miss() -> bool:
+	return true
+
+
+## Die Arena übergibt vor `begin` das Profil der Spielfigur (Skalierung mit der Ausrüstung).
+## Standard: tut nichts.
+func set_player_profile(_profile: PlayerCombatProfile) -> void:
+	pass
+
+
+## Faktor auf Regeneration und Lebensraub der Spielfigur in diesem Frame. Standard: 1 (voll).
+func get_player_healing_multiplier() -> float:
+	return 1.0

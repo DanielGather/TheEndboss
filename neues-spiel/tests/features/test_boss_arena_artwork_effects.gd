@@ -64,6 +64,8 @@ func test_an_effect_hit_counts_as_damage_dealt() -> void:
 	var arena := build_arena_with_boss()
 	var weapon := arena.get_node("%Fireballs") as FireballWeapon
 
-	weapon.effect_hit_registered.emit(Vector2(900.0, 300.0), DamageRoll.create(7.0, false), 0.3)
+	weapon.effect_hit_registered.emit(
+		Vector2(900.0, 300.0), DamageRoll.create(7.0, false), 0.3, BossCharacter.BOSS_TARGET_ID
+	)
 
 	assert_eq(arena.get_damage_dealt(), 7.0)

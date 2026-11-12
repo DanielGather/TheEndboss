@@ -20,8 +20,10 @@ func _start_with_effects(effect_ids: Array[String]) -> void:
 	start_game_with(save.with_quality_data(qualities, assigned, save.quality_pity))
 
 
-func _hit(arena: BossArena, damage: float, is_crit: bool) -> void:
-	arena._on_effect_hit(Vector2(900.0, 300.0), DamageRoll.create(damage, is_crit), 0.0)
+func _hit(
+	arena: BossArena, damage: float, is_crit: bool, target_id: int = BossCharacter.BOSS_TARGET_ID
+) -> void:
+	arena._on_effect_hit(Vector2(900.0, 300.0), DamageRoll.create(damage, is_crit), 0.0, target_id)
 
 
 func test_without_effects_the_damage_stays() -> void:
@@ -42,6 +44,19 @@ func test_melting_point_raises_the_damage_with_each_hit() -> void:
 	_hit(arena, 100.0, false)
 
 	assert_almost_eq(arena.get_damage_dealt(), 309.0, 0.001, "100 + 103 + 106")
+
+
+func test_the_melting_stacks_count_per_target() -> void:
+	# PRD Seelenhirte, Abschnitt 6: Zwei Treffer auf den Boss, dann einer auf ein anderes Ziel, das
+	# noch keinen Stapel hat.
+	_start_with_effects(["melting_point"] as Array[String])
+	var arena := build_arena_with_boss()
+
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false)
+	_hit(arena, 100.0, false, 5)
+
+	assert_almost_eq(arena.get_damage_dealt(), 303.0, 0.001, "100 + 103, dann neues Ziel: 100")
 
 
 func test_the_melting_stacks_decay_in_the_fight() -> void:

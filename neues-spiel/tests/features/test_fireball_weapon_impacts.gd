@@ -13,7 +13,7 @@ extends FireballWeaponTestCase
 func test_a_hit_shows_an_impact_at_the_hit_position() -> void:
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats())
 
-	advance_until_resolved(CircleHitbox.create(Vector2(500.0, 400.0), 10.0))
+	advance_until_resolved(target_at(Vector2(500.0, 400.0), 10.0))
 
 	assert_eq(weapon.get_impacts().size(), 1)
 	assert_almost_eq(weapon.get_impacts()[0].position.x, 468.0, 0.01)
@@ -22,7 +22,7 @@ func test_a_hit_shows_an_impact_at_the_hit_position() -> void:
 
 func test_an_impact_plays_the_impact_clip_scaled_with_the_pivot_and_not_rotated() -> void:
 	weapon.launch(Vector2(300.0, 400.0), 0.7, stats())
-	advance_until_resolved(CircleHitbox.create(Vector2(500.0, 600.0), 30.0))
+	advance_until_resolved(target_at(Vector2(500.0, 600.0), 30.0))
 
 	var impact := weapon.get_impacts()[0]
 	var sprite := impact.get_node("%Sprite") as AnimatedSprite2D

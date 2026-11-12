@@ -25,8 +25,8 @@ func _use_effects(effect_ids: Array[String]) -> void:
 	weapon.effects = FireballEffects.create(ArtworkEffectSet.from_grid(grid, assigned, _pool))
 	_effect_hits.clear()
 	weapon.effect_hit_registered.connect(
-		func(hit_position: Vector2, roll: DamageRoll, coefficient: float) -> void:
-			_effect_hits.append([hit_position, roll, coefficient])
+		func(hit_position: Vector2, roll: DamageRoll, coefficient: float, target_id: int) -> void:
+			_effect_hits.append([hit_position, roll, coefficient, target_id])
 	)
 
 
@@ -68,10 +68,11 @@ func test_a_twin_hit_is_an_effect_hit_with_the_lifesteal_coefficient() -> void:
 	_use_effects(["twin_fire"] as Array[String])
 	var hits_of_shots: Array[DamageRoll] = []
 	weapon.hit_registered.connect(
-		func(_hit_position: Vector2, roll: DamageRoll) -> void: hits_of_shots.append(roll)
+		func(_hit_position: Vector2, roll: DamageRoll, _target_id: int) -> void:
+			hits_of_shots.append(roll)
 	)
 	_shoot(3)
-	var target := CircleHitbox.create(Vector2(500.0, 500.0), 200.0)
+	var target := target_at(Vector2(500.0, 500.0), 200.0)
 
 	for step in 100:
 		weapon.advance(FRAME_MS, ARENA, target)
@@ -88,7 +89,7 @@ func test_a_missing_twin_is_no_miss_for_the_boss() -> void:
 		func(impact_position: Vector2) -> void: misses.append(impact_position)
 	)
 	_shoot(3)
-	var target := CircleHitbox.create(Vector2(900.0, 900.0), 10.0)
+	var target := target_at(Vector2(900.0, 900.0), 10.0)
 
 	for step in 300:
 		weapon.advance(FRAME_MS, ARENA, target)
@@ -113,7 +114,7 @@ func test_every_tenth_shot_with_ember_core_is_bigger_and_brighter() -> void:
 func test_an_ember_core_hit_adds_the_explosion_damage_without_crit() -> void:
 	_use_effects(["ember_core"] as Array[String])
 	_shoot(10)
-	var target := CircleHitbox.create(Vector2(500.0, 500.0), 60.0)
+	var target := target_at(Vector2(500.0, 500.0), 60.0)
 
 	for step in 100:
 		weapon.advance(FRAME_MS, ARENA, target)
@@ -125,10 +126,37 @@ func test_an_ember_core_hit_adds_the_explosion_damage_without_crit() -> void:
 	assert_eq(_effect_hits[0][2], 0.3)
 
 
+func test_an_ember_core_explosion_hits_every_target_in_its_radius() -> void:
+	# Der zehnte Schuss trifft Ziel 1 (500, 500) bei x = 424,8 (Frame 29). Ziel 2 (480, 560) liegt
+	# neben der Bahn, aber 81,5 vom Einschlag: im Radius 90 plus 10. Ziel 3 (480, 700) ist zu weit.
+	_use_effects(["ember_core"] as Array[String])
+	_shoot(10)
+	var targets: Array[CombatTarget] = [
+		CombatTarget.create(
+			1, CircleHitbox.create(Vector2(500.0, 500.0), 60.0), CombatTarget.Kind.BOSS
+		),
+		CombatTarget.create(
+			2, CircleHitbox.create(Vector2(480.0, 560.0), 10.0), CombatTarget.Kind.ADD
+		),
+		CombatTarget.create(
+			3, CircleHitbox.create(Vector2(480.0, 700.0), 10.0), CombatTarget.Kind.ADD
+		),
+	]
+
+	for step in 100:
+		weapon.advance(FRAME_MS, ARENA, targets)
+
+	var hit_ids: Array[int] = []
+	for effect_hit in _effect_hits:
+		hit_ids.append(effect_hit[3])
+	hit_ids.sort()
+	assert_eq(hit_ids, [1, 2] as Array[int])
+
+
 func test_an_ember_core_that_misses_does_not_explode() -> void:
 	_use_effects(["ember_core"] as Array[String])
 	_shoot(10)
-	var target := CircleHitbox.create(Vector2(900.0, 900.0), 10.0)
+	var target := target_at(Vector2(900.0, 900.0), 10.0)
 
 	for step in 300:
 		weapon.advance(FRAME_MS, ARENA, target)

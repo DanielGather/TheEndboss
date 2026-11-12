@@ -26,8 +26,14 @@ func stats(damage: float = 10.0, crit_chance: float = 0.0) -> FireballCombatStat
 
 
 ## Ein Ziel in der Mitte unten, weit weg von den Wegen der Tests.
-func far_target() -> CircleHitbox:
-	return CircleHitbox.create(Vector2(900.0, 900.0), 10.0)
+func far_target() -> Array[CombatTarget]:
+	return target_at(Vector2(900.0, 900.0), 10.0)
+
+
+## Ein einzelnes Ziel (der Boss) mit diesem Kreis.
+func target_at(center: Vector2, radius: float) -> Array[CombatTarget]:
+	var hitbox := CircleHitbox.create(center, radius)
+	return [CombatTarget.create(BossCharacter.BOSS_TARGET_ID, hitbox, CombatTarget.Kind.BOSS)]
 
 
 func sprite_of(projectile: FireballProjectile) -> AnimatedSprite2D:
@@ -35,8 +41,8 @@ func sprite_of(projectile: FireballProjectile) -> AnimatedSprite2D:
 
 
 ## Frames zu 16 ms, bis kein Feuerball mehr fliegt (höchstens `limit` Schritte).
-func advance_until_resolved(target: CircleHitbox, limit: int = 200) -> void:
+func advance_until_resolved(targets: Array[CombatTarget], limit: int = 200) -> void:
 	for step in limit:
-		weapon.advance(FRAME_MS, ARENA, target)
+		weapon.advance(FRAME_MS, ARENA, targets)
 		if weapon.get_projectiles().is_empty():
 			return

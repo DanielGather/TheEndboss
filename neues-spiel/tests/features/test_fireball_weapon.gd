@@ -116,7 +116,7 @@ func test_a_hit_reports_position_and_damage_and_removes_the_fireball() -> void:
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats(10.0, 0.0))
 	var flying_projectile := weapon.get_projectiles()[0]
 
-	advance_until_resolved(CircleHitbox.create(Vector2(500.0, 400.0), 10.0))
+	advance_until_resolved(target_at(Vector2(500.0, 400.0), 10.0))
 
 	assert_true(flying_projectile.is_queued_for_deletion())
 	assert_signal_emit_count(weapon, "hit_registered", 1)
@@ -137,7 +137,7 @@ func test_the_hit_radius_comes_from_the_fireball_config() -> void:
 	watch_signals(weapon)
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats())
 
-	advance_until_resolved(CircleHitbox.create(Vector2(500.0, 400.0), 10.0))
+	advance_until_resolved(target_at(Vector2(500.0, 400.0), 10.0))
 
 	var hit_position := get_signal_parameters(weapon, "hit_registered", 0)[0] as Vector2
 	assert_almost_eq(hit_position.x, 400.8, 0.01)
@@ -163,7 +163,7 @@ func test_a_fireball_hits_only_once() -> void:
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats())
 
 	for step in 40:
-		weapon.advance(FRAME_MS, ARENA, CircleHitbox.create(Vector2(500.0, 400.0), 10.0))
+		weapon.advance(FRAME_MS, ARENA, target_at(Vector2(500.0, 400.0), 10.0))
 
 	assert_signal_emit_count(weapon, "hit_registered", 1)
 
@@ -172,7 +172,7 @@ func test_a_crit_is_reported_as_a_crit() -> void:
 	watch_signals(weapon)
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats(10.0, 1.0))
 
-	advance_until_resolved(CircleHitbox.create(Vector2(500.0, 400.0), 10.0))
+	advance_until_resolved(target_at(Vector2(500.0, 400.0), 10.0))
 
 	var damage_roll := get_signal_parameters(weapon, "hit_registered", 0)[1] as DamageRoll
 	assert_true(damage_roll.is_crit)

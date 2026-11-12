@@ -1,0 +1,48 @@
+class_name FakeMultiTargetBoss
+extends MinimalTestBoss
+## Ein Test-Boss, der alle erweiterbaren Funktionen von `BossCharacter` mit Werten des Tests
+## beantwortet: mehrere Ziele, Bewegungsgrenze, Kontaktkreise, Heilung bei Fehlschuss, Heilfaktor.
+## Er merkt sich Schaden je Ziel und das Profil der Spielfigur.
+
+var targets: Array[CombatTarget] = []
+var damage_by_target: Dictionary[int, float] = {}
+var constraint: PlayerConstraint = null
+var contact_hitboxes: Array[CircleHitbox] = []
+var heals_on_miss: bool = true
+var healing_multiplier: float = 1.0
+var profile: PlayerCombatProfile = null
+## Hatte er das Profil schon, als der Kampf begann?
+var had_profile_at_begin: bool = false
+
+
+func begin(start_position: Vector2) -> void:
+	had_profile_at_begin = profile != null
+	super.begin(start_position)
+
+
+func get_targets() -> Array[CombatTarget]:
+	return targets
+
+
+func take_damage_on(target_id: int, amount: float) -> void:
+	damage_by_target[target_id] = damage_by_target.get(target_id, 0.0) + amount
+
+
+func get_player_constraint() -> PlayerConstraint:
+	return constraint
+
+
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	return contact_hitboxes
+
+
+func heals_on_player_miss() -> bool:
+	return heals_on_miss
+
+
+func set_player_profile(player_profile: PlayerCombatProfile) -> void:
+	profile = player_profile
+
+
+func get_player_healing_multiplier() -> float:
+	return healing_multiplier
