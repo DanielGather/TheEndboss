@@ -13,6 +13,9 @@ extends Node2D
 
 ## Der Boss hat 0 Leben (einmal je Kampf). Die Arena meldet daraufhin den Sieg.
 signal defeated
+## Der Boss möchte die Kamera wackeln lassen (Stärke in Pixeln, Dauer in Millisekunden); die Arena
+## verbindet es für jeden Boss mit ihrer Kamera.
+signal shake_requested(shake_px: float, shake_ms: float)
 
 ## Die Nummer des Boss selbst in `get_targets` (Standard: sein einziges Ziel).
 const BOSS_TARGET_ID: int = 0

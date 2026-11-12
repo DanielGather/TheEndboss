@@ -15,10 +15,9 @@ extends BossCharacter
 ## spielt der Körper den Tod, was in der Luft ist verschwindet, und der Boss bewegt sich, greift an
 ## und trifft nicht mehr (in der Referenz endet der Kampf beim Sieg sofort).
 
-## Die Wut beginnt (einmal je Kampf). Die Arena lässt daraufhin die Kamera wackeln.
+## Die Wut beginnt (einmal je Kampf). Die Arena lässt daraufhin die Kamera wackeln. Beim Erscheinen
+## der Feuerwand meldet er `shake_requested` (aus `BossCharacter`).
 signal enraged(shake_px: float, shake_ms: float)
-## Die Feuerwand erscheint: Die Arena lässt die Kamera kurz wackeln.
-signal shake_requested(shake_px: float, shake_ms: float)
 
 ## Was die Debug-Tasten im Boss-Kampf auslösen (PRD Warlock-Mechaniken, Abschnitt 9).
 enum DebugTrigger {

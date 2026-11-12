@@ -796,9 +796,9 @@ func _install_boss() -> void:
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
 	AudioService.play(SoundEvent.Id.BOSS_APPEAR)
+	_boss.shake_requested.connect(_camera.shake)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
-		(_boss as WarlockBoss).shake_requested.connect(_camera.shake)
 
 
 ## Das Profil der Spielfigur beim Kampfstart (PRD Seelenhirte, Abschnitt 4): Schaden pro Sekunde und

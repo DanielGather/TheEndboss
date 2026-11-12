@@ -33,6 +33,14 @@ func test_the_arena_fights_the_soul_shepherd() -> void:
 	assert_eq(arena.encounter_config.display_name, "Der Seelenhirte")
 
 
+func test_the_camera_shakes_when_the_boss_asks_for_it() -> void:
+	# Jeder Boss hat `shake_requested` (Entscheidung mit Daniel), die Arena verbindet es immer.
+	var arena := _build_soul_shepherd_arena()
+	var camera := arena.get_node("%Camera") as DungeonCamera
+
+	assert_true(arena.get_boss().shake_requested.is_connected(camera.shake))
+
+
 func test_the_content_knows_the_soul_shepherd_without_loot() -> void:
 	assert_not_null(game_content.get_boss_encounter("soul_shepherd"))
 	assert_null(game_content.get_boss_loot_table("soul_shepherd"))
