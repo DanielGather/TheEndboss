@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_effect.tscn" id="6_spear_effect"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soul_shepherd_debug_overlay.gd" id="8_overlay"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/damage_number.tscn" id="9_number"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soul_hunger_badge.gd" id="10_hunger"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soulburn_badge.gd" id="11_soulburn"]
 
 [node name="SoulShepherdBoss" type="Node2D"]
 texture_filter = 1
@@ -16,11 +19,22 @@ gameplay_config = ExtResource("2_gameplay")
 visual_config = ExtResource("3_visual")
 spear_view_scene = ExtResource("5_spear")
 spear_effect_scene = ExtResource("6_spear_effect")
+health_bar_scene = ExtResource("7_bar")
+damage_number_scene = ExtResource("9_number")
 
 [node name="GraveFields" type="Node2D" parent="."]
 unique_name_in_owner = true
 
+[node name="SoulPortals" type="Node2D" parent="."]
+unique_name_in_owner = true
+
 [node name="Body" parent="." instance=ExtResource("4_body")]
+unique_name_in_owner = true
+
+[node name="Souls" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="SoulEffects" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="Spears" type="Node2D" parent="."]
@@ -30,6 +44,17 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="HealthBar" parent="." instance=ExtResource("7_bar")]
+unique_name_in_owner = true
+
+[node name="HungerBadge" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("10_hunger")
+
+[node name="SoulburnBadge" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("11_soulburn")
+
+[node name="Numbers" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="DebugOverlay" type="Node2D" parent="."]

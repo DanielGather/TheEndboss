@@ -18,6 +18,10 @@ extends BossCharacter
 @export var spear_view_scene: PackedScene
 ## Die Szene eines kurzen Effekts des Speers (`ArcaneOrbEffect`): Einschlag und Blitz.
 @export var spear_effect_scene: PackedScene
+## Die Szene einer kleinen Lebensleiste (`EntityHealthBar`) für die Opferseele.
+@export var health_bar_scene: PackedScene
+## Die Szene einer Schadens- oder Heilzahl (`DamageNumber`), für die Heilung durch eine Seele.
+@export var damage_number_scene: PackedScene
 
 var _state: SoulShepherdState = null
 ## Das Profil der Figur; ohne Übergabe der Stand ohne Ausrüstung (beide Verhältnisse 1).
@@ -29,6 +33,11 @@ var _spear_pools: Array[Array] = []
 var _grave_art: GraveFieldArt = null
 var _grave_views: Dictionary[int, GraveFieldView] = {}
 var _grave_pool: Array[GraveFieldView] = []
+var _soul_art: SoulArt = null
+var _portal_views: Array[SoulPortalView] = []
+var _soul_views: Dictionary[int, SoulView] = {}
+var _soul_pool: Array[SoulView] = []
+var _last_player: CircleHitbox = null
 var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
 
@@ -38,6 +47,12 @@ var _has_announced_defeat: bool = false
 @onready var _spear_effects: Node2D = %SpearEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _debug_overlay: SoulShepherdDebugOverlay = %DebugOverlay
+@onready var _soul_portals: Node2D = %SoulPortals
+@onready var _souls: Node2D = %Souls
+@onready var _soul_effects: Node2D = %SoulEffects
+@onready var _numbers: Node2D = %Numbers
+@onready var _hunger_badge: SoulHungerBadge = %HungerBadge
+@onready var _soulburn_badge: SoulburnBadge = %SoulburnBadge
 
 
 func _ready() -> void:
@@ -52,6 +67,9 @@ func _ready() -> void:
 		_spear_arts.append(ArcaneOrbArt.build(spear_config))
 		_spear_views.append({})
 		_spear_pools.append([])
+	_soul_art = SoulArt.build(visual_config.soul_look)
+	_hunger_badge.setup(visual_config.status_look)
+	_soulburn_badge.setup(visual_config.status_look, _soul_art)
 
 
 ## Beginnt den Kampf: voller Leben in Phase 1 auf dieser Position; der Schaden der Mechaniken
@@ -69,10 +87,14 @@ func set_player_profile(profile: PlayerCombatProfile) -> void:
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if _state == null or _state.is_defeated():
 		return 0.0
+	_last_player = player
+	var hp_before := _state.get_hp()
 	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
 	_sync_body_and_bar()
 	_sync_spear_views()
 	_sync_grave_views()
+	_sync_souls(_state.get_hp() - hp_before)
+	_sync_status()
 	if _is_debug_visible:
 		_debug_overlay.show_shapes(_state.get_hitbox(), _state.get_grave_field().get_zones())
 	return damage_to_player
@@ -87,6 +109,23 @@ func take_damage(amount: float) -> void:
 	_health_bar.show_health(_state.get_hp(), _state.get_max_hp())
 	if _state.is_defeated() and not _has_announced_defeat:
 		_announce_defeat()
+
+
+## Der Boss und die fliegenden Opferseelen; besiegt oder nicht begonnen: keine.
+func get_targets() -> Array[CombatTarget]:
+	if _state == null or _state.is_defeated():
+		return []
+	return _state.get_targets(BOSS_TARGET_ID)
+
+
+## Schaden am Boss (seine Nummer) oder an einer Opferseele (ihre Nummer).
+func take_damage_on(target_id: int, amount: float) -> void:
+	if _state == null:
+		return
+	if target_id == BOSS_TARGET_ID:
+		take_damage(amount)
+		return
+	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
 
 
 ## Der Seelenhirte heilt bei Fehlschüssen nicht (PRD Abschnitt 0).
@@ -215,6 +254,93 @@ func _acquire_grave_view() -> GraveFieldView:
 	return view
 
 
+## Portale, Seelen, ihr Tod und ihre Ankunft. `healed` ist die Heilung des Bosses in diesem Frame
+## (nur eine Ankunft heilt ihn).
+func _sync_souls(healed: float) -> void:
+	var souls := _state.get_souls()
+	var portal_ms := gameplay_config.sacrifice_soul.portal_s * 1000.0
+	var alive_ids: Dictionary[int, bool] = {}
+	for soul in souls.get_souls():
+		if soul.state == SacrificeSoul.State.PORTAL:
+			var progress := 1.0 - soul.portal_remaining_ms / portal_ms
+			_portal_view_for(soul.id).show_portal(soul, progress)
+			continue
+		alive_ids[soul.id] = true
+		_close_portal_of(soul.id)
+		if not _soul_views.has(soul.id):
+			_soul_views[soul.id] = _acquire_soul_view()
+		_soul_views[soul.id].show_soul(soul, _state.get_position())
+	for soul_id: int in _soul_views.keys():
+		if alive_ids.has(soul_id):
+			continue
+		_soul_views[soul_id].release()
+		_soul_pool.append(_soul_views[soul_id])
+		_soul_views.erase(soul_id)
+	var look := visual_config.soul_look
+	for death_position in souls.consume_deaths():
+		_soul_effects.add_child(SoulEffects.death(look, _soul_art, death_position))
+	for arrival_position in souls.consume_arrivals():
+		_announce_arrival(look, healed)
+
+
+## Eine Seele ist angekommen: Ring auf den Boss, grüne Heilzahl, Kamerawackeln.
+func _announce_arrival(look: SoulLook, healed: float) -> void:
+	var boss_position := _state.get_position()
+	_soul_effects.add_child(
+		SoulEffects.arrival(look, _soul_art, boss_position, gameplay_config.hitbox_radius)
+	)
+	if healed > 0.0:
+		var number := damage_number_scene.instantiate() as DamageNumber
+		number.show_number(boss_position, healed, DamageNumberKind.Kind.HEAL)
+		_numbers.add_child(number)
+	shake_requested.emit(look.arrival_shake_px, look.arrival_shake_ms)
+
+
+## Seelenhunger am Boss (Zähler, Tönung, kreisende Funken) und Seelenbrand an der Figur.
+func _sync_status() -> void:
+	var status := visual_config.status_look
+	var stacks := _state.get_hunger_stacks()
+	_hunger_badge.show_stacks(stacks, _state.get_position())
+	_body.modulate = Color.WHITE.lerp(
+		status.hunger_tint_color, minf(1.0, status.hunger_tint_per_stack * stacks)
+	)
+	if _last_player != null:
+		_soulburn_badge.show_burn(_last_player.center, _state.get_soulburn().get_remaining_ms())
+
+
+## Die Ansicht des Portals dieser Seele: die schon gezeigte, sonst eine freie aus dem Pool.
+func _portal_view_for(soul_id: int) -> SoulPortalView:
+	var free_view: SoulPortalView = null
+	for view in _portal_views:
+		if view.get_soul_id() == soul_id and view.visible:
+			return view
+		if free_view == null and view.is_free():
+			free_view = view
+	if free_view != null:
+		return free_view
+	var new_view := SoulPortalView.new()
+	new_view.setup(visual_config.portal_look, _soul_art)
+	_soul_portals.add_child(new_view)
+	_portal_views.append(new_view)
+	return new_view
+
+
+## Die Seele ist aufgetaucht: Ihr Portal schließt sich.
+func _close_portal_of(soul_id: int) -> void:
+	for view in _portal_views:
+		if view.get_soul_id() == soul_id:
+			view.close()
+
+
+func _acquire_soul_view() -> SoulView:
+	if not _soul_pool.is_empty():
+		return _soul_pool.pop_back()
+	var view := SoulView.new()
+	view.setup(visual_config.soul_look, _soul_art, health_bar_scene)
+	_souls.add_child(view)
+	return view
+
+
 func _announce_defeat() -> void:
 	_has_announced_defeat = true
 	_body.play_death()
@@ -227,4 +353,11 @@ func _announce_defeat() -> void:
 	for zone_id: int in _grave_views.keys():
 		_grave_views[zone_id].release()
 	_grave_views.clear()
+	for soul_id: int in _soul_views.keys():
+		_soul_views[soul_id].release()
+	_soul_views.clear()
+	for view in _portal_views:
+		view.release()
+	_hunger_badge.visible = false
+	_soulburn_badge.visible = false
 	defeated.emit()

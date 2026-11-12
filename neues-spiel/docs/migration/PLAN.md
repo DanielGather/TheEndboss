@@ -679,7 +679,7 @@ Grundlage: `docs/PRD_Boss3_Seelenhirte.md`, Etappen aus Abschnitt 16. Zusätzlic
 
 - [x] **Etappe 1: Grundlage in der Arena** — PRD Abschnitt 6: `CombatTarget`, `PlayerConstraint`, `PlayerCombatProfile`, `EncounterScaling` (ohne Rundung), `FireballFlight.find_first_target`; `BossCharacter` mit Standardverhalten für Ziele, Schaden je Ziel, Bewegungsgrenze, Kontaktkreise, Heilung bei Fehlschuss, Profil und Heilfaktor; Waffe und Arena über die Zielliste. Siehe NOTES „Dritter Boss, Etappe 1“ — *neu*
 - [x] **Etappe 2: Boss-Gerüst und Phase 1 ohne Seele** — Configs, `SoulShepherdState`, Szene, Arena, Roster, Sprites des Bosses (8.1), Bewegung, Knochenspeer (9.1), Grabfeld (9.2), Skalierung des Schadens, Seelenkälte und Seelenbrand, leere Beute. Siehe NOTES „Dritter Boss, Etappe 2“ — *neu*
-- [ ] **Etappe 3: Opferseele und Seelenhunger** — PRD 3.3, 9.3, 9.9 — *neu*
+- [x] **Etappe 3: Opferseele und Seelenhunger** — PRD 3.3, 9.3, 9.9; `shake_requested` für jeden Boss. Seelen-Paar folgt in Etappe 6. Siehe NOTES „Dritter Boss, Etappe 3“ — *neu*
 - [ ] **Etappe 4: Seelenernte** — Anker, Zauber, Erschöpft, beide Schwellen; PRD 3.4, 9.4, 9.5 — *neu*
 - [ ] **Etappe 5: Knochengefängnis und Schildträger** — inklusive Sprites 8.2; PRD 3.5, 3.6, 9.6, 9.8 — *neu*
 - [ ] **Etappe 6: Phase 3** — Seelenflut (9.7), Seelen-Paar, Berserker, Abstandsregel — *neu*
