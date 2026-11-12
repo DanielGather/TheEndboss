@@ -721,7 +721,8 @@ func _on_effect_hit(
 	_damage_numbers.add_child(number)
 
 
-## Ein abgewehrter Treffer: der Text des Bosses (z. B. „Immun“) an der Einschlagstelle, kein Schaden.
+## Ein abgewehrter Treffer: der Text des Bosses (z. B. „Immun“) an der Einschlagstelle, kein
+## Schaden.
 func _show_deflection(hit_position: Vector2, text: String) -> void:
 	var number := damage_number_scene.instantiate() as DamageNumber
 	number.show_text(hit_position, text, DamageNumberKind.Kind.HINT)
