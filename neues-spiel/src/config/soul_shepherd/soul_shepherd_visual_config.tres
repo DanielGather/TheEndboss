@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoulShepherdVisualConfig" format=3 uid="uid://cl8l73m3jb6yv"]
+[gd_resource type="Resource" script_class="SoulShepherdVisualConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_tn4dj"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack02.png" id="2_rqrl0"]
@@ -7,10 +7,15 @@
 [ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="5_lbvj3"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Hurt.png" id="6_ams1j"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="7_djsn2"]
+[ext_resource type="Script" path="res://src/config/soul_portal_look.gd" id="8_ams1j"]
 [ext_resource type="Script" path="res://src/config/soul_shepherd_visual_config.gd" id="8_n8lc3"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack03.png" id="9_lrwf5"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="10_djsn2"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack01.png" id="10_h4yeu"]
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Walk.png" id="11_fu428"]
+[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="11_n8lc3"]
+[ext_resource type="Script" path="res://src/config/soul_look.gd" id="12_lrwf5"]
+[ext_resource type="Script" path="res://src/config/status_look.gd" id="13_h4yeu"]
 
 [sub_resource type="Resource" id="Resource_k5dq5"]
 script = ExtResource("1_tn4dj")
@@ -57,6 +62,34 @@ sheet = ExtResource("7_djsn2")
 frames = Array[int]([1, 2, 3, 4, 5, 6])
 fps = 6.0
 
+[sub_resource type="Resource" id="Resource_fu428"]
+script = ExtResource("8_ams1j")
+
+[sub_resource type="Resource" id="Resource_qxy8f"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("10_djsn2")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+loop = false
+
+[sub_resource type="Resource" id="Resource_u3uue"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("11_n8lc3")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 8.0
+
+[sub_resource type="Resource" id="Resource_ujeko"]
+script = ExtResource("5_lbvj3")
+offset_y = 40.0
+
+[sub_resource type="Resource" id="Resource_o0g6j"]
+script = ExtResource("12_lrwf5")
+flying = SubResource("Resource_u3uue")
+death = SubResource("Resource_qxy8f")
+health_bar = SubResource("Resource_ujeko")
+
+[sub_resource type="Resource" id="Resource_4ul8s"]
+script = ExtResource("13_h4yeu")
+
 [sub_resource type="Resource" id="Resource_3nxhc"]
 script = ExtResource("1_tn4dj")
 sheet = ExtResource("9_lrwf5")
@@ -96,3 +129,6 @@ hurt = SubResource("Resource_va800")
 death = SubResource("Resource_jm2cb")
 health_bar = SubResource("Resource_4oqxk")
 grave_field_look = SubResource("Resource_5qevo")
+soul_look = SubResource("Resource_o0g6j")
+portal_look = SubResource("Resource_fu428")
+status_look = SubResource("Resource_4ul8s")

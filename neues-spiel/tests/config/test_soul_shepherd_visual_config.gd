@@ -125,6 +125,41 @@ func test_the_grave_field_look_is_valid_and_uses_the_colours_of_the_prd() -> voi
 	assert_eq(look.fade_out_s, 0.5)
 
 
+func test_the_soul_looks_use_the_ghostfire_and_the_colours_of_the_prd() -> void:
+	var config := _config()
+	var soul := config.soul_look
+	var portal := config.portal_look
+	var status := config.status_look
+
+	assert_eq(soul.validate(), [] as Array[String])
+	assert_eq(portal.validate(), [] as Array[String])
+	assert_eq(status.validate(), [] as Array[String])
+	assert_eq(soul.flying.frames, _frames(1, 6))
+	assert_eq(soul.flying.fps, 8.0)
+	assert_eq(soul.death.frames, _frames(1, 6))
+	assert_false(soul.death.loop)
+	assert_eq(soul.tint, Color("3fe0c5"))
+	assert_eq(soul.call_line_alpha, 0.35)
+	assert_eq(soul.arrival_ring_ms, 250.0)
+	assert_eq(soul.arrival_shake_px, 3.0)
+	assert_eq(portal.start_radius, 10.0)
+	assert_eq(portal.end_radius, 46.0)
+	assert_eq(portal.disc_alpha, 0.6)
+	assert_eq(portal.emerge_ms, 200.0)
+	assert_eq(status.soulburn_color, Color("9a6bff"))
+
+
+func test_bad_soul_look_values_are_rejected() -> void:
+	var config := _config()
+	config.soul_look = config.soul_look.duplicate() as SoulLook
+	config.soul_look.call_line_alpha = 2.0
+	config.portal_look = null
+
+	var problems := " ".join(config.validate())
+	assert_string_contains(problems, "soul_look: call_line_alpha")
+	assert_string_contains(problems, "portal_look fehlt")
+
+
 func test_a_grave_field_look_with_bad_values_is_rejected() -> void:
 	var look := _config().grave_field_look.duplicate() as GraveFieldLook
 	look.fill_alpha = 1.5

@@ -20,6 +20,8 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	copy.movement = original.movement.duplicate() as BossMovementConfig
 	copy.scaling = original.scaling.duplicate() as SoulShepherdScalingConfig
 	copy.grave_field = original.grave_field.duplicate() as GraveFieldConfig
+	copy.sacrifice_soul = original.sacrifice_soul.duplicate() as SacrificeSoulConfig
+	copy.soul_hunger = original.soul_hunger.duplicate() as SoulHungerConfig
 	var spears: Array[WarlockArcaneOrbConfig] = []
 	for spear in original.bone_spear:
 		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
@@ -34,11 +36,24 @@ static func still_gameplay_config() -> SoulShepherdGameplayConfig:
 	return config
 
 
-## Steht still und wirft keine Speere: Nur das Grabfeld greift an.
+## Steht still und wirft keine Speere, keine Opferseele: Nur das Grabfeld greift an.
 static func quiet_gameplay_config() -> SoulShepherdGameplayConfig:
 	var config := still_gameplay_config()
 	for spear in config.bone_spear:
 		spear.enabled = false
+	config.sacrifice_soul.enabled = false
+	return config
+
+
+## Steht still, nur die Opferseele: Sie kommt nach 0,1 s, das Portal dauert 0,1 s, und sie fliegt
+## mit 7400 Einheiten pro Sekunde (in einem Schritt von 100 ms 740 weit).
+static func fast_soul_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.sacrifice_soul.enabled = true
+	config.sacrifice_soul.first_spawn_s = 0.1
+	config.sacrifice_soul.portal_s = 0.1
+	config.sacrifice_soul.speed = 7400.0
 	return config
 
 

@@ -44,8 +44,12 @@ func get_warning_progress(zone: HazardZone) -> float:
 	return clampf(1.0 - zone.remaining_ms / (_config.warning_s * 1000.0), 0.0, 1.0)
 
 
-## Ein Schritt mit der Figur und der Phase des Bosses. Gibt den Schaden an der Figur zurück.
-func advance(delta_ms: float, player: CircleHitbox, phase: BossPhase.Phase) -> float:
+## Ein Schritt mit der Figur und der Phase des Bosses. `cooldown_multiplier` verkürzt den Abstand
+## zur nächsten Zone, wenn eine erscheint (Seelenhunger; 1 = unverändert). Gibt den Schaden an der
+## Figur zurück.
+func advance(
+	delta_ms: float, player: CircleHitbox, phase: BossPhase.Phase, cooldown_multiplier: float = 1.0
+) -> float:
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 	var damage := _hit(player)
 	if not _config.enabled:
@@ -62,7 +66,7 @@ func advance(delta_ms: float, player: CircleHitbox, phase: BossPhase.Phase) -> f
 			)
 		)
 		_next_zone_id += 1
-		_ms_until_next_zone = _config.get_cooldown_ms(phase)
+		_ms_until_next_zone = _config.get_cooldown_ms(phase) * cooldown_multiplier
 	return damage
 
 

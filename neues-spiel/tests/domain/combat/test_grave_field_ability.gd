@@ -98,6 +98,19 @@ func test_the_cooldown_follows_the_phase() -> void:
 	assert_eq(field.get_zones().size(), 2)
 
 
+func test_a_cooldown_multiplier_shortens_the_wait_for_the_next_zone() -> void:
+	# Seelenhunger: Der Abstand, der beim Erscheinen der ersten Zone beginnt, ist 7 s × 0,5 = 3,5 s.
+	var field := GraveFieldAbility.create(_config(), 15.0)
+	for step in 70:
+		field.advance(STEP_MS, _player(), BossPhase.Phase.ONE, 0.5)
+
+	for step in 34:
+		field.advance(STEP_MS, _player(Vector2(1500.0, 900.0)), BossPhase.Phase.ONE, 0.5)
+	assert_eq(field.get_zones().size(), 1)
+	field.advance(STEP_MS, _player(Vector2(1500.0, 900.0)), BossPhase.Phase.ONE, 0.5)
+	assert_eq(field.get_zones().size(), 2)
+
+
 func test_there_are_never_more_zones_than_max_zones() -> void:
 	var config := _config()
 	config.cooldown_s_by_phase = [0.1, 0.1, 0.1] as Array[float]

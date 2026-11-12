@@ -18,6 +18,9 @@ extends Resource
 @export_group("Bewegung")
 ## Wie der Boss durch die Arena wandert (Tempo 140).
 @export var movement: BossMovementConfig
+## Bleibt der Boss stehen, solange ein Portal offen ist oder eine Opferseele lebt („er ruft sie“)?
+## Er greift weiter an. Das garantiert die Flugzeit der Seele.
+@export var stops_while_soul_alive: bool = true
 
 @export_group("Hitbox")
 ## Radius des Kollisionskreises (Feuerball und Kontakt). Die Sense zählt nicht dazu.
@@ -32,6 +35,10 @@ extends Resource
 @export var bone_spear: Array[WarlockArcaneOrbConfig] = []
 ## Das Grabfeld unter der Figur.
 @export var grave_field: GraveFieldConfig
+## Die Opferseele, die zum Boss fliegt.
+@export var sacrifice_soul: SacrificeSoulConfig
+## Der Seelenhunger, den angekommene Seelen geben.
+@export var soul_hunger: SoulHungerConfig
 
 
 ## Die Schwellen der drei Phasen für `BossPhase`.
@@ -72,7 +79,11 @@ func validate() -> Array[String]:
 func _find_part_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var parts: Dictionary[String, Resource] = {
-		"movement": movement, "scaling": scaling, "grave_field": grave_field
+		"movement": movement,
+		"scaling": scaling,
+		"grave_field": grave_field,
+		"sacrifice_soul": sacrifice_soul,
+		"soul_hunger": soul_hunger,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

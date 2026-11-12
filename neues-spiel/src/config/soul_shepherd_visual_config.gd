@@ -76,6 +76,12 @@ const CLIP_DEATH: StringName = &"death"
 @export_group("Effekte")
 ## Optik des Grabfelds.
 @export var grave_field_look: GraveFieldLook
+## Optik der Opferseele (Körper, Leiste, Ruf-Linie, Tod, Ankunft).
+@export var soul_look: SoulLook
+## Optik des Portals der Opferseele.
+@export var portal_look: SoulPortalLook
+## Optik von Seelenhunger und Seelenbrand.
+@export var status_look: StatusLook
 
 @export_group("Debug")
 ## Farbe des Hitbox-Kreises im Debug-Overlay.
@@ -191,9 +197,18 @@ func _find_part_problems() -> Array[String]:
 	else:
 		for problem in health_bar.validate():
 			problems.append("health_bar: %s" % problem)
-	if grave_field_look == null:
-		problems.append("grave_field_look fehlt.")
-	else:
-		for problem in grave_field_look.validate():
-			problems.append("grave_field_look: %s" % problem)
+	var looks: Dictionary[String, Resource] = {
+		"grave_field_look": grave_field_look,
+		"soul_look": soul_look,
+		"portal_look": portal_look,
+		"status_look": status_look,
+	}
+	for look_name in looks:
+		var look := looks[look_name]
+		if look == null:
+			problems.append("%s fehlt." % look_name)
+			continue
+		var look_problems: Array[String] = look.call(&"validate")
+		for problem in look_problems:
+			problems.append("%s: %s" % [look_name, problem])
 	return problems

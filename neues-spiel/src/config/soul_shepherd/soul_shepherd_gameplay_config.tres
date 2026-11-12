@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="SoulShepherdGameplayConfig" format=3 uid="uid://8pof1vhls5bm"]
+[gd_resource type="Resource" script_class="SoulShepherdGameplayConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/warlock_arcane_orb_config.gd" id="1_qeect"]
 [ext_resource type="Resource" path="res://src/config/fireball_sprite_config.tres" id="2_f7f66"]
 [ext_resource type="Script" path="res://src/config/grave_field_config.gd" id="3_ldsxs"]
 [ext_resource type="Script" path="res://src/config/boss_movement_config.gd" id="4_783tw"]
 [ext_resource type="Script" path="res://src/config/soul_shepherd_scaling_config.gd" id="5_2h0h2"]
+[ext_resource type="Script" path="res://src/config/sacrifice_soul_config.gd" id="5_ldsxs"]
 [ext_resource type="Script" path="res://src/config/soul_shepherd_gameplay_config.gd" id="6_bus5l"]
+[ext_resource type="Script" path="res://src/config/soul_hunger_config.gd" id="8_783tw"]
 
 [sub_resource type="Resource" id="Resource_1md1k"]
 script = ExtResource("1_qeect")
@@ -63,8 +65,14 @@ script = ExtResource("3_ldsxs")
 script = ExtResource("4_783tw")
 speed = 140.0
 
+[sub_resource type="Resource" id="Resource_2h0h2"]
+script = ExtResource("5_ldsxs")
+
 [sub_resource type="Resource" id="Resource_u50w6"]
 script = ExtResource("5_2h0h2")
+
+[sub_resource type="Resource" id="Resource_bus5l"]
+script = ExtResource("8_783tw")
 
 [resource]
 script = ExtResource("6_bus5l")
@@ -72,3 +80,5 @@ movement = SubResource("Resource_oyo2o")
 scaling = SubResource("Resource_u50w6")
 bone_spear = Array[ExtResource("1_qeect")]([SubResource("Resource_1md1k"), SubResource("Resource_6cs2a"), SubResource("Resource_txrwn")])
 grave_field = SubResource("Resource_cwbhy")
+sacrifice_soul = SubResource("Resource_2h0h2")
+soul_hunger = SubResource("Resource_bus5l")

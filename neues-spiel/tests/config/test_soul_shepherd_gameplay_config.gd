@@ -76,6 +76,49 @@ func test_the_bone_spear_has_one_config_per_phase() -> void:
 		assert_false(spear.use_fireball_sprite)
 
 
+func test_the_sacrifice_soul_is_that_of_the_prd() -> void:
+	var config := _config()
+	var soul := config.sacrifice_soul
+
+	assert_true(config.stops_while_soul_alive)
+	assert_true(soul.enabled)
+	assert_eq(soul.hp, 8.0)
+	assert_eq(soul.speed, 80.0)
+	assert_eq(soul.hitbox_radius, 26.0)
+	assert_eq(soul.portal_s, 1.5)
+	assert_eq(soul.min_spawn_distance, 800.0)
+	assert_eq(soul.merge_distance, 60.0)
+	assert_eq(soul.heal_percent_of_max_hp, 8.0)
+	assert_eq(soul.first_spawn_s, 12.0)
+	assert_eq(soul.cooldown_s_by_phase, [30.0, 26.0, 24.0] as Array[float])
+
+
+func test_the_soul_hunger_is_that_of_the_prd() -> void:
+	var hunger := _config().soul_hunger
+
+	assert_true(hunger.enabled)
+	assert_eq(hunger.max_stacks, 5)
+	assert_eq(hunger.cooldown_multiplier_per_stack, 0.92)
+	assert_eq(hunger.spear_speed_bonus_per_stack, 0.08)
+	assert_almost_eq(hunger.get_cooldown_multiplier(2), 0.92 * 0.92, 0.0001)
+	assert_almost_eq(hunger.get_spear_speed_multiplier(5), 1.4, 0.0001, "additiv: + 8 % je Stapel")
+
+
+func test_bad_soul_and_hunger_values_are_rejected() -> void:
+	var config := _config()
+	config.sacrifice_soul.hp = 0.0
+	config.sacrifice_soul.cooldown_s_by_phase = [30.0] as Array[float]
+	config.sacrifice_soul.merge_distance = -1.0
+	config.soul_hunger.max_stacks = -1
+	config.soul_hunger.cooldown_multiplier_per_stack = 1.5
+
+	_assert_rejected(config, "sacrifice_soul: hp")
+	_assert_rejected(config, "sacrifice_soul: cooldown_s_by_phase")
+	_assert_rejected(config, "sacrifice_soul: merge_distance")
+	_assert_rejected(config, "soul_hunger: max_stacks")
+	_assert_rejected(config, "soul_hunger: cooldown_multiplier_per_stack")
+
+
 func test_the_phase_thresholds_follow_the_harvest_ratios() -> void:
 	var thresholds := _config().get_phase_thresholds()
 
@@ -154,7 +197,11 @@ func test_missing_parts_are_reported() -> void:
 	config.movement = null
 	config.scaling = null
 	config.grave_field = null
+	config.sacrifice_soul = null
+	config.soul_hunger = null
 
 	_assert_rejected(config, "movement fehlt")
 	_assert_rejected(config, "scaling fehlt")
 	_assert_rejected(config, "grave_field fehlt")
+	_assert_rejected(config, "sacrifice_soul fehlt")
+	_assert_rejected(config, "soul_hunger fehlt")
