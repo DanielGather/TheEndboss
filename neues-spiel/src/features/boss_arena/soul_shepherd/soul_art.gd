@@ -83,8 +83,14 @@ static func circle_points(radius: float, points: int, arc_ratio: float = 1.0) ->
 
 ## Ein Strich und eine Lücke als Textur: ein Pixel je Einheit, die Linie wiederholt sie.
 static func _dash_texture(soul: SoulLook) -> ImageTexture:
-	var dash_px := maxi(1, roundi(soul.dash_length))
-	var gap_px := maxi(0, roundi(soul.dash_gap))
+	return stripe_texture(soul.dash_length, soul.dash_gap)
+
+
+## Ein heller Abschnitt und eine Lücke als Textur (ein Pixel je Einheit), für gestrichelte und
+## fließende Linien (Ruf-Linie, Band der Anker).
+static func stripe_texture(on_length: float, off_length: float) -> ImageTexture:
+	var dash_px := maxi(1, roundi(on_length))
+	var gap_px := maxi(0, roundi(off_length))
 	var image := Image.create(dash_px + gap_px, 1, false, Image.FORMAT_RGBA8)
 	image.fill(Color(1.0, 1.0, 1.0, 0.0))
 	for x in dash_px:

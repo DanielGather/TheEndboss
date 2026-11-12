@@ -35,6 +35,16 @@ func show_state(state: SoulShepherdAnimation.State, facing_right: bool, restart:
 	_sprite.set_frame_and_progress(0, 0.0)
 
 
+## Das Tempo der Clips (1 = normal; erschöpft spielt `idle` langsamer).
+func set_speed_scale(speed_scale: float) -> void:
+	_sprite.speed_scale = speed_scale
+
+
+## Ein Material auf dem Bild (der Immun-Schimmer) oder keines (`null`).
+func set_shimmer(shimmer: Material) -> void:
+	_sprite.material = shimmer
+
+
 ## Der Tod: Der Clip `death` spielt einmal und bleibt auf dem letzten Bild liegen.
 func play_death() -> void:
 	_is_dead = true

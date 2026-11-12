@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/damage_number.tscn" id="9_number"]
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soul_hunger_badge.gd" id="10_hunger"]
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soulburn_badge.gd" id="11_soulburn"]
+[ext_resource type="Script" path="res://src/features/boss_arena/area_telegraph.gd" id="12_tint"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/harvest_view.gd" id="13_harvest"]
 
 [node name="SoulShepherdBoss" type="Node2D"]
 texture_filter = 1
@@ -22,10 +24,17 @@ spear_effect_scene = ExtResource("6_spear_effect")
 health_bar_scene = ExtResource("7_bar")
 damage_number_scene = ExtResource("9_number")
 
+[node name="HarvestTint" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("12_tint")
+
 [node name="GraveFields" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="SoulPortals" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Anchors" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="Body" parent="." instance=ExtResource("4_body")]
@@ -40,11 +49,26 @@ unique_name_in_owner = true
 [node name="Spears" type="Node2D" parent="."]
 unique_name_in_owner = true
 
+[node name="Bolts" type="Node2D" parent="."]
+unique_name_in_owner = true
+
 [node name="SpearEffects" type="Node2D" parent="."]
 unique_name_in_owner = true
 
 [node name="HealthBar" parent="." instance=ExtResource("7_bar")]
 unique_name_in_owner = true
+
+[node name="HarvestView" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("13_harvest")
+
+[node name="CastBar" parent="HarvestView" instance=ExtResource("7_bar")]
+unique_name_in_owner = true
+
+[node name="ExhaustedLabel" type="Label" parent="HarvestView"]
+unique_name_in_owner = true
+offset_right = 160.0
+offset_bottom = 24.0
 
 [node name="HungerBadge" type="Node2D" parent="."]
 unique_name_in_owner = true

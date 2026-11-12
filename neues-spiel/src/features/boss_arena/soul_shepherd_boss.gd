@@ -7,8 +7,18 @@ extends BossCharacter
 ##
 ## Anders als Warlock und Deathknight heilt er bei Fehlschüssen nicht, bremst die Heilung der Figur
 ## (Seelenkälte, Seelenbrand) und skaliert den Schaden seiner Mechaniken mit dem Profil der Figur,
-## das die Arena vor `begin` übergibt. Ebenen von unten nach oben: Grabfelder, Körper, Speere und
-## ihre Effekte, Lebensleiste, Debug.
+## das die Arena vor `begin` übergibt. In der Seelenernte zeigt er Anker mit Bändern, Zauberleiste,
+## Arena-Färbung und Schutzring und wehrt Treffer mit „Immun“ ab (`deflect_hit`). Ebenen von unten
+## nach oben: Arena-Färbung, Grabfelder, Portale, Anker, Körper, Seelen, Speere, Blitze und ihre
+## Effekte, Lebensleiste, Ernte-Ansicht, Zähler, Zahlen, Debug.
+
+## Der Immun-Schimmer auf dem Körper (PRD 9.5).
+const IMMUNE_SHIMMER_SHADER: Shader = preload(
+	"res://src/features/boss_arena/soul_shepherd/immune_shimmer.gdshader"
+)
+## Schlüssel eines Seelenblitzes: Anker-Nummer mal diesem Faktor plus Nummer des Blitzes (die
+## Blitze eines Ankers zählen je Anker ab 1 und bleiben weit darunter).
+const BOLT_KEY_FACTOR: int = 100000
 
 ## Alle Spielzahlen: Leben, Phasen, Bewegung, Skalierung, Knochenspeer, Grabfeld.
 @export var gameplay_config: SoulShepherdGameplayConfig
@@ -37,7 +47,17 @@ var _soul_art: SoulArt = null
 var _portal_views: Array[SoulPortalView] = []
 var _soul_views: Dictionary[int, SoulView] = {}
 var _soul_pool: Array[SoulView] = []
+var _anchor_views: Dictionary[int, AnchorView] = {}
+var _anchor_pool: Array[AnchorView] = []
+var _band_material: ShaderMaterial = null
+var _bolt_art: ArcaneOrbArt = null
+## Die Seelenblitze aller Anker nach Schlüssel (Anker-Nummer × `BOLT_KEY_FACTOR` + Blitz-Nummer).
+var _bolt_views: Dictionary[int, ArcaneOrbView] = {}
+var _bolt_pool: Array[ArcaneOrbView] = []
+## Der Immun-Schimmer auf dem Körper (`null` ohne Shader: dann nur der Schutzring).
+var _shimmer: ShaderMaterial = null
 var _last_player: CircleHitbox = null
+var _last_arena_size: Vector2 = Vector2.ZERO
 var _is_debug_visible: bool = false
 var _has_announced_defeat: bool = false
 
@@ -53,6 +73,10 @@ var _has_announced_defeat: bool = false
 @onready var _numbers: Node2D = %Numbers
 @onready var _hunger_badge: SoulHungerBadge = %HungerBadge
 @onready var _soulburn_badge: SoulburnBadge = %SoulburnBadge
+@onready var _anchors: Node2D = %Anchors
+@onready var _bolts: Node2D = %Bolts
+@onready var _harvest_view: HarvestView = %HarvestView
+@onready var _harvest_tint: AreaTelegraph = %HarvestTint
 
 
 func _ready() -> void:
@@ -70,6 +94,7 @@ func _ready() -> void:
 	_soul_art = SoulArt.build(visual_config.soul_look)
 	_hunger_badge.setup(visual_config.status_look)
 	_soulburn_badge.setup(visual_config.status_look, _soul_art)
+	_setup_harvest_art()
 
 
 ## Beginnt den Kampf: voller Leben in Phase 1 auf dieser Position; der Schaden der Mechaniken
@@ -88,12 +113,14 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	if _state == null or _state.is_defeated():
 		return 0.0
 	_last_player = player
+	_last_arena_size = arena_size
 	var hp_before := _state.get_hp()
 	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
 	_sync_body_and_bar()
 	_sync_spear_views()
 	_sync_grave_views()
 	_sync_souls(_state.get_hp() - hp_before)
+	_sync_harvest()
 	_sync_status()
 	if _is_debug_visible:
 		_debug_overlay.show_shapes(_state.get_hitbox(), _state.get_grave_field().get_zones())
@@ -126,6 +153,23 @@ func take_damage_on(target_id: int, amount: float) -> void:
 		take_damage(amount)
 		return
 	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
+
+
+## Während er für die Seelenernte verschwindet, ist er kein Ziel und macht keinen Kontaktschaden.
+func is_targetable() -> bool:
+	return _state == null or _state.is_targetable()
+
+
+## Immun (Seelenernte) wehrt er Treffer auf sich ab: Funken am Schutzring, Text „Immun“. Anker und
+## Seelen wehren nichts ab.
+func deflect_hit(target_id: int, hit_position: Vector2) -> String:
+	if _state == null or target_id != BOSS_TARGET_ID or not _state.is_immune():
+		return ""
+	var look := visual_config.harvest_look
+	var boss_position := _state.get_position()
+	var direction := (hit_position - boss_position).normalized()
+	_harvest_view.deflect(boss_position + direction * look.immune_ring_radius)
+	return look.immune_text
 
 
 ## Der Seelenhirte heilt bei Fehlschüssen nicht (PRD Abschnitt 0).
@@ -301,9 +345,13 @@ func _sync_status() -> void:
 	var status := visual_config.status_look
 	var stacks := _state.get_hunger_stacks()
 	_hunger_badge.show_stacks(stacks, _state.get_position())
-	_body.modulate = Color.WHITE.lerp(
+	var tint := Color.WHITE.lerp(
 		status.hunger_tint_color, minf(1.0, status.hunger_tint_per_stack * stacks)
 	)
+	var brightness := 1.0
+	if _state.get_stance() == SoulShepherdState.Stance.EXHAUSTED:
+		brightness = visual_config.harvest_look.exhausted_brightness
+	_body.modulate = Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
 	if _last_player != null:
 		_soulburn_badge.show_burn(_last_player.center, _state.get_soulburn().get_remaining_ms())
 
@@ -341,9 +389,131 @@ func _acquire_soul_view() -> SoulView:
 	return view
 
 
+## Was alle Anker, Blitze und der Schimmer teilen (einmal gebaut).
+func _setup_harvest_art() -> void:
+	var anchor_look := visual_config.anchor_look
+	_band_material = ShaderMaterial.new()
+	_band_material.shader = SoulArt.CALL_LINE_SHADER
+	# Der Shader rechnet in Wiederholungen der Textur, die Config in Einheiten pro Sekunde.
+	var stripe_period := anchor_look.band_stripe_length + anchor_look.band_stripe_gap
+	_band_material.set_shader_parameter(
+		&"scroll_speed", anchor_look.band_scroll_speed / stripe_period
+	)
+	_bolt_art = ArcaneOrbArt.build(gameplay_config.soul_harvest.anchor_bolt)
+	_harvest_view.setup(visual_config.harvest_look, anchor_look, _soul_art, _harvest_tint)
+	var look := visual_config.harvest_look
+	if not look.use_shader:
+		return
+	_shimmer = ShaderMaterial.new()
+	_shimmer.shader = IMMUNE_SHIMMER_SHADER
+	_shimmer.set_shader_parameter(&"shimmer_color", look.immune_color)
+	_shimmer.set_shader_parameter(&"shimmer_speed", look.shimmer_speed)
+	_shimmer.set_shader_parameter(&"shimmer_width", look.shimmer_width)
+
+
+## Die Seelenernte: Ernte-Ansicht, Körper (beim Bodenkreis unsichtbar, immun schimmernd, erschöpft
+## langsam), Kamerawackeln in den letzten Sekunden, Anker und ihre Blitze.
+func _sync_harvest() -> void:
+	var harvest := _state.get_harvest()
+	var look := visual_config.harvest_look
+	_harvest_view.show_harvest(harvest, _state.get_position(), _last_arena_size)
+	var is_marker := harvest != null and harvest.get_state() == SoulHarvest.State.MARKER
+	_body.visible = not is_marker
+	_health_bar.visible = not is_marker
+	_body.set_shimmer(_shimmer if _state.is_immune() else null)
+	var is_exhausted := _state.get_stance() == SoulShepherdState.Stance.EXHAUSTED
+	_body.set_speed_scale(look.exhausted_fps / visual_config.idle.fps if is_exhausted else 1.0)
+	if _harvest_view.is_in_last_seconds():
+		shake_requested.emit(look.last_seconds_shake_px, look.last_seconds_shake_ms)
+	_sync_anchor_views(harvest)
+	_sync_bolt_views(harvest)
+
+
+## Die lebenden Anker als Ansichten aus dem Pool. Zerspringt einer, zeigt die Ernte-Ansicht seine
+## Splitter und das verblassende Band, und die Kamera wackelt.
+func _sync_anchor_views(harvest: SoulHarvest) -> void:
+	var alive_ids: Dictionary[int, bool] = {}
+	if harvest != null:
+		for anchor in harvest.get_anchors():
+			if anchor.is_destroyed:
+				continue
+			alive_ids[anchor.id] = true
+			if not _anchor_views.has(anchor.id):
+				_anchor_views[anchor.id] = _acquire_anchor_view()
+			_anchor_views[anchor.id].show_anchor(
+				anchor, _state.get_position(), harvest.get_ms_until_regen(anchor)
+			)
+		for anchor_id in harvest.consume_regenerated():
+			if _anchor_views.has(anchor_id):
+				_anchor_views[anchor_id].play_regen()
+		harvest.consume_destroyed()
+	var anchor_look := visual_config.anchor_look
+	for anchor_id: int in _anchor_views.keys():
+		if alive_ids.has(anchor_id):
+			continue
+		var view := _anchor_views[anchor_id]
+		if harvest != null:
+			_harvest_view.shatter_anchor(view.position, view.get_band_points())
+			shake_requested.emit(anchor_look.destroy_shake_px, anchor_look.destroy_shake_ms)
+		view.release()
+		_anchor_pool.append(view)
+		_anchor_views.erase(anchor_id)
+
+
+func _acquire_anchor_view() -> AnchorView:
+	if not _anchor_pool.is_empty():
+		return _anchor_pool.pop_back()
+	var view := AnchorView.new()
+	view.setup(
+		visual_config.anchor_look,
+		_soul_art,
+		_band_material,
+		gameplay_config.soul_harvest.anchor_hitbox_radius,
+		health_bar_scene
+	)
+	_anchors.add_child(view)
+	return view
+
+
+## Die Seelenblitze aller Anker als Ansichten aus dem Pool, dazu Blitz beim Abschuss und Einschlag.
+func _sync_bolt_views(harvest: SoulHarvest) -> void:
+	var alive_keys: Dictionary[int, bool] = {}
+	var bolt_config := gameplay_config.soul_harvest.anchor_bolt
+	if harvest != null:
+		for anchor in harvest.get_anchors():
+			for orb in anchor.bolts.get_orbs():
+				var key := anchor.id * BOLT_KEY_FACTOR + orb.id
+				alive_keys[key] = true
+				if not _bolt_views.has(key):
+					_bolt_views[key] = _acquire_bolt_view()
+				_bolt_views[key].show_orb(orb)
+			for origin in anchor.bolts.consume_shot_origins():
+				_play_spear_effect(origin).play_muzzle_flash(bolt_config, _bolt_art)
+			for hit_position in anchor.bolts.consume_hit_positions():
+				_play_spear_effect(hit_position).play_impact(bolt_config, _bolt_art)
+	for key: int in _bolt_views.keys():
+		if alive_keys.has(key):
+			continue
+		_bolt_views[key].release()
+		_bolt_pool.append(_bolt_views[key])
+		_bolt_views.erase(key)
+
+
+func _acquire_bolt_view() -> ArcaneOrbView:
+	if not _bolt_pool.is_empty():
+		return _bolt_pool.pop_back()
+	var view := spear_view_scene.instantiate() as ArcaneOrbView
+	view.setup(gameplay_config.soul_harvest.anchor_bolt, _bolt_art)
+	_bolts.add_child(view)
+	return view
+
+
 func _announce_defeat() -> void:
 	_has_announced_defeat = true
 	_body.play_death()
+	_harvest_view.show_harvest(null, _state.get_position(), _last_arena_size)
+	_sync_anchor_views(null)
+	_sync_bolt_views(null)
 	for index in _spear_views.size():
 		var views: Dictionary = _spear_views[index]
 		for orb_id: int in views.keys():
