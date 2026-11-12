@@ -82,6 +82,7 @@
 [ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="44_be001"]
 [ext_resource type="Resource" path="res://src/config/boss_encounter_config.tres" id="45_be002"]
 [ext_resource type="Resource" path="res://src/config/deathknight_encounter_config.tres" id="46_be003"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd_encounter_config.tres" id="47_be004"]
 [ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="40_bl001"]
 [ext_resource type="Resource" path="res://src/config/boss_loot/warlock_loot.tres" id="41_bl002"]
 [ext_resource type="Resource" path="res://src/config/feature_flags.tres" id="42_ff001"]
@@ -121,7 +122,7 @@ inventory_grid_config = ExtResource("28_k3m9q")
 smelter_config = ExtResource("905_smelter")
 forge_config = ExtResource("909_forgecfg")
 item_upgrade_config = ExtResource("29_w7n2d")
-boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003")])
+boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003"), ExtResource("47_be004")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])
 quality_config = ExtResource("820_q")
 artwork_effect_pool = ExtResource("821_q")

@@ -37,7 +37,8 @@ func _ready() -> void:
 
 
 ## Liest den `GameState` und zeigt eine Zeile je Boss. Ein Boss ohne Eintrag im `BossRoster` hat
-## keine Arena und erscheint nicht (der Config-Test des Roster fängt das).
+## keine Arena und erscheint nicht (der Config-Test des Roster fängt das), ein abgeschalteter
+## (`BossEntry.enabled`) auch nicht.
 func refresh() -> void:
 	_not_loaded_label.visible = not GameState.has_game()
 	_rows.visible = GameState.has_game()
@@ -49,7 +50,7 @@ func refresh() -> void:
 
 	for encounter in GameState.game_content.boss_encounters:
 		var entry := roster.get_entry(encounter.boss_id)
-		if entry == null:
+		if entry == null or not entry.enabled:
 			continue
 		_add_row(encounter, entry)
 

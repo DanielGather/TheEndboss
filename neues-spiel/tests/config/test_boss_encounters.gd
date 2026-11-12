@@ -41,15 +41,15 @@ func test_all_boss_encounter_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_content_has_the_warlock_first_and_the_deathknight_second() -> void:
+func test_the_real_content_has_the_warlock_the_deathknight_and_the_soul_shepherd() -> void:
 	var ids: Array[String] = []
 	var names: Array[String] = []
 	for encounter in game_content.boss_encounters:
 		ids.append(encounter.boss_id)
 		names.append(encounter.display_name)
 
-	assert_eq(ids, ["warlock", "deathknight"] as Array[String])
-	assert_eq(names, ["Warlock", "Deathknight"] as Array[String])
+	assert_eq(ids, ["warlock", "deathknight", "soul_shepherd"] as Array[String])
+	assert_eq(names, ["Warlock", "Deathknight", "Der Seelenhirte"] as Array[String])
 
 
 func test_get_boss_encounter_finds_a_boss_by_its_id() -> void:

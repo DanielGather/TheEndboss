@@ -1,0 +1,82 @@
+extends ArenaCombatTestCase
+
+# Neu, ohne Vorbild in TheIdle (PRD Boss3_Seelenhirte, Abschnitte 4, 7 und 14): die Arena gegen den
+# Seelenhirten, eine geerbte Szene von boss_arena.tscn wie beim Deathknight. Ein Fehlschuss heilt
+# ihn nicht, Regeneration wirkt nur zur Hälfte, das Profil der Figur (Leben 238 statt 100) lässt
+# seine Mechaniken mehr Schaden machen, und er steht als dritter Boss im Roster. Beute gibt es noch
+# nicht (keine Beutetabelle, wie beim Deathknight).
+
+const SOUL_SHEPHERD_ARENA_PATH: String = "res://src/features/boss_arena/soul_shepherd_arena.tscn"
+const LEFT_AIM: Vector2 = Vector2(100.0, 902.0)
+
+
+func _build_soul_shepherd_arena() -> BossArena:
+	fake_cursor = FakeCursorAdapter.new()
+	var arena := (load(SOUL_SHEPHERD_ARENA_PATH) as PackedScene).instantiate() as BossArena
+	arena.boss_rng = seeded(1)
+	arena.boss_loot_rng = seeded(3)
+	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
+	add_child_autofree(arena)
+	weapon_of(arena).rng = seeded(14)
+	return arena
+
+
+func _boss_of(arena: BossArena) -> SoulShepherdBoss:
+	return arena.get_boss() as SoulShepherdBoss
+
+
+func test_the_arena_fights_the_soul_shepherd() -> void:
+	var arena := _build_soul_shepherd_arena()
+
+	assert_true(arena.get_boss() is SoulShepherdBoss)
+	assert_eq(arena.encounter_config.boss_id, "soul_shepherd")
+	assert_eq(arena.encounter_config.display_name, "Der Seelenhirte")
+
+
+func test_the_content_knows_the_soul_shepherd_without_loot() -> void:
+	assert_not_null(game_content.get_boss_encounter("soul_shepherd"))
+	assert_null(game_content.get_boss_loot_table("soul_shepherd"))
+
+
+func test_the_roster_has_the_soul_shepherd_with_his_arena() -> void:
+	var roster := load("res://src/features/boss_arena/boss_roster.tres") as BossRoster
+
+	var entry := roster.get_entry("soul_shepherd")
+
+	assert_not_null(entry)
+	assert_true(entry.enabled)
+	assert_eq(entry.arena_scene.resource_path, SOUL_SHEPHERD_ARENA_PATH)
+	assert_eq(roster.validate(game_content), [] as Array[String])
+
+
+func test_a_miss_does_not_heal_the_soul_shepherd() -> void:
+	var arena := _build_soul_shepherd_arena()
+	_boss_of(arena).take_damage(50.0)
+	Input.action_press(&"fire")
+	arena.run_frame_with_aim(FRAME_S, LEFT_AIM)
+	Input.action_release(&"fire")
+
+	run_frames(arena, 120, LEFT_AIM)
+
+	assert_eq(_boss_of(arena).get_state().get_hp(), 250.0)
+
+
+func test_regeneration_works_at_half() -> void:
+	# 10 Leben pro Sekunde, eine Sekunde, Seelenkälte 0,5: +5.
+	use_base_stats({Stats.StatKey.HP_REGEN: 10.0})
+	var arena := _build_soul_shepherd_arena()
+	arena.get_player_vitals().take_damage(50.0)
+
+	arena.run_frame_with_aim(1.0, LEFT_AIM)
+
+	assert_almost_eq(arena.get_player_vitals().hp, 55.0, 0.0001)
+
+
+func test_more_life_of_the_player_makes_the_mechanics_hit_harder() -> void:
+	# Kupferhandschuhe (+50 Leben): 150 statt 100, Grabfeld 15 × (1 + 0,7 × 0,5) = 20,25.
+	start_game_with_active_item("copper_gloves")
+	var arena := _build_soul_shepherd_arena()
+
+	var damage := _boss_of(arena).get_state().get_grave_field().get_damage()
+
+	assert_almost_eq(damage, 20.25, 0.0001)

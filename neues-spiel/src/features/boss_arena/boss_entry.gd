@@ -9,3 +9,6 @@ extends Resource
 @export var boss_id: String = ""
 ## Die Arena dieses Boss: eine Szene mit der Wurzel `BossArena`.
 @export var arena_scene: PackedScene = null
+## Steht der Boss in der Auswahl? Aus: Er erscheint nicht, die anderen Bosse bleiben
+## (Feature-Schalter).
+@export var enabled: bool = true

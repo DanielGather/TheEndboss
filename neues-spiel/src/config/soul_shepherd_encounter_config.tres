@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossEncounterConfig" format=3 uid="uid://cg0rkx2i0uet3"]
+
+[ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="1_4t62t"]
+
+[resource]
+script = ExtResource("1_4t62t")
+boss_id = "soul_shepherd"
+display_name = "Der Seelenhirte"

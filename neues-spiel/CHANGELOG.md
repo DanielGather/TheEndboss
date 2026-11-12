@@ -33,6 +33,7 @@
 - Behoben: Rechtsklick auf Material (Erz, Barren, Kohle, Knochenstaub, Geisteressenz) ließ das Spiel abstürzen
 - Behoben: Shift + Klick auf einen Stapel in einer Tasche oder einem Fach ließ das Spiel abstürzen
 - Geändert: Die Navigationspunkte „Schmelze“ und „Schmiede“ sind weg, weil Schmelzofen und Schmiede im Lager ihre Aufgabe übernehmen. Material, das im Ofen liegt, steht den anderen Berufen nicht zur Verfügung. Alte Spielstände bekommen den Ofen beim Laden ins Lager
+- Neu: Ein dritter Boss, „Der Seelenhirte“ (erste Ausbaustufe), steht in der Boss-Auswahl. Er hat 300 Leben, wandert durch die Arena und greift mit Knochenspeeren an (ein Fächer aus 3 Speeren, ab 40 % Leben 5, je 12 Schaden) und mit Grabfeldern: Unter dir erscheint eine Bodenzone, die 1,2 s lang warnt und dann 4 s lang trifft (15 Schaden, einmal pro Zone). Ein Fehlschuss heilt ihn nicht. In diesem Kampf wirken Regeneration und Lebensraub nur zur Hälfte, nach einem Treffer seiner Angriffe 8 s lang nur zu einem Viertel. Mit mehr Leben durch Ausrüstung treffen seine Angriffe stärker. Beute gibt es noch keine; Opferseele, Seelenernte, Knochengefängnis, Schildträger und Seelenflut folgen
 
 ## 0.1.6 – 08.11.2026
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“

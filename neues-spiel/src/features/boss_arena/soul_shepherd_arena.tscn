@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bfjfkg0cmsj1i" path="res://src/features/boss_arena/boss_arena.tscn" id="1_arena"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/soul_shepherd_boss.tscn" id="2_boss"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd_encounter_config.tres" id="3_encounter"]
+
+[node name="BossArena" instance=ExtResource("1_arena")]
+boss_scene = ExtResource("2_boss")
+encounter_config = ExtResource("3_encounter")
