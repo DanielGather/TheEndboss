@@ -5,7 +5,7 @@ extends GutTest
 
 
 func test_the_version_is_the_one_of_the_project() -> void:
-	assert_eq(BuildInfoAdapter.get_version(), "0.1.6")
+	assert_eq(BuildInfoAdapter.get_version(), "0.1.7")
 
 
 func test_the_version_is_never_empty() -> void:
