@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="SoulShepherdGameplayConfig" format=3 uid="uid://8pof1vhls5bm"]
+
+[ext_resource type="Script" path="res://src/config/warlock_arcane_orb_config.gd" id="1_qeect"]
+[ext_resource type="Resource" path="res://src/config/fireball_sprite_config.tres" id="2_f7f66"]
+[ext_resource type="Script" path="res://src/config/grave_field_config.gd" id="3_ldsxs"]
+[ext_resource type="Script" path="res://src/config/boss_movement_config.gd" id="4_783tw"]
+[ext_resource type="Script" path="res://src/config/soul_shepherd_scaling_config.gd" id="5_2h0h2"]
+[ext_resource type="Script" path="res://src/config/soul_shepherd_gameplay_config.gd" id="6_bus5l"]
+
+[sub_resource type="Resource" id="Resource_1md1k"]
+script = ExtResource("1_qeect")
+max_phase = 1
+cooldown_s = 2.4
+count = 3
+spread_deg = 18.0
+damage = 12.0
+sprite = ExtResource("2_f7f66")
+use_fireball_sprite = false
+scale = 1.0
+body_stretch = Vector2(1.2142857, 0.35714287)
+glow_tint = Color(0.24705882, 0.8784314, 0.77254903, 1)
+color_core = Color(0.9254902, 0.9019608, 0.8235294, 1)
+color_mid = Color(0.56078434, 0.5411765, 0.47058824, 1)
+color_outer = Color(0.24705882, 0.8784314, 0.77254903, 1)
+
+[sub_resource type="Resource" id="Resource_6cs2a"]
+script = ExtResource("1_qeect")
+min_phase = 2
+max_phase = 2
+cooldown_s = 2.2
+count = 3
+spread_deg = 18.0
+damage = 12.0
+sprite = ExtResource("2_f7f66")
+use_fireball_sprite = false
+scale = 1.0
+body_stretch = Vector2(1.2142857, 0.35714287)
+glow_tint = Color(0.24705882, 0.8784314, 0.77254903, 1)
+color_core = Color(0.9254902, 0.9019608, 0.8235294, 1)
+color_mid = Color(0.56078434, 0.5411765, 0.47058824, 1)
+color_outer = Color(0.24705882, 0.8784314, 0.77254903, 1)
+
+[sub_resource type="Resource" id="Resource_txrwn"]
+script = ExtResource("1_qeect")
+min_phase = 3
+max_phase = 3
+count = 5
+spread_deg = 16.0
+damage = 12.0
+sprite = ExtResource("2_f7f66")
+use_fireball_sprite = false
+scale = 1.0
+body_stretch = Vector2(1.2142857, 0.35714287)
+glow_tint = Color(0.24705882, 0.8784314, 0.77254903, 1)
+color_core = Color(0.9254902, 0.9019608, 0.8235294, 1)
+color_mid = Color(0.56078434, 0.5411765, 0.47058824, 1)
+color_outer = Color(0.24705882, 0.8784314, 0.77254903, 1)
+
+[sub_resource type="Resource" id="Resource_cwbhy"]
+script = ExtResource("3_ldsxs")
+
+[sub_resource type="Resource" id="Resource_oyo2o"]
+script = ExtResource("4_783tw")
+speed = 140.0
+
+[sub_resource type="Resource" id="Resource_u50w6"]
+script = ExtResource("5_2h0h2")
+
+[resource]
+script = ExtResource("6_bus5l")
+movement = SubResource("Resource_oyo2o")
+scaling = SubResource("Resource_u50w6")
+bone_spear = Array[ExtResource("1_qeect")]([SubResource("Resource_1md1k"), SubResource("Resource_6cs2a"), SubResource("Resource_txrwn")])
+grave_field = SubResource("Resource_cwbhy")

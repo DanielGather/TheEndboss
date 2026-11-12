@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="SoulShepherdVisualConfig" format=3 uid="uid://cl8l73m3jb6yv"]
+
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_tn4dj"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack02.png" id="2_rqrl0"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Death.png" id="3_plat6"]
+[ext_resource type="Script" path="res://src/config/grave_field_look.gd" id="4_da740"]
+[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="5_lbvj3"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Hurt.png" id="6_ams1j"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="7_djsn2"]
+[ext_resource type="Script" path="res://src/config/soul_shepherd_visual_config.gd" id="8_n8lc3"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack03.png" id="9_lrwf5"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack01.png" id="10_h4yeu"]
+[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Walk.png" id="11_fu428"]
+
+[sub_resource type="Resource" id="Resource_k5dq5"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("2_rqrl0")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_swobt"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("2_rqrl0")
+frames = Array[int]([9, 10, 11])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_jm2cb"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("3_plat6")
+frames = Array[int]([1, 2, 3, 4])
+fps = 6.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_5qevo"]
+script = ExtResource("4_da740")
+
+[sub_resource type="Resource" id="Resource_4oqxk"]
+script = ExtResource("5_lbvj3")
+width = 120.0
+height = 18.0
+corner_radius = 6.0
+offset_y = 100.0
+shows_value = true
+value_font_size_px = 14
+
+[sub_resource type="Resource" id="Resource_va800"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("6_ams1j")
+frames = Array[int]([1, 2, 3, 4])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_2sdge"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("7_djsn2")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_3nxhc"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("9_lrwf5")
+frames = Array[int]([9, 10, 11])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_wqj2h"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("9_lrwf5")
+frames = Array[int]([3, 4, 5, 6, 7, 8])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_nbuqc"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("10_h4yeu")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_de66d"]
+script = ExtResource("1_tn4dj")
+sheet = ExtResource("11_fu428")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[resource]
+script = ExtResource("8_n8lc3")
+idle = SubResource("Resource_2sdge")
+walk = SubResource("Resource_de66d")
+throw = SubResource("Resource_nbuqc")
+cast = SubResource("Resource_k5dq5")
+channel = SubResource("Resource_swobt")
+teleport_out = SubResource("Resource_wqj2h")
+teleport_in = SubResource("Resource_3nxhc")
+hurt = SubResource("Resource_va800")
+death = SubResource("Resource_jm2cb")
+health_bar = SubResource("Resource_4oqxk")
+grave_field_look = SubResource("Resource_5qevo")

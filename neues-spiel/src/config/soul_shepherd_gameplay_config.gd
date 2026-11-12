@@ -1,0 +1,99 @@
+class_name SoulShepherdGameplayConfig
+extends Resource
+## Alle Spielwerte des Seelenhirten, des dritten Bosses (PRD Boss3_Seelenhirte, Abschnitt 11):
+## Leben, Phasen, Bewegung, Hitbox, Skalierung mit der Ausrüstung und je Mechanik eine eigene
+## Resource. Die Optik steht in der `SoulShepherdVisualConfig`. Werte, die das PRD nicht nennt
+## (Reichweite und Optik des Knochenspeers, Bewegung außer dem Tempo), sind die des Warlock.
+
+@export_group("Leben")
+## Leben des Bosses. Fest: Ausrüstung verkürzt den Kampf, statt den Boss zu stärken.
+@export var max_hp: float = 300.0
+
+@export_group("Phasen")
+## Lebensanteil, bei dem Phase 2 („Die Fessel“) beginnt (später mit Seelenernte I).
+@export var harvest_one_hp_ratio: float = 0.7
+## Lebensanteil, bei dem Phase 3 („Der Hunger“) beginnt (später mit Seelenernte II).
+@export var harvest_two_hp_ratio: float = 0.4
+
+@export_group("Bewegung")
+## Wie der Boss durch die Arena wandert (Tempo 140).
+@export var movement: BossMovementConfig
+
+@export_group("Hitbox")
+## Radius des Kollisionskreises (Feuerball und Kontakt). Die Sense zählt nicht dazu.
+@export var hitbox_radius: float = 55.0
+
+@export_group("Skalierung mit Ausrüstung")
+## Ziele, Schaden und Heilung je nach Ausrüstung der Figur.
+@export var scaling: SoulShepherdScalingConfig
+
+@export_group("Mechaniken")
+## Der Knochenspeer je Phase (Index 0 = Phase 1); jede Config gilt nur in ihrer Phase.
+@export var bone_spear: Array[WarlockArcaneOrbConfig] = []
+## Das Grabfeld unter der Figur.
+@export var grave_field: GraveFieldConfig
+
+
+## Die Schwellen der drei Phasen für `BossPhase`.
+func get_phase_thresholds() -> Array[HpThresholdPhase]:
+	var thresholds: Array[HpThresholdPhase] = [
+		HpThresholdPhase.create(BossPhase.Phase.ONE, 1.0),
+		HpThresholdPhase.create(BossPhase.Phase.TWO, harvest_one_hp_ratio),
+		HpThresholdPhase.create(BossPhase.Phase.THREE, harvest_two_hp_ratio),
+	]
+	return thresholds
+
+
+## Prüft sich selbst und seine Teile (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if not is_finite(max_hp) or max_hp <= 0.0:
+		problems.append("max_hp muss endlich und größer als 0 sein (ist %s)." % max_hp)
+	if not is_finite(hitbox_radius) or hitbox_radius <= 0.0:
+		problems.append(
+			"hitbox_radius muss endlich und größer als 0 sein (ist %s)." % hitbox_radius
+		)
+	if not (0.0 < harvest_two_hp_ratio and harvest_two_hp_ratio < harvest_one_hp_ratio):
+		problems.append(
+			(
+				"harvest_two_hp_ratio muss größer als 0 und kleiner als harvest_one_hp_ratio sein"
+				+ " (ist %s, %s)." % [harvest_two_hp_ratio, harvest_one_hp_ratio]
+			)
+		)
+	if not (harvest_one_hp_ratio < 1.0):
+		problems.append(
+			"harvest_one_hp_ratio muss kleiner als 1 sein (ist %s)." % harvest_one_hp_ratio
+		)
+	problems.append_array(_find_part_problems())
+	problems.append_array(_find_spear_problems())
+	return problems
+
+
+func _find_part_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var parts: Dictionary[String, Resource] = {
+		"movement": movement, "scaling": scaling, "grave_field": grave_field
+	}
+	for part_name in parts:
+		var part := parts[part_name]
+		if part == null:
+			problems.append("%s fehlt." % part_name)
+			continue
+		var part_problems: Array[String] = part.call(&"validate")
+		for problem in part_problems:
+			problems.append("%s: %s" % [part_name, problem])
+	return problems
+
+
+func _find_spear_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if bone_spear.size() != 3:
+		problems.append("bone_spear braucht drei Configs (ist %d)." % bone_spear.size())
+	for index in bone_spear.size():
+		var spear := bone_spear[index]
+		if spear == null:
+			problems.append("bone_spear[%d] fehlt." % index)
+			continue
+		for problem in spear.validate():
+			problems.append("bone_spear[%d]: %s" % [index, problem])
+	return problems

@@ -1,0 +1,160 @@
+extends GutTest
+
+# Neu, ohne Vorbild in TheIdle (PRD Boss3_Seelenhirte, Abschnitt 11): die Spielwerte des
+# Seelenhirten. Jede `.tres` lädt und ist gültig, die Werte sind die des PRD, kaputte Werte meldet
+# `validate()`. Werte, die das PRD nicht nennt (Reichweite und Optik des Knochenspeers, Bewegung
+# außer dem Tempo), sind die des Warlock.
+
+
+func _config() -> SoulShepherdGameplayConfig:
+	return SoulShepherdFixture.gameplay_config()
+
+
+func _assert_rejected(config: SoulShepherdGameplayConfig, expected_text: String) -> void:
+	assert_string_contains(" ".join(config.validate()), expected_text)
+
+
+func test_every_gameplay_config_is_valid() -> void:
+	var configs := ResourceScan.load_all_of_class("res://src/config", SoulShepherdGameplayConfig)
+
+	assert_gt(configs.size(), 0)
+	for config: SoulShepherdGameplayConfig in configs:
+		assert_eq(config.validate(), [] as Array[String], config.resource_path)
+
+
+func test_life_phases_hitbox_and_movement_are_those_of_the_prd() -> void:
+	var config := _config()
+
+	assert_eq(config.max_hp, 300.0)
+	assert_eq(config.harvest_one_hp_ratio, 0.7)
+	assert_eq(config.harvest_two_hp_ratio, 0.4)
+	assert_eq(config.hitbox_radius, 55.0)
+	assert_eq(config.movement.speed, 140.0)
+
+
+func test_the_scaling_is_that_of_the_prd() -> void:
+	var scaling := _config().scaling
+
+	assert_true(scaling.enabled)
+	assert_eq(scaling.target_hp_scaling_share, 0.7)
+	assert_eq(scaling.damage_scaling_share, 0.7)
+	assert_eq(scaling.healing_multiplier, 0.5)
+	assert_eq(scaling.soulburn_healing_multiplier, 0.5)
+	assert_eq(scaling.soulburn_s, 8.0)
+
+
+func test_the_grave_field_is_that_of_the_prd() -> void:
+	var grave_field := _config().grave_field
+
+	assert_true(grave_field.enabled)
+	assert_eq(grave_field.radius, 110.0)
+	assert_eq(grave_field.warning_s, 1.2)
+	assert_eq(grave_field.active_s, 4.0)
+	assert_eq(grave_field.damage, 15.0)
+	assert_eq(grave_field.cooldown_s_by_phase, [7.0, 6.0, 5.0] as Array[float])
+	assert_eq(grave_field.max_zones, 5)
+
+
+func test_the_bone_spear_has_one_config_per_phase() -> void:
+	# Phase 1: 3 Speere, 18°, alle 2,4 s; Phase 2: alle 2,2 s; Phase 3: 5 Speere, 16°, alle 2,0 s.
+	var spears := _config().bone_spear
+	var expected_counts: Array[int] = [3, 3, 5]
+	var expected_spreads: Array[float] = [18.0, 18.0, 16.0]
+	var expected_cooldowns: Array[float] = [2.4, 2.2, 2.0]
+
+	assert_eq(spears.size(), 3)
+	for index in 3:
+		var spear := spears[index]
+		assert_eq(spear.min_phase, index + 1)
+		assert_eq(spear.max_phase, index + 1)
+		assert_eq(spear.count, expected_counts[index])
+		assert_eq(spear.spread_deg, expected_spreads[index])
+		assert_almost_eq(spear.cooldown_s, expected_cooldowns[index], 0.0001)
+		assert_eq(spear.damage, 12.0)
+		assert_eq(spear.speed_px_per_sec, 380.0)
+		assert_eq(spear.hitbox_radius_px, 14.0)
+		assert_false(spear.use_fireball_sprite)
+
+
+func test_the_phase_thresholds_follow_the_harvest_ratios() -> void:
+	var thresholds := _config().get_phase_thresholds()
+
+	assert_eq(thresholds.size(), 3)
+	assert_eq(BossPhase.get_phase_by_hp_percent(0.71, thresholds), BossPhase.Phase.ONE)
+	assert_eq(BossPhase.get_phase_by_hp_percent(0.7, thresholds), BossPhase.Phase.TWO)
+	assert_eq(BossPhase.get_phase_by_hp_percent(0.4, thresholds), BossPhase.Phase.THREE)
+
+
+func test_a_scaling_share_outside_zero_to_one_is_rejected() -> void:
+	var too_big := _config()
+	too_big.scaling.target_hp_scaling_share = 1.1
+	var negative := _config()
+	negative.scaling.damage_scaling_share = -0.1
+
+	_assert_rejected(too_big, "target_hp_scaling_share")
+	_assert_rejected(negative, "damage_scaling_share")
+
+
+func test_a_healing_multiplier_outside_zero_to_one_is_rejected() -> void:
+	var too_big := _config()
+	too_big.scaling.healing_multiplier = 1.5
+	var negative := _config()
+	negative.scaling.soulburn_healing_multiplier = -0.5
+
+	_assert_rejected(too_big, "healing_multiplier")
+	_assert_rejected(negative, "soulburn_healing_multiplier")
+
+
+func test_a_negative_soulburn_duration_is_rejected() -> void:
+	var config := _config()
+	config.scaling.soulburn_s = -1.0
+
+	_assert_rejected(config, "soulburn_s")
+
+
+func test_the_harvest_ratios_must_fall() -> void:
+	var config := _config()
+	config.harvest_two_hp_ratio = 0.8
+
+	_assert_rejected(config, "harvest_two_hp_ratio")
+
+
+func test_life_and_hitbox_must_be_positive() -> void:
+	var config := _config()
+	config.max_hp = 0.0
+	config.hitbox_radius = 0.0
+
+	_assert_rejected(config, "max_hp")
+	_assert_rejected(config, "hitbox_radius")
+
+
+func test_the_bone_spear_needs_three_valid_configs() -> void:
+	var too_few := _config()
+	too_few.bone_spear = [too_few.bone_spear[0]] as Array[WarlockArcaneOrbConfig]
+	var broken := _config()
+	broken.bone_spear[1].count = 0
+
+	_assert_rejected(too_few, "bone_spear")
+	_assert_rejected(broken, "bone_spear[1]: count")
+
+
+func test_a_grave_field_with_bad_values_is_rejected() -> void:
+	var config := _config()
+	config.grave_field.radius = 0.0
+	config.grave_field.cooldown_s_by_phase = [7.0, 6.0] as Array[float]
+	config.grave_field.max_zones = 0
+
+	_assert_rejected(config, "grave_field: radius")
+	_assert_rejected(config, "grave_field: cooldown_s_by_phase")
+	_assert_rejected(config, "grave_field: max_zones")
+
+
+func test_missing_parts_are_reported() -> void:
+	var config := _config()
+	config.movement = null
+	config.scaling = null
+	config.grave_field = null
+
+	_assert_rejected(config, "movement fehlt")
+	_assert_rejected(config, "scaling fehlt")
+	_assert_rejected(config, "grave_field fehlt")

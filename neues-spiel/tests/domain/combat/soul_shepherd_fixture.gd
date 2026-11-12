@@ -1,0 +1,77 @@
+class_name SoulShepherdFixture
+extends RefCounted
+## Gemeinsame Hilfen der Tests zum Seelenhirten (PRD Boss3_Seelenhirte): Kopien der echten Configs
+## (nie die geladene Resource, Godot cached sie), ein Boss, der praktisch stillsteht, eine Figur und
+## Profile mit und ohne Ausrüstung.
+##
+## Der Boss steht bei (900, 506), Hitbox-Radius 55. Mündung des Knochenspeers (+30, +8) mal
+## Skalierung 5 = (150, 40) vom Anker, beim Blick nach rechts.
+
+const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
+const START: Vector2 = Vector2(900.0, 506.0)
+const GAMEPLAY_PATH: String = "res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres"
+const VISUAL_PATH: String = "res://src/config/soul_shepherd/soul_shepherd_visual_config.tres"
+
+
+## Eine Kopie der echten Spielwerte; jede Sub-Resource ist eine eigene Kopie.
+static func gameplay_config() -> SoulShepherdGameplayConfig:
+	var original := load(GAMEPLAY_PATH) as SoulShepherdGameplayConfig
+	var copy := original.duplicate() as SoulShepherdGameplayConfig
+	copy.movement = original.movement.duplicate() as BossMovementConfig
+	copy.scaling = original.scaling.duplicate() as SoulShepherdScalingConfig
+	copy.grave_field = original.grave_field.duplicate() as GraveFieldConfig
+	var spears: Array[WarlockArcaneOrbConfig] = []
+	for spear in original.bone_spear:
+		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
+	copy.bone_spear = spears
+	return copy
+
+
+## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001).
+static func still_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := gameplay_config()
+	config.movement.speed = 0.0001
+	return config
+
+
+## Steht still und wirft keine Speere: Nur das Grabfeld greift an.
+static func quiet_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := still_gameplay_config()
+	for spear in config.bone_spear:
+		spear.enabled = false
+	return config
+
+
+static func visual_config() -> SoulShepherdVisualConfig:
+	return (load(VISUAL_PATH) as SoulShepherdVisualConfig).duplicate() as SoulShepherdVisualConfig
+
+
+## Ohne Ausrüstung: beide Verhältnisse 1.
+static func naked_profile() -> PlayerCombatProfile:
+	return PlayerCombatProfile.create(2.1, 100.0, 2.1, 100.0)
+
+
+## Mit Ausrüstung: Schaden × 2, Leben × 2,38.
+static func strong_profile() -> PlayerCombatProfile:
+	return PlayerCombatProfile.create(4.2, 238.0, 2.1, 100.0)
+
+
+static func build(
+	gameplay: SoulShepherdGameplayConfig = null, profile: PlayerCombatProfile = null
+) -> SoulShepherdState:
+	return SoulShepherdState.create(
+		gameplay if gameplay != null else still_gameplay_config(),
+		visual_config(),
+		START,
+		profile if profile != null else naked_profile()
+	)
+
+
+static func player_at(point: Vector2, radius: float = 18.0) -> CircleHitbox:
+	return CircleHitbox.create(point, radius)
+
+
+static func seeded(seed_value: int = 1) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
