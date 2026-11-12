@@ -70,3 +70,28 @@ Der Bogen entsteht mit einem Hilfsskript (Python mit PIL, nicht im Repository), 
 | `enemies/ghostfire_mage/Ghostfire_Beam.png` | 300×100 | 3 | Strahl: Bild 1 Vorwarnung, 2 aktiv, 3 Verblassen |
 | `exp_orb/glowing-green-experience-orb-icon-8e5f.png` | 32×32 | 1 | EXP-Orb (Standard der `DungeonConfig`) |
 | `exp_orb/mystic-fruit_32px.png` | 36×36 | 1 | Alternative für den EXP-Orb (Frucht) |
+## Seelenhirte und Schildträger (Boss 3, `assets/boss/soul_shepherd/` und `assets/enemies/shield_bearer/`)
+
+Kopiert am 12.11.2026 aus dem Pack „Tiny RPG Character Asset Pack 02" (Variante **ohne Schatten**), demselben Pack wie Warlock und Ghostfire. Dieselbe Form wie oben: eine Zeile, Bilder 100×100 px, die Figur schaut nach rechts. Alle zwölf Dateien wurden nach dem Kopieren geprüft (Höhe 100, Breite ein ganzes Vielfaches von 100, Bildzahl wie unten). Verwendung und Clips: `docs/PRD_Boss3_Seelenhirte.md`, Abschnitt 8.
+
+**Nachgemessen (Idle, Bild 1), maßgeblich für Anker und Hitbox:**
+
+- **Seelenhirte** (`Demoness_A`, Kapuzenfigur mit Sense): dichte Spalten x 42–59, dichte Zeilen y 33–56 → Anker **(50, 45)**, Hitbox Radius 11, Skalierung 5. Die Inhaltsbox des Bildes (38, 32, 72, 58) enthält die Sense und taugt nicht als Anker; die Sense zählt auch nicht zur Hitbox. Die roten Hiebbögen in Attack01 und Attack03 sind Zier an der Figur, kein Fähigkeitseffekt.
+- **Schildträger** (`Black Knight_B`, Ritter mit Turmschild): dichte Spalten x 41–58, dichte Zeilen y 37–56 → Anker **(50, 47)**, Hitbox Radius 7,5, Skalierung 4. Das weiße Aufblitzen des Schilds in `Block` Bild 2 liegt bei x 44–53 (Mitte 48,5), der Schild sitzt also praktisch in der Figurenmitte: Die Spiegelung ist unkritisch, die Figur wird einfach zum Spieler gedreht.
+
+| Datei | Bild (px) | Bilder | Clip |
+|---|---|---|---|
+| `boss/soul_shepherd/Demoness_A_Idle.png` | 600×100 | 6 | `idle`: Bilder 1–6, 6 fps, Schleife |
+| `boss/soul_shepherd/Demoness_A_Walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife |
+| `boss/soul_shepherd/Demoness_A_Attack01.png` | 900×100 | 9 | `throw`: Bilder 1–9, 14 fps, einmal, `release_frame` 6 (Knochenspeer) |
+| `boss/soul_shepherd/Demoness_A_Attack02.png` | 1500×100 | 15 | `cast`: Bilder 1–15, 12 fps, einmal, `release_frame` 12; `channel`: Bilder 9–11, 6 fps, Schleife |
+| `boss/soul_shepherd/Demoness_A_Attack03.png` | 1600×100 | 16 | `teleport_out`: Bilder 3–8; `teleport_in`: Bilder 9–11, je 14 fps, einmal |
+| `boss/soul_shepherd/Demoness_A_Hurt.png` | 400×100 | 4 | `hurt`: Bilder 1–4, 14 fps, Mindestabstand 600 ms |
+| `boss/soul_shepherd/Demoness_A_Death.png` | 400×100 | 4 | `death`: Bilder 1–4, 6 fps, einmal, bleibt auf Bild 4 |
+| `enemies/shield_bearer/Black Knight_B_Idle.png` | 600×100 | 6 | `idle`: Bilder 1–6, 6 fps, Schleife |
+| `enemies/shield_bearer/Black Knight_B_Walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife |
+| `enemies/shield_bearer/Black Knight_B_Block.png` | 400×100 | 4 | `block`: Bilder 1–4, 16 fps, einmal (Bild 2 Schild blitzt weiß) |
+| `enemies/shield_bearer/Black Knight_B_Hurt.png` | 400×100 | 4 | optional, `block` übernimmt die Trefferrückmeldung |
+| `enemies/shield_bearer/Black Knight_B_Death.png` | 400×100 | 4 | `death`: Bilder 1–4, 8 fps, einmal, danach ausblenden |
+
+Die Opferseele desselben Bosses nutzt die vorhandenen Ghostfire-Sheets aus `assets/enemies/ghostfire_mage/`, türkis getönt über `modulate`.
