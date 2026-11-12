@@ -65,7 +65,7 @@ func get_orb_id() -> int:
 func _setup_glow() -> void:
 	_glow.texture = _art.glow_texture
 	_glow.material = _art.additive_material
-	_glow.modulate = Color(1.0, 1.0, 1.0, _config.glow_alpha)
+	_glow.modulate = Color(_config.glow_tint, _config.glow_alpha)
 	_glow.scale = Vector2.ONE * _get_glow_scale()
 
 
@@ -84,7 +84,7 @@ func _setup_body() -> void:
 	_disc.visible = not _config.use_fireball_sprite
 	_disc.texture = _art.glow_texture
 	_disc.scale = (
-		Vector2.ONE
+		_config.body_stretch
 		* _config.scale
 		* _config.hitbox_radius_px
 		* 2.0

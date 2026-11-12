@@ -43,6 +43,12 @@ extends Resource
 @export var use_fireball_sprite: bool = true
 ## Vergrößerung der Kugel (Bild oder Kreis).
 @export var scale: float = 2.0
+## Streckung des Kreises (ohne Feuerball-Bild): x entlang der Flugrichtung, y quer dazu. 1 × 1 =
+## rund; der Knochenspeer ist ein langer, schmaler Splitter.
+@export var body_stretch: Vector2 = Vector2.ONE
+## Farbe des Glühens hinter der Kugel (Weiß = die Farben des Verlaufs unverändert). Die Deckkraft
+## kommt aus `glow_alpha`.
+@export var glow_tint: Color = Color.WHITE
 ## Farbe im Kern der Kugel.
 @export var color_core: Color = Color("bfe3ff")
 ## Farbe zwischen Kern und Rand.
@@ -170,6 +176,13 @@ func _find_optics_problems() -> Array[String]:
 		var value := non_negative_values[value_name]
 		if not is_finite(value) or value < 0.0:
 			problems.append("%s muss endlich und mindestens 0 sein (ist %s)." % [value_name, value])
+	if not body_stretch.is_finite() or body_stretch.x <= 0.0 or body_stretch.y <= 0.0:
+		problems.append(
+			(
+				"body_stretch muss endlich und in beiden Richtungen größer als 0 sein (ist %s)."
+				% body_stretch
+			)
+		)
 	if trail_amount < 0 or impact_particle_amount < 0:
 		problems.append("trail_amount und impact_particle_amount müssen mindestens 0 sein.")
 	return problems
