@@ -152,6 +152,35 @@ func test_the_soul_looks_use_the_ghostfire_and_the_colours_of_the_prd() -> void:
 	assert_gt(status.badge_ring_width, 0.0)
 
 
+func test_the_harvest_and_anchor_looks_use_the_values_of_the_prd() -> void:
+	var config := _config()
+	var harvest := config.harvest_look
+	var anchor := config.anchor_look
+
+	assert_eq(harvest.validate(), [] as Array[String])
+	assert_eq(anchor.validate(), [] as Array[String])
+	assert_eq(harvest.immune_text, "Immun")
+	assert_eq(harvest.immune_ring_radius, 80.0)
+	assert_eq(harvest.immune_color, Color("cfe8ff"))
+	assert_eq(harvest.cast_danger_from, 0.75)
+	assert_almost_eq(harvest.tint_color.a, 0.45, 0.001)
+	assert_eq(harvest.last_seconds, 3.0)
+	assert_eq(harvest.last_seconds_shake_px, 2.0)
+	assert_eq(harvest.complete_flash_ms, 150.0)
+	assert_eq(harvest.interrupt_fade_ms, 400.0)
+	assert_eq(harvest.exhausted_brightness, 0.55)
+	assert_eq(harvest.exhausted_fps, 3.0)
+	assert_eq(harvest.exhausted_text, "Erschöpft")
+	assert_eq(anchor.crystal_size, Vector2(44.0, 84.0))
+	assert_eq(anchor.hover_px, 4.0)
+	assert_eq(anchor.hover_s, 1.2)
+	assert_eq(anchor.hit_flash_ms, 80.0)
+	assert_eq(anchor.warning_s, 1.0)
+	assert_eq(anchor.appear_ms, 300.0)
+	assert_eq(anchor.band_fade_ms, 200.0)
+	assert_eq(anchor.destroy_shake_px, 2.0)
+
+
 func test_bad_soul_look_values_are_rejected() -> void:
 	var config := _config()
 	config.soul_look = config.soul_look.duplicate() as SoulLook

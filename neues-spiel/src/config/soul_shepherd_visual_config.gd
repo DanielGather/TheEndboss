@@ -82,6 +82,10 @@ const CLIP_DEATH: StringName = &"death"
 @export var portal_look: SoulPortalLook
 ## Optik von Seelenhunger und Seelenbrand.
 @export var status_look: StatusLook
+## Optik der Seelenernte (Teleport, Immun, Zauberleiste, Arena, Erschöpft).
+@export var harvest_look: HarvestLook
+## Optik der Seelenanker und ihrer Bänder.
+@export var anchor_look: AnchorLook
 
 @export_group("Debug")
 ## Farbe des Hitbox-Kreises im Debug-Overlay.
@@ -202,6 +206,8 @@ func _find_part_problems() -> Array[String]:
 		"soul_look": soul_look,
 		"portal_look": portal_look,
 		"status_look": status_look,
+		"harvest_look": harvest_look,
+		"anchor_look": anchor_look,
 	}
 	for look_name in looks:
 		var look := looks[look_name]

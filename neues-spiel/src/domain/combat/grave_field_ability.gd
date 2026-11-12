@@ -9,6 +9,16 @@ extends RefCounted
 ## Reihenfolge eines Schritts: Die Zonen altern (Warnung wird aktiv, Abgelaufenes fällt weg), dann
 ## treffen sie, zuletzt erscheint eine neue (sie trifft frühestens nach ihrer Warnung).
 
+## Nach welchem Takt neue Zonen kommen.
+enum Pace {
+	## Der Takt der Phase.
+	PHASE,
+	## Der Takt der Seelenernte (`cooldown_s_in_harvest`).
+	HARVEST,
+	## Keine neuen Zonen (der Boss ist erschöpft); die Uhr steht.
+	PAUSED,
+}
+
 var _config: GraveFieldConfig
 var _damage: float
 var _zones: Array[HazardZone] = []
@@ -44,15 +54,25 @@ func get_warning_progress(zone: HazardZone) -> float:
 	return clampf(1.0 - zone.remaining_ms / (_config.warning_s * 1000.0), 0.0, 1.0)
 
 
+## Die nächste Zone kommt spätestens nach `wait_ms` (die Seelenernte beginnt: Ein langer Takt der
+## Phase soll ihren eigenen nicht überdecken).
+func shorten_wait_to(wait_ms: float) -> void:
+	_ms_until_next_zone = minf(_ms_until_next_zone, wait_ms)
+
+
 ## Ein Schritt mit der Figur und der Phase des Bosses. `cooldown_multiplier` verkürzt den Abstand
-## zur nächsten Zone, wenn eine erscheint (Seelenhunger; 1 = unverändert). Gibt den Schaden an der
-## Figur zurück.
+## zur nächsten Zone, wenn eine erscheint (Seelenhunger; 1 = unverändert); `pace` wählt den Takt.
+## Bestehende Zonen altern und treffen immer. Gibt den Schaden an der Figur zurück.
 func advance(
-	delta_ms: float, player: CircleHitbox, phase: BossPhase.Phase, cooldown_multiplier: float = 1.0
+	delta_ms: float,
+	player: CircleHitbox,
+	phase: BossPhase.Phase,
+	cooldown_multiplier: float = 1.0,
+	pace: Pace = Pace.PHASE
 ) -> float:
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 	var damage := _hit(player)
-	if not _config.enabled:
+	if not _config.enabled or pace == Pace.PAUSED:
 		return damage
 	_ms_until_next_zone = maxf(0.0, _ms_until_next_zone - delta_ms)
 	if _ms_until_next_zone <= 0.0 and _zones.size() < _config.max_zones:
@@ -66,7 +86,10 @@ func advance(
 			)
 		)
 		_next_zone_id += 1
-		_ms_until_next_zone = _config.get_cooldown_ms(phase) * cooldown_multiplier
+		var cooldown_ms := _config.get_cooldown_ms(phase)
+		if pace == Pace.HARVEST:
+			cooldown_ms = _config.cooldown_s_in_harvest * 1000.0
+		_ms_until_next_zone = cooldown_ms * cooldown_multiplier
 	return damage
 
 

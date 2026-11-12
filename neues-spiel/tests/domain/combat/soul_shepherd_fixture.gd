@@ -22,6 +22,10 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	copy.grave_field = original.grave_field.duplicate() as GraveFieldConfig
 	copy.sacrifice_soul = original.sacrifice_soul.duplicate() as SacrificeSoulConfig
 	copy.soul_hunger = original.soul_hunger.duplicate() as SoulHungerConfig
+	copy.soul_harvest = original.soul_harvest.duplicate() as SoulHarvestConfig
+	copy.soul_harvest.anchor_bolt = (
+		original.soul_harvest.anchor_bolt.duplicate() as WarlockArcaneOrbConfig
+	)
 	var spears: Array[WarlockArcaneOrbConfig] = []
 	for spear in original.bone_spear:
 		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
@@ -29,10 +33,20 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	return copy
 
 
-## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001).
+## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001) und hat keine
+## Seelenernte: Die Phasen wechseln dann direkt bei 70 % und 40 %.
 static func still_gameplay_config() -> SoulShepherdGameplayConfig:
 	var config := gameplay_config()
 	config.movement.speed = 0.0001
+	config.soul_harvest.enabled = false
+	return config
+
+
+## Steht still, nur die Seelenernte: keine Speere, keine Seelen, kein Grabfeld.
+static func harvest_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.soul_harvest.enabled = true
 	return config
 
 

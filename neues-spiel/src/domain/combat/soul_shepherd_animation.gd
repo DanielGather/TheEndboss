@@ -17,12 +17,24 @@ enum State {
 	THROW,
 	## Treffer-Reaktion.
 	HURT,
+	## Seelenernte: duckt sich weg (Teleport).
+	TELEPORT_OUT,
+	## Seelenernte: taucht mit großem Hieb auf.
+	TELEPORT_IN,
+	## Seelenernte und Berserker: Sense über dem Kopf gehalten.
+	CHANNEL,
+	## Erschöpft: Stehen, langsam und abgedunkelt (das macht die Szene).
+	EXHAUSTED,
 }
 
 var state: State = State.IDLE
 ## Schaut der Boss nach rechts? Das Bild ist für rechts gezeichnet, links wird gespiegelt.
 var facing_right: bool = true
 
+## Die Pose der Seelenernte (ohne Ernte `IDLE` und `_has_harvest_pose` falsch). Sie hat Vorrang vor
+## allem; Wurf und Treffer zeigen sich währenddessen nicht.
+var _harvest_pose: State = State.IDLE
+var _has_harvest_pose: bool = false
 var _state_elapsed_ms: float = 0.0
 var _hurt_cooldown_remaining_ms: float = 0.0
 var _restart_pending: bool = false
@@ -40,6 +52,14 @@ static func get_clip_name(animation_state: State) -> StringName:
 			clip_name = SoulShepherdVisualConfig.CLIP_THROW
 		State.HURT:
 			clip_name = SoulShepherdVisualConfig.CLIP_HURT
+		State.TELEPORT_OUT:
+			clip_name = SoulShepherdVisualConfig.CLIP_TELEPORT_OUT
+		State.TELEPORT_IN:
+			clip_name = SoulShepherdVisualConfig.CLIP_TELEPORT_IN
+		State.CHANNEL:
+			clip_name = SoulShepherdVisualConfig.CLIP_CHANNEL
+		State.EXHAUSTED:
+			clip_name = SoulShepherdVisualConfig.CLIP_IDLE
 		_:
 			assert(false, "Unbekannter Zustand: %d" % animation_state)
 	return clip_name
@@ -50,8 +70,31 @@ static func is_moving(velocity: Vector2, stationary_speed_threshold: float) -> b
 	return velocity.length() > stationary_speed_threshold
 
 
+## Die Seelenernte zeigt diese Pose (`TELEPORT_OUT`, `TELEPORT_IN`, `CHANNEL`, `EXHAUSTED`); ein
+## Wechsel beginnt den Clip von vorn.
+func set_harvest_pose(pose: State) -> void:
+	if _has_harvest_pose and _harvest_pose == pose:
+		return
+	_has_harvest_pose = true
+	_harvest_pose = pose
+	state = pose
+	_state_elapsed_ms = 0.0
+	_restart_pending = true
+
+
+## Die Seelenernte ist vorbei: wieder Laufen, Stehen, Wurf und Treffer.
+func clear_harvest_pose() -> void:
+	if not _has_harvest_pose:
+		return
+	_has_harvest_pose = false
+	state = State.IDLE
+	_restart_pending = true
+
+
 ## Der Wurf beginnt (auch mitten in einem Wurf von vorn).
 func trigger_throw() -> void:
+	if _has_harvest_pose:
+		return
 	state = State.THROW
 	_state_elapsed_ms = 0.0
 	_restart_pending = true
@@ -60,7 +103,7 @@ func trigger_throw() -> void:
 ## Ein Treffer am Boss: die Treffer-Reaktion, außer er wirft gerade oder die letzte ist jünger als
 ## `cooldown_ms`.
 func trigger_hurt(cooldown_ms: float) -> void:
-	if state == State.THROW or _hurt_cooldown_remaining_ms > 0.0:
+	if _has_harvest_pose or state == State.THROW or _hurt_cooldown_remaining_ms > 0.0:
 		return
 	state = State.HURT
 	_state_elapsed_ms = 0.0
@@ -75,6 +118,8 @@ func advance(
 ) -> void:
 	_state_elapsed_ms += delta_ms
 	_hurt_cooldown_remaining_ms = maxf(0.0, _hurt_cooldown_remaining_ms - delta_ms)
+	if _has_harvest_pose:
+		return
 	if state == State.THROW and _state_elapsed_ms < throw_duration_ms:
 		return
 	if state == State.HURT and _state_elapsed_ms < hurt_duration_ms:

@@ -104,6 +104,46 @@ func test_the_soul_hunger_is_that_of_the_prd() -> void:
 	assert_almost_eq(hunger.get_spear_speed_multiplier(5), 1.4, 0.0001, "additiv: + 8 % je Stapel")
 
 
+func test_the_soul_harvest_is_that_of_the_prd() -> void:
+	var config := _config()
+	var harvest := config.soul_harvest
+
+	assert_true(harvest.enabled)
+	assert_eq(harvest.anchor_count, [3, 4] as Array[int])
+	assert_eq(harvest.cast_s, [24.0, 30.0] as Array[float])
+	assert_eq(harvest.anchor_ring_radius, 420.0)
+	assert_eq(harvest.anchor_hp, 8.0)
+	assert_eq(harvest.anchor_hitbox_radius, 34.0)
+	assert_eq(harvest.anchor_regen_delay_s, 3.0)
+	assert_eq(harvest.exhausted_s, 6.0)
+	assert_eq(harvest.exhausted_damage_taken_multiplier, 1.5)
+	assert_eq(harvest.teleport_out_s, 0.4)
+	assert_eq(harvest.teleport_marker_s, 0.6)
+	assert_eq(harvest.teleport_in_s, 0.3)
+	assert_eq(harvest.anchor_bolt.damage, 10.0)
+	assert_eq(harvest.anchor_bolt.speed_px_per_sec, 320.0)
+	assert_eq(harvest.anchor_bolt.cooldown_s, 3.5)
+	assert_eq(harvest.anchor_bolt.count, 1)
+	assert_eq(config.grave_field.cooldown_s_in_harvest, 4.0)
+
+
+func test_bad_harvest_values_are_rejected() -> void:
+	var config := _config()
+	config.soul_harvest.anchor_count = [3] as Array[int]
+	config.soul_harvest.cast_s = [24.0, 0.0] as Array[float]
+	config.soul_harvest.anchor_hp = 0.0
+	config.soul_harvest.exhausted_damage_taken_multiplier = 0.5
+	config.soul_harvest.anchor_bolt = null
+	config.grave_field.cooldown_s_in_harvest = 0.0
+
+	_assert_rejected(config, "soul_harvest: anchor_count")
+	_assert_rejected(config, "soul_harvest: cast_s")
+	_assert_rejected(config, "soul_harvest: anchor_hp")
+	_assert_rejected(config, "soul_harvest: exhausted_damage_taken_multiplier")
+	_assert_rejected(config, "soul_harvest: anchor_bolt fehlt")
+	_assert_rejected(config, "grave_field: cooldown_s_in_harvest")
+
+
 func test_bad_soul_and_hunger_values_are_rejected() -> void:
 	var config := _config()
 	config.sacrifice_soul.hp = 0.0

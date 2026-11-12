@@ -13,19 +13,31 @@ var _config: SacrificeSoulConfig
 var _soul_hp: float
 var _souls: Array[SacrificeSoul] = []
 var _ms_until_next_soul: float
-var _next_soul_id: int = 1
+var _ids: TargetIds
 var _arrivals: Array[Vector2] = []
 var _deaths: Array[Vector2] = []
 
 
 ## Die Opferseele mit dem Leben einer Seele (Grundwert, schon mit der Ausrüstung skaliert). Das
-## erste Portal geht nach `first_spawn_s` auf.
-static func create(config: SacrificeSoulConfig, soul_hp: float) -> SacrificeSoulAbility:
+## erste Portal geht nach `first_spawn_s` auf. Die Nummern der Seelen kommen aus `ids` (der Zähler
+## aller Ziele des Bosses; ohne Angabe ein eigener).
+static func create(
+	config: SacrificeSoulConfig, soul_hp: float, ids: TargetIds = null
+) -> SacrificeSoulAbility:
 	var ability := SacrificeSoulAbility.new()
 	ability._config = config
 	ability._soul_hp = soul_hp
+	ability._ids = ids if ids != null else TargetIds.new()
 	ability._ms_until_next_soul = config.first_spawn_s * 1000.0
 	return ability
+
+
+## Alle Portale und Seelen lösen sich wirkungslos auf (die Seelenernte beginnt): keine Ankunft,
+## keine Heilung; die Szene zeigt ihr Verschwinden wie einen Tod.
+func dissolve_all() -> void:
+	for soul in _souls:
+		_deaths.append(soul.position)
+	_souls = []
 
 
 ## Portale und Seelen, die es gerade gibt (eine Kopie).
@@ -91,9 +103,8 @@ func advance(
 	if _ms_until_next_soul <= 0.0 and _souls.is_empty():
 		var spawn_point := _pick_spawn_point(boss_position, arena_size, rng)
 		_souls.append(
-			SacrificeSoul.create(_next_soul_id, spawn_point, _soul_hp, _config.portal_s * 1000.0)
+			SacrificeSoul.create(_ids.take(), spawn_point, _soul_hp, _config.portal_s * 1000.0)
 		)
-		_next_soul_id += 1
 		_ms_until_next_soul = _config.get_cooldown_ms(phase)
 	return arrived
 

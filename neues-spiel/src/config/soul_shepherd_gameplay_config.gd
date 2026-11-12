@@ -39,6 +39,8 @@ extends Resource
 @export var sacrifice_soul: SacrificeSoulConfig
 ## Der Seelenhunger, den angekommene Seelen geben.
 @export var soul_hunger: SoulHungerConfig
+## Die Seelenernte bei 70 % und 40 % Leben.
+@export var soul_harvest: SoulHarvestConfig
 
 
 ## Die Schwellen der drei Phasen für `BossPhase`.
@@ -84,6 +86,7 @@ func _find_part_problems() -> Array[String]:
 		"grave_field": grave_field,
 		"sacrifice_soul": sacrifice_soul,
 		"soul_hunger": soul_hunger,
+		"soul_harvest": soul_harvest,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name SoulShepherdState
 extends RefCounted
 ## Der Seelenhirte als Entscheidung (PRD Boss3_Seelenhirte, Abschnitte 2 bis 4 und 7): Leben,
@@ -13,6 +14,21 @@ extends RefCounted
 ## Etappe 3: Die Opferseele (`SacrificeSoulAbility`). Solange ein Portal offen ist oder eine Seele
 ## lebt, steht der Boss. Kommt sie an, heilt er sich und bekommt einen Stapel Seelenhunger:
 ## kürzere Abklingzeiten seiner Angriffe (nicht des Takts der Seele) und schnellere Speere.
+##
+## Etappe 4: Die Seelenernte (`SoulHarvest`) bei 70 % und 40 %. Bis sie beginnt, bleibt das Leben
+## auf der Schwelle stehen; die Kampfphase (1 bis 3, an ihr hängen alle Takte) springt erst weiter,
+## wenn die Ernte vorbei ist. Ist die Ernte abgeschaltet, wechseln die Phasen direkt (Etappe 2).
+## Als Koordinator hat die Klasse mehr als 20 öffentliche Abfragen (gdlint-Regel hier abgeschaltet).
+
+## Was der Boss gerade tut (PRD Abschnitt 7, `Stance` ohne Berserker, der kommt in Etappe 6).
+enum Stance {
+	## Er kämpft (wandert, greift an, ruft Seelen).
+	FIGHTING,
+	## Seelenernte: Teleport, Anker und Zauber.
+	HARVESTING,
+	## Nach dem letzten Anker: Er steht, greift nicht an und nimmt mehr Schaden.
+	EXHAUSTED,
+}
 
 var _gameplay: SoulShepherdGameplayConfig
 var _visual: SoulShepherdVisualConfig
@@ -27,6 +43,15 @@ var _souls: SacrificeSoulAbility
 var _hunger_stacks: int = 0
 var _soulburn: Soulburn
 var _animation: SoulShepherdAnimation = SoulShepherdAnimation.new()
+## Der Zähler der Ziel-Nummern (Seelen, Anker).
+var _ids: TargetIds = TargetIds.new()
+## Die laufende Seelenernte (`null`: keine).
+var _harvest: SoulHarvest = null
+## Wie viele Ernten schon begonnen haben (0 bis 2).
+var _harvests_started: int = 0
+## Leben der Anker und Seelenblitz, mit der Ausrüstung skaliert (stehen beim Kampfstart fest).
+var _anchor_hp: float
+var _bolt_config: WarlockArcaneOrbConfig
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). `profile`
@@ -50,8 +75,12 @@ static func create(
 	var grave_damage := boss._scale_damage(gameplay.grave_field.damage, profile)
 	boss._grave_field = GraveFieldAbility.create(gameplay.grave_field, grave_damage)
 	var soul_hp := boss._scale_target_hp(gameplay.sacrifice_soul.hp, profile)
-	boss._souls = SacrificeSoulAbility.create(gameplay.sacrifice_soul, soul_hp)
+	boss._souls = SacrificeSoulAbility.create(gameplay.sacrifice_soul, soul_hp, boss._ids)
 	boss._soulburn = Soulburn.create(gameplay.scaling)
+	var harvest := gameplay.soul_harvest
+	boss._anchor_hp = boss._scale_target_hp(harvest.anchor_hp, profile)
+	boss._bolt_config = harvest.anchor_bolt.duplicate() as WarlockArcaneOrbConfig
+	boss._bolt_config.damage = boss._scale_damage(harvest.anchor_bolt.damage, profile)
 	return boss
 
 
@@ -120,22 +149,51 @@ func get_cooldown_multiplier() -> float:
 	return _gameplay.soul_hunger.get_cooldown_multiplier(_hunger_stacks)
 
 
-## Alle Ziele des Feuerballs: der Boss (Nummer `boss_target_id`, solange er lebt) und die
-## fliegenden Seelen.
+## Was der Boss gerade tut.
+func get_stance() -> Stance:
+	if _harvest == null:
+		return Stance.FIGHTING
+	if _harvest.get_state() == SoulHarvest.State.EXHAUSTED:
+		return Stance.EXHAUSTED
+	return Stance.HARVESTING
+
+
+## Die laufende Seelenernte (`null`: keine; nur lesen).
+func get_harvest() -> SoulHarvest:
+	return _harvest
+
+
+## Ist der Boss ein Ziel und macht Kontaktschaden? Nicht, solange er für die Ernte verschwindet.
+func is_targetable() -> bool:
+	return _harvest == null or _harvest.is_boss_targetable()
+
+
+## Ist der Boss immun (Seelenernte vom Auftauchen bis zum Abbruch des Zaubers)?
+func is_immune() -> bool:
+	return _harvest != null and _harvest.is_boss_immune()
+
+
+## Alle Ziele des Feuerballs: der Boss (Nummer `boss_target_id`, solange er lebt und nicht
+## verschwunden ist), die fliegenden Seelen und die lebenden Anker.
 func get_targets(boss_target_id: int) -> Array[CombatTarget]:
 	var targets: Array[CombatTarget] = []
-	if not is_defeated():
+	if not is_defeated() and is_targetable():
 		targets.append(CombatTarget.create(boss_target_id, get_hitbox(), CombatTarget.Kind.BOSS))
 	targets.append_array(_souls.get_targets())
+	if _harvest != null:
+		targets.append_array(_harvest.get_targets())
 	return targets
 
 
-## Schaden an einem Ziel: die Nummer des Bosses trifft ihn, jede andere eine Seele.
+## Schaden an einem Ziel: die Nummer des Bosses trifft ihn, jede andere eine Seele oder einen Anker
+## (die Nummern sind eindeutig).
 func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
 	if target_id == boss_target_id:
 		take_damage(amount)
 		return
 	_souls.damage_soul(target_id, amount)
+	if _harvest != null:
+		_harvest.damage_anchor(target_id, amount)
 
 
 ## Heilt den Boss, höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.
@@ -160,32 +218,43 @@ func get_player_healing_multiplier() -> float:
 	return _soulburn.get_healing_multiplier()
 
 
-## Schaden am Boss: Das Leben sinkt höchstens bis 0, der Boss reagiert.
+## Schaden am Boss: Immun nimmt er keinen, erschöpft mehr. Das Leben sinkt höchstens bis zur
+## Schwelle der nächsten Seelenernte (der Rest verfällt), sonst bis 0; der Boss reagiert.
 func take_damage(amount: float) -> void:
-	_hp = maxf(0.0, _hp - amount)
+	if is_immune():
+		return
+	var multiplier := 1.0
+	if get_stance() == Stance.EXHAUSTED:
+		multiplier = _gameplay.soul_harvest.exhausted_damage_taken_multiplier
+	_hp = maxf(_get_harvest_floor_hp(), _hp - amount * multiplier)
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
-## Ein Frame des Bosses. Reihenfolge: Opferseelen (ein neues Portal lässt den Boss sofort stehen),
-## Bewegung, Phase, Uhr der Animation, Angriffe (sie starten auf der Position nach der Bewegung),
-## Seelenbrand, zuletzt der Blick. Gibt den Schaden an der Figur zurück; ihn wendet der Aufrufer
-## an.
+## Ein Frame des Bosses. Reihenfolge: Seelenernte (beginnt sie, lösen sich die Seelen auf),
+## Opferseelen (ein neues Portal lässt den Boss sofort stehen), Bewegung, Phase, Uhr der
+## Animation, Angriffe (sie starten auf der Position nach der Bewegung), Seelenbrand, zuletzt der
+## Blick. Gibt den Schaden an der Figur zurück; ihn wendet der Aufrufer an.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
-	var arrivals := _souls.advance(delta_ms, _mover.position, arena_size, _phase, rng)
-	for arrival in arrivals:
-		_feed_on_soul()
+	var damage := _advance_harvest(delta_ms, player, arena_size, rng)
+	if get_stance() == Stance.FIGHTING:
+		var arrivals := _souls.advance(delta_ms, _mover.position, arena_size, _phase, rng)
+		for arrival in arrivals:
+			_feed_on_soul()
 	_move(delta_ms, player, arena_size, rng)
-	_advance_phase()
+	if not _gameplay.soul_harvest.enabled:
+		_advance_phase()
 	_animation.advance(
 		delta_ms,
 		SoulShepherdAnimation.is_moving(_mover.velocity, _visual.stationary_speed_threshold),
 		_visual.get_throw_duration_ms(),
 		_visual.get_hurt_duration_ms()
 	)
-	var damage := _advance_spears(delta_ms, player, arena_size)
-	damage += _grave_field.advance(delta_ms, player, _phase, get_cooldown_multiplier())
+	damage += _advance_spears(delta_ms, player, arena_size)
+	damage += _grave_field.advance(
+		delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace()
+	)
 	_soulburn.tick(delta_ms)
 	if damage > 0.0:
 		_soulburn.register_hit()
@@ -206,7 +275,7 @@ func _advance_spears(delta_ms: float, player: CircleHitbox, arena_size: Vector2)
 			arena_size,
 			get_cooldown_multiplier(),
 			_visual.get_throw_release_delay_ms(),
-			true,
+			_can_attack(),
 			_spear_configs[index].is_available_in(_phase, false)
 		)
 		if tick.did_cast:
@@ -215,11 +284,95 @@ func _advance_spears(delta_ms: float, player: CircleHitbox, arena_size: Vector2)
 	return damage
 
 
-## Die Bewegung: Solange ein Portal offen ist oder eine Seele lebt, steht der Boss („er ruft sie“).
+## Die Seelenernte: Sie beginnt, wenn das Leben ihre Schwelle erreicht hat; der Boss kommt mit dem
+## Auftauchen in die Mitte; ist sie vorbei, beginnt die nächste Kampfphase. Gibt den Schaden der
+## Ernte an der Figur zurück (Seelenblitze, tödlicher Zauber).
+func _advance_harvest(
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
+) -> float:
+	if _harvest == null and _is_harvest_due():
+		_begin_harvest(arena_size, rng)
+	if _harvest == null:
+		return 0.0
+	var damage := _harvest.advance(delta_ms, player, arena_size)
+	if _harvest.consume_arrival():
+		_mover = BossMoverState.create_at(_harvest.get_center())
+	match _harvest.get_state():
+		SoulHarvest.State.TELEPORT_OUT, SoulHarvest.State.MARKER:
+			_animation.set_harvest_pose(SoulShepherdAnimation.State.TELEPORT_OUT)
+		SoulHarvest.State.TELEPORT_IN:
+			_animation.set_harvest_pose(SoulShepherdAnimation.State.TELEPORT_IN)
+		SoulHarvest.State.CHANNELING:
+			_animation.set_harvest_pose(SoulShepherdAnimation.State.CHANNEL)
+		SoulHarvest.State.EXHAUSTED:
+			_animation.set_harvest_pose(SoulShepherdAnimation.State.EXHAUSTED)
+		SoulHarvest.State.DONE:
+			_end_harvest()
+	return damage
+
+
+func _is_harvest_due() -> bool:
+	if not _gameplay.soul_harvest.enabled or _harvests_started >= 2:
+		return false
+	return _hp <= _get_harvest_floor_hp()
+
+
+## Opferseelen lösen sich auf, die Ernte beginnt; das Grabfeld kommt ab jetzt im Takt der Ernte.
+func _begin_harvest(arena_size: Vector2, rng: RandomNumberGenerator) -> void:
+	_souls.dissolve_all()
+	_harvest = SoulHarvest.create(
+		_gameplay.soul_harvest,
+		_harvests_started,
+		_anchor_hp,
+		_bolt_config,
+		arena_size / 2.0,
+		_ids,
+		rng
+	)
+	_harvests_started += 1
+	_grave_field.shorten_wait_to(
+		_gameplay.grave_field.cooldown_s_in_harvest * 1000.0 * get_cooldown_multiplier()
+	)
+
+
+## Die Ernte ist vorbei: die nächste Kampfphase; ihr Speer beginnt mit voller Abklingzeit.
+func _end_harvest() -> void:
+	_harvest = null
+	_animation.clear_harvest_pose()
+	_enter_phase(BossPhase.Phase.TWO if _harvests_started == 1 else BossPhase.Phase.THREE)
+
+
+## Das Leben, unter das es vor der nächsten Ernte nicht sinkt (0, wenn keine mehr kommt).
+func _get_harvest_floor_hp() -> float:
+	var harvest := _gameplay.soul_harvest
+	if not harvest.enabled or _harvests_started >= 2:
+		return 0.0
+	var ratios: Array[float] = [_gameplay.harvest_one_hp_ratio, _gameplay.harvest_two_hp_ratio]
+	return ratios[_harvests_started] * _gameplay.max_hp
+
+
+## Greift der Boss gerade an? Nicht beim Teleport und nicht erschöpft (PRD 3.1).
+func _can_attack() -> bool:
+	if _harvest == null:
+		return true
+	return _harvest.get_state() == SoulHarvest.State.CHANNELING
+
+
+func _get_grave_pace() -> GraveFieldAbility.Pace:
+	match get_stance():
+		Stance.HARVESTING:
+			return GraveFieldAbility.Pace.HARVEST
+		Stance.EXHAUSTED:
+			return GraveFieldAbility.Pace.PAUSED
+	return GraveFieldAbility.Pace.PHASE
+
+
+## Die Bewegung: Während der Ernte und solange ein Portal offen ist oder eine Seele lebt, steht der
+## Boss („er ruft sie“).
 func _move(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> void:
-	if _gameplay.stops_while_soul_alive and _souls.has_soul():
+	if _harvest != null or (_gameplay.stops_while_soul_alive and _souls.has_soul()):
 		_mover = BossMoverState.create_at(_mover.position)
 		return
 	_mover = BossMover.tick(
@@ -253,10 +406,15 @@ func _feed_on_soul() -> void:
 ## Wechselt die Phase, wenn das Leben ihre Schwelle erreicht (einseitig). Der Speer der neuen Phase
 ## beginnt mit seiner vollen Abklingzeit.
 func _advance_phase() -> void:
-	var phase_before := _phase
-	_phase = BossPhase.advance(_phase, get_hp_fraction(), _gameplay.get_phase_thresholds())
-	if _phase == phase_before:
-		return
+	var phase_for_hp := BossPhase.advance(
+		_phase, get_hp_fraction(), _gameplay.get_phase_thresholds()
+	)
+	if phase_for_hp != _phase:
+		_enter_phase(phase_for_hp)
+
+
+func _enter_phase(phase: BossPhase.Phase) -> void:
+	_phase = phase
 	var index := _phase - 1
 	if index < _spears.size():
 		_spears[index] = ArcaneOrbAbility.create(_spear_configs[index])

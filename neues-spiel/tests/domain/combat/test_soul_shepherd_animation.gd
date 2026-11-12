@@ -79,6 +79,28 @@ func test_otherwise_the_boss_faces_where_he_walks() -> void:
 	assert_false(animation.facing_right, "beim Stillstand bleibt der Blick")
 
 
+func test_the_harvest_pose_wins_and_ignores_throws_and_hits() -> void:
+	var animation := SoulShepherdAnimation.new()
+
+	animation.set_harvest_pose(SoulShepherdAnimation.State.CHANNEL)
+	animation.trigger_throw()
+	animation.trigger_hurt(600.0)
+	_advance(animation, 16.0, true)
+
+	assert_eq(animation.state, SoulShepherdAnimation.State.CHANNEL)
+	animation.clear_harvest_pose()
+	_advance(animation, 16.0, true)
+	assert_eq(animation.state, SoulShepherdAnimation.State.WALK, "ohne Ernte wieder normal")
+
+
+func test_the_harvest_clips_follow_the_prd() -> void:
+	var clip_of := SoulShepherdAnimation.get_clip_name
+	assert_eq(clip_of.call(SoulShepherdAnimation.State.TELEPORT_OUT), &"teleport_out")
+	assert_eq(clip_of.call(SoulShepherdAnimation.State.TELEPORT_IN), &"teleport_in")
+	assert_eq(clip_of.call(SoulShepherdAnimation.State.CHANNEL), &"channel")
+	assert_eq(clip_of.call(SoulShepherdAnimation.State.EXHAUSTED), &"idle")
+
+
 func test_every_state_has_its_clip() -> void:
 	assert_eq(SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.IDLE), &"idle")
 	assert_eq(SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.WALK), &"walk")

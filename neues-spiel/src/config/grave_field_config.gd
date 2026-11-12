@@ -12,6 +12,8 @@ extends Resource
 @export var cooldown_s_by_phase: Array[float] = [7.0, 6.0, 5.0]
 ## Höchstens so viele Zonen gleichzeitig; wartet eine neue, kommt sie, sobald eine verschwindet.
 @export var max_zones: int = 5
+## Abstand zwischen zwei Zonen während der Seelenernte, in Sekunden (statt des Takts der Phase).
+@export var cooldown_s_in_harvest: float = 4.0
 
 @export_group("Zone")
 ## Radius der Zone (Treffer, wenn sich Zone und Figur berühren).
@@ -33,7 +35,10 @@ func get_cooldown_ms(phase: BossPhase.Phase) -> float:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var positive_values: Dictionary[String, float] = {
-		"radius": radius, "warning_s": warning_s, "active_s": active_s
+		"radius": radius,
+		"warning_s": warning_s,
+		"active_s": active_s,
+		"cooldown_s_in_harvest": cooldown_s_in_harvest,
 	}
 	for value_name in positive_values:
 		var value := positive_values[value_name]
