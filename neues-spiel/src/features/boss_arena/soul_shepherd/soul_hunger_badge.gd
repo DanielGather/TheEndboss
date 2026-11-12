@@ -1,26 +1,20 @@
 class_name SoulHungerBadge
 extends Node2D
 ## Der Zähler des Seelenhungers neben der Boss-Leiste (PRD Boss3_Seelenhirte, Abschnitt 9.9): ein
-## türkiser Kreis mit der Zahl der Stapel, der beim neuen Stapel kurz aufblitzt. Ohne Stapel
-## unsichtbar. Dazu, um den Boss kreisend, ein Funke je Stapel.
+## türkiser Kreis mit äußerem Ring und der Zahl der Stapel genau in der Mitte (`StatusBadge`), der
+## beim neuen Stapel kurz aufblitzt. Ohne Stapel unsichtbar. Dazu, um den Boss kreisend, ein Funke
+## je Stapel.
 
 var _look: StatusLook = null
 var _stacks: int = 0
 var _orbit_s: float = 0.0
-var _label: Label
+var _text: String = ""
+## Größe des Symbols beim Aufblitzen (1 = normal); die Zahl bleibt dabei mittig.
+var _badge_scale: float = 1.0
 
 
 func setup(look: StatusLook) -> void:
 	_look = look
-	_label = Label.new()
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override(&"font_size", look.badge_font_size_px)
-	_label.add_theme_color_override(&"font_color", look.badge_font_color)
-	var size := Vector2.ONE * look.hunger_badge_radius * 2.0
-	_label.size = size
-	_label.position = look.hunger_badge_offset - size / 2.0
-	add_child(_label)
 	visible = false
 
 
@@ -37,25 +31,36 @@ func show_stacks(stacks: int, at: Vector2) -> void:
 	_stacks = stacks
 	visible = stacks > 0
 	set_process(visible)
-	_label.text = _look.hunger_badge_format % stacks
+	_text = _look.hunger_badge_format % stacks
 
 
 ## Der Text des Zählers.
 func get_text() -> String:
-	return _label.text
+	return _text
 
 
 func _draw() -> void:
-	draw_circle(_look.hunger_badge_offset, _look.hunger_badge_radius, _look.hunger_badge_color)
 	for index in _stacks:
 		var angle := TAU * (_look.hunger_spark_orbit_hz * _orbit_s + float(index) / _stacks)
 		var spark := Vector2(cos(angle), sin(angle)) * _look.hunger_spark_orbit_radius
 		draw_circle(spark, _look.hunger_spark_size, _look.hunger_spark_color)
+	# Das Aufblitzen vergrößert Kreis und Zahl um die Mitte des Symbols.
+	var center := _look.hunger_badge_offset
+	draw_set_transform(center, 0.0, Vector2.ONE * _badge_scale)
+	StatusBadge.draw(
+		self,
+		_look,
+		Vector2.ZERO,
+		_look.hunger_badge_radius,
+		_look.hunger_badge_color,
+		_look.hunger_badge_ring_color,
+		_text
+	)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _flash() -> void:
 	var half_s := _look.badge_flash_ms / 2000.0
-	_label.pivot_offset = _label.size / 2.0
 	var flash := create_tween()
-	flash.tween_property(_label, "scale", Vector2.ONE * _look.badge_flash_scale, half_s)
-	flash.tween_property(_label, "scale", Vector2.ONE, half_s)
+	flash.tween_property(self, "_badge_scale", _look.badge_flash_scale, half_s)
+	flash.tween_property(self, "_badge_scale", 1.0, half_s)

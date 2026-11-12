@@ -26,10 +26,18 @@ extends Resource
 @export var hunger_badge_offset: Vector2 = Vector2(80.0, -100.0)
 ## Radius des Symbols.
 @export var hunger_badge_radius: float = 12.0
+## Farbe des äußeren Rings um das Symbol des Zählers (zur besseren Erkennung).
+@export var hunger_badge_ring_color: Color = Color("d6fff5")
 ## Text des Zählers; `%d` ist die Zahl der Stapel.
 @export var hunger_badge_format: String = "%d"
+## Schrift der Zahlen in beiden Symbolen (Hunger und Seelenbrand).
+@export var badge_font: Font
 ## Größe der Schrift in Pixeln.
 @export var badge_font_size_px: int = 14
+## Breite des äußeren Rings um beide Symbole in Einheiten.
+@export var badge_ring_width: float = 2.0
+## Punkte, aus denen der äußere Ring gebaut wird.
+@export var badge_ring_points: int = 32
 ## Farbe der Schrift.
 @export var badge_font_color: Color = Color(1.0, 1.0, 1.0, 1.0)
 ## Aufblitzen beim neuen Stapel: größte Skalierung.
@@ -58,8 +66,10 @@ extends Resource
 @export var soulburn_badge_offset: Vector2 = Vector2(60.0, -60.0)
 ## Radius des Symbols.
 @export var soulburn_badge_radius: float = 10.0
-## Text der Restzeit; `%d` sind die (aufgerundeten) Sekunden.
-@export var soulburn_badge_format: String = "%d s"
+## Farbe des äußeren Rings um das Symbol des Seelenbrands.
+@export var soulburn_badge_ring_color: Color = Color("e3d6ff")
+## Text der Restzeit; `%d` sind die aufgerundeten Sekunden (nur die Zahl, sie zählt herunter).
+@export var soulburn_badge_format: String = "%d"
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -82,6 +92,7 @@ func validate() -> Array[String]:
 		"soulburn_badge_radius": soulburn_badge_radius,
 		"soulburn_spark_lifetime_s": soulburn_spark_lifetime_s,
 		"soulburn_spark_size": soulburn_spark_size,
+		"badge_ring_width": badge_ring_width,
 	}
 	for value_name in positive_values:
 		var value := positive_values[value_name]
@@ -101,4 +112,8 @@ func validate() -> Array[String]:
 		problems.append("badge_font_size_px > 0 und soulburn_spark_amount >= 0 nötig.")
 	if hunger_badge_format.count("%d") != 1 or soulburn_badge_format.count("%d") != 1:
 		problems.append("hunger_badge_format und soulburn_badge_format brauchen genau ein %d.")
+	if badge_font == null:
+		problems.append("badge_font fehlt.")
+	if badge_ring_points < 8:
+		problems.append("badge_ring_points muss mindestens 8 sein (ist %d)." % badge_ring_points)
 	return problems

@@ -130,4 +130,28 @@ func test_soulburn_is_shown_at_the_player_with_its_time() -> void:
 
 	assert_true(badge.visible)
 	assert_eq(badge.position, PLAYER_POINT)
-	assert_eq(badge.get_text(), "8 s")
+	assert_eq(badge.get_text(), "8", "nur die Zahl der Sekunden")
+
+
+func test_the_soulburn_number_counts_down() -> void:
+	var boss := _build_boss()
+	var badge := boss.get_node("%SoulburnBadge") as SoulburnBadge
+	boss.get_state().get_soulburn().register_hit()
+
+	_steps(boss, 11)
+
+	assert_eq(badge.get_text(), "7", "8 s − 1,1 s = 6,9 s, aufgerundet 7")
+
+
+func test_the_badge_numbers_sit_exactly_in_the_middle_of_their_circle() -> void:
+	# Breite und Höhe des Textkastens (Oberlänge bis Unterlänge) liegen genau auf der Kreismitte.
+	var status := SoulShepherdFixture.visual_config().status_look
+	var center := Vector2(80.0, -100.0)
+
+	for text: String in ["1", "5", "8", "10"]:
+		var rect := StatusBadge.text_rect(
+			status.badge_font, status.badge_font_size_px, text, center
+		)
+		assert_almost_eq(rect.get_center().x, center.x, 0.001, text)
+		assert_almost_eq(rect.get_center().y, center.y, 0.001, text)
+		assert_gt(rect.size.x, 0.0, text)

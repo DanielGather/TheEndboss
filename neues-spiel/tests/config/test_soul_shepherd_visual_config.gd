@@ -147,6 +147,9 @@ func test_the_soul_looks_use_the_ghostfire_and_the_colours_of_the_prd() -> void:
 	assert_eq(portal.disc_alpha, 0.6)
 	assert_eq(portal.emerge_ms, 200.0)
 	assert_eq(status.soulburn_color, Color("9a6bff"))
+	assert_eq(status.soulburn_badge_format, "%d")
+	assert_not_null(status.badge_font)
+	assert_gt(status.badge_ring_width, 0.0)
 
 
 func test_bad_soul_look_values_are_rejected() -> void:

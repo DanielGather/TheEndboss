@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Walk.png" id="11_fu428"]
 [ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="11_n8lc3"]
 [ext_resource type="Script" path="res://src/config/soul_look.gd" id="12_lrwf5"]
+[ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="13_djsn2"]
 [ext_resource type="Script" path="res://src/config/status_look.gd" id="13_h4yeu"]
 
 [sub_resource type="Resource" id="Resource_k5dq5"]
@@ -89,6 +90,7 @@ health_bar = SubResource("Resource_ujeko")
 
 [sub_resource type="Resource" id="Resource_4ul8s"]
 script = ExtResource("13_h4yeu")
+badge_font = ExtResource("13_djsn2")
 
 [sub_resource type="Resource" id="Resource_3nxhc"]
 script = ExtResource("1_tn4dj")
