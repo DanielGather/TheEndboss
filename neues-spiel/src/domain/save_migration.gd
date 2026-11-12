@@ -25,6 +25,8 @@ const _VERSION_WITH_BAGS: int = 7
 const _VERSION_WITH_STATIONS: int = 8
 ## Die Version, auf die Dokumente der Version 8 gehoben werden (Schmiede als Station).
 const _VERSION_WITH_FORGE: int = 9
+## Die Version, auf die Dokumente der Version 9 gehoben werden (Juwelier als Station).
+const _VERSION_WITH_JEWELER: int = 10
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -48,7 +50,17 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_stations(document)
 	while _read_version(document) == _VERSION_WITH_FORGE - 1:
 		_upgrade_to_forge(document)
+	while _read_version(document) == _VERSION_WITH_JEWELER - 1:
+		_upgrade_to_jeweler(document)
 	return document
+
+
+## Version 9 → 10 (Inventar 2.0, Phase C): Die Juwelier-Station liegt im Lager. Wie bei 8 → 9 wird
+## nur vorgemerkt, dass die Starter-Stationen ins Lager gehören; `add_starter_stations` legt nur
+## die an, die fehlen.
+static func _upgrade_to_jeweler(document: Dictionary) -> void:
+	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_JEWELER
 
 
 ## Version 8 → 9 (Inventar 2.0, Phase C): Die Schmiede liegt als Station im Lager. Wie bei 7 → 8

@@ -1,4 +1,4 @@
-# gdlint: disable=max-public-methods
+# gdlint: disable=max-public-methods,max-file-lines
 # GameState bündelt alle Aktionen des Spielers an einer Stelle; mehr als 20 sind hier gewollt.
 extends Node
 ## GameState (Autoload): der Spielzustand und die Aktionen des Spielers (`gameStore.ts` in
@@ -313,6 +313,60 @@ func empty_forge_output(station_id: String) -> Outcome:
 		return guard
 
 	var plan := ForgeCraft.plan_empty_output(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
+
+
+## Legt alle Barren aus Lager und Taschen in die Eingabe der Juwelier-Station (PRD Inventar 5.5).
+## Erfolg ist ein `BulkTransferPlan`.
+func fill_jeweler_with_ingots(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := JewelerCraft.plan_fill_ingots(save_data.holdings, station_id, game_content)
+	return _commit_bulk_transfer(plan)
+
+
+## Stellt das Rezept in der Juwelier-Station her (Barren aus der Eingabe, das Stück in die Ausgabe,
+## Qualität bei Schmuck, XP). Erfolg ist ein `JewelerResult`.
+func craft_in_jeweler(station_id: String, recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var crafting := JewelerCraft.craft(
+		_crafting_state(), station_id, recipe_id, quality_rng, game_content
+	)
+	if not crafting.is_ok:
+		return crafting
+	var jeweler_result := crafting as JewelerResult
+	_commit_crafting(CraftResult.create(jeweler_result.state, jeweler_result.events))
+	return crafting
+
+
+## Fragt, ob die Juwelier-Station dieses Rezept jetzt herstellen könnte (Erfolg oder der Fehlschlag,
+## den `craft_in_jeweler` gäbe). Ändert nichts, würfelt mit eigenem Zufall und speichert nicht; das
+## Fenster zeigt den Grund neben dem Knopf.
+func check_jeweler(station_id: String, recipe_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var crafting := JewelerCraft.craft(
+		_crafting_state(), station_id, recipe_id, RandomNumberGenerator.new(), game_content
+	)
+	if not crafting.is_ok:
+		return crafting
+	return Outcome.success()
+
+
+## Räumt das Fertige der Juwelier-Station ins Lager. Erfolg ist ein `BulkTransferPlan`.
+func empty_jeweler_output(station_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := JewelerCraft.plan_empty_output(save_data.holdings, station_id, game_content)
 	return _commit_bulk_transfer(plan)
 
 

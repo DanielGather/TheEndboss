@@ -64,6 +64,13 @@ const FORGE_MISSING_ADDITIVE: String = "FORGE_MISSING_ADDITIVE"
 const FORGE_OUTPUT_FULL: String = "FORGE_OUTPUT_FULL"
 const FORGE_OUTPUT_EMPTY: String = "FORGE_OUTPUT_EMPTY"
 
+# Juwelier-Station (PRD Inventar 5.5); neu, nicht in der Referenz.
+const JEWELER_UNKNOWN_STATION: String = "JEWELER_UNKNOWN_STATION"
+const JEWELER_NO_INGOTS: String = "JEWELER_NO_INGOTS"
+const JEWELER_INPUT_FULL: String = "JEWELER_INPUT_FULL"
+const JEWELER_OUTPUT_FULL: String = "JEWELER_OUTPUT_FULL"
+const JEWELER_OUTPUT_EMPTY: String = "JEWELER_OUTPUT_EMPTY"
+
 # Spielstand lesen (SaveData.from_dict). Die Codes der Referenz (save-character, characterSave.ts)
 # gelten hier mit gleicher Bedeutung; neu sind die, die dort nur ein Typ ausdrückt.
 const UNKNOWN_SAVE_SCHEMA_VERSION: String = "UNKNOWN_SAVE_SCHEMA_VERSION"

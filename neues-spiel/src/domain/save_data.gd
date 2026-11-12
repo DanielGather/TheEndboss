@@ -24,11 +24,14 @@ extends RefCounted
 ## Version 9: Die Schmiede liegt als zweite Station im Lager. Ein Dokument der Version 8 hebt
 ## `SaveMigration` an; `from_dict` legt wieder die fehlenden Starter-Stationen an.
 ##
+## Version 10: Die Juwelier-Station liegt als dritte Station im Lager. Ein Dokument der Version 9
+## hebt `SaveMigration` an; `from_dict` legt wieder die fehlenden Starter-Stationen an.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 9
+const SCHEMA_VERSION: int = 10
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -37,7 +40,8 @@ const KEY_BAG_CONTENTS: String = "bag_contents"
 const KEY_NEXT_STACK_NUMBER: String = "next_stack_number"
 ## Nur in einem Dokument, das gerade von Version 6 angehoben wurde (das alte Mengen-Inventar).
 const KEY_LEGACY_INVENTORY: String = "legacy_inventory"
-## Nur in einem Dokument, das gerade von Version 7 oder 8 angehoben wurde: Es bekommt die Stationen.
+## Nur in einem Dokument, das gerade von Version 7, 8 oder 9 angehoben wurde: Es bekommt die
+## Stationen.
 const KEY_ADD_STARTER_STATIONS: String = "add_starter_stations"
 const KEY_ACTIVE_GRID: String = "active_grid"
 const KEY_STORAGE_GRID: String = "storage_grid"

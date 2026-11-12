@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="StationItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/station_item_def.gd" id="1_station"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/config/container_def.gd" id="3_container"]
+[ext_resource type="Script" path="res://src/config/station_compartment_def.gd" id="4_compartment"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("XXX", "XXX", "XXX")
+
+[sub_resource type="Resource" id="Resource_input_container"]
+script = ExtResource("3_container")
+size = Vector2i(2, 2)
+accepted_item_ids = Array[String](["ingot_copper", "ingot_iron", "ingot_mithril"])
+
+[sub_resource type="Resource" id="Resource_input"]
+script = ExtResource("4_compartment")
+id = "ingots"
+caption = "Barren"
+role = 0
+container_def = SubResource("Resource_input_container")
+
+[sub_resource type="Resource" id="Resource_output_container"]
+script = ExtResource("3_container")
+size = Vector2i(7, 6)
+accepted_categories = Array[int]([2, 3])
+
+[sub_resource type="Resource" id="Resource_output"]
+script = ExtResource("4_compartment")
+id = "output"
+caption = "Fertig"
+role = 2
+container_def = SubResource("Resource_output_container")
+
+[resource]
+script = ExtResource("1_station")
+id = "station_jeweler"
+display_name = "Juwelier"
+icon_ref = "station-jeweler"
+short_name = "Juwel"
+color = Color(0.4392157, 0.3411765, 0.5568628, 1)
+description = "Barren hinein, Rahmen und Schmuck heraus. Schmuck bekommt eine Qualität, die vom Level abhängt."
+shape = SubResource("Resource_shape")
+station_type = 2
+compartments = Array[ExtResource("4_compartment")]([SubResource("Resource_input"), SubResource("Resource_output")])

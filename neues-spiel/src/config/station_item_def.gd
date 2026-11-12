@@ -1,13 +1,14 @@
 class_name StationItemDef
 extends ItemDef
 ## Eine Station (PRD Inventar 5.1): ein Item mit Form im Lager, das ein Arbeitsfenster mit Fächern
-## öffnet (Schmelzofen, später Schmiede und Juwelier). Wie eine Tasche liegt sie nur direkt im
+## öffnet (Schmelzofen, Schmiede, Juwelier). Wie eine Tasche liegt sie nur direkt im
 ## Lager. Form und Fächer sind Pflicht; `validate()` meldet, was fehlt.
 
 ## Welche Arbeit die Station macht; danach richtet sich ihr Fenster.
 enum StationType {
 	SMELTER,
 	FORGE,
+	JEWELER,
 }
 
 @export_group("Station")

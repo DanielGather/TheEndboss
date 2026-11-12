@@ -80,6 +80,7 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"station-smelter": "#7a3320",
 		"material-glow-coal": "#3d302d",
 		"station-forge": "#475466",
+		"station-jeweler": "#70578e",
 		"material-bone-dust": "#b9af99",
 		"material-spirit-essence": "#4691ba",
 	}
