@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://src/ui/skill_line.tscn" id="90_skill"]
 [ext_resource type="Script" path="res://src/features/inventory_window/jeweler_window_content.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/jeweler_ui_config.tres" id="2_config"]
 [ext_resource type="Resource" path="res://src/config/jewelcrafting_ui_config.tres" id="3_jewelcrafting"]
@@ -12,6 +13,11 @@ script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 jewelcrafting_ui_config = ExtResource("3_jewelcrafting")
 compartment_scene = ExtResource("4_compartment")
+
+[node name="SkillLine" parent="." instance=ExtResource("90_skill")]
+layout_mode = 2
+skill_type = 2
+skill_name = "Juwelier"
 
 [node name="Summary" parent="." instance=ExtResource("5_info")]
 unique_name_in_owner = true
