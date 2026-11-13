@@ -202,3 +202,86 @@ func test_a_grave_field_look_with_bad_values_is_rejected() -> void:
 	assert_string_contains(problems, "fill_alpha")
 	assert_string_contains(problems, "particle_amount")
 	assert_string_contains(problems, "flash_ms")
+
+
+func test_the_shield_bearer_clips_are_those_of_the_prd_and_lie_within_their_sheets() -> void:
+	# Black Knight_B: Walk 8, Idle 6, Block 4, Death 4 Bilder; Skalierung 4, Anker (50, 47).
+	var look := _config().shield_bearer_look
+	var expected_sheet_frames: Dictionary[StringName, int] = {
+		&"walk": 8,
+		&"idle": 6,
+		&"block": 4,
+		&"death": 4,
+	}
+
+	assert_eq(look.validate(), [] as Array[String])
+	assert_eq(look.scale, 4.0)
+	assert_eq(look.anchor_px, Vector2(50.0, 47.0))
+	assert_eq(look.walk.frames, _frames(1, 8))
+	assert_eq(look.walk.fps, 10.0)
+	assert_true(look.walk.loop)
+	assert_eq(look.idle.frames, _frames(1, 6))
+	assert_eq(look.idle.fps, 6.0)
+	assert_eq(look.block.frames, _frames(1, 4))
+	assert_eq(look.block.fps, 16.0)
+	assert_false(look.block.loop)
+	assert_eq(look.death.frames, _frames(1, 4))
+	assert_eq(look.death.fps, 8.0)
+	assert_false(look.death.loop)
+	var clips := look.get_clips()
+	for clip_name in expected_sheet_frames:
+		var clip := clips[clip_name]
+		assert_eq(int(clip.sheet.get_width() / 100.0), expected_sheet_frames[clip_name], clip_name)
+		assert_lte(clip.frames.max(), expected_sheet_frames[clip_name], clip_name)
+
+
+func test_the_cage_look_uses_the_values_of_the_prd() -> void:
+	var look := _config().cage_look
+
+	assert_eq(look.validate(), [] as Array[String])
+	assert_eq(look.announce_spike_count, 12)
+	assert_eq(look.announce_start_radius, 140.0)
+	assert_eq(look.spike_count, 12)
+	assert_eq(look.grow_ms, 150.0)
+	assert_eq(look.bone_color, Color("ece6d2"))
+	assert_eq(look.bone_outline_color, Color("8f8a78"))
+	assert_eq(look.fuse_ring_color, Color("ff3b6b"))
+	assert_eq(look.fuse_fill_color, Color("5a0f2e"))
+	assert_eq(look.fuse_blink_last_s, 1.0)
+	assert_eq(look.pillar_ms, 200.0)
+	assert_eq(look.blast_shake_px, 5.0)
+	assert_eq(look.collapse_ms, 200.0)
+
+
+func test_the_shield_bearer_look_uses_the_values_of_the_prd() -> void:
+	var look := _config().shield_bearer_look
+
+	assert_eq(look.spawn_color, Color("ece6d2"))
+	assert_eq(look.block_arc_color, Color.WHITE)
+	assert_eq(look.block_arc_ms, 100.0)
+	assert_false(look.show_guard_line)
+
+
+func test_bad_cage_and_bearer_look_values_are_rejected() -> void:
+	var config := _config()
+	var cage := config.cage_look.duplicate() as CageLook
+	cage.spike_count = 2
+	cage.fuse_fill_max_alpha = 1.5
+	cage.grow_ms = 0.0
+	cage.break_amount = -1
+	var bearer := config.shield_bearer_look.duplicate() as ShieldBearerLook
+	bearer.block = null
+	bearer.spawn_fill_alpha = -0.1
+	bearer.block_arc_ms = 0.0
+	config.cage_look = cage
+	config.shield_bearer_look = bearer
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "cage_look: spike_count")
+	assert_string_contains(problems, "cage_look: fuse_fill_max_alpha")
+	assert_string_contains(problems, "cage_look: grow_ms")
+	assert_string_contains(problems, "cage_look: break_amount")
+	assert_string_contains(problems, "shield_bearer_look: block fehlt")
+	assert_string_contains(problems, "shield_bearer_look: spawn_fill_alpha")
+	assert_string_contains(problems, "shield_bearer_look: block_arc_ms")

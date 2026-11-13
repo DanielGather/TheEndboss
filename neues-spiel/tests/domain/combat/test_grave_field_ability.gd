@@ -150,3 +150,22 @@ func test_the_warning_fill_reaches_the_full_radius_exactly_after_the_warning() -
 	_steps(field, 6)
 	assert_eq(field.get_zones()[0].state, HazardZone.State.ACTIVE)
 	assert_eq(field.get_warning_progress(field.get_zones()[0]), 1.0)
+
+
+func test_warnings_touching_a_circle_are_removed_active_zones_stay() -> void:
+	# Ein Kreis mit Radius 70 um die Figur (Knochengefängnis): Die Zone von 7 s warnt bei 7 s und ist
+	# bei 8,5 s aktiv. Nur die Warnung verschwindet; eine Warnung weit weg (1000 > 110 + 70) bleibt.
+	var warning := GraveFieldAbility.create(_config(), 15.0)
+	_steps(warning, 70)
+	var active := GraveFieldAbility.create(_config(), 15.0)
+	_steps(active, 85)
+	var far := GraveFieldAbility.create(_config(), 15.0)
+	_steps(far, 70, Vector2(1500.0, 500.0))
+
+	var fields: Array[GraveFieldAbility] = [warning, active, far]
+	for field in fields:
+		field.remove_warnings_touching(PLAYER_POINT, 70.0)
+
+	assert_eq(warning.get_zones().size(), 0)
+	assert_eq(active.get_zones().size(), 1)
+	assert_eq(far.get_zones().size(), 1)

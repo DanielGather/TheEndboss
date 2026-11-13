@@ -15,7 +15,7 @@ enum Pace {
 	PHASE,
 	## Der Takt der Seelenernte (`cooldown_s_in_harvest`).
 	HARVEST,
-	## Keine neuen Zonen (der Boss ist erschöpft); die Uhr steht.
+	## Keine neuen Zonen (der Boss ist erschöpft oder die Figur gefangen); die Uhr steht.
 	PAUSED,
 }
 
@@ -58,6 +58,18 @@ func get_warning_progress(zone: HazardZone) -> float:
 ## Phase soll ihren eigenen nicht überdecken).
 func shorten_wait_to(wait_ms: float) -> void:
 	_ms_until_next_zone = minf(_ms_until_next_zone, wait_ms)
+
+
+## Zonen, die noch warnen und diesen Kreis berühren, verschwinden (das Knochengefängnis schließt
+## sich: Ihr Treffer wäre im Käfig unvermeidbar). Aktive Zonen bleiben.
+func remove_warnings_touching(center: Vector2, radius: float) -> void:
+	_zones = _zones.filter(
+		func(zone: HazardZone) -> bool:
+			return (
+				zone.state != HazardZone.State.WARNING
+				or zone.position.distance_to(center) > zone.radius + radius
+			)
+	)
 
 
 ## Ein Schritt mit der Figur und der Phase des Bosses. `cooldown_multiplier` verkürzt den Abstand

@@ -18,6 +18,12 @@ extends RefCounted
 ## Etappe 4: Die Seelenernte (`SoulHarvest`) bei 70 % und 40 %. Bis sie beginnt, bleibt das Leben
 ## auf der Schwelle stehen; die Kampfphase (1 bis 3, an ihr hängen alle Takte) springt erst weiter,
 ## wenn die Ernte vorbei ist. Ist die Ernte abgeschaltet, wechseln die Phasen direkt (Etappe 2).
+##
+## Etappe 5: Knochengefängnis (`BoneCageAbility`) und Schildträger (`ShieldBearerAbility`) ab
+## Phase 2. Beide ruft der Boss nur im Kampf (nicht in Ernte und Erschöpfung) mit dem Clip `cast`.
+## Beginnt eine Ernte, endet das Gefängnis ohne Einschlag; Schildträger bleiben. Solange die Figur
+## gefangen ist, kommt kein Grabfeld; Warnungen, die den Käfig berühren, verschwinden beim
+## Schließen.
 ## Als Koordinator hat die Klasse mehr als 20 öffentliche Abfragen (gdlint-Regel hier abgeschaltet).
 
 ## Was der Boss gerade tut (PRD Abschnitt 7, `Stance` ohne Berserker, der kommt in Etappe 6).
@@ -52,6 +58,8 @@ var _harvests_started: int = 0
 ## Leben der Anker und Seelenblitz, mit der Ausrüstung skaliert (stehen beim Kampfstart fest).
 var _anchor_hp: float
 var _bolt_config: WarlockArcaneOrbConfig
+var _cage: BoneCageAbility
+var _bearers: ShieldBearerAbility
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). `profile`
@@ -81,6 +89,15 @@ static func create(
 	boss._anchor_hp = boss._scale_target_hp(harvest.anchor_hp, profile)
 	boss._bolt_config = harvest.anchor_bolt.duplicate() as WarlockArcaneOrbConfig
 	boss._bolt_config.damage = boss._scale_damage(harvest.anchor_bolt.damage, profile)
+	var cage := gameplay.bone_cage
+	boss._cage = BoneCageAbility.create(
+		cage,
+		boss._scale_target_hp(cage.hp, profile),
+		boss._scale_damage(cage.blast_damage, profile),
+		boss._ids
+	)
+	var bearer_hp := boss._scale_target_hp(gameplay.shield_bearer.hp, profile)
+	boss._bearers = ShieldBearerAbility.create(gameplay.shield_bearer, bearer_hp, boss._ids)
 	return boss
 
 
@@ -139,6 +156,33 @@ func get_souls() -> SacrificeSoulAbility:
 	return _souls
 
 
+## Das Knochengefängnis (nur lesen; Schaden am Käfig über `take_damage_on`).
+func get_bone_cage() -> BoneCageAbility:
+	return _cage
+
+
+## Die Schildträger (nur lesen; Schaden an ihnen über `take_damage_on`).
+func get_shield_bearers() -> ShieldBearerAbility:
+	return _bearers
+
+
+## Der Kreis, in dem die Figur bleiben muss (Knochengefängnis; `null`: frei).
+func get_player_constraint() -> PlayerConstraint:
+	return _cage.get_constraint()
+
+
+## Die Kreise, die Kontaktschaden machen: der Boss (solange er ein Ziel ist) und die Schildträger.
+## Ein besiegter Boss hat keine.
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	var hitboxes: Array[CircleHitbox] = []
+	if is_defeated():
+		return hitboxes
+	if is_targetable():
+		hitboxes.append(get_hitbox())
+	hitboxes.append_array(_bearers.get_contact_hitboxes())
+	return hitboxes
+
+
 ## Wie viele Stapel Seelenhunger der Boss hat.
 func get_hunger_stacks() -> int:
 	return _hunger_stacks
@@ -174,7 +218,8 @@ func is_immune() -> bool:
 
 
 ## Alle Ziele des Feuerballs: der Boss (Nummer `boss_target_id`, solange er lebt und nicht
-## verschwunden ist), die fliegenden Seelen und die lebenden Anker.
+## verschwunden ist), die fliegenden Seelen, die lebenden Anker, der geschlossene Käfig und die
+## Schildträger.
 func get_targets(boss_target_id: int) -> Array[CombatTarget]:
 	var targets: Array[CombatTarget] = []
 	if not is_defeated() and is_targetable():
@@ -182,11 +227,13 @@ func get_targets(boss_target_id: int) -> Array[CombatTarget]:
 	targets.append_array(_souls.get_targets())
 	if _harvest != null:
 		targets.append_array(_harvest.get_targets())
+	targets.append_array(_cage.get_targets())
+	targets.append_array(_bearers.get_targets())
 	return targets
 
 
-## Schaden an einem Ziel: die Nummer des Bosses trifft ihn, jede andere eine Seele oder einen Anker
-## (die Nummern sind eindeutig).
+## Schaden an einem Ziel: die Nummer des Bosses trifft ihn, jede andere eine Seele, einen Anker,
+## den Käfig oder einen Schildträger (die Nummern sind eindeutig).
 func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
 	if target_id == boss_target_id:
 		take_damage(amount)
@@ -194,6 +241,8 @@ func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
 	_souls.damage_soul(target_id, amount)
 	if _harvest != null:
 		_harvest.damage_anchor(target_id, amount)
+	_cage.damage_cage(target_id, amount)
+	_bearers.damage_bearer(target_id, amount)
 
 
 ## Heilt den Boss, höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.
@@ -230,10 +279,11 @@ func take_damage(amount: float) -> void:
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
-## Ein Frame des Bosses. Reihenfolge: Seelenernte (beginnt sie, lösen sich die Seelen auf),
-## Opferseelen (ein neues Portal lässt den Boss sofort stehen), Bewegung, Phase, Uhr der
-## Animation, Angriffe (sie starten auf der Position nach der Bewegung), Seelenbrand, zuletzt der
-## Blick. Gibt den Schaden an der Figur zurück; ihn wendet der Aufrufer an.
+## Ein Frame des Bosses. Reihenfolge: Seelenernte (beginnt sie, lösen sich die Seelen auf und
+## endet das Gefängnis), Opferseelen (ein neues Portal lässt den Boss sofort stehen), Bewegung,
+## Phase, Uhr der Animation, Angriffe (sie starten auf der Position nach der Bewegung; das
+## Gefängnis vor dem Grabfeld, damit es beim Schließen schon pausiert), Schildträger, Seelenbrand,
+## zuletzt der Blick. Gibt den Schaden an der Figur zurück; ihn wendet der Aufrufer an.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
@@ -252,9 +302,13 @@ func advance(
 		_visual.get_hurt_duration_ms()
 	)
 	damage += _advance_spears(delta_ms, player, arena_size)
+	damage += _advance_cage(delta_ms, player)
 	damage += _grave_field.advance(
 		delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace()
 	)
+	_bearers.advance(delta_ms, _mover.position, player, arena_size, _phase, _may_summon(), rng)
+	if _bearers.consume_spawned():
+		_animation.trigger_cast(_visual.get_cast_duration_ms())
 	_soulburn.tick(delta_ms)
 	if damage > 0.0:
 		_soulburn.register_hit()
@@ -282,6 +336,23 @@ func _advance_spears(delta_ms: float, player: CircleHitbox, arena_size: Vector2)
 			_animation.trigger_throw()
 		damage += tick.damage_to_player
 	return damage
+
+
+## Das Knochengefängnis: Ein neuer Zauber lässt den Boss zaubern; schließt sich der Käfig,
+## verschwinden die Warnungen der Grabfelder, die ihn berühren.
+func _advance_cage(delta_ms: float, player: CircleHitbox) -> float:
+	var damage := _cage.advance(delta_ms, player, _phase, get_cooldown_multiplier(), _may_summon())
+	if _cage.consume_cast_started():
+		_animation.trigger_cast(_visual.get_cast_duration_ms())
+	if _cage.consume_closed():
+		_grave_field.remove_warnings_touching(_cage.get_cage().center, _gameplay.bone_cage.radius)
+	return damage
+
+
+## Ruft oder zaubert der Boss Gefängnis und Schildträger? Nur im Kampf (nicht in Ernte und
+## Erschöpfung).
+func _may_summon() -> bool:
+	return get_stance() == Stance.FIGHTING
 
 
 ## Die Seelenernte: Sie beginnt, wenn das Leben ihre Schwelle erreicht hat; der Boss kommt mit dem
@@ -317,9 +388,11 @@ func _is_harvest_due() -> bool:
 	return _hp <= _get_harvest_floor_hp()
 
 
-## Opferseelen lösen sich auf, die Ernte beginnt; das Grabfeld kommt ab jetzt im Takt der Ernte.
+## Opferseelen lösen sich auf, das Gefängnis endet ohne Einschlag, die Ernte beginnt; das Grabfeld
+## kommt ab jetzt im Takt der Ernte.
 func _begin_harvest(arena_size: Vector2, rng: RandomNumberGenerator) -> void:
 	_souls.dissolve_all()
+	_cage.cancel()
 	_harvest = SoulHarvest.create(
 		_gameplay.soul_harvest,
 		_harvests_started,
@@ -359,6 +432,8 @@ func _can_attack() -> bool:
 
 
 func _get_grave_pace() -> GraveFieldAbility.Pace:
+	if _gameplay.grave_field.pauses_while_player_caged and _cage.is_player_caged():
+		return GraveFieldAbility.Pace.PAUSED
 	match get_stance():
 		Stance.HARVESTING:
 			return GraveFieldAbility.Pace.HARVEST

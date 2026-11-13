@@ -41,6 +41,10 @@ extends Resource
 @export var soul_hunger: SoulHungerConfig
 ## Die Seelenernte bei 70 % und 40 % Leben.
 @export var soul_harvest: SoulHarvestConfig
+## Das Knochengefängnis um die Figur (ab Phase 2).
+@export var bone_cage: BoneCageConfig
+## Der Schildträger, der den Boss abschirmt (ab Phase 2).
+@export var shield_bearer: ShieldBearerConfig
 
 
 ## Die Schwellen der drei Phasen für `BossPhase`.
@@ -87,6 +91,8 @@ func _find_part_problems() -> Array[String]:
 		"sacrifice_soul": sacrifice_soul,
 		"soul_hunger": soul_hunger,
 		"soul_harvest": soul_harvest,
+		"bone_cage": bone_cage,
+		"shield_bearer": shield_bearer,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

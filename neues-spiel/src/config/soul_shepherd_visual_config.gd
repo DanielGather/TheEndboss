@@ -86,12 +86,20 @@ const CLIP_DEATH: StringName = &"death"
 @export var harvest_look: HarvestLook
 ## Optik der Seelenanker und ihrer Bänder.
 @export var anchor_look: AnchorLook
+## Optik des Knochengefängnisses (Ansage, Käfig, Zünder, Einschlag).
+@export var cage_look: CageLook
+## Optik des Schildträgers (Clips des Ritters, Erscheinen, Abfangen, Tod).
+@export var shield_bearer_look: ShieldBearerLook
 
 @export_group("Debug")
 ## Farbe des Hitbox-Kreises im Debug-Overlay.
 @export var debug_boss_color: Color = Color(0.0, 1.0, 0.0, 0.9)
 ## Farbe der Grabfelder im Debug-Overlay.
 @export var debug_zone_color: Color = Color(1.0, 0.23, 0.42, 0.9)
+## Farbe der Ziele (Seelen, Anker, Käfig, Schildträger) im Debug-Overlay.
+@export var debug_target_color: Color = Color(1.0, 0.85, 0.2, 0.9)
+## Farbe des Sprengradius und der Wachpunkte im Debug-Overlay.
+@export var debug_marker_color: Color = Color(0.4, 0.8, 1.0, 0.9)
 ## Linienbreite des Debug-Overlays.
 @export var debug_line_width_px: float = 2.0
 
@@ -119,6 +127,11 @@ func get_throw_duration_ms() -> float:
 ## Vom Beginn des Wurfs bis zum Bild, bei dem der Speer die Hand verlässt, in Millisekunden.
 func get_throw_release_delay_ms() -> float:
 	return (throw_release_frame - 1) / throw.fps * 1000.0
+
+
+## Wie lange der Zauber dauert, in Millisekunden.
+func get_cast_duration_ms() -> float:
+	return SpriteSheetMath.get_animation_duration_ms(cast.frames.size(), cast.fps)
 
 
 ## Wie lange die Treffer-Reaktion dauert, in Millisekunden.
@@ -208,6 +221,8 @@ func _find_part_problems() -> Array[String]:
 		"status_look": status_look,
 		"harvest_look": harvest_look,
 		"anchor_look": anchor_look,
+		"cage_look": cage_look,
+		"shield_bearer_look": shield_bearer_look,
 	}
 	for look_name in looks:
 		var look := looks[look_name]

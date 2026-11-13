@@ -106,3 +106,32 @@ func test_every_state_has_its_clip() -> void:
 	assert_eq(SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.WALK), &"walk")
 	assert_eq(SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.THROW), &"throw")
 	assert_eq(SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.HURT), &"hurt")
+
+
+func test_a_cast_plays_for_its_duration_and_faces_the_player() -> void:
+	# Knochengefängnis und Schildträger: `cast` (15 Bilder bei 12 fps = 1250 ms).
+	var animation := SoulShepherdAnimation.new()
+	animation.facing_right = true
+
+	animation.trigger_cast(1250.0)
+	assert_true(animation.consume_restart())
+	animation.resolve_facing(Vector2(500.0, 500.0), Vector2(100.0, 500.0), 50.0, 1.0)
+	assert_false(animation.facing_right, "zur Figur, nicht in Laufrichtung")
+	_advance(animation, 1249.0, true)
+	assert_eq(animation.state, SoulShepherdAnimation.State.CAST)
+	_advance(animation, 1.5, true)
+
+	assert_eq(animation.state, SoulShepherdAnimation.State.WALK)
+	assert_eq(
+		SoulShepherdAnimation.get_clip_name(SoulShepherdAnimation.State.CAST),
+		SoulShepherdVisualConfig.CLIP_CAST
+	)
+
+
+func test_a_cast_is_not_shown_during_the_harvest() -> void:
+	var animation := SoulShepherdAnimation.new()
+	animation.set_harvest_pose(SoulShepherdAnimation.State.CHANNEL)
+
+	animation.trigger_cast(1250.0)
+
+	assert_eq(animation.state, SoulShepherdAnimation.State.CHANNEL)

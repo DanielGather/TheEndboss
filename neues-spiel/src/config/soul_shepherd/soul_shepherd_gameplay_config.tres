@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://src/config/soul_shepherd_gameplay_config.gd" id="6_bus5l"]
 [ext_resource type="Script" path="res://src/config/soul_harvest_config.gd" id="8_2h0h2"]
 [ext_resource type="Script" path="res://src/config/soul_hunger_config.gd" id="8_783tw"]
+[ext_resource type="Script" path="res://src/config/bone_cage_config.gd" id="9_bcage"]
+[ext_resource type="Script" path="res://src/config/shield_bearer_config.gd" id="10_sbear"]
 
 [sub_resource type="Resource" id="Resource_1md1k"]
 script = ExtResource("1_qeect")
@@ -93,6 +95,12 @@ anchor_bolt = SubResource("Resource_4vuun")
 [sub_resource type="Resource" id="Resource_bus5l"]
 script = ExtResource("8_783tw")
 
+[sub_resource type="Resource" id="Resource_bcage"]
+script = ExtResource("9_bcage")
+
+[sub_resource type="Resource" id="Resource_sbear"]
+script = ExtResource("10_sbear")
+
 [resource]
 script = ExtResource("6_bus5l")
 movement = SubResource("Resource_oyo2o")
@@ -102,3 +110,5 @@ grave_field = SubResource("Resource_cwbhy")
 sacrifice_soul = SubResource("Resource_2h0h2")
 soul_hunger = SubResource("Resource_bus5l")
 soul_harvest = SubResource("Resource_3b74t")
+bone_cage = SubResource("Resource_bcage")
+shield_bearer = SubResource("Resource_sbear")

@@ -26,6 +26,8 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	copy.soul_harvest.anchor_bolt = (
 		original.soul_harvest.anchor_bolt.duplicate() as WarlockArcaneOrbConfig
 	)
+	copy.bone_cage = original.bone_cage.duplicate() as BoneCageConfig
+	copy.shield_bearer = original.shield_bearer.duplicate() as ShieldBearerConfig
 	var spears: Array[WarlockArcaneOrbConfig] = []
 	for spear in original.bone_spear:
 		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
@@ -34,11 +36,30 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 
 
 ## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001) und hat keine
-## Seelenernte: Die Phasen wechseln dann direkt bei 70 % und 40 %.
+## Seelenernte: Die Phasen wechseln dann direkt bei 70 % und 40 %. Knochengefängnis und
+## Schildträger sind aus.
 static func still_gameplay_config() -> SoulShepherdGameplayConfig:
 	var config := gameplay_config()
 	config.movement.speed = 0.0001
 	config.soul_harvest.enabled = false
+	config.bone_cage.enabled = false
+	config.shield_bearer.enabled = false
+	return config
+
+
+## Steht still, nur das Knochengefängnis (ohne Ernte, die Phasen wechseln direkt).
+static func cage_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.bone_cage.enabled = true
+	return config
+
+
+## Steht still, nur der Schildträger (ohne Ernte, die Phasen wechseln direkt).
+static func bearer_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.shield_bearer.enabled = true
 	return config
 
 

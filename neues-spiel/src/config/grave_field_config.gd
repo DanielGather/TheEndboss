@@ -14,6 +14,9 @@ extends Resource
 @export var max_zones: int = 5
 ## Abstand zwischen zwei Zonen während der Seelenernte, in Sekunden (statt des Takts der Phase).
 @export var cooldown_s_in_harvest: float = 4.0
+## Kommt keine neue Zone, solange die Figur im Knochengefängnis sitzt (sonst wäre ihr Treffer
+## unvermeidbar)? Die Uhr steht dann.
+@export var pauses_while_player_caged: bool = true
 
 @export_group("Zone")
 ## Radius der Zone (Treffer, wenn sich Zone und Figur berühren).
