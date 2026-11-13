@@ -41,6 +41,8 @@ enum DebugTrigger {
 @export var orb_view_scene: PackedScene
 ## Die Szene eines kurzen Effekts der Arkankugel (`ArcaneOrbEffect`): Einschlag und Blitz.
 @export var orb_effect_scene: PackedScene
+## Die Texte seines Regeln-Fensters (Pausenmenü, Regel 12).
+@export var info_ui: WarlockInfoUiConfig
 
 var _state: WarlockBossState = null
 var _body: WarlockBody = null
@@ -161,6 +163,11 @@ func get_state() -> WarlockBossState:
 ## Der Körper des Boss (die Szene legt ihn selbst an, damit er die Config des Boss bekommt).
 func get_body() -> WarlockBody:
 	return _body
+
+
+## Das Regeln-Fenster mit seinen Angriffen, Phasen und der Wut, gebaut aus seiner Config.
+func build_rules_info() -> DungeonInfoData:
+	return WarlockInfoBuilder.build(gameplay_config, info_ui)
 
 
 ## Löst einen Angriff oder die Wut sofort aus (Debug-Tasten F7 bis F10, nur im Debug-Build): Die

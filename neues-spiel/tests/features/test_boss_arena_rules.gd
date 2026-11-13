@@ -4,6 +4,20 @@ extends ArenaCombatTestCase
 # keine Referenz in TheIdle: alle Tests sind neu. Das Pausenmenü des Boss-Kampfes bietet gegen den
 # Warlock den Knopf "Boss-Regeln" an; er öffnet das Regeln-Fenster der Dungeons mit den Seiten
 # "Angriffe" und "Phasen und Wut". Gegen keinen Boss (Übungsziel) gibt es den Knopf nicht.
+# Etappe 7 des Seelenhirten (PRD Boss3_Seelenhirte, Abschnitt 10): Der Knopf gilt für jeden Boss mit
+# Regeln-Fenster; der Seelenhirte hat vier Seiten, der Deathknight keinen Knopf.
+
+const SOUL_SHEPHERD_ARENA_PATH: String = "res://src/features/boss_arena/soul_shepherd_arena.tscn"
+const DEATHKNIGHT_ARENA_PATH: String = "res://src/features/boss_arena/deathknight_arena.tscn"
+
+
+func _build_arena_from(path: String) -> BossArena:
+	fake_cursor = FakeCursorAdapter.new()
+	var arena := (load(path) as PackedScene).instantiate() as BossArena
+	arena.boss_rng = seeded(1)
+	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
+	add_child_autofree(arena)
+	return arena
 
 
 ## Ein Warlock mit allen drei Angriffen (die Tests der Fixture schalten sie sonst aus).
@@ -79,3 +93,44 @@ func test_the_window_shows_the_values_of_the_config_of_this_fight() -> void:
 		found = found or line.contains("33 Schaden")
 	assert_true(found, "die Zahl der Config steht im Text")
 	popup.hide()
+
+
+func test_the_soul_shepherd_offers_his_rules_with_four_pages() -> void:
+	var arena := _build_arena_from(SOUL_SHEPHERD_ARENA_PATH)
+	assert_true(_rules_button_of(arena).visible)
+	assert_eq(_rules_button_of(arena).text, "Boss-Regeln")
+	arena.pause()
+
+	_rules_button_of(arena).pressed.emit()
+
+	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
+	assert_true(popup.visible)
+	assert_eq(
+		popup.get_navigation_labels(),
+		["Angriffe", "Adds und Ziele", "Phasen", "Ausrüstung"] as Array[String]
+	)
+	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Der Seelenhirte")
+	popup.hide()
+
+
+func test_the_soul_shepherd_shows_the_factors_of_this_fight() -> void:
+	# Kupferhandschuhe (+50 Leben): Leben × 1,5, Mechaniken × (1 + 0,7 × 0,5) = 1,35.
+	start_game_with_active_item("copper_gloves")
+	var arena := _build_arena_from(SOUL_SHEPHERD_ARENA_PATH)
+	arena.pause()
+	_rules_button_of(arena).pressed.emit()
+	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
+
+	popup.select_category(InfoSection.Category.BOSS_EQUIPMENT)
+
+	assert_eq(
+		popup.get_panel().get_line_texts("Dieser Kampf"),
+		["Ziele haben × 1 Leben, Mechaniken machen × 1,35 Schaden, Heilung 50 %."] as Array[String]
+	)
+	popup.hide()
+
+
+func test_the_deathknight_has_no_rules_button() -> void:
+	var arena := _build_arena_from(DEATHKNIGHT_ARENA_PATH)
+
+	assert_false(_rules_button_of(arena).visible)

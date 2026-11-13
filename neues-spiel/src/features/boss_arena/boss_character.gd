@@ -112,6 +112,12 @@ func get_player_healing_multiplier() -> float:
 	return 1.0
 
 
+## Der Inhalt seines Regeln-Fensters (Regel 12), das der Knopf im Pausenmenü öffnet. Standard:
+## `null` = kein Fenster, kein Knopf (Deathknight).
+func build_rules_info() -> DungeonInfoData:
+	return null
+
+
 ## Was an diesem Boss für die Figur ohne Ausrüstung nicht schaffbar ist (PRD Seelenhirte, Abschnitt
 ## 12); die Arena meldet es beim Kampfstart als Fehler. Standard: nichts.
 func find_feasibility_problems(_baseline: PlayerBaseline) -> Array[String]:

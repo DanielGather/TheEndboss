@@ -9,8 +9,6 @@ extends Resource
 @export_group("Fenster")
 ## Titel des Fensters.
 @export var title: String = "Warlock"
-## Knopf im Pausenmenü des Boss-Kampfes.
-@export var rules_button_text: String = "Boss-Regeln"
 
 @export_group("Verfügbarkeit")
 ## Wann ein Angriff kommt, wenn er von Anfang an verfügbar ist.
@@ -170,7 +168,6 @@ func validate() -> Array[String]:
 func _get_texts() -> Dictionary[String, String]:
 	return {
 		"title": title,
-		"rules_button_text": rules_button_text,
 		"availability_from_start_text": availability_from_start_text,
 		"availability_from_phase_format": availability_from_phase_format,
 		"availability_range_format": availability_range_format,

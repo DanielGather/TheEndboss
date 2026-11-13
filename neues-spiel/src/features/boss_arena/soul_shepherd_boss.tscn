@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/shield_bearer_layer.gd" id="15_bearers"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/sweep_wall_view.tscn" id="16_flood"]
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/berserk_view.gd" id="17_berserk"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_ui_config.tres" id="18_ui"]
 
 [node name="SoulShepherdBoss" type="Node2D"]
 texture_filter = 1
@@ -27,6 +28,7 @@ spear_view_scene = ExtResource("5_spear")
 spear_effect_scene = ExtResource("6_spear_effect")
 health_bar_scene = ExtResource("7_bar")
 damage_number_scene = ExtResource("9_number")
+ui_config = ExtResource("18_ui")
 
 [node name="HarvestTint" type="Node2D" parent="."]
 unique_name_in_owner = true

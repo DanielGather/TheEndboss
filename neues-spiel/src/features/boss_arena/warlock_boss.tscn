@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/rotating_beams_view.tscn" id="13_beams"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="8_bar"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/warlock_debug_overlay.tscn" id="9_overlay"]
+[ext_resource type="Resource" path="res://src/config/warlock_info_ui_config.tres" id="14_info"]
 
 [node name="WarlockBoss" type="Node2D"]
 texture_filter = 1
@@ -19,6 +20,7 @@ visual_config = ExtResource("3_visual")
 body_scene = ExtResource("4_body")
 orb_view_scene = ExtResource("10_orb")
 orb_effect_scene = ExtResource("11_orb_effect")
+info_ui = ExtResource("14_info")
 
 [node name="SweepWall" parent="." instance=ExtResource("12_wall")]
 unique_name_in_owner = true

@@ -40,6 +40,8 @@ const BOLT_KEY_FACTOR: int = 100000
 @export var health_bar_scene: PackedScene
 ## Die Szene einer Schadens- oder Heilzahl (`DamageNumber`), für die Heilung durch eine Seele.
 @export var damage_number_scene: PackedScene
+## Texte des Regeln-Fensters, Ansagen und Töne.
+@export var ui_config: SoulShepherdUiConfig
 
 var _state: SoulShepherdState = null
 ## Das Profil der Figur; ohne Übergabe der Stand ohne Ausrüstung (beide Verhältnisse 1).
@@ -229,6 +231,12 @@ func get_player_healing_multiplier() -> float:
 	if _state == null:
 		return 1.0
 	return _state.get_player_healing_multiplier()
+
+
+## Das Regeln-Fenster mit vier Seiten; die Seite „Ausrüstung“ zeigt die Faktoren aus dem Profil
+## dieses Kampfes.
+func build_rules_info() -> DungeonInfoData:
+	return SoulShepherdInfoBuilder.build(gameplay_config, _profile, ui_config)
 
 
 ## Die Schaffbarkeits-Prüfung mit den Grundwerten der Config (nicht den skalierten des Zustands).
