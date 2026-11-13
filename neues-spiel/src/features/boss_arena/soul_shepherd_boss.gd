@@ -44,6 +44,8 @@ const BOLT_KEY_FACTOR: int = 100000
 @export var ui_config: SoulShepherdUiConfig
 
 var _state: SoulShepherdState = null
+## Ansagen und Töne (entsteht mit `begin`).
+var _cues: SoulShepherdCues = null
 ## Das Profil der Figur; ohne Übergabe der Stand ohne Ausrüstung (beide Verhältnisse 1).
 var _profile: PlayerCombatProfile = PlayerCombatProfile.create(1.0, 1.0, 1.0, 1.0)
 var _spear_arts: Array[ArcaneOrbArt] = []
@@ -122,6 +124,7 @@ func _ready() -> void:
 ## richtet sich nach dem Profil, das bis dahin übergeben wurde.
 func begin(start_position: Vector2) -> void:
 	_state = SoulShepherdState.create(gameplay_config, visual_config, start_position, _profile)
+	_cues = SoulShepherdCues.create(ui_config)
 	_sync_body_and_bar()
 
 
@@ -147,6 +150,8 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_flood(arena_size)
 	_sync_berserk(arena_size)
 	_sync_status()
+	for text in _cues.observe(_state):
+		announced.emit(text)
 	if _is_debug_visible:
 		_show_debug_shapes()
 	return damage_to_player
@@ -414,8 +419,9 @@ func _sync_souls(healed: float) -> void:
 		_announce_arrival(look, healed)
 
 
-## Eine Seele ist angekommen: Ring auf den Boss, grüne Heilzahl, Kamerawackeln.
+## Eine Seele ist angekommen: Ring auf den Boss, grüne Heilzahl, Kamerawackeln, Ton.
 func _announce_arrival(look: SoulLook, healed: float) -> void:
+	AudioService.play(SoundEvent.Id.SOUL_ARRIVED)
 	var boss_position := _state.get_position()
 	_soul_effects.add_child(
 		SoulEffects.arrival(look, _soul_art, boss_position, gameplay_config.hitbox_radius)
@@ -564,6 +570,7 @@ func _sync_anchor_views(harvest: SoulHarvest) -> void:
 			continue
 		var view := _anchor_views[anchor_id]
 		if harvest != null:
+			AudioService.play(SoundEvent.Id.ANCHOR_DESTROYED)
 			_harvest_view.shatter_anchor(view.position, view.get_band_points())
 			shake_requested.emit(anchor_look.destroy_shake_px, anchor_look.destroy_shake_ms)
 		view.release()

@@ -27,6 +27,10 @@ extends Resource
 ## Knopf, der das Regeln-Fenster des Boss öffnet (nur bei einem Boss mit Regeln-Fenster).
 @export var rules_button_text: String = "Boss-Regeln"
 
+@export_group("Ansagen")
+## So lange steht eine Ansage des Boss oben in der Mitte, in Millisekunden.
+@export var announcement_duration_ms: float = 1800.0
+
 @export_group("Beute")
 ## Kantenlänge des Symbols auf einer Karte, in Pixeln der Basisauflösung. Die Referenz hat 40
 ## (`size={40}` in BossLootChoice.tsx); die Oberfläche hier ist größer als dort (Schrift 24 statt
@@ -64,6 +68,10 @@ func validate() -> Array[String]:
 
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
+	if not is_finite(announcement_duration_ms) or announcement_duration_ms <= 0.0:
+		problems.append(
+			"announcement_duration_ms muss größer als 0 sein (ist %s)." % announcement_duration_ms
+		)
 	if victory_format.count("%s") != 1:
 		problems.append('victory_format braucht genau einen Platzhalter "%s" (der Boss).')
 	if claimed_format.count("%s") != 1:

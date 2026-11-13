@@ -86,6 +86,7 @@ func sync(ability: BoneCageAbility) -> void:
 	if ability.consume_escaped():
 		_play_escaped()
 	for blast_center in ability.consume_blasts():
+		AudioService.play(SoundEvent.Id.CAGE_BLAST)
 		_play_blast(blast_center)
 	if cage == null:
 		_hide_all()

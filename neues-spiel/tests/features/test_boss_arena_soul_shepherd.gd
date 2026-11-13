@@ -106,6 +106,33 @@ func test_the_boss_reports_an_unfeasible_config() -> void:
 	assert_string_contains(" ".join(problems), "bone_cage")
 
 
+func test_an_announcement_of_the_boss_shows_at_the_top_and_goes_away() -> void:
+	# PRD 10: kurze Texte oben in der Mitte; hier 50 ms statt der echten Dauer.
+	fake_cursor = FakeCursorAdapter.new()
+	var arena := (load(SOUL_SHEPHERD_ARENA_PATH) as PackedScene).instantiate() as BossArena
+	arena.encounter_ui_config = arena.encounter_ui_config.duplicate() as BossEncounterUiConfig
+	arena.encounter_ui_config.announcement_duration_ms = 50.0
+	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
+	add_child_autofree(arena)
+	var label := arena.get_node("%Announcement") as Label
+	assert_false(label.visible)
+
+	arena.get_boss().announced.emit("Gefangen!")
+	assert_true(label.visible)
+	assert_eq(label.text, "Gefangen!")
+	arena.get_boss().announced.emit("Seelenflut!")
+	assert_eq(label.text, "Seelenflut!", "eine neue ersetzt die alte")
+	await wait_seconds(0.2)
+
+	assert_false(label.visible)
+
+
+func test_the_real_announcements_last_long_enough_to_read() -> void:
+	var arena := _build_soul_shepherd_arena()
+
+	assert_eq(arena.encounter_ui_config.announcement_duration_ms, 1800.0)
+
+
 func test_more_life_of_the_player_makes_the_mechanics_hit_harder() -> void:
 	# Kupferhandschuhe (+50 Leben): 150 statt 100, Grabfeld 15 × (1 + 0,7 × 0,5) = 20,25.
 	start_game_with_active_item("copper_gloves")

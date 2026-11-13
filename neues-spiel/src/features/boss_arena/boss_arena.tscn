@@ -102,6 +102,16 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
 
+[node name="Announcement" type="Label" parent="HudLayer/HudMargin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"BannerLabel"
+horizontal_alignment = 1
+
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 

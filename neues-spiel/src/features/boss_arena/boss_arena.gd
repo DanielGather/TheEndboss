@@ -138,6 +138,8 @@ var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
+## Zählt die Ansagen; nur die zuletzt gezeigte blendet ihr Timer aus.
+var _announcement_serial: int = 0
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _player: PlayerCharacter = %Player
@@ -151,6 +153,7 @@ var _practice_readout: PracticeReadout = null
 @onready var _ability_bar: AbilityBar = %AbilityBar
 @onready var _artwork_effect_bar: ArtworkEffectBar = %ArtworkEffectBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
+@onready var _announcement: Label = %Announcement
 
 
 func _ready() -> void:
@@ -832,8 +835,22 @@ func _install_boss() -> void:
 	_boss.defeated.connect(_on_boss_defeated)
 	AudioService.play(SoundEvent.Id.BOSS_APPEAR)
 	_boss.shake_requested.connect(_camera.shake)
+	_boss.announced.connect(_show_announcement)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
+
+
+## Eine Ansage des Boss oben in der Mitte, `announcement_duration_ms` lang; eine neue ersetzt die
+## alte (wie der Hinweis im Dungeon).
+func _show_announcement(text: String) -> void:
+	_announcement.text = text
+	_announcement.visible = true
+	_announcement_serial += 1
+	var shown_serial := _announcement_serial
+	var duration_s := encounter_ui_config.announcement_duration_ms / 1000.0
+	await get_tree().create_timer(duration_s, false).timeout
+	if shown_serial == _announcement_serial:
+		_announcement.visible = false
 
 
 ## Das Profil der Spielfigur beim Kampfstart (PRD Seelenhirte, Abschnitt 4): Schaden pro Sekunde und

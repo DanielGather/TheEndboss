@@ -16,6 +16,8 @@ signal defeated
 ## Der Boss möchte die Kamera wackeln lassen (Stärke in Pixeln, Dauer in Millisekunden); die Arena
 ## verbindet es für jeden Boss mit ihrer Kamera.
 signal shake_requested(shake_px: float, shake_ms: float)
+## Der Boss sagt eine Mechanik an (kurzer Text); die Arena zeigt ihn oben in der Mitte.
+signal announced(text: String)
 
 ## Die Nummer des Boss selbst in `get_targets` (Standard: sein einziges Ziel).
 const BOSS_TARGET_ID: int = 0
