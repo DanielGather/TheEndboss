@@ -102,6 +102,10 @@ const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = 
 ## Einhängen, um den Release-Build nachzustellen.
 var is_debug_build: bool = OS.is_debug_build()
 
+## Debug-Taste „Spieler unverwundbar“ (nur im Debug-Build gegen den Seelenhirten): Die Figur nimmt
+## keinen Schaden.
+var player_debug_invulnerable: bool = false
+
 ## Ersetzt die Spielzahlen des Boss (leer: die der Boss-Szene). Ein Test setzt sie vor dem
 ## Einhängen.
 var boss_gameplay_config: WarlockGameplayConfig = null
@@ -197,6 +201,7 @@ func _ready() -> void:
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
 	_install_warlock_debug_buttons()
+	_install_soul_shepherd_debug_controls()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -260,6 +265,28 @@ func trigger_warlock_debug(
 	if not is_debug or not _boss is WarlockBoss or not _is_fighting():
 		return
 	(_boss as WarlockBoss).trigger_debug(trigger)
+
+
+## Im Debug-Build gegen den Seelenhirten: Tasten und Knöpfe für seine Mechaniken und „Spieler
+## unverwundbar“.
+func _install_soul_shepherd_debug_controls() -> void:
+	if not is_debug_build or not _boss is SoulShepherdBoss:
+		return
+	var controls := SoulShepherdDebugControls.new()
+	controls.trigger_requested.connect(trigger_soul_shepherd_debug)
+	controls.invulnerability_toggle_requested.connect(
+		func() -> void: player_debug_invulnerable = not player_debug_invulnerable
+	)
+	$HudLayer.add_child(controls)
+
+
+## Löst eine Mechanik des Seelenhirten aus (nur im Debug-Build und im laufenden Kampf gegen ihn).
+func trigger_soul_shepherd_debug(
+	trigger: SoulShepherdBoss.DebugTrigger, is_debug: bool = is_debug_build
+) -> void:
+	if not is_debug or not _boss is SoulShepherdBoss or not _is_fighting():
+		return
+	(_boss as SoulShepherdBoss).trigger_debug(trigger)
 
 
 ## Ein Frame mit der Mausposition der Arena als Zielpunkt: Die Kamera rechnet das Fenster in
@@ -894,7 +921,7 @@ func _apply_contact_damage() -> void:
 ## kann. Sonst sinkt das Leben höchstens bis 0, die Leiste hört auf das Signal. Fällt es auf 0,
 ## fängt die Phönixfeder den Tod ab; sonst entscheidet am Ende des Frames `_decide_encounter`.
 func _damage_player(amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or player_debug_invulnerable:
 		return
 	if _defense.absorb_hit():
 		_show_defense()

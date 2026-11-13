@@ -20,6 +20,25 @@ extends BossCharacter
 ## Mit allen Funktionen der `BossCharacter`-Schnittstelle hat die Klasse mehr als 20 öffentliche
 ## Funktionen (gdlint-Regel hier abgeschaltet, wie in `SoulShepherdState`).
 
+## Was die Debug-Tasten im Kampf gegen ihn auslösen (PRD Abschnitt 13); „Spieler unverwundbar“
+## schaltet die Arena.
+enum DebugTrigger {
+	## Ein Portal der Opferseele jetzt.
+	SOUL,
+	## Ein Knochengefängnis jetzt.
+	CAGE,
+	## Ein Schildträger jetzt.
+	BEARER,
+	## Eine Seelenflut jetzt.
+	FLOOD,
+	## Die nächste Seelenernte (das Leben sinkt auf ihre Schwelle).
+	HARVEST,
+	## Phase 3 ohne Ernte.
+	PHASE_THREE,
+	## Der Berserker jetzt.
+	BERSERK,
+}
+
 ## Der Immun-Schimmer auf dem Körper (PRD 9.5).
 const IMMUNE_SHIMMER_SHADER: Shader = preload(
 	"res://src/features/boss_arena/soul_shepherd/immune_shimmer.gdshader"
@@ -79,6 +98,7 @@ var _has_announced_defeat: bool = false
 @onready var _spear_effects: Node2D = %SpearEffects
 @onready var _health_bar: EntityHealthBar = %HealthBar
 @onready var _debug_overlay: SoulShepherdDebugOverlay = %DebugOverlay
+@onready var _debug_line: Label = %DebugLine
 @onready var _soul_portals: Node2D = %SoulPortals
 @onready var _souls: Node2D = %Souls
 @onready var _soul_effects: Node2D = %SoulEffects
@@ -238,6 +258,28 @@ func get_player_healing_multiplier() -> float:
 	return _state.get_player_healing_multiplier()
 
 
+## Löst eine Mechanik sofort aus (Debug-Tasten, nur im Debug-Build): Abklingzeit und Phase zählen
+## nicht, die Sperren schon (lebende Seele, Ernte, Abstandsregel); Abgeschaltetes bleibt aus.
+func trigger_debug(trigger: DebugTrigger) -> void:
+	if _state == null or _state.is_defeated():
+		return
+	match trigger:
+		DebugTrigger.SOUL:
+			_state.get_souls().request_spawn()
+		DebugTrigger.CAGE:
+			_state.get_bone_cage().request_cast()
+		DebugTrigger.BEARER:
+			_state.get_shield_bearers().request_call()
+		DebugTrigger.FLOOD:
+			_state.request_flood()
+		DebugTrigger.HARVEST:
+			_state.force_next_harvest()
+		DebugTrigger.PHASE_THREE:
+			_state.force_phase_three()
+		DebugTrigger.BERSERK:
+			_state.get_berserk().request_start()
+
+
 ## Das Regeln-Fenster mit vier Seiten; die Seite „Ausrüstung“ zeigt die Faktoren aus dem Profil
 ## dieses Kampfes.
 func build_rules_info() -> DungeonInfoData:
@@ -310,6 +352,7 @@ func _show_debug_shapes() -> void:
 		markers,
 		boxes
 	)
+	_debug_line.text = SoulShepherdDebugLine.build(_state, gameplay_config, _profile)
 
 
 func _sync_body_and_bar() -> void:

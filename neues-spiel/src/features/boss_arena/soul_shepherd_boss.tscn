@@ -110,3 +110,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 visible = false
 script = ExtResource("8_overlay")
+
+[node name="DebugLine" type="Label" parent="DebugOverlay"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 120.0
+mouse_filter = 2

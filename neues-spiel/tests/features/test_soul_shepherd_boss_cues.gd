@@ -135,9 +135,12 @@ func test_the_cage_casts_then_closes_with_an_announcement_and_blasts() -> void:
 	_steps(boss, 10)
 	assert_eq(_announcements, ["Gefangen!"] as Array[String])
 	assert_eq(_voices(SoundEvent.Id.CAGE_CLOSED), 1)
-	_steps(boss, 45, PLAYER + Vector2(300.0, 0.0))
+	_steps(boss, 5)
+	_steps(boss, 40, PLAYER + Vector2(300.0, 0.0))
 
 	assert_eq(_voices(SoundEvent.Id.CAGE_BLAST), 1)
+	assert_eq(_announcements, ["Gefangen!"] as Array[String], "nur beim Schließen")
+	assert_eq(_voices(SoundEvent.Id.CAGE_CLOSED), 1)
 
 
 # --- Seelenflut ---
@@ -150,8 +153,10 @@ func test_the_flood_announces_with_the_wall_warning() -> void:
 	assert_eq(_announcements, [] as Array[String])
 
 	_steps(boss, 1)
-
 	assert_eq(_announcements, ["Seelenflut!"] as Array[String])
+	_steps(boss, 5)
+
+	assert_eq(_announcements, ["Seelenflut!"] as Array[String], "nur beim Beginn der Warnung")
 	assert_eq(_voices(SoundEvent.Id.BOSS_WALL_WARNING), 1)
 
 
