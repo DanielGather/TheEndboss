@@ -167,6 +167,33 @@ func test_blink_is_not_held_by_the_constraint() -> void:
 	assert_gt(player_of(arena).position.x, PLAYER_START.x + 250.0)
 
 
+func test_a_caged_player_fires_from_inside_the_cage_and_hits_its_wall() -> void:
+	# Der Käfig (Radius 70) liegt 52 links der Figur, sie steht an seinem Rand. Die Stabspitze
+	# (972, 902) liegt 124 von seiner Mitte, also draußen; der Feuerball startet auf der Wand.
+	var arena := _build_arena_with_fake_boss()
+	var cage_center := PLAYER_START - Vector2(52.0, 0.0)
+	_boss_of(arena).constraint = PlayerConstraint.create(cage_center, 70.0)
+	_boss_of(arena).targets = [
+		CombatTarget.create(9, CircleHitbox.create(cage_center, 70.0), CombatTarget.Kind.CAGE)
+	]
+
+	_shoot_once(arena, Vector2(1700.0, 902.0))
+
+	assert_eq(_boss_of(arena).damage_by_target.get(9), 1.0)
+
+
+func test_a_player_outside_the_constraint_fires_from_the_staff() -> void:
+	# Hinausgeblinkt: Der Kreis hält den Start des Feuerballs nicht mehr fest.
+	var arena := _build_arena_with_fake_boss()
+	var far_center := PLAYER_START - Vector2(400.0, 0.0)
+	_boss_of(arena).constraint = PlayerConstraint.create(far_center, 70.0)
+	_boss_of(arena).targets = [_target(4, Vector2(1100.0, 902.0), 20.0)]
+
+	_shoot_once(arena, Vector2(1700.0, 902.0))
+
+	assert_eq(_boss_of(arena).damage_by_target.get(4), 1.0)
+
+
 # --- Kontakt ---
 
 

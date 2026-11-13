@@ -72,3 +72,45 @@ func test_the_entry_point_counts_not_the_distance_of_the_middle() -> void:
 	]
 
 	assert_eq(flight.find_first_target(targets, HIT_RADIUS).target_id, 2)
+
+
+# --- Käfigwand (PRD 3.5) ---
+# Der Käfig bei (500, 500), Radius 70, ist eine Wand: Ein Feuerball trifft ihn, wenn er die
+# Kreislinie berührt (Abstand zur Mitte zwischen 70 − 22,5 = 47,5 und 70 + 22,5 = 92,5), nicht
+# schon innen in der Mitte.
+
+
+func _cage(center: Vector2 = Vector2(500.0, 500.0)) -> CombatTarget:
+	return CombatTarget.create(9, CircleHitbox.create(center, 70.0), CombatTarget.Kind.CAGE)
+
+
+func test_inside_the_cage_away_from_the_wall_nothing_is_struck() -> void:
+	var targets: Array[CombatTarget] = [_cage()]
+
+	assert_null(FlightFixture.flight_at(Vector2(500.0, 500.0)).find_first_target(targets, 22.5))
+	assert_null(FlightFixture.flight_at(Vector2(547.0, 500.0)).find_first_target(targets, 22.5))
+
+
+func test_the_wall_is_struck_from_inside_and_from_outside() -> void:
+	var targets: Array[CombatTarget] = [_cage()]
+
+	assert_not_null(FlightFixture.flight_at(Vector2(547.5, 500.0)).find_first_target(targets, 22.5))
+	assert_not_null(FlightFixture.flight_at(Vector2(592.5, 500.0)).find_first_target(targets, 22.5))
+	assert_null(FlightFixture.flight_at(Vector2(593.0, 500.0)).find_first_target(targets, 22.5))
+
+
+func test_a_target_inside_the_cage_touched_earlier_is_struck_before_the_wall() -> void:
+	# Feuerball (550, 500) nach rechts. Wand: zuletzt über 47,5 bei 547,5, Eintritt −2,5. Add
+	# (575, 500), Radius 10: Eintritt 25 − 32,5 = −7,5. Das Add lag zuerst auf dem Weg.
+	var flight := FlightFixture.flight_at(Vector2(550.0, 500.0))
+	var targets: Array[CombatTarget] = [_cage(), _target(4, Vector2(575.0, 500.0), 10.0)]
+
+	assert_eq(flight.find_first_target(targets, HIT_RADIUS).target_id, 4)
+
+
+func test_the_wall_is_struck_before_a_target_behind_it() -> void:
+	# Add (612, 500), Radius 40: Eintritt 62 − 62,5 = −0,5; die Wand (−2,5) kam zuerst.
+	var flight := FlightFixture.flight_at(Vector2(550.0, 500.0))
+	var targets: Array[CombatTarget] = [_target(4, Vector2(612.0, 500.0), 40.0), _cage()]
+
+	assert_eq(flight.find_first_target(targets, HIT_RADIUS).target_id, 9)

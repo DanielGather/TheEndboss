@@ -60,3 +60,12 @@ func test_a_body_bigger_than_the_circle_is_held_in_the_middle() -> void:
 	var clamped := _constraint().clamp_center(_body_at(Vector2(10.0, 0.0), 80.0))
 
 	assert_eq(clamped, CENTER)
+
+
+func test_a_point_inside_stays_and_one_outside_moves_to_the_edge() -> void:
+	# Die Stabspitze ragt aus dem Käfig: Der Feuerball startet auf dem Rand in ihrer Richtung.
+	var constraint := _constraint()
+
+	assert_eq(constraint.clamp_point(CENTER + Vector2(30.0, 10.0)), CENTER + Vector2(30.0, 10.0))
+	assert_eq(constraint.clamp_point(CENTER + Vector2(120.0, 0.0)), CENTER + Vector2(70.0, 0.0))
+	assert_eq(constraint.clamp_point(CENTER + Vector2(0.0, -70.0)), CENTER + Vector2(0.0, -70.0))

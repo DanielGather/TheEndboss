@@ -95,23 +95,40 @@ func get_status(
 ## des Ziels, wie `get_status`). Berührt er mehrere, das erste auf seinem Weg: das, in dessen
 ## berührbaren Kreis er auf seiner geraden Bahn am frühesten eingetreten ist (nicht die Reihenfolge
 ## der Liste; bei Gleichstand das vordere der Liste). `null`, wenn er keines berührt.
+##
+## Der Käfig (`CombatTarget.Kind.CAGE`, PRD 3.5) ist eine Wand: Berührt ist er, wenn der Feuerball
+## seine Kreislinie berührt, von innen wie von außen; innen fern der Wand fliegt er frei.
 func find_first_target(targets: Array[CombatTarget], hit_radius: float) -> CombatTarget:
 	var direction := velocity.normalized()
 	var first: CombatTarget = null
 	var first_entry := INF
 	for target in targets:
-		var reach := hit_radius + target.hitbox.radius
-		var offset := target.hitbox.center - position
-		if offset.length() > reach:
-			continue
-		# Eintrittspunkt auf der Bahn, gemessen ab der jetzigen Position (negativ = schon hinter ihr).
-		var along := offset.dot(direction)
-		var across_squared := offset.length_squared() - along * along
-		var entry := along - sqrt(maxf(0.0, reach * reach - across_squared))
+		var entry := _find_entry(target, hit_radius, direction)
 		if entry < first_entry:
 			first = target
 			first_entry = entry
 	return first
+
+
+## Wo der Feuerball auf seiner Bahn in den berührbaren Bereich des Ziels eingetreten ist, gemessen
+## ab der jetzigen Position (negativ = schon hinter ihr); `INF`, wenn er das Ziel nicht berührt.
+func _find_entry(target: CombatTarget, hit_radius: float, direction: Vector2) -> float:
+	var radius := target.hitbox.radius
+	var offset := target.hitbox.center - position
+	var distance := offset.length()
+	var along := offset.dot(direction)
+	var across_squared := offset.length_squared() - along * along
+	if target.kind != CombatTarget.Kind.CAGE or distance > radius:
+		var reach := hit_radius + radius
+		if distance > reach:
+			return INF
+		return along - sqrt(maxf(0.0, reach * reach - across_squared))
+	# Innen im Käfig: berührt erst ab dem inneren Rand der Wand; eingetreten ist er dort, wo er
+	# diesen Kreis zuletzt verlassen hat.
+	var inner := maxf(0.0, radius - hit_radius)
+	if distance < inner:
+		return INF
+	return along + sqrt(maxf(0.0, inner * inner - across_squared))
 
 
 ## Wo der Einschlag gezeigt wird: dort, wo der Feuerball ist, bei einem Fehlschuss am Rand der

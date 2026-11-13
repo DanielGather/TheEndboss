@@ -614,10 +614,14 @@ func _try_fire_at(aim_point: Vector2) -> void:
 
 
 ## Der Feuerball startet an der Stabspitze und fliegt von dort GERADE auf den Zielpunkt (nicht
-## parallel zur Linie Körpermitte-Ziel).
+## parallel zur Linie Körpermitte-Ziel). Sitzt die Figur in einem Käfig (Bewegungsgrenze des
+## Boss), startet er höchstens auf dessen Rand: Ihre Feuerbälle treffen die Käfigwand.
 func _launch_fireball(aim_point: Vector2) -> void:
 	var muzzle := _player.get_muzzle_position()
 	var direction_rad := Aim.launch_angle_rad(_player.position, muzzle, aim_point)
+	var constraint := _boss.get_player_constraint() if _boss != null else null
+	if constraint != null and constraint.contains(_player.get_hitbox().center):
+		muzzle = constraint.clamp_point(muzzle)
 	_weapon.launch(muzzle, direction_rad, _fireball_stats)
 
 

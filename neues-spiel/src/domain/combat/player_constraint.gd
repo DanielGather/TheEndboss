@@ -24,6 +24,16 @@ func contains(point: Vector2) -> bool:
 	return center.distance_to(point) <= radius
 
 
+## Der Punkt, in den Kreis geholt: unverändert, wenn er darin liegt, sonst in seiner Richtung auf
+## den Rand. So startet ein Feuerball der gefangenen Figur im Käfig, auch wenn die Stabspitze
+## hinausragt.
+func clamp_point(point: Vector2) -> Vector2:
+	var offset := point - center
+	if offset.length() <= radius:
+		return point
+	return center + offset.normalized() * radius
+
+
 ## Die Mitte, auf die der Körper muss, damit er ganz im Kreis liegt: unverändert, wenn er schon
 ## passt, sonst in seiner Richtung zurück an den Rand. Ist der Körper größer als der Kreis, die
 ## Mitte des Kreises.
