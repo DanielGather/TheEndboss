@@ -26,3 +26,4 @@ Dieselben Regeln wie oben: Pro Datei oder Ordner eine Zeile, Status `ungeklärt`
 | Ordner/Datei | Phase | Quelle | Lizenz | Status |
 |---|---|---|---|---|
 | `assets/audio/spells/level_up.wav` (Ereignis `LEVEL_UP`) | 9 | Von Daniel abgelegt; die Quelle nennt nur Daniel | ungeklärt | ungeklärt |
+| `assets/audio/spells/soul_portal.wav` (`SOUL_PORTAL`), `soul_arrived.wav` (`SOUL_ARRIVED`), `anchor_destroyed.wav` (`ANCHOR_DESTROYED`), `cage_closed.wav` (`CAGE_CLOSED`), `cast_almost_full.wav` (`CAST_ALMOST_FULL`); `assets/audio/hits/cage_blast.wav` (`CAGE_BLAST`) | Boss 3 | Kopien aus Daniels Auswahl `SoundEffekte/_Auswahl_Spiel_Godot` (`blitz_arc`, `heilung_buff`, `eis_treffer_crack`, `eis_treffer_crush`, `strahl_aufladen`, `gegner_tod_explosion`), nach Dateinamen zugeordnet; Quelle nennt nur Daniel | ungeklärt | ungeklärt |

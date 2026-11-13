@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://src/config/audio/sound_event_def.gd" id="2_oxm7l"]
 [ext_resource type="AudioStream" path="res://assets/audio/spells/level_up.wav" id="3_w684l"]
 [ext_resource type="Script" path="res://src/config/audio/audio_config.gd" id="4_sy7qb"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/soul_portal.wav" id="5_soul_portal"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/soul_arrived.wav" id="6_soul_arrived"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/anchor_destroyed.wav" id="7_anchor_destroyed"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/cage_closed.wav" id="8_cage_closed"]
+[ext_resource type="AudioStream" path="res://assets/audio/hits/cage_blast.wav" id="9_cage_blast"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/cast_almost_full.wav" id="10_cast_almost_full"]
 
 [sub_resource type="Resource" id="Resource_4rtrs"]
 script = ExtResource("1_eyu5n")
@@ -156,7 +162,49 @@ event = 29
 script = ExtResource("2_oxm7l")
 event = 30
 
+[sub_resource type="Resource" id="Resource_soul_portal"]
+script = ExtResource("2_oxm7l")
+event = 31
+streams = Array[AudioStream]([ExtResource("5_soul_portal")])
+max_voices = 2
+
+[sub_resource type="Resource" id="Resource_soul_arrived"]
+script = ExtResource("2_oxm7l")
+event = 32
+streams = Array[AudioStream]([ExtResource("6_soul_arrived")])
+max_voices = 2
+max_length_ms = 2500
+fade_out_ms = 300
+
+[sub_resource type="Resource" id="Resource_anchor_destroyed"]
+script = ExtResource("2_oxm7l")
+event = 33
+streams = Array[AudioStream]([ExtResource("7_anchor_destroyed")])
+max_voices = 2
+max_length_ms = 2500
+fade_out_ms = 300
+
+[sub_resource type="Resource" id="Resource_cage_closed"]
+script = ExtResource("2_oxm7l")
+event = 34
+streams = Array[AudioStream]([ExtResource("8_cage_closed")])
+max_voices = 2
+
+[sub_resource type="Resource" id="Resource_cage_blast"]
+script = ExtResource("2_oxm7l")
+event = 35
+streams = Array[AudioStream]([ExtResource("9_cage_blast")])
+max_voices = 2
+
+[sub_resource type="Resource" id="Resource_cast_almost_full"]
+script = ExtResource("2_oxm7l")
+event = 36
+streams = Array[AudioStream]([ExtResource("10_cast_almost_full")])
+max_voices = 2
+max_length_ms = 2500
+fade_out_ms = 300
+
 [resource]
 script = ExtResource("4_sy7qb")
-events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0")])
+events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full")])
 ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd")])
