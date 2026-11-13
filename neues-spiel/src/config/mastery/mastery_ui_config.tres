@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="MasteryUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/mastery_ui_config.gd" id="1_ui"]
+
+[resource]
+script = ExtResource("1_ui")
+coming_soon_names = PackedStringArray("Feuerwelle", "Flammenmantel", "Meteorschauer")

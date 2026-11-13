@@ -1,0 +1,112 @@
+class_name MasteryUiConfig
+extends Resource
+## Texte und Optik des Talente-Screens (PRD Feuerball-Talentbaum 8.2). Die Knotenzustände sind nie
+## nur eine Farbe: Gesperrte Knoten zeigen ein Schloss und ihre Schwelle, gewählte ein Häkchen.
+
+@export_group("Texte")
+## Überschrift des Baums; Platzhalter `{name}` (Name der Fähigkeit). Beispiel: "Feuerball-Talente".
+@export var tree_title_format: String = "{name}-Talente"
+## Die Kills der Fähigkeit; Platzhalter `{kills}` (mit Tausenderpunkt).
+@export var kills_format: String = "{kills} Kills"
+## Weg zum nächsten Rang; Platzhalter `{remaining}` (fehlende Kills) und `{rank}` (Nummer).
+@export var next_rank_format: String = "Noch {remaining} Kills bis Rang {rank}"
+## Text, wenn alle Ränge frei sind.
+@export var all_ranks_text: String = "Alle Ränge freigeschaltet"
+## Beschriftung eines Rangs; Platzhalter `{rank}`.
+@export var rank_label_format: String = "Rang {rank}"
+## Schwelle eines gesperrten Knotens; Platzhalter `{kills}`.
+@export var locked_format: String = "ab {kills} Kills"
+## Knopf, der den gezeigten Knoten wählt.
+@export var choose_button_text: String = "Wählen"
+## Status eines gewählten Knotens im Detailbereich.
+@export var chosen_text: String = "Gewählt"
+## Hinweis, solange kein Knoten angeklickt ist.
+@export var pick_hint_text: String = "Klicke einen Knoten an, um ihn anzusehen."
+## Hinweis zum Umskillen unter dem Baum.
+@export_multiline
+var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem nächsten Lauf."
+## Text, solange kein Spiel geladen ist.
+@export var not_loaded_text: String = "Der Spielstand ist noch nicht geladen."
+## Fähigkeiten ohne eigenen Baum, ausgegraut in der Liste. Beispiel: "Feuerwelle".
+@export var coming_soon_names: PackedStringArray = PackedStringArray()
+## Zusatz an einer Fähigkeit ohne Baum.
+@export var coming_soon_text: String = "bald verfügbar"
+
+@export_group("Symbole")
+## Zeichen eines gesperrten Knotens (zusätzlich zur Farbe).
+@export var lock_symbol: String = "🔒"
+## Zeichen eines gewählten Knotens (zusätzlich zur Farbe).
+@export var chosen_symbol: String = "✓"
+
+@export_group("Glyphe")
+## Seitenlänge eines Knotens in Pixeln (mindestens 44, damit er gut zu treffen ist).
+@export var node_size_px: float = 64.0
+## Mindestgröße der Glyphe in Pixeln (die Positionen der Knoten sind Anteile davon).
+@export var glyph_min_size: Vector2 = Vector2(520.0, 420.0)
+## Breite der Verbindungslinien in Pixeln.
+@export var line_width_px: float = 3.0
+## Farbe einer Linie zu einem gesperrten Rang.
+@export var line_color: Color = Color(0.35, 0.3, 0.28, 1.0)
+## Farbe einer Linie zwischen gewählten Knoten.
+@export var line_active_color: Color = Color(1.0, 0.55, 0.15, 1.0)
+
+@export_group("Knotenfarben")
+## Rahmen eines gesperrten Knotens.
+@export var locked_color: Color = Color(0.4, 0.4, 0.42, 1.0)
+## Rahmen eines wählbaren Knotens.
+@export var available_color: Color = Color(1.0, 0.82, 0.4, 1.0)
+## Rahmen eines gewählten Knotens (Feuerfarbe).
+@export var chosen_color: Color = Color(1.0, 0.45, 0.1, 1.0)
+## Rahmen einer nicht gewählten Alternative.
+@export var alternative_color: Color = Color(0.45, 0.38, 0.32, 1.0)
+## Hintergrund eines Knotens.
+@export var node_background_color: Color = Color(0.1, 0.07, 0.06, 1.0)
+## Deckkraft eines gesperrten Knotens und einer Alternative (0 bis 1), damit sie zurücktreten.
+@export var dimmed_alpha: float = 0.55
+## Rahmenbreite eines Knotens in Pixeln.
+@export var node_border_px: int = 3
+
+@export_group("Puls")
+## Dauer eines Pulses eines wählbaren Knotens in Sekunden (hin und zurück).
+@export var pulse_period_s: float = 1.6
+## Geringste Deckkraft im Puls (0 bis 1); 1 = kein Puls.
+@export var pulse_min_alpha: float = 0.65
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var templates: Dictionary[String, PackedStringArray] = {
+		"tree_title_format": PackedStringArray(["name"]),
+		"kills_format": PackedStringArray(["kills"]),
+		"next_rank_format": PackedStringArray(["remaining", "rank"]),
+		"rank_label_format": PackedStringArray(["rank"]),
+		"locked_format": PackedStringArray(["kills"]),
+		"all_ranks_text": PackedStringArray(),
+		"choose_button_text": PackedStringArray(),
+		"chosen_text": PackedStringArray(),
+		"pick_hint_text": PackedStringArray(),
+		"respec_hint_text": PackedStringArray(),
+		"not_loaded_text": PackedStringArray(),
+		"coming_soon_text": PackedStringArray(),
+		"lock_symbol": PackedStringArray(),
+		"chosen_symbol": PackedStringArray(),
+	}
+	for property_name in templates:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, get(property_name), templates[property_name]
+			)
+		)
+	if node_size_px < 44.0:
+		problems.append("node_size_px muss mindestens 44 sein (ist %s)." % node_size_px)
+	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.x", glyph_min_size.x))
+	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.y", glyph_min_size.y))
+	problems.append_array(ConfigChecks.find_positive_problems("line_width_px", line_width_px))
+	problems.append_array(ConfigChecks.find_range_problems("dimmed_alpha", dimmed_alpha, 0.0, 1.0))
+	problems.append_array(ConfigChecks.find_non_negative_problems("node_border_px", node_border_px))
+	problems.append_array(ConfigChecks.find_positive_problems("pulse_period_s", pulse_period_s))
+	problems.append_array(
+		ConfigChecks.find_range_problems("pulse_min_alpha", pulse_min_alpha, 0.0, 1.0)
+	)
+	return problems

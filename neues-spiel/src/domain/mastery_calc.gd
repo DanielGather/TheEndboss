@@ -8,6 +8,18 @@ extends RefCounted
 ## er hat nur eine Option. Eine Wahl, die nicht (mehr) zum Baum passt (Index außerhalb, nachdem die
 ## Config geändert wurde), wirkt nicht und stört nicht: Der Spieler wählt neu.
 
+## Wie ein Knoten im Talente-Screen aussieht (PRD 8.2).
+enum NodeState {
+	## Sein Rang ist noch nicht frei.
+	LOCKED,
+	## Sein Rang ist frei, aber noch nichts gewählt: wählbar.
+	AVAILABLE,
+	## Er ist gewählt (oder die einzige Option eines freien Rangs).
+	CHOSEN,
+	## Eine andere Option seines Rangs ist gewählt.
+	ALTERNATIVE,
+}
+
 
 ## Wie viele Ränge die Kills freischalten (0 unterhalb der ersten Schwelle). Die Schwellen steigen
 ## (`AbilityMasteryTreeDef.validate`), also zählt die erste nicht erreichte.
@@ -34,6 +46,46 @@ static func get_chosen_node(
 	if option_index < 0 or option_index >= rank.options.size():
 		return null
 	return rank.options[option_index]
+
+
+## Der Zustand der Option `option_index` des Rangs `rank_index`.
+static func get_node_state(
+	progress: AbilityMasteryProgress,
+	tree: AbilityMasteryTreeDef,
+	rank_index: int,
+	option_index: int
+) -> NodeState:
+	if rank_index >= ranks_unlocked(progress, tree):
+		return NodeState.LOCKED
+	var chosen_node := get_chosen_node(progress, tree, rank_index)
+	if chosen_node == null:
+		return NodeState.AVAILABLE
+	if chosen_node == tree.ranks[rank_index].options[option_index]:
+		return NodeState.CHOSEN
+	return NodeState.ALTERNATIVE
+
+
+## Wie viele Kills bis zum nächsten Rang fehlen; 0, wenn alle frei sind.
+static func kills_to_next_rank(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> int:
+	var next_rank_index := ranks_unlocked(progress, tree)
+	if next_rank_index >= tree.ranks.size():
+		return 0
+	return tree.ranks[next_rank_index].required_kills - progress.total_kills
+
+
+## Wie weit der Weg vom letzten zum nächsten Rang gegangen ist (0 bis 1), für den Balken; vor dem
+## ersten Rang ab 0 Kills gerechnet, nach dem letzten 1.
+static func get_fraction_to_next_rank(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> float:
+	var next_rank_index := ranks_unlocked(progress, tree)
+	if next_rank_index >= tree.ranks.size():
+		return 1.0
+	var start_kills := 0 if next_rank_index == 0 else tree.ranks[next_rank_index - 1].required_kills
+	var span := tree.ranks[next_rank_index].required_kills - start_kills
+	return float(progress.total_kills - start_kills) / float(span)
 
 
 ## Die Effekte aller gewählten Knoten, von Rang 1 aufwärts. Sie wirken vor den Upgrades des Laufs.

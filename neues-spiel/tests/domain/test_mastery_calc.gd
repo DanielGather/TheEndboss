@@ -2,33 +2,15 @@ extends GutTest
 
 # Neu (PRD Feuerball-Talentbaum 4.3, 4.4, 6, 7): der Fortschritt einer Fähigkeit (Kills, gewählte
 # Optionen) und was daraus folgt: freigeschaltete Ränge, wirksame Effekte, ob eine Wahl gilt.
-# Baum: Rang 1 ab 200 Kills (a oder b), Rang 2 ab 1000 (nur c, wird automatisch gewählt).
-
-
-func _node(node_id: StringName, percent: float) -> MasteryNodeDef:
-	var node := MasteryNodeDef.new()
-	node.id = node_id
-	var effect := DamageBonusEffect.new()
-	effect.percent = percent
-	node.effects = [effect] as Array[AbilityUpgradeEffect]
-	return node
+# Baum aus `MasteryFixture`. Zustände der Knoten: test_mastery_calc_screen.gd.
 
 
 func _tree() -> AbilityMasteryTreeDef:
-	var first_rank := MasteryRankDef.new()
-	first_rank.required_kills = 200
-	first_rank.options = [_node(&"a", 10.0), _node(&"b", 20.0)] as Array[MasteryNodeDef]
-	var second_rank := MasteryRankDef.new()
-	second_rank.required_kills = 1000
-	second_rank.options = [_node(&"c", 30.0)] as Array[MasteryNodeDef]
-	var tree := AbilityMasteryTreeDef.new()
-	tree.ability_id = &"fireball"
-	tree.ranks = [first_rank, second_rank] as Array[MasteryRankDef]
-	return tree
+	return MasteryFixture.build_tree()
 
 
 func _progress(kills: int, chosen: Array[int] = []) -> AbilityMasteryProgress:
-	return AbilityMasteryProgress.create(&"fireball", kills, chosen)
+	return MasteryFixture.progress(kills, chosen)
 
 
 func _percents(effects: Array[AbilityUpgradeEffect]) -> Array[float]:
