@@ -10,9 +10,11 @@ extends BossCharacter
 ## das die Arena vor `begin` übergibt. In der Seelenernte zeigt er Anker mit Bändern, Zauberleiste,
 ## Arena-Färbung und Schutzring und wehrt Treffer mit „Immun“ ab (`deflect_hit`). Ab Phase 2 hält
 ## das Knochengefängnis die Figur fest (`get_player_constraint`), und Schildträger machen
-## Kontaktschaden (`get_contact_hitboxes`). Ebenen von unten nach oben: Arena-Färbung, Grabfelder,
-## Portale, Anker, Gefängnis, Schildträger, Körper, Seelen, Speere, Blitze und ihre Effekte,
-## Lebensleiste, Ernte-Ansicht, Zähler, Zahlen, Debug.
+## Kontaktschaden (`get_contact_hitboxes`). Ab Phase 3 und in Ernte II fährt die Seelenflut (die
+## Ansicht der Feuerwand mit eigener Config); im Berserker ist der Boss rot getönt, eine rote Leiste
+## läuft. Ebenen von unten nach oben: Arena-Färbungen, Grabfelder, Portale, Anker, Gefängnis,
+## Schildträger, Körper, Seelen, Seelenflut, Speere, Blitze und ihre Effekte, Lebensleiste,
+## Ernte- und Berserker-Ansicht, Zähler, Zahlen, Debug.
 
 ## Der Immun-Schimmer auf dem Körper (PRD 9.5).
 const IMMUNE_SHIMMER_SHADER: Shader = preload(
@@ -81,6 +83,9 @@ var _has_announced_defeat: bool = false
 @onready var _harvest_tint: AreaTelegraph = %HarvestTint
 @onready var _cage_view: CageView = %Cage
 @onready var _bearer_layer: ShieldBearerLayer = %ShieldBearers
+@onready var _flood_view: SweepWallView = %SoulFlood
+@onready var _berserk_view: BerserkView = %BerserkView
+@onready var _berserk_tint: AreaTelegraph = %BerserkTint
 
 
 func _ready() -> void:
@@ -104,6 +109,7 @@ func _ready() -> void:
 	)
 	_cage_view.shake_requested.connect(shake_requested.emit)
 	_bearer_layer.setup(visual_config.shield_bearer_look, _soul_art, health_bar_scene)
+	_berserk_view.setup(visual_config.status_look, _berserk_tint, health_bar_scene)
 
 
 ## Beginnt den Kampf: voller Leben in Phase 1 auf dieser Position; der Schaden der Mechaniken
@@ -132,6 +138,8 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_harvest()
 	_cage_view.sync(_state.get_bone_cage())
 	_bearer_layer.sync(_state.get_shield_bearers(), player.center, _state.get_position())
+	_sync_flood(arena_size)
+	_sync_berserk(arena_size)
 	_sync_status()
 	if _is_debug_visible:
 		_show_debug_shapes()
@@ -251,8 +259,8 @@ func set_debug_visible(should_show: bool) -> void:
 		_show_debug_shapes()
 
 
-## Die Formen der Domain im Debug-Overlay: Boss, Grabfelder, alle Ziele, Sprengradius und
-## Wachpunkte.
+## Die Formen der Domain im Debug-Overlay: Boss, Grabfelder, alle Ziele, Sprengradius,
+## Wachpunkte und die fahrende Seelenflut mit ihrem überstrichenen Bereich.
 func _show_debug_shapes() -> void:
 	var markers: Array[CircleHitbox] = []
 	var cage := _state.get_bone_cage().get_cage()
@@ -267,11 +275,18 @@ func _show_debug_shapes() -> void:
 			index, guards.size(), _state.get_position(), _last_player.center, _last_arena_size
 		)
 		markers.append(CircleHitbox.create(guard_point, visual_config.debug_line_width_px * 3.0))
+	var boxes: Array[ObbShape] = []
+	var flood := _state.get_soul_flood()
+	var wall_box := flood.get_wall_box(_last_arena_size)
+	if wall_box != null:
+		boxes.append(wall_box)
+		boxes.append(flood.get_swept_box())
 	_debug_overlay.show_shapes(
 		_state.get_hitbox(),
 		_state.get_grave_field().get_zones(),
 		_state.get_targets(BOSS_TARGET_ID),
-		markers
+		markers,
+		boxes
 	)
 
 
@@ -395,7 +410,28 @@ func _announce_arrival(look: SoulLook, healed: float) -> void:
 	shake_requested.emit(look.arrival_shake_px, look.arrival_shake_ms)
 
 
-## Seelenhunger am Boss (Zähler, Tönung, kreisende Funken) und Seelenbrand an der Figur.
+## Die Seelenflut: Die Ansicht folgt der Domain; beim Losfahren wackelt die Kamera.
+func _sync_flood(arena_size: Vector2) -> void:
+	var flood_config := gameplay_config.soul_flood
+	if _flood_view.get_arena_size() != arena_size:
+		_flood_view.setup(flood_config, arena_size)
+	var flood := _state.get_soul_flood()
+	_flood_view.show_wall(flood)
+	if flood.consume_sweep_started():
+		shake_requested.emit(flood_config.screen_shake_px, flood_config.screen_shake_ms)
+
+
+## Der Berserker: Leiste, Arena-Färbung und Blitz; beim Start wackelt die Kamera.
+func _sync_berserk(arena_size: Vector2) -> void:
+	var berserk := _state.get_berserk()
+	if berserk.consume_started():
+		var status := visual_config.status_look
+		shake_requested.emit(status.berserk_shake_px, status.berserk_shake_ms)
+	_berserk_view.show_berserk(berserk, _state.get_position(), arena_size)
+
+
+## Seelenhunger am Boss (Zähler, Tönung, kreisende Funken), die rote Tönung des Berserkers und
+## Seelenbrand an der Figur.
 func _sync_status() -> void:
 	var status := visual_config.status_look
 	var stacks := _state.get_hunger_stacks()
@@ -406,7 +442,10 @@ func _sync_status() -> void:
 	var brightness := 1.0
 	if _state.get_stance() == SoulShepherdState.Stance.EXHAUSTED:
 		brightness = visual_config.harvest_look.exhausted_brightness
-	_body.modulate = Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
+	var body_color := Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
+	if _state.get_stance() == SoulShepherdState.Stance.BERSERK:
+		body_color *= status.berserk_body_color
+	_body.modulate = body_color
 	if _last_player != null:
 		_soulburn_badge.show_burn(_last_player.center, _state.get_soulburn().get_remaining_ms())
 
@@ -585,6 +624,8 @@ func _announce_defeat() -> void:
 		view.release()
 	_cage_view.clear()
 	_bearer_layer.clear()
+	_flood_view.hide_wall()
+	_berserk_view.clear()
 	_hunger_badge.visible = false
 	_soulburn_badge.visible = false
 	defeated.emit()
