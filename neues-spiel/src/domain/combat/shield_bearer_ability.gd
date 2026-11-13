@@ -17,6 +17,7 @@ var _bearers: Array[ShieldBearer] = []
 ## Bis zum nächsten Ruf, in Millisekunden; negativ, solange er noch in keiner Phase verfügbar war
 ## (dann beginnt die Uhr mit `first_spawn_s`).
 var _ms_until_next_call: float = -1.0
+var _is_call_requested: bool = false
 var _spawned: bool = false
 var _blocks: Array[int] = []
 var _deaths: Array[ShieldBearer] = []
@@ -70,6 +71,18 @@ func damage_bearer(bearer_id: int, amount: float) -> void:
 		return
 
 
+## Bis zum nächsten Ruf, in Millisekunden (negativ: in noch keiner Phase verfügbar).
+func get_ms_until_next_call() -> float:
+	return _ms_until_next_call
+
+
+## Wünscht einen Ruf, unabhängig von Abklingzeit und Phase (Debug-Taste). Er wartet, bis der Boss
+## rufen darf; stehen schon so viele, wie die Phase erlaubt (mindestens einer), fällt er aus.
+## Abgeschaltet kommt keiner.
+func request_call() -> void:
+	_is_call_requested = true
+
+
 ## Hat seit dem letzten Aufruf ein Ruf begonnen? Die Antwort ist nur einmal wahr.
 func consume_spawned() -> bool:
 	var was_spawned := _spawned
@@ -103,7 +116,14 @@ func advance(
 	rng: RandomNumberGenerator
 ) -> void:
 	_advance_bearers(delta_ms, boss_position, player.center, arena_size)
-	if not _config.enabled or not _config.is_available_in(phase):
+	if not _config.enabled:
+		return
+	if _is_call_requested and may_call:
+		_is_call_requested = false
+		if _bearers.size() < maxi(1, _config.get_max_alive(phase)):
+			_spawn(player, arena_size, rng)
+		return
+	if not _config.is_available_in(phase):
 		return
 	if _ms_until_next_call < 0.0:
 		_ms_until_next_call = _config.first_spawn_s * 1000.0
@@ -115,6 +135,11 @@ func advance(
 	_ms_until_next_call = _config.get_cooldown_ms(phase)
 	if _bearers.size() >= _config.get_max_alive(phase):
 		return
+	_spawn(player, arena_size, rng)
+
+
+## Ein Bodenkreis am Rand, weit genug von der Figur.
+func _spawn(player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator) -> void:
 	var spawn_point := ArenaEdge.pick_point(
 		arena_size,
 		_config.hitbox_radius,

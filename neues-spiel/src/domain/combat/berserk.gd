@@ -35,6 +35,17 @@ func get_remaining_ms() -> float:
 	return (1.0 - get_progress()) * _config.cast_s * 1000.0
 
 
+## Bis zum Beginn, in Millisekunden Kampfzeit (0, sobald er fällig ist).
+func get_ms_until_start() -> float:
+	return maxf(0.0, _config.berserk_after_s * 1000.0 - _fight_ms)
+
+
+## Der Berserker ist ab jetzt fällig (Debug-Taste): Er beginnt, sobald der Boss kämpft; abgeschaltet
+## nie.
+func request_start() -> void:
+	_fight_ms = maxf(_fight_ms, _config.berserk_after_s * 1000.0)
+
+
 ## Hat der Berserker seit dem letzten Aufruf begonnen? Nur einmal wahr.
 func consume_started() -> bool:
 	var was_started := _started

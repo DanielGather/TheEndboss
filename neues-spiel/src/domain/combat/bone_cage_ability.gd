@@ -17,6 +17,7 @@ var _cage: BoneCage = null
 ## Bis zum nächsten Zauber, in Millisekunden; negativ, solange das Gefängnis noch in keiner Phase
 ## verfügbar war (dann beginnt die Uhr mit `first_cast_s`).
 var _ms_until_next_cast: float = -1.0
+var _is_cast_requested: bool = false
 var _cast_started: bool = false
 var _closed: bool = false
 var _broken: bool = false
@@ -86,6 +87,17 @@ func cancel() -> void:
 	_cage = null
 
 
+## Bis zum nächsten Zauber, in Millisekunden (negativ: in noch keiner Phase verfügbar).
+func get_ms_until_next_cast() -> float:
+	return _ms_until_next_cast
+
+
+## Wünscht einen Zauber, unabhängig von Abklingzeit und Phase (Debug-Taste). Er wartet, bis der
+## Boss zaubern darf, kein Gefängnis läuft und die Abstandsregel ihn zulässt; abgeschaltet nie.
+func request_cast() -> void:
+	_is_cast_requested = true
+
+
 ## Hat seit dem letzten Aufruf ein Zauber begonnen? Die Antwort ist nur einmal wahr.
 func consume_cast_started() -> bool:
 	var was_started := _cast_started
@@ -135,18 +147,32 @@ func advance(
 	may_start: bool = true
 ) -> float:
 	var damage := _advance_cage(delta_ms, player)
-	if not _config.enabled or not _config.is_available_in(phase):
+	if not _config.enabled:
+		return damage
+	var can_start := may_cast and _cage == null and may_start
+	if _is_cast_requested and can_start:
+		_is_cast_requested = false
+		_start_cast(player, phase, cooldown_multiplier)
+		return damage
+	if not _config.is_available_in(phase):
 		return damage
 	if _ms_until_next_cast < 0.0:
 		_ms_until_next_cast = _config.first_cast_s * 1000.0
 	if not may_cast:
 		return damage
 	_ms_until_next_cast = maxf(0.0, _ms_until_next_cast - delta_ms)
-	if _ms_until_next_cast <= 0.0 and _cage == null and may_start:
-		_cage = BoneCage.create(_ids.take(), player.center, _cage_hp, _config.cast_s * 1000.0)
-		_cast_started = true
-		_ms_until_next_cast = _config.get_cooldown_ms(phase) * cooldown_multiplier
+	if _ms_until_next_cast <= 0.0 and can_start:
+		_start_cast(player, phase, cooldown_multiplier)
 	return damage
+
+
+## Der Zauber beginnt über der Figur; die Abklingzeit der Phase beginnt (in einer Phase ohne
+## Gefängnis bleibt die Uhr, wie sie ist).
+func _start_cast(player: CircleHitbox, phase: BossPhase.Phase, cooldown_multiplier: float) -> void:
+	_cage = BoneCage.create(_ids.take(), player.center, _cage_hp, _config.cast_s * 1000.0)
+	_cast_started = true
+	if _config.is_available_in(phase):
+		_ms_until_next_cast = _config.get_cooldown_ms(phase) * cooldown_multiplier
 
 
 ## Die Ansage folgt der Figur und schließt sich nach dem Zauber um sie; der geschlossene Käfig

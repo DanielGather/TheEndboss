@@ -84,6 +84,17 @@ func damage_soul(soul_id: int, amount: float) -> void:
 		return
 
 
+## Bis zum nächsten Portal, in Millisekunden.
+func get_ms_until_next_soul() -> float:
+	return _ms_until_next_soul
+
+
+## Das nächste Portal geht im nächsten möglichen Schritt auf, unabhängig vom Takt (Debug-Taste).
+## Solange eine Seele lebt oder der Boss nichts ruft, wartet es; abgeschaltet kommt keines.
+func request_spawn() -> void:
+	_ms_until_next_soul = 0.0
+
+
 ## Die Orte der angekommenen Seelen seit dem letzten Aufruf; danach leer.
 func consume_arrivals() -> Array[Vector2]:
 	var arrivals := _arrivals

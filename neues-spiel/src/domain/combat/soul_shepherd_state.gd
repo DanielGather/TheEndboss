@@ -73,6 +73,8 @@ var _flood: SweepWallAbility
 var _flood_config: WarlockSweepWallConfig
 ## Ist die Flut der Ernte II schon gekommen?
 var _harvest_flood_done: bool = false
+## Wartet eine gewünschte Flut (Debug-Taste)?
+var _is_flood_requested: bool = false
 var _gap: MechanicGap
 var _berserk: Berserk
 
@@ -311,6 +313,35 @@ func take_damage(amount: float) -> void:
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
+## Debug-Taste „Seelenernte jetzt“: Das Leben sinkt auf die Schwelle der nächsten Ernte (ohne Ernte:
+## die der nächsten Phase); sie beginnt im nächsten Schritt wie nach einem Treffer. In Phase 3 und
+## während einer Ernte geschieht nichts.
+func force_next_harvest() -> void:
+	var index := _harvests_started if _gameplay.soul_harvest.enabled else int(_phase) - 1
+	if _harvest != null or index >= 2:
+		return
+	var ratios: Array[float] = [_gameplay.harvest_one_hp_ratio, _gameplay.harvest_two_hp_ratio]
+	_hp = minf(_hp, ratios[index] * _gameplay.max_hp)
+
+
+## Debug-Taste „Seelenflut jetzt“: Eine Flut kommt unabhängig von Abklingzeit und Phase, sobald der
+## Boss ruft und die Abstandsregel sie zulässt (der Wunsch bleibt bis dahin). Abgeschaltet nie.
+func request_flood() -> void:
+	_is_flood_requested = _flood_config.enabled
+
+
+## Debug-Taste „Phase 3 jetzt“: sofort Phase 3 ohne Ernte. Eine laufende Ernte endet, es kommt keine
+## mehr; das Leben sinkt höchstens auf die Schwelle der Ernte II.
+func force_phase_three() -> void:
+	if _harvest != null:
+		_harvest = null
+		_animation.clear_harvest_pose()
+	_harvests_started = 2
+	_hp = minf(_hp, _gameplay.harvest_two_hp_ratio * _gameplay.max_hp)
+	if _phase != BossPhase.Phase.THREE:
+		_enter_phase(BossPhase.Phase.THREE)
+
+
 ## Ein Frame des Bosses. Reihenfolge: Abstandsregel, Seelenernte (beginnt sie, lösen sich die
 ## Seelen auf und enden Gefängnis und Flut), Berserker, Opferseelen (ein neues Portal lässt den
 ## Boss sofort stehen), Bewegung, Phase, Uhr der Animation, Angriffe (sie starten auf der Position
@@ -399,6 +430,8 @@ func _advance_flood(
 	if is_harvest_flood:
 		_harvest_flood_done = true
 		_flood.request_cast()
+	if _is_flood_requested:
+		_flood.request_cast()
 	var tick := _flood.advance(
 		delta_ms,
 		player,
@@ -410,6 +443,7 @@ func _advance_flood(
 		rng
 	)
 	if tick.did_cast:
+		_is_flood_requested = false
 		_gap.register_start()
 		_animation.trigger_cast(_visual.get_cast_duration_ms())
 	return tick.damage_to_player
