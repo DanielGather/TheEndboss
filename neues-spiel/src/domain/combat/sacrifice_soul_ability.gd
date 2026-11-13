@@ -101,7 +101,14 @@ func advance(
 		return arrived
 	_ms_until_next_soul = maxf(0.0, _ms_until_next_soul - delta_ms)
 	if _ms_until_next_soul <= 0.0 and _souls.is_empty():
-		var spawn_point := _pick_spawn_point(boss_position, arena_size, rng)
+		var spawn_point := ArenaEdge.pick_point(
+			arena_size,
+			_config.hitbox_radius,
+			boss_position,
+			_config.min_spawn_distance,
+			_config.spawn_attempts,
+			rng
+		)
 		_souls.append(
 			SacrificeSoul.create(_ids.take(), spawn_point, _soul_hp, _config.portal_s * 1000.0)
 		)
@@ -129,45 +136,3 @@ func _advance_souls(delta_ms: float, boss_position: Vector2) -> int:
 		remaining.append(soul)
 	_souls = remaining
 	return arrived
-
-
-## Ein Punkt am Rand (um den Hitbox-Radius nach innen versetzt), mindestens `min_spawn_distance`
-## vom Boss: zufällig gezogen, höchstens `spawn_attempts` Mal; sonst die entfernteste Ecke.
-func _pick_spawn_point(
-	boss_position: Vector2, arena_size: Vector2, rng: RandomNumberGenerator
-) -> Vector2:
-	var inset := _config.hitbox_radius
-	var edge := Rect2(Vector2.ONE * inset, arena_size - Vector2.ONE * inset * 2.0)
-	for attempt in _config.spawn_attempts:
-		var candidate := _point_on_edge(edge, rng.randf())
-		if candidate.distance_to(boss_position) >= _config.min_spawn_distance:
-			return candidate
-	var corners: Array[Vector2] = [
-		edge.position,
-		Vector2(edge.end.x, edge.position.y),
-		Vector2(edge.position.x, edge.end.y),
-		edge.end,
-	]
-	var farthest := corners[0]
-	for corner in corners:
-		if corner.distance_to(boss_position) > farthest.distance_to(boss_position):
-			farthest = corner
-	return farthest
-
-
-## Der Punkt auf dem Umfang des Rechtecks beim Anteil `fraction` (0 bis 1), im Uhrzeigersinn ab
-## der linken oberen Ecke.
-static func _point_on_edge(edge: Rect2, fraction: float) -> Vector2:
-	var width := edge.size.x
-	var height := edge.size.y
-	var distance := fraction * 2.0 * (width + height)
-	if distance <= width:
-		return edge.position + Vector2(distance, 0.0)
-	distance -= width
-	if distance <= height:
-		return Vector2(edge.end.x, edge.position.y + distance)
-	distance -= height
-	if distance <= width:
-		return Vector2(edge.end.x - distance, edge.end.y)
-	distance -= width
-	return Vector2(edge.position.x, edge.end.y - distance)
