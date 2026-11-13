@@ -120,3 +120,15 @@ func test_both_resets_keep_the_mastery() -> void:
 
 	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 1234, "neu anfangen")
 	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), 0)
+
+
+func test_the_dev_tools_add_kills_and_reset_a_tree() -> void:
+	start_with(_with_fireball(10, [1] as Array[int]))
+
+	game_state.debug_add_mastery_kills(FIREBALL, 300)
+	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 310)
+	game_state.debug_reset_mastery(FIREBALL)
+
+	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 0)
+	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), -1)
+	assert_signal_emit_count(game_state, "mastery_changed", 2)

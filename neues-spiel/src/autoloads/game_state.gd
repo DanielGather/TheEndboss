@@ -790,6 +790,28 @@ func get_mastery_progress(ability_id: StringName) -> AbilityMasteryProgress:
 	return save_data.ability_mastery[ability_id]
 
 
+## Nur für die Dev-Werkzeuge des Talente-Screens (der zeigt sie nur im Debug-Build): schreibt der
+## Fähigkeit Kills gut, ohne Lauf. Speichert.
+func debug_add_mastery_kills(ability_id: StringName, kills: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var added: Dictionary[StringName, int] = {ability_id: kills}
+	_commit(save_data.with_ability_mastery(MasteryCalc.add_kills(save_data.ability_mastery, added)))
+	return Outcome.success()
+
+
+## Nur für die Dev-Werkzeuge (Debug-Build): setzt die Fähigkeit auf 0 Kills ohne Wahl. Speichert.
+func debug_reset_mastery(ability_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var remaining := save_data.ability_mastery.duplicate()
+	remaining.erase(ability_id)
+	_commit(save_data.with_ability_mastery(remaining))
+	return Outcome.success()
+
+
 ## Was der eben gebuchte Lauf oder Kampf zum Talentbaum der Fähigkeit beigetragen hat
 ## (Ergebnis-Bildschirm); `kills_before` ist ihr Stand vor dem Buchen. `null` ohne Baum.
 func build_mastery_report(ability_id: StringName, kills_before: int) -> MasteryRunReport:

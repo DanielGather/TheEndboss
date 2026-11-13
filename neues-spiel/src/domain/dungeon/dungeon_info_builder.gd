@@ -40,7 +40,46 @@ static func build(
 	data.add_section(_build_drops(game_content, enemies, texts))
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
+	for talent_section in _build_talents(game_content.mastery, texts):
+		data.add_section(talent_section)
 	return data
+
+
+## Die Talentbäume: wie sie funktionieren, dann je Baum jeder Rang mit Schwelle und Optionen.
+static func _build_talents(
+	mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var intro := InfoSection.create(texts.talents_heading, InfoSection.Category.TALENTS)
+	intro.add(InfoLine.create(texts.talents_intro_text))
+	var sections: Array[InfoSection] = [intro]
+	for tree in mastery.trees:
+		var section := InfoSection.create(
+			texts.talent_tree_heading_format.format({"name": tree.display_name}),
+			InfoSection.Category.TALENTS
+		)
+		for rank_index in tree.ranks.size():
+			var rank := tree.ranks[rank_index]
+			var rank_text := (
+				texts
+				. talent_rank_format
+				. format(
+					{
+						"rank": rank_index + 1,
+						"kills": GermanNumberFormat.format_whole_number(rank.required_kills),
+					}
+				)
+			)
+			section.add(InfoLine.create(rank_text, InfoLine.Tone.BETTER))
+			for option in rank.options:
+				section.add(
+					InfoLine.create(
+						texts.talent_option_format.format(
+							{"name": option.display_name, "description": option.description}
+						)
+					)
+				)
+		sections.append(section)
+	return sections
 
 
 static func _build_rules(

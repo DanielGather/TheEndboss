@@ -16,6 +16,10 @@ extends VBoxContainer
 ## Die Texte der Effektstärken ("+10 % Schaden"), dieselben wie auf den Level-up-Karten.
 @export var dungeon_ui_config: DungeonUiConfig
 
+## Ist das ein Debug-Build? Nur dann gibt es die Dev-Knöpfe (Regel 10). Ein Test setzt es vor dem
+## Einhängen.
+var is_debug_build: bool = OS.is_debug_build()
+
 var _ability_id: StringName = &""
 var _selected: Vector2i = Vector2i(-1, -1)
 var _message: String = ""
@@ -35,6 +39,7 @@ var _message: String = ""
 @onready var _choose_button: Button = %ChooseButton
 @onready var _message_label: Label = %MessageLabel
 @onready var _respec_hint_label: Label = %RespecHintLabel
+@onready var _dev_row: HBoxContainer = %DevRow
 
 
 func _ready() -> void:
@@ -46,6 +51,7 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.mastery_changed.connect(refresh)
 	_build_ability_list()
+	_build_dev_row()
 	refresh()
 
 
@@ -153,6 +159,43 @@ func _build_ability_list() -> void:
 		button.disabled = true
 		button.theme_type_variation = &"SecondaryButton"
 		_ability_list.add_child(button)
+
+
+## Dev-Werkzeuge (nur im Debug-Build, PRD 9): Kills gutschreiben, alle Ränge freischalten, den
+## Fortschritt der gezeigten Fähigkeit zurücksetzen.
+func _build_dev_row() -> void:
+	_dev_row.visible = is_debug_build
+	if not is_debug_build:
+		return
+	var step := ui_config.dev_kill_step
+	_add_dev_button(
+		ui_config.dev_add_kills_format.format({"kills": step}),
+		func() -> void: GameState.debug_add_mastery_kills(_ability_id, step)
+	)
+	_add_dev_button(ui_config.dev_unlock_all_text, _unlock_all_ranks)
+	_add_dev_button(
+		ui_config.dev_reset_text, func() -> void: GameState.debug_reset_mastery(_ability_id)
+	)
+
+
+func _add_dev_button(text: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = &"SecondaryButton"
+	button.pressed.connect(action)
+	_dev_row.add_child(button)
+
+
+## Schreibt so viele Kills gut, dass der letzte Rang frei ist.
+func _unlock_all_ranks() -> void:
+	var tree := _get_tree()
+	if tree == null or tree.ranks.is_empty():
+		return
+	var missing := (
+		tree.ranks[-1].required_kills - GameState.get_mastery_progress(_ability_id).total_kills
+	)
+	if missing > 0:
+		GameState.debug_add_mastery_kills(_ability_id, missing)
 
 
 func _show_ability(ability_id: StringName) -> void:

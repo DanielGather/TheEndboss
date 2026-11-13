@@ -26,6 +26,8 @@ enum Category {
 	BOSS_STAGES,
 	## Wie ein Boss mit der Ausrüstung wächst und die Faktoren dieses Kampfes.
 	BOSS_EQUIPMENT,
+	## Die Talentbäume der Fähigkeiten (Ränge, Schwellen, Optionen).
+	TALENTS,
 }
 
 ## Die Überschrift.

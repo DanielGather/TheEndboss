@@ -42,6 +42,7 @@ extends Resource
 	"Adds und Ziele",
 	"Phasen",
 	"Ausrüstung",
+	"Talente",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -150,6 +151,22 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var source_some_format: String = "nur {enemies}"
 ## Die EXP-Orbs, die jeder Gegner fallen lässt.
 @export var exp_orbs_text: String = "EXP-Orbs (jeder Gegner)"
+
+@export_group("Talente")
+## Überschrift des Abschnitts, der die Talentbäume erklärt.
+@export var talents_heading: String = "So funktionieren Talente"
+## Erklärung der Talentbäume.
+@export_multiline var talents_intro_text: String = (
+	"Fähigkeiten mit Talentbaum sammeln ihre Kills über alle Dungeon-Läufe und Boss-Kämpfe. Ab"
+	+ ' einer Kill-Schwelle wird ein Rang frei; im Fenster "Talente" wählst du dort eine Option.'
+	+ " Umwählen ist kostenlos, die Wahl gilt ab dem nächsten Lauf."
+)
+## Überschrift eines Baums; Platzhalter `{name}` (Fähigkeit).
+@export var talent_tree_heading_format: String = "{name}-Talente"
+## Ein Rang eines Baums; Platzhalter `{rank}` und `{kills}` (Schwelle, mit Tausenderpunkt).
+@export var talent_rank_format: String = "Rang {rank} – ab {kills} Kills"
+## Eine Option eines Rangs; Platzhalter `{name}` und `{description}`.
+@export var talent_option_format: String = "{name}: {description}"
 
 @export_group("Bedienung")
 ## Beschriftung des Knopfes, der die Box zeigt (die Schrift hat keine Symbole: ein "i").
@@ -269,6 +286,11 @@ func validate() -> Array[String]:
 		"term_line_format": PackedStringArray(["term", "explanation"]),
 		"elite_strength_format": PackedStringArray(["hp", "damage", "xp"]),
 		"term_tooltip_format": PackedStringArray(["explanation", "affected", "boosted_by"]),
+		"talent_tree_heading_format": PackedStringArray(["name"]),
+		"talent_rank_format": PackedStringArray(["rank", "kills"]),
+		"talent_option_format": PackedStringArray(["name", "description"]),
+		"talents_heading": PackedStringArray(),
+		"talents_intro_text": PackedStringArray(),
 	}
 	for property_name in templates:
 		problems.append_array(

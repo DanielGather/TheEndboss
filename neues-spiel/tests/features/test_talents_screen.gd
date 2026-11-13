@@ -15,8 +15,14 @@ func _with_fireball(kills: int, chosen: Array[int] = []) -> SaveData:
 	return SaveData.create_new(game_content).with_ability_mastery(mastery)
 
 
-func _build_screen() -> TalentsScreen:
-	return add_child_autofree(TalentsScreenScene.instantiate()) as TalentsScreen
+func _build_screen(is_debug_build: bool = false) -> TalentsScreen:
+	var screen := TalentsScreenScene.instantiate() as TalentsScreen
+	screen.is_debug_build = is_debug_build
+	return add_child_autofree(screen) as TalentsScreen
+
+
+func _dev_buttons(screen: TalentsScreen) -> Array[Node]:
+	return screen.get_node("%DevRow").get_children()
 
 
 func _text(screen: TalentsScreen, label_name: String) -> String:
@@ -141,3 +147,26 @@ func test_the_list_offers_the_fireball_and_greys_out_what_is_still_to_come() -> 
 	for coming_entry: Node in entries.slice(1):
 		assert_true((coming_entry as Button).disabled)
 		assert_string_contains((coming_entry as Button).text, "bald verfügbar")
+
+
+func test_the_dev_tools_exist_only_in_a_debug_build() -> void:
+	start_game_with(_with_fireball(0))
+
+	assert_false((_build_screen(false).get_node("%DevRow") as Control).visible)
+	assert_true((_build_screen(true).get_node("%DevRow") as Control).visible)
+
+
+func test_the_dev_tools_add_kills_unlock_every_rank_and_reset() -> void:
+	start_game_with(_with_fireball(0))
+	var buttons := _dev_buttons(_build_screen(true))
+	assert_eq((buttons[0] as Button).text, "Dev: +200 Kills")
+
+	(buttons[0] as Button).pressed.emit()
+	assert_eq(GameState.get_mastery_progress(FIREBALL).total_kills, 200)
+	GameState.debug_reset_mastery(FIREBALL)
+	(buttons[1] as Button).pressed.emit()
+	var last_threshold := game_content.mastery.get_tree(FIREBALL).ranks[-1].required_kills
+	assert_eq(GameState.get_mastery_progress(FIREBALL).total_kills, last_threshold)
+	(buttons[2] as Button).pressed.emit()
+
+	assert_eq(GameState.get_mastery_progress(FIREBALL).total_kills, 0)

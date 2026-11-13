@@ -41,6 +41,16 @@ var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem n�
 ## Knopf zum Talente-Screen.
 @export var to_talents_button_text: String = "Zu den Talenten"
 
+@export_group("Dev-Werkzeuge")
+## Kills je Klick auf den Dev-Knopf (nur im Debug-Build, größer als 0).
+@export var dev_kill_step: int = 200
+## Dev-Knopf: Kills gutschreiben; Platzhalter `{kills}`.
+@export var dev_add_kills_format: String = "Dev: +{kills} Kills"
+## Dev-Knopf: alle Ränge freischalten.
+@export var dev_unlock_all_text: String = "Dev: alle Ränge frei"
+## Dev-Knopf: Fortschritt der Fähigkeit zurücksetzen.
+@export var dev_reset_text: String = "Dev: zurücksetzen"
+
 @export_group("Symbole")
 ## Zeichen eines gesperrten Knotens (zusätzlich zur Farbe).
 @export var lock_symbol: String = "🔒"
@@ -103,6 +113,9 @@ func validate() -> Array[String]:
 		"result_kills_format": PackedStringArray(["name", "gained", "total"]),
 		"new_rank_format": PackedStringArray(["rank"]),
 		"to_talents_button_text": PackedStringArray(),
+		"dev_add_kills_format": PackedStringArray(["kills"]),
+		"dev_unlock_all_text": PackedStringArray(),
+		"dev_reset_text": PackedStringArray(),
 		"lock_symbol": PackedStringArray(),
 		"chosen_symbol": PackedStringArray(),
 	}
@@ -115,6 +128,7 @@ func validate() -> Array[String]:
 	if node_size_px < 44.0:
 		problems.append("node_size_px muss mindestens 44 sein (ist %s)." % node_size_px)
 	problems.append_array(ConfigChecks.find_positive_problems("node_font_size", node_font_size))
+	problems.append_array(ConfigChecks.find_positive_problems("dev_kill_step", dev_kill_step))
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.x", glyph_min_size.x))
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.y", glyph_min_size.y))
 	problems.append_array(ConfigChecks.find_positive_problems("line_width_px", line_width_px))

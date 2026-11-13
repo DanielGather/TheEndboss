@@ -103,3 +103,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
+
+[node name="DevRow" type="HBoxContainer" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
