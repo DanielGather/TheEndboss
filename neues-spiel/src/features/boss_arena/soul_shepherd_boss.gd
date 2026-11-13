@@ -8,9 +8,11 @@ extends BossCharacter
 ## Anders als Warlock und Deathknight heilt er bei Fehlschüssen nicht, bremst die Heilung der Figur
 ## (Seelenkälte, Seelenbrand) und skaliert den Schaden seiner Mechaniken mit dem Profil der Figur,
 ## das die Arena vor `begin` übergibt. In der Seelenernte zeigt er Anker mit Bändern, Zauberleiste,
-## Arena-Färbung und Schutzring und wehrt Treffer mit „Immun“ ab (`deflect_hit`). Ebenen von unten
-## nach oben: Arena-Färbung, Grabfelder, Portale, Anker, Körper, Seelen, Speere, Blitze und ihre
-## Effekte, Lebensleiste, Ernte-Ansicht, Zähler, Zahlen, Debug.
+## Arena-Färbung und Schutzring und wehrt Treffer mit „Immun“ ab (`deflect_hit`). Ab Phase 2 hält
+## das Knochengefängnis die Figur fest (`get_player_constraint`), und Schildträger machen
+## Kontaktschaden (`get_contact_hitboxes`). Ebenen von unten nach oben: Arena-Färbung, Grabfelder,
+## Portale, Anker, Gefängnis, Schildträger, Körper, Seelen, Speere, Blitze und ihre Effekte,
+## Lebensleiste, Ernte-Ansicht, Zähler, Zahlen, Debug.
 
 ## Der Immun-Schimmer auf dem Körper (PRD 9.5).
 const IMMUNE_SHIMMER_SHADER: Shader = preload(
@@ -77,6 +79,8 @@ var _has_announced_defeat: bool = false
 @onready var _bolts: Node2D = %Bolts
 @onready var _harvest_view: HarvestView = %HarvestView
 @onready var _harvest_tint: AreaTelegraph = %HarvestTint
+@onready var _cage_view: CageView = %Cage
+@onready var _bearer_layer: ShieldBearerLayer = %ShieldBearers
 
 
 func _ready() -> void:
@@ -95,6 +99,11 @@ func _ready() -> void:
 	_hunger_badge.setup(visual_config.status_look)
 	_soulburn_badge.setup(visual_config.status_look, _soul_art)
 	_setup_harvest_art()
+	_cage_view.setup(
+		visual_config.cage_look, gameplay_config.bone_cage, _soul_art, health_bar_scene
+	)
+	_cage_view.shake_requested.connect(shake_requested.emit)
+	_bearer_layer.setup(visual_config.shield_bearer_look, _soul_art, health_bar_scene)
 
 
 ## Beginnt den Kampf: voller Leben in Phase 1 auf dieser Position; der Schaden der Mechaniken
@@ -121,9 +130,11 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_grave_views()
 	_sync_souls(_state.get_hp() - hp_before)
 	_sync_harvest()
+	_cage_view.sync(_state.get_bone_cage())
+	_bearer_layer.sync(_state.get_shield_bearers(), player.center, _state.get_position())
 	_sync_status()
 	if _is_debug_visible:
-		_debug_overlay.show_shapes(_state.get_hitbox(), _state.get_grave_field().get_zones())
+		_show_debug_shapes()
 	return damage_to_player
 
 
@@ -138,14 +149,15 @@ func take_damage(amount: float) -> void:
 		_announce_defeat()
 
 
-## Der Boss und die fliegenden Opferseelen; besiegt oder nicht begonnen: keine.
+## Der Boss, die fliegenden Opferseelen, Anker, Käfig und Schildträger; besiegt oder nicht
+## begonnen: keine.
 func get_targets() -> Array[CombatTarget]:
 	if _state == null or _state.is_defeated():
 		return []
 	return _state.get_targets(BOSS_TARGET_ID)
 
 
-## Schaden am Boss (seine Nummer) oder an einer Opferseele (ihre Nummer).
+## Schaden am Boss (seine Nummer) oder an einem anderen Ziel (seine Nummer).
 func take_damage_on(target_id: int, amount: float) -> void:
 	if _state == null:
 		return
@@ -160,16 +172,35 @@ func is_targetable() -> bool:
 	return _state == null or _state.is_targetable()
 
 
-## Immun (Seelenernte) wehrt er Treffer auf sich ab: Funken am Schutzring, Text „Immun“. Anker und
-## Seelen wehren nichts ab.
+## Immun (Seelenernte) wehrt er Treffer auf sich ab: Funken am Schutzring, Text „Immun“. Andere
+## Ziele wehren nichts ab; trifft ein Feuerball die Käfigwand, blitzt dort ihre Seite auf.
 func deflect_hit(target_id: int, hit_position: Vector2) -> String:
-	if _state == null or target_id != BOSS_TARGET_ID or not _state.is_immune():
+	if _state == null:
+		return ""
+	var cage := _state.get_bone_cage().get_cage()
+	if cage != null and cage.id == target_id:
+		_cage_view.flash_at(hit_position)
+	if target_id != BOSS_TARGET_ID or not _state.is_immune():
 		return ""
 	var look := visual_config.harvest_look
 	var boss_position := _state.get_position()
 	var direction := (hit_position - boss_position).normalized()
 	_harvest_view.deflect(boss_position + direction * look.immune_ring_radius)
 	return look.immune_text
+
+
+## Das Knochengefängnis hält die Figur im Käfig (`null`: frei).
+func get_player_constraint() -> PlayerConstraint:
+	if _state == null:
+		return null
+	return _state.get_player_constraint()
+
+
+## Kontaktschaden machen der Boss (solange er ein Ziel ist) und die Schildträger.
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	if _state == null:
+		return []
+	return _state.get_contact_hitboxes()
 
 
 ## Der Seelenhirte heilt bei Fehlschüssen nicht (PRD Abschnitt 0).
@@ -217,7 +248,31 @@ func set_debug_visible(should_show: bool) -> void:
 	_is_debug_visible = should_show
 	_debug_overlay.visible = should_show
 	if should_show and _state != null:
-		_debug_overlay.show_shapes(_state.get_hitbox(), _state.get_grave_field().get_zones())
+		_show_debug_shapes()
+
+
+## Die Formen der Domain im Debug-Overlay: Boss, Grabfelder, alle Ziele, Sprengradius und
+## Wachpunkte.
+func _show_debug_shapes() -> void:
+	var markers: Array[CircleHitbox] = []
+	var cage := _state.get_bone_cage().get_cage()
+	if cage != null:
+		markers.append(CircleHitbox.create(cage.center, gameplay_config.bone_cage.blast_radius))
+	var bearers := _state.get_shield_bearers()
+	var guards: Array[CombatTarget] = []
+	if _last_player != null:
+		guards = bearers.get_targets()
+	for index in guards.size():
+		var guard_point := bearers.get_guard_point(
+			index, guards.size(), _state.get_position(), _last_player.center, _last_arena_size
+		)
+		markers.append(CircleHitbox.create(guard_point, visual_config.debug_line_width_px * 3.0))
+	_debug_overlay.show_shapes(
+		_state.get_hitbox(),
+		_state.get_grave_field().get_zones(),
+		_state.get_targets(BOSS_TARGET_ID),
+		markers
+	)
 
 
 func _sync_body_and_bar() -> void:
@@ -528,6 +583,8 @@ func _announce_defeat() -> void:
 	_soul_views.clear()
 	for view in _portal_views:
 		view.release()
+	_cage_view.clear()
+	_bearer_layer.clear()
 	_hunger_badge.visible = false
 	_soulburn_badge.visible = false
 	defeated.emit()

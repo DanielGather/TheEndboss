@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/soulburn_badge.gd" id="11_soulburn"]
 [ext_resource type="Script" path="res://src/features/boss_arena/area_telegraph.gd" id="12_tint"]
 [ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/harvest_view.gd" id="13_harvest"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/cage_view.gd" id="14_cage"]
+[ext_resource type="Script" path="res://src/features/boss_arena/soul_shepherd/shield_bearer_layer.gd" id="15_bearers"]
 
 [node name="SoulShepherdBoss" type="Node2D"]
 texture_filter = 1
@@ -36,6 +38,14 @@ unique_name_in_owner = true
 
 [node name="Anchors" type="Node2D" parent="."]
 unique_name_in_owner = true
+
+[node name="Cage" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("14_cage")
+
+[node name="ShieldBearers" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("15_bearers")
 
 [node name="Body" parent="." instance=ExtResource("4_body")]
 unique_name_in_owner = true

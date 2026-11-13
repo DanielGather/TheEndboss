@@ -681,7 +681,7 @@ Grundlage: `docs/PRD_Boss3_Seelenhirte.md`, Etappen aus Abschnitt 16. Zusätzlic
 - [x] **Etappe 2: Boss-Gerüst und Phase 1 ohne Seele** — Configs, `SoulShepherdState`, Szene, Arena, Roster, Sprites des Bosses (8.1), Bewegung, Knochenspeer (9.1), Grabfeld (9.2), Skalierung des Schadens, Seelenkälte und Seelenbrand, leere Beute. Siehe NOTES „Dritter Boss, Etappe 2“ — *neu*
 - [x] **Etappe 3: Opferseele und Seelenhunger** — PRD 3.3, 9.3, 9.9; `shake_requested` für jeden Boss. Seelen-Paar folgt in Etappe 6. Siehe NOTES „Dritter Boss, Etappe 3“ — *neu*
 - [x] **Etappe 4: Seelenernte** — Anker, Zauber, Erschöpft, beide Schwellen; PRD 3.4, 9.4, 9.5; `deflect_hit` für jeden Boss. Seelenflut in Ernte II folgt mit Etappe 6. Siehe NOTES „Dritter Boss, Etappe 4“ — *neu*
-- [ ] **Etappe 5: Knochengefängnis und Schildträger** — inklusive Sprites 8.2; PRD 3.5, 3.6, 9.6, 9.8 — *neu*
+- [x] **Etappe 5: Knochengefängnis und Schildträger** — inklusive Sprites 8.2; PRD 3.5, 3.6, 9.6, 9.8; Käfigwand für Feuerbälle (`CombatTarget.Kind.CAGE`, Start im Käfig), `ArenaEdge`. Siehe NOTES „Dritter Boss, Etappe 5“ — *neu*
 - [ ] **Etappe 6: Phase 3** — Seelenflut (9.7), Seelen-Paar, Berserker, Abstandsregel — *neu*
 - [ ] **Etappe 7: Abschluss** — Schaffbarkeits-Prüfung, Boss-Regeln-Fenster (Knopf im Pausenmenü verallgemeinern), Ansagen, Sounds, Debug-Tasten, CHANGELOG, `01_STAND_IMPLEMENTIERT.md` — *neu*
 
