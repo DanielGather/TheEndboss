@@ -27,11 +27,15 @@ extends RefCounted
 ## Version 10: Die Juwelier-Station liegt als dritte Station im Lager. Ein Dokument der Version 9
 ## hebt `SaveMigration` an; `from_dict` legt wieder die fehlenden Starter-Stationen an.
 ##
+## Version 11 (PRD Feuerball-Talentbaum 7): `ability_mastery` hält je Fähigkeit die kumulativen
+## Kills und die gewählten Optionen ihres Talentbaums. Ein Dokument der Version 10 bekommt einen
+## leeren Block: Jede Fähigkeit beginnt bei 0 Kills ohne Wahl.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 10
+const SCHEMA_VERSION: int = 11
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -53,6 +57,7 @@ const KEY_DUNGEON_PROGRESS: String = "dungeon_progress"
 const KEY_ITEM_QUALITIES: String = "item_qualities"
 const KEY_ITEM_ARTWORK_EFFECTS: String = "item_artwork_effects"
 const KEY_QUALITY_PITY: String = "quality_pity"
+const KEY_ABILITY_MASTERY: String = "ability_mastery"
 
 ## Level und XP von Schmelzen und Schmieden.
 var skills: SkillSet
@@ -87,6 +92,9 @@ var item_artwork_effects: Dictionary[String, String] = {}
 ## Mitleids-Zähler je Beruf: Herstellungen mit Qualitätswurf ohne mindestens Meisterwerk. Ein Beruf
 ## ohne Eintrag steht auf 0.
 var quality_pity: Dictionary[Skills.SkillType, int] = {}
+## Fortschritt je Fähigkeit in ihrem Talentbaum (`AbilityHit.source_ability_id` ->
+## `AbilityMasteryProgress`). Eine Fähigkeit ohne Eintrag hat 0 Kills und keine Wahl.
+var ability_mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
 
 
 static func create(
@@ -99,7 +107,8 @@ static func create(
 	progress: Dictionary[String, DungeonProgressEntry] = {},
 	qualities: Dictionary[String, int] = {},
 	artwork_effects: Dictionary[String, String] = {},
-	pity_counters: Dictionary[Skills.SkillType, int] = {}
+	pity_counters: Dictionary[Skills.SkillType, int] = {},
+	mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
 ) -> SaveData:
 	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
 	assert(item_holdings != null, "Der Spielstand braucht seinen Besitz.")
@@ -116,6 +125,7 @@ static func create(
 	save_data.item_qualities = qualities
 	save_data.item_artwork_effects = artwork_effects
 	save_data.quality_pity = pity_counters
+	save_data.ability_mastery = mastery
 	return save_data
 
 
@@ -134,10 +144,15 @@ static func create_new(game_content: GameContent) -> SaveData:
 
 
 ## Ein Neustart von ganz vorne, der die Aufzeichnungen behält: Alles ist wie bei `create_new`, nur
-## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte) und die Boss-Rekorde stammen von hier.
+## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte), die Boss-Rekorde und der Fortschritt
+## der Talentbäume stammen von hier.
 func restarted_keeping_records(game_content: GameContent) -> SaveData:
-	return SaveData.create_new(game_content).with_account_stats(account_stats).with_boss_records(
-		boss_records
+	return (
+		SaveData
+		. create_new(game_content)
+		. with_account_stats(account_stats)
+		. with_boss_records(boss_records)
+		. with_ability_mastery(ability_mastery)
 	)
 
 
@@ -192,7 +207,8 @@ func with_skills(new_skills: SkillSet) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -207,7 +223,8 @@ func with_holdings(new_holdings: ItemHoldings) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -222,7 +239,8 @@ func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -237,7 +255,8 @@ func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -252,7 +271,8 @@ func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -267,7 +287,8 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -282,7 +303,8 @@ func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> Save
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -297,7 +319,8 @@ func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry
 		new_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -312,7 +335,8 @@ func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -332,7 +356,24 @@ func with_quality_data(
 		dungeon_progress,
 		new_item_qualities,
 		new_item_artwork_effects,
-		new_quality_pity
+		new_quality_pity,
+		ability_mastery
+	)
+
+
+func with_ability_mastery(new_mastery: Dictionary[StringName, AbilityMasteryProgress]) -> SaveData:
+	return SaveData.create(
+		skills,
+		holdings,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count,
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity,
+		new_mastery
 	)
 
 
@@ -401,6 +442,7 @@ func to_dict() -> Dictionary:
 		KEY_ITEM_QUALITIES: _int_map_to_dictionary(item_qualities),
 		KEY_ITEM_ARTWORK_EFFECTS: item_artwork_effects.duplicate(),
 		KEY_QUALITY_PITY: _pity_to_dictionary(),
+		KEY_ABILITY_MASTERY: _mastery_to_dictionary(),
 	}
 
 
@@ -423,7 +465,8 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		dungeon_progress,
 		item_qualities,
 		item_artwork_effects,
-		quality_pity
+		quality_pity,
+		ability_mastery
 	)
 
 
@@ -432,6 +475,17 @@ func _bag_contents_to_dictionary() -> Dictionary:
 	for bag_id in holdings.bag_contents:
 		written_contents[bag_id] = _grid_to_array(holdings.bag_contents[bag_id].entries)
 	return written_contents
+
+
+func _mastery_to_dictionary() -> Dictionary:
+	var written_mastery := {}
+	for ability_id in ability_mastery:
+		var progress := ability_mastery[ability_id]
+		written_mastery[String(ability_id)] = {
+			"total_kills": progress.total_kills,
+			"chosen_option_index": progress.chosen_option_indices.duplicate(),
+		}
+	return written_mastery
 
 
 func _pity_to_dictionary() -> Dictionary:

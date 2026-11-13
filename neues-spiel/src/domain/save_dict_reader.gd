@@ -30,6 +30,7 @@ const _DOCUMENT_KEYS: Array[String] = [
 	SaveData.KEY_ITEM_QUALITIES,
 	SaveData.KEY_ITEM_ARTWORK_EFFECTS,
 	SaveData.KEY_QUALITY_PITY,
+	SaveData.KEY_ABILITY_MASTERY,
 ]
 const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
@@ -44,6 +45,7 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored", "count"
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
+const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts", "wins", "best_time_ms", "best_time_at_unix", "best_time_build"
 ]
@@ -96,7 +98,8 @@ func _read_document(raw_data: Variant) -> Outcome:
 		_read_string_map(
 			document[SaveData.KEY_ITEM_ARTWORK_EFFECTS], SaveData.KEY_ITEM_ARTWORK_EFFECTS
 		),
-		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY)
+		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY),
+		_read_ability_mastery(document[SaveData.KEY_ABILITY_MASTERY], SaveData.KEY_ABILITY_MASTERY)
 	)
 	var legacy_inventory: Dictionary[String, int] = {}
 	if is_migrated:
@@ -250,6 +253,57 @@ func _read_dungeon_progress(
 		if is_valid:
 			progress[dungeon_id] = DungeonProgressEntry.create(cleared_tier, selected_tier)
 	return progress
+
+
+## Der Fortschritt der Talentbäume: je Fähigkeit Kills ab 0 und je Rang ein Index ab -1 (-1 = nicht
+## gewählt) (SAVE_INVALID_ABILITY_MASTERY). Ob ein Index zum Baum passt, prüft niemand: Eine
+## ungültige Wahl wirkt nicht (`MasteryCalc`), der Spieler wählt neu.
+func _read_ability_mastery(
+	raw: Variant, label: String
+) -> Dictionary[StringName, AbilityMasteryProgress]:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
+	var document := _as_dictionary(raw, label)
+	for ability_key: Variant in document:
+		if typeof(ability_key) != TYPE_STRING or (ability_key as String).is_empty():
+			_fail_structure("%s: eine Fähigkeit ist kein Text oder leer." % label)
+			continue
+		var ability_id: String = ability_key
+		var entry_label := "%s.%s" % [label, ability_id]
+		var entry_document := _as_dictionary(document[ability_id], entry_label)
+		if not _has_exactly_keys(entry_document, entry_label, _ABILITY_MASTERY_KEYS):
+			continue
+		var kills := _read_int(entry_document["total_kills"], "%s.total_kills" % entry_label)
+		var chosen := _read_int_list(
+			entry_document["chosen_option_index"], "%s.chosen_option_index" % entry_label
+		)
+		var is_valid := (
+			_require(
+				kills >= 0,
+				ErrorCodes.SAVE_INVALID_ABILITY_MASTERY,
+				"%s.total_kills: muss eine ganze Zahl ab 0 sein (ist %d)." % [entry_label, kills]
+			)
+			and _require(
+				chosen.min() == null or chosen.min() >= AbilityMasteryProgress.NOT_CHOSEN,
+				ErrorCodes.SAVE_INVALID_ABILITY_MASTERY,
+				"%s.chosen_option_index: jeder Eintrag muss ab -1 sein." % entry_label
+			)
+		)
+		if is_valid:
+			mastery[StringName(ability_id)] = AbilityMasteryProgress.create(
+				StringName(ability_id), kills, chosen
+			)
+	return mastery
+
+
+## Eine Liste ganzer Zahlen oder, mit Fehler, eine leere.
+func _read_int_list(raw: Variant, label: String) -> Array[int]:
+	var numbers: Array[int] = []
+	if typeof(raw) != TYPE_ARRAY:
+		_fail_structure("%s: keine Liste." % label)
+		return numbers
+	for list_index in (raw as Array).size():
+		numbers.append(_read_int(raw[list_index], "%s[%d]" % [label, list_index]))
+	return numbers
 
 
 func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossRecord]:

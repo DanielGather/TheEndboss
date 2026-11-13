@@ -72,6 +72,23 @@ func test_a_victory_books_its_damage_an_attempt_and_a_win() -> void:
 	assert_eq([_record().attempts, _record().wins], [1, 1])
 
 
+func test_a_victory_counts_the_boss_as_a_fireball_kill_for_the_talent_tree() -> void:
+	var arena := arena_with_a_weak_boss()
+
+	fight_until_the_result(arena)
+
+	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills, 1)
+
+
+func test_a_defeat_counts_no_fireball_kill() -> void:
+	var arena := build_arena_with_boss()
+	hit_the_boss_once(arena)
+
+	lose_and_wait(arena)
+
+	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills, 0)
+
+
 func test_the_damage_booked_is_the_whole_damage_of_the_fight() -> void:
 	var arena := build_arena_with_boss()
 	hit_the_boss_once(arena)

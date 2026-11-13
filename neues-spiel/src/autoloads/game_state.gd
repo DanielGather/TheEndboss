@@ -50,6 +50,8 @@ signal account_stats_changed
 signal boss_records_changed
 ## Der Dungeon-Fortschritt (geschaffte Stufen, zuletzt gewählte Stufe) hat sich geändert.
 signal dungeon_progress_changed
+## Der Fortschritt der Talentbäume (Kills oder gewählte Optionen) hat sich geändert.
+signal mastery_changed
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -736,18 +738,65 @@ func claim_boss_loot(boss_id: String, item_id: String) -> Outcome:
 
 
 ## Schreibt den Beitrag eines beendeten Dungeon-Laufs oder Boss-Kampfs auf die All-Time-Zähler und
-## speichert (Lauf- oder Kampfende).
+## die Talentbäume (Kills je Fähigkeit) und speichert (Lauf- oder Kampfende).
 func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
 	_commit(
-		save_data.with_account_stats(
-			AccountStats.add_combat_run_totals(save_data.account_stats, run_totals)
+		(
+			save_data
+			. with_account_stats(
+				AccountStats.add_combat_run_totals(save_data.account_stats, run_totals)
+			)
+			. with_ability_mastery(
+				MasteryCalc.add_kills(save_data.ability_mastery, run_totals.kills_by_ability)
+			)
 		)
 	)
 	return Outcome.success()
+
+
+## Wählt im Talentbaum der Fähigkeit eine Option eines freien Rangs (PRD Feuerball-Talentbaum 6):
+## Wählen und Umwählen sind kostenlos, die Kills bleiben. Speichert. Gesperrt ist der Baum während
+## eines Laufs oder Kampfs von selbst: Beide sind Vollbild, der Talente-Screen ist dann nicht da.
+func choose_mastery_option(ability_id: StringName, rank_index: int, option_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var tree := game_content.mastery.get_tree(ability_id)
+	if tree == null:
+		return Outcome.failure(
+			ErrorCodes.MASTERY_UNKNOWN_TREE,
+			'Die Fähigkeit "%s" hat keinen Talentbaum.' % ability_id
+		)
+	var progress := get_mastery_progress(ability_id)
+	var check := MasteryCalc.check_choice(progress, tree, rank_index, option_index)
+	if not check.is_ok:
+		return check
+
+	var updated_mastery := save_data.ability_mastery.duplicate()
+	updated_mastery[ability_id] = progress.with_choice(rank_index, option_index)
+	_commit(save_data.with_ability_mastery(updated_mastery))
+	return Outcome.success()
+
+
+## Der Fortschritt der Fähigkeit in ihrem Talentbaum; ohne Eintrag (oder ohne Spiel) 0 Kills ohne
+## Wahl.
+func get_mastery_progress(ability_id: StringName) -> AbilityMasteryProgress:
+	if not has_game() or not save_data.ability_mastery.has(ability_id):
+		return AbilityMasteryProgress.create_empty(ability_id)
+	return save_data.ability_mastery[ability_id]
+
+
+## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); leer ohne
+## Baum oder ohne Spiel.
+func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
+	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
+	if tree == null:
+		return [] as Array[AbilityUpgradeEffect]
+	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
 ## Bucht das Ergebnis eines Dungeon-Laufs auf die Stufe: Sie ist die zuletzt gewählte, und war der
@@ -820,13 +869,15 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	return Outcome.success()
 
 
-## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items.
+## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items. Der
+## Fortschritt der Talentbäume bleibt (PRD Feuerball-Talentbaum 14: bis Daniel es anders
+## entscheidet).
 func reset_progress() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	_adopt(SaveData.create_new(game_content))
+	_adopt(SaveData.create_new(game_content).with_ability_mastery(save_data.ability_mastery))
 	_request_save()
 	return Outcome.success()
 
@@ -962,6 +1013,7 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	account_stats_changed.emit()
 	boss_records_changed.emit()
 	dungeon_progress_changed.emit()
+	mastery_changed.emit()
 	stats_changed.emit()
 
 
@@ -995,6 +1047,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		boss_records_changed.emit()
 	if previous.dungeon_progress != updated_save_data.dungeon_progress:
 		dungeon_progress_changed.emit()
+	if previous.ability_mastery != updated_save_data.ability_mastery:
+		mastery_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

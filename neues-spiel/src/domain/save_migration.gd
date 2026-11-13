@@ -27,6 +27,8 @@ const _VERSION_WITH_STATIONS: int = 8
 const _VERSION_WITH_FORGE: int = 9
 ## Die Version, auf die Dokumente der Version 9 gehoben werden (Juwelier als Station).
 const _VERSION_WITH_JEWELER: int = 10
+## Die Version, auf die Dokumente der Version 10 gehoben werden (Talentbäume).
+const _VERSION_WITH_MASTERY: int = 11
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -52,7 +54,17 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_forge(document)
 	while _read_version(document) == _VERSION_WITH_JEWELER - 1:
 		_upgrade_to_jeweler(document)
+	while _read_version(document) == _VERSION_WITH_MASTERY - 1:
+		_upgrade_to_mastery(document)
 	return document
+
+
+## Version 10 → 11 (PRD Feuerball-Talentbaum 7): Fortschritt der Talentbäume, anfangs leer (jede
+## Fähigkeit bei 0 Kills ohne Wahl). Ein schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_mastery(document: Dictionary) -> void:
+	if not document.has(SaveData.KEY_ABILITY_MASTERY):
+		document[SaveData.KEY_ABILITY_MASTERY] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_MASTERY
 
 
 ## Version 9 → 10 (Inventar 2.0, Phase C): Die Juwelier-Station liegt im Lager. Wie bei 8 → 9 wird

@@ -1,0 +1,100 @@
+class_name MasteryCalc
+extends RefCounted
+## Was aus dem Fortschritt einer Fähigkeit in ihrem Talentbaum folgt (PRD Feuerball-Talentbaum 4.4,
+## 7): freigeschaltete Ränge, die gewählten Knoten, ihre Effekte und ob eine Wahl erlaubt ist.
+## Reine Funktionen ohne Szene (Regel 5); `GameState` wendet an und speichert.
+##
+## Ein Rang ist frei, sobald die Kills seine Schwelle erreichen; er wirkt erst mit einer Wahl, außer
+## er hat nur eine Option. Eine Wahl, die nicht (mehr) zum Baum passt (Index außerhalb, nachdem die
+## Config geändert wurde), wirkt nicht und stört nicht: Der Spieler wählt neu.
+
+
+## Wie viele Ränge die Kills freischalten (0 unterhalb der ersten Schwelle). Die Schwellen steigen
+## (`AbilityMasteryTreeDef.validate`), also zählt die erste nicht erreichte.
+static func ranks_unlocked(progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef) -> int:
+	var unlocked := 0
+	for rank in tree.ranks:
+		if progress.total_kills < rank.required_kills:
+			break
+		unlocked += 1
+	return unlocked
+
+
+## Der gewählte Knoten dieses Rangs, oder `null`: Rang gesperrt, nichts gewählt oder Wahl ungültig.
+## Ein freier Rang mit nur einer Option hat sie gewählt.
+static func get_chosen_node(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef, rank_index: int
+) -> MasteryNodeDef:
+	if rank_index < 0 or rank_index >= ranks_unlocked(progress, tree):
+		return null
+	var rank := tree.ranks[rank_index]
+	if rank.is_auto_chosen():
+		return rank.options[0]
+	var option_index := progress.get_chosen_option_index(rank_index)
+	if option_index < 0 or option_index >= rank.options.size():
+		return null
+	return rank.options[option_index]
+
+
+## Die Effekte aller gewählten Knoten, von Rang 1 aufwärts. Sie wirken vor den Upgrades des Laufs.
+static func active_effects(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	for rank_index in tree.ranks.size():
+		var node := get_chosen_node(progress, tree, rank_index)
+		if node != null:
+			effects.append_array(node.effects)
+	return effects
+
+
+## Darf diese Option gewählt werden? Nur auf einem freien Rang und nur eine Option, die es gibt.
+## Umskillen ist dasselbe und kostet nichts.
+static func check_choice(
+	progress: AbilityMasteryProgress,
+	tree: AbilityMasteryTreeDef,
+	rank_index: int,
+	option_index: int
+) -> Outcome:
+	var is_known := (
+		rank_index >= 0
+		and rank_index < tree.ranks.size()
+		and option_index >= 0
+		and option_index < tree.ranks[rank_index].options.size()
+	)
+	if not is_known:
+		return Outcome.failure(
+			ErrorCodes.MASTERY_UNKNOWN_OPTION,
+			(
+				"Diese Option gibt es im Talentbaum nicht (Rang %d, Option %d)."
+				% [rank_index + 1, option_index + 1]
+			)
+		)
+	if rank_index >= ranks_unlocked(progress, tree):
+		return Outcome.failure(
+			ErrorCodes.MASTERY_RANK_LOCKED,
+			(
+				"Rang %d ist erst ab %d Kills frei."
+				% [rank_index + 1, tree.ranks[rank_index].required_kills]
+			)
+		)
+	return Outcome.success()
+
+
+## Schreibt die Kills eines Laufs oder Kampfs gut (`kills_by_ability`). Eine Fähigkeit ohne Eintrag
+## beginnt bei 0, auch ohne eigenen Baum (ein späterer Baum hat dann ihre Geschichte); 0 Kills legen
+## nichts an. Die übergebene Map bleibt unverändert.
+static func add_kills(
+	mastery: Dictionary[StringName, AbilityMasteryProgress],
+	kills_by_ability: Dictionary[StringName, int]
+) -> Dictionary[StringName, AbilityMasteryProgress]:
+	var updated := mastery.duplicate()
+	for ability_id in kills_by_ability:
+		var kills := kills_by_ability[ability_id]
+		if kills <= 0:
+			continue
+		var progress: AbilityMasteryProgress = updated.get(
+			ability_id, AbilityMasteryProgress.create_empty(ability_id)
+		)
+		updated[ability_id] = progress.with_added_kills(kills)
+	return updated
