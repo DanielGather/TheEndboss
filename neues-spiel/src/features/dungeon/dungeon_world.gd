@@ -474,7 +474,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_damage_player(step.damage_to_player)
 	for debuff in step.debuffs:
 		_afflict(debuff)
-	_run.record_kills(step.deaths.size())
+	_run.record_deaths(step.deaths)
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step.deaths)
 	if _run.is_running():
@@ -531,7 +531,7 @@ func _run_dying_frame(delta_ms: float) -> void:
 	_player.advance(delta_ms, Vector2.ZERO, _move_speed, _config.world_size)
 	if not _player.config.death_freezes_world:
 		var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
-		_run.record_kills(step.deaths.size())
+		_run.record_deaths(step.deaths)
 		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
 	_run.advance_death(delta_ms)
 	_update_views()
@@ -752,7 +752,7 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 				_player.position,
 				_unlocked.vulnerability_radius_px
 			)
-		if enemy != null and _horde.apply_damage(enemy.id, amount):
+		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
 		total_damage += amount

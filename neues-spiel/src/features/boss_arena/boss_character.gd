@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Die Schnittstelle aller Bosse zur Arena: jede Methode ein Haken, den die Arena aufruft.
 @abstract class_name BossCharacter
 extends Node2D
 ## Was die Boss-Arena von jedem Boss braucht (Warlock, Deathknight): Er beginnt den Kampf auf einer
@@ -47,6 +49,13 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @abstract func get_hitbox() -> CircleHitbox
 
 @abstract func is_defeated() -> bool
+
+
+## Wie viele Ziele in diesem Kampf besiegt wurden (der Boss und seine Nebenziele). Im Boss-Kampf
+## richtet nur der Feuerball Schaden an, also zählen sie als Feuerball-Kills (PRD
+## Feuerball-Talentbaum, Entscheidung „Boss-Kampf“). Ohne Nebenziele: 1 nach dem Sieg, sonst 0.
+func get_kill_count() -> int:
+	return 1 if is_defeated() else 0
 
 
 ## Kann der Boss gerade getroffen werden? Ein Boss, der ausgeblendet ist (das Strahlenkreuz des

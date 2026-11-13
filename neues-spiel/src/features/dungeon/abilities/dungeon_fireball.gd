@@ -85,7 +85,8 @@ func launch_volley(flights: Array[FireballFlight]) -> void:
 
 
 ## Ein Frame (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt. Gibt
-## alle Treffer dieses Frames zurück, in der Reihenfolge der Feuerbälle.
+## alle Treffer dieses Frames zurück, in der Reihenfolge der Feuerbälle, dem Feuerball zugeordnet
+## (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für seinen Talentbaum).
 func advance(
 	delta_ms: float, enemies: Array[TargetCandidate], world_size: Vector2
 ) -> Array[AbilityHit]:
@@ -111,7 +112,7 @@ func advance(
 		projectile.sync_to_flight()
 		still_flying.append(projectile)
 	_projectiles = still_flying
-	return hits
+	return AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
 
 
 ## Die Feuerbälle in der Luft, in der Reihenfolge des Abschusses.

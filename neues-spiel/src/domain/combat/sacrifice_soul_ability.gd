@@ -20,6 +20,7 @@ var _ms_until_next_soul: float
 var _ids: TargetIds
 var _arrivals: Array[Vector2] = []
 var _deaths: Array[Vector2] = []
+var _killed_count: int = 0
 ## Bis zum zweiten Portal des Paars, in Millisekunden (negativ: keines wartet).
 var _ms_until_pair: float = -1.0
 ## Wo das erste Portal des wartenden Paars aufging.
@@ -81,7 +82,13 @@ func damage_soul(soul_id: int, amount: float) -> void:
 		if soul.hp <= 0.0:
 			_souls.erase(soul)
 			_deaths.append(soul.position)
+			_killed_count += 1
 		return
+
+
+## Wie viele Seelen in diesem Kampf getötet wurden (für den Feuerball-Talentbaum); sinkt nie.
+func get_killed_count() -> int:
+	return _killed_count
 
 
 ## Bis zum nächsten Portal, in Millisekunden.

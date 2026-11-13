@@ -13,10 +13,17 @@ var dungeon_kills: int
 var active_time_ms: int
 ## Laufzeit eines Dungeon-Laufs in Millisekunden; bei einem Boss-Kampf 0. Nie negativ.
 var dungeon_survival_ms: int
+## Kills je Fähigkeit (`AbilityHit.source_ability_id`) für die Talentbäume, im Dungeon wie im
+## Boss-Kampf. Kills ohne zuordenbare Quelle fehlen.
+var kills_by_ability: Dictionary[StringName, int]
 
 
 static func create(
-	damage: float, kills: int, active_ms: int = 0, survival_ms: int = 0
+	damage: float,
+	kills: int,
+	active_ms: int = 0,
+	survival_ms: int = 0,
+	ability_kills: Dictionary[StringName, int] = {}
 ) -> CombatRunTotals:
 	assert(damage >= 0.0, "Der Schaden eines Laufs ist nie negativ: %f" % damage)
 	assert(kills >= 0, "Die Kills eines Laufs sind nie negativ: %d" % kills)
@@ -27,4 +34,5 @@ static func create(
 	run_totals.dungeon_kills = kills
 	run_totals.active_time_ms = active_ms
 	run_totals.dungeon_survival_ms = survival_ms
+	run_totals.kills_by_ability = ability_kills
 	return run_totals

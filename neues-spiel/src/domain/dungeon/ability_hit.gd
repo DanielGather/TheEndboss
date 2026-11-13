@@ -5,18 +5,31 @@ extends RefCounted
 ## ein Krit war (nicht jede Quelle kennt einen: der Flächenschaden der Explosion nicht). Nach
 ## `create` nie verändert.
 
+## Die Quelle der Treffer des Feuerballs (`source_ability_id`); Schlüssel seines Talentbaums.
+const SOURCE_FIREBALL: StringName = &"fireball"
+
 var target_id: String
 var amount: float
 var is_crit: bool
 ## Wie stark dieser Treffer Lebensraub auslöst, 1 = voll, 0 = gar nicht (`AbilityTraits`). Die
 ## Quelle der Fähigkeit setzt ihn (`tag_all`).
 var lifesteal_coefficient: float = 1.0
+## Die Fähigkeit, die den Treffer verursacht hat (PRD Feuerball-Talentbaum 4.1), z. B.
+## `SOURCE_FIREBALL`. Leer = nicht zuordenbar; ein Kill daraus zählt für keinen Talentbaum.
+var source_ability_id: StringName = &""
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.
 static func tag_all(hits: Array[AbilityHit], coefficient: float) -> Array[AbilityHit]:
 	for hit in hits:
 		hit.lifesteal_coefficient = coefficient
+	return hits
+
+
+## Ordnet alle Treffer dieser Fähigkeit zu und gibt sie zurück.
+static func attribute_all(hits: Array[AbilityHit], source_id: StringName) -> Array[AbilityHit]:
+	for hit in hits:
+		hit.source_ability_id = source_id
 	return hits
 
 

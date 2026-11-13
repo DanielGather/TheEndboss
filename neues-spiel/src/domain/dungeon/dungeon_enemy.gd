@@ -26,6 +26,9 @@ var elite: EliteInfo = null
 var size_scale: float = 1.0
 ## War er schon einmal ganz in der Welt? Ab dann wird er in ihr gehalten (M4).
 var has_entered_world: bool = false
+## Die Fähigkeit, deren Treffer ihn sterben ließ (`AbilityHit.source_ability_id`); leer, solange er
+## lebt oder wenn die Quelle nicht zuordenbar ist.
+var killed_by_ability_id: StringName = &""
 
 var _affix_runtimes: Array[AffixRuntime] = []
 
@@ -84,14 +87,18 @@ func is_dying() -> bool:
 	return hp <= 0.0
 
 
-## Schaden am Gegner. Gibt `false` zurück, wenn er schon stirbt (dann zählt der Treffer nicht).
-func take_damage(amount: float) -> bool:
+## Schaden am Gegner aus der Fähigkeit `source_id` (leer = nicht zuordenbar). Gibt `false` zurück,
+## wenn er schon stirbt (dann zählt der Treffer nicht). Der Treffer, der ihn sterben lässt,
+## bestimmt die Quelle seines Kills (`killed_by_ability_id`).
+func take_damage(amount: float, source_id: StringName = &"") -> bool:
 	if is_dying():
 		return false
 	var remaining := amount
 	for runtime in _affix_runtimes:
 		remaining = runtime.absorb_damage(remaining)
 	hp -= remaining
+	if is_dying():
+		killed_by_ability_id = source_id
 	return true
 
 

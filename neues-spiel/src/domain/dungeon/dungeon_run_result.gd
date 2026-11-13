@@ -12,6 +12,8 @@ var kills: int
 ## Summe des verursachten Schadens aller Fähigkeiten (dieselbe Zahl wie für den Lebensraub).
 var damage_dealt: float
 var loot: Dictionary[String, int]
+## Kills je Fähigkeit (`AbilityHit.source_ability_id`); Kills ohne zuordenbare Quelle fehlen.
+var kills_by_ability: Dictionary[StringName, int]
 
 
 static func create(
@@ -20,7 +22,8 @@ static func create(
 	run_level: int,
 	run_kills: int,
 	run_damage_dealt: float,
-	run_loot: Dictionary[String, int]
+	run_loot: Dictionary[String, int],
+	run_kills_by_ability: Dictionary[StringName, int] = {}
 ) -> DungeonRunResult:
 	var result := DungeonRunResult.new()
 	result.ending = run_ending
@@ -29,4 +32,5 @@ static func create(
 	result.kills = run_kills
 	result.damage_dealt = run_damage_dealt
 	result.loot = run_loot
+	result.kills_by_ability = run_kills_by_ability
 	return result

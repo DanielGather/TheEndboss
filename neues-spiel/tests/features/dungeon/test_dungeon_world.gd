@@ -102,6 +102,35 @@ func test_the_fireball_fires_at_the_nearest_enemy_and_hits_it() -> void:
 	assert_eq(world.get_run().get_damage_dealt(), hp_before - skeleton.hp)
 
 
+func test_a_kill_by_the_fireball_counts_for_the_fireball() -> void:
+	without_waves()
+	var world := build_world()
+	var skeleton := spawn_enemy(world, "skeleton_melee", Vector2(1800.0, 844.0))
+
+	for _frame in 20:
+		play_frames(world, 20)
+		if world.get_horde().get_alive_count() == 0:
+			break
+
+	assert_lt(skeleton.hp, 0.0001, "tot")
+	assert_eq(world.get_run().get_kills(), 1)
+	assert_eq(
+		world.get_run().get_kills_by_ability(), {&"fireball": 1} as Dictionary[StringName, int]
+	)
+
+
+func test_a_kill_without_a_source_counts_only_in_the_total() -> void:
+	without_waves()
+	var world := build_world()
+	var skeleton := spawn_enemy(world, "skeleton_melee", Vector2(400.0, 300.0))
+	world.get_horde().apply_damage(skeleton.id, 100000.0)
+
+	play_frames(world, 1)
+
+	assert_eq(world.get_run().get_kills(), 1)
+	assert_eq(world.get_run().get_kills_by_ability(), {} as Dictionary[StringName, int])
+
+
 func test_a_dev_switch_turns_the_fireball_off_only_in_a_debug_build() -> void:
 	without_waves()
 	dev_config.disabled_ability_ids = [DungeonAbility.Id.FIREBALL] as Array[DungeonAbility.Id]

@@ -52,6 +52,7 @@ func test_a_hit_is_returned_and_the_fireball_ends_with_an_impact() -> void:
 	assert_eq(hits.size(), 1)
 	assert_eq(hits[0].target_id, "0")
 	assert_eq(hits[0].amount, 7.0)
+	assert_eq(hits[0].source_ability_id, AbilityHit.SOURCE_FIREBALL, "für den Talentbaum")
 	assert_eq(_weapon.get_projectiles().size(), 0)
 	assert_eq(_weapon.get_impacts().size(), 1)
 	assert_almost_eq(_weapon.get_impacts()[0].position.x, 170.0, 0.001)

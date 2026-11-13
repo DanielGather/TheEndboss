@@ -573,7 +573,9 @@ func _enter_result() -> void:
 ## nie mit Spielstandinhalten.
 func _book_result(is_victory: bool) -> void:
 	var totals_outcome := GameState.record_combat_totals(
-		CombatRunTotals.create(_damage_dealt, 0, _encounter.get_fight_time_ms())
+		CombatRunTotals.create(
+			_damage_dealt, 0, _encounter.get_fight_time_ms(), 0, _count_fireball_kills()
+		)
 	)
 	_log_booking_failure(totals_outcome, "Schaden")
 	var result_outcome := GameState.record_boss_result(
@@ -584,6 +586,15 @@ func _book_result(is_victory: bool) -> void:
 		BuildInfoAdapter.get_version()
 	)
 	_log_booking_failure(result_outcome, "Ergebnis")
+
+
+## Die besiegten Ziele des Kampfes als Feuerball-Kills (nur der Feuerball richtet hier Schaden an);
+## leer ohne Boss (Übungsziel) oder ohne Kill.
+func _count_fireball_kills() -> Dictionary[StringName, int]:
+	var kills: Dictionary[StringName, int] = {}
+	if _boss != null and _boss.get_kill_count() > 0:
+		kills[AbilityHit.SOURCE_FIREBALL] = _boss.get_kill_count()
+	return kills
 
 
 func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void:

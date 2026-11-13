@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Ein Zähler und ein Getter je Zahl des Laufs (Zeit, Kills, Kills je Fähigkeit, Schaden, Beute).
 class_name DungeonRun
 extends RefCounted
 ## Der Zustand eines Dungeon-Laufs (die Felder `elapsedSeconds`, `kills`, `damageDealt`, `level`,
@@ -28,6 +30,7 @@ var _death_delay_remaining_ms: float = 0.0
 var _elapsed_ms: float = 0.0
 var _leveling: RunLeveling
 var _kills: int = 0
+var _kills_by_ability: Dictionary[StringName, int] = {}
 var _damage_dealt: float = 0.0
 var _loot: Dictionary[String, int] = {}
 var _is_result_taken: bool = false
@@ -88,8 +91,25 @@ func record_kills(count: int) -> void:
 	_kills += count
 
 
+## Die Gestorbenen eines Schritts: Jeder zählt in der Summe, einer mit zuordenbarer Quelle auch für
+## seine Fähigkeit (PRD Feuerball-Talentbaum 4.1).
+func record_deaths(deaths: Array[EnemyDeath]) -> void:
+	record_kills(deaths.size())
+	for death in deaths:
+		if death.source_ability_id.is_empty():
+			continue
+		_kills_by_ability[death.source_ability_id] = (
+			_kills_by_ability.get(death.source_ability_id, 0) + 1
+		)
+
+
 func get_kills() -> int:
 	return _kills
+
+
+## Die Kills je Fähigkeit (eine Kopie); Kills ohne zuordenbare Quelle fehlen.
+func get_kills_by_ability() -> Dictionary[StringName, int]:
+	return _kills_by_ability.duplicate()
 
 
 ## Schaden aller Fähigkeiten (die volle Zahl, auch über das Leben des Ziels hinaus).
@@ -158,7 +178,13 @@ func forfeit() -> bool:
 ## Das Ergebnis mit den Zahlen dieses Laufs.
 func build_result() -> DungeonRunResult:
 	return DungeonRunResult.create(
-		_ending, get_elapsed_seconds(), _leveling.get_level(), _kills, _damage_dealt, get_loot()
+		_ending,
+		get_elapsed_seconds(),
+		_leveling.get_level(),
+		_kills,
+		_damage_dealt,
+		get_loot(),
+		get_kills_by_ability()
 	)
 
 

@@ -161,6 +161,18 @@ func test_at_the_maximum_the_call_is_skipped() -> void:
 	assert_eq(ability.get_bearers().size(), 1)
 
 
+func test_killed_bearers_are_counted_for_the_talent_tree() -> void:
+	var ability := _guarding_ability()
+	var bearer_id := ability.get_bearers()[0].id
+	ability.damage_bearer(bearer_id, 4.0)
+	assert_eq(ability.get_killed_count(), 0)
+
+	ability.damage_bearer(bearer_id, 6.0)
+	ability.consume_deaths()
+
+	assert_eq(ability.get_killed_count(), 1)
+
+
 func test_every_hit_is_a_block_and_at_zero_he_dies() -> void:
 	var ability := _guarding_ability()
 	var bearer_id := ability.get_bearers()[0].id

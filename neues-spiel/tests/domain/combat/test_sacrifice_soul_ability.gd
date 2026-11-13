@@ -141,6 +141,18 @@ func test_a_killed_soul_never_arrives() -> void:
 	assert_eq(_steps(ability, 150), 0)
 
 
+func test_killed_souls_are_counted_for_the_talent_tree_once_each() -> void:
+	var ability := _flying_ability()
+	var soul := ability.get_souls()[0]
+	assert_eq(ability.get_killed_count(), 0)
+
+	ability.damage_soul(soul.id, 8.0)
+	ability.consume_deaths()
+	ability.damage_soul(soul.id, 8.0)
+
+	assert_eq(ability.get_killed_count(), 1, "gezählt bleibt, auch nach consume_deaths")
+
+
 func test_damage_below_its_life_only_hurts_the_soul() -> void:
 	var ability := _flying_ability()
 	var soul := ability.get_souls()[0]

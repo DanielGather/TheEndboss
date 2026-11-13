@@ -140,6 +140,12 @@ func is_defeated() -> bool:
 	return _hp <= 0.0
 
 
+## Wie viele Nebenziele (Opferseelen, Schildträger) in diesem Kampf getötet wurden, für den
+## Feuerball-Talentbaum. Anker und Käfig sind keine Kreaturen und zählen nicht.
+func get_killed_add_count() -> int:
+	return _souls.get_killed_count() + _bearers.get_killed_count()
+
+
 func get_phase() -> BossPhase.Phase:
 	return _phase
 

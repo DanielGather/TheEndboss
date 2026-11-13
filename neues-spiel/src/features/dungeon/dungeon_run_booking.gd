@@ -14,7 +14,9 @@ static func book(
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	_log_failure(
 		GameState.record_combat_totals(
-			CombatRunTotals.create(result.damage_dealt, result.kills, elapsed_ms, elapsed_ms)
+			CombatRunTotals.create(
+				result.damage_dealt, result.kills, elapsed_ms, elapsed_ms, result.kills_by_ability
+			)
 		),
 		"Schaden und Kills"
 	)

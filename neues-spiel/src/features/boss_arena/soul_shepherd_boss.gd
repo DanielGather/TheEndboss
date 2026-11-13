@@ -299,6 +299,13 @@ func is_defeated() -> bool:
 	return _state != null and _state.is_defeated()
 
 
+## Der Boss nach dem Sieg und jede getötete Opferseele und jeder Schildträger.
+func get_kill_count() -> int:
+	if _state == null:
+		return 0
+	return super.get_kill_count() + _state.get_killed_add_count()
+
+
 func get_hp_fraction() -> float:
 	return _state.get_hp_fraction()
 

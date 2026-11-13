@@ -21,6 +21,7 @@ var _is_call_requested: bool = false
 var _spawned: bool = false
 var _blocks: Array[int] = []
 var _deaths: Array[ShieldBearer] = []
+var _killed_count: int = 0
 
 
 ## Der Schildträger mit dem Leben eines Ritters (schon mit der Ausrüstung skaliert). Die Nummern
@@ -68,7 +69,13 @@ func damage_bearer(bearer_id: int, amount: float) -> void:
 		if bearer.hp <= 0.0:
 			_bearers.erase(bearer)
 			_deaths.append(bearer)
+			_killed_count += 1
 		return
+
+
+## Wie viele Schildträger in diesem Kampf getötet wurden (für den Feuerball-Talentbaum); sinkt nie.
+func get_killed_count() -> int:
+	return _killed_count
 
 
 ## Bis zum nächsten Ruf, in Millisekunden (negativ: in noch keiner Phase verfügbar).

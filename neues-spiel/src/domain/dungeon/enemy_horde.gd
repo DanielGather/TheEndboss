@@ -70,12 +70,13 @@ func get_targets() -> Array[TargetCandidate]:
 	return targets
 
 
-## Schaden am Gegner mit dieser Nummer. `false`, wenn es ihn nicht gibt oder er schon stirbt.
-func apply_damage(enemy_id: int, amount: float) -> bool:
+## Schaden am Gegner mit dieser Nummer aus der Fähigkeit `source_id` (leer = nicht zuordenbar).
+## `false`, wenn es ihn nicht gibt oder er schon stirbt.
+func apply_damage(enemy_id: int, amount: float, source_id: StringName = &"") -> bool:
 	var enemy := get_enemy(enemy_id)
 	if enemy == null:
 		return false
-	return enemy.take_damage(amount)
+	return enemy.take_damage(amount, source_id)
 
 
 ## Der Gegner mit dieser Nummer, oder `null`, wenn er nicht (mehr) lebt.
@@ -160,9 +161,9 @@ func _reap_dead() -> Array[EnemyDeath]:
 			splits = enemy.elite.create_splits(
 				enemy.position, enemy.get_def(), enemy.has_entered_world
 			)
-		deaths.append(
-			EnemyDeath.create(enemy.position, enemy.get_def(), splits, enemy.elite != null)
-		)
+		var death := EnemyDeath.create(enemy.position, enemy.get_def(), splits, enemy.elite != null)
+		death.source_ability_id = enemy.killed_by_ability_id
+		deaths.append(death)
 		var max_corpses := enemy.get_def().get_sprite().max_corpses
 		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
 			_corpses.pop_front()

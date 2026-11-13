@@ -691,7 +691,7 @@ Grundlage: `docs/PRD_Boss3_Seelenhirte.md`, Etappen aus Abschnitt 16. Zusätzlic
 
 Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit Daniel vom 13.11. oben im PRD). Erst der Kern (Etappen 1–7), dann Spieltest und Stopp; Rang 2–5 folgen danach. Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
-- [ ] **Etappe 1: Kill-Zuordnung** — `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen Treffers, `EnemyDeath`/`DungeonRun`/`DungeonRunResult` zählen Kills je Fähigkeit; im Boss-Kampf zählt jedes besiegte Ziel als Feuerball-Kill; `CombatRunTotals.kills_by_ability` — *neu*
+- [x] **Etappe 1: Kill-Zuordnung** — `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen Treffers, `EnemyDeath`/`DungeonRun`/`DungeonRunResult` zählen Kills je Fähigkeit; im Boss-Kampf zählt jedes besiegte Ziel als Feuerball-Kill; `CombatRunTotals.kills_by_ability` — *neu*
 - [ ] **Etappe 2: Talentbaum-Configs** — `AbilityMasteryTreeDef`, `MasteryRankDef`, `MasteryNodeDef`, `MasteryPoolConfig`, `MasteryGlyphLayout`, neuer Effekt `ProjectileSpeedBonusEffect`, `fireball_mastery.tres` mit Rang 1 (Glutkraft/Windfeuer), in `GameContent` — *neu*
 - [ ] **Etappe 3: Fortschritt und Spielstand** — `AbilityMasteryProgress`, `MasteryCalc`, Spielstand Schema 11 mit Migration, `GameState`: Kills gutschreiben, Option wählen (kostenlos umskillen), Effekte abfragen; Fortschritt bleibt bei beiden Reset-Arten — *neu*
 - [ ] **Etappe 4: Wirkung im Dungeon** — gewählte Talente fließen vor den Lauf-Upgrades in die Werte des Feuerballs — *neu*

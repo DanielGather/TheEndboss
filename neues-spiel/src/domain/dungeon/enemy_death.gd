@@ -12,6 +12,9 @@ var enemy_def: EnemyDef
 var splits: Array[SplitSpawn]
 ## War der Gegner ein Elite? (Der Ton beim Tod ist ein anderer.)
 var is_elite: bool
+## Die Fähigkeit, deren Treffer ihn tötete (`AbilityHit.source_ability_id`); leer = nicht
+## zuordenbar, zählt dann für keinen Talentbaum (PRD Feuerball-Talentbaum 4.1).
+var source_ability_id: StringName = &""
 
 
 static func create(
