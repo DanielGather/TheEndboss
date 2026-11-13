@@ -444,6 +444,9 @@ func _connect_screens() -> void:
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.next_tier_requested.connect(_on_next_tier_requested)
 	_result_screen.back_requested.connect(exit_requested.emit)
+	_result_screen.talents_requested.connect(
+		feature_requested.emit.bind(FeatureFlags.Feature.TALENTS)
+	)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
@@ -921,7 +924,7 @@ func _finish() -> void:
 		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
 		result.elapsed_seconds
 	)
-	DungeonRunBooking.book(result, _dungeon, _tier, is_cleared)
+	_result_screen.show_mastery(DungeonRunBooking.book(result, _dungeon, _tier, is_cleared))
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier
 	restart_modifier_ids = _chosen_modifier_ids

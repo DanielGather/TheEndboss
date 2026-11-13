@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+[ext_resource type="PackedScene" path="res://src/features/talents/mastery_result_row.tscn" id="5_mastery"]
 
 [node name="DungeonResultScreen" type="Control"]
 visible = false
@@ -71,6 +72,10 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="DamageLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MasteryRow" parent="Center/Panel" instance=ExtResource("5_mastery")]
 unique_name_in_owner = true
 layout_mode = 2
 

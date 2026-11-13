@@ -5,10 +5,14 @@ extends RefCounted
 ## am Ende, nie während des Laufs. Ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
 
 
-## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft?
+## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? Gibt zurück, was der Lauf zum
+## Talentbaum des Feuerballs beigetragen hat (`null` ohne Baum), für den Ergebnis-Bildschirm.
 static func book(
 	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool
-) -> void:
+) -> MasteryRunReport:
+	var fireball_kills_before := (
+		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
+	)
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
 	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
@@ -20,6 +24,7 @@ static func book(
 		),
 		"Schaden und Kills"
 	)
+	return GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before)
 
 
 static func _log_failure(booking_outcome: Outcome, booked_part: String) -> void:

@@ -130,3 +130,24 @@ func test_a_lost_run_books_no_cleared_tier_but_remembers_the_tier() -> void:
 	var entry: DungeonProgressEntry = GameState.save_data.dungeon_progress[dungeon.id]
 	assert_eq(entry.highest_cleared_tier, 0)
 	assert_eq(entry.last_selected_tier, dungeon.min_tier)
+
+
+func test_the_result_shows_the_fireball_kills_and_a_wish_for_the_talents_goes_up() -> void:
+	var world := _prepared_world()
+	var deaths: Array[EnemyDeath] = []
+	for _kill in 3:
+		var death := EnemyDeath.create(Vector2.ZERO, EnemyFixture.build_melee())
+		death.source_ability_id = AbilityHit.SOURCE_FIREBALL
+		deaths.append(death)
+	world.get_run().record_deaths(deaths)
+	watch_signals(world)
+
+	give_up(world)
+
+	var row := world.get_node("%ResultScreen").get_node("%MasteryRow") as MasteryResultRow
+	assert_true(row.visible)
+	assert_eq((row.get_node("%KillsLabel") as Label).text, "Feuerball-Kills: +3 (gesamt 3)")
+	row.talents_requested.emit()
+	assert_signal_emitted_with_parameters(
+		world, "feature_requested", [FeatureFlags.Feature.TALENTS]
+	)

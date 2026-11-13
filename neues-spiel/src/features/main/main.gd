@@ -14,7 +14,8 @@ extends Control
 ## Arena des gewählten Boss (jedes Panel mit diesem Signal darf das). Eine Vollbild-Szene bittet mit
 ## `exit_requested` (Esc, "Zurück") um das Schließen, danach ist das Layout wieder da und das
 ## Feature gewählt, das es vorher war. Mit `restart_requested` ("Wiederholen") ersetzt die
-## Hauptszene sie durch eine neue Instanz derselben Szene.
+## Hauptszene sie durch eine neue Instanz derselben Szene. Mit `feature_requested` ("Zu den
+## Talenten") schließt sie die Szene und wählt das genannte Feature.
 ##
 ## Patchnotes (PRD Patchnotes im Spiel): Ist das Spiel geladen, entscheidet `PatchNotesPlan`, ob
 ## nach einem Update ein Dialog mit den Neuerungen erscheint; die gesehene Version merkt ein
@@ -54,6 +55,7 @@ var settings_repository: SettingsRepository = null
 var changelog_source: ChangelogSource = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
+var _nav_buttons_by_feature: Dictionary[FeatureFlags.Feature, Button] = {}
 var _open_fullscreen_scene: FullscreenFeature = null
 ## Die Szene, aus der die offene Vollbild-Szene entstand (für "Wiederholen": eine neue Instanz
 ## derselben Szene).
@@ -122,6 +124,7 @@ func _build_navigation() -> void:
 			continue
 
 		_panels_by_feature[entry.feature] = _add_panel(entry)
+		_nav_buttons_by_feature[entry.feature] = nav_button
 		nav_button.toggle_mode = true
 		nav_button.button_group = button_group
 		nav_button.pressed.connect(_show_feature.bind(entry.feature))
@@ -173,6 +176,7 @@ func _open_fullscreen(packed_scene: PackedScene, is_restart: bool = false) -> vo
 	fullscreen_scene.opened_as_restart = is_restart
 	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene.bind(fullscreen_scene))
 	fullscreen_scene.restart_requested.connect(_restart_fullscreen_scene.bind(fullscreen_scene))
+	fullscreen_scene.feature_requested.connect(_leave_fullscreen_for_feature.bind(fullscreen_scene))
 	_open_fullscreen_scene = fullscreen_scene
 	_open_fullscreen_packed_scene = packed_scene
 	add_child(fullscreen_scene)
@@ -192,6 +196,19 @@ func _close_fullscreen_scene(closing_scene: FullscreenFeature) -> void:
 	closing_scene.queue_free()
 	AudioService.set_ambience(_panel_ambience_scene)
 	_update_for_load_state()
+
+
+## Schließt die Vollbild-Szene und zeigt dieses Feature (wie ein Klick auf seinen Navigationsknopf).
+## Ohne Knopf (abgeschaltet oder selbst ein Vollbild) bleibt das Feature, das vorher gewählt war.
+func _leave_fullscreen_for_feature(
+	feature: FeatureFlags.Feature, closing_scene: FullscreenFeature
+) -> void:
+	_close_fullscreen_scene(closing_scene)
+	var nav_button: Button = _nav_buttons_by_feature.get(feature)
+	if nav_button == null:
+		return
+	nav_button.button_pressed = true
+	_show_feature(feature)
 
 
 ## "Wiederholen": Die offene Szene wird durch eine neue Instanz derselben Szene ersetzt (die Arena

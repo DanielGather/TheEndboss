@@ -16,6 +16,8 @@ signal retry_requested
 signal next_tier_requested
 ## Der Spieler will zurück zur Hauptszene.
 signal back_requested
+## Der Spieler will zum Talente-Screen (nach einem neuen Rang).
+signal talents_requested
 
 ## Überschriften, Zeilen und Knöpfe.
 @export var ui_config: DungeonUiConfig
@@ -31,6 +33,7 @@ signal back_requested
 @onready var _level_label: Label = %LevelLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _damage_label: Label = %DamageLabel
+@onready var _mastery_row: MasteryResultRow = %MasteryRow
 @onready var _loot_heading_label: Label = %LootHeadingLabel
 @onready var _loot_list: VBoxContainer = %LootList
 @onready var _no_loot_label: Label = %NoLootLabel
@@ -47,6 +50,12 @@ func _ready() -> void:
 	_next_tier_button.pressed.connect(next_tier_requested.emit)
 	_retry_button.pressed.connect(retry_requested.emit)
 	_back_button.pressed.connect(back_requested.emit)
+	_mastery_row.talents_requested.connect(talents_requested.emit)
+
+
+## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
+func show_mastery(report: MasteryRunReport) -> void:
+	_mastery_row.show_report(report)
 
 
 ## Zeigt das Ergebnis. Die Beute steht in der Reihenfolge der Items im `GameContent` (stabil, egal

@@ -696,7 +696,7 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 - [x] **Etappe 3: Fortschritt und Spielstand** — `AbilityMasteryProgress`, `MasteryCalc`, Spielstand Schema 11 mit Migration, `GameState`: Kills gutschreiben, Option wählen (kostenlos umskillen), Effekte abfragen; Fortschritt bleibt bei beiden Reset-Arten — *neu*
 - [x] **Etappe 4: Wirkung im Dungeon** — gewählte Talente fließen vor den Lauf-Upgrades in die Werte des Feuerballs — *neu*
 - [x] **Etappe 5: Talente-Screen** — eigener Navigationseintrag, Glyphe mit vier Knotenzuständen, Kopfzeile mit Fortschritt — *neu*
-- [ ] **Etappe 6: Anzeige am Lauf-/Kampfende** — Feuerball-Kills des Laufs, Gesamtstand, Hinweis auf neuen Rang — *neu*
+- [x] **Etappe 6: Anzeige am Lauf-/Kampfende** — Feuerball-Kills des Laufs, Gesamtstand, Hinweis auf neuen Rang — *neu*
 - [ ] **Etappe 7: Abschluss Kern** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
 - [ ] **Etappe 8: Rang 2** — Versengen, Weitschuss, Rückstoß — *neu*
 - [ ] **Etappe 9: Rang 3** — Brand, Bumerang — *neu*

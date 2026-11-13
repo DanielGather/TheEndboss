@@ -32,6 +32,15 @@ var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem n�
 ## Zusatz an einer Fähigkeit ohne Baum.
 @export var coming_soon_text: String = "bald verfügbar"
 
+@export_group("Ergebnis-Bildschirm")
+## Kills am Lauf- oder Kampfende; Platzhalter `{name}` (Fähigkeit), `{gained}` (in diesem Lauf)
+## und `{total}` (insgesamt, mit Tausenderpunkt).
+@export var result_kills_format: String = "{name}-Kills: +{gained} (gesamt {total})"
+## Hinweis auf einen neuen Rang; Platzhalter `{rank}`.
+@export var new_rank_format: String = "Neuer Rang verfügbar: Rang {rank}!"
+## Knopf zum Talente-Screen.
+@export var to_talents_button_text: String = "Zu den Talenten"
+
 @export_group("Symbole")
 ## Zeichen eines gesperrten Knotens (zusätzlich zur Farbe).
 @export var lock_symbol: String = "🔒"
@@ -91,6 +100,9 @@ func validate() -> Array[String]:
 		"respec_hint_text": PackedStringArray(),
 		"not_loaded_text": PackedStringArray(),
 		"coming_soon_text": PackedStringArray(),
+		"result_kills_format": PackedStringArray(["name", "gained", "total"]),
+		"new_rank_format": PackedStringArray(["rank"]),
+		"to_talents_button_text": PackedStringArray(),
 		"lock_symbol": PackedStringArray(),
 		"chosen_symbol": PackedStringArray(),
 	}

@@ -12,6 +12,9 @@ signal exit_requested
 ## ersetzt sie durch eine neue Instanz desselben Eintrags: So beginnt alles frisch, ohne dass die
 ## Szene sich Stück für Stück zurücksetzen muss.
 signal restart_requested
+## Die Szene möchte geschlossen werden und dieses Feature der Navigation zeigen (der Knopf "Zu den
+## Talenten" nach einem neuen Rang).
+signal feature_requested(feature: FeatureFlags.Feature)
 
 ## Das Ambiente, das spielt, solange die Szene offen ist (`NONE` = unverändert lassen). Die
 ## Hauptszene setzt es beim Öffnen und stellt beim Schließen das Ambiente des Panels wieder her.

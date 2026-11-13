@@ -125,3 +125,18 @@ func test_escape_leaves_the_arena_from_the_result_screen_too() -> void:
 	arena._unhandled_input(escape)
 
 	assert_signal_emit_count(arena, "exit_requested", 1)
+
+
+func test_a_victory_shows_the_boss_as_a_fireball_kill_and_a_wish_for_the_talents_goes_up() -> void:
+	var arena := arena_with_a_weak_boss()
+	watch_signals(arena)
+
+	fight_until_the_result(arena)
+
+	var row := result_screen_of(arena).get_node("%MasteryRow") as MasteryResultRow
+	assert_true(row.visible)
+	assert_eq((row.get_node("%KillsLabel") as Label).text, "Feuerball-Kills: +1 (gesamt 1)")
+	row.talents_requested.emit()
+	assert_signal_emitted_with_parameters(
+		arena, "feature_requested", [FeatureFlags.Feature.TALENTS]
+	)

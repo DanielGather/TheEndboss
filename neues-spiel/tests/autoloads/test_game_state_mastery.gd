@@ -98,6 +98,19 @@ func test_the_effects_are_those_of_the_chosen_options() -> void:
 	assert_eq(game_state.get_mastery_effects(&"firewave"), [] as Array[AbilityUpgradeEffect])
 
 
+func test_the_report_names_the_kills_of_the_run_and_a_new_rank() -> void:
+	start_with(_with_fireball(150))
+	game_state.record_combat_totals(_fireball_kills(60))
+
+	var report := game_state.build_mastery_report(FIREBALL, 150)
+
+	assert_eq(report.ability_name, "Feuerball")
+	assert_eq(report.kills_gained, 60)
+	assert_eq(report.total_kills, 210)
+	assert_eq(report.new_rank, 1)
+	assert_null(game_state.build_mastery_report(&"firewave", 0), "ohne Baum kein Bericht")
+
+
 func test_both_resets_keep_the_mastery() -> void:
 	start_with(_with_fireball(1234, [0] as Array[int]))
 	game_state.reset_progress()

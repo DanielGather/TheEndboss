@@ -255,3 +255,23 @@ func test_the_first_feature_is_still_chosen_at_the_start() -> void:
 	assert_true(nav_buttons(main)[0].button_pressed)
 	assert_false(_boss_button(main).button_pressed)
 	assert_true(panels(main)[0].visible)
+
+
+func test_a_wish_for_the_talents_closes_the_arena_and_shows_the_talents() -> void:
+	var main := build_main()
+	var arena := _open_arena(main)
+
+	arena.feature_requested.emit(FeatureFlags.Feature.TALENTS)
+
+	assert_true(_game_layout(main).visible)
+	assert_false(arena.is_inside_tree())
+	var talents_button := (
+		nav_buttons(main).filter(func(button: Button) -> bool: return button.text == "Talente")[0]
+		as Button
+	)
+	assert_true(talents_button.button_pressed)
+	var talents_panels := panels(main).filter(
+		func(panel: Node) -> bool: return panel is TalentsScreen
+	)
+	assert_true((talents_panels[0] as Control).visible)
+	assert_eq(visible_panel_count(main), 1)

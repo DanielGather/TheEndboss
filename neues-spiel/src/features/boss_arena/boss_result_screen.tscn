@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/boss_encounter_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/boss_loot_choice.tscn" id="4_choice"]
+[ext_resource type="PackedScene" path="res://src/features/talents/mastery_result_row.tscn" id="5_mastery"]
 
 [node name="BossResultScreen" type="Control"]
 visible = false
@@ -42,6 +43,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="MasteryRow" parent="Center/Panel" instance=ExtResource("5_mastery")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="LootChoice" parent="Center/Panel" instance=ExtResource("4_choice")]
 unique_name_in_owner = true

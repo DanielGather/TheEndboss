@@ -197,6 +197,9 @@ func _ready() -> void:
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.back_requested.connect(exit_requested.emit)
+	_result_screen.talents_requested.connect(
+		feature_requested.emit.bind(FeatureFlags.Feature.TALENTS)
+	)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
@@ -559,7 +562,13 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 ## Bildschirm.
 func _enter_result() -> void:
 	var is_victory := _encounter.get_ending() == BossEncounter.Ending.VICTORY
+	var fireball_kills_before := (
+		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
+	)
 	_book_result(is_victory)
+	_result_screen.show_mastery(
+		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before)
+	)
 	if is_victory:
 		_result_screen.show_victory(encounter_config.boss_id, _roll_loot_offer())
 	else:

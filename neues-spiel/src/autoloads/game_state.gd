@@ -790,6 +790,15 @@ func get_mastery_progress(ability_id: StringName) -> AbilityMasteryProgress:
 	return save_data.ability_mastery[ability_id]
 
 
+## Was der eben gebuchte Lauf oder Kampf zum Talentbaum der Fähigkeit beigetragen hat
+## (Ergebnis-Bildschirm); `kills_before` ist ihr Stand vor dem Buchen. `null` ohne Baum.
+func build_mastery_report(ability_id: StringName, kills_before: int) -> MasteryRunReport:
+	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
+	if tree == null:
+		return null
+	return MasteryRunReport.create(tree, kills_before, get_mastery_progress(ability_id).total_kills)
+
+
 ## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); leer ohne
 ## Baum oder ohne Spiel.
 func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
