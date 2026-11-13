@@ -23,6 +23,10 @@ extends Resource
 ## Knopf: zurück zur Hauptszene.
 @export var back_button: String = "Zurück"
 
+@export_group("Pausenmenü")
+## Knopf, der das Regeln-Fenster des Boss öffnet (nur bei einem Boss mit Regeln-Fenster).
+@export var rules_button_text: String = "Boss-Regeln"
+
 @export_group("Beute")
 ## Kantenlänge des Symbols auf einer Karte, in Pixeln der Basisauflösung. Die Referenz hat 40
 ## (`size={40}` in BossLootChoice.tsx); die Oberfläche hier ist größer als dort (Schrift 24 statt
@@ -49,6 +53,7 @@ func validate() -> Array[String]:
 		"defeat_text": defeat_text,
 		"retry_button": retry_button,
 		"back_button": back_button,
+		"rules_button_text": rules_button_text,
 		"loot_prompt": loot_prompt,
 		"choose_button": choose_button,
 		"claim_failed_note": claim_failed_note,

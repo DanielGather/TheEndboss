@@ -20,6 +20,12 @@ enum Category {
 	BOSS_ATTACKS,
 	## Phasen, Wut und Heilung eines Bosses.
 	BOSS_PHASES,
+	## Adds und Ziele eines Bosses (Seelenhirte, `SoulShepherdInfoBuilder`).
+	BOSS_ADDS,
+	## Phasen eines Bosses ohne Wut (Seelenernte, Berserker).
+	BOSS_STAGES,
+	## Wie ein Boss mit der Ausrüstung wächst und die Faktoren dieses Kampfes.
+	BOSS_EQUIPMENT,
 }
 
 ## Die Überschrift.

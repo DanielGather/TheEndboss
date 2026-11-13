@@ -39,6 +39,9 @@ extends Resource
 	"Kunstwerk-Effekte",
 	"Angriffe",
 	"Phasen und Wut",
+	"Adds und Ziele",
+	"Phasen",
+	"Ausrüstung",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
