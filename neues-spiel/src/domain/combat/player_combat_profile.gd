@@ -42,14 +42,21 @@ static func from_stats(
 		final_stats.cooldown_reduction.total,
 		fireball_base_cooldown_s
 	)
-	var base_dps := _damage_per_second(
+	var base_dps := compute_base_damage_per_second(character_config, fireball_base_cooldown_s)
+	return create(dps, final_stats.max_hp.total, base_dps, character_config.max_hp.default_value)
+
+
+## Schaden pro Sekunde mit den Grundwerten der `CharacterConfig` (ohne Ausrüstung).
+static func compute_base_damage_per_second(
+	character_config: CharacterConfig, fireball_base_cooldown_s: float
+) -> float:
+	return _damage_per_second(
 		character_config.attack_damage.default_value,
 		character_config.crit_chance.default_value,
 		character_config.crit_damage.default_value,
 		character_config.cooldown_reduction.default_value,
 		fireball_base_cooldown_s
 	)
-	return create(dps, final_stats.max_hp.total, base_dps, character_config.max_hp.default_value)
 
 
 ## Wie viel mehr Schaden pro Sekunde als ohne Ausrüstung, mindestens 1.

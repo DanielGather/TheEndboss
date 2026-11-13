@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name SoulShepherdBoss
 extends BossCharacter
 ## Der Seelenhirte als Szene, der dritte Boss (PRD Boss3_Seelenhirte, neu, ohne Vorbild in TheIdle):
@@ -15,6 +16,9 @@ extends BossCharacter
 ## läuft. Ebenen von unten nach oben: Arena-Färbungen, Grabfelder, Portale, Anker, Gefängnis,
 ## Schildträger, Körper, Seelen, Seelenflut, Speere, Blitze und ihre Effekte, Lebensleiste,
 ## Ernte- und Berserker-Ansicht, Zähler, Zahlen, Debug.
+##
+## Mit allen Funktionen der `BossCharacter`-Schnittstelle hat die Klasse mehr als 20 öffentliche
+## Funktionen (gdlint-Regel hier abgeschaltet, wie in `SoulShepherdState`).
 
 ## Der Immun-Schimmer auf dem Körper (PRD 9.5).
 const IMMUNE_SHIMMER_SHADER: Shader = preload(
@@ -225,6 +229,11 @@ func get_player_healing_multiplier() -> float:
 	if _state == null:
 		return 1.0
 	return _state.get_player_healing_multiplier()
+
+
+## Die Schaffbarkeits-Prüfung mit den Grundwerten der Config (nicht den skalierten des Zustands).
+func find_feasibility_problems(baseline: PlayerBaseline) -> Array[String]:
+	return SoulShepherdFeasibility.find_problems(gameplay_config, baseline)
 
 
 func get_hitbox() -> CircleHitbox:

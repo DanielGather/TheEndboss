@@ -110,3 +110,9 @@ func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
 ## Faktor auf Regeneration und Lebensraub der Spielfigur in diesem Frame. Standard: 1 (voll).
 func get_player_healing_multiplier() -> float:
 	return 1.0
+
+
+## Was an diesem Boss für die Figur ohne Ausrüstung nicht schaffbar ist (PRD Seelenhirte, Abschnitt
+## 12); die Arena meldet es beim Kampfstart als Fehler. Standard: nichts.
+func find_feasibility_problems(_baseline: PlayerBaseline) -> Array[String]:
+	return []

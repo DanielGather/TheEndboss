@@ -31,6 +31,11 @@ extends Resource
 ## (Ansage oder Warnstreifen) wartet die andere so lange. 0 = keine Regel.
 @export var min_gap_between_big_mechanics_s: float = 3.0
 
+@export_group("Schaffbarkeit")
+## So viel länger als die reine Schusszeit der Figur ohne Ausrüstung muss jedes Zeitfenster
+## mindestens sein (`SoulShepherdFeasibility`, mindestens 1).
+@export var required_time_margin: float = 1.5
+
 @export_group("Skalierung mit Ausrüstung")
 ## Ziele, Schaden und Heilung je nach Ausrüstung der Figur.
 @export var scaling: SoulShepherdScalingConfig
@@ -87,6 +92,13 @@ func validate() -> Array[String]:
 	if not is_finite(gap_s) or gap_s < 0.0:
 		problems.append(
 			"min_gap_between_big_mechanics_s muss endlich und mindestens 0 sein (ist %s)." % gap_s
+		)
+	if not is_finite(required_time_margin) or required_time_margin < 1.0:
+		problems.append(
+			(
+				"required_time_margin muss endlich und mindestens 1 sein (ist %s)."
+				% required_time_margin
+			)
 		)
 	if not (harvest_one_hp_ratio < 1.0):
 		problems.append(

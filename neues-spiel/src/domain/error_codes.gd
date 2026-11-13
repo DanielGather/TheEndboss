@@ -41,6 +41,8 @@ const BOSS_LOOT_NO_STORAGE_SPACE: String = "BOSS_LOOT_NO_STORAGE_SPACE"
 
 # Boss-Ergebnis buchen (neu: in TheIdle schreibt der Server es, reportBossEncounterResult)
 const BOSS_RESULT_UNKNOWN_BOSS: String = "BOSS_RESULT_UNKNOWN_BOSS"
+# Schaffbarkeit eines Bosses ohne Ausrüstung (neu, PRD Boss3_Seelenhirte, Abschnitt 12)
+const BOSS_NOT_FEASIBLE: String = "BOSS_NOT_FEASIBLE"
 
 # Schmelzen (neu: in TheIdle schmilzt die Zeit-Engine, processing.ts). Level und Material nutzen
 # RECIPE_LEVEL_TOO_LOW und RECIPE_MISSING_MATERIALS.

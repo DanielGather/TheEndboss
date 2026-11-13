@@ -80,6 +80,32 @@ func test_regeneration_works_at_half() -> void:
 	assert_almost_eq(arena.get_player_vitals().hp, 55.0, 0.0001)
 
 
+func test_the_arena_checks_feasibility_with_the_naked_character() -> void:
+	# PRD 12: 1 Schaden alle 0,5 s mit 5 % Krit (Faktor 2) = 2,1 pro Sekunde, Tempo 400, Blink 250.
+	var arena := _build_soul_shepherd_arena()
+
+	var baseline := arena.build_player_baseline()
+
+	assert_almost_eq(baseline.damage_per_second, 2.1, 0.0001)
+	assert_eq(baseline.move_speed, 400.0)
+	assert_eq(baseline.blink_distance, 250.0)
+	assert_eq(baseline.player_radius, 18.0)
+	assert_eq(baseline.fireball_cooldown_s, 0.5)
+	assert_eq(baseline.arena_size, Vector2(1800.0, 1013.0))
+	assert_eq(_boss_of(arena).find_feasibility_problems(baseline), [] as Array[String])
+
+
+func test_the_boss_reports_an_unfeasible_config() -> void:
+	var arena := _build_soul_shepherd_arena()
+	var boss := _boss_of(arena)
+	boss.gameplay_config = SoulShepherdFixture.gameplay_config()
+	boss.gameplay_config.bone_cage.hp = 7.0
+
+	var problems := boss.find_feasibility_problems(arena.build_player_baseline())
+
+	assert_string_contains(" ".join(problems), "bone_cage")
+
+
 func test_more_life_of_the_player_makes_the_mechanics_hit_harder() -> void:
 	# Kupferhandschuhe (+50 Leben): 150 statt 100, Grabfeld 15 × (1 + 0,7 × 0,5) = 20,25.
 	start_game_with_active_item("copper_gloves")

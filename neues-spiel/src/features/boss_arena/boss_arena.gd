@@ -166,6 +166,7 @@ func _ready() -> void:
 	_refresh_stats()
 	_install_boss()
 	_warn_if_the_wall_cannot_be_jumped()
+	_report_unfeasible_boss()
 	apply_debug_availability()
 	_blink = BlinkAbility.create(blink_config)
 	GameState.stats_changed.connect(_refresh_stats)
@@ -794,6 +795,27 @@ func _warn_if_the_wall_cannot_be_jumped() -> void:
 	var problem := wall_config.get_blink_problem(blink_config.distance, _player.get_hitbox().radius)
 	if problem != "":
 		push_warning(problem)
+
+
+## Meldet als Fehler, was am Boss für die Figur ohne Ausrüstung nicht schaffbar ist (PRD
+## Seelenhirte, Abschnitt 12). Der Kampf läuft trotzdem.
+func _report_unfeasible_boss() -> void:
+	if _boss == null:
+		return
+	for problem in _boss.find_feasibility_problems(build_player_baseline()):
+		push_error("%s: %s" % [ErrorCodes.BOSS_NOT_FEASIBLE, problem])
+
+
+## Die Figur ohne Ausrüstung in dieser Arena: Grundwerte der `CharacterConfig`, Abklingzeit des
+## Feuerballs, Sprungweite von Blink, Radius der Figur und Größe der Arena.
+func build_player_baseline() -> PlayerBaseline:
+	return PlayerBaseline.from_configs(
+		GameState.game_content.character_config,
+		_weapon.fireball_config.base_cooldown_s,
+		blink_config.distance,
+		_player.get_hitbox().radius,
+		arena_config.get_size()
+	)
 
 
 ## Der Boss steht zwischen Boden und Spielfigur, in der Mitte der Arena. Sein Generator ist der
