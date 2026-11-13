@@ -43,13 +43,19 @@ static func select_applicable_upgrade_effects(
 ## Skalierung und der Prozent-Zuschlag den Flat-Anteil mitnehmen), dann mal `attack_damage` relativ
 ## zum Basiswert, dann der Prozent-Zuschlag. Die Abklingzeit: die Formel der Charakterwerte
 ## (`Cooldown`), danach jedes Upgrade multiplikativ.
+##
+## `mastery_effects` sind die gewählten Talente der Fähigkeit (PRD Feuerball-Talentbaum 4.2): Sie
+## folgen denselben Regeln und stehen vor den Upgrades des Laufs (Basis → Talente → Lauf-Upgrades).
 static func compute(
 	ability_def: AbilityDef,
 	character_stats: AbilityCharacterStats,
 	applied_effects: Array[AbilityUpgradeEffect],
-	limits: UpgradeLimits = null
+	limits: UpgradeLimits = null,
+	mastery_effects: Array[AbilityUpgradeEffect] = []
 ) -> EffectiveAbilityStats:
-	var tally := AbilityEffectTally.from_effects(applied_effects, limits)
+	var all_effects: Array[AbilityUpgradeEffect] = mastery_effects.duplicate()
+	all_effects.append_array(applied_effects)
+	var tally := AbilityEffectTally.from_effects(all_effects, limits)
 
 	var cooldown_ms := (
 		Cooldown.calculate_cooldown_ms(

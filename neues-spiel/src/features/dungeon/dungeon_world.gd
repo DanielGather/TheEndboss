@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines
+# Die Welt verbindet alle Teile eines Laufs; aufteilen, wenn Rang 2–4 des Talentbaums sie erweitern.
 class_name DungeonWorld
 extends FullscreenFeature
 ## Ein Dungeon-Lauf (`DungeonWorld.ts` und `DungeonScreen.tsx` in TheIdle,
@@ -687,12 +689,14 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	)
 
 
+## Die Werte des Feuerballs: Charakterwerte, gewählte Talente, dann die Upgrades des Laufs.
 func _compute_fireball_stats() -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		_content.abilities.fireball,
 		_ability_character_stats,
 		_applicable_effects(DungeonAbility.Id.FIREBALL),
-		_config.upgrade_limits
+		_config.upgrade_limits,
+		GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
 	)
 
 

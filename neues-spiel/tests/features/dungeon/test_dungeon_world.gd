@@ -102,6 +102,25 @@ func test_the_fireball_fires_at_the_nearest_enemy_and_hits_it() -> void:
 	assert_eq(world.get_run().get_damage_dealt(), hp_before - skeleton.hp)
 
 
+func test_a_chosen_talent_makes_the_fireball_of_the_run_faster() -> void:
+	without_waves()
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"fireball": AbilityMasteryProgress.create(&"fireball", 200, [1] as Array[int])
+	}
+	start_game_with(SaveData.create_new(game_content).with_ability_mastery(mastery))
+	var world := build_world()
+	spawn_enemy(world, "skeleton_melee", Vector2(2400.0, 844.0))
+	var base_speed := game_content.dungeon.abilities.fireball.projectile_speed_px
+
+	for _frame in 40:
+		play_frames(world, 1)
+		if not world.get_fireball().get_projectiles().is_empty():
+			break
+
+	var flight := world.get_fireball().get_projectiles()[0].flight
+	assert_almost_eq(flight.velocity.length(), base_speed * 1.15, 0.01, "Windfeuer: +15 %")
+
+
 func test_a_kill_by_the_fireball_counts_for_the_fireball() -> void:
 	without_waves()
 	var world := build_world()

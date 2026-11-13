@@ -694,7 +694,7 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 - [x] **Etappe 1: Kill-Zuordnung** — `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen Treffers, `EnemyDeath`/`DungeonRun`/`DungeonRunResult` zählen Kills je Fähigkeit; im Boss-Kampf zählt jedes besiegte Ziel als Feuerball-Kill; `CombatRunTotals.kills_by_ability` — *neu*
 - [x] **Etappe 2: Talentbaum-Configs** — `AbilityMasteryTreeDef`, `MasteryRankDef`, `MasteryNodeDef`, `MasteryPoolConfig`, `MasteryGlyphLayout`, neuer Effekt `ProjectileSpeedBonusEffect`, `fireball_mastery.tres` mit Rang 1 (Glutkraft/Windfeuer), in `GameContent` — *neu*
 - [x] **Etappe 3: Fortschritt und Spielstand** — `AbilityMasteryProgress`, `MasteryCalc`, Spielstand Schema 11 mit Migration, `GameState`: Kills gutschreiben, Option wählen (kostenlos umskillen), Effekte abfragen; Fortschritt bleibt bei beiden Reset-Arten — *neu*
-- [ ] **Etappe 4: Wirkung im Dungeon** — gewählte Talente fließen vor den Lauf-Upgrades in die Werte des Feuerballs — *neu*
+- [x] **Etappe 4: Wirkung im Dungeon** — gewählte Talente fließen vor den Lauf-Upgrades in die Werte des Feuerballs — *neu*
 - [ ] **Etappe 5: Talente-Screen** — eigener Navigationseintrag, Glyphe mit vier Knotenzuständen, Kopfzeile mit Fortschritt — *neu*
 - [ ] **Etappe 6: Anzeige am Lauf-/Kampfende** — Feuerball-Kills des Laufs, Gesamtstand, Hinweis auf neuen Rang — *neu*
 - [ ] **Etappe 7: Abschluss Kern** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
