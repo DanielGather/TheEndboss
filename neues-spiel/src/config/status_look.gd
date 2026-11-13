@@ -71,6 +71,22 @@ extends Resource
 ## Text der Restzeit; `%d` sind die aufgerundeten Sekunden (nur die Zahl, sie zählt herunter).
 @export var soulburn_badge_format: String = "%d"
 
+@export_group("Berserker")
+## Tönung des Körpers, solange der Berserker läuft (`modulate`, mal der Tönung des Seelenhungers).
+@export var berserk_body_color: Color = Color(1.0, 0.45, 0.45)
+## Die Zauberleiste des Berserkers über dem Boss (rot).
+@export var berserk_cast_bar: HealthBarConfig
+## Farbe der Arena beim fertigen Zauber; das Alpha ist die größte Deckkraft.
+@export var berserk_tint_color: Color = Color(Color("7a0f1e"), 0.45)
+## Stärke des Kamerawackelns beim Start in Einheiten (0 = kein Wackeln).
+@export var berserk_shake_px: float = 6.0
+## Dauer des Kamerawackelns beim Start in Millisekunden.
+@export var berserk_shake_ms: float = 400.0
+## Farbe des Blitzes über der ganzen Arena, wenn der Zauber fertig ist.
+@export var berserk_flash_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+## Dauer dieses Blitzes in Millisekunden.
+@export var berserk_flash_ms: float = 150.0
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -93,6 +109,7 @@ func validate() -> Array[String]:
 		"soulburn_spark_lifetime_s": soulburn_spark_lifetime_s,
 		"soulburn_spark_size": soulburn_spark_size,
 		"badge_ring_width": badge_ring_width,
+		"berserk_flash_ms": berserk_flash_ms,
 	}
 	for value_name in positive_values:
 		var value := positive_values[value_name]
@@ -103,6 +120,8 @@ func validate() -> Array[String]:
 		"hunger_spark_orbit_hz": hunger_spark_orbit_hz,
 		"soulburn_pulse_hz": soulburn_pulse_hz,
 		"soulburn_spark_speed": soulburn_spark_speed,
+		"berserk_shake_px": berserk_shake_px,
+		"berserk_shake_ms": berserk_shake_ms,
 	}
 	for value_name in non_negative_values:
 		var value := non_negative_values[value_name]
@@ -116,4 +135,9 @@ func validate() -> Array[String]:
 		problems.append("badge_font fehlt.")
 	if badge_ring_points < 8:
 		problems.append("badge_ring_points muss mindestens 8 sein (ist %d)." % badge_ring_points)
+	if berserk_cast_bar == null:
+		problems.append("berserk_cast_bar fehlt.")
+	else:
+		for problem in berserk_cast_bar.validate():
+			problems.append("berserk_cast_bar: %s" % problem)
 	return problems

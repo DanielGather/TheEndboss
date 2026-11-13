@@ -123,14 +123,16 @@ func consume_blasts() -> Array[Vector2]:
 
 ## Ein Schritt mit der Figur und der Phase des Bosses. `cooldown_multiplier` verkürzt den Abstand
 ## zum nächsten Zauber, wenn einer beginnt (Seelenhunger); `may_cast` ist falsch, solange der Boss
-## nicht zaubern darf (Seelenernte, erschöpft): Dann steht die Uhr. Gibt den Schaden an der Figur
-## zurück.
+## nicht zaubern darf (Seelenernte, erschöpft): Dann steht die Uhr. `may_start` ist falsch,
+## solange die Abstandsregel einen Start sperrt: Die Uhr läuft, ein fälliger Zauber wartet. Gibt den
+## Schaden an der Figur zurück.
 func advance(
 	delta_ms: float,
 	player: CircleHitbox,
 	phase: BossPhase.Phase,
 	cooldown_multiplier: float,
-	may_cast: bool
+	may_cast: bool,
+	may_start: bool = true
 ) -> float:
 	var damage := _advance_cage(delta_ms, player)
 	if not _config.enabled or not _config.is_available_in(phase):
@@ -140,7 +142,7 @@ func advance(
 	if not may_cast:
 		return damage
 	_ms_until_next_cast = maxf(0.0, _ms_until_next_cast - delta_ms)
-	if _ms_until_next_cast <= 0.0 and _cage == null:
+	if _ms_until_next_cast <= 0.0 and _cage == null and may_start:
 		_cage = BoneCage.create(_ids.take(), player.center, _cage_hp, _config.cast_s * 1000.0)
 		_cast_started = true
 		_ms_until_next_cast = _config.get_cooldown_ms(phase) * cooldown_multiplier

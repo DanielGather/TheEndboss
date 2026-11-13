@@ -115,6 +115,14 @@ func request_cast_from(origin: Origin) -> void:
 	_is_cast_requested = true
 
 
+## Vorwarnung oder Fahrt enden sofort ohne Schaden (die Seelenernte des Seelenhirten beginnt); die
+## Abklingzeit bis zum nächsten Zauber bleibt.
+func cancel() -> void:
+	_state = State.IDLE
+	_swept_box = null
+	_has_sweep_started = false
+
+
 ## Hat die Fahrt seit dem letzten Aufruf begonnen (für das Kamerawackeln der Szene)? Danach falsch.
 func consume_sweep_started() -> bool:
 	var was_started := _has_sweep_started

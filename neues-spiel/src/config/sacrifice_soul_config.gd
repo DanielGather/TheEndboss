@@ -13,6 +13,11 @@ extends Resource
 ## Abstand zwischen zwei Portalen in Sekunden, je Phase (1, 2, 3). Solange eine Seele lebt, kommt
 ## keine neue.
 @export var cooldown_s_by_phase: Array[float] = [30.0, 26.0, 24.0]
+## Kommen die Seelen in Phase 3 als Paar? Dann öffnet sich nach dem ersten Portal ein zweites
+## gegenüber (am ersten an der Arenamitte gespiegelt), auch wenn die erste Seele noch lebt.
+@export var pair_in_phase_three: bool = true
+## So viele Sekunden nach dem ersten Portal öffnet sich das zweite des Paars.
+@export var pair_delay_s: float = 5.0
 
 @export_group("Portal")
 ## Wie lange das Portal offen ist, bevor die Seele erscheint (Vorwarnung), in Sekunden.
@@ -59,6 +64,7 @@ func validate() -> Array[String]:
 		"min_spawn_distance": min_spawn_distance,
 		"merge_distance": merge_distance,
 		"heal_percent_of_max_hp": heal_percent_of_max_hp,
+		"pair_delay_s": pair_delay_s,
 	}
 	for value_name in non_negative_values:
 		var value := non_negative_values[value_name]

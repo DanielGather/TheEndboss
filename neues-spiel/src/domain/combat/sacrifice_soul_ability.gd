@@ -8,6 +8,10 @@ extends RefCounted
 ##
 ## Reihenfolge eines Schritts: Portale laufen ab, Seelen fliegen und kommen an, zuletzt geht ein
 ## neues Portal auf.
+##
+## Seelen-Paar (Phase 3): `pair_delay_s` nach dem ersten Portal öffnet sich ein zweites gegenüber
+## (am ersten an der Arenamitte gespiegelt), auch wenn die erste Seele lebt. Läge der Spiegelpunkt
+## näher als `min_spawn_distance` am Boss, nimmt es einen zufälligen Randpunkt wie sonst.
 
 var _config: SacrificeSoulConfig
 var _soul_hp: float
@@ -16,6 +20,10 @@ var _ms_until_next_soul: float
 var _ids: TargetIds
 var _arrivals: Array[Vector2] = []
 var _deaths: Array[Vector2] = []
+## Bis zum zweiten Portal des Paars, in Millisekunden (negativ: keines wartet).
+var _ms_until_pair: float = -1.0
+## Wo das erste Portal des wartenden Paars aufging.
+var _pair_origin: Vector2 = Vector2.ZERO
 
 
 ## Die Opferseele mit dem Leben einer Seele (Grundwert, schon mit der Ausrüstung skaliert). Das
@@ -33,11 +41,13 @@ static func create(
 
 
 ## Alle Portale und Seelen lösen sich wirkungslos auf (die Seelenernte beginnt): keine Ankunft,
-## keine Heilung; die Szene zeigt ihr Verschwinden wie einen Tod.
+## keine Heilung; die Szene zeigt ihr Verschwinden wie einen Tod. Das wartende Portal eines Paars
+## verfällt.
 func dissolve_all() -> void:
 	for soul in _souls:
 		_deaths.append(soul.position)
 	_souls = []
+	_ms_until_pair = -1.0
 
 
 ## Portale und Seelen, die es gerade gibt (eine Kopie).
@@ -88,32 +98,65 @@ func consume_deaths() -> Array[Vector2]:
 	return deaths
 
 
-## Ein Schritt. Gibt zurück, wie viele Seelen in diesem Schritt angekommen sind.
+## Ein Schritt. `may_spawn` ist falsch, solange der Boss nichts Neues ruft (Berserker): Dann geht
+## kein Portal auf und die Uhr steht; Seelen fliegen weiter. Gibt zurück, wie viele Seelen in
+## diesem Schritt angekommen sind.
 func advance(
 	delta_ms: float,
 	boss_position: Vector2,
 	arena_size: Vector2,
 	phase: BossPhase.Phase,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	may_spawn: bool = true
 ) -> int:
 	var arrived := _advance_souls(delta_ms, boss_position)
-	if not _config.enabled:
+	if not _config.enabled or not may_spawn:
 		return arrived
+	_advance_pair(delta_ms, boss_position, arena_size, rng)
 	_ms_until_next_soul = maxf(0.0, _ms_until_next_soul - delta_ms)
-	if _ms_until_next_soul <= 0.0 and _souls.is_empty():
-		var spawn_point := ArenaEdge.pick_point(
-			arena_size,
-			_config.hitbox_radius,
-			boss_position,
-			_config.min_spawn_distance,
-			_config.spawn_attempts,
-			rng
-		)
-		_souls.append(
-			SacrificeSoul.create(_ids.take(), spawn_point, _soul_hp, _config.portal_s * 1000.0)
-		)
+	if _ms_until_next_soul <= 0.0 and _souls.is_empty() and _ms_until_pair < 0.0:
+		var spawn_point := _pick_far_edge_point(boss_position, arena_size, rng)
+		_open_portal(spawn_point)
 		_ms_until_next_soul = _config.get_cooldown_ms(phase)
+		if phase == BossPhase.Phase.THREE and _config.pair_in_phase_three:
+			_ms_until_pair = _config.pair_delay_s * 1000.0
+			_pair_origin = spawn_point
 	return arrived
+
+
+## Das wartende zweite Portal des Paars: Ist seine Zeit um, öffnet es sich gegenüber.
+func _advance_pair(
+	delta_ms: float, boss_position: Vector2, arena_size: Vector2, rng: RandomNumberGenerator
+) -> void:
+	if _ms_until_pair < 0.0:
+		return
+	_ms_until_pair -= delta_ms
+	if _ms_until_pair > 0.0:
+		return
+	_ms_until_pair = -1.0
+	var opposite := arena_size - _pair_origin
+	if opposite.distance_to(boss_position) < _config.min_spawn_distance:
+		opposite = _pick_far_edge_point(boss_position, arena_size, rng)
+	_open_portal(opposite)
+
+
+func _pick_far_edge_point(
+	boss_position: Vector2, arena_size: Vector2, rng: RandomNumberGenerator
+) -> Vector2:
+	return ArenaEdge.pick_point(
+		arena_size,
+		_config.hitbox_radius,
+		boss_position,
+		_config.min_spawn_distance,
+		_config.spawn_attempts,
+		rng
+	)
+
+
+func _open_portal(spawn_point: Vector2) -> void:
+	_souls.append(
+		SacrificeSoul.create(_ids.take(), spawn_point, _soul_hp, _config.portal_s * 1000.0)
+	)
 
 
 ## Portale laufen ab (die Seele erscheint, fliegt aber erst im nächsten Schritt), Seelen fliegen.

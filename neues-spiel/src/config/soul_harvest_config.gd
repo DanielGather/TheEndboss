@@ -33,6 +33,12 @@ extends Resource
 ## Der Seelenblitz, den jeder lebende Anker auf die Figur schießt (Schaden wächst mit ihrem Leben).
 @export var anchor_bolt: WarlockArcaneOrbConfig
 
+@export_group("Seelenflut")
+## Fährt in Ernte II einmal eine Seelenflut durch die Arena? (In Ernte I nie.)
+@export var flood_in_second_harvest: bool = true
+## Bei diesem Fortschritt des Zaubers (0 bis 1) beginnt die Seelenflut in Ernte II.
+@export var flood_at_cast_fraction: float = 0.5
+
 @export_group("Erschöpft")
 ## So lange ist der Boss nach dem letzten Anker erschöpft (steht, greift nicht an), in Sekunden.
 @export var exhausted_s: float = 6.0
@@ -72,6 +78,9 @@ func validate() -> Array[String]:
 		problems.append(
 			"exhausted_damage_taken_multiplier muss mindestens 1 sein (ist %s)." % multiplier
 		)
+	var fraction := flood_at_cast_fraction
+	if not is_finite(fraction) or fraction < 0.0 or fraction > 1.0:
+		problems.append("flood_at_cast_fraction muss zwischen 0 und 1 liegen (ist %s)." % fraction)
 	if anchor_bolt == null:
 		problems.append("anchor_bolt fehlt.")
 	else:

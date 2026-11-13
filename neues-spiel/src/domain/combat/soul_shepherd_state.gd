@@ -24,9 +24,15 @@ extends RefCounted
 ## Beginnt eine Ernte, endet das Gefängnis ohne Einschlag; Schildträger bleiben. Solange die Figur
 ## gefangen ist, kommt kein Grabfeld; Warnungen, die den Käfig berühren, verschwinden beim
 ## Schließen.
+##
+## Etappe 6: Seelenflut (`SweepWallAbility` mit eigener Config) ab Phase 3 und einmal in Ernte II,
+## sobald deren Zauber `flood_at_cast_fraction` erreicht; Seelen-Paar in Phase 3; Abstandsregel
+## (`MechanicGap`) zwischen Gefängnis und Flut; Berserker (`Berserk`) nach `berserk_after_s`
+## Kampfzeit. Er beginnt erst, wenn keine Ernte läuft; danach beginnt keine Ernte mehr. Im Berserker
+## steht der Boss (Pose `CHANNEL`), wirft weiter Speere und Grabfelder, ruft aber nichts Neues.
 ## Als Koordinator hat die Klasse mehr als 20 öffentliche Abfragen (gdlint-Regel hier abgeschaltet).
 
-## Was der Boss gerade tut (PRD Abschnitt 7, `Stance` ohne Berserker, der kommt in Etappe 6).
+## Was der Boss gerade tut (PRD Abschnitt 7).
 enum Stance {
 	## Er kämpft (wandert, greift an, ruft Seelen).
 	FIGHTING,
@@ -34,6 +40,8 @@ enum Stance {
 	HARVESTING,
 	## Nach dem letzten Anker: Er steht, greift nicht an und nimmt mehr Schaden.
 	EXHAUSTED,
+	## Zeitlimit: Er steht und zaubert tödlich; nichts unterbricht ihn.
+	BERSERK,
 }
 
 var _gameplay: SoulShepherdGameplayConfig
@@ -60,6 +68,13 @@ var _anchor_hp: float
 var _bolt_config: WarlockArcaneOrbConfig
 var _cage: BoneCageAbility
 var _bearers: ShieldBearerAbility
+## Die Seelenflut und ihre Config mit dem skalierten Schaden.
+var _flood: SweepWallAbility
+var _flood_config: WarlockSweepWallConfig
+## Ist die Flut der Ernte II schon gekommen?
+var _harvest_flood_done: bool = false
+var _gap: MechanicGap
+var _berserk: Berserk
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). `profile`
@@ -98,6 +113,11 @@ static func create(
 	)
 	var bearer_hp := boss._scale_target_hp(gameplay.shield_bearer.hp, profile)
 	boss._bearers = ShieldBearerAbility.create(gameplay.shield_bearer, bearer_hp, boss._ids)
+	boss._flood_config = gameplay.soul_flood.duplicate() as WarlockSweepWallConfig
+	boss._flood_config.damage = boss._scale_damage(gameplay.soul_flood.damage, profile)
+	boss._flood = SweepWallAbility.create(boss._flood_config)
+	boss._gap = MechanicGap.create(gameplay.min_gap_between_big_mechanics_s)
+	boss._berserk = Berserk.create(gameplay.berserk)
 	return boss
 
 
@@ -166,6 +186,16 @@ func get_shield_bearers() -> ShieldBearerAbility:
 	return _bearers
 
 
+## Die Seelenflut (nur lesen; den Takt führt `advance`).
+func get_soul_flood() -> SweepWallAbility:
+	return _flood
+
+
+## Der Berserker (nur lesen).
+func get_berserk() -> Berserk:
+	return _berserk
+
+
 ## Der Kreis, in dem die Figur bleiben muss (Knochengefängnis; `null`: frei).
 func get_player_constraint() -> PlayerConstraint:
 	return _cage.get_constraint()
@@ -195,6 +225,8 @@ func get_cooldown_multiplier() -> float:
 
 ## Was der Boss gerade tut.
 func get_stance() -> Stance:
+	if _berserk.is_active():
+		return Stance.BERSERK
 	if _harvest == null:
 		return Stance.FIGHTING
 	if _harvest.get_state() == SoulHarvest.State.EXHAUSTED:
@@ -279,17 +311,22 @@ func take_damage(amount: float) -> void:
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
 
 
-## Ein Frame des Bosses. Reihenfolge: Seelenernte (beginnt sie, lösen sich die Seelen auf und
-## endet das Gefängnis), Opferseelen (ein neues Portal lässt den Boss sofort stehen), Bewegung,
-## Phase, Uhr der Animation, Angriffe (sie starten auf der Position nach der Bewegung; das
-## Gefängnis vor dem Grabfeld, damit es beim Schließen schon pausiert), Schildträger, Seelenbrand,
-## zuletzt der Blick. Gibt den Schaden an der Figur zurück; ihn wendet der Aufrufer an.
+## Ein Frame des Bosses. Reihenfolge: Abstandsregel, Seelenernte (beginnt sie, lösen sich die
+## Seelen auf und enden Gefängnis und Flut), Berserker, Opferseelen (ein neues Portal lässt den
+## Boss sofort stehen), Bewegung, Phase, Uhr der Animation, Angriffe (sie starten auf der Position
+## nach der Bewegung; das Gefängnis vor dem Grabfeld, damit es beim Schließen schon pausiert, und
+## vor der Flut), Schildträger, Seelenbrand, zuletzt der Blick. Gibt den Schaden an der Figur
+## zurück; ihn wendet der Aufrufer an.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
+	_gap.advance(delta_ms)
 	var damage := _advance_harvest(delta_ms, player, arena_size, rng)
-	if get_stance() == Stance.FIGHTING:
-		var arrivals := _souls.advance(delta_ms, _mover.position, arena_size, _phase, rng)
+	damage += _advance_berserk(delta_ms)
+	if _harvest == null:
+		var arrivals := _souls.advance(
+			delta_ms, _mover.position, arena_size, _phase, rng, _may_summon()
+		)
 		for arrival in arrivals:
 			_feed_on_soul()
 	_move(delta_ms, player, arena_size, rng)
@@ -303,6 +340,7 @@ func advance(
 	)
 	damage += _advance_spears(delta_ms, player, arena_size)
 	damage += _advance_cage(delta_ms, player)
+	damage += _advance_flood(delta_ms, player, arena_size, rng)
 	damage += _grave_field.advance(
 		delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace()
 	)
@@ -341,16 +379,65 @@ func _advance_spears(delta_ms: float, player: CircleHitbox, arena_size: Vector2)
 ## Das Knochengefängnis: Ein neuer Zauber lässt den Boss zaubern; schließt sich der Käfig,
 ## verschwinden die Warnungen der Grabfelder, die ihn berühren.
 func _advance_cage(delta_ms: float, player: CircleHitbox) -> float:
-	var damage := _cage.advance(delta_ms, player, _phase, get_cooldown_multiplier(), _may_summon())
+	var damage := _cage.advance(
+		delta_ms, player, _phase, get_cooldown_multiplier(), _may_summon(), _gap.allows_start()
+	)
 	if _cage.consume_cast_started():
+		_gap.register_start()
 		_animation.trigger_cast(_visual.get_cast_duration_ms())
 	if _cage.consume_closed():
 		_grave_field.remove_warnings_touching(_cage.get_cage().center, _gameplay.bone_cage.radius)
 	return damage
 
 
-## Ruft oder zaubert der Boss Gefängnis und Schildträger? Nur im Kampf (nicht in Ernte und
-## Erschöpfung).
+## Die Seelenflut: im Takt ab Phase 3, wenn die Abstandsregel es zulässt, und einmal in Ernte II.
+## Ein Start lässt den Boss zaubern.
+func _advance_flood(
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
+) -> float:
+	var is_harvest_flood := _is_harvest_flood_due()
+	if is_harvest_flood:
+		_harvest_flood_done = true
+		_flood.request_cast()
+	var tick := _flood.advance(
+		delta_ms,
+		player,
+		arena_size,
+		get_cooldown_multiplier(),
+		1.0,
+		is_harvest_flood or (_may_summon() and _gap.allows_start()),
+		_flood_config.is_available_in(_phase, false),
+		rng
+	)
+	if tick.did_cast:
+		_gap.register_start()
+		_animation.trigger_cast(_visual.get_cast_duration_ms())
+	return tick.damage_to_player
+
+
+## Kommt jetzt die Flut der Ernte II? Einmal, sobald ihr Zauber den Anteil erreicht hat.
+func _is_harvest_flood_due() -> bool:
+	var config := _gameplay.soul_harvest
+	if _harvest_flood_done or not config.flood_in_second_harvest or not _flood_config.enabled:
+		return false
+	if _harvest == null or _harvests_started < 2:
+		return false
+	if _harvest.get_state() != SoulHarvest.State.CHANNELING:
+		return false
+	return _harvest.get_cast_progress() >= config.flood_at_cast_fraction
+
+
+## Der Berserker beginnt, sobald seine Zeit um ist und keine Ernte läuft; dann hält der Boss die
+## Sense. Gibt den Schaden an der Figur zurück (tödlich, wenn der Zauber fertig ist).
+func _advance_berserk(delta_ms: float) -> float:
+	var damage := _berserk.advance(delta_ms, _harvest == null)
+	if _berserk.is_active():
+		_animation.set_harvest_pose(SoulShepherdAnimation.State.CHANNEL)
+	return damage
+
+
+## Ruft oder zaubert der Boss Gefängnis, Schildträger, Flut und Seelen? Nur im Kampf (nicht in
+## Ernte, Erschöpfung und Berserker).
 func _may_summon() -> bool:
 	return get_stance() == Stance.FIGHTING
 
@@ -383,16 +470,17 @@ func _advance_harvest(
 
 
 func _is_harvest_due() -> bool:
-	if not _gameplay.soul_harvest.enabled or _harvests_started >= 2:
+	if not _gameplay.soul_harvest.enabled or _harvests_started >= 2 or _berserk.is_active():
 		return false
 	return _hp <= _get_harvest_floor_hp()
 
 
-## Opferseelen lösen sich auf, das Gefängnis endet ohne Einschlag, die Ernte beginnt; das Grabfeld
-## kommt ab jetzt im Takt der Ernte.
+## Opferseelen lösen sich auf, Gefängnis und Flut enden ohne Schaden, die Ernte beginnt; das
+## Grabfeld kommt ab jetzt im Takt der Ernte.
 func _begin_harvest(arena_size: Vector2, rng: RandomNumberGenerator) -> void:
 	_souls.dissolve_all()
 	_cage.cancel()
+	_flood.cancel()
 	_harvest = SoulHarvest.create(
 		_gameplay.soul_harvest,
 		_harvests_started,
@@ -442,12 +530,13 @@ func _get_grave_pace() -> GraveFieldAbility.Pace:
 	return GraveFieldAbility.Pace.PHASE
 
 
-## Die Bewegung: Während der Ernte und solange ein Portal offen ist oder eine Seele lebt, steht der
-## Boss („er ruft sie“).
+## Die Bewegung: Während Ernte und Berserker und solange ein Portal offen ist oder eine Seele lebt,
+## steht der Boss („er ruft sie“).
 func _move(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> void:
-	if _harvest != null or (_gameplay.stops_while_soul_alive and _souls.has_soul()):
+	var is_calling := _gameplay.stops_while_soul_alive and _souls.has_soul()
+	if _harvest != null or _berserk.is_active() or is_calling:
 		_mover = BossMoverState.create_at(_mover.position)
 		return
 	_mover = BossMover.tick(

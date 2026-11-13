@@ -290,3 +290,20 @@ func test_the_next_wall_hits_again() -> void:
 
 	assert_eq(first, 40.0)
 	assert_eq(second, 40.0)
+
+
+func test_a_cancelled_wall_ends_without_damage_and_keeps_its_cooldown() -> void:
+	# Seelenflut (PRD Boss3_Seelenhirte, Abschnitt 3.4): Beginnt eine Ernte, endet die Wand.
+	var ability := SweepWallAbility.create(_config)
+	var rng := _rng_for(SweepWallAbility.Origin.LEFT)
+	var player := _player(500.0)
+	_start_sweep(ability, rng, player)
+	var cooldown_ms := ability.get_ms_until_next_cast()
+
+	ability.cancel()
+
+	assert_eq(ability.get_state(), SweepWallAbility.State.IDLE)
+	assert_null(ability.get_wall_box(ARENA))
+	assert_eq(ability.get_ms_until_next_cast(), cooldown_ms)
+	assert_false(ability.consume_sweep_started())
+	assert_eq(_sum(_sweep(ability, rng, player, 5)), 0.0)

@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://src/config/soul_hunger_config.gd" id="8_783tw"]
 [ext_resource type="Script" path="res://src/config/bone_cage_config.gd" id="9_bcage"]
 [ext_resource type="Script" path="res://src/config/shield_bearer_config.gd" id="10_sbear"]
+[ext_resource type="Script" path="res://src/config/warlock_sweep_wall_config.gd" id="11_flood"]
+[ext_resource type="Script" path="res://src/config/berserk_config.gd" id="12_bsrk"]
 
 [sub_resource type="Resource" id="Resource_1md1k"]
 script = ExtResource("1_qeect")
@@ -101,6 +103,21 @@ script = ExtResource("9_bcage")
 [sub_resource type="Resource" id="Resource_sbear"]
 script = ExtResource("10_sbear")
 
+[sub_resource type="Resource" id="Resource_flood"]
+script = ExtResource("11_flood")
+cooldown_s = 18.0
+starts_ready = false
+second_wall_in_phase_two = false
+min_phase = 3
+damage = 35.0
+color_core = Color(0.24705882, 0.8784314, 0.77254903, 1)
+color_edge = Color(0.8392157, 1, 0.9607843, 1)
+color_back = Color(0.05882353, 0.22745098, 0.26666668, 1)
+color_telegraph = Color(1, 0.23137255, 0.41960785, 0.55)
+
+[sub_resource type="Resource" id="Resource_bsrk"]
+script = ExtResource("12_bsrk")
+
 [resource]
 script = ExtResource("6_bus5l")
 movement = SubResource("Resource_oyo2o")
@@ -112,3 +129,5 @@ soul_hunger = SubResource("Resource_bus5l")
 soul_harvest = SubResource("Resource_3b74t")
 bone_cage = SubResource("Resource_bcage")
 shield_bearer = SubResource("Resource_sbear")
+soul_flood = SubResource("Resource_flood")
+berserk = SubResource("Resource_bsrk")

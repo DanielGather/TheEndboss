@@ -285,3 +285,29 @@ func test_bad_cage_and_bearer_look_values_are_rejected() -> void:
 	assert_string_contains(problems, "shield_bearer_look: block fehlt")
 	assert_string_contains(problems, "shield_bearer_look: spawn_fill_alpha")
 	assert_string_contains(problems, "shield_bearer_look: block_arc_ms")
+
+
+func test_the_berserk_look_is_red() -> void:
+	var status := _config().status_look
+
+	assert_eq(status.berserk_body_color, Color(1.0, 0.45, 0.45))
+	assert_eq(status.berserk_cast_bar.fill_color, Color("ff1e3c"))
+	assert_eq(status.berserk_tint_color, Color(Color("7a0f1e"), 0.45))
+	assert_eq(status.berserk_shake_px, 6.0)
+	assert_eq(status.berserk_shake_ms, 400.0)
+	assert_eq(status.berserk_flash_ms, 150.0)
+
+
+func test_bad_berserk_look_values_are_rejected() -> void:
+	var config := _config()
+	var status := config.status_look.duplicate() as StatusLook
+	status.berserk_cast_bar = null
+	status.berserk_flash_ms = 0.0
+	status.berserk_shake_px = -1.0
+	config.status_look = status
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "status_look: berserk_cast_bar fehlt")
+	assert_string_contains(problems, "status_look: berserk_flash_ms")
+	assert_string_contains(problems, "status_look: berserk_shake_px")

@@ -26,6 +26,11 @@ extends Resource
 ## Radius des Kollisionskreises (Feuerball und Kontakt). Die Sense zählt nicht dazu.
 @export var hitbox_radius: float = 55.0
 
+@export_group("Takt")
+## Mindestabstand zwischen Seelenflut und Knochengefängnis in Sekunden: Nach dem Beginn der einen
+## (Ansage oder Warnstreifen) wartet die andere so lange. 0 = keine Regel.
+@export var min_gap_between_big_mechanics_s: float = 3.0
+
 @export_group("Skalierung mit Ausrüstung")
 ## Ziele, Schaden und Heilung je nach Ausrüstung der Figur.
 @export var scaling: SoulShepherdScalingConfig
@@ -45,6 +50,11 @@ extends Resource
 @export var bone_cage: BoneCageConfig
 ## Der Schildträger, der den Boss abschirmt (ab Phase 2).
 @export var shield_bearer: ShieldBearerConfig
+## Die Seelenflut (der Baustein der Feuerwand, ab Phase 3 und einmal in Ernte II); Schaden wächst
+## mit dem Leben der Figur.
+@export var soul_flood: WarlockSweepWallConfig
+## Der Berserker, das Zeitlimit des Kampfes.
+@export var berserk: BerserkConfig
 
 
 ## Die Schwellen der drei Phasen für `BossPhase`.
@@ -73,6 +83,11 @@ func validate() -> Array[String]:
 				+ " (ist %s, %s)." % [harvest_two_hp_ratio, harvest_one_hp_ratio]
 			)
 		)
+	var gap_s := min_gap_between_big_mechanics_s
+	if not is_finite(gap_s) or gap_s < 0.0:
+		problems.append(
+			"min_gap_between_big_mechanics_s muss endlich und mindestens 0 sein (ist %s)." % gap_s
+		)
 	if not (harvest_one_hp_ratio < 1.0):
 		problems.append(
 			"harvest_one_hp_ratio muss kleiner als 1 sein (ist %s)." % harvest_one_hp_ratio
@@ -93,6 +108,8 @@ func _find_part_problems() -> Array[String]:
 		"soul_harvest": soul_harvest,
 		"bone_cage": bone_cage,
 		"shield_bearer": shield_bearer,
+		"soul_flood": soul_flood,
+		"berserk": berserk,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

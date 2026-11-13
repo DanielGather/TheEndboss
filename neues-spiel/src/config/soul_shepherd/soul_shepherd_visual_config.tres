@@ -120,9 +120,17 @@ flying = SubResource("Resource_u3uue")
 death = SubResource("Resource_qxy8f")
 health_bar = SubResource("Resource_ujeko")
 
+[sub_resource type="Resource" id="Resource_bsrkbar"]
+script = ExtResource("5_lbvj3")
+width = 140.0
+height = 10.0
+offset_y = 125.0
+fill_color = Color(1, 0.11764706, 0.23529412, 1)
+
 [sub_resource type="Resource" id="Resource_4ul8s"]
 script = ExtResource("13_h4yeu")
 badge_font = ExtResource("13_djsn2")
+berserk_cast_bar = SubResource("Resource_bsrkbar")
 
 [sub_resource type="Resource" id="Resource_3nxhc"]
 script = ExtResource("1_tn4dj")

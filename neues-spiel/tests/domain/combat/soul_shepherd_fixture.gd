@@ -28,6 +28,8 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	)
 	copy.bone_cage = original.bone_cage.duplicate() as BoneCageConfig
 	copy.shield_bearer = original.shield_bearer.duplicate() as ShieldBearerConfig
+	copy.soul_flood = original.soul_flood.duplicate() as WarlockSweepWallConfig
+	copy.berserk = original.berserk.duplicate() as BerserkConfig
 	var spears: Array[WarlockArcaneOrbConfig] = []
 	for spear in original.bone_spear:
 		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
@@ -36,14 +38,33 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 
 
 ## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001) und hat keine
-## Seelenernte: Die Phasen wechseln dann direkt bei 70 % und 40 %. Knochengefängnis und
-## Schildträger sind aus.
+## Seelenernte: Die Phasen wechseln dann direkt bei 70 % und 40 %. Knochengefängnis,
+## Schildträger, Seelenflut und Berserker sind aus.
 static func still_gameplay_config() -> SoulShepherdGameplayConfig:
 	var config := gameplay_config()
 	config.movement.speed = 0.0001
 	config.soul_harvest.enabled = false
 	config.bone_cage.enabled = false
 	config.shield_bearer.enabled = false
+	config.soul_flood.enabled = false
+	config.berserk.enabled = false
+	return config
+
+
+## Steht still, nur die Seelenflut (ohne Ernte, die Phasen wechseln direkt).
+static func flood_gameplay_config() -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.soul_flood.enabled = true
+	return config
+
+
+## Steht still, nur der Berserker, der nach `after_s` Sekunden Kampfzeit beginnt.
+static func berserk_gameplay_config(after_s: float) -> SoulShepherdGameplayConfig:
+	var config := quiet_gameplay_config()
+	config.grave_field.enabled = false
+	config.berserk.enabled = true
+	config.berserk.berserk_after_s = after_s
 	return config
 
 
