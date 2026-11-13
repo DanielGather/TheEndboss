@@ -257,6 +257,7 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	content.feature_flags.dungeon = false
 	content.feature_flags.character = false
 	content.feature_flags.profile = false
+	content.feature_flags.talents = false
 
 	_assert_single_problem(content.validate(), "feature_flags")
 

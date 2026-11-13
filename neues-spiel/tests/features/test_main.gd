@@ -17,7 +17,16 @@ func test_the_navigation_has_one_button_per_feature_in_the_order_of_the_flags() 
 	assert_eq(
 		labels,
 		(
-			["Schmelze", "Schmiede", "Juwelier", "Boss", "Dungeon", "Charakter", "Profil"]
+			[
+				"Schmelze",
+				"Schmiede",
+				"Juwelier",
+				"Boss",
+				"Dungeon",
+				"Charakter",
+				"Profil",
+				"Talente"
+			]
 			as Array[String]
 		)
 	)
@@ -67,9 +76,13 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 	for button in nav_buttons(main):
 		labels.append(button.text)
 	assert_eq(
-		labels, ["Schmelze", "Schmiede", "Juwelier", "Boss", "Charakter", "Profil"] as Array[String]
+		labels,
+		(
+			["Schmelze", "Schmiede", "Juwelier", "Boss", "Charakter", "Profil", "Talente"]
+			as Array[String]
+		)
 	)
-	assert_eq(panels(main).size(), 6)
+	assert_eq(panels(main).size(), 7)
 
 
 func test_the_loot_panel_is_gone_because_material_lives_in_the_containers() -> void:
@@ -128,9 +141,7 @@ func test_the_side_column_stays_for_every_panel_that_does_not_need_the_width() -
 
 	for button in nav_buttons(main):
 		button.pressed.emit()
-		var needs_width := (
-			button.text == "Charakter" or button.text == "Dungeon" or button.text == "Juwelier"
-		)
+		var needs_width := button.text in ["Charakter", "Dungeon", "Juwelier", "Talente"]
 		assert_eq(_side_column(main).visible, not needs_width, button.text)
 
 

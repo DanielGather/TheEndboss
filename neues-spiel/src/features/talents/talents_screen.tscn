@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/talents/talents_screen.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/mastery/mastery_ui_config.tres" id="2_ui"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="3_dungeon_ui"]
+[ext_resource type="Script" path="res://src/features/talents/mastery_glyph.gd" id="4_glyph"]
+
+[node name="TalentsScreen" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_script")
+ui_config = ExtResource("2_ui")
+dungeon_ui_config = ExtResource("3_dungeon_ui")
+
+[node name="NotLoadedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Content" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="AbilityList" type="VBoxContainer" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="TreeColumn" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TreeTitleLabel" type="Label" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="KillsLabel" type="Label" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="NextRankBar" type="ProgressBar" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="NextRankLabel" type="Label" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="Glyph" type="Container" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("4_glyph")
+
+[node name="DetailPanel" type="PanelContainer" parent="Content/TreeColumn"]
+layout_mode = 2
+theme_type_variation = &"DetailPanel"
+
+[node name="DetailBox" type="VBoxContainer" parent="Content/TreeColumn/DetailPanel"]
+layout_mode = 2
+
+[node name="DetailTitleLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="DetailDescriptionLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DetailStrengthLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="DetailStatusLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="ChooseButton" type="Button" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="MessageLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="RespecHintLabel" type="Label" parent="Content/TreeColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

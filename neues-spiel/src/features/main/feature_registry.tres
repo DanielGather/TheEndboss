@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://d4g88fskti5xb" path="res://src/features/boss_arena/boss_select_panel.tscn" id="7_boss_select"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/panel/dungeon_panel.tscn" id="8_dungeon"]
 [ext_resource type="PackedScene" path="res://src/features/jewelcrafting/jewelcrafting_panel.tscn" id="9_jewel"]
+[ext_resource type="PackedScene" path="res://src/features/talents/talents_screen.tscn" id="10_talents"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -56,6 +57,13 @@ feature = 6
 label = "Profil"
 panel_scene = ExtResource("6_profile")
 
+[sub_resource type="Resource" id="Resource_talents"]
+script = ExtResource("1_3eom8")
+feature = 7
+label = "Talente"
+panel_scene = ExtResource("10_talents")
+shows_side_column = false
+
 [resource]
 script = ExtResource("3_tr0cq")
-entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu")])
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents")])

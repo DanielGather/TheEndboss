@@ -41,6 +41,8 @@ var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem n�
 @export_group("Glyphe")
 ## Seitenlänge eines Knotens in Pixeln (mindestens 44, damit er gut zu treffen ist).
 @export var node_size_px: float = 64.0
+## Schriftgröße des Symbols im Knoten in Pixeln (größer als 0).
+@export var node_font_size: int = 30
 ## Mindestgröße der Glyphe in Pixeln (die Positionen der Knoten sind Anteile davon).
 @export var glyph_min_size: Vector2 = Vector2(520.0, 420.0)
 ## Breite der Verbindungslinien in Pixeln.
@@ -100,6 +102,7 @@ func validate() -> Array[String]:
 		)
 	if node_size_px < 44.0:
 		problems.append("node_size_px muss mindestens 44 sein (ist %s)." % node_size_px)
+	problems.append_array(ConfigChecks.find_positive_problems("node_font_size", node_font_size))
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.x", glyph_min_size.x))
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.y", glyph_min_size.y))
 	problems.append_array(ConfigChecks.find_positive_problems("line_width_px", line_width_px))

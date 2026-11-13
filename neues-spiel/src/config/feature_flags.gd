@@ -4,7 +4,7 @@ extends Resource
 ## TheIdle). Ein Flag auf false nimmt das Modul aus der Navigation der Hauptszene (Phase 5b); mehr
 ## darf dafür nicht nötig sein. Es gibt keinen Hintergrundbetrieb mehr, der sonst mit abzuschalten
 ## wäre. Die Features sind ein Enum (Regel 4): Holzfäller, Bergbau und Sägewerk entfallen mit dem
-## Idle-Spiel (Beschluss 19), es bleiben die Module des Spiels (mit dem Juwelier sieben).
+## Idle-Spiel (Beschluss 19), es bleiben die Module des Spiels (mit Juwelier und Talenten acht).
 ##
 ## Ein neues Feature = ein Eintrag in `Feature`, ein Feld hier und ein Zweig in `is_enabled`.
 
@@ -16,6 +16,8 @@ enum Feature {
 	DUNGEON,
 	CHARACTER,
 	PROFILE,
+	## Talentbäume der Fähigkeiten (am Ende, damit die gespeicherten Nummern der übrigen bleiben).
+	TALENTS,
 }
 
 @export_group("Features")
@@ -33,6 +35,8 @@ enum Feature {
 @export var character: bool = true
 ## Profil: Account-Stats und Fortschritt zurücksetzen.
 @export var profile: bool = true
+## Talente: Talentbäume der Fähigkeiten, freigeschaltet durch ihre Kills.
+@export var talents: bool = true
 
 @export_group("Inventar 2.0")
 ## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
@@ -62,6 +66,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = character
 		Feature.PROFILE:
 			enabled = profile
+		Feature.TALENTS:
+			enabled = talents
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled

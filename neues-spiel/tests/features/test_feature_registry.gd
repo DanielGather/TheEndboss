@@ -60,6 +60,7 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 		FeatureFlags.Feature.DUNGEON: "Dungeon",
 		FeatureFlags.Feature.CHARACTER: "Charakter",
 		FeatureFlags.Feature.PROFILE: "Profil",
+		FeatureFlags.Feature.TALENTS: "Talente",
 	}
 	for feature in expected_labels:
 		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
@@ -74,7 +75,8 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 		FeatureFlags.Feature.BOSS,
 		FeatureFlags.Feature.DUNGEON,
 		FeatureFlags.Feature.CHARACTER,
-		FeatureFlags.Feature.PROFILE
+		FeatureFlags.Feature.PROFILE,
+		FeatureFlags.Feature.TALENTS,
 	]
 
 	for entry in registry.entries:
@@ -98,7 +100,8 @@ func test_an_entry_shows_the_side_column_by_default() -> void:
 
 func test_only_wide_screens_hide_the_side_column() -> void:
 	# Raster, Lager und Verbessern-Fenster (Charakter, Dungeon) und die Rezeptliste mit Detail des
-	# Juwelier (801 Pixel, neben Navigation und Seitenspalte blieben nur 546) brauchen die Breite.
+	# Juwelier (801 Pixel, neben Navigation und Seitenspalte blieben nur 546) und die Glyphe der
+	# Talente brauchen die Breite.
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
@@ -109,6 +112,7 @@ func test_only_wide_screens_hide_the_side_column() -> void:
 			entry.feature != FeatureFlags.Feature.CHARACTER
 			and entry.feature != FeatureFlags.Feature.DUNGEON
 			and entry.feature != FeatureFlags.Feature.JEWELCRAFTING
+			and entry.feature != FeatureFlags.Feature.TALENTS
 		)
 		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
 
@@ -132,7 +136,8 @@ func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> voi
 		labels.append(entry.label)
 
 	assert_eq(
-		labels, ["SMELTING", "JEWELCRAFTING", "BOSS", "CHARACTER", "PROFILE"] as Array[String]
+		labels,
+		["SMELTING", "JEWELCRAFTING", "BOSS", "CHARACTER", "PROFILE", "TALENTS"] as Array[String]
 	)
 
 
@@ -146,19 +151,19 @@ func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
 
 	var entries := registry.get_enabled_entries(flags)
 
-	assert_eq(entries.size(), 6)
+	assert_eq(entries.size(), 7)
 	for entry in entries:
 		assert_not_null(entry)
 
 
-func test_the_real_flags_enable_all_seven_features_and_six_navigation_entries() -> void:
+func test_the_real_flags_enable_all_eight_features_and_five_navigation_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
 
-	assert_eq(game_content.feature_flags.get_enabled_features().size(), 7)
+	assert_eq(game_content.feature_flags.get_enabled_features().size(), 8)
 	assert_eq(
 		registry.get_enabled_entries(game_content.feature_flags).size(),
-		4,
+		5,
 		"Schmelze, Schmiede und Juwelier ersetzen die Stationen im Lager"
 	)
 
