@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="5_speed"]
+[ext_resource type="Resource" path="res://src/config/mastery/fireball_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+
+[sub_resource type="Resource" id="glutkraft_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="glutkraft"]
+script = ExtResource("3_node")
+id = &"fireball_glutkraft"
+display_name = "Glutkraft"
+description = "Der Feuerball brennt heißer: +10 % Schaden."
+icon = "🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("glutkraft_damage")])
+
+[sub_resource type="Resource" id="windfeuer_speed"]
+script = ExtResource("5_speed")
+percent = 15.0
+
+[sub_resource type="Resource" id="windfeuer"]
+script = ExtResource("3_node")
+id = &"fireball_windfeuer"
+display_name = "Windfeuer"
+description = "Der Feuerball fliegt schneller: +15 % Geschosstempo."
+icon = "💨"
+effects = Array[ExtResource("7_effect")]([SubResource("windfeuer_speed")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("glutkraft"), SubResource("windfeuer")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"fireball"
+display_name = "Feuerball"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1")])
+glyph_layout = ExtResource("6_layout")

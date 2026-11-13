@@ -7,6 +7,7 @@ extends RefCounted
 const CHARACTER_CONFIG_PATH: String = "res://src/config/character_config.tres"
 const QUALITY_CONFIG_PATH: String = "res://src/config/crafting/quality_config.tres"
 const ARTWORK_EFFECT_POOL_PATH: String = "res://src/config/crafting/artwork_effect_pool.tres"
+const MASTERY_POOL_PATH: String = "res://src/config/mastery/mastery_pool_config.tres"
 
 
 ## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
@@ -18,6 +19,7 @@ static func build_content() -> GameContent:
 	content.game_config = GameConfig.new()
 	content.quality_config = load(QUALITY_CONFIG_PATH) as QualityConfig
 	content.artwork_effect_pool = load(ARTWORK_EFFECT_POOL_PATH) as ArtworkEffectPool
+	content.mastery = load(MASTERY_POOL_PATH) as MasteryPoolConfig
 	content.smelting_skill = build_skill(3, [10, 20])
 	content.smithing_skill = build_skill(3, [10, 20])
 	content.jewelcrafting_skill = build_skill(3, [10, 20])

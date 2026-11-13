@@ -18,6 +18,8 @@ extends Resource
 @export var damage_bonus_format: String = "+{percent} % Schaden"
 ## Mehr Grundschaden; Platzhalter `{amount}`.
 @export var flat_damage_bonus_format: String = "+{amount} Grundschaden"
+## Schnellere Projektile; Platzhalter `{percent}`.
+@export var projectile_speed_bonus_format: String = "+{percent} % Geschosstempo"
 ## Feuerring; Platzhalter `{tiers}` (Zahl der Stufen).
 @export var directional_ring_format: String = "+1 Ringstufe (von {tiers})"
 ## Durchschlag; Platzhalter `{hits}` (weitere Gegner).
@@ -83,6 +85,10 @@ func describe_cooldown_reduction(percent: float) -> String:
 
 func describe_damage_bonus(percent: float) -> String:
 	return damage_bonus_format.format({"percent": format_number(percent)})
+
+
+func describe_projectile_speed_bonus(percent: float) -> String:
+	return projectile_speed_bonus_format.format({"percent": format_number(percent)})
 
 
 func describe_flat_damage_bonus(amount: float) -> String:
@@ -181,6 +187,7 @@ func validate() -> Array[String]:
 		"cooldown_reduction_format": PackedStringArray(["percent"]),
 		"damage_bonus_format": PackedStringArray(["percent"]),
 		"flat_damage_bonus_format": PackedStringArray(["amount"]),
+		"projectile_speed_bonus_format": PackedStringArray(["percent"]),
 		"directional_ring_format": PackedStringArray(["tiers"]),
 		"piercing_format": PackedStringArray(["hits"]),
 		"explosion_format": PackedStringArray(["radius", "damage"]),

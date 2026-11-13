@@ -73,7 +73,7 @@ static func compute(
 		damage_per_hit,
 		maxf(0.0, cooldown_ms),
 		ability_def.base_range_px,
-		ability_def.projectile_speed_px,
+		ability_def.projectile_speed_px * (1.0 + tally.projectile_speed_bonus_percent / 100.0),
 		character_stats.crit_chance,
 		character_stats.crit_damage,
 		character_stats.lifesteal,

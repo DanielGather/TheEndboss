@@ -69,6 +69,10 @@ extends Resource
 ## Der Pool, aus dem ein Kunstwerk seinen Effekt zieht (jeder Effekt mit Gewicht und Werten).
 @export var artwork_effect_pool: ArtworkEffectPool
 
+@export_group("Talente")
+## Die Talentbäume der Fähigkeiten (erst der Feuerball), freigeschaltet durch ihre Kills.
+@export var mastery: MasteryPoolConfig
+
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
@@ -192,6 +196,10 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_boss_loot())
 	problems.append_array(_validate_dungeon())
 	problems.append_array(_validate_quality())
+	if mastery == null:
+		problems.append("mastery fehlt.")
+	else:
+		_append_prefixed(problems, "mastery", mastery.validate())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)

@@ -224,6 +224,16 @@ func test_missing_configs_are_reported() -> void:
 	assert_eq(problems.size(), 7, "Probleme: %s" % [problems])
 
 
+func test_missing_or_broken_talent_trees_are_reported() -> void:
+	var content := ContentFixture.build_content()
+	content.mastery = null
+	assert_eq(content.validate(), ["mastery fehlt."] as Array[String])
+
+	content.mastery = MasteryPoolConfig.new()
+	content.mastery.trees = [null] as Array[AbilityMasteryTreeDef]
+	assert_eq(content.validate(), ["mastery: trees[0] fehlt."] as Array[String])
+
+
 func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
 	var content := ContentFixture.build_content()
 	content.items[2].icon_ref = ""

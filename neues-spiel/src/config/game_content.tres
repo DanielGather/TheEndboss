@@ -106,6 +106,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_signet_ring.tres" id="812_jw"]
 [ext_resource type="Resource" path="res://src/config/crafting/quality_config.tres" id="820_q"]
 [ext_resource type="Resource" path="res://src/config/crafting/artwork_effect_pool.tres" id="821_q"]
+[ext_resource type="Resource" path="res://src/config/mastery/mastery_pool_config.tres" id="830_mastery"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -126,5 +127,6 @@ boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtRe
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])
 quality_config = ExtResource("820_q")
 artwork_effect_pool = ExtResource("821_q")
+mastery = ExtResource("830_mastery")
 feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")

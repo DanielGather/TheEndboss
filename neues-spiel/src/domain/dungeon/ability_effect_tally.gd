@@ -18,6 +18,8 @@ var cooldown_multiplier: float = 1.0
 var damage_bonus_percent: float = 0.0
 ## Zuschlag auf den Grundschaden, additiv (wirkt vor Skalierung und Prozent).
 var flat_damage_bonus: float = 0.0
+## Zuschlag auf die Fluggeschwindigkeit der Projektile in Prozent, additiv.
+var projectile_speed_bonus_percent: float = 0.0
 ## Anzahl zusätzlicher Projektile ("Doppelschuss"), additiv.
 var extra_projectile_count: int = 0
 ## Winkel-Versatz der zusätzlichen Projektile in Grad (vom ersten Stapel).
@@ -118,6 +120,10 @@ func add_cooldown_reduction(
 
 func add_damage_bonus(percent: float) -> void:
 	damage_bonus_percent += percent
+
+
+func add_projectile_speed_bonus(percent: float) -> void:
+	projectile_speed_bonus_percent += percent
 
 
 func add_area_bonus(percent: float) -> void:
