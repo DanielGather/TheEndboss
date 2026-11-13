@@ -687,6 +687,24 @@ Grundlage: `docs/PRD_Boss3_Seelenhirte.md`, Etappen aus Abschnitt 16. Zusätzlic
 
 ---
 
+## Feuerball-Talentbaum (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit Daniel vom 13.11. oben im PRD). Erst der Kern (Etappen 1–7), dann Spieltest und Stopp; Rang 2–5 folgen danach. Nach jeder Etappe `tools/check.ps1` grün, Commit.
+
+- [ ] **Etappe 1: Kill-Zuordnung** — `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen Treffers, `EnemyDeath`/`DungeonRun`/`DungeonRunResult` zählen Kills je Fähigkeit; im Boss-Kampf zählt jedes besiegte Ziel als Feuerball-Kill; `CombatRunTotals.kills_by_ability` — *neu*
+- [ ] **Etappe 2: Talentbaum-Configs** — `AbilityMasteryTreeDef`, `MasteryRankDef`, `MasteryNodeDef`, `MasteryPoolConfig`, `MasteryGlyphLayout`, neuer Effekt `ProjectileSpeedBonusEffect`, `fireball_mastery.tres` mit Rang 1 (Glutkraft/Windfeuer), in `GameContent` — *neu*
+- [ ] **Etappe 3: Fortschritt und Spielstand** — `AbilityMasteryProgress`, `MasteryCalc`, Spielstand Schema 11 mit Migration, `GameState`: Kills gutschreiben, Option wählen (kostenlos umskillen), Effekte abfragen; Fortschritt bleibt bei beiden Reset-Arten — *neu*
+- [ ] **Etappe 4: Wirkung im Dungeon** — gewählte Talente fließen vor den Lauf-Upgrades in die Werte des Feuerballs — *neu*
+- [ ] **Etappe 5: Talente-Screen** — eigener Navigationseintrag, Glyphe mit vier Knotenzuständen, Kopfzeile mit Fortschritt — *neu*
+- [ ] **Etappe 6: Anzeige am Lauf-/Kampfende** — Feuerball-Kills des Laufs, Gesamtstand, Hinweis auf neuen Rang — *neu*
+- [ ] **Etappe 7: Abschluss Kern** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
+- [ ] **Etappe 8: Rang 2** — Versengen, Weitschuss, Rückstoß — *neu*
+- [ ] **Etappe 9: Rang 3** — Brand, Bumerang — *neu*
+- [ ] **Etappe 10: Rang 4** — Sonnenfeuer, Splitterglut, Glutsamen — *neu*
+- [ ] **Etappe 11: Rang 5** — `required_mastery_node` an den Level-up-Karten, Korona, Splitterregen, Flächenbrand — *neu*
+
+---
+
 ## Phase 10 – Plattform
 
 > **Vorgabe:** Phase 10 – Plattform. Vollbild (F11/Alt+Enter) im Adapter, Pause bei Fokusverlust, Einstellungen, Windows-Export-Preset, GodotSteam-Machbarkeit prüfen, Asset-Lizenzen, Entscheidung zum Supabase-Adapter.
