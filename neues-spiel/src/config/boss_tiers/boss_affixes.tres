@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="BossAffixPoolConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/boss_tiers/boss_affix_pool_config.gd" id="1_pool"]
+[ext_resource type="Script" path="res://src/config/boss_tiers/boss_affix_def.gd" id="2_affix"]
+
+[sub_resource type="Resource" id="armored"]
+script = ExtResource("2_affix")
+id = "armored"
+display_name = "Gepanzert"
+icon = "🛡"
+description = "Boss und Ziele haben 40 % mehr Leben."
+target_hp_multiplier = 1.4
+power_weight = 1.18
+
+[sub_resource type="Resource" id="furious"]
+script = ExtResource("2_affix")
+id = "furious"
+display_name = "Wütend"
+icon = "😡"
+description = "Alle Angriffe des Bosses machen 25 % mehr Schaden."
+damage_multiplier = 1.25
+power_weight = 1.12
+
+[sub_resource type="Resource" id="hasty"]
+script = ExtResource("2_affix")
+id = "hasty"
+display_name = "Hastig"
+icon = "⚡"
+description = "Der Boss läuft, greift an und schießt 15 % schneller."
+speed_multiplier = 1.15
+power_weight = 1.1
+
+[sub_resource type="Resource" id="soul_chill"]
+script = ExtResource("2_affix")
+id = "soul_chill"
+display_name = "Seelenkälte"
+icon = "❄"
+description = "Deine Regeneration und dein Lebensraub wirken nur halb."
+player_healing_multiplier = 0.5
+power_weight = 1.1
+
+[sub_resource type="Resource" id="impatient"]
+script = ExtResource("2_affix")
+id = "impatient"
+display_name = "Ungeduldig"
+icon = "⏳"
+description = "Nach 90 s wird der Boss wütend: Jede Sekunde macht er 2 % mehr Schaden."
+enrage_after_s = 90.0
+enrage_damage_percent_per_s = 2.0
+power_weight = 1.08
+
+[sub_resource type="Resource" id="tenacious"]
+script = ExtResource("2_affix")
+id = "tenacious"
+display_name = "Zäh"
+icon = "🩸"
+description = "Verfehlte Feuerbälle heilen den Boss doppelt so stark."
+miss_heal_multiplier = 2.0
+power_weight = 1.08
+
+[resource]
+script = ExtResource("1_pool")
+affixes = Array[ExtResource("2_affix")]([SubResource("armored"), SubResource("furious"), SubResource("hasty"), SubResource("soul_chill"), SubResource("impatient"), SubResource("tenacious")])
