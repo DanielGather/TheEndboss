@@ -50,6 +50,7 @@
 - Neu: Das Regeln-Fenster im Dungeon hat die Seite „Talente“: wie Talentbäume funktionieren und jeder Rang mit seiner Kill-Schwelle und seinen Optionen
 - Geändert: Der Spielstand speichert jetzt die Kills und die Wahl je Talentbaum. Alte Spielstände starten bei 0 Kills. „Fortschritt zurücksetzen“ und „Neustart (Statistiken behalten)“ lassen die Talente unverändert
 - Neu: Rang 2 des Feuerball-Talentbaums (ab 1.000 Feuerball-Kills) mit drei Optionen. Versengen: Getroffene Gegner sind 3 s lang versengt (orange getönt) und nehmen 10 % mehr Schaden aus allen Quellen. Weitschuss: +10 % Schaden je 150 px Flugstrecke, höchstens +40 % (gilt auch für die Explosion). Rückstoß: Der getroffene Gegner wird 50 px in Flugrichtung weggestoßen; ein Kultist, der gerade seinen Strahl wirkt, bleibt stehen
+- Neu: Rang 3 des Feuerball-Talentbaums (ab 3.000 Feuerball-Kills). Brand: Getroffene Gegner brennen 3 s lang (rötlich getönt) und nehmen jede halbe Sekunde Schaden, zusammen 15 % des Treffers pro Sekunde; die Brandzahlen sind kleiner und orange, ein Kill durch Brand zählt für den Feuerball. Bumerang: Am Ende seiner Bahn (letzter Treffer, größte Reichweite oder Rand der Welt) kehrt der Feuerball um und fliegt dir nach; auf dem Rückweg trifft er noch einen Gegner mit 60 % Schaden und erlischt bei dir
 
 ## 0.1.6 – 08.11.2026
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“

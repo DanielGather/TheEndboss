@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/scorch_effect.gd" id="8_scorch"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/long_shot_effect.gd" id="9_long_shot"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/knockback_effect.gd" id="10_knockback"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/burn_effect.gd" id="11_burn"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/boomerang_effect.gd" id="12_boomerang"]
 
 [sub_resource type="Resource" id="glutkraft_damage"]
 script = ExtResource("4_damage")
@@ -85,9 +87,43 @@ script = ExtResource("2_rank")
 required_kills = 1000
 options = Array[ExtResource("3_node")]([SubResource("versengen"), SubResource("weitschuss"), SubResource("rueckstoss")])
 
+[sub_resource type="Resource" id="brand_burn"]
+script = ExtResource("11_burn")
+duration_ms = 3000.0
+damage_per_s_percent = 15.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+tint_color = Color(1, 0.55, 0.3, 1)
+
+[sub_resource type="Resource" id="brand"]
+script = ExtResource("3_node")
+id = &"fireball_brand"
+display_name = "Brand"
+description = "Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des Treffers als Schaden."
+icon = "🌋"
+effects = Array[ExtResource("7_effect")]([SubResource("brand_burn")])
+
+[sub_resource type="Resource" id="bumerang_boomerang"]
+script = ExtResource("12_boomerang")
+return_damage_percent = 60.0
+catch_radius_px = 30.0
+
+[sub_resource type="Resource" id="bumerang"]
+script = ExtResource("3_node")
+id = &"fireball_bumerang"
+display_name = "Bumerang"
+description = "Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
+icon = "🪃"
+effects = Array[ExtResource("7_effect")]([SubResource("bumerang_boomerang")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 3000
+options = Array[ExtResource("3_node")]([SubResource("brand"), SubResource("bumerang")])
+
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"fireball"
 display_name = "Feuerball"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
 glyph_layout = ExtResource("6_layout")

@@ -41,6 +41,15 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 					+ " Schaden je 150 px Flugstrecke, höchstens +40 %."
 				),
 				"Rückstoß: Treffer stoßen Gegner 50 px zurück.",
+				"Rang 3 – ab 3.000 Kills",
+				(
+					"Brand: Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des"
+					+ " Treffers als Schaden."
+				),
+				(
+					"Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir"
+					+ " zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
+				),
 			]
 			as Array[String]
 		)

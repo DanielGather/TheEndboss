@@ -67,7 +67,7 @@ func test_locked_nodes_show_the_lock_and_their_threshold() -> void:
 	var screen := _build_screen()
 
 	var buttons := _buttons(screen)
-	assert_eq(buttons.size(), 5, "Rang 1 mit zwei, Rang 2 mit drei Optionen")
+	assert_eq(buttons.size(), 7, "Rang 1 mit zwei, Rang 2 mit drei, Rang 3 mit zwei Optionen")
 	for button in buttons:
 		assert_eq(button.state, MasteryCalc.NodeState.LOCKED)
 		assert_eq(button.text, "🔒")
