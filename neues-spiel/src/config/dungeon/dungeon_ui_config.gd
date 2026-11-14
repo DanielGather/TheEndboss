@@ -31,7 +31,7 @@ extends Resource
 @export var tier_selected_format: String = "Gewählt: Stufe {tier}"
 ## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht; Platzhalter `{points}`
 ## (Prozentpunkte).
-@export var tier_drop_bonus_format: String = " · Drops +{points} Prozentpunkte"
+@export var tier_drop_bonus_format: String = " · Drop-Chance +{points} Prozentpunkte"
 ## Höchstzahl der Stufenknöpfe je Dungeon (freie und Vorschau zusammen), Stück. Bei mehr zeigt die
 ## Leiste die höchsten. Beispiel: 20 = Stufe 31 bis 50, wenn 48 die höchste freie ist.
 @export var tier_strip_max_buttons: int = 20
@@ -82,12 +82,14 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var modifiers_card_format: String = "Modifikatoren: {labels}"
 ## Beschriftung vor den Schaltern, mit denen der Spieler den Lauf schwerer macht.
 @export var modifier_choice_title: String = "Schwerer machen:"
-## Tooltip eines Schalters; Platzhalter `{description}` und `{bonus}` (Beute-Bonus in Prozent).
-@export_multiline
-var modifier_choice_tooltip_format: String = "{description}\nMehr Beute: +{bonus} %"
-## Anhang der Modifikator-Zeile, solange die Beute durch Modifikatoren steigt; Platzhalter
+## Tooltip eines Schalters; Platzhalter `{description}` und `{bonus}` (mehr Items je Drop in
+## Prozent). Modifikatoren erhöhen die Menge, nicht die Drop-Chance.
+@export_multiline var modifier_choice_tooltip_format: String = (
+	"{description}\nMehr Items: +{bonus} % Menge je Drop" + " (die Drop-Chance bleibt gleich)"
+)
+## Anhang der Modifikator-Zeile, solange die Item-Menge durch Modifikatoren steigt; Platzhalter
 ## `{bonus}` (Summe in Prozent).
-@export var modifiers_loot_format: String = " · Beute +{bonus} %"
+@export var modifiers_loot_format: String = " · Item-Menge +{bonus} %"
 
 @export_group("HUD")
 ## Wie lange ein Hinweis (Welle, Druckphase) im HUD zu sehen ist, in Millisekunden (größer als 0).

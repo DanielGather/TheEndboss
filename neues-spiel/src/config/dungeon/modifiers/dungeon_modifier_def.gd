@@ -19,8 +19,9 @@ extends Resource
 ## Darf der Spieler den Modifikator vor dem Lauf zuschalten, um ihn schwerer zu machen? Feste
 ## Modifikatoren eines Dungeons gelten immer, auch wenn dieser Haken fehlt.
 @export var is_selectable: bool = false
-## Wie viel mehr Beute (nur Items, keine EXP) der Modifikator bringt, in Prozent. Die Werte aller
-## geltenden Modifikatoren werden addiert (25 und 15 ergeben 40 % mehr).
+## Wie viel mehr Beute (nur Items, keine EXP) der Modifikator bringt, in Prozent: Er erhöht die
+## Menge je Drop, nicht die Drop-Chance. Die Werte aller geltenden Modifikatoren werden addiert (25
+## und 15 ergeben 40 % mehr).
 @export var loot_bonus_percent: float = 0.0
 
 @export_group("Wirkungen")

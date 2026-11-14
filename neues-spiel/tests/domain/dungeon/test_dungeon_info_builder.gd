@@ -39,7 +39,7 @@ func test_the_modifiers_the_player_can_switch_on_are_listed_with_their_loot_bonu
 	var rules := _texts_of(_build(), "Regeln")
 
 	assert_true(_any_contains(rules, "Wählbar: Schwarm: Mehr Gegner pro Sekunde"), str(rules))
-	assert_true(_any_contains(rules, "(Beute +25 %)"), str(rules))
+	assert_true(_any_contains(rules, "(Item-Menge +25 %, Drop-Chance gleich)"), str(rules))
 
 
 func test_a_fixed_modifier_is_not_listed_a_second_time_as_selectable() -> void:

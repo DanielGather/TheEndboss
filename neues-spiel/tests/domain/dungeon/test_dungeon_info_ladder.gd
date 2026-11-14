@@ -29,7 +29,7 @@ func test_the_crypt_names_its_tiers_and_loot_bonus() -> void:
 	assert_eq(
 		_texts_of(_build(), "Dungeon-Stufen")[0],
 		(
-			"%s: 4 Stufen, Drops +%d %%-Punkte je Stufe"
+			"%s: 4 Stufen, Drop-Chance +%d %%-Punkte je Stufe"
 			% [crypt.display_name, roundi(crypt.drop_chance_bonus_points_per_tier)]
 		)
 	)

@@ -85,9 +85,10 @@ var elite_description_text: String = "Elites sind größer, haben einen farbigen
 ## Eine Zeile je Modifikator; Platzhalter `{label}` und `{description}`.
 @export var modifier_line_format: String = "{label}: {description}"
 ## Eine Zeile je Modifikator, den der Spieler vor dem Lauf zuschalten kann; Platzhalter `{label}`,
-## `{description}` und `{bonus}` (mehr Beute in Prozent).
-@export
-var selectable_modifier_line_format: String = "Wählbar: {label}: {description} (Beute +{bonus} %)"
+## `{description}` und `{bonus}` (mehr Items je Drop in Prozent, die Drop-Chance bleibt gleich).
+@export var selectable_modifier_line_format: String = (
+	"Wählbar: {label}: {description}" + " (Item-Menge +{bonus} %, Drop-Chance gleich)"
+)
 
 @export_group("Werte")
 ## Eine Zeile je geänderten Wert; Platzhalter `{stat}`, `{full}` (mit Ausrüstung) und `{dungeon}`.
@@ -189,8 +190,9 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var ladder_dungeon_heading: String = "Dungeon-Stufen"
 ## Ein Dungeon; Platzhalter `{dungeon}`, `{tiers}` (Anzahl) und `{points}` (Prozentpunkte je
 ## Stufe).
-@export
-var ladder_dungeon_format: String = "{dungeon}: {tiers} Stufen, Drops +{points} %-Punkte je Stufe"
+@export var ladder_dungeon_format: String = (
+	"{dungeon}: {tiers} Stufen," + " Drop-Chance +{points} %-Punkte je Stufe"
+)
 ## Überschrift der Boss-Stufen.
 @export var ladder_boss_heading: String = "Boss-Stufen"
 ## Erklärung der Boss-Stufen.

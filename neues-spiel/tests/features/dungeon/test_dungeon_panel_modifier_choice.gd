@@ -67,11 +67,11 @@ func test_switching_modifiers_on_shows_them_and_the_added_loot_bonus() -> void:
 	_button_of(crypt_bar, "Zerbrechlich").button_pressed = true
 
 	assert_string_contains(crypt_bar.get_modifiers_text(), "Schwarm, Zerbrechlich")
-	assert_string_contains(crypt_bar.get_modifiers_text(), "Beute +45 %")
+	assert_string_contains(crypt_bar.get_modifiers_text(), "Item-Menge +45 %")
 
 	_button_of(crypt_bar, "Schwarm").button_pressed = false
 
-	assert_string_contains(crypt_bar.get_modifiers_text(), "Beute +20 %")
+	assert_string_contains(crypt_bar.get_modifiers_text(), "Item-Menge +20 %")
 
 
 func test_the_choice_survives_a_refresh_and_changing_the_tier() -> void:
@@ -84,7 +84,7 @@ func test_the_choice_survives_a_refresh_and_changing_the_tier() -> void:
 	crypt_bar = _panel.get_bars()[0]
 
 	assert_true(_button_of(crypt_bar, "Schwarm").button_pressed)
-	assert_string_contains(crypt_bar.get_modifiers_text(), "Beute +25 %")
+	assert_string_contains(crypt_bar.get_modifiers_text(), "Item-Menge +25 %")
 
 
 func test_entering_hands_the_chosen_modifiers_of_that_dungeon_to_the_world() -> void:

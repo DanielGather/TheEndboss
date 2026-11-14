@@ -137,7 +137,7 @@ func test_choosing_a_tier_marks_it_and_shows_it_next_to_the_enter_button() -> vo
 	assert_eq(_selected_tier_of(crypt_bar), 2)
 	assert_eq(
 		(crypt_bar.get_node("%SelectedLabel") as Label).text,
-		"Gewählt: Stufe 2 · Drops +10 Prozentpunkte"
+		"Gewählt: Stufe 2 · Drop-Chance +10 Prozentpunkte"
 	)
 
 
