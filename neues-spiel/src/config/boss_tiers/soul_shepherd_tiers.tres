@@ -11,14 +11,19 @@ script = ExtResource("2_tier")
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("2_tier")
 affix_ids = PackedStringArray("armored")
+extra_offered_items = 1
 
 [sub_resource type="Resource" id="tier_3"]
 script = ExtResource("2_tier")
 affix_ids = PackedStringArray("armored", "hasty")
+extra_offered_items = 1
+loot_quality = 1
 
 [sub_resource type="Resource" id="tier_4"]
 script = ExtResource("2_tier")
 affix_ids = PackedStringArray("armored", "hasty", "impatient")
+extra_offered_items = 2
+loot_quality = 1
 
 [sub_resource type="Resource" id="hp_curve"]
 script = ExtResource("3_exp")
