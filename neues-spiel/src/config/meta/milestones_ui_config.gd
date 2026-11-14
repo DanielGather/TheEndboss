@@ -1,0 +1,82 @@
+class_name MilestonesUiConfig
+extends Resource
+## Texte und Maße des Profil-Reiters „Meilensteine“ und der Reiter des Profils (PRD
+## Account-Meilensteine 6.1). Platzhalter in geschweiften Klammern; `validate()` prüft sie.
+
+@export_group("Reiter")
+## Beschriftung des ersten Reiters (Statistik und Reset-Knöpfe).
+@export var overview_tab_text: String = "Übersicht"
+## Beschriftung des Reiters der Meilensteine.
+@export var milestones_tab_text: String = "Meilensteine"
+
+@export_group("Kopf")
+## Überschrift des Panels.
+@export var title_text: String = "Meilensteine"
+## Gesamt-Kills; Platzhalter `{kills}`.
+@export var kills_format: String = "{kills} Gesamt-Kills"
+## Weg zum nächsten Meilenstein; Platzhalter `{remaining}`, `{kills}` (Schwelle) und `{points}`.
+@export var next_format: String = "Noch {remaining} Kills bis {kills} · Belohnung: {points}"
+## Nach dem letzten Meilenstein.
+@export var all_reached_text: String = "Alle Meilensteine erreicht"
+## Freie Punkte; Platzhalter `{points}`.
+@export var available_format: String = "Freie Punkte: {points}"
+## Erklärung unter dem Kopf.
+@export_multiline var hint_text: String = (
+	"Jeder Kill zählt, egal mit welcher Fähigkeit. Punkte verteilst und tauschst du jederzeit"
+	+ " kostenlos; sie wirken wie Ausrüstung, im Dungeon also gewichtet."
+)
+
+@export_group("Boni")
+## Punkte in einem Bonus; Platzhalter `{points}`.
+@export var invested_format: String = "Punkte: {points}"
+## Der Bonus dieser Punkte; Platzhalter `{value}` (mit Vorzeichen und Einheit) und `{name}`.
+@export var bonus_value_format: String = "{value} {name}"
+## Beschriftung der Knöpfe.
+@export var plus_text: String = "+"
+@export var minus_text: String = "−"
+## Tooltips der Knöpfe; Platzhalter `{name}`.
+@export var plus_tooltip_format: String = "Einen Punkt in {name} legen"
+@export var minus_tooltip_format: String = "Einen Punkt aus {name} zurücknehmen"
+## Mindestgröße der Knöpfe (Trefferfläche) in Pixeln.
+@export var button_min_size: Vector2 = Vector2(44.0, 44.0)
+## Breite der Spalte mit dem Namen in Pixeln.
+@export var name_min_width_px: float = 250.0
+
+@export_group("Nächste Meilensteine")
+## Überschrift der Liste.
+@export var upcoming_heading: String = "Nächste Meilensteine"
+## Wie viele kommende Meilensteine die Liste zeigt (mindestens 1). Beispiel: 5.
+@export var upcoming_count: int = 5
+## Eine Zeile; Platzhalter `{kills}` und `{points}` (Punkte der Belohnung).
+@export var upcoming_format: String = "{kills} Kills → +{points}"
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var required: Dictionary[String, PackedStringArray] = {
+		"overview_tab_text": PackedStringArray(),
+		"milestones_tab_text": PackedStringArray(),
+		"title_text": PackedStringArray(),
+		"kills_format": PackedStringArray(["kills"]),
+		"next_format": PackedStringArray(["remaining", "kills", "points"]),
+		"all_reached_text": PackedStringArray(),
+		"available_format": PackedStringArray(["points"]),
+		"invested_format": PackedStringArray(["points"]),
+		"bonus_value_format": PackedStringArray(["value", "name"]),
+		"plus_text": PackedStringArray(),
+		"minus_text": PackedStringArray(),
+		"plus_tooltip_format": PackedStringArray(["name"]),
+		"minus_tooltip_format": PackedStringArray(["name"]),
+		"upcoming_heading": PackedStringArray(),
+		"upcoming_format": PackedStringArray(["kills", "points"]),
+	}
+	for property_name in required:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, str(get(property_name)), required[property_name]
+			)
+		)
+	if upcoming_count < 1:
+		problems.append("upcoming_count muss mindestens 1 sein (ist %d)." % upcoming_count)
+	return problems
