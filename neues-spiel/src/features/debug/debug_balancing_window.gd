@@ -160,7 +160,8 @@ func _refresh() -> void:
 			roundi(_from_tier_box.value)
 		),
 		reference_stats,
-		GameState.game_content.character_config
+		GameState.game_content.character_config,
+		GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL)
 	)
 	_fill_tree()
 

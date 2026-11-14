@@ -126,6 +126,22 @@ func test_a_node_needs_id_texts_icon_and_valid_effects() -> void:
 	assert_eq(node.validate().size(), 4, "ohne Effekt gültig (der Knoten der Meisterkarte)")
 
 
+func test_the_power_factors_of_a_node_must_be_positive() -> void:
+	var node := MasteryFixture.build_node(&"a", 10.0)
+	assert_eq(node.power_dps_factor, 1.0, "Standard: keine Schätzung")
+	assert_eq(node.power_ehp_factor, 1.0)
+
+	node.power_dps_factor = 0.0
+	node.power_ehp_factor = -1.0
+
+	assert_true(
+		node.validate().has("power_dps_factor muss endlich und größer als 0 sein (ist 0.0).")
+	)
+	assert_true(
+		node.validate().has("power_ehp_factor muss endlich und größer als 0 sein (ist -1.0).")
+	)
+
+
 func test_glyph_positions_lie_inside_the_glyph() -> void:
 	var layout := _layout([1] as Array[int])
 	layout.positions[0][0] = Vector2(1.2, -0.1)

@@ -101,15 +101,25 @@ static func get_fraction_to_next_rank(
 	return float(progress.total_kills - start_kills) / float(span)
 
 
+## Die gewählten Knoten, von Rang 1 aufwärts (Ränge ohne Wahl fehlen).
+static func chosen_nodes(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> Array[MasteryNodeDef]:
+	var nodes: Array[MasteryNodeDef] = []
+	for rank_index in tree.ranks.size():
+		var node := get_chosen_node(progress, tree, rank_index)
+		if node != null:
+			nodes.append(node)
+	return nodes
+
+
 ## Die Effekte aller gewählten Knoten, von Rang 1 aufwärts. Sie wirken vor den Upgrades des Laufs.
 static func active_effects(
 	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
 ) -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
-	for rank_index in tree.ranks.size():
-		var node := get_chosen_node(progress, tree, rank_index)
-		if node != null:
-			effects.append_array(node.effects)
+	for node in chosen_nodes(progress, tree):
+		effects.append_array(node.effects)
 	return effects
 
 

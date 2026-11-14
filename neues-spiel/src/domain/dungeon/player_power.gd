@@ -6,27 +6,42 @@ extends RefCounted
 ##   EHP = (max. Leben + Regeneration mal Fenster) mal (1 + Lebensraub mal Gewicht),
 ##   Power = DPS hoch Gewicht mal EHP hoch Gewicht, auf den Standard-Charakter normiert.
 ## Reine Funktion (Regel 5); jede Zahl der Formel steht in der `PowerConfig`.
+##
+## Talente (PRD Balancing-Leiter 5.1): Die Effekte der gewählten Knoten laufen durch dieselbe
+## Rechnung der Werte wie im Kampf (`AbilityStats`, Schaden, Tempo, Abklingzeit). Was sie nicht
+## kennt (Brand, Splitter, Pfützen …), schätzt jeder Knoten mit `power_dps_factor` und
+## `power_ehp_factor`. Die Normierung rechnet immer ohne Talente.
 
 
-## Die Stärke dieser Endwerte. `reference_stats` sind die Endwerte des Standard-Charakters ohne
-## Ausrüstung (die Basis der Normierung).
+## Die Stärke dieser Endwerte mit diesen Talenten. `reference_stats` sind die Endwerte des
+## Standard-Charakters ohne Ausrüstung (die Basis der Normierung).
 static func compute(
 	final_stats: FinalStats,
 	reference_stats: FinalStats,
 	ability_def: AbilityDef,
 	character_config: CharacterConfig,
-	config: PowerConfig
+	config: PowerConfig,
+	talent_nodes: Array[MasteryNodeDef] = []
 ) -> PlayerPowerResult:
-	var measured := _measure(final_stats, ability_def, character_config, config)
+	var measured := _measure(final_stats, ability_def, character_config, config, talent_nodes)
 	var power := measured.power
 	if config.normalize_to_default_character:
-		var reference_power := (
-			_measure(reference_stats, ability_def, character_config, config).power
-		)
-		power = power / reference_power * config.normalized_value
+		power = power / measure_raw(reference_stats, ability_def, character_config, config)
+		power *= config.normalized_value
 	return PlayerPowerResult.create(
 		snappedf(power, config.display_rounding), measured.dps, measured.ehp
 	)
+
+
+## Der Rohwert der Power (nicht normiert, nicht gerundet), z. B. für Verhältnisse zweier Figuren.
+static func measure_raw(
+	final_stats: FinalStats,
+	ability_def: AbilityDef,
+	character_config: CharacterConfig,
+	config: PowerConfig,
+	talent_nodes: Array[MasteryNodeDef] = []
+) -> float:
+	return _measure(final_stats, ability_def, character_config, config, talent_nodes).power
 
 
 ## Der Schaden, den ein Treffer des Feuerballs ohne Upgrades im Mittel macht (mit Krit).
@@ -49,18 +64,27 @@ static func _measure(
 	final_stats: FinalStats,
 	ability_def: AbilityDef,
 	character_config: CharacterConfig,
-	config: PowerConfig
+	config: PowerConfig,
+	talent_nodes: Array[MasteryNodeDef]
 ) -> PlayerPowerResult:
+	var talent_effects: Array[AbilityUpgradeEffect] = []
+	var dps_factor := 1.0
+	var ehp_factor := 1.0
+	for node in talent_nodes:
+		talent_effects.append_array(node.effects)
+		dps_factor *= node.power_dps_factor
+		ehp_factor *= node.power_ehp_factor
+
 	var character_stats := AbilityCharacterStats.from_final_stats(final_stats, character_config)
 	var ability_stats := AbilityStats.compute(
-		ability_def, character_stats, [] as Array[AbilityUpgradeEffect]
+		ability_def, character_stats, [] as Array[AbilityUpgradeEffect], null, talent_effects
 	)
 	var crit_factor := _get_crit_factor(character_stats)
 	var shots_per_second := ability_stats.projectiles.size() / (ability_stats.cooldown_ms / 1000.0)
-	var dps := ability_stats.damage_per_hit * crit_factor * shots_per_second
+	var dps := ability_stats.damage_per_hit * crit_factor * shots_per_second * dps_factor
 
 	var health := final_stats.max_hp.total + final_stats.hp_regen.total * config.regen_window_sec
-	var ehp := health * (1.0 + final_stats.lifesteal.total * config.lifesteal_weight)
+	var ehp := health * (1.0 + final_stats.lifesteal.total * config.lifesteal_weight) * ehp_factor
 	return PlayerPowerResult.create(
 		pow(dps, config.dps_weight) * pow(ehp, config.ehp_weight), dps, ehp
 	)

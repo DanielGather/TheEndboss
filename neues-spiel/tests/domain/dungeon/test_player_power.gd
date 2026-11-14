@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD_Dungeon_Skalierung 11.1 und Akzeptanzkriterium 20): `PlayerPower.compute` ergibt für den
 # Standard-Charakter ohne Ausrüstung genau `normalized_value`, bessere Werte erhöhen die Power, und
-# DPS und EHP folgen den Formeln des PRD (von Hand nachgerechnet).
+# DPS und EHP folgen den Formeln des PRD (von Hand nachgerechnet). PRD Balancing-Leiter 5.1: Die
+# gewählten Talente laufen durch die Rechnung der Werte, ihre Schätzfaktoren kommen dazu.
 
 var _content: GameContent
 var _config: PowerConfig
@@ -18,13 +19,16 @@ func before_each() -> void:
 	_reference = CharacterStats.compute_final_stats([], {}, _content)
 
 
-func _compute(final_stats: FinalStats) -> PlayerPowerResult:
+func _compute(
+	final_stats: FinalStats, talent_nodes: Array[MasteryNodeDef] = []
+) -> PlayerPowerResult:
 	return PlayerPower.compute(
 		final_stats,
 		_reference,
 		_content.dungeon.abilities.fireball,
 		_content.character_config,
-		_config
+		_config,
+		talent_nodes
 	)
 
 
@@ -126,3 +130,46 @@ func test_the_real_power_configs_are_valid_files() -> void:
 		assert_gt(configs.size(), 0)
 		for config in configs:
 			assert_eq(config.validate(), [] as Array[String], config.resource_path)
+
+
+func test_a_talent_with_more_damage_raises_the_dps_through_the_ability_stats() -> void:
+	var plus_ten_percent := MasteryFixture.build_node(&"a", 10.0)
+
+	var with_talent := _compute(_reference, [plus_ten_percent] as Array[MasteryNodeDef])
+
+	assert_almost_eq(with_talent.dps, _compute(_reference).dps * 1.1, 0.0001)
+	assert_eq(with_talent.ehp, _compute(_reference).ehp)
+
+
+func test_the_estimate_factors_of_the_talents_multiply_dps_and_ehp() -> void:
+	var burn := MasteryFixture.build_node(&"a", 0.0)
+	burn.power_dps_factor = 1.5
+	var knockback := MasteryFixture.build_node(&"b", 0.0)
+	knockback.power_dps_factor = 2.0
+	knockback.power_ehp_factor = 1.2
+
+	var with_talents := _compute(_reference, [burn, knockback] as Array[MasteryNodeDef])
+
+	assert_almost_eq(with_talents.dps, _compute(_reference).dps * 3.0, 0.0001)
+	assert_almost_eq(with_talents.ehp, _compute(_reference).ehp * 1.2, 0.0001)
+
+
+func test_the_normalization_is_always_without_talents() -> void:
+	_config.display_rounding = 0.0001
+	var doubling := MasteryFixture.build_node(&"a", 0.0)
+	doubling.power_dps_factor = 2.0
+
+	var power := _compute(_reference, [doubling] as Array[MasteryNodeDef]).power
+
+	assert_almost_eq(power, _config.normalized_value * pow(2.0, _config.dps_weight), 0.01)
+
+
+func test_no_option_of_the_real_talent_tree_weakens_the_power() -> void:
+	var tree := _content.mastery.get_tree(&"fireball")
+	for rank in tree.ranks:
+		for node in rank.options:
+			var nodes: Array[MasteryNodeDef] = [node]
+			assert_true(
+				_compute(_reference, nodes).power >= _compute(_reference).power,
+				"%s macht nicht schwächer" % node.id
+			)

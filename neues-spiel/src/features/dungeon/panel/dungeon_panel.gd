@@ -132,7 +132,8 @@ func _show_tier_details(
 				GameState.get_final_stats(), game_content, dungeon, tier
 			),
 			CharacterStats.compute_final_stats([], {}, game_content),
-			game_content.character_config
+			game_content.character_config,
+			GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL)
 		)
 	)
 

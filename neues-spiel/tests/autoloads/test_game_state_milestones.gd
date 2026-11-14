@@ -135,3 +135,26 @@ func test_an_invested_point_raises_the_final_value_and_announces_it() -> void:
 
 	assert_almost_eq(game_state.get_final_stats().max_hp.total, hp_before + 50.0, 0.0001)
 	assert_signal_emitted(game_state, "stats_changed")
+
+
+func test_an_invested_point_raises_the_player_power() -> void:
+	# PRD Balancing-Leiter 5.1: Meilensteine stecken über die Endwerte in der Spielerstärke.
+	start_with(_with_meta(10))
+	var reference := CharacterStats.compute_final_stats([], {}, game_content)
+	var power_of := func() -> float:
+		return (
+			PlayerPower
+			. compute(
+				game_state.get_final_stats(),
+				reference,
+				game_content.dungeon.abilities.fireball,
+				game_content.character_config,
+				game_content.dungeon.power
+			)
+			. power
+		)
+	var power_before: float = power_of.call()
+
+	game_state.invest_milestone_point(Stats.StatKey.ATTACK_DAMAGE)
+
+	assert_gt(power_of.call(), power_before)

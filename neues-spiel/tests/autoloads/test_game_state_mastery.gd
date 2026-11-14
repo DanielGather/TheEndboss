@@ -98,6 +98,16 @@ func test_the_effects_are_those_of_the_chosen_options() -> void:
 	assert_eq(game_state.get_mastery_effects(&"firewave"), [] as Array[AbilityUpgradeEffect])
 
 
+func test_the_chosen_nodes_are_available_for_the_player_power() -> void:
+	start_with(_with_fireball(200, [1] as Array[int]))
+
+	var nodes := game_state.get_mastery_nodes(FIREBALL)
+
+	assert_eq(nodes.size(), 1)
+	assert_eq(nodes[0].id, &"fireball_windfeuer")
+	assert_eq(game_state.get_mastery_nodes(&"firewave"), [] as Array[MasteryNodeDef])
+
+
 func test_the_report_names_the_kills_of_the_run_and_a_new_rank() -> void:
 	start_with(_with_fireball(150))
 	game_state.record_combat_totals(_fireball_kills(60))

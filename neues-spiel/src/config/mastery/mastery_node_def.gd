@@ -20,10 +20,23 @@ extends Resource
 ## `DamageBonusEffect` mit 10 %.
 @export var effects: Array[AbilityUpgradeEffect] = []
 
+@export_group("Spielerstärke (Balancing)")
+## Nur für die Spielerstärke (Power, PRD Balancing-Leiter 5.1), nicht im Kampf: geschätzter Faktor
+## auf den Schaden pro Sekunde für Sonderwirkungen, die die Rechnung der Werte nicht kennt (Brand,
+## Splitter, Pfützen, Durchschlagen …). Schaden, Tempo und Abklingzeit der Effekte rechnet die Power
+## selbst, die gehören nicht hierher. 1 = nichts (größer als 0). Beispiel: 1,15 = geschätzt 15 %
+## mehr Schaden.
+@export var power_dps_factor: float = 1.0
+## Nur für die Spielerstärke: geschätzter Faktor auf die effektiven Lebenspunkte (z. B. Rückstoß
+## hält Gegner fern). 1 = nichts (größer als 0). Beispiel: 1,1.
+@export var power_ehp_factor: float = 1.0
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	problems.append_array(ConfigChecks.find_positive_problems("power_dps_factor", power_dps_factor))
+	problems.append_array(ConfigChecks.find_positive_problems("power_ehp_factor", power_ehp_factor))
 	if id.is_empty():
 		problems.append("id fehlt.")
 	if display_name.is_empty():

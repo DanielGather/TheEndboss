@@ -908,6 +908,15 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
+## Die gewählten Talent-Knoten dieser Fähigkeit (für die Spielerstärke); leer ohne Baum oder ohne
+## Spiel.
+func get_mastery_nodes(ability_id: StringName) -> Array[MasteryNodeDef]:
+	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
+	if tree == null:
+		return [] as Array[MasteryNodeDef]
+	return MasteryCalc.chosen_nodes(get_mastery_progress(ability_id), tree)
+
+
 ## Die IDs der gewählten Talent-Knoten aller Bäume (für die Meisterkarten im Level-up-Pool). Ohne
 ## Spiel leer.
 func get_chosen_mastery_node_ids() -> Array[StringName]:

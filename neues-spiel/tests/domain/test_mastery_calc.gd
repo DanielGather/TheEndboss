@@ -87,6 +87,13 @@ func test_a_rank_with_one_option_works_as_soon_as_it_is_unlocked() -> void:
 	assert_eq(MasteryCalc.get_chosen_node(_progress(1000), _tree(), 1).id, &"c")
 
 
+func test_the_chosen_nodes_are_listed_from_rank_one_upwards() -> void:
+	var nodes := MasteryCalc.chosen_nodes(_progress(1000, [1] as Array[int]), _tree())
+
+	assert_eq(nodes.map(func(node: MasteryNodeDef) -> StringName: return node.id), [&"b", &"c"])
+	assert_eq(MasteryCalc.chosen_nodes(_progress(500), _tree()), [] as Array[MasteryNodeDef])
+
+
 func test_a_choice_on_a_locked_rank_or_out_of_range_has_no_effect() -> void:
 	var locked := _progress(100, [0] as Array[int])
 	var out_of_range := _progress(500, [7] as Array[int])
