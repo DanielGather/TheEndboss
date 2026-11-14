@@ -68,6 +68,7 @@
 - Geändert: Der Seelenhirte passt sich nicht mehr an deine Ausrüstung an: Seine Ziele haben immer ihr Grundleben, seine Mechaniken machen immer ihren Grundschaden. Schwerer wird er über seine Stufen. Die Heilbremse (Seelenkälte, Seelenbrand) bleibt
 - Geändert: Items mit Bild (Kupfer- und Eisenerz, Kupfer- und Eisenbarren, Glutkohle, Knochen, Geisteressenz) zeigen im Lager, in Taschen und Stationen ihr Bild statt eines farbigen Blocks mit Namen; die Menge steht weiter unten rechts, der Name im Infokasten. Items ohne Bild bleiben farbige Blöcke mit Namen
 - Geändert: Die Texte zur Beute sagen jetzt genau, was steigt: Wählbare Modifikatoren (Schwarm, Zerbrechlich, Gebündelte Magie) erhöhen die Item-Menge je Drop, nicht die Drop-Chance („Item-Menge +25 %“). Höhere Dungeon-Stufen erhöhen die Drop-Chance („Drop-Chance +10 Prozentpunkte“)
+- Neu: Schmiede und Juwelier-Station haben wieder ein „i“ neben ihren Knöpfen. Beim Darüberfahren zeigt es die Qualitätsstufen mit ihren Zuschlägen, die Meisterwerk-Garantie und alle Kunstwerk-Effekte mit ihren Zahlen; in der Juwelier-Station mit gewähltem Schmuck-Rezept auch dessen Chancen. Ein Klick öffnet die Übersicht als Fenster
 - Neu: Die Geisteressenz (ein kleines Glas), die Glutkohle (ein Kohlestück) und der Knochen haben eigene Bilder statt des farbigen Platzhalters
 - Geändert: Knochenstaub heißt jetzt Knochen. Vorhandene Knochen im Spielstand bleiben erhalten
 - Geändert: Schadens- und Heilzahlen zeigen immer zwei Nachkommastellen mit Komma („2,53“, „1,00“)

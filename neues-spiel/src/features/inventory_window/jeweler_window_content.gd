@@ -39,6 +39,7 @@ func _ready() -> void:
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_craft_button.pressed.connect(_on_craft_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
+	_add_quality_info_button(_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING)
 	_connect_refresh()
 	_refresh()
 
@@ -135,6 +136,15 @@ func _update_quality_line() -> void:
 			recipe.required_level,
 			GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
 		)
+
+
+## Die Box zeigt die Chancen des gewählten Rezepts, wenn es einen Qualitätswurf hat.
+func _get_quality_info_recipe_level() -> int:
+	var game_content := GameState.game_content
+	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	if recipe == null or not QualityRoll.is_quality_recipe(recipe, game_content):
+		return QualityInfoBox.NO_RECIPE
+	return recipe.required_level
 
 
 func _update_craft_button() -> void:

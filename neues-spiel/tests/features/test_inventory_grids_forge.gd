@@ -266,3 +266,19 @@ func test_the_empty_button_moves_the_piece_into_the_storage() -> void:
 	assert_eq(GameState.save_data.holdings.get_container_entries(OUTPUT).size(), 0)
 	assert_eq(GameState.save_data.holdings.find_container_id("crafted-0"), ContainerIds.STORAGE)
 	assert_true(_button(content, "EmptyButton").disabled)
+
+
+func test_the_info_button_shows_the_tiers_without_chances() -> void:
+	# PRD Crafting-Qualität 7.1, Wunsch von Daniel (14.11.2026): Die Schmiede rechnet ihre Chancen
+	# über die Zusätze (live im Fenster); das "i" zeigt Zuschläge und Kunstwerk-Effekte.
+	start_with_forge()
+	var content := _open_forge(_build_grids())
+	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
+
+	var box := button.tooltip_factory.call() as QualityInfoBox
+	add_child_autofree(box)
+	assert_eq(box.get_tier_rows().size(), 5)
+	assert_eq(box.get_tier_rows()[4][0], "Kunstwerk")
+	assert_eq(box.get_tier_rows()[0].size(), 2)
+	button.pressed.emit()
+	assert_true(content.get_quality_info_popup().visible)

@@ -216,3 +216,23 @@ func test_the_empty_button_moves_the_piece_into_the_storage() -> void:
 	assert_eq(GameState.save_data.holdings.get_container_entries(OUTPUT).size(), 0)
 	assert_eq(GameState.save_data.holdings.find_container_id("crafted-0"), ContainerIds.STORAGE)
 	assert_true(_button(content, "EmptyButton").disabled)
+
+
+func test_the_info_button_shows_tiers_artwork_effects_and_the_chances_of_the_recipe() -> void:
+	# PRD Crafting-Qualität 7.1, Wunsch von Daniel (14.11.2026): Das "i" der Station zeigt die
+	# Qualitätsstufen und die Kunstwerk-Effekte; mit gewähltem Schmuck-Rezept auch seine Chancen.
+	start_with_jeweler()
+	var content := _open_jeweler(_build_grids())
+	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
+
+	assert_eq(button.text, "i")
+	var without_recipe := button.tooltip_factory.call() as QualityInfoBox
+	add_child_autofree(without_recipe)
+	assert_eq(without_recipe.get_tier_rows().size(), 5)
+	assert_eq(without_recipe.get_tier_rows()[0].size(), 2, "ohne Rezept nur die Zuschläge")
+	_choose_recipe(content, RING)
+	var with_recipe := button.tooltip_factory.call() as QualityInfoBox
+	add_child_autofree(with_recipe)
+	assert_eq(with_recipe.get_tier_rows()[0].size(), 3, "mit Chance")
+	button.pressed.emit()
+	assert_true(content.get_quality_info_popup().visible)

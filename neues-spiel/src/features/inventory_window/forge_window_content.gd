@@ -37,6 +37,8 @@ func _ready() -> void:
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_forge_button.pressed.connect(_on_forge_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
+	# Ohne Chancen: die Schmiede rechnet sie über die Zusätze, sie stehen live im Fenster.
+	_add_quality_info_button(_empty_button.get_parent(), Skills.SkillType.SMITHING)
 	_build_additive_buttons()
 	_connect_refresh()
 	_refresh()

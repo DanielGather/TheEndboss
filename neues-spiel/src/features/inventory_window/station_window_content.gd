@@ -15,6 +15,10 @@ signal toast_requested(message: String)
 signal station_gone(station_instance_id: String)
 
 const RecipePickerScene = preload("res://src/ui/recipe_picker.tscn")
+const QualityInfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
+
+## Mindestgröße des "i" in Pixeln (Bedienbarkeit: mindestens 44, wie im Dungeon).
+const QUALITY_INFO_BUTTON_MIN_SIZE_PX: float = 44.0
 
 ## Das Fach: der Inhalt eines Taschen-Fensters (`BagWindowContent`), hier mit eigener Überschrift.
 @export var compartment_scene: PackedScene
@@ -24,6 +28,7 @@ var station_instance_id: String = ""
 
 var _compartment_contents: Array[BagWindowContent] = []
 var _recipe_picker: RecipePicker = null
+var _quality_info_popup: PopupPanel = null
 
 
 ## Legt fest, welche Station gezeigt wird, und baut ihre Fächer. Vor dem Einhängen in den Baum
@@ -66,6 +71,64 @@ func _open_recipe_picker(choices: Array[RecipeChoice], on_chosen: Callable) -> v
 		add_child(_recipe_picker)
 		_recipe_picker.recipe_chosen.connect(on_chosen)
 	_recipe_picker.open_with(choices)
+
+
+## Das "i" der Qualität (PRD Crafting-Qualität 7.1): beim Darüberfahren die Übersicht der
+## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`), per Klick als Fenster. `skill` ist der
+## Beruf der Station (Level und Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe.
+func _add_quality_info_button(parent: Control, skill: Skills.SkillType) -> InfoButton:
+	var quality_config := GameState.game_content.quality_config
+	var button := InfoButton.new()
+	button.name = "QualityInfoButton"
+	button.text = quality_config.info_button_text
+	button.tooltip_text = quality_config.info_title
+	button.custom_minimum_size = Vector2.ONE * QUALITY_INFO_BUTTON_MIN_SIZE_PX
+	button.tooltip_factory = _build_quality_info_box.bind(skill)
+	button.pressed.connect(_on_quality_info_pressed.bind(skill))
+	parent.add_child(button)
+	return button
+
+
+## Das Fenster der Qualitäts-Übersicht, oder null, solange es noch nie geöffnet wurde.
+func get_quality_info_popup() -> PopupPanel:
+	return _quality_info_popup
+
+
+## Das Level des gewählten Rezepts, wenn die Box seine Chancen zeigen soll; sonst
+## `QualityInfoBox.NO_RECIPE` (nur die Zuschläge). Die Unterklasse überschreibt es.
+func _get_quality_info_recipe_level() -> int:
+	return QualityInfoBox.NO_RECIPE
+
+
+func _build_quality_info_box(skill: Skills.SkillType) -> Control:
+	var box := QualityInfoBoxScene.instantiate() as QualityInfoBox
+	box.ready.connect(
+		box.show_info.bind(
+			GameState.game_content,
+			GameState.save_data.skills.get_progress(skill).level,
+			_get_quality_info_recipe_level(),
+			GameState.get_quality_pity(skill)
+		)
+	)
+	return box
+
+
+func _on_quality_info_pressed(skill: Skills.SkillType) -> void:
+	if _quality_info_popup == null:
+		_quality_info_popup = PopupPanel.new()
+		# Deckender Hintergrund wie im Regeln-Fenster, sonst ist die Schrift schlecht lesbar.
+		_quality_info_popup.theme_type_variation = &"RulesWindowPanel"
+		add_child(_quality_info_popup)
+	for old_scroll in _quality_info_popup.get_children():
+		_quality_info_popup.remove_child(old_scroll)
+		old_scroll.queue_free()
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_build_quality_info_box(skill))
+	_quality_info_popup.add_child(scroll)
+	_quality_info_popup.popup_centered_ratio(
+		GameState.game_content.quality_config.info_popup_screen_ratio
+	)
 
 
 ## Liest den Stand neu und zeigt ihn. Die Unterklasse überschreibt es.
