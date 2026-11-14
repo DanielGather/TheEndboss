@@ -741,6 +741,10 @@ Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Da
 - [x] **Etappe 4: Glutorbit** — *neu*
 - [x] **Etappe 5: Rachefeuer** — *neu*
 - [x] **Etappe 6: Abschluss Runde 1** — Regeln, CHANGELOG, NOTES, Test durch Daniel — *neu*
+- [x] **Etappe 7: Glutsprung** — *neu*
+- [x] **Etappe 8: Aschenwirbel** — *neu*
+- [x] **Etappe 9: Glutherz** — *neu*
+- [ ] **Etappe 10: Abschluss Runde 2** — Regeln (aus dem Pool), CHANGELOG, NOTES erledigt; offen: Test durch Daniel, Haken im Boss-Kampf — *neu*
 
 ---
 
