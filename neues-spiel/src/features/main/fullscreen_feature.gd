@@ -15,6 +15,9 @@ signal restart_requested
 ## Die Szene möchte geschlossen werden und dieses Feature der Navigation zeigen (der Knopf "Zu den
 ## Talenten" nach einem neuen Rang).
 signal feature_requested(feature: FeatureFlags.Feature)
+## Die Szene möchte geschlossen werden und das Profil auf dem Reiter „Meilensteine“ zeigen („Zu den
+## Meilensteinen“ am Ende eines Laufs oder Kampfs).
+signal milestones_requested
 
 ## Das Ambiente, das spielt, solange die Szene offen ist (`NONE` = unverändert lassen). Die
 ## Hauptszene setzt es beim Öffnen und stellt beim Schließen das Ambiente des Panels wieder her.

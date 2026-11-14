@@ -200,6 +200,7 @@ func _ready() -> void:
 	_result_screen.talents_requested.connect(
 		feature_requested.emit.bind(FeatureFlags.Feature.TALENTS)
 	)
+	_result_screen.milestones_requested.connect(milestones_requested.emit)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
@@ -556,70 +557,25 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 		_enter_result()
 
 
-## Das Ergebnis ist erreicht (genau einmal): Es wird gebucht und der Bildschirm gezeigt. Gebucht
-## wird erst jetzt, nie während des Kampfes: Ein Absturz mitten im Kampf lässt den Spielstand, wie
-## er vor dem Kampf war. Nach einem Sieg zieht die Arena das Angebot der Beute und gibt es dem
-## Bildschirm.
+## Das Ergebnis ist erreicht (genau einmal): Es wird gebucht (`BossRunBooking`) und der Bildschirm
+## gezeigt. Gebucht wird erst jetzt, nie während des Kampfes: Ein Absturz mitten im Kampf lässt den
+## Spielstand, wie er vor dem Kampf war. Nach einem Sieg zieht die Arena das Angebot der Beute und
+## gibt es dem Bildschirm.
 func _enter_result() -> void:
 	var is_victory := _encounter.get_ending() == BossEncounter.Ending.VICTORY
-	var fireball_kills_before := (
-		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
+	var reports := BossRunBooking.book(
+		encounter_config.boss_id,
+		is_victory,
+		_damage_dealt,
+		_encounter.get_fight_time_ms(),
+		_boss.get_kill_count() if _boss != null else 0
 	)
-	_book_result(is_victory)
-	_result_screen.show_mastery(
-		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before)
-	)
+	_result_screen.show_mastery(reports.mastery)
+	_result_screen.show_milestones(reports.milestones)
 	if is_victory:
 		_result_screen.show_victory(encounter_config.boss_id, _roll_loot_offer())
 	else:
 		_result_screen.show_defeat()
-
-
-## Schaden und Ergebnis des Kampfes gehen an den `GameState` (`BossMinigamePanel.handleEncounterEnd`
-## in TheIdle: `recordCombatTotals` und `reportBossEncounterResult`); der `SaveService` speichert
-## nach jeder Aktion. Der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss,
-## kein Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt,
-## nie mit Spielstandinhalten.
-func _book_result(is_victory: bool) -> void:
-	var totals_outcome := GameState.record_combat_totals(
-		CombatRunTotals.create(
-			_damage_dealt,
-			0,
-			_encounter.get_fight_time_ms(),
-			0,
-			_count_fireball_kills(),
-			_boss.get_kill_count() if _boss != null else 0
-		)
-	)
-	_log_booking_failure(totals_outcome, "Schaden")
-	var result_outcome := GameState.record_boss_result(
-		encounter_config.boss_id,
-		is_victory,
-		_encounter.get_fight_time_ms(),
-		int(Time.get_unix_time_from_system()),
-		BuildInfoAdapter.get_version()
-	)
-	_log_booking_failure(result_outcome, "Ergebnis")
-
-
-## Die besiegten Ziele des Kampfes als Feuerball-Kills (nur der Feuerball richtet hier Schaden an);
-## leer ohne Boss (Übungsziel) oder ohne Kill.
-func _count_fireball_kills() -> Dictionary[StringName, int]:
-	var kills: Dictionary[StringName, int] = {}
-	if _boss != null and _boss.get_kill_count() > 0:
-		kills[AbilityHit.SOURCE_FIREBALL] = _boss.get_kill_count()
-	return kills
-
-
-func _log_booking_failure(booking_outcome: Outcome, booked_part: String) -> void:
-	if booking_outcome.is_ok:
-		return
-	push_error(
-		(
-			"%s: %s des Boss-Kampfes nicht gebucht (Boss %s). %s"
-			% [booking_outcome.code, booked_part, encounter_config.boss_id, booking_outcome.message]
-		)
-	)
 
 
 ## Das Angebot der Beute nach dem Sieg (`rollBossLootOffer`); `null`, wenn der Boss keine Beute hat.

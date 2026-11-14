@@ -781,6 +781,19 @@ func get_available_milestone_points() -> int:
 	)
 
 
+## Was der eben gebuchte Lauf zu den Meilensteinen beigetragen hat (`kills_before`: Gesamt-Kills
+## vor dem Buchen); `null` ohne Spiel.
+func build_milestone_report(kills_before: int) -> MilestoneRunReport:
+	if not has_game():
+		return null
+	return MilestoneRunReport.create(
+		game_content.meta_progression.milestones,
+		kills_before,
+		save_data.meta_progression.total_kill_count,
+		get_available_milestone_points()
+	)
+
+
 ## Legt einen Meilenstein-Punkt in den Bonus dieses Werts (PRD 6.1). Speichert.
 func invest_milestone_point(stat: Stats.StatKey) -> Outcome:
 	var guard := _require_game()

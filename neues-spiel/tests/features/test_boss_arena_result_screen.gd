@@ -140,3 +140,24 @@ func test_a_victory_shows_the_boss_as_a_fireball_kill_and_a_wish_for_the_talents
 	assert_signal_emitted_with_parameters(
 		arena, "feature_requested", [FeatureFlags.Feature.TALENTS]
 	)
+
+
+func test_a_victory_that_reaches_a_milestone_shows_it_and_a_wish_for_the_milestones_goes_up(
+) -> void:
+	start_game_with(
+		SaveData.create_new(game_content).with_meta_progression(MetaProgressionState.create(9))
+	)
+	var arena := arena_with_a_weak_boss()
+	watch_signals(arena)
+
+	fight_until_the_result(arena)
+
+	assert_eq(GameState.get_meta_progression().total_kill_count, 10, "der Boss zählt als Kill")
+	var row := result_screen_of(arena).get_node("%MilestoneRow") as MilestoneResultRow
+	assert_true(row.visible)
+	assert_eq(
+		(row.get_node("%MilestoneMessageLabel") as Label).text,
+		"Meilenstein erreicht: 10 Kills – freie Punkte: 1"
+	)
+	row.milestones_requested.emit()
+	assert_signal_emitted(arena, "milestones_requested")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/profile/milestone_result_row.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/meta/milestones_ui_config.tres" id="2_ui"]
+
+[node name="MilestoneResultRow" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_ui")
+
+[node name="MilestoneMessageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="MilestonesButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SecondaryButton"

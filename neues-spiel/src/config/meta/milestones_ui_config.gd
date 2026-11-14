@@ -42,6 +42,15 @@ extends Resource
 ## Breite der Spalte mit dem Namen in Pixeln.
 @export var name_min_width_px: float = 250.0
 
+@export_group("Ergebnis-Bildschirm")
+## Ein Meilenstein in diesem Lauf; Platzhalter `{kills}` (Schwelle) und `{points}` (frei).
+@export
+var result_single_format: String = "Meilenstein erreicht: {kills} Kills – freie Punkte: {points}"
+## Mehrere Meilensteine; Platzhalter `{count}` und `{points}` (frei).
+@export var result_multi_format: String = "{count} Meilensteine erreicht – freie Punkte: {points}"
+## Der Knopf zum Profil-Reiter.
+@export var to_milestones_button_text: String = "Zu den Meilensteinen"
+
 @export_group("Nächste Meilensteine")
 ## Überschrift der Liste.
 @export var upcoming_heading: String = "Nächste Meilensteine"
@@ -70,6 +79,9 @@ func validate() -> Array[String]:
 		"minus_tooltip_format": PackedStringArray(["name"]),
 		"upcoming_heading": PackedStringArray(),
 		"upcoming_format": PackedStringArray(["kills", "points"]),
+		"result_single_format": PackedStringArray(["kills", "points"]),
+		"result_multi_format": PackedStringArray(["count", "points"]),
+		"to_milestones_button_text": PackedStringArray(),
 	}
 	for property_name in required:
 		problems.append_array(
