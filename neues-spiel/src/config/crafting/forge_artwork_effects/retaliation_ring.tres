@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "retaliation_ring"
 display_name = "Rachefeuer"
-description = "Nimmst du Schaden, breitet sich ein Feuerring um dich aus (Radius {max_radius}) und trifft jeden Gegner einmal mit {damage_percent} % deines Feuerball-Schadens. Höchstens alle {cooldown_s} s."
+description = "Fällt dein Leben unter {thresholds}, breitet sich ein Feuerring um dich aus (Radius {max_radius}) und trifft jeden Gegner einmal mit {damage_percent} % deines Feuerball-Schadens. Jede Schwelle löst einmal je Lauf aus."
 icon_ref = "artwork-retaliation-ring"
