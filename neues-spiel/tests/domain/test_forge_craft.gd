@@ -2,7 +2,7 @@ extends GutTest
 
 # Neu (PRD Inventar 5.3): `ForgeCraft.forge`, das Schmieden in der Schmiede-Station. Erwartete Werte
 # von Hand aus den Rezepten (Kupferhut, +30 XP; Kupferstiefel: 2 Kupferbarren; alle
-# Level 1) und aus der `ForgeConfig` des PRD (ohne Zusatz 75/20/5/0/0 %, Knochenstaub
+# Level 1) und aus der `ForgeConfig` des PRD (ohne Zusatz 75/20/5/0/0 %, Knochen
 # 30/35/25/10/0 %, Geisteressenz 19/35/30/15/1 %). Die Qualität prüfen Tests mit festen Chancen
 # (`ForgeFixture.content_with_fixed_chances`), damit kein Zufall im Test steckt.
 

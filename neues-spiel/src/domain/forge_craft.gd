@@ -1,7 +1,7 @@
 class_name ForgeCraft
 extends RefCounted
 ## Die Schmiede als Station (PRD Inventar 5.3). Sie hat drei Fächer: Barren (Eingabe), Zusatz
-## (Knochenstaub, Geisteressenz) und Fertig (Ausgabe). Reine Schritte im Muster `plan_*` (Regel 5),
+## (Knochen, Geisteressenz) und Fertig (Ausgabe). Reine Schritte im Muster `plan_*` (Regel 5),
 ## kein I/O, keine Zeit, der Zufall kommt als Parameter; Zustand und Speichern gehören `GameState`:
 ##   1. `plan_fill_ingots`  - alle Barren aus Lager und Taschen in die Eingabe legen
 ##   2. `forge`             - ein Rezept schmieden: Barren (und ein Zusatz) aus den Fächern, das

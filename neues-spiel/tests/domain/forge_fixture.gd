@@ -14,7 +14,7 @@ static func content() -> GameContent:
 	return SmelterFixture.content()
 
 
-## Ein Inhalt, in dem die Chancen fest sind: ohne Zusatz immer Gut, mit Knochenstaub immer Kunstwerk
+## Ein Inhalt, in dem die Chancen fest sind: ohne Zusatz immer Gut, mit Knochen immer Kunstwerk
 ## und mit Geisteressenz immer Normal (kein Wurf lässt etwas anderes zu).
 static func content_with_fixed_chances() -> GameContent:
 	var fixed_content := content().duplicate() as GameContent

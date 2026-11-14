@@ -7,7 +7,7 @@ extends Resource
 enum Role {
 	## Hier legt der Spieler Material zum Verarbeiten hinein (Erz, Barren).
 	INPUT,
-	## Optionaler Zusatz, der das Ergebnis verbessert (Glutkohle, Knochenstaub).
+	## Optionaler Zusatz, der das Ergebnis verbessert (Glutkohle, Knochen).
 	ADDITIVE,
 	## Hier landet das Ergebnis; der Spieler nimmt es heraus.
 	OUTPUT,

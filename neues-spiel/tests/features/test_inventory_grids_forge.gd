@@ -197,7 +197,7 @@ func test_an_additive_changes_the_chance_line() -> void:
 	var additive_row := content.get_node("%AdditiveRow") as HBoxContainer
 	var bone_button: Button = null
 	for additive_child in additive_row.get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochenstaub"):
+		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
 			bone_button = additive_child
 	bone_button.pressed.emit()
 
@@ -212,7 +212,7 @@ func test_an_additive_that_is_not_there_cannot_be_chosen() -> void:
 
 	var additive_row := content.get_node("%AdditiveRow") as HBoxContainer
 	for additive_child in additive_row.get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochenstaub"):
+		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
 			assert_true((additive_child as Button).disabled)
 
 

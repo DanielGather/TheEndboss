@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dc5h5w0yid41v" path="res://assets/items/iron_ingot.png" id="5_th72d"]
 [ext_resource type="Texture2D" uid="uid://bsl8u6rmvwx26" path="res://assets/items/spirit_essence.png" id="6_spirit"]
 [ext_resource type="Texture2D" uid="uid://t6s705sji6pe" path="res://assets/items/glow_coal.png" id="7_coal"]
+[ext_resource type="Texture2D" uid="uid://v33xbcaumq7x" path="res://assets/items/bone.png" id="8_bone"]
 [ext_resource type="Script" uid="uid://dng8c6nxy50i6" path="res://src/config/item_icon_config.gd" id="6_74t57"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
@@ -128,6 +129,7 @@ placeholder_color = Color(0.2784314, 0.3294118, 0.4, 1)
 script = ExtResource("1_k3vpl")
 icon_ref = "material-bone-dust"
 placeholder_color = Color(0.7254902, 0.6862745, 0.6, 1)
+texture = ExtResource("8_bone")
 
 [sub_resource type="Resource" id="Resource_spirit"]
 script = ExtResource("1_k3vpl")

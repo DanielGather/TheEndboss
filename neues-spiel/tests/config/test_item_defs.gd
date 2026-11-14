@@ -24,7 +24,7 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"ingot_iron": ["Eisenbarren", "ingot-iron"],
 	"ingot_mithril": ["Mithril-Barren", "ingot-mithril"],
 	"glow_coal": ["Glutkohle", "material-glow-coal"],
-	"bone_dust": ["Knochenstaub", "material-bone-dust"],
+	"bone_dust": ["Knochen", "material-bone-dust"],
 	"spirit_essence": ["Geisteressenz", "material-spirit-essence"],
 }
 

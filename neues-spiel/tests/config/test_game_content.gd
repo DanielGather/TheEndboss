@@ -93,7 +93,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 		52,
 		(
 			"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, 3 Taschen, "
-			+ "Schmelzofen, Schmiede, Juwelier und die Materialien Glutkohle, Knochenstaub, Geisteressenz"
+			+ "Schmelzofen, Schmiede, Juwelier und die Materialien Glutkohle, Knochen, Geisteressenz"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)

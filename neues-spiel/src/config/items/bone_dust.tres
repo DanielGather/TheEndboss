@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_stack")
 id = "bone_dust"
-display_name = "Knochenstaub"
+display_name = "Knochen"
 icon_ref = "material-bone-dust"
 stack_max = 20
-short_name = "Staub"
+short_name = "Knochen"
 color = Color(0.7254902, 0.6862745, 0.6, 1)
 description = "Zusatz für die Schmiede (ein Stück je Schmieden). Die solide Wahl: Gut und Erlesen werden deutlich wahrscheinlicher, Meisterwerk und Kunstwerk etwas."

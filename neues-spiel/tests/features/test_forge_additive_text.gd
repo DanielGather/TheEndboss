@@ -3,7 +3,7 @@ extends BagUiTestCase
 # Neu: Die Wirkung der Schmiede-Zusätze steht im Text (Infokasten des Items, Tooltip der Zusatz-
 # Knöpfe, Zeile im Schmiede-Fenster). Erwartete Werte von Hand aus der Tabelle des PRD (5.3):
 #   ohne Zusatz   75 / 20 /  5 /  0   /  0   %
-#   Knochenstaub  30 / 35 / 25 / 10 /  0 %
+#   Knochen       30 / 35 / 25 / 10 /  0 %
 #   Geisteressenz 19 / 35 / 30 / 15 /  1 %
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
@@ -103,12 +103,12 @@ func test_the_forge_window_explains_the_chosen_additive_and_the_buttons_have_too
 
 	var tooltips: Array[String] = []
 	for additive_child in (content.get_node("%AdditiveRow") as HBoxContainer).get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochenstaub"):
+		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
 			(additive_child as Button).pressed.emit()
 		if additive_child is Button and not (additive_child as Button).tooltip_text.is_empty():
 			tooltips.append((additive_child as Button).tooltip_text)
 
-	assert_string_contains(effect_label.text, "Wirkung von Knochenstaub:")
+	assert_string_contains(effect_label.text, "Wirkung von Knochen:")
 	assert_string_contains(effect_label.text, "Gut: 20 % → 35 % (+15 %)")
 	assert_eq(tooltips.size(), 2)
 	assert_ne(tooltips[0], tooltips[1])
