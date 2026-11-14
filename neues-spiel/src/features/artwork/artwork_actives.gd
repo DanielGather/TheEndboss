@@ -2,10 +2,11 @@ class_name ArtworkActives
 extends Node2D
 ## Die Kunstwerke der Schmiede mit eigener Wirkung im Kampf (PRD Schmiede-Kunstwerke 3): Glutorbit
 ## und Rachefeuer treffen Gegner, Hitzestau lässt die Figur glühen (den Schaden rechnet
-## `ArtworkOffense`); Runde 2: Glutsprung (Kette nach Kills des Feuerballs), Aschenwirbel (Treffer
-## des Feuerballs ziehen Gegner zusammen; Züge sind Treffer ohne Schaden mit `push`) und Glutherz
-## (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`). Ein Baustein für Dungeon und
-## Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild `advance` und
+## `ArtworkOffense`); Runde 2: Glutsprung (fliegende Kugel nach Kills des Feuerballs), Aschenwirbel
+## (Treffer des Feuerballs ziehen Gegner zusammen; Züge sind Treffer ohne Schaden mit `push`) und
+## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`). Ein Baustein für
+## Dungeon und Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild
+## `advance` und
 ## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
 ## genommen hat, und (bisher nur der Dungeon) mit `on_hits` und `on_deaths` Treffer und Kills.
 ## Gezeichnet wird in Welt-Koordinaten (der Knoten sitzt im Ursprung der Welt), additiv, damit es
@@ -34,8 +35,8 @@ var _ring: RetaliationRing = null
 var _ring_burst: CPUParticles2D = null
 var _leap_def: EmberLeapEffectDef = null
 var _leap: EmberLeap = null
-## Die sichtbaren Glutbögen: je Bogen [von, nach, Alter in ms].
-var _bolts: Array[Array] = []
+## Die Spur je Glutkugel (so viele, wie Kugeln zugleich fliegen dürfen).
+var _leap_trails: Array[CPUParticles2D] = []
 var _vortex_def: AshVortexEffectDef = null
 var _vortex: AshVortex = null
 var _vortex_particles: CPUParticles2D = null
@@ -62,8 +63,7 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 		elif effect is RetaliationRingEffectDef:
 			actives._setup_ring(effect)
 		elif effect is EmberLeapEffectDef:
-			actives._leap_def = effect
-			actives._leap = EmberLeap.create(effect)
+			actives._setup_leap(effect)
 		elif effect is AshVortexEffectDef:
 			actives._setup_vortex(effect)
 		elif effect is EmberHeartEffectDef:
@@ -240,27 +240,33 @@ func _setup_ring(def: RetaliationRingEffectDef) -> void:
 	add_child(_ring_burst)
 
 
-## Glutsprung: fällige Sprünge werden Treffer und sichtbare Bögen; alte Bögen verblassen.
+## Glutsprung: Die Kugeln fliegen; wen sie erreichen, der wird getroffen.
 func _advance_leap(
 	delta_ms: float, targets: Array[TargetCandidate], hit_damage: float
 ) -> Array[AbilityHit]:
-	var hits: Array[AbilityHit] = []
 	if _leap == null:
-		return hits
-	var fresh: Array[Array] = []
-	for bolt in _bolts:
-		bolt[2] += delta_ms
-		if bolt[2] < _leap_def.bolt_fade_ms:
-			fresh.append(bolt)
-	_bolts = fresh
-	var hop_ids: Array[String] = []
-	for hop in _leap.advance(delta_ms, targets):
-		hop_ids.append(hop.target_id)
-		_bolts.append([hop.from, hop.to, 0.0])
-	hits.append_array(
-		_build_hits(hop_ids, hit_damage, _leap_def.damage_percent, _leap_def.lifesteal_coefficient)
+		return [] as Array[AbilityHit]
+	return _build_hits(
+		_leap.advance(delta_ms, targets),
+		hit_damage,
+		_leap_def.damage_percent,
+		_leap_def.lifesteal_coefficient
 	)
-	return hits
+
+
+## Glutsprung: je mögliche Kugel eine Funkenspur, die nur sprüht, solange die Kugel fliegt.
+func _setup_leap(def: EmberLeapEffectDef) -> void:
+	_leap_def = def
+	_leap = EmberLeap.create(def)
+	for _ember in def.max_chains:
+		var trail := _build_particles(def.trail_particle_count, 0.3, def.ember_color)
+		trail.spread = 180.0
+		trail.initial_velocity_max = 15.0
+		trail.scale_amount_min = def.ember_radius * 0.4
+		trail.scale_amount_max = def.ember_radius * 0.7
+		trail.emitting = false
+		add_child(trail)
+		_leap_trails.append(trail)
 
 
 ## Aschenwirbel: Asche auf einem Ring, die nach innen gesaugt wird und dabei kreist.
@@ -316,6 +322,13 @@ func _update_particles() -> void:
 		var stones := _orbit.get_stone_positions(_player_position)
 		for stone_index in _orbit_trails.size():
 			_orbit_trails[stone_index].position = stones[stone_index]
+	if _leap != null:
+		var embers := _leap.get_ember_positions()
+		for trail_index in _leap_trails.size():
+			var is_flying := trail_index < embers.size()
+			_leap_trails[trail_index].emitting = is_flying
+			if is_flying:
+				_leap_trails[trail_index].position = embers[trail_index]
 
 
 func _build_hits(
@@ -345,25 +358,17 @@ func _draw() -> void:
 			draw_circle(stone, _orbit_def.stone_radius * 0.55, Color(1.0, 0.95, 0.8, 1.0))
 	if _ring != null and _ring.is_active():
 		_draw_ring()
-	_draw_leap_bolts()
+	if _leap != null:
+		for ember in _leap.get_ember_positions():
+			var glow_radius := _leap_def.ember_radius * _leap_def.glow_scale
+			_draw_glow(ember, glow_radius, _leap_def.ember_color, 1.0)
+			draw_circle(ember, _leap_def.ember_radius, Color(1.0, 0.95, 0.8, 1.0))
 	if _vortex != null and _vortex.is_active():
 		_draw_vortex()
 	if _heart != null:
 		for spark in _heart.get_sparks():
 			_draw_glow(spark, _heart_def.spark_radius * 2.5, _heart_def.spark_color, 1.0)
 			draw_circle(spark, _heart_def.spark_radius * 0.6, Color(1.0, 0.9, 0.85, 1.0))
-
-
-## Die Glutbögen des Glutsprungs: ein heller Kern mit breitem, weichem Saum, der verblasst.
-func _draw_leap_bolts() -> void:
-	if _leap == null:
-		return
-	for bolt in _bolts:
-		var fade: float = 1.0 - bolt[2] / _leap_def.bolt_fade_ms
-		for layer in 3:
-			var layer_color := _leap_def.bolt_color
-			layer_color.a *= fade * (0.35 + layer * 0.3)
-			draw_line(bolt[0], bolt[1], layer_color, _leap_def.bolt_width_px * (3 - layer))
 
 
 ## Der Aschenwirbel: Bögen, die sich drehen und zur Mitte schrumpfen.

@@ -78,9 +78,9 @@ func test_a_fireball_kill_starts_an_ember_leap_with_a_share_of_the_damage() -> v
 	fireball_kill.source_ability_id = AbilityHit.SOURCE_FIREBALL
 
 	actives.on_deaths([EnemyDeath.create(Vector2.ZERO, null)] as Array[EnemyDeath])
-	assert_eq(actives.advance(70.0, Vector2.ZERO, targets, 10.0).size(), 0, "kein Feuerball-Kill")
+	assert_eq(actives.advance(500.0, Vector2.ZERO, targets, 10.0).size(), 0, "kein Feuerball-Kill")
 	actives.on_deaths([fireball_kill] as Array[EnemyDeath])
-	var hits := actives.advance(70.0, Vector2.ZERO, targets, 10.0)
+	var hits := actives.advance(500.0, Vector2.ZERO, targets, 10.0)
 
 	assert_eq(hits.size(), 1)
 	assert_almost_eq(hits[0].amount, 8.0, 0.0001, "80 % von 10")

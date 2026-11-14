@@ -1,7 +1,8 @@
 extends GutTest
 
 # Neu (PRD Schmiede-Kunstwerke 3, Runde 2, 15.11.2026): Glutsprung, Aschenwirbel und Glutherz im
-# Lauf. Echte Werte: Glutsprung 3 Sprünge in Reichweite 250 alle 70 ms, höchstens 8 Ketten;
+# Lauf. Echte Werte: Glutsprung 3 Treffer, Kugel mit 700 je Sekunde zum weitesten Gegner in 600,
+# höchstens 8 Ketten;
 # Aschenwirbel Radius 140, 0,4 s, 420 je Sekunde, 2 s Wartezeit; Glutherz 25 % Chance, 3 %
 # Heilung, Funken mit 520 je Sekunde, angekommen ab 20 Abstand.
 
@@ -26,25 +27,24 @@ func _target(target_id: String, position: Vector2, radius: float = 10.0) -> Targ
 # Glutsprung
 
 
-func test_a_chain_hops_to_the_nearest_targets_one_after_another() -> void:
+func test_the_ember_flies_to_the_farthest_target_and_hits_only_it() -> void:
 	var leap := EmberLeap.create(_leap_def)
 	var targets: Array[TargetCandidate] = [
 		_target("a", Vector2(100.0, 0.0)),
 		_target("b", Vector2(300.0, 0.0)),
-		_target("c", Vector2(500.0, 0.0)),
-		_target("d", Vector2(700.0, 0.0)),
+		_target("c", Vector2(550.0, 0.0)),
+		_target("out", Vector2(-700.0, 0.0)),
 	]
 	leap.trigger(Vector2.ZERO)
 
-	assert_eq(leap.advance(50.0, targets).size(), 0, "erst nach 70 ms")
-	var first := leap.advance(20.0, targets)
-	assert_eq(first.size(), 1)
-	assert_eq(first[0].target_id, "a")
-	assert_eq(first[0].from, Vector2.ZERO)
-	assert_eq(leap.advance(70.0, targets)[0].target_id, "b")
-	assert_eq(leap.advance(70.0, targets)[0].target_id, "c")
-	assert_eq(leap.advance(70.0, targets).size(), 0, "nach 3 Sprüngen ist Schluss")
-	assert_eq(leap.get_chain_count(), 0)
+	assert_eq(
+		leap.advance(500.0, targets), [] as Array[String], "350 weit, b auf dem Weg bleibt heil"
+	)
+	assert_eq(leap.get_ember_positions()[0], Vector2(350.0, 0.0))
+	assert_eq(leap.advance(300.0, targets), ["c"] as Array[String], "der weiteste in 600")
+	assert_eq(leap.advance(1000.0, targets), ["a"] as Array[String], "von c aus ist a am weitesten")
+	assert_eq(leap.advance(1000.0, targets), ["b"] as Array[String])
+	assert_eq(leap.get_chain_count(), 0, "nach 3 Treffern ist Schluss")
 
 
 func test_a_chain_ends_without_a_new_target_in_range() -> void:
@@ -52,11 +52,21 @@ func test_a_chain_ends_without_a_new_target_in_range() -> void:
 	var targets: Array[TargetCandidate] = [_target("a", Vector2(100.0, 0.0))]
 	leap.trigger(Vector2.ZERO)
 
-	assert_eq(leap.advance(70.0, targets).size(), 1)
-	assert_eq(leap.advance(70.0, targets).size(), 0, "a ist schon getroffen")
+	assert_eq(leap.advance(1000.0, targets), ["a"] as Array[String])
+	assert_eq(leap.advance(1000.0, targets), [] as Array[String], "a ist schon getroffen")
 	leap.trigger(Vector2.ZERO)
-	assert_eq(leap.advance(70.0, [_target("far", Vector2(300.0, 0.0))]).size(), 0, "zu weit")
-	assert_eq(leap.get_chain_count(), 0)
+	assert_eq(leap.advance(16.0, [_target("far", Vector2(700.0, 0.0))]), [] as Array[String])
+	assert_eq(leap.get_chain_count(), 0, "700 liegt außerhalb von 600")
+
+
+func test_if_the_target_dies_in_flight_the_ember_takes_a_new_one() -> void:
+	var leap := EmberLeap.create(_leap_def)
+	leap.trigger(Vector2.ZERO)
+	leap.advance(100.0, [_target("a", Vector2(100.0, 0.0)), _target("c", Vector2(500.0, 0.0))])
+
+	var hits := leap.advance(100.0, [_target("a", Vector2(100.0, 0.0))])
+
+	assert_eq(hits, ["a"] as Array[String], "c ist tot, von 70 aus fliegt sie zu a")
 
 
 func test_at_most_eight_chains_run_at_once() -> void:
