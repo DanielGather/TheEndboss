@@ -7,8 +7,8 @@ extends ArtworkEffectDef
 @export_group("Steine")
 ## Wie viele Steine kreisen (mindestens 1). Beispiel: 3.
 @export var stone_count: int = 3
-## Abstand der Steine zur Mitte der Figur in Einheiten (größer als 0). Beispiel: 70.
-@export var orbit_radius: float = 70.0
+## Abstand der Steine zur Mitte der Figur in Einheiten (größer als 0). Beispiel: 140.
+@export var orbit_radius: float = 140.0
 ## So viele Sekunden dauert eine Runde (größer als 0). Beispiel: 1,6.
 @export var revolution_s: float = 1.6
 ## Radius eines Steins (Treffer und Bild) in Einheiten (größer als 0). Beispiel: 14.
@@ -27,6 +27,10 @@ extends ArtworkEffectDef
 @export_group("Optik")
 ## Farbe der Steine.
 @export var stone_color: Color = Color(1.0, 0.6, 0.2, 1.0)
+## Das Glühen um jeden Stein als Vielfaches seines Radius (mindestens 1). Beispiel: 2,2.
+@export var glow_scale: float = 2.2
+## Funken der Glutspur je Stein gleichzeitig (mindestens 1). Beispiel: 16.
+@export var trail_particle_count: int = 16
 
 
 func get_placeholder_values() -> Dictionary[String, String]:
@@ -51,6 +55,12 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_non_negative_problems("hit_cooldown_ms", hit_cooldown_ms)
 	)
+	if glow_scale < 1.0:
+		problems.append("glow_scale muss mindestens 1 sein (ist %s)." % glow_scale)
+	if trail_particle_count < 1:
+		problems.append(
+			"trail_particle_count muss mindestens 1 sein (ist %d)." % trail_particle_count
+		)
 	problems.append_array(
 		ConfigChecks.find_range_problems("lifesteal_coefficient", lifesteal_coefficient, 0.0, 1.0)
 	)

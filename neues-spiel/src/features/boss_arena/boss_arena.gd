@@ -207,6 +207,7 @@ func _ready() -> void:
 	_actives = ArtworkActives.create(artwork_effects, _offense)
 	_damage_numbers.get_parent().add_child(_actives)
 	_actives.get_parent().move_child(_actives, _damage_numbers.get_index())
+	_actives.shake_requested.connect(_camera.shake)
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
@@ -936,7 +937,7 @@ func _damage_player(boss_damage: float) -> void:
 		return
 	_vitals.take_damage(amount)
 	if _actives != null:
-		_actives.on_player_damaged()
+		_actives.on_player_damaged(_vitals.hp / _vitals.max_hp)
 	AudioService.play(SoundEvent.Id.PLAYER_HURT)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_revive_with_feather()

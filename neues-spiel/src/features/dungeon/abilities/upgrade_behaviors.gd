@@ -78,10 +78,11 @@ func advance_sparks(
 	return hits
 
 
-## Die Figur hat Schaden genommen (Hitzestau fällt, Rachefeuer startet).
-func on_player_damaged() -> void:
+## Die Figur hat Schaden genommen und steht bei `hp_fraction` ihres Lebens (Hitzestau fällt,
+## Rachefeuer startet unter seinen Schwellen).
+func on_player_damaged(hp_fraction: float) -> void:
 	if actives != null:
-		actives.on_player_damaged()
+		actives.on_player_damaged(hp_fraction)
 
 
 ## Kunstwerk-Effekte auf die Treffer dieses Bildes: Schmelzpunkt erhöht den Schaden (die Treffer

@@ -1,8 +1,9 @@
 extends GutTest
 
-# Neu (PRD Schmiede-Kunstwerke 3, Runde 1): Hitzestau, Glutorbit und Rachefeuer im Lauf. Echte
-# Werte: Hitzestau +4 % je Sekunde bis +60 %; Glutorbit 3 Steine auf Radius 70, Stein-Radius 14,
-# 0,4 s je Gegner; Rachefeuer bis Radius 220 in 0,35 s, alle 4 s.
+# Neu (PRD Schmiede-Kunstwerke 3, Runde 1; Änderungen mit Daniel vom 14.11.2026): Hitzestau,
+# Glutorbit und Rachefeuer im Lauf. Echte Werte: Hitzestau +4 % je Sekunde bis +60 %; Glutorbit 3
+# Steine auf Radius 140, Stein-Radius 14, 0,4 s je Gegner; Rachefeuer bis Radius 400 in 0,45 s,
+# einmal unter 70 % und einmal unter 30 % Leben je Lauf.
 
 const POOL_PATH: String = "res://src/config/crafting/forge_artwork_effect_pool.tres"
 
@@ -67,8 +68,8 @@ func test_the_offense_multiplies_every_hit_by_the_heat() -> void:
 
 func test_a_stone_hits_a_target_it_touches_once_per_cooldown() -> void:
 	var orbit := EmberOrbit.create(_orbit_def)
-	# Der erste Stein steht bei Winkel 0: 70 rechts der Mitte.
-	var targets: Array[TargetCandidate] = [_target("near", Vector2(70.0, 0.0))]
+	# Der erste Stein steht bei Winkel 0: 140 rechts der Mitte.
+	var targets: Array[TargetCandidate] = [_target("near", Vector2(140.0, 0.0))]
 
 	assert_eq(orbit.advance(0.0, Vector2.ZERO, targets), ["near"] as Array[String])
 	assert_eq(orbit.advance(100.0, Vector2.ZERO, targets), [] as Array[String], "Sperrzeit")
@@ -81,12 +82,12 @@ func test_the_stones_are_spread_evenly_on_the_circle() -> void:
 
 	assert_eq(stones.size(), 3)
 	for stone in stones:
-		assert_almost_eq(stone.length(), 70.0, 0.001)
+		assert_almost_eq(stone.length(), 140.0, 0.001)
 
 
 func test_a_far_target_is_not_hit() -> void:
 	var orbit := EmberOrbit.create(_orbit_def)
-	var targets: Array[TargetCandidate] = [_target("far", Vector2(300.0, 0.0))]
+	var targets: Array[TargetCandidate] = [_target("far", Vector2(400.0, 0.0))]
 
 	assert_eq(orbit.advance(16.0, Vector2.ZERO, targets), [] as Array[String])
 
@@ -97,22 +98,38 @@ func test_a_far_target_is_not_hit() -> void:
 func test_the_ring_grows_and_hits_each_target_once() -> void:
 	var ring := RetaliationRing.create(_ring_def)
 	var targets: Array[TargetCandidate] = [
-		_target("near", Vector2(50.0, 0.0)), _target("far", Vector2(200.0, 0.0))
+		_target("near", Vector2(80.0, 0.0)), _target("far", Vector2(380.0, 0.0))
 	]
 
-	assert_true(ring.trigger(Vector2.ZERO))
-	assert_eq(ring.advance(100.0, targets), ["near"] as Array[String], "Radius 62,9")
-	assert_eq(ring.advance(250.0, targets), ["far"] as Array[String], "Radius 220")
+	assert_true(ring.trigger(Vector2.ZERO, 0.6))
+	assert_eq(ring.advance(100.0, targets), ["near"] as Array[String], "Radius 88,9")
+	assert_eq(ring.advance(350.0, targets), ["far"] as Array[String], "Radius 400")
 	assert_false(ring.is_active())
 
 
-func test_the_ring_waits_for_its_cooldown() -> void:
+func test_each_threshold_triggers_once_per_run() -> void:
 	var ring := RetaliationRing.create(_ring_def)
-	ring.trigger(Vector2.ZERO)
 
-	assert_false(ring.trigger(Vector2.ZERO), "noch 4 s Sperrzeit")
-	ring.advance(4000.0, [] as Array[TargetCandidate])
-	assert_true(ring.trigger(Vector2.ZERO))
+	assert_false(ring.trigger(Vector2.ZERO, 0.8), "über 70 %")
+	assert_true(ring.trigger(Vector2.ZERO, 0.65), "unter 70 %")
+	ring.advance(1000.0, [] as Array[TargetCandidate])
+	assert_false(ring.trigger(Vector2.ZERO, 0.5), "70 % ist verbraucht, auch nach Heilen")
+	assert_true(ring.trigger(Vector2.ZERO, 0.25), "unter 30 %")
+	ring.advance(1000.0, [] as Array[TargetCandidate])
+	assert_false(ring.trigger(Vector2.ZERO, 0.1), "beide verbraucht")
+
+
+func test_falling_below_both_thresholds_at_once_starts_one_ring_and_uses_both() -> void:
+	var ring := RetaliationRing.create(_ring_def)
+
+	assert_true(ring.trigger(Vector2.ZERO, 0.2))
+	ring.advance(1000.0, [] as Array[TargetCandidate])
+	assert_false(ring.trigger(Vector2.ZERO, 0.1))
+
+
+func test_the_ring_description_names_the_thresholds() -> void:
+	assert_string_contains(_ring_def.describe(), "unter 70 % und 30 %")
+	assert_string_contains(_ring_def.describe(), "500 %")
 
 
 func test_the_real_forge_pool_has_the_three_effects_with_their_weights() -> void:

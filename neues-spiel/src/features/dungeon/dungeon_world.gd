@@ -455,6 +455,7 @@ func _connect_screens() -> void:
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
 	_pause_menu.rules_requested.connect(_show_rules)
 	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
+	_behaviors.actives.shake_requested.connect(_camera.shake)
 	_dev_panel.setup(_content.dev_config, _content.abilities.upgrades)
 	_dev_panel.give_requested.connect(_dev_give_upgrade)
 	_dev_panel.level_up_requested.connect(
@@ -638,7 +639,7 @@ func _damage_player(amount: float) -> void:
 	if _vitals.is_invulnerable() or _behaviors.absorb_hit():
 		return
 	_vitals.take_damage(amount)
-	_behaviors.on_player_damaged()
+	_behaviors.on_player_damaged(_vitals.hp / _vitals.max_hp)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
 	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():

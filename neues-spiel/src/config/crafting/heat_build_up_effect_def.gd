@@ -13,8 +13,14 @@ extends ArtworkEffectDef
 @export_group("Optik")
 ## Farbe des Glühens um die Figur bei vollem Stapel (Alpha = Deckkraft bei vollem Stapel).
 @export var glow_color: Color = Color(1.0, 0.5, 0.15, 0.55)
-## Radius des Glühens um die Figur in Einheiten (größer als 0). Beispiel: 34.
-@export var glow_radius: float = 34.0
+## Radius des Glühens um die Figur in Einheiten (größer als 0). Beispiel: 46.
+@export var glow_radius: float = 46.0
+## Ab diesem Anteil der vollen Hitze steigen Funken von der Figur auf (0 bis 1). Beispiel: 0,25.
+@export var embers_from_fraction: float = 0.25
+## Wie viele Funken gleichzeitig unterwegs sind (mindestens 1). Beispiel: 28.
+@export var ember_count: int = 28
+## Farbe der Funken.
+@export var ember_color: Color = Color(1.0, 0.65, 0.2, 1.0)
 
 
 func get_placeholder_values() -> Dictionary[String, String]:
@@ -33,4 +39,9 @@ func validate() -> Array[String]:
 	for value_name: String in ["percent_per_s", "max_percent", "glow_radius"]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
+	problems.append_array(
+		ConfigChecks.find_range_problems("embers_from_fraction", embers_from_fraction, 0.0, 1.0)
+	)
+	if ember_count < 1:
+		problems.append("ember_count muss mindestens 1 sein (ist %d)." % ember_count)
 	return problems
