@@ -74,12 +74,25 @@ extends Resource
 ## (bossFight.spawnOffsetYPx): 30.
 @export var spawn_offset_y_px: float = 30.0
 
+@export_group("Zahl")
+## Nachkommastellen jeder Zahl (Schaden, Heilung), immer gezeigt (mindestens 0). Beispiel: 1 =
+## "2,5" und "2,0".
+@export var decimals: int = 1
+## Das Dezimaltrennzeichen. Beispiel: ",".
+@export var decimal_separator: String = ","
+
 @export_group("Rand")
 ## Farbe des Rands, der die Zahl vor jedem Hintergrund lesbar macht. Referenzwert
 ## (damageNumbers.outline.color): 0x000000.
 @export var outline_color: Color = Color8(0x00, 0x00, 0x00)
 ## Breite des Rands in Pixeln (0 = kein Rand). Referenzwert (damageNumbers.outline.widthPx): 6.
 @export var outline_size_px: int = 6
+
+
+## Der Betrag als Text mit `decimals` Nachkommastellen und dem Dezimaltrennzeichen.
+func format_amount(amount: float) -> String:
+	var fixed := ("%." + str(decimals) + "f") % amount
+	return fixed.replace(".", decimal_separator)
 
 
 ## Der Stil einer Art.
@@ -116,6 +129,10 @@ func get_style(kind: DamageNumberKind.Kind) -> DamageNumberStyle:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if decimals < 0:
+		problems.append("decimals muss mindestens 0 sein (ist %d)." % decimals)
+	if decimal_separator.is_empty():
+		problems.append("decimal_separator darf nicht leer sein.")
 	_validate_kind(
 		"normal", normal_font_size_px, normal_duration_ms, normal_fade_start_fraction, problems
 	)

@@ -52,9 +52,7 @@ func show_text(text_position: Vector2, text: String, kind: DamageNumberKind.Kind
 
 func _ready() -> void:
 	_style = config.get_style(_kind)
-	_label.text = (
-		_text if not _text.is_empty() else Stats.format_stat_value(Stats.StatFormat.NUMBER, _amount)
-	)
+	_label.text = _text if not _text.is_empty() else config.format_amount(_amount)
 	_label.add_theme_color_override(&"font_color", _style.color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)
 	_label.add_theme_color_override(&"font_outline_color", config.outline_color)

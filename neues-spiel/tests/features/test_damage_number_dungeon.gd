@@ -49,7 +49,7 @@ func test_the_real_config_has_the_dungeon_values_of_the_reference() -> void:
 func test_a_dungeon_number_shows_its_amount_in_the_style_of_its_kind() -> void:
 	var label := _label_of(_number(12.5, DamageNumberKind.Kind.DUNGEON_CRIT))
 
-	assert_eq(label.text, "12.5")
+	assert_eq(label.text, "12,5")
 	assert_eq(label.get_theme_color(&"font_color"), Color8(0xff, 0xb0, 0x20))
 	assert_eq(label.get_theme_font_size(&"font_size"), 32)
 
