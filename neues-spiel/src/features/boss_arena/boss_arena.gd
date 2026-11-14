@@ -178,8 +178,9 @@ func _ready() -> void:
 	# Die Endwerte zuerst: Der Boss bekommt vor `begin` das Profil der Spielfigur.
 	_refresh_stats()
 	_install_boss()
-	_warn_if_the_wall_cannot_be_jumped()
-	_report_unfeasible_boss()
+	BossArenaChecks.run(
+		_boss, blink_config.distance, _player.get_hitbox().radius, build_player_baseline()
+	)
 	apply_debug_availability()
 	_blink = BlinkAbility.create(blink_config)
 	GameState.stats_changed.connect(_refresh_stats)
@@ -813,26 +814,6 @@ func _on_fireball_missed(_impact_position: Vector2) -> void:
 
 func _on_viewport_size_changed() -> void:
 	fit_camera_to(get_viewport().get_visible_rect().size)
-
-
-## Warnt, wenn sich die Feuerwand des Warlock mit Blink nicht überspringen lässt (PRD Warlock-
-## Mechaniken, Abschnitt 3): Dann wäre sie nicht ausweichbar. Eine Warnung, kein Fehler.
-func _warn_if_the_wall_cannot_be_jumped() -> void:
-	if not _boss is WarlockBoss:
-		return
-	var wall_config := (_boss as WarlockBoss).gameplay_config.sweep_wall
-	var problem := wall_config.get_blink_problem(blink_config.distance, _player.get_hitbox().radius)
-	if problem != "":
-		push_warning(problem)
-
-
-## Meldet als Fehler, was am Boss für die Figur ohne Ausrüstung nicht schaffbar ist (PRD
-## Seelenhirte, Abschnitt 12). Der Kampf läuft trotzdem.
-func _report_unfeasible_boss() -> void:
-	if _boss == null:
-		return
-	for problem in _boss.find_feasibility_problems(build_player_baseline()):
-		push_error("%s: %s" % [ErrorCodes.BOSS_NOT_FEASIBLE, problem])
 
 
 ## Die Figur ohne Ausrüstung in dieser Arena: Grundwerte der `CharacterConfig`, Abklingzeit des
