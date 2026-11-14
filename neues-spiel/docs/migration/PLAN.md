@@ -719,7 +719,7 @@ Grundlage: `docs/PRD_Account_Meilensteine.md` (Version 1.0, Entscheidung mit Dan
 
 Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Daniel vom 14.11. oben im PRD). Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
-- [ ] **Etappe 1: Power über alle Quellen** — Talente als DPS-Faktoren in `PlayerPower`, Aufteilung nach Quelle, Meilensteine abgesichert — *neu*
+- [x] **Etappe 1: Power über alle Quellen** — Talente als DPS-Faktoren in `PlayerPower`, Aufteilung nach Quelle, Meilensteine abgesichert — *neu*
 - [ ] **Etappe 2: Referenzfiguren** — `ReferenceCharacterDef` + Start-Figuren, Rechnung Figur → Endwerte → Power — *neu*
 - [ ] **Etappe 3: Budget** — `PowerBudgetConfig`, Budget-Prüfung, Test — *neu*
 - [ ] **Etappe 4: Dungeon-Stufen** — Krypta 4 Stufen, Drop-Bonus je Stufe — *neu*

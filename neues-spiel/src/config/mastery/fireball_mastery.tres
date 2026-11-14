@@ -55,6 +55,7 @@ tint_color = Color(1, 0.7, 0.45, 1)
 [sub_resource type="Resource" id="versengen"]
 script = ExtResource("3_node")
 id = &"fireball_versengen"
+power_dps_factor = 1.08
 display_name = "Versengen"
 description = "Getroffene Gegner sind versengt und nehmen 3 s lang 10 % mehr Schaden aus allen Quellen."
 icon = "♨️"
@@ -69,6 +70,7 @@ max_percent = 40.0
 [sub_resource type="Resource" id="weitschuss"]
 script = ExtResource("3_node")
 id = &"fireball_weitschuss"
+power_dps_factor = 1.15
 display_name = "Weitschuss"
 description = "Je weiter der Feuerball fliegt, desto härter trifft er: +10 % Schaden je 150 px Flugstrecke, höchstens +40 %."
 icon = "🎯"
@@ -81,6 +83,7 @@ distance_px = 50.0
 [sub_resource type="Resource" id="rueckstoss"]
 script = ExtResource("3_node")
 id = &"fireball_rueckstoss"
+power_ehp_factor = 1.1
 display_name = "Rückstoß"
 description = "Treffer stoßen Gegner 50 px zurück."
 icon = "💥"
@@ -102,6 +105,7 @@ tint_color = Color(1, 0.55, 0.3, 1)
 [sub_resource type="Resource" id="brand"]
 script = ExtResource("3_node")
 id = &"fireball_brand"
+power_dps_factor = 1.15
 display_name = "Brand"
 description = "Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des Treffers als Schaden."
 icon = "🌋"
@@ -115,6 +119,7 @@ catch_radius_px = 30.0
 [sub_resource type="Resource" id="bumerang"]
 script = ExtResource("3_node")
 id = &"fireball_bumerang"
+power_dps_factor = 1.25
 display_name = "Bumerang"
 description = "Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
 icon = "🪃"
@@ -134,6 +139,7 @@ cooldown_multiplier = 1.5
 [sub_resource type="Resource" id="sonnenfeuer"]
 script = ExtResource("3_node")
 id = &"fireball_sonnenfeuer"
+power_dps_factor = 2.4
 display_name = "Sonnenfeuer"
 description = "Der Feuerball wird zur kleinen Sonne: 2,5-mal so groß und durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 % länger bis zum nächsten Wurf."
 icon = "☀️"
@@ -151,6 +157,7 @@ lifesteal_coefficient = 0.5
 [sub_resource type="Resource" id="splitterglut"]
 script = ExtResource("3_node")
 id = &"fireball_splitterglut"
+power_dps_factor = 1.6
 display_name = "Splitterglut"
 description = "Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in alle Richtungen fliegen und je 35 % Schaden machen."
 icon = "✨"
@@ -176,6 +183,7 @@ puddle = SubResource("glutsamen_puddle")
 [sub_resource type="Resource" id="glutsamen"]
 script = ExtResource("3_node")
 id = &"fireball_glutsamen"
+power_dps_factor = 1.6
 display_name = "Glutsamen"
 description = "Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
 icon = "🌱"
