@@ -14,9 +14,13 @@ extends RefCounted
 
 
 ## Die Drops mit Würfen aus `rng`. `loot_multiplier` (Modifikatoren, `ActiveModifiers`) vergrößert
-## die Mengen (`scale_quantity`); bei 1 gibt es keinen zusätzlichen Wurf.
+## die Mengen (`scale_quantity`); bei 1 gibt es keinen zusätzlichen Wurf. `chance_bonus_points`
+## (Stufe, `DungeonDef.get_drop_chance_bonus_points`) erhöht jede Chance über 0.
 static func roll(
-	drops: Array[ItemDropDef], rng: RandomNumberGenerator, loot_multiplier: float = 1.0
+	drops: Array[ItemDropDef],
+	rng: RandomNumberGenerator,
+	loot_multiplier: float = 1.0,
+	chance_bonus_points: float = 0.0
 ) -> Array[RolledItemDrop]:
 	var rolls := PackedFloat64Array()
 	for drop in drops:
@@ -24,7 +28,7 @@ static func roll(
 		var quantity_roll := rng.randf()
 		rolls.append(chance_roll)
 		rolls.append(quantity_roll)
-	var rolled_drops := roll_from_rolls(drops, rolls)
+	var rolled_drops := roll_from_rolls(drops, rolls, chance_bonus_points)
 	if loot_multiplier <= 1.0:
 		return rolled_drops
 	var scaled_drops: Array[RolledItemDrop] = []
@@ -58,14 +62,14 @@ static func _roll_fraction(quantity: int, multiplier: float, rng: RandomNumberGe
 ## Der reine Kern: `rolls` hat zwei Einträge je Drop (Index 2 * i = Dropchance-Wurf,
 ## 2 * i + 1 = Mengen-Wurf, beide 0 bis 1). Die Liste muss lang genug sein.
 static func roll_from_rolls(
-	drops: Array[ItemDropDef], rolls: PackedFloat64Array
+	drops: Array[ItemDropDef], rolls: PackedFloat64Array, chance_bonus_points: float = 0.0
 ) -> Array[RolledItemDrop]:
 	assert(rolls.size() >= drops.size() * 2, "Zwei Würfe je Drop: %d Würfe" % rolls.size())
 	var rolled_drops: Array[RolledItemDrop] = []
 	for drop_index in drops.size():
 		var drop := drops[drop_index]
 		var chance_roll := rolls[drop_index * 2]
-		if not is_dropped(drop, chance_roll):
+		if not is_dropped(drop, chance_roll, chance_bonus_points):
 			continue
 		var quantity := pick_quantity(drop, rolls[drop_index * 2 + 1])
 		rolled_drops.append(RolledItemDrop.create(drop.item_id, quantity))
@@ -75,8 +79,19 @@ static func roll_from_rolls(
 ## Fällt der Drop bei diesem Wurf? Ein Wurf unter der Chance trifft (`random() * 100 <
 ## dropChancePercent`). `randf()` liefert Werte in [0, 1] und damit auch genau 1,0; bei 100 %
 ## zählt deshalb jeder Wurf, sonst wäre ein Wurf von 1,0 ein Fehlschlag. Bei 0 % trifft keiner.
-static func is_dropped(drop: ItemDropDef, chance_roll: float) -> bool:
-	return drop.drop_chance_percent >= 100.0 or chance_roll * 100.0 < drop.drop_chance_percent
+static func is_dropped(
+	drop: ItemDropDef, chance_roll: float, chance_bonus_points: float = 0.0
+) -> bool:
+	var chance_percent := get_chance_percent(drop, chance_bonus_points)
+	return chance_percent >= 100.0 or chance_roll * 100.0 < chance_percent
+
+
+## Die Chance in Prozent mit dem Zuschlag der Stufe (PRD Balancing-Leiter 6): eingestellte Chance
+## plus Zuschlag, höchstens 100. Ein Drop mit 0 % bleibt aus (er ist bewusst abgeschaltet).
+static func get_chance_percent(drop: ItemDropDef, chance_bonus_points: float = 0.0) -> float:
+	if drop.drop_chance_percent <= 0.0:
+		return 0.0
+	return minf(drop.drop_chance_percent + chance_bonus_points, 100.0)
 
 
 ## Die Menge bei diesem Wurf: `min + floor(Wurf * (max - min + 1))`, höchstens `max` (ein Wurf von

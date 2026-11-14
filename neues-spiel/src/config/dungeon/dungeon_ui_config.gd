@@ -29,6 +29,9 @@ extends Resource
 @export var tier_locked_tooltip_format: String = "Stufe {tier} ist noch gesperrt"
 ## Anzeige der gewählten Stufe neben dem Knopf "Dungeon betreten"; {tier} ist die Stufe.
 @export var tier_selected_format: String = "Gewählt: Stufe {tier}"
+## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht; Platzhalter `{points}`
+## (Prozentpunkte).
+@export var tier_drop_bonus_format: String = " · Drops +{points} Prozentpunkte"
 ## Höchstzahl der Stufenknöpfe je Dungeon (freie und Vorschau zusammen), Stück. Bei mehr zeigt die
 ## Leiste die höchsten. Beispiel: 20 = Stufe 31 bis 50, wenn 48 die höchste freie ist.
 @export var tier_strip_max_buttons: int = 20
@@ -350,6 +353,7 @@ func validate() -> Array[String]:
 		"panel_not_loaded_text": PackedStringArray(),
 		"tier_locked_tooltip_format": PackedStringArray(["tier"]),
 		"tier_selected_format": PackedStringArray(["tier"]),
+		"tier_drop_bonus_format": PackedStringArray(["points"]),
 		"power_player_format": PackedStringArray(["power"]),
 		"power_recommended_format": PackedStringArray(["power"]),
 		"rating_format": PackedStringArray(["rating"]),

@@ -25,6 +25,9 @@ extends Resource
 @export var affixes_heading: String = "Affixe"
 ## Überschrift der Beute.
 @export var drops_heading: String = "Beute"
+## Zeile über der Beute, wenn die Stufe die Drop-Chancen erhöht; Platzhalter `{points}`
+## (Prozentpunkte).
+@export var tier_drop_bonus_format: String = "Diese Stufe: Drop-Chancen +{points} Prozentpunkte"
 ## Beschriftung der Seiten in der linken Leiste des Regeln-Fensters, in der Reihenfolge von
 ## `InfoSection.Category`.
 @export var category_labels: Array[String] = [
@@ -313,6 +316,7 @@ func validate() -> Array[String]:
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
 		"milestones_heading": PackedStringArray(),
+		"tier_drop_bonus_format": PackedStringArray(["points"]),
 		"milestones_intro_text": PackedStringArray(),
 		"milestone_bonuses_heading": PackedStringArray(),
 		"milestone_bonus_format": PackedStringArray(["icon", "name", "value"]),

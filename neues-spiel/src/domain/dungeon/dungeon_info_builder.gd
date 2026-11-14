@@ -37,7 +37,9 @@ static func build(
 		data.add_section(enemy_section)
 	data.add_section(_build_elites(content, dungeon, tier, texts))
 	data.add_section(_build_affixes(content, tier, texts))
-	data.add_section(_build_drops(game_content, enemies, texts))
+	data.add_section(
+		_build_drops(game_content, enemies, dungeon.get_drop_chance_bonus_points(tier), texts)
+	)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):
@@ -457,13 +459,25 @@ static func _describe_affix_count(
 
 
 ## Die Beute aus `EnemyDef.drops` der Gegner dieser Stufe (das bestehende Drop-System, keine zweite
-## Liste), zusammengefasst oder je Gegner, dazu die EXP-Orbs.
+## Liste), zusammengefasst oder je Gegner, dazu die EXP-Orbs. Die Chancen enthalten den Zuschlag
+## der Stufe (`bonus_points`), den eine eigene Zeile nennt.
 static func _build_drops(
-	game_content: GameContent, enemies: Array[EnemyInfo], texts: DungeonInfoUiConfig
+	game_content: GameContent,
+	enemies: Array[EnemyInfo],
+	bonus_points: float,
+	texts: DungeonInfoUiConfig
 ) -> InfoSection:
 	var section := InfoSection.create(texts.drops_heading, InfoSection.Category.DROPS)
+	if bonus_points > 0.0:
+		section.add(
+			InfoLine.create(
+				texts.tier_drop_bonus_format.format(
+					{"points": GermanNumberFormat.format_whole_number(roundf(bonus_points))}
+				)
+			)
+		)
 	var display := game_content.dungeon.drop_display
-	for drop_entry in _collect_drops(enemies, display.merge_same_items):
+	for drop_entry in _collect_drops(enemies, display.merge_same_items, bonus_points):
 		var item := game_content.get_item(drop_entry.item_id)
 		var chance := drop_entry.chance
 		var percent := ""
@@ -497,7 +511,9 @@ static func _build_drops(
 	return section
 
 
-static func _collect_drops(enemies: Array[EnemyInfo], merge: bool) -> Array[DropInfo]:
+static func _collect_drops(
+	enemies: Array[EnemyInfo], merge: bool, bonus_points: float
+) -> Array[DropInfo]:
 	var found: Array[DropInfo] = []
 	for enemy_info in enemies:
 		for drop in enemy_info.enemy.drops:
@@ -507,7 +523,7 @@ static func _collect_drops(enemies: Array[EnemyInfo], merge: bool) -> Array[Drop
 			if existing == null:
 				existing = DropInfo.create(drop.item_id)
 				found.append(existing)
-			existing.add_source(enemy_info.enemy, drop)
+			existing.add_source(enemy_info.enemy, drop, bonus_points)
 	return found
 
 

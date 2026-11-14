@@ -11,7 +11,10 @@ var _list_ui: AbilityListUiConfig
 func before_each() -> void:
 	_game_content = SaveFixture.load_content()
 	_game_content.dungeon = _game_content.dungeon.duplicate() as DungeonContent
-	_dungeon = _game_content.dungeon.get_first_dungeon()
+	# Ohne Zuschlag der Stufe auf die Drop-Chancen: Die Tests bauen auf hohen Stufen und prüfen die
+	# eingestellten Chancen; den Zuschlag prüft ein eigener Test.
+	_dungeon = _game_content.dungeon.get_first_dungeon().duplicate() as DungeonDef
+	_dungeon.drop_chance_bonus_points_per_tier = 0.0
 	_list_ui = load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
 
 

@@ -29,11 +29,27 @@ func test_all_dungeon_files_are_valid() -> void:
 		assert_eq((dungeon as DungeonDef).validate(), [] as Array[String], dungeon.resource_path)
 
 
-func test_the_crypt_is_the_migrated_dungeon_with_unlimited_tiers() -> void:
+func test_the_crypt_has_four_tiers_with_more_loot_each() -> void:
+	# PRD Balancing-Leiter 6: jeder Dungeon 4 Stufen, je Stufe +10 Prozentpunkte Drop-Chance.
 	assert_eq(_dungeon.id, "crypt")
 	assert_eq(_dungeon.display_name, "Krypta")
 	assert_eq(_dungeon.min_tier, 1)
-	assert_eq(_dungeon.max_tier, 0, "0 = unbegrenzt")
+	assert_eq(_dungeon.max_tier, 4)
+	assert_true(_dungeon.has_tier(4))
+	assert_false(_dungeon.has_tier(5))
+	assert_eq(_dungeon.get_drop_chance_bonus_points(1), 0.0)
+	assert_eq(_dungeon.get_drop_chance_bonus_points(4), 30.0)
+
+
+func test_a_negative_drop_bonus_is_rejected() -> void:
+	var dungeon := _dungeon.duplicate() as DungeonDef
+	dungeon.drop_chance_bonus_points_per_tier = -5.0
+
+	assert_true(
+		dungeon.validate().has(
+			"drop_chance_bonus_points_per_tier muss endlich und mindestens 0 sein (ist -5.0)."
+		)
+	)
 
 
 func test_the_crypt_runs_the_director_with_events_on_top() -> void:

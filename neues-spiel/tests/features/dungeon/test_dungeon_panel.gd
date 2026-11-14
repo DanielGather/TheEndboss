@@ -34,7 +34,9 @@ func after_each() -> void:
 ## baut das Fenster; `ui_config` ist änderbar, bevor es in den Baum kommt.
 func _build_panel(ui_config: DungeonUiConfig = null) -> DungeonPanel:
 	var real_dungeon := game_content.dungeon
-	_crypt = real_dungeon.get_first_dungeon()
+	# Die Krypta ohne Obergrenze: Die Tests der Stufenreihe brauchen viele Stufen (die echte hat 4).
+	_crypt = real_dungeon.get_first_dungeon().duplicate() as DungeonDef
+	_crypt.max_tier = 0
 	_tower = DungeonConfigFixture.build_dungeon("tower")
 	_tower.display_name = "Turm"
 	_tower.sort_order = 99
@@ -133,7 +135,10 @@ func test_choosing_a_tier_marks_it_and_shows_it_next_to_the_enter_button() -> vo
 	crypt_bar.get_tier_buttons()[1].pressed.emit()
 
 	assert_eq(_selected_tier_of(crypt_bar), 2)
-	assert_eq((crypt_bar.get_node("%SelectedLabel") as Label).text, "Gewählt: Stufe 2")
+	assert_eq(
+		(crypt_bar.get_node("%SelectedLabel") as Label).text,
+		"Gewählt: Stufe 2 · Drops +10 Prozentpunkte"
+	)
 
 
 func test_the_rating_is_shown_as_a_word() -> void:

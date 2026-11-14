@@ -39,6 +39,10 @@ enum SpawnMode {
 @export var min_tier: int = 1
 ## Höchste Stufe (mindestens `min_tier`). 0 = unbegrenzt.
 @export var max_tier: int = 0
+## Mehr Beute je Stufe (PRD Balancing-Leiter 6): so viele Prozentpunkte kommen je Stufe über der
+## ersten auf jede Drop-Chance der Gegner, die über 0 liegt (höchstens 100 %). Mindestens 0.
+## Beispiel: 10 = Stufe 3 hat +20 Prozentpunkte (15 % werden 35 %).
+@export var drop_chance_bonus_points_per_tier: float = 10.0
 
 @export_group("Ablauf")
 ## Wer spawnt: feste Wellen, Director oder beides.
@@ -95,6 +99,11 @@ enum SpawnMode {
 ## Gibt es diese Stufe in diesem Dungeon?
 func has_tier(tier: int) -> bool:
 	return tier >= min_tier and (max_tier == 0 or tier <= max_tier)
+
+
+## Wie viele Prozentpunkte diese Stufe auf jede Drop-Chance legt (Stufe 1: keine).
+func get_drop_chance_bonus_points(tier: int) -> float:
+	return maxf(tier - 1, 0) * drop_chance_bonus_points_per_tier
 
 
 ## Die IDs der Modifikatoren auf dieser Stufe: die des Dungeons, dann die der Stufe.
@@ -168,6 +177,11 @@ func validate() -> Array[String]:
 		if unlock_requirement.dungeon_id == id:
 			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
 	problems.append_array(_find_boss_problems())
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems(
+			"drop_chance_bonus_points_per_tier", drop_chance_bonus_points_per_tier
+		)
+	)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("endless_clear_at_sec", endless_clear_at_sec)
 	)

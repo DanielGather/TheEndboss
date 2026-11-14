@@ -212,3 +212,28 @@ func test_roll_rolls_the_chance_first_and_the_quantity_second_for_each_entry() -
 		for drop_index in rolled.size():
 			assert_eq(rolled[drop_index].item_id, expected[drop_index].item_id)
 			assert_eq(rolled[drop_index].quantity, expected[drop_index].quantity)
+
+
+# Neu (PRD Balancing-Leiter 6): Der Zuschlag der Stufe erhöht jede Chance über 0 um Prozentpunkte.
+
+
+func test_the_tier_bonus_raises_every_chance_by_its_points() -> void:
+	var skeleton_drop := _build_drop("raw_ore_copper", 15.0, 1, 1)
+	var drops: Array[ItemDropDef] = [skeleton_drop]
+
+	assert_eq(EnemyDrops.get_chance_percent(skeleton_drop, 20.0), 35.0)
+	var dropped := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.34, 0.0]), 20.0)
+	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.36, 0.0]), 20.0)
+	assert_eq(dropped.size(), 1)
+	assert_eq(missed.size(), 0)
+
+
+func test_the_tier_bonus_stops_at_one_hundred_percent_and_leaves_zero_alone() -> void:
+	var common := _build_drop("raw_ore_copper", 95.0, 1, 1)
+	var switched_off := _build_drop("ingot_copper", 0.0, 1, 1)
+	var drops: Array[ItemDropDef] = [common, switched_off]
+
+	assert_eq(EnemyDrops.get_chance_percent(common, 30.0), 100.0)
+	assert_eq(EnemyDrops.get_chance_percent(switched_off, 30.0), 0.0)
+	var rolled := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([1.0, 0.0, 0.0, 0.0]), 30.0)
+	assert_eq(_item_ids_of(rolled), ["raw_ore_copper"] as Array[String])

@@ -556,7 +556,10 @@ func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 		DungeonAudioCues.play_death(death)
 		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, _rng)
 		var loot_multiplier := _modifiers.get_loot_multiplier()
-		for rolled_drop in EnemyDrops.roll(death.enemy_def.drops, _rng, loot_multiplier):
+		var bonus_points := _dungeon.get_drop_chance_bonus_points(_tier)
+		for rolled_drop in EnemyDrops.roll(
+			death.enemy_def.drops, _rng, loot_multiplier, bonus_points
+		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, _rng)
 
 

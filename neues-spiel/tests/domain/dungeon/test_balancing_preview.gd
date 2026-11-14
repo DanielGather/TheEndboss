@@ -17,7 +17,9 @@ var _dungeon_ui: DungeonUiConfig
 func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 	_content = _game_content.dungeon
-	_dungeon = _content.get_dungeon("crypt")
+	# Die Krypta ohne Obergrenze: Die Tests prüfen die Kurven über viele Stufen (die echte hat 4).
+	_dungeon = _content.get_dungeon("crypt").duplicate() as DungeonDef
+	_dungeon.max_tier = 0
 	_ui = _content.balancing_ui
 	_dungeon_ui = load("res://src/config/dungeon/dungeon_ui_config.tres") as DungeonUiConfig
 	_reference = CharacterStats.compute_final_stats([], {}, _game_content)
