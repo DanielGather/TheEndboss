@@ -16,6 +16,9 @@ enum Phase { CHOOSING, CLAIMING, FAILED, CLAIMED }
 
 ## Die angebotenen Item-IDs in der Reihenfolge der Ziehung. Nach `create` nie verändert.
 var offered_item_ids: Array[String]
+## In dieser Qualität kommt das gewählte Item (Boss-Stufe, PRD Balancing-Leiter 7.3). Nach `create`
+## nie verändert.
+var quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
 
 var _phase: Phase = Phase.CHOOSING
 var _claiming_item_id: String = ""
@@ -23,8 +26,10 @@ var _claimed_item_id: String = ""
 var _failure: Outcome = null
 
 
-## Ein Angebot mit diesen Items (mindestens eines, keines doppelt).
-static func create(item_ids: Array[String]) -> BossLootOffer:
+## Ein Angebot mit diesen Items (mindestens eines, keines doppelt) in dieser Qualität.
+static func create(
+	item_ids: Array[String], loot_quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+) -> BossLootOffer:
 	assert(not item_ids.is_empty(), "Ein Angebot hat mindestens ein Item.")
 	var distinct_item_ids: Dictionary[String, bool] = {}
 	for item_id in item_ids:
@@ -32,16 +37,23 @@ static func create(item_ids: Array[String]) -> BossLootOffer:
 	assert(distinct_item_ids.size() == item_ids.size(), "Ein Item wird nie doppelt angeboten.")
 	var offer := BossLootOffer.new()
 	offer.offered_item_ids = item_ids.duplicate()
+	offer.quality = loot_quality
 	return offer
 
 
 ## Zieht das Angebot nach einem Sieg (`rollBossLootOffer`). `null`, wenn nichts fallen kann (keine
-## Beute mit `drop_chance` über 0): Dann gibt es nichts zu wählen.
-static func roll(loot_table: BossLootTable, rng: RandomNumberGenerator) -> BossLootOffer:
-	var item_ids := BossLoot.roll_boss_loot_offer(loot_table, rng)
+## Beute mit `drop_chance` über 0): Dann gibt es nichts zu wählen. `extra_items` und
+## `loot_quality` kommen von der Boss-Stufe.
+static func roll(
+	loot_table: BossLootTable,
+	rng: RandomNumberGenerator,
+	extra_items: int = 0,
+	loot_quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+) -> BossLootOffer:
+	var item_ids := BossLoot.roll_boss_loot_offer(loot_table, rng, extra_items)
 	if item_ids.is_empty():
 		return null
-	return create(item_ids)
+	return create(item_ids, loot_quality)
 
 
 func get_phase() -> Phase:

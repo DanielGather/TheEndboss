@@ -25,16 +25,16 @@ static func pick_weighted_index(drops: Array[BossLootDrop], roll: float) -> int:
 ## gewichtet nach `drop_chance` (ohne Zurücklegen - dasselbe Item wird nie doppelt angeboten). Items
 ## mit `drop_chance` 0 fallen nie. Gibt es weniger mögliche Items als gewünscht, werden alle
 ## angeboten. Jedes gezogene Item verbraucht genau einen Wurf (`randf()`). Gibt die Item-IDs in
-## Ziehungsreihenfolge zurück; die Tabelle bleibt unverändert.
+## Ziehungsreihenfolge zurück; die Tabelle bleibt unverändert. `extra_items` sind Karten mehr als
+## die Tabelle sagt (Boss-Stufe, PRD Balancing-Leiter 7.3).
 static func roll_boss_loot_offer(
-	loot_table: BossLootTable, rng: RandomNumberGenerator
+	loot_table: BossLootTable, rng: RandomNumberGenerator, extra_items: int = 0
 ) -> Array[String]:
 	var remaining_drops := loot_table.get_droppable_drops()
 	var offered_item_ids: Array[String] = []
+	var wanted_count := loot_table.offered_item_count + extra_items
 
-	while (
-		offered_item_ids.size() < loot_table.offered_item_count and not remaining_drops.is_empty()
-	):
+	while offered_item_ids.size() < wanted_count and not remaining_drops.is_empty():
 		var picked_index := pick_weighted_index(remaining_drops, rng.randf())
 		offered_item_ids.append(remaining_drops[picked_index].item_id)
 		remaining_drops.remove_at(picked_index)

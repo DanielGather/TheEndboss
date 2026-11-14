@@ -53,3 +53,14 @@ func test_the_booking_raises_the_highest_cleared_tier() -> void:
 
 	assert_eq(GameState.get_highest_unlocked_boss_tier("warlock"), 3)
 	assert_eq(GameState.save_data.boss_records["warlock"].highest_cleared_tier, 2)
+
+
+func test_the_loot_of_a_higher_tier_has_more_cards_and_a_better_quality() -> void:
+	# Warlock: 2 Karten; Stufe 3: eine mehr, in "Gut".
+	BossArena.selected_tier = 3
+	var arena := build_arena_with_boss()
+
+	var offer: BossLootOffer = arena._roll_loot_offer()
+
+	assert_eq(offer.offered_item_ids.size(), 3)
+	assert_eq(offer.quality, ItemQuality.Tier.GOOD)

@@ -26,13 +26,30 @@ func _ready() -> void:
 	_choose_button.pressed.connect(_on_choose_pressed)
 
 
-## Zeigt dieses Item. `is_enabled` false sperrt den Knopf (während das Item abgeholt wird).
-func show_item(item: GridEquipmentItemDef, is_enabled: bool) -> void:
+## Zeigt dieses Item. `is_enabled` false sperrt den Knopf (während das Item abgeholt wird). Mit
+## einer Qualität über Normal (Boss-Stufe) stehen Name mit Stufe, ihre Farbe und die Werte samt
+## Zuschlag da, wie das Item ins Lager kommt.
+func show_item(
+	item: GridEquipmentItemDef,
+	is_enabled: bool,
+	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
+	game_content: GameContent = null
+) -> void:
 	_item_id = item.id
 	_icon.show_item(item)
 	_name_label.text = item.display_name
+	_name_label.remove_theme_color_override(&"font_color")
 	_slot_label.text = EquipmentSlotLabels.get_label(item.equipment_slot)
-	_stat_list.show_stats(item.stats)
+	var look: QualityLook = null
+	if game_content != null:
+		look = QualityLook.create(item, quality, "", game_content)
+	if look == null:
+		_stat_list.show_stats(item.stats)
+	else:
+		_name_label.text = look.name_text
+		_name_label.add_theme_color_override(&"font_color", look.color)
+		var factor := game_content.quality_config.get_stat_factor(quality)
+		_stat_list.show_stats(StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, factor))
 	_choose_button.disabled = not is_enabled
 
 

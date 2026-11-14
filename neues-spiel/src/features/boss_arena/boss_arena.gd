@@ -596,7 +596,12 @@ func _roll_loot_offer() -> BossLootOffer:
 	var loot_table := GameState.game_content.get_boss_loot_table(encounter_config.boss_id)
 	if loot_table == null:
 		return null
-	return BossLootOffer.roll(loot_table, boss_loot_rng)
+	var tier_def := encounter_config.tiers.get_tier(_tier) if encounter_config.tiers else null
+	if tier_def == null:
+		return BossLootOffer.roll(loot_table, boss_loot_rng)
+	return BossLootOffer.roll(
+		loot_table, boss_loot_rng, tier_def.extra_offered_items, tier_def.loot_quality
+	)
 
 
 ## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur

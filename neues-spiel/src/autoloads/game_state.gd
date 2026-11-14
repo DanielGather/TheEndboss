@@ -724,9 +724,12 @@ func quick_move_item(instance_id: String, open_bag_ids: Array[String]) -> Outcom
 	return _commit_transfer(plan)
 
 
-## Legt das nach einem Boss-Sieg gewählte Beuteteil ins Lager (Instanz-ID `boss-loot-<n>`). Ein
-## Fehlschlag (z. B. volles Lager) ändert nichts: Die Auswahl bleibt offen.
-func claim_boss_loot(boss_id: String, item_id: String) -> Outcome:
+## Legt das nach einem Boss-Sieg gewählte Beuteteil ins Lager (Instanz-ID `boss-loot-<n>`), in der
+## Qualität der Boss-Stufe (`quality`, Normal = wie bisher). Ein Fehlschlag (z. B. volles Lager)
+## ändert nichts: Die Auswahl bleibt offen.
+func claim_boss_loot(
+	boss_id: String, item_id: String, quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -736,10 +739,17 @@ func claim_boss_loot(boss_id: String, item_id: String) -> Outcome:
 	if not plan.is_ok:
 		return plan
 
-	var claimed := BossLootClaim.apply_boss_loot_claim(state, plan as BossLootClaimPlan)
+	var claim_plan := plan as BossLootClaimPlan
+	var claimed := BossLootClaim.apply_boss_loot_claim(state, claim_plan)
+	var qualities := save_data.item_qualities.duplicate()
+	if quality != ItemQuality.Tier.NORMAL:
+		qualities[claim_plan.instance_id] = quality
 	_commit(
-		save_data.with_holdings(claimed.holdings).with_boss_loot_claim_count(
-			claimed.boss_loot_claim_count
+		(
+			save_data
+			. with_holdings(claimed.holdings)
+			. with_boss_loot_claim_count(claimed.boss_loot_claim_count)
+			. with_quality_data(qualities, save_data.item_artwork_effects, save_data.quality_pity)
 		)
 	)
 	return Outcome.success()

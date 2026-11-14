@@ -117,3 +117,21 @@ func test_the_game_content_reports_an_affix_that_does_not_exist() -> void:
 			'Boss "%s", Stufe 1: Affix "gibt_es_nicht" gibt es nicht.' % broken.boss_id
 		)
 	)
+
+
+func test_a_tier_cannot_offer_fewer_cards() -> void:
+	var tier := BossTierDef.new()
+	tier.extra_offered_items = -1
+
+	assert_eq(
+		tier.validate(), ["extra_offered_items muss mindestens 0 sein (ist -1)."] as Array[String]
+	)
+
+
+func test_the_real_tiers_reward_more_cards_and_better_quality() -> void:
+	var tiers := load("res://src/config/boss_tiers/warlock_tiers.tres") as BossTierConfig
+
+	assert_eq(tiers.get_tier(1).extra_offered_items, 0)
+	assert_eq(tiers.get_tier(2).extra_offered_items, 1)
+	assert_eq(tiers.get_tier(3).loot_quality, ItemQuality.Tier.GOOD)
+	assert_eq(tiers.get_tier(4).extra_offered_items, 2)

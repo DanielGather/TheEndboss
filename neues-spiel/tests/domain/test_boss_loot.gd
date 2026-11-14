@@ -173,3 +173,12 @@ func test_the_real_warlock_table_offers_two_different_items_it_contains() -> voi
 		assert_ne(offered_item_ids[0], offered_item_ids[1])
 		for offered_item_id in offered_item_ids:
 			assert_true(warlock_table.has_drop(offered_item_id), offered_item_id)
+
+
+func test_a_boss_tier_offers_more_items_but_never_more_than_there_are() -> void:
+	# PRD Balancing-Leiter 7.3: Karten mehr je Stufe, ohne Zurücklegen.
+	_table.offered_item_count = 1
+	var rng := BossLootFixture.seeded_rng(13)
+
+	assert_eq(BossLoot.roll_boss_loot_offer(_table, rng, 1).size(), 2)
+	assert_eq(BossLoot.roll_boss_loot_offer(_table, rng, 5).size(), 3, "nur drei Items")

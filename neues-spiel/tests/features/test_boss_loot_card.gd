@@ -147,3 +147,16 @@ func test_a_card_that_was_never_filled_does_not_report_anything() -> void:
 	(card.get_node("%ChooseButton") as Button).pressed.emit()
 
 	assert_signal_not_emitted(card, "chosen")
+
+
+func test_a_better_quality_shows_the_name_with_the_tier_and_the_raised_values() -> void:
+	# PRD Balancing-Leiter 7.3: Ab Boss-Stufe 3 kommt die Beute in "Gut" (+5 % auf alle Werte).
+	var card := _card()
+
+	card.show_item(_item("warlock_ring"), true, ItemQuality.Tier.GOOD, game_content)
+
+	assert_eq(_label_text(card, "NameLabel"), "%s (Gut)" % _item("warlock_ring").display_name)
+	assert_true((card.get_node("%NameLabel") as Label).has_theme_color_override(&"font_color"))
+	card.show_item(_item("warlock_ring"), true)
+	assert_eq(_label_text(card, "NameLabel"), _item("warlock_ring").display_name)
+	assert_false((card.get_node("%NameLabel") as Label).has_theme_color_override(&"font_color"))
