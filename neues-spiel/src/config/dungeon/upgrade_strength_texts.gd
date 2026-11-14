@@ -67,6 +67,14 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
 @export var meteor_damage_boost_format: String = "+{percent} % Schaden"
 
+@export_group("Talente")
+## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
+@export var scorch_format: String = "Getroffene Gegner nehmen {seconds} s lang +{percent} % Schaden"
+## Weitschuss; Platzhalter `{percent}` (je Stufe), `{step}` (Strecke je Stufe) und `{max}`.
+@export var long_shot_format: String = "+{percent} % Schaden je {step} px Flug, höchstens +{max} %"
+## Rückstoß; Platzhalter `{distance}`.
+@export var knockback_format: String = "Stößt Gegner {distance} px zurück"
+
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
 static func format_number(value: float) -> String:
@@ -178,6 +186,29 @@ func describe_meteor_damage_boost(percent: float) -> String:
 	return meteor_damage_boost_format.format({"percent": format_number(percent)})
 
 
+func describe_scorch(duration_ms: float, damage_taken_percent: float) -> String:
+	return scorch_format.format(
+		{
+			"seconds": format_number(duration_ms / 1000.0),
+			"percent": format_number(damage_taken_percent)
+		}
+	)
+
+
+func describe_long_shot(step_px: float, percent_per_step: float, max_percent: float) -> String:
+	return long_shot_format.format(
+		{
+			"percent": format_number(percent_per_step),
+			"step": format_number(step_px),
+			"max": format_number(max_percent)
+		}
+	)
+
+
+func describe_knockback(distance_px: float) -> String:
+	return knockback_format.format({"distance": format_number(distance_px)})
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
@@ -208,6 +239,9 @@ func validate() -> Array[String]:
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),
 		"meteor_damage_boost_format": PackedStringArray(["percent"]),
+		"scorch_format": PackedStringArray(["seconds", "percent"]),
+		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
+		"knockback_format": PackedStringArray(["distance"]),
 	}
 	for property_name in required_placeholders:
 		problems.append_array(

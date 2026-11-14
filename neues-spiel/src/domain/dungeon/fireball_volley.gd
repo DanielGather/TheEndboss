@@ -3,8 +3,9 @@ extends RefCounted
 ## Die Feuerbälle eines Schusses im Dungeon (`launchProjectiles` in AbilityController.ts in
 ## TheIdle): je Plan der effektiven Werte ein Feuerball an der Stabspitze, Richtung = Grundwinkel
 ## plus Versatz des Plans, mit eigenem Krit-Wurf (`FireballDamage.roll_fireball_damage` mit
-## `damage_per_hit` mal Faktor des Plans, Krit aus den Charakterwerten, Regel 9), Durchschlag und
-## Explosion aus den effektiven Werten. Eine reine Entscheidung (Regel 5), der Zufall als Generator.
+## `damage_per_hit` mal Faktor des Plans, Krit aus den Charakterwerten, Regel 9), Durchschlag,
+## Explosion und Talente aus den effektiven Werten. Eine reine Entscheidung (Regel 5), der Zufall
+## als Generator.
 
 
 ## Die Feuerbälle in der Reihenfolge der Pläne; ein Wurf je Feuerball.
@@ -25,5 +26,6 @@ static func launch(
 		flight.pierce_hits_remaining = stats.pierce_hit_limit
 		flight.explosion_radius = stats.explosion_radius_px
 		flight.explosion_damage_multiplier = stats.explosion_damage_multiplier
+		flight.talents = stats.talents
 		flights.append(flight)
 	return flights

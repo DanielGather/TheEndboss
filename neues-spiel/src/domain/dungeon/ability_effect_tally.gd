@@ -76,6 +76,9 @@ var crit_damage_bonus_percent: float = 0.0
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
 var hp_regen_bonus: float = 0.0
+## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
+## tragen sich dort ein.
+var fireball_talents: FireballTalents = FireballTalents.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0

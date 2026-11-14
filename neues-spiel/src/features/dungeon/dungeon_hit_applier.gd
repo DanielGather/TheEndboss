@@ -26,9 +26,10 @@ static func create(
 	return applier
 
 
-## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel nehmen mehr
-## Schaden (`CloakVulnerability`). Gibt die Heilung durch Lebensraub zurück (schon nach Gewichtung,
-## Koeffizient und Heilbudget).
+## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel und versengte
+## Gegner nehmen mehr Schaden (`CloakVulnerability`, `DungeonEnemy.get_damage_taken_factor`). Nach
+## dem Schaden wirken die Talente des Treffers: Versengen, dann Rückstoß. Gibt die Heilung durch
+## Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
@@ -48,12 +49,23 @@ func apply(
 				player_position,
 				unlocked.vulnerability_radius_px
 			)
+			amount *= enemy.get_damage_taken_factor()
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_numbers.show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
+			_apply_talents(hit, enemy)
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount, lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
 		)
 	run.add_damage_dealt(total_damage)
 	return lifesteal_heal
+
+
+## Versengen und Rückstoß des Treffers am noch lebenden Gegner.
+func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy) -> void:
+	if enemy.is_dying():
+		return
+	if hit.talents != null:
+		enemy.scorch(hit.talents)
+	enemy.push_by(hit.push, _content.dungeon_config.world_size)

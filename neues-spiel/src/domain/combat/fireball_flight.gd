@@ -21,6 +21,8 @@ enum Status {
 
 ## Wo der Feuerball ist (Mitte, Arena-Einheiten).
 var position: Vector2
+## Wo er gestartet ist (die Stabspitze); daraus die Flugstrecke für Weitschuss.
+var origin: Vector2
 ## Flugrichtung mal Fluggeschwindigkeit (Einheiten pro Sekunde).
 var velocity: Vector2
 ## Der beim Abschuss gewürfelte Schaden.
@@ -47,6 +49,9 @@ var is_ember_core: bool = false
 ## Config. Der Trefferkreis ändert sich dadurch nicht.
 var visual_scale: float = 1.0
 var visual_brightness: float = 1.0
+## Nur im Dungeon: die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß),
+## beim Abschuss fest; `null` = keine.
+var talents: FireballTalents = null
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -60,6 +65,7 @@ static func launch(
 ) -> FireballFlight:
 	var flight := FireballFlight.new()
 	flight.position = origin
+	flight.origin = origin
 	flight.velocity = Vector2(cos(direction_rad), sin(direction_rad)) * speed
 	flight.damage_roll = rolled_damage
 	return flight
@@ -142,6 +148,9 @@ func get_impact_position(arena_size: Vector2) -> Vector2:
 ## sein Radius). Mit Explosion bekommen alle anderen Gegner im Radius (ihr Radius zählt mit) den
 ## Anteil des Schadens, ohne Krit-Flag. Mit Durchschlag fliegt er weiter (einer weniger), sonst ist
 ## er zu Ende. `null`, wenn er keinen trifft.
+##
+## Mit Talenten: Weitschuss erhöht den Schaden aller Treffer nach der Flugstrecke, jeder Treffer
+## trägt die Talente (Versengen), der direkte Treffer stößt den Gegner in Flugrichtung (Rückstoß).
 func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> CrowdStrike:
 	var struck: TargetCandidate = null
 	for candidate in candidates:
@@ -154,16 +163,23 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		return null
 
 	_struck_target_ids[struck.id] = true
-	var main_hit := AbilityHit.create(struck.id, damage_roll.damage, damage_roll.is_crit)
+	var damage := damage_roll.damage
+	if talents != null:
+		damage *= talents.get_long_shot_factor(origin.distance_to(position))
+	var main_hit := AbilityHit.create(struck.id, damage, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
+	if talents != null:
+		main_hit.push = velocity.normalized() * talents.knockback_px
 	var hits: Array[AbilityHit] = [main_hit]
 	if explosion_radius > 0.0:
-		var splash_damage := damage_roll.damage * explosion_damage_multiplier
+		var splash_damage := damage * explosion_damage_multiplier
 		for splash_id in Targeting.find_enemies_in_radius(position, candidates, explosion_radius):
 			if splash_id != struck.id:
 				var splash_hit := AbilityHit.create(splash_id, splash_damage)
 				splash_hit.lifesteal_coefficient = explosion_lifesteal_coefficient
 				hits.append(splash_hit)
+	for hit in hits:
+		hit.talents = talents
 	if pierce_hits_remaining > 0:
 		pierce_hits_remaining -= 1
 		return CrowdStrike.create(hits, false)

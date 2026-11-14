@@ -17,6 +17,10 @@ var lifesteal_coefficient: float = 1.0
 ## Die Fähigkeit, die den Treffer verursacht hat (PRD Feuerball-Talentbaum 4.1), z. B.
 ## `SOURCE_FIREBALL`. Leer = nicht zuordenbar; ein Kill daraus zählt für keinen Talentbaum.
 var source_ability_id: StringName = &""
+## Was der Treffer am Gegner hinterlässt (Versengen der Feuerball-Talente); `null` = nichts.
+var talents: FireballTalents = null
+## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.
+var push: Vector2 = Vector2.ZERO
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

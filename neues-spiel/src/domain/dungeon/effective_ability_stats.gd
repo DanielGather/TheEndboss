@@ -29,6 +29,8 @@ var explosion_radius_px: float
 ## Schaden der Explosion relativ zum auslösenden Treffer; nur relevant, wenn der Radius größer
 ## als 0 ist.
 var explosion_damage_multiplier: float
+## Die Sonderverhalten der Feuerball-Talente; ohne Talent alle aus.
+var talents: FireballTalents
 
 
 static func create(
@@ -42,7 +44,8 @@ static func create(
 	projectile_plans: Array[AbilityProjectilePlan],
 	pierce_limit: int,
 	explosion_radius: float,
-	explosion_multiplier: float
+	explosion_multiplier: float,
+	fireball_talents: FireballTalents = null
 ) -> EffectiveAbilityStats:
 	assert(not projectile_plans.is_empty(), "Mindestens der Standard-Schuss.")
 	var stats := EffectiveAbilityStats.new()
@@ -57,4 +60,5 @@ static func create(
 	stats.pierce_hit_limit = pierce_limit
 	stats.explosion_radius_px = explosion_radius
 	stats.explosion_damage_multiplier = explosion_multiplier
+	stats.talents = fireball_talents if fireball_talents != null else FireballTalents.new()
 	return stats

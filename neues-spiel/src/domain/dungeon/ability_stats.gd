@@ -86,7 +86,8 @@ static func compute(
 		_build_projectile_plans(tally),
 		tally.pierce_hit_limit,
 		tally.explosion_radius_px,
-		tally.explosion_damage_multiplier
+		tally.explosion_damage_multiplier,
+		tally.fireball_talents
 	)
 
 

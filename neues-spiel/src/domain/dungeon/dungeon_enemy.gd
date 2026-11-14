@@ -29,6 +29,11 @@ var has_entered_world: bool = false
 ## Die Fähigkeit, deren Treffer ihn sterben ließ (`AbilityHit.source_ability_id`); leer, solange er
 ## lebt oder wenn die Quelle nicht zuordenbar ist.
 var killed_by_ability_id: StringName = &""
+## Versengt (Feuerball-Talent): wie lange noch (ms), wie viel mehr Schaden er nimmt (Prozent) und
+## sein Farbton so lange. 0 ms = nicht versengt.
+var scorch_remaining_ms: float = 0.0
+var scorch_damage_taken_percent: float = 0.0
+var scorch_tint: Color = Color.WHITE
 
 var _affix_runtimes: Array[AffixRuntime] = []
 
@@ -80,6 +85,45 @@ func advance_affixes(
 ) -> void:
 	for runtime in _affix_runtimes:
 		runtime.advance(self, delta_ms, player_position, world_size, rng)
+
+
+## Versengt ihn (Feuerball-Talent Versengen): Ein neuer Treffer frischt die Zeit auf; es gilt der
+## stärkere Zuschlag.
+func scorch(talents: FireballTalents) -> void:
+	if not talents.has_scorch():
+		return
+	if not is_scorched():
+		scorch_damage_taken_percent = 0.0
+	scorch_remaining_ms = maxf(scorch_remaining_ms, talents.scorch_duration_ms)
+	scorch_damage_taken_percent = maxf(
+		scorch_damage_taken_percent, talents.scorch_damage_taken_percent
+	)
+	scorch_tint = talents.scorch_tint
+
+
+func is_scorched() -> bool:
+	return scorch_remaining_ms > 0.0
+
+
+## Der Faktor auf jeden Schaden, den er nimmt (versengt mehr, sonst 1).
+func get_damage_taken_factor() -> float:
+	if not is_scorched():
+		return 1.0
+	return 1.0 + scorch_damage_taken_percent / 100.0
+
+
+## Lässt Zustände wie Versengen ablaufen (das gedeckelte Delta in Millisekunden).
+func advance_conditions(delta_ms: float) -> void:
+	scorch_remaining_ms = maxf(0.0, scorch_remaining_ms - delta_ms)
+
+
+## Stößt ihn um `push` weg (Feuerball-Talent Rückstoß) und hält ihn in der Welt; wer fest steht
+## (`is_fixed`), bleibt stehen.
+func push_by(push: Vector2, world_size: Vector2) -> void:
+	if push == Vector2.ZERO or is_fixed():
+		return
+	position += push
+	contain(world_size)
 
 
 ## Stirbt er gleich (0 Leben oder weniger)?

@@ -117,6 +117,7 @@ func update(
 	var deaths := _reap_dead()
 	for enemy in _enemies:
 		enemy.advance_affixes(delta_ms, player_hitbox.center, config.world_size, rng)
+		enemy.advance_conditions(delta_ms)
 	for enemy in _enemies:
 		enemy.move(
 			delta_ms, player_hitbox.center, config.world_size, config.keep_distance_hysteresis_px
