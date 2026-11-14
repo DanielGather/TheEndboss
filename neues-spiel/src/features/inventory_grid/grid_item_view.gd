@@ -39,7 +39,8 @@ signal quick_move_requested(instance_id: String)
 ## setzt es, die Ansicht kennt die Config nicht.
 @export var is_mirror_allowed: bool = true
 ## Zeigt das Item seinen Schriftzug und seine Farbe (Feature-Flag `inventory_labels`)? Aus = wie
-## bisher das Symbol. Das Raster setzt es vor `show_entry`.
+## bisher das Symbol. Ein Item mit Bild (`ItemIconConfig`, z. B. Erz und Barren) zeigt auch mit
+## dem Flag sein Bild; der Name steht dann im Infokasten. Das Raster setzt es vor `show_entry`.
 @export var show_label: bool = false
 ## Marke oben links (bei einer Tasche "▦ 5×4", die Innengröße); leer = keine. Das Raster setzt sie
 ## vor `show_entry`.
@@ -212,7 +213,7 @@ func get_tile_background() -> Color:
 func _has_own_color() -> bool:
 	if tile_tint.a > 0.0:
 		return true
-	return show_label and _item != null and _item.color.a > 0.0
+	return _uses_label() and _item.color.a > 0.0
 
 
 ## Der Hintergrund beim Überfahren: ein Item mit eigener Farbe wird um `hover_lighten` heller, die
@@ -228,7 +229,7 @@ func _get_hover_background() -> Color:
 func _get_resting_background() -> Color:
 	if tile_tint.a > 0.0:
 		return tile_tint
-	if show_label and _item != null and _item.color.a > 0.0:
+	if _uses_label() and _item.color.a > 0.0:
 		return _item.color
 	return ui_config.tile_background
 
@@ -430,9 +431,21 @@ func _notification(what: int) -> void:
 ## Der Schriftzug des Items: bei höchstens `short_label_max_cells` Feldern der Kurzname, sonst der
 ## volle Name. Leer ohne Beschriftung (Flag aus).
 func get_label_text() -> String:
-	if not show_label or _item == null:
+	if not _uses_label():
 		return ""
 	return _item.get_grid_label(_cells.size(), ui_config.short_label_max_cells)
+
+
+## Zeigt das Item Schriftzug und Farbe statt seines Symbols? Nur mit dem Flag und nur ohne Bild.
+func _uses_label() -> bool:
+	return show_label and _item != null and not _has_picture()
+
+
+## Hat das Item ein Bild in der `ItemIconConfig` (nicht nur eine Platzhalter-Farbe)?
+func _has_picture() -> bool:
+	if _item == null or _icon == null or _icon.config == null:
+		return false
+	return _icon.config.get_texture(_item.icon_ref) != null
 
 
 ## Ordnet Symbol und Marke in der obersten linken Zelle an.
@@ -448,7 +461,7 @@ func _layout() -> void:
 	_icon.size = Vector2(ui_config.cell_icon_size_px, ui_config.cell_icon_size_px)
 	_icon.position = icon_cell_origin + (cell_extent - _icon.size) / 2.0
 	_icon.show_item(_item, true)
-	_icon.visible = not show_label
+	_icon.visible = not _uses_label()
 	_layout_name_label()
 
 	_badge.visible = _upgrade_level > 0
@@ -462,8 +475,8 @@ func _layout() -> void:
 ## umgebrochen (`clip_text`).
 func _layout_name_label() -> void:
 	_layout_count_and_marker()
-	_name_label.visible = show_label
-	if not show_label:
+	_name_label.visible = _uses_label()
+	if not _uses_label():
 		return
 	var font_size_px := ui_config.label_font_size_px
 	if _cells.size() == 1:

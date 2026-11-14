@@ -86,3 +86,22 @@ func test_a_colored_item_gets_eight_percent_lighter_when_hovered() -> void:
 	view._on_mouse_entered()
 
 	assert_eq(view.get_tile_background(), resting.lightened(config.hover_lighten))
+
+
+func test_an_item_with_a_picture_shows_it_instead_of_label_and_color() -> void:
+	# Kupfererz hat ein Bild in der `ItemIconConfig`; der Name steht im Infokasten.
+	var view := add_child_autofree(ViewScene.instantiate()) as GridItemView
+	view.show_label = true
+	view.show_entry(
+		GridItemEntry.create("stack-1", "raw_ore_copper", 0, 0, 0, false, 12),
+		GridLayouts.GridName.STORAGE,
+		game_content.get_item("raw_ore_copper"),
+		StatBlock.new(),
+		0
+	)
+
+	assert_true((view.get_node("%Icon") as Control).visible)
+	assert_false(_name_label(view).visible)
+	assert_eq(view.get_label_text(), "")
+	assert_eq(view.get_tile_background(), config.tile_background)
+	assert_eq((view.get_node("%CountLabel") as Label).text, "12")
