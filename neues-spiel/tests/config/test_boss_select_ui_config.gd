@@ -49,8 +49,26 @@ func test_the_record_text_needs_two_number_placeholders() -> void:
 	assert_string_contains(" ".join(config.validate()), "record_format")
 
 
-func test_a_default_config_is_valid() -> void:
-	assert_eq(BossSelectUiConfig.new().validate(), [] as Array[String])
+func test_a_default_config_with_rating_texts_is_valid() -> void:
+	# PRD Balancing-Leiter 7.4: Die Bewertung nimmt Wörter und Farben aus dem Dungeon.
+	var config := BossSelectUiConfig.new()
+	assert_eq(config.validate(), ["rating_ui fehlt."] as Array[String])
+
+	config.rating_ui = DungeonUiConfig.new()
+	assert_eq(config.validate(), [] as Array[String])
+
+
+func test_a_tier_text_without_its_placeholder_is_rejected() -> void:
+	var config := BossSelectUiConfig.new()
+	config.rating_ui = DungeonUiConfig.new()
+	config.tier_locked_tooltip_format = "Gesperrt"
+	config.tier_button_min_size_px = 0
+
+	var problems := config.validate()
+
+	assert_true(problems.has("tier_locked_tooltip_format braucht den Platzhalter {tier}."))
+	assert_true(problems.has("tier_locked_tooltip_format braucht den Platzhalter {previous}."))
+	assert_true(problems.has("tier_button_min_size_px muss mindestens 1 sein (ist 0)."))
 
 
 func test_the_best_time_text_needs_one_text_placeholder() -> void:

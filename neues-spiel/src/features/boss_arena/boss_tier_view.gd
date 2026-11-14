@@ -1,0 +1,106 @@
+class_name BossTierView
+extends RefCounted
+## Was die Zeile der Boss-Auswahl zur gewählten Stufe zeigt (PRD Balancing-Leiter 7.4): fertige
+## Texte, die das Panel aus Stufe, Affixen, Belohnung und Bewertung baut. Die Zeile rechnet nichts.
+
+## Die Affixe der Stufe in einer Zeile, oder der Text "keine Affixe".
+var affix_text: String = ""
+## Die Beschreibungen der Affixe, eine je Zeile (leer ohne Affix).
+var affix_tooltip: String = ""
+## Die Belohnung der Stufe.
+var reward_text: String = ""
+## Deine Stärke und die Zielstärke.
+var power_text: String = ""
+## Schaden pro Sekunde und effektives Leben (Tooltip der Stärke).
+var power_tooltip: String = ""
+## Die Bewertung als Wort.
+var rating_text: String = ""
+## Die Farbe der Bewertung.
+var rating_color: Color = Color.WHITE
+
+
+## Die Anzeige dieser Stufe des Bosses für die Figur mit diesen Endwerten (Kampf ohne Gewichtung)
+## und Talenten: Affixe, Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon.
+static func build(
+	encounter: BossEncounterConfig,
+	tier: int,
+	content: GameContent,
+	final_stats: FinalStats,
+	talent_nodes: Array[MasteryNodeDef],
+	ui: BossSelectUiConfig
+) -> BossTierView:
+	var view := BossTierView.new()
+	var tier_def := encounter.tiers.get_tier(tier)
+	view._describe_affixes(BossTierCalc.get_affixes(tier_def, content.boss_affixes), ui)
+	view.reward_text = _describe_reward(tier_def, content, ui)
+	var player := PlayerPower.compute(
+		final_stats,
+		CharacterStats.compute_final_stats([], {}, content),
+		content.dungeon.abilities.fireball,
+		content.character_config,
+		content.dungeon.power,
+		talent_nodes
+	)
+	var target := BossTierCalc.compute_recommended_power(
+		encounter.tiers, tier, content.boss_affixes
+	)
+	var rating := RecommendedPower.rate(player.power, target, content.dungeon.recommended_power)
+	view.power_text = (
+		ui
+		. power_format
+		. format(
+			{
+				"power": GermanNumberFormat.format_whole_number(player.power),
+				"target": GermanNumberFormat.format_whole_number(target),
+			}
+		)
+	)
+	view.power_tooltip = (
+		ui
+		. rating_ui
+		. power_tooltip_format
+		. format(
+			{
+				"dps": GermanNumberFormat.format_whole_number(player.dps),
+				"ehp": GermanNumberFormat.format_whole_number(player.ehp),
+			}
+		)
+	)
+	view.rating_text = ui.rating_ui.rating_format.format(
+		{"rating": ui.rating_ui.get_rating_text(rating)}
+	)
+	view.rating_color = ui.rating_ui.get_rating_color(rating)
+	return view
+
+
+func _describe_affixes(affixes: Array[BossAffixDef], ui: BossSelectUiConfig) -> void:
+	if affixes.is_empty():
+		affix_text = ui.no_affix_text
+		return
+	var names: Array[String] = []
+	var lines: Array[String] = []
+	for affix in affixes:
+		names.append(ui.affix_format.format({"icon": affix.icon, "name": affix.display_name}))
+		lines.append(
+			ui.affix_tooltip_format.format(
+				{"name": affix.display_name, "description": affix.description}
+			)
+		)
+	affix_text = ui.affix_separator.join(names)
+	affix_tooltip = "\n".join(lines)
+
+
+static func _describe_reward(
+	tier_def: BossTierDef, content: GameContent, ui: BossSelectUiConfig
+) -> String:
+	var parts: Array[String] = []
+	if tier_def.extra_offered_items == 1:
+		parts.append(ui.reward_one_card_text)
+	elif tier_def.extra_offered_items > 1:
+		parts.append(ui.reward_cards_format.format({"count": str(tier_def.extra_offered_items)}))
+	if tier_def.loot_quality != ItemQuality.Tier.NORMAL:
+		var quality_name := content.quality_config.get_tier_def(tier_def.loot_quality).display_name
+		parts.append(ui.reward_quality_format.format({"quality": quality_name}))
+	if parts.is_empty():
+		return ui.reward_none_text
+	return ui.reward_format.format({"reward": ", ".join(parts)})

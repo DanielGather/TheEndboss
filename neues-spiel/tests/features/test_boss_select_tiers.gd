@@ -1,0 +1,67 @@
+extends UiStateTestCase
+
+# Neu (PRD Balancing-Leiter 7.4): Jede Zeile der Boss-Auswahl hat die Stufenwahl. Offen ist eine
+# Stufe über der höchsten geschafften, gewählt ist anfangs die höchste offene. Darunter stehen die
+# Affixe, die Belohnung und Stärke, Ziel und Bewertung der Stufe; der Kampf-Knopf übergibt die
+# Stufe an die Arena. Echter Inhalt, Warlock: Stufe 3 = Gepanzert und Wütend, +1 Karte in "Gut".
+
+const BossSelectPanelScene = preload("res://src/features/boss_arena/boss_select_panel.tscn")
+
+
+func after_each() -> void:
+	BossArena.selected_tier = 1
+	super.after_each()
+
+
+func _warlock_row(cleared_tier: int = 0) -> BossSelectRow:
+	var records: Dictionary[String, BossRecord] = {}
+	if cleared_tier > 0:
+		records["warlock"] = BossRecord.create(
+			cleared_tier, cleared_tier, 1000, 1, "", cleared_tier
+		)
+	start_game_with(SaveData.create_new(game_content).with_boss_records(records))
+	var panel := add_child_autofree(BossSelectPanelScene.instantiate()) as BossSelectPanel
+	return panel.get_rows()[0]
+
+
+func _text(row: BossSelectRow, label_name: String) -> String:
+	return (row.get_node("%" + label_name) as Label).text
+
+
+func test_a_new_character_can_only_choose_tier_one() -> void:
+	var row := _warlock_row()
+
+	var buttons := row.get_tier_buttons()
+	assert_eq(buttons.size(), 4)
+	assert_false(buttons[0].disabled)
+	assert_true(buttons[0].button_pressed)
+	assert_true(buttons[1].disabled)
+	assert_eq(buttons[1].tooltip_text, "Sieg auf Stufe 1 öffnet Stufe 2.")
+	assert_eq(_text(row, "AffixLabel"), "Keine Affixe: der Kampf wie gewohnt")
+	assert_eq(_text(row, "RewardLabel"), "Belohnung: wie gewohnt")
+	assert_string_contains(_text(row, "PowerLabel"), "Ziel: 150")
+	assert_string_starts_with(_text(row, "RatingLabel"), "Bewertung: ")
+
+
+func test_after_tier_two_the_third_is_chosen_with_its_affixes_and_reward() -> void:
+	var row := _warlock_row(2)
+
+	assert_eq(row.get_selected_tier(), 3)
+	assert_false(row.get_tier_buttons()[2].disabled)
+	assert_true(row.get_tier_buttons()[3].disabled)
+	assert_eq(_text(row, "AffixLabel"), "🛡 Gepanzert  ·  😡 Wütend")
+	assert_string_contains(
+		(row.get_node("%AffixLabel") as Label).tooltip_text, "Gepanzert: Boss und Ziele"
+	)
+	assert_eq(_text(row, "RewardLabel"), "Belohnung: +1 Karte zur Auswahl, Beute in Qualität Gut")
+
+
+func test_choosing_a_tier_shows_it_and_the_fight_takes_it_along() -> void:
+	var row := _warlock_row(2)
+
+	row.get_tier_buttons()[1].pressed.emit()
+	assert_eq(_text(row, "AffixLabel"), "🛡 Gepanzert")
+	assert_eq(_text(row, "RewardLabel"), "Belohnung: +1 Karte zur Auswahl")
+	(row.get_node("%FightButton") as Button).pressed.emit()
+
+	assert_eq(BossArena.selected_tier, 2)

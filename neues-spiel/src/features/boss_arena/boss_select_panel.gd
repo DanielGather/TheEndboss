@@ -1,9 +1,10 @@
 class_name BossSelectPanel
 extends VBoxContainer
 ## Die Boss-Auswahl (neu, ohne Vorbild in TheIdle): eine Zeile je Boss mit Name, bisherigen
-## Versuchen und Siegen und dem Knopf "Kampf beginnen". Der Knopf bittet mit
-## `fullscreen_scene_requested` um die Arena des Boss; die Hauptszene öffnet sie im ganzen Fenster
-## (call down, signal up).
+## Versuchen und Siegen, der Stufenwahl (PRD Balancing-Leiter 7.4: Affixe, Belohnung, Stärke und
+## Bewertung der gewählten Stufe) und dem Knopf "Kampf beginnen". Der Knopf setzt die gewählte Stufe
+## (`BossArena.selected_tier`) und bittet mit `fullscreen_scene_requested` um die Arena des Boss;
+## die Hauptszene öffnet sie im ganzen Fenster (call down, signal up).
 ##
 ## Das Panel liest nur den `GameState` (Beschluss 35): `refresh()` einmal in `_ready()` und bei
 ## jedem Signal, das die Zahlen ändert (`load_state_changed`, `boss_records_changed`). Vor dem Laden
@@ -21,6 +22,9 @@ const BossSelectRowScene = preload("res://src/features/boss_arena/boss_select_ro
 ## Welche Arena zu welchem Boss gehört.
 @export var roster: BossRoster
 
+## Die gewählte Stufe je Boss (`boss_id` -> Stufe); bleibt beim Auffrischen stehen.
+var _selected_tiers: Dictionary[String, int] = {}
+
 @onready var _panel: TitledPanel = %Panel
 @onready var _intro_label: Label = %IntroLabel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
@@ -33,6 +37,7 @@ func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.boss_records_changed.connect(refresh)
+	GameState.stats_changed.connect(refresh)
 	refresh()
 
 
@@ -68,6 +73,7 @@ func _add_row(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 		encounter.boss_id, BossRecord.create_empty()
 	)
 	var row := BossSelectRowScene.instantiate() as BossSelectRow
+	row.ui_config = ui_config
 	_rows.add_child(row)
 	var record_text: String = ui_config.record_format % [record.attempts, record.wins]
 	if record.has_best_time():
@@ -79,7 +85,40 @@ func _add_row(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 			)
 		)
 	row.show_boss(encounter.display_name, record_text, ui_config.fight_button)
-	row.fight_requested.connect(fullscreen_scene_requested.emit.bind(entry.arena_scene))
+	row.fight_requested.connect(_on_fight_requested.bind(encounter.boss_id, entry.arena_scene))
+	if encounter.tiers == null:
+		return
+	var highest := GameState.get_highest_unlocked_boss_tier(encounter.boss_id)
+	var remembered: int = _selected_tiers.get(encounter.boss_id, highest)
+	var selected := clampi(remembered, 1, highest)
+	_selected_tiers[encounter.boss_id] = selected
+	row.show_tiers(encounter.tiers.get_tier_count(), highest, selected)
+	_show_tier(row, encounter, selected)
+	row.tier_selected.connect(_on_tier_selected.bind(row, encounter))
+
+
+func _show_tier(row: BossSelectRow, encounter: BossEncounterConfig, tier: int) -> void:
+	row.show_tier_view(
+		BossTierView.build(
+			encounter,
+			tier,
+			GameState.game_content,
+			GameState.get_final_stats(),
+			GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
+			ui_config
+		)
+	)
+
+
+func _on_tier_selected(tier: int, row: BossSelectRow, encounter: BossEncounterConfig) -> void:
+	_selected_tiers[encounter.boss_id] = tier
+	_show_tier(row, encounter, tier)
+
+
+func _on_fight_requested(boss_id: String, arena_scene: PackedScene) -> void:
+	var tier: int = _selected_tiers.get(boss_id, 1)
+	BossArena.selected_tier = tier
+	fullscreen_scene_requested.emit(arena_scene)
 
 
 func _on_load_state_changed(_new_state: int) -> void:

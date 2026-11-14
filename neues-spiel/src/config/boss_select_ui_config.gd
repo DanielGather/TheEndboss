@@ -20,6 +20,36 @@ extends Resource
 ## Beschriftung des Knopfes, der den Kampf beginnt.
 @export var fight_button: String = "Kampf beginnen"
 
+@export_group("Stufen")
+## Beschriftung vor den Stufenknöpfen.
+@export var tier_label: String = "Stufe:"
+## Breite und Höhe eines Stufenknopfs in Pixeln (mindestens 1). Beispiel: 40.
+@export var tier_button_min_size_px: int = 40
+## Tooltip einer gesperrten Stufe; Platzhalter `{tier}` und `{previous}` (die Stufe davor).
+@export var tier_locked_tooltip_format: String = "Sieg auf Stufe {previous} öffnet Stufe {tier}."
+## Zeile ohne Affix (Stufe 1).
+@export var no_affix_text: String = "Keine Affixe: der Kampf wie gewohnt"
+## Ein Affix in der Zeile; Platzhalter `{icon}` und `{name}`.
+@export var affix_format: String = "{icon} {name}"
+## Zwischen zwei Affixen.
+@export var affix_separator: String = "  ·  "
+## Eine Zeile im Tooltip der Affixe; Platzhalter `{name}` und `{description}`.
+@export var affix_tooltip_format: String = "{name}: {description}"
+## Belohnung ohne Zusatz.
+@export var reward_none_text: String = "Belohnung: wie gewohnt"
+## Belohnung mit Zusatz; Platzhalter `{reward}` (die Teile unten, mit Komma).
+@export var reward_format: String = "Belohnung: {reward}"
+## Genau eine Karte mehr.
+@export var reward_one_card_text: String = "+1 Karte zur Auswahl"
+## Mehrere Karten mehr; Platzhalter `{count}`.
+@export var reward_cards_format: String = "+{count} Karten zur Auswahl"
+## Bessere Qualität; Platzhalter `{quality}` (Name der Stufe, z. B. "Gut").
+@export var reward_quality_format: String = "Beute in Qualität {quality}"
+## Stärke und Ziel; Platzhalter `{power}` und `{target}`.
+@export var power_format: String = "Deine Stärke: {power}  ·  Ziel: {target}"
+## Wörter und Farben der Bewertung: dieselben wie im Dungeon.
+@export var rating_ui: DungeonUiConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jeder Text ist gesetzt, und die Vorlage hat
 ## die Platzhalter, die der Code einsetzt.
@@ -38,4 +68,36 @@ func validate() -> Array[String]:
 		problems.append('record_format braucht zwei Platzhalter "%d" (Versuche, Siege).')
 	if best_time_format.count("%s") != 1:
 		problems.append('best_time_format braucht einen Platzhalter "%s" (die Zeit).')
+	problems.append_array(_find_tier_problems())
+	return problems
+
+
+func _find_tier_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if tier_button_min_size_px < 1:
+		problems.append(
+			"tier_button_min_size_px muss mindestens 1 sein (ist %d)." % tier_button_min_size_px
+		)
+	if rating_ui == null:
+		problems.append("rating_ui fehlt.")
+	var templates: Dictionary[String, PackedStringArray] = {
+		"tier_label": PackedStringArray(),
+		"tier_locked_tooltip_format": PackedStringArray(["tier", "previous"]),
+		"no_affix_text": PackedStringArray(),
+		"affix_format": PackedStringArray(["icon", "name"]),
+		"affix_tooltip_format": PackedStringArray(["name", "description"]),
+		"reward_none_text": PackedStringArray(),
+		"reward_format": PackedStringArray(["reward"]),
+		"reward_one_card_text": PackedStringArray(),
+		"reward_cards_format": PackedStringArray(["count"]),
+		"reward_quality_format": PackedStringArray(["quality"]),
+		"power_format": PackedStringArray(["power", "target"]),
+	}
+	for text_name in templates:
+		var text: String = get(text_name)
+		if text.strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+		for placeholder in templates[text_name]:
+			if not text.contains("{%s}" % placeholder):
+				problems.append("%s braucht den Platzhalter {%s}." % [text_name, placeholder])
 	return problems
