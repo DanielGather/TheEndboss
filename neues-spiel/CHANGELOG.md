@@ -64,6 +64,7 @@
 - Neu: Mehr Beute auf höheren Boss-Stufen: Stufe 2 eine Karte mehr zur Auswahl, Stufe 3 eine Karte mehr und die Beute in Qualität „Gut“, Stufe 4 zwei Karten mehr in „Gut“. Die Karte zeigt die Qualität und die Werte mit Zuschlag
 - Neu: Die Boss-Auswahl hat bei jedem Boss die Stufenwahl. Darunter stehen die Affixe der Stufe (Beschreibung im Tooltip), die Belohnung, deine Stärke, die Zielstärke und die Bewertung (Sehr schwer bis Leicht) wie im Dungeon
 - Geändert: Der Spielstand merkt sich je Boss die höchste geschaffte Stufe. Wer einen Boss schon besiegt hat, hat Stufe 1 geschafft
+- Neu: Das Regeln-Fenster hat die Seite „Stärke und Stufen“: was deine Stärke bedeutet, die Stufen jedes Dungeons mit ihrem Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und Zielstärke und alle Boss-Affixe
 - Behoben: Im Dungeon wirkte der eigene Lebensraub-Anteil des zweiten Feuerballs des Zwillingsfeuers nicht (der Treffer heilte wie ein normaler Feuerball)
 
 ## 0.1.6 – 08.11.2026
