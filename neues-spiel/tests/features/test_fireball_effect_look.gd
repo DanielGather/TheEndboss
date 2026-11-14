@@ -35,7 +35,9 @@ func test_the_real_config_shows_the_effect_look_and_hides_the_sprite() -> void:
 	assert_false(view.is_sunfire())
 
 
-func test_a_sunfire_gets_the_corona_and_a_bigger_trail() -> void:
+func test_a_sunfire_is_bigger_and_has_no_corona_in_the_real_config() -> void:
+	# Daniel (15.11.2026): Der Strahlenkranz war zu viel, er ist in der Config aus.
+	assert_eq(weapon.sprite_config.effect_look.sunfire_ray_count, 0)
 	var sunfire := _flight()
 	sunfire.talents = FireballTalents.new()
 	sunfire.talents.set_sunfire(2.5)

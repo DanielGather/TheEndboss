@@ -4,3 +4,9 @@
 
 [resource]
 script = ExtResource("1_look")
+core_color = Color(1, 0.72, 0.38, 1)
+glow_color = Color(0.95, 0.36, 0.06, 0.8)
+trail_start_color = Color(1, 0.55, 0.16, 1)
+trail_end_color = Color(0.6, 0.1, 0, 0)
+sunfire_ray_count = 0
+impact_color = Color(1, 0.5, 0.12, 1)
