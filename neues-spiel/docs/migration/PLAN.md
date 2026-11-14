@@ -715,6 +715,22 @@ Grundlage: `docs/PRD_Account_Meilensteine.md` (Version 1.0, Entscheidung mit Dan
 - [x] **Etappe 6: Hinweis am Lauf-/Kampfende** — „Meilenstein erreicht“ mit Knopf „Zu den Meilensteinen“ — *neu*
 - [x] **Etappe 7: Abschluss** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
 
+## Balancing-Leiter (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Daniel vom 14.11. oben im PRD). Nach jeder Etappe `tools/check.ps1` grün, Commit.
+
+- [ ] **Etappe 1: Power über alle Quellen** — Talente als DPS-Faktoren in `PlayerPower`, Aufteilung nach Quelle, Meilensteine abgesichert — *neu*
+- [ ] **Etappe 2: Referenzfiguren** — `ReferenceCharacterDef` + Start-Figuren, Rechnung Figur → Endwerte → Power — *neu*
+- [ ] **Etappe 3: Budget** — `PowerBudgetConfig`, Budget-Prüfung, Test — *neu*
+- [ ] **Etappe 4: Dungeon-Stufen** — Krypta 4 Stufen, Drop-Bonus je Stufe — *neu*
+- [ ] **Etappe 5: Boss-Stufen (Domain, Spielstand)** — Stufen je Boss, Kurven, Affixe, Zielstärke, Schema + Migration — *neu*
+- [ ] **Etappe 6: Affixe wirken** — in Warlock, Deathknight und Seelenhirte — *neu*
+- [ ] **Etappe 7: Belohnung je Stufe** — Karten in der Beute-Auswahl, Qualitätsstufe — *neu*
+- [ ] **Etappe 8: Boss-Auswahl** — Stufenwahl, Affixe, Belohnung, Bewertung — *neu*
+- [ ] **Etappe 9: Dev-Tabelle „Balancing-Leiter“** — *neu*
+- [ ] **Etappe 10: Einstellen** — Meilenstein-Werte, Zielstärken, Affix-Werte, Seelenhirte-Anteil 0 — *neu*
+- [ ] **Etappe 11: Abschluss** — Regeln-Seite, Leitfaden, CHANGELOG, NOTES — *neu*
+
 ---
 
 ## Phase 10 – Plattform
