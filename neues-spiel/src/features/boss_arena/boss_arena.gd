@@ -583,7 +583,12 @@ func _enter_result() -> void:
 func _book_result(is_victory: bool) -> void:
 	var totals_outcome := GameState.record_combat_totals(
 		CombatRunTotals.create(
-			_damage_dealt, 0, _encounter.get_fight_time_ms(), 0, _count_fireball_kills()
+			_damage_dealt,
+			0,
+			_encounter.get_fight_time_ms(),
+			0,
+			_count_fireball_kills(),
+			_boss.get_kill_count() if _boss != null else 0
 		)
 	)
 	_log_booking_failure(totals_outcome, "Schaden")

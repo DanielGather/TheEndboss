@@ -52,6 +52,8 @@ signal boss_records_changed
 signal dungeon_progress_changed
 ## Der Fortschritt der Talentbäume (Kills oder gewählte Optionen) hat sich geändert.
 signal mastery_changed
+## Der Fortschritt der Meilensteine (Gesamt-Kills oder verteilte Punkte) hat sich geändert.
+signal meta_progression_changed
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -753,9 +755,47 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 			. with_ability_mastery(
 				MasteryCalc.add_kills(save_data.ability_mastery, run_totals.kills_by_ability)
 			)
+			. with_meta_progression(_meta_with_kills(run_totals.get_all_kills()))
 		)
 	)
 	return Outcome.success()
+
+
+## Der Fortschritt der Meilensteine (PRD Account-Meilensteine 4.4); ohne Spiel leer.
+func get_meta_progression() -> MetaProgressionState:
+	if not has_game():
+		return MetaProgressionState.create_empty()
+	return save_data.meta_progression
+
+
+## Die noch nicht verteilten Meilenstein-Punkte.
+func get_available_milestone_points() -> int:
+	return MilestoneCalc.get_available_points(
+		get_meta_progression(), game_content.meta_progression.milestones
+	)
+
+
+## Legt einen Meilenstein-Punkt in den Bonus dieses Werts (PRD 6.1). Speichert.
+func invest_milestone_point(stat: Stats.StatKey) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_milestone_plan(
+		MilestonePoints.plan_invest(save_data.meta_progression, game_content.meta_progression, stat)
+	)
+
+
+## Nimmt einen Meilenstein-Punkt aus dem Bonus dieses Werts zurück, sofort und kostenlos (PRD 6.1).
+## Speichert.
+func withdraw_milestone_point(stat: Stats.StatKey) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_milestone_plan(
+		MilestonePoints.plan_withdraw(
+			save_data.meta_progression, game_content.meta_progression, stat
+		)
+	)
 
 
 ## Wählt im Talentbaum der Fähigkeit eine Option eines freien Rangs (PRD Feuerball-Talentbaum 6):
@@ -915,13 +955,24 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 
 ## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items. Der
 ## Fortschritt der Talentbäume bleibt (PRD Feuerball-Talentbaum 14: bis Daniel es anders
-## entscheidet).
+## entscheidet), der der Meilensteine nach ihrer Config (`MetaProgressionReset.on_hard_reset`).
 func reset_progress() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	_adopt(SaveData.create_new(game_content).with_ability_mastery(save_data.ability_mastery))
+	_adopt(
+		(
+			SaveData
+			. create_new(game_content)
+			. with_ability_mastery(save_data.ability_mastery)
+			. with_meta_progression(
+				MetaProgressionReset.on_hard_reset(
+					save_data.meta_progression, game_content.meta_progression.reset
+				)
+			)
+		)
+	)
 	_request_save()
 	return Outcome.success()
 
@@ -1034,6 +1085,22 @@ func _commit_crafting(result: CraftResult) -> void:
 	_request_save()
 
 
+## Die Meilensteine mit `kills` Kills mehr (`AccountKillTracker`); ohne Kills derselbe Stand.
+func _meta_with_kills(kills: int) -> MetaProgressionState:
+	if kills <= 0:
+		return save_data.meta_progression
+	return save_data.meta_progression.with_kill_count(
+		AccountKillTracker.add_kills(save_data.meta_progression.total_kill_count, kills)
+	)
+
+
+func _commit_milestone_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	_commit(save_data.with_meta_progression((plan as MilestonePointPlan).state))
+	return Outcome.success()
+
+
 ## Übernimmt den neuen Stand einer Aktion: Signale, Speichern.
 func _commit(updated_save_data: SaveData) -> void:
 	_replace_save_data(updated_save_data)
@@ -1058,6 +1125,7 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	boss_records_changed.emit()
 	dungeon_progress_changed.emit()
 	mastery_changed.emit()
+	meta_progression_changed.emit()
 	stats_changed.emit()
 
 
@@ -1093,6 +1161,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		dungeon_progress_changed.emit()
 	if previous.ability_mastery != updated_save_data.ability_mastery:
 		mastery_changed.emit()
+	if previous.meta_progression != updated_save_data.meta_progression:
+		meta_progression_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

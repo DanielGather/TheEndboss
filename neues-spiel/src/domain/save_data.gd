@@ -154,7 +154,8 @@ static func create_new(game_content: GameContent) -> SaveData:
 
 ## Ein Neustart von ganz vorne, der die Aufzeichnungen behält: Alles ist wie bei `create_new`, nur
 ## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte), die Boss-Rekorde und der Fortschritt
-## der Talentbäume stammen von hier.
+## der Talentbäume stammen von hier. Die Meilensteine bleiben, wenn die Config es sagt
+## (`MetaProgressionReset.on_soft_reset`).
 func restarted_keeping_records(game_content: GameContent) -> SaveData:
 	return (
 		SaveData
@@ -162,6 +163,11 @@ func restarted_keeping_records(game_content: GameContent) -> SaveData:
 		. with_account_stats(account_stats)
 		. with_boss_records(boss_records)
 		. with_ability_mastery(ability_mastery)
+		. with_meta_progression(
+			MetaProgressionReset.on_soft_reset(
+				meta_progression, game_content.meta_progression.reset
+			)
+		)
 	)
 
 
