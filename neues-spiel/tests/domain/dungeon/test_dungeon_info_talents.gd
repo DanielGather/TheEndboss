@@ -64,6 +64,13 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 					"Glutsamen: Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die"
 					+ " alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
 				),
+				"Rang 5 – ab 15.000 Kills",
+				(
+					"Meisterkarte: Schaltet eine neue seltene Level-up-Karte frei, passend zu"
+					+ " deiner Wahl auf Rang 4: Korona nach Sonnenfeuer, Splitterregen nach"
+					+ " Splitterglut, Flächenbrand nach Glutsamen. Wählst du auf Rang 4 um, wechselt"
+					+ " auch die Karte."
+				),
 			]
 			as Array[String]
 		)
@@ -74,3 +81,10 @@ func test_the_page_has_a_label() -> void:
 	assert_eq(
 		_game_content.dungeon.info_ui.get_category_label(InfoSection.Category.TALENTS), "Talente"
 	)
+
+
+func test_a_master_card_on_the_upgrade_page_names_its_talents() -> void:
+	var lines := _texts_in(_build(), InfoSection.Category.UPGRADES)
+
+	assert_has(lines, "Nur mit den Talenten Sonnenfeuer, Meisterkarte")
+	assert_has(lines, "Nur mit den Talenten Glutsamen, Meisterkarte")

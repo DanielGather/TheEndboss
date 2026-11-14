@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_layout")
-positions = Array[PackedVector2Array]([PackedVector2Array(0.35, 0.85, 0.65, 0.85), PackedVector2Array(0.2, 0.62, 0.5, 0.62, 0.8, 0.62), PackedVector2Array(0.35, 0.4, 0.65, 0.4), PackedVector2Array(0.2, 0.2, 0.5, 0.2, 0.8, 0.2)])
+positions = Array[PackedVector2Array]([PackedVector2Array(0.35, 0.85, 0.65, 0.85), PackedVector2Array(0.2, 0.62, 0.5, 0.62, 0.8, 0.62), PackedVector2Array(0.35, 0.4, 0.65, 0.4), PackedVector2Array(0.2, 0.2, 0.5, 0.2, 0.8, 0.2), PackedVector2Array(0.5, 0.04)])

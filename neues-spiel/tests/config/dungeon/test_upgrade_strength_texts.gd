@@ -50,6 +50,9 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"spark_souls": "1 Funken je EXP-Orb, durchschlagen 0 Gegner",
 	"phoenix_ash": "Einmal wiederbeleben mit 50 % Leben, dazu eine Explosion",
 	"firestorm": "Neue Fähigkeit",
+	"fireball_korona": "Flammenschweif 1 s, 10 % je 0,25 s",
+	"fireball_shard_rain": "Splitter zerfallen noch einmal in 2",
+	"fireball_wildfire": "+50 % Pfützenradius",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

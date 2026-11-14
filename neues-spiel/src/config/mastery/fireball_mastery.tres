@@ -186,9 +186,22 @@ script = ExtResource("2_rank")
 required_kills = 7500
 options = Array[ExtResource("3_node")]([SubResource("sonnenfeuer"), SubResource("splitterglut"), SubResource("glutsamen")])
 
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"fireball_meisterkarte"
+display_name = "Meisterkarte"
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Wahl auf Rang 4: Korona nach Sonnenfeuer, Splitterregen nach Splitterglut, Flächenbrand nach Glutsamen. Wählst du auf Rang 4 um, wechselt auch die Karte."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"fireball"
 display_name = "Feuerball"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5")])
 glyph_layout = ExtResource("6_layout")

@@ -125,6 +125,9 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"spark_souls",
 		"phoenix_ash",
 		"firestorm",
+		"fireball_korona",
+		"fireball_shard_rain",
+		"fireball_wildfire",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

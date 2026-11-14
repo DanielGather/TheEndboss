@@ -67,7 +67,7 @@ func test_locked_nodes_show_the_lock_and_their_threshold() -> void:
 	var screen := _build_screen()
 
 	var buttons := _buttons(screen)
-	assert_eq(buttons.size(), 10, "Ränge 1 bis 4 mit 2, 3, 2 und 3 Optionen")
+	assert_eq(buttons.size(), 11, "Ränge 1 bis 5 mit 2, 3, 2, 3 und 1 Option")
 	for button in buttons:
 		assert_eq(button.state, MasteryCalc.NodeState.LOCKED)
 		assert_eq(button.text, "🔒")
@@ -171,3 +171,36 @@ func test_the_dev_tools_add_kills_unlock_every_rank_and_reset() -> void:
 	(buttons[2] as Button).pressed.emit()
 
 	assert_eq(GameState.get_mastery_progress(FIREBALL).total_kills, 0)
+
+
+func test_switching_rank_four_names_the_master_card_that_comes_into_the_pool() -> void:
+	start_game_with(_with_fireball(15000, [0, 0, 0, 2] as Array[int]))
+	var screen := _build_screen()
+	var message := screen.get_node("%MessageLabel") as Label
+
+	screen.select_node(3, 0)
+	_choose_button(screen).pressed.emit()
+
+	assert_eq(message.text, "Neu im Level-up-Pool: Korona")
+	assert_true(message.visible)
+	assert_eq(message.theme_type_variation, &"AccentLabel", "ein Hinweis, kein Fehler")
+
+
+func test_a_choice_without_a_new_master_card_shows_no_hint() -> void:
+	start_game_with(_with_fireball(15000, [0, 0, 0, 2] as Array[int]))
+	var screen := _build_screen()
+
+	screen.select_node(0, 1)
+	_choose_button(screen).pressed.emit()
+
+	assert_false((screen.get_node("%MessageLabel") as Label).visible)
+
+
+func test_the_master_card_node_shows_no_empty_value_line() -> void:
+	start_game_with(_with_fireball(15000, [0, 0, 0, 0] as Array[int]))
+	var screen := _build_screen()
+
+	screen.select_node(4, 0)
+
+	assert_false((screen.get_node("%DetailStrengthLabel") as Label).visible)
+	assert_true((screen.get_node("%DetailDescriptionLabel") as Label).visible)

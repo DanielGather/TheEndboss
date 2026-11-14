@@ -28,6 +28,10 @@
 [ext_resource type="Script" path="res://src/config/dungeon/instant_heal_effect.gd" id="x_iheal"]
 [ext_resource type="Script" path="res://src/config/dungeon/instant_xp_effect.gd" id="x_ixp"]
 [ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="x_area"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/korona_effect.gd" id="m_korona"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/shard_rain_effect.gd" id="m_shard_rain"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/wildfire_effect.gd" id="m_wildfire"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="m_puddle"]
 [ext_resource type="Script" path="res://src/config/dungeon/move_speed_bonus_effect.gd" id="x_move"]
 [ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="x_pickup"]
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_vulnerability_effect.gd" id="x_vuln"]
@@ -642,6 +646,103 @@ rarity = 3
 max_picks_per_run = 1
 fusion_requires_ids = PackedStringArray("fire_wave", "flame_cloak")
 
+[sub_resource type="Resource" id="M_korona_trail_1"]
+script = ExtResource("m_puddle")
+duration_ms = 1000.0
+radius_px = 30.0
+damage_percent = 10.0
+tick_ms = 250.0
+lifesteal_coefficient = 0.3
+max_puddles = 60
+fill_color = Color(1, 0.78, 0.25, 0.4)
+edge_color = Color(1, 0.9, 0.5, 0.6)
+edge_width_px = 1.5
+z_index = -1
+
+[sub_resource type="Resource" id="M_korona_1"]
+script = ExtResource("m_korona")
+trail = SubResource("M_korona_trail_1")
+drop_interval_px = 60.0
+
+[sub_resource type="Resource" id="M_korona_trail_2"]
+script = ExtResource("m_puddle")
+duration_ms = 2000.0
+radius_px = 30.0
+damage_percent = 12.5
+tick_ms = 250.0
+lifesteal_coefficient = 0.3
+max_puddles = 80
+fill_color = Color(1, 0.78, 0.25, 0.4)
+edge_color = Color(1, 0.9, 0.5, 0.6)
+edge_width_px = 1.5
+z_index = -1
+
+[sub_resource type="Resource" id="M_korona_2"]
+script = ExtResource("m_korona")
+trail = SubResource("M_korona_trail_2")
+drop_interval_px = 60.0
+
+[sub_resource type="Resource" id="M_korona"]
+script = ExtResource("6_qdvuu")
+id = "fireball_korona"
+label = "Korona"
+description = "Der Sonnenfeuer-Feuerball zieht einen Flammenschweif hinter sich her, der 1 s brennt. Stufe 2: Der Schweif brennt 2 s und macht 25 % mehr Schaden."
+icon = "🌞"
+scope = 2
+effect = SubResource("M_korona_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_korona_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"fireball_sonnenfeuer", &"fireball_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_shard_rain_1"]
+script = ExtResource("m_shard_rain")
+count = 2
+
+[sub_resource type="Resource" id="M_shard_rain_2"]
+script = ExtResource("m_shard_rain")
+count = 3
+
+[sub_resource type="Resource" id="M_shard_rain"]
+script = ExtResource("6_qdvuu")
+id = "fireball_shard_rain"
+label = "Splitterregen"
+description = "Die Splitter der Splitterglut zerfallen bei ihrem Treffer noch einmal, in 2 kleinere Splitter. Stufe 2: in 3."
+icon = "🌠"
+scope = 2
+effect = SubResource("M_shard_rain_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_shard_rain_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"fireball_splitterglut", &"fireball_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_wildfire_1"]
+script = ExtResource("m_wildfire")
+radius_bonus_percent = 50.0
+merges = false
+merge_extra_ms = 1000.0
+max_radius_multiplier = 3.0
+
+[sub_resource type="Resource" id="M_wildfire_2"]
+script = ExtResource("m_wildfire")
+radius_bonus_percent = 50.0
+merges = true
+merge_extra_ms = 1000.0
+max_radius_multiplier = 3.0
+
+[sub_resource type="Resource" id="M_wildfire"]
+script = ExtResource("6_qdvuu")
+id = "fireball_wildfire"
+label = "Flächenbrand"
+description = "Die Feuerpfützen von Glutsamen sind 50 % größer. Stufe 2: Pfützen, die sich berühren, verschmelzen und brennen 1 s länger."
+icon = "🔥"
+scope = 2
+effect = SubResource("M_wildfire_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_wildfire_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"fireball_glutsamen", &"fireball_meisterkarte"])
+max_picks_per_run = 2
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -649,4 +750,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O11"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O19"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire")])

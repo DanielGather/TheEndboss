@@ -132,3 +132,21 @@ func test_the_dev_tools_add_kills_and_reset_a_tree() -> void:
 	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 0)
 	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), -1)
 	assert_signal_emit_count(game_state, "mastery_changed", 2)
+
+
+func test_the_chosen_node_ids_include_the_master_card_once_rank_five_is_reached() -> void:
+	start_with(_with_fireball(15000, [0, 0, 0, 1] as Array[int]))
+
+	assert_eq(
+		game_state.get_chosen_mastery_node_ids(),
+		(
+			[
+				&"fireball_glutkraft",
+				&"fireball_versengen",
+				&"fireball_brand",
+				&"fireball_splitterglut",
+				&"fireball_meisterkarte",
+			]
+			as Array[StringName]
+		)
+	)
