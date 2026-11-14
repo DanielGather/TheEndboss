@@ -142,6 +142,8 @@ var _vitals: PlayerVitals = null
 var _defense: ArtworkDefense = ArtworkDefense.new()
 ## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt); stehen ebenfalls fest.
 var _offense: ArtworkOffense = ArtworkOffense.new()
+## Die Kunstwerke der Schmiede mit eigener Wirkung (Glutorbit, Rachefeuer, Glühen des Hitzestaus).
+var _actives: ArtworkActives = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
@@ -202,6 +204,9 @@ func _ready() -> void:
 	var artwork_effects := GameState.get_active_artwork_effects()
 	_defense = ArtworkDefense.create(artwork_effects)
 	_offense = ArtworkOffense.create(artwork_effects)
+	_actives = ArtworkActives.create(artwork_effects, _offense)
+	_damage_numbers.get_parent().add_child(_actives)
+	_actives.get_parent().move_child(_actives, _damage_numbers.get_index())
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
@@ -493,6 +498,7 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_move_player(delta_ms)
 	_blink.tick(delta_ms)
 	_update_life(delta_ms)
+	_advance_artwork(delta_ms)
 	_advance_boss(delta_ms)
 	_weapon.advance(delta_ms, arena_config.get_size(), _get_targets())
 	if Input.is_action_pressed(&"fire") and _is_fighting():
@@ -929,9 +935,22 @@ func _damage_player(boss_damage: float) -> void:
 		_show_defense()
 		return
 	_vitals.take_damage(amount)
+	if _actives != null:
+		_actives.on_player_damaged()
 	AudioService.play(SoundEvent.Id.PLAYER_HURT)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_revive_with_feather()
+
+
+## Glutorbit und Rachefeuer (PRD Schmiede-Kunstwerke): ihre Treffer wie Effekt-Treffer.
+func _advance_artwork(delta_ms: float) -> void:
+	if _actives == null:
+		return
+	var targets := ArtworkActives.to_candidates(_get_targets())
+	for hit in _actives.advance(delta_ms, _player.position, targets, _fireball_stats.damage):
+		var hit_roll := DamageRoll.create(hit.amount, false)
+		var hit_position := _actives.get_target_position(hit.target_id)
+		_on_effect_hit(hit_position, hit_roll, hit.lifesteal_coefficient, int(hit.target_id))
 
 
 ## Die Phönixfeder fängt den Tod ab: Leben und Unverwundbarkeit setzt `ArtworkDefense`, die

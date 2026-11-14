@@ -110,7 +110,9 @@ func test_an_additive_uses_up_one_piece_and_changes_the_chances() -> void:
 	assert_eq(
 		ForgeFixture.count_in(forge_result.state.holdings, ForgeFixture.ADDITIVE_ID, BONE_DUST), 1
 	)
-	assert_false(forge_result.state.item_artwork_effects.has(forge_result.instance_id))
+	# PRD Schmiede-Kunstwerke 2: Ein Kunstwerk zieht seinen Effekt aus dem Pool der Schmiede.
+	var effect_id: String = forge_result.state.item_artwork_effects[forge_result.instance_id]
+	assert_not_null(fixed_content.forge_artwork_effect_pool.get_effect(effect_id))
 
 
 func test_a_normal_piece_gets_no_entry_in_the_qualities() -> void:

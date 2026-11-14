@@ -8,8 +8,10 @@ extends RefCounted
 ## Die Schutz-Effekte der Kunstwerke im aktiven Raster (Funkenschild, Phönixfeder), zu Laufbeginn
 ## aus dem `GameState`; ihr Zustand gehört zu diesem Lauf.
 var defense: ArtworkDefense = ArtworkDefense.new()
-## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt), ebenso.
+## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt, Hitzestau), ebenso.
 var offense: ArtworkOffense = ArtworkOffense.new()
+## Die Kunstwerke der Schmiede mit eigener Wirkung (Glutorbit, Rachefeuer, Glühen des Hitzestaus).
+var actives: ArtworkActives = null
 
 var _sparks: SparkField = SparkField.new()
 var _spark_view: SparkView
@@ -23,6 +25,8 @@ static func create(spark_view: SparkView, phoenix_view: PhoenixView) -> UpgradeB
 	var artwork_effects := GameState.get_active_artwork_effects()
 	behaviors.defense = ArtworkDefense.create(artwork_effects)
 	behaviors.offense = ArtworkOffense.create(artwork_effects)
+	behaviors.actives = ArtworkActives.create(artwork_effects, behaviors.offense)
+	spark_view.get_parent().add_child(behaviors.actives)
 	return behaviors
 
 
@@ -35,8 +39,8 @@ func advance_views(delta_ms: float) -> void:
 
 
 ## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner. Der Schaden ist
-## ein Anteil des effektiven Schadens des Feuerballs (`fireball`). Gibt die Treffer dieses Bildes
-## zurück.
+## ein Anteil des effektiven Schadens des Feuerballs (`fireball`). Dazu die Treffer der Kunstwerke
+## der Schmiede (Glutorbit, Rachefeuer). Gibt die Treffer dieses Bildes zurück.
 func advance_sparks(
 	delta_ms: float,
 	collected_orbs: int,
@@ -46,9 +50,12 @@ func advance_sparks(
 	run_bonuses: AbilityEffectTally,
 	rng: RandomNumberGenerator
 ) -> Array[AbilityHit]:
+	var artwork_hits: Array[AbilityHit] = []
+	if actives != null:
+		artwork_hits = actives.advance(delta_ms, player_position, targets, fireball.damage_per_hit)
 	var params := run_bonuses.spark_souls_params
 	if params == null:
-		return [] as Array[AbilityHit]
+		return artwork_hits
 	if collected_orbs > 0:
 		_sparks.spawn(
 			player_position,
@@ -67,7 +74,14 @@ func advance_sparks(
 		_spark_view.flash_at(player_position)
 	var hits := _sparks.advance(delta_ms, targets, params)
 	_spark_view.show_sparks(_sparks.get_sparks(), params)
+	hits.append_array(artwork_hits)
 	return hits
+
+
+## Die Figur hat Schaden genommen (Hitzestau fällt, Rachefeuer startet).
+func on_player_damaged() -> void:
+	if actives != null:
+		actives.on_player_damaged()
 
 
 ## Kunstwerk-Effekte auf die Treffer dieses Bildes: Schmelzpunkt erhöht den Schaden (die Treffer

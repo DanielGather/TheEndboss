@@ -17,7 +17,8 @@ func _valid_pool() -> ArtworkEffectPool:
 func test_all_effect_pool_files_are_valid() -> void:
 	var pools := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, ArtworkEffectPool)
 
-	assert_eq(pools.size(), 1)
+	# Juwelier und Schmiede (PRD Schmiede-Kunstwerke 2).
+	assert_eq(pools.size(), 2)
 	for pool in pools:
 		assert_eq((pool as ArtworkEffectPool).validate(), [] as Array[String], pool.resource_path)
 

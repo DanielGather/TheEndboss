@@ -638,6 +638,7 @@ func _damage_player(amount: float) -> void:
 	if _vitals.is_invulnerable() or _behaviors.absorb_hit():
 		return
 	_vitals.take_damage(amount)
+	_behaviors.on_player_damaged()
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
 	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():

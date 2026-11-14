@@ -1,0 +1,122 @@
+extends GutTest
+
+# Neu (PRD Schmiede-Kunstwerke 3, Runde 1): Hitzestau, Glutorbit und Rachefeuer im Lauf. Echte
+# Werte: Hitzestau +4 % je Sekunde bis +60 %; Glutorbit 3 Steine auf Radius 70, Stein-Radius 14,
+# 0,4 s je Gegner; Rachefeuer bis Radius 220 in 0,35 s, alle 4 s.
+
+const POOL_PATH: String = "res://src/config/crafting/forge_artwork_effect_pool.tres"
+
+var _pool: ArtworkEffectPool
+var _heat_def: HeatBuildUpEffectDef
+var _orbit_def: EmberOrbitEffectDef
+var _ring_def: RetaliationRingEffectDef
+
+
+func before_all() -> void:
+	_pool = load(POOL_PATH) as ArtworkEffectPool
+	_heat_def = _pool.get_effect("heat_build_up") as HeatBuildUpEffectDef
+	_orbit_def = _pool.get_effect("ember_orbit") as EmberOrbitEffectDef
+	_ring_def = _pool.get_effect("retaliation_ring") as RetaliationRingEffectDef
+
+
+func _target(target_id: String, position: Vector2, radius: float = 10.0) -> TargetCandidate:
+	return TargetCandidate.create(target_id, position, radius)
+
+
+# Hitzestau
+
+
+func test_heat_grows_per_second_without_a_hit_up_to_its_cap() -> void:
+	var heat := HeatBuildUp.create(_heat_def)
+
+	heat.tick(5000.0)
+	assert_almost_eq(heat.get_damage_factor(), 1.2, 0.0001, "5 s mal 4 %")
+	heat.tick(60000.0)
+	assert_almost_eq(heat.get_damage_factor(), 1.6, 0.0001, "höchstens +60 %")
+	assert_almost_eq(heat.get_fraction(), 1.0, 0.0001)
+
+
+func test_a_hit_resets_the_heat_and_without_the_effect_nothing_changes() -> void:
+	var heat := HeatBuildUp.create(_heat_def)
+	heat.tick(5000.0)
+
+	heat.reset()
+
+	assert_eq(heat.get_damage_factor(), 1.0)
+	assert_eq(HeatBuildUp.create(null).get_damage_factor(), 1.0)
+
+
+func test_the_offense_multiplies_every_hit_by_the_heat() -> void:
+	var effect_set := ArtworkEffectSet.from_grid(
+		[GridItemEntry.create("a", "copper_gloves", 0, 0, 0)] as Array[GridItemEntry],
+		{"a": "heat_build_up"} as Dictionary[String, String],
+		ArtworkEffectPool.new(),
+		_pool
+	)
+	var offense := ArtworkOffense.create(effect_set)
+	offense.tick(10000.0)
+
+	assert_true(offense.has_any())
+	assert_almost_eq(offense.amplify("x", 10.0, false), 14.0, 0.0001)
+	offense.on_player_damaged()
+	assert_eq(offense.amplify("x", 10.0, false), 10.0)
+
+
+# Glutorbit
+
+
+func test_a_stone_hits_a_target_it_touches_once_per_cooldown() -> void:
+	var orbit := EmberOrbit.create(_orbit_def)
+	# Der erste Stein steht bei Winkel 0: 70 rechts der Mitte.
+	var targets: Array[TargetCandidate] = [_target("near", Vector2(70.0, 0.0))]
+
+	assert_eq(orbit.advance(0.0, Vector2.ZERO, targets), ["near"] as Array[String])
+	assert_eq(orbit.advance(100.0, Vector2.ZERO, targets), [] as Array[String], "Sperrzeit")
+
+
+func test_the_stones_are_spread_evenly_on_the_circle() -> void:
+	var orbit := EmberOrbit.create(_orbit_def)
+
+	var stones := orbit.get_stone_positions(Vector2.ZERO)
+
+	assert_eq(stones.size(), 3)
+	for stone in stones:
+		assert_almost_eq(stone.length(), 70.0, 0.001)
+
+
+func test_a_far_target_is_not_hit() -> void:
+	var orbit := EmberOrbit.create(_orbit_def)
+	var targets: Array[TargetCandidate] = [_target("far", Vector2(300.0, 0.0))]
+
+	assert_eq(orbit.advance(16.0, Vector2.ZERO, targets), [] as Array[String])
+
+
+# Rachefeuer
+
+
+func test_the_ring_grows_and_hits_each_target_once() -> void:
+	var ring := RetaliationRing.create(_ring_def)
+	var targets: Array[TargetCandidate] = [
+		_target("near", Vector2(50.0, 0.0)), _target("far", Vector2(200.0, 0.0))
+	]
+
+	assert_true(ring.trigger(Vector2.ZERO))
+	assert_eq(ring.advance(100.0, targets), ["near"] as Array[String], "Radius 62,9")
+	assert_eq(ring.advance(250.0, targets), ["far"] as Array[String], "Radius 220")
+	assert_false(ring.is_active())
+
+
+func test_the_ring_waits_for_its_cooldown() -> void:
+	var ring := RetaliationRing.create(_ring_def)
+	ring.trigger(Vector2.ZERO)
+
+	assert_false(ring.trigger(Vector2.ZERO), "noch 4 s Sperrzeit")
+	ring.advance(4000.0, [] as Array[TargetCandidate])
+	assert_true(ring.trigger(Vector2.ZERO))
+
+
+func test_the_real_forge_pool_has_the_three_effects_with_their_weights() -> void:
+	assert_eq(_pool.validate(), [] as Array[String])
+	assert_almost_eq(_pool.get_chance("heat_build_up"), 10.0 / 26.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_orbit"), 8.0 / 26.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("retaliation_ring"), 8.0 / 26.0, 0.0001)

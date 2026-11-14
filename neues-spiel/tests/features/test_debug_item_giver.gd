@@ -69,6 +69,9 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Kunstwerk] Kupferring: Krit-Glut ins Lager",
 				"[Kunstwerk] Kupferring: Phönixfeder ins Lager",
 				"[Kunstwerk] Kupferring: Schmelzpunkt ins Lager",
+				"[Kunstwerk] Kupferhandschuhe: Hitzestau ins Lager",
+				"[Kunstwerk] Kupferhandschuhe: Glutorbit ins Lager",
+				"[Kunstwerk] Kupferhandschuhe: Rachefeuer ins Lager",
 			]
 			as Array[String]
 		)
