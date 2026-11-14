@@ -80,7 +80,13 @@ func _ready() -> void:
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben in Phase 1 auf dieser Position (Mitte des
 ## Körpers).
 func begin(start_position: Vector2) -> void:
-	_state = WarlockBossState.create(gameplay_config, visual_config, start_position)
+	_state = WarlockBossState.create(
+		gameplay_config,
+		visual_config,
+		start_position,
+		tier_modifiers.target_hp_multiplier,
+		tier_modifiers.miss_heal_multiplier
+	)
 	_sync_body_and_bar()
 
 

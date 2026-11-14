@@ -17,6 +17,8 @@ extends RefCounted
 var _gameplay: WarlockGameplayConfig
 var _visual: WarlockVisualConfig
 var _hp: float
+var _max_hp: float
+var _miss_heal_multiplier: float = 1.0
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 var _attacks: WarlockAttacks
@@ -26,14 +28,21 @@ var _big_pause_ms: float = 0.0
 var _last_big_was_wall: bool = false
 
 
-## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers).
+## Ein neuer Boss mit vollem Leben in Phase 1 auf dieser Position (Mitte des Körpers). Die Stufe
+## des Kampfs (PRD Balancing-Leiter 7) gibt Faktoren auf das Leben und die Heilung bei Fehlschuss.
 static func create(
-	gameplay: WarlockGameplayConfig, visual: WarlockVisualConfig, start_position: Vector2
+	gameplay: WarlockGameplayConfig,
+	visual: WarlockVisualConfig,
+	start_position: Vector2,
+	hp_multiplier: float = 1.0,
+	miss_heal_multiplier: float = 1.0
 ) -> WarlockBossState:
 	var boss := WarlockBossState.new()
 	boss._gameplay = gameplay
 	boss._visual = visual
-	boss._hp = gameplay.max_hp
+	boss._max_hp = gameplay.max_hp * hp_multiplier
+	boss._miss_heal_multiplier = miss_heal_multiplier
+	boss._hp = boss._max_hp
 	boss._mover = BossMoverState.create_at(start_position)
 	boss._attacks = WarlockAttacks.create(gameplay)
 	return boss
@@ -44,12 +53,12 @@ func get_hp() -> float:
 
 
 func get_max_hp() -> float:
-	return _gameplay.max_hp
+	return _max_hp
 
 
 ## Das Leben als Bruchteil des vollen Lebens (0 bis 1; `hpFraction`).
 func get_hp_fraction() -> float:
-	return _hp / _gameplay.max_hp
+	return _hp / _max_hp
 
 
 ## Ist das Leben aufgebraucht (`isDefeated`)?
@@ -93,7 +102,7 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> void:
 	if is_defeated():
 		return
-	_hp = minf(_gameplay.max_hp, _hp + amount)
+	_hp = minf(_max_hp, _hp + amount)
 
 
 ## Heilung bei Fehlschuss (`healOnPlayerMiss`): `miss_count` Feuerbälle haben in diesem Frame die
@@ -102,7 +111,9 @@ func heal(amount: float) -> void:
 func heal_on_player_miss(miss_count: int) -> void:
 	if miss_count <= 0:
 		return
-	var heal_per_miss := (_gameplay.miss_heal_percent_of_max_hp / 100.0) * _gameplay.max_hp
+	var heal_per_miss := (
+		_gameplay.miss_heal_percent_of_max_hp / 100.0 * _max_hp * _miss_heal_multiplier
+	)
 	heal(heal_per_miss * miss_count)
 
 
@@ -116,7 +127,7 @@ func get_attacks() -> WarlockAttacks:
 ## jetzt"): Die Wut beginnt dann im nächsten Schritt von `advance`, wie bei einem Treffer. Ein Boss,
 ## der schon darunter ist, bleibt, wie er ist.
 func force_enrage() -> void:
-	_hp = minf(_hp, _gameplay.phases.enrage_hp_ratio * _gameplay.max_hp)
+	_hp = minf(_hp, _gameplay.phases.enrage_hp_ratio * _max_hp)
 
 
 ## Kann der Boss getroffen werden? Nicht, solange er für das Strahlenkreuz ausblendet oder der

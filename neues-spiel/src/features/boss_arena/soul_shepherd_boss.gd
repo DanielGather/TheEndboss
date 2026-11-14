@@ -143,7 +143,13 @@ func _ready() -> void:
 ## Beginnt den Kampf: voller Leben in Phase 1 auf dieser Position; der Schaden der Mechaniken
 ## richtet sich nach dem Profil, das bis dahin übergeben wurde.
 func begin(start_position: Vector2) -> void:
-	_state = SoulShepherdState.create(gameplay_config, visual_config, start_position, _profile)
+	_state = SoulShepherdState.create(
+		gameplay_config,
+		visual_config,
+		start_position,
+		_profile,
+		tier_modifiers.target_hp_multiplier
+	)
 	_cues = SoulShepherdCues.create(ui_config)
 	_sync_body_and_bar()
 

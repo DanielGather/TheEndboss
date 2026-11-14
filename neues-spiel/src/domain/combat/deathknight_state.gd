@@ -11,16 +11,27 @@ extends RefCounted
 var _config: DeathknightConfig
 var _position: Vector2
 var _hp: float
+var _max_hp: float
+var _miss_heal_multiplier: float = 1.0
 var _shield: BossShield
 var _area_cast: AreaCast
 
 
-## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers).
-static func create(config: DeathknightConfig, start_position: Vector2) -> DeathknightState:
+## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers). Die Stufe des Kampfs
+## (PRD Balancing-Leiter 7) gibt Faktoren auf das Leben und die Heilung bei Fehlschuss; das Schild
+## bleibt, wie die Config es sagt.
+static func create(
+	config: DeathknightConfig,
+	start_position: Vector2,
+	hp_multiplier: float = 1.0,
+	miss_heal_multiplier: float = 1.0
+) -> DeathknightState:
 	var boss := DeathknightState.new()
 	boss._config = config
 	boss._position = start_position
-	boss._hp = config.max_hp
+	boss._max_hp = config.max_hp * hp_multiplier
+	boss._miss_heal_multiplier = miss_heal_multiplier
+	boss._hp = boss._max_hp
 	boss._shield = BossShield.create(config.shield)
 	boss._area_cast = AreaCast.create(config.area_cast)
 	return boss
@@ -31,12 +42,12 @@ func get_hp() -> float:
 
 
 func get_max_hp() -> float:
-	return _config.max_hp
+	return _max_hp
 
 
 ## Das Leben als Bruchteil des vollen Lebens (0 bis 1).
 func get_hp_fraction() -> float:
-	return _hp / _config.max_hp
+	return _hp / _max_hp
 
 
 ## Ist das Leben aufgebraucht?
@@ -96,7 +107,7 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> void:
 	if is_defeated():
 		return
-	_hp = minf(_config.max_hp, _hp + amount)
+	_hp = minf(_max_hp, _hp + amount)
 
 
 ## Heilung bei Fehlschuss: `miss_count` Feuerbälle haben die Arena verlassen, ohne zu treffen; jeder
@@ -104,5 +115,7 @@ func heal(amount: float) -> void:
 func heal_on_player_miss(miss_count: int) -> void:
 	if miss_count <= 0:
 		return
-	var heal_per_miss := (_config.miss_heal_percent_of_max_hp / 100.0) * _config.max_hp
+	var heal_per_miss := (
+		_config.miss_heal_percent_of_max_hp / 100.0 * _max_hp * _miss_heal_multiplier
+	)
 	heal(heal_per_miss * miss_count)

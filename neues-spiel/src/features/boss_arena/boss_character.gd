@@ -28,6 +28,10 @@ const BOSS_TARGET_ID: int = 0
 ## würfelt, sät sie in `_ready()` aus dem Zufall; ein Test setzt einen mit festem Seed (vor
 ## `begin`).
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Was die Stufe des Kampfs ändert (PRD Balancing-Leiter 7); die Arena setzt sie vor `begin`. Der
+## Boss liest daraus das Leben seiner Ziele und die Heilung bei Fehlschuss; Tempo, Schaden und
+## Heilung der Figur wendet die Arena selbst an.
+var tier_modifiers: BossTierModifiers = BossTierModifiers.neutral()
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben auf dieser Position (Mitte des Körpers).
 @abstract func begin(start_position: Vector2) -> void

@@ -75,6 +75,11 @@ const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = 
 	&"debug_warlock_enrage": WarlockBoss.DebugTrigger.ENRAGE,
 }
 
+## Die Stufe des nächsten Kampfs (PRD Balancing-Leiter 7); die Boss-Auswahl setzt sie, bevor sie
+## die Arena öffnet. Sie bleibt für "Nochmal" stehen. Außerhalb der Stufen des Bosses gilt die
+## nächste gültige.
+static var selected_tier: int = 1
+
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
 ## Die Zahlen des Spielers im Kampf, die nicht aus den Charakterwerten kommen (Regeneration an oder
@@ -140,6 +145,9 @@ var _offense: ArtworkOffense = ArtworkOffense.new()
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
+## Die Stufe dieses Kampfs und was sie ändert (ohne Stufen des Bosses: 1, neutral).
+var _tier: int = 1
+var _tier_modifiers: BossTierModifiers = BossTierModifiers.neutral()
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
 ## Zählt die Ansagen; nur die zuletzt gezeigte blendet ihr Timer aus.
@@ -550,7 +558,11 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 	if not is_world_frozen:
 		if _boss != null:
 			# Sein Schaden an der Figur gilt nicht mehr.
-			_boss.advance(delta_ms, _player.get_hitbox(), arena_config.get_size())
+			_boss.advance(
+				delta_ms * _tier_modifiers.speed_multiplier,
+				_player.get_hitbox(),
+				arena_config.get_size()
+			)
 		_weapon.advance(delta_ms, arena_config.get_size(), [])
 	_update_player_health_bar()
 	if _encounter.advance(delta_ms):
@@ -568,7 +580,8 @@ func _enter_result() -> void:
 		is_victory,
 		_damage_dealt,
 		_encounter.get_fight_time_ms(),
-		_boss.get_kill_count() if _boss != null else 0
+		_boss.get_kill_count() if _boss != null else 0,
+		_tier
 	)
 	_result_screen.show_mastery(reports.mastery)
 	_result_screen.show_milestones(reports.milestones)
@@ -664,7 +677,7 @@ func _get_targets() -> Array[CombatTarget]:
 func _get_healing_multiplier() -> float:
 	if _boss == null:
 		return 1.0
-	return _boss.get_player_healing_multiplier()
+	return _boss.get_player_healing_multiplier() * _tier_modifiers.player_healing_multiplier
 
 
 ## Das Übungsziel steht zwischen Boden und Spielfigur, die Anzeige liegt in einer eigenen Ebene
@@ -838,6 +851,7 @@ func _install_boss() -> void:
 	world.move_child(_boss, _floor.get_index() + 1)
 	if boss_rng != null:
 		_boss.rng = boss_rng
+	_apply_tier()
 	_boss.set_player_profile(_build_player_profile())
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
@@ -846,6 +860,17 @@ func _install_boss() -> void:
 	_boss.announced.connect(_show_announcement)
 	if _boss is WarlockBoss:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
+
+
+## Die Stufe des Kampfs: gewählt, auf die Stufen des Bosses begrenzt; ihre Werte bekommt der Boss.
+func _apply_tier() -> void:
+	var tiers := encounter_config.tiers
+	var content := GameState.game_content
+	if tiers == null or content == null:
+		return
+	_tier = clampi(selected_tier, 1, tiers.get_tier_count())
+	_tier_modifiers = BossTierCalc.compute_modifiers(tiers, _tier, content.boss_affixes)
+	_boss.tier_modifiers = _tier_modifiers
 
 
 ## Eine Ansage des Boss oben in der Mitte, `announcement_duration_ms` lang; eine neue ersetzt die
@@ -877,7 +902,9 @@ func _build_player_profile() -> PlayerCombatProfile:
 func _advance_boss(delta_ms: float) -> void:
 	if _boss == null:
 		return
-	var damage_to_player := _boss.advance(delta_ms, _player.get_hitbox(), arena_config.get_size())
+	var damage_to_player := _boss.advance(
+		delta_ms * _tier_modifiers.speed_multiplier, _player.get_hitbox(), arena_config.get_size()
+	)
 	_damage_player(damage_to_player)
 	_apply_contact_damage()
 
@@ -901,9 +928,13 @@ func _apply_contact_damage() -> void:
 ## Schaden an der Figur (`applyDamageToPlayer`): Das Funkenschild nimmt den Treffer auf, wenn es
 ## kann. Sonst sinkt das Leben höchstens bis 0, die Leiste hört auf das Signal. Fällt es auf 0,
 ## fängt die Phönixfeder den Tod ab; sonst entscheidet am Ende des Frames `_decide_encounter`.
-func _damage_player(amount: float) -> void:
-	if amount <= 0.0 or player_debug_invulnerable:
+func _damage_player(boss_damage: float) -> void:
+	if boss_damage <= 0.0 or player_debug_invulnerable:
 		return
+	var amount := (
+		boss_damage
+		* _tier_modifiers.get_damage_multiplier_at(_encounter.get_fight_time_ms() / 1000.0)
+	)
 	if _defense.absorb_hit():
 		_show_defense()
 		return

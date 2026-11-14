@@ -47,6 +47,10 @@ enum Stance {
 var _gameplay: SoulShepherdGameplayConfig
 var _visual: SoulShepherdVisualConfig
 var _hp: float
+## Volles Leben: der Grundwert mal dem Faktor der Stufe.
+var _max_hp: float
+## Faktor der Stufe auf das Leben aller Ziele (PRD Balancing-Leiter 7).
+var _target_hp_multiplier: float = 1.0
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _mover: BossMoverState
 ## Die Speer-Configs mit dem skalierten Schaden, je Phase eine.
@@ -85,12 +89,15 @@ static func create(
 	gameplay: SoulShepherdGameplayConfig,
 	visual: SoulShepherdVisualConfig,
 	start_position: Vector2,
-	profile: PlayerCombatProfile
+	profile: PlayerCombatProfile,
+	target_hp_multiplier: float = 1.0
 ) -> SoulShepherdState:
 	var boss := SoulShepherdState.new()
 	boss._gameplay = gameplay
 	boss._visual = visual
-	boss._hp = gameplay.max_hp
+	boss._target_hp_multiplier = target_hp_multiplier
+	boss._max_hp = gameplay.max_hp * target_hp_multiplier
+	boss._hp = boss._max_hp
 	boss._mover = BossMoverState.create_at(start_position)
 	for spear_config in gameplay.bone_spear:
 		var scaled := spear_config.duplicate() as WarlockArcaneOrbConfig
@@ -128,12 +135,12 @@ func get_hp() -> float:
 
 
 func get_max_hp() -> float:
-	return _gameplay.max_hp
+	return _max_hp
 
 
 ## Das Leben als Bruchteil des vollen Lebens (0 bis 1).
 func get_hp_fraction() -> float:
-	return _hp / _gameplay.max_hp
+	return _hp / _max_hp
 
 
 func is_defeated() -> bool:
@@ -289,7 +296,7 @@ func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
 func _heal(amount: float) -> void:
 	if is_defeated():
 		return
-	_hp = minf(_gameplay.max_hp, _hp + amount)
+	_hp = minf(_max_hp, _hp + amount)
 
 
 ## Seelenkälte und Seelenbrand (nur lesen).
@@ -327,7 +334,7 @@ func force_next_harvest() -> void:
 	if _harvest != null or index >= 2:
 		return
 	var ratios: Array[float] = [_gameplay.harvest_one_hp_ratio, _gameplay.harvest_two_hp_ratio]
-	_hp = minf(_hp, ratios[index] * _gameplay.max_hp)
+	_hp = minf(_hp, ratios[index] * _max_hp)
 
 
 ## Debug-Taste „Seelenflut jetzt“: Eine Flut kommt unabhängig von Abklingzeit und Phase, sobald der
@@ -343,7 +350,7 @@ func force_phase_three() -> void:
 		_harvest = null
 		_animation.clear_harvest_pose()
 	_harvests_started = 2
-	_hp = minf(_hp, _gameplay.harvest_two_hp_ratio * _gameplay.max_hp)
+	_hp = minf(_hp, _gameplay.harvest_two_hp_ratio * _max_hp)
 	if _phase != BossPhase.Phase.THREE:
 		_enter_phase(BossPhase.Phase.THREE)
 
@@ -549,7 +556,7 @@ func _get_harvest_floor_hp() -> float:
 	if not harvest.enabled or _harvests_started >= 2:
 		return 0.0
 	var ratios: Array[float] = [_gameplay.harvest_one_hp_ratio, _gameplay.harvest_two_hp_ratio]
-	return ratios[_harvests_started] * _gameplay.max_hp
+	return ratios[_harvests_started] * _max_hp
 
 
 ## Greift der Boss gerade an? Nicht beim Teleport und nicht erschöpft (PRD 3.1).
@@ -595,7 +602,7 @@ func _move(
 ## Eine Seele ist angekommen: Der Boss heilt `heal_percent_of_max_hp` und bekommt einen Stapel
 ## Seelenhunger (höchstens `max_stacks`); seine Speere werden schneller.
 func _feed_on_soul() -> void:
-	_heal(_gameplay.sacrifice_soul.heal_percent_of_max_hp / 100.0 * _gameplay.max_hp)
+	_heal(_gameplay.sacrifice_soul.heal_percent_of_max_hp / 100.0 * _max_hp)
 	var hunger := _gameplay.soul_hunger
 	if not hunger.enabled or _hunger_stacks >= hunger.max_stacks:
 		return
@@ -624,12 +631,14 @@ func _enter_phase(phase: BossPhase.Phase) -> void:
 		_spears[index] = ArcaneOrbAbility.create(_spear_configs[index])
 
 
-## Das Leben eines Ziels mit der Ausrüstung der Figur (aus: der Grundwert).
+## Das Leben eines Ziels mit der Ausrüstung der Figur (aus: der Grundwert), mal dem Faktor der
+## Stufe (PRD Balancing-Leiter 7).
 func _scale_target_hp(base_hp: float, profile: PlayerCombatProfile) -> float:
+	var tier_hp := base_hp * _target_hp_multiplier
 	if not _gameplay.scaling.enabled:
-		return base_hp
+		return tier_hp
 	return EncounterScaling.scale_target_hp(
-		base_hp, profile, _gameplay.scaling.target_hp_scaling_share
+		tier_hp, profile, _gameplay.scaling.target_hp_scaling_share
 	)
 
 

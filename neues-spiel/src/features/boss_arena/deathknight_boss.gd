@@ -30,7 +30,12 @@ func _ready() -> void:
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben auf dieser Position (Mitte des Körpers).
 func begin(start_position: Vector2) -> void:
-	_state = DeathknightState.create(config, start_position)
+	_state = DeathknightState.create(
+		config,
+		start_position,
+		tier_modifiers.target_hp_multiplier,
+		tier_modifiers.miss_heal_multiplier
+	)
 	_sync_body_and_bar()
 
 
