@@ -728,7 +728,7 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 - [x] **Etappe 7: Belohnung je Stufe** — Karten in der Beute-Auswahl, Qualitätsstufe — *neu*
 - [x] **Etappe 8: Boss-Auswahl** — Stufenwahl, Affixe, Belohnung, Bewertung — *neu*
 - [x] **Etappe 9: Dev-Tabelle „Balancing-Leiter“** — *neu*
-- [ ] **Etappe 10: Einstellen** — Meilenstein-Werte, Zielstärken, Affix-Werte, Seelenhirte-Anteil 0 — *neu*
+- [x] **Etappe 10: Einstellen** — Meilenstein-Werte, Zielstärken, Affix-Werte, Seelenhirte-Anteil 0 — *neu*
 - [x] **Etappe 11: Abschluss** — Regeln-Seite, Leitfaden, CHANGELOG, NOTES — *neu*
 
 ---

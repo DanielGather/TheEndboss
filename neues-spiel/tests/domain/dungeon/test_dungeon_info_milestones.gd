@@ -21,8 +21,8 @@ func test_the_page_explains_the_milestones_and_lists_bonuses_and_thresholds() ->
 func test_a_bonus_line_names_its_value_per_point() -> void:
 	var lines := _texts_of(_build(), "Boni je Punkt")
 
-	assert_has(lines, "⚔️ Angriffsschaden: +0,1 je Punkt")
-	assert_has(lines, "❤️ Leben: +50 je Punkt")
+	assert_has(lines, "⚔️ Angriffsschaden: +0,01 je Punkt")
+	assert_has(lines, "❤️ Leben: +5 je Punkt")
 
 
 func test_a_threshold_line_names_kills_and_points() -> void:

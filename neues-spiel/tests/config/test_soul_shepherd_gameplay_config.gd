@@ -32,12 +32,20 @@ func test_life_phases_hitbox_and_movement_are_those_of_the_prd() -> void:
 	assert_eq(config.movement.speed, 140.0)
 
 
-func test_the_scaling_is_that_of_the_prd() -> void:
-	var scaling := _config().scaling
+func test_the_scaling_follows_the_balancing_ladder() -> void:
+	# PRD Balancing-Leiter (Entscheidung 14.11.2026): keine Anpassung an die Figur mehr, der Boss
+	# wächst über seine Stufen; die Heilbremse bleibt wie im PRD Seelenhirte.
+	var scaling := (
+		(
+			load("res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres")
+			as SoulShepherdGameplayConfig
+		)
+		. scaling
+	)
 
 	assert_true(scaling.enabled)
-	assert_eq(scaling.target_hp_scaling_share, 0.7)
-	assert_eq(scaling.damage_scaling_share, 0.7)
+	assert_eq(scaling.target_hp_scaling_share, 0.0)
+	assert_eq(scaling.damage_scaling_share, 0.0)
 	assert_eq(scaling.healing_multiplier, 0.5)
 	assert_eq(scaling.soulburn_healing_multiplier, 0.5)
 	assert_eq(scaling.soulburn_s, 8.0)

@@ -133,7 +133,7 @@ func test_an_invested_point_raises_the_final_value_and_announces_it() -> void:
 
 	game_state.invest_milestone_point(Stats.StatKey.MAX_HP)
 
-	assert_almost_eq(game_state.get_final_stats().max_hp.total, hp_before + 50.0, 0.0001)
+	assert_almost_eq(game_state.get_final_stats().max_hp.total, hp_before + 5.0, 0.0001)
 	assert_signal_emitted(game_state, "stats_changed")
 
 
@@ -155,6 +155,6 @@ func test_an_invested_point_raises_the_player_power() -> void:
 		)
 	var power_before: float = power_of.call()
 
-	game_state.invest_milestone_point(Stats.StatKey.ATTACK_DAMAGE)
+	game_state.invest_milestone_point(Stats.StatKey.MAX_HP)
 
 	assert_gt(power_of.call(), power_before)

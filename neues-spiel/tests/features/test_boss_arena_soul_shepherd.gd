@@ -133,11 +133,12 @@ func test_the_real_announcements_last_long_enough_to_read() -> void:
 	assert_eq(arena.encounter_ui_config.announcement_duration_ms, 1800.0)
 
 
-func test_more_life_of_the_player_makes_the_mechanics_hit_harder() -> void:
-	# Kupferhandschuhe (+50 Leben): 150 statt 100, Grabfeld 15 × (1 + 0,7 × 0,5) = 20,25.
+func test_more_life_of_the_player_no_longer_makes_the_mechanics_hit_harder() -> void:
+	# Kupferhandschuhe (+50 Leben): Seit der Balancing-Leiter (14.11.2026) ist die Anpassung an die
+	# Ausrüstung aus (Anteil 0), das Grabfeld bleibt bei 15. Der Boss wächst über seine Stufen.
 	start_game_with_active_item("copper_gloves")
 	var arena := _build_soul_shepherd_arena()
 
 	var damage := _boss_of(arena).get_state().get_grave_field().get_damage()
 
-	assert_almost_eq(damage, 20.25, 0.0001)
+	assert_almost_eq(damage, 15.0, 0.0001)

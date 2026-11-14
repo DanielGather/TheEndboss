@@ -114,7 +114,8 @@ func test_the_soul_shepherd_offers_his_rules_with_four_pages() -> void:
 
 
 func test_the_soul_shepherd_shows_the_factors_of_this_fight() -> void:
-	# Kupferhandschuhe (+50 Leben): Leben × 1,5, Mechaniken × (1 + 0,7 × 0,5) = 1,35.
+	# Kupferhandschuhe (+50 Leben): Seit der Balancing-Leiter (14.11.2026) passt sich der Boss nicht
+	# mehr an die Ausrüstung an (Anteil 0), die Faktoren bleiben 1; die Heilbremse bleibt.
 	start_game_with_active_item("copper_gloves")
 	var arena := _build_arena_from(SOUL_SHEPHERD_ARENA_PATH)
 	arena.pause()
@@ -125,7 +126,7 @@ func test_the_soul_shepherd_shows_the_factors_of_this_fight() -> void:
 
 	assert_eq(
 		popup.get_panel().get_line_texts("Dieser Kampf"),
-		["Ziele haben × 1 Leben, Mechaniken machen × 1,35 Schaden, Heilung 50 %."] as Array[String]
+		["Ziele haben × 1 Leben, Mechaniken machen × 1 Schaden, Heilung 50 %."] as Array[String]
 	)
 	popup.hide()
 

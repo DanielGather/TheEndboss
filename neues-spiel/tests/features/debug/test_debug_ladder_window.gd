@@ -31,6 +31,5 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_content() -> void:
 	assert_eq(fresh.get_tooltip_text(10), "Zielstärke: 150")
 
 
-func test_the_budget_line_names_a_source_over_its_share() -> void:
-	# Bekannt bis Etappe 10: Die Meilensteine liegen über ihrem Budget.
-	assert_string_contains(_window.get_budget_text(), "Meilensteine")
+func test_the_budget_line_says_that_every_source_keeps_its_share() -> void:
+	assert_eq(_window.get_budget_text(), "Budget: alle Quellen im Rahmen.")

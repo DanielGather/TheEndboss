@@ -8,42 +8,42 @@ script = ExtResource("2_bonus")
 stat = 2
 display_name = "Angriffsschaden"
 icon = "⚔️"
-value_per_point = 0.1
+value_per_point = 0.01
 
 [sub_resource type="Resource" id="hp"]
 script = ExtResource("2_bonus")
 stat = 0
 display_name = "Leben"
 icon = "❤️"
-value_per_point = 50.0
+value_per_point = 5.0
 
 [sub_resource type="Resource" id="regen"]
 script = ExtResource("2_bonus")
 stat = 1
 display_name = "Lebensregeneration"
 icon = "💚"
-value_per_point = 0.05
+value_per_point = 0.01
 
 [sub_resource type="Resource" id="speed"]
 script = ExtResource("2_bonus")
 stat = 3
 display_name = "Bewegungstempo"
 icon = "👟"
-value_per_point = 2.0
+value_per_point = 0.2
 
 [sub_resource type="Resource" id="crit_chance"]
 script = ExtResource("2_bonus")
 stat = 4
 display_name = "Krit-Chance"
 icon = "🎯"
-value_per_point = 0.002
+value_per_point = 0.001
 
 [sub_resource type="Resource" id="crit_damage"]
 script = ExtResource("2_bonus")
 stat = 5
 display_name = "Krit-Schaden"
 icon = "💥"
-value_per_point = 0.01
+value_per_point = 0.001
 
 [resource]
 script = ExtResource("1_pool")

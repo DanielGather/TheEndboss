@@ -111,8 +111,5 @@ func test_the_real_content_keeps_its_budget() -> void:
 		]
 	)
 	gut.p("Budget der echten Inhalte: " + shares)
-	# Bekannt rot bis Etappe 10 (Meilenstein-Werte senken, PRD Balancing-Leiter 2.1).
-	if problems.size() == 1 and problems[0].begins_with("Meilensteine"):
-		pending("Bekannt bis Etappe 10: %s (%s)" % [problems[0], shares])
-		return
+
 	assert_eq(problems, [] as Array[String], shares)

@@ -75,6 +75,8 @@ script = ExtResource("5_ldsxs")
 
 [sub_resource type="Resource" id="Resource_u50w6"]
 script = ExtResource("5_2h0h2")
+target_hp_scaling_share = 0.0
+damage_scaling_share = 0.0
 
 [sub_resource type="Resource" id="Resource_4vuun"]
 script = ExtResource("1_qeect")

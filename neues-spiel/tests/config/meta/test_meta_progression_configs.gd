@@ -56,12 +56,14 @@ func test_the_milestones_have_the_start_values_of_the_prd() -> void:
 func test_the_bonus_pool_has_exactly_the_six_bonuses_of_the_prd() -> void:
 	var pool := (load(CONFIG_PATH) as MetaProgressionConfig).bonus_pool
 	var expected: Dictionary[Stats.StatKey, float] = {
-		Stats.StatKey.ATTACK_DAMAGE: 0.1,
-		Stats.StatKey.MAX_HP: 50.0,
-		Stats.StatKey.HP_REGEN: 0.05,
-		Stats.StatKey.MOVE_SPEED: 2.0,
-		Stats.StatKey.CRIT_CHANCE: 0.002,
-		Stats.StatKey.CRIT_DAMAGE: 0.01,
+		# PRD Balancing-Leiter 8 (Entscheidung 14.11.): etwa ein Zehntel der PRD-Werte, damit die
+		# Meilensteine im Budget bleiben; Krit und Regeneration so, dass die Anzeige sie noch zeigt.
+		Stats.StatKey.ATTACK_DAMAGE: 0.01,
+		Stats.StatKey.MAX_HP: 5.0,
+		Stats.StatKey.HP_REGEN: 0.01,
+		Stats.StatKey.MOVE_SPEED: 0.2,
+		Stats.StatKey.CRIT_CHANCE: 0.001,
+		Stats.StatKey.CRIT_DAMAGE: 0.001,
 	}
 
 	assert_eq(pool.bonuses.size(), 6)

@@ -13,12 +13,17 @@ const GAMEPLAY_PATH: String = "res://src/config/soul_shepherd/soul_shepherd_game
 const VISUAL_PATH: String = "res://src/config/soul_shepherd/soul_shepherd_visual_config.tres"
 
 
-## Eine Kopie der echten Spielwerte; jede Sub-Resource ist eine eigene Kopie.
+## Eine Kopie der echten Spielwerte; jede Sub-Resource ist eine eigene Kopie. Die Anpassung an die
+## Figur steht im echten Kampf seit 14.11.2026 auf 0 (PRD Balancing-Leiter, Entscheidung mit
+## Daniel); die Tests der Rechnung nehmen weiter den Anteil 0,7 des PRD Seelenhirte, damit sie
+## etwas zu prüfen haben.
 static func gameplay_config() -> SoulShepherdGameplayConfig:
 	var original := load(GAMEPLAY_PATH) as SoulShepherdGameplayConfig
 	var copy := original.duplicate() as SoulShepherdGameplayConfig
 	copy.movement = original.movement.duplicate() as BossMovementConfig
 	copy.scaling = original.scaling.duplicate() as SoulShepherdScalingConfig
+	copy.scaling.target_hp_scaling_share = 0.7
+	copy.scaling.damage_scaling_share = 0.7
 	copy.grave_field = original.grave_field.duplicate() as GraveFieldConfig
 	copy.sacrifice_soul = original.sacrifice_soul.duplicate() as SacrificeSoulConfig
 	copy.soul_hunger = original.soul_hunger.duplicate() as SoulHungerConfig

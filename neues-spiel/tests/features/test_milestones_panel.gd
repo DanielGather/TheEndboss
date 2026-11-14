@@ -78,10 +78,10 @@ func test_plus_invests_a_point_and_minus_gives_it_back() -> void:
 
 	assert_eq(GameState.get_meta_progression().get_invested(Stats.StatKey.MAX_HP), 1)
 	assert_eq((hp_row.get_node("%PointsLabel") as Label).text, "Punkte: 1")
-	assert_eq((hp_row.get_node("%ValueLabel") as Label).text, "+50 Leben")
+	assert_eq((hp_row.get_node("%ValueLabel") as Label).text, "+5 Leben")
 	(_row(screen, Stats.StatKey.ATTACK_DAMAGE).get_node("%PlusButton") as Button).pressed.emit()
 	var attack_value := _row(screen, Stats.StatKey.ATTACK_DAMAGE).get_node("%ValueLabel") as Label
-	assert_eq(attack_value.text, "+0,1 Angriffsschaden", "deutsches Komma")
+	assert_eq(attack_value.text, "+0,01 Angriffsschaden", "deutsches Komma")
 	assert_eq(_text(screen, "AvailablePointsLabel"), "Freie Punkte: 0")
 	(hp_row.get_node("%MinusButton") as Button).pressed.emit()
 	assert_eq(GameState.get_available_milestone_points(), 1)
