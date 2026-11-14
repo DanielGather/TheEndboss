@@ -46,6 +46,8 @@ static func build(
 		data.add_section(talent_section)
 	for milestone_section in _build_milestones(game_content.meta_progression, texts):
 		data.add_section(milestone_section)
+	for ladder_section in LadderInfoBuilder.build(game_content, texts):
+		data.add_section(ladder_section)
 	return data
 
 

@@ -1,0 +1,57 @@
+extends DungeonInfoTestCase
+
+# Neu (PRD Balancing-Leiter, Regel 12): Das Regeln-Fenster hat die Seite „Stärke und Stufen“: die
+# Spielerstärke, die Dungeon-Stufen mit Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und
+# Zielstärke und alle Boss-Affixe. Echter Inhalt: Krypta 4 Stufen, +10 Prozentpunkte; Warlock
+# Stufe 1 Ziel 150, Stufe 3 Gepanzert und Wütend, +1 Karte in "Gut"; 6 Affixe.
+
+
+func _sections() -> Array[InfoSection]:
+	return _build().get_sections([InfoSection.Category.LADDER] as Array[InfoSection.Category])
+
+
+func test_the_page_has_power_dungeons_bosses_and_affixes() -> void:
+	var sections := _sections()
+
+	assert_eq(sections.size(), 4)
+	assert_eq(
+		sections.map(func(section: InfoSection) -> String: return section.heading),
+		["Deine Stärke", "Dungeon-Stufen", "Boss-Stufen", "Boss-Affixe"]
+	)
+	assert_eq(sections[2].lines.size(), 1 + 3 * 4)
+	assert_eq(sections[3].lines.size(), 6)
+
+
+func test_the_crypt_names_its_tiers_and_loot_bonus() -> void:
+	# Die Seite liest die Dungeons der Inhalte (die echte Krypta mit Zuschlag).
+	var crypt := _game_content.dungeon.get_first_dungeon()
+
+	assert_eq(
+		_texts_of(_build(), "Dungeon-Stufen")[0],
+		(
+			"%s: 4 Stufen, Drops +%d %%-Punkte je Stufe"
+			% [crypt.display_name, roundi(crypt.drop_chance_bonus_points_per_tier)]
+		)
+	)
+
+
+func test_a_boss_tier_line_names_affixes_reward_and_target() -> void:
+	var lines := _texts_of(_build(), "Boss-Stufen")
+
+	assert_eq(lines[1], "Warlock 1: keine Affixe · Beute wie gewohnt · Ziel 150")
+	assert_string_starts_with(
+		lines[3], "Warlock 3: Gepanzert, Wütend · Beute-Karten +1, Beute in Gut · Ziel "
+	)
+
+
+func test_an_affix_line_explains_it() -> void:
+	assert_has(
+		_texts_of(_build(), "Boss-Affixe"), "🛡 Gepanzert: Boss und Ziele haben 40 % mehr Leben."
+	)
+
+
+func test_the_page_has_a_label() -> void:
+	assert_eq(
+		_game_content.dungeon.info_ui.get_category_label(InfoSection.Category.LADDER),
+		"Stärke und Stufen"
+	)

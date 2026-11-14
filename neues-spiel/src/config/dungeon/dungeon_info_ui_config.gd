@@ -47,6 +47,7 @@ extends Resource
 	"Ausrüstung",
 	"Talente",
 	"Meilensteine",
+	"Stärke und Stufen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -173,6 +174,44 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var talent_option_format: String = "{name}: {description}"
 ## Unter einer Karte, die Talente voraussetzt (Meisterkarte); Platzhalter `{talents}` (Namen).
 @export var upgrade_requires_talents_format: String = "Nur mit den Talenten {talents}"
+
+@export_group("Stärke und Stufen")
+## Überschrift: was die Spielerstärke ist.
+@export var ladder_power_heading: String = "Deine Stärke"
+## Erklärung der Spielerstärke und der Bewertung.
+@export_multiline var ladder_power_text: String = (
+	"Deine Stärke fasst Schaden pro Sekunde und Lebenspunkte in einer Zahl zusammen (eine frische"
+	+ " Figur hat 100). Ausrüstung, Meilensteine und Talente zählen mit. Jeder Dungeon und jeder"
+	+ " Boss hat je Stufe eine Zielstärke: Liegst du darunter, wird es schwer, liegst du deutlich"
+	+ " darüber, wird es leicht. Alter Inhalt wird so mit der Zeit leichter, neuer verlangt mehr."
+)
+## Überschrift der Dungeon-Stufen.
+@export var ladder_dungeon_heading: String = "Dungeon-Stufen"
+## Ein Dungeon; Platzhalter `{dungeon}`, `{tiers}` (Anzahl) und `{points}` (Prozentpunkte je
+## Stufe).
+@export
+var ladder_dungeon_format: String = "{dungeon}: {tiers} Stufen, Drops +{points} %-Punkte je Stufe"
+## Überschrift der Boss-Stufen.
+@export var ladder_boss_heading: String = "Boss-Stufen"
+## Erklärung der Boss-Stufen.
+@export_multiline var ladder_boss_text: String = (
+	"Jeder Boss hat mehrere Stufen. Ein Sieg öffnet die nächste. Höhere Stufen haben mehr Leben,"
+	+ " mehr Schaden, ein schnelleres Tempo und Affixe, dafür mehr Beute."
+)
+## Eine Boss-Stufe; Platzhalter `{boss}`, `{tier}`, `{affixes}`, `{reward}` und `{target}`.
+@export var ladder_boss_tier_format: String = "{boss} {tier}: {affixes} · {reward} · Ziel {target}"
+## Statt der Affixe, wenn eine Stufe keine hat.
+@export var ladder_no_affix_text: String = "keine Affixe"
+## Belohnung einer Stufe ohne Zusatz.
+@export var ladder_reward_none_text: String = "Beute wie gewohnt"
+## Karten mehr zur Auswahl; Platzhalter `{count}`.
+@export var ladder_reward_cards_format: String = "Beute-Karten +{count}"
+## Bessere Qualität der Beute; Platzhalter `{quality}`.
+@export var ladder_reward_quality_format: String = "Beute in {quality}"
+## Überschrift der Affixe.
+@export var ladder_affix_heading: String = "Boss-Affixe"
+## Ein Affix; Platzhalter `{icon}`, `{name}` und `{description}`.
+@export var ladder_affix_format: String = "{icon} {name}: {description}"
 
 @export_group("Meilensteine")
 ## Überschrift des Abschnitts, der die Meilensteine erklärt.
@@ -322,6 +361,20 @@ func validate() -> Array[String]:
 		"milestone_bonus_format": PackedStringArray(["icon", "name", "value"]),
 		"milestone_list_heading": PackedStringArray(),
 		"milestone_line_format": PackedStringArray(["kills", "points"]),
+		"ladder_power_heading": PackedStringArray(),
+		"ladder_power_text": PackedStringArray(),
+		"ladder_dungeon_heading": PackedStringArray(),
+		"ladder_dungeon_format": PackedStringArray(["dungeon", "tiers", "points"]),
+		"ladder_boss_heading": PackedStringArray(),
+		"ladder_boss_text": PackedStringArray(),
+		"ladder_boss_tier_format":
+		PackedStringArray(["boss", "tier", "affixes", "reward", "target"]),
+		"ladder_no_affix_text": PackedStringArray(),
+		"ladder_reward_none_text": PackedStringArray(),
+		"ladder_reward_cards_format": PackedStringArray(["count"]),
+		"ladder_reward_quality_format": PackedStringArray(["quality"]),
+		"ladder_affix_heading": PackedStringArray(),
+		"ladder_affix_format": PackedStringArray(["icon", "name", "description"]),
 		"talents_heading": PackedStringArray(),
 		"talents_intro_text": PackedStringArray(),
 	}

@@ -30,6 +30,8 @@ enum Category {
 	TALENTS,
 	## Die Account-Meilensteine (Schwellen, Punkte, Boni).
 	MILESTONES,
+	## Spielerstärke, Dungeon- und Boss-Stufen mit Affixen und Belohnung (PRD Balancing-Leiter).
+	LADDER,
 }
 
 ## Die Überschrift.
