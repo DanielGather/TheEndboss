@@ -31,6 +31,16 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 				"Rang 1 – ab 200 Kills",
 				"Glutkraft: Der Feuerball brennt heißer: +10 % Schaden.",
 				"Windfeuer: Der Feuerball fliegt schneller: +15 % Geschosstempo.",
+				"Rang 2 – ab 1.000 Kills",
+				(
+					"Versengen: Getroffene Gegner sind versengt und nehmen 3 s lang 10 % mehr"
+					+ " Schaden aus allen Quellen."
+				),
+				(
+					"Weitschuss: Je weiter der Feuerball fliegt, desto härter trifft er: +10 %"
+					+ " Schaden je 150 px Flugstrecke, höchstens +40 %."
+				),
+				"Rückstoß: Treffer stoßen Gegner 50 px zurück.",
 			]
 			as Array[String]
 		)

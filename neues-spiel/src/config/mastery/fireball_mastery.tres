@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="5_speed"]
 [ext_resource type="Resource" path="res://src/config/mastery/fireball_glyph_layout.tres" id="6_layout"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/scorch_effect.gd" id="8_scorch"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/long_shot_effect.gd" id="9_long_shot"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/knockback_effect.gd" id="10_knockback"]
 
 [sub_resource type="Resource" id="glutkraft_damage"]
 script = ExtResource("4_damage")
@@ -37,9 +40,54 @@ script = ExtResource("2_rank")
 required_kills = 200
 options = Array[ExtResource("3_node")]([SubResource("glutkraft"), SubResource("windfeuer")])
 
+[sub_resource type="Resource" id="versengen_scorch"]
+script = ExtResource("8_scorch")
+duration_ms = 3000.0
+damage_taken_percent = 10.0
+tint_color = Color(1, 0.7, 0.45, 1)
+
+[sub_resource type="Resource" id="versengen"]
+script = ExtResource("3_node")
+id = &"fireball_versengen"
+display_name = "Versengen"
+description = "Getroffene Gegner sind versengt und nehmen 3 s lang 10 % mehr Schaden aus allen Quellen."
+icon = "♨️"
+effects = Array[ExtResource("7_effect")]([SubResource("versengen_scorch")])
+
+[sub_resource type="Resource" id="weitschuss_long_shot"]
+script = ExtResource("9_long_shot")
+step_px = 150.0
+percent_per_step = 10.0
+max_percent = 40.0
+
+[sub_resource type="Resource" id="weitschuss"]
+script = ExtResource("3_node")
+id = &"fireball_weitschuss"
+display_name = "Weitschuss"
+description = "Je weiter der Feuerball fliegt, desto härter trifft er: +10 % Schaden je 150 px Flugstrecke, höchstens +40 %."
+icon = "🎯"
+effects = Array[ExtResource("7_effect")]([SubResource("weitschuss_long_shot")])
+
+[sub_resource type="Resource" id="rueckstoss_knockback"]
+script = ExtResource("10_knockback")
+distance_px = 50.0
+
+[sub_resource type="Resource" id="rueckstoss"]
+script = ExtResource("3_node")
+id = &"fireball_rueckstoss"
+display_name = "Rückstoß"
+description = "Treffer stoßen Gegner 50 px zurück."
+icon = "💥"
+effects = Array[ExtResource("7_effect")]([SubResource("rueckstoss_knockback")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("versengen"), SubResource("weitschuss"), SubResource("rueckstoss")])
+
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"fireball"
 display_name = "Feuerball"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2")])
 glyph_layout = ExtResource("6_layout")

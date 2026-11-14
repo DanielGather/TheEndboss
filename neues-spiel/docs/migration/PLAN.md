@@ -698,7 +698,7 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 - [x] **Etappe 5: Talente-Screen** — eigener Navigationseintrag, Glyphe mit vier Knotenzuständen, Kopfzeile mit Fortschritt — *neu*
 - [x] **Etappe 6: Anzeige am Lauf-/Kampfende** — Feuerball-Kills des Laufs, Gesamtstand, Hinweis auf neuen Rang — *neu*
 - [x] **Etappe 7: Abschluss Kern** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
-- [ ] **Etappe 8: Rang 2** — Versengen, Weitschuss, Rückstoß — *neu*
+- [x] **Etappe 8: Rang 2** — Versengen, Weitschuss, Rückstoß (`FireballTalents` an Werten, Feuerball und Treffer; Versengen und Rückstoß am Gegner über `DungeonHitApplier`); vorher `DungeonWorld` aufgeteilt — *neu*
 - [ ] **Etappe 9: Rang 3** — Brand, Bumerang — *neu*
 - [ ] **Etappe 10: Rang 4** — Sonnenfeuer, Splitterglut, Glutsamen — *neu*
 - [ ] **Etappe 11: Rang 5** — `required_mastery_node` an den Level-up-Karten, Korona, Splitterregen, Flächenbrand — *neu*

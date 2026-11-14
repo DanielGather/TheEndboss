@@ -55,10 +55,10 @@ func test_the_header_shows_kills_and_the_way_to_the_first_rank() -> void:
 
 
 func test_after_the_last_rank_the_header_says_so() -> void:
-	start_game_with(_with_fireball(1234))
+	start_game_with(_with_fireball(1234567))
 	var screen := _build_screen()
 
-	assert_eq(_text(screen, "KillsLabel"), "1.234 Kills")
+	assert_eq(_text(screen, "KillsLabel"), "1.234.567 Kills")
 	assert_eq(_text(screen, "NextRankLabel"), "Alle Ränge freigeschaltet")
 
 
@@ -67,11 +67,12 @@ func test_locked_nodes_show_the_lock_and_their_threshold() -> void:
 	var screen := _build_screen()
 
 	var buttons := _buttons(screen)
-	assert_eq(buttons.size(), 2)
+	assert_eq(buttons.size(), 5, "Rang 1 mit zwei, Rang 2 mit drei Optionen")
 	for button in buttons:
 		assert_eq(button.state, MasteryCalc.NodeState.LOCKED)
 		assert_eq(button.text, "🔒")
-		assert_string_contains(button.tooltip_text, "ab 200 Kills")
+	assert_string_contains(buttons[0].tooltip_text, "ab 200 Kills")
+	assert_string_contains(buttons[2].tooltip_text, "ab 1.000 Kills")
 
 
 func test_a_click_on_a_locked_node_shows_it_without_a_choose_button() -> void:
