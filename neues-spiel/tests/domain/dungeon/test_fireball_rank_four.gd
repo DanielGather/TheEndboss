@@ -26,12 +26,13 @@ func _shatter() -> ShatterEffect:
 
 func _ember_seed() -> EmberSeedEffect:
 	var effect := EmberSeedEffect.new()
-	effect.duration_ms = 2000.0
-	effect.radius_px = 50.0
-	effect.damage_percent = 20.0
-	effect.tick_ms = 500.0
-	effect.lifesteal_coefficient = 0.1
-	effect.max_puddles = 2
+	effect.puddle = FirePuddleParams.new()
+	effect.puddle.duration_ms = 2000.0
+	effect.puddle.radius_px = 50.0
+	effect.puddle.damage_percent = 20.0
+	effect.puddle.tick_ms = 500.0
+	effect.puddle.lifesteal_coefficient = 0.1
+	effect.puddle.max_puddles = 2
 	return effect
 
 
@@ -144,7 +145,7 @@ func test_without_shatter_a_fireball_does_not_split() -> void:
 
 func test_a_puddle_hits_every_enemy_in_it_once_per_tick_for_its_duration() -> void:
 	var field := EmberPuddleField.new()
-	field.spawn(Vector2.ZERO, 100.0, _talents([_ember_seed()] as Array[AbilityUpgradeEffect]))
+	field.spawn(Vector2.ZERO, 100.0, _ember_seed().puddle)
 	var targets: Array[TargetCandidate] = [
 		TargetCandidate.create("in", Vector2(55.0, 0.0), 10.0),
 		TargetCandidate.create("out", Vector2(70.0, 0.0), 10.0),
@@ -163,10 +164,10 @@ func test_a_puddle_hits_every_enemy_in_it_once_per_tick_for_its_duration() -> vo
 
 func test_over_the_limit_the_oldest_puddle_goes() -> void:
 	var field := EmberPuddleField.new()
-	var talents := _talents([_ember_seed()] as Array[AbilityUpgradeEffect])
+	var puddle := _ember_seed().puddle
 
 	for index in 3:
-		field.spawn(Vector2(index * 100.0, 0.0), 100.0, talents)
+		field.spawn(Vector2(index * 100.0, 0.0), 100.0, puddle)
 
 	assert_eq(field.get_puddles().size(), 2)
 	assert_eq(field.get_puddles()[0].position, Vector2(100.0, 0.0))
@@ -177,7 +178,7 @@ func test_the_effects_check_themselves_and_name_their_values() -> void:
 	var broken_shatter := _shatter()
 	broken_shatter.count = 0
 	var broken_seed := _ember_seed()
-	broken_seed.max_puddles = 0
+	broken_seed.puddle.max_puddles = 0
 
 	assert_eq(_sunfire().validate(), [] as Array[String])
 	assert_eq(_shatter().validate(), [] as Array[String])

@@ -60,6 +60,10 @@ enum Scope {
 @export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var required_tags: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
 @export var min_player_level: int = 1
+## Die Karte erscheint nur, wenn alle diese Talent-Knoten gewählt sind (`MasteryNodeDef.id`, PRD
+## Feuerball-Talentbaum 4.4). Leer = immer. Beispiel: ["fireball_sonnenfeuer",
+## "fireball_meisterkarte"] = die Meisterkarte nach Sonnenfeuer.
+@export var required_mastery_nodes: Array[StringName] = []
 
 @export_group("Verschmelzung")
 ## Nur bei der Seltenheit Verschmelzung: IDs der Optionen, die auf Maximalstufe sein müssen. Sie
@@ -111,6 +115,14 @@ func get_effects_up_to_stack(stack: int) -> Array[AbilityUpgradeEffect]:
 	for stage in range(1, stack + 1):
 		effects.append(get_effect_for_stack(stage))
 	return effects
+
+
+## Sind alle Talent-Knoten gewählt, die die Karte verlangt (`chosen_node_ids`)?
+func is_unlocked_by_mastery(chosen_node_ids: Array[StringName]) -> bool:
+	for node_id in required_mastery_nodes:
+		if not chosen_node_ids.has(node_id):
+			return false
+	return true
 
 
 ## Ist es eine Verschmelzung?

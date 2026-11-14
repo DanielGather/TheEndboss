@@ -830,6 +830,19 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
+## Die IDs der gewählten Talent-Knoten aller Bäume (für die Meisterkarten im Level-up-Pool). Ohne
+## Spiel leer.
+func get_chosen_mastery_node_ids() -> Array[StringName]:
+	var node_ids: Array[StringName] = []
+	if game_content == null:
+		return node_ids
+	for tree in game_content.mastery.trees:
+		node_ids.append_array(
+			MasteryCalc.chosen_node_ids(get_mastery_progress(tree.ability_id), tree)
+		)
+	return node_ids
+
+
 ## Bucht das Ergebnis eines Dungeon-Laufs auf die Stufe: Sie ist die zuletzt gewählte, und war der
 ## Lauf geschafft, hebt sie die höchste geschaffte Stufe an (`DungeonProgress.apply_run_result`).
 ## Speichert (Laufende). Der Aufrufer gibt den Dungeon mit.

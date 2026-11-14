@@ -123,7 +123,7 @@ func test_a_node_needs_id_texts_icon_and_valid_effects() -> void:
 	assert_true(problems[4].begins_with("effects[0]: "), "der kaputte Effekt meldet sich mit")
 
 	node.effects = [] as Array[AbilityUpgradeEffect]
-	assert_true(node.validate().has("effects fehlt (mindestens ein Effekt)."))
+	assert_eq(node.validate().size(), 4, "ohne Effekt gültig (der Knoten der Meisterkarte)")
 
 
 func test_glyph_positions_lie_inside_the_glyph() -> void:

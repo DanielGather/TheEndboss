@@ -23,6 +23,8 @@ var is_debug_build: bool = OS.is_debug_build()
 var _ability_id: StringName = &""
 var _selected: Vector2i = Vector2i(-1, -1)
 var _message: String = ""
+## Ist `_message` ein Fehler (rot) oder ein Hinweis (Akzentfarbe)?
+var _is_message_error: bool = true
 
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _content: HBoxContainer = %Content
@@ -107,6 +109,7 @@ func _show_detail(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress)
 	_choose_button.visible = false
 	_message_label.text = _message
 	_message_label.visible = not _message.is_empty()
+	_message_label.theme_type_variation = &"DangerLabel" if _is_message_error else &"AccentLabel"
 	if not has_selection:
 		_detail_title_label.text = ui_config.pick_hint_text
 		return
@@ -120,6 +123,8 @@ func _show_detail(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress)
 	)
 	_detail_description_label.text = node.description
 	_detail_strength_label.text = _describe_effects(node)
+	# Ein Knoten ohne Werte (die Meisterkarte) lässt keine leere Zeile stehen.
+	_detail_strength_label.visible = not _detail_strength_label.text.is_empty()
 	match state:
 		MasteryCalc.NodeState.LOCKED:
 			_detail_status_label.text = ui_config.locked_format.format(
@@ -217,10 +222,31 @@ func _get_tree() -> AbilityMasteryTreeDef:
 	return GameState.game_content.mastery.get_tree(_ability_id)
 
 
+## Wählt den gezeigten Knoten. Bringt die Wahl eine Meisterkarte in den Level-up-Pool (PRD 6:
+## Umwählen auf Rang 4 wechselt die Karte), sagt ein kurzer Hinweis welche.
 func _on_choose_pressed() -> void:
+	var cards_before := _master_card_labels()
 	var outcome := GameState.choose_mastery_option(_ability_id, _selected.x, _selected.y)
-	_message = "" if outcome.is_ok else outcome.message
+	_is_message_error = not outcome.is_ok
+	_message = outcome.message if not outcome.is_ok else ""
+	if outcome.is_ok:
+		var new_cards: PackedStringArray = []
+		for card_label in _master_card_labels():
+			if not cards_before.has(card_label):
+				new_cards.append(card_label)
+		if not new_cards.is_empty():
+			_message = ui_config.master_card_format.format({"cards": ", ".join(new_cards)})
 	refresh()
+
+
+## Die Namen der Meisterkarten, die die gewählten Talente gerade in den Level-up-Pool bringen.
+func _master_card_labels() -> PackedStringArray:
+	var labels: PackedStringArray = []
+	for card in LevelUpChoices.find_master_cards(
+		GameState.game_content.dungeon.abilities.upgrades, GameState.get_chosen_mastery_node_ids()
+	):
+		labels.append(card.label)
+	return labels
 
 
 func _on_load_state_changed(_new_state: int) -> void:

@@ -808,8 +808,12 @@ func _reroll_level_up() -> void:
 
 
 func _build_level_up_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
-	var options := LevelUpChoices.filter_disabled_ability_options(
-		_content.abilities.upgrades, _content.dev_config.get_disabled_ability_ids(is_debug_build)
+	var options := LevelUpChoices.filter_by_mastery(
+		LevelUpChoices.filter_disabled_ability_options(
+			_content.abilities.upgrades,
+			_content.dev_config.get_disabled_ability_ids(is_debug_build)
+		),
+		GameState.get_chosen_mastery_node_ids()
 	)
 	if _dev_only_legendary:
 		options = options.filter(

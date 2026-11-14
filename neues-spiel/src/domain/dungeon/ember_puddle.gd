@@ -1,7 +1,7 @@
 class_name EmberPuddle
 extends RefCounted
-## Eine Feuerpfütze des Talents Glutsamen (`EmberPuddleField`): wo sie liegt, wie groß sie ist, wie
-## lange sie noch brennt und was ihr nächster Takt anrichtet. Zustand eines Laufs.
+## Eine Feuerpfütze (Talent Glutsamen, Schweif der Korona; `EmberPuddleField`): wo sie liegt, wie
+## groß sie ist, wie lange sie noch brennt und was ihr nächster Takt anrichtet. Zustand eines Laufs.
 
 var position: Vector2
 var radius_px: float
@@ -18,7 +18,7 @@ var tick_ms: float
 ## Wie stark ihr Schaden Lebensraub auslöst (1 = voll).
 var lifesteal_coefficient: float
 ## Ihre Werte und ihr Aussehen (Farben, Tiefe).
-var spec: EmberSeedEffect
+var spec: FirePuddleParams
 
 
 ## Wie viel ihrer Zeit noch übrig ist (1 = frisch, 0 = vorbei).

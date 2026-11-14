@@ -85,6 +85,14 @@ var sunfire_format: String = "×{size} Größe, durchdringt, −{speed} % Tempo,
 ## Splitterglut; Platzhalter `{count}` und `{percent}` (Schaden je Splitter).
 @export
 var shatter_format: String = "Zerfällt beim Treffer in {count} Splitter mit je {percent} % Schaden"
+## Korona; Platzhalter `{seconds}` (Dauer einer Pfütze), `{percent}` und `{tick}`.
+@export var korona_format: String = "Flammenschweif {seconds} s, {percent} % je {tick} s"
+## Splitterregen; Platzhalter `{count}`.
+@export var shard_rain_format: String = "Splitter zerfallen noch einmal in {count}"
+## Flächenbrand; Platzhalter `{percent}` (größerer Radius).
+@export var wildfire_format: String = "+{percent} % Pfützenradius"
+## Zusatz bei Flächenbrand mit Verschmelzen; Platzhalter `{seconds}` (länger).
+@export var wildfire_merge_suffix_format: String = ", Pfützen verschmelzen (+{seconds} s)"
 ## Glutsamen; Platzhalter `{seconds}`, `{radius}`, `{percent}` und `{tick}` (Takt in Sekunden).
 @export
 var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent} % je {tick} s"
@@ -252,6 +260,29 @@ func describe_shatter(count: int, damage_percent: float) -> String:
 	return shatter_format.format({"count": str(count), "percent": format_number(damage_percent)})
 
 
+func describe_korona(duration_ms: float, damage_percent: float, tick_ms: float) -> String:
+	return korona_format.format(
+		{
+			"seconds": format_number(duration_ms / 1000.0),
+			"percent": format_number(damage_percent),
+			"tick": format_number(tick_ms / 1000.0)
+		}
+	)
+
+
+func describe_shard_rain(count: int) -> String:
+	return shard_rain_format.format({"count": str(count)})
+
+
+func describe_wildfire(radius_bonus_percent: float, merges: bool, merge_extra_ms: float) -> String:
+	var text := wildfire_format.format({"percent": format_number(radius_bonus_percent)})
+	if merges:
+		text += wildfire_merge_suffix_format.format(
+			{"seconds": format_number(merge_extra_ms / 1000.0)}
+		)
+	return text
+
+
 func describe_ember_seed(
 	duration_ms: float, radius_px: float, damage_percent: float, tick_ms: float
 ) -> String:
@@ -303,6 +334,10 @@ func validate() -> Array[String]:
 		"sunfire_format": PackedStringArray(["size", "speed", "cooldown"]),
 		"shatter_format": PackedStringArray(["count", "percent"]),
 		"ember_seed_format": PackedStringArray(["seconds", "radius", "percent", "tick"]),
+		"korona_format": PackedStringArray(["seconds", "percent", "tick"]),
+		"shard_rain_format": PackedStringArray(["count"]),
+		"wildfire_format": PackedStringArray(["percent"]),
+		"wildfire_merge_suffix_format": PackedStringArray(["seconds"]),
 	}
 	for property_name in required_placeholders:
 		problems.append_array(

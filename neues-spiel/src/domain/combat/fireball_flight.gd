@@ -62,6 +62,8 @@ var hit_radius_scale: float = 1.0
 ## Nur im Dungeon (Splitterglut): die wievielte Zerfallsstufe er ist; 0 = der Feuerball selbst,
 ## 1 = ein Splitter, 2 = ein Splitter eines Splitters.
 var shard_generation: int = 0
+## Nur im Dungeon (Korona): ab dieser Flugstrecke legt er die nächste Pfütze seines Schweifs.
+var next_trail_drop_px: float = 0.0
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.

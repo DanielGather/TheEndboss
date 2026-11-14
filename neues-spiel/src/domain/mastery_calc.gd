@@ -48,6 +48,19 @@ static func get_chosen_node(
 	return rank.options[option_index]
 
 
+## Die IDs aller gewählten Knoten dieses Baums, Rang für Rang (gesperrte und ungewählte Ränge
+## fehlen).
+static func chosen_node_ids(
+	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> Array[StringName]:
+	var node_ids: Array[StringName] = []
+	for rank_index in tree.ranks.size():
+		var chosen_node := get_chosen_node(progress, tree, rank_index)
+		if chosen_node != null:
+			node_ids.append(chosen_node.id)
+	return node_ids
+
+
 ## Der Zustand der Option `option_index` des Rangs `rank_index`.
 static func get_node_state(
 	progress: AbilityMasteryProgress,

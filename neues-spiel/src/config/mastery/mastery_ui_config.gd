@@ -25,6 +25,9 @@ extends Resource
 ## Hinweis zum Umskillen unter dem Baum.
 @export_multiline
 var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem nächsten Lauf."
+## Hinweis, wenn eine Wahl eine Meisterkarte in den Level-up-Pool bringt (etwa nach dem Umwählen
+## auf Rang 4); Platzhalter `{cards}` (Namen der Karten).
+@export var master_card_format: String = "Neu im Level-up-Pool: {cards}"
 ## Text, solange kein Spiel geladen ist.
 @export var not_loaded_text: String = "Der Spielstand ist noch nicht geladen."
 ## Fähigkeiten ohne eigenen Baum, ausgegraut in der Liste. Beispiel: "Feuerwelle".
@@ -108,6 +111,7 @@ func validate() -> Array[String]:
 		"chosen_text": PackedStringArray(),
 		"pick_hint_text": PackedStringArray(),
 		"respec_hint_text": PackedStringArray(),
+		"master_card_format": PackedStringArray(["cards"]),
 		"not_loaded_text": PackedStringArray(),
 		"coming_soon_text": PackedStringArray(),
 		"result_kills_format": PackedStringArray(["name", "gained", "total"]),

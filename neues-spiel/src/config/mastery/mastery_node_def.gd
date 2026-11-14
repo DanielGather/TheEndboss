@@ -32,8 +32,6 @@ func validate() -> Array[String]:
 		problems.append("description fehlt.")
 	if icon.is_empty():
 		problems.append("icon fehlt.")
-	if effects.is_empty():
-		problems.append("effects fehlt (mindestens ein Effekt).")
 	for effect_index in effects.size():
 		var effect := effects[effect_index]
 		if effect == null:

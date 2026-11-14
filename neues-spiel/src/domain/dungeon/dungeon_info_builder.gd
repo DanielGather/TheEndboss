@@ -30,7 +30,7 @@ static func build(
 		ability_list_ui, texts, game_content.dungeon.abilities.firestorm.vulnerability_percent
 	):
 		data.add_section(ability_section)
-	for upgrade_section in _build_upgrades(content, texts):
+	for upgrade_section in _build_upgrades(content, game_content.mastery, texts):
 		data.add_section(upgrade_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
 	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts):
@@ -551,9 +551,10 @@ static func _build_terms(
 	return section
 
 
-## Alle Upgrades des Pools, ein Abschnitt je Seltenheit (Ersatzkarten bleiben außen vor).
+## Alle Upgrades des Pools, ein Abschnitt je Seltenheit (Ersatzkarten bleiben außen vor). Eine
+## Karte, die Talente voraussetzt, nennt sie.
 static func _build_upgrades(
-	content: DungeonContent, texts: DungeonInfoUiConfig
+	content: DungeonContent, mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	for rarity in UpgradeRarity.DISPLAY_ORDER:
@@ -571,8 +572,21 @@ static func _build_upgrades(
 					InfoLine.create(option.label).with_swatch(rarity_color).with_color(rarity_color)
 				)
 				section.add(InfoLine.create(option.description))
+				if not option.required_mastery_nodes.is_empty():
+					section.add(InfoLine.create(_describe_required_talents(option, mastery, texts)))
 		sections.append(section)
 	return sections
+
+
+## "Nur mit den Talenten Sonnenfeuer, Meisterkarte": die Namen der verlangten Knoten.
+static func _describe_required_talents(
+	option: AbilityUpgradeOption, mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
+) -> String:
+	var names: PackedStringArray = []
+	for node_id in option.required_mastery_nodes:
+		var node := mastery.find_node(node_id)
+		names.append(node.display_name if node != null else String(node_id))
+	return texts.upgrade_requires_talents_format.format({"talents": ", ".join(names)})
 
 
 ## Die Gegner dieser Stufe mit der Zeit, ab der sie im Pool sind: Pool-Einträge (Director) und die

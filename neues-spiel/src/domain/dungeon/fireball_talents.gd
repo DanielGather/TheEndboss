@@ -15,6 +15,10 @@ extends RefCounted
 ## - Sonnenfeuer: größer, durchschlägt alle Gegner (Tempo und Abklingzeit stehen in der Summe).
 ## - Splitterglut: zerfällt beim ersten Treffer in Splitter (`FireballShatter`).
 ## - Glutsamen: hinterlässt bei jedem direkten Treffer eine Feuerpfütze (`EmberPuddleField`).
+##
+## Die Meisterkarten (Rang 5, Level-up-Karten mit `required_mastery_nodes`) tragen sich hier ein:
+## Korona (Flammenschweif hinter dem Feuerball), Splitterregen (`shard_resplit_count`) und
+## Flächenbrand (größere Pfützen, die verschmelzen).
 
 ## Versengen: wie lange ein getroffener Gegner versengt bleibt (ms); 0 = kein Versengen.
 var scorch_duration_ms: float = 0.0
@@ -54,7 +58,19 @@ var shatter: ShatterEffect = null
 ## nicht (Meisterkarte Splitterregen).
 var shard_resplit_count: int = 0
 ## Glutsamen: die Werte der Feuerpfützen; `null` = keine.
-var ember_seed: EmberSeedEffect = null
+var ember_seed: FirePuddleParams = null
+## Korona: die Werte des Flammenschweifs (Pfützen entlang der Bahn); `null` = keiner.
+var korona_trail: FirePuddleParams = null
+## Korona: Strecke zwischen zwei Pfützen des Schweifs in Einheiten.
+var korona_drop_interval_px: float = 0.0
+## Flächenbrand: größerer Radius der Pfützen von Glutsamen in Prozent.
+var puddle_radius_bonus_percent: float = 0.0
+## Flächenbrand: Verschmelzen Pfützen, die sich berühren?
+var puddles_merge: bool = false
+## Flächenbrand: so viel länger brennt eine verschmolzene Pfütze als eine neue (ms).
+var puddle_merge_extra_ms: float = 0.0
+## Flächenbrand: größter Radius einer verschmolzenen Pfütze als Vielfaches des Grundradius.
+var puddle_max_radius_multiplier: float = 1.0
 
 
 func set_scorch(duration_ms: float, damage_taken_percent: float, tint: Color) -> void:
@@ -95,6 +111,20 @@ func set_boomerang(return_damage_percent: float, catch_radius_px: float) -> void
 func set_sunfire(size_factor: float) -> void:
 	size_multiplier = size_factor
 	pierces_all = true
+
+
+func set_korona(trail: FirePuddleParams, drop_interval_px: float) -> void:
+	korona_trail = trail
+	korona_drop_interval_px = drop_interval_px
+
+
+func set_wildfire(
+	radius_bonus_percent: float, merges: bool, merge_extra_ms: float, max_radius_multiplier: float
+) -> void:
+	puddle_radius_bonus_percent = radius_bonus_percent
+	puddles_merge = merges
+	puddle_merge_extra_ms = merge_extra_ms
+	puddle_max_radius_multiplier = max_radius_multiplier
 
 
 func has_burn() -> bool:

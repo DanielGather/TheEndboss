@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/sunfire_effect.gd" id="13_sunfire"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/shatter_effect.gd" id="14_shatter"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/ember_seed_effect.gd" id="15_ember_seed"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="16_puddle"]
 
 [sub_resource type="Resource" id="glutkraft_damage"]
 script = ExtResource("4_damage")
@@ -155,8 +156,8 @@ description = "Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in
 icon = "✨"
 effects = Array[ExtResource("7_effect")]([SubResource("splitterglut_shatter")])
 
-[sub_resource type="Resource" id="glutsamen_ember_seed"]
-script = ExtResource("15_ember_seed")
+[sub_resource type="Resource" id="glutsamen_puddle"]
+script = ExtResource("16_puddle")
 duration_ms = 2000.0
 radius_px = 50.0
 damage_percent = 20.0
@@ -167,6 +168,10 @@ fill_color = Color(1, 0.42, 0.1, 0.45)
 edge_color = Color(1, 0.7, 0.25, 0.7)
 edge_width_px = 2.0
 z_index = -1
+
+[sub_resource type="Resource" id="glutsamen_ember_seed"]
+script = ExtResource("15_ember_seed")
+puddle = SubResource("glutsamen_puddle")
 
 [sub_resource type="Resource" id="glutsamen"]
 script = ExtResource("3_node")

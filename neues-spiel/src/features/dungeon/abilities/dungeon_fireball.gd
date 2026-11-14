@@ -19,7 +19,8 @@ extends Node2D
 ## Geschosse, die an ihrer Reichweite ohne Einschlag erlöschen); mit Glutsamen hinterlässt jeder
 ## direkte Treffer eine Feuerpfütze (`EmberPuddleField`, gezeigt von `EmberPuddlesView`), deren
 ## Takte mit den Treffern zurückkommen. Sonnenfeuer vergrößert den Trefferkreis
-## (`FireballFlight.hit_radius_scale`).
+## (`FireballFlight.hit_radius_scale`); mit der Meisterkarte Korona legt der Feuerball entlang
+## seiner Bahn einen Schweif aus Pfützen.
 
 ## Trefferradius und Rand der Welt.
 @export var fireball_config: FireballConfig
@@ -164,6 +165,7 @@ func _advance_projectile(
 	if flight.is_returning:
 		flight.steer_toward(player_position)
 	flight.advance(delta_ms / 1000.0)
+	_drop_trail(flight)
 	var is_caught := (
 		flight.is_returning
 		and flight.position.distance_to(player_position) <= flight.talents.boomerang_catch_radius_px
@@ -208,7 +210,17 @@ func _turn_back_or_end(projectile: FireballProjectile, impact_position: Vector2)
 func _seed_puddle(flight: FireballFlight, hit_damage: float) -> void:
 	if flight.talents == null or flight.talents.ember_seed == null or flight.is_shard():
 		return
-	_puddles.spawn(flight.position, hit_damage, flight.talents)
+	_puddles.spawn(flight.position, hit_damage, flight.talents.ember_seed, flight.talents)
+
+
+## Korona: Je `korona_drop_interval_px` Flugstrecke legt der Feuerball (nicht ein Splitter) eine
+## Pfütze seines Schweifs mit einem Anteil seines Schadens.
+func _drop_trail(flight: FireballFlight) -> void:
+	if flight.talents == null or flight.talents.korona_trail == null or flight.is_shard():
+		return
+	while flight.traveled_px >= flight.next_trail_drop_px:
+		_puddles.spawn(flight.position, flight.damage_roll.damage, flight.talents.korona_trail)
+		flight.next_trail_drop_px += flight.talents.korona_drop_interval_px
 
 
 func _show_puddles() -> void:

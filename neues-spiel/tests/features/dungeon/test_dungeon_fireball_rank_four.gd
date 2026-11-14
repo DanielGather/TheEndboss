@@ -65,7 +65,9 @@ func test_a_shard_goes_out_at_its_range_without_an_impact() -> void:
 
 
 func test_a_hit_with_ember_seed_leaves_a_puddle_whose_ticks_count_for_the_fireball() -> void:
-	_launch(EmberSeedEffect.new())
+	var ember_seed := EmberSeedEffect.new()
+	ember_seed.puddle = FirePuddleParams.new()
+	_launch(ember_seed)
 	var enemies := _enemy("1", Vector2(200.0, 500.0))
 	_weapon.advance(100.0, enemies, WORLD, PLAYER)
 	assert_eq(_weapon.get_puddles().size(), 1)
@@ -86,3 +88,17 @@ func test_the_lifesteal_of_the_fireball_scales_the_own_coefficients_of_its_hits(
 
 	assert_almost_eq(hits[0].lifesteal_coefficient, 0.4, 0.0001)
 	assert_almost_eq(hits[1].lifesteal_coefficient, 0.8, 0.0001)
+
+
+func test_with_korona_the_fireball_leaves_a_trail_of_puddles_along_its_path() -> void:
+	var korona := KoronaEffect.new()
+	korona.trail = FirePuddleParams.new()
+	korona.trail.radius_px = 30.0
+	korona.drop_interval_px = 60.0
+	_launch(korona)
+
+	_weapon.advance(100.0, [] as Array[TargetCandidate], WORLD, PLAYER)
+
+	var puddles := _weapon.get_puddles()
+	assert_eq(puddles.size(), 2, "70 geflogen: die Pfützen bei 0 und 60 sind fällig")
+	assert_eq(puddles[0].radius_px, 30.0)

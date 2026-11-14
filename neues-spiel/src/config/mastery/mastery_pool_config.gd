@@ -16,6 +16,18 @@ func get_tree(ability_id: StringName) -> AbilityMasteryTreeDef:
 	return null
 
 
+## Der Knoten mit dieser ID in irgendeinem Baum, oder `null`.
+func find_node(node_id: StringName) -> MasteryNodeDef:
+	for tree in trees:
+		if tree == null:
+			continue
+		for rank in tree.ranks:
+			for option in rank.options:
+				if option != null and option.id == node_id:
+					return option
+	return null
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []

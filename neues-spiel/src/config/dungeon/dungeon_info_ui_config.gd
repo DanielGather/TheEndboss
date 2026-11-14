@@ -167,6 +167,8 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var talent_rank_format: String = "Rang {rank} – ab {kills} Kills"
 ## Eine Option eines Rangs; Platzhalter `{name}` und `{description}`.
 @export var talent_option_format: String = "{name}: {description}"
+## Unter einer Karte, die Talente voraussetzt (Meisterkarte); Platzhalter `{talents}` (Namen).
+@export var upgrade_requires_talents_format: String = "Nur mit den Talenten {talents}"
 
 @export_group("Bedienung")
 ## Beschriftung des Knopfes, der die Box zeigt (die Schrift hat keine Symbole: ein "i").
@@ -289,6 +291,7 @@ func validate() -> Array[String]:
 		"talent_tree_heading_format": PackedStringArray(["name"]),
 		"talent_rank_format": PackedStringArray(["rank", "kills"]),
 		"talent_option_format": PackedStringArray(["name", "description"]),
+		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
 		"talents_heading": PackedStringArray(),
 		"talents_intro_text": PackedStringArray(),
 	}
