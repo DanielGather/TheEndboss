@@ -127,6 +127,11 @@ func take_damage(amount: float) -> void:
 		_announce_defeat()
 
 
+## Der Faktor des Warlock-Zustands (Strahlenkreuz, Wut); der Warlock hat nur sich als Ziel.
+func get_damage_taken_multiplier(_target_id: int) -> float:
+	return 1.0 if _state == null else _state.get_damage_taken_multiplier()
+
+
 ## Heilung bei Fehlschuss: `miss_count` Feuerbälle haben die Arena verlassen, ohne zu treffen.
 func heal_on_player_miss(miss_count: int) -> void:
 	if _state == null:

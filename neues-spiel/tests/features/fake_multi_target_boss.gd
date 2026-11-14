@@ -16,6 +16,8 @@ var had_profile_at_begin: bool = false
 ## Der Text, mit dem er Treffer abwehrt ("" = er wehrt nicht ab), und die abgewehrten Nummern.
 var deflection_text: String = ""
 var deflected_ids: Array[int] = []
+## Mit welchem Faktor ein Treffer ihn trifft (der erschöpfte Seelenhirte: 1,5).
+var damage_taken_multiplier: float = 1.0
 
 
 func begin(start_position: Vector2) -> void:
@@ -29,6 +31,10 @@ func get_targets() -> Array[CombatTarget]:
 
 func take_damage_on(target_id: int, amount: float) -> void:
 	damage_by_target[target_id] = damage_by_target.get(target_id, 0.0) + amount
+
+
+func get_damage_taken_multiplier(_target_id: int) -> float:
+	return damage_taken_multiplier
 
 
 func get_player_constraint() -> PlayerConstraint:

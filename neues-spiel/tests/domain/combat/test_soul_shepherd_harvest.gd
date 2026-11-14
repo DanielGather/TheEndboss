@@ -124,6 +124,7 @@ func test_breaking_all_anchors_exhausts_the_boss_who_takes_more_damage() -> void
 
 	assert_eq(state.get_stance(), SoulShepherdState.Stance.EXHAUSTED)
 	assert_almost_eq(state.get_hp(), 195.0, 0.0001, "10 × 1,5")
+	assert_eq(state.get_damage_taken_multiplier(), 1.5, "die Arena zeigt 15 statt 10")
 
 
 func test_after_exhaustion_phase_two_begins() -> void:

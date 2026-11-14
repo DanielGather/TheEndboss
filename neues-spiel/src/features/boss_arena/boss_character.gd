@@ -122,6 +122,13 @@ func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
 	return ""
 
 
+## Mit welchem Faktor ein Treffer dieses Ziel gerade trifft (z. B. der erschöpfte Seelenhirte 1,5,
+## der Warlock im Strahlenkreuz der Wut weniger). Der Boss wendet ihn in `take_damage_on` selbst an;
+## die Arena braucht ihn für Schadenszahl, verursachten Schaden und Lebensraub. Standard: 1.
+func get_damage_taken_multiplier(_target_id: int) -> float:
+	return 1.0
+
+
 ## Faktor auf Regeneration und Lebensraub der Spielfigur in diesem Frame. Standard: 1 (voll).
 func get_player_healing_multiplier() -> float:
 	return 1.0

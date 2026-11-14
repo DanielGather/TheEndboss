@@ -319,11 +319,15 @@ func get_player_healing_multiplier() -> float:
 func take_damage(amount: float) -> void:
 	if is_immune():
 		return
-	var multiplier := 1.0
-	if get_stance() == Stance.EXHAUSTED:
-		multiplier = _gameplay.soul_harvest.exhausted_damage_taken_multiplier
-	_hp = maxf(_get_harvest_floor_hp(), _hp - amount * multiplier)
+	_hp = maxf(_get_harvest_floor_hp(), _hp - amount * get_damage_taken_multiplier())
 	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
+
+
+## Mit welchem Faktor ein Treffer den Boss gerade trifft: erschöpft mehr, sonst 1.
+func get_damage_taken_multiplier() -> float:
+	if get_stance() == Stance.EXHAUSTED:
+		return _gameplay.soul_harvest.exhausted_damage_taken_multiplier
+	return 1.0
 
 
 ## Debug-Taste „Seelenernte jetzt“: Das Leben sinkt auf die Schwelle der nächsten Ernte (ohne Ernte:

@@ -739,15 +739,19 @@ func _on_effect_hit(
 			_show_deflection(hit_position, deflection)
 			return
 	damage_roll = _apply_offense(damage_roll, target_id)
-	_damage_dealt += damage_roll.damage
-	_heal_by_lifesteal(damage_roll.damage, lifesteal_factor)
+	# Was beim Ziel ankommt (erschöpft mehr, im Strahlenkreuz weniger): zählt als Schaden, für den
+	# Lebensraub und steht in der Zahl. Der Boss wendet den Faktor beim Treffer selbst an.
+	var taken_multiplier := _boss.get_damage_taken_multiplier(target_id) if _boss != null else 1.0
+	var dealt_roll := DamageRoll.create(damage_roll.damage * taken_multiplier, damage_roll.is_crit)
+	_damage_dealt += dealt_roll.damage
+	_heal_by_lifesteal(dealt_roll.damage, lifesteal_factor)
 	if _boss != null:
 		_boss.take_damage_on(target_id, damage_roll.damage)
 		AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
 		_practice_target.take_hit(damage_roll)
 	var number := damage_number_scene.instantiate() as DamageNumber
-	number.show_hit(hit_position, damage_roll)
+	number.show_hit(hit_position, dealt_roll)
 	_damage_numbers.add_child(number)
 
 

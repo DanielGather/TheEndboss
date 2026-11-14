@@ -212,6 +212,13 @@ func take_damage_on(target_id: int, amount: float) -> void:
 	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
 
 
+## Der Boss nimmt erschöpft mehr Schaden; seine Nebenziele immer den vollen.
+func get_damage_taken_multiplier(target_id: int) -> float:
+	if _state == null or target_id != BOSS_TARGET_ID:
+		return 1.0
+	return _state.get_damage_taken_multiplier()
+
+
 ## Während er für die Seelenernte verschwindet, ist er kein Ziel und macht keinen Kontaktschaden.
 func is_targetable() -> bool:
 	return _state == null or _state.is_targetable()

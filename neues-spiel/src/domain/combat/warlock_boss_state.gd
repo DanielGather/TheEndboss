@@ -90,12 +90,17 @@ func get_hitbox() -> CircleHitbox:
 ## Treffer-Reaktion, außer er zaubert gerade oder die letzte war vor weniger als
 ## `hurt_cooldown_ms`).
 func take_damage(amount: float) -> void:
-	# In der Wut nimmt der Warlock weniger Schaden, solange das Strahlenkreuz läuft.
+	_hp = maxf(0.0, _hp - amount * get_damage_taken_multiplier())
+	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
+
+
+## Mit welchem Faktor ein Treffer den Boss gerade trifft: der des Strahlenkreuzes, in der Wut dazu
+## weniger, solange das Strahlenkreuz läuft.
+func get_damage_taken_multiplier() -> float:
 	var enrage_factor := 1.0
 	if is_enraged() and _attacks.beams.is_active():
 		enrage_factor = _gameplay.rotating_beams.enrage_damage_taken_multiplier
-	_hp = maxf(0.0, _hp - amount * _attacks.beams.get_damage_taken_multiplier() * enrage_factor)
-	_animation.trigger_hurt(_visual.hurt_cooldown_ms)
+	return _attacks.beams.get_damage_taken_multiplier() * enrage_factor
 
 
 ## Heilt den Boss (`heal`), höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.

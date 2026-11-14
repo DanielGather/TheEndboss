@@ -65,6 +65,8 @@
 - Neu: Die Boss-Auswahl hat bei jedem Boss die Stufenwahl. Darunter stehen die Affixe der Stufe (Beschreibung im Tooltip), die Belohnung, deine Stärke, die Zielstärke und die Bewertung (Sehr schwer bis Leicht) wie im Dungeon
 - Geändert: Der Spielstand merkt sich je Boss die höchste geschaffte Stufe. Wer einen Boss schon besiegt hat, hat Stufe 1 geschafft
 - Geändert: Der Seelenhirte passt sich nicht mehr an deine Ausrüstung an: Seine Ziele haben immer ihr Grundleben, seine Mechaniken machen immer ihren Grundschaden. Schwerer wird er über seine Stufen. Die Heilbremse (Seelenkälte, Seelenbrand) bleibt
+- Geändert: Schadens- und Heilzahlen zeigen immer eine Nachkommastelle mit Komma („2,5“, „1,0“)
+- Behoben: Im Boss-Kampf zeigte die Schadenszahl den Treffer vor dem Faktor des Bosses. Gegen den erschöpften Seelenhirten (+50 % Schaden) und den Warlock im Strahlenkreuz der Wut (weniger Schaden) steht jetzt der Schaden da, der wirklich ankommt; so zählen auch die Schadens-Statistik und der Lebensraub
 - Neu: Das Regeln-Fenster hat die Seite „Stärke und Stufen“: was deine Stärke bedeutet, die Stufen jedes Dungeons mit ihrem Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und Zielstärke und alle Boss-Affixe
 - Behoben: Im Dungeon wirkte der eigene Lebensraub-Anteil des zweiten Feuerballs des Zwillingsfeuers nicht (der Treffer heilte wie ein normaler Feuerball)
 
