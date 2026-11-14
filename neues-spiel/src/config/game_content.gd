@@ -77,6 +77,11 @@ extends Resource
 ## Die Account-Meilensteine: Kill-Schwellen, Boni und Reset-Verhalten.
 @export var meta_progression: MetaProgressionConfig
 
+@export_group("Balancing")
+## Die Balancing-Leiter: Referenzfiguren für Dev-Tabelle und Tests (PRD Balancing-Leiter). Im Spiel
+## wirkt nichts davon; `null` = keine Balancing-Daten (z. B. im kleinen Test-Inhalt).
+@export var balancing: BalancingLadderConfig
+
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
@@ -208,6 +213,9 @@ func validate() -> Array[String]:
 		problems.append("meta_progression fehlt.")
 	else:
 		_append_prefixed(problems, "meta_progression", meta_progression.validate())
+	if balancing != null:
+		_append_prefixed(problems, "balancing", balancing.validate())
+		problems.append_array(_validate_reference_characters())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
@@ -596,6 +604,39 @@ func _find_reference_problems(recipe: RecipeDef, skill_config: SkillConfig) -> A
 				% [recipe.required_level, skill_config.max_level]
 			)
 		)
+	return problems
+
+
+## Jedes Teil einer Referenzfigur ist Ausrüstung ohne Rahmen und hat seine Upgrade-Stufe, jeder
+## Talent-Knoten steht im Baum.
+func _validate_reference_characters() -> Array[String]:
+	var problems: Array[String] = []
+	for figure in balancing.reference_characters:
+		if figure == null:
+			continue
+		var prefix := 'Referenzfigur "%s"' % figure.display_name
+		for gear_def in figure.gear:
+			if gear_def == null:
+				continue
+			var equipment := get_item(gear_def.item_id) as GridEquipmentItemDef
+			if equipment == null or equipment.frame != null:
+				problems.append(
+					'%s: "%s" ist keine Ausrüstung ohne Rahmen.' % [prefix, gear_def.item_id]
+				)
+				continue
+			var steps: Array[ItemUpgradeStepDef] = []
+			if item_upgrade_config != null:
+				steps = item_upgrade_config.get_steps(gear_def.item_id)
+			if gear_def.upgrade_level > steps.size():
+				problems.append(
+					(
+						'%s: "%s" hat nur %d Upgrade-Stufen (verlangt %d).'
+						% [prefix, gear_def.item_id, steps.size(), gear_def.upgrade_level]
+					)
+				)
+		for node_id in figure.talent_node_ids:
+			if mastery == null or mastery.find_node(node_id) == null:
+				problems.append('%s: Talent-Knoten "%s" gibt es nicht.' % [prefix, node_id])
 	return problems
 
 

@@ -1,0 +1,99 @@
+extends GutTest
+
+# Neu (PRD Balancing-Leiter 10): Die Referenzfiguren der Balancing-Leiter prüfen sich selbst
+# (Name, Teile, Punkte, doppelte Namen); `GameContent` prüft, dass ihre Teile Ausrüstung ohne
+# Rahmen sind, die Upgrade-Stufe haben und jeder Talent-Knoten im Baum steht.
+
+
+func _figure(display_name: String) -> ReferenceCharacterDef:
+	var figure := ReferenceCharacterDef.new()
+	figure.display_name = display_name
+	return figure
+
+
+func _gear(item_id: String, upgrade_level: int = 0) -> ReferenceGearDef:
+	var gear := ReferenceGearDef.new()
+	gear.item_id = item_id
+	gear.upgrade_level = upgrade_level
+	return gear
+
+
+## Der echte Inhalt mit eigener Balancing-Config (die geladene .tres bleibt unverändert).
+func _content_with(figure: ReferenceCharacterDef) -> GameContent:
+	var content := SaveFixture.load_content()
+	content.balancing = BalancingLadderConfig.new()
+	content.balancing.reference_characters = [figure] as Array[ReferenceCharacterDef]
+	return content
+
+
+func test_the_real_ladder_is_valid_and_has_the_start_figures() -> void:
+	var configs := ResourceScan.load_all_of_class(
+		"res://src/config/balancing", BalancingLadderConfig
+	)
+
+	assert_eq(configs.size(), 1)
+	var ladder := configs[0] as BalancingLadderConfig
+	assert_eq(ladder.validate(), [] as Array[String])
+	for display_name: String in ["Frisch", "Kupfer-Set", "Warlock-Set", "Endgame"]:
+		assert_not_null(ladder.get_reference_character(display_name), display_name)
+	assert_eq(ladder.get_reference_character("Endgame").get_milestone_point_total(), 39)
+
+
+func test_the_real_game_content_knows_the_ladder() -> void:
+	var content := load("res://src/config/game_content.tres") as GameContent
+
+	assert_not_null(content.balancing)
+	assert_eq(content.validate(), [] as Array[String])
+
+
+func test_a_figure_needs_a_name_valid_gear_and_no_negative_points() -> void:
+	var figure := _figure("")
+	figure.gear = [_gear("", -1), null] as Array[ReferenceGearDef]
+	figure.milestone_points = {Stats.StatKey.MAX_HP: -2} as Dictionary[Stats.StatKey, int]
+
+	var problems := figure.validate()
+
+	assert_true(problems.has("display_name fehlt."))
+	assert_true(problems.has("gear[0]: item_id fehlt."))
+	assert_true(problems.has("gear[0]: upgrade_level muss mindestens 0 sein (ist -1)."))
+	assert_true(problems.has("gear[1] fehlt."))
+	assert_true(problems.has("milestone_points[MAX_HP] muss mindestens 0 sein (ist -2)."))
+
+
+func test_two_figures_with_the_same_name_are_rejected() -> void:
+	var ladder := BalancingLadderConfig.new()
+	ladder.reference_characters = (
+		[_figure("Frisch"), _figure("Frisch")] as Array[ReferenceCharacterDef]
+	)
+
+	assert_eq(ladder.validate(), ['Referenzfigur "Frisch" kommt mehrfach vor.'] as Array[String])
+
+
+func test_the_game_content_checks_items_upgrades_and_talents_of_a_figure() -> void:
+	var figure := _figure("Test")
+	figure.gear = (
+		[_gear("raw_ore_copper"), _gear("copper_angle_frame"), _gear("warlock_ring", 4)]
+		as Array[ReferenceGearDef]
+	)
+	figure.talent_node_ids = [&"fireball_glutkraft", &"gibt_es_nicht"] as Array[StringName]
+
+	var problems := _content_with(figure).validate()
+
+	assert_true(
+		problems.has('Referenzfigur "Test": "raw_ore_copper" ist keine Ausrüstung ohne Rahmen.')
+	)
+	assert_true(
+		problems.has('Referenzfigur "Test": "copper_angle_frame" ist keine Ausrüstung ohne Rahmen.')
+	)
+	assert_true(
+		problems.has('Referenzfigur "Test": "warlock_ring" hat nur 3 Upgrade-Stufen (verlangt 4).')
+	)
+	assert_true(problems.has('Referenzfigur "Test": Talent-Knoten "gibt_es_nicht" gibt es nicht.'))
+	assert_eq(problems.size(), 4)
+
+
+func test_without_balancing_data_the_game_content_is_still_valid() -> void:
+	var content := SaveFixture.load_content()
+	content.balancing = null
+
+	assert_eq(content.validate(), [] as Array[String])

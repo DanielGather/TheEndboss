@@ -1,0 +1,116 @@
+extends GutTest
+
+# Neu (PRD Balancing-Leiter 10): Aus einer Referenzfigur werden Endwerte, Spielerstärke und die
+# Aufteilung nach Quelle gerechnet, mit denselben Rechnungen wie für die echte Figur. Echter Inhalt:
+# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Meilenstein-Punkt Leben +50, Glutkraft +10 %
+# Schaden.
+
+var _content: GameContent
+
+
+func before_all() -> void:
+	_content = SaveFixture.load_content()
+
+
+func _figure(
+	item_ids: Array[String] = [],
+	points: Dictionary[Stats.StatKey, int] = {},
+	talent_ids: Array[StringName] = []
+) -> ReferenceCharacterDef:
+	var figure := ReferenceCharacterDef.new()
+	figure.display_name = "Test"
+	for item_id in item_ids:
+		var gear := ReferenceGearDef.new()
+		gear.item_id = item_id
+		figure.gear.append(gear)
+	figure.milestone_points = points
+	figure.talent_node_ids = talent_ids
+	return figure
+
+
+func _base_stats() -> FinalStats:
+	return CharacterStats.compute_final_stats([], {}, _content)
+
+
+func test_a_figure_without_anything_has_the_base_values_and_the_normalized_power() -> void:
+	var figure := _figure()
+
+	assert_eq(ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 100.0)
+	assert_eq(
+		ReferenceCharacterCalc.compute_power(figure, _content).power,
+		_content.dungeon.power.normalized_value
+	)
+
+
+func test_gear_counts_like_equipment_with_quality_and_upgrades() -> void:
+	var figure := _figure(["warlock_chestplate"] as Array[String])
+	var plain := ReferenceCharacterCalc.compute_stats(figure, _content)
+	assert_almost_eq(plain.max_hp.total, 150.0, 0.0001)
+
+	figure.gear[0].quality = ItemQuality.Tier.MASTERWORK
+	figure.gear[0].upgrade_level = 3
+	var better := ReferenceCharacterCalc.compute_stats(figure, _content)
+	var expected := CharacterStats.compute_item_stats(
+		"warlock_chestplate",
+		3,
+		_content,
+		1.0,
+		_content.quality_config.get_stat_factor(ItemQuality.Tier.MASTERWORK)
+	)
+
+	assert_almost_eq(better.max_hp.total, 100.0 + expected.get_value(Stats.StatKey.MAX_HP), 0.0001)
+	assert_gt(better.max_hp.total, plain.max_hp.total)
+
+
+func test_milestone_points_add_their_bonus_and_can_be_left_out() -> void:
+	var points: Dictionary[Stats.StatKey, int] = {Stats.StatKey.MAX_HP: 2}
+	var figure := _figure(["warlock_chestplate"] as Array[String], points)
+
+	assert_almost_eq(
+		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 250.0, 0.0001
+	)
+	assert_almost_eq(
+		ReferenceCharacterCalc.compute_stats(figure, _content, true, false).max_hp.total,
+		150.0,
+		0.0001
+	)
+	assert_eq(
+		ReferenceCharacterCalc.compute_stats(figure, _content, false, false).max_hp.total, 100.0
+	)
+
+
+func test_the_talents_go_into_the_power() -> void:
+	var talent_ids: Array[StringName] = [&"fireball_glutkraft", &"gibt_es_nicht"]
+	var figure := _figure([] as Array[String], {}, talent_ids)
+
+	var nodes := ReferenceCharacterCalc.get_talent_nodes(figure, _content)
+
+	assert_eq(nodes.size(), 1, "unbekannte IDs fehlen")
+	assert_almost_eq(
+		ReferenceCharacterCalc.compute_power(figure, _content).dps,
+		ReferenceCharacterCalc.compute_power(_figure(), _content).dps * 1.1,
+		0.0001
+	)
+
+
+func test_the_breakdown_splits_the_figure_by_source() -> void:
+	var points: Dictionary[Stats.StatKey, int] = {Stats.StatKey.MAX_HP: 1}
+	var talent_ids: Array[StringName] = [&"fireball_glutkraft"]
+	var figure := _figure(["warlock_chestplate"] as Array[String], points, talent_ids)
+
+	var breakdown := ReferenceCharacterCalc.compute_breakdown(figure, _content)
+
+	var total := 0.0
+	for source: PowerBreakdown.Source in PowerBreakdown.Source.values():
+		assert_gt(breakdown.get_share(source), 0.0)
+		total += breakdown.get_share(source)
+	assert_almost_eq(total, 1.0, 0.0001)
+
+
+func test_the_real_reference_figures_get_stronger_in_their_order() -> void:
+	var previous_power := 0.0
+	for figure in _content.balancing.reference_characters:
+		var power := ReferenceCharacterCalc.compute_power(figure, _content).power
+
+		assert_gt(power, previous_power, figure.display_name)
+		previous_power = power
