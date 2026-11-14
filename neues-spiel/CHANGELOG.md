@@ -59,6 +59,11 @@
 - Geändert: Der Spielstand speichert jetzt die Gesamt-Kills und die verteilten Punkte. Alte Spielstände starten bei 0. „Fortschritt zurücksetzen“ und „Neustart (Statistiken behalten)“ lassen die Meilensteine vorerst unverändert
 - Geändert: Die Krypta hat jetzt 4 Stufen. Jede Stufe über der ersten erhöht jede Drop-Chance der Gegner um 10 Prozentpunkte (Skelett 15 % → 25 / 35 / 45 %, höchstens 100 %). Die Stufenwahl zeigt den Zuschlag („Gewählt: Stufe 3 · Drops +20 Prozentpunkte“), die Beute im Regeln-Fenster nennt die Chancen der gewählten Stufe
 - Geändert: Die Spielerstärke (Power) bei der Stufenwahl zählt jetzt auch deine Feuerball-Talente mit
+- Neu: Boss-Stufen. Warlock, Deathknight und Seelenhirte haben je 4 Stufen. Stufe 1 ist der Kampf wie bisher; ein Sieg öffnet die nächste Stufe. Jede höhere Stufe hat mehr Leben (×1,15 je Stufe), mehr Schaden (×1,08) und ein schnelleres Tempo (+3 %, höchstens +20 %), dazu ab Stufe 2 je Stufe ein Affix mehr. Wer den Boss schon besiegt hat, kann direkt Stufe 2 wählen
+- Neu: Boss-Affixe: Gepanzert (+40 % Leben für Boss und Ziele), Wütend (+25 % Schaden), Hastig (alles 15 % schneller), Seelenkälte (deine Heilung wirkt halb), Ungeduldig (nach 90 s jede Sekunde 2 % mehr Schaden) und Zäh (verfehlte Feuerbälle heilen den Boss doppelt). Warlock: Gepanzert, Wütend, Ungeduldig; Deathknight: Wütend, Hastig, Zäh; Seelenhirte: Gepanzert, Hastig, Ungeduldig
+- Neu: Mehr Beute auf höheren Boss-Stufen: Stufe 2 eine Karte mehr zur Auswahl, Stufe 3 eine Karte mehr und die Beute in Qualität „Gut“, Stufe 4 zwei Karten mehr in „Gut“. Die Karte zeigt die Qualität und die Werte mit Zuschlag
+- Neu: Die Boss-Auswahl hat bei jedem Boss die Stufenwahl. Darunter stehen die Affixe der Stufe (Beschreibung im Tooltip), die Belohnung, deine Stärke, die Zielstärke und die Bewertung (Sehr schwer bis Leicht) wie im Dungeon
+- Geändert: Der Spielstand merkt sich je Boss die höchste geschaffte Stufe. Wer einen Boss schon besiegt hat, hat Stufe 1 geschafft
 - Behoben: Im Dungeon wirkte der eigene Lebensraub-Anteil des zweiten Feuerballs des Zwillingsfeuers nicht (der Treffer heilte wie ein normaler Feuerball)
 
 ## 0.1.6 – 08.11.2026

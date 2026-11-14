@@ -726,7 +726,7 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 - [x] **Etappe 5: Boss-Stufen (Domain, Spielstand)** — Stufen je Boss, Kurven, Affixe, Zielstärke, Schema + Migration — *neu*
 - [x] **Etappe 6: Affixe wirken** — in Warlock, Deathknight und Seelenhirte — *neu*
 - [x] **Etappe 7: Belohnung je Stufe** — Karten in der Beute-Auswahl, Qualitätsstufe — *neu*
-- [ ] **Etappe 8: Boss-Auswahl** — Stufenwahl, Affixe, Belohnung, Bewertung — *neu*
+- [x] **Etappe 8: Boss-Auswahl** — Stufenwahl, Affixe, Belohnung, Bewertung — *neu*
 - [ ] **Etappe 9: Dev-Tabelle „Balancing-Leiter“** — *neu*
 - [ ] **Etappe 10: Einstellen** — Meilenstein-Werte, Zielstärken, Affix-Werte, Seelenhirte-Anteil 0 — *neu*
 - [ ] **Etappe 11: Abschluss** — Regeln-Seite, Leitfaden, CHANGELOG, NOTES — *neu*

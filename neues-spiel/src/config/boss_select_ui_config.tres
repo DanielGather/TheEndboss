@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="BossSelectUiConfig" format=3 uid="uid://dk44hwgnvo5sq"]
 
 [ext_resource type="Script" uid="uid://bwp3m216fljmh" path="res://src/config/boss_select_ui_config.gd" id="1_config"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_rating"]
 
 [resource]
 script = ExtResource("1_config")
+rating_ui = ExtResource("2_rating")

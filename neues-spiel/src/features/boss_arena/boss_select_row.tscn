@@ -21,6 +21,50 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
+[node name="TierBox" type="VBoxContainer" parent="Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="TierRow" type="HBoxContainer" parent="Texts/TierBox"]
+layout_mode = 2
+
+[node name="TierLabel" type="Label" parent="Texts/TierBox/TierRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="TierStrip" type="HFlowContainer" parent="Texts/TierBox/TierRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AffixLabel" type="Label" parent="Texts/TierBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+autowrap_mode = 3
+
+[node name="RewardLabel" type="Label" parent="Texts/TierBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="AssessmentRow" type="HBoxContainer" parent="Texts/TierBox"]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="PowerLabel" type="Label" parent="Texts/TierBox/AssessmentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+theme_type_variation = &"DimLabel"
+
+[node name="RatingLabel" type="Label" parent="Texts/TierBox/AssessmentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="FightButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
