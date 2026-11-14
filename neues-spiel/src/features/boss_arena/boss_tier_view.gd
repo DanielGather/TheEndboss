@@ -7,6 +7,8 @@ extends RefCounted
 var affix_text: String = ""
 ## Die Beschreibungen der Affixe, eine je Zeile (leer ohne Affix).
 var affix_tooltip: String = ""
+## Was die Stufe erhöht (Leben, Schaden, Tempo, mit den Affixen).
+var scaling_text: String = ""
 ## Die Belohnung der Stufe.
 var reward_text: String = ""
 ## Deine Stärke und die Zielstärke.
@@ -33,6 +35,18 @@ static func build(
 	var tier_def := encounter.tiers.get_tier(tier)
 	view._describe_affixes(BossTierCalc.get_affixes(tier_def, content.boss_affixes), ui)
 	view.reward_text = _describe_reward(tier_def, content, ui)
+	var modifiers := BossTierCalc.compute_modifiers(encounter.tiers, tier, content.boss_affixes)
+	view.scaling_text = (
+		ui
+		. scaling_format
+		. format(
+			{
+				"hp": _factor(modifiers.target_hp_multiplier),
+				"damage": _factor(modifiers.damage_multiplier),
+				"speed": _factor(modifiers.speed_multiplier),
+			}
+		)
+	)
 	var player := PlayerPower.compute(
 		final_stats,
 		CharacterStats.compute_final_stats([], {}, content),
@@ -88,6 +102,11 @@ func _describe_affixes(affixes: Array[BossAffixDef], ui: BossSelectUiConfig) -> 
 		)
 	affix_text = ui.affix_separator.join(names)
 	affix_tooltip = "\n".join(lines)
+
+
+## Ein Faktor mit zwei Nachkommastellen und Komma (z. B. "1,85").
+static func _factor(factor: float) -> String:
+	return ("%.2f" % factor).replace(".", ",")
 
 
 static func _describe_reward(

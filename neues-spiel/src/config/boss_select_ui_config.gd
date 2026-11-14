@@ -23,6 +23,8 @@ extends Resource
 @export_group("Stufen")
 ## Beschriftung vor den Stufenknöpfen.
 @export var tier_label: String = "Stufe:"
+## Tooltip-Text des "i" neben den Stufen (die Erklärung erscheint als eigener Tooltip).
+@export var tier_info_tooltip: String = "Was diese Stufe ändert"
 ## Breite und Höhe eines Stufenknopfs in Pixeln (mindestens 1). Beispiel: 40.
 @export var tier_button_min_size_px: int = 40
 ## Tooltip einer gesperrten Stufe; Platzhalter `{tier}` und `{previous}` (die Stufe davor).
@@ -45,6 +47,8 @@ extends Resource
 @export var reward_cards_format: String = "+{count} Karten zur Auswahl"
 ## Bessere Qualität; Platzhalter `{quality}` (Name der Stufe, z. B. "Gut").
 @export var reward_quality_format: String = "Beute in Qualität {quality}"
+## Was die Stufe erhöht, mit den Affixen eingerechnet; Platzhalter `{hp}`, `{damage}`, `{speed}`.
+@export var scaling_format: String = "Leben ×{hp}  ·  Schaden ×{damage}  ·  Tempo ×{speed}"
 ## Stärke und Ziel; Platzhalter `{power}` und `{target}`.
 @export var power_format: String = "Deine Stärke: {power}  ·  Ziel: {target}"
 ## Wörter und Farben der Bewertung: dieselben wie im Dungeon.
@@ -82,6 +86,7 @@ func _find_tier_problems() -> Array[String]:
 		problems.append("rating_ui fehlt.")
 	var templates: Dictionary[String, PackedStringArray] = {
 		"tier_label": PackedStringArray(),
+		"tier_info_tooltip": PackedStringArray(),
 		"tier_locked_tooltip_format": PackedStringArray(["tier", "previous"]),
 		"no_affix_text": PackedStringArray(),
 		"affix_format": PackedStringArray(["icon", "name"]),
@@ -92,6 +97,7 @@ func _find_tier_problems() -> Array[String]:
 		"reward_cards_format": PackedStringArray(["count"]),
 		"reward_quality_format": PackedStringArray(["quality"]),
 		"power_format": PackedStringArray(["power", "target"]),
+		"scaling_format": PackedStringArray(["hp", "damage", "speed"]),
 	}
 	for text_name in templates:
 		var text: String = get(text_name)

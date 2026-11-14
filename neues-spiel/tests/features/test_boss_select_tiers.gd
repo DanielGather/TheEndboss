@@ -7,6 +7,8 @@ extends UiStateTestCase
 
 const BossSelectPanelScene = preload("res://src/features/boss_arena/boss_select_panel.tscn")
 
+var _panel: BossSelectPanel
+
 
 func after_each() -> void:
 	BossArena.selected_tier = 1
@@ -20,8 +22,8 @@ func _warlock_row(cleared_tier: int = 0) -> BossSelectRow:
 			cleared_tier, cleared_tier, 1000, 1, "", cleared_tier
 		)
 	start_game_with(SaveData.create_new(game_content).with_boss_records(records))
-	var panel := add_child_autofree(BossSelectPanelScene.instantiate()) as BossSelectPanel
-	return panel.get_rows()[0]
+	_panel = add_child_autofree(BossSelectPanelScene.instantiate()) as BossSelectPanel
+	return _panel.get_rows()[0]
 
 
 func _text(row: BossSelectRow, label_name: String) -> String:
@@ -65,3 +67,30 @@ func test_choosing_a_tier_shows_it_and_the_fight_takes_it_along() -> void:
 	(row.get_node("%FightButton") as Button).pressed.emit()
 
 	assert_eq(BossArena.selected_tier, 2)
+
+
+func test_the_row_names_what_the_tier_raises() -> void:
+	var row := _warlock_row(2)
+
+	assert_eq(_text(row, "ScalingLabel"), "Leben ×1,85  ·  Schaden ×1,46  ·  Tempo ×1,06")
+	row.get_tier_buttons()[0].pressed.emit()
+	assert_eq(_text(row, "ScalingLabel"), "Leben ×1,00  ·  Schaden ×1,00  ·  Tempo ×1,00")
+
+
+func test_the_info_button_explains_the_chosen_tier() -> void:
+	var row := _warlock_row(2)
+	var button := row.get_node("%TierInfoButton") as InfoButton
+
+	assert_eq(button.text, "i")
+	var box := button.tooltip_factory.call() as Control
+	add_child_autofree(box)
+	assert_eq((box.get_node("%TitleLabel") as Label).text, "Warlock, Stufe 3")
+
+
+func test_a_click_on_the_info_button_pins_the_explanation() -> void:
+	var row := _warlock_row(2)
+
+	(row.get_node("%TierInfoButton") as Button).pressed.emit()
+
+	assert_not_null(_panel.get_info_popup())
+	assert_true(_panel.get_info_popup().visible)

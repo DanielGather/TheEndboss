@@ -16,6 +16,8 @@ extends VBoxContainer
 signal fullscreen_scene_requested(scene: PackedScene)
 
 const BossSelectRowScene = preload("res://src/features/boss_arena/boss_select_row.tscn")
+const InfoBoxScene = preload("res://src/features/dungeon/info/dungeon_info_panel.tscn")
+const InfoPopupScene = preload("res://src/features/dungeon/info/dungeon_info_popup.tscn")
 
 ## Die Texte des Fensters.
 @export var ui_config: BossSelectUiConfig
@@ -24,6 +26,7 @@ const BossSelectRowScene = preload("res://src/features/boss_arena/boss_select_ro
 
 ## Die gewählte Stufe je Boss (`boss_id` -> Stufe); bleibt beim Auffrischen stehen.
 var _selected_tiers: Dictionary[String, int] = {}
+var _info_popup: DungeonInfoPopup = null
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _intro_label: Label = %IntroLabel
@@ -95,6 +98,36 @@ func _add_row(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 	row.show_tiers(encounter.tiers.get_tier_count(), highest, selected)
 	_show_tier(row, encounter, selected)
 	row.tier_selected.connect(_on_tier_selected.bind(row, encounter))
+	var texts := GameState.game_content.dungeon.info_ui
+	row.setup_tier_info(
+		texts.info_button_text, ui_config.tier_info_tooltip, _build_info_box.bind(encounter)
+	)
+	row.tier_info_pinned.connect(_on_tier_info_pinned.bind(encounter))
+
+
+## Die Erklärung der Stufe als Tooltip: eine frische Box mit dem Inhalt dieser Stufe.
+func _build_info_box(tier: int, encounter: BossEncounterConfig) -> Control:
+	var box := InfoBoxScene.instantiate() as DungeonInfoPanel
+	box.ready.connect(box.show_info.bind(_build_tier_info(encounter, tier)))
+	return box
+
+
+## Der Klick auf das "i" zeigt die Erklärung als Fenster.
+func _on_tier_info_pinned(tier: int, encounter: BossEncounterConfig) -> void:
+	if _info_popup == null:
+		_info_popup = InfoPopupScene.instantiate() as DungeonInfoPopup
+		add_child(_info_popup)
+	_info_popup.show_info(_build_tier_info(encounter, tier))
+
+
+## Das Fenster der Erklärung (zum Prüfen), oder `null`, solange keins geöffnet wurde.
+func get_info_popup() -> DungeonInfoPopup:
+	return _info_popup
+
+
+func _build_tier_info(encounter: BossEncounterConfig, tier: int) -> DungeonInfoData:
+	var content := GameState.game_content
+	return BossTierInfoBuilder.build(encounter, tier, content, content.dungeon.info_ui)
 
 
 func _show_tier(row: BossSelectRow, encounter: BossEncounterConfig, tier: int) -> void:

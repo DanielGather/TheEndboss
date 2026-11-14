@@ -210,6 +210,26 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var ladder_reward_cards_format: String = "Beute-Karten +{count}"
 ## Bessere Qualität der Beute; Platzhalter `{quality}`.
 @export var ladder_reward_quality_format: String = "Beute in {quality}"
+## Titel der Erklärung einer Boss-Stufe ("i" der Boss-Auswahl); Platzhalter `{boss}`, `{tier}`.
+@export var boss_tier_title_format: String = "{boss}, Stufe {tier}"
+## Überschrift: was auf dieser Stufe wächst.
+@export var boss_tier_growth_heading: String = "Was auf dieser Stufe wächst"
+## Leben; Platzhalter `{factor}` (mit den Affixen eingerechnet).
+@export var boss_tier_hp_format: String = "Leben von Boss und Zielen: ×{factor}"
+## Schaden; Platzhalter `{factor}`.
+@export var boss_tier_damage_format: String = "Schaden aller Angriffe: ×{factor}"
+## Tempo; Platzhalter `{factor}`.
+@export var boss_tier_speed_format: String = "Tempo (Laufen, Angriffe, Geschosse): ×{factor}"
+## Zielstärke; Platzhalter `{target}`.
+@export var boss_tier_target_format: String = "Zielstärke: {target}"
+## Überschrift der Belohnung.
+@export var boss_tier_reward_heading: String = "Belohnung"
+## Wie die Faktoren entstehen.
+@export_multiline var boss_tier_curve_text: String = (
+	"Leben, Schaden und Tempo wachsen mit jeder Stufe; die Faktoren oben enthalten auch die"
+	+ " Affixe dieser Stufe. Das Tempo wächst nur wenig und ist gedeckelt, damit Ausweichen"
+	+ " spielbar bleibt."
+)
 ## Überschrift der Affixe.
 @export var ladder_affix_heading: String = "Boss-Affixe"
 ## Ein Affix; Platzhalter `{icon}`, `{name}` und `{description}`.
@@ -376,6 +396,14 @@ func validate() -> Array[String]:
 		"ladder_reward_cards_format": PackedStringArray(["count"]),
 		"ladder_reward_quality_format": PackedStringArray(["quality"]),
 		"ladder_affix_heading": PackedStringArray(),
+		"boss_tier_title_format": PackedStringArray(["boss", "tier"]),
+		"boss_tier_growth_heading": PackedStringArray(),
+		"boss_tier_hp_format": PackedStringArray(["factor"]),
+		"boss_tier_damage_format": PackedStringArray(["factor"]),
+		"boss_tier_speed_format": PackedStringArray(["factor"]),
+		"boss_tier_target_format": PackedStringArray(["target"]),
+		"boss_tier_reward_heading": PackedStringArray(),
+		"boss_tier_curve_text": PackedStringArray(),
 		"ladder_affix_format": PackedStringArray(["icon", "name", "description"]),
 		"talents_heading": PackedStringArray(),
 		"talents_intro_text": PackedStringArray(),

@@ -61,13 +61,14 @@ static func _describe_boss_tier(
 		"boss": encounter.display_name,
 		"tier": str(tier),
 		"affixes": affix_text,
-		"reward": _describe_reward(tier_def, content, texts),
+		"reward": describe_reward(tier_def, content, texts),
 		"target": _whole(target),
 	}
 	return texts.ladder_boss_tier_format.format(values)
 
 
-static func _describe_reward(
+## Die Belohnung einer Boss-Stufe in Worten (auch für das "i" der Boss-Auswahl).
+static func describe_reward(
 	tier_def: BossTierDef, content: GameContent, texts: DungeonInfoUiConfig
 ) -> String:
 	var rewards: Array[String] = []

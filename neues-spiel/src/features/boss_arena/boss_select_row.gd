@@ -9,6 +9,8 @@ extends HBoxContainer
 signal fight_requested
 ## Der Spieler hat diese Stufe gewählt.
 signal tier_selected(tier: int)
+## Der Spieler hat auf das "i" der Stufen geklickt (die Erklärung soll als Fenster bleiben).
+signal tier_info_pinned(tier: int)
 
 ## Die Texte der Boss-Auswahl (Stufenknöpfe, Tooltips); das Panel setzt sie vor dem Einhängen.
 var ui_config: BossSelectUiConfig
@@ -21,6 +23,8 @@ var _selected_tier: int = 1
 @onready var _tier_box: VBoxContainer = %TierBox
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_strip: HFlowContainer = %TierStrip
+@onready var _tier_info_button: InfoButton = %TierInfoButton
+@onready var _scaling_label: Label = %ScalingLabel
 @onready var _affix_label: Label = %AffixLabel
 @onready var _reward_label: Label = %RewardLabel
 @onready var _power_label: Label = %PowerLabel
@@ -29,6 +33,7 @@ var _selected_tier: int = 1
 
 func _ready() -> void:
 	_fight_button.pressed.connect(fight_requested.emit)
+	_tier_info_button.pressed.connect(func() -> void: tier_info_pinned.emit(_selected_tier))
 	_tier_box.visible = false
 
 
@@ -53,8 +58,17 @@ func show_tiers(tier_count: int, highest_unlocked: int, selected: int) -> void:
 		_tier_strip.add_child(_build_tier_button(tier, tier <= highest_unlocked, button_group))
 
 
-## Zeigt Affixe, Belohnung und Bewertung der gewählten Stufe.
+## Richtet das "i" der Stufen ein: Beschriftung, Tooltip-Text und die Fabrik, die die Erklärung
+## der gewählten Stufe als Tooltip baut (sie bekommt die Stufe).
+func setup_tier_info(button_text: String, tooltip: String, box_factory: Callable) -> void:
+	_tier_info_button.text = button_text
+	_tier_info_button.tooltip_text = tooltip
+	_tier_info_button.tooltip_factory = func() -> Control: return box_factory.call(_selected_tier)
+
+
+## Zeigt was wächst, Affixe, Belohnung und Bewertung der gewählten Stufe.
 func show_tier_view(view: BossTierView) -> void:
+	_scaling_label.text = view.scaling_text
 	_affix_label.text = view.affix_text
 	_affix_label.tooltip_text = view.affix_tooltip
 	_reward_label.text = view.reward_text
