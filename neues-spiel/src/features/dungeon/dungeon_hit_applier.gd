@@ -28,8 +28,9 @@ static func create(
 
 ## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel und versengte
 ## Gegner nehmen mehr Schaden (`CloakVulnerability`, `DungeonEnemy.get_damage_taken_factor`). Nach
-## dem Schaden wirken die Talente des Treffers: Versengen, Brand, dann Rückstoß. Gibt die Heilung
-## durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
+## dem Schaden wirken die Talente des Treffers: Versengen, Brand, dann Rückstoß. Ein Treffer ohne
+## Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt die Heilung durch Lebensraub
+## zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
@@ -41,6 +42,10 @@ func apply(
 	var lifesteal_heal := 0.0
 	for hit in hits:
 		var enemy := _horde.get_enemy(int(hit.target_id))
+		if hit.amount <= 0.0:
+			if enemy != null and not enemy.is_dying():
+				enemy.push_by(hit.push, _content.dungeon_config.world_size)
+			continue
 		var amount := hit.amount
 		if enemy != null:
 			amount *= CloakVulnerability.get_damage_factor(

@@ -487,6 +487,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_run.record_deaths(step.deaths)
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step.deaths)
+	_behaviors.on_deaths(step.deaths)
 	if _run.is_running():
 		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
 		# übrigen Fähigkeiten eine neue ohne die, die der Feuerball eben getötet hat.
@@ -593,6 +594,8 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 			_rng
 		)
 	)
+	if _behaviors.heal_by_ember_heart(_vitals, _numbers, _player_number_position()):
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
 func _update_wave() -> void:

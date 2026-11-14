@@ -10,7 +10,8 @@ extends RefCounted
 var defense: ArtworkDefense = ArtworkDefense.new()
 ## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt, Hitzestau), ebenso.
 var offense: ArtworkOffense = ArtworkOffense.new()
-## Die Kunstwerke der Schmiede mit eigener Wirkung (Glutorbit, Rachefeuer, Glühen des Hitzestaus).
+## Die Kunstwerke der Schmiede mit eigener Wirkung (Glutorbit, Rachefeuer, Glühen des Hitzestaus,
+## Glutsprung, Aschenwirbel, Glutherz).
 var actives: ArtworkActives = null
 
 var _sparks: SparkField = SparkField.new()
@@ -85,15 +86,41 @@ func on_player_damaged(hp_fraction: float) -> void:
 		actives.on_player_damaged(hp_fraction)
 
 
+## Kills dieses Bildes (Glutsprung, Glutherz).
+func on_deaths(deaths: Array[EnemyDeath]) -> void:
+	if actives != null:
+		actives.on_deaths(deaths)
+
+
+## Glutherz: Angekommene Funken heilen die Figur um ihren Anteil am vollen Leben, mit Heilzahl bei
+## `number_position`. Gibt zurück, ob sich das Leben geändert hat.
+func heal_by_ember_heart(
+	vitals: PlayerVitals, numbers: DungeonDamageNumbers, number_position: Vector2
+) -> bool:
+	if actives == null:
+		return false
+	var amount := actives.consume_heal_fraction() * vitals.max_hp
+	var healed := vitals.heal(amount, PlayerVitals.SOURCE_UPGRADE)
+	if healed <= 0.0:
+		return false
+	numbers.show_number(number_position, healed, DamageNumberKind.Kind.HEAL)
+	return true
+
+
 ## Kunstwerk-Effekte auf die Treffer dieses Bildes: Schmelzpunkt erhöht den Schaden (die Treffer
 ## werden verändert), Krit-Glut verkürzt nach Krits die Abklingzeiten des Feuerballs (`fireball`)
-## und aller freigeschalteten Fähigkeiten.
+## und aller freigeschalteten Fähigkeiten. Treffer des Feuerballs können den Aschenwirbel starten;
+## Treffer ohne Schaden (seine Züge) zählen nicht.
 func apply_offense(
 	hits: Array[AbilityHit], fireball: AbilityCooldown, unlocked: UnlockedAbilities
 ) -> void:
+	if actives != null:
+		actives.on_hits(hits)
 	if not offense.has_any():
 		return
 	for hit in hits:
+		if hit.amount <= 0.0:
+			continue
 		hit.amount = offense.amplify(hit.target_id, hit.amount, hit.is_crit)
 	var reduction_ms := offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:

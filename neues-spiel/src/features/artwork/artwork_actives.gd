@@ -2,11 +2,15 @@ class_name ArtworkActives
 extends Node2D
 ## Die Kunstwerke der Schmiede mit eigener Wirkung im Kampf (PRD Schmiede-Kunstwerke 3): Glutorbit
 ## und Rachefeuer treffen Gegner, Hitzestau lässt die Figur glühen (den Schaden rechnet
-## `ArtworkOffense`). Ein Baustein für Dungeon und Boss-Kampf, damit beide nur wenige Zeilen
-## dazubekommen: Die Szene ruft jedes Bild `advance` und wendet die gelieferten Treffer an, und
-## meldet mit `on_player_damaged`, dass die Figur Schaden genommen hat. Gezeichnet wird in
-## Welt-Koordinaten (der Knoten sitzt im Ursprung der Welt), additiv, damit es leuchtet; Funken und
-## Glutspuren sind `CPUParticles2D`. Alle Farben und Mengen stehen in den Effekt-Configs.
+## `ArtworkOffense`); Runde 2: Glutsprung (Kette nach Kills des Feuerballs), Aschenwirbel (Treffer
+## des Feuerballs ziehen Gegner zusammen; Züge sind Treffer ohne Schaden mit `push`) und Glutherz
+## (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`). Ein Baustein für Dungeon und
+## Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild `advance` und
+## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
+## genommen hat, und (bisher nur der Dungeon) mit `on_hits` und `on_deaths` Treffer und Kills.
+## Gezeichnet wird in Welt-Koordinaten (der Knoten sitzt im Ursprung der Welt), additiv, damit es
+## leuchtet; Funken und Glutspuren sind `CPUParticles2D`. Alle Farben und Mengen stehen in den
+## Effekt-Configs.
 
 ## Rachefeuer möchte die Kamera wackeln lassen (Stärke in Pixeln, Dauer in Millisekunden).
 signal shake_requested(shake_px: float, shake_ms: float)
@@ -15,6 +19,9 @@ signal shake_requested(shake_px: float, shake_ms: float)
 const GLOW_LAYERS: int = 6
 ## So viele Punkte hat ein gezeichneter Ring.
 const RING_POINTS: int = 96
+
+## Der Zufall für die Funken des Glutherz (ein Test setzt einen mit festem Seed).
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _offense: ArtworkOffense = ArtworkOffense.new()
 var _heat_def: HeatBuildUpEffectDef = null
@@ -25,6 +32,16 @@ var _orbit_trails: Array[CPUParticles2D] = []
 var _ring_def: RetaliationRingEffectDef = null
 var _ring: RetaliationRing = null
 var _ring_burst: CPUParticles2D = null
+var _leap_def: EmberLeapEffectDef = null
+var _leap: EmberLeap = null
+## Die sichtbaren Glutbögen: je Bogen [von, nach, Alter in ms].
+var _bolts: Array[Array] = []
+var _vortex_def: AshVortexEffectDef = null
+var _vortex: AshVortex = null
+var _vortex_particles: CPUParticles2D = null
+var _heart_def: EmberHeartEffectDef = null
+var _heart: EmberHeart = null
+var _pending_heal_fraction: float = 0.0
 var _player_position: Vector2 = Vector2.ZERO
 var _target_positions: Dictionary[String, Vector2] = {}
 var _time_s: float = 0.0
@@ -44,6 +61,15 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 			actives._setup_orbit(effect)
 		elif effect is RetaliationRingEffectDef:
 			actives._setup_ring(effect)
+		elif effect is EmberLeapEffectDef:
+			actives._leap_def = effect
+			actives._leap = EmberLeap.create(effect)
+		elif effect is AshVortexEffectDef:
+			actives._setup_vortex(effect)
+		elif effect is EmberHeartEffectDef:
+			actives._heart_def = effect
+			actives._heart = EmberHeart.create(effect)
+	actives.rng.randomize()
 	return actives
 
 
@@ -84,6 +110,16 @@ func advance(
 				ring_ids, hit_damage, _ring_def.damage_percent, _ring_def.lifesteal_coefficient
 			)
 		)
+	hits.append_array(_advance_leap(delta_ms, targets, hit_damage))
+	if _vortex != null:
+		var pulls := _vortex.advance(delta_ms, targets)
+		for target_id: String in pulls:
+			var pull := AbilityHit.create(target_id, 0.0)
+			pull.push = pulls[target_id]
+			pull.lifesteal_coefficient = 0.0
+			hits.append(pull)
+	if _heart != null:
+		_pending_heal_fraction += _heart.advance(delta_ms, player_position)
 	_update_particles()
 	queue_redraw()
 	return hits
@@ -101,6 +137,40 @@ func on_player_damaged(hp_fraction: float) -> void:
 	shake_requested.emit(_ring_def.shake_px, _ring_def.shake_ms)
 
 
+## Treffer dieses Bildes: Der erste Treffer des Feuerballs auf ein bekanntes Ziel startet den
+## Aschenwirbel an dessen Stelle (wenn die Wartezeit um ist).
+func on_hits(hits: Array[AbilityHit]) -> void:
+	if _vortex == null:
+		return
+	for hit in hits:
+		if hit.source_ability_id != AbilityHit.SOURCE_FIREBALL or hit.amount <= 0.0:
+			continue
+		if not _target_positions.has(hit.target_id):
+			continue
+		var center := _target_positions[hit.target_id]
+		if _vortex.trigger(center) and _vortex_particles != null:
+			_vortex_particles.position = center
+			_vortex_particles.restart()
+		return
+
+
+## Kills dieses Bildes: Ein Kill des Feuerballs startet eine Kette des Glutsprungs, jeder Kill kann
+## einen Funken des Glutherz fallen lassen.
+func on_deaths(deaths: Array[EnemyDeath]) -> void:
+	for death in deaths:
+		if _leap != null and death.source_ability_id == AbilityHit.SOURCE_FIREBALL:
+			_leap.trigger(death.position)
+		if _heart != null:
+			_heart.on_kill(death.position, rng.randf())
+
+
+## Wie viel des vollen Lebens die angekommenen Funken heilen (setzt zurück).
+func consume_heal_fraction() -> float:
+	var fraction := _pending_heal_fraction
+	_pending_heal_fraction = 0.0
+	return fraction
+
+
 ## Wo dieses Ziel im letzten Bild stand (für die Schadenszahl).
 func get_target_position(target_id: String) -> Vector2:
 	return _target_positions.get(target_id, _player_position)
@@ -108,7 +178,14 @@ func get_target_position(target_id: String) -> Vector2:
 
 ## Hat das Set einen der Effekte dieses Bausteins?
 func has_any() -> bool:
-	return _heat_def != null or _orbit != null or _ring != null
+	return (
+		_heat_def != null
+		or _orbit != null
+		or _ring != null
+		or _leap != null
+		or _vortex != null
+		or _heart != null
+	)
 
 
 ## Läuft gerade ein Ring des Rachefeuers?
@@ -161,6 +238,48 @@ func _setup_ring(def: RetaliationRingEffectDef) -> void:
 	_ring_burst.scale_amount_min = 3.0
 	_ring_burst.scale_amount_max = 6.0
 	add_child(_ring_burst)
+
+
+## Glutsprung: fällige Sprünge werden Treffer und sichtbare Bögen; alte Bögen verblassen.
+func _advance_leap(
+	delta_ms: float, targets: Array[TargetCandidate], hit_damage: float
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	if _leap == null:
+		return hits
+	var fresh: Array[Array] = []
+	for bolt in _bolts:
+		bolt[2] += delta_ms
+		if bolt[2] < _leap_def.bolt_fade_ms:
+			fresh.append(bolt)
+	_bolts = fresh
+	var hop_ids: Array[String] = []
+	for hop in _leap.advance(delta_ms, targets):
+		hop_ids.append(hop.target_id)
+		_bolts.append([hop.from, hop.to, 0.0])
+	hits.append_array(
+		_build_hits(hop_ids, hit_damage, _leap_def.damage_percent, _leap_def.lifesteal_coefficient)
+	)
+	return hits
+
+
+## Aschenwirbel: Asche auf einem Ring, die nach innen gesaugt wird und dabei kreist.
+func _setup_vortex(def: AshVortexEffectDef) -> void:
+	_vortex_def = def
+	_vortex = AshVortex.create(def)
+	var lifetime_s := def.duration_ms / 1000.0
+	_vortex_particles = _build_particles(def.particle_count, lifetime_s, def.ash_color)
+	_vortex_particles.one_shot = true
+	_vortex_particles.explosiveness = 0.6
+	_vortex_particles.emitting = false
+	_vortex_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RING
+	_vortex_particles.emission_ring_radius = def.radius
+	_vortex_particles.emission_ring_inner_radius = def.radius * 0.7
+	_vortex_particles.radial_accel_min = -def.pull_speed * 2.0
+	_vortex_particles.radial_accel_max = -def.pull_speed
+	_vortex_particles.tangential_accel_min = def.pull_speed * 0.6
+	_vortex_particles.tangential_accel_max = def.pull_speed
+	add_child(_vortex_particles)
 
 
 ## Funken, die in der Welt zurückbleiben (`local_coords` aus: eine Spur), additiv, von der Farbe
@@ -226,6 +345,36 @@ func _draw() -> void:
 			draw_circle(stone, _orbit_def.stone_radius * 0.55, Color(1.0, 0.95, 0.8, 1.0))
 	if _ring != null and _ring.is_active():
 		_draw_ring()
+	_draw_leap_bolts()
+	if _vortex != null and _vortex.is_active():
+		_draw_vortex()
+	if _heart != null:
+		for spark in _heart.get_sparks():
+			_draw_glow(spark, _heart_def.spark_radius * 2.5, _heart_def.spark_color, 1.0)
+			draw_circle(spark, _heart_def.spark_radius * 0.6, Color(1.0, 0.9, 0.85, 1.0))
+
+
+## Die Glutbögen des Glutsprungs: ein heller Kern mit breitem, weichem Saum, der verblasst.
+func _draw_leap_bolts() -> void:
+	if _leap == null:
+		return
+	for bolt in _bolts:
+		var fade: float = 1.0 - bolt[2] / _leap_def.bolt_fade_ms
+		for layer in 3:
+			var layer_color := _leap_def.bolt_color
+			layer_color.a *= fade * (0.35 + layer * 0.3)
+			draw_line(bolt[0], bolt[1], layer_color, _leap_def.bolt_width_px * (3 - layer))
+
+
+## Der Aschenwirbel: Bögen, die sich drehen und zur Mitte schrumpfen.
+func _draw_vortex() -> void:
+	var progress := _vortex.get_progress()
+	var color := _vortex_def.ash_color
+	color.a *= 1.0 - progress
+	for arm in 3:
+		var start := _time_s * 6.0 + TAU * arm / 3.0
+		var radius := _vortex_def.radius * (1.0 - progress * 0.8)
+		draw_arc(_vortex.get_center(), radius, start, start + PI * 0.6, 24, color, 4.0)
 
 
 ## Ein weiches Glühen: Kreise von außen nach innen, die sich additiv aufhellen.

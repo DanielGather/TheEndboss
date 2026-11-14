@@ -3,7 +3,8 @@ extends GutTest
 # Neu (PRD Schmiede-Kunstwerke 3, Runde 1; Änderungen mit Daniel vom 14.11.2026): Hitzestau,
 # Glutorbit und Rachefeuer im Lauf. Echte Werte: Hitzestau +4 % je Sekunde bis +60 %; Glutorbit 3
 # Steine auf Radius 140, Stein-Radius 14, 0,4 s je Gegner; Rachefeuer bis Radius 400 in 0,45 s,
-# einmal unter 70 % und einmal unter 30 % Leben je Lauf.
+# einmal unter 70 % und einmal unter 30 % Leben je Lauf. Runde 2 steht in
+# `test_forge_artwork_round_two.gd`; der Pool-Test hier deckt alle sechs Effekte ab.
 
 const POOL_PATH: String = "res://src/config/crafting/forge_artwork_effect_pool.tres"
 
@@ -146,8 +147,11 @@ func test_the_ring_description_names_the_thresholds() -> void:
 	assert_string_contains(_ring_def.describe(), "500 %")
 
 
-func test_the_real_forge_pool_has_the_three_effects_with_their_weights() -> void:
+func test_the_real_forge_pool_has_the_six_effects_with_their_weights() -> void:
 	assert_eq(_pool.validate(), [] as Array[String])
-	assert_almost_eq(_pool.get_chance("heat_build_up"), 10.0 / 26.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("ember_orbit"), 8.0 / 26.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("retaliation_ring"), 8.0 / 26.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("heat_build_up"), 10.0 / 48.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_orbit"), 8.0 / 48.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("retaliation_ring"), 8.0 / 48.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_leap"), 8.0 / 48.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ash_vortex"), 6.0 / 48.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_heart"), 8.0 / 48.0, 0.0001)

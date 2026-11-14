@@ -2,7 +2,9 @@ extends GutTest
 
 # Neu (PRD Schmiede-Kunstwerke 3): Der Baustein `ArtworkActives` liefert die Treffer von Glutorbit
 # und Rachefeuer als `AbilityHit` mit dem Anteil am Treffer-Schaden des Feuerballs und dem
-# Lebensraub-Anteil der Config; ein Treffer gegen die Figur startet den Ring.
+# Lebensraub-Anteil der Config; ein Treffer gegen die Figur startet den Ring. Runde 2: Kills des
+# Feuerballs starten den Glutsprung, Treffer des Feuerballs den Aschenwirbel (Züge sind Treffer
+# ohne Schaden), Kills lassen Funken des Glutherz fallen.
 
 var _pool: ArtworkEffectPool
 
@@ -67,6 +69,57 @@ func test_the_effects_bring_their_particles_along() -> void:
 
 	assert_eq(particles.size(), 1 + 3, "Funken der Hitze und eine Spur je Stein")
 	assert_true(actives.material is CanvasItemMaterial, "additiv")
+
+
+func test_a_fireball_kill_starts_an_ember_leap_with_a_share_of_the_damage() -> void:
+	var actives := _actives(["ember_leap"] as Array[String])
+	var targets := _enemy_at(Vector2(100.0, 0.0))
+	var fireball_kill := EnemyDeath.create(Vector2.ZERO, null)
+	fireball_kill.source_ability_id = AbilityHit.SOURCE_FIREBALL
+
+	actives.on_deaths([EnemyDeath.create(Vector2.ZERO, null)] as Array[EnemyDeath])
+	assert_eq(actives.advance(70.0, Vector2.ZERO, targets, 10.0).size(), 0, "kein Feuerball-Kill")
+	actives.on_deaths([fireball_kill] as Array[EnemyDeath])
+	var hits := actives.advance(70.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(hits.size(), 1)
+	assert_almost_eq(hits[0].amount, 8.0, 0.0001, "80 % von 10")
+	assert_eq(hits[0].lifesteal_coefficient, 0.25)
+
+
+func test_a_fireball_hit_starts_an_ash_vortex_that_pulls_without_damage() -> void:
+	var actives := _actives(["ash_vortex"] as Array[String])
+	var targets: Array[TargetCandidate] = [
+		TargetCandidate.create("hit", Vector2(300.0, 0.0), 10.0),
+		TargetCandidate.create("other", Vector2(400.0, 0.0), 10.0),
+	]
+	actives.advance(0.0, Vector2.ZERO, targets, 10.0)
+	var fireball_hit := AbilityHit.create("hit", 5.0)
+	fireball_hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+
+	actives.on_hits([fireball_hit] as Array[AbilityHit])
+	var pulls := actives.advance(100.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(pulls.size(), 1, "der getroffene Gegner steht schon in der Mitte")
+	assert_eq(pulls[0].target_id, "other")
+	assert_eq(pulls[0].amount, 0.0)
+	assert_almost_eq(pulls[0].push.x, -42.0, 0.0001)
+
+
+func test_ember_heart_sparks_heal_when_they_arrive() -> void:
+	var actives := _actives(["ember_heart"] as Array[String])
+	actives.rng.seed = 7
+	var deaths: Array[EnemyDeath] = []
+	for _kill in 40:
+		deaths.append(EnemyDeath.create(Vector2(100.0, 0.0), null))
+
+	actives.on_deaths(deaths)
+	actives.advance(1000.0, Vector2.ZERO, [] as Array[TargetCandidate], 10.0)
+	var fraction := actives.consume_heal_fraction()
+
+	assert_gt(fraction, 0.0, "bei 40 Kills fällt mindestens ein Funke")
+	assert_almost_eq(fraction / 0.03, roundf(fraction / 0.03), 0.0001, "3 % je Funke")
+	assert_eq(actives.consume_heal_fraction(), 0.0, "abgeholt")
 
 
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
