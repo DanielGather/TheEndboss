@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MetaProgressionConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/meta/meta_progression_config.gd" id="1_config"]
+[ext_resource type="Resource" path="res://src/config/meta/milestone_config.tres" id="2_milestones"]
+[ext_resource type="Resource" path="res://src/config/meta/meta_bonus_pool_config.tres" id="3_bonuses"]
+[ext_resource type="Resource" path="res://src/config/meta/meta_progression_reset_config.tres" id="4_reset"]
+
+[resource]
+script = ExtResource("1_config")
+milestones = ExtResource("2_milestones")
+bonus_pool = ExtResource("3_bonuses")
+reset = ExtResource("4_reset")

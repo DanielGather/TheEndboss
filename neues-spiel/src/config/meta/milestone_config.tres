@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="MilestoneConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/meta/milestone_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/meta/milestone_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("2_def")
+required_kills = 10
+points_awarded = 1
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("2_def")
+required_kills = 50
+points_awarded = 1
+
+[sub_resource type="Resource" id="m3"]
+script = ExtResource("2_def")
+required_kills = 200
+points_awarded = 1
+
+[sub_resource type="Resource" id="m4"]
+script = ExtResource("2_def")
+required_kills = 1000
+points_awarded = 2
+
+[sub_resource type="Resource" id="m5"]
+script = ExtResource("2_def")
+required_kills = 5000
+points_awarded = 2
+
+[sub_resource type="Resource" id="m6"]
+script = ExtResource("2_def")
+required_kills = 10000
+points_awarded = 3
+
+[sub_resource type="Resource" id="m7"]
+script = ExtResource("2_def")
+required_kills = 25000
+points_awarded = 3
+
+[sub_resource type="Resource" id="m8"]
+script = ExtResource("2_def")
+required_kills = 50000
+points_awarded = 4
+
+[sub_resource type="Resource" id="m9"]
+script = ExtResource("2_def")
+required_kills = 100000
+points_awarded = 5
+
+[sub_resource type="Resource" id="m10"]
+script = ExtResource("2_def")
+required_kills = 250000
+points_awarded = 5
+
+[sub_resource type="Resource" id="m11"]
+script = ExtResource("2_def")
+required_kills = 625000
+points_awarded = 6
+
+[sub_resource type="Resource" id="m12"]
+script = ExtResource("2_def")
+required_kills = 1562500
+points_awarded = 6
+
+[resource]
+script = ExtResource("1_config")
+milestones = Array[ExtResource("2_def")]([SubResource("m1"), SubResource("m2"), SubResource("m3"), SubResource("m4"), SubResource("m5"), SubResource("m6"), SubResource("m7"), SubResource("m8"), SubResource("m9"), SubResource("m10"), SubResource("m11"), SubResource("m12")])

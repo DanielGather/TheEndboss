@@ -73,6 +73,10 @@ extends Resource
 ## Die Talentbäume der Fähigkeiten (erst der Feuerball), freigeschaltet durch ihre Kills.
 @export var mastery: MasteryPoolConfig
 
+@export_group("Meilensteine")
+## Die Account-Meilensteine: Kill-Schwellen, Boni und Reset-Verhalten.
+@export var meta_progression: MetaProgressionConfig
+
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
@@ -200,6 +204,10 @@ func validate() -> Array[String]:
 		problems.append("mastery fehlt.")
 	else:
 		_append_prefixed(problems, "mastery", mastery.validate())
+	if meta_progression == null:
+		problems.append("meta_progression fehlt.")
+	else:
+		_append_prefixed(problems, "meta_progression", meta_progression.validate())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)

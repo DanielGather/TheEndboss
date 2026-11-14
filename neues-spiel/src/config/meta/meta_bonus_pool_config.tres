@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="MetaBonusPoolConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/meta/meta_bonus_pool_config.gd" id="1_pool"]
+[ext_resource type="Script" path="res://src/config/meta/meta_bonus_def.gd" id="2_bonus"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_bonus")
+stat = 2
+display_name = "Angriffsschaden"
+icon = "⚔️"
+value_per_point = 0.1
+
+[sub_resource type="Resource" id="hp"]
+script = ExtResource("2_bonus")
+stat = 0
+display_name = "Leben"
+icon = "❤️"
+value_per_point = 50.0
+
+[sub_resource type="Resource" id="regen"]
+script = ExtResource("2_bonus")
+stat = 1
+display_name = "Lebensregeneration"
+icon = "💚"
+value_per_point = 0.05
+
+[sub_resource type="Resource" id="speed"]
+script = ExtResource("2_bonus")
+stat = 3
+display_name = "Bewegungstempo"
+icon = "👟"
+value_per_point = 2.0
+
+[sub_resource type="Resource" id="crit_chance"]
+script = ExtResource("2_bonus")
+stat = 4
+display_name = "Krit-Chance"
+icon = "🎯"
+value_per_point = 0.002
+
+[sub_resource type="Resource" id="crit_damage"]
+script = ExtResource("2_bonus")
+stat = 5
+display_name = "Krit-Schaden"
+icon = "💥"
+value_per_point = 0.01
+
+[resource]
+script = ExtResource("1_pool")
+bonuses = Array[ExtResource("2_bonus")]([SubResource("attack"), SubResource("hp"), SubResource("regen"), SubResource("speed"), SubResource("crit_chance"), SubResource("crit_damage")])

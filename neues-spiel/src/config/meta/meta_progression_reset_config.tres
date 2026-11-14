@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="MetaProgressionResetConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/meta/meta_progression_reset_config.gd" id="1_reset"]
+
+[resource]
+script = ExtResource("1_reset")
+milestones_survive_soft_reset = true
+milestones_survive_hard_reset = true
