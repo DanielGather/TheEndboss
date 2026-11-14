@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://iqhqxuxfuwvg" path="res://assets/items/iron_ore.png" id="3_teylv"]
 [ext_resource type="Texture2D" uid="uid://uc43vc7l8p5c" path="res://assets/items/copper_ingot.png" id="4_xulo6"]
 [ext_resource type="Texture2D" uid="uid://dc5h5w0yid41v" path="res://assets/items/iron_ingot.png" id="5_th72d"]
+[ext_resource type="Texture2D" uid="uid://bsl8u6rmvwx26" path="res://assets/items/spirit_essence.png" id="6_spirit"]
 [ext_resource type="Script" uid="uid://dng8c6nxy50i6" path="res://src/config/item_icon_config.gd" id="6_74t57"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
@@ -130,6 +131,7 @@ placeholder_color = Color(0.7254902, 0.6862745, 0.6, 1)
 script = ExtResource("1_k3vpl")
 icon_ref = "material-spirit-essence"
 placeholder_color = Color(0.2745098, 0.5686275, 0.7294118, 1)
+texture = ExtResource("6_spirit")
 
 [sub_resource type="Resource" id="Resource_stjeweler"]
 script = ExtResource("1_k3vpl")
