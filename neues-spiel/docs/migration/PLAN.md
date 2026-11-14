@@ -736,11 +736,11 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Daniel vom 14.11.). Runden zu je drei Effekten, nach jeder Runde Test durch Daniel. Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
 - [x] **Etappe 1: Pools trennen** — Schmiede-Pool, Ziehung, Chance in Infobox und Regeln, Spielstand-Prüfung, Dev-Knöpfe — *neu*
-- [ ] **Etappe 2: Platz und Baustein** — Prüfungen der Arena auslagern, `ArtworkActives` — *neu*
-- [ ] **Etappe 3: Hitzestau** — *neu*
-- [ ] **Etappe 4: Glutorbit** — *neu*
-- [ ] **Etappe 5: Rachefeuer** — *neu*
-- [ ] **Etappe 6: Abschluss Runde 1** — Regeln, CHANGELOG, NOTES, Test durch Daniel — *neu*
+- [x] **Etappe 2: Platz und Baustein** — Prüfungen der Arena auslagern, `ArtworkActives` — *neu*
+- [x] **Etappe 3: Hitzestau** — *neu*
+- [x] **Etappe 4: Glutorbit** — *neu*
+- [x] **Etappe 5: Rachefeuer** — *neu*
+- [x] **Etappe 6: Abschluss Runde 1** — Regeln, CHANGELOG, NOTES, Test durch Daniel — *neu*
 
 ---
 

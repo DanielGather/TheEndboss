@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RetaliationRingEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/retaliation_ring_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "retaliation_ring"
+display_name = "Rachefeuer"
+description = "Nimmst du Schaden, breitet sich ein Feuerring um dich aus (Radius {max_radius}) und trifft jeden Gegner einmal mit {damage_percent} % deines Feuerball-Schadens. Höchstens alle {cooldown_s} s."
+icon_ref = "artwork-retaliation-ring"

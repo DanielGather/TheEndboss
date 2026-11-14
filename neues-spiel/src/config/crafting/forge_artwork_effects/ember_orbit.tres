@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EmberOrbitEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/ember_orbit_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "ember_orbit"
+display_name = "Glutorbit"
+description = "{stone_count} Glutsteine kreisen um dich. Jeder Gegner, den ein Stein berührt, nimmt {damage_percent} % deines Feuerball-Schadens, derselbe Gegner höchstens alle {hit_cooldown_s} s."
+icon_ref = "artwork-ember-orbit"

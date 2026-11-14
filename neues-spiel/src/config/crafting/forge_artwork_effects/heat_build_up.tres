@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HeatBuildUpEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/heat_build_up_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "heat_build_up"
+display_name = "Hitzestau"
+description = "Jede Sekunde, in der du keinen Schaden nimmst, gibt dir +{percent_per_s} % Schaden, bis zu +{max_percent} %. Ein Treffer gegen dich setzt die Hitze auf 0. Du glühst mit der Hitze."
+icon_ref = "artwork-heat-build-up"

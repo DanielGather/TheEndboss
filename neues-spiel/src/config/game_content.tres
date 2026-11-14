@@ -106,6 +106,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_signet_ring.tres" id="812_jw"]
 [ext_resource type="Resource" path="res://src/config/crafting/quality_config.tres" id="820_q"]
 [ext_resource type="Resource" path="res://src/config/crafting/artwork_effect_pool.tres" id="821_q"]
+[ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effect_pool.tres" id="834_forge_pool"]
 [ext_resource type="Resource" path="res://src/config/mastery/mastery_pool_config.tres" id="830_mastery"]
 [ext_resource type="Resource" path="res://src/config/meta/meta_progression_config.tres" id="831_meta"]
 [ext_resource type="Resource" path="res://src/config/balancing/balancing_ladder.tres" id="832_balancing"]
@@ -130,6 +131,7 @@ boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtRe
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002")])
 quality_config = ExtResource("820_q")
 artwork_effect_pool = ExtResource("821_q")
+forge_artwork_effect_pool = ExtResource("834_forge_pool")
 mastery = ExtResource("830_mastery")
 meta_progression = ExtResource("831_meta")
 balancing = ExtResource("832_balancing")
