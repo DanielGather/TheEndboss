@@ -1,7 +1,7 @@
 class_name HordeStep
 extends RefCounted
 ## Was ein Schritt aller Gegner ergibt (`EnemyUpdateResult` in EnemyController.ts in TheIdle):
-## der Schaden an der Figur und die Gegner, die gestorben sind. Nach `create` nie verändert.
+## der Schaden an der Figur und die Gegner, die gestorben sind. Nach dem Schritt nie verändert.
 
 ## Summe des Schadens an der Figur (Nahkampf, Pfeile, Laser).
 var damage_to_player: float
@@ -9,6 +9,8 @@ var damage_to_player: float
 var deaths: Array[EnemyDeath]
 ## Die Heilungsreduktionen, die Angriffe in diesem Schritt ausgelöst haben (je Treffer eine).
 var debuffs: Array[HealingReductionDef] = []
+## Die Takte der Brände in diesem Schritt (Feuerball-Talent), als Treffer an die Gegner.
+var burn_hits: Array[AbilityHit] = []
 
 
 static func create(damage: float, dead_enemies: Array[EnemyDeath]) -> HordeStep:

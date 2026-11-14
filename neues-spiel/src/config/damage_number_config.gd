@@ -52,6 +52,10 @@ extends Resource
 @export var hint_color: Color = Color8(0x8f, 0xd0, 0xff)
 ## Schriftgröße des Hinweises in Pixeln. Beispiel: 20.
 @export var hint_font_size_px: int = 20
+## Farbe eines Brand-Takts (Feuerball-Talent "Brand").
+@export var burn_color: Color = Color8(0xff, 0x8a, 0x3d)
+## Schriftgröße eines Brand-Takts in Pixeln (kleiner als ein Treffer). Beispiel: 18.
+@export var burn_font_size_px: int = 18
 ## Wie lange jede Zahl im Dungeon zu sehen ist (Millisekunden). Referenzwert
 ## (damageNumbers.durationMs): 750.
 @export var dungeon_duration_ms: float = 750.0
@@ -102,6 +106,8 @@ func get_style(kind: DamageNumberKind.Kind) -> DamageNumberStyle:
 			style = _dungeon_style(heal_reduced_color, heal_font_size_px)
 		DamageNumberKind.Kind.HINT:
 			style = _dungeon_style(hint_color, hint_font_size_px)
+		DamageNumberKind.Kind.DUNGEON_BURN:
+			style = _dungeon_style(burn_color, burn_font_size_px)
 		_:
 			assert(false, "Unbekannte Art der Schadenszahl: %d" % kind)
 	return style
@@ -114,7 +120,7 @@ func validate() -> Array[String]:
 		"normal", normal_font_size_px, normal_duration_ms, normal_fade_start_fraction, problems
 	)
 	_validate_kind("crit", crit_font_size_px, crit_duration_ms, crit_fade_start_fraction, problems)
-	for prefix: String in ["dungeon_normal", "dungeon_crit", "player_hit", "heal", "hint"]:
+	for prefix: String in ["dungeon_normal", "dungeon_crit", "player_hit", "heal", "hint", "burn"]:
 		var font_size_px: int = get("%s_font_size_px" % prefix)
 		if font_size_px < 1:
 			problems.append(

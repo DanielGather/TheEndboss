@@ -21,8 +21,9 @@ enum Status {
 
 ## Wo der Feuerball ist (Mitte, Arena-Einheiten).
 var position: Vector2
-## Wo er gestartet ist (die Stabspitze); daraus die Flugstrecke für Weitschuss.
-var origin: Vector2
+## Wie weit er schon geflogen ist (Einheiten, Summe aller Schritte); daraus Weitschuss und die
+## Wende des Bumerangs.
+var traveled_px: float = 0.0
 ## Flugrichtung mal Fluggeschwindigkeit (Einheiten pro Sekunde).
 var velocity: Vector2
 ## Der beim Abschuss gewürfelte Schaden.
@@ -52,6 +53,10 @@ var visual_brightness: float = 1.0
 ## Nur im Dungeon: die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß),
 ## beim Abschuss fest; `null` = keine.
 var talents: FireballTalents = null
+## Nur im Dungeon (Bumerang): nach dieser Flugstrecke kehrt er um; 0 = ohne Grenze.
+var max_range_px: float = 0.0
+## Fliegt er auf dem Rückweg zur Figur (Bumerang)?
+var is_returning: bool = false
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -65,7 +70,6 @@ static func launch(
 ) -> FireballFlight:
 	var flight := FireballFlight.new()
 	flight.position = origin
-	flight.origin = origin
 	flight.velocity = Vector2(cos(direction_rad), sin(direction_rad)) * speed
 	flight.damage_roll = rolled_damage
 	return flight
@@ -74,7 +78,32 @@ static func launch(
 ## Ein Schritt: Position plus Geschwindigkeit mal Zeit (das auf `max_frame_delta_ms` gedeckelte
 ## Delta des Frames, in Sekunden).
 func advance(delta_s: float) -> void:
-	position += velocity * delta_s
+	var step := velocity * delta_s
+	position += step
+	traveled_px += step.length()
+
+
+## Bumerang: Kann er (noch) umkehren? Nur mit dem Talent und nur einmal.
+func can_turn_back() -> bool:
+	return talents != null and talents.has_boomerang() and not is_returning
+
+
+## Bumerang: Hat er seine größte Reichweite erreicht?
+func has_reached_range() -> bool:
+	return max_range_px > 0.0 and traveled_px >= max_range_px
+
+
+## Bumerang: ab jetzt auf dem Rückweg (lenken: `steer_toward`).
+func turn_back() -> void:
+	is_returning = true
+
+
+## Lenkt ihn mit gleichem Tempo auf `target` zu (der Rückweg folgt der Figur).
+func steer_toward(target: Vector2) -> void:
+	var offset := target - position
+	if offset.is_zero_approx():
+		return
+	velocity = offset.normalized() * velocity.length()
 
 
 ## Was ist mit dem Feuerball? Ein Treffer ist: Abstand der Mitten <= Radius des Feuerballs plus
@@ -149,8 +178,9 @@ func get_impact_position(arena_size: Vector2) -> Vector2:
 ## Anteil des Schadens, ohne Krit-Flag. Mit Durchschlag fliegt er weiter (einer weniger), sonst ist
 ## er zu Ende. `null`, wenn er keinen trifft.
 ##
-## Mit Talenten: Weitschuss erhöht den Schaden aller Treffer nach der Flugstrecke, jeder Treffer
-## trägt die Talente (Versengen), der direkte Treffer stößt den Gegner in Flugrichtung (Rückstoß).
+## Mit Talenten: Weitschuss erhöht den Schaden aller Treffer nach der Flugstrecke, auf dem Rückweg
+## des Bumerangs trifft er schwächer, jeder Treffer trägt die Talente (Versengen, Brand), der
+## direkte Treffer stößt den Gegner in Flugrichtung (Rückstoß).
 func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> CrowdStrike:
 	var struck: TargetCandidate = null
 	for candidate in candidates:
@@ -165,7 +195,9 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 	_struck_target_ids[struck.id] = true
 	var damage := damage_roll.damage
 	if talents != null:
-		damage *= talents.get_long_shot_factor(origin.distance_to(position))
+		damage *= talents.get_long_shot_factor(traveled_px)
+		if is_returning:
+			damage *= talents.get_return_damage_factor()
 	var main_hit := AbilityHit.create(struck.id, damage, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
 	if talents != null:

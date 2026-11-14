@@ -51,9 +51,11 @@ func _ready() -> void:
 	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)
 
 
-## Setzt das Geschoss auf die Position des Feuerballs der Domain.
+## Setzt das Geschoss auf Position und Richtung des Feuerballs der Domain (die Richtung ändert sich
+## nur auf dem Rückweg des Bumerangs im Dungeon).
 func sync_to_flight() -> void:
 	position = flight.position
+	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 
 
 ## Der Radius des Trefferkreises (Arena-Einheiten), unabhängig von der Größe des Sprites.

@@ -50,6 +50,7 @@ func _strike(
 	flight.explosion_radius = explosion_radius
 	flight.explosion_damage_multiplier = 0.5
 	flight.position = Vector2(distance_px, 0.0)
+	flight.traveled_px = distance_px
 	var candidates: Array[TargetCandidate] = [
 		TargetCandidate.create("1", Vector2(distance_px, 0.0), 10.0),
 		TargetCandidate.create("2", Vector2(distance_px + 20.0, 0.0), 10.0),
@@ -92,7 +93,7 @@ func test_the_volley_hands_the_talents_to_every_fireball() -> void:
 	var flights := FireballVolley.launch(stats, 0.0, Vector2.ZERO, RandomNumberGenerator.new())
 
 	assert_eq(flights[0].talents.knockback_px, 50.0)
-	assert_eq(flights[0].origin, Vector2.ZERO)
+	assert_eq(flights[0].max_range_px, stats.range_px, "Wende des Bumerangs")
 
 
 func test_long_shot_raises_the_hit_and_its_explosion_by_the_flight_distance() -> void:

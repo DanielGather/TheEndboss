@@ -7,7 +7,8 @@ extends Node2D
 ## Archetyp eine Szene mit einer Unterklasse (`skeleton_melee.tscn`, `skeleton_archer.tscn`,
 ## `ghostfire.tscn`), die sagt, welcher Clip gerade läuft.
 ##
-## Ein versengter Gegner (Feuerball-Talent) trägt den Farbton des Talents (`self_modulate`).
+## Ein versengter oder brennender Gegner (Feuerball-Talente) trägt den Farbton des Talents
+## (`self_modulate`).
 ##
 ## Lage: Die Wurzel sitzt auf der Mitte der Hitbox (der Position der Logik), das Bild hängt mit
 ## seinem Anker am Fuß und wird um den Anker gespiegelt (negatives `scale.x`, wie bei der
@@ -64,7 +65,7 @@ func sync() -> void:
 	_sprite.texture = clip.sheet
 	var frame_number := clip.frames[enemy.get_frame_index()]
 	_sprite.region_rect = Rect2(SpriteSheetMath.get_frame_rect(frame_number, sprite_def.frame_size))
-	_sprite.self_modulate = enemy.scorch_tint if enemy.is_scorched() else Color.WHITE
+	_sprite.self_modulate = enemy.get_condition_tint()
 	if _debug_marks.visible:
 		_debug_marks.queue_redraw()
 

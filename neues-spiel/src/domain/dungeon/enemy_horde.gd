@@ -110,14 +110,18 @@ func add_arrow(arrow: EnemyArrow) -> void:
 	_arrows.append(arrow)
 
 
-## Ein Schritt aller Gegner (das gedeckelte Delta in Millisekunden) gegen den Kreis der Figur.
+## Ein Schritt aller Gegner (das gedeckelte Delta in Millisekunden) gegen den Kreis der Figur. Der
+## fällige Brandschaden kommt als Treffer zurück (`HordeStep.burn_hits`), die Welt wendet ihn an.
 func update(
 	delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig, rng: RandomNumberGenerator
 ) -> HordeStep:
 	var deaths := _reap_dead()
+	var burn_hits: Array[AbilityHit] = []
 	for enemy in _enemies:
 		enemy.advance_affixes(delta_ms, player_hitbox.center, config.world_size, rng)
-		enemy.advance_conditions(delta_ms)
+		var burn_damage := enemy.advance_conditions(delta_ms)
+		if burn_damage > 0.0:
+			burn_hits.append(_create_burn_hit(enemy, burn_damage))
 	for enemy in _enemies:
 		enemy.move(
 			delta_ms, player_hitbox.center, config.world_size, config.keep_distance_hysteresis_px
@@ -139,7 +143,17 @@ func update(
 	_advance_corpses(delta_ms)
 	var step := HordeStep.create(damage, deaths)
 	step.debuffs = debuffs
+	step.burn_hits = burn_hits
 	return step
+
+
+## Ein Takt des Brandes als Treffer der Fähigkeit, die ihn entzündet hat.
+func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
+	var hit := AbilityHit.create(str(enemy.id), damage)
+	hit.is_burn = true
+	hit.lifesteal_coefficient = enemy.burn.lifesteal_coefficient
+	hit.source_ability_id = enemy.burn.source_ability_id
+	return hit
 
 
 func _take_id() -> int:

@@ -34,6 +34,8 @@ var killed_by_ability_id: StringName = &""
 var scorch_remaining_ms: float = 0.0
 var scorch_damage_taken_percent: float = 0.0
 var scorch_tint: Color = Color.WHITE
+## Der Brand (Feuerball-Talent); brennt nicht, solange keiner ihn entzündet hat.
+var burn: EnemyBurn = EnemyBurn.new()
 
 var _affix_runtimes: Array[AffixRuntime] = []
 
@@ -112,9 +114,20 @@ func get_damage_taken_factor() -> float:
 	return 1.0 + scorch_damage_taken_percent / 100.0
 
 
-## Lässt Zustände wie Versengen ablaufen (das gedeckelte Delta in Millisekunden).
-func advance_conditions(delta_ms: float) -> void:
+## Lässt Zustände wie Versengen und Brand ablaufen (das gedeckelte Delta in Millisekunden). Gibt
+## den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der Aufrufer.
+func advance_conditions(delta_ms: float) -> float:
 	scorch_remaining_ms = maxf(0.0, scorch_remaining_ms - delta_ms)
+	return burn.advance(delta_ms)
+
+
+## Der Farbton seiner Zustände: brennend vor versengt, sonst Weiß.
+func get_condition_tint() -> Color:
+	if burn.is_burning():
+		return burn.tint
+	if is_scorched():
+		return scorch_tint
+	return Color.WHITE
 
 
 ## Stößt ihn um `push` weg (Feuerball-Talent Rückstoß) und hält ihn in der Welt; wer fest steht

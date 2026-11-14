@@ -74,6 +74,10 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var long_shot_format: String = "+{percent} % Schaden je {step} px Flug, höchstens +{max} %"
 ## Rückstoß; Platzhalter `{distance}`.
 @export var knockback_format: String = "Stößt Gegner {distance} px zurück"
+## Brand; Platzhalter `{seconds}` (Dauer) und `{percent}` (Schaden je Sekunde).
+@export var burn_format: String = "Gegner brennen {seconds} s lang, {percent} % Schaden pro s"
+## Bumerang; Platzhalter `{percent}` (Schaden auf dem Rückweg).
+@export var boomerang_format: String = "Kehrt um und trifft auf dem Rückweg mit {percent} % Schaden"
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -209,6 +213,19 @@ func describe_knockback(distance_px: float) -> String:
 	return knockback_format.format({"distance": format_number(distance_px)})
 
 
+func describe_burn(duration_ms: float, damage_per_s_percent: float) -> String:
+	return burn_format.format(
+		{
+			"seconds": format_number(duration_ms / 1000.0),
+			"percent": format_number(damage_per_s_percent)
+		}
+	)
+
+
+func describe_boomerang(return_damage_percent: float) -> String:
+	return boomerang_format.format({"percent": format_number(return_damage_percent)})
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
@@ -242,6 +259,8 @@ func validate() -> Array[String]:
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),
+		"burn_format": PackedStringArray(["seconds", "percent"]),
+		"boomerang_format": PackedStringArray(["percent"]),
 	}
 	for property_name in required_placeholders:
 		problems.append_array(

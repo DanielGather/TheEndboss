@@ -24,6 +24,8 @@ enum Kind {
 	HEAL_REDUCED,
 	## Ein kurzer Hinweis über der Figur ("Geisterbrand: Heilung -50 %").
 	HINT,
+	## Ein Takt eines Brandes im Dungeon (Feuerball-Talent), kleiner und in Feuerfarbe.
+	DUNGEON_BURN,
 }
 
 
@@ -33,6 +35,8 @@ static func for_hit(damage_roll: DamageRoll) -> Kind:
 
 
 ## Die Art für einen Treffer einer Fähigkeit im Dungeon (`isCrit ? "crit" : "normal"` in
-## `applyDamage`).
-static func for_dungeon_hit(is_crit: bool) -> Kind:
+## `applyDamage`); ein Takt eines Brandes hat seine eigene.
+static func for_dungeon_hit(is_crit: bool, is_burn: bool = false) -> Kind:
+	if is_burn:
+		return Kind.DUNGEON_BURN
 	return Kind.DUNGEON_CRIT if is_crit else Kind.DUNGEON_NORMAL

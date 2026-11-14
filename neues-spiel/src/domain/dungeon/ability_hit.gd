@@ -21,6 +21,8 @@ var source_ability_id: StringName = &""
 var talents: FireballTalents = null
 ## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.
 var push: Vector2 = Vector2.ZERO
+## Ist das ein Takt eines Brandes (eigene Schadenszahl, kein Trefferton)?
+var is_burn: bool = false
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

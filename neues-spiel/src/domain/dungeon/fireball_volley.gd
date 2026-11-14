@@ -27,5 +27,6 @@ static func launch(
 		flight.explosion_radius = stats.explosion_radius_px
 		flight.explosion_damage_multiplier = stats.explosion_damage_multiplier
 		flight.talents = stats.talents
+		flight.max_range_px = stats.range_px
 		flights.append(flight)
 	return flights

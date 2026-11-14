@@ -82,3 +82,25 @@ func test_a_killing_hit_neither_scorches_nor_pushes() -> void:
 	assert_true(enemy.is_dying())
 	assert_false(enemy.is_scorched())
 	assert_eq(enemy.position, Vector2(1650.0, 844.0))
+
+
+func test_a_burning_enemy_takes_its_ticks_and_a_kill_by_the_burn_counts_for_the_fireball() -> void:
+	dev_config.disabled_ability_ids = [DungeonAbility.Id.FIREBALL] as Array[DungeonAbility.Id]
+	_world = build_world()
+	var enemy := _enemy(20.0)
+	var hit := AbilityHit.create(str(enemy.id), 10.0)
+	hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	hit.talents = FireballTalents.new()
+	hit.talents.set_burn(3000.0, 100.0, 500.0, 0.1, Color.RED)
+
+	_world._apply_hits([hit] as Array[AbilityHit])
+	assert_true(enemy.burn.is_burning())
+	for _frame in 120:
+		play_frames(_world, 1)
+		if _world.get_horde().get_alive_count() == 0:
+			break
+
+	assert_eq(_world.get_horde().get_alive_count(), 0, "5 je Takt, nach zwei Takten tot")
+	assert_eq(
+		_world.get_run().get_kills_by_ability(), {&"fireball": 1} as Dictionary[StringName, int]
+	)

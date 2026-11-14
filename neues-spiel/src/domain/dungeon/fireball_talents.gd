@@ -9,6 +9,9 @@ extends RefCounted
 ## - Versengen: Getroffene Gegner nehmen eine Zeit lang mehr Schaden aus allen Quellen.
 ## - Weitschuss: Je Strecke, die der Feuerball geflogen ist, mehr Schaden, mit Obergrenze.
 ## - Rückstoß: Der getroffene Gegner wird in Flugrichtung weggestoßen.
+## - Brand: Getroffene Gegner brennen eine Zeit lang (Schaden in Takten, `EnemyBurn`).
+## - Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zur Figur zurück; auf dem
+##   Rückweg trifft er mit weniger Schaden.
 
 ## Versengen: wie lange ein getroffener Gegner versengt bleibt (ms); 0 = kein Versengen.
 var scorch_duration_ms: float = 0.0
@@ -24,6 +27,20 @@ var long_shot_percent_per_step: float = 0.0
 var long_shot_max_percent: float = 0.0
 ## Rückstoß: wie weit der getroffene Gegner weggestoßen wird, in Einheiten; 0 = kein Rückstoß.
 var knockback_px: float = 0.0
+## Brand: wie lange ein getroffener Gegner brennt (ms); 0 = kein Brand.
+var burn_duration_ms: float = 0.0
+## Brand: Schaden je Sekunde in Prozent des entzündenden Treffers.
+var burn_damage_per_s_percent: float = 0.0
+## Brand: Abstand der Schadenstakte (ms).
+var burn_tick_ms: float = 0.0
+## Brand: wie stark der Brandschaden Lebensraub auslöst (1 = voll).
+var burn_lifesteal_coefficient: float = 0.0
+## Brand: Farbton des brennenden Gegners.
+var burn_tint: Color = Color.WHITE
+## Bumerang: Schaden auf dem Rückweg in Prozent; 0 = kein Bumerang.
+var boomerang_return_damage_percent: float = 0.0
+## Bumerang: wie nah der zurückkehrende Feuerball der Figur kommen muss, um zu erlöschen.
+var boomerang_catch_radius_px: float = 0.0
 
 
 func set_scorch(duration_ms: float, damage_taken_percent: float, tint: Color) -> void:
@@ -40,6 +57,38 @@ func set_long_shot(step_px: float, percent_per_step: float, max_percent: float) 
 
 func set_knockback(distance_px: float) -> void:
 	knockback_px = distance_px
+
+
+func set_burn(
+	duration_ms: float,
+	damage_per_s_percent: float,
+	tick_ms: float,
+	lifesteal_coefficient: float,
+	tint: Color
+) -> void:
+	burn_duration_ms = duration_ms
+	burn_damage_per_s_percent = damage_per_s_percent
+	burn_tick_ms = tick_ms
+	burn_lifesteal_coefficient = lifesteal_coefficient
+	burn_tint = tint
+
+
+func set_boomerang(return_damage_percent: float, catch_radius_px: float) -> void:
+	boomerang_return_damage_percent = return_damage_percent
+	boomerang_catch_radius_px = catch_radius_px
+
+
+func has_burn() -> bool:
+	return burn_duration_ms > 0.0
+
+
+func has_boomerang() -> bool:
+	return boomerang_return_damage_percent > 0.0
+
+
+## Der Faktor auf den Schaden auf dem Rückweg (Bumerang).
+func get_return_damage_factor() -> float:
+	return boomerang_return_damage_percent / 100.0
 
 
 func has_scorch() -> bool:

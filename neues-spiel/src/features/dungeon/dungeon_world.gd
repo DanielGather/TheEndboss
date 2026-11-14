@@ -481,6 +481,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_damage_player(step.damage_to_player)
 	for debuff in step.debuffs:
 		_afflict(debuff)
+	_apply_hits(step.burn_hits)
 	_run.record_deaths(step.deaths)
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step.deaths)
@@ -491,7 +492,7 @@ func _run_running_frame(delta_ms: float) -> void:
 		_fire_fireball(delta_ms, targets)
 		_apply_hits(
 			AbilityHit.tag_all(
-				_fireball.advance(delta_ms, targets, _config.world_size),
+				_fireball.advance(delta_ms, targets, _config.world_size, _player.position),
 				_content.abilities.fireball.traits.lifesteal_coefficient
 			)
 		)
@@ -539,7 +540,10 @@ func _run_dying_frame(delta_ms: float) -> void:
 	if not _player.config.death_freezes_world:
 		var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 		_run.record_deaths(step.deaths)
-		_apply_hits(_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size))
+		_apply_hits(step.burn_hits)
+		_apply_hits(
+			_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size, _player.position)
+		)
 	_run.advance_death(delta_ms)
 	_update_views()
 

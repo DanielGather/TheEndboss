@@ -11,6 +11,10 @@ extends Node2D
 ## anrichten (Schaden, Lebensraub, Schadenszahl), entscheidet die Welt (Call down, signal up per
 ## Rückgabe). Der Einschlag wird nur am letzten Treffer gezeigt (`impact.playOnPierce` aus) und am
 ## Rand der Welt bei einem Fehlschuss.
+##
+## Mit dem Talent Bumerang erlischt ein Feuerball nicht am Ende seiner Bahn (letzter Treffer,
+## größte Reichweite oder Rand der Welt), sondern kehrt um und fliegt der Figur nach; bei ihr
+## erlischt er ohne Einschlag, ebenso nach dem ersten Treffer auf dem Rückweg (ohne Durchschlag).
 
 ## Trefferradius und Rand der Welt.
 @export var fireball_config: FireballConfig
@@ -84,33 +88,23 @@ func launch_volley(flights: Array[FireballFlight]) -> void:
 		_projectiles.append(projectile)
 
 
-## Ein Frame (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt. Gibt
-## alle Treffer dieses Frames zurück, in der Reihenfolge der Feuerbälle, dem Feuerball zugeordnet
-## (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für seinen Talentbaum).
+## Ein Frame (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt; einer
+## auf dem Rückweg folgt der Figur (`player_position`). Gibt alle Treffer dieses Frames zurück, in
+## der Reihenfolge der Feuerbälle, dem Feuerball zugeordnet (`AbilityHit.SOURCE_FIREBALL`: seine
+## Kills zählen für seinen Talentbaum).
 func advance(
-	delta_ms: float, enemies: Array[TargetCandidate], world_size: Vector2
+	delta_ms: float,
+	enemies: Array[TargetCandidate],
+	world_size: Vector2,
+	player_position: Vector2 = Vector2.ZERO
 ) -> Array[AbilityHit]:
 	_release_due_twins(delta_ms)
 	var hits: Array[AbilityHit] = []
 	var still_flying: Array[FireballProjectile] = []
 	for projectile in _projectiles:
-		var flight := projectile.flight
-		flight.advance(delta_ms / 1000.0)
-		var strike := flight.strike_crowd(enemies, fireball_config.hit_radius)
-		if strike != null:
-			hits.append_array(strike.hits)
-			if strike.ends_flight:
-				_end_flight(projectile, flight.position)
-				continue
-		var status := flight.get_status(
-			null, fireball_config.hit_radius, world_size, fireball_config.arena_exit_margin
-		)
-		if status == FireballFlight.Status.LEFT_ARENA:
-			# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
-			_end_flight(projectile, flight.get_impact_position(world_size))
-			continue
-		projectile.sync_to_flight()
-		still_flying.append(projectile)
+		if _advance_projectile(projectile, delta_ms, enemies, world_size, player_position, hits):
+			projectile.sync_to_flight()
+			still_flying.append(projectile)
 	_projectiles = still_flying
 	return AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
 
@@ -134,6 +128,52 @@ func set_debug_visible(should_show: bool) -> void:
 
 func is_debug_visible() -> bool:
 	return _is_debug_visible
+
+
+## Ein Feuerball in diesem Frame; seine Treffer kommen in `hits`. Gibt zurück, ob er weiterfliegt.
+func _advance_projectile(
+	projectile: FireballProjectile,
+	delta_ms: float,
+	enemies: Array[TargetCandidate],
+	world_size: Vector2,
+	player_position: Vector2,
+	hits: Array[AbilityHit]
+) -> bool:
+	var flight := projectile.flight
+	if flight.is_returning:
+		flight.steer_toward(player_position)
+	flight.advance(delta_ms / 1000.0)
+	if (
+		flight.is_returning
+		and flight.position.distance_to(player_position) <= flight.talents.boomerang_catch_radius_px
+	):
+		projectile.queue_free()
+		return false
+	var strike := flight.strike_crowd(enemies, fireball_config.hit_radius)
+	if strike != null:
+		hits.append_array(strike.hits)
+		if strike.ends_flight:
+			return _turn_back_or_end(projectile, flight.position)
+	if flight.can_turn_back() and flight.has_reached_range():
+		flight.turn_back()
+	var status := flight.get_status(
+		null, fireball_config.hit_radius, world_size, fireball_config.arena_exit_margin
+	)
+	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
+		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
+		return _turn_back_or_end(projectile, flight.get_impact_position(world_size))
+	return true
+
+
+## Das Ende der Bahn: Einschlag an `impact_position`; mit Bumerang kehrt er danach um und fliegt
+## weiter, sonst erlischt er. Gibt zurück, ob er weiterfliegt.
+func _turn_back_or_end(projectile: FireballProjectile, impact_position: Vector2) -> bool:
+	if not projectile.flight.can_turn_back():
+		_end_flight(projectile, impact_position)
+		return false
+	_spawn_impact(impact_position)
+	projectile.flight.turn_back()
+	return true
 
 
 ## Lässt die wartenden Zwillinge laufen; wer an der Reihe ist, startet jetzt.
