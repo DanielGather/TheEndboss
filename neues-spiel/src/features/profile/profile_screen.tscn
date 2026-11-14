@@ -3,23 +3,51 @@
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="1_panel"]
 [ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="2_reset"]
 [ext_resource type="PackedScene" path="res://src/features/profile/account_stats_panel.tscn" id="3_stats"]
-
 [ext_resource type="PackedScene" path="res://src/features/profile/restart_progress_button.tscn" id="4_restart"]
+[ext_resource type="Script" path="res://src/features/profile/profile_screen.gd" id="5_script"]
+[ext_resource type="Resource" path="res://src/config/meta/milestones_ui_config.tres" id="6_ui"]
+[ext_resource type="PackedScene" path="res://src/features/profile/milestones_panel.tscn" id="7_milestones"]
 
 [node name="ProfileScreen" type="VBoxContainer"]
+script = ExtResource("5_script")
+ui_config = ExtResource("6_ui")
 
-[node name="ProfilePanel" parent="." instance=ExtResource("1_panel")]
+[node name="TabRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="OverviewTabButton" type="Button" parent="TabRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="MilestonesTabButton" type="Button" parent="TabRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="OverviewPage" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ProfilePanel" parent="OverviewPage" instance=ExtResource("1_panel")]
 unique_name_in_owner = true
 layout_mode = 2
 title = "Profil"
 
-[node name="ResetProgressButton" parent="ProfilePanel" instance=ExtResource("2_reset")]
+[node name="ResetProgressButton" parent="OverviewPage/ProfilePanel" instance=ExtResource("2_reset")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RestartProgressButton" parent="ProfilePanel" instance=ExtResource("4_restart")]
+[node name="RestartProgressButton" parent="OverviewPage/ProfilePanel" instance=ExtResource("4_restart")]
 layout_mode = 2
 
-[node name="AccountStatsPanel" parent="." instance=ExtResource("3_stats")]
+[node name="AccountStatsPanel" parent="OverviewPage" instance=ExtResource("3_stats")]
 unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MilestonesPanel" parent="." instance=ExtResource("7_milestones")]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2

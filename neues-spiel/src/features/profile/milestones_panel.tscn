@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/profile/milestones_panel.gd" id="1_panel"]
+[ext_resource type="Resource" path="res://src/config/meta/milestones_ui_config.tres" id="2_ui"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_titled"]
+
+[node name="MilestonesPanel" type="VBoxContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1_panel")
+ui_config = ExtResource("2_ui")
+
+[node name="MilestonesTitledPanel" parent="." instance=ExtResource("3_titled")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MilestonesNotLoadedLabel" type="Label" parent="MilestonesTitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Der Spielstand ist noch nicht geladen."
+
+[node name="MilestonesContent" type="VBoxContainer" parent="MilestonesTitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MilestoneKillsLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="NextMilestoneBar" type="ProgressBar" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+show_percentage = false
+
+[node name="NextMilestoneLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="AvailablePointsLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="MilestonesHintLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="BonusList" type="VBoxContainer" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MilestonesMessageLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="UpcomingHeadingLabel" type="Label" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="UpcomingList" type="VBoxContainer" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2
