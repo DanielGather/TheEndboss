@@ -8,7 +8,8 @@ extends RefCounted
 
 ## Die Referenzfigur der Zeile.
 var figure: ReferenceCharacterDef
-## Ihre Stärke im Boss-Kampf (volle Endwerte, mit Talenten).
+## Ihre Stärke im Boss-Kampf: volle Endwerte, ohne Talente (sie wirken dort noch nicht; die Zellen
+## der Dungeons rechnen mit Talenten).
 var power: float
 ## Woher ihre Stärke kommt.
 var breakdown: PowerBreakdown
@@ -29,10 +30,20 @@ static func build_all(content: GameContent) -> Array[LadderRow]:
 static func _build_row(figure: ReferenceCharacterDef, content: GameContent) -> LadderRow:
 	var row := LadderRow.new()
 	row.figure = figure
-	row.power = ReferenceCharacterCalc.compute_power(figure, content).power
 	row.breakdown = ReferenceCharacterCalc.compute_breakdown(figure, content)
 	var stats := ReferenceCharacterCalc.compute_stats(figure, content)
 	var reference_stats := CharacterStats.compute_final_stats([], {}, content)
+	row.power = (
+		PlayerPower
+		. compute(
+			stats,
+			reference_stats,
+			content.dungeon.abilities.fireball,
+			content.character_config,
+			content.dungeon.power
+		)
+		. power
+	)
 	var nodes := ReferenceCharacterCalc.get_talent_nodes(figure, content)
 	for dungeon in content.dungeon.get_dungeons_sorted():
 		var last_tier := dungeon.max_tier

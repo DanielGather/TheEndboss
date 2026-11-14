@@ -133,12 +133,7 @@ func _build_tier_info(encounter: BossEncounterConfig, tier: int) -> DungeonInfoD
 func _show_tier(row: BossSelectRow, encounter: BossEncounterConfig, tier: int) -> void:
 	row.show_tier_view(
 		BossTierView.build(
-			encounter,
-			tier,
-			GameState.game_content,
-			GameState.get_final_stats(),
-			GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
-			ui_config
+			encounter, tier, GameState.game_content, GameState.get_final_stats(), ui_config
 		)
 	)
 

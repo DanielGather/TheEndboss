@@ -58,3 +58,19 @@ func test_without_balancing_data_there_are_no_rows() -> void:
 	_content.balancing = null
 
 	assert_eq(LadderRow.build_all(_content).size(), 0)
+
+
+func test_the_boss_power_leaves_out_the_talents_that_do_not_work_there_yet() -> void:
+	# Entscheidung mit Daniel (14.11.2026): Talente wirken im Boss-Kampf noch nicht.
+	var endgame := LadderRow.build_all(_content)[3]
+	var figure := endgame.figure
+	var without_talents := PlayerPower.compute(
+		ReferenceCharacterCalc.compute_stats(figure, _content),
+		CharacterStats.compute_final_stats([], {}, _content),
+		_content.dungeon.abilities.fireball,
+		_content.character_config,
+		_content.dungeon.power
+	)
+
+	assert_eq(endgame.power, without_talents.power)
+	assert_lt(endgame.power, ReferenceCharacterCalc.compute_power(figure, _content).power)

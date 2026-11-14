@@ -94,3 +94,15 @@ func test_a_click_on_the_info_button_pins_the_explanation() -> void:
 
 	assert_not_null(_panel.get_info_popup())
 	assert_true(_panel.get_info_popup().visible)
+
+
+func test_the_shown_power_leaves_out_the_talents() -> void:
+	# Entscheidung mit Daniel (14.11.2026): Talente wirken im Boss-Kampf noch nicht, die Bewertung
+	# rechnet ohne sie. Glutkraft (+10 % Schaden) ändert die Stärke hier also nicht.
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"fireball": AbilityMasteryProgress.create(&"fireball", 200, [0] as Array[int])
+	}
+	start_game_with(SaveData.create_new(game_content).with_ability_mastery(mastery))
+	_panel = add_child_autofree(BossSelectPanelScene.instantiate()) as BossSelectPanel
+
+	assert_string_starts_with(_text(_panel.get_rows()[0], "PowerLabel"), "Deine Stärke: 100 ")

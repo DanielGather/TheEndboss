@@ -21,14 +21,15 @@ var rating_text: String = ""
 var rating_color: Color = Color.WHITE
 
 
-## Die Anzeige dieser Stufe des Bosses für die Figur mit diesen Endwerten (Kampf ohne Gewichtung)
-## und Talenten: Affixe, Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon.
+## Die Anzeige dieser Stufe des Bosses für die Figur mit diesen Endwerten (Kampf ohne Gewichtung):
+## Affixe, Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon. Die Stärke rechnet ohne
+## Talente: Sie wirken im Boss-Kampf noch nicht (PRD Feuerball-Talentbaum, Entscheidung
+## „Boss-Kampf“; Entscheidung mit Daniel vom 14.11.2026, die Anbindung kommt später).
 static func build(
 	encounter: BossEncounterConfig,
 	tier: int,
 	content: GameContent,
 	final_stats: FinalStats,
-	talent_nodes: Array[MasteryNodeDef],
 	ui: BossSelectUiConfig
 ) -> BossTierView:
 	var view := BossTierView.new()
@@ -52,8 +53,7 @@ static func build(
 		CharacterStats.compute_final_stats([], {}, content),
 		content.dungeon.abilities.fireball,
 		content.character_config,
-		content.dungeon.power,
-		talent_nodes
+		content.dungeon.power
 	)
 	var target := BossTierCalc.compute_recommended_power(
 		encounter.tiers, tier, content.boss_affixes
