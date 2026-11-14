@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="BalancingLadderConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/balancing/balancing_ladder_config.gd" id="1_ladder"]
+[ext_resource type="Script" path="res://src/config/balancing/reference_character_def.gd" id="2_figure"]
+[ext_resource type="Script" path="res://src/config/balancing/reference_gear_def.gd" id="3_gear"]
+
+[sub_resource type="Resource" id="fresh"]
+script = ExtResource("2_figure")
+display_name = "Frisch"
+gear = Array[ExtResource("3_gear")]([])
+
+[sub_resource type="Resource" id="copper_copper_gloves"]
+script = ExtResource("3_gear")
+item_id = "copper_gloves"
+quality = 1
+upgrade_level = 1
+
+[sub_resource type="Resource" id="copper_copper_legs"]
+script = ExtResource("3_gear")
+item_id = "copper_legs"
+quality = 1
+upgrade_level = 1
+
+[sub_resource type="Resource" id="copper_copper_boots"]
+script = ExtResource("3_gear")
+item_id = "copper_boots"
+quality = 1
+upgrade_level = 1
+
+[sub_resource type="Resource" id="copper_copper_necklace"]
+script = ExtResource("3_gear")
+item_id = "copper_necklace"
+quality = 1
+upgrade_level = 1
+
+[sub_resource type="Resource" id="copper_copper_ring"]
+script = ExtResource("3_gear")
+item_id = "copper_ring"
+quality = 1
+upgrade_level = 1
+
+[sub_resource type="Resource" id="copper"]
+script = ExtResource("2_figure")
+display_name = "Kupfer-Set"
+gear = Array[ExtResource("3_gear")]([SubResource("copper_copper_gloves"), SubResource("copper_copper_legs"), SubResource("copper_copper_boots"), SubResource("copper_copper_necklace"), SubResource("copper_copper_ring")])
+milestone_points = Dictionary[int, int]({2: 2, 0: 1})
+talent_node_ids = Array[StringName]([&"fireball_glutkraft"])
+
+[sub_resource type="Resource" id="warlock_warlock_helm"]
+script = ExtResource("3_gear")
+item_id = "warlock_helm"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_chestplate"]
+script = ExtResource("3_gear")
+item_id = "warlock_chestplate"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_trousers"]
+script = ExtResource("3_gear")
+item_id = "warlock_trousers"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_claws"]
+script = ExtResource("3_gear")
+item_id = "warlock_claws"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_treads"]
+script = ExtResource("3_gear")
+item_id = "warlock_treads"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_pauldrons"]
+script = ExtResource("3_gear")
+item_id = "warlock_pauldrons"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_necklace"]
+script = ExtResource("3_gear")
+item_id = "warlock_necklace"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock_warlock_ring"]
+script = ExtResource("3_gear")
+item_id = "warlock_ring"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="warlock"]
+script = ExtResource("2_figure")
+display_name = "Warlock-Set"
+gear = Array[ExtResource("3_gear")]([SubResource("warlock_warlock_helm"), SubResource("warlock_warlock_chestplate"), SubResource("warlock_warlock_trousers"), SubResource("warlock_warlock_claws"), SubResource("warlock_warlock_treads"), SubResource("warlock_warlock_pauldrons"), SubResource("warlock_warlock_necklace"), SubResource("warlock_warlock_ring")])
+milestone_points = Dictionary[int, int]({2: 4, 0: 3})
+talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand"])
+
+[sub_resource type="Resource" id="endgame_warlock_helm"]
+script = ExtResource("3_gear")
+item_id = "warlock_helm"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_chestplate"]
+script = ExtResource("3_gear")
+item_id = "warlock_chestplate"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_trousers"]
+script = ExtResource("3_gear")
+item_id = "warlock_trousers"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_claws"]
+script = ExtResource("3_gear")
+item_id = "warlock_claws"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_treads"]
+script = ExtResource("3_gear")
+item_id = "warlock_treads"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_pauldrons"]
+script = ExtResource("3_gear")
+item_id = "warlock_pauldrons"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_necklace"]
+script = ExtResource("3_gear")
+item_id = "warlock_necklace"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame_warlock_ring"]
+script = ExtResource("3_gear")
+item_id = "warlock_ring"
+quality = 3
+upgrade_level = 3
+
+[sub_resource type="Resource" id="endgame"]
+script = ExtResource("2_figure")
+display_name = "Endgame"
+gear = Array[ExtResource("3_gear")]([SubResource("endgame_warlock_helm"), SubResource("endgame_warlock_chestplate"), SubResource("endgame_warlock_trousers"), SubResource("endgame_warlock_claws"), SubResource("endgame_warlock_treads"), SubResource("endgame_warlock_pauldrons"), SubResource("endgame_warlock_necklace"), SubResource("endgame_warlock_ring")])
+milestone_points = Dictionary[int, int]({2: 20, 0: 19})
+talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand", &"fireball_sonnenfeuer", &"fireball_meisterkarte"])
+
+[resource]
+script = ExtResource("1_ladder")
+reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("warlock"), SubResource("endgame")])

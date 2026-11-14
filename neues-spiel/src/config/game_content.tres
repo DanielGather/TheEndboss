@@ -108,6 +108,7 @@
 [ext_resource type="Resource" path="res://src/config/crafting/artwork_effect_pool.tres" id="821_q"]
 [ext_resource type="Resource" path="res://src/config/mastery/mastery_pool_config.tres" id="830_mastery"]
 [ext_resource type="Resource" path="res://src/config/meta/meta_progression_config.tres" id="831_meta"]
+[ext_resource type="Resource" path="res://src/config/balancing/balancing_ladder.tres" id="832_balancing"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -130,5 +131,6 @@ quality_config = ExtResource("820_q")
 artwork_effect_pool = ExtResource("821_q")
 mastery = ExtResource("830_mastery")
 meta_progression = ExtResource("831_meta")
+balancing = ExtResource("832_balancing")
 feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")
