@@ -19,6 +19,10 @@ extends Resource
 ## Größter Anteil der Meilensteine (0 bis 1). Beispiel: 0,15.
 @export var milestones_max_share: float = 0.15
 
+@export_group("Tabelle")
+## Wie viele Stufen die Tabelle von einem Dungeon ohne Obergrenze zeigt (mindestens 1). Beispiel: 4.
+@export var unlimited_dungeon_tiers_shown: int = 4
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -41,6 +45,13 @@ func validate() -> Array[String]:
 	for share_name: String in ["gear_max_share", "talents_max_share", "milestones_max_share"]:
 		var share: float = get(share_name)
 		problems.append_array(ConfigChecks.find_range_problems(share_name, share, 0.0, 1.0))
+	if unlimited_dungeon_tiers_shown < 1:
+		problems.append(
+			(
+				"unlimited_dungeon_tiers_shown muss mindestens 1 sein (ist %d)."
+				% unlimited_dungeon_tiers_shown
+			)
+		)
 	return problems
 
 

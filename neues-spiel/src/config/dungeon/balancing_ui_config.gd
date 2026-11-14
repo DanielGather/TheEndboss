@@ -73,6 +73,28 @@ extends Resource
 ## Dezimaltrennzeichen in Tabelle und CSV (ein Zeichen). Beispiel: ",".
 @export var decimal_separator: String = ","
 
+@export_group("Balancing-Leiter")
+## Titel des Fensters und Knopfs der Balancing-Leiter (PRD Balancing-Leiter 10).
+@export var ladder_window_title: String = "Balancing-Leiter"
+## Spalte mit dem Namen der Referenzfigur.
+@export var ladder_column_figure: String = "Figur"
+## Spalte mit der Stärke im Boss-Kampf.
+@export var ladder_column_power: String = "Stärke"
+## Spalte mit dem Zuwachs über die Grundwerte; Platzhalter `{factor}` (z. B. "x3,2").
+@export var ladder_column_growth: String = "Zuwachs"
+## Spalten der Aufteilung; Platzhalter `{source}` (Name der Quelle).
+@export var ladder_column_share_format: String = "{source} %"
+## Namen der Quellen in der Reihenfolge Ausrüstung, Meilensteine, Talente.
+@export var ladder_source_names: Array[String] = ["Ausrüstung", "Meilensteine", "Talente"]
+## Eine Zelle; Platzhalter `{rating}` (Wort) und `{ratio}` (Stärke durch Ziel).
+@export var ladder_cell_format: String = "{rating} ({ratio})"
+## Tooltip einer Zelle; Platzhalter `{target}` (Zielstärke).
+@export var ladder_cell_tooltip_format: String = "Zielstärke: {target}"
+## Zeile unter der Tabelle, wenn jede Quelle im Budget liegt.
+@export var ladder_budget_ok_text: String = "Budget: alle Quellen im Rahmen."
+## Zeile unter der Tabelle mit den Verstößen; Platzhalter `{problems}`.
+@export var ladder_budget_problem_format: String = "Budget überschritten: {problems}"
+
 @export_group("Herkunft")
 ## Namen der fünf Ebenen für den Tooltip, in der Reihenfolge der Hierarchie: global, Gegnertyp,
 ## Dungeon, Dungeon-Gegner, Stufe.
@@ -121,6 +143,15 @@ func validate() -> Array[String]:
 		"column_rating": PackedStringArray(),
 		"tooltip_format":
 		PackedStringArray(["tier_factor", "tier_origin", "time_factor", "time_origin"]),
+		"ladder_window_title": PackedStringArray(),
+		"ladder_column_figure": PackedStringArray(),
+		"ladder_column_power": PackedStringArray(),
+		"ladder_column_growth": PackedStringArray(),
+		"ladder_column_share_format": PackedStringArray(["source"]),
+		"ladder_cell_format": PackedStringArray(["rating", "ratio"]),
+		"ladder_cell_tooltip_format": PackedStringArray(["target"]),
+		"ladder_budget_ok_text": PackedStringArray(),
+		"ladder_budget_problem_format": PackedStringArray(["problems"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -146,6 +177,13 @@ func validate() -> Array[String]:
 		problems.append("csv_separator und decimal_separator sind je ein Zeichen.")
 	if csv_separator == decimal_separator:
 		problems.append("csv_separator und decimal_separator müssen verschieden sein.")
+	if ladder_source_names.size() != PowerBreakdown.Source.size():
+		problems.append(
+			(
+				"ladder_source_names braucht %d Namen (ist %d)."
+				% [PowerBreakdown.Source.size(), ladder_source_names.size()]
+			)
+		)
 	if origin_names.size() != ResolvedValues.Origin.size():
 		problems.append(
 			(
