@@ -129,7 +129,7 @@ func test_a_crit_shows_a_crit_number() -> void:
 
 	var number := numbers_of(arena).get_child(0) as DamageNumber
 	var label := number.get_node("%Label") as Label
-	assert_eq(label.text, "2,0")
+	assert_eq(label.text, "2,00")
 	assert_eq(label.get_theme_font_size(&"font_size"), 56)
 
 

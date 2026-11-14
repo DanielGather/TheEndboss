@@ -25,9 +25,9 @@ func _label_of(number: DamageNumber) -> Label:
 
 
 func test_it_shows_the_damage_as_text() -> void:
-	assert_eq(_label_of(_number_for(22.0, false)).text, "22,0")
-	assert_eq(_label_of(_number_for(1.1, false)).text, "1,1")
-	assert_eq(_label_of(_number_for(12.345, false)).text, "12,3")
+	assert_eq(_label_of(_number_for(22.0, false)).text, "22,00")
+	assert_eq(_label_of(_number_for(1.1, false)).text, "1,10")
+	assert_eq(_label_of(_number_for(12.346, false)).text, "12,35")
 
 
 func test_a_normal_hit_is_white_and_28_pixels_high() -> void:

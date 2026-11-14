@@ -75,9 +75,9 @@ extends Resource
 @export var spawn_offset_y_px: float = 30.0
 
 @export_group("Zahl")
-## Nachkommastellen jeder Zahl (Schaden, Heilung), immer gezeigt (mindestens 0). Beispiel: 1 =
-## "2,5" und "2,0".
-@export var decimals: int = 1
+## Nachkommastellen jeder Zahl (Schaden, Heilung), immer gezeigt (mindestens 0). Beispiel: 2 =
+## "2,53" und "2,00".
+@export var decimals: int = 2
 ## Das Dezimaltrennzeichen. Beispiel: ",".
 @export var decimal_separator: String = ","
 

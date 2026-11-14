@@ -54,7 +54,7 @@ func test_an_exhausted_boss_shows_and_counts_one_and_a_half_times_the_damage() -
 	assert_eq(boss.damage_by_target[BossCharacter.BOSS_TARGET_ID], 1.0, "der Boss rechnet selbst")
 	assert_eq(arena.get_damage_dealt(), 1.5)
 	var label := numbers_of(arena).get_child(0).get_node("%Label") as Label
-	assert_eq(label.text, "1,5")
+	assert_eq(label.text, "1,50")
 
 
 func test_the_soul_shepherd_reports_its_exhaustion_for_the_boss_only() -> void:
