@@ -23,6 +23,7 @@ func _content_with(figure: ReferenceCharacterDef) -> GameContent:
 	var content := SaveFixture.load_content()
 	content.balancing = BalancingLadderConfig.new()
 	content.balancing.reference_characters = [figure] as Array[ReferenceCharacterDef]
+	content.balancing.budget_reference_name = figure.display_name
 	return content
 
 
@@ -65,6 +66,7 @@ func test_two_figures_with_the_same_name_are_rejected() -> void:
 	ladder.reference_characters = (
 		[_figure("Frisch"), _figure("Frisch")] as Array[ReferenceCharacterDef]
 	)
+	ladder.budget_reference_name = "Frisch"
 
 	assert_eq(ladder.validate(), ['Referenzfigur "Frisch" kommt mehrfach vor.'] as Array[String])
 
@@ -97,3 +99,19 @@ func test_without_balancing_data_the_game_content_is_still_valid() -> void:
 	content.balancing = null
 
 	assert_eq(content.validate(), [] as Array[String])
+
+
+func test_the_budget_needs_its_figure_and_shares_between_zero_and_one() -> void:
+	var ladder := BalancingLadderConfig.new()
+	ladder.reference_characters = [_figure("Frisch")] as Array[ReferenceCharacterDef]
+	ladder.budget_reference_name = "Endgame"
+	ladder.gear_max_share = 1.5
+	ladder.milestones_max_share = -0.1
+
+	var problems := ladder.validate()
+
+	assert_true(problems.has('budget_reference_name "Endgame" ist keine Referenzfigur.'))
+	assert_true(problems.has("gear_max_share muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
+	assert_true(problems.has("milestones_max_share muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
+	assert_eq(problems.size(), 3)
+	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.2)

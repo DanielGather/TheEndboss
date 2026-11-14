@@ -721,7 +721,7 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 
 - [x] **Etappe 1: Power über alle Quellen** — Talente als DPS-Faktoren in `PlayerPower`, Aufteilung nach Quelle, Meilensteine abgesichert — *neu*
 - [x] **Etappe 2: Referenzfiguren** — `ReferenceCharacterDef` + Start-Figuren, Rechnung Figur → Endwerte → Power — *neu*
-- [ ] **Etappe 3: Budget** — `PowerBudgetConfig`, Budget-Prüfung, Test — *neu*
+- [x] **Etappe 3: Budget** — `PowerBudgetConfig`, Budget-Prüfung, Test — *neu*
 - [ ] **Etappe 4: Dungeon-Stufen** — Krypta 4 Stufen, Drop-Bonus je Stufe — *neu*
 - [ ] **Etappe 5: Boss-Stufen (Domain, Spielstand)** — Stufen je Boss, Kurven, Affixe, Zielstärke, Schema + Migration — *neu*
 - [ ] **Etappe 6: Affixe wirken** — in Warlock, Deathknight und Seelenhirte — *neu*
