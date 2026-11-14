@@ -1,5 +1,3 @@
-# gdlint: disable=max-file-lines
-# Die Welt verbindet alle Teile eines Laufs; aufteilen, wenn Rang 2–4 des Talentbaums sie erweitern.
 class_name DungeonWorld
 extends FullscreenFeature
 ## Ein Dungeon-Lauf (`DungeonWorld.ts` und `DungeonScreen.tsx` in TheIdle,
@@ -110,6 +108,8 @@ var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
 var _dev_only_legendary: bool = false
 var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
+var _numbers: DungeonDamageNumbers = null
+var _hit_applier: DungeonHitApplier = null
 var _orbs: ExpOrbField = null
 var _drops: ItemDropField = null
 var _move_speed: float = 0.0
@@ -159,6 +159,8 @@ func _ready() -> void:
 	_camera.position = _config.world_size / 2.0
 	_player.place_at(_config.player_start)
 	_horde = EnemyHorde.new()
+	_numbers = DungeonDamageNumbers.create(_damage_numbers, damage_number_scene)
+	_hit_applier = DungeonHitApplier.create(_horde, _numbers, _lifesteal_budget, _content)
 	_behaviors = UpgradeBehaviors.create(%Sparks as SparkView, %Phoenix as PhoenixView)
 	_unlocked = UnlockedAbilities.create(
 		_content.abilities,
@@ -284,7 +286,7 @@ func _apply_chosen_option(chosen_option: AbilityUpgradeOption) -> void:
 		chosen_option.get_effect_for_stack(stack), _vitals, leveling
 	)
 	if instant.healed > 0.0:
-		_show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
+		_numbers.show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
 	_unlocked.sync(_run_bonuses.unlocked_abilities)
 
@@ -629,7 +631,7 @@ func _damage_player(amount: float) -> void:
 		return
 	_vitals.take_damage(amount)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
+	_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
 	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():
 		_player.play_death()
 
@@ -640,11 +642,7 @@ func _afflict(debuff: HealingReductionDef) -> void:
 	if _vitals.is_invulnerable():
 		return
 	if _vitals.debuffs.apply(debuff):
-		var hint := damage_number_scene.instantiate() as DamageNumber
-		hint.show_text(
-			_player_number_position(), debuff.describe_hint(), DamageNumberKind.Kind.HINT
-		)
-		_damage_numbers.add_child(hint)
+		_numbers.show_hint(_player_number_position(), debuff.describe_hint())
 	_show_debuff()
 
 
@@ -741,36 +739,17 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 	)
 
 
-## Treffer anwenden (`applyAbilityDamage`): Schaden am Gegner mit Schadenszahl an seinem Kopf;
-## gezählt wird die volle Zahl jedes Treffers (wie in der Referenz), daraus heilt der Lebensraub.
+## Treffer anwenden: erst die Kunstwerk-Effekte, dann Schaden und Schadenszahlen
+## (`DungeonHitApplier`), zuletzt heilt der Lebensraub.
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
 	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked)
-	var total_damage := 0.0
-	var lifesteal_heal := 0.0
-	for hit in hits:
-		var enemy := _horde.get_enemy(int(hit.target_id))
-		var amount := hit.amount
-		if enemy != null:
-			amount *= CloakVulnerability.get_damage_factor(
-				_unlocked.vulnerability_percent,
-				enemy.position,
-				_player.position,
-				_unlocked.vulnerability_radius_px
-			)
-		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
-			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
-			_show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
-		total_damage += amount
-		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
-			amount,
-			_ability_character_stats.lifesteal,
-			hit.lifesteal_coefficient,
-			_content.lifesteal_rules
+	_heal_by_lifesteal(
+		_hit_applier.apply(
+			hits, _player.position, _ability_character_stats.lifesteal, _unlocked, _run
 		)
-	_run.add_damage_dealt(total_damage)
-	_heal_by_lifesteal(lifesteal_heal)
+	)
 
 
 ## Die Heilung durch Lebensraub (schon nach Gewichtung, Koeffizient und Heilbudget) läuft wie jede
@@ -786,18 +765,11 @@ func _heal_by_lifesteal(amount: float) -> void:
 		if _vitals.debuffs.has_active()
 		else DamageNumberKind.Kind.HEAL
 	)
-	_show_number(_player_number_position(), healed, kind)
+	_numbers.show_number(_player_number_position(), healed, kind)
 
 
 func _player_number_position() -> Vector2:
 	return _player.position - Vector2(0.0, damage_number_config.player_number_offset_y_px)
-
-
-func _show_number(number_position: Vector2, amount: float, kind: DamageNumberKind.Kind) -> void:
-	DungeonAudioCues.play_number(kind)
-	var number := damage_number_scene.instantiate() as DamageNumber
-	number.show_number(number_position, amount, kind)
-	_damage_numbers.add_child(number)
 
 
 ## Bietet das nächste gestaute Level-up an (`resolvePendingLevelUps`): Eines ohne verfügbare

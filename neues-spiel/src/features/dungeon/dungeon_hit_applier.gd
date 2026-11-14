@@ -1,0 +1,59 @@
+class_name DungeonHitApplier
+extends RefCounted
+## Wendet die Treffer der Fähigkeiten im Lauf an (`applyAbilityDamage` in AbilityController.ts in
+## TheIdle): Schaden am Gegner mit Schadenszahl an seinem Kopf. Gezählt wird die volle Zahl jedes
+## Treffers (wie in der Referenz), daraus heilt der Lebensraub. Aus der Welt herausgelöst, damit die
+## Welt Platz behält. Die Regeln des Lebensraubs liest es bei jedem Treffer aus den Inhalten; die
+## Heilung selbst führt die Welt aus (`PlayerVitals.heal`). Zustand eines Laufs.
+
+var _horde: EnemyHorde
+var _numbers: DungeonDamageNumbers
+var _lifesteal_budget: LifestealBudget
+var _content: DungeonContent
+
+
+static func create(
+	horde: EnemyHorde,
+	numbers: DungeonDamageNumbers,
+	lifesteal_budget: LifestealBudget,
+	content: DungeonContent
+) -> DungeonHitApplier:
+	var applier := DungeonHitApplier.new()
+	applier._horde = horde
+	applier._numbers = numbers
+	applier._lifesteal_budget = lifesteal_budget
+	applier._content = content
+	return applier
+
+
+## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel nehmen mehr
+## Schaden (`CloakVulnerability`). Gibt die Heilung durch Lebensraub zurück (schon nach Gewichtung,
+## Koeffizient und Heilbudget).
+func apply(
+	hits: Array[AbilityHit],
+	player_position: Vector2,
+	lifesteal: float,
+	unlocked: UnlockedAbilities,
+	run: DungeonRun
+) -> float:
+	var total_damage := 0.0
+	var lifesteal_heal := 0.0
+	for hit in hits:
+		var enemy := _horde.get_enemy(int(hit.target_id))
+		var amount := hit.amount
+		if enemy != null:
+			amount *= CloakVulnerability.get_damage_factor(
+				unlocked.vulnerability_percent,
+				enemy.position,
+				player_position,
+				unlocked.vulnerability_radius_px
+			)
+		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
+			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
+			_numbers.show_number(head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit))
+		total_damage += amount
+		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
+			amount, lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
+		)
+	run.add_damage_dealt(total_damage)
+	return lifesteal_heal
