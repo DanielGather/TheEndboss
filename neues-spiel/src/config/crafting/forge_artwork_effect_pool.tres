@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/heat_build_up.tres" id="3_heat_build_up"]
 [ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/ember_orbit.tres" id="4_ember_orbit"]
 [ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/retaliation_ring.tres" id="5_retaliation_ring"]
+[ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/ember_leap.tres" id="6_ember_leap"]
+[ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/ash_vortex.tres" id="7_ash_vortex"]
+[ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effects/ember_heart.tres" id="8_ember_heart"]
 
 [sub_resource type="Resource" id="Resource_heat_build_up"]
 script = ExtResource("2_entry")
@@ -21,6 +24,21 @@ script = ExtResource("2_entry")
 effect = ExtResource("5_retaliation_ring")
 weight = 8
 
+[sub_resource type="Resource" id="Resource_ember_leap"]
+script = ExtResource("2_entry")
+effect = ExtResource("6_ember_leap")
+weight = 8
+
+[sub_resource type="Resource" id="Resource_ash_vortex"]
+script = ExtResource("2_entry")
+effect = ExtResource("7_ash_vortex")
+weight = 6
+
+[sub_resource type="Resource" id="Resource_ember_heart"]
+script = ExtResource("2_entry")
+effect = ExtResource("8_ember_heart")
+weight = 8
+
 [resource]
 script = ExtResource("1_pool")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_heat_build_up"), SubResource("Resource_ember_orbit"), SubResource("Resource_retaliation_ring")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_heat_build_up"), SubResource("Resource_ember_orbit"), SubResource("Resource_retaliation_ring"), SubResource("Resource_ember_leap"), SubResource("Resource_ash_vortex"), SubResource("Resource_ember_heart")])

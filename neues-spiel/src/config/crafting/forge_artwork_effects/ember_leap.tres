@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EmberLeapEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/ember_leap_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "ember_leap"
+display_name = "Glutsprung"
+description = "Tötet dein Feuerball einen Gegner, springt die Glut bis zu {hop_count}-mal zum nächsten Gegner im Umkreis von {hop_range}. Jeder Sprung macht {damage_percent} % deines Feuerball-Schadens, derselbe Gegner wird je Kette nur einmal getroffen. (Wirkt bisher nur im Dungeon.)"
+icon_ref = "artwork-ember-leap"
