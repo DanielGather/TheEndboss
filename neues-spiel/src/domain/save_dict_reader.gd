@@ -31,6 +31,7 @@ const _DOCUMENT_KEYS: Array[String] = [
 	SaveData.KEY_ITEM_ARTWORK_EFFECTS,
 	SaveData.KEY_QUALITY_PITY,
 	SaveData.KEY_ABILITY_MASTERY,
+	SaveData.KEY_META_PROGRESSION,
 ]
 const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
@@ -46,6 +47,7 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
+const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "invested_points"]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts", "wins", "best_time_ms", "best_time_at_unix", "best_time_build"
 ]
@@ -99,7 +101,10 @@ func _read_document(raw_data: Variant) -> Outcome:
 			document[SaveData.KEY_ITEM_ARTWORK_EFFECTS], SaveData.KEY_ITEM_ARTWORK_EFFECTS
 		),
 		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY),
-		_read_ability_mastery(document[SaveData.KEY_ABILITY_MASTERY], SaveData.KEY_ABILITY_MASTERY)
+		_read_ability_mastery(document[SaveData.KEY_ABILITY_MASTERY], SaveData.KEY_ABILITY_MASTERY),
+		_read_meta_progression(
+			document[SaveData.KEY_META_PROGRESSION], SaveData.KEY_META_PROGRESSION
+		)
 	)
 	var legacy_inventory: Dictionary[String, int] = {}
 	if is_migrated:
@@ -293,6 +298,48 @@ func _read_ability_mastery(
 				StringName(ability_id), kills, chosen
 			)
 	return mastery
+
+
+## Gesamt-Kills und verteilte Punkte der Meilensteine (SAVE_INVALID_META_PROGRESSION bei
+## negativen Zahlen oder einem unbekannten Charakterwert). Ob die Punkte zu den Kills passen,
+## prüft niemand: Zu viele verteilte Punkte lassen nur keine freien übrig.
+func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState:
+	var document := _as_dictionary(raw, label)
+	if not _has_exactly_keys(document, label, _META_PROGRESSION_KEYS):
+		return MetaProgressionState.create_empty()
+	var kills := _read_int(document["total_kill_count"], "%s.total_kill_count" % label)
+	if not _require(
+		kills >= 0,
+		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+		"%s.total_kill_count: muss eine ganze Zahl ab 0 sein (ist %d)." % [label, kills]
+	):
+		return MetaProgressionState.create_empty()
+	var points: Dictionary[Stats.StatKey, int] = {}
+	var points_label := "%s.invested_points" % label
+	var points_document := _as_dictionary(document["invested_points"], points_label)
+	for stat_name: Variant in points_document:
+		var stat_index := (
+			Stats.StatKey.keys().find(String(stat_name).to_upper())
+			if typeof(stat_name) == TYPE_STRING
+			else -1
+		)
+		var entry_label := "%s.%s" % [points_label, stat_name]
+		var invested := _read_int(points_document[stat_name], entry_label)
+		var is_valid := (
+			_require(
+				stat_index >= 0,
+				ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+				"%s: unbekannter Charakterwert." % entry_label
+			)
+			and _require(
+				invested >= 0,
+				ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+				"%s: muss eine ganze Zahl ab 0 sein (ist %d)." % [entry_label, invested]
+			)
+		)
+		if is_valid:
+			points[stat_index as Stats.StatKey] = invested
+	return MetaProgressionState.create(kills, points)
 
 
 ## Eine Liste ganzer Zahlen oder, mit Fehler, eine leere.

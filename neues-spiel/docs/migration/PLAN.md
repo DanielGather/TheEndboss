@@ -707,8 +707,8 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 
 Grundlage: `docs/PRD_Account_Meilensteine.md` (Version 1.0, Entscheidung mit Daniel vom 14.11. oben im PRD: Reiter „Meilensteine“ im Profil). Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
-- [ ] **Etappe 1: Configs und Rechnung** — `MilestoneDef`, `MilestoneConfig`, `MetaBonusDef`, `MetaBonusPoolConfig`, `MetaProgressionResetConfig` mit Startwerten in `GameContent`; `AccountKillTracker`, `MilestoneCalc`, `MetaBonusCalc`, `MetaProgressionReset` — *neu*
-- [ ] **Etappe 2: Spielstand** — `MetaProgressionState` (Gesamt-Kills, verteilte Punkte), Schema 12 mit Migration — *neu*
+- [x] **Etappe 1: Configs und Rechnung** — `MilestoneDef`, `MilestoneConfig`, `MetaBonusDef`, `MetaBonusPoolConfig`, `MetaProgressionResetConfig` mit Startwerten in `GameContent`; `AccountKillTracker`, `MilestoneCalc`, `MetaBonusCalc`, `MetaProgressionReset` — *neu*
+- [x] **Etappe 2: Spielstand** — `MetaProgressionState` (Gesamt-Kills, verteilte Punkte), Schema 12 mit Migration — *neu*
 - [ ] **Etappe 3: Buchen und Verteilen** — Kills am Lauf-/Kampfende (Dungeon: alle Kills, Boss: jedes besiegte Ziel), Punkte verteilen und zurücknehmen, beide Reset-Arten über die Flags — *neu*
 - [ ] **Etappe 4: Endwerte** — Meilenstein-Bonus als flacher Bonus wie Ausrüstung, im Dungeon gewichtet; Anzeige im Charakterfenster — *neu*
 - [ ] **Etappe 5: Profil-Reiter „Meilensteine“** — Kopf mit Kills, Fortschritt und Punkten, Bonus-Liste mit +/−, nächste Meilensteine — *neu*

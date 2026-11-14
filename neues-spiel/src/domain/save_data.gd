@@ -31,11 +31,15 @@ extends RefCounted
 ## Kills und die gewählten Optionen ihres Talentbaums. Ein Dokument der Version 10 bekommt einen
 ## leeren Block: Jede Fähigkeit beginnt bei 0 Kills ohne Wahl.
 ##
+## Version 12 (PRD Account-Meilensteine 4.4): `meta_progression` hält die Gesamt-Kills über alle
+## Läufe und Kämpfe und die verteilten Meilenstein-Punkte je Charakterwert. Ein Dokument der Version
+## 11 bekommt einen leeren Block (0 Kills, keine Punkte).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 11
+const SCHEMA_VERSION: int = 12
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -58,6 +62,7 @@ const KEY_ITEM_QUALITIES: String = "item_qualities"
 const KEY_ITEM_ARTWORK_EFFECTS: String = "item_artwork_effects"
 const KEY_QUALITY_PITY: String = "quality_pity"
 const KEY_ABILITY_MASTERY: String = "ability_mastery"
+const KEY_META_PROGRESSION: String = "meta_progression"
 
 ## Level und XP von Schmelzen und Schmieden.
 var skills: SkillSet
@@ -95,6 +100,8 @@ var quality_pity: Dictionary[Skills.SkillType, int] = {}
 ## Fortschritt je Fähigkeit in ihrem Talentbaum (`AbilityHit.source_ability_id` ->
 ## `AbilityMasteryProgress`). Eine Fähigkeit ohne Eintrag hat 0 Kills und keine Wahl.
 var ability_mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
+## Gesamt-Kills und verteilte Punkte der Account-Meilensteine.
+var meta_progression: MetaProgressionState
 
 
 static func create(
@@ -108,7 +115,8 @@ static func create(
 	qualities: Dictionary[String, int] = {},
 	artwork_effects: Dictionary[String, String] = {},
 	pity_counters: Dictionary[Skills.SkillType, int] = {},
-	mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
+	mastery: Dictionary[StringName, AbilityMasteryProgress] = {},
+	meta: MetaProgressionState = null
 ) -> SaveData:
 	assert(skill_set != null, "Der Spielstand braucht einen Skill-Stand.")
 	assert(item_holdings != null, "Der Spielstand braucht seinen Besitz.")
@@ -126,6 +134,7 @@ static func create(
 	save_data.item_artwork_effects = artwork_effects
 	save_data.quality_pity = pity_counters
 	save_data.ability_mastery = mastery
+	save_data.meta_progression = meta if meta != null else MetaProgressionState.create_empty()
 	return save_data
 
 
@@ -208,7 +217,8 @@ func with_skills(new_skills: SkillSet) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -224,7 +234,8 @@ func with_holdings(new_holdings: ItemHoldings) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -240,7 +251,8 @@ func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -256,7 +268,8 @@ func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -272,7 +285,8 @@ func with_account_stats(new_account_stats: AccountStats) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -288,7 +302,8 @@ func with_item_upgrades(new_item_upgrades: Dictionary[String, int]) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -304,7 +319,8 @@ func with_boss_records(new_boss_records: Dictionary[String, BossRecord]) -> Save
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -320,7 +336,8 @@ func with_dungeon_progress(new_progress: Dictionary[String, DungeonProgressEntry
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -336,7 +353,8 @@ func with_boss_loot_claim_count(new_claim_count: int) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -357,7 +375,8 @@ func with_quality_data(
 		new_item_qualities,
 		new_item_artwork_effects,
 		new_quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -373,7 +392,25 @@ func with_ability_mastery(new_mastery: Dictionary[StringName, AbilityMasteryProg
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		new_mastery
+		new_mastery,
+		meta_progression
+	)
+
+
+func with_meta_progression(new_meta: MetaProgressionState) -> SaveData:
+	return SaveData.create(
+		skills,
+		holdings,
+		account_stats,
+		item_upgrades,
+		boss_records,
+		boss_loot_claim_count,
+		dungeon_progress,
+		item_qualities,
+		item_artwork_effects,
+		quality_pity,
+		ability_mastery,
+		new_meta
 	)
 
 
@@ -443,6 +480,7 @@ func to_dict() -> Dictionary:
 		KEY_ITEM_ARTWORK_EFFECTS: item_artwork_effects.duplicate(),
 		KEY_QUALITY_PITY: _pity_to_dictionary(),
 		KEY_ABILITY_MASTERY: _mastery_to_dictionary(),
+		KEY_META_PROGRESSION: _meta_to_dictionary(),
 	}
 
 
@@ -466,7 +504,8 @@ func _with_repaired_grids(game_content: GameContent) -> SaveData:
 		item_qualities,
 		item_artwork_effects,
 		quality_pity,
-		ability_mastery
+		ability_mastery,
+		meta_progression
 	)
 
 
@@ -486,6 +525,22 @@ func _mastery_to_dictionary() -> Dictionary:
 			"chosen_option_index": progress.chosen_option_indices.duplicate(),
 		}
 	return written_mastery
+
+
+## Die verteilten Punkte stehen unter dem Namen des Werts in Kleinbuchstaben ("attack_damage").
+func _meta_to_dictionary() -> Dictionary:
+	var written_points := {}
+	for stat in meta_progression.invested_points:
+		written_points[get_stat_key(stat)] = meta_progression.invested_points[stat]
+	return {
+		"total_kill_count": meta_progression.total_kill_count,
+		"invested_points": written_points,
+	}
+
+
+## Der Schlüssel eines Charakterwerts im Dokument ("attack_damage").
+static func get_stat_key(stat: Stats.StatKey) -> String:
+	return Stats.get_key_name(stat).to_lower()
 
 
 func _pity_to_dictionary() -> Dictionary:

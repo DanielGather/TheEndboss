@@ -29,6 +29,8 @@ const _VERSION_WITH_FORGE: int = 9
 const _VERSION_WITH_JEWELER: int = 10
 ## Die Version, auf die Dokumente der Version 10 gehoben werden (Talentbäume).
 const _VERSION_WITH_MASTERY: int = 11
+## Die Version, auf die Dokumente der Version 11 gehoben werden (Account-Meilensteine).
+const _VERSION_WITH_META_PROGRESSION: int = 12
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -56,7 +58,17 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_jeweler(document)
 	while _read_version(document) == _VERSION_WITH_MASTERY - 1:
 		_upgrade_to_mastery(document)
+	while _read_version(document) == _VERSION_WITH_META_PROGRESSION - 1:
+		_upgrade_to_meta_progression(document)
 	return document
+
+
+## Version 11 → 12 (PRD Account-Meilensteine 7): Gesamt-Kills und verteilte Punkte, anfangs leer
+## (0 Kills, keine Punkte). Ein schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_meta_progression(document: Dictionary) -> void:
+	if not document.has(SaveData.KEY_META_PROGRESSION):
+		document[SaveData.KEY_META_PROGRESSION] = {"total_kill_count": 0, "invested_points": {}}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_META_PROGRESSION
 
 
 ## Version 10 → 11 (PRD Feuerball-Talentbaum 7): Fortschritt der Talentbäume, anfangs leer (jede
