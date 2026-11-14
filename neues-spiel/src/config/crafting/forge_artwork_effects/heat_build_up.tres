@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "heat_build_up"
 display_name = "Hitzestau"
-description = "Jede Sekunde, in der du keinen Schaden nimmst, gibt dir +{percent_per_s} % Schaden, bis zu +{max_percent} %. Ein Treffer gegen dich setzt die Hitze auf 0. Du glühst mit der Hitze."
+description = "Jede Sekunde, in der du keinen Schaden nimmst, gibt dir +{percent_per_s} % Schaden, bis zu +{max_percent} %. Ein Treffer gegen dich setzt die Hitze auf 0, erst nach {restart_delay_s} s steigt sie wieder. Du glühst mit der Hitze."
 icon_ref = "artwork-heat-build-up"
