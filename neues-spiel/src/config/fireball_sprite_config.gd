@@ -13,6 +13,13 @@ const FLIGHT_CLIP_NAME: StringName = &"flight"
 ## Der Name des Clips für den Einschlag in den `SpriteFrames`.
 const IMPACT_CLIP_NAME: StringName = &"impact"
 
+@export_group("Darstellung")
+## Zeigt den Feuerball aus Godot-Effekten (`effect_look`) statt aus dem Sprite? Aus = das Sprite
+## wie bisher (es bleibt vollständig erhalten).
+@export var use_effect_look: bool = false
+## Die Darstellung aus Effekten (Kern, Glühen, Funkenspur, Einschlag); nötig mit `use_effect_look`.
+@export var effect_look: FireballEffectLookConfig
+
 @export_group("Bild")
 ## Kantenlänge eines Bildes im Sheet. Referenzwert (frameSize): 100.
 @export var frame_size: int = 100
@@ -63,6 +70,11 @@ func validate() -> Array[String]:
 	problems.append_array(_find_image_problems())
 	problems.append_array(_find_clip_problems())
 	problems.append_array(_find_display_problems())
+	if use_effect_look and effect_look == null:
+		problems.append("effect_look fehlt (nötig mit use_effect_look).")
+	if effect_look != null:
+		for look_problem in effect_look.validate():
+			problems.append("effect_look: %s" % look_problem)
 	return problems
 
 

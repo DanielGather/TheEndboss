@@ -15,6 +15,14 @@ func before_each() -> void:
 	weapon.rng = seeded(1)
 
 
+## Schaltet die Waffe auf das Sprite (die echte Config zeigt seit 14.11.2026 die Effekte). Vor dem
+## Abschuss aufrufen.
+func use_sprite_look() -> void:
+	var sprite_config := weapon.sprite_config.duplicate() as FireballSpriteConfig
+	sprite_config.use_effect_look = false
+	weapon.sprite_config = sprite_config
+
+
 func seeded(seed_value: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value

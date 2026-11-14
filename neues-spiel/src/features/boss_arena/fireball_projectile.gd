@@ -8,7 +8,9 @@ extends Node2D
 ## Die Szene führt nur aus: Wo der Feuerball ist und was er trifft, entscheidet die Domain
 ## (`FireballFlight`); das Geschoss folgt ihr (`sync_to_flight`). Gedreht wird die Wurzel, skaliert
 ## das Bild; der Trefferkreis des Debug-Overlays hängt an der Wurzel und bleibt deshalb unabhängig
-## von der Größe des Sprites (Regel 8).
+## von der Größe des Sprites (Regel 8). Mit `FireballSpriteConfig.use_effect_look` zeigt statt des
+## Sprites ein `FireballEffectView` den Feuerball (Kern, Glühen, Funkenspur; Sonnenfeuer mit
+## Strahlenkranz).
 
 ## Wie fein der Trefferkreis gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
 const ARC_POINT_COUNT: int = 32
@@ -48,6 +50,15 @@ func _ready() -> void:
 	)
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 	position = flight.position
+	if _config.use_effect_look:
+		_sprite.visible = false
+		var is_sunfire := flight.talents != null and flight.talents.pierces_all
+		add_child(
+			FireballEffectView.create(
+				_config.effect_look, flight.visual_scale, flight.visual_brightness, is_sunfire
+			)
+		)
+		return
 	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)
 
 

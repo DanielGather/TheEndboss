@@ -21,6 +21,7 @@ func test_a_launch_adds_one_flying_fireball_at_the_origin() -> void:
 
 func test_the_sprite_plays_the_flight_clip_scaled_with_the_pivot_on_the_position() -> void:
 	# Skalierung 3, Drehpunkt (55, 51): Das Bild ist um den Flugkopf nach links oben verschoben.
+	use_sprite_look()
 	weapon.launch(Vector2(300.0, 400.0), 0.0, stats())
 
 	var sprite := sprite_of(weapon.get_projectiles()[0])

@@ -21,6 +21,7 @@ func test_a_hit_shows_an_impact_at_the_hit_position() -> void:
 
 
 func test_an_impact_plays_the_impact_clip_scaled_with_the_pivot_and_not_rotated() -> void:
+	use_sprite_look()
 	weapon.launch(Vector2(300.0, 400.0), 0.7, stats())
 	advance_until_resolved(target_at(Vector2(500.0, 600.0), 30.0))
 
@@ -35,6 +36,7 @@ func test_an_impact_plays_the_impact_clip_scaled_with_the_pivot_and_not_rotated(
 
 
 func test_an_impact_removes_itself_when_its_animation_has_finished() -> void:
+	use_sprite_look()
 	weapon.launch(Vector2(1750.0, 500.0), 0.0, stats())
 	advance_until_resolved(far_target())
 	var impact := weapon.get_impacts()[0]
