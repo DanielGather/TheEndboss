@@ -1,11 +1,13 @@
 class_name HeatBuildUp
 extends RefCounted
 ## Hitzestau im Lauf (PRD Schmiede-Kunstwerke 3): Die Zeit ohne Treffer gegen die Figur wird zu
-## mehr Schaden, bis zur Obergrenze der Config; ein Treffer setzt auf 0. Ohne Effekt (`null`)
-## bleibt alles neutral. Reine Entscheidung (Regel 5), Zustand eines Laufs.
+## mehr Schaden, bis zur Obergrenze der Config; ein Treffer setzt auf 0, und erst nach
+## `restart_delay_s` zählt die Zeit wieder. Ohne Effekt (`null`) bleibt alles neutral. Reine
+## Entscheidung (Regel 5), Zustand eines Laufs.
 
 var _def: HeatBuildUpEffectDef = null
 var _seconds_without_hit: float = 0.0
+var _pause_s: float = 0.0
 
 
 static func create(def: HeatBuildUpEffectDef) -> HeatBuildUp:
@@ -18,14 +20,19 @@ func is_active() -> bool:
 	return _def != null
 
 
-## Zeit vergeht ohne Treffer.
+## Zeit vergeht ohne Treffer; erst läuft die Pause nach dem letzten Treffer ab.
 func tick(delta_ms: float) -> void:
-	_seconds_without_hit += delta_ms / 1000.0
+	var seconds := delta_ms / 1000.0
+	var paused := minf(_pause_s, seconds)
+	_pause_s -= paused
+	_seconds_without_hit += seconds - paused
 
 
-## Die Figur hat Schaden genommen: der Stapel fällt auf 0.
+## Die Figur hat Schaden genommen: der Stapel fällt auf 0, die Pause beginnt.
 func reset() -> void:
 	_seconds_without_hit = 0.0
+	if _def != null:
+		_pause_s = _def.restart_delay_s
 
 
 ## Wie viel mehr Schaden gerade, in Prozent (0 ohne Effekt).

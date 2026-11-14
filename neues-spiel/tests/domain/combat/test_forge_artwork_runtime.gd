@@ -47,6 +47,18 @@ func test_a_hit_resets_the_heat_and_without_the_effect_nothing_changes() -> void
 	assert_eq(HeatBuildUp.create(null).get_damage_factor(), 1.0)
 
 
+func test_after_a_hit_the_heat_waits_five_seconds_before_it_rises_again() -> void:
+	var heat := HeatBuildUp.create(_heat_def)
+	heat.tick(5000.0)
+	heat.reset()
+
+	heat.tick(4000.0)
+	assert_eq(heat.get_damage_factor(), 1.0, "noch in der Pause")
+	heat.tick(2000.0)
+	assert_almost_eq(heat.get_damage_factor(), 1.04, 0.0001, "1 s nach der Pause: +4 %")
+	assert_string_contains(_heat_def.describe(), "erst nach 5 s")
+
+
 func test_the_offense_multiplies_every_hit_by_the_heat() -> void:
 	var effect_set := ArtworkEffectSet.from_grid(
 		[GridItemEntry.create("a", "copper_gloves", 0, 0, 0)] as Array[GridItemEntry],
@@ -61,6 +73,8 @@ func test_the_offense_multiplies_every_hit_by_the_heat() -> void:
 	assert_almost_eq(offense.amplify("x", 10.0, false), 14.0, 0.0001)
 	offense.on_player_damaged()
 	assert_eq(offense.amplify("x", 10.0, false), 10.0)
+	offense.tick(5000.0)
+	assert_eq(offense.amplify("x", 10.0, false), 10.0, "Pause nach dem Treffer")
 
 
 # Glutorbit
