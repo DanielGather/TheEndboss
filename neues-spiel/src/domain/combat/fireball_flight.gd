@@ -57,6 +57,11 @@ var talents: FireballTalents = null
 var max_range_px: float = 0.0
 ## Fliegt er auf dem Rückweg zur Figur (Bumerang)?
 var is_returning: bool = false
+## Nur im Dungeon (Sonnenfeuer): Faktor auf den Trefferkreis (1 = der aus der Config).
+var hit_radius_scale: float = 1.0
+## Nur im Dungeon (Splitterglut): die wievielte Zerfallsstufe er ist; 0 = der Feuerball selbst,
+## 1 = ein Splitter, 2 = ein Splitter eines Splitters.
+var shard_generation: int = 0
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -83,9 +88,34 @@ func advance(delta_s: float) -> void:
 	traveled_px += step.length()
 
 
-## Bumerang: Kann er (noch) umkehren? Nur mit dem Talent und nur einmal.
+## Bumerang: Kann er (noch) umkehren? Nur mit dem Talent, nur einmal und nie als Splitter.
 func can_turn_back() -> bool:
-	return talents != null and talents.has_boomerang() and not is_returning
+	return talents != null and talents.has_boomerang() and not is_returning and not is_shard()
+
+
+## Ist er ein Splitter (Splitterglut)?
+func is_shard() -> bool:
+	return shard_generation > 0
+
+
+## Splitterglut: In wie viele Splitter zerfällt er bei seinem Treffer? Der Feuerball in so viele,
+## wie das Talent sagt, ein Splitter höchstens noch einmal (Meisterkarte Splitterregen), sonst 0.
+func get_shatter_count() -> int:
+	if talents == null or talents.shatter == null:
+		return 0
+	match shard_generation:
+		0:
+			return talents.shatter.count
+		1:
+			return talents.shard_resplit_count
+		_:
+			return 0
+
+
+## Übernimmt die schon getroffenen Gegner (ein Splitter trifft den Gegner nicht, an dem sein
+## Feuerball zerfallen ist).
+func copy_struck_targets_from(parent: FireballFlight) -> void:
+	_struck_target_ids = parent._struck_target_ids.duplicate()
 
 
 ## Bumerang: Hat er seine größte Reichweite erreicht?
@@ -180,7 +210,8 @@ func get_impact_position(arena_size: Vector2) -> Vector2:
 ##
 ## Mit Talenten: Weitschuss erhöht den Schaden aller Treffer nach der Flugstrecke, auf dem Rückweg
 ## des Bumerangs trifft er schwächer, jeder Treffer trägt die Talente (Versengen, Brand), der
-## direkte Treffer stößt den Gegner in Flugrichtung (Rückstoß).
+## direkte Treffer stößt den Gegner in Flugrichtung (Rückstoß); mit Sonnenfeuer fliegt er immer
+## weiter.
 func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> CrowdStrike:
 	var struck: TargetCandidate = null
 	for candidate in candidates:
@@ -212,6 +243,8 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 				hits.append(splash_hit)
 	for hit in hits:
 		hit.talents = talents
+	if talents != null and talents.pierces_all:
+		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:
 		pierce_hits_remaining -= 1
 		return CrowdStrike.create(hits, false)

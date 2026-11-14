@@ -21,7 +21,7 @@ var source_ability_id: StringName = &""
 var talents: FireballTalents = null
 ## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.
 var push: Vector2 = Vector2.ZERO
-## Ist das ein Takt eines Brandes (eigene Schadenszahl, kein Trefferton)?
+## Ist das ein Takt eines Brandes oder einer Feuerpfütze (eigene Schadenszahl, kein Trefferton)?
 var is_burn: bool = false
 
 
@@ -29,6 +29,15 @@ var is_burn: bool = false
 static func tag_all(hits: Array[AbilityHit], coefficient: float) -> Array[AbilityHit]:
 	for hit in hits:
 		hit.lifesteal_coefficient = coefficient
+	return hits
+
+
+## Multipliziert den Lebensraub-Koeffizienten aller Treffer mit `factor` (dem der Fähigkeit) und
+## gibt sie zurück: Treffer mit eigenem Koeffizienten (Zwillingsfeuer, Splitter, Feuerpfützen)
+## behalten ihr Verhältnis.
+static func scale_lifesteal_all(hits: Array[AbilityHit], factor: float) -> Array[AbilityHit]:
+	for hit in hits:
+		hit.lifesteal_coefficient *= factor
 	return hits
 
 

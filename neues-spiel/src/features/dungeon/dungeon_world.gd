@@ -491,7 +491,7 @@ func _run_running_frame(delta_ms: float) -> void:
 		var targets := _horde.get_targets()
 		_fire_fireball(delta_ms, targets)
 		_apply_hits(
-			AbilityHit.tag_all(
+			AbilityHit.scale_lifesteal_all(
 				_fireball.advance(delta_ms, targets, _config.world_size, _player.position),
 				_content.abilities.fireball.traits.lifesteal_coefficient
 			)

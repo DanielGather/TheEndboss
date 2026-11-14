@@ -53,11 +53,12 @@ func mark_twin(flight: FireballFlight) -> void:
 	flight.lifesteal_coefficient = _twin.lifesteal_coefficient
 
 
-## Macht diesen Feuerball zum Glutkern: Er explodiert beim Einschlag. Hat er schon eine größere
-## Explosion (Upgrade "Explosionsradius"), bleibt die größere.
+## Macht diesen Feuerball zum Glutkern: Er explodiert beim Einschlag und wird größer (mal seiner
+## Größe, die ein Talent schon verändert haben kann). Hat er schon eine größere Explosion (Upgrade
+## "Explosionsradius"), bleibt die größere.
 func mark_ember_core(flight: FireballFlight) -> void:
 	flight.is_ember_core = true
-	flight.visual_scale = _ember_core.visual_scale
+	flight.visual_scale *= _ember_core.visual_scale
 	flight.visual_brightness = _ember_core.visual_brightness
 	if _ember_core.radius > flight.explosion_radius:
 		flight.explosion_radius = _ember_core.radius

@@ -12,6 +12,9 @@ extends RefCounted
 ## - Brand: Getroffene Gegner brennen eine Zeit lang (Schaden in Takten, `EnemyBurn`).
 ## - Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zur Figur zurück; auf dem
 ##   Rückweg trifft er mit weniger Schaden.
+## - Sonnenfeuer: größer, durchschlägt alle Gegner (Tempo und Abklingzeit stehen in der Summe).
+## - Splitterglut: zerfällt beim ersten Treffer in Splitter (`FireballShatter`).
+## - Glutsamen: hinterlässt bei jedem direkten Treffer eine Feuerpfütze (`EmberPuddleField`).
 
 ## Versengen: wie lange ein getroffener Gegner versengt bleibt (ms); 0 = kein Versengen.
 var scorch_duration_ms: float = 0.0
@@ -41,6 +44,17 @@ var burn_tint: Color = Color.WHITE
 var boomerang_return_damage_percent: float = 0.0
 ## Bumerang: wie nah der zurückkehrende Feuerball der Figur kommen muss, um zu erlöschen.
 var boomerang_catch_radius_px: float = 0.0
+## Sonnenfeuer: Faktor auf Trefferkreis und Bild (1 = normal).
+var size_multiplier: float = 1.0
+## Sonnenfeuer: durchschlägt jeden Gegner (endet nie an einem Treffer).
+var pierces_all: bool = false
+## Splitterglut: die Werte der Splitter; `null` = kein Zerfall.
+var shatter: ShatterEffect = null
+## Splitterglut: in wie viele Splitter ein Splitter bei seinem Treffer noch einmal zerfällt; 0 = gar
+## nicht (Meisterkarte Splitterregen).
+var shard_resplit_count: int = 0
+## Glutsamen: die Werte der Feuerpfützen; `null` = keine.
+var ember_seed: EmberSeedEffect = null
 
 
 func set_scorch(duration_ms: float, damage_taken_percent: float, tint: Color) -> void:
@@ -76,6 +90,11 @@ func set_burn(
 func set_boomerang(return_damage_percent: float, catch_radius_px: float) -> void:
 	boomerang_return_damage_percent = return_damage_percent
 	boomerang_catch_radius_px = catch_radius_px
+
+
+func set_sunfire(size_factor: float) -> void:
+	size_multiplier = size_factor
+	pierces_all = true
 
 
 func has_burn() -> bool:

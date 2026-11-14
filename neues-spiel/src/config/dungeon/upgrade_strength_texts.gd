@@ -78,6 +78,16 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var burn_format: String = "Gegner brennen {seconds} s lang, {percent} % Schaden pro s"
 ## Bumerang; Platzhalter `{percent}` (Schaden auf dem Rückweg).
 @export var boomerang_format: String = "Kehrt um und trifft auf dem Rückweg mit {percent} % Schaden"
+## Sonnenfeuer; Platzhalter `{size}` (Faktor Größe), `{speed}` (weniger Tempo in Prozent) und
+## `{cooldown}` (Faktor Abklingzeit).
+@export
+var sunfire_format: String = "×{size} Größe, durchdringt, −{speed} % Tempo, ×{cooldown} Abklingzeit"
+## Splitterglut; Platzhalter `{count}` und `{percent}` (Schaden je Splitter).
+@export
+var shatter_format: String = "Zerfällt beim Treffer in {count} Splitter mit je {percent} % Schaden"
+## Glutsamen; Platzhalter `{seconds}`, `{radius}`, `{percent}` und `{tick}` (Takt in Sekunden).
+@export
+var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent} % je {tick} s"
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -226,6 +236,35 @@ func describe_boomerang(return_damage_percent: float) -> String:
 	return boomerang_format.format({"percent": format_number(return_damage_percent)})
 
 
+func describe_sunfire(
+	size_multiplier: float, speed_multiplier: float, cooldown_multiplier: float
+) -> String:
+	return sunfire_format.format(
+		{
+			"size": format_number(size_multiplier),
+			"speed": format_number((1.0 - speed_multiplier) * 100.0),
+			"cooldown": format_number(cooldown_multiplier)
+		}
+	)
+
+
+func describe_shatter(count: int, damage_percent: float) -> String:
+	return shatter_format.format({"count": str(count), "percent": format_number(damage_percent)})
+
+
+func describe_ember_seed(
+	duration_ms: float, radius_px: float, damage_percent: float, tick_ms: float
+) -> String:
+	return ember_seed_format.format(
+		{
+			"seconds": format_number(duration_ms / 1000.0),
+			"radius": format_number(radius_px),
+			"percent": format_number(damage_percent),
+			"tick": format_number(tick_ms / 1000.0)
+		}
+	)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
@@ -261,6 +300,9 @@ func validate() -> Array[String]:
 		"knockback_format": PackedStringArray(["distance"]),
 		"burn_format": PackedStringArray(["seconds", "percent"]),
 		"boomerang_format": PackedStringArray(["percent"]),
+		"sunfire_format": PackedStringArray(["size", "speed", "cooldown"]),
+		"shatter_format": PackedStringArray(["count", "percent"]),
+		"ember_seed_format": PackedStringArray(["seconds", "radius", "percent", "tick"]),
 	}
 	for property_name in required_placeholders:
 		problems.append_array(

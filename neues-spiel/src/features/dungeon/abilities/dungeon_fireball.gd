@@ -15,6 +15,11 @@ extends Node2D
 ## Mit dem Talent Bumerang erlischt ein Feuerball nicht am Ende seiner Bahn (letzter Treffer,
 ## größte Reichweite oder Rand der Welt), sondern kehrt um und fliegt der Figur nach; bei ihr
 ## erlischt er ohne Einschlag, ebenso nach dem ersten Treffer auf dem Rückweg (ohne Durchschlag).
+## Mit Splitterglut zerfällt er an seinem ersten Treffer in Splitter (`FireballShatter`, eigene
+## Geschosse, die an ihrer Reichweite ohne Einschlag erlöschen); mit Glutsamen hinterlässt jeder
+## direkte Treffer eine Feuerpfütze (`EmberPuddleField`, gezeigt von `EmberPuddlesView`), deren
+## Takte mit den Treffern zurückkommen. Sonnenfeuer vergrößert den Trefferkreis
+## (`FireballFlight.hit_radius_scale`).
 
 ## Trefferradius und Rand der Welt.
 @export var fireball_config: FireballConfig
@@ -34,12 +39,18 @@ var _pending_twins: Array[PendingTwin] = []
 var _projectiles: Array[FireballProjectile] = []
 var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
+var _puddles: EmberPuddleField = EmberPuddleField.new()
+var _puddles_view: EmberPuddlesView = null
+## Splitter, die in diesem Frame entstanden sind; sie starten nach der Schleife.
+var _new_shards: Array[FireballFlight] = []
 
 
 func _ready() -> void:
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
+	_puddles_view = EmberPuddlesView.new()
+	add_child(_puddles_view)
 
 
 ## Der zweite Feuerball des Zwillingsfeuers, der auf seinen Start wartet.
@@ -82,7 +93,7 @@ func launch_shot(
 func launch_volley(flights: Array[FireballFlight]) -> void:
 	for flight in flights:
 		var projectile := projectile_scene.instantiate() as FireballProjectile
-		projectile.setup(flight, _sprite_frames, sprite_config, fireball_config.hit_radius)
+		projectile.setup(flight, _sprite_frames, sprite_config, _hit_radius_of(flight))
 		projectile.set_debug_visible(_is_debug_visible)
 		add_child(projectile)
 		_projectiles.append(projectile)
@@ -106,7 +117,17 @@ func advance(
 			projectile.sync_to_flight()
 			still_flying.append(projectile)
 	_projectiles = still_flying
+	if not _new_shards.is_empty():
+		launch_volley(_new_shards)
+		_new_shards = []
+	hits.append_array(_puddles.advance(delta_ms, enemies))
+	_show_puddles()
 	return AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
+
+
+## Die Feuerpfützen, die gerade brennen.
+func get_puddles() -> Array[EmberPuddle]:
+	return _puddles.get_puddles()
 
 
 ## Die Feuerbälle in der Luft, in der Reihenfolge des Abschusses.
@@ -143,15 +164,21 @@ func _advance_projectile(
 	if flight.is_returning:
 		flight.steer_toward(player_position)
 	flight.advance(delta_ms / 1000.0)
-	if (
+	var is_caught := (
 		flight.is_returning
 		and flight.position.distance_to(player_position) <= flight.talents.boomerang_catch_radius_px
-	):
+	)
+	if is_caught or (flight.is_shard() and flight.has_reached_range()):
 		projectile.queue_free()
 		return false
-	var strike := flight.strike_crowd(enemies, fireball_config.hit_radius)
+	var strike := flight.strike_crowd(enemies, _hit_radius_of(flight))
 	if strike != null:
 		hits.append_array(strike.hits)
+		_seed_puddle(flight, strike.hits[0].amount)
+		if flight.get_shatter_count() > 0:
+			_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
+			_end_flight(projectile, flight.position)
+			return false
 		if strike.ends_flight:
 			return _turn_back_or_end(projectile, flight.position)
 	if flight.can_turn_back() and flight.has_reached_range():
@@ -174,6 +201,23 @@ func _turn_back_or_end(projectile: FireballProjectile, impact_position: Vector2)
 	_spawn_impact(impact_position)
 	projectile.flight.turn_back()
 	return true
+
+
+## Glutsamen: Ein direkter Treffer des Feuerballs (nicht eines Splitters) hinterlässt eine
+## Feuerpfütze mit einem Anteil von `hit_damage`.
+func _seed_puddle(flight: FireballFlight, hit_damage: float) -> void:
+	if flight.talents == null or flight.talents.ember_seed == null or flight.is_shard():
+		return
+	_puddles.spawn(flight.position, hit_damage, flight.talents)
+
+
+func _show_puddles() -> void:
+	_puddles_view.show_puddles(_puddles.get_puddles())
+
+
+## Der Trefferkreis dieses Feuerballs (Sonnenfeuer vergrößert ihn).
+func _hit_radius_of(flight: FireballFlight) -> float:
+	return fireball_config.hit_radius * flight.hit_radius_scale
 
 
 ## Lässt die wartenden Zwillinge laufen; wer an der Reihe ist, startet jetzt.

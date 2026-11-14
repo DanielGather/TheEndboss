@@ -20,6 +20,8 @@ var damage_bonus_percent: float = 0.0
 var flat_damage_bonus: float = 0.0
 ## Zuschlag auf die Fluggeschwindigkeit der Projektile in Prozent, additiv.
 var projectile_speed_bonus_percent: float = 0.0
+## Faktor auf die Fluggeschwindigkeit nach dem Zuschlag, multiplikativ (Talent Sonnenfeuer).
+var projectile_speed_multiplier: float = 1.0
 ## Anzahl zusätzlicher Projektile ("Doppelschuss"), additiv.
 var extra_projectile_count: int = 0
 ## Winkel-Versatz der zusätzlichen Projektile in Grad (vom ersten Stapel).
@@ -116,9 +118,18 @@ func add_cooldown_reduction(
 		_additive_cooldown_percent += percent
 	else:
 		_multiplicative_cooldown *= 1.0 - percent / 100.0
-	cooldown_multiplier = (
-		_multiplicative_cooldown * maxf(0.0, 1.0 - _additive_cooldown_percent / 100.0)
-	)
+	_update_cooldown_multiplier()
+
+
+## Ein Faktor auf die Abklingzeit (Talent Sonnenfeuer: 1,5 = länger), multiplikativ wie ein
+## multiplikativer Stapel.
+func add_cooldown_factor(factor: float) -> void:
+	_multiplicative_cooldown *= factor
+	_update_cooldown_multiplier()
+
+
+func add_projectile_speed_factor(factor: float) -> void:
+	projectile_speed_multiplier *= factor
 
 
 func add_damage_bonus(percent: float) -> void:
@@ -222,3 +233,9 @@ func add_meteor_shower_radius_boost(percent: float) -> void:
 
 func add_meteor_shower_damage_boost(percent: float) -> void:
 	meteor_damage_bonus_percent += percent
+
+
+func _update_cooldown_multiplier() -> void:
+	cooldown_multiplier = (
+		_multiplicative_cooldown * maxf(0.0, 1.0 - _additive_cooldown_percent / 100.0)
+	)
