@@ -100,6 +100,11 @@ func _get_quality_info_recipe_level() -> int:
 	return QualityInfoBox.NO_RECIPE
 
 
+## Die Kunstwerk-Effekte dieser Station; Standard: die des Juweliers.
+func _get_quality_info_effect_pool() -> ArtworkEffectPool:
+	return GameState.game_content.artwork_effect_pool
+
+
 func _build_quality_info_box(skill: Skills.SkillType) -> Control:
 	var box := QualityInfoBoxScene.instantiate() as QualityInfoBox
 	box.ready.connect(
@@ -107,7 +112,8 @@ func _build_quality_info_box(skill: Skills.SkillType) -> Control:
 			GameState.game_content,
 			GameState.save_data.skills.get_progress(skill).level,
 			_get_quality_info_recipe_level(),
-			GameState.get_quality_pity(skill)
+			GameState.get_quality_pity(skill),
+			_get_quality_info_effect_pool()
 		)
 	)
 	return box

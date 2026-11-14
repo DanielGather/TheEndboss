@@ -11,6 +11,11 @@ extends Resource
 ## Das Item, das die Knöpfe "Kunstwerk-Ring mit Effekt X" als Kunstwerk ins Lager legen.
 @export var artwork_ring_item_id: String = "copper_ring"
 
+@export_group("Kunstwerk-Rüstung")
+## Das Item aus der Schmiede, das die Knöpfe "Kunstwerk-Rüstung mit Effekt X" als Kunstwerk ins
+## Lager legen (PRD Schmiede-Kunstwerke). Beispiel: "copper_gloves".
+@export var artwork_armor_item_id: String = "copper_gloves"
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -19,4 +24,6 @@ func validate() -> Array[String]:
 		problems.append("quantity_per_click muss größer als 0 sein (ist %d)." % quantity_per_click)
 	if artwork_ring_item_id.strip_edges().is_empty():
 		problems.append("artwork_ring_item_id darf nicht leer sein.")
+	if artwork_armor_item_id.strip_edges().is_empty():
+		problems.append("artwork_armor_item_id darf nicht leer sein.")
 	return problems

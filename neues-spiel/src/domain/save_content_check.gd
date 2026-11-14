@@ -269,7 +269,7 @@ static func _check_artwork_effects(save_data: SaveData, game_content: GameConten
 				ErrorCodes.SAVE_ARTWORK_EFFECT_UNKNOWN_INSTANCE,
 				'item_artwork_effects: unbekannte Instanz "%s".' % instance_id
 			)
-		if game_content.artwork_effect_pool.get_effect(effect_id) == null:
+		if game_content.find_artwork_effect(effect_id) == null:
 			return Outcome.failure(
 				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT,
 				(

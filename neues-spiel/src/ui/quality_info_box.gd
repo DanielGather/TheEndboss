@@ -22,9 +22,14 @@ var _effect_entries: Array[Array] = []
 
 
 ## Zeigt die Box für diesen Spielstand: Berufslevel, Level des gewählten Rezepts (`NO_RECIPE` =
-## keins) und Mitleids-Zähler des Berufs.
+## keins) und Mitleids-Zähler des Berufs. `effect_pool` sind die Kunstwerk-Effekte der Station (leer
+## = die des Juweliers).
 func show_info(
-	game_content: GameContent, skill_level: int, recipe_level: int, pity_counter: int
+	game_content: GameContent,
+	skill_level: int,
+	recipe_level: int,
+	pity_counter: int,
+	effect_pool: ArtworkEffectPool = null
 ) -> void:
 	var config := game_content.quality_config
 	_effect_list.columns = config.info_effect_columns
@@ -45,7 +50,7 @@ func show_info(
 		)
 	)
 	_effects_hint_label.text = config.info_effects_hint
-	_show_effects(game_content.artwork_effect_pool)
+	_show_effects(effect_pool if effect_pool != null else game_content.artwork_effect_pool, config)
 
 
 ## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit gewähltem Rezept) Chance.
@@ -97,16 +102,26 @@ func _show_tiers(config: QualityConfig, skill_level: int, recipe_level: int) -> 
 			_tier_grid.add_child(cell_label)
 
 
-func _show_effects(pool: ArtworkEffectPool) -> void:
+func _show_effects(pool: ArtworkEffectPool, config: QualityConfig) -> void:
 	_clear_children(_effect_list)
 	_effect_entries.clear()
 	for entry in pool.entries:
 		var effect := entry.effect
-		_effect_entries.append([effect.display_name, effect.describe()])
+		var name_text := (
+			config
+			. info_effect_chance_format
+			. format(
+				{
+					"name": effect.display_name,
+					"chance": QualityRecipeLine.format_chance(pool.get_chance(effect.id)),
+				}
+			)
+		)
+		_effect_entries.append([name_text, effect.describe()])
 		var effect_cell := VBoxContainer.new()
 		effect_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_label := Label.new()
-		name_label.text = effect.display_name
+		name_label.text = name_text
 		name_label.theme_type_variation = &"AccentLabel"
 		effect_cell.add_child(name_label)
 		var description_label := Label.new()

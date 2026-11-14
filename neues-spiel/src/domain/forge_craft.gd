@@ -130,12 +130,17 @@ static func forge(
 	var qualities: Dictionary[String, int] = crafted.state.item_qualities.duplicate()
 	if rolled_tier != ItemQuality.Tier.NORMAL:
 		qualities[instance_id] = rolled_tier
+	# Ein Kunstwerk zieht seinen Effekt aus dem Pool der Schmiede (PRD Schmiede-Kunstwerke 2).
+	var effects: Dictionary[String, String] = crafted.state.item_artwork_effects.duplicate()
+	var forge_pool := game_content.forge_artwork_effect_pool
+	if rolled_tier == ItemQuality.Tier.ARTWORK and forge_pool != null:
+		effects[instance_id] = QualityRoll.draw_effect(forge_pool, rng.randf())
 	var final_state := CraftingState.create(
 		crafted.state.skills,
 		crafted.state.holdings,
 		crafted.state.account_stats,
 		qualities,
-		crafted.state.item_artwork_effects,
+		effects,
 		crafted.state.quality_pity
 	)
 	return ForgeResult.create(final_state, crafted.events, instance_id, rolled_tier)

@@ -70,6 +70,9 @@ extends Resource
 @export var quality_config: QualityConfig
 ## Der Pool, aus dem ein Kunstwerk seinen Effekt zieht (jeder Effekt mit Gewicht und Werten).
 @export var artwork_effect_pool: ArtworkEffectPool
+## Der Pool der Kunstwerke aus der Schmiede (PRD Schmiede-Kunstwerke 2), getrennt vom Juwelier.
+## `null` = ein Kunstwerk aus der Schmiede bekommt keinen Effekt.
+@export var forge_artwork_effect_pool: ArtworkEffectPool
 
 @export_group("Talente")
 ## Die Talentbäume der Fähigkeiten (erst der Feuerball), freigeschaltet durch ihre Kills.
@@ -87,6 +90,16 @@ extends Resource
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
 @export var feature_flags: FeatureFlags
+
+
+## Der Kunstwerk-Effekt mit dieser Kennung aus dem Pool des Juweliers oder der Schmiede, oder null.
+func find_artwork_effect(effect_id: String) -> ArtworkEffectDef:
+	var effect: ArtworkEffectDef = null
+	if artwork_effect_pool != null:
+		effect = artwork_effect_pool.get_effect(effect_id)
+	if effect == null and forge_artwork_effect_pool != null:
+		effect = forge_artwork_effect_pool.get_effect(effect_id)
+	return effect
 
 
 ## Das Item mit dieser ID, oder null, wenn es keins gibt.
@@ -543,6 +556,17 @@ func _validate_quality() -> Array[String]:
 		problems.append("artwork_effect_pool fehlt.")
 	else:
 		_append_prefixed(problems, "artwork_effect_pool", artwork_effect_pool.validate())
+	if forge_artwork_effect_pool != null:
+		_append_prefixed(
+			problems, "forge_artwork_effect_pool", forge_artwork_effect_pool.validate()
+		)
+		if artwork_effect_pool != null:
+			for entry in forge_artwork_effect_pool.entries:
+				if entry != null and entry.effect != null:
+					if artwork_effect_pool.get_effect(entry.effect.id) != null:
+						problems.append(
+							'Kunstwerk-Effekt "%s" steht in beiden Pools.' % entry.effect.id
+						)
 	return problems
 
 

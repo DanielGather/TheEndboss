@@ -15,6 +15,16 @@ func get_effect(effect_id: String) -> ArtworkEffectDef:
 	return null
 
 
+## Die Chance dieses Effekts bei einer Ziehung (Gewicht durch Summe der Gewichte, 0 bis 1); 0, wenn
+## der Pool ihn nicht kennt.
+func get_chance(effect_id: String) -> float:
+	var total_weight := get_total_weight()
+	for entry in entries:
+		if entry != null and entry.effect != null and entry.effect.id == effect_id:
+			return float(entry.weight) / total_weight if total_weight > 0 else 0.0
+	return 0.0
+
+
 ## Die Summe aller Gewichte.
 func get_total_weight() -> int:
 	var total_weight := 0

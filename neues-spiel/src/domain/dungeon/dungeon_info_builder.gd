@@ -563,10 +563,41 @@ static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSecti
 	)
 	note_section.add(InfoLine.create(quality_config.info_effects_hint))
 	sections.append(note_section)
-	for pool_entry in game_content.artwork_effect_pool.entries:
-		var effect_section := InfoSection.create(
-			pool_entry.effect.display_name, InfoSection.Category.ARTWORK
+	sections.append_array(_build_effect_sections(game_content.artwork_effect_pool, quality_config))
+	var forge_pool := game_content.forge_artwork_effect_pool
+	if forge_pool != null:
+		sections.append(
+			InfoSection.create(
+				quality_config.info_forge_effects_heading, InfoSection.Category.ARTWORK
+			)
 		)
+		sections.append_array(_build_effect_sections(forge_pool, quality_config))
+	return sections
+
+
+## Je Effekt des Pools ein Abschnitt: Name mit Chance, darunter die Erklärung mit echten Zahlen.
+static func _build_effect_sections(
+	pool: ArtworkEffectPool, quality_config: QualityConfig
+) -> Array[InfoSection]:
+	var sections: Array[InfoSection] = []
+	for pool_entry in pool.entries:
+		var heading := (
+			quality_config
+			. info_effect_chance_format
+			. format(
+				{
+					"name": pool_entry.effect.display_name,
+					"chance":
+					(
+						"%s %%"
+						% UpgradeStrengthTexts.format_number(
+							pool.get_chance(pool_entry.effect.id) * 100.0
+						)
+					),
+				}
+			)
+		)
+		var effect_section := InfoSection.create(heading, InfoSection.Category.ARTWORK)
 		effect_section.add(InfoLine.create(pool_entry.effect.describe()))
 		sections.append(effect_section)
 	return sections

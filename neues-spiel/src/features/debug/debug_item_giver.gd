@@ -42,6 +42,7 @@ func _ready() -> void:
 	if not frame_items.is_empty():
 		_add_check_frames_button()
 	_add_artwork_ring_buttons()
+	_add_artwork_armor_buttons()
 
 
 func _collect_frame_items() -> Array[GridEquipmentItemDef]:
@@ -89,6 +90,26 @@ func _add_artwork_ring_buttons() -> void:
 		artwork_button.theme_type_variation = &"SecondaryButton"
 		artwork_button.pressed.connect(
 			_on_give_artwork_ring_pressed.bind(ring_item, pool_entry.effect)
+		)
+		_add_to_grid(artwork_button)
+
+
+## Je Effekt der Schmiede ein Knopf: ein Kunstwerk-Rüstungsteil mit genau diesem Effekt ins Lager
+## (PRD Schmiede-Kunstwerke), um die Effekte im Spiel auszuprobieren.
+func _add_artwork_armor_buttons() -> void:
+	var armor_item := GameState.game_content.get_item(config.artwork_armor_item_id)
+	var forge_pool := GameState.game_content.forge_artwork_effect_pool
+	if armor_item == null or forge_pool == null:
+		return
+	for pool_entry in forge_pool.entries:
+		var artwork_button := Button.new()
+		artwork_button.text = (
+			"[Kunstwerk] %s: %s ins Lager"
+			% [armor_item.display_name, pool_entry.effect.display_name]
+		)
+		artwork_button.theme_type_variation = &"SecondaryButton"
+		artwork_button.pressed.connect(
+			_on_give_artwork_ring_pressed.bind(armor_item, pool_entry.effect)
 		)
 		_add_to_grid(artwork_button)
 

@@ -44,6 +44,12 @@ func _ready() -> void:
 	_refresh()
 
 
+## Die Schmiede zeigt ihren eigenen Pool (PRD Schmiede-Kunstwerke 2); ohne Pool den des Juweliers.
+func _get_quality_info_effect_pool() -> ArtworkEffectPool:
+	var forge_pool := GameState.game_content.forge_artwork_effect_pool
+	return forge_pool if forge_pool != null else super._get_quality_info_effect_pool()
+
+
 ## Die Rezepte der Übersicht: je Barren eine Gruppe, darin die Rezepte nach Level.
 func _build_choices() -> Array[RecipeChoice]:
 	var game_content := GameState.game_content

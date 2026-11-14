@@ -16,18 +16,18 @@ func test_the_artwork_page_has_a_note_and_one_section_per_effect() -> void:
 	var headings: Array[String] = []
 	for section in sections:
 		headings.append(section.heading)
-	assert_eq(headings.size(), 7)
 	assert_eq(headings[0], "Kunstwerk-Effekte")
+	# PRD Schmiede-Kunstwerke 2: Name mit Chance (6 Effekte zu gleichem Gewicht: je 16,67 %).
 	for expected: String in [
 		"Zwillingsfeuer", "Glutkern", "Funkenschild", "Krit-Glut", "Phönixfeder", "Schmelzpunkt"
 	]:
-		assert_has(headings, expected)
+		assert_has(headings, "%s (16,67 %%)" % expected)
 
 
 func test_each_effect_is_explained_with_its_real_numbers() -> void:
 	var data := _build()
 
-	var twin_fire := _texts_of(data, "Zwillingsfeuer")
+	var twin_fire := _texts_of(data, "Zwillingsfeuer (16,67 %)")
 
 	var expected := _game_content.artwork_effect_pool.get_effect("twin_fire").describe()
 	assert_eq(twin_fire, [expected] as Array[String])

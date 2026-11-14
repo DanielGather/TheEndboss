@@ -96,6 +96,10 @@ extends Resource
 @export var info_pity_format: String = "Garantiert {quality} in {count} Herstellung(en)."
 ## Überschrift über der Liste der Kunstwerk-Effekte.
 @export var info_effects_heading: String = "Kunstwerk-Effekte"
+## Name eines Effekts mit seiner Chance bei einer Ziehung; Platzhalter `{name}` und `{chance}`.
+@export var info_effect_chance_format: String = "{name} ({chance})"
+## Überschrift der Effekte der Schmiede im Regeln-Fenster.
+@export var info_forge_effects_heading: String = "Kunstwerke der Schmiede"
 ## Hinweis unter der Liste der Effekte.
 @export var info_effects_hint: String = (
 	"Ein Kunstwerk bekommt einen zufälligen Effekt. Gleiche Effekte wirken nur einmal. "
@@ -254,12 +258,14 @@ func _find_info_problems() -> Array[String]:
 		"info_tiers_heading": info_tiers_heading,
 		"info_effects_heading": info_effects_heading,
 		"info_effects_hint": info_effects_hint,
+		"info_forge_effects_heading": info_forge_effects_heading,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 	var templates: Dictionary[String, Array] = {
 		"info_bonus_format": [info_bonus_format, ["percent"]],
+		"info_effect_chance_format": [info_effect_chance_format, ["name", "chance"]],
 		"info_level_hint": [info_level_hint, ["levels"]],
 		"info_pity_format": [info_pity_format, ["quality", "count"]],
 	}

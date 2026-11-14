@@ -50,7 +50,7 @@ static func create(
 
 
 func _append_effect_lines(effect_id: String, game_content: GameContent) -> void:
-	var effect := game_content.artwork_effect_pool.get_effect(effect_id)
+	var effect := game_content.find_artwork_effect(effect_id)
 	if effect == null:
 		return
 	lines.append(

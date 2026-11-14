@@ -93,7 +93,9 @@ func test_all_six_effects_are_listed_with_their_real_numbers() -> void:
 
 	var effects := box.get_effect_entries()
 	assert_eq(effects.size(), 6)
-	var twin_fire := effects.filter(func(entry: Array) -> bool: return entry[0] == "Zwillingsfeuer")
+	var twin_fire := effects.filter(
+		func(entry: Array) -> bool: return entry[0] == "Zwillingsfeuer (16,67 %)"
+	)
 	assert_eq(twin_fire.size(), 1)
 	assert_string_contains((twin_fire[0] as Array)[1], "Jeder 3. Feuerball")
 

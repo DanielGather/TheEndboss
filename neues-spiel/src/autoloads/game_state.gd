@@ -196,7 +196,10 @@ func get_active_artwork_effects() -> ArtworkEffectSet:
 	if save_data == null:
 		return ArtworkEffectSet.new()
 	return ArtworkEffectSet.from_grid(
-		save_data.active_grid, save_data.item_artwork_effects, game_content.artwork_effect_pool
+		save_data.active_grid,
+		save_data.item_artwork_effects,
+		game_content.artwork_effect_pool,
+		game_content.forge_artwork_effect_pool
 	)
 
 
@@ -460,7 +463,7 @@ func add_debug_equipment_to_storage(
 	if not guard.is_ok:
 		return guard
 	if not artwork_effect_id.is_empty():
-		if game_content.artwork_effect_pool.get_effect(artwork_effect_id) == null:
+		if game_content.find_artwork_effect(artwork_effect_id) == null:
 			return Outcome.failure(
 				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT, "Unbekannter Effekt: %s" % artwork_effect_id
 			)
@@ -508,7 +511,7 @@ func debug_force_next_quality(tier: ItemQuality.Tier, artwork_effect_id: String)
 	if not guard.is_ok:
 		return guard
 	if tier == ItemQuality.Tier.ARTWORK:
-		if game_content.artwork_effect_pool.get_effect(artwork_effect_id) == null:
+		if game_content.find_artwork_effect(artwork_effect_id) == null:
 			return Outcome.failure(
 				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT, "Unbekannter Effekt: %s" % artwork_effect_id
 			)

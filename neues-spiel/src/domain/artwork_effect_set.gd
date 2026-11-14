@@ -10,11 +10,13 @@ var _effects: Array[ArtworkEffectDef] = []
 
 
 ## Das Set für dieses Raster. `item_artwork_effects` ordnet der Instanz-ID einen Effekt zu;
-## Instanzen außerhalb des Rasters und unbekannte Effekt-IDs zählen nicht.
+## Instanzen außerhalb des Rasters und unbekannte Effekt-IDs zählen nicht. `forge_pool` ist der
+## Pool der Schmiede (PRD Schmiede-Kunstwerke 2); seine Effekte folgen auf die des Juweliers.
 static func from_grid(
 	grid: Array[GridItemEntry],
 	item_artwork_effects: Dictionary[String, String],
-	pool: ArtworkEffectPool
+	pool: ArtworkEffectPool,
+	forge_pool: ArtworkEffectPool = null
 ) -> ArtworkEffectSet:
 	var present_ids: Dictionary[String, bool] = {}
 	for grid_entry in grid:
@@ -22,7 +24,10 @@ static func from_grid(
 			present_ids[item_artwork_effects[grid_entry.instance_id]] = true
 
 	var effect_set := ArtworkEffectSet.new()
-	for pool_entry in pool.entries:
+	var pool_entries: Array[ArtworkEffectPoolEntry] = pool.entries.duplicate()
+	if forge_pool != null:
+		pool_entries.append_array(forge_pool.entries)
+	for pool_entry in pool_entries:
 		if present_ids.has(pool_entry.effect.id):
 			effect_set._effects.append(pool_entry.effect)
 	return effect_set
