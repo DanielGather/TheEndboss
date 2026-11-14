@@ -92,6 +92,7 @@ script = ExtResource("3_dungeon")
 id = "crypt"
 display_name = "Krypta"
 description = "Skelette ohne Ende. Bleib in Bewegung."
+max_tier = 4
 spawn_mode = 2
 end_condition = SubResource("end_timer")
 enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_skeleton"), SubResource("pool_archer"), SubResource("pool_mage")])

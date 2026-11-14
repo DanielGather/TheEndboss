@@ -57,6 +57,8 @@
 - Neu: Wird in einem Lauf oder Boss-Kampf ein Meilenstein erreicht, zeigt der Ergebnis-Bildschirm „Meilenstein erreicht“ mit den freien Punkten und dem Knopf „Zu den Meilensteinen“
 - Neu: Das Regeln-Fenster im Dungeon hat die Seite „Meilensteine“ mit den Boni je Punkt und allen Schwellen
 - Geändert: Der Spielstand speichert jetzt die Gesamt-Kills und die verteilten Punkte. Alte Spielstände starten bei 0. „Fortschritt zurücksetzen“ und „Neustart (Statistiken behalten)“ lassen die Meilensteine vorerst unverändert
+- Geändert: Die Krypta hat jetzt 4 Stufen. Jede Stufe über der ersten erhöht jede Drop-Chance der Gegner um 10 Prozentpunkte (Skelett 15 % → 25 / 35 / 45 %, höchstens 100 %). Die Stufenwahl zeigt den Zuschlag („Gewählt: Stufe 3 · Drops +20 Prozentpunkte“), die Beute im Regeln-Fenster nennt die Chancen der gewählten Stufe
+- Geändert: Die Spielerstärke (Power) bei der Stufenwahl zählt jetzt auch deine Feuerball-Talente mit
 - Behoben: Im Dungeon wirkte der eigene Lebensraub-Anteil des zweiten Feuerballs des Zwillingsfeuers nicht (der Treffer heilte wie ein normaler Feuerball)
 
 ## 0.1.6 – 08.11.2026
