@@ -125,7 +125,8 @@ func test_a_boss_record_with_more_wins_than_attempts_is_rejected() -> void:
 		"wins": 3,
 		"best_time_ms": 1000,
 		"best_time_at_unix": 1,
-		"best_time_build": "0.1.0"
+		"best_time_build": "0.1.0",
+		"highest_cleared_tier": 0,
 	}
 
 	assert_rejected(
@@ -136,7 +137,12 @@ func test_a_boss_record_with_more_wins_than_attempts_is_rejected() -> void:
 func test_a_boss_record_with_negative_numbers_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
 	document["boss_records"]["warlock"] = {
-		"attempts": 3, "wins": -1, "best_time_ms": -1, "best_time_at_unix": 0, "best_time_build": ""
+		"attempts": 3,
+		"wins": -1,
+		"best_time_ms": -1,
+		"best_time_at_unix": 0,
+		"best_time_build": "",
+		"highest_cleared_tier": 0,
 	}
 
 	assert_rejected(
@@ -151,7 +157,8 @@ func test_a_boss_record_with_as_many_wins_as_attempts_is_valid() -> void:
 		"wins": 4,
 		"best_time_ms": 1000,
 		"best_time_at_unix": 1,
-		"best_time_build": "0.1.0"
+		"best_time_build": "0.1.0",
+		"highest_cleared_tier": 0,
 	}
 
 	var save_data := assert_loaded(read_structure(document))

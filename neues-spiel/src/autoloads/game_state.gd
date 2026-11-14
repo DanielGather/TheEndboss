@@ -957,15 +957,22 @@ func record_boss_result(
 	is_victory: bool,
 	fight_time_ms: int,
 	finished_at_unix: int,
-	game_version: String
+	game_version: String,
+	tier: int = 1
 ) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	if game_content.get_boss_encounter(boss_id) == null:
+	var encounter := game_content.get_boss_encounter(boss_id)
+	if encounter == null:
 		return Outcome.failure(
 			ErrorCodes.BOSS_RESULT_UNKNOWN_BOSS,
 			"Dieser Boss ist unbekannt, sein Ergebnis wird nicht gebucht."
+		)
+	if tier < 1 or tier > _get_boss_tier_count(encounter):
+		return Outcome.failure(
+			ErrorCodes.BOSS_RESULT_INVALID_TIER,
+			"Diese Stufe hat der Boss nicht (Stufe %d), das Ergebnis wird nicht gebucht." % tier
 		)
 
 	_commit(
@@ -976,11 +983,26 @@ func record_boss_result(
 				is_victory,
 				fight_time_ms,
 				finished_at_unix,
-				game_version
+				game_version,
+				tier
 			)
 		)
 	)
 	return Outcome.success()
+
+
+## Die höchste wählbare Stufe dieses Bosses (PRD Balancing-Leiter 7.1): eine über der höchsten
+## geschafften, höchstens die letzte; 1 ohne Stufen, ohne Spiel oder für einen unbekannten Boss.
+func get_highest_unlocked_boss_tier(boss_id: String) -> int:
+	var encounter := game_content.get_boss_encounter(boss_id) if game_content != null else null
+	if encounter == null or encounter.tiers == null or save_data == null:
+		return 1
+	var record: BossRecord = save_data.boss_records.get(boss_id, BossRecord.create_empty())
+	return BossTierCalc.get_highest_unlocked_tier(encounter.tiers, record.highest_cleared_tier)
+
+
+static func _get_boss_tier_count(encounter: BossEncounterConfig) -> int:
+	return 1 if encounter.tiers == null else encounter.tiers.get_tier_count()
 
 
 ## Legt die in einem Dungeon-Lauf eingesammelten Gegner-Drops als Stapel in passende Taschen und ins

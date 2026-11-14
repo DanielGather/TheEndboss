@@ -54,6 +54,8 @@ extends Resource
 ## Alle Bosse mit ID und Name, in der Reihenfolge der Boss-Auswahl. Ein Boss, der hier fehlt, ist
 ## dem Spiel unbekannt: Sein Ergebnis wird nicht gebucht (`GameState.record_boss_result`).
 @export var boss_encounters: Array[BossEncounterConfig] = []
+## Alle Boss-Affixe; die Stufen der Bosse nennen sie über ihre ID (PRD Balancing-Leiter 7.2).
+@export var boss_affixes: BossAffixPoolConfig
 
 @export_group("Beute")
 ## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
@@ -464,6 +466,29 @@ func _validate_boss_encounters() -> Array[String]:
 		if seen_boss_ids.has(encounter.boss_id):
 			problems.append('doppelte boss_id "%s" in boss_encounters.' % encounter.boss_id)
 		seen_boss_ids[encounter.boss_id] = true
+		problems.append_array(_find_boss_affix_problems(encounter))
+	if boss_affixes != null:
+		_append_prefixed(problems, "boss_affixes", boss_affixes.validate())
+	return problems
+
+
+## Jede Affix-ID der Stufen eines Bosses steht im Pool.
+func _find_boss_affix_problems(encounter: BossEncounterConfig) -> Array[String]:
+	var problems: Array[String] = []
+	if encounter.tiers == null:
+		return problems
+	for tier in range(1, encounter.tiers.get_tier_count() + 1):
+		var tier_def := encounter.tiers.get_tier(tier)
+		if tier_def == null:
+			continue
+		for affix_id in tier_def.affix_ids:
+			if boss_affixes == null or boss_affixes.get_affix(affix_id) == null:
+				problems.append(
+					(
+						'Boss "%s", Stufe %d: Affix "%s" gibt es nicht.'
+						% [encounter.boss_id, tier, affix_id]
+					)
+				)
 	return problems
 
 

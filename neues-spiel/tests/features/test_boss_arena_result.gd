@@ -138,7 +138,8 @@ func test_the_result_is_saved_after_both_bookings() -> void:
 				"wins": 0,
 				"best_time_ms": -1,
 				"best_time_at_unix": 0,
-				"best_time_build": ""
+				"best_time_build": "",
+				"highest_cleared_tier": 0,
 			}
 		}
 	)

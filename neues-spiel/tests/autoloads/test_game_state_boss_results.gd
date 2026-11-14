@@ -90,7 +90,8 @@ func test_a_result_is_saved_once_at_the_end_of_the_fight() -> void:
 				"wins": 0,
 				"best_time_ms": -1,
 				"best_time_at_unix": 0,
-				"best_time_build": ""
+				"best_time_build": "",
+				"highest_cleared_tier": 0,
 			}
 		}
 	)
@@ -167,3 +168,27 @@ func test_a_win_from_an_old_save_gets_its_first_best_time() -> void:
 	game_state.record_boss_result(WARLOCK, true, 95000, 5000, "0.2.0")
 
 	assert_eq(_record_of(WARLOCK).wins, 3)
+
+
+# Stufen (PRD Balancing-Leiter 7.1)
+
+
+func test_a_victory_on_a_tier_opens_the_next_one() -> void:
+	start_with(SaveData.create_new(game_content))
+	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 1)
+
+	game_state.record_boss_result(WARLOCK, true, 60000, 1, "0.1.0", 1)
+	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 2)
+	game_state.record_boss_result(WARLOCK, false, 60000, 1, "0.1.0", 2)
+	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 2, "Niederlage öffnet nichts")
+	assert_eq(game_state.get_highest_unlocked_boss_tier("no_such_boss"), 1)
+
+
+func test_a_tier_the_boss_does_not_have_is_rejected_without_effect() -> void:
+	var before := SaveFixture.rich_save()
+	start_with(before)
+
+	for tier: int in [0, 5]:
+		var outcome := game_state.record_boss_result(WARLOCK, true, 60000, 1, "0.1.0", tier)
+
+		assert_rejected_without_effect(outcome, ErrorCodes.BOSS_RESULT_INVALID_TIER, before)

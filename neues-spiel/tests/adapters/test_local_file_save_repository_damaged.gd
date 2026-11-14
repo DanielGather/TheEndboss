@@ -58,7 +58,7 @@ func test_json_that_is_not_an_object_gives_the_structure_code() -> void:
 
 
 func test_a_save_of_another_schema_version_gives_the_version_code() -> void:
-	write_text(save_path(), '{"schema_version": 13}')
+	write_text(save_path(), '{"schema_version": 14}')
 
 	assert_eq(repository().load_game(game_content).code, ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION)
 

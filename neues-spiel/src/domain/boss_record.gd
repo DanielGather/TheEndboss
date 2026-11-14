@@ -20,6 +20,9 @@ var best_time_ms: int
 var best_time_at_unix: int
 ## Spielversion, in der die Bestzeit erzielt wurde; leer ohne Bestzeit.
 var best_time_build: String
+## Die höchste geschaffte Stufe (PRD Balancing-Leiter 7.1); 0 = noch keine. Nie negativ, über 0 nur
+## mit einem Sieg.
+var highest_cleared_tier: int
 
 
 static func create(
@@ -27,7 +30,8 @@ static func create(
 	win_count: int,
 	best_time: int,
 	best_time_unix: int,
-	best_time_game_version: String
+	best_time_game_version: String,
+	cleared_tier: int = 0
 ) -> BossRecord:
 	assert(win_count >= 0, "Die Siege sind nie negativ: %d" % win_count)
 	assert(
@@ -42,12 +46,17 @@ static func create(
 		)
 	)
 	assert(best_time_unix >= 0, "Der Zeitpunkt der Bestzeit ist nie negativ: %d" % best_time_unix)
+	assert(
+		cleared_tier == 0 or (cleared_tier > 0 and win_count > 0),
+		"Eine geschaffte Stufe braucht einen Sieg (Stufe %d, Siege %d)." % [cleared_tier, win_count]
+	)
 	var record := BossRecord.new()
 	record.attempts = attempt_count
 	record.wins = win_count
 	record.best_time_ms = best_time
 	record.best_time_at_unix = best_time_unix
 	record.best_time_build = best_time_game_version
+	record.highest_cleared_tier = cleared_tier
 	return record
 
 
@@ -64,14 +73,15 @@ func has_best_time() -> bool:
 ## Schreibt das Ergebnis eines Kampfes gut (`reportBossEncounterResult` in TheIdle): Jeder Kampf ist
 ## ein Versuch, ein Sieg zählt zusätzlich als Sieg. Ein Sieg, der schneller war als die Bestzeit
 ## (oder der erste), ersetzt alle drei Bestzeit-Felder; eine Niederlage ändert sie nie. Kampfdauer,
-## Zeitpunkt und Spielversion gibt der Aufrufer mit (die Domain kennt keine Uhr). Gibt ein neues
-## Objekt zurück.
+## Zeitpunkt und Spielversion gibt der Aufrufer mit (die Domain kennt keine Uhr). Ein Sieg auf
+## `tier` hebt die höchste geschaffte Stufe, nie senkt er sie. Gibt ein neues Objekt zurück.
 static func add_result(
 	record: BossRecord,
 	is_victory: bool,
 	fight_time_ms: int,
 	finished_at_unix: int,
-	game_version: String
+	game_version: String,
+	tier: int = 1
 ) -> BossRecord:
 	var attempt_count := record.attempts + 1
 	if not is_victory:
@@ -80,8 +90,10 @@ static func add_result(
 			record.wins,
 			record.best_time_ms,
 			record.best_time_at_unix,
-			record.best_time_build
+			record.best_time_build,
+			record.highest_cleared_tier
 		)
+	var cleared_tier := maxi(record.highest_cleared_tier, tier)
 	# Ein Sieg dauert mindestens eine Millisekunde, sonst bräche die Invariante der Bestzeit.
 	var victory_time_ms := maxi(fight_time_ms, 1)
 	if record.has_best_time() and victory_time_ms >= record.best_time_ms:
@@ -90,9 +102,17 @@ static func add_result(
 			record.wins + 1,
 			record.best_time_ms,
 			record.best_time_at_unix,
-			record.best_time_build
+			record.best_time_build,
+			cleared_tier
 		)
-	return create(attempt_count, record.wins + 1, victory_time_ms, finished_at_unix, game_version)
+	return create(
+		attempt_count,
+		record.wins + 1,
+		victory_time_ms,
+		finished_at_unix,
+		game_version,
+		cleared_tier
+	)
 
 
 ## Schreibt das Ergebnis dieses Boss in die Zähler aller Bosse gut: Hat er noch keinen, beginnt er
@@ -104,11 +124,12 @@ static func add_result_to_records(
 	is_victory: bool,
 	fight_time_ms: int,
 	finished_at_unix: int,
-	game_version: String
+	game_version: String,
+	tier: int = 1
 ) -> Dictionary[String, BossRecord]:
 	var previous_record: BossRecord = records.get(boss_id, create_empty())
 	var updated_records: Dictionary[String, BossRecord] = records.duplicate()
 	updated_records[boss_id] = add_result(
-		previous_record, is_victory, fight_time_ms, finished_at_unix, game_version
+		previous_record, is_victory, fight_time_ms, finished_at_unix, game_version, tier
 	)
 	return updated_records

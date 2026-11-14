@@ -11,13 +11,14 @@ extends RefCounted
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
 ## Opferseelen und Schildträger); sie zählen als Feuerball-Kills (nur der Feuerball richtet im
 ## Boss-Kampf Schaden an) und für die Meilensteine. Gibt die Berichte für den Ergebnis-Bildschirm
-## zurück.
+## zurück. `tier` ist die Stufe des Kampfs (PRD Balancing-Leiter 7.1).
 static func book(
 	boss_id: String,
 	is_victory: bool,
 	damage_dealt: float,
 	fight_time_ms: int,
-	defeated_targets: int
+	defeated_targets: int,
+	tier: int = 1
 ) -> CombatRunReports:
 	var fireball_kills_before := (
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
@@ -41,7 +42,8 @@ static func book(
 			is_victory,
 			fight_time_ms,
 			int(Time.get_unix_time_from_system()),
-			BuildInfoAdapter.get_version()
+			BuildInfoAdapter.get_version(),
+			tier
 		),
 		"Ergebnis",
 		boss_id

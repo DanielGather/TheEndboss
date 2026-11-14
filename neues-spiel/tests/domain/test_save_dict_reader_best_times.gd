@@ -18,7 +18,8 @@ func test_a_best_time_without_a_win_is_rejected() -> void:
 		"wins": 0,
 		"best_time_ms": 5000,
 		"best_time_at_unix": 1,
-		"best_time_build": "0.1.0"
+		"best_time_build": "0.1.0",
+		"highest_cleared_tier": 0,
 	}
 
 	assert_rejected(

@@ -49,7 +49,7 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 12)
+	assert_eq(upgraded["schema_version"], 13, "über 12 bis zur aktuellen Version")
 	assert_eq(upgraded["meta_progression"], {"total_kill_count": 0, "invested_points": {}})
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 0)

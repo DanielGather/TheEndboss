@@ -60,6 +60,8 @@ func test_the_boss_result_code_is_new() -> void:
 	# In TheIdle schreibt der Server das Ergebnis (`reportBossEncounterResult`); hier bucht es
 	# `GameState.record_boss_result` und lehnt einen unbekannten Boss ab.
 	assert_eq(ErrorCodes.BOSS_RESULT_UNKNOWN_BOSS, "BOSS_RESULT_UNKNOWN_BOSS")
+	# Neu (PRD Balancing-Leiter 7.1): eine Stufe, die der Boss nicht hat.
+	assert_eq(ErrorCodes.BOSS_RESULT_INVALID_TIER, "BOSS_RESULT_INVALID_TIER")
 
 
 func test_smelting_codes_are_new_and_few() -> void:

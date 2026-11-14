@@ -43,7 +43,7 @@ func test_a_version_10_document_gets_an_empty_mastery() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 12, "über 11 bis zur aktuellen Version")
+	assert_eq(upgraded["schema_version"], 13, "über 11 bis zur aktuellen Version")
 	assert_eq(upgraded["ability_mastery"], {})
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.ability_mastery, {} as Dictionary[StringName, AbilityMasteryProgress])

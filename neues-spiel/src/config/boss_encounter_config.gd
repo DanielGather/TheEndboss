@@ -22,6 +22,11 @@ extends Resource
 ## dort keine Todesanimation).
 @export var victory_result_delay_ms: int = 1200
 
+@export_group("Stufen")
+## Die Stufen des Bosses mit Affixen, Kurven und Zielstärke (PRD Balancing-Leiter 7). Leer = nur
+## eine Stufe, der Kampf wie bisher.
+@export var tiers: BossTierConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Dass die ID eine Beutetabelle hat, prüft der
 ## Config-Test (die Config kennt die Inhalte nicht).
@@ -31,6 +36,9 @@ func validate() -> Array[String]:
 		problems.append("boss_id fehlt.")
 	if display_name.strip_edges().is_empty():
 		problems.append("display_name fehlt.")
+	if tiers != null:
+		for tier_problem in tiers.validate():
+			problems.append("tiers: %s" % tier_problem)
 	if victory_result_delay_ms < 0:
 		problems.append(
 			"victory_result_delay_ms muss mindestens 0 sein (ist %d)." % victory_result_delay_ms

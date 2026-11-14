@@ -31,6 +31,8 @@ const _VERSION_WITH_JEWELER: int = 10
 const _VERSION_WITH_MASTERY: int = 11
 ## Die Version, auf die Dokumente der Version 11 gehoben werden (Account-Meilensteine).
 const _VERSION_WITH_META_PROGRESSION: int = 12
+## Die Version, auf die Dokumente der Version 12 gehoben werden (Boss-Stufen).
+const _VERSION_WITH_BOSS_TIERS: int = 13
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -60,7 +62,26 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_mastery(document)
 	while _read_version(document) == _VERSION_WITH_META_PROGRESSION - 1:
 		_upgrade_to_meta_progression(document)
+	while _read_version(document) == _VERSION_WITH_BOSS_TIERS - 1:
+		_upgrade_to_boss_tiers(document)
 	return document
+
+
+## Version 12 → 13 (PRD Balancing-Leiter 7.1): die höchste geschaffte Stufe je Boss. Jeder bisherige
+## Sieg war Stufe 1: mit Sieg 1, sonst 0. Ein schon vorhandenes Feld bleibt.
+static func _upgrade_to_boss_tiers(document: Dictionary) -> void:
+	var boss_records: Variant = document.get(SaveData.KEY_BOSS_RECORDS)
+	if typeof(boss_records) == TYPE_DICTIONARY:
+		for boss_id: Variant in boss_records:
+			var boss_record: Variant = boss_records[boss_id]
+			if (
+				typeof(boss_record) == TYPE_DICTIONARY
+				and not boss_record.has("highest_cleared_tier")
+			):
+				var wins: Variant = boss_record.get("wins", 0)
+				var has_won := typeof(wins) in [TYPE_INT, TYPE_FLOAT] and float(wins) > 0.0
+				boss_record["highest_cleared_tier"] = 1 if has_won else 0
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_BOSS_TIERS
 
 
 ## Version 11 → 12 (PRD Account-Meilensteine 7): Gesamt-Kills und verteilte Punkte, anfangs leer

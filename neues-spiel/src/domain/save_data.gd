@@ -39,7 +39,7 @@ extends RefCounted
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 12
+const SCHEMA_VERSION: int = 13
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -453,6 +453,7 @@ func to_dict() -> Dictionary:
 			"best_time_ms": boss_records[boss_id].best_time_ms,
 			"best_time_at_unix": boss_records[boss_id].best_time_at_unix,
 			"best_time_build": boss_records[boss_id].best_time_build,
+			"highest_cleared_tier": boss_records[boss_id].highest_cleared_tier,
 		}
 
 	var dungeon_progress_document := {}

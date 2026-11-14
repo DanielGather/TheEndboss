@@ -41,6 +41,8 @@ const BOSS_LOOT_NO_STORAGE_SPACE: String = "BOSS_LOOT_NO_STORAGE_SPACE"
 
 # Boss-Ergebnis buchen (neu: in TheIdle schreibt der Server es, reportBossEncounterResult)
 const BOSS_RESULT_UNKNOWN_BOSS: String = "BOSS_RESULT_UNKNOWN_BOSS"
+## Ein Boss-Ergebnis nennt eine Stufe, die der Boss nicht hat (neu, PRD Balancing-Leiter 7.1).
+const BOSS_RESULT_INVALID_TIER: String = "BOSS_RESULT_INVALID_TIER"
 # Schaffbarkeit eines Bosses ohne Ausrüstung (neu, PRD Boss3_Seelenhirte, Abschnitt 12)
 const BOSS_NOT_FEASIBLE: String = "BOSS_NOT_FEASIBLE"
 

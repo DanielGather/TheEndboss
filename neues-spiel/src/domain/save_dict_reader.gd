@@ -49,7 +49,12 @@ const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_sel
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
 const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "invested_points"]
 const _BOSS_RECORD_KEYS: Array[String] = [
-	"attempts", "wins", "best_time_ms", "best_time_at_unix", "best_time_build"
+	"attempts",
+	"wins",
+	"best_time_ms",
+	"best_time_at_unix",
+	"best_time_build",
+	"highest_cleared_tier"
 ]
 
 ## Die größte Ganzzahl, die ein Fließkommawert noch genau darstellt (2 hoch 53).
@@ -377,6 +382,9 @@ func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossR
 		var best_time_build := _read_text_or_empty(
 			record_document["best_time_build"], "%s.best_time_build" % record_label
 		)
+		var cleared_tier := _read_int(
+			record_document["highest_cleared_tier"], "%s.highest_cleared_tier" % record_label
+		)
 		var code := ErrorCodes.SAVE_INVALID_BOSS_RECORDS
 		var is_valid := (
 			_require(
@@ -400,10 +408,18 @@ func _read_boss_records(raw: Variant, label: String) -> Dictionary[String, BossR
 				code,
 				"%s.best_time_at_unix: darf nicht negativ sein." % record_label
 			)
+			and _require(
+				cleared_tier == 0 or (cleared_tier > 0 and wins > 0),
+				code,
+				(
+					"%s.highest_cleared_tier: muss 0 sein oder größer als 0 mit einem Sieg (ist %d)."
+					% [record_label, cleared_tier]
+				)
+			)
 		)
 		if is_valid:
 			records[boss_id] = BossRecord.create(
-				attempts, wins, best_time_ms, best_time_at_unix, best_time_build
+				attempts, wins, best_time_ms, best_time_at_unix, best_time_build, cleared_tier
 			)
 	return records
 
