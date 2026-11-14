@@ -179,7 +179,13 @@ func get_final_stats() -> FinalStats:
 	if save_data == null:
 		return CharacterStats.compute_final_stats([], {}, game_content)
 	return CharacterStats.compute_final_stats(
-		save_data.active_grid, save_data.item_upgrades, game_content, save_data.item_qualities
+		save_data.active_grid,
+		save_data.item_upgrades,
+		game_content,
+		save_data.item_qualities,
+		MetaBonusCalc.compute_bonus(
+			save_data.meta_progression.invested_points, game_content.meta_progression.bonus_pool
+		)
 	)
 
 
@@ -1172,6 +1178,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 ## Lager nicht.
 func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> bool:
 	if previous.active_grid != current.active_grid:
+		return true
+	if previous.meta_progression.invested_points != current.meta_progression.invested_points:
 		return true
 	for grid_entry in current.active_grid:
 		var level_before := ItemUpgrade.get_item_upgrade_level(

@@ -125,3 +125,13 @@ func test_without_a_game_nothing_can_be_invested() -> void:
 		ErrorCodes.GAME_STATE_NOT_LOADED
 	)
 	assert_eq(game_state.get_meta_progression().total_kill_count, 0)
+
+
+func test_an_invested_point_raises_the_final_value_and_announces_it() -> void:
+	start_with(_with_meta(10))
+	var hp_before := game_state.get_final_stats().max_hp.total
+
+	game_state.invest_milestone_point(Stats.StatKey.MAX_HP)
+
+	assert_almost_eq(game_state.get_final_stats().max_hp.total, hp_before + 50.0, 0.0001)
+	assert_signal_emitted(game_state, "stats_changed")

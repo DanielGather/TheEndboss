@@ -40,12 +40,14 @@ static func compute_item_stats(
 ## `item_upgrades` (Instanz-ID -> Stufe, fehlend = 0): `ItemUpgrade.get_upgrade_bonus_percent`
 ## summiert die Schritte der `ItemUpgradeConfig`, `StatCalculator.scale_item_stats` wendet sie auf
 ## alle Werte an. `item_qualities` (Instanz-ID -> Stufe, fehlend = Normal) ist der dritte Faktor je
-## Instanz (PRD Crafting-Qualität 4).
+## Instanz (PRD Crafting-Qualität 4). `milestone_bonus` sind die flachen Boni der
+## Account-Meilensteine (`MetaBonusCalc`); sie zählen wie Ausrüstung, `null` = keine.
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
 	game_content: GameContent,
-	item_qualities: Dictionary[String, int] = {}
+	item_qualities: Dictionary[String, int] = {},
+	milestone_bonus: StatBlock = null
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(active_grid, game_content)
 	var active_items: Array[ActiveItem] = []
@@ -71,7 +73,8 @@ static func compute_final_stats(
 		StatCalculator.create_base_stats(game_content.character_config),
 		active_items,
 		game_content.get_equipment_stats_by_item_id(),
-		game_content.character_config
+		game_content.character_config,
+		milestone_bonus
 	)
 
 

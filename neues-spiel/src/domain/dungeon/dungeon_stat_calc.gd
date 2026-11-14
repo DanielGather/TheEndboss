@@ -25,7 +25,12 @@ static func apply_weights(
 		dungeon_stats.set_breakdown(
 			definition.key,
 			StatBreakdown.create(
-				full.base, full.flat_bonus * weight, full.percent_bonus, clamped_total
+				full.base,
+				full.flat_bonus * weight,
+				full.percent_bonus,
+				clamped_total,
+				0.0,
+				full.milestone_bonus * weight
 			)
 		)
 	return dungeon_stats
