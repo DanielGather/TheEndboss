@@ -700,7 +700,7 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 - [x] **Etappe 7: Abschluss Kern** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
 - [x] **Etappe 8: Rang 2** — Versengen, Weitschuss, Rückstoß (`FireballTalents` an Werten, Feuerball und Treffer; Versengen und Rückstoß am Gegner über `DungeonHitApplier`); vorher `DungeonWorld` aufgeteilt — *neu*
 - [x] **Etappe 9: Rang 3** — Brand (`EnemyBurn`, Takte als Treffer über `HordeStep.burn_hits`, eigene Schadenszahl `DUNGEON_BURN`), Bumerang (Wende in `FireballFlight`, Rückweg in `DungeonFireball`) — *neu*
-- [ ] **Etappe 10: Rang 4** — Sonnenfeuer, Splitterglut, Glutsamen — *neu*
+- [x] **Etappe 10: Rang 4** — Sonnenfeuer (Größe über `FireballFlight.hit_radius_scale`, Tempo und Abklingzeit als Faktoren in der Summe), Splitterglut (`FireballShatter`), Glutsamen (`EmberPuddleField`, `EmberPuddlesView`) — *neu*
 - [ ] **Etappe 11: Rang 5** — `required_mastery_node` an den Level-up-Karten, Korona, Splitterregen, Flächenbrand — *neu*
 
 ---

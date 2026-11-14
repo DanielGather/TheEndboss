@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/knockback_effect.gd" id="10_knockback"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/burn_effect.gd" id="11_burn"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/boomerang_effect.gd" id="12_boomerang"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/sunfire_effect.gd" id="13_sunfire"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/shatter_effect.gd" id="14_shatter"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/ember_seed_effect.gd" id="15_ember_seed"]
 
 [sub_resource type="Resource" id="glutkraft_damage"]
 script = ExtResource("4_damage")
@@ -121,9 +124,66 @@ script = ExtResource("2_rank")
 required_kills = 3000
 options = Array[ExtResource("3_node")]([SubResource("brand"), SubResource("bumerang")])
 
+[sub_resource type="Resource" id="sonnenfeuer_sunfire"]
+script = ExtResource("13_sunfire")
+size_multiplier = 2.5
+speed_multiplier = 0.6
+cooldown_multiplier = 1.5
+
+[sub_resource type="Resource" id="sonnenfeuer"]
+script = ExtResource("3_node")
+id = &"fireball_sonnenfeuer"
+display_name = "Sonnenfeuer"
+description = "Der Feuerball wird zur kleinen Sonne: 2,5-mal so groß und durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 % länger bis zum nächsten Wurf."
+icon = "☀️"
+effects = Array[ExtResource("7_effect")]([SubResource("sonnenfeuer_sunfire")])
+
+[sub_resource type="Resource" id="splitterglut_shatter"]
+script = ExtResource("14_shatter")
+count = 5
+damage_percent = 35.0
+speed_px = 600.0
+range_px = 220.0
+visual_scale = 0.45
+lifesteal_coefficient = 0.5
+
+[sub_resource type="Resource" id="splitterglut"]
+script = ExtResource("3_node")
+id = &"fireball_splitterglut"
+display_name = "Splitterglut"
+description = "Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in alle Richtungen fliegen und je 35 % Schaden machen."
+icon = "✨"
+effects = Array[ExtResource("7_effect")]([SubResource("splitterglut_shatter")])
+
+[sub_resource type="Resource" id="glutsamen_ember_seed"]
+script = ExtResource("15_ember_seed")
+duration_ms = 2000.0
+radius_px = 50.0
+damage_percent = 20.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 40
+fill_color = Color(1, 0.42, 0.1, 0.45)
+edge_color = Color(1, 0.7, 0.25, 0.7)
+edge_width_px = 2.0
+z_index = -1
+
+[sub_resource type="Resource" id="glutsamen"]
+script = ExtResource("3_node")
+id = &"fireball_glutsamen"
+display_name = "Glutsamen"
+description = "Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
+icon = "🌱"
+effects = Array[ExtResource("7_effect")]([SubResource("glutsamen_ember_seed")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 7500
+options = Array[ExtResource("3_node")]([SubResource("sonnenfeuer"), SubResource("splitterglut"), SubResource("glutsamen")])
+
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"fireball"
 display_name = "Feuerball"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4")])
 glyph_layout = ExtResource("6_layout")

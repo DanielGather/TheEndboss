@@ -50,6 +50,20 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 					"Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir"
 					+ " zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
 				),
+				"Rang 4 – ab 7.500 Kills",
+				(
+					"Sonnenfeuer: Der Feuerball wird zur kleinen Sonne: 2,5-mal so groß und"
+					+ " durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 % länger"
+					+ " bis zum nächsten Wurf."
+				),
+				(
+					"Splitterglut: Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in"
+					+ " alle Richtungen fliegen und je 35 % Schaden machen."
+				),
+				(
+					"Glutsamen: Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die"
+					+ " alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
+				),
 			]
 			as Array[String]
 		)
