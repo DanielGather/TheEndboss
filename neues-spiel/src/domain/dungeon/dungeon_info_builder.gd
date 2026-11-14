@@ -42,7 +42,72 @@ static func build(
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):
 		data.add_section(talent_section)
+	for milestone_section in _build_milestones(game_content.meta_progression, texts):
+		data.add_section(milestone_section)
 	return data
+
+
+## Die Account-Meilensteine: wie sie funktionieren, die Boni je Punkt und die Schwellen.
+static func _build_milestones(
+	meta: MetaProgressionConfig, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var intro := InfoSection.create(texts.milestones_heading, InfoSection.Category.MILESTONES)
+	intro.add(InfoLine.create(texts.milestones_intro_text))
+	var bonuses := InfoSection.create(
+		texts.milestone_bonuses_heading, InfoSection.Category.MILESTONES
+	)
+	for bonus in meta.bonus_pool.bonuses:
+		var definition := Stats.get_definition(bonus.stat)
+		var value := Stats.format_stat_value(definition.format, bonus.value_per_point)
+		(
+			bonuses
+			. add(
+				(
+					InfoLine
+					. create(
+						(
+							texts
+							. milestone_bonus_format
+							. format(
+								{
+									"icon": bonus.icon,
+									"name": bonus.display_name,
+									"value": "+" + value.replace(".", ","),
+								}
+							)
+						)
+					)
+				)
+			)
+		)
+	var thresholds := InfoSection.create(
+		texts.milestone_list_heading, InfoSection.Category.MILESTONES
+	)
+	for milestone in meta.milestones.milestones:
+		(
+			thresholds
+			. add(
+				(
+					InfoLine
+					. create(
+						(
+							texts
+							. milestone_line_format
+							. format(
+								{
+									"kills":
+									GermanNumberFormat.format_whole_number(
+										milestone.required_kills
+									),
+									"points": milestone.points_awarded,
+								}
+							)
+						)
+					)
+				)
+			)
+		)
+	return [intro, bonuses, thresholds] as Array[InfoSection]
 
 
 ## Die Talentbäume: wie sie funktionieren, dann je Baum jeder Rang mit Schwelle und Optionen.

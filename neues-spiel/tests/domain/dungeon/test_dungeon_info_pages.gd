@@ -95,9 +95,10 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 		InfoSection.Category.ABILITIES, InfoSection.Category.UPGRADES, InfoSection.Category.TERMS
 	]
 
-	# Die Seiten der Bosse (Angriffe, Phasen und Wut) gehören nicht zu einem Dungeon, die Talente
-	# (am Ende der Aufzählung) schon.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 2)
+	# Die Seiten der Bosse (Angriffe, Phasen und Wut) gehören nicht zu einem Dungeon, Talente und
+	# Meilensteine (am Ende der Aufzählung) schon.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 3)
 	assert_has(data.get_categories(), InfoSection.Category.TALENTS)
+	assert_has(data.get_categories(), InfoSection.Category.MILESTONES)
 	for section in data.get_sections(DungeonInfoData.TOOLTIP_CATEGORIES):
 		assert_false(reference_pages.has(section.category), section.heading)

@@ -28,6 +28,8 @@ enum Category {
 	BOSS_EQUIPMENT,
 	## Die Talentbäume der Fähigkeiten (Ränge, Schwellen, Optionen).
 	TALENTS,
+	## Die Account-Meilensteine (Schwellen, Punkte, Boni).
+	MILESTONES,
 }
 
 ## Die Überschrift.

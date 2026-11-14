@@ -713,7 +713,7 @@ Grundlage: `docs/PRD_Account_Meilensteine.md` (Version 1.0, Entscheidung mit Dan
 - [x] **Etappe 4: Endwerte** — Meilenstein-Bonus als flacher Bonus wie Ausrüstung, im Dungeon gewichtet; Anzeige im Charakterfenster — *neu*
 - [x] **Etappe 5: Profil-Reiter „Meilensteine“** — Kopf mit Kills, Fortschritt und Punkten, Bonus-Liste mit +/−, nächste Meilensteine — *neu*
 - [x] **Etappe 6: Hinweis am Lauf-/Kampfende** — „Meilenstein erreicht“ mit Knopf „Zu den Meilensteinen“ — *neu*
-- [ ] **Etappe 7: Abschluss** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
+- [x] **Etappe 7: Abschluss** — Dev-Werkzeuge (nur Debug-Build), Regeln-Fenster, CHANGELOG, NOTES — *neu*
 
 ---
 

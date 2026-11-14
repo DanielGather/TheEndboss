@@ -51,6 +51,16 @@ var result_single_format: String = "Meilenstein erreicht: {kills} Kills – frei
 ## Der Knopf zum Profil-Reiter.
 @export var to_milestones_button_text: String = "Zu den Meilensteinen"
 
+@export_group("Dev-Werkzeuge")
+## Wie viele Gesamt-Kills ein Klick auf den Dev-Knopf gutschreibt (mindestens 1). Beispiel: 1000.
+@export var dev_kill_step: int = 1000
+## Der Knopf, der Kills gutschreibt; Platzhalter `{kills}`.
+@export var dev_add_kills_format: String = "Dev: +{kills} Kills"
+## Der Knopf, der alle Punkte zurücknimmt.
+@export var dev_withdraw_all_text: String = "Dev: alle Punkte zurück"
+## Der Knopf, der den Fortschritt zurücksetzt.
+@export var dev_reset_text: String = "Dev: zurücksetzen"
+
 @export_group("Nächste Meilensteine")
 ## Überschrift der Liste.
 @export var upcoming_heading: String = "Nächste Meilensteine"
@@ -82,6 +92,9 @@ func validate() -> Array[String]:
 		"result_single_format": PackedStringArray(["kills", "points"]),
 		"result_multi_format": PackedStringArray(["count", "points"]),
 		"to_milestones_button_text": PackedStringArray(),
+		"dev_add_kills_format": PackedStringArray(["kills"]),
+		"dev_withdraw_all_text": PackedStringArray(),
+		"dev_reset_text": PackedStringArray(),
 	}
 	for property_name in required:
 		problems.append_array(
@@ -89,6 +102,8 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), required[property_name]
 			)
 		)
+	if dev_kill_step < 1:
+		problems.append("dev_kill_step muss mindestens 1 sein (ist %d)." % dev_kill_step)
 	if upcoming_count < 1:
 		problems.append("upcoming_count muss mindestens 1 sein (ist %d)." % upcoming_count)
 	return problems

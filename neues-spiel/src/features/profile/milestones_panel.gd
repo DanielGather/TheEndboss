@@ -3,12 +3,16 @@ extends VBoxContainer
 ## Der Profil-Reiter „Meilensteine“ (PRD Account-Meilensteine 6.1): Gesamt-Kills, Fortschritt zum
 ## nächsten Meilenstein, freie Punkte, die Boni mit „−“ und „+“ und die nächsten Meilensteine. Liest
 ## nur den `GameState`; „+“ und „−“ gehen über `invest_milestone_point`/`withdraw_milestone_point`,
-## sofort und ohne Rückfrage. `refresh()` bei jedem Signal, das die Zahlen ändert.
+## sofort und ohne Rückfrage. `refresh()` bei jedem Signal, das die Zahlen ändert. Im Debug-Build
+## stehen unten Dev-Knöpfe (PRD 7): Kills gutschreiben, alle Punkte zurücknehmen, zurücksetzen.
 
 const MilestoneBonusRowScene = preload("res://src/features/profile/milestone_bonus_row.tscn")
 
 ## Texte und Maße.
 @export var ui_config: MilestonesUiConfig
+
+## Ist das ein Debug-Build? Nur dann gibt es die Dev-Knöpfe. Ein Test setzt es vor dem Einhängen.
+var is_debug_build: bool = OS.is_debug_build()
 
 var _message: String = ""
 
@@ -24,6 +28,7 @@ var _message: String = ""
 @onready var _message_label: Label = %MilestonesMessageLabel
 @onready var _upcoming_heading: Label = %UpcomingHeadingLabel
 @onready var _upcoming_list: VBoxContainer = %UpcomingList
+@onready var _dev_row: HBoxContainer = %MilestonesDevRow
 
 
 func _ready() -> void:
@@ -32,6 +37,7 @@ func _ready() -> void:
 	_upcoming_heading.text = ui_config.upcoming_heading
 	GameState.load_state_changed.connect(func(_state: int) -> void: refresh())
 	GameState.meta_progression_changed.connect(refresh)
+	_build_dev_row()
 	refresh()
 
 
@@ -117,6 +123,36 @@ func _show_upcoming(kills: int, milestones: MilestoneConfig) -> void:
 			)
 		)
 		_upcoming_list.add_child(line)
+
+
+func _build_dev_row() -> void:
+	_dev_row.visible = is_debug_build
+	if not is_debug_build:
+		return
+	_add_dev_button(
+		ui_config.dev_add_kills_format.format(
+			{"kills": GermanNumberFormat.format_whole_number(ui_config.dev_kill_step)}
+		),
+		func() -> void: GameState.debug_add_total_kills(ui_config.dev_kill_step)
+	)
+	_add_dev_button(ui_config.dev_withdraw_all_text, _withdraw_all)
+	_add_dev_button(ui_config.dev_reset_text, GameState.debug_reset_meta_progression)
+
+
+func _add_dev_button(text: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = &"SecondaryButton"
+	button.pressed.connect(action)
+	_dev_row.add_child(button)
+
+
+## Dev: nimmt jeden verteilten Punkt zurück (so oft wie nötig).
+func _withdraw_all() -> void:
+	var state := GameState.get_meta_progression()
+	for stat in state.invested_points:
+		for _point in state.get_invested(stat):
+			GameState.withdraw_milestone_point(stat)
 
 
 func _on_invest_requested(stat: Stats.StatKey) -> void:

@@ -58,7 +58,10 @@ func test_there_is_no_sign_out_no_password_reset_and_no_account_data() -> void:
 	var screen := _build_screen()
 
 	for found_button in screen.find_children("*", "Button", true, false):
-		assert_has(ALLOWED_BUTTON_TEXTS, (found_button as Button).text)
+		var button_text := (found_button as Button).text
+		if button_text.begins_with("Dev: "):
+			continue  # Dev-Knöpfe der Meilensteine, nur im Debug-Build
+		assert_has(ALLOWED_BUTTON_TEXTS, button_text)
 
 
 func test_the_screen_follows_the_game() -> void:

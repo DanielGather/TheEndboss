@@ -781,6 +781,25 @@ func get_available_milestone_points() -> int:
 	)
 
 
+## Nur für die Dev-Werkzeuge der Meilensteine (Debug-Build): schreibt Gesamt-Kills gut, ohne
+## Lauf. Speichert.
+func debug_add_total_kills(kills: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	_commit(save_data.with_meta_progression(_meta_with_kills(kills)))
+	return Outcome.success()
+
+
+## Nur für die Dev-Werkzeuge der Meilensteine (Debug-Build): 0 Kills, keine Punkte. Speichert.
+func debug_reset_meta_progression() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	_commit(save_data.with_meta_progression(MetaProgressionState.create_empty()))
+	return Outcome.success()
+
+
 ## Was der eben gebuchte Lauf zu den Meilensteinen beigetragen hat (`kills_before`: Gesamt-Kills
 ## vor dem Buchen); `null` ohne Spiel.
 func build_milestone_report(kills_before: int) -> MilestoneRunReport:

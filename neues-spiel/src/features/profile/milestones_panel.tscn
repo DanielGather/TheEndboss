@@ -69,3 +69,7 @@ theme_type_variation = &"SectionHeadingLabel"
 [node name="UpcomingList" type="VBoxContainer" parent="MilestonesTitledPanel/MilestonesContent"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="MilestonesDevRow" type="HBoxContainer" parent="MilestonesTitledPanel/MilestonesContent"]
+unique_name_in_owner = true
+layout_mode = 2

@@ -109,3 +109,31 @@ func test_the_ui_config_is_valid() -> void:
 	var config := load("res://src/config/meta/milestones_ui_config.tres") as MilestonesUiConfig
 
 	assert_eq(config.validate(), [] as Array[String])
+
+
+func _build_panel(is_debug_build: bool) -> MilestonesPanel:
+	var panel := (
+		load("res://src/features/profile/milestones_panel.tscn").instantiate() as MilestonesPanel
+	)
+	panel.is_debug_build = is_debug_build
+	return add_child_autofree(panel) as MilestonesPanel
+
+
+func test_the_dev_row_is_only_there_in_a_debug_build() -> void:
+	start_game_with(_with_meta(0))
+
+	assert_false(_build_panel(false).get_node("%MilestonesDevRow").visible)
+	assert_true(_build_panel(true).get_node("%MilestonesDevRow").visible)
+
+
+func test_the_dev_buttons_add_kills_withdraw_all_points_and_reset() -> void:
+	var points: Dictionary[Stats.StatKey, int] = {Stats.StatKey.MAX_HP: 1}
+	start_game_with(_with_meta(10, points))
+	var dev_buttons := _build_panel(true).get_node("%MilestonesDevRow").get_children()
+
+	(dev_buttons[0] as Button).pressed.emit()
+	assert_eq(GameState.get_meta_progression().total_kill_count, 1010)
+	(dev_buttons[1] as Button).pressed.emit()
+	assert_eq(GameState.get_meta_progression().get_invested_total(), 0)
+	(dev_buttons[2] as Button).pressed.emit()
+	assert_eq(GameState.get_meta_progression().total_kill_count, 0)

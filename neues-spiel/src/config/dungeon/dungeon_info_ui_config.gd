@@ -43,6 +43,7 @@ extends Resource
 	"Phasen",
 	"Ausrüstung",
 	"Talente",
+	"Meilensteine",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -170,6 +171,25 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Unter einer Karte, die Talente voraussetzt (Meisterkarte); Platzhalter `{talents}` (Namen).
 @export var upgrade_requires_talents_format: String = "Nur mit den Talenten {talents}"
 
+@export_group("Meilensteine")
+## Überschrift des Abschnitts, der die Meilensteine erklärt.
+@export var milestones_heading: String = "So funktionieren Meilensteine"
+## Erklärung der Meilensteine.
+@export_multiline var milestones_intro_text: String = (
+	"Jeder Kill zählt, egal mit welcher Fähigkeit, im Dungeon wie im Boss-Kampf. Bei festen"
+	+ ' Kill-Schwellen gibt es Punkte, die du im Profil (Reiter "Meilensteine") frei auf sechs'
+	+ " Boni verteilst und jederzeit kostenlos zurücknimmst. Die Boni zählen wie Ausrüstung, im"
+	+ " Dungeon also mit deren Gewicht."
+)
+## Überschrift der Boni.
+@export var milestone_bonuses_heading: String = "Boni je Punkt"
+## Ein Bonus; Platzhalter `{icon}`, `{name}` und `{value}` (mit Vorzeichen und Einheit).
+@export var milestone_bonus_format: String = "{icon} {name}: {value} je Punkt"
+## Überschrift der Schwellen.
+@export var milestone_list_heading: String = "Meilensteine"
+## Eine Schwelle; Platzhalter `{kills}` und `{points}` (Punkte der Belohnung).
+@export var milestone_line_format: String = "{kills} Kills → +{points}"
+
 @export_group("Bedienung")
 ## Beschriftung des Knopfes, der die Box zeigt (die Schrift hat keine Symbole: ein "i").
 @export var info_button_text: String = "i"
@@ -292,6 +312,12 @@ func validate() -> Array[String]:
 		"talent_rank_format": PackedStringArray(["rank", "kills"]),
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
+		"milestones_heading": PackedStringArray(),
+		"milestones_intro_text": PackedStringArray(),
+		"milestone_bonuses_heading": PackedStringArray(),
+		"milestone_bonus_format": PackedStringArray(["icon", "name", "value"]),
+		"milestone_list_heading": PackedStringArray(),
+		"milestone_line_format": PackedStringArray(["kills", "points"]),
 		"talents_heading": PackedStringArray(),
 		"talents_intro_text": PackedStringArray(),
 	}
