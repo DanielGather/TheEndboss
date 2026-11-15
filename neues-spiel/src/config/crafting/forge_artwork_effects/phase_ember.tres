@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PhaseEmberEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/phase_ember_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "phase_ember"
+display_name = "Phasenglut"
+description = "Dein Blink hinterlässt eine brennende Spur: {trail_s} s lang trifft sie alle {tick_s} s jeden Gegner darauf mit {trail_damage_percent} % deines Feuerball-Schadens. Am Ziel explodiert er und trifft im Umkreis von {explosion_radius} mit {explosion_damage_percent} %. (Wirkt bisher nur im Boss-Kampf.)"
+icon_ref = "artwork-phase-ember"
