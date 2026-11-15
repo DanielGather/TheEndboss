@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LastSparkEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/last_spark_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "last_spark"
+display_name = "Letzter Funke"
+description = "Fällt dein Leben unter {hp_percent} %, laufen Gegner und ihre Geschosse {duration_s} s lang mit {speed_percent} % Tempo, und jeder deiner Treffer ist kritisch. Du selbst bleibst schnell. Höchstens einmal je {cooldown_s} s."
+icon_ref = "artwork-last-spark"
