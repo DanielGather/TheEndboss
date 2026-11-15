@@ -712,8 +712,11 @@ func _install_practice_target() -> void:
 func _update_practice_readout() -> void:
 	if _practice_readout == null:
 		return
-	var fireball_duration_ms := Cooldown.calculate_cooldown_ms(
-		_weapon.fireball_config.base_cooldown_s, _fireball_stats.cooldown_reduction
+	var fireball_duration_ms := (
+		Cooldown.calculate_cooldown_ms(
+			_weapon.fireball_config.base_cooldown_s, _fireball_stats.cooldown_reduction
+		)
+		* _weapon.boost.cooldown_multiplier
 	)
 	var blink_duration_ms := Cooldown.calculate_cooldown_ms(
 		blink_config.base_cooldown_s, _cooldown_reduction

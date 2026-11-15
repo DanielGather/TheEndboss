@@ -120,6 +120,12 @@ func copy_struck_targets_from(parent: FireballFlight) -> void:
 	_struck_target_ids = parent._struck_target_ids.duplicate()
 
 
+## Merkt sich ein getroffenes Ziel der Arena (Durchschlag): `find_first_target` übergeht es ab
+## jetzt.
+func register_strike(target_id: int) -> void:
+	_struck_target_ids[str(target_id)] = true
+
+
 ## Bumerang: Hat er seine größte Reichweite erreicht?
 func has_reached_range() -> bool:
 	return max_range_px > 0.0 and traveled_px >= max_range_px
@@ -164,12 +170,15 @@ func get_status(
 ## der Liste; bei Gleichstand das vordere der Liste). `null`, wenn er keines berührt.
 ##
 ## Der Käfig (`CombatTarget.Kind.CAGE`, PRD 3.5) ist eine Wand: Berührt ist er, wenn der Feuerball
-## seine Kreislinie berührt, von innen wie von außen; innen fern der Wand fliegt er frei.
+## seine Kreislinie berührt, von innen wie von außen; innen fern der Wand fliegt er frei. Ein schon
+## getroffenes Ziel (`register_strike`, Durchschlag) zählt nicht mehr.
 func find_first_target(targets: Array[CombatTarget], hit_radius: float) -> CombatTarget:
 	var direction := velocity.normalized()
 	var first: CombatTarget = null
 	var first_entry := INF
 	for target in targets:
+		if _struck_target_ids.has(str(target.target_id)):
+			continue
 		var entry := _find_entry(target, hit_radius, direction)
 		if entry < first_entry:
 			first = target

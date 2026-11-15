@@ -1,0 +1,56 @@
+class_name BossFireballBoost
+extends RefCounted
+## Die Features der Schlüsselknoten des Passivbaums für den Feuerball im Boss-Kampf (Wunsch von
+## Daniel vom 15.11.2026: „Die Feature-Knoten sollen auch beim Boss wirken“). Dieselben Effekte wie
+## im Dungeon (`AbilityEffectTally`), übersetzt in die Arena: mehr Schaden, kürzere Abklingzeit,
+## schnellere Feuerbälle, zusätzliche Feuerbälle im Fächer, Durchschlag und Explosion. Die Talente
+## der Fähigkeit gelten im Boss-Kampf weiter nicht. Nach `from_effects` wird das Objekt nie
+## verändert; ohne Effekte ändert es nichts.
+
+## Faktor auf den Schaden (1 = unverändert).
+var damage_factor: float = 1.0
+## Faktor auf die Abklingzeit nach der Verringerung aus den Endwerten (1 = unverändert).
+var cooldown_multiplier: float = 1.0
+## Faktor auf die Fluggeschwindigkeit (1 = unverändert).
+var speed_factor: float = 1.0
+## Die Schüsse einer Salve: der Standard-Schuss, dann die zusätzlichen Feuerbälle.
+var projectile_plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
+## Wie viele Ziele ein Feuerball zusätzlich durchschlägt.
+var pierce_hits: int = 0
+## Radius der Explosion beim Einschlag; 0 = keine Explosion.
+var explosion_radius: float = 0.0
+## Schaden der Explosion relativ zum Treffer.
+var explosion_damage_multiplier: float = 1.0
+
+
+static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBoost:
+	var tally := AbilityEffectTally.from_effects(effects)
+	var boost := BossFireballBoost.new()
+	boost.damage_factor = 1.0 + tally.damage_bonus_percent / 100.0
+	boost.cooldown_multiplier = tally.cooldown_multiplier
+	boost.speed_factor = (
+		(1.0 + tally.projectile_speed_bonus_percent / 100.0) * tally.projectile_speed_multiplier
+	)
+	boost.projectile_plans = AbilityStats.build_projectile_plans(tally)
+	boost.pierce_hits = tally.pierce_hit_limit
+	boost.explosion_radius = tally.explosion_radius_px
+	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
+	return boost
+
+
+## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben.
+func apply_to_stats(stats: FireballCombatStats) -> FireballCombatStats:
+	return FireballCombatStats.create(
+		stats.damage * damage_factor, stats.crit_chance, stats.crit_damage, stats.cooldown_reduction
+	)
+
+
+## Tempo, Durchschlag und Explosion für einen eben abgeschossenen Feuerball (vor einem Kunstwerk
+## wie dem Glutkern, das seine eigene Explosion setzt).
+func apply_to_flight(flight: FireballFlight) -> void:
+	flight.velocity *= speed_factor
+	flight.pierce_hits_remaining = pierce_hits
+	if explosion_radius <= 0.0:
+		return
+	flight.explosion_radius = explosion_radius
+	flight.explosion_damage_multiplier = explosion_damage_multiplier

@@ -41,6 +41,10 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## den ganzen Kampf); ein Test setzt eigene.
 var effects: FireballEffects = FireballEffects.new()
 
+## Die Features der Schlüsselknoten des Passivbaums (mehr Feuerbälle, Durchschlag, Explosion,
+## Tempo, Abklingzeit, Schaden). `_ready` füllt sie aus dem Spielstand; ein Test setzt eigene.
+var boost: BossFireballBoost = BossFireballBoost.new()
+
 var _attack: FireballAttack = null
 var _pending_twins: Array[PendingTwin] = []
 var _sprite_frames: SpriteFrames = null
@@ -52,6 +56,7 @@ var _is_debug_visible: bool = false
 func _ready() -> void:
 	rng.randomize()
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
+	boost = BossFireballBoost.from_effects(GameState.get_passive_fireball_effects())
 	_attack = FireballAttack.create(fireball_config)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
@@ -63,9 +68,9 @@ func can_throw() -> bool:
 
 
 ## Startet die Abklingzeit (Basis aus der Config, `cooldown_reduction` aus den Endwerten): beim
-## Schussbefehl, nicht erst beim Erzeugen des Feuerballs.
+## Schussbefehl, nicht erst beim Erzeugen des Feuerballs. Ein Schlüsselknoten verkürzt sie weiter.
 func start_cooldown(cooldown_reduction: float) -> void:
-	_attack.start_cooldown(cooldown_reduction)
+	_attack.start_cooldown(cooldown_reduction, boost.cooldown_multiplier)
 
 
 ## Die Abklingzeit des Feuerballs (die Anzeige liest Restzeit und Fortschritt).
@@ -82,25 +87,25 @@ class PendingTwin:
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`
 ## (Bogenmaß, `Aim.launch_angle_rad`). Der Schaden wird jetzt aus den Charakterwerten gewürfelt. Ist
 ## der Schuss ein Glutkern, ist der Feuerball größer und explodiert; ein Zwillings-Schuss schickt
-## nach der Verzögerung einen zweiten Feuerball mit eigenem Wurf hinterher.
+## nach der Verzögerung einen zweiten Feuerball mit eigenem Wurf hinterher. Die Schlüsselknoten des
+## Passivbaums (`boost`) gelten für jeden Feuerball; ihre zusätzlichen Feuerbälle fliegen im Fächer
+## mit eigenem Wurf und ihrem Anteil am Schaden (ohne Zwillingsfeuer und Glutkern).
 func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
 	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
-	var flight := _attack.launch(origin, direction_rad, stats, rng)
-	if not effects.has_any():
-		_add_projectile(flight)
-		return
-
-	var plan := effects.plan_next_shot()
-	if plan.is_ember_core:
+	var boosted := boost.apply_to_stats(stats)
+	var flight := _launch_boosted(origin, direction_rad, boosted)
+	var plan: FireballShotPlan = effects.plan_next_shot() if effects.has_any() else null
+	if plan != null and plan.is_ember_core:
 		effects.mark_ember_core(flight)
 	_add_projectile(flight)
-	if not plan.fires_twin:
+	_launch_extra_projectiles(origin, direction_rad, boosted)
+	if plan == null or not plan.fires_twin:
 		return
 
 	var twin := PendingTwin.new()
 	twin.remaining_ms = effects.get_twin_delay_ms()
-	twin.flight = _attack.launch(
-		origin, direction_rad + effects.get_twin_angle_offset_rad(), stats, rng
+	twin.flight = _launch_boosted(
+		origin, direction_rad + effects.get_twin_angle_offset_rad(), boosted
 	)
 	effects.mark_twin(twin.flight)
 	_pending_twins.append(twin)
@@ -109,7 +114,7 @@ func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -
 ## Ein Feuerball des Spiegelbilds (PRD Schmiede-Kunstwerke 3, Runde 3): fliegt und trifft wie jeder
 ## andere, zählt aber nicht als eigener Schuss (kein Zwillingsfeuer, kein Glutkern, kein Ton).
 func launch_echo(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
-	_add_projectile(_attack.launch(origin, direction_rad, stats, rng))
+	_add_projectile(_launch_boosted(origin, direction_rad, boost.apply_to_stats(stats)))
 
 
 ## Ein Frame: lässt die Abklingzeit laufen, bewegt jeden Feuerball und meldet Treffer und
@@ -126,7 +131,9 @@ func advance(delta_ms: float, arena_size: Vector2, targets: Array[CombatTarget])
 		flight.advance(delta_ms / 1000.0)
 		var struck := flight.find_first_target(targets, fireball_config.hit_radius)
 		if struck != null:
-			_resolve_hit(projectile, struck, targets)
+			if _resolve_hit(projectile, struck, targets):
+				projectile.sync_to_flight()
+				still_flying.append(projectile)
 			continue
 		var status := flight.get_status(
 			null, fireball_config.hit_radius, arena_size, fireball_config.arena_exit_margin
@@ -160,15 +167,30 @@ func is_debug_visible() -> bool:
 	return _is_debug_visible
 
 
-## Ein Feuerball hat ein Ziel getroffen: Einschlag zeigen, melden, abräumen. Der zweite Feuerball
-## des Zwillingsfeuers meldet sich als Effekt-Treffer; ein Glutkern-Treffer meldet zusätzlich seine
-## Explosion an jedem Ziel, dessen Kreis im Radius liegt (auch am getroffenen).
+## Ein Feuerball hat ein Ziel getroffen: Einschlag zeigen, melden und abräumen, außer er schlägt
+## durch (Schlüsselknoten, nie durch die Wand des Käfigs): Dann fliegt er weiter und trifft dieses
+## Ziel nicht noch einmal. Gibt zurück, ob er weiterfliegt.
 func _resolve_hit(
 	projectile: FireballProjectile, struck: CombatTarget, targets: Array[CombatTarget]
-) -> void:
+) -> bool:
 	var flight := projectile.flight
 	_spawn_impact(flight.position)
-	projectile.queue_free()
+	var pierces := flight.pierce_hits_remaining > 0 and struck.kind != CombatTarget.Kind.CAGE
+	if pierces:
+		flight.pierce_hits_remaining -= 1
+		flight.register_strike(struck.target_id)
+	else:
+		projectile.queue_free()
+	_report_hit(flight, struck, targets)
+	return pierces
+
+
+## Meldet einen Treffer. Der zweite Feuerball des Zwillingsfeuers meldet sich als Effekt-Treffer;
+## ein Treffer mit Explosion (Glutkern, Schlüsselknoten) meldet zusätzlich die Explosion an jedem
+## Ziel, dessen Kreis im Radius liegt (auch am getroffenen).
+func _report_hit(
+	flight: FireballFlight, struck: CombatTarget, targets: Array[CombatTarget]
+) -> void:
 	if flight.is_twin:
 		effect_hit_registered.emit(
 			flight.position, flight.damage_roll, flight.lifesteal_coefficient, struck.target_id
@@ -213,6 +235,32 @@ func _release_due_twins(delta_ms: float) -> void:
 		else:
 			still_waiting.append(twin)
 	_pending_twins = still_waiting
+
+
+## Ein Feuerball mit eigenem Wurf und den Features der Schlüsselknoten (Tempo, Durchschlag,
+## Explosion); `stats` tragen den Schadensfaktor schon.
+func _launch_boosted(
+	origin: Vector2, direction_rad: float, stats: FireballCombatStats
+) -> FireballFlight:
+	var flight := _attack.launch(origin, direction_rad, stats, rng)
+	boost.apply_to_flight(flight)
+	return flight
+
+
+## Die zusätzlichen Feuerbälle der Schlüsselknoten: je einer im Fächer um die Flugrichtung, mit
+## seinem Anteil am Schaden.
+func _launch_extra_projectiles(
+	origin: Vector2, direction_rad: float, stats: FireballCombatStats
+) -> void:
+	for plan: AbilityProjectilePlan in boost.projectile_plans.slice(1):
+		var share := FireballCombatStats.create(
+			stats.damage * plan.damage_multiplier,
+			stats.crit_chance,
+			stats.crit_damage,
+			stats.cooldown_reduction
+		)
+		var angle := direction_rad + deg_to_rad(plan.angle_offset_deg)
+		_add_projectile(_launch_boosted(origin, angle, share))
 
 
 func _add_projectile(flight: FireballFlight) -> void:

@@ -94,6 +94,17 @@ func test_a_keystone_gives_the_fireball_its_feature() -> void:
 	)
 
 
+func test_the_boss_fight_gets_only_the_keystone_features() -> void:
+	# Im Boss-Kampf gelten die Schlüsselknoten, nicht die Talente (`get_passive_fireball_effects`).
+	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
+	start_with(_with_kills(1000, nodes))
+
+	var effects := game_state.get_passive_fireball_effects()
+
+	assert_eq(effects.size(), 1)
+	assert_true(effects[0] is AdditionalProjectilesEffect)
+
+
 func test_resetting_the_character_level_clears_kills_and_nodes_and_saves() -> void:
 	start_with(_with_kills(55, PackedStringArray([PATH_0, PATH_1])))
 	watch_signals(game_state)

@@ -87,7 +87,7 @@ static func compute(
 		character_stats.crit_chance,
 		character_stats.crit_damage,
 		character_stats.lifesteal,
-		_build_projectile_plans(tally),
+		build_projectile_plans(tally),
 		tally.pierce_hit_limit,
 		tally.explosion_radius_px,
 		tally.explosion_damage_multiplier,
@@ -96,7 +96,7 @@ static func compute(
 
 
 ## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings.
-static func _build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
+static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
 	var remaining_extra_projectiles := tally.extra_projectile_count
 	for fan in tally.extra_projectile_fans:

@@ -940,10 +940,14 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	var effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 	# Die Schlüsselknoten des Passivbaums geben dem Feuerball Features wie ein Talent.
 	if ability_id == AbilityHit.SOURCE_FIREBALL:
-		effects.append_array(
-			PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
-		)
+		effects.append_array(get_passive_fireball_effects())
 	return effects
+
+
+## Die Features der vergebenen Schlüsselknoten für den Feuerball, im Dungeon und im Boss-Kampf
+## (dort ohne die Talente); leer ohne Spiel.
+func get_passive_fireball_effects() -> Array[AbilityUpgradeEffect]:
+	return PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
 
 
 ## Die gewählten Talent-Knoten dieser Fähigkeit (für die Spielerstärke); leer ohne Baum oder ohne

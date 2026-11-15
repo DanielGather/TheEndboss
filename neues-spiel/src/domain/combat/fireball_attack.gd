@@ -28,9 +28,12 @@ func can_throw() -> bool:
 
 
 ## Startet die Abklingzeit (Basis aus der Config, mit `cooldown_reduction` aus den Charakterwerten):
-## beim Schussbefehl, nicht erst beim Erzeugen des Feuerballs.
-func start_cooldown(cooldown_reduction: float) -> void:
-	cooldown.start(_config.base_cooldown_s, cooldown_reduction)
+## beim Schussbefehl, nicht erst beim Erzeugen des Feuerballs. `multiplier` verkürzt sie danach
+## weiter (Schlüsselknoten des Passivbaums, `BossFireballBoost`); 1 = unverändert.
+func start_cooldown(cooldown_reduction: float, multiplier: float = 1.0) -> void:
+	cooldown.start_ms(
+		Cooldown.calculate_cooldown_ms(_config.base_cooldown_s, cooldown_reduction) * multiplier
+	)
 
 
 ## Lässt Zeit vergehen (das gedeckelte Delta des Frames in Millisekunden).
