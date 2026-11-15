@@ -752,6 +752,17 @@ Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Da
 - [ ] **Etappe 15: Abschluss Runde 3** — Regeln (aus dem Pool), CHANGELOG, NOTES erledigt; offen: Test durch Daniel, Blink im Dungeon entscheiden — *neu*
 - [x] **Etappe 16: Blink im Dungeon** — Daniel, 15.11.: von Anfang an verfügbar; Phasenglut und Spiegelbild wirken damit auch dort — *neu*
 
+## Passivbaum und Charakter-Level (neu, Wunsch von Daniel vom 15.11.2026)
+
+Ohne PRD, „erst bauen, dann nachjustieren“. Nach jeder Etappe `tools/check.ps1` grün, Commit.
+
+- [x] **Etappe 1: Domain und Config** — `CharacterLevel`, `PassiveTree`, `PassiveAllocation`, erster Baum (12 Gruppen) — *neu*
+- [x] **Etappe 2: Spielstand Schema 14** — `meta_progression.passive_nodes` — *neu*
+- [x] **Etappe 3: Spielzustand** — Level, Punkte, Vergeben, Boni in die Endwerte, Features für den Feuerball — *neu*
+- [x] **Etappe 4: Oberfläche** — Profil-Reiter mit gezeichnetem Baum — *neu*
+- [x] **Etappe 5: Regeln-Fenster, CHANGELOG, NOTES** — *neu*
+- [ ] **Etappe 6: Nachjustieren mit Daniel** — Werte, Aussehen, Verhältnis zu den Meilensteinen, Level-up-Hinweis — *neu*
+
 ---
 
 ## Phase 10 – Plattform
