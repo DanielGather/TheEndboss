@@ -707,6 +707,8 @@ Grundlage: `docs/PRD_Feuerball_Talentbaum.md` (Version 1.1, Entscheidungen mit D
 
 Grundlage: `docs/PRD_Account_Meilensteine.md` (Version 1.0, Entscheidung mit Daniel vom 14.11. oben im PRD: Reiter „Meilensteine“ im Profil). Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
+> **Entfernt am 15.11.2026** (Wunsch von Daniel): Die Meilensteine wurden durch Charakter-Level und Passivbaum ersetzt (siehe unten). Die Etappen bleiben als Verlauf stehen.
+
 - [x] **Etappe 1: Configs und Rechnung** — `MilestoneDef`, `MilestoneConfig`, `MetaBonusDef`, `MetaBonusPoolConfig`, `MetaProgressionResetConfig` mit Startwerten in `GameContent`; `AccountKillTracker`, `MilestoneCalc`, `MetaBonusCalc`, `MetaProgressionReset` — *neu*
 - [x] **Etappe 2: Spielstand** — `MetaProgressionState` (Gesamt-Kills, verteilte Punkte), Schema 12 mit Migration — *neu*
 - [x] **Etappe 3: Buchen und Verteilen** — Kills am Lauf-/Kampfende (Dungeon: alle Kills, Boss: jedes besiegte Ziel), Punkte verteilen und zurücknehmen, beide Reset-Arten über die Flags — *neu*
@@ -761,7 +763,10 @@ Ohne PRD, „erst bauen, dann nachjustieren“. Nach jeder Etappe `tools/check.p
 - [x] **Etappe 3: Spielzustand** — Level, Punkte, Vergeben, Boni in die Endwerte, Features für den Feuerball — *neu*
 - [x] **Etappe 4: Oberfläche** — Profil-Reiter mit gezeichnetem Baum — *neu*
 - [x] **Etappe 5: Regeln-Fenster, CHANGELOG, NOTES** — *neu*
-- [ ] **Etappe 6: Nachjustieren mit Daniel** — Werte, Aussehen, Verhältnis zu den Meilensteinen, Level-up-Hinweis — *neu*
+- [x] **Etappe 6: Meilensteine entfernt** — Spielstand Schema 15, Passivbaum als eigener Eintrag der Navigation, „Level-up!“ statt „Meilenstein erreicht“ am Lauf-/Kampfende, Balancing-Leiter mit Passivbaum-Knoten — *neu*
+- [x] **Etappe 7: Level im Charakterfenster** — Level, EP, freie Punkte, Knopf „Charakter-Level zurücksetzen“ mit Rückfrage — *neu*
+- [x] **Etappe 8: Schlüsselknoten im Boss-Kampf** — `BossFireballBoost` in der `FireballWeapon` — *neu*
+- [ ] **Etappe 9: Nachjustieren mit Daniel** — Werte, Aussehen, Anteil des Passivbaums an der Stärke — *neu*
 
 ---
 
