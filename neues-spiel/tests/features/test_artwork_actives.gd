@@ -141,6 +141,18 @@ func test_the_thirtieth_kill_starts_a_fire_nova_that_shakes_the_camera() -> void
 	assert_signal_emitted(actives, "shake_requested")
 
 
+func test_the_last_spark_starts_below_a_quarter_and_shakes_the_camera() -> void:
+	var actives := _actives(["last_spark"] as Array[String])
+	watch_signals(actives)
+
+	actives.on_player_damaged(0.3)
+	assert_signal_not_emitted(actives, "shake_requested", "über 25 %")
+	actives.on_player_damaged(0.2)
+
+	assert_signal_emitted(actives, "shake_requested")
+	assert_true(actives.has_any())
+
+
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	var targets: Array[CombatTarget] = [
 		CombatTarget.create(7, CircleHitbox.create(Vector2(5.0, 6.0), 30.0), CombatTarget.Kind.ADD)

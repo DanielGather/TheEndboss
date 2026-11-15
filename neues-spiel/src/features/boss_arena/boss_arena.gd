@@ -771,12 +771,13 @@ func _show_deflection(hit_position: Vector2, text: String) -> void:
 	_damage_numbers.add_child(number)
 
 
-## Kunstwerk-Effekte auf einen Treffer: Schmelzpunkt erhöht den Schaden auf das Ziel (je Treffer ein
-## Stapel, je Ziel gezählt), Krit-Glut verkürzt nach einem Krit die Abklingzeiten von Feuerball und
-## Blink.
+## Kunstwerk-Effekte auf einen Treffer: Im Letzten Funken ist er kritisch, Schmelzpunkt erhöht den
+## Schaden auf das Ziel (je Treffer ein Stapel, je Ziel gezählt), Krit-Glut verkürzt nach einem
+## Krit die Abklingzeiten von Feuerball und Blink.
 func _apply_offense(damage_roll: DamageRoll, target_id: int) -> DamageRoll:
 	if not _offense.has_any():
 		return damage_roll
+	damage_roll = _offense.force_crit(damage_roll, _fireball_stats.crit_damage)
 	var amount := _offense.amplify(str(target_id), damage_roll.damage, damage_roll.is_crit)
 	var reduction_ms := _offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
@@ -899,8 +900,10 @@ func _build_player_profile() -> PlayerCombatProfile:
 func _advance_boss(delta_ms: float) -> void:
 	if _boss == null:
 		return
+	# Im Letzten Funken laufen Boss und Geschosse langsamer, die Figur nicht.
+	var boss_scale := _tier_modifiers.speed_multiplier * _offense.get_world_time_scale()
 	var damage_to_player := _boss.advance(
-		delta_ms * _tier_modifiers.speed_multiplier, _player.get_hitbox(), arena_config.get_size()
+		delta_ms * boss_scale, _player.get_hitbox(), arena_config.get_size()
 	)
 	_damage_player(damage_to_player)
 	_apply_contact_damage()

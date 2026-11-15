@@ -5,7 +5,8 @@ extends Node2D
 ## `ArtworkOffense`); Runde 2: Glutsprung (fliegende Kugel nach Kills des Feuerballs), Aschenwirbel
 ## (Treffer des Feuerballs ziehen Gegner zusammen; Züge sind Treffer ohne Schaden mit `push`) und
 ## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`); Runde 3: Feuernova
-## (jeder n-te Kill startet eine große Welle um die Figur). Ein Baustein für
+## (jeder n-te Kill startet eine große Welle um die Figur) und das Glühen des Letzten Funken (Krits
+## und Tempo rechnet `ArtworkOffense`). Ein Baustein für
 ## Dungeon und Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild
 ## `advance` und
 ## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
@@ -46,6 +47,8 @@ var _heart: EmberHeart = null
 var _nova_def: FireNovaEffectDef = null
 var _nova: FireNova = null
 var _nova_burst: CPUParticles2D = null
+var _spark_def: LastSparkEffectDef = null
+var _spark_embers: CPUParticles2D = null
 var _pending_heal_fraction: float = 0.0
 var _player_position: Vector2 = Vector2.ZERO
 var _target_positions: Dictionary[String, Vector2] = {}
@@ -75,6 +78,8 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 			actives._heart = EmberHeart.create(effect)
 		elif effect is FireNovaEffectDef:
 			actives._setup_nova(effect)
+		elif effect is LastSparkEffectDef:
+			actives._setup_last_spark(effect)
 	actives.rng.randomize()
 	return actives
 
@@ -139,9 +144,11 @@ func advance(
 
 
 ## Die Figur hat Schaden genommen und steht jetzt bei `hp_fraction` ihres Lebens: Hitzestau fällt
-## auf 0, Rachefeuer startet einen Ring, wenn eine Schwelle unterschritten ist.
+## auf 0, Rachefeuer startet einen Ring und der Letzte Funke beginnt, wenn ihre Schwellen
+## unterschritten sind.
 func on_player_damaged(hp_fraction: float) -> void:
-	_offense.on_player_damaged()
+	if _offense.on_player_damaged(hp_fraction) and _spark_def != null:
+		shake_requested.emit(_spark_def.shake_px, _spark_def.shake_ms)
 	if _ring == null or not _ring.trigger(_player_position, hp_fraction):
 		return
 	if _ring_burst != null:
@@ -205,6 +212,7 @@ func has_any() -> bool:
 		or _vortex != null
 		or _heart != null
 		or _nova != null
+		or _spark_def != null
 	)
 
 
@@ -255,6 +263,20 @@ func _setup_nova(def: FireNovaEffectDef) -> void:
 	_nova_burst = _build_burst(
 		def.burst_particle_count, def.max_radius, def.expand_ms, def.burst_color
 	)
+
+
+## Letzter Funke: helle Funken, die um die Figur aufsteigen, solange er läuft.
+func _setup_last_spark(def: LastSparkEffectDef) -> void:
+	_spark_def = def
+	_spark_embers = _build_particles(def.ember_count, 0.8, def.ember_color)
+	_spark_embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	_spark_embers.emission_sphere_radius = def.glow_radius * 0.6
+	_spark_embers.direction = Vector2.UP
+	_spark_embers.spread = 60.0
+	_spark_embers.initial_velocity_min = 40.0
+	_spark_embers.initial_velocity_max = 90.0
+	_spark_embers.emitting = false
+	add_child(_spark_embers)
 
 
 ## Funken, die beim Auslösen einer Welle nach außen fliegen und etwa bei `max_radius` liegen
@@ -356,6 +378,9 @@ func _update_particles() -> void:
 	if _heat_embers != null:
 		_heat_embers.position = _player_position
 		_heat_embers.emitting = _offense.get_heat_fraction() >= _heat_def.embers_from_fraction
+	if _spark_embers != null:
+		_spark_embers.position = _player_position
+		_spark_embers.emitting = _offense.get_last_spark_fraction() > 0.0
 	if _orbit != null:
 		var stones := _orbit.get_stone_positions(_player_position)
 		for stone_index in _orbit_trails.size():
@@ -389,6 +414,13 @@ func _draw() -> void:
 			_draw_glow(
 				_player_position, _heat_def.glow_radius * pulse, _heat_def.glow_color, fraction
 			)
+	if _spark_def != null:
+		var spark_fraction := _offense.get_last_spark_fraction()
+		if spark_fraction > 0.0:
+			# Das Glühen pulsiert und wird zum Ende hin schwächer.
+			var pulse := 1.0 + 0.12 * sin(_time_s * 10.0)
+			var glow_radius := _spark_def.glow_radius * pulse
+			_draw_glow(_player_position, glow_radius, _spark_def.glow_color, spark_fraction)
 	if _orbit != null:
 		for stone in _orbit.get_stone_positions(_player_position):
 			var glow_radius := _orbit_def.stone_radius * _orbit_def.glow_scale

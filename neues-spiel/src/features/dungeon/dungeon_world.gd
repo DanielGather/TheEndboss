@@ -479,7 +479,8 @@ func _run_running_frame(delta_ms: float) -> void:
 	_regenerate(delta_ms)
 	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.lifesteal_rules)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
-	var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
+	var world_ms := delta_ms * _behaviors.offense.get_world_time_scale()  # Letzter Funke
+	var step := _horde.update(world_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
 	for debuff in step.debuffs:
 		_afflict(debuff)
@@ -757,7 +758,7 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
-	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked)
+	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked, _ability_character_stats)
 	_heal_by_lifesteal(
 		_hit_applier.apply(
 			hits, _player.position, _ability_character_stats.lifesteal, _unlocked, _run

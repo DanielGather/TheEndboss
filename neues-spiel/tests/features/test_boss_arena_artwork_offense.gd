@@ -86,6 +86,22 @@ func test_a_crit_shortens_fireball_and_blink_cooldowns() -> void:
 	assert_eq(arena._blink.cooldown.get_remaining_ms(), 850.0)
 
 
+func test_the_last_spark_turns_every_hit_into_a_crit() -> void:
+	# PRD Schmiede-Kunstwerke 3, Runde 3: Letzter Funke macht jeden Treffer kritisch (Regel 9: mit
+	# dem Krit-Schaden aus den Endwerten).
+	_start_with_effects(["last_spark"] as Array[String])
+	var arena := build_arena_with_boss()
+	_hit(arena, 100.0, false)
+	assert_eq(arena.get_damage_dealt(), 100.0, "noch nicht ausgelöst")
+
+	arena._offense.on_player_damaged(0.2)
+	_hit(arena, 100.0, false)
+
+	assert_almost_eq(
+		arena.get_damage_dealt(), 100.0 + 100.0 * arena._fireball_stats.crit_damage, 0.001
+	)
+
+
 func test_a_normal_hit_does_not_shorten_the_cooldowns() -> void:
 	_start_with_effects(["crit_ember"] as Array[String])
 	var arena := build_arena_with_boss()

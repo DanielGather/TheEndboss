@@ -8,10 +8,10 @@ extends RefCounted
 ## Die Schutz-Effekte der Kunstwerke im aktiven Raster (Funkenschild, Phönixfeder), zu Laufbeginn
 ## aus dem `GameState`; ihr Zustand gehört zu diesem Lauf.
 var defense: ArtworkDefense = ArtworkDefense.new()
-## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt, Hitzestau), ebenso.
+## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt, Hitzestau, Letzter Funke), ebenso.
 var offense: ArtworkOffense = ArtworkOffense.new()
 ## Die Kunstwerke der Schmiede mit eigener Wirkung (Glutorbit, Rachefeuer, Glühen des Hitzestaus,
-## Glutsprung, Aschenwirbel, Glutherz).
+## Glutsprung, Aschenwirbel, Glutherz, Feuernova, Glühen des Letzten Funken).
 var actives: ArtworkActives = null
 
 var _sparks: SparkField = SparkField.new()
@@ -107,12 +107,16 @@ func heal_by_ember_heart(
 	return true
 
 
-## Kunstwerk-Effekte auf die Treffer dieses Bildes: Schmelzpunkt erhöht den Schaden (die Treffer
+## Kunstwerk-Effekte auf die Treffer dieses Bildes: Im Letzten Funken wird jeder Treffer zum Krit
+## (mit dem Krit-Schaden aus `character_stats`), Schmelzpunkt erhöht den Schaden (die Treffer
 ## werden verändert), Krit-Glut verkürzt nach Krits die Abklingzeiten des Feuerballs (`fireball`)
 ## und aller freigeschalteten Fähigkeiten. Treffer des Feuerballs können den Aschenwirbel starten;
 ## Treffer ohne Schaden (seine Züge) zählen nicht.
 func apply_offense(
-	hits: Array[AbilityHit], fireball: AbilityCooldown, unlocked: UnlockedAbilities
+	hits: Array[AbilityHit],
+	fireball: AbilityCooldown,
+	unlocked: UnlockedAbilities,
+	character_stats: AbilityCharacterStats
 ) -> void:
 	if actives != null:
 		actives.on_hits(hits)
@@ -121,7 +125,11 @@ func apply_offense(
 	for hit in hits:
 		if hit.amount <= 0.0:
 			continue
-		hit.amount = offense.amplify(hit.target_id, hit.amount, hit.is_crit)
+		var roll := offense.force_crit(
+			DamageRoll.create(hit.amount, hit.is_crit), character_stats.crit_damage
+		)
+		hit.is_crit = roll.is_crit
+		hit.amount = offense.amplify(hit.target_id, roll.damage, roll.is_crit)
 	var reduction_ms := offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
 		fireball.shorten(reduction_ms)
