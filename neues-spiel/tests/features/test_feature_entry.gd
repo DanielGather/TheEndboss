@@ -56,14 +56,16 @@ func test_an_entry_with_only_a_panel_does_not_open_a_fullscreen_scene() -> void:
 	assert_true(entry.is_built())
 
 
-func test_the_real_registry_opens_no_fullscreen_scene_from_the_navigation() -> void:
+func test_the_real_registry_opens_only_the_passive_tree_from_the_navigation() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
 		return
 
+	# Seit 15.11.2026 füllt nur der Passivbaum das Fenster direkt aus der Navigation.
 	for entry in registry.entries:
-		assert_false(entry.opens_fullscreen_scene(), entry.label)
+		var is_passive_tree := entry.feature == FeatureFlags.Feature.PASSIVE_TREE
+		assert_eq(entry.opens_fullscreen_scene(), is_passive_tree, entry.label)
 	# Boss und Dungeon zeigen ihre Auswahl; sie bittet selbst um die Arena bzw. die Welt.
 	var boss_panel := registry.get_entry(FeatureFlags.Feature.BOSS).panel_scene
 	assert_eq(boss_panel.resource_path, "res://src/features/boss_arena/boss_select_panel.tscn")

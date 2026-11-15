@@ -1,12 +1,13 @@
 extends UiStateTestCase
 
-# Neu (Wunsch von Daniel vom 15.11.2026): Der Passivbaum hat einen Eintrag in der Navigation. Er
-# zeigt Level,
+# Neu (Wunsch von Daniel vom 15.11.2026): Der Passivbaum hat einen Eintrag in der Navigation und
+# füllt das ganze Fenster (`PassiveTreeScreen`, schließt mit „Zurück“ oder Esc). Er zeigt Level,
 # EP und freie Punkte und den Baum; ein Linksklick ohne Ziehen auf einen Knoten vergibt einen
 # Punkt, ein Rechtsklick nimmt ihn zurück, ein Fehlschlag steht als Meldung da. Echter Inhalt:
 # 1 EP je Kill, Level 2 ab 20 EP.
 
 const PageScene = preload("res://src/features/passive_tree/passive_tree_page.tscn")
+const ScreenScene = preload("res://src/features/passive_tree/passive_tree_screen.tscn")
 const REGISTRY_PATH: String = "res://src/features/main/feature_registry.tres"
 
 
@@ -43,7 +44,62 @@ func test_the_passive_tree_has_its_own_entry_in_the_navigation() -> void:
 
 	assert_not_null(entry)
 	assert_eq(entry.label, "Passivbaum")
-	assert_eq(entry.panel_scene, PageScene)
+	assert_eq(entry.fullscreen_scene, ScreenScene, "seit 15.11.2026 im ganzen Fenster")
+
+
+func test_the_back_button_asks_to_leave() -> void:
+	start_game_with(_with_kills(0))
+	var page := _open_page()
+	watch_signals(page)
+
+	var back_button := page.get_node("%PassiveBackButton") as Button
+	back_button.pressed.emit()
+
+	assert_eq(back_button.text, "← Zurück (Esc)")
+	assert_signal_emitted(page, "back_requested")
+
+
+func test_the_screen_closes_with_the_back_button_and_with_escape() -> void:
+	start_game_with(_with_kills(0))
+	var screen := add_child_autofree(ScreenScene.instantiate()) as PassiveTreeScreen
+	watch_signals(screen)
+
+	(screen.get_node("%PassiveTreePage") as PassiveTreePage).back_requested.emit()
+	var escape := InputEventAction.new()
+	escape.action = &"ui_cancel"
+	escape.pressed = true
+	screen._unhandled_input(escape)
+
+	assert_signal_emit_count(screen, "exit_requested", 2)
+
+
+func test_on_opening_the_whole_tree_fits_into_the_view() -> void:
+	# Die Fläche des Baums im Vollbild bei 1920 x 1080 (ohne Rand, Kopf- und Hinweiszeile).
+	start_game_with(_with_kills(0))
+	var view := _open_page().get_view()
+	view.size = Vector2(1888, 954)
+	view.reset_view()
+
+	var bounds := Rect2(Vector2.ZERO, view.size)
+	for node in GameState.get_passive_tree().get_nodes():
+		assert_true(bounds.has_point(view.world_to_screen(node.position)), node.id)
+	assert_lte(view.get_zoom(), view.ui_config.initial_zoom)
+
+
+func test_a_larger_view_fits_the_tree_again_until_the_player_moves_it() -> void:
+	# Beim Öffnen hat die Ansicht erst ihre kleinste Größe, das Vollbild kommt ein Bild später.
+	start_game_with(_with_kills(0))
+	var view := _open_page().get_view()
+	var small_zoom := view.get_zoom()
+
+	view.size = Vector2(1888, 954)
+	var fitted_zoom := view.get_zoom()
+	view._zoom_at(view.size / 2.0, view.ui_config.zoom_step)
+	var zoomed := view.get_zoom()
+	view.size = Vector2(1400, 800)
+
+	assert_gt(fitted_zoom, small_zoom)
+	assert_eq(view.get_zoom(), zoomed, "nach eigenem Zoom bleibt die Ansicht")
 
 
 func test_the_header_shows_level_xp_and_free_points() -> void:

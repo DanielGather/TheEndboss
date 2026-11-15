@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_page.tscn" id="2_page"]
+
+[node name="PassiveTreeScreen" type="Node2D"]
+script = ExtResource("1_screen")
+
+[node name="ScreenLayer" type="CanvasLayer" parent="."]
+
+[node name="Background" type="Panel" parent="ScreenLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="ScreenLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="PassiveTreePage" parent="ScreenLayer/Margin" instance=ExtResource("2_page")]
+unique_name_in_owner = true
+layout_mode = 2

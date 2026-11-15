@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/panel/dungeon_panel.tscn" id="8_dungeon"]
 [ext_resource type="PackedScene" path="res://src/features/jewelcrafting/jewelcrafting_panel.tscn" id="9_jewel"]
 [ext_resource type="PackedScene" path="res://src/features/talents/talents_screen.tscn" id="10_talents"]
-[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_page.tscn" id="11_passive_tree"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_screen.tscn" id="11_passive_tree"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -69,8 +69,7 @@ shows_side_column = false
 script = ExtResource("1_3eom8")
 feature = 8
 label = "Passivbaum"
-panel_scene = ExtResource("11_passive_tree")
-shows_side_column = false
+fullscreen_scene = ExtResource("11_passive_tree")
 
 [resource]
 script = ExtResource("3_tr0cq")

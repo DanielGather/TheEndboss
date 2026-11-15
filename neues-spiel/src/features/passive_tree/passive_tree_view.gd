@@ -31,6 +31,9 @@ var _available_points: int = 0
 var _zoom: float = 1.0
 var _pan: Vector2 = Vector2.ZERO
 var _has_view: bool = false
+## Hat der Spieler die Ansicht verschoben oder gezoomt? Bis dahin passt sie sich jeder neuen Größe
+## an (`reset_view`).
+var _is_view_moved: bool = false
 var _soft_dot: GradientTexture2D = null
 var _hovered_id: String = ""
 var _is_pressing: bool = false
@@ -74,18 +77,33 @@ func show_tree(tree: PassiveTree, allocated: PackedStringArray, available_points
 	queue_redraw()
 
 
-## Stellt die Ansicht auf den Anfang: der Start in der Mitte, Zoom `initial_zoom`.
+## Stellt die Ansicht auf den Anfang: der Start in der Mitte, Zoom `initial_zoom`, kleiner, wenn der
+## ganze Baum sonst nicht ins Bild passt (Übersicht beim Öffnen).
 func reset_view() -> void:
 	if _tree == null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	_zoom = clampf(ui_config.initial_zoom, ui_config.min_zoom, ui_config.max_zoom)
+	_zoom = clampf(_find_fitting_zoom(), ui_config.min_zoom, ui_config.max_zoom)
 	_pan = Vector2.ZERO
 	_has_view = true
+	_is_view_moved = false
 	queue_redraw()
 
 
 func get_zoom() -> float:
 	return _zoom
+
+
+## `initial_zoom` oder der größte Zoom, bei dem jeder Knoten samt der Scheibe eines großen Knotens
+## um den Start herum ins Bild passt, je nachdem, was kleiner ist.
+func _find_fitting_zoom() -> float:
+	var padding := ui_config.notable_radius * ui_config.notable_plate_scale
+	var extent := Vector2.ZERO
+	for node in _tree.get_nodes():
+		extent = extent.max(node.position.abs() + Vector2.ONE * padding)
+	if extent.x <= 0.0 or extent.y <= 0.0:
+		return ui_config.initial_zoom
+	var fitting := minf(size.x / (2.0 * extent.x), size.y / (2.0 * extent.y))
+	return minf(ui_config.initial_zoom, fitting)
 
 
 func world_to_screen(world_position: Vector2) -> Vector2:
@@ -172,6 +190,7 @@ func _on_mouse_moved(motion: InputEventMouseMotion) -> void:
 			_is_dragging = moved > ui_config.drag_threshold_px
 		if _is_dragging:
 			_pan += motion.relative
+			_is_view_moved = true
 	var hovered := find_node_at(motion.position)
 	if hovered != _hovered_id:
 		_hovered_id = hovered
@@ -182,11 +201,12 @@ func _zoom_at(screen_position: Vector2, factor: float) -> void:
 	var anchor := (screen_position - size / 2.0 - _pan) / _zoom
 	_zoom = clampf(_zoom * factor, ui_config.min_zoom, ui_config.max_zoom)
 	_pan = screen_position - size / 2.0 - anchor * _zoom
+	_is_view_moved = true
 	queue_redraw()
 
 
 func _on_resized() -> void:
-	if not _has_view:
+	if not _is_view_moved:
 		reset_view()
 
 

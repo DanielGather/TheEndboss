@@ -14,6 +14,11 @@ ui_config = ExtResource("2_ui")
 layout_mode = 2
 theme_type_variation = &"WideGapHBox"
 
+[node name="PassiveBackButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
 [node name="PassiveTitleLabel" type="Label" parent="Header"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -199,11 +199,17 @@ func _close_fullscreen_scene(closing_scene: FullscreenFeature) -> void:
 
 
 ## Schließt die Vollbild-Szene und zeigt dieses Feature (wie ein Klick auf seinen Navigationsknopf).
-## Ohne Knopf (abgeschaltet oder selbst ein Vollbild) bleibt das Feature, das vorher gewählt war.
+## Ist das Feature selbst ein Vollbild (der Passivbaum), öffnet es dieses. Ohne Knopf (abgeschaltet)
+## bleibt das Feature, das vorher gewählt war.
 func _leave_fullscreen_for_feature(
 	feature: FeatureFlags.Feature, closing_scene: FullscreenFeature
 ) -> void:
 	_close_fullscreen_scene(closing_scene)
+	var entry := registry.get_entry(feature)
+	if entry != null and entry.opens_fullscreen_scene():
+		if GameState.game_content.feature_flags.is_enabled(feature):
+			_open_fullscreen(entry.fullscreen_scene)
+		return
 	var nav_button: Button = _nav_buttons_by_feature.get(feature)
 	if nav_button == null:
 		return

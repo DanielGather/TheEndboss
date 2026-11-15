@@ -70,7 +70,7 @@ func test_the_seventh_panel_is_the_profile_screen() -> void:
 func test_every_feature_has_a_real_panel() -> void:
 	var main := build_main()
 
-	assert_eq(panels(main).size(), 9)
+	assert_eq(panels(main).size(), 8, "neun Einträge, der Passivbaum ist ein Vollbild")
 	for panel in panels(main):
 		assert_false(panel is BossArena)
 		assert_false(panel is PlaceholderPanel)
@@ -79,7 +79,7 @@ func test_every_feature_has_a_real_panel() -> void:
 func test_a_feature_without_a_scene_shows_the_placeholder() -> void:
 	var main := _build_main_with_an_unbuilt_dungeon()
 
-	assert_eq(panels(main).size(), 9)
+	assert_eq(panels(main).size(), 8)
 	assert_true(panels(main)[4] is PlaceholderPanel)
 
 

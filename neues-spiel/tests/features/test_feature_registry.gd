@@ -103,19 +103,20 @@ func test_an_entry_shows_the_side_column_by_default() -> void:
 func test_only_wide_screens_hide_the_side_column() -> void:
 	# Raster, Lager und Verbessern-Fenster (Charakter, Dungeon) und die Rezeptliste mit Detail des
 	# Juwelier (801 Pixel, neben Navigation und Seitenspalte blieben nur 546) und die Glyphe der
-	# Talente und der Passivbaum brauchen die Breite.
+	# Talente brauchen die Breite. Der Passivbaum ist ein Vollbild (ohne Seitenspalte).
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
 		return
 
 	for entry in registry.entries:
+		if entry.opens_fullscreen_scene():
+			continue
 		var expected_to_show := (
 			entry.feature != FeatureFlags.Feature.CHARACTER
 			and entry.feature != FeatureFlags.Feature.DUNGEON
 			and entry.feature != FeatureFlags.Feature.JEWELCRAFTING
 			and entry.feature != FeatureFlags.Feature.TALENTS
-			and entry.feature != FeatureFlags.Feature.PASSIVE_TREE
 		)
 		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
 

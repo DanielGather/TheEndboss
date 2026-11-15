@@ -25,6 +25,8 @@ extends Resource
 @export var level_up_result_format: String = "Level-up! Level {level} - freie Punkte: {points}"
 ## Knopf auf dem Ergebnis-Bildschirm.
 @export var to_passive_tree_button_text: String = "Zum Passivbaum"
+## Knopf oben links, der das Vollbild des Baums schließt (wie Esc).
+@export var back_button_text: String = "← Zurück (Esc)"
 ## Ohne Spielstand.
 @export var not_loaded_text: String = "Noch kein Spielstand geladen."
 ## Art im Infokasten.
@@ -55,7 +57,8 @@ extends Resource
 @export var notable_plate_scale: float = 3.2
 ## Breite der Verbindungen in Einheiten.
 @export var link_width: float = 3.0
-## Zoom beim Öffnen, mit dem Start in der Mitte (größer als 0). Beispiel: 0,7.
+## Zoom beim Öffnen, mit dem Start in der Mitte (größer als 0); kleiner, wenn der ganze Baum sonst
+## nicht ins Bild passt. Beispiel: 0,7.
 @export var initial_zoom: float = 0.7
 ## Grenzen des Zooms (größer als 0). Beispiel: 0,3 und 2,5.
 @export var min_zoom: float = 0.3

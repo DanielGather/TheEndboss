@@ -5,7 +5,12 @@ extends VBoxContainer
 ## Bedienung. Liest nur den `GameState`; Vergeben und Zurücknehmen gehen über
 ## `allocate_passive_node` und `refund_passive_node`, sofort und ohne Rückfrage. Ein Fehlschlag
 ## steht als Meldung über dem Baum. `refresh()` bei jedem Signal, das Level oder Baum ändert. Im
-## Debug-Build schreibt ein Dev-Knopf Kills gut (zum Testen der Level-ups).
+## Debug-Build schreibt ein Dev-Knopf Kills gut (zum Testen der Level-ups). Seit 15.11.2026 füllt
+## die Seite das ganze Fenster (`PassiveTreeScreen`); der Knopf „Zurück“ oben links bittet um das
+## Schließen.
+
+## Der Spieler will den Baum verlassen (Knopf „Zurück“).
+signal back_requested
 
 @export var ui_config: PassiveTreeUiConfig
 
@@ -14,6 +19,7 @@ var is_debug_build: bool = OS.is_debug_build()
 
 var _message: String = ""
 
+@onready var _back_button: Button = %PassiveBackButton
 @onready var _title_label: Label = %PassiveTitleLabel
 @onready var _level_label: Label = %PassiveLevelLabel
 @onready var _xp_bar: ProgressBar = %PassiveXpBar
@@ -25,6 +31,8 @@ var _message: String = ""
 
 
 func _ready() -> void:
+	_back_button.text = ui_config.back_button_text
+	_back_button.pressed.connect(back_requested.emit)
 	_title_label.text = ui_config.title_text
 	_hint_label.text = ui_config.hint_text
 	_not_loaded_label.text = ui_config.not_loaded_text

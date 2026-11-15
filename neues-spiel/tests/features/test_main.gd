@@ -92,7 +92,7 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 			as Array[String]
 		)
 	)
-	assert_eq(panels(main).size(), 8)
+	assert_eq(panels(main).size(), 7, "der Passivbaum ist ein Vollbild, kein Panel")
 
 
 func test_the_loot_panel_is_gone_because_material_lives_in_the_containers() -> void:
