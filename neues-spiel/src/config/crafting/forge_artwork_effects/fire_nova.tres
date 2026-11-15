@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FireNovaEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/fire_nova_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "fire_nova"
+display_name = "Feuernova"
+description = "Jeder {kills_per_nova}. Kill löst um dich eine große Feuerwelle aus (Radius {max_radius}), die jeden Gegner einmal mit {damage_percent} % deines Feuerball-Schadens trifft. (Wirkt bisher nur im Dungeon.)"
+icon_ref = "artwork-fire-nova"
