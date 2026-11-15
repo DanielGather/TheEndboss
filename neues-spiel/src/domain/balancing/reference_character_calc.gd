@@ -2,15 +2,15 @@ class_name ReferenceCharacterCalc
 extends RefCounted
 ## Endwerte, Spielerstärke und Aufteilung nach Quelle einer Referenzfigur (PRD Balancing-Leiter 10),
 ## ohne Spielstand: dieselben Rechnungen wie für die echte Figur (`CharacterStats`,
-## `MetaBonusCalc`, `PlayerPower`, `PowerBreakdown`). Reine Funktionen (Regel 5).
+## `PassiveAllocation`, `PlayerPower`, `PowerBreakdown`). Reine Funktionen (Regel 5).
 
 
-## Die Endwerte der Figur, wahlweise ohne Ausrüstung oder ohne Meilensteine (für die Aufteilung).
+## Die Endwerte der Figur, wahlweise ohne Ausrüstung oder ohne Passivbaum (für die Aufteilung).
 static func compute_stats(
 	figure: ReferenceCharacterDef,
 	content: GameContent,
 	with_gear: bool = true,
-	with_milestones: bool = true
+	with_passive_tree: bool = true
 ) -> FinalStats:
 	var grid: Array[GridItemEntry] = []
 	var upgrades: Dictionary[String, int] = {}
@@ -22,12 +22,12 @@ static func compute_stats(
 			grid.append(GridItemEntry.create(instance_id, gear_def.item_id, 0, 0, 0))
 			upgrades[instance_id] = gear_def.upgrade_level
 			qualities[instance_id] = gear_def.quality
-	var milestone_bonus: StatBlock = null
-	if with_milestones:
-		milestone_bonus = MetaBonusCalc.compute_bonus(
-			figure.milestone_points, content.meta_progression.bonus_pool
+	var passive_bonus: StatBlock = null
+	if with_passive_tree:
+		passive_bonus = PassiveAllocation.compute_bonus(
+			PassiveTree.build(content.passive_tree), figure.passive_nodes
 		)
-	return CharacterStats.compute_final_stats(grid, upgrades, content, qualities, milestone_bonus)
+	return CharacterStats.compute_final_stats(grid, upgrades, content, qualities, passive_bonus)
 
 
 ## Die gewählten Talent-Knoten der Figur (unbekannte IDs fehlen; `GameContent` meldet sie).
@@ -54,7 +54,7 @@ static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -
 	)
 
 
-## Woher die Stärke der Figur kommt (Ausrüstung, Meilensteine, Talente).
+## Woher die Stärke der Figur kommt (Ausrüstung, Passivbaum, Talente).
 static func compute_breakdown(
 	figure: ReferenceCharacterDef, content: GameContent
 ) -> PowerBreakdown:

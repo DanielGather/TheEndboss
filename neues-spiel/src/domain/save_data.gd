@@ -38,11 +38,14 @@ extends RefCounted
 ## Version 14 (Passivbaum, Wunsch von Daniel vom 15.11.2026): `meta_progression.passive_nodes` hält
 ## die vergebenen Knoten; ein Dokument der Version 13 bekommt eine leere Liste.
 ##
+## Version 15 (15.11.2026): Die Account-Meilensteine sind entfallen; `meta_progression` hält nur
+## noch Gesamt-Kills und Knoten, `invested_points` fällt bei der Migration weg.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 14
+const SCHEMA_VERSION: int = 15
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -103,7 +106,7 @@ var quality_pity: Dictionary[Skills.SkillType, int] = {}
 ## Fortschritt je Fähigkeit in ihrem Talentbaum (`AbilityHit.source_ability_id` ->
 ## `AbilityMasteryProgress`). Eine Fähigkeit ohne Eintrag hat 0 Kills und keine Wahl.
 var ability_mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
-## Gesamt-Kills und verteilte Punkte der Account-Meilensteine.
+## Gesamt-Kills (Charakter-Level) und vergebene Knoten des Passivbaums.
 var meta_progression: MetaProgressionState
 
 
@@ -157,7 +160,7 @@ static func create_new(game_content: GameContent) -> SaveData:
 
 ## Ein Neustart von ganz vorne, der die Aufzeichnungen behält: Alles ist wie bei `create_new`, nur
 ## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte), die Boss-Rekorde und der Fortschritt
-## der Talentbäume stammen von hier. Die Meilensteine bleiben, wenn die Config es sagt
+## der Talentbäume stammen von hier. Level und Passivbaum bleiben, wenn die Config es sagt
 ## (`MetaProgressionReset.on_soft_reset`).
 func restarted_keeping_records(game_content: GameContent) -> SaveData:
 	return (
@@ -537,21 +540,12 @@ func _mastery_to_dictionary() -> Dictionary:
 	return written_mastery
 
 
-## Die verteilten Punkte stehen unter dem Namen des Werts in Kleinbuchstaben ("attack_damage").
+## Gesamt-Kills und die vergebenen Knoten des Passivbaums.
 func _meta_to_dictionary() -> Dictionary:
-	var written_points := {}
-	for stat in meta_progression.invested_points:
-		written_points[get_stat_key(stat)] = meta_progression.invested_points[stat]
 	return {
 		"total_kill_count": meta_progression.total_kill_count,
-		"invested_points": written_points,
 		"passive_nodes": Array(meta_progression.passive_node_ids),
 	}
-
-
-## Der Schlüssel eines Charakterwerts im Dokument ("attack_damage").
-static func get_stat_key(stat: Stats.StatKey) -> String:
-	return Stats.get_key_name(stat).to_lower()
 
 
 func _pity_to_dictionary() -> Dictionary:

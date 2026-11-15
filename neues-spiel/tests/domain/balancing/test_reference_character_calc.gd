@@ -2,7 +2,7 @@ extends GutTest
 
 # Neu (PRD Balancing-Leiter 10): Aus einer Referenzfigur werden Endwerte, Spielerstärke und die
 # Aufteilung nach Quelle gerechnet, mit denselben Rechnungen wie für die echte Figur. Echter Inhalt:
-# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Meilenstein-Punkt Leben +5, Glutkraft +10 %
+# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Lebensknoten des Passivbaums +2, Glutkraft +10 %
 # Schaden.
 
 var _content: GameContent
@@ -14,7 +14,7 @@ func before_all() -> void:
 
 func _figure(
 	item_ids: Array[String] = [],
-	points: Dictionary[Stats.StatKey, int] = {},
+	passive_nodes: PackedStringArray = PackedStringArray(),
 	talent_ids: Array[StringName] = []
 ) -> ReferenceCharacterDef:
 	var figure := ReferenceCharacterDef.new()
@@ -23,7 +23,7 @@ func _figure(
 		var gear := ReferenceGearDef.new()
 		gear.item_id = item_id
 		figure.gear.append(gear)
-	figure.milestone_points = points
+	figure.passive_nodes = passive_nodes
 	figure.talent_node_ids = talent_ids
 	return figure
 
@@ -62,12 +62,12 @@ func test_gear_counts_like_equipment_with_quality_and_upgrades() -> void:
 	assert_gt(better.max_hp.total, plain.max_hp.total)
 
 
-func test_milestone_points_add_their_bonus_and_can_be_left_out() -> void:
-	var points: Dictionary[Stats.StatKey, int] = {Stats.StatKey.MAX_HP: 2}
-	var figure := _figure(["warlock_chestplate"] as Array[String], points)
+func test_passive_nodes_add_their_bonus_and_can_be_left_out() -> void:
+	var nodes := PackedStringArray(["leben:path:0", "leben:path:1"])
+	var figure := _figure(["warlock_chestplate"] as Array[String], nodes)
 
 	assert_almost_eq(
-		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 160.0, 0.0001
+		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 154.0, 0.0001
 	)
 	assert_almost_eq(
 		ReferenceCharacterCalc.compute_stats(figure, _content, true, false).max_hp.total,
@@ -81,7 +81,7 @@ func test_milestone_points_add_their_bonus_and_can_be_left_out() -> void:
 
 func test_the_talents_go_into_the_power() -> void:
 	var talent_ids: Array[StringName] = [&"fireball_glutkraft", &"gibt_es_nicht"]
-	var figure := _figure([] as Array[String], {}, talent_ids)
+	var figure := _figure([] as Array[String], PackedStringArray(), talent_ids)
 
 	var nodes := ReferenceCharacterCalc.get_talent_nodes(figure, _content)
 
@@ -94,9 +94,9 @@ func test_the_talents_go_into_the_power() -> void:
 
 
 func test_the_breakdown_splits_the_figure_by_source() -> void:
-	var points: Dictionary[Stats.StatKey, int] = {Stats.StatKey.MAX_HP: 1}
+	var nodes := PackedStringArray(["leben:path:0"])
 	var talent_ids: Array[StringName] = [&"fireball_glutkraft"]
-	var figure := _figure(["warlock_chestplate"] as Array[String], points, talent_ids)
+	var figure := _figure(["warlock_chestplate"] as Array[String], nodes, talent_ids)
 
 	var breakdown := ReferenceCharacterCalc.compute_breakdown(figure, _content)
 

@@ -37,7 +37,7 @@ func test_the_real_ladder_is_valid_and_has_the_start_figures() -> void:
 	assert_eq(ladder.validate(), [] as Array[String])
 	for display_name: String in ["Frisch", "Kupfer-Set", "Warlock-Set", "Endgame"]:
 		assert_not_null(ladder.get_reference_character(display_name), display_name)
-	assert_eq(ladder.get_reference_character("Endgame").get_milestone_point_total(), 39)
+	assert_eq(ladder.get_reference_character("Endgame").passive_nodes.size(), 39)
 
 
 func test_the_real_game_content_knows_the_ladder() -> void:
@@ -47,10 +47,9 @@ func test_the_real_game_content_knows_the_ladder() -> void:
 	assert_eq(content.validate(), [] as Array[String])
 
 
-func test_a_figure_needs_a_name_valid_gear_and_no_negative_points() -> void:
+func test_a_figure_needs_a_name_and_valid_gear() -> void:
 	var figure := _figure("")
 	figure.gear = [_gear("", -1), null] as Array[ReferenceGearDef]
-	figure.milestone_points = {Stats.StatKey.MAX_HP: -2} as Dictionary[Stats.StatKey, int]
 
 	var problems := figure.validate()
 
@@ -58,7 +57,6 @@ func test_a_figure_needs_a_name_valid_gear_and_no_negative_points() -> void:
 	assert_true(problems.has("gear[0]: item_id fehlt."))
 	assert_true(problems.has("gear[0]: upgrade_level muss mindestens 0 sein (ist -1)."))
 	assert_true(problems.has("gear[1] fehlt."))
-	assert_true(problems.has("milestone_points[MAX_HP] muss mindestens 0 sein (ist -2)."))
 
 
 func test_two_figures_with_the_same_name_are_rejected() -> void:
@@ -71,13 +69,14 @@ func test_two_figures_with_the_same_name_are_rejected() -> void:
 	assert_eq(ladder.validate(), ['Referenzfigur "Frisch" kommt mehrfach vor.'] as Array[String])
 
 
-func test_the_game_content_checks_items_upgrades_and_talents_of_a_figure() -> void:
+func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure() -> void:
 	var figure := _figure("Test")
 	figure.gear = (
 		[_gear("raw_ore_copper"), _gear("copper_angle_frame"), _gear("warlock_ring", 4)]
 		as Array[ReferenceGearDef]
 	)
 	figure.talent_node_ids = [&"fireball_glutkraft", &"gibt_es_nicht"] as Array[StringName]
+	figure.passive_nodes = PackedStringArray(["glut:path:0", "glut:ring:0"])
 
 	var problems := _content_with(figure).validate()
 
@@ -91,7 +90,12 @@ func test_the_game_content_checks_items_upgrades_and_talents_of_a_figure() -> vo
 		problems.has('Referenzfigur "Test": "warlock_ring" hat nur 3 Upgrade-Stufen (verlangt 4).')
 	)
 	assert_true(problems.has('Referenzfigur "Test": Talent-Knoten "gibt_es_nicht" gibt es nicht.'))
-	assert_eq(problems.size(), 4)
+	assert_true(
+		problems.has(
+			'Referenzfigur "Test": Knoten "glut:ring:0" gibt es nicht oder er hängt nicht am Start.'
+		)
+	)
+	assert_eq(problems.size(), 5)
 
 
 func test_without_balancing_data_the_game_content_is_still_valid() -> void:
@@ -106,12 +110,12 @@ func test_the_budget_needs_its_figure_and_shares_between_zero_and_one() -> void:
 	ladder.reference_characters = [_figure("Frisch")] as Array[ReferenceCharacterDef]
 	ladder.budget_reference_name = "Endgame"
 	ladder.gear_max_share = 1.5
-	ladder.milestones_max_share = -0.1
+	ladder.passive_tree_max_share = -0.1
 
 	var problems := ladder.validate()
 
 	assert_true(problems.has('budget_reference_name "Endgame" ist keine Referenzfigur.'))
 	assert_true(problems.has("gear_max_share muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
-	assert_true(problems.has("milestones_max_share muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
+	assert_true(problems.has("passive_tree_max_share muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
 	assert_eq(problems.size(), 3)
 	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.2)

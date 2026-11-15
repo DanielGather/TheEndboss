@@ -24,11 +24,11 @@ var _is_breakdown_shown: bool = false
 
 
 ## Der Text der Aufschlüsselung (`StatRow.tsx`): Basis, Ausrüstung (mit Vorzeichen, auch bei 0), bei
-## einem Rahmenbonus eine eigene Quelle "Rahmen +X" und bei Meilenstein-Boni "Meilensteine +X"
+## einem Rahmenbonus eine eigene Quelle "Rahmen +X" und bei Boni des Passivbaums "Passivbaum +X"
 ## (beide stecken nicht in "Ausrüstung") und Gesamt, jeweils im Format des Werts.
 static func format_breakdown(definition: StatDefinition, breakdown: StatBreakdown) -> String:
 	var equipment_text := _format_signed(
-		definition, breakdown.flat_bonus - breakdown.frame_bonus - breakdown.milestone_bonus, true
+		definition, breakdown.flat_bonus - breakdown.frame_bonus - breakdown.passive_bonus, true
 	)
 	if breakdown.percent_bonus != 0.0:
 		var percent_sign := "+" if breakdown.percent_bonus > 0.0 else ""
@@ -42,8 +42,8 @@ static func format_breakdown(definition: StatDefinition, breakdown: StatBreakdow
 	var frame_text := ""
 	if breakdown.frame_bonus != 0.0:
 		frame_text = " · Rahmen %s" % _format_signed(definition, breakdown.frame_bonus)
-	if breakdown.milestone_bonus != 0.0:
-		frame_text += " · Meilensteine %s" % _format_signed(definition, breakdown.milestone_bonus)
+	if breakdown.passive_bonus != 0.0:
+		frame_text += " · Passivbaum %s" % _format_signed(definition, breakdown.passive_bonus)
 	return (
 		"Basis %s · Ausrüstung %s%s · Gesamt %s"
 		% [

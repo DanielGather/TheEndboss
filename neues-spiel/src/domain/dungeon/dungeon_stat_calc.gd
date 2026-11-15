@@ -30,7 +30,7 @@ static func apply_weights(
 				full.percent_bonus,
 				clamped_total,
 				0.0,
-				full.milestone_bonus * weight
+				full.passive_bonus * weight
 			)
 		)
 	return dungeon_stats

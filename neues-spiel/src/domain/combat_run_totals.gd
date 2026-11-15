@@ -2,7 +2,7 @@ class_name CombatRunTotals
 extends RefCounted
 ## Was ein einzelner Dungeon-Lauf oder Boss-Kampf zu den All-Time-Zählern beiträgt
 ## (CombatRunTotals in accountStats.ts). Ein Boss-Kampf hat keine Dungeon-Kills, aber eigene
-## (`boss_kills`, für die Meilensteine). Nach `create` wird das Objekt nie verändert.
+## (`boss_kills`, für das Charakter-Level). Nach `create` wird das Objekt nie verändert.
 
 ## Verursachter Schaden des Laufs. Nie negativ.
 var damage_dealt: float
@@ -17,7 +17,7 @@ var dungeon_survival_ms: int
 ## Boss-Kampf. Kills ohne zuordenbare Quelle fehlen.
 var kills_by_ability: Dictionary[StringName, int]
 ## Besiegte Ziele eines Boss-Kampfs (der Boss, beim Seelenhirten auch Opferseelen und Schildträger);
-## im Dungeon 0. Zählt nur für die Meilensteine, nicht für die Dungeon-Statistik.
+## im Dungeon 0. Zählt nur für das Charakter-Level, nicht für die Dungeon-Statistik.
 var boss_kills: int
 
 
@@ -46,6 +46,6 @@ static func create(
 	return run_totals
 
 
-## Alle Kills des Laufs oder Kampfs, egal welche Fähigkeit (Gesamt-Kills der Meilensteine).
+## Alle Kills des Laufs oder Kampfs, egal welche Fähigkeit (Gesamt-Kills des Charakter-Levels).
 func get_all_kills() -> int:
 	return dungeon_kills + boss_kills

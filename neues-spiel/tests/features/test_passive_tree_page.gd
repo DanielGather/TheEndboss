@@ -1,11 +1,13 @@
 extends UiStateTestCase
 
-# Neu (Wunsch von Daniel vom 15.11.2026): Das Profil hat den Reiter „Passivbaum“. Er zeigt Level,
+# Neu (Wunsch von Daniel vom 15.11.2026): Der Passivbaum hat einen Eintrag in der Navigation. Er
+# zeigt Level,
 # EP und freie Punkte und den Baum; ein Linksklick ohne Ziehen auf einen Knoten vergibt einen
 # Punkt, ein Rechtsklick nimmt ihn zurück, ein Fehlschlag steht als Meldung da. Echter Inhalt:
 # 1 EP je Kill, Level 2 ab 20 EP.
 
-const ProfileScreenScene = preload("res://src/features/profile/profile_screen.tscn")
+const PageScene = preload("res://src/features/passive_tree/passive_tree_page.tscn")
+const REGISTRY_PATH: String = "res://src/features/main/feature_registry.tres"
 
 
 func _with_kills(kills: int, nodes: PackedStringArray = PackedStringArray()) -> SaveData:
@@ -15,10 +17,8 @@ func _with_kills(kills: int, nodes: PackedStringArray = PackedStringArray()) -> 
 
 
 func _open_page() -> PassiveTreePage:
-	var screen := add_child_autofree(ProfileScreenScene.instantiate()) as ProfileScreen
-	screen.size = Vector2(1200, 800)
-	screen.show_tab(ProfileScreen.Tab.PASSIVE_TREE)
-	var page := screen.get_node("%PassiveTreePage") as PassiveTreePage
+	var page := add_child_autofree(PageScene.instantiate()) as PassiveTreePage
+	page.size = Vector2(1200, 800)
 	page.get_view().size = Vector2(1000, 600)
 	page.get_view().reset_view()
 	return page
@@ -37,17 +37,13 @@ func _click(view: PassiveTreeView, at: Vector2, button: MouseButton) -> void:
 		view._gui_input(click)
 
 
-func test_the_profile_has_a_passive_tree_tab() -> void:
-	start_game_with(_with_kills(0))
-	var screen := add_child_autofree(ProfileScreenScene.instantiate()) as ProfileScreen
+func test_the_passive_tree_has_its_own_entry_in_the_navigation() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	var entry := registry.get_entry(FeatureFlags.Feature.PASSIVE_TREE)
 
-	var tab := screen.get_node("%PassiveTreeTabButton") as Button
-	tab.pressed.emit()
-
-	assert_eq(tab.text, "Passivbaum")
-	assert_eq(screen.get_tab(), ProfileScreen.Tab.PASSIVE_TREE)
-	assert_true(screen.get_node("%PassiveTreePage").visible)
-	assert_false(screen.get_node("%OverviewPage").visible)
+	assert_not_null(entry)
+	assert_eq(entry.label, "Passivbaum")
+	assert_eq(entry.panel_scene, PageScene)
 
 
 func test_the_header_shows_level_xp_and_free_points() -> void:

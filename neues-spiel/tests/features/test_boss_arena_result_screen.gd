@@ -142,22 +142,24 @@ func test_a_victory_shows_the_boss_as_a_fireball_kill_and_a_wish_for_the_talents
 	)
 
 
-func test_a_victory_that_reaches_a_milestone_shows_it_and_a_wish_for_the_milestones_goes_up(
+func test_a_victory_that_brings_a_level_up_shows_it_and_a_wish_for_the_passive_tree_goes_up(
 ) -> void:
+	# Echter Inhalt: Level 2 ab 20 EP, 1 EP je Kill; der Boss zählt als Kill.
 	start_game_with(
-		SaveData.create_new(game_content).with_meta_progression(MetaProgressionState.create(9))
+		SaveData.create_new(game_content).with_meta_progression(MetaProgressionState.create(19))
 	)
 	var arena := arena_with_a_weak_boss()
 	watch_signals(arena)
 
 	fight_until_the_result(arena)
 
-	assert_eq(GameState.get_meta_progression().total_kill_count, 10, "der Boss zählt als Kill")
-	var row := result_screen_of(arena).get_node("%MilestoneRow") as MilestoneResultRow
+	assert_eq(GameState.get_character_level().level, 2)
+	var row := result_screen_of(arena).get_node("%LevelUpRow") as LevelUpResultRow
 	assert_true(row.visible)
 	assert_eq(
-		(row.get_node("%MilestoneMessageLabel") as Label).text,
-		"Meilenstein erreicht: 10 Kills – freie Punkte: 1"
+		(row.get_node("%LevelUpMessageLabel") as Label).text, "Level-up! Level 2 - freie Punkte: 1"
 	)
-	row.milestones_requested.emit()
-	assert_signal_emitted(arena, "milestones_requested")
+	row.passive_tree_requested.emit()
+	assert_signal_emitted_with_parameters(
+		arena, "feature_requested", [FeatureFlags.Feature.PASSIVE_TREE]
+	)

@@ -28,8 +28,6 @@ enum Category {
 	BOSS_EQUIPMENT,
 	## Die Talentbäume der Fähigkeiten (Ränge, Schwellen, Optionen).
 	TALENTS,
-	## Die Account-Meilensteine (Schwellen, Punkte, Boni).
-	MILESTONES,
 	## Spielerstärke, Dungeon- und Boss-Stufen mit Affixen und Belohnung (PRD Balancing-Leiter).
 	LADDER,
 	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).

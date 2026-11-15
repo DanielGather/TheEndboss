@@ -84,8 +84,8 @@ extends Resource
 @export var ladder_column_growth: String = "Zuwachs"
 ## Spalten der Aufteilung; Platzhalter `{source}` (Name der Quelle).
 @export var ladder_column_share_format: String = "{source} %"
-## Namen der Quellen in der Reihenfolge Ausrüstung, Meilensteine, Talente.
-@export var ladder_source_names: Array[String] = ["Ausrüstung", "Meilensteine", "Talente"]
+## Namen der Quellen in der Reihenfolge Ausrüstung, Passivbaum, Talente.
+@export var ladder_source_names: Array[String] = ["Ausrüstung", "Passivbaum", "Talente"]
 ## Eine Zelle; Platzhalter `{rating}` (Wort) und `{ratio}` (Stärke durch Ziel).
 @export var ladder_cell_format: String = "{rating} ({ratio})"
 ## Tooltip einer Zelle; Platzhalter `{target}` (Zielstärke).

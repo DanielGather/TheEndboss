@@ -18,8 +18,8 @@ signal next_tier_requested
 signal back_requested
 ## Der Spieler will zum Talente-Screen (nach einem neuen Rang).
 signal talents_requested
-## „Zu den Meilensteinen“ (ein Meilenstein wurde erreicht).
-signal milestones_requested
+## „Zum Passivbaum“ (der Charakter ist aufgestiegen).
+signal passive_tree_requested
 
 ## Überschriften, Zeilen und Knöpfe.
 @export var ui_config: DungeonUiConfig
@@ -36,7 +36,7 @@ signal milestones_requested
 @onready var _kills_label: Label = %KillsLabel
 @onready var _damage_label: Label = %DamageLabel
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
-@onready var _milestone_row: MilestoneResultRow = %MilestoneRow
+@onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _loot_heading_label: Label = %LootHeadingLabel
 @onready var _loot_list: VBoxContainer = %LootList
 @onready var _no_loot_label: Label = %NoLootLabel
@@ -54,7 +54,7 @@ func _ready() -> void:
 	_retry_button.pressed.connect(retry_requested.emit)
 	_back_button.pressed.connect(back_requested.emit)
 	_mastery_row.talents_requested.connect(talents_requested.emit)
-	_milestone_row.milestones_requested.connect(milestones_requested.emit)
+	_level_up_row.passive_tree_requested.connect(passive_tree_requested.emit)
 
 
 ## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
@@ -62,9 +62,9 @@ func show_mastery(report: MasteryRunReport) -> void:
 	_mastery_row.show_report(report)
 
 
-## Zeigt einen in diesem Lauf oder Kampf erreichten Meilenstein (`null` = nichts zu zeigen).
-func show_milestones(report: MilestoneRunReport) -> void:
-	_milestone_row.show_report(report)
+## Zeigt ein Level-up aus diesem Lauf (`null` = nichts zu zeigen).
+func show_level_up(report: LevelUpReport) -> void:
+	_level_up_row.show_report(report)
 
 
 ## Zeigt das Ergebnis. Die Beute steht in der Reihenfolge der Items im `GameContent` (stabil, egal

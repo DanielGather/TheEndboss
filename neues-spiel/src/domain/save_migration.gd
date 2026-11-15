@@ -35,6 +35,8 @@ const _VERSION_WITH_META_PROGRESSION: int = 12
 const _VERSION_WITH_BOSS_TIERS: int = 13
 ## Die Version, auf die Dokumente der Version 13 gehoben werden (Passivbaum).
 const _VERSION_WITH_PASSIVE_TREE: int = 14
+## Die Version, auf die Dokumente der Version 14 gehoben werden (Meilensteine entfallen).
+const _VERSION_WITHOUT_MILESTONES: int = 15
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -68,7 +70,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_boss_tiers(document)
 	while _read_version(document) == _VERSION_WITH_PASSIVE_TREE - 1:
 		_upgrade_to_passive_tree(document)
+	while _read_version(document) == _VERSION_WITHOUT_MILESTONES - 1:
+		_upgrade_without_milestones(document)
 	return document
+
+
+## Version 14 → 15 (15.11.2026): Die Account-Meilensteine sind entfallen, ihre verteilten Punkte
+## (`invested_points`) fallen weg; Kills und Knoten bleiben. Idempotent.
+static func _upgrade_without_milestones(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		(meta as Dictionary).erase("invested_points")
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITHOUT_MILESTONES
 
 
 ## Version 13 → 14 (Passivbaum, Wunsch von Daniel vom 15.11.2026): die vergebenen Knoten, anfangs

@@ -47,9 +47,7 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
-const _META_PROGRESSION_KEYS: Array[String] = [
-	"total_kill_count", "invested_points", "passive_nodes"
-]
+const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "passive_nodes"]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
 	"wins",
@@ -307,9 +305,8 @@ func _read_ability_mastery(
 	return mastery
 
 
-## Gesamt-Kills und verteilte Punkte der Meilensteine (SAVE_INVALID_META_PROGRESSION bei
-## negativen Zahlen oder einem unbekannten Charakterwert). Ob die Punkte zu den Kills passen,
-## prüft niemand: Zu viele verteilte Punkte lassen nur keine freien übrig.
+## Gesamt-Kills und vergebene Knoten des Passivbaums (SAVE_INVALID_META_PROGRESSION bei negativen
+## Kills oder einem Knoten, der kein Text ist).
 func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState:
 	var document := _as_dictionary(raw, label)
 	if not _has_exactly_keys(document, label, _META_PROGRESSION_KEYS):
@@ -321,33 +318,8 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		"%s.total_kill_count: muss eine ganze Zahl ab 0 sein (ist %d)." % [label, kills]
 	):
 		return MetaProgressionState.create_empty()
-	var points: Dictionary[Stats.StatKey, int] = {}
-	var points_label := "%s.invested_points" % label
-	var points_document := _as_dictionary(document["invested_points"], points_label)
-	for stat_name: Variant in points_document:
-		var stat_index := (
-			Stats.StatKey.keys().find(String(stat_name).to_upper())
-			if typeof(stat_name) == TYPE_STRING
-			else -1
-		)
-		var entry_label := "%s.%s" % [points_label, stat_name]
-		var invested := _read_int(points_document[stat_name], entry_label)
-		var is_valid := (
-			_require(
-				stat_index >= 0,
-				ErrorCodes.SAVE_INVALID_META_PROGRESSION,
-				"%s: unbekannter Charakterwert." % entry_label
-			)
-			and _require(
-				invested >= 0,
-				ErrorCodes.SAVE_INVALID_META_PROGRESSION,
-				"%s: muss eine ganze Zahl ab 0 sein (ist %d)." % [entry_label, invested]
-			)
-		)
-		if is_valid:
-			points[stat_index as Stats.StatKey] = invested
-	return MetaProgressionState.create(kills, points).with_passive_nodes(
-		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label)
+	return MetaProgressionState.create(
+		kills, _read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label)
 	)
 
 

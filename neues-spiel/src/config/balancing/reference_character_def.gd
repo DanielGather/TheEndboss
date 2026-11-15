@@ -1,7 +1,7 @@
 class_name ReferenceCharacterDef
 extends Resource
 ## Eine fest beschriebene Beispielfigur für die Balancing-Leiter (PRD Balancing-Leiter 10):
-## Ausrüstung, verteilte Meilenstein-Punkte und gewählte Talente des Feuerballs. Aus ihr rechnet
+## Ausrüstung, vergebene Knoten des Passivbaums und gewählte Talente des Feuerballs. Aus ihr rechnet
 ## `ReferenceCharacterCalc` Endwerte, Spielerstärke und die Aufteilung nach Quelle, ohne
 ## Spielstand. Rahmen (Juwelier) gehören nicht hinein: Ihr Bonus hängt von der Lage im Raster ab.
 
@@ -13,10 +13,10 @@ extends Resource
 ## Die angelegten Teile (leer = ohne Ausrüstung).
 @export var gear: Array[ReferenceGearDef] = []
 
-@export_group("Meilensteine")
-## Verteilte Meilenstein-Punkte je Charakterwert (fehlend = 0). Beispiel: Angriffsschaden 2,
-## Leben 1.
-@export var milestone_points: Dictionary[Stats.StatKey, int] = {}
+@export_group("Passivbaum")
+## Die vergebenen Knoten des Passivbaums (ohne den Start, zusammenhängend). Beispiel:
+## ["glut:path:0", "glut:path:1"].
+@export var passive_nodes: PackedStringArray = PackedStringArray()
 
 @export_group("Talente")
 ## IDs der gewählten Talent-Knoten des Feuerballs (höchstens einer je Rang). Beispiel:
@@ -24,7 +24,8 @@ extends Resource
 @export var talent_node_ids: Array[StringName] = []
 
 
-## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob Items und Knoten existieren, prüft
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob Items, Talente und Knoten des Baums
+## existieren, prüft
 ## `GameContent`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -36,20 +37,4 @@ func validate() -> Array[String]:
 			continue
 		for gear_problem in gear[gear_index].validate():
 			problems.append("gear[%d]: %s" % [gear_index, gear_problem])
-	for stat in milestone_points:
-		if milestone_points[stat] < 0:
-			problems.append(
-				(
-					"milestone_points[%s] muss mindestens 0 sein (ist %d)."
-					% [Stats.StatKey.keys()[stat], milestone_points[stat]]
-				)
-			)
 	return problems
-
-
-## Die Summe der verteilten Meilenstein-Punkte.
-func get_milestone_point_total() -> int:
-	var total := 0
-	for stat in milestone_points:
-		total += milestone_points[stat]
-	return total

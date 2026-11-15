@@ -7,14 +7,9 @@ extends UiStateTestCase
 
 const ProfileScreenScene = preload("res://src/features/profile/profile_screen.tscn")
 
-## Alle Beschriftungen, die das Profil haben darf: die zwei Reiter, der Reset-Knopf mit seinen
-## zwei Stufen und die Knöpfe der Meilenstein-Boni.
+## Alle Beschriftungen, die das Profil haben darf: die Reset-Knöpfe mit ihren zwei Stufen (seit
+## 15.11.2026 ohne Reiter; Meilensteine entfallen, der Passivbaum hat seinen eigenen Eintrag).
 const ALLOWED_BUTTON_TEXTS: Array[String] = [
-	"Übersicht",
-	"Meilensteine",
-	"Passivbaum",
-	"+",
-	"−",
 	"Fortschritt zurücksetzen",
 	"Ja, endgültig zurücksetzen",
 	"Abbrechen",

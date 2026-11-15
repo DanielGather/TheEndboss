@@ -46,7 +46,6 @@ extends Resource
 	"Phasen",
 	"Ausrüstung",
 	"Talente",
-	"Meilensteine",
 	"Stärke und Stufen",
 	"Passivbaum",
 ]
@@ -192,7 +191,7 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Erklärung der Spielerstärke und der Bewertung.
 @export_multiline var ladder_power_text: String = (
 	"Deine Stärke fasst Schaden pro Sekunde und Lebenspunkte in einer Zahl zusammen (eine frische"
-	+ " Figur hat 100). Ausrüstung, Meilensteine und Talente zählen mit. Jeder Dungeon und jeder"
+	+ " Figur hat 100). Ausrüstung, Passivbaum und Talente zählen mit. Jeder Dungeon und jeder"
 	+ " Boss hat je Stufe eine Zielstärke: Liegst du darunter, wird es schwer, liegst du deutlich"
 	+ " darüber, wird es leicht. Alter Inhalt wird so mit der Zeit leichter, neuer verlangt mehr."
 )
@@ -245,9 +244,7 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Ein Affix; Platzhalter `{icon}`, `{name}` und `{description}`.
 @export var ladder_affix_format: String = "{icon} {name}: {description}"
 
-@export_group("Meilensteine")
-## Überschrift des Abschnitts, der die Meilensteine erklärt.
-@export var milestones_heading: String = "So funktionieren Meilensteine"
+@export_group("Passivbaum")
 ## Überschrift der Erklärung des Passivbaums.
 @export var passive_tree_heading: String = "So funktioniert der Passivbaum"
 ## Erklärung von Level und Passivbaum; Platzhalter `{xp_per_kill}`, `{points_per_level}`,
@@ -255,30 +252,16 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export_multiline var passive_tree_intro_format: String = (
 	"Dein Charakter hat ein Level. Jeder Kill gibt {xp_per_kill} EP, im Dungeon wie im Boss-Kampf."
 	+ " Jedes Level-up (bis Level {max_level}) gibt {points_per_level} Punkt für den Passivbaum"
-	+ ' im Profil (Reiter "Passivbaum"). Ein Punkt geht nur in einen Knoten, der an deinen Baum'
+	+ ' (Navigation "Passivbaum"). Ein Punkt geht nur in einen Knoten, der an deinen Baum'
 	+ " grenzt; zurücknehmen ist kostenlos, solange der Rest verbunden bleibt. Kleine Knoten geben"
 	+ " wenig auf einen Wert, große Knoten mehrere Werte, Schlüsselknoten ein Feature für deinen"
-	+ " Feuerball im Dungeon."
+	+ " Feuerball, im Dungeon wie im Boss-Kampf. Im Charakter-Fenster lässt sich das Level auf 1"
+	+ " zurücksetzen."
 )
 ## Überschrift der Liste der Schlüsselknoten.
 @export var passive_keystones_heading: String = "Schlüsselknoten"
 ## Ein Schlüsselknoten; Platzhalter `{name}` und `{description}`.
 @export var passive_keystone_format: String = "{name}: {description}"
-## Erklärung der Meilensteine.
-@export_multiline var milestones_intro_text: String = (
-	"Jeder Kill zählt, egal mit welcher Fähigkeit, im Dungeon wie im Boss-Kampf. Bei festen"
-	+ ' Kill-Schwellen gibt es Punkte, die du im Profil (Reiter "Meilensteine") frei auf sechs'
-	+ " Boni verteilst und jederzeit kostenlos zurücknimmst. Die Boni zählen wie Ausrüstung, im"
-	+ " Dungeon also mit deren Gewicht."
-)
-## Überschrift der Boni.
-@export var milestone_bonuses_heading: String = "Boni je Punkt"
-## Ein Bonus; Platzhalter `{icon}`, `{name}` und `{value}` (mit Vorzeichen und Einheit).
-@export var milestone_bonus_format: String = "{icon} {name}: {value} je Punkt"
-## Überschrift der Schwellen.
-@export var milestone_list_heading: String = "Meilensteine"
-## Eine Schwelle; Platzhalter `{kills}` und `{points}` (Punkte der Belohnung).
-@export var milestone_line_format: String = "{kills} Kills → +{points}"
 
 @export_group("Bedienung")
 ## Beschriftung des Knopfes, der die Box zeigt (die Schrift hat keine Symbole: ein "i").
@@ -403,18 +386,12 @@ func validate() -> Array[String]:
 		"talent_rank_format": PackedStringArray(["rank", "kills"]),
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
-		"milestones_heading": PackedStringArray(),
 		"passive_tree_heading": PackedStringArray(),
 		"passive_tree_intro_format":
 		PackedStringArray(["xp_per_kill", "points_per_level", "max_level"]),
 		"passive_keystones_heading": PackedStringArray(),
 		"passive_keystone_format": PackedStringArray(["name", "description"]),
 		"tier_drop_bonus_format": PackedStringArray(["points"]),
-		"milestones_intro_text": PackedStringArray(),
-		"milestone_bonuses_heading": PackedStringArray(),
-		"milestone_bonus_format": PackedStringArray(["icon", "name", "value"]),
-		"milestone_list_heading": PackedStringArray(),
-		"milestone_line_format": PackedStringArray(["kills", "points"]),
 		"ladder_power_heading": PackedStringArray(),
 		"ladder_power_text": PackedStringArray(),
 		"ladder_dungeon_heading": PackedStringArray(),

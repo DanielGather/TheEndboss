@@ -9,15 +9,15 @@ extends Resource
 @export var reference_characters: Array[ReferenceCharacterDef] = []
 
 @export_group("Budget je Quelle")
-## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur). Ihre
-## Meilenstein-Punkte werden dafür so verteilt, wie es am stärksten ist. Beispiel: "Endgame".
+## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur).
+## Beispiel: "Endgame".
 @export var budget_reference_name: String = "Endgame"
 ## Größter Anteil der Ausrüstung am Zuwachs der Stärke (0 bis 1). Beispiel: 0,6 = 60 %.
 @export var gear_max_share: float = 0.6
 ## Größter Anteil der Talente (0 bis 1). Beispiel: 0,2.
 @export var talents_max_share: float = 0.2
-## Größter Anteil der Meilensteine (0 bis 1). Beispiel: 0,15.
-@export var milestones_max_share: float = 0.15
+## Größter Anteil des Passivbaums (0 bis 1). Beispiel: 0,15.
+@export var passive_tree_max_share: float = 0.15
 
 @export_group("Tabelle")
 ## Wie viele Stufen die Tabelle von einem Dungeon ohne Obergrenze zeigt (mindestens 1). Beispiel: 4.
@@ -42,7 +42,7 @@ func validate() -> Array[String]:
 		problems.append(
 			'budget_reference_name "%s" ist keine Referenzfigur.' % budget_reference_name
 		)
-	for share_name: String in ["gear_max_share", "talents_max_share", "milestones_max_share"]:
+	for share_name: String in ["gear_max_share", "talents_max_share", "passive_tree_max_share"]:
 		var share: float = get(share_name)
 		problems.append_array(ConfigChecks.find_range_problems(share_name, share, 0.0, 1.0))
 	if unlimited_dungeon_tiers_shown < 1:
@@ -62,7 +62,7 @@ func get_max_share(source: PowerBreakdown.Source) -> float:
 			return gear_max_share
 		PowerBreakdown.Source.TALENTS:
 			return talents_max_share
-	return milestones_max_share
+	return passive_tree_max_share
 
 
 ## Die Referenzfigur mit diesem Namen, oder null.

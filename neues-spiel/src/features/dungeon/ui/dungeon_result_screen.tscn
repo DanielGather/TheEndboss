@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
 [ext_resource type="PackedScene" path="res://src/features/talents/mastery_result_row.tscn" id="5_mastery"]
-[ext_resource type="PackedScene" path="res://src/features/profile/milestone_result_row.tscn" id="6_milestones"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/level_up_result_row.tscn" id="6_level_up"]
 
 [node name="DungeonResultScreen" type="Control"]
 visible = false
@@ -80,7 +80,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MilestoneRow" parent="Center/Panel" instance=ExtResource("6_milestones")]
+[node name="LevelUpRow" parent="Center/Panel" instance=ExtResource("6_level_up")]
 unique_name_in_owner = true
 layout_mode = 2
 

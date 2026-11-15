@@ -1,9 +1,9 @@
 class_name PowerBreakdown
 extends RefCounted
-## Woher die Spielerstärke einer Figur kommt (PRD Balancing-Leiter 5.2): Ausrüstung, Meilensteine
+## Woher die Spielerstärke einer Figur kommt (PRD Balancing-Leiter 5.2): Ausrüstung, Passivbaum
 ## und Talente, jeweils als Anteil am Zuwachs über die Grundwerte. Nach `compute` nie verändert.
 ##
-## Gerechnet wird schrittweise in fester Reihenfolge (Grundwerte → + Ausrüstung → + Meilensteine →
+## Gerechnet wird schrittweise in fester Reihenfolge (Grundwerte → + Ausrüstung → + Passivbaum →
 ## + Talente) und logarithmisch: Anteil = ln(Power nach dem Schritt / Power davor) ÷ ln(Power am
 ## Ende / Power der Grundwerte). So ergeben die Anteile zusammen genau 1, und eine Quelle, die
 ## alles mit einem Faktor malnimmt (Talente), bekommt denselben Anteil, egal an welcher Stelle sie
@@ -13,13 +13,13 @@ extends RefCounted
 enum Source {
 	## Ausrüstung samt Qualität, Aufwertung und Rahmen.
 	GEAR,
-	## Account-Meilensteine.
-	MILESTONES,
+	## Die Knoten des Passivbaums (früher die Account-Meilensteine).
+	PASSIVE_TREE,
 	## Gewählte Talente.
 	TALENTS,
 }
 
-## Rohwert der Power mit den Grundwerten (ohne Ausrüstung, Meilensteine, Talente).
+## Rohwert der Power mit den Grundwerten (ohne Ausrüstung, Passivbaum, Talente).
 var base_power: float
 ## Rohwert der Power mit allen Quellen.
 var total_power: float
@@ -27,8 +27,8 @@ var total_power: float
 var _shares: Dictionary[Source, float] = {}
 
 
-## Die Aufteilung. `base_stats` sind die Endwerte ohne Ausrüstung und Meilensteine, `gear_stats`
-## mit Ausrüstung, `full_stats` mit Ausrüstung und Meilensteinen; `talent_nodes` die gewählten
+## Die Aufteilung. `base_stats` sind die Endwerte ohne Ausrüstung und Passivbaum, `gear_stats`
+## mit Ausrüstung, `full_stats` mit Ausrüstung und Passivbaum; `talent_nodes` die gewählten
 ## Talente.
 static func compute(
 	base_stats: FinalStats,
@@ -50,7 +50,7 @@ static func compute(
 	breakdown.base_power = steps[0]
 	breakdown.total_power = steps[3]
 	var total_growth := log(steps[3] / steps[0])
-	var sources: Array[Source] = [Source.GEAR, Source.MILESTONES, Source.TALENTS]
+	var sources: Array[Source] = [Source.GEAR, Source.PASSIVE_TREE, Source.TALENTS]
 	for step_index in sources.size():
 		var growth := log(steps[step_index + 1] / steps[step_index])
 		breakdown._shares[sources[step_index]] = (

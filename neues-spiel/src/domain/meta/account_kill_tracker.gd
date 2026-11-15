@@ -1,7 +1,8 @@
 class_name AccountKillTracker
 extends RefCounted
-## Der Gesamt-Kill-Zähler der Meilensteine (PRD Account-Meilensteine 4.1): Jeder Kill zählt, egal
-## welche Fähigkeit, im Dungeon wie im Boss-Kampf. Zentral und testbar statt verteilt im Code.
+## Der Gesamt-Kill-Zähler des Charakter-Levels (PRD Account-Meilensteine 4.1, seit 15.11.2026 für
+## das Level): Jeder Kill zählt, egal welche Fähigkeit, im Dungeon wie im Boss-Kampf. Zentral und
+## testbar statt verteilt im Code.
 
 
 ## Die neue Summe nach einem Lauf oder Kampf mit `kills_this_run` Kills. Sie sinkt nie.

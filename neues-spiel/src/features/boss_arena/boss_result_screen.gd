@@ -20,8 +20,8 @@ signal retry_requested
 signal back_requested
 ## Der Spieler will zum Talente-Screen (nach einem neuen Rang).
 signal talents_requested
-## „Zu den Meilensteinen“ (ein Meilenstein wurde erreicht).
-signal milestones_requested
+## „Zum Passivbaum“ (der Charakter ist aufgestiegen).
+signal passive_tree_requested
 
 ## Überschriften, Texte und Knöpfe.
 @export var ui_config: BossEncounterUiConfig
@@ -35,7 +35,7 @@ var _offer: BossLootOffer = null
 @onready var _message_label: Label = %MessageLabel
 @onready var _loot_choice: BossLootChoice = %LootChoice
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
-@onready var _milestone_row: MilestoneResultRow = %MilestoneRow
+@onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _retry_button: Button = %RetryButton
 @onready var _back_button: Button = %BackButton
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_loot_choice.item_chosen.connect(_on_item_chosen)
 	_mastery_row.talents_requested.connect(talents_requested.emit)
-	_milestone_row.milestones_requested.connect(milestones_requested.emit)
+	_level_up_row.passive_tree_requested.connect(passive_tree_requested.emit)
 
 
 ## Zeigt, was der Kampf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
@@ -55,9 +55,9 @@ func show_mastery(report: MasteryRunReport) -> void:
 	_mastery_row.show_report(report)
 
 
-## Zeigt einen in diesem Lauf oder Kampf erreichten Meilenstein (`null` = nichts zu zeigen).
-func show_milestones(report: MilestoneRunReport) -> void:
-	_milestone_row.show_report(report)
+## Zeigt ein Level-up aus diesem Kampf (`null` = nichts zu zeigen).
+func show_level_up(report: LevelUpReport) -> void:
+	_level_up_row.show_report(report)
 
 
 ## Zeigt den Sieg. `loot_offer` ist die gezogene Auswahl (`null`, wenn nichts fallen kann: dann gibt

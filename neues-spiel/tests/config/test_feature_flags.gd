@@ -3,8 +3,9 @@ extends GutTest
 # Portiert aus features.config.ts (TheIdle), ohne TS-Vorlage für Tests (die Referenz hat keinen Test
 # dafür). `FEATURE_FLAGS` ist dort ein `Record<FeatureKey, boolean>`, "central on/off switch for
 # every feature module": Ein Flag auf false nimmt das Modul aus der Navigation. Hier sind die
-# Features ein Enum (Regel 4) mit den acht Modulen des Spiels (Holzfäller, Bergbau und Sägewerk
-# entfallen, Beschluss 19); jedes hat ein bool-Feld in der Resource.
+# Features ein Enum (Regel 4) mit den neun Modulen des Spiels (seit 15.11.2026 mit dem Passivbaum;
+# Holzfäller, Bergbau und Sägewerk entfallen, Beschluss 19); jedes hat ein bool-Feld in der
+# Resource.
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft.
 
@@ -22,6 +23,7 @@ func _all_off() -> FeatureFlags:
 	flags.character = false
 	flags.profile = false
 	flags.talents = false
+	flags.passive_tree = false
 	return flags
 
 
@@ -44,7 +46,7 @@ func test_the_real_flags_enable_every_feature_like_the_reference_project() -> vo
 		assert_true(flags.is_enabled(feature), FeatureFlags.Feature.keys()[feature])
 
 
-func test_the_features_are_the_eight_modules_of_the_game() -> void:
+func test_the_features_are_the_nine_modules_of_the_game() -> void:
 	assert_eq(
 		FeatureFlags.Feature.keys(),
 		[
@@ -56,6 +58,7 @@ func test_the_features_are_the_eight_modules_of_the_game() -> void:
 			"CHARACTER",
 			"PROFILE",
 			"TALENTS",
+			"PASSIVE_TREE",
 		]
 	)
 
@@ -80,6 +83,8 @@ func test_each_flag_switches_exactly_its_own_feature() -> void:
 				flags.profile = true
 			FeatureFlags.Feature.TALENTS:
 				flags.talents = true
+			FeatureFlags.Feature.PASSIVE_TREE:
+				flags.passive_tree = true
 
 		var enabled_features := flags.get_enabled_features()
 
@@ -101,6 +106,7 @@ func test_the_enabled_features_come_in_the_order_of_the_enum() -> void:
 				FeatureFlags.Feature.CHARACTER,
 				FeatureFlags.Feature.PROFILE,
 				FeatureFlags.Feature.TALENTS,
+				FeatureFlags.Feature.PASSIVE_TREE,
 			]
 			as Array[FeatureFlags.Feature]
 		)
@@ -118,7 +124,7 @@ func test_a_disabled_feature_is_not_enabled() -> void:
 func test_a_new_resource_enables_every_feature() -> void:
 	var flags := FeatureFlags.new()
 
-	assert_eq(flags.get_enabled_features().size(), 8)
+	assert_eq(flags.get_enabled_features().size(), 9)
 	assert_eq(flags.validate(), [] as Array[String])
 
 

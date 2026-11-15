@@ -216,12 +216,13 @@ func _ready() -> void:
 	_result_screen.talents_requested.connect(
 		feature_requested.emit.bind(FeatureFlags.Feature.TALENTS)
 	)
-	_result_screen.milestones_requested.connect(milestones_requested.emit)
+	_result_screen.passive_tree_requested.connect(
+		feature_requested.emit.bind(FeatureFlags.Feature.PASSIVE_TREE)
+	)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
-	_install_warlock_debug_buttons()
-	_install_soul_shepherd_debug_controls()
+	_install_boss_debug_controls()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -268,13 +269,22 @@ func _handle_warlock_debug_input(event: InputEvent) -> void:
 			return
 
 
-## Im Debug-Build gegen den Warlock: Knöpfe unten rechts für Kugel, Wand, Kreuz und Wut.
-func _install_warlock_debug_buttons() -> void:
-	if not is_debug_build or not _boss is WarlockBoss:
+## Im Debug-Build: gegen den Warlock Knöpfe unten rechts für Kugel, Wand, Kreuz und Wut, gegen den
+## Seelenhirten Tasten und Knöpfe für seine Mechaniken und „Spieler unverwundbar“.
+func _install_boss_debug_controls() -> void:
+	if not is_debug_build:
 		return
-	var buttons := WarlockDebugButtons.new()
-	buttons.trigger_requested.connect(trigger_warlock_debug)
-	$HudLayer.add_child(buttons)
+	if _boss is WarlockBoss:
+		var buttons := WarlockDebugButtons.new()
+		buttons.trigger_requested.connect(trigger_warlock_debug)
+		$HudLayer.add_child(buttons)
+	elif _boss is SoulShepherdBoss:
+		var controls := SoulShepherdDebugControls.new()
+		controls.trigger_requested.connect(trigger_soul_shepherd_debug)
+		controls.invulnerability_toggle_requested.connect(
+			func() -> void: player_debug_invulnerable = not player_debug_invulnerable
+		)
+		$HudLayer.add_child(controls)
 
 
 ## Löst einen Angriff oder die Wut des Warlock aus (nur im Debug-Build, nur im laufenden Kampf gegen
@@ -285,19 +295,6 @@ func trigger_warlock_debug(
 	if not is_debug or not _boss is WarlockBoss or not _is_fighting():
 		return
 	(_boss as WarlockBoss).trigger_debug(trigger)
-
-
-## Im Debug-Build gegen den Seelenhirten: Tasten und Knöpfe für seine Mechaniken und „Spieler
-## unverwundbar“.
-func _install_soul_shepherd_debug_controls() -> void:
-	if not is_debug_build or not _boss is SoulShepherdBoss:
-		return
-	var controls := SoulShepherdDebugControls.new()
-	controls.trigger_requested.connect(trigger_soul_shepherd_debug)
-	controls.invulnerability_toggle_requested.connect(
-		func() -> void: player_debug_invulnerable = not player_debug_invulnerable
-	)
-	$HudLayer.add_child(controls)
 
 
 ## Löst eine Mechanik des Seelenhirten aus (nur im Debug-Build und im laufenden Kampf gegen ihn).
@@ -594,7 +591,7 @@ func _enter_result() -> void:
 		_tier
 	)
 	_result_screen.show_mastery(reports.mastery)
-	_result_screen.show_milestones(reports.milestones)
+	_result_screen.show_level_up(reports.level_up)
 	if is_victory:
 		_result_screen.show_victory(encounter_config.boss_id, _roll_loot_offer())
 	else:

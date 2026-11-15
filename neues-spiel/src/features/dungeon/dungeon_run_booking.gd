@@ -6,7 +6,7 @@ extends RefCounted
 
 
 ## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? Gibt zurück, was der Lauf zum
-## Talentbaum des Feuerballs und zu den Meilensteinen beigetragen hat, für den Ergebnis-Bildschirm.
+## Talentbaum des Feuerballs und zum Charakter-Level beigetragen hat, für den Ergebnis-Bildschirm.
 static func book(
 	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool
 ) -> CombatRunReports:
@@ -27,7 +27,7 @@ static func book(
 	)
 	return CombatRunReports.create(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
-		GameState.build_milestone_report(total_kills_before)
+		GameState.build_level_up_report(total_kills_before)
 	)
 
 

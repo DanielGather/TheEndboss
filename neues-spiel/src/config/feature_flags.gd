@@ -18,6 +18,8 @@ enum Feature {
 	PROFILE,
 	## Talentbäume der Fähigkeiten (am Ende, damit die gespeicherten Nummern der übrigen bleiben).
 	TALENTS,
+	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026; am Ende, siehe oben).
+	PASSIVE_TREE,
 }
 
 @export_group("Features")
@@ -37,6 +39,8 @@ enum Feature {
 @export var profile: bool = true
 ## Talente: Talentbäume der Fähigkeiten, freigeschaltet durch ihre Kills.
 @export var talents: bool = true
+## Passivbaum: Charakter-Level und Punkte im Baum.
+@export var passive_tree: bool = true
 
 @export_group("Inventar 2.0")
 ## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
@@ -68,6 +72,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = profile
 		Feature.TALENTS:
 			enabled = talents
+		Feature.PASSIVE_TREE:
+			enabled = passive_tree
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled

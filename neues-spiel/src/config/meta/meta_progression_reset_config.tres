@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_reset")
-milestones_survive_soft_reset = true
-milestones_survive_hard_reset = true
+level_survives_soft_reset = true
+level_survives_hard_reset = true

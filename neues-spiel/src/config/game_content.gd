@@ -78,8 +78,8 @@ extends Resource
 ## Die Talentbäume der Fähigkeiten (erst der Feuerball), freigeschaltet durch ihre Kills.
 @export var mastery: MasteryPoolConfig
 
-@export_group("Meilensteine")
-## Die Account-Meilensteine: Kill-Schwellen, Boni und Reset-Verhalten.
+@export_group("Meta-Progression")
+## Was die Reset-Knöpfe mit Charakter-Level und Passivbaum machen.
 @export var meta_progression: MetaProgressionConfig
 ## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).
 @export var passive_tree: PassiveTreeConfig
@@ -692,6 +692,23 @@ func _validate_reference_characters() -> Array[String]:
 		for node_id in figure.talent_node_ids:
 			if mastery == null or mastery.find_node(node_id) == null:
 				problems.append('%s: Talent-Knoten "%s" gibt es nicht.' % [prefix, node_id])
+		problems.append_array(_find_passive_node_problems(prefix, figure.passive_nodes))
+	return problems
+
+
+## Die Knoten des Passivbaums einer Referenzfigur müssen existieren und mit dem Start verbunden
+## sein.
+func _find_passive_node_problems(prefix: String, node_ids: PackedStringArray) -> Array[String]:
+	var problems: Array[String] = []
+	if passive_tree == null:
+		return problems
+	var tree := PassiveTree.build(passive_tree)
+	var connected := PassiveAllocation.keep_connected(tree, node_ids)
+	for node_id in node_ids:
+		if not connected.has(node_id):
+			problems.append(
+				'%s: Knoten "%s" gibt es nicht oder er hängt nicht am Start.' % [prefix, node_id]
+			)
 	return problems
 
 

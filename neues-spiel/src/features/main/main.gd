@@ -15,8 +15,7 @@ extends Control
 ## `exit_requested` (Esc, "Zurück") um das Schließen, danach ist das Layout wieder da und das
 ## Feature gewählt, das es vorher war. Mit `restart_requested` ("Wiederholen") ersetzt die
 ## Hauptszene sie durch eine neue Instanz derselben Szene. Mit `feature_requested` ("Zu den
-## Talenten") schließt sie die Szene und wählt das genannte Feature; mit `milestones_requested`
-## ("Zu den Meilensteinen") das Profil auf dem Reiter "Meilensteine".
+## Talenten", "Zum Passivbaum") schließt sie die Szene und wählt das genannte Feature.
 ##
 ## Patchnotes (PRD Patchnotes im Spiel): Ist das Spiel geladen, entscheidet `PatchNotesPlan`, ob
 ## nach einem Update ein Dialog mit den Neuerungen erscheint; die gesehene Version merkt ein
@@ -178,9 +177,6 @@ func _open_fullscreen(packed_scene: PackedScene, is_restart: bool = false) -> vo
 	fullscreen_scene.exit_requested.connect(_close_fullscreen_scene.bind(fullscreen_scene))
 	fullscreen_scene.restart_requested.connect(_restart_fullscreen_scene.bind(fullscreen_scene))
 	fullscreen_scene.feature_requested.connect(_leave_fullscreen_for_feature.bind(fullscreen_scene))
-	fullscreen_scene.milestones_requested.connect(
-		_leave_fullscreen_for_milestones.bind(fullscreen_scene)
-	)
 	_open_fullscreen_scene = fullscreen_scene
 	_open_fullscreen_packed_scene = packed_scene
 	add_child(fullscreen_scene)
@@ -213,15 +209,6 @@ func _leave_fullscreen_for_feature(
 		return
 	nav_button.button_pressed = true
 	_show_feature(feature)
-
-
-## „Zu den Meilensteinen“: wie `_leave_fullscreen_for_feature` mit dem Profil, dann der Reiter
-## „Meilensteine“.
-func _leave_fullscreen_for_milestones(closing_scene: FullscreenFeature) -> void:
-	_leave_fullscreen_for_feature(FeatureFlags.Feature.PROFILE, closing_scene)
-	var profile := _panels_by_feature.get(FeatureFlags.Feature.PROFILE) as ProfileScreen
-	if profile != null:
-		profile.show_tab(ProfileScreen.Tab.MILESTONES)
 
 
 ## "Wiederholen": Die offene Szene wird durch eine neue Instanz derselben Szene ersetzt (die Arena

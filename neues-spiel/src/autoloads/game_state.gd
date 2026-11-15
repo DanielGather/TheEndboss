@@ -52,7 +52,7 @@ signal boss_records_changed
 signal dungeon_progress_changed
 ## Der Fortschritt der Talentbäume (Kills oder gewählte Optionen) hat sich geändert.
 signal mastery_changed
-## Der Fortschritt der Meilensteine (Gesamt-Kills oder verteilte Punkte) hat sich geändert.
+## Level oder Passivbaum haben sich geändert (Gesamt-Kills oder vergebene Knoten).
 signal meta_progression_changed
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
@@ -781,22 +781,15 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 	return Outcome.success()
 
 
-## Der Fortschritt der Meilensteine (PRD Account-Meilensteine 4.4); ohne Spiel leer.
+## Gesamt-Kills und vergebene Knoten des Passivbaums; ohne Spiel leer.
 func get_meta_progression() -> MetaProgressionState:
 	if not has_game():
 		return MetaProgressionState.create_empty()
 	return save_data.meta_progression
 
 
-## Die noch nicht verteilten Meilenstein-Punkte.
-func get_available_milestone_points() -> int:
-	return MilestoneCalc.get_available_points(
-		get_meta_progression(), game_content.meta_progression.milestones
-	)
-
-
-## Nur für die Dev-Werkzeuge der Meilensteine (Debug-Build): schreibt Gesamt-Kills gut, ohne
-## Lauf. Speichert.
+## Nur für die Dev-Werkzeuge des Passivbaums (Debug-Build): schreibt Gesamt-Kills gut (also EP),
+## ohne Lauf. Speichert.
 func debug_add_total_kills(kills: int) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -805,8 +798,10 @@ func debug_add_total_kills(kills: int) -> Outcome:
 	return Outcome.success()
 
 
-## Nur für die Dev-Werkzeuge der Meilensteine (Debug-Build): 0 Kills, keine Punkte. Speichert.
-func debug_reset_meta_progression() -> Outcome:
+## Setzt das Charakter-Level zurück (Knopf im Charakter-Fenster, Wunsch von Daniel vom 15.11.2026):
+## 0 Kills, also Level 1, und alle Knoten des Passivbaums sind frei. Ausrüstung, Inventar und
+## Statistik bleiben. Speichert.
+func reset_character_level() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -814,39 +809,15 @@ func debug_reset_meta_progression() -> Outcome:
 	return Outcome.success()
 
 
-## Was der eben gebuchte Lauf zu den Meilensteinen beigetragen hat (`kills_before`: Gesamt-Kills
-## vor dem Buchen); `null` ohne Spiel.
-func build_milestone_report(kills_before: int) -> MilestoneRunReport:
+## Was der eben gebuchte Lauf zum Charakter-Level beigetragen hat (`kills_before`: Gesamt-Kills vor
+## dem Buchen), für den Ergebnis-Bildschirm; `null` ohne Spiel.
+func build_level_up_report(kills_before: int) -> LevelUpReport:
 	if not has_game():
 		return null
-	return MilestoneRunReport.create(
-		game_content.meta_progression.milestones,
-		kills_before,
-		save_data.meta_progression.total_kill_count,
-		get_available_milestone_points()
-	)
-
-
-## Legt einen Meilenstein-Punkt in den Bonus dieses Werts (PRD 6.1). Speichert.
-func invest_milestone_point(stat: Stats.StatKey) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-	return _commit_milestone_plan(
-		MilestonePoints.plan_invest(save_data.meta_progression, game_content.meta_progression, stat)
-	)
-
-
-## Nimmt einen Meilenstein-Punkt aus dem Bonus dieses Werts zurück, sofort und kostenlos (PRD 6.1).
-## Speichert.
-func withdraw_milestone_point(stat: Stats.StatKey) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-	return _commit_milestone_plan(
-		MilestonePoints.plan_withdraw(
-			save_data.meta_progression, game_content.meta_progression, stat
-		)
+	return LevelUpReport.create(
+		CharacterLevel.from_kills(kills_before, game_content.passive_tree).level,
+		get_character_level().level,
+		get_available_passive_points()
 	)
 
 
@@ -1091,7 +1062,7 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 
 ## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items. Der
 ## Fortschritt der Talentbäume bleibt (PRD Feuerball-Talentbaum 14: bis Daniel es anders
-## entscheidet), der der Meilensteine nach ihrer Config (`MetaProgressionReset.on_hard_reset`).
+## entscheidet), Level und Passivbaum nach ihrer Config (`MetaProgressionReset.on_hard_reset`).
 func reset_progress() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -1221,7 +1192,7 @@ func _commit_crafting(result: CraftResult) -> void:
 	_request_save()
 
 
-## Die Meilensteine mit `kills` Kills mehr (`AccountKillTracker`); ohne Kills derselbe Stand.
+## Die Meta-Progression mit `kills` Kills mehr (`AccountKillTracker`); ohne Kills derselbe Stand.
 func _meta_with_kills(kills: int) -> MetaProgressionState:
 	if kills <= 0:
 		return save_data.meta_progression
@@ -1240,25 +1211,11 @@ func _commit_passive_plan(plan: Outcome) -> Outcome:
 	return Outcome.success()
 
 
-## Die flachen Boni der Meta-Progression: Meilenstein-Punkte und Passivbaum zusammen.
+## Die flachen Boni der vergebenen Knoten des Passivbaums.
 func _compute_meta_bonus() -> StatBlock:
-	var bonus := MetaBonusCalc.compute_bonus(
-		save_data.meta_progression.invested_points, game_content.meta_progression.bonus_pool
-	)
-	var passive := PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
-	for stat_key: Stats.StatKey in Stats.StatKey.values():
-		bonus.set_value(stat_key, bonus.get_value(stat_key) + passive.get_value(stat_key))
-	return bonus
+	return PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
 
 
-func _commit_milestone_plan(plan: Outcome) -> Outcome:
-	if not plan.is_ok:
-		return plan
-	_commit(save_data.with_meta_progression((plan as MilestonePointPlan).state))
-	return Outcome.success()
-
-
-## Übernimmt den neuen Stand einer Aktion: Signale, Speichern.
 func _commit(updated_save_data: SaveData) -> void:
 	_replace_save_data(updated_save_data)
 	_request_save()
@@ -1329,8 +1286,6 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 ## Lager nicht.
 func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> bool:
 	if previous.active_grid != current.active_grid:
-		return true
-	if previous.meta_progression.invested_points != current.meta_progression.invested_points:
 		return true
 	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
 		return true

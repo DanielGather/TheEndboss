@@ -19,6 +19,10 @@ extends Resource
 	"Linksklick: Punkt vergeben · Rechtsklick: zurücknehmen · Ziehen: verschieben"
 	+ " · Mausrad: Zoom"
 )
+## Level-up auf dem Ergebnis-Bildschirm; Platzhalter `{level}`, `{gained}`, `{points}`.
+@export var level_up_result_format: String = "Level-up! Level {level} - freie Punkte: {points}"
+## Knopf auf dem Ergebnis-Bildschirm.
+@export var to_passive_tree_button_text: String = "Zum Passivbaum"
 ## Ohne Spielstand.
 @export var not_loaded_text: String = "Noch kein Spielstand geladen."
 ## Art im Infokasten.
@@ -99,6 +103,7 @@ func validate() -> Array[String]:
 		"level_format": PackedStringArray(["level", "xp", "needed"]),
 		"max_level_format": PackedStringArray(["level"]),
 		"points_format": PackedStringArray(["free", "total"]),
+		"level_up_result_format": PackedStringArray(["level", "points"]),
 		"bonus_line_format": PackedStringArray(["stat", "value"]),
 	}
 	for property_name in templates:

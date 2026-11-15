@@ -258,6 +258,7 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	content.feature_flags.character = false
 	content.feature_flags.profile = false
 	content.feature_flags.talents = false
+	content.feature_flags.passive_tree = false
 
 	_assert_single_problem(content.validate(), "feature_flags")
 
@@ -276,10 +277,10 @@ func test_an_empty_slot_in_a_list_is_reported() -> void:
 	_assert_single_problem(content.validate(), "items")
 
 
-func test_missing_or_broken_milestones_are_reported() -> void:
+func test_a_missing_or_broken_meta_progression_is_reported() -> void:
 	var content := ContentFixture.build_content()
 	content.meta_progression = null
 	assert_eq(content.validate(), ["meta_progression fehlt."] as Array[String])
 
 	content.meta_progression = MetaProgressionConfig.new()
-	assert_eq(content.validate().size(), 3, "Meilensteine, Boni und Reset fehlen")
+	assert_eq(content.validate(), ["meta_progression: reset fehlt."] as Array[String])

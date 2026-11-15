@@ -11,9 +11,9 @@ var total: float
 ## Der Teil von `flat_bonus`, den Rahmen (Juwelier) beitragen. Schon in `flat_bonus` enthalten, nur
 ## für die Anzeige getrennt.
 var frame_bonus: float
-## Der Teil von `flat_bonus`, den die Account-Meilensteine beitragen. Schon in `flat_bonus`
+## Der Teil von `flat_bonus`, den der Passivbaum beiträgt. Schon in `flat_bonus`
 ## enthalten, nur für die Anzeige getrennt.
-var milestone_bonus: float
+var passive_bonus: float
 
 
 static func create(
@@ -22,7 +22,7 @@ static func create(
 	percent_bonus_sum: float,
 	clamped_total: float,
 	frame_bonus_sum: float = 0.0,
-	milestone_bonus_sum: float = 0.0
+	passive_bonus_sum: float = 0.0
 ) -> StatBreakdown:
 	var breakdown := StatBreakdown.new()
 	breakdown.base = base_value
@@ -30,5 +30,5 @@ static func create(
 	breakdown.percent_bonus = percent_bonus_sum
 	breakdown.total = clamped_total
 	breakdown.frame_bonus = frame_bonus_sum
-	breakdown.milestone_bonus = milestone_bonus_sum
+	breakdown.passive_bonus = passive_bonus_sum
 	return breakdown

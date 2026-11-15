@@ -463,7 +463,9 @@ func _connect_screens() -> void:
 	_result_screen.talents_requested.connect(
 		feature_requested.emit.bind(FeatureFlags.Feature.TALENTS)
 	)
-	_result_screen.milestones_requested.connect(milestones_requested.emit)
+	_result_screen.passive_tree_requested.connect(
+		feature_requested.emit.bind(FeatureFlags.Feature.PASSIVE_TREE)
+	)
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
@@ -910,7 +912,7 @@ func _finish() -> void:
 	)
 	var reports := DungeonRunBooking.book(result, _dungeon, _tier, is_cleared)
 	_result_screen.show_mastery(reports.mastery)
-	_result_screen.show_milestones(reports.milestones)
+	_result_screen.show_level_up(reports.level_up)
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier
 	restart_modifier_ids = _chosen_modifier_ids

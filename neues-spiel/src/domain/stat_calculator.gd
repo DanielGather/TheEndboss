@@ -46,7 +46,7 @@ static func compute_stats(
 	active_items: Array[ActiveItem],
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	character_config: CharacterConfig,
-	milestone_bonus: StatBlock = null
+	passive_bonus: StatBlock = null
 ) -> FinalStats:
 	var final_stats := FinalStats.new()
 	for definition in Stats.get_definitions():
@@ -56,7 +56,7 @@ static func compute_stats(
 			active_items,
 			equipment_stats_by_item_id,
 			character_config.get_range(definition.key),
-			milestone_bonus.get_value(definition.key) if milestone_bonus != null else 0.0
+			passive_bonus.get_value(definition.key) if passive_bonus != null else 0.0
 		)
 		final_stats.set_breakdown(definition.key, breakdown)
 	return final_stats
@@ -68,11 +68,11 @@ static func _compute_breakdown(
 	active_items: Array[ActiveItem],
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	stat_range: StatRange,
-	milestone_value: float
+	passive_value: float
 ) -> StatBreakdown:
-	# Die Meilensteine zählen wie ein flacher Bonus der Ausrüstung (PRD Account-Meilensteine 4.5):
+	# Der Passivbaum zählt wie ein flacher Bonus der Ausrüstung (früher die Meilensteine):
 	# im Dungeon also gewichtet, nicht wie ein Basiswert.
-	var flat_bonus := milestone_value
+	var flat_bonus := passive_value
 	var frame_bonus := 0.0
 	# percent_bonus hat aktuell keine Quelle (Items geben nur flache Boni) und bleibt 0 - das Feld
 	# existiert weiterhin, weil StatBreakdown/StatRow generisch für spätere Bonus-Quellen (z. B.
@@ -93,7 +93,7 @@ static func _compute_breakdown(
 
 	var total := _clamp_to_range((base_value + flat_bonus) * (1.0 + percent_bonus), stat_range)
 	return StatBreakdown.create(
-		base_value, flat_bonus, percent_bonus, total, frame_bonus, milestone_value
+		base_value, flat_bonus, percent_bonus, total, frame_bonus, passive_value
 	)
 
 
