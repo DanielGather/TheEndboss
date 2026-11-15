@@ -208,6 +208,7 @@ func _ready() -> void:
 	_damage_numbers.get_parent().add_child(_actives)
 	_actives.get_parent().move_child(_actives, _damage_numbers.get_index())
 	_actives.shake_requested.connect(_camera.shake)
+	_actives.mirror_shot_requested.connect(_weapon.launch_echo)
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
@@ -658,6 +659,7 @@ func _launch_fireball(aim_point: Vector2) -> void:
 	if constraint != null and constraint.contains(_player.get_hitbox().center):
 		muzzle = constraint.clamp_point(muzzle)
 	_weapon.launch(muzzle, direction_rad, _fireball_stats)
+	_actives.on_fireball_launched(aim_point, _fireball_stats)
 
 
 ## Fadenkreuz auf den Zielpunkt, höchstens am Rand der Arena (die Linie beginnt trotzdem an der

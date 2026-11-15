@@ -167,6 +167,22 @@ func test_a_blink_with_phase_ember_explodes_and_leaves_a_burning_trail() -> void
 	assert_almost_eq(trail[0].amount, 4.0, 0.0001, "40 % von 10")
 
 
+func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
+	var actives := _actives(["mirror_image"] as Array[String])
+	var stats := FireballCombatStats.create(40.0, 0.0, 2.0, 0.0)
+	watch_signals(actives)
+
+	actives.on_fireball_launched(Vector2(500.0, 0.0), stats)
+	assert_signal_not_emitted(actives, "mirror_shot_requested", "kein Blink, kein Abbild")
+	actives.on_blink(Vector2(100.0, 100.0), Vector2(300.0, 100.0))
+	actives.on_fireball_launched(Vector2(100.0, 500.0), stats)
+
+	var shot: Array = get_signal_parameters(actives, "mirror_shot_requested")
+	assert_eq(shot[0], Vector2(100.0, 100.0), "vom Abbild")
+	assert_almost_eq(shot[1] as float, PI / 2.0, 0.0001, "auf denselben Zielpunkt")
+	assert_eq((shot[2] as FireballCombatStats).damage, 20.0, "50 %")
+
+
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	var targets: Array[CombatTarget] = [
 		CombatTarget.create(7, CircleHitbox.create(Vector2(5.0, 6.0), 30.0), CombatTarget.Kind.ADD)

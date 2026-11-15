@@ -7,7 +7,8 @@ extends Node2D
 ## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`); Runde 3: Feuernova
 ## (jeder n-te Kill startet eine große Welle um die Figur) und das Glühen des Letzten Funken (Krits
 ## und Tempo rechnet `ArtworkOffense`), Phasenglut (Spur und Explosion des Blinks, gemeldet mit
-## `on_blink`; bisher nur im Boss-Kampf). Ein Baustein für
+## `on_blink`) und Spiegelbild (das Abbild schießt mit, gemeldet mit `on_fireball_launched`); beide
+## bisher nur im Boss-Kampf. Ein Baustein für
 ## Dungeon und Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild
 ## `advance` und
 ## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
@@ -18,6 +19,9 @@ extends Node2D
 
 ## Rachefeuer möchte die Kamera wackeln lassen (Stärke in Pixeln, Dauer in Millisekunden).
 signal shake_requested(shake_px: float, shake_ms: float)
+## Das Spiegelbild schießt einen Feuerball von `origin` in Richtung `direction_rad` (Bogenmaß) mit
+## diesen Werten; die Szene lässt ihn fliegen.
+signal mirror_shot_requested(origin: Vector2, direction_rad: float, stats: FireballCombatStats)
 
 ## Wie viele Schichten das weiche Glühen hat (mehr = weicher).
 const GLOW_LAYERS: int = 6
@@ -56,6 +60,8 @@ var _phase_burst: CPUParticles2D = null
 ## Wie lange die letzte Explosion der Phasenglut noch leuchtet (Millisekunden) und wo.
 var _phase_flash_ms: float = 0.0
 var _phase_flash_center: Vector2 = Vector2.ZERO
+var _mirror_def: MirrorImageEffectDef = null
+var _mirror: MirrorImage = null
 var _pending_heal_fraction: float = 0.0
 var _player_position: Vector2 = Vector2.ZERO
 var _target_positions: Dictionary[String, Vector2] = {}
@@ -89,6 +95,9 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 			actives._setup_last_spark(effect)
 		elif effect is PhaseEmberEffectDef:
 			actives._setup_phase(effect)
+		elif effect is MirrorImageEffectDef:
+			actives._mirror_def = effect
+			actives._mirror = MirrorImage.create(effect)
 	actives.rng.randomize()
 	return actives
 
@@ -132,6 +141,8 @@ func advance(
 		)
 	hits.append_array(_advance_leap(delta_ms, targets, hit_damage))
 	hits.append_array(_advance_phase(delta_ms, targets, hit_damage))
+	if _mirror != null:
+		_mirror.tick(delta_ms)
 	if _nova != null:
 		var nova_ids := _nova.advance(delta_ms, targets)
 		hits.append_array(
@@ -200,9 +211,11 @@ func on_deaths(deaths: Array[EnemyDeath]) -> void:
 	shake_requested.emit(_nova_def.shake_px, _nova_def.shake_ms)
 
 
-## Die Figur ist von `start` nach `end` geblinkt: Phasenglut legt eine Spur und explodiert am Ziel
-## (die Treffer kommen mit dem nächsten `advance`).
+## Die Figur ist von `start` nach `end` geblinkt: Das Spiegelbild bleibt am Start stehen,
+## Phasenglut legt eine Spur und explodiert am Ziel (die Treffer kommen mit dem nächsten `advance`).
 func on_blink(start: Vector2, end: Vector2) -> void:
+	if _mirror != null:
+		_mirror.on_blink(start)
 	if _phase == null:
 		return
 	_phase.on_blink(start, end)
@@ -211,6 +224,17 @@ func on_blink(start: Vector2, end: Vector2) -> void:
 	if _phase_burst != null:
 		_phase_burst.position = end
 		_phase_burst.restart()
+
+
+## Die Figur hat einen Feuerball auf `aim_point` geschossen (mit `stats`): Steht das Spiegelbild,
+## schießt es auf denselben Punkt mit (`mirror_shot_requested`).
+func on_fireball_launched(aim_point: Vector2, stats: FireballCombatStats) -> void:
+	if _mirror == null or not _mirror.is_active():
+		return
+	var origin := _mirror.get_position()
+	mirror_shot_requested.emit(
+		origin, (aim_point - origin).angle(), _mirror.build_shot_stats(stats)
+	)
 
 
 ## Wie viel des vollen Lebens die angekommenen Funken heilen (setzt zurück).
@@ -237,6 +261,7 @@ func has_any() -> bool:
 		or _nova != null
 		or _spark_def != null
 		or _phase != null
+		or _mirror != null
 	)
 
 
@@ -499,6 +524,8 @@ func _draw() -> void:
 		_draw_nova()
 	if _phase != null:
 		_draw_phase()
+	if _mirror != null and _mirror.is_active():
+		_draw_mirror()
 	if _leap != null:
 		for ember in _leap.get_ember_positions():
 			var glow_radius := _leap_def.ember_radius * _leap_def.glow_scale
@@ -551,6 +578,17 @@ func _draw_phase() -> void:
 		_phase_def.explosion_color,
 		_phase_def.trail_radius
 	)
+
+
+## Spiegelbild: ein geisterhaftes Glühen mit flackerndem Rand, das zum Ende hin verblasst.
+func _draw_mirror() -> void:
+	var center := _mirror.get_position()
+	var fade := _mirror.get_remaining_fraction()
+	var flicker := 0.8 + 0.2 * sin(_time_s * 14.0)
+	_draw_glow(center, _mirror_def.image_radius, _mirror_def.image_color, fade * flicker)
+	var rim := _mirror_def.image_color
+	rim.a *= fade
+	draw_arc(center, _mirror_def.image_radius * 0.6, 0.0, TAU, RING_POINTS, rim, 3.0)
 
 
 ## Feuernova: die Welle und eine schwächere zweite, die ihr nachläuft.

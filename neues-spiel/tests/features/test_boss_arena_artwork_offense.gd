@@ -117,6 +117,19 @@ func test_a_blink_with_phase_ember_leaves_a_trail_from_start_to_target() -> void
 	assert_eq(trails[0].end, player_of(arena).position)
 
 
+func test_after_a_blink_the_mirror_image_fires_a_second_fireball() -> void:
+	_start_with_effects(["mirror_image"] as Array[String])
+	var arena := build_arena_with_boss()
+	var weapon := arena.get_node("%Fireballs") as FireballWeapon
+	Input.action_press(&"move_right")
+	arena.try_blink()
+	Input.action_release(&"move_right")
+
+	arena._launch_fireball(Vector2(900.0, 300.0))
+
+	assert_eq(weapon.get_projectiles().size(), 2, "Figur und Abbild")
+
+
 func test_a_normal_hit_does_not_shorten_the_cooldowns() -> void:
 	_start_with_effects(["crit_ember"] as Array[String])
 	var arena := build_arena_with_boss()

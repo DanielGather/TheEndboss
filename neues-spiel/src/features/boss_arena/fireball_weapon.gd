@@ -106,6 +106,12 @@ func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -
 	_pending_twins.append(twin)
 
 
+## Ein Feuerball des Spiegelbilds (PRD Schmiede-Kunstwerke 3, Runde 3): fliegt und trifft wie jeder
+## andere, zählt aber nicht als eigener Schuss (kein Zwillingsfeuer, kein Glutkern, kein Ton).
+func launch_echo(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
+	_add_projectile(_attack.launch(origin, direction_rad, stats, rng))
+
+
 ## Ein Frame: lässt die Abklingzeit laufen, bewegt jeden Feuerball und meldet Treffer und
 ## Fehlschüsse. `delta_ms` ist schon auf `max_frame_delta_ms` gedeckelt, `targets` sind die Ziele,
 ## die die Feuerbälle treffen können (leer: nichts zu treffen); ein Feuerball trifft das erste auf

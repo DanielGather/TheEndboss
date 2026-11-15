@@ -3,14 +3,13 @@ extends GutTest
 # Neu (PRD Schmiede-Kunstwerke 3, Runde 3, 15.11.2026): Feuernova im Lauf. Echte Werte: jeder 30.
 # Kill, Welle bis Radius 300 in 0,5 s, 200 % des Treffer-Schadens des Feuerballs. Letzter Funke:
 # unter 25 % Leben 3 s lang halbes Tempo für Gegner und Geschosse, alle Treffer kritisch,
-# höchstens einmal je 60 s. Phasenglut: Spur des Blinks 2 s, alle 0,5 s 40 %, Explosion am Ziel
-# 120 %.
+# höchstens einmal je 60 s. Phasenglut und Spiegelbild (am Blink) stehen in
+# `test_forge_artwork_blink_effects.gd`.
 
 const POOL_PATH: String = "res://src/config/crafting/forge_artwork_effect_pool.tres"
 
 var _nova_def: FireNovaEffectDef
 var _spark_def: LastSparkEffectDef
-var _phase_def: PhaseEmberEffectDef
 var _pool: ArtworkEffectPool
 
 
@@ -18,7 +17,6 @@ func before_all() -> void:
 	_pool = load(POOL_PATH) as ArtworkEffectPool
 	_nova_def = _pool.get_effect("fire_nova") as FireNovaEffectDef
 	_spark_def = _pool.get_effect("last_spark") as LastSparkEffectDef
-	_phase_def = _pool.get_effect("phase_ember") as PhaseEmberEffectDef
 
 
 func _target(target_id: String, position: Vector2, radius: float = 10.0) -> TargetCandidate:
@@ -172,65 +170,3 @@ func test_the_last_spark_description_names_its_numbers() -> void:
 	assert_string_contains(text, "3 s")
 	assert_string_contains(text, "50 %")
 	assert_string_contains(text, "60 s")
-
-
-# Phasenglut
-
-
-func test_the_real_phase_ember_config_is_valid() -> void:
-	assert_not_null(_phase_def)
-	assert_eq(_phase_def.validate(), [] as Array[String])
-	assert_eq(_phase_def.trail_duration_ms, 2000.0)
-	assert_eq(_phase_def.trail_tick_ms, 500.0)
-	assert_eq(_phase_def.trail_damage_percent, 40.0)
-	assert_eq(_phase_def.explosion_damage_percent, 120.0)
-
-
-func test_a_blink_explodes_once_at_its_target() -> void:
-	var phase := PhaseEmber.create(_phase_def)
-	var radius := _phase_def.explosion_radius
-	var targets: Array[TargetCandidate] = [
-		_target("in", Vector2(500.0 + radius + 5.0, 0.0)),
-		_target("out", Vector2(500.0 + radius + 15.0, 0.0)),
-	]
-
-	phase.on_blink(Vector2.ZERO, Vector2(500.0, 0.0))
-
-	assert_eq(phase.take_explosion_hits(targets), ["in"] as Array[String], "Rand des Ziels zählt")
-	assert_eq(phase.take_explosion_hits(targets), [] as Array[String], "nur einmal")
-
-
-func test_the_trail_burns_every_half_second_for_two_seconds() -> void:
-	var phase := PhaseEmber.create(_phase_def)
-	var targets: Array[TargetCandidate] = [
-		_target("on", Vector2(250.0, 0.0)),
-		_target("beside", Vector2(250.0, _phase_def.trail_radius + 5.0)),
-		_target("far", Vector2(250.0, 200.0)),
-	]
-	phase.on_blink(Vector2.ZERO, Vector2(500.0, 0.0))
-
-	assert_eq(phase.advance(499.0, targets), [] as Array[String], "noch kein Takt")
-	assert_eq(phase.advance(1.0, targets), ["on", "beside"] as Array[String], "der erste Takt")
-	assert_eq(phase.advance(1500.0, targets).size(), 6, "drei weitere Takte")
-	assert_eq(phase.get_trails().size(), 0, "nach 2 s erloschen")
-	assert_eq(phase.advance(500.0, targets), [] as Array[String])
-
-
-func test_two_blinks_leave_two_trails() -> void:
-	var phase := PhaseEmber.create(_phase_def)
-	phase.on_blink(Vector2.ZERO, Vector2(500.0, 0.0))
-	phase.advance(1000.0, [] as Array[TargetCandidate])
-
-	phase.on_blink(Vector2(500.0, 0.0), Vector2(500.0, 400.0))
-
-	assert_eq(phase.get_trails().size(), 2)
-	assert_eq(phase.get_trails()[1].start, Vector2(500.0, 0.0))
-	assert_eq(phase.get_trails()[1].end, Vector2(500.0, 400.0))
-
-
-func test_the_phase_ember_description_names_its_numbers() -> void:
-	var text := _phase_def.describe()
-
-	assert_string_contains(text, "2 s")
-	assert_string_contains(text, "40 %")
-	assert_string_contains(text, "120 %")
