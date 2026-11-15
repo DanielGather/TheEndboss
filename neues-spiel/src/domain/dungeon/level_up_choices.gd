@@ -40,6 +40,25 @@ static func filter_by_mastery(
 	)
 
 
+## Alle Filter eines Level-ups im Lauf hintereinander: abgeschaltete Fähigkeiten (Dev), die
+## Talent-Voraussetzung und, mit dem Dev-Schalter `only_special`, nur besondere Seltenheiten.
+## Reihenfolge und Eingabe bleiben erhalten.
+static func filter_for_run(
+	all_options: Array[AbilityUpgradeOption],
+	disabled_ability_ids: Array[DungeonAbility.Id],
+	chosen_node_ids: Array[StringName],
+	only_special: bool
+) -> Array[AbilityUpgradeOption]:
+	var options := filter_by_mastery(
+		filter_disabled_ability_options(all_options, disabled_ability_ids), chosen_node_ids
+	)
+	if not only_special:
+		return options
+	return options.filter(
+		func(option: AbilityUpgradeOption) -> bool: return UpgradeRarity.is_special(option.rarity)
+	)
+
+
 ## Die Meisterkarten (Optionen mit Talent-Voraussetzung), deren Talente alle gewählt sind: die
 ## Karten, die das Talent in den Level-up-Pool bringt.
 static func find_master_cards(

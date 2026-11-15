@@ -115,3 +115,28 @@ func test_an_option_for_any_ability_that_unlocks_nothing_is_never_filtered() -> 
 	)
 
 	assert_eq(result, options)
+
+
+# Neu: alle Filter des Laufs hintereinander (aus der Dungeon-Welt herausgelöst, 15.11.2026).
+
+
+func test_the_run_filter_drops_disabled_abilities_and_keeps_the_order() -> void:
+	var options: Array[AbilityUpgradeOption] = [
+		_double_shot, _unlock_flame_cloak, _cooldown_upgrade
+	]
+
+	var result := LevelUpChoices.filter_for_run(
+		options, [DungeonAbility.Id.FLAME_CLOAK], [] as Array[StringName], false
+	)
+
+	assert_eq(result, [_double_shot, _cooldown_upgrade] as Array[AbilityUpgradeOption])
+
+
+func test_with_only_special_the_run_filter_keeps_only_legendary_and_fusion() -> void:
+	_double_shot.rarity = UpgradeRarity.Rarity.LEGENDARY
+	_cooldown_upgrade.rarity = UpgradeRarity.Rarity.RARE
+	var options: Array[AbilityUpgradeOption] = [_double_shot, _cooldown_upgrade]
+
+	var result := LevelUpChoices.filter_for_run(options, [], [] as Array[StringName], true)
+
+	assert_eq(result, [_double_shot] as Array[AbilityUpgradeOption])
