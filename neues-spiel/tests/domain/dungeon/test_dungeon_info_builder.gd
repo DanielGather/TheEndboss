@@ -170,3 +170,17 @@ func test_blink_has_a_card_on_the_abilities_page_with_the_numbers_of_its_config(
 	assert_string_contains(text, "250 weit")
 	assert_string_contains(text, "0,2 s unverwundbar")
 	assert_string_contains(text, "Abklingzeit 5 s")
+
+
+# Neu (Passivbaum, 15.11.2026, Regel 12): eine eigene Seite mit Level-Regel und Schlüsselknoten.
+
+
+func test_the_passive_tree_has_its_own_page_with_the_level_rule_and_the_keystones() -> void:
+	var data := _build()
+	var intro := data.find_section("So funktioniert der Passivbaum")
+
+	assert_not_null(intro)
+	assert_eq(intro.category, InfoSection.Category.PASSIVE_TREE)
+	assert_string_contains(" ".join(_texts_of(data, "So funktioniert der Passivbaum")), "1 EP")
+	var keystones := " ".join(_texts_of(data, "Schlüsselknoten"))
+	assert_string_contains(keystones, "Zwillingsflamme: Jede Salve hat einen Feuerball mehr")

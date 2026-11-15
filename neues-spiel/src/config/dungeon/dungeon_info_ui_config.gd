@@ -48,6 +48,7 @@ extends Resource
 	"Talente",
 	"Meilensteine",
 	"Stärke und Stufen",
+	"Passivbaum",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -247,6 +248,22 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export_group("Meilensteine")
 ## Überschrift des Abschnitts, der die Meilensteine erklärt.
 @export var milestones_heading: String = "So funktionieren Meilensteine"
+## Überschrift der Erklärung des Passivbaums.
+@export var passive_tree_heading: String = "So funktioniert der Passivbaum"
+## Erklärung von Level und Passivbaum; Platzhalter `{xp_per_kill}`, `{points_per_level}`,
+## `{max_level}`.
+@export_multiline var passive_tree_intro_format: String = (
+	"Dein Charakter hat ein Level. Jeder Kill gibt {xp_per_kill} EP, im Dungeon wie im Boss-Kampf."
+	+ " Jedes Level-up (bis Level {max_level}) gibt {points_per_level} Punkt für den Passivbaum"
+	+ ' im Profil (Reiter "Passivbaum"). Ein Punkt geht nur in einen Knoten, der an deinen Baum'
+	+ " grenzt; zurücknehmen ist kostenlos, solange der Rest verbunden bleibt. Kleine Knoten geben"
+	+ " wenig auf einen Wert, große Knoten mehrere Werte, Schlüsselknoten ein Feature für deinen"
+	+ " Feuerball im Dungeon."
+)
+## Überschrift der Liste der Schlüsselknoten.
+@export var passive_keystones_heading: String = "Schlüsselknoten"
+## Ein Schlüsselknoten; Platzhalter `{name}` und `{description}`.
+@export var passive_keystone_format: String = "{name}: {description}"
 ## Erklärung der Meilensteine.
 @export_multiline var milestones_intro_text: String = (
 	"Jeder Kill zählt, egal mit welcher Fähigkeit, im Dungeon wie im Boss-Kampf. Bei festen"
@@ -387,6 +404,11 @@ func validate() -> Array[String]:
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
 		"milestones_heading": PackedStringArray(),
+		"passive_tree_heading": PackedStringArray(),
+		"passive_tree_intro_format":
+		PackedStringArray(["xp_per_kill", "points_per_level", "max_level"]),
+		"passive_keystones_heading": PackedStringArray(),
+		"passive_keystone_format": PackedStringArray(["name", "description"]),
 		"tier_drop_bonus_format": PackedStringArray(["points"]),
 		"milestones_intro_text": PackedStringArray(),
 		"milestone_bonuses_heading": PackedStringArray(),

@@ -32,6 +32,8 @@ enum Category {
 	MILESTONES,
 	## Spielerstärke, Dungeon- und Boss-Stufen mit Affixen und Belohnung (PRD Balancing-Leiter).
 	LADDER,
+	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).
+	PASSIVE_TREE,
 }
 
 ## Die Überschrift.

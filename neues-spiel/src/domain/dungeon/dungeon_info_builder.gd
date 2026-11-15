@@ -49,7 +49,51 @@ static func build(
 		data.add_section(milestone_section)
 	for ladder_section in LadderInfoBuilder.build(game_content, texts):
 		data.add_section(ladder_section)
+	for passive_section in _build_passive_tree(game_content.passive_tree, texts):
+		data.add_section(passive_section)
 	return data
+
+
+## Der Passivbaum (Regel 12): wie Level und Punkte funktionieren und was die Schlüsselknoten tun.
+static func _build_passive_tree(
+	config: PassiveTreeConfig, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var intro := InfoSection.create(texts.passive_tree_heading, InfoSection.Category.PASSIVE_TREE)
+	(
+		intro
+		. add(
+			(
+				InfoLine
+				. create(
+					(
+						texts
+						. passive_tree_intro_format
+						. format(
+							{
+								"xp_per_kill":
+								UpgradeStrengthTexts.format_number(config.xp_per_kill),
+								"points_per_level": config.points_per_level,
+								"max_level": config.max_level,
+							}
+						)
+					)
+				)
+			)
+		)
+	)
+	var keystones := InfoSection.create(
+		texts.passive_keystones_heading, InfoSection.Category.PASSIVE_TREE
+	)
+	for cluster in config.clusters:
+		if cluster.has_keystone():
+			keystones.add(
+				InfoLine.create(
+					texts.passive_keystone_format.format(
+						{"name": cluster.keystone_name, "description": cluster.keystone_description}
+					)
+				)
+			)
+	return [intro, keystones] as Array[InfoSection]
 
 
 ## Die Account-Meilensteine: wie sie funktionieren, die Boni je Punkt und die Schwellen.
