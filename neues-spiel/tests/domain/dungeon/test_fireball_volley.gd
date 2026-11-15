@@ -97,3 +97,17 @@ func test_with_damage_factor_scales_only_the_damage() -> void:
 	assert_eq(half.explosion_radius_px, 40.0)
 	assert_eq(half.projectile_speed_px, 350.0)
 	assert_eq(half.talents, stats.talents)
+
+
+func test_a_forced_crit_makes_every_flight_of_the_shot_critical() -> void:
+	# Blinkfeuer (Schlüsselknoten, 15.11.2026): ohne Krit-Chance trotzdem kritisch, Krit-Schaden 200 %.
+	var stats := _stats(_plans([0.0, -30.0], [1.0, 0.5]))
+
+	var flights := FireballVolley.launch(
+		stats, 0.0, Vector2.ZERO, RandomNumberGenerator.new(), true
+	)
+
+	assert_true(flights[0].damage_roll.is_crit)
+	assert_eq(flights[0].damage_roll.damage, 20.0)
+	assert_true(flights[1].damage_roll.is_crit)
+	assert_eq(flights[1].damage_roll.damage, 10.0)

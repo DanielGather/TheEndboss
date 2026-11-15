@@ -183,4 +183,5 @@ func test_the_passive_tree_has_its_own_page_with_the_level_rule_and_the_keystone
 	assert_eq(intro.category, InfoSection.Category.PASSIVE_TREE)
 	assert_string_contains(" ".join(_texts_of(data, "So funktioniert der Passivbaum")), "1 EP")
 	var keystones := " ".join(_texts_of(data, "Schlüsselknoten"))
-	assert_string_contains(keystones, "Zwillingsflamme: Jede Salve hat einen Feuerball mehr")
+	assert_string_contains(keystones, "Blinkfeuer: Nach jedem Blink sind deine nächsten 2")
+	assert_string_contains(keystones, "Glaskanone: +10 % Krit-Chance")

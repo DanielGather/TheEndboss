@@ -78,6 +78,8 @@ var crit_damage_bonus_percent: float = 0.0
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
 var hp_regen_bonus: float = 0.0
+## So viele Schüsse des Feuerballs nach einem Blink sind kritisch (Blinkfeuer), additiv.
+var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
@@ -176,6 +178,10 @@ func add_crit_damage_bonus(percent: float) -> void:
 
 func add_regen_bonus(amount_per_s: float) -> void:
 	hp_regen_bonus += amount_per_s
+
+
+func add_crit_shots_after_blink(shots: int) -> void:
+	crit_shots_after_blink += shots
 
 
 func add_flat_damage_bonus(amount: float) -> void:

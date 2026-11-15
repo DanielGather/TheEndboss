@@ -41,6 +41,9 @@ extends Resource
 @export_multiline var keystone_description: String = ""
 ## Seine flachen Boni (dürfen leer sein).
 @export var keystone_stats: StatBlock
+## Seine Prozent-Boni auf den Endwert als Dezimalzahl, über -1 (dürfen leer sein). Beispiel:
+## -0,4 beim Leben = 40 % weniger Leben (Glaskanone).
+@export var keystone_percent_stats: StatBlock
 ## Seine Zusatz-Features: Effekte für den Feuerball im Dungeon, wie Talente (vor den Upgrades eines
 ## Laufs).
 @export var keystone_effects: Array[AbilityUpgradeEffect] = []
@@ -73,10 +76,26 @@ func validate() -> Array[String]:
 	if has_keystone():
 		if keystone_description.strip_edges().is_empty():
 			problems.append("keystone_description darf nicht leer sein.")
+		problems.append_array(_find_percent_problems())
 		for effect in keystone_effects:
 			if effect == null:
 				problems.append("keystone_effects enthält einen leeren Eintrag.")
 				continue
 			for problem in effect.validate():
 				problems.append("keystone_effects: %s" % problem)
+	return problems
+
+
+## Ein Prozent-Bonus von -1 oder weniger ließe den Wert auf 0 oder darunter fallen.
+func _find_percent_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if keystone_percent_stats == null:
+		return problems
+	for problem in keystone_percent_stats.validate():
+		problems.append("keystone_percent_stats: %s" % problem)
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		if keystone_percent_stats.get_value(stat_key) <= -1.0:
+			problems.append(
+				"keystone_percent_stats: %s muss über -1 liegen." % Stats.get_key_name(stat_key)
+			)
 	return problems

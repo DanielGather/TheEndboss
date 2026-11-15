@@ -34,6 +34,9 @@ extends Node2D
 ## Die Kunstwerk-Effekte des Feuerballs (Zwillingsfeuer, Glutkern). `_ready` füllt sie aus dem
 ## aktiven Raster; sie gelten für den ganzen Lauf. Ein Test setzt eigene.
 var effects: FireballEffects = FireballEffects.new()
+## Blinkfeuer (Schlüsselknoten): die kritischen Schüsse nach einem Blink. `_ready` liest die Zahl
+## aus dem Passivbaum; die Welt meldet den Blink (`on_blink`).
+var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
 
 var _sprite_frames: SpriteFrames = null
 var _pending_twins: Array[PendingTwin] = []
@@ -48,6 +51,8 @@ var _new_shards: Array[FireballFlight] = []
 
 func _ready() -> void:
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
+	var passive_tally := AbilityEffectTally.from_effects(GameState.get_passive_fireball_effects())
+	blink_crits = BlinkCritShots.create(passive_tally.crit_shots_after_blink)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
 	_puddles_view = EmberPuddlesView.new()
@@ -67,7 +72,8 @@ func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> void:
 	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
-	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng)
+	var is_forced_crit := blink_crits.take_shot()
+	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
 		launch_volley(flights)
 		return
@@ -83,7 +89,7 @@ func launch_shot(
 	var twin := PendingTwin.new()
 	twin.remaining_ms = effects.get_twin_delay_ms()
 	twin.flights = FireballVolley.launch(
-		stats, base_angle_rad + effects.get_twin_angle_offset_rad(), muzzle, rng
+		stats, base_angle_rad + effects.get_twin_angle_offset_rad(), muzzle, rng, is_forced_crit
 	)
 	for twin_flight in twin.flights:
 		effects.mark_twin(twin_flight)

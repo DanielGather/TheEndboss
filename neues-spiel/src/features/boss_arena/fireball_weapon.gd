@@ -44,6 +44,8 @@ var effects: FireballEffects = FireballEffects.new()
 ## Die Features der Schlüsselknoten des Passivbaums (mehr Feuerbälle, Durchschlag, Explosion,
 ## Tempo, Abklingzeit, Schaden). `_ready` füllt sie aus dem Spielstand; ein Test setzt eigene.
 var boost: BossFireballBoost = BossFireballBoost.new()
+## Blinkfeuer: die kritischen Schüsse nach einem Blink (die Arena meldet den Blink mit `on_blink`).
+var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
 
 var _attack: FireballAttack = null
 var _pending_twins: Array[PendingTwin] = []
@@ -57,6 +59,7 @@ func _ready() -> void:
 	rng.randomize()
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
 	boost = BossFireballBoost.from_effects(GameState.get_passive_fireball_effects())
+	blink_crits = BlinkCritShots.create(boost.crit_shots_after_blink)
 	_attack = FireballAttack.create(fireball_config)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
@@ -92,7 +95,7 @@ class PendingTwin:
 ## mit eigenem Wurf und ihrem Anteil am Schaden (ohne Zwillingsfeuer und Glutkern).
 func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
 	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
-	var boosted := boost.apply_to_stats(stats)
+	var boosted := boost.apply_to_stats(stats, blink_crits.take_shot())
 	var flight := _launch_boosted(origin, direction_rad, boosted)
 	var plan: FireballShotPlan = effects.plan_next_shot() if effects.has_any() else null
 	if plan != null and plan.is_ember_core:

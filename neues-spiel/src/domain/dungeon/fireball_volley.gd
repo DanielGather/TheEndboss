@@ -8,14 +8,20 @@ extends RefCounted
 ## als Generator.
 
 
-## Die Feuerbälle in der Reihenfolge der Pläne; ein Wurf je Feuerball.
+## Die Feuerbälle in der Reihenfolge der Pläne; ein Wurf je Feuerball. Mit `is_forced_crit`
+## (Blinkfeuer) ist jeder Wurf kritisch.
 static func launch(
-	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+	stats: EffectiveAbilityStats,
+	base_angle_rad: float,
+	muzzle: Vector2,
+	rng: RandomNumberGenerator,
+	is_forced_crit: bool = false
 ) -> Array[FireballFlight]:
+	var crit_chance := 1.0 if is_forced_crit else stats.crit_chance
 	var flights: Array[FireballFlight] = []
 	for plan in stats.projectiles:
 		var combat_stats := FireballCombatStats.create(
-			stats.damage_per_hit * plan.damage_multiplier, stats.crit_chance, stats.crit_damage, 0.0
+			stats.damage_per_hit * plan.damage_multiplier, crit_chance, stats.crit_damage, 0.0
 		)
 		var flight := FireballFlight.launch(
 			muzzle,

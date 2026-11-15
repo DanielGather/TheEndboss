@@ -96,14 +96,14 @@ static func keep_connected(
 
 ## Die flachen Boni aller vergebenen Knoten zusammen.
 static func compute_bonus(tree: PassiveTree, allocated_ids: PackedStringArray) -> StatBlock:
-	var bonus := StatBlock.new()
-	for node_id in allocated_ids:
-		var node := tree.find_node(node_id)
-		if node == null:
-			continue
-		for stat_key: Stats.StatKey in Stats.StatKey.values():
-			bonus.set_value(stat_key, bonus.get_value(stat_key) + node.stats.get_value(stat_key))
-	return bonus
+	return _sum_blocks(tree, allocated_ids, func(node: PassiveNode) -> StatBlock: return node.stats)
+
+
+## Die Prozent-Boni aller vergebenen Knoten zusammen (-0,4 = 40 % weniger).
+static func compute_percent_bonus(tree: PassiveTree, allocated_ids: PackedStringArray) -> StatBlock:
+	return _sum_blocks(
+		tree, allocated_ids, func(node: PassiveNode) -> StatBlock: return node.percent_stats
+	)
 
 
 ## Die Zusatz-Features der vergebenen Schlüsselknoten (für den Feuerball).
@@ -116,3 +116,17 @@ static func active_effects(
 		if node != null:
 			effects.append_array(node.effects)
 	return effects
+
+
+static func _sum_blocks(
+	tree: PassiveTree, allocated_ids: PackedStringArray, block_of: Callable
+) -> StatBlock:
+	var sum := StatBlock.new()
+	for node_id in allocated_ids:
+		var node := tree.find_node(node_id)
+		if node == null:
+			continue
+		var block := block_of.call(node) as StatBlock
+		for stat_key: Stats.StatKey in Stats.StatKey.values():
+			sum.set_value(stat_key, sum.get_value(stat_key) + block.get_value(stat_key))
+	return sum

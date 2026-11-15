@@ -23,11 +23,14 @@ static func compute_stats(
 			upgrades[instance_id] = gear_def.upgrade_level
 			qualities[instance_id] = gear_def.quality
 	var passive_bonus: StatBlock = null
+	var passive_percent: StatBlock = null
 	if with_passive_tree:
-		passive_bonus = PassiveAllocation.compute_bonus(
-			PassiveTree.build(content.passive_tree), figure.passive_nodes
-		)
-	return CharacterStats.compute_final_stats(grid, upgrades, content, qualities, passive_bonus)
+		var tree := PassiveTree.build(content.passive_tree)
+		passive_bonus = PassiveAllocation.compute_bonus(tree, figure.passive_nodes)
+		passive_percent = PassiveAllocation.compute_percent_bonus(tree, figure.passive_nodes)
+	return CharacterStats.compute_final_stats(
+		grid, upgrades, content, qualities, passive_bonus, passive_percent
+	)
 
 
 ## Die gewählten Talent-Knoten der Figur (unbekannte IDs fehlen; `GameContent` meldet sie).

@@ -40,13 +40,15 @@ static func scale_item_stats(
 
 
 ## `equipment_stats_by_item_id` ordnet jeder Ausrüstungs-ID ihre flachen Boni zu. Item-IDs ohne
-## Eintrag wirken nicht.
+## Eintrag wirken nicht. `passive_percent` sind die Prozent-Boni des Passivbaums (-0,4 = 40 %
+## weniger, Schlüsselknoten Glaskanone), `null` = keine.
 static func compute_stats(
 	base_stats: StatBlock,
 	active_items: Array[ActiveItem],
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	character_config: CharacterConfig,
-	passive_bonus: StatBlock = null
+	passive_bonus: StatBlock = null,
+	passive_percent: StatBlock = null
 ) -> FinalStats:
 	var final_stats := FinalStats.new()
 	for definition in Stats.get_definitions():
@@ -56,7 +58,8 @@ static func compute_stats(
 			active_items,
 			equipment_stats_by_item_id,
 			character_config.get_range(definition.key),
-			passive_bonus.get_value(definition.key) if passive_bonus != null else 0.0
+			passive_bonus.get_value(definition.key) if passive_bonus != null else 0.0,
+			passive_percent.get_value(definition.key) if passive_percent != null else 0.0
 		)
 		final_stats.set_breakdown(definition.key, breakdown)
 	return final_stats
@@ -68,16 +71,16 @@ static func _compute_breakdown(
 	active_items: Array[ActiveItem],
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	stat_range: StatRange,
-	passive_value: float
+	passive_value: float,
+	passive_percent: float
 ) -> StatBreakdown:
 	# Der Passivbaum zählt wie ein flacher Bonus der Ausrüstung (früher die Meilensteine):
 	# im Dungeon also gewichtet, nicht wie ein Basiswert.
 	var flat_bonus := passive_value
 	var frame_bonus := 0.0
-	# percent_bonus hat aktuell keine Quelle (Items geben nur flache Boni) und bleibt 0 - das Feld
-	# existiert weiterhin, weil StatBreakdown/StatRow generisch für spätere Bonus-Quellen (z. B.
-	# Buffs) ausgelegt sind (PRD Abschnitt 5).
-	var percent_bonus := 0.0
+	# Items geben nur flache Boni; die einzige Quelle für percent_bonus sind Schlüsselknoten des
+	# Passivbaums (seit 15.11.2026, Glaskanone).
+	var percent_bonus := passive_percent
 
 	for active_item in active_items:
 		if not equipment_stats_by_item_id.has(active_item.item_id):

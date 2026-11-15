@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/config/meta/passive_cluster_def.gd" id="2_cluster"]
 [ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="10_effect"]
-[ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="4_AdditionalProjectilesEffect"]
+[ext_resource type="Script" path="res://src/config/dungeon/crit_shots_after_blink_effect.gd" id="4_CritShotsAfterBlinkEffect"]
 [ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="5_DamageBonusEffect"]
 [ext_resource type="Script" path="res://src/config/dungeon/explosion_on_impact_effect.gd" id="6_ExplosionOnImpactEffect"]
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="7_CooldownReductionEffect"]
@@ -17,10 +17,8 @@ crit_damage = 0.05
 attack_damage = 1
 
 [sub_resource type="Resource" id="Effect_glut"]
-script = ExtResource("4_AdditionalProjectilesEffect")
-damage_multiplier = 0.6
-count = 1
-angle_offset_deg = 12.0
+script = ExtResource("4_CritShotsAfterBlinkEffect")
+shots = 2
 
 [sub_resource type="Resource" id="Cluster_glut"]
 script = ExtResource("2_cluster")
@@ -34,8 +32,8 @@ small_stat = 2
 small_value = 0.1
 notable_name = "Glutkern"
 notable_stats = SubResource("Stats_glut")
-keystone_name = "Zwillingsflamme"
-keystone_description = "Jede Salve hat einen Feuerball mehr, leicht versetzt, mit 60 % Schaden."
+keystone_name = "Blinkfeuer"
+keystone_description = "Nach jedem Blink sind deine nächsten 2 Feuerbälle kritisch."
 keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_glut")])
 
 [sub_resource type="Resource" id="Stats_leben"]
@@ -189,11 +187,14 @@ keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_wucht")]
 script = ExtResource("3_stats")
 attack_damage = 2
 
-[sub_resource type="Resource" id="Effect_inferno"]
-script = ExtResource("4_AdditionalProjectilesEffect")
-damage_multiplier = 0.4
-count = 2
-angle_offset_deg = 25.0
+[sub_resource type="Resource" id="Keystone_stats_inferno"]
+script = ExtResource("3_stats")
+crit_chance = 0.1
+crit_damage = 0.4
+
+[sub_resource type="Resource" id="Keystone_percent_inferno"]
+script = ExtResource("3_stats")
+max_hp = -0.4
 
 [sub_resource type="Resource" id="Cluster_inferno"]
 script = ExtResource("2_cluster")
@@ -207,9 +208,10 @@ small_stat = 2
 small_value = 0.15
 notable_name = "Inferno"
 notable_stats = SubResource("Stats_inferno")
-keystone_name = "Feuerfächer"
-keystone_description = "Jede Salve hat zwei Feuerbälle mehr im Fächer, mit je 40 % Schaden."
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_inferno")])
+keystone_name = "Glaskanone"
+keystone_description = "+10 % Krit-Chance und +40 % Krit-Schaden, dafür 40 % weniger maximales Leben."
+keystone_stats = SubResource("Keystone_stats_inferno")
+keystone_percent_stats = SubResource("Keystone_percent_inferno")
 
 [sub_resource type="Resource" id="Stats_bollwerk"]
 script = ExtResource("3_stats")

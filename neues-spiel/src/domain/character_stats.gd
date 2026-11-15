@@ -42,13 +42,15 @@ static func compute_item_stats(
 ## alle Werte an. `item_qualities` (Instanz-ID -> Stufe, fehlend = Normal) ist der dritte Faktor je
 ## Instanz (PRD Crafting-Qualität 4). `passive_bonus` sind die flachen Boni der
 ## vergebenen Knoten des Passivbaums (`PassiveAllocation.compute_bonus`); sie zählen wie
-## Ausrüstung, `null` = keine.
+## Ausrüstung, `null` = keine. `passive_percent` sind seine Prozent-Boni
+## (`PassiveAllocation.compute_percent_bonus`).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
 	game_content: GameContent,
 	item_qualities: Dictionary[String, int] = {},
-	passive_bonus: StatBlock = null
+	passive_bonus: StatBlock = null,
+	passive_percent: StatBlock = null
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(active_grid, game_content)
 	var active_items: Array[ActiveItem] = []
@@ -75,7 +77,8 @@ static func compute_final_stats(
 		active_items,
 		game_content.get_equipment_stats_by_item_id(),
 		game_content.character_config,
-		passive_bonus
+		passive_bonus,
+		passive_percent
 	)
 
 

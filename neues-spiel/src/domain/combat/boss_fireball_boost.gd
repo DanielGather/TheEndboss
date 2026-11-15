@@ -21,6 +21,8 @@ var pierce_hits: int = 0
 var explosion_radius: float = 0.0
 ## Schaden der Explosion relativ zum Treffer.
 var explosion_damage_multiplier: float = 1.0
+## So viele Schüsse nach einem Blink sind kritisch (Blinkfeuer); 0 = keine.
+var crit_shots_after_blink: int = 0
 
 
 static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBoost:
@@ -35,13 +37,20 @@ static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBo
 	boost.pierce_hits = tally.pierce_hit_limit
 	boost.explosion_radius = tally.explosion_radius_px
 	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
+	boost.crit_shots_after_blink = tally.crit_shots_after_blink
 	return boost
 
 
-## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben.
-func apply_to_stats(stats: FireballCombatStats) -> FireballCombatStats:
+## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben, außer
+## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %.
+func apply_to_stats(
+	stats: FireballCombatStats, is_forced_crit: bool = false
+) -> FireballCombatStats:
 	return FireballCombatStats.create(
-		stats.damage * damage_factor, stats.crit_chance, stats.crit_damage, stats.cooldown_reduction
+		stats.damage * damage_factor,
+		1.0 if is_forced_crit else stats.crit_chance,
+		stats.crit_damage,
+		stats.cooldown_reduction
 	)
 
 

@@ -24,6 +24,8 @@ extends Resource
 @export var directional_ring_format: String = "+1 Ringstufe (von {tiers})"
 ## Durchschlag; Platzhalter `{hits}` (weitere Gegner).
 @export var piercing_format: String = "+{hits} Gegner durchschlagen"
+## Kritische Schüsse nach dem Blink; Platzhalter `{shots}`.
+@export var crit_shots_after_blink_format: String = "Nach dem Blink: {shots} kritische Schüsse"
 ## Explosion beim Einschlag; Platzhalter `{radius}` und `{damage}` (Schaden in Prozent des
 ## Treffers).
 @export var explosion_format: String = "Explosionsradius {radius}, {damage} % Schaden"
@@ -127,6 +129,10 @@ func describe_flat_damage_bonus(amount: float) -> String:
 
 func describe_directional_ring(tier_count: int) -> String:
 	return directional_ring_format.format({"tiers": str(tier_count)})
+
+
+func describe_crit_shots_after_blink(shots: int) -> String:
+	return crit_shots_after_blink_format.format({"shots": str(shots)})
 
 
 func describe_piercing(additional_hits: int) -> String:
@@ -308,6 +314,7 @@ func validate() -> Array[String]:
 		"projectile_speed_bonus_format": PackedStringArray(["percent"]),
 		"directional_ring_format": PackedStringArray(["tiers"]),
 		"piercing_format": PackedStringArray(["hits"]),
+		"crit_shots_after_blink_format": PackedStringArray(["shots"]),
 		"explosion_format": PackedStringArray(["radius", "damage"]),
 		"area_bonus_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),

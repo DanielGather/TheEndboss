@@ -386,7 +386,8 @@ func get_fireball() -> DungeonFireball:
 ## Blink (Action `blink`, Leertaste; `DungeonBlink`): nur, solange gespielt wird.
 func _try_blink() -> void:
 	if _is_playing():
-		_blink.try_blink(_read_movement_input(), _ability_character_stats.cooldown_reduction)
+		if _blink.try_blink(_read_movement_input(), _ability_character_stats.cooldown_reduction):
+			_fireball.blink_crits.on_blink()
 
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.

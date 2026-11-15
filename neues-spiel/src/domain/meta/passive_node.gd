@@ -26,6 +26,8 @@ var description: String
 var position: Vector2
 ## Flache Boni (alle 0 = keine).
 var stats: StatBlock
+## Prozent-Boni auf den Endwert (-0,4 = 40 % weniger; alle 0 = keine). Nur Schlüsselknoten.
+var percent_stats: StatBlock = StatBlock.new()
 ## Zusatz-Features für den Feuerball (nur Schlüsselknoten).
 var effects: Array[AbilityUpgradeEffect] = []
 ## Die Gruppe (leer beim Start).

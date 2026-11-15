@@ -3,7 +3,7 @@ extends GameStateTestCase
 # Neu (Wunsch von Daniel vom 15.11.2026): Charakter-Level aus den Gesamt-Kills, Punkte je Level-up
 # und der Passivbaum im Spielzustand. Echter Inhalt: 1 EP je Kill, Level 2 ab 20 EP, Level 3 ab 50;
 # die Gruppe "glut" hat 2 Pfadknoten auf Angriffsschaden +0,1, einen großen Knoten (+1
-# Angriffsschaden) und den Schlüsselknoten "Zwillingsflamme" (ein Feuerball mehr).
+# Angriffsschaden) und den Schlüsselknoten "Blinkfeuer" (2 kritische Schüsse nach dem Blink).
 
 const PATH_0: String = "glut:path:0"
 const PATH_1: String = "glut:path:1"
@@ -89,7 +89,7 @@ func test_a_keystone_gives_the_fireball_its_feature() -> void:
 
 	assert_true(
 		effects.any(
-			func(effect: AbilityUpgradeEffect) -> bool: return effect is AdditionalProjectilesEffect
+			func(effect: AbilityUpgradeEffect) -> bool: return effect is CritShotsAfterBlinkEffect
 		)
 	)
 
@@ -102,7 +102,26 @@ func test_the_boss_fight_gets_only_the_keystone_features() -> void:
 	var effects := game_state.get_passive_fireball_effects()
 
 	assert_eq(effects.size(), 1)
-	assert_true(effects[0] is AdditionalProjectilesEffect)
+	assert_true(effects[0] is CritShotsAfterBlinkEffect)
+
+
+func test_the_glass_cannon_trades_life_for_crits() -> void:
+	# Glaskanone (inferno:keystone): +10 % Krit-Chance, +40 % Krit-Schaden, 40 % weniger Leben.
+	var to_notable := PackedStringArray(["inferno:ring:0", "inferno:notable"])
+	for index in 5:
+		to_notable.insert(index, "inferno:path:%d" % index)
+	start_with(_with_kills(5000, to_notable))
+	var before := game_state.get_final_stats()
+	var with_keystone := to_notable.duplicate()
+	with_keystone.append("inferno:keystone")
+	start_with(_with_kills(5000, with_keystone))
+
+	var after := game_state.get_final_stats()
+
+	assert_almost_eq(after.max_hp.total, before.max_hp.total * 0.6, 0.0001)
+	assert_almost_eq(after.max_hp.percent_bonus, -0.4, 0.0001)
+	assert_almost_eq(after.crit_chance.total, before.crit_chance.total + 0.1, 0.0001)
+	assert_almost_eq(after.crit_damage.total, before.crit_damage.total + 0.4, 0.0001)
 
 
 func test_resetting_the_character_level_clears_kills_and_nodes_and_saves() -> void:

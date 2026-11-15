@@ -88,5 +88,9 @@ func test_the_real_tree_is_valid_and_has_clusters() -> void:
 		func(node: PassiveNode) -> bool: return node.kind == PassiveNode.Kind.KEYSTONE
 	)
 	assert_gt(keystones.size(), 0, "mindestens ein Schlüsselknoten")
+	# Ein Feature für den Feuerball oder ein Tausch mit Prozent-Malus (Glaskanone, 15.11.2026).
 	for keystone: PassiveNode in keystones:
-		assert_gt(keystone.effects.size(), 0, "%s bringt ein Feature" % keystone.id)
+		var has_trade_off := keystone.percent_stats.get_value(Stats.StatKey.MAX_HP) < 0.0
+		assert_true(
+			keystone.effects.size() > 0 or has_trade_off, "%s bringt ein Feature" % keystone.id
+		)
