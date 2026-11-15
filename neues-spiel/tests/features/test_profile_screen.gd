@@ -12,6 +12,7 @@ const ProfileScreenScene = preload("res://src/features/profile/profile_screen.ts
 const ALLOWED_BUTTON_TEXTS: Array[String] = [
 	"Übersicht",
 	"Meilensteine",
+	"Passivbaum",
 	"+",
 	"−",
 	"Fortschritt zurücksetzen",

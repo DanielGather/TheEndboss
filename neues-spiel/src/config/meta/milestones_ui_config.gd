@@ -8,6 +8,8 @@ extends Resource
 @export var overview_tab_text: String = "Übersicht"
 ## Beschriftung des Reiters der Meilensteine.
 @export var milestones_tab_text: String = "Meilensteine"
+## Beschriftung des Reiters des Passivbaums (Wunsch von Daniel vom 15.11.2026).
+@export var passive_tree_tab_text: String = "Passivbaum"
 
 @export_group("Kopf")
 ## Überschrift des Panels.
@@ -76,6 +78,7 @@ func validate() -> Array[String]:
 	var required: Dictionary[String, PackedStringArray] = {
 		"overview_tab_text": PackedStringArray(),
 		"milestones_tab_text": PackedStringArray(),
+		"passive_tree_tab_text": PackedStringArray(),
 		"title_text": PackedStringArray(),
 		"kills_format": PackedStringArray(["kills"]),
 		"next_format": PackedStringArray(["remaining", "kills", "points"]),
