@@ -145,3 +145,21 @@ func test_the_tooltip_lists_description_and_all_values() -> void:
 	assert_true(lines.has("Abklingzeit 4 s"))
 	assert_true(lines.has("Krit-Chance 10 %"))
 	assert_true(lines.has("AOE-Radius 220"))
+
+
+# Neu (Blink im Dungeon, 15.11.2026): ein Platz am Ende der Reihe, der hinter den Fähigkeiten
+# bleibt.
+
+
+func test_a_trailing_control_stays_at_the_end_of_the_row() -> void:
+	var bar := _bar()
+	var trailing := Control.new()
+	bar.set_trailing(trailing)
+
+	bar.show_abilities([_fireball_info()] as Array[AbilityInfo])
+	bar.show_abilities([_fireball_info(), _firewave_info()] as Array[AbilityInfo])
+
+	var row := bar.get_node("%Row") as HBoxContainer
+	assert_eq(row.get_child_count(), 3)
+	assert_same(row.get_child(row.get_child_count() - 1), trailing)
+	assert_eq(bar.get_entries().size(), 2, "der Platz ist kein Eintrag")

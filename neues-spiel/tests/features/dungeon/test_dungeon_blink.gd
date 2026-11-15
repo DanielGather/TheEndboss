@@ -126,3 +126,18 @@ func test_without_a_blink_the_mirror_image_does_not_fire() -> void:
 	world._launch_volley(stats, world.get_player().position, Vector2(2500.0, 300.0))
 
 	assert_eq(world.get_fireball().get_projectiles().size(), stats.projectiles.size())
+
+
+func test_the_blink_slot_sits_at_the_end_of_the_ability_list_and_shows_the_cooldown() -> void:
+	var world := build_world()
+	var blink_bar := world.get_node("%BlinkBar") as AbilityBar
+	var slot := blink_bar.find_slot(AbilityBarSlotDef.Ability.BLINK)
+	Input.action_press(&"move_right")
+
+	world._try_blink()
+	world.run_frame(FRAME_S)
+
+	var row := blink_bar.get_parent()
+	assert_same(row.get_child(row.get_child_count() - 1), blink_bar, "hinter den Fähigkeiten")
+	assert_true(slot.get_node("%CooldownOverlay").visible, "klingt ab")
+	assert_eq((slot.get_node("%CooldownLabel") as Label).text, "5", "5 s Abklingzeit")

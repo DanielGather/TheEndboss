@@ -184,6 +184,7 @@ func _ready() -> void:
 	_blink = DungeonBlink.create(
 		_config.blink, _player, _vitals, _config.world_size, _behaviors.actives
 	)
+	_ability_list.set_trailing(%BlinkBar as AbilityBar)
 	GameState.stats_changed.connect(_refresh_stats)
 	_player_health_bar.setup(player_combat_config.health_bar)
 	_set_debug_visible(is_debug_build and _config.debug_show_hitboxes)
@@ -934,6 +935,9 @@ func _finish() -> void:
 
 func _update_views() -> void:
 	_update_player_view()
+	(%BlinkBar as AbilityBar).show_cooldown(
+		AbilityBarSlotDef.Ability.BLINK, _blink.ability.cooldown
+	)
 	_hud.show_run(_run, _horde.get_alive_count())
 	_refresh_ability_list()
 	_enemies.sync(_horde)

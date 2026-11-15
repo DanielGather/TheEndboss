@@ -17,6 +17,7 @@ extends Control
 @export var entry_scene: PackedScene
 
 var _entries: Array[AbilityListEntry] = []
+var _trailing: Control = null
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _row: HBoxContainer = %Row
@@ -34,6 +35,17 @@ func show_abilities(infos: Array[AbilityInfo]) -> void:
 		_rebuild(infos)
 	for index in infos.size():
 		_entries[index].show_info(infos[index], config)
+
+
+## Setzt `control` ans Ende der Reihe, hinter die Fähigkeiten (Blink, Wunsch von Daniel vom
+## 15.11.2026). Es bleibt dort, auch wenn die Leiste neu aufgebaut wird, und ist kein Eintrag.
+func set_trailing(control: Control) -> void:
+	_trailing = control
+	if control.get_parent() != null:
+		control.reparent(_row)
+	else:
+		_row.add_child(control)
+	_row.move_child(control, -1)
 
 
 ## Die Einträge von links nach rechts.
@@ -59,6 +71,10 @@ func _rebuild(infos: Array[AbilityInfo]) -> void:
 	_entries = []
 	for info in infos:
 		var entry := entry_scene.instantiate() as AbilityListEntry
+		# Oben bündig, nicht gestreckt: Der Platz am Ende (Blink) ist mit seiner Taste höher.
+		entry.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		_row.add_child(entry)
 		_entries.append(entry)
 		entry.show_info(info, config)
+	if _trailing != null:
+		_row.move_child(_trailing, -1)
