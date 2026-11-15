@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MirrorImageEffectDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/mirror_image_effect_def.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+id = "mirror_image"
+display_name = "Spiegelbild"
+description = "Beim Blink bleibt {duration_s} s lang ein Abbild an deiner alten Stelle stehen. Es schießt jeden deiner Feuerbälle mit, auf denselben Zielpunkt und mit {damage_percent} % des Schadens. (Wirkt bisher nur im Boss-Kampf.)"
+icon_ref = "artwork-mirror-image"
