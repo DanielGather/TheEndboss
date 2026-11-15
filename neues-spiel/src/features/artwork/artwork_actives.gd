@@ -59,6 +59,7 @@ var _phase: PhaseEmber = null
 var _phase_view: PhaseEmberView = null
 var _mirror_def: MirrorImageEffectDef = null
 var _mirror: MirrorImage = null
+var _mirror_figure: MirrorFigure = null
 var _pending_heal_fraction: float = 0.0
 var _player_position: Vector2 = Vector2.ZERO
 var _target_positions: Dictionary[String, Vector2] = {}
@@ -93,8 +94,7 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 		elif effect is PhaseEmberEffectDef:
 			actives._setup_phase(effect)
 		elif effect is MirrorImageEffectDef:
-			actives._mirror_def = effect
-			actives._mirror = MirrorImage.create(effect)
+			actives._setup_mirror(effect)
 	actives.rng.randomize()
 	return actives
 
@@ -140,6 +140,7 @@ func advance(
 	hits.append_array(_advance_phase(delta_ms, targets, hit_damage))
 	if _mirror != null:
 		_mirror.tick(delta_ms)
+		_mirror_figure.set_fade(_get_mirror_fade())
 	if _nova != null:
 		var nova_ids := _nova.advance(delta_ms, targets)
 		hits.append_array(
@@ -213,6 +214,7 @@ func on_deaths(deaths: Array[EnemyDeath]) -> void:
 func on_blink(start: Vector2, end: Vector2) -> void:
 	if _mirror != null:
 		_mirror.on_blink(start)
+		_mirror_figure.appear(start, end.x - start.x)
 	if _phase == null:
 		return
 	_phase.on_blink(start, end)
@@ -224,7 +226,7 @@ func on_blink(start: Vector2, end: Vector2) -> void:
 func on_fireball_launched(aim_point: Vector2, stats: FireballCombatStats) -> void:
 	if _mirror == null or not _mirror.is_active():
 		return
-	var origin := _mirror.get_position()
+	var origin := _mirror_figure.cast_toward(aim_point)
 	mirror_shot_requested.emit(
 		origin, (aim_point - origin).angle(), _mirror.build_shot_stats(stats)
 	)
@@ -546,15 +548,24 @@ func _draw_glow(center: Vector2, radius: float, color: Color, strength: float) -
 		draw_circle(center, radius * (1.0 - float(layer) / GLOW_LAYERS), layer_color)
 
 
-## Spiegelbild: ein geisterhaftes Glühen mit flackerndem Rand, das zum Ende hin verblasst.
+## Spiegelbild: ein flackerndes Glühen unter dem Abbild, das mit ihm verblasst.
 func _draw_mirror() -> void:
-	var center := _mirror.get_position()
-	var fade := _mirror.get_remaining_fraction()
 	var flicker := 0.8 + 0.2 * sin(_time_s * 14.0)
-	_draw_glow(center, _mirror_def.image_radius, _mirror_def.image_color, fade * flicker)
-	var rim := _mirror_def.image_color
-	rim.a *= fade
-	draw_arc(center, _mirror_def.image_radius * 0.6, 0.0, TAU, RING_POINTS, rim, 3.0)
+	var strength := _get_mirror_fade() * flicker
+	_draw_glow(_mirror.get_position(), _mirror_def.image_radius, _mirror_def.image_color, strength)
+
+
+## Spiegelbild: Das Abbild ist eine verkleinerte Kopie der Figur (`MirrorFigure`).
+func _setup_mirror(def: MirrorImageEffectDef) -> void:
+	_mirror_def = def
+	_mirror = MirrorImage.create(def)
+	_mirror_figure = MirrorFigure.create(def.figure_look, def.figure_scale, def.figure_tint)
+	add_child(_mirror_figure)
+
+
+## Wie sichtbar das Abbild ist: voll, bis sein letzter Anteil (`fade_out_share`) beginnt.
+func _get_mirror_fade() -> float:
+	return minf(1.0, _mirror.get_remaining_fraction() / _mirror_def.fade_out_share)
 
 
 ## Feuernova: die Welle und eine schwächere zweite, die ihr nachläuft.

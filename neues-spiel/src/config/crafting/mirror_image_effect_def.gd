@@ -13,10 +13,20 @@ extends ArtworkEffectDef
 @export var damage_percent: float = 50.0
 
 @export_group("Optik")
-## Farbe des Abbilds (geisterhaftes Glühen).
-@export var image_color: Color = Color(1.0, 0.75, 0.45, 0.55)
-## Radius des Glühens in Pixeln (größer als 0). Beispiel: 46.
-@export var image_radius: float = 46.0
+## Das Aussehen der Figur, von der das Abbild eine Kopie ist (Pflicht; Wunsch von Daniel vom
+## 15.11.2026: eine echte Kopie statt eines Glühens).
+@export var figure_look: WizardSpriteConfig
+## So groß ist das Abbild im Verhältnis zur Figur (größer als 0). Beispiel: 0,7.
+@export var figure_scale: float = 0.7
+## Tönung und Deckkraft des Abbilds (weiß = die echten Farben der Figur).
+@export var figure_tint: Color = Color(1.0, 1.0, 1.0, 0.8)
+## Am Ende seiner Zeit verblasst es; dieser Anteil der Dauer ist das Verblassen (größer als 0,
+## höchstens 1). Beispiel: 0,3.
+@export var fade_out_share: float = 0.3
+## Farbe des Glühens unter dem Abbild.
+@export var image_color: Color = Color(1.0, 0.75, 0.45, 0.35)
+## Radius des Glühens in Pixeln (größer als 0). Beispiel: 40.
+@export var image_radius: float = 40.0
 
 
 func get_placeholder_values() -> Dictionary[String, String]:
@@ -32,7 +42,14 @@ func get_required_placeholders() -> PackedStringArray:
 
 func validate() -> Array[String]:
 	var problems := validate_base()
-	for value_name: String in ["duration_ms", "damage_percent", "image_radius"]:
+	for value_name: String in ["duration_ms", "damage_percent", "image_radius", "figure_scale"]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
+	problems.append_array(
+		ConfigChecks.find_range_problems("fade_out_share", fade_out_share, 0.0, 1.0)
+	)
+	if fade_out_share <= 0.0:
+		problems.append("fade_out_share muss größer als 0 sein (ist %s)." % fade_out_share)
+	if figure_look == null:
+		problems.append("figure_look fehlt (das Aussehen der Figur für das Abbild).")
 	return problems

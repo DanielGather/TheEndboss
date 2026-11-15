@@ -178,9 +178,33 @@ func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
 	actives.on_fireball_launched(Vector2(100.0, 500.0), stats)
 
 	var shot: Array = get_signal_parameters(actives, "mirror_shot_requested")
-	assert_eq(shot[0], Vector2(100.0, 100.0), "vom Abbild")
-	assert_almost_eq(shot[1] as float, PI / 2.0, 0.0001, "auf denselben Zielpunkt")
+	var figure := actives.get_node("MirrorFigure") as MirrorFigure
+	var origin := shot[0] as Vector2
+	assert_eq(origin, figure.get_muzzle_position(), "von der Stabspitze des Abbilds")
+	assert_gt(origin.x, 100.0, "es schaut nach rechts, in Richtung des Blinks")
+	assert_almost_eq(
+		shot[1] as float, (Vector2(100.0, 500.0) - origin).angle(), 0.0001, "auf den Zielpunkt"
+	)
 	assert_eq((shot[2] as FireballCombatStats).damage, 20.0, "50 %")
+
+
+func test_the_mirror_image_is_a_smaller_copy_of_the_figure_that_casts() -> void:
+	var actives := _actives(["mirror_image"] as Array[String])
+	var figure := actives.get_node("MirrorFigure") as MirrorFigure
+	var look := load("res://src/config/wizard_sprite_config.tres") as WizardSpriteConfig
+	assert_false(figure.visible, "erst nach einem Blink")
+
+	actives.on_blink(Vector2(300.0, 100.0), Vector2(100.0, 100.0))
+	assert_true(figure.visible)
+	assert_eq(figure.position, Vector2(300.0, 100.0))
+	assert_almost_eq(figure.get_figure_scale().y, look.scale * 0.7, 0.0001, "0,7 der Figur")
+	assert_lt(figure.get_figure_scale().x, 0.0, "schaut nach links, in Richtung des Blinks")
+	actives.on_fireball_launched(Vector2(900.0, 100.0), FireballCombatStats.create(1, 0, 2, 0))
+
+	assert_eq(figure.get_animation_name(), &"cast")
+	assert_gt(figure.get_figure_scale().x, 0.0, "dreht sich zum Ziel")
+	actives.advance(3000.0, Vector2.ZERO, [] as Array[TargetCandidate], 10.0)
+	assert_false(figure.visible, "nach 3 s weg")
 
 
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
