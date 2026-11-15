@@ -7,12 +7,13 @@ extends Node2D
 ## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`); Runde 3: Feuernova
 ## (jeder n-te Kill startet eine große Welle um die Figur) und das Glühen des Letzten Funken (Krits
 ## und Tempo rechnet `ArtworkOffense`), Phasenglut (Spur und Explosion des Blinks, gemeldet mit
-## `on_blink`) und Spiegelbild (das Abbild schießt mit, gemeldet mit `on_fireball_launched`); beide
-## bisher nur im Boss-Kampf. Ein Baustein für
+## `on_blink`) und Spiegelbild (das Abbild schießt mit: im Boss-Kampf über `on_fireball_launched`,
+## im Dungeon über `cast_mirror_toward`). Ein Baustein für
 ## Dungeon und Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild
 ## `advance` und
 ## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
-## genommen hat, und (bisher nur der Dungeon) mit `on_hits` und `on_deaths` Treffer und Kills.
+## genommen hat, und (nur der Dungeon, so entschieden) mit `on_hits` und `on_deaths` Treffer und
+## Kills.
 ## Gezeichnet wird in Welt-Koordinaten (der Knoten sitzt im Ursprung der Welt), additiv, damit es
 ## leuchtet; Funken und Glutspuren sind `CPUParticles2D`. Alle Farben und Mengen stehen in den
 ## Effekt-Configs.

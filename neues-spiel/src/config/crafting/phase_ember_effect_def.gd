@@ -3,7 +3,7 @@ extends ArtworkEffectDef
 ## Phasenglut (PRD Schmiede-Kunstwerke 3, Runde 3; Änderungen mit Daniel vom 15.11.2026): Blink
 ## hinterlässt von Start bis Ziel eine brennende Spur, am Ziel explodiert er einmal, und dort
 ## brennt auch der Boden. Spur und Boden treffen eine Weile in festen Takten jeden Gegner darauf.
-## Wirkt nur, wo es Blink gibt (bisher der Boss-Kampf). Platzhalter: {trail_s}, {tick_s},
+## Wirkt mit Blink im Dungeon und im Boss-Kampf. Platzhalter: {trail_s}, {tick_s},
 ## {trail_damage_percent}, {explosion_damage_percent}, {explosion_radius}, {ground_radius}.
 
 @export_group("Spur")

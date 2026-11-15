@@ -2,8 +2,8 @@ class_name MirrorImageEffectDef
 extends ArtworkEffectDef
 ## Spiegelbild (PRD Schmiede-Kunstwerke 3, Runde 3): Beim Blink bleibt an der alten Stelle eine
 ## Weile ein Abbild stehen, das jeden Feuerball der Figur mit einem Anteil des Schadens auf
-## denselben Zielpunkt mitschießt (Krit wie beim Original, Regel 9). Wirkt nur, wo es Blink gibt
-## (bisher der Boss-Kampf, Entscheidung mit Daniel vom 15.11.2026). Platzhalter: {duration_s},
+## denselben Zielpunkt mitschießt (Krit wie beim Original, Regel 9). Wirkt mit Blink im
+## Dungeon und im Boss-Kampf (Blink im Dungeon seit 15.11.2026). Platzhalter: {duration_s},
 ## {damage_percent}.
 
 @export_group("Abbild")

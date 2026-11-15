@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "phase_ember"
 display_name = "Phasenglut"
-description = "Dein Blink hinterlässt eine brennende Spur: {trail_s} s lang trifft sie alle {tick_s} s jeden Gegner darauf mit {trail_damage_percent} % deines Feuerball-Schadens. Am Ziel explodiert er (Umkreis {explosion_radius}, {explosion_damage_percent} %), und dort brennt {trail_s} s lang auch der Boden im Umkreis von {ground_radius}, mit denselben Treffern wie die Spur. (Wirkt bisher nur im Boss-Kampf.)"
+description = "Dein Blink hinterlässt eine brennende Spur: {trail_s} s lang trifft sie alle {tick_s} s jeden Gegner darauf mit {trail_damage_percent} % deines Feuerball-Schadens. Am Ziel explodiert er (Umkreis {explosion_radius}, {explosion_damage_percent} %), und dort brennt {trail_s} s lang auch der Boden im Umkreis von {ground_radius}, mit denselben Treffern wie die Spur."
 icon_ref = "artwork-phase-ember"

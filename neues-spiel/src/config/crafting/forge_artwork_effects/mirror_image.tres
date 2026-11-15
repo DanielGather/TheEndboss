@@ -7,6 +7,6 @@
 script = ExtResource("1_effect")
 id = "mirror_image"
 display_name = "Spiegelbild"
-description = "Beim Blink bleibt {duration_s} s lang ein kleineres Abbild deiner Figur an deiner alten Stelle stehen. Es schießt jeden deiner Feuerbälle mit, auf denselben Zielpunkt und mit {damage_percent} % des Schadens. (Wirkt bisher nur im Boss-Kampf.)"
+description = "Beim Blink bleibt {duration_s} s lang ein kleineres Abbild deiner Figur an deiner alten Stelle stehen. Es schießt jeden deiner Feuerbälle mit, auf denselben Zielpunkt und mit {damage_percent} % des Schadens."
 icon_ref = "artwork-mirror-image"
 figure_look = ExtResource("2_look")
