@@ -33,6 +33,8 @@ const _VERSION_WITH_MASTERY: int = 11
 const _VERSION_WITH_META_PROGRESSION: int = 12
 ## Die Version, auf die Dokumente der Version 12 gehoben werden (Boss-Stufen).
 const _VERSION_WITH_BOSS_TIERS: int = 13
+## Die Version, auf die Dokumente der Version 13 gehoben werden (Passivbaum).
+const _VERSION_WITH_PASSIVE_TREE: int = 14
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -64,7 +66,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_meta_progression(document)
 	while _read_version(document) == _VERSION_WITH_BOSS_TIERS - 1:
 		_upgrade_to_boss_tiers(document)
+	while _read_version(document) == _VERSION_WITH_PASSIVE_TREE - 1:
+		_upgrade_to_passive_tree(document)
 	return document
+
+
+## Version 13 → 14 (Passivbaum, Wunsch von Daniel vom 15.11.2026): die vergebenen Knoten, anfangs
+## keine. Ein schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_passive_tree(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("passive_nodes"):
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_PASSIVE_TREE
 
 
 ## Version 12 → 13 (PRD Balancing-Leiter 7.1): die höchste geschaffte Stufe je Boss. Jeder bisherige

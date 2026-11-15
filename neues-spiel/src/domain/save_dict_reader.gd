@@ -47,7 +47,9 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
-const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "invested_points"]
+const _META_PROGRESSION_KEYS: Array[String] = [
+	"total_kill_count", "invested_points", "passive_nodes"
+]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
 	"wins",
@@ -344,7 +346,28 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		)
 		if is_valid:
 			points[stat_index as Stats.StatKey] = invested
-	return MetaProgressionState.create(kills, points)
+	return MetaProgressionState.create(kills, points).with_passive_nodes(
+		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label)
+	)
+
+
+## Die vergebenen Knoten des Passivbaums: eine Liste von Texten (SAVE_INVALID_META_PROGRESSION
+## sonst). Ob es die Knoten gibt, prüft der `GameState` (ein geänderter Baum soll keinen Spielstand
+## unlesbar machen).
+func _read_passive_nodes(raw: Variant, label: String) -> PackedStringArray:
+	var node_ids := PackedStringArray()
+	if typeof(raw) != TYPE_ARRAY:
+		_fail_structure("%s: keine Liste." % label)
+		return node_ids
+	for entry: Variant in raw:
+		if not _require(
+			typeof(entry) == TYPE_STRING,
+			ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+			"%s: jeder Eintrag ist ein Text (ist %s)." % [label, entry]
+		):
+			return PackedStringArray()
+		node_ids.append(entry)
+	return node_ids
 
 
 ## Eine Liste ganzer Zahlen oder, mit Fehler, eine leere.

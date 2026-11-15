@@ -35,11 +35,14 @@ extends RefCounted
 ## Läufe und Kämpfe und die verteilten Meilenstein-Punkte je Charakterwert. Ein Dokument der Version
 ## 11 bekommt einen leeren Block (0 Kills, keine Punkte).
 ##
+## Version 14 (Passivbaum, Wunsch von Daniel vom 15.11.2026): `meta_progression.passive_nodes` hält
+## die vergebenen Knoten; ein Dokument der Version 13 bekommt eine leere Liste.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 13
+const SCHEMA_VERSION: int = 14
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -542,6 +545,7 @@ func _meta_to_dictionary() -> Dictionary:
 	return {
 		"total_kill_count": meta_progression.total_kill_count,
 		"invested_points": written_points,
+		"passive_nodes": Array(meta_progression.passive_node_ids),
 	}
 
 

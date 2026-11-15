@@ -10,6 +10,9 @@ extends RefCounted
 var total_kill_count: int
 ## Verteilte Punkte je Charakterwert. Ein Wert ohne Eintrag hat 0 Punkte; ein Eintrag ist nie 0.
 var invested_points: Dictionary[Stats.StatKey, int]
+## Die vergebenen Knoten des Passivbaums (ohne den Start; Wunsch von Daniel vom 15.11.2026). Ob sie
+## zum Baum passen, prüft `PassiveAllocation.keep_connected` beim Lesen im `GameState`.
+var passive_node_ids: PackedStringArray = PackedStringArray()
 
 
 static func create(
@@ -44,11 +47,18 @@ func get_invested_total() -> int:
 
 
 func with_kill_count(kill_count: int) -> MetaProgressionState:
-	return create(kill_count, invested_points)
+	return create(kill_count, invested_points).with_passive_nodes(passive_node_ids)
+
+
+## Dieser Stand mit diesen vergebenen Knoten des Passivbaums.
+func with_passive_nodes(node_ids: PackedStringArray) -> MetaProgressionState:
+	var state := create(total_kill_count, invested_points)
+	state.passive_node_ids = node_ids.duplicate()
+	return state
 
 
 ## Dieser Stand mit `points` Punkten in diesem Wert (0 nimmt den Eintrag weg).
 func with_invested(stat: Stats.StatKey, points: int) -> MetaProgressionState:
 	var new_points: Dictionary[Stats.StatKey, int] = invested_points.duplicate()
 	new_points[stat] = points
-	return create(total_kill_count, new_points)
+	return create(total_kill_count, new_points).with_passive_nodes(passive_node_ids)

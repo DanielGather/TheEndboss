@@ -39,7 +39,7 @@ func test_a_version_12_document_gets_the_tier_from_its_wins() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 13)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["boss_records"]["warlock"]["highest_cleared_tier"], 1, "2 Siege")
 	assert_eq(upgraded["boss_records"]["deathknight"]["highest_cleared_tier"], 0, "kein Sieg")
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
