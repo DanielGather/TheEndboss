@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "ember_heart"
 display_name = "Glutherz"
-description = "Jeder getötete Gegner lässt mit {chance_percent} % Chance einen Glutfunken fallen. Er fliegt zu dir und heilt dich um {heal_percent} % deines vollen Lebens. (Wirkt bisher nur im Dungeon.)"
+description = "Jeder getötete Gegner lässt mit {chance_percent} % Chance einen Glutfunken fallen. Er fliegt zu dir und heilt dich um {heal_percent} % deines vollen Lebens. (Wirkt nur im Dungeon.)"
 icon_ref = "artwork-ember-heart"

@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "ember_leap"
 display_name = "Glutsprung"
-description = "Tötet dein Feuerball einen Gegner, fliegt eine Glutkugel zum am weitesten entfernten Gegner im Umkreis von {hop_range} und springt so bis zu {hop_count}-mal weiter. Jeder Treffer macht {damage_percent} % deines Feuerball-Schadens. Gegner auf dem Weg trifft sie nicht, und jeden Gegner nur einmal je Kette. (Wirkt bisher nur im Dungeon.)"
+description = "Tötet dein Feuerball einen Gegner, fliegt eine Glutkugel zum am weitesten entfernten Gegner im Umkreis von {hop_range} und springt so bis zu {hop_count}-mal weiter. Jeder Treffer macht {damage_percent} % deines Feuerball-Schadens. Gegner auf dem Weg trifft sie nicht, und jeden Gegner nur einmal je Kette. (Wirkt nur im Dungeon.)"
 icon_ref = "artwork-ember-leap"

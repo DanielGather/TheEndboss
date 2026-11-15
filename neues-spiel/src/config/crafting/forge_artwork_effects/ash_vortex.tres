@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "ash_vortex"
 display_name = "Aschenwirbel"
-description = "Trifft dein Feuerball, entsteht dort ein Aschenwirbel, der Gegner im Umkreis von {radius} {duration_s} s lang zur Mitte zieht. Danach höchstens alle {cooldown_s} s. (Wirkt bisher nur im Dungeon.)"
+description = "Trifft dein Feuerball, entsteht dort ein Aschenwirbel, der Gegner im Umkreis von {radius} {duration_s} s lang zur Mitte zieht. Danach höchstens alle {cooldown_s} s. (Wirkt nur im Dungeon.)"
 icon_ref = "artwork-ash-vortex"

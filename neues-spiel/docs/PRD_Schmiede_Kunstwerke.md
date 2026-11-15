@@ -18,7 +18,7 @@
 1. Ein Kunstwerk aus der Schmiede fühlt sich besonders an: Man sieht den Effekt sofort, und er verändert, wie man spielt.
 2. Schmuck (Juwelier) macht vor allem mehr Schaden, Rüstung (Schmiede) verändert Bewegung, Überleben und Kettenreaktionen.
 3. Jede Zahl steht in einer Config (Regel 8). Schaden der Effekte richtet sich nach dem Schaden des Feuerballs (Regel 9).
-4. Jeder Effekt wirkt im Dungeon **und** im Boss-Kampf, außer er hängt an Blink (Abschnitt 4, Runde 3).
+4. Jeder Effekt wirkt im Dungeon **und** im Boss-Kampf, außer er hängt an Blink (Abschnitt 4, Runde 3). **Geändert mit Daniel (15.11.2026):** Effekte, die an Kills oder Treffern des Feuerballs hängen (Glutsprung, Aschenwirbel, Glutherz, Feuernova), wirken nur im Dungeon. Im Boss-Kampf haben sie keine Wirkung und sind dort bewusst schwächer; es kommen keine Haken in die Arena.
 
 **Ist-Stand:** Ein Kunstwerk aus der Schmiede hat bisher keinen Effekt („Kunstwerk-Rüstung hat noch keinen Spezialeffekt“). Der eine Pool (`GameContent.artwork_effect_pool`) gehört dem Juwelier.
 
