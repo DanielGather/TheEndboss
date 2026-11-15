@@ -1,16 +1,19 @@
 class_name PhaseEmberView
 extends Node2D
 ## Die Optik der Phasenglut (PRD Schmiede-Kunstwerke 3, Runde 3; rundere Optik mit Daniel vom
-## 15.11.2026): Jede Spur ist eine glühende Kapsel mit runden Enden und flackerndem Rand, um ihr
-## Ende brennt der Boden als weiche Scheibe mit welligem Rand. Aus beiden steigen Flammen
+## 15.11.2026): Jede Spur ist eine Kette weicher, pulsierender Glutpunkte, um ihr Ende brennt der
+## Boden als weiches Glühen mit wandernden Flecken und welligem Rand. Aus beiden steigen Flammen
 ## (`CPUParticles2D`), am Ziel blitzt die Explosion als Ring mit Funkenstoß. Die Spuren kommen aus
 ## der Domain (`PhaseEmber`), hier wird nur gezeichnet. Sitzt im Ursprung der Welt, additiv.
 
-## Punkte eines Halbkreises der Kapsel und des Bodens (mehr = runder).
-const ARC_POINTS: int = 16
-const GROUND_POINTS: int = 48
-## Schichten des weichen Glühens (mehr = weicher).
-const GLOW_LAYERS: int = 5
+## Punkte des Bodenrands und des Explosionsrings (mehr = runder).
+const GROUND_POINTS: int = 64
+## Abstand der Glutpunkte der Spur als Anteil von `trail_radius`.
+const TRAIL_SPACING_SHARE: float = 0.6
+## Wandernde Glutflecken auf dem Boden.
+const GROUND_PATCHES: int = 7
+## Kantenlänge der Verlaufs-Textur der Glutpunkte in Pixeln.
+const SOFT_DOT_SIZE_PX: int = 128
 ## So lange in Millisekunden wachsen Spur und Boden nach dem Blink auf volle Größe.
 const GROW_MS: float = 200.0
 ## Lebensdauer einer Flamme in Sekunden.
@@ -24,6 +27,7 @@ var _burst: CPUParticles2D = null
 var _flash_ms: float = 0.0
 var _flash_center: Vector2 = Vector2.ZERO
 var _time_ms: float = 0.0
+var _soft_dot: GradientTexture2D = null
 ## Flammen je Blink: der Knoten und ab wann (eigene Uhr) er aufhört zu sprühen und verschwindet.
 var _flames: Array[CPUParticles2D] = []
 var _flame_stop_ms: Array[float] = []
@@ -36,6 +40,7 @@ static func create(def: PhaseEmberEffectDef, phase: PhaseEmber) -> PhaseEmberVie
 	view._phase = phase
 	view.material = _additive_material()
 	view._burst = view._build_burst()
+	view._soft_dot = _build_soft_dot()
 	return view
 
 
@@ -91,41 +96,50 @@ func _draw() -> void:
 		var fade := 1.0 - _phase.get_burn_progress(trail)
 		var grow := clampf(trail.age_ms / GROW_MS, 0.0, 1.0)
 		_draw_ground(trail.end, _def.ground_radius * grow, fade, time_s)
-		_draw_capsule(trail.start, trail.end, _def.trail_radius * grow, fade, time_s)
+		_draw_trail(trail.start, trail.end, _def.trail_radius * grow, fade, time_s)
 	if _flash_ms > 0.0:
 		_draw_flash()
 
 
-## Die Spur: weiche Schichten einer Kapsel, deren Rand wie Flammen flackert.
-func _draw_capsule(start: Vector2, end: Vector2, radius: float, fade: float, time_s: float) -> void:
+## Die Spur: eine Kette weicher Glutpunkte, die einzeln pulsieren.
+func _draw_trail(start: Vector2, end: Vector2, radius: float, fade: float, time_s: float) -> void:
 	if radius <= 0.0:
 		return
-	for layer in GLOW_LAYERS:
-		var share := 1.0 - float(layer) / GLOW_LAYERS
-		var color := _def.trail_color
-		color.a *= fade / GLOW_LAYERS * 1.6
-		var points := _capsule_points(start, end, radius * (0.35 + 0.85 * share), time_s, layer)
-		draw_colored_polygon(points, color)
+	var count := maxi(1, ceili(start.distance_to(end) / (radius * TRAIL_SPACING_SHARE)))
+	var color := _def.trail_color
+	color.a *= fade * 0.55
+	for index in count + 1:
+		var pulse := 0.8 + 0.25 * sin(time_s * 7.0 + index * 0.9)
+		_draw_soft_dot(start.lerp(end, float(index) / count), radius * 1.6 * pulse, color)
 
 
-## Der Boden: eine Scheibe mit welligem Rand, innen heller.
+## Der Boden: ein weiches Glühen, darin wandernde Glutflecken, außen ein sanft welliger Rand, der
+## zeigt, wie weit er brennt.
 func _draw_ground(center: Vector2, radius: float, fade: float, time_s: float) -> void:
 	if radius <= 0.0:
 		return
-	for layer in GLOW_LAYERS:
-		var share := 1.0 - float(layer) / GLOW_LAYERS
-		var color := _def.trail_color
-		color.a *= fade / GLOW_LAYERS * 1.2
-		var points := PackedVector2Array()
-		for index in GROUND_POINTS:
-			var angle := TAU * index / GROUND_POINTS
-			var wobble := (
-				1.0
-				+ 0.06 * sin(time_s * 5.0 + index * 1.7 + layer)
-				+ 0.04 * sin(time_s * 9.0 + index)
-			)
-			points.append(center + Vector2.from_angle(angle) * radius * share * wobble)
-		draw_colored_polygon(points, color)
+	var color := _def.trail_color
+	color.a *= fade * 0.6
+	_draw_soft_dot(center, radius * 1.15, color)
+	var patch_color := color
+	patch_color.a *= 0.8
+	for index in GROUND_PATCHES:
+		var angle := TAU * index / GROUND_PATCHES + time_s * 0.6
+		var distance := radius * (0.45 + 0.1 * sin(time_s * 3.0 + index))
+		var pulse := 0.85 + 0.2 * sin(time_s * 5.0 + index * 1.7)
+		_draw_soft_dot(
+			center + Vector2.from_angle(angle) * distance, radius * 0.5 * pulse, patch_color
+		)
+	var rim := _def.trail_color
+	rim.a *= fade * 0.5
+	var points := PackedVector2Array()
+	for index in GROUND_POINTS + 1:
+		var angle := TAU * index / GROUND_POINTS
+		var wobble := (
+			1.0 + 0.03 * sin(angle * 3.0 + time_s * 2.0) + 0.02 * sin(angle * 5.0 - time_s * 3.0)
+		)
+		points.append(center + Vector2.from_angle(angle) * radius * wobble)
+	draw_polyline(points, rim, 3.0, true)
 
 
 ## Die Explosion: ein Ring, der aufgeht und verblasst.
@@ -144,25 +158,31 @@ func _draw_flash() -> void:
 			TAU,
 			GROUND_POINTS * 2,
 			layer_color,
-			_def.trail_radius * (1.0 - layer * 0.2)
+			_def.trail_radius * (1.0 - layer * 0.2),
+			true
 		)
 
 
-## Die Umrisspunkte einer Kapsel um die Strecke `start`–`end` mit flackerndem Radius.
-func _capsule_points(
-	start: Vector2, end: Vector2, radius: float, time_s: float, layer: int
-) -> PackedVector2Array:
-	var direction := (end - start).normalized() if start != end else Vector2.RIGHT
-	var base_angle := direction.angle()
-	var points := PackedVector2Array()
-	for side in 2:
-		var cap_center := end if side == 0 else start
-		var start_angle := base_angle - PI / 2.0 + side * PI
-		for index in ARC_POINTS + 1:
-			var angle := start_angle + PI * index / ARC_POINTS
-			var wobble := 1.0 + 0.12 * sin(time_s * 11.0 + index * 1.3 + side * 2.0 + layer)
-			points.append(cap_center + Vector2.from_angle(angle) * radius * wobble)
-	return points
+## Ein weicher, runder Glutpunkt: die Verlaufs-Textur, getönt, auf `radius` gestreckt.
+func _draw_soft_dot(center: Vector2, radius: float, color: Color) -> void:
+	var half := Vector2(radius, radius)
+	draw_texture_rect(_soft_dot, Rect2(center - half, half * 2.0), false, color)
+
+
+## Ein runder Verlauf von hell in der Mitte zu durchsichtig am Rand (ohne Stufen).
+static func _build_soft_dot() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+	gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	gradient.add_point(0.45, Color(1.0, 1.0, 1.0, 0.55))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = SOFT_DOT_SIZE_PX
+	texture.height = SOFT_DOT_SIZE_PX
+	return texture
 
 
 ## Startpunkte der Flammen entlang der Spur (Welt-Koordinaten, der Knoten sitzt im Ursprung).
