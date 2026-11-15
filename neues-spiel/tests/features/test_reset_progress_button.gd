@@ -170,7 +170,7 @@ func test_the_reset_is_announced_to_the_interface() -> void:
 	assert_signal_emitted(GameState, "stats_changed")
 
 
-# Neustart mit Aufzeichnungen (keeps_records)
+# Neustart mit Aufzeichnungen (Action.KEEP_RECORDS)
 
 
 func test_the_restart_variant_keeps_account_stats_and_boss_records() -> void:

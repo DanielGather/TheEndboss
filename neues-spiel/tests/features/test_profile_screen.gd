@@ -46,7 +46,9 @@ func test_the_profile_panel_holds_the_restart_button_that_keeps_records() -> voi
 
 	var restart_buttons := screen.find_children("RestartProgressButton", "", true, false)
 	assert_eq(restart_buttons.size(), 1)
-	assert_true((restart_buttons[0] as ResetProgressButton).keeps_records)
+	assert_eq(
+		(restart_buttons[0] as ResetProgressButton).action, ResetProgressButton.Action.KEEP_RECORDS
+	)
 	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(restart_buttons[0]))
 
 

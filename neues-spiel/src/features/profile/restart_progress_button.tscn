@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="1_base"]
 
 [node name="RestartProgressButton" instance=ExtResource("1_base")]
-keeps_records = true
+action = 1
 
 [node name="ResetButton" parent="." index="0"]
 text = "Neustart (Statistiken behalten)"

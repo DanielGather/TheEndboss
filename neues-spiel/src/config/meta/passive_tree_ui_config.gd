@@ -6,6 +6,8 @@ extends Resource
 ## ui-ux-pro-max (Navy-Grund, Gold-Akzent).
 
 @export_group("Texte")
+## Überschrift des Felds im Charakter-Fenster.
+@export var character_title_text: String = "Charakter-Level"
 ## Überschrift der Seite.
 @export var title_text: String = "Passivbaum"
 ## Level und EP; Platzhalter `{level}`, `{xp}`, `{needed}`.
@@ -36,6 +38,12 @@ extends Resource
 @export var state_locked_text: String = "Noch nicht erreichbar"
 ## Eine Zeile eines Bonus; Platzhalter `{stat}` und `{value}`.
 @export var bonus_line_format: String = "+{value} {stat}"
+
+@export_group("Dev-Werkzeuge")
+## So viele Kills schreibt der Dev-Knopf gut (nur im Debug-Build; mindestens 1). Beispiel: 100.
+@export var dev_kill_step: int = 100
+## Beschriftung des Dev-Knopfs; Platzhalter `{kills}`.
+@export var dev_add_kills_format: String = "Dev: +{kills} Kills"
 
 @export_group("Größen")
 ## Radien der Knoten in Einheiten des Baums.
@@ -104,6 +112,7 @@ func validate() -> Array[String]:
 		"max_level_format": PackedStringArray(["level"]),
 		"points_format": PackedStringArray(["free", "total"]),
 		"level_up_result_format": PackedStringArray(["level", "points"]),
+		"dev_add_kills_format": PackedStringArray(["kills"]),
 		"bonus_line_format": PackedStringArray(["stat", "value"]),
 	}
 	for property_name in templates:
@@ -130,6 +139,8 @@ func validate() -> Array[String]:
 		problems.append("notable_plate_scale muss größer als 1 sein.")
 	if zoom_step <= 1.0:
 		problems.append("zoom_step muss größer als 1 sein.")
+	if dev_kill_step < 1:
+		problems.append("dev_kill_step muss mindestens 1 sein.")
 	if star_count < 0:
 		problems.append("star_count darf nicht negativ sein.")
 	problems.append_array(ConfigChecks.find_range_problems("locked_alpha", locked_alpha, 0.0, 1.0))

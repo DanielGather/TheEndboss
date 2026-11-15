@@ -155,3 +155,25 @@ func test_the_real_ui_config_is_valid() -> void:
 	var config := load("res://src/config/meta/passive_tree_ui_config.tres") as PassiveTreeUiConfig
 
 	assert_eq(config.validate(), [] as Array[String])
+
+
+func test_in_a_debug_build_a_dev_button_adds_kills() -> void:
+	start_game_with(_with_kills(0))
+	var page := PageScene.instantiate() as PassiveTreePage
+	page.is_debug_build = true
+	add_child_autofree(page)
+
+	var dev_button := page.find_child("DevAddKillsButton", true, false) as Button
+	dev_button.pressed.emit()
+
+	assert_eq(dev_button.text, "Dev: +100 Kills")
+	assert_eq(GameState.get_meta_progression().total_kill_count, 100)
+
+
+func test_in_a_release_build_there_is_no_dev_button() -> void:
+	start_game_with(_with_kills(0))
+	var page := PageScene.instantiate() as PassiveTreePage
+	page.is_debug_build = false
+	add_child_autofree(page)
+
+	assert_null(page.find_child("DevAddKillsButton", true, false))

@@ -15,9 +15,19 @@ enum Step {
 	CONFIRMING,
 }
 
-## Statt alles zurückzusetzen, einen Neustart machen, der Account-Stats und Boss-Rekorde behält
-## (`GameState.restart_keeping_records`).
-@export var keeps_records: bool = false
+## Was zurückgesetzt wird.
+enum Action {
+	## Alles (`GameState.reset_progress`).
+	RESET_ALL,
+	## Ein Neustart, der Account-Stats und Boss-Rekorde behält (`restart_keeping_records`).
+	KEEP_RECORDS,
+	## Nur das Charakter-Level samt Passivbaum (`reset_character_level`; Wunsch von Daniel vom
+	## 15.11.2026, Knopf im Charakter-Fenster).
+	CHARACTER_LEVEL,
+}
+
+## Welche der Aktionen der Knopf ausführt.
+@export var action: Action = Action.RESET_ALL
 
 var _step: Step = Step.IDLE
 
@@ -58,13 +68,20 @@ func _on_cancel_button_pressed() -> void:
 
 
 func _on_confirm_button_pressed() -> void:
-	var outcome := (
-		GameState.restart_keeping_records() if keeps_records else GameState.reset_progress()
-	)
+	var outcome := _run_action()
 	if not outcome.is_ok:
 		_message_label.text = outcome.message
 		_message_label.visible = true
 	_go_to(Step.IDLE)
+
+
+func _run_action() -> Outcome:
+	match action:
+		Action.KEEP_RECORDS:
+			return GameState.restart_keeping_records()
+		Action.CHARACTER_LEVEL:
+			return GameState.reset_character_level()
+	return GameState.reset_progress()
 
 
 func _on_load_state_changed(_new_state: int) -> void:

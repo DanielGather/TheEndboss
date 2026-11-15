@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="1_panel"]
+[ext_resource type="Script" path="res://src/features/character/character_level_panel.gd" id="2_script"]
+[ext_resource type="Resource" path="res://src/config/meta/passive_tree_ui_config.tres" id="3_ui"]
+[ext_resource type="PackedScene" path="res://src/features/character/character_level_reset_button.tscn" id="4_reset"]
+
+[node name="CharacterLevelPanel" instance=ExtResource("1_panel")]
+script = ExtResource("2_script")
+ui_config = ExtResource("3_ui")
+
+[node name="LevelRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="CharacterLevelLabel" type="Label" parent="LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CharacterXpBar" type="ProgressBar" parent="LevelRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 12)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"XpProgressBar"
+show_percentage = false
+
+[node name="CharacterPointsLabel" type="Label" parent="LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="CharacterLevelResetButton" parent="." instance=ExtResource("4_reset")]
+unique_name_in_owner = true
+layout_mode = 2

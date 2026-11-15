@@ -19,12 +19,14 @@ func _build_screen() -> Control:
 	return add_child_autofree(CharacterScreenScene.instantiate()) as Control
 
 
-func test_the_screen_shows_the_stat_list_first() -> void:
+func test_the_screen_shows_the_level_first_and_then_the_stat_list() -> void:
+	# Seit 15.11.2026 steht das Charakter-Level über den Werten (`CharacterLevelPanel`).
 	var screen := _build_screen()
 
 	var stat_list := screen.get_node("%StatList")
 	assert_true(stat_list is StatList)
-	assert_eq(stat_list.get_index(), 0)
+	assert_eq(screen.get_node("%CharacterLevelPanel").get_index(), 0)
+	assert_eq(stat_list.get_index(), 1)
 
 
 func test_the_screen_shows_the_grids_below_the_stats() -> void:

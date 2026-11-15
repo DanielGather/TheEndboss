@@ -2,8 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://src/features/character/stat_list.tscn" id="1_stats"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/inventory_grids.tscn" id="2_grids"]
+[ext_resource type="PackedScene" path="res://src/features/character/character_level_panel.tscn" id="3_level"]
 
 [node name="CharacterScreen" type="VBoxContainer"]
+
+[node name="CharacterLevelPanel" parent="." instance=ExtResource("3_level")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="StatList" parent="." instance=ExtResource("1_stats")]
 unique_name_in_owner = true

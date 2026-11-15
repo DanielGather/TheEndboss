@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/features/profile/reset_progress_button.tscn" id="1_base"]
+
+[node name="CharacterLevelResetButton" instance=ExtResource("1_base")]
+action = 2
+
+[node name="ResetButton" parent="." index="0"]
+text = "Charakter-Level zurücksetzen"
+
+[node name="QuestionLabel" parent="ConfirmBox" index="0"]
+text = "Wirklich zurücksetzen? Dein Charakter beginnt wieder bei Level 1 mit 0 EP, alle Punkte im Passivbaum sind weg. Ausrüstung, Inventar und Statistik bleiben."
+
+[node name="ConfirmButton" parent="ConfirmBox/Buttons" index="0"]
+text = "Ja, Level zurücksetzen"

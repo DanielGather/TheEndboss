@@ -1,12 +1,16 @@
 class_name PassiveTreePage
 extends VBoxContainer
-## Der Profil-Reiter „Passivbaum“ (Wunsch von Daniel vom 15.11.2026): oben Level, EP bis zum
-## nächsten Level und freie Punkte, darunter der Baum (`PassiveTreeView`) und die Bedienung. Liest
-## nur den `GameState`; Vergeben und Zurücknehmen gehen über `allocate_passive_node` und
-## `refund_passive_node`, sofort und ohne Rückfrage. Ein Fehlschlag steht als Meldung über dem
-## Baum. `refresh()` bei jedem Signal, das Level oder Baum ändert.
+## Der Eintrag „Passivbaum“ der Navigation (Wunsch von Daniel vom 15.11.2026): oben Level, EP
+## bis zum nächsten Level und freie Punkte, darunter der Baum (`PassiveTreeView`) und die
+## Bedienung. Liest nur den `GameState`; Vergeben und Zurücknehmen gehen über
+## `allocate_passive_node` und `refund_passive_node`, sofort und ohne Rückfrage. Ein Fehlschlag
+## steht als Meldung über dem Baum. `refresh()` bei jedem Signal, das Level oder Baum ändert. Im
+## Debug-Build schreibt ein Dev-Knopf Kills gut (zum Testen der Level-ups).
 
 @export var ui_config: PassiveTreeUiConfig
+
+## Ist das ein Debug-Build? Nur dann gibt es den Dev-Knopf. Ein Test setzt es vor dem Einhängen.
+var is_debug_build: bool = OS.is_debug_build()
 
 var _message: String = ""
 
@@ -27,6 +31,7 @@ func _ready() -> void:
 	_view.ui_config = ui_config
 	_view.allocate_requested.connect(_on_allocate_requested)
 	_view.refund_requested.connect(_on_refund_requested)
+	_add_dev_button()
 	GameState.load_state_changed.connect(func(_state: int) -> void: refresh())
 	GameState.meta_progression_changed.connect(refresh)
 	refresh()
@@ -62,6 +67,20 @@ func refresh() -> void:
 
 func get_view() -> PassiveTreeView:
 	return _view
+
+
+## Der Dev-Knopf in der Kopfzeile (nur im Debug-Build).
+func _add_dev_button() -> void:
+	if not is_debug_build:
+		return
+	var dev_button := Button.new()
+	dev_button.name = "DevAddKillsButton"
+	dev_button.theme_type_variation = &"SecondaryButton"
+	dev_button.text = ui_config.dev_add_kills_format.format({"kills": ui_config.dev_kill_step})
+	dev_button.pressed.connect(
+		func() -> void: _show_outcome(GameState.debug_add_total_kills(ui_config.dev_kill_step))
+	)
+	(%PassiveTitleLabel as Label).get_parent().add_child(dev_button)
 
 
 func _on_allocate_requested(node_id: String) -> void:

@@ -92,3 +92,34 @@ func test_a_keystone_gives_the_fireball_its_feature() -> void:
 			func(effect: AbilityUpgradeEffect) -> bool: return effect is AdditionalProjectilesEffect
 		)
 	)
+
+
+func test_resetting_the_character_level_clears_kills_and_nodes_and_saves() -> void:
+	start_with(_with_kills(55, PackedStringArray([PATH_0, PATH_1])))
+	watch_signals(game_state)
+
+	var outcome := game_state.reset_character_level()
+
+	assert_true(outcome.is_ok)
+	assert_eq(game_state.get_character_level().level, 1)
+	assert_eq(game_state.get_meta_progression().total_kill_count, 0)
+	assert_eq(game_state.get_allocated_passive_nodes(), PackedStringArray())
+	assert_signal_emitted(game_state, "meta_progression_changed")
+	assert_signal_emitted(game_state, "stats_changed")
+	assert_saved_once()
+
+
+func test_without_a_game_the_level_cannot_be_reset() -> void:
+	assert_eq(game_state.reset_character_level().code, ErrorCodes.GAME_STATE_NOT_LOADED)
+
+
+func test_the_level_up_report_compares_the_kills_before_with_now() -> void:
+	start_with(_with_kills(55))
+
+	var report := game_state.build_level_up_report(10)
+
+	assert_eq(report.level_before, 1)
+	assert_eq(report.level_after, 3)
+	assert_true(report.has_level_up())
+	assert_eq(report.get_levels_gained(), 2)
+	assert_eq(report.available_points, 2)
