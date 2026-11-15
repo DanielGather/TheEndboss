@@ -82,5 +82,5 @@ Phasenglut und Spiegelbild hängen an Blink. Den gibt es nur im Boss-Kampf; sola
 
 ## 6. Offene Fragen
 
-1. **Blink im Dungeon:** Sollen Phasenglut und Spiegelbild im Dungeon wirken? Dann braucht der Dungeon Blink, oder die Effekte lösen dort an etwas anderem aus.
+1. **Blink im Dungeon:** Entschieden mit Daniel (15.11.2026): **Der Dungeon bekommt Blink**, von Anfang an verfügbar. Phasenglut und Spiegelbild wirken damit im Dungeon und im Boss-Kampf.
 2. **Glutorbit fängt Geschosse ab:** Entschieden mit Daniel (15.11.2026): **vorerst nicht.** Glutorbit trifft nur Gegner.

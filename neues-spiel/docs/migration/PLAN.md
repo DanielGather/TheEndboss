@@ -750,6 +750,7 @@ Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Da
 - [x] **Etappe 13: Phasenglut** — nur Boss-Kampf (Blink gibt es nur dort; Daniel, 15.11.) — *neu*
 - [x] **Etappe 14: Spiegelbild** — nur Boss-Kampf, ebenso — *neu*
 - [ ] **Etappe 15: Abschluss Runde 3** — Regeln (aus dem Pool), CHANGELOG, NOTES erledigt; offen: Test durch Daniel, Blink im Dungeon entscheiden — *neu*
+- [x] **Etappe 16: Blink im Dungeon** — Daniel, 15.11.: von Anfang an verfügbar; Phasenglut und Spiegelbild wirken damit auch dort — *neu*
 
 ---
 
