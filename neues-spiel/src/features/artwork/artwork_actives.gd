@@ -4,7 +4,8 @@ extends Node2D
 ## und Rachefeuer treffen Gegner, Hitzestau lässt die Figur glühen (den Schaden rechnet
 ## `ArtworkOffense`); Runde 2: Glutsprung (fliegende Kugel nach Kills des Feuerballs), Aschenwirbel
 ## (Treffer des Feuerballs ziehen Gegner zusammen; Züge sind Treffer ohne Schaden mit `push`) und
-## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`). Ein Baustein für
+## Glutherz (Funken aus Kills heilen, abzuholen mit `consume_heal_fraction`); Runde 3: Feuernova
+## (jeder n-te Kill startet eine große Welle um die Figur). Ein Baustein für
 ## Dungeon und Boss-Kampf, damit beide nur wenige Zeilen dazubekommen: Die Szene ruft jedes Bild
 ## `advance` und
 ## wendet die gelieferten Treffer an, meldet mit `on_player_damaged`, dass die Figur Schaden
@@ -42,6 +43,9 @@ var _vortex: AshVortex = null
 var _vortex_particles: CPUParticles2D = null
 var _heart_def: EmberHeartEffectDef = null
 var _heart: EmberHeart = null
+var _nova_def: FireNovaEffectDef = null
+var _nova: FireNova = null
+var _nova_burst: CPUParticles2D = null
 var _pending_heal_fraction: float = 0.0
 var _player_position: Vector2 = Vector2.ZERO
 var _target_positions: Dictionary[String, Vector2] = {}
@@ -69,6 +73,8 @@ static func create(effect_set: ArtworkEffectSet, offense: ArtworkOffense) -> Art
 		elif effect is EmberHeartEffectDef:
 			actives._heart_def = effect
 			actives._heart = EmberHeart.create(effect)
+		elif effect is FireNovaEffectDef:
+			actives._setup_nova(effect)
 	actives.rng.randomize()
 	return actives
 
@@ -111,6 +117,13 @@ func advance(
 			)
 		)
 	hits.append_array(_advance_leap(delta_ms, targets, hit_damage))
+	if _nova != null:
+		var nova_ids := _nova.advance(delta_ms, targets)
+		hits.append_array(
+			_build_hits(
+				nova_ids, hit_damage, _nova_def.damage_percent, _nova_def.lifesteal_coefficient
+			)
+		)
 	if _vortex != null:
 		var pulls := _vortex.advance(delta_ms, targets)
 		for target_id: String in pulls:
@@ -155,13 +168,19 @@ func on_hits(hits: Array[AbilityHit]) -> void:
 
 
 ## Kills dieses Bildes: Ein Kill des Feuerballs startet eine Kette des Glutsprungs, jeder Kill kann
-## einen Funken des Glutherz fallen lassen.
+## einen Funken des Glutherz fallen lassen und zählt für die Feuernova.
 func on_deaths(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
 		if _leap != null and death.source_ability_id == AbilityHit.SOURCE_FIREBALL:
 			_leap.trigger(death.position)
 		if _heart != null:
 			_heart.on_kill(death.position, rng.randf())
+	if _nova == null or not _nova.on_kills(deaths.size(), _player_position):
+		return
+	if _nova_burst != null:
+		_nova_burst.position = _player_position
+		_nova_burst.restart()
+	shake_requested.emit(_nova_def.shake_px, _nova_def.shake_ms)
 
 
 ## Wie viel des vollen Lebens die angekommenen Funken heilen (setzt zurück).
@@ -185,6 +204,7 @@ func has_any() -> bool:
 		or _leap != null
 		or _vortex != null
 		or _heart != null
+		or _nova != null
 	)
 
 
@@ -223,21 +243,39 @@ func _setup_orbit(def: EmberOrbitEffectDef) -> void:
 func _setup_ring(def: RetaliationRingEffectDef) -> void:
 	_ring_def = def
 	_ring = RetaliationRing.create(def)
-	if def.burst_particle_count <= 0:
-		return
-	var expand_s := def.expand_ms / 1000.0
-	_ring_burst = _build_particles(def.burst_particle_count, expand_s * 1.3, def.burst_color)
-	_ring_burst.one_shot = true
-	_ring_burst.explosiveness = 1.0
-	_ring_burst.emitting = false
-	_ring_burst.spread = 180.0
-	_ring_burst.initial_velocity_min = def.max_radius / expand_s * 0.7
-	_ring_burst.initial_velocity_max = def.max_radius / expand_s
-	_ring_burst.damping_min = def.max_radius * 0.6
-	_ring_burst.damping_max = def.max_radius
-	_ring_burst.scale_amount_min = 3.0
-	_ring_burst.scale_amount_max = 6.0
-	add_child(_ring_burst)
+	_ring_burst = _build_burst(
+		def.burst_particle_count, def.max_radius, def.expand_ms, def.burst_color
+	)
+
+
+## Feuernova: die Welle und ein Funkenstoß wie beim Rachefeuer, nur größer.
+func _setup_nova(def: FireNovaEffectDef) -> void:
+	_nova_def = def
+	_nova = FireNova.create(def)
+	_nova_burst = _build_burst(
+		def.burst_particle_count, def.max_radius, def.expand_ms, def.burst_color
+	)
+
+
+## Funken, die beim Auslösen einer Welle nach außen fliegen und etwa bei `max_radius` liegen
+## bleiben; `null` ohne Funken.
+func _build_burst(count: int, max_radius: float, expand_ms: float, color: Color) -> CPUParticles2D:
+	if count <= 0:
+		return null
+	var expand_s := expand_ms / 1000.0
+	var burst := _build_particles(count, expand_s * 1.3, color)
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.emitting = false
+	burst.spread = 180.0
+	burst.initial_velocity_min = max_radius / expand_s * 0.7
+	burst.initial_velocity_max = max_radius / expand_s
+	burst.damping_min = max_radius * 0.6
+	burst.damping_max = max_radius
+	burst.scale_amount_min = 3.0
+	burst.scale_amount_max = 6.0
+	add_child(burst)
+	return burst
 
 
 ## Glutsprung: Die Kugeln fliegen; wen sie erreichen, der wird getroffen.
@@ -357,7 +395,15 @@ func _draw() -> void:
 			_draw_glow(stone, glow_radius, _orbit_def.stone_color, 0.8)
 			draw_circle(stone, _orbit_def.stone_radius * 0.55, Color(1.0, 0.95, 0.8, 1.0))
 	if _ring != null and _ring.is_active():
-		_draw_ring()
+		_draw_wave(
+			_ring.get_center(),
+			_ring.get_radius(),
+			_ring.get_progress(),
+			_ring_def.ring_color,
+			_ring_def.ring_width_px
+		)
+	if _nova != null and _nova.is_active():
+		_draw_nova()
 	if _leap != null:
 		for ember in _leap.get_ember_positions():
 			var glow_radius := _leap_def.ember_radius * _leap_def.glow_scale
@@ -390,17 +436,28 @@ func _draw_glow(center: Vector2, radius: float, color: Color, strength: float) -
 		draw_circle(center, radius * (1.0 - float(layer) / GLOW_LAYERS), layer_color)
 
 
-## Der Ring: ein heller Rand mit weichem Saum nach innen, der beim Wachsen verblasst.
-func _draw_ring() -> void:
-	var progress := _ring.get_progress()
+## Feuernova: die Welle und eine schwächere zweite, die ihr nachläuft.
+func _draw_nova() -> void:
+	var center := _nova.get_center()
+	var progress := _nova.get_progress()
+	var color := _nova_def.wave_color
+	_draw_wave(center, _nova.get_radius(), progress, color, _nova_def.wave_width_px)
+	color.a *= 0.5
+	var inner_radius := _nova.get_radius() * 0.7
+	_draw_wave(center, inner_radius, progress, color, _nova_def.wave_width_px * 0.6)
+
+
+## Eine Welle (Rachefeuer, Feuernova): ein heller Rand mit weichem Saum nach innen, der beim
+## Wachsen (`progress` 0 bis 1) verblasst.
+func _draw_wave(
+	center: Vector2, radius: float, progress: float, base_color: Color, width: float
+) -> void:
 	var fade := 1.0 - progress * progress
-	var radius := _ring.get_radius()
-	var width := _ring_def.ring_width_px
 	for layer in 4:
-		var layer_color := _ring_def.ring_color
+		var layer_color := base_color
 		layer_color.a *= fade * (1.0 - layer * 0.22)
 		draw_arc(
-			_ring.get_center(),
+			center,
 			maxf(radius - layer * width * 0.8, 1.0),
 			0.0,
 			TAU,

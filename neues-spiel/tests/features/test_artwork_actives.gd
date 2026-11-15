@@ -122,6 +122,25 @@ func test_ember_heart_sparks_heal_when_they_arrive() -> void:
 	assert_eq(actives.consume_heal_fraction(), 0.0, "abgeholt")
 
 
+func test_the_thirtieth_kill_starts_a_fire_nova_that_shakes_the_camera() -> void:
+	var actives := _actives(["fire_nova"] as Array[String])
+	var targets := _enemy_at(Vector2(200.0, 0.0))
+	actives.advance(0.0, Vector2.ZERO, targets, 10.0)
+	watch_signals(actives)
+	var deaths: Array[EnemyDeath] = []
+	for _kill in 29:
+		deaths.append(EnemyDeath.create(Vector2(100.0, 0.0), null))
+
+	actives.on_deaths(deaths)
+	assert_eq(actives.advance(500.0, Vector2.ZERO, targets, 10.0).size(), 0, "29 Kills")
+	actives.on_deaths([EnemyDeath.create(Vector2(100.0, 0.0), null)] as Array[EnemyDeath])
+	var hits := actives.advance(500.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(hits.size(), 1)
+	assert_almost_eq(hits[0].amount, 20.0, 0.0001, "200 % von 10")
+	assert_signal_emitted(actives, "shake_requested")
+
+
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	var targets: Array[CombatTarget] = [
 		CombatTarget.create(7, CircleHitbox.create(Vector2(5.0, 6.0), 30.0), CombatTarget.Kind.ADD)
