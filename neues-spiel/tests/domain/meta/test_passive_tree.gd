@@ -1,0 +1,92 @@
+extends GutTest
+
+# Neu (Wunsch von Daniel vom 15.11.2026): der Passivbaum als Graph aus der Config. Start in der
+# Mitte, je Gruppe Pfad, Ring um den großen Knoten und optional ein Schlüsselknoten; benachbarte
+# Gruppen sind an ihren nächsten Ringknoten verbunden. Der echte Baum ist gültig.
+
+var _tree: PassiveTree
+
+
+func before_each() -> void:
+	_tree = PassiveTreeFixture.build_tree()
+
+
+func test_every_node_of_the_two_clusters_is_built() -> void:
+	# Start + fire (2 Pfad, 3 Ring, groß, Schlüssel) + life (1 Pfad, 2 Ring, groß)
+	assert_eq(_tree.get_nodes().size(), 1 + 7 + 4)
+	assert_eq(_tree.find_node("start").kind, PassiveNode.Kind.START)
+	assert_eq(_tree.find_node("fire:notable").kind, PassiveNode.Kind.NOTABLE)
+	assert_eq(_tree.find_node("fire:keystone").kind, PassiveNode.Kind.KEYSTONE)
+	assert_null(_tree.find_node("life:keystone"), "life hat keinen Schlüsselknoten")
+
+
+func test_the_path_leads_from_the_start_to_the_first_ring_node() -> void:
+	assert_true(_tree.are_linked("start", "fire:path:0"))
+	assert_true(_tree.are_linked("fire:path:0", "fire:path:1"))
+	assert_true(_tree.are_linked("fire:path:1", "fire:ring:0"))
+	assert_false(_tree.are_linked("start", "fire:ring:0"))
+
+
+func test_the_ring_is_a_chain_and_every_ring_node_reaches_the_notable() -> void:
+	assert_true(_tree.are_linked("fire:ring:0", "fire:ring:1"))
+	assert_true(_tree.are_linked("fire:ring:1", "fire:ring:2"))
+	assert_false(_tree.are_linked("fire:ring:2", "fire:ring:0"), "kein geschlossener Ring")
+	for index in 3:
+		assert_true(_tree.are_linked("fire:ring:%d" % index, "fire:notable"))
+	assert_true(_tree.are_linked("fire:notable", "fire:keystone"))
+
+
+func test_the_layout_puts_the_cluster_in_its_direction() -> void:
+	assert_eq(_tree.find_node("start").position, Vector2.ZERO)
+	assert_almost_eq(
+		_tree.find_node("fire:notable").position, Vector2(300.0, 0.0), Vector2.ONE * 0.01
+	)
+	assert_almost_eq(
+		_tree.find_node("fire:ring:0").position,
+		Vector2(250.0, 0.0),
+		Vector2.ONE * 0.01,
+		"zum Start"
+	)
+	assert_almost_eq(
+		_tree.find_node("fire:keystone").position, Vector2(400.0, 0.0), Vector2.ONE * 0.01
+	)
+	assert_almost_eq(
+		_tree.find_node("life:notable").position, Vector2(0.0, 300.0), Vector2.ONE * 0.01
+	)
+
+
+func test_neighbouring_clusters_are_linked_at_their_nearest_ring_nodes() -> void:
+	var cross_links := 0
+	for link in _tree.get_links():
+		if link[0].get_slice(":", 0) != link[1].get_slice(":", 0) and not link.has("start"):
+			cross_links += 1
+	assert_eq(cross_links, 1, "zwei Gruppen: eine Verbindung (nicht doppelt)")
+
+
+func test_small_nodes_carry_the_small_value_of_their_cluster() -> void:
+	assert_eq(_tree.find_node("fire:path:0").stats.attack_damage, 0.1)
+	assert_eq(_tree.find_node("fire:ring:2").stats.attack_damage, 0.1)
+	assert_eq(_tree.find_node("life:ring:1").stats.max_hp, 5.0)
+	assert_eq(_tree.find_node("fire:path:0").display_name, "Angriffsschaden")
+
+
+func test_every_link_is_listed_once() -> void:
+	var seen: Dictionary[String, bool] = {}
+	for link in _tree.get_links():
+		var key := "%s|%s" % [link[0], link[1]]
+		assert_false(seen.has(key))
+		seen[key] = true
+
+
+func test_the_real_tree_is_valid_and_has_clusters() -> void:
+	var config := load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
+
+	assert_eq(config.validate(), [] as Array[String])
+	assert_gt(config.clusters.size(), 3)
+	var tree := PassiveTree.build(config)
+	var keystones := tree.get_nodes().filter(
+		func(node: PassiveNode) -> bool: return node.kind == PassiveNode.Kind.KEYSTONE
+	)
+	assert_gt(keystones.size(), 0, "mindestens ein Schlüsselknoten")
+	for keystone: PassiveNode in keystones:
+		assert_gt(keystone.effects.size(), 0, "%s bringt ein Feature" % keystone.id)
