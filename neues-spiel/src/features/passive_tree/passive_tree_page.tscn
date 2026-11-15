@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_page.gd" id="1_page"]
+[ext_resource type="Resource" path="res://src/config/meta/passive_tree_ui_config.tres" id="2_ui"]
+[ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_view.gd" id="3_view"]
+
+[node name="PassiveTreePage" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_page")
+ui_config = ExtResource("2_ui")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="PassiveTitleLabel" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelTitleLabel"
+
+[node name="Spacer" type="Control" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PointsPanel" type="PanelContainer" parent="Header"]
+layout_mode = 2
+theme_type_variation = &"TooltipPanel"
+
+[node name="PassivePointsLabel" type="Label" parent="Header/PointsPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+
+[node name="SpacerRight" type="Control" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PassiveLevelLabel" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PassiveXpBar" type="ProgressBar" parent="Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 12)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"XpProgressBar"
+show_percentage = false
+
+[node name="PassiveNotLoadedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PassiveMessageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="PassiveTreeView" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 440)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3_view")
+ui_config = ExtResource("2_ui")
+
+[node name="PassiveHintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3

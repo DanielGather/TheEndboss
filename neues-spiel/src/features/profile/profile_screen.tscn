@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/features/profile/profile_screen.gd" id="5_script"]
 [ext_resource type="Resource" path="res://src/config/meta/milestones_ui_config.tres" id="6_ui"]
 [ext_resource type="PackedScene" path="res://src/features/profile/milestones_panel.tscn" id="7_milestones"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_page.tscn" id="8_passive_tree"]
 
 [node name="ProfileScreen" type="VBoxContainer"]
 script = ExtResource("5_script")
@@ -22,6 +23,12 @@ layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
 [node name="MilestonesTabButton" type="Button" parent="TabRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="PassiveTreeTabButton" type="Button" parent="TabRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -48,6 +55,11 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="MilestonesPanel" parent="." instance=ExtResource("7_milestones")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PassiveTreePage" parent="." instance=ExtResource("8_passive_tree")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
