@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://src/features/dungeon/dungeon_camera.gd" id="36_camera"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dev_upgrade_panel.tscn" id="37_dev_panel"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/endless_offer_overlay.tscn" id="21_endless"]
+[ext_resource type="PackedScene" uid="uid://dwi5pvqvf57c1" path="res://src/ui/ability_bar.tscn" id="40_blink_bar"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ability_bar_config.tres" id="41_blink_bar_config"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -158,6 +160,10 @@ unique_name_in_owner = true
 [node name="UpgradeBar" parent="AbilityLayer" instance=ExtResource("30_upgrade_bar")]
 unique_name_in_owner = true
 visible = false
+
+[node name="BlinkBar" parent="AbilityLayer" instance=ExtResource("40_blink_bar")]
+unique_name_in_owner = true
+config = ExtResource("41_blink_bar_config")
 
 [connection signal="run_stats_changed" from="." to="ScreenLayer/RunStatsWindow" method="set_stats"]
 [connection signal="player_hp_changed" from="." to="ScreenLayer/RunStatsWindow" method="set_hp"]
