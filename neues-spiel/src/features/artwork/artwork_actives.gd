@@ -56,10 +56,7 @@ var _spark_def: LastSparkEffectDef = null
 var _spark_embers: CPUParticles2D = null
 var _phase_def: PhaseEmberEffectDef = null
 var _phase: PhaseEmber = null
-var _phase_burst: CPUParticles2D = null
-## Wie lange die letzte Explosion der Phasenglut noch leuchtet (Millisekunden) und wo.
-var _phase_flash_ms: float = 0.0
-var _phase_flash_center: Vector2 = Vector2.ZERO
+var _phase_view: PhaseEmberView = null
 var _mirror_def: MirrorImageEffectDef = null
 var _mirror: MirrorImage = null
 var _pending_heal_fraction: float = 0.0
@@ -219,11 +216,7 @@ func on_blink(start: Vector2, end: Vector2) -> void:
 	if _phase == null:
 		return
 	_phase.on_blink(start, end)
-	_phase_flash_ms = _phase_def.explosion_flash_ms
-	_phase_flash_center = end
-	if _phase_burst != null:
-		_phase_burst.position = end
-		_phase_burst.restart()
+	_phase_view.on_blink(start, end)
 
 
 ## Die Figur hat einen Feuerball auf `aim_point` geschossen (mit `stats`): Steht das Spiegelbild,
@@ -320,7 +313,6 @@ func _advance_phase(
 ) -> Array[AbilityHit]:
 	if _phase == null:
 		return [] as Array[AbilityHit]
-	_phase_flash_ms = maxf(0.0, _phase_flash_ms - delta_ms)
 	var lifesteal := _phase_def.lifesteal_coefficient
 	var hits := _build_hits(
 		_phase.take_explosion_hits(targets),
@@ -336,19 +328,17 @@ func _advance_phase(
 			lifesteal
 		)
 	)
+	_phase_view.advance(delta_ms)
 	return hits
 
 
-## Phasenglut: Funken der Explosion wie beim Rachefeuer, nur kleiner und schneller.
+## Phasenglut: Die Domain entscheidet die Treffer, `PhaseEmberView` zeichnet Spur, Boden und
+## Explosion.
 func _setup_phase(def: PhaseEmberEffectDef) -> void:
 	_phase_def = def
 	_phase = PhaseEmber.create(def)
-	_phase_burst = _build_burst(
-		def.explosion_particle_count,
-		def.explosion_radius,
-		def.explosion_flash_ms,
-		def.explosion_color
-	)
+	_phase_view = PhaseEmberView.create(def, _phase)
+	add_child(_phase_view)
 
 
 ## Letzter Funke: helle Funken, die um die Figur aufsteigen, solange er läuft.
@@ -522,8 +512,6 @@ func _draw() -> void:
 		)
 	if _nova != null and _nova.is_active():
 		_draw_nova()
-	if _phase != null:
-		_draw_phase()
 	if _mirror != null and _mirror.is_active():
 		_draw_mirror()
 	if _leap != null:
@@ -556,28 +544,6 @@ func _draw_glow(center: Vector2, radius: float, color: Color, strength: float) -
 		var layer_color := color
 		layer_color.a = color.a * strength / GLOW_LAYERS
 		draw_circle(center, radius * (1.0 - float(layer) / GLOW_LAYERS), layer_color)
-
-
-## Phasenglut: jede Spur als flackernde Glut-Linie, die ausbrennt; am Ziel ein Ring, der aufgeht.
-func _draw_phase() -> void:
-	var width := _phase_def.trail_radius * 2.0
-	for trail in _phase.get_trails():
-		var fade := 1.0 - _phase.get_burn_progress(trail)
-		var flicker := 0.85 + 0.15 * sin(_time_s * 20.0 + trail.start.x)
-		for layer in 3:
-			var layer_color := _phase_def.trail_color
-			layer_color.a *= fade * flicker * (1.0 - layer * 0.3)
-			draw_line(trail.start, trail.end, layer_color, width * (1.0 - layer * 0.35))
-	if _phase_flash_ms <= 0.0:
-		return
-	var progress := 1.0 - _phase_flash_ms / _phase_def.explosion_flash_ms
-	_draw_wave(
-		_phase_flash_center,
-		_phase_def.explosion_radius * progress,
-		progress,
-		_phase_def.explosion_color,
-		_phase_def.trail_radius
-	)
 
 
 ## Spiegelbild: ein geisterhaftes Glühen mit flackerndem Rand, das zum Ende hin verblasst.
