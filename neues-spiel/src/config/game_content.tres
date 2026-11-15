@@ -109,6 +109,7 @@
 [ext_resource type="Resource" path="res://src/config/crafting/forge_artwork_effect_pool.tres" id="834_forge_pool"]
 [ext_resource type="Resource" path="res://src/config/mastery/mastery_pool_config.tres" id="830_mastery"]
 [ext_resource type="Resource" path="res://src/config/meta/meta_progression_config.tres" id="831_meta"]
+[ext_resource type="Resource" path="res://src/config/meta/passive_tree.tres" id="835_passive_tree"]
 [ext_resource type="Resource" path="res://src/config/balancing/balancing_ladder.tres" id="832_balancing"]
 [ext_resource type="Resource" path="res://src/config/boss_tiers/boss_affixes.tres" id="833_affixes"]
 
@@ -134,6 +135,7 @@ artwork_effect_pool = ExtResource("821_q")
 forge_artwork_effect_pool = ExtResource("834_forge_pool")
 mastery = ExtResource("830_mastery")
 meta_progression = ExtResource("831_meta")
+passive_tree = ExtResource("835_passive_tree")
 balancing = ExtResource("832_balancing")
 boss_affixes = ExtResource("833_affixes")
 feature_flags = ExtResource("42_ff001")
