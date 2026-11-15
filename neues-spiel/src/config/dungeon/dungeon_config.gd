@@ -44,6 +44,9 @@ enum TierUnlockMode {
 ## Regeneriert die Figur im Dungeon Leben (offener Punkt aus PRD 12, hier umschaltbar)? Referenzwert
 ## (player.hpRegenEnabled): an.
 @export var hp_regen_enabled: bool = true
+## Sprungweite, Basis-Abklingzeit und Unverwundbarkeit von Blink im Dungeon (Pflicht; Wunsch von
+## Daniel vom 15.11.2026). Die echte Config nimmt dieselbe wie der Boss-Kampf.
+@export var blink: BlinkConfig
 
 @export_group("Gegner")
 ## Abstand zum Rand der Welt, in dem Gegner spawnen, in Einheiten (mindestens 0). Referenzwert
@@ -149,6 +152,11 @@ func validate() -> Array[String]:
 			problems.append("upgrade_limits: %s" % limit_problem)
 	problems.append_array(_find_loot_problems())
 	problems.append_array(_find_debug_problems())
+	if blink == null:
+		problems.append("blink fehlt.")
+	else:
+		for blink_problem in blink.validate():
+			problems.append("blink: %s" % blink_problem)
 	return problems
 
 

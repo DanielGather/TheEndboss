@@ -106,6 +106,7 @@ var _auto_cast: FireballAutoCast = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
+var _blink: DungeonBlink = null
 var _dev_only_legendary: bool = false
 var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _numbers: DungeonDamageNumbers = null
@@ -180,6 +181,9 @@ func _ready() -> void:
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
+	_blink = DungeonBlink.create(
+		_config.blink, _player, _vitals, _config.world_size, _behaviors.actives
+	)
 	GameState.stats_changed.connect(_refresh_stats)
 	_player_health_bar.setup(player_combat_config.health_bar)
 	_set_debug_visible(is_debug_build and _config.debug_show_hitboxes)
@@ -211,6 +215,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Zuerst als erledigt markieren: Wer schließt, nimmt die Welt aus dem Baum.
 		get_viewport().set_input_as_handled()
 		_on_cancel_pressed()
+	elif event.is_action_pressed(&"blink"):
+		get_viewport().set_input_as_handled()
+		_try_blink()
 	elif event.is_action_pressed(&"debug_toggle"):
 		get_viewport().set_input_as_handled()
 		toggle_debug()
@@ -375,6 +382,12 @@ func get_fireball() -> DungeonFireball:
 	return _fireball
 
 
+## Blink (Action `blink`, Leertaste; `DungeonBlink`): nur, solange gespielt wird.
+func _try_blink() -> void:
+	if _is_playing():
+		_blink.try_blink(_read_movement_input(), _ability_character_stats.cooldown_reduction)
+
+
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
 func is_ability_unlocked(ability_id: DungeonAbility.Id) -> bool:
 	return _unlocked.is_unlocked(ability_id)
@@ -474,6 +487,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_vitals.tick(delta_ms)
+	_blink.ability.tick(delta_ms)
 	_show_debuff()
 	_behaviors.advance_views(delta_ms)
 	_regenerate(delta_ms)
@@ -802,18 +816,12 @@ func _reroll_level_up() -> void:
 
 
 func _build_level_up_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
-	var options := LevelUpChoices.filter_by_mastery(
-		LevelUpChoices.filter_disabled_ability_options(
-			_content.abilities.upgrades,
-			_content.dev_config.get_disabled_ability_ids(is_debug_build)
-		),
-		GameState.get_chosen_mastery_node_ids()
+	var options := LevelUpChoices.filter_for_run(
+		_content.abilities.upgrades,
+		_content.dev_config.get_disabled_ability_ids(is_debug_build),
+		GameState.get_chosen_mastery_node_ids(),
+		_dev_only_legendary
 	)
-	if _dev_only_legendary:
-		options = options.filter(
-			func(option: AbilityUpgradeOption) -> bool:
-				return UpgradeRarity.is_special(option.rarity)
-		)
 	return _run.get_leveling().roll_level_up(options, _content.upgrade_pool, _rng, is_reroll)
 
 
