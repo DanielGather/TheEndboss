@@ -64,6 +64,21 @@ func test_half_weight_counts_half_of_the_equipment_bonus() -> void:
 	assert_almost_eq(dungeon.max_hp.total, _base.max_hp.total + bonus * 0.5, TOLERANCE)
 
 
+func test_a_percent_malus_always_counts_fully() -> void:
+	# Glaskanone (15.11.2026): -40 % Leben wirken auch bei halbem Gewicht voll.
+	_weights.max_hp = 0.5
+	var bonus := _geared.max_hp.total - _base.max_hp.total
+	var hat: Array[GridItemEntry] = [GridItemEntry.create("hat", "iron_hat", 0, 0, 0)]
+	var percent := StatBlock.new()
+	percent.set_value(Stats.StatKey.MAX_HP, -0.4)
+	var glass := CharacterStats.compute_final_stats(hat, {}, _content, {}, null, percent)
+
+	var dungeon := DungeonStatCalc.apply_weights(_base, glass, _weights, _content.character_config)
+
+	assert_almost_eq(dungeon.max_hp.total, (_base.max_hp.total + bonus * 0.5) * 0.6, TOLERANCE)
+	assert_almost_eq(dungeon.max_hp.percent_bonus, -0.4, TOLERANCE)
+
+
 func test_the_base_values_always_count_fully() -> void:
 	for definition in Stats.get_definitions():
 		_weights.set(Stats.get_key_name(definition.key).to_lower(), 0.0)

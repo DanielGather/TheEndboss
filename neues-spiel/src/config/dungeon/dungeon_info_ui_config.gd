@@ -262,6 +262,10 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var passive_keystones_heading: String = "Schlüsselknoten"
 ## Ein Schlüsselknoten; Platzhalter `{name}` und `{description}`.
 @export var passive_keystone_format: String = "{name}: {description}"
+## Die Werte eines Schlüsselknotens hinter seiner Beschreibung; Platzhalter `{bonuses}`.
+@export var passive_keystone_bonuses_format: String = " ({bonuses})"
+## Ein Wert darin; Platzhalter `{value}` (mit Vorzeichen) und `{stat}`.
+@export var passive_bonus_line_format: String = "{value} {stat}"
 
 @export_group("Bedienung")
 ## Beschriftung des Knopfes, der die Box zeigt (die Schrift hat keine Symbole: ein "i").
@@ -391,6 +395,8 @@ func validate() -> Array[String]:
 		PackedStringArray(["xp_per_kill", "points_per_level", "max_level"]),
 		"passive_keystones_heading": PackedStringArray(),
 		"passive_keystone_format": PackedStringArray(["name", "description"]),
+		"passive_keystone_bonuses_format": PackedStringArray(["bonuses"]),
+		"passive_bonus_line_format": PackedStringArray(["value", "stat"]),
 		"tier_drop_bonus_format": PackedStringArray(["points"]),
 		"ladder_power_heading": PackedStringArray(),
 		"ladder_power_text": PackedStringArray(),

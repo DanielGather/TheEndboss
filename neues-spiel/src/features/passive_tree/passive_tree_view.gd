@@ -159,24 +159,9 @@ func _get_tooltip(at_position: Vector2) -> String:
 	if node == null:
 		return ""
 	var lines: Array[String] = [node.display_name, _kind_text(node.kind)]
-	for definition in Stats.get_definitions():
-		var value := node.stats.get_value(definition.key)
-		if value != 0.0:
-			(
-				lines
-				. append(
-					(
-						ui_config
-						. bonus_line_format
-						. format(
-							{
-								"stat": definition.label,
-								"value": Stats.format_stat_value(definition.format, value),
-							}
-						)
-					)
-				)
-			)
+	lines.append_array(
+		PassiveBonusText.build_lines(node.stats, node.percent_stats, ui_config.bonus_line_format)
+	)
 	if not node.description.is_empty():
 		lines.append(node.description)
 	lines.append(_state_text(node.id))

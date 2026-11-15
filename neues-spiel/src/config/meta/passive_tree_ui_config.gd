@@ -38,8 +38,8 @@ extends Resource
 @export var state_allocated_text: String = "Vergeben (Rechtsklick nimmt zurück)"
 @export var state_reachable_text: String = "Linksklick vergibt einen Punkt"
 @export var state_locked_text: String = "Noch nicht erreichbar"
-## Eine Zeile eines Bonus; Platzhalter `{stat}` und `{value}`.
-@export var bonus_line_format: String = "+{value} {stat}"
+## Eine Zeile eines Bonus; Platzhalter `{stat}` und `{value}` (mit Vorzeichen, z. B. „-40 %“).
+@export var bonus_line_format: String = "{value} {stat}"
 
 @export_group("Dev-Werkzeuge")
 ## So viele Kills schreibt der Dev-Knopf gut (nur im Debug-Build; mindestens 1). Beispiel: 100.

@@ -207,6 +207,24 @@ func test_the_tooltip_names_the_node_its_bonus_and_its_state() -> void:
 	assert_eq(view._get_tooltip(Vector2(-500.0, -500.0)), "", "kein Knoten, kein Infokasten")
 
 
+func test_the_glass_cannon_lists_its_three_values_once_each() -> void:
+	# Wunsch von Daniel vom 15.11.2026: die Werte einzeln, der Text wiederholt sie nicht.
+	start_game_with(_with_kills(0))
+	var view := _open_page().get_view()
+	var target := view.world_to_screen(
+		GameState.get_passive_tree().find_node("inferno:keystone").position
+	)
+
+	var tooltip := view._get_tooltip(target)
+
+	for value_line: String in [
+		"+10 % Kritische Trefferchance", "+40 % Kritischer Schaden", "-40 % Leben"
+	]:
+		assert_eq(tooltip.count(value_line), 1, value_line)
+	assert_string_contains(tooltip, "Tauscht Leben gegen kritische Treffer.")
+	assert_eq(tooltip.count("40 %"), 2, "Krit-Schaden und Leben, sonst nichts doppelt")
+
+
 func test_the_real_ui_config_is_valid() -> void:
 	var config := load("res://src/config/meta/passive_tree_ui_config.tres") as PassiveTreeUiConfig
 

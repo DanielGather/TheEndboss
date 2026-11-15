@@ -7,7 +7,8 @@ extends RefCounted
 
 ## Die Endwerte im Dungeon: je Wert `Basis + (Wert mit Ausrüstung - Basis) mal Gewicht`, begrenzt
 ## auf Minimum und Maximum des Werts aus der `CharacterConfig`. `base_stats` sind die Endwerte ohne
-## Ausrüstung. Die Aufschlüsselung behält die Basis und gewichtet den Ausrüstungsbonus.
+## Ausrüstung. Die Aufschlüsselung behält die Basis und gewichtet den Ausrüstungsbonus. Ein
+## Prozent-Bonus (Passivbaum) wirkt danach voll auf den gewichteten Wert.
 static func apply_weights(
 	base_stats: FinalStats,
 	final_stats: FinalStats,
@@ -19,8 +20,15 @@ static func apply_weights(
 		var base_total := base_stats.get_breakdown(definition.key).total
 		var full := final_stats.get_breakdown(definition.key)
 		var weight := weights.get_weight(definition.key)
-		var weighted_total := base_total + (full.total - base_total) * weight
 		var stat_range := character_config.get_range(definition.key)
+		# Gewichtet wird nur der flache Bonus; Prozent-Boni des Passivbaums (Glaskanone: -40 %
+		# Leben) wirken immer voll (Wunsch von Daniel vom 15.11.2026).
+		var flat_total := clampf(
+			full.base + full.flat_bonus, stat_range.min_value, stat_range.max_value
+		)
+		var weighted_total := (
+			(base_total + (flat_total - base_total) * weight) * (1.0 + full.percent_bonus)
+		)
 		var clamped_total := clampf(weighted_total, stat_range.min_value, stat_range.max_value)
 		dungeon_stats.set_breakdown(
 			definition.key,

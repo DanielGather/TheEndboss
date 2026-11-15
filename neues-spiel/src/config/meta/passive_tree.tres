@@ -209,7 +209,7 @@ small_value = 0.15
 notable_name = "Inferno"
 notable_stats = SubResource("Stats_inferno")
 keystone_name = "Glaskanone"
-keystone_description = "+10 % Krit-Chance und +40 % Krit-Schaden, dafür 40 % weniger maximales Leben."
+keystone_description = "Tauscht Leben gegen kritische Treffer."
 keystone_stats = SubResource("Keystone_stats_inferno")
 keystone_percent_stats = SubResource("Keystone_percent_inferno")
 
