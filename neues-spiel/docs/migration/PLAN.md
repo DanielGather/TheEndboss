@@ -745,6 +745,11 @@ Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Da
 - [x] **Etappe 8: Aschenwirbel** — *neu*
 - [x] **Etappe 9: Glutherz** — *neu*
 - [ ] **Etappe 10: Abschluss Runde 2** — Regeln (aus dem Pool), CHANGELOG, NOTES erledigt; offen: Test durch Daniel, Haken im Boss-Kampf — *neu*
+- [x] **Etappe 11: Feuernova** — nur Dungeon (braucht Kills) — *neu*
+- [x] **Etappe 12: Letzter Funke** — Dungeon und Boss-Kampf; bremst nur Gegner und Geschosse (Daniel, 15.11.) — *neu*
+- [x] **Etappe 13: Phasenglut** — nur Boss-Kampf (Blink gibt es nur dort; Daniel, 15.11.) — *neu*
+- [x] **Etappe 14: Spiegelbild** — nur Boss-Kampf, ebenso — *neu*
+- [ ] **Etappe 15: Abschluss Runde 3** — Regeln (aus dem Pool), CHANGELOG, NOTES erledigt; offen: Test durch Daniel, Blink im Dungeon entscheiden — *neu*
 
 ---
 
