@@ -4,7 +4,7 @@ extends RefCounted
 ## TheIdle): Schaden am Gegner mit Schadenszahl an seinem Kopf. Gezählt wird die volle Zahl jedes
 ## Treffers (wie in der Referenz), daraus heilt der Lebensraub. Aus der Welt herausgelöst, damit die
 ## Welt Platz behält. Die Regeln des Lebensraubs liest es bei jedem Treffer aus den Inhalten; die
-## Heilung selbst führt die Welt aus (`PlayerVitals.heal`). Zustand eines Laufs.
+## Heilung führt `heal_by_lifesteal` aus (`PlayerVitals.heal`). Zustand eines Laufs.
 
 var _horde: EnemyHorde
 var _numbers: DungeonDamageNumbers
@@ -67,6 +67,23 @@ func apply(
 		)
 	run.add_damage_dealt(total_damage)
 	return lifesteal_heal
+
+
+## Die Heilung durch Lebensraub (`amount`, schon nach Gewichtung, Koeffizient und Heilbudget) läuft
+## wie jede Heilung durch `PlayerVitals.heal`; was nicht heilt, geht ins Budget zurück. Die Heilzahl
+## steht bei `number_position`. Gibt zurück, ob sich das Leben geändert hat.
+func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vector2) -> bool:
+	var healed := vitals.heal(amount, PlayerVitals.SOURCE_LIFESTEAL)
+	_lifesteal_budget.give_back(amount - healed, vitals.max_hp, _content.lifesteal_rules)
+	if healed <= 0.0:
+		return false
+	var kind := (
+		DamageNumberKind.Kind.HEAL_REDUCED
+		if vitals.debuffs.has_active()
+		else DamageNumberKind.Kind.HEAL
+	)
+	_numbers.show_number(number_position, healed, kind)
+	return true
 
 
 ## Versengen, Brand (aus dem angerichteten Schaden `amount`) und Rückstoß des Treffers am noch

@@ -759,27 +759,11 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
 	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked, _ability_character_stats)
-	_heal_by_lifesteal(
-		_hit_applier.apply(
-			hits, _player.position, _ability_character_stats.lifesteal, _unlocked, _run
-		)
+	var lifesteal_heal := _hit_applier.apply(
+		hits, _player.position, _ability_character_stats.lifesteal, _unlocked, _run
 	)
-
-
-## Die Heilung durch Lebensraub (schon nach Gewichtung, Koeffizient und Heilbudget) läuft wie jede
-## Heilung durch `PlayerVitals.heal`.
-func _heal_by_lifesteal(amount: float) -> void:
-	var healed := _vitals.heal(amount, PlayerVitals.SOURCE_LIFESTEAL)
-	_lifesteal_budget.give_back(amount - healed, _vitals.max_hp, _content.lifesteal_rules)
-	if healed <= 0.0:
-		return
-	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	var kind := (
-		DamageNumberKind.Kind.HEAL_REDUCED
-		if _vitals.debuffs.has_active()
-		else DamageNumberKind.Kind.HEAL
-	)
-	_numbers.show_number(_player_number_position(), healed, kind)
+	if _hit_applier.heal_by_lifesteal(lifesteal_heal, _vitals, _player_number_position()):
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
 func _player_number_position() -> Vector2:
