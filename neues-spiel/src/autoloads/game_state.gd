@@ -93,6 +93,8 @@ var _save_service: SaveServiceScript = null
 var _has_forced_quality: bool = false
 var _forced_tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL
 var _forced_effect_id: String = ""
+## Der Passivbaum als Graph, einmal aus dem Inhalt gebaut (`setup`).
+var _passive_tree: PassiveTree = null
 
 
 func _ready() -> void:
@@ -108,6 +110,7 @@ func setup(content: GameContent, save_service: SaveServiceScript) -> void:
 	if _save_service != null and _save_service.save_failed.is_connected(_on_save_failed):
 		_save_service.save_failed.disconnect(_on_save_failed)
 	game_content = content
+	_passive_tree = PassiveTree.build(content.passive_tree)
 	_save_service = save_service
 	_save_service.save_failed.connect(_on_save_failed)
 	save_data = null
@@ -183,9 +186,7 @@ func get_final_stats() -> FinalStats:
 		save_data.item_upgrades,
 		game_content,
 		save_data.item_qualities,
-		MetaBonusCalc.compute_bonus(
-			save_data.meta_progression.invested_points, game_content.meta_progression.bonus_pool
-		)
+		_compute_meta_bonus()
 	)
 
 
@@ -849,6 +850,53 @@ func withdraw_milestone_point(stat: Stats.StatKey) -> Outcome:
 	)
 
 
+## Der Passivbaum als Graph (aus dem Inhalt; Wunsch von Daniel vom 15.11.2026).
+func get_passive_tree() -> PassiveTree:
+	return _passive_tree
+
+
+## Das Level des Charakters aus den Gesamt-Kills; ohne Spiel Level 1.
+func get_character_level() -> CharacterLevel:
+	return CharacterLevel.from_kills(
+		get_meta_progression().total_kill_count, game_content.passive_tree
+	)
+
+
+## Die vergebenen Knoten des Passivbaums, die es gibt und die mit dem Start verbunden sind (ein
+## geänderter Baum lässt Unbekanntes und Abgeschnittenes fallen). Ohne Spiel keine.
+func get_allocated_passive_nodes() -> PackedStringArray:
+	return PassiveAllocation.keep_connected(_passive_tree, get_meta_progression().passive_node_ids)
+
+
+## Die noch nicht vergebenen Punkte des Passivbaums.
+func get_available_passive_points() -> int:
+	return PassiveAllocation.get_available_points(
+		get_character_level(), get_allocated_passive_nodes()
+	)
+
+
+## Vergibt einen Punkt an diesen Knoten (angrenzend, Punkt frei). Speichert.
+func allocate_passive_node(node_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_passive_plan(
+		PassiveAllocation.plan_allocate(
+			_passive_tree, get_allocated_passive_nodes(), node_id, get_available_passive_points()
+		)
+	)
+
+
+## Nimmt den Punkt aus diesem Knoten zurück, kostenlos, wenn der Rest verbunden bleibt. Speichert.
+func refund_passive_node(node_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_passive_plan(
+		PassiveAllocation.plan_refund(_passive_tree, get_allocated_passive_nodes(), node_id)
+	)
+
+
 ## Wählt im Talentbaum der Fähigkeit eine Option eines freien Rangs (PRD Feuerball-Talentbaum 6):
 ## Wählen und Umwählen sind kostenlos, die Kills bleiben. Speichert. Gesperrt ist der Baum während
 ## eines Laufs oder Kampfs von selbst: Beide sind Vollbild, der Talente-Screen ist dann nicht da.
@@ -918,7 +966,13 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
 	if tree == null:
 		return [] as Array[AbilityUpgradeEffect]
-	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	var effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	# Die Schlüsselknoten des Passivbaums geben dem Feuerball Features wie ein Talent.
+	if ability_id == AbilityHit.SOURCE_FIREBALL:
+		effects.append_array(
+			PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+		)
+	return effects
 
 
 ## Die gewählten Talent-Knoten dieser Fähigkeit (für die Spielerstärke); leer ohne Baum oder ohne
@@ -1176,6 +1230,27 @@ func _meta_with_kills(kills: int) -> MetaProgressionState:
 	)
 
 
+func _commit_passive_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	var allocated := (plan as PassiveAllocationPlan).allocated_ids
+	_commit(
+		save_data.with_meta_progression(save_data.meta_progression.with_passive_nodes(allocated))
+	)
+	return Outcome.success()
+
+
+## Die flachen Boni der Meta-Progression: Meilenstein-Punkte und Passivbaum zusammen.
+func _compute_meta_bonus() -> StatBlock:
+	var bonus := MetaBonusCalc.compute_bonus(
+		save_data.meta_progression.invested_points, game_content.meta_progression.bonus_pool
+	)
+	var passive := PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		bonus.set_value(stat_key, bonus.get_value(stat_key) + passive.get_value(stat_key))
+	return bonus
+
+
 func _commit_milestone_plan(plan: Outcome) -> Outcome:
 	if not plan.is_ok:
 		return plan
@@ -1256,6 +1331,8 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 	if previous.active_grid != current.active_grid:
 		return true
 	if previous.meta_progression.invested_points != current.meta_progression.invested_points:
+		return true
+	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
 		return true
 	for grid_entry in current.active_grid:
 		var level_before := ItemUpgrade.get_item_upgrade_level(

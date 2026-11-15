@@ -81,6 +81,8 @@ extends Resource
 @export_group("Meilensteine")
 ## Die Account-Meilensteine: Kill-Schwellen, Boni und Reset-Verhalten.
 @export var meta_progression: MetaProgressionConfig
+## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).
+@export var passive_tree: PassiveTreeConfig
 
 @export_group("Balancing")
 ## Die Balancing-Leiter: Referenzfiguren für Dev-Tabelle und Tests (PRD Balancing-Leiter). Im Spiel
@@ -228,6 +230,10 @@ func validate() -> Array[String]:
 		problems.append("meta_progression fehlt.")
 	else:
 		_append_prefixed(problems, "meta_progression", meta_progression.validate())
+	if passive_tree == null:
+		problems.append("passive_tree fehlt.")
+	else:
+		_append_prefixed(problems, "passive_tree", passive_tree.validate())
 	if balancing != null:
 		_append_prefixed(problems, "balancing", balancing.validate())
 		problems.append_array(_validate_reference_characters())

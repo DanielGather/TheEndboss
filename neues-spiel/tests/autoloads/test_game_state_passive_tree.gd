@@ -1,0 +1,94 @@
+extends GameStateTestCase
+
+# Neu (Wunsch von Daniel vom 15.11.2026): Charakter-Level aus den Gesamt-Kills, Punkte je Level-up
+# und der Passivbaum im Spielzustand. Echter Inhalt: 1 EP je Kill, Level 2 ab 20 EP, Level 3 ab 50;
+# die Gruppe "glut" hat 2 Pfadknoten auf Angriffsschaden +0,1, einen großen Knoten (+1
+# Angriffsschaden) und den Schlüsselknoten "Zwillingsflamme" (ein Feuerball mehr).
+
+const PATH_0: String = "glut:path:0"
+const PATH_1: String = "glut:path:1"
+
+
+func _with_kills(kills: int, nodes: PackedStringArray = PackedStringArray()) -> SaveData:
+	return SaveData.create_new(game_content).with_meta_progression(
+		MetaProgressionState.create(kills).with_passive_nodes(nodes)
+	)
+
+
+func test_the_character_level_comes_from_the_kills() -> void:
+	start_with(_with_kills(55))
+
+	var level := game_state.get_character_level()
+
+	assert_eq(level.level, 3)
+	assert_eq(level.xp_into_level, 5)
+	assert_eq(game_state.get_available_passive_points(), 2)
+
+
+func test_without_a_game_the_character_is_level_1_without_points() -> void:
+	assert_eq(game_state.get_character_level().level, 1)
+	assert_eq(game_state.get_available_passive_points(), 0)
+	assert_eq(game_state.get_allocated_passive_nodes(), PackedStringArray())
+
+
+func test_a_free_point_allocates_a_node_next_to_the_tree_and_saves() -> void:
+	start_with(_with_kills(20))
+	watch_signals(game_state)
+
+	var outcome := game_state.allocate_passive_node(PATH_0)
+
+	assert_true(outcome.is_ok)
+	assert_eq(game_state.get_allocated_passive_nodes(), PackedStringArray([PATH_0]))
+	assert_eq(game_state.get_available_passive_points(), 0)
+	assert_signal_emitted(game_state, "meta_progression_changed")
+	assert_signal_emitted(game_state, "stats_changed")
+	assert_saved_once()
+
+
+func test_without_a_free_point_nothing_is_allocated() -> void:
+	start_with(_with_kills(0))
+
+	var outcome := game_state.allocate_passive_node(PATH_0)
+
+	assert_eq(outcome.code, ErrorCodes.PASSIVE_NO_POINTS)
+	assert_not_saved()
+
+
+func test_a_refund_gives_the_point_back() -> void:
+	start_with(_with_kills(20, PackedStringArray([PATH_0])))
+
+	var outcome := game_state.refund_passive_node(PATH_0)
+
+	assert_true(outcome.is_ok)
+	assert_eq(game_state.get_available_passive_points(), 1)
+	assert_saved_once()
+
+
+func test_the_small_nodes_raise_the_final_stats() -> void:
+	start_with(_with_kills(0))
+	var damage_before := game_state.get_final_stats().attack_damage.total
+
+	start_with(_with_kills(50, PackedStringArray([PATH_0, PATH_1])))
+
+	assert_almost_eq(game_state.get_final_stats().attack_damage.total, damage_before + 0.2, 0.0001)
+
+
+func test_unknown_or_cut_off_saved_nodes_are_ignored() -> void:
+	start_with(_with_kills(500, PackedStringArray(["gone", PATH_1, PATH_0])))
+
+	assert_eq(game_state.get_allocated_passive_nodes(), PackedStringArray([PATH_1, PATH_0]))
+	start_with(_with_kills(500, PackedStringArray([PATH_1])))
+	assert_eq(game_state.get_allocated_passive_nodes(), PackedStringArray(), "ohne path:0 lose")
+
+
+func test_a_keystone_gives_the_fireball_its_feature() -> void:
+	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
+	start_with(_with_kills(1000, nodes))
+
+	var effects := game_state.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
+
+	assert_true(
+		effects.any(
+			func(effect: AbilityUpgradeEffect) -> bool: return effect is AdditionalProjectilesEffect
+		)
+	)
