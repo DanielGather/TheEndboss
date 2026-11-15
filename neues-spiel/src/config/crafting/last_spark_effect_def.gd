@@ -3,22 +3,24 @@ extends ArtworkEffectDef
 ## Letzter Funke (PRD Schmiede-Kunstwerke 3, Runde 3; mit Daniel vom 15.11.2026): Fällt das Leben
 ## der Figur unter eine Schwelle, laufen Gegner und ihre Geschosse eine Weile langsamer (die Figur,
 ## ihre Feuerbälle und Abklingzeiten nicht), und jeder Treffer der Figur ist kritisch. Danach eine
-## Wartezeit. Platzhalter: {hp_percent}, {duration_s}, {speed_percent}, {cooldown_s}.
+## Wartezeit. Platzhalter: {hp_percent}, {duration_s}, {speed_percent}, {slow_percent},
+## {cooldown_s}.
 
 @export_group("Auslöser")
 ## Schwelle als Anteil am vollen Leben (größer als 0 und kleiner als 1). Beispiel: 0,25 = unter
 ## 25 %.
 @export var trigger_below_hp_fraction: float = 0.25
 ## Nach dem Auslösen so viele Millisekunden Wartezeit bis zum nächsten Mal (mindestens 0).
-## Beispiel: 60000.
-@export var cooldown_ms: float = 60000.0
+## Beispiel: 90000 (Daniel, 15.11.2026).
+@export var cooldown_ms: float = 90000.0
 
 @export_group("Zeitlupe")
 ## So lange in Millisekunden laufen Gegner langsamer und Treffer sind kritisch (größer als 0).
-## Beispiel: 3000.
-@export var duration_ms: float = 3000.0
-## Tempo der Gegner und ihrer Geschosse in der Zeit (größer als 0, kleiner als 1). Beispiel: 0,5.
-@export var world_time_scale: float = 0.5
+## Beispiel: 5000 (Daniel, 15.11.2026).
+@export var duration_ms: float = 5000.0
+## Tempo der Gegner und ihrer Geschosse in der Zeit (größer als 0, kleiner als 1). Beispiel: 0,25
+## = um 75 % langsamer (Daniel, 15.11.2026).
+@export var world_time_scale: float = 0.25
 
 @export_group("Optik")
 ## Farbe des Glühens um die Figur.
@@ -40,6 +42,7 @@ func get_placeholder_values() -> Dictionary[String, String]:
 		"hp_percent": UpgradeStrengthTexts.format_number(trigger_below_hp_fraction * 100.0),
 		"duration_s": UpgradeStrengthTexts.format_number(duration_ms / 1000.0),
 		"speed_percent": UpgradeStrengthTexts.format_number(world_time_scale * 100.0),
+		"slow_percent": UpgradeStrengthTexts.format_number((1.0 - world_time_scale) * 100.0),
 		"cooldown_s": UpgradeStrengthTexts.format_number(cooldown_ms / 1000.0),
 	}
 

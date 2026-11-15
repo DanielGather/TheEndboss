@@ -5,8 +5,8 @@ extends ArtworkEffectDef
 ## Kamera. Platzhalter: {kills_per_nova}, {max_radius}, {damage_percent}.
 
 @export_group("Auslöser")
-## Jeder so vielte Kill löst eine Welle aus (mindestens 1). Beispiel: 30.
-@export var kills_per_nova: int = 30
+## Jeder so vielte Kill löst eine Welle aus (mindestens 1). Beispiel: 20 (Daniel, 15.11.2026).
+@export var kills_per_nova: int = 20
 
 @export_group("Welle")
 ## Bis zu diesem Radius in Einheiten breitet sich die Welle aus (größer als 0). Beispiel: 300.

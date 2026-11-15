@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 id = "last_spark"
 display_name = "Letzter Funke"
-description = "Fällt dein Leben unter {hp_percent} %, laufen Gegner und ihre Geschosse {duration_s} s lang mit {speed_percent} % Tempo, und jeder deiner Treffer ist kritisch. Du selbst bleibst schnell. Höchstens einmal je {cooldown_s} s."
+description = "Fällt dein Leben unter {hp_percent} %, laufen Gegner und ihre Geschosse {duration_s} s lang um {slow_percent} % langsamer, und jeder deiner Treffer ist kritisch. Du selbst bleibst schnell. Höchstens einmal je {cooldown_s} s."
 icon_ref = "artwork-last-spark"

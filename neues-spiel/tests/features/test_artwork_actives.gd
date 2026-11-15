@@ -122,17 +122,17 @@ func test_ember_heart_sparks_heal_when_they_arrive() -> void:
 	assert_eq(actives.consume_heal_fraction(), 0.0, "abgeholt")
 
 
-func test_the_thirtieth_kill_starts_a_fire_nova_that_shakes_the_camera() -> void:
+func test_the_twentieth_kill_starts_a_fire_nova_that_shakes_the_camera() -> void:
 	var actives := _actives(["fire_nova"] as Array[String])
 	var targets := _enemy_at(Vector2(200.0, 0.0))
 	actives.advance(0.0, Vector2.ZERO, targets, 10.0)
 	watch_signals(actives)
 	var deaths: Array[EnemyDeath] = []
-	for _kill in 29:
+	for _kill in 19:
 		deaths.append(EnemyDeath.create(Vector2(100.0, 0.0), null))
 
 	actives.on_deaths(deaths)
-	assert_eq(actives.advance(500.0, Vector2.ZERO, targets, 10.0).size(), 0, "29 Kills")
+	assert_eq(actives.advance(500.0, Vector2.ZERO, targets, 10.0).size(), 0, "19 Kills")
 	actives.on_deaths([EnemyDeath.create(Vector2(100.0, 0.0), null)] as Array[EnemyDeath])
 	var hits := actives.advance(500.0, Vector2.ZERO, targets, 10.0)
 
