@@ -1,7 +1,8 @@
 extends GutTest
 
 # Neu (PRD Schmiede-Kunstwerke 3, Runde 3, 15.11.2026): die Effekte am Blink (bisher nur im
-# Boss-Kampf). Echte Werte: Phasenglut Spur 2 s, alle 0,5 s 40 %, Explosion am Ziel 120 %;
+# Boss-Kampf; Phasenglut geändert mit Daniel am selben Tag). Echte Werte: Phasenglut Spur und
+# brennender Boden (Radius 180) 3 s, alle 0,5 s 40 %, Explosion am Ziel 120 % (Radius 180);
 # Spiegelbild Abbild am Start des Blinks 3 s, schießt mit 50 % Schaden mit.
 
 const POOL_PATH: String = "res://src/config/crafting/forge_artwork_effect_pool.tres"
@@ -26,10 +27,12 @@ func _target(target_id: String, position: Vector2, radius: float = 10.0) -> Targ
 func test_the_real_phase_ember_config_is_valid() -> void:
 	assert_not_null(_phase_def)
 	assert_eq(_phase_def.validate(), [] as Array[String])
-	assert_eq(_phase_def.trail_duration_ms, 2000.0)
+	assert_eq(_phase_def.trail_duration_ms, 3000.0)
 	assert_eq(_phase_def.trail_tick_ms, 500.0)
 	assert_eq(_phase_def.trail_damage_percent, 40.0)
 	assert_eq(_phase_def.explosion_damage_percent, 120.0)
+	assert_eq(_phase_def.explosion_radius, 180.0)
+	assert_eq(_phase_def.ground_radius, 180.0)
 
 
 func test_a_blink_explodes_once_at_its_target() -> void:
@@ -46,7 +49,7 @@ func test_a_blink_explodes_once_at_its_target() -> void:
 	assert_eq(phase.take_explosion_hits(targets), [] as Array[String], "nur einmal")
 
 
-func test_the_trail_burns_every_half_second_for_two_seconds() -> void:
+func test_the_trail_burns_every_half_second_for_three_seconds() -> void:
 	var phase := PhaseEmber.create(_phase_def)
 	var targets: Array[TargetCandidate] = [
 		_target("on", Vector2(250.0, 0.0)),
@@ -57,9 +60,26 @@ func test_the_trail_burns_every_half_second_for_two_seconds() -> void:
 
 	assert_eq(phase.advance(499.0, targets), [] as Array[String], "noch kein Takt")
 	assert_eq(phase.advance(1.0, targets), ["on", "beside"] as Array[String], "der erste Takt")
-	assert_eq(phase.advance(1500.0, targets).size(), 6, "drei weitere Takte")
-	assert_eq(phase.get_trails().size(), 0, "nach 2 s erloschen")
+	assert_eq(phase.advance(2500.0, targets).size(), 10, "fünf weitere Takte")
+	assert_eq(phase.get_trails().size(), 0, "nach 3 s erloschen")
 	assert_eq(phase.advance(500.0, targets), [] as Array[String])
+
+
+func test_the_ground_around_the_target_burns_too_but_hits_once_per_tick() -> void:
+	var phase := PhaseEmber.create(_phase_def)
+	var radius := _phase_def.ground_radius
+	var targets: Array[TargetCandidate] = [
+		_target("behind", Vector2(500.0 + radius + 5.0, 0.0)),
+		_target("aside", Vector2(500.0, radius + 15.0)),
+		_target("on_both", Vector2(480.0, 0.0)),
+	]
+	phase.on_blink(Vector2.ZERO, Vector2(500.0, 0.0))
+
+	assert_eq(
+		phase.advance(500.0, targets),
+		["behind", "on_both"] as Array[String],
+		"hinter dem Ziel nur im Boden, auf Linie und Boden einmal"
+	)
 
 
 func test_two_blinks_leave_two_trails() -> void:
@@ -77,9 +97,10 @@ func test_two_blinks_leave_two_trails() -> void:
 func test_the_phase_ember_description_names_its_numbers() -> void:
 	var text := _phase_def.describe()
 
-	assert_string_contains(text, "2 s")
+	assert_string_contains(text, "3 s")
 	assert_string_contains(text, "40 %")
 	assert_string_contains(text, "120 %")
+	assert_string_contains(text, "Umkreis von 180")
 
 
 # Spiegelbild

@@ -1,13 +1,14 @@
 class_name PhaseEmber
 extends RefCounted
-## Phasenglut im Kampf (PRD Schmiede-Kunstwerke 3, Runde 3): Jeder Blink legt eine Spur von Start
-## bis Ziel. Sie brennt `trail_duration_ms` lang und trifft alle `trail_tick_ms` jeden Gegner,
-## dessen Kreis `trail_radius` an die Linie heranreicht. Am Ziel explodiert der Blink einmal (Radius
-## `explosion_radius`). Mehrere Spuren brennen nebeneinander. Reine Entscheidung (Regel 5), Zustand
-## eines Kampfs.
+## Phasenglut im Kampf (PRD Schmiede-Kunstwerke 3, Runde 3; brennender Boden mit Daniel vom
+## 15.11.2026): Jeder Blink legt eine Spur von Start bis Ziel, und um das Ziel brennt der Boden
+## (`ground_radius`). Beide brennen `trail_duration_ms` lang und treffen alle `trail_tick_ms` jeden
+## Gegner, dessen Kreis an die Linie (`trail_radius`) oder in den Boden reicht, je Takt einmal. Am
+## Ziel explodiert der Blink einmal (Radius `explosion_radius`). Mehrere Spuren brennen
+## nebeneinander. Reine Entscheidung (Regel 5), Zustand eines Kampfs.
 
 
-## Eine brennende Spur.
+## Eine brennende Spur mit dem brennenden Boden um ihr Ende.
 class Trail:
 	extends RefCounted
 	var start: Vector2
@@ -48,8 +49,8 @@ func take_explosion_hits(targets: Array[TargetCandidate]) -> Array[String]:
 	return hit_ids
 
 
-## Die Spuren altern; je fälligem Takt die IDs der Gegner darauf (ein Gegner auf zwei Spuren
-## zweimal). Ausgebrannte Spuren verschwinden.
+## Die Spuren altern; je fälligem Takt die IDs der Gegner auf Spur oder Boden (ein Gegner auf zwei
+## Spuren zweimal). Ausgebrannte Spuren verschwinden.
 func advance(delta_ms: float, targets: Array[TargetCandidate]) -> Array[String]:
 	var hit_ids: Array[String] = []
 	var tick_count := floori(_def.trail_duration_ms / _def.trail_tick_ms)
@@ -82,7 +83,11 @@ func _find_on_trail(trail: Trail, targets: Array[TargetCandidate]) -> Array[Stri
 	var hit_ids: Array[String] = []
 	for target in targets:
 		var closest := _closest_point_on_segment(target.position, trail.start, trail.end)
-		if closest.distance_to(target.position) - target.radius <= _def.trail_radius:
+		var is_on_line := closest.distance_to(target.position) - target.radius <= _def.trail_radius
+		var is_on_ground := (
+			trail.end.distance_to(target.position) - target.radius <= _def.ground_radius
+		)
+		if is_on_line or is_on_ground:
 			hit_ids.append(target.id)
 	return hit_ids
 
