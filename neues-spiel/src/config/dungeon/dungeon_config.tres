@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://b76hn65rww2qd" path="res://src/config/dungeon/item_drop_loot_config.gd" id="4_avi2l"]
 [ext_resource type="Script" uid="uid://cxj42jg3f8m2v" path="res://src/config/dungeon/dungeon_config.gd" id="5_s6lt6"]
 [ext_resource type="Script" uid="uid://d3tmdnvjufqkt" path="res://src/config/dungeon/upgrade_limits.gd" id="9_limits"]
+[ext_resource type="Resource" uid="uid://bskynlaw36s8p" path="res://src/config/blink_config.tres" id="10_blink"]
 
 [sub_resource type="Resource" id="Resource_avi2l"]
 script = ExtResource("2_witxk")
@@ -29,6 +30,7 @@ script = ExtResource("9_limits")
 script = ExtResource("5_s6lt6")
 max_total_alive_enemies = 5000
 upgrade_limits = SubResource("Resource_limits")
+blink = ExtResource("10_blink")
 xp_per_level = Array[int]([10, 15, 22, 32, 45, 60, 80, 105, 135, 165, 200, 240, 285, 335, 390, 450, 520, 600, 690, 790])
 exp_orb = SubResource("Resource_oddne")
 item_drop = SubResource("Resource_e36te")
