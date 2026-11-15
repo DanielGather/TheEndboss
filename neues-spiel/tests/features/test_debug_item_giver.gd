@@ -77,6 +77,7 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Kunstwerk] Kupferhandschuhe: Glutherz ins Lager",
 				"[Kunstwerk] Kupferhandschuhe: Feuernova ins Lager",
 				"[Kunstwerk] Kupferhandschuhe: Letzter Funke ins Lager",
+				"[Kunstwerk] Kupferhandschuhe: Phasenglut ins Lager",
 			]
 			as Array[String]
 		)

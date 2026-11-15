@@ -102,6 +102,21 @@ func test_the_last_spark_turns_every_hit_into_a_crit() -> void:
 	)
 
 
+func test_a_blink_with_phase_ember_leaves_a_trail_from_start_to_target() -> void:
+	_start_with_effects(["phase_ember"] as Array[String])
+	var arena := build_arena_with_boss()
+	var start := player_of(arena).position
+	Input.action_press(&"move_right")
+
+	arena.try_blink()
+	Input.action_release(&"move_right")
+
+	var trails := arena._actives._phase.get_trails()
+	assert_eq(trails.size(), 1)
+	assert_eq(trails[0].start, start)
+	assert_eq(trails[0].end, player_of(arena).position)
+
+
 func test_a_normal_hit_does_not_shorten_the_cooldowns() -> void:
 	_start_with_effects(["crit_ember"] as Array[String])
 	var arena := build_arena_with_boss()

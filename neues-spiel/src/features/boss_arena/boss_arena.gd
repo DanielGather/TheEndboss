@@ -348,6 +348,7 @@ func try_blink() -> void:
 	if jump == null:
 		return
 	AudioService.play(SoundEvent.Id.BLINK)
+	_actives.on_blink(_player.position, jump.target_position)
 	_player.position = jump.target_position
 	# Ein Blink während der Kontakt-Unverwundbarkeit verkürzt sie nicht (`grant_invulnerability`
 	# nimmt das Längere).

@@ -153,6 +153,20 @@ func test_the_last_spark_starts_below_a_quarter_and_shakes_the_camera() -> void:
 	assert_true(actives.has_any())
 
 
+func test_a_blink_with_phase_ember_explodes_and_leaves_a_burning_trail() -> void:
+	var actives := _actives(["phase_ember"] as Array[String])
+	var targets := _enemy_at(Vector2(300.0, 0.0))
+
+	actives.on_blink(Vector2.ZERO, Vector2(300.0, 0.0))
+	var explosion := actives.advance(0.0, Vector2(300.0, 0.0), targets, 10.0)
+	var trail := actives.advance(500.0, Vector2(300.0, 0.0), targets, 10.0)
+
+	assert_eq(explosion.size(), 1)
+	assert_almost_eq(explosion[0].amount, 12.0, 0.0001, "120 % von 10")
+	assert_eq(trail.size(), 1)
+	assert_almost_eq(trail[0].amount, 4.0, 0.0001, "40 % von 10")
+
+
 func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	var targets: Array[CombatTarget] = [
 		CombatTarget.create(7, CircleHitbox.create(Vector2(5.0, 6.0), 30.0), CombatTarget.Kind.ADD)

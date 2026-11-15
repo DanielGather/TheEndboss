@@ -148,13 +148,14 @@ func test_the_ring_description_names_the_thresholds() -> void:
 	assert_string_contains(_ring_def.describe(), "500 %")
 
 
-func test_the_real_forge_pool_has_the_eight_effects_with_their_weights() -> void:
+func test_the_real_forge_pool_has_the_nine_effects_with_their_weights() -> void:
 	assert_eq(_pool.validate(), [] as Array[String])
-	assert_almost_eq(_pool.get_chance("heat_build_up"), 10.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("ember_orbit"), 8.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("retaliation_ring"), 8.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("ember_leap"), 8.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("ash_vortex"), 6.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("ember_heart"), 8.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("fire_nova"), 6.0 / 56.0, 0.0001)
-	assert_almost_eq(_pool.get_chance("last_spark"), 2.0 / 56.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("heat_build_up"), 10.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_orbit"), 8.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("retaliation_ring"), 8.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_leap"), 8.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ash_vortex"), 6.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("ember_heart"), 8.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("fire_nova"), 6.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("last_spark"), 2.0 / 62.0, 0.0001)
+	assert_almost_eq(_pool.get_chance("phase_ember"), 6.0 / 62.0, 0.0001)
