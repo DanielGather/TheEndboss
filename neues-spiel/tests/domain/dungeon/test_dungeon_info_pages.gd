@@ -67,9 +67,10 @@ func test_every_ability_has_its_own_section_with_description_and_what_improves_i
 	var sections := data.get_sections(pages)
 	var texts := _texts_in(data, InfoSection.Category.ABILITIES)
 
-	assert_eq(sections.size(), 5)
+	assert_eq(sections.size(), 6, "fünf Fähigkeiten und Blink")
 	assert_eq(sections[0].heading, "Feuerball")
 	assert_eq(sections[4].heading, "Feuersturm")
+	assert_eq(sections[5].heading, "Blink (Leertaste)")
 	assert_true(texts.has("Verbessern mit:"), str(texts))
 	assert_true(_any_contains(texts, "• Schaden: Glühende Macht"), str(texts))
 	assert_true(_any_contains(texts, "• AOE-Radius: Weite Flammen"), str(texts))

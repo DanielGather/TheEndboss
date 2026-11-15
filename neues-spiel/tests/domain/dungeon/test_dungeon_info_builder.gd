@@ -155,3 +155,18 @@ func test_the_firestorm_card_names_its_vulnerability_from_the_config() -> void:
 	assert_true(
 		firestorm_texts.has("Gegner im Wirbel: +%s %% Schaden" % int(percent)), str(firestorm_texts)
 	)
+
+
+# Neu (Blink im Dungeon, 15.11.2026, Regel 12): eine Karte auf der Seite der Fähigkeiten mit den
+# Zahlen der echten BlinkConfig (250 weit, 5 s Abklingzeit, 0,2 s unverwundbar).
+
+
+func test_blink_has_a_card_on_the_abilities_page_with_the_numbers_of_its_config() -> void:
+	var section := _build().find_section("Blink (Leertaste)")
+
+	assert_not_null(section)
+	assert_eq(section.category, InfoSection.Category.ABILITIES)
+	var text := " ".join(_texts_of(_build(), "Blink (Leertaste)"))
+	assert_string_contains(text, "250 weit")
+	assert_string_contains(text, "0,2 s unverwundbar")
+	assert_string_contains(text, "Abklingzeit 5 s")

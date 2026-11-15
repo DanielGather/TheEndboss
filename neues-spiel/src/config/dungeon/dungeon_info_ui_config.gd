@@ -55,6 +55,15 @@ extends Resource
 @export var ability_hint_heading: String = "Verbessern mit:"
 ## Eine Verbesserung einer Fähigkeit; Platzhalter `{item}`.
 @export var ability_hint_item_format: String = "• {item}"
+## Überschrift der Karte zu Blink (Wunsch von Daniel vom 15.11.2026: Blink auch im Dungeon).
+@export var blink_heading: String = "Blink (Leertaste)"
+## Erklärung von Blink mit den Zahlen der `BlinkConfig`; Platzhalter `{distance}`, `{cooldown_s}`,
+## `{invulnerable_s}`.
+@export_multiline var blink_description_format: String = (
+	"Springt sofort {distance} weit in die Richtung, in die du gerade läufst, auch über Gegner"
+	+ " hinweg. Danach bist du {invulnerable_s} s unverwundbar. Abklingzeit {cooldown_s} s, kürzer"
+	+ " durch Abklingzeit-Verringerung. Ohne gedrückte Richtung geschieht nichts."
+)
 ## Ein Begriff in der Liste; Platzhalter `{term}` und `{explanation}`.
 @export var term_line_format: String = "{term}: {explanation}"
 ## Tooltip am "i" eines Begriffs; Platzhalter `{explanation}`, `{affected}`, `{boosted_by}`.
@@ -369,6 +378,7 @@ func validate() -> Array[String]:
 		"quantity_range_format": PackedStringArray(["min", "max"]),
 		"source_some_format": PackedStringArray(["enemies"]),
 		"ability_hint_item_format": PackedStringArray(["item"]),
+		"blink_description_format": PackedStringArray(["distance", "cooldown_s", "invulnerable_s"]),
 		"term_line_format": PackedStringArray(["term", "explanation"]),
 		"elite_strength_format": PackedStringArray(["hp", "damage", "xp"]),
 		"term_tooltip_format": PackedStringArray(["explanation", "affected", "boosted_by"]),
@@ -419,6 +429,7 @@ func validate() -> Array[String]:
 		"stats_heading",
 		"healing_heading",
 		"ability_hint_heading",
+		"blink_heading",
 		"terms_heading",
 		"term_marker_text",
 		"enemies_heading",

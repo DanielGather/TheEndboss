@@ -30,6 +30,7 @@ static func build(
 		ability_list_ui, texts, game_content.dungeon.abilities.firestorm.vulnerability_percent
 	):
 		data.add_section(ability_section)
+	data.add_section(_build_blink(content.dungeon_config.blink, texts))
 	for upgrade_section in _build_upgrades(content, game_content.mastery, texts):
 		data.add_section(upgrade_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
@@ -631,6 +632,25 @@ static func _build_abilities(
 			section.add(InfoLine.create(texts.ability_hint_item_format.format({"item": hint_item})))
 		sections.append(section)
 	return sections
+
+
+## Blink (Leertaste): was er tut, mit den Zahlen der `BlinkConfig` (Regel 12).
+static func _build_blink(blink: BlinkConfig, texts: DungeonInfoUiConfig) -> InfoSection:
+	var section := InfoSection.create(texts.blink_heading, InfoSection.Category.ABILITIES)
+	var description := (
+		texts
+		. blink_description_format
+		. format(
+			{
+				"distance": UpgradeStrengthTexts.format_number(blink.distance),
+				"cooldown_s": UpgradeStrengthTexts.format_number(blink.base_cooldown_s),
+				"invulnerable_s":
+				UpgradeStrengthTexts.format_number(blink.invulnerability_duration_s),
+			}
+		)
+	)
+	section.add(InfoLine.create(description))
+	return section
 
 
 ## Die Begriffe der Werte; ein "i" hinter jedem erklärt, was er bedeutet und was ihn erhöht.
