@@ -92,6 +92,24 @@ func on_deaths(deaths: Array[EnemyDeath]) -> void:
 		actives.on_deaths(deaths)
 
 
+## Spiegelbild: Steht das Abbild, schießt es die Salve des Feuerballs (`stats`) mit seinem Anteil am
+## Schaden von seiner Stabspitze auf denselben Zielpunkt mit. Seine Feuerbälle zählen nicht als
+## eigener Schuss (kein Zwillingsfeuer, kein Glutkern, kein Ton).
+func fire_mirror(
+	fireball: DungeonFireball,
+	stats: EffectiveAbilityStats,
+	aim_point: Vector2,
+	rng: RandomNumberGenerator
+) -> void:
+	if actives == null or not actives.is_mirror_standing():
+		return
+	var muzzle := actives.cast_mirror_toward(aim_point)
+	var mirror_stats := stats.with_damage_factor(actives.get_mirror_damage_factor())
+	fireball.launch_volley(
+		FireballVolley.launch(mirror_stats, (aim_point - muzzle).angle(), muzzle, rng)
+	)
+
+
 ## Glutherz: Angekommene Funken heilen die Figur um ihren Anteil am vollen Leben, mit Heilzahl bei
 ## `number_position`. Gibt zurück, ob sich das Leben geändert hat.
 func heal_by_ember_heart(

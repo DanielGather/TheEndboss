@@ -224,12 +224,28 @@ func on_blink(start: Vector2, end: Vector2) -> void:
 ## Die Figur hat einen Feuerball auf `aim_point` geschossen (mit `stats`): Steht das Spiegelbild,
 ## schießt es auf denselben Punkt mit (`mirror_shot_requested`).
 func on_fireball_launched(aim_point: Vector2, stats: FireballCombatStats) -> void:
-	if _mirror == null or not _mirror.is_active():
+	if not is_mirror_standing():
 		return
-	var origin := _mirror_figure.cast_toward(aim_point)
+	var origin := cast_mirror_toward(aim_point)
 	mirror_shot_requested.emit(
 		origin, (aim_point - origin).angle(), _mirror.build_shot_stats(stats)
 	)
+
+
+## Steht gerade ein Spiegelbild?
+func is_mirror_standing() -> bool:
+	return _mirror != null and _mirror.is_active()
+
+
+## Das Spiegelbild zaubert zum Zielpunkt; gibt seine Stabspitze zurück (dort startet sein
+## Feuerball). Nur rufen, wenn `is_mirror_standing`.
+func cast_mirror_toward(aim_point: Vector2) -> Vector2:
+	return _mirror_figure.cast_toward(aim_point)
+
+
+## Mit welchem Anteil am Schaden der Figur das Spiegelbild schießt (0 ohne Spiegelbild).
+func get_mirror_damage_factor() -> float:
+	return _mirror.get_damage_factor() if _mirror != null else 0.0
 
 
 ## Wie viel des vollen Lebens die angekommenen Funken heilen (setzt zurück).

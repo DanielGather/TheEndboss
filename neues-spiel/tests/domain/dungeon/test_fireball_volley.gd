@@ -78,3 +78,22 @@ func test_piercing_and_explosion_come_with_every_flight() -> void:
 		assert_eq(flight.pierce_hits_remaining, 2)
 		assert_eq(flight.explosion_radius, 80.0)
 		assert_eq(flight.explosion_damage_multiplier, 0.6)
+
+
+# Neu (Spiegelbild im Dungeon, 15.11.2026): dieselben Werte mit einem Anteil am Schaden.
+
+
+func test_with_damage_factor_scales_only_the_damage() -> void:
+	var stats := _stats(_plans([0.0, 30.0], [1.0, 1.0]), 0.25, 2, 40.0)
+
+	var half := stats.with_damage_factor(0.5)
+
+	assert_eq(half.damage_per_hit, 5.0)
+	assert_eq(stats.damage_per_hit, 10.0, "das Original bleibt")
+	assert_eq(half.crit_chance, 0.25)
+	assert_eq(half.crit_damage, 2.0)
+	assert_eq(half.projectiles.size(), 2)
+	assert_eq(half.pierce_hit_limit, 2)
+	assert_eq(half.explosion_radius_px, 40.0)
+	assert_eq(half.projectile_speed_px, 350.0)
+	assert_eq(half.talents, stats.talents)

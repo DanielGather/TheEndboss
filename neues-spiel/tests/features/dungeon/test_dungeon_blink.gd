@@ -103,3 +103,26 @@ func test_a_blink_with_phase_ember_leaves_a_burning_trail_in_the_dungeon() -> vo
 	assert_eq(trails.size(), 1)
 	assert_eq(trails[0].start, start)
 	assert_eq(trails[0].end, world.get_player().position)
+
+
+func test_after_a_blink_the_mirror_image_fires_the_volley_again_in_the_dungeon() -> void:
+	_start_with_forge_effect("mirror_image")
+	var world := build_world()
+	var fireball := world.get_fireball()
+	Input.action_press(&"move_right")
+	world._try_blink()
+	var stats := world._compute_fireball_stats()
+
+	world._launch_volley(stats, world.get_player().position, Vector2(2500.0, 300.0))
+
+	assert_eq(fireball.get_projectiles().size(), stats.projectiles.size() * 2, "Figur und Abbild")
+
+
+func test_without_a_blink_the_mirror_image_does_not_fire() -> void:
+	_start_with_forge_effect("mirror_image")
+	var world := build_world()
+	var stats := world._compute_fireball_stats()
+
+	world._launch_volley(stats, world.get_player().position, Vector2(2500.0, 300.0))
+
+	assert_eq(world.get_fireball().get_projectiles().size(), stats.projectiles.size())

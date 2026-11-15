@@ -39,11 +39,16 @@ func get_remaining_fraction() -> float:
 	return _remaining_ms / _def.duration_ms
 
 
+## Der Anteil am Schaden der Figur, mit dem das Abbild schießt (0,5 = die Hälfte).
+func get_damage_factor() -> float:
+	return _def.damage_percent / 100.0
+
+
 ## Die Werte eines Feuerballs des Abbilds: der Anteil am Schaden der Figur, Krit-Chance,
 ## Krit-Schaden und Abklingzeit-Verringerung wie beim Original.
 func build_shot_stats(stats: FireballCombatStats) -> FireballCombatStats:
 	return FireballCombatStats.create(
-		stats.damage * _def.damage_percent / 100.0,
+		stats.damage * get_damage_factor(),
 		stats.crit_chance,
 		stats.crit_damage,
 		stats.cooldown_reduction

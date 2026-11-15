@@ -62,3 +62,22 @@ static func create(
 	stats.explosion_damage_multiplier = explosion_multiplier
 	stats.talents = fireball_talents if fireball_talents != null else FireballTalents.new()
 	return stats
+
+
+## Dieselben Werte mit `factor` mal dem Schaden (Spiegelbild im Dungeon); alles andere bleibt. Das
+## Original bleibt unverändert.
+func with_damage_factor(factor: float) -> EffectiveAbilityStats:
+	return create(
+		damage_per_hit * factor,
+		cooldown_ms,
+		range_px,
+		projectile_speed_px,
+		crit_chance,
+		crit_damage,
+		lifesteal,
+		projectiles,
+		pierce_hit_limit,
+		explosion_radius_px,
+		explosion_damage_multiplier,
+		talents
+	)
