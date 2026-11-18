@@ -732,6 +732,7 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 - [x] **Etappe 9: Dev-Tabelle „Balancing-Leiter“** — *neu*
 - [x] **Etappe 10: Einstellen** — Meilenstein-Werte, Zielstärken, Affix-Werte, Seelenhirte-Anteil 0 — *neu*
 - [x] **Etappe 11: Abschluss** — Regeln-Seite, Leitfaden, CHANGELOG, NOTES — *neu*
+- [x] **Härtung (PRD_Balancing_Leiter_Haertung, 18.11.2026)** — Grundwerte als eigener Anteil, Schlüsselknoten in der Stärke, Passivbaum auf 1/6 mit Schlüsselknoten als Tausch, Kurve bis Level 51, Endgame mit 50 Punkten, Figur „Viel gegrindet“, Grenzen 60/20/15 eingefroren (Meta-Test, CLAUDE.md Punkt 13). Offen: Daniels Probelauf von 10–15 Minuten — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 

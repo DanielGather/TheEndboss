@@ -85,6 +85,9 @@
 - Behoben: Im Boss-Kampf zeigte die Schadenszahl den Treffer vor dem Faktor des Bosses. Gegen den erschöpften Seelenhirten (+50 % Schaden) und den Warlock im Strahlenkreuz der Wut (weniger Schaden) steht jetzt der Schaden da, der wirklich ankommt; so zählen auch die Schadens-Statistik und der Lebensraub
 - Neu: Das Regeln-Fenster hat die Seite „Stärke und Stufen“: was deine Stärke bedeutet, die Stufen jedes Dungeons mit ihrem Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und Zielstärke und alle Boss-Affixe
 - Behoben: Im Dungeon wirkte der eigene Lebensraub-Anteil des zweiten Feuerballs des Zwillingsfeuers nicht (der Treffer heilte wie ein normaler Feuerball)
+- Geändert: Der Passivbaum ist deutlich schwächer. Seine Knoten geben viel weniger als bisher, damit er Ausrüstung und Talente nicht mehr überholt und nicht schon nach einem Lauf jeden Boss leicht macht. Die Schlüsselknoten mit Feuerball-Wirkung sind jetzt ein Tausch wie die Glaskanone: Blinkfeuer, Schnellzauber und Seelenfeuer kosten Leben, Glutbersten und Durchbohrende Glut Angriffsschaden. Die Glaskanone hat wieder ihre vollen Werte. Deine vergebenen Knoten bleiben
+- Geändert: Ab Level 29 braucht jedes Level mehr EP als bisher, das höchste Level ist 51 (50 Punkte für den Passivbaum)
+- Geändert: Deine Stärke in der Dungeon- und Boss-Auswahl zählt jetzt auch die Schlüsselknoten des Passivbaums mit
 
 ## 0.1.6 – 08.11.2026
 - Neu: Im Juwelier-Fenster steht unter dem Herstellen-Knopf eines Schmuckstücks eine Kurzzeile mit deinen aktuellen Chancen, zum Beispiel „Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12“
