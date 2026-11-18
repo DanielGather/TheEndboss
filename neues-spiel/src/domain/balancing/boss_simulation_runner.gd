@@ -21,6 +21,25 @@ static func run_boss(
 	return BossFightSimulation.create(boss, fighter, modifiers, content.simulation, run_seed).run()
 
 
+## `runs` Kämpfe mit den Seeds `first_seed` bis `first_seed + runs - 1` und ihre Auswertung (PRD
+## 2.3, Schritt 2 bis 4). Ohne simulierbaren Boss eine leere Auswertung.
+static func run_many(
+	boss_id: String,
+	tier: int,
+	fighter: SimulatedFighter,
+	content: GameContent,
+	runs: int,
+	first_seed: int = 0
+) -> BossSimulationSummary:
+	var results: Array[BossRunResult] = []
+	for run_index in runs:
+		var result := run_boss(boss_id, tier, fighter, content, first_seed + run_index)
+		if result == null:
+			break
+		results.append(result)
+	return BossSimulationSummary.from_results(results)
+
+
 ## Der Boss der Simulation mit den Configs seiner Szene; `null` für einen unbekannten Boss. Der
 ## Seelenhirte bekommt wie in der Arena das Profil der Figur beim Kampfstart.
 static func create_boss(
