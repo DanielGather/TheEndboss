@@ -112,6 +112,7 @@
 [ext_resource type="Resource" path="res://src/config/meta/passive_tree.tres" id="835_passive_tree"]
 [ext_resource type="Resource" path="res://src/config/balancing/balancing_ladder.tres" id="832_balancing"]
 [ext_resource type="Resource" path="res://src/config/boss_tiers/boss_affixes.tres" id="833_affixes"]
+[ext_resource type="Resource" path="res://src/config/balancing/simulation_assumptions.tres" id="836_simulation"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -137,6 +138,7 @@ mastery = ExtResource("830_mastery")
 meta_progression = ExtResource("831_meta")
 passive_tree = ExtResource("835_passive_tree")
 balancing = ExtResource("832_balancing")
+simulation = ExtResource("836_simulation")
 boss_affixes = ExtResource("833_affixes")
 feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")

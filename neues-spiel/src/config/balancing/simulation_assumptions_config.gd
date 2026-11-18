@@ -1,0 +1,84 @@
+class_name SimulationAssumptionsConfig
+extends Resource
+## Die Annahmen der Balancing-Simulation (PRD Balancing-Simulation 2.2 und 3): wie viele Kämpfe je
+## Zelle, in welchem Zeitschritt, wie lange höchstens, und wie oft ein durchschnittlicher Spieler
+## jeder Mechanik ausweicht. Nur für das Dev-Werkzeug, im Spiel wirkt nichts davon. Eine Instanz in
+## `GameContent.simulation`.
+##
+## Startwerte der Ausweich-Chancen (Daniel, 18.11.2026): „Ausweichen kann man immer alles, aber
+## wahrscheinlich sind so ca. 65–75 %.“ Jede Mechanik startet deshalb mit 70 % (Mitte) und wird
+## später einzeln gegen das echte Spielgefühl kalibriert (PRD Etappe 8).
+
+## Das Feld der Ausweich-Chance je Mechanik. Eine neue Mechanik braucht hier einen Eintrag (der
+## Test der echten Annahmen prüft jede).
+const _DODGE_PROPERTIES: Dictionary[BossMechanic.Kind, String] = {
+	BossMechanic.Kind.CONTACT: "contact_dodge_chance",
+	BossMechanic.Kind.ARCANE_ORB: "arcane_orb_dodge_chance",
+	BossMechanic.Kind.FIRE_WALL: "fire_wall_dodge_chance",
+	BossMechanic.Kind.ROTATING_BEAMS: "rotating_beams_dodge_chance",
+	BossMechanic.Kind.BONE_SPEAR: "bone_spear_dodge_chance",
+	BossMechanic.Kind.GRAVE_FIELD: "grave_field_dodge_chance",
+	BossMechanic.Kind.BONE_CAGE: "bone_cage_dodge_chance",
+	BossMechanic.Kind.SOUL_FLOOD: "soul_flood_dodge_chance",
+	BossMechanic.Kind.ANCHOR_BOLT: "anchor_bolt_dodge_chance",
+}
+
+@export_group("Durchläufe")
+## Simulierte Kämpfe je Zelle der Tabelle (mindestens 1). Startwert 500 (Daniel, 18.11.2026):
+## Kompromiss aus Genauigkeit und Rechenzeit.
+@export var runs_per_cell: int = 500
+## Fester Zeitschritt eines simulierten Kampfs in ms (größer als 0). Beispiel: 50.
+@export var time_step_ms: float = 50.0
+## Kampfzeit in Sekunden, nach der ein Durchlauf als Niederlage zählt (größer als 0), damit nie ein
+## Kampf endlos läuft. Beispiel: 600 = 10 Minuten.
+@export var time_limit_s: float = 600.0
+
+@export_group("Ausweichen: alle Bosse")
+## Chance, einer Berührung des Bosses oder eines Schildträgers auszuweichen (0 bis 1). Startwert
+## 0,7.
+@export var contact_dodge_chance: float = 0.7
+
+@export_group("Ausweichen: Warlock")
+## Chance, einer Arkankugel auszuweichen (0 bis 1). Startwert 0,7.
+@export var arcane_orb_dodge_chance: float = 0.7
+## Chance, die Feuerwand zu überstehen (0 bis 1); gelingt nur, wenn Blink bereit ist. Startwert 0,7.
+@export var fire_wall_dodge_chance: float = 0.7
+## Chance, einem Strahl des Strahlenkreuzes auszuweichen (0 bis 1). Startwert 0,7.
+@export var rotating_beams_dodge_chance: float = 0.7
+
+@export_group("Ausweichen: Seelenhirte")
+## Chance, einem Knochenspeer auszuweichen (0 bis 1). Startwert 0,7.
+@export var bone_spear_dodge_chance: float = 0.7
+## Chance, ein Grabfeld rechtzeitig zu verlassen (0 bis 1). Startwert 0,7.
+@export var grave_field_dodge_chance: float = 0.7
+## Chance, dem Einschlag des Knochengefängnisses zu entkommen (0 bis 1). Startwert 0,7.
+@export var bone_cage_dodge_chance: float = 0.7
+## Chance, der Seelenflut auszuweichen (0 bis 1). Startwert 0,7.
+@export var soul_flood_dodge_chance: float = 0.7
+## Chance, einem Seelenblitz eines Ankers auszuweichen (0 bis 1). Startwert 0,7.
+@export var anchor_bolt_dodge_chance: float = 0.7
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if runs_per_cell < 1:
+		problems.append("runs_per_cell muss mindestens 1 sein (ist %d)." % runs_per_cell)
+	problems.append_array(ConfigChecks.find_positive_problems("time_step_ms", time_step_ms))
+	problems.append_array(ConfigChecks.find_positive_problems("time_limit_s", time_limit_s))
+	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+		var property_name := _get_dodge_property(kind)
+		problems.append_array(
+			ConfigChecks.find_range_problems(property_name, get(property_name), 0.0, 1.0)
+		)
+	return problems
+
+
+## Die Chance, dieser Mechanik auszuweichen (0 bis 1).
+func get_dodge_chance(kind: BossMechanic.Kind) -> float:
+	return get(_get_dodge_property(kind))
+
+
+func _get_dodge_property(kind: BossMechanic.Kind) -> String:
+	assert(_DODGE_PROPERTIES.has(kind), "Mechanik ohne Ausweich-Chance: %d" % kind)
+	return _DODGE_PROPERTIES[kind]

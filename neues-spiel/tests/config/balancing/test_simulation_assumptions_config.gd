@@ -1,0 +1,57 @@
+extends GutTest
+
+# Neu (PRD Balancing-Simulation, Etappe 1): Die Annahmen der Simulation prüfen sich selbst
+# (Durchläufe, Zeitschritt, Zeitlimit, eine Ausweich-Chance von 0 bis 1 je Mechanik). Startwerte von
+# Daniel (18.11.2026): 500 Durchläufe, jede Mechanik 70 %.
+
+
+func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
+	var configs := ResourceScan.load_all_of_class(
+		"res://src/config/balancing", SimulationAssumptionsConfig
+	)
+
+	assert_eq(configs.size(), 1)
+	var assumptions := configs[0] as SimulationAssumptionsConfig
+	assert_eq(assumptions.validate(), [] as Array[String])
+	assert_eq(assumptions.runs_per_cell, 500)
+	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+		assert_eq(assumptions.get_dodge_chance(kind), 0.7, BossMechanic.Kind.keys()[kind])
+
+
+func test_the_real_game_content_knows_the_assumptions() -> void:
+	var content := load("res://src/config/game_content.tres") as GameContent
+
+	assert_not_null(content.simulation)
+
+
+func test_every_mechanic_has_its_own_dodge_chance() -> void:
+	var assumptions := SimulationAssumptionsConfig.new()
+	assumptions.grave_field_dodge_chance = 0.85
+	assumptions.bone_cage_dodge_chance = 0.6
+
+	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.GRAVE_FIELD), 0.85)
+	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.BONE_CAGE), 0.6)
+	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.ARCANE_ORB), 0.7)
+
+
+func test_runs_step_limit_and_chances_are_checked() -> void:
+	var assumptions := SimulationAssumptionsConfig.new()
+	assumptions.runs_per_cell = 0
+	assumptions.time_step_ms = 0.0
+	assumptions.time_limit_s = -1.0
+	assumptions.arcane_orb_dodge_chance = 1.5
+	assumptions.contact_dodge_chance = -0.1
+
+	var problems := assumptions.validate()
+
+	assert_true(problems.has("runs_per_cell muss mindestens 1 sein (ist 0)."))
+	assert_true(problems.has("time_step_ms muss endlich und größer als 0 sein (ist 0.0)."))
+	assert_true(problems.has("time_limit_s muss endlich und größer als 0 sein (ist -1.0)."))
+	assert_true(problems.has("arcane_orb_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
+	assert_true(problems.has("contact_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
+	assert_eq(problems.size(), 5)
+
+
+func test_only_the_fire_wall_needs_blink() -> void:
+	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+		assert_eq(BossMechanic.needs_blink(kind), kind == BossMechanic.Kind.FIRE_WALL)

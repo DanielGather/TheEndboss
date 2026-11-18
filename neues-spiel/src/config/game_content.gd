@@ -88,6 +88,9 @@ extends Resource
 ## Die Balancing-Leiter: Referenzfiguren für Dev-Tabelle und Tests (PRD Balancing-Leiter). Im Spiel
 ## wirkt nichts davon; `null` = keine Balancing-Daten (z. B. im kleinen Test-Inhalt).
 @export var balancing: BalancingLadderConfig
+## Die Annahmen der Balancing-Simulation (PRD Balancing-Simulation): Durchläufe, Zeitschritt,
+## Ausweich-Chancen. Nur für das Dev-Werkzeug; `null` = keine Simulation.
+@export var simulation: SimulationAssumptionsConfig
 
 @export_group("Features")
 ## Welche Feature-Module in der Navigation erscheinen (features.config.ts in TheIdle).
@@ -237,6 +240,8 @@ func validate() -> Array[String]:
 	if balancing != null:
 		_append_prefixed(problems, "balancing", balancing.validate())
 		problems.append_array(_validate_reference_characters())
+	if simulation != null:
+		_append_prefixed(problems, "simulation", simulation.validate())
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
