@@ -33,6 +33,24 @@ const _DODGE_PROPERTIES: Dictionary[BossMechanic.Kind, String] = {
 ## Kampf endlos läuft. Beispiel: 600 = 10 Minuten.
 @export var time_limit_s: float = 600.0
 
+@export_group("Kampf (dieselben Configs wie die Arena)")
+## Größe der Arena und Startpositionen von Figur und Boss (wie `boss_arena.tscn`).
+@export var arena_config: ArenaConfig
+## Kontaktschaden, Unverwundbarkeit danach, Regeneration im Boss-Kampf (wie `boss_arena.tscn`).
+@export var player_combat_config: PlayerCombatConfig
+## Blink: Abklingzeit, Weite, Unverwundbarkeit (wie `boss_arena.tscn`).
+@export var blink_config: BlinkConfig
+## Feuerball: Tempo, Basis-Abklingzeit, Trefferradius, Rand (wie `fireball_weapon.tscn`).
+@export var fireball_config: FireballConfig
+## Hitbox, Stabspitze und Blickrichtung der Figur (wie `player_character.tscn`).
+@export var wizard_config: WizardSpriteConfig
+
+@export_group("Warlock (dieselben Configs wie warlock_boss.tscn)")
+## Leben, Phasen und Angriffe des Warlocks.
+@export var warlock_gameplay: WarlockGameplayConfig
+## Hitbox und Zeiten der Animation des Warlocks.
+@export var warlock_visual: WarlockVisualConfig
+
 @export_group("Ausweichen: alle Bosse")
 ## Chance, einer Berührung des Bosses oder eines Schildträgers auszuweichen (0 bis 1). Startwert
 ## 0,7.
@@ -41,7 +59,7 @@ const _DODGE_PROPERTIES: Dictionary[BossMechanic.Kind, String] = {
 @export_group("Ausweichen: Warlock")
 ## Chance, einer Arkankugel auszuweichen (0 bis 1). Startwert 0,7.
 @export var arcane_orb_dodge_chance: float = 0.7
-## Chance, die Feuerwand zu überstehen (0 bis 1); gelingt nur, wenn Blink bereit ist. Startwert 0,7.
+## Chance, die Feuerwand zu überstehen (0 bis 1). Startwert 0,7.
 @export var fire_wall_dodge_chance: float = 0.7
 ## Chance, einem Strahl des Strahlenkreuzes auszuweichen (0 bis 1). Startwert 0,7.
 @export var rotating_beams_dodge_chance: float = 0.7
@@ -66,6 +84,17 @@ func validate() -> Array[String]:
 		problems.append("runs_per_cell muss mindestens 1 sein (ist %d)." % runs_per_cell)
 	problems.append_array(ConfigChecks.find_positive_problems("time_step_ms", time_step_ms))
 	problems.append_array(ConfigChecks.find_positive_problems("time_limit_s", time_limit_s))
+	for config_name: String in [
+		"arena_config",
+		"player_combat_config",
+		"blink_config",
+		"fireball_config",
+		"wizard_config",
+		"warlock_gameplay",
+		"warlock_visual",
+	]:
+		if get(config_name) == null:
+			problems.append("%s fehlt." % config_name)
 	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
 		var property_name := _get_dodge_property(kind)
 		problems.append_array(

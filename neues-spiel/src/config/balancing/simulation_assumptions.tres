@@ -1,6 +1,20 @@
 [gd_resource type="Resource" script_class="SimulationAssumptionsConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/balancing/simulation_assumptions_config.gd" id="1_sim"]
+[ext_resource type="Resource" path="res://src/config/arena_config.tres" id="2_arena"]
+[ext_resource type="Resource" path="res://src/config/player_combat_config.tres" id="3_combat"]
+[ext_resource type="Resource" path="res://src/config/blink_config.tres" id="4_blink"]
+[ext_resource type="Resource" path="res://src/config/fireball_config.tres" id="5_fireball"]
+[ext_resource type="Resource" path="res://src/config/wizard_sprite_config.tres" id="6_wizard"]
+[ext_resource type="Resource" path="res://src/config/warlock_gameplay_config.tres" id="7_warlock"]
+[ext_resource type="Resource" path="res://src/config/warlock_visual_config.tres" id="8_warlock_visual"]
 
 [resource]
 script = ExtResource("1_sim")
+arena_config = ExtResource("2_arena")
+player_combat_config = ExtResource("3_combat")
+blink_config = ExtResource("4_blink")
+fireball_config = ExtResource("5_fireball")
+wizard_config = ExtResource("6_wizard")
+warlock_gameplay = ExtResource("7_warlock")
+warlock_visual = ExtResource("8_warlock_visual")

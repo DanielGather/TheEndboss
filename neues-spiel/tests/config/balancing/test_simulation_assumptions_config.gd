@@ -4,6 +4,17 @@ extends GutTest
 # (Durchläufe, Zeitschritt, Zeitlimit, eine Ausweich-Chance von 0 bis 1 je Mechanik). Startwerte von
 # Daniel (18.11.2026): 500 Durchläufe, jede Mechanik 70 %.
 
+const ASSUMPTIONS_PATH: String = "res://src/config/balancing/simulation_assumptions.tres"
+
+
+## Der Wert einer Eigenschaft des Wurzelknotens einer Szene, ohne sie zu erzeugen.
+func _scene_property(scene_path: String, property_name: String) -> Variant:
+	var state := (load(scene_path) as PackedScene).get_state()
+	for index in state.get_node_property_count(0):
+		if state.get_node_property_name(0, index) == property_name:
+			return state.get_node_property_value(0, index)
+	return null
+
 
 func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	var configs := ResourceScan.load_all_of_class(
@@ -35,7 +46,10 @@ func test_every_mechanic_has_its_own_dodge_chance() -> void:
 
 
 func test_runs_step_limit_and_chances_are_checked() -> void:
-	var assumptions := SimulationAssumptionsConfig.new()
+	var assumptions := (
+		(load(ASSUMPTIONS_PATH) as SimulationAssumptionsConfig).duplicate()
+		as SimulationAssumptionsConfig
+	)
 	assumptions.runs_per_cell = 0
 	assumptions.time_step_ms = 0.0
 	assumptions.time_limit_s = -1.0
@@ -52,6 +66,43 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 	assert_eq(problems.size(), 5)
 
 
-func test_only_the_fire_wall_needs_blink() -> void:
+func test_blink_averts_only_the_fire_wall_and_the_bone_cage() -> void:
 	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
-		assert_eq(BossMechanic.needs_blink(kind), kind == BossMechanic.Kind.FIRE_WALL)
+		var expected := kind == BossMechanic.Kind.FIRE_WALL or kind == BossMechanic.Kind.BONE_CAGE
+		assert_eq(BossMechanic.is_averted_by_blink(kind), expected)
+
+
+# Die Simulation nutzt dieselben Configs wie der echte Kampf (PRD Balancing-Simulation 1): keine
+# zweite Quelle für Arena, Figur, Feuerball, Blink und Bosse.
+func test_the_simulation_uses_the_configs_of_the_real_fight() -> void:
+	var assumptions := load(ASSUMPTIONS_PATH) as SimulationAssumptionsConfig
+	var pairs: Array[Array] = [
+		[assumptions.arena_config, "res://src/features/boss_arena/boss_arena.tscn", "arena_config"],
+		[
+			assumptions.player_combat_config,
+			"res://src/features/boss_arena/boss_arena.tscn",
+			"player_combat_config"
+		],
+		[assumptions.blink_config, "res://src/features/boss_arena/boss_arena.tscn", "blink_config"],
+		[
+			assumptions.fireball_config,
+			"res://src/features/boss_arena/fireball_weapon.tscn",
+			"fireball_config"
+		],
+		[assumptions.wizard_config, "res://src/features/player/player_character.tscn", "config"],
+		[
+			assumptions.warlock_gameplay,
+			"res://src/features/boss_arena/warlock_boss.tscn",
+			"gameplay_config"
+		],
+		[
+			assumptions.warlock_visual,
+			"res://src/features/boss_arena/warlock_boss.tscn",
+			"visual_config"
+		],
+	]
+	for pair in pairs:
+		var used := pair[0] as Resource
+		var in_scene := _scene_property(pair[1], pair[2]) as Resource
+		assert_not_null(in_scene, "%s in %s" % [pair[2], pair[1]])
+		assert_eq(used.resource_path, in_scene.resource_path, pair[2])

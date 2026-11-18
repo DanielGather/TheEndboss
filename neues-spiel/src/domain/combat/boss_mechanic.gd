@@ -11,7 +11,7 @@ enum Kind {
 	CONTACT,
 	## Arkankugel des Warlocks.
 	ARCANE_ORB,
-	## Feuerwand des Warlocks (Ausweichen nur mit Blink durch die Wand).
+	## Feuerwand des Warlocks (im Spiel nur mit Blink durch die Wand zu überstehen).
 	FIRE_WALL,
 	## Strahlenkreuz des Warlocks.
 	ROTATING_BEAMS,
@@ -28,7 +28,7 @@ enum Kind {
 }
 
 
-## Lässt sich dieser Mechanik nur mit Blink ausweichen? (Feuerwand: „Ausweichen geht nur mit Blink
-## durch die Wand“, PRD Warlock-Mechaniken.)
-static func needs_blink(kind: Kind) -> bool:
-	return kind == Kind.FIRE_WALL
+## Wendet Blink diese Mechanik ab (durch die Feuerwand, aus dem Knochengefängnis)? Nur dafür setzt
+## die Simulation Blink ein (PRD Balancing-Simulation 2.2); anderen weicht die Figur zu Fuß aus.
+static func is_averted_by_blink(kind: Kind) -> bool:
+	return kind == Kind.FIRE_WALL or kind == Kind.BONE_CAGE
