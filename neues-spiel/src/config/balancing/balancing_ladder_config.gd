@@ -12,7 +12,7 @@ extends Resource
 ## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur).
 ## Beispiel: "Endgame".
 @export var budget_reference_name: String = "Endgame"
-## Größter Anteil der Ausrüstung am Zuwachs der Stärke (0 bis 1). Beispiel: 0,6 = 60 %.
+## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,6 = 60 %.
 @export var gear_max_share: float = 0.6
 ## Größter Anteil der Talente (0 bis 1). Beispiel: 0,2.
 @export var talents_max_share: float = 0.2
@@ -62,7 +62,10 @@ func get_max_share(source: PowerBreakdown.Source) -> float:
 			return gear_max_share
 		PowerBreakdown.Source.TALENTS:
 			return talents_max_share
-	return passive_tree_max_share
+		PowerBreakdown.Source.PASSIVE_TREE:
+			return passive_tree_max_share
+	# Die Grundwerte haben keine Grenze.
+	return 1.0
 
 
 ## Die Referenzfigur mit diesem Namen, oder null.

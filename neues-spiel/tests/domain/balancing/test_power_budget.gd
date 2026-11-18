@@ -36,18 +36,15 @@ func test_a_source_above_its_share_is_reported() -> void:
 	var ladder := _use_budget_figure(PackedStringArray(LIFE_NODES))
 	ladder.gear_max_share = 1.0
 	ladder.talents_max_share = 1.0
-	ladder.passive_tree_max_share = 0.1
+	ladder.passive_tree_max_share = 0.05
 	var share := PowerBudget.compute_budget_breakdown(_content).get_share(
 		PowerBreakdown.Source.PASSIVE_TREE
 	)
 
-	assert_gt(share, 0.1, "die Lebensknoten geben spürbar Stärke")
+	assert_gt(share, 0.05, "die Lebensknoten geben spürbar Stärke")
 	assert_eq(
 		PowerBudget.check(_content),
-		(
-			["Passivbaum geben %d %% des Zuwachses, Budget 10 %%." % roundi(share * 100.0)]
-			as Array[String]
-		)
+		["Passivbaum geben %d %% der Stärke, Budget 5 %%." % roundi(share * 100.0)] as Array[String]
 	)
 
 
@@ -73,11 +70,12 @@ func test_the_real_content_keeps_its_budget() -> void:
 	var problems := PowerBudget.check(_content)
 	var breakdown := PowerBudget.compute_budget_breakdown(_content)
 	var shares := (
-		"Ausrüstung %.0f %%, Passivbaum %.0f %%, Talente %.0f %%, Stärke x%.1f"
+		"Ausrüstung %.0f %%, Passivbaum %.0f %%, Talente %.0f %%, Grundwerte %.0f %%, Stärke x%.1f"
 		% [
 			breakdown.get_share(PowerBreakdown.Source.GEAR) * 100.0,
 			breakdown.get_share(PowerBreakdown.Source.PASSIVE_TREE) * 100.0,
 			breakdown.get_share(PowerBreakdown.Source.TALENTS) * 100.0,
+			breakdown.get_share(PowerBreakdown.Source.BASE) * 100.0,
 			breakdown.get_growth_factor(),
 		]
 	)

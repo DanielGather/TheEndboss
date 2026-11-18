@@ -1,15 +1,17 @@
 class_name PowerBreakdown
 extends RefCounted
-## Woher die Spielerstärke einer Figur kommt (PRD Balancing-Leiter 5.2): Ausrüstung, Passivbaum
-## und Talente, jeweils als Anteil am Zuwachs über die Grundwerte. Nach `compute` nie verändert.
+## Woher die Spielerstärke einer Figur kommt (PRD Balancing-Leiter 5.2): Grundwerte, Ausrüstung,
+## Passivbaum und Talente, jeweils als Anteil an der Stärke. Alle Anteile zusammen ergeben 1. Nach
+## `compute` nie verändert.
 ##
-## Gerechnet wird schrittweise in fester Reihenfolge (Grundwerte → + Ausrüstung → + Passivbaum →
-## + Talente) und logarithmisch: Anteil = ln(Power nach dem Schritt / Power davor) ÷ ln(Power am
-## Ende / Power der Grundwerte). So ergeben die Anteile zusammen genau 1, und eine Quelle, die
-## alles mit einem Faktor malnimmt (Talente), bekommt denselben Anteil, egal an welcher Stelle sie
-## steht.
+## Die Grundwerte bekommen ihren Anteil linear: Power der Grundwerte ÷ Power am Ende (Härtung der
+## Balancing-Leiter, Entscheidung mit Daniel vom 18.11.2026). Den Rest teilen die übrigen Quellen
+## schrittweise in fester Reihenfolge (Grundwerte → + Ausrüstung → + Passivbaum → + Talente) und
+## logarithmisch: ln(Power nach dem Schritt / Power davor) ÷ ln(Power am Ende / Power der
+## Grundwerte). So bekommt eine Quelle, die alles mit einem Faktor malnimmt (Talente), denselben
+## Anteil, egal an welcher Stelle sie steht.
 
-## Die Quellen, die über die Grundwerte hinaus Stärke geben.
+## Woher die Stärke kommt.
 enum Source {
 	## Ausrüstung samt Qualität, Aufwertung und Rahmen.
 	GEAR,
@@ -17,6 +19,8 @@ enum Source {
 	PASSIVE_TREE,
 	## Gewählte Talente.
 	TALENTS,
+	## Die Grundwerte der Figur (ohne Ausrüstung, Passivbaum, Talente).
+	BASE,
 }
 
 ## Rohwert der Power mit den Grundwerten (ohne Ausrüstung, Passivbaum, Talente).
@@ -49,18 +53,23 @@ static func compute(
 	var breakdown := PowerBreakdown.new()
 	breakdown.base_power = steps[0]
 	breakdown.total_power = steps[3]
-	var total_growth := log(steps[3] / steps[0])
 	var sources: Array[Source] = [Source.GEAR, Source.PASSIVE_TREE, Source.TALENTS]
+	var total_growth := log(steps[3] / steps[0])
+	if total_growth <= 0.0:
+		for source in sources:
+			breakdown._shares[source] = 0.0
+		breakdown._shares[Source.BASE] = 1.0
+		return breakdown
+	var base_share := steps[0] / steps[3]
+	breakdown._shares[Source.BASE] = base_share
 	for step_index in sources.size():
 		var growth := log(steps[step_index + 1] / steps[step_index])
-		breakdown._shares[sources[step_index]] = (
-			growth / total_growth if total_growth > 0.0 else 0.0
-		)
+		breakdown._shares[sources[step_index]] = growth / total_growth * (1.0 - base_share)
 	return breakdown
 
 
-## Der Anteil dieser Quelle am Zuwachs über die Grundwerte (meist 0 bis 1, negativ, wenn die Quelle
-## schwächt; ohne Zuwachs 0).
+## Der Anteil dieser Quelle an der Stärke (meist 0 bis 1, negativ, wenn die Quelle schwächt). Ohne
+## Zuwachs über die Grundwerte haben die Grundwerte 1 und alle anderen 0.
 func get_share(source: Source) -> float:
 	return _shares[source]
 

@@ -1,7 +1,7 @@
 class_name PowerBudget
 extends RefCounted
 ## Das Budget je Quelle (PRD Balancing-Leiter 8): Keine Quelle darf bei der voll ausgebauten Figur
-## mehr Anteil am Zuwachs der Stärke haben, als die `BalancingLadderConfig` erlaubt. Die Quellen
+## mehr Anteil an der Stärke haben, als die `BalancingLadderConfig` erlaubt. Die Quellen
 ## sind Ausrüstung, Passivbaum (die vergebenen Knoten der Figur; früher die Meilensteine) und
 ## Talente. Reine Funktionen (Regel 5).
 
@@ -24,7 +24,7 @@ static func check(content: GameContent) -> Array[String]:
 		if share > max_share:
 			problems.append(
 				(
-					"%s geben %d %% des Zuwachses, Budget %d %%."
+					"%s geben %d %% der Stärke, Budget %d %%."
 					% [source_names[source], roundi(share * 100.0), roundi(max_share * 100.0)]
 				)
 			)
