@@ -2,7 +2,7 @@ extends GutTest
 
 # Neu (PRD Balancing-Leiter 10): Die Balancing-Leiter rechnet je Referenzfigur eine Zelle je
 # Dungeon-Stufe (mit Dungeon-Gewichtung, wie die Stufenwahl) und je Boss-Stufe (volle Endwerte).
-# Echter Inhalt: 4 Figuren, Krypta 4 Stufen, 3 Bosse mit je 4 Stufen; Warlock Stufe 1 Ziel 150.
+# Echter Inhalt: 5 Figuren, Krypta 4 Stufen, 3 Bosse mit je 4 Stufen; Warlock Stufe 1 Ziel 150.
 
 var _content: GameContent
 
@@ -14,7 +14,7 @@ func before_each() -> void:
 func test_every_figure_gets_one_cell_per_dungeon_and_boss_tier() -> void:
 	var rows := LadderRow.build_all(_content)
 
-	assert_eq(rows.size(), 4)
+	assert_eq(rows.size(), 5)
 	assert_eq(rows[0].figure.display_name, "Frisch")
 	assert_eq(rows[0].cells.size(), 4 + 3 * 4)
 	assert_eq(rows[0].cells[0].content_name, "Krypta 1")

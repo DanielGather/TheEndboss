@@ -2,8 +2,9 @@ extends GameStateTestCase
 
 # Neu (Wunsch von Daniel vom 15.11.2026): Charakter-Level aus den Gesamt-Kills, Punkte je Level-up
 # und der Passivbaum im Spielzustand. Echter Inhalt: 1 EP je Kill, Level 2 ab 20 EP, Level 3 ab 50;
-# die Gruppe "glut" hat 2 Pfadknoten auf Angriffsschaden +0,1, einen großen Knoten (+1
-# Angriffsschaden) und den Schlüsselknoten "Blinkfeuer" (2 kritische Schüsse nach dem Blink).
+# die Gruppe "glut" hat 2 Pfadknoten auf Angriffsschaden +0,02 (seit der Härtung vom 18.11.2026),
+# einen großen Knoten (+0,17 Angriffsschaden) und den Schlüsselknoten "Blinkfeuer" (2 kritische
+# Schüsse nach dem Blink, dafür 10 % weniger Leben).
 
 const PATH_0: String = "glut:path:0"
 const PATH_1: String = "glut:path:1"
@@ -70,7 +71,7 @@ func test_the_small_nodes_raise_the_final_stats() -> void:
 
 	start_with(_with_kills(50, PackedStringArray([PATH_0, PATH_1])))
 
-	assert_almost_eq(game_state.get_final_stats().attack_damage.total, damage_before + 0.2, 0.0001)
+	assert_almost_eq(game_state.get_final_stats().attack_damage.total, damage_before + 0.04, 0.0001)
 
 
 func test_unknown_or_cut_off_saved_nodes_are_ignored() -> void:

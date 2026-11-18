@@ -35,9 +35,23 @@ func test_the_real_ladder_is_valid_and_has_the_start_figures() -> void:
 	assert_eq(configs.size(), 1)
 	var ladder := configs[0] as BalancingLadderConfig
 	assert_eq(ladder.validate(), [] as Array[String])
-	for display_name: String in ["Frisch", "Kupfer-Set", "Warlock-Set", "Endgame"]:
+	for display_name: String in [
+		"Frisch", "Kupfer-Set", "Viel gegrindet", "Warlock-Set", "Endgame"
+	]:
 		assert_not_null(ladder.get_reference_character(display_name), display_name)
-	assert_eq(ladder.get_reference_character("Endgame").passive_nodes.size(), 39)
+
+
+# Neu (Härtung der Balancing-Leiter, CLAUDE.md Punkt 13): Die Budget-Figur bildet eine realistische
+# Spielzeit ab. Für den Passivbaum heißt das: so viele Knoten, wie ein Spieler höchstens Punkte hat.
+# Wer `max_level` oder `points_per_level` ändert, muss die Figur mitziehen.
+func test_the_endgame_figure_spends_every_point_a_player_can_have() -> void:
+	var ladder := load("res://src/config/balancing/balancing_ladder.tres") as BalancingLadderConfig
+	var tree := load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
+	var max_points := (tree.max_level - 1) * tree.points_per_level
+
+	var endgame := ladder.get_reference_character(ladder.budget_reference_name)
+
+	assert_eq(endgame.passive_nodes.size(), max_points)
 
 
 func test_the_real_game_content_knows_the_ladder() -> void:

@@ -135,6 +135,28 @@ Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.g
 
 Jede neue Fähigkeit, jeder Zauber, Gegner, Boss, Elite-Affix, jedes Upgrade und jeder Wert, den der Spieler sehen kann, bekommt einen Eintrag im Regeln-Fenster (Esc, „Dungeon-Regeln“), damit er ihn nachlesen kann. Der `DungeonInfoBuilder` baut die Abschnitte aus den Configs, jeder `InfoSection` gehört zu einer Seite (`InfoSection.Category`, Beschriftung in `DungeonInfoUiConfig.category_labels`). Eine neue Art von Inhalt bekommt eine neue Seite; ein neuer Begriff kommt als `StatTermDef` mit „i“-Tooltip dazu. Beschreibungen stehen in den Configs, nie im Builder-Code.
 
+## 13. Power-Budget ist eine Grenze, keine Verhandlungssache
+
+`gear_max_share`, `talents_max_share` und `passive_tree_max_share` in
+`src/config/balancing/balancing_ladder.tres` werden **niemals geändert, um
+einen roten `PowerBudget`-Test grün zu bekommen.** Schlägt der Test fehl,
+wird die Power-Quelle gedrosselt (z. B. Werte eines Knotens senken, Kurve
+abflachen, Obergrenze einziehen) – nicht die Grenze angehoben.
+
+Eine Änderung dieser drei Werte ist nur zulässig, wenn Daniel das
+ausdrücklich so entschieden hat (wie am 14.11.2026 für die Ursprungswerte
+60/20/15 %). Claude Code darf diese Zahlen nie eigenständig ändern, auch
+nicht „nur ein bisschen“, auch nicht als Zwischenschritt. Bei einem roten
+Budget-Test: Ursache in der neuen Power-Quelle beheben, nicht die
+`.tres` anfassen. Ist unklar, wie stark eine neue Quelle sein darf, fragt
+Claude Code nach, statt zu schätzen.
+
+Jede neue Referenzfigur in `balancing_ladder.tres` muss eine **realistische**
+Spielzeit abbilden (siehe `PRD_Balancing_Leiter_Haertung.md`), nicht nur
+„viel Ausrüstung“. Für zeitbasierte oder kill-basierte Quellen (Level,
+Passivbaum, zukünftige ähnliche Systeme) heißt das: so viele Punkte, wie
+ein Spieler nach einer plausiblen Zahl Minuten/Läufen tatsächlich hat.
+
 ---
 
 **Leitgedanke:** Mach die *nächste* Änderung leichter. Code ist nicht schwierig wegen der ersten Version, sondern weil die nächsten 50 Änderungen schwerer werden, als sie sein müssten.

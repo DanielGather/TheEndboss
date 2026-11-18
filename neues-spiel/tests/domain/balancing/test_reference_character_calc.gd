@@ -2,8 +2,8 @@ extends GutTest
 
 # Neu (PRD Balancing-Leiter 10): Aus einer Referenzfigur werden Endwerte, Spielerstärke und die
 # Aufteilung nach Quelle gerechnet, mit denselben Rechnungen wie für die echte Figur. Echter Inhalt:
-# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Lebensknoten des Passivbaums +2, Glutkraft +10 %
-# Schaden.
+# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Lebensknoten des Passivbaums +0,33 (seit der
+# Härtung vom 18.11.2026), Glutkraft +10 % Schaden.
 
 var _content: GameContent
 
@@ -67,7 +67,7 @@ func test_passive_nodes_add_their_bonus_and_can_be_left_out() -> void:
 	var figure := _figure(["warlock_chestplate"] as Array[String], nodes)
 
 	assert_almost_eq(
-		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 154.0, 0.0001
+		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 150.66, 0.0001
 	)
 	assert_almost_eq(
 		ReferenceCharacterCalc.compute_stats(figure, _content, true, false).max_hp.total,

@@ -13,6 +13,7 @@ extends Resource
 ## Beispiel: "Endgame".
 @export var budget_reference_name: String = "Endgame"
 ## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,6 = 60 %.
+## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle drei Grenzen.
 @export var gear_max_share: float = 0.6
 ## Größter Anteil der Talente (0 bis 1). Beispiel: 0,2.
 @export var talents_max_share: float = 0.2

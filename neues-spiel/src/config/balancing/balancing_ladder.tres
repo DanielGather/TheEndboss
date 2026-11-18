@@ -46,6 +46,13 @@ gear = Array[ExtResource("3_gear")]([SubResource("copper_copper_gloves"), SubRes
 passive_nodes = PackedStringArray("glut:path:0", "glut:path:1", "glut:ring:0")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft"])
 
+[sub_resource type="Resource" id="grind"]
+script = ExtResource("2_figure")
+display_name = "Viel gegrindet"
+gear = Array[ExtResource("3_gear")]([SubResource("copper_copper_gloves"), SubResource("copper_copper_legs"), SubResource("copper_copper_boots"), SubResource("copper_copper_necklace"), SubResource("copper_copper_ring")])
+passive_nodes = PackedStringArray("inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3", "inferno:path:4", "inferno:ring:0", "inferno:notable", "glut:path:0", "glut:path:1", "glut:ring:0", "glut:notable", "inferno:ring:1", "inferno:ring:2", "inferno:ring:3", "inferno:ring:4", "inferno:ring:5", "glut:ring:4", "leben:ring:1", "leben:notable", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:notable", "glut:ring:1", "glut:ring:2", "glut:ring:3", "raub:path:0", "seele:path:0")
+talent_node_ids = Array[StringName]([&"fireball_glutkraft"])
+
 [sub_resource type="Resource" id="warlock_warlock_helm"]
 script = ExtResource("3_gear")
 item_id = "warlock_helm"
@@ -145,12 +152,12 @@ upgrade_level = 3
 script = ExtResource("2_figure")
 display_name = "Endgame"
 gear = Array[ExtResource("3_gear")]([SubResource("endgame_warlock_helm"), SubResource("endgame_warlock_chestplate"), SubResource("endgame_warlock_trousers"), SubResource("endgame_warlock_claws"), SubResource("endgame_warlock_treads"), SubResource("endgame_warlock_pauldrons"), SubResource("endgame_warlock_necklace"), SubResource("endgame_warlock_ring")])
-passive_nodes = PackedStringArray("glut:path:0", "glut:path:1", "glut:ring:0", "glut:ring:1", "glut:ring:2", "glut:ring:3", "glut:ring:4", "glut:notable", "glut:keystone", "leben:path:0", "leben:path:1", "leben:ring:0", "leben:ring:1", "leben:ring:2", "leben:ring:3", "leben:ring:4", "leben:notable", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:ring:1", "wucht:ring:2", "wucht:ring:3", "wucht:ring:4", "wucht:notable", "wucht:keystone", "krit:path:0", "krit:path:1", "krit:ring:0", "krit:ring:1", "krit:ring:2", "krit:ring:3", "krit:ring:4", "krit:notable", "krit:keystone", "inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3")
+passive_nodes = PackedStringArray("inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3", "inferno:path:4", "inferno:ring:0", "inferno:notable", "glut:path:0", "glut:path:1", "glut:ring:0", "glut:notable", "inferno:ring:1", "inferno:ring:2", "inferno:ring:3", "inferno:ring:4", "inferno:ring:5", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:notable", "glut:ring:4", "leben:ring:1", "leben:notable", "glut:ring:1", "glut:ring:2", "glut:ring:3", "wucht:ring:1", "erneuerung:ring:4", "erneuerung:notable", "bollwerk:path:0", "bollwerk:path:1", "bollwerk:path:2", "bollwerk:path:3", "bollwerk:path:4", "bollwerk:ring:0", "bollwerk:notable", "erneuerung:ring:1", "fokus:ring:4", "fokus:notable", "fokus:keystone", "fokus:ring:1", "raub:ring:4", "raub:notable", "raub:ring:1", "krit:ring:4", "krit:notable", "raub:path:0", "seele:path:0", "raub:ring:3", "raub:ring:0")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand", &"fireball_sonnenfeuer", &"fireball_meisterkarte"])
 
 [resource]
 script = ExtResource("1_ladder")
-passive_tree_max_share = 0.3
-gear_max_share = 0.7
-talents_max_share = 0.25
-reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("warlock"), SubResource("endgame")])
+passive_tree_max_share = 0.15
+gear_max_share = 0.6
+talents_max_share = 0.2
+reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("grind"), SubResource("warlock"), SubResource("endgame")])
