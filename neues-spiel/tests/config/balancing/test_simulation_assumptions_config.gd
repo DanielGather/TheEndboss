@@ -100,6 +100,21 @@ func test_the_simulation_uses_the_configs_of_the_real_fight() -> void:
 			"res://src/features/boss_arena/warlock_boss.tscn",
 			"visual_config"
 		],
+		[
+			assumptions.deathknight_config,
+			"res://src/features/boss_arena/deathknight_boss.tscn",
+			"config"
+		],
+		[
+			assumptions.soul_shepherd_gameplay,
+			"res://src/features/boss_arena/soul_shepherd_boss.tscn",
+			"gameplay_config"
+		],
+		[
+			assumptions.soul_shepherd_visual,
+			"res://src/features/boss_arena/soul_shepherd_boss.tscn",
+			"visual_config"
+		],
 	]
 	for pair in pairs:
 		var used := pair[0] as Resource

@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://src/config/wizard_sprite_config.tres" id="6_wizard"]
 [ext_resource type="Resource" path="res://src/config/warlock_gameplay_config.tres" id="7_warlock"]
 [ext_resource type="Resource" path="res://src/config/warlock_visual_config.tres" id="8_warlock_visual"]
+[ext_resource type="Resource" path="res://src/config/deathknight_config.tres" id="9_deathknight"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres" id="10_shepherd"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_visual_config.tres" id="11_shepherd_visual"]
 
 [resource]
 script = ExtResource("1_sim")
@@ -18,3 +21,6 @@ fireball_config = ExtResource("5_fireball")
 wizard_config = ExtResource("6_wizard")
 warlock_gameplay = ExtResource("7_warlock")
 warlock_visual = ExtResource("8_warlock_visual")
+deathknight_config = ExtResource("9_deathknight")
+soul_shepherd_gameplay = ExtResource("10_shepherd")
+soul_shepherd_visual = ExtResource("11_shepherd_visual")

@@ -26,6 +26,10 @@ var _position: Vector2
 var _facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 var _fight_ms: float = 0.0
 var _misses: int = 0
+## Wo jedes Ziel im letzten Schritt war (für das Vorhalten).
+var _last_target_centers: Dictionary[int, Vector2] = {}
+## Wie schnell sich jedes Ziel zuletzt bewegt hat (Einheiten je Sekunde).
+var _target_velocities: Dictionary[int, Vector2] = {}
 
 
 static func create(
@@ -84,7 +88,9 @@ func _step(delta_ms: float) -> void:
 	var boss_delta_ms := delta_ms * _modifiers.speed_multiplier
 	_damage_player(_boss.advance(boss_delta_ms, _get_hitbox(), arena_size, _rng))
 	_apply_contact_damage()
-	for event in _volley.advance(delta_ms, arena_size, _boss.get_targets()).events:
+	var targets := _boss.get_targets()
+	_track_targets(targets, delta_ms)
+	for event in _volley.advance(delta_ms, arena_size, targets).events:
 		_handle_event(event)
 	if _vitals.is_alive():
 		_try_fire()
@@ -136,8 +142,9 @@ func _hit(damage_roll: DamageRoll, lifesteal_factor: float, target_id: int) -> v
 
 
 ## Feuern, sobald die Abklingzeit es erlaubt und es ein Ziel gibt: Blick zum Ziel, Start an der
-## Stabspitze, gerade auf die Stelle, an der das Ziel nach der Flugzeit sein wird, wenn es seine
-## Bewegung beibehält (ein Spieler hält vor).
+## Stabspitze (im Käfig höchstens auf dessen Rand, wie `BossArena._launch_fireball`), gerade auf
+## die Stelle, an der das Ziel nach der Flugzeit sein wird, wenn es seine Bewegung beibehält (ein
+## Spieler hält vor).
 func _try_fire() -> void:
 	if not _volley.can_throw():
 		return
@@ -152,13 +159,32 @@ func _try_fire() -> void:
 	)
 	var muzzle := PlayerBody.get_muzzle_position(_position, _facing, wizard)
 	var direction_rad := Aim.launch_angle_rad(_position, muzzle, aim_point)
+	var constraint := _boss.get_player_constraint()
+	if constraint != null and constraint.contains(_get_hitbox().center):
+		muzzle = constraint.clamp_point(muzzle)
 	_volley.launch(muzzle, direction_rad, _fireball_stats, _rng)
 
 
-## Wo das Ziel nach der Flugzeit des Feuerballs bis zu seiner jetzigen Mitte wäre.
+## Wo das Ziel nach der Flugzeit des Feuerballs bis zu seiner jetzigen Mitte wäre, wenn es sich
+## weiter wie im letzten Schritt bewegt.
 func _lead_aim(target: CombatTarget) -> Vector2:
 	var flight_s := _position.distance_to(target.hitbox.center) / _volley.config.projectile_speed
-	return target.hitbox.center + _boss.get_target_velocity(target.target_id) * flight_s
+	var velocity: Vector2 = _target_velocities.get(target.target_id, Vector2.ZERO)
+	return target.hitbox.center + velocity * flight_s
+
+
+## Merkt sich, wo jedes Ziel ist und wie schnell es sich seit dem letzten Schritt bewegt hat.
+func _track_targets(targets: Array[CombatTarget], delta_ms: float) -> void:
+	var centers: Dictionary[int, Vector2] = {}
+	var velocities: Dictionary[int, Vector2] = {}
+	for target in targets:
+		var center := target.hitbox.center
+		centers[target.target_id] = center
+		if _last_target_centers.has(target.target_id):
+			var moved := center - _last_target_centers[target.target_id]
+			velocities[target.target_id] = moved / (delta_ms / 1000.0)
+	_last_target_centers = centers
+	_target_velocities = velocities
 
 
 ## Blink beim Ausweichen: Abklingzeit, kurze Unverwundbarkeit, Blinkfeuer. Die Figur bleibt stehen.

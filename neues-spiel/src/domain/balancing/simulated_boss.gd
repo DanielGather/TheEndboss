@@ -50,12 +50,6 @@ func choose_aim_target() -> CombatTarget:
 	return targets[0] if not targets.is_empty() else null
 
 
-## Wie schnell sich dieses Ziel gerade bewegt (Einheiten je Sekunde), zum Vorhalten beim Zielen.
-## Standard: es steht.
-func get_target_velocity(_target_id: int) -> Vector2:
-	return Vector2.ZERO
-
-
 ## Schaden an einem Ziel aus `get_targets`.
 func take_damage_on(_target_id: int, _amount: float) -> void:
 	pass
@@ -91,3 +85,8 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 ## Der Faktor des Bosses auf Regeneration und Lebensraub der Figur.
 func get_player_healing_multiplier() -> float:
 	return 1.0
+
+
+## Die Grenze der Figur (Knochengefängnis); `null` = frei.
+func get_player_constraint() -> PlayerConstraint:
+	return null

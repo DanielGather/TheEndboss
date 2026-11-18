@@ -48,10 +48,6 @@ func get_hitbox() -> CircleHitbox:
 	return _state.get_hitbox()
 
 
-func get_target_velocity(_target_id: int) -> Vector2:
-	return _state.get_velocity()
-
-
 func take_damage_on(_target_id: int, amount: float) -> void:
 	_state.take_damage(amount)
 

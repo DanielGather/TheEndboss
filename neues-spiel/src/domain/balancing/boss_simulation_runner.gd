@@ -15,21 +15,38 @@ static func run_boss(
 	if encounter == null or content.simulation == null:
 		return null
 	var modifiers := BossTierCalc.compute_modifiers(encounter.tiers, tier, content.boss_affixes)
-	var boss := create_boss(boss_id, modifiers, content.simulation)
+	var boss := create_boss(boss_id, modifiers, fighter, content)
 	if boss == null:
 		return null
 	return BossFightSimulation.create(boss, fighter, modifiers, content.simulation, run_seed).run()
 
 
-## Der Boss der Simulation mit den Configs seiner Szene; `null` für einen unbekannten Boss.
+## Der Boss der Simulation mit den Configs seiner Szene; `null` für einen unbekannten Boss. Der
+## Seelenhirte bekommt wie in der Arena das Profil der Figur beim Kampfstart.
 static func create_boss(
-	boss_id: String, modifiers: BossTierModifiers, assumptions: SimulationAssumptionsConfig
+	boss_id: String, modifiers: BossTierModifiers, fighter: SimulatedFighter, content: GameContent
 ) -> SimulatedBoss:
+	var assumptions := content.simulation
 	var start := assumptions.arena_config.get_boss_start_position()
 	match boss_id:
 		"warlock":
 			return SimulatedWarlock.create(
 				assumptions.warlock_gameplay, assumptions.warlock_visual, start, modifiers
+			)
+		"deathknight":
+			return SimulatedDeathknight.create(assumptions.deathknight_config, start, modifiers)
+		"soul_shepherd":
+			var profile := PlayerCombatProfile.from_stats(
+				fighter.final_stats,
+				content.character_config,
+				assumptions.fireball_config.base_cooldown_s
+			)
+			return SimulatedSoulShepherd.create(
+				assumptions.soul_shepherd_gameplay,
+				assumptions.soul_shepherd_visual,
+				start,
+				profile,
+				modifiers
 			)
 	return null
 

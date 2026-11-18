@@ -44,6 +44,10 @@ enum Stance {
 	BERSERK,
 }
 
+## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
+## einen; `null` = jeder Treffer zählt, wie im Spiel). Er wirkt vor dem Seelenbrand.
+var hit_filter: PlayerHitFilter = null
+
 var _gameplay: SoulShepherdGameplayConfig
 var _visual: SoulShepherdVisualConfig
 var _hp: float
@@ -369,7 +373,11 @@ func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	_gap.advance(delta_ms)
-	var damage := _advance_harvest(delta_ms, player, arena_size, rng)
+	var damage := PlayerHitFilter.apply(
+		hit_filter,
+		BossMechanic.Kind.ANCHOR_BOLT,
+		_advance_harvest(delta_ms, player, arena_size, rng)
+	)
 	damage += _advance_berserk(delta_ms)
 	if _harvest == null:
 		var arrivals := _souls.advance(
@@ -386,11 +394,19 @@ func advance(
 		_visual.get_throw_duration_ms(),
 		_visual.get_hurt_duration_ms()
 	)
-	damage += _advance_spears(delta_ms, player, arena_size)
-	damage += _advance_cage(delta_ms, player)
-	damage += _advance_flood(delta_ms, player, arena_size, rng)
-	damage += _grave_field.advance(
-		delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace()
+	damage += PlayerHitFilter.apply(
+		hit_filter, BossMechanic.Kind.BONE_SPEAR, _advance_spears(delta_ms, player, arena_size)
+	)
+	damage += PlayerHitFilter.apply(
+		hit_filter, BossMechanic.Kind.BONE_CAGE, _advance_cage(delta_ms, player)
+	)
+	damage += PlayerHitFilter.apply(
+		hit_filter, BossMechanic.Kind.SOUL_FLOOD, _advance_flood(delta_ms, player, arena_size, rng)
+	)
+	damage += PlayerHitFilter.apply(
+		hit_filter,
+		BossMechanic.Kind.GRAVE_FIELD,
+		_grave_field.advance(delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace())
 	)
 	_bearers.advance(delta_ms, _mover.position, player, arena_size, _phase, _may_summon(), rng)
 	if _bearers.consume_spawned():

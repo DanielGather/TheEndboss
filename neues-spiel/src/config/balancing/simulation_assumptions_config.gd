@@ -51,6 +51,16 @@ const _DODGE_PROPERTIES: Dictionary[BossMechanic.Kind, String] = {
 ## Hitbox und Zeiten der Animation des Warlocks.
 @export var warlock_visual: WarlockVisualConfig
 
+@export_group("Deathknight (dieselbe Config wie deathknight_boss.tscn)")
+## Leben, Schild und Flächenzauber des Deathknight.
+@export var deathknight_config: DeathknightConfig
+
+@export_group("Seelenhirte (dieselben Configs wie soul_shepherd_boss.tscn)")
+## Leben, Phasen, Mechaniken und Anpassung an die Figur des Seelenhirten.
+@export var soul_shepherd_gameplay: SoulShepherdGameplayConfig
+## Hitbox, Wurfpunkt und Zeiten der Animation des Seelenhirten.
+@export var soul_shepherd_visual: SoulShepherdVisualConfig
+
 @export_group("Ausweichen: alle Bosse")
 ## Chance, einer Berührung des Bosses oder eines Schildträgers auszuweichen (0 bis 1). Startwert
 ## 0,7.
@@ -92,6 +102,9 @@ func validate() -> Array[String]:
 		"wizard_config",
 		"warlock_gameplay",
 		"warlock_visual",
+		"deathknight_config",
+		"soul_shepherd_gameplay",
+		"soul_shepherd_visual",
 	]:
 		if get(config_name) == null:
 			problems.append("%s fehlt." % config_name)
