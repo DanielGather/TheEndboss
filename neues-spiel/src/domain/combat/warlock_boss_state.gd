@@ -14,6 +14,10 @@ extends RefCounted
 ## `advancePhase` in der Referenz), nicht beim Schaden. Alle Zahlen stehen in der
 ## `WarlockGameplayConfig` (Balancing) und der `WarlockVisualConfig` (Optik und Hitbox).
 
+## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
+## einen; `null` = jeder Treffer zählt, wie im Spiel).
+var hit_filter: PlayerHitFilter = null
+
 var _gameplay: WarlockGameplayConfig
 var _visual: WarlockVisualConfig
 var _hp: float
@@ -205,8 +209,12 @@ func _advance_abilities(
 	# beginnen.
 	var is_big_running := _is_wall_busy() or _attacks.beams.is_active()
 	var can_start_big := (_big_pause_ms <= 0.0 or is_big_running) and not _attacks.orbs.is_casting()
-	var damage_to_player := _advance_walls(delta_ms, player, arena_size, rng, can_start_big)
-	damage_to_player += _collect(
+	var damage_to_player := PlayerHitFilter.apply(
+		hit_filter,
+		BossMechanic.Kind.FIRE_WALL,
+		_advance_walls(delta_ms, player, arena_size, rng, can_start_big)
+	)
+	var beams_damage := _collect(
 		_attacks.beams.advance(
 			delta_ms,
 			_mover.position,
@@ -220,12 +228,15 @@ func _advance_abilities(
 			_get_beams_rotation_multiplier()
 		)
 	)
+	damage_to_player += PlayerHitFilter.apply(
+		hit_filter, BossMechanic.Kind.ROTATING_BEAMS, beams_damage
+	)
 	if _attacks.beams.is_active():
 		_last_big_was_wall = false
 	if _attacks.beams.consume_arrival():
 		_mover = BossMoverState.create_at(arena_size / 2.0)
 	_animation.is_cast_held = _attacks.beams.is_holding_the_cast()
-	damage_to_player += _collect(
+	var orbs_damage := _collect(
 		_attacks.orbs.advance(
 			delta_ms,
 			_mover.position,
@@ -237,6 +248,7 @@ func _advance_abilities(
 			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
 		)
 	)
+	damage_to_player += PlayerHitFilter.apply(hit_filter, BossMechanic.Kind.ARCANE_ORB, orbs_damage)
 	_update_big_pause(delta_ms)
 	return damage_to_player
 
