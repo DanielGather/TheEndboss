@@ -114,3 +114,21 @@ func test_the_real_reference_figures_get_stronger_in_their_order() -> void:
 
 		assert_gt(power, previous_power, figure.display_name)
 		previous_power = power
+
+
+func test_the_features_of_a_keystone_count_in_the_power() -> void:
+	# Härtung (18.11.2026): Seelenfeuer (seele:keystone) macht 15 % mehr Schaden; die Power rechnet
+	# den Effekt wie bei einem Talent.
+	var to_notable := PackedStringArray(["seele:ring:0", "seele:notable"])
+	for index in 5:
+		to_notable.insert(index, "seele:path:%d" % index)
+	var with_keystone := to_notable.duplicate()
+	with_keystone.append("seele:keystone")
+
+	var without := ReferenceCharacterCalc.compute_power(_figure([], to_notable), _content)
+	var with := ReferenceCharacterCalc.compute_power(_figure([], with_keystone), _content)
+
+	assert_almost_eq(with.dps, without.dps * 1.15, 0.0001)
+	assert_eq(
+		ReferenceCharacterCalc.get_passive_nodes(_figure([], with_keystone), _content).size(), 8
+	)

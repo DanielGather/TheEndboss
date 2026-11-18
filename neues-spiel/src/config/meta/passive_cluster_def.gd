@@ -47,6 +47,14 @@ extends Resource
 ## Seine Zusatz-Features: Effekte für den Feuerball im Dungeon, wie Talente (vor den Upgrades eines
 ## Laufs).
 @export var keystone_effects: Array[AbilityUpgradeEffect] = []
+## Nur für die Spielerstärke (Power, Balancing-Leiter), nicht im Kampf: geschätzter Faktor auf den
+## Schaden pro Sekunde für Features, die die Rechnung der Werte nicht kennt (Explosion,
+## Durchschlagen, Krit nach dem Blink …), wie bei den Talenten. Schaden und Abklingzeit der Effekte
+## rechnet die Power selbst, die gehören nicht hierher. 1 = nichts (größer als 0). Beispiel: 1,1.
+@export var keystone_power_dps_factor: float = 1.0
+## Nur für die Spielerstärke: geschätzter Faktor auf die effektiven Lebenspunkte. 1 = nichts
+## (größer als 0). Beispiel: 1,05.
+@export var keystone_power_ehp_factor: float = 1.0
 
 
 func has_keystone() -> bool:
@@ -77,6 +85,16 @@ func validate() -> Array[String]:
 		if keystone_description.strip_edges().is_empty():
 			problems.append("keystone_description darf nicht leer sein.")
 		problems.append_array(_find_percent_problems())
+		problems.append_array(
+			ConfigChecks.find_positive_problems(
+				"keystone_power_dps_factor", keystone_power_dps_factor
+			)
+		)
+		problems.append_array(
+			ConfigChecks.find_positive_problems(
+				"keystone_power_ehp_factor", keystone_power_ehp_factor
+			)
+		)
 		for effect in keystone_effects:
 			if effect == null:
 				problems.append("keystone_effects enthält einen leeren Eintrag.")

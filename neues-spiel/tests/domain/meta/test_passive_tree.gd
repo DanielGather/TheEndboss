@@ -94,3 +94,30 @@ func test_the_real_tree_is_valid_and_has_clusters() -> void:
 		assert_true(
 			keystone.effects.size() > 0 or has_trade_off, "%s bringt ein Feature" % keystone.id
 		)
+
+
+# Neu (Härtung der Balancing-Leiter, 18.11.2026): Der Schlüsselknoten trägt die Schätzfaktoren
+# seiner Gruppe für die Spielerstärke; andere Knoten zählen nichts extra.
+func test_the_keystone_carries_the_power_factors_of_its_cluster() -> void:
+	var config := PassiveTreeFixture.build_config()
+	config.clusters[0].keystone_power_dps_factor = 1.2
+	config.clusters[0].keystone_power_ehp_factor = 1.1
+
+	var tree := PassiveTree.build(config)
+
+	assert_eq(tree.find_node("fire:keystone").power_dps_factor, 1.2)
+	assert_eq(tree.find_node("fire:keystone").power_ehp_factor, 1.1)
+	assert_eq(tree.find_node("fire:notable").power_dps_factor, 1.0)
+	assert_eq(tree.find_node("fire:ring:0").power_ehp_factor, 1.0)
+
+
+func test_the_power_factors_of_a_keystone_must_be_positive() -> void:
+	var cluster := PassiveTreeFixture.build_fire()
+	cluster.keystone_power_dps_factor = 0.0
+	cluster.keystone_power_ehp_factor = -1.0
+
+	var problems := cluster.validate()
+
+	assert_eq(problems.size(), 2)
+	assert_true(problems[0].begins_with("keystone_power_dps_factor"), problems[0])
+	assert_true(problems[1].begins_with("keystone_power_ehp_factor"), problems[1])

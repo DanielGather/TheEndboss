@@ -106,6 +106,16 @@ static func compute_percent_bonus(tree: PassiveTree, allocated_ids: PackedString
 	)
 
 
+## Die vergebenen Knoten (unbekannte IDs fehlen), z. B. für die Spielerstärke.
+static func find_nodes(tree: PassiveTree, allocated_ids: PackedStringArray) -> Array[PassiveNode]:
+	var nodes: Array[PassiveNode] = []
+	for node_id in allocated_ids:
+		var node := tree.find_node(node_id)
+		if node != null:
+			nodes.append(node)
+	return nodes
+
+
 ## Die Zusatz-Features der vergebenen Schlüsselknoten (für den Feuerball).
 static func active_effects(
 	tree: PassiveTree, allocated_ids: PackedStringArray

@@ -161,7 +161,8 @@ func _refresh() -> void:
 		),
 		reference_stats,
 		GameState.game_content.character_config,
-		GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL)
+		GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
+		GameState.get_allocated_passive_node_list()
 	)
 	_fill_tree()
 

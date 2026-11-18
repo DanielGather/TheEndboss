@@ -8,8 +8,8 @@ extends RefCounted
 
 
 ## Die Zeilen für die Stufen von `from_tier` bis `to_tier` (nur Stufen, die der Dungeon hat) für
-## diesen Gegner zur Minute `minute`, mit den Endwerten `final_stats` und den Talenten
-## `talent_nodes` des Charakters.
+## diesen Gegner zur Minute `minute`, mit den Endwerten `final_stats`, den Talenten
+## `talent_nodes` und den vergebenen Knoten des Passivbaums `passive_nodes` des Charakters.
 static func build_rows(
 	content: DungeonContent,
 	dungeon: DungeonDef,
@@ -20,7 +20,8 @@ static func build_rows(
 	final_stats: FinalStats,
 	reference_stats: FinalStats,
 	character_config: CharacterConfig,
-	talent_nodes: Array[MasteryNodeDef] = []
+	talent_nodes: Array[MasteryNodeDef] = [],
+	passive_nodes: Array[PassiveNode] = []
 ) -> Array[BalancingRow]:
 	var rows: Array[BalancingRow] = []
 	var ui := content.balancing_ui
@@ -40,7 +41,14 @@ static func build_rows(
 		var normal := resolved.enemy_def.scaled(normal_multipliers, resolved.scaling.limits)
 		var elite := resolved.enemy_def.scaled(elite_multipliers, resolved.scaling.limits)
 		var assessment := TierAssessment.assess(
-			content, dungeon, tier, final_stats, reference_stats, character_config, talent_nodes
+			content,
+			dungeon,
+			tier,
+			final_stats,
+			reference_stats,
+			character_config,
+			talent_nodes,
+			passive_nodes
 		)
 
 		var row := BalancingRow.new()

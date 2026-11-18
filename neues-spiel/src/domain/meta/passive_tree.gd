@@ -124,6 +124,8 @@ func _build_cluster(cluster: PassiveClusterDef, config: PassiveTreeConfig) -> Pa
 		)
 		keystone.description = cluster.keystone_description
 		keystone.effects = cluster.keystone_effects
+		keystone.power_dps_factor = cluster.keystone_power_dps_factor
+		keystone.power_ehp_factor = cluster.keystone_power_ehp_factor
 		if cluster.keystone_percent_stats != null:
 			keystone.percent_stats = cluster.keystone_percent_stats
 		keystone.cluster_id = cluster.id

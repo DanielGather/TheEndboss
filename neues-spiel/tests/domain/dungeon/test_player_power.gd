@@ -3,7 +3,8 @@ extends GutTest
 # Neu (PRD_Dungeon_Skalierung 11.1 und Akzeptanzkriterium 20): `PlayerPower.compute` ergibt für den
 # Standard-Charakter ohne Ausrüstung genau `normalized_value`, bessere Werte erhöhen die Power, und
 # DPS und EHP folgen den Formeln des PRD (von Hand nachgerechnet). PRD Balancing-Leiter 5.1: Die
-# gewählten Talente laufen durch die Rechnung der Werte, ihre Schätzfaktoren kommen dazu.
+# gewählten Talente laufen durch die Rechnung der Werte, ihre Schätzfaktoren kommen dazu. Härtung
+# (18.11.2026): Die Features der Schlüsselknoten des Passivbaums zählen genauso.
 
 var _content: GameContent
 var _config: PowerConfig
@@ -173,3 +174,42 @@ func test_no_option_of_the_real_talent_tree_weakens_the_power() -> void:
 				_compute(_reference, nodes).power >= _compute(_reference).power,
 				"%s macht nicht schwächer" % node.id
 			)
+
+
+func test_a_keystone_counts_like_a_talent_with_its_effects_and_factors() -> void:
+	# Der Schlüsselknoten der Test-Gruppe "fire" gibt einen Feuerball mehr (DPS mal 2); dazu ein
+	# geschätzter Faktor 1,5 auf DPS und 1,2 auf EHP.
+	var config := PassiveTreeFixture.build_config()
+	config.clusters[0].keystone_power_dps_factor = 1.5
+	config.clusters[0].keystone_power_ehp_factor = 1.2
+	var keystone := PassiveTree.build(config).find_node("fire:keystone")
+
+	var with_keystone := PlayerPower.compute(
+		_reference,
+		_reference,
+		_content.dungeon.abilities.fireball,
+		_content.character_config,
+		_config,
+		[] as Array[MasteryNodeDef],
+		[keystone] as Array[PassiveNode]
+	)
+
+	assert_almost_eq(with_keystone.dps, _compute(_reference).dps * 3.0, 0.0001)
+	assert_almost_eq(with_keystone.ehp, _compute(_reference).ehp * 1.2, 0.0001)
+
+
+func test_small_and_notable_nodes_add_nothing_beyond_the_final_stats() -> void:
+	var tree := PassiveTreeFixture.build_tree()
+	var nodes: Array[PassiveNode] = [tree.find_node("fire:ring:0"), tree.find_node("fire:notable")]
+
+	var with_nodes := PlayerPower.compute(
+		_reference,
+		_reference,
+		_content.dungeon.abilities.fireball,
+		_content.character_config,
+		_config,
+		[] as Array[MasteryNodeDef],
+		nodes
+	)
+
+	assert_eq(with_nodes.power, _compute(_reference).power)

@@ -133,7 +133,8 @@ func _show_tier_details(
 			),
 			CharacterStats.compute_final_stats([], {}, game_content),
 			game_content.character_config,
-			GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL)
+			GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
+			GameState.get_allocated_passive_node_list()
 		)
 	)
 

@@ -30,6 +30,11 @@ var stats: StatBlock
 var percent_stats: StatBlock = StatBlock.new()
 ## Zusatz-Features für den Feuerball (nur Schlüsselknoten).
 var effects: Array[AbilityUpgradeEffect] = []
+## Nur für die Spielerstärke: geschätzter Faktor auf den Schaden pro Sekunde für Features, die die
+## Rechnung der Werte nicht kennt (nur Schlüsselknoten; 1 = nichts).
+var power_dps_factor: float = 1.0
+## Nur für die Spielerstärke: geschätzter Faktor auf die effektiven Lebenspunkte (1 = nichts).
+var power_ehp_factor: float = 1.0
 ## Die Gruppe (leer beim Start).
 var cluster_id: StringName
 ## Farbe des Kerns (große und Schlüsselknoten).

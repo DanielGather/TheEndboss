@@ -32,7 +32,10 @@ func _talent(dps_factor: float) -> MasteryNodeDef:
 
 
 func _compute(
-	gear: FinalStats, full: FinalStats, talent_nodes: Array[MasteryNodeDef] = []
+	gear: FinalStats,
+	full: FinalStats,
+	talent_nodes: Array[MasteryNodeDef] = [],
+	passive_nodes: Array[PassiveNode] = []
 ) -> PowerBreakdown:
 	return PowerBreakdown.compute(
 		_base,
@@ -41,7 +44,8 @@ func _compute(
 		talent_nodes,
 		_content.dungeon.abilities.fireball,
 		_content.character_config,
-		_config
+		_config,
+		passive_nodes
 	)
 
 
@@ -101,3 +105,20 @@ func test_the_passive_tree_is_measured_from_the_stats_with_gear() -> void:
 
 	assert_gt(breakdown.get_share(PowerBreakdown.Source.PASSIVE_TREE), 0.0)
 	assert_almost_eq(_sum_of_shares(breakdown), 1.0, 0.0001)
+
+
+func test_a_keystone_counts_to_the_passive_tree_not_to_the_talents() -> void:
+	# Härtung (18.11.2026): Der Schlüsselknoten der Test-Gruppe "fire" gibt einen Feuerball mehr
+	# (DPS mal 4 mit dem Faktor 2, Power mal 2), ohne Ausrüstung und ohne Talente.
+	var config := PassiveTreeFixture.build_config()
+	config.clusters[0].keystone_power_dps_factor = 2.0
+	var keystone := PassiveTree.build(config).find_node("fire:keystone")
+
+	var breakdown := _compute(
+		_base, _base, [] as Array[MasteryNodeDef], [keystone] as Array[PassiveNode]
+	)
+
+	assert_almost_eq(breakdown.get_growth_factor(), 2.0, 0.0001)
+	assert_almost_eq(breakdown.get_share(PowerBreakdown.Source.PASSIVE_TREE), 0.5, 0.0001)
+	assert_eq(breakdown.get_share(PowerBreakdown.Source.TALENTS), 0.0)
+	assert_eq(breakdown.get_share(PowerBreakdown.Source.GEAR), 0.0)

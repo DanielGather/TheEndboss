@@ -11,19 +11,27 @@ extends RefCounted
 ## Rechnung der Werte wie im Kampf (`AbilityStats`, Schaden, Tempo, Abklingzeit). Was sie nicht
 ## kennt (Brand, Splitter, Pfützen …), schätzt jeder Knoten mit `power_dps_factor` und
 ## `power_ehp_factor`. Die Normierung rechnet immer ohne Talente.
+##
+## Passivbaum (Härtung der Balancing-Leiter, 18.11.2026): Die Werte der vergebenen Knoten stecken
+## in den Endwerten; die Features der Schlüsselknoten zählen wie Talente (Effekte durch dieselbe
+## Rechnung, Sonderwirkungen über die Faktoren des Knotens).
 
 
-## Die Stärke dieser Endwerte mit diesen Talenten. `reference_stats` sind die Endwerte des
-## Standard-Charakters ohne Ausrüstung (die Basis der Normierung).
+## Die Stärke dieser Endwerte mit diesen Talenten und vergebenen Knoten des Passivbaums.
+## `reference_stats` sind die Endwerte des Standard-Charakters ohne Ausrüstung (die Basis der
+## Normierung).
 static func compute(
 	final_stats: FinalStats,
 	reference_stats: FinalStats,
 	ability_def: AbilityDef,
 	character_config: CharacterConfig,
 	config: PowerConfig,
-	talent_nodes: Array[MasteryNodeDef] = []
+	talent_nodes: Array[MasteryNodeDef] = [],
+	passive_nodes: Array[PassiveNode] = []
 ) -> PlayerPowerResult:
-	var measured := _measure(final_stats, ability_def, character_config, config, talent_nodes)
+	var measured := _measure(
+		final_stats, ability_def, character_config, config, talent_nodes, passive_nodes
+	)
 	var power := measured.power
 	if config.normalize_to_default_character:
 		power = power / measure_raw(reference_stats, ability_def, character_config, config)
@@ -39,9 +47,13 @@ static func measure_raw(
 	ability_def: AbilityDef,
 	character_config: CharacterConfig,
 	config: PowerConfig,
-	talent_nodes: Array[MasteryNodeDef] = []
+	talent_nodes: Array[MasteryNodeDef] = [],
+	passive_nodes: Array[PassiveNode] = []
 ) -> float:
-	return _measure(final_stats, ability_def, character_config, config, talent_nodes).power
+	return (
+		_measure(final_stats, ability_def, character_config, config, talent_nodes, passive_nodes)
+		. power
+	)
 
 
 ## Der Schaden, den ein Treffer des Feuerballs ohne Upgrades im Mittel macht (mit Krit).
@@ -65,7 +77,8 @@ static func _measure(
 	ability_def: AbilityDef,
 	character_config: CharacterConfig,
 	config: PowerConfig,
-	talent_nodes: Array[MasteryNodeDef]
+	talent_nodes: Array[MasteryNodeDef],
+	passive_nodes: Array[PassiveNode]
 ) -> PlayerPowerResult:
 	var talent_effects: Array[AbilityUpgradeEffect] = []
 	var dps_factor := 1.0
@@ -74,6 +87,10 @@ static func _measure(
 		talent_effects.append_array(node.effects)
 		dps_factor *= node.power_dps_factor
 		ehp_factor *= node.power_ehp_factor
+	for passive_node in passive_nodes:
+		talent_effects.append_array(passive_node.effects)
+		dps_factor *= passive_node.power_dps_factor
+		ehp_factor *= passive_node.power_ehp_factor
 
 	var character_stats := AbilityCharacterStats.from_final_stats(final_stats, character_config)
 	var ability_stats := AbilityStats.compute(

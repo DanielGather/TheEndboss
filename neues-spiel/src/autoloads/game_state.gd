@@ -840,6 +840,11 @@ func get_allocated_passive_nodes() -> PackedStringArray:
 	return PassiveAllocation.keep_connected(_passive_tree, get_meta_progression().passive_node_ids)
 
 
+## Die vergebenen Knoten des Passivbaums als Knoten (für die Spielerstärke). Ohne Spiel keine.
+func get_allocated_passive_node_list() -> Array[PassiveNode]:
+	return PassiveAllocation.find_nodes(_passive_tree, get_allocated_passive_nodes())
+
+
 ## Die noch nicht vergebenen Punkte des Passivbaums.
 func get_available_passive_points() -> int:
 	return PassiveAllocation.get_available_points(

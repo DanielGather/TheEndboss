@@ -153,3 +153,16 @@ func test_the_level_up_report_compares_the_kills_before_with_now() -> void:
 	assert_true(report.has_level_up())
 	assert_eq(report.get_levels_gained(), 2)
 	assert_eq(report.available_points, 2)
+
+
+func test_the_allocated_nodes_are_listed_as_nodes_for_the_player_power() -> void:
+	# Härtung (18.11.2026): Die Spielerstärke im Dungeon und in der Boss-Auswahl zählt die
+	# Schlüsselknoten; dafür liefert der Spielzustand die vergebenen Knoten selbst.
+	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
+	start_with(_with_kills(1000, nodes))
+
+	var listed := game_state.get_allocated_passive_node_list()
+
+	assert_eq(listed.size(), 5)
+	assert_eq(listed[4].id, "glut:keystone")
+	assert_eq(listed[4].kind, PassiveNode.Kind.KEYSTONE)

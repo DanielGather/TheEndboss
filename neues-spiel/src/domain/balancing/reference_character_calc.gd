@@ -45,7 +45,16 @@ static func get_talent_nodes(
 	return nodes
 
 
-## Die Spielerstärke der Figur (normiert wie im Spiel, mit Talenten).
+## Die vergebenen Knoten des Passivbaums der Figur (unbekannte fehlen; `GameContent` meldet sie).
+static func get_passive_nodes(
+	figure: ReferenceCharacterDef, content: GameContent
+) -> Array[PassiveNode]:
+	return PassiveAllocation.find_nodes(
+		PassiveTree.build(content.passive_tree), figure.passive_nodes
+	)
+
+
+## Die Spielerstärke der Figur (normiert wie im Spiel, mit Talenten und Schlüsselknoten).
 static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -> PlayerPowerResult:
 	return PlayerPower.compute(
 		compute_stats(figure, content),
@@ -53,7 +62,8 @@ static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -
 		content.dungeon.abilities.fireball,
 		content.character_config,
 		content.dungeon.power,
-		get_talent_nodes(figure, content)
+		get_talent_nodes(figure, content),
+		get_passive_nodes(figure, content)
 	)
 
 
@@ -68,5 +78,6 @@ static func compute_breakdown(
 		get_talent_nodes(figure, content),
 		content.dungeon.abilities.fireball,
 		content.character_config,
-		content.dungeon.power
+		content.dungeon.power,
+		get_passive_nodes(figure, content)
 	)
