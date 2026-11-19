@@ -745,7 +745,7 @@ Grundlage: `docs/PRD_Balancing_Simulation.md` (Stand 17.11.2026, Entscheidungen 
 - [x] **Etappe 5: Dungeon headless** — Dungeon-Feuerbälle, Fähigkeiten und Trefferanwendung als Domain, Treffer-Filter der Gegner, `DungeonSimulationRunner`, 20 Läufe je Zelle — *neu*
 - [x] **Etappe 6: Referenzfiguren** — Kein Gear, Normales Gear, Viel gegrindet, Mittleres Gear, Endgear (Daniels Freigabe 19.11., ohne Kunstwerke) — *neu*
 - [x] **Etappe 7: Dev-Fenster „Balancing-Simulation“** — Tabelle, Rechnung im Hintergrund auf allen Kernen, Fortschritt, Abbrechen — *neu*
-- [ ] **Etappe 8: Kalibrieren mit Daniel** — Ausweich-Chancen, Bewegung im Dungeon, Abgleich mit dem Spielgefühl — *neu*
+- [ ] **Etappe 8: Kalibrieren mit Daniel** — Bewegung der Figur erledigt (19.11.); offen: Ausweich-Chancen, Abgleich mit dem Spielgefühl — *neu*
 - [x] **Etappe 9: Leitfaden** — Simulierbarkeit als Pflicht in beiden Checklisten, Regel-Test — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
