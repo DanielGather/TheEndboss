@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Neu: Der Magnet im Dungeon. Nach 60 s Laufzeit und danach alle 60 s erscheint ein roter Magnet mit leuchtendem Schein, ein Stück von dir entfernt (400 bis 1100 weit, höchstens einer zugleich). Läufst du hin und hebst ihn auf, breitet sich ein roter Ring von dir über den Bildschirm aus, über dir steht „Magnet!“, und alle EXP-Orbs und Item-Drops im Feld fliegen schnell zu dir. Sie zählen wie gewohnt, sobald sie dich erreichen (EXP, Level-ups, Material, Funkenseelen). Das Upgrade Magnetismus vergrößert auch den Radius, in dem du den Magnet aufhebst. Im Regeln-Fenster steht er unter Beute
 - Neu: Der Deathknight hat ein Aussehen. Statt des Kreises kämpft ein dunkler Ritter mit roter Sense: Er läuft, holt zum Sturm aus und stößt nach vorn, wirft die Kette mit einem Schlag, zaubert die Frostnova, zuckt bei Treffern und bleibt nach dem Sieg liegen
 - Geändert: Der Deathknight steht nicht mehr still. Er läuft dir nach (Tempo 150), und Berührung macht Schaden. Ab 75 % und 50 % Leben beginnt eine neue Phase
 - Geändert: Der Deathknight ist deutlich stärker und braucht Warlock-Ausrüstung: 350 Leben (vorher 100), Schild 120 (50), sein Flächenzauber ist nach 25 s fertig (30 s). Die empfohlene Stärke für Stufe 1 ist 335 (vorher 220)

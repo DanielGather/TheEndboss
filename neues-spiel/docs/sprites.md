@@ -95,3 +95,11 @@ Kopiert am 12.11.2026 aus dem Pack „Tiny RPG Character Asset Pack 02" (Variant
 | `enemies/shield_bearer/Black Knight_B_Death.png` | 400×100 | 4 | `death`: Bilder 1–4, 8 fps, einmal, danach ausblenden |
 
 Die Opferseele desselben Bosses nutzt die vorhandenen Ghostfire-Sheets aus `assets/enemies/ghostfire_mage/`, türkis getönt über `modulate`.
+
+## Magnet (`assets/items/magnet_24x24.png`, PRD_Magnet_Pickup)
+
+Von Daniel abgelegt am 19.11.2026. Ein Einzelbild, kein Sheet: roter Hufeisenmagnet mit grauen Polen, schräg nach links unten geöffnet. Geprüft: 24 × 24 px, RGBA, Inhalt x 1–22, y 1–22 (1 px Rand ringsum). Gezeichnet wie ein Item-Drop: `MagnetPickupConfig.texture`, Skalierung 1,5 (36 px in der Welt), Filter Nearest über die Wurzel der Dungeon-Welt. Darunter liegt ein Leuchtkreis aus einem Verlauf im Code (kein Bild), Radius 26.
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `items/magnet_24x24.png` | 24×24 | 1 | `DungeonConfig.magnet.texture`, `sprite_scale` 1,5 |
