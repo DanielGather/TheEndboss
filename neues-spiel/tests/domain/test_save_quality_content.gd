@@ -67,13 +67,16 @@ func test_a_quality_on_a_frame_is_rejected() -> void:
 	assert_rejected(read_document(document), ErrorCodes.SAVE_ITEM_QUALITY_NOT_ALLOWED, "debug-1")
 
 
-func test_a_quality_on_a_boss_item_is_rejected() -> void:
+# Behoben (19.11.2026): Höhere Boss-Stufen geben ihre Beute in einer Qualität (PRD Balancing-
+# Leiter 7.3); die Prüfung lehnte das noch ab, und Daniels Spielstand ließ sich nicht mehr laden
+# („item_qualities: "boss-loot-2" (warlock_boots) darf keine Qualität haben“).
+func test_a_quality_on_a_boss_item_loads() -> void:
 	var document := _document()
 	document["item_qualities"] = {"debug-0": TIER.ARTWORK, "boss-loot-0": TIER.FINE}
 
-	assert_rejected(
-		read_document(document), ErrorCodes.SAVE_ITEM_QUALITY_NOT_ALLOWED, "boss-loot-0"
-	)
+	var save_data := assert_loaded(read_document(document))
+
+	assert_eq(save_data.item_qualities["boss-loot-0"], TIER.FINE)
 
 
 func test_an_unknown_effect_id_is_rejected() -> void:
