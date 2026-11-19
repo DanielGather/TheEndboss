@@ -163,14 +163,13 @@ func _ready() -> void:
 	_numbers = DungeonDamageNumbers.create(_damage_numbers, damage_number_scene)
 	_hit_applier = DungeonHitApplier.create(_horde, _numbers, _lifesteal_budget, _content)
 	_behaviors = UpgradeBehaviors.create(%Sparks as SparkView, %Phoenix as PhoenixView)
-	_unlocked = UnlockedAbilities.create(
-		_content.abilities,
-		_config.upgrade_limits,
+	var ability_views := UnlockedAbilityViews.create(
 		%Firewave as FirewaveView,
 		%FlameCloak as FlameCloakView,
 		%MeteorShower as MeteorShowerView,
 		%Firestorm as FirestormView
 	)
+	_unlocked = UnlockedAbilities.create(_content.abilities, _config.upgrade_limits, ability_views)
 	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()

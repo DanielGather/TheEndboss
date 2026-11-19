@@ -1,5 +1,5 @@
 class_name DungeonDamageNumbers
-extends RefCounted
+extends HitNumberDisplay
 ## Die Schadenszahlen und Hinweise im Dungeon-Lauf: Jede Zahl ist eine eigene Szene
 ## (`DamageNumber`) in der Ebene der Welt und spielt ihren Ton (`DungeonAudioCues`). Aus der Welt
 ## herausgelöst, damit Welt und Trefferanwendung (`DungeonHitApplier`) sie teilen.

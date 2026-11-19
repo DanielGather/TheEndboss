@@ -3,18 +3,20 @@ extends RefCounted
 ## Wendet die Treffer der Fähigkeiten im Lauf an (`applyAbilityDamage` in AbilityController.ts in
 ## TheIdle): Schaden am Gegner mit Schadenszahl an seinem Kopf. Gezählt wird die volle Zahl jedes
 ## Treffers (wie in der Referenz), daraus heilt der Lebensraub. Aus der Welt herausgelöst, damit die
-## Welt Platz behält. Die Regeln des Lebensraubs liest es bei jedem Treffer aus den Inhalten; die
-## Heilung führt `heal_by_lifesteal` aus (`PlayerVitals.heal`). Zustand eines Laufs.
+## Welt Platz behält und die Balancing-Simulation dieselbe Anwendung ohne Szene nutzt (ihre Zahlen
+## zeigt eine `HitNumberDisplay`: in der Welt die Szenen, in der Simulation nichts). Die Regeln des
+## Lebensraubs liest es bei jedem Treffer aus den Inhalten; die Heilung führt `heal_by_lifesteal`
+## aus (`PlayerVitals.heal`). Zustand eines Laufs.
 
 var _horde: EnemyHorde
-var _numbers: DungeonDamageNumbers
+var _numbers: HitNumberDisplay
 var _lifesteal_budget: LifestealBudget
 var _content: DungeonContent
 
 
 static func create(
 	horde: EnemyHorde,
-	numbers: DungeonDamageNumbers,
+	numbers: HitNumberDisplay,
 	lifesteal_budget: LifestealBudget,
 	content: DungeonContent
 ) -> DungeonHitApplier:

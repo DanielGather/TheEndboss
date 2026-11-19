@@ -1,0 +1,43 @@
+class_name UnlockedAbilitiesDisplay
+extends RefCounted
+## Was die freigeschalteten Fähigkeiten eines Laufs zeigen (`UnlockedAbilities`): Im Spiel zeigt es
+## die Welt mit ihren Ansichten (`UnlockedAbilityViews`), die Balancing-Simulation zeigt nichts.
+## Basisklasse: zeigt nichts.
+
+
+## Die Wellen der Feuerwelle altern um `delta_ms` (jedes Bild, auch ohne Feuerwelle).
+func advance_firewave(_delta_ms: float) -> void:
+	pass
+
+
+## Ein Puls der Feuerwelle.
+func show_firewave_pulse(_pulse: AreaPulse) -> void:
+	pass
+
+
+## Der Flammenmantel um `center` mit diesem Radius; `delta_ms` treibt seine Animation.
+func show_flame_cloak(_center: Vector2, _radius_px: float, _delta_ms: float) -> void:
+	pass
+
+
+## Der Flammenmantel ist nicht mehr da (vom Feuersturm ersetzt).
+func hide_flame_cloak() -> void:
+	pass
+
+
+## Die Einschlagzonen des Meteorschauers.
+func show_meteor_zones(_zones: Array[HazardZone]) -> void:
+	pass
+
+
+## Der Wirbel des Feuersturms um `center`: Radius, Ausdehnung des Pulses, das Delta der Animation,
+## und ob der Puls in diesem Bild seinen Höhepunkt erreicht hat.
+func show_firestorm(
+	_center: Vector2, _radius_px: float, _scale_factor: float, _delta_ms: float, _peak: bool
+) -> void:
+	pass
+
+
+## Der Feuersturm ist nicht mehr da.
+func hide_firestorm() -> void:
+	pass
