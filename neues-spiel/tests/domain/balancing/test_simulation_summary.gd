@@ -42,6 +42,7 @@ func test_known_results_give_the_hand_computed_summary() -> void:
 	assert_eq(summary.fight_time_p10_s, 10.0)
 	assert_eq(summary.fight_time_p90_s, 100.0)
 	assert_eq(summary.median_remaining_hp_at_victory, 0.5)
+	assert_eq(summary.median_time_at_defeat_s, 55.0, "Niederlagen nach 10 und 100 s")
 	assert_almost_eq(summary.mean_hits_taken[CombatMechanic.Kind.ARCANE_ORB], 1.2, 0.0001)
 	assert_almost_eq(summary.mean_misses, 1.0, 0.0001)
 
@@ -59,6 +60,7 @@ func test_without_a_victory_the_remaining_life_is_zero() -> void:
 	assert_eq(summary.success_rate, 0.0)
 	assert_eq(summary.median_remaining_hp_at_victory, 0.0)
 	assert_eq(summary.median_fight_time_s, 13.0)
+	assert_eq(summary.median_time_at_defeat_s, 13.0)
 
 
 func test_no_results_give_an_empty_summary() -> void:

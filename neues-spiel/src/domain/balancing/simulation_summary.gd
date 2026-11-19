@@ -22,6 +22,9 @@ var fight_time_p10_s: float
 var fight_time_p90_s: float
 ## Median des Restlebens bei Sieg als Anteil (0 bis 1); 0 ohne Sieg.
 var median_remaining_hp_at_victory: float
+## Median der erreichten Zeit bei Niederlage in Sekunden (im Dungeon: wie lange die Figur
+## durchhält); 0 ohne Niederlage.
+var median_time_at_defeat_s: float
 ## Mittlere Treffer je Kampf und Mechanik.
 var mean_hits_taken: Dictionary[CombatMechanic.Kind, float] = {}
 ## Mittleres Ausweichen je Kampf und Mechanik.
@@ -38,6 +41,7 @@ static func from_results(results: Array[SimulationRunResult]) -> SimulationSumma
 		return summary
 	var times: Array[float] = []
 	var victory_hp: Array[float] = []
+	var defeat_times: Array[float] = []
 	var victories := 0
 	var timeouts := 0
 	var misses := 0
@@ -47,6 +51,8 @@ static func from_results(results: Array[SimulationRunResult]) -> SimulationSumma
 		if result.is_victory:
 			victories += 1
 			victory_hp.append(result.remaining_hp_fraction)
+		else:
+			defeat_times.append(result.fight_time_s)
 		if result.is_timed_out:
 			timeouts += 1
 		_add_counts(summary.mean_hits_taken, result.hits_taken)
@@ -59,6 +65,7 @@ static func from_results(results: Array[SimulationRunResult]) -> SimulationSumma
 	summary.fight_time_p10_s = percentile(times, 0.1)
 	summary.fight_time_p90_s = percentile(times, 0.9)
 	summary.median_remaining_hp_at_victory = median(victory_hp)
+	summary.median_time_at_defeat_s = median(defeat_times)
 	summary.mean_misses = misses / count
 	_divide(summary.mean_hits_taken, count)
 	_divide(summary.mean_dodges, count)

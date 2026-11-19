@@ -28,13 +28,16 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 }
 
 @export_group("Durchläufe")
-## Simulierte Kämpfe je Zelle der Tabelle (mindestens 1). Startwert 500 (Daniel, 18.11.2026):
-## Kompromiss aus Genauigkeit und Rechenzeit.
+## Simulierte Kämpfe je Boss-Zelle der Tabelle (mindestens 1). Startwert 500 (Daniel,
+## 18.11.2026): Kompromiss aus Genauigkeit und Rechenzeit.
 @export var runs_per_cell: int = 500
+## Simulierte Läufe je Dungeon-Zelle (mindestens 1). Startwert 20 (Daniel, 19.11.2026): Ein Lauf
+## durch die Krypta dauert mit hunderten Gegnern viele Sekunden Rechenzeit, 500 wären Stunden.
+@export var dungeon_runs_per_cell: int = 20
 ## Fester Zeitschritt eines simulierten Kampfs in ms (größer als 0). Beispiel: 50.
 @export var time_step_ms: float = 50.0
 ## Kampfzeit in Sekunden, nach der ein Durchlauf als Niederlage zählt (größer als 0), damit nie ein
-## Kampf endlos läuft. Beispiel: 600 = 10 Minuten.
+## Kampf oder Dungeon-Lauf endlos läuft. Beispiel: 600 = 10 Minuten.
 @export var time_limit_s: float = 600.0
 
 @export_group("Kampf (dieselben Configs wie die Arena)")
@@ -44,9 +47,11 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var player_combat_config: PlayerCombatConfig
 ## Blink: Abklingzeit, Weite, Unverwundbarkeit (wie `boss_arena.tscn`).
 @export var blink_config: BlinkConfig
-## Feuerball: Tempo, Basis-Abklingzeit, Trefferradius, Rand (wie `fireball_weapon.tscn`).
+## Feuerball: Tempo, Basis-Abklingzeit, Trefferradius, Rand (wie `fireball_weapon.tscn` und
+## `dungeon_fireball.tscn`).
 @export var fireball_config: FireballConfig
-## Hitbox, Stabspitze und Blickrichtung der Figur (wie `player_character.tscn`).
+## Hitbox, Stabspitze und Blickrichtung der Figur (wie `player_character.tscn`, in der Arena und im
+## Dungeon).
 @export var wizard_config: WizardSpriteConfig
 
 @export_group("Warlock (dieselben Configs wie warlock_boss.tscn)")
@@ -107,6 +112,10 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if runs_per_cell < 1:
 		problems.append("runs_per_cell muss mindestens 1 sein (ist %d)." % runs_per_cell)
+	if dungeon_runs_per_cell < 1:
+		problems.append(
+			"dungeon_runs_per_cell muss mindestens 1 sein (ist %d)." % dungeon_runs_per_cell
+		)
 	problems.append_array(ConfigChecks.find_positive_problems("time_step_ms", time_step_ms))
 	problems.append_array(ConfigChecks.find_positive_problems("time_limit_s", time_limit_s))
 	for config_name: String in [

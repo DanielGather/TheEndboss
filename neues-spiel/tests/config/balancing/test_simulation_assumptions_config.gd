@@ -25,6 +25,7 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	var assumptions := configs[0] as SimulationAssumptionsConfig
 	assert_eq(assumptions.validate(), [] as Array[String])
 	assert_eq(assumptions.runs_per_cell, 500)
+	assert_eq(assumptions.dungeon_runs_per_cell, 20)
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		assert_eq(assumptions.get_dodge_chance(kind), 0.7, CombatMechanic.Kind.keys()[kind])
 
@@ -51,6 +52,7 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 		as SimulationAssumptionsConfig
 	)
 	assumptions.runs_per_cell = 0
+	assumptions.dungeon_runs_per_cell = 0
 	assumptions.time_step_ms = 0.0
 	assumptions.time_limit_s = -1.0
 	assumptions.arcane_orb_dodge_chance = 1.5
@@ -59,11 +61,12 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 	var problems := assumptions.validate()
 
 	assert_true(problems.has("runs_per_cell muss mindestens 1 sein (ist 0)."))
+	assert_true(problems.has("dungeon_runs_per_cell muss mindestens 1 sein (ist 0)."))
 	assert_true(problems.has("time_step_ms muss endlich und größer als 0 sein (ist 0.0)."))
 	assert_true(problems.has("time_limit_s muss endlich und größer als 0 sein (ist -1.0)."))
 	assert_true(problems.has("arcane_orb_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
 	assert_true(problems.has("contact_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
-	assert_eq(problems.size(), 5)
+	assert_eq(problems.size(), 6)
 
 
 func test_blink_averts_only_the_fire_wall_and_the_bone_cage() -> void:
@@ -123,3 +126,27 @@ func test_the_simulation_uses_the_configs_of_the_real_fight() -> void:
 		var in_scene := _scene_property(pair[1], pair[2]) as Resource
 		assert_not_null(in_scene, "%s in %s" % [pair[2], pair[1]])
 		assert_eq(used.resource_path, in_scene.resource_path, pair[2])
+
+
+# Auch der Dungeon-Lauf der Simulation nutzt die Configs der Welt: denselben Feuerball und dieselbe
+# Figur (die Welt setzt `player_character.tscn` ohne eigene Config ein).
+func test_the_dungeon_simulation_uses_the_configs_of_the_dungeon_world() -> void:
+	var assumptions := load(ASSUMPTIONS_PATH) as SimulationAssumptionsConfig
+	var fireball := (
+		_scene_property(
+			"res://src/features/dungeon/abilities/dungeon_fireball.tscn", "fireball_config"
+		)
+		as Resource
+	)
+	assert_eq(fireball.resource_path, assumptions.fireball_config.resource_path)
+
+	var state := (load("res://src/features/dungeon/dungeon_world.tscn") as PackedScene).get_state()
+	var player_index := -1
+	for index in state.get_node_count():
+		if state.get_node_name(index) == &"Player":
+			player_index = index
+	assert_gt(player_index, -1, "Figur in der Welt")
+	var instance := state.get_node_instance(player_index)
+	assert_eq(instance.resource_path, "res://src/features/player/player_character.tscn")
+	for property_index in state.get_node_property_count(player_index):
+		assert_ne(state.get_node_property_name(player_index, property_index), &"config")
