@@ -1,10 +1,11 @@
 class_name DeathknightBoss
 extends BossCharacter
 ## Der Deathknight als Szene, der zweite Boss (PRD Boss2_Deathknight): Sie besitzt den
-## Domain-Zustand (`DeathknightState`: Leben, Phase, Bewegung, Schild und Kollisionskreis), zeigt
-## ihn als Kreis (`DeathknightBody`) mit Lebensleiste und, darüber, Schildleiste und meldet seinen
-## Tod. Er läuft der Figur nach und fügt Kontaktschaden zu (den wendet die Arena an, wie beim
-## Warlock). Ist er besiegt, verschwinden Körper und Leiste, und er tut nichts mehr.
+## Domain-Zustand (`DeathknightState`: Leben, Phase, Bewegung, Fähigkeiten, Schild und
+## Kollisionskreis), zeigt ihn als Ritter (`DeathknightBody`, Black Knight_C) mit Lebensleiste und,
+## darüber, Schildleiste und meldet seinen Tod. Er läuft der Figur nach und fügt Kontaktschaden zu
+## (den wendet die Arena an, wie beim Warlock). Ist er besiegt, stirbt der Ritter, die Leisten
+## verschwinden, und er tut nichts mehr.
 
 ## Alle Zahlen: Leben, Phasen, Bewegung, Fähigkeiten, Schild, Heilung, Hitbox, Körper, Leisten,
 ## Debug.
@@ -76,17 +77,23 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
 	_grip_view.show_grip(_state.get_death_grip(), _state.get_position())
 	_nova_view.show_nova(_state.get_frost_nova())
+	_body.show_state(
+		DeathknightAnimation.choose(_state, config.look.stationary_speed_threshold),
+		DeathknightAnimation.is_facing_right(_state, player.center)
+	)
 	return damage_to_player
 
 
 ## Schaden am Boss (der Feuerball der Spielfigur, Regel 9): Er trifft erst das Schild, der Rest das
-## Leben. Bei 0 Leben ist er besiegt: Körper und Leisten verschwinden, und `defeated` wird gemeldet
-## (einmal).
+## Leben; der Ritter zuckt (`hurt`). Bei 0 Leben ist er besiegt: Er stirbt (`death`, er bleibt
+## liegen), die Leisten verschwinden, und `defeated` wird gemeldet (einmal).
 func take_damage(amount: float) -> void:
 	if _state == null:
 		return
 	_state.take_damage(amount)
 	_sync_bars()
+	if amount > 0.0:
+		_body.play_hurt()
 	if _state.is_defeated() and not _has_announced_defeat:
 		_announce_defeat()
 
@@ -206,7 +213,7 @@ func _announce_phase() -> void:
 
 func _announce_defeat() -> void:
 	_has_announced_defeat = true
-	_body.visible = false
+	_body.play_death()
 	_health_bar.visible = false
 	_shield_bar.visible = false
 	_cast_bar.visible = false

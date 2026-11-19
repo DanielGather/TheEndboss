@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="DeathknightLook" format=3]
+
+[ext_resource type="Script" uid="uid://drnx6wribiaxh" path="res://src/config/deathknight_look.gd" id="1_look"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="2_clip"]
+[ext_resource type="Texture2D" uid="uid://bkrx5xej66or8" path="res://assets/boss/deathknight/Black Knight_C_Idle.png" id="3_idle"]
+[ext_resource type="Texture2D" uid="uid://uca0jc120cl4" path="res://assets/boss/deathknight/Black Knight_C_Walk.png" id="4_walk"]
+[ext_resource type="Texture2D" uid="uid://b30y5cpphs1ip" path="res://assets/boss/deathknight/Black Knight_C_Hurt.png" id="5_hurt"]
+[ext_resource type="Texture2D" uid="uid://dfrtg0uicjw2n" path="res://assets/boss/deathknight/Black Knight_C_Death.png" id="6_death"]
+[ext_resource type="Texture2D" uid="uid://y0pmvniuvc2u" path="res://assets/boss/deathknight/Black Knight_C_Attack01.png" id="7_attack1"]
+[ext_resource type="Texture2D" uid="uid://brs4k0fv2hqqc" path="res://assets/boss/deathknight/Black Knight_C_Attack02.png" id="8_attack2"]
+[ext_resource type="Texture2D" uid="uid://bfb2f0ij1cktk" path="res://assets/boss/deathknight/Black Knight_C_Attack03(No beam effects).png" id="9_attack3"]
+
+[sub_resource type="Resource" id="Resource_idle"]
+script = ExtResource("2_clip")
+sheet = ExtResource("3_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_walk"]
+script = ExtResource("2_clip")
+sheet = ExtResource("4_walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[sub_resource type="Resource" id="Resource_hurt"]
+script = ExtResource("2_clip")
+sheet = ExtResource("5_hurt")
+frames = Array[int]([1, 2, 3, 4])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_death"]
+script = ExtResource("2_clip")
+sheet = ExtResource("6_death")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+fps = 8.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_charge_windup"]
+script = ExtResource("2_clip")
+sheet = ExtResource("8_attack2")
+frames = Array[int]([1, 2, 3, 4])
+fps = 4.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_charge_dash"]
+script = ExtResource("2_clip")
+sheet = ExtResource("8_attack2")
+frames = Array[int]([5])
+loop = false
+
+[sub_resource type="Resource" id="Resource_charge_recovery"]
+script = ExtResource("2_clip")
+sheet = ExtResource("8_attack2")
+frames = Array[int]([6, 7, 8, 9])
+fps = 5.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_grip_aim"]
+script = ExtResource("2_clip")
+sheet = ExtResource("7_attack1")
+frames = Array[int]([1, 2, 3, 4])
+fps = 5.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_grip_throw"]
+script = ExtResource("2_clip")
+sheet = ExtResource("7_attack1")
+frames = Array[int]([5, 6, 7, 8])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_nova"]
+script = ExtResource("2_clip")
+sheet = ExtResource("9_attack3")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+fps = 9.3
+loop = false
+
+[resource]
+script = ExtResource("1_look")
+idle = SubResource("Resource_idle")
+walk = SubResource("Resource_walk")
+hurt = SubResource("Resource_hurt")
+death = SubResource("Resource_death")
+charge_windup = SubResource("Resource_charge_windup")
+charge_dash = SubResource("Resource_charge_dash")
+charge_recovery = SubResource("Resource_charge_recovery")
+grip_aim = SubResource("Resource_grip_aim")
+grip_throw = SubResource("Resource_grip_throw")
+nova = SubResource("Resource_nova")

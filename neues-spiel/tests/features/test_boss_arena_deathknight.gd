@@ -215,8 +215,8 @@ func test_after_the_victory_two_deathknight_items_are_offered() -> void:
 	assert_true((result_screen_of(arena).get_node("%LootChoice") as Control).visible)
 
 
-func test_the_boss_vanishes_with_the_victory() -> void:
+func test_the_knight_dies_with_the_victory() -> void:
 	var arena := _build_deathknight_arena()
 	_defeat_the_deathknight(arena)
 
-	assert_false(_deathknight_of(arena).get_body().visible)
+	assert_eq(_deathknight_of(arena).get_body().get_animation_name(), DeathknightLook.CLIP_DEATH)

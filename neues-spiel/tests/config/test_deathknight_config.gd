@@ -8,6 +8,7 @@ extends GutTest
 
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CONFIG_PATH: String = "res://src/config/deathknight_config.tres"
+const LOOK_PATH: String = "res://src/config/deathknight_look.tres"
 
 
 func _valid_config() -> DeathknightConfig:
@@ -21,6 +22,7 @@ func _valid_config() -> DeathknightConfig:
 	config.charge = DeathknightChargeConfig.new()
 	config.death_grip = DeathGripConfig.new()
 	config.frost_nova = FrostNovaConfig.new()
+	config.look = load(LOOK_PATH) as DeathknightLook
 	return config
 
 
@@ -51,22 +53,12 @@ func test_the_real_config_has_the_calibrated_values() -> void:
 	assert_eq(config.area_cast.cast_duration_ms, 25000.0)
 	assert_eq(config.miss_heal_percent_of_max_hp, 2.0)
 	assert_eq(config.hitbox_radius, 60.0)
-	assert_eq(config.body_radius, 60.0)
+	assert_not_null(config.look)
 	assert_not_null(config.health_bar)
 	assert_not_null(config.shield)
 	assert_not_null(config.shield_bar)
 	assert_not_null(config.area_cast)
 	assert_not_null(config.cast_bar)
-
-
-func test_the_hitbox_and_the_visible_body_are_separate_values() -> void:
-	# Regel 8: Hitbox-Radius und sichtbare Größe sind bewusst unabhängig.
-	var config := _valid_config()
-
-	config.body_radius = 90.0
-
-	assert_eq(config.hitbox_radius, 60.0)
-	assert_eq(config.validate(), [] as Array[String])
 
 
 func test_the_config_has_no_player_values() -> void:
@@ -104,24 +96,11 @@ func test_the_miss_heal_lies_between_0_and_100_percent() -> void:
 		assert_eq(config.validate(), [] as Array[String], str(valid_percent))
 
 
-func test_the_radii_must_be_finite_and_greater_than_zero() -> void:
+func test_the_hitbox_must_be_finite_and_greater_than_zero() -> void:
 	for invalid_radius: float in [0.0, -1.0, INF, NAN]:
 		var config := _valid_config()
 		config.hitbox_radius = invalid_radius
 		assert_string_contains(_problems_of(config), "hitbox_radius", str(invalid_radius))
-
-		config = _valid_config()
-		config.body_radius = invalid_radius
-		assert_string_contains(_problems_of(config), "body_radius", str(invalid_radius))
-
-
-func test_the_outline_may_be_zero_but_not_negative() -> void:
-	var config := _valid_config()
-	config.outline_width = 0.0
-	assert_eq(config.validate(), [] as Array[String], "kein Rand")
-
-	config.outline_width = -1.0
-	assert_string_contains(_problems_of(config), "outline_width")
 
 
 func test_the_debug_line_must_be_finite_and_greater_than_zero() -> void:

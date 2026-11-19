@@ -18,6 +18,7 @@ func _valid_config() -> DeathknightConfig:
 	config.charge = DeathknightChargeConfig.new()
 	config.death_grip = DeathGripConfig.new()
 	config.frost_nova = FrostNovaConfig.new()
+	config.look = load("res://src/config/deathknight_look.tres") as DeathknightLook
 	return config
 
 

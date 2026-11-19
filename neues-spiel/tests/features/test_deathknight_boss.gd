@@ -120,12 +120,14 @@ func test_zero_life_defeats_the_boss_and_announces_it_once() -> void:
 	assert_signal_emit_count(boss, "defeated", 1)
 
 
-func test_a_defeated_boss_disappears() -> void:
+func test_a_defeated_boss_dies_and_his_bar_disappears() -> void:
+	# Der Ritter bleibt liegen (Clip `death`), die Leiste verschwindet.
 	var boss := _build_boss()
 
 	boss.take_damage(100.0)
 
-	assert_false(boss.get_body().visible)
+	assert_true(boss.get_body().visible)
+	assert_eq(boss.get_body().get_animation_name(), DeathknightLook.CLIP_DEATH)
 	assert_false((boss.get_node("%HealthBar") as EntityHealthBar).visible)
 
 
