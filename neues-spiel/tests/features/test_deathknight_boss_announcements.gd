@@ -14,6 +14,7 @@ var _announcements: Array[String] = []
 func _build_boss() -> DeathknightBoss:
 	var boss := DeathknightBossScene.instantiate() as DeathknightBoss
 	var config := boss.config.duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
 	DeathknightFixture.make_still(config)
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0

@@ -12,6 +12,7 @@ const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 func _build_boss() -> DeathknightBoss:
 	var boss := DeathknightBossScene.instantiate() as DeathknightBoss
 	var config := boss.config.duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
 	var nova := config.frost_nova
 	DeathknightFixture.make_still(config)
 	config.frost_nova = nova

@@ -28,6 +28,19 @@ static func make_still(config: DeathknightConfig) -> void:
 	config.frost_nova.enabled = false
 
 
+## Die Zahlen der ersten Version (100 Leben, Schild 50, Zauber 30 s), mit denen die Tests der Szene
+## rechnen; seit der Kalibrierung (PRD Boss2, Etappe 6) sind sie im echten Kampf höher. Die echten
+## Werte prüfen `test_deathknight_config` und `test_deathknight_fight_config`. Ersetzt Schild und
+## Zauber durch Kopien, damit die geladene Resource unverändert bleibt.
+static func keep_first_values(config: DeathknightConfig) -> void:
+	config.max_hp = 100.0
+	config.shield = config.shield.duplicate() as BossShieldConfig
+	config.shield.max_shield = 50.0
+	config.shield.start_shield = 50.0
+	config.area_cast = config.area_cast.duplicate() as AreaCastConfig
+	config.area_cast.cast_duration_ms = 30000.0
+
+
 ## Eine Figur in der Ecke links oben, weit weg vom Boss in der Mitte.
 static func far_player() -> CircleHitbox:
 	return CircleHitbox.create(Vector2(120.0, 120.0), 18.0)

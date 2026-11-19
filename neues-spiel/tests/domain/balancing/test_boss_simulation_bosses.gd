@@ -23,8 +23,12 @@ func _target(target_id: int, kind: CombatTarget.Kind) -> CombatTarget:
 
 
 func test_the_deathknight_fight_is_reproducible() -> void:
-	var first := BossSimulationRunner.run_boss("deathknight", 1, _fighter(3.0), _content, 3)
-	var second := BossSimulationRunner.run_boss("deathknight", 1, _fighter(3.0), _content, 3)
+	# Seit PRD Boss2 (19.11.2026) greift er an und hat Schild 120 gegen 25 s Zauber: Die Figur
+	# braucht genug Schaden und weicht hier allem aus.
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
+		_content.simulation.set(CombatMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance", 1.0)
+	var first := BossSimulationRunner.run_boss("deathknight", 1, _fighter(6.0), _content, 3)
+	var second := BossSimulationRunner.run_boss("deathknight", 1, _fighter(6.0), _content, 3)
 
 	assert_true(first.is_victory)
 	assert_eq(first.fight_time_s, second.fight_time_s)

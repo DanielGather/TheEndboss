@@ -100,7 +100,8 @@ func test_shield_cast_and_miss_heal_are_explained() -> void:
 
 	var shield := _texts_of(_section(data, "Schild und Flächenzauber"))
 	assert_string_contains(shield[1], "75 %, 50 %, 25 %")
-	assert_string_contains(shield[2], "30 s lang")
+	assert_string_contains(shield[0], "die ersten 120 Schaden")
+	assert_string_contains(shield[2], "25 s lang")
 	assert_string_contains(_texts_of(_section(data, "Heilung bei Fehlschuss"))[0], "um 2 %")
 
 

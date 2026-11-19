@@ -2,11 +2,13 @@ extends ArenaEncounterTestCase
 
 # Neu, ohne Vorbild in TheIdle: die Arena gegen den Deathknight, den zweiten Boss (eine geerbte
 # Szene der Boss-Arena mit anderem Boss und anderem Kampf). Die Spielfigur bleibt dieselbe: derselbe
-# Feuerball, derselbe Blink, dieselben Werte. Der Boss ist ein Kreis, der still in der Mitte steht,
+# Feuerball, derselbe Blink, dieselben Werte. Der Boss ist ein Kreis, der der Figur nachläuft,
 # Kontaktschaden macht und Feuerbälle aufnimmt. Das Ergebnis wird unter "deathknight" gebucht; er
 # hat noch keine Beute, nach dem Sieg gibt es nichts zu wählen.
 #
-# Zahlen: Boss bei (900, 506,5) mit Radius 60 und 100 Leben, Figur bei (900, 893) mit Hitbox-Radius
+# Zahlen der ersten Version (`DeathknightFixture.keep_first_values`; der echte Kampf ist seit PRD
+# Boss2 Etappe 6 stärker): Boss bei (900, 506,5) mit Radius 60 und 100 Leben, Figur bei (900, 893)
+# mit Hitbox-Radius
 # 18 (Abstand 386,5, weit außerhalb der Berührung), Basis-Angriffsschaden 1 (Seed 14, kein Krit),
 # Kontaktschaden 10, Schild 50 (nimmt den Schaden vor dem Leben auf; das Schild selbst:
 # test_deathknight_boss_shield.gd).
@@ -25,6 +27,11 @@ func _build_deathknight_arena() -> BossArena:
 	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
 	add_child_autofree(arena)
 	weapon_of(arena).rng = seeded(14)
+	var boss := arena.get_boss() as DeathknightBoss
+	var config := boss.config.duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
+	boss.config = config
+	boss.begin(arena.arena_config.get_boss_start_position())
 	return arena
 
 

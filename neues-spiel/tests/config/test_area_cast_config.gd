@@ -19,11 +19,12 @@ func test_all_area_cast_config_files_are_valid() -> void:
 	assert_eq(deathknight.area_cast.validate(), [] as Array[String])
 
 
-func test_the_real_cast_is_on_and_takes_30_seconds() -> void:
+func test_the_real_cast_is_on_and_takes_25_seconds() -> void:
+	# PRD Boss2 Etappe 6 (19.11.2026): 25 s statt 30 s.
 	var cast_config := (load(DEATHKNIGHT_CONFIG_PATH) as DeathknightConfig).area_cast
 
 	assert_true(cast_config.is_enabled)
-	assert_eq(cast_config.cast_duration_ms, 30000.0)
+	assert_eq(cast_config.cast_duration_ms, 25000.0)
 
 
 func test_the_config_has_no_damage_value_because_the_cast_is_always_lethal() -> void:

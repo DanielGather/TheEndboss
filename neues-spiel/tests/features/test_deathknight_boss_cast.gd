@@ -16,6 +16,7 @@ const PLAYER: CircleHitbox = null
 
 func _config(is_cast_enabled: bool = true) -> DeathknightConfig:
 	var config := load("res://src/config/deathknight_config.tres").duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
 	config.area_cast = AreaCastConfig.new()
 	config.area_cast.cast_duration_ms = 10000.0
 	config.area_cast.is_enabled = is_cast_enabled

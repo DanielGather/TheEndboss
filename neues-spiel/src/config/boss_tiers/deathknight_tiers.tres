@@ -44,4 +44,4 @@ tiers = Array[ExtResource("2_tier")]([SubResource("tier_1"), SubResource("tier_2
 hp_curve = SubResource("hp_curve")
 damage_curve = SubResource("damage_curve")
 speed_curve = SubResource("speed_curve")
-base_recommended_power = 220.0
+base_recommended_power = 335.0

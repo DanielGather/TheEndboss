@@ -24,6 +24,7 @@ script = ExtResource("8_nova")
 
 [sub_resource type="Resource" id="Resource_area_cast"]
 script = ExtResource("4_cast")
+cast_duration_ms = 25000.0
 
 [sub_resource type="Resource" id="Resource_cast_bar"]
 script = ExtResource("1_bar")
@@ -44,6 +45,8 @@ value_font_size_px = 14
 
 [sub_resource type="Resource" id="Resource_shield"]
 script = ExtResource("3_shield")
+max_shield = 120.0
+start_shield = 120.0
 regen_hp_percent_thresholds = Array[float]([75.0, 50.0, 25.0])
 
 [sub_resource type="Resource" id="Resource_shield_bar"]
@@ -56,6 +59,7 @@ fill_color = Color(0.29803923, 0.6039216, 0.9019608, 1)
 
 [resource]
 script = ExtResource("2_config")
+max_hp = 350.0
 movement = SubResource("Resource_movement")
 charge = SubResource("Resource_charge")
 death_grip = SubResource("Resource_grip")

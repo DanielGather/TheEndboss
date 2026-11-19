@@ -38,13 +38,17 @@ func test_all_deathknight_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_config_has_the_values_of_the_first_version() -> void:
+func test_the_real_config_has_the_calibrated_values() -> void:
+	# PRD Boss2 Etappe 6 (19.11.2026): 350 Leben, Schild 120, Zauber 25 s.
 	var config := load(CONFIG_PATH) as DeathknightConfig
 	assert_not_null(config, "%s lässt sich nicht als DeathknightConfig laden" % CONFIG_PATH)
 	if config == null:
 		return
 
-	assert_eq(config.max_hp, 100.0)
+	assert_eq(config.max_hp, 350.0)
+	assert_eq(config.shield.max_shield, 120.0)
+	assert_eq(config.shield.start_shield, 120.0)
+	assert_eq(config.area_cast.cast_duration_ms, 25000.0)
 	assert_eq(config.miss_heal_percent_of_max_hp, 2.0)
 	assert_eq(config.hitbox_radius, 60.0)
 	assert_eq(config.body_radius, 60.0)

@@ -16,6 +16,7 @@ const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 
 func _config_without_shield() -> DeathknightConfig:
 	var config := load("res://src/config/deathknight_config.tres").duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0
 	config.shield.start_shield = 0.0

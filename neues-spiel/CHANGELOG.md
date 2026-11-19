@@ -2,6 +2,7 @@
 
 ## 0.1.7 – 08.11.2026
 - Geändert: Der Deathknight steht nicht mehr still. Er läuft dir nach (Tempo 150), und Berührung macht Schaden. Ab 75 % und 50 % Leben beginnt eine neue Phase
+- Geändert: Der Deathknight ist deutlich stärker und braucht Warlock-Ausrüstung: 350 Leben (vorher 100), Schild 120 (50), sein Flächenzauber ist nach 25 s fertig (30 s). Die empfohlene Stärke für Stufe 1 ist 335 (vorher 220)
 - Neu: Sturmangriff des Deathknight (alle 9 s, der erste nach 4 s): Er bleibt stehen, ein roter Streifen in deine Richtung warnt 1 s lang, dann stürmt er ihn entlang (bis 900 weit oder bis zum Rand, 35 Schaden). Geh zur Seite, die Richtung ändert sich nicht mehr
 - Neu: Todesgriff des Deathknight (ab 75 % Leben, alle 14 s): Eine blaue Linie zielt 0,8 s auf dich, dann wirft er eine Kette. Trifft sie, nimmst du 10 Schaden und bist 2 s gefesselt, du kannst nicht laufen. Danach schlägt an der Stelle der Todesstoß ein (60 Schaden). Mit Blink zerreißt du die Kette und kommst heraus
 - Neu: Frostnova des Deathknight (ab 50 % Leben, alle 11 s): Er bleibt stehen, ein hellblauer Kreis um ihn (Radius 260) füllt sich 1,4 s lang, dann friert die Fläche (40 Schaden). Lauf hinaus, der Kreis bleibt, wo er war. Der Deathknight macht immer nur eine dieser Fähigkeiten zugleich

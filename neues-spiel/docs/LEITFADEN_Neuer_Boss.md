@@ -13,9 +13,9 @@ Grundlage ist `docs/PRD_Balancing_Leiter.md`. Kurz gesagt: Jeder Inhalt hat eine
 | 1 | Krypta | 100 |
 | 2 | Warlock | 150 |
 | 3 | Dungeon 2 (Eisen) | noch offen |
-| 4 | Deathknight | 220 |
+| 4 | Deathknight | 335 (19.11.2026, = Mittleres Gear) |
 | 5 | Dungeon 3 | noch offen |
-| 6 | Seelenhirte | 320 |
+| 6 | Seelenhirte | 420 (19.11.2026, = Endgear) |
 
 Tore: Stufe 1 eines Dungeons schaltet den nächsten Dungeon frei (`DungeonDef.unlock_requirement`). Bosse sind immer spielbar.
 
