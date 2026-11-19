@@ -97,3 +97,18 @@ class FixedTargetsShepherd:
 
 	func get_targets() -> Array[CombatTarget]:
 		return _fixed
+
+
+# Daniel (19.11.2026): „Die Figur soll sich bewegen.“ In der Seelenernte tritt sie von einem Anker
+# zurück, der näher als ihre Stabspitze erscheint, und geht um den immunen Boss herum, wenn er die
+# Linie zu einem Anker verdeckt. Mit 100 % Ausweichen verliert Endgear die Ernte deshalb nicht mehr
+# (Seed 2: Anker direkt neben der Figur, Seed 8: Anker hinter dem Boss).
+func test_with_perfect_dodging_the_endgear_wins_the_soul_harvest() -> void:
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
+		_content.simulation.set(CombatMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance", 1.0)
+	var endgear := _content.balancing.get_reference_character("Endgear")
+	var fighter := SimulatedFighter.from_figure(endgear, _content)
+
+	for run_seed: int in [2, 8]:
+		var result := BossSimulationRunner.run_boss("soul_shepherd", 1, fighter, _content, run_seed)
+		assert_true(result.is_victory, "Seed %d" % run_seed)

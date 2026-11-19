@@ -9,8 +9,8 @@ extends PlayerHitFilter
 ## (PRD: „Blink wird genutzt, sobald verfügbar und eine Mechanik aktiv ist, die er abwenden kann“);
 ## das löst Blinkfeuer aus. Allen anderen weicht sie zu Fuß aus.
 ##
-## Die Figur bleibt dabei stehen: Ausweichen heißt hier, dass der Treffer nicht zählt, nicht, dass
-## sie sich bewegt (keine Positions-Simulation, PRD 2.2).
+## Ausweichen heißt hier, dass der Treffer nicht zählt, nicht, dass sie sich bewegt (keine
+## Positions-Simulation der Mechaniken, PRD 2.2). Wie die Figur läuft, regelt `SimulatedMovement`.
 
 ## Getroffen je Mechanik (für die Auswertung und die Kalibrierung).
 var hits: Dictionary[CombatMechanic.Kind, int] = {}

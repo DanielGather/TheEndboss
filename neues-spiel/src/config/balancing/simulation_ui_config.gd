@@ -82,10 +82,11 @@ extends Resource
 @export var cancelled_text: String = "Abgebrochen. Fertige Zellen bleiben stehen."
 ## Die Annahmen unter der Tabelle. Platzhalter: `{step}` (ms), `{limit}` (Kampfzeit).
 @export_multiline var assumptions_format: String = (
-	"Annahmen: Die Figur steht, weicht jedem Treffer mit der Chance seiner Mechanik aus (siehe"
+	"Annahmen: Die Figur weicht jedem Treffer mit der Chance seiner Mechanik aus (siehe"
 	+ " simulation_assumptions.tres) und nutzt Blink nur gegen Feuerwand und Knochengefängnis. Im"
-	+ " Dungeon sammelt sie jeden EXP-Orb und wählt zufällige Karten. Zeitschritt {step} ms,"
-	+ " Zeitlimit {limit}. Keine Kunstwerke."
+	+ " Boss-Kampf steht sie und geht nur um einen immunen Boss herum, der ihr Ziel verdeckt; im"
+	+ " Dungeon läuft sie vor den Gegnern weg, sammelt jeden EXP-Orb und wählt zufällige Karten."
+	+ " Zeitschritt {step} ms, Zeitlimit {limit}. Keine Kunstwerke."
 )
 
 

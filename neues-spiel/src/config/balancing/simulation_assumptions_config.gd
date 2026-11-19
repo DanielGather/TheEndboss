@@ -40,6 +40,15 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 ## Kampf oder Dungeon-Lauf endlos läuft. Beispiel: 600 = 10 Minuten.
 @export var time_limit_s: float = 600.0
 
+@export_group("Bewegung (Daniel, 19.11.2026: „Die Figur soll sich bewegen“)")
+## Gegner näher als das treiben die Figur im Dungeon vor sich her (Pixel, größer als 0): Sie läuft
+## weg, je näher einer ist, desto entschiedener. Ein Skelett läuft 240 px/s, die Figur 400 px/s;
+## Schützen und Magier halten 700 bis 850 px Abstand und zählen so nicht. Startwert 300.
+@export var kite_threat_radius_px: float = 300.0
+## Wie stark die Figur im Dungeon zur Mitte zurückläuft, je näher sie einer Wand ist (0 = nie, 1 =
+## an der Wand so stark wie die Flucht), damit sie nicht in eine Ecke gerät. Startwert 1.
+@export var kite_center_pull: float = 1.0
+
 @export_group("Kampf (dieselben Configs wie die Arena)")
 ## Größe der Arena und Startpositionen von Figur und Boss (wie `boss_arena.tscn`).
 @export var arena_config: ArenaConfig
@@ -118,6 +127,12 @@ func validate() -> Array[String]:
 		)
 	problems.append_array(ConfigChecks.find_positive_problems("time_step_ms", time_step_ms))
 	problems.append_array(ConfigChecks.find_positive_problems("time_limit_s", time_limit_s))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("kite_threat_radius_px", kite_threat_radius_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("kite_center_pull", kite_center_pull)
+	)
 	for config_name: String in [
 		"arena_config",
 		"player_combat_config",

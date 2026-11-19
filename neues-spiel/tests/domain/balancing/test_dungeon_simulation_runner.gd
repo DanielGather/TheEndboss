@@ -100,3 +100,13 @@ func test_the_talents_of_a_figure_reach_the_dungeon_but_not_the_boss() -> void:
 	assert_false(fighter.talent_effects.is_empty())
 	var mastery := fighter.get_fireball_mastery_effects()
 	assert_eq(mastery.size(), fighter.talent_effects.size() + fighter.passive_effects.size())
+
+
+# Daniel (19.11.2026): „Die Figur soll sich bewegen.“ Sie läuft vor den Gegnern weg.
+func test_the_figure_runs_from_the_enemies() -> void:
+	var crypt := _content.dungeon.get_dungeon("crypt")
+	var simulation := DungeonRunSimulation.create(crypt, 1, _figure("Endgear"), _content, 11)
+
+	simulation.run()
+
+	assert_ne(simulation.get_position(), _content.dungeon.dungeon_config.player_start)

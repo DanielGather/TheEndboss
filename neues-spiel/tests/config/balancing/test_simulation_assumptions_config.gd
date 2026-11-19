@@ -26,6 +26,8 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	assert_eq(assumptions.validate(), [] as Array[String])
 	assert_eq(assumptions.runs_per_cell, 500)
 	assert_eq(assumptions.dungeon_runs_per_cell, 20)
+	assert_eq(assumptions.kite_threat_radius_px, 300.0)
+	assert_eq(assumptions.kite_center_pull, 1.0)
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		assert_eq(assumptions.get_dodge_chance(kind), 0.7, CombatMechanic.Kind.keys()[kind])
 
@@ -53,6 +55,8 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 	)
 	assumptions.runs_per_cell = 0
 	assumptions.dungeon_runs_per_cell = 0
+	assumptions.kite_threat_radius_px = 0.0
+	assumptions.kite_center_pull = -1.0
 	assumptions.time_step_ms = 0.0
 	assumptions.time_limit_s = -1.0
 	assumptions.arcane_orb_dodge_chance = 1.5
@@ -66,7 +70,8 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 	assert_true(problems.has("time_limit_s muss endlich und größer als 0 sein (ist -1.0)."))
 	assert_true(problems.has("arcane_orb_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
 	assert_true(problems.has("contact_dodge_chance muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
-	assert_eq(problems.size(), 6)
+	assert_true(problems.has("kite_threat_radius_px muss endlich und größer als 0 sein (ist 0.0)."))
+	assert_eq(problems.size(), 8)
 
 
 func test_blink_averts_only_the_fire_wall_and_the_bone_cage() -> void:

@@ -6,7 +6,8 @@ extends RefCounted
 ## Schritten und mit einem Zufall aus festem Seed. Der Feuerball zielt und feuert von selbst wie im
 ## Spiel. Statt Tastatur gelten Annahmen:
 ##
-## - Die Figur steht an ihrem Start; jedem Treffer der Gegner weicht sie mit der Chance seiner
+## - Die Figur läuft von nahen Gegnern weg und dabei zurück zur Mitte (`SimulatedMovement`, Daniel
+##   19.11.2026); jedem Treffer, der sie trotzdem erreicht, weicht sie mit der Chance seiner
 ##   Mechanik aus (`DodgeHitFilter`, `SimulationAssumptionsConfig`).
 ## - Sie sammelt jeden EXP-Orb ein, sobald er fällt (ein Spieler läuft die Orbs ab).
 ## - Beim Level-up wählt sie zufällig eine der angebotenen Karten, ohne neu zu würfeln (Daniel,
@@ -132,6 +133,7 @@ func _setup_abilities() -> void:
 
 func _step(delta_ms: float) -> void:
 	_run.advance_time(delta_ms)
+	_move(delta_ms)
 	_vitals.tick(delta_ms)
 	_vitals.regenerate(_character_stats.hp_regen, delta_ms, _config.hp_regen_enabled)
 	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.dungeon.lifesteal_rules)
@@ -157,6 +159,35 @@ func _step(delta_ms: float) -> void:
 	_advance_unlocked_abilities(delta_ms)
 	_advance_sparks(delta_ms, _collect_orbs(horde_step.deaths))
 	_run.check_end(_horde.get_alive_count(), _boss_hook.is_killed())
+
+
+## Die Figur läuft einen Schritt wie mit gehaltener Taste (`PlayerCharacter.advance`): weg von den
+## Gegnern in der Nähe, zurück zur Mitte; ohne Gegner in der Nähe steht sie.
+func _move(delta_ms: float) -> void:
+	var threats: Array[Vector2] = []
+	for enemy in _horde.get_enemies():
+		threats.append(enemy.position)
+	var direction := SimulatedMovement.kite_direction(
+		_position,
+		threats,
+		_config.world_size,
+		_assumptions.kite_threat_radius_px,
+		_assumptions.kite_center_pull
+	)
+	_facing = PlayerMovement.resolve_facing(direction, _facing)
+	_position = PlayerMovement.advance_position(
+		_position,
+		direction,
+		_character_stats.move_speed,
+		delta_ms / 1000.0,
+		_get_hitbox().radius,
+		_config.world_size
+	)
+
+
+## Die Position der Figur (zum Prüfen).
+func get_position() -> Vector2:
+	return _position
 
 
 ## Schaden an der Figur wie `DungeonWorld._damage_player`: Unverwundbar zählt er nicht; bei 0 Leben

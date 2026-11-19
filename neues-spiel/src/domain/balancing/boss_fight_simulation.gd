@@ -5,11 +5,13 @@ extends RefCounted
 ## Lebensraub der Figur (`PlayerVitals`), Kontaktschaden (`ContactDamage`) und die Faktoren der
 ## Stufe (`BossTierModifiers`), in festen Schritten und mit einem Zufall aus festem Seed. Statt
 ## Maus und Tastatur steht die Figur an ihrem Start, zielt auf das Ziel, das der Boss vorgibt, und
-## feuert, sobald sie darf; das Ausweichen würfelt der `DodgeHitFilter`.
+## feuert, sobald sie darf; das Ausweichen würfelt der `DodgeHitFilter`. Verdeckt ein Ziel, das
+## Treffer abwehrt (der immune Seelenhirte), die Schusslinie, geht sie seitlich um es herum
+## (`SimulatedMovement`, Daniel 19.11.2026), im Knochengefängnis nur innerhalb des Käfigs.
 ##
 ## Ein Schritt folgt der Reihenfolge eines Frames der Arena (`BossArena._run_fight_frame`): Zeit,
-## Blink, Leben (Unverwundbarkeit, Regeneration), Boss mit Schaden und Kontakt, Feuerbälle mit
-## Treffern und Fehlschüssen, Schuss, Entscheidung. Nicht simuliert: Bewegung der Figur und
+## Bewegung, Blink, Leben (Unverwundbarkeit, Regeneration), Boss mit Schaden und Kontakt,
+## Feuerbälle mit Treffern und Fehlschüssen, Schuss, Entscheidung. Nicht simuliert:
 ## Kunstwerk-Effekte (die Referenzfiguren tragen keine).
 
 var _boss: SimulatedBoss
@@ -78,6 +80,7 @@ func run() -> SimulationRunResult:
 func _step(delta_ms: float) -> void:
 	var arena_size := _assumptions.arena_config.get_size()
 	_fight_ms += delta_ms
+	_move(delta_ms)
 	_blink.tick(delta_ms)
 	_vitals.tick(delta_ms)
 	_vitals.regenerate(
@@ -94,6 +97,56 @@ func _step(delta_ms: float) -> void:
 		_handle_event(event)
 	if _vitals.is_alive():
 		_try_fire()
+
+
+## Die Figur geht einen Schritt, wenn sie ihr Ziel von hier nicht treffen kann: zurück, wenn es
+## näher als ihre Stabspitze ist (die Seite, zu der sie beim Schuss schaut), seitlich, wenn ein
+## Ziel, das Treffer abwehrt, die Linie von der Stabspitze verdeckt; sonst steht sie. Im
+## Knochengefängnis bleibt ihre Hitbox im Käfig (wie `BossArena._move_player`).
+func _move(delta_ms: float) -> void:
+	var direction := _choose_direction()
+	if direction == Vector2.ZERO:
+		return
+	var position_before := _get_hitbox().center
+	_position = PlayerMovement.advance_position(
+		_position,
+		direction,
+		_stats.move_speed.total,
+		delta_ms / 1000.0,
+		_get_hitbox().radius,
+		_assumptions.arena_config.get_size()
+	)
+	var constraint := _boss.get_player_constraint()
+	if constraint != null and constraint.contains(position_before):
+		var hitbox := _get_hitbox()
+		_position += constraint.clamp_center(hitbox) - hitbox.center
+
+
+## Wohin die Figur jetzt geht (`_move`), oder `Vector2.ZERO`.
+func _choose_direction() -> Vector2:
+	var aimed := _boss.choose_aim_target()
+	if aimed == null:
+		return Vector2.ZERO
+	var wizard := _assumptions.wizard_config
+	var hit_radius := _volley.config.hit_radius
+	var shot_facing := PlayerMovement.resolve_facing_toward_aim(
+		aimed.hitbox.center.x - _position.x, _facing, wizard.facing_deadzone_px
+	)
+	var muzzle := PlayerBody.get_muzzle_position(_position, shot_facing, wizard)
+	var back_off := SimulatedMovement.back_off_direction(_position, muzzle, aimed, hit_radius)
+	if back_off != Vector2.ZERO:
+		return back_off
+	var blocker := SimulatedMovement.find_blocker(
+		muzzle, aimed, _boss.get_targets(), _boss.deflects_hit, hit_radius
+	)
+	if blocker == null:
+		return Vector2.ZERO
+	return SimulatedMovement.strafe_direction(_position, blocker.hitbox.center, aimed.hitbox.center)
+
+
+## Die Position der Figur (zum Prüfen).
+func get_position() -> Vector2:
+	return _position
 
 
 ## Der Schaden an der Figur mit dem Faktor der Stufe (samt Wut-Timer „Ungeduldig“).
