@@ -96,12 +96,16 @@ func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 			if equipment.id != "copper_necklace":
 				assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
 
-	# Zwei Halsketten (Warlock, Kupferkette) und drei Ringe (Warlock, Kupferring, Siegelring);
+	# Drei Halsketten (Warlock, Deathknight, Kupferkette) und vier Ringe (Warlock, Deathknight,
+	# Kupferring, Siegelring);
 	# sonst liefe die Schleife oben ins Leere.
 	found_slots.sort()
 	var neck_slot := GridEquipmentItemDef.EquipmentSlot.NECK
 	var ring_slot := GridEquipmentItemDef.EquipmentSlot.RING
-	assert_eq(found_slots, [neck_slot, neck_slot, ring_slot, ring_slot, ring_slot] as Array[int])
+	assert_eq(
+		found_slots,
+		[neck_slot, neck_slot, neck_slot, ring_slot, ring_slot, ring_slot, ring_slot] as Array[int]
+	)
 
 
 func test_equipment_without_an_equipment_slot_is_rejected() -> void:
@@ -250,10 +254,11 @@ func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_r
 func test_equipment_has_the_stats_of_the_reference_project() -> void:
 	# Erwartung aus EQUIPMENT_ITEM_DEFS (equipment.config.ts). Der Kupferhut hat dort 5 Leben und
 	# 0,05 Leben/s (die Kommentare nennen +10 und +0,25), siehe docs/migration/NOTES.md.
-	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd.
+	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd, die acht Deathknight-Teile
+	# test_deathknight_item_defs.gd.
 	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 37:
-		fail_test("Erwartet 37 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
+	if equipment_by_id.size() != 45:
+		fail_test("Erwartet 45 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
 		return
 
 	_assert_stats(

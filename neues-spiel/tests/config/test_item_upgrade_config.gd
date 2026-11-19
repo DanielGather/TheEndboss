@@ -41,6 +41,18 @@ const EXPECTED_WARLOCK_IRON_COSTS: Dictionary[String, Array] = {
 	"warlock_ring": [3, 6, 9],
 }
 const EXPECTED_WARLOCK_BONUS_PERCENTS: Array[float] = [5.0, 5.0, 5.0]
+## Die Deathknight-Teile (PRD Boss2, Etappe 7, neu ohne Vorbild in TheIdle): je +5 %, etwas teurer
+## als das Warlock-Set, weil der Deathknight später auf der Leiter kommt.
+const EXPECTED_DEATHKNIGHT_IRON_COSTS: Dictionary[String, Array] = {
+	"deathknight_helm": [3, 6, 9],
+	"deathknight_harness": [3, 6, 9],
+	"deathknight_greaves": [3, 6, 9],
+	"deathknight_pauldrons": [3, 6, 9],
+	"deathknight_gauntlets": [3, 6, 9],
+	"deathknight_boots": [3, 6, 9],
+	"deathknight_amulet": [3, 6, 9],
+	"deathknight_signet": [3, 6, 9],
+}
 
 
 func _assert_single_problem(problems: Array[String], expected_text: String) -> void:
@@ -126,7 +138,13 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 	# Dazu die 19 Rahmen (Einträge ohne Schritte, "nicht verbesserbar") und die 3 Schmuckstücke.
 	assert_eq(
 		config.upgrades.size(),
-		EXPECTED_COPPER_COSTS.size() + EXPECTED_WARLOCK_IRON_COSTS.size() + 19 + 3
+		(
+			EXPECTED_COPPER_COSTS.size()
+			+ EXPECTED_WARLOCK_IRON_COSTS.size()
+			+ EXPECTED_DEATHKNIGHT_IRON_COSTS.size()
+			+ 19
+			+ 3
+		)
 	)
 	_assert_steps(config, EXPECTED_COPPER_COSTS, "ingot_copper", EXPECTED_COPPER_BONUS_PERCENTS)
 
@@ -232,3 +250,13 @@ func test_an_empty_slot_in_a_list_is_reported() -> void:
 
 func test_the_default_config_has_no_entries_and_is_valid() -> void:
 	assert_eq(ItemUpgradeConfig.new().validate(), [] as Array[String])
+
+
+func test_the_real_config_has_the_deathknight_values() -> void:
+	var config := _load_real_config()
+	if config == null:
+		return
+
+	_assert_steps(
+		config, EXPECTED_DEATHKNIGHT_IRON_COSTS, "ingot_iron", EXPECTED_WARLOCK_BONUS_PERCENTS
+	)

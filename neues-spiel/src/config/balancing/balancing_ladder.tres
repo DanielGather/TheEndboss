@@ -100,58 +100,105 @@ gear = Array[ExtResource("3_gear")]([SubResource("warlock_warlock_helm"), SubRes
 passive_nodes = PackedStringArray("inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3", "inferno:path:4", "inferno:ring:0", "inferno:notable", "glut:path:0", "glut:path:1", "glut:ring:0", "glut:notable", "inferno:ring:1", "inferno:ring:2", "inferno:ring:3", "inferno:ring:4", "inferno:ring:5", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:notable", "glut:ring:4", "leben:ring:1", "leben:notable", "glut:ring:1", "glut:ring:2", "glut:ring:3", "wucht:ring:1", "erneuerung:ring:4", "erneuerung:notable", "erneuerung:ring:1", "fokus:ring:4", "fokus:notable", "fokus:keystone", "raub:path:0", "seele:path:0")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand"])
 
-[sub_resource type="Resource" id="endgame_warlock_helm"]
+[sub_resource type="Resource" id="deathknight_helm"]
 script = ExtResource("3_gear")
-item_id = "warlock_helm"
+item_id = "deathknight_helm"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_harness"]
+script = ExtResource("3_gear")
+item_id = "deathknight_harness"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_greaves"]
+script = ExtResource("3_gear")
+item_id = "deathknight_greaves"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_pauldrons"]
+script = ExtResource("3_gear")
+item_id = "deathknight_pauldrons"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_gauntlets"]
+script = ExtResource("3_gear")
+item_id = "deathknight_gauntlets"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_boots"]
+script = ExtResource("3_gear")
+item_id = "deathknight_boots"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_amulet"]
+script = ExtResource("3_gear")
+item_id = "deathknight_amulet"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight_signet"]
+script = ExtResource("3_gear")
+item_id = "deathknight_signet"
+upgrade_level = 1
+
+[sub_resource type="Resource" id="deathknight"]
+script = ExtResource("2_figure")
+display_name = "Deathknight-Gear"
+gear = Array[ExtResource("3_gear")]([SubResource("deathknight_helm"), SubResource("deathknight_harness"), SubResource("deathknight_greaves"), SubResource("deathknight_pauldrons"), SubResource("deathknight_gauntlets"), SubResource("deathknight_boots"), SubResource("deathknight_amulet"), SubResource("deathknight_signet")])
+passive_nodes = PackedStringArray("inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3", "inferno:path:4", "inferno:ring:0", "inferno:notable", "glut:path:0", "glut:path:1", "glut:ring:0", "glut:notable", "inferno:ring:1", "inferno:ring:2", "inferno:ring:3", "inferno:ring:4", "inferno:ring:5", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:notable", "glut:ring:4", "leben:ring:1", "leben:notable", "glut:ring:1", "glut:ring:2", "glut:ring:3", "wucht:ring:1", "erneuerung:ring:4", "erneuerung:notable", "erneuerung:ring:1", "fokus:ring:4", "fokus:notable", "fokus:keystone", "raub:path:0", "seele:path:0")
+talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand"])
+
+[sub_resource type="Resource" id="endgame_deathknight_helm"]
+script = ExtResource("3_gear")
+item_id = "deathknight_helm"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_chestplate"]
+[sub_resource type="Resource" id="endgame_deathknight_harness"]
 script = ExtResource("3_gear")
-item_id = "warlock_chestplate"
+item_id = "deathknight_harness"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_trousers"]
+[sub_resource type="Resource" id="endgame_deathknight_greaves"]
 script = ExtResource("3_gear")
-item_id = "warlock_trousers"
+item_id = "deathknight_greaves"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_claws"]
+[sub_resource type="Resource" id="endgame_deathknight_gauntlets"]
 script = ExtResource("3_gear")
-item_id = "warlock_claws"
+item_id = "deathknight_gauntlets"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_treads"]
+[sub_resource type="Resource" id="endgame_deathknight_boots"]
 script = ExtResource("3_gear")
-item_id = "warlock_treads"
+item_id = "deathknight_boots"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_pauldrons"]
+[sub_resource type="Resource" id="endgame_deathknight_pauldrons"]
 script = ExtResource("3_gear")
-item_id = "warlock_pauldrons"
+item_id = "deathknight_pauldrons"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_necklace"]
+[sub_resource type="Resource" id="endgame_deathknight_amulet"]
 script = ExtResource("3_gear")
-item_id = "warlock_necklace"
+item_id = "deathknight_amulet"
 quality = 3
 upgrade_level = 3
 
-[sub_resource type="Resource" id="endgame_warlock_ring"]
+[sub_resource type="Resource" id="endgame_deathknight_signet"]
 script = ExtResource("3_gear")
-item_id = "warlock_ring"
+item_id = "deathknight_signet"
 quality = 3
 upgrade_level = 3
 
 [sub_resource type="Resource" id="endgame"]
 script = ExtResource("2_figure")
 display_name = "Endgear"
-gear = Array[ExtResource("3_gear")]([SubResource("endgame_warlock_helm"), SubResource("endgame_warlock_chestplate"), SubResource("endgame_warlock_trousers"), SubResource("endgame_warlock_claws"), SubResource("endgame_warlock_treads"), SubResource("endgame_warlock_pauldrons"), SubResource("endgame_warlock_necklace"), SubResource("endgame_warlock_ring")])
+gear = Array[ExtResource("3_gear")]([SubResource("endgame_deathknight_helm"), SubResource("endgame_deathknight_harness"), SubResource("endgame_deathknight_greaves"), SubResource("endgame_deathknight_gauntlets"), SubResource("endgame_deathknight_boots"), SubResource("endgame_deathknight_pauldrons"), SubResource("endgame_deathknight_amulet"), SubResource("endgame_deathknight_signet")])
 passive_nodes = PackedStringArray("inferno:path:0", "inferno:path:1", "inferno:path:2", "inferno:path:3", "inferno:path:4", "inferno:ring:0", "inferno:notable", "glut:path:0", "glut:path:1", "glut:ring:0", "glut:notable", "inferno:ring:1", "inferno:ring:2", "inferno:ring:3", "inferno:ring:4", "inferno:ring:5", "wucht:path:0", "wucht:path:1", "wucht:ring:0", "wucht:notable", "glut:ring:4", "leben:ring:1", "leben:notable", "glut:ring:1", "glut:ring:2", "glut:ring:3", "wucht:ring:1", "erneuerung:ring:4", "erneuerung:notable", "bollwerk:path:0", "bollwerk:path:1", "bollwerk:path:2", "bollwerk:path:3", "bollwerk:path:4", "bollwerk:ring:0", "bollwerk:notable", "erneuerung:ring:1", "fokus:ring:4", "fokus:notable", "fokus:keystone", "fokus:ring:1", "raub:ring:4", "raub:notable", "raub:ring:1", "krit:ring:4", "krit:notable", "raub:path:0", "seele:path:0", "raub:ring:3", "raub:ring:0")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen", &"fireball_brand", &"fireball_sonnenfeuer", &"fireball_meisterkarte"])
 
@@ -161,4 +208,4 @@ budget_reference_name = "Endgear"
 passive_tree_max_share = 0.15
 gear_max_share = 0.6
 talents_max_share = 0.2
-reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("grind"), SubResource("warlock"), SubResource("endgame")])
+reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("grind"), SubResource("warlock"), SubResource("deathknight"), SubResource("endgame")])

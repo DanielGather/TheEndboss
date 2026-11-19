@@ -59,8 +59,9 @@ func test_get_boss_encounter_finds_a_boss_by_its_id() -> void:
 	assert_null(game_content.get_boss_encounter(""))
 
 
-func test_the_deathknight_has_no_loot_table_yet_and_the_warlock_keeps_his() -> void:
-	assert_null(game_content.get_boss_loot_table("deathknight"))
+func test_warlock_and_deathknight_have_loot_tables_and_the_soul_shepherd_not_yet() -> void:
+	assert_not_null(game_content.get_boss_loot_table("deathknight"), "seit PRD Boss2 Etappe 7")
+	assert_null(game_content.get_boss_loot_table("soul_shepherd"))
 	assert_not_null(game_content.get_boss_loot_table("warlock"))
 
 

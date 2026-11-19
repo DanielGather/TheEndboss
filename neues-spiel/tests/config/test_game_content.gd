@@ -9,8 +9,8 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 34 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 19 Rahmen (Kupferner Keilrahmen und die
-# 18 des Rahmenkatalogs, Juwelier) und 10 Warlock-Teile (Boss-Beute).
+# Alle 45 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 19 Rahmen (Kupferner Keilrahmen und die
+# 18 des Rahmenkatalogs, Juwelier), 10 Warlock-Teile und 8 Deathknight-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_angle_frame",
 	"copper_bar_frame",
@@ -37,6 +37,14 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_triple_setting_frame",
 	"copper_wedge_frame",
 	"copper_zigzag_frame",
+	"deathknight_amulet",
+	"deathknight_boots",
+	"deathknight_gauntlets",
+	"deathknight_greaves",
+	"deathknight_harness",
+	"deathknight_helm",
+	"deathknight_pauldrons",
+	"deathknight_signet",
 	"iron_hat",
 	"iron_shoulders",
 	"warlock_boots",
@@ -90,10 +98,11 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		52,
+		60,
 		(
-			"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, 3 Taschen, "
-			+ "Schmelzofen, Schmiede, Juwelier und die Materialien Glutkohle, Knochen, Geisteressenz"
+			"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
+			+ "8 Deathknight-Teile, 3 Taschen, Schmelzofen, Schmiede, Juwelier und die Materialien "
+			+ "Glutkohle, Knochen, Geisteressenz"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)

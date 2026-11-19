@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_item"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("XXX")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+max_hp = 26.0
+hp_regen = 0.176
+attack_damage = 0.132
+crit_chance = 0.044
+crit_damage = 0.044
+
+[resource]
+script = ExtResource("1_item")
+equipment_slot = 5
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+id = "deathknight_pauldrons"
+display_name = "Todesritter-Schulterplatten"
+icon_ref = "equip-shoulders"
+color = Color(0.24, 0.31, 0.42, 1)

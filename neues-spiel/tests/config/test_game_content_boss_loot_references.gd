@@ -56,7 +56,7 @@ func test_the_real_config_is_accepted_as_shipped() -> void:
 	if content == null:
 		return
 
-	assert_eq(content.boss_loot_tables.size(), 1)
+	assert_eq(content.boss_loot_tables.size(), 2, "Warlock und Deathknight")
 	assert_eq(content.validate(), [] as Array[String])
 
 

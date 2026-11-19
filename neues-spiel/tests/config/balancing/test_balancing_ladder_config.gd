@@ -36,7 +36,12 @@ func test_the_real_ladder_is_valid_and_has_the_start_figures() -> void:
 	var ladder := configs[0] as BalancingLadderConfig
 	assert_eq(ladder.validate(), [] as Array[String])
 	for display_name: String in [
-		"Kein Gear", "Normales Gear", "Viel gegrindet", "Mittleres Gear", "Endgear"
+		"Kein Gear",
+		"Normales Gear",
+		"Viel gegrindet",
+		"Mittleres Gear",
+		"Deathknight-Gear",
+		"Endgear",
 	]:
 		assert_not_null(ladder.get_reference_character(display_name), display_name)
 

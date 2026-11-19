@@ -758,7 +758,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 - [x] **Etappe 4: Frostnova und Ausweich-Prüfung** — `FrostNovaAbility`: Kreis 260 um den Boss, Warnung 1,4 s, 40 Schaden, Mechanik `FROST_NOVA`; `DeathknightFeasibility` (Sturm, Todesstoß, Nova) — *neu*
 - [x] **Etappe 5: Regeln-Fenster und Ansagen** — `DeathknightInfoBuilder` (Seiten „Angriffe“, „Phasen“), Ansagen „Die Kette“ und „Der Winter“ — *neu*
 - [x] **Etappe 6: Kalibrieren** — 350 Leben, Schild 120, Zauber 25 s; Zielstärke 335. Normales Gear 0 %, Mittleres Gear Stufe 1 100 % — *neu*
-- [ ] **Etappe 7: Beute** — 8 Items je 5 Werte, Beutetabelle, Referenzfiguren „Deathknight-Gear“ und „Endgear“ — *neu*
+- [x] **Etappe 7: Beute** — 8 Todesritter-Teile je 5 Werte, Beutetabelle, Verbesserung 3/6/9 Eisen; Figur „Deathknight-Gear“ 420, „Endgear“ jetzt DK-Set (548) — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 

@@ -14,7 +14,7 @@ func before_each() -> void:
 func test_every_figure_gets_one_cell_per_dungeon_and_boss_tier() -> void:
 	var rows := LadderRow.build_all(_content)
 
-	assert_eq(rows.size(), 5)
+	assert_eq(rows.size(), 6, "mit Deathknight-Gear (PRD Boss2 Etappe 7)")
 	assert_eq(rows[0].figure.display_name, "Kein Gear")
 	assert_eq(rows[0].cells.size(), 4 + 3 * 4)
 	assert_eq(rows[0].cells[0].content_name, "Krypta 1")

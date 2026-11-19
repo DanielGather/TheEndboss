@@ -730,6 +730,286 @@ script = ExtResource("2_ipdji")
 item_id = "copper_signet_ring"
 steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_copper_signet_ring_s0"), SubResource("Resource_copper_signet_ring_s1"), SubResource("Resource_copper_signet_ring_s2")])
 
+[sub_resource type="Resource" id="Resource_dk_helm_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_helm_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_helm_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_helm_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_helm_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_helm_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_helm_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_helm_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_helm_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_helm"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_helm"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_helm_0s"), SubResource("Resource_dk_helm_1s"), SubResource("Resource_dk_helm_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_harness_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_harness_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_harness_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_harness_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_harness_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_harness_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_harness_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_harness_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_harness_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_harness"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_harness"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_harness_0s"), SubResource("Resource_dk_harness_1s"), SubResource("Resource_dk_harness_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_greaves_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_greaves_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_greaves_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_greaves_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_greaves_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_greaves_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_greaves_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_greaves_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_greaves_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_greaves"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_greaves"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_greaves_0s"), SubResource("Resource_dk_greaves_1s"), SubResource("Resource_dk_greaves_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_pauldrons_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_pauldrons_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_pauldrons_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_pauldrons"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_pauldrons"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_pauldrons_0s"), SubResource("Resource_dk_pauldrons_1s"), SubResource("Resource_dk_pauldrons_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_gauntlets_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_gauntlets_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_gauntlets_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_gauntlets"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_gauntlets"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_gauntlets_0s"), SubResource("Resource_dk_gauntlets_1s"), SubResource("Resource_dk_gauntlets_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_boots_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_boots_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_boots_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_boots_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_boots_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_boots_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_boots_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_boots_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_boots_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_boots"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_boots"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_boots_0s"), SubResource("Resource_dk_boots_1s"), SubResource("Resource_dk_boots_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_amulet_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_amulet_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_amulet_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_amulet_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_amulet_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_amulet_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_amulet_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_amulet_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_amulet_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_amulet"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_amulet"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_amulet_0s"), SubResource("Resource_dk_amulet_1s"), SubResource("Resource_dk_amulet_2s")])
+
+[sub_resource type="Resource" id="Resource_dk_signet_0c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 3
+
+[sub_resource type="Resource" id="Resource_dk_signet_0s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_signet_0c")])
+
+[sub_resource type="Resource" id="Resource_dk_signet_1c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 6
+
+[sub_resource type="Resource" id="Resource_dk_signet_1s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_signet_1c")])
+
+[sub_resource type="Resource" id="Resource_dk_signet_2c"]
+script = ExtResource("4_ex2yi")
+item_id = "ingot_iron"
+quantity = 9
+
+[sub_resource type="Resource" id="Resource_dk_signet_2s"]
+script = ExtResource("3_gqs4i")
+bonus_percent = 5.0
+cost = Array[ExtResource("4_ex2yi")]([SubResource("Resource_dk_signet_2c")])
+
+[sub_resource type="Resource" id="Resource_dk_signet"]
+script = ExtResource("2_ipdji")
+item_id = "deathknight_signet"
+steps = Array[ExtResource("3_gqs4i")]([SubResource("Resource_dk_signet_0s"), SubResource("Resource_dk_signet_1s"), SubResource("Resource_dk_signet_2s")])
+
 [resource]
 script = ExtResource("1_1rica")
-upgrades = Array[ExtResource("2_ipdji")]([SubResource("Resource_7hj0f"), SubResource("Resource_whwvu"), SubResource("Resource_a4fmf"), SubResource("Resource_yysmp"), SubResource("Resource_7lbdv"), SubResource("Resource_wu00d"), SubResource("Resource_wu01d"), SubResource("Resource_wu02d"), SubResource("Resource_wu03d"), SubResource("Resource_wu04d"), SubResource("Resource_wu05d"), SubResource("Resource_wu06d"), SubResource("Resource_wu07d"), SubResource("Resource_wu08d"), SubResource("Resource_wu09d"), SubResource("Resource_wedge_d"), SubResource("Resource_cat00_d"), SubResource("Resource_cat01_d"), SubResource("Resource_cat02_d"), SubResource("Resource_cat03_d"), SubResource("Resource_cat04_d"), SubResource("Resource_cat05_d"), SubResource("Resource_cat06_d"), SubResource("Resource_cat07_d"), SubResource("Resource_cat08_d"), SubResource("Resource_cat09_d"), SubResource("Resource_cat10_d"), SubResource("Resource_cat11_d"), SubResource("Resource_cat12_d"), SubResource("Resource_cat13_d"), SubResource("Resource_cat14_d"), SubResource("Resource_cat15_d"), SubResource("Resource_cat16_d"), SubResource("Resource_cat17_d"), SubResource("Resource_copper_ring_d"), SubResource("Resource_copper_necklace_d"), SubResource("Resource_copper_signet_ring_d")])
+upgrades = Array[ExtResource("2_ipdji")]([SubResource("Resource_7hj0f"), SubResource("Resource_whwvu"), SubResource("Resource_a4fmf"), SubResource("Resource_yysmp"), SubResource("Resource_7lbdv"), SubResource("Resource_wu00d"), SubResource("Resource_wu01d"), SubResource("Resource_wu02d"), SubResource("Resource_wu03d"), SubResource("Resource_wu04d"), SubResource("Resource_wu05d"), SubResource("Resource_wu06d"), SubResource("Resource_wu07d"), SubResource("Resource_wu08d"), SubResource("Resource_wu09d"), SubResource("Resource_wedge_d"), SubResource("Resource_cat00_d"), SubResource("Resource_cat01_d"), SubResource("Resource_cat02_d"), SubResource("Resource_cat03_d"), SubResource("Resource_cat04_d"), SubResource("Resource_cat05_d"), SubResource("Resource_cat06_d"), SubResource("Resource_cat07_d"), SubResource("Resource_cat08_d"), SubResource("Resource_cat09_d"), SubResource("Resource_cat10_d"), SubResource("Resource_cat11_d"), SubResource("Resource_cat12_d"), SubResource("Resource_cat13_d"), SubResource("Resource_cat14_d"), SubResource("Resource_cat15_d"), SubResource("Resource_cat16_d"), SubResource("Resource_cat17_d"), SubResource("Resource_copper_ring_d"), SubResource("Resource_copper_necklace_d"), SubResource("Resource_copper_signet_ring_d"), SubResource("Resource_dk_helm"), SubResource("Resource_dk_harness"), SubResource("Resource_dk_greaves"), SubResource("Resource_dk_pauldrons"), SubResource("Resource_dk_gauntlets"), SubResource("Resource_dk_boots"), SubResource("Resource_dk_amulet"), SubResource("Resource_dk_signet")])

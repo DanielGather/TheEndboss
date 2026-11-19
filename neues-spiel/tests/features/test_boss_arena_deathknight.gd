@@ -4,7 +4,7 @@ extends ArenaEncounterTestCase
 # Szene der Boss-Arena mit anderem Boss und anderem Kampf). Die Spielfigur bleibt dieselbe: derselbe
 # Feuerball, derselbe Blink, dieselben Werte. Der Boss ist ein Kreis, der der Figur nachläuft,
 # Kontaktschaden macht und Feuerbälle aufnimmt. Das Ergebnis wird unter "deathknight" gebucht; er
-# hat noch keine Beute, nach dem Sieg gibt es nichts zu wählen.
+# hat seit PRD Boss2 Etappe 7 eine Beutetabelle wie der Warlock (zwei Teile zur Wahl).
 #
 # Zahlen der ersten Version (`DeathknightFixture.keep_first_values`; der echte Kampf ist seit PRD
 # Boss2 Etappe 6 stärker): Boss bei (900, 506,5) mit Radius 60 und 100 Leben, Figur bei (900, 893)
@@ -200,14 +200,19 @@ func test_the_victory_text_names_the_deathknight() -> void:
 	)
 
 
-func test_the_deathknight_has_no_loot_yet_so_there_is_nothing_to_choose() -> void:
+func test_after_the_victory_two_deathknight_items_are_offered() -> void:
+	# PRD Boss2 4 (Etappe 7): Beutetabelle wie beim Warlock, zwei Teile zur Wahl.
 	var arena := _build_deathknight_arena()
 	_defeat_the_deathknight(arena)
 
 	run_frames(arena, 80, AIM)
 
-	assert_null(result_screen_of(arena).get_offer())
-	assert_false((result_screen_of(arena).get_node("%LootChoice") as Control).visible)
+	var offer := result_screen_of(arena).get_offer()
+	assert_not_null(offer)
+	assert_eq(offer.offered_item_ids.size(), 2)
+	for item_id in offer.offered_item_ids:
+		assert_true(item_id.begins_with("deathknight_"), item_id)
+	assert_true((result_screen_of(arena).get_node("%LootChoice") as Control).visible)
 
 
 func test_the_boss_vanishes_with_the_victory() -> void:

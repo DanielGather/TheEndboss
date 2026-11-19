@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BossLootTable" format=3]
+
+[ext_resource type="Script" path="res://src/config/boss_loot_drop.gd" id="1_drop"]
+[ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_helm"]
+script = ExtResource("1_drop")
+item_id = "deathknight_helm"
+drop_chance = 12.0
+
+[sub_resource type="Resource" id="Resource_harness"]
+script = ExtResource("1_drop")
+item_id = "deathknight_harness"
+drop_chance = 8.0
+
+[sub_resource type="Resource" id="Resource_greaves"]
+script = ExtResource("1_drop")
+item_id = "deathknight_greaves"
+drop_chance = 15.0
+
+[sub_resource type="Resource" id="Resource_pauldrons"]
+script = ExtResource("1_drop")
+item_id = "deathknight_pauldrons"
+drop_chance = 6.0
+
+[sub_resource type="Resource" id="Resource_gauntlets"]
+script = ExtResource("1_drop")
+item_id = "deathknight_gauntlets"
+drop_chance = 12.0
+
+[sub_resource type="Resource" id="Resource_boots"]
+script = ExtResource("1_drop")
+item_id = "deathknight_boots"
+drop_chance = 18.0
+
+[sub_resource type="Resource" id="Resource_amulet"]
+script = ExtResource("1_drop")
+item_id = "deathknight_amulet"
+drop_chance = 3.0
+
+[sub_resource type="Resource" id="Resource_signet"]
+script = ExtResource("1_drop")
+item_id = "deathknight_signet"
+drop_chance = 3.0
+
+[resource]
+script = ExtResource("2_table")
+boss_id = "deathknight"
+offered_item_count = 2
+drops = Array[ExtResource("1_drop")]([SubResource("Resource_helm"), SubResource("Resource_harness"), SubResource("Resource_greaves"), SubResource("Resource_pauldrons"), SubResource("Resource_gauntlets"), SubResource("Resource_boots"), SubResource("Resource_amulet"), SubResource("Resource_signet")])
