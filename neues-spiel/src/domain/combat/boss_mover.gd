@@ -58,6 +58,36 @@ static func tick(
 	return BossMoverState.create(next_position, velocity, BossMoverState.Mode.WANDERING, target)
 
 
+## Ein Schritt wie `tick`, aber das Ziel ist die Figur (der Deathknight, PRD Boss2 3.1): Der Boss
+## fährt auf sie zu, mit derselben Beschleunigung und denselben Rändern; berührt er sie, schiebt ihn
+## die Figur auf Abstand wie in `tick`. Ist `should_hold` wahr, bremst er auf 0 (eine Ansage).
+static func tick_toward_player(
+	state: BossMoverState,
+	delta_ms: float,
+	arena_size: Vector2,
+	boss_radius: float,
+	player: CircleHitbox,
+	config: BossMovementConfig,
+	speed_multiplier: float,
+	should_hold: bool
+) -> BossMoverState:
+	var delta_s := delta_ms / 1000.0
+	var speed := config.speed * speed_multiplier
+	var max_speed_change := (speed / config.accel_seconds) * delta_s
+	var desired_velocity := Vector2.ZERO
+	if not should_hold:
+		desired_velocity = (player.center - state.position).normalized() * speed
+	var velocity := Vector2(
+		move_toward(state.velocity.x, desired_velocity.x, max_speed_change),
+		move_toward(state.velocity.y, desired_velocity.y, max_speed_change)
+	)
+	var next_position := _resolve_position(
+		state.position, velocity, delta_s, arena_size, boss_radius, config, player
+	)
+	var mode := BossMoverState.Mode.TELEGRAPHING if should_hold else BossMoverState.Mode.CHASING
+	return BossMoverState.create(next_position, velocity, mode, player.center)
+
+
 static func _has_reached(position: Vector2, target: Vector2, config: BossMovementConfig) -> bool:
 	return position.distance_to(target) <= config.target_reached_distance
 

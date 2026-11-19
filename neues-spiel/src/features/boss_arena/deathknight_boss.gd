@@ -1,11 +1,10 @@
 class_name DeathknightBoss
 extends BossCharacter
-## Der Deathknight als Szene, der zweite Boss (neu, ohne Vorbild in TheIdle): Sie besitzt den
-## Domain-Zustand (`DeathknightState`: Schild, Leben und Kollisionskreis), zeigt ihn als Kreis
-## (`DeathknightBody`) mit Lebensleiste und, darüber, Schildleiste und meldet seinen Tod. Er steht
-## still in der Mitte der Arena, bewegt sich nicht, greift nicht an und fügt nur Kontaktschaden zu
-## (den wendet die Arena an, wie beim Warlock); Fähigkeiten und Bewegung kommen später. Ist er
-## besiegt, verschwinden Körper und Leiste, und er tut nichts mehr.
+## Der Deathknight als Szene, der zweite Boss (PRD Boss2_Deathknight): Sie besitzt den
+## Domain-Zustand (`DeathknightState`: Leben, Phase, Bewegung, Schild und Kollisionskreis), zeigt
+## ihn als Kreis (`DeathknightBody`) mit Lebensleiste und, darüber, Schildleiste und meldet seinen
+## Tod. Er läuft der Figur nach und fügt Kontaktschaden zu (den wendet die Arena an, wie beim
+## Warlock). Ist er besiegt, verschwinden Körper und Leiste, und er tut nichts mehr.
 
 ## Alle Zahlen: Leben, Schild, Heilung, Hitbox, Körper, Leisten, Debug.
 @export var config: DeathknightConfig
@@ -43,15 +42,15 @@ func has_begun() -> bool:
 	return _state != null
 
 
-## Ein Frame: Der Deathknight bewegt sich nicht. Die Zeit läuft für die Erneuerung des Schilds und
-## für den Flächenzauber; die Arena färbt sich mit dem Zauber ein (`arena_size` ist die Fläche).
+## Ein Frame: Der Deathknight läuft der Figur nach, die Zeit läuft für die Erneuerung des Schilds
+## und für den Flächenzauber; die Arena färbt sich mit dem Zauber ein (`arena_size` ist die Fläche).
 ## Gibt den Schaden an der Figur zurück: tödlich, wenn der Zauber in diesem Frame fertig wird, sonst
 ## 0. Ein Boss, der nicht begonnen hat oder besiegt ist, tut nichts.
-func advance(delta_ms: float, _player: CircleHitbox, arena_size: Vector2) -> float:
+func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if _state == null or _state.is_defeated():
 		return 0.0
-	var damage_to_player := _state.advance(delta_ms)
-	_sync_bars()
+	var damage_to_player := _state.advance(delta_ms, player, arena_size)
+	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	return damage_to_player
 

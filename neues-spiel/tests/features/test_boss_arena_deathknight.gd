@@ -88,17 +88,17 @@ func test_the_player_has_the_same_abilities_as_against_the_warlock() -> void:
 	assert_not_null(deathknight_arena.get_node("%AbilityBar"), "dieselbe Fähigkeitenleiste")
 
 
-# Der Boss tut nichts
+# Der Boss läuft der Figur nach (PRD Boss2 3.1)
 
 
-func test_the_boss_does_not_move_or_hurt_during_a_long_fight_far_away() -> void:
+func test_the_boss_walks_to_the_standing_player_and_touching_hurts() -> void:
 	var arena := _build_deathknight_arena()
 	var vitals := arena.get_player_vitals()
 
 	run_frames(arena, 600, AIM)
 
-	assert_eq(arena.get_boss().get_hitbox().center, BOSS_CENTER)
-	assert_eq(vitals.hp, vitals.max_hp, "kein Angriff, keine Berührung")
+	assert_ne(arena.get_boss().get_hitbox().center, BOSS_CENTER)
+	assert_lt(vitals.hp, vitals.max_hp, "Kontaktschaden der Arena")
 
 
 # Feuerball und Kontakt

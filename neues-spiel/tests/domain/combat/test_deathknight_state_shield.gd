@@ -12,7 +12,7 @@ func _boss(
 	mode: BossShieldConfig.RegenMode = BossShieldConfig.RegenMode.NONE,
 	overflow_to_life: bool = true
 ) -> DeathknightState:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.max_hp = 100.0
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 50.0
@@ -92,9 +92,9 @@ func test_time_brings_the_shield_back_after_the_delay() -> void:
 	var boss := _boss(BossShieldConfig.RegenMode.AFTER_TIME)
 	boss.take_damage(50.0)
 
-	boss.advance(9999.0)
+	DeathknightFixture.advance(boss, 9999.0)
 	assert_true(boss.get_shield().is_broken())
-	boss.advance(1.0)
+	DeathknightFixture.advance(boss, 1.0)
 
 	assert_eq(boss.get_shield().get_value(), 50.0)
 
@@ -127,7 +127,7 @@ func test_a_defeated_boss_neither_takes_damage_nor_renews_the_shield() -> void:
 	boss.take_damage(500.0)
 
 	boss.take_damage(10.0)
-	boss.advance(100000.0)
+	DeathknightFixture.advance(boss, 100000.0)
 
 	assert_true(boss.is_defeated())
 	assert_eq(boss.get_hp(), 0.0)
@@ -135,7 +135,7 @@ func test_a_defeated_boss_neither_takes_damage_nor_renews_the_shield() -> void:
 
 
 func test_without_a_shield_the_boss_behaves_like_before() -> void:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0
 	config.shield.start_shield = 0.0

@@ -1,8 +1,9 @@
 class_name SimulatedDeathknight
 extends SimulatedBoss
 ## Der Deathknight in der Simulation: der echte `DeathknightState` mit den Faktoren seiner Stufe, so
-## wie ihn `DeathknightBoss` in der Arena anlegt. Er steht still; sein Flächenzauber ist ein
-## Schadens-Check (tödlich, wenn das Schild nicht rechtzeitig bricht) und geht nie durch den Filter.
+## wie ihn `DeathknightBoss` in der Arena anlegt. Er läuft der Figur nach; sein Flächenzauber ist
+## ein Schadens-Check (tödlich, wenn das Schild nicht rechtzeitig bricht) und geht nie durch den
+## Filter.
 
 var _state: DeathknightState
 
@@ -21,11 +22,11 @@ static func create(
 
 
 func advance(
-	delta_ms: float, _player: CircleHitbox, _arena_size: Vector2, _rng: RandomNumberGenerator
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, _rng: RandomNumberGenerator
 ) -> float:
 	if _state.is_defeated():
 		return 0.0
-	return _state.advance(delta_ms)
+	return _state.advance(delta_ms, player, arena_size)
 
 
 func is_defeated() -> bool:

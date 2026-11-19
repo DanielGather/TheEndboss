@@ -748,6 +748,18 @@ Grundlage: `docs/PRD_Balancing_Simulation.md` (Stand 17.11.2026, Entscheidungen 
 - [ ] **Etappe 8: Kalibrieren mit Daniel** — Bewegung der Figur erledigt (19.11.); offen: Ausweich-Chancen, Abgleich mit dem Spielgefühl — *neu*
 - [x] **Etappe 9: Leitfaden** — Simulierbarkeit als Pflicht in beiden Checklisten, Regel-Test — *neu*
 
+## Deathknight, zweiter Boss (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze die Fähigkeiten erstmal alle um. Auch die Ausrüstung.“). Nach jeder Etappe `tools/check.ps1` grün, Commit.
+
+- [x] **Etappe 1: Gerüst** — Phasen (75 %, 50 %), Verfolgen (`BossMover.tick_toward_player`), Tempo 150; Test-Hilfe `DeathknightFixture` — *neu*
+- [ ] **Etappe 2: Sturmangriff** — *neu*
+- [ ] **Etappe 3: Todesgriff** (Kette, Fessel, Todesstoß) — *neu*
+- [ ] **Etappe 4: Frostnova** und Ausweich-Prüfung — *neu*
+- [ ] **Etappe 5: Regeln-Fenster und Ansagen** — *neu*
+- [ ] **Etappe 6: Kalibrieren** mit der Simulation, Zielstärke 335 — *neu*
+- [ ] **Etappe 7: Beute** — 8 Items je 5 Werte, Beutetabelle, Referenzfiguren „Deathknight-Gear“ und „Endgear“ — *neu*
+
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 
 Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Daniel vom 14.11.). Runden zu je drei Effekten, nach jeder Runde Test durch Daniel. Nach jeder Etappe `tools/check.ps1` grün, Commit.

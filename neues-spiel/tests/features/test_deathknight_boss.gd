@@ -1,10 +1,9 @@
 extends GutTest
 
-# Neu, ohne Vorbild in TheIdle: der Deathknight als Szene, der zweite Boss. Er ist vorerst ein
-# Kreis, der still in der Mitte der Arena steht: Er hat Leben und einen Kollisionskreis, nimmt
-# Schaden und Heilung an, meldet seinen Tod einmal und tut sonst nichts (kein Schaden an der Figur,
-# keine Bewegung). Die Domain: tests/domain/combat/test_deathknight_state.gd; die Arena mit ihm:
-# test_boss_arena_deathknight.gd.
+# Neu, ohne Vorbild in TheIdle: der Deathknight als Szene, der zweite Boss (PRD Boss2). Bis zum
+# Sprite ist er ein Kreis: Er hat Leben und einen Kollisionskreis, läuft der Figur nach, nimmt
+# Schaden und Heilung an und meldet seinen Tod einmal. Die Domain:
+# tests/domain/combat/test_deathknight_state.gd; die Arena mit ihm: test_boss_arena_deathknight.gd.
 #
 # Zahlen der Config: 100 Leben, Hitbox-Radius 60, Heilung 2 % je Fehlschuss, Start (900, 506,5).
 # Die Tests hier laufen ohne Schild (die Config der Szene mit `max_shield` 0), damit es um Leben und
@@ -70,16 +69,21 @@ func test_the_body_and_the_bar_sit_on_the_start_position() -> void:
 	assert_eq((boss.get_node("%HealthBar") as EntityHealthBar).position, START)
 
 
-func test_the_boss_stands_still_and_hurts_nobody() -> void:
+func test_the_boss_walks_toward_the_player_with_body_and_bar() -> void:
+	# PRD Boss2 3.1: Er läuft der Figur nach (Tempo 150); Schaden macht er selbst keinen, die
+	# Berührung wendet die Arena an.
 	var boss := _build_boss()
+	var player := CircleHitbox.create(START + Vector2(600.0, 0.0), 18.0)
 
 	var total_damage := 0.0
-	for frame in 100:
-		total_damage += boss.advance(100.0, CircleHitbox.create(START, 18.0), ARENA_SIZE)
+	for frame in 20:
+		total_damage += boss.advance(100.0, player, ARENA_SIZE)
 
-	assert_eq(total_damage, 0.0, "auch mit der Figur mitten im Boss kein Schaden durch Angriffe")
-	assert_eq(boss.get_hitbox().center, START)
-	assert_eq(boss.get_body().position, START)
+	assert_eq(total_damage, 0.0)
+	assert_gt(boss.get_hitbox().center.x, START.x + 200.0, "nach 2 s gut 250 weiter rechts")
+	assert_almost_eq(boss.get_hitbox().center.y, START.y, 0.0001)
+	assert_eq(boss.get_body().position, boss.get_hitbox().center)
+	assert_eq((boss.get_node("%HealthBar") as EntityHealthBar).position, boss.get_hitbox().center)
 
 
 func test_damage_lowers_the_life_and_the_bar_follows() -> void:

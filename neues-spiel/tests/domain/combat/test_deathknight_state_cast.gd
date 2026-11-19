@@ -10,7 +10,7 @@ const START: Vector2 = Vector2(900.0, 506.5)
 
 
 func _boss(thresholds: Array[float] = [50.0, 25.0]) -> DeathknightState:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.max_hp = 100.0
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 50.0
@@ -25,7 +25,7 @@ func _boss(thresholds: Array[float] = [50.0, 25.0]) -> DeathknightState:
 func test_the_cast_begins_with_the_fight() -> void:
 	var boss := _boss()
 
-	var damage := boss.advance(16.0)
+	var damage := DeathknightFixture.advance(boss, 16.0)
 
 	assert_eq(damage, 0.0)
 	assert_true(boss.get_area_cast().is_casting())
@@ -34,24 +34,24 @@ func test_the_cast_begins_with_the_fight() -> void:
 func test_a_finished_cast_deals_lethal_damage_whatever_the_life_of_the_player() -> void:
 	var boss := _boss()
 
-	var damage := boss.advance(10000.0)
+	var damage := DeathknightFixture.advance(boss, 10000.0)
 
 	assert_eq(damage, AreaCast.LETHAL_DAMAGE)
 
 
 func test_the_lethal_damage_is_dealt_once() -> void:
 	var boss := _boss()
-	boss.advance(10000.0)
+	DeathknightFixture.advance(boss, 10000.0)
 
-	assert_eq(boss.advance(1000.0), 0.0)
+	assert_eq(DeathknightFixture.advance(boss, 1000.0), 0.0)
 
 
 func test_breaking_the_shield_in_time_stops_the_cast_for_good() -> void:
 	var boss := _boss()
-	boss.advance(9000.0)
+	DeathknightFixture.advance(boss, 9000.0)
 
 	boss.take_damage(50.0)
-	var damage := boss.advance(100000.0)
+	var damage := DeathknightFixture.advance(boss, 100000.0)
 
 	assert_eq(damage, 0.0)
 	assert_false(boss.get_area_cast().is_casting())
@@ -60,22 +60,24 @@ func test_breaking_the_shield_in_time_stops_the_cast_for_good() -> void:
 
 func test_the_cast_stops_in_the_same_frame_the_shield_is_broken() -> void:
 	var boss := _boss()
-	boss.advance(9999.0)
+	DeathknightFixture.advance(boss, 9999.0)
 	boss.take_damage(50.0)
 
-	assert_eq(boss.advance(1.0), 0.0, "die letzte Millisekunde trifft nicht mehr")
+	assert_eq(
+		DeathknightFixture.advance(boss, 1.0), 0.0, "die letzte Millisekunde trifft nicht mehr"
+	)
 
 
 func test_the_next_phase_begins_when_the_life_reaches_50_percent() -> void:
 	var boss := _boss()
-	boss.advance(100.0)
+	DeathknightFixture.advance(boss, 100.0)
 	boss.take_damage(50.0)
-	boss.advance(100.0)
+	DeathknightFixture.advance(boss, 100.0)
 	assert_false(boss.get_area_cast().is_casting(), "Phase 1 vorbei")
 
 	boss.take_damage(50.0)
 	assert_eq(boss.get_shield().get_value(), 50.0, "bei 50 Leben erneuert")
-	boss.advance(100.0)
+	DeathknightFixture.advance(boss, 100.0)
 
 	assert_true(boss.get_area_cast().is_casting(), "Phase 2 beginnt")
 	assert_eq(boss.get_area_cast().get_progress(), 0.01)
@@ -83,12 +85,14 @@ func test_the_next_phase_begins_when_the_life_reaches_50_percent() -> void:
 
 func test_every_phase_has_the_full_time_again() -> void:
 	var boss := _boss()
-	boss.advance(9000.0)
+	DeathknightFixture.advance(boss, 9000.0)
 	boss.take_damage(100.0)
-	boss.advance(9000.0)
+	DeathknightFixture.advance(boss, 9000.0)
 
-	assert_eq(boss.advance(900.0), 0.0, "9 900 ms der neuen Phase")
-	assert_eq(boss.advance(100.0), AreaCast.LETHAL_DAMAGE, "10 000 ms der neuen Phase")
+	assert_eq(DeathknightFixture.advance(boss, 900.0), 0.0, "9 900 ms der neuen Phase")
+	assert_eq(
+		DeathknightFixture.advance(boss, 100.0), AreaCast.LETHAL_DAMAGE, "10 000 ms der neuen Phase"
+	)
 
 
 func test_the_next_phase_begins_at_25_percent_too() -> void:
@@ -115,7 +119,7 @@ func test_more_phases_are_just_more_thresholds() -> void:
 
 func test_a_hit_that_breaks_the_shield_and_renews_it_at_once_still_interrupts_the_cast() -> void:
 	var boss := _boss()
-	boss.advance(9000.0)
+	DeathknightFixture.advance(boss, 9000.0)
 
 	boss.take_damage(100.0)
 
@@ -124,31 +128,31 @@ func test_a_hit_that_breaks_the_shield_and_renews_it_at_once_still_interrupts_th
 
 
 func test_without_a_shield_there_is_no_cast() -> void:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.shield = BossShieldConfig.new()
 	config.shield.max_shield = 0.0
 	config.shield.start_shield = 0.0
 	config.area_cast = AreaCastConfig.new()
 	var shieldless := DeathknightState.create(config, START)
 
-	assert_eq(shieldless.advance(1000000.0), 0.0)
+	assert_eq(DeathknightFixture.advance(shieldless, 1000000.0), 0.0)
 	assert_false(shieldless.get_area_cast().is_casting())
 
 
 func test_a_disabled_cast_leaves_a_plain_shield() -> void:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.shield = BossShieldConfig.new()
 	config.area_cast = AreaCastConfig.new()
 	config.area_cast.is_enabled = false
 	var boss := DeathknightState.create(config, START)
 
-	assert_eq(boss.advance(1000000.0), 0.0)
+	assert_eq(DeathknightFixture.advance(boss, 1000000.0), 0.0)
 	assert_false(boss.get_area_cast().is_casting())
 
 
 func test_a_defeated_boss_does_not_cast() -> void:
 	var boss := _boss()
-	boss.advance(5000.0)
+	DeathknightFixture.advance(boss, 5000.0)
 	boss.take_damage(1000.0)
 
-	assert_eq(boss.advance(100000.0), 0.0)
+	assert_eq(DeathknightFixture.advance(boss, 100000.0), 0.0)

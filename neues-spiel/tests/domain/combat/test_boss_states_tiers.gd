@@ -16,7 +16,7 @@ func _warlock(hp_multiplier: float, miss_heal_multiplier: float = 1.0) -> Warloc
 
 
 func _deathknight(hp_multiplier: float, miss_heal_multiplier: float = 1.0) -> DeathknightState:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.max_hp = 100.0
 	config.miss_heal_percent_of_max_hp = 2.0
 	config.shield = BossShieldConfig.new()

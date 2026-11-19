@@ -11,6 +11,8 @@ enum Mode {
 	WANDERING,
 	## Bremst ab und steht, weil gleich ein Angriff kommt (Telegraph).
 	TELEGRAPHING,
+	## Fährt auf die Figur zu (der Deathknight, `BossMover.tick_toward_player`).
+	CHASING,
 }
 
 ## Mitte des Boss in Arena-Einheiten.

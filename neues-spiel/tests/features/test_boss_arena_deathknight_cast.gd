@@ -26,6 +26,7 @@ func _build_arena(cast_duration_ms: float = 1000.0) -> BossArena:
 
 	var boss := arena.get_boss() as DeathknightBoss
 	var config := boss.config.duplicate() as DeathknightConfig
+	DeathknightFixture.make_still(config)
 	config.area_cast = AreaCastConfig.new()
 	config.area_cast.cast_duration_ms = cast_duration_ms
 	boss.config = config

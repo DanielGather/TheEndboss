@@ -10,7 +10,7 @@ const START: Vector2 = Vector2(900.0, 506.5)
 
 
 func _config(max_hp: float = 100.0, miss_heal_percent: float = 2.0) -> DeathknightConfig:
-	var config := DeathknightConfig.new()
+	var config := DeathknightFixture.still_config()
 	config.max_hp = max_hp
 	config.miss_heal_percent_of_max_hp = miss_heal_percent
 	config.hitbox_radius = 60.0
@@ -140,3 +140,40 @@ func test_a_defeated_boss_is_not_healed_by_a_miss() -> void:
 	boss.heal_on_player_miss(4)
 
 	assert_true(boss.is_defeated())
+
+
+# Bewegung und Phasen (PRD Boss2 2 und 3.1)
+
+
+func test_the_boss_walks_toward_the_player() -> void:
+	var config := _config()
+	config.movement.speed = 150.0
+	var boss := DeathknightState.create(config, START)
+	var player := CircleHitbox.create(START + Vector2(500.0, 0.0), 18.0)
+
+	for step in 10:
+		boss.advance(100.0, player, DeathknightFixture.ARENA_SIZE)
+
+	assert_gt(boss.get_position().x, START.x + 100.0)
+	assert_almost_eq(boss.get_position().y, START.y, 0.0001)
+	assert_almost_eq(boss.get_velocity(), Vector2(150.0, 0.0), Vector2(0.0001, 0.0001))
+	assert_eq(boss.get_hitbox().center, boss.get_position())
+
+
+func test_the_phase_follows_the_life_and_never_goes_back() -> void:
+	# Phase 2 ab 75 %, Phase 3 ab 50 % Leben; der Wechsel gilt ab dem nächsten Schritt.
+	var boss := _boss()
+	DeathknightFixture.advance(boss, 16.0)
+	assert_eq(boss.get_phase(), BossPhase.Phase.ONE)
+
+	boss.take_damage(25.0)
+	DeathknightFixture.advance(boss, 16.0)
+	assert_eq(boss.get_phase(), BossPhase.Phase.TWO)
+
+	boss.take_damage(30.0)
+	DeathknightFixture.advance(boss, 16.0)
+	assert_eq(boss.get_phase(), BossPhase.Phase.THREE)
+
+	boss.heal(100.0)
+	DeathknightFixture.advance(boss, 16.0)
+	assert_eq(boss.get_phase(), BossPhase.Phase.THREE, "einseitig")

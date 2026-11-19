@@ -1,14 +1,24 @@
 class_name DeathknightConfig
 extends Resource
-## Alle Zahlen des Deathknight, des zweiten Boss. Er ist vorerst ein Kreis, der sich nicht bewegt:
-## Leben, Schild, Flächenzauber (solange das Schild steht), Heilung bei Fehlschuss und Körper stehen
-## hier, seine weiteren Fähigkeiten und seine Optik kommen später (jede Mechanik bekommt dann eine
-## eigene Gruppe oder Sub-Resource). Neu, ohne Vorbild in TheIdle. Schaden, Krit und Abklingzeit der
-## Spielfigur stehen nicht hier (Regel 9).
+## Alle Zahlen des Deathknight, des zweiten Boss (PRD Boss2_Deathknight): Leben, Phasen, Bewegung,
+## Schild, Flächenzauber (solange das Schild steht), Heilung bei Fehlschuss und Körper; jede
+## Fähigkeit hat eine eigene Sub-Resource. Bis zum Sprite ist er ein Kreis. Neu, ohne Vorbild in
+## TheIdle. Schaden, Krit und Abklingzeit der Spielfigur stehen nicht hier (Regel 9).
 
 @export_group("Leben")
 ## Volles Leben des Boss.
 @export var max_hp: float = 100.0
+
+@export_group("Phasen")
+## Lebensanteil, bei dem Phase 2 („Die Kette“) beginnt.
+@export var phase_two_hp_ratio: float = 0.75
+## Lebensanteil, bei dem Phase 3 („Der Winter“) beginnt.
+@export var phase_three_hp_ratio: float = 0.5
+
+@export_group("Bewegung")
+## Wie der Boss der Figur nachläuft (Tempo und Anfahren); `min_target_distance` und die Zahl der
+## Versuche gelten für ihn nicht, er wandert nie.
+@export var movement: BossMovementConfig
 
 @export_group("Schild")
 ## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
@@ -70,11 +80,35 @@ extends Resource
 @export var debug_line_width: float = 2.0
 
 
+## Die Schwellen der drei Phasen für `BossPhase`.
+func get_phase_thresholds() -> Array[HpThresholdPhase]:
+	var thresholds: Array[HpThresholdPhase] = [
+		HpThresholdPhase.create(BossPhase.Phase.ONE, 1.0),
+		HpThresholdPhase.create(BossPhase.Phase.TWO, phase_two_hp_ratio),
+		HpThresholdPhase.create(BossPhase.Phase.THREE, phase_three_hp_ratio),
+	]
+	return thresholds
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if not is_finite(max_hp) or max_hp <= 0.0:
 		problems.append("max_hp muss endlich und größer als 0 sein (ist %s)." % max_hp)
+	if not (0.0 < phase_three_hp_ratio and phase_three_hp_ratio < phase_two_hp_ratio):
+		problems.append(
+			(
+				"phase_three_hp_ratio muss größer als 0 und kleiner als phase_two_hp_ratio sein"
+				+ " (ist %s, %s)." % [phase_three_hp_ratio, phase_two_hp_ratio]
+			)
+		)
+	if not phase_two_hp_ratio < 1.0:
+		problems.append("phase_two_hp_ratio muss kleiner als 1 sein (ist %s)." % phase_two_hp_ratio)
+	if movement == null:
+		problems.append("movement fehlt.")
+	else:
+		for problem in movement.validate():
+			problems.append("movement: %s" % problem)
 	if (
 		not is_finite(miss_heal_percent_of_max_hp)
 		or miss_heal_percent_of_max_hp < 0.0
