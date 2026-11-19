@@ -55,10 +55,10 @@ extends Resource
 	"Alle {cooldown} s zielt eine blaue Linie {aim} s lang auf dich, dann hängt seine Kette "
 	+ "an dir: Ausweichen geht nicht."
 )
-## Die Kette; Platzhalter `{pull}` (Einheiten pro Sekunde), `{chain_hp}`.
+## Die Kette; Platzhalter `{pull}` (Einheiten pro Sekunde), `{min_pull}` (Sekunden), `{chain_hp}`.
 @export_multiline var grip_hit_format: String = (
-	"Sie zieht dich langsam zu ihm ({pull} Einheiten pro Sekunde). Erreichst du ihn, bist du "
-	+ "tot. Ihr Glied in der Mitte hat {chain_hp} Leben."
+	"Sie zieht dich langsam zu ihm ({pull} Einheiten pro Sekunde, mindestens {min_pull} s lang). "
+	+ "Erreichst du ihn, bist du tot. Ihr Glied in der Mitte hat {chain_hp} Leben."
 )
 ## Wie man entkommt.
 @export_multiline
@@ -132,7 +132,7 @@ func validate() -> Array[String]:
 		"charge_damage_format": PackedStringArray(["damage"]),
 		"charge_enrage_format": PackedStringArray(["enrage_pct", "min", "max", "step"]),
 		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
-		"grip_hit_format": PackedStringArray(["pull", "chain_hp"]),
+		"grip_hit_format": PackedStringArray(["pull", "min_pull", "chain_hp"]),
 		"nova_format": PackedStringArray(["cooldown", "frozen", "warning", "percent"]),
 		"phase_one_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_two_format": PackedStringArray(["until_pct", "attacks"]),

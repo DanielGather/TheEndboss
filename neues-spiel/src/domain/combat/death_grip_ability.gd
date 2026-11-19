@@ -37,6 +37,11 @@ var _center: Vector2
 var _bound_radius: float = 0.0
 var _boss_center: Vector2
 var _chain_hp: float = 0.0
+## Das Tempo dieses Zugs: höchstens `pull_speed`, langsamer, wenn die Figur nah steht
+## (`min_pull_s`).
+var _pull_speed: float = 0.0
+## Bis der Zug tödlich sein darf, in Millisekunden.
+var _pull_left_ms: float = 0.0
 ## Die Nummer der laufenden Kette als Ziel (ab 1; der Boss hat 0).
 var _chain_id: int = 0
 
@@ -133,7 +138,7 @@ func advance(
 	_boss_center = boss.center
 	match _state:
 		State.AIMING:
-			_aim(delta_ms, player, hit_filter)
+			_aim(delta_ms, boss, player, hit_filter)
 			return 0.0
 		State.BOUND:
 			return _pull(delta_ms, boss, player)
@@ -145,13 +150,15 @@ func advance(
 	if _ms_until_next <= 0.0 and may_start:
 		_state = State.AIMING
 		_aim_ms = _config.aim_s * 1000.0
-		_aim(0.0, player, hit_filter)
+		_aim(0.0, boss, player, hit_filter)
 	return 0.0
 
 
 ## Die Linie folgt der Figur; ist das Zielen vorbei, hängt die Kette (in der Simulation blinkt die
 ## Figur dabei vielleicht hinaus).
-func _aim(delta_ms: float, player: CircleHitbox, hit_filter: PlayerHitFilter) -> void:
+func _aim(
+	delta_ms: float, boss: CircleHitbox, player: CircleHitbox, hit_filter: PlayerHitFilter
+) -> void:
 	var toward := (player.center - _boss_center).normalized()
 	if not toward.is_zero_approx():
 		_direction = toward
@@ -165,19 +172,23 @@ func _aim(delta_ms: float, player: CircleHitbox, hit_filter: PlayerHitFilter) ->
 	_center = player.center
 	_bound_radius = player.radius + _config.hold_slack
 	_chain_hp = _max_chain_hp
+	var way := maxf(0.0, _center.distance_to(boss.center) - (boss.radius + player.radius))
+	_pull_speed = minf(_config.pull_speed, way / _config.min_pull_s)
+	_pull_left_ms = _config.min_pull_s * 1000.0
 	_chain_id += 1
 
 
-## Die Kette zieht einen Schritt; wer draußen steht, hat sie zerrissen. Berührt die Figur den Boss,
-## ist es tödlich.
+## Die Kette zieht einen Schritt; wer draußen steht, hat sie zerrissen. Berührt die Figur den Boss
+## und ist `min_pull_s` vorbei, ist es tödlich.
 func _pull(delta_ms: float, boss: CircleHitbox, player: CircleHitbox) -> float:
 	if not get_constraint().contains(player.center):
 		_finish()
 		return 0.0
 	var to_boss := boss.center - _center
 	var remaining := to_boss.length() - (boss.radius + player.radius)
-	var travel := _config.pull_speed * delta_ms / 1000.0
-	if remaining <= travel:
+	_pull_left_ms -= delta_ms
+	var travel := minf(_pull_speed * delta_ms / 1000.0, maxf(0.0, remaining))
+	if remaining - travel <= 0.0 and _pull_left_ms <= 0.0:
 		_finish()
 		return LETHAL_DAMAGE
 	_center += to_boss.normalized() * travel

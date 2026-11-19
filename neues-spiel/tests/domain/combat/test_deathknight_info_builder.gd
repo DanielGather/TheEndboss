@@ -73,7 +73,7 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	var grip := _texts_of(_section(data, "Todesgriff"))
 	assert_string_contains(grip[0], "0,8 s lang")
 	assert_string_contains(grip[0], "Ausweichen geht nicht")
-	assert_string_contains(grip[1], "(110 Einheiten pro Sekunde)")
+	assert_string_contains(grip[1], "(110 Einheiten pro Sekunde, mindestens 3 s lang)")
 	assert_string_contains(grip[1], "40 Leben")
 	assert_eq(grip[3], "Verfügbar: ab Phase 2")
 	var nova := _texts_of(_section(data, "Frostnova"))

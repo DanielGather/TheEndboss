@@ -62,6 +62,7 @@ static func _build_grip(config: DeathGripConfig, texts: DeathknightInfoUiConfig)
 		"cooldown": _number(config.cooldown_s),
 		"aim": _number(config.aim_s),
 		"pull": _number(config.pull_speed),
+		"min_pull": _number(config.min_pull_s),
 		"chain_hp": _number(config.chain_hp),
 	}
 	section.add(InfoLine.create(texts.grip_description_format.format(values)))

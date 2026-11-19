@@ -40,10 +40,12 @@ func _step(
 
 
 ## Ein Griff, dessen Kette gerade an der Figur hängt (Phase 2, 3 s und 0,8 s vergangen).
-func _bound_grip(multiplier: float = 1.0) -> DeathGripAbility:
+func _bound_grip(
+	multiplier: float = 1.0, at: Vector2 = BOSS + Vector2(400.0, 0.0)
+) -> DeathGripAbility:
 	var grip := DeathGripAbility.create(DeathGripConfig.new(), multiplier)
-	_step(grip, 3000.0, _player())
-	_step(grip, 800.0, _player())
+	_step(grip, 3000.0, _player(at))
+	_step(grip, 800.0, _player(at))
 	return grip
 
 
@@ -80,18 +82,29 @@ func test_after_aiming_the_chain_always_holds_the_player() -> void:
 
 
 func test_the_chain_pulls_toward_the_boss_and_arriving_is_lethal() -> void:
-	var grip := _bound_grip()
+	# Diesmal 500 weit weg: 422 bis zur Berührung, länger als 3 s × 110, also volles Tempo 110.
+	var grip := _bound_grip(1.0, BOSS + Vector2(500.0, 0.0))
+	var pulled := _player(BOSS + Vector2(500.0, 0.0))
 
-	assert_eq(_step(grip, 1000.0, _player()), 0.0)
-	assert_almost_eq(grip.get_bound_center(), BOSS + Vector2(290.0, 0.0), Vector2(0.0001, 0.0001))
+	for step in 3:
+		assert_eq(_step(grip, 1000.0, pulled), 0.0, str(step))
+		pulled = _player(grip.get_bound_center())
+	assert_almost_eq(grip.get_bound_center(), BOSS + Vector2(170.0, 0.0), Vector2(0.001, 0.001))
 
-	var pulled := _player(grip.get_bound_center())
-	assert_eq(_step(grip, 1000.0, pulled), 0.0)
-	pulled = _player(grip.get_bound_center())
-
-	assert_eq(_step(grip, 1000.0, pulled), INF, "die letzten 102 erreicht er in diesem Schritt")
+	assert_eq(_step(grip, 1000.0, pulled), INF, "die letzten 92 erreicht er in diesem Schritt")
 	assert_eq(grip.get_state(), DeathGripAbility.State.IDLE)
 	assert_null(grip.get_constraint())
+
+
+func test_a_player_already_at_the_boss_still_has_the_minimum_pull_time() -> void:
+	# Gleich neben dem Boss (Abstand 78 = Berührung): tödlich erst nach den 3 s.
+	var near := BOSS + Vector2(78.0, 0.0)
+	var grip := _bound_grip(1.0, near)
+
+	assert_eq(_step(grip, 2999.0, _player(near)), 0.0)
+	assert_true(grip.is_player_bound())
+
+	assert_eq(_step(grip, 1.0, _player(near)), INF)
 
 
 func test_a_player_who_blinked_out_breaks_the_chain() -> void:

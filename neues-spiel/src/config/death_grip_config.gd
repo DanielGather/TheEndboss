@@ -23,6 +23,9 @@ extends Resource
 @export var aim_s: float = 0.8
 ## So schnell zieht die Kette die Figur zum Boss, in Einheiten pro Sekunde.
 @export var pull_speed: float = 110.0
+## So lange dauert der Zug mindestens, in Sekunden: Steht die Figur schon nah am Boss, zieht die
+## Kette langsamer, damit immer Zeit zum Blinken oder Schießen bleibt.
+@export var min_pull_s: float = 3.0
 ## So weit kann die gefesselte Figur noch laufen (Spielraum ihrer Mitte um die Stelle, an der die
 ## Kette sie hält). Kleiner als ihr Radius, damit die Arena sie beim Ziehen mitnimmt.
 @export var hold_slack: float = 6.0
@@ -60,6 +63,7 @@ func validate() -> Array[String]:
 		"cooldown_s": cooldown_s,
 		"aim_s": aim_s,
 		"pull_speed": pull_speed,
+		"min_pull_s": min_pull_s,
 		"chain_hp": chain_hp,
 		"chain_hitbox_radius": chain_hitbox_radius,
 		"chain_width": chain_width,
