@@ -61,7 +61,7 @@ static func create(
 
 
 ## Läuft bis Sieg, Tod oder Zeitlimit und gibt das Ergebnis zurück.
-func run() -> BossRunResult:
+func run() -> SimulationRunResult:
 	var step_ms := _assumptions.time_step_ms
 	var limit_ms := _assumptions.time_limit_s * 1000.0
 	while true:
@@ -207,8 +207,8 @@ func _get_healing_multiplier() -> float:
 	return _boss.get_player_healing_multiplier() * _modifiers.player_healing_multiplier
 
 
-func _result(victory: bool, timed_out: bool) -> BossRunResult:
-	return BossRunResult.create(
+func _result(victory: bool, timed_out: bool) -> SimulationRunResult:
+	return SimulationRunResult.create(
 		victory,
 		timed_out,
 		_fight_ms / 1000.0,

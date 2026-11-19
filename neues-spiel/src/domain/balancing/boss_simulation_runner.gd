@@ -10,7 +10,7 @@ extends RefCounted
 ## `null`, wenn es den Boss nicht gibt oder er nicht simuliert werden kann.
 static func run_boss(
 	boss_id: String, tier: int, fighter: SimulatedFighter, content: GameContent, run_seed: int
-) -> BossRunResult:
+) -> SimulationRunResult:
 	var encounter := find_encounter(boss_id, content)
 	if encounter == null or content.simulation == null:
 		return null
@@ -30,14 +30,14 @@ static func run_many(
 	content: GameContent,
 	runs: int,
 	first_seed: int = 0
-) -> BossSimulationSummary:
-	var results: Array[BossRunResult] = []
+) -> SimulationSummary:
+	var results: Array[SimulationRunResult] = []
 	for run_index in runs:
 		var result := run_boss(boss_id, tier, fighter, content, first_seed + run_index)
 		if result == null:
 			break
 		results.append(result)
-	return BossSimulationSummary.from_results(results)
+	return SimulationSummary.from_results(results)
 
 
 ## Der Boss der Simulation mit den Configs seiner Szene; `null` für einen unbekannten Boss. Der

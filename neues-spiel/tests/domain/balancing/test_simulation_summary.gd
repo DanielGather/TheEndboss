@@ -12,11 +12,11 @@ func _result(
 	orb_hits: int = 0,
 	misses: int = 0,
 	timed_out: bool = false
-) -> BossRunResult:
+) -> SimulationRunResult:
 	var hits: Dictionary[CombatMechanic.Kind, int] = {}
 	if orb_hits > 0:
 		hits[CombatMechanic.Kind.ARCANE_ORB] = orb_hits
-	return BossRunResult.create(
+	return SimulationRunResult.create(
 		victory, timed_out, time_s, hp, hits, {} as Dictionary[CombatMechanic.Kind, int], misses
 	)
 
@@ -24,7 +24,7 @@ func _result(
 func test_known_results_give_the_hand_computed_summary() -> void:
 	# Dauer 10, 20, 30, 40, 100: Median 30, Mittelwert 40, 10. Perzentil 10, 90. Perzentil 100.
 	# Siege mit 0,5, 0,9 und 0,2 Leben: Median 0,5. Kugeltreffer 2 + 4 = 6 in 5 Kämpfen: 1,2.
-	var results: Array[BossRunResult] = [
+	var results: Array[SimulationRunResult] = [
 		_result(true, 30.0, 0.5, 2, 1),
 		_result(false, 10.0, 0.0, 4, 3),
 		_result(true, 20.0, 0.9),
@@ -32,7 +32,7 @@ func test_known_results_give_the_hand_computed_summary() -> void:
 		_result(true, 40.0, 0.2, 0, 1),
 	]
 
-	var summary := BossSimulationSummary.from_results(results)
+	var summary := SimulationSummary.from_results(results)
 
 	assert_eq(summary.run_count, 5)
 	assert_almost_eq(summary.success_rate, 0.6, 0.0001)
@@ -47,14 +47,14 @@ func test_known_results_give_the_hand_computed_summary() -> void:
 
 
 func test_the_median_of_an_even_count_is_the_mean_of_the_middle_two() -> void:
-	assert_eq(BossSimulationSummary.median([4.0, 1.0, 3.0, 2.0] as Array[float]), 2.5)
-	assert_eq(BossSimulationSummary.median([] as Array[float]), 0.0)
+	assert_eq(SimulationSummary.median([4.0, 1.0, 3.0, 2.0] as Array[float]), 2.5)
+	assert_eq(SimulationSummary.median([] as Array[float]), 0.0)
 
 
 func test_without_a_victory_the_remaining_life_is_zero() -> void:
-	var results: Array[BossRunResult] = [_result(false, 12.0, 0.0), _result(false, 14.0, 0.0)]
+	var results: Array[SimulationRunResult] = [_result(false, 12.0, 0.0), _result(false, 14.0, 0.0)]
 
-	var summary := BossSimulationSummary.from_results(results)
+	var summary := SimulationSummary.from_results(results)
 
 	assert_eq(summary.success_rate, 0.0)
 	assert_eq(summary.median_remaining_hp_at_victory, 0.0)
@@ -62,7 +62,7 @@ func test_without_a_victory_the_remaining_life_is_zero() -> void:
 
 
 func test_no_results_give_an_empty_summary() -> void:
-	var summary := BossSimulationSummary.from_results([] as Array[BossRunResult])
+	var summary := SimulationSummary.from_results([] as Array[SimulationRunResult])
 
 	assert_eq(summary.run_count, 0)
 	assert_eq(summary.success_rate, 0.0)

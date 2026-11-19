@@ -19,7 +19,7 @@ func _fighter(attack_damage: float = 1.0) -> SimulatedFighter:
 	return SimulatedFighter.create(stats)
 
 
-func _run(fighter: SimulatedFighter, run_seed: int, tier: int = 1) -> BossRunResult:
+func _run(fighter: SimulatedFighter, run_seed: int, tier: int = 1) -> SimulationRunResult:
 	return BossSimulationRunner.run_boss("warlock", tier, fighter, _content, run_seed)
 
 

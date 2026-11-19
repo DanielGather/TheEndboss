@@ -1,9 +1,10 @@
-class_name BossSimulationSummary
+class_name SimulationSummary
 extends RefCounted
-## Die Auswertung vieler simulierter Kämpfe einer Zelle (PRD Balancing-Simulation 2.3, Schritt 4):
-## Erfolgsquote, Kampfdauer (Median, Mittelwert, Streubreite als 10. bis 90. Perzentil), Median des
-## Restlebens bei Sieg (wie knapp die Siege waren) und für die Kalibrierung die mittleren Treffer
-## und Ausweichen je Mechanik und die mittleren Fehlschüsse. Nach `from_results` nie verändert.
+## Die Auswertung vieler simulierter Kämpfe oder Dungeon-Läufe einer Zelle (PRD
+## Balancing-Simulation 2.3, Schritt 4, und 2.4): Erfolgsquote, Dauer (Median, Mittelwert,
+## Streubreite als 10. bis 90. Perzentil), Median des Restlebens bei Sieg (wie knapp die Siege
+## waren) und für die Kalibrierung die mittleren Treffer und Ausweichen je Mechanik und die
+## mittleren Fehlschüsse. Nach `from_results` nie verändert.
 
 ## Wie viele Kämpfe ausgewertet wurden.
 var run_count: int
@@ -30,8 +31,8 @@ var mean_misses: float
 
 
 ## Die Auswertung dieser Kämpfe; ohne Kämpfe alles 0.
-static func from_results(results: Array[BossRunResult]) -> BossSimulationSummary:
-	var summary := BossSimulationSummary.new()
+static func from_results(results: Array[SimulationRunResult]) -> SimulationSummary:
+	var summary := SimulationSummary.new()
 	summary.run_count = results.size()
 	if results.is_empty():
 		return summary
