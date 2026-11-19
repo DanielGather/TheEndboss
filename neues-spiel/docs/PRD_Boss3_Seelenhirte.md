@@ -26,6 +26,8 @@ Diese Fassung enthält alles in einem Dokument: Mechaniken, Skalierung mit Ausr�
 
 Ein dritter Boss, der sich deutlich anders spielt als der Warlock: weniger reines Ausweichen, mehr **Ziel-Priorität**. Der Spieler muss ständig entscheiden, worauf er schießt.
 
+> **Geändert 19.11.2026 (Daniel):** Leitlinie 1 gilt nur noch fürs Ausweichen. Die Zeitfenster müssen ohne Ausrüstung nicht mehr zu schaffen sein: Der Seelenhirte ist der letzte Boss der Leiter und soll erst mit Endgear, Talenten und Passivbaum schaffbar sein. Die Prüfung der Zeitfenster entfällt (Abschnitt 12).
+
 1. **Ohne Ausrüstung schaffbar.** Der nackte Charakter hat 100 Leben, keine Regeneration, keinen Lebensraub, 1 Schaden alle 0,5 s (mit Krit rund 2,1 Schaden/s), Lauftempo 400, Blink 250 weit mit 5 s Abklingzeit. Jede Schadensquelle ist vollständig ausweichbar, jedes Zeitfenster ist mit diesem Schaden zu schaffen.
 2. **Extrem schwierig.** Die Zeitfenster verlangen ca. 50–60 % der theoretisch möglichen Schusszeit auf das richtige Ziel, während der Spieler ausweicht.
 3. **Schaffbarkeit wird geprüft, nicht gehofft.** Die Config rechnet in `validate()` nach (Abschnitt 12).
@@ -502,13 +504,11 @@ Jede Mechanik hat `enabled`, damit Daniel sie einzeln abschalten kann.
 
 `SoulShepherdGameplayConfig.validate()` meldet einen Fehler, wenn eine Regel verletzt ist. Gerechnet wird mit den Grundwerten und dem Schaden/s ohne Ausrüstung aus der `CharacterConfig` (`naked_dps`).
 
+> **Geändert 19.11.2026 (Daniel):** Die Regeln „Opferseele ist tötbar“, „Seelen-Paar ist tötbar“, „Anker sind schaffbar“ und „Käfig ist freischießbar“ und damit `required_time_margin` entfallen. Der Seelenhirte darf nur mit Ausrüstung schaffbar sein. Geprüft wird nur noch, ob die Figur ohne Ausrüstung jeder Mechanik ausweichen kann und alle Ziele in der Arena stehen.
+
 | Regel | Formel |
 |---|---|
-| Opferseele ist tötbar | `(min_spawn_distance − merge_distance) / speed ≥ hp / naked_dps × required_time_margin` |
-| Seelen-Paar ist tötbar | `Laufzeit + pair_delay_s ≥ 2 × hp / naked_dps × required_time_margin` |
-| Anker sind schaffbar | für beide Ernten: `cast_s ≥ anchor_count × anchor_hp / naked_dps × required_time_margin` |
 | Anker heilt nicht zwischen zwei Schüssen | `anchor_regen_delay_s > 2 × Feuerball-Abklingzeit` |
-| Käfig ist freischießbar | `fuse_s ≥ hp / naked_dps × required_time_margin` |
 | Käfig ist per Blink verlassbar | `Blink-Distanz > radius + Spielerradius` |
 | Seelenflut ist per Blink ausweichbar | vorhandene Prüfung `get_blink_problem()` |
 | Grabfeld ist verlassbar | `(radius + Spielerradius) / warning_s <` Basis-Lauftempo |

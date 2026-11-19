@@ -2,8 +2,9 @@ class_name BossArenaChecks
 extends RefCounted
 ## Die Prüfungen beim Start eines Boss-Kampfs, aus `BossArena` ausgelagert, damit die Arena Platz
 ## behält: Lässt sich die Feuerwand des Warlock mit Blink überspringen (PRD Warlock-Mechaniken,
-## Abschnitt 3; eine Warnung), und ist der Boss für die Figur ohne Ausrüstung schaffbar (PRD
-## Seelenhirte, Abschnitt 12; ein Fehler mit Code). Der Kampf läuft in beiden Fällen.
+## Abschnitt 3; eine Warnung), und kann die Figur ohne Ausrüstung jeder Mechanik des Bosses
+## ausweichen (PRD Seelenhirte, Abschnitt 12; ein Fehler mit Code). Der Kampf läuft in beiden
+## Fällen.
 
 
 ## Prüft diesen Boss; `blink_distance` und `player_radius` für die Feuerwand, `baseline` für die

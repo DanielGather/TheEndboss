@@ -140,7 +140,7 @@ func build_rules_info() -> DungeonInfoData:
 	return null
 
 
-## Was an diesem Boss für die Figur ohne Ausrüstung nicht schaffbar ist (PRD Seelenhirte, Abschnitt
-## 12); die Arena meldet es beim Kampfstart als Fehler. Standard: nichts.
+## Welcher Mechanik dieses Bosses die Figur ohne Ausrüstung nicht ausweichen kann (PRD Seelenhirte,
+## Abschnitt 12); die Arena meldet es beim Kampfstart als Fehler. Standard: nichts.
 func find_feasibility_problems(_baseline: PlayerBaseline) -> Array[String]:
 	return []
