@@ -734,6 +734,20 @@ Grundlage: `docs/PRD_Balancing_Leiter.md` (Version 1.2, Entscheidungen mit Danie
 - [x] **Etappe 11: Abschluss** — Regeln-Seite, Leitfaden, CHANGELOG, NOTES — *neu*
 - [x] **Härtung (PRD_Balancing_Leiter_Haertung, 18.11.2026)** — Grundwerte als eigener Anteil, Schlüsselknoten in der Stärke, Passivbaum auf 1/6 mit Schlüsselknoten als Tausch, Kurve bis Level 51, Endgame mit 50 Punkten, Figur „Viel gegrindet“, Grenzen 60/20/15 eingefroren (Meta-Test, CLAUDE.md Punkt 13). Offen: Daniels Probelauf von 10–15 Minuten — *neu*
 
+## Balancing-Simulation (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Balancing_Simulation.md` (Stand 17.11.2026, Entscheidungen mit Daniel vom 18. und 19.11.). Nach jeder Etappe `tools/check.ps1` grün, Commit.
+
+- [x] **Etappe 1: Annahmen** — `SimulationAssumptionsConfig`: Läufe, Zeitschritt, Zeitlimit, Ausweich-Chance je Mechanik (70 %) — *neu*
+- [x] **Etappe 2: Warlock headless** — Feuerbälle als Domain (`BossFireballVolley`), Treffer-Filter in den Boss-Zuständen, `BossSimulationRunner`, fester Seed — *neu*
+- [x] **Etappe 3: Deathknight und Seelenhirte headless** — *neu*
+- [x] **Etappe 4: Auswertung** — Erfolgsquote, Dauer (Median, Mittel, 10./90. Perzentil), Restleben, Treffer je Mechanik — *neu*
+- [x] **Etappe 5: Dungeon headless** — Dungeon-Feuerbälle, Fähigkeiten und Trefferanwendung als Domain, Treffer-Filter der Gegner, `DungeonSimulationRunner`, 20 Läufe je Zelle — *neu*
+- [x] **Etappe 6: Referenzfiguren** — Kein Gear, Normales Gear, Viel gegrindet, Mittleres Gear, Endgear (Daniels Freigabe 19.11., ohne Kunstwerke) — *neu*
+- [x] **Etappe 7: Dev-Fenster „Balancing-Simulation“** — Tabelle, Rechnung im Hintergrund auf allen Kernen, Fortschritt, Abbrechen — *neu*
+- [ ] **Etappe 8: Kalibrieren mit Daniel** — Ausweich-Chancen, Bewegung im Dungeon, Abgleich mit dem Spielgefühl — *neu*
+- [x] **Etappe 9: Leitfaden** — Simulierbarkeit als Pflicht in beiden Checklisten, Regel-Test — *neu*
+
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 
 Grundlage: `docs/PRD_Schmiede_Kunstwerke.md` (Version 1.0, Entscheidungen mit Daniel vom 14.11.). Runden zu je drei Effekten, nach jeder Runde Test durch Daniel. Nach jeder Etappe `tools/check.ps1` grün, Commit.
