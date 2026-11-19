@@ -12,9 +12,9 @@ var fight_time_s: float
 ## Leben der Figur am Ende als Anteil (0 bis 1).
 var remaining_hp_fraction: float
 ## Getroffen je Mechanik.
-var hits_taken: Dictionary[BossMechanic.Kind, int] = {}
+var hits_taken: Dictionary[CombatMechanic.Kind, int] = {}
 ## Ausgewichen je Mechanik.
-var dodges: Dictionary[BossMechanic.Kind, int] = {}
+var dodges: Dictionary[CombatMechanic.Kind, int] = {}
 ## Feuerbälle, die die Arena ohne Treffer verlassen haben.
 var misses: int
 
@@ -24,8 +24,8 @@ static func create(
 	timed_out: bool,
 	time_s: float,
 	hp_fraction: float,
-	hits: Dictionary[BossMechanic.Kind, int],
-	dodged: Dictionary[BossMechanic.Kind, int],
+	hits: Dictionary[CombatMechanic.Kind, int],
+	dodged: Dictionary[CombatMechanic.Kind, int],
 	miss_count: int
 ) -> BossRunResult:
 	var result := BossRunResult.new()

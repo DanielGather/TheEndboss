@@ -375,7 +375,7 @@ func advance(
 	_gap.advance(delta_ms)
 	var damage := PlayerHitFilter.apply(
 		hit_filter,
-		BossMechanic.Kind.ANCHOR_BOLT,
+		CombatMechanic.Kind.ANCHOR_BOLT,
 		_advance_harvest(delta_ms, player, arena_size, rng)
 	)
 	damage += _advance_berserk(delta_ms)
@@ -395,17 +395,19 @@ func advance(
 		_visual.get_hurt_duration_ms()
 	)
 	damage += PlayerHitFilter.apply(
-		hit_filter, BossMechanic.Kind.BONE_SPEAR, _advance_spears(delta_ms, player, arena_size)
+		hit_filter, CombatMechanic.Kind.BONE_SPEAR, _advance_spears(delta_ms, player, arena_size)
 	)
 	damage += PlayerHitFilter.apply(
-		hit_filter, BossMechanic.Kind.BONE_CAGE, _advance_cage(delta_ms, player)
-	)
-	damage += PlayerHitFilter.apply(
-		hit_filter, BossMechanic.Kind.SOUL_FLOOD, _advance_flood(delta_ms, player, arena_size, rng)
+		hit_filter, CombatMechanic.Kind.BONE_CAGE, _advance_cage(delta_ms, player)
 	)
 	damage += PlayerHitFilter.apply(
 		hit_filter,
-		BossMechanic.Kind.GRAVE_FIELD,
+		CombatMechanic.Kind.SOUL_FLOOD,
+		_advance_flood(delta_ms, player, arena_size, rng)
+	)
+	damage += PlayerHitFilter.apply(
+		hit_filter,
+		CombatMechanic.Kind.GRAVE_FIELD,
 		_grave_field.advance(delta_ms, player, _phase, get_cooldown_multiplier(), _get_grave_pace())
 	)
 	_bearers.advance(delta_ms, _mover.position, player, arena_size, _phase, _may_summon(), rng)

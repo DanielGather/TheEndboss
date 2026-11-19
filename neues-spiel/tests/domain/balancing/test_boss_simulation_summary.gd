@@ -13,11 +13,11 @@ func _result(
 	misses: int = 0,
 	timed_out: bool = false
 ) -> BossRunResult:
-	var hits: Dictionary[BossMechanic.Kind, int] = {}
+	var hits: Dictionary[CombatMechanic.Kind, int] = {}
 	if orb_hits > 0:
-		hits[BossMechanic.Kind.ARCANE_ORB] = orb_hits
+		hits[CombatMechanic.Kind.ARCANE_ORB] = orb_hits
 	return BossRunResult.create(
-		victory, timed_out, time_s, hp, hits, {} as Dictionary[BossMechanic.Kind, int], misses
+		victory, timed_out, time_s, hp, hits, {} as Dictionary[CombatMechanic.Kind, int], misses
 	)
 
 
@@ -42,7 +42,7 @@ func test_known_results_give_the_hand_computed_summary() -> void:
 	assert_eq(summary.fight_time_p10_s, 10.0)
 	assert_eq(summary.fight_time_p90_s, 100.0)
 	assert_eq(summary.median_remaining_hp_at_victory, 0.5)
-	assert_almost_eq(summary.mean_hits_taken[BossMechanic.Kind.ARCANE_ORB], 1.2, 0.0001)
+	assert_almost_eq(summary.mean_hits_taken[CombatMechanic.Kind.ARCANE_ORB], 1.2, 0.0001)
 	assert_almost_eq(summary.mean_misses, 1.0, 0.0001)
 
 

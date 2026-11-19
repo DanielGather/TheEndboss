@@ -34,8 +34,8 @@ func test_the_deathknight_fight_is_reproducible() -> void:
 func test_too_little_damage_dies_to_the_area_cast_of_the_deathknight() -> void:
 	# Ohne genug Schaden bricht das Schild nicht rechtzeitig: Der Flächenzauber ist tödlich, und dem
 	# Schadens-Check weicht niemand aus.
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
-		_content.simulation.set(BossMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance", 1.0)
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
+		_content.simulation.set(CombatMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance", 1.0)
 
 	var result := BossSimulationRunner.run_boss("deathknight", 1, _fighter(0.05), _content, 1)
 
@@ -52,8 +52,8 @@ func test_the_soul_shepherd_fight_is_reproducible_and_reports_his_mechanics() ->
 	assert_eq(first.fight_time_s, second.fight_time_s)
 	assert_eq(first.hits_taken, second.hits_taken)
 	var reported := first.hits_taken.keys() + first.dodges.keys()
-	assert_true(reported.has(BossMechanic.Kind.BONE_SPEAR), "Speere")
-	assert_true(reported.has(BossMechanic.Kind.GRAVE_FIELD), "Grabfelder")
+	assert_true(reported.has(CombatMechanic.Kind.BONE_SPEAR), "Speere")
+	assert_true(reported.has(CombatMechanic.Kind.GRAVE_FIELD), "Grabfelder")
 
 
 func test_the_soul_shepherd_never_heals_on_a_miss() -> void:

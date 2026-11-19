@@ -22,9 +22,9 @@ var fight_time_p90_s: float
 ## Median des Restlebens bei Sieg als Anteil (0 bis 1); 0 ohne Sieg.
 var median_remaining_hp_at_victory: float
 ## Mittlere Treffer je Kampf und Mechanik.
-var mean_hits_taken: Dictionary[BossMechanic.Kind, float] = {}
+var mean_hits_taken: Dictionary[CombatMechanic.Kind, float] = {}
 ## Mittleres Ausweichen je Kampf und Mechanik.
-var mean_dodges: Dictionary[BossMechanic.Kind, float] = {}
+var mean_dodges: Dictionary[CombatMechanic.Kind, float] = {}
 ## Mittlere Fehlschüsse je Kampf.
 var mean_misses: float
 
@@ -94,12 +94,12 @@ static func _sum(values: Array[float]) -> float:
 
 
 static func _add_counts(
-	totals: Dictionary[BossMechanic.Kind, float], counts: Dictionary[BossMechanic.Kind, int]
+	totals: Dictionary[CombatMechanic.Kind, float], counts: Dictionary[CombatMechanic.Kind, int]
 ) -> void:
 	for kind in counts:
 		totals[kind] = totals.get(kind, 0.0) + counts[kind]
 
 
-static func _divide(totals: Dictionary[BossMechanic.Kind, float], count: float) -> void:
+static func _divide(totals: Dictionary[CombatMechanic.Kind, float], count: float) -> void:
 	for kind in totals:
 		totals[kind] = totals[kind] / count

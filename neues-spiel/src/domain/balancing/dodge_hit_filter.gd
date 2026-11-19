@@ -13,9 +13,9 @@ extends PlayerHitFilter
 ## sie sich bewegt (keine Positions-Simulation, PRD 2.2).
 
 ## Getroffen je Mechanik (für die Auswertung und die Kalibrierung).
-var hits: Dictionary[BossMechanic.Kind, int] = {}
+var hits: Dictionary[CombatMechanic.Kind, int] = {}
 ## Ausgewichen je Mechanik.
-var dodges: Dictionary[BossMechanic.Kind, int] = {}
+var dodges: Dictionary[CombatMechanic.Kind, int] = {}
 
 var _assumptions: SimulationAssumptionsConfig
 var _rng: RandomNumberGenerator
@@ -39,10 +39,10 @@ static func create(
 	return dodge_filter
 
 
-func filter(mechanic: BossMechanic.Kind, damage: float) -> float:
+func filter(mechanic: CombatMechanic.Kind, damage: float) -> float:
 	if _rng.randf() < _assumptions.get_dodge_chance(mechanic):
 		dodges[mechanic] = dodges.get(mechanic, 0) + 1
-		if BossMechanic.is_averted_by_blink(mechanic) and _is_blink_ready.call():
+		if CombatMechanic.is_averted_by_blink(mechanic) and _is_blink_ready.call():
 			_use_blink.call()
 		return 0.0
 	hits[mechanic] = hits.get(mechanic, 0) + 1

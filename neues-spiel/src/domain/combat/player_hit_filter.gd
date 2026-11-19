@@ -8,13 +8,15 @@ extends RefCounted
 
 
 ## Der Schaden, der von diesem Treffer ankommt (0 = ausgewichen).
-func filter(_mechanic: BossMechanic.Kind, damage: float) -> float:
+func filter(_mechanic: CombatMechanic.Kind, damage: float) -> float:
 	return damage
 
 
 ## Der Schaden nach dem Filter. Ohne Filter, ohne Schaden und bei tödlichem Schaden eines
 ## Schadens-Checks (unendlich) bleibt er, wie er ist.
-static func apply(hit_filter: PlayerHitFilter, mechanic: BossMechanic.Kind, damage: float) -> float:
+static func apply(
+	hit_filter: PlayerHitFilter, mechanic: CombatMechanic.Kind, damage: float
+) -> float:
 	if hit_filter == null or damage <= 0.0 or is_inf(damage):
 		return damage
 	return hit_filter.filter(mechanic, damage)

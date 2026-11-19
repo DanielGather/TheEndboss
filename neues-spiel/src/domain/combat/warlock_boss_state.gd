@@ -211,7 +211,7 @@ func _advance_abilities(
 	var can_start_big := (_big_pause_ms <= 0.0 or is_big_running) and not _attacks.orbs.is_casting()
 	var damage_to_player := PlayerHitFilter.apply(
 		hit_filter,
-		BossMechanic.Kind.FIRE_WALL,
+		CombatMechanic.Kind.FIRE_WALL,
 		_advance_walls(delta_ms, player, arena_size, rng, can_start_big)
 	)
 	var beams_damage := _collect(
@@ -229,7 +229,7 @@ func _advance_abilities(
 		)
 	)
 	damage_to_player += PlayerHitFilter.apply(
-		hit_filter, BossMechanic.Kind.ROTATING_BEAMS, beams_damage
+		hit_filter, CombatMechanic.Kind.ROTATING_BEAMS, beams_damage
 	)
 	if _attacks.beams.is_active():
 		_last_big_was_wall = false
@@ -248,7 +248,9 @@ func _advance_abilities(
 			_gameplay.arcane_orb.is_available_in(_phase, is_enraged())
 		)
 	)
-	damage_to_player += PlayerHitFilter.apply(hit_filter, BossMechanic.Kind.ARCANE_ORB, orbs_damage)
+	damage_to_player += PlayerHitFilter.apply(
+		hit_filter, CombatMechanic.Kind.ARCANE_ORB, orbs_damage
+	)
 	_update_big_pause(delta_ms)
 	return damage_to_player
 

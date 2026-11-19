@@ -1,4 +1,4 @@
-class_name BossMechanic
+class_name CombatMechanic
 extends RefCounted
 ## Die Mechaniken der Bosse, die die Figur treffen und denen man ausweichen kann (PRD
 ## Balancing-Simulation 2.2). Die Boss-Zustände melden ihren Schaden je Mechanik an einen

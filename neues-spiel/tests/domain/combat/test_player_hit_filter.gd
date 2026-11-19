@@ -8,30 +8,32 @@ extends GutTest
 ## Schreibt jede Mechanik mit und lässt keinen Schaden durch.
 class RecordingFilter:
 	extends PlayerHitFilter
-	var mechanics: Array[BossMechanic.Kind] = []
+	var mechanics: Array[CombatMechanic.Kind] = []
 
-	func filter(mechanic: BossMechanic.Kind, _damage: float) -> float:
+	func filter(mechanic: CombatMechanic.Kind, _damage: float) -> float:
 		mechanics.append(mechanic)
 		return 0.0
 
 
 func test_without_a_filter_the_damage_stays() -> void:
-	assert_eq(PlayerHitFilter.apply(null, BossMechanic.Kind.GRAVE_FIELD, 15.0), 15.0)
+	assert_eq(PlayerHitFilter.apply(null, CombatMechanic.Kind.GRAVE_FIELD, 15.0), 15.0)
 
 
 func test_no_damage_and_lethal_damage_skip_the_filter() -> void:
 	var recording := RecordingFilter.new()
 
-	assert_eq(PlayerHitFilter.apply(recording, BossMechanic.Kind.ARCANE_ORB, 0.0), 0.0)
-	assert_eq(PlayerHitFilter.apply(recording, BossMechanic.Kind.ARCANE_ORB, INF), INF)
-	assert_eq(recording.mechanics, [] as Array[BossMechanic.Kind])
+	assert_eq(PlayerHitFilter.apply(recording, CombatMechanic.Kind.ARCANE_ORB, 0.0), 0.0)
+	assert_eq(PlayerHitFilter.apply(recording, CombatMechanic.Kind.ARCANE_ORB, INF), INF)
+	assert_eq(recording.mechanics, [] as Array[CombatMechanic.Kind])
 
 
 func test_a_filter_decides_what_arrives() -> void:
 	var recording := RecordingFilter.new()
 
-	assert_eq(PlayerHitFilter.apply(recording, BossMechanic.Kind.ROTATING_BEAMS, 20.0), 0.0)
-	assert_eq(recording.mechanics, [BossMechanic.Kind.ROTATING_BEAMS] as Array[BossMechanic.Kind])
+	assert_eq(PlayerHitFilter.apply(recording, CombatMechanic.Kind.ROTATING_BEAMS, 20.0), 0.0)
+	assert_eq(
+		recording.mechanics, [CombatMechanic.Kind.ROTATING_BEAMS] as Array[CombatMechanic.Kind]
+	)
 
 
 func test_the_warlock_reports_his_arcane_orbs_to_the_filter() -> void:
@@ -51,4 +53,4 @@ func test_the_warlock_reports_his_arcane_orbs_to_the_filter() -> void:
 
 	assert_gt(unfiltered_damage, 0.0)
 	assert_eq(filtered_damage, 0.0)
-	assert_true(recording.mechanics.has(BossMechanic.Kind.ARCANE_ORB))
+	assert_true(recording.mechanics.has(CombatMechanic.Kind.ARCANE_ORB))

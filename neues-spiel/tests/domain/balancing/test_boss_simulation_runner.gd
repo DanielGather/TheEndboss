@@ -48,23 +48,23 @@ func test_a_fresh_figure_loses_against_the_warlock() -> void:
 	assert_false(result.is_victory)
 	assert_false(result.is_timed_out)
 	assert_eq(result.remaining_hp_fraction, 0.0)
-	assert_gt(result.hits_taken.get(BossMechanic.Kind.ARCANE_ORB, 0), 0)
+	assert_gt(result.hits_taken.get(CombatMechanic.Kind.ARCANE_ORB, 0), 0)
 
 
 func test_a_figure_that_dodges_everything_and_hits_hard_wins_without_a_scratch() -> void:
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		_content.simulation.set(_dodge_property(kind), 1.0)
 
 	var result := _run(_fighter(50.0), 1)
 
 	assert_true(result.is_victory)
 	assert_eq(result.remaining_hp_fraction, 1.0)
-	assert_eq(result.hits_taken, {} as Dictionary[BossMechanic.Kind, int])
+	assert_eq(result.hits_taken, {} as Dictionary[CombatMechanic.Kind, int])
 	assert_lt(result.fight_time_s, 60.0)
 
 
 func test_the_fight_ends_at_the_time_limit() -> void:
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		_content.simulation.set(_dodge_property(kind), 1.0)
 	_content.simulation.time_limit_s = 5.0
 
@@ -90,14 +90,15 @@ func test_the_dodge_filter_lets_through_or_dodges_by_chance() -> void:
 		assumptions, rng, func() -> bool: return true, func() -> void: blinks[0] += 1
 	)
 
-	assert_eq(dodge_filter.filter(BossMechanic.Kind.ARCANE_ORB, 15.0), 0.0)
-	assert_eq(dodge_filter.filter(BossMechanic.Kind.ROTATING_BEAMS, 20.0), 20.0)
+	assert_eq(dodge_filter.filter(CombatMechanic.Kind.ARCANE_ORB, 15.0), 0.0)
+	assert_eq(dodge_filter.filter(CombatMechanic.Kind.ROTATING_BEAMS, 20.0), 20.0)
 	assert_eq(
-		dodge_filter.dodges, {BossMechanic.Kind.ARCANE_ORB: 1} as Dictionary[BossMechanic.Kind, int]
+		dodge_filter.dodges,
+		{CombatMechanic.Kind.ARCANE_ORB: 1} as Dictionary[CombatMechanic.Kind, int]
 	)
 	assert_eq(
 		dodge_filter.hits,
-		{BossMechanic.Kind.ROTATING_BEAMS: 1} as Dictionary[BossMechanic.Kind, int]
+		{CombatMechanic.Kind.ROTATING_BEAMS: 1} as Dictionary[CombatMechanic.Kind, int]
 	)
 	assert_eq(blinks[0], 0, "einer Kugel weicht die Figur zu Fuß aus")
 
@@ -110,9 +111,9 @@ func test_dodging_the_fire_wall_uses_blink_when_it_is_ready() -> void:
 		_content.simulation, rng, func() -> bool: return true, func() -> void: blinks[0] += 1
 	)
 
-	assert_eq(dodge_filter.filter(BossMechanic.Kind.FIRE_WALL, 40.0), 0.0)
+	assert_eq(dodge_filter.filter(CombatMechanic.Kind.FIRE_WALL, 40.0), 0.0)
 	assert_eq(blinks[0], 1)
 
 
-func _dodge_property(kind: BossMechanic.Kind) -> String:
-	return BossMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance"
+func _dodge_property(kind: CombatMechanic.Kind) -> String:
+	return CombatMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance"

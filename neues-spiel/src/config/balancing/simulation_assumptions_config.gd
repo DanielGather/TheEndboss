@@ -11,16 +11,16 @@ extends Resource
 
 ## Das Feld der Ausweich-Chance je Mechanik. Eine neue Mechanik braucht hier einen Eintrag (der
 ## Test der echten Annahmen prüft jede).
-const _DODGE_PROPERTIES: Dictionary[BossMechanic.Kind, String] = {
-	BossMechanic.Kind.CONTACT: "contact_dodge_chance",
-	BossMechanic.Kind.ARCANE_ORB: "arcane_orb_dodge_chance",
-	BossMechanic.Kind.FIRE_WALL: "fire_wall_dodge_chance",
-	BossMechanic.Kind.ROTATING_BEAMS: "rotating_beams_dodge_chance",
-	BossMechanic.Kind.BONE_SPEAR: "bone_spear_dodge_chance",
-	BossMechanic.Kind.GRAVE_FIELD: "grave_field_dodge_chance",
-	BossMechanic.Kind.BONE_CAGE: "bone_cage_dodge_chance",
-	BossMechanic.Kind.SOUL_FLOOD: "soul_flood_dodge_chance",
-	BossMechanic.Kind.ANCHOR_BOLT: "anchor_bolt_dodge_chance",
+const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
+	CombatMechanic.Kind.CONTACT: "contact_dodge_chance",
+	CombatMechanic.Kind.ARCANE_ORB: "arcane_orb_dodge_chance",
+	CombatMechanic.Kind.FIRE_WALL: "fire_wall_dodge_chance",
+	CombatMechanic.Kind.ROTATING_BEAMS: "rotating_beams_dodge_chance",
+	CombatMechanic.Kind.BONE_SPEAR: "bone_spear_dodge_chance",
+	CombatMechanic.Kind.GRAVE_FIELD: "grave_field_dodge_chance",
+	CombatMechanic.Kind.BONE_CAGE: "bone_cage_dodge_chance",
+	CombatMechanic.Kind.SOUL_FLOOD: "soul_flood_dodge_chance",
+	CombatMechanic.Kind.ANCHOR_BOLT: "anchor_bolt_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -108,7 +108,7 @@ func validate() -> Array[String]:
 	]:
 		if get(config_name) == null:
 			problems.append("%s fehlt." % config_name)
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var property_name := _get_dodge_property(kind)
 		problems.append_array(
 			ConfigChecks.find_range_problems(property_name, get(property_name), 0.0, 1.0)
@@ -117,10 +117,10 @@ func validate() -> Array[String]:
 
 
 ## Die Chance, dieser Mechanik auszuweichen (0 bis 1).
-func get_dodge_chance(kind: BossMechanic.Kind) -> float:
+func get_dodge_chance(kind: CombatMechanic.Kind) -> float:
 	return get(_get_dodge_property(kind))
 
 
-func _get_dodge_property(kind: BossMechanic.Kind) -> String:
+func _get_dodge_property(kind: CombatMechanic.Kind) -> String:
 	assert(_DODGE_PROPERTIES.has(kind), "Mechanik ohne Ausweich-Chance: %d" % kind)
 	return _DODGE_PROPERTIES[kind]

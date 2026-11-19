@@ -25,8 +25,8 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	var assumptions := configs[0] as SimulationAssumptionsConfig
 	assert_eq(assumptions.validate(), [] as Array[String])
 	assert_eq(assumptions.runs_per_cell, 500)
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
-		assert_eq(assumptions.get_dodge_chance(kind), 0.7, BossMechanic.Kind.keys()[kind])
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
+		assert_eq(assumptions.get_dodge_chance(kind), 0.7, CombatMechanic.Kind.keys()[kind])
 
 
 func test_the_real_game_content_knows_the_assumptions() -> void:
@@ -40,9 +40,9 @@ func test_every_mechanic_has_its_own_dodge_chance() -> void:
 	assumptions.grave_field_dodge_chance = 0.85
 	assumptions.bone_cage_dodge_chance = 0.6
 
-	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.GRAVE_FIELD), 0.85)
-	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.BONE_CAGE), 0.6)
-	assert_eq(assumptions.get_dodge_chance(BossMechanic.Kind.ARCANE_ORB), 0.7)
+	assert_eq(assumptions.get_dodge_chance(CombatMechanic.Kind.GRAVE_FIELD), 0.85)
+	assert_eq(assumptions.get_dodge_chance(CombatMechanic.Kind.BONE_CAGE), 0.6)
+	assert_eq(assumptions.get_dodge_chance(CombatMechanic.Kind.ARCANE_ORB), 0.7)
 
 
 func test_runs_step_limit_and_chances_are_checked() -> void:
@@ -67,9 +67,11 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 
 
 func test_blink_averts_only_the_fire_wall_and_the_bone_cage() -> void:
-	for kind: BossMechanic.Kind in BossMechanic.Kind.values():
-		var expected := kind == BossMechanic.Kind.FIRE_WALL or kind == BossMechanic.Kind.BONE_CAGE
-		assert_eq(BossMechanic.is_averted_by_blink(kind), expected)
+	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
+		var expected := (
+			kind == CombatMechanic.Kind.FIRE_WALL or kind == CombatMechanic.Kind.BONE_CAGE
+		)
+		assert_eq(CombatMechanic.is_averted_by_blink(kind), expected)
 
 
 # Die Simulation nutzt dieselben Configs wie der echte Kampf (PRD Balancing-Simulation 1): keine

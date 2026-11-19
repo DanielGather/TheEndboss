@@ -110,7 +110,7 @@ func _apply_contact_damage() -> void:
 	for contact_hitbox in _boss.get_contact_hitboxes():
 		if not ContactDamage.is_hit(contact_hitbox, _get_hitbox(), _vitals.is_invulnerable()):
 			continue
-		var damage := _dodge_filter.filter(BossMechanic.Kind.CONTACT, combat.contact_damage)
+		var damage := _dodge_filter.filter(CombatMechanic.Kind.CONTACT, combat.contact_damage)
 		if damage > 0.0:
 			_vitals.grant_invulnerability(combat.contact_invulnerability_s * 1000.0)
 			_damage_player(damage)
