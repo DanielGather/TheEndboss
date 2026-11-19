@@ -4,7 +4,7 @@ extends GutTest
 # Deathknight erklärt jede Fähigkeit mit den Zahlen der Config und die Phasen. Mit den echten
 # Configs: Tempo 150; Sturm alle 9 s, Warnung 1 s, 900 weit, 35 Schaden; Griff ab Phase 2, alle
 # 14 s, Zielen 0,8 s, garantierte Kette mit Zug 110 (mindestens 3 s) und Glied mit 20 Leben;
-# Winter ab Phase 3, alle 11 s, 85 % der Arena, 5 s, 35 % des Lebens, Eis 4 s; Phasen bei 75 % und
+# Winter ab Phase 3, alle 11 s, 92 % der Arena, 5 s, 35 % des Lebens, Eis 4 s; Phasen bei 75 % und
 # 50 %.
 
 const CONFIG_PATH: String = "res://src/config/deathknight_config.tres"
@@ -78,7 +78,7 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_string_contains(grip[1], "20 Leben")
 	assert_eq(grip[3], "Verfügbar: ab Phase 2")
 	var nova := _texts_of(_section(data, "Frostnova"))
-	assert_string_contains(nova[0], "85 % der Arena")
+	assert_string_contains(nova[0], "92 % der Arena")
 	assert_string_contains(nova[0], "Du hast 5 s")
 	assert_string_contains(nova[0], "35 % seines Lebens")
 	assert_string_contains(nova[0], "Danach liegt das Eis noch 4 s")

@@ -143,7 +143,7 @@ func test_the_real_frost_nova_is_that_of_the_prd() -> void:
 	assert_eq(nova.first_cast_s, 2.0)
 	assert_eq(nova.cooldown_s, 11.0)
 	assert_eq(nova.warning_s, 5.0)
-	assert_eq(nova.frozen_share, 0.85)
+	assert_eq(nova.frozen_share, 0.92, "eingestellt in Etappe 13")
 	assert_eq(nova.damage_percent_of_max_hp, 35.0)
 	assert_eq(nova.hold_s, 4.0)
 	assert_false(nova.is_available_in(BossPhase.Phase.TWO))

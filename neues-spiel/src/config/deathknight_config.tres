@@ -23,6 +23,7 @@ chain_hp = 20.0
 
 [sub_resource type="Resource" id="Resource_nova"]
 script = ExtResource("8_nova")
+frozen_share = 0.92
 
 [sub_resource type="Resource" id="Resource_area_cast"]
 script = ExtResource("4_cast")

@@ -41,9 +41,11 @@ func test_a_charge_too_quick_to_step_aside_is_reported() -> void:
 
 
 func test_a_free_circle_too_far_to_reach_is_reported() -> void:
-	# Kreis mit Radius 295,06 in einer Ecke, die Figur in der anderen: 1667,4 − 295,06 = 1372,4.
+	# 85 % gefroren (festgehalten; echt sind es seit Etappe 13 92 %): Kreis mit Radius 295,06 in einer
+	# Ecke, die Figur in der anderen: 1667,4 − 295,06 = 1372,4.
 	# 1372,4 / 3,5 = 392,1 ist kleiner als das Tempo 400, 1372,4 / 3,4 = 403,6 nicht.
 	var config := _config()
+	config.frost_nova.frozen_share = 0.85
 	config.frost_nova.warning_s = 3.5
 	assert_eq(_problems(config), "")
 

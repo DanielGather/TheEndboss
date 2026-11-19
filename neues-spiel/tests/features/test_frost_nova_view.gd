@@ -58,7 +58,7 @@ func test_the_arena_turns_white_around_the_free_circle_while_warning_and_on_the_
 	assert_false(_view(boss).is_showing())
 
 
-func test_the_frozen_strips_cover_about_85_percent_of_the_arena() -> void:
+func test_the_frozen_strips_cover_about_92_percent_of_the_arena() -> void:
 	var boss := _build_boss()
 	var player := CircleHitbox.create(START, 18.0)
 	boss.advance(2000.0, player, ARENA_SIZE)
@@ -68,7 +68,7 @@ func test_the_frozen_strips_cover_about_85_percent_of_the_arena() -> void:
 	for rect in _view(boss).get_frozen_rects():
 		area += rect.get_area()
 
-	assert_almost_eq(area / (ARENA_SIZE.x * ARENA_SIZE.y), 0.85, 0.01)
+	assert_almost_eq(area / (ARENA_SIZE.x * ARENA_SIZE.y), 0.92, 0.01, "eingestellt in Etappe 13")
 
 
 func test_the_boss_reports_no_dodge_problem_for_the_naked_character() -> void:
