@@ -16,6 +16,8 @@ var _has_announced_defeat: bool = false
 var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
 ## Ziellinie, Kette, Fessel und Todesstoß des Todesgriffs; unter dem Körper.
 var _grip_view: DeathGripView = DeathGripView.new()
+## Der Kreis der Frostnova; unter dem Körper.
+var _nova_view: FrostNovaView = FrostNovaView.new()
 
 @onready var _body: DeathknightBody = %Body
 @onready var _health_bar: EntityHealthBar = %HealthBar
@@ -34,7 +36,9 @@ func _ready() -> void:
 	_charge_view.setup(config.charge)
 	_grip_view.name = "GripView"
 	_grip_view.setup(config.death_grip)
-	for view: Node2D in [_charge_view, _grip_view]:
+	_nova_view.name = "NovaView"
+	_nova_view.setup(config.frost_nova)
+	for view: Node2D in [_nova_view, _charge_view, _grip_view]:
 		add_child(view)
 		move_child(view, _body.get_index())
 
@@ -66,6 +70,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
 	_grip_view.show_grip(_state.get_death_grip(), _state.get_position())
+	_nova_view.show_nova(_state.get_frost_nova())
 	return damage_to_player
 
 
@@ -87,6 +92,12 @@ func heal_on_player_miss(miss_count: int) -> void:
 		return
 	_state.heal_on_player_miss(miss_count)
 	_sync_bars()
+
+
+## Die Ausweich-Prüfung mit den Werten der Config: Sturm, Todesstoß und Frostnova müssen für die
+## Figur ohne Ausrüstung auszuweichen sein.
+func find_feasibility_problems(baseline: PlayerBaseline) -> Array[String]:
+	return DeathknightFeasibility.find_problems(config, baseline)
 
 
 ## Der Kollisionskreis des Boss: Er gilt für Kontaktschaden und Treffer des Feuerballs.
@@ -179,4 +190,5 @@ func _announce_defeat() -> void:
 	_telegraph.visible = false
 	_charge_view.visible = false
 	_grip_view.visible = false
+	_nova_view.visible = false
 	defeated.emit()

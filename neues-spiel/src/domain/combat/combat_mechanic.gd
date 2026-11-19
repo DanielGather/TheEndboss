@@ -40,6 +40,8 @@ enum Kind {
 	## Todesstoß an der Stelle der Fessel (im Spiel nur mit Blink zu überstehen, wenn die Kette
 	## getroffen hat).
 	DEATH_STRIKE,
+	## Frostnova um den Deathknight.
+	FROST_NOVA,
 }
 
 

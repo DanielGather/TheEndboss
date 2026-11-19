@@ -2,14 +2,16 @@ class_name DeathknightState
 extends RefCounted
 ## Der Deathknight als Entscheidung (PRD Boss2_Deathknight): Leben, Phase, Bewegung, Fähigkeiten,
 ## Schild und Flächenzauber. Er läuft der Figur nach (`BossMover.tick_toward_player`); jede
-## Fähigkeit steht in ihrer eigenen Klasse (`DeathknightCharge`, `DeathGripAbility`), hier läuft
-## nur ihre Reihenfolge: Es läuft höchstens eine zugleich, während eines Sturms bestimmt der Sturm,
-## wo er steht, im Griff steht er. Schaden trifft erst das Schild (`BossShield`), was darüber
-## hinausgeht, das Leben. Solange das Schild steht, zaubert er (`AreaCast`): Wird der Zauber fertig,
-## ist der Schaden an der Figur tödlich; das Schild zu brechen unterbricht ihn. Die Phase richtet
-## sich nach dem Leben, einseitig wie beim Warlock. Neu, ohne Vorbild in TheIdle. Die Szene
-## (`DeathknightBoss`) zeigt ihn. Zustand eines Echtzeit-Laufs: Er gehört nie in den Spielstand,
-## der Kampf endet mit einem Ergebnis. Alle Zahlen stehen in der `DeathknightConfig`.
+## Fähigkeit steht in ihrer eigenen Klasse (`DeathknightCharge`, `DeathGripAbility`,
+## `FrostNovaAbility`), hier läuft nur ihre Reihenfolge: Es läuft höchstens eine zugleich, während
+## eines Sturms bestimmt der Sturm, wo er steht, in Griff und Frostnova steht er.
+##
+## Schaden trifft erst das Schild (`BossShield`), was darüber hinausgeht, das Leben. Solange das
+## Schild steht, zaubert er (`AreaCast`): Wird der Zauber fertig, ist der Schaden an der Figur
+## tödlich; das Schild zu brechen unterbricht ihn. Die Phase richtet sich nach dem Leben, einseitig
+## wie beim Warlock. Neu, ohne Vorbild in TheIdle. Die Szene (`DeathknightBoss`) zeigt ihn. Zustand
+## eines Echtzeit-Laufs: Er gehört nie in den Spielstand, der Kampf endet mit einem Ergebnis. Alle
+## Zahlen stehen in der `DeathknightConfig`.
 
 ## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
 ## einen; `null` = jeder Treffer zählt, wie im Spiel).
@@ -19,6 +21,7 @@ var _config: DeathknightConfig
 var _mover: BossMoverState
 var _charge: DeathknightCharge
 var _grip: DeathGripAbility
+var _nova: FrostNovaAbility
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _hp: float
 var _max_hp: float
@@ -46,6 +49,7 @@ static func create(
 	boss._area_cast = AreaCast.create(config.area_cast)
 	boss._charge = DeathknightCharge.create(config.charge)
 	boss._grip = DeathGripAbility.create(config.death_grip)
+	boss._nova = FrostNovaAbility.create(config.frost_nova)
 	return boss
 
 
@@ -106,17 +110,23 @@ func get_death_grip() -> DeathGripAbility:
 	return _grip
 
 
+## Die Frostnova (nur lesen).
+func get_frost_nova() -> FrostNovaAbility:
+	return _nova
+
+
 ## Der Kreis, in dem die gefesselte Figur bleiben muss (`null`: frei).
 func get_player_constraint() -> PlayerConstraint:
 	return _grip.get_constraint()
 
 
 ## Ein Frame (das auf `max_frame_delta_ms` gedeckelte Delta) mit der Hitbox der Figur in einer
-## Arena dieser Größe: erst die Phase, dann Sturmangriff und Todesgriff (ein fälliger wartet,
-## solange der andere läuft), dann die Bewegung, zuletzt Schild und Flächenzauber, der zaubert,
-## solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück; ist der Zauber in
-## diesem Frame fertig, tödlich (`AreaCast.LETHAL_DAMAGE`). Der Zauber geht nie durch den Filter:
-## Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Ein besiegter Boss tut nichts mehr.
+## Arena dieser Größe: erst die Phase, dann Sturmangriff, Todesgriff und Frostnova (eine fällige
+## wartet, solange eine andere läuft), dann die Bewegung, zuletzt Schild und Flächenzauber, der
+## zaubert, solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück; ist der
+## Zauber in diesem Frame fertig, tödlich (`AreaCast.LETHAL_DAMAGE`). Der Zauber geht nie durch den
+## Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Ein besiegter Boss tut nichts
+## mehr.
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if is_defeated():
 		return 0.0
@@ -130,13 +140,24 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		player,
 		arena_size,
 		_phase,
-		not _grip.is_busy()
+		not (_grip.is_busy() or _nova.is_busy())
 	)
 	var damage_to_player := PlayerHitFilter.apply(
 		hit_filter, CombatMechanic.Kind.DK_CHARGE, charge_damage
 	)
 	damage_to_player += _grip.advance(
-		delta_ms, _mover.position, player, _phase, not _charge.is_busy(), hit_filter
+		delta_ms,
+		_mover.position,
+		player,
+		_phase,
+		not (_charge.is_busy() or _nova.is_busy()),
+		hit_filter
+	)
+	var nova_damage := _nova.advance(
+		delta_ms, _mover.position, player, _phase, not (_charge.is_busy() or _grip.is_busy())
+	)
+	damage_to_player += PlayerHitFilter.apply(
+		hit_filter, CombatMechanic.Kind.FROST_NOVA, nova_damage
 	)
 	_move(delta_ms, player, arena_size)
 	_shield.tick(delta_ms)
@@ -147,9 +168,9 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 
 
 ## Die Bewegung: Im Sturm und in der Erholung danach steht der Boss, wo der Sturm ihn hinbringt, in
-## der Warnung und im Griff steht er, sonst läuft er der Figur nach.
+## der Warnung, im Griff und in der Frostnova steht er, sonst läuft er der Figur nach.
 func _move(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> void:
-	if _grip.is_busy():
+	if _grip.is_busy() or _nova.is_busy():
 		_mover = BossMoverState.create_at(_mover.position)
 		return
 	match _charge.get_state():

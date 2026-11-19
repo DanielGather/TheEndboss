@@ -20,6 +20,7 @@ func _valid_config() -> DeathknightConfig:
 	config.movement = BossMovementConfig.new()
 	config.charge = DeathknightChargeConfig.new()
 	config.death_grip = DeathGripConfig.new()
+	config.frost_nova = FrostNovaConfig.new()
 	return config
 
 

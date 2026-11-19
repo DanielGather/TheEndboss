@@ -17,6 +17,7 @@ func _valid_config() -> DeathknightConfig:
 	config.movement = BossMovementConfig.new()
 	config.charge = DeathknightChargeConfig.new()
 	config.death_grip = DeathGripConfig.new()
+	config.frost_nova = FrostNovaConfig.new()
 	return config
 
 
@@ -131,3 +132,39 @@ func test_a_missing_death_grip_is_reported() -> void:
 	config.death_grip = null
 
 	assert_string_contains(_problems_of(config), "death_grip fehlt.")
+
+
+func test_the_real_frost_nova_is_that_of_the_prd() -> void:
+	# PRD Boss2 3.4 (Startwerte).
+	var nova := (load(CONFIG_PATH) as DeathknightConfig).frost_nova
+
+	assert_true(nova.enabled)
+	assert_eq(nova.min_phase, 3)
+	assert_eq(nova.first_cast_s, 2.0)
+	assert_eq(nova.cooldown_s, 11.0)
+	assert_eq(nova.warning_s, 1.4)
+	assert_eq(nova.radius, 260.0)
+	assert_eq(nova.damage, 40.0)
+	assert_false(nova.is_available_in(BossPhase.Phase.TWO))
+	assert_true(nova.is_available_in(BossPhase.Phase.THREE))
+
+
+func test_bad_frost_nova_values_are_rejected() -> void:
+	var nova := FrostNovaConfig.new()
+	assert_eq(nova.validate(), [] as Array[String])
+
+	nova.min_phase = 5
+	nova.radius = 0.0
+	nova.damage = -1.0
+	var problems := " ".join(nova.validate())
+
+	assert_string_contains(problems, "min_phase")
+	assert_string_contains(problems, "radius muss endlich und größer als 0")
+	assert_string_contains(problems, "damage muss endlich und mindestens 0")
+
+
+func test_a_missing_frost_nova_is_reported() -> void:
+	var config := _valid_config()
+	config.frost_nova = null
+
+	assert_string_contains(_problems_of(config), "frost_nova fehlt.")

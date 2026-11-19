@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bt122bu4v8sbe" path="res://src/config/boss_movement_config.gd" id="5_move"]
 [ext_resource type="Script" uid="uid://cufi6in7ja4kd" path="res://src/config/deathknight_charge_config.gd" id="6_charge"]
 [ext_resource type="Script" uid="uid://bhyoblfavftt1" path="res://src/config/death_grip_config.gd" id="7_grip"]
+[ext_resource type="Script" uid="uid://dfcshcqg22nl6" path="res://src/config/frost_nova_config.gd" id="8_nova"]
 
 [sub_resource type="Resource" id="Resource_movement"]
 script = ExtResource("5_move")
@@ -17,6 +18,9 @@ script = ExtResource("6_charge")
 
 [sub_resource type="Resource" id="Resource_grip"]
 script = ExtResource("7_grip")
+
+[sub_resource type="Resource" id="Resource_nova"]
+script = ExtResource("8_nova")
 
 [sub_resource type="Resource" id="Resource_area_cast"]
 script = ExtResource("4_cast")
@@ -55,6 +59,7 @@ script = ExtResource("2_config")
 movement = SubResource("Resource_movement")
 charge = SubResource("Resource_charge")
 death_grip = SubResource("Resource_grip")
+frost_nova = SubResource("Resource_nova")
 shield = SubResource("Resource_shield")
 area_cast = SubResource("Resource_area_cast")
 health_bar = SubResource("Resource_bar")

@@ -25,6 +25,8 @@ extends Resource
 @export var charge: DeathknightChargeConfig
 ## Der Todesgriff: Kette, Fessel, Todesstoß (ab Phase 2).
 @export var death_grip: DeathGripConfig
+## Die Frostnova um den Boss (ab Phase 3).
+@export var frost_nova: FrostNovaConfig
 
 @export_group("Schild")
 ## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
@@ -147,6 +149,7 @@ func _find_part_problems() -> Array[String]:
 		"movement": movement,
 		"charge": charge,
 		"death_grip": death_grip,
+		"frost_nova": frost_nova,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

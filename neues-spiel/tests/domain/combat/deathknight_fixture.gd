@@ -14,9 +14,9 @@ static func still_config() -> DeathknightConfig:
 	return config
 
 
-## Der Boss steht still (Tempo 0,0001) und greift nicht an (Sturmangriff und Todesgriff aus).
-## Ersetzt die Teile, statt sie zu ändern: Eine Kopie der echten Config teilt sie sonst mit der
-## geladenen Resource.
+## Der Boss steht still (Tempo 0,0001) und greift nicht an (Sturmangriff, Todesgriff und Frostnova
+## aus). Ersetzt die Teile, statt sie zu ändern: Eine Kopie der echten Config teilt sie sonst mit
+## der geladenen Resource.
 static func make_still(config: DeathknightConfig) -> void:
 	config.movement = BossMovementConfig.new()
 	config.movement.speed = 0.0001
@@ -24,6 +24,8 @@ static func make_still(config: DeathknightConfig) -> void:
 	config.charge.enabled = false
 	config.death_grip = DeathGripConfig.new()
 	config.death_grip.enabled = false
+	config.frost_nova = FrostNovaConfig.new()
+	config.frost_nova.enabled = false
 
 
 ## Eine Figur in der Ecke links oben, weit weg vom Boss in der Mitte.
