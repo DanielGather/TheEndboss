@@ -31,7 +31,7 @@ func _boss() -> DeathknightState:
 
 
 func _step(boss: DeathknightState, delta_ms: float, player: CircleHitbox) -> float:
-	return boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE)
+	return boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE, DeathknightFixture.rng())
 
 
 func test_the_boss_stands_while_warning_and_the_dash_carries_him() -> void:

@@ -40,15 +40,16 @@ func test_a_charge_too_quick_to_step_aside_is_reported() -> void:
 	assert_string_contains(_problems(config), "charge: Der Sturm")
 
 
-func test_a_nova_too_wide_to_leave_is_reported() -> void:
-	# (260 + 18) / 0,7 = 397,1 ist kleiner als das Tempo 400, (260 + 18) / 0,69 = 402,9 nicht.
+func test_a_free_circle_too_far_to_reach_is_reported() -> void:
+	# Kreis mit Radius 295,06 in einer Ecke, die Figur in der anderen: 1667,4 − 295,06 = 1372,4.
+	# 1372,4 / 3,5 = 392,1 ist kleiner als das Tempo 400, 1372,4 / 3,4 = 403,6 nicht.
 	var config := _config()
-	config.frost_nova.warning_s = 0.7
+	config.frost_nova.warning_s = 3.5
 	assert_eq(_problems(config), "")
 
-	config.frost_nova.warning_s = 0.69
+	config.frost_nova.warning_s = 3.4
 
-	assert_string_contains(_problems(config), "frost_nova: Die Frostnova")
+	assert_string_contains(_problems(config), "frost_nova: Der freie Kreis")
 
 
 func test_switched_off_abilities_are_not_checked() -> void:

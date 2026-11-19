@@ -40,7 +40,7 @@ func test_the_cast_begins_with_the_fight() -> void:
 
 	run_frames(arena, 5, AIM)
 
-	assert_true((arena.get_boss() as DeathknightBoss).get_area_cast().is_casting())
+	assert_true((arena.get_boss() as DeathknightBoss).get_state().get_area_cast().is_casting())
 
 
 func test_the_finished_cast_kills_the_player_with_full_life() -> void:
@@ -93,7 +93,7 @@ func test_breaking_the_shield_in_time_saves_the_player() -> void:
 	var vitals := arena.get_player_vitals()
 	assert_eq(vitals.hp, vitals.max_hp)
 	assert_eq(arena.get_encounter().get_phase(), BossEncounter.Phase.RUNNING)
-	assert_false((arena.get_boss() as DeathknightBoss).get_area_cast().is_casting())
+	assert_false((arena.get_boss() as DeathknightBoss).get_state().get_area_cast().is_casting())
 
 
 func test_the_fireballs_of_the_player_break_the_shield() -> void:
@@ -103,7 +103,7 @@ func test_the_fireballs_of_the_player_break_the_shield() -> void:
 	hit_the_boss_once(arena)
 
 	assert_eq((arena.get_boss() as DeathknightBoss).get_shield_fraction(), 0.98)
-	assert_true((arena.get_boss() as DeathknightBoss).get_area_cast().is_casting())
+	assert_true((arena.get_boss() as DeathknightBoss).get_state().get_area_cast().is_casting())
 
 
 func test_the_next_phase_starts_a_new_cast_at_half_life() -> void:

@@ -16,6 +16,9 @@ extends BossCharacter
 var _state: DeathknightState = null
 var _has_announced_defeat: bool = false
 var _announced_phase: BossPhase.Phase = BossPhase.Phase.ONE
+## Volles Leben der Figur beim Kampfstart (die Arena gibt es vor `begin`); die Frostnova nimmt einen
+## Anteil davon.
+var _player_max_hp: float = 100.0
 ## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper.
 var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
 ## Ziellinie, Kette, Fessel und Todesstoß des Todesgriffs; unter dem Körper.
@@ -31,6 +34,7 @@ var _nova_view: FrostNovaView = FrostNovaView.new()
 
 
 func _ready() -> void:
+	rng.randomize()
 	_body.setup(config)
 	_health_bar.setup(config.health_bar)
 	_shield_bar.setup(config.shield_bar)
@@ -53,9 +57,15 @@ func begin(start_position: Vector2) -> void:
 		config,
 		start_position,
 		tier_modifiers.target_hp_multiplier,
-		tier_modifiers.miss_heal_multiplier
+		tier_modifiers.miss_heal_multiplier,
+		_player_max_hp
 	)
 	_sync_body_and_bar()
+
+
+## Das Profil der Figur beim Kampfstart: Ihr volles Leben bestimmt den Schaden der Frostnova.
+func set_player_profile(profile: PlayerCombatProfile) -> void:
+	_player_max_hp = profile.max_hp
 
 
 func has_begun() -> bool:
@@ -70,13 +80,13 @@ func has_begun() -> bool:
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if _state == null or _state.is_defeated():
 		return 0.0
-	var damage_to_player := _state.advance(delta_ms, player, arena_size)
+	var damage_to_player := _state.advance(delta_ms, player, arena_size, rng)
 	_announce_phase()
 	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
 	_grip_view.show_grip(_state.get_death_grip(), _state.get_position(), player.center)
-	_nova_view.show_nova(_state.get_frost_nova())
+	_nova_view.show_nova(_state.get_frost_nova(), arena_size)
 	_body.show_state(
 		DeathknightAnimation.choose(_state, config.look.stationary_speed_threshold),
 		DeathknightAnimation.is_facing_right(_state, player.center)
@@ -157,11 +167,6 @@ func get_hp_fraction() -> float:
 
 func get_max_hp() -> float:
 	return _state.get_max_hp()
-
-
-## Der Flächenzauber (nur lesen).
-func get_area_cast() -> AreaCast:
-	return _state.get_area_cast()
 
 
 ## Das Schild als Bruchteil des größten (0 bis 1; ohne Schild 0).

@@ -73,7 +73,7 @@ loop = false
 script = ExtResource("2_clip")
 sheet = ExtResource("9_attack3")
 frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
-fps = 9.3
+fps = 2.6
 loop = false
 
 [resource]

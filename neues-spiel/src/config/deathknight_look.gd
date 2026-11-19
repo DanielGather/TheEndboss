@@ -46,7 +46,7 @@ const CLIP_NOVA: StringName = &"nova"
 @export var grip_aim: SpriteClipDef
 ## Todesgriff, Wurf der Kette (Attack01, einmal).
 @export var grip_throw: SpriteClipDef
-## Frostnova, Warnung: der lange Zauber (Attack03 ohne Strahl, einmal).
+## Frostnova, Warnung: der lange Zauber (Attack03 ohne Strahl, einmal, über die 5 s gestreckt).
 @export var nova: SpriteClipDef
 
 

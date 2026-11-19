@@ -141,9 +141,9 @@ func test_the_real_frost_nova_is_that_of_the_prd() -> void:
 	assert_eq(nova.min_phase, 3)
 	assert_eq(nova.first_cast_s, 2.0)
 	assert_eq(nova.cooldown_s, 11.0)
-	assert_eq(nova.warning_s, 1.4)
-	assert_eq(nova.radius, 260.0)
-	assert_eq(nova.damage, 40.0)
+	assert_eq(nova.warning_s, 5.0)
+	assert_eq(nova.frozen_share, 0.85)
+	assert_eq(nova.damage_percent_of_max_hp, 35.0)
 	assert_false(nova.is_available_in(BossPhase.Phase.TWO))
 	assert_true(nova.is_available_in(BossPhase.Phase.THREE))
 
@@ -153,13 +153,13 @@ func test_bad_frost_nova_values_are_rejected() -> void:
 	assert_eq(nova.validate(), [] as Array[String])
 
 	nova.min_phase = 5
-	nova.radius = 0.0
-	nova.damage = -1.0
+	nova.frozen_share = 1.0
+	nova.damage_percent_of_max_hp = 120.0
 	var problems := " ".join(nova.validate())
 
 	assert_string_contains(problems, "min_phase")
-	assert_string_contains(problems, "radius muss endlich und größer als 0")
-	assert_string_contains(problems, "damage muss endlich und mindestens 0")
+	assert_string_contains(problems, "frozen_share muss größer als 0 und kleiner als 1")
+	assert_string_contains(problems, "damage_percent_of_max_hp muss zwischen 0")
 
 
 func test_a_missing_frost_nova_is_reported() -> void:

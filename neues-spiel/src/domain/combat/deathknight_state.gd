@@ -31,13 +31,15 @@ var _area_cast: AreaCast
 
 
 ## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers). Die Stufe des Kampfs
-## (PRD Balancing-Leiter 7) gibt Faktoren auf das Leben und die Heilung bei Fehlschuss; das Schild
-## bleibt, wie die Config es sagt.
+## (PRD Balancing-Leiter 7) gibt Faktoren auf das Leben (auch des Kettenglieds) und die Heilung bei
+## Fehlschuss; das Schild bleibt, wie die Config es sagt. `player_max_hp` ist das volle Leben der
+## Figur beim Kampfstart: Die Frostnova nimmt einen Anteil davon.
 static func create(
 	config: DeathknightConfig,
 	start_position: Vector2,
 	hp_multiplier: float = 1.0,
-	miss_heal_multiplier: float = 1.0
+	miss_heal_multiplier: float = 1.0,
+	player_max_hp: float = 100.0
 ) -> DeathknightState:
 	var boss := DeathknightState.new()
 	boss._config = config
@@ -49,7 +51,7 @@ static func create(
 	boss._area_cast = AreaCast.create(config.area_cast)
 	boss._charge = DeathknightCharge.create(config.charge)
 	boss._grip = DeathGripAbility.create(config.death_grip, hp_multiplier)
-	boss._nova = FrostNovaAbility.create(config.frost_nova)
+	boss._nova = FrostNovaAbility.create(config.frost_nova, player_max_hp)
 	return boss
 
 
@@ -125,9 +127,11 @@ func get_player_constraint() -> PlayerConstraint:
 ## wartet, solange eine andere läuft), dann die Bewegung, zuletzt Schild und Flächenzauber, der
 ## zaubert, solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück; ist der
 ## Zauber in diesem Frame fertig, tödlich (`AreaCast.LETHAL_DAMAGE`). Der Zauber geht nie durch den
-## Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Ein besiegter Boss tut nichts
-## mehr.
-func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
+## Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Der Zufall (`rng`) wählt den
+## freien Kreis der Frostnova. Ein besiegter Boss tut nichts mehr.
+func advance(
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
+) -> float:
 	if is_defeated():
 		return 0.0
 	_phase = BossPhase.advance(_phase, get_hp_fraction(), _config.get_phase_thresholds())
@@ -154,7 +158,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		hit_filter
 	)
 	var nova_damage := _nova.advance(
-		delta_ms, _mover.position, player, _phase, not (_charge.is_busy() or _grip.is_busy())
+		delta_ms, player, _phase, not (_charge.is_busy() or _grip.is_busy()), arena_size, rng
 	)
 	damage_to_player += PlayerHitFilter.apply(
 		hit_filter, CombatMechanic.Kind.FROST_NOVA, nova_damage

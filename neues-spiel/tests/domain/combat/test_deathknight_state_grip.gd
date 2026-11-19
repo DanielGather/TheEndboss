@@ -26,7 +26,7 @@ func _boss(with_charge: bool = false) -> DeathknightState:
 
 
 func _step(boss: DeathknightState, delta_ms: float, player: CircleHitbox) -> float:
-	return boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE)
+	return boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE, DeathknightFixture.rng())
 
 
 func test_the_chain_holds_the_player_and_its_link_is_a_target() -> void:

@@ -55,7 +55,7 @@ func test_the_cast_begins_with_the_first_frame_and_shows_its_bar() -> void:
 
 	_advance(boss, 16.0)
 
-	assert_true(boss.get_area_cast().is_casting())
+	assert_true(boss.get_state().get_area_cast().is_casting())
 	assert_true(_cast_bar(boss).visible)
 
 

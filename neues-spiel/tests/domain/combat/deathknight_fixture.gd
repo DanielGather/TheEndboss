@@ -46,6 +46,13 @@ static func far_player() -> CircleHitbox:
 	return CircleHitbox.create(Vector2(120.0, 120.0), 18.0)
 
 
+## Ein fester Zufall (Seed 1), damit Tests mit der Frostnova wiederholbar sind.
+static func rng() -> RandomNumberGenerator:
+	var random := RandomNumberGenerator.new()
+	random.seed = 1
+	return random
+
+
 ## Ein Schritt des Bosses mit der Figur weit weg.
 static func advance(boss: DeathknightState, delta_ms: float) -> float:
-	return boss.advance(delta_ms, far_player(), ARENA_SIZE)
+	return boss.advance(delta_ms, far_player(), ARENA_SIZE, rng())

@@ -67,9 +67,9 @@ static func _build_nova(config: FrostNovaConfig, texts: DeathknightInfoUiConfig)
 	var section := InfoSection.create(texts.nova_heading, InfoSection.Category.BOSS_ATTACKS)
 	var values := {
 		"cooldown": _number(config.cooldown_s),
-		"radius": _number(config.radius),
+		"frozen": _number(config.frozen_share * 100.0),
 		"warning": _number(config.warning_s),
-		"damage": _number(config.damage),
+		"percent": _number(config.damage_percent_of_max_hp),
 	}
 	section.add(InfoLine.create(texts.nova_format.format(values)))
 	section.add(_build_availability_line(config.min_phase, texts))

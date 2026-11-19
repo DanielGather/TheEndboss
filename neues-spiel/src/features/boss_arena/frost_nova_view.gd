@@ -1,26 +1,33 @@
 class_name FrostNovaView
 extends Node2D
-## Die Warnung der Frostnova (PRD Boss2_Deathknight 3.4): Solange sie warnt, liegt ein Kreis um die
-## Stelle des Bosses auf dem Boden. Die Fläche wird mit der Warnung deckender (Alpha der Config mal
-## Fortschritt), der Rand ist voll sichtbar. Die Szene führt nur aus: Sie zeigt, was ihr
-## `show_nova` sagt. Sie liegt im Ursprung der Arena und fängt keine Klicks (ein `Node2D`).
+## Die Warnung der Frostnova, „Der Winter“ (PRD Boss2_Deathknight 3.4): Solange sie warnt, färbt
+## sich die ganze Arena weiß, bis auf den freien Kreis; die Fläche wird mit der Warnung deckender
+## (Alpha der Config mal Fortschritt), der Rand um den Kreis ist voll sichtbar. Die Fläche besteht
+## aus waagerechten Streifen links und rechts des Kreises (`strip_height`), weil Godot keine Fläche
+## mit Loch zeichnet. Die Szene führt nur aus: Sie zeigt, was ihr `show_nova` sagt. Sie liegt im
+## Ursprung der Arena und fängt keine Klicks (ein `Node2D`).
 
 var _config: FrostNovaConfig = null
-var _center: Vector2
+var _safe_center: Vector2
+var _safe_radius: float = 0.0
+var _arena_size: Vector2 = Vector2.ZERO
 var _progress: float = 0.0
 var _is_showing: bool = false
 
 
-## Farben, Radius und Randbreite aus der Config der Frostnova.
+## Farben, Randbreite und Streifenhöhe aus der Config der Frostnova.
 func setup(config: FrostNovaConfig) -> void:
 	_config = config
 	queue_redraw()
 
 
-## Zeigt die Warnung dieser Frostnova, solange sie warnt; sonst nichts.
-func show_nova(nova: FrostNovaAbility) -> void:
+## Zeigt die Warnung dieser Frostnova über einer Arena dieser Größe, solange sie warnt; sonst
+## nichts.
+func show_nova(nova: FrostNovaAbility, arena_size: Vector2) -> void:
 	_is_showing = nova.is_busy()
-	_center = nova.get_center()
+	_safe_center = nova.get_safe_center()
+	_safe_radius = nova.get_safe_radius()
+	_arena_size = arena_size
 	_progress = nova.get_warning_progress()
 	queue_redraw()
 
@@ -31,12 +38,38 @@ func is_showing() -> bool:
 
 ## Die Farbe, in der die Fläche jetzt gezeichnet wird.
 func get_current_color() -> Color:
-	var color := _config.fill_color
+	var color := _config.frozen_color
 	return Color(color.r, color.g, color.b, color.a * _progress)
+
+
+## Die Rechtecke der gefrorenen Fläche: je Streifen eins links und eins rechts des Kreises, ganz
+## über und unter ihm eins über die volle Breite.
+func get_frozen_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	var strip := _config.strip_height
+	var y := 0.0
+	while y < _arena_size.y:
+		var height := minf(strip, _arena_size.y - y)
+		var middle_y := y + height / 2.0
+		var dy := absf(middle_y - _safe_center.y)
+		if dy >= _safe_radius:
+			rects.append(Rect2(0.0, y, _arena_size.x, height))
+		else:
+			var half_chord := sqrt(_safe_radius * _safe_radius - dy * dy)
+			var left := _safe_center.x - half_chord
+			var right := _safe_center.x + half_chord
+			if left > 0.0:
+				rects.append(Rect2(0.0, y, left, height))
+			if right < _arena_size.x:
+				rects.append(Rect2(right, y, _arena_size.x - right, height))
+		y += strip
+	return rects
 
 
 func _draw() -> void:
 	if not _is_showing:
 		return
-	draw_circle(_center, _config.radius, get_current_color())
-	draw_arc(_center, _config.radius, 0.0, TAU, 64, _config.edge_color, _config.edge_width)
+	var color := get_current_color()
+	for rect in get_frozen_rects():
+		draw_rect(rect, color)
+	draw_arc(_safe_center, _safe_radius, 0.0, TAU, 96, _config.edge_color, _config.edge_width)

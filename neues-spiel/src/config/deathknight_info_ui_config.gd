@@ -61,11 +61,12 @@ var grip_escape_text: String = "Mit Blink zerreißt du die Kette, oder du zersch
 @export_group("Frostnova")
 ## Überschrift (zugleich der Name in den Listen der Phasen).
 @export var nova_heading: String = "Frostnova"
-## Was sie tut; Platzhalter `{cooldown}`, `{radius}`, `{warning}` (Sekunden), `{damage}`.
+## Was sie tut; Platzhalter `{cooldown}`, `{frozen}` (Prozent der Arena), `{warning}` (Sekunden),
+## `{percent}` (Prozent des Lebens).
 @export_multiline var nova_format: String = (
-	"Alle {cooldown} s bleibt er stehen, und ein hellblauer Kreis um ihn (Radius {radius}) füllt "
-	+ "sich {warning} s lang. Dann friert die Fläche: {damage} Schaden. Der Kreis bleibt, wo er war, "
-	+ "lauf hinaus."
+	"Alle {cooldown} s bleibt er stehen, und {frozen} % der Arena färben sich weiß. Nur ein Kreis "
+	+ "an einer zufälligen Stelle bleibt frei. Du hast {warning} s, um hineinzulaufen. Wer dann "
+	+ "draußen steht, verliert {percent} % seines Lebens."
 )
 
 @export_group("Phasen")
@@ -125,7 +126,7 @@ func validate() -> Array[String]:
 		"charge_damage_format": PackedStringArray(["damage"]),
 		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
 		"grip_hit_format": PackedStringArray(["pull", "chain_hp"]),
-		"nova_format": PackedStringArray(["cooldown", "radius", "warning", "damage"]),
+		"nova_format": PackedStringArray(["cooldown", "frozen", "warning", "percent"]),
 		"phase_one_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_two_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_three_format": PackedStringArray(["attacks"]),

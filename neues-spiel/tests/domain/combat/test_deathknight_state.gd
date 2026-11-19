@@ -152,7 +152,7 @@ func test_the_boss_walks_toward_the_player() -> void:
 	var player := CircleHitbox.create(START + Vector2(500.0, 0.0), 18.0)
 
 	for step in 10:
-		boss.advance(100.0, player, DeathknightFixture.ARENA_SIZE)
+		boss.advance(100.0, player, DeathknightFixture.ARENA_SIZE, DeathknightFixture.rng())
 
 	assert_gt(boss.get_position().x, START.x + 100.0)
 	assert_almost_eq(boss.get_position().y, START.y, 0.0001)

@@ -1,15 +1,26 @@
 extends GutTest
 
-# Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 3.4): die Frostnova. Werte der Config: ab
-# Phase 3, die erste 2 s nach ihrem Beginn, Pause 11 s, Warnung 1,4 s, Radius 260, 40 Schaden.
-# Boss bei (900, 500); die Figur hat Radius 18, sie wird getroffen bis 260 + 18 = 278 Abstand.
+# Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 3.4, neu nach Daniels Probelauf 19.11.2026):
+# „Der Winter“. Werte der Config: ab Phase 3, die erste 2 s nach ihrem Beginn, Pause 11 s, 5 s
+# Warnung, 85 % der Arena frieren, 35 % des vollen Lebens Schaden. Arena 1800 × 1013: Der freie
+# Kreis hat sqrt(0,15 × 1800 × 1013 / π) = 295,06 Radius; die Figur (Radius 18) hat 200 Leben.
 
-const BOSS: Vector2 = Vector2(900.0, 500.0)
+const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 const THREE: BossPhase.Phase = BossPhase.Phase.THREE
 
 
-func _player(offset: Vector2) -> CircleHitbox:
-	return CircleHitbox.create(BOSS + offset, 18.0)
+func _nova() -> FrostNovaAbility:
+	return FrostNovaAbility.create(FrostNovaConfig.new(), 200.0)
+
+
+func _seeded(seed_value: int = 7) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
+
+func _player(center: Vector2) -> CircleHitbox:
+	return CircleHitbox.create(center, 18.0)
 
 
 func _step(
@@ -18,70 +29,79 @@ func _step(
 	player: CircleHitbox,
 	phase: BossPhase.Phase = THREE,
 	may_start: bool = true,
-	boss_position: Vector2 = BOSS
+	rng: RandomNumberGenerator = null
 ) -> float:
-	return nova.advance(delta_ms, boss_position, player, phase, may_start)
+	var random := rng if rng != null else _seeded()
+	return nova.advance(delta_ms, player, phase, may_start, ARENA_SIZE, random)
 
 
 func test_no_nova_before_phase_three() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
+	var nova := _nova()
 
-	_step(nova, 60000.0, _player(Vector2(100.0, 0.0)), BossPhase.Phase.TWO)
+	_step(nova, 60000.0, _player(Vector2(100.0, 100.0)), BossPhase.Phase.TWO)
 
 	assert_false(nova.is_busy())
 
 
-func test_the_nova_warns_two_seconds_into_phase_three_and_hits_inside() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
-	var inside := _player(Vector2(277.0, 0.0))
-	_step(nova, 1999.0, inside)
+func test_the_free_circle_lies_wholly_in_the_arena_and_has_fifteen_percent_of_it() -> void:
+	for seed_value in 20:
+		var nova := _nova()
+		_step(nova, 2000.0, _player(Vector2(100.0, 100.0)), THREE, true, _seeded(seed_value))
+		var center := nova.get_safe_center()
+		var radius := nova.get_safe_radius()
+
+		assert_almost_eq(radius, 295.06, 0.01)
+		assert_between(center.x, radius, ARENA_SIZE.x - radius, str(seed_value))
+		assert_between(center.y, radius, ARENA_SIZE.y - radius, str(seed_value))
+
+
+func test_the_winter_warns_five_seconds_two_seconds_into_phase_three() -> void:
+	var nova := _nova()
+	_step(nova, 1999.0, _player(Vector2(100.0, 100.0)))
 	assert_false(nova.is_busy())
 
-	_step(nova, 1.0, inside)
+	_step(nova, 1.0, _player(Vector2(100.0, 100.0)))
 	assert_true(nova.is_busy())
-	assert_eq(nova.get_center(), BOSS)
-	_step(nova, 700.0, inside)
+	_step(nova, 2500.0, _player(Vector2(100.0, 100.0)))
+
 	assert_almost_eq(nova.get_warning_progress(), 0.5, 0.0001)
 
-	assert_eq(_step(nova, 700.0, inside), 40.0)
+
+func test_outside_the_circle_the_player_loses_35_percent_of_his_life() -> void:
+	var nova := _nova()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var outside := _player(nova.get_safe_center() + Vector2(nova.get_safe_radius() + 1.0, 0.0))
+
+	assert_eq(_step(nova, 5000.0, outside), 70.0, "35 % von 200")
 	assert_false(nova.is_busy())
 
 
-func test_a_player_who_left_the_circle_is_safe() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
-	_step(nova, 2000.0, _player(Vector2(100.0, 0.0)))
+func test_inside_the_circle_the_player_is_safe() -> void:
+	var nova := _nova()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var inside := _player(nova.get_safe_center() + Vector2(nova.get_safe_radius() - 1.0, 0.0))
 
-	assert_eq(_step(nova, 1400.0, _player(Vector2(279.0, 0.0))), 0.0)
-
-
-func test_the_circle_stays_where_it_began() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
-	var player := _player(Vector2(200.0, 0.0))
-	_step(nova, 2000.0, player)
-
-	var damage := _step(nova, 1400.0, player, THREE, true, BOSS + Vector2(-500.0, 0.0))
-
-	assert_eq(damage, 40.0, "der Kreis bleibt bei (900, 500)")
+	assert_eq(_step(nova, 5000.0, inside), 0.0)
 
 
 func test_after_the_freeze_the_next_waits_the_cooldown() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
-	var far := _player(Vector2(600.0, 0.0))
-	_step(nova, 2000.0, far)
-	_step(nova, 1400.0, far)
+	var nova := _nova()
+	var player := _player(Vector2(100.0, 100.0))
+	_step(nova, 2000.0, player)
+	_step(nova, 5000.0, player)
 
-	_step(nova, 10999.0, far)
+	_step(nova, 10999.0, player)
 	assert_false(nova.is_busy())
-	_step(nova, 1.0, far)
+	_step(nova, 1.0, player)
 	assert_true(nova.is_busy())
 
 
 func test_a_due_nova_waits_while_another_ability_runs() -> void:
-	var nova := FrostNovaAbility.create(FrostNovaConfig.new())
-	var far := _player(Vector2(600.0, 0.0))
+	var nova := _nova()
+	var player := _player(Vector2(100.0, 100.0))
 
-	_step(nova, 5000.0, far, THREE, false)
+	_step(nova, 5000.0, player, THREE, false)
 	assert_false(nova.is_busy())
 
-	_step(nova, 16.0, far)
+	_step(nova, 16.0, player)
 	assert_true(nova.is_busy())

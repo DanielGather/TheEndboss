@@ -761,6 +761,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 - [x] **Etappe 7: Beute** — 8 Todesritter-Teile je 5 Werte, Beutetabelle, Verbesserung 3/6/9 Eisen; Figur „Deathknight-Gear“ 420, „Endgear“ jetzt DK-Set (548) — *neu*
 - [x] **Etappe 8: Sprite** — Black Knight_C (`DeathknightLook`, `DeathknightAnimation`): Clips je Fähigkeit, Hurt und Death — *neu*
 - [x] **Etappe 9: Todesgriff neu** (nach Daniels Probelauf) — garantierte Kette, zieht zum Boss, tödlich bei Ankunft; Blink oder Glied (40 Leben) zerstören — *neu*
+- [x] **Etappe 10: Winter neu** — 85 % der Arena frieren, zufälliger freier Kreis, 5 s Warnung, 35 % des Lebens — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 

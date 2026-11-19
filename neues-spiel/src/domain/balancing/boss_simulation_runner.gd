@@ -41,25 +41,25 @@ static func run_many(
 
 
 ## Der Boss der Simulation mit den Configs seiner Szene; `null` für einen unbekannten Boss. Der
-## Seelenhirte bekommt wie in der Arena das Profil der Figur beim Kampfstart.
+## Seelenhirte und der Deathknight bekommen wie in der Arena das Profil der Figur beim Kampfstart.
 static func create_boss(
 	boss_id: String, modifiers: BossTierModifiers, fighter: SimulatedFighter, content: GameContent
 ) -> SimulatedBoss:
 	var assumptions := content.simulation
 	var start := assumptions.arena_config.get_boss_start_position()
+	var profile := PlayerCombatProfile.from_stats(
+		fighter.final_stats, content.character_config, assumptions.fireball_config.base_cooldown_s
+	)
 	match boss_id:
 		"warlock":
 			return SimulatedWarlock.create(
 				assumptions.warlock_gameplay, assumptions.warlock_visual, start, modifiers
 			)
 		"deathknight":
-			return SimulatedDeathknight.create(assumptions.deathknight_config, start, modifiers)
-		"soul_shepherd":
-			var profile := PlayerCombatProfile.from_stats(
-				fighter.final_stats,
-				content.character_config,
-				assumptions.fireball_config.base_cooldown_s
+			return SimulatedDeathknight.create(
+				assumptions.deathknight_config, start, modifiers, profile.max_hp
 			)
+		"soul_shepherd":
 			return SimulatedSoulShepherd.create(
 				assumptions.soul_shepherd_gameplay,
 				assumptions.soul_shepherd_visual,

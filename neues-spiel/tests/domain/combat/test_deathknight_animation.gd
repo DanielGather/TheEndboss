@@ -20,7 +20,7 @@ func _boss(speed: float = 0.0001) -> DeathknightState:
 
 
 func _step(boss: DeathknightState, delta_ms: float, player: CircleHitbox) -> void:
-	boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE)
+	boss.advance(delta_ms, player, DeathknightFixture.ARENA_SIZE, DeathknightFixture.rng())
 
 
 func test_a_standing_boss_idles_and_a_walking_one_walks() -> void:

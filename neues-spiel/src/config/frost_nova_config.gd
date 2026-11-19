@@ -1,8 +1,11 @@
 class_name FrostNovaConfig
 extends Resource
-## Die Frostnova des Deathknight (PRD Boss2_Deathknight 3.4): Er bleibt stehen, ein Kreis um ihn
-## füllt sich, dann friert die Fläche. Berührt die Figur den Kreis, nimmt sie Schaden. Der Kreis
-## bleibt, wo er beim Beginn der Warnung stand; wer hinausläuft, ist sicher.
+## Die Frostnova des Deathknight, „Der Winter“ (PRD Boss2_Deathknight 3.4, neu nach Daniels
+## Probelauf 19.11.2026: „80–85 % des Bildschirms sollen weiß eingedeckt werden und es soll nur ein
+## kleiner Kreis auf der Karte noch frei sein … ruhig 30–40 % des Lebens … 5 Sekunden erstmal
+## Zeit“): Er bleibt stehen, fast die ganze Arena färbt sich weiß, nur ein Kreis an einer
+## zufälligen Stelle bleibt frei. Wer beim Einfrieren nicht darin steht, verliert einen Anteil
+## seines vollen Lebens.
 
 @export_group("Ablauf")
 ## Ist die Frostnova eingeschaltet? Aus: Sie kommt nie.
@@ -14,21 +17,25 @@ extends Resource
 ## Pause vom Einfrieren bis zur nächsten Warnung, in Sekunden.
 @export var cooldown_s: float = 11.0
 
-@export_group("Kreis")
-## So lange füllt sich der Kreis, in Sekunden; der Boss steht dabei.
-@export var warning_s: float = 1.4
-## Radius des Kreises um den Boss.
-@export var radius: float = 260.0
-## Schaden, wenn die Figur den Kreis beim Einfrieren berührt.
-@export var damage: float = 40.0
+@export_group("Fläche")
+## So lange färbt sich die Arena, in Sekunden; so lange hat die Figur Zeit, in den freien Kreis zu
+## kommen. Der Boss steht dabei.
+@export var warning_s: float = 5.0
+## Dieser Anteil der Arena friert (0 bis 1); der Rest ist der freie Kreis. Beispiel: 0,85.
+@export var frozen_share: float = 0.85
+## Schaden beim Einfrieren in Prozent des vollen Lebens der Figur (beim Kampfstart).
+@export var damage_percent_of_max_hp: float = 35.0
 
 @export_group("Optik")
-## Farbe der Fläche; die Deckkraft wächst mit der Warnung von 0 bis zu diesem Alpha.
-@export var fill_color: Color = Color(0.55, 0.85, 1.0, 0.4)
-## Farbe des Randes (voll sichtbar, solange der Kreis warnt).
-@export var edge_color: Color = Color(0.85, 0.95, 1.0, 0.9)
+## Farbe der gefrorenen Fläche; die Deckkraft wächst mit der Warnung von 0 bis zu diesem Alpha.
+@export var frozen_color: Color = Color(0.92, 0.97, 1.0, 0.6)
+## Farbe des Randes um den freien Kreis (voll sichtbar, solange die Arena sich färbt).
+@export var edge_color: Color = Color(0.55, 0.85, 1.0, 1.0)
 ## Breite des Randes in Arena-Einheiten.
-@export var edge_width: float = 3.0
+@export var edge_width: float = 4.0
+## Höhe der waagerechten Streifen, aus denen die Fläche um den Kreis gezeichnet wird (kleiner =
+## runder, aber mehr Rechtecke).
+@export var strip_height: float = 6.0
 
 
 ## Kommt sie in dieser Phase?
@@ -36,27 +43,35 @@ func is_available_in(phase: BossPhase.Phase) -> bool:
 	return enabled and phase >= min_phase
 
 
+## Der Radius des freien Kreises in einer Arena dieser Größe: Seine Fläche ist der Teil, der nicht
+## friert.
+func get_safe_radius(arena_size: Vector2) -> float:
+	return sqrt((1.0 - frozen_share) * arena_size.x * arena_size.y / PI)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if min_phase < 1 or min_phase > 3:
 		problems.append("min_phase muss zwischen 1 und 3 liegen (ist %d)." % min_phase)
+	if not (0.0 < frozen_share and frozen_share < 1.0):
+		problems.append(
+			"frozen_share muss größer als 0 und kleiner als 1 sein (ist %s)." % frozen_share
+		)
 	var positive_values: Dictionary[String, float] = {
 		"cooldown_s": cooldown_s,
 		"warning_s": warning_s,
-		"radius": radius,
 		"edge_width": edge_width,
+		"strip_height": strip_height,
 	}
 	for value_name in positive_values:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(value_name, positive_values[value_name])
 		)
-	var non_negative_values: Dictionary[String, float] = {
-		"first_cast_s": first_cast_s,
-		"damage": damage,
-	}
-	for value_name in non_negative_values:
-		problems.append_array(
-			ConfigChecks.find_non_negative_problems(value_name, non_negative_values[value_name])
+	problems.append_array(ConfigChecks.find_non_negative_problems("first_cast_s", first_cast_s))
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"damage_percent_of_max_hp", damage_percent_of_max_hp, 0.0, 100.0
 		)
+	)
 	return problems
