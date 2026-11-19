@@ -21,6 +21,10 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.BONE_CAGE: "bone_cage_dodge_chance",
 	CombatMechanic.Kind.SOUL_FLOOD: "soul_flood_dodge_chance",
 	CombatMechanic.Kind.ANCHOR_BOLT: "anchor_bolt_dodge_chance",
+	CombatMechanic.Kind.ENEMY_MELEE: "enemy_melee_dodge_chance",
+	CombatMechanic.Kind.ENEMY_ARROW: "enemy_arrow_dodge_chance",
+	CombatMechanic.Kind.ENEMY_LASER: "enemy_laser_dodge_chance",
+	CombatMechanic.Kind.DEATH_EXPLOSION: "death_explosion_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -85,6 +89,17 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var soul_flood_dodge_chance: float = 0.7
 ## Chance, einem Seelenblitz eines Ankers auszuweichen (0 bis 1). Startwert 0,7.
 @export var anchor_bolt_dodge_chance: float = 0.7
+
+@export_group("Ausweichen: Dungeon")
+## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.
+@export var enemy_melee_dodge_chance: float = 0.7
+## Chance, einem Pfeil eines Schützen auszuweichen (0 bis 1). Startwert 0,7.
+@export var enemy_arrow_dodge_chance: float = 0.7
+## Chance, dem Strahl eines Magiers auszuweichen (0 bis 1; ausgewichen gibt es auch keinen
+## Geisterbrand). Startwert 0,7.
+@export var enemy_laser_dodge_chance: float = 0.7
+## Chance, der Explosion eines sterbenden Elite auszuweichen (0 bis 1). Startwert 0,7.
+@export var death_explosion_dodge_chance: float = 0.7
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.

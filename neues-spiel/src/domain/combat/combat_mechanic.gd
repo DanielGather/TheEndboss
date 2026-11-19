@@ -1,10 +1,10 @@
 class_name CombatMechanic
 extends RefCounted
-## Die Mechaniken der Bosse, die die Figur treffen und denen man ausweichen kann (PRD
-## Balancing-Simulation 2.2). Die Boss-Zustände melden ihren Schaden je Mechanik an einen
-## `PlayerHitFilter`; die Simulation würfelt damit das Ausweichen. Schadens-Checks (der
-## Flächenzauber des Deathknight, das Ende der Seelenernte, der Berserker) sind keine Mechanik
-## hier: Ihr Schaden ist tödlich und lässt sich nur mit genug Schaden abwenden.
+## Die Mechaniken der Bosse und der Gegner im Dungeon, die die Figur treffen und denen man
+## ausweichen kann (PRD Balancing-Simulation 2.2). Boss-Zustände und Gegner melden ihren Schaden je
+## Mechanik an einen `PlayerHitFilter`; die Simulation würfelt damit das Ausweichen.
+## Schadens-Checks (der Flächenzauber des Deathknight, das Ende der Seelenernte, der Berserker) sind
+## keine Mechanik hier: Ihr Schaden ist tödlich und lässt sich nur mit genug Schaden abwenden.
 
 enum Kind {
 	## Berührung des Bosses oder eines Schildträgers (alle Bosse).
@@ -25,6 +25,14 @@ enum Kind {
 	SOUL_FLOOD,
 	## Seelenblitze der Anker in der Seelenernte.
 	ANCHOR_BOLT,
+	## Schlag eines Nahkämpfers im Dungeon.
+	ENEMY_MELEE,
+	## Pfeil eines Schützen im Dungeon.
+	ENEMY_ARROW,
+	## Strahl eines Magiers im Dungeon (mit Geisterbrand).
+	ENEMY_LASER,
+	## Explosion eines Elite beim Tod (Affix).
+	DEATH_EXPLOSION,
 }
 
 

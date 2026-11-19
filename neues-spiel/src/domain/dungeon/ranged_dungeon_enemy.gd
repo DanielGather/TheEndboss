@@ -33,7 +33,7 @@ func get_muzzle() -> Vector2:
 
 func attack(delta_ms: float, player_hitbox: CircleHitbox) -> EnemyAttackResult:
 	var arrow := _attack.advance(delta_ms, get_muzzle(), player_hitbox.center)
-	return EnemyAttackResult.create(0.0, arrow)
+	return EnemyAttackResult.create(0.0, CombatMechanic.Kind.ENEMY_ARROW, arrow)
 
 
 func get_frame_index() -> int:

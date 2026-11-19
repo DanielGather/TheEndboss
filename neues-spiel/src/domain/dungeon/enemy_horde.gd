@@ -7,6 +7,11 @@ extends RefCounted
 ## Leichen. Wann und wo gespawnt wird, entscheidet der Lauf (`SpawnSchedule`); die Szene zeigt die
 ## Gegner nur (`DungeonEnemies`). Zustand eines Laufs, nie im Spielstand.
 
+## Entscheidet je Treffer (Schlag, Strahl, Pfeil, Explosion), ob er die Figur erreicht. Im Spiel
+## `null`: Dort entscheidet die Position der Figur. Die Balancing-Simulation setzt einen, der das
+## Ausweichen würfelt (`DodgeHitFilter`); ein ausgewichener Strahl bringt keinen Geisterbrand.
+var hit_filter: PlayerHitFilter = null
+
 var _enemies: Array[DungeonEnemy] = []
 var _arrows: Array[EnemyArrow] = []
 var _corpses: Array[EnemyCorpse] = []
@@ -133,8 +138,11 @@ func update(
 	var debuffs: Array[HealingReductionDef] = []
 	for enemy in _enemies:
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
-		damage += attack_result.damage
-		if attack_result.debuff != null:
+		var attack_damage := PlayerHitFilter.apply(
+			hit_filter, attack_result.mechanic, attack_result.damage
+		)
+		damage += attack_damage
+		if attack_result.debuff != null and attack_damage > 0.0:
 			debuffs.append(attack_result.debuff)
 		if attack_result.arrow != null:
 			add_arrow(attack_result.arrow)
@@ -210,7 +218,9 @@ func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: Dunge
 	for arrow in _arrows:
 		arrow.advance(delta_ms / 1000.0)
 		if arrow.is_hitting(player_hitbox):
-			damage += arrow.damage
+			damage += PlayerHitFilter.apply(
+				hit_filter, CombatMechanic.Kind.ENEMY_ARROW, arrow.damage
+			)
 			continue
 		if arrow.has_left_world(config.world_size, config.arrow_exit_margin_px):
 			continue
@@ -224,7 +234,11 @@ func _advance_explosions(delta_ms: float, player_hitbox: CircleHitbox) -> float:
 	var damage := 0.0
 	var remaining: Array[DeathExplosion] = []
 	for explosion in _explosions:
-		damage += explosion.advance(delta_ms, player_hitbox)
+		damage += PlayerHitFilter.apply(
+			hit_filter,
+			CombatMechanic.Kind.DEATH_EXPLOSION,
+			explosion.advance(delta_ms, player_hitbox)
+		)
 		if not explosion.is_finished():
 			remaining.append(explosion)
 	_explosions = remaining

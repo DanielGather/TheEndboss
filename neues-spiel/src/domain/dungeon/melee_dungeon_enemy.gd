@@ -29,7 +29,9 @@ func get_melee_attack() -> MeleeAttack:
 ## Kontakt = die Kreise berühren sich (`ContactDamage.is_touching`).
 func attack(delta_ms: float, player_hitbox: CircleHitbox) -> EnemyAttackResult:
 	var is_in_contact := ContactDamage.is_touching(get_hitbox(), player_hitbox)
-	return EnemyAttackResult.create(_attack.advance(delta_ms, is_in_contact))
+	return EnemyAttackResult.create(
+		_attack.advance(delta_ms, is_in_contact), CombatMechanic.Kind.ENEMY_MELEE
+	)
 
 
 func get_frame_index() -> int:
