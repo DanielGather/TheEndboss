@@ -16,7 +16,10 @@ const VISUAL_PATH: String = "res://src/config/soul_shepherd/soul_shepherd_visual
 ## Eine Kopie der echten Spielwerte; jede Sub-Resource ist eine eigene Kopie. Die Anpassung an die
 ## Figur steht im echten Kampf seit 14.11.2026 auf 0 (PRD Balancing-Leiter, Entscheidung mit
 ## Daniel); die Tests der Rechnung nehmen weiter den Anteil 0,7 des PRD Seelenhirte, damit sie
-## etwas zu prüfen haben.
+## etwas zu prüfen haben. Ebenso behalten sie die Zahlen des PRD, die seit dem 19.11.2026 im echten
+## Kampf höher sind (`_keep_prd_values`), damit ihre Rechnungen in den Kommentaren stimmen. Die
+## echten Werte prüfen `test_soul_shepherd_gameplay_config` und
+## `test_soul_shepherd_cage_and_bearer_config`.
 static func gameplay_config() -> SoulShepherdGameplayConfig:
 	var original := load(GAMEPLAY_PATH) as SoulShepherdGameplayConfig
 	var copy := original.duplicate() as SoulShepherdGameplayConfig
@@ -39,7 +42,25 @@ static func gameplay_config() -> SoulShepherdGameplayConfig:
 	for spear in original.bone_spear:
 		spears.append(spear.duplicate() as WarlockArcaneOrbConfig)
 	copy.bone_spear = spears
+	_keep_prd_values(copy)
 	return copy
+
+
+## Die Werte des PRD Seelenhirte (12.11.2026) für alles, was Daniel am 19.11.2026 schwerer gemacht
+## hat (erst mit Endgear schaffbar).
+static func _keep_prd_values(copy: SoulShepherdGameplayConfig) -> void:
+	copy.max_hp = 300.0
+	copy.grave_field.cooldown_s_by_phase = [7.0, 6.0, 5.0] as Array[float]
+	copy.sacrifice_soul.hp = 8.0
+	copy.sacrifice_soul.speed = 80.0
+	copy.soul_harvest.cast_s = [24.0, 30.0] as Array[float]
+	copy.soul_harvest.anchor_hp = 8.0
+	copy.soul_harvest.anchor_regen_delay_s = 3.0
+	copy.bone_cage.hp = 6.0
+	copy.bone_cage.cooldown_s_by_phase = [0.0, 24.0, 22.0] as Array[float]
+	copy.shield_bearer.hp = 10.0
+	copy.shield_bearer.cooldown_s_by_phase = [0.0, 35.0, 30.0] as Array[float]
+	copy.shield_bearer.max_alive_by_phase = [0, 1, 2] as Array[int]
 
 
 ## Die echten Spielwerte, aber der Boss steht praktisch still (Tempo 0,0001) und hat keine

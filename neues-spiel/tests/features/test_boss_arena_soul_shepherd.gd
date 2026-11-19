@@ -66,7 +66,7 @@ func test_a_miss_does_not_heal_the_soul_shepherd() -> void:
 
 	run_frames(arena, 120, LEFT_AIM)
 
-	assert_eq(_boss_of(arena).get_state().get_hp(), 250.0)
+	assert_eq(_boss_of(arena).get_state().get_hp(), 400.0, "450 Leben minus 50")
 
 
 func test_regeneration_works_at_half() -> void:

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Geändert: Der Seelenhirte ist deutlich schwerer. Er ist der letzte Boss und braucht sehr gute Ausrüstung, Talente und Passivpunkte. Er hat 450 Leben (vorher 300), die Seelenanker 32 (8), die Opferseele 20 (8), das Knochengefängnis 15 (6) und der Schildträger 25 (10). Die Opferseele fliegt schneller (Tempo 100 statt 80). Die Seelenernte dauert 15 s und 20 s (vorher 24 s und 30 s), und ein Anker heilt sich schon nach 2 s ohne Treffer (vorher 3 s). Knochengefängnis (alle 26 s) und Schildträger (alle 40 s) kommen schon in Phase 1, das Gefängnis danach alle 22 s und 20 s (vorher 24 s und 22 s). Grabfelder kommen alle 6, 5 und 4 s (vorher 7, 6 und 5 s)
 - Behoben: Ein Spielstand ließ sich nicht mehr laden („Spielstand konnte nicht geladen werden“), sobald du Boss-Beute von Stufe 2 oder höher abgeholt hattest. Diese Beute hat eine Qualität, und die Prüfung beim Laden kannte das noch nicht. Der Spielstand ist unverändert und lädt jetzt wieder
 - Geändert: Mehr EXP von Gegnern: Skelett 22 (vorher 12), Goblin 26 (14), Kultist 35 (20). Elite-Gegner geben jetzt das 7-Fache statt des 5-Fachen
 - Neu: Im Profil gibt es den Knopf „Neustart (Statistiken behalten)“. Nach einer Bestätigung beginnst du von ganz vorne (Inventar, Ausrüstung, Level, Upgrades und Dungeon-Fortschritt wie bei einem neuen Charakter), Spielzeit, Schaden, Kills und Boss-Rekorde bleiben erhalten. „Fortschritt zurücksetzen“ setzt weiterhin alles zurück

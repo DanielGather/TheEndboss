@@ -1,18 +1,26 @@
-[gd_resource type="Resource" script_class="SoulShepherdGameplayConfig" format=3]
+[gd_resource type="Resource" script_class="SoulShepherdGameplayConfig" format=3 uid="uid://ddcc603qw7usq"]
 
-[ext_resource type="Script" path="res://src/config/warlock_arcane_orb_config.gd" id="1_qeect"]
-[ext_resource type="Resource" path="res://src/config/fireball_sprite_config.tres" id="2_f7f66"]
-[ext_resource type="Script" path="res://src/config/grave_field_config.gd" id="3_ldsxs"]
-[ext_resource type="Script" path="res://src/config/boss_movement_config.gd" id="4_783tw"]
-[ext_resource type="Script" path="res://src/config/soul_shepherd_scaling_config.gd" id="5_2h0h2"]
-[ext_resource type="Script" path="res://src/config/sacrifice_soul_config.gd" id="5_ldsxs"]
-[ext_resource type="Script" path="res://src/config/soul_shepherd_gameplay_config.gd" id="6_bus5l"]
-[ext_resource type="Script" path="res://src/config/soul_harvest_config.gd" id="8_2h0h2"]
-[ext_resource type="Script" path="res://src/config/soul_hunger_config.gd" id="8_783tw"]
-[ext_resource type="Script" path="res://src/config/bone_cage_config.gd" id="9_bcage"]
-[ext_resource type="Script" path="res://src/config/shield_bearer_config.gd" id="10_sbear"]
-[ext_resource type="Script" path="res://src/config/warlock_sweep_wall_config.gd" id="11_flood"]
-[ext_resource type="Script" path="res://src/config/berserk_config.gd" id="12_bsrk"]
+[ext_resource type="Script" uid="uid://c286g75btt3u6" path="res://src/config/warlock_arcane_orb_config.gd" id="1_qeect"]
+[ext_resource type="Resource" uid="uid://dn524f6j3tnjp" path="res://src/config/fireball_sprite_config.tres" id="2_f7f66"]
+[ext_resource type="Script" uid="uid://c1faem7bpobu2" path="res://src/config/grave_field_config.gd" id="3_ldsxs"]
+[ext_resource type="Script" uid="uid://bt122bu4v8sbe" path="res://src/config/boss_movement_config.gd" id="4_783tw"]
+[ext_resource type="Script" uid="uid://bkgwnp6en3155" path="res://src/config/soul_shepherd_scaling_config.gd" id="5_2h0h2"]
+[ext_resource type="Script" uid="uid://bot3fl1waes5p" path="res://src/config/sacrifice_soul_config.gd" id="5_ldsxs"]
+[ext_resource type="Script" uid="uid://d4beoia8fi3wj" path="res://src/config/soul_shepherd_gameplay_config.gd" id="6_bus5l"]
+[ext_resource type="Script" uid="uid://4eghwxyiv712" path="res://src/config/soul_harvest_config.gd" id="8_2h0h2"]
+[ext_resource type="Script" uid="uid://yuod6i8robxj" path="res://src/config/soul_hunger_config.gd" id="8_783tw"]
+[ext_resource type="Script" uid="uid://ctdxmtwajp2fc" path="res://src/config/bone_cage_config.gd" id="9_bcage"]
+[ext_resource type="Script" uid="uid://das4dod3qsmw1" path="res://src/config/shield_bearer_config.gd" id="10_sbear"]
+[ext_resource type="Script" uid="uid://dyielk10ww6an" path="res://src/config/warlock_sweep_wall_config.gd" id="11_flood"]
+[ext_resource type="Script" uid="uid://b8tajd54w1eu7" path="res://src/config/berserk_config.gd" id="12_bsrk"]
+
+[sub_resource type="Resource" id="Resource_bsrk"]
+script = ExtResource("12_bsrk")
+
+[sub_resource type="Resource" id="Resource_bcage"]
+script = ExtResource("9_bcage")
+cooldown_s_by_phase = Array[float]([26.0, 22.0, 20.0])
+hp = 15.0
 
 [sub_resource type="Resource" id="Resource_1md1k"]
 script = ExtResource("1_qeect")
@@ -65,6 +73,7 @@ color_outer = Color(0.24705882, 0.8784314, 0.77254903, 1)
 
 [sub_resource type="Resource" id="Resource_cwbhy"]
 script = ExtResource("3_ldsxs")
+cooldown_s_by_phase = Array[float]([6.0, 5.0, 4.0])
 
 [sub_resource type="Resource" id="Resource_oyo2o"]
 script = ExtResource("4_783tw")
@@ -72,11 +81,31 @@ speed = 140.0
 
 [sub_resource type="Resource" id="Resource_2h0h2"]
 script = ExtResource("5_ldsxs")
+hp = 20.0
+speed = 100.0
 
 [sub_resource type="Resource" id="Resource_u50w6"]
 script = ExtResource("5_2h0h2")
 target_hp_scaling_share = 0.0
 damage_scaling_share = 0.0
+
+[sub_resource type="Resource" id="Resource_sbear"]
+script = ExtResource("10_sbear")
+cooldown_s_by_phase = Array[float]([40.0, 35.0, 30.0])
+max_alive_by_phase = Array[int]([1, 1, 2])
+hp = 25.0
+
+[sub_resource type="Resource" id="Resource_flood"]
+script = ExtResource("11_flood")
+cooldown_s = 18.0
+starts_ready = false
+second_wall_in_phase_two = false
+min_phase = 3
+damage = 35.0
+color_core = Color(0.24705882, 0.8784314, 0.77254903, 1)
+color_edge = Color(0.8392157, 1, 0.9607843, 1)
+color_back = Color(0.05882353, 0.22745098, 0.26666668, 1)
+color_telegraph = Color(1, 0.23137255, 0.41960785, 0.55)
 
 [sub_resource type="Resource" id="Resource_4vuun"]
 script = ExtResource("1_qeect")
@@ -94,34 +123,17 @@ color_outer = Color(0.05882353, 0.43137255, 0.47843137, 1)
 
 [sub_resource type="Resource" id="Resource_3b74t"]
 script = ExtResource("8_2h0h2")
+cast_s = Array[float]([15.0, 20.0])
+anchor_hp = 32.0
+anchor_regen_delay_s = 2.0
 anchor_bolt = SubResource("Resource_4vuun")
 
 [sub_resource type="Resource" id="Resource_bus5l"]
 script = ExtResource("8_783tw")
 
-[sub_resource type="Resource" id="Resource_bcage"]
-script = ExtResource("9_bcage")
-
-[sub_resource type="Resource" id="Resource_sbear"]
-script = ExtResource("10_sbear")
-
-[sub_resource type="Resource" id="Resource_flood"]
-script = ExtResource("11_flood")
-cooldown_s = 18.0
-starts_ready = false
-second_wall_in_phase_two = false
-min_phase = 3
-damage = 35.0
-color_core = Color(0.24705882, 0.8784314, 0.77254903, 1)
-color_edge = Color(0.8392157, 1, 0.9607843, 1)
-color_back = Color(0.05882353, 0.22745098, 0.26666668, 1)
-color_telegraph = Color(1, 0.23137255, 0.41960785, 0.55)
-
-[sub_resource type="Resource" id="Resource_bsrk"]
-script = ExtResource("12_bsrk")
-
 [resource]
 script = ExtResource("6_bus5l")
+max_hp = 450.0
 movement = SubResource("Resource_oyo2o")
 scaling = SubResource("Resource_u50w6")
 bone_spear = Array[ExtResource("1_qeect")]([SubResource("Resource_1md1k"), SubResource("Resource_6cs2a"), SubResource("Resource_txrwn")])

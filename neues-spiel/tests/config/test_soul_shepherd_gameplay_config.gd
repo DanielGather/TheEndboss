@@ -3,11 +3,19 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle (PRD Boss3_Seelenhirte, Abschnitt 11): die Spielwerte des
 # Seelenhirten. Jede `.tres` lädt und ist gültig, die Werte sind die des PRD, kaputte Werte meldet
 # `validate()`. Werte, die das PRD nicht nennt (Reichweite und Optik des Knochenspeers, Bewegung
-# außer dem Tempo), sind die des Warlock.
+# außer dem Tempo), sind die des Warlock. Seit dem 19.11.2026 ist er schwerer (Daniel: erst mit
+# Endgear schaffbar): mehr Leben für Boss, Anker, Seele, Käfig und Schildträger, kürzere Ernte,
+# schnellere Seelen, Käfig und Schildträger schon in Phase 1, häufigere Grabfelder.
 
 
 func _config() -> SoulShepherdGameplayConfig:
 	return SoulShepherdFixture.gameplay_config()
+
+
+## Die echte Config (nur lesen): Die Kopie der Fixture behält für die Mechanik-Tests die Zahlen des
+## PRD.
+func _shipped() -> SoulShepherdGameplayConfig:
+	return load(SoulShepherdFixture.GAMEPLAY_PATH) as SoulShepherdGameplayConfig
 
 
 func _assert_rejected(config: SoulShepherdGameplayConfig, expected_text: String) -> void:
@@ -23,9 +31,9 @@ func test_every_gameplay_config_is_valid() -> void:
 
 
 func test_life_phases_hitbox_and_movement_are_those_of_the_prd() -> void:
-	var config := _config()
+	var config := _shipped()
 
-	assert_eq(config.max_hp, 300.0)
+	assert_eq(config.max_hp, 450.0)
 	assert_eq(config.harvest_one_hp_ratio, 0.7)
 	assert_eq(config.harvest_two_hp_ratio, 0.4)
 	assert_eq(config.hitbox_radius, 55.0)
@@ -52,14 +60,14 @@ func test_the_scaling_follows_the_balancing_ladder() -> void:
 
 
 func test_the_grave_field_is_that_of_the_prd() -> void:
-	var grave_field := _config().grave_field
+	var grave_field := _shipped().grave_field
 
 	assert_true(grave_field.enabled)
 	assert_eq(grave_field.radius, 110.0)
 	assert_eq(grave_field.warning_s, 1.2)
 	assert_eq(grave_field.active_s, 4.0)
 	assert_eq(grave_field.damage, 15.0)
-	assert_eq(grave_field.cooldown_s_by_phase, [7.0, 6.0, 5.0] as Array[float])
+	assert_eq(grave_field.cooldown_s_by_phase, [6.0, 5.0, 4.0] as Array[float])
 	assert_eq(grave_field.max_zones, 5)
 
 
@@ -85,13 +93,13 @@ func test_the_bone_spear_has_one_config_per_phase() -> void:
 
 
 func test_the_sacrifice_soul_is_that_of_the_prd() -> void:
-	var config := _config()
+	var config := _shipped()
 	var soul := config.sacrifice_soul
 
 	assert_true(config.stops_while_soul_alive)
 	assert_true(soul.enabled)
-	assert_eq(soul.hp, 8.0)
-	assert_eq(soul.speed, 80.0)
+	assert_eq(soul.hp, 20.0)
+	assert_eq(soul.speed, 100.0)
 	assert_eq(soul.hitbox_radius, 26.0)
 	assert_eq(soul.portal_s, 1.5)
 	assert_eq(soul.min_spawn_distance, 800.0)
@@ -113,16 +121,16 @@ func test_the_soul_hunger_is_that_of_the_prd() -> void:
 
 
 func test_the_soul_harvest_is_that_of_the_prd() -> void:
-	var config := _config()
+	var config := _shipped()
 	var harvest := config.soul_harvest
 
 	assert_true(harvest.enabled)
 	assert_eq(harvest.anchor_count, [3, 4] as Array[int])
-	assert_eq(harvest.cast_s, [24.0, 30.0] as Array[float])
+	assert_eq(harvest.cast_s, [15.0, 20.0] as Array[float])
 	assert_eq(harvest.anchor_ring_radius, 420.0)
-	assert_eq(harvest.anchor_hp, 8.0)
+	assert_eq(harvest.anchor_hp, 32.0)
 	assert_eq(harvest.anchor_hitbox_radius, 34.0)
-	assert_eq(harvest.anchor_regen_delay_s, 3.0)
+	assert_eq(harvest.anchor_regen_delay_s, 2.0)
 	assert_eq(harvest.exhausted_s, 6.0)
 	assert_eq(harvest.exhausted_damage_taken_multiplier, 1.5)
 	assert_eq(harvest.teleport_out_s, 0.4)

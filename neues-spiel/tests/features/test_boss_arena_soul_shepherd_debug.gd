@@ -146,10 +146,11 @@ func test_the_debug_line_shows_phase_stance_hunger_timers_and_factors() -> void:
 	var line := arena.get_boss().get_node("%DebugLine") as Label
 
 	assert_true(line.is_visible_in_tree())
+	# Käfig und Schildträger kommen seit dem 19.11.2026 schon in Phase 1 (nach 8 s und 5 s).
 	assert_eq(
 		line.text,
 		(
-			"Phase 1 · Kampf · Hunger 0 · Seele 11 s · Käfig – · Schildträger – · Flut – ·"
+			"Phase 1 · Kampf · Hunger 0 · Seele 11 s · Käfig 7 s · Schildträger 4 s · Flut – ·"
 			+ " Berserker 479 s · Ziele ×1 · Schaden ×1 · Heilung 50 %"
 		)
 	)
