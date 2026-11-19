@@ -19,6 +19,7 @@ script = ExtResource("6_charge")
 
 [sub_resource type="Resource" id="Resource_grip"]
 script = ExtResource("7_grip")
+chain_hp = 20.0
 
 [sub_resource type="Resource" id="Resource_nova"]
 script = ExtResource("8_nova")

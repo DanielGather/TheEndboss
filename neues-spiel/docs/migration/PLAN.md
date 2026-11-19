@@ -763,6 +763,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 - [x] **Etappe 9: Todesgriff neu** (nach Daniels Probelauf) — garantierte Kette, zieht zum Boss, tödlich bei Ankunft; Blink oder Glied (40 Leben) zerstören — *neu*
 - [x] **Etappe 10: Winter neu** — 85 % der Arena frieren, zufälliger freier Kreis, 5 s Warnung, 35 % des Lebens — *neu*
 - [x] **Etappe 11: Sturm-Serie** — ab 30 % Leben 2 bis 4 Stürme hintereinander, je +20 % Tempo — *neu*
+- [x] **Etappe 12: Kalibrieren nach dem Umbau** — Mindest-Zug 3 s, Glied 20 Leben; Mittleres Gear Stufe 1 70–90 % — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 

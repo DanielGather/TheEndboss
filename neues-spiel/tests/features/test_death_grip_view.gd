@@ -3,7 +3,7 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 3.3, neu nach Daniels Probelauf): Der
 # Todesgriff in der Szene des Deathknight: Ziellinie, Kette mit Glied (ein Ziel des Feuerballs)
 # und die Bewegungsgrenze der Figur. Echte Config der Szene, der Boss steht (Tempo 0,0001), kein
-# Sturm; er beginnt in Phase 2 (30 Schaden, Schild aus). Glied 40 Leben.
+# Sturm; er beginnt in Phase 2 (30 Schaden, Schild aus). Glied 20 Leben.
 
 const DeathknightBossScene = preload("res://src/features/boss_arena/deathknight_boss.tscn")
 const START: Vector2 = Vector2(900.0, 506.5)
@@ -60,12 +60,12 @@ func test_a_hit_on_the_link_fades_it_and_destroying_it_frees_the_player() -> voi
 	boss.advance(800.0, player, ARENA_SIZE)
 	var link_id := boss.get_targets()[1].target_id
 
-	boss.take_damage_on(link_id, 20.0)
+	boss.take_damage_on(link_id, 10.0)
 	boss.advance(16.0, player, ARENA_SIZE)
 	assert_almost_eq(_view(boss).get_link_color().a, 0.5, 0.0001, "halbes Leben")
 	assert_eq(boss.get_hp_fraction(), 0.7, "der Boss bleibt unberührt")
 
-	boss.take_damage_on(link_id, 20.0)
+	boss.take_damage_on(link_id, 10.0)
 	boss.advance(16.0, player, ARENA_SIZE)
 
 	assert_eq(_view(boss).get_look(), DeathGripView.Look.NONE)

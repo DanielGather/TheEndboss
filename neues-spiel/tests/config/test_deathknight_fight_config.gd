@@ -107,7 +107,7 @@ func test_the_real_death_grip_is_that_of_the_prd() -> void:
 	assert_eq(grip.pull_speed, 110.0)
 	assert_eq(grip.min_pull_s, 3.0)
 	assert_eq(grip.hold_slack, 6.0)
-	assert_eq(grip.chain_hp, 40.0)
+	assert_eq(grip.chain_hp, 20.0, "eingestellt in Etappe 12")
 	assert_eq(grip.chain_hitbox_radius, 26.0)
 	assert_false(grip.is_available_in(BossPhase.Phase.ONE))
 	assert_true(grip.is_available_in(BossPhase.Phase.TWO))
