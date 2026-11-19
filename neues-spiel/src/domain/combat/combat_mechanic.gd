@@ -35,10 +35,16 @@ enum Kind {
 	DEATH_EXPLOSION,
 	## Sturmangriff des Deathknight.
 	DK_CHARGE,
+	## Kette des Todesgriffs (der Deathknight fesselt die Figur).
+	DEATH_GRIP,
+	## Todesstoß an der Stelle der Fessel (im Spiel nur mit Blink zu überstehen, wenn die Kette
+	## getroffen hat).
+	DEATH_STRIKE,
 }
 
 
-## Wendet Blink diese Mechanik ab (durch die Feuerwand, aus dem Knochengefängnis)? Nur dafür setzt
-## die Simulation Blink ein (PRD Balancing-Simulation 2.2); anderen weicht die Figur zu Fuß aus.
+## Wendet Blink diese Mechanik ab (durch die Feuerwand, aus dem Knochengefängnis, aus der Fessel des
+## Todesgriffs)? Nur dafür setzt die Simulation Blink ein (PRD Balancing-Simulation 2.2); anderen
+## weicht die Figur zu Fuß aus.
 static func is_averted_by_blink(kind: Kind) -> bool:
-	return kind == Kind.FIRE_WALL or kind == Kind.BONE_CAGE
+	return kind == Kind.FIRE_WALL or kind == Kind.BONE_CAGE or kind == Kind.DEATH_STRIKE

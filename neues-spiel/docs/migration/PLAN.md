@@ -754,7 +754,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 
 - [x] **Etappe 1: Gerüst** — Phasen (75 %, 50 %), Verfolgen (`BossMover.tick_toward_player`), Tempo 150; Test-Hilfe `DeathknightFixture` — *neu*
 - [x] **Etappe 2: Sturmangriff** — `DeathknightCharge`: Warnstreifen 1 s, Sturm mit Tempo 1100 bis 900 weit oder zum Rand, 35 Schaden, Mechanik `DK_CHARGE` — *neu*
-- [ ] **Etappe 3: Todesgriff** (Kette, Fessel, Todesstoß) — *neu*
+- [x] **Etappe 3: Todesgriff** — `DeathGripAbility`: Ziellinie 0,8 s, Kette 900/s, Fessel 2 s (`PlayerConstraint`, Blink zerreißt sie), Todesstoß 60; Mechaniken `DEATH_GRIP`, `DEATH_STRIKE` — *neu*
 - [ ] **Etappe 4: Frostnova** und Ausweich-Prüfung — *neu*
 - [ ] **Etappe 5: Regeln-Fenster und Ansagen** — *neu*
 - [ ] **Etappe 6: Kalibrieren** mit der Simulation, Zielstärke 335 — *neu*

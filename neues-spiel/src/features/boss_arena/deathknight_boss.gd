@@ -14,6 +14,8 @@ var _state: DeathknightState = null
 var _has_announced_defeat: bool = false
 ## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper.
 var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
+## Ziellinie, Kette, Fessel und Todesstoß des Todesgriffs; unter dem Körper.
+var _grip_view: DeathGripView = DeathGripView.new()
 
 @onready var _body: DeathknightBody = %Body
 @onready var _health_bar: EntityHealthBar = %HealthBar
@@ -30,8 +32,11 @@ func _ready() -> void:
 	_telegraph.setup(config.telegraph_color)
 	_charge_view.name = "ChargeView"
 	_charge_view.setup(config.charge)
-	add_child(_charge_view)
-	move_child(_charge_view, _body.get_index())
+	_grip_view.name = "GripView"
+	_grip_view.setup(config.death_grip)
+	for view: Node2D in [_charge_view, _grip_view]:
+		add_child(view)
+		move_child(view, _body.get_index())
 
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben auf dieser Position (Mitte des Körpers).
@@ -60,6 +65,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
+	_grip_view.show_grip(_state.get_death_grip(), _state.get_position())
 	return damage_to_player
 
 
@@ -90,6 +96,14 @@ func get_hitbox() -> CircleHitbox:
 
 func is_defeated() -> bool:
 	return _state != null and _state.is_defeated()
+
+
+## Die Fessel des Todesgriffs hält die Figur fest (`null`: frei, auch vor dem Kampf und nach dem
+## Sieg).
+func get_player_constraint() -> PlayerConstraint:
+	if _state == null or _state.is_defeated():
+		return null
+	return _state.get_player_constraint()
 
 
 func get_hp_fraction() -> float:
@@ -164,4 +178,5 @@ func _announce_defeat() -> void:
 	_cast_bar.visible = false
 	_telegraph.visible = false
 	_charge_view.visible = false
+	_grip_view.visible = false
 	defeated.emit()

@@ -70,7 +70,8 @@ func get_position() -> Vector2:
 
 
 ## Ein Schritt. `boss_position` und `boss_radius` sind die des Bosses, `margin` sein Abstand zum
-## Rand der Arena (Radius plus Randabstand der Bewegung), `player` die Hitbox der Figur. Gibt den
+## Rand der Arena (Radius plus Randabstand der Bewegung), `player` die Hitbox der Figur.
+## `may_start` ist falsch, solange eine andere Fähigkeit läuft: Ein fälliger Sturm wartet. Gibt den
 ## Schaden an der Figur zurück.
 func advance(
 	delta_ms: float,
@@ -79,7 +80,8 @@ func advance(
 	margin: float,
 	player: CircleHitbox,
 	arena_size: Vector2,
-	phase: BossPhase.Phase
+	phase: BossPhase.Phase,
+	may_start: bool
 ) -> float:
 	match _state:
 		State.WINDUP:
@@ -100,8 +102,8 @@ func advance(
 		return 0.0
 	if _ms_until_next < 0.0:
 		_ms_until_next = _config.first_charge_s * 1000.0
-	_ms_until_next -= delta_ms
-	if _ms_until_next <= 0.0:
+	_ms_until_next = maxf(0.0, _ms_until_next - delta_ms)
+	if _ms_until_next <= 0.0 and may_start:
 		_start(boss_position, margin, player, arena_size)
 	return 0.0
 

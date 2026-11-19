@@ -37,6 +37,11 @@ func is_defeated() -> bool:
 	return _state.is_defeated()
 
 
+## Die Fessel des Todesgriffs.
+func get_player_constraint() -> PlayerConstraint:
+	return _state.get_player_constraint()
+
+
 func get_hitbox() -> CircleHitbox:
 	return _state.get_hitbox()
 

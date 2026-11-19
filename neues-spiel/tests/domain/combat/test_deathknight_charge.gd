@@ -24,9 +24,10 @@ func _step(
 	charge: DeathknightCharge,
 	delta_ms: float,
 	player: CircleHitbox,
-	phase: BossPhase.Phase = BossPhase.Phase.ONE
+	phase: BossPhase.Phase = BossPhase.Phase.ONE,
+	may_start: bool = true
 ) -> float:
-	return charge.advance(delta_ms, BOSS, RADIUS, MARGIN, player, ARENA_SIZE, phase)
+	return charge.advance(delta_ms, BOSS, RADIUS, MARGIN, player, ARENA_SIZE, phase, may_start)
 
 
 func test_the_first_charge_warns_after_four_seconds_toward_the_player() -> void:
@@ -133,3 +134,14 @@ func test_a_switched_off_charge_never_comes() -> void:
 	_step(charge, 60000.0, _player(BOSS + Vector2(500.0, 0.0)))
 
 	assert_eq(charge.get_state(), DeathknightCharge.State.IDLE)
+
+
+func test_a_due_charge_waits_while_another_ability_runs() -> void:
+	var charge := _charge()
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+
+	_step(charge, 6000.0, player, BossPhase.Phase.ONE, false)
+	assert_eq(charge.get_state(), DeathknightCharge.State.IDLE)
+
+	_step(charge, 16.0, player)
+	assert_eq(charge.get_state(), DeathknightCharge.State.WINDUP, "sofort, sobald er darf")

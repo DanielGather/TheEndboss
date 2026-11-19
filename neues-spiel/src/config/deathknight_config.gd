@@ -23,6 +23,8 @@ extends Resource
 @export_group("Fähigkeiten")
 ## Der Sturmangriff (ab Phase 1).
 @export var charge: DeathknightChargeConfig
+## Der Todesgriff: Kette, Fessel, Todesstoß (ab Phase 2).
+@export var death_grip: DeathGripConfig
 
 @export_group("Schild")
 ## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
@@ -144,6 +146,7 @@ func _find_part_problems() -> Array[String]:
 	var parts: Dictionary[String, Resource] = {
 		"movement": movement,
 		"charge": charge,
+		"death_grip": death_grip,
 	}
 	for part_name in parts:
 		var part := parts[part_name]

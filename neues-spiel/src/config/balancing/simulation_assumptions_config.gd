@@ -26,6 +26,8 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.ENEMY_LASER: "enemy_laser_dodge_chance",
 	CombatMechanic.Kind.DEATH_EXPLOSION: "death_explosion_dodge_chance",
 	CombatMechanic.Kind.DK_CHARGE: "dk_charge_dodge_chance",
+	CombatMechanic.Kind.DEATH_GRIP: "death_grip_dodge_chance",
+	CombatMechanic.Kind.DEATH_STRIKE: "death_strike_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -108,6 +110,11 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export_group("Ausweichen: Deathknight")
 ## Chance, dem Sturmangriff zur Seite auszuweichen (0 bis 1). Startwert 0,7.
 @export var dk_charge_dodge_chance: float = 0.7
+## Chance, der Kette des Todesgriffs auszuweichen (0 bis 1; ausgewichen fesselt sie nicht).
+## Startwert 0,7.
+@export var death_grip_dodge_chance: float = 0.7
+## Chance, sich vor dem Todesstoß aus der Fessel zu blinken (0 bis 1). Startwert 0,7.
+@export var death_strike_dodge_chance: float = 0.7
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.
