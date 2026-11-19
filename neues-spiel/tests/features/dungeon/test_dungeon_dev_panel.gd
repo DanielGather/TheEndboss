@@ -106,6 +106,30 @@ func test_the_ghostfire_button_afflicts_the_player() -> void:
 	assert_true(world.get_player_vitals().debuffs.has_active())
 
 
+func test_the_magnet_button_places_a_magnet_at_once() -> void:
+	var world := build_world(true)
+	world.run_frame(FRAME_S)
+	var button := _panel(world).get_node("%MagnetSpawnButton") as Button
+
+	button.pressed.emit()
+
+	assert_eq(button.text, "Magnet jetzt spawnen")
+	var magnets := world.get_node("%Magnets") as DungeonMagnets
+	assert_eq(magnets.get_field().get_magnets().size(), 1)
+
+
+func test_the_magnet_effect_button_pulls_the_orbs_at_once() -> void:
+	var world := build_world(true)
+	world.get_exp_orbs().spawn(Vector2(200.0, 200.0), 5, config.exp_orb, seeded(1))
+	world.run_frame(FRAME_S)
+	var button := _panel(world).get_node("%MagnetPullButton") as Button
+
+	button.pressed.emit()
+
+	assert_eq(button.text, "Magnet-Wirkung sofort auslösen")
+	assert_eq(world.get_exp_orbs().get_orbs()[0].pickup.state, LootPickup.State.MAGNET)
+
+
 func test_the_panel_shows_the_pity_counter_and_the_lifesteal_budget() -> void:
 	var world := build_world(true)
 	world._unhandled_input(_f7())

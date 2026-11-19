@@ -52,6 +52,36 @@ extends Resource
 ## Pixeln (Pflicht).
 @export var motion: LootMotionConfig
 
+@export_group("Bild")
+## Das Bild des Magneten (Pflicht), gezeichnet mit dem Pixel-Filter der Welt. Beispiel:
+## `res://assets/items/magnet_24x24.png` (24 × 24 px).
+@export var texture: Texture2D
+## Vergrößerung des Bildes (größer als 0); 1 = Originalgröße. Beispiel: 1,5 (wie Items, 36 px).
+@export var sprite_scale: float = 1.5
+## Farbe des Leuchtkreises unter dem Magnet; er hellt additiv auf und liegt unter den Gegnern.
+## Beispiel: #ff4d4d.
+@export var glow_color: Color = Color("ff4d4d")
+## Radius des Leuchtkreises in Einheiten (größer als 0). Beispiel: 26.
+@export var glow_radius_px: float = 26.0
+## Dauer eines Pulses des Leuchtkreises in Millisekunden (größer als 0). Beispiel: 900.
+@export var glow_pulse_period_ms: float = 900.0
+## Stärke des Leuchtkreises am schwächsten Punkt des Pulses, 0 bis 1 (1 = pulsiert nicht). Beispiel:
+## 0,4.
+@export_range(0.0, 1.0, 0.01) var glow_pulse_min_strength: float = 0.4
+
+@export_group("Rückmeldung")
+## Farbe des Rings, der sich beim Aufheben von der Figur aus über den Bildschirm ausbreitet; die
+## Deckkraft sinkt dabei auf 0. Beispiel: Rot mit Deckkraft 0,6.
+@export var pulse_ring_color: Color = Color(1.0, 0.35, 0.35, 0.6)
+## Wie lange der Ring wächst und verblasst, in Millisekunden (größer als 0). Beispiel: 450.
+@export var pulse_ring_duration_ms: float = 450.0
+## Radius des Rings am Ende in Einheiten (größer als 0). Beispiel: 1800.
+@export var pulse_ring_max_radius_px: float = 1800.0
+## Linienbreite des Rings in Einheiten (größer als 0). Beispiel: 8.
+@export var pulse_ring_width_px: float = 8.0
+## Text über der Figur beim Aufheben (nicht leer). Beispiel: „Magnet!“.
+@export var collect_text: String = "Magnet!"
+
 
 ## Gibt es einen Höchstabstand des Spawnpunkts zur Figur? (0 = egal)
 func has_max_distance() -> bool:
@@ -78,9 +108,29 @@ func validate() -> Array[String]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(property_name, property_value)
 		)
-	for property_name: String in ["interval_s", "pickup_radius_px", "pull_speed_factor"]:
+	for property_name: String in [
+		"interval_s",
+		"pickup_radius_px",
+		"pull_speed_factor",
+		"sprite_scale",
+		"glow_radius_px",
+		"glow_pulse_period_ms",
+		"pulse_ring_duration_ms",
+		"pulse_ring_max_radius_px",
+		"pulse_ring_width_px",
+	]:
 		var property_value: float = get(property_name)
 		problems.append_array(ConfigChecks.find_positive_problems(property_name, property_value))
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"glow_pulse_min_strength", glow_pulse_min_strength, 0.0, 1.0
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems("collect_text", collect_text, PackedStringArray())
+	)
+	if texture == null:
+		problems.append("texture fehlt.")
 	if max_on_field < 1:
 		problems.append("max_on_field muss mindestens 1 sein (ist %d)." % max_on_field)
 	if has_max_distance() and min_distance_from_player_px >= max_distance_from_player_px:

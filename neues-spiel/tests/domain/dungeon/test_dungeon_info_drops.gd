@@ -11,7 +11,7 @@ func test_the_drops_come_from_the_drop_tables_of_the_enemies() -> void:
 
 	assert_eq(drops[0], "Kupfererz – häufig (ca. 30 %), 1–3 Stück – alle Gegner")
 	assert_eq(drops[1], "Kupferbarren – gelegentlich (ca. 5 %), 1 Stück – alle Gegner")
-	assert_eq(drops[drops.size() - 1], "EXP-Orbs (jeder Gegner)")
+	assert_eq(drops[drops.size() - 2], "EXP-Orbs (jeder Gegner)")
 
 
 func test_the_frequency_word_follows_the_thresholds_of_the_config() -> void:
@@ -84,3 +84,23 @@ func test_a_higher_tier_shows_its_bonus_and_the_raised_chances() -> void:
 	assert_eq(drops[1], "Kupfererz – häufig (ca. 50 %), 1–3 Stück – alle Gegner")
 	assert_eq(drops[2], "Kupferbarren – häufig (ca. 25 %), 1 Stück – alle Gegner")
 	assert_false(_texts_of(_build(1), "Beute")[0].begins_with("Diese Stufe"))
+
+
+func test_the_magnet_has_the_last_line_of_the_drops() -> void:
+	# PRD_Magnet_Pickup 3: „Magnet – erscheint alle 60 s, zieht alle EXP und Beute zu dir“.
+	var drops := _texts_of(_build(), "Beute")
+
+	assert_eq(
+		drops[drops.size() - 1], "Magnet – erscheint alle 60 s, zieht alle EXP und Beute zu dir"
+	)
+
+
+func test_the_magnet_line_follows_the_config_and_a_disabled_magnet_has_none() -> void:
+	var dungeon_config := _game_content.dungeon.dungeon_config.duplicate() as DungeonConfig
+	dungeon_config.magnet = dungeon_config.magnet.duplicate() as MagnetPickupConfig
+	_game_content.dungeon.dungeon_config = dungeon_config
+	dungeon_config.magnet.interval_s = 45.0
+	assert_string_contains(" ".join(_texts_of(_build(), "Beute")), "erscheint alle 45 s")
+
+	dungeon_config.magnet.enabled = false
+	assert_false(" ".join(_texts_of(_build(), "Beute")).contains("Magnet"))

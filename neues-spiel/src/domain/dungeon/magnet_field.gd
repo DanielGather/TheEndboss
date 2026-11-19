@@ -36,17 +36,23 @@ func advance(
 		delta_ms, player_position, config, config.pickup_radius_px * pickup_radius_factor
 	)
 	if collected_count > 0:
-		_pull_remaining_ms = config.pull_duration_s * 1000.0
-		if config.pulls_exp_orbs:
-			orbs.pull_all(config.pull_speed_factor)
-		if config.pulls_item_drops:
-			drops.pull_all(config.pull_speed_factor)
+		trigger(config, orbs, drops)
 	elif _pull_remaining_ms > 0.0:
 		if config.pulls_exp_orbs:
 			orbs.pull_landed(config.pull_speed_factor)
 		if config.pulls_item_drops:
 			drops.pull_landed(config.pull_speed_factor)
 	return collected_count
+
+
+## Die Wirkung eines aufgehobenen Magneten (auch ohne Magnet, für das Dev-Panel): Alles, was die
+## Config anzieht, zieht jetzt zur Figur, und die Nachwirkung beginnt von vorn.
+func trigger(config: MagnetPickupConfig, orbs: ExpOrbField, drops: ItemDropField) -> void:
+	_pull_remaining_ms = config.pull_duration_s * 1000.0
+	if config.pulls_exp_orbs:
+		orbs.pull_all(config.pull_speed_factor)
+	if config.pulls_item_drops:
+		drops.pull_all(config.pull_speed_factor)
 
 
 func get_magnets() -> Array[DungeonMagnet]:

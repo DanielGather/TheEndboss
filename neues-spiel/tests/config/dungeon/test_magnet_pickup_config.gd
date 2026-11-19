@@ -9,6 +9,7 @@ extends GutTest
 func _build_config() -> MagnetPickupConfig:
 	var config := MagnetPickupConfig.new()
 	config.motion = LootMotionConfig.new()
+	config.texture = EnemySpriteFixture.build_sheet(1)
 	return config
 
 
@@ -106,3 +107,48 @@ func test_zero_means_no_maximum_distance_and_no_lifetime() -> void:
 	config.lifetime_s = 0.1
 	assert_true(config.has_max_distance())
 	assert_true(config.has_lifetime())
+
+
+func test_a_missing_texture_is_reported() -> void:
+	var config := _build_config()
+	config.texture = null
+
+	assert_string_contains(_problems_of(config), "texture fehlt")
+
+
+func test_the_numbers_of_the_look_must_be_above_zero() -> void:
+	for property_name: String in [
+		"sprite_scale",
+		"glow_radius_px",
+		"glow_pulse_period_ms",
+		"pulse_ring_duration_ms",
+		"pulse_ring_max_radius_px",
+		"pulse_ring_width_px",
+	]:
+		for invalid_value: float in [0.0, -1.0, NAN, INF]:
+			var config := _build_config()
+			config.set(property_name, invalid_value)
+
+			assert_string_contains(
+				_problems_of(config), property_name, "%s %s" % [property_name, invalid_value]
+			)
+
+
+func test_the_weakest_glow_lies_between_zero_and_one() -> void:
+	for invalid_value: float in [-0.1, 1.1, NAN]:
+		var config := _build_config()
+		config.glow_pulse_min_strength = invalid_value
+
+		assert_string_contains(
+			_problems_of(config), "glow_pulse_min_strength", "%s" % invalid_value
+		)
+	var steady := _build_config()
+	steady.glow_pulse_min_strength = 1.0
+	assert_eq(steady.validate(), [] as Array[String])
+
+
+func test_the_collect_text_must_not_be_empty() -> void:
+	var config := _build_config()
+	config.collect_text = " "
+
+	assert_string_contains(_problems_of(config), "collect_text")

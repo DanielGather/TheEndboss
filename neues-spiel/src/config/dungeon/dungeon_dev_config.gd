@@ -31,6 +31,10 @@ extends Resource
 @export var only_legendary_text: String = "Nur Legendär ziehen"
 ## Knopf: Geisterbrand auslösen.
 @export var ghostfire_button_text: String = "Geisterbrand auslösen"
+## Knopf: sofort einen Magnet spawnen (PRD_Magnet_Pickup 5).
+@export var magnet_spawn_button_text: String = "Magnet jetzt spawnen"
+## Knopf: sofort die Wirkung eines Magneten auslösen (alle Beute zieht zur Figur).
+@export var magnet_pull_button_text: String = "Magnet-Wirkung sofort auslösen"
 ## Zeile mit Pity-Zähler und Heilbudget; Platzhalter `{pity}` und `{budget}`.
 @export var state_format: String = "Pity: {pity} · Heilbudget: {budget}"
 
@@ -65,6 +69,8 @@ func validate() -> Array[String]:
 		"level_up_button_text",
 		"only_legendary_text",
 		"ghostfire_button_text",
+		"magnet_spawn_button_text",
+		"magnet_pull_button_text",
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)

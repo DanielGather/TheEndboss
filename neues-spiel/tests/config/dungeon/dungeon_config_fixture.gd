@@ -47,6 +47,7 @@ static func build_config() -> DungeonConfig:
 	item_drop.motion = LootMotionConfig.new()
 	var magnet := MagnetPickupConfig.new()
 	magnet.motion = LootMotionConfig.new()
+	magnet.texture = EnemySpriteFixture.build_sheet(1)
 
 	var config := DungeonConfig.new()
 	config.xp_per_level = [10, 15, 22] as Array[int]

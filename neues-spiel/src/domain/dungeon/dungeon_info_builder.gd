@@ -435,8 +435,8 @@ static func _describe_affix_count(
 
 
 ## Die Beute aus `EnemyDef.drops` der Gegner dieser Stufe (das bestehende Drop-System, keine zweite
-## Liste), zusammengefasst oder je Gegner, dazu die EXP-Orbs. Die Chancen enthalten den Zuschlag
-## der Stufe (`bonus_points`), den eine eigene Zeile nennt.
+## Liste), zusammengefasst oder je Gegner, dazu die EXP-Orbs und der Magnet, wenn er an ist. Die
+## Chancen enthalten den Zuschlag der Stufe (`bonus_points`), den eine eigene Zeile nennt.
 static func _build_drops(
 	game_content: GameContent,
 	enemies: Array[EnemyInfo],
@@ -484,6 +484,10 @@ static func _build_drops(
 		section.add(line)
 	if not section.lines.is_empty() or not enemies.is_empty():
 		section.add(InfoLine.create(texts.exp_orbs_text))
+	var magnet := game_content.dungeon.dungeon_config.magnet
+	if magnet.enabled:
+		var interval := UpgradeStrengthTexts.format_number(magnet.interval_s)
+		section.add(InfoLine.create(texts.magnet_format.format({"interval": interval})))
 	return section
 
 

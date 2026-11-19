@@ -166,6 +166,9 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var source_some_format: String = "nur {enemies}"
 ## Die EXP-Orbs, die jeder Gegner fallen lässt.
 @export var exp_orbs_text: String = "EXP-Orbs (jeder Gegner)"
+## Der Magnet (PRD_Magnet_Pickup); Platzhalter `{interval}` (Sekunden zwischen zwei Magneten).
+## Steht nur da, wenn der Magnet an ist.
+@export var magnet_format := "Magnet – erscheint alle {interval} s, zieht alle EXP und Beute zu dir"
 
 @export_group("Talente")
 ## Überschrift des Abschnitts, der die Talentbäume erklärt.
@@ -378,6 +381,7 @@ func validate() -> Array[String]:
 		"drop_line_format":
 		PackedStringArray(["item", "frequency", "percent", "quantity", "source"]),
 		"drop_percent_format": PackedStringArray(["percent"]),
+		"magnet_format": PackedStringArray(["interval"]),
 		"quantity_single_format": PackedStringArray(["count"]),
 		"quantity_range_format": PackedStringArray(["min", "max"]),
 		"source_some_format": PackedStringArray(["enemies"]),

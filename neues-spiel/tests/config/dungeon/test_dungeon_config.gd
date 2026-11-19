@@ -118,6 +118,24 @@ func test_the_magnet_has_the_values_of_the_prd() -> void:
 	assert_ne(motion, _config.item_drop.motion, "eine eigene")
 
 
+func test_the_magnet_looks_like_the_prd() -> void:
+	# PRD_Magnet_Pickup 2.1: magnet_24x24.png 1,5-fach (wie Items), Leuchtkreis #ff4d4d Radius 26,
+	# Puls 900 ms; Ring Rot mit Deckkraft 0,6, 450 ms bis Radius 1800; Text „Magnet!“. Neu (nicht im
+	# PRD): schwächster Puls 0,4 und Ringbreite 8.
+	var magnet := _config.magnet
+	assert_eq(magnet.texture.resource_path, "res://assets/items/magnet_24x24.png")
+	assert_eq(magnet.sprite_scale, 1.5)
+	assert_eq(magnet.glow_color, Color("ff4d4d"))
+	assert_eq(magnet.glow_radius_px, 26.0)
+	assert_eq(magnet.glow_pulse_period_ms, 900.0)
+	assert_almost_eq(magnet.glow_pulse_min_strength, 0.4, 0.0001)
+	assert_true(magnet.pulse_ring_color.is_equal_approx(Color(1.0, 0.35, 0.35, 0.6)))
+	assert_eq(magnet.pulse_ring_duration_ms, 450.0)
+	assert_eq(magnet.pulse_ring_max_radius_px, 1800.0)
+	assert_eq(magnet.pulse_ring_width_px, 8.0)
+	assert_eq(magnet.collect_text, "Magnet!")
+
+
 func test_the_hitbox_debug_starts_off() -> void:
 	# debug.showHitboxes: false.
 	assert_false(_config.debug_show_hitboxes)

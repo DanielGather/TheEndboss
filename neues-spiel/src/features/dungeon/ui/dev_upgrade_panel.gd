@@ -1,9 +1,10 @@
 class_name DevUpgradePanel
 extends PanelContainer
 ## Das Dev-Panel des Dungeons (PRD Fähigkeiten-Upgrades 14, F7, nur im Debug-Build): ein Upgrade
-## direkt geben, ein Level-up auslösen, nur legendäre Karten ziehen, Geisterbrand auslösen und den
-## Pity-Zähler samt Heilbudget sehen. Es entscheidet nichts: Es meldet die Wünsche, die Welt führt
-## sie aus (Call down, signal up). Texte stehen in `DungeonDevConfig`.
+## direkt geben, ein Level-up auslösen, nur legendäre Karten ziehen, Geisterbrand auslösen, einen
+## Magnet spawnen oder seine Wirkung auslösen und den Pity-Zähler samt Heilbudget sehen. Es
+## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Texte
+## stehen in `DungeonDevConfig`.
 
 ## Der Spieler will dieses Upgrade (ohne die Ziehung, aber mit seiner Maximalstufe).
 signal give_requested(option_id: String)
@@ -13,6 +14,10 @@ signal level_up_requested
 signal only_legendary_toggled(is_enabled: bool)
 ## Der Spieler will Geisterbrand auslösen.
 signal ghostfire_requested
+## Der Spieler will sofort einen Magnet im Feld (PRD_Magnet_Pickup 5).
+signal magnet_spawn_requested
+## Der Spieler will sofort die Wirkung eines Magneten (alle Beute zieht zur Figur).
+signal magnet_pull_requested
 
 var _texts: DungeonDevConfig = null
 var _option_ids: Array[String] = []
@@ -23,6 +28,8 @@ var _option_ids: Array[String] = []
 @onready var _level_up_button: Button = %LevelUpButton
 @onready var _only_legendary_check: CheckBox = %OnlyLegendaryCheck
 @onready var _ghostfire_button: Button = %GhostfireButton
+@onready var _magnet_spawn_button: Button = %MagnetSpawnButton
+@onready var _magnet_pull_button: Button = %MagnetPullButton
 @onready var _state_label: Label = %StateLabel
 
 
@@ -32,6 +39,8 @@ func _ready() -> void:
 	_level_up_button.pressed.connect(level_up_requested.emit)
 	_only_legendary_check.toggled.connect(only_legendary_toggled.emit)
 	_ghostfire_button.pressed.connect(ghostfire_requested.emit)
+	_magnet_spawn_button.pressed.connect(magnet_spawn_requested.emit)
+	_magnet_pull_button.pressed.connect(magnet_pull_requested.emit)
 
 
 ## Füllt die Auswahl mit allen Upgrades und setzt die Texte.
@@ -42,6 +51,8 @@ func setup(texts: DungeonDevConfig, options: Array[AbilityUpgradeOption]) -> voi
 	_level_up_button.text = texts.level_up_button_text
 	_only_legendary_check.text = texts.only_legendary_text
 	_ghostfire_button.text = texts.ghostfire_button_text
+	_magnet_spawn_button.text = texts.magnet_spawn_button_text
+	_magnet_pull_button.text = texts.magnet_pull_button_text
 	_upgrade_select.clear()
 	_option_ids.clear()
 	for option in options:

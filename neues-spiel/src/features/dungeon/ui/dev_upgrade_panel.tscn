@@ -49,6 +49,14 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="MagnetSpawnButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MagnetPullButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="StateLabel" type="Label" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2

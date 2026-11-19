@@ -255,3 +255,16 @@ func test_a_magnet_that_already_flies_to_the_player_does_not_expire() -> void:
 
 	assert_eq(_step(1), 0)
 	assert_eq(_step(60), 1)
+
+
+func test_triggering_pulls_the_loot_like_a_picked_up_magnet_and_starts_the_pull_duration() -> void:
+	_config.pull_duration_s = 1.0
+	_spawn_far_loot()
+
+	_field.trigger(_config, _orbs, _drops)
+
+	assert_eq(_orbs.get_orbs()[0].pickup.state, LootPickup.State.MAGNET)
+	assert_eq(_drops.get_drops()[0].pickup.state, LootPickup.State.MAGNET)
+	_orbs.spawn(FAR, 3, _orb_config, _seeded(4))
+	_step(20)
+	assert_eq(_orbs.get_orbs()[1].pickup.state, LootPickup.State.MAGNET, "Nachwirkung")

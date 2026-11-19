@@ -130,6 +130,7 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _orbs_view: ExpOrbsView = %ExpOrbs
 @onready var _drops_view: ItemDropsView = %ItemDrops
+@onready var _magnets: DungeonMagnets = %Magnets
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
@@ -174,6 +175,7 @@ func _ready() -> void:
 	_auto_cast = FireballAutoCast.new()
 	_orbs = ExpOrbField.new()
 	_drops = ItemDropField.new()
+	_magnets.setup(_config.magnet, _config.world_size, _rng.seed + 2, _orbs, _drops, _numbers)
 	_orbs_view.config = _config.exp_orb
 	_drops_view.config = _config.item_drop
 	_drops_view.game_content = GameState.game_content
@@ -481,6 +483,8 @@ func _connect_screens() -> void:
 		func(is_enabled: bool) -> void: _dev_only_legendary = is_enabled
 	)
 	_dev_panel.ghostfire_requested.connect(_dev_afflict_ghostfire)
+	_dev_panel.magnet_spawn_requested.connect(_magnets.spawn_now)
+	_dev_panel.magnet_pull_requested.connect(_magnets.pull_now)
 
 
 func _run_running_frame(delta_ms: float) -> void:
@@ -583,15 +587,12 @@ func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, _rng)
 
 
-## Orbs und Items, die die Figur erreicht haben: EXP gutschreiben (vielleicht ein Level-up), Items
-## in die Beute des Laufs (gebucht wird erst am Ende).
+## Erst die Magnete (ziehen Beute an), dann Orbs und Items, die die Figur erreicht haben: EXP
+## gutschreiben (vielleicht ein Level-up), Items in die Beute des Laufs (gebucht erst am Ende).
 func _collect_loot(delta_ms: float) -> int:
-	var collected_xp := _orbs.advance(
-		delta_ms,
-		_player.position,
-		_config.exp_orb,
-		1.0 + _run_bonuses.pickup_radius_bonus_percent / 100.0
-	)
+	var radius_factor := 1.0 + _run_bonuses.pickup_radius_bonus_percent / 100.0
+	_magnets.advance(delta_ms, _run.get_elapsed_seconds(), _player.position, radius_factor)
+	var collected_xp := _orbs.advance(delta_ms, _player.position, _config.exp_orb, radius_factor)
 	for collected_drop in _drops.advance(delta_ms, _player.position, _config.item_drop):
 		_run.collect_loot(collected_drop.item_id, collected_drop.quantity)
 	gain_xp(collected_xp)
