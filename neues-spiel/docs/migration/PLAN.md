@@ -766,7 +766,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 - [x] **Etappe 12: Kalibrieren nach dem Umbau** — Mindest-Zug 3 s, Glied 20 Leben; Mittleres Gear Stufe 1 70–90 % — *neu*
 - [x] **Etappe 13: Der Winter wird härter** — Eis bleibt 4 s liegen (Verlassen kostet noch einmal), 92 % gefroren — *neu*
 - [x] **Etappe 14: Frostblitze im Eis** — 6 Blitze vom Rand, je 10 % des Lebens, Mechanik `FROST_BOLT` in der Simulation — *neu*
-- [ ] **Etappe 15: Kalibrieren** — nach Winter und Frostblitzen — *neu*
+- [x] **Etappe 15: Kalibrieren** — nach Winter und Frostblitzen; keine Werte geändert, Mittleres Gear Stufe 1 60–85 % — *neu*
 
 ## Kunstwerke der Schmiede (neu, ohne Vorbild in TheIdle)
 
