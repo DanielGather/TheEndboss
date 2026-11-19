@@ -1,0 +1,205 @@
+class_name DungeonFireballShots
+extends RefCounted
+## Die Feuerbälle der Figur im Dungeon ohne Szene (`AbilityController.ts` in TheIdle, ohne die
+## Zielwahl): Sie fliegen, treffen in der Menge der Gegner (`FireballFlight.strike_crowd`: erster
+## berührter Gegner, Durchschlag, Explosion) und schlagen ein. Aus `DungeonFireball` herausgelöst,
+## damit die Balancing-Simulation dieselben Feuerbälle ohne Szene fliegen lässt; die Szene zeigt sie
+## (ein Geschoss je Feuerball, Einschläge, Pfützen). Zustand eines Laufs.
+##
+## Mit dem Talent Bumerang erlischt ein Feuerball nicht am Ende seiner Bahn (letzter Treffer,
+## größte Reichweite oder Rand der Welt), sondern kehrt um und fliegt der Figur nach; bei ihr
+## erlischt er ohne Einschlag, ebenso nach dem ersten Treffer auf dem Rückweg (ohne Durchschlag).
+## Mit Splitterglut zerfällt er an seinem ersten Treffer in Splitter (`FireballShatter`, eigene
+## Geschosse, die an ihrer Reichweite ohne Einschlag erlöschen); mit Glutsamen hinterlässt jeder
+## direkte Treffer eine Feuerpfütze (`EmberPuddleField`), deren Takte mit den Treffern zurückkommen.
+## Sonnenfeuer vergrößert den Trefferkreis (`FireballFlight.hit_radius_scale`); mit der Meisterkarte
+## Korona legt der Feuerball entlang seiner Bahn einen Schweif aus Pfützen.
+
+## Trefferradius und Rand der Welt.
+var config: FireballConfig
+## Die Kunstwerk-Effekte des Feuerballs (Zwillingsfeuer, Glutkern); sie gelten für den ganzen Lauf.
+var effects: FireballEffects = FireballEffects.new()
+## Blinkfeuer (Schlüsselknoten): die kritischen Schüsse nach einem Blink.
+var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
+
+var _flights: Array[FireballFlight] = []
+var _pending_twins: Array[PendingTwin] = []
+var _puddles: EmberPuddleField = EmberPuddleField.new()
+## Splitter, die in diesem Schritt entstanden sind; sie starten nach der Schleife.
+var _new_shards: Array[FireballFlight] = []
+
+
+## Der zweite Feuerball des Zwillingsfeuers, der auf seinen Start wartet.
+class PendingTwin:
+	var remaining_ms: float
+	var flights: Array[FireballFlight]
+
+
+static func create(fireball_config: FireballConfig) -> DungeonFireballShots:
+	var shots := DungeonFireballShots.new()
+	shots.config = fireball_config
+	return shots
+
+
+## Ein Schuss der Figur: die Salve, dazu was die Kunstwerk-Effekte daraus machen. Jeder Glutkern-
+## Schuss macht seine Feuerbälle zu Glutkernen, jeder Zwillings-Schuss schickt dieselbe Salve noch
+## einmal los (`delay`, leicht versetzt, eigener Wurf je Feuerball). Der Zähler gehört zum Lauf.
+## Gibt die Feuerbälle zurück, die jetzt losfliegen.
+func launch_shot(
+	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+) -> Array[FireballFlight]:
+	var is_forced_crit := blink_crits.take_shot()
+	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
+	if not effects.has_any():
+		launch_volley(flights)
+		return flights
+
+	var plan := effects.plan_next_shot()
+	if plan.is_ember_core:
+		for flight in flights:
+			effects.mark_ember_core(flight)
+	launch_volley(flights)
+	if not plan.fires_twin:
+		return flights
+
+	var twin := PendingTwin.new()
+	twin.remaining_ms = effects.get_twin_delay_ms()
+	twin.flights = FireballVolley.launch(
+		stats, base_angle_rad + effects.get_twin_angle_offset_rad(), muzzle, rng, is_forced_crit
+	)
+	for twin_flight in twin.flights:
+		effects.mark_twin(twin_flight)
+	_pending_twins.append(twin)
+	return flights
+
+
+## Lässt die Feuerbälle einer Salve fliegen (alle an der Stabspitze, je mit eigener Richtung).
+func launch_volley(flights: Array[FireballFlight]) -> void:
+	_flights.append_array(flights)
+
+
+## Ein Schritt (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt; einer
+## auf dem Rückweg folgt der Figur (`player_position`). Die Treffer kommen in der Reihenfolge der
+## Feuerbälle, dem Feuerball zugeordnet (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für
+## seinen Talentbaum), danach die Takte der Pfützen.
+func advance(
+	delta_ms: float,
+	enemies: Array[TargetCandidate],
+	world_size: Vector2,
+	player_position: Vector2 = Vector2.ZERO
+) -> DungeonFireballStep:
+	var step := DungeonFireballStep.new()
+	step.launched_flights = _release_due_twins(delta_ms)
+	_flights.append_array(step.launched_flights)
+	var hits: Array[AbilityHit] = []
+	var still_flying: Array[FireballFlight] = []
+	for flight in _flights:
+		if _advance_flight(flight, delta_ms, enemies, world_size, player_position, hits, step):
+			still_flying.append(flight)
+	_flights = still_flying
+	if not _new_shards.is_empty():
+		step.launched_flights.append_array(_new_shards)
+		_flights.append_array(_new_shards)
+		_new_shards = []
+	hits.append_array(_puddles.advance(delta_ms, enemies))
+	step.hits = AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
+	return step
+
+
+## Die Feuerbälle in der Luft, in der Reihenfolge des Abschusses.
+func get_flights() -> Array[FireballFlight]:
+	return _flights
+
+
+## Die Feuerpfützen, die gerade brennen.
+func get_puddles() -> Array[EmberPuddle]:
+	return _puddles.get_puddles()
+
+
+## Der Trefferkreis dieses Feuerballs (Sonnenfeuer vergrößert ihn).
+func get_hit_radius(flight: FireballFlight) -> float:
+	return config.hit_radius * flight.hit_radius_scale
+
+
+## Ein Feuerball in diesem Schritt; seine Treffer kommen in `hits`, seine Einschläge in `step`. Gibt
+## zurück, ob er weiterfliegt.
+func _advance_flight(
+	flight: FireballFlight,
+	delta_ms: float,
+	enemies: Array[TargetCandidate],
+	world_size: Vector2,
+	player_position: Vector2,
+	hits: Array[AbilityHit],
+	step: DungeonFireballStep
+) -> bool:
+	if flight.is_returning:
+		flight.steer_toward(player_position)
+	flight.advance(delta_ms / 1000.0)
+	_drop_trail(flight)
+	var is_caught := (
+		flight.is_returning
+		and flight.position.distance_to(player_position) <= flight.talents.boomerang_catch_radius_px
+	)
+	if is_caught or (flight.is_shard() and flight.has_reached_range()):
+		return false
+	var strike := flight.strike_crowd(enemies, get_hit_radius(flight))
+	if strike != null:
+		hits.append_array(strike.hits)
+		_seed_puddle(flight, strike.hits[0].amount)
+		if flight.get_shatter_count() > 0:
+			_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
+			step.impact_positions.append(flight.position)
+			return false
+		if strike.ends_flight:
+			return _turn_back_or_end(flight, flight.position, step)
+	if flight.can_turn_back() and flight.has_reached_range():
+		flight.turn_back()
+	var status := flight.get_status(null, config.hit_radius, world_size, config.arena_exit_margin)
+	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
+		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
+		return _turn_back_or_end(flight, flight.get_impact_position(world_size), step)
+	return true
+
+
+## Das Ende der Bahn: Einschlag an `impact_position`; mit Bumerang kehrt er danach um und fliegt
+## weiter, sonst erlischt er. Gibt zurück, ob er weiterfliegt.
+func _turn_back_or_end(
+	flight: FireballFlight, impact_position: Vector2, step: DungeonFireballStep
+) -> bool:
+	step.impact_positions.append(impact_position)
+	if not flight.can_turn_back():
+		return false
+	flight.turn_back()
+	return true
+
+
+## Glutsamen: Ein direkter Treffer des Feuerballs (nicht eines Splitters) hinterlässt eine
+## Feuerpfütze mit einem Anteil von `hit_damage`.
+func _seed_puddle(flight: FireballFlight, hit_damage: float) -> void:
+	if flight.talents == null or flight.talents.ember_seed == null or flight.is_shard():
+		return
+	_puddles.spawn(flight.position, hit_damage, flight.talents.ember_seed, flight.talents)
+
+
+## Korona: Je `korona_drop_interval_px` Flugstrecke legt der Feuerball (nicht ein Splitter) eine
+## Pfütze seines Schweifs mit einem Anteil seines Schadens.
+func _drop_trail(flight: FireballFlight) -> void:
+	if flight.talents == null or flight.talents.korona_trail == null or flight.is_shard():
+		return
+	while flight.traveled_px >= flight.next_trail_drop_px:
+		_puddles.spawn(flight.position, flight.damage_roll.damage, flight.talents.korona_trail)
+		flight.next_trail_drop_px += flight.talents.korona_drop_interval_px
+
+
+## Lässt die wartenden Zwillinge laufen; gibt die zurück, die jetzt starten.
+func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
+	var released: Array[FireballFlight] = []
+	var still_waiting: Array[PendingTwin] = []
+	for twin in _pending_twins:
+		twin.remaining_ms -= delta_ms
+		if twin.remaining_ms <= 0.0:
+			released.append_array(twin.flights)
+		else:
+			still_waiting.append(twin)
+	_pending_twins = still_waiting
+	return released
