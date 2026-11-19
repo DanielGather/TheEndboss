@@ -9,9 +9,12 @@ extends BossCharacter
 ## Alle Zahlen: Leben, Phasen, Bewegung, Fähigkeiten, Schild, Heilung, Hitbox, Körper, Leisten,
 ## Debug.
 @export var config: DeathknightConfig
+## Die Texte des Boss-Regeln-Fensters und die Ansagen der Phasen.
+@export var info_ui: DeathknightInfoUiConfig
 
 var _state: DeathknightState = null
 var _has_announced_defeat: bool = false
+var _announced_phase: BossPhase.Phase = BossPhase.Phase.ONE
 ## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper.
 var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
 ## Ziellinie, Kette, Fessel und Todesstoß des Todesgriffs; unter dem Körper.
@@ -58,14 +61,16 @@ func has_begun() -> bool:
 	return _state != null
 
 
-## Ein Frame: Der Deathknight läuft der Figur nach, die Zeit läuft für die Erneuerung des Schilds
-## und für den Flächenzauber; die Arena färbt sich mit dem Zauber ein (`arena_size` ist die Fläche).
-## Gibt den Schaden an der Figur zurück: tödlich, wenn der Zauber in diesem Frame fertig wird, sonst
-## 0. Ein Boss, der nicht begonnen hat oder besiegt ist, tut nichts.
+## Ein Frame: Der Deathknight läuft der Figur nach und greift an, die Zeit läuft für die Erneuerung
+## des Schilds und für den Flächenzauber; die Arena färbt sich mit dem Zauber ein (`arena_size` ist
+## die Fläche). Beginnt eine neue Phase, sagt er sie an. Gibt den Schaden an der Figur zurück:
+## tödlich, wenn der Zauber in diesem Frame fertig wird. Ein Boss, der nicht begonnen hat oder
+## besiegt ist, tut nichts.
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if _state == null or _state.is_defeated():
 		return 0.0
 	var damage_to_player := _state.advance(delta_ms, player, arena_size)
+	_announce_phase()
 	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
@@ -92,6 +97,11 @@ func heal_on_player_miss(miss_count: int) -> void:
 		return
 	_state.heal_on_player_miss(miss_count)
 	_sync_bars()
+
+
+## Das Boss-Regeln-Fenster: Fähigkeiten, Phasen, Schild und Heilung mit den Zahlen der Config.
+func build_rules_info() -> DungeonInfoData:
+	return DeathknightInfoBuilder.build(config, info_ui)
 
 
 ## Die Ausweich-Prüfung mit den Werten der Config: Sturm, Todesstoß und Frostnova müssen für die
@@ -179,6 +189,19 @@ func _sync_bars() -> void:
 	var area_cast := _state.get_area_cast()
 	_cast_bar.show_fraction(area_cast.get_progress())
 	_cast_bar.visible = not _has_announced_defeat and area_cast.get_state() != AreaCast.State.IDLE
+
+
+## Sagt jede neue Phase einmal an (die Arena zeigt den Text oben in der Mitte); übersprungene
+## Phasen sagt er nicht an, nur die erreichte.
+func _announce_phase() -> void:
+	var phase := _state.get_phase()
+	if phase == _announced_phase:
+		return
+	_announced_phase = phase
+	if phase == BossPhase.Phase.TWO:
+		announced.emit(info_ui.phase_two_announcement)
+	elif phase == BossPhase.Phase.THREE:
+		announced.emit(info_ui.phase_three_announcement)
 
 
 func _announce_defeat() -> void:

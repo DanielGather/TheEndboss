@@ -756,7 +756,7 @@ Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze d
 - [x] **Etappe 2: Sturmangriff** — `DeathknightCharge`: Warnstreifen 1 s, Sturm mit Tempo 1100 bis 900 weit oder zum Rand, 35 Schaden, Mechanik `DK_CHARGE` — *neu*
 - [x] **Etappe 3: Todesgriff** — `DeathGripAbility`: Ziellinie 0,8 s, Kette 900/s, Fessel 2 s (`PlayerConstraint`, Blink zerreißt sie), Todesstoß 60; Mechaniken `DEATH_GRIP`, `DEATH_STRIKE` — *neu*
 - [x] **Etappe 4: Frostnova und Ausweich-Prüfung** — `FrostNovaAbility`: Kreis 260 um den Boss, Warnung 1,4 s, 40 Schaden, Mechanik `FROST_NOVA`; `DeathknightFeasibility` (Sturm, Todesstoß, Nova) — *neu*
-- [ ] **Etappe 5: Regeln-Fenster und Ansagen** — *neu*
+- [x] **Etappe 5: Regeln-Fenster und Ansagen** — `DeathknightInfoBuilder` (Seiten „Angriffe“, „Phasen“), Ansagen „Die Kette“ und „Der Winter“ — *neu*
 - [ ] **Etappe 6: Kalibrieren** mit der Simulation, Zielstärke 335 — *neu*
 - [ ] **Etappe 7: Beute** — 8 Items je 5 Werte, Beutetabelle, Referenzfiguren „Deathknight-Gear“ und „Endgear“ — *neu*
 

@@ -5,10 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://dr15uwyua61i4" path="res://src/features/boss_arena/deathknight_body.tscn" id="3_body"]
 [ext_resource type="PackedScene" uid="uid://dmm3qqwwtqpmh" path="res://src/features/boss_arena/entity_health_bar.tscn" id="4_bar"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/area_telegraph.tscn" id="5_telegraph"]
+[ext_resource type="Resource" path="res://src/config/deathknight_info_ui_config.tres" id="6_info"]
 
 [node name="DeathknightBoss" type="Node2D"]
 script = ExtResource("1_script")
 config = ExtResource("2_config")
+info_ui = ExtResource("6_info")
 
 [node name="AreaTelegraph" parent="." instance=ExtResource("5_telegraph")]
 unique_name_in_owner = true

@@ -5,7 +5,8 @@ extends ArenaCombatTestCase
 # Warlock den Knopf "Boss-Regeln" an; er öffnet das Regeln-Fenster der Dungeons mit den Seiten
 # "Angriffe" und "Phasen und Wut". Gegen keinen Boss (Übungsziel) gibt es den Knopf nicht.
 # Etappe 7 des Seelenhirten (PRD Boss3_Seelenhirte, Abschnitt 10): Der Knopf gilt für jeden Boss mit
-# Regeln-Fenster; der Seelenhirte hat vier Seiten, der Deathknight keinen Knopf.
+# Regeln-Fenster; der Seelenhirte hat vier Seiten. Seit PRD Boss2_Deathknight (19.11.2026) hat auch
+# der Deathknight eins, mit zwei Seiten.
 
 const SOUL_SHEPHERD_ARENA_PATH: String = "res://src/features/boss_arena/soul_shepherd_arena.tscn"
 const DEATHKNIGHT_ARENA_PATH: String = "res://src/features/boss_arena/deathknight_arena.tscn"
@@ -131,7 +132,16 @@ func test_the_soul_shepherd_shows_the_factors_of_this_fight() -> void:
 	popup.hide()
 
 
-func test_the_deathknight_has_no_rules_button() -> void:
+func test_the_deathknight_explains_his_abilities_and_phases() -> void:
+	# PRD Boss2_Deathknight: zwei Seiten, die Angriffe und die Phasen (ohne Wut).
 	var arena := _build_arena_from(DEATHKNIGHT_ARENA_PATH)
+	assert_true(_rules_button_of(arena).visible)
+	arena.pause()
 
-	assert_false(_rules_button_of(arena).visible)
+	_rules_button_of(arena).pressed.emit()
+
+	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
+	assert_true(popup.visible)
+	assert_eq(popup.get_navigation_labels(), ["Angriffe", "Phasen"] as Array[String])
+	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Deathknight")
+	popup.hide()
