@@ -15,6 +15,8 @@ enum Kind {
 	ANCHOR,
 	## Die Wand des Knochengefängnisses.
 	CAGE,
+	## Das Glied der Kette des Todesgriffs (Deathknight).
+	CHAIN,
 }
 
 ## Die Nummer des Ziels; der Boss ordnet damit den Treffer zu (`take_damage_on`).

@@ -75,7 +75,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
 	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
-	_grip_view.show_grip(_state.get_death_grip(), _state.get_position())
+	_grip_view.show_grip(_state.get_death_grip(), _state.get_position(), player.center)
 	_nova_view.show_nova(_state.get_frost_nova())
 	_body.show_state(
 		DeathknightAnimation.choose(_state, config.look.stationary_speed_threshold),
@@ -120,6 +120,23 @@ func find_feasibility_problems(baseline: PlayerBaseline) -> Array[String]:
 ## Der Kollisionskreis des Boss: Er gilt für Kontaktschaden und Treffer des Feuerballs.
 func get_hitbox() -> CircleHitbox:
 	return _state.get_hitbox()
+
+
+## Der Boss und, solange die Kette des Todesgriffs hängt, ihr Glied (leer nach dem Sieg).
+func get_targets() -> Array[CombatTarget]:
+	if _state == null:
+		return []
+	return _state.get_targets(BOSS_TARGET_ID)
+
+
+## Schaden am Boss (seine Nummer) oder am Kettenglied.
+func take_damage_on(target_id: int, amount: float) -> void:
+	if _state == null:
+		return
+	if target_id == BOSS_TARGET_ID:
+		take_damage(amount)
+		return
+	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
 
 
 func is_defeated() -> bool:

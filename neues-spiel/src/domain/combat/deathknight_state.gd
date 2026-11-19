@@ -48,7 +48,7 @@ static func create(
 	boss._shield = BossShield.create(config.shield)
 	boss._area_cast = AreaCast.create(config.area_cast)
 	boss._charge = DeathknightCharge.create(config.charge)
-	boss._grip = DeathGripAbility.create(config.death_grip)
+	boss._grip = DeathGripAbility.create(config.death_grip, hp_multiplier)
 	boss._nova = FrostNovaAbility.create(config.frost_nova)
 	return boss
 
@@ -147,7 +147,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	)
 	damage_to_player += _grip.advance(
 		delta_ms,
-		_mover.position,
+		get_hitbox(),
 		player,
 		_phase,
 		not (_charge.is_busy() or _nova.is_busy()),
@@ -204,6 +204,25 @@ func take_damage(amount: float) -> void:
 		_area_cast.interrupt()
 	if not is_defeated():
 		_shield.on_life_changed(get_hp_fraction())
+
+
+## Alle Ziele, die der Feuerball gerade treffen kann: der Boss (`boss_target_id`) und, solange
+## die Kette hängt, ihr Glied. Ein besiegter Boss hat keine.
+func get_targets(boss_target_id: int) -> Array[CombatTarget]:
+	var targets: Array[CombatTarget] = []
+	if is_defeated():
+		return targets
+	targets.append(CombatTarget.create(boss_target_id, get_hitbox(), CombatTarget.Kind.BOSS))
+	targets.append_array(_grip.get_targets())
+	return targets
+
+
+## Schaden an einem Ziel aus `get_targets`: am Boss (`boss_target_id`) oder am Kettenglied.
+func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
+	if target_id == boss_target_id:
+		take_damage(amount)
+		return
+	_grip.damage_chain(target_id, amount)
 
 
 ## Heilt den Boss, höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.

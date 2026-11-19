@@ -53,11 +53,8 @@ static func _build_grip(config: DeathGripConfig, texts: DeathknightInfoUiConfig)
 	var values := {
 		"cooldown": _number(config.cooldown_s),
 		"aim": _number(config.aim_s),
-		"range": _number(config.chain_range),
-		"chain_damage": _number(config.chain_damage),
-		"hold": _number(config.hold_s),
-		"strike_radius": _number(config.strike_radius),
-		"strike_damage": _number(config.strike_damage),
+		"pull": _number(config.pull_speed),
+		"chain_hp": _number(config.chain_hp),
 	}
 	section.add(InfoLine.create(texts.grip_description_format.format(values)))
 	section.add(InfoLine.create(texts.grip_hit_format.format(values), InfoLine.Tone.WORSE))

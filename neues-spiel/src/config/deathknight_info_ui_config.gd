@@ -44,21 +44,19 @@ extends Resource
 @export_group("Todesgriff")
 ## Überschrift (zugleich der Name in den Listen der Phasen).
 @export var grip_heading: String = "Todesgriff"
-## Was er tut; Platzhalter `{cooldown}`, `{aim}` (Sekunden), `{range}`.
+## Was er tut; Platzhalter `{cooldown}`, `{aim}` (Sekunden).
 @export_multiline var grip_description_format: String = (
-	"Alle {cooldown} s zielt eine blaue Linie {aim} s lang auf dich, dann wirft er eine Kette "
-	+ "geradeaus, bis {range} weit."
+	"Alle {cooldown} s zielt eine blaue Linie {aim} s lang auf dich, dann hängt seine Kette "
+	+ "an dir: Ausweichen geht nicht."
 )
-## Treffer; Platzhalter `{chain_damage}`, `{hold}` (Sekunden), `{strike_radius}`, `{strike_damage}`.
+## Die Kette; Platzhalter `{pull}` (Einheiten pro Sekunde), `{chain_hp}`.
 @export_multiline var grip_hit_format: String = (
-	"Trifft sie: {chain_damage} Schaden, und du bist {hold} s gefesselt, du kannst nicht laufen. "
-	+ "Danach schlägt an der Stelle der Todesstoß ein (Radius {strike_radius}, {strike_damage} "
-	+ "Schaden)."
+	"Sie zieht dich langsam zu ihm ({pull} Einheiten pro Sekunde). Erreichst du ihn, bist du "
+	+ "tot. Ihr Glied in der Mitte hat {chain_hp} Leben."
 )
 ## Wie man entkommt.
-@export_multiline var grip_escape_text: String = (
-	"Mit Blink zerreißt du die Kette und kommst " + "aus dem Todesstoß heraus."
-)
+@export_multiline
+var grip_escape_text: String = "Mit Blink zerreißt du die Kette, oder du zerschießt ihr Glied."
 
 @export_group("Frostnova")
 ## Überschrift (zugleich der Name in den Listen der Phasen).
@@ -125,9 +123,8 @@ func validate() -> Array[String]:
 		"chase_format": PackedStringArray(["speed"]),
 		"charge_description_format": PackedStringArray(["cooldown", "windup", "distance"]),
 		"charge_damage_format": PackedStringArray(["damage"]),
-		"grip_description_format": PackedStringArray(["cooldown", "aim", "range"]),
-		"grip_hit_format":
-		PackedStringArray(["chain_damage", "hold", "strike_radius", "strike_damage"]),
+		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
+		"grip_hit_format": PackedStringArray(["pull", "chain_hp"]),
 		"nova_format": PackedStringArray(["cooldown", "radius", "warning", "damage"]),
 		"phase_one_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_two_format": PackedStringArray(["until_pct", "attacks"]),

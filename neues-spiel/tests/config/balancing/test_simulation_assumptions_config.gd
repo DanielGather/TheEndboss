@@ -74,12 +74,12 @@ func test_runs_step_limit_and_chances_are_checked() -> void:
 	assert_eq(problems.size(), 8)
 
 
-func test_blink_averts_only_fire_wall_bone_cage_and_death_strike() -> void:
+func test_blink_averts_only_fire_wall_bone_cage_and_death_grip() -> void:
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var expected := (
 			kind == CombatMechanic.Kind.FIRE_WALL
 			or kind == CombatMechanic.Kind.BONE_CAGE
-			or kind == CombatMechanic.Kind.DEATH_STRIKE
+			or kind == CombatMechanic.Kind.DEATH_GRIP
 		)
 		assert_eq(CombatMechanic.is_averted_by_blink(kind), expected)
 

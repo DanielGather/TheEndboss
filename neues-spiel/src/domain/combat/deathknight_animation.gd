@@ -26,11 +26,10 @@ static func choose(boss: DeathknightState, stationary_speed_threshold: float) ->
 		return State.DEATH
 	if boss.get_frost_nova().is_busy():
 		return State.NOVA
-	# Gefesselt hält er die Kette und steht.
+	# Hängt die Kette, hält er die Pose des Wurfs (der Clip bleibt auf dem letzten Bild).
 	var grip_states: Dictionary[DeathGripAbility.State, State] = {
 		DeathGripAbility.State.AIMING: State.GRIP_AIM,
-		DeathGripAbility.State.FLYING: State.GRIP_THROW,
-		DeathGripAbility.State.BOUND: State.IDLE,
+		DeathGripAbility.State.BOUND: State.GRIP_THROW,
 	}
 	var grip_state := boss.get_death_grip().get_state()
 	if grip_states.has(grip_state):

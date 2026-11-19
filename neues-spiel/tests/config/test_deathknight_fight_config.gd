@@ -96,7 +96,7 @@ func test_a_missing_or_bad_charge_is_reported() -> void:
 
 
 func test_the_real_death_grip_is_that_of_the_prd() -> void:
-	# PRD Boss2 3.3 (Startwerte).
+	# PRD Boss2 3.3, neu nach Daniels Probelauf (Startwerte): garantierte Kette, die zieht.
 	var grip := (load(CONFIG_PATH) as DeathknightConfig).death_grip
 
 	assert_true(grip.enabled)
@@ -104,12 +104,10 @@ func test_the_real_death_grip_is_that_of_the_prd() -> void:
 	assert_eq(grip.first_cast_s, 3.0)
 	assert_eq(grip.cooldown_s, 14.0)
 	assert_eq(grip.aim_s, 0.8)
-	assert_eq(grip.chain_speed, 900.0)
-	assert_eq(grip.chain_range, 900.0)
-	assert_eq(grip.chain_damage, 10.0)
-	assert_eq(grip.hold_s, 2.0)
-	assert_eq(grip.strike_radius, 80.0)
-	assert_eq(grip.strike_damage, 60.0)
+	assert_eq(grip.pull_speed, 110.0)
+	assert_eq(grip.hold_slack, 6.0)
+	assert_eq(grip.chain_hp, 40.0)
+	assert_eq(grip.chain_hitbox_radius, 26.0)
 	assert_false(grip.is_available_in(BossPhase.Phase.ONE))
 	assert_true(grip.is_available_in(BossPhase.Phase.TWO))
 
@@ -119,12 +117,12 @@ func test_bad_death_grip_values_are_rejected() -> void:
 	assert_eq(grip.validate(), [] as Array[String])
 
 	grip.min_phase = 0
-	grip.chain_damage = 0.0
+	grip.chain_hp = 0.0
 	grip.hold_slack = -1.0
 	var problems := " ".join(grip.validate())
 
 	assert_string_contains(problems, "min_phase")
-	assert_string_contains(problems, "chain_damage muss endlich und größer als 0")
+	assert_string_contains(problems, "chain_hp muss endlich und größer als 0")
 	assert_string_contains(problems, "hold_slack muss endlich und mindestens 0")
 
 

@@ -46,8 +46,22 @@ func get_hitbox() -> CircleHitbox:
 	return _state.get_hitbox()
 
 
-func take_damage_on(_target_id: int, amount: float) -> void:
-	_state.take_damage(amount)
+## Der Boss und, solange die Kette des Todesgriffs hängt, ihr Glied.
+func get_targets() -> Array[CombatTarget]:
+	return _state.get_targets(BOSS_TARGET_ID)
+
+
+## Hängt die Kette, schießt die Figur auf ihr Glied, sonst auf den Boss.
+func choose_aim_target() -> CombatTarget:
+	var targets := get_targets()
+	for target in targets:
+		if target.kind == CombatTarget.Kind.CHAIN:
+			return target
+	return targets[0] if not targets.is_empty() else null
+
+
+func take_damage_on(target_id: int, amount: float) -> void:
+	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
 
 
 func heal_on_player_miss() -> void:

@@ -3,7 +3,9 @@ extends RefCounted
 ## Die Ausweich-Prüfung des Deathknight (PRD Boss2_Deathknight 3.4, wie beim Seelenhirten): Mit der
 ## Figur ohne Ausrüstung (`PlayerBaseline`) muss jede Mechanik auszuweichen sein. Ob ihr Schaden
 ## reicht, prüft sie nicht (Daniel 19.11.2026: Bosse dürfen nur mit Ausrüstung schaffbar sein).
-## Ausgeschaltete Mechaniken werden nicht geprüft. Erwartet eine gültige Config (`validate()` leer).
+## Dem Todesgriff weicht man nicht aus, man entkommt ihm (Blink oder Kette zerstören); er wird nicht
+## geprüft. Ausgeschaltete Mechaniken werden nicht geprüft. Erwartet eine gültige Config
+## (`validate()` leer).
 
 
 ## Was nicht auszuweichen ist; leere Liste = alles schaffbar.
@@ -19,18 +21,6 @@ static func find_problems(config: DeathknightConfig, baseline: PlayerBaseline) -
 					+ " = %.2f ist nicht kleiner als das Tempo %.2f."
 				)
 				% [aside_speed, baseline.move_speed]
-			)
-		)
-	var grip := config.death_grip
-	var strike_reach := grip.strike_radius + baseline.player_radius
-	if grip.enabled and not baseline.blink_distance > strike_reach:
-		problems.append(
-			(
-				(
-					"death_grip: Der Todesstoß ist nicht per Blink zu verlassen: strike_radius +"
-					+ " Figur (%s) ist nicht kleiner als die Sprungweite (%s)."
-				)
-				% [strike_reach, baseline.blink_distance]
 			)
 		)
 	var nova := config.frost_nova

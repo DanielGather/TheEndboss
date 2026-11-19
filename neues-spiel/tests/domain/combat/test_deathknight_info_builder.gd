@@ -3,7 +3,7 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle (Regel 12, PRD Boss2_Deathknight): Das Boss-Regeln-Fenster des
 # Deathknight erklärt jede Fähigkeit mit den Zahlen der Config und die Phasen. Mit den echten
 # Configs: Tempo 150; Sturm alle 9 s, Warnung 1 s, 900 weit, 35 Schaden; Griff ab Phase 2, alle
-# 14 s, Zielen 0,8 s, Kette 900 weit, 10 Schaden, Fessel 2 s, Todesstoß Radius 80 und 60 Schaden;
+# 14 s, Zielen 0,8 s, garantierte Kette mit Zug 110 und Glied mit 40 Leben;
 # Nova ab Phase 3, alle 11 s, Radius 260, Warnung 1,4 s, 40 Schaden; Phasen bei 75 % und 50 %.
 
 const CONFIG_PATH: String = "res://src/config/deathknight_config.tres"
@@ -70,8 +70,9 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_eq(charge[2], "Verfügbar: von Anfang an")
 	var grip := _texts_of(_section(data, "Todesgriff"))
 	assert_string_contains(grip[0], "0,8 s lang")
-	assert_string_contains(grip[1], "du bist 2 s gefesselt")
-	assert_string_contains(grip[1], "(Radius 80, 60 Schaden)")
+	assert_string_contains(grip[0], "Ausweichen geht nicht")
+	assert_string_contains(grip[1], "(110 Einheiten pro Sekunde)")
+	assert_string_contains(grip[1], "40 Leben")
 	assert_eq(grip[3], "Verfügbar: ab Phase 2")
 	var nova := _texts_of(_section(data, "Frostnova"))
 	assert_string_contains(nova[0], "(Radius 260)")

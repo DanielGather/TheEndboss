@@ -60,7 +60,6 @@ extends Resource
 	"Todesexplosion",
 	"Sturmangriff",
 	"Todesgriff",
-	"Todesstoß",
 	"Frostnova",
 ]
 
