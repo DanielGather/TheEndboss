@@ -113,6 +113,26 @@ func test_an_exp_orb_needs_a_texture() -> void:
 	assert_string_contains(_problems_of(config), "exp_orb: texture")
 
 
+func test_the_magnet_is_required_and_its_problems_are_reported() -> void:
+	var config := DungeonConfigFixture.build_config()
+	config.magnet = null
+	assert_string_contains(_problems_of(config), "magnet fehlt")
+
+	config = DungeonConfigFixture.build_config()
+	config.magnet.interval_s = 0.0
+	assert_string_contains(_problems_of(config), "magnet: interval_s")
+
+
+func test_the_magnet_margin_must_leave_room_in_the_world() -> void:
+	# Welt 3000 × 1688: Rand 843,9 lässt Platz (2 × 843,9 < 1688), 844 nicht.
+	var config := DungeonConfigFixture.build_config()
+	config.magnet.edge_margin_px = 843.9
+	assert_eq(config.validate(), [] as Array[String])
+
+	config.magnet.edge_margin_px = 844.0
+	assert_string_contains(_problems_of(config), "magnet: edge_margin_px")
+
+
 # --- get_xp_threshold (currentLevelXpThreshold in DungeonWorld.ts) ---
 
 

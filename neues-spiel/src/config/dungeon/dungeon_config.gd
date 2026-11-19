@@ -100,6 +100,9 @@ enum TierUnlockMode {
 @export var exp_orb: ExpOrbLootConfig
 ## Gedroppte Items: Größe, Aufnahmeradius, Ersatzkreis.
 @export var item_drop: ItemDropLootConfig
+## Der Magnet, der in festem Takt erscheint und beim Aufheben die Beute im Feld zur Figur zieht
+## (PRD_Magnet_Pickup, Pflicht).
+@export var magnet: MagnetPickupConfig
 
 @export_group("Debug")
 ## Startwert des Hitbox-Debugs (zeigt für jeden Gegner Hitbox-Kreis und Anker). Zur Laufzeit
@@ -259,6 +262,26 @@ func _find_loot_problems() -> Array[String]:
 	else:
 		for drop_problem in item_drop.validate():
 			problems.append("item_drop: %s" % drop_problem)
+	if magnet == null:
+		problems.append("magnet fehlt.")
+	else:
+		for magnet_problem in magnet.validate():
+			problems.append("magnet: %s" % magnet_problem)
+		problems.append_array(_find_magnet_margin_problems())
+	return problems
+
+
+## Der Spawnpunkt des Magneten braucht Platz in der Welt ohne seinen Rand (wie `spawn_margin_px`).
+func _find_magnet_margin_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var margin := magnet.edge_margin_px
+	if _is_world_valid() and is_finite(margin) and margin * 2.0 >= minf(world_size.x, world_size.y):
+		problems.append(
+			(
+				"magnet: edge_margin_px (%s) lässt in der Welt (%s) keinen Platz."
+				% [margin, world_size]
+			)
+		)
 	return problems
 
 

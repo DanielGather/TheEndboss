@@ -803,6 +803,13 @@ Ohne PRD, „erst bauen, dann nachjustieren“. Nach jeder Etappe `tools/check.p
 - [x] **Etappe 8: Schlüsselknoten im Boss-Kampf** — `BossFireballBoost` in der `FireballWeapon` — *neu*
 - [ ] **Etappe 9: Nachjustieren mit Daniel** — Werte, Aussehen, Anteil des Passivbaums an der Stärke — *neu*
 
+## Magnet im Dungeon (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Magnet_Pickup.md` (Version 1.0, Entscheidungen mit Daniel vom 19.11.2026). Erstes von fünf PRDs (Magnet, Beute, Verbrauchsgüter, Sockel, Relikte), je erst nach Daniels Abnahme des vorigen. Nach jeder Etappe `tools/check.ps1` grün, Commit, Bericht, Stopp.
+
+- [x] **Etappe 1: Logik** — `MagnetPickupConfig` (Feld `magnet` der `DungeonConfig`), `MagnetSpawnTimer`, `MagnetSpawnPoint`, `MagnetField` mit `DungeonMagnet`, `LootPickup.force_magnet`, `pull_all`/`pull_landed` der Orbs und Drops — *neu*
+- [ ] **Etappe 2: Szene und Abschluss** — Anbindung in `DungeonWorld`, `magnet_view`, Ring/Text/Sound, Info-Box, Dev-Knöpfe, Doku, Patchnotes — *neu*
+
 ---
 
 ## Phase 10 – Plattform

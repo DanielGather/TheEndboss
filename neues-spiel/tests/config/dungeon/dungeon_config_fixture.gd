@@ -45,6 +45,8 @@ static func build_config() -> DungeonConfig:
 	exp_orb.motion = LootMotionConfig.new()
 	var item_drop := ItemDropLootConfig.new()
 	item_drop.motion = LootMotionConfig.new()
+	var magnet := MagnetPickupConfig.new()
+	magnet.motion = LootMotionConfig.new()
 
 	var config := DungeonConfig.new()
 	config.xp_per_level = [10, 15, 22] as Array[int]
@@ -52,4 +54,5 @@ static func build_config() -> DungeonConfig:
 	config.blink = BlinkConfig.new()
 	config.exp_orb = exp_orb
 	config.item_drop = item_drop
+	config.magnet = magnet
 	return config

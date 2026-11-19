@@ -87,6 +87,37 @@ func test_the_item_drop_is_the_values_of_the_reference() -> void:
 	assert_eq(item_drop.fallback_color, Color.WHITE)
 
 
+func test_the_magnet_has_the_values_of_the_prd() -> void:
+	# PRD_Magnet_Pickup 2.1 (Daniel, 19.11.2026): an, erster nach 60 s, dann alle 60 s, höchstens
+	# einer, Rand 150, Abstand 400 bis 1100, bleibt liegen, Aufnahme 40, zieht Orbs und Drops, keine
+	# Nachwirkung, Zug × 2,5. Bewegung mit den Werten der Items (effects.config.ts), eigene Resource.
+	var magnet := _config.magnet
+	assert_true(magnet.enabled)
+	assert_eq(magnet.first_spawn_s, 60.0)
+	assert_eq(magnet.interval_s, 60.0)
+	assert_eq(magnet.max_on_field, 1)
+	assert_eq(magnet.edge_margin_px, 150.0)
+	assert_eq(magnet.min_distance_from_player_px, 400.0)
+	assert_eq(magnet.max_distance_from_player_px, 1100.0)
+	assert_eq(magnet.lifetime_s, 0.0)
+	assert_eq(magnet.pickup_radius_px, 40.0)
+	assert_true(magnet.pulls_exp_orbs)
+	assert_true(magnet.pulls_item_drops)
+	assert_eq(magnet.pull_duration_s, 0.0)
+	assert_eq(magnet.pull_speed_factor, 2.5)
+	var motion := magnet.motion
+	assert_eq(motion.pop_arc_height_px, 20.0)
+	assert_eq(motion.pop_duration_ms, 300.0)
+	assert_eq(motion.landing_spread_px, 24.0)
+	assert_eq(motion.bob_amplitude_px, 2.0)
+	assert_eq(motion.bob_period_ms, 900.0)
+	assert_eq(motion.magnet_acceleration, 1400.0)
+	assert_eq(motion.magnet_max_speed, 900.0)
+	assert_eq(motion.magnet_reach_distance_px, 12.0)
+	assert_almost_eq(motion.shrink_fraction, 0.8, 0.0001)
+	assert_ne(motion, _config.item_drop.motion, "eine eigene")
+
+
 func test_the_hitbox_debug_starts_off() -> void:
 	# debug.showHitboxes: false.
 	assert_false(_config.debug_show_hitboxes)
