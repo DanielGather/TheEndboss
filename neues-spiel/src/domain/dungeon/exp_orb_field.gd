@@ -48,6 +48,21 @@ func advance(
 	return collected_xp
 
 
+## Der Magnet (PRD_Magnet_Pickup): Alle Orbs ziehen sofort zur Figur, auch die, die gerade
+## aufpoppen; `speed_factor` beschleunigt den Zug.
+func pull_all(speed_factor: float) -> void:
+	for orb in _orbs:
+		orb.pickup.force_magnet(speed_factor)
+
+
+## Die Nachwirkung des Magneten: Alle Orbs, die gelandet sind (nicht mehr im Pop-Sprung), ziehen zur
+## Figur.
+func pull_landed(speed_factor: float) -> void:
+	for orb in _orbs:
+		if orb.pickup.state != LootPickup.State.POP:
+			orb.pickup.force_magnet(speed_factor)
+
+
 ## Wie viele Orbs der letzte Schritt (`advance`) eingesammelt hat (für "Funkenseelen").
 func get_last_collected_count() -> int:
 	return _last_collected_count

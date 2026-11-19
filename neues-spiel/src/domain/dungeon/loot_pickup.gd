@@ -5,7 +5,9 @@ extends RefCounted
 ## Landepunkt (Pop), schwebt dort, und sobald die Figur im Aufnahmeradius der RUHEPOSITION steht,
 ## zieht es zu ihr (Magnet). Es zählt erst als eingesammelt, wenn es sie wirklich erreicht hat
 ## (PRD 6.5: "EXP wird beim Erreichen gutgeschrieben, nicht schon beim Betreten des
-## Pickup-Radius"). Die Mathematik steht in `LootMotion`. Zustand eines Laufs, nie im Spielstand.
+## Pickup-Radius"). Der Magnet (PRD_Magnet_Pickup) zieht es mit `force_magnet` sofort zur Figur,
+## egal wie weit sie weg ist. Die Mathematik steht in `LootMotion`. Zustand eines Laufs, nie im
+## Spielstand.
 
 enum State { POP, IDLE, MAGNET }
 
@@ -21,6 +23,8 @@ var display_position: Vector2
 
 var _age_ms: float = 0.0
 var _magnet_speed: float = 0.0
+## Faktor auf Beschleunigung und Höchsttempo des Zugs (der Magnet zieht schneller), 1 = normal.
+var _magnet_speed_factor: float = 1.0
 
 
 ## Ein neues Objekt an `spawn_position`: Landepunkt im Umkreis `landing_spread_px` (je Achse ein
@@ -66,14 +70,23 @@ func advance(
 		display_position,
 		_magnet_speed,
 		player_position,
-		motion.magnet_acceleration,
-		motion.magnet_max_speed,
+		motion.magnet_acceleration * _magnet_speed_factor,
+		motion.magnet_max_speed * _magnet_speed_factor,
 		motion.magnet_reach_distance_px,
 		delta_ms / 1000.0
 	)
 	_magnet_speed = step.speed
 	display_position = step.position
 	return step.reached
+
+
+## Zieht sofort zur Figur (der Magnet, PRD_Magnet_Pickup 2.2), auch mitten im Pop-Sprung: Der Zug
+## beginnt an der Stelle des Bildes, aus dem Stand (vor dem Zug ist `_magnet_speed` immer 0). Was
+## schon zieht, behält sein Tempo. `speed_factor` multipliziert Beschleunigung und Höchsttempo des
+## Zugs. Eingesammelt ist es weiter erst, wenn `advance` das Erreichen meldet.
+func force_magnet(speed_factor: float) -> void:
+	_magnet_speed_factor = speed_factor
+	state = State.MAGNET
 
 
 func get_display_position() -> Vector2:

@@ -35,5 +35,20 @@ func advance(
 	return collected
 
 
+## Der Magnet (PRD_Magnet_Pickup): Alle Items ziehen sofort zur Figur, auch die, die gerade
+## aufpoppen; `speed_factor` beschleunigt den Zug.
+func pull_all(speed_factor: float) -> void:
+	for item in _drops:
+		item.pickup.force_magnet(speed_factor)
+
+
+## Die Nachwirkung des Magneten: Alle Items, die gelandet sind (nicht mehr im Pop-Sprung), ziehen
+## zur Figur.
+func pull_landed(speed_factor: float) -> void:
+	for item in _drops:
+		if item.pickup.state != LootPickup.State.POP:
+			item.pickup.force_magnet(speed_factor)
+
+
 func get_drops() -> Array[ItemPickup]:
 	return _drops
