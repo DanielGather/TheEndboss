@@ -15,7 +15,7 @@ func test_every_figure_gets_one_cell_per_dungeon_and_boss_tier() -> void:
 	var rows := LadderRow.build_all(_content)
 
 	assert_eq(rows.size(), 5)
-	assert_eq(rows[0].figure.display_name, "Frisch")
+	assert_eq(rows[0].figure.display_name, "Kein Gear")
 	assert_eq(rows[0].cells.size(), 4 + 3 * 4)
 	assert_eq(rows[0].cells[0].content_name, "Krypta 1")
 	assert_eq(rows[0].cells[4].content_name, "Warlock 1")
@@ -61,7 +61,8 @@ func test_without_balancing_data_there_are_no_rows() -> void:
 
 
 func test_the_boss_power_leaves_out_the_talents_that_do_not_work_there_yet() -> void:
-	# Entscheidung mit Daniel (14.11.2026): Talente wirken im Boss-Kampf noch nicht.
+	# Entscheidung mit Daniel (14.11.2026): Talente wirken im Boss-Kampf noch nicht. Die
+	# Schlüsselknoten des Passivbaums wirken dort (das mittlere Gear hat Schnellzauber).
 	var endgame := LadderRow.build_all(_content)[3]
 	var figure := endgame.figure
 	var without_talents := PlayerPower.compute(
@@ -69,7 +70,9 @@ func test_the_boss_power_leaves_out_the_talents_that_do_not_work_there_yet() -> 
 		CharacterStats.compute_final_stats([], {}, _content),
 		_content.dungeon.abilities.fireball,
 		_content.character_config,
-		_content.dungeon.power
+		_content.dungeon.power,
+		[] as Array[MasteryNodeDef],
+		ReferenceCharacterCalc.get_passive_nodes(figure, _content)
 	)
 
 	assert_eq(endgame.power, without_talents.power)

@@ -6,7 +6,7 @@ extends Resource
 ## Spielstand. Rahmen (Juwelier) gehören nicht hinein: Ihr Bonus hängt von der Lage im Raster ab.
 
 @export_group("Anzeige")
-## Name in der Dev-Tabelle. Beispiel: "Warlock-Set".
+## Name in der Dev-Tabelle. Beispiel: "Mittleres Gear".
 @export var display_name: String = ""
 
 @export_group("Ausrüstung")

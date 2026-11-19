@@ -27,7 +27,7 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_content() -> void:
 	assert_eq(tree.get_column_title(6), "Grundwerte %")
 	assert_eq(tree.get_column_title(11), "Warlock 1")
 	var fresh := tree.get_root().get_child(0)
-	assert_eq(fresh.get_text(0), "Frisch")
+	assert_eq(fresh.get_text(0), "Kein Gear")
 	assert_eq(fresh.get_text(6), "100,00")
 	assert_eq(fresh.get_text(11), "Sehr schwer (0,67)")
 	assert_eq(fresh.get_tooltip_text(11), "Zielstärke: 150")

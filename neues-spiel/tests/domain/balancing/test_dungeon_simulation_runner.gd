@@ -28,7 +28,7 @@ func _figure(figure_name: String) -> SimulatedFighter:
 
 
 func test_a_strong_figure_survives_the_short_crypt_reproducibly() -> void:
-	var fighter := _figure("Endgame")
+	var fighter := _figure("Endgear")
 
 	var first := DungeonSimulationRunner.run_dungeon("crypt", 1, fighter, _content, 7)
 	var second := DungeonSimulationRunner.run_dungeon("crypt", 1, fighter, _content, 7)
@@ -59,7 +59,7 @@ func test_without_dodging_a_fragile_figure_dies_before_the_end() -> void:
 
 func test_the_figure_levels_up_and_takes_random_cards() -> void:
 	var crypt := _content.dungeon.get_dungeon("crypt")
-	var simulation := DungeonRunSimulation.create(crypt, 1, _figure("Endgame"), _content, 11)
+	var simulation := DungeonRunSimulation.create(crypt, 1, _figure("Endgear"), _content, 11)
 
 	simulation.run()
 
@@ -70,14 +70,14 @@ func test_the_figure_levels_up_and_takes_random_cards() -> void:
 
 
 func test_the_dungeon_reports_the_hits_of_its_enemies() -> void:
-	var result := DungeonSimulationRunner.run_dungeon("crypt", 2, _figure("Frisch"), _content, 5)
+	var result := DungeonSimulationRunner.run_dungeon("crypt", 2, _figure("Kein Gear"), _content, 5)
 
 	var reported := result.hits_taken.keys() + result.dodges.keys()
 	assert_true(reported.has(CombatMechanic.Kind.ENEMY_MELEE), "Schläge der Skelette")
 
 
 func test_an_unknown_dungeon_or_tier_gives_no_result() -> void:
-	var fighter := _figure("Frisch")
+	var fighter := _figure("Kein Gear")
 
 	assert_null(DungeonSimulationRunner.run_dungeon("nowhere", 1, fighter, _content, 1))
 	assert_null(DungeonSimulationRunner.run_dungeon("crypt", 0, fighter, _content, 1))
@@ -85,7 +85,7 @@ func test_an_unknown_dungeon_or_tier_gives_no_result() -> void:
 
 
 func test_run_many_simulates_with_consecutive_seeds() -> void:
-	var fighter := _figure("Endgame")
+	var fighter := _figure("Endgear")
 
 	var summary := DungeonSimulationRunner.run_many("crypt", 1, fighter, _content, 2, 4)
 
@@ -94,7 +94,7 @@ func test_run_many_simulates_with_consecutive_seeds() -> void:
 
 
 func test_the_talents_of_a_figure_reach_the_dungeon_but_not_the_boss() -> void:
-	var fighter := _figure("Endgame")
+	var fighter := _figure("Endgear")
 
 	assert_false(fighter.talent_node_ids.is_empty())
 	assert_false(fighter.talent_effects.is_empty())

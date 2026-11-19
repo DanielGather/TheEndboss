@@ -10,8 +10,8 @@ extends Resource
 
 @export_group("Budget je Quelle")
 ## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur).
-## Beispiel: "Endgame".
-@export var budget_reference_name: String = "Endgame"
+## Beispiel: "Endgear".
+@export var budget_reference_name: String = "Endgear"
 ## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,6 = 60 %.
 ## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle drei Grenzen.
 @export var gear_max_share: float = 0.6

@@ -20,7 +20,7 @@ func _use_budget_figure(
 	nodes: PackedStringArray, talent_ids: Array[StringName] = []
 ) -> BalancingLadderConfig:
 	var figure := ReferenceCharacterDef.new()
-	figure.display_name = "Endgame"
+	figure.display_name = "Endgear"
 	var gear := ReferenceGearDef.new()
 	gear.item_id = "warlock_chestplate"
 	figure.gear = [gear] as Array[ReferenceGearDef]
