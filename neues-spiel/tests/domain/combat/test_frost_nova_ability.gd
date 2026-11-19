@@ -2,8 +2,9 @@ extends GutTest
 
 # Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 3.4, neu nach Daniels Probelauf 19.11.2026):
 # „Der Winter“. Werte der Config: ab Phase 3, die erste 2 s nach ihrem Beginn, Pause 11 s, 5 s
-# Warnung, 85 % der Arena frieren, 35 % des vollen Lebens Schaden. Arena 1800 × 1013: Der freie
-# Kreis hat sqrt(0,15 × 1800 × 1013 / π) = 295,06 Radius; die Figur (Radius 18) hat 200 Leben.
+# Warnung, 85 % der Arena frieren, 35 % des vollen Lebens Schaden, danach liegt das Eis 4 s.
+# Arena 1800 × 1013: Der freie Kreis hat sqrt(0,15 × 1800 × 1013 / π) = 295,06 Radius; die Figur
+# (Radius 18) hat 200 Leben.
 
 const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 const THREE: BossPhase.Phase = BossPhase.Phase.THREE
@@ -73,7 +74,7 @@ func test_outside_the_circle_the_player_loses_35_percent_of_his_life() -> void:
 	var outside := _player(nova.get_safe_center() + Vector2(nova.get_safe_radius() + 1.0, 0.0))
 
 	assert_eq(_step(nova, 5000.0, outside), 70.0, "35 % von 200")
-	assert_false(nova.is_busy())
+	assert_true(nova.is_frozen(), "das Eis liegt noch")
 
 
 func test_inside_the_circle_the_player_is_safe() -> void:
@@ -84,11 +85,13 @@ func test_inside_the_circle_the_player_is_safe() -> void:
 	assert_eq(_step(nova, 5000.0, inside), 0.0)
 
 
-func test_after_the_freeze_the_next_waits_the_cooldown() -> void:
+func test_after_the_ice_the_next_waits_the_cooldown() -> void:
 	var nova := _nova()
 	var player := _player(Vector2(100.0, 100.0))
 	_step(nova, 2000.0, player)
 	_step(nova, 5000.0, player)
+	_step(nova, 4000.0, player)
+	assert_false(nova.is_busy())
 
 	_step(nova, 10999.0, player)
 	assert_false(nova.is_busy())
@@ -105,3 +108,43 @@ func test_a_due_nova_waits_while_another_ability_runs() -> void:
 
 	_step(nova, 16.0, player)
 	assert_true(nova.is_busy())
+
+
+func test_the_ice_holds_four_seconds_and_the_boss_stays_busy() -> void:
+	var nova := _nova()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var inside := _player(nova.get_safe_center())
+	_step(nova, 5000.0, inside)
+
+	_step(nova, 3999.0, inside)
+	assert_true(nova.is_frozen())
+	assert_true(nova.is_busy())
+	assert_eq(nova.get_warning_progress(), 1.0, "volle Deckkraft, solange das Eis liegt")
+
+	_step(nova, 1.0, inside)
+	assert_false(nova.is_frozen())
+
+
+func test_each_time_the_player_leaves_the_circle_on_the_ice_costs_35_percent() -> void:
+	var nova := _nova()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var inside := _player(nova.get_safe_center())
+	var outside := _player(nova.get_safe_center() + Vector2(nova.get_safe_radius() + 1.0, 0.0))
+	assert_eq(_step(nova, 5000.0, inside), 0.0)
+
+	assert_eq(_step(nova, 16.0, outside), 70.0, "hinaus")
+	assert_eq(_step(nova, 16.0, outside), 0.0, "draußen bleiben kostet nichts weiter")
+	assert_eq(_step(nova, 16.0, inside), 0.0, "zurück")
+	assert_eq(_step(nova, 16.0, outside), 70.0, "wieder hinaus")
+
+
+func test_whoever_was_hit_by_the_freeze_pays_again_only_after_coming_back_in() -> void:
+	var nova := _nova()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var inside := _player(nova.get_safe_center())
+	var outside := _player(nova.get_safe_center() + Vector2(nova.get_safe_radius() + 1.0, 0.0))
+	assert_eq(_step(nova, 5000.0, outside), 70.0)
+
+	assert_eq(_step(nova, 16.0, outside), 0.0)
+	assert_eq(_step(nova, 16.0, inside), 0.0)
+	assert_eq(_step(nova, 16.0, outside), 70.0)

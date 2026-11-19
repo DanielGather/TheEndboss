@@ -145,6 +145,7 @@ func test_the_real_frost_nova_is_that_of_the_prd() -> void:
 	assert_eq(nova.warning_s, 5.0)
 	assert_eq(nova.frozen_share, 0.85)
 	assert_eq(nova.damage_percent_of_max_hp, 35.0)
+	assert_eq(nova.hold_s, 4.0)
 	assert_false(nova.is_available_in(BossPhase.Phase.TWO))
 	assert_true(nova.is_available_in(BossPhase.Phase.THREE))
 
@@ -156,11 +157,13 @@ func test_bad_frost_nova_values_are_rejected() -> void:
 	nova.min_phase = 5
 	nova.frozen_share = 1.0
 	nova.damage_percent_of_max_hp = 120.0
+	nova.hold_s = 0.0
 	var problems := " ".join(nova.validate())
 
 	assert_string_contains(problems, "min_phase")
 	assert_string_contains(problems, "frozen_share muss größer als 0 und kleiner als 1")
 	assert_string_contains(problems, "damage_percent_of_max_hp muss zwischen 0")
+	assert_string_contains(problems, "hold_s")
 
 
 func test_a_missing_frost_nova_is_reported() -> void:

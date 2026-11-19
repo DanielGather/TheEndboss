@@ -3,7 +3,8 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 3.4, neu nach Daniels Probelauf 19.11.2026):
 # Die Warnung des Winters in der Szene des Deathknight. Die Arena färbt sich weiß bis auf den
 # freien Kreis. Echte Config der Szene, der Boss steht (Tempo 0,0001), kein Sturm, kein Griff; er
-# beginnt in Phase 3 (60 Schaden, Schild aus). Nova 2 s nach Phase 3, Warnung 5 s, Alpha 0,6.
+# beginnt in Phase 3 (60 Schaden, Schild aus). Nova 2 s nach Phase 3, Warnung 5 s, Eis 4 s,
+# Alpha 0,6.
 
 const DeathknightBossScene = preload("res://src/features/boss_arena/deathknight_boss.tscn")
 const START: Vector2 = Vector2(900.0, 506.5)
@@ -32,7 +33,7 @@ func _view(boss: DeathknightBoss) -> FrostNovaView:
 	return boss.get_node("NovaView") as FrostNovaView
 
 
-func test_the_arena_turns_white_around_the_free_circle_while_warning() -> void:
+func test_the_arena_turns_white_around_the_free_circle_while_warning_and_on_the_ice() -> void:
 	var boss := _build_boss()
 	var player := CircleHitbox.create(START + Vector2(600.0, 0.0), 18.0)
 	boss.advance(1999.0, player, ARENA_SIZE)
@@ -50,6 +51,10 @@ func test_the_arena_turns_white_around_the_free_circle_while_warning() -> void:
 		assert_true(gap >= nova.get_safe_radius() - 6.0, "kein Rechteck im freien Kreis")
 
 	boss.advance(2500.0, player, ARENA_SIZE)
+	assert_true(_view(boss).is_showing(), "das Eis liegt")
+	assert_almost_eq(_view(boss).get_current_color().a, 0.6, 0.0001)
+
+	boss.advance(4000.0, player, ARENA_SIZE)
 	assert_false(_view(boss).is_showing())
 
 

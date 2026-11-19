@@ -4,8 +4,10 @@ extends RefCounted
 ## nach Daniels Probelauf 19.11.2026): Ist sie fällig, steht der Boss, und `warning_s` lang färbt
 ## sich die Arena, bis auf einen freien Kreis an einer zufälligen Stelle (ganz in der Arena, Radius
 ## aus `frozen_share`). Dann friert sie: Steht die Mitte der Figur nicht im Kreis, verliert sie
-## `damage_percent_of_max_hp` Prozent ihres vollen Lebens. Danach beginnt die Pause. Zustand eines
-## Echtzeit-Laufs; reine Mathematik, der Zufall kommt von außen (Regel 5).
+## `damage_percent_of_max_hp` Prozent ihres vollen Lebens. Danach liegt das Eis noch `hold_s` lang
+## (Daniel 19.11.2026): Wer den Kreis in dieser Zeit verlässt, verliert den Anteil noch einmal, bei
+## jedem Verlassen. Dann beginnt die Pause. Zustand eines Echtzeit-Laufs; reine Mathematik, der
+## Zufall kommt von außen (Regel 5).
 
 var _config: FrostNovaConfig
 ## Volles Leben der Figur beim Kampfstart; daraus der Schaden.
@@ -14,6 +16,10 @@ var _player_max_hp: float
 ## war (dann beginnt die Uhr mit `first_cast_s`).
 var _ms_until_next: float = -1.0
 var _warning_ms: float = 0.0
+## Wie lange das Eis noch liegt, in Millisekunden.
+var _hold_ms: float = 0.0
+## Stand die Figur zuletzt im Kreis? Nur wer von drinnen nach draußen geht, nimmt im Eis Schaden.
+var _was_inside: bool = false
 var _safe_center: Vector2
 var _safe_radius: float = 0.0
 
@@ -25,9 +31,14 @@ static func create(config: FrostNovaConfig, player_max_hp: float) -> FrostNovaAb
 	return nova
 
 
-## Färbt sich die Arena gerade? Dann steht der Boss.
+## Färbt sich die Arena gerade oder liegt das Eis? Dann steht der Boss.
 func is_busy() -> bool:
-	return _warning_ms > 0.0
+	return _warning_ms > 0.0 or is_frozen()
+
+
+## Liegt das Eis (nach dem Einfrieren)?
+func is_frozen() -> bool:
+	return _hold_ms > 0.0
 
 
 ## Die Mitte des freien Kreises.
@@ -40,14 +51,16 @@ func get_safe_radius() -> float:
 	return _safe_radius
 
 
-## Wie weit die Warnung ist (0 bis 1); ohne Warnung 0.
+## Wie weit die Warnung ist (0 bis 1); solange das Eis liegt 1, ohne Nova 0.
 func get_warning_progress() -> float:
+	if is_frozen():
+		return 1.0
 	if not is_busy():
 		return 0.0
 	return clampf(1.0 - _warning_ms / (_config.warning_s * 1000.0), 0.0, 1.0)
 
 
-## Der Schaden, den das Einfrieren macht.
+## Der Schaden, den das Einfrieren macht (und jedes Verlassen des Kreises im Eis).
 func get_damage() -> float:
 	return _player_max_hp * _config.damage_percent_of_max_hp / 100.0
 
@@ -62,15 +75,10 @@ func advance(
 	arena_size: Vector2,
 	rng: RandomNumberGenerator
 ) -> float:
+	if is_frozen():
+		return _hold(delta_ms, player)
 	if is_busy():
-		_warning_ms -= delta_ms
-		if _warning_ms > 0.0:
-			return 0.0
-		_warning_ms = 0.0
-		_ms_until_next = _config.cooldown_s * 1000.0
-		if _safe_center.distance_to(player.center) <= _safe_radius:
-			return 0.0
-		return get_damage()
+		return _warn(delta_ms, player)
 	if not _config.is_available_in(phase):
 		return 0.0
 	if _ms_until_next < 0.0:
@@ -89,3 +97,32 @@ func _start(arena_size: Vector2, rng: RandomNumberGenerator) -> void:
 		rng.randf_range(_safe_radius, arena_size.y - _safe_radius)
 	)
 	_warning_ms = _config.warning_s * 1000.0
+
+
+## Die Warnung läuft; ist sie vorbei, friert die Arena: Wer draußen steht, nimmt Schaden, und das
+## Eis bleibt liegen.
+func _warn(delta_ms: float, player: CircleHitbox) -> float:
+	_warning_ms -= delta_ms
+	if _warning_ms > 0.0:
+		return 0.0
+	_warning_ms = 0.0
+	_hold_ms = _config.hold_s * 1000.0
+	_was_inside = _is_inside(player)
+	return 0.0 if _was_inside else get_damage()
+
+
+## Das Eis liegt: Wer von drinnen nach draußen geht, nimmt Schaden. Ist die Zeit um, beginnt die
+## Pause.
+func _hold(delta_ms: float, player: CircleHitbox) -> float:
+	_hold_ms -= delta_ms
+	var is_inside := _is_inside(player)
+	var damage := get_damage() if _was_inside and not is_inside else 0.0
+	_was_inside = is_inside
+	if _hold_ms <= 0.0:
+		_hold_ms = 0.0
+		_ms_until_next = _config.cooldown_s * 1000.0
+	return damage
+
+
+func _is_inside(player: CircleHitbox) -> bool:
+	return _safe_center.distance_to(player.center) <= _safe_radius

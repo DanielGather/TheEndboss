@@ -79,6 +79,7 @@ static func _build_nova(config: FrostNovaConfig, texts: DeathknightInfoUiConfig)
 		"frozen": _number(config.frozen_share * 100.0),
 		"warning": _number(config.warning_s),
 		"percent": _number(config.damage_percent_of_max_hp),
+		"hold": _number(config.hold_s),
 	}
 	section.add(InfoLine.create(texts.nova_format.format(values)))
 	section.add(_build_availability_line(config.min_phase, texts))

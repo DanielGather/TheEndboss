@@ -5,7 +5,8 @@ extends Resource
 ## kleiner Kreis auf der Karte noch frei sein … ruhig 30–40 % des Lebens … 5 Sekunden erstmal
 ## Zeit“): Er bleibt stehen, fast die ganze Arena färbt sich weiß, nur ein Kreis an einer
 ## zufälligen Stelle bleibt frei. Wer beim Einfrieren nicht darin steht, verliert einen Anteil
-## seines vollen Lebens.
+## seines vollen Lebens. Danach liegt das Eis noch eine Weile, und der Kreis zu verlassen kostet
+## noch einmal so viel.
 
 @export_group("Ablauf")
 ## Ist die Frostnova eingeschaltet? Aus: Sie kommt nie.
@@ -14,7 +15,7 @@ extends Resource
 @export var min_phase: int = 3
 ## Wann die erste kommt, in Sekunden nach dem Beginn der Phase `min_phase`.
 @export var first_cast_s: float = 2.0
-## Pause vom Einfrieren bis zur nächsten Warnung, in Sekunden.
+## Pause vom Ende des Eises (`hold_s` nach dem Einfrieren) bis zur nächsten Warnung, in Sekunden.
 @export var cooldown_s: float = 11.0
 
 @export_group("Fläche")
@@ -25,6 +26,9 @@ extends Resource
 @export var frozen_share: float = 0.85
 ## Schaden beim Einfrieren in Prozent des vollen Lebens der Figur (beim Kampfstart).
 @export var damage_percent_of_max_hp: float = 35.0
+## So lange liegt das Eis nach dem Einfrieren, in Sekunden (Daniel 19.11.2026): Wer den Kreis in
+## dieser Zeit verlässt, verliert den Anteil noch einmal. Der Boss steht dabei weiter.
+@export var hold_s: float = 4.0
 
 @export_group("Optik")
 ## Farbe der gefrorenen Fläche; die Deckkraft wächst mit der Warnung von 0 bis zu diesem Alpha.
@@ -61,6 +65,7 @@ func validate() -> Array[String]:
 	var positive_values: Dictionary[String, float] = {
 		"cooldown_s": cooldown_s,
 		"warning_s": warning_s,
+		"hold_s": hold_s,
 		"edge_width": edge_width,
 		"strip_height": strip_height,
 	}
