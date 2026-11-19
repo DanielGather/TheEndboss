@@ -18,6 +18,7 @@ func _valid_config() -> DeathknightConfig:
 	config.shield = BossShieldConfig.new()
 	config.area_cast = AreaCastConfig.new()
 	config.movement = BossMovementConfig.new()
+	config.charge = DeathknightChargeConfig.new()
 	return config
 
 

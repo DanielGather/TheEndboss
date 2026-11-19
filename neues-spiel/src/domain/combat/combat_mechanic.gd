@@ -33,6 +33,8 @@ enum Kind {
 	ENEMY_LASER,
 	## Explosion eines Elite beim Tod (Affix).
 	DEATH_EXPLOSION,
+	## Sturmangriff des Deathknight.
+	DK_CHARGE,
 }
 
 

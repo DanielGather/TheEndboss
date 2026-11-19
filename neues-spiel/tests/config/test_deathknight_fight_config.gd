@@ -15,6 +15,7 @@ func _valid_config() -> DeathknightConfig:
 	config.shield = BossShieldConfig.new()
 	config.area_cast = AreaCastConfig.new()
 	config.movement = BossMovementConfig.new()
+	config.charge = DeathknightChargeConfig.new()
 	return config
 
 
@@ -49,3 +50,43 @@ func test_a_missing_or_bad_movement_is_reported() -> void:
 	config = _valid_config()
 	config.movement.speed = -1.0
 	assert_string_contains(_problems_of(config), "movement: ")
+
+
+func test_the_real_charge_is_that_of_the_prd() -> void:
+	# PRD Boss2 3.2 (Startwerte).
+	var charge := (load(CONFIG_PATH) as DeathknightConfig).charge
+
+	assert_true(charge.enabled)
+	assert_eq(charge.min_phase, 1)
+	assert_eq(charge.first_charge_s, 4.0)
+	assert_eq(charge.cooldown_s, 9.0)
+	assert_eq(charge.windup_s, 1.0)
+	assert_eq(charge.speed, 1100.0)
+	assert_eq(charge.max_distance, 900.0)
+	assert_eq(charge.recovery_s, 0.8)
+	assert_eq(charge.damage, 35.0)
+	assert_true(charge.is_available_in(BossPhase.Phase.ONE))
+
+
+func test_bad_charge_values_are_rejected() -> void:
+	var charge := DeathknightChargeConfig.new()
+	assert_eq(charge.validate(), [] as Array[String])
+
+	charge.min_phase = 4
+	charge.windup_s = 0.0
+	charge.damage = -1.0
+	var problems := " ".join(charge.validate())
+
+	assert_string_contains(problems, "min_phase")
+	assert_string_contains(problems, "windup_s muss endlich und größer als 0")
+	assert_string_contains(problems, "damage muss endlich und mindestens 0")
+
+
+func test_a_missing_or_bad_charge_is_reported() -> void:
+	var config := _valid_config()
+	config.charge = null
+	assert_string_contains(_problems_of(config), "charge fehlt.")
+
+	config = _valid_config()
+	config.charge.speed = 0.0
+	assert_string_contains(_problems_of(config), "charge: speed")

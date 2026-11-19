@@ -32,7 +32,9 @@ func test_missing_names_and_unordered_steps_are_reported() -> void:
 
 	var problems := config.validate()
 
-	assert_true(problems.has("mechanic_names braucht 13 Namen (ist 1)."))
+	assert_true(
+		problems.has("mechanic_names braucht %d Namen (ist 1)." % CombatMechanic.Kind.size())
+	)
 	assert_true(problems.has("Farbstufen: fair_min_rate <= easy_min_rate <= 1."))
 	assert_true(problems.has('boss_cell_format braucht den Platzhalter "{time}".'))
 	assert_eq(problems.size(), 4, "dazu die Platzhalter {time} und {hp} der Boss-Zelle")

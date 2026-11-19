@@ -1,7 +1,9 @@
 class_name DeathknightState
 extends RefCounted
-## Der Deathknight als Entscheidung (PRD Boss2_Deathknight): Leben, Phase, Bewegung, Schild und
-## Flächenzauber. Er läuft der Figur nach (`BossMover.tick_toward_player`). Schaden trifft erst das
+## Der Deathknight als Entscheidung (PRD Boss2_Deathknight): Leben, Phase, Bewegung, Fähigkeiten,
+## Schild und Flächenzauber. Er läuft der Figur nach (`BossMover.tick_toward_player`); jede
+## Fähigkeit steht in ihrer eigenen Klasse (`DeathknightCharge`), hier läuft nur ihre Reihenfolge:
+## Während eines Sturms bestimmt der Sturm, wo er steht. Schaden trifft erst das
 ## Schild (`BossShield`), was darüber hinausgeht, das Leben. Solange das Schild steht, zaubert er
 ## (`AreaCast`): Wird der Zauber fertig, ist der Schaden an der Figur tödlich; das Schild zu brechen
 ## unterbricht ihn. Die Phase richtet sich nach dem Leben, einseitig wie beim Warlock. Neu, ohne
@@ -9,8 +11,13 @@ extends RefCounted
 ## gehört nie in den Spielstand, der Kampf endet mit einem Ergebnis. Alle Zahlen stehen in der
 ## `DeathknightConfig`.
 
+## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
+## einen; `null` = jeder Treffer zählt, wie im Spiel).
+var hit_filter: PlayerHitFilter = null
+
 var _config: DeathknightConfig
 var _mover: BossMoverState
+var _charge: DeathknightCharge
 var _phase: BossPhase.Phase = BossPhase.Phase.ONE
 var _hp: float
 var _max_hp: float
@@ -36,6 +43,7 @@ static func create(
 	boss._hp = boss._max_hp
 	boss._shield = BossShield.create(config.shield)
 	boss._area_cast = AreaCast.create(config.area_cast)
+	boss._charge = DeathknightCharge.create(config.charge)
 	return boss
 
 
@@ -86,23 +94,56 @@ func get_area_cast() -> AreaCast:
 	return _area_cast
 
 
+## Der Sturmangriff (nur lesen).
+func get_charge() -> DeathknightCharge:
+	return _charge
+
+
 ## Ein Frame (das auf `max_frame_delta_ms` gedeckelte Delta) mit der Hitbox der Figur in einer
-## Arena dieser Größe: erst die Bewegung, dann die Phase, dann Schild und Flächenzauber, der
-## zaubert, solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück: tödlich
-## (`AreaCast.LETHAL_DAMAGE`) in dem Frame, in dem der Zauber fertig wird, sonst 0. Der Zauber geht
-## nie durch den Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Ein besiegter Boss
-## tut nichts mehr.
+## Arena dieser Größe: erst die Phase, dann der Sturmangriff, dann die Bewegung (im Sturm setzt er
+## die Position, in Warnung und Erholung steht der Boss), zuletzt Schild und Flächenzauber, der
+## zaubert, solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück; ist der
+## Zauber in diesem Frame fertig, tödlich (`AreaCast.LETHAL_DAMAGE`). Der Zauber geht nie durch den
+## Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Ein besiegter Boss tut nichts
+## mehr.
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
 	if is_defeated():
 		return 0.0
-	_mover = BossMover.tick_toward_player(
-		_mover, delta_ms, arena_size, _config.hitbox_radius, player, _config.movement, 1.0, false
-	)
 	_phase = BossPhase.advance(_phase, get_hp_fraction(), _config.get_phase_thresholds())
+	var margin := _config.hitbox_radius + _config.movement.edge_margin
+	var charge_damage := _charge.advance(
+		delta_ms, _mover.position, _config.hitbox_radius, margin, player, arena_size, _phase
+	)
+	var damage_to_player := PlayerHitFilter.apply(
+		hit_filter, CombatMechanic.Kind.DK_CHARGE, charge_damage
+	)
+	_move(delta_ms, player, arena_size)
 	_shield.tick(delta_ms)
 	var is_shield_up := _shield.has_shield() and not _shield.is_broken()
-	var has_cast_hit := _area_cast.advance(delta_ms, is_shield_up)
-	return AreaCast.LETHAL_DAMAGE if has_cast_hit else 0.0
+	if _area_cast.advance(delta_ms, is_shield_up):
+		return AreaCast.LETHAL_DAMAGE
+	return damage_to_player
+
+
+## Die Bewegung: Im Sturm und in der Erholung danach steht der Boss, wo der Sturm ihn hinbringt, in
+## der Warnung steht er, sonst läuft er der Figur nach.
+func _move(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> void:
+	match _charge.get_state():
+		DeathknightCharge.State.DASHING, DeathknightCharge.State.RECOVERY:
+			_mover = BossMoverState.create_at(_charge.get_position())
+		DeathknightCharge.State.WINDUP:
+			_mover = BossMoverState.create_at(_mover.position)
+		_:
+			_mover = BossMover.tick_toward_player(
+				_mover,
+				delta_ms,
+				arena_size,
+				_config.hitbox_radius,
+				player,
+				_config.movement,
+				1.0,
+				false
+			)
 
 
 ## Schaden am Boss: Er trifft erst das Schild, der Rest das Leben (das höchstens bis 0 sinkt).

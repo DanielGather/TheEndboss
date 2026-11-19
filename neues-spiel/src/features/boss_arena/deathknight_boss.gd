@@ -6,11 +6,14 @@ extends BossCharacter
 ## Tod. Er läuft der Figur nach und fügt Kontaktschaden zu (den wendet die Arena an, wie beim
 ## Warlock). Ist er besiegt, verschwinden Körper und Leiste, und er tut nichts mehr.
 
-## Alle Zahlen: Leben, Schild, Heilung, Hitbox, Körper, Leisten, Debug.
+## Alle Zahlen: Leben, Phasen, Bewegung, Fähigkeiten, Schild, Heilung, Hitbox, Körper, Leisten,
+## Debug.
 @export var config: DeathknightConfig
 
 var _state: DeathknightState = null
 var _has_announced_defeat: bool = false
+## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper.
+var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
 
 @onready var _body: DeathknightBody = %Body
 @onready var _health_bar: EntityHealthBar = %HealthBar
@@ -25,6 +28,10 @@ func _ready() -> void:
 	_shield_bar.setup(config.shield_bar)
 	_cast_bar.setup(config.cast_bar)
 	_telegraph.setup(config.telegraph_color)
+	_charge_view.name = "ChargeView"
+	_charge_view.setup(config.charge)
+	add_child(_charge_view)
+	move_child(_charge_view, _body.get_index())
 
 
 ## Beginnt den Kampf: Der Boss steht mit vollem Leben auf dieser Position (Mitte des Körpers).
@@ -52,6 +59,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	var damage_to_player := _state.advance(delta_ms, player, arena_size)
 	_sync_body_and_bar()
 	_telegraph.show_progress(_state.get_area_cast().get_progress(), arena_size)
+	_charge_view.show_charge(_state.get_charge(), config.hitbox_radius)
 	return damage_to_player
 
 
@@ -155,4 +163,5 @@ func _announce_defeat() -> void:
 	_shield_bar.visible = false
 	_cast_bar.visible = false
 	_telegraph.visible = false
+	_charge_view.visible = false
 	defeated.emit()

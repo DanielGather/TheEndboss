@@ -5,10 +5,14 @@
 [ext_resource type="Script" uid="uid://tqlfs4ktm8nc" path="res://src/config/boss_shield_config.gd" id="3_shield"]
 [ext_resource type="Script" uid="uid://cukd3v8ou7ab" path="res://src/config/area_cast_config.gd" id="4_cast"]
 [ext_resource type="Script" uid="uid://bt122bu4v8sbe" path="res://src/config/boss_movement_config.gd" id="5_move"]
+[ext_resource type="Script" uid="uid://cufi6in7ja4kd" path="res://src/config/deathknight_charge_config.gd" id="6_charge"]
 
 [sub_resource type="Resource" id="Resource_movement"]
 script = ExtResource("5_move")
 speed = 150.0
+
+[sub_resource type="Resource" id="Resource_charge"]
+script = ExtResource("6_charge")
 
 [sub_resource type="Resource" id="Resource_area_cast"]
 script = ExtResource("4_cast")
@@ -45,6 +49,7 @@ fill_color = Color(0.29803923, 0.6039216, 0.9019608, 1)
 [resource]
 script = ExtResource("2_config")
 movement = SubResource("Resource_movement")
+charge = SubResource("Resource_charge")
 shield = SubResource("Resource_shield")
 area_cast = SubResource("Resource_area_cast")
 health_bar = SubResource("Resource_bar")

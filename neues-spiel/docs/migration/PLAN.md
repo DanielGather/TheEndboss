@@ -753,7 +753,7 @@ Grundlage: `docs/PRD_Balancing_Simulation.md` (Stand 17.11.2026, Entscheidungen 
 Grundlage: `docs/PRD_Boss2_Deathknight.md` (Stand 19.11.2026, Daniel: „Setze die Fähigkeiten erstmal alle um. Auch die Ausrüstung.“). Nach jeder Etappe `tools/check.ps1` grün, Commit.
 
 - [x] **Etappe 1: Gerüst** — Phasen (75 %, 50 %), Verfolgen (`BossMover.tick_toward_player`), Tempo 150; Test-Hilfe `DeathknightFixture` — *neu*
-- [ ] **Etappe 2: Sturmangriff** — *neu*
+- [x] **Etappe 2: Sturmangriff** — `DeathknightCharge`: Warnstreifen 1 s, Sturm mit Tempo 1100 bis 900 weit oder zum Rand, 35 Schaden, Mechanik `DK_CHARGE` — *neu*
 - [ ] **Etappe 3: Todesgriff** (Kette, Fessel, Todesstoß) — *neu*
 - [ ] **Etappe 4: Frostnova** und Ausweich-Prüfung — *neu*
 - [ ] **Etappe 5: Regeln-Fenster und Ansagen** — *neu*

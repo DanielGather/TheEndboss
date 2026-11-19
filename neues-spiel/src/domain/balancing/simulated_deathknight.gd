@@ -29,6 +29,10 @@ func advance(
 	return _state.advance(delta_ms, player, arena_size)
 
 
+func set_hit_filter(hit_filter: PlayerHitFilter) -> void:
+	_state.hit_filter = hit_filter
+
+
 func is_defeated() -> bool:
 	return _state.is_defeated()
 

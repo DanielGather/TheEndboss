@@ -58,6 +58,7 @@ extends Resource
 	"Pfeil",
 	"Strahl",
 	"Todesexplosion",
+	"Sturmangriff",
 ]
 
 @export_group("Farbstufen")

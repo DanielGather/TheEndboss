@@ -20,6 +20,10 @@ extends Resource
 ## Versuche gelten für ihn nicht, er wandert nie.
 @export var movement: BossMovementConfig
 
+@export_group("Fähigkeiten")
+## Der Sturmangriff (ab Phase 1).
+@export var charge: DeathknightChargeConfig
+
 @export_group("Schild")
 ## Das Schild: Stärke, Überlauf und Erneuerung (gar nicht, nach Zeit oder beim Leben). Schaden
 ## trifft erst das Schild, dann das Leben.
@@ -104,11 +108,7 @@ func validate() -> Array[String]:
 		)
 	if not phase_two_hp_ratio < 1.0:
 		problems.append("phase_two_hp_ratio muss kleiner als 1 sein (ist %s)." % phase_two_hp_ratio)
-	if movement == null:
-		problems.append("movement fehlt.")
-	else:
-		for problem in movement.validate():
-			problems.append("movement: %s" % problem)
+	problems.append_array(_find_part_problems())
 	if (
 		not is_finite(miss_heal_percent_of_max_hp)
 		or miss_heal_percent_of_max_hp < 0.0
@@ -135,6 +135,24 @@ func validate() -> Array[String]:
 			"debug_line_width muss endlich und größer als 0 sein (ist %s)." % debug_line_width
 		)
 	problems.append_array(_find_bar_and_shield_problems())
+	return problems
+
+
+## Bewegung und Fähigkeiten: Jedes Teil muss da und gültig sein.
+func _find_part_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var parts: Dictionary[String, Resource] = {
+		"movement": movement,
+		"charge": charge,
+	}
+	for part_name in parts:
+		var part := parts[part_name]
+		if part == null:
+			problems.append("%s fehlt." % part_name)
+			continue
+		var part_problems: Array[String] = part.call(&"validate")
+		for problem in part_problems:
+			problems.append("%s: %s" % [part_name, problem])
 	return problems
 
 
