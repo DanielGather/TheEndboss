@@ -167,3 +167,23 @@ func test_a_missing_frost_nova_is_reported() -> void:
 	config.frost_nova = null
 
 	assert_string_contains(_problems_of(config), "frost_nova fehlt.")
+
+
+func test_the_real_charge_rages_below_30_percent() -> void:
+	# Daniel 19.11.2026: Serien von 2 bis 4 Stürmen, jeder schneller.
+	var charge := (load(CONFIG_PATH) as DeathknightConfig).charge
+
+	assert_eq(charge.enrage_hp_ratio, 0.3)
+	assert_eq(charge.enrage_min_count, 2)
+	assert_eq(charge.enrage_max_count, 4)
+	assert_eq(charge.enrage_speed_step, 0.2)
+	assert_eq(charge.enrage_windup_s, 0.5)
+	assert_eq(charge.enrage_recovery_s, 0.25)
+
+
+func test_a_series_shorter_than_one_or_upside_down_is_rejected() -> void:
+	var charge := DeathknightChargeConfig.new()
+	charge.enrage_min_count = 3
+	charge.enrage_max_count = 2
+
+	assert_string_contains(" ".join(charge.validate()), "enrage_min_count")

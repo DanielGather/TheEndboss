@@ -40,6 +40,12 @@ extends Resource
 	"Treffer: {damage} Schaden, einmal pro Sturm. Geh zur Seite, die Richtung ändert sich nicht "
 	+ "mehr."
 )
+## Nur mit Wut; Platzhalter `{enrage_pct}` (Prozent Leben), `{min}`, `{max}` (Stürme je Serie),
+## `{step}` (Prozent schneller je Sturm).
+@export_multiline var charge_enrage_format: String = (
+	"Ab {enrage_pct} % Leben stürmt er {min} bis {max} Mal hintereinander und wird jedes Mal "
+	+ "schneller (+{step} % je Sturm)."
+)
 
 @export_group("Todesgriff")
 ## Überschrift (zugleich der Name in den Listen der Phasen).
@@ -124,6 +130,7 @@ func validate() -> Array[String]:
 		"chase_format": PackedStringArray(["speed"]),
 		"charge_description_format": PackedStringArray(["cooldown", "windup", "distance"]),
 		"charge_damage_format": PackedStringArray(["damage"]),
+		"charge_enrage_format": PackedStringArray(["enrage_pct", "min", "max", "step"]),
 		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
 		"grip_hit_format": PackedStringArray(["pull", "chain_hp"]),
 		"nova_format": PackedStringArray(["cooldown", "frozen", "warning", "percent"]),

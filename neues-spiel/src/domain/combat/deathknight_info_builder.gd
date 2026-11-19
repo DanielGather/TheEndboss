@@ -44,6 +44,14 @@ static func _build_charge(
 	}
 	section.add(InfoLine.create(texts.charge_description_format.format(values)))
 	section.add(InfoLine.create(texts.charge_damage_format.format(values), InfoLine.Tone.WORSE))
+	if config.enrage_hp_ratio > 0.0:
+		var enrage := {
+			"enrage_pct": _number(config.enrage_hp_ratio * 100.0),
+			"min": config.enrage_min_count,
+			"max": config.enrage_max_count,
+			"step": _number(config.enrage_speed_step * 100.0),
+		}
+		section.add(InfoLine.create(texts.charge_enrage_format.format(enrage), InfoLine.Tone.WORSE))
 	section.add(_build_availability_line(config.min_phase, texts))
 	return section
 

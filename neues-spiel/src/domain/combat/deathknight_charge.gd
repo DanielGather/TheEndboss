@@ -5,7 +5,13 @@ extends RefCounted
 ## Richtung steht beim Beginn der Warnung fest, der Streifen endet nach `max_distance` oder am Rand
 ## der Arena. Dann stürmt der Boss mit `speed` bis ans Ende; berührt er die Figur dabei, nimmt sie
 ## `damage` (einmal je Sturm). Danach steht er `recovery_s` lang, und die Pause bis zum nächsten
-## Sturm beginnt. Zustand eines Echtzeit-Laufs; reine Mathematik, kein Node (Regel 5).
+## Sturm beginnt.
+##
+## In der Wut (unter `enrage_hp_ratio` Leben, Daniel 19.11.2026) wird daraus eine Serie von
+## `enrage_min_count` bis `enrage_max_count` Stürmen: Nach jedem steht er nur
+## `enrage_recovery_s`, der nächste zielt neu auf die Figur, warnt `enrage_windup_s` und ist um
+## `enrage_speed_step` schneller als der erste. Zustand eines Echtzeit-Laufs; reine Mathematik, der
+## Zufall (Länge der Serie) kommt von außen (Regel 5).
 
 ## Was der Sturmangriff gerade tut.
 enum State {
@@ -25,11 +31,16 @@ var _state: State = State.IDLE
 ## war (dann beginnt die Uhr mit `first_charge_s`).
 var _ms_until_next: float = -1.0
 var _state_ms: float = 0.0
+var _windup_ms: float = 0.0
 var _origin: Vector2
 var _end: Vector2
 var _direction: Vector2
 var _position: Vector2
 var _has_hit: bool = false
+## Der wievielte Sturm der laufenden Serie (0 = der erste); ohne Wut immer 0.
+var _series_index: int = 0
+## So viele Stürme kommen in dieser Serie noch nach dem laufenden.
+var _series_left: int = 0
 
 
 static func create(config: DeathknightChargeConfig) -> DeathknightCharge:
@@ -61,7 +72,7 @@ func get_end() -> Vector2:
 func get_windup_progress() -> float:
 	if _state != State.WINDUP:
 		return 0.0
-	return clampf(1.0 - _state_ms / (_config.windup_s * 1000.0), 0.0, 1.0)
+	return clampf(1.0 - _state_ms / _windup_ms, 0.0, 1.0)
 
 
 ## Wo der Sturm den Boss hingebracht hat (im Sturm und in der Erholung danach).
@@ -69,9 +80,15 @@ func get_position() -> Vector2:
 	return _position
 
 
+## Das Tempo des laufenden Sturms: in einer Serie je Sturm um `enrage_speed_step` schneller.
+func get_speed() -> float:
+	return _config.speed * (1.0 + _config.enrage_speed_step * _series_index)
+
+
 ## Ein Schritt. `boss_position` und `boss_radius` sind die des Bosses, `margin` sein Abstand zum
 ## Rand der Arena (Radius plus Randabstand der Bewegung), `player` die Hitbox der Figur.
-## `may_start` ist falsch, solange eine andere Fähigkeit läuft: Ein fälliger Sturm wartet. Gibt den
+## `may_start` ist falsch, solange eine andere Fähigkeit läuft: Ein fälliger Sturm wartet.
+## `is_enraged` sagt, ob ein neuer Sturm eine Serie beginnt (`rng` würfelt ihre Länge). Gibt den
 ## Schaden an der Figur zurück.
 func advance(
 	delta_ms: float,
@@ -81,7 +98,9 @@ func advance(
 	player: CircleHitbox,
 	arena_size: Vector2,
 	phase: BossPhase.Phase,
-	may_start: bool
+	may_start: bool,
+	is_enraged: bool,
+	rng: RandomNumberGenerator
 ) -> float:
 	match _state:
 		State.WINDUP:
@@ -93,10 +112,7 @@ func advance(
 		State.DASHING:
 			return _dash(delta_ms, boss_radius, player)
 		State.RECOVERY:
-			_state_ms -= delta_ms
-			if _state_ms <= 0.0:
-				_state = State.IDLE
-				_ms_until_next = _config.cooldown_s * 1000.0
+			_recover(delta_ms, margin, player, arena_size)
 			return 0.0
 	if not _config.is_available_in(phase):
 		return 0.0
@@ -104,14 +120,37 @@ func advance(
 		_ms_until_next = _config.first_charge_s * 1000.0
 	_ms_until_next = maxf(0.0, _ms_until_next - delta_ms)
 	if _ms_until_next <= 0.0 and may_start:
-		_start(boss_position, margin, player, arena_size)
+		_series_index = 0
+		_series_left = 0
+		if is_enraged:
+			var count := rng.randi_range(_config.enrage_min_count, _config.enrage_max_count)
+			_series_left = count - 1
+		_start(boss_position, margin, player, arena_size, _config.windup_s)
 	return 0.0
 
 
-## Die Warnung beginnt: Richtung zur Figur (liegt sie genau auf dem Boss, nach rechts), Ende nach
-## `max_distance` oder am Rand.
+## Die Erholung läuft; ist sie vorbei, kommt der nächste Sturm der Serie oder die Pause.
+func _recover(delta_ms: float, margin: float, player: CircleHitbox, arena_size: Vector2) -> void:
+	_state_ms -= delta_ms
+	if _state_ms > 0.0:
+		return
+	if _series_left > 0:
+		_series_left -= 1
+		_series_index += 1
+		_start(_position, margin, player, arena_size, _config.enrage_windup_s)
+		return
+	_state = State.IDLE
+	_ms_until_next = _config.cooldown_s * 1000.0
+
+
+## Die Warnung beginnt (`windup_s` lang): Richtung zur Figur (liegt sie genau auf dem Boss, nach
+## rechts), Ende nach `max_distance` oder am Rand.
 func _start(
-	boss_position: Vector2, margin: float, player: CircleHitbox, arena_size: Vector2
+	boss_position: Vector2,
+	margin: float,
+	player: CircleHitbox,
+	arena_size: Vector2,
+	windup_s: float
 ) -> void:
 	_direction = (player.center - boss_position).normalized()
 	if _direction.is_zero_approx():
@@ -121,15 +160,16 @@ func _start(
 	var reach := _reach(_origin, _direction, min_point, arena_size - min_point)
 	_end = _origin + _direction * reach
 	_state = State.WINDUP
-	_state_ms = _config.windup_s * 1000.0
+	_windup_ms = windup_s * 1000.0
+	_state_ms = _windup_ms
 	_has_hit = false
 
 
 ## Ein Schritt des Sturms bis höchstens ans Ende. Berührt der Weg dieses Schritts die Figur, trifft
-## er (einmal je Sturm).
+## er (einmal je Sturm). Am Ende steht er: kurz, wenn die Serie weitergeht.
 func _dash(delta_ms: float, boss_radius: float, player: CircleHitbox) -> float:
 	var remaining := _position.distance_to(_end)
-	var travel := minf(_config.speed * delta_ms / 1000.0, remaining)
+	var travel := minf(get_speed() * delta_ms / 1000.0, remaining)
 	var next_position := _position + _direction * travel
 	var damage := 0.0
 	if not _has_hit:
@@ -142,7 +182,8 @@ func _dash(delta_ms: float, boss_radius: float, player: CircleHitbox) -> float:
 	_position = next_position
 	if travel >= remaining:
 		_state = State.RECOVERY
-		_state_ms = _config.recovery_s * 1000.0
+		var recovery_s := _config.enrage_recovery_s if _series_left > 0 else _config.recovery_s
+		_state_ms = recovery_s * 1000.0
 	return damage
 
 

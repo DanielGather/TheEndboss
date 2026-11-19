@@ -25,9 +25,14 @@ func _step(
 	delta_ms: float,
 	player: CircleHitbox,
 	phase: BossPhase.Phase = BossPhase.Phase.ONE,
-	may_start: bool = true
+	may_start: bool = true,
+	is_enraged: bool = false
 ) -> float:
-	return charge.advance(delta_ms, BOSS, RADIUS, MARGIN, player, ARENA_SIZE, phase, may_start)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	return charge.advance(
+		delta_ms, BOSS, RADIUS, MARGIN, player, ARENA_SIZE, phase, may_start, is_enraged, rng
+	)
 
 
 func test_the_first_charge_warns_after_four_seconds_toward_the_player() -> void:
@@ -145,3 +150,63 @@ func test_a_due_charge_waits_while_another_ability_runs() -> void:
 
 	_step(charge, 16.0, player)
 	assert_eq(charge.get_state(), DeathknightCharge.State.WINDUP, "sofort, sobald er darf")
+
+
+# Wut (Daniel 19.11.2026: „2, 3, 4 Mal hintereinander … und wird auch immer schneller“)
+
+
+## Ein Sturm mit einer Serie fester Länge (für wiederholbare Rechnungen).
+func _series_charge(count: int) -> DeathknightCharge:
+	var config := DeathknightChargeConfig.new()
+	config.enrage_min_count = count
+	config.enrage_max_count = count
+	return DeathknightCharge.create(config)
+
+
+func test_in_the_rage_the_charges_come_in_a_series_and_get_faster() -> void:
+	# Drei Stürme: Warnung 1 s, dann je 0,25 s Pause und 0,5 s Warnung; Tempo 1100, 1320, 1540.
+	var charge := _series_charge(3)
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+	_step(charge, 4000.0, player, BossPhase.Phase.ONE, true, true)
+	_step(charge, 1000.0, player)
+	assert_eq(charge.get_speed(), 1100.0)
+	_step(charge, 1000.0, player)
+	assert_eq(charge.get_state(), DeathknightCharge.State.RECOVERY)
+
+	_step(charge, 250.0, player)
+
+	assert_eq(charge.get_state(), DeathknightCharge.State.WINDUP, "der zweite zielt neu")
+	assert_almost_eq(charge.get_origin(), BOSS + Vector2(900.0, 0.0), Vector2(0.0001, 0.0001))
+	_step(charge, 500.0, player)
+	assert_eq(charge.get_state(), DeathknightCharge.State.DASHING)
+	assert_almost_eq(charge.get_speed(), 1320.0, 0.0001)
+
+
+func test_after_the_last_charge_of_the_series_the_pause_begins() -> void:
+	var charge := _series_charge(2)
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+	_step(charge, 4000.0, player, BossPhase.Phase.ONE, true, true)
+	_step(charge, 1000.0, player)
+	_step(charge, 1000.0, player)
+	_step(charge, 250.0, player)
+	_step(charge, 500.0, player)
+	_step(charge, 2000.0, player)
+	assert_eq(charge.get_state(), DeathknightCharge.State.RECOVERY)
+
+	_step(charge, 799.0, player)
+	assert_eq(charge.get_state(), DeathknightCharge.State.RECOVERY, "nach dem letzten 0,8 s")
+	_step(charge, 1.0, player)
+
+	assert_eq(charge.get_state(), DeathknightCharge.State.IDLE)
+
+
+func test_without_rage_a_charge_comes_alone() -> void:
+	var charge := _series_charge(3)
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+	_step(charge, 4000.0, player)
+	_step(charge, 1000.0, player)
+	_step(charge, 1000.0, player)
+
+	_step(charge, 800.0, player)
+
+	assert_eq(charge.get_state(), DeathknightCharge.State.IDLE)
