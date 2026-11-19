@@ -4,10 +4,20 @@ extends GutTest
 # „Der Winter“. Werte der Config: ab Phase 3, die erste 2 s nach ihrem Beginn, Pause 11 s, 5 s
 # Warnung, 85 % der Arena frieren, 35 % des vollen Lebens Schaden, danach liegt das Eis 4 s.
 # Arena 1800 × 1013: Der freie Kreis hat sqrt(0,15 × 1800 × 1013 / π) = 295,06 Radius; die Figur
-# (Radius 18) hat 200 Leben.
+# (Radius 18) hat 200 Leben. Im Eis fliegen Frostblitze (eigene Tests: `test_frost_bolt_barrage`).
 
 const ARENA_SIZE: Vector2 = Vector2(1800.0, 1013.0)
 const THREE: BossPhase.Phase = BossPhase.Phase.THREE
+
+
+## Schreibt jede Mechanik mit und lässt keinen Schaden durch.
+class RecordingFilter:
+	extends PlayerHitFilter
+	var mechanics: Array[CombatMechanic.Kind] = []
+
+	func filter(mechanic: CombatMechanic.Kind, _damage: float) -> float:
+		mechanics.append(mechanic)
+		return 0.0
 
 
 func _nova() -> FrostNovaAbility:
@@ -148,3 +158,20 @@ func test_whoever_was_hit_by_the_freeze_pays_again_only_after_coming_back_in() -
 	assert_eq(_step(nova, 16.0, outside), 0.0)
 	assert_eq(_step(nova, 16.0, inside), 0.0)
 	assert_eq(_step(nova, 16.0, outside), 70.0)
+
+
+func test_on_the_ice_frost_bolts_fly_and_go_through_the_filter() -> void:
+	var nova := _nova()
+	var filter := RecordingFilter.new()
+	_step(nova, 2000.0, _player(Vector2.ZERO))
+	var inside := _player(nova.get_safe_center())
+	nova.advance(5000.0, inside, THREE, true, ARENA_SIZE, _seeded(), filter)
+	assert_eq(nova.get_bolts().size(), 0, "eingefroren, der erste Blitz kommt 0,3 s später")
+
+	nova.advance(300.0, inside, THREE, true, ARENA_SIZE, _seeded(), filter)
+	assert_eq(nova.get_bolts().size(), 1)
+	for step in 60:
+		nova.advance(50.0, inside, THREE, true, ARENA_SIZE, _seeded(), filter)
+
+	assert_true(filter.mechanics.has(CombatMechanic.Kind.FROST_BOLT))
+	assert_false(filter.mechanics.has(CombatMechanic.Kind.FROST_NOVA), "im Kreis kein Frost")

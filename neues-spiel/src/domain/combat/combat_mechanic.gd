@@ -40,6 +40,8 @@ enum Kind {
 	DEATH_GRIP,
 	## Frostnova um den Deathknight.
 	FROST_NOVA,
+	## Frostblitze des Deathknight, solange das Eis der Frostnova liegt.
+	FROST_BOLT,
 }
 
 

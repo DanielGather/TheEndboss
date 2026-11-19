@@ -128,7 +128,8 @@ func get_player_constraint() -> PlayerConstraint:
 ## zaubert, solange das Schild steht. Gibt den Schaden an der Figur in diesem Frame zurück; ist der
 ## Zauber in diesem Frame fertig, tödlich (`AreaCast.LETHAL_DAMAGE`). Der Zauber geht nie durch den
 ## Filter: Er ist ein Schadens-Check, kein Angriff zum Ausweichen. Der Zufall (`rng`) wählt die
-## Länge einer Sturm-Serie (unter `enrage_hp_ratio`) und den freien Kreis der Frostnova. Ein
+## Länge einer Sturm-Serie (unter `enrage_hp_ratio`), den freien Kreis der Frostnova und die
+## Startpunkte ihrer Frostblitze. Ein
 ## besiegter Boss tut nichts mehr.
 func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
@@ -160,11 +161,14 @@ func advance(
 		not (_charge.is_busy() or _nova.is_busy()),
 		hit_filter
 	)
-	var nova_damage := _nova.advance(
-		delta_ms, player, _phase, not (_charge.is_busy() or _grip.is_busy()), arena_size, rng
-	)
-	damage_to_player += PlayerHitFilter.apply(
-		hit_filter, CombatMechanic.Kind.FROST_NOVA, nova_damage
+	damage_to_player += _nova.advance(
+		delta_ms,
+		player,
+		_phase,
+		not (_charge.is_busy() or _grip.is_busy()),
+		arena_size,
+		rng,
+		hit_filter
 	)
 	_move(delta_ms, player, arena_size)
 	_shield.tick(delta_ms)

@@ -75,6 +75,11 @@ var grip_escape_text: String = "Mit Blink zerreißt du die Kette, oder du zersch
 	+ "draußen steht, verliert {percent} % seines Lebens. Danach liegt das Eis noch {hold} s: "
 	+ "Verlässt du den Kreis, verlierst du sie noch einmal."
 )
+## Die Frostblitze im Eis; Platzhalter `{count}`, `{percent}` (Prozent des Lebens je Blitz).
+@export_multiline var nova_bolts_format: String = (
+	"Solange das Eis liegt, fliegen {count} Frostblitze vom Rand auf dich zu. Jeder zielt dorthin, "
+	+ "wo du beim Abflug stehst, und nimmt {percent} % deines Lebens."
+)
 
 @export_group("Phasen")
 ## Überschrift.
@@ -135,6 +140,7 @@ func validate() -> Array[String]:
 		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
 		"grip_hit_format": PackedStringArray(["pull", "min_pull", "chain_hp"]),
 		"nova_format": PackedStringArray(["cooldown", "frozen", "warning", "percent", "hold"]),
+		"nova_bolts_format": PackedStringArray(["count", "percent"]),
 		"phase_one_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_two_format": PackedStringArray(["until_pct", "attacks"]),
 		"phase_three_format": PackedStringArray(["attacks"]),

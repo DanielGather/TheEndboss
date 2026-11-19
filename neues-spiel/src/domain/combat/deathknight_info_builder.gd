@@ -82,6 +82,12 @@ static func _build_nova(config: FrostNovaConfig, texts: DeathknightInfoUiConfig)
 		"hold": _number(config.hold_s),
 	}
 	section.add(InfoLine.create(texts.nova_format.format(values)))
+	if config.bolt_count > 0:
+		var bolts := {
+			"count": str(config.bolt_count),
+			"percent": _number(config.bolt_damage_percent_of_max_hp),
+		}
+		section.add(InfoLine.create(texts.nova_bolts_format.format(bolts)))
 	section.add(_build_availability_line(config.min_phase, texts))
 	return section
 

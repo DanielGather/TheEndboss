@@ -61,6 +61,7 @@ extends Resource
 	"Sturmangriff",
 	"Todesgriff",
 	"Frostnova",
+	"Frostblitz",
 ]
 
 @export_group("Farbstufen")

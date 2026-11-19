@@ -28,6 +28,7 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.DK_CHARGE: "dk_charge_dodge_chance",
 	CombatMechanic.Kind.DEATH_GRIP: "death_grip_dodge_chance",
 	CombatMechanic.Kind.FROST_NOVA: "frost_nova_dodge_chance",
+	CombatMechanic.Kind.FROST_BOLT: "frost_bolt_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -116,6 +117,8 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var death_grip_dodge_chance: float = 0.7
 ## Chance, rechtzeitig aus dem Kreis der Frostnova zu laufen (0 bis 1). Startwert 0,7.
 @export var frost_nova_dodge_chance: float = 0.7
+## Chance, einem Frostblitz im Eis der Frostnova auszuweichen (0 bis 1). Startwert 0,7.
+@export var frost_bolt_dodge_chance: float = 0.7
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.

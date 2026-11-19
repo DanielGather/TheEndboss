@@ -6,7 +6,8 @@ extends RefCounted
 ## aus `frozen_share`). Dann friert sie: Steht die Mitte der Figur nicht im Kreis, verliert sie
 ## `damage_percent_of_max_hp` Prozent ihres vollen Lebens. Danach liegt das Eis noch `hold_s` lang
 ## (Daniel 19.11.2026): Wer den Kreis in dieser Zeit verlässt, verliert den Anteil noch einmal, bei
-## jedem Verlassen. Dann beginnt die Pause. Zustand eines Echtzeit-Laufs; reine Mathematik, der
+## jedem Verlassen. Solange das Eis liegt, fliegen Frostblitze vom Rand auf die Figur
+## (`FrostBoltBarrage`). Dann beginnt die Pause. Zustand eines Echtzeit-Laufs; reine Mathematik, der
 ## Zufall kommt von außen (Regel 5).
 
 var _config: FrostNovaConfig
@@ -22,12 +23,14 @@ var _hold_ms: float = 0.0
 var _was_inside: bool = false
 var _safe_center: Vector2
 var _safe_radius: float = 0.0
+var _bolts: FrostBoltBarrage
 
 
 static func create(config: FrostNovaConfig, player_max_hp: float) -> FrostNovaAbility:
 	var nova := FrostNovaAbility.new()
 	nova._config = config
 	nova._player_max_hp = player_max_hp
+	nova._bolts = FrostBoltBarrage.create(config, player_max_hp)
 	return nova
 
 
@@ -60,14 +63,40 @@ func get_warning_progress() -> float:
 	return clampf(1.0 - _warning_ms / (_config.warning_s * 1000.0), 0.0, 1.0)
 
 
+## Die Frostblitze in der Luft (eine Kopie).
+func get_bolts() -> Array[ArcaneOrb]:
+	return _bolts.get_bolts()
+
+
 ## Der Schaden, den das Einfrieren macht (und jedes Verlassen des Kreises im Eis).
 func get_damage() -> float:
 	return _player_max_hp * _config.damage_percent_of_max_hp / 100.0
 
 
 ## Ein Schritt mit der Figur, der Phase und der Arena. `may_start` ist falsch, solange eine andere
-## Fähigkeit läuft: Eine fällige Nova wartet. Gibt den Schaden an der Figur zurück.
+## Fähigkeit läuft: Eine fällige Nova wartet. Danach fliegen die Frostblitze. Der Schaden geht durch
+## den Filter (`hit_filter`, `null` = jeder Treffer zählt): das Eis als `FROST_NOVA`, die Blitze als
+## `FROST_BOLT`. Gibt den Schaden an der Figur zurück.
 func advance(
+	delta_ms: float,
+	player: CircleHitbox,
+	phase: BossPhase.Phase,
+	may_start: bool,
+	arena_size: Vector2,
+	rng: RandomNumberGenerator,
+	hit_filter: PlayerHitFilter = null
+) -> float:
+	var damage := PlayerHitFilter.apply(
+		hit_filter,
+		CombatMechanic.Kind.FROST_NOVA,
+		_advance_ice(delta_ms, player, phase, may_start, arena_size, rng)
+	)
+	var bolt_damage := _bolts.advance(delta_ms, player, arena_size, rng, is_frozen())
+	return damage + PlayerHitFilter.apply(hit_filter, CombatMechanic.Kind.FROST_BOLT, bolt_damage)
+
+
+## Die Nova selbst: Pause, Warnung, Einfrieren und Eis. Gibt den Schaden zurück.
+func _advance_ice(
 	delta_ms: float,
 	player: CircleHitbox,
 	phase: BossPhase.Phase,

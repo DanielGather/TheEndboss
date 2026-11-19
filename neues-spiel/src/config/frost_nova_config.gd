@@ -30,6 +30,23 @@ extends Resource
 ## dieser Zeit verlässt, verliert den Anteil noch einmal. Der Boss steht dabei weiter.
 @export var hold_s: float = 4.0
 
+@export_group("Frostblitze")
+## So viele Frostblitze fliegen je Eis vom Rand auf die Figur (Daniel 19.11.2026); 0 = keine.
+@export var bolt_count: int = 6
+## Wann der erste fliegt, in Sekunden nach dem Einfrieren.
+@export var bolt_first_s: float = 0.3
+## Abstand zwischen zwei Blitzen, in Sekunden.
+@export var bolt_interval_s: float = 0.6
+## Tempo eines Blitzes in Einheiten pro Sekunde.
+@export var bolt_speed: float = 800.0
+## Radius eines Blitzes (für den Treffer), in Arena-Einheiten.
+@export var bolt_radius: float = 14.0
+## So weit startet ein Blitz mindestens von der Figur; liegt die zufällige Stelle am Rand näher,
+## startet er gegenüber. Höchstens die halbe kürzere Seite der Arena.
+@export var bolt_min_spawn_distance: float = 400.0
+## Schaden eines Blitzes in Prozent des vollen Lebens der Figur (beim Kampfstart).
+@export var bolt_damage_percent_of_max_hp: float = 10.0
+
 @export_group("Optik")
 ## Farbe der gefrorenen Fläche; die Deckkraft wächst mit der Warnung von 0 bis zu diesem Alpha.
 @export var frozen_color: Color = Color(0.92, 0.97, 1.0, 0.6)
@@ -40,6 +57,10 @@ extends Resource
 ## Höhe der waagerechten Streifen, aus denen die Fläche um den Kreis gezeichnet wird (kleiner =
 ## runder, aber mehr Rechtecke).
 @export var strip_height: float = 6.0
+## Farbe eines Frostblitzes.
+@export var bolt_color: Color = Color(0.7, 0.92, 1.0, 1.0)
+## Länge des Schweifs hinter einem Blitz, in Arena-Einheiten.
+@export var bolt_trail_length: float = 60.0
 
 
 ## Kommt sie in dieser Phase?
@@ -68,15 +89,32 @@ func validate() -> Array[String]:
 		"hold_s": hold_s,
 		"edge_width": edge_width,
 		"strip_height": strip_height,
+		"bolt_interval_s": bolt_interval_s,
+		"bolt_speed": bolt_speed,
+		"bolt_radius": bolt_radius,
+		"bolt_min_spawn_distance": bolt_min_spawn_distance,
 	}
 	for value_name in positive_values:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(value_name, positive_values[value_name])
 		)
-	problems.append_array(ConfigChecks.find_non_negative_problems("first_cast_s", first_cast_s))
-	problems.append_array(
-		ConfigChecks.find_range_problems(
-			"damage_percent_of_max_hp", damage_percent_of_max_hp, 0.0, 100.0
+	var non_negative_values: Dictionary[String, float] = {
+		"first_cast_s": first_cast_s,
+		"bolt_first_s": bolt_first_s,
+		"bolt_trail_length": bolt_trail_length,
+	}
+	for value_name in non_negative_values:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(value_name, non_negative_values[value_name])
 		)
-	)
+	if bolt_count < 0:
+		problems.append("bolt_count muss mindestens 0 sein (ist %d)." % bolt_count)
+	var percent_values: Dictionary[String, float] = {
+		"damage_percent_of_max_hp": damage_percent_of_max_hp,
+		"bolt_damage_percent_of_max_hp": bolt_damage_percent_of_max_hp,
+	}
+	for value_name in percent_values:
+		problems.append_array(
+			ConfigChecks.find_range_problems(value_name, percent_values[value_name], 0.0, 100.0)
+		)
 	return problems

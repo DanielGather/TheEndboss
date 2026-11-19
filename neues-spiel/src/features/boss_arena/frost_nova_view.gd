@@ -4,7 +4,8 @@ extends Node2D
 ## sich die ganze Arena weiß, bis auf den freien Kreis; die Fläche wird mit der Warnung deckender
 ## (Alpha der Config mal Fortschritt), der Rand um den Kreis ist voll sichtbar. Die Fläche besteht
 ## aus waagerechten Streifen links und rechts des Kreises (`strip_height`), weil Godot keine Fläche
-## mit Loch zeichnet. Die Szene führt nur aus: Sie zeigt, was ihr `show_nova` sagt. Sie liegt im
+## mit Loch zeichnet. Dazu zeigt sie die Frostblitze in der Luft (Kreis mit Schweif), auch wenn das
+## Eis schon weg ist. Die Szene führt nur aus: Sie zeigt, was ihr `show_nova` sagt. Sie liegt im
 ## Ursprung der Arena und fängt keine Klicks (ein `Node2D`).
 
 var _config: FrostNovaConfig = null
@@ -13,6 +14,7 @@ var _safe_radius: float = 0.0
 var _arena_size: Vector2 = Vector2.ZERO
 var _progress: float = 0.0
 var _is_showing: bool = false
+var _bolts: Array[ArcaneOrb] = []
 
 
 ## Farben, Randbreite und Streifenhöhe aus der Config der Frostnova.
@@ -21,19 +23,25 @@ func setup(config: FrostNovaConfig) -> void:
 	queue_redraw()
 
 
-## Zeigt die Warnung dieser Frostnova über einer Arena dieser Größe, solange sie warnt; sonst
-## nichts.
+## Zeigt die Warnung dieser Frostnova über einer Arena dieser Größe, solange sie warnt oder das Eis
+## liegt, und ihre Frostblitze.
 func show_nova(nova: FrostNovaAbility, arena_size: Vector2) -> void:
 	_is_showing = nova.is_busy()
 	_safe_center = nova.get_safe_center()
 	_safe_radius = nova.get_safe_radius()
 	_arena_size = arena_size
 	_progress = nova.get_warning_progress()
+	_bolts = nova.get_bolts()
 	queue_redraw()
 
 
 func is_showing() -> bool:
 	return _is_showing
+
+
+## So viele Frostblitze zeigt sie gerade.
+func get_bolt_count() -> int:
+	return _bolts.size()
 
 
 ## Die Farbe, in der die Fläche jetzt gezeichnet wird.
@@ -67,9 +75,19 @@ func get_frozen_rects() -> Array[Rect2]:
 
 
 func _draw() -> void:
-	if not _is_showing:
-		return
-	var color := get_current_color()
-	for rect in get_frozen_rects():
-		draw_rect(rect, color)
-	draw_arc(_safe_center, _safe_radius, 0.0, TAU, 96, _config.edge_color, _config.edge_width)
+	if _is_showing:
+		var color := get_current_color()
+		for rect in get_frozen_rects():
+			draw_rect(rect, color)
+		draw_arc(_safe_center, _safe_radius, 0.0, TAU, 96, _config.edge_color, _config.edge_width)
+	for bolt in _bolts:
+		_draw_bolt(bolt)
+
+
+## Ein Blitz: halb durchsichtiger Schweif gegen die Flugrichtung, Kreis in der Farbe, heller Kern.
+func _draw_bolt(bolt: ArcaneOrb) -> void:
+	var color := _config.bolt_color
+	var tail := bolt.position - bolt.velocity.normalized() * _config.bolt_trail_length
+	draw_line(tail, bolt.position, Color(color, color.a * 0.4), _config.bolt_radius)
+	draw_circle(bolt.position, _config.bolt_radius, color)
+	draw_circle(bolt.position, _config.bolt_radius * 0.5, Color.WHITE)

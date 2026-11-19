@@ -82,7 +82,14 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_string_contains(nova[0], "Du hast 5 s")
 	assert_string_contains(nova[0], "35 % seines Lebens")
 	assert_string_contains(nova[0], "Danach liegt das Eis noch 4 s")
-	assert_eq(nova[1], "Verfügbar: ab Phase 3")
+	assert_eq(
+		nova[1],
+		(
+			"Solange das Eis liegt, fliegen 6 Frostblitze vom Rand auf dich zu. Jeder zielt dorthin, "
+			+ "wo du beim Abflug stehst, und nimmt 10 % deines Lebens."
+		)
+	)
+	assert_eq(nova[2], "Verfügbar: ab Phase 3")
 
 
 func test_the_phases_list_their_abilities() -> void:

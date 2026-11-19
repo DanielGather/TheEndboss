@@ -76,3 +76,15 @@ func test_the_boss_reports_no_dodge_problem_for_the_naked_character() -> void:
 	var baseline := PlayerBaseline.create(400.0, 18.0, 250.0, 0.5, ARENA_SIZE)
 
 	assert_eq(boss.find_feasibility_problems(baseline), [] as Array[String])
+
+
+func test_the_frost_bolts_are_shown_on_the_ice() -> void:
+	var boss := _build_boss()
+	var player := CircleHitbox.create(START + Vector2(600.0, 0.0), 18.0)
+	boss.advance(2000.0, player, ARENA_SIZE)
+	boss.advance(5000.0, player, ARENA_SIZE)
+	assert_eq(_view(boss).get_bolt_count(), 0, "eingefroren, der erste Blitz kommt 0,3 s später")
+
+	boss.advance(300.0, player, ARENA_SIZE)
+
+	assert_eq(_view(boss).get_bolt_count(), 1)
