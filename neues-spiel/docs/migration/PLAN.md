@@ -810,6 +810,19 @@ Grundlage: `docs/PRD_Magnet_Pickup.md` (Version 1.0, Entscheidungen mit Daniel v
 - [x] **Etappe 1: Logik** — `MagnetPickupConfig` (Feld `magnet` der `DungeonConfig`), `MagnetSpawnTimer`, `MagnetSpawnPoint`, `MagnetField` mit `DungeonMagnet`, `LootPickup.force_magnet`, `pull_all`/`pull_landed` der Orbs und Drops — *neu*
 - [x] **Etappe 2: Szene und Abschluss** — Knoten `DungeonMagnets` in der Welt (Bild, Leuchtkreis, Ring, Text; ohne Sound), Info-Box, Dev-Knöpfe, Doku, Patchnotes — *neu*
 
+## Beute und Fortschrittskette (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Beute_Fortschrittskette.md` (Version 1.2, Entscheidungen mit Daniel vom 19. und 20.11.2026). Zweites der fünf PRDs, begonnen nach Daniels Abnahme des Magneten (20.11.2026). Vorab ein Umbau ohne Verhaltensänderung: `DungeonRunLoot` hält Orbs, Drops und Magnete statt der Welt.
+
+- [x] **Etappe 1: Beute-Tabellen und Pech-Ausgleich** — `LootEntryDef`, `LootTableDef`, `LootRoller`, `PityRuleDef`/`PityRulesConfig` mit `pity_rules.tres`, `PityState`, Spielstand Schema 16 (`meta_progression.loot_pity`); die Gegner-Drops bleiben in `EnemyDef.drops` — *neu*
+- [ ] **Etappe 2: Eisen-Teaser und Boss-Material** — Elite-Zusatztabelle, Material-Tabellen der Bosse, Einmal-Hinweis „Erstes Eisenerz“ — *neu*
+- [ ] **Etappe 3: Eisenteile in der Schmiede** — fünf Teile, Rezepte, Balancing-Check — *neu*
+- [ ] **Etappe 4: Schatz-Goblin** — Sprite, Spawn, Verhalten, Jackpot, Statistik, Optik — *neu*
+- [ ] **Etappe 5: Truhen und Lauf-Ende** — Truhe im Feld, Einsammeln, Öffnungs-Moment, Beuteliste — *neu*
+- [ ] **Etappe 6: Sound und Feedback** — Sounds, `legendary_sound`, seltene Blitze — *neu*
+- [ ] **Etappe 7: Dungeon-Freischaltung** — `UnlockConditionDef`, gesperrte Anzeige, Debug-Dummy — *neu*
+- [ ] **Etappe 8: Abschluss** — Dev-Werkzeuge, Patchnotes, Abnahmekriterien — *neu*
+
 ---
 
 ## Phase 10 – Plattform
