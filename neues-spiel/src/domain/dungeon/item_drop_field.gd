@@ -21,13 +21,18 @@ func spawn(
 
 
 ## Ein Schritt aller Items; gibt die zurück, die die Figur jetzt erreicht hat.
+## `pickup_radius_factor` vergrößert den Aufsammelradius (Relikte, PRD_Sockel_Praegen 8).
 func advance(
-	delta_ms: float, player_position: Vector2, config: ItemDropLootConfig
+	delta_ms: float,
+	player_position: Vector2,
+	config: ItemDropLootConfig,
+	pickup_radius_factor: float = 1.0
 ) -> Array[RolledItemDrop]:
 	var collected: Array[RolledItemDrop] = []
 	var remaining: Array[ItemPickup] = []
+	var radius := config.pickup_radius_px * pickup_radius_factor
 	for item in _drops:
-		if item.pickup.advance(delta_ms, player_position, config.pickup_radius_px, config.motion):
+		if item.pickup.advance(delta_ms, player_position, radius, config.motion):
 			collected.append(item.drop)
 		else:
 			remaining.append(item)

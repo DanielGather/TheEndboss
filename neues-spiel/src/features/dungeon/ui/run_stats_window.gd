@@ -19,6 +19,7 @@ var _bonuses: AbilityEffectTally = null
 var _hp: float = 0.0
 var _is_enabled: bool = false
 var _artwork_effects: ArtworkEffectSet = ArtworkEffectSet.new()
+var _relics: RelicEffectSet = RelicEffectSet.create_empty()
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _rows: VBoxContainer = %Rows
@@ -54,6 +55,7 @@ func set_hp(hp: float, _max_hp: float) -> void:
 func enable() -> void:
 	_is_enabled = true
 	_artwork_effects = GameState.get_active_artwork_effects()
+	_relics = GameState.get_active_relics()
 
 
 ## Der Lauf ist zu Ende (`run_finished`): Das Fenster öffnet sich nicht mehr.
@@ -113,6 +115,52 @@ func _refresh() -> void:
 	for line in ui_config.build_lines(_character, _bonuses, _hp, limits):
 		_rows.add_child(_build_row(line))
 	_add_artwork_effects()
+	_add_relics()
+
+
+## Der Abschnitt der Relikte (PRD_Sockel_Praegen 7.1): je Relikt Name in der Farbe der Stufe und
+## die Beschreibung mit den echten Werten; doppelte und nicht passende mit Grund. Im Debug-Build
+## dazu eine Zeile mit den rohen Werten der Relikte (`RunModifiers`). Ohne Relikte entfällt er.
+func _add_relics() -> void:
+	if _relics.relics.is_empty():
+		return
+	var game_content := GameState.game_content
+	var visual := game_content.relics.visual
+	_rows.add_child(_build_row(RunStatLine.heading(visual.run_heading)))
+	for active in _relics.relics:
+		var name_label := Label.new()
+		name_label.text = active.relic.display_name
+		if not active.is_active():
+			name_label.text += (
+				" (%s)"
+				% (
+					visual.duplicate_text
+					if active.status == ActiveRelic.Status.DUPLICATE
+					else visual.no_room_text
+				)
+			)
+		name_label.add_theme_color_override(&"font_color", visual.get_tier_color(active.relic.tier))
+		_rows.add_child(name_label)
+		var description_label := Label.new()
+		description_label.text = active.relic.describe(active.rolls_t)
+		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_rows.add_child(description_label)
+	if OS.is_debug_build():
+		var modifiers := RunModifiersBuilder.build({}, game_content.consumables, _relics)
+		var dev_label := Label.new()
+		dev_label.theme_type_variation = &"DimLabel"
+		dev_label.text = (
+			visual
+			. dev_modifiers_format
+			. format(
+				{
+					"choices": str(modifiers.extra_choices),
+					"radius": str(modifiers.pickup_radius_percent),
+					"damage": str(modifiers.ability_damage_percent),
+				}
+			)
+		)
+		_rows.add_child(dev_label)
 
 
 ## Der Abschnitt der Kunstwerk-Effekte: Überschrift, dann je Effekt Name und Erklärung. Ohne Effekt

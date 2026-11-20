@@ -121,6 +121,8 @@ var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
+## Der Schadensbonus der Relikte je Fähigkeit (PRD_Sockel_Praegen 4.3).
+var _relic_damage: Dictionary[DungeonAbility.Id, DamageBonusEffect] = {}
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _level_ups: DungeonLevelUps = null
@@ -173,8 +175,11 @@ func _ready() -> void:
 	)
 	_unlocked = UnlockedAbilities.create(_content.abilities, _config.upgrade_limits, ability_views)
 	_pick_initial_selection()
-	var run_modifiers := RunModifiersBuilder.build(start_consumables, _get_consumables())
+	var run_modifiers := RunModifiersBuilder.build(
+		start_consumables, _get_consumables(), GameState.get_active_relics()
+	)
 	start_consumables = {}
+	_relic_damage = run_modifiers.get_damage_effects()
 	_run.get_leveling().get_upgrades().apply_run_modifiers(run_modifiers)
 	_start_level_ups = run_modifiers.start_level_ups
 	_auto_cast = FireballAutoCast.new()
@@ -189,6 +194,7 @@ func _ready() -> void:
 		_rng.seed
 	)
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
+	_loot.relic_pickup_bonus = run_modifiers.pickup_radius_percent
 	_level_ups = DungeonLevelUps.create(
 		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
 	)
@@ -771,14 +777,17 @@ func _make_ability_frame() -> AbilityFrame:
 	)
 
 
-## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
+## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten, und der Bonus der Relikte.
 func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
-	return AbilityStats.select_applicable_upgrade_effects(
+	var effects := AbilityStats.select_applicable_upgrade_effects(
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		_content.abilities.upgrades,
 		_content.abilities.get_ability_tags()[ability_id]
 	)
+	if _relic_damage.has(ability_id):
+		effects.append(_relic_damage[ability_id])
+	return effects
 
 
 ## Treffer anwenden: erst die Kunstwerk-Effekte, dann Schaden und Schadenszahlen

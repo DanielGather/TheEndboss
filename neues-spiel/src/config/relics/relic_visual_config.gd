@@ -44,6 +44,42 @@ extends Resource
 @export var socket_no_room_format: String = "⚠ {relic} passt nicht mehr – umprägen"
 ## Hinweis unter den Sockeln.
 @export var sockets_dungeon_hint: String = "Relikte wirken nur im Dungeon"
+## Zusatz eines Relikts, das nicht wirkt, weil ein gleiches mit besserem Wurf wirkt.
+@export var duplicate_text: String = "doppelt – wirkt nicht"
+## Zusatz eines Relikts, das nach einer Config-Änderung nicht mehr auf sein Item passt.
+@export var no_room_text: String = "passt nicht mehr – umprägen"
+
+@export_group("Dungeon")
+## Beschriftung der Zeile in der Vorbereitung (Dungeon-Auswahl).
+@export var active_relics_label: String = "Aktive Relikte:"
+## Ohne geprägte Relikte im aktiven Raster.
+@export var no_active_relics_text: String = "keine (beim Juwelier prägen)"
+## Kantenlänge der Steine in der Vorbereitung.
+@export var preparation_icon_size_px: int = 22
+## Überschrift im Tab-Fenster des Laufs.
+@export var run_heading: String = "Relikte"
+## Dev-Zeile im Tab-Fenster (nur Debug-Build); Platzhalter `{choices}`, `{radius}`, `{damage}`.
+@export var dev_modifiers_format: String = "Dev: Karten +{choices}, Radius +{radius}, {damage}"
+
+@export_group("Regeln-Fenster")
+## Überschrift der Grundregeln.
+@export var info_rules_heading: String = "So funktionieren Relikte"
+## Die Grundregeln; Platzhalter `{sockets}` (Sockel-Regel), `{cost}` (Prägen Selten) und
+## `{major_cost}` (Prägen Legendär/Verflucht).
+@export var info_rules_lines: Array[String] = [
+	"Relikte findest du in Silber- und Gold-Truhen. Im Lager liegen sie als Stein (1×1 oder 1×2).",
+	"Beim Juwelier prägst du sie auf ein Item; dabei verschwinden sie. Sockel: {sockets}.",
+	"Prägen kostet {cost} (Legendär und Verflucht {major_cost}); ein 1×2-Relikt braucht 2 Sockel.",
+	"Relikte wirken nur im Dungeon und nur, wenn das Item im aktiven Raster liegt.",
+	"Gleiche Relikte wirken nur einmal: Es zählt der beste Wurf. Verschiedene addieren sich.",
+	"Umprägen zieht ein Relikt mit seinem Wurf auf ein anderes Item um; Leeren zerstört es.",
+]
+## Überschrift der Liste aller Relikte.
+@export var info_catalog_heading: String = "Alle Relikte"
+## Je Relikt; Platzhalter `{name}`, `{tier}`, `{sockets}`, `{description}` (mit Bereich).
+@export var info_relic_format: String = "{name} ({tier}, {sockets}): {description}"
+
+@export_group("Hinweise")
 ## Hinweis, wenn ein Relikt ins aktive Raster soll.
 @export
 var active_grid_rejected_text: String = "Relikte wirken nur geprägt – präge sie beim Juwelier."
@@ -112,6 +148,13 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems(
 			"socket_no_room_format", socket_no_room_format, PackedStringArray(["relic"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"info_relic_format",
+			info_relic_format,
+			PackedStringArray(["name", "tier", "sockets", "description"])
 		)
 	)
 	for text_name: String in [

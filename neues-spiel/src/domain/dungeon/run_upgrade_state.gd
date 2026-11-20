@@ -19,6 +19,8 @@ var pity_before_roll: int = 0
 var extra_rerolls: int = 0
 ## Verbannungen zusätzlich zur Config (`RunModifiers.extra_banishes`, Bannsiegel).
 var extra_banishes: int = 0
+## Zusätzliche Karten je Level-up (Relikte); `UpgradeRoller` begrenzt sie.
+var extra_choices: int = 0
 ## Wie oft in diesem Lauf schon verbannt wurde.
 var banishes_used: int = 0
 
@@ -157,11 +159,12 @@ func is_maxed(option_id: String) -> bool:
 	)
 
 
-## Übernimmt, was Verbrauchsgüter (und später Relikte) am Level-up ändern
-## (PRD_Verbrauchsgueter_Verbannen 4.1).
+## Übernimmt, was Verbrauchsgüter und Relikte am Level-up ändern (PRD_Verbrauchsgueter_Verbannen
+## 4.1, PRD_Sockel_Praegen 4.3).
 func apply_run_modifiers(modifiers: RunModifiers) -> void:
 	extra_rerolls = modifiers.extra_rerolls
 	extra_banishes = modifiers.extra_banishes
+	extra_choices = modifiers.extra_choices
 
 
 ## Verbannt diese Option für den Rest des Laufs und zählt die Verbannung.

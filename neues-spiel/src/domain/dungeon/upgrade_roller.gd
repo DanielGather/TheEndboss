@@ -63,10 +63,10 @@ static func _draw_cards(
 	)
 	if pity_is_due:
 		var legendaries := _filter_by_rarity(drawable, UpgradeRarity.Rarity.LEGENDARY)
-		if not legendaries.is_empty() and cards.size() < config.choices_per_level_up:
+		if not legendaries.is_empty() and cards.size() < _choice_count(state, config):
 			cards.append(_pick_weighted(legendaries, rng))
 
-	while cards.size() < config.choices_per_level_up:
+	while cards.size() < _choice_count(state, config):
 		var next_card := _draw_by_rarity(drawable, cards, config, rng)
 		if next_card == null:
 			break
@@ -335,7 +335,7 @@ static func _pick_fillers(
 		var is_available := (
 			config.filler_upgrade_ids.has(option.id) and not state.is_maxed(option.id)
 		)
-		if is_available and fillers.size() < config.choices_per_level_up:
+		if is_available and fillers.size() < _choice_count(state, config):
 			fillers.append(option)
 	return fillers
 
@@ -362,3 +362,8 @@ static func _sort_by_rarity(cards: Array[AbilityUpgradeOption]) -> Array[Ability
 	for rarity in order:
 		sorted_cards.append_array(_filter_by_rarity(cards, rarity))
 	return sorted_cards
+
+
+## Karten je Level-up: die der Config plus die der Relikte, höchstens `max_choices_per_level_up`.
+static func _choice_count(state: RunUpgradeState, config: UpgradePoolConfig) -> int:
+	return mini(config.choices_per_level_up + state.extra_choices, config.max_choices_per_level_up)

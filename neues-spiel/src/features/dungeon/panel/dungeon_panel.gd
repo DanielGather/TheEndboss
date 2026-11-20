@@ -71,6 +71,7 @@ func refresh() -> void:
 	for choice in choices:
 		_add_bar(choice, dungeon_content, progress)
 	_preparation.refresh(GameState.game_content.consumables, GameState.get_consumable_stock())
+	_preparation.show_relics(GameState.get_active_relics(), GameState.game_content)
 
 
 ## Die Leisten von oben nach unten (nur lesen).

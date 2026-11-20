@@ -49,6 +49,7 @@ extends Resource
 	"Stärke und Stufen",
 	"Passivbaum",
 	"Beute",
+	"Relikte",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

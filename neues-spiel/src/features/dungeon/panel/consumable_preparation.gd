@@ -14,6 +14,7 @@ static var _remembered: Dictionary[String, int] = {}
 
 var _catalog: ConsumableCatalog = null
 var _stock: Dictionary[String, int] = {}
+var _relic_row: HFlowContainer = null
 
 @onready var _heading_label: Label = %PreparationHeading
 @onready var _empty_label: Label = %EmptyLabel
@@ -37,6 +38,58 @@ func refresh(catalog: ConsumableCatalog, stock: Dictionary[String, int]) -> void
 		has_any = true
 		_add_row(consumable)
 	_empty_label.visible = not has_any
+
+
+## Die Zeile „Aktive Relikte“ (PRD_Sockel_Praegen 7.1): je geprägtes Relikt im aktiven Raster sein
+## Stein mit Tooltip; doppelte und nicht passende ausgegraut, mit Grund.
+func show_relics(relics: RelicEffectSet, game_content: GameContent) -> void:
+	if _relic_row == null:
+		_relic_row = HFlowContainer.new()
+		_relic_row.name = "ActiveRelics"
+		add_child(_relic_row)
+	for old_part in _relic_row.get_children():
+		_relic_row.remove_child(old_part)
+		old_part.queue_free()
+	var visual := game_content.relics.visual
+	var label := Label.new()
+	label.text = visual.active_relics_label
+	label.theme_type_variation = &"DimLabel"
+	_relic_row.add_child(label)
+	if relics.relics.is_empty():
+		var none_label := Label.new()
+		none_label.text = visual.no_active_relics_text
+		none_label.theme_type_variation = &"DimLabel"
+		_relic_row.add_child(none_label)
+		return
+	for active in relics.relics:
+		var gem := RelicGemIcon.new()
+		gem.setup(
+			active.relic, visual.get_tier_color(active.relic.tier), visual.preparation_icon_size_px
+		)
+		gem.mouse_filter = Control.MOUSE_FILTER_STOP
+		var lines := RelicLook.describe_lines(active.relic, active.rolls_t, game_content)
+		lines.push_front(active.relic.display_name)
+		if not active.is_active():
+			gem.modulate = Color(1.0, 1.0, 1.0, 0.35)
+			var reason := (
+				visual.duplicate_text
+				if active.status == ActiveRelic.Status.DUPLICATE
+				else visual.no_room_text
+			)
+			lines.append(reason)
+		gem.tooltip_text = "\n".join(lines)
+		_relic_row.add_child(gem)
+
+
+## Die Tooltips der Steine in der Zeile „Aktive Relikte“ (für Tests).
+func get_relic_tooltips() -> Array[String]:
+	var tooltips: Array[String] = []
+	if _relic_row == null:
+		return tooltips
+	for part in _relic_row.get_children():
+		if part is RelicGemIcon:
+			tooltips.append((part as Control).tooltip_text)
+	return tooltips
 
 
 ## Die eingesetzten Verbrauchsgüter (ID -> Anzahl über 0).

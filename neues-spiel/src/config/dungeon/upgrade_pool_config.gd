@@ -9,6 +9,8 @@ extends Resource
 @export_group("Karten")
 ## Karten pro Level-up (1 bis 6). Beispiel: 3.
 @export_range(1, 6) var choices_per_level_up: int = 3
+## Höchstens so viele Karten, auch mit Relikten (Seherauge, PRD_Sockel_Praegen 4.3).
+@export_range(1, 6) var max_choices_per_level_up: int = 6
 
 @export_group("Neu würfeln")
 ## Wie oft der Spieler die Karten eines Level-ups in einem Lauf neu würfeln darf (mindestens 0,
@@ -103,6 +105,13 @@ func validate() -> Array[String]:
 	if choices_per_level_up < 1 or choices_per_level_up > 6:
 		problems.append(
 			"choices_per_level_up muss von 1 bis 6 sein (ist %d)." % choices_per_level_up
+		)
+	if max_choices_per_level_up < choices_per_level_up or max_choices_per_level_up > 6:
+		problems.append(
+			(
+				"max_choices_per_level_up muss von choices_per_level_up bis 6 sein (ist %d)."
+				% max_choices_per_level_up
+			)
 		)
 	if rerolls_per_run < 0:
 		problems.append("rerolls_per_run darf nicht negativ sein (ist %d)." % rerolls_per_run)

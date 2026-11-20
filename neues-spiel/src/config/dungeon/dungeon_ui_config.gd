@@ -139,6 +139,9 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 ## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
 ## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
+## Bis zu so vielen Karten gilt die volle Mindestbreite; mehr Karten (Seherauge, PRD_Sockel_Praegen
+## 4.3) teilen sich diese Breite, damit alle auf den Bildschirm passen.
+@export var level_up_cards_at_full_width: int = 4
 ## Abstand zwischen den Karten in Pixeln der Basisauflösung.
 @export var level_up_card_gap_px: int = 32
 ## Abstand der Karten zum Rand des Bildschirms in Pixeln der Basisauflösung.
@@ -454,6 +457,13 @@ func validate() -> Array[String]:
 		problems.append_array(
 			ConfigChecks.find_template_problems(
 				property_name, str(get(property_name)), templates[property_name]
+			)
+		)
+	if level_up_cards_at_full_width <= 0:
+		problems.append(
+			(
+				"level_up_cards_at_full_width muss größer als 0 sein (ist %d)."
+				% level_up_cards_at_full_width
 			)
 		)
 	if level_up_card_min_width_px <= 0:

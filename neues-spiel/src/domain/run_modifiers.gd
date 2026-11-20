@@ -1,6 +1,6 @@
 class_name RunModifiers
 extends RefCounted
-## Was Verbrauchsgüter (und später Relikte) an einem Dungeon-Lauf ändern (PRD_Verbrauchsgueter_
+## Was Verbrauchsgüter und Relikte an einem Dungeon-Lauf ändern (PRD_Verbrauchsgueter_
 ## Verbannen 4.1): vor Laufbeginn aus allen Quellen gebaut (`RunModifiersBuilder`) und dem Lauf
 ## übergeben; Level-up und Lauf lesen nur diese eine Struktur. Neue Felder haben immer einen
 ## neutralen Standardwert (0, 1.0, `false`).
@@ -23,3 +23,14 @@ var pickup_radius_percent: float = 0.0
 ## Ohne Quellen: alles neutral.
 static func create_neutral() -> RunModifiers:
 	return RunModifiers.new()
+
+
+## Je Fähigkeit mit Bonus ein Schadens-Effekt in Prozent (0,17 → 17), der in dieselbe Summe wie die
+## Upgrades geht (`AbilityEffectTally.damage_bonus_percent`): × (1 + Upgrades + Relikte).
+func get_damage_effects() -> Dictionary[DungeonAbility.Id, DamageBonusEffect]:
+	var effects: Dictionary[DungeonAbility.Id, DamageBonusEffect] = {}
+	for ability in ability_damage_percent:
+		var effect := DamageBonusEffect.new()
+		effect.percent = ability_damage_percent[ability] * 100.0
+		effects[ability] = effect
+	return effects

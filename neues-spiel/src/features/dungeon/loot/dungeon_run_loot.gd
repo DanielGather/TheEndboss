@@ -24,6 +24,9 @@ const BONUS_SEED_OFFSET: int = 3
 ## Abstand des Seeds der Truhen zum Seed des Laufs.
 const CHEST_SEED_OFFSET: int = 5
 
+## Der Bonus der Relikte auf den Aufsammelradius (0,3 = +30 %, PRD_Sockel_Praegen 8): für EXP-Orbs
+## und Item-Drops, nicht für Truhen und Magnete. Die Welt setzt ihn zu Laufbeginn.
+var relic_pickup_bonus: float = 0.0
 var _config: DungeonConfig
 var _pity_rules: PityRulesConfig
 var _goblin_spill_table: LootTableDef
@@ -168,10 +171,11 @@ func collect(
 	if is_magnet_picked and _config.magnet.pulls_chests:
 		for field_chest in _chests.take_all():
 			_take_chest(field_chest, run)
-	var collected_xp := _orbs.advance(
-		delta_ms, player_position, _config.exp_orb, pickup_radius_factor
-	)
-	for collected_drop in _drops.advance(delta_ms, player_position, _config.item_drop):
+	var relic_factor := pickup_radius_factor + relic_pickup_bonus
+	var collected_xp := _orbs.advance(delta_ms, player_position, _config.exp_orb, relic_factor)
+	for collected_drop in _drops.advance(
+		delta_ms, player_position, _config.item_drop, 1.0 + relic_pickup_bonus
+	):
 		run.collect_loot(collected_drop.item_id, collected_drop.quantity)
 		if collected_drop.is_rare:
 			_rare_item_ids[collected_drop.item_id] = true

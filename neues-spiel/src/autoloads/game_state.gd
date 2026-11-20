@@ -614,6 +614,35 @@ func destroy_item(instance_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Die Relikte der Items im aktiven Raster für einen Dungeon-Lauf (PRD_Sockel_Praegen 7), wie
+## `get_active_artwork_effects`: gleiche nur einmal (bester Wurf), nicht passende wirken nicht. Der
+## Bosskampf fragt das nie.
+func get_active_relics() -> RelicEffectSet:
+	if not has_game():
+		return RelicEffectSet.create_empty()
+	var candidates: Array[ActiveRelic] = []
+	for grid_entry in save_data.active_grid:
+		var sockets := ItemSockets.of(
+			grid_entry.instance_id,
+			game_content.get_item(grid_entry.item_id),
+			ItemQuality.get_tier(save_data.item_qualities, grid_entry.instance_id),
+			get_relics(),
+			game_content
+		)
+		for index in sockets.minted.size():
+			var relic := game_content.relics.get_relic(sockets.minted[index].relic_id)
+			if relic != null:
+				candidates.append(
+					ActiveRelic.create(
+						relic,
+						sockets.minted[index].rolls_t,
+						grid_entry.instance_id,
+						sockets.fits[index]
+					)
+				)
+	return RelicEffectSet.build(candidates)
+
+
 ## Die Relikte des Spielstands (Würfe im Lager, Sockel, wartende Funde).
 func get_relics() -> RelicHoldings:
 	if not has_game():

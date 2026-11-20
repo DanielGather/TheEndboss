@@ -107,6 +107,7 @@ func show_choices(
 		_cards.add_child(card)
 		card.show_option(option, ui_config, pick_counts.get(option.id, 0), upgrade_pool)
 		card.chosen.connect(_on_card_chosen)
+	_fit_cards(options.size())
 	_link_focus()
 	_hint_label.text = _build_hint(options.size())
 	visible = true
@@ -313,3 +314,16 @@ func _clear() -> void:
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
+
+
+## Mehr Karten als `level_up_cards_at_full_width` teilen sich deren Breite: Die Mindestbreite jeder
+## Karte schrumpft, damit alle nebeneinander auf den Bildschirm passen.
+func _fit_cards(count: int) -> void:
+	if count <= ui_config.level_up_cards_at_full_width:
+		return
+	var width := (
+		float(ui_config.level_up_card_min_width_px * ui_config.level_up_cards_at_full_width)
+		/ float(count)
+	)
+	for card in _cards.get_children():
+		(card as Control).custom_minimum_size.x = width

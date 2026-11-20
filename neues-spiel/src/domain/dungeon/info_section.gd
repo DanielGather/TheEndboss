@@ -35,6 +35,8 @@ enum Category {
 	## Was ein Boss nach dem Sieg geben kann: Item-Auswahl mit den Werten der Teile und Material
 	## (Wunsch von Daniel vom 20.11.2026, `BossLootInfoBuilder`), im „i“ der Boss-Auswahl.
 	BOSS_LOOT,
+	## Relikte: Regeln und Katalog (PRD_Sockel_Praegen 7.1, `RelicInfoBuilder`).
+	RELICS,
 }
 
 ## Die Überschrift.
