@@ -120,14 +120,14 @@ func test_the_magnet_button_places_a_magnet_at_once() -> void:
 
 func test_the_magnet_effect_button_pulls_the_orbs_at_once() -> void:
 	var world := build_world(true)
-	world.get_exp_orbs().spawn(Vector2(200.0, 200.0), 5, config.exp_orb, seeded(1))
+	world.get_loot().get_exp_orbs().spawn(Vector2(200.0, 200.0), 5, config.exp_orb, seeded(1))
 	world.run_frame(FRAME_S)
 	var button := _panel(world).get_node("%MagnetPullButton") as Button
 
 	button.pressed.emit()
 
 	assert_eq(button.text, "Magnet-Wirkung sofort auslösen")
-	assert_eq(world.get_exp_orbs().get_orbs()[0].pickup.state, LootPickup.State.MAGNET)
+	assert_eq(world.get_loot().get_exp_orbs().get_orbs()[0].pickup.state, LootPickup.State.MAGNET)
 
 
 func test_the_panel_shows_the_pity_counter_and_the_lifesteal_budget() -> void:

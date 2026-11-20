@@ -21,7 +21,7 @@ func _choose(world: DungeonWorld, option_id: String, times: int = 1) -> void:
 ## Legt einen Orb auf die Figur, damit der nächste Schritt ihn einsammelt.
 func _drop_orb_on_the_player(world: DungeonWorld) -> void:
 	var config := world._config.exp_orb
-	world._orbs.spawn(world.get_player().position, 1, config, seeded(9))
+	world.get_loot().get_exp_orbs().spawn(world.get_player().position, 1, config, seeded(9))
 	for step in 5:
 		world.run_frame(FRAME_S)
 

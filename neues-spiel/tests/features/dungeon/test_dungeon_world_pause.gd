@@ -119,7 +119,7 @@ func test_the_pause_holds_enemies_spawns_time_and_orbs() -> void:
 	# Figur und schwebt (LootMotion).
 	var world := build_world()
 	play_frames(world, 40)
-	world.get_exp_orbs().spawn(Vector2(400.0, 400.0), 5, config.exp_orb, seeded(3))
+	world.get_loot().get_exp_orbs().spawn(Vector2(400.0, 400.0), 5, config.exp_orb, seeded(3))
 	play_frames(world, 1)
 	assert_gt(world.get_horde().get_alive_count(), 0, "ein Gegner zum Beobachten")
 	world.set_process(true)
@@ -128,7 +128,7 @@ func test_the_pause_holds_enemies_spawns_time_and_orbs() -> void:
 	var alive := world.get_horde().get_alive_count()
 	var enemy := world.get_horde().get_enemies()[0]
 	var enemy_position := enemy.position
-	var orb := world.get_exp_orbs().get_orbs()[0]
+	var orb := world.get_loot().get_exp_orbs().get_orbs()[0]
 	var orb_position := orb.pickup.get_display_position()
 
 	await _wait_real_frames(30)

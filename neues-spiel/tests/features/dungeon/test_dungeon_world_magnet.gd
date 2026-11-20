@@ -48,7 +48,7 @@ func test_walking_to_the_magnet_pulls_every_orb_and_their_xp_arrives() -> void:
 	var world := build_world()
 	_play_seconds(world, 60)
 	for corner: Vector2 in [Vector2(100, 100), Vector2(2900, 100), Vector2(2900, 1600)]:
-		world.get_exp_orbs().spawn(corner, 5, config.exp_orb, seeded(1))
+		world.get_loot().get_exp_orbs().spawn(corner, 5, config.exp_orb, seeded(1))
 	play_frames(world, 20)
 	var magnet := _magnets(world).get_field().get_magnets()[0]
 
@@ -56,10 +56,10 @@ func test_walking_to_the_magnet_pulls_every_orb_and_their_xp_arrives() -> void:
 	play_frames(world, 1)
 
 	assert_eq(_magnets(world).get_field().get_magnets().size(), 0, "aufgehoben")
-	for orb in world.get_exp_orbs().get_orbs():
+	for orb in world.get_loot().get_exp_orbs().get_orbs():
 		assert_eq(orb.pickup.state, LootPickup.State.MAGNET)
 	play_frames(world, 200)
-	assert_eq(world.get_exp_orbs().get_orbs().size(), 0)
+	assert_eq(world.get_loot().get_exp_orbs().get_orbs().size(), 0)
 	assert_eq(world.get_run().get_leveling().get_level(), 2)
 
 

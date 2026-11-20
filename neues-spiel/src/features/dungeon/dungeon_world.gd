@@ -111,8 +111,7 @@ var _dev_only_legendary: bool = false
 var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _numbers: DungeonDamageNumbers = null
 var _hit_applier: DungeonHitApplier = null
-var _orbs: ExpOrbField = null
-var _drops: ItemDropField = null
+var _loot: DungeonRunLoot = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
@@ -128,9 +127,6 @@ var _offered_choices: Array[AbilityUpgradeOption] = []
 @onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
 @onready var _enemies: DungeonEnemies = %Enemies
 @onready var _fireball: DungeonFireball = %Fireball
-@onready var _orbs_view: ExpOrbsView = %ExpOrbs
-@onready var _drops_view: ItemDropsView = %ItemDrops
-@onready var _magnets: DungeonMagnets = %Magnets
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
 @onready var _ability_list: AbilityListBar = %AbilityList
@@ -173,12 +169,15 @@ func _ready() -> void:
 	_unlocked = UnlockedAbilities.create(_content.abilities, _config.upgrade_limits, ability_views)
 	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
-	_orbs = ExpOrbField.new()
-	_drops = ItemDropField.new()
-	_magnets.setup(_config.magnet, _config.world_size, _rng.seed + 2, _orbs, _drops, _numbers)
-	_orbs_view.config = _config.exp_orb
-	_drops_view.config = _config.item_drop
-	_drops_view.game_content = GameState.game_content
+	_loot = DungeonRunLoot.create(
+		_config,
+		GameState.game_content,
+		%ExpOrbs as ExpOrbsView,
+		%ItemDrops as ItemDropsView,
+		%Magnets as DungeonMagnets,
+		_rng.seed + 2,
+		_numbers
+	)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
@@ -400,12 +399,8 @@ func get_enemy_views() -> DungeonEnemies:
 	return _enemies
 
 
-func get_exp_orbs() -> ExpOrbField:
-	return _orbs
-
-
-func get_item_drops() -> ItemDropField:
-	return _drops
+func get_loot() -> DungeonRunLoot:
+	return _loot
 
 
 ## Die Upgrades, die gerade zur Wahl stehen (leer, wenn kein Level-up wartet).
@@ -483,8 +478,8 @@ func _connect_screens() -> void:
 		func(is_enabled: bool) -> void: _dev_only_legendary = is_enabled
 	)
 	_dev_panel.ghostfire_requested.connect(_dev_afflict_ghostfire)
-	_dev_panel.magnet_spawn_requested.connect(_magnets.spawn_now)
-	_dev_panel.magnet_pull_requested.connect(_magnets.pull_now)
+	_dev_panel.magnet_spawn_requested.connect((%Magnets as DungeonMagnets).spawn_now)
+	_dev_panel.magnet_pull_requested.connect((%Magnets as DungeonMagnets).pull_now)
 
 
 func _run_running_frame(delta_ms: float) -> void:
@@ -573,30 +568,23 @@ func _run_dying_frame(delta_ms: float) -> void:
 	_update_views()
 
 
-## Jeder Tote lässt einen EXP-Orb (seine `xp_reward`) und seine ausgewürfelten Drops fallen
-## (`EnemyDrops`, zwei Würfe je Eintrag).
+## Jeder Tote ist zu hören und lässt seine Beute fallen (`DungeonRunLoot`).
 func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
 		DungeonAudioCues.play_death(death)
-		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, _rng)
-		var loot_multiplier := _modifiers.get_loot_multiplier()
-		var bonus_points := _dungeon.get_drop_chance_bonus_points(_tier)
-		for rolled_drop in EnemyDrops.roll(
-			death.enemy_def.drops, _rng, loot_multiplier, bonus_points
-		):
-			_drops.spawn(death.position, rolled_drop, _config.item_drop, _rng)
+	_loot.drop_from(
+		deaths, _modifiers.get_loot_multiplier(), _dungeon.get_drop_chance_bonus_points(_tier), _rng
+	)
 
 
-## Erst die Magnete (ziehen Beute an), dann Orbs und Items, die die Figur erreicht haben: EXP
-## gutschreiben (vielleicht ein Level-up), Items in die Beute des Laufs (gebucht erst am Ende).
+## Sammelt ein (`DungeonRunLoot.collect`) und schreibt die EXP gut (vielleicht ein Level-up). Gibt
+## zurück, wie viele Orbs eingesammelt wurden.
 func _collect_loot(delta_ms: float) -> int:
 	var radius_factor := 1.0 + _run_bonuses.pickup_radius_bonus_percent / 100.0
-	_magnets.advance(delta_ms, _run.get_elapsed_seconds(), _player.position, radius_factor)
-	var collected_xp := _orbs.advance(delta_ms, _player.position, _config.exp_orb, radius_factor)
-	for collected_drop in _drops.advance(delta_ms, _player.position, _config.item_drop):
-		_run.collect_loot(collected_drop.item_id, collected_drop.quantity)
-	gain_xp(collected_xp)
-	return _orbs.get_last_collected_count()
+	gain_xp(
+		_loot.collect(delta_ms, _run.get_elapsed_seconds(), _player.position, radius_factor, _run)
+	)
+	return _loot.get_exp_orbs().get_last_collected_count()
 
 
 ## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner; ihre Treffer
@@ -944,8 +932,7 @@ func _update_views() -> void:
 	_hud.show_run(_run, _horde.get_alive_count())
 	_refresh_ability_list()
 	_enemies.sync(_horde)
-	_orbs_view.sync(_orbs, _player.position)
-	_drops_view.sync(_drops, _player.position)
+	_loot.sync_views(_player.position)
 	if _dev_panel.visible:
 		var upgrade_state := _run.get_leveling().get_upgrades()
 		_dev_panel.show_state(upgrade_state.pity_counter, _lifesteal_budget.get_budget())
