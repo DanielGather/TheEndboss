@@ -1,0 +1,91 @@
+class_name ChestInfoBuilder
+extends RefCounted
+## Die Truhen im Regeln-Fenster des Dungeons (Regel 12, PRD_Beute_Fortschrittskette 4.3 und 8), auf
+## der Seite „Beute“: ein Abschnitt mit den Regeln (Chance der Elites, Grenze je Lauf, hinlaufen,
+## Stufen-Chancen dieser Dungeon-Stufe, Pech-Ausgleich für Gold) und je Stufe ein Abschnitt mit dem
+## Inhalt. Nur in einem Dungeon mit Truhen-Tabellen und nur, wenn Truhen an sind. Texte aus der
+## `DungeonInfoUiConfig`, Zahlen aus den Configs.
+
+
+static func build(
+	game_content: GameContent, dungeon: DungeonDef, tier: int, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var sections: Array[InfoSection] = []
+	var config := game_content.dungeon.chests
+	if not has_chests(config, dungeon):
+		return sections
+	sections.append(_build_rules(game_content, config, tier, texts))
+	var headings: Array[String] = [
+		texts.chest_bronze_heading, texts.chest_silver_heading, texts.chest_gold_heading
+	]
+	for chest_tier: ChestTier.Tier in ChestTier.Tier.values():
+		var section := InfoSection.create(headings[chest_tier], InfoSection.Category.DROPS)
+		for table in dungeon.loot.get_chest_tables(chest_tier):
+			_add_table(section, table, game_content, texts)
+		sections.append(section)
+	return sections
+
+
+## Fallen in diesem Dungeon Truhen?
+static func has_chests(config: ChestConfig, dungeon: DungeonDef) -> bool:
+	return config != null and config.enabled and dungeon.loot != null and dungeon.loot.has_chests()
+
+
+static func _build_rules(
+	game_content: GameContent, config: ChestConfig, tier: int, texts: DungeonInfoUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.chest_heading, InfoSection.Category.DROPS)
+	var drop_percent := UpgradeStrengthTexts.format_number(config.elite_chest_chance * 100.0)
+	section.add(
+		InfoLine.create(
+			texts.chest_drop_format.format(
+				{"percent": drop_percent, "max": str(config.max_elite_chests_per_run)}
+			)
+		)
+	)
+	section.add(InfoLine.create(texts.chest_collect_text))
+	var weights := ChestRoller.get_tier_weights(config, tier)
+	var total := weights[0] + weights[1] + weights[2]
+	var shares: Array[String] = []
+	for weight in weights:
+		shares.append(UpgradeStrengthTexts.format_number(roundf(weight / total * 1000.0) / 10.0))
+	section.add(
+		InfoLine.create(
+			texts.chest_tiers_format.format(
+				{"tier": str(tier), "bronze": shares[0], "silver": shares[1], "gold": shares[2]}
+			)
+		)
+	)
+	var rule := game_content.dungeon.pity_rules.find_rule(config.pity_key)
+	if rule != null:
+		section.add(
+			InfoLine.create(
+				texts.chest_gold_pity_format.format({"count": str(rule.guarantee_after)})
+			)
+		)
+	return section
+
+
+## Die Einträge einer Tabelle: erst die sicheren, dann die Auswahl („Dazu 1 aus:“), dann die mit
+## Chance.
+static func _add_table(
+	section: InfoSection, table: LootTableDef, game_content: GameContent, texts: DungeonInfoUiConfig
+) -> void:
+	for entry in table.guaranteed:
+		section.add(
+			LootInfoLines.create_line(
+				entry, texts.boss_material_guaranteed_format, game_content, texts
+			)
+		)
+	if table.pick_count > 0 and not table.weighted.is_empty():
+		section.add(
+			InfoLine.create(texts.chest_pick_format.format({"count": str(table.pick_count)}))
+		)
+		for entry in table.weighted:
+			section.add(
+				LootInfoLines.create_line(entry, texts.chest_choice_format, game_content, texts)
+			)
+	for entry in table.independent:
+		section.add(
+			LootInfoLines.create_line(entry, texts.chest_chance_format, game_content, texts)
+		)

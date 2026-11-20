@@ -1,0 +1,93 @@
+extends DungeonInfoTestCase
+
+# Regel 12 und PRD_Beute_Fortschrittskette 4.3 und 8: Die Seite „Beute“ der Krypta erklärt die
+# Truhen: wie oft sie fallen, dass man hinlaufen muss, die Stufen-Chancen dieser Dungeon-Stufe (je
+# Stufe über 1 wandert 1 Gewicht von Bronze zu Gold), den Pech-Ausgleich und den Inhalt jeder Stufe.
+# Der Schatz-Goblin nennt seine Truhe. Ohne Truhen-Tabellen oder abgeschaltet: nichts.
+
+
+func _lines(tier: int, heading: String) -> Array[String]:
+	return _texts_of(_build(tier), heading)
+
+
+func test_the_drop_rules_and_the_tier_chances() -> void:
+	var lines := _lines(1, "Truhen")
+
+	assert_eq(lines[0], "Elites hinterlassen mit 4 % eine Truhe, höchstens 3 je Lauf")
+	assert_eq(
+		lines[1],
+		(
+			"Truhen kommen nicht zu dir: Lauf hin, um sie einzusammeln. Was am Ende noch liegt, ist"
+			+ " verloren"
+		)
+	)
+	assert_eq(lines[2], "Auf Stufe 1: Bronze 70 %, Silber 25 %, Gold 5 %")
+	assert_eq(lines[3], "Gold sicher nach 25 Truhen ohne Gold")
+
+
+func test_higher_tiers_shift_bronze_to_gold() -> void:
+	assert_eq(_lines(4, "Truhen")[2], "Auf Stufe 4: Bronze 67 %, Silber 25 %, Gold 8 %")
+
+
+func test_the_bronze_chest_contents() -> void:
+	assert_eq(
+		_lines(1, "Bronze-Truhe"),
+		(
+			[
+				"Kupferbarren – 3–6 Stück, immer",
+				"Dazu 1 aus:",
+				"Glutkohle – 1–3 Stück",
+				"Geisteressenz – 1–3 Stück",
+				"Knochen – 1–3 Stück",
+				"Eisenerz – 10 Stück, mit 5 % Chance ab Stufe 3",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_the_gold_chest_contents() -> void:
+	assert_eq(
+		_lines(1, "Gold-Truhe"),
+		(
+			[
+				"Kupferbarren – 10–16 Stück, immer",
+				"Glutkohle – 2–5 Stück, immer",
+				"Geisteressenz – 2–5 Stück, immer",
+				"Knochen – 2–5 Stück, immer",
+				"Eisenerz – 20–40 Stück, mit 60 % Chance",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_the_sections_are_on_the_loot_page() -> void:
+	var data := _build(1)
+	for heading: String in ["Truhen", "Bronze-Truhe", "Silber-Truhe", "Gold-Truhe"]:
+		assert_eq(data.find_section(heading).category, InfoSection.Category.DROPS, heading)
+
+
+func test_the_treasure_goblin_names_its_chest() -> void:
+	assert_has(_lines(1, "Schatz-Goblin"), "Dazu immer eine Truhe: Silber, mit 15 % Gold")
+
+
+func test_without_chest_tables_there_are_no_chest_sections() -> void:
+	_dungeon.loot = _dungeon.loot.duplicate() as DungeonLootConfig
+	_dungeon.loot.bronze_chest_tables = [] as Array[LootTableDef]
+
+	var data := _build(1)
+
+	assert_null(data.find_section("Truhen"))
+	assert_null(data.find_section("Gold-Truhe"))
+	assert_does_not_have(
+		_texts_of(data, "Schatz-Goblin"), "Dazu immer eine Truhe: Silber, mit 15 % Gold"
+	)
+
+
+func test_switched_off_there_are_no_chest_sections() -> void:
+	var chests := _game_content.dungeon.chests.duplicate() as ChestConfig
+	chests.enabled = false
+	_game_content.dungeon.chests = chests
+
+	assert_null(_build(1).find_section("Truhen"))

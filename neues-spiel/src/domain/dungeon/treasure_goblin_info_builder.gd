@@ -2,7 +2,8 @@ class_name TreasureGoblinInfoBuilder
 extends RefCounted
 ## Der Schatz-Goblin im Regeln-Fenster des Dungeons (Regel 12, PRD_Beute_Fortschrittskette 4.3 und
 ## 7), auf der Seite „Beute“: wie oft er kommt (Chance je Lauf aus den Prüfungen bis kurz vor dem
-## geplanten Ende, dazu der Pech-Ausgleich), was er tut, die Spritzer und was er erlegt bringt. Nur
+## geplanten Ende, dazu der Pech-Ausgleich), was er tut, die Spritzer und was er erlegt bringt (mit
+## seiner Truhe, wenn der Dungeon Truhen hat). Nur
 ## in einem Dungeon mit Jackpot und nur, wenn er an ist. Texte aus der `DungeonInfoUiConfig`, Zahlen
 ## aus den Configs.
 
@@ -26,9 +27,19 @@ static func build(
 	section.add(InfoLine.create(texts.goblin_jackpot_text))
 	var jackpot := dungeon.loot.treasure_goblin_table
 	for entry in jackpot.guaranteed:
-		section.add(_entry_line(entry, texts.boss_material_guaranteed_format, game_content, texts))
+		section.add(
+			LootInfoLines.create_line(
+				entry, texts.boss_material_guaranteed_format, game_content, texts
+			)
+		)
 	for entry in jackpot.independent:
-		section.add(_entry_line(entry, texts.boss_material_chance_format, game_content, texts))
+		section.add(
+			LootInfoLines.create_line(entry, texts.boss_material_chance_format, game_content, texts)
+		)
+	var chests := game_content.dungeon.chests
+	if ChestInfoBuilder.has_chests(chests, dungeon):
+		var gold_percent := UpgradeStrengthTexts.format_number(chests.goblin_gold_chance * 100.0)
+		section.add(InfoLine.create(texts.goblin_chest_format.format({"percent": gold_percent})))
 	sections.append(section)
 	return sections
 
@@ -63,32 +74,3 @@ static func _describe_chance(
 			}
 		)
 	)
-
-
-static func _entry_line(
-	entry: LootEntryDef, line_format: String, game_content: GameContent, texts: DungeonInfoUiConfig
-) -> InfoLine:
-	var item := game_content.get_item(entry.item_id)
-	var quantity := texts.quantity_single_format.format({"count": str(entry.quantity_min)})
-	if entry.quantity_max != entry.quantity_min:
-		quantity = texts.quantity_range_format.format(
-			{"min": str(entry.quantity_min), "max": str(entry.quantity_max)}
-		)
-	var line := (
-		InfoLine
-		. create(
-			(
-				line_format
-				. format(
-					{
-						"item": item.display_name if item != null else entry.item_id,
-						"quantity": quantity,
-						"percent": UpgradeStrengthTexts.format_number(entry.drop_chance_percent),
-					}
-				)
-			)
-		)
-	)
-	if item != null:
-		line.with_icon(item.icon_ref)
-	return line

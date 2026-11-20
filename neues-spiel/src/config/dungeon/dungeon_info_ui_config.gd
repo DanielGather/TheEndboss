@@ -200,6 +200,39 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var goblin_spill_format: String = "Je {percent} % verlorenes Leben lässt er Beute fallen"
 ## Zeile vor dem Jackpot.
 @export var goblin_jackpot_text: String = "Erlegt bringt er:"
+## Seine Truhe (nur in einem Dungeon mit Truhen); Platzhalter `{percent}` (Chance auf Gold).
+@export var goblin_chest_format: String = "Dazu immer eine Truhe: Silber, mit {percent} % Gold"
+
+@export_group("Truhen")
+## Überschrift des Abschnitts mit den Regeln (`ChestInfoBuilder`).
+@export var chest_heading: String = "Truhen"
+## Wie oft Elites Truhen hinterlassen; Platzhalter `{percent}` und `{max}` (Grenze je Lauf).
+@export var chest_drop_format: String = (
+	"Elites hinterlassen mit {percent} % eine Truhe," + " höchstens {max} je Lauf"
+)
+## Dass man hinlaufen muss und Liegengebliebenes verloren ist.
+@export var chest_collect_text: String = (
+	"Truhen kommen nicht zu dir: Lauf hin, um sie einzusammeln. Was am Ende noch liegt, ist"
+	+ " verloren"
+)
+## Die Chancen der Stufen auf dieser Dungeon-Stufe; Platzhalter `{tier}`, `{bronze}`, `{silver}`
+## und `{gold}` (Prozent).
+@export var chest_tiers_format: String = (
+	"Auf Stufe {tier}: Bronze {bronze} %," + " Silber {silver} %, Gold {gold} %"
+)
+## Der Pech-Ausgleich für Gold; Platzhalter `{count}`.
+@export var chest_gold_pity_format: String = "Gold sicher nach {count} Truhen ohne Gold"
+## Überschriften der Abschnitte mit dem Inhalt je Stufe.
+@export var chest_bronze_heading: String = "Bronze-Truhe"
+@export var chest_silver_heading: String = "Silber-Truhe"
+@export var chest_gold_heading: String = "Gold-Truhe"
+## Zeile vor einer Auswahl; Platzhalter `{count}` (so viele werden gezogen).
+@export var chest_pick_format: String = "Dazu {count} aus:"
+## Ein Eintrag der Auswahl; Platzhalter `{item}` und `{quantity}`.
+@export var chest_choice_format: String = "{item} – {quantity}"
+## Ein Eintrag mit Chance; Platzhalter `{item}`, `{quantity}`, `{percent}` und `{tier}` (leer oder
+## `elite_bonus_tier_format`).
+@export var chest_chance_format: String = "{item} – {quantity}, mit {percent} % Chance{tier}"
 
 @export_group("Boss-Beute")
 ## Überschrift der Item-Auswahl auf der Beute-Seite im „i“ der Boss-Auswahl (`BossLootInfoBuilder`);
@@ -435,6 +468,13 @@ func validate() -> Array[String]:
 		"goblin_tier_format": PackedStringArray(["tier"]),
 		"goblin_behavior_format": PackedStringArray(["seconds"]),
 		"goblin_spill_format": PackedStringArray(["percent"]),
+		"goblin_chest_format": PackedStringArray(["percent"]),
+		"chest_drop_format": PackedStringArray(["percent", "max"]),
+		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
+		"chest_gold_pity_format": PackedStringArray(["count"]),
+		"chest_pick_format": PackedStringArray(["count"]),
+		"chest_choice_format": PackedStringArray(["item", "quantity"]),
+		"chest_chance_format": PackedStringArray(["item", "quantity", "percent", "tier"]),
 		"boss_loot_offer_format": PackedStringArray(["count"]),
 		"boss_loot_quality_format": PackedStringArray(["quality"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
@@ -526,6 +566,11 @@ func validate() -> Array[String]:
 		"boss_material_heading",
 		"goblin_heading",
 		"goblin_jackpot_text",
+		"chest_heading",
+		"chest_collect_text",
+		"chest_bronze_heading",
+		"chest_silver_heading",
+		"chest_gold_heading",
 	]
 	for text_name in plain_texts:
 		if str(get(text_name)).strip_edges().is_empty():
