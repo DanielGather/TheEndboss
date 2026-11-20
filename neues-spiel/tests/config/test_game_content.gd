@@ -9,8 +9,9 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 45 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 19 Rahmen (Kupferner Keilrahmen und die
-# 18 des Rahmenkatalogs, Juwelier), 10 Warlock-Teile und 8 Deathknight-Teile (Boss-Beute).
+# Alle 50 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 5 Eisenteile (Schmiede,
+# PRD_Beute_Fortschrittskette 11), 19 Rahmen (Kupferner Keilrahmen und die 18 des Rahmenkatalogs,
+# Juwelier), 10 Warlock-Teile und 8 Deathknight-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_angle_frame",
 	"copper_bar_frame",
@@ -45,7 +46,12 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"deathknight_helm",
 	"deathknight_pauldrons",
 	"deathknight_signet",
+	"iron_boots",
+	"iron_gloves",
+	"iron_greaves",
 	"iron_hat",
+	"iron_helmet",
+	"iron_pauldrons",
 	"iron_shoulders",
 	"warlock_boots",
 	"warlock_chestplate",
@@ -98,15 +104,15 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		60,
+		65,
 		(
-			"6 Ressourcen, 5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
+			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 3 Taschen, Schmelzofen, Schmiede, Juwelier und die Materialien "
 			+ "Glutkohle, Knochen, Geisteressenz"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
-	assert_eq(content.smithing_recipes.size(), 5)
+	assert_eq(content.smithing_recipes.size(), 10)
 
 
 func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:

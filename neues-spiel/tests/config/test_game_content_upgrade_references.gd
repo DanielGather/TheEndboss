@@ -103,8 +103,8 @@ func test_every_real_equipment_item_has_stats_and_an_upgrade_entry() -> void:
 		)
 	assert_eq(
 		equipment_count,
-		45,
-		"5 Kupferteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock- und 8 Deathknight-Teile"
+		50,
+		"5 Kupfer- und 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-, 8 Deathknight-Teile"
 	)
 
 

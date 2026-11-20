@@ -103,7 +103,7 @@ func test_the_badge_listens_to_the_signal_of_smithing_only() -> void:
 	assert_eq(badge_text(panel, "LevelLabel"), "Lvl 3")
 
 
-func test_the_list_shows_the_five_recipes_in_the_order_of_the_config() -> void:
+func test_the_list_shows_the_recipes_sorted_by_level_in_the_order_of_the_config() -> void:
 	var panel := build_panel()
 
 	start_game_with(new_character_with_inventory({}))
@@ -119,7 +119,12 @@ func test_the_list_shows_the_five_recipes_in_the_order_of_the_config() -> void:
 				"Kupferschultern",
 				"Kupferhandschuhe",
 				"Kupferbeinschienen",
-				"Kupferstiefel"
+				"Kupferstiefel",
+				"Eisenhelm",
+				"Eisenschultern",
+				"Eisenhandschuhe",
+				"Eisenbeinschienen",
+				"Eisenstiefel",
 			]
 			as Array[String]
 		)
@@ -136,7 +141,7 @@ func test_the_list_counts_the_pieces_in_both_grids() -> void:
 	var owned: Array[String] = []
 	for entry in list_of(panel).get_children():
 		owned.append((entry.get_node("%OwnedLabel") as Label).text)
-	assert_eq(owned, ["×2", "×0", "×1", "×0", "×1"] as Array[String])
+	assert_eq(owned, ["×2", "×0", "×1", "×0", "×1", "×0", "×0", "×0", "×0", "×0"] as Array[String])
 
 
 func test_recipes_are_sorted_by_level_and_equal_levels_keep_the_order() -> void:

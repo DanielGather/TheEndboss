@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://biu4iwcd1ghl4"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_2b1sa"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_xkuec"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_u5nk4"]
+
+[sub_resource type="Resource" id="Resource_6suwu"]
+script = ExtResource("2_xkuec")
+rows = PackedStringArray("XX", "XX")
+
+[sub_resource type="Resource" id="Resource_4wbhr"]
+script = ExtResource("3_u5nk4")
+max_hp = 8.0
+hp_regen = 0.08
+
+[resource]
+script = ExtResource("1_2b1sa")
+equipment_slot = 1
+shape = SubResource("Resource_6suwu")
+stats = SubResource("Resource_4wbhr")
+id = "iron_helmet"
+display_name = "Eisenhelm"
+icon_ref = "equip-head"
+color = Color(0.5, 0.53, 0.6, 1)

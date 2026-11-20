@@ -21,6 +21,12 @@ const EXPECTED_RECIPES: Array = [
 	["craft_copper_gloves", "copper_gloves", 1, 25, "ingot_copper", 3],
 	["craft_copper_legs", "copper_legs", 1, 40, "ingot_copper", 5],
 	["craft_copper_boots", "copper_boots", 1, 30, "ingot_copper", 2],
+	# Neu (PRD_Beute_Fortschrittskette 11.2): die Eisenteile, Barren wie Kupfer, XP × 1,6.
+	["craft_iron_helmet", "iron_helmet", 10, 48, "ingot_iron", 3],
+	["craft_iron_pauldrons", "iron_pauldrons", 11, 56, "ingot_iron", 5],
+	["craft_iron_gloves", "iron_gloves", 12, 40, "ingot_iron", 3],
+	["craft_iron_greaves", "iron_greaves", 13, 64, "ingot_iron", 5],
+	["craft_iron_boots", "iron_boots", 14, 48, "ingot_iron", 2],
 ]
 
 
