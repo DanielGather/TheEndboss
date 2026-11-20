@@ -815,7 +815,7 @@ Grundlage: `docs/PRD_Magnet_Pickup.md` (Version 1.0, Entscheidungen mit Daniel v
 Grundlage: `docs/PRD_Beute_Fortschrittskette.md` (Version 1.2, Entscheidungen mit Daniel vom 19. und 20.11.2026). Zweites der fünf PRDs, begonnen nach Daniels Abnahme des Magneten (20.11.2026). Vorab ein Umbau ohne Verhaltensänderung: `DungeonRunLoot` hält Orbs, Drops und Magnete statt der Welt.
 
 - [x] **Etappe 1: Beute-Tabellen und Pech-Ausgleich** — `LootEntryDef`, `LootTableDef`, `LootRoller`, `PityRuleDef`/`PityRulesConfig` mit `pity_rules.tres`, `PityState`, Spielstand Schema 16 (`meta_progression.loot_pity`); die Gegner-Drops bleiben in `EnemyDef.drops` — *neu*
-- [ ] **Etappe 2: Eisen-Teaser und Boss-Material** — Elite-Zusatztabelle, Material-Tabellen der Bosse, Einmal-Hinweis „Erstes Eisenerz“ — *neu*
+- [x] **Etappe 2: Eisen-Teaser und Boss-Material** — `DungeonLootConfig` mit Elite-Zusatz (Krypta), `material_loot` der drei Bosse, Pech-Ausgleich im Lauf und am Ende gebucht, Einmal-Hinweis „Erstes Eisenerz“ (Schema 17), Anzeige in beiden Ergebnisfenstern (`LootListView`), Regeln-Fenster — *neu*
 - [ ] **Etappe 3: Eisenteile in der Schmiede** — fünf Teile, Rezepte, Balancing-Check — *neu*
 - [ ] **Etappe 4: Schatz-Goblin** — Sprite, Spawn, Verhalten, Jackpot, Statistik, Optik — *neu*
 - [ ] **Etappe 5: Truhen und Lauf-Ende** — Truhe im Feld, Einsammeln, Öffnungs-Moment, Beuteliste — *neu*
