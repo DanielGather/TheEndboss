@@ -237,3 +237,15 @@ func test_the_tier_bonus_stops_at_one_hundred_percent_and_leaves_zero_alone() ->
 	assert_eq(EnemyDrops.get_chance_percent(switched_off, 30.0), 0.0)
 	var rolled := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([1.0, 0.0, 0.0, 0.0]), 30.0)
 	assert_eq(_item_ids_of(rolled), ["raw_ore_copper"] as Array[String])
+
+
+func test_a_drop_without_tier_bonus_keeps_its_chance_on_every_tier() -> void:
+	# Wunsch von Daniel (20.11.2026): Glutkohle droppt auf jeder Stufe mit 2 %.
+	var coal := _build_drop("glow_coal", 2.0, 1, 1)
+	coal.gets_tier_bonus = false
+	var drops: Array[ItemDropDef] = [coal]
+
+	assert_eq(EnemyDrops.get_chance_percent(coal, 50.0), 2.0)
+	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.03, 0.0]), 50.0)
+	assert_eq(missed.size(), 0, "3 % liegt über 2 %, auch mit 50 Punkten Zuschlag")
+	assert_true(ItemDropDef.new().gets_tier_bonus, "der Zuschlag gilt sonst wie bisher")

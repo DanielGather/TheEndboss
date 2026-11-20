@@ -87,10 +87,13 @@ static func is_dropped(
 
 
 ## Die Chance in Prozent mit dem Zuschlag der Stufe (PRD Balancing-Leiter 6): eingestellte Chance
-## plus Zuschlag, höchstens 100. Ein Drop mit 0 % bleibt aus (er ist bewusst abgeschaltet).
+## plus Zuschlag, höchstens 100. Ein Drop mit 0 % bleibt aus (er ist bewusst abgeschaltet), ein Drop
+## ohne `gets_tier_bonus` behält seine Chance auf jeder Stufe (Glutkohle).
 static func get_chance_percent(drop: ItemDropDef, chance_bonus_points: float = 0.0) -> float:
 	if drop.drop_chance_percent <= 0.0:
 		return 0.0
+	if not drop.gets_tier_bonus:
+		return minf(drop.drop_chance_percent, 100.0)
 	return minf(drop.drop_chance_percent + chance_bonus_points, 100.0)
 
 
