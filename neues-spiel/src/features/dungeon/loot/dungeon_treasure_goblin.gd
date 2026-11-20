@@ -80,9 +80,11 @@ func on_step(step: HordeStep) -> void:
 		if death.enemy_def is TreasureGoblinDef:
 			_killed_count += 1
 			_numbers.show_hint(death.position, _config.kill_text)
+			AudioService.play(SoundEvent.Id.RARE_DROP)
 	for escape_position in step.escapes:
 		_escaped_count += 1
 		_numbers.show_hint(escape_position, _config.escape_text)
+		AudioService.play(SoundEvent.Id.GOBLIN_ESCAPE)
 
 
 ## Am Laufende: Ein Lauf ab `min_tier` in einem Dungeon mit Goblin zählt für den Pech-Ausgleich (ein
@@ -121,3 +123,4 @@ func _spawn(player_position: Vector2, elapsed_s: float) -> void:
 	var goblin := _horde.spawn(goblin_def, spawn_position, _rng) as TreasureGoblinDungeonEnemy
 	goblin.prepare(_world_size, _rng.randi())
 	goblin.has_entered_world = true
+	AudioService.play(SoundEvent.Id.GOBLIN_SPAWN)

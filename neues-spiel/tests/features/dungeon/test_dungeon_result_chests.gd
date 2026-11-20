@@ -82,6 +82,17 @@ func test_accept_opens_all_at_once_and_presses_no_button() -> void:
 	assert_eq(retries.size(), 0)
 
 
+func test_each_opening_chest_is_heard() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.CHEST_OPEN] as Array[SoundEvent.Id])
+	var reveal := _chests.reveal
+	_show(_log([ChestTier.Tier.BRONZE], 0))
+
+	await wait_seconds(reveal.shake_s + reveal.open_s + 0.1)
+
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.CHEST_OPEN), 1)
+	AudioTestHelper.restore()
+
+
 func test_without_chests_the_row_stays_hidden() -> void:
 	var row := _show(_log([], 0))
 

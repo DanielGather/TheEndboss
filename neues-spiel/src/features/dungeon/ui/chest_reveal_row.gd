@@ -43,13 +43,18 @@ func is_revealing() -> bool:
 	return _reveal != null and _reveal.is_running()
 
 
-## Öffnet alle übrigen Truhen sofort (Klick oder Leertaste).
+## Öffnet alle übrigen Truhen sofort (Klick oder Leertaste); waren noch welche zu, klingt das
+## Öffnen einmal.
 func skip() -> void:
 	if _reveal != null:
 		_reveal.kill()
 		_reveal = null
+	var is_any_closed := false
 	for card in _cards:
+		is_any_closed = is_any_closed or not card.is_open()
 		card.open()
+	if is_any_closed:
+		AudioService.play(SoundEvent.Id.CHEST_OPEN)
 	_skip_hint_label.visible = false
 
 

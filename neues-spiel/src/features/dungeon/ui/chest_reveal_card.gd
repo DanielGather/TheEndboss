@@ -60,7 +60,7 @@ func append_reveal(reveal: Tween, config: ChestRevealConfig) -> void:
 	reveal.tween_property(_image, "rotation_degrees", 0.0, config.shake_swing_s)
 	reveal.tween_property(_image, "scale", Vector2.ONE * config.open_scale, config.open_s / 2.0)
 	reveal.tween_property(_image, "scale", Vector2.ONE, config.open_s / 2.0)
-	reveal.tween_callback(open)
+	reveal.tween_callback(_open_audibly)
 
 
 ## Öffnet sofort: Bild in Ruhe, Inhalt sichtbar.
@@ -78,6 +78,12 @@ func is_open() -> bool:
 ## Die Zeilen des Inhalts (Menge und Name).
 func get_content_texts() -> Array[String]:
 	return _contents.get_texts()
+
+
+## Das Aufspringen im Ablauf: hörbar (`CHEST_OPEN`), dann offen.
+func _open_audibly() -> void:
+	AudioService.play(SoundEvent.Id.CHEST_OPEN)
+	open()
 
 
 func _center_pivot() -> void:

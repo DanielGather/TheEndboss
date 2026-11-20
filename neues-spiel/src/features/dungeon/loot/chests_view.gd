@@ -60,6 +60,7 @@ func sync(field: ChestField) -> void:
 
 ## Eine Truhe ist gefallen: „Truhe!“ in der Farbe ihrer Stufe.
 func show_drop(field_chest: FieldChest) -> void:
+	AudioService.play(SoundEvent.Id.CHEST_DROP)
 	_numbers.show_colored_hint(
 		field_chest.get_display_position(),
 		_config.drop_text,
@@ -71,6 +72,7 @@ func show_drop(field_chest: FieldChest) -> void:
 ## kleiner. Das Ziel wird in jedem Schritt neu gelesen (der Zähler erscheint erst mit der ersten
 ## Truhe).
 func show_collected(field_chest: FieldChest) -> void:
+	AudioService.play(SoundEvent.Id.CHEST_COLLECT)
 	if hud == null or _config.collect_fly_s <= 0.0:
 		return
 	var flyer := _create_image(field_chest.chest.tier)

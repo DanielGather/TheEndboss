@@ -10,6 +10,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/spells/cage_closed.wav" id="8_cage_closed"]
 [ext_resource type="AudioStream" path="res://assets/audio/hits/cage_blast.wav" id="9_cage_blast"]
 [ext_resource type="AudioStream" path="res://assets/audio/spells/cast_almost_full.wav" id="10_cast_almost_full"]
+[ext_resource type="AudioStream" path="res://assets/audio/monsters/goblin_spawn.wav" id="11_goblin_spawn"]
+[ext_resource type="AudioStream" path="res://assets/audio/monsters/goblin_escape.wav" id="12_goblin_escape"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/chest_drop.wav" id="13_chest_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/chest_collect.wav" id="14_chest_collect"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui/chest_open.wav" id="15_chest_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/spells/rare_drop.wav" id="16_rare_drop"]
 
 [sub_resource type="Resource" id="Resource_4rtrs"]
 script = ExtResource("1_eyu5n")
@@ -125,6 +131,11 @@ priority = 8
 [sub_resource type="Resource" id="Resource_ufqxh"]
 script = ExtResource("2_oxm7l")
 event = 21
+streams = Array[AudioStream]([ExtResource("16_rare_drop")])
+max_voices = 1
+priority = 8
+max_length_ms = 2000
+fade_out_ms = 300
 
 [sub_resource type="Resource" id="Resource_myn6d"]
 script = ExtResource("2_oxm7l")
@@ -204,7 +215,53 @@ max_voices = 2
 max_length_ms = 2500
 fade_out_ms = 300
 
+[sub_resource type="Resource" id="Resource_goblin_spawn"]
+script = ExtResource("2_oxm7l")
+event = 37
+streams = Array[AudioStream]([ExtResource("11_goblin_spawn")])
+max_voices = 1
+priority = 6
+
+[sub_resource type="Resource" id="Resource_goblin_escape"]
+script = ExtResource("2_oxm7l")
+event = 38
+streams = Array[AudioStream]([ExtResource("12_goblin_escape")])
+max_voices = 1
+priority = 6
+max_length_ms = 1200
+fade_out_ms = 300
+
+[sub_resource type="Resource" id="Resource_chest_drop"]
+script = ExtResource("2_oxm7l")
+event = 39
+streams = Array[AudioStream]([ExtResource("13_chest_drop")])
+max_voices = 2
+priority = 5
+
+[sub_resource type="Resource" id="Resource_chest_collect"]
+script = ExtResource("2_oxm7l")
+event = 40
+streams = Array[AudioStream]([ExtResource("14_chest_collect")])
+max_voices = 2
+priority = 5
+
+[sub_resource type="Resource" id="Resource_chest_open"]
+script = ExtResource("2_oxm7l")
+event = 41
+streams = Array[AudioStream]([ExtResource("15_chest_open")])
+max_voices = 2
+priority = 5
+
+[sub_resource type="Resource" id="Resource_rare_drop"]
+script = ExtResource("2_oxm7l")
+event = 42
+streams = Array[AudioStream]([ExtResource("16_rare_drop")])
+max_voices = 1
+priority = 8
+max_length_ms = 2000
+fade_out_ms = 300
+
 [resource]
 script = ExtResource("4_sy7qb")
-events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full")])
+events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full"), SubResource("Resource_goblin_spawn"), SubResource("Resource_goblin_escape"), SubResource("Resource_chest_drop"), SubResource("Resource_chest_collect"), SubResource("Resource_chest_open"), SubResource("Resource_rare_drop")])
 ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd")])

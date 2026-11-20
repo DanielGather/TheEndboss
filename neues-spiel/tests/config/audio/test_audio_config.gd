@@ -25,9 +25,10 @@ func test_the_audio_config_file_loads_and_is_valid() -> void:
 	assert_eq(config.validate(), [])
 
 
-func test_only_level_up_and_the_soul_shepherd_events_have_files_for_now() -> void:
+func test_only_level_up_the_soul_shepherd_and_the_loot_events_have_files_for_now() -> void:
 	# Seelenhirte, Etappe 7: sechs neue Ereignisse, vorerst mit Dateien aus der Auswahl belegt
-	# (Daniel prüft, ob sie passen).
+	# (Daniel prüft, ob sie passen). PRD_Beute_Fortschrittskette 10: die legendäre Karte und sechs
+	# Beute-Ereignisse (Goblin, Truhe, seltene Beute), ebenso vorläufig aus der Auswahl.
 	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
 
 	var events_with_sound: Array[SoundEvent.Id] = []
@@ -40,12 +41,19 @@ func test_only_level_up_and_the_soul_shepherd_events_have_files_for_now() -> voi
 		(
 			[
 				SoundEvent.Id.LEVEL_UP,
+				SoundEvent.Id.LEGENDARY_CARD,
 				SoundEvent.Id.SOUL_PORTAL,
 				SoundEvent.Id.SOUL_ARRIVED,
 				SoundEvent.Id.ANCHOR_DESTROYED,
 				SoundEvent.Id.CAGE_CLOSED,
 				SoundEvent.Id.CAGE_BLAST,
 				SoundEvent.Id.CAST_ALMOST_FULL,
+				SoundEvent.Id.GOBLIN_SPAWN,
+				SoundEvent.Id.GOBLIN_ESCAPE,
+				SoundEvent.Id.CHEST_DROP,
+				SoundEvent.Id.CHEST_COLLECT,
+				SoundEvent.Id.CHEST_OPEN,
+				SoundEvent.Id.RARE_DROP,
 			]
 			as Array[SoundEvent.Id]
 		)
