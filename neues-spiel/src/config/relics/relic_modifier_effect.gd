@@ -23,6 +23,12 @@ enum Target {
 	GUARANTEED_LEGENDARY_BY_LEVEL,
 	## Upgrade `upgrade_id` auf Stufe 1 zu Laufbeginn (`start_upgrades`).
 	START_UPGRADE,
+	## Bonus auf den Faktor der Goblin-Chance (`goblin_spawn_chance_mult`).
+	GOBLIN_SPAWN_CHANCE_MULT,
+	## Bonus auf den Faktor der Truhen-Chance (`chest_chance_mult`).
+	CHEST_CHANCE_MULT,
+	## Zusätzliche Truhen je Lauf (`extra_chest_cap`).
+	EXTRA_CHEST_CAP,
 }
 
 ## Das Ziel.
@@ -57,6 +63,12 @@ func apply_to(modifiers: RunModifiers, amount: float) -> void:
 		Target.START_UPGRADE:
 			if not modifiers.start_upgrades.has(upgrade_id):
 				modifiers.start_upgrades.append(upgrade_id)
+		Target.GOBLIN_SPAWN_CHANCE_MULT:
+			modifiers.goblin_spawn_chance_mult += amount
+		Target.CHEST_CHANCE_MULT:
+			modifiers.chest_chance_mult += amount
+		Target.EXTRA_CHEST_CAP:
+			modifiers.extra_chest_cap += roundi(amount)
 
 
 ## Der kleinere von zwei Werten, wobei 0 „aus“ heißt.

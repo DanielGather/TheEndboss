@@ -12,12 +12,16 @@ extends RefCounted
 ## (`max_elite_chests_per_run`, gezählt in `chests_so_far`) erreicht ist, damit die Würfe danach
 ## nicht davon abhängen.
 static func rolls_elite_chest(
-	config: ChestConfig, chests_so_far: int, rng: RandomNumberGenerator
+	config: ChestConfig,
+	chests_so_far: int,
+	rng: RandomNumberGenerator,
+	chance_mult: float = 1.0,
+	extra_cap: int = 0
 ) -> bool:
 	var roll := rng.randf()
-	if not config.enabled or chests_so_far >= config.max_elite_chests_per_run:
+	if not config.enabled or chests_so_far >= config.max_elite_chests_per_run + extra_cap:
 		return false
-	return roll < config.elite_chest_chance
+	return roll < config.elite_chest_chance * chance_mult
 
 
 ## Die Gewichte von Bronze, Silber und Gold auf dieser Dungeon-Stufe: Je Stufe über 1 wandert

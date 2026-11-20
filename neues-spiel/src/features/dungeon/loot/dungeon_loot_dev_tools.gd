@@ -99,7 +99,13 @@ func _simulate() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var totals := LootSimulation.simulate(
-		_content, _dungeon, _tier, dev.simulation_kills, dev.simulation_elite_share, rng
+		_content,
+		_dungeon,
+		_tier,
+		dev.simulation_kills,
+		dev.simulation_elite_share,
+		rng,
+		_loot.run_modifiers
 	)
 	print(
 		(

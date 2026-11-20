@@ -62,7 +62,7 @@ func test_relics_in_the_storage_do_nothing() -> void:
 	var world := build_world()
 
 	assert_eq(world.get_run().get_leveling().get_upgrades().extra_choices, 0)
-	assert_eq(world.get_loot().relic_pickup_bonus, 0.0)
+	assert_eq(world.get_loot().run_modifiers.pickup_radius_percent, 0.0)
 
 
 func test_the_magnet_stone_and_the_ember_shard_reach_the_run() -> void:
@@ -74,7 +74,7 @@ func test_the_magnet_stone_and_the_ember_shard_reach_the_run() -> void:
 	_start_with_relics([] as Array[MintedRelic])
 	var without := build_world()
 
-	assert_almost_eq(with_relics.get_loot().relic_pickup_bonus, 0.6, 0.0001)
+	assert_almost_eq(with_relics.get_loot().run_modifiers.pickup_radius_percent, 0.6, 0.0001)
 	assert_almost_eq(damage / without._compute_fireball_stats().damage_per_hit, 1.2, 0.0001)
 
 

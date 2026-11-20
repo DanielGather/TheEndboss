@@ -24,9 +24,10 @@ const BONUS_SEED_OFFSET: int = 3
 ## Abstand des Seeds der Truhen zum Seed des Laufs.
 const CHEST_SEED_OFFSET: int = 5
 
-## Der Bonus der Relikte auf den Aufsammelradius (0,3 = +30 %, PRD_Sockel_Praegen 8): für EXP-Orbs
-## und Item-Drops, nicht für Truhen und Magnete. Die Welt setzt ihn zu Laufbeginn.
-var relic_pickup_bonus: float = 0.0
+## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
+## Aufsammelradius der EXP-Orbs und Item-Drops (nicht der Truhen und Magnete), die Truhen-Chance
+## und -Grenze der Elites. Die Welt setzt sie zu Laufbeginn.
+var run_modifiers: RunModifiers = RunModifiers.create_neutral()
 var _config: DungeonConfig
 var _pity_rules: PityRulesConfig
 var _goblin_spill_table: LootTableDef
@@ -171,10 +172,11 @@ func collect(
 	if is_magnet_picked and _config.magnet.pulls_chests:
 		for field_chest in _chests.take_all():
 			_take_chest(field_chest, run)
-	var relic_factor := pickup_radius_factor + relic_pickup_bonus
+	var relic_bonus := run_modifiers.pickup_radius_percent
+	var relic_factor := pickup_radius_factor + relic_bonus
 	var collected_xp := _orbs.advance(delta_ms, player_position, _config.exp_orb, relic_factor)
 	for collected_drop in _drops.advance(
-		delta_ms, player_position, _config.item_drop, 1.0 + relic_pickup_bonus
+		delta_ms, player_position, _config.item_drop, 1.0 + relic_bonus
 	):
 		run.collect_loot(collected_drop.item_id, collected_drop.quantity)
 		if collected_drop.is_rare:
@@ -249,7 +251,13 @@ func get_item_drops() -> ItemDropField:
 func _drop_elite_chest(drop_position: Vector2) -> void:
 	if not _has_chests():
 		return
-	if not ChestRoller.rolls_elite_chest(_chest_config, _chest_log.elite_chest_count, _chest_rng):
+	if not ChestRoller.rolls_elite_chest(
+		_chest_config,
+		_chest_log.elite_chest_count,
+		_chest_rng,
+		run_modifiers.chest_chance_mult,
+		run_modifiers.extra_chest_cap
+	):
 		return
 	_chest_log.elite_chest_count += 1
 	_drop_chest(ChestRoller.roll_elite_tier(_chest_config, _tier, _pity, _chest_rng), drop_position)

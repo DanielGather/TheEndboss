@@ -23,6 +23,12 @@ var pickup_radius_percent: float = 0.0
 var guaranteed_legendary_by_level: int = 0
 ## Upgrades auf Stufe 1 zu Laufbeginn (Vorbestimmung, PRD_Relikte_Katalog 4.2).
 var start_upgrades: Array[String] = []
+## Faktor auf die Chance des Schatz-Goblins je Prüfung (Goblinköder, PRD_Relikte_Katalog 5.1).
+var goblin_spawn_chance_mult: float = 1.0
+## Faktor auf die Truhen-Chance der Elites (Schatzsucher-Kompass, PRD_Relikte_Katalog 5.2).
+var chest_chance_mult: float = 1.0
+## Truhen je Lauf über `max_elite_chests_per_run` hinaus.
+var extra_chest_cap: int = 0
 
 
 ## Ohne Quellen: alles neutral.

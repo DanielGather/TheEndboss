@@ -61,6 +61,11 @@ static func create(
 	return goblin
 
 
+## Die Relikte des Laufs ändern die Chance je Prüfung (Goblinköder).
+func apply_run_modifiers(modifiers: RunModifiers) -> void:
+	_timer.spawn_chance_mult = modifiers.goblin_spawn_chance_mult
+
+
 ## Ein Takt im laufenden Lauf: Ist es Zeit, erscheint der Goblin. Gibt zurück, ob er gerade
 ## erschienen ist (dann zeigt die Welt die Ansage `TreasureGoblinConfig.banner_text`).
 func advance(player_position: Vector2, is_endless: bool) -> bool:

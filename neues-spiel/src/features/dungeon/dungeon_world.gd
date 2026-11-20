@@ -196,7 +196,7 @@ func _ready() -> void:
 		_rng.seed
 	)
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
-	_loot.relic_pickup_bonus = run_modifiers.pickup_radius_percent
+	_loot.run_modifiers = run_modifiers
 	_level_ups = DungeonLevelUps.create(
 		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
 	)
@@ -215,6 +215,7 @@ func _ready() -> void:
 		_numbers,
 		_rng.seed
 	)
+	_goblin.apply_run_modifiers(run_modifiers)
 	_loot_dev_tools = DungeonLootDevTools.create(
 		_dev_panel.get_loot_section(),
 		_loot,

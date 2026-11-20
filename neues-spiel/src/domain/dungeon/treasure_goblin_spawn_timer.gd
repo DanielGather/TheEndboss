@@ -9,6 +9,8 @@ extends RefCounted
 ## Pech-Ausgleich), erscheint er bei der ersten Prüfung sicher. Jede Prüfung mit Wurf verbraucht
 ## genau einen Wurf, auch die garantierte.
 
+## Faktor auf `spawn_chance` (Goblinköder, PRD_Relikte_Katalog 5.1); `max_per_run` bleibt.
+var spawn_chance_mult: float = 1.0
 var _config: TreasureGoblinConfig
 var _is_guaranteed: bool
 var _next_check_s: float
@@ -53,7 +55,7 @@ func advance(
 	if _spawned_count >= _get_allowed_count(elapsed_s, is_endless):
 		return false
 	var roll := rng.randf()
-	if not _is_guaranteed and roll >= _config.spawn_chance:
+	if not _is_guaranteed and roll >= _config.spawn_chance * spawn_chance_mult:
 		return false
 	_is_guaranteed = false
 	_spawned_count += 1

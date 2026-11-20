@@ -43,7 +43,17 @@ script = ExtResource("1_entry")
 item_id = "bannring"
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_goblinkoeder"]
+script = ExtResource("1_entry")
+item_id = "goblinkoeder"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_schatzsucher_kompass"]
+script = ExtResource("1_entry")
+item_id = "schatzsucher_kompass"
+weight = 1.0
+
 [resource]
 script = ExtResource("2_table")
-weighted = Array[ExtResource("1_entry")]([SubResource("Resource_glutsplitter"), SubResource("Resource_magnetstein"), SubResource("Resource_gezinkte_karte"), SubResource("Resource_vorbestimmung_feuermantel"), SubResource("Resource_vorbestimmung_feuerwelle"), SubResource("Resource_vorbestimmung_meteorschauer"), SubResource("Resource_vorbestimmung_funkenseelen"), SubResource("Resource_bannring")])
+weighted = Array[ExtResource("1_entry")]([SubResource("Resource_glutsplitter"), SubResource("Resource_magnetstein"), SubResource("Resource_gezinkte_karte"), SubResource("Resource_vorbestimmung_feuermantel"), SubResource("Resource_vorbestimmung_feuerwelle"), SubResource("Resource_vorbestimmung_meteorschauer"), SubResource("Resource_vorbestimmung_funkenseelen"), SubResource("Resource_bannring"), SubResource("Resource_goblinkoeder"), SubResource("Resource_schatzsucher_kompass")])
 pick_count = 1

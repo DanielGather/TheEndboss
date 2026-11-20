@@ -2,7 +2,8 @@ class_name LootSimulation
 extends RefCounted
 ## Die Beute-Simulation fürs Balancing (PRD_Beute_Fortschrittskette 15, Dev-Werkzeug): so viele
 ## Kills auf einer Stufe eines Dungeons, gleichmäßig über seine Gegner verteilt, davon ein Anteil
-## Elites mit Elite-Zusatz und Truhen (ohne die Grenze je Lauf, die Simulation ist kein Lauf).
+## Elites mit Elite-Zusatz und Truhen (ohne die Grenze je Lauf, die Simulation ist kein Lauf; mit
+## dem Truhen-Faktor der Relikte, `modifiers`).
 ## Würfelt mit denselben Regeln wie der Lauf (`EnemyDrops`, `LootRoller`, `ChestRoller`), aber ohne
 ## Feld und ohne Gutschrift. Rein: Zufall als Parameter.
 
@@ -14,8 +15,10 @@ static func simulate(
 	tier: int,
 	kill_count: int,
 	elite_share: float,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	modifiers: RunModifiers = null
 ) -> Dictionary[String, int]:
+	var chest_mult := modifiers.chest_chance_mult if modifiers != null else 1.0
 	var totals: Dictionary[String, int] = {}
 	var enemies: Array[EnemyDef] = []
 	for enemy in content.enemies:
@@ -35,7 +38,7 @@ static func simulate(
 			_add_all(totals, LootRoller.roll(dungeon.loot.elite_bonus_table, tier, 1.0, pity, rng))
 		if not dungeon.loot.has_chests():
 			continue
-		if not ChestRoller.rolls_elite_chest(content.chests, 0, rng):
+		if not ChestRoller.rolls_elite_chest(content.chests, 0, rng, chest_mult):
 			continue
 		var chest_tier := ChestRoller.roll_elite_tier(content.chests, tier, pity, rng)
 		_add_all(
