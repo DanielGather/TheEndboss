@@ -37,6 +37,8 @@ const _VERSION_WITH_BOSS_TIERS: int = 13
 const _VERSION_WITH_PASSIVE_TREE: int = 14
 ## Die Version, auf die Dokumente der Version 14 gehoben werden (Meilensteine entfallen).
 const _VERSION_WITHOUT_MILESTONES: int = 15
+## Die Version, auf die Dokumente der Version 15 gehoben werden (Pech-Ausgleich der Beute).
+const _VERSION_WITH_LOOT_PITY: int = 16
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -72,7 +74,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_passive_tree(document)
 	while _read_version(document) == _VERSION_WITHOUT_MILESTONES - 1:
 		_upgrade_without_milestones(document)
+	while _read_version(document) == _VERSION_WITH_LOOT_PITY - 1:
+		_upgrade_to_loot_pity(document)
 	return document
+
+
+## Version 15 → 16 (PRD_Beute_Fortschrittskette 5, 14): die Zähler des Pech-Ausgleichs der Beute,
+## anfangs keine. Ein schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_loot_pity(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("loot_pity"):
+		meta["loot_pity"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_LOOT_PITY
 
 
 ## Version 14 → 15 (15.11.2026): Die Account-Meilensteine sind entfallen, ihre verteilten Punkte

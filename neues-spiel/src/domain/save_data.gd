@@ -41,11 +41,15 @@ extends RefCounted
 ## Version 15 (15.11.2026): Die Account-Meilensteine sind entfallen; `meta_progression` hält nur
 ## noch Gesamt-Kills und Knoten, `invested_points` fällt bei der Migration weg.
 ##
+## Version 16 (PRD_Beute_Fortschrittskette 5, 14): `meta_progression.loot_pity` hält die Zähler des
+## Pech-Ausgleichs der Beute (Schlüssel -> Fehlversuche); ein Dokument der Version 15 bekommt
+## leere Zähler.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 15
+const SCHEMA_VERSION: int = 16
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -540,11 +544,12 @@ func _mastery_to_dictionary() -> Dictionary:
 	return written_mastery
 
 
-## Gesamt-Kills und die vergebenen Knoten des Passivbaums.
+## Gesamt-Kills, die vergebenen Knoten des Passivbaums und die Zähler des Pech-Ausgleichs.
 func _meta_to_dictionary() -> Dictionary:
 	return {
 		"total_kill_count": meta_progression.total_kill_count,
 		"passive_nodes": Array(meta_progression.passive_node_ids),
+		"loot_pity": _int_map_to_dictionary(meta_progression.loot_pity),
 	}
 
 

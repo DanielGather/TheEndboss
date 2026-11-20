@@ -28,10 +28,17 @@ func test_kills_and_nodes_survive_saving_and_loading_through_json() -> void:
 	)
 
 
-func test_the_block_holds_only_kills_and_nodes() -> void:
+func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 	var meta: Dictionary = _save_with_meta().to_dict()["meta_progression"]
 
-	assert_eq(meta, {"total_kill_count": 4321, "passive_nodes": ["glut:path:0", "glut:path:1"]})
+	assert_eq(
+		meta,
+		{
+			"total_kill_count": 4321,
+			"passive_nodes": ["glut:path:0", "glut:path:1"],
+			"loot_pity": {},
+		}
+	)
 
 
 func test_a_new_game_starts_without_kills_and_nodes() -> void:
@@ -57,7 +64,9 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 	var loaded := assert_loaded(read_document(document))
 
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION, "bis zur aktuellen Version")
-	assert_eq(upgraded["meta_progression"], {"total_kill_count": 0, "passive_nodes": []})
+	assert_eq(
+		upgraded["meta_progression"], {"total_kill_count": 0, "passive_nodes": [], "loot_pity": {}}
+	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 0)
 
@@ -70,7 +79,9 @@ func test_a_version_13_document_gets_an_empty_list_of_passive_nodes() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(upgraded["meta_progression"], {"total_kill_count": 7, "passive_nodes": []})
+	assert_eq(
+		upgraded["meta_progression"], {"total_kill_count": 7, "passive_nodes": [], "loot_pity": {}}
+	)
 
 
 func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_nodes() -> void:
@@ -83,16 +94,17 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 15)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
-		upgraded["meta_progression"], {"total_kill_count": 70, "passive_nodes": ["glut:path:0"]}
+		upgraded["meta_progression"],
+		{"total_kill_count": 70, "passive_nodes": ["glut:path:0"], "loot_pity": {}}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 70)
 
 
 func test_negative_kills_are_rejected() -> void:
-	var document := _document_with({"total_kill_count": -1, "passive_nodes": []})
+	var document := _document_with({"total_kill_count": -1, "passive_nodes": [], "loot_pity": {}})
 
 	assert_rejected(
 		read_structure(document), ErrorCodes.SAVE_INVALID_META_PROGRESSION, "total_kill_count"
@@ -101,7 +113,9 @@ func test_negative_kills_are_rejected() -> void:
 
 func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 	assert_rejected(
-		read_structure(_document_with({"total_kill_count": 5, "passive_nodes": [3]})),
+		read_structure(
+			_document_with({"total_kill_count": 5, "passive_nodes": [3], "loot_pity": {}})
+		),
 		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
 		"passive_nodes"
 	)

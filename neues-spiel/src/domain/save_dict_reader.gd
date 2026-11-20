@@ -47,7 +47,7 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
-const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "passive_nodes"]
+const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "passive_nodes", "loot_pity"]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
 	"wins",
@@ -305,8 +305,9 @@ func _read_ability_mastery(
 	return mastery
 
 
-## Gesamt-Kills und vergebene Knoten des Passivbaums (SAVE_INVALID_META_PROGRESSION bei negativen
-## Kills oder einem Knoten, der kein Text ist).
+## Gesamt-Kills, vergebene Knoten des Passivbaums und Zähler des Pech-Ausgleichs
+## (SAVE_INVALID_META_PROGRESSION bei negativen Kills, einem Knoten, der kein Text ist, oder einem
+## negativen Zähler).
 func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState:
 	var document := _as_dictionary(raw, label)
 	if not _has_exactly_keys(document, label, _META_PROGRESSION_KEYS):
@@ -319,8 +320,24 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 	):
 		return MetaProgressionState.create_empty()
 	return MetaProgressionState.create(
-		kills, _read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label)
+		kills,
+		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label),
+		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label)
 	)
+
+
+## Die Zähler des Pech-Ausgleichs: Schlüssel -> ganze Zahl ab 0 (SAVE_INVALID_META_PROGRESSION
+## sonst). Ob es die Regeln gibt, prüft `PityState` (eine geänderte `pity_rules.tres` soll keinen
+## Spielstand unlesbar machen).
+func _read_loot_pity(raw: Variant, label: String) -> Dictionary[String, int]:
+	var misses := _read_int_map(raw, label)
+	for rule_key in misses:
+		_require(
+			misses[rule_key] >= 0,
+			ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+			"%s.%s: muss eine ganze Zahl ab 0 sein (ist %d)." % [label, rule_key, misses[rule_key]]
+		)
+	return misses
 
 
 ## Die vergebenen Knoten des Passivbaums: eine Liste von Texten (SAVE_INVALID_META_PROGRESSION
