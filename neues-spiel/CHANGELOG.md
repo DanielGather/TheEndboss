@@ -1,6 +1,8 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Neu: Fünf Eisenteile in der Schmiede: Eisenhelm (ab Schmiede-Level 10), Eisenschultern (11), Eisenhandschuhe (12), Eisenbeinschienen (13) und Eisenstiefel (14). Sie haben dieselbe Form wie das Kupferteil und 1,5-mal so hohe Werte, kosten so viele Eisenbarren wie das Kupferteil Kupferbarren und geben mehr Schmiede-XP. Verbessern kostet Eisenbarren
+- Neu: Beim Level-up der Schmiede steht dabei, welche Rezepte neu sind, z. B. „Neu: Eisenhelm“
 - Neu: Eisenerz von Elites in der Krypta. Ab Stufe 3 lässt jeder Elite mit 3 % Chance zusätzlich 1 Eisenerz fallen; es liegt wie andere Beute im Feld. Gehen 60 Elites hintereinander leer aus, bringt der nächste es sicher, und dieser Zähler läuft über alle Läufe weiter. Im Regeln-Fenster steht es unter Beute
 - Neu: Material von den Bossen. Nach einem Sieg bekommst du zusätzlich zur Item-Auswahl sofort Material, das im Ergebnisfenster unter der Auswahl steht: vom Warlock 10–15 Kupferbarren und 3–5 Glutkohle, vom Deathknight 12–18 Kupferbarren und 4–6 Knochen, vom Seelenhirten 15–20 Kupferbarren und 4–6 Geisteressenz, dazu mit 30 %, 40 % und 50 % Chance Eisenerz (2–3, 3–5 und 4–6). Es landet wie die Dungeon-Beute in den Taschen und im Lager
 - Neu: In der Boss-Auswahl hat das „i“ jeder Stufe die Seite „Beute“ (im angehefteten Fenster, links in der Leiste). Sie zeigt schon vor dem Kampf, wie viele Teile du nach dem Sieg zur Wahl bekommst (mit der Qualität dieser Stufe), jedes Teil, das dabei sein kann, mit seinen Werten auf dieser Stufe, und welches Material kommt, immer oder mit welcher Chance
