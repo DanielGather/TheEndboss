@@ -118,5 +118,7 @@ func _show_extra_lines() -> void:
 		var extra_label := Label.new()
 		extra_label.text = line
 		extra_label.theme_type_variation = &"InventoryDimLabel"
+		if _quality_look != null and _quality_look.danger_lines.has(line):
+			extra_label.theme_type_variation = &"DangerLabel"
 		add_child(extra_label)
 		_extra_labels.append(extra_label)

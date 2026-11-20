@@ -37,6 +37,16 @@ enum Target {
 	ASH_CROWN_DAMAGE,
 	## Funkensprung (`spark_chain_damage`).
 	SPARK_CHAIN_DAMAGE,
+	## Bonus auf die Spawnrate (`spawn_rate_mult`).
+	SPAWN_RATE_MULT,
+	## Bonus auf die EXP (`exp_mult`).
+	EXP_MULT,
+	## Bonus auf die Material-Menge (`loot_amount_mult`).
+	LOOT_AMOUNT_MULT,
+	## Bonus auf das Leben der Gegner (`enemy_hp_mult`).
+	ENEMY_HP_MULT,
+	## Bonus (meist negativ) auf das max. Leben der Figur (`max_hp_mult`).
+	MAX_HP_MULT,
 }
 
 ## Das Ziel.
@@ -85,6 +95,16 @@ func apply_to(modifiers: RunModifiers, amount: float) -> void:
 			modifiers.ash_crown_damage += amount
 		Target.SPARK_CHAIN_DAMAGE:
 			modifiers.spark_chain_damage += amount
+		Target.SPAWN_RATE_MULT:
+			modifiers.spawn_rate_mult += amount
+		Target.EXP_MULT:
+			modifiers.exp_mult += amount
+		Target.LOOT_AMOUNT_MULT:
+			modifiers.loot_amount_mult += amount
+		Target.ENEMY_HP_MULT:
+			modifiers.enemy_hp_mult += amount
+		Target.MAX_HP_MULT:
+			modifiers.max_hp_mult += amount
 
 
 ## Der kleinere von zwei Werten, wobei 0 „aus“ heißt.

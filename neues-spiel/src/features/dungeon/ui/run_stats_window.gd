@@ -145,6 +145,12 @@ func _add_relics() -> void:
 		description_label.text = active.relic.describe(active.rolls_t)
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_rows.add_child(description_label)
+		var drawback := active.relic.describe_drawback(active.rolls_t)
+		if not drawback.is_empty():
+			var drawback_label := Label.new()
+			drawback_label.text = drawback
+			drawback_label.theme_type_variation = &"DangerLabel"
+			_rows.add_child(drawback_label)
 	if OS.is_debug_build():
 		var modifiers := RunModifiersBuilder.build({}, game_content.consumables, _relics)
 		var dev_label := Label.new()

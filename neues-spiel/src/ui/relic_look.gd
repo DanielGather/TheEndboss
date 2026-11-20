@@ -24,6 +24,10 @@ static func create(
 		)
 	)
 	look.lines.append_array(describe_lines(relic, rolls_t, game_content))
+	var drawback := relic.describe_drawback(rolls_t)
+	if not drawback.is_empty():
+		look.lines.append(drawback)
+		look.danger_lines.append(drawback)
 	look.lines.append(visual.unminted_text)
 	look.border_width_px = game_content.quality_config.grid_border_width_px
 	return look

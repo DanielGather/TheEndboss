@@ -86,6 +86,12 @@ func show_relics(relics: RelicEffectSet, game_content: GameContent) -> void:
 			lines.append(reason)
 		gem.tooltip_text = "\n".join(lines)
 		_relic_row.add_child(gem)
+		var drawback := active.relic.describe_drawback(active.rolls_t)
+		if active.is_active() and not drawback.is_empty():
+			var warning := Label.new()
+			warning.text = visual.cursed_warning_format.format({"drawback": drawback})
+			warning.theme_type_variation = &"DangerLabel"
+			_relic_row.add_child(warning)
 
 
 ## Die Tooltips der Steine in der Zeile „Aktive Relikte“ (für Tests).

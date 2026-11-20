@@ -19,12 +19,15 @@
 [ext_resource type="Resource" path="res://src/config/relics/defs/spiegelscherbe.tres" id="r12"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/aschekrone.tres" id="r13"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/seelenkette.tres" id="r14"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/krone_des_schwarms.tres" id="r15"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/verfluchte_muenze.tres" id="r16"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/gierige_hand.tres" id="r17"]
 
 [sub_resource type="Resource" id="Resource_visual"]
 script = ExtResource("3_visual")
 
 [resource]
 script = ExtResource("1_catalog")
-relics = Array[ExtResource("2_def")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14")])
+relics = Array[ExtResource("2_def")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17")])
 visual = SubResource("Resource_visual")
 run_config = ExtResource("4_run")

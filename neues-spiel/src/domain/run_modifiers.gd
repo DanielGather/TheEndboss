@@ -38,6 +38,15 @@ var mirror_shot_damage: float = 0.0
 var ash_crown_damage: float = 0.0
 ## Sprung eines Funkens mit diesem Anteil am Treffer (Seelenkette, 3.4).
 var spark_chain_damage: float = 0.0
+## Faktoren der verfluchten Relikte (PRD_Relikte_Katalog 6), je 1,0 neutral; Boni addieren sich (+30
+## % und +25 % ergeben × 1,55). Spawnrate des Directors (`max_enemies` bleibt die Grenze), EXP der
+## Orbs, Menge des Materials (nicht Truhen, Relikte, Verbrauchsgüter), Leben aller Gegner (nach der
+## Stufen-Skalierung) und max. Leben der Figur (nach der Dungeon-Gewichtung, mindestens 1).
+var spawn_rate_mult: float = 1.0
+var exp_mult: float = 1.0
+var loot_amount_mult: float = 1.0
+var enemy_hp_mult: float = 1.0
+var max_hp_mult: float = 1.0
 
 
 ## Ohne Quellen: alles neutral.

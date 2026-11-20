@@ -7,6 +7,8 @@ extends RefCounted
 
 const SECONDS_PER_MINUTE: float = 60.0
 
+## Faktor der Relikte auf das Leben aller Gegner (Verfluchte Münze, PRD_Relikte_Katalog 6.2).
+var hp_mult: float = 1.0
 var _tier: int = 1
 var _resolved_by_enemy_id: Dictionary[String, ResolvedValues] = {}
 var _director: DirectorConfig
@@ -88,7 +90,7 @@ func get_multipliers(
 		affixes
 	)
 	_modifiers.apply_to_enemy(resolved.enemy_def, multipliers)
-	multipliers.hp *= _overtime.get_hp_multiplier(elapsed_seconds)
+	multipliers.hp *= _overtime.get_hp_multiplier(elapsed_seconds) * hp_mult
 	multipliers.damage *= _overtime.get_damage_multiplier(elapsed_seconds)
 	return multipliers
 

@@ -130,3 +130,13 @@ func test_the_ash_crown_leaves_burning_ground_after_a_fire_wave() -> void:
 			break
 
 	assert_true(has_fields, "nach der ersten Welle liegt brennender Boden")
+
+
+func test_the_greedy_hand_lowers_the_max_hp_in_the_dungeon() -> void:
+	_start_with_relics([] as Array[MintedRelic])
+	var normal_hp := build_world().get_player_vitals().max_hp
+	_start_with_relics([_minted("gierige_hand", 0.5)] as Array[MintedRelic])
+
+	var cursed_hp := build_world().get_player_vitals().max_hp
+
+	assert_almost_eq(cursed_hp, normal_hp * 0.85, 0.01)

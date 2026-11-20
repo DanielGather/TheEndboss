@@ -7,6 +7,8 @@ extends RefCounted
 ## nichts (kein Zuwachs, kein Kauf). Die Welt spawnt, was `advance` zurückgibt. Zustand eines
 ## Laufs, nie im Spielstand.
 
+## Faktor der Relikte auf die Spawnrate (Krone des Schwarms, PRD_Relikte_Katalog 6.1).
+var spawn_rate_mult: float = 1.0
 var _director: DirectorConfig
 var _planner: SpawnPlanner
 var _tier: int = 1
@@ -141,6 +143,7 @@ func _get_credits_per_tick(elapsed_seconds: float) -> float:
 	var credits_per_second := (
 		compute_credits_per_second(_director, _tier, minutes)
 		* _credits_multiplier
+		* spawn_rate_mult
 		* overtime_multiplier
 	)
 	return credits_per_second * _director.tick_ms / 1000.0

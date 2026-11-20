@@ -47,7 +47,10 @@ func test_gold_always_gives_one_with_thirty_percent_from_the_gold_pool() -> void
 	var gold := _count(ChestTier.Tier.GOLD)
 
 	assert_false(gold.has(""), "immer eins")
-	assert_almost_eq(float(gold["seherauge"]) / ROLLS, 0.3, 0.02)
+	var from_gold_pool := 0
+	for entry in _drops.gold_pool.weighted:
+		from_gold_pool += gold.get(entry.item_id, 0)
+	assert_almost_eq(float(from_gold_pool) / ROLLS, 0.3, 0.02)
 
 
 func test_found_relics_are_taken_from_the_loot_with_their_rolls() -> void:

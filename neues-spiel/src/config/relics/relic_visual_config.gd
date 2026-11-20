@@ -56,6 +56,8 @@ extends Resource
 @export var no_active_relics_text: String = "keine (beim Juwelier prägen)"
 ## Warnung, wenn Vorbestimmungen keinen Fähigkeitsplatz mehr finden; Platzhalter `{count}`.
 @export var start_upgrades_dropped_format: String = "{count} Vorbestimmung(en) ohne freien Platz"
+## Warnung vor dem Lauf je verfluchtem Relikt; Platzhalter `{drawback}`.
+@export var cursed_warning_format: String = "Verflucht: {drawback}"
 ## Kantenlänge der Steine in der Vorbereitung.
 @export var preparation_icon_size_px: int = 22
 ## Überschrift im Tab-Fenster des Laufs.

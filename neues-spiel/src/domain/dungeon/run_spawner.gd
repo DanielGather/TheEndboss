@@ -61,6 +61,12 @@ func get_max_total_alive() -> int:
 	return maxi(1, roundi(_config.max_total_alive_enemies * factor))
 
 
+## Der Faktor der Relikte auf die Spawnrate des Directors (die Obergrenze bleibt).
+func apply_spawn_rate_mult(mult: float) -> void:
+	if _director != null:
+		_director.spawn_rate_mult = mult
+
+
 ## Gibt dem Director eine andere Druckphase (der Lauf geht in den Endlos-Modus).
 func set_overtime(overtime: OvertimeConfig) -> void:
 	if _director != null:

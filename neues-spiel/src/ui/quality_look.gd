@@ -19,6 +19,8 @@ var border_width_px: int
 var glow_alpha: float
 ## Ist das Item ein Kunstwerk (mit Glanz im Raster)?
 var is_artwork: bool
+## Zeilen aus `lines`, die rot stehen (der Nachteil eines verfluchten Relikts).
+var danger_lines: Array[String] = []
 
 
 ## Der Look dieser Instanz, oder null: Ein Normal-Item und ein Rahmen sehen aus wie immer.

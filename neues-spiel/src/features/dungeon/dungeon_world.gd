@@ -177,14 +177,13 @@ func _ready() -> void:
 		%Firestorm as FirestormView
 	)
 	_unlocked = UnlockedAbilities.create(_content.abilities, _config.upgrade_limits, ability_views)
-	_pick_initial_selection()
 	var run_modifiers := RunModifiersBuilder.build(
 		start_consumables, _get_consumables(), GameState.get_active_relics()
 	)
 	start_consumables = {}
 	_relic_damage = run_modifiers.get_damage_effects()
-	_run.get_leveling().get_upgrades().apply_run_modifiers(run_modifiers)
 	_run_modifiers = run_modifiers
+	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
 	_loot = DungeonRunLoot.create(
 		_content,
@@ -466,10 +465,11 @@ func _refresh_stats() -> void:
 	_move_speed = _ability_character_stats.move_speed
 	_hp_regen = _ability_character_stats.hp_regen
 	run_stats_changed.emit(_ability_character_stats, _run_bonuses)
+	var max_hp := maxf(1.0, final_stats.max_hp.total * _run_modifiers.max_hp_mult)
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total)
+		_vitals = PlayerVitals.create(max_hp)
 	else:
-		_vitals.set_max_hp(final_stats.max_hp.total)
+		_vitals.set_max_hp(max_hp)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_refresh_ability_list()
 
@@ -859,9 +859,11 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_run.get_leveling().get_upgrades().configure(
 		_content.abilities.upgrades, _content.abilities.get_ability_tags()
 	)
+	_run.get_leveling().get_upgrades().apply_run_modifiers(_run_modifiers)
 	_enemy_scaling = RunEnemyScaling.create(
 		_content.create_resolver(), _dungeon, _content.enemies, tier, _modifiers
 	)
+	_enemy_scaling.hp_mult = _run_modifiers.enemy_hp_mult
 	_current_wave = _run.get_wave_number()
 	_is_overtime_announced = false
 	boss_hook = BossHook.create(_dungeon.boss)
@@ -869,6 +871,7 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_spawner = RunSpawner.create(
 		_horde, _rng, _elite_rng, _content, _dungeon, tier, _enemy_scaling, _modifiers, boss_hook
 	)
+	_spawner.apply_spawn_rate_mult(_run_modifiers.spawn_rate_mult)
 	if _vitals != null:
 		_refresh_stats()
 

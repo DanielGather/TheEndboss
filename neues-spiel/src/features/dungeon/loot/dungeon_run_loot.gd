@@ -115,9 +115,13 @@ func set_run(
 ## Schritt (`HordeStep.spills`).
 func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
 	for death in step.deaths:
-		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, rng)
+		var xp := roundi(death.enemy_def.xp_reward * run_modifiers.exp_mult)
+		_orbs.spawn(death.position, xp, _config.exp_orb, rng)
 		for rolled_drop in EnemyDrops.roll(
-			death.enemy_def.drops, rng, _loot_multiplier, _chance_bonus_points
+			death.enemy_def.drops,
+			rng,
+			_loot_multiplier * run_modifiers.loot_amount_mult,
+			_chance_bonus_points
 		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
 		if death.is_elite:
@@ -149,7 +153,12 @@ func _drop_table(table: LootTableDef, drop_position: Vector2) -> void:
 	if table == null:
 		return
 	for rolled_drop in LootRoller.roll(
-		table, _tier, _loot_multiplier, _pity, _bonus_rng, _get_rare_threshold_percent()
+		table,
+		_tier,
+		_loot_multiplier * run_modifiers.loot_amount_mult,
+		_pity,
+		_bonus_rng,
+		_get_rare_threshold_percent()
 	):
 		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
 		if rolled_drop.is_rare:
