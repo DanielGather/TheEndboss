@@ -91,6 +91,8 @@ var _is_open: bool = false
 var _is_drag_active: bool = false
 ## Die Daten des Ziehens, solange dieses Item gezogen wird; sonst null.
 var _drag_data: GridDragData = null
+## Der gezeichnete Stein eines Relikts (sonst null).
+var _gem: RelicGemIcon = null
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _badge: Label = %UpgradeBadge
@@ -438,7 +440,23 @@ func get_label_text() -> String:
 
 ## Zeigt das Item Schriftzug und Farbe statt seines Symbols? Nur mit dem Flag und nur ohne Bild.
 func _uses_label() -> bool:
-	return show_label and _item != null and not _has_picture()
+	return show_label and _item != null and not _has_picture() and not _item is RelicItemDef
+
+
+## Ein Relikt zeigt seinen Stein über die ganze Form, in der Farbe seiner Stufe.
+func _layout_gem() -> void:
+	var relic_item := _item as RelicItemDef
+	if relic_item == null:
+		if _gem != null:
+			_gem.visible = false
+		return
+	if _gem == null:
+		_gem = RelicGemIcon.new()
+		add_child(_gem)
+	_gem.visible = true
+	_gem.position = Vector2.ZERO
+	_gem.size = size
+	_gem.setup(relic_item.relic, quality_look.color if quality_look != null else relic_item.color)
 
 
 ## Hat das Item ein Bild in der `ItemIconConfig` (nicht nur eine Platzhalter-Farbe)?
@@ -461,7 +479,8 @@ func _layout() -> void:
 	_icon.size = Vector2(ui_config.cell_icon_size_px, ui_config.cell_icon_size_px)
 	_icon.position = icon_cell_origin + (cell_extent - _icon.size) / 2.0
 	_icon.show_item(_item, true)
-	_icon.visible = not _uses_label()
+	_icon.visible = not _uses_label() and not _item is RelicItemDef
+	_layout_gem()
 	_layout_name_label()
 
 	_badge.visible = _upgrade_level > 0

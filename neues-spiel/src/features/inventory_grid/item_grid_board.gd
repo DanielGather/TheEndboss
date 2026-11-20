@@ -84,6 +84,7 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.grid_changed.connect(refresh)
 	GameState.item_upgrades_changed.connect(refresh)
+	GameState.relics_changed.connect(refresh)
 	refresh()
 
 
@@ -327,8 +328,9 @@ func _get_entries() -> Array[GridItemEntry]:
 	return GameState.save_data.holdings.get_container_entries(get_container_id())
 
 
-## Eine Ansicht für diesen Eintrag. Ausrüstung bekommt Werte und Qualität, Material eine Mengenzahl,
-## eine Tasche Marke, Streifen und ihre Zeilen im Infokasten.
+## Eine Ansicht für diesen Eintrag. Ausrüstung bekommt Werte und Qualität, ein Relikt seinen Look
+## (Stufe, Wurf), Material eine Mengenzahl, eine Tasche Marke, Streifen und ihre Zeilen im
+## Infokasten.
 func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	var view := item_view_scene.instantiate() as GridItemView
 	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
@@ -356,6 +358,12 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 			equipment,
 			quality_tier,
 			GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
+			GameState.game_content
+		)
+	elif item is RelicItemDef:
+		view.quality_look = RelicLook.create(
+			(item as RelicItemDef).relic,
+			GameState.get_relics().relic_rolls.get(grid_entry.instance_id, PackedFloat32Array()),
 			GameState.game_content
 		)
 	else:
@@ -591,7 +599,10 @@ func _get_bonus_shape_cells(item_id: String) -> Array[Vector2i]:
 ## Zeigt die Zielzellen in der Farbe der Antwort der Domain und gibt die Antwort zurück.
 func _update_preview(drag_data: GridDragData, at_position: Vector2) -> bool:
 	var drop := _build_drop(at_position, drag_data)
-	_is_preview_valid = _check_drop(drop, drag_data).is_ok
+	var verdict := _check_drop(drop, drag_data)
+	_is_preview_valid = verdict.is_ok
+	if verdict.code == ErrorCodes.GRID_RELIC_ONLY_MINTED:
+		move_rejected.emit(verdict.message)
 	var preview_color := ui_config.preview_invalid_color
 	if _is_preview_valid:
 		preview_color = ui_config.preview_valid_color
@@ -687,8 +698,8 @@ func _ask_the_engine_again() -> void:
 	viewport.push_input(motion_in_place, true)
 
 
-## Rechtsklick: eine Tasche oder Station öffnet sich, Ausrüstung wird fürs Verbessern gewählt,
-## alles andere (Material) tut nichts.
+## Rechtsklick: eine Tasche oder Station öffnet sich, Ausrüstung (und ein Relikt, zum Zerstören)
+## wird fürs Verbessern gewählt, alles andere (Material) tut nichts.
 func _on_item_selected(instance_id: String) -> void:
 	if _is_container(instance_id):
 		bag_open_requested.emit(instance_id)
@@ -696,7 +707,8 @@ func _on_item_selected(instance_id: String) -> void:
 	var grid_entry := GameState.save_data.holdings.find_entry(instance_id)
 	if grid_entry == null:
 		return
-	if GameState.game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
+	var item := GameState.game_content.get_item(grid_entry.item_id)
+	if item is GridEquipmentItemDef or item is RelicItemDef:
 		item_selected.emit(instance_id)
 
 

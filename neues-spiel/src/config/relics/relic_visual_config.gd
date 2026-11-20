@@ -28,6 +28,10 @@ extends Resource
 @export var unminted_text: String = "Wirkt nur im Dungeon. Wird beim Prägen verbraucht."
 ## Zeile, wenn das Relikt eine Fähigkeit braucht; Platzhalter `{ability}`.
 @export var requires_ability_format: String = "Benötigt: {ability}"
+## Namen der Fähigkeiten in der Reihenfolge von `DungeonAbility.Id` (für „Benötigt: …“).
+@export var ability_names: Array[String] = [
+	"Feuerball", "Feuerwelle", "Flammenmantel", "Meteorschauer", "Feuersturm"
+]
 ## Hinweis, wenn ein Relikt ins aktive Raster soll.
 @export
 var active_grid_rejected_text: String = "Relikte wirken nur geprägt – präge sie beim Juwelier."
@@ -48,6 +52,11 @@ func get_tier_name(tier: RelicDef.Tier) -> String:
 	return tier_names[tier] if tier < tier_names.size() else ""
 
 
+## Der Name einer Fähigkeit.
+func get_ability_name(ability: DungeonAbility.Id) -> String:
+	return ability_names[ability] if ability < ability_names.size() else ""
+
+
 ## Die Zeile der Wurf-Qualität („Wurf 82 %“, ab der Schwelle mit Stern).
 func format_roll_quality(quality: float) -> String:
 	var text := roll_quality_format.format({"percent": str(roundi(quality * 100.0))})
@@ -57,6 +66,13 @@ func format_roll_quality(quality: float) -> String:
 ## Prüft sich selbst (Regel 8).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if ability_names.size() != DungeonAbility.Id.size():
+		problems.append(
+			(
+				"ability_names braucht %d Namen (hat %d)."
+				% [DungeonAbility.Id.size(), ability_names.size()]
+			)
+		)
 	if tier_names.size() != RelicDef.Tier.size():
 		problems.append(
 			"tier_names braucht %d Namen (hat %d)." % [RelicDef.Tier.size(), tier_names.size()]

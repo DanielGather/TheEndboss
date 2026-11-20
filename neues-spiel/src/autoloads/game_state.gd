@@ -44,6 +44,8 @@ signal grid_changed
 signal dungeon_loot_lost(lost_quantities: Dictionary[String, int])
 ## Der Bestand an Verbrauchsgütern hat sich geändert (Beute, Verbrauch, Dev-Werkzeug).
 signal consumables_changed
+## Die Relikte haben sich geändert (Würfe im Lager, Sockel, wartende Funde; PRD_Sockel_Praegen).
+signal relics_changed
 ## Upgrade-Stufen haben sich geändert.
 signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
@@ -598,15 +600,73 @@ func destroy_item(instance_id: String) -> Outcome:
 		return plan
 
 	var remaining := ItemDestruction.apply_item_destruction(state, instance_id)
+	var relics := save_data.meta_progression.relics
+	relics = relics.without_relic(instance_id).with_sockets(instance_id, [] as Array[MintedRelic])
 	_commit(
 		(
 			save_data
 			. with_holdings(remaining.holdings)
 			. with_item_upgrades(remaining.item_upgrades)
 			. without_quality_of(instance_id)
+			. with_meta_progression(save_data.meta_progression.with_relics(relics))
 		)
 	)
 	return Outcome.success()
+
+
+## Die Relikte des Spielstands (Würfe im Lager, Sockel, wartende Funde).
+func get_relics() -> RelicHoldings:
+	if not has_game():
+		return RelicHoldings.create_empty()
+	return save_data.meta_progression.relics
+
+
+## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
+## mindestens eins abgelegt wurde; sonst GRID_NO_SPACE.
+func place_pending_relics() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var placement := RelicGrant.grant(
+		save_data.holdings, get_relics(), [] as Array[MintedRelic], game_content
+	)
+	if placement.placed_relic_ids.is_empty():
+		return Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Im Lager ist kein Platz.")
+	_commit_relic_grant(placement)
+	return Outcome.success()
+
+
+## Dev: legt ein Relikt mit diesem Wurf (0 bis 1, für alle Werte gleich) ins Lager. Ein volles Lager
+## ändert nichts (GRID_NO_SPACE), ein unbekanntes Relikt auch nicht (SAVE_UNKNOWN_RELIC).
+func add_debug_relic(relic_id: String, roll_t: float) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var relic := game_content.relics.get_relic(relic_id)
+	if relic == null:
+		return Outcome.failure(ErrorCodes.SAVE_UNKNOWN_RELIC, "Unbekanntes Relikt: %s" % relic_id)
+	var rolls_t := PackedFloat32Array()
+	for roll_def in relic.rolls:
+		rolls_t.append(clampf(roll_t, 0.0, 1.0))
+	var placement := RelicGrant.grant(
+		save_data.holdings,
+		get_relics().with_pending([] as Array[MintedRelic]),
+		[MintedRelic.create(relic_id, rolls_t)] as Array[MintedRelic],
+		game_content
+	)
+	if placement.placed_relic_ids.is_empty():
+		return Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Das Lager ist voll")
+	placement.relics = placement.relics.with_pending(get_relics().pending)
+	_commit_relic_grant(placement)
+	return Outcome.success()
+
+
+func _commit_relic_grant(placement: RelicGrant) -> void:
+	_commit(
+		save_data.with_holdings(placement.holdings).with_meta_progression(
+			save_data.meta_progression.with_relics(placement.relics)
+		)
+	)
 
 
 ## Fragt, ob diese Item-Instanz jetzt verbessert werden dürfte: Erfolg, oder der Fehlschlag mit
@@ -1404,6 +1464,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		mastery_changed.emit()
 	if previous.meta_progression != updated_save_data.meta_progression:
 		meta_progression_changed.emit()
+		if previous.meta_progression.relics != updated_save_data.meta_progression.relics:
+			relics_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

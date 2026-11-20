@@ -300,7 +300,8 @@ static func add_starter_stations(
 ## nichts am Eingang. Erfolg ist ein `GridMovePlan`. Fehlschlag: GRID_ITEM_NOT_FOUND (die Instanz
 ## liegt in keinem Container), GRID_UNKNOWN_CONTAINER (die Tasche gibt es nicht),
 ## GRID_UNKNOWN_ITEM (das Item hat keine Form), GRID_CONTAINER_REJECTS_ITEM (der Filter des Ziels
-## nimmt das Item nicht an) oder der Fehler von `check_placement` im Ziel. Ein Stapel behält beim
+## nimmt das Item nicht an; GRID_RELIC_ONLY_MINTED bei einem Relikt im aktiven Raster) oder der
+## Fehler von `check_placement` im Ziel. Ein Stapel behält beim
 ## Verschieben seine Stückzahl.
 static func plan_grid_move(
 	holdings: ItemHoldings, move: GridMove, game_content: GameContent
@@ -318,7 +319,10 @@ static func plan_grid_move(
 	var shape := _get_cells(shape_by_item_id, moved_entry.item_id)
 	if shape.is_empty():
 		return _failure(ErrorCodes.GRID_UNKNOWN_ITEM)
-	if not target_def.accepts(game_content.get_item(moved_entry.item_id)):
+	var moved_item := game_content.get_item(moved_entry.item_id)
+	if not target_def.accepts(moved_item):
+		if moved_item is RelicItemDef and target_container_id == ContainerIds.ACTIVE:
+			return relic_only_minted(game_content)
 		return _failure(ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
 
 	var placement_check := check_placement(
@@ -409,6 +413,13 @@ static func _add_starter_item(
 	if not addition.is_ok:
 		return storage_entries
 	return (addition as GridAddition).entries
+
+
+## Ein Relikt darf nicht ins aktive Raster: mit dem Hinweis aufs Prägen beim Juwelier.
+static func relic_only_minted(game_content: GameContent) -> Outcome:
+	return Outcome.failure(
+		ErrorCodes.GRID_RELIC_ONLY_MINTED, game_content.relics.visual.active_grid_rejected_text
+	)
 
 
 static func _failure(error_code: String) -> Outcome:

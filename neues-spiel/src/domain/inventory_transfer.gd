@@ -194,6 +194,8 @@ static func plan_quick_move(
 		)
 		if plan.is_ok:
 			return plan
+	if game_content.get_item(holdings.find_entry(instance_id).item_id) is RelicItemDef:
+		return InventoryGrid.relic_only_minted(game_content)
 	return _failure(ErrorCodes.QUICK_MOVE_NO_PLACE)
 
 

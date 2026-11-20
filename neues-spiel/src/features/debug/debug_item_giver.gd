@@ -5,7 +5,7 @@ extends VBoxContainer
 ## Schmiede wären sonst nicht zu testen. Dazu je ein Knopf "Rahmen ins Lager" (PRD Juwelier 11),
 ## um Rahmen ohne Herstellen auszuprobieren: nach Katalog sortiert, die Gruppe vor dem Namen. Der
 ## Knopf "Alle Rahmen prüfen" schreibt für jeden Rahmen eine Zeile in die Konsole (PRD
-## Rahmenkatalog 6).
+## Rahmenkatalog 6). Dazu je Relikt ein Knopf mit einem Regler für den Wurf (PRD_Sockel_Praegen 11).
 ##
 ## Er bucht über `GameState.collect_dungeon_loot`, nicht an den Spielregeln vorbei: Die
 ## 16-Slot-Regel
@@ -17,6 +17,9 @@ extends VBoxContainer
 @export var config: DebugItemGiverConfig
 ## Die Gruppennamen der Rahmen (Groß, Klein, Mehrfach) vor ihren Knöpfen.
 @export var jewelcrafting_ui_config: JewelcraftingUiConfig
+
+## Der Wurf der Relikte aus dem Geber (0 bis 100 %, PRD_Sockel_Praegen 11); null ohne Relikte.
+var _relic_roll_slider: HSlider = null
 
 @onready var _button_grid: GridContainer = %ButtonGrid
 @onready var _message_label: Label = %MessageLabel
@@ -43,6 +46,7 @@ func _ready() -> void:
 		_add_check_frames_button()
 	_add_artwork_ring_buttons()
 	_add_artwork_armor_buttons()
+	_add_relic_buttons()
 
 
 func _collect_frame_items() -> Array[GridEquipmentItemDef]:
@@ -112,6 +116,46 @@ func _add_artwork_armor_buttons() -> void:
 			_on_give_artwork_ring_pressed.bind(armor_item, pool_entry.effect)
 		)
 		_add_to_grid(artwork_button)
+
+
+## Ein Regler für den Wurf und je Relikt ein Knopf: das Relikt mit diesem Wurf ins Lager.
+func _add_relic_buttons() -> void:
+	var relics := GameState.game_content.relics
+	if relics == null or relics.relics.is_empty():
+		return
+	var roll_label := Label.new()
+	_relic_roll_slider = HSlider.new()
+	_relic_roll_slider.max_value = 100.0
+	_relic_roll_slider.step = 1.0
+	_relic_roll_slider.value = 50.0
+	_relic_roll_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_relic_roll_slider.value_changed.connect(
+		func(roll_percent: float) -> void: roll_label.text = "Relikt-Wurf %d %%" % roll_percent
+	)
+	roll_label.text = "Relikt-Wurf %d %%" % _relic_roll_slider.value
+	var roll_row := HBoxContainer.new()
+	roll_row.add_child(roll_label)
+	roll_row.add_child(_relic_roll_slider)
+	add_child(roll_row)
+	move_child(roll_row, _button_grid.get_index())
+	for relic in relics.relics:
+		var relic_button := Button.new()
+		relic_button.text = "[Relikt] %s ins Lager" % relic.display_name
+		relic_button.theme_type_variation = &"SecondaryButton"
+		relic_button.pressed.connect(_on_give_relic_pressed.bind(relic))
+		_add_to_grid(relic_button)
+
+
+func _on_give_relic_pressed(relic: RelicDef) -> void:
+	var roll_t := _relic_roll_slider.value / 100.0
+	var outcome := GameState.add_debug_relic(relic.id, roll_t)
+	if outcome.is_ok:
+		_message_label.text = (
+			"%s (Wurf %d %%) ins Lager gelegt." % [relic.display_name, roll_t * 100.0]
+		)
+	else:
+		_message_label.text = outcome.message
+	_message_label.visible = true
 
 
 func _add_check_frames_button() -> void:

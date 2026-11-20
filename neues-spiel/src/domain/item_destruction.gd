@@ -11,7 +11,8 @@ extends RefCounted
 
 
 ## Entscheidet, ob die Instanz zerstört werden darf. Fehlschlag: ITEM_DESTROY_UNKNOWN_INSTANCE (sie
-## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (es ist keine Ausrüstung).
+## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (weder Ausrüstung noch ein
+## ungeprägtes Relikt, PRD_Sockel_Praegen 4.5).
 static func plan_item_destruction(
 	state: ItemUpgradeState, instance_id: String, game_content: GameContent
 ) -> Outcome:
@@ -20,9 +21,11 @@ static func plan_item_destruction(
 		return Outcome.failure(
 			ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
 		)
-	if not game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
+	var item := game_content.get_item(grid_entry.item_id)
+	if not (item is GridEquipmentItemDef or item is RelicItemDef):
 		return Outcome.failure(
-			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT, "Nur Ausrüstung lässt sich zerstören."
+			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT,
+			"Nur Ausrüstung und Relikte lassen sich zerstören."
 		)
 	return Outcome.success()
 

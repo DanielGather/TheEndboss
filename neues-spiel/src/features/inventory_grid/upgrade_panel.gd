@@ -82,6 +82,9 @@ func refresh() -> void:
 		return
 
 	var game_content := GameState.game_content
+	if game_content.get_item(selected_entry.item_id) is RelicItemDef:
+		_show_relic(selected_entry)
+		return
 	var item := game_content.get_item(selected_entry.item_id) as GridEquipmentItemDef
 	var upgrade_steps := game_content.item_upgrade_config.get_steps(selected_entry.item_id)
 	var current_level := ItemUpgrade.get_item_upgrade_level(
@@ -155,9 +158,33 @@ func _find_selected_entry() -> GridItemEntry:
 	# Nur Ausrüstung lässt sich verbessern: Material, Taschen und Stationen zeigt das Fenster nie.
 	if selected_entry == null:
 		return null
-	if not GameState.game_content.get_item(selected_entry.item_id) is GridEquipmentItemDef:
+	var item := GameState.game_content.get_item(selected_entry.item_id)
+	if not (item is GridEquipmentItemDef or item is RelicItemDef):
 		return null
 	return selected_entry
+
+
+## Ein Relikt lässt sich nicht verbessern, nur zerstören (PRD_Sockel_Praegen 4.5): Name, Stufe und
+## Wurf wie im Infokasten, ohne Stufen, Werte und Kosten.
+func _show_relic(selected_entry: GridItemEntry) -> void:
+	var relic_item := GameState.game_content.get_item(selected_entry.item_id) as RelicItemDef
+	_icon.show_item(relic_item)
+	_show_look(
+		relic_item.display_name,
+		RelicLook.create(
+			relic_item.relic,
+			GameState.get_relics().relic_rolls.get(
+				selected_entry.instance_id, PackedFloat32Array()
+			),
+			GameState.game_content
+		)
+	)
+	_level_label.text = ""
+	for hidden_part: Control in [
+		_next_step_heading, _stat_list, _cost_heading, _materials, _upgrade_button, _blocked_label
+	]:
+		hidden_part.visible = false
+	_max_level_label.visible = false
 
 
 ## "Stufe 1 / 3 · +5 % auf alle Werte" (der Zusatz ab Stufe 1), ohne Stufen "Nicht verbesserbar".
@@ -233,19 +260,24 @@ func _get_quality_factor(selected_entry: GridItemEntry) -> float:
 ## (Stufe mit Bonus, bei einem Kunstwerk Effekt und Erklärung), damit man sie auch nach dem
 ## Rechtsklick sieht und nicht nur im Infokasten.
 func _show_name_and_quality(selected_entry: GridItemEntry, item: GridEquipmentItemDef) -> void:
-	for old_label in _quality_labels:
-		old_label.get_parent().remove_child(old_label)
-		old_label.free()
-	_quality_labels.clear()
-
 	var quality_look := QualityLook.create(
 		item,
 		ItemQuality.get_tier(GameState.save_data.item_qualities, selected_entry.instance_id),
 		GameState.save_data.item_artwork_effects.get(selected_entry.instance_id, ""),
 		GameState.game_content
 	)
+	_show_look(item.display_name, quality_look)
+
+
+## Der Name (mit Look in dessen Farbe) und die Zeilen des Looks unter der Stufe.
+func _show_look(display_name: String, quality_look: QualityLook) -> void:
+	for old_label in _quality_labels:
+		old_label.get_parent().remove_child(old_label)
+		old_label.free()
+	_quality_labels.clear()
+
 	if quality_look == null:
-		_name_label.text = item.display_name
+		_name_label.text = display_name
 		_name_label.remove_theme_color_override(&"font_color")
 		return
 
