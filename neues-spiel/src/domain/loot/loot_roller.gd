@@ -19,6 +19,11 @@ extends RefCounted
 ##
 ## **Pech-Ausgleich:** Ein unabhängiger Eintrag mit `pity_key` zählt jeden Versuch in `pity`; ist
 ## die Garantie fällig (`PityState.is_due`), fällt er sicher.
+##
+## **Selten (PRD 10):** Ein Ergebnis ist selten, wenn ein unabhängiger Eintrag mit einer Chance
+## unter `rare_threshold_percent` (Prozent, aus `LootFeedbackConfig.rare_threshold`) oder mit
+## `pity_key` es gebracht hat. Sichere Einträge und die Auswahl sind nie selten; 0 = nur der
+## Pech-Ausgleich zählt.
 
 
 static func roll(
@@ -26,20 +31,26 @@ static func roll(
 	tier: int,
 	loot_multiplier: float,
 	pity: PityState,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	rare_threshold_percent: float = 0.0
 ) -> Array[RolledItemDrop]:
 	var quantities: Dictionary[String, int] = {}
+	var rare_ids: Dictionary[String, bool] = {}
 	for entry in table.guaranteed:
 		if entry.is_active_on_tier(tier):
 			var quantity := EnemyDrops.pick_quantity(entry, rng.randf())
 			_add(quantities, entry.item_id, quantity, loot_multiplier, rng)
 	for entry in table.independent:
 		if entry.is_active_on_tier(tier):
-			_roll_independent(quantities, entry, loot_multiplier, pity, rng)
+			var is_hit := _roll_independent(quantities, entry, loot_multiplier, pity, rng)
+			if is_hit and _is_rare_entry(entry, rare_threshold_percent):
+				rare_ids[entry.item_id] = true
 	_roll_weighted(quantities, table, tier, loot_multiplier, rng)
 	var rolled_drops: Array[RolledItemDrop] = []
 	for item_id in quantities:
-		rolled_drops.append(RolledItemDrop.create(item_id, quantities[item_id]))
+		rolled_drops.append(
+			RolledItemDrop.create(item_id, quantities[item_id], rare_ids.has(item_id))
+		)
 	return rolled_drops
 
 
@@ -58,13 +69,14 @@ static func pick_weighted_index(weights: PackedFloat64Array, roll: float) -> int
 	return weights.size() - 1
 
 
+## Ein unabhängiger Eintrag (zwei Würfe); gibt zurück, ob er getroffen hat.
 static func _roll_independent(
 	quantities: Dictionary[String, int],
 	entry: LootEntryDef,
 	loot_multiplier: float,
 	pity: PityState,
 	rng: RandomNumberGenerator
-) -> void:
+) -> bool:
 	var chance_roll := rng.randf()
 	var quantity_roll := rng.randf()
 	var has_pity := not entry.pity_key.is_empty()
@@ -76,6 +88,7 @@ static func _roll_independent(
 	if is_hit:
 		var quantity := EnemyDrops.pick_quantity(entry, quantity_roll)
 		_add(quantities, entry.item_id, quantity, loot_multiplier, rng)
+	return is_hit
 
 
 ## `pick_count` Züge ohne Zurücklegen aus den Einträgen, die auf der Stufe gelten und ein Gewicht
@@ -115,3 +128,9 @@ static func _add(
 			quantity, loot_multiplier, EnemyDrops.roll_fraction(quantity, loot_multiplier, rng)
 		)
 	quantities[item_id] = quantities.get(item_id, 0) + scaled_quantity
+
+
+## Bringt dieser unabhängige Eintrag seltene Beute? Mit Pech-Ausgleich immer, sonst unter der
+## Schwelle.
+static func _is_rare_entry(entry: LootEntryDef, rare_threshold_percent: float) -> bool:
+	return not entry.pity_key.is_empty() or entry.drop_chance_percent < rare_threshold_percent

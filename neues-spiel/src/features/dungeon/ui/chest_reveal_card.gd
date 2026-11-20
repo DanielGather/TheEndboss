@@ -8,6 +8,7 @@ var _image: TextureRect
 var _contents: LootListView
 var _is_open: bool = false
 var _tier: ChestTier.Tier = ChestTier.Tier.BRONZE
+var _feedback: LootFeedbackConfig
 
 
 ## Baut die Truhe auf. Ohne Bild bleibt nur das Leuchten in der Farbe der Stufe.
@@ -43,8 +44,18 @@ func setup(
 	_contents.item_icon_scene = item_icon_scene
 	_contents.visible = false
 	add_child(_contents)
+	var rare_ids: Dictionary[String, bool] = {}
+	for content in chest.contents:
+		if content.is_rare:
+			rare_ids[content.item_id] = true
+	_feedback = game_content.loot_feedback
 	_contents.show_loot(
-		_to_loot(chest.contents), game_content, config.reveal.content_icon_size_px, entry_format
+		_to_loot(chest.contents),
+		game_content,
+		config.reveal.content_icon_size_px,
+		entry_format,
+		rare_ids,
+		_feedback.rare_color
 	)
 	_tier = chest.tier
 
@@ -80,10 +91,27 @@ func get_content_texts() -> Array[String]:
 	return _contents.get_texts()
 
 
-## Das Aufspringen im Ablauf: hörbar (`CHEST_OPEN`), dann offen.
+## Das Aufspringen im Ablauf: hörbar (`CHEST_OPEN`), dann offen; seltener Inhalt blitzt mit dem
+## Klang seltener Beute auf.
 func _open_audibly() -> void:
 	AudioService.play(SoundEvent.Id.CHEST_OPEN)
 	open()
+	if has_rare_content():
+		AudioService.play(SoundEvent.Id.RARE_DROP)
+		flash_rare_content()
+
+
+## Hat die Truhe seltenen Inhalt?
+func has_rare_content() -> bool:
+	return not _contents.get_rare_rows().is_empty()
+
+
+## Die seltenen Zeilen blitzen hell auf und werden in `rare_flash_s` wieder normal.
+func flash_rare_content() -> void:
+	for row in _contents.get_rare_rows():
+		row.modulate = Color(2.0, 2.0, 2.0)
+		var flash := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		flash.tween_property(row, "modulate", Color.WHITE, _feedback.rare_flash_s)
 
 
 func _center_pivot() -> void:

@@ -54,22 +54,29 @@ static func roll_goblin_tier(
 	return ChestTier.Tier.GOLD if is_gold else ChestTier.Tier.SILVER
 
 
-## Der Inhalt: jede Tabelle der Stufe (`LootRoller`, mit Stufe, Mengen-Faktor und Pech-Ausgleich),
-## gleiche Items zusammengefasst, in der Reihenfolge ihres ersten Auftretens.
+## Der Inhalt: jede Tabelle der Stufe (`LootRoller`, mit Stufe, Mengen-Faktor, Pech-Ausgleich und
+## Schwelle für Seltenes), gleiche Items zusammengefasst (selten, wenn eins davon selten war), in
+## der Reihenfolge ihres ersten Auftretens.
 static func roll_contents(
 	tables: Array[LootTableDef],
 	dungeon_tier: int,
 	loot_multiplier: float,
 	pity: PityState,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	rare_threshold_percent: float = 0.0
 ) -> Array[RolledItemDrop]:
 	var quantities: Dictionary[String, int] = {}
+	var rare_ids: Dictionary[String, bool] = {}
 	for table in tables:
-		for rolled_drop in LootRoller.roll(table, dungeon_tier, loot_multiplier, pity, rng):
+		for rolled_drop in LootRoller.roll(
+			table, dungeon_tier, loot_multiplier, pity, rng, rare_threshold_percent
+		):
 			quantities[rolled_drop.item_id] = (
 				quantities.get(rolled_drop.item_id, 0) + rolled_drop.quantity
 			)
+			if rolled_drop.is_rare:
+				rare_ids[rolled_drop.item_id] = true
 	var contents: Array[RolledItemDrop] = []
 	for item_id in quantities:
-		contents.append(RolledItemDrop.create(item_id, quantities[item_id]))
+		contents.append(RolledItemDrop.create(item_id, quantities[item_id], rare_ids.has(item_id)))
 	return contents

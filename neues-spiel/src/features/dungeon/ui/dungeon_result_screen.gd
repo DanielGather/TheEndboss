@@ -30,6 +30,8 @@ signal passive_tree_requested
 ## Überschriften, Zeilen und Knöpfe.
 @export var ui_config: DungeonUiConfig
 
+var _shown_loot: Dictionary[String, int] = {}
+
 @onready var _panel: TitledPanel = %Panel
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_outcome_label: Label = %TierOutcomeLabel
@@ -76,13 +78,16 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Die Truhen des Laufs (öffnen sich nacheinander) und der Schatz-Goblin des Laufs.
+## Die Truhen des Laufs (öffnen sich nacheinander), der Schatz-Goblin des Laufs und welche Beute
+## selten war (steht oben in der Seltenheitsfarbe, PRD 9).
 func show_chests_and_goblin(
 	chest_log: ChestRunLog,
 	chests: ChestConfig,
 	goblins: TreasureGoblinStats,
-	game_content: GameContent
+	game_content: GameContent,
+	rare_item_ids: Dictionary[String, bool] = {}
 ) -> void:
+	_show_loot(_shown_loot, game_content, rare_item_ids)
 	_chest_row.show_chests(chest_log, chests, game_content, ui_config.loot_entry_format)
 	_goblin_label.visible = goblins.seen > 0
 	_goblin_label.text = (
@@ -170,8 +175,18 @@ func get_loot_hint() -> String:
 	return _loot_hint_label.text if _loot_hint_label.visible else ""
 
 
-func _show_loot(loot: Dictionary[String, int], game_content: GameContent) -> void:
+func _show_loot(
+	loot: Dictionary[String, int],
+	game_content: GameContent,
+	rare_item_ids: Dictionary[String, bool] = {}
+) -> void:
+	_shown_loot = loot
 	_loot_list.show_loot(
-		loot, game_content, ui_config.loot_icon_size_px, ui_config.loot_entry_format
+		loot,
+		game_content,
+		ui_config.loot_icon_size_px,
+		ui_config.loot_entry_format,
+		rare_item_ids,
+		game_content.loot_feedback.rare_color
 	)
 	_no_loot_label.visible = _loot_list.get_child_count() == 0

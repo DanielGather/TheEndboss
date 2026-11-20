@@ -869,7 +869,11 @@ func _finish() -> void:
 	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
 	_result_screen.show_chests_and_goblin(
-		_loot.get_chest_log(), _content.chests, goblins, GameState.game_content
+		_loot.get_chest_log(),
+		_content.chests,
+		goblins,
+		GameState.game_content,
+		_loot.get_rare_item_ids()
 	)
 	var highest_after := DungeonProgress.get_highest_unlocked_tier(
 		_get_progress(), _dungeon, _config

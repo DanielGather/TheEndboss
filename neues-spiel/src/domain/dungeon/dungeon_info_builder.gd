@@ -43,6 +43,8 @@ static func build(
 		data.add_section(goblin_section)
 	for chest_section in ChestInfoBuilder.build(game_content, dungeon, tier, texts):
 		data.add_section(chest_section)
+	for rare_section in RareLootInfoBuilder.build(game_content, dungeon, texts):
+		data.add_section(rare_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):

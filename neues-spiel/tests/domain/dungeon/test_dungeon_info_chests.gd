@@ -72,6 +72,23 @@ func test_the_treasure_goblin_names_its_chest() -> void:
 	assert_has(_lines(1, "Schatz-Goblin"), "Dazu immer eine Truhe: Silber, mit 15 % Gold")
 
 
+func test_the_loot_page_explains_rare_loot() -> void:
+	# PRD 10: Schwelle 10 % aus der `LootFeedbackConfig`.
+	assert_eq(
+		_lines(1, "Seltene Beute"),
+		(
+			[
+				"Beute mit weniger als 10 % Chance oder mit Pech-Ausgleich ist selten (Eisenerz)",
+				(
+					"Sie blitzt beim Fallen und beim Öffnen einer Truhe mit Klang auf und steht im"
+					+ " Ergebnis oben in eigener Farbe"
+				),
+			]
+			as Array[String]
+		)
+	)
+
+
 func test_without_chest_tables_there_are_no_chest_sections() -> void:
 	_dungeon.loot = _dungeon.loot.duplicate() as DungeonLootConfig
 	_dungeon.loot.bronze_chest_tables = [] as Array[LootTableDef]

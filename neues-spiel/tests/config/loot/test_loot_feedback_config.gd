@@ -17,6 +17,22 @@ func test_the_hint_of_the_prd() -> void:
 	assert_eq(feedback.validate(), [] as Array[String])
 
 
+func test_the_rare_loot_values_of_the_prd() -> void:
+	# PRD 10: Einträge unter 10 % Chance gelten als selten (Blitz und Klang).
+	var feedback := load(FEEDBACK_PATH) as LootFeedbackConfig
+
+	assert_eq(feedback.rare_threshold, 0.10)
+	assert_eq(feedback.rare_drop_format, "{item}!")
+	assert_gt(feedback.rare_flash_s, 0.0)
+
+
+func test_a_threshold_outside_zero_to_one_is_reported() -> void:
+	var feedback := LootFeedbackConfig.new()
+	feedback.rare_threshold = 1.5
+
+	assert_has(feedback.validate(), "rare_threshold muss zwischen 0.0 und 1.0 liegen (ist 1.5).")
+
+
 func test_item_and_text_are_required() -> void:
 	var feedback := LootFeedbackConfig.new()
 	feedback.first_iron_item_id = ""

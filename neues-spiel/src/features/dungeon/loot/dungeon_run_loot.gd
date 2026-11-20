@@ -43,6 +43,10 @@ var _tier: int = 1
 var _loot_multiplier: float = 1.0
 var _chance_bonus_points: float = 0.0
 var _pity: PityState
+var _game_content: GameContent
+var _numbers: DungeonDamageNumbers
+## Items, die in diesem Lauf selten eingesammelt wurden (für die Beuteliste am Ende).
+var _rare_item_ids: Dictionary[String, bool] = {}
 
 
 ## Die Felder, Ansichten und eigenen Zufälle eines Laufs, gesät aus `run_seed`.
@@ -62,6 +66,8 @@ static func create(
 	loot._pity_rules = content.pity_rules
 	loot._goblin_spill_table = content.treasure_goblin.spill_table
 	loot._chest_config = content.chests
+	loot._game_content = game_content
+	loot._numbers = numbers
 	loot._chests_view = chests_view
 	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
 	chests_view.setup(content.chests.pickup, numbers)
@@ -134,12 +140,16 @@ func _get_goblin_jackpot_table() -> LootTableDef:
 
 
 ## Eine Beute-Tabelle (Stufen und Pech-Ausgleich in `LootRoller`), fällt wie ein Drop ins Feld;
-## ohne Tabelle nichts.
+## ohne Tabelle nichts. Seltenes (PRD 10) blitzt mit Klang auf: „Eisenerz!“ in der Seltenheitsfarbe.
 func _drop_table(table: LootTableDef, drop_position: Vector2) -> void:
 	if table == null:
 		return
-	for rolled_drop in LootRoller.roll(table, _tier, _loot_multiplier, _pity, _bonus_rng):
+	for rolled_drop in LootRoller.roll(
+		table, _tier, _loot_multiplier, _pity, _bonus_rng, _get_rare_threshold_percent()
+	):
 		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
+		if rolled_drop.is_rare:
+			_announce_rare_drop(rolled_drop, drop_position)
 
 
 ## Erst die Magnete (ziehen Beute an), dann Orbs, Items und Truhen, die die Figur erreicht hat:
@@ -163,6 +173,8 @@ func collect(
 	)
 	for collected_drop in _drops.advance(delta_ms, player_position, _config.item_drop):
 		run.collect_loot(collected_drop.item_id, collected_drop.quantity)
+		if collected_drop.is_rare:
+			_rare_item_ids[collected_drop.item_id] = true
 	var chest_step := _chests.advance(
 		delta_ms, player_position, pickup_radius_factor, _chest_config.pickup
 	)
@@ -201,6 +213,11 @@ func get_chest_field() -> ChestField:
 	return _chests
 
 
+## Die Items, die in diesem Lauf selten eingesammelt wurden (ID -> wahr).
+func get_rare_item_ids() -> Dictionary[String, bool]:
+	return _rare_item_ids
+
+
 func get_exp_orbs() -> ExpOrbField:
 	return _orbs
 
@@ -230,7 +247,12 @@ func _drop_goblin_chest(drop_position: Vector2) -> void:
 ## Eine Truhe dieser Stufe mit gewürfeltem Inhalt fällt ins Feld; über ihr steht „Truhe!“.
 func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	var contents := ChestRoller.roll_contents(
-		_dungeon_loot.get_chest_tables(tier), _tier, _loot_multiplier, _pity, _chest_rng
+		_dungeon_loot.get_chest_tables(tier),
+		_tier,
+		_loot_multiplier,
+		_pity,
+		_chest_rng,
+		_get_rare_threshold_percent()
 	)
 	var field_chest := _chests.spawn(
 		drop_position, RolledChest.create(tier, contents), _chest_config.pickup.motion, _chest_rng
@@ -242,9 +264,27 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 func _take_chest(field_chest: FieldChest, run: DungeonRun) -> void:
 	for content in field_chest.chest.contents:
 		run.collect_loot(content.item_id, content.quantity)
+		if content.is_rare:
+			_rare_item_ids[content.item_id] = true
 	_chest_log.collected.append(field_chest.chest)
 	_chests_view.show_collected(field_chest)
 
 
 func _has_chests() -> bool:
 	return _dungeon_loot != null and _dungeon_loot.has_chests()
+
+
+## Die Schwelle für Seltenes in Prozent (`LootFeedbackConfig.rare_threshold` ist 0 bis 1).
+func _get_rare_threshold_percent() -> float:
+	return _game_content.loot_feedback.rare_threshold * 100.0
+
+
+## Ein seltener Drop im Feld: Klang und „Eisenerz!“ in der Seltenheitsfarbe über dem Drop.
+func _announce_rare_drop(rolled_drop: RolledItemDrop, drop_position: Vector2) -> void:
+	var feedback := _game_content.loot_feedback
+	var item := _game_content.get_item(rolled_drop.item_id)
+	var item_name := item.display_name if item != null else rolled_drop.item_id
+	AudioService.play(SoundEvent.Id.RARE_DROP)
+	_numbers.show_colored_hint(
+		drop_position, feedback.rare_drop_format.format({"item": item_name}), feedback.rare_color
+	)

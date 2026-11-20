@@ -93,6 +93,42 @@ func test_each_opening_chest_is_heard() -> void:
 	AudioTestHelper.restore()
 
 
+func test_rare_contents_flash_in_the_rare_color_with_their_sound() -> void:
+	AudioTestHelper.install_probe([SoundEvent.Id.RARE_DROP] as Array[SoundEvent.Id])
+	var chest_log := ChestRunLog.new()
+	var contents: Array[RolledItemDrop] = [
+		RolledItemDrop.create("ingot_copper", 4), RolledItemDrop.create("raw_ore_iron", 10, true)
+	]
+	chest_log.collected.append(RolledChest.create(ChestTier.Tier.BRONZE, contents))
+	var row := _show(chest_log)
+	var card := row.get_cards()[0]
+
+	assert_eq(card.get_content_texts()[0], "10× Eisenerz", "Seltenes zuerst")
+	await wait_seconds(_chests.reveal.shake_s + _chests.reveal.open_s + 0.1)
+
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.RARE_DROP), 1)
+	var rare_label := card.find_children("Label", "Label", true, false)[0] as Label
+	assert_eq(rare_label.get_theme_color(&"font_color"), _content.loot_feedback.rare_color)
+	AudioTestHelper.restore()
+
+
+func test_rare_loot_stands_first_in_the_loot_list() -> void:
+	var loot: Dictionary[String, int] = {"ingot_copper": 12, "raw_ore_iron": 10}
+	_screen.show_result(
+		DungeonRunResult.create(DungeonRun.Ending.DIED, 60.0, 2, 10, 100.0, loot), _content
+	)
+
+	_screen.show_chests_and_goblin(
+		_log([], 0),
+		_chests,
+		TreasureGoblinStats.create(),
+		_content,
+		{"raw_ore_iron": true} as Dictionary[String, bool]
+	)
+
+	assert_eq(_screen.get_loot_texts(), ["10× Eisenerz", "12× Kupferbarren"] as Array[String])
+
+
 func test_without_chests_the_row_stays_hidden() -> void:
 	var row := _show(_log([], 0))
 

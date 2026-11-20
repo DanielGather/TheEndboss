@@ -203,6 +203,19 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Seine Truhe (nur in einem Dungeon mit Truhen); Platzhalter `{percent}` (Chance auf Gold).
 @export var goblin_chest_format: String = "Dazu immer eine Truhe: Silber, mit {percent} % Gold"
 
+@export_group("Seltene Beute")
+## Überschrift des Abschnitts (`RareLootInfoBuilder`).
+@export var rare_loot_heading: String = "Seltene Beute"
+## Was als selten gilt; Platzhalter `{percent}` (die Schwelle).
+@export var rare_loot_rule_format: String = (
+	"Beute mit weniger als {percent} % Chance oder mit Pech-Ausgleich ist selten" + " (Eisenerz)"
+)
+## Wie sich seltene Beute zeigt.
+@export var rare_loot_feedback_text: String = (
+	"Sie blitzt beim Fallen und beim Öffnen einer Truhe mit Klang auf und steht im Ergebnis oben"
+	+ " in eigener Farbe"
+)
+
 @export_group("Truhen")
 ## Überschrift des Abschnitts mit den Regeln (`ChestInfoBuilder`).
 @export var chest_heading: String = "Truhen"
@@ -470,6 +483,7 @@ func validate() -> Array[String]:
 		"goblin_spill_format": PackedStringArray(["percent"]),
 		"goblin_chest_format": PackedStringArray(["percent"]),
 		"chest_drop_format": PackedStringArray(["percent", "max"]),
+		"rare_loot_rule_format": PackedStringArray(["percent"]),
 		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
 		"chest_gold_pity_format": PackedStringArray(["count"]),
 		"chest_pick_format": PackedStringArray(["count"]),
@@ -567,6 +581,8 @@ func validate() -> Array[String]:
 		"goblin_heading",
 		"goblin_jackpot_text",
 		"chest_heading",
+		"rare_loot_heading",
+		"rare_loot_feedback_text",
 		"chest_collect_text",
 		"chest_bronze_heading",
 		"chest_silver_heading",

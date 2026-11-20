@@ -9,23 +9,47 @@ extends VBoxContainer
 ## Die Szene des Symbols eines Items.
 @export var item_icon_scene: PackedScene
 
+var _rare_rows: Array[Control] = []
+
 
 ## Zeigt diese Beute; Mengen von 0 oder weniger fehlen. `entry_format` hat die Platzhalter
-## `{quantity}` und `{name}`.
+## `{quantity}` und `{name}`. Seltene Items (`rare_item_ids`, PRD_Beute_Fortschrittskette 9 und 10)
+## stehen oben, ihr Text in `rare_color`.
 func show_loot(
 	loot: Dictionary[String, int],
 	game_content: GameContent,
 	icon_size_px: int,
-	entry_format: String
+	entry_format: String,
+	rare_item_ids: Dictionary[String, bool] = {},
+	rare_color: Color = Color.WHITE
 ) -> void:
 	for row in get_children():
 		remove_child(row)
 		row.free()
-	for item_id in _sort_by_content(loot, game_content):
+	_rare_rows.clear()
+	var sorted_ids := _sort_by_content(loot, game_content)
+	var rare_first: Array[String] = []
+	for item_id in sorted_ids:
+		if rare_item_ids.has(item_id):
+			rare_first.append(item_id)
+	for item_id in sorted_ids:
+		if not rare_item_ids.has(item_id):
+			rare_first.append(item_id)
+	for item_id in rare_first:
 		var quantity := loot[item_id]
 		if quantity <= 0:
 			continue
-		_add_row(item_id, quantity, game_content.get_item(item_id), icon_size_px, entry_format)
+		var row := _add_row(
+			item_id, quantity, game_content.get_item(item_id), icon_size_px, entry_format
+		)
+		if rare_item_ids.has(item_id):
+			(row.get_node("Label") as Label).add_theme_color_override(&"font_color", rare_color)
+			_rare_rows.append(row)
+
+
+## Die Zeilen seltener Items (zum Aufblitzen).
+func get_rare_rows() -> Array[Control]:
+	return _rare_rows
 
 
 ## Die Zeilen, die gerade zu sehen sind (Menge und Name).
@@ -50,7 +74,7 @@ func _sort_by_content(loot: Dictionary[String, int], game_content: GameContent) 
 ## Eine Zeile: erst eingehängt, dann gefüllt (das Symbol braucht seine Kinder, Abschnitt 21).
 func _add_row(
 	item_id: String, quantity: int, item: ItemDef, icon_size_px: int, entry_format: String
-) -> void:
+) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	add_child(row)
 	if item != null:
@@ -65,3 +89,4 @@ func _add_row(
 		{"quantity": str(quantity), "name": item.display_name if item != null else item_id}
 	)
 	row.add_child(label)
+	return row

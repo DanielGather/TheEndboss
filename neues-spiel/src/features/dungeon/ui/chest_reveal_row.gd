@@ -44,17 +44,23 @@ func is_revealing() -> bool:
 
 
 ## Öffnet alle übrigen Truhen sofort (Klick oder Leertaste); waren noch welche zu, klingt das
-## Öffnen einmal.
+## Öffnen einmal, war Seltenes darin, auch die seltene Beute (und es blitzt).
 func skip() -> void:
 	if _reveal != null:
 		_reveal.kill()
 		_reveal = null
 	var is_any_closed := false
+	var is_any_rare := false
 	for card in _cards:
+		if not card.is_open() and card.has_rare_content():
+			is_any_rare = true
+			card.flash_rare_content()
 		is_any_closed = is_any_closed or not card.is_open()
 		card.open()
 	if is_any_closed:
 		AudioService.play(SoundEvent.Id.CHEST_OPEN)
+	if is_any_rare:
+		AudioService.play(SoundEvent.Id.RARE_DROP)
 	_skip_hint_label.visible = false
 
 
