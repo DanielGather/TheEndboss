@@ -33,6 +33,7 @@ var _info_popup: DungeonInfoPopup = null
 @onready var _intro_label: Label = %IntroLabel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _bars: VBoxContainer = %Bars
+@onready var _preparation: ConsumablePreparation = %Preparation
 
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _ready() -> void:
 	GameState.dungeon_progress_changed.connect(refresh)
 	GameState.stats_changed.connect(refresh)
 	GameState.boss_records_changed.connect(refresh)
+	GameState.consumables_changed.connect(refresh)
 	refresh()
 
 
@@ -50,6 +52,7 @@ func _ready() -> void:
 func refresh() -> void:
 	_not_loaded_label.visible = not GameState.has_game()
 	_bars.visible = GameState.has_game()
+	_preparation.visible = GameState.has_game()
 	for bar in _bars.get_children():
 		_bars.remove_child(bar)
 		bar.queue_free()
@@ -67,6 +70,7 @@ func refresh() -> void:
 	)
 	for choice in choices:
 		_add_bar(choice, dungeon_content, progress)
+	_preparation.refresh(GameState.game_content.consumables, GameState.get_consumable_stock())
 
 
 ## Die Leisten von oben nach unten (nur lesen).
@@ -219,6 +223,7 @@ func _on_enter_requested(dungeon: DungeonDef, tier: int) -> void:
 	DungeonWorld.restart_dungeon_id = dungeon.id
 	DungeonWorld.restart_tier = tier
 	DungeonWorld.restart_modifier_ids = _get_chosen_modifier_ids(dungeon)
+	DungeonWorld.start_consumables = GameState.consume_for_run(_preparation.get_planned())
 	fullscreen_scene_requested.emit(world_scene, true)
 
 

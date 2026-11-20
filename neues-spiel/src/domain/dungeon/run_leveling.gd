@@ -45,6 +45,13 @@ func gain_xp(amount: int) -> int:
 	return level_ups
 
 
+## Level-ups zu Laufbeginn (Startfunke, PRD_Verbrauchsgueter_Verbannen 6): Jedes hebt das Level um 1
+## und staut eine Wahl; die EXP-Kurve läuft ab dem neuen Level weiter.
+func add_start_level_ups(count: int) -> void:
+	_level += maxi(count, 0)
+	_pending_level_ups += maxi(count, 0)
+
+
 ## Wie viele Level-ups noch auf ihre Wahl warten.
 func get_pending_level_up_count() -> int:
 	return _pending_level_ups

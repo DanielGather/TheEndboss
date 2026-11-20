@@ -64,6 +64,9 @@ static var restart_dungeon_id: String = ""
 static var restart_tier: int = 0
 ## Die vom Spieler zugeschalteten Modifikatoren (IDs); gelesen und geleert wie `restart_tier`.
 static var restart_modifier_ids: PackedStringArray = PackedStringArray()
+## Die beim Betreten eingesetzten Verbrauchsgüter (schon verbraucht; PRD_Verbrauchsgueter_Verbannen
+## 7). Die Welt baut daraus ihre `RunModifiers` und leert die Liste (ein Neustart setzt keine ein).
+static var start_consumables: Dictionary[String, int] = {}
 
 ## Leben der Figur, Lebensleiste und Hinweise, die nicht aus den Charakterwerten kommen.
 @export var player_combat_config: PlayerCombatConfig
@@ -113,6 +116,7 @@ var _hit_applier: DungeonHitApplier = null
 var _loot: DungeonRunLoot = null
 var _goblin: DungeonTreasureGoblin = null
 var _loot_dev_tools: DungeonLootDevTools = null
+var _start_level_ups: int = 0
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
@@ -169,6 +173,10 @@ func _ready() -> void:
 	)
 	_unlocked = UnlockedAbilities.create(_content.abilities, _config.upgrade_limits, ability_views)
 	_pick_initial_selection()
+	var run_modifiers := RunModifiersBuilder.build(start_consumables, _get_consumables())
+	start_consumables = {}
+	_run.get_leveling().get_upgrades().apply_run_modifiers(run_modifiers)
+	_start_level_ups = run_modifiers.start_level_ups
 	_auto_cast = FireballAutoCast.new()
 	_loot = DungeonRunLoot.create(
 		_content,
@@ -278,6 +286,10 @@ func start_run() -> void:
 	_refresh_ability_list()
 	run_started.emit()
 	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
+	if _start_level_ups > 0:
+		_run.get_leveling().add_start_level_ups(_start_level_ups)
+		_hud.show_run(_run, _horde.get_alive_count())
+		_level_ups.offer_next()
 
 
 ## EXP gutschreiben (EXP-Orbs, Dev-Start-EXP): Jedes erreichte Level bekommt seine Auswahl. Das HUD
@@ -827,6 +839,10 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	)
 	if _vitals != null:
 		_refresh_stats()
+
+
+func _get_consumables() -> ConsumableCatalog:
+	return GameState.game_content.consumables if GameState.game_content else ConsumableCatalog.new()
 
 
 func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
