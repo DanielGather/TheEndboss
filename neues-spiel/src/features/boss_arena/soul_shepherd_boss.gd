@@ -293,10 +293,9 @@ func trigger_debug(trigger: DebugTrigger) -> void:
 			_state.get_berserk().request_start()
 
 
-## Das Regeln-Fenster mit vier Seiten; die Seite „Ausrüstung“ zeigt die Faktoren aus dem Profil
-## dieses Kampfes.
+## Das Regeln-Fenster mit drei Seiten (die Seite „Ausrüstung“ steht im „i“ der Boss-Auswahl).
 func build_rules_info() -> DungeonInfoData:
-	return SoulShepherdInfoBuilder.build(gameplay_config, _profile, ui_config)
+	return SoulShepherdInfoBuilder.build(gameplay_config, ui_config)
 
 
 ## Die Schaffbarkeits-Prüfung mit den Grundwerten der Config (nicht den skalierten des Zustands).

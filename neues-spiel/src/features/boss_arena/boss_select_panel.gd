@@ -23,6 +23,9 @@ const InfoPopupScene = preload("res://src/features/dungeon/info/dungeon_info_pop
 @export var ui_config: BossSelectUiConfig
 ## Welche Arena zu welchem Boss gehört.
 @export var roster: BossRoster
+## Der Feuerball (Basis-Abklingzeit für das Profil der Figur auf der Seite „Ausrüstung“ des
+## Seelenhirten im „i“).
+@export var fireball_config: FireballConfig
 
 ## Die gewählte Stufe je Boss (`boss_id` -> Stufe); bleibt beim Auffrischen stehen.
 var _selected_tiers: Dictionary[String, int] = {}
@@ -129,7 +132,10 @@ func get_info_popup() -> DungeonInfoPopup:
 
 func _build_tier_info(encounter: BossEncounterConfig, tier: int) -> DungeonInfoData:
 	var content := GameState.game_content
-	return BossTierInfoBuilder.build(encounter, tier, content, content.dungeon.info_ui)
+	var profile := PlayerCombatProfile.from_stats(
+		GameState.get_final_stats(), content.character_config, fireball_config.base_cooldown_s
+	)
+	return BossTierInfoBuilder.build(encounter, tier, content, content.dungeon.info_ui, profile)
 
 
 func _show_tier(row: BossSelectRow, encounter: BossEncounterConfig, tier: int) -> void:

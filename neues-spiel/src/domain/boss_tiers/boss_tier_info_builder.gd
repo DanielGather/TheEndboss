@@ -4,13 +4,19 @@ extends RefCounted
 ## was auf dieser Stufe wächst (Leben, Schaden, Tempo, mit den Affixen eingerechnet), welche Affixe
 ## gelten, die Belohnung und die Zielstärke, dazu wie Boss-Stufen funktionieren. Dazu als eigene
 ## Seite die Beute dieser Stufe mit den Werten der Teile (`BossLootInfoBuilder`; Wunsch von Daniel
-## vom 20.11.2026: was keine Kampfmechanik ist, steht hier und nicht in den Regeln im Kampf). Alle
+## vom 20.11.2026: was keine Kampfmechanik ist, steht hier und nicht in den Regeln im Kampf), beim
+## Seelenhirten auch die Seite „Ausrüstung“ (`SoulShepherdInfoBuilder.add_equipment`). Alle
 ## Texte aus der `DungeonInfoUiConfig`, alle Zahlen aus den Configs. Reine Funktion (Regel 5).
 
 
-## Der Inhalt für diese Stufe dieses Bosses (der Boss braucht Stufen).
+## Der Inhalt für diese Stufe dieses Bosses (der Boss braucht Stufen). `profile` ist die Figur mit
+## ihrer aktuellen Ausrüstung (für die Seite „Ausrüstung“ des Seelenhirten).
 static func build(
-	encounter: BossEncounterConfig, tier: int, content: GameContent, texts: DungeonInfoUiConfig
+	encounter: BossEncounterConfig,
+	tier: int,
+	content: GameContent,
+	texts: DungeonInfoUiConfig,
+	profile: PlayerCombatProfile
 ) -> DungeonInfoData:
 	var category := InfoSection.Category.LADDER
 	var tiers := encounter.tiers
@@ -60,6 +66,10 @@ static func build(
 	rules.add(InfoLine.create(texts.boss_tier_curve_text))
 	data.add_section(rules)
 	BossLootInfoBuilder.add_sections(data, encounter, tier, content)
+	if encounter.soul_shepherd_gameplay != null:
+		SoulShepherdInfoBuilder.add_equipment(
+			data, encounter.soul_shepherd_gameplay.scaling, profile, encounter.soul_shepherd_texts
+		)
 	return data
 
 

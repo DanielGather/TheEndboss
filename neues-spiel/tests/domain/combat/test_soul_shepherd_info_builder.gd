@@ -1,21 +1,33 @@
 extends GutTest
 
 # Neu, ohne Vorbild in TheIdle (PRD Boss3_Seelenhirte, Abschnitt 10, Regel 12): das Boss-Regeln-
-# Fenster des Seelenhirten mit den Seiten „Angriffe“, „Adds und Ziele“, „Phasen“ und „Ausrüstung“.
-# Die Zahlen kommen aus der `SoulShepherdGameplayConfig` (Werte des PRD), die Sätze aus der
-# `SoulShepherdUiConfig` (Standardtexte). Die Seite „Ausrüstung“ zeigt die Faktoren dieses Kampfes
-# aus dem Profil: mit Schaden × 2 und Leben × 2,38 haben Ziele × (1 + 0,7 × 1) = 1,7 Leben und
-# Mechaniken machen × (1 + 0,7 × 1,38) = 1,966 Schaden (angezeigt mit zwei Stellen: 1,97).
+# Fenster des Seelenhirten mit den Seiten „Angriffe“, „Adds und Ziele“ und „Phasen“. Die Zahlen
+# kommen aus der `SoulShepherdGameplayConfig` (Werte des PRD), die Sätze aus der
+# `SoulShepherdUiConfig` (Standardtexte). Die Seite „Ausrüstung“ steht seit dem 20.11.2026 im „i“
+# der Boss-Auswahl (`add_equipment`); sie zeigt die Faktoren dieses Kampfes aus dem Profil: mit
+# Schaden × 2 und Leben × 2,38 haben Ziele × (1 + 0,7 × 1) = 1,7 Leben und Mechaniken machen
+# × (1 + 0,7 × 1,38) = 1,966 Schaden (angezeigt mit zwei Stellen: 1,97).
 
 
-func _build(
-	gameplay: SoulShepherdGameplayConfig = null, profile: PlayerCombatProfile = null
-) -> DungeonInfoData:
+func _build(gameplay: SoulShepherdGameplayConfig = null) -> DungeonInfoData:
 	return SoulShepherdInfoBuilder.build(
 		gameplay if gameplay != null else SoulShepherdFixture.gameplay_config(),
+		SoulShepherdUiConfig.new()
+	)
+
+
+## Nur die Seite „Ausrüstung“ (wie sie das „i“ der Boss-Auswahl anhängt).
+func _equipment(
+	gameplay: SoulShepherdGameplayConfig = null, profile: PlayerCombatProfile = null
+) -> DungeonInfoData:
+	var data := DungeonInfoData.new()
+	SoulShepherdInfoBuilder.add_equipment(
+		data,
+		(gameplay if gameplay != null else SoulShepherdFixture.gameplay_config()).scaling,
 		profile if profile != null else SoulShepherdFixture.naked_profile(),
 		SoulShepherdUiConfig.new()
 	)
+	return data
 
 
 func _headings(data: DungeonInfoData, category: InfoSection.Category) -> Array[String]:
@@ -39,7 +51,7 @@ func _text_of(data: DungeonInfoData, heading: String) -> String:
 # --- Aufbau ---
 
 
-func test_the_window_has_the_title_and_four_pages() -> void:
+func test_the_window_has_the_title_and_three_pages_without_equipment() -> void:
 	var data := _build()
 
 	assert_eq(data.title, "Der Seelenhirte")
@@ -50,7 +62,6 @@ func test_the_window_has_the_title_and_four_pages() -> void:
 				InfoSection.Category.BOSS_ATTACKS,
 				InfoSection.Category.BOSS_ADDS,
 				InfoSection.Category.BOSS_STAGES,
-				InfoSection.Category.BOSS_EQUIPMENT,
 			]
 			as Array[InfoSection.Category]
 		)
@@ -73,7 +84,7 @@ func test_each_page_has_its_sections() -> void:
 		["Phasen", "Seelenernte", "Berserker"] as Array[String]
 	)
 	assert_eq(
-		_headings(data, InfoSection.Category.BOSS_EQUIPMENT),
+		_headings(_equipment(), InfoSection.Category.BOSS_EQUIPMENT),
 		["Skalierung", "Heilung", "Dieser Kampf"] as Array[String]
 	)
 
@@ -240,7 +251,7 @@ func test_the_berserk_shows_minutes_and_cast() -> void:
 
 
 func test_the_equipment_page_explains_the_three_rules() -> void:
-	var data := _build()
+	var data := _equipment()
 
 	var scaling := _text_of(data, "Skalierung")
 	assert_string_contains(scaling, "je mehr Schaden du machst: 70 % deines Vorsprungs")
@@ -252,7 +263,7 @@ func test_the_equipment_page_explains_the_three_rules() -> void:
 
 
 func test_the_equipment_page_shows_the_factors_of_this_fight() -> void:
-	var data := _build(null, SoulShepherdFixture.strong_profile())
+	var data := _equipment(null, SoulShepherdFixture.strong_profile())
 
 	assert_eq(
 		_text_of(data, "Dieser Kampf"),
@@ -264,7 +275,7 @@ func test_without_scaling_the_factors_are_one() -> void:
 	var gameplay := SoulShepherdFixture.gameplay_config()
 	gameplay.scaling.enabled = false
 
-	var data := _build(gameplay, SoulShepherdFixture.strong_profile())
+	var data := _equipment(gameplay, SoulShepherdFixture.strong_profile())
 
 	assert_string_contains(_text_of(data, "Skalierung"), "wachsen nicht mit deiner Ausrüstung")
 	assert_null(data.find_section("Heilung"), "ohne Skalierung wirkt die Heilung voll")

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="1_4t62t"]
 [ext_resource type="Resource" path="res://src/config/boss_tiers/soul_shepherd_tiers.tres" id="9_tiers"]
 [ext_resource type="Resource" path="res://src/config/boss_loot/soul_shepherd_material_loot.tres" id="material_loot"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres" id="gameplay"]
+[ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_ui_config.tres" id="texts"]
 
 [resource]
 script = ExtResource("1_4t62t")
@@ -10,3 +12,5 @@ boss_id = "soul_shepherd"
 display_name = "Der Seelenhirte"
 tiers = ExtResource("9_tiers")
 material_loot = ExtResource("material_loot")
+soul_shepherd_gameplay = ExtResource("gameplay")
+soul_shepherd_texts = ExtResource("texts")

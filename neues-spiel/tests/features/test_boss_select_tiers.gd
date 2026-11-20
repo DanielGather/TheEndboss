@@ -110,6 +110,27 @@ func test_the_pinned_explanation_has_a_loot_page() -> void:
 	popup.hide()
 
 
+func test_the_soul_shepherd_explains_his_equipment_scaling_before_the_fight() -> void:
+	# Wunsch von Daniel (20.11.2026): Die Seite „Ausrüstung“ steht im „i“, nicht im Kampf.
+	# Kupferhandschuhe (+50 Leben): Der Boss passt sich nicht an (Anteil 0), die Faktoren bleiben 1;
+	# die Heilbremse bleibt.
+	var gloves := GridItemEntry.create("test-gloves", "copper_gloves", 0, 0, 0)
+	var base := new_character_with_inventory({})
+	start_game_with(base.with_active_grid([gloves] as Array[GridItemEntry]))
+	_panel = add_child_autofree(BossSelectPanelScene.instantiate()) as BossSelectPanel
+	var soul_shepherd_row := _panel.get_rows()[2]
+	(soul_shepherd_row.get_node("%TierInfoButton") as Button).pressed.emit()
+	var popup := _panel.get_info_popup()
+
+	assert_has(popup.get_navigation_labels(), "Ausrüstung")
+	popup.select_category(InfoSection.Category.BOSS_EQUIPMENT)
+	assert_eq(
+		popup.get_panel().get_line_texts("Dieser Kampf"),
+		["Ziele haben × 1 Leben, Mechaniken machen × 1 Schaden, Heilung 50 %."] as Array[String]
+	)
+	popup.hide()
+
+
 func test_the_tooltip_shows_only_the_tier_page() -> void:
 	var row := _warlock_row(2)
 	var button := row.get_node("%TierInfoButton") as InfoButton

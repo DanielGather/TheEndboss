@@ -3,9 +3,11 @@ extends RefCounted
 ## Baut das Boss-Regeln-Fenster des Seelenhirten (Regel 12, PRD Boss3_Seelenhirte, Abschnitt 10):
 ## „Angriffe“ (Knochenspeer, Grabfeld, Knochengefängnis, Seelenflut), „Adds und Ziele“ (Regel für
 ## Feuerbälle, Opferseele, Seelenhunger, Seelenanker, Schildträger), „Phasen“ (Phasen, Seelenernte,
-## Berserker) und „Ausrüstung“ (die drei Regeln der Skalierung und die Faktoren dieses Kampfes aus
-## dem Profil der Figur). Reine Rechnung (Regel 5): Zahlen aus der `SoulShepherdGameplayConfig`,
-## Sätze aus der `SoulShepherdUiConfig`; eine ausgeschaltete Mechanik erscheint nicht.
+## Berserker). Die Seite „Ausrüstung“ (die Regeln der Skalierung und die Faktoren dieses Kampfes aus
+## dem Profil der Figur) steht seit dem 20.11.2026 im „i“ der Boss-Auswahl (Wunsch von Daniel:
+## Kampf-Regeln nur Mechaniken); `BossTierInfoBuilder` hängt sie mit `add_equipment` an. Reine
+## Rechnung (Regel 5): Zahlen aus der `SoulShepherdGameplayConfig`, Sätze aus der
+## `SoulShepherdUiConfig`; eine ausgeschaltete Mechanik erscheint nicht.
 
 const ATTACKS := InfoSection.Category.BOSS_ATTACKS
 const ADDS := InfoSection.Category.BOSS_ADDS
@@ -13,9 +15,9 @@ const STAGES := InfoSection.Category.BOSS_STAGES
 const EQUIPMENT := InfoSection.Category.BOSS_EQUIPMENT
 
 
-## Der Inhalt für diese Werte und dieses Profil der Figur.
+## Der Inhalt für diese Werte.
 static func build(
-	gameplay: SoulShepherdGameplayConfig, profile: PlayerCombatProfile, texts: SoulShepherdUiConfig
+	gameplay: SoulShepherdGameplayConfig, texts: SoulShepherdUiConfig
 ) -> DungeonInfoData:
 	var data := DungeonInfoData.new()
 	data.title = texts.title
@@ -46,7 +48,6 @@ static func build(
 		data.add_section(_build_harvest(gameplay, texts))
 	if gameplay.berserk.enabled:
 		data.add_section(_build_berserk(gameplay.berserk, texts))
-	_add_equipment(data, gameplay.scaling, profile, texts)
 	return data
 
 
@@ -244,8 +245,9 @@ static func _build_berserk(config: BerserkConfig, texts: SoulShepherdUiConfig) -
 	return _section(texts.berserk_heading, STAGES, lines)
 
 
-## Die drei Regeln der Skalierung (Ziele, Mechaniken, Heilung) und die Faktoren dieses Kampfes.
-static func _add_equipment(
+## Die Seite „Ausrüstung“: die Regeln der Skalierung (Ziele, Mechaniken, Heilung) und die Faktoren
+## dieses Kampfes mit dem Profil der Figur (für das „i“ der Boss-Auswahl).
+static func add_equipment(
 	data: DungeonInfoData,
 	scaling: SoulShepherdScalingConfig,
 	profile: PlayerCombatProfile,

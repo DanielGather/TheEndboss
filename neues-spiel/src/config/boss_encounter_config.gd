@@ -32,6 +32,14 @@ extends Resource
 ## gewürfelt und sofort gutgeschrieben. Leer = kein Material.
 @export var material_loot: LootTableDef
 
+@export_group("Infos vor dem Kampf")
+## Nur beim Seelenhirten: Mit seinen Spielwerten und Texten zeigt das „i“ der Boss-Auswahl die Seite
+## „Ausrüstung“ (Skalierung, Heilbremse, Faktoren mit der aktuellen Ausrüstung; Wunsch von Daniel,
+## 20.11.2026: nicht in den Regeln im Kampf). Leer = keine solche Seite.
+@export var soul_shepherd_gameplay: SoulShepherdGameplayConfig
+## Die Texte dieser Seite (nur zusammen mit `soul_shepherd_gameplay`).
+@export var soul_shepherd_texts: SoulShepherdUiConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Dass die ID eine Beutetabelle hat, prüft der
 ## Config-Test (die Config kennt die Inhalte nicht).
@@ -47,6 +55,8 @@ func validate() -> Array[String]:
 	if material_loot != null:
 		for loot_problem in material_loot.validate():
 			problems.append("material_loot: %s" % loot_problem)
+	if (soul_shepherd_gameplay == null) != (soul_shepherd_texts == null):
+		problems.append("soul_shepherd_gameplay und soul_shepherd_texts gehören zusammen.")
 	if victory_result_delay_ms < 0:
 		problems.append(
 			"victory_result_delay_ms muss mindestens 0 sein (ist %d)." % victory_result_delay_ms

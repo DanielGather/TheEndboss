@@ -4,11 +4,13 @@
 [ext_resource type="Resource" uid="uid://dk44hwgnvo5sq" path="res://src/config/boss_select_ui_config.tres" id="2_config"]
 [ext_resource type="Resource" uid="uid://i8i5a5bq2pye" path="res://src/features/boss_arena/boss_roster.tres" id="3_roster"]
 [ext_resource type="PackedScene" uid="uid://vae04ebbwoit" path="res://src/ui/titled_panel.tscn" id="4_panel"]
+[ext_resource type="Resource" path="res://src/config/fireball_config.tres" id="5_fireball"]
 
 [node name="BossSelectPanel" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 roster = ExtResource("3_roster")
+fireball_config = ExtResource("5_fireball")
 
 [node name="Panel" parent="." instance=ExtResource("4_panel")]
 unique_name_in_owner = true

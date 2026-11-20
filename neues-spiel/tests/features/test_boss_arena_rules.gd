@@ -96,7 +96,8 @@ func test_the_window_shows_the_values_of_the_config_of_this_fight() -> void:
 	popup.hide()
 
 
-func test_the_soul_shepherd_offers_his_rules_with_four_pages() -> void:
+func test_the_soul_shepherd_offers_his_rules_with_three_pages() -> void:
+	# Die Seite „Ausrüstung“ steht seit dem 20.11.2026 im „i“ der Boss-Auswahl (Wunsch von Daniel).
 	var arena := _build_arena_from(SOUL_SHEPHERD_ARENA_PATH)
 	assert_true(_rules_button_of(arena).visible)
 	assert_eq(_rules_button_of(arena).text, "Boss-Regeln")
@@ -107,28 +108,9 @@ func test_the_soul_shepherd_offers_his_rules_with_four_pages() -> void:
 	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
 	assert_true(popup.visible)
 	assert_eq(
-		popup.get_navigation_labels(),
-		["Angriffe", "Adds und Ziele", "Phasen", "Ausrüstung"] as Array[String]
+		popup.get_navigation_labels(), ["Angriffe", "Adds und Ziele", "Phasen"] as Array[String]
 	)
 	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Der Seelenhirte")
-	popup.hide()
-
-
-func test_the_soul_shepherd_shows_the_factors_of_this_fight() -> void:
-	# Kupferhandschuhe (+50 Leben): Seit der Balancing-Leiter (14.11.2026) passt sich der Boss nicht
-	# mehr an die Ausrüstung an (Anteil 0), die Faktoren bleiben 1; die Heilbremse bleibt.
-	start_game_with_active_item("copper_gloves")
-	var arena := _build_arena_from(SOUL_SHEPHERD_ARENA_PATH)
-	arena.pause()
-	_rules_button_of(arena).pressed.emit()
-	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
-
-	popup.select_category(InfoSection.Category.BOSS_EQUIPMENT)
-
-	assert_eq(
-		popup.get_panel().get_line_texts("Dieser Kampf"),
-		["Ziele haben × 1 Leben, Mechaniken machen × 1 Schaden, Heilung 50 %."] as Array[String]
-	)
 	popup.hide()
 
 
