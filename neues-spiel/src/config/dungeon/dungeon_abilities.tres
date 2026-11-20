@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://c1tjd8cuyksym" path="res://assets/upgrade_cards/flammen_umhang.png" id="bg_flame_cloak"]
 [ext_resource type="Texture2D" uid="uid://b00cty3etk3ku" path="res://assets/upgrade_cards/meteorhagel.png" id="bg_meteor"]
 [ext_resource type="Texture2D" uid="uid://dqf3vu0g2llw1" path="res://assets/upgrade_cards/nebelrahmen_blau.png" id="bg_neutral"]
+[ext_resource type="Texture2D" uid="uid://bt22djsn3eu5r" path="res://assets/upgrade_cards/feuersturm.png" id="bg_firestorm"]
+[ext_resource type="Texture2D" uid="uid://bkqfevmeu8glp" path="res://assets/upgrade_cards/flammendes_herz.png" id="bg_ember_heart"]
 [ext_resource type="Script" uid="uid://dui3vjyshnonb" path="res://src/config/dungeon/ability_def.gd" id="1_p24cg"]
 [ext_resource type="Resource" uid="uid://bxx3xp5m8oxou" path="res://src/config/dungeon/firewave_config.tres" id="2_cfsau"]
 [ext_resource type="Resource" uid="uid://d2bw1roh0t64d" path="res://src/config/dungeon/flame_cloak_config.tres" id="3_bfg8y"]
@@ -560,6 +562,7 @@ instant_heal_missing_fraction = 0.25
 [sub_resource type="Resource" id="H2"]
 script = ExtResource("6_qdvuu")
 id = "ember_heart"
+card_background = ExtResource("bg_ember_heart")
 label = "Glutherz"
 description = "Heilt sofort 25 % deines fehlenden Lebens und regeneriert 0,2 Leben pro Sekunde mehr, je Stufe. Erhöht nicht dein maximales Leben."
 scope = 1
@@ -641,6 +644,7 @@ ability = 4
 [sub_resource type="Resource" id="F2"]
 script = ExtResource("6_qdvuu")
 id = "firestorm"
+card_background = ExtResource("bg_firestorm")
 label = "Feuersturm"
 description = "Feuerwelle und Flammenmantel verschmelzen zu einem Wirbel aus Feuer: Er brennt dauernd, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
 scope = 1

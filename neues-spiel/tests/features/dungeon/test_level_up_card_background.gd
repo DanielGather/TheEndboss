@@ -5,7 +5,7 @@ extends GutTest
 # dunklen Umriss, damit sie auch vor hellen Flammen lesbar bleibt (Werte in der `DungeonUiConfig`).
 # Eine Option ohne Bild bleibt einfarbig wie bisher. Seit dem Abend des 20.11.2026: alle Karten des
 # Meteorschauers mit Meteorhagel, die neutralen Werte-Karten (Schaden, Tempo, Krit, Abklingzeit,
-# Radius, Ersatzkarten) mit dem blauen Nebelrahmen.
+# Radius, Ersatzkarten) mit dem blauen Nebelrahmen, Feuersturm und Glutherz mit eigenem Bild.
 
 const OverlayScene = preload("res://src/features/dungeon/ui/level_up_overlay.tscn")
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
@@ -13,6 +13,8 @@ const WAVE_IMAGE: String = "res://assets/upgrade_cards/flammen_welle.png"
 const CLOAK_IMAGE: String = "res://assets/upgrade_cards/flammen_umhang.png"
 const METEOR_IMAGE: String = "res://assets/upgrade_cards/meteorhagel.png"
 const NEUTRAL_IMAGE: String = "res://assets/upgrade_cards/nebelrahmen_blau.png"
+const FIRESTORM_IMAGE: String = "res://assets/upgrade_cards/feuersturm.png"
+const EMBER_HEART_IMAGE: String = "res://assets/upgrade_cards/flammendes_herz.png"
 
 var _abilities: DungeonAbilitiesConfig
 var _ui: DungeonUiConfig
@@ -39,6 +41,13 @@ func test_fire_wave_and_flame_cloak_have_their_images() -> void:
 	assert_eq(_abilities.get_upgrade("fire_wave").card_background.resource_path, WAVE_IMAGE)
 	assert_eq(_abilities.get_upgrade("flame_cloak").card_background.resource_path, CLOAK_IMAGE)
 	assert_null(_abilities.get_upgrade("multi_shot").card_background)
+
+
+func test_firestorm_and_ember_heart_have_their_images() -> void:
+	assert_eq(_abilities.get_upgrade("firestorm").card_background.resource_path, FIRESTORM_IMAGE)
+	assert_eq(
+		_abilities.get_upgrade("ember_heart").card_background.resource_path, EMBER_HEART_IMAGE
+	)
 
 
 func test_meteor_and_neutral_cards_have_their_images() -> void:
