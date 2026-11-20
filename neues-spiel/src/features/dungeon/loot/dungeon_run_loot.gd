@@ -213,6 +213,20 @@ func get_chest_field() -> ChestField:
 	return _chests
 
 
+## Dev-Werkzeug (PRD 15): eine Truhe dieser Stufe fällt an dieser Stelle (mit gewürfeltem Inhalt).
+## Ohne Truhen-Tabellen im Dungeon nichts.
+func drop_dev_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
+	if _has_chests():
+		_drop_chest(tier, drop_position)
+
+
+## Dev-Werkzeug (PRD 15): diese Items fallen an dieser Stelle ins Feld.
+func drop_dev_items(item_quantities: Dictionary[String, int], drop_position: Vector2) -> void:
+	for item_id in item_quantities:
+		var rolled_drop := RolledItemDrop.create(item_id, item_quantities[item_id])
+		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
+
+
 ## Die Items, die in diesem Lauf selten eingesammelt wurden (ID -> wahr).
 func get_rare_item_ids() -> Dictionary[String, bool]:
 	return _rare_item_ids

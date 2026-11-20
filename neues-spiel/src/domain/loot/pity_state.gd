@@ -39,6 +39,12 @@ func record_attempt(rule_key: String, is_hit: bool) -> void:
 	_misses[rule_key] = 0 if is_hit else get_misses(rule_key) + 1
 
 
+## Setzt alle Zähler auf 0 (Dev-Werkzeug, PRD_Beute_Fortschrittskette 15).
+func reset_all() -> void:
+	for rule_key in _misses:
+		_misses[rule_key] = 0
+
+
 ## Die Zähler für den Spielstand: nur Regeln mit `persistent`. Eine Kopie.
 func get_persistent_misses() -> Dictionary[String, int]:
 	var persistent_misses: Dictionary[String, int] = {}

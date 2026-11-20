@@ -2,7 +2,8 @@ class_name DevUpgradePanel
 extends PanelContainer
 ## Das Dev-Panel des Dungeons (PRD Fähigkeiten-Upgrades 14, F7, nur im Debug-Build): ein Upgrade
 ## direkt geben, ein Level-up auslösen, nur legendäre Karten ziehen, Geisterbrand auslösen, einen
-## Magnet spawnen oder seine Wirkung auslösen und den Pity-Zähler samt Heilbudget sehen. Es
+## Magnet spawnen oder seine Wirkung auslösen und den Pity-Zähler samt Heilbudget sehen; darunter
+## der Beute-Teil (`DevLootSection`). Es
 ## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Texte
 ## stehen in `DungeonDevConfig`.
 
@@ -30,6 +31,7 @@ var _option_ids: Array[String] = []
 @onready var _ghostfire_button: Button = %GhostfireButton
 @onready var _magnet_spawn_button: Button = %MagnetSpawnButton
 @onready var _magnet_pull_button: Button = %MagnetPullButton
+@onready var _loot_section: DevLootSection = %LootSection
 @onready var _state_label: Label = %StateLabel
 
 
@@ -75,6 +77,11 @@ func select_option(option_id: String) -> void:
 ## Wie viele Upgrades zur Wahl stehen (zum Prüfen).
 func get_option_count() -> int:
 	return _option_ids.size()
+
+
+## Der Beute-Teil (PRD_Beute_Fortschrittskette 15); verdrahtet von `DungeonLootDevTools`.
+func get_loot_section() -> DevLootSection:
+	return _loot_section
 
 
 ## Der Text der Zustandszeile (zum Prüfen).

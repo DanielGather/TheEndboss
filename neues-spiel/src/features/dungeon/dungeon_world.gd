@@ -112,6 +112,7 @@ var _numbers: DungeonDamageNumbers = null
 var _hit_applier: DungeonHitApplier = null
 var _loot: DungeonRunLoot = null
 var _goblin: DungeonTreasureGoblin = null
+var _loot_dev_tools: DungeonLootDevTools = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
@@ -197,6 +198,9 @@ func _ready() -> void:
 		_loot.get_pity(),
 		_numbers,
 		_rng.seed
+	)
+	_loot_dev_tools = DungeonLootDevTools.create(
+		_dev_panel.get_loot_section(), _loot, _goblin, _player, _content, _dungeon, _tier
 	)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)

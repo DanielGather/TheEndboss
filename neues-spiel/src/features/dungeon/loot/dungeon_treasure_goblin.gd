@@ -110,6 +110,12 @@ func _is_blocked() -> bool:
 	return not _dungeon.scripted_waves[wave_number - 1].label.is_empty()
 
 
+## Dev-Werkzeug (PRD 15): ein Goblin sofort, unabhängig vom Spawn-Timer (zählt nicht für die
+## Account-Stats und den Pech-Ausgleich).
+func spawn_now(player_position: Vector2) -> void:
+	_spawn(player_position, _run.get_elapsed_seconds())
+
+
 func _spawn(player_position: Vector2, elapsed_s: float) -> void:
 	var template := _config.goblin
 	var reference := _scaling.scale(template.hp_reference_enemy_id, elapsed_s)

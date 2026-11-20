@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/features/dungeon/ui/dev_upgrade_panel.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/dev_loot_section.tscn" id="2_loot"]
 
 [node name="DevUpgradePanel" type="PanelContainer"]
 visible = false
@@ -61,3 +62,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
+
+[node name="LootSection" parent="Column" instance=ExtResource("2_loot")]
+unique_name_in_owner = true
+layout_mode = 2

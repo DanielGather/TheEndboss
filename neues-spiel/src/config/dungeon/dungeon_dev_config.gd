@@ -50,6 +50,30 @@ extends Resource
 ## Zeile mit Pity-Zähler und Heilbudget; Platzhalter `{pity}` und `{budget}`.
 @export var state_format: String = "Pity: {pity} · Heilbudget: {budget}"
 
+@export_group("Dev-Panel: Beute")
+## Knopf: ein Schatz-Goblin sofort, an der Ecke am weitesten von der Figur.
+@export var goblin_button_text: String = "Schatz-Goblin jetzt"
+## Knöpfe: eine Truhe dieser Stufe neben der Figur (Reihenfolge Bronze, Silber, Gold).
+@export var chest_button_texts: Array[String] = ["Truhe Bronze", "Truhe Silber", "Truhe Gold"]
+## Knopf: Eisen neben die Figur (Mengen darunter).
+@export var iron_button_text: String = "Eisen geben"
+## So viel Eisenerz legt „Eisen geben“ neben die Figur.
+@export var dev_iron_ore: int = 20
+## So viele Eisenbarren legt „Eisen geben“ neben die Figur.
+@export var dev_iron_ingots: int = 10
+## Knopf: alle Zähler des Pech-Ausgleichs auf 0 (wird am Laufende so gebucht).
+@export var pity_reset_text: String = "Pech-Ausgleich zurücksetzen"
+## Zeile mit den Zählern; Platzhalter `{counters}` (Schlüssel und Fehlversuche).
+@export var loot_pity_format: String = "Pech-Ausgleich: {counters}"
+## Haken: Dummy-Dungeon in der Auswahl zeigen (wirkt beim nächsten Öffnen der Auswahl).
+@export var dummy_toggle_text: String = "Dummy-Dungeon zeigen"
+## Knopf: Beute-Simulation, Ergebnis als Tabelle in der Konsole.
+@export var simulation_button_text: String = "Beute-Simulation (Konsole)"
+## So viele Kills würfelt die Simulation.
+@export var simulation_kills: int = 1000
+## Anteil davon, der Elites ist (0 bis 1).
+@export_range(0.0, 1.0, 0.01) var simulation_elite_share: float = 0.05
+
 
 ## Die abgeschalteten Fähigkeiten dieses Laufs: leer außerhalb des Debug-Builds. Gibt eine Kopie
 ## zurück.
@@ -70,6 +94,18 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if starting_xp < 0:
 		problems.append("starting_xp muss mindestens 0 sein (ist %d)." % starting_xp)
+	if chest_button_texts.size() != ChestTier.Tier.size():
+		problems.append(
+			(
+				"chest_button_texts braucht %d Texte (hat %d)."
+				% [ChestTier.Tier.size(), chest_button_texts.size()]
+			)
+		)
+	for count_name: String in ["dev_iron_ore", "dev_iron_ingots", "simulation_kills"]:
+		if int(get(count_name)) < 1:
+			problems.append(
+				"%s muss mindestens 1 sein (ist %d)." % [count_name, int(get(count_name))]
+			)
 	for dummy_name: String in ["dummy_dungeon_id", "dummy_dungeon_name", "dummy_unlock_boss_id"]:
 		if String(get(dummy_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % dummy_name)
