@@ -71,7 +71,12 @@ static func apply_smithing_craft(
 		)
 	]
 	if xp_application.leveled_up:
-		events.append(GameEvent.level_up(Skills.SkillType.SMITHING, xp_application.new_level))
+		var unlocked_names := _find_unlocked_names(
+			smithing_progress.level, xp_application.new_level, game_content
+		)
+		events.append(
+			GameEvent.level_up(Skills.SkillType.SMITHING, xp_application.new_level, unlocked_names)
+		)
 
 	var skills := state.skills.with_progress(
 		Skills.SkillType.SMITHING,
@@ -93,3 +98,20 @@ static func apply_smithing_craft(
 ## gilt lokal nicht mehr; die Regel bleibt.)
 static func _next_crafted_instance_id(state: CraftingState) -> String:
 	return "%s%d" % [INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]
+
+
+## Die Namen der Ergebnisse aller Schmiede-Rezepte, die ein Level-up von `old_level` auf
+## `new_level` freischaltet, alphabetisch (Hinweis "Neu: ..." wie beim Juwelier,
+## PRD_Beute_Fortschrittskette 11.2).
+static func _find_unlocked_names(
+	old_level: int, new_level: int, game_content: GameContent
+) -> Array[String]:
+	var unlocked_names: Array[String] = []
+	for recipe in game_content.smithing_recipes:
+		if recipe.required_level <= old_level or recipe.required_level > new_level:
+			continue
+		var output_item := game_content.get_item(recipe.output_item_id)
+		if output_item != null:
+			unlocked_names.append(output_item.display_name)
+	unlocked_names.sort()
+	return unlocked_names
