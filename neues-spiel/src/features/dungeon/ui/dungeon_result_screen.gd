@@ -111,8 +111,10 @@ func get_goblin_text() -> String:
 func show_reports(reports: CombatRunReports) -> void:
 	show_mastery(reports.mastery)
 	show_level_up(reports.level_up)
-	_loot_hint_label.text = reports.loot_hint
-	_loot_hint_label.visible = not reports.loot_hint.is_empty()
+	_loot_hint_label.text = DungeonUnlockHint.join(
+		PackedStringArray([reports.loot_hint, reports.unlock_hint])
+	)
+	_loot_hint_label.visible = not _loot_hint_label.text.is_empty()
 
 
 ## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).

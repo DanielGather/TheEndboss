@@ -203,6 +203,11 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Seine Truhe (nur in einem Dungeon mit Truhen); Platzhalter `{percent}` (Chance auf Gold).
 @export var goblin_chest_format: String = "Dazu immer eine Truhe: Silber, mit {percent} % Gold"
 
+@export_group("Freischaltung")
+## Im Ergebnisfenster des Kampfes, der einen Dungeon freischaltet (PRD_Beute_Fortschrittskette 13);
+## Platzhalter `{dungeon}`.
+@export var dungeon_unlocked_hint_format: String = "Neuer Dungeon freigeschaltet: {dungeon}"
+
 @export_group("Seltene Beute")
 ## Überschrift des Abschnitts (`RareLootInfoBuilder`).
 @export var rare_loot_heading: String = "Seltene Beute"
@@ -484,6 +489,7 @@ func validate() -> Array[String]:
 		"goblin_chest_format": PackedStringArray(["percent"]),
 		"chest_drop_format": PackedStringArray(["percent", "max"]),
 		"rare_loot_rule_format": PackedStringArray(["percent"]),
+		"dungeon_unlocked_hint_format": PackedStringArray(["dungeon"]),
 		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
 		"chest_gold_pity_format": PackedStringArray(["count"]),
 		"chest_pick_format": PackedStringArray(["count"]),

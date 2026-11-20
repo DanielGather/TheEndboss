@@ -58,6 +58,7 @@ func show_choice(choice: DungeonChoice) -> void:
 	_modifier_choice.visible = false
 	_modifiers_label.visible = false
 	_enter_button.disabled = not choice.is_unlocked
+	_info_button.visible = choice.is_unlocked
 	_status_label.text = _build_status_text(choice)
 
 
@@ -246,6 +247,10 @@ func _show_selected_tier() -> void:
 
 
 func _build_status_text(choice: DungeonChoice) -> String:
+	if not choice.is_unlocked and not choice.locked_text.is_empty():
+		return choice.locked_text
+	if not choice.is_unlocked and not choice.required_boss_name.is_empty():
+		return ui_config.locked_boss_format.format({"boss": choice.required_boss_name})
 	if not choice.is_unlocked:
 		return ui_config.locked_format.format(
 			{"dungeon": choice.required_dungeon_name, "tier": str(choice.required_tier)}

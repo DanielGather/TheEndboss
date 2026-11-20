@@ -14,6 +14,10 @@ var highest_cleared_tier: int
 var required_dungeon_name: String
 ## Die Stufe, die dort geschafft sein muss; 0, wenn der Dungeon frei ist.
 var required_tier: int
+## Der Name des Bosses, der freischaltet (PRD_Beute_Fortschrittskette 13); leer ohne.
+var required_boss_name: String
+## Der eigene Text der Voraussetzung (`DungeonUnlockRequirement.locked_text`); leer = Standardtext.
+var locked_text: String
 ## Die Namen der Modifikatoren des Dungeons.
 var modifier_labels: Array[String]
 
@@ -22,21 +26,28 @@ static func create(
 	choice_dungeon: DungeonDef,
 	progress: Dictionary[String, DungeonProgressEntry],
 	all_dungeons: Array[DungeonDef],
-	dungeon_modifiers: Array[DungeonModifierDef] = []
+	dungeon_modifiers: Array[DungeonModifierDef] = [],
+	boss_records: Dictionary[String, BossRecord] = {},
+	boss_names: Dictionary[String, String] = {}
 ) -> DungeonChoice:
 	var choice := DungeonChoice.new()
 	choice.dungeon = choice_dungeon
-	choice.is_unlocked = DungeonProgress.is_dungeon_unlocked(progress, choice_dungeon)
+	choice.is_unlocked = DungeonProgress.is_dungeon_unlocked(progress, choice_dungeon, boss_records)
 	choice.highest_cleared_tier = (
 		DungeonProgress.get_entry(progress, choice_dungeon).highest_cleared_tier
 	)
 	for modifier in dungeon_modifiers:
 		choice.modifier_labels.append(modifier.label)
 	var requirement := choice_dungeon.unlock_requirement
-	if requirement != null and not choice.is_unlocked:
-		choice.required_tier = requirement.tier
-		choice.required_dungeon_name = requirement.dungeon_id
-		for other_dungeon in all_dungeons:
-			if other_dungeon.id == requirement.dungeon_id:
-				choice.required_dungeon_name = other_dungeon.display_name
+	if requirement == null or choice.is_unlocked:
+		return choice
+	choice.locked_text = requirement.locked_text
+	if requirement.kind == DungeonUnlockRequirement.Kind.BOSS_DEFEATED:
+		choice.required_boss_name = boss_names.get(requirement.boss_id, requirement.boss_id)
+		return choice
+	choice.required_tier = requirement.tier
+	choice.required_dungeon_name = requirement.dungeon_id
+	for other_dungeon in all_dungeons:
+		if other_dungeon.id == requirement.dungeon_id:
+			choice.required_dungeon_name = other_dungeon.display_name
 	return choice

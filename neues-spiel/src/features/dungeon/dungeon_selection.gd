@@ -18,13 +18,14 @@ static func pick_initial(
 	config: DungeonConfig,
 	progress: Dictionary[String, DungeonProgressEntry],
 	wanted_dungeon_id: String,
-	wanted_tier: int
+	wanted_tier: int,
+	boss_records: Dictionary[String, BossRecord] = {}
 ) -> DungeonSelection:
 	var selection := DungeonSelection.new()
 	var dungeon := content.get_dungeon(wanted_dungeon_id)
 	var tier := wanted_tier
-	if dungeon == null or not DungeonProgress.is_dungeon_unlocked(progress, dungeon):
-		dungeon = _find_first_unlocked(content, progress)
+	if dungeon == null or not DungeonProgress.is_dungeon_unlocked(progress, dungeon, boss_records):
+		dungeon = _find_first_unlocked(content, progress, boss_records)
 		tier = DungeonProgress.get_entry(progress, dungeon).last_selected_tier
 	selection.dungeon = dungeon
 	selection.tier = clamp_tier(config, progress, dungeon, tier)
@@ -42,24 +43,40 @@ static func clamp_tier(
 	return clampi(tier, dungeon.min_tier, maxi(highest, dungeon.min_tier))
 
 
-## Die Karten aller Dungeons nach `sort_order`, mit Freischaltung, Fortschritt und Modifikatoren.
+## Die Karten aller Dungeons nach `sort_order`, mit Freischaltung (Stufen und Boss-Siege),
+## Fortschritt und Modifikatoren. `boss_names`: Boss-ID -> Name für den Sperrtext. Im Debug-Build
+## mit eingeschaltetem Dummy-Dungeon steht er als letzter dabei.
 static func build_choices(
-	content: DungeonContent, progress: Dictionary[String, DungeonProgressEntry]
+	content: DungeonContent,
+	progress: Dictionary[String, DungeonProgressEntry],
+	boss_records: Dictionary[String, BossRecord] = {},
+	boss_names: Dictionary[String, String] = {},
+	is_debug_build: bool = false
 ) -> Array[DungeonChoice]:
+	var listed := content.get_dungeons_sorted()
+	if is_debug_build and content.dev_config.show_dummy_dungeon:
+		listed.append(content.get_debug_dummy())
 	var choices: Array[DungeonChoice] = []
-	for dungeon in content.get_dungeons_sorted():
+	for dungeon in listed:
 		choices.append(
 			DungeonChoice.create(
-				dungeon, progress, content.dungeons, content.find_modifiers(dungeon.modifiers)
+				dungeon,
+				progress,
+				content.dungeons,
+				content.find_modifiers(dungeon.modifiers),
+				boss_records,
+				boss_names
 			)
 		)
 	return choices
 
 
 static func _find_first_unlocked(
-	content: DungeonContent, progress: Dictionary[String, DungeonProgressEntry]
+	content: DungeonContent,
+	progress: Dictionary[String, DungeonProgressEntry],
+	boss_records: Dictionary[String, BossRecord]
 ) -> DungeonDef:
 	for dungeon in content.get_dungeons_sorted():
-		if DungeonProgress.is_dungeon_unlocked(progress, dungeon):
+		if DungeonProgress.is_dungeon_unlocked(progress, dungeon, boss_records):
 			return dungeon
 	return content.get_first_dungeon()

@@ -820,7 +820,7 @@ Grundlage: `docs/PRD_Beute_Fortschrittskette.md` (Version 1.2, Entscheidungen mi
 - [x] **Etappe 4: Schatz-Goblin** — Sprite, Spawn, Verhalten, Jackpot, Statistik, Optik; Sounds in Etappe 6, Truhe im Jackpot in Etappe 5 — *neu*
 - [x] **Etappe 5: Truhen und Lauf-Ende** — Truhe im Feld, Einsammeln, Öffnungs-Moment, Beuteliste; seltene Blitze, Sounds und Quellen-Symbole der Beuteliste in Etappe 6 — *neu*
 - [x] **Etappe 6: Sound und Feedback** — Sounds (als Ereignisse in `audio_config.tres`), `LEGENDARY_CARD` mit Klang, seltene Beute blitzt und steht oben; ohne Quellen-Symbole (Daniel) — *neu*
-- [ ] **Etappe 7: Dungeon-Freischaltung** — `UnlockConditionDef`, gesperrte Anzeige, Debug-Dummy — *neu*
+- [x] **Etappe 7: Dungeon-Freischaltung** — Boss-Sieg als Voraussetzung (`DungeonUnlockRequirement.Kind`), gesperrte Anzeige, Hinweis im Ergebnis, Debug-Dummy — *neu*
 - [ ] **Etappe 8: Abschluss** — Dev-Werkzeuge, Patchnotes, Abnahmekriterien — *neu*
 
 ---

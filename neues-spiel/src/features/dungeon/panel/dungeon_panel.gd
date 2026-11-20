@@ -42,6 +42,7 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.dungeon_progress_changed.connect(refresh)
 	GameState.stats_changed.connect(refresh)
+	GameState.boss_records_changed.connect(refresh)
 	refresh()
 
 
@@ -57,7 +58,14 @@ func refresh() -> void:
 
 	var dungeon_content := GameState.game_content.dungeon
 	var progress := GameState.save_data.dungeon_progress
-	for choice in DungeonSelection.build_choices(dungeon_content, progress):
+	var choices := DungeonSelection.build_choices(
+		dungeon_content,
+		progress,
+		GameState.save_data.boss_records,
+		GameState.game_content.get_boss_names(),
+		OS.is_debug_build()
+	)
+	for choice in choices:
 		_add_bar(choice, dungeon_content, progress)
 
 

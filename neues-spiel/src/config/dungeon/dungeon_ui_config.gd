@@ -17,6 +17,8 @@ extends Resource
 @export var no_progress_text: String = "Noch keine Stufe geschafft"
 ## Hinweis auf einem gesperrten Dungeon; Platzhalter `{dungeon}` (Name) und `{tier}`.
 @export var locked_format: String = "Gesperrt – freischalten: {dungeon} Stufe {tier}"
+## Gesperrt, bis ein Boss besiegt ist (PRD_Beute_Fortschrittskette 13); Platzhalter `{boss}`.
+@export var locked_boss_format: String = "Gesperrt – freischalten: {boss} besiegen"
 
 @export_group("Dungeon-Fenster")
 ## Überschrift des Dungeon-Fensters in der Hauptszene.
@@ -365,6 +367,7 @@ func validate() -> Array[String]:
 		"highest_tier_format": PackedStringArray(["tier"]),
 		"no_progress_text": PackedStringArray(),
 		"locked_format": PackedStringArray(["dungeon", "tier"]),
+		"locked_boss_format": PackedStringArray(["boss"]),
 		"panel_title": PackedStringArray(),
 		"panel_intro": PackedStringArray(),
 		"panel_not_loaded_text": PackedStringArray(),

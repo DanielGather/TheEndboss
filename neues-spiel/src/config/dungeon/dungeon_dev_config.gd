@@ -20,6 +20,18 @@ extends Resource
 ## keine EXP). 0 = normales Spiel.
 @export var starting_xp: int = 0
 
+@export_group("Dummy-Dungeon")
+## An: Im Debug-Build steht in der Dungeon-Auswahl zusätzlich ein Dummy-Dungeon (Kopie des ersten
+## Dungeons), den ein besiegter Boss freischaltet (PRD_Beute_Fortschrittskette 13). Im
+## Release-Build erscheint er nie.
+@export var show_dummy_dungeon: bool = false
+## ID des Dummy-Dungeons (sein Fortschritt steht unter dieser ID im Spielstand).
+@export var dummy_dungeon_id: String = "debug_dummy"
+## Name des Dummy-Dungeons in der Auswahl.
+@export var dummy_dungeon_name: String = "Dummy-Dungeon (Debug)"
+## Welcher Boss ihn freischaltet (`boss_roster.tres`).
+@export var dummy_unlock_boss_id: String = "warlock"
+
 @export_group("Dev-Panel (F7)")
 ## Überschrift des Dev-Panels.
 @export var panel_title: String = "Dev: Upgrades"
@@ -58,6 +70,9 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if starting_xp < 0:
 		problems.append("starting_xp muss mindestens 0 sein (ist %d)." % starting_xp)
+	for dummy_name: String in ["dummy_dungeon_id", "dummy_dungeon_name", "dummy_unlock_boss_id"]:
+		if String(get(dummy_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % dummy_name)
 	problems.append_array(
 		ConfigChecks.find_template_problems(
 			"state_format", state_format, PackedStringArray(["pity", "budget"])

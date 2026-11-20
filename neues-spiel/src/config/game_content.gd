@@ -139,6 +139,15 @@ func get_jewelcrafting_recipe(recipe_id: String) -> JewelcraftingRecipeDef:
 
 
 ## Der Boss mit dieser ID, oder null, wenn es keinen gibt.
+## Die Namen der Bosse (Boss-ID -> Name), z. B. für den Sperrtext eines Dungeons.
+func get_boss_names() -> Dictionary[String, String]:
+	var names: Dictionary[String, String] = {}
+	for encounter in boss_encounters:
+		if encounter != null:
+			names[encounter.boss_id] = encounter.display_name
+	return names
+
+
 func get_boss_encounter(boss_id: String) -> BossEncounterConfig:
 	for encounter in boss_encounters:
 		if encounter != null and encounter.boss_id == boss_id:
@@ -612,6 +621,20 @@ func _validate_dungeon() -> Array[String]:
 	for enemy_def in dungeon.enemies:
 		if enemy_def != null:
 			problems.append_array(_find_drop_reference_problems(enemy_def))
+	for dungeon_def in dungeon.dungeons:
+		var requirement := dungeon_def.unlock_requirement if dungeon_def != null else null
+		if (
+			requirement != null
+			and requirement.kind == DungeonUnlockRequirement.Kind.BOSS_DEFEATED
+			and not requirement.boss_id.is_empty()
+			and get_boss_encounter(requirement.boss_id) == null
+		):
+			problems.append(
+				(
+					'dungeon: Dungeon "%s": unlock_requirement: Boss "%s" ist unbekannt.'
+					% [dungeon_def.id, requirement.boss_id]
+				)
+			)
 	for dungeon_def in dungeon.dungeons:
 		if dungeon_def == null or dungeon_def.loot == null:
 			continue

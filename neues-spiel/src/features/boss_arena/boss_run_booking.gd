@@ -25,6 +25,7 @@ static func book(
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
 	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
+	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	var fireball_kills: Dictionary[StringName, int] = {}
 	if defeated_targets > 0:
 		fireball_kills[AbilityHit.SOURCE_FIREBALL] = defeated_targets
@@ -51,7 +52,9 @@ static func book(
 	)
 	return CombatRunReports.create(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
-		GameState.build_level_up_report(total_kills_before)
+		GameState.build_level_up_report(total_kills_before),
+		"",
+		DungeonUnlockHint.describe_new(unlocked_before)
 	)
 
 

@@ -34,6 +34,9 @@ var _boss_id: String = ""
 ## Die Auswahl nach einem Sieg; `null` ohne Sieg oder wenn nichts fallen kann.
 var _offer: BossLootOffer = null
 
+## Neu freigeschaltete Dungeons aus `show_reports` (stehen unter dem Hinweis zur Beute).
+var _unlock_hint: String = ""
+
 @onready var _panel: TitledPanel = %Panel
 @onready var _message_label: Label = %MessageLabel
 @onready var _loot_choice: BossLootChoice = %LootChoice
@@ -61,6 +64,9 @@ func _ready() -> void:
 func show_reports(reports: CombatRunReports) -> void:
 	show_mastery(reports.mastery)
 	show_level_up(reports.level_up)
+	_unlock_hint = reports.unlock_hint
+	_loot_hint_label.text = _unlock_hint
+	_loot_hint_label.visible = not _unlock_hint.is_empty()
 
 
 ## Zeigt, was der Kampf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
@@ -93,8 +99,8 @@ func show_material(material: Dictionary[String, int], loot_hint: String) -> void
 		ui_config.material_icon_size_px,
 		ui_config.material_entry_format
 	)
-	_loot_hint_label.text = loot_hint
-	_loot_hint_label.visible = not loot_hint.is_empty()
+	_loot_hint_label.text = DungeonUnlockHint.join(PackedStringArray([loot_hint, _unlock_hint]))
+	_loot_hint_label.visible = not _loot_hint_label.text.is_empty()
 
 
 ## Die Zeilen des Materials, die gerade zu sehen sind (Menge und Name).

@@ -82,6 +82,8 @@ extends Resource
 ## Schalter zum lokalen Testen; wirken nur im Debug-Build.
 @export var dev_config: DungeonDevConfig
 
+var _debug_dummy: DungeonDef = null
+
 
 ## Der Gegner mit dieser ID, oder `null`, wenn es keinen gibt.
 func get_enemy(enemy_id: String) -> EnemyDef:
@@ -151,12 +153,34 @@ func get_affix(affix_id: String) -> AffixDef:
 	return null
 
 
-## Der Dungeon mit dieser ID, oder `null`, wenn es keinen gibt.
+## Der Dungeon mit dieser ID, oder `null`, wenn es keinen gibt. Ist der Dummy-Dungeon eingeschaltet
+## (`DungeonDevConfig.show_dummy_dungeon`), findet sie auch ihn.
 func get_dungeon(dungeon_id: String) -> DungeonDef:
 	for dungeon in dungeons:
 		if dungeon != null and dungeon.id == dungeon_id:
 			return dungeon
+	if dev_config != null and dev_config.show_dummy_dungeon:
+		var dummy := get_debug_dummy()
+		if dummy != null and dummy.id == dungeon_id:
+			return dummy
 	return null
+
+
+## Der Dummy-Dungeon (PRD_Beute_Fortschrittskette 13): eine Kopie des ersten Dungeons mit ID und
+## Name aus der `DungeonDevConfig`, den der dort genannte Boss freischaltet. Ob er in der Auswahl
+## steht, entscheidet `DungeonSelection` (nur Debug-Build und mit Schalter).
+func get_debug_dummy() -> DungeonDef:
+	if _debug_dummy != null or dev_config == null or get_first_dungeon() == null:
+		return _debug_dummy
+	_debug_dummy = get_first_dungeon().duplicate() as DungeonDef
+	_debug_dummy.id = dev_config.dummy_dungeon_id
+	_debug_dummy.display_name = dev_config.dummy_dungeon_name
+	_debug_dummy.sort_order = get_first_dungeon().sort_order + 1000
+	var requirement := DungeonUnlockRequirement.new()
+	requirement.kind = DungeonUnlockRequirement.Kind.BOSS_DEFEATED
+	requirement.boss_id = dev_config.dummy_unlock_boss_id
+	_debug_dummy.unlock_requirement = requirement
+	return _debug_dummy
 
 
 ## Alle Dungeons nach `sort_order`, der kleinste zuerst (bei gleicher Zahl wie in `dungeons`).
@@ -415,7 +439,11 @@ func _append_unlock_reference_problems(
 	problems: Array[String], prefix: String, dungeon: DungeonDef
 ) -> void:
 	var requirement := dungeon.unlock_requirement
-	if requirement == null or requirement.dungeon_id.is_empty():
+	if (
+		requirement == null
+		or requirement.kind != DungeonUnlockRequirement.Kind.DUNGEON_TIER_REACHED
+		or requirement.dungeon_id.is_empty()
+	):
 		return
 	var required_dungeon := get_dungeon(requirement.dungeon_id)
 	if required_dungeon == null:

@@ -788,7 +788,8 @@ func _pick_initial_selection() -> void:
 		_config,
 		_get_progress(),
 		restart_dungeon_id if opened_as_restart else "",
-		restart_tier if opened_as_restart else 0
+		restart_tier if opened_as_restart else 0,
+		GameState.save_data.boss_records if GameState.save_data != null else {}
 	)
 	if opened_as_restart:
 		_chosen_modifier_ids = restart_modifier_ids

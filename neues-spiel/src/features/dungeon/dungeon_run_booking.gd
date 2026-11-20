@@ -23,6 +23,7 @@ static func book(
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
 	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
+	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
 	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")
@@ -40,7 +41,8 @@ static func book(
 	return CombatRunReports.create(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
 		GameState.build_level_up_report(total_kills_before),
-		loot_hint
+		loot_hint,
+		DungeonUnlockHint.describe_new(unlocked_before)
 	)
 
 
