@@ -1,20 +1,25 @@
 class_name DungeonRunBooking
 extends RefCounted
 ## Das Buchen des Ergebnisses eines Dungeon-Laufs in den Spielstand (aus `DungeonWorld` ausgelöst,
-## damit die Welt Platz behält): Beute, Fortschritt der Stufe, Schaden und Kills. Gebucht wird erst
-## am Ende, nie während des Laufs. Ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
+## damit die Welt Platz behält): Beute, Pech-Ausgleich, erstes Eisenerz, Fortschritt der Stufe,
+## Schaden und Kills. Gebucht wird erst am Ende, nie während des Laufs. Ein Fehlschlag wird mit Code
+## geloggt, nie mit Spielstandinhalten.
 
 
-## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? Gibt zurück, was der Lauf zum
-## Talentbaum des Feuerballs und zum Charakter-Level beigetragen hat, für den Ergebnis-Bildschirm.
+## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? `pity`: der Pech-Ausgleich des
+## Laufs (auch nach dem Tod zählen alle Versuche). Gibt zurück, was der Lauf zum Talentbaum des
+## Feuerballs und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für den
+## Ergebnis-Bildschirm.
 static func book(
-	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool
+	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool, pity: PityState
 ) -> CombatRunReports:
 	var fireball_kills_before := (
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
 	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
+	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
+	var loot_hint := GameState.note_first_iron(result.loot)
 	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	_log_failure(
@@ -27,7 +32,8 @@ static func book(
 	)
 	return CombatRunReports.create(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
-		GameState.build_level_up_report(total_kills_before)
+		GameState.build_level_up_report(total_kills_before),
+		loot_hint
 	)
 
 

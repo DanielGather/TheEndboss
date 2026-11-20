@@ -253,7 +253,12 @@ func test_a_crash_before_the_loot_is_chosen_keeps_the_result_but_loses_the_offer
 
 	assert_eq(GameState.save_data.boss_records["warlock"].wins, 1, "der Sieg ist gebucht")
 	assert_eq(GameState.save_data.boss_loot_claim_count, 0, "die Beute ist nicht abgeholt")
-	assert_eq(GameState.save_data.storage_grid.size(), 3, "nur die Starter-Items")
+	for storage_entry in GameState.save_data.storage_grid:
+		assert_false(
+			storage_entry.instance_id.begins_with("boss-loot-"), "keine Boss-Beute im Lager"
+		)
+	# Das Material des Siegs (PRD_Beute_Fortschrittskette 4.5) ist schon beim Sieg gebucht.
+	assert_gte(GameState.save_data.holdings.count_of("glow_coal"), 3, "Glut 3–5 vom Warlock")
 
 
 # Wiederholen

@@ -578,8 +578,8 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 
 ## Das Ergebnis ist erreicht (genau einmal): Es wird gebucht (`BossRunBooking`) und der Bildschirm
 ## gezeigt. Gebucht wird erst jetzt, nie während des Kampfes: Ein Absturz mitten im Kampf lässt den
-## Spielstand, wie er vor dem Kampf war. Nach einem Sieg zieht die Arena das Angebot der Beute und
-## gibt es dem Bildschirm.
+## Spielstand, wie er vor dem Kampf war. Nach einem Sieg ziehen die Buchungen die Auswahl der Beute
+## und buchen das Material; der Bildschirm zeigt es.
 func _enter_result() -> void:
 	var is_victory := _encounter.get_ending() == BossEncounter.Ending.VICTORY
 	var reports := BossRunBooking.book(
@@ -590,25 +590,12 @@ func _enter_result() -> void:
 		_boss.get_kill_count() if _boss != null else 0,
 		_tier
 	)
-	_result_screen.show_mastery(reports.mastery)
-	_result_screen.show_level_up(reports.level_up)
+	_result_screen.show_reports(reports)
 	if is_victory:
-		_result_screen.show_victory(encounter_config.boss_id, _roll_loot_offer())
+		var victory_loot := BossRunBooking.book_victory_loot(encounter_config, _tier, boss_loot_rng)
+		_result_screen.show_victory(encounter_config.boss_id, victory_loot.offer)
 	else:
 		_result_screen.show_defeat()
-
-
-## Das Angebot der Beute nach dem Sieg (`rollBossLootOffer`); `null`, wenn der Boss keine Beute hat.
-func _roll_loot_offer() -> BossLootOffer:
-	var loot_table := GameState.game_content.get_boss_loot_table(encounter_config.boss_id)
-	if loot_table == null:
-		return null
-	var tier_def := encounter_config.tiers.get_tier(_tier) if encounter_config.tiers else null
-	if tier_def == null:
-		return BossLootOffer.roll(loot_table, boss_loot_rng)
-	return BossLootOffer.roll(
-		loot_table, boss_loot_rng, tier_def.extra_offered_items, tier_def.loot_quality
-	)
 
 
 ## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur

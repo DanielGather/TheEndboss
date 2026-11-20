@@ -57,6 +57,12 @@ func _ready() -> void:
 	_level_up_row.passive_tree_requested.connect(passive_tree_requested.emit)
 
 
+## Zeigt die Berichte nach der Buchung: Talentbaum und Level-up.
+func show_reports(reports: CombatRunReports) -> void:
+	show_mastery(reports.mastery)
+	show_level_up(reports.level_up)
+
+
 ## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
 func show_mastery(report: MasteryRunReport) -> void:
 	_mastery_row.show_report(report)

@@ -170,14 +170,15 @@ func _ready() -> void:
 	_pick_initial_selection()
 	_auto_cast = FireballAutoCast.new()
 	_loot = DungeonRunLoot.create(
-		_config,
+		_content,
 		GameState.game_content,
 		%ExpOrbs as ExpOrbsView,
 		%ItemDrops as ItemDropsView,
 		%Magnets as DungeonMagnets,
-		_rng.seed + 2,
-		_numbers
+		_numbers,
+		_rng.seed
 	)
+	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
@@ -572,9 +573,7 @@ func _run_dying_frame(delta_ms: float) -> void:
 func _drop_loot(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
 		DungeonAudioCues.play_death(death)
-	_loot.drop_from(
-		deaths, _modifiers.get_loot_multiplier(), _dungeon.get_drop_chance_bonus_points(_tier), _rng
-	)
+	_loot.drop_from(deaths, _rng)
 
 
 ## Sammelt ein (`DungeonRunLoot.collect`) und schreibt die EXP gut (vielleicht ein Level-up). Gibt
@@ -899,9 +898,8 @@ func _finish() -> void:
 		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
 		result.elapsed_seconds
 	)
-	var reports := DungeonRunBooking.book(result, _dungeon, _tier, is_cleared)
-	_result_screen.show_mastery(reports.mastery)
-	_result_screen.show_level_up(reports.level_up)
+	var reports := DungeonRunBooking.book(result, _dungeon, _tier, is_cleared, _loot.get_pity())
+	_result_screen.show_reports(reports)
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier
 	restart_modifier_ids = _chosen_modifier_ids

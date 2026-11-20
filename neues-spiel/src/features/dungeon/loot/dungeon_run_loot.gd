@@ -5,32 +5,58 @@ extends RefCounted
 ## Schatz-Goblin, PRD_Beute_Fortschrittskette) hier andockt statt in der Welt. Die Welt meldet die
 ## Toten (`drop_from`) und lässt im laufenden Lauf einsammeln (`collect`); gebucht wird weiter erst
 ## am Ende des Laufs. Zustand eines Laufs.
+##
+## Ein Elite würfelt zusätzlich den Elite-Zusatz seines Dungeons (`DungeonLootConfig`, Eisen-Teaser
+## der Krypta) mit dem Pech-Ausgleich des Laufs (`get_pity`, am Ende gebucht). Dafür gibt es einen
+## eigenen Zufall (Seed des Laufs + 3, wie Elites + 1 und Magnete + 2), damit der Zusatz die Würfe
+## der Gegner-Drops nicht verschiebt.
+
+## Abstand des Seeds der Magnet-Spawnpunkte zum Seed des Laufs.
+const MAGNET_SEED_OFFSET: int = 2
+## Abstand des Seeds des Elite-Zusatzes zum Seed des Laufs.
+const BONUS_SEED_OFFSET: int = 3
 
 var _config: DungeonConfig
+var _pity_rules: PityRulesConfig
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
 var _orbs_view: ExpOrbsView
 var _drops_view: ItemDropsView
 var _magnets: DungeonMagnets
+var _bonus_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _dungeon_loot: DungeonLootConfig = null
+var _tier: int = 1
+var _loot_multiplier: float = 1.0
+var _chance_bonus_points: float = 0.0
+var _pity: PityState
 
 
-## `magnet_rng_seed` sät den eigenen Zufall der Magnet-Spawnpunkte.
+## Die Felder, Ansichten und eigenen Zufälle eines Laufs, gesät aus `run_seed`.
 static func create(
-	config: DungeonConfig,
+	content: DungeonContent,
 	game_content: GameContent,
 	orbs_view: ExpOrbsView,
 	drops_view: ItemDropsView,
 	magnets: DungeonMagnets,
-	magnet_rng_seed: int,
-	numbers: DungeonDamageNumbers
+	numbers: DungeonDamageNumbers,
+	run_seed: int
 ) -> DungeonRunLoot:
 	var loot := DungeonRunLoot.new()
+	var config := content.dungeon_config
 	loot._config = config
+	loot._pity_rules = content.pity_rules
+	loot._pity = PityState.create(content.pity_rules)
 	loot._orbs_view = orbs_view
 	loot._drops_view = drops_view
 	loot._magnets = magnets
+	loot._bonus_rng.seed = run_seed + BONUS_SEED_OFFSET
 	magnets.setup(
-		config.magnet, config.world_size, magnet_rng_seed, loot._orbs, loot._drops, numbers
+		config.magnet,
+		config.world_size,
+		run_seed + MAGNET_SEED_OFFSET,
+		loot._orbs,
+		loot._drops,
+		numbers
 	)
 	orbs_view.config = config.exp_orb
 	drops_view.config = config.item_drop
@@ -38,20 +64,47 @@ static func create(
 	return loot
 
 
-## Jeder Tote lässt einen EXP-Orb (seine `xp_reward`) und seine ausgewürfelten Drops fallen
-## (`EnemyDrops`, zwei Würfe je Eintrag), alles mit dem Zufall des Laufs.
-func drop_from(
-	deaths: Array[EnemyDeath],
-	loot_multiplier: float,
-	chance_bonus_points: float,
-	rng: RandomNumberGenerator
+## Stellt die Beute auf den Lauf ein: Dungeon (seine Zusatzbeute und der Stufen-Zuschlag der
+## Gegner-Drops), Stufe, Mengen-Faktor der Modifikatoren und der gespeicherte Pech-Ausgleich.
+func set_run(
+	dungeon: DungeonDef,
+	tier: int,
+	modifiers: ActiveModifiers,
+	saved_pity_misses: Dictionary[String, int]
 ) -> void:
+	_dungeon_loot = dungeon.loot
+	_tier = tier
+	_loot_multiplier = modifiers.get_loot_multiplier()
+	_chance_bonus_points = dungeon.get_drop_chance_bonus_points(tier)
+	_pity = PityState.create(_pity_rules, saved_pity_misses)
+
+
+## Jeder Tote lässt einen EXP-Orb (seine `xp_reward`) und seine ausgewürfelten Drops fallen
+## (`EnemyDrops`, zwei Würfe je Eintrag), alles mit dem Zufall des Laufs; ein Elite dazu den
+## Elite-Zusatz.
+func drop_from(deaths: Array[EnemyDeath], rng: RandomNumberGenerator) -> void:
 	for death in deaths:
 		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, rng)
 		for rolled_drop in EnemyDrops.roll(
-			death.enemy_def.drops, rng, loot_multiplier, chance_bonus_points
+			death.enemy_def.drops, rng, _loot_multiplier, _chance_bonus_points
 		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
+		if death.is_elite:
+			_drop_elite_bonus(death.position)
+
+
+## Der Pech-Ausgleich dieses Laufs (am Ende gebucht: `PityState.get_persistent_misses`).
+func get_pity() -> PityState:
+	return _pity
+
+
+## Der Elite-Zusatz (Stufen und Pech-Ausgleich in `LootRoller`), fällt wie ein Drop ins Feld.
+func _drop_elite_bonus(death_position: Vector2) -> void:
+	if _dungeon_loot == null or _dungeon_loot.elite_bonus_table == null:
+		return
+	var table := _dungeon_loot.elite_bonus_table
+	for rolled_drop in LootRoller.roll(table, _tier, _loot_multiplier, _pity, _bonus_rng):
+		_drops.spawn(death_position, rolled_drop, _config.item_drop, _bonus_rng)
 
 
 ## Erst die Magnete (ziehen Beute an), dann Orbs und Items, die die Figur erreicht haben: Items in

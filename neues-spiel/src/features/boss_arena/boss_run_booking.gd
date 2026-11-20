@@ -5,7 +5,8 @@ extends RefCounted
 ## und das Ergebnis gegen den Boss (`record_boss_result`). Gebucht wird erst am Ende, nie während
 ## des Kampfes; der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss, kein
 ## Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt, nie
-## mit Spielstandinhalten.
+## mit Spielstandinhalten. Nach einem Sieg zieht `book_victory_loot` die Item-Auswahl und bucht das
+## Material des Bosses.
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
@@ -52,6 +53,45 @@ static func book(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
 		GameState.build_level_up_report(total_kills_before)
 	)
+
+
+## Nach einem Sieg (PRD_Beute_Fortschrittskette 4.5): zieht die Item-Auswahl wie bisher, würfelt
+## danach mit demselben Zufall das Material des Bosses (so bleibt die Auswahl, wie sie war), legt es
+## sofort in Taschen und Lager wie die Dungeon-Beute und merkt sich das erste Eisenerz.
+static func book_victory_loot(
+	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
+) -> BossVictoryLoot:
+	var offer := roll_loot_offer(encounter, tier, rng)
+	var material := _roll_material(encounter, tier, rng)
+	_log_failure(GameState.collect_dungeon_loot(material), "Material", encounter.boss_id)
+	return BossVictoryLoot.create(offer, material, GameState.note_first_iron(material))
+
+
+## Die Item-Auswahl nach dem Sieg (`rollBossLootOffer`); `null`, wenn der Boss keine Beute hat. Die
+## Stufe bringt mehr Karten und eine bessere Qualität (PRD Balancing-Leiter 7.3).
+static func roll_loot_offer(
+	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
+) -> BossLootOffer:
+	var loot_table := GameState.game_content.get_boss_loot_table(encounter.boss_id)
+	if loot_table == null:
+		return null
+	var tier_def := encounter.tiers.get_tier(tier) if encounter.tiers else null
+	if tier_def == null:
+		return BossLootOffer.roll(loot_table, rng)
+	return BossLootOffer.roll(loot_table, rng, tier_def.extra_offered_items, tier_def.loot_quality)
+
+
+## Das Material des Bosses (`material_loot`, ohne Pech-Ausgleich und ohne Mengen-Faktor).
+static func _roll_material(
+	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
+) -> Dictionary[String, int]:
+	var material: Dictionary[String, int] = {}
+	if encounter.material_loot == null:
+		return material
+	var no_pity := PityState.create(PityRulesConfig.new())
+	for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
+		material[rolled_drop.item_id] = rolled_drop.quantity
+	return material
 
 
 static func _log_failure(booking_outcome: Outcome, booked_part: String, boss_id: String) -> void:

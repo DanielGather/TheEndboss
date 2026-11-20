@@ -1053,9 +1053,10 @@ static func _get_boss_tier_count(encounter: BossEncounterConfig) -> int:
 	return 1 if encounter.tiers == null else encounter.tiers.get_tier_count()
 
 
-## Legt die in einem Dungeon-Lauf eingesammelten Gegner-Drops als Stapel in passende Taschen und ins
-## Lager und speichert (am Laufende). Was keinen Platz mehr findet, verfällt und kommt als Signal
-## `dungeon_loot_lost`. Ein Lauf ohne Beute ändert nichts und speichert nichts.
+## Legt die in einem Dungeon-Lauf eingesammelten Gegner-Drops (und das Material eines Boss-Siegs)
+## als Stapel in passende Taschen und ins Lager und speichert (am Laufende). Was keinen Platz mehr
+## findet, verfällt und kommt als Signal `dungeon_loot_lost`. Ein Lauf ohne Beute ändert nichts und
+## speichert nichts.
 func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -1068,6 +1069,29 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	if not booking.lost_quantities.is_empty():
 		dungeon_loot_lost.emit(booking.lost_quantities)
 	return Outcome.success()
+
+
+## Speichert die Zähler des Pech-Ausgleichs nach einem Dungeon-Lauf (PRD_Beute_Fortschrittskette 5):
+## nur die der Regeln mit `persistent` (`PityState.get_persistent_misses`).
+func record_loot_pity(pity_misses: Dictionary[String, int]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	_commit(save_data.with_meta_progression(save_data.meta_progression.with_loot_pity(pity_misses)))
+	return Outcome.success()
+
+
+## Das erste Eisenerz (PRD_Beute_Fortschrittskette 6): Steht das Item der `LootFeedbackConfig` in
+## der gebuchten Beute und wurde es noch nie gefunden, merkt sich der Spielstand das. Gibt dann den
+## Text des Einmal-Hinweises zurück, sonst einen leeren Text (auch ohne Spiel).
+func note_first_iron(loot: Dictionary[String, int]) -> String:
+	if not has_game() or save_data.meta_progression.first_iron_found:
+		return ""
+	var feedback := game_content.loot_feedback
+	if loot.get(feedback.first_iron_item_id, 0) <= 0:
+		return ""
+	_commit(save_data.with_meta_progression(save_data.meta_progression.with_first_iron_found()))
+	return feedback.first_iron_hint_text
 
 
 ## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items. Der
