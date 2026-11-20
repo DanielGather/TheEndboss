@@ -7,6 +7,8 @@ extends Resource
 @export var relics: Array[RelicDef] = []
 ## Farben, Stufen-Namen und Texte der Relikte.
 @export var visual: RelicVisualConfig
+## Die festen Werte der Relikt-Verhalten im Dungeon.
+@export var run_config: RelicRunConfig
 
 var _items: Dictionary[String, RelicItemDef] = {}
 
@@ -49,6 +51,11 @@ func validate() -> Array[String]:
 		if seen.has(relic.id):
 			problems.append('relics[%d]: ID "%s" ist doppelt.' % [index, relic.id])
 		seen[relic.id] = true
+	if run_config == null:
+		problems.append("run_config fehlt.")
+	else:
+		for problem in run_config.validate():
+			problems.append("run_config: " + problem)
 	if visual == null:
 		problems.append("visual fehlt.")
 	else:

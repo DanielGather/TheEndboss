@@ -66,6 +66,14 @@ func launch_shot(
 	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
 
 
+## Die Schuss-Relikte des Laufs (Zwillingsdocht, Spiegelscherbe; PRD_Relikte_Katalog 3).
+func apply_relics(modifiers: RunModifiers, config: RelicRunConfig) -> void:
+	_shots.twin_wick_every_nth = modifiers.twin_wick_every_nth
+	_shots.twin_wick_delay_ms = config.twin_wick_delay_ms
+	_shots.twin_wick_angle_offset_rad = deg_to_rad(config.twin_wick_angle_offset_deg)
+	_shots.mirror_shot_damage = modifiers.mirror_shot_damage
+
+
 ## Zeigt die Feuerbälle eines Schusses (alle an der Stabspitze, je mit eigener Richtung).
 func launch_volley(flights: Array[FireballFlight]) -> void:
 	_shots.launch_volley(flights)

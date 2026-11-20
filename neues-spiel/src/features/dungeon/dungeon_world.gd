@@ -116,6 +116,7 @@ var _hit_applier: DungeonHitApplier = null
 var _loot: DungeonRunLoot = null
 var _goblin: DungeonTreasureGoblin = null
 var _run_end: DungeonRunEnd = null
+var _relic_behaviors: DungeonRelicBehaviors = null
 var _loot_dev_tools: DungeonLootDevTools = null
 ## Was Verbrauchsgüter und Relikte an diesem Lauf ändern (zu Laufbeginn gebaut).
 var _run_modifiers: RunModifiers = RunModifiers.create_neutral()
@@ -197,6 +198,9 @@ func _ready() -> void:
 	)
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
 	_loot.run_modifiers = run_modifiers
+	_relic_behaviors = DungeonRelicBehaviors.create(
+		run_modifiers, _get_relic_config(), (%Firewave as Node).get_parent(), _fireball, _behaviors
+	)
 	_level_ups = DungeonLevelUps.create(
 		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
 	)
@@ -770,6 +774,7 @@ func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_poin
 ## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.
 func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
 	_apply_hits(_unlocked.advance(delta_ms, enemies, _make_ability_frame()))
+	_apply_hits(_relic_behaviors.advance(delta_ms, _unlocked, enemies))
 	for enemy_id in _unlocked.pulls:
 		var pulled_enemy := _horde.get_enemy(int(enemy_id))
 		if pulled_enemy != null:
@@ -866,6 +871,10 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	)
 	if _vitals != null:
 		_refresh_stats()
+
+
+func _get_relic_config() -> RelicRunConfig:
+	return GameState.game_content.relics.run_config
 
 
 func _get_consumables() -> ConsumableCatalog:

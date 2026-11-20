@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/relics/relic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/config/relics/relic_roll_def.gd" id="2_roll"]
+[ext_resource type="Script" path="res://src/config/relics/relic_modifier_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/config/relics/relic_effect.gd" id="4_base"]
+
+[sub_resource type="Resource" id="Resource_roll0"]
+script = ExtResource("2_roll")
+label = "Schuss"
+min_value = 7.0
+max_value = 10.0
+step = 1.0
+higher_is_better = false
+shown_as_percent = false
+
+[sub_resource type="Resource" id="Resource_effect0"]
+script = ExtResource("3_effect")
+target = 11
+
+[resource]
+script = ExtResource("1_def")
+id = "zwillingsdocht"
+display_name = "Zwillingsdocht"
+description = "Jeder {w1}. Feuerball wird doppelt geschossen."
+short_description = "jeder {w1}. doppelt"
+rolls = Array[ExtResource("2_roll")]([SubResource("Resource_roll0")])
+effects = Array[ExtResource("4_base")]([SubResource("Resource_effect0")])

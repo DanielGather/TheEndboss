@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/config/relics/relic_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://src/config/relics/relic_def.gd" id="2_def"]
 [ext_resource type="Script" path="res://src/config/relics/relic_visual_config.gd" id="3_visual"]
+[ext_resource type="Resource" path="res://src/config/relics/relic_run_config.tres" id="4_run"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/glutsplitter.tres" id="r0"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/magnetstein.tres" id="r1"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/seherauge.tres" id="r2"]
@@ -14,11 +15,16 @@
 [ext_resource type="Resource" path="res://src/config/relics/defs/bannring.tres" id="r8"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/goblinkoeder.tres" id="r9"]
 [ext_resource type="Resource" path="res://src/config/relics/defs/schatzsucher_kompass.tres" id="r10"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/zwillingsdocht.tres" id="r11"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/spiegelscherbe.tres" id="r12"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/aschekrone.tres" id="r13"]
+[ext_resource type="Resource" path="res://src/config/relics/defs/seelenkette.tres" id="r14"]
 
 [sub_resource type="Resource" id="Resource_visual"]
 script = ExtResource("3_visual")
 
 [resource]
 script = ExtResource("1_catalog")
-relics = Array[ExtResource("2_def")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10")])
+relics = Array[ExtResource("2_def")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14")])
 visual = SubResource("Resource_visual")
+run_config = ExtResource("4_run")

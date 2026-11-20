@@ -14,6 +14,9 @@ var offense: ArtworkOffense = ArtworkOffense.new()
 ## Glutsprung, Aschenwirbel, Glutherz, Feuernova, Glühen des Letzten Funken).
 var actives: ArtworkActives = null
 
+## Seelenkette (PRD_Relikte_Katalog 3.4): Anteil am Treffer und Reichweite des Sprungs (0 = aus).
+var spark_chain_damage: float = 0.0
+var spark_chain_range_px: float = 0.0
 var _sparks: SparkField = SparkField.new()
 var _spark_view: SparkView
 var _phoenix_view: PhoenixView
@@ -74,6 +77,7 @@ func advance_sparks(
 		)
 		_spark_view.flash_at(player_position)
 	var hits := _sparks.advance(delta_ms, targets, params)
+	hits.append_array(SparkChain.chain(hits, targets, spark_chain_damage, spark_chain_range_px))
 	_spark_view.show_sparks(_sparks.get_sparks(), params)
 	hits.append_array(artwork_hits)
 	return hits

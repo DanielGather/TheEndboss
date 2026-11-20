@@ -114,3 +114,19 @@ func test_a_predestination_starts_the_run_with_its_ability() -> void:
 
 	assert_true(world.is_ability_unlocked(DungeonAbility.Id.FIREWAVE))
 	assert_eq(world.get_run().get_leveling().get_upgrades().get_stacks("fire_wave"), 1)
+
+
+func test_the_ash_crown_leaves_burning_ground_after_a_fire_wave() -> void:
+	_start_with_relics(
+		[_minted("vorbestimmung_feuerwelle"), _minted("aschekrone", 1.0)] as Array[MintedRelic]
+	)
+	var world := build_world()
+	var has_fields := false
+
+	for frame in 120:
+		world.run_frame(0.05)
+		if not world._relic_behaviors.get_ash_fields().get_fields().is_empty():
+			has_fields = true
+			break
+
+	assert_true(has_fields, "nach der ersten Welle liegt brennender Boden")

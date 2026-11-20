@@ -29,6 +29,14 @@ enum Target {
 	CHEST_CHANCE_MULT,
 	## Zusätzliche Truhen je Lauf (`extra_chest_cap`).
 	EXTRA_CHEST_CAP,
+	## Jeder n-te Schuss doppelt (`twin_wick_every_nth`, kleinster Wert gewinnt).
+	TWIN_WICK_EVERY_NTH,
+	## Rückwärtsschuss (`mirror_shot_damage`).
+	MIRROR_SHOT_DAMAGE,
+	## Brandboden der Feuerwelle (`ash_crown_damage`).
+	ASH_CROWN_DAMAGE,
+	## Funkensprung (`spark_chain_damage`).
+	SPARK_CHAIN_DAMAGE,
 }
 
 ## Das Ziel.
@@ -69,6 +77,14 @@ func apply_to(modifiers: RunModifiers, amount: float) -> void:
 			modifiers.chest_chance_mult += amount
 		Target.EXTRA_CHEST_CAP:
 			modifiers.extra_chest_cap += roundi(amount)
+		Target.TWIN_WICK_EVERY_NTH:
+			modifiers.twin_wick_every_nth = _smallest(modifiers.twin_wick_every_nth, roundi(amount))
+		Target.MIRROR_SHOT_DAMAGE:
+			modifiers.mirror_shot_damage += amount
+		Target.ASH_CROWN_DAMAGE:
+			modifiers.ash_crown_damage += amount
+		Target.SPARK_CHAIN_DAMAGE:
+			modifiers.spark_chain_damage += amount
 
 
 ## Der kleinere von zwei Werten, wobei 0 „aus“ heißt.

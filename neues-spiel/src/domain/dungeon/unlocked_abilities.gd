@@ -16,6 +16,9 @@ var vulnerability_percent: float = 0.0
 ## Wie weit der Feuersturm Gegner in diesem Bild zur Figur zieht (Gegner-ID → Verschiebung). Die
 ## Welt wendet es an.
 var pulls: Dictionary[String, Vector2] = {}
+## Die Wellen der Feuerwelle dieses Bildes und ihr Schaden je Welle (für die Aschekrone).
+var firewave_pulses: Array[AreaPulse] = []
+var firewave_pulse_damage: float = 0.0
 
 var _abilities: DungeonAbilitiesConfig
 var _limits: UpgradeLimits
@@ -81,6 +84,7 @@ func is_unlocked(ability_id: DungeonAbility.Id) -> bool:
 func advance(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
+	firewave_pulses.clear()
 	var hits: Array[AbilityHit] = []
 	vulnerability_radius_px = 0.0
 	vulnerability_percent = 0.0
@@ -154,7 +158,9 @@ func _advance_firewave(
 		damage,
 		frame.rng
 	)
+	firewave_pulse_damage = stats.damage_per_pulse
 	if pulse != null:
+		firewave_pulses.append(pulse)
 		_display.show_firewave_pulse(pulse)
 		hits.append_array(pulse.hits)
 		if frame.run_bonuses.firewave_second_wave_delay_ms > 0.0:
@@ -163,6 +169,7 @@ func _advance_firewave(
 		delta_ms, frame.player_position, stats.radius_px, enemies, damage, frame.rng
 	)
 	if follow_up != null:
+		firewave_pulses.append(follow_up)
 		_display.show_firewave_pulse(follow_up)
 		hits.append_array(follow_up.hits)
 	return hits

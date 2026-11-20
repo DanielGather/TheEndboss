@@ -53,7 +53,27 @@ script = ExtResource("1_entry")
 item_id = "schatzsucher_kompass"
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_zwillingsdocht"]
+script = ExtResource("1_entry")
+item_id = "zwillingsdocht"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_spiegelscherbe"]
+script = ExtResource("1_entry")
+item_id = "spiegelscherbe"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_aschekrone"]
+script = ExtResource("1_entry")
+item_id = "aschekrone"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_seelenkette"]
+script = ExtResource("1_entry")
+item_id = "seelenkette"
+weight = 1.0
+
 [resource]
 script = ExtResource("2_table")
-weighted = Array[ExtResource("1_entry")]([SubResource("Resource_glutsplitter"), SubResource("Resource_magnetstein"), SubResource("Resource_gezinkte_karte"), SubResource("Resource_vorbestimmung_feuermantel"), SubResource("Resource_vorbestimmung_feuerwelle"), SubResource("Resource_vorbestimmung_meteorschauer"), SubResource("Resource_vorbestimmung_funkenseelen"), SubResource("Resource_bannring"), SubResource("Resource_goblinkoeder"), SubResource("Resource_schatzsucher_kompass")])
+weighted = Array[ExtResource("1_entry")]([SubResource("Resource_glutsplitter"), SubResource("Resource_magnetstein"), SubResource("Resource_gezinkte_karte"), SubResource("Resource_vorbestimmung_feuermantel"), SubResource("Resource_vorbestimmung_feuerwelle"), SubResource("Resource_vorbestimmung_meteorschauer"), SubResource("Resource_vorbestimmung_funkenseelen"), SubResource("Resource_bannring"), SubResource("Resource_goblinkoeder"), SubResource("Resource_schatzsucher_kompass"), SubResource("Resource_zwillingsdocht"), SubResource("Resource_spiegelscherbe"), SubResource("Resource_aschekrone"), SubResource("Resource_seelenkette")])
 pick_count = 1

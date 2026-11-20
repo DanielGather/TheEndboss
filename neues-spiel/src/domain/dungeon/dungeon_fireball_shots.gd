@@ -22,6 +22,14 @@ var effects: FireballEffects = FireballEffects.new()
 ## Blinkfeuer (Schlüsselknoten): die kritischen Schüsse nach einem Blink.
 var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
 
+## Relikte (PRD_Relikte_Katalog 3.1, 3.2): jeder n-te Hauptschuss doppelt mit eigenem Zähler (0 =
+## aus), Verzögerung und Winkel des zweiten Schusses, Rückwärtsschuss mit diesem Anteil am Schaden
+## (0 = aus). Keine Kopien aus Mehrfachschuss für den Rückwärtsschuss.
+var twin_wick_every_nth: int = 0
+var twin_wick_delay_ms: float = 0.0
+var twin_wick_angle_offset_rad: float = 0.0
+var mirror_shot_damage: float = 0.0
+var _wick_shot_count: int = 0
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
 var _puddles: EmberPuddleField = EmberPuddleField.new()
@@ -50,8 +58,10 @@ func launch_shot(
 ) -> Array[FireballFlight]:
 	var is_forced_crit := blink_crits.take_shot()
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
+	var relic_flights := _launch_relic_shots(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
 		launch_volley(flights)
+		flights.append_array(relic_flights)
 		return flights
 
 	var plan := effects.plan_next_shot()
@@ -59,6 +69,7 @@ func launch_shot(
 		for flight in flights:
 			effects.mark_ember_core(flight)
 	launch_volley(flights)
+	flights.append_array(relic_flights)
 	if not plan.fires_twin:
 		return flights
 
@@ -71,6 +82,37 @@ func launch_shot(
 		effects.mark_twin(twin_flight)
 	_pending_twins.append(twin)
 	return flights
+
+
+## Die Schüsse der Relikte zu einem Hauptschuss: der Rückwärtsschuss (ein Feuerball, sofort, wird
+## zurückgegeben) und jeder n-te Schuss ein zweiter wie ein Zwilling (wartet).
+func _launch_relic_shots(
+	stats: EffectiveAbilityStats,
+	base_angle_rad: float,
+	muzzle: Vector2,
+	rng: RandomNumberGenerator,
+	is_forced_crit: bool
+) -> Array[FireballFlight]:
+	var mirror: Array[FireballFlight] = []
+	if mirror_shot_damage > 0.0:
+		var mirror_stats := stats.with_damage_factor(mirror_shot_damage)
+		var mirror_volley := FireballVolley.launch(
+			mirror_stats, base_angle_rad + PI, muzzle, rng, is_forced_crit
+		)
+		mirror.append(mirror_volley[0])
+		launch_volley(mirror)
+	if twin_wick_every_nth <= 0:
+		return mirror
+	_wick_shot_count += 1
+	if _wick_shot_count % twin_wick_every_nth != 0:
+		return mirror
+	var twin := PendingTwin.new()
+	twin.remaining_ms = twin_wick_delay_ms
+	twin.flights = FireballVolley.launch(
+		stats, base_angle_rad + twin_wick_angle_offset_rad, muzzle, rng, is_forced_crit
+	)
+	_pending_twins.append(twin)
+	return mirror
 
 
 ## Lässt die Feuerbälle einer Salve fliegen (alle an der Stabspitze, je mit eigener Richtung).

@@ -29,6 +29,15 @@ var goblin_spawn_chance_mult: float = 1.0
 var chest_chance_mult: float = 1.0
 ## Truhen je Lauf über `max_elite_chests_per_run` hinaus.
 var extra_chest_cap: int = 0
+## Jeder n-te Hauptschuss des Feuerballs wird doppelt geschossen (Zwillingsdocht,
+## PRD_Relikte_Katalog 3.1); 0 = aus, kleinster Wert gewinnt.
+var twin_wick_every_nth: int = 0
+## Rückwärtsschuss mit diesem Anteil am Schaden (Spiegelscherbe, 3.2); 0 = aus.
+var mirror_shot_damage: float = 0.0
+## Brandboden der Feuerwelle mit diesem Anteil am Wellenschaden je Takt (Aschekrone, 3.3).
+var ash_crown_damage: float = 0.0
+## Sprung eines Funkens mit diesem Anteil am Treffer (Seelenkette, 3.4).
+var spark_chain_damage: float = 0.0
 
 
 ## Ohne Quellen: alles neutral.
