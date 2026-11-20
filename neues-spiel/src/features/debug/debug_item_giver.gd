@@ -138,12 +138,28 @@ func _add_relic_buttons() -> void:
 	roll_row.add_child(_relic_roll_slider)
 	add_child(roll_row)
 	move_child(roll_row, _button_grid.get_index())
+	var all_button := Button.new()
+	all_button.text = "[Relikt] Alle Relikte ins Lager"
+	all_button.theme_type_variation = &"SecondaryButton"
+	all_button.pressed.connect(_on_give_all_relics_pressed)
+	_add_to_grid(all_button)
 	for relic in relics.relics:
 		var relic_button := Button.new()
 		relic_button.text = "[Relikt] %s ins Lager" % relic.display_name
 		relic_button.theme_type_variation = &"SecondaryButton"
 		relic_button.pressed.connect(_on_give_relic_pressed.bind(relic))
 		_add_to_grid(relic_button)
+
+
+## Alle Relikte des Katalogs mit dem eingestellten Wurf, so viele das Lager fasst
+## (PRD_Relikte_Katalog 11).
+func _on_give_all_relics_pressed() -> void:
+	var given := 0
+	for relic in GameState.game_content.relics.relics:
+		if GameState.add_debug_relic(relic.id, _relic_roll_slider.value / 100.0).is_ok:
+			given += 1
+	_message_label.text = "%d Relikte ins Lager gelegt." % given
+	_message_label.visible = true
 
 
 func _on_give_relic_pressed(relic: RelicDef) -> void:

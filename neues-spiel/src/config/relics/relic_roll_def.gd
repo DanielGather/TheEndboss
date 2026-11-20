@@ -37,27 +37,24 @@ func format_value(value: float) -> String:
 	return prefix + UpgradeStrengthTexts.format_number(value) + unit_suffix
 
 
-## Der Bereich zum Anzeigen („10–20 %“).
+## Der Bereich zum Anzeigen („10–20 %“), vom schlechtesten zum besten Wert (bei
+## `higher_is_better` aus also „25–15 %“).
 func format_range() -> String:
+	var worst := min_value if higher_is_better else max_value
+	var best := max_value if higher_is_better else min_value
 	if shown_as_percent:
-		return (
-			"%s–%s %%"
-			% [
-				UpgradeStrengthTexts.format_number(roundf(min_value * 1000.0) / 10.0),
-				UpgradeStrengthTexts.format_number(roundf(max_value * 1000.0) / 10.0),
-			]
-		)
+		return "%s–%s %%" % [_percent_number(worst), _percent_number(best)]
 	return (
 		prefix
-		+ (
-			"%s–%s"
-			% [
-				UpgradeStrengthTexts.format_number(min_value),
-				UpgradeStrengthTexts.format_number(max_value)
-			]
-		)
+		+ UpgradeStrengthTexts.format_number(worst)
+		+ "–"
+		+ UpgradeStrengthTexts.format_number(best)
 		+ unit_suffix
 	)
+
+
+func _percent_number(value: float) -> String:
+	return UpgradeStrengthTexts.format_number(roundf(value * 1000.0) / 10.0)
 
 
 ## Prüft sich selbst (Regel 8).

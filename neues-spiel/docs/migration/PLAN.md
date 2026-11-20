@@ -843,6 +843,17 @@ Grundlage: `docs/PRD_Sockel_Praegen.md` (Version 1.0). Viertes der fünf PRDs, a
 - [x] **Etappe 5: Wirkung** — `GameState.get_active_relics`, Kartenzahl, Schaden in derselben Prozent-Summe, Aufsammelradius, Anzeige in Vorbereitung, Tab-Fenster und Regeln-Fenster („Relikte“) — *neu*
 - [x] **Etappe 6: Truhen und Abschluss** — `RelicDropConfig` mit Pools, Relikte in Silber- und Gold-Truhen, Buchung mit Warteliste, Truhen-Info, Patchnotes — *neu*
 
+## Relikt-Katalog (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Relikte_Katalog.md` (Version 1.0). Fünftes der fünf PRDs, auf Daniels Auftrag vom 20.11.2026 ohne Abnahme zwischen den Etappen. Vorab ein Umbau ohne Verhaltensänderung: `DungeonRunEnd` übernimmt das Lauf-Ende aus der Welt.
+
+- [x] **Etappe 1: Karten** — Gezinkte Karte, Vorbestimmung ×4 (`StartUpgrades`), Bannring; Grundlagen (Faktor-Anzeige, Einheiten, Versatz, Upgrade-Voraussetzung, Nachteil) — *neu*
+- [x] **Etappe 2: Beute** — Goblinköder, Schatzsucher-Kompass, Beute-Simulation mit Truhen-Faktor — *neu*
+- [x] **Etappe 3: Fähigkeiten** — Zwillingsdocht, Spiegelscherbe, Aschekrone, Seelenkette (`DungeonRelicBehaviors`, `relic_run_config.tres`) — *neu*
+- [x] **Etappe 4: Flüche** — Krone des Schwarms, Verfluchte Münze, Gierige Hand, rote Nachteile und Warnung — *neu*
+- [x] **Etappe 5: Build** — Herz des Vulkans, Zeitsand, Geisterschild — *neu*
+- [x] **Etappe 6: Abschluss** — Pools (jedes Relikt in genau einem), Regeln-Fenster nach Art gruppiert, Dev-Knopf „Alle Relikte ins Lager“, Patchnotes — *neu*
+
 ---
 
 ## Phase 10 – Plattform

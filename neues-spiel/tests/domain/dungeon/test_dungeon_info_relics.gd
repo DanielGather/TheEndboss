@@ -26,21 +26,32 @@ func test_the_relic_page_explains_the_rules_with_numbers_from_the_configs() -> v
 	)
 
 
-func test_every_relic_is_listed_with_its_range() -> void:
-	var lines := _texts_of(_build(1), "Alle Relikte")
+func test_every_relic_is_listed_with_its_range_grouped_by_kind() -> void:
+	var data := _build(1)
+	var listed := 0
+	for heading: String in [
+		"Relikte: Fähigkeit",
+		"Relikte: Karten",
+		"Relikte: Beute",
+		"Relikte: Fluch",
+		"Relikte: Build"
+	]:
+		listed += _texts_of(data, heading).size()
 
-	assert_eq(
-		lines.size(),
-		(load("res://src/config/relics/relic_catalog.tres") as RelicCatalog).relics.size()
-	)
-	assert_eq(
-		lines[0], "Glutsplitter (Selten, 1 Sockel): Feuerball verursacht 10–20 % mehr Schaden."
+	var catalog := load("res://src/config/relics/relic_catalog.tres") as RelicCatalog
+	assert_eq(listed, catalog.relics.size())
+	assert_has(
+		_texts_of(data, "Relikte: Fähigkeit"),
+		"Glutsplitter (Selten, 1 Sockel): Feuerball verursacht 10–20 % mehr Schaden."
 	)
 	assert_has(
-		lines,
+		_texts_of(data, "Relikte: Karten"),
+		"Seherauge (Legendär, 2 Sockel): Level-ups zeigen eine zusätzliche Karte."
+	)
+	assert_has(
+		_texts_of(data, "Relikte: Fluch"),
 		(
-			"Magnetstein (Selten, 1 Sockel): EXP-Orbs und Beute werden aus 30–60 %"
-			+ " größerer Entfernung eingesammelt."
+			"Verfluchte Münze (Verflucht, 2 Sockel): Du startest mit 2 Level-ups. Gegner haben"
+			+ " 25–15 % mehr Leben."
 		)
 	)
-	assert_has(lines, "Seherauge (Legendär, 2 Sockel): Level-ups zeigen eine zusätzliche Karte.")

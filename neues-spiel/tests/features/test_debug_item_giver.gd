@@ -32,9 +32,10 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 	for button in _buttons(giver):
 		(relic_texts if button.text.begins_with("[Relikt]") else texts).append(button.text)
 	assert_eq(
-		relic_texts.size(), GameState.game_content.relics.relics.size(), "je Relikt ein Knopf"
+		relic_texts.size(), GameState.game_content.relics.relics.size() + 1, "alle, dann je Relikt"
 	)
-	assert_eq(relic_texts[0], "[Relikt] Glutsplitter ins Lager")
+	assert_eq(relic_texts[0], "[Relikt] Alle Relikte ins Lager")
+	assert_eq(relic_texts[1], "[Relikt] Glutsplitter ins Lager")
 	assert_eq(
 		texts,
 		(

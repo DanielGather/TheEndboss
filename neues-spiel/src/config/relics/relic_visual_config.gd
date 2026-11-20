@@ -84,8 +84,10 @@ extends Resource
 @export var info_chest_gold_format: String = (
 	"Dazu mit {percent} % ein Relikt: {rare} % Selten," + " {gold} % Legendär oder Verflucht"
 )
-## Überschrift der Liste aller Relikte.
-@export var info_catalog_heading: String = "Alle Relikte"
+## Überschrift je Art der Relikte; Platzhalter `{category}`.
+@export var info_category_format: String = "Relikte: {category}"
+## Namen der Arten in der Reihenfolge von `RelicDef.Category`.
+@export var category_names: Array[String] = ["Fähigkeit", "Karten", "Beute", "Fluch", "Build"]
 ## Je Relikt; Platzhalter `{name}`, `{tier}`, `{sockets}`, `{description}` (mit Bereich).
 @export var info_relic_format: String = "{name} ({tier}, {sockets}): {description}"
 
@@ -116,6 +118,11 @@ func get_tier_name(tier: RelicDef.Tier) -> String:
 	return tier_names[tier] if tier < tier_names.size() else ""
 
 
+## Der Name einer Art.
+func get_category_name(category: RelicDef.Category) -> String:
+	return category_names[category] if category < category_names.size() else ""
+
+
 ## Der Name einer Fähigkeit.
 func get_ability_name(ability: DungeonAbility.Id) -> String:
 	return ability_names[ability] if ability < ability_names.size() else ""
@@ -135,6 +142,13 @@ func validate() -> Array[String]:
 			(
 				"ability_names braucht %d Namen (hat %d)."
 				% [DungeonAbility.Id.size(), ability_names.size()]
+			)
+		)
+	if category_names.size() != RelicDef.Category.size():
+		problems.append(
+			(
+				"category_names braucht %d Namen (hat %d)."
+				% [RelicDef.Category.size(), category_names.size()]
 			)
 		)
 	if tier_names.size() != RelicDef.Tier.size():

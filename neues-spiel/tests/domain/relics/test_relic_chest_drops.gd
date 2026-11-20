@@ -65,3 +65,19 @@ func test_found_relics_are_taken_from_the_loot_with_their_rolls() -> void:
 	assert_eq(found[0].rolls_t.size(), 1)
 	assert_between(found[0].rolls_t[0], 0.0, 1.0)
 	assert_eq(found[2].rolls_t.size(), 0, "Seherauge hat keinen Wurf")
+
+
+func test_every_relic_is_in_exactly_one_pool() -> void:
+	# PRD_Relikte_Katalog 8 und 12: die Vorbestimmungen zusammen mit Gewicht 1.
+	var counts: Dictionary[String, int] = {}
+	var predestination_weight := 0.0
+	for pool: LootTableDef in [_drops.rare_pool, _drops.gold_pool]:
+		for entry in pool.weighted:
+			counts[entry.item_id] = counts.get(entry.item_id, 0) + 1
+			if entry.item_id.begins_with("vorbestimmung_"):
+				predestination_weight += entry.weight
+
+	for relic in _catalog.relics:
+		assert_eq(counts.get(relic.id, 0), 1, relic.id)
+	assert_eq(counts.size(), _catalog.relics.size())
+	assert_almost_eq(predestination_weight, 1.0, 0.0001)

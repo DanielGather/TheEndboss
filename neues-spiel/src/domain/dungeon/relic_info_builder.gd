@@ -2,7 +2,8 @@ class_name RelicInfoBuilder
 extends RefCounted
 ## Die Seite „Relikte“ im Regeln-Fenster des Dungeons (Regel 12, PRD_Sockel_Praegen 7.1): die
 ## Grundregeln (Herkunft, Sockel, Prägen, nur im Dungeon, gleiche nur einmal) und alle Relikte des
-## Katalogs mit Stufe, Sockeln und Wertebereich. Texte aus der `RelicVisualConfig`, Zahlen aus
+## Katalogs mit Stufe, Sockeln und Wertebereich, gruppiert nach Art (PRD_Relikte_Katalog 10). Texte
+## aus der `RelicVisualConfig`, Zahlen aus
 ## `SocketConfig` und `RelicImprintConfig`.
 
 
@@ -23,10 +24,16 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 	for rule_line in visual.info_rules_lines:
 		rules.add(InfoLine.create(rule_line.format(placeholders)))
 	sections.append(rules)
-	var all_relics := InfoSection.create(visual.info_catalog_heading, InfoSection.Category.RELICS)
-	for relic in catalog.relics:
-		all_relics.add(InfoLine.create(_describe(relic, visual)))
-	sections.append(all_relics)
+	for category: RelicDef.Category in RelicDef.Category.values():
+		var group := InfoSection.create(
+			visual.info_category_format.format({"category": visual.get_category_name(category)}),
+			InfoSection.Category.RELICS
+		)
+		for relic in catalog.relics:
+			if relic.category == category:
+				group.add(InfoLine.create(_describe(relic, visual)))
+		if not group.lines.is_empty():
+			sections.append(group)
 	return sections
 
 
