@@ -91,6 +91,8 @@ var events: Array[GameEvent] = []
 ## Der Zufallsgenerator für die Qualitätswürfe beim Herstellen (zufällig gesetzt; Tests setzen einen
 ## festen Seed).
 var quality_rng := RandomNumberGenerator.new()
+## Zufall der Würfe gefundener Relikte (PRD_Sockel_Praegen 4.2); Tests setzen einen festen Seed.
+var relic_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
 ## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
@@ -1232,6 +1234,11 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 
 	var materials: Dictionary[String, int] = {}
 	var consumables := ConsumableStock.split_off(loot, game_content.consumables, materials)
+	var found_relics := RelicGrant.split_off(materials, game_content.relics, relic_rng)
+	if not found_relics.is_empty():
+		_commit_relic_grant(
+			RelicGrant.grant(save_data.holdings, get_relics(), found_relics, game_content)
+		)
 	var lost: Dictionary[String, int] = {}
 	if not consumables.is_empty():
 		var stock := ConsumableStock.add(

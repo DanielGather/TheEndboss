@@ -74,10 +74,22 @@ extends Resource
 	"Gleiche Relikte wirken nur einmal: Es zählt der beste Wurf. Verschiedene addieren sich.",
 	"Umprägen zieht ein Relikt mit seinem Wurf auf ein anderes Item um; Leeren zerstört es.",
 ]
+## Zeile bei einer Truhe mit Relikten aus dem seltenen Pool; Platzhalter `{percent}`.
+@export var info_chest_format: String = "Dazu mit {percent} % ein Relikt (Selten)"
+## Zeile bei einer Truhe mit Gold-Pool; Platzhalter `{percent}`, `{rare}` und `{gold}`.
+@export var info_chest_gold_format: String = (
+	"Dazu mit {percent} % ein Relikt: {rare} % Selten," + " {gold} % Legendär oder Verflucht"
+)
 ## Überschrift der Liste aller Relikte.
 @export var info_catalog_heading: String = "Alle Relikte"
 ## Je Relikt; Platzhalter `{name}`, `{tier}`, `{sockets}`, `{description}` (mit Bereich).
 @export var info_relic_format: String = "{name} ({tier}, {sockets}): {description}"
+
+@export_group("Wartende Funde")
+## Zeile im Inventar, wenn gefundene Relikte keinen Platz im Lager hatten; Platzhalter `{count}`.
+@export var pending_format: String = "{count} gefundene(s) Relikt(e) warten auf Platz im Lager"
+## Knopf daneben.
+@export var pending_button_text: String = "Ins Lager legen"
 
 @export_group("Hinweise")
 ## Hinweis, wenn ein Relikt ins aktive Raster soll.

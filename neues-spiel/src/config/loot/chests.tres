@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/config/loot/chest_reveal_config.gd" id="4_6oma8"]
 [ext_resource type="Texture2D" path="res://assets/items/schatztruhe.png" id="5_iyd37"]
 [ext_resource type="Script" path="res://src/config/loot/chest_config.gd" id="6_bw8wr"]
+[ext_resource type="Resource" path="res://src/config/relics/relic_drops.tres" id="relic_drops"]
 
 [sub_resource type="Resource" id="Resource_sqlvj"]
 script = ExtResource("1_24ury")
@@ -25,5 +26,6 @@ texture = SubResource("AtlasTexture_reveal")
 
 [resource]
 script = ExtResource("6_bw8wr")
+relics = ExtResource("relic_drops")
 pickup = SubResource("Resource_euhue")
 reveal = SubResource("Resource_274mj")

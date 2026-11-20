@@ -64,10 +64,18 @@ func test_the_gold_chest_contents() -> void:
 				"Würfelmarke – 1 Stück",
 				"Bannsiegel – 1 Stück",
 				"Startfunke – 1 Stück",
+				"Dazu mit 100 % ein Relikt: 70 % Selten, 30 % Legendär oder Verflucht",
 			]
 			as Array[String]
 		)
 	)
+
+
+func test_silver_chests_can_hold_a_relic_and_bronze_chests_none() -> void:
+	# PRD_Sockel_Praegen 9.
+	assert_has(_lines(1, "Silber-Truhe"), "Dazu mit 35 % ein Relikt (Selten)")
+	for line in _lines(1, "Bronze-Truhe"):
+		assert_false(line.contains("Relikt"), line)
 
 
 func test_the_upgrades_page_explains_consumables_and_banishing() -> void:

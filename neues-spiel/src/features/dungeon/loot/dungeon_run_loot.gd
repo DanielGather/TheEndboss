@@ -272,6 +272,10 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 		_chest_rng,
 		_get_rare_threshold_percent()
 	)
+	var relic_id := ChestRoller.roll_relic(tier, _chest_config.relics, _chest_rng)
+	if not relic_id.is_empty():
+		var relic := _game_content.relics.get_relic(relic_id)
+		contents.append(RolledItemDrop.create(relic_id, 1, relic.tier != RelicDef.Tier.RARE))
 	var field_chest := _chests.spawn(
 		drop_position, RolledChest.create(tier, contents), _chest_config.pickup.motion, _chest_rng
 	)

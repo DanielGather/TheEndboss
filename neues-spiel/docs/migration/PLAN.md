@@ -832,6 +832,17 @@ Grundlage: `docs/PRD_Verbrauchsgueter_Verbannen.md` (Version 1.0). Drittes der f
 - [x] **Etappe 3: Vorbereitung und Startfunke** — Bereich „Vorbereitung“ in der Dungeon-Auswahl, Verbrauch beim Betreten, `RunModifiers` in der Welt, Start-Level-ups — *neu*
 - [x] **Etappe 4: Truhen und Lauf-Ende** — Verbrauchsgüter in allen Truhen, Beuteliste mit Symbol, Einmal-Hinweis, Regeln-Fenster, Dev-Werkzeuge, Patchnotes — *neu*
 
+## Sockel und Prägen (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Sockel_Praegen.md` (Version 1.0). Viertes der fünf PRDs, auf Daniels Auftrag vom 20.11.2026 ohne Abnahme zwischen den Etappen.
+
+- [x] **Etappe 1: Daten** — `RelicDef`/`RelicRollDef`/`RelicEffect`-Klassen, `RelicCatalog` mit Glutsplitter, Magnetstein, Seherauge, `SocketConfig`/`SocketRules`, `RelicRoller`, `RelicEffectSet`, Spielstand Schema 20 (`meta_progression.relics`) — *neu*
+- [x] **Etappe 2: Relikte im Lager** — `RelicItemDef` (Kategorie `RELIC`), gezeichneter Stein, Infokasten, Sperre fürs aktive Raster, Zerstören, `RelicGrant`, Dev-Geber mit Wurf-Regler — *neu*
+- [x] **Etappe 3: Sockel an Items** — Sockel-Punkte im Raster, Sockel-Zeilen im Infokasten (`ItemSockets`, `SocketPips`) — *neu*
+- [x] **Etappe 4: Prägen** — `RelicImprint` (Prägen, Überprägen, Umprägen, Leeren), Kosten und XP, Fenster „Prägen“ im Juwelier, Zerstören-Warnung — *neu*
+- [x] **Etappe 5: Wirkung** — `GameState.get_active_relics`, Kartenzahl, Schaden in derselben Prozent-Summe, Aufsammelradius, Anzeige in Vorbereitung, Tab-Fenster und Regeln-Fenster („Relikte“) — *neu*
+- [x] **Etappe 6: Truhen und Abschluss** — `RelicDropConfig` mit Pools, Relikte in Silber- und Gold-Truhen, Buchung mit Warteliste, Truhen-Info, Patchnotes — *neu*
+
 ---
 
 ## Phase 10 – Plattform

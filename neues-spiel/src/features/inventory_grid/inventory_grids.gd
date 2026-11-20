@@ -53,6 +53,10 @@ func _ready() -> void:
 			ui_config.mirror_hint_format % InputActionText.get_key_text(&"mirror_item")
 		)
 	_error_label.visible = false
+	var pending_relics := PendingRelicsRow.new()
+	pending_relics.name = "PendingRelics"
+	add_child(pending_relics)
+	move_child(pending_relics, 1)
 	for board: ItemGridBoard in [_active_board, _storage_board]:
 		_connect_board(board)
 	_window_manager.windows_changed.connect(_update_open_bag_marks)

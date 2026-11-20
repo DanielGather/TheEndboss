@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicDropConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/relics/relic_drop_config.gd" id="1_drops"]
+[ext_resource type="Resource" path="res://src/config/relics/relic_pool_rare.tres" id="2_rare"]
+[ext_resource type="Resource" path="res://src/config/relics/relic_pool_gold.tres" id="3_gold"]
+
+[resource]
+script = ExtResource("1_drops")
+rare_pool = ExtResource("2_rare")
+gold_pool = ExtResource("3_gold")

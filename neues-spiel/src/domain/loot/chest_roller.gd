@@ -80,3 +80,24 @@ static func roll_contents(
 	for item_id in quantities:
 		contents.append(RolledItemDrop.create(item_id, quantities[item_id], rare_ids.has(item_id)))
 	return contents
+
+
+## Das Relikt einer Truhe dieser Stufe (PRD_Sockel_Praegen 9), oder leer: erst die Chance der Stufe,
+## bei Gold dann der Pool (Gold-Pool zu `gold_pool_share`), dann gewichtet ein Relikt daraus.
+static func roll_relic(
+	tier: ChestTier.Tier, drops: RelicDropConfig, rng: RandomNumberGenerator
+) -> String:
+	if drops == null or rng.randf() >= drops.get_chance(tier):
+		return ""
+	var pool := drops.rare_pool
+	if tier == ChestTier.Tier.GOLD and rng.randf() < drops.gold_pool_share:
+		pool = drops.gold_pool
+	var total := 0.0
+	for entry in pool.weighted:
+		total += entry.weight
+	var pick := rng.randf() * total
+	for entry in pool.weighted:
+		pick -= entry.weight
+		if pick < 0.0:
+			return entry.item_id
+	return pool.weighted[pool.weighted.size() - 1].item_id if not pool.weighted.is_empty() else ""

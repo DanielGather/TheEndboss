@@ -22,8 +22,28 @@ static func build(
 		var section := InfoSection.create(headings[chest_tier], InfoSection.Category.DROPS)
 		for table in dungeon.loot.get_chest_tables(chest_tier):
 			_add_table(section, table, game_content, texts)
+		_add_relic_line(section, chest_tier, config.relics, game_content)
 		sections.append(section)
 	return sections
+
+
+## „Kann Relikte enthalten“ (PRD_Sockel_Praegen 9): die Chance der Stufe, bei Gold mit den Pools.
+static func _add_relic_line(
+	section: InfoSection, tier: ChestTier.Tier, drops: RelicDropConfig, game_content: GameContent
+) -> void:
+	if drops == null or drops.get_chance(tier) <= 0.0:
+		return
+	var visual := game_content.relics.visual
+	var gold_share := drops.gold_pool_share if tier == ChestTier.Tier.GOLD else 0.0
+	var values := {
+		"percent": UpgradeStrengthTexts.format_number(drops.get_chance(tier) * 100.0),
+		"rare": UpgradeStrengthTexts.format_number((1.0 - gold_share) * 100.0),
+		"gold": UpgradeStrengthTexts.format_number(gold_share * 100.0),
+	}
+	var line_format := (
+		visual.info_chest_gold_format if gold_share > 0.0 else visual.info_chest_format
+	)
+	section.add(InfoLine.create(line_format.format(values)))
 
 
 ## Fallen in diesem Dungeon Truhen?

@@ -3,7 +3,8 @@ extends VBoxContainer
 ## Eine Liste von Beute (Item-ID -> Menge): je Item eine Zeile mit Symbol, Menge und Name, in der
 ## Reihenfolge der Items im `GameContent` (stabil, egal in welcher Reihenfolge sie fiel); eine
 ## unbekannte ID steht mit ihrer ID da (wie `?? itemId` der Referenz). Ein Verbrauchsgut steht mit
-## seinem Symbol und Namen da (PRD_Verbrauchsgueter_Verbannen 9). Aus dem Ergebnis des
+## seinem Symbol und Namen da (PRD_Verbrauchsgueter_Verbannen 9), ein Relikt mit seinem Stein und
+## Namen in der Farbe seiner Stufe (PRD_Sockel_Praegen 9). Aus dem Ergebnis des
 ## Dungeon-Laufs herausgelöst, damit das Ergebnis eines Boss-Siegs sein Material genauso zeigt.
 ## Größe und Zeilentext kommen aus der Config des Bildschirms.
 
@@ -12,6 +13,7 @@ extends VBoxContainer
 
 var _rare_rows: Array[Control] = []
 var _consumables: ConsumableCatalog = null
+var _relic_visual: RelicVisualConfig = null
 
 
 ## Zeigt diese Beute; Mengen von 0 oder weniger fehlen. `entry_format` hat die Platzhalter
@@ -30,6 +32,7 @@ func show_loot(
 		row.free()
 	_rare_rows.clear()
 	_consumables = game_content.consumables
+	_relic_visual = game_content.relics.visual if game_content.relics != null else null
 	var sorted_ids := _sort_by_content(loot, game_content)
 	var rare_first: Array[String] = []
 	for item_id in sorted_ids:
@@ -81,7 +84,15 @@ func _add_row(
 	var row := HBoxContainer.new()
 	add_child(row)
 	var display_name := item.display_name if item != null else item_id
-	if item != null:
+	var relic_item := item as RelicItemDef
+	var relic_color := Color.WHITE
+	if relic_item != null and _relic_visual != null:
+		relic_color = _relic_visual.get_tier_color(relic_item.relic.tier)
+		var gem := RelicGemIcon.new()
+		row.add_child(gem)
+		gem.setup(relic_item.relic, relic_color)
+		gem.custom_minimum_size = Vector2.ONE * icon_size_px
+	elif item != null:
 		var icon := item_icon_scene.instantiate() as ItemIcon
 		icon.icon_size_px = icon_size_px
 		row.add_child(icon)
@@ -96,5 +107,7 @@ func _add_row(
 	label.name = "Label"
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	label.text = entry_format.format({"quantity": str(quantity), "name": display_name})
+	if relic_item != null:
+		label.add_theme_color_override(&"font_color", relic_color)
 	row.add_child(label)
 	return row

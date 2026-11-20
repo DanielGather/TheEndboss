@@ -32,6 +32,10 @@ extends Resource
 ## 1).
 @export_range(0.0, 1.0, 0.01) var goblin_gold_chance: float = 0.15
 
+@export_group("Relikte")
+## Relikte in Silber- und Gold-Truhen (PRD_Sockel_Praegen 9); `null` = keine.
+@export var relics: RelicDropConfig
+
 @export_group("Darstellung")
 ## Die Truhe im Feld.
 @export var pickup: ChestPickupConfig
@@ -60,6 +64,9 @@ func validate() -> Array[String]:
 		problems.append("Mindestens ein Gewicht der Truhen-Stufen muss größer als 0 sein.")
 	if pity_key.strip_edges().is_empty():
 		problems.append("pity_key darf nicht leer sein.")
+	if relics != null:
+		for problem in relics.validate():
+			problems.append("relics: " + problem)
 	_append_part_problems(problems, "pickup", pickup)
 	_append_part_problems(problems, "reveal", reveal)
 	return problems

@@ -95,3 +95,19 @@ func test_without_room_found_relics_wait_and_nothing_is_lost() -> void:
 	assert_eq(placement.placed_relic_ids, [] as Array[String])
 	assert_eq(placement.waiting_count, 2)
 	assert_eq(placement.relics.pending[1].relic_id, "seherauge")
+
+
+func test_relics_from_a_run_land_in_storage_or_wait_for_room() -> void:
+	start_with(character_with_inventory({}))
+	game_state.relic_rng.seed = 5
+
+	game_state.collect_dungeon_loot(
+		{"glutsplitter": 1, "ingot_copper": 2} as Dictionary[String, int]
+	)
+
+	assert_not_null(_find_relic())
+	assert_between(game_state.get_relics().relic_rolls["relic-0"][0], 0.0, 1.0)
+	var full := SaveFixture.with_full_storage(SaveData.create_new(game_content), {}, game_content)
+	start_with(full)
+	game_state.collect_dungeon_loot({"seherauge": 1} as Dictionary[String, int])
+	assert_eq(game_state.get_relics().pending.size(), 1, "nichts geht verloren")

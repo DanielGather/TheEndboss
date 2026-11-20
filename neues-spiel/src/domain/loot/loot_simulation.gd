@@ -44,6 +44,9 @@ static func simulate(
 				dungeon.loot.get_chest_tables(chest_tier), tier, 1.0, pity, rng
 			)
 		)
+		var relic_id := ChestRoller.roll_relic(chest_tier, content.chests.relics, rng)
+		if not relic_id.is_empty():
+			totals[relic_id] = totals.get(relic_id, 0) + 1
 	return totals
 
 

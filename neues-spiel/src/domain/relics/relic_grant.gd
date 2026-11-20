@@ -39,3 +39,21 @@ static func grant(
 	result.relics = result.relics.with_pending(still_waiting)
 	result.waiting_count = still_waiting.size()
 	return result
+
+
+## Nimmt die Relikte aus der Beute eines Laufs (ID -> Anzahl; sie fehlen danach in `loot`) und
+## würfelt je Stück seine Werte (`RelicRoller`). Was kein Relikt ist, bleibt in `loot`.
+static func split_off(
+	loot: Dictionary[String, int], catalog: RelicCatalog, rng: RandomNumberGenerator
+) -> Array[MintedRelic]:
+	var found: Array[MintedRelic] = []
+	if catalog == null:
+		return found
+	for item_id: String in loot.keys():
+		var relic := catalog.get_relic(item_id)
+		if relic == null:
+			continue
+		for piece in loot[item_id]:
+			found.append(MintedRelic.create(item_id, RelicRoller.roll_instance(relic, rng)))
+		loot.erase(item_id)
+	return found
