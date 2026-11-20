@@ -117,7 +117,8 @@ var _loot: DungeonRunLoot = null
 var _goblin: DungeonTreasureGoblin = null
 var _run_end: DungeonRunEnd = null
 var _loot_dev_tools: DungeonLootDevTools = null
-var _start_level_ups: int = 0
+## Was Verbrauchsgüter und Relikte an diesem Lauf ändern (zu Laufbeginn gebaut).
+var _run_modifiers: RunModifiers = RunModifiers.create_neutral()
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
@@ -182,7 +183,7 @@ func _ready() -> void:
 	start_consumables = {}
 	_relic_damage = run_modifiers.get_damage_effects()
 	_run.get_leveling().get_upgrades().apply_run_modifiers(run_modifiers)
-	_start_level_ups = run_modifiers.start_level_ups
+	_run_modifiers = run_modifiers
 	_auto_cast = FireballAutoCast.new()
 	_loot = DungeonRunLoot.create(
 		_content,
@@ -301,8 +302,15 @@ func start_run() -> void:
 	_refresh_ability_list()
 	run_started.emit()
 	gain_xp(_content.dev_config.get_starting_xp(is_debug_build))
-	if _start_level_ups > 0:
-		_run.get_leveling().add_start_level_ups(_start_level_ups)
+	for start_option in StartUpgrades.pick(
+		_run_modifiers.start_upgrades,
+		_run.get_leveling().get_upgrades(),
+		_content.abilities,
+		_content.upgrade_pool
+	):
+		_apply_chosen_option(start_option)
+	if _run_modifiers.start_level_ups > 0:
+		_run.get_leveling().add_start_level_ups(_run_modifiers.start_level_ups)
 		_hud.show_run(_run, _horde.get_alive_count())
 		_level_ups.offer_next()
 

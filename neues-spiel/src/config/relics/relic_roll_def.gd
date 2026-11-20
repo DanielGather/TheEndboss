@@ -16,6 +16,10 @@ extends Resource
 @export var higher_is_better: bool = true
 ## An: als Prozent anzeigen (0,17 → „17 %“), aus: als Zahl.
 @export var shown_as_percent: bool = true
+## Hängt an eine Zahl (nicht an Prozente), z. B. " s" oder "×" davor über `prefix`.
+@export var unit_suffix: String = ""
+## Steht vor einer Zahl (nicht vor Prozenten), z. B. "×".
+@export var prefix: String = ""
 
 
 ## Der Wert zu einem Wurf `t` (0 bis 1, `t` = 1 ist immer der beste).
@@ -30,7 +34,7 @@ func value_for(t: float) -> float:
 func format_value(value: float) -> String:
 	if shown_as_percent:
 		return "%s %%" % UpgradeStrengthTexts.format_number(roundf(value * 1000.0) / 10.0)
-	return UpgradeStrengthTexts.format_number(value)
+	return prefix + UpgradeStrengthTexts.format_number(value) + unit_suffix
 
 
 ## Der Bereich zum Anzeigen („10–20 %“).
@@ -44,11 +48,15 @@ func format_range() -> String:
 			]
 		)
 	return (
-		"%s–%s"
-		% [
-			UpgradeStrengthTexts.format_number(min_value),
-			UpgradeStrengthTexts.format_number(max_value)
-		]
+		prefix
+		+ (
+			"%s–%s"
+			% [
+				UpgradeStrengthTexts.format_number(min_value),
+				UpgradeStrengthTexts.format_number(max_value)
+			]
+		)
+		+ unit_suffix
 	)
 
 

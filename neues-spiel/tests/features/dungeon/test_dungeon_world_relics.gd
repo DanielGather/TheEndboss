@@ -43,7 +43,8 @@ func _start_with_relics(
 
 
 func _minted(relic_id: String, t: float = 0.5) -> MintedRelic:
-	var rolls := PackedFloat32Array() if relic_id == "seherauge" else PackedFloat32Array([t])
+	var relic := GameState.game_content.relics.get_relic(relic_id)
+	var rolls := PackedFloat32Array() if relic.rolls.is_empty() else PackedFloat32Array([t])
 	return MintedRelic.create(relic_id, rolls)
 
 
@@ -104,3 +105,12 @@ func test_the_tab_window_and_the_preparation_show_the_relics() -> void:
 	assert_has(lines, "Relikte")
 	assert_has(lines, "Feuerball verursacht 17 % mehr Schaden.")
 	assert_has(lines, "Glutsplitter (doppelt – wirkt nicht)")
+
+
+func test_a_predestination_starts_the_run_with_its_ability() -> void:
+	_start_with_relics([_minted("vorbestimmung_feuerwelle")] as Array[MintedRelic])
+
+	var world := build_world()
+
+	assert_true(world.is_ability_unlocked(DungeonAbility.Id.FIREWAVE))
+	assert_eq(world.get_run().get_leveling().get_upgrades().get_stacks("fire_wave"), 1)

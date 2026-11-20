@@ -18,6 +18,11 @@ var extra_choices: int = 0
 var ability_damage_percent: Dictionary[DungeonAbility.Id, float] = {}
 ## Aufsammelradius für EXP-Orbs und Item-Drops (nicht Truhen), ADD_PERCENT.
 var pickup_radius_percent: float = 0.0
+## Spätestens beim Level-up auf dieses Level wird eine legendäre Karte angeboten (Gezinkte Karte,
+## PRD_Relikte_Katalog 4.1); 0 = aus.
+var guaranteed_legendary_by_level: int = 0
+## Upgrades auf Stufe 1 zu Laufbeginn (Vorbestimmung, PRD_Relikte_Katalog 4.2).
+var start_upgrades: Array[String] = []
 
 
 ## Ohne Quellen: alles neutral.

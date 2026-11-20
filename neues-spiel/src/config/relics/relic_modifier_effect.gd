@@ -18,12 +18,19 @@ enum Target {
 	EXTRA_BANISHES,
 	## Level-ups zu Laufbeginn (`start_level_ups`).
 	START_LEVEL_UPS,
+	## Spätestens auf diesem Level eine legendäre Karte (`guaranteed_legendary_by_level`, kleinster
+	## Wert gewinnt).
+	GUARANTEED_LEGENDARY_BY_LEVEL,
+	## Upgrade `upgrade_id` auf Stufe 1 zu Laufbeginn (`start_upgrades`).
+	START_UPGRADE,
 }
 
 ## Das Ziel.
 @export var target: Target = Target.EXTRA_CHOICES
 ## Die Fähigkeit (nur bei `ABILITY_DAMAGE_PERCENT`).
 @export var ability: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
+## Das Upgrade (nur bei `START_UPGRADE`).
+@export var upgrade_id: String = ""
 
 
 ## Addiert `amount` auf das Ziel dieser `RunModifiers`.
@@ -43,3 +50,15 @@ func apply_to(modifiers: RunModifiers, amount: float) -> void:
 			modifiers.extra_banishes += roundi(amount)
 		Target.START_LEVEL_UPS:
 			modifiers.start_level_ups += roundi(amount)
+		Target.GUARANTEED_LEGENDARY_BY_LEVEL:
+			modifiers.guaranteed_legendary_by_level = _smallest(
+				modifiers.guaranteed_legendary_by_level, roundi(amount)
+			)
+		Target.START_UPGRADE:
+			if not modifiers.start_upgrades.has(upgrade_id):
+				modifiers.start_upgrades.append(upgrade_id)
+
+
+## Der kleinere von zwei Werten, wobei 0 „aus“ heißt.
+static func _smallest(current: int, candidate: int) -> int:
+	return candidate if current == 0 else mini(current, candidate)

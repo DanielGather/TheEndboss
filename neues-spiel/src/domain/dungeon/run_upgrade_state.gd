@@ -21,6 +21,10 @@ var extra_rerolls: int = 0
 var extra_banishes: int = 0
 ## Zusätzliche Karten je Level-up (Relikte); `UpgradeRoller` begrenzt sie.
 var extra_choices: int = 0
+## Spätestens beim Level-up auf dieses Level eine legendäre Karte (Gezinkte Karte); 0 = aus.
+var guaranteed_legendary_by_level: int = 0
+## Wurde in diesem Lauf schon eine legendäre Karte angeboten?
+var has_offered_legendary: bool = false
 ## Wie oft in diesem Lauf schon verbannt wurde.
 var banishes_used: int = 0
 
@@ -165,6 +169,7 @@ func apply_run_modifiers(modifiers: RunModifiers) -> void:
 	extra_rerolls = modifiers.extra_rerolls
 	extra_banishes = modifiers.extra_banishes
 	extra_choices = modifiers.extra_choices
+	guaranteed_legendary_by_level = modifiers.guaranteed_legendary_by_level
 
 
 ## Verbannt diese Option für den Rest des Laufs und zählt die Verbannung.

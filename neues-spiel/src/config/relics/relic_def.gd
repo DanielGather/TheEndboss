@@ -39,6 +39,13 @@ enum Category { ABILITY, CARDS, LOOT, CURSE, BUILD }
 @export var requires_ability: bool = false
 ## Die Fähigkeit, die aktiv sein muss (nur mit `requires_ability`).
 @export var required_ability: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
+## Ein Upgrade, das gewählt sein muss (z. B. "spark_souls"); leer = keins.
+@export var required_upgrade_id: String = ""
+## Name dieses Upgrades für „Benötigt: …“.
+@export var required_upgrade_name: String = ""
+## Der Nachteil eines verfluchten Relikts (rot im Infokasten, Warnung vor dem Lauf); Platzhalter
+## `{w1}` … wie in `description`. Leer = keiner.
+@export var drawback_text: String = ""
 
 
 ## So viele Sockel braucht das Relikt.
@@ -65,6 +72,11 @@ func describe(rolls_t: PackedFloat32Array, with_ranges: bool = false) -> String:
 			text += " (%s)" % rolls[index].format_range()
 		placeholders["w%d" % (index + 1)] = text
 	return description.format(placeholders)
+
+
+## Der Nachteil mit den gewürfelten Werten (leer ohne `drawback_text`).
+func describe_drawback(rolls_t: PackedFloat32Array) -> String:
+	return drawback_text.format(_value_placeholders(rolls_t))
 
 
 ## Die Kurzform mit den gewürfelten Werten (leer ohne `short_description`).

@@ -61,6 +61,7 @@ static func _draw_cards(
 	var pity_is_due := (
 		config.pity_after_level_ups > 0 and (state.pity_counter >= config.pity_after_level_ups)
 	)
+	pity_is_due = pity_is_due or _is_marked_card_due(state)
 	if pity_is_due:
 		var legendaries := _filter_by_rarity(drawable, UpgradeRarity.Rarity.LEGENDARY)
 		if not legendaries.is_empty() and cards.size() < _choice_count(state, config):
@@ -345,6 +346,7 @@ static func _update_pity(state: RunUpgradeState, cards: Array[AbilityUpgradeOpti
 	for card in cards:
 		if card.rarity == UpgradeRarity.Rarity.LEGENDARY:
 			state.pity_counter = 0
+			state.has_offered_legendary = true
 			return
 	state.pity_counter += 1
 
@@ -367,3 +369,13 @@ static func _sort_by_rarity(cards: Array[AbilityUpgradeOption]) -> Array[Ability
 ## Karten je Level-up: die der Config plus die der Relikte, höchstens `max_choices_per_level_up`.
 static func _choice_count(state: RunUpgradeState, config: UpgradePoolConfig) -> int:
 	return mini(config.choices_per_level_up + state.extra_choices, config.max_choices_per_level_up)
+
+
+## Die Gezinkte Karte (PRD_Relikte_Katalog 4.1): Ist bis zu ihrem Level noch keine legendäre Karte
+## angeboten worden, gilt dieses Level-up wie eine fällige Pity (einmal je Lauf).
+static func _is_marked_card_due(state: RunUpgradeState) -> bool:
+	return (
+		state.guaranteed_legendary_by_level > 0
+		and not state.has_offered_legendary
+		and state.player_level >= state.guaranteed_legendary_by_level
+	)

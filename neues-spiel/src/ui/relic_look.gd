@@ -44,4 +44,8 @@ static func describe_lines(
 				{"ability": visual.get_ability_name(relic.required_ability)}
 			)
 		)
+	if not relic.required_upgrade_id.is_empty():
+		lines.append(
+			visual.requires_ability_format.format({"ability": relic.required_upgrade_name})
+		)
 	return lines

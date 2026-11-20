@@ -9,14 +9,17 @@ extends Resource
 @export var roll_index: int = 0
 ## Der feste Wert (nur mit `roll_index` -1).
 @export var value: float = 0.0
+## Wird zum Wert addiert (z. B. -1, wenn der Wurf als Faktor „×1,7“ angezeigt wird, das Feld aber
+## den Bonus +0,7 bekommt).
+@export var value_offset: float = 0.0
 
 
 ## Der Wert dieses Effekts für diese Würfe.
 func resolve_value(rolls_t: PackedFloat32Array, relic: RelicDef) -> float:
 	if roll_index < 0 or roll_index >= relic.rolls.size():
-		return value
+		return value + value_offset
 	var t := rolls_t[roll_index] if roll_index < rolls_t.size() else 0.0
-	return relic.rolls[roll_index].value_for(t)
+	return relic.rolls[roll_index].value_for(t) + value_offset
 
 
 ## Prüft sich selbst gegen sein Relikt (Regel 8).

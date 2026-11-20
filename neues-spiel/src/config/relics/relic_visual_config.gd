@@ -54,6 +54,8 @@ extends Resource
 @export var active_relics_label: String = "Aktive Relikte:"
 ## Ohne geprägte Relikte im aktiven Raster.
 @export var no_active_relics_text: String = "keine (beim Juwelier prägen)"
+## Warnung, wenn Vorbestimmungen keinen Fähigkeitsplatz mehr finden; Platzhalter `{count}`.
+@export var start_upgrades_dropped_format: String = "{count} Vorbestimmung(en) ohne freien Platz"
 ## Kantenlänge der Steine in der Vorbereitung.
 @export var preparation_icon_size_px: int = 22
 ## Überschrift im Tab-Fenster des Laufs.
