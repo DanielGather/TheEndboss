@@ -93,7 +93,7 @@ func test_showing_again_replaces_the_entries() -> void:
 	var bar := _build_bar()
 	bar.show_upgrades(_options(["glowing_power"]), {"glowing_power": 1} as Dictionary[String, int])
 
-	bar.show_upgrades(_options(["magnetism"]), {"magnetism": 1} as Dictionary[String, int])
+	bar.show_upgrades(_options(["multi_shot"]), {"multi_shot": 1} as Dictionary[String, int])
 	await get_tree().process_frame
 
 	assert_eq(bar.get_entries().size(), 1)

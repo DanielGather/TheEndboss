@@ -108,11 +108,9 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"deadly_force_rare",
 		"deadly_force_epic",
 		"deadly_force_legendary",
-		"magnetism",
 		"fireball_base_damage_boost",
 		"fireball_directional_ring",
 		"fireball_piercing",
-		"fireball_explosion",
 		"fire_wave",
 		"flame_cloak",
 		"unlock_meteor_shower",
@@ -142,7 +140,6 @@ func test_the_normal_upgrades_have_the_values_of_the_prd() -> void:
 		["quick_cast", "Schnellzauber", 5, AbilityUpgradeOption.Scope.ANY],
 		["glowing_power", "Glühende Macht", 0, AbilityUpgradeOption.Scope.ANY],
 		["wide_flames", "Weite Flammen", 0, AbilityUpgradeOption.Scope.ANY],
-		["magnetism", "Magnetismus", 3, AbilityUpgradeOption.Scope.ANY],
 	]
 	for entry: Array in expected:
 		var option := _option(entry[0])
@@ -154,7 +151,6 @@ func test_the_normal_upgrades_have_the_values_of_the_prd() -> void:
 	assert_eq((_option("quick_cast").effect as CooldownReductionEffect).percent, 10.0)
 	assert_eq((_option("glowing_power").effect as DamageBonusEffect).percent, 2.0)
 	assert_eq((_option("wide_flames").effect as AreaBonusEffect).percent, 2.0)
-	assert_eq((_option("magnetism").effect as PickupRadiusEffect).percent, 30.0)
 
 
 func test_damage_area_and_speed_come_in_four_rarities_without_a_pick_limit() -> void:
@@ -219,7 +215,6 @@ func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_pla
 		["fireball_base_damage_boost", "Grundschaden erhöhen", 2, UpgradeRarity.Rarity.COMMON],
 		["fireball_directional_ring", "Feuerring", 4, UpgradeRarity.Rarity.RARE],
 		["fireball_piercing", "Durchschlag", 3, UpgradeRarity.Rarity.RARE],
-		["fireball_explosion", "Explosionsradius", 1, UpgradeRarity.Rarity.RARE],
 	]
 	for entry: Array in expected:
 		var option := _option(entry[0])
@@ -230,9 +225,10 @@ func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_pla
 
 	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
 	assert_eq((_option("fireball_piercing").effect as PiercingEffect).additional_hits, 1)
-	var explosion := _option("fireball_explosion").effect as ExplosionOnImpactEffect
-	assert_eq(explosion.radius_px, 80.0)
-	assert_eq(explosion.damage_multiplier, 0.6)
+	# Aufsammelradius und Explosionsradius sind keine Level-up-Upgrades mehr (Daniel, 20.11.2026):
+	# der Magnet und der Schlüsselknoten Glutbersten im Passivbaum übernehmen.
+	assert_null(_config.get_upgrade("magnetism"))
+	assert_null(_config.get_upgrade("fireball_explosion"))
 
 
 func test_the_ring_has_the_four_tiers_of_the_reference() -> void:

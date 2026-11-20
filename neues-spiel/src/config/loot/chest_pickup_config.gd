@@ -14,7 +14,7 @@ extends Resource
 @export_group("Aufnahme")
 ## Abstand zur Figur, ab dem die Truhe eingesammelt ist. Sie zieht nie zur Figur.
 @export var collect_radius_px: float = 26.0
-## An: Magnetismus und andere Aufsammel-Boni wirken nicht auf Truhen (man muss hinlaufen).
+## An: Aufsammel-Boni wirken nicht auf Truhen (man muss hinlaufen).
 @export var ignores_pickup_bonuses: bool = true
 ## So lange fliegt eine eingesammelte Truhe zum Zähler oben (Sekunden).
 @export var collect_fly_s: float = 0.3

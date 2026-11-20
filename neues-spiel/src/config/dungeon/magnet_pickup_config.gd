@@ -31,8 +31,8 @@ extends Resource
 
 @export_group("Aufheben")
 ## Steht die Figur so nah an seiner Ruheposition, zieht der Magnet zu ihr wie ein Item, in Einheiten
-## (größer als 0). Das Upgrade „Magnetismus“ vergrößert den Radius mit. Aufgehoben ist er erst, wenn
-## er die Figur erreicht. Beispiel: 40.
+## (größer als 0). Aufsammel-Boni der Upgrades vergrößern den Radius mit. Aufgehoben ist er erst,
+## wenn er die Figur erreicht. Beispiel: 40.
 @export var pickup_radius_px: float = 40.0
 
 @export_group("Wirkung")

@@ -24,14 +24,14 @@ func _build_overlay(keeps_input_lock: bool = false) -> LevelUpOverlay:
 	return overlay
 
 
-## Drei echte Optionen in dieser Reihenfolge: Doppelschuss, Durchschlag, Explosion.
+## Drei echte Optionen in dieser Reihenfolge: Doppelschuss, Durchschlag, Grundschaden.
 func _three_options() -> Array[AbilityUpgradeOption]:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	return (
 		[
 			abilities.get_upgrade("multi_shot"),
 			abilities.get_upgrade("fireball_piercing"),
-			abilities.get_upgrade("fireball_explosion"),
+			abilities.get_upgrade("fireball_base_damage_boost"),
 		]
 		as Array[AbilityUpgradeOption]
 	)
@@ -89,9 +89,7 @@ func test_the_strength_shows_the_numbers_of_the_effect() -> void:
 	var cards := overlay.get_cards()
 	assert_eq((cards[0].get_node("%StrengthLabel") as Label).text, "+2 Feuerbälle (±30°)")
 	assert_eq((cards[1].get_node("%StrengthLabel") as Label).text, "+1 Gegner durchschlagen")
-	assert_eq(
-		(cards[2].get_node("%StrengthLabel") as Label).text, "Explosionsradius 80, 60 % Schaden"
-	)
+	assert_eq((cards[2].get_node("%StrengthLabel") as Label).text, "+0,5 Grundschaden")
 
 
 func test_the_title_and_the_prompt_with_the_reached_level() -> void:

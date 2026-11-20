@@ -1,6 +1,7 @@
 class_name ExplosionOnImpactEffect
 extends AbilityUpgradeEffect
-## Explosion beim Einschlag (`explosionOnImpact`, Upgrade "Explosionsradius"): zusätzlicher
+## Explosion beim Einschlag (`explosionOnImpact`, Schlüsselknoten „Glutbersten“ im Passivbaum; das
+## Level-up-Upgrade „Explosionsradius“ gibt es seit dem 20.11.2026 nicht mehr): zusätzlicher
 ## Flächenschaden um den Einschlagspunkt (der direkt getroffene Gegner zählt nicht doppelt). Die
 ## Option gibt es nur einmal je Lauf; die Werte gibt der erste Stapel vor.
 

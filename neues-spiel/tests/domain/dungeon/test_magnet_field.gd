@@ -104,7 +104,7 @@ func test_the_magnet_is_picked_up_once_when_it_reaches_the_player() -> void:
 	assert_eq(_field.get_magnets().size(), 0)
 
 
-func test_the_pickup_radius_comes_from_the_config_and_grows_with_magnetism() -> void:
+func test_the_pickup_radius_comes_from_the_config_and_grows_with_pickup_bonuses() -> void:
 	# Ruheposition 50 von der Figur: Radius 40 reicht nicht, 40 × 1,3 = 52 schon, 60 auch.
 	var player := PLAYER + Vector2(-20.0, 0.0)
 	_spawn_magnet_next_to_the_player()

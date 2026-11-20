@@ -8,7 +8,7 @@
 script = ExtResource("2_display")
 display_name = "Feuerball"
 description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Mehr Schüsse: Mehrfachschuss, Feuerring · Durchschlag · Explosionsradius"
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Mehr Schüsse: Mehrfachschuss, Feuerring · Durchschlag"
 color = Color(1, 0.5058824, 0.1882353, 1)
 
 [sub_resource type="Resource" id="Resource_firestorm"]
@@ -84,15 +84,15 @@ script = ExtResource("3_term")
 term = "Explosionsradius"
 explanation = "Wie weit die Explosion beim Einschlag eines Feuerballs reicht."
 affected_abilities = "Feuerball"
-boosted_by = "Explosionsradius (schaltet die Explosion frei). Weite Flammen wirkt hier nicht."
+boosted_by = "Schlüsselknoten Glutbersten im Passivbaum (schaltet die Explosion frei). Weite Flammen wirkt hier nicht."
 color = Color(0.95, 0.55, 0.25, 1)
 
 [sub_resource type="Resource" id="Term_7"]
 script = ExtResource("3_term")
 term = "Aufsammelradius"
 explanation = "Aus welcher Entfernung du EXP-Orbs einsammelst."
-affected_abilities = "EXP-Orbs"
-boosted_by = "Magnetismus (+30 % je Stufe)."
+affected_abilities = "EXP-Orbs und Beute"
+boosted_by = "Relikt Magnetstein (+30–60 %, nicht für Truhen)."
 color = Color(0.3, 0.8, 0.75, 1)
 
 [sub_resource type="Resource" id="Term_8"]
