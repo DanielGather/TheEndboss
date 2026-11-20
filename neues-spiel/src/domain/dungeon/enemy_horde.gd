@@ -67,7 +67,8 @@ func count_alive_of(enemy_id: String) -> int:
 func get_targets() -> Array[TargetCandidate]:
 	var targets: Array[TargetCandidate] = []
 	for enemy in _enemies:
-		if enemy.is_dying():
+		var goblin := enemy as TreasureGoblinDungeonEnemy
+		if enemy.is_dying() or (goblin != null and not goblin.is_targetable()):
 			continue
 		targets.append(
 			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox_radius())
@@ -120,6 +121,7 @@ func add_arrow(arrow: EnemyArrow) -> void:
 func update(
 	delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig, rng: RandomNumberGenerator
 ) -> HordeStep:
+	var escapes := _reap_left()
 	var deaths := _reap_dead()
 	var burn_hits: Array[AbilityHit] = []
 	for enemy in _enemies:
@@ -133,6 +135,12 @@ func update(
 		)
 	if config.enemies_collide_with_each_other:
 		_separate(config.world_size, rng)
+	var spills: Array[Vector2] = []
+	for enemy in _enemies:
+		var goblin := enemy as TreasureGoblinDungeonEnemy
+		if goblin != null:
+			for spill in goblin.take_spills():
+				spills.append(goblin.position)
 
 	var damage := 0.0
 	var debuffs: Array[HealingReductionDef] = []
@@ -152,6 +160,8 @@ func update(
 	var step := HordeStep.create(damage, deaths)
 	step.debuffs = debuffs
 	step.burn_hits = burn_hits
+	step.spills = spills
+	step.escapes = escapes
 	return step
 
 
@@ -168,6 +178,23 @@ func _take_id() -> int:
 	var taken_id := _next_id
 	_next_id += 1
 	return taken_id
+
+
+## Entfernt die Gegner, die den Lauf ohne Tod verlassen haben (der entkommene Schatz-Goblin), und
+## gibt ihre letzten Positionen zurück. Der Goblin ist der einzige Gegner mit diesen Sonderregeln
+## (kein Ziel beim Entkommen, Abschied ohne Tod, Spritzer, keine Abstoßung); die Horde fragt ihn
+## direkt, weil `DungeonEnemy` schon an der Grenze von 20 öffentlichen Funktionen steht.
+func _reap_left() -> Array[Vector2]:
+	var escapes: Array[Vector2] = []
+	var staying: Array[DungeonEnemy] = []
+	for enemy in _enemies:
+		var goblin := enemy as TreasureGoblinDungeonEnemy
+		if goblin != null and goblin.has_left():
+			escapes.append(enemy.position)
+		else:
+			staying.append(enemy)
+	_enemies = staying
+	return escapes
 
 
 ## Entfernt die Gestorbenen und legt ihre Leichen ab; über `max_corpses` geht die älteste.
@@ -199,17 +226,21 @@ func _reap_dead() -> Array[EnemyDeath]:
 ## Auseinanderschieben (M5) und danach erneut in der Welt halten: Ein dichter Haufen an der Kante
 ## könnte einen Gegner sonst über den Rand schieben.
 func _separate(world_size: Vector2, rng: RandomNumberGenerator) -> void:
+	var colliding: Array[DungeonEnemy] = []
+	for enemy in _enemies:
+		if not enemy is TreasureGoblinDungeonEnemy:
+			colliding.append(enemy)
 	var positions := PackedVector2Array()
 	var radii := PackedFloat32Array()
 	var fixed_flags := PackedByteArray()
-	for enemy in _enemies:
+	for enemy in colliding:
 		positions.append(enemy.position)
 		radii.append(enemy.get_hitbox_radius())
 		fixed_flags.append(1 if enemy.is_fixed() else 0)
 	var moved := EnemySeparation.separate(positions, radii, fixed_flags, rng)
-	for index in _enemies.size():
-		_enemies[index].position = moved[index]
-		_enemies[index].contain(world_size)
+	for index in colliding.size():
+		colliding[index].position = moved[index]
+		colliding[index].contain(world_size)
 
 
 func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig) -> float:

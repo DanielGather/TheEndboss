@@ -22,6 +22,8 @@ extends Resource
 ## Die Regeln des Pech-Ausgleichs (PRD_Beute_Fortschrittskette 5); die Beute-Tabellen der Dungeons
 ## verweisen über `pity_key` auf sie.
 @export var pity_rules: PityRulesConfig
+## Der Schatz-Goblin: wann er erscheint, er selbst und seine Spritzer (PRD 7).
+@export var treasure_goblin: TreasureGoblinConfig
 
 @export_group("Skalierung")
 ## Die globale Gegner-Skalierung (Ebene 1 der Override-Hierarchie).
@@ -232,6 +234,7 @@ func validate() -> Array[String]:
 		problems.append("pity_rules fehlt.")
 	else:
 		_append_prefixed(problems, "pity_rules", pity_rules.validate())
+	problems.append_array(_find_treasure_goblin_problems())
 	if dev_config == null:
 		problems.append("dev_config fehlt.")
 	else:
@@ -455,6 +458,29 @@ func _append_enemy_override_problems(
 					% [prefix, enemy_override.enemy_id, base_problem]
 				)
 			)
+
+
+## Der Schatz-Goblin: Config selbst, sein Referenzgegner muss es geben, sein Schlüssel im
+## Pech-Ausgleich auch.
+func _find_treasure_goblin_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if treasure_goblin == null:
+		problems.append("treasure_goblin fehlt.")
+		return problems
+	_append_prefixed(problems, "treasure_goblin", treasure_goblin.validate())
+	var goblin := treasure_goblin.goblin
+	if goblin != null and get_enemy(goblin.hp_reference_enemy_id) == null:
+		problems.append(
+			(
+				'treasure_goblin: hp_reference_enemy_id "%s" ist kein Gegner.'
+				% goblin.hp_reference_enemy_id
+			)
+		)
+	if pity_rules != null and pity_rules.find_rule(treasure_goblin.pity_key) == null:
+		problems.append(
+			'treasure_goblin: pity_key "%s" hat keine Regel.' % treasure_goblin.pity_key
+		)
+	return problems
 
 
 func _append_prefixed(

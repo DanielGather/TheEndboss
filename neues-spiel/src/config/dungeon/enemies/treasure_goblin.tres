@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TreasureGoblinDef" format=3 uid="uid://brr0l00dsv54h"]
+
+[ext_resource type="Script" path="res://src/config/dungeon/item_drop_def.gd" id="1_xawsp"]
+[ext_resource type="Script" path="res://src/config/dungeon/treasure_goblin_def.gd" id="2_hvsus"]
+[ext_resource type="Resource" path="res://src/config/dungeon/treasure_goblin_sprite.tres" id="3_rdwqw"]
+
+[resource]
+script = ExtResource("2_hvsus")
+sprite = ExtResource("3_rdwqw")
+id = "treasure_goblin"
+display_name = "Schatz-Goblin"
+death_puff_color = Color(1, 0.82, 0.3, 1)
+size_px = 48.0
+hp = 1.0
+move_speed_px = 330.0

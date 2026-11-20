@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TreasureGoblinConfig" format=3 uid="uid://ctqp1ch6awrgv"]
+
+[ext_resource type="Resource" path="res://src/config/dungeon/enemies/treasure_goblin.tres" id="1_iuyoq"]
+[ext_resource type="Script" path="res://src/config/dungeon/treasure_goblin_config.gd" id="2_dqh5a"]
+[ext_resource type="Resource" path="res://src/config/loot/treasure_goblin_spill.tres" id="3_d8sgs"]
+
+[resource]
+script = ExtResource("2_dqh5a")
+goblin = ExtResource("1_iuyoq")
+spill_table = ExtResource("3_d8sgs")

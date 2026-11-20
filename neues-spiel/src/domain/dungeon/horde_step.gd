@@ -11,6 +11,10 @@ var deaths: Array[EnemyDeath]
 var debuffs: Array[HealingReductionDef] = []
 ## Die Takte der Brände in diesem Schritt (Feuerball-Talent), als Treffer an die Gegner.
 var burn_hits: Array[AbilityHit] = []
+## Beute-Spritzer in diesem Schritt (Schatz-Goblin), je Spritzer die Stelle.
+var spills: Array[Vector2] = []
+## Die Stellen, an denen Gegner den Lauf ohne Tod verlassen haben (entkommener Schatz-Goblin).
+var escapes: Array[Vector2] = []
 
 
 static func create(damage: float, dead_enemies: Array[EnemyDeath]) -> HordeStep:

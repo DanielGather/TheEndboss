@@ -623,6 +623,20 @@ func _validate_dungeon() -> Array[String]:
 					dungeon.pity_rules
 				)
 			)
+		if dungeon_def.loot.treasure_goblin_table != null:
+			problems.append_array(
+				_find_loot_table_reference_problems(
+					dungeon_def.loot.treasure_goblin_table,
+					'dungeon: Dungeon "%s": treasure_goblin_table' % dungeon_def.id,
+					null
+				)
+			)
+	if dungeon.treasure_goblin != null and dungeon.treasure_goblin.spill_table != null:
+		problems.append_array(
+			_find_loot_table_reference_problems(
+				dungeon.treasure_goblin.spill_table, "dungeon: treasure_goblin: spill_table", null
+			)
+		)
 	return problems
 
 

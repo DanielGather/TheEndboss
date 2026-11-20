@@ -34,6 +34,10 @@ func find_wave_problems(waves: Array[DungeonWaveDef]) -> Array[String]:
 	return problems
 
 
+func get_planned_end_sec() -> float:
+	return last_wave_ends_at_sec
+
+
 func describe(texts: DungeonInfoUiConfig) -> String:
 	return texts.end_defeat_all_text
 

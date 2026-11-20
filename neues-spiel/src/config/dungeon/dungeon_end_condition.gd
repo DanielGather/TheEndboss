@@ -12,6 +12,13 @@ extends Resource
 @abstract
 func is_met(elapsed_seconds: float, alive_enemy_count: int, boss_killed: bool = false) -> bool
 
+
+## Wann der Lauf planmäßig endet, in Sekunden Laufzeit (für den Schatz-Goblin: keine Prüfung kurz
+## vor dem Ende). `INF` = ohne festes Ende (Tod der Figur, Boss).
+func get_planned_end_sec() -> float:
+	return INF
+
+
 ## Die Bedingung als Satz für die Info-Box, aus den Vorlagen der Texte.
 @abstract func describe(texts: DungeonInfoUiConfig) -> String
 

@@ -2,7 +2,9 @@
 
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_elite_bonus.tres" id="1_542yd"]
 [ext_resource type="Script" path="res://src/config/loot/dungeon_loot_config.gd" id="2_0dv4y"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_treasure_goblin.tres" id="treasure_goblin_table"]
 
 [resource]
 script = ExtResource("2_0dv4y")
 elite_bonus_table = ExtResource("1_542yd")
+treasure_goblin_table = ExtResource("treasure_goblin_table")

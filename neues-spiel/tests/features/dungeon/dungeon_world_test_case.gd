@@ -18,6 +18,9 @@ var config: DungeonConfig
 var dungeon: DungeonDef
 ## Die Dev-Schalter der Welt im Test (vor `build_world` änderbar).
 var dev_config: DungeonDevConfig
+## Der Schatz-Goblin der Welt im Test: eine Kopie des echten, standardmäßig aus, damit lange Tests
+## keinen zufälligen Goblin bekommen (vor `build_world` änderbar).
+var treasure_goblin: TreasureGoblinConfig
 
 
 func before_each() -> void:
@@ -26,6 +29,8 @@ func before_each() -> void:
 	config = DungeonConfigFixture.build_config()
 	dungeon = DungeonConfigFixture.build_dungeon()
 	dev_config = DungeonDevConfig.new()
+	treasure_goblin = game_content.dungeon.treasure_goblin.duplicate() as TreasureGoblinConfig
+	treasure_goblin.enabled = false
 
 
 func after_each() -> void:
@@ -71,6 +76,7 @@ func build_content() -> DungeonContent:
 	content.drop_display = real.drop_display
 	content.info_ui = real.info_ui
 	content.pity_rules = real.pity_rules
+	content.treasure_goblin = treasure_goblin
 	content.enemies = real.enemies
 	content.dev_config = dev_config
 	return content

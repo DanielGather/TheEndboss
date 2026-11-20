@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3 uid="uid://b3ha0q4p3ogcg"]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_jhrbu"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_iuwvp"]
+
+[sub_resource type="Resource" id="Resource_amheq"]
+script = ExtResource("1_jhrbu")
+item_id = "ingot_copper"
+quantity_min = 15
+quantity_max = 25
+
+[sub_resource type="Resource" id="Resource_3o6ke"]
+script = ExtResource("1_jhrbu")
+item_id = "glow_coal"
+drop_chance_percent = 60.0
+quantity_min = 3
+quantity_max = 6
+
+[sub_resource type="Resource" id="Resource_hsfn1"]
+script = ExtResource("1_jhrbu")
+item_id = "spirit_essence"
+drop_chance_percent = 60.0
+quantity_min = 2
+quantity_max = 4
+
+[sub_resource type="Resource" id="Resource_a4n6f"]
+script = ExtResource("1_jhrbu")
+item_id = "bone_dust"
+drop_chance_percent = 60.0
+quantity_min = 4
+quantity_max = 8
+
+[sub_resource type="Resource" id="Resource_niibu"]
+script = ExtResource("1_jhrbu")
+item_id = "raw_ore_iron"
+drop_chance_percent = 50.0
+quantity_min = 20
+quantity_max = 40
+
+[resource]
+script = ExtResource("2_iuwvp")
+guaranteed = Array[ExtResource("1_jhrbu")]([SubResource("Resource_amheq")])
+independent = Array[ExtResource("1_jhrbu")]([SubResource("Resource_3o6ke"), SubResource("Resource_hsfn1"), SubResource("Resource_a4n6f"), SubResource("Resource_niibu")])

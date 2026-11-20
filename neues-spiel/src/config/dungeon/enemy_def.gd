@@ -16,6 +16,8 @@ enum Archetype {
 	RANGED = 2,
 	## Magier (`MageEnemyDef`).
 	MAGE = 4,
+	## Schatz-Goblin (`TreasureGoblinDef`). Nicht in `ALL_ARCHETYPES`: Er bekommt nie ein Affix.
+	TREASURE = 8,
 }
 
 ## Alle Arten zusammen.
