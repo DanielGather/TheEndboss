@@ -38,9 +38,7 @@ static func build(
 		data.add_section(enemy_section)
 	data.add_section(_build_elites(content, dungeon, tier, texts))
 	data.add_section(_build_affixes(content, tier, texts))
-	data.add_section(
-		_build_drops(game_content, enemies, dungeon.get_drop_chance_bonus_points(tier), texts)
-	)
+	data.add_section(_build_drops(game_content, enemies, dungeon, tier, texts))
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):
@@ -435,14 +433,17 @@ static func _describe_affix_count(
 
 
 ## Die Beute aus `EnemyDef.drops` der Gegner dieser Stufe (das bestehende Drop-System, keine zweite
-## Liste), zusammengefasst oder je Gegner, dazu die EXP-Orbs und der Magnet, wenn er an ist. Die
-## Chancen enthalten den Zuschlag der Stufe (`bonus_points`), den eine eigene Zeile nennt.
+## Liste), zusammengefasst oder je Gegner, dazu der Elite-Bonus des Dungeons, die EXP-Orbs und der
+## Magnet, wenn er an ist. Die Chancen der Gegner-Drops enthalten den Zuschlag der Stufe, den eine
+## eigene Zeile nennt; der Elite-Bonus nicht.
 static func _build_drops(
 	game_content: GameContent,
 	enemies: Array[EnemyInfo],
-	bonus_points: float,
+	dungeon: DungeonDef,
+	tier: int,
 	texts: DungeonInfoUiConfig
 ) -> InfoSection:
+	var bonus_points := dungeon.get_drop_chance_bonus_points(tier)
 	var section := InfoSection.create(texts.drops_heading, InfoSection.Category.DROPS)
 	if bonus_points > 0.0:
 		section.add(
@@ -482,6 +483,7 @@ static func _build_drops(
 		if item != null:
 			line.with_icon(item.icon_ref)
 		section.add(line)
+	_add_elite_bonus(section, game_content, dungeon, texts)
 	if not section.lines.is_empty() or not enemies.is_empty():
 		section.add(InfoLine.create(texts.exp_orbs_text))
 	var magnet := game_content.dungeon.dungeon_config.magnet
@@ -489,6 +491,51 @@ static func _build_drops(
 		var interval := UpgradeStrengthTexts.format_number(magnet.interval_s)
 		section.add(InfoLine.create(texts.magnet_format.format({"interval": interval})))
 	return section
+
+
+## Je Eintrag des Elite-Bonus (`DungeonLootConfig.elite_bonus_table`, unabhängige Einträge) eine
+## Zeile mit Chance, Menge, Stufe und Pech-Ausgleich (`PityRulesConfig`).
+static func _add_elite_bonus(
+	section: InfoSection, game_content: GameContent, dungeon: DungeonDef, texts: DungeonInfoUiConfig
+) -> void:
+	if dungeon.loot == null or dungeon.loot.elite_bonus_table == null:
+		return
+	for entry in dungeon.loot.elite_bonus_table.independent:
+		var item := game_content.get_item(entry.item_id)
+		var quantity := texts.quantity_single_format.format({"count": str(entry.quantity_min)})
+		if entry.quantity_max != entry.quantity_min:
+			quantity = texts.quantity_range_format.format(
+				{"min": str(entry.quantity_min), "max": str(entry.quantity_max)}
+			)
+		var tier_text := ""
+		if entry.min_tier > 1:
+			tier_text = texts.elite_bonus_tier_format.format({"tier": str(entry.min_tier)})
+		var pity_text := ""
+		var rule := game_content.dungeon.pity_rules.find_rule(entry.pity_key)
+		if rule != null:
+			pity_text = texts.elite_bonus_pity_format.format({"count": str(rule.guarantee_after)})
+		var line := (
+			InfoLine
+			. create(
+				(
+					texts
+					. elite_bonus_format
+					. format(
+						{
+							"item": item.display_name if item != null else entry.item_id,
+							"percent":
+							UpgradeStrengthTexts.format_number(entry.drop_chance_percent),
+							"quantity": quantity,
+							"tier": tier_text,
+							"pity": pity_text,
+						}
+					)
+				)
+			)
+		)
+		if item != null:
+			line.with_icon(item.icon_ref)
+		section.add(line)
 
 
 static func _collect_drops(

@@ -169,6 +169,17 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Der Magnet (PRD_Magnet_Pickup); Platzhalter `{interval}` (Sekunden zwischen zwei Magneten).
 ## Steht nur da, wenn der Magnet an ist.
 @export var magnet_format := "Magnet – erscheint alle {interval} s, zieht alle EXP und Beute zu dir"
+## Der Elite-Bonus (PRD_Beute_Fortschrittskette 6, Eisen-Teaser): je Eintrag eine Zeile, auch auf
+## Stufen, auf denen er noch nicht gilt (der Spieler soll wissen, worauf er hinspielt). Platzhalter
+## `{item}`, `{percent}` (Chance ohne Stufen-Zuschlag), `{quantity}`, `{tier}` (leer oder
+## `elite_bonus_tier_format`) und `{pity}` (leer oder `elite_bonus_pity_format`).
+@export var elite_bonus_format: String = (
+	"{item} – Elite-Bonus: {percent} % je Elite{tier}," + " {quantity}{pity}"
+)
+## Ab welcher Stufe der Bonus gilt; Platzhalter `{tier}`.
+@export var elite_bonus_tier_format: String = " ab Stufe {tier}"
+## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
+@export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
 
 @export_group("Talente")
 ## Überschrift des Abschnitts, der die Talentbäume erklärt.
@@ -382,6 +393,9 @@ func validate() -> Array[String]:
 		PackedStringArray(["item", "frequency", "percent", "quantity", "source"]),
 		"drop_percent_format": PackedStringArray(["percent"]),
 		"magnet_format": PackedStringArray(["interval"]),
+		"elite_bonus_format": PackedStringArray(["item", "percent", "quantity", "tier", "pity"]),
+		"elite_bonus_tier_format": PackedStringArray(["tier"]),
+		"elite_bonus_pity_format": PackedStringArray(["count"]),
 		"quantity_single_format": PackedStringArray(["count"]),
 		"quantity_range_format": PackedStringArray(["min", "max"]),
 		"source_some_format": PackedStringArray(["enemies"]),
