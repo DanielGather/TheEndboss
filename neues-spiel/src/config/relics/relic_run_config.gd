@@ -46,8 +46,8 @@ extends Resource
 @export var time_sand_first_after_s: float = 60.0
 ## Tempo der Gegner und ihrer Geschosse während der Zeitlupe (0 bis 1).
 @export_range(0.0, 1.0, 0.05) var time_sand_enemy_speed_factor: float = 0.4
-## Tönung des Bildschirms während der Zeitlupe.
-@export var time_sand_tint: Color = Color(0.85, 0.7, 0.4, 0.18)
+## Banner beim Beginn einer Zeitlupe.
+@export var time_sand_banner_text: String = "Zeitsand!"
 
 
 ## Prüft sich selbst (Regel 8).

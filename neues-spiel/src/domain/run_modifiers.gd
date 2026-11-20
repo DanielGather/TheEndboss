@@ -47,6 +47,12 @@ var exp_mult: float = 1.0
 var loot_amount_mult: float = 1.0
 var enemy_hp_mult: float = 1.0
 var max_hp_mult: float = 1.0
+## Chance, dass ein getöteter Gegner explodiert (Herz des Vulkans, PRD_Relikte_Katalog 7.1).
+var vulcan_explosion_chance: float = 0.0
+## Dauer der Zeitlupe alle 60 s in Sekunden (Zeitsand, 7.2); 0 = aus.
+var time_sand_duration_s: float = 0.0
+## Höchste Heilungsreduktion (Geisterschild, 7.3); 1,0 = keine Grenze, kleinster Wert gewinnt.
+var max_healing_reduction: float = 1.0
 
 
 ## Ohne Quellen: alles neutral.

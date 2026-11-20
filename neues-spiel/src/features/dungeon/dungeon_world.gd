@@ -198,7 +198,12 @@ func _ready() -> void:
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
 	_loot.run_modifiers = run_modifiers
 	_relic_behaviors = DungeonRelicBehaviors.create(
-		run_modifiers, _get_relic_config(), (%Firewave as Node).get_parent(), _fireball, _behaviors
+		run_modifiers,
+		(%Firewave as Node).get_parent(),
+		_fireball,
+		_behaviors,
+		_hud,
+		func() -> float: return _compute_fireball_stats().damage_per_hit
 	)
 	_level_ups = DungeonLevelUps.create(
 		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
@@ -468,6 +473,7 @@ func _refresh_stats() -> void:
 	var max_hp := maxf(1.0, final_stats.max_hp.total * _run_modifiers.max_hp_mult)
 	if _vitals == null:
 		_vitals = PlayerVitals.create(max_hp)
+		_vitals.debuffs.max_reduction = _run_modifiers.max_healing_reduction
 	else:
 		_vitals.set_max_hp(max_hp)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
@@ -537,7 +543,8 @@ func _run_running_frame(delta_ms: float) -> void:
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	if _goblin.advance(_player.position, _endless.is_continued()):
 		_hud.show_banner(_content.treasure_goblin.banner_text)
-	var world_ms := delta_ms * _behaviors.offense.get_world_time_scale()  # Letzter Funke
+	# Letzter Funke (Kunstwerk) und Zeitsand (Relikt) verlangsamen die Gegner.
+	var world_ms := delta_ms * _relic_behaviors.get_world_time_scale(_run.get_elapsed_seconds())
 	var step := _horde.update(world_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
 	for debuff in step.debuffs:
@@ -547,6 +554,9 @@ func _run_running_frame(delta_ms: float) -> void:
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step)
 	_behaviors.on_deaths(step.deaths)
+	_apply_hits(
+		_relic_behaviors.on_deaths(step.deaths, _horde.get_targets(), _run.get_elapsed_seconds())
+	)
 	if _run.is_running():
 		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
 		# übrigen Fähigkeiten eine neue ohne die, die der Feuerball eben getötet hat.
@@ -874,10 +884,6 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_spawner.apply_spawn_rate_mult(_run_modifiers.spawn_rate_mult)
 	if _vitals != null:
 		_refresh_stats()
-
-
-func _get_relic_config() -> RelicRunConfig:
-	return GameState.game_content.relics.run_config
 
 
 func _get_consumables() -> ConsumableCatalog:

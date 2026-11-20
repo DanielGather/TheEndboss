@@ -23,7 +23,22 @@ script = ExtResource("1_entry")
 item_id = "gierige_hand"
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_herz_des_vulkans"]
+script = ExtResource("1_entry")
+item_id = "herz_des_vulkans"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_zeitsand"]
+script = ExtResource("1_entry")
+item_id = "zeitsand"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_geisterschild"]
+script = ExtResource("1_entry")
+item_id = "geisterschild"
+weight = 1.0
+
 [resource]
 script = ExtResource("2_table")
-weighted = Array[ExtResource("1_entry")]([SubResource("Resource_seherauge"), SubResource("Resource_krone_des_schwarms"), SubResource("Resource_verfluchte_muenze"), SubResource("Resource_gierige_hand")])
+weighted = Array[ExtResource("1_entry")]([SubResource("Resource_seherauge"), SubResource("Resource_krone_des_schwarms"), SubResource("Resource_verfluchte_muenze"), SubResource("Resource_gierige_hand"), SubResource("Resource_herz_des_vulkans"), SubResource("Resource_zeitsand"), SubResource("Resource_geisterschild")])
 pick_count = 1

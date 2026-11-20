@@ -6,6 +6,8 @@ extends RefCounted
 ## nie.
 ## Zustand eines Laufs, nie im Spielstand. `PlayerVitals` hält sie und fragt sie bei jeder Heilung.
 
+## Höchste wirksame Reduktion (Geisterschild, PRD_Relikte_Katalog 7.3); 1,0 = keine Grenze.
+var max_reduction: float = 1.0
 var _active: Array[ActiveDebuff] = []
 var _has_shown_hint: bool = false
 
@@ -40,7 +42,7 @@ func tick(delta_ms: float) -> void:
 func get_active_reductions() -> Array[float]:
 	var reductions: Array[float] = []
 	for debuff in _active:
-		reductions.append(debuff.def.reduction)
+		reductions.append(minf(debuff.def.reduction, max_reduction))
 	return reductions
 
 

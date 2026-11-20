@@ -47,6 +47,12 @@ enum Target {
 	ENEMY_HP_MULT,
 	## Bonus (meist negativ) auf das max. Leben der Figur (`max_hp_mult`).
 	MAX_HP_MULT,
+	## Chance auf eine Explosion je Kill (`vulcan_explosion_chance`).
+	VULCAN_EXPLOSION_CHANCE,
+	## Dauer der Zeitlupe (`time_sand_duration_s`, größter Wert gewinnt).
+	TIME_SAND_DURATION,
+	## Höchste Heilungsreduktion (`max_healing_reduction`, kleinster Wert gewinnt).
+	MAX_HEALING_REDUCTION,
 }
 
 ## Das Ziel.
@@ -105,6 +111,12 @@ func apply_to(modifiers: RunModifiers, amount: float) -> void:
 			modifiers.enemy_hp_mult += amount
 		Target.MAX_HP_MULT:
 			modifiers.max_hp_mult += amount
+		Target.VULCAN_EXPLOSION_CHANCE:
+			modifiers.vulcan_explosion_chance += amount
+		Target.TIME_SAND_DURATION:
+			modifiers.time_sand_duration_s = maxf(modifiers.time_sand_duration_s, amount)
+		Target.MAX_HEALING_REDUCTION:
+			modifiers.max_healing_reduction = minf(modifiers.max_healing_reduction, amount)
 
 
 ## Der kleinere von zwei Werten, wobei 0 „aus“ heißt.
