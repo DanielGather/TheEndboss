@@ -62,6 +62,21 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 
+[node name="BanishLabel" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SlotLabel"
+horizontal_alignment = 1
+
+[node name="BanishedLabel" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="HintLabel" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2

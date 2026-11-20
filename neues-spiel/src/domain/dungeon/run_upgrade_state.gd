@@ -15,6 +15,12 @@ var rerolls_used: int = 0
 ## Der Pity-Zähler vor der Ziehung des offenen Level-ups; ein Neu-Würfeln setzt ihn zurück, damit
 ## es nicht als weiteres Level-up zählt (`UpgradeRoller.roll` merkt ihn sich).
 var pity_before_roll: int = 0
+## Rerolls zusätzlich zur Config (`RunModifiers.extra_rerolls`, Würfelmarken).
+var extra_rerolls: int = 0
+## Verbannungen zusätzlich zur Config (`RunModifiers.extra_banishes`, Bannsiegel).
+var extra_banishes: int = 0
+## Wie oft in diesem Lauf schon verbannt wurde.
+var banishes_used: int = 0
 
 var _chosen_ids: Array[String] = []
 var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
@@ -23,6 +29,7 @@ var _options_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 var _legendary_pick_count: int = 0
 var _replaced_ids: Dictionary[String, bool] = {}
 var _consumed_effects: Array[AbilityUpgradeEffect] = []
+var _banished: Array[String] = []
 
 
 ## Gibt dem Stand die Optionen und die Tags der Fähigkeiten (ohne beides geht ein Stand nur ohne
@@ -148,6 +155,29 @@ func is_maxed(option_id: String) -> bool:
 		and option.has_pick_limit()
 		and get_stacks(option_id) >= option.max_picks_per_run
 	)
+
+
+## Übernimmt, was Verbrauchsgüter (und später Relikte) am Level-up ändern
+## (PRD_Verbrauchsgueter_Verbannen 4.1).
+func apply_run_modifiers(modifiers: RunModifiers) -> void:
+	extra_rerolls = modifiers.extra_rerolls
+	extra_banishes = modifiers.extra_banishes
+
+
+## Verbannt diese Option für den Rest des Laufs und zählt die Verbannung.
+func banish(option_id: String) -> void:
+	if not _banished.has(option_id):
+		_banished.append(option_id)
+	banishes_used += 1
+
+
+func is_banished(option_id: String) -> bool:
+	return _banished.has(option_id)
+
+
+## Die verbannten Optionen in der Reihenfolge des Verbannens (eine Kopie).
+func get_banished_ids() -> Array[String]:
+	return _banished.duplicate()
 
 
 func _activate(ability_id: DungeonAbility.Id) -> void:

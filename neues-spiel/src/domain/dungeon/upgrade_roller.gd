@@ -25,15 +25,15 @@ static func roll(
 
 
 ## Würfelt die Karten des offenen Level-ups neu und verbraucht einen Versuch
-## (`UpgradePoolConfig.rerolls_per_run`). Leer, wenn keine Versuche mehr übrig sind oder nichts zu
-## ziehen ist; dann bleibt der Stand unverändert.
+## (`UpgradePoolConfig.rerolls_per_run` plus `RunUpgradeState.extra_rerolls`). Leer, wenn keine
+## Versuche mehr übrig sind oder nichts zu ziehen ist; dann bleibt der Stand unverändert.
 static func reroll(
 	state: RunUpgradeState,
 	options: Array[AbilityUpgradeOption],
 	config: UpgradePoolConfig,
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
-	if state.rerolls_used >= config.rerolls_per_run:
+	if get_rerolls_left(state, config) <= 0:
 		return []
 	var pity_after_roll := state.pity_counter
 	state.pity_counter = state.pity_before_roll
@@ -84,6 +84,7 @@ static func is_drawable(
 ) -> bool:
 	return (
 		not config.filler_upgrade_ids.has(option.id)
+		and not state.is_banished(option.id)
 		and _is_scope_active(option, state)
 		and not state.is_replaced(option.id)
 		and not state.is_maxed(option.id)
@@ -94,6 +95,72 @@ static func is_drawable(
 		and _is_rarity_allowed(option, state, config)
 		and _is_fusion_ready(option, state)
 	)
+
+
+## Wie viele Rerolls noch übrig sind (Config plus Würfelmarken, minus die schon genutzten).
+static func get_rerolls_left(state: RunUpgradeState, config: UpgradePoolConfig) -> int:
+	return config.rerolls_per_run + state.extra_rerolls - state.rerolls_used
+
+
+## Wie viele Verbannungen noch übrig sind (PRD_Verbrauchsgueter_Verbannen 5).
+static func get_banishes_left(state: RunUpgradeState, config: UpgradePoolConfig) -> int:
+	return config.base_banishes_per_run + state.extra_banishes - state.banishes_used
+
+
+## Darf diese Karte jetzt verbannt werden? Nur mit übrigen Verbannungen, Verschmelzung und
+## Ersatzkarten nur, wenn die Config es erlaubt.
+static func can_banish(
+	option: AbilityUpgradeOption, state: RunUpgradeState, config: UpgradePoolConfig
+) -> bool:
+	if get_banishes_left(state, config) <= 0:
+		return false
+	if option.is_fusion() and not config.fusion_banishable:
+		return false
+	return config.filler_banishable or not config.filler_upgrade_ids.has(option.id)
+
+
+## Verbannt die Karte an `index` und ersetzt nur sie durch eine neu gezogene (gleiche Ziehung, ohne
+## Duplikat zu den übrigen Karten); ist nichts mehr ziehbar, durch eine Ersatzkarte, sonst fällt sie
+## weg. Der Pity-Zähler bleibt (die verbannte Karte war angeboten). Ohne erlaubtes Verbannen bleiben
+## die Karten, wie sie sind.
+static func replace_card(
+	cards: Array[AbilityUpgradeOption],
+	index: int,
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	if index < 0 or index >= cards.size() or not can_banish(cards[index], state, config):
+		return cards
+	state.banish(cards[index].id)
+	var others := cards.duplicate()
+	others.remove_at(index)
+	var drawable := _find_drawable_options(state, options, config)
+	var replacement := _draw_by_rarity(drawable, others, config, rng)
+	if replacement == null:
+		for filler in _pick_fillers(state, options, config):
+			if not others.has(filler):
+				replacement = filler
+				break
+	var replaced := cards.duplicate()
+	if replacement == null:
+		replaced.remove_at(index)
+	else:
+		replaced[index] = replacement
+	return replaced
+
+
+## Die Namen der Verschmelzungen, die diese Option als Bestandteil brauchen (für den Hinweis
+## „Feuersturm ist danach nicht mehr möglich“).
+static func find_fusions_needing(
+	option: AbilityUpgradeOption, options: Array[AbilityUpgradeOption]
+) -> Array[String]:
+	var names: Array[String] = []
+	for candidate in options:
+		if candidate.is_fusion() and candidate.fusion_requires_ids.has(option.id):
+			names.append(candidate.label)
+	return names
 
 
 static func _find_drawable_options(

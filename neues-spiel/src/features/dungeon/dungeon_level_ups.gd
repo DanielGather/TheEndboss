@@ -44,6 +44,7 @@ static func create(
 	level_ups._set_paused = set_paused
 	level_ups._apply_option = apply_option
 	overlay.reroll_requested.connect(level_ups.reroll)
+	overlay.banish_requested.connect(level_ups.banish)
 	return level_ups
 
 
@@ -96,6 +97,34 @@ func reroll() -> void:
 		_present(choices)
 
 
+## Der Spieler verbannt diese Karte (PRD_Verbrauchsgueter_Verbannen 5): Nur sie wird ersetzt; ohne
+## übrige Verbannung bleibt alles. Bleibt gar keine Karte, verfällt das Level-up wie eins ohne
+## Optionen.
+func banish(option_id: String) -> void:
+	var index := -1
+	for offered_index in _offered.size():
+		if _offered[offered_index].id == option_id:
+			index = offered_index
+	var replaced := UpgradeRoller.replace_card(
+		_offered,
+		index,
+		_run.get_leveling().get_upgrades(),
+		_filter_options(),
+		_content.upgrade_pool,
+		_rng
+	)
+	if replaced == _offered:
+		return
+	if not replaced.is_empty():
+		_present(replaced)
+		return
+	_offered = []
+	_overlay.hide_choices()
+	_set_paused.call(false)
+	if not offer_next():
+		resumed.emit()
+
+
 ## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
 func give_dev(option_id: String) -> void:
 	var option := _content.abilities.get_upgrade(option_id)
@@ -111,15 +140,22 @@ func _present(choices: Array[AbilityUpgradeOption]) -> void:
 	_offered = choices
 	var should_pause := _content.dungeon_config.pause_on_level_up
 	_set_paused.call(should_pause)
-	_overlay.show_run_choices(choices, _run.get_leveling(), should_pause)
+	_overlay.show_run_choices(
+		choices, _run.get_leveling(), should_pause, _content.abilities.upgrades
+	)
 	offered.emit(choices)
 
 
 func _build_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
-	var options := LevelUpChoices.filter_for_run(
+	return _run.get_leveling().roll_level_up(
+		_filter_options(), _content.upgrade_pool, _rng, is_reroll
+	)
+
+
+func _filter_options() -> Array[AbilityUpgradeOption]:
+	return LevelUpChoices.filter_for_run(
 		_content.abilities.upgrades,
 		_content.dev_config.get_disabled_ability_ids(_is_debug_build),
 		GameState.get_chosen_mastery_node_ids(),
 		only_legendary
 	)
-	return _run.get_leveling().roll_level_up(options, _content.upgrade_pool, _rng, is_reroll)

@@ -126,6 +126,16 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 ## Knopf unter den Karten zum Neu-Würfeln; Platzhalter `{key}` (Taste), `{left}` (übrige Versuche)
 ## und `{total}` (Versuche im Lauf).
 @export var level_up_reroll_format: String = "Neu würfeln [{key}] · noch {left} von {total}"
+## Knopf oben rechts auf einer Karte (PRD_Verbrauchsgueter_Verbannen 5); verbannt sie für den Lauf.
+@export var banish_button_text: String = "Verbannen"
+## Tooltip dieses Knopfes; Platzhalter `{key}` (Taste, z. B. „Umschalt+1“).
+@export var banish_tooltip_format: String = "Für den Rest des Laufs entfernen [{key}]"
+## Zusatz im Tooltip, wenn die Karte Bestandteil einer Verschmelzung ist; Platzhalter `{fusions}`.
+@export var banish_fusion_warning_format: String = "{fusions} ist danach nicht mehr möglich."
+## Übrige Verbannungen neben dem Knopf zum Neu-Würfeln; Platzhalter `{left}`.
+@export var banishes_format: String = "Verbannen: {left}"
+## Die verbannten Karten dieses Laufs; Platzhalter `{names}`.
+@export var banished_list_format: String = "Verbannt: {names}"
 ## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
 ## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
@@ -407,6 +417,10 @@ func validate() -> Array[String]:
 		"level_up_prompt_format": PackedStringArray(["level"]),
 		"level_up_hint_format": PackedStringArray(["previous", "next", "accept", "numbers"]),
 		"level_up_reroll_format": PackedStringArray(["key", "left", "total"]),
+		"banish_tooltip_format": PackedStringArray(["key"]),
+		"banish_fusion_warning_format": PackedStringArray(["fusions"]),
+		"banishes_format": PackedStringArray(["left"]),
+		"banished_list_format": PackedStringArray(["names"]),
 		"rarity_common_text": PackedStringArray(),
 		"rarity_rare_text": PackedStringArray(),
 		"rarity_epic_text": PackedStringArray(),

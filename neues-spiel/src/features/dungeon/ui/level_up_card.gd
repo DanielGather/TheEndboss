@@ -12,6 +12,8 @@ extends MarginContainer
 
 ## Der Spieler hat dieses Upgrade gewählt (Klick oder Enter).
 signal chosen(option_id: String)
+## Der Spieler will diese Karte verbannen (Knopf oben rechts, PRD_Verbrauchsgueter_Verbannen 5).
+signal banish_requested(option_id: String)
 
 const ShimmerShader = preload("res://src/ui/card_shimmer.gdshader")
 
@@ -32,10 +34,12 @@ var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 @onready var _strength_label: Label = %StrengthLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _picks_label: Label = %PicksLabel
+@onready var _banish_button: Button = %BanishButton
 
 
 func _ready() -> void:
 	_frame.pressed.connect(_on_frame_pressed)
+	_banish_button.pressed.connect(func() -> void: banish_requested.emit(_option_id))
 	resized.connect(_update_pivot)
 
 
@@ -78,9 +82,27 @@ func show_option(
 		_play_entry(ui_config)
 
 
+## Zeigt den Knopf zum Verbannen (nur, wenn die Karte jetzt verbannt werden darf) mit Text und
+## Tooltip.
+func show_banish(is_banishable: bool, button_text: String, tooltip: String) -> void:
+	_banish_button.visible = is_banishable
+	_banish_button.text = button_text
+	_banish_button.tooltip_text = tooltip
+
+
+func is_banish_shown() -> bool:
+	return _banish_button.visible
+
+
+## Die Karte fährt ein (nach dem Verbannen ihrer Vorgängerin).
+func play_entry(ui_config: DungeonUiConfig) -> void:
+	_play_entry(ui_config)
+
+
 ## Sperrt oder gibt die Karte frei (gegen versehentliche Klicks direkt nach dem Erscheinen).
 func set_locked(is_locked: bool) -> void:
 	_frame.disabled = is_locked
+	_banish_button.disabled = is_locked
 
 
 ## Die Seltenheit der gezeigten Option.

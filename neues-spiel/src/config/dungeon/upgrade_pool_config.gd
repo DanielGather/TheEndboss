@@ -15,6 +15,15 @@ extends Resource
 ## 0 = aus). Beispiel: 5.
 @export var rerolls_per_run: int = 5
 
+@export_group("Verbannen")
+## Verbannungen je Lauf ohne Verbrauchsgüter und Relikte (PRD_Verbrauchsgueter_Verbannen 5.1; 0 =
+## nur über Quellen wie das Bannsiegel).
+@export var base_banishes_per_run: int = 0
+## Dürfen Verschmelzungskarten verbannt werden?
+@export var fusion_banishable: bool = false
+## Dürfen Ersatzkarten (Heilung, EXP) verbannt werden?
+@export var filler_banishable: bool = false
+
 @export_group("Seltenheit – Ziehchancen pro Karte")
 ## Relatives Gewicht von Normal. Die Gewichte werden auf 100 % normiert; Beispiel: 75.
 @export var weight_common: float = 75.0
@@ -97,6 +106,10 @@ func validate() -> Array[String]:
 		)
 	if rerolls_per_run < 0:
 		problems.append("rerolls_per_run darf nicht negativ sein (ist %d)." % rerolls_per_run)
+	if base_banishes_per_run < 0:
+		problems.append(
+			"base_banishes_per_run darf nicht negativ sein (ist %d)." % base_banishes_per_run
+		)
 	for weight_name: String in ["weight_common", "weight_rare", "weight_epic", "weight_legendary"]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(weight_name, get(weight_name))

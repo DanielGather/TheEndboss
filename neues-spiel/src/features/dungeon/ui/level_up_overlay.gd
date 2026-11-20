@@ -10,7 +10,9 @@ extends Control
 ## pausiert beim Level-up (`pause_on_level_up`). Bedienung mit der Maus (Klick auf eine Karte) und
 ## mit der Tastatur: Die erste Karte hat den Fokus, `ui_left`/`ui_right` wechseln (ohne aus der
 ## Reihe zu laufen), `ui_accept` wählt, die Zifferntasten (`level_up_choice_1` ...) wählen die Karte
-## direkt. Direkt nach dem Erscheinen sind die Karten kurz gesperrt (`level_up_input_lock_ms`),
+## direkt, mit Umschalt (`level_up_banish_1` ...) verbannen sie sie (PRD_Verbrauchsgueter_Verbannen
+## 5, nur mit übrigen Verbannungen; darunter Zähler und die Liste der verbannten Karten). Direkt
+## nach dem Erscheinen sind die Karten kurz gesperrt (`level_up_input_lock_ms`),
 ## damit kein Klick im Gefecht versehentlich wählt. Es entscheidet nichts: Es meldet die Wahl
 ## (`upgrade_chosen`), die Welt wendet sie an.
 
@@ -18,6 +20,8 @@ extends Control
 signal upgrade_chosen(option_id: String)
 ## Der Spieler will die Karten neu würfeln.
 signal reroll_requested
+## Der Spieler will diese Karte verbannen.
+signal banish_requested(option_id: String)
 
 ## Überschrift, Texte, Stärke der Upgrades und Breite der Karten.
 @export var ui_config: DungeonUiConfig
@@ -27,6 +31,8 @@ signal reroll_requested
 @export var upgrade_pool: UpgradePoolConfig
 
 var _lock_remaining_ms: float = 0.0
+## Die Stelle der zuletzt verbannten Karte: Ihre Nachfolgerin fährt ein (-1 = keine).
+var _replaced_index: int = -1
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _title_label: Label = %TitleLabel
@@ -34,6 +40,8 @@ var _lock_remaining_ms: float = 0.0
 @onready var _cards: HBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
 @onready var _reroll_button: Button = %RerollButton
+@onready var _banish_label: Label = %BanishLabel
+@onready var _banished_label: Label = %BanishedLabel
 
 
 func _ready() -> void:
@@ -74,6 +82,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var cards := get_cards()
 	for card_index in cards.size():
+		var banish_action := StringName("level_up_banish_%d" % (card_index + 1))
+		if event.is_action_pressed(banish_action) and cards[card_index].is_banish_shown():
+			get_viewport().set_input_as_handled()
+			_on_banish_requested(cards[card_index].get_option_id())
+			return
+	for card_index in cards.size():
 		if event.is_action_pressed(StringName("level_up_choice_%d" % (card_index + 1))):
 			get_viewport().set_input_as_handled()
 			_on_card_chosen(cards[card_index].get_option_id())
@@ -106,18 +120,88 @@ func show_choices(
 	_play_legendary_sound(options)
 
 
-## Zeigt die Karten dieses Laufs samt Knopf zum Neu-Würfeln. Ohne Pause (`pauses_world` falsch)
-## liefe das Overlay sonst nicht (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
+## Zeigt die Karten dieses Laufs samt Knopf zum Neu-Würfeln (Config plus Würfelmarken), den Knöpfen
+## zum Verbannen, dem Zähler und der Liste der verbannten Karten (`all_options` für deren Namen und
+## die Verschmelzungen). Ohne Pause (`pauses_world` falsch) liefe das Overlay sonst nicht
+## (`PROCESS_MODE_WHEN_PAUSED`) und nähme keine Wahl.
 func show_run_choices(
-	options: Array[AbilityUpgradeOption], leveling: RunLeveling, pauses_world: bool
+	options: Array[AbilityUpgradeOption],
+	leveling: RunLeveling,
+	pauses_world: bool,
+	all_options: Array[AbilityUpgradeOption] = []
 ) -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED if pauses_world else Node.PROCESS_MODE_ALWAYS
 	var is_new_level_up := not visible
 	show_choices(options, leveling.get_offered_level(), leveling.get_pick_counts())
-	var total := upgrade_pool.rerolls_per_run
-	show_rerolls(total - leveling.get_upgrades().rerolls_used, total)
+	var state := leveling.get_upgrades()
+	show_rerolls(
+		UpgradeRoller.get_rerolls_left(state, upgrade_pool),
+		upgrade_pool.rerolls_per_run + state.extra_rerolls
+	)
+	_show_banishing(state, all_options)
+	if _replaced_index >= 0 and _replaced_index < get_cards().size():
+		get_cards()[_replaced_index].play_entry(ui_config)
+	_replaced_index = -1
 	if is_new_level_up:
 		_play_level_up_sound()
+
+
+## Knöpfe zum Verbannen je Karte, der Zähler (nur, wenn der Lauf Verbannungen hat) und die Liste
+## der verbannten Karten.
+func _show_banishing(state: RunUpgradeState, all_options: Array[AbilityUpgradeOption]) -> void:
+	var cards := get_cards()
+	for card_index in cards.size():
+		var option := _find_option(all_options, cards[card_index].get_option_id())
+		var key := InputActionText.get_key_text(StringName("level_up_banish_%d" % (card_index + 1)))
+		var tooltip := ui_config.banish_tooltip_format.format({"key": key})
+		var fusions: Array[String] = []
+		if option != null:
+			fusions = UpgradeRoller.find_fusions_needing(option, all_options)
+		if not fusions.is_empty():
+			var warning := ui_config.banish_fusion_warning_format.format(
+				{"fusions": ", ".join(fusions)}
+			)
+			tooltip += "\n" + warning
+		var is_banishable := (
+			option != null and UpgradeRoller.can_banish(option, state, upgrade_pool)
+		)
+		cards[card_index].show_banish(is_banishable, ui_config.banish_button_text, tooltip)
+		if not cards[card_index].banish_requested.is_connected(_on_banish_requested):
+			cards[card_index].banish_requested.connect(_on_banish_requested)
+	var banishes_total := upgrade_pool.base_banishes_per_run + state.extra_banishes
+	_banish_label.visible = banishes_total > 0
+	_banish_label.text = ui_config.banishes_format.format(
+		{"left": str(UpgradeRoller.get_banishes_left(state, upgrade_pool))}
+	)
+	var names: Array[String] = []
+	for banished_id in state.get_banished_ids():
+		var banished := _find_option(all_options, banished_id)
+		names.append(banished.label if banished != null else banished_id)
+	_banished_label.visible = not names.is_empty()
+	_banished_label.text = ui_config.banished_list_format.format({"names": ", ".join(names)})
+
+
+## Die Zeile mit den verbannten Karten, die gerade zu sehen ist (leer ohne).
+func get_banished_text() -> String:
+	return _banished_label.text if _banished_label.visible else ""
+
+
+func _on_banish_requested(option_id: String) -> void:
+	if not visible or _lock_remaining_ms > 0.0:
+		return
+	for card_index in get_cards().size():
+		if get_cards()[card_index].get_option_id() == option_id:
+			_replaced_index = card_index
+	banish_requested.emit(option_id)
+
+
+static func _find_option(
+	all_options: Array[AbilityUpgradeOption], option_id: String
+) -> AbilityUpgradeOption:
+	for option in all_options:
+		if option.id == option_id:
+			return option
+	return null
 
 
 ## Zeigt den Knopf zum Neu-Würfeln mit den übrigen Versuchen; bei 0 ist er gesperrt. Ohne
