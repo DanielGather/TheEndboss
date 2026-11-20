@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/dungeon/ui/chest_reveal_row.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="2_icon"]
+
+[node name="ChestRevealRow" type="VBoxContainer"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+script = ExtResource("1_script")
+item_icon_scene = ExtResource("2_icon")
+
+[node name="SummaryLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="CardRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WideGapHBox"
+alignment = 1
+
+[node name="SkipHintLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1

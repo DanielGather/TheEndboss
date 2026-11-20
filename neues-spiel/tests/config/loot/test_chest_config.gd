@@ -61,7 +61,8 @@ func test_the_field_values_of_the_prd() -> void:
 
 func test_the_reveal_values_of_the_prd() -> void:
 	var reveal := _config.reveal
-	assert_eq(reveal.texture.resource_path, "res://assets/items/schatztruhe.png")
+	var original := (reveal.texture as AtlasTexture).atlas
+	assert_eq(original.resource_path, "res://assets/items/schatztruhe.png", "das Original")
 	assert_eq(reveal.shake_s, 0.5)
 	assert_eq(reveal.delay_between_s, 0.3)
 	assert_gt(reveal.gold_shake_s, reveal.shake_s, "Gold wackelt länger")

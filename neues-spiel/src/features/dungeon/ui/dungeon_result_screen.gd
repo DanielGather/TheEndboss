@@ -8,6 +8,10 @@ extends Control
 ## zum ersten Eisenerz (PRD_Beute_Fortschrittskette 6), in der Akzentfarbe; der Text selbst sagt,
 ## worum es geht.
 ##
+## Über der Beute öffnen sich die eingesammelten Truhen nacheinander (`ChestRevealRow`, PRD 8.3);
+## ein Klick oder die Leertaste öffnet alle übrigen sofort und drückt dabei keinen Knopf. Bei den
+## Zahlen steht, ob ein Schatz-Goblin erlegt wurde oder entkommen ist (PRD 9).
+##
 ## Ein Baustein: Er zeigt das Ergebnis, das die Welt schon gebucht hat, und fasst den `GameState`
 ## nicht an (Namen und Symbole kommen aus dem `GameContent`, den die Welt mitgibt). Wiederholen und
 ## Zurück meldet er als Wunsch (Regel 10).
@@ -35,6 +39,8 @@ signal passive_tree_requested
 @onready var _level_label: Label = %LevelLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _damage_label: Label = %DamageLabel
+@onready var _goblin_label: Label = %GoblinLabel
+@onready var _chest_row: ChestRevealRow = %ChestRow
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
 @onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _loot_heading_label: Label = %LootHeadingLabel
@@ -56,6 +62,44 @@ func _ready() -> void:
 	_back_button.pressed.connect(back_requested.emit)
 	_mastery_row.talents_requested.connect(talents_requested.emit)
 	_level_up_row.passive_tree_requested.connect(passive_tree_requested.emit)
+
+
+## Klick oder Leertaste, während sich Truhen öffnen: alle übrigen sofort öffnen. Das Ereignis ist
+## damit verbraucht, sonst würde es auch den Knopf im Fokus drücken.
+func _input(event: InputEvent) -> void:
+	if not visible or not _chest_row.is_revealing():
+		return
+	var is_click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed
+	if not is_click and not event.is_action_pressed(&"ui_accept"):
+		return
+	_chest_row.skip()
+	get_viewport().set_input_as_handled()
+
+
+## Die Truhen des Laufs (öffnen sich nacheinander) und der Schatz-Goblin des Laufs.
+func show_chests_and_goblin(
+	chest_log: ChestRunLog,
+	chests: ChestConfig,
+	goblins: TreasureGoblinStats,
+	game_content: GameContent
+) -> void:
+	_chest_row.show_chests(chest_log, chests, game_content, ui_config.loot_entry_format)
+	_goblin_label.visible = goblins.seen > 0
+	_goblin_label.text = (
+		ui_config.result_goblin_killed_text
+		if goblins.killed > 0
+		else ui_config.result_goblin_escaped_text
+	)
+
+
+## Die Truhen-Reihe (für Tests).
+func get_chest_row() -> ChestRevealRow:
+	return _chest_row
+
+
+## Die Zeile zum Schatz-Goblin, die gerade zu sehen ist (leer ohne).
+func get_goblin_text() -> String:
+	return _goblin_label.text if _goblin_label.visible else ""
 
 
 ## Zeigt die Berichte nach der Buchung: Talentbaum, Level-up und den Einmal-Hinweis zur Beute.

@@ -254,6 +254,10 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var level_format: String = "Erreichtes Level: {level}"
 ## Kills; Platzhalter `{kills}`. Referenz: "Kills: 12".
 @export var result_kills_format: String = "Kills: {kills}"
+## Zeile, wenn in diesem Lauf ein Schatz-Goblin erlegt wurde (PRD_Beute_Fortschrittskette 9).
+@export var result_goblin_killed_text: String = "Schatz-Goblin erlegt"
+## Zeile, wenn er entkommen ist.
+@export var result_goblin_escaped_text: String = "Schatz-Goblin entkommen"
 ## Schaden (neu); Platzhalter `{damage}` (ganze Zahl mit Tausenderpunkt).
 @export var damage_format: String = "Schaden: {damage}"
 ## Überschrift über der Beute. Referenz: "Beute:".
@@ -420,6 +424,8 @@ func validate() -> Array[String]:
 		"duration_format": PackedStringArray(["time"]),
 		"level_format": PackedStringArray(["level"]),
 		"result_kills_format": PackedStringArray(["kills"]),
+		"result_goblin_killed_text": PackedStringArray(),
+		"result_goblin_escaped_text": PackedStringArray(),
 		"damage_format": PackedStringArray(["damage"]),
 		"loot_heading": PackedStringArray(),
 		"loot_entry_format": PackedStringArray(["quantity", "name"]),

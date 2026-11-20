@@ -857,8 +857,9 @@ func _finish() -> void:
 		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
 		result.elapsed_seconds
 	)
+	var goblins := _goblin.finish()
 	var reports := DungeonRunBooking.book(
-		result, _dungeon, _tier, is_cleared, _loot.get_pity(), _goblin.finish()
+		result, _dungeon, _tier, is_cleared, _loot.get_pity(), goblins
 	)
 	_result_screen.show_reports(reports)
 	restart_dungeon_id = _dungeon.id
@@ -867,6 +868,9 @@ func _finish() -> void:
 	_hud.visible = false
 	_refresh_ability_list()
 	_result_screen.show_result(result, GameState.game_content)
+	_result_screen.show_chests_and_goblin(
+		_loot.get_chest_log(), _content.chests, goblins, GameState.game_content
+	)
 	var highest_after := DungeonProgress.get_highest_unlocked_tier(
 		_get_progress(), _dungeon, _config
 	)

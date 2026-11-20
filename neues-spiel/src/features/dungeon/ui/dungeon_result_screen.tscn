@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/features/talents/mastery_result_row.tscn" id="5_mastery"]
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/level_up_result_row.tscn" id="6_level_up"]
 [ext_resource type="Script" path="res://src/ui/loot_list_view.gd" id="7_loot_list"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/ui/chest_reveal_row.tscn" id="8_chests"]
 
 [node name="DungeonResultScreen" type="Control"]
 visible = false
@@ -76,11 +77,21 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="GoblinLabel" type="Label" parent="Center/Panel/Numbers"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+
 [node name="MasteryRow" parent="Center/Panel" instance=ExtResource("5_mastery")]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="LevelUpRow" parent="Center/Panel" instance=ExtResource("6_level_up")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChestRow" parent="Center/Panel" instance=ExtResource("8_chests")]
 unique_name_in_owner = true
 layout_mode = 2
 

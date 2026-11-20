@@ -15,9 +15,13 @@ script = ExtResource("2_w1xmi")
 texture = ExtResource("3_fl0kl")
 motion = SubResource("Resource_sqlvj")
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_reveal"]
+atlas = ExtResource("5_iyd37")
+region = Rect2(280, 306, 696, 644)
+
 [sub_resource type="Resource" id="Resource_274mj"]
 script = ExtResource("4_6oma8")
-texture = ExtResource("5_iyd37")
+texture = SubResource("AtlasTexture_reveal")
 
 [resource]
 script = ExtResource("6_bw8wr")
