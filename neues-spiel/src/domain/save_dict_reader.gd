@@ -52,7 +52,12 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
 const _META_PROGRESSION_KEYS: Array[String] = [
-	"total_kill_count", "passive_nodes", "loot_pity", "first_iron_found"
+	"total_kill_count",
+	"passive_nodes",
+	"loot_pity",
+	"first_iron_found",
+	"consumables",
+	"first_consumable_found",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -354,7 +359,9 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		kills,
 		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label),
 		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label),
-		_read_bool(document["first_iron_found"], "%s.first_iron_found" % label)
+		_read_bool(document["first_iron_found"], "%s.first_iron_found" % label),
+		_read_loot_pity(document["consumables"], "%s.consumables" % label),
+		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label)
 	)
 
 

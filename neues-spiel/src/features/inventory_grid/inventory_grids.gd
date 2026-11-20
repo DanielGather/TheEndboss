@@ -226,7 +226,7 @@ func _get_container_title(container_id: String) -> String:
 func _on_dungeon_loot_lost(lost_quantities: Dictionary[String, int]) -> void:
 	var messages: Array[String] = []
 	for item_id in lost_quantities:
-		var item_name := GameState.game_content.get_item(item_id).display_name
+		var item_name := GameState.game_content.get_display_name(item_id)
 		messages.append(ui_config.toast_loot_lost_format % [lost_quantities[item_id], item_name])
 	_window_manager.show_toast(" · ".join(messages))
 

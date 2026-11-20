@@ -38,6 +38,8 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 			"passive_nodes": ["glut:path:0", "glut:path:1"],
 			"loot_pity": {},
 			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false,
 		}
 	)
 
@@ -67,7 +69,14 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION, "bis zur aktuellen Version")
 	assert_eq(
 		upgraded["meta_progression"],
-		{"total_kill_count": 0, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
+		{
+			"total_kill_count": 0,
+			"passive_nodes": [],
+			"loot_pity": {},
+			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false
+		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 0)
@@ -83,7 +92,14 @@ func test_a_version_13_document_gets_an_empty_list_of_passive_nodes() -> void:
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
 		upgraded["meta_progression"],
-		{"total_kill_count": 7, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
+		{
+			"total_kill_count": 7,
+			"passive_nodes": [],
+			"loot_pity": {},
+			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false
+		}
 	)
 
 
@@ -104,7 +120,9 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 			"total_kill_count": 70,
 			"passive_nodes": ["glut:path:0"],
 			"loot_pity": {},
-			"first_iron_found": false
+			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
@@ -113,7 +131,14 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 
 func test_negative_kills_are_rejected() -> void:
 	var document := _document_with(
-		{"total_kill_count": -1, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
+		{
+			"total_kill_count": -1,
+			"passive_nodes": [],
+			"loot_pity": {},
+			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false
+		}
 	)
 
 	assert_rejected(
@@ -129,7 +154,9 @@ func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 					"total_kill_count": 5,
 					"passive_nodes": [3],
 					"loot_pity": {},
-					"first_iron_found": false
+					"first_iron_found": false,
+					"consumables": {},
+					"first_consumable_found": false
 				}
 			)
 		),

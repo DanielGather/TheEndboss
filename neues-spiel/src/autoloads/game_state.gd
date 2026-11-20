@@ -42,6 +42,8 @@ signal grid_changed
 ## Beim Ablegen der Beute eines Dungeon-Laufs war kein Platz mehr (Item-ID -> verfallene Menge).
 ## Die UI zeigt dazu "Lager voll" (PRD Inventar 4.5).
 signal dungeon_loot_lost(lost_quantities: Dictionary[String, int])
+## Der Bestand an Verbrauchsgütern hat sich geändert (Beute, Verbrauch, Dev-Werkzeug).
+signal consumables_changed
 ## Upgrade-Stufen haben sich geändert.
 signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
@@ -1071,10 +1073,23 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	if not DungeonLoot.has_dungeon_loot(loot):
 		return Outcome.success()
 
-	var booking := DungeonLoot.apply_dungeon_loot(save_data.holdings, loot, game_content)
-	_commit(save_data.with_holdings(booking.holdings))
-	if not booking.lost_quantities.is_empty():
-		dungeon_loot_lost.emit(booking.lost_quantities)
+	var materials: Dictionary[String, int] = {}
+	var consumables := ConsumableStock.split_off(loot, game_content.consumables, materials)
+	var lost: Dictionary[String, int] = {}
+	if not consumables.is_empty():
+		var stock := ConsumableStock.add(
+			save_data.meta_progression.consumables, consumables, game_content.consumables
+		)
+		var meta := save_data.meta_progression.with_consumables(stock.stock)
+		_commit(save_data.with_meta_progression(meta))
+		lost.merge(stock.lost)
+		consumables_changed.emit()
+	if DungeonLoot.has_dungeon_loot(materials):
+		var booking := DungeonLoot.apply_dungeon_loot(save_data.holdings, materials, game_content)
+		_commit(save_data.with_holdings(booking.holdings))
+		lost.merge(booking.lost_quantities)
+	if not lost.is_empty():
+		dungeon_loot_lost.emit(lost)
 	return Outcome.success()
 
 
@@ -1100,6 +1115,63 @@ func record_dungeon_run(run_goblins: TreasureGoblinStats) -> Outcome:
 		)
 	)
 	return Outcome.success()
+
+
+## Das erste Verbrauchsgut (PRD_Verbrauchsgueter_Verbannen 9): Steht eins in der gebuchten Beute und
+## wurde noch nie eins gefunden, merkt sich der Spielstand das. Gibt dann den Text des
+## Einmal-Hinweises zurück, sonst einen leeren Text (auch ohne Spiel).
+func note_first_consumable(loot: Dictionary[String, int]) -> String:
+	if not has_game() or save_data.meta_progression.first_consumable_found:
+		return ""
+	var remaining: Dictionary[String, int] = {}
+	if ConsumableStock.split_off(loot, game_content.consumables, remaining).is_empty():
+		return ""
+	var meta := save_data.meta_progression.with_first_consumable_found()
+	_commit(save_data.with_meta_progression(meta))
+	return game_content.consumables.first_found_hint_text
+
+
+## Der Bestand an Verbrauchsgütern (ID -> Anzahl; ohne Spiel leer). Eine Kopie.
+func get_consumable_stock() -> Dictionary[String, int]:
+	if not has_game():
+		return {}
+	return save_data.meta_progression.consumables.duplicate()
+
+
+## Verbraucht die eingesetzten Verbrauchsgüter beim Start eines Laufs (PRD_Verbrauchsgueter_
+## Verbannen 7): begrenzt auf Bestand und `max_per_run`, nie unter 0. Gibt die tatsächlich
+## verbrauchten zurück (für `RunModifiersBuilder`); ohne Spiel keine.
+func consume_for_run(wanted: Dictionary[String, int]) -> Dictionary[String, int]:
+	if not has_game():
+		return {}
+	var meta := save_data.meta_progression
+	var used := RunModifiersBuilder.clamp_to_stock(
+		wanted, meta.consumables, game_content.consumables
+	)
+	if used.is_empty():
+		return used
+	var remaining := ConsumableStock.take(meta.consumables, used)
+	_commit(save_data.with_meta_progression(meta.with_consumables(remaining)))
+	consumables_changed.emit()
+	return used
+
+
+## Dev-Werkzeug (nur Debug-Build): von jedem Verbrauchsgut `amount` dazu, oder mit 0 alles leeren.
+func give_dev_consumables(amount: int) -> void:
+	if not has_game() or not OS.is_debug_build():
+		return
+	var stock: Dictionary[String, int] = {}
+	if amount > 0:
+		var gains: Dictionary[String, int] = {}
+		for consumable in game_content.consumables.consumables:
+			gains[consumable.id] = amount
+		stock = (
+			ConsumableStock
+			. add(save_data.meta_progression.consumables, gains, game_content.consumables)
+			. stock
+		)
+	_commit(save_data.with_meta_progression(save_data.meta_progression.with_consumables(stock)))
+	consumables_changed.emit()
 
 
 ## Das erste Eisenerz (PRD_Beute_Fortschrittskette 6): Steht das Item der `LootFeedbackConfig` in

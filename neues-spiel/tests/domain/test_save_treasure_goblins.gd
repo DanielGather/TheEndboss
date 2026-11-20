@@ -65,7 +65,7 @@ func test_a_version_17_document_starts_at_zero() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 18)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["account_stats"]["treasure_goblins_seen"], 0)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.account_stats.dungeon_run_count, 0)

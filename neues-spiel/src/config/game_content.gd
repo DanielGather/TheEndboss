@@ -62,6 +62,8 @@ extends Resource
 @export var boss_loot_tables: Array[BossLootTable] = []
 ## Rückmeldungen zur Beute (Einmal-Hinweis beim ersten Eisenerz, PRD_Beute_Fortschrittskette 6).
 @export var loot_feedback: LootFeedbackConfig
+## Die Verbrauchsgüter (PRD_Verbrauchsgueter_Verbannen 4.2); ihre IDs dürfen keine Items sein.
+@export var consumables: ConsumableCatalog
 
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
@@ -139,6 +141,16 @@ func get_jewelcrafting_recipe(recipe_id: String) -> JewelcraftingRecipeDef:
 
 
 ## Der Boss mit dieser ID, oder null, wenn es keinen gibt.
+## Der Name eines Items oder Verbrauchsguts (für Hinweise wie „Lager voll“); die ID, wenn es keins
+## gibt.
+func get_display_name(item_id: String) -> String:
+	var item := get_item(item_id)
+	if item != null:
+		return item.display_name
+	var consumable := consumables.get_consumable(item_id) if consumables != null else null
+	return consumable.display_name if consumable != null else item_id
+
+
 ## Die Namen der Bosse (Boss-ID -> Name), z. B. für den Sperrtext eines Dungeons.
 func get_boss_names() -> Dictionary[String, String]:
 	var names: Dictionary[String, String] = {}
@@ -326,6 +338,18 @@ func _validate_configs() -> Array[String]:
 		var iron_id := loot_feedback.first_iron_item_id
 		if not iron_id.is_empty() and get_item(iron_id) == null:
 			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
+	if consumables == null:
+		problems.append("consumables fehlt.")
+	else:
+		_append_prefixed(problems, "consumables", consumables.validate())
+		for consumable in consumables.consumables:
+			if consumable != null and get_item(consumable.id) != null:
+				problems.append(
+					(
+						'consumables: "%s" ist zugleich ein Item (eine ID gehört in einen Katalog).'
+						% consumable.id
+					)
+				)
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
 		var skill_config := get_skill_config(skill_type)
@@ -664,6 +688,8 @@ func _find_loot_table_reference_problems(
 	var problems: Array[String] = []
 	for entry in table.get_all_entries():
 		if entry.item_id.is_empty():
+			continue
+		if consumables != null and consumables.has_consumable(entry.item_id):
 			continue
 		var dropped_item := get_item(entry.item_id)
 		if dropped_item == null:

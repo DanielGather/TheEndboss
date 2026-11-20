@@ -53,11 +53,14 @@ extends RefCounted
 ## und die Schatz-Goblins (erschienen, erlegt, entkommen); ein Dokument der Version 17 beginnt bei
 ## 0.
 ##
+## Version 19 (PRD_Verbrauchsgueter_Verbannen 4.3, 9): `meta_progression.consumables` (Bestand an
+## Verbrauchsgütern) und `first_consumable_found`; ein Dokument der Version 18 beginnt leer.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 18
+const SCHEMA_VERSION: int = 19
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -563,6 +566,8 @@ func _meta_to_dictionary() -> Dictionary:
 		"passive_nodes": Array(meta_progression.passive_node_ids),
 		"loot_pity": _int_map_to_dictionary(meta_progression.loot_pity),
 		"first_iron_found": meta_progression.first_iron_found,
+		"consumables": _int_map_to_dictionary(meta_progression.consumables),
+		"first_consumable_found": meta_progression.first_consumable_found,
 	}
 
 

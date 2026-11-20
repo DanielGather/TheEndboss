@@ -19,6 +19,8 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"passive_nodes": [],
 		"loot_pity": loot_pity,
 		"first_iron_found": false,
+		"consumables": {},
+		"first_consumable_found": false,
 	}
 	return document
 
@@ -74,7 +76,9 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 			"total_kill_count": 70,
 			"passive_nodes": ["glut:path:0"],
 			"loot_pity": {},
-			"first_iron_found": false
+			"first_iron_found": false,
+			"consumables": {},
+			"first_consumable_found": false
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

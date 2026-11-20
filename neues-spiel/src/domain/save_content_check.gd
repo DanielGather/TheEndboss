@@ -40,12 +40,27 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 		_check_instance_ids,
 		_check_item_upgrades,
 		_check_item_qualities,
-		_check_artwork_effects
+		_check_artwork_effects,
+		_check_consumables
 	]
 	for single_check in checks:
 		var outcome: Outcome = single_check.call(save_data, game_content)
 		if not outcome.is_ok:
 			return outcome
+	return Outcome.success()
+
+
+## Jedes Verbrauchsgut im Bestand gibt es im Katalog (SAVE_UNKNOWN_CONSUMABLE sonst).
+static func _check_consumables(save_data: SaveData, game_content: GameContent) -> Outcome:
+	for consumable_id in save_data.meta_progression.consumables:
+		if (
+			game_content.consumables == null
+			or not game_content.consumables.has_consumable(consumable_id)
+		):
+			return Outcome.failure(
+				ErrorCodes.SAVE_UNKNOWN_CONSUMABLE,
+				'meta_progression.consumables: "%s" ist kein Verbrauchsgut.' % consumable_id
+			)
 	return Outcome.success()
 
 

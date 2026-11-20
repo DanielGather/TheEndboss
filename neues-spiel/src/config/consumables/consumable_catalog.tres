@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ConsumableCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/config/consumables/consumable_catalog.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/config/consumables/consumable_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://src/config/consumables/wuerfelmarke.tres" id="3_dice"]
+[ext_resource type="Resource" path="res://src/config/consumables/bannsiegel.tres" id="4_seal"]
+[ext_resource type="Resource" path="res://src/config/consumables/startfunke.tres" id="5_spark"]
+
+[resource]
+script = ExtResource("1_script")
+consumables = Array[ExtResource("2_def")]([ExtResource("3_dice"), ExtResource("4_seal"), ExtResource("5_spark")])

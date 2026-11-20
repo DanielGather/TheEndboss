@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ConsumableDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/consumables/consumable_def.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wuerfelmarke"
+display_name = "Würfelmarke"
+description = "+{wert} Reroll in diesem Lauf."
+placeholder_shape = 0
+placeholder_color = Color(0.85, 0.85, 0.95, 1)
+max_per_run = 3
+extra_rerolls = 1

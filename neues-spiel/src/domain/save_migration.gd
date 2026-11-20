@@ -43,6 +43,8 @@ const _VERSION_WITH_LOOT_PITY: int = 16
 const _VERSION_WITH_FIRST_IRON: int = 17
 ## Die Version, auf die Dokumente der Version 17 gehoben werden (Schatz-Goblins, Läufe).
 const _VERSION_WITH_TREASURE_GOBLINS: int = 18
+## Die Version, auf die Dokumente der Version 18 gehoben werden (Verbrauchsgüter).
+const _VERSION_WITH_CONSUMABLES: int = 19
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -84,7 +86,21 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_first_iron(document)
 	while _read_version(document) == _VERSION_WITH_TREASURE_GOBLINS - 1:
 		_upgrade_to_treasure_goblins(document)
+	while _read_version(document) == _VERSION_WITH_CONSUMABLES - 1:
+		_upgrade_to_consumables(document)
 	return document
+
+
+## Version 18 → 19 (PRD_Verbrauchsgueter_Verbannen 4.3, 9): kein Bestand an Verbrauchsgütern, noch
+## keins gefunden. Schon vorhandene Felder bleiben, die Stufe ist idempotent.
+static func _upgrade_to_consumables(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		if not (meta as Dictionary).has("consumables"):
+			meta["consumables"] = {}
+		if not (meta as Dictionary).has("first_consumable_found"):
+			meta["first_consumable_found"] = false
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_CONSUMABLES
 
 
 ## Version 17 → 18 (PRD_Beute_Fortschrittskette 7.5): die Zahl der Dungeon-Läufe und die

@@ -27,7 +27,11 @@ static func book(
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
 	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")
-	var loot_hint := GameState.note_first_iron(result.loot)
+	var loot_hint := DungeonUnlockHint.join(
+		PackedStringArray(
+			[GameState.note_first_iron(result.loot), GameState.note_first_consumable(result.loot)]
+		)
+	)
 	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	_log_failure(

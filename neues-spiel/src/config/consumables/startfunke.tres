@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ConsumableDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/consumables/consumable_def.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "startfunke"
+display_name = "Startfunke"
+description = "Du startest den Lauf mit einem Level-up."
+placeholder_shape = 2
+placeholder_color = Color(1, 0.75, 0.3, 1)
+max_per_run = 1
+start_level_ups = 1
