@@ -25,8 +25,9 @@ extends EnemyDef
 @export_group("Stärke")
 ## Von diesem Gegner derselben Stufe nimmt er Leben und EXP (Beispiel: "skeleton_melee").
 @export var hp_reference_enemy_id: String = "skeleton_melee"
-## Leben = Leben des Referenzgegners derselben Stufe × Faktor. Beispiel: 25.
-@export var hp_factor: float = 25.0
+## Leben = Leben des Referenzgegners derselben Stufe × Faktor. Beispiel: 10 (PRD: 25, Daniel fand
+## das am 20.11.2026 zu viel).
+@export var hp_factor: float = 10.0
 ## EXP = EXP des Referenzgegners als Elite × Faktor. Beispiel: 3.
 @export var xp_factor: float = 3.0
 

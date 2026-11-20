@@ -43,7 +43,10 @@ func test_the_goblin_appears_with_its_announcement_and_strength() -> void:
 		"Ein Schatz-Goblin ist aufgetaucht!"
 	)
 	var skeleton_hp := game_content.dungeon.get_enemy("skeleton_melee").hp
-	assert_gte(goblin.hp, skeleton_hp * 25.0, "Leben = Skelett derselben Stufe × 25")
+	# Stufe 1 nach 1 s: Das Skelett ist kaum gewachsen, daher die kleine Toleranz.
+	assert_almost_eq(
+		goblin.hp, skeleton_hp * 10.0, skeleton_hp * 0.5, "Skelett derselben Stufe × 10"
+	)
 
 
 func test_lost_life_spills_and_the_kill_drops_the_jackpot() -> void:

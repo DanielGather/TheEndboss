@@ -48,7 +48,7 @@ func test_the_goblin_values_of_the_prd() -> void:
 	assert_eq(goblin.edge_margin_px, 80.0)
 	assert_eq(goblin.target_jitter_px, 120.0)
 	assert_eq(goblin.hp_reference_enemy_id, "skeleton_melee")
-	assert_eq(goblin.hp_factor, 25.0)
+	assert_eq(goblin.hp_factor, 10.0, "Daniel, 20.11.2026: 25 war zu viel")
 	assert_eq(goblin.xp_factor, 3.0)
 	assert_eq(goblin.spill_every_hp_fraction, 0.2)
 	assert_eq(goblin.drops.size(), 0, "Beute nur über Spritzer und Jackpot")
