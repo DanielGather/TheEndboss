@@ -58,6 +58,11 @@ func get_frame_index() -> int:
 	)
 
 
+## Wie lange er schon da ist (Millisekunden), für den Puls des Glanzes.
+func get_age_ms() -> float:
+	return _age_ms
+
+
 ## Wie weit das Entkommen ist (0 bis 1; 0 vorher), für das Verblassen der Ansicht.
 func get_escape_progress() -> float:
 	match phase:

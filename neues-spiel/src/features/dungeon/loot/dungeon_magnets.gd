@@ -9,10 +9,6 @@ extends Node2D
 ## weiter). Der Spawnpunkt kommt aus einem eigenen Zufall, damit der Magnet die Würfe des Laufs
 ## nicht verschiebt (wie die Elites).
 
-## Darstellungsdetail, kein Spielwert: Kantenlänge des Verlaufsbilds des Leuchtkreises in Pixeln;
-## sein Radius kommt über die Skalierung aus `glow_radius_px`.
-const GLOW_TEXTURE_SIZE_PX: int = 64
-
 ## Wie weit über der Figur der Text beim Aufheben erscheint (wie die Zahlen der Figur).
 @export var damage_number_config: DamageNumberConfig
 ## Ebene des Leuchtkreises: unter den Gegnern (Fuß-y), über Boden und Leichen.
@@ -51,7 +47,7 @@ func setup(
 	_orbs = orbs
 	_drops = drops
 	_numbers = numbers
-	_glow_texture = _build_glow_texture(config.glow_color)
+	_glow_texture = GlowTexture.build(config.glow_color)
 
 
 ## Ein Schritt im laufenden Lauf, vor Orbs und Drops: Ist ein Magnet fällig, erscheint er; hat die
@@ -168,7 +164,7 @@ func _create_display(magnet_id: int) -> void:
 	glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	glow.material = CanvasItemMaterial.new()
 	(glow.material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	glow.scale = Vector2.ONE * _config.glow_radius_px / (GLOW_TEXTURE_SIZE_PX / 2.0)
+	glow.scale = Vector2.ONE * GlowTexture.get_scale_for_radius(_config.glow_radius_px)
 	glow.z_as_relative = false
 	glow.z_index = glow_z_index
 	add_child(glow)
@@ -177,20 +173,3 @@ func _create_display(magnet_id: int) -> void:
 	sprite.texture = _config.texture
 	add_child(sprite)
 	_displays[magnet_id] = sprite
-
-
-## Ein weicher, runder Verlauf von `color` in der Mitte zu durchsichtig am Rand.
-static func _build_glow_texture(color: Color) -> GradientTexture2D:
-	var clear := color
-	clear.a = 0.0
-	var gradient := Gradient.new()
-	gradient.set_color(0, color)
-	gradient.set_color(1, clear)
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	texture.width = GLOW_TEXTURE_SIZE_PX
-	texture.height = GLOW_TEXTURE_SIZE_PX
-	return texture

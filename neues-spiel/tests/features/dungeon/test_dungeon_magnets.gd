@@ -99,7 +99,7 @@ func test_the_magnet_shows_its_image_like_an_item_and_a_glow_under_the_enemies()
 	assert_eq(glow.position, magnet.pickup.get_display_position())
 	assert_false(glow.z_as_relative)
 	assert_eq(glow.z_index, _magnets.glow_z_index)
-	assert_almost_eq(glow.scale.x * DungeonMagnets.GLOW_TEXTURE_SIZE_PX / 2.0, 26.0, 0.001)
+	assert_almost_eq(glow.scale.x * GlowTexture.SIZE_PX / 2.0, 26.0, 0.001)
 	assert_eq((glow.material as CanvasItemMaterial).blend_mode, CanvasItemMaterial.BLEND_MODE_ADD)
 
 
