@@ -39,6 +39,8 @@ const _VERSION_WITH_PASSIVE_TREE: int = 14
 const _VERSION_WITHOUT_MILESTONES: int = 15
 ## Die Version, auf die Dokumente der Version 15 gehoben werden (Pech-Ausgleich der Beute).
 const _VERSION_WITH_LOOT_PITY: int = 16
+## Die Version, auf die Dokumente der Version 16 gehoben werden (erstes Eisenerz).
+const _VERSION_WITH_FIRST_IRON: int = 17
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -76,7 +78,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_without_milestones(document)
 	while _read_version(document) == _VERSION_WITH_LOOT_PITY - 1:
 		_upgrade_to_loot_pity(document)
+	while _read_version(document) == _VERSION_WITH_FIRST_IRON - 1:
+		_upgrade_to_first_iron(document)
 	return document
+
+
+## Version 16 → 17 (PRD_Beute_Fortschrittskette 6): Das erste Eisenerz ist noch nicht gefunden. Ein
+## schon vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_first_iron(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("first_iron_found"):
+		meta["first_iron_found"] = false
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FIRST_IRON
 
 
 ## Version 15 → 16 (PRD_Beute_Fortschrittskette 5, 14): die Zähler des Pech-Ausgleichs der Beute,

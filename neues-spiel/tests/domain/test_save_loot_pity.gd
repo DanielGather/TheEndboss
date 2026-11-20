@@ -15,7 +15,10 @@ func _save_with_pity(misses: Dictionary[String, int]) -> SaveData:
 func _document_with_pity(loot_pity: Variant) -> Dictionary:
 	var document := SaveFixture.rich_document()
 	document["meta_progression"] = {
-		"total_kill_count": 12, "passive_nodes": [], "loot_pity": loot_pity
+		"total_kill_count": 12,
+		"passive_nodes": [],
+		"loot_pity": loot_pity,
+		"first_iron_found": false,
 	}
 	return document
 
@@ -64,10 +67,15 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 16)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
 		upgraded["meta_progression"],
-		{"total_kill_count": 70, "passive_nodes": ["glut:path:0"], "loot_pity": {}}
+		{
+			"total_kill_count": 70,
+			"passive_nodes": ["glut:path:0"],
+			"loot_pity": {},
+			"first_iron_found": false
+		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.loot_pity, {} as Dictionary[String, int])

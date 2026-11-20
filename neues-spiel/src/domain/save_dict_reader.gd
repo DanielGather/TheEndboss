@@ -47,7 +47,9 @@ const _GRID_ENTRY_KEYS: Array[String] = [
 ]
 const _DUNGEON_PROGRESS_KEYS: Array[String] = ["highest_cleared_tier", "last_selected_tier"]
 const _ABILITY_MASTERY_KEYS: Array[String] = ["total_kills", "chosen_option_index"]
-const _META_PROGRESSION_KEYS: Array[String] = ["total_kill_count", "passive_nodes", "loot_pity"]
+const _META_PROGRESSION_KEYS: Array[String] = [
+	"total_kill_count", "passive_nodes", "loot_pity", "first_iron_found"
+]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
 	"wins",
@@ -305,9 +307,9 @@ func _read_ability_mastery(
 	return mastery
 
 
-## Gesamt-Kills, vergebene Knoten des Passivbaums und Zähler des Pech-Ausgleichs
-## (SAVE_INVALID_META_PROGRESSION bei negativen Kills, einem Knoten, der kein Text ist, oder einem
-## negativen Zähler).
+## Gesamt-Kills, vergebene Knoten des Passivbaums, Zähler des Pech-Ausgleichs und der Merker des
+## ersten Eisenerzes (SAVE_INVALID_META_PROGRESSION bei negativen Kills, einem Knoten, der kein
+## Text ist, oder einem negativen Zähler).
 func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState:
 	var document := _as_dictionary(raw, label)
 	if not _has_exactly_keys(document, label, _META_PROGRESSION_KEYS):
@@ -322,7 +324,8 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 	return MetaProgressionState.create(
 		kills,
 		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label),
-		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label)
+		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label),
+		_read_bool(document["first_iron_found"], "%s.first_iron_found" % label)
 	)
 
 

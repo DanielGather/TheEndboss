@@ -45,11 +45,15 @@ extends RefCounted
 ## Pech-Ausgleichs der Beute (Schlüssel -> Fehlversuche); ein Dokument der Version 15 bekommt
 ## leere Zähler.
 ##
+## Version 17 (PRD_Beute_Fortschrittskette 6): `meta_progression.first_iron_found` merkt sich, ob
+## das erste Eisenerz gefunden (der Einmal-Hinweis gezeigt) ist; ein Dokument der Version 16 hat es
+## noch nicht gefunden.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 16
+const SCHEMA_VERSION: int = 17
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -544,12 +548,13 @@ func _mastery_to_dictionary() -> Dictionary:
 	return written_mastery
 
 
-## Gesamt-Kills, die vergebenen Knoten des Passivbaums und die Zähler des Pech-Ausgleichs.
+## Gesamt-Kills, Knoten des Passivbaums, Zähler des Pech-Ausgleichs, Merker des ersten Eisenerzes.
 func _meta_to_dictionary() -> Dictionary:
 	return {
 		"total_kill_count": meta_progression.total_kill_count,
 		"passive_nodes": Array(meta_progression.passive_node_ids),
 		"loot_pity": _int_map_to_dictionary(meta_progression.loot_pity),
+		"first_iron_found": meta_progression.first_iron_found,
 	}
 
 

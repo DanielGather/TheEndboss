@@ -37,6 +37,7 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 			"total_kill_count": 4321,
 			"passive_nodes": ["glut:path:0", "glut:path:1"],
 			"loot_pity": {},
+			"first_iron_found": false,
 		}
 	)
 
@@ -65,7 +66,8 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION, "bis zur aktuellen Version")
 	assert_eq(
-		upgraded["meta_progression"], {"total_kill_count": 0, "passive_nodes": [], "loot_pity": {}}
+		upgraded["meta_progression"],
+		{"total_kill_count": 0, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 0)
@@ -80,7 +82,8 @@ func test_a_version_13_document_gets_an_empty_list_of_passive_nodes() -> void:
 
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
-		upgraded["meta_progression"], {"total_kill_count": 7, "passive_nodes": [], "loot_pity": {}}
+		upgraded["meta_progression"],
+		{"total_kill_count": 7, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
 	)
 
 
@@ -97,14 +100,21 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
 		upgraded["meta_progression"],
-		{"total_kill_count": 70, "passive_nodes": ["glut:path:0"], "loot_pity": {}}
+		{
+			"total_kill_count": 70,
+			"passive_nodes": ["glut:path:0"],
+			"loot_pity": {},
+			"first_iron_found": false
+		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
 	assert_eq(loaded.meta_progression.total_kill_count, 70)
 
 
 func test_negative_kills_are_rejected() -> void:
-	var document := _document_with({"total_kill_count": -1, "passive_nodes": [], "loot_pity": {}})
+	var document := _document_with(
+		{"total_kill_count": -1, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}
+	)
 
 	assert_rejected(
 		read_structure(document), ErrorCodes.SAVE_INVALID_META_PROGRESSION, "total_kill_count"
@@ -114,7 +124,14 @@ func test_negative_kills_are_rejected() -> void:
 func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 	assert_rejected(
 		read_structure(
-			_document_with({"total_kill_count": 5, "passive_nodes": [3], "loot_pity": {}})
+			_document_with(
+				{
+					"total_kill_count": 5,
+					"passive_nodes": [3],
+					"loot_pity": {},
+					"first_iron_found": false
+				}
+			)
 		),
 		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
 		"passive_nodes"
