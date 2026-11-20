@@ -16,8 +16,8 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_17() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 17)
+func test_the_schema_version_is_18() -> void:
+	assert_eq(SaveData.SCHEMA_VERSION, 18)
 
 
 func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
@@ -113,7 +113,7 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"storage_grid"
 		]
 	)
-	assert_eq(document["schema_version"], 17)
+	assert_eq(document["schema_version"], 18)
 
 
 func test_to_dict_writes_skills_and_account_stats() -> void:
@@ -136,6 +136,10 @@ func test_to_dict_writes_skills_and_account_stats() -> void:
 			"dungeon_best_survival_ms": 125000,
 			"dungeon_best_kills": 40,
 			"play_time_ms": 3600000,
+			"dungeon_run_count": 0,
+			"treasure_goblins_seen": 0,
+			"treasure_goblins_killed": 0,
+			"treasure_goblins_escaped": 0,
 		}
 	)
 

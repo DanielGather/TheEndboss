@@ -1081,6 +1081,20 @@ func record_loot_pity(pity_misses: Dictionary[String, int]) -> Outcome:
 	return Outcome.success()
 
 
+## Zählt einen gebuchten Dungeon-Lauf und seine Schatz-Goblins in die Account-Stats und speichert
+## (PRD_Beute_Fortschrittskette 7.5; die Zahl der Läufe braucht „der erste Goblin im n-ten Lauf“).
+func record_dungeon_run(run_goblins: TreasureGoblinStats) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	_commit(
+		save_data.with_account_stats(
+			AccountStats.add_dungeon_run(save_data.account_stats, run_goblins)
+		)
+	)
+	return Outcome.success()
+
+
 ## Das erste Eisenerz (PRD_Beute_Fortschrittskette 6): Steht das Item der `LootFeedbackConfig` in
 ## der gebuchten Beute und wurde es noch nie gefunden, merkt sich der Spielstand das. Gibt dann den
 ## Text des Einmal-Hinweises zurück, sonst einen leeren Text (auch ohne Spiel).

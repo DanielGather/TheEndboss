@@ -40,7 +40,7 @@ func test_a_version_16_document_has_not_found_iron() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
 
-	assert_eq(upgraded["schema_version"], 17)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
 		upgraded["meta_progression"],
 		{"total_kill_count": 7, "passive_nodes": [], "loot_pity": {}, "first_iron_found": false}

@@ -41,6 +41,10 @@ const _ACCOUNT_STATS_KEYS: Array[String] = [
 	"dungeon_best_survival_ms",
 	"dungeon_best_kills",
 	"play_time_ms",
+	"dungeon_run_count",
+	"treasure_goblins_seen",
+	"treasure_goblins_killed",
+	"treasure_goblins_escaped",
 ]
 const _GRID_ENTRY_KEYS: Array[String] = [
 	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored", "count"
@@ -229,9 +233,34 @@ func _read_account_stats(raw: Variant, label: String) -> AccountStats:
 	)
 	if not is_valid:
 		return AccountStats.create_empty()
-	return AccountStats.create(
-		crafted_count, damage_dealt, kill_count, best_survival_ms, best_kills, play_time_ms
+	var run_count := _read_count(document, "dungeon_run_count", label)
+	var goblins := TreasureGoblinStats.create(
+		_read_count(document, "treasure_goblins_seen", label),
+		_read_count(document, "treasure_goblins_killed", label),
+		_read_count(document, "treasure_goblins_escaped", label)
 	)
+	return AccountStats.create(
+		crafted_count,
+		damage_dealt,
+		kill_count,
+		best_survival_ms,
+		best_kills,
+		play_time_ms,
+		run_count,
+		goblins
+	)
+
+
+## Ein Zähler der Account-Stats: ganze Zahl ab 0 (SAVE_INVALID_ACCOUNT_STATS sonst, dann 0).
+func _read_count(document: Dictionary, key: String, label: String) -> int:
+	var count := _read_int(document[key], "%s.%s" % [label, key])
+	if not _require(
+		count >= 0,
+		ErrorCodes.SAVE_INVALID_ACCOUNT_STATS,
+		"%s.%s: muss eine ganze Zahl ab 0 sein." % [label, key]
+	):
+		return 0
+	return count
 
 
 func _read_dungeon_progress(

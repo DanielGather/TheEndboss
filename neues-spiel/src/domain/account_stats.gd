@@ -23,6 +23,11 @@ var dungeon_best_kills: int
 ## Aktive Spielzeit in Boss-Arena und Dungeon in Millisekunden (nicht im Menü, nicht in der Pause).
 ## Nie negativ.
 var play_time_ms: int
+## Gebuchte Dungeon-Läufe (seit Schema 18; für „der erste Schatz-Goblin im n-ten Lauf“). Nie
+## negativ.
+var dungeon_run_count: int = 0
+## Die Schatz-Goblins über alle Läufe (seit Schema 18).
+var treasure_goblins: TreasureGoblinStats = TreasureGoblinStats.create()
 
 
 static func create(
@@ -31,7 +36,9 @@ static func create(
 	kill_count: int,
 	best_survival_ms: int,
 	best_kills: int,
-	active_play_time_ms: int
+	active_play_time_ms: int,
+	run_count: int = 0,
+	goblin_stats: TreasureGoblinStats = null
 ) -> AccountStats:
 	assert(crafted_count >= 0, "Der Fertigungszähler ist nie negativ: %d" % crafted_count)
 	assert(damage_dealt >= 0.0, "Der Gesamtschaden ist nie negativ: %f" % damage_dealt)
@@ -39,6 +46,7 @@ static func create(
 	assert(best_survival_ms >= 0, "Die beste Laufzeit ist nie negativ: %d" % best_survival_ms)
 	assert(best_kills >= 0, "Die besten Kills sind nie negativ: %d" % best_kills)
 	assert(active_play_time_ms >= 0, "Die Spielzeit ist nie negativ: %d" % active_play_time_ms)
+	assert(run_count >= 0, "Die Zahl der Läufe ist nie negativ: %d" % run_count)
 	var stats := AccountStats.new()
 	stats.equipment_crafted_count = crafted_count
 	stats.total_damage_dealt = damage_dealt
@@ -46,6 +54,8 @@ static func create(
 	stats.dungeon_best_survival_ms = best_survival_ms
 	stats.dungeon_best_kills = best_kills
 	stats.play_time_ms = active_play_time_ms
+	stats.dungeon_run_count = run_count
+	stats.treasure_goblins = goblin_stats if goblin_stats != null else TreasureGoblinStats.create()
 	return stats
 
 
@@ -63,7 +73,9 @@ static func add_combat_run_totals(stats: AccountStats, run_totals: CombatRunTota
 		stats.dungeon_kill_count + run_totals.dungeon_kills,
 		maxi(stats.dungeon_best_survival_ms, run_totals.dungeon_survival_ms),
 		maxi(stats.dungeon_best_kills, run_totals.dungeon_kills),
-		stats.play_time_ms + run_totals.active_time_ms
+		stats.play_time_ms + run_totals.active_time_ms,
+		stats.dungeon_run_count,
+		stats.treasure_goblins
 	)
 
 
@@ -75,5 +87,21 @@ static func add_crafted_equipment(stats: AccountStats) -> AccountStats:
 		stats.dungeon_kill_count,
 		stats.dungeon_best_survival_ms,
 		stats.dungeon_best_kills,
-		stats.play_time_ms
+		stats.play_time_ms,
+		stats.dungeon_run_count,
+		stats.treasure_goblins
+	)
+
+
+## Zählt einen gebuchten Dungeon-Lauf und seine Schatz-Goblins dazu. Alle anderen Zähler bleiben.
+static func add_dungeon_run(stats: AccountStats, run_goblins: TreasureGoblinStats) -> AccountStats:
+	return create(
+		stats.equipment_crafted_count,
+		stats.total_damage_dealt,
+		stats.dungeon_kill_count,
+		stats.dungeon_best_survival_ms,
+		stats.dungeon_best_kills,
+		stats.play_time_ms,
+		stats.dungeon_run_count + 1,
+		stats.treasure_goblins.added(run_goblins)
 	)

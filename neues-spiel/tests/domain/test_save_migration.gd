@@ -184,10 +184,10 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 18
+	future_document["schema_version"] = 19
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "18")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "19")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:

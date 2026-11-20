@@ -49,11 +49,15 @@ extends RefCounted
 ## das erste Eisenerz gefunden (der Einmal-Hinweis gezeigt) ist; ein Dokument der Version 16 hat es
 ## noch nicht gefunden.
 ##
+## Version 18 (PRD_Beute_Fortschrittskette 7.5): `account_stats` zählt die gebuchten Dungeon-Läufe
+## und die Schatz-Goblins (erschienen, erlegt, entkommen); ein Dokument der Version 17 beginnt bei
+## 0.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 17
+const SCHEMA_VERSION: int = 18
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -492,6 +496,10 @@ func to_dict() -> Dictionary:
 			"dungeon_best_survival_ms": account_stats.dungeon_best_survival_ms,
 			"dungeon_best_kills": account_stats.dungeon_best_kills,
 			"play_time_ms": account_stats.play_time_ms,
+			"dungeon_run_count": account_stats.dungeon_run_count,
+			"treasure_goblins_seen": account_stats.treasure_goblins.seen,
+			"treasure_goblins_killed": account_stats.treasure_goblins.killed,
+			"treasure_goblins_escaped": account_stats.treasure_goblins.escaped,
 		},
 		KEY_ITEM_UPGRADES: _int_map_to_dictionary(item_upgrades),
 		KEY_BOSS_RECORDS: boss_records_document,
