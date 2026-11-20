@@ -21,6 +21,8 @@ var glow_alpha: float
 var is_artwork: bool
 ## Zeilen aus `lines`, die rot stehen (der Nachteil eines verfluchten Relikts).
 var danger_lines: Array[String] = []
+## Zeilen, die nur bei gehaltener Alt-Taste erscheinen (Bereich und Wurf eines Relikts).
+var detail_lines: Array[String] = []
 
 
 ## Der Look dieser Instanz, oder null: Ein Normal-Item und ein Rahmen sehen aus wie immer.

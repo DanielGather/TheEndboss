@@ -95,7 +95,7 @@ func test_the_tab_window_and_the_preparation_show_the_relics() -> void:
 
 	var tooltips := preparation.get_relic_tooltips()
 	assert_eq(tooltips.size(), 2)
-	assert_string_contains(tooltips[0], "Feuerball verursacht 17 % (10–20 %) mehr Schaden.")
+	assert_string_contains(tooltips[0], "Feuerball verursacht 17 % mehr Schaden.")
 	assert_string_contains(tooltips[1], "doppelt – wirkt nicht")
 	var world := build_world()
 	var window := world.get_node("ScreenLayer/RunStatsWindow") as RunStatsWindow

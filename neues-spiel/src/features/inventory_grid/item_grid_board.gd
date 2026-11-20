@@ -362,11 +362,12 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 			GameState.game_content
 		)
 	elif item is RelicItemDef:
-		view.quality_look = RelicLook.create(
-			(item as RelicItemDef).relic,
-			GameState.get_relics().relic_rolls.get(grid_entry.instance_id, PackedFloat32Array()),
-			GameState.game_content
+		var relic := (item as RelicItemDef).relic
+		var rolls_t: PackedFloat32Array = GameState.get_relics().relic_rolls.get(
+			grid_entry.instance_id, PackedFloat32Array()
 		)
+		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
+		view.value_text = relic.get_badge_text(rolls_t)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
 		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
@@ -481,6 +482,7 @@ func _set_sockets(
 	view.socket_colors = SocketPips.build_colors(sockets, game_content)
 	view.socket_links = SocketPips.build_links(sockets)
 	view.socket_lines = SocketPips.build_lines(sockets, game_content)
+	view.detail_tooltip_lines = SocketPips.build_detail_lines(sockets, game_content)
 
 
 func _dim_if_in_storage(color: Color) -> Color:

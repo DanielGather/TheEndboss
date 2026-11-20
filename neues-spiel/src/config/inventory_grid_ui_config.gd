@@ -158,6 +158,11 @@ extends Resource
 @export var category_station_text: String = "Station"
 ## Kategorie eines Relikts.
 @export var category_relic_text: String = "Relikt"
+## Farbe eines Nachteils im Infokasten (verfluchte Relikte).
+@export var tooltip_danger_color: Color = Color("e0464b")
+## Hinweis im Infokasten, wenn es mehr Infos gibt; Platzhalter `{key}` (Taste der Aktion
+## `tooltip_details`).
+@export var tooltip_details_hint_format: String = "{key} halten: mehr Infos"
 ## Zeile bei einem Stapel; `{count}` Stück liegen da, `{max}` passen auf einen Stapel.
 @export var tooltip_stack_format: String = "{count} / {max} im Stapel"
 ## Zeile bei einer Tasche; `{width}` und `{height}` sind die Innengröße, `{filter}` die erlaubten

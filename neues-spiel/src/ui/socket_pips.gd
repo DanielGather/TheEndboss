@@ -61,6 +61,19 @@ static func build_lines(sockets: ItemSockets, game_content: GameContent) -> Arra
 	return lines
 
 
+## Die Zeilen bei gehaltener Alt-Taste: je geprägtes Relikt Name, Beschreibung mit Wert, Bereich
+## und Wurf.
+static func build_detail_lines(sockets: ItemSockets, game_content: GameContent) -> Array[String]:
+	var lines: Array[String] = []
+	for minted in sockets.minted:
+		var relic := game_content.relics.get_relic(minted.relic_id)
+		if relic == null:
+			continue
+		lines.append("%s: %s" % [relic.display_name, relic.describe(minted.rolls_t)])
+		lines.append_array(RelicLook.detail_lines(relic, minted.rolls_t, game_content))
+	return lines
+
+
 ## „Glutsplitter (Feuerball +17 %)“; ohne Kurzbeschreibung nur der Name.
 static func describe_minted(minted: MintedRelic, game_content: GameContent) -> String:
 	var relic := game_content.relics.get_relic(minted.relic_id)

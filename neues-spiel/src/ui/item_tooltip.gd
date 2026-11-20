@@ -21,6 +21,8 @@ var _extra_lines: Array[String] = []
 var _quality_look: QualityLook = null
 var _extra_labels: Array[Label] = []
 var _show_details: bool = false
+var _detail_lines: Array[String] = []
+var _is_details_held: bool = false
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
@@ -45,16 +47,22 @@ func _ready() -> void:
 ## der Rahmenbonus), siehe `FrameTooltipLines`. `quality_look` (null = Normal) setzt Name und Farbe
 ## mit der Stufe und stellt die Qualitäts-Zeilen (bei einem Kunstwerk mit Effekt) vor die anderen.
 ## `show_details` (Feature-Flag `inventory_labels`) fügt die Zeile "Kategorie · Größe" unter dem
-## Namen und die Beschreibung des Items unter den Werten hinzu.
+## Namen und die Beschreibung des Items unter den Werten hinzu. `detail_lines` (und die des Looks)
+## stehen nur, solange die Aktion `tooltip_details` (Alt) gehalten wird; sonst steht dort der
+## Hinweis darauf.
 func show_item(
 	item: ItemDef,
 	item_stats: StatBlock,
 	upgrade_level: int,
 	extra_lines: Array[String] = [],
 	quality_look: QualityLook = null,
-	show_details: bool = false
+	show_details: bool = false,
+	detail_lines: Array[String] = []
 ) -> void:
 	_item = item
+	_detail_lines = detail_lines.duplicate()
+	if quality_look != null:
+		_detail_lines.append_array(quality_look.detail_lines)
 	_show_details = show_details
 	_item_stats = item_stats
 	_upgrade_level = upgrade_level
@@ -75,7 +83,7 @@ func _refresh() -> void:
 
 	var has_stats := ItemStatList.has_any_stat(_item_stats)
 	_stat_list.visible = has_stats
-	_no_stats_label.visible = not has_stats
+	_no_stats_label.visible = not has_stats and not _item is RelicItemDef
 	if has_stats:
 		_stat_list.show_stats(_item_stats)
 	_show_details_lines()
@@ -115,10 +123,45 @@ func _show_extra_lines() -> void:
 		all_lines.append_array(_quality_look.lines)
 	all_lines.append_array(_extra_lines)
 	for line in all_lines:
-		var extra_label := Label.new()
-		extra_label.text = line
-		extra_label.theme_type_variation = &"InventoryDimLabel"
+		var extra_label := _add_line(line, &"InventoryDimLabel")
 		if _quality_look != null and _quality_look.danger_lines.has(line):
-			extra_label.theme_type_variation = &"DangerLabel"
-		add_child(extra_label)
-		_extra_labels.append(extra_label)
+			extra_label.add_theme_color_override(&"font_color", ui_config.tooltip_danger_color)
+	set_process(not _detail_lines.is_empty())
+	if _detail_lines.is_empty():
+		return
+	if not _is_details_held:
+		var key := InputActionText.get_key_text(&"tooltip_details")
+		_add_line(ui_config.tooltip_details_hint_format.format({"key": key}), &"InventoryDimLabel")
+		return
+	for line in _detail_lines:
+		_add_line(line, &"InventoryAccentLabel")
+
+
+## Zeigt die Zeilen von Alt (oder wieder den Hinweis); der Kasten wächst mit.
+func set_details_held(is_held: bool) -> void:
+	if is_held == _is_details_held:
+		return
+	_is_details_held = is_held
+	if is_node_ready():
+		_show_extra_lines()
+
+
+## Die Texte der Zeilen unter den Werten (für Tests).
+func get_line_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for extra_label in _extra_labels:
+		texts.append(extra_label.text)
+	return texts
+
+
+func _process(_delta: float) -> void:
+	set_details_held(Input.is_action_pressed(&"tooltip_details"))
+
+
+func _add_line(text: String, variation: StringName) -> Label:
+	var extra_label := Label.new()
+	extra_label.text = text
+	extra_label.theme_type_variation = variation
+	add_child(extra_label)
+	_extra_labels.append(extra_label)
+	return extra_label

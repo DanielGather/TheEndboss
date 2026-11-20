@@ -16,6 +16,10 @@ extends Resource
 @export_group("Wurf")
 ## Ab dieser Wurf-Qualität (0 bis 1) bekommt ein Relikt einen Stern.
 @export_range(0.0, 1.0, 0.01) var perfect_roll_threshold: float = 0.98
+## Zeile je Wurf bei gehaltener Alt-Taste; Platzhalter `{label}`, `{value}` und `{range}`.
+@export var roll_detail_format: String = "{label}: {value} (möglich {range})"
+## Zeile bei gehaltener Alt-Taste für ein Relikt ohne Wurf.
+@export var fixed_value_text: String = "Fester Wert, wird nicht gewürfelt."
 ## Zeile der Wurf-Qualität; Platzhalter `{percent}`.
 @export var roll_quality_format: String = "Wurf {percent} %"
 ## Hängt an die Wurf-Qualität eines perfekten Wurfs.
@@ -178,6 +182,11 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems(
 			"socket_no_room_format", socket_no_room_format, PackedStringArray(["relic"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"roll_detail_format", roll_detail_format, PackedStringArray(["label", "value", "range"])
 		)
 	)
 	problems.append_array(

@@ -19,7 +19,6 @@ static func create_for(new_relic: RelicDef, tier_color: Color) -> RelicItemDef:
 	item.display_name = new_relic.display_name
 	item.short_name = new_relic.display_name
 	item.color = tier_color
-	item.description = new_relic.describe_ranges()
 	var rows := ["X", "X"] if new_relic.size == RelicDef.Size.ONE_BY_TWO else ["X"]
 	item._shape = ItemShape.from_rows(PackedStringArray(rows))
 	return item

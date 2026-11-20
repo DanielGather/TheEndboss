@@ -169,16 +169,13 @@ func _find_selected_entry() -> GridItemEntry:
 func _show_relic(selected_entry: GridItemEntry) -> void:
 	var relic_item := GameState.game_content.get_item(selected_entry.item_id) as RelicItemDef
 	_icon.show_item(relic_item)
-	_show_look(
-		relic_item.display_name,
-		RelicLook.create(
-			relic_item.relic,
-			GameState.get_relics().relic_rolls.get(
-				selected_entry.instance_id, PackedFloat32Array()
-			),
-			GameState.game_content
-		)
+	var look := RelicLook.create(
+		relic_item.relic,
+		GameState.get_relics().relic_rolls.get(selected_entry.instance_id, PackedFloat32Array()),
+		GameState.game_content
 	)
+	look.lines.append_array(look.detail_lines)
+	_show_look(relic_item.display_name, look)
 	_level_label.text = ""
 	for hidden_part: Control in [
 		_next_step_heading, _stat_list, _cost_heading, _materials, _upgrade_button, _blocked_label

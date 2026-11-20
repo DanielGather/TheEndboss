@@ -37,6 +37,11 @@ func format_value(value: float) -> String:
 	return prefix + UpgradeStrengthTexts.format_number(value) + unit_suffix
 
 
+## Ein Wert kurz für den Stein im Raster („17%“, „×1,7“, „2,5 s“).
+func format_compact(value: float) -> String:
+	return format_value(value).replace(" %", "%")
+
+
 ## Der Bereich zum Anzeigen („10–20 %“), vom schlechtesten zum besten Wert (bei
 ## `higher_is_better` aus also „25–15 %“).
 func format_range() -> String:

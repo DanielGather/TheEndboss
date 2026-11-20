@@ -74,6 +74,13 @@ func describe(rolls_t: PackedFloat32Array, with_ranges: bool = false) -> String:
 	return description.format(placeholders)
 
 
+## Der gewürfelte (erste) Wert kurz für den Stein im Raster; ohne Wurf leer.
+func get_badge_text(rolls_t: PackedFloat32Array) -> String:
+	if rolls.is_empty():
+		return ""
+	return rolls[0].format_compact(get_values(rolls_t)[0])
+
+
 ## Der Nachteil mit den gewürfelten Werten (leer ohne `drawback_text`).
 func describe_drawback(rolls_t: PackedFloat32Array) -> String:
 	return drawback_text.format(_value_placeholders(rolls_t))

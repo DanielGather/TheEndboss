@@ -63,6 +63,10 @@ var socket_colors: PackedColorArray = PackedColorArray()
 var socket_links: PackedInt32Array = PackedInt32Array()
 ## Die Zeilen der Sockel im Infokasten, unter `extra_tooltip_lines`.
 var socket_lines: Array[String] = []
+## Zeilen im Infokasten, die nur bei gehaltener Alt-Taste erscheinen (Relikte in den Sockeln).
+var detail_tooltip_lines: Array[String] = []
+## Der Wert unten rechts statt einer Stückzahl (der gewürfelte Wert eines Relikts); leer = keiner.
+var value_text: String = ""
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -440,7 +444,9 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
 	var lines := extra_tooltip_lines.duplicate()
 	lines.append_array(socket_lines)
-	tooltip.show_item(_item, _item_stats, _upgrade_level, lines, quality_look, show_label)
+	tooltip.show_item(
+		_item, _item_stats, _upgrade_level, lines, quality_look, show_label, detail_tooltip_lines
+	)
 	return tooltip
 
 
@@ -477,6 +483,8 @@ func _layout_gem() -> void:
 	if _gem == null:
 		_gem = RelicGemIcon.new()
 		add_child(_gem)
+		# Unter den Beschriftungen, damit der Wert auf dem Stein lesbar bleibt.
+		move_child(_gem, 0)
 	_gem.visible = true
 	_gem.position = Vector2.ZERO
 	_gem.size = size
@@ -532,8 +540,8 @@ func _layout_name_label() -> void:
 
 ## Die Mengenzahl unten rechts (nur bei Material) und die Marke oben links am Item.
 func _layout_count_and_marker() -> void:
-	_count_label.visible = _item is StackableItemDef
-	_count_label.text = str(stack_count)
+	_count_label.visible = _item is StackableItemDef or not value_text.is_empty()
+	_count_label.text = value_text if not value_text.is_empty() else str(stack_count)
 	_count_label.reset_size()
 	_marker_label.visible = not marker_text.is_empty()
 	_marker_label.text = marker_text
