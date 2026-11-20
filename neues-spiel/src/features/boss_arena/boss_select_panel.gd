@@ -105,10 +105,12 @@ func _add_row(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 	row.tier_info_pinned.connect(_on_tier_info_pinned.bind(encounter))
 
 
-## Die Erklärung der Stufe als Tooltip: eine frische Box mit dem Inhalt dieser Stufe.
+## Die Erklärung der Stufe als Tooltip: eine frische Box mit der Seite der Stufe (die Beute steht
+## nur im angehefteten Fenster, sie wäre für einen Tooltip zu lang).
 func _build_info_box(tier: int, encounter: BossEncounterConfig) -> Control:
 	var box := InfoBoxScene.instantiate() as DungeonInfoPanel
-	box.ready.connect(box.show_info.bind(_build_tier_info(encounter, tier)))
+	var tier_page: Array[InfoSection.Category] = [InfoSection.Category.LADDER]
+	box.ready.connect(box.show_info.bind(_build_tier_info(encounter, tier), tier_page))
 	return box
 
 

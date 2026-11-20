@@ -1,9 +1,10 @@
 extends GutTest
 
-# Wunsch von Daniel vom 20.11.2026 (Regel 12): Jeder Boss zeigt in seinen Regeln eine Seite
-# „Beute“, damit man weiß, was dort droppen kann: die Item-Auswahl nach dem Sieg (Zahl der Teile
-# und Qualität nach der Stufe, jedes mögliche Teil) und das Material (PRD_Beute_Fortschrittskette
-# 4.5). Echte Configs: Warlock 2 Teile, auf Stufe 3 eins mehr in „Gut“; Material wie im PRD.
+# Wunsch von Daniel vom 20.11.2026 (Regel 12): Das „i“ der Boss-Auswahl hat die Seite „Beute“, damit
+# man vor dem Kampf weiß, was dort droppen kann: die Item-Auswahl nach dem Sieg (Zahl der Teile und
+# Qualität nach der Stufe), je Teil ein Abschnitt mit seinen Werten auf dieser Stufe, und das
+# Material (PRD_Beute_Fortschrittskette 4.5). Echte Configs: Warlock 2 Teile, auf Stufe 3 eins mehr
+# in „Gut“; Material wie im PRD. Erwartete Werte aus den Item-Configs nachgerechnet.
 
 var _content: GameContent
 
@@ -29,27 +30,59 @@ func _texts_of(info: DungeonInfoData, heading: String) -> Array[String]:
 	return texts
 
 
-func _warlock_item_names() -> Array[String]:
-	var names: Array[String] = []
+func _warlock_items() -> Array[GridEquipmentItemDef]:
+	var items: Array[GridEquipmentItemDef] = []
 	for drop in _content.get_boss_loot_table("warlock").drops:
 		if drop.drop_chance > 0.0:
-			names.append(_content.get_item(drop.item_id).display_name)
-	return names
+			items.append(_content.get_item(drop.item_id) as GridEquipmentItemDef)
+	return items
 
 
-func test_the_warlock_lists_his_offer_and_every_item_that_can_drop() -> void:
-	var items := _texts_of(_build("warlock", 1), "Beute-Auswahl")
+## Die Zeilen der Werte eines Items mit diesem Faktor, so wie die Karten nach dem Sieg sie zeigen.
+func _expected_stat_lines(item: GridEquipmentItemDef, factor: float) -> Array[String]:
+	var lines: Array[String] = []
+	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, factor)
+	for definition in Stats.get_definitions():
+		if stats.get_value(definition.key) != 0.0:
+			lines.append(ItemStatList.format_bonus(definition, stats.get_value(definition.key)))
+	return lines
 
-	assert_eq(items[0], "Nach dem Sieg wählst du eins von 2 Teilen aus:")
-	assert_eq(items.slice(1), _warlock_item_names())
-	assert_gt(_warlock_item_names().size(), 2)
+
+func test_the_offer_says_how_many_items_are_offered() -> void:
+	assert_eq(
+		_texts_of(_build("warlock", 1), "Beute-Auswahl"),
+		["Nach dem Sieg wählst du eins von 2 Teilen aus:"] as Array[String]
+	)
 
 
-func test_a_higher_tier_offers_more_items_in_a_better_quality() -> void:
-	var items := _texts_of(_build("warlock", 3), "Beute-Auswahl")
+func test_every_item_that_can_drop_has_a_section_with_its_values_and_icon() -> void:
+	var info := _build("warlock", 1)
 
-	assert_eq(items[0], "Nach dem Sieg wählst du eins von 3 Teilen aus:")
-	assert_eq(items[1], "Auf dieser Stufe in der Qualität „Gut“.")
+	assert_gt(_warlock_items().size(), 2)
+	for item in _warlock_items():
+		var section := info.find_section(item.display_name)
+		assert_not_null(section, item.display_name)
+		assert_eq(_texts_of(info, item.display_name), _expected_stat_lines(item, 1.0))
+		assert_eq(section.lines[0].icon_ref, item.icon_ref, item.display_name)
+
+
+func test_a_higher_tier_offers_more_items_in_a_better_quality_with_higher_values() -> void:
+	var info := _build("warlock", 3)
+
+	assert_eq(
+		_texts_of(info, "Beute-Auswahl"),
+		(
+			[
+				"Nach dem Sieg wählst du eins von 3 Teilen aus:",
+				"Auf dieser Stufe in der Qualität „Gut“.",
+			]
+			as Array[String]
+		)
+	)
+	var good_factor := _content.quality_config.get_stat_factor(ItemQuality.Tier.GOOD)
+	assert_gt(good_factor, 1.0)
+	var helm := _warlock_items()[0]
+	assert_eq(_texts_of(info, helm.display_name), _expected_stat_lines(helm, good_factor))
 
 
 func test_the_material_shows_what_always_comes_and_what_has_a_chance() -> void:
@@ -73,11 +106,14 @@ func test_the_soul_shepherd_without_items_shows_only_his_material() -> void:
 	assert_has(_texts_of(info, "Material nach dem Sieg"), "Geisteressenz – 4–6 Stück, immer")
 
 
-func test_every_boss_has_a_loot_page_and_the_lines_have_icons() -> void:
+func test_every_boss_has_a_loot_page_with_material() -> void:
 	for encounter in _content.boss_encounters:
 		var info := _build(encounter.boss_id, 1)
-		var categories := info.get_categories()
-		assert_eq(categories, [InfoSection.Category.BOSS_LOOT] as Array[InfoSection.Category])
+		assert_eq(
+			info.get_categories(),
+			[InfoSection.Category.BOSS_LOOT] as Array[InfoSection.Category],
+			encounter.boss_id
+		)
 		var material := info.find_section("Material nach dem Sieg")
 		assert_not_null(material, encounter.boss_id)
 		assert_ne(material.lines[0].icon_ref, "", encounter.boss_id)

@@ -96,6 +96,31 @@ func test_a_click_on_the_info_button_pins_the_explanation() -> void:
 	assert_true(_panel.get_info_popup().visible)
 
 
+func test_the_pinned_explanation_has_a_loot_page() -> void:
+	# Wunsch von Daniel vom 20.11.2026: Was keine Kampfmechanik ist, steht vor dem Kampf im „i“.
+	var row := _warlock_row(2)
+	(row.get_node("%TierInfoButton") as Button).pressed.emit()
+	var popup := _panel.get_info_popup()
+
+	assert_eq(popup.get_navigation_labels(), ["Stärke und Stufen", "Beute"] as Array[String])
+	popup.select_category(InfoSection.Category.BOSS_LOOT)
+	var headings := popup.get_panel().get_section_headings()
+	assert_eq(headings[0], "Beute-Auswahl")
+	assert_has(headings, "Material nach dem Sieg")
+	popup.hide()
+
+
+func test_the_tooltip_shows_only_the_tier_page() -> void:
+	var row := _warlock_row(2)
+	var button := row.get_node("%TierInfoButton") as InfoButton
+
+	var box := button.tooltip_factory.call() as DungeonInfoPanel
+	add_child_autofree(box)
+
+	assert_does_not_have(box.get_section_headings(), "Beute-Auswahl")
+	assert_does_not_have(box.get_section_headings(), "Material nach dem Sieg")
+
+
 func test_the_shown_power_leaves_out_the_talents() -> void:
 	# Entscheidung mit Daniel (14.11.2026): Talente wirken im Boss-Kampf noch nicht, die Bewertung
 	# rechnet ohne sie. Glutkraft (+10 % Schaden) ändert die Stärke hier also nicht.

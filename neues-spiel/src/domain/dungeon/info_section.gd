@@ -32,8 +32,8 @@ enum Category {
 	LADDER,
 	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).
 	PASSIVE_TREE,
-	## Was ein Boss nach dem Sieg geben kann: Item-Auswahl und Material (Wunsch von Daniel vom
-	## 20.11.2026, `BossLootInfoBuilder`). Die letzte Seite der Boss-Regeln.
+	## Was ein Boss nach dem Sieg geben kann: Item-Auswahl mit den Werten der Teile und Material
+	## (Wunsch von Daniel vom 20.11.2026, `BossLootInfoBuilder`), im „i“ der Boss-Auswahl.
 	BOSS_LOOT,
 }
 

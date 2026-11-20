@@ -38,24 +38,9 @@ static func has_any_stat(stats: StatBlock) -> bool:
 	return not _get_active_definitions(stats).is_empty()
 
 
-## Der Text einer Zeile (`formatStatBonus` in der Referenz): Vorzeichen, Wert, Name. Prozentwerte
-## sind ganze Prozent, andere Werte haben zwei Nachkommastellen mit Komma (ohne Nullen am Ende),
-## "pro Sekunde" hängt "/s" hinter den Namen. Gerundet wird mit `Stats` (wie die Werteübersicht).
+## Der Text einer Zeile (`formatStatBonus` in der Referenz), aus `Stats.format_bonus`.
 static func format_bonus(definition: StatDefinition, value: float) -> String:
-	var sign_prefix := "+" if value >= 0.0 else ""
-	if definition.format == Stats.StatFormat.PERCENT:
-		return (
-			"%s%s %s"
-			% [
-				sign_prefix,
-				Stats.format_stat_value(Stats.StatFormat.PERCENT, value),
-				definition.label
-			]
-		)
-
-	var number_text := Stats.format_stat_value(Stats.StatFormat.NUMBER, value).replace(".", ",")
-	var unit_suffix := "/s" if definition.format == Stats.StatFormat.PER_SECOND else ""
-	return "%s%s %s%s" % [sign_prefix, number_text, definition.label, unit_suffix]
+	return Stats.format_bonus(definition, value)
 
 
 static func _get_active_definitions(stats: StatBlock) -> Array[StatDefinition]:

@@ -42,6 +42,22 @@ static func get_key_name(stat_key: StatKey) -> String:
 	return StatKey.keys()[stat_key]
 
 
+## Der Text eines Bonus auf einem Item (`formatStatBonus` in der Referenz): Vorzeichen, Wert, Name.
+## Prozentwerte sind ganze Prozent, andere Werte haben zwei Nachkommastellen mit Komma (ohne Nullen
+## am Ende), "pro Sekunde" hängt "/s" hinter den Namen. Hier, damit Oberfläche (`ItemStatList`) und
+## Info-Boxen (`BossLootInfoBuilder`) dieselben Zeilen schreiben.
+static func format_bonus(definition: StatDefinition, value: float) -> String:
+	var sign_prefix := "+" if value >= 0.0 else ""
+	if definition.format == StatFormat.PERCENT:
+		return (
+			"%s%s %s"
+			% [sign_prefix, format_stat_value(StatFormat.PERCENT, value), definition.label]
+		)
+	var number_text := format_stat_value(StatFormat.NUMBER, value).replace(".", ",")
+	var unit_suffix := "/s" if definition.format == StatFormat.PER_SECOND else ""
+	return "%s%s %s%s" % [sign_prefix, number_text, definition.label, unit_suffix]
+
+
 static func format_stat_value(stat_format: StatFormat, value: float) -> String:
 	match stat_format:
 		StatFormat.PERCENT:

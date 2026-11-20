@@ -1,12 +1,11 @@
 class_name BossLootInfoBuilder
 extends RefCounted
-## Die Beute-Seite im Regeln-Fenster jedes Bosses (Wunsch von Daniel vom 20.11.2026: man soll
-## wissen, was dort droppen kann; Regel 12). Zwei Abschnitte, beide aus den Configs dieser Stufe:
-## die Item-Auswahl nach dem Sieg (`BossLootTable`: wie viele Teile, mit der Stufe mehr und in
-## besserer Qualität, und welche Teile vorkommen können) und das Material (`material_loot`: was
-## immer kommt, was mit welcher Chance). Ein Boss ohne Items (Seelenhirte) zeigt nur das Material.
-## Die Texte stehen in der `DungeonInfoUiConfig`; die Arena hängt die Seite an die Regeln des
-## Bosses.
+## Die Beute-Seite im „i“ der Boss-Auswahl (Wunsch von Daniel vom 20.11.2026: man soll vor dem
+## Kampf wissen, was dort droppen kann; Regel 12). Alles aus den Configs dieser Stufe: die
+## Item-Auswahl nach dem Sieg (`BossLootTable`: wie viele Teile, mit der Stufe mehr und in besserer
+## Qualität), je Teil ein Abschnitt mit seinen Werten auf dieser Stufe, und das Material
+## (`material_loot`: was immer kommt, was mit welcher Chance). Ein Boss ohne Items (Seelenhirte)
+## zeigt nur das Material. Die Texte stehen in der `DungeonInfoUiConfig`.
 
 
 ## Hängt die Beute dieses Bosses auf dieser Stufe an `info` an (Seite `BOSS_LOOT`).
@@ -15,42 +14,66 @@ static func add_sections(
 ) -> void:
 	var texts := content.dungeon.info_ui
 	var loot_table := content.get_boss_loot_table(encounter.boss_id)
-	if loot_table != null and _has_droppable_items(loot_table):
-		info.add_section(_build_items(loot_table, encounter, tier, content, texts))
+	if loot_table != null and not _get_droppable_items(loot_table, content).is_empty():
+		for section in _build_items(loot_table, encounter, tier, content, texts):
+			info.add_section(section)
 	if encounter.material_loot != null:
 		info.add_section(_build_material(encounter.material_loot, tier, content, texts))
 
 
-static func _has_droppable_items(loot_table: BossLootTable) -> bool:
+## Die Teile, die fallen können (Chance über 0), in der Reihenfolge der Tabelle.
+static func _get_droppable_items(
+	loot_table: BossLootTable, content: GameContent
+) -> Array[GridEquipmentItemDef]:
+	var items: Array[GridEquipmentItemDef] = []
 	for drop in loot_table.drops:
-		if drop != null and drop.drop_chance > 0.0:
-			return true
-	return false
+		if drop == null or drop.drop_chance <= 0.0:
+			continue
+		var item := content.get_item(drop.item_id) as GridEquipmentItemDef
+		if item != null:
+			items.append(item)
+	return items
 
 
-## Wie viele Teile zur Wahl stehen und in welcher Qualität, dann je Teil eine Zeile mit Symbol. Ein
-## Teil mit Chance 0 fällt nie und fehlt.
+## Wie viele Teile zur Wahl stehen und in welcher Qualität, dann je Teil ein Abschnitt mit seinem
+## Namen und seinen Werten auf dieser Stufe (mit dem Faktor der Qualität, wie auf den Karten nach
+## dem Sieg); das Symbol steht vor der ersten Zeile.
 static func _build_items(
 	loot_table: BossLootTable,
 	encounter: BossEncounterConfig,
 	tier: int,
 	content: GameContent,
 	texts: DungeonInfoUiConfig
-) -> InfoSection:
-	var section := InfoSection.create(texts.boss_loot_heading, InfoSection.Category.BOSS_LOOT)
+) -> Array[InfoSection]:
+	var offer := InfoSection.create(texts.boss_loot_heading, InfoSection.Category.BOSS_LOOT)
 	var tier_def := encounter.tiers.get_tier(tier) if encounter.tiers != null else null
 	var count := loot_table.offered_item_count
+	var quality := ItemQuality.Tier.NORMAL
 	if tier_def != null:
 		count += tier_def.extra_offered_items
-	section.add(InfoLine.create(texts.boss_loot_offer_format.format({"count": str(count)})))
-	if tier_def != null and tier_def.loot_quality != ItemQuality.Tier.NORMAL:
-		var quality := content.quality_config.get_tier_def(tier_def.loot_quality).display_name
-		section.add(InfoLine.create(texts.boss_loot_quality_format.format({"quality": quality})))
-	for drop in loot_table.drops:
-		if drop == null or drop.drop_chance <= 0.0:
+		quality = tier_def.loot_quality
+	offer.add(InfoLine.create(texts.boss_loot_offer_format.format({"count": str(count)})))
+	if quality != ItemQuality.Tier.NORMAL:
+		var quality_name := content.quality_config.get_tier_def(quality).display_name
+		offer.add(InfoLine.create(texts.boss_loot_quality_format.format({"quality": quality_name})))
+	var sections: Array[InfoSection] = [offer]
+	var factor := content.quality_config.get_stat_factor(quality)
+	for item in _get_droppable_items(loot_table, content):
+		sections.append(_build_item(item, factor))
+	return sections
+
+
+static func _build_item(item: GridEquipmentItemDef, quality_factor: float) -> InfoSection:
+	var section := InfoSection.create(item.display_name, InfoSection.Category.BOSS_LOOT)
+	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, quality_factor)
+	for definition in Stats.get_definitions():
+		var value := stats.get_value(definition.key)
+		if value == 0.0:
 			continue
-		var no_values: Dictionary[String, String] = {}
-		section.add(_item_line(drop.item_id, texts.boss_loot_item_format, no_values, content))
+		var line := InfoLine.create(Stats.format_bonus(definition, value))
+		if section.lines.is_empty():
+			line.with_icon(item.icon_ref)
+		section.add(line)
 	return section
 
 

@@ -55,9 +55,7 @@ func test_the_button_opens_the_window_with_the_attack_and_phase_pages() -> void:
 
 	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
 	assert_true(popup.visible)
-	assert_eq(
-		popup.get_navigation_labels(), ["Angriffe", "Phasen und Wut", "Beute"] as Array[String]
-	)
+	assert_eq(popup.get_navigation_labels(), ["Angriffe", "Phasen und Wut"] as Array[String])
 	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Warlock")
 	assert_eq(
 		popup.get_panel().get_section_headings(),
@@ -110,7 +108,7 @@ func test_the_soul_shepherd_offers_his_rules_with_four_pages() -> void:
 	assert_true(popup.visible)
 	assert_eq(
 		popup.get_navigation_labels(),
-		["Angriffe", "Adds und Ziele", "Phasen", "Ausrüstung", "Beute"] as Array[String]
+		["Angriffe", "Adds und Ziele", "Phasen", "Ausrüstung"] as Array[String]
 	)
 	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Der Seelenhirte")
 	popup.hide()
@@ -144,22 +142,6 @@ func test_the_deathknight_explains_his_abilities_and_phases() -> void:
 
 	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
 	assert_true(popup.visible)
-	assert_eq(popup.get_navigation_labels(), ["Angriffe", "Phasen", "Beute"] as Array[String])
+	assert_eq(popup.get_navigation_labels(), ["Angriffe", "Phasen"] as Array[String])
 	assert_eq((popup.get_panel().get_node("%TitleLabel") as Label).text, "Deathknight")
-	popup.hide()
-
-
-func test_the_last_page_shows_the_loot_of_the_boss() -> void:
-	# Wunsch von Daniel vom 20.11.2026: Jeder Boss zeigt, was er nach dem Sieg geben kann.
-	var arena := build_arena_with_boss(_gameplay_with_all_attacks())
-	arena.pause()
-	_rules_button_of(arena).pressed.emit()
-	var popup := arena.get_node("%InfoPopup") as DungeonInfoPopup
-
-	popup.select_category(InfoSection.Category.BOSS_LOOT)
-
-	assert_eq(
-		popup.get_panel().get_section_headings(),
-		["Beute-Auswahl", "Material nach dem Sieg"] as Array[String]
-	)
 	popup.hide()

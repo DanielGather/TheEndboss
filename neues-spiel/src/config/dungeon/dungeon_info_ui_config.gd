@@ -183,14 +183,13 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
 
 @export_group("Boss-Beute")
-## Überschrift der Item-Auswahl auf der Beute-Seite der Boss-Regeln (`BossLootInfoBuilder`).
+## Überschrift der Item-Auswahl auf der Beute-Seite im „i“ der Boss-Auswahl (`BossLootInfoBuilder`);
+## darunter je Teil ein Abschnitt mit seinen Werten.
 @export var boss_loot_heading: String = "Beute-Auswahl"
 ## Wie viele Teile nach dem Sieg zur Wahl stehen; Platzhalter `{count}` (mit der Stufe).
 @export var boss_loot_offer_format: String = "Nach dem Sieg wählst du eins von {count} Teilen aus:"
 ## Die Qualität der Teile auf dieser Stufe (nur, wenn besser als normal); Platzhalter `{quality}`.
 @export var boss_loot_quality_format: String = "Auf dieser Stufe in der Qualität „{quality}“."
-## Ein Teil, das in der Auswahl sein kann; Platzhalter `{item}`.
-@export var boss_loot_item_format: String = "{item}"
 ## Überschrift des Materials nach dem Sieg.
 @export var boss_material_heading: String = "Material nach dem Sieg"
 ## Material, das immer kommt; Platzhalter `{item}` und `{quantity}`.
@@ -415,7 +414,6 @@ func validate() -> Array[String]:
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
 		"boss_loot_offer_format": PackedStringArray(["count"]),
 		"boss_loot_quality_format": PackedStringArray(["quality"]),
-		"boss_loot_item_format": PackedStringArray(["item"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
 		"boss_material_chance_format": PackedStringArray(["item", "quantity", "percent"]),
 		"quantity_single_format": PackedStringArray(["count"]),
