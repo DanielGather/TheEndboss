@@ -818,7 +818,7 @@ Grundlage: `docs/PRD_Beute_Fortschrittskette.md` (Version 1.2, Entscheidungen mi
 - [x] **Etappe 2: Eisen-Teaser und Boss-Material** — `DungeonLootConfig` mit Elite-Zusatz (Krypta), `material_loot` der drei Bosse, Pech-Ausgleich im Lauf und am Ende gebucht, Einmal-Hinweis „Erstes Eisenerz“ (Schema 17), Anzeige in beiden Ergebnisfenstern (`LootListView`), Regeln-Fenster — *neu*
 - [x] **Etappe 3: Eisenteile in der Schmiede** — fünf Teile (Werte Kupfer × 1,5), Rezepte ab Level 10–14 in Eisenbarren, Verbessern in Eisenbarren, Level-up nennt neue Rezepte, Balancing-Check — *neu*
 - [x] **Etappe 4: Schatz-Goblin** — Sprite, Spawn, Verhalten, Jackpot, Statistik, Optik; Sounds in Etappe 6, Truhe im Jackpot in Etappe 5 — *neu*
-- [ ] **Etappe 5: Truhen und Lauf-Ende** — Truhe im Feld, Einsammeln, Öffnungs-Moment, Beuteliste — *neu*
+- [x] **Etappe 5: Truhen und Lauf-Ende** — Truhe im Feld, Einsammeln, Öffnungs-Moment, Beuteliste; seltene Blitze, Sounds und Quellen-Symbole der Beuteliste in Etappe 6 — *neu*
 - [ ] **Etappe 6: Sound und Feedback** — Sounds, `legendary_sound`, seltene Blitze — *neu*
 - [ ] **Etappe 7: Dungeon-Freischaltung** — `UnlockConditionDef`, gesperrte Anzeige, Debug-Dummy — *neu*
 - [ ] **Etappe 8: Abschluss** — Dev-Werkzeuge, Patchnotes, Abnahmekriterien — *neu*

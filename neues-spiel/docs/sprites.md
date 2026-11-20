@@ -103,3 +103,25 @@ Von Daniel abgelegt am 19.11.2026. Ein Einzelbild, kein Sheet: roter Hufeisenmag
 | Datei | Bild (px) | Bilder | Config |
 |---|---|---|---|
 | `items/magnet_24x24.png` | 24×24 | 1 | `DungeonConfig.magnet.texture`, `sprite_scale` 1,5 |
+
+## Schatz-Goblin (`assets/enemies/loot_goblin/`, PRD_Beute_Fortschrittskette 12)
+
+Von Daniel abgelegt am 19.11.2026: aus dem Pack „Tiny RPG Character Asset Pack 01 v2.0 – Full 22 Characters“, Figur Orc, Hautfarbe per Paletten-Tausch von Grün auf Gold umgefärbt (sonst Pixel für Pixel unverändert). Form wie oben: eine Zeile, Bilder 100 × 100 px, die Figur schaut nach rechts. Ohne Hurt-Animation. Die Clips baut das Projekt aus den Sheets (`TreasureGoblinSpriteDef`); die `SpriteFrames` aus dem Drive werden nicht gebraucht. `scale` 3,45 (15 % größer als das Skelett), Hitbox wie beim Skelett (Radius 7).
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `enemies/loot_goblin/loot_goblin_walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife (Flucht) |
+| `enemies/loot_goblin/loot_goblin_idle.png` | 600×100 | 6 | `idle`: Bilder 1–6, 8 fps, Schleife (Spotten beim Erscheinen) |
+| `enemies/loot_goblin/loot_goblin_death.png` | 400×100 | 4 | `death`: Bilder 1–4, 10 fps, einmal |
+
+## Schatztruhe (`assets/items/schatztruhe.png`, PRD_Beute_Fortschrittskette 8.1b)
+
+Von Daniel abgelegt. Ein Einzelbild 1254 × 1254 px, RGBA, Pixel-Art-Stil. Das PRD nennt als Inhalt x 41–1222, y 152–1183; das ist ein fast durchsichtiger Schein (Alpha unter 32) rund um die Truhe. Die sichtbare Truhe liegt bei x 280–975, y 306–949. Alle Stufen nutzen dasselbe Bild, die Stufe zeigt das Leuchten.
+
+- **Im Feld:** `schatztruhe_64.png`, verkleinerte Kopie (auf die sichtbare Truhe zugeschnitten, 64 × 59 px, Lanczos), angezeigt auf 44 px Höhe (`ChestPickupConfig.display_size_px`). Filter Nearest wie die übrige Welt: Verglichen mit Linear mit Mipmaps bleibt sie scharf wie die 24-px-Item-Symbole daneben, Linear wirkte daneben weich.
+- **Im Ergebnisfenster:** das Original als Ausschnitt (`AtlasTexture`, Region 280, 306, 696 × 644) auf 128 px (`ChestRevealConfig.image_size_px`); ohne Ausschnitt wäre die Truhe nur etwa halb so groß wie eingestellt.
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `items/schatztruhe.png` | 1254×1254 | 1 | `ChestRevealConfig.texture` (Ausschnitt) |
+| `items/schatztruhe_64.png` | 64×59 | 1 | `ChestPickupConfig.texture`, 44 px hoch |
