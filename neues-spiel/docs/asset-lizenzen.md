@@ -19,6 +19,7 @@
 | `assets/boss/soul_shepherd/` (`Demoness_A_Idle.png`, `_Walk.png`, `_Attack01.png`, `_Attack02.png`, `_Attack03.png`, `_Hurt.png`, `_Death.png`, Bilder 100×100 px, siehe `docs/sprites.md`) | Boss 3 | Von Daniel abgelegt; aus dem Pack „Tiny RPG Character Asset Pack 02 – Full 20 Characters“ (Charakter `Demoness_A`, Variante ohne Schatten), dasselbe Pack wie der Warlock | ungeklärt | ungeklärt |
 | `assets/enemies/shield_bearer/` (`Black Knight_B_Idle.png`, `_Walk.png`, `_Block.png`, `_Hurt.png`, `_Death.png`, Bilder 100×100 px, siehe `docs/sprites.md`) | Boss 3 | Von Daniel abgelegt; aus dem Pack „Tiny RPG Character Asset Pack 02 – Full 20 Characters“ (Charakter `Black Knight_B`, Variante ohne Schatten) | ungeklärt | ungeklärt |
 | `assets/items/magnet_24x24.png` (24×24 px, Magnet im Dungeon) | Magnet | Von Daniel mit ChatGPT (OpenAI) generiert (PRD_Magnet_Pickup 4) | KI-Bild; nach den Nutzungsbedingungen von OpenAI liegen die Rechte am Ergebnis beim Nutzer | geklärt |
+| `assets/upgrade_cards/` (`flammen_welle.png` 1448×1086 px, `flammen_umhang.png` 1774×887 px, Hintergründe der Level-up-Karten Feuerwelle und Flammenmantel) | Kartenbilder (Test) | Von Daniel abgelegt (20.11.2026); die Quelle nennt nur Daniel | ungeklärt | ungeklärt |
 | `assets/fonts/` (`Inter-Variable.ttf`, Variable Font; Lizenztext `Inter-OFL.txt`) | Inventar-Look | Google Fonts (`github.com/google/fonts`, `ofl/inter`), Inter von Rasmus Andersson | SIL Open Font License 1.1 (kommerzielle Nutzung erlaubt, Lizenztext liegt bei) | geklärt |
 
 ## Sounds
