@@ -18,7 +18,7 @@
 | `assets/exp_orb/` (`glowing-green-experience-orb-icon-8e5f.png` 32×32 px, `mystic-fruit_32px.png` 36×36 px) | 8a | Aus `public/assets/exp_orb/` des Referenzprojekts TheIdle kopiert (byte-identisch); die Dateinamen deuten auf eine fremde Quelle, dokumentiert ist sie dort nicht | ungeklärt | ungeklärt |
 | `assets/boss/soul_shepherd/` (`Demoness_A_Idle.png`, `_Walk.png`, `_Attack01.png`, `_Attack02.png`, `_Attack03.png`, `_Hurt.png`, `_Death.png`, Bilder 100×100 px, siehe `docs/sprites.md`) | Boss 3 | Von Daniel abgelegt; aus dem Pack „Tiny RPG Character Asset Pack 02 – Full 20 Characters“ (Charakter `Demoness_A`, Variante ohne Schatten), dasselbe Pack wie der Warlock | ungeklärt | ungeklärt |
 | `assets/enemies/shield_bearer/` (`Black Knight_B_Idle.png`, `_Walk.png`, `_Block.png`, `_Hurt.png`, `_Death.png`, Bilder 100×100 px, siehe `docs/sprites.md`) | Boss 3 | Von Daniel abgelegt; aus dem Pack „Tiny RPG Character Asset Pack 02 – Full 20 Characters“ (Charakter `Black Knight_B`, Variante ohne Schatten) | ungeklärt | ungeklärt |
-| `assets/items/magnet_24x24.png` (24×24 px, Magnet im Dungeon) | Magnet | Von Daniel generiert (PRD_Magnet_Pickup 4); womit, nennt nur Daniel | ungeklärt | ungeklärt |
+| `assets/items/magnet_24x24.png` (24×24 px, Magnet im Dungeon) | Magnet | Von Daniel mit ChatGPT (OpenAI) generiert (PRD_Magnet_Pickup 4) | KI-Bild; nach den Nutzungsbedingungen von OpenAI liegen die Rechte am Ergebnis beim Nutzer | geklärt |
 | `assets/fonts/` (`Inter-Variable.ttf`, Variable Font; Lizenztext `Inter-OFL.txt`) | Inventar-Look | Google Fonts (`github.com/google/fonts`, `ofl/inter`), Inter von Rasmus Andersson | SIL Open Font License 1.1 (kommerzielle Nutzung erlaubt, Lizenztext liegt bei) | geklärt |
 
 ## Sounds
