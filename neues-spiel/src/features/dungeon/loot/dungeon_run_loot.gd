@@ -238,11 +238,12 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	_chests_view.show_drop(field_chest)
 
 
-## Eine eingesammelte Truhe: ihr Inhalt zählt zur Beute des Laufs.
+## Eine eingesammelte Truhe: ihr Inhalt zählt zur Beute des Laufs, ihr Bild fliegt zum Zähler.
 func _take_chest(field_chest: FieldChest, run: DungeonRun) -> void:
 	for content in field_chest.chest.contents:
 		run.collect_loot(content.item_id, content.quantity)
 	_chest_log.collected.append(field_chest.chest)
+	_chests_view.show_collected(field_chest)
 
 
 func _has_chests() -> bool:

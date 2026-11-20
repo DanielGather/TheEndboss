@@ -18,6 +18,8 @@ extends Resource
 @export var ignores_pickup_bonuses: bool = true
 ## So lange fliegt eine eingesammelte Truhe zum Zähler oben (Sekunden).
 @export var collect_fly_s: float = 0.3
+## So groß ist sie am Ende des Flugs (1 = gleich groß).
+@export var collect_fly_end_scale: float = 0.5
 
 @export_group("Lebensdauer")
 ## Nach so vielen Sekunden ab der Landung verschwindet eine Truhe; 0 = sie bleibt bis zum Laufende
@@ -25,6 +27,10 @@ extends Resource
 @export var lifetime_s: float = 0.0
 ## In den letzten so vielen Sekunden davor blinkt sie immer schneller.
 @export var blink_last_s: float = 5.0
+## Dauer eines Blinkens zu Beginn dieser Zeit (Sekunden).
+@export var blink_slowest_s: float = 0.4
+## Dauer eines Blinkens ganz am Ende (Sekunden).
+@export var blink_fastest_s: float = 0.08
 ## An: Ein Sieg (Zeit abgelaufen) sammelt liegende Truhen von selbst ein. Aus: Sie sind verloren.
 @export var auto_collect_on_victory: bool = false
 
@@ -75,13 +81,23 @@ func get_glow_color(tier: ChestTier.Tier) -> Color:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	for positive_name: String in [
-		"display_size_px", "collect_radius_px", "glow_radius_px", "glow_pulse_period_ms"
+		"display_size_px",
+		"collect_radius_px",
+		"glow_radius_px",
+		"glow_pulse_period_ms",
+		"blink_slowest_s",
+		"blink_fastest_s",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
 		)
 	for non_negative_name: String in [
-		"collect_fly_s", "lifetime_s", "blink_last_s", "beam_width_px", "beam_height_px"
+		"collect_fly_s",
+		"collect_fly_end_scale",
+		"lifetime_s",
+		"blink_last_s",
+		"beam_width_px",
+		"beam_height_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))

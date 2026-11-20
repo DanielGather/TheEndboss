@@ -75,10 +75,11 @@ z_index = 2600
 script = ExtResource("14_drops")
 icon_config = ExtResource("15_icons")
 
-[node name="Chests" type="Node2D" parent="World"]
+[node name="Chests" type="Node2D" parent="World" node_paths=PackedStringArray("hud")]
 unique_name_in_owner = true
 z_index = 2550
 script = ExtResource("chests_view")
+hud = NodePath("../../HudLayer/Hud")
 
 [node name="Magnets" type="Node2D" parent="World"]
 unique_name_in_owner = true
