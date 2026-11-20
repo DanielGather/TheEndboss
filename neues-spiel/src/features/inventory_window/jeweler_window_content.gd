@@ -12,6 +12,9 @@ extends StationWindowContent
 ## Kurzmeldung, ein Kunstwerk öffnet zusätzlich sein Pop-up.
 
 const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
+const ImprintPanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
+## Anteil des Bildschirms, den das Fenster „Prägen“ einnimmt.
+const IMPRINT_POPUP_RATIO: float = 0.75
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: JewelerUiConfig
@@ -20,6 +23,7 @@ const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_craf
 
 var _selected_recipe_id: String = ""
 var _artwork_popup: ArtworkCraftedPopup = null
+var _imprint_popup: PopupPanel = null
 
 @onready var _summary: RecipeInfo = %Summary
 @onready var _info_label: Label = %InfoLabel
@@ -40,6 +44,7 @@ func _ready() -> void:
 	_craft_button.pressed.connect(_on_craft_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
 	_add_quality_info_button(_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING)
+	_add_imprint_button(_empty_button.get_parent())
 	_connect_refresh()
 	_refresh()
 
@@ -220,6 +225,31 @@ func _show_artwork_popup(output_item: GridEquipmentItemDef, jeweler_result: Jewe
 		output_item.id, 0, game_content, 1.0, quality_config.get_stat_factor(quality_look.tier)
 	)
 	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
+
+
+## Der Knopf „Prägen…“ (PRD_Sockel_Praegen 6.1): öffnet das Fenster des Prägens.
+func _add_imprint_button(parent: Control) -> void:
+	var imprint_button := Button.new()
+	imprint_button.name = "ImprintButton"
+	imprint_button.text = GameState.game_content.relic_imprint.open_button_text
+	imprint_button.pressed.connect(open_imprint)
+	parent.add_child(imprint_button)
+
+
+## Öffnet das Fenster „Prägen“ (entsteht beim ersten Öffnen).
+func open_imprint() -> void:
+	if _imprint_popup == null:
+		_imprint_popup = PopupPanel.new()
+		_imprint_popup.theme_type_variation = &"RulesWindowPanel"
+		_imprint_popup.add_child(ImprintPanelScene.instantiate())
+		add_child(_imprint_popup)
+	(_imprint_popup.get_child(0) as RelicImprintPanel).refresh()
+	_imprint_popup.popup_centered_ratio(IMPRINT_POPUP_RATIO)
+
+
+## Das Fenster „Prägen“, oder null, solange es noch nie geöffnet wurde.
+func get_imprint_panel() -> RelicImprintPanel:
+	return _imprint_popup.get_child(0) as RelicImprintPanel if _imprint_popup != null else null
 
 
 func _on_empty_pressed() -> void:

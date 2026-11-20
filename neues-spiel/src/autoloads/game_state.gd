@@ -661,6 +661,74 @@ func add_debug_relic(relic_id: String, roll_t: float) -> Outcome:
 	return Outcome.success()
 
 
+## Prägt das Relikt `relic_instance_id` (im Lager) auf `item_instance_id`; mit `replaced_index` ab 0
+## an die Stelle dieses geprägten Relikts (Überprägen, das alte ist zerstört). `is_free` nur für den
+## Dev-Schalter. Fehlschlag: der Code von `RelicImprint.plan_imprint`, nichts ändert sich.
+func imprint_relic(
+	item_instance_id: String, relic_instance_id: String, replaced_index: int = -1, is_free := false
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := RelicImprint.plan_imprint(
+		save_data, item_instance_id, relic_instance_id, replaced_index, is_free, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	return _commit_imprint(RelicImprint.apply(save_data, plan as RelicImprintPlan, game_content))
+
+
+## Fragt, ob dieses Prägen jetzt ginge (für Knöpfe und Gründe), ohne etwas zu ändern.
+func check_imprint_relic(
+	item_instance_id: String, relic_instance_id: String, replaced_index: int = -1, is_free := false
+) -> Outcome:
+	if not has_game():
+		return _require_game()
+	return RelicImprint.plan_imprint(
+		save_data, item_instance_id, relic_instance_id, replaced_index, is_free, game_content
+	)
+
+
+## Zieht das geprägte Relikt `minted_index` von `source_instance_id` mit unverändertem Wurf auf
+## `target_instance_id` um.
+func remint_relic(
+	source_instance_id: String, minted_index: int, target_instance_id: String, is_free := false
+) -> Outcome:
+	var plan := check_remint_relic(source_instance_id, minted_index, target_instance_id, is_free)
+	if not plan.is_ok:
+		return plan
+	return _commit_imprint(RelicImprint.apply(save_data, plan as RelicImprintPlan, game_content))
+
+
+## Fragt, ob dieses Umprägen jetzt ginge, ohne etwas zu ändern.
+func check_remint_relic(
+	source_instance_id: String, minted_index: int, target_instance_id: String, is_free := false
+) -> Outcome:
+	if not has_game():
+		return _require_game()
+	return RelicImprint.plan_remint(
+		save_data, source_instance_id, minted_index, target_instance_id, is_free, game_content
+	)
+
+
+## Leert den Sockel `minted_index` dieses Items; das Relikt ist zerstört (kostenlos).
+func clear_relic_socket(item_instance_id: String, minted_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var result := RelicImprint.clear_socket(save_data, item_instance_id, minted_index)
+	if not result.is_ok:
+		return result
+	return _commit_imprint(result as RelicImprintResult)
+
+
+func _commit_imprint(result: RelicImprintResult) -> Outcome:
+	_replace_save_data(result.save_data)
+	_add_events(result.events)
+	_request_save()
+	return Outcome.success()
+
+
 func _commit_relic_grant(placement: RelicGrant) -> void:
 	_commit(
 		save_data.with_holdings(placement.holdings).with_meta_progression(

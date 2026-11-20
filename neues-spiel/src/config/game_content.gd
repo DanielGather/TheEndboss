@@ -71,6 +71,8 @@ extends Resource
 @export var relics: RelicCatalog
 ## Wie viele Sockel ein Item trägt.
 @export var socket_config: SocketConfig
+## Prägen beim Juwelier: Kosten, XP, Texte.
+@export var relic_imprint: RelicImprintConfig
 
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
@@ -380,6 +382,10 @@ func _validate_relics() -> Array[String]:
 		problems.append("socket_config fehlt.")
 	else:
 		_append_prefixed(problems, "socket_config", socket_config.validate())
+	if relic_imprint == null:
+		problems.append("relic_imprint fehlt.")
+	else:
+		_append_prefixed(problems, "relic_imprint", relic_imprint.validate())
 	if relics == null:
 		problems.append("relics fehlt.")
 		return problems

@@ -45,6 +45,9 @@ static func build_content() -> GameContent:
 	)
 	content.relics = load("res://src/config/relics/relic_catalog.tres") as RelicCatalog
 	content.socket_config = SocketConfig.new()
+	content.relic_imprint = (
+		load("res://src/config/relics/relic_imprint_config.tres") as RelicImprintConfig
+	)
 	# Der Hinweis braucht ein Item, das es gibt; Eisenerz hat dieser kleine Inhalt nicht.
 	content.loot_feedback.first_iron_item_id = "raw_ore_copper"
 	content.dungeon = DungeonContentFixture.build_content()

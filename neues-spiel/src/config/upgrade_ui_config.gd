@@ -52,6 +52,10 @@ extends Resource
 @export var destroy_button: String = "Zerstören"
 ## Rückfrage vor dem Zerstören; `%s` ist der Name des Items.
 @export var destroy_confirm_format: String = "%s wirklich zerstören? Das ist endgültig."
+## Zusatz der Rückfrage, wenn das Item geprägte Relikte trägt (PRD_Sockel_Praegen 6.4);
+## Platzhalter `{count}`.
+@export
+var destroy_relics_warning_format: String = "Trägt {count} Relikt(e), die mit zerstört werden."
 ## Knopf der Rückfrage, der das Item endgültig zerstört.
 @export var destroy_confirm_button: String = "Ja, zerstören"
 ## Knopf der Rückfrage, der es doch behält.

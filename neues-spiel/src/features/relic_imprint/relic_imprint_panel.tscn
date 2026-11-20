@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/relic_imprint/relic_imprint_panel.gd" id="1_panel"]
+
+[node name="RelicImprintPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(900, 480)
+theme_override_constants/separation = 10
+script = ExtResource("1_panel")
+
+[node name="TitleLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelTitleLabel"
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ItemColumn" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemsHeading" type="Label" parent="Columns/ItemColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="FreeOnlyCheck" type="CheckBox" parent="Columns/ItemColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ItemScroll" type="ScrollContainer" parent="Columns/ItemColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ItemList" type="VBoxContainer" parent="Columns/ItemColumn/ItemScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RelicColumn" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RelicsHeading" type="Label" parent="Columns/RelicColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="RelicScroll" type="ScrollContainer" parent="Columns/RelicColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RelicList" type="VBoxContainer" parent="Columns/RelicColumn/RelicScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailColumn" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DetailName" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+autowrap_mode = 3
+
+[node name="SocketRows" type="VBoxContainer" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HintLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="ImprintButton" type="Button" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Confirm" type="VBoxContainer" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmLabel" type="Label" parent="Columns/DetailColumn/Confirm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="Columns/DetailColumn/Confirm"]
+layout_mode = 2
+
+[node name="ConfirmButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="FeedbackLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DevFreeCheck" type="CheckBox" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DevClearButton" type="Button" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="RulesLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

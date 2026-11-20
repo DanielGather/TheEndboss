@@ -223,6 +223,11 @@ func _on_destroy_button_pressed() -> void:
 
 	var item := GameState.game_content.get_item(selected_entry.item_id)
 	_confirm_destroy_label.text = ui_config.destroy_confirm_format % item.display_name
+	var relic_count := GameState.get_relics().get_sockets(selected_entry.instance_id).size()
+	if relic_count > 0:
+		_confirm_destroy_label.text += (
+			"\n" + ui_config.destroy_relics_warning_format.format({"count": str(relic_count)})
+		)
 	_destroy_button.visible = false
 	_confirm_destroy.visible = true
 

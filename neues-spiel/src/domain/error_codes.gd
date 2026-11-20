@@ -101,6 +101,18 @@ const SAVE_UNKNOWN_RELIC: String = "SAVE_UNKNOWN_RELIC"
 ## Würfe oder Sockel gehören zu keiner passenden Instanz (kein Relikt, keine Ausrüstung), oder einem
 ## Relikt im Lager fehlen seine Würfe.
 const SAVE_RELIC_UNKNOWN_INSTANCE: String = "SAVE_RELIC_UNKNOWN_INSTANCE"
+## Prägen ist erst ab einem Juwelier-Level möglich (PRD_Sockel_Praegen 6.3).
+const RELIC_IMPRINT_LOCKED: String = "RELIC_IMPRINT_LOCKED"
+## Das Item gibt es nicht oder es hat keine Sockel.
+const RELIC_IMPRINT_UNKNOWN_ITEM: String = "RELIC_IMPRINT_UNKNOWN_ITEM"
+## Das Relikt liegt nicht im Lager.
+const RELIC_IMPRINT_UNKNOWN_RELIC: String = "RELIC_IMPRINT_UNKNOWN_RELIC"
+## Den gewählten Sockel gibt es nicht.
+const RELIC_IMPRINT_UNKNOWN_SOCKET: String = "RELIC_IMPRINT_UNKNOWN_SOCKET"
+## Nicht genug freie Sockel (ein 1×2-Relikt braucht zwei).
+const RELIC_IMPRINT_NO_SOCKET: String = "RELIC_IMPRINT_NO_SOCKET"
+## Die Kosten fehlen im Inventar.
+const RELIC_IMPRINT_MISSING_MATERIALS: String = "RELIC_IMPRINT_MISSING_MATERIALS"
 const SAVE_CONTAINER_REJECTS_ITEM: String = "SAVE_CONTAINER_REJECTS_ITEM"
 const SAVE_INVALID_STACK_COUNT: String = "SAVE_INVALID_STACK_COUNT"
 const SAVE_BAG_CONTENTS_UNKNOWN_BAG: String = "SAVE_BAG_CONTENTS_UNKNOWN_BAG"
