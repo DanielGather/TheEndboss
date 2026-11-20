@@ -174,6 +174,7 @@ func _ready() -> void:
 		GameState.game_content,
 		%ExpOrbs as ExpOrbsView,
 		%ItemDrops as ItemDropsView,
+		%Chests as ChestsView,
 		%Magnets as DungeonMagnets,
 		_numbers,
 		_rng.seed
@@ -845,6 +846,7 @@ func _on_next_tier_requested() -> void:
 ## HUD geht, der Ergebnis-Bildschirm kommt. Gebucht wird erst jetzt, nie während des Laufs; ein
 ## Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
 func _finish() -> void:
+	_loot.finish_chests(_run, _run.get_ending() == DungeonRun.Ending.COMPLETED)
 	var result := _run.take_result()
 	if result == null:
 		return
@@ -887,6 +889,7 @@ func _update_views() -> void:
 		AbilityBarSlotDef.Ability.BLINK, _blink.ability.cooldown
 	)
 	_hud.show_run(_run, _horde.get_alive_count())
+	_hud.show_chests(_loot.get_chest_log().collected.size())
 	_refresh_ability_list()
 	_enemies.sync(_horde)
 	_loot.sync_views(_player.position)

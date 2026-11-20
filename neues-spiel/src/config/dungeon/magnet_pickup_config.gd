@@ -40,6 +40,9 @@ extends Resource
 @export var pulls_exp_orbs: bool = true
 ## Der Magnet zieht die Item-Drops im Feld an (Erz, Barren, Glutkohle …). Beispiel: an.
 @export var pulls_item_drops: bool = true
+## Der Magnet sammelt auch die Truhen im Feld ein (PRD_Beute_Fortschrittskette 8.1a). Beispiel: aus
+## (Truhen holt man selbst).
+@export var pulls_chests: bool = false
 ## So viele Sekunden nach dem Aufheben ziehen auch Orbs und Drops, die neu erscheinen, zur Figur,
 ## sobald sie gelandet sind (mindestens 0, 0 = nur, was beim Aufheben im Feld liegt). Beispiel: 0.
 @export var pull_duration_s: float = 0.0

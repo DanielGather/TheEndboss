@@ -21,6 +21,9 @@ var dev_config: DungeonDevConfig
 ## Der Schatz-Goblin der Welt im Test: eine Kopie des echten, standardmäßig aus, damit lange Tests
 ## keinen zufälligen Goblin bekommen (vor `build_world` änderbar).
 var treasure_goblin: TreasureGoblinConfig
+## Die Truhen der Welt im Test: eine tiefe Kopie der echten (vor `build_world` änderbar). Ohne
+## Truhen-Tabellen im Dungeon fallen ohnehin keine.
+var chests: ChestConfig
 
 
 func before_each() -> void:
@@ -31,6 +34,7 @@ func before_each() -> void:
 	dev_config = DungeonDevConfig.new()
 	treasure_goblin = game_content.dungeon.treasure_goblin.duplicate() as TreasureGoblinConfig
 	treasure_goblin.enabled = false
+	chests = game_content.dungeon.chests.duplicate(true) as ChestConfig
 
 
 func after_each() -> void:
@@ -77,6 +81,7 @@ func build_content() -> DungeonContent:
 	content.info_ui = real.info_ui
 	content.pity_rules = real.pity_rules
 	content.treasure_goblin = treasure_goblin
+	content.chests = chests
 	content.enemies = real.enemies
 	content.dev_config = dev_config
 	return content

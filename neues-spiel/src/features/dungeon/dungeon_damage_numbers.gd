@@ -28,3 +28,10 @@ func show_hint(hint_position: Vector2, text: String) -> void:
 	var hint := _scene.instantiate() as DamageNumber
 	hint.show_text(hint_position, text, DamageNumberKind.Kind.HINT)
 	_layer.add_child(hint)
+
+
+## Ein Hinweis in eigener Farbe (z. B. „Truhe!“ in der Farbe ihrer Stufe).
+func show_colored_hint(hint_position: Vector2, text: String, text_color: Color) -> void:
+	var hint := _scene.instantiate() as DamageNumber
+	hint.show_colored_text(hint_position, text, DamageNumberKind.Kind.HINT, text_color)
+	_layer.add_child(hint)

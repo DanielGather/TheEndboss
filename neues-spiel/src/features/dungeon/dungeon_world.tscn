@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cvat7u8gwwxsb"]
 
+[ext_resource type="Script" path="res://src/features/dungeon/loot/chests_view.gd" id="chests_view"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/run_stats_window.tscn" id="run_stats_window"]
 [ext_resource type="Script" path="res://src/features/dungeon/dungeon_world.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/player_combat_config.tres" id="2_combat"]
@@ -73,6 +74,11 @@ unique_name_in_owner = true
 z_index = 2600
 script = ExtResource("14_drops")
 icon_config = ExtResource("15_icons")
+
+[node name="Chests" type="Node2D" parent="World"]
+unique_name_in_owner = true
+z_index = 2550
+script = ExtResource("chests_view")
 
 [node name="Magnets" type="Node2D" parent="World"]
 unique_name_in_owner = true

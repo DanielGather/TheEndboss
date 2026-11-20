@@ -1,9 +1,9 @@
 class_name DungeonHud
 extends Control
 ## Das HUD eines laufenden Dungeons (DungeonHud.tsx in TheIdle): links oben das Leben als Leiste
-## ("HP: 87 / 100"), darunter groß die Laufzeit, die Welle, die Kills und (neu) die lebenden
-## Gegner; daneben die EXP-Leiste mit Level ("Level 2 · 3 / 15 EXP"); unten ein Hinweis auf die
-## Pause. Es fängt keine Klicks.
+## ("HP: 87 / 100"), darunter groß die Laufzeit, die Welle, die Kills, (neu) die lebenden Gegner und
+## die eingesammelten Truhen (sobald es eine gibt); daneben die EXP-Leiste mit Level ("Level 2 · 3 /
+## 15 EXP"); unten ein Hinweis auf die Pause. Es fängt keine Klicks.
 ##
 ## Ein Baustein: Er kennt weder den `GameState` noch die Welt. Die Welt sagt ihm, was zu zeigen ist
 ## (`show_hp`, `show_run`); der Lauf (`DungeonRun`) wird nur gelesen. Der Nachlauf der Lebensleiste
@@ -22,6 +22,7 @@ var _banner_serial: int = 0
 @onready var _time_label: Label = %TimeLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
+@onready var _chests_label: Label = %ChestsLabel
 
 
 ## Das Leben: aufgerundet (wie `Math.ceil` der Referenz: 0,4 Leben sind noch "1"), das Maximum
@@ -81,3 +82,14 @@ func show_run(run: DungeonRun, alive_enemy_count: int) -> void:
 	)
 	_kills_label.text = ui_config.kills_format.format({"kills": str(run.get_kills())})
 	_enemies_label.text = ui_config.enemies_format.format({"enemies": str(alive_enemy_count)})
+
+
+## Die eingesammelten Truhen; ohne eine bleibt die Zeile weg.
+func show_chests(collected_count: int) -> void:
+	_chests_label.visible = collected_count > 0
+	_chests_label.text = ui_config.chests_format.format({"chests": str(collected_count)})
+
+
+## Der Truhen-Zähler (Ziel der eingesammelten Truhe, die zu ihm fliegt).
+func get_chest_counter() -> Label:
+	return _chests_label

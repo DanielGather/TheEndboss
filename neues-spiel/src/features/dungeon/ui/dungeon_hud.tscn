@@ -88,6 +88,12 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
+[node name="ChestsLabel" type="Label" parent="Margin/Column/Top/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
 [node name="XpBar" parent="Margin/Column/Top" instance=ExtResource("3_bar")]
 unique_name_in_owner = true
 layout_mode = 2

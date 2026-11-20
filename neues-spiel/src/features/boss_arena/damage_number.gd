@@ -21,6 +21,9 @@ var _kind: DamageNumberKind.Kind = DamageNumberKind.Kind.BOSS_NORMAL
 ## Dungeon 0 (der Aufrufer gibt die Stelle genau an).
 var _spawn_offset_y_px: float = 0.0
 var _style: DamageNumberStyle = null
+## Eine eigene Schriftfarbe statt der Farbe der Art (`show_colored_text`).
+var _has_color_override: bool = false
+var _color_override: Color = Color.WHITE
 var _age_ms: float = 0.0
 
 @onready var _label: Label = %Label
@@ -50,10 +53,21 @@ func show_text(text_position: Vector2, text: String, kind: DamageNumberKind.Kind
 	_text = text
 
 
+## Wie `show_text`, aber in `text_color` statt der Farbe der Art (z. B. „Truhe!“ in der Farbe ihrer
+## Stufe). Vor dem Einhängen aufrufen.
+func show_colored_text(
+	text_position: Vector2, text: String, kind: DamageNumberKind.Kind, text_color: Color
+) -> void:
+	show_text(text_position, text, kind)
+	_has_color_override = true
+	_color_override = text_color
+
+
 func _ready() -> void:
 	_style = config.get_style(_kind)
 	_label.text = _text if not _text.is_empty() else config.format_amount(_amount)
-	_label.add_theme_color_override(&"font_color", _style.color)
+	var font_color := _color_override if _has_color_override else _style.color
+	_label.add_theme_color_override(&"font_color", font_color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)
 	_label.add_theme_color_override(&"font_outline_color", config.outline_color)
 	_label.add_theme_constant_override(&"outline_size", config.outline_size_px)

@@ -10,15 +10,28 @@ extends RefCounted
 ## der Krypta) mit dem Pech-Ausgleich des Laufs (`get_pity`, am Ende gebucht), der Schatz-Goblin
 ## seinen Jackpot und seine Spritzer. Dafür gibt es einen eigenen Zufall (Seed des Laufs + 3, wie
 ## Elites + 1 und Magnete + 2), damit diese Beute die Würfe der Gegner-Drops nicht verschiebt.
+##
+## Truhen (PRD 8): Ein Elite hinterlässt mit seiner Chance eine (höchstens
+## `max_elite_chests_per_run` je Lauf), der erlegte Schatz-Goblin immer eine; Stufe und Inhalt
+## werden beim Fallen gewürfelt (`ChestRoller`, eigener Zufall: Seed + 5). Sie liegt im Feld, bis
+## die Figur hinläuft; erst dann zählt ihr Inhalt zur Beute des Laufs (`ChestRunLog`). Nur in einem
+## Dungeon mit Truhen-Tabellen.
 
 ## Abstand des Seeds der Magnet-Spawnpunkte zum Seed des Laufs.
 const MAGNET_SEED_OFFSET: int = 2
 ## Abstand des Seeds des Elite-Zusatzes zum Seed des Laufs.
 const BONUS_SEED_OFFSET: int = 3
+## Abstand des Seeds der Truhen zum Seed des Laufs.
+const CHEST_SEED_OFFSET: int = 5
 
 var _config: DungeonConfig
 var _pity_rules: PityRulesConfig
 var _goblin_spill_table: LootTableDef
+var _chest_config: ChestConfig
+var _chests: ChestField = ChestField.new()
+var _chests_view: ChestsView
+var _chest_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _chest_log: ChestRunLog = ChestRunLog.new()
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
 var _orbs_view: ExpOrbsView
@@ -38,6 +51,7 @@ static func create(
 	game_content: GameContent,
 	orbs_view: ExpOrbsView,
 	drops_view: ItemDropsView,
+	chests_view: ChestsView,
 	magnets: DungeonMagnets,
 	numbers: DungeonDamageNumbers,
 	run_seed: int
@@ -47,6 +61,10 @@ static func create(
 	loot._config = config
 	loot._pity_rules = content.pity_rules
 	loot._goblin_spill_table = content.treasure_goblin.spill_table
+	loot._chest_config = content.chests
+	loot._chests_view = chests_view
+	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
+	chests_view.setup(content.chests.pickup, numbers)
 	loot._pity = PityState.create(content.pity_rules)
 	loot._orbs_view = orbs_view
 	loot._drops_view = drops_view
@@ -94,8 +112,10 @@ func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
 		if death.is_elite:
 			_drop_table(_get_elite_bonus_table(), death.position)
+			_drop_elite_chest(death.position)
 		if death.enemy_def is TreasureGoblinDef:
 			_drop_table(_get_goblin_jackpot_table(), death.position)
+			_drop_goblin_chest(death.position)
 	for spill_position in step.spills:
 		_drop_table(_goblin_spill_table, spill_position)
 
@@ -122,8 +142,9 @@ func _drop_table(table: LootTableDef, drop_position: Vector2) -> void:
 		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
 
 
-## Erst die Magnete (ziehen Beute an), dann Orbs und Items, die die Figur erreicht haben: Items in
-## die Beute des Laufs (gebucht erst am Ende). Gibt die eingesammelte EXP zurück.
+## Erst die Magnete (ziehen Beute an), dann Orbs, Items und Truhen, die die Figur erreicht hat:
+## Items und der Inhalt der Truhen in die Beute des Laufs (gebucht erst am Ende). Ein Magnet mit
+## `pulls_chests` sammelt alle Truhen ein. Gibt die eingesammelte EXP zurück.
 func collect(
 	delta_ms: float,
 	elapsed_s: float,
@@ -131,19 +152,53 @@ func collect(
 	pickup_radius_factor: float,
 	run: DungeonRun
 ) -> int:
-	_magnets.advance(delta_ms, elapsed_s, player_position, pickup_radius_factor)
+	var is_magnet_picked := _magnets.advance(
+		delta_ms, elapsed_s, player_position, pickup_radius_factor
+	)
+	if is_magnet_picked and _config.magnet.pulls_chests:
+		for field_chest in _chests.take_all():
+			_take_chest(field_chest, run)
 	var collected_xp := _orbs.advance(
 		delta_ms, player_position, _config.exp_orb, pickup_radius_factor
 	)
 	for collected_drop in _drops.advance(delta_ms, player_position, _config.item_drop):
 		run.collect_loot(collected_drop.item_id, collected_drop.quantity)
+	var chest_step := _chests.advance(
+		delta_ms, player_position, pickup_radius_factor, _chest_config.pickup
+	)
+	for field_chest in chest_step.collected:
+		_take_chest(field_chest, run)
+	for field_chest in chest_step.lost:
+		_chest_log.lost_count += 1
+		_chests_view.show_lost(field_chest)
 	return collected_xp
+
+
+## Das Ende des Laufs für die Truhen (vor dem Buchen): Was noch im Feld liegt, ist verloren, außer
+## ein Sieg sammelt es ein (`auto_collect_on_victory`). Nur einmal wirksam.
+func finish_chests(run: DungeonRun, is_victory: bool) -> void:
+	var is_collected := is_victory and _chest_config.pickup.auto_collect_on_victory
+	for field_chest in _chests.take_all():
+		if is_collected:
+			_take_chest(field_chest, run)
+		else:
+			_chest_log.lost_count += 1
 
 
 ## Die Ansichten folgen dem Stand der Felder.
 func sync_views(player_position: Vector2) -> void:
 	_orbs_view.sync(_orbs, player_position)
 	_drops_view.sync(_drops, player_position)
+	_chests_view.sync(_chests)
+
+
+## Die Truhen dieses Laufs: eingesammelt, verloren, von Elites.
+func get_chest_log() -> ChestRunLog:
+	return _chest_log
+
+
+func get_chest_field() -> ChestField:
+	return _chests
 
 
 func get_exp_orbs() -> ExpOrbField:
@@ -152,3 +207,43 @@ func get_exp_orbs() -> ExpOrbField:
 
 func get_item_drops() -> ItemDropField:
 	return _drops
+
+
+## Ein Elite hinterlässt mit seiner Chance eine Truhe (höchstens `max_elite_chests_per_run` je
+## Lauf).
+func _drop_elite_chest(drop_position: Vector2) -> void:
+	if not _has_chests():
+		return
+	if not ChestRoller.rolls_elite_chest(_chest_config, _chest_log.elite_chest_count, _chest_rng):
+		return
+	_chest_log.elite_chest_count += 1
+	_drop_chest(ChestRoller.roll_elite_tier(_chest_config, _tier, _pity, _chest_rng), drop_position)
+
+
+## Der erlegte Schatz-Goblin hinterlässt immer eine Truhe: Silber oder Gold.
+func _drop_goblin_chest(drop_position: Vector2) -> void:
+	if not _has_chests() or not _chest_config.enabled:
+		return
+	_drop_chest(ChestRoller.roll_goblin_tier(_chest_config, _pity, _chest_rng), drop_position)
+
+
+## Eine Truhe dieser Stufe mit gewürfeltem Inhalt fällt ins Feld; über ihr steht „Truhe!“.
+func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
+	var contents := ChestRoller.roll_contents(
+		_dungeon_loot.get_chest_tables(tier), _tier, _loot_multiplier, _pity, _chest_rng
+	)
+	var field_chest := _chests.spawn(
+		drop_position, RolledChest.create(tier, contents), _chest_config.pickup.motion, _chest_rng
+	)
+	_chests_view.show_drop(field_chest)
+
+
+## Eine eingesammelte Truhe: ihr Inhalt zählt zur Beute des Laufs.
+func _take_chest(field_chest: FieldChest, run: DungeonRun) -> void:
+	for content in field_chest.chest.contents:
+		run.collect_loot(content.item_id, content.quantity)
+	_chest_log.collected.append(field_chest.chest)
+
+
+func _has_chests() -> bool:
+	return _dungeon_loot != null and _dungeon_loot.has_chests()

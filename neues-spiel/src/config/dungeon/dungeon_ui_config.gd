@@ -107,6 +107,9 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var kills_format: String = "Kills {kills}"
 ## Lebende Gegner (neu); Platzhalter `{enemies}`.
 @export var enemies_format: String = "Gegner {enemies}"
+## Eingesammelte Truhen (PRD_Beute_Fortschrittskette 8.1a); Platzhalter `{chests}`. Erst sichtbar,
+## wenn eine eingesammelt ist.
+@export var chests_format: String = "Truhen {chests}"
 
 @export_group("Level-up")
 ## Überschrift des Overlays. Referenz: "Level Up!".
@@ -392,6 +395,7 @@ func validate() -> Array[String]:
 		"time_format": PackedStringArray(["time"]),
 		"kills_format": PackedStringArray(["kills"]),
 		"enemies_format": PackedStringArray(["enemies"]),
+		"chests_format": PackedStringArray(["chests"]),
 		"level_up_title": PackedStringArray(),
 		"level_up_prompt_format": PackedStringArray(["level"]),
 		"level_up_hint_format": PackedStringArray(["previous", "next", "accept", "numbers"]),

@@ -51,10 +51,11 @@ func setup(
 
 
 ## Ein Schritt im laufenden Lauf, vor Orbs und Drops: Ist ein Magnet fällig, erscheint er; hat die
-## Figur einen erreicht, zieht er die Beute an, und Ring und Text erscheinen.
+## Figur einen erreicht, zieht er die Beute an, und Ring und Text erscheinen. Gibt zurück, ob in
+## diesem Schritt ein Magnet aufgehoben wurde (für die Truhen, `pulls_chests`).
 func advance(
 	delta_ms: float, elapsed_s: float, player_position: Vector2, pickup_radius_factor: float
-) -> void:
+) -> bool:
 	_player_position = player_position
 	_time_ms += delta_ms
 	_advance_rings(delta_ms)
@@ -66,6 +67,7 @@ func advance(
 	if picked_up > 0:
 		_show_feedback()
 	_sync()
+	return picked_up > 0
 
 
 ## Dev-Panel: sofort ein Magnet an einem Spawnpunkt (Abstand zur letzten Stelle der Figur).
