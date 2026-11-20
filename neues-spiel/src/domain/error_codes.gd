@@ -39,6 +39,9 @@ const BOSS_LOOT_UNKNOWN_BOSS: String = "BOSS_LOOT_UNKNOWN_BOSS"
 const BOSS_LOOT_ITEM_NOT_DROPPABLE: String = "BOSS_LOOT_ITEM_NOT_DROPPABLE"
 const BOSS_LOOT_NO_STORAGE_SPACE: String = "BOSS_LOOT_NO_STORAGE_SPACE"
 
+# Beute-Tabellen (neu, PRD_Beute_Fortschrittskette 5): ein Schlüssel ohne Regel im Pech-Ausgleich.
+const LOOT_UNKNOWN_PITY_KEY: String = "LOOT_UNKNOWN_PITY_KEY"
+
 # Boss-Ergebnis buchen (neu: in TheIdle schreibt der Server es, reportBossEncounterResult)
 const BOSS_RESULT_UNKNOWN_BOSS: String = "BOSS_RESULT_UNKNOWN_BOSS"
 ## Ein Boss-Ergebnis nennt eine Stufe, die der Boss nicht hat (neu, PRD Balancing-Leiter 7.1).

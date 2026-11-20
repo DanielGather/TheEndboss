@@ -36,7 +36,7 @@ static func roll(
 		var scaled_quantity := scale_quantity(
 			rolled_drop.quantity,
 			loot_multiplier,
-			_roll_fraction(rolled_drop.quantity, loot_multiplier, rng)
+			roll_fraction(rolled_drop.quantity, loot_multiplier, rng)
 		)
 		scaled_drops.append(RolledItemDrop.create(rolled_drop.item_id, scaled_quantity))
 	return scaled_drops
@@ -52,7 +52,7 @@ static func scale_quantity(quantity: int, multiplier: float, fraction_roll: floa
 
 
 ## Der Wurf für den Rest, nur wenn es einen gibt (sonst bleibt der Generator unberührt).
-static func _roll_fraction(quantity: int, multiplier: float, rng: RandomNumberGenerator) -> float:
+static func roll_fraction(quantity: int, multiplier: float, rng: RandomNumberGenerator) -> float:
 	var scaled := float(quantity) * multiplier
 	if scaled - floorf(scaled) <= 0.0:
 		return 1.0
