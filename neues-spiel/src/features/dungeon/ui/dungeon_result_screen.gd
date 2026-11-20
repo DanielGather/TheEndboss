@@ -4,7 +4,9 @@ extends Control
 ## "Geschafft!" (alle Wellen besiegt) oder "Niederlage" (Tod oder Aufgeben) über dem abgedunkelten
 ## Lauf mit Dauer, erreichtem Level, Kills, Schaden (neu) und der eingesammelten Beute (je Item
 ## Symbol, Menge und Name; neu: "Keine Beute eingesammelt.", wo die Referenz die Zeile weglässt),
-## dazu "Wiederholen" (neu) und "Zurück".
+## dazu "Wiederholen" (neu) und "Zurück". Unter der Beute steht einmal je Spielstand der Hinweis
+## zum ersten Eisenerz (PRD_Beute_Fortschrittskette 6), in der Akzentfarbe; der Text selbst sagt,
+## worum es geht.
 ##
 ## Ein Baustein: Er zeigt das Ergebnis, das die Welt schon gebucht hat, und fasst den `GameState`
 ## nicht an (Namen und Symbole kommen aus dem `GameContent`, den die Welt mitgibt). Wiederholen und
@@ -23,8 +25,6 @@ signal passive_tree_requested
 
 ## Überschriften, Zeilen und Knöpfe.
 @export var ui_config: DungeonUiConfig
-## Die Szene des Symbols eines Items.
-@export var item_icon_scene: PackedScene
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _tier_label: Label = %TierLabel
@@ -38,8 +38,9 @@ signal passive_tree_requested
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
 @onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _loot_heading_label: Label = %LootHeadingLabel
-@onready var _loot_list: VBoxContainer = %LootList
+@onready var _loot_list: LootListView = %LootList
 @onready var _no_loot_label: Label = %NoLootLabel
+@onready var _loot_hint_label: Label = %LootHintLabel
 @onready var _retry_button: Button = %RetryButton
 @onready var _back_button: Button = %BackButton
 
@@ -57,10 +58,12 @@ func _ready() -> void:
 	_level_up_row.passive_tree_requested.connect(passive_tree_requested.emit)
 
 
-## Zeigt die Berichte nach der Buchung: Talentbaum und Level-up.
+## Zeigt die Berichte nach der Buchung: Talentbaum, Level-up und den Einmal-Hinweis zur Beute.
 func show_reports(reports: CombatRunReports) -> void:
 	show_mastery(reports.mastery)
 	show_level_up(reports.level_up)
+	_loot_hint_label.text = reports.loot_hint
+	_loot_hint_label.visible = not reports.loot_hint.is_empty()
 
 
 ## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
@@ -115,48 +118,16 @@ func show_tier_outcome(
 
 ## Die Zeilen der Beute, die gerade zu sehen sind (Menge und Name).
 func get_loot_texts() -> Array[String]:
-	var texts: Array[String] = []
-	for row in _loot_list.get_children():
-		texts.append((row.get_node("Label") as Label).text)
-	return texts
+	return _loot_list.get_texts()
+
+
+## Der Einmal-Hinweis zur Beute, der gerade zu sehen ist (leer ohne).
+func get_loot_hint() -> String:
+	return _loot_hint_label.text if _loot_hint_label.visible else ""
 
 
 func _show_loot(loot: Dictionary[String, int], game_content: GameContent) -> void:
-	for row in _loot_list.get_children():
-		_loot_list.remove_child(row)
-		row.free()
-	for item_id in _sort_by_content(loot, game_content):
-		var quantity := loot[item_id]
-		if quantity <= 0:
-			continue
-		_add_loot_row(item_id, quantity, game_content.get_item(item_id))
-	_no_loot_label.visible = _loot_list.get_child_count() == 0
-
-
-func _sort_by_content(loot: Dictionary[String, int], game_content: GameContent) -> Array[String]:
-	var sorted_ids: Array[String] = []
-	for item in game_content.items:
-		if loot.has(item.id):
-			sorted_ids.append(item.id)
-	for item_id in loot:
-		if not sorted_ids.has(item_id):
-			sorted_ids.append(item_id)
-	return sorted_ids
-
-
-## Eine Zeile: erst eingehängt, dann gefüllt (das Symbol braucht seine Kinder, Abschnitt 21).
-func _add_loot_row(item_id: String, quantity: int, item: ItemDef) -> void:
-	var row := HBoxContainer.new()
-	_loot_list.add_child(row)
-	if item != null:
-		var icon := item_icon_scene.instantiate() as ItemIcon
-		icon.icon_size_px = ui_config.loot_icon_size_px
-		row.add_child(icon)
-		icon.show_item(item)
-	var label := Label.new()
-	label.name = "Label"
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	label.text = ui_config.loot_entry_format.format(
-		{"quantity": str(quantity), "name": item.display_name if item != null else item_id}
+	_loot_list.show_loot(
+		loot, game_content, ui_config.loot_icon_size_px, ui_config.loot_entry_format
 	)
-	row.add_child(label)
+	_no_loot_label.visible = _loot_list.get_child_count() == 0

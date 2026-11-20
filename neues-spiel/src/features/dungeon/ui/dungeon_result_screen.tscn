@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
 [ext_resource type="PackedScene" path="res://src/features/talents/mastery_result_row.tscn" id="5_mastery"]
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/level_up_result_row.tscn" id="6_level_up"]
+[ext_resource type="Script" path="res://src/ui/loot_list_view.gd" id="7_loot_list"]
 
 [node name="DungeonResultScreen" type="Control"]
 visible = false
@@ -17,7 +18,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
-item_icon_scene = ExtResource("4_icon")
 
 [node name="Dimmer" type="Panel" parent="."]
 layout_mode = 1
@@ -97,11 +97,20 @@ theme_type_variation = &"SectionHeadingLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
+script = ExtResource("7_loot_list")
+item_icon_scene = ExtResource("4_icon")
 
 [node name="NoLootLabel" type="Label" parent="Center/Panel/Loot"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
+
+[node name="LootHintLabel" type="Label" parent="Center/Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Panel"]
 layout_mode = 2

@@ -45,6 +45,12 @@ extends Resource
 ## Zusatz unter der Fehlermeldung (z. B. volles Lager): Die Auswahl bleibt offen, geht aber mit dem
 ## Verlassen des Bildschirms verloren.
 @export var claim_failed_note := "Die Beute bleibt offen, bis du diesen Bildschirm verlässt."
+## Überschrift über dem Material des Siegs (PRD_Beute_Fortschrittskette 4.5), unter der Auswahl.
+@export var material_heading: String = "Material:"
+## Eine Zeile des Materials; Platzhalter `{quantity}` und `{name}` (wie die Beute im Dungeon).
+@export var material_entry_format: String = "{quantity}× {name}"
+## Kantenlänge des Symbols einer Materialzeile in Pixeln der Basisauflösung (wie im Dungeon).
+@export var material_icon_size_px: int = 48
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jeder Text ist gesetzt, und jede Vorlage hat
@@ -61,6 +67,7 @@ func validate() -> Array[String]:
 		"loot_prompt": loot_prompt,
 		"choose_button": choose_button,
 		"claim_failed_note": claim_failed_note,
+		"material_heading": material_heading,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -68,6 +75,15 @@ func validate() -> Array[String]:
 
 	if loot_icon_size_px <= 0:
 		problems.append("loot_icon_size_px muss größer als 0 sein (ist %d)." % loot_icon_size_px)
+	if material_icon_size_px <= 0:
+		problems.append(
+			"material_icon_size_px muss größer als 0 sein (ist %d)." % material_icon_size_px
+		)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"material_entry_format", material_entry_format, PackedStringArray(["quantity", "name"])
+		)
+	)
 	if not is_finite(announcement_duration_ms) or announcement_duration_ms <= 0.0:
 		problems.append(
 			"announcement_duration_ms muss größer als 0 sein (ist %s)." % announcement_duration_ms

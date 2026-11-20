@@ -11,6 +11,9 @@ extends Control
 ## vollem Lager mit der Meldung der Domain). Das Angebot zieht die Arena (sie hat den Zufall) und
 ## gibt es mit; den Kampf bucht ebenfalls sie, der Bildschirm zeigt nur an und holt die Beute ab.
 ##
+## Unter der Auswahl steht das Material des Siegs (schon gebucht, `show_material`) und einmal je
+## Spielstand der Hinweis zum ersten Eisenerz (PRD_Beute_Fortschrittskette 4.5 und 6).
+##
 ## Wiederholen und Zurück führt er nicht selbst aus, er meldet den Wunsch (Regel 10: Call down,
 ## signal up). Wer den Bildschirm verlässt, verliert eine noch nicht abgeholte Auswahl.
 
@@ -34,6 +37,9 @@ var _offer: BossLootOffer = null
 @onready var _panel: TitledPanel = %Panel
 @onready var _message_label: Label = %MessageLabel
 @onready var _loot_choice: BossLootChoice = %LootChoice
+@onready var _material_heading_label: Label = %MaterialHeadingLabel
+@onready var _material_list: LootListView = %MaterialList
+@onready var _loot_hint_label: Label = %LootHintLabel
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
 @onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _retry_button: Button = %RetryButton
@@ -43,6 +49,7 @@ var _offer: BossLootOffer = null
 func _ready() -> void:
 	_retry_button.text = ui_config.retry_button
 	_back_button.text = ui_config.back_button
+	_material_heading_label.text = ui_config.material_heading
 	_retry_button.pressed.connect(_on_retry_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
 	_loot_choice.item_chosen.connect(_on_item_chosen)
@@ -76,10 +83,35 @@ func show_victory(boss_id: String, loot_offer: BossLootOffer) -> void:
 	_show_screen()
 
 
+## Zeigt das Material des Siegs (schon gebucht) und den Einmal-Hinweis zur Beute (leer = keiner).
+## Ohne Material bleibt der Abschnitt weg.
+func show_material(material: Dictionary[String, int], loot_hint: String) -> void:
+	_material_heading_label.visible = not material.is_empty()
+	_material_list.show_loot(
+		material,
+		GameState.game_content,
+		ui_config.material_icon_size_px,
+		ui_config.material_entry_format
+	)
+	_loot_hint_label.text = loot_hint
+	_loot_hint_label.visible = not loot_hint.is_empty()
+
+
+## Die Zeilen des Materials, die gerade zu sehen sind (Menge und Name).
+func get_material_texts() -> Array[String]:
+	return _material_list.get_texts()
+
+
+## Der Einmal-Hinweis zur Beute, der gerade zu sehen ist (leer ohne).
+func get_loot_hint() -> String:
+	return _loot_hint_label.text if _loot_hint_label.visible else ""
+
+
 ## Zeigt die Niederlage: keine Beute.
 func show_defeat() -> void:
 	_boss_id = ""
 	_offer = null
+	show_material({} as Dictionary[String, int], "")
 	_panel.title = ui_config.defeat_title
 	_message_label.text = ui_config.defeat_text
 	_show_screen()
