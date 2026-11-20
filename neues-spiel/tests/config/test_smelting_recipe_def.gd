@@ -21,7 +21,8 @@ const RECIPES_DIRECTORY: String = "res://src/config/recipes"
 # [id, Ausgabe-Item, Ausgabe-Menge, benötigtes Level, XP, Zutat-Item, Zutat-Menge]
 const EXPECTED_RECIPES: Array = [
 	["smelt_ingot_copper", "ingot_copper", 1, 1, 10, "raw_ore_copper", 10],
-	["smelt_ingot_iron", "ingot_iron", 1, 10, 30, "raw_ore_iron", 1],
+	# Seit 20.11.2026 wie Kupfer 10 Erz je Barren (TheIdle: 1; Entscheidung von Daniel).
+	["smelt_ingot_iron", "ingot_iron", 1, 10, 30, "raw_ore_iron", 10],
 	["smelt_ingot_mithril", "ingot_mithril", 1, 20, 80, "raw_ore_mithril", 1],
 ]
 

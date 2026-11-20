@@ -83,22 +83,34 @@ func test_the_limit_of_ingots_is_respected() -> void:
 
 
 func test_coal_is_not_used_when_it_saves_no_ore() -> void:
-	var outcome := _smelt(SmelterFixture.state([["raw_ore_iron", 2]], [[COAL, 2]], [], {}, 10))
+	# Mithril kostet 1 Erz je Barren: Die Kohle spart nichts und bleibt liegen.
+	var outcome := _smelt(SmelterFixture.state([["raw_ore_mithril", 2]], [[COAL, 2]], [], {}, 20))
 
 	var holdings := _result_holdings(outcome)
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.ADDITIVE_ID, COAL), 2)
+	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.OUTPUT_ID, "ingot_mithril"), 2)
+
+
+func test_coal_saves_iron_ore_like_copper_ore() -> void:
+	# Wunsch von Daniel (20.11.2026): 10 Eisenerz je Barren, mit Glutkohle 7. 20 Erz und 2 Kohle:
+	# zwei Barren zu je 7 Erz, 6 Erz bleiben (zu wenig für einen dritten ohne Kohle).
+	var outcome := _smelt(SmelterFixture.state([["raw_ore_iron", 20]], [[COAL, 2]], [], {}, 10))
+
+	var holdings := _result_holdings(outcome)
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.OUTPUT_ID, "ingot_iron"), 2)
+	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.INPUT_ID, "raw_ore_iron"), 6)
+	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.ADDITIVE_ID, COAL), 0)
 
 
 func test_iron_ore_needs_its_level_and_copper_is_smelted_around_it() -> void:
-	var blocked := _smelt(SmelterFixture.state([["raw_ore_iron", 5]]))
+	var blocked := _smelt(SmelterFixture.state([["raw_ore_iron", 10]]))
 	assert_false(blocked.is_ok)
 	assert_eq(blocked.code, ErrorCodes.RECIPE_LEVEL_TOO_LOW)
 
-	var mixed := _smelt(SmelterFixture.state([["raw_ore_iron", 5], [ORE, 10]]))
+	var mixed := _smelt(SmelterFixture.state([["raw_ore_iron", 10], [ORE, 10]]))
 	var holdings := _result_holdings(mixed)
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.OUTPUT_ID, INGOT), 1)
-	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.INPUT_ID, "raw_ore_iron"), 5)
+	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.INPUT_ID, "raw_ore_iron"), 10)
 
 
 func test_less_than_the_price_of_an_ingot_gives_nothing_to_smelt() -> void:

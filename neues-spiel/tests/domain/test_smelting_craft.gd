@@ -61,7 +61,7 @@ func test_it_rejects_a_recipe_above_the_characters_smelting_level() -> void:
 
 
 func test_it_accepts_a_recipe_at_exactly_the_required_level() -> void:
-	var outcome := _plan(SmeltingFixture.state({"raw_ore_iron": 1}, 10), "smelt_ingot_iron")
+	var outcome := _plan(SmeltingFixture.state({"raw_ore_iron": 10}, 10), "smelt_ingot_iron")
 
 	assert_true(outcome.is_ok, outcome.code)
 

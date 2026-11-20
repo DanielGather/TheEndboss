@@ -60,16 +60,16 @@ func test_material_that_is_not_in_the_inventory_counts_as_zero() -> void:
 	materials.show_materials(_inputs_of("smelt_ingot_iron"), game_content, {})
 
 	assert_eq(_entry_label(0, "NameLabel").text, "Eisenerz")
-	assert_eq(_entry_label(0, "AmountLabel").text, "0 / 1")
+	assert_eq(_entry_label(0, "AmountLabel").text, "0 / 10")
 	assert_eq(_entry_label(0, "AmountLabel").theme_type_variation, &"DangerLabel")
 
 
 func test_the_red_goes_away_when_the_material_is_there_later() -> void:
 	materials.show_materials(_inputs_of("smelt_ingot_iron"), game_content, {})
 
-	materials.show_materials(_inputs_of("smelt_ingot_iron"), game_content, {"raw_ore_iron": 3})
+	materials.show_materials(_inputs_of("smelt_ingot_iron"), game_content, {"raw_ore_iron": 13})
 
-	assert_eq(_entry_label(0, "AmountLabel").text, "3 / 1")
+	assert_eq(_entry_label(0, "AmountLabel").text, "13 / 10")
 	assert_eq(_entry_label(0, "AmountLabel").theme_type_variation, &"")
 
 

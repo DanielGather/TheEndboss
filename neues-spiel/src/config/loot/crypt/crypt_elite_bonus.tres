@@ -9,6 +9,8 @@ min_tier = 3
 pity_key = "crypt_iron_elite"
 item_id = "raw_ore_iron"
 drop_chance_percent = 3.0
+quantity_min = 10
+quantity_max = 10
 
 [resource]
 script = ExtResource("2_ogw4h")

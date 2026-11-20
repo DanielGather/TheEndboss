@@ -33,7 +33,7 @@ func test_the_crypt_elites_drop_iron_ore_as_a_teaser() -> void:
 	var iron := table.independent[0]
 	assert_eq(iron.item_id, "raw_ore_iron")
 	assert_eq(iron.drop_chance_percent, 3.0)
-	assert_eq([iron.quantity_min, iron.quantity_max], [1, 1])
+	assert_eq([iron.quantity_min, iron.quantity_max], [10, 10], "× 10: ein Barren kostet 10 Erz")
 	assert_eq(iron.min_tier, 3)
 	assert_eq(iron.max_tier, 0)
 	assert_eq(iron.pity_key, "crypt_iron_elite")

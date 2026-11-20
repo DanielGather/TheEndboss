@@ -19,8 +19,8 @@ quantity_max = 6
 script = ExtResource("1_swwst")
 item_id = "raw_ore_iron"
 drop_chance_percent = 40.0
-quantity_min = 3
-quantity_max = 5
+quantity_min = 30
+quantity_max = 50
 
 [resource]
 script = ExtResource("2_ci3x4")

@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Resource_mwb6x"]
 script = ExtResource("1_ngyby")
 item_id = "raw_ore_iron"
+quantity = 10
 
 [resource]
 script = ExtResource("2_vifjv")

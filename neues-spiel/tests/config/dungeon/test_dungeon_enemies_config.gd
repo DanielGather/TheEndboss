@@ -67,7 +67,7 @@ func test_the_melee_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.hit_effect_duration_ms, 150.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 15.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
+		["raw_ore_copper 15.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 2.0 1-1"] as Array[String]
 	)
 
 
@@ -92,7 +92,7 @@ func test_the_ranged_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.attack_cooldown_ms, 2700.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 30.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
+		["raw_ore_copper 30.0 1-2", "ingot_copper 0.0 1-1", "glow_coal 2.0 1-1"] as Array[String]
 	)
 
 
@@ -122,7 +122,7 @@ func test_the_mage_enemy_has_the_values_of_the_reference() -> void:
 	assert_eq(enemy_def.laser_hit_interval_ms, 400.0)
 	assert_eq(
 		_drop_summary(enemy_def),
-		["raw_ore_copper 0.0 1-3", "ingot_copper 5.0 1-1", "glow_coal 5.0 1-1"] as Array[String]
+		["raw_ore_copper 0.0 1-3", "ingot_copper 5.0 1-1", "glow_coal 2.0 1-1"] as Array[String]
 	)
 
 

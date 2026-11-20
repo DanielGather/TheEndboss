@@ -12,6 +12,7 @@ rows = PackedStringArray("X.", "XX")
 script = ExtResource("3_aoaxy")
 hp_regen = 0.23
 move_speed = 75.0
+cooldown_reduction = 0.03
 
 [resource]
 script = ExtResource("1_4ssyg")

@@ -51,9 +51,16 @@ func test_every_iron_item_has_the_shape_slot_and_symbol_of_its_copper_part() -> 
 func test_the_values_are_one_and_a_half_times_the_copper_values() -> void:
 	# Kupferhut 5 Leben, 0,05 Regeneration; Kupferschultern 15 und 0,15; Kupferhandschuhe 50 Leben;
 	# Kupferbeinschienen 15 Leben, 0,1 Regeneration, 0,1 Angriffsschaden; Kupferstiefel 0,15
-	# Regeneration, 50 Tempo.
+	# Regeneration, 50 Tempo. Wunsch von Daniel (20.11.2026): drei Teile haben drei Werte; der Helm
+	# bekommt dafür +1,5 % kritische Trefferchance (wie der Kupferring), die Stiefel +3 %
+	# Abklingzeitverringerung (Warlock-Stiefel: 5 %).
 	var expected: Dictionary[String, Dictionary] = {
-		"iron_helmet": {Stats.StatKey.MAX_HP: 8.0, Stats.StatKey.HP_REGEN: 0.08},
+		"iron_helmet":
+		{
+			Stats.StatKey.MAX_HP: 8.0,
+			Stats.StatKey.HP_REGEN: 0.08,
+			Stats.StatKey.CRIT_CHANCE: 0.015,
+		},
 		"iron_pauldrons": {Stats.StatKey.MAX_HP: 23.0, Stats.StatKey.HP_REGEN: 0.23},
 		"iron_gloves": {Stats.StatKey.MAX_HP: 75.0},
 		"iron_greaves":
@@ -62,7 +69,12 @@ func test_the_values_are_one_and_a_half_times_the_copper_values() -> void:
 			Stats.StatKey.HP_REGEN: 0.15,
 			Stats.StatKey.ATTACK_DAMAGE: 0.15,
 		},
-		"iron_boots": {Stats.StatKey.HP_REGEN: 0.23, Stats.StatKey.MOVE_SPEED: 75.0},
+		"iron_boots":
+		{
+			Stats.StatKey.HP_REGEN: 0.23,
+			Stats.StatKey.MOVE_SPEED: 75.0,
+			Stats.StatKey.COOLDOWN_REDUCTION: 0.03,
+		},
 	}
 	for iron_id in expected:
 		var stats := _item(iron_id).stats
@@ -70,6 +82,8 @@ func test_the_values_are_one_and_a_half_times_the_copper_values() -> void:
 		for definition in Stats.get_definitions():
 			var value: float = expected[iron_id].get(definition.key, 0.0)
 			assert_almost_eq(stats.get_value(definition.key), value, 0.0001, iron_id)
+			if copper_stats.get_value(definition.key) == 0.0:
+				continue  # ein Zusatzwert, den das Kupferteil nicht hat
 			assert_almost_eq(
 				stats.get_value(definition.key),
 				copper_stats.get_value(definition.key) * 1.5,

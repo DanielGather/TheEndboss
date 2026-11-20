@@ -18,7 +18,8 @@ drop_chance_percent = 5.0
 [sub_resource type="Resource" id="Resource_coal"]
 script = ExtResource("1_c8w8s")
 item_id = "glow_coal"
-drop_chance_percent = 5.0
+drop_chance_percent = 2.0
+gets_tier_bonus = false
 
 [resource]
 script = ExtResource("2_u82nf")

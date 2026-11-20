@@ -5,7 +5,8 @@ extends DungeonInfoTestCase
 # Stufe, auf der er noch nicht gilt. Der Stufen-Zuschlag der Gegner-Drops gilt dort nicht.
 
 const IRON_LINE: String = (
-	"Eisenerz – Elite-Bonus: 3 % je Elite ab Stufe 3, 1 Stück," + " sicher nach 60 Elites ohne Fund"
+	"Eisenerz – Elite-Bonus: 3 % je Elite ab Stufe 3, 10 Stück,"
+	+ " sicher nach 60 Elites ohne Fund"
 )
 
 

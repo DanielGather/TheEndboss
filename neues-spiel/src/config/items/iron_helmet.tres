@@ -12,6 +12,7 @@ rows = PackedStringArray("XX", "XX")
 script = ExtResource("3_u5nk4")
 max_hp = 8.0
 hp_regen = 0.08
+crit_chance = 0.015
 
 [resource]
 script = ExtResource("1_2b1sa")

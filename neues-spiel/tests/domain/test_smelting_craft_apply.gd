@@ -100,7 +100,7 @@ func test_it_takes_input_output_and_xp_of_every_real_recipe_from_the_config() ->
 	# [Rezept, benötigtes Level, Zutat, Menge, Ergebnis, XP]
 	var expected_recipes: Array = [
 		["smelt_ingot_copper", 1, "raw_ore_copper", 10, "ingot_copper", 10],
-		["smelt_ingot_iron", 10, "raw_ore_iron", 1, "ingot_iron", 30],
+		["smelt_ingot_iron", 10, "raw_ore_iron", 10, "ingot_iron", 30],
 		["smelt_ingot_mithril", 20, "raw_ore_mithril", 1, "ingot_mithril", 80],
 	]
 	for expected: Array in expected_recipes:
