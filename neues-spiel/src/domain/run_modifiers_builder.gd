@@ -1,13 +1,19 @@
 class_name RunModifiersBuilder
 extends RefCounted
 ## Baut die `RunModifiers` eines Laufs aus seinen Quellen (PRD_Verbrauchsgueter_Verbannen 4.1):
-## bisher die eingesetzten Verbrauchsgüter. Rein; spätere Quellen (Relikte) hängen sich hier an.
+## die eingesetzten Verbrauchsgüter und die Relikte im aktiven Raster (PRD_Sockel_Praegen 7). Rein.
+## Relikt-Boni sind Lauf-Boni: Die Dungeon-Gewichtung gilt für sie nicht.
 
 
 ## Summe der Wirkungen der eingesetzten Verbrauchsgüter (ID -> Anzahl), je Verbrauchsgut höchstens
-## `max_per_run`; unbekannte IDs und Anzahlen unter 1 zählen nicht.
-static func build(used: Dictionary[String, int], catalog: ConsumableCatalog) -> RunModifiers:
+## `max_per_run`; unbekannte IDs und Anzahlen unter 1 zählen nicht. Dazu die wirkenden Relikte
+## (`null` = keine).
+static func build(
+	used: Dictionary[String, int], catalog: ConsumableCatalog, relics: RelicEffectSet = null
+) -> RunModifiers:
 	var modifiers := RunModifiers.create_neutral()
+	if relics != null:
+		relics.apply_to(modifiers)
 	for consumable_id in used:
 		var consumable := catalog.get_consumable(consumable_id)
 		if consumable == null:

@@ -56,11 +56,15 @@ extends RefCounted
 ## Version 19 (PRD_Verbrauchsgueter_Verbannen 4.3, 9): `meta_progression.consumables` (Bestand an
 ## Verbrauchsgütern) und `first_consumable_found`; ein Dokument der Version 18 beginnt leer.
 ##
+## Version 20 (PRD_Sockel_Praegen 10): `meta_progression.relics` (Würfe der Relikte im Lager,
+## geprägte Relikte je Item, wartende Funde, Zähler der Instanz-IDs); ein Dokument der Version 19
+## beginnt leer.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 19
+const SCHEMA_VERSION: int = 20
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -568,6 +572,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"first_iron_found": meta_progression.first_iron_found,
 		"consumables": _int_map_to_dictionary(meta_progression.consumables),
 		"first_consumable_found": meta_progression.first_consumable_found,
+		"relics": meta_progression.relics.to_dict(),
 	}
 
 

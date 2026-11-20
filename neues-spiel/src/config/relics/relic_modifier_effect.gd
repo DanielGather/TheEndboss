@@ -1,0 +1,45 @@
+class_name RelicModifierEffect
+extends RelicEffect
+## Ein Relikt-Effekt, der einen Wert der `RunModifiers` erhöht (PRD_Sockel_Praegen 4.3): Er addiert
+## seinen Wert auf das Ziel. Prozente sind ADD_PERCENT (0,15 = +15 %) und landen in derselben Summe
+## wie die Upgrades.
+
+## Welcher Wert der `RunModifiers` erhöht wird.
+enum Target {
+	## Zusätzliche Karten je Level-up (`extra_choices`).
+	EXTRA_CHOICES,
+	## Schadensbonus einer Fähigkeit (`ability_damage_percent`, Fähigkeit in `ability`).
+	ABILITY_DAMAGE_PERCENT,
+	## Aufsammelradius für EXP-Orbs und Item-Drops (`pickup_radius_percent`, nicht Truhen).
+	PICKUP_RADIUS_PERCENT,
+	## Zusätzliche Rerolls (`extra_rerolls`).
+	EXTRA_REROLLS,
+	## Zusätzliche Verbannungen (`extra_banishes`).
+	EXTRA_BANISHES,
+	## Level-ups zu Laufbeginn (`start_level_ups`).
+	START_LEVEL_UPS,
+}
+
+## Das Ziel.
+@export var target: Target = Target.EXTRA_CHOICES
+## Die Fähigkeit (nur bei `ABILITY_DAMAGE_PERCENT`).
+@export var ability: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
+
+
+## Addiert `amount` auf das Ziel dieser `RunModifiers`.
+func apply_to(modifiers: RunModifiers, amount: float) -> void:
+	match target:
+		Target.EXTRA_CHOICES:
+			modifiers.extra_choices += roundi(amount)
+		Target.ABILITY_DAMAGE_PERCENT:
+			modifiers.ability_damage_percent[ability] = (
+				modifiers.ability_damage_percent.get(ability, 0.0) + amount
+			)
+		Target.PICKUP_RADIUS_PERCENT:
+			modifiers.pickup_radius_percent += amount
+		Target.EXTRA_REROLLS:
+			modifiers.extra_rerolls += roundi(amount)
+		Target.EXTRA_BANISHES:
+			modifiers.extra_banishes += roundi(amount)
+		Target.START_LEVEL_UPS:
+			modifiers.start_level_ups += roundi(amount)

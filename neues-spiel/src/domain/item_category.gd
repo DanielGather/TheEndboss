@@ -1,8 +1,8 @@
 class_name ItemCategory
 extends RefCounted
 ## Die Kategorie eines Items für die Filter der Container (PRD Inventar 4.2): Material, Ausrüstung,
-## Schmuck, Rahmen, Tasche, Station. Die Kategorie ergibt sich aus der Art des Items, sie steht
-## nicht in der Config.
+## Schmuck, Rahmen, Tasche, Station, Relikt. Die Kategorie ergibt sich aus der Art des Items, sie
+## steht nicht in der Config.
 
 enum Kind {
 	MATERIAL,
@@ -11,11 +11,15 @@ enum Kind {
 	FRAME,
 	BAG,
 	STATION,
+	## Ein Relikt (PRD_Sockel_Praegen 4.5): nur im Lager erlaubt.
+	RELIC,
 }
 
 
 ## Die Kategorie dieses Items. Ein Item ohne eigene Art (Basisklasse) gibt es nie.
 static func of(item: ItemDef) -> Kind:
+	if item is RelicItemDef:
+		return Kind.RELIC
 	if item is BagItemDef:
 		return Kind.BAG
 	if item is StationItemDef:

@@ -43,6 +43,8 @@ static func build_content() -> GameContent:
 	content.consumables = (
 		load("res://src/config/consumables/consumable_catalog.tres") as ConsumableCatalog
 	)
+	content.relics = load("res://src/config/relics/relic_catalog.tres") as RelicCatalog
+	content.socket_config = SocketConfig.new()
 	# Der Hinweis braucht ein Item, das es gibt; Eisenerz hat dieser kleine Inhalt nicht.
 	content.loot_feedback.first_iron_item_id = "raw_ore_copper"
 	content.dungeon = DungeonContentFixture.build_content()

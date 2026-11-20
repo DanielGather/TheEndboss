@@ -58,6 +58,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"first_iron_found",
 	"consumables",
 	"first_consumable_found",
+	"relics",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -361,8 +362,20 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label),
 		_read_bool(document["first_iron_found"], "%s.first_iron_found" % label),
 		_read_loot_pity(document["consumables"], "%s.consumables" % label),
-		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label)
+		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label),
+		_read_relics(document["relics"], "%s.relics" % label)
 	)
+
+
+## Die Relikte (SAVE_INVALID_RELICS, wenn Schlüssel, Typen oder Würfe nicht passen).
+func _read_relics(raw: Variant, label: String) -> RelicHoldings:
+	var relics := RelicHoldings.from_dict(raw)
+	_require(
+		relics != null,
+		ErrorCodes.SAVE_INVALID_RELICS,
+		"%s: Würfe von 0 bis 1, Listen geprägter Relikte und ein Zähler ab 0 erwartet." % label
+	)
+	return relics if relics != null else RelicHoldings.create_empty()
 
 
 ## Die Zähler des Pech-Ausgleichs: Schlüssel -> ganze Zahl ab 0 (SAVE_INVALID_META_PROGRESSION

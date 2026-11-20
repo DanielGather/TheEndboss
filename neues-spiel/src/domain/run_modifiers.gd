@@ -11,6 +11,13 @@ var extra_rerolls: int = 0
 var extra_banishes: int = 0
 ## Level-ups direkt zu Laufbeginn.
 var start_level_ups: int = 0
+## Zusätzliche Karten je Level-up (Relikte, PRD_Sockel_Praegen 4.3); begrenzt durch
+## `UpgradePoolConfig.max_choices_per_level_up`.
+var extra_choices: int = 0
+## Schadensbonus je Fähigkeit, ADD_PERCENT (0,15 = +15 %), in derselben Summe wie die Upgrades.
+var ability_damage_percent: Dictionary[DungeonAbility.Id, float] = {}
+## Aufsammelradius für EXP-Orbs und Item-Drops (nicht Truhen), ADD_PERCENT.
+var pickup_radius_percent: float = 0.0
 
 
 ## Ohne Quellen: alles neutral.

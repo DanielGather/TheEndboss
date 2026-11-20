@@ -92,6 +92,13 @@ const SAVE_INVALID_META_PROGRESSION: String = "SAVE_INVALID_META_PROGRESSION"
 const SAVE_UNKNOWN_ITEM: String = "SAVE_UNKNOWN_ITEM"
 ## Der Bestand nennt ein Verbrauchsgut, das es nicht gibt (PRD_Verbrauchsgueter_Verbannen 4.3).
 const SAVE_UNKNOWN_CONSUMABLE: String = "SAVE_UNKNOWN_CONSUMABLE"
+## Die Relikte im Spielstand haben falsche Schlüssel, Typen oder Würfe (PRD_Sockel_Praegen 5.2).
+const SAVE_INVALID_RELICS: String = "SAVE_INVALID_RELICS"
+## Ein Relikt im Spielstand gibt es im Katalog nicht.
+const SAVE_UNKNOWN_RELIC: String = "SAVE_UNKNOWN_RELIC"
+## Würfe oder Sockel gehören zu keiner passenden Instanz (kein Relikt, keine Ausrüstung), oder einem
+## Relikt im Lager fehlen seine Würfe.
+const SAVE_RELIC_UNKNOWN_INSTANCE: String = "SAVE_RELIC_UNKNOWN_INSTANCE"
 const SAVE_CONTAINER_REJECTS_ITEM: String = "SAVE_CONTAINER_REJECTS_ITEM"
 const SAVE_INVALID_STACK_COUNT: String = "SAVE_INVALID_STACK_COUNT"
 const SAVE_BAG_CONTENTS_UNKNOWN_BAG: String = "SAVE_BAG_CONTENTS_UNKNOWN_BAG"

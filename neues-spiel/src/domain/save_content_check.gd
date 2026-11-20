@@ -41,7 +41,8 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 		_check_item_upgrades,
 		_check_item_qualities,
 		_check_artwork_effects,
-		_check_consumables
+		_check_consumables,
+		_check_relics
 	]
 	for single_check in checks:
 		var outcome: Outcome = single_check.call(save_data, game_content)
@@ -62,6 +63,49 @@ static func _check_consumables(save_data: SaveData, game_content: GameContent) -
 				'meta_progression.consumables: "%s" ist kein Verbrauchsgut.' % consumable_id
 			)
 	return Outcome.success()
+
+
+## Die Relikte passen zum Inhalt (PRD_Sockel_Praegen 5.2): Jedes Relikt im Lager hat Würfe und jeder
+## Wurf ein Relikt im Lager mit einer ID unter dem Zähler, jedes geprägte und wartende Relikt steht
+## im Katalog und Sockel gibt es nur an Ausrüstung. Mehr belegte Sockel, als das Item hat, lehnt die
+## Prüfung nicht ab: Nach einer Config-Änderung bleiben sie gespeichert, wirken aber nicht.
+static func _check_relics(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var relics := save_data.meta_progression.relics
+	var item_by_instance := _map_instances_to_items(save_data)
+	for instance_id in item_by_instance:
+		var is_relic := game_content.get_item(item_by_instance[instance_id]) is RelicItemDef
+		if is_relic and not relics.relic_rolls.has(instance_id):
+			return _relic_failure(
+				ErrorCodes.SAVE_RELIC_UNKNOWN_INSTANCE, "%s hat keine Würfe." % instance_id
+			)
+	for instance_id in relics.relic_rolls:
+		var number := instance_id.trim_prefix(RelicHoldings.INSTANCE_ID_PREFIX)
+		if (
+			not item_by_instance.has(instance_id)
+			or not game_content.get_item(item_by_instance[instance_id]) is RelicItemDef
+			or not number.is_valid_int()
+			or int(number) >= relics.next_relic_number
+		):
+			return _relic_failure(
+				ErrorCodes.SAVE_RELIC_UNKNOWN_INSTANCE, "%s ist kein Relikt im Lager." % instance_id
+			)
+	var minted_list: Array[MintedRelic] = relics.pending.duplicate()
+	for instance_id in relics.item_sockets:
+		if not game_content.get_item(item_by_instance.get(instance_id, "")) is GridEquipmentItemDef:
+			return _relic_failure(
+				ErrorCodes.SAVE_RELIC_UNKNOWN_INSTANCE, "%s trägt keine Sockel." % instance_id
+			)
+		minted_list.append_array(relics.get_sockets(instance_id))
+	for minted in minted_list:
+		if game_content.relics == null or not game_content.relics.has_relic(minted.relic_id):
+			return _relic_failure(
+				ErrorCodes.SAVE_UNKNOWN_RELIC, '"%s" ist kein Relikt.' % minted.relic_id
+			)
+	return Outcome.success()
+
+
+static func _relic_failure(code: String, detail: String) -> Outcome:
+	return Outcome.failure(code, "meta_progression.relics: " + detail)
 
 
 static func _check_skills(save_data: SaveData, game_content: GameContent) -> Outcome:

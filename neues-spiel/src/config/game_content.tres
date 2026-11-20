@@ -124,6 +124,8 @@
 [ext_resource type="Resource" path="res://src/config/balancing/simulation_assumptions.tres" id="836_simulation"]
 [ext_resource type="Resource" path="res://src/config/loot/loot_feedback.tres" id="loot_feedback"]
 [ext_resource type="Resource" path="res://src/config/consumables/consumable_catalog.tres" id="consumables"]
+[ext_resource type="Resource" path="res://src/config/relics/relic_catalog.tres" id="relics"]
+[ext_resource type="Resource" path="res://src/config/relics/socket_config.tres" id="socket_config"]
 [ext_resource type="Resource" path="res://src/config/items/iron_helmet.tres" id="item_iron_helmet"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_iron_helmet.tres" id="recipe_iron_helmet"]
 [ext_resource type="Resource" path="res://src/config/items/iron_pauldrons.tres" id="item_iron_pauldrons"]
@@ -165,3 +167,5 @@ feature_flags = ExtResource("42_ff001")
 dungeon = ExtResource("43_dg001")
 loot_feedback = ExtResource("loot_feedback")
 consumables = ExtResource("consumables")
+relics = ExtResource("relics")
+socket_config = ExtResource("socket_config")

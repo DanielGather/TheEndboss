@@ -45,6 +45,8 @@ const _VERSION_WITH_FIRST_IRON: int = 17
 const _VERSION_WITH_TREASURE_GOBLINS: int = 18
 ## Die Version, auf die Dokumente der Version 18 gehoben werden (Verbrauchsgüter).
 const _VERSION_WITH_CONSUMABLES: int = 19
+## Die Version, auf die Dokumente der Version 19 gehoben werden (Relikte).
+const _VERSION_WITH_RELICS: int = 20
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -88,7 +90,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_treasure_goblins(document)
 	while _read_version(document) == _VERSION_WITH_CONSUMABLES - 1:
 		_upgrade_to_consumables(document)
+	while _read_version(document) == _VERSION_WITH_RELICS - 1:
+		_upgrade_to_relics(document)
 	return document
+
+
+## Version 19 → 20 (PRD_Sockel_Praegen 10): noch keine Relikte. Schon vorhandene Felder bleiben, die
+## Stufe ist idempotent.
+static func _upgrade_to_relics(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("relics"):
+		meta["relics"] = RelicHoldings.create_empty().to_dict()
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_RELICS
 
 
 ## Version 18 → 19 (PRD_Verbrauchsgueter_Verbannen 4.3, 9): kein Bestand an Verbrauchsgütern, noch

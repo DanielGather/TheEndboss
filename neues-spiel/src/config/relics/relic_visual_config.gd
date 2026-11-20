@@ -1,0 +1,82 @@
+class_name RelicVisualConfig
+extends Resource
+## Darstellung der Relikte (PRD_Sockel_Praegen 4.5): Farbe und Name je Stufe, die Schwelle für den
+## Stern eines perfekten Wurfs und die festen Zeilen im Tooltip.
+
+@export_group("Stufen")
+## Farbe von Selten.
+@export var rare_color: Color = Color("6a8cff")
+## Farbe von Legendär.
+@export var legendary_color: Color = Color("ffc23d")
+## Farbe von Verflucht.
+@export var cursed_color: Color = Color("e0464b")
+## Namen der Stufen in der Reihenfolge Selten, Legendär, Verflucht.
+@export var tier_names: Array[String] = ["Selten", "Legendär", "Verflucht"]
+
+@export_group("Wurf")
+## Ab dieser Wurf-Qualität (0 bis 1) bekommt ein Relikt einen Stern.
+@export_range(0.0, 1.0, 0.01) var perfect_roll_threshold: float = 0.98
+## Zeile der Wurf-Qualität; Platzhalter `{percent}`.
+@export var roll_quality_format: String = "Wurf {percent} %"
+## Hängt an die Wurf-Qualität eines perfekten Wurfs.
+@export var perfect_roll_mark: String = " ★"
+
+@export_group("Texte")
+## Größe; Platzhalter `{count}` (Sockel).
+@export var socket_cost_format: String = "{count} Sockel"
+## Feste Zeile im Tooltip eines ungeprägten Relikts.
+@export var unminted_text: String = "Wirkt nur im Dungeon. Wird beim Prägen verbraucht."
+## Zeile, wenn das Relikt eine Fähigkeit braucht; Platzhalter `{ability}`.
+@export var requires_ability_format: String = "Benötigt: {ability}"
+## Hinweis, wenn ein Relikt ins aktive Raster soll.
+@export
+var active_grid_rejected_text: String = "Relikte wirken nur geprägt – präge sie beim Juwelier."
+
+
+## Die Farbe einer Stufe.
+func get_tier_color(tier: RelicDef.Tier) -> Color:
+	match tier:
+		RelicDef.Tier.LEGENDARY:
+			return legendary_color
+		RelicDef.Tier.CURSED:
+			return cursed_color
+	return rare_color
+
+
+## Der Name einer Stufe.
+func get_tier_name(tier: RelicDef.Tier) -> String:
+	return tier_names[tier] if tier < tier_names.size() else ""
+
+
+## Die Zeile der Wurf-Qualität („Wurf 82 %“, ab der Schwelle mit Stern).
+func format_roll_quality(quality: float) -> String:
+	var text := roll_quality_format.format({"percent": str(roundi(quality * 100.0))})
+	return text + perfect_roll_mark if quality >= perfect_roll_threshold else text
+
+
+## Prüft sich selbst (Regel 8).
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if tier_names.size() != RelicDef.Tier.size():
+		problems.append(
+			"tier_names braucht %d Namen (hat %d)." % [RelicDef.Tier.size(), tier_names.size()]
+		)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"roll_quality_format", roll_quality_format, PackedStringArray(["percent"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"socket_cost_format", socket_cost_format, PackedStringArray(["count"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"requires_ability_format", requires_ability_format, PackedStringArray(["ability"])
+		)
+	)
+	for text_name: String in ["unminted_text", "active_grid_rejected_text"]:
+		if String(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	return problems

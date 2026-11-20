@@ -9,7 +9,7 @@ extends RefCounted
 ## Felder im `SaveData`, weil sie wie Level und Baum über alle Läufe gelten. Seit Schema 19 der
 ## Bestand an Verbrauchsgütern und der Merker des ersten Fundes (PRD_Verbrauchsgueter_Verbannen 4.3,
 ## 9; `SaveData` ist an der gdlint-Grenze); beide Resets leeren den Bestand wie das Inventar
-## (`MetaProgressionReset`).
+## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -27,6 +27,8 @@ var first_iron_found: bool = false
 var consumables: Dictionary[String, int] = {}
 ## Ist das erste Verbrauchsgut schon gefunden (der Einmal-Hinweis gezeigt)?
 var first_consumable_found: bool = false
+## Würfe der Relikte im Lager, geprägte Relikte je Item, wartende Funde.
+var relics: RelicHoldings = RelicHoldings.create_empty()
 
 
 static func create(
@@ -35,7 +37,8 @@ static func create(
 	pity_misses: Dictionary[String, int] = {},
 	has_found_first_iron: bool = false,
 	consumable_stock: Dictionary[String, int] = {},
-	has_found_first_consumable: bool = false
+	has_found_first_consumable: bool = false,
+	relic_holdings: RelicHoldings = null
 ) -> MetaProgressionState:
 	assert(kill_count >= 0, "Die Gesamt-Kills sind nie negativ: %d" % kill_count)
 	var state := MetaProgressionState.new()
@@ -45,6 +48,7 @@ static func create(
 	state.first_iron_found = has_found_first_iron
 	state.consumables = consumable_stock.duplicate()
 	state.first_consumable_found = has_found_first_consumable
+	state.relics = relic_holdings if relic_holdings != null else RelicHoldings.create_empty()
 	return state
 
 
@@ -85,8 +89,17 @@ func with_first_consumable_found() -> MetaProgressionState:
 	return state
 
 
-## Eine Kopie mit diesen Werten; Bestand und Merker der Verbrauchsgüter bleiben.
+## Dieser Stand mit diesen Relikten.
+func with_relics(relic_holdings: RelicHoldings) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.relics = relic_holdings
+	return state
+
+
+## Eine Kopie mit diesen Werten; Verbrauchsgüter und Relikte bleiben.
 func _copy(
 	kill_count: int, node_ids: PackedStringArray, pity_misses: Dictionary[String, int], iron: bool
 ) -> MetaProgressionState:
-	return create(kill_count, node_ids, pity_misses, iron, consumables, first_consumable_found)
+	return create(
+		kill_count, node_ids, pity_misses, iron, consumables, first_consumable_found, relics
+	)

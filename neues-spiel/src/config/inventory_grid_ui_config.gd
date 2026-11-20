@@ -142,6 +142,8 @@ extends Resource
 @export var category_bag_text: String = "Tasche"
 ## Kategorie einer Station.
 @export var category_station_text: String = "Station"
+## Kategorie eines Relikts.
+@export var category_relic_text: String = "Relikt"
 ## Zeile bei einem Stapel; `{count}` Stück liegen da, `{max}` passen auf einen Stapel.
 @export var tooltip_stack_format: String = "{count} / {max} im Stapel"
 ## Zeile bei einer Tasche; `{width}` und `{height}` sind die Innengröße, `{filter}` die erlaubten
@@ -379,15 +381,13 @@ func get_category_text(item: ItemDef) -> String:
 
 ## Der Name einer Kategorie.
 func get_kind_text(kind: ItemCategory.Kind) -> String:
-	match kind:
-		ItemCategory.Kind.FRAME:
-			return category_frame_text
-		ItemCategory.Kind.JEWEL:
-			return category_jewel_text
-		ItemCategory.Kind.MATERIAL:
-			return category_material_text
-		ItemCategory.Kind.BAG:
-			return category_bag_text
-		ItemCategory.Kind.STATION:
-			return category_station_text
-	return category_gear_text
+	var texts: Dictionary[ItemCategory.Kind, String] = {
+		ItemCategory.Kind.GEAR: category_gear_text,
+		ItemCategory.Kind.JEWEL: category_jewel_text,
+		ItemCategory.Kind.FRAME: category_frame_text,
+		ItemCategory.Kind.MATERIAL: category_material_text,
+		ItemCategory.Kind.BAG: category_bag_text,
+		ItemCategory.Kind.STATION: category_station_text,
+		ItemCategory.Kind.RELIC: category_relic_text,
+	}
+	return texts.get(kind, category_gear_text)

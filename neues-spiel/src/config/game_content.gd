@@ -65,6 +65,13 @@ extends Resource
 ## Die Verbrauchsgüter (PRD_Verbrauchsgueter_Verbannen 4.2); ihre IDs dürfen keine Items sein.
 @export var consumables: ConsumableCatalog
 
+@export_group("Relikte")
+## Alle Relikte (PRD_Sockel_Praegen 4); jedes ist zugleich ein Item im Lager (`RelicItemDef`), seine
+## ID darf kein Item und kein Verbrauchsgut sein.
+@export var relics: RelicCatalog
+## Wie viele Sockel ein Item trägt.
+@export var socket_config: SocketConfig
+
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
 @export var dungeon: DungeonContent
@@ -111,12 +118,12 @@ func find_artwork_effect(effect_id: String) -> ArtworkEffectDef:
 	return effect
 
 
-## Das Item mit dieser ID, oder null, wenn es keins gibt.
+## Das Item mit dieser ID (auch ein Relikt im Lager), oder null, wenn es keins gibt.
 func get_item(item_id: String) -> ItemDef:
 	for item in items:
 		if item != null and item.id == item_id:
 			return item
-	return null
+	return relics.get_item(item_id) if relics != null else null
 
 
 func get_smelting_recipe(recipe_id: String) -> SmeltingRecipeDef:
@@ -224,6 +231,10 @@ func get_item_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 			shape_by_item_id[item.id] = item.shape
 		elif item is StackableItemDef:
 			shape_by_item_id[item.id] = item.get_shape()
+	if relics != null:
+		for relic in relics.relics:
+			if relic != null:
+				shape_by_item_id[relic.id] = relics.get_item(relic.id).get_shape()
 	return shape_by_item_id
 
 
@@ -338,6 +349,7 @@ func _validate_configs() -> Array[String]:
 		var iron_id := loot_feedback.first_iron_item_id
 		if not iron_id.is_empty() and get_item(iron_id) == null:
 			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
+	problems.append_array(_validate_relics())
 	if consumables == null:
 		problems.append("consumables fehlt.")
 	else:
@@ -358,6 +370,28 @@ func _validate_configs() -> Array[String]:
 			problems.append("%s: Config fehlt." % skill_label)
 		else:
 			_append_prefixed(problems, skill_label, skill_config.validate())
+	return problems
+
+
+## Relikte und Sockel: der Katalog prüft sich, keine Relikt-ID ist zugleich Item oder Verbrauchsgut.
+func _validate_relics() -> Array[String]:
+	var problems: Array[String] = []
+	if socket_config == null:
+		problems.append("socket_config fehlt.")
+	else:
+		_append_prefixed(problems, "socket_config", socket_config.validate())
+	if relics == null:
+		problems.append("relics fehlt.")
+		return problems
+	_append_prefixed(problems, "relics", relics.validate())
+	for relic in relics.relics:
+		if relic == null:
+			continue
+		var is_item := items.any(
+			func(item: ItemDef) -> bool: return item != null and item.id == relic.id
+		)
+		if is_item or (consumables != null and consumables.has_consumable(relic.id)):
+			problems.append('relics: "%s" ist zugleich ein Item oder Verbrauchsgut.' % relic.id)
 	return problems
 
 

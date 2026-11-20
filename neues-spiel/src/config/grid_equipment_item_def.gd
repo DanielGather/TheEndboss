@@ -32,6 +32,9 @@ enum EquipmentSlot {
 ## Nur bei einem Rahmen (Juwelier): seine Boni. Dann muss die Form Bonusfelder (O) haben, und ohne
 ## Rahmen darf sie keine haben. Leer = normale Ausrüstung.
 @export var frame: FrameDef
+## Feste Zahl der Sockel für Relikte (PRD_Sockel_Praegen 5.1); -1 = die Regel der
+## `SocketConfig` (nach Art und Qualität).
+@export var socket_override: int = -1
 
 
 func get_shape() -> ItemShape:
