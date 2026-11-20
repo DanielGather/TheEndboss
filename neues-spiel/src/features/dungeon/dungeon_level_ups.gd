@@ -1,0 +1,125 @@
+class_name DungeonLevelUps
+extends RefCounted
+## Der Ablauf der Level-ups eines Dungeon-Laufs (`resolvePendingLevelUps` und `chooseUpgrade` der
+## Referenz): Karten aus dem `UpgradeRoller` anbieten (der Lauf pausiert, wenn die Config es will),
+## eine Wahl annehmen, neu würfeln, und im Debug-Build ein Upgrade direkt geben. Aus der Welt
+## herausgelöst, damit sie Platz behält (Wunsch von Daniel vom 20.11.2026, reiner Umbau). Was eine
+## Wahl bewirkt (Heilung, Werte, Fähigkeiten), entscheidet die Welt (`apply_option`). Zustand eines
+## Laufs.
+
+## Karten liegen zur Wahl (nach dem Würfeln und nach dem Neu-Würfeln).
+signal offered(choices: Array[AbilityUpgradeOption])
+## Die Wahl ist getroffen und kein weiteres Level-up wartet: Der Lauf geht weiter.
+signal resumed
+
+## Dev-Panel: nur legendäre Karten anbieten.
+var only_legendary: bool = false
+
+var _content: DungeonContent
+var _run: DungeonRun
+var _overlay: LevelUpOverlay
+var _rng: RandomNumberGenerator
+var _is_debug_build: bool
+var _set_paused: Callable
+var _apply_option: Callable
+var _offered: Array[AbilityUpgradeOption] = []
+
+
+## `set_paused(bool)` pausiert den Baum, `apply_option(AbilityUpgradeOption)` wendet eine Wahl an.
+static func create(
+	content: DungeonContent,
+	run: DungeonRun,
+	overlay: LevelUpOverlay,
+	rng: RandomNumberGenerator,
+	is_debug_build: bool,
+	set_paused: Callable,
+	apply_option: Callable
+) -> DungeonLevelUps:
+	var level_ups := DungeonLevelUps.new()
+	level_ups._content = content
+	level_ups._run = run
+	level_ups._overlay = overlay
+	level_ups._rng = rng
+	level_ups._is_debug_build = is_debug_build
+	level_ups._set_paused = set_paused
+	level_ups._apply_option = apply_option
+	overlay.reroll_requested.connect(level_ups.reroll)
+	return level_ups
+
+
+## Die Upgrades, die gerade zur Wahl stehen (eine Kopie; leer, wenn kein Level-up wartet).
+func get_offered() -> Array[AbilityUpgradeOption]:
+	return _offered.duplicate()
+
+
+## Wartet ein Level-up auf seine Wahl?
+func is_waiting() -> bool:
+	return not _offered.is_empty()
+
+
+## Bietet das nächste gestaute Level-up an: Eines ohne verfügbare Optionen verfällt. Gibt zurück,
+## ob jetzt eine Auswahl wartet.
+func offer_next() -> bool:
+	var leveling := _run.get_leveling()
+	while leveling.take_pending_level_up():
+		var choices := _build_choices()
+		if choices.is_empty():
+			continue
+		_present(choices)
+		return true
+	return false
+
+
+## Die Wahl eines Upgrades: Sie gilt ab sofort; wartet ein weiteres Level-up, wird es gleich
+## angeboten, sonst geht der Lauf weiter.
+func choose(option_id: String) -> void:
+	if _offered.is_empty():
+		return
+	var chosen_option := _content.abilities.get_upgrade(option_id)
+	if chosen_option == null:
+		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
+		return
+	_offered = []
+	_apply_option.call(chosen_option)
+	_overlay.hide_choices()
+	_set_paused.call(false)
+	if not offer_next():
+		resumed.emit()
+
+
+## Der Spieler würfelt die Karten des offenen Level-ups neu; ohne Versuche bleibt alles.
+func reroll() -> void:
+	if _offered.is_empty():
+		return
+	var choices := _build_choices(true)
+	if not choices.is_empty():
+		_present(choices)
+
+
+## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
+func give_dev(option_id: String) -> void:
+	var option := _content.abilities.get_upgrade(option_id)
+	if not _is_debug_build or option == null:
+		return
+	if _run.get_leveling().get_upgrades().is_maxed(option_id):
+		return
+	_apply_option.call(option)
+
+
+## Zeigt diese Karten im Overlay (beim ersten Würfeln und nach dem Neu-Würfeln).
+func _present(choices: Array[AbilityUpgradeOption]) -> void:
+	_offered = choices
+	var should_pause := _content.dungeon_config.pause_on_level_up
+	_set_paused.call(should_pause)
+	_overlay.show_run_choices(choices, _run.get_leveling(), should_pause)
+	offered.emit(choices)
+
+
+func _build_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
+	var options := LevelUpChoices.filter_for_run(
+		_content.abilities.upgrades,
+		_content.dev_config.get_disabled_ability_ids(_is_debug_build),
+		GameState.get_chosen_mastery_node_ids(),
+		only_legendary
+	)
+	return _run.get_leveling().roll_level_up(options, _content.upgrade_pool, _rng, is_reroll)

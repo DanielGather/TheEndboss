@@ -107,7 +107,6 @@ var _auto_cast: FireballAutoCast = null
 var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
 var _blink: DungeonBlink = null
-var _dev_only_legendary: bool = false
 var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _numbers: DungeonDamageNumbers = null
 var _hit_applier: DungeonHitApplier = null
@@ -118,7 +117,7 @@ var _hp_regen: float = 0.0
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
-var _offered_choices: Array[AbilityUpgradeOption] = []
+var _level_ups: DungeonLevelUps = null
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _floor: ColorRect = %Floor
@@ -179,6 +178,12 @@ func _ready() -> void:
 		_rng.seed
 	)
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
+	_level_ups = DungeonLevelUps.create(
+		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
+	)
+	_level_ups.offered.connect(func(_choices: Array) -> void: _refresh_ability_list())
+	_level_ups.offered.connect(level_up_offered.emit)
+	_level_ups.resumed.connect(run_resumed.emit)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
@@ -264,29 +269,16 @@ func gain_xp(amount: int) -> void:
 		return
 	_run.get_leveling().gain_xp(amount)
 	_hud.show_run(_run, _horde.get_alive_count())
-	_offer_next_level_up()
+	_level_ups.offer_next()
 
 
-## Die Wahl eines Upgrades beim Level-up (`chooseUpgrade`): Sie gilt ab sofort; wartet ein weiteres
-## Level-up, wird es gleich angeboten, sonst geht der Lauf weiter.
+## Die Wahl eines Upgrades beim Level-up (`chooseUpgrade`, `DungeonLevelUps.choose`).
 func choose_upgrade(option_id: String) -> void:
-	if _offered_choices.is_empty():
-		return
-	var chosen_option := _content.abilities.get_upgrade(option_id)
-	if chosen_option == null:
-		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
-		return
-	_offered_choices = []
-	_apply_chosen_option(chosen_option)
-	_level_up_overlay.hide_choices()
-	_set_paused(false)
-	_refresh_ability_list()
-	if not _offer_next_level_up():
-		run_resumed.emit()
+	_level_ups.choose(option_id)
 
 
 ## Wendet eine gewählte Option an: Stufe merken, Sofortwirkung (Heilung, EXP), Werte und
-## Fähigkeiten neu rechnen.
+## Fähigkeiten neu rechnen, die Leiste der Fähigkeiten nachziehen (`DungeonLevelUps` ruft es).
 func _apply_chosen_option(chosen_option: AbilityUpgradeOption) -> void:
 	var leveling := _run.get_leveling()
 	leveling.choose_upgrade(chosen_option)
@@ -298,16 +290,6 @@ func _apply_chosen_option(chosen_option: AbilityUpgradeOption) -> void:
 		_numbers.show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
 	_unlocked.sync(_run_bonuses.unlocked_abilities)
-
-
-## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
-func _dev_give_upgrade(option_id: String) -> void:
-	var option := _content.abilities.get_upgrade(option_id)
-	if not is_debug_build or option == null:
-		return
-	if _run.get_leveling().get_upgrades().is_maxed(option_id):
-		return
-	_apply_chosen_option(option)
 	_refresh_ability_list()
 
 
@@ -406,7 +388,7 @@ func get_loot() -> DungeonRunLoot:
 
 ## Die Upgrades, die gerade zur Wahl stehen (leer, wenn kein Level-up wartet).
 func get_offered_choices() -> Array[AbilityUpgradeOption]:
-	return _offered_choices.duplicate()
+	return _level_ups.get_offered()
 
 
 ## Die Endwerte (Regel 9): Ändern sie sich, gelten die neuen ab dem nächsten Frame; ein höheres
@@ -437,7 +419,7 @@ func _refresh_stats() -> void:
 ## Darf gespielt (und pausiert) werden? Nur im laufenden Lauf, solange die Figur lebt und kein
 ## Level-up auf seine Wahl wartet.
 func _is_playing() -> bool:
-	return _run.is_running() and _vitals.is_alive() and _offered_choices.is_empty()
+	return _run.is_running() and _vitals.is_alive() and not _level_ups.is_waiting()
 
 
 func _on_cancel_pressed() -> void:
@@ -454,7 +436,6 @@ func _connect_screens() -> void:
 	_endless_offer.continue_requested.connect(_on_endless_continue_requested)
 	_endless_offer.finish_requested.connect(_on_endless_finish_requested)
 	_level_up_overlay.upgrade_chosen.connect(choose_upgrade)
-	_level_up_overlay.reroll_requested.connect(_reroll_level_up)
 	_result_screen.retry_requested.connect(restart_requested.emit)
 	_result_screen.next_tier_requested.connect(_on_next_tier_requested)
 	_result_screen.back_requested.connect(exit_requested.emit)
@@ -471,12 +452,12 @@ func _connect_screens() -> void:
 	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
 	_behaviors.actives.shake_requested.connect(_camera.shake)
 	_dev_panel.setup(_content.dev_config, _content.abilities.upgrades)
-	_dev_panel.give_requested.connect(_dev_give_upgrade)
+	_dev_panel.give_requested.connect(_level_ups.give_dev)
 	_dev_panel.level_up_requested.connect(
 		func() -> void: gain_xp(_run.get_leveling().get_xp_threshold())
 	)
 	_dev_panel.only_legendary_toggled.connect(
-		func(is_enabled: bool) -> void: _dev_only_legendary = is_enabled
+		func(is_enabled: bool) -> void: _level_ups.only_legendary = is_enabled
 	)
 	_dev_panel.ghostfire_requested.connect(_dev_afflict_ghostfire)
 	_dev_panel.magnet_spawn_requested.connect((%Magnets as DungeonMagnets).spawn_now)
@@ -776,47 +757,6 @@ func _player_number_position() -> Vector2:
 	return _player.position - Vector2(0.0, damage_number_config.player_number_offset_y_px)
 
 
-## Bietet das nächste gestaute Level-up an (`resolvePendingLevelUps`): Eines ohne verfügbare
-## Optionen verfällt. Gibt zurück, ob jetzt eine Auswahl wartet.
-func _offer_next_level_up() -> bool:
-	var leveling := _run.get_leveling()
-	while leveling.take_pending_level_up():
-		var choices := _build_level_up_choices()
-		if choices.is_empty():
-			continue
-		_present_level_up(choices)
-		return true
-	return false
-
-
-## Zeigt diese Karten im Overlay (beim ersten Würfeln und nach dem Neu-Würfeln).
-func _present_level_up(choices: Array[AbilityUpgradeOption]) -> void:
-	_offered_choices = choices
-	_refresh_ability_list()
-	_set_paused(_config.pause_on_level_up)
-	_level_up_overlay.show_run_choices(choices, _run.get_leveling(), _config.pause_on_level_up)
-	level_up_offered.emit(choices)
-
-
-## Der Spieler würfelt die Karten des offenen Level-ups neu; ohne Versuche bleibt alles.
-func _reroll_level_up() -> void:
-	if _offered_choices.is_empty():
-		return
-	var choices := _build_level_up_choices(true)
-	if not choices.is_empty():
-		_present_level_up(choices)
-
-
-func _build_level_up_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
-	var options := LevelUpChoices.filter_for_run(
-		_content.abilities.upgrades,
-		_content.dev_config.get_disabled_ability_ids(is_debug_build),
-		GameState.get_chosen_mastery_node_ids(),
-		_dev_only_legendary
-	)
-	return _run.get_leveling().roll_level_up(options, _content.upgrade_pool, _rng, is_reroll)
-
-
 func _set_paused(should_pause: bool) -> void:
 	if is_inside_tree():
 		get_tree().paused = should_pause
@@ -941,7 +881,7 @@ func _update_views() -> void:
 ## laufenden Lauf ohne wartende Level-up-Wahl (das Overlay deckt sie sonst); die Pause lässt sie
 ## stehen, damit man über die Fähigkeiten fahren kann.
 func _refresh_ability_list() -> void:
-	_ability_list.visible = _run.is_running() and _offered_choices.is_empty()
+	_ability_list.visible = _run.is_running() and not _level_ups.is_waiting()
 	_upgrade_bar.visible = _ability_list.visible
 	if not _ability_list.visible:
 		return
