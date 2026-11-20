@@ -128,6 +128,14 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var level_up_card_gap_px: int = 32
 ## Abstand der Karten zum Rand des Bildschirms in Pixeln der Basisauflösung.
 @export var level_up_screen_margin_px: int = 48
+## Liegt über dem Bild einer Karte (`AbilityUpgradeOption.card_background`), damit die Schrift
+## lesbar bleibt: Farbe und Stärke (Deckkraft; 0 = Bild unverändert, 1 = Bild unsichtbar).
+@export var card_background_dim_color: Color = Color(0.0, 0.0, 0.0, 0.55)
+## Dunkler Umriss um die Schrift einer Karte mit Bild, in Pixeln (0 = keiner); hebt sie auch vor
+## hellen Flammen ab.
+@export var card_background_text_outline_px: int = 6
+## Farbe dieses Umrisses.
+@export var card_background_text_outline_color: Color = Color(0.0, 0.0, 0.0, 0.9)
 ## Kennzeichen einer Karte, die eine neue Fähigkeit freischaltet.
 @export var upgrade_kind_new_ability_text: String = "NEUE FÄHIGKEIT"
 ## Kennzeichen einer Karte, die eine Fähigkeit verbessert (verändert, wie sie wirkt).
@@ -428,6 +436,11 @@ func validate() -> Array[String]:
 				% level_up_card_min_width_px
 			)
 		)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems(
+			"card_background_text_outline_px", card_background_text_outline_px
+		)
+	)
 	for gap_name: String in ["level_up_card_gap_px", "level_up_screen_margin_px"]:
 		if int(get(gap_name)) < 0:
 			problems.append("%s darf nicht negativ sein (ist %d)." % [gap_name, int(get(gap_name))])

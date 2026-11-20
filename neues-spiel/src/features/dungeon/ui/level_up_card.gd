@@ -4,7 +4,9 @@ extends MarginContainer
 ## LevelUpOverlay.tsx in TheIdle): Seltenheit (Rahmen und Beschriftung in ihrer Farbe), Art (neue
 ## Fähigkeit, Verbesserung oder nur Werte, farbig gekennzeichnet), Name, Stufe ("NEU" oder
 ## "Stufe 2 → 3"), Stärke und Beschreibung eines Upgrades aus der Config. Legendäre Karten und
-## Verschmelzungen haben zusätzlich eine wandernde Glanzlinie und fliegen kurz ein. Die
+## Verschmelzungen haben zusätzlich eine wandernde Glanzlinie und fliegen kurz ein. Hat die Option
+## ein Bild (`card_background`), liegt es abgedunkelt hinter der Schrift, und die Schrift bekommt
+## einen dunklen Umriss. Die
 ## ganze Karte ist ein Knopf (`%Frame`, fokussierbar: Pfeiltasten und Enter wie die Maus); der
 ## Inhalt liegt darüber und fängt keine Klicks. Sie entscheidet nichts, sie meldet die Wahl.
 
@@ -17,6 +19,9 @@ var _option_id: String = ""
 var _rarity: UpgradeRarity.Rarity = UpgradeRarity.Rarity.COMMON
 var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 
+@onready var _background: PanelContainer = %Background
+@onready var _background_image: TextureRect = %BackgroundImage
+@onready var _background_dim: ColorRect = %BackgroundDim
 @onready var _frame: Button = %Frame
 @onready var _rarity_label: Label = %RarityLabel
 @onready var _stage_label: Label = %StageLabel
@@ -63,7 +68,8 @@ func show_option(
 	_kind_label.text = ui_config.get_kind_text(_kind)
 	_kind_label.add_theme_color_override(&"font_color", ui_config.upgrade_kind_badge_text_color)
 	_kind_badge.add_theme_stylebox_override(&"panel", _build_badge_style(kind_color))
-	_tint_frame(rarity_color)
+	_tint_frame(rarity_color, option.card_background != null)
+	_show_background(option.card_background, ui_config)
 	custom_minimum_size.x = ui_config.level_up_card_min_width_px
 	var is_special := UpgradeRarity.is_special(option.rarity)
 	_shimmer.visible = is_special
@@ -140,13 +146,43 @@ func _build_badge_style(kind_color: Color) -> StyleBoxFlat:
 	return style
 
 
-## Der Rahmen der Karte nimmt die Farbe der Art an: ruhig dünn, beim Darüberfahren dicker.
-func _tint_frame(kind_color: Color) -> void:
+## Der Rahmen der Karte nimmt die Farbe der Art an: ruhig dünn, beim Darüberfahren dicker. Auf
+## einem Bild zeichnet er nur den Rand; seine halbdurchsichtige Fläche würde das Bild beim
+## Darüberfahren fast verdecken.
+func _tint_frame(kind_color: Color, has_background: bool) -> void:
 	for state: StringName in [&"normal", &"hover", &"hover_pressed", &"pressed"]:
 		var tinted := _frame.get_theme_stylebox(state).duplicate() as StyleBoxFlat
 		tinted.border_color = kind_color
 		tinted.set_border_width_all(2 if state == &"normal" else 4)
+		if has_background:
+			tinted.draw_center = false
 		_frame.add_theme_stylebox_override(state, tinted)
+
+
+## Das Bild der Option hinter der Schrift: auf die Rundung des Rahmens zugeschnitten (die Fläche von
+## `%Background` dient nur als Maske), abgedunkelt, und jede Zeile bekommt einen dunklen Umriss.
+## Ohne Bild bleibt die Karte einfarbig.
+func _show_background(texture: Texture2D, ui_config: DungeonUiConfig) -> void:
+	_background.visible = texture != null
+	if texture == null:
+		return
+	var mask := _frame.get_theme_stylebox(&"normal").duplicate() as StyleBoxFlat
+	mask.bg_color = Color.WHITE
+	mask.draw_center = true
+	mask.set_border_width_all(0)
+	mask.set_content_margin_all(0.0)
+	_background.add_theme_stylebox_override(&"panel", mask)
+	_background_image.texture = texture
+	_background_dim.color = ui_config.card_background_dim_color
+	for label: Label in [
+		_rarity_label, _stage_label, _name_label, _strength_label, _description_label, _picks_label
+	]:
+		label.add_theme_constant_override(
+			&"outline_size", ui_config.card_background_text_outline_px
+		)
+		label.add_theme_color_override(
+			&"font_outline_color", ui_config.card_background_text_outline_color
+		)
 
 
 func _on_frame_pressed() -> void:

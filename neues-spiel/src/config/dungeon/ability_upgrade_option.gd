@@ -33,6 +33,9 @@ enum Scope {
 ## Symbol der Option (ein Emoji oder Zeichen) für die Leiste der gewählten Upgrades im Lauf.
 ## Leer = der erste Buchstabe des Namens.
 @export var icon: String = ""
+## Hintergrundbild der Karte in der Auswahl, abgedunkelt und mit Umriss um die Schrift (Werte in der
+## `DungeonUiConfig`, Gruppe „Level-up“). Leer = die Karte bleibt einfarbig.
+@export var card_background: Texture2D
 
 @export_group("Geltung")
 ## Für welche Fähigkeit die Option gilt. Bei einem Level-up werden die Optionen der aktiven
