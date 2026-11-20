@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PityRulesConfig" format=3 uid="uid://cyhxhqy6ekkt3"]
+
+[ext_resource type="Script" path="res://src/config/loot/pity_rule_def.gd" id="1_74r5i"]
+[ext_resource type="Script" path="res://src/config/loot/pity_rules_config.gd" id="2_m2lc7"]
+
+[sub_resource type="Resource" id="Resource_lnck2"]
+script = ExtResource("1_74r5i")
+key = "crypt_iron_elite"
+
+[sub_resource type="Resource" id="Resource_bf756"]
+script = ExtResource("1_74r5i")
+key = "schatz_goblin_spawn"
+guarantee_after = 6
+
+[sub_resource type="Resource" id="Resource_mayfn"]
+script = ExtResource("1_74r5i")
+key = "chest_gold"
+guarantee_after = 25
+
+[resource]
+script = ExtResource("2_m2lc7")
+rules = Array[ExtResource("1_74r5i")]([SubResource("Resource_lnck2"), SubResource("Resource_bf756"), SubResource("Resource_mayfn")])

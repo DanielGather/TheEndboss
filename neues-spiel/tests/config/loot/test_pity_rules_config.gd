@@ -3,6 +3,31 @@ extends GutTest
 # PRD_Beute_Fortschrittskette 5: Regeln des Pech-Ausgleichs (Schlüssel, Garantie nach so vielen
 # Fehlversuchen, im Spielstand oder nur im Lauf) und ihre Prüfung.
 
+const RULES_PATH: String = "res://src/config/loot/pity_rules.tres"
+
+
+func test_every_pity_rules_file_is_valid() -> void:
+	var files := ResourceScan.load_all_of_class("res://src/config", PityRulesConfig)
+	assert_gt(files.size(), 0)
+	for loaded: Resource in files:
+		assert_eq((loaded as PityRulesConfig).validate(), [] as Array[String], loaded.resource_path)
+
+
+func test_the_start_values_of_the_prd() -> void:
+	# PRD 5, Tabelle "Startwerte": Eisenerz von Elites nach 60, Schatz-Goblin nach 6 Läufen, Gold-Truhe
+	# nach 25 Truhen; alle im Spielstand.
+	var config := load(RULES_PATH) as PityRulesConfig
+	var expected: Dictionary[String, int] = {
+		"crypt_iron_elite": 60, "schatz_goblin_spawn": 6, "chest_gold": 25
+	}
+
+	assert_eq(config.rules.size(), expected.size())
+	for rule_key in expected:
+		var rule := config.find_rule(rule_key)
+		assert_not_null(rule, rule_key)
+		assert_eq(rule.guarantee_after, expected[rule_key], rule_key)
+		assert_true(rule.persistent, rule_key)
+
 
 func test_the_rule_defaults() -> void:
 	var rule := PityRuleDef.new()
