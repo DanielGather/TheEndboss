@@ -43,8 +43,10 @@ extends Resource
 @export var crit_damage_format: String = "+{percent} % Krit-Schaden"
 ## Mehr Regeneration; Platzhalter `{amount}` (Leben pro Sekunde).
 @export var regen_bonus_format: String = "+{amount} Leben/s"
-## Funkenseelen; Platzhalter `{count}` (Funken je Orb) und `{pierce}` (durchschlagene Gegner).
-@export var spark_souls_format: String = "{count} Funken je EXP-Orb, durchschlagen {pierce} Gegner"
+## Funkenseelen; Platzhalter `{count}` (Funken je Orb).
+@export var spark_souls_format: String = "{count} Funken je EXP-Orb"
+## Zusatz, sobald Funken durchschlagen (nicht bei 0); Platzhalter `{pierce}` (Zahl der Gegner).
+@export var spark_souls_pierce_suffix_format: String = ", durchschlagen {pierce} Gegner"
 ## Phönixasche; Platzhalter `{percent}` (Leben nach der Wiederbelebung in Prozent des Maximums).
 @export
 var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, dazu eine Explosion"
@@ -175,7 +177,10 @@ func describe_regen_bonus(amount_per_s: float, instant_heal_fraction: float = 0.
 
 
 func describe_spark_souls(sparks_per_orb: int, pierce: int) -> String:
-	return spark_souls_format.format({"count": str(sparks_per_orb), "pierce": str(pierce)})
+	var text := spark_souls_format.format({"count": str(sparks_per_orb)})
+	if pierce > 0:
+		text += spark_souls_pierce_suffix_format.format({"pierce": str(pierce)})
+	return text
 
 
 func describe_phoenix_ash(revive_hp_ratio: float) -> String:
@@ -323,7 +328,8 @@ func validate() -> Array[String]:
 		"crit_damage_format": PackedStringArray(["percent"]),
 		"regen_bonus_format": PackedStringArray(["amount"]),
 		"regen_instant_heal_suffix_format": PackedStringArray(["percent"]),
-		"spark_souls_format": PackedStringArray(["count", "pierce"]),
+		"spark_souls_format": PackedStringArray(["count"]),
+		"spark_souls_pierce_suffix_format": PackedStringArray(["pierce"]),
 		"phoenix_ash_format": PackedStringArray(["percent"]),
 		"instant_heal_format": PackedStringArray(["percent"]),
 		"instant_xp_format": PackedStringArray(["amount"]),

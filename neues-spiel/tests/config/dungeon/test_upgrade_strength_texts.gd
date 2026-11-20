@@ -45,7 +45,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"ember_heart": "+0,2 Leben/s · heilt 25 % des fehlenden Lebens",
 	"filler_heal": "Heilt 50 % des fehlenden Lebens",
 	"filler_exp": "+50 EXP",
-	"spark_souls": "1 Funken je EXP-Orb, durchschlagen 0 Gegner",
+	"spark_souls": "1 Funken je EXP-Orb",
 	"phoenix_ash": "Einmal wiederbeleben mit 50 % Leben, dazu eine Explosion",
 	"firestorm": "Neue Fähigkeit",
 	"fireball_korona": "Flammenschweif 1 s, 10 % je 0,25 s",
@@ -65,7 +65,7 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 	],
 	"spark_souls":
 	[
-		"2 Funken je EXP-Orb, durchschlagen 0 Gegner",
+		"2 Funken je EXP-Orb",
 		"2 Funken je EXP-Orb, durchschlagen 1 Gegner",
 	],
 	"fire_wave":

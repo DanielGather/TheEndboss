@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Die Karte Funkenseelen nennt das Durchschlagen erst, wenn die Funken wirklich durchschlagen (vorher stand dort „durchschlagen 0 Gegner“)
 - Neue Kartenbilder im Level-up: alle Karten des Meteorschauers zeigen einen Meteorhagel, die neutralen Werte-Karten (Glühende Macht, Weite Flammen, Schnelle Füße, Scharfes Auge, Tödliche Wucht, Schnellzauber und die Ersatzkarten) einen blauen Nebelrahmen; Feuersturm, Glutherz und Funkenseelen haben eigene Bilder
 - Entfernt: die Level-up-Upgrades „Magnetismus“ (Aufsammelradius – dafür gibt es den Magneten) und „Explosionsradius“ (die Explosion des Feuerballs kommt vom Schlüsselknoten Glutbersten im Passivbaum)
 - Relikte zeigen ihren gewürfelten Wert direkt auf dem Stein (z. B. „17%“, „×1,7“, „2,5 s“). Der Infokasten nennt nur noch den konkreten Wert; wer Alt hält, sieht zusätzlich den möglichen Bereich und die Wurf-Qualität – auch bei Ausrüstung mit geprägten Relikten
