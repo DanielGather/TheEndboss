@@ -115,6 +115,7 @@ var _numbers: DungeonDamageNumbers = null
 var _hit_applier: DungeonHitApplier = null
 var _loot: DungeonRunLoot = null
 var _goblin: DungeonTreasureGoblin = null
+var _run_end: DungeonRunEnd = null
 var _loot_dev_tools: DungeonLootDevTools = null
 var _start_level_ups: int = 0
 var _move_speed: float = 0.0
@@ -223,6 +224,7 @@ func _ready() -> void:
 		_tier,
 		_run.get_leveling().get_upgrades()
 	)
+	_run_end = DungeonRunEnd.create(_loot, _goblin, _result_screen, _content, _config)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
@@ -883,48 +885,11 @@ func _on_next_tier_requested() -> void:
 ## HUD geht, der Ergebnis-Bildschirm kommt. Gebucht wird erst jetzt, nie während des Laufs; ein
 ## Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
 func _finish() -> void:
-	_loot.finish_chests(_run, _run.get_ending() == DungeonRun.Ending.COMPLETED)
-	var result := _run.take_result()
+	var result := _run_end.finish(_run, _dungeon, _tier, _endless, _chosen_modifier_ids)
 	if result == null:
 		return
-	var highest_before := DungeonProgress.get_highest_unlocked_tier(
-		_get_progress(), _dungeon, _config
-	)
-	var is_cleared := _dungeon.is_run_cleared(
-		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
-		result.elapsed_seconds
-	)
-	var goblins := _goblin.finish()
-	var reports := DungeonRunBooking.book(
-		result, _dungeon, _tier, is_cleared, _loot.get_pity(), goblins
-	)
-	_result_screen.show_reports(reports)
-	restart_dungeon_id = _dungeon.id
-	restart_tier = _tier
-	restart_modifier_ids = _chosen_modifier_ids
 	_hud.visible = false
 	_refresh_ability_list()
-	_result_screen.show_result(result, GameState.game_content)
-	_result_screen.show_chests_and_goblin(
-		_loot.get_chest_log(),
-		_content.chests,
-		goblins,
-		GameState.game_content,
-		_loot.get_rare_item_ids()
-	)
-	var highest_after := DungeonProgress.get_highest_unlocked_tier(
-		_get_progress(), _dungeon, _config
-	)
-	_result_screen.show_tier_outcome(
-		_dungeon.display_name,
-		_tier,
-		is_cleared,
-		highest_after if highest_after > highest_before else 0,
-		(
-			is_cleared
-			and DungeonProgress.is_tier_unlocked(_get_progress(), _dungeon, _config, _tier + 1)
-		)
-	)
 	run_finished.emit(result)
 
 
