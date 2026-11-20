@@ -40,6 +40,10 @@ func test_the_bronze_chest_contents() -> void:
 				"Geisteressenz – 1–3 Stück",
 				"Knochen – 1–3 Stück",
 				"Eisenerz – 10 Stück, mit 5 % Chance ab Stufe 3",
+				"Dazu 1 aus:",
+				"Würfelmarke – 1 Stück",
+				"Bannsiegel – 1 Stück",
+				"Startfunke – 1 Stück",
 			]
 			as Array[String]
 		)
@@ -56,10 +60,26 @@ func test_the_gold_chest_contents() -> void:
 				"Geisteressenz – 2–5 Stück, immer",
 				"Knochen – 2–5 Stück, immer",
 				"Eisenerz – 20–40 Stück, mit 60 % Chance",
+				"Dazu 2 aus:",
+				"Würfelmarke – 1 Stück",
+				"Bannsiegel – 1 Stück",
+				"Startfunke – 1 Stück",
 			]
 			as Array[String]
 		)
 	)
+
+
+func test_the_upgrades_page_explains_consumables_and_banishing() -> void:
+	# PRD_Verbrauchsgueter_Verbannen 4.2 und 5, Regel 12.
+	var data := _build(1)
+	var section := data.find_section("Verbrauchsgüter")
+
+	assert_eq(section.category, InfoSection.Category.UPGRADES)
+	var lines := _texts_of(data, "Verbrauchsgüter")
+	assert_has(lines, "Würfelmarke: +1 Reroll in diesem Lauf. Höchstens 3 je Lauf.")
+	assert_has(lines, "Startfunke: Du startest den Lauf mit einem Level-up. Höchstens 1 je Lauf.")
+	assert_string_contains(lines[lines.size() - 1], "Verbannen:")
 
 
 func test_the_sections_are_on_the_loot_page() -> void:

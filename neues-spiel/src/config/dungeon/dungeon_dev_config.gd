@@ -65,6 +65,14 @@ extends Resource
 @export var pity_reset_text: String = "Pech-Ausgleich zurücksetzen"
 ## Zeile mit den Zählern; Platzhalter `{counters}` (Schlüssel und Fehlversuche).
 @export var loot_pity_format: String = "Pech-Ausgleich: {counters}"
+## Knopf: von jedem Verbrauchsgut so viele dazu (Menge darunter).
+@export var consumables_give_text: String = "Verbrauchsgüter +10"
+## So viele gibt der Knopf je Verbrauchsgut.
+@export var dev_consumable_amount: int = 10
+## Knopf: Bestand an Verbrauchsgütern leeren.
+@export var consumables_clear_text: String = "Verbrauchsgüter leeren"
+## Knopf: eine Verbannung mehr in diesem Lauf.
+@export var banish_give_text: String = "Verbannung +1"
 ## Haken: Dummy-Dungeon in der Auswahl zeigen (wirkt beim nächsten Öffnen der Auswahl).
 @export var dummy_toggle_text: String = "Dummy-Dungeon zeigen"
 ## Knopf: Beute-Simulation, Ergebnis als Tabelle in der Konsole.
@@ -101,7 +109,9 @@ func validate() -> Array[String]:
 				% [ChestTier.Tier.size(), chest_button_texts.size()]
 			)
 		)
-	for count_name: String in ["dev_iron_ore", "dev_iron_ingots", "simulation_kills"]:
+	for count_name: String in [
+		"dev_iron_ore", "dev_iron_ingots", "simulation_kills", "dev_consumable_amount"
+	]:
 		if int(get(count_name)) < 1:
 			problems.append(
 				"%s muss mindestens 1 sein (ist %d)." % [count_name, int(get(count_name))]

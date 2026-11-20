@@ -823,6 +823,15 @@ Grundlage: `docs/PRD_Beute_Fortschrittskette.md` (Version 1.2, Entscheidungen mi
 - [x] **Etappe 7: Dungeon-Freischaltung** — Boss-Sieg als Voraussetzung (`DungeonUnlockRequirement.Kind`), gesperrte Anzeige, Hinweis im Ergebnis, Debug-Dummy — *neu*
 - [x] **Etappe 8: Abschluss** — Dev-Werkzeuge (Beute-Teil im Dev-Panel F7), Patchnotes, Abnahmekriterien (Ergebnis in NOTES) — *neu*
 
+## Verbrauchsgüter und Verbannen (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Verbrauchsgueter_Verbannen.md` (Version 1.0). Drittes der fünf PRDs. Auf Daniels Auftrag vom 20.11.2026 („alles umsetzen, am Ende eine Test-Übersicht“) ohne Abnahme zwischen den Etappen.
+
+- [x] **Etappe 1: Daten** — `ConsumableDef`/`ConsumableCatalog` (Würfelmarke, Bannsiegel, Startfunke), `RunModifiers` mit Builder, Bestand im Spielstand (Schema 19), Gutschrift aus der Beute — *neu*
+- [x] **Etappe 2: Verbannen** — Config, `replace_card`, Knopf und Umschalt + Ziffer auf den Karten, Zähler und Liste im Level-up — *neu*
+- [x] **Etappe 3: Vorbereitung und Startfunke** — Bereich „Vorbereitung“ in der Dungeon-Auswahl, Verbrauch beim Betreten, `RunModifiers` in der Welt, Start-Level-ups — *neu*
+- [x] **Etappe 4: Truhen und Lauf-Ende** — Verbrauchsgüter in allen Truhen, Beuteliste mit Symbol, Einmal-Hinweis, Regeln-Fenster, Dev-Werkzeuge, Patchnotes — *neu*
+
 ---
 
 ## Phase 10 – Plattform

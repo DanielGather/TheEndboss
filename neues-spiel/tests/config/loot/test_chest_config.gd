@@ -112,6 +112,25 @@ func test_the_crypt_gold_chest() -> void:
 	assert_eq(table.independent[0].drop_chance_percent, 60.0)
 
 
+func test_every_crypt_chest_also_offers_consumables() -> void:
+	# PRD_Verbrauchsgueter_Verbannen 8: Bronze und Silber 1 aus, Gold 2 aus (ohne Zurücklegen).
+	var loot := (load(CRYPT_PATH) as DungeonDef).loot
+	var expected := {
+		ChestTier.Tier.BRONZE: [1, [45.0, 35.0, 20.0]],
+		ChestTier.Tier.SILVER: [1, [40.0, 35.0, 25.0]],
+		ChestTier.Tier.GOLD: [2, [35.0, 35.0, 30.0]],
+	}
+	for tier: ChestTier.Tier in expected:
+		var table := loot.get_chest_tables(tier)[1]
+		var weights: Array = []
+		var ids: Array[String] = []
+		for entry in table.weighted:
+			weights.append(entry.weight)
+			ids.append(entry.item_id)
+		assert_eq([table.pick_count, weights], expected[tier], ChestTier.Tier.keys()[tier])
+		assert_eq(ids, ["wuerfelmarke", "bannsiegel", "startfunke"] as Array[String])
+
+
 func test_a_chance_above_one_or_bad_weights_are_reported() -> void:
 	var config := ChestConfig.new()
 	config.elite_chest_chance = 1.5

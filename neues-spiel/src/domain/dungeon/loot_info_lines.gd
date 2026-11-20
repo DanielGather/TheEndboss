@@ -23,7 +23,7 @@ static func create_line(
 	if entry.min_tier > 1:
 		tier_text = texts.elite_bonus_tier_format.format({"tier": str(entry.min_tier)})
 	var values := {
-		"item": item.display_name if item != null else entry.item_id,
+		"item": game_content.get_display_name(entry.item_id),
 		"quantity": describe_quantity(entry, texts),
 		"percent": UpgradeStrengthTexts.format_number(entry.drop_chance_percent),
 		"tier": tier_text,

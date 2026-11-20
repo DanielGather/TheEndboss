@@ -69,6 +69,21 @@ func test_the_pity_is_shown_and_can_be_reset() -> void:
 	assert_string_contains(section.get_pity_text(), "chest_gold 0")
 
 
+func test_consumables_can_be_given_and_cleared_and_a_banish_added() -> void:
+	var world := build_world()
+	var section := _section(world)
+
+	section.consumables_give_requested.emit()
+	assert_eq(
+		GameState.get_consumable_stock(),
+		{"wuerfelmarke": 10, "bannsiegel": 10, "startfunke": 10} as Dictionary[String, int]
+	)
+	section.consumables_clear_requested.emit()
+	assert_eq(GameState.get_consumable_stock(), {} as Dictionary[String, int])
+	section.banish_give_requested.emit()
+	assert_eq(world.get_run().get_leveling().get_upgrades().extra_banishes, 1)
+
+
 func test_the_switch_shows_the_dummy_dungeon() -> void:
 	var world := build_world()
 

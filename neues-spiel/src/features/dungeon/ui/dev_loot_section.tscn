@@ -39,3 +39,18 @@ focus_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
+
+[node name="ConsumablesGiveButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="ConsumablesClearButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="BanishGiveButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0

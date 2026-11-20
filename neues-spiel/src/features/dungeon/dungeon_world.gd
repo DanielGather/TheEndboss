@@ -208,7 +208,14 @@ func _ready() -> void:
 		_rng.seed
 	)
 	_loot_dev_tools = DungeonLootDevTools.create(
-		_dev_panel.get_loot_section(), _loot, _goblin, _player, _content, _dungeon, _tier
+		_dev_panel.get_loot_section(),
+		_loot,
+		_goblin,
+		_player,
+		_content,
+		_dungeon,
+		_tier,
+		_run.get_leveling().get_upgrades()
 	)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)

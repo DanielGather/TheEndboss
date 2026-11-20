@@ -73,6 +73,18 @@ func test_dice_tokens_and_seals_reach_the_level_up() -> void:
 	assert_eq(DungeonWorld.start_consumables, {} as Dictionary[String, int], "nur einmal")
 
 
+func test_a_found_consumable_is_booked_with_a_one_time_hint() -> void:
+	var world := build_world()
+	world.get_run().collect_loot("startfunke", 1)
+
+	give_up(world)
+
+	assert_eq(GameState.get_consumable_stock(), {"startfunke": 1} as Dictionary[String, int])
+	var screen := world.get_node("%ResultScreen") as DungeonResultScreen
+	assert_string_contains(screen.get_loot_hint(), "Setze es vor dem nächsten Lauf")
+	assert_eq(screen.get_loot_texts(), ["1× Startfunke"] as Array[String])
+
+
 func test_the_start_spark_opens_a_level_up_and_raises_the_level() -> void:
 	DungeonWorld.start_consumables = {"startfunke": 1}
 	var world := build_world()

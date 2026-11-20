@@ -15,6 +15,7 @@ var _player: Node2D
 var _content: DungeonContent
 var _dungeon: DungeonDef
 var _tier: int
+var _upgrades: RunUpgradeState
 
 
 ## Verbindet den Abschnitt mit Beute, Goblin und Figur des Laufs.
@@ -25,7 +26,8 @@ static func create(
 	player: Node2D,
 	content: DungeonContent,
 	dungeon: DungeonDef,
-	tier: int
+	tier: int,
+	upgrades: RunUpgradeState
 ) -> DungeonLootDevTools:
 	var tools := DungeonLootDevTools.new()
 	tools._section = section
@@ -35,6 +37,7 @@ static func create(
 	tools._content = content
 	tools._dungeon = dungeon
 	tools._tier = tier
+	tools._upgrades = upgrades
 	section.setup(content.dev_config)
 	section.goblin_requested.connect(func() -> void: goblin.spawn_now(player.position))
 	section.chest_requested.connect(tools._drop_chest)
@@ -42,6 +45,11 @@ static func create(
 	section.pity_reset_requested.connect(tools._reset_pity)
 	section.dummy_toggled.connect(tools._toggle_dummy)
 	section.simulation_requested.connect(tools._simulate)
+	section.consumables_give_requested.connect(
+		func() -> void: GameState.give_dev_consumables(content.dev_config.dev_consumable_amount)
+	)
+	section.consumables_clear_requested.connect(func() -> void: GameState.give_dev_consumables(0))
+	section.banish_give_requested.connect(tools._give_banish)
 	section.visibility_changed.connect(tools.refresh_pity)
 	tools.refresh_pity()
 	return tools
@@ -76,6 +84,10 @@ func _drop_iron() -> void:
 func _reset_pity() -> void:
 	_loot.get_pity().reset_all()
 	refresh_pity()
+
+
+func _give_banish() -> void:
+	_upgrades.extra_banishes += 1
 
 
 func _toggle_dummy(is_shown: bool) -> void:

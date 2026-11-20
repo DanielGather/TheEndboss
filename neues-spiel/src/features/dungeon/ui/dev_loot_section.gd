@@ -2,7 +2,8 @@ class_name DevLootSection
 extends VBoxContainer
 ## Der Beute-Teil des Dev-Panels (PRD_Beute_Fortschrittskette 15, F7, nur im Debug-Build):
 ## Schatz-Goblin sofort, Truhe je Stufe, Eisen geben, Pech-Ausgleich sehen und zurücksetzen,
-## Dummy-Dungeon zeigen, Beute-Simulation. Er entscheidet nichts und meldet die Wünsche
+## Dummy-Dungeon zeigen, Beute-Simulation; dazu Verbrauchsgüter geben oder leeren und eine
+## Verbannung mehr (PRD_Verbrauchsgueter_Verbannen 11). Er entscheidet nichts und meldet die Wünsche
 ## (`DungeonLootDevTools` führt aus). Texte in `DungeonDevConfig`.
 
 signal goblin_requested
@@ -11,6 +12,9 @@ signal iron_requested
 signal pity_reset_requested
 signal dummy_toggled(is_shown: bool)
 signal simulation_requested
+signal consumables_give_requested
+signal consumables_clear_requested
+signal banish_give_requested
 
 @onready var _goblin_button: Button = %GoblinButton
 @onready var _chest_buttons: HBoxContainer = %ChestButtons
@@ -19,6 +23,9 @@ signal simulation_requested
 @onready var _dummy_check: CheckBox = %DummyCheck
 @onready var _simulation_button: Button = %SimulationButton
 @onready var _pity_label: Label = %PityLabel
+@onready var _consumables_give_button: Button = %ConsumablesGiveButton
+@onready var _consumables_clear_button: Button = %ConsumablesClearButton
+@onready var _banish_give_button: Button = %BanishGiveButton
 
 
 func _ready() -> void:
@@ -27,6 +34,9 @@ func _ready() -> void:
 	_pity_reset_button.pressed.connect(pity_reset_requested.emit)
 	_dummy_check.toggled.connect(dummy_toggled.emit)
 	_simulation_button.pressed.connect(simulation_requested.emit)
+	_consumables_give_button.pressed.connect(consumables_give_requested.emit)
+	_consumables_clear_button.pressed.connect(consumables_clear_requested.emit)
+	_banish_give_button.pressed.connect(banish_give_requested.emit)
 
 
 ## Texte und der Stand des Schalters für den Dummy-Dungeon.
@@ -37,6 +47,9 @@ func setup(texts: DungeonDevConfig) -> void:
 	_dummy_check.text = texts.dummy_toggle_text
 	_dummy_check.set_pressed_no_signal(texts.show_dummy_dungeon)
 	_simulation_button.text = texts.simulation_button_text
+	_consumables_give_button.text = texts.consumables_give_text
+	_consumables_clear_button.text = texts.consumables_clear_text
+	_banish_give_button.text = texts.banish_give_text
 	for button in _chest_buttons.get_children():
 		button.queue_free()
 	for tier: ChestTier.Tier in ChestTier.Tier.values():

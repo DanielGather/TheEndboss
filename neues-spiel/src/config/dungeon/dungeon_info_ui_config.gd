@@ -203,6 +203,22 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Seine Truhe (nur in einem Dungeon mit Truhen); Platzhalter `{percent}` (Chance auf Gold).
 @export var goblin_chest_format: String = "Dazu immer eine Truhe: Silber, mit {percent} % Gold"
 
+@export_group("Verbrauchsgüter")
+## Überschrift des Abschnitts auf der Seite „Upgrades“ (`ConsumableInfoBuilder`).
+@export var consumables_heading: String = "Verbrauchsgüter"
+## Woher sie kommen und wo man sie einsetzt.
+@export var consumables_intro_text: String = (
+	"Aus Truhen. Vor dem Lauf in der Dungeon-Auswahl unter „Vorbereitung“ einsetzen; verbraucht"
+	+ " wird beim Betreten"
+)
+## Je Verbrauchsgut; Platzhalter `{name}`, `{effect}` (Beschreibung) und `{max}` (Grenze je Lauf).
+@export var consumable_line_format: String = "{name}: {effect} Höchstens {max} je Lauf."
+## Die Regel des Verbannens.
+@export var banish_rule_text: String = (
+	"Verbannen: Die Karte verschwindet für den Rest des Laufs, nur sie wird ersetzt."
+	+ " Verschmelzungen und Ersatzkarten lassen sich nicht verbannen"
+)
+
 @export_group("Freischaltung")
 ## Im Ergebnisfenster des Kampfes, der einen Dungeon freischaltet (PRD_Beute_Fortschrittskette 13);
 ## Platzhalter `{dungeon}`.
@@ -490,6 +506,7 @@ func validate() -> Array[String]:
 		"chest_drop_format": PackedStringArray(["percent", "max"]),
 		"rare_loot_rule_format": PackedStringArray(["percent"]),
 		"dungeon_unlocked_hint_format": PackedStringArray(["dungeon"]),
+		"consumable_line_format": PackedStringArray(["name", "effect", "max"]),
 		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
 		"chest_gold_pity_format": PackedStringArray(["count"]),
 		"chest_pick_format": PackedStringArray(["count"]),
@@ -587,6 +604,9 @@ func validate() -> Array[String]:
 		"goblin_heading",
 		"goblin_jackpot_text",
 		"chest_heading",
+		"consumables_heading",
+		"consumables_intro_text",
+		"banish_rule_text",
 		"rare_loot_heading",
 		"rare_loot_feedback_text",
 		"chest_collect_text",

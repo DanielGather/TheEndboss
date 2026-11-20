@@ -2,7 +2,8 @@ class_name LootListView
 extends VBoxContainer
 ## Eine Liste von Beute (Item-ID -> Menge): je Item eine Zeile mit Symbol, Menge und Name, in der
 ## Reihenfolge der Items im `GameContent` (stabil, egal in welcher Reihenfolge sie fiel); eine
-## unbekannte ID steht mit ihrer ID da (wie `?? itemId` der Referenz). Aus dem Ergebnis des
+## unbekannte ID steht mit ihrer ID da (wie `?? itemId` der Referenz). Ein Verbrauchsgut steht mit
+## seinem Symbol und Namen da (PRD_Verbrauchsgueter_Verbannen 9). Aus dem Ergebnis des
 ## Dungeon-Laufs herausgelöst, damit das Ergebnis eines Boss-Siegs sein Material genauso zeigt.
 ## Größe und Zeilentext kommen aus der Config des Bildschirms.
 
@@ -10,6 +11,7 @@ extends VBoxContainer
 @export var item_icon_scene: PackedScene
 
 var _rare_rows: Array[Control] = []
+var _consumables: ConsumableCatalog = null
 
 
 ## Zeigt diese Beute; Mengen von 0 oder weniger fehlen. `entry_format` hat die Platzhalter
@@ -27,6 +29,7 @@ func show_loot(
 		remove_child(row)
 		row.free()
 	_rare_rows.clear()
+	_consumables = game_content.consumables
 	var sorted_ids := _sort_by_content(loot, game_content)
 	var rare_first: Array[String] = []
 	for item_id in sorted_ids:
@@ -77,16 +80,21 @@ func _add_row(
 ) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	add_child(row)
+	var display_name := item.display_name if item != null else item_id
 	if item != null:
 		var icon := item_icon_scene.instantiate() as ItemIcon
 		icon.icon_size_px = icon_size_px
 		row.add_child(icon)
 		icon.show_item(item)
+	elif _consumables != null and _consumables.has_consumable(item_id):
+		var consumable := _consumables.get_consumable(item_id)
+		var consumable_icon := ConsumableIcon.new()
+		row.add_child(consumable_icon)
+		consumable_icon.setup(consumable, icon_size_px)
+		display_name = consumable.display_name
 	var label := Label.new()
 	label.name = "Label"
 	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	label.text = entry_format.format(
-		{"quantity": str(quantity), "name": item.display_name if item != null else item_id}
-	)
+	label.text = entry_format.format({"quantity": str(quantity), "name": display_name})
 	row.add_child(label)
 	return row
