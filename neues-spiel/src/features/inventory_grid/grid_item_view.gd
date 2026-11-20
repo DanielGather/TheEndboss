@@ -57,6 +57,12 @@ var extra_tooltip_lines: Array[String] = []
 ## Die Qualität des Items (Randfarbe, Name und Zeilen im Infokasten); null = Normal. Das Raster
 ## setzt sie vor `show_entry`.
 var quality_look: QualityLook = null
+## Je Sockel eine Farbe (`SocketPips.FREE` = frei); leer = keine Sockel (PRD_Sockel_Praegen 5.3).
+var socket_colors: PackedColorArray = PackedColorArray()
+## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt).
+var socket_links: PackedInt32Array = PackedInt32Array()
+## Die Zeilen der Sockel im Infokasten, unter `extra_tooltip_lines`.
+var socket_lines: Array[String] = []
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -271,6 +277,24 @@ func _draw() -> void:
 				false,
 				float(ui_config.open_bag_border_width_px)
 			)
+	if not socket_colors.is_empty():
+		var pip_cell := _find_bottom_left_cell()
+		SocketPips.draw(
+			self,
+			Rect2(Vector2(pip_cell) * cell_edge, Vector2(cell_edge, cell_edge)),
+			socket_colors,
+			socket_links,
+			ui_config
+		)
+
+
+## Die unterste Zelle der Form, davon die linke (dort sitzen die Sockel-Punkte).
+func _find_bottom_left_cell() -> Vector2i:
+	var found := _cells[0]
+	for cell in _cells:
+		if cell.y > found.y or (cell.y == found.y and cell.x < found.x):
+			found = cell
+	return found
 
 
 ## Diagonale Streifen in einem Rechteck (Taschen und Stationen), von rechts oben nach links unten.
@@ -414,9 +438,9 @@ func _input(event: InputEvent) -> void:
 ## Anzeigen frei, jeder Aufruf baut einen neuen.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
-	tooltip.show_item(
-		_item, _item_stats, _upgrade_level, extra_tooltip_lines, quality_look, show_label
-	)
+	var lines := extra_tooltip_lines.duplicate()
+	lines.append_array(socket_lines)
+	tooltip.show_item(_item, _item_stats, _upgrade_level, lines, quality_look, show_label)
 	return tooltip
 
 

@@ -19,6 +19,8 @@ enum Category { ABILITY, CARDS, LOOT, CURSE, BUILD }
 @export var display_name: String = ""
 ## Beschreibung; Platzhalter `{w1}`, `{w2}` … für die gewürfelten Werte (Reihenfolge wie `rolls`).
 @export_multiline var description: String = ""
+## Kurzform für die Sockel-Zeile (z. B. "Feuerball +{w1}"); leer = nur der Name.
+@export var short_description: String = ""
 ## Bild; leer = gezeichneter Platzhalter (Edelstein in der Farbe der Stufe).
 @export var icon: Texture2D
 ## Größe.
@@ -65,12 +67,25 @@ func describe(rolls_t: PackedFloat32Array, with_ranges: bool = false) -> String:
 	return description.format(placeholders)
 
 
+## Die Kurzform mit den gewürfelten Werten (leer ohne `short_description`).
+func describe_short(rolls_t: PackedFloat32Array) -> String:
+	return short_description.format(_value_placeholders(rolls_t))
+
+
 ## Die Beschreibung mit den Bereichen statt Werten (Regeln-Fenster).
 func describe_ranges() -> String:
 	var placeholders: Dictionary = {}
 	for index in rolls.size():
 		placeholders["w%d" % (index + 1)] = rolls[index].format_range()
 	return description.format(placeholders)
+
+
+func _value_placeholders(rolls_t: PackedFloat32Array) -> Dictionary:
+	var values := get_values(rolls_t)
+	var placeholders: Dictionary = {}
+	for index in rolls.size():
+		placeholders["w%d" % (index + 1)] = rolls[index].format_value(values[index])
+	return placeholders
 
 
 ## Die Wurf-Qualität (Durchschnitt aller `t`, 0 bis 1); ohne Würfe 1.

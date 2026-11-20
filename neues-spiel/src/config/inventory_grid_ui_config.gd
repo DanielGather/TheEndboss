@@ -106,6 +106,20 @@ extends Resource
 ## Abstand der Marke zur rechten und zur unteren Kante der Zelle in Pixeln.
 @export var upgrade_badge_inset_px: int = 2
 
+@export_group("Sockel")
+## Radius eines Sockel-Punkts unten links am Item (PRD_Sockel_Praegen 5.3).
+@export var socket_pip_radius_px: int = 4
+## Abstand der Mittelpunkte zweier Sockel-Punkte.
+@export var socket_pip_spacing_px: int = 11
+## Abstand der Punkte vom Rand der Zelle.
+@export var socket_pip_inset_px: int = 4
+## Stärke der Verbindung zweier Punkte eines 1×2-Relikts.
+@export var socket_link_width_px: float = 3.0
+## Umriss eines freien Sockels.
+@export var socket_free_color: Color = Color(0.9, 0.9, 0.9, 0.85)
+## Umriss eines belegten Sockels.
+@export var socket_outline_color: Color = Color(0.05, 0.05, 0.08, 0.9)
+
 @export_group("Beschriftung")
 ## Schriftgröße des Schriftzugs im Item (Prototyp: 11 px bei Grundschrift 16 px; hier bei 24 px).
 @export var label_font_size_px: int = 15

@@ -354,6 +354,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 			GameState.game_content.quality_config.get_stat_factor(quality_tier)
 		)
 		_set_frame_look(view, grid_entry, equipment)
+		_set_sockets(view, grid_entry, equipment, quality_tier)
 		view.quality_look = QualityLook.create(
 			equipment,
 			quality_tier,
@@ -464,6 +465,22 @@ func _set_frame_look(
 		frame_status.is_complete,
 		frame_ui_config
 	)
+
+
+## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
+func _set_sockets(
+	view: GridItemView,
+	grid_entry: GridItemEntry,
+	equipment: GridEquipmentItemDef,
+	quality_tier: ItemQuality.Tier
+) -> void:
+	var game_content := GameState.game_content
+	var sockets := ItemSockets.of(
+		grid_entry.instance_id, equipment, quality_tier, GameState.get_relics(), game_content
+	)
+	view.socket_colors = SocketPips.build_colors(sockets, game_content)
+	view.socket_links = SocketPips.build_links(sockets)
+	view.socket_lines = SocketPips.build_lines(sockets, game_content)
 
 
 func _dim_if_in_storage(color: Color) -> Color:

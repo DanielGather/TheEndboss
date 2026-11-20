@@ -32,6 +32,18 @@ extends Resource
 @export var ability_names: Array[String] = [
 	"Feuerball", "Feuerwelle", "Flammenmantel", "Meteorschauer", "Feuersturm"
 ]
+## Zeile der Sockel im Infokasten eines Items; Platzhalter `{sockets}`.
+@export var socket_line_format: String = "Sockel: {sockets}"
+## Zeichen eines belegten Sockels (je Sockel einmal, ein 1×2-Relikt also zweimal).
+@export var socket_filled_mark: String = "◆"
+## Ein freier Sockel.
+@export var socket_free_text: String = "◇ frei"
+## Zwischen den Sockeln.
+@export var socket_separator: String = " · "
+## Ein Relikt, das nach einer Config-Änderung nicht mehr passt; Platzhalter `{relic}`.
+@export var socket_no_room_format: String = "⚠ {relic} passt nicht mehr – umprägen"
+## Hinweis unter den Sockeln.
+@export var sockets_dungeon_hint: String = "Relikte wirken nur im Dungeon"
 ## Hinweis, wenn ein Relikt ins aktive Raster soll.
 @export
 var active_grid_rejected_text: String = "Relikte wirken nur geprägt – präge sie beim Juwelier."
@@ -92,7 +104,19 @@ func validate() -> Array[String]:
 			"requires_ability_format", requires_ability_format, PackedStringArray(["ability"])
 		)
 	)
-	for text_name: String in ["unminted_text", "active_grid_rejected_text"]:
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"socket_line_format", socket_line_format, PackedStringArray(["sockets"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"socket_no_room_format", socket_no_room_format, PackedStringArray(["relic"])
+		)
+	)
+	for text_name: String in [
+		"unminted_text", "active_grid_rejected_text", "socket_filled_mark", "socket_free_text"
+	]:
 		if String(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 	return problems

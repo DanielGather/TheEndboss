@@ -15,6 +15,7 @@ script = ExtResource("1_def")
 id = "seherauge"
 display_name = "Seherauge"
 description = "Level-ups zeigen eine zusätzliche Karte."
+short_description = "+1 Karte"
 size = 1
 tier = 1
 category = 1

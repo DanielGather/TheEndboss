@@ -21,6 +21,7 @@ script = ExtResource("1_def")
 id = "magnetstein"
 display_name = "Magnetstein"
 description = "EXP-Orbs und Beute werden aus {w1} größerer Entfernung eingesammelt."
+short_description = "Aufsammelradius +{w1}"
 category = 2
 rolls = Array[ExtResource("2_roll")]([SubResource("Resource_roll")])
 effects = Array[ExtResource("4_base")]([SubResource("Resource_effect")])
