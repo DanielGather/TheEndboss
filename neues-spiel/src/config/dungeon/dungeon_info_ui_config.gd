@@ -182,6 +182,25 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 ## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
 
+@export_group("Schatz-Goblin")
+## Überschrift des Abschnitts auf der Seite „Beute“ (`TreasureGoblinInfoBuilder`).
+@export var goblin_heading: String = "Schatz-Goblin"
+## Wie oft er kommt; Platzhalter `{percent}` (Chance je Lauf), `{tier}` (leer oder
+## `goblin_tier_format`) und `{pity}` (so viele Läufe ohne ihn, dann sicher).
+@export var goblin_chance_format: String = (
+	"Selten: in etwa {percent} % der Läufe{tier}, nach {pity} Läufen ohne ihn" + " sicher"
+)
+## Ab welcher Stufe er kommt; Platzhalter `{tier}`.
+@export var goblin_tier_format: String = " ab Stufe {tier}"
+## Was er tut; Platzhalter `{seconds}` (bis er entkommt).
+@export var goblin_behavior_format: String = (
+	"Er greift nicht an, flieht vor dir und entkommt" + " nach {seconds} s"
+)
+## Die Spritzer; Platzhalter `{percent}` (je so viel verlorenes Leben).
+@export var goblin_spill_format: String = "Je {percent} % verlorenes Leben lässt er Beute fallen"
+## Zeile vor dem Jackpot.
+@export var goblin_jackpot_text: String = "Erlegt bringt er:"
+
 @export_group("Boss-Beute")
 ## Überschrift der Item-Auswahl auf der Beute-Seite im „i“ der Boss-Auswahl (`BossLootInfoBuilder`);
 ## darunter je Teil ein Abschnitt mit seinen Werten.
@@ -412,6 +431,10 @@ func validate() -> Array[String]:
 		"elite_bonus_format": PackedStringArray(["item", "percent", "quantity", "tier", "pity"]),
 		"elite_bonus_tier_format": PackedStringArray(["tier"]),
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
+		"goblin_chance_format": PackedStringArray(["percent", "tier", "pity"]),
+		"goblin_tier_format": PackedStringArray(["tier"]),
+		"goblin_behavior_format": PackedStringArray(["seconds"]),
+		"goblin_spill_format": PackedStringArray(["percent"]),
 		"boss_loot_offer_format": PackedStringArray(["count"]),
 		"boss_loot_quality_format": PackedStringArray(["quality"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
@@ -501,6 +524,8 @@ func validate() -> Array[String]:
 		"upgrade_group_fusion_text",
 		"boss_loot_heading",
 		"boss_material_heading",
+		"goblin_heading",
+		"goblin_jackpot_text",
 	]
 	for text_name in plain_texts:
 		if str(get(text_name)).strip_edges().is_empty():

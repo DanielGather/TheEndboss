@@ -82,7 +82,10 @@ func test_the_tiles_have_the_labels_of_the_reference_in_order() -> void:
 				"Dungeon-Kills",
 				"Gesamtspielzeit",
 				"Beste Dungeon-Laufzeit",
-				"Meiste Kills in einem Lauf"
+				"Meiste Kills in einem Lauf",
+				"Schatz-Goblins gesehen",
+				"Schatz-Goblins erlegt",
+				"Schatz-Goblins entkommen",
 			]
 			as Array[String]
 		)
@@ -94,7 +97,10 @@ func test_a_new_character_shows_level_two_and_zeros() -> void:
 
 	start_game_with(new_character_with_inventory({}))
 
-	assert_eq(_values(panel), ["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
+	assert_eq(
+		_values(panel),
+		["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0", "0", "0", "0"] as Array[String]
+	)
 
 
 func test_the_numbers_come_from_the_save() -> void:
@@ -103,8 +109,19 @@ func test_the_numbers_come_from_the_save() -> void:
 	start_game_with(SaveFixture.rich_save())
 
 	assert_eq(
-		_values(panel), ["6", "2", "5", "2", "481", "17", "60:00", "2:05", "40"] as Array[String]
+		_values(panel),
+		["6", "2", "5", "2", "481", "17", "60:00", "2:05", "40", "0", "0", "0"] as Array[String]
 	)
+
+
+func test_the_treasure_goblins_come_from_the_save() -> void:
+	# PRD_Beute_Fortschrittskette 7.5: gesehen, erlegt, entkommen.
+	var panel := _build_panel()
+	var stats := AccountStats.create(2, 0.0, 0, 0, 0, 0, 4, TreasureGoblinStats.create(3, 2, 1))
+
+	start_game_with(SaveFixture.rich_save().with_account_stats(stats))
+
+	assert_eq(_values(panel).slice(9), ["3", "2", "1"] as Array[String])
 
 
 func test_large_numbers_have_thousands_dots() -> void:
@@ -203,4 +220,7 @@ func test_a_reset_shows_the_new_character() -> void:
 
 	GameState.reset_progress()
 
-	assert_eq(_values(panel), ["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0"] as Array[String])
+	assert_eq(
+		_values(panel),
+		["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0", "0", "0", "0"] as Array[String]
+	)

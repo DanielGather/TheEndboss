@@ -3,10 +3,10 @@ extends VBoxContainer
 ## Die Account-Stats (AccountStatsPanel.tsx in TheIdle): neun Kacheln mit Zahl und Beschriftung:
 ## Gesamtlevel, Ausrüstung gecraftet, Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills
 ## und (neu, Vorbereitung der Rangliste) Gesamtspielzeit, beste Dungeon-Laufzeit, meiste Kills in
-## einem Lauf.
-## Lokal kommen alle Zahlen aus dem Spielstand (`AccountSummary`), nicht aus einer Server-View;
-## "Produzierte Ressourcen" entfällt mit den `accountResourceTotals` (Beschluss 19). Schaden und
-## Kills haben Tausenderpunkte (`GermanNumberFormat`, `formatTotal` der Referenz).
+## einem Lauf, dazu die Schatz-Goblins (gesehen, erlegt, entkommen; PRD_Beute_Fortschrittskette
+## 7.5). Lokal kommen alle Zahlen aus dem Spielstand (`AccountSummary`), nicht aus einer
+## Server-View; "Produzierte Ressourcen" entfällt mit den `accountResourceTotals` (Beschluss 19).
+## Schaden und Kills haben Tausenderpunkte (`GermanNumberFormat`, `formatTotal` der Referenz).
 ##
 ## Das Panel liest nur den `GameState` (Beschluss 35): `refresh()` einmal in `_ready()` und danach
 ## bei jedem Signal, das die Zahlen ändert. Die Boss-Zahlen ändert das Ende eines Boss-Kampfes
@@ -25,6 +25,9 @@ const TILE_LABELS: Array[String] = [
 	"Gesamtspielzeit",
 	"Beste Dungeon-Laufzeit",
 	"Meiste Kills in einem Lauf",
+	"Schatz-Goblins gesehen",
+	"Schatz-Goblins erlegt",
+	"Schatz-Goblins entkommen",
 ]
 
 @onready var _not_loaded_label: Label = %NotLoadedLabel
@@ -66,6 +69,9 @@ func _get_values(summary: AccountSummary) -> Array[String]:
 		ElapsedTimeFormat.format_elapsed(summary.play_time_ms / 1000.0),
 		ElapsedTimeFormat.format_elapsed(summary.dungeon_best_survival_ms / 1000.0),
 		GermanNumberFormat.format_whole_number(summary.dungeon_best_kills),
+		str(summary.treasure_goblins_seen),
+		str(summary.treasure_goblins_killed),
+		str(summary.treasure_goblins_escaped),
 	]
 
 

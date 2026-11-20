@@ -39,6 +39,8 @@ static func build(
 	data.add_section(_build_elites(content, dungeon, tier, texts))
 	data.add_section(_build_affixes(content, tier, texts))
 	data.add_section(_build_drops(game_content, enemies, dungeon, tier, texts))
+	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
+		data.add_section(goblin_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):

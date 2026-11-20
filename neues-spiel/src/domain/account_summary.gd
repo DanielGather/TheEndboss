@@ -26,6 +26,11 @@ var dungeon_best_survival_ms: int
 ## Meiste Kills in einem Dungeon-Lauf.
 var dungeon_best_kills: int
 
+## Schatz-Goblins: erschienen, erlegt, entkommen (PRD_Beute_Fortschrittskette 7.5).
+var treasure_goblins_seen: int
+var treasure_goblins_killed: int
+var treasure_goblins_escaped: int
+
 
 static func from_save_data(save_data: SaveData) -> AccountSummary:
 	var summary := AccountSummary.new()
@@ -36,6 +41,10 @@ static func from_save_data(save_data: SaveData) -> AccountSummary:
 	summary.play_time_ms = save_data.account_stats.play_time_ms
 	summary.dungeon_best_survival_ms = save_data.account_stats.dungeon_best_survival_ms
 	summary.dungeon_best_kills = save_data.account_stats.dungeon_best_kills
+	var goblins := save_data.account_stats.treasure_goblins
+	summary.treasure_goblins_seen = goblins.seen
+	summary.treasure_goblins_killed = goblins.killed
+	summary.treasure_goblins_escaped = goblins.escaped
 	for boss_record: BossRecord in save_data.boss_records.values():
 		summary.boss_attempts += boss_record.attempts
 		summary.boss_wins += boss_record.wins
