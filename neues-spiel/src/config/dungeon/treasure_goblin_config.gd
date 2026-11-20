@@ -28,6 +28,14 @@ extends Resource
 ## Schlüssel des Pech-Ausgleichs in `pity_rules.tres`: so viele Läufe ohne Goblin, dann sicher.
 @export var pity_key: String = "schatz_goblin_spawn"
 
+@export_group("Texte")
+## Ansage oben in der Mitte, wenn er erscheint.
+@export var banner_text: String = "Ein Schatz-Goblin ist aufgetaucht!"
+## Text an der Stelle, an der er erlegt wird.
+@export var kill_text: String = "Schatz-Goblin erlegt!"
+## Text an der Stelle, an der er entkommt.
+@export var escape_text: String = "Entkommen!"
+
 @export_group("Goblin")
 ## Der Goblin mit Flucht, Auftritt, Stärke und Sprites.
 @export var goblin: TreasureGoblinDef
@@ -62,6 +70,9 @@ func validate() -> Array[String]:
 		)
 	if pity_key.is_empty():
 		problems.append("pity_key fehlt.")
+	for text_name: String in ["banner_text", "kill_text", "escape_text"]:
+		if str(get(text_name)).strip_edges().is_empty():
+			problems.append("%s fehlt." % text_name)
 	if goblin == null:
 		problems.append("goblin fehlt.")
 	else:

@@ -111,6 +111,7 @@ var _lifesteal_budget: LifestealBudget = LifestealBudget.new()
 var _numbers: DungeonDamageNumbers = null
 var _hit_applier: DungeonHitApplier = null
 var _loot: DungeonRunLoot = null
+var _goblin: DungeonTreasureGoblin = null
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
@@ -184,6 +185,18 @@ func _ready() -> void:
 	_level_ups.offered.connect(func(_choices: Array) -> void: _refresh_ability_list())
 	_level_ups.offered.connect(level_up_offered.emit)
 	_level_ups.resumed.connect(run_resumed.emit)
+	_goblin = DungeonTreasureGoblin.create(
+		_content,
+		_dungeon,
+		_tier,
+		_run,
+		_horde,
+		_enemy_scaling,
+		boss_hook,
+		_loot.get_pity(),
+		_numbers,
+		_rng.seed
+	)
 	_enemies.setup(_config)
 	player_hp_changed.connect(_hud.show_hp)
 	_refresh_stats()
@@ -477,6 +490,8 @@ func _run_running_frame(delta_ms: float) -> void:
 	_regenerate(delta_ms)
 	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.lifesteal_rules)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
+	if _goblin.advance(_player.position, _endless.is_continued()):
+		_hud.show_banner(_content.treasure_goblin.banner_text)
 	var world_ms := delta_ms * _behaviors.offense.get_world_time_scale()  # Letzter Funke
 	var step := _horde.update(world_ms, _player.get_hitbox(), _config, _rng)
 	_damage_player(step.damage_to_player)
@@ -485,7 +500,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_apply_hits(step.burn_hits)
 	_run.record_deaths(step.deaths)
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
-	_drop_loot(step.deaths)
+	_drop_loot(step)
 	_behaviors.on_deaths(step.deaths)
 	if _run.is_running():
 		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
@@ -550,11 +565,13 @@ func _run_dying_frame(delta_ms: float) -> void:
 	_update_views()
 
 
-## Jeder Tote ist zu hören und lässt seine Beute fallen (`DungeonRunLoot`).
-func _drop_loot(deaths: Array[EnemyDeath]) -> void:
-	for death in deaths:
+## Jeder Tote ist zu hören und lässt seine Beute fallen (`DungeonRunLoot`); der Schatz-Goblin zählt
+## mit (`DungeonTreasureGoblin`).
+func _drop_loot(step: HordeStep) -> void:
+	for death in step.deaths:
 		DungeonAudioCues.play_death(death)
-	_loot.drop_from(deaths, _rng)
+	_loot.drop_from(step, _rng)
+	_goblin.on_step(step)
 
 
 ## Sammelt ein (`DungeonRunLoot.collect`) und schreibt die EXP gut (vielleicht ein Level-up). Gibt
@@ -838,7 +855,9 @@ func _finish() -> void:
 		result.ending == DungeonRun.Ending.COMPLETED or _endless.is_continued(),
 		result.elapsed_seconds
 	)
-	var reports := DungeonRunBooking.book(result, _dungeon, _tier, is_cleared, _loot.get_pity())
+	var reports := DungeonRunBooking.book(
+		result, _dungeon, _tier, is_cleared, _loot.get_pity(), _goblin.finish()
+	)
 	_result_screen.show_reports(reports)
 	restart_dungeon_id = _dungeon.id
 	restart_tier = _tier

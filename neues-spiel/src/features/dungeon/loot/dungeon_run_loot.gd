@@ -7,9 +7,9 @@ extends RefCounted
 ## am Ende des Laufs. Zustand eines Laufs.
 ##
 ## Ein Elite würfelt zusätzlich den Elite-Zusatz seines Dungeons (`DungeonLootConfig`, Eisen-Teaser
-## der Krypta) mit dem Pech-Ausgleich des Laufs (`get_pity`, am Ende gebucht). Dafür gibt es einen
-## eigenen Zufall (Seed des Laufs + 3, wie Elites + 1 und Magnete + 2), damit der Zusatz die Würfe
-## der Gegner-Drops nicht verschiebt.
+## der Krypta) mit dem Pech-Ausgleich des Laufs (`get_pity`, am Ende gebucht), der Schatz-Goblin
+## seinen Jackpot und seine Spritzer. Dafür gibt es einen eigenen Zufall (Seed des Laufs + 3, wie
+## Elites + 1 und Magnete + 2), damit diese Beute die Würfe der Gegner-Drops nicht verschiebt.
 
 ## Abstand des Seeds der Magnet-Spawnpunkte zum Seed des Laufs.
 const MAGNET_SEED_OFFSET: int = 2
@@ -18,6 +18,7 @@ const BONUS_SEED_OFFSET: int = 3
 
 var _config: DungeonConfig
 var _pity_rules: PityRulesConfig
+var _goblin_spill_table: LootTableDef
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
 var _orbs_view: ExpOrbsView
@@ -45,6 +46,7 @@ static func create(
 	var config := content.dungeon_config
 	loot._config = config
 	loot._pity_rules = content.pity_rules
+	loot._goblin_spill_table = content.treasure_goblin.spill_table
 	loot._pity = PityState.create(content.pity_rules)
 	loot._orbs_view = orbs_view
 	loot._drops_view = drops_view
@@ -81,16 +83,21 @@ func set_run(
 
 ## Jeder Tote lässt einen EXP-Orb (seine `xp_reward`) und seine ausgewürfelten Drops fallen
 ## (`EnemyDrops`, zwei Würfe je Eintrag), alles mit dem Zufall des Laufs; ein Elite dazu den
-## Elite-Zusatz.
-func drop_from(deaths: Array[EnemyDeath], rng: RandomNumberGenerator) -> void:
-	for death in deaths:
+## Elite-Zusatz, der Schatz-Goblin seinen Jackpot. Dazu die Beute-Spritzer des Goblins aus diesem
+## Schritt (`HordeStep.spills`).
+func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
+	for death in step.deaths:
 		_orbs.spawn(death.position, death.enemy_def.xp_reward, _config.exp_orb, rng)
 		for rolled_drop in EnemyDrops.roll(
 			death.enemy_def.drops, rng, _loot_multiplier, _chance_bonus_points
 		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
 		if death.is_elite:
-			_drop_elite_bonus(death.position)
+			_drop_table(_get_elite_bonus_table(), death.position)
+		if death.enemy_def is TreasureGoblinDef:
+			_drop_table(_get_goblin_jackpot_table(), death.position)
+	for spill_position in step.spills:
+		_drop_table(_goblin_spill_table, spill_position)
 
 
 ## Der Pech-Ausgleich dieses Laufs (am Ende gebucht: `PityState.get_persistent_misses`).
@@ -98,13 +105,21 @@ func get_pity() -> PityState:
 	return _pity
 
 
-## Der Elite-Zusatz (Stufen und Pech-Ausgleich in `LootRoller`), fällt wie ein Drop ins Feld.
-func _drop_elite_bonus(death_position: Vector2) -> void:
-	if _dungeon_loot == null or _dungeon_loot.elite_bonus_table == null:
+func _get_elite_bonus_table() -> LootTableDef:
+	return _dungeon_loot.elite_bonus_table if _dungeon_loot != null else null
+
+
+func _get_goblin_jackpot_table() -> LootTableDef:
+	return _dungeon_loot.treasure_goblin_table if _dungeon_loot != null else null
+
+
+## Eine Beute-Tabelle (Stufen und Pech-Ausgleich in `LootRoller`), fällt wie ein Drop ins Feld;
+## ohne Tabelle nichts.
+func _drop_table(table: LootTableDef, drop_position: Vector2) -> void:
+	if table == null:
 		return
-	var table := _dungeon_loot.elite_bonus_table
 	for rolled_drop in LootRoller.roll(table, _tier, _loot_multiplier, _pity, _bonus_rng):
-		_drops.spawn(death_position, rolled_drop, _config.item_drop, _bonus_rng)
+		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
 
 
 ## Erst die Magnete (ziehen Beute an), dann Orbs und Items, die die Figur erreicht haben: Items in

@@ -7,11 +7,17 @@ extends RefCounted
 
 
 ## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? `pity`: der Pech-Ausgleich des
-## Laufs (auch nach dem Tod zählen alle Versuche). Gibt zurück, was der Lauf zum Talentbaum des
-## Feuerballs und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für den
-## Ergebnis-Bildschirm.
+## Laufs (auch nach dem Tod zählen alle Versuche). `goblins`: die Schatz-Goblins des Laufs (der Lauf
+## selbst zählt mit, für „der erste Goblin im n-ten Lauf“). Gibt zurück, was der Lauf zum Talentbaum
+## des Feuerballs und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für
+## den Ergebnis-Bildschirm.
 static func book(
-	result: DungeonRunResult, dungeon: DungeonDef, tier: int, is_cleared: bool, pity: PityState
+	result: DungeonRunResult,
+	dungeon: DungeonDef,
+	tier: int,
+	is_cleared: bool,
+	pity: PityState,
+	goblins: TreasureGoblinStats
 ) -> CombatRunReports:
 	var fireball_kills_before := (
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
@@ -19,6 +25,7 @@ static func book(
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
+	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")
 	var loot_hint := GameState.note_first_iron(result.loot)
 	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)

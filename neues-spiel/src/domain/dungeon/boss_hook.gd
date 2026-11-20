@@ -36,6 +36,12 @@ func is_killed() -> bool:
 	return _is_killed
 
 
+## Läuft der Kampf gegen den Boss (angefordert und nicht besiegt)? Dann erscheint kein
+## Schatz-Goblin.
+func is_fighting() -> bool:
+	return _is_spawned and not _is_killed
+
+
 ## Ruht der Director, weil der Boss lebt und der Dungeon es so will?
 func is_director_paused() -> bool:
 	return _boss != null and _boss.stop_director_during_boss and _is_spawned and not _is_killed

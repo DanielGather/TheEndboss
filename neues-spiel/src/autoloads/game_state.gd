@@ -782,6 +782,13 @@ func record_combat_totals(run_totals: CombatRunTotals) -> Outcome:
 	return Outcome.success()
 
 
+## Die All-Time-Zähler (Kills, Läufe, Schatz-Goblins); ohne Spiel leer.
+func get_account_stats() -> AccountStats:
+	if not has_game():
+		return AccountStats.create_empty()
+	return save_data.account_stats
+
+
 ## Gesamt-Kills und vergebene Knoten des Passivbaums; ohne Spiel leer.
 func get_meta_progression() -> MetaProgressionState:
 	if not has_game():
