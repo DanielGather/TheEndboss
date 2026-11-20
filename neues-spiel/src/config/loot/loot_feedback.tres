@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="LootFeedbackConfig" format=3 uid="uid://bcimgbkxetkad"]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_feedback_config.gd" id="1_fm62d"]
+
+[resource]
+script = ExtResource("1_fm62d")

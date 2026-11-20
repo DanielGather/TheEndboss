@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://dd33mbhukjadu" path="res://src/config/dungeon/scaling/stat_scaling.gd" id="12_stat"]
 [ext_resource type="Script" uid="uid://bw3uwi0xx7p7m" path="res://src/config/dungeon/overrides/tier_override_def.gd" id="12_uuk5h"]
 [ext_resource type="Script" uid="uid://quewb01fthq0" path="res://src/config/dungeon/scaling/no_scaling_curve.gd" id="13_none"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_loot.tres" id="loot_crypt"]
 
 [sub_resource type="Resource" id="end_timer"]
 script = ExtResource("4_timer")
@@ -99,3 +100,4 @@ enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_skeleton"), SubReso
 scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2")])
 modifiers = PackedStringArray()
 scaling = SubResource("crypt_scaling")
+loot = ExtResource("loot_crypt")

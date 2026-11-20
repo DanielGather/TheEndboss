@@ -60,6 +60,8 @@ extends Resource
 @export_group("Beute")
 ## Die Beutetabellen der Bosse, eine je Boss. Die Beuteteile selbst stehen in `items`.
 @export var boss_loot_tables: Array[BossLootTable] = []
+## Rückmeldungen zur Beute (Einmal-Hinweis beim ersten Eisenerz, PRD_Beute_Fortschrittskette 6).
+@export var loot_feedback: LootFeedbackConfig
 
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
@@ -308,6 +310,14 @@ func _validate_configs() -> Array[String]:
 	else:
 		_append_prefixed(problems, "feature_flags", feature_flags.validate())
 
+	if loot_feedback == null:
+		problems.append("loot_feedback fehlt.")
+	else:
+		_append_prefixed(problems, "loot_feedback", loot_feedback.validate())
+		var iron_id := loot_feedback.first_iron_item_id
+		if not iron_id.is_empty() and get_item(iron_id) == null:
+			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
+
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
 		var skill_config := get_skill_config(skill_type)
 		var skill_label := "Skill %s" % Skills.get_key_name(skill_type)
@@ -491,6 +501,12 @@ func _validate_boss_encounters() -> Array[String]:
 			problems.append('doppelte boss_id "%s" in boss_encounters.' % encounter.boss_id)
 		seen_boss_ids[encounter.boss_id] = true
 		problems.append_array(_find_boss_affix_problems(encounter))
+		if encounter.material_loot != null:
+			problems.append_array(
+				_find_loot_table_reference_problems(
+					encounter.material_loot, 'Boss "%s": material_loot' % encounter.boss_id, null
+				)
+			)
 	if boss_affixes != null:
 		_append_prefixed(problems, "boss_affixes", boss_affixes.validate())
 	return problems
@@ -596,6 +612,40 @@ func _validate_dungeon() -> Array[String]:
 	for enemy_def in dungeon.enemies:
 		if enemy_def != null:
 			problems.append_array(_find_drop_reference_problems(enemy_def))
+	for dungeon_def in dungeon.dungeons:
+		if dungeon_def == null or dungeon_def.loot == null:
+			continue
+		if dungeon_def.loot.elite_bonus_table != null:
+			problems.append_array(
+				_find_loot_table_reference_problems(
+					dungeon_def.loot.elite_bonus_table,
+					'dungeon: Dungeon "%s": elite_bonus_table' % dungeon_def.id,
+					dungeon.pity_rules
+				)
+			)
+	return problems
+
+
+## Die Einträge einer Beute-Tabelle: bekannte Items, keine Ausrüstung (wie die Gegner-Drops), und
+## jeder `pity_key` hat eine Regel in `pity_rules` (`null` = hier gibt es keinen Pech-Ausgleich).
+func _find_loot_table_reference_problems(
+	table: LootTableDef, prefix: String, pity_rules: PityRulesConfig
+) -> Array[String]:
+	var problems: Array[String] = []
+	for entry in table.get_all_entries():
+		if entry.item_id.is_empty():
+			continue
+		var dropped_item := get_item(entry.item_id)
+		if dropped_item == null:
+			problems.append('%s: "%s" ist ein unbekanntes Item.' % [prefix, entry.item_id])
+		elif dropped_item is GridEquipmentItemDef:
+			problems.append(
+				'%s: "%s" ist Ausrüstung; nur Rohstoffe können droppen.' % [prefix, entry.item_id]
+			)
+		if entry.pity_key.is_empty():
+			continue
+		if pity_rules == null or pity_rules.find_rule(entry.pity_key) == null:
+			problems.append('%s: pity_key "%s" hat keine Regel.' % [prefix, entry.pity_key])
 	return problems
 
 

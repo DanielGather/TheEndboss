@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/modifiers/fragile.tres" id="25_fragile"]
 [ext_resource type="Script" path="res://src/config/dungeon/modifiers/dungeon_modifier_def.gd" id="26_modscript"]
 [ext_resource type="Resource" path="res://src/config/dungeon/overtime.tres" id="27_overtime"]
+[ext_resource type="Resource" path="res://src/config/loot/pity_rules.tres" id="pity_rules"]
 
 [resource]
 script = ExtResource("8_7rtv2")
@@ -55,3 +56,4 @@ affixes = Array[ExtResource("17_affixscript")]([ExtResource("16_explosive"), Ext
 balancing_ui = ExtResource("22_balancing")
 modifiers = Array[ExtResource("26_modscript")]([ExtResource("23_lasers"), ExtResource("24_swarm"), ExtResource("25_fragile")])
 overtime = ExtResource("27_overtime")
+pity_rules = ExtResource("pity_rules")

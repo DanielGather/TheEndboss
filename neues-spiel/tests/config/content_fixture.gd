@@ -39,6 +39,9 @@ static func build_content() -> GameContent:
 	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
 	content.item_upgrade_config = build_item_upgrade_config()
 	content.feature_flags = FeatureFlags.new()
+	content.loot_feedback = LootFeedbackConfig.new()
+	# Der Hinweis braucht ein Item, das es gibt; Eisenerz hat dieser kleine Inhalt nicht.
+	content.loot_feedback.first_iron_item_id = "raw_ore_copper"
 	content.dungeon = DungeonContentFixture.build_content()
 	return content
 

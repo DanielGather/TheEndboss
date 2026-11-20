@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3 uid="uid://dd5t8n8b4178k"]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_swwst"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_ci3x4"]
+
+[sub_resource type="Resource" id="Resource_175rg"]
+script = ExtResource("1_swwst")
+item_id = "ingot_copper"
+quantity_min = 12
+quantity_max = 18
+
+[sub_resource type="Resource" id="Resource_r7ljd"]
+script = ExtResource("1_swwst")
+item_id = "bone_dust"
+quantity_min = 4
+quantity_max = 6
+
+[sub_resource type="Resource" id="Resource_iaasd"]
+script = ExtResource("1_swwst")
+item_id = "raw_ore_iron"
+drop_chance_percent = 40.0
+quantity_min = 3
+quantity_max = 5
+
+[resource]
+script = ExtResource("2_ci3x4")
+guaranteed = Array[ExtResource("1_swwst")]([SubResource("Resource_175rg"), SubResource("Resource_r7ljd")])
+independent = Array[ExtResource("1_swwst")]([SubResource("Resource_iaasd")])

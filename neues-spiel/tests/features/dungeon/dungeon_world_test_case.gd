@@ -70,6 +70,7 @@ func build_content() -> DungeonContent:
 	content.lifesteal_rules = real.lifesteal_rules
 	content.drop_display = real.drop_display
 	content.info_ui = real.info_ui
+	content.pity_rules = real.pity_rules
 	content.enemies = real.enemies
 	content.dev_config = dev_config
 	return content

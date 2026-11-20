@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3 uid="uid://dhf7elr5cccrv"]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_ujt1i"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_jh53b"]
+
+[sub_resource type="Resource" id="Resource_cytky"]
+script = ExtResource("1_ujt1i")
+item_id = "ingot_copper"
+quantity_min = 10
+quantity_max = 15
+
+[sub_resource type="Resource" id="Resource_ovst3"]
+script = ExtResource("1_ujt1i")
+item_id = "glow_coal"
+quantity_min = 3
+quantity_max = 5
+
+[sub_resource type="Resource" id="Resource_26vvp"]
+script = ExtResource("1_ujt1i")
+item_id = "raw_ore_iron"
+drop_chance_percent = 30.0
+quantity_min = 2
+quantity_max = 3
+
+[resource]
+script = ExtResource("2_jh53b")
+guaranteed = Array[ExtResource("1_ujt1i")]([SubResource("Resource_cytky"), SubResource("Resource_ovst3")])
+independent = Array[ExtResource("1_ujt1i")]([SubResource("Resource_26vvp")])

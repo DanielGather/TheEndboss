@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="DungeonLootConfig" format=3 uid="uid://ctymqwcqr14kd"]
+
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_elite_bonus.tres" id="1_542yd"]
+[ext_resource type="Script" path="res://src/config/loot/dungeon_loot_config.gd" id="2_0dv4y"]
+
+[resource]
+script = ExtResource("2_0dv4y")
+elite_bonus_table = ExtResource("1_542yd")

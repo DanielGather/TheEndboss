@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dx4wffh7nmwc1" path="res://src/config/boss_encounter_config.gd" id="1_4o1e6"]
 [ext_resource type="Resource" path="res://src/config/boss_tiers/warlock_tiers.tres" id="9_tiers"]
+[ext_resource type="Resource" path="res://src/config/boss_loot/warlock_material_loot.tres" id="material_loot"]
 
 [resource]
 script = ExtResource("1_4o1e6")
 tiers = ExtResource("9_tiers")
+material_loot = ExtResource("material_loot")

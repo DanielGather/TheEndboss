@@ -18,6 +18,11 @@ extends Resource
 ## Standard-Dungeon.
 @export var dungeons: Array[DungeonDef] = []
 
+@export_group("Beute")
+## Die Regeln des Pech-Ausgleichs (PRD_Beute_Fortschrittskette 5); die Beute-Tabellen der Dungeons
+## verweisen über `pity_key` auf sie.
+@export var pity_rules: PityRulesConfig
+
 @export_group("Skalierung")
 ## Die globale Gegner-Skalierung (Ebene 1 der Override-Hierarchie).
 @export var scaling: EnemyScalingConfig
@@ -223,6 +228,10 @@ func validate() -> Array[String]:
 		problems.append("lifesteal_rules fehlt.")
 	else:
 		_append_prefixed(problems, "lifesteal_rules", lifesteal_rules.validate())
+	if pity_rules == null:
+		problems.append("pity_rules fehlt.")
+	else:
+		_append_prefixed(problems, "pity_rules", pity_rules.validate())
 	if dev_config == null:
 		problems.append("dev_config fehlt.")
 	else:

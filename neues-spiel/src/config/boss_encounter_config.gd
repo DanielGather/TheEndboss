@@ -27,6 +27,11 @@ extends Resource
 ## eine Stufe, der Kampf wie bisher.
 @export var tiers: BossTierConfig
 
+@export_group("Beute")
+## Material bei einem Sieg, zusätzlich zur Item-Auswahl (PRD_Beute_Fortschrittskette 4.5): wird
+## gewürfelt und sofort gutgeschrieben. Leer = kein Material.
+@export var material_loot: LootTableDef
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Dass die ID eine Beutetabelle hat, prüft der
 ## Config-Test (die Config kennt die Inhalte nicht).
@@ -39,6 +44,9 @@ func validate() -> Array[String]:
 	if tiers != null:
 		for tier_problem in tiers.validate():
 			problems.append("tiers: %s" % tier_problem)
+	if material_loot != null:
+		for loot_problem in material_loot.validate():
+			problems.append("material_loot: %s" % loot_problem)
 	if victory_result_delay_ms < 0:
 		problems.append(
 			"victory_result_delay_ms muss mindestens 0 sein (ist %d)." % victory_result_delay_ms

@@ -44,6 +44,11 @@ enum SpawnMode {
 ## Beispiel: 10 = Stufe 3 hat +20 Prozentpunkte (15 % werden 35 %).
 @export var drop_chance_bonus_points_per_tier: float = 10.0
 
+@export_group("Beute")
+## Zusätzliche Beute neben den Drops der Gegner (Elite-Zusatz, PRD_Beute_Fortschrittskette). Der
+## Stufen-Zuschlag oben gilt dort nicht. Leer = keine.
+@export var loot: DungeonLootConfig
+
 @export_group("Ablauf")
 ## Wer spawnt: feste Wellen, Director oder beides.
 @export var spawn_mode: SpawnMode = SpawnMode.SCRIPTED
@@ -176,6 +181,9 @@ func validate() -> Array[String]:
 			problems.append("unlock_requirement: %s" % requirement_problem)
 		if unlock_requirement.dungeon_id == id:
 			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
+	if loot != null:
+		for loot_problem in loot.validate():
+			problems.append("loot: %s" % loot_problem)
 	problems.append_array(_find_boss_problems())
 	problems.append_array(
 		ConfigChecks.find_non_negative_problems(

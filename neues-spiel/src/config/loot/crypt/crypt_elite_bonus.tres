@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3 uid="uid://ytnhin3qyn0w"]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_byq2d"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_ogw4h"]
+
+[sub_resource type="Resource" id="Resource_gfyca"]
+script = ExtResource("1_byq2d")
+min_tier = 3
+pity_key = "crypt_iron_elite"
+item_id = "raw_ore_iron"
+drop_chance_percent = 3.0
+
+[resource]
+script = ExtResource("2_ogw4h")
+independent = Array[ExtResource("1_byq2d")]([SubResource("Resource_gfyca")])

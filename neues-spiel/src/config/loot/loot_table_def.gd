@@ -15,6 +15,15 @@ extends Resource
 @export var pick_count: int = 0
 
 
+## Alle Einträge aller Gruppen ohne Lücken (für die Verweisprüfung im `GameContent`).
+func get_all_entries() -> Array[LootEntryDef]:
+	var entries: Array[LootEntryDef] = []
+	for entry: LootEntryDef in guaranteed + independent + weighted:
+		if entry != null:
+			entries.append(entry)
+	return entries
+
+
 ## Prüft sich selbst (Regel 8): jeden Eintrag mit Gruppe und Index (`independent[1]: …`), dazu
 ## `pick_count` und dass ein `pity_key` nur in `independent` steht.
 func validate() -> Array[String]:
