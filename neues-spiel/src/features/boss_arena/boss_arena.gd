@@ -362,9 +362,12 @@ func _offer_boss_rules() -> void:
 	_pause_menu.rules_requested.connect(_show_boss_rules)
 
 
-## Das Regeln-Fenster des Boss, beim Öffnen frisch gebaut.
+## Das Regeln-Fenster des Boss, beim Öffnen frisch gebaut, mit der Beute dieser Stufe als letzter
+## Seite (`BossLootInfoBuilder`).
 func _show_boss_rules() -> void:
-	(%InfoPopup as DungeonInfoPopup).show_info(_boss.build_rules_info())
+	var info := _boss.build_rules_info()
+	BossLootInfoBuilder.add_sections(info, encounter_config, _tier, GameState.game_content)
+	(%InfoPopup as DungeonInfoPopup).show_info(info)
 
 
 ## Pausiert den laufenden Kampf und zeigt das Menü. Sonst geschieht nichts.
