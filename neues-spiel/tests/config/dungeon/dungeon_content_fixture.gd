@@ -13,6 +13,7 @@ const OVERTIME_PATH: String = "res://src/config/dungeon/overtime.tres"
 const BALANCING_PATH: String = "res://src/config/dungeon/balancing_ui_config.tres"
 const PITY_RULES_PATH: String = "res://src/config/loot/pity_rules.tres"
 const TREASURE_GOBLIN_PATH: String = "res://src/config/dungeon/treasure_goblin.tres"
+const CHESTS_PATH: String = "res://src/config/loot/chests.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -61,6 +62,7 @@ static func build_content() -> DungeonContent:
 	content.info_ui = DungeonInfoUiConfig.new()
 	content.pity_rules = load(PITY_RULES_PATH) as PityRulesConfig
 	content.treasure_goblin = load(TREASURE_GOBLIN_PATH) as TreasureGoblinConfig
+	content.chests = load(CHESTS_PATH) as ChestConfig
 	content.enemies = [EnemyFixture.build_melee("skeleton_melee")] as Array[EnemyDef]
 	content.dev_config = DungeonDevConfig.new()
 	return content

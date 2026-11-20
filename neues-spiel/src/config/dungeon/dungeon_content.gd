@@ -24,6 +24,9 @@ extends Resource
 @export var pity_rules: PityRulesConfig
 ## Der Schatz-Goblin: wann er erscheint, er selbst und seine Spritzer (PRD 7).
 @export var treasure_goblin: TreasureGoblinConfig
+## Die Truhen: Drop, Stufen, die Truhe im Feld und das Öffnen am Ende (PRD 8); was darin ist, steht
+## je Dungeon in seiner `DungeonLootConfig`.
+@export var chests: ChestConfig
 
 @export_group("Skalierung")
 ## Die globale Gegner-Skalierung (Ebene 1 der Override-Hierarchie).
@@ -235,6 +238,12 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "pity_rules", pity_rules.validate())
 	problems.append_array(_find_treasure_goblin_problems())
+	if chests == null:
+		problems.append("chests fehlt.")
+	else:
+		_append_prefixed(problems, "chests", chests.validate())
+		if pity_rules != null and pity_rules.find_rule(chests.pity_key) == null:
+			problems.append('chests: pity_key "%s" hat keine Regel.' % chests.pity_key)
 	if dev_config == null:
 		problems.append("dev_config fehlt.")
 	else:

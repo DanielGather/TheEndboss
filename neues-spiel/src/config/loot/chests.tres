@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ChestConfig" format=3 uid="uid://duloueo0t1su8"]
+
+[ext_resource type="Script" path="res://src/config/dungeon/loot_motion_config.gd" id="1_24ury"]
+[ext_resource type="Script" path="res://src/config/loot/chest_pickup_config.gd" id="2_w1xmi"]
+[ext_resource type="Texture2D" path="res://assets/items/schatztruhe_64.png" id="3_fl0kl"]
+[ext_resource type="Script" path="res://src/config/loot/chest_reveal_config.gd" id="4_6oma8"]
+[ext_resource type="Texture2D" path="res://assets/items/schatztruhe.png" id="5_iyd37"]
+[ext_resource type="Script" path="res://src/config/loot/chest_config.gd" id="6_bw8wr"]
+
+[sub_resource type="Resource" id="Resource_sqlvj"]
+script = ExtResource("1_24ury")
+
+[sub_resource type="Resource" id="Resource_euhue"]
+script = ExtResource("2_w1xmi")
+texture = ExtResource("3_fl0kl")
+motion = SubResource("Resource_sqlvj")
+
+[sub_resource type="Resource" id="Resource_274mj"]
+script = ExtResource("4_6oma8")
+texture = ExtResource("5_iyd37")
+
+[resource]
+script = ExtResource("6_bw8wr")
+pickup = SubResource("Resource_euhue")
+reveal = SubResource("Resource_274mj")

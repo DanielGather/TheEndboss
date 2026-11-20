@@ -615,20 +615,13 @@ func _validate_dungeon() -> Array[String]:
 	for dungeon_def in dungeon.dungeons:
 		if dungeon_def == null or dungeon_def.loot == null:
 			continue
-		if dungeon_def.loot.elite_bonus_table != null:
+		var named_tables := dungeon_def.loot.get_named_tables()
+		for table_name in named_tables:
 			problems.append_array(
 				_find_loot_table_reference_problems(
-					dungeon_def.loot.elite_bonus_table,
-					'dungeon: Dungeon "%s": elite_bonus_table' % dungeon_def.id,
+					named_tables[table_name],
+					'dungeon: Dungeon "%s": %s' % [dungeon_def.id, table_name],
 					dungeon.pity_rules
-				)
-			)
-		if dungeon_def.loot.treasure_goblin_table != null:
-			problems.append_array(
-				_find_loot_table_reference_problems(
-					dungeon_def.loot.treasure_goblin_table,
-					'dungeon: Dungeon "%s": treasure_goblin_table' % dungeon_def.id,
-					null
 				)
 			)
 	if dungeon.treasure_goblin != null and dungeon.treasure_goblin.spill_table != null:

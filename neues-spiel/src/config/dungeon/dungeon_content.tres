@@ -35,6 +35,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/overtime.tres" id="27_overtime"]
 [ext_resource type="Resource" path="res://src/config/loot/pity_rules.tres" id="pity_rules"]
 [ext_resource type="Resource" path="res://src/config/dungeon/treasure_goblin.tres" id="treasure_goblin"]
+[ext_resource type="Resource" uid="uid://duloueo0t1su8" path="res://src/config/loot/chests.tres" id="chests"]
 
 [resource]
 script = ExtResource("8_7rtv2")
@@ -59,3 +60,4 @@ modifiers = Array[ExtResource("26_modscript")]([ExtResource("23_lasers"), ExtRes
 overtime = ExtResource("27_overtime")
 pity_rules = ExtResource("pity_rules")
 treasure_goblin = ExtResource("treasure_goblin")
+chests = ExtResource("chests")
