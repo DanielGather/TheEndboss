@@ -1,26 +1,26 @@
-[gd_resource type="Resource" script_class="SoulShepherdVisualConfig" format=3]
+[gd_resource type="Resource" script_class="SoulShepherdVisualConfig" format=3 uid="uid://cyqql2ltpjl1v"]
 
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_tn4dj"]
-[ext_resource type="Script" path="res://src/config/anchor_look.gd" id="2_lrwf5"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack02.png" id="2_rqrl0"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Death.png" id="3_plat6"]
-[ext_resource type="Script" path="res://src/config/grave_field_look.gd" id="4_da740"]
-[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="5_lbvj3"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Hurt.png" id="6_ams1j"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="7_djsn2"]
-[ext_resource type="Script" path="res://src/config/harvest_look.gd" id="7_h4yeu"]
-[ext_resource type="Script" path="res://src/config/soul_portal_look.gd" id="8_ams1j"]
-[ext_resource type="Script" path="res://src/config/soul_shepherd_visual_config.gd" id="8_n8lc3"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack03.png" id="9_lrwf5"]
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="10_djsn2"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Attack01.png" id="10_h4yeu"]
-[ext_resource type="Texture2D" path="res://assets/boss/soul_shepherd/Demoness_A_Walk.png" id="11_fu428"]
-[ext_resource type="Texture2D" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="11_n8lc3"]
-[ext_resource type="Script" path="res://src/config/soul_look.gd" id="12_lrwf5"]
-[ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="13_djsn2"]
-[ext_resource type="Script" path="res://src/config/status_look.gd" id="13_h4yeu"]
-[ext_resource type="Script" path="res://src/config/cage_look.gd" id="14_cage"]
-[ext_resource type="Resource" path="res://src/config/soul_shepherd/shield_bearer_look.tres" id="15_sbear"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="1_tn4dj"]
+[ext_resource type="Script" uid="uid://b7toen6bjw12i" path="res://src/config/anchor_look.gd" id="2_lrwf5"]
+[ext_resource type="Texture2D" uid="uid://lghyps72n2wh" path="res://assets/boss/soul_shepherd/Demoness_A_Attack02.png" id="2_rqrl0"]
+[ext_resource type="Texture2D" uid="uid://cju1th4pp1mno" path="res://assets/boss/soul_shepherd/Demoness_A_Death.png" id="3_plat6"]
+[ext_resource type="Script" uid="uid://mdf36p30x7ir" path="res://src/config/grave_field_look.gd" id="4_da740"]
+[ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="5_lbvj3"]
+[ext_resource type="Texture2D" uid="uid://c637xcn2jyqma" path="res://assets/boss/soul_shepherd/Demoness_A_Hurt.png" id="6_ams1j"]
+[ext_resource type="Texture2D" uid="uid://bgsxmsqyga0yt" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="7_djsn2"]
+[ext_resource type="Script" uid="uid://bq2mjmolqpfo2" path="res://src/config/harvest_look.gd" id="7_h4yeu"]
+[ext_resource type="Script" uid="uid://yx2yngw88o2f" path="res://src/config/soul_portal_look.gd" id="8_ams1j"]
+[ext_resource type="Script" uid="uid://tjulhvfov605" path="res://src/config/soul_shepherd_visual_config.gd" id="8_n8lc3"]
+[ext_resource type="Texture2D" uid="uid://blaj6nvl3hu52" path="res://assets/boss/soul_shepherd/Demoness_A_Attack03.png" id="9_lrwf5"]
+[ext_resource type="Texture2D" uid="uid://bcltjbwdqi31x" path="res://assets/enemies/ghostfire_mage/Ghostfire_Death.png" id="10_djsn2"]
+[ext_resource type="Texture2D" uid="uid://c7yl3hg178qek" path="res://assets/boss/soul_shepherd/Demoness_A_Attack01.png" id="10_h4yeu"]
+[ext_resource type="Texture2D" uid="uid://bg7sf1h36is5x" path="res://assets/boss/soul_shepherd/Demoness_A_Walk.png" id="11_fu428"]
+[ext_resource type="Texture2D" uid="uid://d3ko6u8wa37ky" path="res://assets/enemies/ghostfire_mage/Ghostfire_Flying.png" id="11_n8lc3"]
+[ext_resource type="Script" uid="uid://cxly276fnkwfa" path="res://src/config/soul_look.gd" id="12_lrwf5"]
+[ext_resource type="FontFile" uid="uid://c1hx2wt8exmx7" path="res://assets/fonts/Inter-Variable.ttf" id="13_djsn2"]
+[ext_resource type="Script" uid="uid://cxfp0kd7yv413" path="res://src/config/status_look.gd" id="13_h4yeu"]
+[ext_resource type="Script" uid="uid://gd27v2mjtupy" path="res://src/config/cage_look.gd" id="14_cage"]
+[ext_resource type="Resource" uid="uid://bl5ek5ftjysxt" path="res://src/config/soul_shepherd/shield_bearer_look.tres" id="15_sbear"]
 
 [sub_resource type="Resource" id="Resource_1nfce"]
 script = ExtResource("5_lbvj3")
@@ -30,6 +30,16 @@ fill_color = Color(0.24705882, 0.8784314, 0.77254903, 1)
 [sub_resource type="Resource" id="Resource_kkhl0"]
 script = ExtResource("2_lrwf5")
 health_bar = SubResource("Resource_1nfce")
+
+[sub_resource type="Resource" id="Resource_cagebar"]
+script = ExtResource("5_lbvj3")
+width = 70.0
+offset_y = 98.0
+fill_color = Color(0.9254902, 0.9019608, 0.8235294, 1)
+
+[sub_resource type="Resource" id="Resource_cage"]
+script = ExtResource("14_cage")
+health_bar = SubResource("Resource_cagebar")
 
 [sub_resource type="Resource" id="Resource_k5dq5"]
 script = ExtResource("1_tn4dj")
@@ -157,16 +167,6 @@ loop = false
 script = ExtResource("1_tn4dj")
 sheet = ExtResource("11_fu428")
 frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
-
-[sub_resource type="Resource" id="Resource_cagebar"]
-script = ExtResource("5_lbvj3")
-width = 70.0
-offset_y = 98.0
-fill_color = Color(0.9254902, 0.9019608, 0.8235294, 1)
-
-[sub_resource type="Resource" id="Resource_cage"]
-script = ExtResource("14_cage")
-health_bar = SubResource("Resource_cagebar")
 
 [resource]
 script = ExtResource("8_n8lc3")

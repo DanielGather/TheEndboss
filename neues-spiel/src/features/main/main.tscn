@@ -60,7 +60,7 @@ mouse_filter = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"DimLabel"
 
-[node name="SettingsButton" type="Button" parent="GameLayout/Frame/Header"]
+[node name="SettingsButton" type="Button" parent="GameLayout/Frame/Header" unique_id=499990919]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
@@ -126,6 +126,6 @@ layout_mode = 1
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="SettingsWindow" parent="." instance=ExtResource("12_settings")]
+[node name="SettingsWindow" parent="." unique_id=1174613290 instance=ExtResource("12_settings")]
 unique_name_in_owner = true
 layout_mode = 1

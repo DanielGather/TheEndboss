@@ -117,7 +117,7 @@ placeholder_color = Color(0.47843137, 0.2, 0.1254902, 1)
 [sub_resource type="Resource" id="Resource_glowcoal"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-glow-coal"
-placeholder_color = Color(0.23921569, 0.18823529, 0.1764706, 1)
+placeholder_color = Color(0.23921569, 0.18823528, 0.1764706, 1)
 texture = ExtResource("7_coal")
 
 [sub_resource type="Resource" id="Resource_stforge"]

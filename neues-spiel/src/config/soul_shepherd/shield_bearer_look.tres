@@ -1,23 +1,12 @@
-[gd_resource type="Resource" script_class="ShieldBearerLook" format=3]
+[gd_resource type="Resource" script_class="ShieldBearerLook" format=3 uid="uid://bl5ek5ftjysxt"]
 
-[ext_resource type="Script" path="res://src/config/shield_bearer_look.gd" id="1_look"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="2_clip"]
-[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="3_bar"]
-[ext_resource type="Texture2D" path="res://assets/enemies/shield_bearer/Black Knight_B_Walk.png" id="4_walk"]
-[ext_resource type="Texture2D" path="res://assets/enemies/shield_bearer/Black Knight_B_Idle.png" id="5_idle"]
-[ext_resource type="Texture2D" path="res://assets/enemies/shield_bearer/Black Knight_B_Block.png" id="6_block"]
-[ext_resource type="Texture2D" path="res://assets/enemies/shield_bearer/Black Knight_B_Death.png" id="7_death"]
-
-[sub_resource type="Resource" id="Resource_walk"]
-script = ExtResource("2_clip")
-sheet = ExtResource("4_walk")
-frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
-
-[sub_resource type="Resource" id="Resource_idle"]
-script = ExtResource("2_clip")
-sheet = ExtResource("5_idle")
-frames = Array[int]([1, 2, 3, 4, 5, 6])
-fps = 6.0
+[ext_resource type="Script" uid="uid://6hmexyo8ottf" path="res://src/config/shield_bearer_look.gd" id="1_look"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="2_clip"]
+[ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="3_bar"]
+[ext_resource type="Texture2D" uid="uid://bpe6a4510h8g0" path="res://assets/enemies/shield_bearer/Black Knight_B_Walk.png" id="4_walk"]
+[ext_resource type="Texture2D" uid="uid://c7r52rmhkj10i" path="res://assets/enemies/shield_bearer/Black Knight_B_Idle.png" id="5_idle"]
+[ext_resource type="Texture2D" uid="uid://dstpi4vjsfjum" path="res://assets/enemies/shield_bearer/Black Knight_B_Block.png" id="6_block"]
+[ext_resource type="Texture2D" uid="uid://duetkmdres3mv" path="res://assets/enemies/shield_bearer/Black Knight_B_Death.png" id="7_death"]
 
 [sub_resource type="Resource" id="Resource_block"]
 script = ExtResource("2_clip")
@@ -38,6 +27,17 @@ script = ExtResource("3_bar")
 width = 56.0
 offset_y = 62.0
 fill_color = Color(0.9254902, 0.9019608, 0.8235294, 1)
+
+[sub_resource type="Resource" id="Resource_idle"]
+script = ExtResource("2_clip")
+sheet = ExtResource("5_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_walk"]
+script = ExtResource("2_clip")
+sheet = ExtResource("4_walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
 
 [resource]
 script = ExtResource("1_look")
