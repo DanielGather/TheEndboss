@@ -45,7 +45,7 @@ var _bonus_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _dungeon_loot: DungeonLootConfig = null
 var _tier: int = 1
 var _loot_multiplier: float = 1.0
-var _chance_bonus_points: float = 0.0
+var _drop_boost: DropChanceBoost = DropChanceBoost.none()
 var _pity: PityState
 var _game_content: GameContent
 var _numbers: DungeonDamageNumbers
@@ -105,7 +105,7 @@ func set_run(
 	_dungeon_loot = dungeon.loot
 	_tier = tier
 	_loot_multiplier = modifiers.get_loot_multiplier()
-	_chance_bonus_points = dungeon.get_drop_chance_bonus_points(tier)
+	_drop_boost = DropChanceBoost.for_tier(dungeon, tier)
 	_pity = PityState.create(_pity_rules, saved_pity_misses)
 
 
@@ -121,7 +121,7 @@ func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
 			death.enemy_def.drops,
 			rng,
 			_loot_multiplier * run_modifiers.loot_amount_mult,
-			_chance_bonus_points
+			_drop_boost
 		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
 		if death.is_elite:

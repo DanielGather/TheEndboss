@@ -26,12 +26,12 @@ static func simulate(
 			enemies.append(enemy)
 	if enemies.is_empty():
 		return totals
-	var bonus_points := dungeon.get_drop_chance_bonus_points(tier)
+	var boost := DropChanceBoost.for_tier(dungeon, tier)
 	var pity := PityState.create(content.pity_rules)
 	var elite_count := roundi(kill_count * clampf(elite_share, 0.0, 1.0))
 	for kill in kill_count:
 		var enemy := enemies[kill % enemies.size()]
-		_add_all(totals, EnemyDrops.roll(enemy.drops, rng, 1.0, bonus_points))
+		_add_all(totals, EnemyDrops.roll(enemy.drops, rng, 1.0, boost))
 		if kill >= elite_count or dungeon.loot == null:
 			continue
 		if dungeon.loot.elite_bonus_table != null:

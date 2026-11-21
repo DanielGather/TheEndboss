@@ -3,8 +3,8 @@ extends DungeonInfoTestCase
 # Neu (PRD Balancing-Leiter, Regel 12): Das Regeln-Fenster hat die Seite „Stärke und Stufen“: die
 # Spielerstärke, die Dungeon-Stufen mit Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und
 # Zielstärke und alle Boss-Affixe. Echter Inhalt: Krypta ohne Ende (Wunsch von Daniel vom
-# 21.11.2026), +10 Prozentpunkte; Warlock Stufe 1 Ziel 150, Stufe 3 Gepanzert und Wütend, +1 Karte
-# in "Gut"; 6 Affixe.
+# 21.11.2026), Drop-Chancen bis Stufe 10 auf 40 %; Warlock Stufe 1 Ziel 150, Stufe 3 Gepanzert und
+# Wütend, +1 Karte in "Gut"; 6 Affixe.
 
 
 func _sections() -> Array[InfoSection]:
@@ -30,8 +30,12 @@ func test_the_crypt_says_its_tiers_never_end_and_names_its_loot_bonus() -> void:
 	assert_eq(
 		_texts_of(_build(), "Dungeon-Stufen")[0],
 		(
-			"%s: Stufen ohne Ende, jede schwerer als die vorige, Drop-Chance +%d %%-Punkte je Stufe"
-			% [crypt.display_name, roundi(crypt.drop_chance_bonus_points_per_tier)]
+			"%s: Stufen ohne Ende, jede schwerer als die vorige; Drop-Chancen steigen bis Stufe %d auf %d %%"
+			% [
+				crypt.display_name,
+				crypt.drop_chance_max_tier,
+				roundi(crypt.drop_chance_max_percent)
+			]
 		)
 	)
 

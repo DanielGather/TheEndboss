@@ -49,10 +49,14 @@ enum SpawnMode {
 @export var min_tier: int = 1
 ## Höchste Stufe (mindestens `min_tier`). 0 = unbegrenzt.
 @export var max_tier: int = 0
-## Mehr Beute je Stufe (PRD Balancing-Leiter 6): so viele Prozentpunkte kommen je Stufe über der
-## ersten auf jede Drop-Chance der Gegner, die über 0 liegt (höchstens 100 %). Mindestens 0.
-## Beispiel: 10 = Stufe 3 hat +20 Prozentpunkte (15 % werden 35 %).
-@export var drop_chance_bonus_points_per_tier: float = 10.0
+## Mehr Beute je Stufe (PRD Balancing-Leiter 6, Grenze nach Wunsch von Daniel vom 21.11.2026):
+## Jede Drop-Chance der Gegner über 0 steigt von Stufe 1 an gleichmäßig bis auf diesen Wert in
+## Prozent (0 bis 100) und bleibt danach dort; liegt sie schon darüber, bleibt sie
+## (`DropChanceBoost`). 0 = kein Zuschlag. Beispiel: 40.
+@export_range(0.0, 100.0, 0.1) var drop_chance_max_percent: float = 40.0
+## Auf dieser Stufe erreichen die Drop-Chancen `drop_chance_max_percent` (mindestens 2). Beispiel:
+## 10 = Stufe 5 ist 4 von 9 Schritten weit (15 % werden 26 %).
+@export var drop_chance_max_tier: int = 10
 
 @export_group("Beute")
 ## Zusätzliche Beute neben den Drops der Gegner (Elite-Zusatz, PRD_Beute_Fortschrittskette). Der
@@ -114,11 +118,6 @@ enum SpawnMode {
 ## Gibt es diese Stufe in diesem Dungeon?
 func has_tier(tier: int) -> bool:
 	return tier >= min_tier and (max_tier == 0 or tier <= max_tier)
-
-
-## Wie viele Prozentpunkte diese Stufe auf jede Drop-Chance legt (Stufe 1: keine).
-func get_drop_chance_bonus_points(tier: int) -> float:
-	return maxf(tier - 1, 0) * drop_chance_bonus_points_per_tier
 
 
 ## Die IDs der Modifikatoren auf dieser Stufe: die des Dungeons, dann die der Stufe.
@@ -200,10 +199,14 @@ func validate() -> Array[String]:
 			problems.append("loot: %s" % loot_problem)
 	problems.append_array(_find_boss_problems())
 	problems.append_array(
-		ConfigChecks.find_non_negative_problems(
-			"drop_chance_bonus_points_per_tier", drop_chance_bonus_points_per_tier
+		ConfigChecks.find_range_problems(
+			"drop_chance_max_percent", drop_chance_max_percent, 0.0, 100.0
 		)
 	)
+	if drop_chance_max_tier < 2:
+		problems.append(
+			"drop_chance_max_tier muss mindestens 2 sein (ist %d)." % drop_chance_max_tier
+		)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("endless_clear_at_sec", endless_clear_at_sec)
 	)

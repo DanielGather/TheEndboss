@@ -41,9 +41,8 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var tier_max_tooltip_format: String = "Stufe {tier} ist die höchste."
 ## Anzeige der gewählten Stufe neben dem Knopf "Dungeon betreten"; {tier} ist die Stufe.
 @export var tier_selected_format: String = "Gewählt: Stufe {tier}"
-## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht; Platzhalter `{points}`
-## (Prozentpunkte).
-@export var tier_drop_bonus_format: String = " · Drop-Chance +{points} Prozentpunkte"
+## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht (`DropChanceBoost`).
+@export var tier_drop_bonus_text: String = " · höhere Drop-Chancen"
 ## Farbton über die Kachel eines gesperrten Dungeons (abgeblendet). Der Grund steht zusätzlich als
 ## Text da.
 @export var locked_modulate: Color = Color(1.0, 1.0, 1.0, 0.55)
@@ -406,7 +405,7 @@ func validate() -> Array[String]:
 		"tier_max_tooltip_format": PackedStringArray(["tier"]),
 		"rules_button": PackedStringArray(),
 		"tier_selected_format": PackedStringArray(["tier"]),
-		"tier_drop_bonus_format": PackedStringArray(["points"]),
+		"tier_drop_bonus_text": PackedStringArray(),
 		"power_player_format": PackedStringArray(["power"]),
 		"power_recommended_format": PackedStringArray(["power"]),
 		"rating_format": PackedStringArray(["rating"]),

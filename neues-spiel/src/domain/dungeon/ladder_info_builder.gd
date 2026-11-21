@@ -37,14 +37,12 @@ static func build(content: GameContent, texts: DungeonInfoUiConfig) -> Array[Inf
 ## Ein Dungeon mit der Zahl seiner Stufen, ohne höchste Stufe (`max_tier` 0) mit dem Hinweis, dass
 ## sie nie enden (Wunsch von Daniel vom 21.11.2026).
 static func _describe_dungeon(dungeon: DungeonDef, texts: DungeonInfoUiConfig) -> String:
-	var values := {
-		"dungeon": dungeon.display_name,
-		"tiers": str(dungeon.max_tier - dungeon.min_tier + 1),
-		"points": _whole(dungeon.drop_chance_bonus_points_per_tier),
-	}
 	if dungeon.max_tier == 0:
-		return texts.ladder_dungeon_unlimited_format.format(values)
-	return texts.ladder_dungeon_format.format(values)
+		return texts.describe_drop_boost(texts.ladder_dungeon_unlimited_format, dungeon)
+	var tier_count := str(dungeon.max_tier - dungeon.min_tier + 1)
+	return texts.describe_drop_boost(texts.ladder_dungeon_format, dungeon).format(
+		{"tiers": tier_count}
+	)
 
 
 static func _describe_boss_tier(

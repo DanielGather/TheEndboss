@@ -75,14 +75,15 @@ func test_a_new_drop_item_appears_without_a_change_in_the_code() -> void:
 
 
 func test_a_higher_tier_shows_its_bonus_and_the_raised_chances() -> void:
-	# PRD Balancing-Leiter 6: Stufe 3 legt 20 Prozentpunkte auf jede Chance.
-	_dungeon.drop_chance_bonus_points_per_tier = 10.0
+	# Seit 21.11.2026 (Wunsch von Daniel): Die Chancen steigen bis Stufe 10 auf höchstens 40 %.
+	# Stufe 10 hebt Kupfererz (30 %) und Kupferbarren (5 %) also beide auf 40 %.
+	_dungeon.drop_chance_max_percent = 40.0
 
-	var drops := _texts_of(_build(3), "Beute")
+	var drops := _texts_of(_build(10), "Beute")
 
-	assert_eq(drops[0], "Diese Stufe: Drop-Chancen +20 Prozentpunkte")
-	assert_eq(drops[1], "Kupfererz – häufig (ca. 50 %), 1–3 Stück – alle Gegner")
-	assert_eq(drops[2], "Kupferbarren – häufig (ca. 25 %), 1 Stück – alle Gegner")
+	assert_eq(drops[0], "Diese Stufe: höhere Drop-Chancen (sie steigen bis Stufe 10 auf 40 %)")
+	assert_eq(drops[1], "Kupfererz – häufig (ca. 40 %), 1–3 Stück – alle Gegner")
+	assert_eq(drops[2], "Kupferbarren – häufig (ca. 40 %), 1 Stück – alle Gegner")
 	assert_false(_texts_of(_build(1), "Beute")[0].begins_with("Diese Stufe"))
 
 

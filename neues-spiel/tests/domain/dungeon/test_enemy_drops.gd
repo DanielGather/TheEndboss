@@ -214,29 +214,30 @@ func test_roll_rolls_the_chance_first_and_the_quantity_second_for_each_entry() -
 			assert_eq(rolled[drop_index].quantity, expected[drop_index].quantity)
 
 
-# Neu (PRD Balancing-Leiter 6): Der Zuschlag der Stufe erhöht jede Chance über 0 um Prozentpunkte.
+# Neu (PRD Balancing-Leiter 6), geändert am 21.11.2026 (Wunsch von Daniel): Der Zuschlag der Stufe
+# hebt jede Chance über 0 ein Stück auf dem Weg zu seiner Grenze (`DropChanceBoost`).
 
 
-func test_the_tier_bonus_raises_every_chance_by_its_points() -> void:
+func test_the_tier_boost_raises_every_chance_toward_its_limit() -> void:
 	var skeleton_drop := _build_drop("raw_ore_copper", 15.0, 1, 1)
 	var drops: Array[ItemDropDef] = [skeleton_drop]
+	var halfway := DropChanceBoost.create(0.5, 40.0)
 
-	assert_eq(EnemyDrops.get_chance_percent(skeleton_drop, 20.0), 35.0)
-	var dropped := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.34, 0.0]), 20.0)
-	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.36, 0.0]), 20.0)
+	assert_eq(EnemyDrops.get_chance_percent(skeleton_drop, halfway), 27.5)
+	var dropped := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.27, 0.0]), halfway)
+	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.28, 0.0]), halfway)
 	assert_eq(dropped.size(), 1)
 	assert_eq(missed.size(), 0)
+	assert_eq(EnemyDrops.get_chance_percent(skeleton_drop), 15.0, "ohne Zuschlag")
 
 
-func test_the_tier_bonus_stops_at_one_hundred_percent_and_leaves_zero_alone() -> void:
+func test_the_tier_boost_leaves_chances_above_the_limit_and_zero_alone() -> void:
 	var common := _build_drop("raw_ore_copper", 95.0, 1, 1)
 	var switched_off := _build_drop("ingot_copper", 0.0, 1, 1)
-	var drops: Array[ItemDropDef] = [common, switched_off]
+	var full := DropChanceBoost.create(1.0, 40.0)
 
-	assert_eq(EnemyDrops.get_chance_percent(common, 30.0), 100.0)
-	assert_eq(EnemyDrops.get_chance_percent(switched_off, 30.0), 0.0)
-	var rolled := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([1.0, 0.0, 0.0, 0.0]), 30.0)
-	assert_eq(_item_ids_of(rolled), ["raw_ore_copper"] as Array[String])
+	assert_eq(EnemyDrops.get_chance_percent(common, full), 95.0)
+	assert_eq(EnemyDrops.get_chance_percent(switched_off, full), 0.0)
 
 
 func test_a_drop_without_tier_bonus_keeps_its_chance_on_every_tier() -> void:
@@ -245,7 +246,8 @@ func test_a_drop_without_tier_bonus_keeps_its_chance_on_every_tier() -> void:
 	coal.gets_tier_bonus = false
 	var drops: Array[ItemDropDef] = [coal]
 
-	assert_eq(EnemyDrops.get_chance_percent(coal, 50.0), 2.0)
-	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.03, 0.0]), 50.0)
-	assert_eq(missed.size(), 0, "3 % liegt über 2 %, auch mit 50 Punkten Zuschlag")
+	var full := DropChanceBoost.create(1.0, 40.0)
+	assert_eq(EnemyDrops.get_chance_percent(coal, full), 2.0)
+	var missed := EnemyDrops.roll_from_rolls(drops, PackedFloat64Array([0.03, 0.0]), full)
+	assert_eq(missed.size(), 0, "3 % liegt über 2 %, auch mit vollem Zuschlag")
 	assert_true(ItemDropDef.new().gets_tier_bonus, "der Zuschlag gilt sonst wie bisher")

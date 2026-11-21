@@ -127,7 +127,7 @@ func test_the_arrows_step_up_to_the_highest_open_tier_and_back_down() -> void:
 	assert_eq(_tier_label_of(crypt_bar), "Stufe 3")
 	assert_eq(
 		(crypt_bar.get_node("%SelectedLabel") as Label).text,
-		"Gewählt: Stufe 3 · Drop-Chance +20 Prozentpunkte"
+		"Gewählt: Stufe 3 · höhere Drop-Chancen"
 	)
 	assert_true(crypt_bar.get_tier_up_button().disabled, "Stufe 3 ist noch nicht geschafft")
 	crypt_bar.get_tier_down_button().pressed.emit()

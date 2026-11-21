@@ -22,10 +22,10 @@ static func create(drop_item_id: String) -> DropInfo:
 	return info
 
 
-## Nimmt einen Drop eines Gegners auf; `bonus_points` ist der Zuschlag der Stufe.
-func add_source(enemy: EnemyDef, drop: ItemDropDef, bonus_points: float = 0.0) -> void:
+## Nimmt einen Drop eines Gegners auf; `boost` ist der Zuschlag der Stufe (`null` = keiner).
+func add_source(enemy: EnemyDef, drop: ItemDropDef, boost: DropChanceBoost = null) -> void:
 	var is_first := source_names.is_empty()
-	chance = maxf(chance, EnemyDrops.get_chance_percent(drop, bonus_points) / 100.0)
+	chance = maxf(chance, EnemyDrops.get_chance_percent(drop, boost) / 100.0)
 	quantity_min = drop.quantity_min if is_first else mini(quantity_min, drop.quantity_min)
 	quantity_max = drop.quantity_max if is_first else maxi(quantity_max, drop.quantity_max)
 	if not source_names.has(enemy.display_name):

@@ -25,9 +25,11 @@ extends Resource
 @export var affixes_heading: String = "Affixe"
 ## Überschrift der Beute.
 @export var drops_heading: String = "Beute"
-## Zeile über der Beute, wenn die Stufe die Drop-Chancen erhöht; Platzhalter `{points}`
-## (Prozentpunkte).
-@export var tier_drop_bonus_format: String = "Diese Stufe: Drop-Chancen +{points} Prozentpunkte"
+## Zeile über der Beute, wenn die Stufe die Drop-Chancen erhöht; Platzhalter `{tier}` (auf dieser
+## Stufe ist die Grenze erreicht) und `{max}` (die Grenze in Prozent).
+@export var tier_drop_bonus_format: String = (
+	"Diese Stufe: höhere Drop-Chancen" + " (sie steigen bis Stufe {tier} auf {max} %)"
+)
 ## Beschriftung der Seiten in der linken Leiste des Regeln-Fensters, in der Reihenfolge von
 ## `InfoSection.Category`.
 @export var category_labels: Array[String] = [
@@ -314,16 +316,16 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 )
 ## Überschrift der Dungeon-Stufen.
 @export var ladder_dungeon_heading: String = "Dungeon-Stufen"
-## Ein Dungeon; Platzhalter `{dungeon}`, `{tiers}` (Anzahl) und `{points}` (Prozentpunkte je
-## Stufe).
+## Ein Dungeon; Platzhalter `{dungeon}`, `{tiers}` (Anzahl), `{tier}` und `{max}` (bis zu dieser
+## Stufe steigen die Drop-Chancen auf diese Grenze in Prozent).
 @export var ladder_dungeon_format: String = (
-	"{dungeon}: {tiers} Stufen," + " Drop-Chance +{points} %-Punkte je Stufe"
+	"{dungeon}: {tiers} Stufen;" + " Drop-Chancen steigen bis Stufe {tier} auf {max} %"
 )
-## Ein Dungeon ohne höchste Stufe (`max_tier` 0); Platzhalter `{dungeon}` und `{points}`
-## (Prozentpunkte je Stufe).
+## Ein Dungeon ohne höchste Stufe (`max_tier` 0); Platzhalter `{dungeon}`, `{tier}` und `{max}`
+## wie bei `ladder_dungeon_format`.
 @export var ladder_dungeon_unlimited_format: String = (
-	"{dungeon}: Stufen ohne Ende, jede schwerer als die vorige,"
-	+ " Drop-Chance +{points} %-Punkte je Stufe"
+	"{dungeon}: Stufen ohne Ende, jede schwerer als die vorige;"
+	+ " Drop-Chancen steigen bis Stufe {tier} auf {max} %"
 )
 ## Überschrift der Boss-Stufen.
 @export var ladder_boss_heading: String = "Boss-Stufen"
@@ -443,6 +445,21 @@ func build_title(dungeon_name: String, tier: int) -> String:
 	return title_format.format({"dungeon": dungeon_name, "tier": str(tier)})
 
 
+## Ein Text zum Zuschlag der Stufe auf die Drop-Chancen (`DropChanceBoost`): füllt `{dungeon}`,
+## `{tier}` (auf dieser Stufe ist die Grenze erreicht) und `{max}` (die Grenze in Prozent).
+func describe_drop_boost(format: String, dungeon: DungeonDef) -> String:
+	return (
+		format
+		. format(
+			{
+				"dungeon": dungeon.display_name,
+				"tier": str(dungeon.drop_chance_max_tier),
+				"max": UpgradeStrengthTexts.format_number(dungeon.drop_chance_max_percent),
+			}
+		)
+	)
+
+
 ## Die Zwischenüberschrift einer Seltenheit in der Liste der Upgrades.
 func get_upgrade_group_text(rarity: UpgradeRarity.Rarity) -> String:
 	match rarity:
@@ -542,12 +559,12 @@ func validate() -> Array[String]:
 		"passive_keystone_format": PackedStringArray(["name", "description"]),
 		"passive_keystone_bonuses_format": PackedStringArray(["bonuses"]),
 		"passive_bonus_line_format": PackedStringArray(["value", "stat"]),
-		"tier_drop_bonus_format": PackedStringArray(["points"]),
+		"tier_drop_bonus_format": PackedStringArray(["tier", "max"]),
 		"ladder_power_heading": PackedStringArray(),
 		"ladder_power_text": PackedStringArray(),
 		"ladder_dungeon_heading": PackedStringArray(),
-		"ladder_dungeon_format": PackedStringArray(["dungeon", "tiers", "points"]),
-		"ladder_dungeon_unlimited_format": PackedStringArray(["dungeon", "points"]),
+		"ladder_dungeon_format": PackedStringArray(["dungeon", "tiers", "tier", "max"]),
+		"ladder_dungeon_unlimited_format": PackedStringArray(["dungeon", "tier", "max"]),
 		"ladder_boss_heading": PackedStringArray(),
 		"ladder_boss_text": PackedStringArray(),
 		"ladder_boss_tier_format":

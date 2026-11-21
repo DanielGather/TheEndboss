@@ -453,18 +453,14 @@ static func _build_drops(
 	tier: int,
 	texts: DungeonInfoUiConfig
 ) -> InfoSection:
-	var bonus_points := dungeon.get_drop_chance_bonus_points(tier)
+	var boost := DropChanceBoost.for_tier(dungeon, tier)
 	var section := InfoSection.create(texts.drops_heading, InfoSection.Category.DROPS)
-	if bonus_points > 0.0:
+	if boost.is_active():
 		section.add(
-			InfoLine.create(
-				texts.tier_drop_bonus_format.format(
-					{"points": GermanNumberFormat.format_whole_number(roundf(bonus_points))}
-				)
-			)
+			InfoLine.create(texts.describe_drop_boost(texts.tier_drop_bonus_format, dungeon))
 		)
 	var display := game_content.dungeon.drop_display
-	for drop_entry in _collect_drops(enemies, display.merge_same_items, bonus_points):
+	for drop_entry in _collect_drops(enemies, display.merge_same_items, boost):
 		var item := game_content.get_item(drop_entry.item_id)
 		var chance := drop_entry.chance
 		var percent := ""
@@ -549,7 +545,7 @@ static func _add_elite_bonus(
 
 
 static func _collect_drops(
-	enemies: Array[EnemyInfo], merge: bool, bonus_points: float
+	enemies: Array[EnemyInfo], merge: bool, boost: DropChanceBoost
 ) -> Array[DropInfo]:
 	var found: Array[DropInfo] = []
 	for enemy_info in enemies:
@@ -560,7 +556,7 @@ static func _collect_drops(
 			if existing == null:
 				existing = DropInfo.create(drop.item_id)
 				found.append(existing)
-			existing.add_source(enemy_info.enemy, drop, bonus_points)
+			existing.add_source(enemy_info.enemy, drop, boost)
 	return found
 
 

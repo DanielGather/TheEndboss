@@ -16,7 +16,7 @@ func test_the_crypt_names_its_iron_teaser_on_every_tier() -> void:
 
 
 func test_the_tier_bonus_of_the_enemy_drops_does_not_change_it() -> void:
-	_dungeon.drop_chance_bonus_points_per_tier = 10.0
+	_dungeon.drop_chance_max_percent = 40.0
 
 	assert_has(_texts_of(_build(5), "Beute"), IRON_LINE)
 

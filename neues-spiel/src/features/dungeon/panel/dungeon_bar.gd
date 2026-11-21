@@ -248,11 +248,8 @@ func _show_selected_tier() -> void:
 	else:
 		_tier_up_button.tooltip_text = ui_config.tier_up_tooltip
 	_selected_label.text = ui_config.tier_selected_format.format({"tier": str(_selected_tier)})
-	var bonus_points := _dungeon.get_drop_chance_bonus_points(_selected_tier) if _dungeon else 0.0
-	if bonus_points > 0.0:
-		_selected_label.text += ui_config.tier_drop_bonus_format.format(
-			{"points": GermanNumberFormat.format_whole_number(roundf(bonus_points))}
-		)
+	if _dungeon != null and DropChanceBoost.for_tier(_dungeon, _selected_tier).is_active():
+		_selected_label.text += ui_config.tier_drop_bonus_text
 
 
 func _step_tier(step: int) -> void:

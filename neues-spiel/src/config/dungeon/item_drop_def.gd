@@ -14,10 +14,10 @@ extends Resource
 @export_group("Chance")
 ## Wahrscheinlichkeit in Prozent: 0 = nie, 100 = immer, 12,5 = 12,5 %.
 @export_range(0.0, 100.0, 0.1) var drop_chance_percent: float = 0.0
-## Bekommt dieser Gegner-Drop den Zuschlag der Stufe
-## (`DungeonDef.drop_chance_bonus_points_per_tier`)? Aus = die Chance bleibt auf jeder Stufe gleich
-## (Glutkohle, Wunsch von Daniel vom 20.11.2026). In Beute-Tabellen (`LootEntryDef`) gibt es nie
-## einen Zuschlag; dort wirkt der Schalter nicht.
+## Bekommt dieser Gegner-Drop den Zuschlag der Stufe (`DungeonDef.drop_chance_max_percent`,
+## `DropChanceBoost`)? Aus = die Chance bleibt auf jeder Stufe gleich (Glutkohle, Wunsch von Daniel
+## vom 20.11.2026). In Beute-Tabellen (`LootEntryDef`) gibt es nie einen Zuschlag; dort wirkt der
+## Schalter nicht.
 @export var gets_tier_bonus: bool = true
 
 @export_group("Menge")

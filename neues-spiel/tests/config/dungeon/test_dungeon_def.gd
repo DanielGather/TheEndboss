@@ -31,26 +31,29 @@ func test_all_dungeon_files_are_valid() -> void:
 
 func test_the_crypt_has_tiers_without_end_with_more_loot_each() -> void:
 	# Wunsch von Daniel vom 21.11.2026: Dungeons lassen sich ohne Ende hochstufen (vorher 4 Stufen,
-	# PRD Balancing-Leiter 6). Je Stufe +10 Prozentpunkte Drop-Chance.
+	# PRD Balancing-Leiter 6). Die Drop-Chancen steigen bis Stufe 10 auf höchstens 40 %.
 	assert_eq(_dungeon.id, "crypt")
 	assert_eq(_dungeon.display_name, "Krypta")
 	assert_eq(_dungeon.min_tier, 1)
 	assert_eq(_dungeon.max_tier, 0, "0 = unbegrenzt")
 	assert_true(_dungeon.has_tier(5))
 	assert_true(_dungeon.has_tier(500))
-	assert_eq(_dungeon.get_drop_chance_bonus_points(1), 0.0)
-	assert_eq(_dungeon.get_drop_chance_bonus_points(4), 30.0)
+	assert_eq(_dungeon.drop_chance_max_percent, 40.0)
+	assert_eq(_dungeon.drop_chance_max_tier, 10)
 
 
-func test_a_negative_drop_bonus_is_rejected() -> void:
+func test_a_drop_limit_outside_0_to_100_or_a_limit_tier_below_2_is_rejected() -> void:
 	var dungeon := _dungeon.duplicate() as DungeonDef
-	dungeon.drop_chance_bonus_points_per_tier = -5.0
+	dungeon.drop_chance_max_percent = 120.0
+	dungeon.drop_chance_max_tier = 1
+
+	var problems := dungeon.validate()
 
 	assert_true(
-		dungeon.validate().has(
-			"drop_chance_bonus_points_per_tier muss endlich und mindestens 0 sein (ist -5.0)."
-		)
+		problems.has("drop_chance_max_percent muss zwischen 0.0 und 100.0 liegen (ist 120.0)."),
+		str(problems)
 	)
+	assert_true(problems.has("drop_chance_max_tier muss mindestens 2 sein (ist 1)."), str(problems))
 
 
 func test_the_crypt_runs_the_director_with_events_on_top() -> void:
