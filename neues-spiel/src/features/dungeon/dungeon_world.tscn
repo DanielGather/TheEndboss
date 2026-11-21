@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" uid="uid://dwi5pvqvf57c1" path="res://src/ui/ability_bar.tscn" id="40_blink_bar"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ability_bar_config.tres" id="41_blink_bar_config"]
 [ext_resource type="Script" path="res://src/features/dungeon/loot/dungeon_magnets.gd" id="42_magnets"]
+[ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -129,6 +130,10 @@ z_index = 3200
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("36_camera")
 unique_name_in_owner = true
+
+[node name="WorldTextOversampling" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("world_text_oversampling")
+camera = NodePath("../Camera")
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 layer = 1

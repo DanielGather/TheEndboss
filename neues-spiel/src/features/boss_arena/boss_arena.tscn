@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/artwork_effect_bar.tscn" id="99_effect_bar"]
 [ext_resource type="Script" uid="uid://br13l1dkrxrsw" path="res://src/features/dungeon/dungeon_camera.gd" id="98_camera"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="97_info_popup"]
+[ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -73,6 +74,10 @@ unique_name_in_owner = true
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("98_camera")
+
+[node name="WorldTextOversampling" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("world_text_oversampling")
+camera = NodePath("../Camera")
 
 [node name="HudLayer" type="CanvasLayer" parent="."]
 layer = 1
