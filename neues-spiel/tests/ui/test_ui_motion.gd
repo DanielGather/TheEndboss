@@ -137,3 +137,42 @@ func test_with_reduced_motion_a_page_is_there_at_once() -> void:
 
 	assert_almost_eq(_panel.modulate.a, 1.0, 0.001)
 	assert_almost_eq(_panel.position.y, 30.0, 0.001)
+
+
+# --- Kacheln (Etappe 5) ---
+
+
+func test_hover_lifts_and_drops_a_control() -> void:
+	UiMotion.hover(_panel, true)
+	await wait_seconds(_motion().tile_hover_duration_s + 0.1)
+	assert_almost_eq(_panel.scale.x, _motion().tile_hover_scale, 0.001)
+
+	UiMotion.hover(_panel, false)
+	await wait_seconds(_motion().tile_hover_duration_s + 0.1)
+	assert_almost_eq(_panel.scale.x, 1.0, 0.001)
+
+
+func test_controls_appear_one_after_the_other() -> void:
+	var first := Control.new()
+	var second := Control.new()
+	add_child_autofree(first)
+	add_child_autofree(second)
+
+	UiMotion.stagger_in([first, second] as Array[Control])
+	await wait_seconds(_motion().tile_appear_duration_s * 0.5)
+
+	assert_gt(first.modulate.a, second.modulate.a, "die zweite kommt später")
+	await wait_seconds(_motion().tile_appear_duration_s + _motion().tile_stagger_step_s + 0.1)
+	assert_almost_eq(second.modulate.a, 1.0, 0.001)
+	assert_almost_eq(second.scale.x, 1.0, 0.001)
+
+
+func test_with_reduced_motion_controls_appear_at_once() -> void:
+	_reduce_motion()
+	var tile := Control.new()
+	add_child_autofree(tile)
+
+	UiMotion.stagger_in([tile] as Array[Control])
+
+	assert_almost_eq(tile.modulate.a, 1.0, 0.001)
+	assert_almost_eq(tile.scale.x, 1.0, 0.001)

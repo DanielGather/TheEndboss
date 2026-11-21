@@ -36,6 +36,27 @@ func test_the_marker_and_pages_move_quickly() -> void:
 	assert_almost_eq(config.page_slide_px, 12.0, 0.0001)
 
 
+func test_tiles_lift_a_little_and_appear_one_after_another() -> void:
+	var config := load(CONFIG_PATH) as UiMotionConfig
+
+	assert_almost_eq(config.tile_hover_scale, 1.03, 0.0001)
+	assert_almost_eq(config.tile_hover_duration_s, 0.15, 0.0001)
+	assert_almost_eq(config.tile_appear_duration_s, 0.25, 0.0001)
+	assert_almost_eq(config.tile_appear_scale, 0.96, 0.0001)
+	assert_almost_eq(config.tile_stagger_step_s, 0.06, 0.0001)
+
+
+func test_a_tile_scale_outside_its_range_is_rejected() -> void:
+	var config := UiMotionConfig.new()
+	config.tile_hover_scale = 0.9
+	config.tile_appear_scale = 1.2
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "tile_hover_scale")
+	assert_string_contains(problems, "tile_appear_scale")
+
+
 func test_a_negative_page_slide_is_rejected() -> void:
 	var config := UiMotionConfig.new()
 	config.page_slide_px = -1.0
@@ -49,6 +70,9 @@ func test_a_negative_duration_is_rejected() -> void:
 		"window_close_duration_s",
 		"marker_move_duration_s",
 		"page_fade_duration_s",
+		"tile_hover_duration_s",
+		"tile_appear_duration_s",
+		"tile_stagger_step_s",
 	]:
 		var config := UiMotionConfig.new()
 		config.set(property_name, -0.1)

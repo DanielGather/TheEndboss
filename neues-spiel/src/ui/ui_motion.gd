@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Unter diesem Schlüssel merkt sich ein Control seinen laufenden Tween.
 const _TWEEN_META: StringName = &"ui_motion_tween"
+## Hover läuft neben dem Erscheinen (eigener Schlüssel), damit es das Einblenden nicht abbricht.
+const _HOVER_META: StringName = &"ui_motion_hover_tween"
 
 
 ## Zoomt ein Fenster auf: Es wächst aus seiner Mitte von `window_start_scale` auf 1 und blendet ein,
@@ -85,25 +87,61 @@ static func fade_slide_in(page: Control) -> void:
 	tween.tween_property(page, ^"modulate:a", 1.0, motion.page_fade_duration_s)
 
 
+## Hebt ein Control bei Hover oder Fokus leicht an (`tile_hover_scale`) oder lässt es zurück; es
+## wächst aus seiner Mitte.
+static func hover(control: Control, is_hovered: bool) -> void:
+	control.pivot_offset_ratio = Vector2(0.5, 0.5)
+	_stop(control, _HOVER_META)
+	var motion := InterfaceService.get_motion()
+	var target := Vector2.ONE * (motion.tile_hover_scale if is_hovered else 1.0)
+	if InterfaceService.is_motion_reduced():
+		control.scale = target
+		return
+	var tween := _start(control, _HOVER_META).set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, ^"scale", target, motion.tile_hover_duration_s)
+
+
+## Lässt Controls nacheinander erscheinen (Kacheln): Jedes blendet ein und wächst aus
+## `tile_appear_scale`, das nächste `tile_stagger_step_s` später.
+static func stagger_in(controls: Array[Control]) -> void:
+	var motion := InterfaceService.get_motion()
+	for index in controls.size():
+		var control := controls[index]
+		control.pivot_offset_ratio = Vector2(0.5, 0.5)
+		_stop(control)
+		if InterfaceService.is_motion_reduced():
+			control.modulate.a = 1.0
+			control.scale = Vector2.ONE
+			continue
+		control.modulate.a = 0.0
+		control.scale = Vector2.ONE * motion.tile_appear_scale
+		var delay_s := motion.tile_stagger_step_s * index
+		var duration_s := motion.tile_appear_duration_s
+		var tween := _start(control).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(control, ^"modulate:a", 1.0, duration_s).set_delay(delay_s)
+		tween.tween_property(control, ^"scale", Vector2.ONE, duration_s).set_delay(delay_s)
+
+
 static func _show_fully(panel: Control, dimmer: Control) -> void:
 	panel.scale = Vector2.ONE
 	panel.modulate.a = 1.0
 	dimmer.modulate.a = 1.0
 
 
-## Ein neuer Tween am Control, parallel, in echter Zeit; er ersetzt den gemerkten.
-static func _start(control: Control) -> Tween:
+## Ein neuer Tween am Control, parallel, in echter Zeit; er ersetzt den unter `key` gemerkten.
+static func _start(control: Control, key: StringName = _TWEEN_META) -> Tween:
 	var tween := control.create_tween().set_parallel(true).set_ignore_time_scale(true)
-	control.set_meta(_TWEEN_META, tween)
+	control.set_meta(key, tween)
 	return tween
 
 
-## Hält den laufenden Tween des Controls an. true = es war gerade in Bewegung.
-static func _stop(control: Control) -> bool:
-	if not control.has_meta(_TWEEN_META):
+## Hält den laufenden Tween des Controls unter `key` an. true = es war gerade in Bewegung.
+static func _stop(control: Control, key: StringName = _TWEEN_META) -> bool:
+	if not control.has_meta(key):
 		return false
-	var running := control.get_meta(_TWEEN_META) as Tween
-	control.remove_meta(_TWEEN_META)
+	var running := control.get_meta(key) as Tween
+	control.remove_meta(key)
 	if running == null or not running.is_valid() or not running.is_running():
 		return false
 	running.kill()
