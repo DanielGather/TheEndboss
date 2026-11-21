@@ -22,6 +22,7 @@ func _entry(
 	entry.feature = feature
 	entry.label = label
 	entry.panel_scene = panel_scene
+	entry.icon = PlaceholderTexture2D.new()
 	return entry
 
 
@@ -96,29 +97,43 @@ func test_the_dungeon_shows_its_selection_as_a_panel() -> void:
 	assert_null(dungeon.fullscreen_scene)
 
 
-func test_an_entry_shows_the_side_column_by_default() -> void:
-	assert_true(FeatureEntry.new().shows_side_column)
-
-
-func test_only_wide_screens_hide_the_side_column() -> void:
-	# Raster, Lager und Verbessern-Fenster (Charakter, Dungeon) und die Rezeptliste mit Detail des
-	# Juwelier (801 Pixel, neben Navigation und Seitenspalte blieben nur 546) und die Glyphe der
-	# Talente brauchen die Breite. Der Passivbaum ist ein Vollbild (ohne Seitenspalte).
+func test_every_entry_has_a_lucide_symbol() -> void:
+	# PRD UI-Überarbeitung, Etappe 4: Die Seitenleiste zeigt je Eintrag ein Symbol.
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
-	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
-	if registry == null:
-		return
 
 	for entry in registry.entries:
-		if entry.opens_fullscreen_scene():
-			continue
-		var expected_to_show := (
-			entry.feature != FeatureFlags.Feature.CHARACTER
-			and entry.feature != FeatureFlags.Feature.DUNGEON
-			and entry.feature != FeatureFlags.Feature.JEWELCRAFTING
-			and entry.feature != FeatureFlags.Feature.TALENTS
+		assert_not_null(entry.icon, entry.label)
+		if entry.icon != null:
+			assert_string_starts_with(entry.icon.resource_path, "res://assets/icons/lucide/")
+
+
+func test_the_entries_are_sorted_into_the_groups_of_the_sidebar() -> void:
+	var registry := load(REGISTRY_PATH) as FeatureRegistry
+	var expected_groups: Dictionary[FeatureFlags.Feature, FeatureEntry.NavGroup] = {
+		FeatureFlags.Feature.BOSS: FeatureEntry.NavGroup.COMBAT,
+		FeatureFlags.Feature.DUNGEON: FeatureEntry.NavGroup.COMBAT,
+		FeatureFlags.Feature.CHARACTER: FeatureEntry.NavGroup.CHARACTER,
+		FeatureFlags.Feature.TALENTS: FeatureEntry.NavGroup.CHARACTER,
+		FeatureFlags.Feature.PASSIVE_TREE: FeatureEntry.NavGroup.CHARACTER,
+		FeatureFlags.Feature.SMELTING: FeatureEntry.NavGroup.CRAFTING,
+		FeatureFlags.Feature.SMITHING: FeatureEntry.NavGroup.CRAFTING,
+		FeatureFlags.Feature.JEWELCRAFTING: FeatureEntry.NavGroup.CRAFTING,
+		FeatureFlags.Feature.PROFILE: FeatureEntry.NavGroup.ACCOUNT,
+	}
+
+	for feature in expected_groups:
+		assert_eq(
+			registry.get_entry(feature).nav_group,
+			expected_groups[feature],
+			FeatureFlags.Feature.keys()[feature]
 		)
-		assert_eq(entry.shows_side_column, expected_to_show, entry.label)
+
+
+func test_an_entry_without_symbol_is_rejected() -> void:
+	var registry := (load(REGISTRY_PATH) as FeatureRegistry).duplicate(true) as FeatureRegistry
+	registry.entries[0].icon = null
+
+	assert_string_contains(" ".join(registry.validate()), "icon")
 
 
 func test_the_real_registry_covers_every_feature_of_the_flags() -> void:

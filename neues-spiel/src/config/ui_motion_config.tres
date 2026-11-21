@@ -7,3 +7,6 @@ script = ExtResource("1_script")
 window_open_duration_s = 0.22
 window_close_duration_s = 0.15
 window_start_scale = 0.94
+marker_move_duration_s = 0.22
+page_fade_duration_s = 0.2
+page_slide_px = 12.0

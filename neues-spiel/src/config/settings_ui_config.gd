@@ -33,8 +33,9 @@ extends Resource
 @export var close_button: String = "Schließen"
 ## Meldung, wenn die Einstellungen nicht gespeichert werden konnten.
 @export var save_failed_text: String = "Speichern fehlgeschlagen. Die Werte gelten bis zum Beenden."
-## Knopf in der Kopfzeile des Hauptfensters, der das Fenster öffnet.
-@export var open_button: String = "⚙ Einstellungen"
+## Knopf in der Seitenleiste des Hauptfensters, der das Fenster öffnet (das Symbol steht in der
+## `NavigationUiConfig`).
+@export var open_button: String = "Einstellungen"
 ## Knopf im Pausenmenü von Dungeon und Boss-Kampf, der das Fenster öffnet.
 @export var pause_menu_button: String = "Einstellungen"
 

@@ -184,12 +184,12 @@ func test_the_button_in_the_bottom_corner_shows_all_notes() -> void:
 	assert_string_contains(_dialog_of(main).get_text(), "Erste Testversion")
 
 
-func test_the_button_stands_at_the_right_end_below_the_panels() -> void:
+func test_the_button_stands_at_the_bottom_of_the_sidebar_before_quit() -> void:
 	var main := build_main()
-	var footer := main.get_node("%PatchNotesButton").get_parent() as HBoxContainer
+	var button := main.get_node("%PatchNotesButton") as Button
 
-	assert_eq(footer.get_parent().get_child(-1), footer, "ganz unten im Spiel-Layout")
-	assert_eq(footer.get_child(-1), main.get_node("%PatchNotesButton"), "ganz rechts")
+	assert_true(main.get_node("%Sidebar").is_ancestor_of(button))
+	assert_eq(button.get_index() + 1, main.get_node("%QuitButton").get_index())
 
 
 func test_closing_the_notes_opened_by_the_button_remembers_nothing() -> void:

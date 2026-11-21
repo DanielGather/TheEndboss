@@ -13,8 +13,8 @@ extends VBoxContainer
 ## Die Raster und das Fenster liegen in einer festen Zeile von links nach rechts: aktives Raster,
 ## Lager, Verbessern-Fenster. Anders als die Referenz (`flex-wrap`) bricht sie nicht um. Sie ist
 ## rund 1310 px breit (Zellen 44 px, aktives Raster 8 Spalten, Verbessern-Fenster 340 px) und
-## passt nur in die Mittelspalte, wenn die Hauptszene dort die Seitenspalte ausblendet
-## (`FeatureEntry.shows_side_column`). Titel und Texte stehen in der `InventoryGridUiConfig`.
+## passt neben die Seitenleiste, solange die Debug-Schublade der Hauptszene zu ist (F2). Titel und
+## Texte stehen in der `InventoryGridUiConfig`.
 
 ## Titel der Raster, Hinweis und Meldung.
 @export var ui_config: InventoryGridUiConfig

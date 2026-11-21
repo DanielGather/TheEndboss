@@ -4,10 +4,10 @@ extends RefCounted
 ## TheIdle). Zeiten und Maßstäbe kommen aus der `UiMotionConfig` des `InterfaceService`; mit
 ## „Animationen reduzieren“ springt alles sofort in den Endzustand. Bewegt werden nur Maßstab und
 ## Deckkraft, nie Größe oder Layout. Die Tweens laufen in echter Zeit (die Zeitlupe des Dungeons
-## bremst sie nicht) und im pausierten Baum, wenn das Fenster dort läuft. Ein neuer Aufruf für
-## dasselbe Fenster ersetzt den laufenden: Wer während des Schließens wieder öffnet, unterbricht es.
+## bremst sie nicht) und im pausierten Baum, wenn das Control dort läuft. Ein neuer Aufruf für
+## dasselbe Control ersetzt den laufenden: Wer während des Schließens wieder öffnet, unterbricht es.
 
-## Unter diesem Schlüssel merkt sich ein Fenster seinen laufenden Tween.
+## Unter diesem Schlüssel merkt sich ein Control seinen laufenden Tween.
 const _TWEEN_META: StringName = &"ui_motion_tween"
 
 
@@ -48,25 +48,62 @@ static func pop_out(panel: Control, dimmer: Control, on_closed: Callable) -> voi
 	tween.chain().tween_callback(on_closed)
 
 
+## Lässt einen Marker zu diesem Rechteck gleiten (Lage und Größe; der Marker ist kein Kind eines
+## Containers, sonst setzte der Container beides zurück).
+static func slide_to(marker: Control, target: Rect2) -> void:
+	_stop(marker)
+	if InterfaceService.is_motion_reduced():
+		marker.position = target.position
+		marker.size = target.size
+		return
+	var duration_s := InterfaceService.get_motion().marker_move_duration_s
+	var tween := _start(marker).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(marker, ^"position", target.position, duration_s)
+	tween.tween_property(marker, ^"size", target.size, duration_s)
+
+
+## Setzt einen Marker sofort auf dieses Rechteck und hält eine laufende Bewegung an.
+static func jump_to(marker: Control, target: Rect2) -> void:
+	_stop(marker)
+	marker.position = target.position
+	marker.size = target.size
+
+
+## Blendet eine neue Seite ein: Sie kommt von `page_slide_px` weiter unten an ihren Platz und wird
+## deckend. Erst aufrufen, wenn ihr Container sie platziert hat (die Hauptszene ruft es verzögert).
+static func fade_slide_in(page: Control) -> void:
+	_stop(page)
+	var motion := InterfaceService.get_motion()
+	var end_position := page.position
+	if InterfaceService.is_motion_reduced():
+		page.modulate.a = 1.0
+		return
+	page.modulate.a = 0.0
+	page.position = end_position + Vector2(0.0, motion.page_slide_px)
+	var tween := _start(page).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(page, ^"position", end_position, motion.page_fade_duration_s)
+	tween.tween_property(page, ^"modulate:a", 1.0, motion.page_fade_duration_s)
+
+
 static func _show_fully(panel: Control, dimmer: Control) -> void:
 	panel.scale = Vector2.ONE
 	panel.modulate.a = 1.0
 	dimmer.modulate.a = 1.0
 
 
-## Ein neuer Tween am Fenster, parallel, in echter Zeit; er ersetzt den gemerkten.
-static func _start(panel: Control) -> Tween:
-	var tween := panel.create_tween().set_parallel(true).set_ignore_time_scale(true)
-	panel.set_meta(_TWEEN_META, tween)
+## Ein neuer Tween am Control, parallel, in echter Zeit; er ersetzt den gemerkten.
+static func _start(control: Control) -> Tween:
+	var tween := control.create_tween().set_parallel(true).set_ignore_time_scale(true)
+	control.set_meta(_TWEEN_META, tween)
 	return tween
 
 
-## Hält den laufenden Tween des Fensters an. true = es war gerade in Bewegung.
-static func _stop(panel: Control) -> bool:
-	if not panel.has_meta(_TWEEN_META):
+## Hält den laufenden Tween des Controls an. true = es war gerade in Bewegung.
+static func _stop(control: Control) -> bool:
+	if not control.has_meta(_TWEEN_META):
 		return false
-	var running := panel.get_meta(_TWEEN_META) as Tween
-	panel.remove_meta(_TWEEN_META)
+	var running := control.get_meta(_TWEEN_META) as Tween
+	control.remove_meta(_TWEEN_META)
 	if running == null or not running.is_valid() or not running.is_running():
 		return false
 	running.kill()

@@ -12,8 +12,9 @@ func build_main() -> MainScreen:
 
 func nav_buttons(main: MainScreen) -> Array[Button]:
 	var buttons: Array[Button] = []
-	for button in main.get_node("%Navigation").get_children():
-		buttons.append(button as Button)
+	for child in main.get_node("%Navigation").get_children():
+		if child is Button:
+			buttons.append(child as Button)
 	return buttons
 
 

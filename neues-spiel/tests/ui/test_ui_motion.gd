@@ -93,3 +93,47 @@ func test_opening_again_cancels_a_running_close() -> void:
 
 	assert_false(closed[0], "das Schließen ist abgebrochen")
 	assert_almost_eq(_panel.modulate.a, 1.0, 0.001)
+
+
+# --- Marker und Seiten (Etappe 4) ---
+
+
+func test_a_marker_glides_to_its_target() -> void:
+	var target := Rect2(Vector2(10, 120), Vector2(200, 40))
+
+	UiMotion.slide_to(_panel, target)
+
+	assert_ne(Rect2(_panel.position, _panel.size), target, "erst unterwegs")
+	await wait_seconds(_motion().marker_move_duration_s + 0.1)
+	assert_eq(Rect2(_panel.position, _panel.size), target)
+
+
+func test_with_reduced_motion_a_marker_jumps() -> void:
+	_reduce_motion()
+	var target := Rect2(Vector2(10, 120), Vector2(200, 40))
+
+	UiMotion.slide_to(_panel, target)
+
+	assert_eq(Rect2(_panel.position, _panel.size), target)
+
+
+func test_a_page_comes_from_below_and_becomes_opaque() -> void:
+	_panel.position = Vector2(0, 30)
+
+	UiMotion.fade_slide_in(_panel)
+
+	assert_almost_eq(_panel.modulate.a, 0.0, 0.001)
+	assert_almost_eq(_panel.position.y, 30.0 + _motion().page_slide_px, 0.001)
+	await wait_seconds(_motion().page_fade_duration_s + 0.1)
+	assert_almost_eq(_panel.modulate.a, 1.0, 0.001)
+	assert_almost_eq(_panel.position.y, 30.0, 0.001)
+
+
+func test_with_reduced_motion_a_page_is_there_at_once() -> void:
+	_reduce_motion()
+	_panel.position = Vector2(0, 30)
+
+	UiMotion.fade_slide_in(_panel)
+
+	assert_almost_eq(_panel.modulate.a, 1.0, 0.001)
+	assert_almost_eq(_panel.position.y, 30.0, 0.001)

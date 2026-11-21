@@ -1,8 +1,8 @@
 extends MainTestCase
 
 # Neu, ohne TS-Vorlage: Das Juwelier-Fenster bleibt bei jedem der 19 Rahmen im Bildschirm. Gemessen
-# wird in der Hauptszene bei der Basisauflösung 1920 x 1080: Der Panelbereich ist dort 1632 x 929
-# Pixel groß (Navigation 240 Pixel, Seitenspalte ausgeblendet). Horizontales Scrollen ist aus, ein
+# wird in der Hauptszene bei der Basisauflösung 1920 x 1080 (rechts neben der Seitenleiste, die
+# Debug-Schublade zu). Horizontales Scrollen ist aus, ein
 # zu breites Fenster würde also abgeschnitten; ein langer Rahmenname darf es nicht verbreitern, und
 # die Rezeptliste (19 Einträge) scrollt in einem eigenen Bereich, statt das Fenster hoch zu ziehen.
 
@@ -24,7 +24,7 @@ func _build_juwelier_in_main() -> MainScreen:
 
 func test_every_frame_fits_into_the_panel_area_of_the_main_screen() -> void:
 	var main := await _build_juwelier_in_main()
-	var scroll := main.get_node("GameLayout/Frame/Body/PanelScroll") as ScrollContainer
+	var scroll := main.get_node("GameLayout/Content/Body/PanelScroll") as ScrollContainer
 	var host := main.get_node("%PanelHost") as Control
 	var panel := main.find_children("*", "JewelcraftingPanel", true, false)[0] as JewelcraftingPanel
 	var list := panel.get_node("%RecipeList") as RecipeList

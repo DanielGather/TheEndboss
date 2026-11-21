@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NavigationUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/navigation_ui_config.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/settings.svg" id="2_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/scroll-text.svg" id="3_patch_notes"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="4_quit"]
+
+[resource]
+script = ExtResource("1_script")
+combat_title = "Kampf"
+character_title = "Figur"
+crafting_title = "Handwerk"
+account_title = "Konto"
+settings_icon = ExtResource("2_settings")
+patch_notes_icon = ExtResource("3_patch_notes")
+quit_icon = ExtResource("4_quit")
+sidebar_width_px = 270

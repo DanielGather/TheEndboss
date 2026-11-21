@@ -106,8 +106,10 @@ func test_after_closing_the_arena_the_boss_selection_is_still_chosen() -> void:
 	arena.exit_requested.emit()
 
 	assert_true(_boss_button(main).toggle_mode, "der Boss ist ein Panel mit Auswahl")
-	assert_true(panels(main)[3] is BossSelectPanel)
-	assert_true(panels(main)[3].visible, "die Auswahl war gewählt und bleibt es")
+	assert_true(main.get_panel(FeatureFlags.Feature.BOSS) is BossSelectPanel)
+	assert_true(
+		main.get_panel(FeatureFlags.Feature.BOSS).visible, "die Auswahl war gewählt und bleibt es"
+	)
 	assert_eq(visible_panel_count(main), 1)
 
 
@@ -249,12 +251,13 @@ func test_the_fullscreen_switch_still_works_while_the_arena_is_open() -> void:
 
 
 func test_the_first_feature_is_still_chosen_at_the_start() -> void:
-	# Der Boss steht in der Mitte der Navigation: Gewählt ist trotzdem die Schmelze.
+	# Seit der Seitenleiste (UI-Überarbeitung, Etappe 4) steht der Boss als erster Eintrag oben in
+	# der Gruppe "Kampf" und ist beim Start gewählt.
 	var main := build_main()
 
 	assert_true(nav_buttons(main)[0].button_pressed)
-	assert_false(_boss_button(main).button_pressed)
-	assert_true(panels(main)[0].visible)
+	assert_eq(nav_buttons(main)[0], _boss_button(main))
+	assert_true(main.get_panel(FeatureFlags.Feature.BOSS).visible)
 
 
 func test_a_wish_for_the_talents_closes_the_arena_and_shows_the_talents() -> void:

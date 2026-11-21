@@ -24,9 +24,11 @@ func _complete_registry_with(boss_entry: FeatureEntry) -> FeatureRegistry:
 		var entry := FeatureEntry.new()
 		entry.feature = feature
 		entry.label = FeatureFlags.Feature.keys()[feature]
+		entry.icon = PlaceholderTexture2D.new()
 		entries.append(entry)
 	boss_entry.feature = FeatureFlags.Feature.BOSS
 	boss_entry.label = "Boss"
+	boss_entry.icon = PlaceholderTexture2D.new()
 	entries[FeatureFlags.Feature.BOSS] = boss_entry
 	var registry := FeatureRegistry.new()
 	registry.entries = entries

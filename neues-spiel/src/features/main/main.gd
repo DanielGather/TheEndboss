@@ -1,14 +1,19 @@
 class_name MainScreen
 extends Control
-## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Navigation mit einem
-## Eintrag je eingeschaltetem Feature (`FeatureFlags`), in der Mitte das Panel des gewählten
-## Features, rechts (im Debug-Build) der Item-Geber. Panels haben Schmelze,
-## Schmiede, Charakter und Profil; ein Eintrag ohne Szene zeigt den Platzhalter "kommt später". In
-## der Kopfzeile steht das Gesamtlevel (`TotalLevelLabel`). Dass etwas "im Hintergrund läuft", gibt
-## es nicht mehr (kein Idle-Spiel), der Punkt der Referenz entfällt.
+## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Seitenleiste (PRD
+## UI-Überarbeitung, Etappe 4) mit Titel, Gesamtlevel (`TotalLevelLabel`) und Version, darunter
+## die Navigation in Gruppen (`FeatureEntry.nav_group`, Überschriften in der
+## `NavigationUiConfig`) mit einem Eintrag je eingeschaltetem Feature (`FeatureFlags`) und
+## seinem Symbol, unten Einstellungen, Patchnotes und Beenden. Rechts daneben das Panel des
+## gewählten Features; ein Eintrag ohne Szene zeigt den Platzhalter "kommt später". Ein Marker
+## gleitet zum gewählten Eintrag (`SideNavigation`), ein neues Panel blendet weich ein
+## (`UiMotion.fade_slide_in`). Dass etwas "im Hintergrund läuft", gibt es nicht mehr (kein
+## Idle-Spiel), der Punkt der Referenz entfällt.
 ##
-## Ein Feature, dessen Panel die ganze Breite braucht (Charakter), blendet die Seitenspalte aus
-## (`FeatureEntry.shows_side_column`). Der Dungeon hat kein Panel: Sein Knopf öffnet die
+## Im Debug-Build liegen Item-Geber und Balancing-Fenster in einer Schublade rechts, die beim Start
+## zu ist; F2 (Action `toggle_debug_drawer`) klappt sie auf und zu.
+##
+## Der Dungeon hat kein Panel: Sein Knopf öffnet die
 ## Dungeon-Welt (`FeatureEntry.fullscreen_scene`) im ganzen Fenster und blendet das Spiel-Layout
 ## aus. Der Boss hat die Boss-Auswahl als Panel; sie bittet mit `fullscreen_scene_requested` um die
 ## Arena des gewählten Boss (jedes Panel mit diesem Signal darf das). Eine Vollbild-Szene bittet mit
@@ -19,8 +24,8 @@ extends Control
 ##
 ## Patchnotes (PRD Patchnotes im Spiel): Ist das Spiel geladen, entscheidet `PatchNotesPlan`, ob
 ## nach einem Update ein Dialog mit den Neuerungen erscheint; die gesehene Version merkt ein
-## `SettingsRepository` (nicht der Spielstand). Ein Klick auf die Versionsnummer in der Kopfzeile
-## öffnet alle Patchnotes.
+## `SettingsRepository` (nicht der Spielstand). Ein Klick auf die Versionsnummer in der
+## Seitenleiste öffnet alle Patchnotes.
 ##
 ## UI-Größe (PRD UI-Überarbeitung 3): Die Hauptszene verdrahtet dasselbe `SettingsRepository` mit
 ## dem `InterfaceService` und setzt den Maßstab über den `DisplayAdapter` auf ihr Fenster, beim
@@ -46,10 +51,12 @@ static var default_display_adapter: DisplayAdapter = null
 @export var registry: FeatureRegistry
 ## Der Platzhalter für ein Feature ohne Panel.
 @export var placeholder_scene: PackedScene
-## Der Text des Knopfes unten rechts, der die Patchnotes öffnet.
+## Der Text des Knopfes in der Seitenleiste, der die Patchnotes öffnet.
 @export var patch_notes_ui_config: PatchNotesUiConfig
-## Beschriftung des Knopfes unten links, der das Spiel schließt.
+## Beschriftung des Knopfes ganz unten in der Seitenleiste, der das Spiel schließt.
 @export var quit_button_text: String = "Beenden"
+## Gruppenüberschriften, Symbole der Fußleiste und Breite der Seitenleiste.
+@export var navigation_ui_config: NavigationUiConfig
 ## Größe des Fensters nach dem Zurückschalten aus dem Vollbild.
 @export var display_config: DisplayConfig
 ## Schaltet zwischen Vollbild und Fenster um (F11, Alt+Enter). null = der Adapter für das echte
@@ -72,9 +79,12 @@ var _has_checked_patch_notes: bool = false
 ## Das Ambiente des offenen Panels: Es kommt zurück, wenn eine Vollbild-Szene schließt.
 var _panel_ambience_scene: AmbienceScene.Id = AmbienceScene.Id.NONE
 var _version_to_remember_after_ok: String = ""
+## Das zuletzt gezeigte Panel (ein Wechsel blendet weich ein, das erste beim Start nicht).
+var _shown_panel: Control = null
 
 @onready var _game_layout: Control = %GameLayout
-@onready var _navigation: VBoxContainer = %Navigation
+@onready var _sidebar: Control = %Sidebar
+@onready var _side_navigation: SideNavigation = %SideNavigation
 @onready var _panel_host: VBoxContainer = %PanelHost
 @onready var _side_column: ScrollContainer = %SideColumn
 @onready var _load_failure_dialog: LoadFailureDialog = %LoadFailureDialog
@@ -95,12 +105,16 @@ func _ready() -> void:
 		)
 	_version_label.text = "v%s" % BuildInfoAdapter.get_version()
 	_version_label.gui_input.connect(_on_version_label_gui_input)
+	_sidebar.custom_minimum_size.x = navigation_ui_config.sidebar_width_px
 	_patch_notes_button.text = patch_notes_ui_config.open_button
+	_patch_notes_button.icon = navigation_ui_config.patch_notes_icon
 	_patch_notes_button.pressed.connect(_show_all_patch_notes)
 	_quit_button.text = quit_button_text
+	_quit_button.icon = navigation_ui_config.quit_icon
 	_quit_button.pressed.connect(_on_quit_chosen)
 	_setup_patch_notes()
 	_settings_button.text = _settings_window.ui_config.open_button
+	_settings_button.icon = navigation_ui_config.settings_icon
 	_settings_button.pressed.connect(_settings_window.open)
 	AudioService.use_settings_repository(settings_repository)
 	InterfaceService.use_settings_repository(settings_repository)
@@ -118,19 +132,19 @@ func _ready() -> void:
 	_check_patch_notes()
 
 
-## Ein Navigationsknopf je eingeschaltetem Feature, dazu ein Panel, außer der Eintrag öffnet eine
-## Vollbild-Szene (dann ein Knopf, der sie öffnet, ohne umzuschalten); das erste Panel ist gewählt.
+## Die Navigation in Gruppen: je Gruppe mit eingeschalteten Features ihre Überschrift, darunter ein
+## Knopf je Feature, dazu ein Panel, außer der Eintrag öffnet eine Vollbild-Szene (dann ein Knopf,
+## der sie öffnet, ohne umzuschalten); das erste Panel ist gewählt.
 func _build_navigation() -> void:
-	var feature_flags := GameState.game_content.feature_flags
 	var button_group := ButtonGroup.new()
 	var first_panel_button: Button = null
 	var first_panel_feature := FeatureFlags.Feature.SMELTING
-	for entry in registry.get_enabled_entries(feature_flags):
-		var nav_button := Button.new()
-		nav_button.text = entry.label
-		nav_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		nav_button.theme_type_variation = &"NavButton"
-		_navigation.add_child(nav_button)
+	var current_group := -1
+	for entry in _entries_in_navigation_order():
+		if entry.nav_group != current_group:
+			current_group = entry.nav_group
+			_side_navigation.add_group(navigation_ui_config.get_group_title(entry.nav_group))
+		var nav_button := _side_navigation.add_entry(entry.label, entry.icon)
 		nav_button.pressed.connect(AudioService.play.bind(entry.select_sound))
 
 		if entry.opens_fullscreen_scene():
@@ -149,6 +163,19 @@ func _build_navigation() -> void:
 	if first_panel_button != null:
 		first_panel_button.set_pressed_no_signal(true)
 		_show_feature(first_panel_feature)
+
+
+## Die eingeschalteten Einträge nach Gruppen (Reihenfolge von `FeatureEntry.NavGroup`), innerhalb
+## einer Gruppe in der Reihenfolge der Features.
+func _entries_in_navigation_order() -> Array[FeatureEntry]:
+	var enabled_entries := registry.get_enabled_entries(GameState.game_content.feature_flags)
+	var ordered_entries: Array[FeatureEntry] = []
+	for group: FeatureEntry.NavGroup in FeatureEntry.NavGroup.values():
+		var group_entries := enabled_entries.filter(
+			func(entry: FeatureEntry) -> bool: return entry.nav_group == group
+		)
+		ordered_entries.append_array(group_entries)
+	return ordered_entries
 
 
 ## Das Panel des Features (oder der Platzhalter), zunächst unsichtbar.
@@ -170,8 +197,12 @@ func _add_panel(entry: FeatureEntry) -> Control:
 func _show_feature(feature: FeatureFlags.Feature) -> void:
 	for panel_feature in _panels_by_feature:
 		_panels_by_feature[panel_feature].visible = panel_feature == feature
+	_side_navigation.select(_nav_buttons_by_feature[feature])
+	var panel := _panels_by_feature[feature]
+	if _shown_panel != null and _shown_panel != panel:
+		_animate_page_in.call_deferred(panel)
+	_shown_panel = panel
 	var entry := registry.get_entry(feature)
-	_side_column.visible = entry.shows_side_column
 	_panel_ambience_scene = entry.ambience_scene
 	AudioService.set_ambience(_panel_ambience_scene)
 
@@ -242,9 +273,23 @@ func _restart_fullscreen_scene(restarting_scene: FullscreenFeature) -> void:
 
 
 ## F11 und Alt+Enter (Action `toggle_fullscreen`) schalten zwischen Vollbild und Fenster um.
+## Das Panel dieses Features (zum Prüfen; null für eine Vollbild-Szene oder ein abgeschaltetes).
+func get_panel(feature: FeatureFlags.Feature) -> Control:
+	return _panels_by_feature.get(feature, null)
+
+
+## Blendet ein neues Panel ein, nachdem sein Container es platziert hat (deshalb verzögert).
+func _animate_page_in(panel: Control) -> void:
+	if panel.visible:
+		UiMotion.fade_slide_in(panel)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_fullscreen"):
 		display_adapter.toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"toggle_debug_drawer") and OS.is_debug_build():
+		_side_column.visible = not _side_column.visible
 		get_viewport().set_input_as_handled()
 
 

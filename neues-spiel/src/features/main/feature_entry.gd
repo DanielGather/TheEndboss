@@ -3,7 +3,12 @@ extends Resource
 ## Ein Eintrag der Navigation (`FeatureRegistryEntry` in featureRegistry.ts in TheIdle): welches
 ## Feature, wie der Knopf heißt und was er zeigt: ein Panel (`panel_scene`) oder eine Szene, die das
 ## ganze Fenster füllt (`fullscreen_scene`, die Boss-Arena), nie beides. Ein Eintrag ohne beides
-## zeigt den Platzhalter "kommt später".
+## zeigt den Platzhalter "kommt später". In der Seitenleiste steht er in seiner Gruppe
+## (`nav_group`) mit seinem Symbol (PRD UI-Überarbeitung, Etappe 4).
+
+## Die Gruppen der Seitenleiste, in dieser Reihenfolge; die Überschriften stehen in der
+## `NavigationUiConfig`.
+enum NavGroup { COMBAT, CHARACTER, CRAFTING, ACCOUNT }
 
 @export_group("Eintrag")
 ## Das Feature, zu dem der Eintrag gehört (Schalter in `FeatureFlags`).
@@ -17,11 +22,11 @@ extends Resource
 ## um das Schließen bittet. Nie zusammen mit `panel_scene`. Leer = kein Vollbild.
 @export var fullscreen_scene: PackedScene = null
 
-@export_group("Layout")
-## Zeigt die Hauptszene neben dem Panel die Seitenspalte (im Debug-Build der Item-Geber)? Aus für
-## ein Panel, das die ganze Breite braucht (Charakter: Raster, Lager und Verbessern-Fenster in
-## einer Zeile).
-@export var shows_side_column: bool = true
+@export_group("Seitenleiste")
+## Die Gruppe, unter der der Eintrag steht.
+@export var nav_group: NavGroup = NavGroup.COMBAT
+## Das Symbol vor der Beschriftung (Lucide, weiß; das Theme färbt es ein).
+@export var icon: Texture2D = null
 
 @export_group("Ton")
 ## Das Ereignis, das beim Klick auf den Navigationsknopf erklingt.

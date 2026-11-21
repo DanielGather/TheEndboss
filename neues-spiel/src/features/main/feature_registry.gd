@@ -33,8 +33,8 @@ func get_enabled_entries(feature_flags: FeatureFlags) -> Array[FeatureEntry]:
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jedes Feature hat genau einen Eintrag mit
-## Beschriftung, und ein Eintrag hat nicht Panel und Vollbild-Szene zugleich; die Wurzel einer
-## Vollbild-Szene ist ein `FullscreenFeature`.
+## Beschriftung und Symbol, und ein Eintrag hat nicht Panel und Vollbild-Szene zugleich; die
+## Wurzel einer Vollbild-Szene ist ein `FullscreenFeature`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var seen_features: Dictionary[FeatureFlags.Feature, bool] = {}
@@ -45,6 +45,8 @@ func validate() -> Array[String]:
 			continue
 		if entry.label.is_empty():
 			problems.append("entries[%d]: label fehlt." % entry_index)
+		if entry.icon == null:
+			problems.append("entries[%d]: icon fehlt." % entry_index)
 		problems.append_array(_find_scene_problems(entry_index, entry))
 		if seen_features.has(entry.feature):
 			problems.append(

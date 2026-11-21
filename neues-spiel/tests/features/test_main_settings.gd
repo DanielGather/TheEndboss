@@ -14,12 +14,12 @@ func _settings_window(main: MainScreen) -> SettingsWindow:
 	return main.get_node("%SettingsWindow") as SettingsWindow
 
 
-func test_the_settings_button_sits_in_the_header_with_the_text_of_the_config() -> void:
+func test_the_settings_button_sits_in_the_sidebar_with_the_text_of_the_config() -> void:
 	var main := build_main()
 	var button := main.get_node("%SettingsButton") as Button
 
 	assert_eq(button.text, _settings_window(main).ui_config.open_button)
-	assert_eq(button.get_parent(), main.get_node("%VersionLabel").get_parent(), "Kopfzeile")
+	assert_true(main.get_node("%Sidebar").is_ancestor_of(button), "Seitenleiste")
 
 
 func test_the_settings_window_is_closed_at_the_start() -> void:

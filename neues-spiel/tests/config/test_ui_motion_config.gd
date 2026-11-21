@@ -28,8 +28,28 @@ func test_windows_open_quickly_and_close_faster() -> void:
 	assert_lt(config.window_close_duration_s, config.window_open_duration_s)
 
 
+func test_the_marker_and_pages_move_quickly() -> void:
+	var config := load(CONFIG_PATH) as UiMotionConfig
+
+	assert_almost_eq(config.marker_move_duration_s, 0.22, 0.0001)
+	assert_almost_eq(config.page_fade_duration_s, 0.2, 0.0001)
+	assert_almost_eq(config.page_slide_px, 12.0, 0.0001)
+
+
+func test_a_negative_page_slide_is_rejected() -> void:
+	var config := UiMotionConfig.new()
+	config.page_slide_px = -1.0
+
+	assert_string_contains(" ".join(config.validate()), "page_slide_px")
+
+
 func test_a_negative_duration_is_rejected() -> void:
-	for property_name: String in ["window_open_duration_s", "window_close_duration_s"]:
+	for property_name: String in [
+		"window_open_duration_s",
+		"window_close_duration_s",
+		"marker_move_duration_s",
+		"page_fade_duration_s",
+	]:
 		var config := UiMotionConfig.new()
 		config.set(property_name, -0.1)
 
