@@ -1,6 +1,7 @@
 class_name StatRow
 extends MarginContainer
-## Eine Zeile der Werteübersicht (StatRow.tsx in TheIdle): Symbol, Name, Erklärung und der Endwert;
+## Eine Zeile der Werteübersicht (StatRow.tsx in TheIdle): Symbol, Name, Erklärung und der Endwert
+## (zählt bei einer Änderung hoch, `CountUpLabel`, PRD UI-Überarbeitung 5.4);
 ## hat die Ausrüstung einen flachen Bonus, steht er als Etikett daneben ("+5") und der Wert ist
 ## hervorgehoben. Ein Klick klappt die Aufschlüsselung auf und zu: "Basis X · Ausrüstung +Y ·
 ## Gesamt Z" (mit "(+N %)", wenn es einen Prozent-Bonus gibt; der hat im Spiel noch keine Quelle,
@@ -18,7 +19,7 @@ var _is_breakdown_shown: bool = false
 @onready var _icon_label: Label = %IconLabel
 @onready var _name_label: Label = %NameLabel
 @onready var _description_label: Label = %DescriptionLabel
-@onready var _value_label: Label = %ValueLabel
+@onready var _value_label: CountUpLabel = %ValueLabel
 @onready var _bonus_label: Label = %BonusLabel
 @onready var _breakdown_label: Label = %BreakdownLabel
 
@@ -79,7 +80,10 @@ func show_stat(definition: StatDefinition, breakdown: StatBreakdown) -> void:
 
 	var has_flat_bonus := breakdown.flat_bonus != 0.0
 	var has_bonus := has_flat_bonus or breakdown.percent_bonus != 0.0
-	_value_label.text = Stats.format_stat_value(definition.format, breakdown.total)
+	_value_label.show_value(
+		breakdown.total,
+		func(value: float) -> String: return Stats.format_stat_value(definition.format, value)
+	)
 	_value_label.theme_type_variation = &"AccentLabel" if has_bonus else &""
 	_bonus_label.visible = has_flat_bonus
 	_bonus_label.text = _format_signed(definition, breakdown.flat_bonus)

@@ -15,6 +15,15 @@ extends GutTest
 const StatRowScene = preload("res://src/features/character/stat_row.tscn")
 
 
+func before_each() -> void:
+	# Der Wert zählt sonst hoch (`CountUpLabel`); diese Tests lesen ihn gleich nach dem Zeigen.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
+func after_each() -> void:
+	InterfaceService.setup(InterfaceService.interface_config)
+
+
 func _build_row() -> StatRow:
 	return add_child_autofree(StatRowScene.instantiate()) as StatRow
 

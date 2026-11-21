@@ -20,6 +20,12 @@ const HAT: String = "crafted-0"
 const POINTER_FOR_THE_TOP_LEFT_CELL: Vector2 = Vector2(46, 46)
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func _craft_the_hat(main: MainScreen) -> void:
 	find_button(main, "+10 Kupferbarren").pressed.emit()
 	find_button(main, "Schmiede").pressed.emit()

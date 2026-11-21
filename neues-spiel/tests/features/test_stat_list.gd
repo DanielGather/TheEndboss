@@ -17,6 +17,12 @@ const HAT: String = "hat-1"
 const CLOSE_ENOUGH: float = 0.0001
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func _build_list() -> StatList:
 	return add_child_autofree(StatListScene.instantiate()) as StatList
 
@@ -265,3 +271,19 @@ func test_an_open_breakdown_stays_open_when_the_values_change() -> void:
 
 	assert_true((_rows(list)[0].get_node("%BreakdownLabel") as Label).visible)
 	assert_eq(_row_text(list, 0, "BreakdownLabel"), "Basis 100 · Ausrüstung +0 · Gesamt 100")
+
+
+func test_a_changed_value_counts_up_from_the_old_one() -> void:
+	# PRD UI-Überarbeitung 5.4: Der Wert zählt bei einer Änderung hoch.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
+	var list := _build_list()
+	start_game_with(new_character_with_inventory({}))
+	var move := GridMove.create(
+		"starter-0-iron_hat", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
+	)
+
+	assert_true(GameState.move_grid_item(move).is_ok)
+
+	assert_eq(_row_text(list, 0, "ValueLabel"), "100", "beginnt beim alten Wert")
+	await wait_seconds(InterfaceService.get_motion().count_up_duration_s + 0.1)
+	assert_eq(_row_text(list, 0, "ValueLabel"), "105")

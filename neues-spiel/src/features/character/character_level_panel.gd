@@ -1,9 +1,10 @@
 class_name CharacterLevelPanel
 extends TitledPanel
-## Das Charakter-Level im Charakter-Fenster (Wunsch von Daniel vom 15.11.2026): Level, EP bis zum
-## nächsten Level, freie Punkte des Passivbaums und der zweistufige Knopf "Charakter-Level
-## zurücksetzen". Liest nur den `GameState`; `refresh()` beim Laden und bei jeder Änderung von
-## Kills oder Knoten (`meta_progression_changed`). Ohne Spiel unsichtbar.
+## Das Charakter-Level im Charakter-Fenster (Wunsch von Daniel vom 15.11.2026) als Level-Karte (PRD
+## UI-Überarbeitung 5.4): Level und EP groß, freie Punkte des Passivbaums daneben, der EP-Balken
+## über die ganze Breite und der zweistufige Knopf "Charakter-Level zurücksetzen". Liest nur den
+## `GameState`; `refresh()` beim Laden und bei jeder Änderung von Kills oder Knoten
+## (`meta_progression_changed`). Ohne Spiel unsichtbar.
 
 ## Texte (dieselben wie auf der Seite des Passivbaums).
 @export var ui_config: PassiveTreeUiConfig

@@ -21,6 +21,12 @@ const FRAME_S: float = 0.016
 const COMBAT_ACTIONS: Array[StringName] = [&"fire", &"blink", &"move_left", &"move_right"]
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func after_each() -> void:
 	for action in COMBAT_ACTIONS:
 		Input.action_release(action)

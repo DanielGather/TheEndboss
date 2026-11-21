@@ -14,6 +14,12 @@ extends UiStateTestCase
 const AccountStatsPanelScene = preload("res://src/features/profile/account_stats_panel.tscn")
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func _build_panel() -> AccountStatsPanel:
 	return add_child_autofree(AccountStatsPanelScene.instantiate()) as AccountStatsPanel
 
@@ -224,3 +230,19 @@ func test_a_reset_shows_the_new_character() -> void:
 		_values(panel),
 		["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0", "0", "0", "0"] as Array[String]
 	)
+
+
+func test_opening_the_page_counts_the_tiles_up_from_zero() -> void:
+	# PRD UI-Überarbeitung 5.4: Kennzahl-Kacheln zählen beim Öffnen hoch.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
+	start_game_with(SaveData.create_new(game_content))
+	var panel := _build_panel()
+	var first_label := _tiles(panel)[0].get_node("%ValueLabel") as Label
+	var final_text := first_label.text
+	panel.visible = false
+
+	panel.visible = true
+
+	assert_eq(first_label.text, "0")
+	await wait_seconds(InterfaceService.get_motion().count_up_duration_s + 0.1)
+	assert_eq(first_label.text, final_text)

@@ -15,6 +15,12 @@ extends UiStateTestCase
 const CharacterScreenScene = preload("res://src/features/character/character_screen.tscn")
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func _build_screen() -> Control:
 	return add_child_autofree(CharacterScreenScene.instantiate()) as Control
 

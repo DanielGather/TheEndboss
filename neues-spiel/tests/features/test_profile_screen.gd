@@ -18,30 +18,37 @@ const ALLOWED_BUTTON_TEXTS: Array[String] = [
 ]
 
 
+func before_each() -> void:
+	super.before_each()
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach der Änderung.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
 func _build_screen() -> Control:
 	return add_child_autofree(ProfileScreenScene.instantiate()) as Control
 
 
-func test_the_profile_panel_comes_first_and_the_account_stats_below() -> void:
+func test_the_account_stats_come_first_and_the_reset_section_below() -> void:
+	# PRD UI-Überarbeitung 5.4: Die Zurücksetzen-Knöpfe stehen in einem eigenen Abschnitt.
 	var screen := _build_screen()
 
-	var profile_panel := screen.get_node("%ProfilePanel")
+	var danger_panel := screen.get_node("%DangerPanel")
 	var stats_panel := screen.get_node("%AccountStatsPanel")
-	assert_true(profile_panel is TitledPanel)
-	assert_eq((profile_panel as TitledPanel).title, "Profil")
+	assert_true(danger_panel is TitledPanel)
+	assert_eq((danger_panel as TitledPanel).title, "Fortschritt zurücksetzen")
 	assert_true(stats_panel is AccountStatsPanel)
-	assert_lt(profile_panel.get_index(), stats_panel.get_index())
+	assert_lt(stats_panel.get_index(), danger_panel.get_index())
 
 
-func test_the_profile_panel_holds_the_reset_button() -> void:
+func test_the_reset_section_holds_the_reset_button() -> void:
 	var screen := _build_screen()
 
 	var reset_button := screen.get_node("%ResetProgressButton")
 	assert_true(reset_button is ResetProgressButton)
-	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(reset_button))
+	assert_true(screen.get_node("%DangerPanel").is_ancestor_of(reset_button))
 
 
-func test_the_profile_panel_holds_the_restart_button_that_keeps_records() -> void:
+func test_the_reset_section_holds_the_restart_button_that_keeps_records() -> void:
 	var screen := _build_screen()
 
 	var restart_buttons := screen.find_children("RestartProgressButton", "", true, false)
@@ -49,7 +56,7 @@ func test_the_profile_panel_holds_the_restart_button_that_keeps_records() -> voi
 	assert_eq(
 		(restart_buttons[0] as ResetProgressButton).action, ResetProgressButton.Action.KEEP_RECORDS
 	)
-	assert_true(screen.get_node("%ProfilePanel").is_ancestor_of(restart_buttons[0]))
+	assert_true(screen.get_node("%DangerPanel").is_ancestor_of(restart_buttons[0]))
 
 
 func test_there_is_no_sign_out_no_password_reset_and_no_account_data() -> void:
