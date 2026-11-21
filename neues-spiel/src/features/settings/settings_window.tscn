@@ -17,6 +17,7 @@ script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 
 [node name="Dimmer" type="Panel" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -59,6 +60,10 @@ layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 
 [node name="DisplayRows" type="VBoxContainer" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReduceMotionCheck" type="CheckButton" parent="Center/Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 
