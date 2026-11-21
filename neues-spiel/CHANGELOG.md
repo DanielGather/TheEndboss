@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Neue Seitenleiste statt Kopf- und Fußzeile: oben Titel, Gesamtlevel und Version, darunter die Navigation in Gruppen (Kampf, Figur, Konto) mit Symbolen, unten Einstellungen, Patchnotes und Beenden. Eine Markierung gleitet zum gewählten Eintrag, und eine neue Seite blendet weich ein (mit „Animationen reduzieren“ sofort)
 - Behoben: Im Vollbild flackerte oben am Bildrand eine dünne Linie. Das Spiel startet jetzt im exklusiven Vollbild, F11 und Alt+Enter schalten weiter zwischen Fenster und Vollbild um
 - Behoben: Zahlen und Texte in der Spielwelt (Lebensbalken, Schadenszahlen) waren im Boss-Kampf seit der kleineren UI-Größe unscharf
 - Das Einstellungen-Fenster zoomt weich auf und schneller wieder zu. Neu unter „Darstellung“: der Schalter „Animationen reduzieren“ – Fenster (und künftig alle Animationen der Oberfläche) stehen dann sofort da

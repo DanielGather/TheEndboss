@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://src/config/patch_notes_ui_config.tres" id="10_patch_notes_config"]
 [ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
 [ext_resource type="PackedScene" path="res://src/features/settings/settings_window.tscn" id="12_settings"]
+[ext_resource type="Script" path="res://src/features/main/side_navigation.gd" id="13_side_navigation"]
+[ext_resource type="Resource" path="res://src/config/navigation_ui_config.tres" id="14_navigation_config"]
 
 [node name="Main" type="Control" unique_id=483833685]
 texture_filter = 2
@@ -25,8 +27,9 @@ registry = ExtResource("2_registry")
 placeholder_scene = ExtResource("3_placeholder")
 patch_notes_ui_config = ExtResource("10_patch_notes_config")
 display_config = ExtResource("7_display")
+navigation_ui_config = ExtResource("14_navigation_config")
 
-[node name="GameLayout" type="MarginContainer" parent="." unique_id=235165034]
+[node name="GameLayout" type="HBoxContainer" parent="." unique_id=235165034]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -34,89 +37,117 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"ScreenMargin"
+theme_type_variation = &"TightHBox"
 
-[node name="Frame" type="VBoxContainer" parent="GameLayout" unique_id=461636809]
+[node name="Sidebar" type="PanelContainer" parent="GameLayout"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"SidebarPanel"
 
-[node name="Header" type="HBoxContainer" parent="GameLayout/Frame" unique_id=311773264]
+[node name="SidebarBody" type="VBoxContainer" parent="GameLayout/Sidebar"]
 layout_mode = 2
+theme_type_variation = &"WideGapVBox"
 
-[node name="TitleLabel" type="Label" parent="GameLayout/Frame/Header" unique_id=2143861379]
+[node name="Brand" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="TitleLabel" type="Label" parent="GameLayout/Sidebar/SidebarBody/Brand" unique_id=2143861379]
 layout_mode = 2
 theme_type_variation = &"AppTitleLabel"
 text = "TheEndboss"
 
-[node name="TotalLevelLabel" parent="GameLayout/Frame/Header" unique_id=1948853460 instance=ExtResource("8_level")]
+[node name="TotalLevelLabel" parent="GameLayout/Sidebar/SidebarBody/Brand" unique_id=1948853460 instance=ExtResource("8_level")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="VersionLabel" type="Label" parent="GameLayout/Frame/Header" unique_id=166685762]
+[node name="VersionLabel" type="Label" parent="GameLayout/Sidebar/SidebarBody/Brand" unique_id=166685762]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 10
+size_flags_horizontal = 0
 tooltip_text = "Patchnotes anzeigen"
 mouse_filter = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"DimLabel"
 
-[node name="SettingsButton" type="Button" parent="GameLayout/Frame/Header" unique_id=499990919]
+[node name="SideNavigation" type="Container" parent="GameLayout/Sidebar/SidebarBody"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SecondaryButton"
+script = ExtResource("13_side_navigation")
 
-[node name="Body" type="HBoxContainer" parent="GameLayout/Frame" unique_id=553281245]
+[node name="NavMarker" type="Panel" parent="GameLayout/Sidebar/SidebarBody/SideNavigation"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NavMarker"
+
+[node name="Navigation" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody/SideNavigation" unique_id=613399240]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="SidebarSpacer" type="Control" parent="GameLayout/Sidebar/SidebarBody"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="SidebarFooter" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="SettingsButton" type="Button" parent="GameLayout/Sidebar/SidebarBody/SidebarFooter" unique_id=499990919]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SideNavButton"
+alignment = 0
+
+[node name="PatchNotesButton" type="Button" parent="GameLayout/Sidebar/SidebarBody/SidebarFooter" unique_id=1564324827]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SideNavButton"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="GameLayout/Sidebar/SidebarBody/SidebarFooter" unique_id=1695608841]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SideNavButton"
+alignment = 0
+
+[node name="Content" type="MarginContainer" parent="GameLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ScreenMargin"
+
+[node name="Body" type="HBoxContainer" parent="GameLayout/Content" unique_id=553281245]
+layout_mode = 2
 theme_type_variation = &"WideGapHBox"
 
-[node name="Navigation" type="VBoxContainer" parent="GameLayout/Frame/Body" unique_id=613399240]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 0)
-layout_mode = 2
-
-[node name="PanelScroll" type="ScrollContainer" parent="GameLayout/Frame/Body" unique_id=1793996096]
+[node name="PanelScroll" type="ScrollContainer" parent="GameLayout/Content/Body" unique_id=1793996096]
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
-[node name="PanelHost" type="VBoxContainer" parent="GameLayout/Frame/Body/PanelScroll" unique_id=1123452999]
+[node name="PanelHost" type="VBoxContainer" parent="GameLayout/Content/Body/PanelScroll" unique_id=1123452999]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SideColumn" type="ScrollContainer" parent="GameLayout/Frame/Body" unique_id=1271141116]
+[node name="SideColumn" type="ScrollContainer" parent="GameLayout/Content/Body" unique_id=1271141116]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="SideContent" type="VBoxContainer" parent="GameLayout/Frame/Body/SideColumn" unique_id=71602744]
+[node name="SideContent" type="VBoxContainer" parent="GameLayout/Content/Body/SideColumn" unique_id=71602744]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DebugItemGiver" parent="GameLayout/Frame/Body/SideColumn/SideContent" unique_id=309503856 instance=ExtResource("5_debug")]
+[node name="DebugItemGiver" parent="GameLayout/Content/Body/SideColumn/SideContent" unique_id=309503856 instance=ExtResource("5_debug")]
 layout_mode = 2
 
-[node name="DebugBalancingPanel" parent="GameLayout/Frame/Body/SideColumn/SideContent" unique_id=1323923256 instance=ExtResource("11_balancing")]
+[node name="DebugBalancingPanel" parent="GameLayout/Content/Body/SideColumn/SideContent" unique_id=1323923256 instance=ExtResource("11_balancing")]
 layout_mode = 2
-
-[node name="Footer" type="HBoxContainer" parent="GameLayout/Frame" unique_id=1176199502]
-layout_mode = 2
-
-[node name="QuitButton" type="Button" parent="GameLayout/Frame/Footer" unique_id=1695608841]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-
-[node name="FooterSpacer" type="Control" parent="GameLayout/Frame/Footer" unique_id=2059341293]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="PatchNotesButton" type="Button" parent="GameLayout/Frame/Footer" unique_id=1564324827]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
 
 [node name="LoadFailureDialog" parent="." unique_id=201546008 instance=ExtResource("6_dialog")]
 unique_name_in_owner = true

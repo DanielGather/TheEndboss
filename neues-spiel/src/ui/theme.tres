@@ -785,6 +785,52 @@ content_margin_bottom = 6.0
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
 
+[sub_resource type="StyleBoxFlat" id="sb_sidebar"]
+content_margin_left = 12.0
+content_margin_top = 20.0
+content_margin_right = 12.0
+content_margin_bottom = 16.0
+bg_color = Color(0.0627451, 0.10196079, 0.09019608, 1)
+border_width_right = 1
+border_color = Color(0.14117648, 0.21960784, 0.18431373, 1)
+
+[sub_resource type="StyleBoxFlat" id="sb_nav_item"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="sb_nav_item_hover"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.04)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="sb_nav_marker"]
+bg_color = Color(0.062745094, 0.7254902, 0.5058823, 0.12)
+border_width_left = 3
+border_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="sb_nav_group"]
+content_margin_left = 14.0
+content_margin_top = 16.0
+content_margin_bottom = 4.0
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -959,6 +1005,13 @@ NavButton/styles/hover = SubResource("sb_15")
 NavButton/styles/hover_pressed = SubResource("sb_16")
 NavButton/styles/normal = SubResource("sb_14")
 NavButton/styles/pressed = SubResource("sb_16")
+NavGroupLabel/base_type = &"Label"
+NavGroupLabel/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+NavGroupLabel/font_sizes/font_size = 15
+NavGroupLabel/fonts/font = ExtResource("inv_font_bold")
+NavGroupLabel/styles/normal = SubResource("sb_nav_group")
+NavMarker/base_type = &"Panel"
+NavMarker/styles/panel = SubResource("sb_nav_marker")
 Panel/styles/panel = SubResource("sb_18")
 PanelContainer/styles/panel = SubResource("sb_19")
 PanelTitleLabel/base_type = &"Label"
@@ -1008,6 +1061,28 @@ SecondaryButton/base_type = &"Button"
 SectionHeadingLabel/base_type = &"Label"
 SectionHeadingLabel/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
 SectionHeadingLabel/font_sizes/font_size = 19
+SideNavButton/base_type = &"Button"
+SideNavButton/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SideNavButton/colors/font_disabled_color = Color(0.49803922, 0.5921569, 0.54901963, 0.5)
+SideNavButton/colors/font_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SideNavButton/colors/font_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SideNavButton/colors/font_hover_pressed_color = Color(0.20392157, 0.827451, 0.6, 1)
+SideNavButton/colors/font_pressed_color = Color(0.20392157, 0.827451, 0.6, 1)
+SideNavButton/colors/icon_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SideNavButton/colors/icon_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SideNavButton/colors/icon_hover_pressed_color = Color(0.20392157, 0.827451, 0.6, 1)
+SideNavButton/colors/icon_normal_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SideNavButton/colors/icon_pressed_color = Color(0.20392157, 0.827451, 0.6, 1)
+SideNavButton/constants/h_separation = 12
+SideNavButton/constants/icon_max_width = 22
+SideNavButton/styles/disabled = SubResource("sb_nav_item")
+SideNavButton/styles/focus = SubResource("sb_1")
+SideNavButton/styles/hover = SubResource("sb_nav_item_hover")
+SideNavButton/styles/hover_pressed = SubResource("sb_nav_item_hover")
+SideNavButton/styles/normal = SubResource("sb_nav_item")
+SideNavButton/styles/pressed = SubResource("sb_nav_item")
+SidebarPanel/base_type = &"PanelContainer"
+SidebarPanel/styles/panel = SubResource("sb_sidebar")
 SlotLabel/base_type = &"Label"
 SlotLabel/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 SlotLabel/font_sizes/font_size = 21
