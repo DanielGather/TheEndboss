@@ -21,6 +21,11 @@ extends Resource
 ## Nimmt der Container Taschen und Stationen auf? Nur das Lager.
 @export var accepts_bags_and_stations: bool = false
 
+@export_group("Rahmen")
+## Liegen Rahmen hier als Umrandung (PRD_Rahmen_Umrandung 3.1)? Dann belegen sie keine Felder, nur
+## ihre Bonusfläche zählt (gegen die anderer Rahmen). Nur das aktive Raster.
+@export var frames_as_outline: bool = false
+
 
 ## Lässt der Filter dieses Item durch?
 func accepts(item: ItemDef) -> bool:

@@ -120,7 +120,17 @@ func refresh() -> void:
 		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
 		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
 			_frame_items[grid_entry.instance_id] = item
+	# Rahmen zuerst: Sie liegen unter den Items, ein Klick auf ein Item auf einem Rahmenfeld trifft
+	# das Item (PRD_Rahmen_Umrandung 3.1).
+	var frames_first: Array[GridItemEntry] = []
+	var others: Array[GridItemEntry] = []
 	for grid_entry in entries:
+		if _frame_items.has(grid_entry.instance_id):
+			frames_first.append(grid_entry)
+		else:
+			others.append(grid_entry)
+	frames_first.append_array(others)
+	for grid_entry in frames_first:
 		var item := game_content.get_item(grid_entry.item_id)
 		# Ein Item ohne Form meldet `GameContent.validate()`; hier gibt es nichts zu zeigen.
 		if item == null or item.get_shape() == null:

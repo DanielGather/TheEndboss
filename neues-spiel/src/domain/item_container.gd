@@ -45,7 +45,9 @@ func count_of(item_id: String) -> int:
 
 ## Wie viele Felder die Einträge belegen ("Belegt X / Y Felder").
 func count_occupied_cells(game_content: GameContent) -> int:
-	return InventoryGrid.count_occupied_cells(entries, game_content.get_item_shapes_by_item_id())
+	return InventoryGrid.count_occupied_cells(
+		entries, game_content.get_item_shapes_by_item_id(), container_def.frames_as_outline
+	)
 
 
 ## Der Eintrag mit dieser Instanz-ID, oder null.
@@ -84,7 +86,11 @@ func insert_entry(
 	var stack_size := _get_stack_size(item)
 	while remaining > 0:
 		var placement := InventoryGrid.find_first_fit(
-			updated_entries, container_def.size, shapes, new_entry.item_id
+			updated_entries,
+			container_def.size,
+			shapes,
+			new_entry.item_id,
+			container_def.frames_as_outline
 		)
 		if placement == null:
 			break

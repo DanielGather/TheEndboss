@@ -263,7 +263,8 @@ func _build_occupancy_text(grid_name: GridLayouts.GridName) -> String:
 	var grid_size := game_content.inventory_grid_config.get_grid_size(grid_name)
 	var occupied_cells := InventoryGrid.count_occupied_cells(
 		GameState.save_data.holdings.get_container_entries(ContainerIds.of_grid(grid_name)),
-		game_content.get_item_shapes_by_item_id()
+		game_content.get_item_shapes_by_item_id(),
+		game_content.inventory_grid_config.get_container_def(grid_name).frames_as_outline
 	)
 	return ui_config.occupancy_format % [occupied_cells, grid_size.x * grid_size.y]
 

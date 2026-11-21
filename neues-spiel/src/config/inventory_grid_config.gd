@@ -47,6 +47,7 @@ func get_container_def(grid_name: GridLayouts.GridName) -> ContainerDef:
 	container_def.size = get_grid_size(grid_name)
 	if grid_name == GridLayouts.GridName.ACTIVE:
 		container_def.accepted_categories = active_grid_categories
+		container_def.frames_as_outline = true
 	else:
 		container_def.accepts_bags_and_stations = true
 	return container_def

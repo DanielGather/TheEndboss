@@ -33,7 +33,22 @@ func test_a_dragged_item_outside_the_frame_gets_no_green_cells() -> void:
 
 
 func test_a_dragged_item_that_does_not_fit_gets_no_green_cells() -> void:
-	# Der Hut bei (3,1) liegt zur Hälfte auf dem Rahmenfeld (4,1): Er passt nicht.
+	# Bei (7,5) ragt der Hut über den Rand des Rasters: Er passt nicht.
+	_start_with_a_frame_and_a_hat_in_the_storage()
+	var board := build_board(GridLayouts.GridName.ACTIVE)
+
+	var can_drop := board._can_drop_data(
+		pointer_for(7, 5, Vector2i(2, 2)), drag_data_of(STORAGE_HAT)
+	)
+
+	assert_false(can_drop)
+	assert_true(board.get_frame_layer().highlight_cells.is_empty())
+
+
+func test_a_dragged_item_on_frame_cells_fits_but_gets_no_green_cells() -> void:
+	# Der Hut bei (3,1) liegt zur Hälfte auf dem Rahmenfeld (4,1). Seit PRD_Rahmen_Umrandung
+	# (Etappe 2) belegt ein Rahmen im aktiven Raster keine Felder: Er passt, liegt aber nicht ganz
+	# in der Fläche, also bleibt sie dunkel.
 	_start_with_a_frame_and_a_hat_in_the_storage()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
@@ -41,7 +56,7 @@ func test_a_dragged_item_that_does_not_fit_gets_no_green_cells() -> void:
 		pointer_for(3, 1, Vector2i(2, 2)), drag_data_of(STORAGE_HAT)
 	)
 
-	assert_false(can_drop)
+	assert_true(can_drop)
 	assert_true(board.get_frame_layer().highlight_cells.is_empty())
 
 

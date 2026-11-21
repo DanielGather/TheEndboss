@@ -13,6 +13,11 @@ extends RefCounted
 ## Die Funktionen auf ganzen Besitzständen oder Layouts (`plan_grid_move`, `repair_grid_layouts`,
 ## `build_starter_storage_grid`) bekommen stattdessen den `GameContent`: Formen, Filter und
 ## Rastergrößen stehen dort.
+##
+## Rahmen als Umrandung (PRD_Rahmen_Umrandung 3.1, Wunsch von Daniel vom 21.11.2026): In einem
+## Raster mit `frames_as_outline` (nur das aktive Raster, `ContainerDef`) belegt ein Rahmen keine
+## Felder. Es gibt dann zwei Ebenen: Items stören nur Items (mit ihrer Form), Rahmen nur Rahmen (mit
+## ihrer Bonusfläche, die ganz im Raster liegen muss; die Rahmenfelder dürfen hinausragen).
 
 ## Alle möglichen Drehungen in Vierteldrehungen, in der Reihenfolge, in der `find_first_fit` sie
 ## ausprobiert.
@@ -32,6 +37,7 @@ const _ERROR_MESSAGES: Dictionary[String, String] = {
 	ErrorCodes.GRID_CONTAINER_REJECTS_ITEM: "Dieses Fach nimmt das Item nicht an.",
 	ErrorCodes.GRID_OUT_OF_BOUNDS: "Das Item ragt über den Rand des Rasters hinaus.",
 	ErrorCodes.GRID_OVERLAP: "Das Item überlappt ein anderes Item.",
+	ErrorCodes.GRID_FRAME_OVERLAP: "Die Fläche überlappt die eines anderen Rahmens.",
 	ErrorCodes.GRID_NO_SPACE: "Im Raster ist kein Platz mehr für dieses Item.",
 	ErrorCodes.GRID_UNKNOWN_ITEM: "Für dieses Item ist keine Form definiert.",
 	ErrorCodes.GRID_DUPLICATE_INSTANCE: "Dieselbe Item-Instanz liegt mehrfach im Raster.",
@@ -45,15 +51,18 @@ static func rotate_shape(shape: Array[Vector2i], quarter_turns: int) -> Array[Ve
 
 ## Wie viele Zellen die Items dieses Rasters zusammen belegen (für "Belegt X / Y Felder"). Drehen
 ## und Spiegeln ändern die Zahl nicht, deshalb zählt die Form. Ein Item ohne Form zählt nicht mit
-## (`GameContent.validate()` meldet es).
+## (`GameContent.validate()` meldet es), ein Rahmen als Umrandung auch nicht.
 static func count_occupied_cells(
-	entries: Array[GridItemEntry], shape_by_item_id: Dictionary[String, ItemShape]
+	entries: Array[GridItemEntry],
+	shape_by_item_id: Dictionary[String, ItemShape],
+	frames_as_outline: bool = false
 ) -> int:
 	var cell_count := 0
 	for grid_entry in entries:
 		var shape: ItemShape = shape_by_item_id.get(grid_entry.item_id, null)
-		if shape != null:
-			cell_count += shape.get_cells().size()
+		if shape == null or _is_outline_frame(shape.get_bonus_cells(), frames_as_outline):
+			continue
+		cell_count += shape.get_cells().size()
 	return cell_count
 
 
@@ -88,7 +97,9 @@ static func get_bonus_cells(
 ## GRID_OUT_OF_BOUNDS, GRID_UNKNOWN_ITEM (ein Item, das schon im Raster liegt, hat keine Form) oder
 ## GRID_OVERLAP, in dieser Reihenfolge. `ignored_instance_id` blendet beim Verschieben die eigene
 ## alte Position aus (leer = nichts ausblenden). Ein Rahmen (`bonus_shape` nicht leer) muss auch mit
-## allen Bonusfeldern im Raster liegen.
+## allen Bonusfeldern im Raster liegen. Mit `frames_as_outline` zählt bei einem Rahmen nur seine
+## Bonusfläche, gegen die Flächen der anderen Rahmen (GRID_FRAME_OVERLAP), und ein Item stört nur
+## Items.
 static func check_placement(
 	entries: Array[GridItemEntry],
 	grid_size: Vector2i,
@@ -96,51 +107,72 @@ static func check_placement(
 	shape: Array[Vector2i],
 	placement: GridPlacement,
 	ignored_instance_id: String = "",
-	bonus_shape: Array[Vector2i] = []
+	bonus_shape: Array[Vector2i] = [],
+	frames_as_outline: bool = false
 ) -> Outcome:
-	var new_cells := get_occupied_cells(shape, placement)
-	for new_cell in new_cells + get_bonus_cells(shape, bonus_shape, placement):
+	var is_outline_frame := _is_outline_frame(bonus_shape, frames_as_outline)
+	var footprint := _get_footprint(shape, bonus_shape, placement, frames_as_outline)
+	var inside_cells := footprint
+	if not is_outline_frame:
+		inside_cells = footprint + get_bonus_cells(shape, bonus_shape, placement)
+	for new_cell in inside_cells:
 		if not _is_inside_grid(new_cell, grid_size):
 			return _failure(ErrorCodes.GRID_OUT_OF_BOUNDS)
 
 	var occupied_cells: Dictionary[Vector2i, bool] = {}
-	if not _collect_occupied_cells(entries, shape_by_item_id, ignored_instance_id, occupied_cells):
+	if not _collect_occupied_cells(
+		entries,
+		shape_by_item_id,
+		ignored_instance_id,
+		occupied_cells,
+		frames_as_outline,
+		is_outline_frame
+	):
 		return _failure(ErrorCodes.GRID_UNKNOWN_ITEM)
-	for new_cell in new_cells:
+	for new_cell in footprint:
 		if occupied_cells.has(new_cell):
-			return _failure(ErrorCodes.GRID_OVERLAP)
+			return _failure(
+				ErrorCodes.GRID_FRAME_OVERLAP if is_outline_frame else ErrorCodes.GRID_OVERLAP
+			)
 	return Outcome.success()
 
 
 ## Erste freie Stelle (zeilenweise von oben links, Drehungen nacheinander), an die das Item
 ## passt. Null, wenn nirgends Platz ist, das Item keine Form hat oder ein Item im Raster keine
-## Form hat.
+## Form hat. Mit `frames_as_outline` sucht ein Rahmen nur Platz für seine Bonusfläche neben den
+## Flächen der anderen Rahmen, ein Item nur neben anderen Items.
 static func find_first_fit(
 	entries: Array[GridItemEntry],
 	grid_size: Vector2i,
 	shape_by_item_id: Dictionary[String, ItemShape],
-	item_id: String
+	item_id: String,
+	frames_as_outline: bool = false
 ) -> GridPlacement:
 	var shape := _get_cells(shape_by_item_id, item_id)
 	if shape.is_empty():
 		return null
+	var bonus_shape := _get_bonus_cells(shape_by_item_id, item_id)
+	var is_outline_frame := _is_outline_frame(bonus_shape, frames_as_outline)
 	var occupied_cells: Dictionary[Vector2i, bool] = {}
-	if not _collect_occupied_cells(entries, shape_by_item_id, "", occupied_cells):
+	if not _collect_occupied_cells(
+		entries, shape_by_item_id, "", occupied_cells, frames_as_outline, is_outline_frame
+	):
 		return null
 
 	# Die belegten Zellen werden einmal gesammelt statt für jede Stelle neu (gleiches Ergebnis wie
 	# ein `check_placement` je Stelle, nur ohne die Form jedes Items jedes Mal neu zu lesen).
-	var bonus_shape := _get_bonus_cells(shape_by_item_id, item_id)
 	for quarter_turns in ROTATIONS:
-		var rotated_shape := rotate_shape(shape, quarter_turns)
 		var rotated_bonus_cells := ShapeUtil.transform_bonus_cells(
 			shape, bonus_shape, quarter_turns, false
 		)
+		var rotated_footprint := rotated_bonus_cells
+		if not is_outline_frame:
+			rotated_footprint = rotate_shape(shape, quarter_turns)
 		for row in grid_size.y:
 			for column in grid_size.x:
 				var top_left := Vector2i(column, row)
 				if (
-					_fits(rotated_shape, top_left, grid_size, occupied_cells)
+					_fits(rotated_footprint, top_left, grid_size, occupied_cells)
 					and _is_inside(rotated_bonus_cells, top_left, grid_size)
 				):
 					return GridPlacement.create(column, row, quarter_turns)
@@ -191,12 +223,15 @@ static func add_item_to_grid(
 	grid_size: Vector2i,
 	shape_by_item_id: Dictionary[String, ItemShape],
 	item_id: String,
-	instance_id: String
+	instance_id: String,
+	frames_as_outline: bool = false
 ) -> Outcome:
 	if _get_cells(shape_by_item_id, item_id).is_empty():
 		return _failure(ErrorCodes.GRID_UNKNOWN_ITEM)
 
-	var placement := find_first_fit(entries, grid_size, shape_by_item_id, item_id)
+	var placement := find_first_fit(
+		entries, grid_size, shape_by_item_id, item_id, frames_as_outline
+	)
 	if placement == null:
 		return _failure(ErrorCodes.GRID_NO_SPACE)
 
@@ -332,7 +367,8 @@ static func plan_grid_move(
 		shape,
 		move.placement,
 		move.instance_id,
-		_get_bonus_cells(shape_by_item_id, moved_entry.item_id)
+		_get_bonus_cells(shape_by_item_id, moved_entry.item_id),
+		target_def.frames_as_outline
 	)
 	if not placement_check.is_ok:
 		return placement_check
@@ -360,7 +396,10 @@ static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent)
 	var grid_config := game_content.inventory_grid_config
 	var shape_by_item_id := game_content.get_item_shapes_by_item_id()
 	var active_split := _split_by_fit(
-		layouts.active_grid, grid_config.active_grid_size, shape_by_item_id
+		layouts.active_grid,
+		grid_config.active_grid_size,
+		shape_by_item_id,
+		grid_config.get_container_def(GridLayouts.GridName.ACTIVE).frames_as_outline
 	)
 	var storage_split := _split_by_fit(
 		layouts.storage_grid, grid_config.storage_grid_size, shape_by_item_id
@@ -461,12 +500,16 @@ static func _is_inside(cells: Array[Vector2i], top_left: Vector2i, grid_size: Ve
 
 
 ## Trägt die Zellen aller Einträge (ohne `ignored_instance_id`) in `occupied_cells` ein. Gibt false
-## zurück, sobald ein Eintrag keine Form hat; `occupied_cells` ist dann unvollständig.
+## zurück, sobald ein Eintrag keine Form hat; `occupied_cells` ist dann unvollständig. Mit
+## `frames_as_outline` nur die Einträge einer Ebene: die Bonusflächen der Rahmen
+## (`frame_layer`) oder die Formen der übrigen Items.
 static func _collect_occupied_cells(
 	entries: Array[GridItemEntry],
 	shape_by_item_id: Dictionary[String, ItemShape],
 	ignored_instance_id: String,
-	occupied_cells: Dictionary[Vector2i, bool]
+	occupied_cells: Dictionary[Vector2i, bool],
+	frames_as_outline: bool = false,
+	frame_layer: bool = false
 ) -> bool:
 	for grid_entry in entries:
 		if not ignored_instance_id.is_empty() and grid_entry.instance_id == ignored_instance_id:
@@ -474,9 +517,33 @@ static func _collect_occupied_cells(
 		var shape := _get_cells(shape_by_item_id, grid_entry.item_id)
 		if shape.is_empty():
 			return false
-		for cell in get_occupied_cells(shape, grid_entry.get_placement()):
+		var bonus_shape := _get_bonus_cells(shape_by_item_id, grid_entry.item_id)
+		if _is_outline_frame(bonus_shape, frames_as_outline) != frame_layer:
+			continue
+		for cell in _get_footprint(
+			shape, bonus_shape, grid_entry.get_placement(), frames_as_outline
+		):
 			occupied_cells[cell] = true
 	return true
+
+
+## Liegt dieses Item (mit diesen Bonusfeldern) als Umrandung? Nur ein Rahmen, nur mit
+## `frames_as_outline`.
+static func _is_outline_frame(bonus_shape: Array[Vector2i], frames_as_outline: bool) -> bool:
+	return frames_as_outline and not bonus_shape.is_empty()
+
+
+## Die Zellen, mit denen ein Item an dieser Stelle andere stört: seine Form, ein Rahmen als
+## Umrandung nur seine Bonusfläche.
+static func _get_footprint(
+	shape: Array[Vector2i],
+	bonus_shape: Array[Vector2i],
+	placement: GridPlacement,
+	frames_as_outline: bool
+) -> Array[Vector2i]:
+	if _is_outline_frame(bonus_shape, frames_as_outline):
+		return get_bonus_cells(shape, bonus_shape, placement)
+	return get_occupied_cells(shape, placement)
 
 
 ## Passt die schon gedrehte Form mit ihrer oberen linken Ecke auf `top_left` ins Raster?
@@ -508,7 +575,8 @@ static func _without_instance(
 static func _split_by_fit(
 	entries: Array[GridItemEntry],
 	grid_size: Vector2i,
-	shape_by_item_id: Dictionary[String, ItemShape]
+	shape_by_item_id: Dictionary[String, ItemShape],
+	frames_as_outline: bool = false
 ) -> _FitSplit:
 	var split := _FitSplit.new()
 	for grid_entry in entries:
@@ -524,7 +592,8 @@ static func _split_by_fit(
 					shape,
 					grid_entry.get_placement(),
 					"",
-					_get_bonus_cells(shape_by_item_id, grid_entry.item_id)
+					_get_bonus_cells(shape_by_item_id, grid_entry.item_id),
+					frames_as_outline
 				)
 				. is_ok
 			)
@@ -573,7 +642,8 @@ static func _relocate(
 			grid_config.get_grid_size(grid_name),
 			shape_by_item_id,
 			displaced_entry.item_id,
-			displaced_entry.instance_id
+			displaced_entry.instance_id,
+			grid_config.get_container_def(grid_name).frames_as_outline
 		)
 		if addition.is_ok:
 			return layouts.with_grid(grid_name, (addition as GridAddition).entries)

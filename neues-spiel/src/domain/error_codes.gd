@@ -12,6 +12,8 @@ const RECIPE_MISSING_MATERIALS: String = "RECIPE_MISSING_MATERIALS"
 const GRID_ITEM_NOT_FOUND: String = "GRID_ITEM_NOT_FOUND"
 const GRID_OUT_OF_BOUNDS: String = "GRID_OUT_OF_BOUNDS"
 const GRID_OVERLAP: String = "GRID_OVERLAP"
+## Die Bonusfläche eines Rahmens im aktiven Raster berührt die eines anderen (PRD_Rahmen_Umrandung).
+const GRID_FRAME_OVERLAP: String = "GRID_FRAME_OVERLAP"
 const GRID_NO_SPACE: String = "GRID_NO_SPACE"
 const GRID_UNKNOWN_ITEM: String = "GRID_UNKNOWN_ITEM"
 const GRID_DUPLICATE_INSTANCE: String = "GRID_DUPLICATE_INSTANCE"

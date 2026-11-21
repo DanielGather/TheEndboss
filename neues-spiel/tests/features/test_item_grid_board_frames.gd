@@ -146,3 +146,21 @@ func test_with_the_feature_off_the_board_shows_no_frame_extras() -> void:
 	assert_true(view_of(board, HAT).extra_tooltip_lines.is_empty())
 	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 5.0, 0.0001, "kein Rahmenbonus")
 	game_content.feature_flags = original_flags
+
+
+func test_frames_lie_behind_items_so_a_click_hits_the_item() -> void:
+	# PRD_Rahmen_Umrandung, Etappe 2: Ein Ring liegt auf einem Rahmenfeld; der Rahmen kommt in der
+	# Liste nach ihm, wird aber zuerst angelegt und liegt damit unter ihm.
+	_start_with(
+		(
+			[
+				GridItemEntry.create("ring-on-frame", "copper_ring", 1, 0, 0),
+				GridItemEntry.create(FRAME, "copper_octagon_frame", 0, 0, 0),
+			]
+			as Array[GridItemEntry]
+		),
+		[] as Array[GridItemEntry]
+	)
+	var board := build_board(GridLayouts.GridName.ACTIVE)
+
+	assert_lt(view_of(board, FRAME).get_index(), view_of(board, "ring-on-frame").get_index())
