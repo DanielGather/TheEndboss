@@ -176,3 +176,25 @@ func test_with_reduced_motion_controls_appear_at_once() -> void:
 
 	assert_almost_eq(tile.modulate.a, 1.0, 0.001)
 	assert_almost_eq(tile.scale.x, 1.0, 0.001)
+
+
+func test_a_flash_lights_up_and_fades_back() -> void:
+	# PRD UI-Überarbeitung 5.5 (Etappe 9): Freischalten leuchtet kurz auf.
+	var control := Control.new()
+	add_child_autofree(control)
+
+	UiMotion.flash(control)
+
+	assert_gt(control.self_modulate.r, 1.0)
+	await wait_seconds(_motion().flash_duration_s + 0.1)
+	assert_eq(control.self_modulate, Color.WHITE)
+
+
+func test_with_reduced_motion_a_flash_does_nothing() -> void:
+	_reduce_motion()
+	var control := Control.new()
+	add_child_autofree(control)
+
+	UiMotion.flash(control)
+
+	assert_eq(control.self_modulate, Color.WHITE)

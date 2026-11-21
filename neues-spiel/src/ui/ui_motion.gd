@@ -11,6 +11,8 @@ extends RefCounted
 const _TWEEN_META: StringName = &"ui_motion_tween"
 ## Hover läuft neben dem Erscheinen (eigener Schlüssel), damit es das Einblenden nicht abbricht.
 const _HOVER_META: StringName = &"ui_motion_hover_tween"
+## Aufleuchten läuft neben Hover und Erscheinen.
+const _FLASH_META: StringName = &"ui_motion_flash_tween"
 
 
 ## Zoomt ein Fenster auf: Es wächst aus seiner Mitte von `window_start_scale` auf 1 und blendet ein,
@@ -48,6 +50,21 @@ static func pop_out(panel: Control, dimmer: Control, on_closed: Callable) -> voi
 	tween.tween_property(panel, ^"modulate:a", 0.0, motion.window_close_duration_s)
 	tween.tween_property(dimmer, ^"modulate:a", 0.0, motion.window_close_duration_s)
 	tween.chain().tween_callback(on_closed)
+
+
+## Lässt ein Control kurz aufleuchten (Freischalten, Wahl): `self_modulate` springt auf
+## `flash_brightness` und klingt in `flash_duration_s` zurück. Mit „Animationen reduzieren“ nichts.
+static func flash(control: Control) -> void:
+	_stop(control, _FLASH_META)
+	control.self_modulate = Color.WHITE
+	if InterfaceService.is_motion_reduced():
+		return
+	var motion := InterfaceService.get_motion()
+	var bright := motion.flash_brightness
+	control.self_modulate = Color(bright, bright, bright, 1.0)
+	var tween := _start(control, _FLASH_META).set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, ^"self_modulate", Color.WHITE, motion.flash_duration_s)
 
 
 ## Lässt eine Zahl von `from` bis `to` zählen (ease-out); `formatter` macht aus einer Zahl den Text.

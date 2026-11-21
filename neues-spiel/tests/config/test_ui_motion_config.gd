@@ -100,3 +100,21 @@ func test_a_count_up_without_duration_is_rejected() -> void:
 	motion.count_up_duration_s = 0.0
 
 	assert_string_contains(" ".join(motion.validate()), "count_up_duration_s")
+
+
+func test_a_flash_is_short_and_brighter_than_normal() -> void:
+	var motion := load(CONFIG_PATH) as UiMotionConfig
+
+	assert_between(motion.flash_duration_s, 0.2, 0.8)
+	assert_gt(motion.flash_brightness, 1.0)
+
+
+func test_a_flash_without_duration_or_darker_than_normal_is_rejected() -> void:
+	var motion := UiMotionConfig.new()
+	motion.flash_duration_s = 0.0
+	motion.flash_brightness = 0.5
+
+	var problems := " ".join(motion.validate())
+
+	assert_string_contains(problems, "flash_duration_s")
+	assert_string_contains(problems, "flash_brightness")

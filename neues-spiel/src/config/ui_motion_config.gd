@@ -37,6 +37,12 @@ extends Resource
 ## So viel später als die vorige erscheint die nächste Kachel, in Sekunden.
 @export var tile_stagger_step_s: float = 0.06
 
+@export_group("Aufleuchten")
+## So lange leuchtet etwas Freigeschaltetes auf und klingt wieder ab, in Sekunden (größer als 0).
+@export var flash_duration_s: float = 0.45
+## So hell leuchtet es am Anfang (Faktor auf die Farbe, größer als 1).
+@export var flash_brightness: float = 1.8
+
 @export_group("Zahlen")
 ## So lange zählt eine Zahl vom alten zum neuen Wert (`CountUpLabel`), in Sekunden (größer als 0).
 @export var count_up_duration_s: float = 0.6
@@ -63,6 +69,10 @@ func validate() -> Array[String]:
 		problems.append("tile_hover_scale muss in [1, 1,2] liegen (ist %s)." % tile_hover_scale)
 	if not is_finite(tile_appear_scale) or tile_appear_scale <= 0.0 or tile_appear_scale > 1.0:
 		problems.append("tile_appear_scale muss in (0, 1] liegen (ist %s)." % tile_appear_scale)
+	if not is_finite(flash_duration_s) or flash_duration_s <= 0.0:
+		problems.append("flash_duration_s muss größer als 0 sein (ist %s)." % flash_duration_s)
+	if not is_finite(flash_brightness) or flash_brightness <= 1.0:
+		problems.append("flash_brightness muss größer als 1 sein (ist %s)." % flash_brightness)
 	if not is_finite(count_up_duration_s) or count_up_duration_s <= 0.0:
 		problems.append(
 			"count_up_duration_s muss größer als 0 sein (ist %s)." % count_up_duration_s
