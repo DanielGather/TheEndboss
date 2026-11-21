@@ -1,9 +1,9 @@
 extends GutTest
 
 # PRD_Relikte_Katalog 6 und 12, Etappe 4: Krone des Schwarms (+30 % Spawnrate, EXP und Material +w),
-# Verfluchte Münze (+2 Start-Level-ups, Gegner-Leben +w), Gierige Hand (Material +w, max. Leben
-# minus 15 %). Faktoren addieren ihre Boni (Krone 30 % + Hand 25 % Material = × 1,55); ohne Relikte
-# bleibt alles neutral; der Nachteil steht als eigener Text.
+# Verfluchte Münze (+10 Start-Level-ups, Gegner-Leben fest +25 %), Gierige Hand (Material +w,
+# max. Leben minus 15 %). Faktoren addieren ihre Boni (Krone 30 % + Hand 25 % Material = × 1,55);
+# ohne Relikte bleibt alles neutral; der Nachteil steht als eigener Text.
 
 const CATALOG_PATH: String = "res://src/config/relics/relic_catalog.tres"
 
@@ -53,14 +53,23 @@ func test_factors_add_their_bonuses() -> void:
 
 
 func test_the_cursed_coin_gives_level_ups_and_tougher_enemies() -> void:
-	var best := _modifiers_of(["verfluchte_muenze"] as Array[String], 1.0)
+	# Wunsch von Daniel (21.11.2026): 10 Level-ups und immer 25 % mehr Leben, kein Wurf mehr.
+	var coin := _modifiers_of(["verfluchte_muenze"] as Array[String], 1.0)
 
-	assert_eq(best.start_level_ups, 2)
-	assert_almost_eq(best.enemy_hp_mult, 1.15, 0.0001, "kleiner ist besser: bester Wurf +15 %")
+	assert_eq(coin.start_level_ups, 10)
+	assert_almost_eq(coin.enemy_hp_mult, 1.25, 0.0001)
 	assert_eq(
-		_catalog.get_relic("verfluchte_muenze").describe_drawback(PackedFloat32Array([0.0])),
+		_catalog.get_relic("verfluchte_muenze").describe_drawback(PackedFloat32Array()),
 		"Gegner haben 25 % mehr Leben."
 	)
+
+
+func test_the_cursed_coin_has_no_roll() -> void:
+	var coin := _catalog.get_relic("verfluchte_muenze")
+	var worst := _modifiers_of(["verfluchte_muenze"] as Array[String], 0.0)
+
+	assert_eq(coin.rolls.size(), 0)
+	assert_almost_eq(worst.enemy_hp_mult, 1.25, 0.0001)
 
 
 func test_the_enemy_scaling_applies_the_hp_factor() -> void:

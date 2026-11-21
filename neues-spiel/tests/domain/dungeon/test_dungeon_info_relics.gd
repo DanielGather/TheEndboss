@@ -51,7 +51,7 @@ func test_every_relic_is_listed_with_its_range_grouped_by_kind() -> void:
 	assert_has(
 		_texts_of(data, "Relikte: Fluch"),
 		(
-			"Verfluchte Münze (Verflucht, 2 Sockel): Du startest mit 2 Level-ups. Gegner haben"
-			+ " 25–15 % mehr Leben."
+			"Verfluchte Münze (Verflucht, 2 Sockel): Du startest mit 10 Level-ups. Gegner haben"
+			+ " 25 % mehr Leben."
 		)
 	)

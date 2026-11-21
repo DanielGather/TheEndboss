@@ -5,33 +5,26 @@
 [ext_resource type="Script" path="res://src/config/relics/relic_modifier_effect.gd" id="3_effect"]
 [ext_resource type="Script" path="res://src/config/relics/relic_effect.gd" id="4_base"]
 
-[sub_resource type="Resource" id="Resource_roll0"]
-script = ExtResource("2_roll")
-label = "Gegner-Leben"
-min_value = 0.15
-max_value = 0.25
-step = 0.01
-higher_is_better = false
-
 [sub_resource type="Resource" id="Resource_effect0"]
 script = ExtResource("3_effect")
 roll_index = -1
-value = 2.0
+value = 10.0
 target = 5
 
 [sub_resource type="Resource" id="Resource_effect1"]
 script = ExtResource("3_effect")
+roll_index = -1
+value = 0.25
 target = 18
 
 [resource]
 script = ExtResource("1_def")
 id = "verfluchte_muenze"
 display_name = "Verfluchte Münze"
-description = "Du startest mit 2 Level-ups. Gegner haben {w1} mehr Leben."
-short_description = "2 Start-Level-ups"
+description = "Du startest mit 10 Level-ups. Gegner haben 25 % mehr Leben."
+short_description = "10 Start-Level-ups"
 size = 1
 tier = 2
 category = 3
-rolls = Array[ExtResource("2_roll")]([SubResource("Resource_roll0")])
 effects = Array[ExtResource("4_base")]([SubResource("Resource_effect0"), SubResource("Resource_effect1")])
-drawback_text = "Gegner haben {w1} mehr Leben."
+drawback_text = "Gegner haben 25 % mehr Leben."
