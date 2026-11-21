@@ -7,3 +7,4 @@
 script = ExtResource("1_script")
 close_icon = ExtResource("2_close")
 close_tooltip = "Schließen"
+max_panel_size_px = Vector2(2000, 1150)
