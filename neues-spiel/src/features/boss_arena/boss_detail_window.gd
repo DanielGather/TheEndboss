@@ -133,7 +133,10 @@ func show_pages(rules: DungeonInfoData, tier_info: DungeonInfoData, animated: bo
 	_show_page(_tabs.get_selected(), animated)
 
 
+## Öffnet das Fenster auf dem ersten Reiter (die Reiter der Bosse unterscheiden sich).
 func open() -> void:
+	_tabs.select(0)
+	_show_page(0, false)
 	_modal.open()
 	_portrait.playing = not InterfaceService.is_motion_reduced()
 	_fight_button.grab_focus()

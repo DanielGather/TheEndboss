@@ -72,3 +72,17 @@ func test_the_soul_shepherd_explains_his_equipment_scaling_before_the_fight() ->
 		window.get_info_panel().get_line_texts("Dieser Kampf"),
 		["Ziele haben × 1 Leben, Mechaniken machen × 1 Schaden, Heilung 50 %."] as Array[String]
 	)
+
+
+func test_a_newly_opened_window_starts_with_the_abilities() -> void:
+	# Die Reiter der Bosse unterscheiden sich (der Seelenhirte hat "Ausrüstung"): Ein Reiter von
+	# vorher stünde sonst auf einer anderen Seite.
+	var window := _open_warlock()
+	window.select_tab(2)
+	window.close()
+
+	_panel.get_tiles()[2].activated.emit()
+
+	assert_eq(window.get_selected_tab(), 0)
+	var rules := _panel.roster.get_entry("soul_shepherd").build_rules_info()
+	assert_eq(window.get_info_panel().get_section_headings()[0], rules.sections[0].heading)
