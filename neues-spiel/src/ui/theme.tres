@@ -866,25 +866,6 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 12
 shadow_offset = Vector2(0, 4)
 
-[sub_resource type="StyleBoxFlat" id="sb_tile_selected"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-bg_color = Color(0.10196079, 0.16470589, 0.14509805, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0.062745094, 0.7254902, 0.5058823, 0.18)
-shadow_size = 12
-shadow_offset = Vector2(0, 4)
-
 [sub_resource type="StyleBoxFlat" id="sb_badge"]
 content_margin_left = 10.0
 content_margin_top = 3.0
@@ -903,6 +884,51 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="sb_modal"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0.0627451, 0.10196079, 0.09019608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14117648, 0.21960784, 0.18431373, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 32
+shadow_offset = Vector2(0, 12)
+
+[sub_resource type="StyleBoxFlat" id="sb_tab"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="sb_tab_hover"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(1, 1, 1, 0.04)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+
+[sub_resource type="StyleBoxFlat" id="sb_tab_marker"]
+bg_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxEmpty" id="sb_bare"]
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -915,6 +941,8 @@ AppTitleLabel/font_sizes/font_size = 38
 BadgeLabel/base_type = &"Label"
 BadgeLabel/font_sizes/font_size = 17
 BadgeLabel/fonts/font = ExtResource("inv_font_bold")
+BarePanel/base_type = &"PanelContainer"
+BarePanel/styles/panel = SubResource("sb_bare")
 BannerLabel/base_type = &"Label"
 BannerLabel/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 BannerLabel/colors/font_outline_color = Color(0.047058824, 0.07450981, 0.06666667, 1)
@@ -1022,6 +1050,18 @@ HudTimerLabel/colors/font_shadow_color = Color(0, 0, 0, 0.9)
 HudTimerLabel/constants/shadow_offset_x = 0
 HudTimerLabel/constants/shadow_offset_y = 2
 HudTimerLabel/font_sizes/font_size = 36
+IconButton/base_type = &"Button"
+IconButton/colors/icon_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+IconButton/colors/icon_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+IconButton/colors/icon_hover_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+IconButton/colors/icon_normal_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+IconButton/colors/icon_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+IconButton/styles/disabled = SubResource("sb_nav_item")
+IconButton/styles/focus = SubResource("sb_1")
+IconButton/styles/hover = SubResource("sb_nav_item_hover")
+IconButton/styles/hover_pressed = SubResource("sb_nav_item_hover")
+IconButton/styles/normal = SubResource("sb_nav_item")
+IconButton/styles/pressed = SubResource("sb_nav_item_hover")
 InventoryAccentLabel/base_type = &"Label"
 InventoryAccentLabel/colors/font_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
 InventoryAccentLabel/font_sizes/font_size = 15
@@ -1067,6 +1107,13 @@ InventoryWindowHeader/styles/panel = SubResource("inv_header")
 InventoryWindowPanel/base_type = &"PanelContainer"
 InventoryWindowPanel/styles/panel = SubResource("inv_window")
 Label/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+ModalMargin/base_type = &"MarginContainer"
+ModalMargin/constants/margin_bottom = 60
+ModalMargin/constants/margin_left = 160
+ModalMargin/constants/margin_right = 160
+ModalMargin/constants/margin_top = 60
+ModalPanel/base_type = &"PanelContainer"
+ModalPanel/styles/panel = SubResource("sb_modal")
 NavButton/base_type = &"Button"
 NavButton/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
 NavButton/colors/font_disabled_color = Color(0.49803922, 0.5921569, 0.54901963, 0.5)
@@ -1179,6 +1226,21 @@ StatRowButton/styles/hover = SubResource("sb_36")
 StatRowButton/styles/hover_pressed = SubResource("sb_37")
 StatRowButton/styles/normal = SubResource("sb_35")
 StatRowButton/styles/pressed = SubResource("sb_37")
+TabButton/base_type = &"Button"
+TabButton/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+TabButton/colors/font_disabled_color = Color(0.49803922, 0.5921569, 0.54901963, 0.5)
+TabButton/colors/font_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+TabButton/colors/font_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+TabButton/colors/font_hover_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+TabButton/colors/font_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+TabButton/styles/disabled = SubResource("sb_tab")
+TabButton/styles/focus = SubResource("sb_1")
+TabButton/styles/hover = SubResource("sb_tab_hover")
+TabButton/styles/hover_pressed = SubResource("sb_tab_hover")
+TabButton/styles/normal = SubResource("sb_tab")
+TabButton/styles/pressed = SubResource("sb_tab")
+TabMarker/base_type = &"Panel"
+TabMarker/styles/panel = SubResource("sb_tab_marker")
 Tile/base_type = &"PanelContainer"
 Tile/styles/panel = SubResource("sb_tile")
 TileFlow/base_type = &"HFlowContainer"
@@ -1186,14 +1248,13 @@ TileFlow/constants/h_separation = 16
 TileFlow/constants/v_separation = 16
 TileHover/base_type = &"PanelContainer"
 TileHover/styles/panel = SubResource("sb_tile_hover")
-TileSelected/base_type = &"PanelContainer"
-TileSelected/styles/panel = SubResource("sb_tile_selected")
 TightHBox/base_type = &"HBoxContainer"
 TightHBox/constants/separation = 0
 TightVBox/base_type = &"VBoxContainer"
 TightVBox/constants/separation = 0
 TooltipPanel/base_type = &"PopupPanel"
 TooltipPanel/styles/panel = SubResource("sb_39")
+UiTabs/constants/marker_thickness = 3
 UpgradeCardButton/base_type = &"Button"
 UpgradeCardButton/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 UpgradeCardButton/colors/font_disabled_color = Color(0.8901961, 0.9372549, 0.9137255, 0.5)

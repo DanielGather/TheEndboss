@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/boss_detail_window.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_modal.tscn" id="2_modal"]
+[ext_resource type="Script" path="res://src/ui/sprite_portrait.gd" id="3_portrait"]
+[ext_resource type="PackedScene" path="res://src/ui/rating_badge.tscn" id="4_badge"]
+[ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="5_tabs"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_panel.tscn" id="6_info"]
+
+[node name="BossDetailWindow" type="Control"]
+top_level = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Modal" parent="." instance=ExtResource("2_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Columns" type="HBoxContainer" parent="Modal"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"WideGapHBox"
+
+[node name="Left" type="VBoxContainer" parent="Modal/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PortraitArea" type="Control" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Modal/Columns/Left/PortraitArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Portrait" type="Control" parent="Modal/Columns/Left/PortraitArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_portrait")
+
+[node name="RecordLabel" type="Label" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TierBox" type="VBoxContainer" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="TierLabel" type="Label" parent="Modal/Columns/Left/TierBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="TierStrip" type="HFlowContainer" parent="Modal/Columns/Left/TierBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TierDetails" type="VBoxContainer" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ScalingLabel" type="Label" parent="Modal/Columns/Left/TierDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Affixes" type="HFlowContainer" parent="Modal/Columns/Left/TierDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RewardLabel" type="Label" parent="Modal/Columns/Left/TierDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PowerBox" type="VBoxContainer" parent="Modal/Columns/Left/TierDetails"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="PowerLabel" type="Label" parent="Modal/Columns/Left/TierDetails/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+autowrap_mode = 3
+
+[node name="PowerBar" type="ProgressBar" parent="Modal/Columns/Left/TierDetails/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"XpProgressBar"
+show_percentage = false
+
+[node name="RatingBadge" parent="Modal/Columns/Left/TierDetails" instance=ExtResource("4_badge")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Modal/Columns/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="FightButton" type="Button" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Right" type="VBoxContainer" parent="Modal/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Tabs" type="Container" parent="Modal/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_tabs")
+
+[node name="Scroll" type="ScrollContainer" parent="Modal/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="InfoPanel" parent="Modal/Columns/Right/Scroll" instance=ExtResource("6_info")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BarePanel"
