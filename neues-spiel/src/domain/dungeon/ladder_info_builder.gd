@@ -14,8 +14,7 @@ static func build(content: GameContent, texts: DungeonInfoUiConfig) -> Array[Inf
 
 	var dungeons := InfoSection.create(texts.ladder_dungeon_heading, category)
 	for dungeon in content.dungeon.get_dungeons_sorted():
-		if dungeon.max_tier > 0:
-			dungeons.add(InfoLine.create(_describe_dungeon(dungeon, texts)))
+		dungeons.add(InfoLine.create(_describe_dungeon(dungeon, texts)))
 
 	var bosses := InfoSection.create(texts.ladder_boss_heading, category)
 	bosses.add(InfoLine.create(texts.ladder_boss_text))
@@ -35,12 +34,16 @@ static func build(content: GameContent, texts: DungeonInfoUiConfig) -> Array[Inf
 	return [power, dungeons, bosses, affixes] as Array[InfoSection]
 
 
+## Ein Dungeon mit der Zahl seiner Stufen, ohne höchste Stufe (`max_tier` 0) mit dem Hinweis, dass
+## sie nie enden (Wunsch von Daniel vom 21.11.2026).
 static func _describe_dungeon(dungeon: DungeonDef, texts: DungeonInfoUiConfig) -> String:
 	var values := {
 		"dungeon": dungeon.display_name,
 		"tiers": str(dungeon.max_tier - dungeon.min_tier + 1),
 		"points": _whole(dungeon.drop_chance_bonus_points_per_tier),
 	}
+	if dungeon.max_tier == 0:
+		return texts.ladder_dungeon_unlimited_format.format(values)
 	return texts.ladder_dungeon_format.format(values)
 
 

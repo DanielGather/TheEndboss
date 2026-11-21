@@ -319,6 +319,12 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var ladder_dungeon_format: String = (
 	"{dungeon}: {tiers} Stufen," + " Drop-Chance +{points} %-Punkte je Stufe"
 )
+## Ein Dungeon ohne höchste Stufe (`max_tier` 0); Platzhalter `{dungeon}` und `{points}`
+## (Prozentpunkte je Stufe).
+@export var ladder_dungeon_unlimited_format: String = (
+	"{dungeon}: Stufen ohne Ende, jede schwerer als die vorige,"
+	+ " Drop-Chance +{points} %-Punkte je Stufe"
+)
 ## Überschrift der Boss-Stufen.
 @export var ladder_boss_heading: String = "Boss-Stufen"
 ## Erklärung der Boss-Stufen.
@@ -541,6 +547,7 @@ func validate() -> Array[String]:
 		"ladder_power_text": PackedStringArray(),
 		"ladder_dungeon_heading": PackedStringArray(),
 		"ladder_dungeon_format": PackedStringArray(["dungeon", "tiers", "points"]),
+		"ladder_dungeon_unlimited_format": PackedStringArray(["dungeon", "points"]),
 		"ladder_boss_heading": PackedStringArray(),
 		"ladder_boss_text": PackedStringArray(),
 		"ladder_boss_tier_format":

@@ -34,7 +34,9 @@ const ALL_SIDES: int = 15
 ## Credits pro Sekunde auf Stufe 1 und in Minute 0 (mindestens 0). Beispiel: 1.2.
 @export var base_credits_per_sec: float = 1.2
 ## Multiplikator der Credit-Rate je Stufe (Eingabe: Stufe - 1). Beispiel: Linear mit 0.03 = +3 % je
-## Stufe. Bewusst klein: Die Schwierigkeit wächst über die Gegnerwerte, nicht doppelt.
+## Stufe. Bewusst klein: Die Schwierigkeit wächst über die Gegnerwerte, nicht doppelt. Ohne
+## Obergrenze, damit endlose Dungeons auf jeder Stufe mehr Gegner bringen (Wunsch von Daniel vom
+## 21.11.2026).
 @export var credits_per_tier: ScalingCurve
 ## Multiplikator der Credit-Rate je Laufzeit (Eingabe: Minuten). Beispiel: Linear mit 0.35 = +35 %
 ## je Minute.

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Dungeons ohne Ende: Die Krypta hat keine höchste Stufe mehr. Du beginnst auf Stufe 1; hast du eine Stufe geschafft, erhöht der Pfeil rechts neben der Stufe auf die nächste, der Pfeil links geht zurück. Jede Stufe ist schwerer als die vorige: Gegner haben mehr Leben (×1,18 je Stufe) und machen mehr Schaden (×1,1 je Stufe), und der Spielleiter bekommt je Stufe 3 % mehr Credits für Gegner – jetzt ohne Obergrenze (bisher hörte das bei Stufe 51 auf). Tempo und Angriffstempo der Gegner bleiben gedeckelt, damit Ausweichen möglich bleibt. Die Drop-Chance steigt weiter um 10 Prozentpunkte je Stufe (bis 100 %). Das Regeln-Fenster nennt die Krypta unter „Dungeon-Stufen“ mit „Stufen ohne Ende“
 - Auf großen Bildschirmen (z. B. 2560 × 1440) werden das Boss- und das Dungeon-Fenster nicht mehr riesig, sondern bleiben in einer angenehmen Größe mittig
 - Im Lauf: Level-up-Karten heben sich bei Hover leicht an; legendäre Karten fliegen weiter ein (mit „Animationen reduzieren“ nicht). Das Pausenmenü hat den neuen Fensterrahmen und zoomt weich auf. Im Ergebnis eines Dungeon-Laufs zählen Dauer, Level, Kills und Schaden von 0 hoch
 - Einheitliche Fenster: Taschen, Stationen (Schmelzofen, Schmiede, Juwelier), Regel- und Info-Fenster, Einstellungen, Patchnotes und der Ladefehler-Dialog haben denselben Rahmen mit weichen Ecken und Schatten wie das Boss- und Dungeon-Fenster; die schwebenden Fenster schließen mit demselben ✕-Symbol. Patchnotes und Ladefehler zoomen weich auf und zu

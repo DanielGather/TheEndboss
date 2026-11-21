@@ -80,8 +80,9 @@ func test_an_unknown_dungeon_or_tier_gives_no_result() -> void:
 	var fighter := _figure("Kein Gear")
 
 	assert_null(DungeonSimulationRunner.run_dungeon("nowhere", 1, fighter, _content, 1))
+	# Die Krypta hat keine höchste Stufe mehr (Wunsch von Daniel vom 21.11.2026): unbekannt ist nur
+	# eine Stufe unter der ersten.
 	assert_null(DungeonSimulationRunner.run_dungeon("crypt", 0, fighter, _content, 1))
-	assert_null(DungeonSimulationRunner.run_dungeon("crypt", 99, fighter, _content, 1))
 
 
 func test_run_many_simulates_with_consecutive_seeds() -> void:

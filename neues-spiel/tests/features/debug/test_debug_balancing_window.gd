@@ -32,8 +32,8 @@ func test_the_table_shows_the_default_range_with_the_headers_of_the_config() -> 
 	var ui := game_content.dungeon.balancing_ui
 	var tree := _window.get_tree_control()
 
-	# Nur Stufen, die der Dungeon hat: Die Krypta hat 4 (PRD Balancing-Leiter 6).
-	assert_eq(_window.get_rows().size(), mini(ui.default_to_tier, 4) - ui.default_from_tier + 1)
+	# Die Krypta hat keine höchste Stufe mehr (Wunsch von Daniel vom 21.11.2026): der ganze Bereich.
+	assert_eq(_window.get_rows().size(), ui.default_to_tier - ui.default_from_tier + 1)
 	assert_eq(tree.columns, BalancingRow.get_headers(ui).size())
 	assert_eq(tree.get_column_title(0), ui.column_tier)
 	assert_eq(tree.get_root().get_child_count(), _window.get_rows().size())

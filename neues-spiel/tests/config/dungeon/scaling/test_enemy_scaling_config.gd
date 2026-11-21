@@ -89,7 +89,10 @@ func test_the_director_has_the_defaults_of_the_prd() -> void:
 	assert_eq(_director.pack_spread_px, 60.0)
 	assert_eq(_director.spawn_sides, DirectorConfig.ALL_SIDES)
 	assert_almost_eq(_director.credits_per_tier.evaluate(10.0), 1.3, TOLERANCE)
-	assert_almost_eq(_director.credits_per_tier.evaluate(1000.0), 2.5, TOLERANCE, "max 2.5")
+	# Ohne Obergrenze (Wunsch von Daniel vom 21.11.2026, vorher höchstens ×2,5): endlose Dungeons.
+	assert_almost_eq(
+		_director.credits_per_tier.evaluate(1000.0), 31.0, TOLERANCE, "1 + 0,03 x 1000"
+	)
 	assert_almost_eq(_director.credits_per_minute.evaluate(2.0), 1.7, TOLERANCE)
 
 

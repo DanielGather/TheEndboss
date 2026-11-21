@@ -29,14 +29,15 @@ func test_all_dungeon_files_are_valid() -> void:
 		assert_eq((dungeon as DungeonDef).validate(), [] as Array[String], dungeon.resource_path)
 
 
-func test_the_crypt_has_four_tiers_with_more_loot_each() -> void:
-	# PRD Balancing-Leiter 6: jeder Dungeon 4 Stufen, je Stufe +10 Prozentpunkte Drop-Chance.
+func test_the_crypt_has_tiers_without_end_with_more_loot_each() -> void:
+	# Wunsch von Daniel vom 21.11.2026: Dungeons lassen sich ohne Ende hochstufen (vorher 4 Stufen,
+	# PRD Balancing-Leiter 6). Je Stufe +10 Prozentpunkte Drop-Chance.
 	assert_eq(_dungeon.id, "crypt")
 	assert_eq(_dungeon.display_name, "Krypta")
 	assert_eq(_dungeon.min_tier, 1)
-	assert_eq(_dungeon.max_tier, 4)
-	assert_true(_dungeon.has_tier(4))
-	assert_false(_dungeon.has_tier(5))
+	assert_eq(_dungeon.max_tier, 0, "0 = unbegrenzt")
+	assert_true(_dungeon.has_tier(5))
+	assert_true(_dungeon.has_tier(500))
 	assert_eq(_dungeon.get_drop_chance_bonus_points(1), 0.0)
 	assert_eq(_dungeon.get_drop_chance_bonus_points(4), 30.0)
 

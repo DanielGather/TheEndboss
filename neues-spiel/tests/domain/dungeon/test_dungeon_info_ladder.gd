@@ -2,8 +2,9 @@ extends DungeonInfoTestCase
 
 # Neu (PRD Balancing-Leiter, Regel 12): Das Regeln-Fenster hat die Seite „Stärke und Stufen“: die
 # Spielerstärke, die Dungeon-Stufen mit Beute-Zuschlag, jede Boss-Stufe mit Affixen, Belohnung und
-# Zielstärke und alle Boss-Affixe. Echter Inhalt: Krypta 4 Stufen, +10 Prozentpunkte; Warlock
-# Stufe 1 Ziel 150, Stufe 3 Gepanzert und Wütend, +1 Karte in "Gut"; 6 Affixe.
+# Zielstärke und alle Boss-Affixe. Echter Inhalt: Krypta ohne Ende (Wunsch von Daniel vom
+# 21.11.2026), +10 Prozentpunkte; Warlock Stufe 1 Ziel 150, Stufe 3 Gepanzert und Wütend, +1 Karte
+# in "Gut"; 6 Affixe.
 
 
 func _sections() -> Array[InfoSection]:
@@ -22,17 +23,27 @@ func test_the_page_has_power_dungeons_bosses_and_affixes() -> void:
 	assert_eq(sections[3].lines.size(), 6)
 
 
-func test_the_crypt_names_its_tiers_and_loot_bonus() -> void:
-	# Die Seite liest die Dungeons der Inhalte (die echte Krypta mit Zuschlag).
+func test_the_crypt_says_its_tiers_never_end_and_names_its_loot_bonus() -> void:
+	# Die Seite liest die Dungeons der Inhalte (die echte Krypta mit Zuschlag, ohne Obergrenze).
 	var crypt := _game_content.dungeon.get_first_dungeon()
 
 	assert_eq(
 		_texts_of(_build(), "Dungeon-Stufen")[0],
 		(
-			"%s: 4 Stufen, Drop-Chance +%d %%-Punkte je Stufe"
+			"%s: Stufen ohne Ende, jede schwerer als die vorige, Drop-Chance +%d %%-Punkte je Stufe"
 			% [crypt.display_name, roundi(crypt.drop_chance_bonus_points_per_tier)]
 		)
 	)
+
+
+func test_a_dungeon_with_an_upper_limit_names_its_tier_count() -> void:
+	var limited := _game_content.dungeon.get_first_dungeon().duplicate() as DungeonDef
+	limited.max_tier = 4
+	_game_content.dungeon.dungeons = [limited] as Array[DungeonDef]
+
+	var sections := LadderInfoBuilder.build(_game_content, _game_content.dungeon.info_ui)
+
+	assert_string_starts_with(sections[1].lines[0].text, "%s: 4 Stufen" % limited.display_name)
 
 
 func test_a_boss_tier_line_names_affixes_reward_and_target() -> void:
