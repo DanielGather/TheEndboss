@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/features/boss_arena/boss_tile.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/portrait_tile.gd" id="1_script"]
 [ext_resource type="Script" path="res://src/ui/sprite_portrait.gd" id="2_portrait"]
 [ext_resource type="PackedScene" path="res://src/ui/rating_badge.tscn" id="3_badge"]
 
-[node name="BossTile" type="PanelContainer"]
+[node name="PortraitTile" type="PanelContainer"]
 script = ExtResource("1_script")
 
 [node name="Body" type="VBoxContainer" parent="."]

@@ -4,12 +4,21 @@ extends PanelContainer
 ## Inhalt, den man anklickt (Drücken und Loslassen auf der Kachel) oder mit Enter/Leertaste auslöst
 ## (`activated`). Hover und Tastaturfokus heben sie leicht an (`UiMotion.hover`) und zeigen den
 ## Hover-Rahmen. Der Inhalt lässt die Maus durch (`mouse_filter` IGNORE), sonst verlöre die Kachel
-## beim Überfahren den Hover. Aussehen im Theme: Varianten `Tile` und `TileHover`.
+## beim Überfahren den Hover. Eine gesperrte Kachel (`is_locked`) lässt sich nicht auslösen und
+## zeigt den normalen Mauszeiger. Aussehen im Theme: Varianten `Tile` und `TileHover`.
 
 ## Die Kachel wurde ausgelöst (Klick, Enter, Leertaste).
 signal activated
 ## Hover oder Fokus hat begonnen oder geendet.
 signal hover_changed(is_hovered: bool)
+
+## Gesperrt: Klick, Enter und Leertaste lösen nichts aus.
+var is_locked: bool = false:
+	set(locked):
+		is_locked = locked
+		mouse_default_cursor_shape = (
+			Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
+		)
 
 var _is_mouse_over: bool = false
 var _has_keyboard_focus: bool = false
@@ -33,6 +42,8 @@ func is_hovered() -> bool:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if is_locked:
+		return
 	var mouse_event := event as InputEventMouseButton
 	if mouse_event != null and mouse_event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()

@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD UI-Überarbeitung, Etappe 5): `UiTile` ist eine Kachel, die man anklickt
 # oder mit Enter/Leertaste auslöst (`activated`). Hover und Fokus heben sie leicht an
-# (`UiMotion.hover`) und zeigen den Hover-Rahmen; eine gewählte Kachel hat den Rahmen der Auswahl.
+# (`UiMotion.hover`) und zeigen den Hover-Rahmen. Eine gesperrte Kachel (Etappe 7) lässt sich nicht
+# auslösen.
 
 var _tile: UiTile
 
@@ -116,3 +117,22 @@ func test_with_reduced_motion_hover_lifts_at_once() -> void:
 
 func test_the_tile_grows_from_its_center() -> void:
 	assert_eq(_tile.pivot_offset_ratio, Vector2(0.5, 0.5))
+
+
+func test_a_locked_tile_cannot_be_activated() -> void:
+	_tile.is_locked = true
+	watch_signals(_tile)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	_tile._gui_input(click)
+	click = click.duplicate() as InputEventMouseButton
+	click.pressed = false
+	_tile._gui_input(click)
+	var enter := InputEventAction.new()
+	enter.action = &"ui_accept"
+	enter.pressed = true
+	_tile._gui_input(enter)
+
+	assert_signal_not_emitted(_tile, "activated")
+	assert_eq(_tile.mouse_default_cursor_shape, Control.CURSOR_ARROW)

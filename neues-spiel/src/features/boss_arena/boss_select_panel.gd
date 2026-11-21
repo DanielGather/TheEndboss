@@ -18,7 +18,7 @@ extends VBoxContainer
 ## Hauptszene erkennt Panels mit diesem Wunsch am Namen des Signals.
 signal fullscreen_scene_requested(scene: PackedScene)
 
-const BossTileScene = preload("res://src/features/boss_arena/boss_tile.tscn")
+const PortraitTileScene = preload("res://src/ui/portrait_tile.tscn")
 
 ## Die Texte des Fensters.
 @export var ui_config: BossSelectUiConfig
@@ -78,10 +78,10 @@ func refresh() -> void:
 
 
 ## Die Kacheln von links nach rechts (nur lesen).
-func get_tiles() -> Array[BossTile]:
-	var tiles: Array[BossTile] = []
+func get_tiles() -> Array[PortraitTile]:
+	var tiles: Array[PortraitTile] = []
 	for tile in _tiles.get_children():
-		tiles.append(tile as BossTile)
+		tiles.append(tile as PortraitTile)
 	return tiles
 
 
@@ -93,10 +93,17 @@ func get_detail_window() -> BossDetailWindow:
 ## Die Kachel des Bosses: Bild mit Akzentfarbe, Name, höchste freie Stufe, Bilanz und deren
 ## Bewertung. Ein Klick öffnet sein Detailfenster.
 func _add_tile(encounter: BossEncounterConfig, entry: BossEntry) -> void:
-	var tile := BossTileScene.instantiate() as BossTile
+	var tile := PortraitTileScene.instantiate() as PortraitTile
 	tile.custom_minimum_size.x = ui_config.tile_min_width_px
 	_tiles.add_child(tile)
-	tile.show_portrait(entry, ui_config.portrait_glow_alpha, ui_config.portrait_height_px)
+	tile.show_portrait(
+		entry.portrait,
+		entry.portrait_frame_size,
+		entry.portrait_scale,
+		entry.accent_color,
+		ui_config.portrait_glow_alpha,
+		ui_config.portrait_height_px
+	)
 	var tier_text := ""
 	if encounter.tiers != null:
 		var highest := GameState.get_highest_unlocked_boss_tier(encounter.boss_id)

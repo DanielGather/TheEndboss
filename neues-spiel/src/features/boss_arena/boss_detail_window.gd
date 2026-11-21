@@ -78,7 +78,7 @@ func show_boss(boss_name: String, record_text: String, entry: BossEntry) -> void
 	_modal.set_accent(entry.accent_color)
 	_tabs.set_marker_color(entry.accent_color)
 	_record_label.text = record_text
-	_glow.texture = BossTile.build_glow(entry.accent_color, _ui_config.portrait_glow_alpha)
+	_glow.texture = PortraitTile.build_glow(entry.accent_color, _ui_config.portrait_glow_alpha)
 	if _portrait.get_clip() != entry.portrait:
 		_portrait.show_clip(
 			entry.portrait,

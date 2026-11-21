@@ -1,9 +1,10 @@
-class_name BossTile
+class_name PortraitTile
 extends UiTile
-## Die Kachel eines Bosses in der Boss-Auswahl (PRD UI-Überarbeitung, Etappe 5): sein Bild mit einem
-## Schein in seiner Akzentfarbe, Name, höchste freie Stufe, Bilanz und die Bewertung als Plakette.
-## Bei Hover läuft das Bild, außer mit "Animationen reduzieren". Ein Baustein: Er kennt weder den
-## `GameState` noch die Arena, er zeigt, was ihm die `show_*`-Funktionen sagen.
+## Eine Kachel mit Bild (PRD UI-Überarbeitung, Etappe 5 für Bosse, Etappe 7 auch für Dungeons): ein
+## Clip einer Figur vor einem Schein in der Akzentfarbe des Inhalts, Name, Stufe, Bilanz und die
+## Bewertung als Plakette. Bei Hover läuft das Bild, außer mit "Animationen reduzieren". Ein
+## Baustein: Er kennt weder den `GameState` noch die Configs, er zeigt, was ihm die
+## `show_*`-Funktionen sagen.
 
 var _accent_color: Color = Color.WHITE
 var _rating_color: Color = Color.WHITE
@@ -22,7 +23,7 @@ func _ready() -> void:
 	hover_changed.connect(_on_hover_changed)
 
 
-## Name, Stufe ("Stufe 2 / 4"; leer = keine Stufen) und Bilanz.
+## Name, Stufe ("Stufe 2 / 4"; leer = keine Stufen) und Bilanz oder Fortschritt.
 func show_texts(boss_name: String, tier_text: String, record_text: String) -> void:
 	_name_label.text = boss_name
 	_tier_label.text = tier_text
@@ -30,20 +31,28 @@ func show_texts(boss_name: String, tier_text: String, record_text: String) -> vo
 	_record_label.text = record_text
 
 
-## Die Bewertung der höchsten freien Stufe.
+## Die Bewertung (Wort und Farbe).
 func show_rating(word: String, color: Color) -> void:
 	_rating_color = color
 	_rating_badge.show_rating(word, color)
 	_rating_badge.visible = true
 
 
-## Das Bild des Bosses (Clip, Bildgröße, Vergrößerung und Akzentfarbe aus seinem Eintrag), dahinter
+## Das Bild: dieser Clip (Bildgröße des Sheets, feste Vergrößerung; null = nur der Schein), dahinter
 ## ein Schein in der Akzentfarbe mit dieser Deckkraft, in einem Bildbereich dieser Höhe.
-func show_portrait(entry: BossEntry, glow_alpha: float, height_px: int) -> void:
-	_accent_color = entry.accent_color
+func show_portrait(
+	clip: SpriteClipDef,
+	frame_size: int,
+	pixel_scale: float,
+	accent_color: Color,
+	glow_alpha: float,
+	height_px: int
+) -> void:
+	_accent_color = accent_color
 	_portrait_area.custom_minimum_size.y = height_px
-	_glow.texture = build_glow(entry.accent_color, glow_alpha)
-	_portrait.show_clip(entry.portrait, entry.portrait_frame_size, entry.portrait_scale)
+	_glow.texture = build_glow(accent_color, glow_alpha)
+	if clip != null:
+		_portrait.show_clip(clip, frame_size, pixel_scale)
 
 
 func get_name_text() -> String:
