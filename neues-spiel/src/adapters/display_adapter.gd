@@ -18,11 +18,14 @@ func _init(display_config: DisplayConfig = null) -> void:
 
 
 ## Der Modus, in den ein Fenster im Modus `current_mode` beim Umschalten wechselt: ein Vollbild geht
-## ins Fenster zurück, alles andere (Fenster, maximiert, minimiert) ins Vollbild.
+## ins Fenster zurück, alles andere (Fenster, maximiert, minimiert) ins exklusive Vollbild. Nicht
+## der rahmenlose Modus: Der macht das Fenster unter Windows 2 px größer als den Bildschirm, und mit
+## dem OpenGL-Renderer blieben die obersten Pixelzeilen ungezeichnet und flackerten (Daniel,
+## 21.11.2026).
 static func next_window_mode(current_mode: DisplayServer.WindowMode) -> DisplayServer.WindowMode:
 	if is_fullscreen_mode(current_mode):
 		return DisplayServer.WINDOW_MODE_WINDOWED
-	return DisplayServer.WINDOW_MODE_FULLSCREEN
+	return DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
 static func is_fullscreen_mode(window_mode: DisplayServer.WindowMode) -> bool:

@@ -19,13 +19,16 @@ func test_apply_content_scale_sets_the_scale_of_the_window() -> void:
 	assert_almost_eq(window.content_scale_factor, 0.8, 0.0001)
 
 
-func test_a_window_goes_to_fullscreen() -> void:
-	assert_eq(DisplayAdapter.next_window_mode(WINDOWED), FULLSCREEN)
+func test_a_window_goes_to_exclusive_fullscreen() -> void:
+	# Exklusiv, nicht der rahmenlose Modus 3: Der macht das Fenster unter Windows 2 px größer als den
+	# Bildschirm, und mit dem OpenGL-Renderer flackerten die obersten Pixelzeilen (Daniel,
+	# 21.11.2026).
+	assert_eq(DisplayAdapter.next_window_mode(WINDOWED), EXCLUSIVE)
 
 
-func test_a_maximized_or_minimized_window_goes_to_fullscreen() -> void:
-	assert_eq(DisplayAdapter.next_window_mode(DisplayServer.WINDOW_MODE_MAXIMIZED), FULLSCREEN)
-	assert_eq(DisplayAdapter.next_window_mode(DisplayServer.WINDOW_MODE_MINIMIZED), FULLSCREEN)
+func test_a_maximized_or_minimized_window_goes_to_exclusive_fullscreen() -> void:
+	assert_eq(DisplayAdapter.next_window_mode(DisplayServer.WINDOW_MODE_MAXIMIZED), EXCLUSIVE)
+	assert_eq(DisplayAdapter.next_window_mode(DisplayServer.WINDOW_MODE_MINIMIZED), EXCLUSIVE)
 
 
 func test_fullscreen_goes_back_to_a_window() -> void:

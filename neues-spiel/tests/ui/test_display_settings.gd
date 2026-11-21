@@ -31,10 +31,13 @@ func test_every_aspect_ratio_fills_the_screen() -> void:
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand")
 
 
-func test_the_game_starts_in_fullscreen() -> void:
+func test_the_game_starts_in_exclusive_fullscreen() -> void:
+	# Exklusiv: Der rahmenlose Vollbildmodus macht das Fenster unter Windows 2 px größer als den
+	# Bildschirm, und mit dem OpenGL-Renderer flackerten die obersten Pixelzeilen (Daniel,
+	# 21.11.2026).
 	assert_eq(
 		ProjectSettings.get_setting("display/window/size/mode"),
-		DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 	)
 
 
