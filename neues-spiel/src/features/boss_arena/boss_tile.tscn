@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/boss_arena/boss_tile.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/ui/sprite_portrait.gd" id="2_portrait"]
+[ext_resource type="PackedScene" path="res://src/ui/rating_badge.tscn" id="3_badge"]
+
+[node name="BossTile" type="PanelContainer"]
+script = ExtResource("1_script")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PortraitArea" type="Control" parent="Body"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Body/PortraitArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Portrait" type="Control" parent="Body/PortraitArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_portrait")
+
+[node name="NameLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="TierLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="RecordLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="RatingBadge" parent="Body" instance=ExtResource("3_badge")]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2

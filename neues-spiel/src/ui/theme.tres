@@ -831,6 +831,78 @@ content_margin_left = 14.0
 content_margin_top = 16.0
 content_margin_bottom = 4.0
 
+[sub_resource type="StyleBoxFlat" id="sb_tile"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078431375, 0.1254902, 0.10980392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14117648, 0.21960784, 0.18431373, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="sb_tile_hover"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.10196079, 0.16470589, 0.14509805, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.062745094, 0.7254902, 0.5058823, 0.6)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="sb_tile_selected"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.10196079, 0.16470589, 0.14509805, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.062745094, 0.7254902, 0.5058823, 0.18)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="sb_badge"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(1, 1, 1, 0.06)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="sb_dot"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -840,6 +912,9 @@ AccentLabel/font_sizes/font_size = 21
 AppTitleLabel/base_type = &"Label"
 AppTitleLabel/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 AppTitleLabel/font_sizes/font_size = 38
+BadgeLabel/base_type = &"Label"
+BadgeLabel/font_sizes/font_size = 17
+BadgeLabel/fonts/font = ExtResource("inv_font_bold")
 BannerLabel/base_type = &"Label"
 BannerLabel/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 BannerLabel/colors/font_outline_color = Color(0.047058824, 0.07450981, 0.06666667, 1)
@@ -1032,6 +1107,10 @@ PrimaryButton/styles/normal = SubResource("sb_2")
 PrimaryButton/styles/pressed = SubResource("sb_4")
 ProgressBar/styles/background = SubResource("sb_20")
 ProgressBar/styles/fill = SubResource("sb_21")
+RatingBadge/base_type = &"PanelContainer"
+RatingBadge/styles/panel = SubResource("sb_badge")
+RatingDot/base_type = &"Panel"
+RatingDot/styles/panel = SubResource("sb_dot")
 RecipeEntryButton/base_type = &"Button"
 RecipeEntryButton/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
 RecipeEntryButton/colors/font_disabled_color = Color(0.8901961, 0.9372549, 0.9137255, 0.5)
@@ -1100,6 +1179,15 @@ StatRowButton/styles/hover = SubResource("sb_36")
 StatRowButton/styles/hover_pressed = SubResource("sb_37")
 StatRowButton/styles/normal = SubResource("sb_35")
 StatRowButton/styles/pressed = SubResource("sb_37")
+Tile/base_type = &"PanelContainer"
+Tile/styles/panel = SubResource("sb_tile")
+TileFlow/base_type = &"HFlowContainer"
+TileFlow/constants/h_separation = 16
+TileFlow/constants/v_separation = 16
+TileHover/base_type = &"PanelContainer"
+TileHover/styles/panel = SubResource("sb_tile_hover")
+TileSelected/base_type = &"PanelContainer"
+TileSelected/styles/panel = SubResource("sb_tile_selected")
 TightHBox/base_type = &"HBoxContainer"
 TightHBox/constants/separation = 0
 TightVBox/base_type = &"VBoxContainer"

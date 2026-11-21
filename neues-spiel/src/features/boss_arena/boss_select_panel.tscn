@@ -27,6 +27,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
+[node name="Tiles" type="HFlowContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TileFlow"
+
 [node name="Rows" type="VBoxContainer" parent="Panel"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Die Boss-Auswahl zeigt große Kacheln: je Boss sein Bild vor einem Schein in seiner Farbe (Warlock violett, Deathknight eisblau, Seelenhirte grün), Name, höchste freie Stufe, Versuche und Siege und die Bewertung als Plakette. Fährt die Maus über eine Kachel, hebt sie sich und der Boss bewegt sich; beim Öffnen erscheinen die Kacheln nacheinander. Ein Klick wählt den Boss, darunter stehen Stufenwahl und „Kampf beginnen“
 - Neue Seitenleiste statt Kopf- und Fußzeile: oben Titel, Gesamtlevel und Version, darunter die Navigation in Gruppen (Kampf, Figur, Konto) mit Symbolen, unten Einstellungen, Patchnotes und Beenden. Eine Markierung gleitet zum gewählten Eintrag, und eine neue Seite blendet weich ein (mit „Animationen reduzieren“ sofort)
 - Behoben: Im Vollbild flackerte oben am Bildrand eine dünne Linie. Das Spiel startet jetzt im exklusiven Vollbild, F11 und Alt+Enter schalten weiter zwischen Fenster und Vollbild um
 - Behoben: Zahlen und Texte in der Spielwelt (Lebensbalken, Schadenszahlen) waren im Boss-Kampf seit der kleineren UI-Größe unscharf

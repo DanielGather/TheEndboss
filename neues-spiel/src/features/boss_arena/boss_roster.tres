@@ -5,21 +5,50 @@
 [ext_resource type="PackedScene" uid="uid://bfjfkg0cmsj1i" path="res://src/features/boss_arena/boss_arena.tscn" id="3_warlock"]
 [ext_resource type="PackedScene" uid="uid://dgx10q4o3rceo" path="res://src/features/boss_arena/deathknight_arena.tscn" id="4_deathknight"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/soul_shepherd_arena.tscn" id="5_soul_shepherd"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="6_clip"]
+[ext_resource type="Texture2D" uid="uid://bxoyes4p4xuha" path="res://assets/boss/Warlock_Walk.png" id="7_warlock_walk"]
+[ext_resource type="Texture2D" uid="uid://bkrx5xej66or8" path="res://assets/boss/deathknight/Black Knight_C_Idle.png" id="8_deathknight_idle"]
+[ext_resource type="Texture2D" uid="uid://bgsxmsqyga0yt" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="9_soul_shepherd_idle"]
+
+[sub_resource type="Resource" id="Resource_warlock_portrait"]
+script = ExtResource("6_clip")
+sheet = ExtResource("7_warlock_walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[sub_resource type="Resource" id="Resource_deathknight_portrait"]
+script = ExtResource("6_clip")
+sheet = ExtResource("8_deathknight_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="Resource_soul_shepherd_portrait"]
+script = ExtResource("6_clip")
+sheet = ExtResource("9_soul_shepherd_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
 
 [sub_resource type="Resource" id="Resource_warlock"]
 script = ExtResource("2_entry")
 boss_id = "warlock"
 arena_scene = ExtResource("3_warlock")
+accent_color = Color(0.654902, 0.54509807, 0.98039216, 1)
+portrait = SubResource("Resource_warlock_portrait")
+portrait_scale = 4.0
 
 [sub_resource type="Resource" id="Resource_deathknight"]
 script = ExtResource("2_entry")
 boss_id = "deathknight"
 arena_scene = ExtResource("4_deathknight")
+accent_color = Color(0.49019608, 0.827451, 0.9882353, 1)
+portrait = SubResource("Resource_deathknight_portrait")
 
 [sub_resource type="Resource" id="Resource_soul_shepherd"]
 script = ExtResource("2_entry")
 boss_id = "soul_shepherd"
 arena_scene = ExtResource("5_soul_shepherd")
+accent_color = Color(0.5254902, 0.9372549, 0.6745098, 1)
+portrait = SubResource("Resource_soul_shepherd_portrait")
+portrait_scale = 4.0
 
 [resource]
 script = ExtResource("1_roster")
