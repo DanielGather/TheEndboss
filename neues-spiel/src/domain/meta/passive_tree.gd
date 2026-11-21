@@ -1,11 +1,12 @@
 class_name PassiveTree
 extends RefCounted
 ## Der Passivbaum als Graph (Wunsch von Daniel vom 15.11.2026), gebaut aus der `PassiveTreeConfig`:
-## Start in der Mitte; je Gruppe ein Pfad kleiner Knoten vom Start zum Ring, ein Ring kleiner
-## Knoten um den großen Knoten (jeder Ringknoten ist mit dem nächsten und mit dem großen Knoten
-## verbunden) und optional ein Schlüsselknoten hinter dem großen. Benachbarte Gruppen (in der
-## Reihenfolge der Config, die letzte mit der ersten) verbinden die beiden nächsten Ringknoten, wenn
-## sie nah genug beieinander liegen. Reine Rechnung (Regel 5), nach `build` nie verändert.
+## Start in der Mitte; je Gruppe ein Pfad kleiner Knoten vom Start zum Ring, ein Ring kleiner Knoten
+## um den großen Knoten (jeder Ringknoten ist mit dem nächsten und mit dem großen Knoten verbunden)
+## und optional ein Schlüsselknoten hinter dem großen (an ihm oder, liegt ein Ringknoten auf der
+## Linie dorthin, an diesem). Benachbarte Gruppen (in der Reihenfolge der Config, die letzte mit der
+## ersten) verbinden die beiden nächsten Ringknoten, wenn sie nah genug beieinander liegen. Reine
+## Rechnung (Regel 5), nach `build` nie verändert.
 
 const START_ID: String = "start"
 
@@ -131,7 +132,13 @@ func _build_cluster(cluster: PassiveClusterDef, config: PassiveTreeConfig) -> Pa
 		keystone.cluster_id = cluster.id
 		keystone.color = cluster.color
 		_add(keystone)
-		_link(notable.id, keystone.id)
+		# Bei einer geraden Zahl Ringknoten liegt der gegenüber dem Eingang genau auf der Linie vom
+		# großen Knoten zum Schlüsselknoten; der Schlüsselknoten hängt dann an ihm, so wie das Bild
+		# es zeigt (Fehler, den Daniel am 21.11.2026 meldete). Sonst hängt er am großen Knoten.
+		var anchor_id := notable.id
+		if ring_ids.size() % 2 == 0:
+			anchor_id = ring_ids[int(ring_ids.size() / 2.0)]
+		_link(anchor_id, keystone.id)
 	return ring_ids
 
 

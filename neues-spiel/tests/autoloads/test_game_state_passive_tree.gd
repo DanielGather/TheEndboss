@@ -108,7 +108,8 @@ func test_the_boss_fight_gets_only_the_keystone_features() -> void:
 
 func test_the_glass_cannon_trades_life_for_crits() -> void:
 	# Glaskanone (inferno:keystone): +10 % Krit-Chance, +40 % Krit-Schaden, 40 % weniger Leben.
-	var to_notable := PackedStringArray(["inferno:ring:0", "inferno:notable"])
+	# Sie hängt am Ringknoten 3 (seit 21.11.2026).
+	var to_notable := PackedStringArray(["inferno:ring:0", "inferno:notable", "inferno:ring:3"])
 	for index in 5:
 		to_notable.insert(index, "inferno:path:%d" % index)
 	start_with(_with_kills(5000, to_notable))

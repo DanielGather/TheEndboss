@@ -79,7 +79,7 @@ func test_every_link_is_listed_once() -> void:
 
 
 func test_the_real_tree_is_valid_and_has_clusters() -> void:
-	var config := load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
+	var config := _load_real_config()
 
 	assert_eq(config.validate(), [] as Array[String])
 	assert_gt(config.clusters.size(), 3)
@@ -121,3 +121,40 @@ func test_the_power_factors_of_a_keystone_must_be_positive() -> void:
 	assert_eq(problems.size(), 2)
 	assert_true(problems[0].begins_with("keystone_power_dps_factor"), problems[0])
 	assert_true(problems[1].begins_with("keystone_power_ehp_factor"), problems[1])
+
+
+# Fehler (Daniel, 21.11.2026): Bei einer geraden Zahl Ringknoten liegt der Ringknoten gegenüber dem
+# Eingang genau auf der Linie vom großen Knoten zum Schlüsselknoten. Der Schlüsselknoten hing
+# trotzdem am großen Knoten und ließ sich ohne sichtbare Verbindung vergeben; jetzt hängt er an
+# diesem Ringknoten, so wie das Bild es zeigt.
+func test_with_an_even_ring_the_keystone_hangs_on_the_ring_node_in_its_line() -> void:
+	var config := PassiveTreeFixture.build_config()
+	config.clusters[0].ring_node_count = 4
+
+	var tree := PassiveTree.build(config)
+
+	assert_true(tree.are_linked("fire:ring:2", "fire:keystone"))
+	assert_false(tree.are_linked("fire:notable", "fire:keystone"))
+	assert_almost_eq(
+		tree.find_node("fire:ring:2").position,
+		Vector2(350.0, 0.0),
+		Vector2.ONE * 0.01,
+		"zwischen großem Knoten (300) und Schlüsselknoten (400)"
+	)
+
+
+func test_soul_fire_needs_the_outer_ring_node_not_only_soul_hunger() -> void:
+	var tree := PassiveTree.build(_load_real_config())
+	var allocated := PackedStringArray(["seele:ring:0", "seele:notable"])
+	for index in 5:
+		allocated.append("seele:path:%d" % index)
+
+	assert_false(
+		PassiveAllocation.is_reachable(tree, "seele:keystone", allocated), "nur Seelenhunger"
+	)
+	allocated.append("seele:ring:3")
+	assert_true(PassiveAllocation.is_reachable(tree, "seele:keystone", allocated))
+
+
+func _load_real_config() -> PassiveTreeConfig:
+	return load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
