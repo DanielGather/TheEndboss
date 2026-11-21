@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://src/features/inventory_window/inventory_window.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
+[ext_resource type="Resource" path="res://src/config/modal_ui_config.tres" id="3_close"]
 
 [node name="InventoryWindow" type="PanelContainer"]
 texture_filter = 2
 theme_type_variation = &"InventoryWindowPanel"
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
+close_ui = ExtResource("3_close")
 
 [node name="Body" type="VBoxContainer" parent="."]
 layout_mode = 2
@@ -43,7 +45,7 @@ mouse_filter = 1
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"InventoryButton"
+theme_type_variation = &"IconButton"
 
 [node name="Margin" type="MarginContainer" parent="Body"]
 layout_mode = 2
