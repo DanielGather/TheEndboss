@@ -237,6 +237,15 @@ func _on_choose_pressed() -> void:
 		if not new_cards.is_empty():
 			_message = ui_config.master_card_format.format({"cards": ", ".join(new_cards)})
 	refresh()
+	if outcome.is_ok:
+		_flash_selected_node()
+
+
+## Der gewählte Knoten leuchtet kurz auf (PRD UI-Überarbeitung 5.5).
+func _flash_selected_node() -> void:
+	for button in _glyph.get_buttons():
+		if button.rank_index == _selected.x and button.option_index == _selected.y:
+			UiMotion.flash(button)
 
 
 ## Die Namen der Meisterkarten, die die gewählten Talente gerade in den Level-up-Pool bringen.

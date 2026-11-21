@@ -43,6 +43,9 @@ var _time_s: float = 0.0
 ## Sterne als Anteil der Fläche (0 bis 1) und ihre Größe in Pixeln.
 var _stars: PackedVector2Array = PackedVector2Array()
 var _star_sizes: PackedFloat32Array = PackedFloat32Array()
+## Der gerade vergebene Knoten, um den kurz ein Lichtring läuft (leer = keiner), und wie lange noch.
+var _flash_node_id: String = ""
+var _flash_left_s: float = 0.0
 
 
 func _ready() -> void:
@@ -63,12 +66,18 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_time_s += delta
+	if _flash_left_s > 0.0:
+		_flash_left_s -= delta
+		if _flash_left_s <= 0.0:
+			_flash_node_id = ""
 	queue_redraw()
 
 
 ## Zeigt diesen Baum mit diesen vergebenen Knoten und freien Punkten. Beim ersten Mal steht der
 ## Start in der Mitte (`initial_zoom`).
 func show_tree(tree: PassiveTree, allocated: PackedStringArray, available_points: int) -> void:
+	if _tree != null:
+		_flash_new_node(allocated)
 	_tree = tree
 	_allocated = allocated
 	_available_points = available_points
@@ -289,6 +298,32 @@ func _draw_node(node: PassiveNode) -> void:
 			draw_circle(center, radius * 0.28, dot)
 	if node.id == _hovered_id:
 		draw_arc(center, radius + 4.0, 0.0, TAU, CIRCLE_POINTS, ui_config.hover_color, 2.0, true)
+	if node.id == _flash_node_id:
+		_draw_flash(center, radius)
+
+
+## Der Knoten, um den gerade der Lichtring des Freischaltens läuft (leer = keiner).
+func get_flash_node_id() -> String:
+	return _flash_node_id
+
+
+## Ein neu vergebener Knoten leuchtet kurz auf (PRD UI-Überarbeitung 5.5); mit „Animationen
+## reduzieren“ nicht.
+func _flash_new_node(allocated: PackedStringArray) -> void:
+	if InterfaceService.is_motion_reduced():
+		return
+	for node_id in allocated:
+		if not _allocated.has(node_id):
+			_flash_node_id = node_id
+			_flash_left_s = InterfaceService.get_motion().flash_duration_s
+
+
+## Ein Ring, der vom Knoten weg wächst und dabei verblasst.
+func _draw_flash(center: Vector2, radius: float) -> void:
+	var progress := 1.0 - _flash_left_s / InterfaceService.get_motion().flash_duration_s
+	var color := ui_config.ring_allocated_color
+	color.a = 1.0 - progress
+	draw_arc(center, radius * (1.2 + progress * 1.6), 0.0, TAU, CIRCLE_POINTS, color, 3.0, true)
 
 
 func _draw_round_node(

@@ -251,3 +251,31 @@ func test_in_a_release_build_there_is_no_dev_button() -> void:
 	add_child_autofree(page)
 
 	assert_null(page.find_child("DevAddKillsButton", true, false))
+
+
+func test_a_new_point_lights_up_its_node_for_a_moment() -> void:
+	# PRD UI-Überarbeitung 5.5 (Etappe 9): Freischalten leuchtet kurz auf.
+	start_game_with(_with_kills(20))
+	var view := _open_page().get_view()
+	var target := view.world_to_screen(
+		GameState.get_passive_tree().find_node("glut:path:0").position
+	)
+
+	_click(view, target, MOUSE_BUTTON_LEFT)
+
+	assert_eq(view.get_flash_node_id(), "glut:path:0")
+	await wait_seconds(InterfaceService.get_motion().flash_duration_s + 0.1)
+	assert_eq(view.get_flash_node_id(), "")
+
+
+func test_with_reduced_motion_nothing_lights_up() -> void:
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+	start_game_with(_with_kills(20))
+	var view := _open_page().get_view()
+	var target := view.world_to_screen(
+		GameState.get_passive_tree().find_node("glut:path:0").position
+	)
+
+	_click(view, target, MOUSE_BUTTON_LEFT)
+
+	assert_eq(view.get_flash_node_id(), "")

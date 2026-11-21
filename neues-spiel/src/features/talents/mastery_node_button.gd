@@ -2,8 +2,9 @@ class_name MasteryNodeButton
 extends Button
 ## Ein Knoten der Glyphe (PRD Feuerball-Talentbaum 8.2): ein Knopf mit dem Symbol der Option. Der
 ## Zustand zeigt sich nie nur in der Farbe: gesperrt = Schloss statt Symbol und abgeblendet,
-## gewählt = Häkchen dazu und Feuerrahmen, Alternative = abgeblendet, wählbar = pulsiert. Kennt den
-## `GameState` nicht; die Glyphe setzt ihn (`show_node`).
+## gewählt = Häkchen dazu und Feuerrahmen, Alternative = abgeblendet, wählbar = pulsiert. Hover und
+## Fokus heben ihn leicht an (`UiMotion.hover`, PRD UI-Überarbeitung 5.5). Kennt den `GameState`
+## nicht; die Glyphe setzt ihn (`show_node`).
 
 ## Rang (0-basiert) dieses Knotens.
 var rank_index: int = 0
@@ -13,6 +14,13 @@ var option_index: int = 0
 var state: MasteryCalc.NodeState = MasteryCalc.NodeState.LOCKED
 
 var _pulse: Tween = null
+
+
+func _ready() -> void:
+	mouse_entered.connect(UiMotion.hover.bind(self, true))
+	mouse_exited.connect(UiMotion.hover.bind(self, false))
+	focus_entered.connect(UiMotion.hover.bind(self, true))
+	focus_exited.connect(UiMotion.hover.bind(self, false))
 
 
 ## Zeigt den Knoten `node` im Zustand `node_state`; `required_kills` ist die Schwelle seines Rangs.
