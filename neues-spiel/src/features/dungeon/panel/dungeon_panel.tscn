@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/dungeon_world.tscn" id="3_world"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="4_panel"]
-[ext_resource type="PackedScene" path="res://src/features/dungeon/panel/consumable_preparation.tscn" id="5_preparation"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/panel/dungeon_detail_window.tscn" id="5_window"]
 
 [node name="DungeonPanel" type="VBoxContainer"]
 script = ExtResource("1_script")
@@ -26,11 +26,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
-[node name="Bars" type="VBoxContainer" parent="Panel"]
+[node name="Tiles" type="HFlowContainer" parent="Panel"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"WideGapVBox"
+theme_type_variation = &"TileFlow"
 
-[node name="Preparation" parent="Panel" instance=ExtResource("5_preparation")]
+[node name="DetailWindow" parent="." instance=ExtResource("5_window")]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1

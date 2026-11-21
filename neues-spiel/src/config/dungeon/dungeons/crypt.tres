@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://bw3uwi0xx7p7m" path="res://src/config/dungeon/overrides/tier_override_def.gd" id="12_uuk5h"]
 [ext_resource type="Script" uid="uid://quewb01fthq0" path="res://src/config/dungeon/scaling/no_scaling_curve.gd" id="13_none"]
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_loot.tres" id="loot_crypt"]
+[ext_resource type="Resource" path="res://src/config/dungeon/skeleton_melee_sprite.tres" id="portrait_skeleton"]
 
 [sub_resource type="Resource" id="end_timer"]
 script = ExtResource("4_timer")
@@ -92,6 +93,9 @@ spawns = Array[ExtResource("2_entry")]([SubResource("e2_skel")])
 script = ExtResource("3_dungeon")
 id = "crypt"
 display_name = "Krypta"
+accent_color = Color(0.8392157, 0.69411767, 0.41568628, 1)
+portrait_sprite = ExtResource("portrait_skeleton")
+portrait_scale = 4.0
 description = "Skelette ohne Ende. Bleib in Bewegung."
 max_tier = 4
 spawn_mode = 2

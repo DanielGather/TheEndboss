@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://src/features/dungeon/panel/dungeon_bar.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
-[ext_resource type="Script" path="res://src/features/dungeon/info/info_button.gd" id="3_info"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-left.svg" id="3_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-right.svg" id="4_right"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/panel/consumable_preparation.tscn" id="5_preparation"]
 
 [node name="DungeonBar" type="PanelContainer"]
 size_flags_horizontal = 3
-theme_type_variation = &"DetailPanel"
+theme_type_variation = &"BarePanel"
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 
@@ -14,26 +16,11 @@ ui_config = ExtResource("2_config")
 layout_mode = 2
 theme_type_variation = &"WideGapVBox"
 
-[node name="Header" type="HBoxContainer" parent="Body"]
-layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="Body/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SectionHeadingLabel"
-
-[node name="InfoButton" type="Button" parent="Body/Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
-layout_mode = 2
-script = ExtResource("3_info")
-
-[node name="StatusLabel" type="Label" parent="Body/Header"]
+[node name="StatusLabel" type="Label" parent="Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-horizontal_alignment = 2
+autowrap_mode = 3
 
 [node name="DescriptionLabel" type="Label" parent="Body"]
 unique_name_in_owner = true
@@ -41,22 +28,34 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
-[node name="TierRow" type="HBoxContainer" parent="Body"]
+[node name="TierStepper" type="HBoxContainer" parent="Body"]
 layout_mode = 2
-theme_type_variation = &"WideGapHBox"
+alignment = 1
 
-[node name="TierStrip" type="HFlowContainer" parent="Body/TierRow"]
+[node name="TierDownButton" type="Button" parent="Body/TierStepper"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+icon = ExtResource("3_left")
+icon_alignment = 1
 
-[node name="ModifierChoice" type="HFlowContainer" parent="Body/TierRow"]
+[node name="TierLabel" type="Label" parent="Body/TierStepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+horizontal_alignment = 1
+
+[node name="TierUpButton" type="Button" parent="Body/TierStepper"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-alignment = 2
+icon = ExtResource("4_right")
+icon_alignment = 1
 
-[node name="ModifierChoiceTitle" type="Label" parent="Body/TierRow/ModifierChoice"]
+[node name="ModifierChoice" type="HFlowContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ModifierChoiceTitle" type="Label" parent="Body/ModifierChoice"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
@@ -68,35 +67,45 @@ mouse_filter = 0
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
-[node name="Footer" type="HBoxContainer" parent="Body"]
+[node name="PowerBox" type="VBoxContainer" parent="Body"]
 layout_mode = 2
-theme_type_variation = &"WideGapHBox"
+theme_type_variation = &"TightVBox"
 
-[node name="AssessmentRow" type="HBoxContainer" parent="Body/Footer"]
+[node name="AssessmentRow" type="HFlowContainer" parent="Body/PowerBox"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"WideGapHBox"
+theme_type_variation = &"TileFlow"
 
-[node name="PlayerPowerLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+[node name="PlayerPowerLabel" type="Label" parent="Body/PowerBox/AssessmentRow"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 0
 
-[node name="RecommendedPowerLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+[node name="RecommendedPowerLabel" type="Label" parent="Body/PowerBox/AssessmentRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RatingLabel" type="Label" parent="Body/Footer/AssessmentRow"]
+[node name="RatingLabel" type="Label" parent="Body/PowerBox/AssessmentRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SelectedLabel" type="Label" parent="Body/Footer"]
+[node name="PowerBar" type="ProgressBar" parent="Body/PowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"XpProgressBar"
+show_percentage = false
+
+[node name="Preparation" parent="Body" instance=ExtResource("5_preparation")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SelectedLabel" type="Label" parent="Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
 
-[node name="EnterButton" type="Button" parent="Body/Footer"]
+[node name="EnterButton" type="Button" parent="Body"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
