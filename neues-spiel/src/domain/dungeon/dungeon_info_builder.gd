@@ -24,6 +24,8 @@ static func build(
 	data.title = texts.build_title(dungeon.display_name, tier)
 	var enemies := _collect_enemies(content, dungeon, tier)
 	data.add_section(_build_rules(content, dungeon, tier, texts))
+	for growth_section in TierGrowthInfoBuilder.build(content, dungeon, tier, texts):
+		data.add_section(growth_section)
 	data.add_section(_build_stats(full_stats, dungeon_stats, content.stat_weights, texts))
 	data.add_section(_build_healing(content, enemies, ability_list_ui, texts))
 	for ability_section in _build_abilities(
@@ -279,17 +281,39 @@ static func _build_enemies(
 	var sections: Array[InfoSection] = []
 	var resolver := content.create_resolver()
 	for enemy_info in enemies:
-		var enemy := resolver.resolve(dungeon, enemy_info.enemy, tier).enemy_def
+		# Die Werte dieser Stufe zu Beginn eines Laufs, mit dem Faktor gegenüber Stufe 1 (Wunsch von
+		# Daniel vom 21.11.2026; vorher standen hier auf jeder Stufe die Werte von Stufe 1).
+		var resolved := resolver.resolve(dungeon, enemy_info.enemy, tier)
+		var base := resolved.enemy_def
+		var enemy := base.scaled(
+			EnemyStatMultipliers.compute(resolved.scaling, tier, 0.0), resolved.scaling.limits
+		)
 		var section := InfoSection.create(enemy.display_name, InfoSection.Category.ENEMIES)
 		section.add(InfoLine.create(_describe_timing(enemy_info, texts)))
-		section.add(_stat_line(texts.enemy_hp_format, enemy.hp, texts.enemy_hp_color))
-		var damage_text := _describe_damage(enemy, texts)
+		section.add(
+			_stat_line(
+				texts.enemy_hp_format,
+				TierGrowthInfoBuilder.with_factor(enemy.hp, base.hp, texts),
+				texts.enemy_hp_color
+			)
+		)
+		var damage_text := _describe_damage(enemy, base, texts)
 		if not damage_text.is_empty():
 			section.add(InfoLine.create(damage_text).with_swatch(texts.enemy_damage_color))
 		section.add(
-			_stat_line(texts.enemy_speed_format, enemy.move_speed_px, texts.enemy_speed_color)
+			_stat_line(
+				texts.enemy_speed_format,
+				TierGrowthInfoBuilder.with_factor(enemy.move_speed_px, base.move_speed_px, texts),
+				texts.enemy_speed_color
+			)
 		)
-		section.add(_stat_line(texts.enemy_xp_format, enemy.xp_reward, texts.enemy_xp_color))
+		section.add(
+			_stat_line(
+				texts.enemy_xp_format,
+				TierGrowthInfoBuilder.with_factor(enemy.xp_reward, base.xp_reward, texts),
+				texts.enemy_xp_color
+			)
+		)
 		var effect := _describe_effect(enemy)
 		if not effect.is_empty():
 			section.add(
@@ -308,39 +332,46 @@ static func _describe_timing(enemy_info: EnemyInfo, texts: DungeonInfoUiConfig) 
 	return texts.enemy_timing_format.format({"minute": minute})
 
 
-static func _stat_line(format: String, value: float, color: Color) -> InfoLine:
-	var text := format.format({"value": UpgradeStrengthTexts.format_number(value)})
-	return InfoLine.create(text).with_swatch(color)
+static func _stat_line(format: String, value_text: String, color: Color) -> InfoLine:
+	return InfoLine.create(format.format({"value": value_text})).with_swatch(color)
 
 
-## Der Schaden eines Gegners mit der Pause zwischen zwei Angriffen (je nach Art).
-static func _describe_damage(enemy: EnemyDef, texts: DungeonInfoUiConfig) -> String:
+## Der Schaden eines Gegners mit der Pause zwischen zwei Angriffen (je nach Art), auf höheren Stufen
+## mit dem Faktor gegenüber `base` (derselbe Gegner auf Stufe 1).
+static func _describe_damage(enemy: EnemyDef, base: EnemyDef, texts: DungeonInfoUiConfig) -> String:
 	var template := ""
-	var damage := 0.0
-	var cooldown_ms := 0.0
 	if enemy is MeleeEnemyDef:
 		template = texts.enemy_contact_damage_format
-		damage = (enemy as MeleeEnemyDef).contact_damage
-		cooldown_ms = (enemy as MeleeEnemyDef).contact_damage_cooldown_ms
 	elif enemy is RangedEnemyDef:
 		template = texts.enemy_arrow_damage_format
-		damage = (enemy as RangedEnemyDef).arrow_damage
-		cooldown_ms = (enemy as RangedEnemyDef).attack_cooldown_ms
 	elif enemy is MageEnemyDef:
 		template = texts.enemy_laser_damage_format
-		damage = (enemy as MageEnemyDef).laser_damage
-		cooldown_ms = (enemy as MageEnemyDef).laser_cooldown_ms
 	else:
 		return ""
+	var attack := _attack_of(enemy)
 	return (
 		template
 		. format(
 			{
-				"damage": UpgradeStrengthTexts.format_number(damage),
-				"seconds": UpgradeStrengthTexts.format_number(cooldown_ms / 1000.0),
+				"damage": TierGrowthInfoBuilder.with_factor(attack.x, _attack_of(base).x, texts),
+				"seconds": UpgradeStrengthTexts.format_number(attack.y / 1000.0),
 			}
 		)
 	)
+
+
+## Schaden (x) und Pause in Millisekunden (y) des Angriffs eines Nahkämpfers, Schützen oder Magiers.
+static func _attack_of(enemy: EnemyDef) -> Vector2:
+	if enemy is MeleeEnemyDef:
+		var melee := enemy as MeleeEnemyDef
+		return Vector2(melee.contact_damage, melee.contact_damage_cooldown_ms)
+	if enemy is RangedEnemyDef:
+		var ranged := enemy as RangedEnemyDef
+		return Vector2(ranged.arrow_damage, ranged.attack_cooldown_ms)
+	if enemy is MageEnemyDef:
+		var mage := enemy as MageEnemyDef
+		return Vector2(mage.laser_damage, mage.laser_cooldown_ms)
+	return Vector2.ZERO
 
 
 ## Der besondere Effekt eines Gegners in einer Zeile (leer, wenn er keinen hat).
@@ -397,7 +428,7 @@ static func _build_elites(
 			)
 		)
 	)
-	var count_line := _describe_affix_count(elite, tier, texts)
+	var count_line := describe_affix_count(elite, tier, texts)
 	if not count_line.is_empty():
 		section.add(InfoLine.create(count_line))
 	return section
@@ -426,7 +457,7 @@ static func _build_affixes(
 
 
 ## Die Zahl der Affixe auf dieser Stufe: der Eintrag mit der höchsten passenden `from_tier`.
-static func _describe_affix_count(
+static func describe_affix_count(
 	elite: EliteConfig, tier: int, texts: DungeonInfoUiConfig
 ) -> String:
 	var best: EliteAffixCount = null

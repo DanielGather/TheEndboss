@@ -119,6 +119,26 @@ var elite_description_text: String = "Elites sind größer, haben einen farbigen
 ## Eine Zeile je Heilungsreduktion der Gegner; Platzhalter `{name}` und `{description}`.
 @export var debuff_line_format: String = "{name}: {description}"
 
+@export_group("Was die Stufe erhöht")
+## Überschrift des Blocks im Überblick ab Stufe 2 (Wunsch von Daniel vom 21.11.2026); Platzhalter
+## `{tier}`.
+@export var tier_growth_heading_format: String = "Was Stufe {tier} schwerer macht"
+## Leben der Gegner gegenüber Stufe 1; Platzhalter `{factor}`.
+@export var tier_growth_hp_format: String = "Leben der Gegner ×{factor}"
+## Schaden der Gegner gegenüber Stufe 1; Platzhalter `{factor}`.
+@export var tier_growth_damage_format: String = "Schaden der Gegner ×{factor}"
+## Tempo der Gegner gegenüber Stufe 1; Platzhalter `{move}`, `{attack}` und `{projectile}`.
+@export var tier_growth_speed_format: String = (
+	"Tempo der Gegner: Laufen ×{move}," + " Angriffe ×{attack}, Geschosse ×{projectile}"
+)
+## Credits des Spielleiters (mehr Gegner) gegenüber Stufe 1; Platzhalter `{factor}`.
+@export var tier_growth_credits_format: String = "Mehr Gegner: Credits des Spielleiters ×{factor}"
+## Elite-Chance zu Beginn eines Laufs; Platzhalter `{percent}` (diese Stufe) und `{base}` (Stufe 1).
+@export
+var tier_growth_elite_format: String = "Elite-Chance zu Beginn: {percent} % (Stufe 1: {base} %)"
+## Die Drop-Chancen; Platzhalter `{tier}` und `{max}` wie bei `tier_drop_bonus_format`.
+@export var tier_growth_drops_format: String = "Drop-Chancen steigen bis Stufe {tier} auf {max} %"
+
 @export_group("Gegner")
 ## Wann ein Gegner kommt, wenn nicht von Anfang an; Platzhalter `{minute}`.
 @export var enemy_timing_format: String = "Kommt ab Minute {minute}"
@@ -139,6 +159,9 @@ var elite_description_text: String = "Elites sind größer, haben einen farbigen
 var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl alle {seconds} s"
 ## Der besondere Effekt eines Gegners; Platzhalter `{effect}`.
 @export var enemy_effect_format: String = "Wirkung: {effect}"
+## Ein Wert eines Gegners auf einer höheren Stufe mit dem Faktor gegenüber Stufe 1 (Wunsch von
+## Daniel vom 21.11.2026); Platzhalter `{value}` und `{factor}`.
+@export var enemy_tier_factor_format: String = "{value} (×{factor})"
 ## Chance auf einen Elite; Platzhalter `{percent}`.
 @export var elite_chance_format: String = "Elite-Chance: ca. {percent} %, steigt mit der Zeit"
 ## Anzahl der Affixe, wenn sie schwankt; Platzhalter `{min}` und `{max}`.
@@ -511,6 +534,14 @@ func validate() -> Array[String]:
 		"enemy_arrow_damage_format": PackedStringArray(["damage", "seconds"]),
 		"enemy_laser_damage_format": PackedStringArray(["damage", "seconds"]),
 		"enemy_effect_format": PackedStringArray(["effect"]),
+		"enemy_tier_factor_format": PackedStringArray(["value", "factor"]),
+		"tier_growth_heading_format": PackedStringArray(["tier"]),
+		"tier_growth_hp_format": PackedStringArray(["factor"]),
+		"tier_growth_damage_format": PackedStringArray(["factor"]),
+		"tier_growth_speed_format": PackedStringArray(["move", "attack", "projectile"]),
+		"tier_growth_credits_format": PackedStringArray(["factor"]),
+		"tier_growth_elite_format": PackedStringArray(["percent", "base"]),
+		"tier_growth_drops_format": PackedStringArray(["tier", "max"]),
 		"elite_chance_format": PackedStringArray(["percent"]),
 		"elite_affix_range_format": PackedStringArray(["min", "max"]),
 		"elite_affix_fixed_format": PackedStringArray(["count"]),
