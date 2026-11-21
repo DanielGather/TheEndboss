@@ -86,3 +86,17 @@ func test_a_start_scale_outside_zero_to_one_is_rejected() -> void:
 		config.window_start_scale = start_scale
 
 		assert_string_contains(" ".join(config.validate()), "window_start_scale", str(start_scale))
+
+
+func test_numbers_count_up_briefly() -> void:
+	# PRD UI-Überarbeitung 5.4: Zahlen zählen hoch, kurz genug, um nicht zu warten.
+	var motion := load(CONFIG_PATH) as UiMotionConfig
+
+	assert_between(motion.count_up_duration_s, 0.3, 1.2)
+
+
+func test_a_count_up_without_duration_is_rejected() -> void:
+	var motion := UiMotionConfig.new()
+	motion.count_up_duration_s = 0.0
+
+	assert_string_contains(" ".join(motion.validate()), "count_up_duration_s")

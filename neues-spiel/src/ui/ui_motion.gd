@@ -50,6 +50,22 @@ static func pop_out(panel: Control, dimmer: Control, on_closed: Callable) -> voi
 	tween.chain().tween_callback(on_closed)
 
 
+## Lässt eine Zahl von `from` bis `to` zählen (ease-out); `formatter` macht aus einer Zahl den Text.
+## Ist das Ziel ganz, zählt sie in ganzen Schritten. Mit „Animationen reduzieren“ (oder ohne
+## Änderung) steht sofort der Endwert da.
+static func count_up(label: Label, from: float, to: float, formatter: Callable) -> void:
+	_stop(label)
+	if InterfaceService.is_motion_reduced() or is_equal_approx(from, to):
+		label.text = formatter.call(to)
+		return
+	var is_whole := is_equal_approx(to, roundf(to))
+	var show_step := func(value: float) -> void:
+		label.text = formatter.call(roundf(value) if is_whole else value)
+	show_step.call(from)
+	var tween := _start(label).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_method(show_step, from, to, InterfaceService.get_motion().count_up_duration_s)
+
+
 ## Lässt einen Marker zu diesem Rechteck gleiten (Lage und Größe; der Marker ist kein Kind eines
 ## Containers, sonst setzte der Container beides zurück).
 static func slide_to(marker: Control, target: Rect2) -> void:
