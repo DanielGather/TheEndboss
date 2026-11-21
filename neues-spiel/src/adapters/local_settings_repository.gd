@@ -14,6 +14,8 @@ const _AUDIO_SECTION: String = "audio"
 ## Die Öffnen-Art der Inventar-Fenster steht in der Sektion "inventory".
 const _INVENTORY_SECTION: String = "inventory"
 const _WINDOW_OPEN_MODE_KEY: String = "window_open_mode"
+## Die UI-Größe steht in der Sektion "interface" (Schlüssel wie `UiSettings.to_dict`).
+const _INTERFACE_SECTION: String = "interface"
 
 var _settings_path: String
 
@@ -71,6 +73,25 @@ func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome:
 	var config_file := ConfigFile.new()
 	config_file.load(_settings_path)
 	config_file.set_value(_INVENTORY_SECTION, _WINDOW_OPEN_MODE_KEY, WindowOpenMode.to_key(mode))
+	return _write(config_file)
+
+
+func load_ui_settings(config: InterfaceConfig) -> UiSettings:
+	var config_file := ConfigFile.new()
+	if config_file.load(_settings_path) != OK or not config_file.has_section(_INTERFACE_SECTION):
+		return null
+	var stored_settings: Dictionary = {}
+	for key: String in config_file.get_section_keys(_INTERFACE_SECTION):
+		stored_settings[key] = config_file.get_value(_INTERFACE_SECTION, key)
+	return UiSettings.from_dict(stored_settings, config)
+
+
+func save_ui_settings(settings: UiSettings) -> Outcome:
+	var config_file := ConfigFile.new()
+	config_file.load(_settings_path)
+	var settings_to_store := settings.to_dict()
+	for key: String in settings_to_store:
+		config_file.set_value(_INTERFACE_SECTION, key, settings_to_store[key])
 	return _write(config_file)
 
 

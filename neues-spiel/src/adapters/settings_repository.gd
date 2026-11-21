@@ -6,7 +6,8 @@ extends RefCounted
 ## Zurücksetzen des Fortschritts soll sie nicht berühren. Ein Test bekommt eine Fälschung dahinter
 ## oder schreibt in ein Temp-Verzeichnis.
 ##
-## Dazu kommen die Lautstärken (`AudioSettings`, PRD Sound-System 2.6): Auch sie gehören dem Gerät.
+## Dazu kommen die Lautstärken (`AudioSettings`, PRD Sound-System 2.6) und die UI-Größe
+## (`UiSettings`, PRD UI-Überarbeitung 3): Auch sie gehören dem Gerät.
 ##
 ## Alle Funktionen werfen nie: Ein Fehler beim Schreiben ist ein `Outcome.failure()`, ein Fehler
 ## beim Lesen heißt "keine Version".
@@ -32,3 +33,11 @@ extends RefCounted
 
 ## Merkt die Öffnen-Art. Fehlschlag: SETTINGS_WRITE_FAILED.
 @abstract func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome
+
+## Die gespeicherte UI-Größe. null = noch keine gespeichert (erster Start, fehlende Datei):
+## Dann gilt der Standard der `config`. Ein unlesbarer Wert wird zum Standard der `config`, kein
+## Absturz.
+@abstract func load_ui_settings(config: InterfaceConfig) -> UiSettings
+
+## Merkt die UI-Größe. Fehlschlag: SETTINGS_WRITE_FAILED.
+@abstract func save_ui_settings(settings: UiSettings) -> Outcome

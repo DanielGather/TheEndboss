@@ -19,6 +19,12 @@ var audio_save_count: int = 0
 var window_open_mode: WindowOpenMode.Mode = WindowOpenMode.Mode.FLOATING
 ## Was `save_window_open_mode` liefert. null = Erfolg.
 var save_window_open_mode_outcome: Outcome = null
+## Was `load_ui_settings` liefert (null = noch keine gespeichert).
+var ui_settings: UiSettings = null
+## Was `save_ui_settings` liefert. null = Erfolg.
+var save_ui_outcome: Outcome = null
+## Wie oft `save_ui_settings` aufgerufen wurde.
+var ui_save_count: int = 0
 
 
 func load_last_seen_version() -> String:
@@ -53,4 +59,16 @@ func save_window_open_mode(mode: WindowOpenMode.Mode) -> Outcome:
 	if save_window_open_mode_outcome != null:
 		return save_window_open_mode_outcome
 	window_open_mode = mode
+	return Outcome.success()
+
+
+func load_ui_settings(_config: InterfaceConfig) -> UiSettings:
+	return ui_settings
+
+
+func save_ui_settings(settings: UiSettings) -> Outcome:
+	ui_save_count += 1
+	if save_ui_outcome != null:
+		return save_ui_outcome
+	ui_settings = settings
 	return Outcome.success()

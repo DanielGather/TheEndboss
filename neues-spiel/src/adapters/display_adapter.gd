@@ -1,9 +1,9 @@
 class_name DisplayAdapter
 extends RefCounted
 ## Alles, was das Fenster des Betriebssystems betrifft (Regel 3: `DisplayServer` kommt nur in
-## `adapters/` vor): zwischen Vollbild und Fenster umschalten. Das Spiel startet im Vollbild
-## (`project.godot`); F11 oder Alt+Enter (Action `toggle_fullscreen`) schalten um. Der Rest des
-## Spiels sieht nur diese Schnittstelle.
+## `adapters/` vor): zwischen Vollbild und Fenster umschalten und den Maßstab der Oberfläche setzen
+## (UI-Größe). Das Spiel startet im Vollbild (`project.godot`); F11 oder Alt+Enter (Action
+## `toggle_fullscreen`) schalten um. Der Rest des Spiels sieht nur diese Schnittstelle.
 ##
 ## Die Entscheidungen sind reine Funktionen (`next_window_mode`, `compute_windowed_size`,
 ## `compute_windowed_position`) und getestet; nur `toggle_fullscreen` spricht mit `DisplayServer`.
@@ -44,6 +44,12 @@ static func compute_windowed_size(usable_screen_size: Vector2i, screen_fraction:
 ## Die Mitte des nutzbaren Bildschirms: Position der linken oberen Fensterecke.
 static func compute_windowed_position(usable_screen: Rect2i, window_size: Vector2i) -> Vector2i:
 	return usable_screen.position + (usable_screen.size - window_size) / 2
+
+
+## Setzt den Maßstab der Oberfläche (UI-Größe, PRD UI-Überarbeitung 3) für dieses Fenster. Dungeon
+## und Arena passen ihre Kamera über `size_changed` selbst an, die Spielwelt bleibt gleich groß.
+func apply_content_scale(window: Window, factor: float) -> void:
+	window.content_scale_factor = factor
 
 
 ## Schaltet zwischen Vollbild und Fenster um. Beim Zurückschalten bekommt das Fenster den

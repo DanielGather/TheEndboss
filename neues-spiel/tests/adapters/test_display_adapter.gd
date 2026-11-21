@@ -11,6 +11,14 @@ const EXCLUSIVE: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_EXCLUSIVE_
 const WINDOWED: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED
 
 
+func test_apply_content_scale_sets_the_scale_of_the_window() -> void:
+	var window: Window = autofree(Window.new())
+
+	DisplayAdapter.new().apply_content_scale(window, 0.8)
+
+	assert_almost_eq(window.content_scale_factor, 0.8, 0.0001)
+
+
 func test_a_window_goes_to_fullscreen() -> void:
 	assert_eq(DisplayAdapter.next_window_mode(WINDOWED), FULLSCREEN)
 
