@@ -15,3 +15,4 @@ tile_hover_duration_s = 0.15
 tile_appear_duration_s = 0.25
 tile_appear_scale = 0.96
 tile_stagger_step_s = 0.06
+count_up_duration_s = 0.6
