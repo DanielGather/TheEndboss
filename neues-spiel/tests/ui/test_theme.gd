@@ -11,16 +11,21 @@ const SCENE_ROOT: String = "res://src"
 
 
 func _list_scene_files(directory_path: String) -> Array[String]:
-	var scene_paths: Array[String] = []
+	return _list_files(directory_path, ".tscn")
+
+
+## Alle Dateien mit dieser Endung unter `directory_path`, auch in Unterordnern.
+func _list_files(directory_path: String, extension: String) -> Array[String]:
+	var file_paths: Array[String] = []
 	var directory := DirAccess.open(directory_path)
 	if directory == null:
-		return scene_paths
+		return file_paths
 	for subdirectory_name in directory.get_directories():
-		scene_paths.append_array(_list_scene_files(directory_path.path_join(subdirectory_name)))
+		file_paths.append_array(_list_files(directory_path.path_join(subdirectory_name), extension))
 	for file_name in directory.get_files():
-		if file_name.ends_with(".tscn"):
-			scene_paths.append(directory_path.path_join(file_name))
-	return scene_paths
+		if file_name.ends_with(extension):
+			file_paths.append(directory_path.path_join(file_name))
+	return file_paths
 
 
 ## Alle Namen, die Szenen als `theme_type_variation` setzen, mit der Szene, die sie nennt.
@@ -71,7 +76,12 @@ func test_the_variations_the_game_relies_on_are_defined() -> void:
 	var theme := load(THEME_PATH) as Theme
 
 	for variation_name: StringName in [
-		&"DimLabel", &"DangerLabel", &"SecondaryButton", &"NavButton"
+		&"DimLabel",
+		&"DangerLabel",
+		&"SecondaryButton",
+		&"NavButton",
+		&"PrimaryButton",
+		&"DangerButton",
 	]:
 		assert_ne(theme.get_type_variation_base(variation_name), &"", String(variation_name))
 
@@ -92,3 +102,111 @@ func test_the_tooltip_has_the_frame_of_the_ui_redesign() -> void:
 	assert_eq(panel_style.border_color, Color("#24382f"))
 	assert_eq(panel_style.border_width_left, 1)
 	assert_eq(panel_style.corner_radius_top_left, 6)
+
+
+# --- PRD UI-Überarbeitung, Etappe 2: ein ruhiges, einheitliches Theme ---
+
+
+func test_body_text_has_one_size() -> void:
+	# Vorher war Text ohne Variante 24 groß, gedimmter und hervorgehobener Text 21: Zwei Größen für
+	# denselben Zweck wirkten unruhig.
+	var theme := load(THEME_PATH) as Theme
+
+	assert_eq(theme.default_font_size, 21)
+	for label_type: StringName in [&"DimLabel", &"AccentLabel", &"DangerLabel", &"SlotLabel"]:
+		assert_eq(
+			theme.get_font_size(&"font_size", label_type),
+			theme.default_font_size,
+			String(label_type)
+		)
+
+
+func test_a_plain_button_is_calm_and_the_primary_button_carries_the_accent() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var accent := theme.get_color(&"font_color", &"AccentLabel")
+
+	var plain := theme.get_stylebox(&"normal", &"Button") as StyleBoxFlat
+	var primary := theme.get_stylebox(&"normal", &"PrimaryButton") as StyleBoxFlat
+
+	assert_eq(theme.get_type_variation_base(&"PrimaryButton"), &"Button")
+	assert_not_null(primary, "PrimaryButton hat keinen eigenen Rahmen")
+	assert_not_null(plain, "Button hat keinen Rahmen")
+	if primary == null or plain == null:
+		return
+	assert_true(primary.bg_color.is_equal_approx(accent), "Hauptaktion in Smaragd")
+	assert_false(plain.bg_color.is_equal_approx(accent), "ein Knopf ohne Variante ist ruhig")
+
+
+func test_the_secondary_button_is_the_plain_button() -> void:
+	# Seit der ruhige Knopf der Standard ist, hat `SecondaryButton` nichts Eigenes mehr.
+	var theme := load(THEME_PATH) as Theme
+
+	assert_eq(theme.get_type_variation_base(&"SecondaryButton"), &"Button")
+	assert_false(theme.has_stylebox(&"normal", &"SecondaryButton"))
+	assert_false(theme.has_color(&"font_color", &"SecondaryButton"))
+
+
+func test_check_buttons_have_their_own_quiet_look() -> void:
+	# Ohne eigene Rahmen erbten Schalter die Rahmen von `Button` ("Ton aus" sah aus wie eine
+	# Hauptaktion).
+	var theme := load(THEME_PATH) as Theme
+
+	for check_type: StringName in [&"CheckButton", &"CheckBox"]:
+		assert_true(theme.has_stylebox(&"normal", check_type), String(check_type))
+		var normal := theme.get_stylebox(&"normal", check_type) as StyleBoxFlat
+		assert_not_null(normal, String(check_type))
+		if normal == null:
+			continue
+		assert_false(normal.draw_center, "%s ohne Füllung" % check_type)
+		assert_true(theme.has_stylebox(&"focus", check_type), "%s mit Fokusring" % check_type)
+
+
+func test_check_buttons_use_lucide_symbols_in_the_accent_color() -> void:
+	# Die Standardsymbole von Godot sind dunkelgrau und verschwinden auf dem dunklen Grund.
+	var theme := load(THEME_PATH) as Theme
+	var accent := theme.get_color(&"font_color", &"AccentLabel")
+	var checked_colors: Dictionary[StringName, StringName] = {
+		&"CheckButton": &"button_checked_color", &"CheckBox": &"checkbox_checked_color"
+	}
+
+	for check_type in checked_colors:
+		for icon_name: StringName in [&"checked", &"unchecked"]:
+			assert_true(theme.has_icon(icon_name, check_type), "%s/%s" % [check_type, icon_name])
+			if not theme.has_icon(icon_name, check_type):
+				continue
+			assert_string_starts_with(
+				theme.get_icon(icon_name, check_type).resource_path, "res://assets/icons/lucide/"
+			)
+		assert_true(theme.get_color(checked_colors[check_type], check_type).is_equal_approx(accent))
+
+
+func test_the_danger_button_speaks_in_the_danger_color() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var danger := theme.get_color(&"font_color", &"DangerLabel")
+
+	var normal := theme.get_stylebox(&"normal", &"DangerButton") as StyleBoxFlat
+
+	assert_eq(theme.get_type_variation_base(&"DangerButton"), &"Button")
+	assert_not_null(normal, "DangerButton hat keinen eigenen Rahmen")
+	if normal == null:
+		return
+	var border := normal.border_color
+	assert_true(Color(border.r, border.g, border.b).is_equal_approx(danger), "Rand in Gefahr-Rot")
+	assert_true(theme.get_color(&"font_color", &"DangerButton").is_equal_approx(danger))
+
+
+func test_every_variation_of_the_theme_is_used() -> void:
+	# Aufräumen: Eine Variante, die keine Szene und kein Skript nennt, ist toter Code.
+	var theme := load(THEME_PATH) as Theme
+	var source_texts: Array[String] = []
+	for source_path in _list_files(SCENE_ROOT, ".tscn") + _list_files(SCENE_ROOT, ".gd"):
+		source_texts.append(FileAccess.get_file_as_string(source_path))
+	var all_sources := "\n".join(source_texts)
+
+	for type_name in theme.get_type_list():
+		if theme.get_type_variation_base(type_name) == &"":
+			continue
+		assert_true(
+			all_sources.contains('&"%s"' % type_name),
+			"Theme-Variante %s wird nirgends benutzt" % type_name
+		)
