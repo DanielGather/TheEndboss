@@ -10,7 +10,6 @@ per_step = 0.35
 [sub_resource type="Resource" id="c_tier"]
 script = ExtResource("lin")
 per_step = 0.03
-max_multiplier = 2.5
 
 [resource]
 script = ExtResource("dir")
