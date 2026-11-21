@@ -6,7 +6,8 @@ extends Control
 ##   - `show_update`: nach einem Update, "Neu in Version X", mit den Abschnitten seit der letzten
 ##     gesehenen Version;
 ##   - `show_all`: ein Klick auf die Versionsnummer, "Patchnotes", mit allen Abschnitten.
-## "OK" und Esc schließen und melden `closed`.
+## "OK" und Esc schließen und melden `closed`. Er zoomt wie `UiModal` weich auf und zu (PRD
+## UI-Überarbeitung 5.6) und gilt beim Schließen sofort als zu.
 ##
 ## Ein Baustein: Er kennt weder `GameState` noch Adapter. Er zeigt, was er bekommt, und entscheidet
 ## nichts; wann er erscheint und was danach gemerkt wird, regelt die Hauptszene.
@@ -17,6 +18,9 @@ signal closed
 ## Texte und Maße.
 @export var ui_config: PatchNotesUiConfig
 
+var _is_open: bool = false
+
+@onready var _dimmer: Control = %Dimmer
 @onready var _panel: TitledPanel = %Panel
 @onready var _text: RichTextLabel = %Text
 @onready var _close_button: Button = %CloseButton
@@ -40,15 +44,16 @@ func show_all(entries: Array[ChangelogEntry]) -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not _is_open:
 		return
-	visible = false
+	_is_open = false
+	UiMotion.pop_out(_panel, _dimmer, _hide_after_close)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	closed.emit()
 
 
 func is_open() -> bool:
-	return visible
+	return _is_open
 
 
 ## Die Überschrift des Rahmens, wie sie angezeigt wird.
@@ -63,7 +68,7 @@ func get_text() -> String:
 
 ## Esc schließt den Dialog, solange er offen ist.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed(&"ui_cancel"):
+	if not _is_open or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	close()
@@ -98,8 +103,16 @@ func _open(title: String, entries: Array[ChangelogEntry]) -> void:
 	_text.text = build_bbcode(entries)
 	_text.scroll_to_line(0)
 	visible = true
+	_is_open = true
+	UiMotion.pop_in(_panel, _dimmer)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	_close_button.grab_focus()
+
+
+## Nach dem Zuzoomen: verstecken, außer er wurde inzwischen wieder geöffnet.
+func _hide_after_close() -> void:
+	if not _is_open:
+		visible = false
 
 
 func _escape(text: String) -> String:

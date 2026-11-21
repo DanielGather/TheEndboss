@@ -148,3 +148,13 @@ func test_quit_reports_to_the_main_scene_and_touches_nothing() -> void:
 	assert_eq(repository.set_aside_times.size(), 0)
 	assert_eq(repository.saved_documents.size(), 0)
 	assert_eq(GameState.load_state, GameState.LoadState.LOAD_FAILED)
+
+
+func test_the_dialog_zooms_in_when_it_appears() -> void:
+	# PRD UI-Überarbeitung 5.6 (Etappe 10): wie `UiModal`.
+	var dialog := _build_dialog()
+
+	_fail_to_load()
+
+	assert_true(dialog.visible)
+	assert_lt((dialog.get_node("%Dialog") as Control).scale.x, 1.0)

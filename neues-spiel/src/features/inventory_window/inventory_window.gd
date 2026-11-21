@@ -16,6 +16,8 @@ signal focus_requested(window: InventoryWindow)
 
 ## Texte und Maße.
 @export var ui_config: InventoryGridUiConfig
+## Symbol und Tooltip des ✕ (dieselben wie bei allen Fenstern, PRD UI-Überarbeitung 5.6).
+@export var close_ui: ModalUiConfig
 
 ## Schlüssel des Fensters (z. B. die Instanz des Items, zu dem es gehört).
 var window_key: StringName = &""
@@ -41,13 +43,14 @@ var _flash_tween: Tween = null
 
 func _ready() -> void:
 	# Kinder, die die einbindende Szene gesetzt hat, gehören in den Inhaltsbereich (wie beim
-	# `TitledPanel`). Der Rumpf mit Kopfzeile und Inhalt ist das einzige Kind, das dem Fenster selbst
-	# gehört.
+	# `TitledPanel`). Der Rumpf mit Kopfzeile und Inhalt ist das einzige Kind, das dem Fenster
+	# selbst gehört.
 	var body := _header.get_parent()
 	for child in get_children():
 		if child != body:
 			child.reparent(_content)
-	_close_button.text = ui_config.window_close_text
+	_close_button.icon = close_ui.close_icon
+	_close_button.tooltip_text = close_ui.close_tooltip
 	_close_button.visible = is_closable
 	_close_button.pressed.connect(func() -> void: close_requested.emit(self))
 	_header.gui_input.connect(_on_header_gui_input)

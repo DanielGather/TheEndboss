@@ -140,3 +140,18 @@ func test_the_text_area_has_the_size_of_the_config() -> void:
 		Vector2(dialog.ui_config.text_width_px, dialog.ui_config.text_height_px)
 	)
 	assert_true(text_area.scroll_active)
+
+
+func test_opening_zooms_the_window_in_and_closing_hides_it_after_zooming_out() -> void:
+	# PRD UI-Überarbeitung 5.6 (Etappe 10): wie `UiModal`.
+	InterfaceService.setup(InterfaceService.interface_config)
+	var dialog := _dialog()
+
+	dialog.show_all(_entries())
+	assert_lt((dialog.get_node("%Panel") as Control).scale.x, 1.0)
+
+	dialog.close()
+	assert_false(dialog.is_open())
+	assert_true(dialog.visible, "zoomt noch zu")
+	await wait_seconds(InterfaceService.get_motion().window_close_duration_s + 0.1)
+	assert_false(dialog.visible)

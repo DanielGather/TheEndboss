@@ -182,8 +182,6 @@ extends Resource
 @export var open_mode_floating_text: String = "schwebende Fenster"
 ## Beschriftung der Art "Seitenleiste".
 @export var open_mode_sidebar_text: String = "Seitenleiste rechts"
-## Beschriftung des Schließen-Knopfes eines Fensters.
-@export var window_close_text: String = "✕"
 ## Ort hinter dem Titel eines Fensters; `%s` ist der Ort ("Lager").
 @export var window_location_format: String = "· in %s"
 ## Abstand eines neuen schwebenden Fensters rechts und oberhalb des Mauszeigers in Pixeln.
@@ -351,7 +349,6 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"open_mode_button_format": open_mode_button_format,
 		"open_mode_floating_text": open_mode_floating_text,
 		"open_mode_sidebar_text": open_mode_sidebar_text,
-		"window_close_text": window_close_text,
 		"window_location_format": window_location_format,
 	}
 	for text_name in texts:
