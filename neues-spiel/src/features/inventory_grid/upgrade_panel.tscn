@@ -78,11 +78,13 @@ layout_mode = 2
 [node name="UpgradeButton" type="Button" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 size_flags_horizontal = 0
 
 [node name="DestroyButton" type="Button" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DangerButton"
 size_flags_horizontal = 0
 
 [node name="ConfirmDestroy" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
@@ -102,6 +104,7 @@ layout_mode = 2
 [node name="ConfirmDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"DangerButton"
 
 [node name="CancelDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
 unique_name_in_owner = true

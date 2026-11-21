@@ -81,4 +81,5 @@ layout_mode = 2
 [node name="FightButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 size_flags_vertical = 4

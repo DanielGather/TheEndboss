@@ -90,6 +90,7 @@ theme_type_variation = &"DimLabel"
 [node name="ChooseButton" type="Button" parent="Content/TreeColumn/DetailPanel/DetailBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 size_flags_horizontal = 0
 
 [node name="MessageLabel" type="Label" parent="Content/TreeColumn/DetailPanel/DetailBox"]

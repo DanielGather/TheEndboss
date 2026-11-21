@@ -83,6 +83,7 @@ autowrap_mode = 3
 [node name="ImprintButton" type="Button" parent="Columns/DetailColumn"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 
 [node name="Confirm" type="VBoxContainer" parent="Columns/DetailColumn"]
 unique_name_in_owner = true
@@ -101,6 +102,7 @@ layout_mode = 2
 [node name="ConfirmButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 
 [node name="CancelButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
 unique_name_in_owner = true
