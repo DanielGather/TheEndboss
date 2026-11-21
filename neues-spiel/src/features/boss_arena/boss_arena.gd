@@ -811,7 +811,11 @@ func _on_fireball_missed(_impact_position: Vector2) -> void:
 		_practice_target.register_miss()
 
 
+## Eine Szene, die nach „Wiederholen“ schon aus dem Baum ist, aber noch nicht freigegeben, hört das
+## Signal noch (es kommt auch, wenn `WorldTextOversampling` die Schrift-Auflösung ändert).
 func _on_viewport_size_changed() -> void:
+	if not is_inside_tree():
+		return
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
 
