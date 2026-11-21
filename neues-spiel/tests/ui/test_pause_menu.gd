@@ -121,3 +121,15 @@ func test_escape_resumes_as_soon_as_the_settings_window_is_closed() -> void:
 	menu._unhandled_input(_escape())
 
 	assert_signal_emitted(menu, "resume_requested")
+
+
+func test_the_menu_has_the_window_frame_and_zooms_in() -> void:
+	# PRD UI-Überarbeitung 5.7 (Etappe 11): Pausenmenü im Look von `UiModal`.
+	InterfaceService.setup(InterfaceService.interface_config)
+	var menu := _build_menu()
+	var panel := menu.get_node("%Panel") as Control
+
+	menu.open()
+
+	assert_eq(panel.theme_type_variation, &"ModalPanel")
+	assert_lt(panel.scale.x, 1.0)

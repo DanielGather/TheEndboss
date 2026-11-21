@@ -40,7 +40,12 @@ var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 func _ready() -> void:
 	_frame.pressed.connect(_on_frame_pressed)
 	_banish_button.pressed.connect(func() -> void: banish_requested.emit(_option_id))
-	resized.connect(_update_pivot)
+	_update_pivot()
+	# Hover und Fokus heben die Karte leicht an (PRD UI-Überarbeitung 5.7).
+	_frame.mouse_entered.connect(UiMotion.hover.bind(self, true))
+	_frame.mouse_exited.connect(UiMotion.hover.bind(self, false))
+	_frame.focus_entered.connect(UiMotion.hover.bind(self, true))
+	_frame.focus_exited.connect(UiMotion.hover.bind(self, false))
 
 
 ## Zeigt diese Option; die Stärke kommt aus ihrem Effekt (`describe_strength`), die Art ebenfalls
@@ -137,7 +142,11 @@ func _start_shimmer(ui_config: DungeonUiConfig, rarity_color: Color) -> void:
 
 ## Die Karte fährt kurz ein: von kleiner und durchsichtig auf ihre Größe. Läuft auch in der Pause.
 func _play_entry(ui_config: DungeonUiConfig) -> void:
-	if ui_config.card_entry_duration_ms <= 0.0 or not is_inside_tree():
+	if (
+		ui_config.card_entry_duration_ms <= 0.0
+		or not is_inside_tree()
+		or InterfaceService.is_motion_reduced()
+	):
 		return
 	var duration_s := ui_config.card_entry_duration_ms / 1000.0
 	modulate.a = 0.0
@@ -153,9 +162,9 @@ func _play_entry(ui_config: DungeonUiConfig) -> void:
 	)
 
 
-## Die Karte skaliert um ihre Mitte.
+## Die Karte skaliert um ihre Mitte (auch beim Anheben durch `UiMotion.hover`).
 func _update_pivot() -> void:
-	pivot_offset = size / 2.0
+	pivot_offset_ratio = Vector2(0.5, 0.5)
 
 
 ## Das Kennzeichen: ein Streifen in der Farbe der Art über die ganze Breite der Karte.

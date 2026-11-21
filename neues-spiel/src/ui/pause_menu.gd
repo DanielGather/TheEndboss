@@ -20,6 +20,7 @@ signal rules_requested
 ## Überschrift und Knöpfe.
 @export var ui_config: PauseMenuUiConfig
 
+@onready var _dimmer: Control = %Dimmer
 @onready var _panel: TitledPanel = %Panel
 @onready var _resume_button: Button = %ResumeButton
 @onready var _forfeit_button: Button = %ForfeitButton
@@ -61,6 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Zeigt das Menü; der Fokus liegt auf "Weiterspielen", damit Enter es auslöst.
 func open() -> void:
 	visible = true
+	UiMotion.pop_in(_panel, _dimmer)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	AudioService.set_paused_ducking(true)
 	_resume_button.grab_focus()

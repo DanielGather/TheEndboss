@@ -12,6 +12,12 @@ var _game_content: GameContent
 
 func before_each() -> void:
 	_game_content = load(GAME_CONTENT_PATH) as GameContent
+	# Die Zahlen zählen sonst hoch (`CountUpLabel`); diese Tests lesen sie gleich nach dem Zeigen.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+
+
+func after_each() -> void:
+	InterfaceService.setup(InterfaceService.interface_config)
 
 
 func _build_screen() -> DungeonResultScreen:
@@ -114,3 +120,18 @@ func test_the_buttons_report_the_wishes_and_retry_has_the_focus() -> void:
 
 	assert_signal_emit_count(screen, "retry_requested", 1)
 	assert_signal_emit_count(screen, "back_requested", 1)
+
+
+func test_the_numbers_count_up_from_zero() -> void:
+	# PRD UI-Überarbeitung 5.7 (Etappe 11): Ergebnis-Bildschirme mit hochzählenden Zahlen.
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
+	var screen := _build_screen()
+
+	screen.show_result(_result(DungeonRun.Ending.DIED, {}), _game_content)
+
+	assert_eq(_text(screen, "KillsLabel"), "Kills: 0")
+	assert_eq(_text(screen, "DurationLabel"), "Dauer überlebt: 0:00")
+	await wait_seconds(InterfaceService.get_motion().count_up_duration_s + 0.1)
+	assert_eq(_text(screen, "KillsLabel"), "Kills: 37")
+	assert_eq(_text(screen, "DamageLabel"), "Schaden: 1.235")
+	assert_eq(_text(screen, "DurationLabel"), "Dauer überlebt: 2:05")

@@ -37,10 +37,10 @@ var _shown_loot: Dictionary[String, int] = {}
 @onready var _tier_outcome_label: Label = %TierOutcomeLabel
 @onready var _tier_unlocked_label: Label = %TierUnlockedLabel
 @onready var _next_tier_button: Button = %NextTierButton
-@onready var _duration_label: Label = %DurationLabel
-@onready var _level_label: Label = %LevelLabel
-@onready var _kills_label: Label = %KillsLabel
-@onready var _damage_label: Label = %DamageLabel
+@onready var _duration_label: CountUpLabel = %DurationLabel
+@onready var _level_label: CountUpLabel = %LevelLabel
+@onready var _kills_label: CountUpLabel = %KillsLabel
+@onready var _damage_label: CountUpLabel = %DamageLabel
 @onready var _goblin_label: Label = %GoblinLabel
 @onready var _chest_row: ChestRevealRow = %ChestRow
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
@@ -133,17 +133,41 @@ func show_level_up(report: LevelUpReport) -> void:
 func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
 	var is_victory := result.ending == DungeonRun.Ending.COMPLETED
 	_panel.title = ui_config.victory_title if is_victory else ui_config.defeat_title
-	_duration_label.text = ui_config.duration_format.format(
-		{"time": ElapsedTimeFormat.format_elapsed(result.elapsed_seconds)}
-	)
-	_level_label.text = ui_config.level_format.format({"level": str(result.level)})
-	_kills_label.text = ui_config.result_kills_format.format({"kills": str(result.kills)})
-	_damage_label.text = ui_config.damage_format.format(
-		{"damage": GermanNumberFormat.format_whole_number(result.damage_dealt)}
-	)
+	_show_numbers(result)
 	_show_loot(result.loot, game_content)
 	visible = true
 	_retry_button.grab_focus()
+
+
+## Dauer, Level, Kills und Schaden; sie zählen von 0 hoch (PRD UI-Überarbeitung 5.7, mit
+## „Animationen reduzieren“ sofort).
+func _show_numbers(result: DungeonRunResult) -> void:
+	_duration_label.show_value(
+		result.elapsed_seconds,
+		func(seconds: float) -> String:
+			return ui_config.duration_format.format(
+				{"time": ElapsedTimeFormat.format_elapsed(seconds)}
+			)
+	)
+	_level_label.show_value(
+		result.level,
+		func(level: float) -> String:
+			return ui_config.level_format.format({"level": str(int(level))})
+	)
+	_kills_label.show_value(
+		result.kills,
+		func(kills: float) -> String:
+			return ui_config.result_kills_format.format({"kills": str(int(kills))})
+	)
+	_damage_label.show_value(
+		result.damage_dealt,
+		func(damage: float) -> String:
+			return ui_config.damage_format.format(
+				{"damage": GermanNumberFormat.format_whole_number(damage)}
+			)
+	)
+	for number_label: CountUpLabel in [_duration_label, _level_label, _kills_label, _damage_label]:
+		number_label.replay_from_zero()
 
 
 ## Stufe und Ausgang (PRD_Dungeon_Skalierung 14.4): ob sie geschafft ist, welche Stufe dadurch neu
