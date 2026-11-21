@@ -1,9 +1,11 @@
 extends Node
-## Die UI-Größe (PRD UI-Überarbeitung 3; neu, ohne Vorbild in TheIdle): hält die `InterfaceConfig`
-## und die eingestellte Größe (`UiSettings`) und meldet jede Änderung mit `settings_changed`. Wie
-## die Lautstärken gehört sie dem Gerät: Das `SettingsRepository` kommt von der Hauptszene
-## (`use_settings_repository`). Den Maßstab setzt die Hauptszene über den `DisplayAdapter`
-## (Regel 3); dieser Autoload kennt kein Fenster, so ändert kein Test den Maßstab des Testlaufs.
+## Die Darstellung (PRD UI-Überarbeitung 3; neu, ohne Vorbild in TheIdle): hält die
+## `InterfaceConfig` und die Einstellungen des Spielers (`UiSettings`: UI-Größe, „Animationen
+## reduzieren“) und meldet jede Änderung mit `settings_changed`. `UiMotion` fragt hier, wie sich
+## die Oberfläche bewegt. Wie die Lautstärken gehören sie dem Gerät: Das `SettingsRepository` kommt
+## von der Hauptszene (`use_settings_repository`). Den Maßstab setzt die Hauptszene über den
+## `DisplayAdapter` (Regel 3); dieser Autoload kennt kein Fenster, so ändert kein Test den Maßstab
+## des Testlaufs.
 ##
 ## Kein `class_name` (er verdeckte den Autoload-Namen); Tests nehmen eine eigene Instanz und rufen
 ## `setup` mit einer eigenen Config.
@@ -61,6 +63,16 @@ func get_default_settings() -> UiSettings:
 ## Der Maßstab des Fensters für die eingestellte UI-Größe.
 func get_content_scale() -> float:
 	return interface_config.compute_content_scale(_settings.scale_percent)
+
+
+## Zeiten und Wege der Animationen.
+func get_motion() -> UiMotionConfig:
+	return interface_config.motion
+
+
+## Springen Animationen sofort in ihren Endzustand („Animationen reduzieren“)?
+func is_motion_reduced() -> bool:
+	return _settings.reduce_motion
 
 
 ## Schreibt die UI-Größe über das `SettingsRepository`. Fehlschlag: SETTINGS_WRITE_FAILED (sie gilt

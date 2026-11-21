@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="UiMotionConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/ui_motion_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+window_open_duration_s = 0.22
+window_close_duration_s = 0.15
+window_start_scale = 0.94

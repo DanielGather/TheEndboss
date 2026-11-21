@@ -95,3 +95,17 @@ func test_setup_forgets_the_repository_and_the_settings() -> void:
 
 	assert_eq(_service.get_settings().scale_percent, 100)
 	assert_eq(_repository.ui_save_count, 0)
+
+
+func test_reduced_motion_follows_the_settings() -> void:
+	assert_false(_service.is_motion_reduced())
+
+	_service.apply_settings(UiSettings.create(100, _config, true))
+
+	assert_true(_service.is_motion_reduced())
+
+
+func test_the_motion_comes_from_the_config() -> void:
+	_config.motion = UiMotionConfig.new()
+
+	assert_eq(_service.get_motion(), _config.motion)

@@ -90,3 +90,33 @@ func test_a_default_outside_the_limits_is_rejected() -> void:
 	config.default_percent = 200
 
 	assert_string_contains(" ".join(config.validate()), "default_percent")
+
+
+func test_the_real_config_moves_by_default_and_knows_its_motion() -> void:
+	var config := load(CONFIG_PATH) as InterfaceConfig
+
+	assert_false(config.default_reduce_motion)
+	assert_not_null(config.motion)
+	assert_eq(config.motion.resource_path, "res://src/config/ui_motion_config.tres")
+
+
+func test_the_default_settings_use_the_default_reduce_motion() -> void:
+	var config := InterfaceConfig.new()
+	config.default_reduce_motion = true
+
+	assert_true(config.create_default_settings().reduce_motion)
+
+
+func test_a_missing_motion_is_rejected() -> void:
+	var config := InterfaceConfig.new()
+	config.motion = null
+
+	assert_string_contains(" ".join(config.validate()), "motion")
+
+
+func test_problems_of_the_motion_are_reported() -> void:
+	var config := InterfaceConfig.new()
+	config.motion = UiMotionConfig.new()
+	config.motion.window_open_duration_s = -1.0
+
+	assert_string_contains(" ".join(config.validate()), "motion: window_open_duration_s")

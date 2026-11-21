@@ -65,3 +65,13 @@ func test_an_unreadable_ui_size_becomes_the_default() -> void:
 	var repository := LocalSettingsRepository.new(_settings_path())
 
 	assert_eq(repository.load_ui_settings(_config()).scale_percent, _config().default_percent)
+
+
+func test_reduce_motion_is_saved_and_read_back() -> void:
+	var repository := LocalSettingsRepository.new(_settings_path())
+
+	repository.save_ui_settings(UiSettings.create(95, _config(), true))
+
+	var reloaded := LocalSettingsRepository.new(_settings_path()).load_ui_settings(_config())
+	assert_true(reloaded.reduce_motion)
+	assert_eq(reloaded.scale_percent, 95)

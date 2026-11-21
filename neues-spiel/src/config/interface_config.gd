@@ -1,10 +1,10 @@
 class_name InterfaceConfig
 extends Resource
-## Wie groß die Oberfläche ist (PRD UI-Überarbeitung 3; neu, ohne Vorbild in TheIdle). Die UI-Größe
-## wirkt als Maßstab des Fensters (`Window.content_scale_factor`, gesetzt von der Hauptszene über
-## den `DisplayAdapter`) auf alles, was die Oberfläche zeichnet: Menüs, Fenster, Tooltips und das
-## HUD im Lauf. Die Spielwelt bleibt gleich groß, weil Dungeon und Arena ihre Kamera an die
-## sichtbare Fläche anpassen.
+## Wie groß die Oberfläche ist und wie sie sich bewegt (PRD UI-Überarbeitung 3; neu, ohne Vorbild in
+## TheIdle). Die UI-Größe wirkt als Maßstab des Fensters (`Window.content_scale_factor`, gesetzt
+## von der Hauptszene über den `DisplayAdapter`) auf alles, was die Oberfläche zeichnet: Menüs,
+## Fenster, Tooltips und das HUD im Lauf. Die Spielwelt bleibt gleich groß, weil Dungeon und Arena
+## ihre Kamera an die sichtbare Fläche anpassen.
 
 @export_group("Größe")
 ## Maßstab der Oberfläche bei 100 % UI-Größe, gemessen an der Basisauflösung 1920 x 1080. 0,8 heißt:
@@ -19,6 +19,12 @@ extends Resource
 @export var step_percent: int = 5
 ## UI-Größe beim ersten Start und nach „Standard“, in Prozent.
 @export var default_percent: int = 100
+
+@export_group("Bewegung")
+## Zeiten und Wege der Animationen (Fenster, später Kacheln, Seiten, Zahlen).
+@export var motion: UiMotionConfig
+## „Animationen reduzieren“ beim ersten Start und nach „Standard“.
+@export var default_reduce_motion: bool = false
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -44,6 +50,11 @@ func validate() -> Array[String]:
 				% default_percent
 			)
 		)
+	if motion == null:
+		problems.append("motion fehlt.")
+	else:
+		for motion_problem: String in motion.validate():
+			problems.append("motion: %s" % motion_problem)
 	return problems
 
 
@@ -59,4 +70,4 @@ func compute_content_scale(percent: int) -> float:
 
 ## Die UI-Größe des ersten Starts und des Knopfes „Standard“.
 func create_default_settings() -> UiSettings:
-	return UiSettings.create(default_percent, self)
+	return UiSettings.create(default_percent, self, default_reduce_motion)

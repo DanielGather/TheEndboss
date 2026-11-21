@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="InterfaceConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/interface_config.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/ui_motion_config.tres" id="2_motion"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,3 +10,5 @@ min_percent = 75
 max_percent = 130
 step_percent = 5
 default_percent = 100
+motion = ExtResource("2_motion")
+default_reduce_motion = false
