@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/level_up_result_row.tscn" id="6_level_up"]
 [ext_resource type="Script" path="res://src/ui/loot_list_view.gd" id="7_loot_list"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/chest_reveal_row.tscn" id="8_chests"]
+[ext_resource type="Script" path="res://src/ui/count_up_label.gd" id="9_count"]
 
 [node name="DungeonResultScreen" type="Control"]
 visible = false
@@ -64,18 +65,22 @@ theme_type_variation = &"TightVBox"
 [node name="DurationLabel" type="Label" parent="Center/Panel/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("9_count")
 
 [node name="LevelLabel" type="Label" parent="Center/Panel/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("9_count")
 
 [node name="KillsLabel" type="Label" parent="Center/Panel/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("9_count")
 
 [node name="DamageLabel" type="Label" parent="Center/Panel/Numbers"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("9_count")
 
 [node name="GoblinLabel" type="Label" parent="Center/Panel/Numbers"]
 unique_name_in_owner = true
