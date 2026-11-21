@@ -1,10 +1,9 @@
 extends UiStateTestCase
 
-# Neu (PRD UI-Überarbeitung, Etappe 5): Die Boss-Auswahl zeigt oben eine Kachel je Boss: Bild
-# (ruht, spielt bei Hover), Akzentfarbe, Name, höchste freie Stufe, Bilanz und die Bewertung der
-# höchsten freien Stufe als Plakette. Ein Klick wählt den Boss; bis das Detailfenster kommt
-# (Etappe 6), steht darunter seine Zeile mit Stufen und "Kampf beginnen". Beim Zeigen erscheinen
-# die Kacheln nacheinander.
+# Neu (PRD UI-Überarbeitung, Etappe 5): Die Boss-Auswahl zeigt eine Kachel je Boss: Bild (ruht,
+# spielt bei Hover), Akzentfarbe, Name, höchste freie Stufe, Bilanz und die Bewertung der höchsten
+# freien Stufe als Plakette. Beim Zeigen erscheinen die Kacheln nacheinander. Ein Klick öffnet das
+# Detailfenster (test_boss_detail_window.gd).
 
 const BossSelectPanelScene = preload("res://src/features/boss_arena/boss_select_panel.tscn")
 
@@ -21,14 +20,6 @@ func _build_started_panel() -> BossSelectPanel:
 
 func _motion() -> UiMotionConfig:
 	return InterfaceService.interface_config.motion
-
-
-func _visible_rows(panel: BossSelectPanel) -> Array[BossSelectRow]:
-	var rows: Array[BossSelectRow] = []
-	for row in panel.get_rows():
-		if row.visible:
-			rows.append(row)
-	return rows
 
 
 func test_there_is_one_tile_per_boss_in_the_order_of_the_content() -> void:
@@ -85,34 +76,6 @@ func test_a_tile_shows_the_portrait_and_accent_of_its_roster_entry() -> void:
 		assert_eq(tile.get_portrait().get_clip(), entry.portrait, entry.boss_id)
 		assert_eq(tile.get_portrait().get_draw_scale(), entry.portrait_scale, entry.boss_id)
 		assert_eq(tile.get_accent_color(), entry.accent_color, entry.boss_id)
-
-
-func test_at_the_start_the_first_boss_is_chosen_and_only_its_row_shows() -> void:
-	var panel := _build_started_panel()
-
-	assert_true(panel.get_tiles()[0].is_selected)
-	assert_false(panel.get_tiles()[1].is_selected)
-	assert_eq(_visible_rows(panel), [panel.get_rows()[0]] as Array[BossSelectRow])
-
-
-func test_activating_a_tile_chooses_that_boss_and_shows_its_row() -> void:
-	var panel := _build_started_panel()
-
-	panel.get_tiles()[1].activated.emit()
-
-	assert_false(panel.get_tiles()[0].is_selected)
-	assert_true(panel.get_tiles()[1].is_selected)
-	assert_eq(_visible_rows(panel), [panel.get_rows()[1]] as Array[BossSelectRow])
-
-
-func test_the_choice_stays_when_the_numbers_change() -> void:
-	var panel := _build_started_panel()
-	panel.get_tiles()[2].activated.emit()
-
-	GameState.boss_records_changed.emit()
-
-	assert_true(panel.get_tiles()[2].is_selected)
-	assert_eq(_visible_rows(panel), [panel.get_rows()[2]] as Array[BossSelectRow])
 
 
 func test_hovering_a_tile_plays_its_portrait_and_leaving_stops_it() -> void:

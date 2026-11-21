@@ -19,12 +19,14 @@ var _announced_phase: BossPhase.Phase = BossPhase.Phase.ONE
 ## Volles Leben der Figur beim Kampfstart (die Arena gibt es vor `begin`); die Frostnova nimmt einen
 ## Anteil davon.
 var _player_max_hp: float = 100.0
-## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper.
-var _charge_view: DeathknightChargeView = DeathknightChargeView.new()
+## Der Warnstreifen des Sturmangriffs; er liegt unter dem Körper. Die drei Ansichten entstehen erst
+## in `_ready()`: Das Detailfenster der Boss-Auswahl baut den Boss nur für seine Regeln und gibt
+## ihn frei, ohne dass er in den Baum kommt; sonst blieben sie verwaist liegen.
+var _charge_view: DeathknightChargeView = null
 ## Ziellinie, Kette, Fessel und Todesstoß des Todesgriffs; unter dem Körper.
-var _grip_view: DeathGripView = DeathGripView.new()
+var _grip_view: DeathGripView = null
 ## Der Kreis der Frostnova; unter dem Körper.
-var _nova_view: FrostNovaView = FrostNovaView.new()
+var _nova_view: FrostNovaView = null
 
 @onready var _body: DeathknightBody = %Body
 @onready var _health_bar: EntityHealthBar = %HealthBar
@@ -40,6 +42,9 @@ func _ready() -> void:
 	_shield_bar.setup(config.shield_bar)
 	_cast_bar.setup(config.cast_bar)
 	_telegraph.setup(config.telegraph_color)
+	_charge_view = DeathknightChargeView.new()
+	_grip_view = DeathGripView.new()
+	_nova_view = FrostNovaView.new()
 	_charge_view.name = "ChargeView"
 	_charge_view.setup(config.charge)
 	_grip_view.name = "GripView"

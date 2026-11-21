@@ -42,7 +42,7 @@ func show_rating(word: String, color: Color) -> void:
 func show_portrait(entry: BossEntry, glow_alpha: float, height_px: int) -> void:
 	_accent_color = entry.accent_color
 	_portrait_area.custom_minimum_size.y = height_px
-	_glow.texture = _build_glow(entry.accent_color, glow_alpha)
+	_glow.texture = build_glow(entry.accent_color, glow_alpha)
 	_portrait.show_clip(entry.portrait, entry.portrait_frame_size, entry.portrait_scale)
 
 
@@ -78,8 +78,9 @@ func _on_hover_changed(is_hovered: bool) -> void:
 	_portrait.playing = is_hovered and not InterfaceService.is_motion_reduced()
 
 
-## Ein runder Schein: in der Mitte die Akzentfarbe mit `alpha`, zum Rand durchsichtig.
-static func _build_glow(color: Color, alpha: float) -> GradientTexture2D:
+## Ein runder Schein: in der Mitte die Akzentfarbe mit `alpha`, zum Rand durchsichtig (auch das
+## Detailfenster nutzt ihn).
+static func build_glow(color: Color, alpha: float) -> GradientTexture2D:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(color, alpha))
 	gradient.set_color(1, Color(color, 0.0))

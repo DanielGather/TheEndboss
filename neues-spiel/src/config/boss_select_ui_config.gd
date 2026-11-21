@@ -32,11 +32,24 @@ extends Resource
 ## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
 @export var portrait_glow_alpha: float = 0.35
 
+@export_group("Detailfenster")
+## Titel des Reiters mit den Regeln des Kampfes (Angriffe, Phasen, Adds).
+@export var abilities_tab_title: String = "Fähigkeiten"
+## Breite der linken Spalte (Bild, Stufen, Kampf) in Pixeln der Basisauflösung.
+@export var detail_left_width_px: int = 480
+## Höhe des Bildbereichs links in Pixeln der Basisauflösung.
+@export var detail_portrait_height_px: int = 340
+## Vergrößerung des Bildes gegenüber der Kachel (mal `BossEntry.portrait_scale`); ganzzahlig bleibt
+## es scharf. Mindestens 1.
+@export var detail_portrait_zoom: float = 2.0
+## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
+@export var detail_info_columns: int = 2
+## Farbe der Plaketten der Affixe (Punkt und Text): Affixe machen den Kampf schwerer.
+@export var affix_chip_color: Color = Color8(0xe8, 0xa2, 0x3a)
+
 @export_group("Stufen")
-## Beschriftung vor den Stufenknöpfen.
-@export var tier_label: String = "Stufe:"
-## Tooltip-Text des "i" neben den Stufen (die Erklärung erscheint als eigener Tooltip).
-@export var tier_info_tooltip: String = "Was diese Stufe ändert"
+## Überschrift über den Stufenknöpfen im Detailfenster.
+@export var tier_label: String = "Stufe"
 ## Breite und Höhe eines Stufenknopfs in Pixeln (mindestens 1). Beispiel: 40.
 @export var tier_button_min_size_px: int = 40
 ## Tooltip einer gesperrten Stufe; Platzhalter `{tier}` und `{previous}` (die Stufe davor).
@@ -45,8 +58,6 @@ extends Resource
 @export var no_affix_text: String = "Keine Affixe: der Kampf wie gewohnt"
 ## Ein Affix in der Zeile; Platzhalter `{icon}` und `{name}`.
 @export var affix_format: String = "{icon} {name}"
-## Zwischen zwei Affixen.
-@export var affix_separator: String = "  ·  "
 ## Eine Zeile im Tooltip der Affixe; Platzhalter `{name}` und `{description}`.
 @export var affix_tooltip_format: String = "{name}: {description}"
 ## Belohnung ohne Zusatz.
@@ -86,6 +97,29 @@ func validate() -> Array[String]:
 		problems.append('best_time_format braucht einen Platzhalter "%s" (die Zeit).')
 	problems.append_array(_find_tier_problems())
 	problems.append_array(_find_tile_problems())
+	problems.append_array(_find_detail_problems())
+	return problems
+
+
+func _find_detail_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if abilities_tab_title.strip_edges().is_empty():
+		problems.append("abilities_tab_title darf nicht leer sein.")
+	if detail_left_width_px <= 0:
+		problems.append(
+			"detail_left_width_px muss größer als 0 sein (ist %d)." % detail_left_width_px
+		)
+	if detail_portrait_height_px <= 0:
+		problems.append(
+			"detail_portrait_height_px muss größer als 0 sein (ist %d)." % detail_portrait_height_px
+		)
+	problems.append_array(
+		ConfigChecks.find_range_problems("detail_info_columns", detail_info_columns, 1.0, 4.0)
+	)
+	if detail_portrait_zoom < 1.0:
+		problems.append(
+			"detail_portrait_zoom muss mindestens 1 sein (ist %s)." % detail_portrait_zoom
+		)
 	return problems
 
 
@@ -116,7 +150,6 @@ func _find_tier_problems() -> Array[String]:
 		problems.append("rating_ui fehlt.")
 	var templates: Dictionary[String, PackedStringArray] = {
 		"tier_label": PackedStringArray(),
-		"tier_info_tooltip": PackedStringArray(),
 		"tier_locked_tooltip_format": PackedStringArray(["tier", "previous"]),
 		"no_affix_text": PackedStringArray(),
 		"affix_format": PackedStringArray(["icon", "name"]),

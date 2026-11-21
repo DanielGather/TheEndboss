@@ -15,6 +15,9 @@ extends PanelContainer
 var is_wide: bool = false
 ## Wie viele Spalten das breite Fenster hat (mindestens 1).
 var column_count: int = 1
+## Zeigt den Titel über den Abschnitten (aus im Detailfenster der Boss-Auswahl, dort steht der
+## Name schon im Kopf).
+var show_title: bool = true
 
 var _section_boxes: Array[VBoxContainer] = []
 
@@ -29,6 +32,7 @@ func _ready() -> void:
 ## Zeigt diesen Inhalt (ersetzt den alten); `categories` wählt die Seiten, leer = alle.
 func show_info(data: DungeonInfoData, categories: Array[InfoSection.Category] = []) -> void:
 	_title_label.text = data.title
+	_title_label.visible = show_title
 	for old_column in _sections.get_children():
 		_sections.remove_child(old_column)
 		old_column.queue_free()

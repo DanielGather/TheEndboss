@@ -7,7 +7,7 @@ extends GutTest
 const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/ui/pause_menu.tscn": ["ResumeButton"],
 	"res://src/ui/patch_notes_dialog.tscn": ["CloseButton"],
-	"res://src/features/boss_arena/boss_select_row.tscn": ["FightButton"],
+	"res://src/features/boss_arena/boss_detail_window.tscn": ["FightButton"],
 	"res://src/features/boss_arena/boss_result_screen.tscn": ["RetryButton"],
 	"res://src/features/boss_arena/boss_loot_card.tscn": ["ChooseButton"],
 	"res://src/features/talents/talents_screen.tscn": ["ChooseButton"],
@@ -34,7 +34,6 @@ const DANGER_ACTIONS: Dictionary[String, Array] = {
 
 ## Knöpfe, die ruhig bleiben sollen, obwohl sie früher grün waren.
 const CALM_BUTTONS: Dictionary[String, Array] = {
-	"res://src/features/boss_arena/boss_select_row.tscn": ["TierInfoButton"],
 	"res://src/features/dungeon/panel/dungeon_bar.tscn": ["InfoButton"],
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["CancelDestroyButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn":

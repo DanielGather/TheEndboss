@@ -24,3 +24,16 @@ extends Resource
 ## Vergrößerung des Bildes auf der Kachel: ganzzahlig bleibt es scharf. Die Sheets haben viel
 ## leeren Rand; was über den Bildbereich hinausragt, wird abgeschnitten. Mindestens 1.
 @export var portrait_scale: float = 3.0
+
+
+## Die Regeln des Kampfes (Angriffe, Phasen, Adds) für das Detailfenster der Boss-Auswahl, ohne die
+## Arena zu starten: Arena und Boss werden nur gebaut, nicht in den Baum gehängt, und gleich wieder
+## freigegeben. Die Werte stehen so nur an einer Stelle (in der Szene des Bosses). null = der Boss
+## hat keine Regeln.
+func build_rules_info() -> DungeonInfoData:
+	var arena := arena_scene.instantiate() as BossArena
+	var boss := arena.boss_scene.instantiate() as BossCharacter
+	var rules := boss.build_rules_info()
+	boss.free()
+	arena.free()
+	return rules

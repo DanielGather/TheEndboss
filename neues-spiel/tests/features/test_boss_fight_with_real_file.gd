@@ -36,12 +36,15 @@ func _write_a_played_save() -> SaveData:
 	return played
 
 
-## Öffnet die Arena über den Boss-Knopf. Der Boss steht danach still und schießt nicht (die Config
+## Öffnet die Arena über die Kachel des Warlock und "Kampf beginnen" in seinem Detailfenster. Der
+## Boss steht danach still und schießt nicht (die Config
 ## `quiet_gameplay_config`, `begin` setzt ihn neu auf): Der Feuerball trifft dort, wo er hinzielt,
 ## und der Test hängt nicht vom Zufall seiner Wege ab. Die Beute zieht ein Generator mit Seed 3.
 func _open_arena(main: MainScreen) -> BossArena:
 	find_button(main, "Boss").pressed.emit()
-	find_button(main, "Kampf beginnen").pressed.emit()
+	var boss_panel := main.get_panel(FeatureFlags.Feature.BOSS) as BossSelectPanel
+	boss_panel.get_tiles()[0].activated.emit()
+	boss_panel.get_detail_window().get_fight_button().pressed.emit()
 	var arenas := main.find_children("*", "BossArena", true, false)
 	assert_eq(arenas.size(), 1, "die Arena ist offen")
 	var arena := arenas[0] as BossArena

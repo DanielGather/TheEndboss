@@ -1,12 +1,13 @@
 class_name BossTierView
 extends RefCounted
-## Was die Zeile der Boss-Auswahl zur gewählten Stufe zeigt (PRD Balancing-Leiter 7.4): fertige
-## Texte, die das Panel aus Stufe, Affixen, Belohnung und Bewertung baut. Die Zeile rechnet nichts.
+## Was das Detailfenster der Boss-Auswahl zur gewählten Stufe zeigt (PRD Balancing-Leiter 7.4,
+## PRD UI-Überarbeitung, Etappe 6): fertige Texte und Zahlen, die das Panel aus Stufe, Affixen,
+## Belohnung und Bewertung baut. Das Fenster rechnet nichts.
 
-## Die Affixe der Stufe in einer Zeile, oder der Text "keine Affixe".
-var affix_text: String = ""
-## Die Beschreibungen der Affixe, eine je Zeile (leer ohne Affix).
-var affix_tooltip: String = ""
+## Die Affixe der Stufe, je eins ("🛡 Gepanzert"); leer ohne Affix.
+var affix_labels: Array[String] = []
+## Ihre Beschreibungen in derselben Reihenfolge ("Gepanzert: …").
+var affix_descriptions: Array[String] = []
 ## Was die Stufe erhöht (Leben, Schaden, Tempo, mit den Affixen).
 var scaling_text: String = ""
 ## Die Belohnung der Stufe.
@@ -15,6 +16,10 @@ var reward_text: String = ""
 var power_text: String = ""
 ## Schaden pro Sekunde und effektives Leben (Tooltip der Stärke).
 var power_tooltip: String = ""
+## Die Stärke der Figur (Balken gegen das Ziel).
+var power: float = 0.0
+## Die Zielstärke der Stufe.
+var target_power: float = 0.0
 ## Die Bewertung mit ihrem Vorsatz ("Bewertung: Schwer").
 var rating_text: String = ""
 ## Die Bewertung als Wort allein ("Schwer"; Plakette der Kachel).
@@ -65,6 +70,8 @@ static func build(
 		encounter.tiers, tier, content.boss_affixes
 	)
 	var rating := RecommendedPower.rate(player.power, target, content.dungeon.recommended_power)
+	view.power = player.power
+	view.target_power = target
 	view.power_text = (
 		ui
 		. power_format
@@ -93,20 +100,15 @@ static func build(
 
 
 func _describe_affixes(affixes: Array[BossAffixDef], ui: BossSelectUiConfig) -> void:
-	if affixes.is_empty():
-		affix_text = ui.no_affix_text
-		return
-	var names: Array[String] = []
-	var lines: Array[String] = []
 	for affix in affixes:
-		names.append(ui.affix_format.format({"icon": affix.icon, "name": affix.display_name}))
-		lines.append(
+		affix_labels.append(
+			ui.affix_format.format({"icon": affix.icon, "name": affix.display_name})
+		)
+		affix_descriptions.append(
 			ui.affix_tooltip_format.format(
 				{"name": affix.display_name, "description": affix.description}
 			)
 		)
-	affix_text = ui.affix_separator.join(names)
-	affix_tooltip = "\n".join(lines)
 
 
 ## Ein Faktor mit zwei Nachkommastellen und Komma (z. B. "1,85").
