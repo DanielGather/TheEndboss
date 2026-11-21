@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="FrameTypeConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/frames/frame_type_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/frames/frame_type_def.gd" id="2_type"]
+
+[sub_resource type="Resource" id="Type_leben"]
+script = ExtResource("2_type")
+id = "leben"
+display_name = "Leben"
+stats = Array[int]([0])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_regeneration"]
+script = ExtResource("2_type")
+id = "regeneration"
+display_name = "Regeneration"
+stats = Array[int]([1])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_wucht"]
+script = ExtResource("2_type")
+id = "wucht"
+display_name = "Wucht"
+stats = Array[int]([2])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_eile"]
+script = ExtResource("2_type")
+id = "eile"
+display_name = "Eile"
+stats = Array[int]([3])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_praezision"]
+script = ExtResource("2_type")
+id = "praezision"
+display_name = "Präzision"
+stats = Array[int]([4])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_haerte"]
+script = ExtResource("2_type")
+id = "haerte"
+display_name = "Härte"
+stats = Array[int]([5])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_blutdurst"]
+script = ExtResource("2_type")
+id = "blutdurst"
+display_name = "Blutdurst"
+stats = Array[int]([6])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_fluss"]
+script = ExtResource("2_type")
+id = "fluss"
+display_name = "Fluss"
+stats = Array[int]([7])
+weight = 10.0
+
+[sub_resource type="Resource" id="Type_krit"]
+script = ExtResource("2_type")
+id = "krit"
+display_name = "Krit"
+stats = Array[int]([4, 5])
+weight = 5.0
+
+[sub_resource type="Resource" id="Type_zaehigkeit"]
+script = ExtResource("2_type")
+id = "zaehigkeit"
+display_name = "Zähigkeit"
+stats = Array[int]([0, 1])
+weight = 5.0
+
+[sub_resource type="Resource" id="Type_raserei"]
+script = ExtResource("2_type")
+id = "raserei"
+display_name = "Raserei"
+stats = Array[int]([2, 5])
+weight = 5.0
+
+[sub_resource type="Resource" id="Type_blutrausch"]
+script = ExtResource("2_type")
+id = "blutrausch"
+display_name = "Blutrausch"
+stats = Array[int]([6, 2])
+weight = 5.0
+
+[sub_resource type="Resource" id="Type_tempo"]
+script = ExtResource("2_type")
+id = "tempo"
+display_name = "Tempo"
+stats = Array[int]([3, 7])
+weight = 5.0
+
+[resource]
+script = ExtResource("1_config")
+types = Array[ExtResource("2_type")]([SubResource("Type_leben"), SubResource("Type_regeneration"), SubResource("Type_wucht"), SubResource("Type_eile"), SubResource("Type_praezision"), SubResource("Type_haerte"), SubResource("Type_blutdurst"), SubResource("Type_fluss"), SubResource("Type_krit"), SubResource("Type_zaehigkeit"), SubResource("Type_raserei"), SubResource("Type_blutrausch"), SubResource("Type_tempo")])

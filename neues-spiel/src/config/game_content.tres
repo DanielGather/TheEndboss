@@ -127,6 +127,7 @@
 [ext_resource type="Resource" path="res://src/config/relics/relic_catalog.tres" id="relics"]
 [ext_resource type="Resource" path="res://src/config/relics/socket_config.tres" id="socket_config"]
 [ext_resource type="Resource" path="res://src/config/relics/relic_imprint_config.tres" id="relic_imprint"]
+[ext_resource type="Resource" path="res://src/config/frames/frame_types.tres" id="frame_types"]
 [ext_resource type="Resource" path="res://src/config/items/iron_helmet.tres" id="item_iron_helmet"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_iron_helmet.tres" id="recipe_iron_helmet"]
 [ext_resource type="Resource" path="res://src/config/items/iron_pauldrons.tres" id="item_iron_pauldrons"]
@@ -171,3 +172,4 @@ consumables = ExtResource("consumables")
 relics = ExtResource("relics")
 socket_config = ExtResource("socket_config")
 relic_imprint = ExtResource("relic_imprint")
+frame_types = ExtResource("frame_types")
