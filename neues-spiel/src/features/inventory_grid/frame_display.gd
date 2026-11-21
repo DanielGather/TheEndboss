@@ -17,6 +17,8 @@ var fill_text: String = ""
 var is_complete: bool = false
 ## Gedämpft dargestellt (Lager: Der Rahmen wirkt dort nicht).
 var is_dimmed: bool = false
+## Als Umrandung mit Griff (aktives Raster, PRD_Rahmen_Umrandung 4) statt als Felder.
+var is_outline: bool = false
 
 
 static func create(
@@ -25,7 +27,8 @@ static func create(
 	cells_of_bonus: Array[Vector2i],
 	text_of_fill: String,
 	complete: bool,
-	dimmed: bool
+	dimmed: bool,
+	outline: bool = false
 ) -> FrameDisplay:
 	var display := FrameDisplay.new()
 	display.instance_id = frame_instance_id
@@ -34,6 +37,7 @@ static func create(
 	display.fill_text = text_of_fill
 	display.is_complete = complete
 	display.is_dimmed = dimmed
+	display.is_outline = outline
 	return display
 
 
@@ -46,6 +50,25 @@ func get_label_cell() -> Vector2i:
 		if cell.y < label_cell.y or (cell.y == label_cell.y and cell.x < label_cell.x):
 			label_cell = cell
 	return label_cell
+
+
+## Die Ecke, an der der Griff sitzt: die obere linke Ecke der obersten, darin linkesten Zelle der
+## Fläche (in Zellen; die Ecke einer Zelle ist ihre Position).
+func get_handle_corner() -> Vector2i:
+	if bonus_cells.is_empty():
+		return Vector2i.ZERO
+	var corner := bonus_cells[0]
+	for cell in bonus_cells:
+		if cell.y < corner.y or (cell.y == corner.y and cell.x < corner.x):
+			corner = cell
+	return corner
+
+
+## Der Griff in Pixeln, bezogen auf die linke obere Ecke der Zelle (0, 0): seine Mitte liegt auf
+## `get_handle_corner`.
+func get_handle_rect(cell_size_px: float, handle_size_px: int) -> Rect2:
+	var extent := Vector2.ONE * float(handle_size_px)
+	return Rect2(Vector2(get_handle_corner()) * cell_size_px - extent / 2.0, extent)
 
 
 ## Liegen alle diese Zellen auf Bonusfeldern dieses Rahmens?

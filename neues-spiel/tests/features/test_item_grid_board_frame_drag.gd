@@ -76,9 +76,11 @@ func test_a_dragged_frame_shows_the_bonus_cells_it_would_enclose() -> void:
 
 	board._can_drop_data(pointer_for(0, 0, Vector2i(6, 5)), drag_data_of(STORAGE_FRAME))
 
-	var layer := board.get_frame_layer()
-	assert_eq(describe_cells(layer.highlight_cells), "1,1 1,2 2,1 2,2 2,3 3,1 3,2 3,3 4,2")
-	assert_eq(layer.highlight_color, frame_ui_config.frame_bonus_preview_color)
+	# Im aktiven Raster liegt der Rahmen als Umrandung: Die Vorschau zeigt seine Fläche (grün), eine
+	# zweite Tönung der Rahmen-Ebene gibt es nicht (PRD_Rahmen_Umrandung 4).
+	assert_eq(describe_cells(board.get_preview_cells()), "1,1 1,2 2,1 2,2 2,3 3,1 3,2 3,3 4,2")
+	assert_eq(board.get_preview_color(), ui_config.preview_valid_color)
+	assert_true(board.get_frame_layer().highlight_cells.is_empty())
 
 
 func test_a_dragged_frame_follows_the_mirroring() -> void:
@@ -90,7 +92,7 @@ func test_a_dragged_frame_follows_the_mirroring() -> void:
 	drag_data.mirror()
 
 	# Spiegelt man den Keilrahmen, liegt das Bonusfeld (1,1) bei (4,1).
-	var cells := board.get_frame_layer().highlight_cells
+	var cells := board.get_preview_cells()
 	assert_eq(cells.size(), 9)
 	assert_true(cells.has(Vector2i(4, 1)))
 	assert_false(cells.has(Vector2i(1, 1)))

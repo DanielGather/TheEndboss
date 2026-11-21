@@ -18,6 +18,10 @@ extends Control
 ## - Action `select_item` (Beschluss 39): Der Rechtsklick meldet `selected`.
 ## - `_make_custom_tooltip`: der Infokasten mit Name und Werten inklusive Upgrade-Bonus.
 ##
+## Ein Rahmen im aktiven Raster liegt als Umrandung (`show_as_outline`, PRD_Rahmen_Umrandung 4): Er
+## zeichnet dann nichts (Linie und Griff zeichnet die `FrameBonusLayer`), und nur sein Griff nimmt
+## die Maus an; alles oben gilt dann für den Griff.
+##
 ## Der Baustein kennt den `GameState` nicht: Das Raster gibt ihm Eintrag, Item, Werte und Stufe und
 ## setzt seine Lage (`position`); er rechnet nichts, die Entscheidung über das Ablegen trifft die
 ## Domain (`plan_grid_move`).
@@ -103,6 +107,8 @@ var _is_drag_active: bool = false
 var _drag_data: GridDragData = null
 ## Der gezeichnete Stein eines Relikts (sonst null).
 var _gem: RelicGemIcon = null
+## Der Griff eines Rahmens als Umrandung (lokal); ohne Fläche = kein Rahmen als Umrandung.
+var _outline_handle_rect: Rect2 = Rect2()
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _badge: Label = %UpgradeBadge
@@ -165,6 +171,27 @@ func show_entry(
 	if is_node_ready():
 		_layout()
 	queue_redraw()
+
+
+## Zeigt den Rahmen als Umrandung: Er zeichnet nichts und zeigt kein Symbol, nur `handle_rect`
+## (lokal) nimmt die Maus an, mit dem Zeiger zum Verschieben.
+func show_as_outline(handle_rect: Rect2) -> void:
+	_outline_handle_rect = handle_rect
+	mouse_default_cursor_shape = Control.CURSOR_MOVE
+	_hide_parts_for_outline()
+	queue_redraw()
+
+
+## Liegt der Rahmen als Umrandung?
+func is_outline() -> bool:
+	return _outline_handle_rect.has_area()
+
+
+func _hide_parts_for_outline() -> void:
+	if not is_outline():
+		return
+	for child in get_children():
+		(child as CanvasItem).visible = false
 
 
 ## Markiert das Item als gewählt (Rahmen aller Zellen) oder hebt die Markierung auf.
@@ -260,6 +287,8 @@ func get_tile_border_color() -> Color:
 ## Das Item ist EIN Block: Jede Zelle hat eine StyleBox, Rand und Rundung aber nur an den
 ## Außenkanten der Form, innen gehen die Zellen nahtlos ineinander über (auch L-Formen).
 func _draw() -> void:
+	if is_outline():
+		return
 	var border_width_px := get_border_width_px()
 	var cell_edge := float(ui_config.cell_size_px)
 	var resting_background := _get_resting_background()
@@ -391,8 +420,10 @@ func get_border_width_px() -> int:
 	return ui_config.tile_border_width_px
 
 
-## Nur die Zellen der Form gehören zum Item.
+## Nur die Zellen der Form gehören zum Item; bei einem Rahmen als Umrandung nur sein Griff.
 func _has_point(point: Vector2) -> bool:
+	if is_outline():
+		return _outline_handle_rect.has_point(point)
 	var cell_edge := float(ui_config.cell_size_px)
 	return _cells.has(Vector2i(floori(point.x / cell_edge), floori(point.y / cell_edge)))
 
@@ -520,6 +551,7 @@ func _layout() -> void:
 	_badge.reset_size()
 	var badge_inset := Vector2(ui_config.upgrade_badge_inset_px, ui_config.upgrade_badge_inset_px)
 	_badge.position = icon_cell_origin + cell_extent - _badge.size - badge_inset
+	_hide_parts_for_outline()
 
 
 ## Der Schriftzug füllt das Rechteck um die Form, mittig; zu langer Text wird abgeschnitten, nie

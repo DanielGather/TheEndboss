@@ -120,17 +120,17 @@ func refresh() -> void:
 		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
 		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
 			_frame_items[grid_entry.instance_id] = item
-	# Rahmen zuerst: Sie liegen unter den Items, ein Klick auf ein Item auf einem Rahmenfeld trifft
-	# das Item (PRD_Rahmen_Umrandung 3.1).
-	var frames_first: Array[GridItemEntry] = []
-	var others: Array[GridItemEntry] = []
+	# Rahmen zuletzt: Ihr Griff liegt über den Items (PRD_Rahmen_Umrandung 4); als Umrandung nimmt
+	# ein Rahmen die Maus nur am Griff an, ein Klick daneben trifft das Item darunter.
+	var frames_last: Array[GridItemEntry] = []
+	var frames: Array[GridItemEntry] = []
 	for grid_entry in entries:
 		if _frame_items.has(grid_entry.instance_id):
-			frames_first.append(grid_entry)
+			frames.append(grid_entry)
 		else:
-			others.append(grid_entry)
-	frames_first.append_array(others)
-	for grid_entry in frames_first:
+			frames_last.append(grid_entry)
+	frames_last.append_array(frames)
+	for grid_entry in frames_last:
 		var item := game_content.get_item(grid_entry.item_id)
 		# Ein Item ohne Form meldet `GameContent.validate()`; hier gibt es nichts zu zeigen.
 		if item == null or item.get_shape() == null:
@@ -387,6 +387,8 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.position = (
 		_get_origin() + Vector2(grid_entry.get_position()) * float(ui_config.cell_size_px)
 	)
+	if _is_outline_grid() and _frame_items.has(grid_entry.instance_id):
+		_show_as_outline(view, grid_entry, item as GridEquipmentItemDef)
 	view.set_selected(grid_entry.instance_id == _selected_instance_id)
 	view.set_open(_open_bag_ids.has(grid_entry.instance_id))
 	view.selected.connect(_on_item_selected)
@@ -502,8 +504,27 @@ func _dim_if_in_storage(color: Color) -> Color:
 	return shown_color
 
 
-## Der Rahmen mit seinen Feldern im Raster; im aktiven Raster mit Füllstand, im Lager gedämpft und
-## ohne.
+## Liegen Rahmen in diesem Raster als Umrandung (das aktive Raster, PRD_Rahmen_Umrandung 3.1)?
+func _is_outline_grid() -> bool:
+	return bag_instance_id.is_empty() and grid_name == GridLayouts.GridName.ACTIVE
+
+
+## Der Rahmen als Umrandung: Nur sein Griff nimmt die Maus an; steht sie darauf, hebt die Ebene die
+## Umrandung hervor.
+func _show_as_outline(
+	view: GridItemView, grid_entry: GridItemEntry, item: GridEquipmentItemDef
+) -> void:
+	var cell_size := float(ui_config.cell_size_px)
+	var display := _build_frame_display(grid_entry, item)
+	var handle := display.get_handle_rect(cell_size, frame_ui_config.handle_size_px)
+	handle.position -= Vector2(grid_entry.get_position()) * cell_size
+	view.show_as_outline(handle)
+	view.mouse_entered.connect(_frame_layer.show_hovered.bind(grid_entry.instance_id))
+	view.mouse_exited.connect(_frame_layer.show_hovered.bind(""))
+
+
+## Der Rahmen mit seinen Feldern im Raster; im aktiven Raster mit Füllstand als Umrandung, im Lager
+## gedämpft und ohne.
 func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> FrameDisplay:
 	var placement := grid_entry.get_placement()
 	var frame_shape := item.shape.get_cells()
@@ -514,7 +535,7 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 	var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
 	if status == null:
 		return FrameDisplay.create(
-			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true
+			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, _is_outline_grid()
 		)
 
 	var fill_format := (
@@ -526,7 +547,8 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 		bonus_cells,
 		fill_format % [status.filled_count, status.total_count],
 		status.is_complete,
-		false
+		false,
+		_is_outline_grid()
 	)
 
 
@@ -561,6 +583,9 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	drop.bonus_cells = InventoryGrid.get_bonus_cells(
 		shape_cells, _get_bonus_shape_cells(drag_data.item_id), placement
 	)
+	# Ein Rahmen als Umrandung belegt nur seine Fläche: Die Vorschau zeigt sie (PRD_Rahmen_Umrandung).
+	if _is_outline_grid() and not drop.bonus_cells.is_empty():
+		drop.cells = drop.bonus_cells
 	return drop
 
 
@@ -661,9 +686,11 @@ func _update_frame_highlight(drop: _Drop) -> void:
 	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
 		return
 	if not drop.bonus_cells.is_empty():
-		_frame_layer.show_highlight(
-			_keep_cells_inside_grid(drop.bonus_cells), frame_ui_config.frame_bonus_preview_color
-		)
+		# Als Umrandung zeigt schon die Vorschau die Fläche, eine zweite Tönung braucht es nicht.
+		if not _is_outline_grid():
+			_frame_layer.show_highlight(
+				_keep_cells_inside_grid(drop.bonus_cells), frame_ui_config.frame_bonus_preview_color
+			)
 		return
 	if not _is_preview_valid or grid_name != GridLayouts.GridName.ACTIVE:
 		return

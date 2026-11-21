@@ -148,9 +148,9 @@ func test_with_the_feature_off_the_board_shows_no_frame_extras() -> void:
 	game_content.feature_flags = original_flags
 
 
-func test_frames_lie_behind_items_so_a_click_hits_the_item() -> void:
-	# PRD_Rahmen_Umrandung, Etappe 2: Ein Ring liegt auf einem Rahmenfeld; der Rahmen kommt in der
-	# Liste nach ihm, wird aber zuerst angelegt und liegt damit unter ihm.
+func test_a_click_on_an_item_on_a_frame_cell_hits_the_item() -> void:
+	# PRD_Rahmen_Umrandung: Ein Ring liegt auf einem Rahmenfeld. Der Rahmen liegt über den Items
+	# (sein Griff muss erreichbar sein), fängt die Maus aber nur an seinem Griff.
 	_start_with(
 		(
 			[
@@ -162,5 +162,12 @@ func test_frames_lie_behind_items_so_a_click_hits_the_item() -> void:
 		[] as Array[GridItemEntry]
 	)
 	var board := build_board(GridLayouts.GridName.ACTIVE)
+	var cell_center := Vector2(1.5, 0.5) * float(ui_config.cell_size_px)
 
-	assert_lt(view_of(board, FRAME).get_index(), view_of(board, "ring-on-frame").get_index())
+	assert_gt(view_of(board, FRAME).get_index(), view_of(board, "ring-on-frame").get_index())
+	assert_false(view_of(board, FRAME)._has_point(cell_center), "nicht auf dem Rahmenfeld")
+	assert_true(
+		view_of(board, "ring-on-frame")._has_point(
+			Vector2(0.5, 0.5) * float(ui_config.cell_size_px)
+		)
+	)

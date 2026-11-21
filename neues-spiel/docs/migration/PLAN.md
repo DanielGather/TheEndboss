@@ -861,7 +861,7 @@ Grundlage: `docs/PRD_Rahmen_Umrandung.md` (Entwurf von Claude Code nach Daniels 
 - [x] **Etappe 1: Typen und Würfeln** — `FrameTypeDef`/`FrameTypeConfig` (13 Typen), Wurf beim Herstellen (`FrameTypeRoll`), fester Typ alter Rahmen aus der Instanz-ID, Spielstand Schema 21 (`meta_progression.frame_types`), Typ in der Meldung der Juwelier-Station — *neu*
 - [x] **Etappe 2: Umrandung im Raster** — im aktiven Raster zwei Ebenen (Items gegen Items, Bonusflächen gegen Bonusflächen; `ContainerDef.frames_as_outline`), Rahmenfelder dürfen über den Rand ragen, `GRID_FRAME_OVERLAP`, `Belegt X / Y` ohne Rahmen, Rahmen unter den Items gezeichnet — *neu*
 - [ ] **Etappe 3: Wirkung** — Bonus nach Typ, volle Fläche, voll umrahmtes Raster
-- [ ] **Etappe 4: Ansicht und Bedienung** — Umrandung, Griff, Ziehen und Klicken, Vorschau, Statuszeile
+- [ ] **Etappe 4: Ansicht und Bedienung** — vorgezogen auf Daniels Wunsch (22.11.): goldene Umrandung, Griff mit Symbol (`move`), nur der Griff nimmt die Maus an, Vorschau zeigt die Fläche — *neu*; offen: Statuszeile „In Rahmen“, Farben und Symbole je Typ
 - [ ] **Etappe 5: Juwelier und Regeln-Fenster** — Chancen im Rezept, Regeln-Seite, Patchnotes
 - [ ] **Etappe 6: Balancing** — Referenzfigur mit Rahmen, Budget-Test
 
