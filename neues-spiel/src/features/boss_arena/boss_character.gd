@@ -95,6 +95,17 @@ func get_player_constraint() -> PlayerConstraint:
 	return null
 
 
+## Die Figur blinkt: Hält der Boss sie dabei fest, bleibt sie stehen (`true`), und der Blink wirkt
+## nur auf ihn (die Fessel des Deathknight verliert eine Kette, Wunsch von Daniel vom 21.11.2026).
+## Ein Boss überschreibt dafür `_catch_blink`; Standard: Der Blink springt wie immer.
+func catch_blink() -> bool:
+	return _catch_blink()
+
+
+func _catch_blink() -> bool:
+	return false
+
+
 ## Kreise, die Kontaktschaden machen. Standard: der Boss selbst (keiner, wenn er besiegt oder nicht
 ## treffbar ist).
 func get_contact_hitboxes() -> Array[CircleHitbox]:

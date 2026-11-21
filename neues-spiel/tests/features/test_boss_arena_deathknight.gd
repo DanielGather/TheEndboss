@@ -220,3 +220,43 @@ func test_the_knight_dies_with_the_victory() -> void:
 	_defeat_the_deathknight(arena)
 
 	assert_eq(_deathknight_of(arena).get_body().get_animation_name(), DeathknightLook.CLIP_DEATH)
+
+
+## Der Deathknight in der Wut (Schild weg, 25 % Leben), und die Fessel mit `chain_count` Ketten
+## hält die Figur (Wunsch von Daniel vom 21.11.2026).
+func _held_arena(chain_count: int) -> BossArena:
+	var arena := _build_deathknight_arena()
+	var boss := _deathknight_of(arena)
+	boss.config.death_grip = boss.config.death_grip.duplicate() as DeathGripConfig
+	boss.config.death_grip.root_min_chains = chain_count
+	boss.config.death_grip.root_max_chains = chain_count
+	boss.begin(BOSS_CENTER)
+	boss.take_damage(125.0)
+	var player := player_of(arena).get_hitbox()
+	boss.advance(3000.0, player, ARENA_SIZE)
+	boss.advance(800.0, player, ARENA_SIZE)
+	return arena
+
+
+func test_a_blink_in_the_fetters_tears_one_chain_and_the_others_hold() -> void:
+	var arena := _held_arena(3)
+	Input.action_press(&"move_right")
+
+	arena.try_blink()
+	arena.try_blink()
+
+	assert_eq(player_of(arena).position, PLAYER_START, "die übrigen Ketten halten sie")
+	assert_eq(
+		arena.get_boss().get_targets().size(), 3, "Boss und zwei Glieder; der zweite Blink lädt"
+	)
+
+
+func test_a_blink_with_the_last_chain_frees_the_player() -> void:
+	var arena := _held_arena(2)
+	var boss := arena.get_boss()
+	boss.take_damage_on(boss.get_targets()[1].target_id, INF)
+	Input.action_press(&"move_right")
+
+	arena.try_blink()
+
+	assert_eq(player_of(arena).position, PLAYER_START + Vector2(250.0, 0.0))

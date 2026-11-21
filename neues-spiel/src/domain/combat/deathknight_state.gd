@@ -4,7 +4,9 @@ extends RefCounted
 ## Schild und Flächenzauber. Er läuft der Figur nach (`BossMover.tick_toward_player`); jede
 ## Fähigkeit steht in ihrer eigenen Klasse (`DeathknightCharge`, `DeathGripAbility`,
 ## `FrostNovaAbility`), hier läuft nur ihre Reihenfolge: Es läuft höchstens eine zugleich, während
-## eines Sturms bestimmt der Sturm, wo er steht, in Griff und Frostnova steht er.
+## eines Sturms bestimmt der Sturm, wo er steht, in Griff und Frostnova steht er. Ausnahme ist die
+## Fessel der Wut (Wunsch von Daniel vom 21.11.2026): Hält sie die Figur, stürmt er auf sie
+## (`DeathknightCharge.start_forced`), und ist der Sturm vorbei, lassen die Ketten los.
 ##
 ## Schaden trifft erst das Schild (`BossShield`), was darüber hinausgeht, das Leben. Solange das
 ## Schild steht, zaubert er (`AreaCast`): Wird der Zauber fertig, ist der Schaden an der Figur
@@ -28,6 +30,8 @@ var _max_hp: float
 var _miss_heal_multiplier: float = 1.0
 var _shield: BossShield
 var _area_cast: AreaCast
+## Hat der Sturm auf die gefesselte Figur dieser Fessel schon begonnen?
+var _has_root_charge_started: bool = false
 
 
 ## Ein neuer Boss mit vollem Leben auf dieser Position (Mitte des Körpers). Die Stufe des Kampfs
@@ -138,6 +142,7 @@ func advance(
 		return 0.0
 	_phase = BossPhase.advance(_phase, get_hp_fraction(), _config.get_phase_thresholds())
 	var margin := _config.hitbox_radius + _config.movement.edge_margin
+	var is_enraged := get_hp_fraction() <= _config.charge.enrage_hp_ratio
 	var charge_damage := _charge.advance(
 		delta_ms,
 		_mover.position,
@@ -147,20 +152,27 @@ func advance(
 		arena_size,
 		_phase,
 		not (_grip.is_busy() or _nova.is_busy()),
-		get_hp_fraction() <= _config.charge.enrage_hp_ratio,
+		is_enraged,
 		rng
 	)
-	var damage_to_player := PlayerHitFilter.apply(
-		hit_filter, CombatMechanic.Kind.DK_CHARGE, charge_damage
-	)
+	# Wer gefesselt ist, kann nicht zur Seite: Der Sturm geht dann nicht durch den Filter.
+	var damage_to_player := charge_damage
+	if not _grip.is_player_bound():
+		damage_to_player = PlayerHitFilter.apply(
+			hit_filter, CombatMechanic.Kind.DK_CHARGE, charge_damage
+		)
 	damage_to_player += _grip.advance(
 		delta_ms,
 		get_hitbox(),
 		player,
 		_phase,
 		not (_charge.is_busy() or _nova.is_busy()),
-		hit_filter
+		hit_filter,
+		is_enraged,
+		rng,
+		arena_size
 	)
+	_advance_root_charge(player, arena_size, margin)
 	damage_to_player += _nova.advance(
 		delta_ms,
 		player,
@@ -178,28 +190,39 @@ func advance(
 	return damage_to_player
 
 
+## Die Fessel der Wut: Hält sie die Figur, beginnt der Sturm auf sie (einmal je Fessel); ist er
+## vorbei, lassen die Ketten los. Zerschießt die Figur vorher alle Glieder, stürmt er trotzdem.
+func _advance_root_charge(player: CircleHitbox, arena_size: Vector2, margin: float) -> void:
+	if _grip.get_state() != DeathGripAbility.State.ROOTED:
+		_has_root_charge_started = false
+		return
+	if not _has_root_charge_started:
+		_charge.start_forced(
+			_mover.position, margin, player, arena_size, _config.death_grip.root_charge_windup_s
+		)
+		_has_root_charge_started = true
+		return
+	if not _charge.is_busy():
+		_grip.release()
+		_has_root_charge_started = false
+
+
 ## Die Bewegung: Im Sturm und in der Erholung danach steht der Boss, wo der Sturm ihn hinbringt, in
 ## der Warnung, im Griff und in der Frostnova steht er, sonst läuft er der Figur nach.
 func _move(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> void:
-	if _grip.is_busy() or _nova.is_busy():
-		_mover = BossMoverState.create_at(_mover.position)
-		return
 	match _charge.get_state():
 		DeathknightCharge.State.DASHING, DeathknightCharge.State.RECOVERY:
 			_mover = BossMoverState.create_at(_charge.get_position())
+			return
 		DeathknightCharge.State.WINDUP:
 			_mover = BossMoverState.create_at(_mover.position)
-		_:
-			_mover = BossMover.tick_toward_player(
-				_mover,
-				delta_ms,
-				arena_size,
-				_config.hitbox_radius,
-				player,
-				_config.movement,
-				1.0,
-				false
-			)
+			return
+	if _grip.is_busy() or _nova.is_busy():
+		_mover = BossMoverState.create_at(_mover.position)
+		return
+	_mover = BossMover.tick_toward_player(
+		_mover, delta_ms, arena_size, _config.hitbox_radius, player, _config.movement, 1.0, false
+	)
 
 
 ## Schaden am Boss: Er trifft erst das Schild, der Rest das Leben (das höchstens bis 0 sinkt).

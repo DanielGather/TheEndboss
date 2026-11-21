@@ -15,7 +15,7 @@ static func build(config: DeathknightConfig, texts: DeathknightInfoUiConfig) -> 
 	if config.charge.enabled:
 		data.add_section(_build_charge(config.charge, texts))
 	if config.death_grip.enabled:
-		data.add_section(_build_grip(config.death_grip, texts))
+		data.add_section(_build_grip(config, texts))
 	if config.frost_nova.enabled:
 		data.add_section(_build_nova(config.frost_nova, texts))
 	data.add_section(_build_phases(config, texts))
@@ -56,19 +56,30 @@ static func _build_charge(
 	return section
 
 
-static func _build_grip(config: DeathGripConfig, texts: DeathknightInfoUiConfig) -> InfoSection:
+## Der Todesgriff mit der Fessel der Wut (deren Schwelle und Sturm kommen vom Sturmangriff).
+static func _build_grip(config: DeathknightConfig, texts: DeathknightInfoUiConfig) -> InfoSection:
+	var grip := config.death_grip
 	var section := InfoSection.create(texts.grip_heading, InfoSection.Category.BOSS_ATTACKS)
 	var values := {
-		"cooldown": _number(config.cooldown_s),
-		"aim": _number(config.aim_s),
-		"pull": _number(config.pull_speed),
-		"min_pull": _number(config.min_pull_s),
-		"chain_hp": _number(config.chain_hp),
+		"cooldown": _number(grip.cooldown_s),
+		"aim": _number(grip.aim_s),
+		"pull": _number(grip.pull_speed),
+		"min_pull": _number(grip.min_pull_s),
+		"damage": _number(grip.damage_per_s),
+		"chain_hp": _number(grip.chain_hp),
+		"rage": _number(config.charge.enrage_hp_ratio * 100.0),
+		"min": str(grip.root_min_chains),
+		"max": str(grip.root_max_chains),
+		"windup": _number(grip.root_charge_windup_s),
+		"charge": _number(config.charge.damage),
+		"root_hp": _number(grip.root_chain_hp),
 	}
 	section.add(InfoLine.create(texts.grip_description_format.format(values)))
 	section.add(InfoLine.create(texts.grip_hit_format.format(values), InfoLine.Tone.WORSE))
 	section.add(InfoLine.create(texts.grip_escape_text))
-	section.add(_build_availability_line(config.min_phase, texts))
+	if config.charge.enrage_hp_ratio > 0.0:
+		section.add(InfoLine.create(texts.grip_rage_format.format(values), InfoLine.Tone.WORSE))
+	section.add(_build_availability_line(grip.min_phase, texts))
 	return section
 
 

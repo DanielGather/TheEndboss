@@ -76,7 +76,16 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_string_contains(grip[0], "Ausweichen geht nicht")
 	assert_string_contains(grip[1], "(110 Einheiten pro Sekunde, mindestens 3 s lang)")
 	assert_string_contains(grip[1], "20 Leben")
-	assert_eq(grip[3], "Verfügbar: ab Phase 2")
+	assert_string_contains(grip[1], "10 Schaden pro Sekunde, solange sie hängt")
+	assert_eq(
+		grip[3],
+		(
+			"In der Wut (ab 30 % Leben) halten dich stattdessen 2 bis 3 Ketten aus dem Boden an Ort"
+			+ " und Stelle fest, und er stürmt nach 2,5 s auf dich (35 Schaden). Jedes Glied hat 8"
+			+ " Leben; ein Blink zerreißt nur eine Kette. Ist der Sturm vorbei, lassen sie los."
+		)
+	)
+	assert_eq(grip[4], "Verfügbar: ab Phase 2")
 	var nova := _texts_of(_section(data, "Frostnova"))
 	assert_string_contains(nova[0], "92 % der Arena")
 	assert_string_contains(nova[0], "Du hast 5 s")

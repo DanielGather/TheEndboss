@@ -116,3 +116,8 @@ func test_the_deathknight_keeps_the_standard_behaviour() -> void:
 	assert_true(boss.heals_on_player_miss())
 	assert_null(boss.get_player_constraint())
 	assert_eq(boss.get_targets().size(), 1)
+
+
+func test_a_blink_is_never_caught() -> void:
+	# Nur die Fessel des Deathknight hält eine Figur beim Blink fest (Wunsch vom 21.11.2026).
+	assert_false(_build_boss().catch_blink())

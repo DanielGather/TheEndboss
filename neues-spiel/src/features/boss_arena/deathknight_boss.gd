@@ -158,6 +158,18 @@ func is_defeated() -> bool:
 	return _state != null and _state.is_defeated()
 
 
+## Ein Blink in der Fessel der Wut zerreißt nur die schwächste Kette, solange noch eine andere hält
+## (`DeathGripAbility.holds_on_blink`): Die Figur bleibt dann stehen.
+func _catch_blink() -> bool:
+	if _state == null or _state.is_defeated():
+		return false
+	var grip := _state.get_death_grip()
+	if not grip.holds_on_blink():
+		return false
+	_state.take_damage_on(grip.get_weakest_chain_id(), INF, BOSS_TARGET_ID)
+	return true
+
+
 ## Die Fessel des Todesgriffs hält die Figur fest (`null`: frei, auch vor dem Kampf und nach dem
 ## Sieg).
 func get_player_constraint() -> PlayerConstraint:

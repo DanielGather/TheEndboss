@@ -5,9 +5,9 @@ extends RefCounted
 ## reicht, prüft sie nicht (Daniel 19.11.2026: Bosse dürfen nur mit Ausrüstung schaffbar sein).
 ## Die Frostblitze im Eis müssen auszuweichen sein (zur Seite, ehe der früheste Blitz ankommt), und
 ## ihr Mindestabstand muss sich in der Arena immer einhalten lassen.
-## Dem Todesgriff weicht man nicht aus, man entkommt ihm (Blink oder Kette zerstören); er wird nicht
-## geprüft. Ausgeschaltete Mechaniken werden nicht geprüft. Erwartet eine gültige Config
-## (`validate()` leer).
+## Dem Todesgriff weicht man nicht aus, man entkommt ihm (Blink oder Kette zerstören); er wird
+## nicht geprüft, auch nicht die Fessel der Wut (Glieder zerschießen; der Sturm danach schon).
+## Ausgeschaltete Mechaniken werden nicht geprüft. Erwartet eine gültige Config (`validate()` leer).
 
 
 ## Was nicht auszuweichen ist; leere Liste = alles schaffbar.

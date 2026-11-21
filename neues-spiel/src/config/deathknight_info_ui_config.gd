@@ -55,14 +55,25 @@ extends Resource
 	"Alle {cooldown} s zielt eine blaue Linie {aim} s lang auf dich, dann hängt seine Kette "
 	+ "an dir: Ausweichen geht nicht."
 )
-## Die Kette; Platzhalter `{pull}` (Einheiten pro Sekunde), `{min_pull}` (Sekunden), `{chain_hp}`.
+## Die Kette; Platzhalter `{pull}` (Einheiten pro Sekunde), `{min_pull}` (Sekunden), `{damage}`
+## (Schaden pro Sekunde), `{chain_hp}`.
 @export_multiline var grip_hit_format: String = (
-	"Sie zieht dich langsam zu ihm ({pull} Einheiten pro Sekunde, mindestens {min_pull} s lang). "
-	+ "Erreichst du ihn, bist du tot. Ihr Glied in der Mitte hat {chain_hp} Leben."
+	"Sie zieht dich langsam zu ihm ({pull} Einheiten pro Sekunde, mindestens {min_pull} s lang) "
+	+ "und macht {damage} Schaden pro Sekunde, solange sie hängt. Erreichst du ihn, bist du tot. "
+	+ "Ihr Glied in der Mitte hat {chain_hp} Leben."
 )
 ## Wie man entkommt.
 @export_multiline
 var grip_escape_text: String = "Mit Blink zerreißt du die Kette, oder du zerschießt ihr Glied."
+## Die Fessel in der Wut (Wunsch von Daniel vom 21.11.2026); Platzhalter `{rage}` (Prozent Leben),
+## `{min}` und `{max}` (Ketten), `{windup}` (Sekunden), `{charge}` (Schaden des Sturms),
+## `{root_hp}` (Leben je Glied).
+@export_multiline var grip_rage_format: String = (
+	"In der Wut (ab {rage} % Leben) halten dich stattdessen {min} bis {max} Ketten aus dem Boden "
+	+ "an Ort und Stelle fest, und er stürmt nach {windup} s auf dich ({charge} Schaden). Jedes "
+	+ "Glied hat {root_hp} Leben; ein Blink zerreißt nur eine Kette. Ist der Sturm vorbei, lassen "
+	+ "sie los."
+)
 
 @export_group("Frostnova")
 ## Überschrift (zugleich der Name in den Listen der Phasen).
@@ -138,7 +149,9 @@ func validate() -> Array[String]:
 		"charge_damage_format": PackedStringArray(["damage"]),
 		"charge_enrage_format": PackedStringArray(["enrage_pct", "min", "max", "step"]),
 		"grip_description_format": PackedStringArray(["cooldown", "aim"]),
-		"grip_hit_format": PackedStringArray(["pull", "min_pull", "chain_hp"]),
+		"grip_hit_format": PackedStringArray(["pull", "min_pull", "damage", "chain_hp"]),
+		"grip_rage_format":
+		PackedStringArray(["rage", "min", "max", "windup", "charge", "root_hp"]),
 		"nova_format": PackedStringArray(["cooldown", "frozen", "warning", "percent", "hold"]),
 		"nova_bolts_format": PackedStringArray(["count", "percent"]),
 		"phase_one_format": PackedStringArray(["until_pct", "attacks"]),

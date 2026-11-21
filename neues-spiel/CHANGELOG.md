@@ -1,5 +1,8 @@
 # Patchnotes
 
+## 0.1.8 – 21.11.2026
+- Geändert: Der Todesgriff des Deathknight tut jetzt mehr weh. Solange seine Kette an dir hängt, nimmst du 10 Schaden pro Sekunde; Zug, Tod bei Ankunft und das Lösen (Blink oder das Glied zerschießen) bleiben. In der Wut (ab 30 % Leben) wird der Griff zur Fessel: 2 bis 3 Ketten aus dem Boden halten dich an Ort und Stelle (auch 10 Schaden pro Sekunde), und der Deathknight stürmt nach 2,5 s Warnung auf dich (35 Schaden). Jede Kette hat ihr eigenes Glied mit 8 Leben; ein Blink zerreißt nur eine Kette, die anderen halten dich fest. Zerschieß die Glieder und geh zur Seite. Ist der Sturm vorbei, lassen die Ketten los. Das Regeln-Fenster erklärt beides beim Todesgriff
+
 ## 0.1.7 – 21.11.2026
 - Das Dungeon-Fenster zeigt jetzt die Werte der gewählten Stufe: Der Reiter „Gegner“ nennt Leben, Schaden, Angriffspause und Lauftempo jedes Gegners auf dieser Stufe, dahinter den Faktor gegenüber Stufe 1 (z. B. „Leben: 44,35 (×4,44)“). Ab Stufe 2 zeigt der Überblick unter „Was Stufe 10 schwerer macht“, wie stark Leben, Schaden und Tempo der Gegner, die Credits des Spielleiters (mehr Gegner), die Elite-Chance mit ihren Affixen und die Drop-Chancen gegenüber Stufe 1 gestiegen sind. Das Regeln-Fenster im Lauf zeigt dasselbe
 - Neu: Höhere Dungeon-Stufen erhöhen die Drop-Chancen der Gegner: Jede Chance steigt von Stufe 1 bis Stufe 10 gleichmäßig auf höchstens 40 % und bleibt dann dort (Kupfererz vom Skelett: 15 %, auf Stufe 5 26 %, ab Stufe 10 40 %). Chancen über 40 % und Glutkohle bleiben, wie sie sind. Die Stufenwahl zeigt „höhere Drop-Chancen“, die Beute im Dungeon-Fenster die Chancen der gewählten Stufe

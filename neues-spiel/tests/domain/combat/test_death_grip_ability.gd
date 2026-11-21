@@ -4,7 +4,9 @@ extends GutTest
 # der Todesgriff. Werte der Config: ab Phase 2, erster Griff 3 s nach ihrem Beginn, Pause 14 s,
 # Zielen 0,8 s, dann hängt die Kette garantiert. Sie zieht mit 110 je Sekunde, Spielraum 6,
 # Kettenglied 40 Leben (Radius 26). Boss bei (400, 500) mit Radius 60, Figur (Radius 18) 400
-# weiter rechts: Bis zur Berührung sind es 400 − 78 = 322, also gut 2,9 s Zug.
+# weiter rechts: Bis zur Berührung sind es 400 − 78 = 322, also gut 2,9 s Zug. Seit Daniels Wunsch
+# vom 21.11.2026 macht die hängende Kette 10 Schaden je Sekunde, in Takten von 0,5 s (5 je Takt).
+# Die Fessel der Wut mit mehreren Ketten: test_death_grip_root.gd.
 
 const BOSS: Vector2 = Vector2(400.0, 500.0)
 const TWO: BossPhase.Phase = BossPhase.Phase.TWO
@@ -78,7 +80,9 @@ func test_after_aiming_the_chain_always_holds_the_player() -> void:
 	var constraint := grip.get_constraint()
 	assert_eq(constraint.center, BOSS + Vector2(400.0, 0.0))
 	assert_eq(constraint.radius, 24.0, "Radius der Figur plus Spielraum 6")
-	assert_eq(grip.get_chain_fraction(), 1.0)
+	assert_eq(grip.get_chains().size(), 1)
+	assert_eq(grip.get_chains()[0].get_fraction(), 1.0)
+	assert_eq(grip.get_chains()[0].anchor, BOSS, "die Kette hängt am Boss")
 
 
 func test_the_chain_pulls_toward_the_boss_and_arriving_is_lethal() -> void:
@@ -87,7 +91,7 @@ func test_the_chain_pulls_toward_the_boss_and_arriving_is_lethal() -> void:
 	var pulled := _player(BOSS + Vector2(500.0, 0.0))
 
 	for step in 3:
-		assert_eq(_step(grip, 1000.0, pulled), 0.0, str(step))
+		assert_eq(_step(grip, 1000.0, pulled), 10.0, "zwei Takte je Sekunde, %d" % step)
 		pulled = _player(grip.get_bound_center())
 	assert_almost_eq(grip.get_bound_center(), BOSS + Vector2(170.0, 0.0), Vector2(0.001, 0.001))
 
@@ -101,7 +105,7 @@ func test_a_player_already_at_the_boss_still_has_the_minimum_pull_time() -> void
 	var near := BOSS + Vector2(78.0, 0.0)
 	var grip := _bound_grip(1.0, near)
 
-	assert_eq(_step(grip, 2999.0, _player(near)), 0.0)
+	assert_eq(_step(grip, 2999.0, _player(near)), 25.0, "fünf Takte")
 	assert_true(grip.is_player_bound())
 
 	assert_eq(_step(grip, 1.0, _player(near)), INF)
@@ -125,7 +129,7 @@ func test_the_link_is_a_target_in_the_middle_and_breaks_at_zero_life() -> void:
 	assert_eq(targets[0].hitbox.radius, 26.0)
 
 	grip.damage_chain(targets[0].target_id, 30.0)
-	assert_almost_eq(grip.get_chain_fraction(), 0.25, 0.0001)
+	assert_almost_eq(grip.get_chains()[0].get_fraction(), 0.25, 0.0001)
 	grip.damage_chain(targets[0].target_id + 1, 30.0)
 	assert_true(grip.is_player_bound(), "eine andere Nummer trifft nicht")
 	grip.damage_chain(targets[0].target_id, 10.0)
@@ -138,7 +142,7 @@ func test_the_life_of_the_link_grows_with_the_tier_and_each_chain_has_its_own_nu
 	var grip := _bound_grip(2.0)
 	var first_id := grip.get_targets()[0].target_id
 	grip.damage_chain(first_id, 60.0)
-	assert_almost_eq(grip.get_chain_fraction(), 0.25, 0.0001, "80 Leben")
+	assert_almost_eq(grip.get_chains()[0].get_fraction(), 0.25, 0.0001, "80 Leben")
 	grip.damage_chain(first_id, 20.0)
 
 	_step(grip, 14000.0, _player())
@@ -167,3 +171,23 @@ func test_a_due_grip_waits_while_another_ability_runs() -> void:
 
 	_step(grip, 16.0, _player())
 	assert_eq(grip.get_state(), DeathGripAbility.State.AIMING)
+
+
+func test_the_hanging_chain_deals_damage_in_ticks_of_half_a_second() -> void:
+	var grip := _bound_grip(1.0, BOSS + Vector2(500.0, 0.0))
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+
+	assert_eq(_step(grip, 499.0, player), 0.0)
+	assert_eq(_step(grip, 1.0, _player(grip.get_bound_center())), 5.0, "der erste Takt nach 0,5 s")
+	assert_eq(_step(grip, 400.0, _player(grip.get_bound_center())), 0.0)
+	assert_eq(_step(grip, 100.0, _player(grip.get_bound_center())), 5.0, "der zweite nach 1 s")
+
+
+func test_a_freed_player_takes_no_more_chain_damage() -> void:
+	var grip := _bound_grip(1.0, BOSS + Vector2(500.0, 0.0))
+	var player := _player(BOSS + Vector2(500.0, 0.0))
+	_step(grip, 400.0, player)
+
+	grip.damage_chain(grip.get_targets()[0].target_id, 40.0)
+
+	assert_eq(_step(grip, 1000.0, player), 0.0)

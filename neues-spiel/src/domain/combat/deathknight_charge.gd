@@ -129,6 +129,23 @@ func advance(
 	return 0.0
 
 
+## Ein einzelner Sturm sofort, außerhalb des Takts (auf die gefesselte Figur in der Fessel der Wut,
+## Wunsch von Daniel vom 21.11.2026): Er warnt `windup_s` lang in Richtung der Figur, danach
+## beginnt die gewohnte Pause. Läuft schon ein Sturm, ändert sich nichts.
+func start_forced(
+	boss_position: Vector2,
+	margin: float,
+	player: CircleHitbox,
+	arena_size: Vector2,
+	windup_s: float
+) -> void:
+	if is_busy():
+		return
+	_series_index = 0
+	_series_left = 0
+	_start(boss_position, margin, player, arena_size, windup_s)
+
+
 ## Die Erholung läuft; ist sie vorbei, kommt der nächste Sturm der Serie oder die Pause.
 func _recover(delta_ms: float, margin: float, player: CircleHitbox, arena_size: Vector2) -> void:
 	_state_ms -= delta_ms

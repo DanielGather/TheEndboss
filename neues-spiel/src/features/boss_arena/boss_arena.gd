@@ -332,9 +332,10 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 ## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
 ## Achse wie die Bewegung, damit Blink nie eine eigene Eingabe braucht). Ohne gehaltene Richtung
 ## oder während der Abklingzeit geschieht nichts, ebenso nach der Entscheidung des Kampfes (die
-## Referenz sperrt `tryBlink` mit `ended` und der Niederlage). Der Sprung setzt die Figur direkt
-## (nicht `place_at`): Die Figur zählt im nächsten Frame als laufend, weil sie sich schnell bewegt
-## hat.
+## Referenz sperrt `tryBlink` mit `ended` und der Niederlage). Fängt der Boss den Blink ab (Fessel
+## des Deathknight), bleibt die Figur stehen, die Abklingzeit läuft. Der Sprung setzt die Figur
+## direkt (nicht `place_at`): Die Figur zählt im nächsten Frame als laufend, weil sie sich schnell
+## bewegt hat.
 func try_blink() -> void:
 	if not _is_fighting():
 		return
@@ -346,6 +347,8 @@ func try_blink() -> void:
 	if jump == null:
 		return
 	AudioService.play(SoundEvent.Id.BLINK)
+	if _boss != null and _boss.catch_blink():
+		return
 	_actives.on_blink(_player.position, jump.target_position)
 	_weapon.blink_crits.on_blink()
 	_player.position = jump.target_position

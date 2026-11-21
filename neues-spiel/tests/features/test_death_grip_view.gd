@@ -76,3 +76,21 @@ func test_the_grip_lies_below_the_body() -> void:
 	var boss := _build_boss()
 
 	assert_lt(_view(boss).get_index(), boss.get_body().get_index())
+
+
+func test_in_the_rage_the_view_shows_every_chain() -> void:
+	# In der Wut (25 % Leben) halten 2 bis 3 Ketten aus dem Boden die Figur (Wunsch von Daniel vom
+	# 21.11.2026); beim Zielen kommt von jeder kommenden Kette eine Linie.
+	var boss := _build_boss()
+	boss.take_damage(45.0)
+	var player := CircleHitbox.create(START + Vector2(400.0, 0.0), 18.0)
+	boss.advance(16.0, player, ARENA_SIZE)
+	boss.advance(3000.0, player, ARENA_SIZE)
+	assert_eq(_view(boss).get_look(), DeathGripView.Look.AIM)
+	assert_gte(_view(boss).get_chain_count(), 2)
+
+	boss.advance(800.0, player, ARENA_SIZE)
+
+	assert_eq(_view(boss).get_look(), DeathGripView.Look.CHAIN)
+	assert_eq(_view(boss).get_chain_count(), boss.get_targets().size() - 1)
+	assert_gte(_view(boss).get_chain_count(), 2)
