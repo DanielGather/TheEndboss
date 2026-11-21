@@ -3,20 +3,13 @@ extends PanelContainer
 ## Eine Kachel (PRD UI-Überarbeitung, Etappe 5; neu, ohne Vorbild in TheIdle): ein Rahmen mit
 ## Inhalt, den man anklickt (Drücken und Loslassen auf der Kachel) oder mit Enter/Leertaste auslöst
 ## (`activated`). Hover und Tastaturfokus heben sie leicht an (`UiMotion.hover`) und zeigen den
-## Hover-Rahmen; eine gewählte Kachel (`is_selected`) zeigt den Rahmen der Auswahl. Der Inhalt
-## lässt die Maus durch (`mouse_filter` IGNORE), sonst verlöre die Kachel beim Überfahren den
-## Hover. Aussehen im Theme: Varianten `Tile`, `TileHover`, `TileSelected`.
+## Hover-Rahmen. Der Inhalt lässt die Maus durch (`mouse_filter` IGNORE), sonst verlöre die Kachel
+## beim Überfahren den Hover. Aussehen im Theme: Varianten `Tile` und `TileHover`.
 
 ## Die Kachel wurde ausgelöst (Klick, Enter, Leertaste).
 signal activated
 ## Hover oder Fokus hat begonnen oder geendet.
 signal hover_changed(is_hovered: bool)
-
-## Gewählt (Rahmen der Auswahl).
-var is_selected: bool = false:
-	set(selected):
-		is_selected = selected
-		_update_look()
 
 var _is_mouse_over: bool = false
 var _has_keyboard_focus: bool = false
@@ -82,9 +75,4 @@ func _on_hover_state_changed(was_hovered: bool) -> void:
 
 
 func _update_look() -> void:
-	if is_selected:
-		theme_type_variation = &"TileSelected"
-	elif is_hovered():
-		theme_type_variation = &"TileHover"
-	else:
-		theme_type_variation = &"Tile"
+	theme_type_variation = &"TileHover" if is_hovered() else &"Tile"

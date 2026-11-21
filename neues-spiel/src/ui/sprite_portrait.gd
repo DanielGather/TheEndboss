@@ -32,6 +32,12 @@ func _init() -> void:
 	set_process(false)
 
 
+## Godot schaltet `_process` beim Eintritt in den Baum ein; es läuft aber nur, solange der Clip
+## spielt.
+func _ready() -> void:
+	set_process(playing)
+
+
 ## Zeigt diesen Clip (Bildgröße des Sheets in Pixeln), ruhend auf dem ersten Bild; `pixel_scale`
 ## über 0 vergrößert fest, 0 passt das Bild in die Fläche ein.
 func show_clip(clip: SpriteClipDef, frame_size: int, pixel_scale: float = 0.0) -> void:

@@ -106,15 +106,6 @@ func test_keyboard_focus_looks_like_hover() -> void:
 	assert_eq(_tile.theme_type_variation, &"TileHover")
 
 
-func test_a_selected_tile_shows_the_selection_frame_even_when_hovered() -> void:
-	_tile.is_selected = true
-	assert_eq(_tile.theme_type_variation, &"TileSelected")
-
-	_tile.mouse_entered.emit()
-
-	assert_eq(_tile.theme_type_variation, &"TileSelected")
-
-
 func test_with_reduced_motion_hover_lifts_at_once() -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
 

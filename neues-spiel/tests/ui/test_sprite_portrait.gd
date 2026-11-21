@@ -72,3 +72,8 @@ func test_without_a_fixed_scale_the_frame_fits() -> void:
 	_portrait.show_clip(_clip, 100)
 
 	assert_eq(_portrait.get_draw_scale(), 2.0)
+
+
+func test_a_resting_portrait_does_not_run_every_frame() -> void:
+	# Godot schaltet `_process` beim Eintritt in den Baum von selbst ein; ohne Clip liefe es ins Leere.
+	assert_false(_portrait.is_processing())
