@@ -52,7 +52,7 @@ func get_rules_button() -> Button:
 
 ## Esc setzt fort, solange das Menü offen ist.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _settings_window.visible or not event.is_action_pressed(&"ui_cancel"):
+	if not visible or _settings_window.is_open() or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	resume_requested.emit()

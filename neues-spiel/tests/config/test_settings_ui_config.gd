@@ -25,6 +25,7 @@ func test_the_texts_are_german() -> void:
 	assert_eq(config.get_bus_label(AudioBus.Id.UI), "Oberfläche")
 	assert_eq(config.display_section_title, "Darstellung")
 	assert_eq(config.ui_scale_label, "UI-Größe")
+	assert_eq(config.reduce_motion_label, "Animationen reduzieren")
 
 
 func test_the_steps_are_five_percent() -> void:

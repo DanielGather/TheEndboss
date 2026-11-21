@@ -5,7 +5,9 @@ extends Control
 ## Fünferschritten) mit Prozentanzeige, dem Schalter "Ton aus" und den Knöpfen "Standard" und
 ## "Schließen". Darunter der Abschnitt "Darstellung" mit dem Regler "UI-Größe" (PRD
 ## UI-Überarbeitung 3; Grenzen und Schritte aus der `InterfaceConfig`). Die UI-Größe wirkt erst
-## beim Loslassen, sonst wüchse der Regler unter der Maus; Pfeiltasten wirken sofort.
+## beim Loslassen, sonst wüchse der Regler unter der Maus; Pfeiltasten wirken sofort. Dazu der
+## Schalter "Animationen reduzieren". Das Fenster zoomt weich auf und zu (`UiMotion`): Es gilt
+## sofort als geschlossen und verschwindet erst nach dem Zuzoomen.
 ##
 ## Ein Lautstärke-Regler wirkt sofort (`AudioService.apply_settings`). Gespeichert wird beim
 ## Loslassen eines Reglers (`drag_ended`), beim Schalter, bei "Standard" und beim Schließen. Beim
@@ -31,13 +33,17 @@ var _scale_slider: HSlider = null
 var _scale_percent_label: Label = null
 ## Der Spieler zieht den Regler der UI-Größe gerade (dann wirkt sie erst beim Loslassen).
 var _is_scale_dragging: bool = false
+## Offen aus Sicht des Spielers; beim Zuzoomen schon false, obwohl das Fenster noch zu sehen ist.
+var _is_open: bool = false
 
+@onready var _dimmer: Panel = %Dimmer
 @onready var _panel: TitledPanel = %Panel
 @onready var _section_label: Label = %SectionLabel
 @onready var _rows: VBoxContainer = %Rows
 @onready var _muted_check: CheckButton = %MutedCheck
 @onready var _display_section_label: Label = %DisplaySectionLabel
 @onready var _display_rows: VBoxContainer = %DisplayRows
+@onready var _reduce_motion_check: CheckButton = %ReduceMotionCheck
 @onready var _error_label: Label = %ErrorLabel
 @onready var _defaults_button: Button = %DefaultsButton
 @onready var _close_button: Button = %CloseButton
@@ -56,6 +62,8 @@ func _ready() -> void:
 		_build_row(bus_id)
 	_display_section_label.text = ui_config.display_section_title
 	_build_scale_row()
+	_reduce_motion_check.text = ui_config.reduce_motion_label
+	_reduce_motion_check.toggled.connect(_on_reduce_motion_toggled)
 	_muted_check.toggled.connect(_on_muted_toggled)
 	_defaults_button.pressed.connect(_on_defaults_pressed)
 	_close_button.pressed.connect(close)
@@ -67,22 +75,25 @@ func open() -> void:
 	_is_scale_dragging = false
 	_error_label.visible = false
 	visible = true
+	_is_open = true
+	UiMotion.pop_in(_panel, _dimmer)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	_sliders[AudioBus.Id.MASTER].grab_focus()
 
 
-## Speichert und schließt (Knopf oder Esc).
+## Speichert und schließt (Knopf oder Esc); versteckt wird es nach dem Zuzoomen.
 func close() -> void:
-	if not visible:
+	if not _is_open:
 		return
 	_save()
-	visible = false
+	_is_open = false
+	UiMotion.pop_out(_panel, _dimmer, _hide_after_close)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	closed.emit()
 
 
 func is_open() -> bool:
-	return visible
+	return _is_open
 
 
 ## Der Regler dieses Kanals (zum Prüfen).
@@ -110,6 +121,10 @@ func get_scale_percent_text() -> String:
 	return _scale_percent_label.text
 
 
+func get_reduce_motion_check() -> CheckButton:
+	return _reduce_motion_check
+
+
 func get_muted_check() -> CheckButton:
 	return _muted_check
 
@@ -129,7 +144,7 @@ func get_error_text() -> String:
 
 ## Esc schließt das Fenster, solange es offen ist.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed(&"ui_cancel"):
+	if not _is_open or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
 	close()
@@ -198,6 +213,7 @@ func _show_settings(settings: AudioSettings) -> void:
 	var scale_percent := float(InterfaceService.get_settings().scale_percent)
 	_scale_slider.set_value_no_signal(scale_percent)
 	_show_scale_percent(scale_percent)
+	_reduce_motion_check.set_pressed_no_signal(InterfaceService.is_motion_reduced())
 
 
 func _show_percent(bus_id: AudioBus.Id, percent: float) -> void:
@@ -260,8 +276,21 @@ func _on_scale_slider_drag_ended(_has_value_changed: bool) -> void:
 
 func _apply_scale(percent: float) -> void:
 	InterfaceService.apply_settings(
-		UiSettings.create(roundi(percent), InterfaceService.interface_config)
+		InterfaceService.get_settings().with_scale_percent(
+			roundi(percent), InterfaceService.interface_config
+		)
 	)
+
+
+func _on_reduce_motion_toggled(is_reduced: bool) -> void:
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(is_reduced))
+	_save()
+
+
+## Nach dem Zuzoomen: verstecken, außer es wurde inzwischen wieder geöffnet.
+func _hide_after_close() -> void:
+	if not _is_open:
+		visible = false
 
 
 func _on_muted_toggled(is_muted: bool) -> void:

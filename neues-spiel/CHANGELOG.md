@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Das Einstellungen-Fenster zoomt weich auf und schneller wieder zu. Neu unter „Darstellung“: der Schalter „Animationen reduzieren“ – Fenster (und künftig alle Animationen der Oberfläche) stehen dann sofort da
 - Ruhigere Oberfläche: Nur die Hauptaktion einer Ansicht ist noch grün (z. B. „Kampf beginnen“, „Dungeon betreten“, „Herstellen“), alle anderen Knöpfe sind dunkel. Zerstören und Zurücksetzen sind rot umrandet. Schalter wie „Ton aus“ zeigen ein Schaltsymbol statt einer grünen Fläche. Text hat überall dieselbe Grundgröße, Namen von Bossen und Karten sind halbfett
 - Die Oberfläche ist kleiner: Menüs, Fenster, Tooltips und die Anzeigen im Dungeon und im Boss-Kampf sind 20 % kleiner als bisher, die Spielwelt bleibt gleich groß. In den Einstellungen gibt es unter „Darstellung“ den Regler „UI-Größe“ (75–130 %; 125 % ist die bisherige Größe). Er wirkt beim Loslassen, mit den Pfeiltasten sofort, auch im Pausenmenü eines Kampfes
 - Die Karte Funkenseelen nennt das Durchschlagen erst, wenn die Funken wirklich durchschlagen (vorher stand dort „durchschlagen 0 Gegner“)

@@ -106,3 +106,18 @@ func test_escape_closes_only_the_settings_window_not_the_menu() -> void:
 	menu._unhandled_input(_escape())
 
 	assert_signal_not_emitted(menu, "resume_requested")
+
+
+func test_escape_resumes_as_soon_as_the_settings_window_is_closed() -> void:
+	# Das Einstellungen-Fenster blendet nach dem Schließen noch kurz aus (PRD UI-Überarbeitung,
+	# Etappe 3); Esc gilt dann schon wieder dem Menü.
+	var menu := _build_menu()
+	menu.open()
+	var window := menu.get_node("%SettingsWindow") as SettingsWindow
+	window.open()
+	window.close()
+	watch_signals(menu)
+
+	menu._unhandled_input(_escape())
+
+	assert_signal_emitted(menu, "resume_requested")

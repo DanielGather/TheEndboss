@@ -23,6 +23,8 @@ extends Resource
 @export var display_section_title: String = "Darstellung"
 ## Beschriftung des Reglers für die UI-Größe (Maßstab der ganzen Oberfläche, nicht der Spielwelt).
 @export var ui_scale_label: String = "UI-Größe"
+## Beschriftung des Schalters, mit dem Animationen der Oberfläche sofort im Endzustand stehen.
+@export var reduce_motion_label: String = "Animationen reduzieren"
 ## Beschriftung des Schalters, der allen Ton stumm macht.
 @export var muted_label: String = "Ton aus"
 ## Knopf, der alle Lautstärken auf die Standardwerte zurücksetzt.
@@ -69,6 +71,7 @@ func validate() -> Array[String]:
 		"ui_label": PackedStringArray(),
 		"display_section_title": PackedStringArray(),
 		"ui_scale_label": PackedStringArray(),
+		"reduce_motion_label": PackedStringArray(),
 		"percent_format": PackedStringArray(["percent"]),
 		"muted_label": PackedStringArray(),
 		"defaults_button": PackedStringArray(),
