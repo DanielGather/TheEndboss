@@ -21,7 +21,15 @@ func _entry(boss_id: String, arena_scene: PackedScene) -> BossEntry:
 	var entry := BossEntry.new()
 	entry.boss_id = boss_id
 	entry.arena_scene = arena_scene
+	entry.portrait = _portrait_clip()
 	return entry
+
+
+func _portrait_clip() -> SpriteClipDef:
+	var clip := SpriteClipDef.new()
+	clip.sheet = load("res://assets/boss/Warlock_Walk.png")
+	clip.frames = [1, 2] as Array[int]
+	return clip
 
 
 func test_the_real_roster_is_valid_against_the_real_content() -> void:
@@ -111,3 +119,58 @@ func test_a_missing_roster_entry_is_rejected() -> void:
 	roster.entries = [null] as Array[BossEntry]
 
 	assert_string_contains(" ".join(roster.validate(game_content)), "entries[0] fehlt")
+
+
+# --- Kacheln (PRD UI-Überarbeitung, Etappe 5; Regel 14) ---
+
+
+func test_every_boss_has_a_portrait_and_an_opaque_accent_color() -> void:
+	var roster := load(ROSTER_PATH) as BossRoster
+
+	for entry in roster.entries:
+		assert_not_null(entry.portrait, entry.boss_id)
+		assert_eq(entry.portrait.validate(entry.portrait_frame_size), [] as Array[String])
+		assert_eq(entry.accent_color.a, 1.0, entry.boss_id)
+
+
+func test_the_accent_colors_follow_the_choice_of_daniel() -> void:
+	# Warlock Violett, Deathknight Eisblau, Seelenhirte Geistergrün (21.11.2026).
+	var roster := load(ROSTER_PATH) as BossRoster
+	var hue_ranges: Dictionary[String, Vector2] = {
+		"warlock": Vector2(0.70, 0.82),
+		"deathknight": Vector2(0.52, 0.62),
+		"soul_shepherd": Vector2(0.36, 0.48),
+	}
+
+	for boss_id in hue_ranges:
+		var hue := roster.get_entry(boss_id).accent_color.h
+		assert_between(hue, hue_ranges[boss_id].x, hue_ranges[boss_id].y, boss_id)
+
+
+func test_every_boss_shows_his_portrait_enlarged_by_whole_numbers() -> void:
+	var roster := load(ROSTER_PATH) as BossRoster
+
+	for entry in roster.entries:
+		assert_gte(entry.portrait_scale, 1.0, entry.boss_id)
+		assert_eq(entry.portrait_scale, floorf(entry.portrait_scale), "ganzzahlig: scharf")
+
+
+func test_a_portrait_scale_below_one_is_rejected() -> void:
+	var roster := load(ROSTER_PATH).duplicate(true) as BossRoster
+	roster.entries[0].portrait_scale = 0.0
+
+	assert_string_contains(" ".join(roster.validate(game_content)), "portrait_scale")
+
+
+func test_an_entry_without_a_portrait_is_rejected() -> void:
+	var roster := load(ROSTER_PATH).duplicate(true) as BossRoster
+	roster.entries[0].portrait = null
+
+	assert_string_contains(" ".join(roster.validate(game_content)), "portrait")
+
+
+func test_a_portrait_that_does_not_fit_its_sheet_is_rejected() -> void:
+	var roster := load(ROSTER_PATH).duplicate(true) as BossRoster
+	roster.entries[0].portrait.frames = [99] as Array[int]
+
+	assert_string_contains(" ".join(roster.validate(game_content)), "portrait")

@@ -20,6 +20,18 @@ extends Resource
 ## Beschriftung des Knopfes, der den Kampf beginnt.
 @export var fight_button: String = "Kampf beginnen"
 
+@export_group("Kacheln")
+## Stufe auf der Kachel: die höchste freie und wie viele es gibt; Platzhalter `{tier}` und
+## `{count}`.
+@export var tile_tier_format: String = "Stufe {tier} / {count}"
+## Mindestbreite einer Kachel in Pixeln der Basisauflösung (1920 x 1080), vor der UI-Größe.
+@export var tile_min_width_px: int = 300
+## Höhe des Bildbereichs einer Kachel in Pixeln der Basisauflösung (100er-Bilder passen ab 200
+## doppelt hinein).
+@export var portrait_height_px: int = 220
+## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
+@export var portrait_glow_alpha: float = 0.35
+
 @export_group("Stufen")
 ## Beschriftung vor den Stufenknöpfen.
 @export var tier_label: String = "Stufe:"
@@ -73,6 +85,24 @@ func validate() -> Array[String]:
 	if best_time_format.count("%s") != 1:
 		problems.append('best_time_format braucht einen Platzhalter "%s" (die Zeit).')
 	problems.append_array(_find_tier_problems())
+	problems.append_array(_find_tile_problems())
+	return problems
+
+
+func _find_tile_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"tile_tier_format", tile_tier_format, PackedStringArray(["tier", "count"])
+		)
+	)
+	if tile_min_width_px <= 0:
+		problems.append("tile_min_width_px muss größer als 0 sein (ist %d)." % tile_min_width_px)
+	if portrait_height_px <= 0:
+		problems.append("portrait_height_px muss größer als 0 sein (ist %d)." % portrait_height_px)
+	problems.append_array(
+		ConfigChecks.find_range_problems("portrait_glow_alpha", portrait_glow_alpha, 0.0, 1.0)
+	)
 	return problems
 
 

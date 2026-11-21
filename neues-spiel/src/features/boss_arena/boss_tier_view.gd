@@ -15,8 +15,10 @@ var reward_text: String = ""
 var power_text: String = ""
 ## Schaden pro Sekunde und effektives Leben (Tooltip der Stärke).
 var power_tooltip: String = ""
-## Die Bewertung als Wort.
+## Die Bewertung mit ihrem Vorsatz ("Bewertung: Schwer").
 var rating_text: String = ""
+## Die Bewertung als Wort allein ("Schwer"; Plakette der Kachel).
+var rating_word: String = ""
 ## Die Farbe der Bewertung.
 var rating_color: Color = Color.WHITE
 
@@ -84,9 +86,8 @@ static func build(
 			}
 		)
 	)
-	view.rating_text = ui.rating_ui.rating_format.format(
-		{"rating": ui.rating_ui.get_rating_text(rating)}
-	)
+	view.rating_word = ui.rating_ui.get_rating_text(rating)
+	view.rating_text = ui.rating_ui.rating_format.format({"rating": view.rating_word})
 	view.rating_color = ui.rating_ui.get_rating_color(rating)
 	return view
 

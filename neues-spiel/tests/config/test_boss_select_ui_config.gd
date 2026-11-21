@@ -83,3 +83,35 @@ func test_the_best_time_text_needs_one_text_placeholder() -> void:
 
 func test_the_best_time_text_shows_the_time() -> void:
 	assert_eq(BossSelectUiConfig.new().best_time_format % "1:30", "Bestzeit: 1:30")
+
+
+# --- Kacheln (PRD UI-Überarbeitung, Etappe 5) ---
+
+
+func test_the_tiles_have_their_texts_and_sizes() -> void:
+	var config := load(CONFIG_PATH) as BossSelectUiConfig
+
+	assert_eq(config.tile_tier_format.format({"tier": "2", "count": "4"}), "Stufe 2 / 4")
+	assert_gt(config.tile_min_width_px, 0)
+	assert_gt(config.portrait_height_px, 0)
+	assert_between(config.portrait_glow_alpha, 0.0, 1.0)
+
+
+func test_a_tile_tier_text_without_its_placeholders_is_rejected() -> void:
+	var config := (load(CONFIG_PATH) as BossSelectUiConfig).duplicate() as BossSelectUiConfig
+	config.tile_tier_format = "Stufe"
+
+	assert_string_contains(" ".join(config.validate()), "tile_tier_format")
+
+
+func test_tile_sizes_of_zero_are_rejected() -> void:
+	var config := (load(CONFIG_PATH) as BossSelectUiConfig).duplicate() as BossSelectUiConfig
+	config.tile_min_width_px = 0
+	config.portrait_height_px = 0
+	config.portrait_glow_alpha = 1.5
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "tile_min_width_px")
+	assert_string_contains(problems, "portrait_height_px")
+	assert_string_contains(problems, "portrait_glow_alpha")

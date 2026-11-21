@@ -18,7 +18,8 @@ func get_entry(boss_id: String) -> BossEntry:
 
 ## Prüft sich selbst und die Verweise auf die Inhalte (Regel 8). Leere Liste = gültig: Jeder Boss
 ## kommt einmal vor, ist in `game_content` bekannt und hat eine Arena, deren Wurzel eine `BossArena`
-## mit demselben Boss ist; jeder Boss der Inhalte steht in der Auswahl.
+## mit demselben Boss ist und ein Bild, das zu seinem Sheet passt; jeder Boss der Inhalte steht in
+## der Auswahl.
 func validate(game_content: GameContent) -> Array[String]:
 	var problems: Array[String] = []
 	var seen_boss_ids: Dictionary[String, bool] = {}
@@ -43,6 +44,15 @@ func _find_entry_problems(entry: BossEntry, game_content: GameContent) -> Array[
 	var prefix := 'Boss "%s"' % entry.boss_id
 	if game_content.get_boss_encounter(entry.boss_id) == null:
 		problems.append("%s: unbekannt in GameContent.boss_encounters." % prefix)
+	if entry.portrait_scale < 1.0:
+		problems.append(
+			"%s: portrait_scale muss mindestens 1 sein (ist %s)." % [prefix, entry.portrait_scale]
+		)
+	if entry.portrait == null:
+		problems.append("%s: portrait fehlt." % prefix)
+	else:
+		for portrait_problem: String in entry.portrait.validate(entry.portrait_frame_size):
+			problems.append("%s: portrait: %s" % [prefix, portrait_problem])
 	if entry.arena_scene == null:
 		problems.append("%s: arena_scene fehlt." % prefix)
 		return problems
