@@ -6,7 +6,7 @@ extends GutTest
 # Eine Option ohne Bild bleibt einfarbig wie bisher. Seit dem Abend des 20.11.2026: alle Karten des
 # Meteorschauers mit Meteorhagel, die neutralen Werte-Karten (Schaden, Tempo, Krit, Abklingzeit,
 # Radius, Ersatzkarten) mit dem blauen Nebelrahmen, Feuersturm, Glutherz und Funkenseelen mit
-# eigenem Bild.
+# eigenem Bild. Seit dem 21.11.2026 auch der Mehrfachschuss.
 
 const OverlayScene = preload("res://src/features/dungeon/ui/level_up_overlay.tscn")
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
@@ -17,6 +17,7 @@ const NEUTRAL_IMAGE: String = "res://assets/upgrade_cards/nebelrahmen_blau.png"
 const FIRESTORM_IMAGE: String = "res://assets/upgrade_cards/feuersturm.png"
 const EMBER_HEART_IMAGE: String = "res://assets/upgrade_cards/flammendes_herz.png"
 const SPARK_SOULS_IMAGE: String = "res://assets/upgrade_cards/funkenseele.png"
+const MULTI_SHOT_IMAGE: String = "res://assets/upgrade_cards/mehrfachschuss_feuerbaelle.png"
 
 var _abilities: DungeonAbilitiesConfig
 var _ui: DungeonUiConfig
@@ -42,7 +43,11 @@ func _card_for(option_id: String) -> LevelUpCard:
 func test_fire_wave_and_flame_cloak_have_their_images() -> void:
 	assert_eq(_abilities.get_upgrade("fire_wave").card_background.resource_path, WAVE_IMAGE)
 	assert_eq(_abilities.get_upgrade("flame_cloak").card_background.resource_path, CLOAK_IMAGE)
-	assert_null(_abilities.get_upgrade("multi_shot").card_background)
+	assert_null(_abilities.get_upgrade("fireball_piercing").card_background)
+
+
+func test_multi_shot_has_its_image() -> void:
+	assert_eq(_abilities.get_upgrade("multi_shot").card_background.resource_path, MULTI_SHOT_IMAGE)
 
 
 func test_firestorm_ember_heart_and_spark_souls_have_their_images() -> void:
@@ -113,7 +118,7 @@ func test_on_an_image_the_frame_draws_only_its_border() -> void:
 
 
 func test_a_card_without_an_image_stays_plain() -> void:
-	var card := _card_for("multi_shot")
+	var card := _card_for("fireball_piercing")
 
 	assert_false((card.get_node("%Background") as Control).visible)
 	assert_true((card.get_button().get_theme_stylebox(&"normal") as StyleBoxFlat).draw_center)

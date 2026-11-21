@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dq7o0t6d4lqyp" path="res://assets/upgrade_cards/feuersturm.png" id="bg_firestorm"]
 [ext_resource type="Texture2D" uid="uid://bkqfevmeu8glp" path="res://assets/upgrade_cards/flammendes_herz.png" id="bg_ember_heart"]
 [ext_resource type="Texture2D" uid="uid://41t8g3a1vub2" path="res://assets/upgrade_cards/funkenseele.png" id="bg_spark_souls"]
+[ext_resource type="Texture2D" uid="uid://cx36f0vt7eu20" path="res://assets/upgrade_cards/mehrfachschuss_feuerbaelle.png" id="bg_multi_shot"]
 [ext_resource type="Script" uid="uid://dui3vjyshnonb" path="res://src/config/dungeon/ability_def.gd" id="1_p24cg"]
 [ext_resource type="Resource" uid="uid://bxx3xp5m8oxou" path="res://src/config/dungeon/firewave_config.tres" id="2_cfsau"]
 [ext_resource type="Resource" uid="uid://d2bw1roh0t64d" path="res://src/config/dungeon/flame_cloak_config.tres" id="3_bfg8y"]
@@ -71,6 +72,7 @@ angle_offset_deg = 60.0
 [sub_resource type="Resource" id="O3"]
 script = ExtResource("6_qdvuu")
 id = "multi_shot"
+card_background = ExtResource("bg_multi_shot")
 label = "Mehrfachschuss"
 description = "Feuert zusätzliche Feuerbälle im Fächer ab: zwei auf Stufe 1, vier auf Stufe 2."
 scope = 2
