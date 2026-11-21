@@ -16,3 +16,5 @@ tile_appear_duration_s = 0.25
 tile_appear_scale = 0.96
 tile_stagger_step_s = 0.06
 count_up_duration_s = 0.6
+flash_duration_s = 0.45
+flash_brightness = 1.8
