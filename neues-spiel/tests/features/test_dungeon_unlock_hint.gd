@@ -38,15 +38,12 @@ func test_a_second_victory_or_a_defeat_announces_nothing() -> void:
 func test_the_selection_shows_the_locked_dummy_with_its_boss() -> void:
 	var panel := add_child_autofree(PanelScene.instantiate()) as DungeonPanel
 
-	var bars := panel.get_bars()
+	var tiles := panel.get_tiles()
 
-	assert_eq(bars.size(), 2)
-	var dummy_bar := bars[1]
-	assert_eq(
-		(dummy_bar.get_node("%StatusLabel") as Label).text,
-		"Gesperrt – freischalten: Warlock besiegen"
-	)
-	assert_false(dummy_bar.get_info_button().visible, "gesperrt: keine Info-Box")
+	assert_eq(tiles.size(), 2)
+	var dummy_tile := tiles[1]
+	assert_eq(dummy_tile.get_record_text(), "Gesperrt – freischalten: Warlock besiegen")
+	assert_true(dummy_tile.is_locked, "gesperrt: öffnet kein Fenster")
 
 
 func test_after_the_victory_the_dummy_is_free() -> void:
@@ -54,6 +51,7 @@ func test_after_the_victory_the_dummy_is_free() -> void:
 
 	_win_against_the_warlock()
 
-	var dummy_bar := panel.get_bars()[1]
-	assert_true(dummy_bar.get_info_button().visible)
-	assert_false((dummy_bar.get_node("%EnterButton") as Button).disabled)
+	var dummy_tile := panel.get_tiles()[1]
+	assert_false(dummy_tile.is_locked)
+	dummy_tile.activated.emit()
+	assert_false(panel.get_detail_window().get_bar().get_enter_button().disabled)

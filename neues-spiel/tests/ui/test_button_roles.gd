@@ -34,7 +34,7 @@ const DANGER_ACTIONS: Dictionary[String, Array] = {
 
 ## Knöpfe, die ruhig bleiben sollen, obwohl sie früher grün waren.
 const CALM_BUTTONS: Dictionary[String, Array] = {
-	"res://src/features/dungeon/panel/dungeon_bar.tscn": ["InfoButton"],
+	"res://src/features/dungeon/panel/dungeon_detail_window.tscn": ["RulesButton"],
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["CancelDestroyButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn":
 	["FillButton", "EmptyButton"],

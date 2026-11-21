@@ -155,3 +155,35 @@ func test_the_pick_template_needs_its_placeholders() -> void:
 	config.picks_remaining_format = "Noch {remaining}"
 
 	assert_string_contains(" ".join(config.validate()), "{max}")
+
+
+# --- Stufenwahl mit Pfeilen und Detailfenster (PRD UI-Überarbeitung, Etappe 7) ---
+
+
+func test_the_tier_arrows_have_their_texts() -> void:
+	var config := _config()
+
+	assert_eq(config.tier_label_format.format({"tier": "3"}), "Stufe 3")
+	assert_eq(config.tier_down_tooltip, "Eine Stufe leichter")
+	assert_eq(config.tier_up_tooltip, "Eine Stufe schwerer")
+	assert_eq(
+		config.tier_up_locked_tooltip_format.format({"tier": "2", "next": "3"}),
+		"Schaffe Stufe 2, um Stufe 3 zu öffnen."
+	)
+	assert_eq(config.tier_max_tooltip_format.format({"tier": "4"}), "Stufe 4 ist die höchste.")
+	assert_eq(config.rules_button, "Alle Regeln")
+	assert_gt(config.detail_left_width_px, 0)
+
+
+func test_tier_arrow_templates_need_their_placeholders() -> void:
+	var config := DungeonUiConfig.new()
+	config.strength_texts = UpgradeStrengthTexts.new()
+	config.tier_up_locked_tooltip_format = "Gesperrt"
+	config.tier_max_tooltip_format = "Ende"
+	config.detail_left_width_px = 0
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "tier_up_locked_tooltip_format")
+	assert_string_contains(problems, "tier_max_tooltip_format")
+	assert_string_contains(problems, "detail_left_width_px")

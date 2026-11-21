@@ -25,7 +25,7 @@ func _start_with_stock(stock: Dictionary[String, int]) -> void:
 
 
 func _preparation(panel: DungeonPanel) -> ConsumablePreparation:
-	return panel.get_node("%Preparation") as ConsumablePreparation
+	return panel.get_detail_window().get_preparation()
 
 
 func test_without_stock_the_preparation_points_to_chests() -> void:
@@ -57,7 +57,9 @@ func test_entering_consumes_and_hands_them_to_the_world() -> void:
 	_preparation(panel).change("bannsiegel", 1)
 	_preparation(panel).change("bannsiegel", 1)
 
-	panel.get_bars()[0].enter_requested.emit(game_content.dungeon.get_first_dungeon(), 1)
+	panel.get_detail_window().get_bar().enter_requested.emit(
+		game_content.dungeon.get_first_dungeon(), 1
+	)
 
 	assert_eq(GameState.get_consumable_stock(), {"bannsiegel": 1} as Dictionary[String, int])
 	assert_eq(DungeonWorld.start_consumables, {"bannsiegel": 2} as Dictionary[String, int])

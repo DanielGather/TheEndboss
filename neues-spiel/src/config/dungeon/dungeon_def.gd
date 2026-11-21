@@ -30,6 +30,16 @@ enum SpawnMode {
 ## Reihenfolge in der Auswahl, kleinste zuerst. Der Dungeon mit der kleinsten Zahl ist der erste.
 @export var sort_order: int = 0
 
+@export_group("Kachel")
+## Die Akzentfarbe des Dungeons (Regel 14): Schein hinter dem Bild der Kachel, Linie unter dem Kopf
+## und Reiter-Strich des Detailfensters. Deckend und klar verschieden von den Bossen.
+@export var accent_color: Color = Color.WHITE
+## Der Gegner, der die Kachel zeigt: sein Lauf-Clip in der Bildgröße seines Sheets. null = die
+## Kachel zeigt nur den Schein.
+@export var portrait_sprite: EnemySpriteDef
+## Vergrößerung des Bildes auf der Kachel; ganzzahlig bleibt es scharf. Mindestens 1.
+@export var portrait_scale: float = 3.0
+
 @export_group("Freischaltung")
 ## Was geschafft sein muss, damit der Dungeon wählbar ist (optional, leer = von Anfang an).
 @export var unlock_requirement: DungeonUnlockRequirement
@@ -176,6 +186,10 @@ func validate() -> Array[String]:
 		problems.append("id fehlt.")
 	if display_name.is_empty():
 		problems.append("display_name fehlt.")
+	if accent_color.a < 1.0:
+		problems.append("accent_color muss deckend sein (Alpha 1).")
+	if portrait_scale < 1.0:
+		problems.append("portrait_scale muss mindestens 1 sein (ist %s)." % portrait_scale)
 	if unlock_requirement != null:
 		for requirement_problem in unlock_requirement.validate():
 			problems.append("unlock_requirement: %s" % requirement_problem)

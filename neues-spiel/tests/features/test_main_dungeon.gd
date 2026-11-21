@@ -28,9 +28,15 @@ func _dungeon_panel(main: MainScreen) -> DungeonPanel:
 
 
 ## Zeigt das Dungeon-Fenster und betritt den ersten Dungeon.
+## Öffnet das Detailfenster der Krypta und gibt "Dungeon betreten" zurück.
+func _enter_button(main: MainScreen) -> Button:
+	_dungeon_panel(main).get_tiles()[0].activated.emit()
+	return _dungeon_panel(main).get_detail_window().get_bar().get_enter_button()
+
+
 func _enter_dungeon(main: MainScreen) -> DungeonWorld:
 	_dungeon_button(main).pressed.emit()
-	_dungeon_panel(main).get_bars()[0].get_enter_button().pressed.emit()
+	_enter_button(main).pressed.emit()
 	var worlds := _worlds(main)
 	if worlds.is_empty():
 		return null
@@ -98,6 +104,6 @@ func test_a_second_request_does_not_open_a_second_world() -> void:
 	var main := build_main()
 	_enter_dungeon(main)
 
-	_dungeon_panel(main).get_bars()[0].get_enter_button().pressed.emit()
+	_enter_button(main).pressed.emit()
 
 	assert_eq(_worlds(main).size(), 1)
