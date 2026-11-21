@@ -5,7 +5,8 @@ extends Control
 ## ✕ und ein Klick daneben schließen es. Es gilt beim Schließen sofort als geschlossen und
 ## verschwindet nach dem Zuzoomen. Es läuft auch im pausierten Baum. Die einbindende Szene hängt
 ## ihren Inhalt als Kinder ein; `_ready()` verschiebt ihn in den Inhaltsbereich (wie
-## `TitledPanel`).
+## `TitledPanel`). Auf großen Bildschirmen wird es nicht größer als `max_panel_size_px` und steht
+## mittig.
 
 ## Das Fenster wurde geschlossen (✕, Esc, Klick daneben oder `close`).
 signal closed
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_close_button.tooltip_text = ui_config.close_tooltip
 	_close_button.pressed.connect(close)
 	_dimmer.gui_input.connect(_on_dimmer_input)
+	resized.connect(_fit_frame)
+	_fit_frame()
 
 
 ## Zeigt unter dem Kopf eine Linie in der Akzentfarbe des Inhalts (Regel 14).
@@ -90,6 +93,22 @@ func _on_dimmer_input(event: InputEvent) -> void:
 		and mouse_event.button_index == MOUSE_BUTTON_LEFT
 	):
 		close()
+
+
+## Die Ränder um das Fenster: die üblichen aus dem Theme (`ModalMargin`), auf großen Flächen so viel
+## mehr, dass das Fenster `max_panel_size_px` nicht übersteigt.
+func _fit_frame() -> void:
+	var largest := ui_config.max_panel_size_px
+	var side := maxi(
+		get_theme_constant(&"margin_left", &"ModalMargin"), int((size.x - largest.x) / 2.0)
+	)
+	var top := maxi(
+		get_theme_constant(&"margin_top", &"ModalMargin"), int((size.y - largest.y) / 2.0)
+	)
+	for side_name: StringName in [&"margin_left", &"margin_right"]:
+		_frame.add_theme_constant_override(side_name, side)
+	for edge_name: StringName in [&"margin_top", &"margin_bottom"]:
+		_frame.add_theme_constant_override(edge_name, top)
 
 
 ## Nach dem Zuzoomen: verstecken, außer es wurde inzwischen wieder geöffnet.

@@ -30,3 +30,17 @@ func test_a_missing_symbol_or_tooltip_is_rejected() -> void:
 
 	assert_string_contains(problems, "close_icon")
 	assert_string_contains(problems, "close_tooltip")
+
+
+func test_the_window_has_a_largest_size() -> void:
+	var config := load(CONFIG_PATH) as ModalUiConfig
+
+	assert_gt(config.max_panel_size_px.x, 1200.0)
+	assert_gt(config.max_panel_size_px.y, 700.0)
+
+
+func test_a_largest_size_of_zero_is_rejected() -> void:
+	var config := (load(CONFIG_PATH) as ModalUiConfig).duplicate() as ModalUiConfig
+	config.max_panel_size_px = Vector2.ZERO
+
+	assert_string_contains(" ".join(config.validate()), "max_panel_size_px")

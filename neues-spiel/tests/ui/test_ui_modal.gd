@@ -127,3 +127,27 @@ func test_an_accent_shows_a_line_under_the_header_in_that_color() -> void:
 	var accent_line := _modal.get_node("%AccentLine") as ColorRect
 	assert_true(accent_line.visible)
 	assert_eq(accent_line.color, Color8(0x9b, 0x6c, 0xe8))
+
+
+func test_on_a_big_screen_the_window_stays_at_its_largest_size_in_the_middle() -> void:
+	# PRD UI-Überarbeitung (Etappe 12, Durchsicht 2560 × 1440): sonst wird das Fenster riesig.
+	var largest := _modal.ui_config.max_panel_size_px
+	_modal.set_anchors_preset(Control.PRESET_TOP_LEFT)
+
+	_modal.size = largest + Vector2(1000, 600)
+
+	var frame := _modal.get_node("%Frame") as MarginContainer
+	assert_eq(frame.get_theme_constant(&"margin_left"), 500)
+	assert_eq(frame.get_theme_constant(&"margin_top"), 300)
+
+
+func test_on_a_small_screen_the_window_keeps_its_usual_margin() -> void:
+	_modal.set_anchors_preset(Control.PRESET_TOP_LEFT)
+
+	_modal.size = Vector2(800, 600)
+
+	var frame := _modal.get_node("%Frame") as MarginContainer
+	assert_eq(
+		frame.get_theme_constant(&"margin_left"),
+		frame.get_theme_constant(&"margin_left", &"ModalMargin")
+	)
