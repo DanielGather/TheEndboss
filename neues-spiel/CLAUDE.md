@@ -157,6 +157,16 @@ Spielzeit abbilden (siehe `PRD_Balancing_Leiter_Haertung.md`), nicht nur
 Passivbaum, zukünftige ähnliche Systeme) heißt das: so viele Punkte, wie
 ein Spieler nach einer plausiblen Zahl Minuten/Läufen tatsächlich hat.
 
+## 14. Neue Inhalte bekommen eine Akzentfarbe
+
+Jeder neue Boss, Dungeon, jede Fähigkeit, Station und jeder andere Inhalt mit eigener Kachel,
+eigenem Fenster oder eigener Seite bekommt eine **eigene Akzentfarbe** in seiner Config
+(`@export var accent_color: Color` mit `##`-Kommentar, Regel 8). Die Oberfläche nutzt sie für
+Kachel-Schein, Fensterkopf, Auswahl-Marker und Hervorhebungen; Text in der Akzentfarbe nur, wenn er
+mindestens 4,5 : 1 Kontrast zum Hintergrund hat. Die Farbe passt zum Bild des Inhalts und
+unterscheidet sich deutlich von der seiner Nachbarn (Warlock Violett, Deathknight Eisblau,
+Seelenhirte Geistergrün; Wunsch von Daniel, 21.11.2026).
+
 ---
 
 **Leitgedanke:** Mach die *nächste* Änderung leichter. Code ist nicht schwierig wegen der ersten Version, sondern weil die nächsten 50 Änderungen schwerer werden, als sie sein müssten.
