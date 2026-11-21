@@ -18,14 +18,18 @@ func before_each() -> void:
 	repository = FakeSaveRepository.new()
 	SaveService.setup(repository)
 	GameState.setup(game_content, SaveService)
-	# Auch die Hauptszene berührt in keinem Test die echten Einstellungen oder Patchnotes.
+	# Auch die Hauptszene berührt in keinem Test die echten Einstellungen oder Patchnotes, und den
+	# Maßstab der UI-Größe bekommt eine Fälschung statt des Fensters des Testlaufs.
 	MainScreen.default_settings_repository = FakeSettingsRepository.new()
 	MainScreen.default_changelog_source = FakeChangelogSource.new()
+	MainScreen.default_display_adapter = FakeDisplayAdapter.new()
 
 
 func after_each() -> void:
 	MainScreen.default_settings_repository = null
 	MainScreen.default_changelog_source = null
+	MainScreen.default_display_adapter = null
+	InterfaceService.setup(InterfaceService.interface_config)
 	SaveService.setup(null)
 	GameState.setup(game_content, SaveService)
 

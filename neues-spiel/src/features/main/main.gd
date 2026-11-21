@@ -22,6 +22,10 @@ extends Control
 ## `SettingsRepository` (nicht der Spielstand). Ein Klick auf die Versionsnummer in der Kopfzeile
 ## öffnet alle Patchnotes.
 ##
+## UI-Größe (PRD UI-Überarbeitung 3): Die Hauptszene verdrahtet dasselbe `SettingsRepository` mit
+## dem `InterfaceService` und setzt den Maßstab über den `DisplayAdapter` auf ihr Fenster, beim
+## Start und bei jeder Änderung (Einstellungen hier oder im Pausenmenü eines Kampfes).
+##
 ## Die Hauptszene startet das Spiel (Beschluss 33): Sie ist die einzige Stelle, die das echte
 ## `LocalFileSaveRepository` verdrahtet, und nur, wenn der `SaveService` noch kein Repository hat
 ## (was ein Test vorher gesetzt hat, bleibt). Danach ruft sie `GameState.start()`. Die Panels sind
@@ -34,6 +38,9 @@ extends Control
 static var default_settings_repository: SettingsRepository = null
 ## Vorgabe für `changelog_source` aller Hauptszenen (null im Spiel).
 static var default_changelog_source: ChangelogSource = null
+## Vorgabe für `display_adapter` aller Hauptszenen. Ein Test setzt hier eine Fälschung, damit keine
+## Hauptszene den Maßstab (UI-Größe) des Testlaufs ändert; null im Spiel.
+static var default_display_adapter: DisplayAdapter = null
 
 ## Die Navigation: Beschriftung und Panel je Feature.
 @export var registry: FeatureRegistry
@@ -81,7 +88,11 @@ var _version_to_remember_after_ok: String = ""
 
 func _ready() -> void:
 	if display_adapter == null:
-		display_adapter = DisplayAdapter.new(display_config)
+		display_adapter = (
+			default_display_adapter
+			if default_display_adapter != null
+			else DisplayAdapter.new(display_config)
+		)
 	_version_label.text = "v%s" % BuildInfoAdapter.get_version()
 	_version_label.gui_input.connect(_on_version_label_gui_input)
 	_patch_notes_button.text = patch_notes_ui_config.open_button
@@ -92,6 +103,9 @@ func _ready() -> void:
 	_settings_button.text = _settings_window.ui_config.open_button
 	_settings_button.pressed.connect(_settings_window.open)
 	AudioService.use_settings_repository(settings_repository)
+	InterfaceService.use_settings_repository(settings_repository)
+	InterfaceService.settings_changed.connect(_on_interface_settings_changed)
+	_apply_ui_scale()
 	InventoryWindowManager.settings_repository = settings_repository
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
@@ -309,6 +323,16 @@ func _on_version_label_gui_input(event: InputEvent) -> void:
 
 func _show_all_patch_notes() -> void:
 	_patch_notes_dialog.show_all(_changelog.get_entries())
+
+
+## Setzt den Maßstab der UI-Größe auf das Fenster (beim Start und bei jeder Änderung, auch aus dem
+## Pausenmenü eines Kampfes).
+func _apply_ui_scale() -> void:
+	display_adapter.apply_content_scale(get_window(), InterfaceService.get_content_scale())
+
+
+func _on_interface_settings_changed(_settings: UiSettings) -> void:
+	_apply_ui_scale()
 
 
 ## Beendet das Spiel. Gespeichert ist schon: Jede Aktion schreibt den Stand sofort (`SaveService`).

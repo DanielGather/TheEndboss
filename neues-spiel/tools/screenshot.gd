@@ -13,17 +13,20 @@ extends SceneTree
 ##   BreitexHöhe    Bildgröße, Standard 1920x1080 (z. B. 1280x720). Gerendert wird in einen
 ##                  SubViewport, nicht in das Fenster (das sich unter die Bildschirmgröße
 ##                  zwingen ließe); der Inhalt ist wie in der Produktion mit Stretch
-##                  `canvas_items` und Seitenverhältnis `expand` skaliert: Bei 16:9 bleibt das
-##                  Layout das von 1920x1080 (1280x720: nur die Schrift wird kleiner), bei einem
-##                  breiteren oder höheren Format (3840x1080, 1280x1024) wächst die Fläche in
-##                  dieser Richtung.
+##                  `canvas_items` und Seitenverhältnis `expand` skaliert, dazu die UI-Größe
+##                  (Maßstab der `InterfaceConfig` beim Standard, wie im Spiel): Bei 16:9 bleibt
+##                  das Layout bei jeder Bildgröße gleich (1280x720: nur die Schrift wird
+##                  kleiner), bei einem breiteren oder höheren Format (3840x1080, 1280x1024) wächst
+##                  die Fläche in dieser Richtung.
 ##   zustand        `new` (Standard: neuer Charakter), `rich` (Erze, Barren, XP), `items`
 ##                  (Ausrüstung mit Qualitäten in beiden Rastern, für den Inventar-Look) oder
 ##                  `damaged` (beschädigte Spielstand-Datei, zeigt den Ladefehler-Dialog).
 ##   start          Das Wort `start`: Das Skript ruft `GameState.start()` vor der Szene auf. Für
 ##                  einzelne Panels nötig (die Hauptszene startet das Spiel selbst).
 ##
-## Die Umgebungsvariable `SHOT_EXTRA_FRAMES=<n>` lässt es n Bilder länger warten (siehe unten).
+## Die Umgebungsvariable `SHOT_EXTRA_FRAMES=<n>` lässt es n Bilder länger warten (siehe unten),
+## `SHOT_UI_PERCENT=<n>` zeigt eine andere UI-Größe als den Standard (z. B. 75 oder 130, wie der
+## Regler in den Einstellungen).
 ##
 ## Die Autoloads (`SaveService`, `GameState`) sind in diesem Modus vorhanden. Das Skript verdrahtet
 ## ihnen eine eigene Spielstand-Datei im Temp-Ordner, damit der echte Spielstand unter `user://`
@@ -35,6 +38,9 @@ const FRAMES_TO_WAIT: int = 3
 ## Hilfsszenen, die einen Zustand über mehrere Bilder herstellen (ein Ziehen mit Mausereignissen,
 ## ein Tooltip, der erst nach seiner Verzögerung erscheint).
 const EXTRA_FRAMES_VARIABLE: String = "SHOT_EXTRA_FRAMES"
+## Umgebungsvariable: die UI-Größe in Prozent; fehlt sie, gilt der Standard der `InterfaceConfig`.
+const UI_PERCENT_VARIABLE: String = "SHOT_UI_PERCENT"
+const INTERFACE_CONFIG_PATH: String = "res://src/config/interface_config.tres"
 ## Die Größe, für die das Spiel gebaut ist (viewport_width und viewport_height in project.godot).
 const BASE_SIZE: Vector2i = Vector2i(1920, 1080)
 const SCREENSHOT_DIRECTORY_NAME: String = "theendboss_screenshots"
@@ -72,7 +78,7 @@ func _initialize() -> void:
 
 	var viewport := SubViewport.new()
 	viewport.size = image_size
-	viewport.size_2d_override = _expanded_size(image_size)
+	viewport.size_2d_override = _expanded_size(image_size, _content_scale())
 	viewport.size_2d_override_stretch = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
@@ -103,11 +109,24 @@ func _initialize() -> void:
 	quit(0)
 
 
-## Die Größe des Inhalts bei Stretch `expand`: Der Maßstab ist der kleinere der beiden Faktoren, die
-## Fläche wächst in die andere Richtung.
-func _expanded_size(window_size: Vector2i) -> Vector2i:
-	var scale_factor := minf(float(window_size.x) / BASE_SIZE.x, float(window_size.y) / BASE_SIZE.y)
+## Die Größe des Inhalts bei Stretch `expand` und dieser UI-Größe (`content_scale`, wie
+## `Window.content_scale_factor` im Spiel): Der Maßstab ist der kleinere der beiden Faktoren mal die
+## UI-Größe, die Fläche wächst in die andere Richtung.
+func _expanded_size(window_size: Vector2i, content_scale: float) -> Vector2i:
+	var scale_factor := (
+		minf(float(window_size.x) / BASE_SIZE.x, float(window_size.y) / BASE_SIZE.y) * content_scale
+	)
 	return Vector2i(roundi(window_size.x / scale_factor), roundi(window_size.y / scale_factor))
+
+
+## Der Maßstab der UI-Größe: `SHOT_UI_PERCENT` oder der Standard der `InterfaceConfig`.
+func _content_scale() -> float:
+	var interface_config := load(INTERFACE_CONFIG_PATH) as InterfaceConfig
+	var percent_text := OS.get_environment(UI_PERCENT_VARIABLE)
+	var percent := (
+		percent_text.to_int() if percent_text.is_valid_int() else interface_config.default_percent
+	)
+	return interface_config.compute_content_scale(percent)
 
 
 func _fail(reason: String) -> void:

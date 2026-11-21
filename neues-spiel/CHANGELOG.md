@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.7 – 08.11.2026
+- Die Oberfläche ist kleiner: Menüs, Fenster, Tooltips und die Anzeigen im Dungeon und im Boss-Kampf sind 20 % kleiner als bisher, die Spielwelt bleibt gleich groß. In den Einstellungen gibt es unter „Darstellung“ den Regler „UI-Größe“ (75–130 %; 125 % ist die bisherige Größe). Er wirkt beim Loslassen, mit den Pfeiltasten sofort, auch im Pausenmenü eines Kampfes
 - Die Karte Funkenseelen nennt das Durchschlagen erst, wenn die Funken wirklich durchschlagen (vorher stand dort „durchschlagen 0 Gegner“)
 - Neue Kartenbilder im Level-up: alle Karten des Meteorschauers zeigen einen Meteorhagel, die neutralen Werte-Karten (Glühende Macht, Weite Flammen, Schnelle Füße, Scharfes Auge, Tödliche Wucht, Schnellzauber und die Ersatzkarten) einen blauen Nebelrahmen; Feuersturm, Glutherz und Funkenseelen haben eigene Bilder
 - Entfernt: die Level-up-Upgrades „Magnetismus“ (Aufsammelradius – dafür gibt es den Magneten) und „Explosionsradius“ (die Explosion des Feuerballs kommt vom Schlüsselknoten Glutbersten im Passivbaum)
