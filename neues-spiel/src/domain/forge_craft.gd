@@ -141,7 +141,8 @@ static func forge(
 		crafted.state.account_stats,
 		qualities,
 		effects,
-		crafted.state.quality_pity
+		crafted.state.quality_pity,
+		crafted.state.frame_types
 	)
 	return ForgeResult.create(final_state, crafted.events, instance_id, rolled_tier)
 

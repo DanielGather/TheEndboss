@@ -14,6 +14,8 @@ var instance_id: String
 var tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL
 ## Die ID des Kunstwerk-Effekts; leer, wenn das Stück keinen hat.
 var effect_id: String = ""
+## Der gewürfelte Typ eines Rahmens (PRD_Rahmen_Umrandung 3.2); leer bei Schmuck.
+var frame_type_id: String = ""
 
 
 func _init() -> void:
@@ -31,4 +33,5 @@ static func create(
 	result.instance_id = crafted_instance_id
 	result.tier = ItemQuality.get_tier(new_state.item_qualities, crafted_instance_id)
 	result.effect_id = new_state.item_artwork_effects.get(crafted_instance_id, "")
+	result.frame_type_id = new_state.frame_types.get(crafted_instance_id, "")
 	return result

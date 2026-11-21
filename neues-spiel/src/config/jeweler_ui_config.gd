@@ -29,6 +29,9 @@ extends Resource
 @export var crafted_format: String = "{item} – {quality}!"
 ## Nach dem Herstellen eines Stücks ohne Qualität; `{item}` Name des Stücks.
 @export var crafted_normal_format: String = "{item} hergestellt"
+## Nach dem Herstellen eines Rahmens; `{item}` Name, `{type}` sein gewürfelter Typ
+## (PRD_Rahmen_Umrandung 3.2).
+@export var crafted_frame_format: String = "{item} hergestellt – Typ: {type}"
 ## Nach dem Leeren des Fertig-Fachs; `%d` Stück.
 @export var emptied_format: String = "%d Stück ins Lager"
 ## Wenn kein Platz im Fertig-Fach ist.
@@ -47,6 +50,7 @@ func validate() -> Array[String]:
 		"filled_format": filled_format,
 		"crafted_format": crafted_format,
 		"crafted_normal_format": crafted_normal_format,
+		"crafted_frame_format": crafted_frame_format,
 		"emptied_format": emptied_format,
 		"output_full_text": output_full_text,
 	}
@@ -57,6 +61,7 @@ func validate() -> Array[String]:
 		"stock_format": ["{ingots}"],
 		"crafted_format": ["{item}", "{quality}"],
 		"crafted_normal_format": ["{item}"],
+		"crafted_frame_format": ["{item}", "{type}"],
 		"frame_bonus_format": ["{placement}", "{complete}"],
 	}
 	for format_name in placeholders:

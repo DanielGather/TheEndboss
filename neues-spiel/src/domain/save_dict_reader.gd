@@ -59,6 +59,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"consumables",
 	"first_consumable_found",
 	"relics",
+	"frame_types",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -363,7 +364,8 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_bool(document["first_iron_found"], "%s.first_iron_found" % label),
 		_read_loot_pity(document["consumables"], "%s.consumables" % label),
 		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label),
-		_read_relics(document["relics"], "%s.relics" % label)
+		_read_relics(document["relics"], "%s.relics" % label),
+		_read_string_map(document["frame_types"], "%s.frame_types" % label)
 	)
 
 

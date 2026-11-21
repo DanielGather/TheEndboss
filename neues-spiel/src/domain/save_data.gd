@@ -60,11 +60,14 @@ extends RefCounted
 ## geprägte Relikte je Item, wartende Funde, Zähler der Instanz-IDs); ein Dokument der Version 19
 ## beginnt leer.
 ##
+## Version 21 (PRD_Rahmen_Umrandung 5): `meta_progression.frame_types` (gewürfelter Typ je Rahmen);
+## ein Dokument der Version 20 beginnt leer, seine Rahmen haben den festen Typ ihrer Instanz-ID.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 20
+const SCHEMA_VERSION: int = 21
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -573,6 +576,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"consumables": _int_map_to_dictionary(meta_progression.consumables),
 		"first_consumable_found": meta_progression.first_consumable_found,
 		"relics": meta_progression.relics.to_dict(),
+		"frame_types": meta_progression.frame_types.duplicate(),
 	}
 
 

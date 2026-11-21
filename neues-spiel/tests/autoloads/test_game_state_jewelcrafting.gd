@@ -108,3 +108,13 @@ func test_the_check_approves_a_craftable_recipe() -> void:
 func test_crafting_before_a_game_is_loaded_is_refused() -> void:
 	assert_false(game_state.craft_jewelcrafting_recipe(RECIPE_ID).is_ok)
 	assert_false(game_state.check_jewelcrafting_recipe(RECIPE_ID).is_ok)
+
+
+func test_a_crafted_frame_keeps_its_rolled_type_in_the_save() -> void:
+	# PRD_Rahmen_Umrandung, Etappe 1: Der Typ steht an der Instanz in der Meta-Progression.
+	start_with(character_with_inventory({"ingot_copper": 20}))
+
+	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
+
+	var type_id: String = game_state.save_data.meta_progression.frame_types.get("crafted-0", "")
+	assert_not_null(game_content.frame_types.get_type(type_id), type_id)

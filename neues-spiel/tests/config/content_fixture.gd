@@ -45,6 +45,7 @@ static func build_content() -> GameContent:
 	)
 	content.relics = load("res://src/config/relics/relic_catalog.tres") as RelicCatalog
 	content.socket_config = SocketConfig.new()
+	content.frame_types = load("res://src/config/frames/frame_types.tres") as FrameTypeConfig
 	content.relic_imprint = (
 		load("res://src/config/relics/relic_imprint_config.tres") as RelicImprintConfig
 	)

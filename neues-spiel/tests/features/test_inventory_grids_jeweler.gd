@@ -236,3 +236,20 @@ func test_the_info_button_shows_tiers_artwork_effects_and_the_chances_of_the_rec
 	assert_eq(with_recipe.get_tier_rows()[0].size(), 3, "mit Chance")
 	button.pressed.emit()
 	assert_true(content.get_quality_info_popup().visible)
+
+
+func test_a_crafted_frame_names_its_type_in_the_toast() -> void:
+	# PRD_Rahmen_Umrandung, Etappe 1: Der Juwelier würfelt den Typ und nennt ihn.
+	start_with_jeweler([["ingot_copper", 20]])
+	var grids := _build_grids()
+	var content := _open_jeweler(grids)
+	_choose_recipe(content, "craft_copper_wedge_frame")
+
+	_button(content, "CraftButton").pressed.emit()
+
+	var type_id: String = GameState.save_data.meta_progression.frame_types.get("crafted-0", "")
+	var type_name := GameState.game_content.frame_types.get_type(type_id).display_name
+	assert_eq(
+		_manager(grids).get_toast().get_message(),
+		"Kupferner Keilrahmen hergestellt – Typ: %s" % type_name
+	)

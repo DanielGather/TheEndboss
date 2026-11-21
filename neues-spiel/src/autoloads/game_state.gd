@@ -1413,7 +1413,8 @@ func _crafting_state() -> CraftingState:
 		save_data.account_stats,
 		save_data.item_qualities,
 		save_data.item_artwork_effects,
-		save_data.quality_pity
+		save_data.quality_pity,
+		save_data.meta_progression.frame_types
 	)
 
 
@@ -1478,6 +1479,10 @@ func _commit_crafting(result: CraftResult) -> void:
 			crafted.item_qualities, crafted.item_artwork_effects, crafted.quality_pity
 		)
 	)
+	if crafted.frame_types != save_data.meta_progression.frame_types:
+		updated_save_data = updated_save_data.with_meta_progression(
+			updated_save_data.meta_progression.with_frame_types(crafted.frame_types)
+		)
 	_replace_save_data(updated_save_data)
 	_add_events(result.events)
 	_request_save()

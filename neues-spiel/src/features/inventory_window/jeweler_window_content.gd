@@ -197,6 +197,14 @@ func _on_craft_pressed() -> void:
 	var output_item := (
 		GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
 	)
+	var frame_type := GameState.game_content.frame_types.get_type(jeweler_result.frame_type_id)
+	if frame_type != null:
+		toast_requested.emit(
+			ui_config.crafted_frame_format.format(
+				{"item": output_item.display_name, "type": frame_type.display_name}
+			)
+		)
+		return
 	if jeweler_result.tier == ItemQuality.Tier.NORMAL:
 		toast_requested.emit(
 			ui_config.crafted_normal_format.format({"item": output_item.display_name})

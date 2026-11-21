@@ -47,6 +47,8 @@ const _VERSION_WITH_TREASURE_GOBLINS: int = 18
 const _VERSION_WITH_CONSUMABLES: int = 19
 ## Die Version, auf die Dokumente der Version 19 gehoben werden (Relikte).
 const _VERSION_WITH_RELICS: int = 20
+## Die Version, auf die Dokumente der Version 20 gehoben werden (Typen der Rahmen).
+const _VERSION_WITH_FRAME_TYPES: int = 21
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -92,7 +94,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_consumables(document)
 	while _read_version(document) == _VERSION_WITH_RELICS - 1:
 		_upgrade_to_relics(document)
+	while _read_version(document) == _VERSION_WITH_FRAME_TYPES - 1:
+		_upgrade_to_frame_types(document)
 	return document
+
+
+## Version 20 → 21 (PRD_Rahmen_Umrandung 5): noch keine gewürfelten Typen; alte Rahmen haben den
+## festen Typ ihrer Instanz-ID. Schon vorhandene Felder bleiben, die Stufe ist idempotent.
+static func _upgrade_to_frame_types(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("frame_types"):
+		meta["frame_types"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FRAME_TYPES
 
 
 ## Version 19 → 20 (PRD_Sockel_Praegen 10): noch keine Relikte. Schon vorhandene Felder bleiben, die

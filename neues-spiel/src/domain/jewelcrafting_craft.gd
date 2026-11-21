@@ -5,8 +5,9 @@ extends RefCounted
 ##   1. `plan_jewelcrafting_craft`  - ENTSCHEIDUNG: darf dieses Rezept jetzt hergestellt werden?
 ##      (Rezept bekannt, Level, Material, Platz im Lager)
 ##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen oder Schmuck ins Lager, XP
-##      gutschreiben; bei Schmuck wird die Qualität gewürfelt (`QualityRoll`, der Zufallsgenerator
-##      ist ein Parameter). Nur mit einem gültigen Plan aufrufbar.
+##      gutschreiben; bei Schmuck wird die Qualität gewürfelt (`QualityRoll`), bei einem Rahmen sein
+##      Typ (`FrameTypeRoll`, PRD_Rahmen_Umrandung 3.2); der Zufallsgenerator ist ein Parameter. Nur
+##      mit einem gültigen Plan aufrufbar.
 ## Zustand und Speichern gehören `GameState` (`craft_jewelcrafting_recipe`). Ein Rahmen zählt als
 ## gefertigte Ausrüstung und teilt sich den Zähler und das Präfix der Instanz-IDs mit der Schmiede
 ## (`SmithingCraft.INSTANCE_ID_PREFIX`).
@@ -97,7 +98,8 @@ static func apply_jewelcrafting_craft(
 		AccountStats.add_crafted_equipment(state.account_stats),
 		_with_rolled_quality(state.item_qualities, instance_id, quality_roll),
 		_with_rolled_effect(state.item_artwork_effects, instance_id, quality_roll),
-		_with_rolled_pity(state.quality_pity, quality_roll)
+		_with_rolled_pity(state.quality_pity, quality_roll),
+		_with_rolled_frame_type(state.frame_types, recipe, instance_id, game_content, rng)
 	)
 	return CraftResult.create(crafted_state, events)
 
@@ -171,6 +173,21 @@ static func _with_rolled_pity(
 	if quality_roll != null:
 		pity_counters[Skills.SkillType.JEWELCRAFTING] = quality_roll.new_pity_counter
 	return pity_counters
+
+
+## Ein Rahmen bekommt seinen gewürfelten Typ; Schmuck nicht.
+static func _with_rolled_frame_type(
+	frame_types: Dictionary[String, String],
+	recipe: JewelcraftingRecipeDef,
+	instance_id: String,
+	game_content: GameContent,
+	rng: RandomNumberGenerator
+) -> Dictionary[String, String]:
+	var types: Dictionary[String, String] = frame_types.duplicate()
+	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	if output_item != null and output_item.frame != null:
+		types[instance_id] = FrameTypeRoll.roll(game_content.frame_types, rng)
+	return types
 
 
 static func _next_crafted_instance_id(state: CraftingState) -> String:

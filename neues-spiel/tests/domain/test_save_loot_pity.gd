@@ -22,6 +22,7 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"consumables": {},
 		"first_consumable_found": false,
 		"relics": RelicHoldings.create_empty().to_dict(),
+		"frame_types": {},
 	}
 	return document
 
@@ -80,7 +81,8 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 			"first_iron_found": false,
 			"consumables": {},
 			"first_consumable_found": false,
-			"relics": RelicHoldings.create_empty().to_dict()
+			"relics": RelicHoldings.create_empty().to_dict(),
+			"frame_types": {}
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

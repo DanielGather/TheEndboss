@@ -88,7 +88,8 @@ static func apply_smithing_craft(
 		AccountStats.add_crafted_equipment(state.account_stats),
 		state.item_qualities,
 		state.item_artwork_effects,
-		state.quality_pity
+		state.quality_pity,
+		state.frame_types
 	)
 	return CraftResult.create(crafted_state, events)
 

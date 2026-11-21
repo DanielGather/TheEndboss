@@ -854,6 +854,19 @@ Grundlage: `docs/PRD_Relikte_Katalog.md` (Version 1.0). Fünftes der fünf PRDs,
 - [x] **Etappe 5: Build** — Herz des Vulkans, Zeitsand, Geisterschild — *neu*
 - [x] **Etappe 6: Abschluss** — Pools (jedes Relikt in genau einem), Regeln-Fenster nach Art gruppiert, Dev-Knopf „Alle Relikte ins Lager“, Patchnotes — *neu*
 
+## Rahmen als Umrandung mit Typen (neu, ohne Vorbild in TheIdle)
+
+Grundlage: `docs/PRD_Rahmen_Umrandung.md` (Entwurf von Claude Code nach Daniels Entscheidungen vom 21.11.2026, offene Punkte A–D „wie empfohlen“). Je Etappe Stopp bis „weiter“.
+
+- [x] **Etappe 1: Typen und Würfeln** — `FrameTypeDef`/`FrameTypeConfig` (13 Typen), Wurf beim Herstellen (`FrameTypeRoll`), fester Typ alter Rahmen aus der Instanz-ID, Spielstand Schema 21 (`meta_progression.frame_types`), Typ in der Meldung der Juwelier-Station — *neu*
+- [ ] **Etappe 2: Umrandung im Raster** — Platzierung ohne belegte Felder, Flächen ohne Überlappung, Bestand beim Laden
+- [ ] **Etappe 3: Wirkung** — Bonus nach Typ, volle Fläche, voll umrahmtes Raster
+- [ ] **Etappe 4: Ansicht und Bedienung** — Umrandung, Griff, Ziehen und Klicken, Vorschau, Statuszeile
+- [ ] **Etappe 5: Juwelier und Regeln-Fenster** — Chancen im Rezept, Regeln-Seite, Patchnotes
+- [ ] **Etappe 6: Balancing** — Referenzfigur mit Rahmen, Budget-Test
+
+---
+
 ---
 
 ## Phase 10 – Plattform

@@ -73,6 +73,8 @@ extends Resource
 @export var socket_config: SocketConfig
 ## Prägen beim Juwelier: Kosten, XP, Texte.
 @export var relic_imprint: RelicImprintConfig
+## Die Typen der Rahmen, die der Juwelier beim Herstellen würfelt (PRD_Rahmen_Umrandung 3.2).
+@export var frame_types: FrameTypeConfig
 
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
@@ -273,6 +275,10 @@ func validate() -> Array[String]:
 		problems.append("passive_tree fehlt.")
 	else:
 		_append_prefixed(problems, "passive_tree", passive_tree.validate())
+	if frame_types == null:
+		problems.append("frame_types fehlt.")
+	else:
+		_append_prefixed(problems, "frame_types", frame_types.validate())
 	if balancing != null:
 		_append_prefixed(problems, "balancing", balancing.validate())
 		problems.append_array(_validate_reference_characters())

@@ -9,7 +9,8 @@ extends RefCounted
 ## Felder im `SaveData`, weil sie wie Level und Baum über alle Läufe gelten. Seit Schema 19 der
 ## Bestand an Verbrauchsgütern und der Merker des ersten Fundes (PRD_Verbrauchsgueter_Verbannen 4.3,
 ## 9; `SaveData` ist an der gdlint-Grenze); beide Resets leeren den Bestand wie das Inventar
-## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10).
+## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10),
+## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -29,6 +30,9 @@ var consumables: Dictionary[String, int] = {}
 var first_consumable_found: bool = false
 ## Würfe der Relikte im Lager, geprägte Relikte je Item, wartende Funde.
 var relics: RelicHoldings = RelicHoldings.create_empty()
+## Der gewürfelte Typ je Rahmen (Instanz-ID -> `FrameTypeDef.id`). Ein Rahmen ohne Eintrag hat den
+## festen Typ aus seiner Instanz-ID (`FrameTypeRoll.resolve`).
+var frame_types: Dictionary[String, String] = {}
 
 
 static func create(
@@ -38,7 +42,8 @@ static func create(
 	has_found_first_iron: bool = false,
 	consumable_stock: Dictionary[String, int] = {},
 	has_found_first_consumable: bool = false,
-	relic_holdings: RelicHoldings = null
+	relic_holdings: RelicHoldings = null,
+	frame_type_ids: Dictionary[String, String] = {}
 ) -> MetaProgressionState:
 	assert(kill_count >= 0, "Die Gesamt-Kills sind nie negativ: %d" % kill_count)
 	var state := MetaProgressionState.new()
@@ -49,6 +54,7 @@ static func create(
 	state.consumables = consumable_stock.duplicate()
 	state.first_consumable_found = has_found_first_consumable
 	state.relics = relic_holdings if relic_holdings != null else RelicHoldings.create_empty()
+	state.frame_types = frame_type_ids.duplicate()
 	return state
 
 
@@ -96,10 +102,24 @@ func with_relics(relic_holdings: RelicHoldings) -> MetaProgressionState:
 	return state
 
 
-## Eine Kopie mit diesen Werten; Verbrauchsgüter und Relikte bleiben.
+## Dieser Stand mit diesen Typen der Rahmen.
+func with_frame_types(frame_type_ids: Dictionary[String, String]) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.frame_types = frame_type_ids.duplicate()
+	return state
+
+
+## Eine Kopie mit diesen Werten; Verbrauchsgüter, Relikte und Typen der Rahmen bleiben.
 func _copy(
 	kill_count: int, node_ids: PackedStringArray, pity_misses: Dictionary[String, int], iron: bool
 ) -> MetaProgressionState:
 	return create(
-		kill_count, node_ids, pity_misses, iron, consumables, first_consumable_found, relics
+		kill_count,
+		node_ids,
+		pity_misses,
+		iron,
+		consumables,
+		first_consumable_found,
+		relics,
+		frame_types
 	)

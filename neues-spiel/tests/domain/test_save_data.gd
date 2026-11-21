@@ -16,8 +16,8 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_18() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 20)
+func test_the_schema_version_is_21() -> void:
+	assert_eq(SaveData.SCHEMA_VERSION, 21)
 
 
 func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
@@ -113,7 +113,7 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"storage_grid"
 		]
 	)
-	assert_eq(document["schema_version"], 20)
+	assert_eq(document["schema_version"], 21)
 
 
 func test_to_dict_writes_skills_and_account_stats() -> void:
