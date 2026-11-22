@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EmberQuakeConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/ember_quake_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+
+[sub_resource type="Resource" id="Resource_traits"]
+script = ExtResource("2_traits")
+tags = 6
+lifesteal_coefficient = 0.3
+
+[resource]
+script = ExtResource("1_config")
+traits = SubResource("Resource_traits")

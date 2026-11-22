@@ -18,6 +18,13 @@ description = "Ein Wirbel aus Feuer um die Figur: brennt dauernd, macht Gegner a
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle und Flammenmantel · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.4784314, 0.16470589, 1)
 
+[sub_resource type="Resource" id="Resource_ember_quake"]
+script = ExtResource("2_display")
+display_name = "Glutbeben"
+description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschlag schickt eine magmarote Feuerwelle vom Einschlagspunkt aus."
+upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(0.878, 0.267, 0.165, 1)
+
 [sub_resource type="Resource" id="Resource_firewave"]
 script = ExtResource("2_display")
 display_name = "Feuerwelle"
@@ -126,4 +133,5 @@ firewave = SubResource("Resource_firewave")
 flame_cloak = SubResource("Resource_flame_cloak")
 meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
+ember_quake = SubResource("Resource_ember_quake")
 terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10")])
