@@ -14,6 +14,7 @@ extends RefCounted
 var _spawn_cooldown: AbilityCooldown = AbilityCooldown.new()
 var _zones: Array[HazardZone] = []
 var _next_zone_id: int = 1
+var _lava: EmberPuddleField = EmberPuddleField.new()
 
 
 ## Ein Schritt (das gedeckelte Delta): erst ein fälliger Schwung, dann vergeht die Zeit aller
@@ -34,7 +35,7 @@ func advance(
 		_spawn_volley(stats, config, player_position, world_size, enemies, rng)
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 
-	var hits: Array[AbilityHit] = []
+	var hits: Array[AbilityHit] = _lava.advance(delta_ms, enemies)
 	for zone_index in _zones.size():
 		var zone := _zones[zone_index]
 		if zone.state != HazardZone.State.ACTIVE or zone.has_hit:
@@ -44,6 +45,14 @@ func advance(
 			stats.damage_per_strike, stats.crit_chance, stats.crit_damage, 0.0
 		)
 		var damage_roll := FireballDamage.roll_fireball_damage(combat_stats, rng)
+		if stats.ember_crater != null:
+			var crater := stats.ember_crater
+			_lava.spawn_sized(
+				zone.position,
+				zone.radius * crater.radius_factor,
+				stats.lava_hit_damage,
+				crater.lava
+			)
 		for enemy in enemies:
 			if zone.position.distance_to(enemy.position) > zone.radius + enemy.radius:
 				continue
@@ -65,6 +74,11 @@ func get_zones() -> Array[HazardZone]:
 	return _zones.duplicate()
 
 
+## Die brennenden Lavafelder des Glutkraters (leer ohne).
+func get_lava() -> Array[EmberPuddle]:
+	return _lava.get_puddles()
+
+
 func _spawn_volley(
 	stats: MeteorShowerStats,
 	config: MeteorShowerConfig,
@@ -73,6 +87,9 @@ func _spawn_volley(
 	enemies: Array[TargetCandidate],
 	rng: RandomNumberGenerator
 ) -> void:
+	if stats.starfall != null:
+		_spawn_starfall(stats, config, player_position, world_size, rng)
+		return
 	if stats.targets_densest_group:
 		var crowd := CrowdTargeting.find_densest_point(
 			enemies, player_position, config.spawn_radius_around_player_px, stats.radius_px
@@ -98,6 +115,27 @@ func _spawn_volley(
 		_add_zone(place, stats, config)
 
 
+## Sternenregen: ein Raster über den Bereich um die Figur, als Welle von einer zufälligen Seite.
+func _spawn_starfall(
+	stats: MeteorShowerStats,
+	config: MeteorShowerConfig,
+	player_position: Vector2,
+	world_size: Vector2,
+	rng: RandomNumberGenerator
+) -> void:
+	var starfall := stats.starfall
+	var area := StarfallGrid.build_area(player_position, starfall.cover_size_px, world_size)
+	var sweep := rng.randi_range(0, StarfallGrid.Sweep.size() - 1) as StarfallGrid.Sweep
+	var spacing := stats.radius_px * starfall.grid_spacing_factor
+	var jitter := spacing * starfall.position_jitter_fraction
+	for point in StarfallGrid.build_points(area, spacing, starfall.max_strikes_per_shower):
+		var place := (
+			point + Vector2(rng.randf_range(-jitter, jitter), rng.randf_range(-jitter, jitter))
+		)
+		var delay_ms := StarfallGrid.get_delay_ms(place, area, sweep, starfall.sweep_duration_ms)
+		_add_zone(place, stats, config, delay_ms)
+
+
 ## Weg vom Einschlag; steht der Gegner genau in der Mitte, weg von der Figur (sonst nach rechts).
 static func _push_direction(enemy: Vector2, impact: Vector2, player: Vector2) -> Vector2:
 	if not enemy.is_equal_approx(impact):
@@ -107,13 +145,15 @@ static func _push_direction(enemy: Vector2, impact: Vector2, player: Vector2) ->
 	return Vector2.RIGHT
 
 
-func _add_zone(place: Vector2, stats: MeteorShowerStats, config: MeteorShowerConfig) -> void:
+func _add_zone(
+	place: Vector2, stats: MeteorShowerStats, config: MeteorShowerConfig, delay_ms: float = 0.0
+) -> void:
 	_zones.append(
 		HazardZone.create_warning(
 			_next_zone_id,
 			place,
 			stats.radius_px,
-			stats.warning_duration_ms,
+			stats.warning_duration_ms + delay_ms,
 			config.active_duration_ms
 		)
 	)

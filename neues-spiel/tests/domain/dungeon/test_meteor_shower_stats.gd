@@ -177,3 +177,28 @@ func test_without_the_worldbreaker_there_is_no_knockback_and_the_normal_warning(
 	assert_eq(result.knockback_px, 0.0)
 	assert_eq(result.warning_duration_ms, _config.warning_duration_ms)
 	assert_false(result.targets_densest_group)
+
+
+# Wandlungen Sternenregen und Glutkrater (PRD Fähigkeiten-Wandlung 4.1)
+
+
+func test_the_starfall_halves_the_damage_doubles_the_interval_and_dims_the_warnings() -> void:
+	var starfall := MeteorStarfallEffect.new()
+
+	var result := _compute(_baseline(), [starfall])
+
+	assert_almost_eq(result.damage_per_strike, _base_damage() * 0.5, 0.000001)
+	assert_almost_eq(result.spawn_interval_ms, _config.spawn_interval_ms * 2.0, 0.000001)
+	assert_eq(result.warning_alpha_scale, 0.5)
+	assert_eq(result.starfall, starfall)
+
+
+func test_the_ember_crater_lowers_the_impact_but_keeps_the_full_damage_for_the_lava() -> void:
+	var crater := MeteorEmberCraterEffect.new()
+	crater.lava = FirePuddleParams.new()
+
+	var result := _compute(_baseline(), [crater])
+
+	assert_almost_eq(result.damage_per_strike, _base_damage() * 0.7, 0.000001)
+	assert_almost_eq(result.lava_hit_damage, _base_damage(), 0.000001)
+	assert_eq(result.ember_crater, crater)

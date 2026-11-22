@@ -28,6 +28,20 @@ func spawn(
 		if touching != null:
 			_merge(touching, puddle_position, radius, damage_per_tick, growth)
 			return
+	_add(puddle_position, radius, damage_per_tick, spec)
+
+
+## Legt eine Pfütze mit eigenem Radius an (Lavafeld des Glutkraters: Radius aus dem Meteor; der
+## `radius_px` von `spec` gilt dann nicht). Ohne Flächenbrand.
+func spawn_sized(
+	puddle_position: Vector2, radius_px: float, hit_damage: float, spec: FirePuddleParams
+) -> void:
+	_add(puddle_position, radius_px, hit_damage * spec.damage_percent / 100.0, spec)
+
+
+func _add(
+	puddle_position: Vector2, radius: float, damage_per_tick: float, spec: FirePuddleParams
+) -> void:
 	var puddle := EmberPuddle.new()
 	puddle.position = puddle_position
 	puddle.radius_px = radius

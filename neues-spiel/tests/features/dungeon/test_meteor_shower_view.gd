@@ -119,3 +119,14 @@ func test_the_real_config_has_valid_visuals() -> void:
 	var view := _view()
 
 	assert_eq(view.config.visuals.validate(), [] as Array[String])
+
+
+func test_lava_fields_are_shown_and_cleared() -> void:
+	var view := _view()
+	var field := EmberPuddleField.new()
+	field.spawn_sized(Vector2(100, 100), 80.0, 50.0, FirePuddleParams.new())
+
+	view.show_lava(field.get_puddles())
+	assert_eq(view.get_lava_count(), 1)
+	view.show_lava([] as Array[EmberPuddle])
+	assert_eq(view.get_lava_count(), 0)

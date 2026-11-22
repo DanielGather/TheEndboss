@@ -55,6 +55,10 @@ var meteor_radius_bonus_percent: float = 0.0
 var meteor_damage_bonus_percent: float = 0.0
 ## Die Wandlung Weltenbrecher, wenn gewählt (ein Riesenmeteor statt vieler); sonst `null`.
 var meteor_worldbreaker: MeteorWorldbreakerEffect = null
+## Die Wandlung Sternenregen, wenn gewählt (ein Raster über den ganzen Bereich); sonst `null`.
+var meteor_starfall: MeteorStarfallEffect = null
+## Die Wandlung Glutkrater, wenn gewählt (Lavafelder an den Einschlägen); sonst `null`.
+var meteor_ember_crater: MeteorEmberCraterEffect = null
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0

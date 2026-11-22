@@ -73,6 +73,11 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 ## Preis des Weltenbrechers; Platzhalter `{interval}` (mehr Abklingzeit in Prozent) und `{warning}`
 ## (Faktor der Vorwarnzeit).
 @export var worldbreaker_format: String = "Preis: +{interval} % Abklingzeit, ×{warning} Vorwarnzeit"
+## Preis des Sternenregens; Platzhalter `{damage}` (weniger Schaden in Prozent) und `{interval}`
+## (Faktor der Abklingzeit).
+@export var starfall_format: String = "Preis: −{damage} % Schaden, ×{interval} Abklingzeit"
+## Preis des Glutkraters; Platzhalter `{damage}` (weniger Einschlagschaden in Prozent).
+@export var ember_crater_format: String = "Preis: −{damage} % Einschlagschaden"
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
 
@@ -232,6 +237,24 @@ func describe_worldbreaker(interval_multiplier: float, warning_multiplier: float
 	)
 
 
+func describe_starfall(damage_multiplier: float, interval_multiplier: float) -> String:
+	return (
+		starfall_format
+		. format(
+			{
+				"damage": format_number((1.0 - damage_multiplier) * 100.0),
+				"interval": format_number(interval_multiplier),
+			}
+		)
+	)
+
+
+func describe_ember_crater(impact_damage_multiplier: float) -> String:
+	return ember_crater_format.format(
+		{"damage": format_number((1.0 - impact_damage_multiplier) * 100.0)}
+	)
+
+
 func describe_meteor_damage_boost(percent: float) -> String:
 	return meteor_damage_boost_format.format({"percent": format_number(percent)})
 
@@ -357,6 +380,8 @@ func validate() -> Array[String]:
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),
 		"meteor_damage_boost_format": PackedStringArray(["percent"]),
 		"worldbreaker_format": PackedStringArray(["interval", "warning"]),
+		"starfall_format": PackedStringArray(["damage", "interval"]),
+		"ember_crater_format": PackedStringArray(["damage"]),
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),

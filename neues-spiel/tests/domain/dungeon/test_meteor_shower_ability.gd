@@ -264,3 +264,56 @@ func test_the_worldbreaker_drops_one_meteor_on_the_densest_group_and_pushes_the_
 	assert_eq(hits.size(), 2, "der Einzelgänger steht außerhalb")
 	for hit in hits:
 		assert_almost_eq(hit.push.length(), 140.0, 0.001)
+
+
+# Wandlungen Sternenregen und Glutkrater (PRD Fähigkeiten-Wandlung 4.1)
+
+
+func test_the_starfall_covers_the_area_with_a_grid_that_lands_as_a_wave() -> void:
+	var stats := _stats([MeteorStarfallEffect.new()] as Array[AbilityUpgradeEffect])
+	var ability := MeteorShowerAbility.new()
+
+	_advance(ability, 16.0, [], null, stats)
+
+	var zones := ability.get_zones()
+	var area := StarfallGrid.build_area(PLAYER, stats.starfall.cover_size_px, WORLD)
+	var expected := StarfallGrid.build_points(
+		area,
+		stats.radius_px * stats.starfall.grid_spacing_factor,
+		stats.starfall.max_strikes_per_shower
+	)
+	assert_eq(zones.size(), expected.size())
+	var shortest := INF
+	var longest := 0.0
+	for zone in zones:
+		shortest = minf(shortest, zone.remaining_ms)
+		longest = maxf(longest, zone.remaining_ms)
+	assert_between(
+		shortest,
+		stats.warning_duration_ms - 16.0,
+		stats.warning_duration_ms - 16.0 + stats.starfall.sweep_duration_ms * 0.5
+	)
+	assert_gt(longest - shortest, stats.starfall.sweep_duration_ms * 0.5, "eine Welle")
+
+
+func test_the_ember_crater_leaves_lava_that_burns_enemies_in_ticks() -> void:
+	var crater := MeteorEmberCraterEffect.new()
+	crater.lava = FirePuddleParams.new()
+	crater.lava.tick_ms = 500.0
+	crater.lava.duration_ms = 3000.0
+	crater.lava.damage_percent = 20.0
+	var stats := _stats([crater] as Array[AbilityUpgradeEffect])
+	var ability := MeteorShowerAbility.new()
+	_advance(ability, 16.0, [], null, stats)
+	var zone := ability.get_zones()[0]
+	var enemy := _enemy_at("burning", zone.position)
+	_advance(ability, stats.warning_duration_ms, [enemy], null, stats)
+
+	assert_eq(ability.get_lava().size(), stats.strikes_per_spawn)
+	assert_almost_eq(ability.get_lava()[0].radius_px, stats.radius_px * crater.radius_factor, 0.001)
+	var burns := _advance(ability, 500.0, [enemy], null, stats)
+
+	assert_gt(burns.size(), 0)
+	for burn in burns:
+		assert_true(burn.is_burn)
+		assert_almost_eq(burn.amount, stats.lava_hit_damage * 0.2, 0.001)

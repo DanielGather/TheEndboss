@@ -127,6 +127,14 @@ extends Resource
 ## Farbe der Glut im Brandfleck (verblasst schneller als der Fleck).
 @export var scorch_glow_color: Color = Color(1.0, 0.35, 0.05, 0.4)
 
+@export_group("Lava (Glutkrater)")
+## Blasen je Lavafeld, die auf- und abschwellen (mindestens 0). Beispiel: 5.
+@export var lava_bubble_count: int = 5
+## Wie schnell die Blasen schwellen, in Schwingungen je Sekunde (größer als 0). Beispiel: 1,2.
+@export var lava_bubble_hz: float = 1.2
+## Farbe der Blasen (Alpha = Deckkraft auf dem Höhepunkt).
+@export var lava_bubble_color: Color = Color(1.0, 0.85, 0.35, 0.8)
+
 @export_group("Größe und Tiefe")
 ## Bei diesem Meteor-Radius gelten die Partikelgrößen wie eingetragen; größere Meteore haben
 ## größere Partikel (größer als 0). Beispiel: 120.
@@ -170,6 +178,7 @@ func validate() -> Array[String]:
 		"scorch_radius_ratio",
 		"size_reference_radius_px",
 		"max_shake_scale",
+		"lava_bubble_hz",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(property_name, get(property_name))
@@ -194,7 +203,7 @@ func validate() -> Array[String]:
 		problems.append(
 			"max_particle_effects muss mindestens 1 sein (ist %d)." % max_particle_effects
 		)
-	for count_name: String in ["spark_count", "debris_count"]:
+	for count_name: String in ["spark_count", "debris_count", "lava_bubble_count"]:
 		if int(get(count_name)) < 0:
 			problems.append(
 				"%s darf nicht negativ sein (ist %d)." % [count_name, int(get(count_name))]

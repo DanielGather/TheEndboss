@@ -33,6 +33,8 @@ const STREAK_STEPS: int = 24
 @export var config: MeteorShowerConfig
 
 var _zones: Array[HazardZone] = []
+var _warning_alpha_scale: float = 1.0
+var _lava: Array[EmberPuddle] = []
 ## Die Warnzeit jedes Meteors, wie sie beim ersten Anblick noch übrig war (Nummer → ms).
 var _warning_total_ms: Dictionary[int, float] = {}
 var _impacted_ids: Dictionary[int, bool] = {}
@@ -61,12 +63,26 @@ func _process(delta: float) -> void:
 
 ## Zeigt genau diese Meteore (die Liste ersetzt die vorige). Ein Meteor, der neu eingeschlagen ist,
 ## löst Blitz, Ring, Funken, Brocken, Brandfleck und Wackeln aus.
-func show_zones(zones: Array[HazardZone]) -> void:
+func show_zones(zones: Array[HazardZone], warning_alpha_scale: float = 1.0) -> void:
 	if zones.is_empty() and _zones.is_empty():
 		return
 	_zones = zones
+	_warning_alpha_scale = warning_alpha_scale
 	_track_zones()
 	_redraw()
+
+
+## Zeigt die Lavafelder des Glutkraters (glühend, mit pulsierenden Blasen; sie verblassen mit der
+## verbleibenden Zeit).
+func show_lava(puddles: Array[EmberPuddle]) -> void:
+	if puddles.is_empty() and _lava.is_empty():
+		return
+	_lava = puddles.duplicate()
+	queue_redraw()
+
+
+func get_lava_count() -> int:
+	return _lava.size()
 
 
 ## Lässt Blitze, Ringe und Brandflecken altern (läuft in `_process`, steht beim Pausieren).
@@ -76,7 +92,8 @@ func advance_effects(delta_s: float) -> void:
 	var flash_lifetime_s := maxf(visuals.flash_duration_s, visuals.shockwave_duration_s)
 	_flashes = _aged(_flashes, delta_s, flash_lifetime_s)
 	_scorches = _aged(_scorches, delta_s, visuals.scorch_duration_s)
-	if not _zones.is_empty() or not _flashes.is_empty() or not _scorches.is_empty():
+	var has_effects := not _flashes.is_empty() or not _scorches.is_empty() or not _lava.is_empty()
+	if not _zones.is_empty() or has_effects:
 		_redraw()
 
 
@@ -305,6 +322,8 @@ func _draw() -> void:
 	var visuals := config.visuals
 	for scorch in _scorches:
 		_draw_scorch(scorch, visuals)
+	for puddle in _lava:
+		_draw_lava(puddle, visuals)
 	for zone in _zones:
 		if zone.state == HazardZone.State.WARNING:
 			_draw_warning(zone, visuals)
@@ -323,6 +342,29 @@ func _draw_scorch(scorch: ImpactMark, visuals: MeteorShowerVisuals) -> void:
 	_draw_glow(self, scorch.position, radius * 0.8, ember)
 
 
+## Ein Lavafeld: weiches Glühen in der Füllfarbe, glühender Rand und Blasen, die auf- und
+## abschwellen.
+func _draw_lava(puddle: EmberPuddle, visuals: MeteorShowerVisuals) -> void:
+	var fade := puddle.get_remaining_fraction()
+	var fill := puddle.spec.fill_color
+	fill.a *= fade
+	_draw_glow(self, puddle.position, puddle.radius_px * 1.25, fill)
+	draw_circle(puddle.position, puddle.radius_px * 0.85, Color(fill, fill.a * 0.6))
+	var edge := puddle.spec.edge_color
+	edge.a *= fade
+	if puddle.spec.edge_width_px > 0.0:
+		draw_arc(
+			puddle.position, puddle.radius_px, 0.0, TAU, 48, edge, puddle.spec.edge_width_px, true
+		)
+	for bubble in visuals.lava_bubble_count:
+		var angle := TAU * bubble / visuals.lava_bubble_count + puddle.position.x * 0.01
+		var swell := 0.5 * (1.0 + sin(_time_s * visuals.lava_bubble_hz * TAU + bubble * 1.7))
+		var at := puddle.position + Vector2.from_angle(angle) * puddle.radius_px * 0.5
+		var bubble_color := visuals.lava_bubble_color
+		bubble_color.a *= fade * swell
+		_draw_glow(self, at, puddle.radius_px * 0.18 * (0.6 + 0.4 * swell), bubble_color)
+
+
 func _draw_warning(zone: HazardZone, visuals: MeteorShowerVisuals) -> void:
 	var progress := get_warning_progress(zone)
 	var shadow := visuals.shadow_color
@@ -333,12 +375,12 @@ func _draw_warning(zone: HazardZone, visuals: MeteorShowerVisuals) -> void:
 		draw_circle(
 			zone.position,
 			zone.radius * progress,
-			Color(config.warning_color, visuals.warning_fill_alpha)
+			Color(config.warning_color, visuals.warning_fill_alpha * _warning_alpha_scale)
 		)
 	var pulse_hz := lerpf(visuals.warning_pulse_start_hz, visuals.warning_pulse_end_hz, progress)
 	var wave := 0.5 * (1.0 + sin(TAU * pulse_hz * _time_s))
 	var ring := get_zone_color(zone)
-	ring.a *= 1.0 - visuals.warning_pulse_amount * wave
+	ring.a *= (1.0 - visuals.warning_pulse_amount * wave) * _warning_alpha_scale
 	draw_arc(zone.position, zone.radius, 0.0, TAU, 64, ring, config.warning_line_width_px, true)
 
 

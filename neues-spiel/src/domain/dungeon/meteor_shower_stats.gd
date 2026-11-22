@@ -26,6 +26,14 @@ var warning_duration_ms: float
 var knockback_px: float = 0.0
 ## Zielt jeder Meteor auf die dichteste Gegnergruppe statt auf eine zufällige Stelle?
 var targets_densest_group: bool = false
+## Der Sternenregen, wenn gewählt: Raster statt einzelner Meteore; sonst `null`.
+var starfall: MeteorStarfallEffect = null
+## Faktor auf die Deckkraft der Warnkreise (Sternenregen: blasser), 1 = unverändert.
+var warning_alpha_scale: float = 1.0
+## Der Glutkrater, wenn gewählt: Lavafelder an den Einschlägen; sonst `null`.
+var ember_crater: MeteorEmberCraterEffect = null
+## Schaden eines Meteors vor dem Preis des Glutkraters; das Maß für die Takte des Lavafelds.
+var lava_hit_damage: float = 0.0
 
 
 static func compute(
@@ -66,6 +74,15 @@ static func compute(
 	stats.warning_duration_ms = config.warning_duration_ms
 	if tally.meteor_worldbreaker != null:
 		_apply_worldbreaker(stats, tally.meteor_worldbreaker)
+	if tally.meteor_starfall != null:
+		stats.starfall = tally.meteor_starfall
+		stats.damage_per_strike *= tally.meteor_starfall.damage_multiplier
+		stats.spawn_interval_ms *= tally.meteor_starfall.interval_multiplier
+		stats.warning_alpha_scale = tally.meteor_starfall.warning_alpha_multiplier
+	if tally.meteor_ember_crater != null:
+		stats.ember_crater = tally.meteor_ember_crater
+		stats.lava_hit_damage = stats.damage_per_strike
+		stats.damage_per_strike *= tally.meteor_ember_crater.impact_damage_multiplier
 	return stats
 
 

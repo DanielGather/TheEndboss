@@ -180,16 +180,18 @@ func _advance_firewave(
 func _advance_meteor_shower(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
+	var stats := _compute_meteor_shower(frame)
 	var hits := _meteor_shower.advance(
 		delta_ms,
-		_compute_meteor_shower(frame),
+		stats,
 		_abilities.meteor_shower,
 		frame.player_position,
 		frame.world_size,
 		enemies,
 		frame.rng
 	)
-	_display.show_meteor_zones(_meteor_shower.get_zones())
+	_display.show_meteor_zones(_meteor_shower.get_zones(), stats.warning_alpha_scale)
+	_display.show_meteor_lava(_meteor_shower.get_lava())
 	return hits
 
 

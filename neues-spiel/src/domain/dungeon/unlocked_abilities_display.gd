@@ -25,8 +25,14 @@ func hide_flame_cloak() -> void:
 	pass
 
 
-## Die Einschlagzonen des Meteorschauers.
-func show_meteor_zones(_zones: Array[HazardZone]) -> void:
+## Die Einschlagzonen des Meteorschauers; `warning_alpha_scale` macht die Warnkreise blasser
+## (Sternenregen).
+func show_meteor_zones(_zones: Array[HazardZone], _warning_alpha_scale: float = 1.0) -> void:
+	pass
+
+
+## Die Lavafelder des Glutkraters.
+func show_meteor_lava(_puddles: Array[EmberPuddle]) -> void:
 	pass
 
 
