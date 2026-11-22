@@ -41,9 +41,9 @@ extends Resource
 
 @export_group("Wandlungen (Optik)")
 ## Farbe der Glut an einem voll aufgeheizten Gegner (Wandlung Aufheizen; Alpha = Deckkraft).
-@export var heat_glow_color: Color = Color(1.0, 0.45, 0.1, 0.6)
-## Radius der Glut an einem voll aufgeheizten Gegner in Einheiten (größer als 0). Beispiel: 34.
-@export var heat_glow_radius_px: float = 34.0
+@export var heat_glow_color: Color = Color(1.0, 0.45, 0.1, 0.85)
+## Radius der Glut an einem voll aufgeheizten Gegner in Einheiten (größer als 0). Beispiel: 42.
+@export var heat_glow_radius_px: float = 42.0
 ## Farbe einer Explosion (Wandlung Leichenzünder; Alpha = Deckkraft am Anfang).
 @export var explosion_color: Color = Color(1.0, 0.6, 0.2, 0.9)
 ## Dauer einer Explosion in Millisekunden (größer als 0). Beispiel: 350.

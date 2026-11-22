@@ -67,7 +67,8 @@ func get_front_radius(ring_index: int) -> float:
 	var travel := clampf(ring.age_ms / config.expand_ms, 0.0, 1.0)
 	var eased := 1.0 - pow(1.0 - travel, 3.0)
 	if ring.is_echo:
-		return ring.radius * (1.0 - eased)
+		# Langsam am Rand, dann immer schneller zur Mitte (sonst ist der Rücklauf kaum zu sehen).
+		return ring.radius * (1.0 - pow(travel, 3.0))
 	return ring.radius * eased * get_ring_scale(ring_index)
 
 
