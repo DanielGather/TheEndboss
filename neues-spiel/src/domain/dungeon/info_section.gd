@@ -37,6 +37,8 @@ enum Category {
 	BOSS_LOOT,
 	## Relikte: Regeln und Katalog (PRD_Sockel_Praegen 7.1, `RelicInfoBuilder`).
 	RELICS,
+	## Wandlungen der Fähigkeiten auf Stufe 5 (PRD Fähigkeiten-Wandlung 8).
+	TRANSFORMATIONS,
 }
 
 ## Die Überschrift.

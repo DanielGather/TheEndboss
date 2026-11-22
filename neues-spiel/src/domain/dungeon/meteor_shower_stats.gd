@@ -19,6 +19,13 @@ var strikes_per_spawn: int
 var crit_chance: float
 ## Faktor eines kritischen Treffers (aus den Charakterwerten).
 var crit_damage: float
+## Vorwarnzeit eines Meteors in Millisekunden (`warning_duration_ms` der Config, Wandlungen
+## verlängern sie).
+var warning_duration_ms: float
+## Wie weit ein Einschlag die Getroffenen vom Einschlagspunkt wegstößt, in Einheiten; 0 = gar nicht.
+var knockback_px: float = 0.0
+## Zielt jeder Meteor auf die dichteste Gegnergruppe statt auf eine zufällige Stelle?
+var targets_densest_group: bool = false
 
 
 static func compute(
@@ -56,4 +63,20 @@ static func compute(
 	stats.strikes_per_spawn = config.strikes_per_spawn + tally.meteor_extra_strikes
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
+	stats.warning_duration_ms = config.warning_duration_ms
+	if tally.meteor_worldbreaker != null:
+		_apply_worldbreaker(stats, tally.meteor_worldbreaker)
 	return stats
+
+
+## Weltenbrecher: ein Meteor mit dem Schaden aller, größer, seltener, länger angekündigt.
+static func _apply_worldbreaker(
+	stats: MeteorShowerStats, worldbreaker: MeteorWorldbreakerEffect
+) -> void:
+	stats.damage_per_strike *= stats.strikes_per_spawn * worldbreaker.damage_factor
+	stats.strikes_per_spawn = 1
+	stats.radius_px *= worldbreaker.radius_multiplier
+	stats.spawn_interval_ms *= worldbreaker.interval_multiplier
+	stats.warning_duration_ms *= worldbreaker.warning_multiplier
+	stats.knockback_px = worldbreaker.knockback_px
+	stats.targets_densest_group = true

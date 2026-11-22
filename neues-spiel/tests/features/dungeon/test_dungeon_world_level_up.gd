@@ -273,3 +273,39 @@ func test_the_reroll_button_shows_the_attempts_left_and_asks_for_a_reroll() -> v
 
 	assert_signal_emitted(overlay, "reroll_requested")
 	assert_string_contains(button.text, "noch %d von %d" % [total - 1, total])
+
+
+# Wandlungs-Angebot (PRD Fähigkeiten-Wandlung 3 und 7)
+
+
+func _level_up_and_choose(world: DungeonWorld, option_id: String) -> void:
+	world.gain_xp(world.get_run().get_leveling().get_xp_threshold())
+	world.choose_upgrade(option_id)
+
+
+func test_the_meteor_on_stage_5_brings_its_transformations_and_decline_draws_normal_cards() -> void:
+	without_waves()
+	var world := build_world()
+	for stage in 5:
+		_level_up_and_choose(world, "unlock_meteor_shower")
+
+	world.gain_xp(world.get_run().get_leveling().get_xp_threshold())
+
+	var offered := world.get_offered_choices()
+	assert_gt(offered.size(), 0)
+	for option in offered:
+		assert_true(option.is_transformation(), option.id)
+	assert_true(_overlay_of(world).is_decline_shown())
+
+	_overlay_of(world).decline_requested.emit()
+
+	var normal := world.get_offered_choices()
+	assert_eq(normal.size(), game_content.dungeon.upgrade_pool.choices_per_level_up)
+	for option in normal:
+		assert_false(option.is_transformation(), option.id)
+	assert_false(_overlay_of(world).is_decline_shown())
+	assert_true(
+		world.get_run().get_leveling().get_upgrades().transformations.is_decided(
+			"unlock_meteor_shower"
+		)
+	)

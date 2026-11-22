@@ -110,6 +110,9 @@ extends Resource
 @export var shake_px: float = 2.0
 ## Dauer des Wackelns in Millisekunden (mindestens 0). Beispiel: 110.
 @export var shake_ms: float = 110.0
+## Das Wackeln wächst mit der Größe des Meteors, höchstens um diesen Faktor (größer als 0).
+## Beispiel: 3 (der Riesenmeteor des Weltenbrechers wackelt stärker).
+@export var max_shake_scale: float = 3.0
 ## Höchstens so viele Partikel-Effekte gleichzeitig (Leistung; mindestens 1). Darüber zeigt ein
 ## Einschlag nur Blitz, Ring und Brandfleck. Beispiel: 60.
 @export var max_particle_effects: int = 60
@@ -166,6 +169,7 @@ func validate() -> Array[String]:
 		"scorch_duration_s",
 		"scorch_radius_ratio",
 		"size_reference_radius_px",
+		"max_shake_scale",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(property_name, get(property_name))

@@ -219,7 +219,9 @@ func _spawn_impact(zone: HazardZone) -> void:
 	var visuals := config.visuals
 	_flashes.append(ImpactMark.create(zone.position, zone.radius))
 	_scorches.append(ImpactMark.create(zone.position, zone.radius))
-	shake_requested.emit(visuals.shake_px, visuals.shake_ms)
+	shake_requested.emit(
+		visuals.shake_px * minf(_size_scale(zone.radius), visuals.max_shake_scale), visuals.shake_ms
+	)
 	if _air.get_child_count() + 2 > visuals.max_particle_effects:
 		return
 	var size := _size_scale(zone.radius)

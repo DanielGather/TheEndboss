@@ -34,6 +34,7 @@ var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
 @onready var _strength_label: Label = %StrengthLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _picks_label: Label = %PicksLabel
+@onready var _note_label: Label = %NoteLabel
 @onready var _banish_button: Button = %BanishButton
 
 
@@ -73,6 +74,7 @@ func show_option(
 	_strength_label.text = stack_effect.describe_strength(ui_config.strength_texts)
 	_strength_label.add_theme_color_override(&"font_color", kind_color)
 	_description_label.text = option.description
+	show_note("")
 	_picks_label.text = ui_config.get_picks_text(option, picks_taken)
 	_kind_label.text = ui_config.get_kind_text(_kind)
 	_kind_label.add_theme_color_override(&"font_color", ui_config.upgrade_kind_badge_text_color)
@@ -85,6 +87,18 @@ func show_option(
 	if is_special:
 		_start_shimmer(ui_config, rarity_color)
 		_play_entry(ui_config)
+
+
+## Zeigt einen Warnhinweis auf der Karte (Wandlung: „Feuersturm ist danach nicht mehr möglich“,
+## PRD Fähigkeiten-Wandlung 7.1); leer blendet ihn aus.
+func show_note(note: String) -> void:
+	_note_label.text = note
+	_note_label.visible = not note.is_empty()
+
+
+## Der Warnhinweis, der gerade zu sehen ist (leer ohne).
+func get_note() -> String:
+	return _note_label.text if _note_label.visible else ""
 
 
 ## Zeigt den Knopf zum Verbannen (nur, wenn die Karte jetzt verbannt werden darf) mit Text und
@@ -206,7 +220,13 @@ func _show_background(texture: Texture2D, ui_config: DungeonUiConfig) -> void:
 	_background_image.texture = texture
 	_background_dim.color = ui_config.card_background_dim_color
 	for label: Label in [
-		_rarity_label, _stage_label, _name_label, _strength_label, _description_label, _picks_label
+		_rarity_label,
+		_stage_label,
+		_name_label,
+		_strength_label,
+		_description_label,
+		_note_label,
+		_picks_label,
 	]:
 		label.add_theme_constant_override(
 			&"outline_size", ui_config.card_background_text_outline_px

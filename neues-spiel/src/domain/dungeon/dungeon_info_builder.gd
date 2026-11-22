@@ -59,6 +59,8 @@ static func build(
 		data.add_section(ladder_section)
 	for passive_section in _build_passive_tree(game_content.passive_tree, texts):
 		data.add_section(passive_section)
+	for transformation_section in _build_transformations(content, texts):
+		data.add_section(transformation_section)
 	return data
 
 
@@ -770,6 +772,34 @@ static func _build_upgrades(
 				if not option.required_mastery_nodes.is_empty():
 					section.add(InfoLine.create(_describe_required_talents(option, mastery, texts)))
 		sections.append(section)
+	return sections
+
+
+## Die Seite „Wandlungen“ (PRD Fähigkeiten-Wandlung 8): die Regeln, dann je Fähigkeit ihre
+## Wandlungen mit Wirkung und Preis (in der Beschreibung), in der Farbe der Wandlung.
+static func _build_transformations(
+	content: DungeonContent, texts: DungeonInfoUiConfig
+) -> Array[InfoSection]:
+	var color := content.upgrade_pool.get_color(UpgradeRarity.Rarity.TRANSFORMATION)
+	var rules := InfoSection.create(
+		texts.transformation_rules_heading, InfoSection.Category.TRANSFORMATIONS
+	)
+	rules.with_heading_color(color)
+	for rule_text in texts.transformation_rules:
+		rules.add(InfoLine.create(rule_text))
+	var sections: Array[InfoSection] = [rules]
+	for base in content.abilities.upgrades:
+		var section := InfoSection.create(
+			texts.transformation_group_format.format({"ability": base.label}),
+			InfoSection.Category.TRANSFORMATIONS
+		)
+		section.with_heading_color(color)
+		for option in content.abilities.upgrades:
+			if option.is_transformation() and option.transforms_option_id == base.id:
+				section.add(InfoLine.create(option.label).with_swatch(color).with_color(color))
+				section.add(InfoLine.create(option.description))
+		if not section.lines.is_empty():
+			sections.append(section)
 	return sections
 
 

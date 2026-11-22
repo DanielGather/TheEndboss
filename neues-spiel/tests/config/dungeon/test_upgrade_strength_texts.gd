@@ -48,6 +48,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"fireball_korona": "Flammenschweif 1 s, 10 % je 0,25 s",
 	"fireball_shard_rain": "Splitter zerfallen noch einmal in 2",
 	"fireball_wildfire": "+50 % Pfützenradius",
+	"meteor_worldbreaker": "Preis: +30 % Abklingzeit, ×1,5 Vorwarnzeit",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

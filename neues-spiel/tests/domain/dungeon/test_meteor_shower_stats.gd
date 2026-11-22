@@ -150,3 +150,30 @@ func test_the_cooldown_reduction_upgrade_shortens_the_spawn_interval() -> void:
 	var result := _compute(_baseline(), effects)
 
 	assert_almost_eq(result.spawn_interval_ms, _config.spawn_interval_ms * 0.95, 0.000001)
+
+
+# Wandlung Weltenbrecher (PRD Fähigkeiten-Wandlung 4.1)
+
+
+func test_the_worldbreaker_merges_all_meteors_into_one_bigger_slower_meteor() -> void:
+	var worldbreaker := MeteorWorldbreakerEffect.new()
+	var extra := _build_extra_strikes(6)
+
+	var result := _compute(_baseline(), [extra, worldbreaker])
+
+	var strikes := _config.strikes_per_spawn + 6
+	assert_eq(result.strikes_per_spawn, 1)
+	assert_almost_eq(result.damage_per_strike, _base_damage() * strikes, 0.000001)
+	assert_almost_eq(result.radius_px, _config.radius_px * 2.0, 0.000001)
+	assert_almost_eq(result.spawn_interval_ms, _config.spawn_interval_ms * 1.3, 0.000001)
+	assert_almost_eq(result.warning_duration_ms, _config.warning_duration_ms * 1.5, 0.000001)
+	assert_eq(result.knockback_px, 140.0)
+	assert_true(result.targets_densest_group)
+
+
+func test_without_the_worldbreaker_there_is_no_knockback_and_the_normal_warning() -> void:
+	var result := _compute(_baseline())
+
+	assert_eq(result.knockback_px, 0.0)
+	assert_eq(result.warning_duration_ms, _config.warning_duration_ms)
+	assert_false(result.targets_densest_group)

@@ -45,6 +45,7 @@ static func create(
 	level_ups._apply_option = apply_option
 	overlay.reroll_requested.connect(level_ups.reroll)
 	overlay.banish_requested.connect(level_ups.banish)
+	overlay.decline_requested.connect(level_ups.decline)
 	return level_ups
 
 
@@ -117,6 +118,24 @@ func banish(option_id: String) -> void:
 		return
 	if not replaced.is_empty():
 		_present(replaced)
+		return
+	_offered = []
+	_overlay.hide_choices()
+	_set_paused.call(false)
+	if not offer_next():
+		resumed.emit()
+
+
+## Der Spieler lehnt die angebotene Wandlung ab (PRD Fähigkeiten-Wandlung 3.2): endgültig, dasselbe
+## Level-up wird normal gezogen. Ist nichts ziehbar, verfällt es wie eins ohne Optionen.
+func decline() -> void:
+	if not UpgradeRoller.is_transformation_offer(_offered):
+		return
+	var choices := UpgradeRoller.decline_transformation(
+		_run.get_leveling().get_upgrades(), _filter_options(), _content.upgrade_pool, _rng
+	)
+	if not choices.is_empty():
+		_present(choices)
 		return
 	_offered = []
 	_overlay.hide_choices()

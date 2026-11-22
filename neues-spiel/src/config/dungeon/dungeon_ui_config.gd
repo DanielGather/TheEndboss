@@ -150,6 +150,20 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var banishes_format: String = "Verbannen: {left}"
 ## Die verbannten Karten dieses Laufs; Platzhalter `{names}`.
 @export var banished_list_format: String = "Verbannt: {names}"
+## Aufforderung im Wandlungs-Angebot; Platzhalter `{ability}` (PRD Fähigkeiten-Wandlung 7.1).
+@export var transformation_prompt_format: String = "Wandlung: {ability}. Wähle eine oder lehne ab:"
+## Knopf zum Ablehnen der Wandlung; Platzhalter `{key}`.
+@export var decline_button_format: String = "Wandlung ablehnen [{key}]"
+## Derselbe Knopf nach dem ersten Druck (Bestätigung); Platzhalter `{key}`.
+@export var decline_confirm_format: String = "Wirklich ablehnen? Nochmal drücken [{key}]"
+## Tooltip des Knopfs.
+@export var decline_tooltip: String = (
+	"Die Wandlung ist danach für diesen Lauf weg."
+	+ " Du bekommst stattdessen ein normales Level-up."
+)
+## So lange wartet der Knopf nach dem ersten Druck auf die Bestätigung, in Millisekunden (größer
+## als 0). Beispiel: 2500.
+@export var decline_confirm_ms: float = 2500.0
 ## Mindestbreite einer Karte in Pixeln der Basisauflösung (1920 x 1080). Die drei Karten teilen
 ## sich die Breite, sie wachsen über dieses Maß hinaus.
 @export var level_up_card_min_width_px: int = 380
@@ -203,6 +217,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var rarity_legendary_text: String = "LEGENDÄR"
 ## Beschriftung einer Verschmelzung.
 @export var rarity_fusion_text: String = "VERSCHMELZUNG"
+## Beschriftung der Seltenheit Wandlung.
+@export var rarity_transformation_text: String = "WANDLUNG"
 ## Stufenanzeige, wenn das Upgrade neu ist.
 @export var stage_new_text: String = "NEU"
 ## Stufenanzeige, wenn das Upgrade schon gewählt wurde; Platzhalter `{current}` (jetzige Stufe) und
@@ -338,6 +354,8 @@ func get_rarity_text(rarity: UpgradeRarity.Rarity) -> String:
 			return rarity_legendary_text
 		UpgradeRarity.Rarity.FUSION:
 			return rarity_fusion_text
+		UpgradeRarity.Rarity.TRANSFORMATION:
+			return rarity_transformation_text
 		_:
 			return rarity_common_text
 
@@ -443,11 +461,16 @@ func validate() -> Array[String]:
 		"banish_fusion_warning_format": PackedStringArray(["fusions"]),
 		"banishes_format": PackedStringArray(["left"]),
 		"banished_list_format": PackedStringArray(["names"]),
+		"transformation_prompt_format": PackedStringArray(["ability"]),
+		"decline_button_format": PackedStringArray(["key"]),
+		"decline_confirm_format": PackedStringArray(["key"]),
+		"decline_tooltip": PackedStringArray(),
 		"rarity_common_text": PackedStringArray(),
 		"rarity_rare_text": PackedStringArray(),
 		"rarity_epic_text": PackedStringArray(),
 		"rarity_legendary_text": PackedStringArray(),
 		"rarity_fusion_text": PackedStringArray(),
+		"rarity_transformation_text": PackedStringArray(),
 		"stage_new_text": PackedStringArray(),
 		"stage_format": PackedStringArray(["current", "next"]),
 		"upgrade_bar_tooltip_format": PackedStringArray(["name", "stack", "strength"]),
@@ -478,6 +501,9 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), templates[property_name]
 			)
 		)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("decline_confirm_ms", decline_confirm_ms)
+	)
 	if level_up_cards_at_full_width <= 0:
 		problems.append(
 			(

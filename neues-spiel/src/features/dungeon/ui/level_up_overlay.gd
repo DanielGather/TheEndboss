@@ -11,7 +11,11 @@ extends Control
 ## mit der Tastatur: Die erste Karte hat den Fokus, `ui_left`/`ui_right` wechseln (ohne aus der
 ## Reihe zu laufen), `ui_accept` wählt, die Zifferntasten (`level_up_choice_1` ...) wählen die Karte
 ## direkt, mit Umschalt (`level_up_banish_1` ...) verbannen sie sie (PRD_Verbrauchsgueter_Verbannen
-## 5, nur mit übrigen Verbannungen; darunter Zähler und die Liste der verbannten Karten). Direkt
+## 5, nur mit übrigen Verbannungen; darunter Zähler und die Liste der verbannten Karten). Ein
+## Wandlungs-Angebot (PRD Fähigkeiten-Wandlung 7.1) hat statt „Neu würfeln“ den Knopf „Wandlung
+## ablehnen“ (`level_up_decline`), der erst beim zweiten Druck innerhalb von
+## `decline_confirm_ms` ablehnt, und auf jeder Wandlung den Hinweis, welche Verschmelzung sie
+## beendet. Direkt
 ## nach dem Erscheinen sind die Karten kurz gesperrt (`level_up_input_lock_ms`),
 ## damit kein Klick im Gefecht versehentlich wählt. Es entscheidet nichts: Es meldet die Wahl
 ## (`upgrade_chosen`), die Welt wendet sie an.
@@ -22,6 +26,8 @@ signal upgrade_chosen(option_id: String)
 signal reroll_requested
 ## Der Spieler will diese Karte verbannen.
 signal banish_requested(option_id: String)
+## Der Spieler lehnt die Wandlung ab (bestätigt).
+signal decline_requested
 
 ## Überschrift, Texte, Stärke der Upgrades und Breite der Karten.
 @export var ui_config: DungeonUiConfig
@@ -33,6 +39,8 @@ signal banish_requested(option_id: String)
 var _lock_remaining_ms: float = 0.0
 ## Die Stelle der zuletzt verbannten Karte: Ihre Nachfolgerin fährt ein (-1 = keine).
 var _replaced_index: int = -1
+## Wie lange der Ablehnen-Knopf noch auf die Bestätigung wartet, in Millisekunden (0 = nicht).
+var _decline_armed_ms: float = 0.0
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _title_label: Label = %TitleLabel
@@ -40,6 +48,7 @@ var _replaced_index: int = -1
 @onready var _cards: HBoxContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
 @onready var _reroll_button: Button = %RerollButton
+@onready var _decline_button: Button = %DeclineButton
 @onready var _banish_label: Label = %BanishLabel
 @onready var _banished_label: Label = %BanishedLabel
 
@@ -51,6 +60,7 @@ func _ready() -> void:
 		_margin.add_theme_constant_override(side, ui_config.level_up_screen_margin_px)
 	_cards.add_theme_constant_override(&"separation", ui_config.level_up_card_gap_px)
 	_reroll_button.pressed.connect(_request_reroll)
+	_decline_button.pressed.connect(_request_decline)
 
 
 func _process(delta: float) -> void:
@@ -60,6 +70,10 @@ func _process(delta: float) -> void:
 ## Die Eingabesperre läuft ab (das Delta in Millisekunden); danach reagieren die Karten, und die
 ## erste hat den Fokus.
 func advance(delta_ms: float) -> void:
+	if _decline_armed_ms > 0.0:
+		_decline_armed_ms = maxf(0.0, _decline_armed_ms - delta_ms)
+		if _decline_armed_ms <= 0.0:
+			_update_decline_text()
 	if _lock_remaining_ms <= 0.0:
 		return
 	_lock_remaining_ms = maxf(0.0, _lock_remaining_ms - delta_ms)
@@ -79,6 +93,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"level_up_reroll"):
 		get_viewport().set_input_as_handled()
 		_request_reroll()
+		return
+	if event.is_action_pressed(&"level_up_decline") and _decline_button.visible:
+		get_viewport().set_input_as_handled()
+		_request_decline()
 		return
 	var cards := get_cards()
 	for card_index in cards.size():
@@ -140,6 +158,7 @@ func show_run_choices(
 		upgrade_pool.rerolls_per_run + state.extra_rerolls
 	)
 	_show_banishing(state, all_options)
+	_show_transformation_offer(options, state, all_options)
 	if _replaced_index >= 0 and _replaced_index < get_cards().size():
 		get_cards()[_replaced_index].play_entry(ui_config)
 	_replaced_index = -1
@@ -180,6 +199,75 @@ func _show_banishing(state: RunUpgradeState, all_options: Array[AbilityUpgradeOp
 		names.append(banished.label if banished != null else banished_id)
 	_banished_label.visible = not names.is_empty()
 	_banished_label.text = ui_config.banished_list_format.format({"names": ", ".join(names)})
+
+
+## Ein Wandlungs-Angebot: Aufforderung mit dem Namen der Fähigkeit, Ablehnen statt Neu würfeln,
+## kein Zähler der Verbannungen, auf jeder Wandlung der Hinweis auf die Verschmelzungen, die sie
+## beendet. Sonst ist der Ablehnen-Knopf weg.
+func _show_transformation_offer(
+	options: Array[AbilityUpgradeOption],
+	state: RunUpgradeState,
+	all_options: Array[AbilityUpgradeOption]
+) -> void:
+	var is_offer := UpgradeRoller.is_transformation_offer(options)
+	_decline_button.visible = is_offer
+	_decline_armed_ms = 0.0
+	if not is_offer:
+		return
+	_reroll_button.visible = false
+	_banish_label.visible = false
+	var ability_name := ""
+	for option in options:
+		if option.is_transformation():
+			var base := _find_option(all_options, option.transforms_option_id)
+			ability_name = base.label if base != null else option.transforms_option_id
+			break
+	_prompt_label.text = ui_config.transformation_prompt_format.format({"ability": ability_name})
+	_decline_button.tooltip_text = ui_config.decline_tooltip
+	_update_decline_text()
+	for card in get_cards():
+		var option := _find_option(all_options, card.get_option_id())
+		if option == null or not option.is_transformation():
+			continue
+		var lost := UpgradeRoller.find_fusions_lost_by(option, state, all_options)
+		if not lost.is_empty():
+			card.show_note(
+				ui_config.banish_fusion_warning_format.format({"fusions": ", ".join(lost)})
+			)
+
+
+## Wartet der Ablehnen-Knopf gerade auf die Bestätigung?
+func is_decline_armed() -> bool:
+	return _decline_armed_ms > 0.0
+
+
+## Ist der Ablehnen-Knopf zu sehen (Wandlungs-Angebot)?
+func is_decline_shown() -> bool:
+	return _decline_button.visible
+
+
+## Erster Druck: Der Knopf fragt nach; zweiter Druck innerhalb von `decline_confirm_ms`: ablehnen.
+func _request_decline() -> void:
+	if not visible or _lock_remaining_ms > 0.0 or not _decline_button.visible:
+		return
+	if _decline_armed_ms <= 0.0:
+		_decline_armed_ms = ui_config.decline_confirm_ms
+		_update_decline_text()
+		return
+	_decline_armed_ms = 0.0
+	_update_decline_text()
+	decline_requested.emit()
+
+
+func _update_decline_text() -> void:
+	var template := (
+		ui_config.decline_confirm_format
+		if _decline_armed_ms > 0.0
+		else ui_config.decline_button_format
+	)
+	_decline_button.text = template.format(
+		{"key": InputActionText.get_key_text(&"level_up_decline")}
+	)
 
 
 ## Die Zeile mit den verbannten Karten, die gerade zu sehen ist (leer ohne).

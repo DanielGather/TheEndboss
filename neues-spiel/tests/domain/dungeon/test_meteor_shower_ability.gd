@@ -237,3 +237,30 @@ func test_a_new_spawn_keeps_its_distance_to_meteors_still_there() -> void:
 
 	assert_eq(zones.size(), 2)
 	assert_gte(_closest_distance(zones), 180.0)
+
+
+# Wandlung Weltenbrecher (PRD Fähigkeiten-Wandlung 4.1)
+
+
+func test_the_worldbreaker_drops_one_meteor_on_the_densest_group_and_pushes_the_hit() -> void:
+	var stats := _stats([MeteorWorldbreakerEffect.new()] as Array[AbilityUpgradeEffect])
+	var group: Array[TargetCandidate] = [
+		_enemy_at("lonely", PLAYER + Vector2(-600, 0)),
+		_enemy_at("pack_a", PLAYER + Vector2(400, 300)),
+		_enemy_at("pack_b", PLAYER + Vector2(450, 320)),
+	]
+	var ability := MeteorShowerAbility.new()
+
+	_advance(ability, 16.0, group, null, stats)
+
+	var zones := ability.get_zones()
+	assert_eq(zones.size(), 1)
+	assert_eq(zones[0].radius, stats.radius_px)
+	assert_true([PLAYER + Vector2(400, 300), PLAYER + Vector2(450, 320)].has(zones[0].position))
+	assert_almost_eq(zones[0].remaining_ms, _config.warning_duration_ms * 1.5 - 16.0, 0.001)
+
+	var hits := _advance(ability, stats.warning_duration_ms, group, null, stats)
+
+	assert_eq(hits.size(), 2, "der Einzelgänger steht außerhalb")
+	for hit in hits:
+		assert_almost_eq(hit.push.length(), 140.0, 0.001)

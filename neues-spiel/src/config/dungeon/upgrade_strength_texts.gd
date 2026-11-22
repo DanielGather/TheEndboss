@@ -70,6 +70,9 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
 @export var meteor_damage_boost_format: String = "+{percent} % Schaden"
+## Preis des Weltenbrechers; Platzhalter `{interval}` (mehr Abklingzeit in Prozent) und `{warning}`
+## (Faktor der Vorwarnzeit).
+@export var worldbreaker_format: String = "Preis: +{interval} % Abklingzeit, ×{warning} Vorwarnzeit"
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
 
@@ -217,6 +220,18 @@ func describe_meteor_extra_strikes(count: int) -> String:
 	return meteor_extra_strikes_format.format({"count": str(count)})
 
 
+func describe_worldbreaker(interval_multiplier: float, warning_multiplier: float) -> String:
+	return (
+		worldbreaker_format
+		. format(
+			{
+				"interval": format_number((interval_multiplier - 1.0) * 100.0),
+				"warning": format_number(warning_multiplier),
+			}
+		)
+	)
+
+
 func describe_meteor_damage_boost(percent: float) -> String:
 	return meteor_damage_boost_format.format({"percent": format_number(percent)})
 
@@ -341,6 +356,7 @@ func validate() -> Array[String]:
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),
 		"meteor_damage_boost_format": PackedStringArray(["percent"]),
+		"worldbreaker_format": PackedStringArray(["interval", "warning"]),
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),

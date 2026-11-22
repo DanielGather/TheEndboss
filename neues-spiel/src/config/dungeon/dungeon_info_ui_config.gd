@@ -52,6 +52,7 @@ extends Resource
 	"Passivbaum",
 	"Beute",
 	"Relikte",
+	"Wandlungen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -434,6 +435,35 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export var upgrade_group_legendary_text: String = "Legendär"
 ## Zwischenüberschrift der Verschmelzungen.
 @export var upgrade_group_fusion_text: String = "Verschmelzung"
+## Überschrift der Regeln der Wandlungen (PRD Fähigkeiten-Wandlung 8).
+@export var transformation_rules_heading: String = "So funktionieren Wandlungen"
+## Die Regeln der Wandlungen, eine Zeile je Regel.
+@export var transformation_rules: Array[String] = [
+	(
+		"Erreicht Feuerwelle, Flammenmantel oder Meteorschauer Stufe 5, bietet das nächste Level-up"
+		+ " ihre drei Wandlungen an. Eine Wandlung baut die Fähigkeit um: Sie bekommt etwas Neues"
+		+ " und zahlt dafür einen Preis."
+	),
+	(
+		"Entweder Wandlung oder Verschmelzung: Nach einer Wandlung ist keine Verschmelzung mit dieser"
+		+ " Fähigkeit mehr möglich. Die Karte sagt vorher, welche verloren geht."
+	),
+	(
+		"Ist eine Verschmelzung mit dieser Fähigkeit schon bereit, steht sie links neben den"
+		+ " Wandlungen."
+	),
+	(
+		"„Wandlung ablehnen“ (zweimal drücken) ist endgültig: Die Wandlung kommt in diesem Lauf nicht"
+		+ " wieder, die Fähigkeit bleibt auf Stufe 5 und kann weiter verschmolzen werden. Du bekommst"
+		+ " stattdessen ein normales Level-up."
+	),
+	(
+		"Im Wandlungs-Angebot gibt es weder Neu würfeln noch Verbannen. Alle Stufen-Boni und"
+		+ " allgemeinen Karten wirken nach der Wandlung weiter."
+	),
+]
+## Überschrift der Wandlungen einer Fähigkeit; Platzhalter `{ability}`.
+@export var transformation_group_format: String = "Wandlungen: {ability}"
 
 @export_group("Maße und Farben")
 ## Breite der Box in Pixeln der Basisauflösung (größer als 0).
@@ -655,6 +685,7 @@ func validate() -> Array[String]:
 		"upgrade_group_epic_text",
 		"upgrade_group_legendary_text",
 		"upgrade_group_fusion_text",
+		"transformation_rules_heading",
 		"boss_loot_heading",
 		"boss_material_heading",
 		"goblin_heading",
@@ -684,6 +715,10 @@ func validate() -> Array[String]:
 			problems.append(
 				"%s muss größer als 0 sein (ist %d)." % [size_name, int(get(size_name))]
 			)
+	if transformation_rules.is_empty():
+		problems.append("transformation_rules darf nicht leer sein.")
+	if not transformation_group_format.contains("{ability}"):
+		problems.append("transformation_group_format braucht den Platzhalter {ability}.")
 	if category_labels.size() != InfoSection.Category.size():
 		problems.append(
 			(

@@ -31,7 +31,7 @@ func advance(
 	_spawn_cooldown.tick(delta_ms)
 	if _spawn_cooldown.is_ready() and _zones.size() < config.max_concurrent_strikes:
 		_spawn_cooldown.start_ms(stats.spawn_interval_ms)
-		_spawn_volley(stats, config, player_position, world_size, rng)
+		_spawn_volley(stats, config, player_position, world_size, enemies, rng)
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 
 	var hits: Array[AbilityHit] = []
@@ -44,8 +44,14 @@ func advance(
 			stats.damage_per_strike, stats.crit_chance, stats.crit_damage, 0.0
 		)
 		var damage_roll := FireballDamage.roll_fireball_damage(combat_stats, rng)
-		for target_id in Targeting.find_enemies_in_radius(zone.position, enemies, zone.radius):
-			hits.append(AbilityHit.create(target_id, damage_roll.damage))
+		for enemy in enemies:
+			if zone.position.distance_to(enemy.position) > zone.radius + enemy.radius:
+				continue
+			var hit := AbilityHit.create(enemy.id, damage_roll.damage)
+			if stats.knockback_px > 0.0:
+				hit.push = _push_direction(enemy.position, zone.position, player_position)
+				hit.push *= stats.knockback_px
+			hits.append(hit)
 	return hits
 
 
@@ -64,8 +70,16 @@ func _spawn_volley(
 	config: MeteorShowerConfig,
 	player_position: Vector2,
 	world_size: Vector2,
+	enemies: Array[TargetCandidate],
 	rng: RandomNumberGenerator
 ) -> void:
+	if stats.targets_densest_group:
+		var crowd := CrowdTargeting.find_densest_point(
+			enemies, player_position, config.spawn_radius_around_player_px, stats.radius_px
+		)
+		if crowd != CrowdTargeting.NO_POINT:
+			_add_zone(crowd, stats, config)
+			return
 	# Schon platzierte Meteore dieses Schwungs zählen für die Überlappung der nächsten mit.
 	var occupied: Array[CircleHitbox] = []
 	for zone in _zones:
@@ -81,13 +95,26 @@ func _spawn_volley(
 			rng
 		)
 		occupied.append(CircleHitbox.create(place, stats.radius_px))
-		_zones.append(
-			HazardZone.create_warning(
-				_next_zone_id,
-				place,
-				stats.radius_px,
-				config.warning_duration_ms,
-				config.active_duration_ms
-			)
+		_add_zone(place, stats, config)
+
+
+## Weg vom Einschlag; steht der Gegner genau in der Mitte, weg von der Figur (sonst nach rechts).
+static func _push_direction(enemy: Vector2, impact: Vector2, player: Vector2) -> Vector2:
+	if not enemy.is_equal_approx(impact):
+		return (enemy - impact).normalized()
+	if not enemy.is_equal_approx(player):
+		return (enemy - player).normalized()
+	return Vector2.RIGHT
+
+
+func _add_zone(place: Vector2, stats: MeteorShowerStats, config: MeteorShowerConfig) -> void:
+	_zones.append(
+		HazardZone.create_warning(
+			_next_zone_id,
+			place,
+			stats.radius_px,
+			stats.warning_duration_ms,
+			config.active_duration_ms
 		)
-		_next_zone_id += 1
+	)
+	_next_zone_id += 1

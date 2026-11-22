@@ -97,11 +97,39 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	]
 
 	# Die Seiten der Bosse (Angriffe, Phasen und Wut) gehören nicht zu einem Dungeon, Talente,
-	# „Stärke und Stufen“, Passivbaum und Relikte (am Ende der Aufzählung) schon.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 5)
+	# „Stärke und Stufen“, Passivbaum, Relikte und Wandlungen (am Ende der Aufzählung) schon.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 6)
 	assert_has(data.get_categories(), InfoSection.Category.RELICS)
+	assert_has(data.get_categories(), InfoSection.Category.TRANSFORMATIONS)
 	assert_has(data.get_categories(), InfoSection.Category.TALENTS)
 	assert_has(data.get_categories(), InfoSection.Category.LADDER)
 	assert_has(data.get_categories(), InfoSection.Category.PASSIVE_TREE)
 	for section in data.get_sections(DungeonInfoData.TOOLTIP_CATEGORIES):
 		assert_false(reference_pages.has(section.category), section.heading)
+
+
+# Wandlungen (PRD Fähigkeiten-Wandlung 8)
+
+
+func test_the_transformation_page_has_the_rules_and_each_transformation() -> void:
+	var data := _build(1)
+	var texts := _game_content.dungeon.info_ui
+
+	var rules := _texts_of(data, texts.transformation_rules_heading)
+	assert_eq(rules.size(), texts.transformation_rules.size())
+	var meteor := _texts_of(data, "Wandlungen: Meteorschauer")
+	assert_true(meteor.has("Weltenbrecher"), str(meteor))
+	var sections := data.get_sections(
+		[InfoSection.Category.TRANSFORMATIONS] as Array[InfoSection.Category]
+	)
+	var transformation_color := _game_content.dungeon.upgrade_pool.get_color(
+		UpgradeRarity.Rarity.TRANSFORMATION
+	)
+	for section in sections:
+		assert_eq(section.heading_color, transformation_color, section.heading)
+
+
+func test_transformations_do_not_appear_among_the_normal_upgrades() -> void:
+	var data := _build(1)
+
+	assert_false(_texts_in(data, InfoSection.Category.UPGRADES).has("Weltenbrecher"))

@@ -53,6 +53,8 @@ var meteor_extra_strikes: int = 0
 var meteor_radius_bonus_percent: float = 0.0
 ## Zuschlag auf den Schaden der Meteore in Prozent, additiv.
 var meteor_damage_bonus_percent: float = 0.0
+## Die Wandlung Weltenbrecher, wenn gewählt (ein Riesenmeteor statt vieler); sonst `null`.
+var meteor_worldbreaker: MeteorWorldbreakerEffect = null
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0
