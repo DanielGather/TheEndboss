@@ -111,6 +111,14 @@ affected_abilities = "Feuerball"
 boosted_by = "Durchschlag."
 color = Color(0.95, 0.5, 0.75, 1)
 
+[sub_resource type="Resource" id="Term_10"]
+script = ExtResource("3_term")
+term = "Wandlung"
+explanation = "Erreicht eine Fähigkeit Stufe 5, kannst du sie einmal umbauen: Sie bekommt etwas Neues und zahlt dafür einen Preis. Danach ist keine Verschmelzung mit ihr mehr möglich."
+affected_abilities = "Feuerwelle, Flammenmantel, Meteorschauer"
+boosted_by = "Stufe 5 der Fähigkeit; die Wandlung kommt im nächsten Level-up."
+color = Color(0.247, 0.847, 0.753, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -118,4 +126,4 @@ firewave = SubResource("Resource_firewave")
 flame_cloak = SubResource("Resource_flame_cloak")
 meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10")])

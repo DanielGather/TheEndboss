@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
 [ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="x_combined"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_worldbreaker_effect.gd" id="w_worldbreaker"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -424,6 +425,22 @@ effect = SubResource("G32")
 later_stack_effects = Array[ExtResource("x_base")]([SubResource("MS_stage_2"), SubResource("MS_stage_3"), SubResource("MS_stage_4"), SubResource("MS_stage_5")])
 max_picks_per_run = 5
 
+[sub_resource type="Resource" id="W_worldbreaker_effect"]
+script = ExtResource("w_worldbreaker")
+
+[sub_resource type="Resource" id="W_worldbreaker"]
+script = ExtResource("6_qdvuu")
+id = "meteor_worldbreaker"
+card_background = ExtResource("bg_meteor")
+label = "Weltenbrecher"
+description = "Alle Meteore eines Schauers verschmelzen zu einem Riesenmeteor mit doppeltem Radius und dem Schaden aller Meteore zusammen. Er schlägt dort ein, wo die meisten Gegner stehen, und stößt sie zurück. Preis: +30 % Abklingzeit und eine 1,5-mal so lange Vorwarnung."
+icon = "☄"
+scope = 5
+effect = SubResource("W_worldbreaker_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "unlock_meteor_shower"
+
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
 percent = 3.0
@@ -746,4 +763,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker")])
