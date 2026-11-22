@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Die normale Schrift ist etwas kräftiger (Gewicht 450 statt 400). Bei 1920 × 1080 wirkten dünne Bögen an Buchstaben wie o, e, n und s sonst wie angeschnitten
 - Neu: Wandlungen. Erreicht eine Fähigkeit Stufe 5, bietet das nächste Level-up ihre Wandlungen an: Sie bauen die Fähigkeit um, kosten aber einen Preis. Nach einer Wandlung ist keine Verschmelzung mit dieser Fähigkeit mehr möglich; die Karte sagt vorher, welche verloren geht. Ist eine Verschmelzung schon bereit, steht sie links daneben. „Wandlung ablehnen“ (Taste X, zweimal drücken) ist endgültig und gibt dir stattdessen ein normales Level-up. Neue Seite „Wandlungen“ im Regeln-Fenster und der Begriff „Wandlung“
 - Neu: Wandlung des Meteorschauers „Weltenbrecher“: Alle Meteore verschmelzen zu einem Riesenmeteor mit doppeltem Radius und dem Schaden aller zusammen. Er schlägt dort ein, wo die meisten Gegner stehen, stößt sie zurück und lässt den Bildschirm stärker wackeln. Preis: +30 % Abklingzeit und eine 1,5-mal so lange Vorwarnung
 - Neu: Wandlung des Meteorschauers „Sternenregen“: Ein Teppich aus Meteoren fällt über den ganzen Bildschirm, als Welle von einer Seite zur anderen; die Warnkreise sind dabei blasser. Preis: halber Schaden je Meteor und nur halb so oft ein Schauer
