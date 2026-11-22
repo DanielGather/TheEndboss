@@ -25,6 +25,13 @@ description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschla
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(0.878, 0.267, 0.165, 1)
 
+[sub_resource type="Resource" id="Resource_world_blaze"]
+script = ExtResource("2_display")
+display_name = "Weltenbrand"
+description = "Der Feuersturm um die Figur, und in seinem Sturmgebiet schlagen immer wieder Meteore ein, stärker und öfter als beim Meteorschauer."
+upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle, Flammenmantel und Meteorschauer · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(1, 0.914, 0.659, 1)
+
 [sub_resource type="Resource" id="Resource_firewave"]
 script = ExtResource("2_display")
 display_name = "Feuerwelle"
@@ -134,4 +141,5 @@ flame_cloak = SubResource("Resource_flame_cloak")
 meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
 ember_quake = SubResource("Resource_ember_quake")
+world_blaze = SubResource("Resource_world_blaze")
 terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10")])
