@@ -144,12 +144,15 @@ func update(
 
 	var damage := 0.0
 	var debuffs: Array[HealingReductionDef] = []
+	var melee_attacker_ids: Array[String] = []
 	for enemy in _enemies:
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
 		var attack_damage := PlayerHitFilter.apply(
 			hit_filter, attack_result.mechanic, attack_result.damage
 		)
 		damage += attack_damage
+		if attack_damage > 0.0 and attack_result.mechanic == CombatMechanic.Kind.ENEMY_MELEE:
+			melee_attacker_ids.append(str(enemy.id))
 		if attack_result.debuff != null and attack_damage > 0.0:
 			debuffs.append(attack_result.debuff)
 		if attack_result.arrow != null:
@@ -162,6 +165,7 @@ func update(
 	step.burn_hits = burn_hits
 	step.spills = spills
 	step.escapes = escapes
+	step.melee_attacker_ids = melee_attacker_ids
 	return step
 
 

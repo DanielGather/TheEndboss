@@ -19,6 +19,9 @@ var pulls: Dictionary[String, Vector2] = {}
 ## Die Wellen der Feuerwelle dieses Bildes und ihr Schaden je Welle (für die Aschekrone).
 var firewave_pulses: Array[AreaPulse] = []
 var firewave_pulse_damage: float = 0.0
+## Faktor auf den Schaden an der Figur (Glutpanzer: weniger), 1 = unverändert. Die Welt wendet
+## ihn an.
+var player_damage_taken_factor: float = 1.0
 
 var _abilities: DungeonAbilitiesConfig
 var _limits: UpgradeLimits
@@ -27,6 +30,12 @@ var _flame_cloak: AreaPulseAbility = null
 var _meteor_shower: MeteorShowerAbility = null
 var _firestorm: FirestormAbility = null
 var _display: UnlockedAbilitiesDisplay
+var _heat: HeatStacks = HeatStacks.new()
+var _corpses: CorpseExplosions = CorpseExplosions.new()
+## Was der letzte Schritt der Gegner gebracht hat (Leichenzünder, Glutpanzer); `advance`
+## verbraucht es.
+var _pending_deaths: Array[Vector2] = []
+var _pending_melee_ids: Array[String] = []
 
 
 ## Ohne `display` zeigt nichts (Simulation).
@@ -64,6 +73,14 @@ func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 		_display.hide_firestorm()
 
 
+## Merkt sich, wer im letzten Schritt der Gegner gestorben ist und wer die Figur im Nahkampf
+## getroffen hat (Wandlungen Leichenzünder und Glutpanzer); das nächste `advance` verbraucht es.
+func note_horde_step(step: HordeStep) -> void:
+	for death in step.deaths:
+		_pending_deaths.append(death.position)
+	_pending_melee_ids.append_array(step.melee_attacker_ids)
+
+
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
 func is_unlocked(ability_id: DungeonAbility.Id) -> bool:
 	match ability_id:
@@ -95,11 +112,15 @@ func advance(
 		hits.append_array(
 			AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
 		)
+	player_damage_taken_factor = 1.0
 	if _flame_cloak != null:
 		var cloak_hits := _advance_flame_cloak(delta_ms, enemies, frame)
 		hits.append_array(
 			AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
 		)
+		hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
+	_pending_deaths.clear()
+	_pending_melee_ids.clear()
 	if _meteor_shower != null:
 		var meteor_hits := _advance_meteor_shower(delta_ms, enemies, frame)
 		hits.append_array(
@@ -241,8 +262,60 @@ func _advance_flame_cloak(
 	)
 	var hits: Array[AbilityHit] = []
 	if pulse != null:
+		if stats.heat_up != null:
+			_heat.heat(pulse.hits, stats.heat_up.bonus_per_tick_percent, stats.heat_up.max_stacks)
 		hits.append_array(pulse.hits)
 	return hits
+
+
+## Die Wandlungen des Flammenmantels (PRD Fähigkeiten-Wandlung 4.3): Glut an aufgeheizten Gegnern,
+## Explosionen der in der Aura Gestorbenen, Glutpanzer (weniger Schaden, Rückschaden). Die Treffer
+## tragen ihren eigenen Lebensraub-Koeffizienten.
+func _advance_cloak_transformations(
+	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
+) -> Array[AbilityHit]:
+	var stats := _compute_flame_cloak(frame)
+	var hits: Array[AbilityHit] = []
+	if stats.heat_up != null:
+		_show_heat(enemies, stats.heat_up)
+	if stats.corpse_igniter != null:
+		var igniter := stats.corpse_igniter
+		var centers := _corpses.explode(
+			delta_ms, _pending_deaths, frame.player_position, stats.radius_px, igniter
+		)
+		if not centers.is_empty():
+			_display.show_cloak_explosions(centers, igniter.explosion_radius_px)
+			hits.append_array(
+				CorpseExplosions.hit_enemies(
+					centers,
+					enemies,
+					igniter.explosion_radius_px,
+					stats.damage_per_tick * igniter.explosion_damage_ratio,
+					igniter.lifesteal_coefficient
+				)
+			)
+	if stats.ember_armor != null:
+		var armor := stats.ember_armor
+		player_damage_taken_factor = 1.0 - armor.damage_taken_reduction_percent / 100.0
+		for attacker_id in _pending_melee_ids:
+			var thorn := AbilityHit.create(
+				attacker_id, stats.damage_per_tick * armor.thorns_damage_ratio
+			)
+			thorn.lifesteal_coefficient = armor.thorns_lifesteal_coefficient
+			hits.append(thorn)
+	return hits
+
+
+## Zeigt die Glut an den aufgeheizten Gegnern (Stärke = Stapel / Höchstzahl).
+func _show_heat(enemies: Array[TargetCandidate], heat_up: FlameCloakHeatUpEffect) -> void:
+	var positions: Array[Vector2] = []
+	var levels: Array[float] = []
+	for enemy in enemies:
+		var stacks := _heat.get_stacks(enemy.id)
+		if stacks > 0:
+			positions.append(enemy.position)
+			levels.append(float(stacks) / heat_up.max_stacks)
+	_display.show_cloak_heat(positions, levels)
 
 
 ## Der Feuersturm: Wirbel und Puls. Die Gegner im Wirbel sind anfälliger, die vom Puls getroffenen

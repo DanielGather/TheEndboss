@@ -54,6 +54,9 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"firewave_shockwave": "Preis: −25 % Schaden",
 	"firewave_echo": "Preis: +25 % Abklingzeit",
 	"firewave_heartbeat": "Preis: −40 % Radius, −60 % Schaden je Puls",
+	"cloak_heat_up": "Preis: −40 % Schaden",
+	"cloak_corpse_igniter": "Preis: −25 % Schaden",
+	"cloak_ember_armor": "Preis: −40 % Radius",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

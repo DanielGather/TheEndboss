@@ -39,6 +39,14 @@ func hide_flame_cloak() -> void:
 	_flame_cloak_view.visible = false
 
 
+func show_cloak_heat(positions: Array[Vector2], levels: Array[float]) -> void:
+	_flame_cloak_view.show_heat(positions, levels)
+
+
+func show_cloak_explosions(centers: Array[Vector2], radius_px: float) -> void:
+	_flame_cloak_view.show_explosions(centers, radius_px)
+
+
 func show_meteor_zones(zones: Array[HazardZone], warning_alpha_scale: float = 1.0) -> void:
 	_meteor_shower_view.show_zones(zones, warning_alpha_scale)
 

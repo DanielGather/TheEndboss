@@ -25,6 +25,16 @@ func hide_flame_cloak() -> void:
 	pass
 
 
+## Glut an den aufgeheizten Gegnern (Aufheizen): je Stelle eine Stärke von 0 bis 1.
+func show_cloak_heat(_positions: Array[Vector2], _levels: Array[float]) -> void:
+	pass
+
+
+## Explosionen der in der Aura Gestorbenen (Leichenzünder) mit diesem Radius.
+func show_cloak_explosions(_centers: Array[Vector2], _radius_px: float) -> void:
+	pass
+
+
 ## Die Einschlagzonen des Meteorschauers; `warning_alpha_scale` macht die Warnkreise blasser
 ## (Sternenregen).
 func show_meteor_zones(_zones: Array[HazardZone], _warning_alpha_scale: float = 1.0) -> void:

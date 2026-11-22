@@ -39,6 +39,18 @@ extends Resource
 ## Ring, kreisende Flammen und Glut in der Fläche (dieselbe Optik wie der Feuersturm).
 @export var visuals: FirestormVisuals = FirestormVisuals.new()
 
+@export_group("Wandlungen (Optik)")
+## Farbe der Glut an einem voll aufgeheizten Gegner (Wandlung Aufheizen; Alpha = Deckkraft).
+@export var heat_glow_color: Color = Color(1.0, 0.45, 0.1, 0.6)
+## Radius der Glut an einem voll aufgeheizten Gegner in Einheiten (größer als 0). Beispiel: 34.
+@export var heat_glow_radius_px: float = 34.0
+## Farbe einer Explosion (Wandlung Leichenzünder; Alpha = Deckkraft am Anfang).
+@export var explosion_color: Color = Color(1.0, 0.6, 0.2, 0.9)
+## Dauer einer Explosion in Millisekunden (größer als 0). Beispiel: 350.
+@export var explosion_duration_ms: float = 350.0
+## Zeichenreihenfolge der Explosionen, über den Gegnern. Beispiel: 2800.
+@export var explosion_z_index: int = 2800
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -64,4 +76,8 @@ func validate() -> Array[String]:
 	else:
 		for visuals_problem in visuals.validate():
 			problems.append("visuals: %s" % visuals_problem)
+	for property_name: String in ["heat_glow_radius_px", "explosion_duration_ms"]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(property_name, get(property_name))
+		)
 	return problems

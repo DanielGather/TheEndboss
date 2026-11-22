@@ -15,6 +15,10 @@ var radius_px: float
 var crit_chance: float
 ## Faktor eines kritischen Treffers (aus den Charakterwerten).
 var crit_damage: float
+## Die Wandlungen des Flammenmantels, wenn gewählt (höchstens eine); sonst `null`.
+var heat_up: FlameCloakHeatUpEffect = null
+var corpse_igniter: FlameCloakCorpseIgniterEffect = null
+var ember_armor: FlameCloakEmberArmorEffect = null
 
 
 static func compute(
@@ -47,4 +51,13 @@ static func compute(
 	)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
+	stats.heat_up = tally.cloak_heat_up
+	stats.corpse_igniter = tally.cloak_corpse_igniter
+	stats.ember_armor = tally.cloak_ember_armor
+	if stats.heat_up != null:
+		stats.damage_per_tick *= stats.heat_up.damage_multiplier
+	if stats.corpse_igniter != null:
+		stats.damage_per_tick *= stats.corpse_igniter.damage_multiplier
+	if stats.ember_armor != null:
+		stats.radius_px *= stats.ember_armor.radius_multiplier
 	return stats

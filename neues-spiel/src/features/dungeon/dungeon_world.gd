@@ -547,7 +547,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	# Letzter Funke (Kunstwerk) und Zeitsand (Relikt) verlangsamen die Gegner.
 	var world_ms := delta_ms * _relic_behaviors.get_world_time_scale(_run.get_elapsed_seconds())
 	var step := _horde.update(world_ms, _player.get_hitbox(), _config, _rng)
-	_damage_player(step.damage_to_player)
+	_damage_player(step.damage_to_player * _unlocked.player_damage_taken_factor)
 	for debuff in step.debuffs:
 		_afflict(debuff)
 	_apply_hits(step.burn_hits)
@@ -555,6 +555,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_spawner.spawn_splits(step.deaths, _run.get_elapsed_seconds())
 	_drop_loot(step)
 	_behaviors.on_deaths(step.deaths)
+	_unlocked.note_horde_step(step)
 	_apply_hits(
 		_relic_behaviors.on_deaths(step.deaths, _horde.get_targets(), _run.get_elapsed_seconds())
 	)

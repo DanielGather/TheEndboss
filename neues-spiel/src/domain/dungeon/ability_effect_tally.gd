@@ -63,6 +63,10 @@ var meteor_ember_crater: MeteorEmberCraterEffect = null
 var firewave_shockwave: FirewaveShockwaveEffect = null
 var firewave_echo: FirewaveEchoEffect = null
 var firewave_heartbeat: FirewaveHeartbeatEffect = null
+## Die Wandlungen des Flammenmantels, wenn gewählt (höchstens eine); sonst `null`.
+var cloak_heat_up: FlameCloakHeatUpEffect = null
+var cloak_corpse_igniter: FlameCloakCorpseIgniterEffect = null
+var cloak_ember_armor: FlameCloakEmberArmorEffect = null
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0

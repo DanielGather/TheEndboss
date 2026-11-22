@@ -129,6 +129,9 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"firewave_shockwave",
 		"firewave_echo",
 		"firewave_heartbeat",
+		"cloak_heat_up",
+		"cloak_corpse_igniter",
+		"cloak_ember_armor",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

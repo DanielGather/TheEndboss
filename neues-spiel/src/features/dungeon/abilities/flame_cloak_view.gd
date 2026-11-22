@@ -11,11 +11,26 @@ extends Node2D
 
 var _radius: float = 0.0
 var _time_s: float = 0.0
+var _heat_positions: Array[Vector2] = []
+var _heat_levels: Array[float] = []
+var _explosion_centers: Array[Vector2] = []
+var _explosion_ages_ms: Array[float] = []
+var _explosion_radius: float = 0.0
+var _glow: GradientTexture2D
+var _blasts: Node2D
 
 
 func _ready() -> void:
 	z_index = config.z_index
 	visible = false
+	_glow = GlowTexture.build(Color.WHITE)
+	_blasts = Node2D.new()
+	_blasts.z_as_relative = false
+	_blasts.z_index = config.explosion_z_index
+	_blasts.top_level = true
+	_blasts.material = FireballEffectView.additive_material()
+	add_child(_blasts)
+	_blasts.draw.connect(_draw_explosions)
 
 
 ## Zeigt die Aura um diese Stelle mit diesem Radius; `delta_ms` treibt die Animation.
@@ -24,7 +39,56 @@ func show_aura(center: Vector2, radius: float, delta_ms: float = 0.0) -> void:
 	_radius = radius
 	_time_s += delta_ms / 1000.0
 	visible = true
+	_age_explosions(delta_ms)
 	queue_redraw()
+
+
+## Glut an den aufgeheizten Gegnern (Wandlung Aufheizen): je Stelle eine Stärke von 0 bis 1.
+func show_heat(positions: Array[Vector2], levels: Array[float]) -> void:
+	_heat_positions = positions
+	_heat_levels = levels
+
+
+## Neue Explosionen (Wandlung Leichenzünder) an diesen Stellen mit diesem Radius.
+func show_explosions(centers: Array[Vector2], radius_px: float) -> void:
+	_explosion_radius = radius_px
+	for center in centers:
+		_explosion_centers.append(center)
+		_explosion_ages_ms.append(0.0)
+	_blasts.queue_redraw()
+
+
+func get_explosion_count() -> int:
+	return _explosion_centers.size()
+
+
+func get_heat_count() -> int:
+	return _heat_positions.size()
+
+
+func _age_explosions(delta_ms: float) -> void:
+	if _explosion_centers.is_empty():
+		return
+	for index in range(_explosion_ages_ms.size() - 1, -1, -1):
+		_explosion_ages_ms[index] += delta_ms
+		if _explosion_ages_ms[index] >= config.explosion_duration_ms:
+			_explosion_centers.remove_at(index)
+			_explosion_ages_ms.remove_at(index)
+	_blasts.queue_redraw()
+
+
+## Blitz und Ring jeder Explosion, additiv über den Gegnern.
+func _draw_explosions() -> void:
+	for index in _explosion_centers.size():
+		var progress := clampf(_explosion_ages_ms[index] / config.explosion_duration_ms, 0.0, 1.0)
+		var color := config.explosion_color
+		color.a *= 1.0 - progress
+		var radius := _explosion_radius * (0.35 + 0.65 * (1.0 - pow(1.0 - progress, 2.0)))
+		var center := _explosion_centers[index]
+		_blasts.draw_texture_rect(
+			_glow, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, color
+		)
+		_blasts.draw_arc(center, radius, 0.0, TAU, 48, color, 4.0 * (1.0 - progress) + 1.0, true)
 
 
 func get_radius() -> float:
@@ -43,3 +107,15 @@ func _draw() -> void:
 	AuraDrawing.draw_ring(self, config.visuals, _radius, _time_s)
 	AuraDrawing.draw_embers(self, config.visuals, _radius, _time_s)
 	AuraDrawing.draw_flames(self, config.visuals, _radius, _time_s)
+	for index in _heat_positions.size():
+		var heat := config.heat_glow_color
+		heat.a *= _heat_levels[index]
+		var radius := config.heat_glow_radius_px * (0.6 + 0.4 * _heat_levels[index])
+		draw_texture_rect(
+			_glow,
+			Rect2(
+				_heat_positions[index] - position - Vector2.ONE * radius, Vector2.ONE * radius * 2.0
+			),
+			false,
+			heat
+		)

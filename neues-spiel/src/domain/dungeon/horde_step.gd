@@ -15,6 +15,8 @@ var burn_hits: Array[AbilityHit] = []
 var spills: Array[Vector2] = []
 ## Die Stellen, an denen Gegner den Lauf ohne Tod verlassen haben (entkommener Schatz-Goblin).
 var escapes: Array[Vector2] = []
+## Die Gegner, die die Figur in diesem Schritt im Nahkampf getroffen haben (Glutpanzer).
+var melee_attacker_ids: Array[String] = []
 
 
 static func create(damage: float, dead_enemies: Array[EnemyDeath]) -> HordeStep:
