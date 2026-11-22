@@ -116,6 +116,18 @@ func test_cancelling_keeps_everything() -> void:
 	assert_true(GameState.save_data.holdings.has_instance("hat-1"))
 
 
+func test_the_window_fits_its_content_and_does_not_fill_the_screen() -> void:
+	_start()
+	var grids := add_child_autofree(GridsScene.instantiate()) as InventoryGrids
+	(grids.get_node("%BulkSalvageButton") as Button).pressed.emit()
+	await wait_physics_frames(3)
+
+	var manager := grids.get_node("%WindowManager") as InventoryWindowManager
+	var window := manager.get_open_window(InventoryGrids.BULK_SALVAGE_WINDOW)
+	assert_almost_eq(window.size.y, window.get_combined_minimum_size().y, 1.0)
+	assert_lt(window.size.y, 600.0)
+
+
 func test_the_storage_button_opens_the_window_once() -> void:
 	_start()
 	var grids := add_child_autofree(GridsScene.instantiate()) as InventoryGrids

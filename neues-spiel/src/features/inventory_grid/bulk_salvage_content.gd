@@ -62,6 +62,7 @@ func refresh() -> void:
 	if candidate_ids.is_empty():
 		_preview_label.text = ui_config.bulk_nothing
 		_salvage_button.disabled = true
+		_fit_window.call_deferred()
 		return
 
 	var preview_lines: Array[String] = [
@@ -78,6 +79,17 @@ func refresh() -> void:
 		preview_lines.append(check.message)
 	_preview_label.text = "\n".join(preview_lines)
 	_salvage_button.disabled = not check.is_ok
+	_fit_window.call_deferred()
+
+
+## Ein Fenster wächst mit seinem Inhalt, schrumpft aber nicht von selbst: Beim Öffnen sind die
+## umbrechenden Zeilen noch ohne Breite und damit sehr hoch. Danach passt es sich der Höhe an.
+func _fit_window() -> void:
+	var window := get_parent()
+	while window != null and not window is InventoryWindow:
+		window = window.get_parent()
+	if window != null:
+		(window as InventoryWindow).reset_size()
 
 
 func _get_tier_name(tier: ItemQuality.Tier) -> String:
@@ -96,6 +108,7 @@ func _on_salvage_pressed() -> void:
 	)
 	_salvage_button.visible = false
 	_confirm_box.visible = true
+	_fit_window.call_deferred()
 
 
 func _on_confirm_pressed() -> void:
@@ -106,6 +119,7 @@ func _on_confirm_pressed() -> void:
 	if not outcome.is_ok:
 		_result_label.text = outcome.message
 		return
+	_fit_window.call_deferred()
 	_result_label.text = ui_config.done_format.format(
 		{
 			"yield":
