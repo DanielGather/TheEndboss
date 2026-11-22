@@ -103,6 +103,30 @@ func _find_upgrade_problems() -> Array[String]:
 				problems.append(
 					'%s: fusion_requires_ids "%s" nennt keine Option.' % [prefix, required_id]
 				)
+		problems.append_array(_find_transformation_problems(option, prefix))
+	return problems
+
+
+## Eine Wandlung muss eine Option mit Stufen nennen (sonst wird sie nie fällig).
+func _find_transformation_problems(option: AbilityUpgradeOption, prefix: String) -> Array[String]:
+	var problems: Array[String] = []
+	if not option.is_transformation() or option.transforms_option_id.is_empty():
+		return problems
+	var base := get_upgrade(option.transforms_option_id)
+	if base == null:
+		problems.append(
+			(
+				'%s: transforms_option_id "%s" nennt keine Option.'
+				% [prefix, option.transforms_option_id]
+			)
+		)
+	elif not base.has_pick_limit():
+		problems.append(
+			(
+				'%s: transforms_option_id "%s" hat keine Maximalstufe.'
+				% [prefix, option.transforms_option_id]
+			)
+		)
 	return problems
 
 

@@ -174,3 +174,24 @@ func test_the_problems_of_a_later_effect_are_reported_with_its_index() -> void:
 
 	assert_string_contains(problems, "later_stack_effects[0]: percent")
 	assert_string_contains(problems, "later_stack_effects[1] fehlt")
+
+
+func test_a_transformation_needs_the_option_it_transforms() -> void:
+	var transformation := UpgradeRollFixture.transformation("wave_t0", "")
+	transformation.effect.set("percent", 5.0)
+
+	var problems := transformation.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "transforms_option_id fehlt")
+
+
+func test_only_a_transformation_may_name_an_option_to_transform() -> void:
+	var option := UpgradeRollFixture.option("plain")
+	option.effect.set("percent", 5.0)
+	option.transforms_option_id = "wave"
+
+	var problems := option.validate()
+
+	assert_eq(problems.size(), 1)
+	assert_string_contains(problems[0], "nur für die Seltenheit Wandlung")

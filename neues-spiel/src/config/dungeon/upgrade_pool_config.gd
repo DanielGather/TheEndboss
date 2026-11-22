@@ -66,6 +66,8 @@ extends Resource
 @export var color_legendary: Color = Color("ffc23d")
 ## Rahmenfarbe Verschmelzung.
 @export var color_fusion: Color = Color("ff6a2b")
+## Rahmenfarbe Wandlung (Türkis, deutlich anders als die übrigen Seltenheiten).
+@export var color_transformation: Color = Color("3fd8c0")
 
 
 ## Das Gewicht dieser Seltenheit bei der Ziehung; die Verschmelzung wird nie gewürfelt (0).
@@ -95,6 +97,8 @@ func get_color(rarity: UpgradeRarity.Rarity) -> Color:
 			color = color_legendary
 		UpgradeRarity.Rarity.FUSION:
 			color = color_fusion
+		UpgradeRarity.Rarity.TRANSFORMATION:
+			color = color_transformation
 	return color
 
 

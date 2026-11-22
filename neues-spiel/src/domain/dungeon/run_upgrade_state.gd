@@ -27,6 +27,8 @@ var guaranteed_legendary_by_level: int = 0
 var has_offered_legendary: bool = false
 ## Wie oft in diesem Lauf schon verbannt wurde.
 var banishes_used: int = 0
+## Welche Fähigkeiten gewandelt oder deren Wandlung abgelehnt wurde (PRD Fähigkeiten-Wandlung).
+var transformations: RunTransformations = RunTransformations.new()
 
 var _chosen_ids: Array[String] = []
 var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
@@ -57,6 +59,8 @@ func apply(option: AbilityUpgradeOption) -> void:
 		_legendary_pick_count += 1
 	if option.is_fusion():
 		_replace_required_options(option)
+	if option.is_transformation():
+		transformations.record_choice(option)
 	var granted_ability_id := (
 		option.get_effect_for_stack(get_stacks(option.id)).get_granted_ability_id()
 	)

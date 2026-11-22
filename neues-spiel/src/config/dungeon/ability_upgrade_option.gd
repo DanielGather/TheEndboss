@@ -73,6 +73,12 @@ enum Scope {
 ## werden durch die Verschmelzung ersetzt. Beispiel: ["flame_cloak", "fire_wave"].
 @export var fusion_requires_ids: PackedStringArray = PackedStringArray()
 
+@export_group("Wandlung")
+## Nur bei der Seltenheit Wandlung: ID der Option, die diese Wandlung umbaut. Erreicht sie ihre
+## Maximalstufe, bietet das nächste Level-up ihre Wandlungen an (PRD Fähigkeiten-Wandlung 3).
+## Beispiel: "unlock_meteor_shower".
+@export var transforms_option_id: String = ""
+
 @export_group("Grenzen")
 ## Wie oft die Option in einem Lauf höchstens gewählt werden darf, danach wird sie nicht mehr
 ## angeboten. 0 = unbegrenzt (`maxPicksPerRun` der Referenz weggelassen).
@@ -133,6 +139,11 @@ func is_fusion() -> bool:
 	return rarity == UpgradeRarity.Rarity.FUSION
 
 
+## Ist es eine Wandlung?
+func is_transformation() -> bool:
+	return rarity == UpgradeRarity.Rarity.TRANSFORMATION
+
+
 ## Hängt die Option von einer anderen ab?
 func has_requirement() -> bool:
 	return not requires_upgrade_id.is_empty()
@@ -161,6 +172,10 @@ func validate() -> Array[String]:
 		problems.append("fusion_requires_ids gilt nur für die Seltenheit Verschmelzung.")
 	if has_requirement() and requires_upgrade_id == id:
 		problems.append("requires_upgrade_id verweist auf die Option selbst.")
+	if is_transformation() and transforms_option_id.is_empty():
+		problems.append("transforms_option_id fehlt (eine Wandlung braucht ihre Fähigkeit).")
+	if not is_transformation() and not transforms_option_id.is_empty():
+		problems.append("transforms_option_id gilt nur für die Seltenheit Wandlung.")
 
 	if effect == null:
 		problems.append("effect fehlt.")

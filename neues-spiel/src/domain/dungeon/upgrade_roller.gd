@@ -9,6 +9,11 @@ extends RefCounted
 ## `reroll` würfelt dasselbe Level-up neu: Der Zähler startet wieder beim Stand vor `roll`.
 ## Abweichung vom PRD: Ersatzkarten erscheinen nur, wenn gar keine Karte ziehbar ist; sind es
 ## weniger ziehbare als Plätze, bleibt die Auswahl kürzer (PRD 5, "statt Duplikate").
+##
+## Wandlungen (PRD Fähigkeiten-Wandlung 3): Hat eine Fähigkeit mit Wandlungen ihre Maximalstufe
+## erreicht, ist das nächste Level-up das Wandlungs-Angebot: ihre Wandlungen, links daneben jede
+## bereite Verschmelzung mit ihr, keine anderen Karten, ohne Neu würfeln und Verbannen, die Pity
+## bleibt. Ablehnen (`decline_transformation`) zieht dasselbe Level-up normal.
 
 
 ## Die Karten dieses Level-ups, geordnet: Verschmelzung und Legendär links, dann Selten, dann
@@ -21,7 +26,76 @@ static func roll(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
 	state.pity_before_roll = state.pity_counter
+	var due_base_id := find_due_transformation_base(state, options)
+	if not due_base_id.is_empty():
+		return _build_transformation_offer(state, options, config, due_base_id)
 	return _draw_cards(state, options, config, rng)
+
+
+## Lehnt die fällige Wandlung ab (für den Rest des Laufs) und zieht dasselbe Level-up normal. Leer,
+## wenn keine Wandlung fällig ist; dann bleibt der Stand unverändert.
+static func decline_transformation(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	var due_base_id := find_due_transformation_base(state, options)
+	if due_base_id.is_empty():
+		return []
+	state.transformations.decline(due_base_id)
+	return roll(state, options, config, rng)
+
+
+## Die Option, deren Wandlung jetzt fällig ist (leer, wenn keine): die erste, die in diesem Lauf
+## ihre Maximalstufe erreicht hat, Wandlungen hat, nicht ersetzt ist und noch nicht entschieden.
+static func find_due_transformation_base(
+	state: RunUpgradeState, options: Array[AbilityUpgradeOption]
+) -> String:
+	var transformable: Dictionary[String, bool] = {}
+	for option in options:
+		if option.is_transformation():
+			transformable[option.transforms_option_id] = true
+	if transformable.is_empty():
+		return ""
+	var stacks: Dictionary[String, int] = {}
+	for option_id in state.get_chosen_ids():
+		stacks[option_id] = stacks.get(option_id, 0) + 1
+		var is_candidate := (
+			transformable.has(option_id)
+			and state.is_maxed(option_id)
+			and not state.is_replaced(option_id)
+			and not state.transformations.is_decided(option_id)
+		)
+		if is_candidate:
+			return option_id
+	return ""
+
+
+## Ist das ein Wandlungs-Angebot (mindestens eine Wandlung unter den Karten)?
+static func is_transformation_offer(cards: Array[AbilityUpgradeOption]) -> bool:
+	for card in cards:
+		if card.is_transformation():
+			return true
+	return false
+
+
+## Die Namen der Verschmelzungen, die mit dieser Wandlung unmöglich würden (für den Hinweis
+## „Feuersturm ist danach nicht mehr möglich“): die mit ihrer Fähigkeit, die noch möglich sind.
+static func find_fusions_lost_by(
+	transformation: AbilityUpgradeOption,
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption]
+) -> Array[String]:
+	var names: Array[String] = []
+	for candidate in options:
+		var needs_it := (
+			candidate.is_fusion()
+			and candidate.fusion_requires_ids.has(transformation.transforms_option_id)
+		)
+		if needs_it and _is_fusion_still_possible(candidate, state):
+			names.append(candidate.label)
+	return names
 
 
 ## Würfelt die Karten des offenen Level-ups neu und verbraucht einen Versuch
@@ -34,6 +108,8 @@ static func reroll(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
 	if get_rerolls_left(state, config) <= 0:
+		return []
+	if not find_due_transformation_base(state, options).is_empty():
 		return []
 	var pity_after_roll := state.pity_counter
 	state.pity_counter = state.pity_before_roll
@@ -55,9 +131,9 @@ static func _draw_cards(
 	var cards: Array[AbilityUpgradeOption] = []
 
 	if config.fusion_guaranteed:
-		var fusions := _filter_by_rarity(drawable, UpgradeRarity.Rarity.FUSION)
-		if not fusions.is_empty():
-			cards.append(_pick_weighted(fusions, rng))
+		for fusion in _filter_by_rarity(drawable, UpgradeRarity.Rarity.FUSION):
+			if cards.size() < _choice_count(state, config):
+				cards.append(fusion)
 	var pity_is_due := (
 		config.pity_after_level_ups > 0 and (state.pity_counter >= config.pity_after_level_ups)
 	)
@@ -85,6 +161,7 @@ static func is_drawable(
 ) -> bool:
 	return (
 		not config.filler_upgrade_ids.has(option.id)
+		and not option.is_transformation()
 		and not state.is_banished(option.id)
 		and _is_scope_active(option, state)
 		and not state.is_replaced(option.id)
@@ -115,6 +192,8 @@ static func can_banish(
 ) -> bool:
 	if get_banishes_left(state, config) <= 0:
 		return false
+	if option.is_transformation():
+		return false
 	if option.is_fusion() and not config.fusion_banishable:
 		return false
 	return config.filler_banishable or not config.filler_upgrade_ids.has(option.id)
@@ -133,6 +212,8 @@ static func replace_card(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
 	if index < 0 or index >= cards.size() or not can_banish(cards[index], state, config):
+		return cards
+	if is_transformation_offer(cards):
 		return cards
 	state.banish(cards[index].id)
 	var others := cards.duplicate()
@@ -217,14 +298,50 @@ static func _is_rarity_allowed(
 	)
 
 
-## Eine Verschmelzung ist ziehbar, wenn alle Voraussetzungen auf Maximalstufe sind.
+## Eine Verschmelzung ist ziehbar, wenn alle Voraussetzungen auf Maximalstufe sind und keine
+## gewandelt oder schon von einer anderen Verschmelzung ersetzt ist (Weg A, PRD
+## Fähigkeiten-Wandlung 3.3).
 static func _is_fusion_ready(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
 	if not option.is_fusion():
 		return true
 	for required_id in option.fusion_requires_ids:
 		if not state.is_maxed(required_id):
 			return false
+	return _is_fusion_still_possible(option, state)
+
+
+## Kann diese Verschmelzung noch kommen? Nicht, wenn sie schon gewählt ist oder eine Voraussetzung
+## gewandelt oder von einer anderen Verschmelzung ersetzt wurde.
+static func _is_fusion_still_possible(fusion: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	if state.get_stacks(fusion.id) > 0 or state.is_replaced(fusion.id):
+		return false
+	for required_id in fusion.fusion_requires_ids:
+		if state.is_replaced(required_id) or state.transformations.is_transformed(required_id):
+			return false
 	return true
+
+
+## Das Wandlungs-Angebot: die bereiten Verschmelzungen mit dieser Fähigkeit links, dann ihre
+## Wandlungen in der Reihenfolge der Config.
+static func _build_transformation_offer(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	base_option_id: String
+) -> Array[AbilityUpgradeOption]:
+	var cards: Array[AbilityUpgradeOption] = []
+	for option in options:
+		var is_ready_fusion := (
+			option.is_fusion()
+			and option.fusion_requires_ids.has(base_option_id)
+			and is_drawable(option, state, config)
+		)
+		if is_ready_fusion:
+			cards.append(option)
+	for option in options:
+		if option.is_transformation() and option.transforms_option_id == base_option_id:
+			cards.append(option)
+	return cards
 
 
 ## Eine Karte nach dem Ablauf des PRD: Seltenheit würfeln; ist deren Topf leer, die nächstniedrigere

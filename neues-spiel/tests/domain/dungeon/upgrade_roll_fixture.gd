@@ -42,6 +42,13 @@ static func fusion(option_id: String, required_ids: PackedStringArray) -> Abilit
 	return made
 
 
+## Eine Wandlung der Option `base_id` (PRD Fähigkeiten-Wandlung).
+static func transformation(option_id: String, base_id: String) -> AbilityUpgradeOption:
+	var made := option(option_id, UpgradeRarity.Rarity.TRANSFORMATION, 1)
+	made.transforms_option_id = base_id
+	return made
+
+
 static func tags_of_the_abilities() -> Dictionary[DungeonAbility.Id, int]:
 	return {
 		DungeonAbility.Id.FIREBALL: P | F,

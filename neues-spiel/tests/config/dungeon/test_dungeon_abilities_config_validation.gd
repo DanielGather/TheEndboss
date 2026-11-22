@@ -113,3 +113,24 @@ func test_a_fusion_requirement_that_names_no_option_is_rejected() -> void:
 	fusion.fusion_requires_ids = PackedStringArray(["gibt_es_nicht"])
 
 	assert_string_contains(" ".join(abilities.validate()), "gibt_es_nicht")
+
+
+func test_a_transformation_must_name_an_option_with_stages() -> void:
+	var config := _build_config()
+	config.upgrades.append(UpgradeRollFixture.transformation("t_unknown", "missing"))
+	config.upgrades.append(UpgradeRollFixture.transformation("t_unlimited", "a"))
+
+	var problems := _problems_of(config)
+
+	assert_string_contains(problems, 'transforms_option_id "missing" nennt keine Option')
+	assert_string_contains(problems, 'transforms_option_id "a" hat keine Maximalstufe')
+
+
+func test_a_transformation_of_an_option_with_stages_is_valid() -> void:
+	var config := _build_config()
+	config.upgrades[0].max_picks_per_run = 5
+	var transformation := UpgradeRollFixture.transformation("t_ok", "a")
+	transformation.effect.set("percent", 5.0)
+	config.upgrades.append(transformation)
+
+	assert_eq(config.validate(), [] as Array[String])

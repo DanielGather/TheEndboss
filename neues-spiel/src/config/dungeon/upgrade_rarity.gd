@@ -13,6 +13,9 @@ enum Rarity {
 	## Ersetzt mehrere Upgrades auf Maximalstufe durch eine Fähigkeit.
 	FUSION = 3,
 	EPIC = 4,
+	## Baut eine Fähigkeit auf Maximalstufe um (PRD Fähigkeiten-Wandlung); wird nie gewürfelt, nur
+	## im Wandlungs-Angebot gezeigt.
+	TRANSFORMATION = 5,
 }
 
 ## Die Seltenheiten von gewöhnlich bis besonders (ohne Verschmelzung), für die Ziehung.
@@ -24,6 +27,6 @@ const DISPLAY_ORDER: Array[Rarity] = [
 ]
 
 
-## Bekommt die Karte Glanz, Einflug und Sound? Legendär und Verschmelzung.
+## Bekommt die Karte Glanz, Einflug und Sound? Legendär, Verschmelzung und Wandlung.
 static func is_special(rarity: Rarity) -> bool:
-	return rarity == Rarity.LEGENDARY or rarity == Rarity.FUSION
+	return rarity in [Rarity.LEGENDARY, Rarity.FUSION, Rarity.TRANSFORMATION]
