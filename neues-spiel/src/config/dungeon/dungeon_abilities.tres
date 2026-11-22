@@ -34,6 +34,9 @@
 [ext_resource type="Script" path="res://src/config/dungeon/firewave_shockwave_effect.gd" id="w_shockwave"]
 [ext_resource type="Script" path="res://src/config/dungeon/firewave_echo_effect.gd" id="w_echo"]
 [ext_resource type="Script" path="res://src/config/dungeon/firewave_heartbeat_effect.gd" id="w_heartbeat"]
+[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_heat_up_effect.gd" id="w_heat_up"]
+[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_corpse_igniter_effect.gd" id="w_igniter"]
+[ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_ember_armor_effect.gd" id="w_armor"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -540,6 +543,54 @@ rarity = 5
 max_picks_per_run = 1
 transforms_option_id = "fire_wave"
 
+[sub_resource type="Resource" id="W_heat_up_effect"]
+script = ExtResource("w_heat_up")
+
+[sub_resource type="Resource" id="W_heat_up"]
+script = ExtResource("6_qdvuu")
+id = "cloak_heat_up"
+card_background = ExtResource("bg_flame_cloak")
+label = "Aufheizen"
+description = "Je Tick, den ein Gegner ununterbrochen im Mantel bleibt, nimmt er 15 % mehr Schaden von ihm, bis +150 % nach 10 Ticks. Wer den Mantel verlässt, kühlt sofort ab. Aufgeheizte Gegner glühen. Preis: −40 % Grundschaden."
+icon = "🌡"
+scope = 4
+effect = SubResource("W_heat_up_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "flame_cloak"
+
+[sub_resource type="Resource" id="W_igniter_effect"]
+script = ExtResource("w_igniter")
+
+[sub_resource type="Resource" id="W_igniter"]
+script = ExtResource("6_qdvuu")
+id = "cloak_corpse_igniter"
+card_background = ExtResource("bg_flame_cloak")
+label = "Leichenzünder"
+description = "Stirbt ein Gegner im Mantel (egal wodurch), explodiert er mit dem vierfachen Schaden eines Mantel-Ticks an allen Gegnern um sich. Stirbt dabei einer im Mantel, explodiert auch er. Preis: −25 % Mantel-Schaden."
+icon = "🧨"
+scope = 4
+effect = SubResource("W_igniter_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "flame_cloak"
+
+[sub_resource type="Resource" id="W_armor_effect"]
+script = ExtResource("w_armor")
+
+[sub_resource type="Resource" id="W_armor"]
+script = ExtResource("6_qdvuu")
+id = "cloak_ember_armor"
+card_background = ExtResource("bg_flame_cloak")
+label = "Glutpanzer"
+description = "Du nimmst 15 % weniger Schaden von allem. Nahkämpfer, die dich treffen, bekommen den dreifachen Schaden eines Mantel-Ticks zurück. Preis: −40 % Radius."
+icon = "🛡"
+scope = 4
+effect = SubResource("W_armor_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "flame_cloak"
+
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
 percent = 3.0
@@ -862,4 +913,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor")])
