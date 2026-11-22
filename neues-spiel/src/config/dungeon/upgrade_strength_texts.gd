@@ -70,6 +70,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
 @export var meteor_damage_boost_format: String = "+{percent} % Schaden"
+## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
+@export var combined_separator: String = ", "
 
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
