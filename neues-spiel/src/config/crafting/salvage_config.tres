@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SalvageConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/salvage_config.gd" id="1_salvage"]
+
+[resource]
+script = ExtResource("1_salvage")
+ingot_refund_share = 0.4
+xp_refund_share = 0.25
+essence_item_id = "smelt_essence"
+essence_normal = 1
+essence_good = 1
+essence_fine = 2
+essence_masterwork = 4
+essence_artwork = 8
