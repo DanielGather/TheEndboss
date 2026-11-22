@@ -61,15 +61,9 @@ func test_firestorm_ember_heart_and_spark_souls_have_their_images() -> void:
 
 
 func test_meteor_and_neutral_cards_have_their_images() -> void:
-	for meteor_id: String in [
-		"unlock_meteor_shower",
-		"meteor_shower_extra_meteors",
-		"meteor_shower_radius_boost",
-		"meteor_shower_damage_boost",
-	]:
-		assert_eq(
-			_abilities.get_upgrade(meteor_id).card_background.resource_path, METEOR_IMAGE, meteor_id
-		)
+	assert_eq(
+		_abilities.get_upgrade("unlock_meteor_shower").card_background.resource_path, METEOR_IMAGE
+	)
 	var neutral_ids: Array[String] = ["quick_cast", "filler_heal", "filler_exp"]
 	for base: String in ["glowing_power", "wide_flames", "swift_feet", "sharp_eye", "deadly_force"]:
 		for suffix: String in ["", "_rare", "_epic", "_legendary"]:

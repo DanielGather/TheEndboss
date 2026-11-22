@@ -28,10 +28,10 @@ extends Resource
 @export var active_duration_ms: float = 200.0
 
 @export_group("Form")
-## Einschlagsradius in Einheiten (wächst durch "Meteorschauer: größerer Radius"). Referenzwert
+## Einschlagsradius in Einheiten (wächst mit den Stufen des Meteorschauers). Referenzwert
 ## (radiusPx): 120.
 @export var radius_px: float = 120.0
-## Wie viele Meteore je Spawn-Zeitpunkt fallen, vor dem Upgrade "Meteorschwarm" (mindestens 1).
+## Wie viele Meteore je Spawn-Zeitpunkt fallen, vor den Stufen des Meteorschauers (mindestens 1).
 ## Referenzwert (strikesPerSpawn): 2.
 @export var strikes_per_spawn: int = 2
 ## Höchstens so viele Meteore gleichzeitig (Warnung und Einschlag zusammen); muss mindestens

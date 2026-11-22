@@ -1,7 +1,7 @@
 class_name MeteorShowerExtraStrikesEffect
 extends AbilityUpgradeEffect
-## Mehr Meteore (`meteorShowerExtraStrikes`, Upgrade "Meteorschwarm"): `count` zusätzliche Meteore
-## fallen jedes Mal mit, wenn ein neuer fällig ist. Stapel addieren sich.
+## Mehr Meteore (`meteorShowerExtraStrikes`, Teil der Meteorschauer-Stufen): `count` zusätzliche
+## Meteore fallen jedes Mal mit, wenn ein neuer fällig ist. Stapel addieren sich.
 
 @export_group("Meteore")
 ## Zusätzliche Meteore je Spawn-Zeitpunkt (mindestens 1). Referenzwert (count): 2.

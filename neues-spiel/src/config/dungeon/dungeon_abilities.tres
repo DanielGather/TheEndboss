@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://dxeuu7af1vhp2" path="res://src/config/dungeon/meteor_shower_radius_boost_effect.gd" id="17_ml18b"]
 [ext_resource type="Script" uid="uid://byswrjxy4laja" path="res://src/config/dungeon/meteor_shower_damage_boost_effect.gd" id="18_e57li"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
+[ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="x_combined"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -384,60 +385,44 @@ max_picks_per_run = 5
 script = ExtResource("14_u7c3o")
 ability = 3
 
-[sub_resource type="Resource" id="O33"]
-script = ExtResource("6_qdvuu")
-id = "unlock_meteor_shower"
-card_background = ExtResource("bg_meteor")
-label = "Meteorschauer freischalten"
-description = "Schaltet den Meteorschauer frei: vorgewarnte Feuerschläge, die in deiner Nähe einschlagen."
-scope = 1
-effect = SubResource("G32")
-max_picks_per_run = 1
-
 [sub_resource type="Resource" id="G34"]
 script = ExtResource("16_0ck3l")
 count = 2
-
-[sub_resource type="Resource" id="O35"]
-script = ExtResource("6_qdvuu")
-id = "meteor_shower_extra_meteors"
-card_background = ExtResource("bg_meteor")
-label = "Meteorschwarm"
-description = "Es fallen 2 zusätzliche Meteore, sobald ein neuer Meteor fällig ist."
-scope = 1
-effect = SubResource("G34")
-max_picks_per_run = 3
-requires_upgrade_id = "unlock_meteor_shower"
 
 [sub_resource type="Resource" id="G36"]
 script = ExtResource("17_ml18b")
 percent = 20.0
 
-[sub_resource type="Resource" id="O37"]
-script = ExtResource("6_qdvuu")
-id = "meteor_shower_radius_boost"
-card_background = ExtResource("bg_meteor")
-label = "Meteorschauer: größerer AOE-Radius"
-description = "Vergrößert den AOE-Radius der Meteore um 20 %."
-scope = 1
-effect = SubResource("G36")
-max_picks_per_run = 5
-requires_upgrade_id = "unlock_meteor_shower"
-
 [sub_resource type="Resource" id="G38"]
 script = ExtResource("18_e57li")
 percent = 20.0
 
-[sub_resource type="Resource" id="O39"]
+[sub_resource type="Resource" id="MS_stage_2"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("G34"), SubResource("G36"), SubResource("G38")])
+
+[sub_resource type="Resource" id="MS_stage_3"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("G34"), SubResource("G36"), SubResource("G38")])
+
+[sub_resource type="Resource" id="MS_stage_4"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("G34"), SubResource("G36"), SubResource("G38")])
+
+[sub_resource type="Resource" id="MS_stage_5"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("G36"), SubResource("G38")])
+
+[sub_resource type="Resource" id="O33"]
 script = ExtResource("6_qdvuu")
-id = "meteor_shower_damage_boost"
+id = "unlock_meteor_shower"
 card_background = ExtResource("bg_meteor")
-label = "Meteorschauer: mehr Schaden"
-description = "Erhöht den Schaden der Meteore um 20 %."
-scope = 1
-effect = SubResource("G38")
+label = "Meteorschauer"
+description = "Vorgewarnte Feuerschläge, die in deiner Nähe einschlagen. Jede weitere Stufe macht ihn stärker."
+scope = 5
+effect = SubResource("G32")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("MS_stage_2"), SubResource("MS_stage_3"), SubResource("MS_stage_4"), SubResource("MS_stage_5")])
 max_picks_per_run = 5
-requires_upgrade_id = "unlock_meteor_shower"
 
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
@@ -761,4 +746,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("O35"), SubResource("O37"), SubResource("O39"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire")])

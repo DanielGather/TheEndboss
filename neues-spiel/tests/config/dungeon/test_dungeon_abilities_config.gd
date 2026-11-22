@@ -114,9 +114,6 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"fire_wave",
 		"flame_cloak",
 		"unlock_meteor_shower",
-		"meteor_shower_extra_meteors",
-		"meteor_shower_radius_boost",
-		"meteor_shower_damage_boost",
 		"ember_heart",
 		"filler_heal",
 		"filler_exp",
@@ -278,28 +275,40 @@ func test_the_wave_stages_follow_the_prd() -> void:
 	assert_eq((wave.get_effect_for_stack(5) as FirewaveSecondWaveEffect).delay_ms, 400.0)
 
 
-func test_the_meteor_shower_keeps_its_unlock_and_three_boosts_that_wait_for_it() -> void:
-	var unlock := _option("unlock_meteor_shower")
-	assert_eq(unlock.scope, AbilityUpgradeOption.Scope.ANY)
-	assert_eq(unlock.max_picks_per_run, 1)
-	assert_true(unlock.effect.unlocks(DungeonAbility.Id.METEOR_SHOWER))
+func test_the_meteor_shower_has_five_stages_that_belong_to_it() -> void:
+	# PRD Fähigkeiten-Wandlung 3.4: eine Karte mit 5 Stufen statt Freischalten plus drei Boni.
+	var meteor := _option("unlock_meteor_shower")
 
-	var swarm := _option("meteor_shower_extra_meteors")
-	assert_eq(swarm.label, "Meteorschwarm")
-	assert_eq((swarm.effect as MeteorShowerExtraStrikesEffect).count, 2)
-	assert_eq(swarm.max_picks_per_run, 3)
+	assert_eq(meteor.label, "Meteorschauer")
+	assert_eq(meteor.scope, AbilityUpgradeOption.Scope.METEOR_SHOWER)
+	assert_eq(meteor.max_picks_per_run, 5)
+	assert_eq(meteor.rarity, UpgradeRarity.Rarity.COMMON)
+	assert_true(meteor.effect.unlocks(DungeonAbility.Id.METEOR_SHOWER))
+	assert_eq(meteor.later_stack_effects.size(), 4)
+	for stage in range(2, 6):
+		assert_true(meteor.get_effect_for_stack(stage) is CombinedUpgradeEffect, "Stufe %d" % stage)
+	for removed_id: String in [
+		"meteor_shower_extra_meteors", "meteor_shower_radius_boost", "meteor_shower_damage_boost"
+	]:
+		assert_null(_config.get_upgrade(removed_id), removed_id)
 
-	var radius := _option("meteor_shower_radius_boost")
-	assert_eq((radius.effect as MeteorShowerRadiusBoostEffect).percent, 20.0)
-	assert_eq(radius.max_picks_per_run, 5)
 
-	var damage := _option("meteor_shower_damage_boost")
-	assert_eq((damage.effect as MeteorShowerDamageBoostEffect).percent, 20.0)
-	assert_eq(damage.max_picks_per_run, 5)
+func test_the_meteor_shower_reaches_8_meteors_and_80_percent_radius_and_damage_on_stage_5() -> void:
+	# Daniel (22.11.2026): bis Stufe 5 8 Meteore, +80 % AOE-Radius, +80 % Schaden. Nachgerechnet
+	# aus der Config: 2 Meteore zu Beginn, Radius 120, Schaden 1,5 mal der Basiswert.
+	var character_config := load(CHARACTER_CONFIG_PATH) as CharacterConfig
+	var baseline := character_config.attack_damage.default_value
+	var character_stats := AbilityCharacterStats.create(baseline, 0.0, 2.0, 0.0, 0.0, baseline)
+	var meteor_config := _config.meteor_shower
+	var stage_effects := _option("unlock_meteor_shower").get_effects_up_to_stack(5)
 
-	for option: AbilityUpgradeOption in [swarm, radius, damage]:
-		assert_eq(option.requires_upgrade_id, "unlock_meteor_shower", option.id)
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.ANY, option.id)
+	var stats := MeteorShowerStats.compute(meteor_config, character_stats, stage_effects)
+
+	assert_eq(stats.strikes_per_spawn, 8)
+	assert_almost_eq(stats.radius_px, meteor_config.radius_px * 1.8, 0.0001)
+	assert_almost_eq(
+		stats.damage_per_strike, meteor_config.base_damage_factor * baseline * 1.8, 0.0001
+	)
 
 
 func test_the_cooldown_option_applies_to_every_ability() -> void:

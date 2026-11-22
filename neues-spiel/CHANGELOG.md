@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Der Meteorschauer ist jetzt eine Karte mit 5 Stufen wie Feuerwelle und Flammenmantel. Stufe 1 schaltet ihn frei (2 Meteore), jede weitere Stufe bringt +20 % AOE-Radius und +20 % Schaden, die Stufen 2 bis 4 zusätzlich je 2 Meteore. Auf Stufe 5 fallen 8 Meteore mit +80 % Radius und +80 % Schaden. Die Einzelkarten „Meteorschwarm“, „größerer AOE-Radius“ und „mehr Schaden“ gibt es nicht mehr
 - Geändert: Der Todesgriff des Deathknight tut jetzt mehr weh. Solange seine Kette an dir hängt, nimmst du 10 Schaden pro Sekunde; Zug, Tod bei Ankunft und das Lösen (Blink oder das Glied zerschießen) bleiben. In der Wut (ab 30 % Leben) wird der Griff zur Fessel: 2 bis 3 Ketten aus dem Boden halten dich an Ort und Stelle (auch 10 Schaden pro Sekunde), und der Deathknight stürmt nach 2,5 s Warnung auf dich (35 Schaden). Jede Kette hat ihr eigenes Glied mit 8 Leben; ein Blink zerreißt nur eine Kette, die anderen halten dich fest. Zerschieß die Glieder und geh zur Seite. Ist der Sturm vorbei, lassen die Ketten los. Das Regeln-Fenster erklärt beides beim Todesgriff
 
 ## 0.1.7 – 21.11.2026

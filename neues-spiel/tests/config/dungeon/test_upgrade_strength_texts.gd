@@ -39,9 +39,6 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"fire_wave": "Neue Fähigkeit",
 	"flame_cloak": "Neue Fähigkeit",
 	"unlock_meteor_shower": "Neue Fähigkeit",
-	"meteor_shower_extra_meteors": "+2 Meteore je Schauer",
-	"meteor_shower_radius_boost": "+20 % AOE-Radius",
-	"meteor_shower_damage_boost": "+20 % Schaden",
 	"ember_heart": "+0,2 Leben/s · heilt 25 % des fehlenden Lebens",
 	"filler_heal": "Heilt 50 % des fehlenden Lebens",
 	"filler_exp": "+50 EXP",
@@ -74,6 +71,13 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 		"−15 % Abklingzeit",
 		"+25 % AOE-Radius",
 		"Zweite Welle nach 0,4 s",
+	],
+	"unlock_meteor_shower":
+	[
+		"+2 Meteore je Schauer, +20 % AOE-Radius, +20 % Schaden",
+		"+2 Meteore je Schauer, +20 % AOE-Radius, +20 % Schaden",
+		"+2 Meteore je Schauer, +20 % AOE-Radius, +20 % Schaden",
+		"+20 % AOE-Radius, +20 % Schaden",
 	],
 }
 

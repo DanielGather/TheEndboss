@@ -13,7 +13,7 @@ var spawn_interval_ms: float
 ## Einschlagsradius in Einheiten (Basisradius mal 1 plus die Summe der Radius-Zuschläge).
 var radius_px: float
 ## Wie viele Meteore jedes Mal mitfallen, wenn ein neuer fällig ist: `strikes_per_spawn` der Config
-## plus die Stapel aus "Meteorschwarm".
+## plus die zusätzlichen Meteore aus den Stufen des Meteorschauers.
 var strikes_per_spawn: int
 ## Chance auf einen kritischen Treffer (aus den Charakterwerten).
 var crit_chance: float

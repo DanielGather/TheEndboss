@@ -175,8 +175,8 @@ func _advance_firewave(
 	return hits
 
 
-## Der Meteorschauer: Schwünge in Spielernähe mit den Werten der Upgrades ("Meteorschwarm",
-## "größerer Radius", "mehr Schaden"), Schaden am Basiswert von `attack_damage` (Regel 9).
+## Der Meteorschauer: Schwünge in Spielernähe mit den Werten seiner Stufen (mehr Meteore, größerer
+## Radius, mehr Schaden), Schaden am Basiswert von `attack_damage` (Regel 9).
 func _advance_meteor_shower(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
