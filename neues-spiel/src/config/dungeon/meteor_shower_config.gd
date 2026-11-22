@@ -60,6 +60,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var warning_alpha: float = 0.7
 ## Deckkraft der Einschlagsfläche, 0 bis 1. Im Code der Referenz: 0,55.
 @export_range(0.0, 1.0, 0.01) var active_alpha: float = 0.55
+## Das Aussehen aus Godot-Effekten: Füllung, Schatten, fallender Meteor, Einschlag, Brandfleck.
+@export var visuals: MeteorShowerVisuals = MeteorShowerVisuals.new()
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -111,4 +113,9 @@ func validate() -> Array[String]:
 		ConfigChecks.find_range_problems("warning_alpha", warning_alpha, 0.0, 1.0)
 	)
 	problems.append_array(ConfigChecks.find_range_problems("active_alpha", active_alpha, 0.0, 1.0))
+	if visuals == null:
+		problems.append("visuals fehlt.")
+	else:
+		for visuals_problem in visuals.validate():
+			problems.append("visuals: %s" % visuals_problem)
 	return problems

@@ -514,6 +514,7 @@ func _connect_screens() -> void:
 	_pause_menu.show_rules_button(_content.info_ui.pause_rules_button_text)
 	_pause_menu.rules_requested.connect(_show_rules)
 	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
+	(%MeteorShower as MeteorShowerView).shake_requested.connect(_camera.shake)
 	_behaviors.actives.shake_requested.connect(_camera.shake)
 	_dev_panel.setup(_content.dev_config, _content.abilities.upgrades)
 	_dev_panel.give_requested.connect(_level_ups.give_dev)
