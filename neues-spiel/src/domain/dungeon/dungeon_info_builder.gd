@@ -51,6 +51,8 @@ static func build(
 		data.add_section(consumable_section)
 	for relic_section in RelicInfoBuilder.build(game_content):
 		data.add_section(relic_section)
+	for salvage_section in SalvageInfoBuilder.build(game_content):
+		data.add_section(salvage_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):

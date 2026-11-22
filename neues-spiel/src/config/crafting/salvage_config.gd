@@ -24,6 +24,26 @@ extends Resource
 ## Item-ID der Essenz für ein Kunstwerk.
 @export var essence_artwork_item_id: String = "essence_splendid"
 
+@export_group("Regeln-Fenster")
+## Überschrift der Seite "Einschmelzen" im Regeln-Fenster (Regel 12).
+@export var info_heading: String = "Einschmelzen"
+## Die Regeln als Zeilen; Platzhalter `{ingots}` und `{xp}` (Anteile in Prozent).
+@export var info_rules_lines: Array[String] = [
+	"Einschmelzen gibt {ingots} % der Barren und {xp} % der Berufs-XP des Rezepts zurück (gerundet).",
+	"Stücke ohne Rezept (Boss- und Dungeon-Beute) geben nur die Essenz.",
+	"Upgrade-Stufen werden nicht erstattet, geprägte Relikte gehen verloren.",
+	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
+	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Verbessern-Fenster.",
+	(
+		"Viele auf einmal: „Einschmelzen…“ unter dem Lager, bis Erlesen. Nie dabei sind"
+		+ " Meisterwerke, Kunstwerke, Stücke mit Relikt und das aktive Raster."
+	),
+]
+## Überschrift der Liste, welche Essenz jede Qualität bringt.
+@export var info_essence_heading: String = "Essenz je Qualität (eine je Stück)"
+## Eine Zeile der Liste; Platzhalter `{quality}` und `{essence}`.
+@export var info_essence_format: String = "{quality}: {essence}"
+
 
 ## Die Item-ID der Essenz, die ein Stück dieser Stufe bringt.
 func get_essence_item_id(tier: ItemQuality.Tier) -> String:
@@ -51,6 +71,15 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("xp_refund_share", xp_refund_share, 0.0, 1.0)
 	)
+	if info_heading.strip_edges().is_empty() or info_essence_heading.strip_edges().is_empty():
+		problems.append("info_heading und info_essence_heading dürfen nicht leer sein.")
+	if info_rules_lines.is_empty():
+		problems.append("info_rules_lines braucht mindestens eine Zeile.")
+	if (
+		not info_essence_format.contains("{quality}")
+		or not info_essence_format.contains("{essence}")
+	):
+		problems.append("info_essence_format braucht {quality} und {essence}.")
 	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
 		if get_essence_item_id(tier).is_empty():
 			problems.append(

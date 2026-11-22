@@ -39,6 +39,8 @@ enum Category {
 	RELICS,
 	## Wandlungen der Fähigkeiten auf Stufe 5 (PRD Fähigkeiten-Wandlung 8).
 	TRANSFORMATIONS,
+	## Einschmelzen von Ausrüstung: Ertrag und Essenz je Qualität (PRD Einschmelzen 5).
+	SALVAGE,
 }
 
 ## Die Überschrift.

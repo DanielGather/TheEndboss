@@ -53,6 +53,7 @@ extends Resource
 	"Beute",
 	"Relikte",
 	"Wandlungen",
+	"Einschmelzen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
