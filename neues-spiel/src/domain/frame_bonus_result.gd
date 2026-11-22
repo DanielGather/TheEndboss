@@ -1,17 +1,24 @@
 class_name FrameBonusResult
 extends RefCounted
-## Ergebnis von `FrameBonusCalc.compute`: welchen Faktor jedes Item von seinem Rahmen bekommt und
-## wie voll jeder Rahmen ist. Wird nie gespeichert, sondern aus dem aktiven Raster berechnet.
+## Ergebnis von `FrameBonusCalc.compute`: welchen Bonus jedes Item auf welche Werte von Rahmen
+## bekommt, wie voll jeder Rahmen ist und ob das Raster voll umrahmt ist (PRD_Rahmen_Umrandung 3.3).
+## Wird nie gespeichert, sondern aus dem aktiven Raster berechnet.
 
-## Faktor aus Platzierungs- und Vollständigkeitsbonus je Item-Instanz (1.10 = +10 %). Nur Items im
-## Rahmen stehen drin; `get_item_multiplier` gibt allen anderen 1.0.
-var item_multiplier: Dictionary[String, float] = {}
+## Bonus je Wert und Item-Instanz (0,25 = +25 %), aus Typ, voller Fläche und vollem Raster
+## zusammengezählt. Nur Items mit Bonus stehen drin.
+var item_bonuses: Dictionary[String, StatBlock] = {}
 ## Instanz-ID des Rahmens, in dem das Item liegt (Item-Instanz -> Rahmen-Instanz).
 var frame_of_item: Dictionary[String, String] = {}
-## Füllstand je Rahmen (Rahmen-Instanz -> `FrameStatus`).
+## Füllstand und Typ je Rahmen (Rahmen-Instanz -> `FrameStatus`).
 var frame_statuses: Dictionary[String, FrameStatus] = {}
+## Wie viele Felder des aktiven Rasters in der Fläche eines Rahmens liegen.
+var framed_cell_count: int = 0
+## Liegt jedes Feld des aktiven Rasters in der Fläche eines Rahmens?
+var is_grid_full: bool = false
+## Bonus des voll umrahmten Rasters auf alle Werte (0 = nicht voll).
+var full_grid_bonus: float = 0.0
 
 
-## Der Faktor dieser Instanz: 1.0 = kein Rahmenbonus.
-func get_item_multiplier(instance_id: String) -> float:
-	return item_multiplier.get(instance_id, 1.0)
+## Der Bonus dieser Instanz je Wert; `null` = kein Rahmenbonus.
+func get_stat_bonus(instance_id: String) -> StatBlock:
+	return item_bonuses.get(instance_id, null)

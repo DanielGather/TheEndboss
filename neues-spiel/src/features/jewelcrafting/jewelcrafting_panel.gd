@@ -296,7 +296,7 @@ func _play_craft_moment(output_item: GridEquipmentItemDef, quality_look: Quality
 		output_item.id,
 		0,
 		GameState.game_content,
-		1.0,
+		null,
 		quality_config.get_stat_factor(quality_look.tier)
 	)
 	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)

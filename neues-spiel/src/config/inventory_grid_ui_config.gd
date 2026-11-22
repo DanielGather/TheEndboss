@@ -138,6 +138,11 @@ extends Resource
 @export_group("Belegt-Anzeige")
 ## Zeile unter jedem Raster; erst die belegten, dann die vorhandenen Felder.
 @export var occupancy_format: String = "Belegt %d / %d Felder"
+## Hinter der Belegung des aktiven Rasters, sobald ein Rahmen darin liegt (PRD_Rahmen_Umrandung 4);
+## `{framed}` Felder in einer Rahmenfläche, `{total}` alle Felder.
+@export var framed_format: String = " · In Rahmen: {framed} / {total}"
+## Statt `framed_format`, wenn jedes Feld umrahmt ist; `{percent}` der Bonus auf alle Werte.
+@export var full_frame_format: String = " · Raster voll umrahmt: +{percent} % auf alle Werte"
 
 @export_group("Tooltip")
 ## Kantenlänge des Symbols neben dem Namen im Tooltip.
@@ -342,6 +347,8 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"category_bag_text": category_bag_text,
 		"category_station_text": category_station_text,
 		"occupancy_format": occupancy_format,
+		"framed_format": framed_format,
+		"full_frame_format": full_frame_format,
 		"tooltip_category_format": tooltip_category_format,
 		"category_gear_text": category_gear_text,
 		"category_jewel_text": category_jewel_text,

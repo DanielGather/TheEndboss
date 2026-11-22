@@ -1,56 +1,86 @@
 class_name FrameBonusCalc
 extends RefCounted
-## Reine Berechnung der Rahmenboni (PRD Juwelier 6). Nur das aktive Raster zählt: Der Aufrufer
-## übergibt nur dessen Einträge, im Lager wirkt kein Rahmen.
+## Reine Berechnung der Rahmenboni (PRD Juwelier 6, seit PRD_Rahmen_Umrandung 3.3 mit Typen). Nur
+## das aktive Raster zählt: Der Aufrufer übergibt nur dessen Einträge, im Lager wirkt kein Rahmen.
+## Rahmen liegen dort als Umrandung: Sie belegen keine Felder.
 ##
-## - Ein Ausrüstungs-Item liegt im Rahmen, wenn ALLE seine Felder auf Bonusfeldern desselben
-##   Rahmens liegen. Es bekommt dann `item_bonus`.
-## - Ein Rahmen ist voll, wenn jedes Bonusfeld von irgendeinem Item belegt ist (auch von einem
-##   Item, das nicht komplett drin liegt, oder von einem anderen Rahmen). Dann bekommen die Items
-##   im Rahmen zusätzlich `complete_item_bonus`. Beide Boni werden addiert, nicht multipliziert.
-## - Rahmen bekommen nie einen Rahmenbonus.
-## - Läge ein Item in mehreren Rahmen (mit echten Formen nicht möglich), zählt der Rahmen mit dem
-##   höchsten `item_bonus`.
+## - Ein Ausrüstungs-Item liegt im Rahmen, wenn ALLE seine Felder in der Fläche (den Bonusfeldern)
+##   desselben Rahmens liegen. Es bekommt auf jeden Wert des Typs des Rahmens den Bonus des Typs
+##   (`FrameTypeConfig.get_value_bonus`: ein Wert +25 %, zwei Werte je +15 %).
+## - Eine Fläche ist voll, wenn jedes ihrer Felder von einem Item belegt ist (nicht von einem
+##   Rahmen). Dann kommt `complete_bonus` auf dieselben Werte dazu.
+## - Liegt jedes Feld des Rasters in der Fläche eines Rahmens, bekommt jedes Item `full_grid_bonus`
+##   auf alle Werte, auch ohne eigenen Rahmen.
+## - Alle Boni werden addiert. Rahmen bekommen nie einen Rahmenbonus. Flächen überlappen sich nicht
+##   (`InventoryGrid`); läge ein Item doch in zweien, zählt die erste.
 
 
-## `frame_by_item_id` ordnet jedem Rahmen-Item seine Boni zu; `shape_by_item_id` jeder Ausrüstung
-## ihre Form. Einträge ohne Form wirken nicht.
+## `frame_by_item_id` sagt, welche Items Rahmen sind; `shape_by_item_id` gibt jeder Ausrüstung ihre
+## Form, `frame_types` den gespeicherten Typ je Rahmen (fehlend: der feste aus der Instanz-ID).
+## Einträge ohne Form wirken nicht.
 static func compute(
 	active_entries: Array[GridItemEntry],
 	shape_by_item_id: Dictionary[String, ItemShape],
-	frame_by_item_id: Dictionary[String, FrameDef]
+	frame_by_item_id: Dictionary[String, FrameDef],
+	frame_types: Dictionary[String, String],
+	type_config: FrameTypeConfig,
+	grid_size: Vector2i
 ) -> FrameBonusResult:
 	var result := FrameBonusResult.new()
-	var frames := _collect_frames(active_entries, shape_by_item_id, frame_by_item_id)
+	var frames := _collect_frames(
+		active_entries, shape_by_item_id, frame_by_item_id, frame_types, type_config
+	)
 	if frames.is_empty():
 		return result
 
-	var occupied_cells := _collect_occupied_cells(active_entries, shape_by_item_id)
+	var occupied_cells := _collect_item_cells(active_entries, shape_by_item_id, frame_by_item_id)
 	for frame in frames:
 		frame.status.filled_count = _count_filled(frame.bonus_cells, occupied_cells)
 		result.frame_statuses[frame.entry.instance_id] = frame.status
+	result.framed_cell_count = _count_framed_cells(frames, grid_size)
+	result.is_grid_full = result.framed_cell_count == grid_size.x * grid_size.y
+	if result.is_grid_full:
+		result.full_grid_bonus = type_config.full_grid_bonus
 
 	for grid_entry in active_entries:
 		if frame_by_item_id.has(grid_entry.item_id) or not shape_by_item_id.has(grid_entry.item_id):
 			continue
-		var frame := _find_best_frame(
+		var bonus := StatBlock.new()
+		var frame := _find_frame(
 			frames, shape_by_item_id[grid_entry.item_id].get_cells(), grid_entry.get_placement()
 		)
-		if frame == null:
-			continue
-		var bonus := frame.def.item_bonus
-		if frame.status.is_complete:
-			bonus += frame.def.complete_item_bonus
-		frame.status.item_instance_ids.append(grid_entry.instance_id)
-		result.item_multiplier[grid_entry.instance_id] = 1.0 + bonus
-		result.frame_of_item[grid_entry.instance_id] = frame.entry.instance_id
+		if frame != null:
+			_add_type_bonus(bonus, frame, type_config)
+			frame.status.item_instance_ids.append(grid_entry.instance_id)
+			result.frame_of_item[grid_entry.instance_id] = frame.entry.instance_id
+		if result.is_grid_full:
+			for definition in Stats.get_definitions():
+				bonus.set_value(
+					definition.key, bonus.get_value(definition.key) + result.full_grid_bonus
+				)
+		if frame != null or result.is_grid_full:
+			result.item_bonuses[grid_entry.instance_id] = bonus
 	return result
+
+
+## Der Bonus des Typs auf seine Werte; mit voller Fläche dazu `complete_bonus`.
+static func _add_type_bonus(
+	bonus: StatBlock, frame: _PlacedFrame, type_config: FrameTypeConfig
+) -> void:
+	var type_def := frame.status.type_def
+	var value_bonus := type_config.get_value_bonus(type_def)
+	if frame.status.is_complete:
+		value_bonus += type_config.complete_bonus
+	for stat_key in type_def.stats:
+		bonus.set_value(stat_key, bonus.get_value(stat_key) + value_bonus)
 
 
 static func _collect_frames(
 	active_entries: Array[GridItemEntry],
 	shape_by_item_id: Dictionary[String, ItemShape],
-	frame_by_item_id: Dictionary[String, FrameDef]
+	frame_by_item_id: Dictionary[String, FrameDef],
+	frame_types: Dictionary[String, String],
+	type_config: FrameTypeConfig
 ) -> Array[_PlacedFrame]:
 	var frames: Array[_PlacedFrame] = []
 	for grid_entry in active_entries:
@@ -62,18 +92,20 @@ static func _collect_frames(
 		var bonus_cells := InventoryGrid.get_bonus_cells(
 			shape.get_cells(), shape.get_bonus_cells(), grid_entry.get_placement()
 		)
-		frames.append(
-			_PlacedFrame.create(grid_entry, frame_by_item_id[grid_entry.item_id], bonus_cells)
-		)
+		var type_def := FrameTypeRoll.resolve(grid_entry.instance_id, frame_types, type_config)
+		frames.append(_PlacedFrame.create(grid_entry, type_def, bonus_cells))
 	return frames
 
 
-static func _collect_occupied_cells(
-	active_entries: Array[GridItemEntry], shape_by_item_id: Dictionary[String, ItemShape]
+## Die Felder der Items, die keine Rahmen sind (Rahmen liegen als Umrandung).
+static func _collect_item_cells(
+	active_entries: Array[GridItemEntry],
+	shape_by_item_id: Dictionary[String, ItemShape],
+	frame_by_item_id: Dictionary[String, FrameDef]
 ) -> Dictionary[Vector2i, bool]:
 	var occupied_cells: Dictionary[Vector2i, bool] = {}
 	for grid_entry in active_entries:
-		if not shape_by_item_id.has(grid_entry.item_id):
+		if frame_by_item_id.has(grid_entry.item_id) or not shape_by_item_id.has(grid_entry.item_id):
 			continue
 		var shape_cells := shape_by_item_id[grid_entry.item_id].get_cells()
 		for cell in InventoryGrid.get_occupied_cells(shape_cells, grid_entry.get_placement()):
@@ -91,19 +123,28 @@ static func _count_filled(
 	return filled_count
 
 
-## Der Rahmen mit dem höchsten `item_bonus`, in dessen Bonusfeldern das Item komplett liegt; null,
-## wenn es in keinem liegt. Bei Gleichstand gewinnt der erste.
-static func _find_best_frame(
+## Wie viele Felder des Rasters in der Fläche eines Rahmens liegen.
+static func _count_framed_cells(frames: Array[_PlacedFrame], grid_size: Vector2i) -> int:
+	var framed_count := 0
+	for row in grid_size.y:
+		for column in grid_size.x:
+			var cell := Vector2i(column, row)
+			for frame in frames:
+				if frame.bonus_cells.has(cell):
+					framed_count += 1
+					break
+	return framed_count
+
+
+## Der erste Rahmen, in dessen Fläche das Item komplett liegt; null, wenn es in keiner liegt.
+static func _find_frame(
 	frames: Array[_PlacedFrame], item_cells: Array[Vector2i], placement: GridPlacement
 ) -> _PlacedFrame:
 	var occupied_cells := InventoryGrid.get_occupied_cells(item_cells, placement)
-	var best_frame: _PlacedFrame = null
 	for frame in frames:
-		if not _lies_completely_in(occupied_cells, frame.bonus_cells):
-			continue
-		if best_frame == null or frame.def.item_bonus > best_frame.def.item_bonus:
-			best_frame = frame
-	return best_frame
+		if _lies_completely_in(occupied_cells, frame.bonus_cells):
+			return frame
+	return null
 
 
 static func _lies_completely_in(
@@ -115,22 +156,20 @@ static func _lies_completely_in(
 	return true
 
 
-## Ein Rahmen im Raster: Eintrag, Boni, seine Bonusfelder als Menge und der Füllstand.
+## Ein Rahmen im Raster: Eintrag, seine Bonusfelder als Menge und Füllstand samt Typ.
 class _PlacedFrame:
 	extends RefCounted
 
 	var entry: GridItemEntry
-	var def: FrameDef
 	var bonus_cells: Dictionary[Vector2i, bool] = {}
 	var status: FrameStatus
 
 	static func create(
-		frame_entry: GridItemEntry, frame_def: FrameDef, cells: Array[Vector2i]
+		frame_entry: GridItemEntry, frame_type: FrameTypeDef, cells: Array[Vector2i]
 	) -> _PlacedFrame:
 		var placed_frame := _PlacedFrame.new()
 		placed_frame.entry = frame_entry
-		placed_frame.def = frame_def
 		for cell in cells:
 			placed_frame.bonus_cells[cell] = true
-		placed_frame.status = FrameStatus.create(frame_entry.instance_id, cells.size())
+		placed_frame.status = FrameStatus.create(frame_entry.instance_id, cells.size(), frame_type)
 		return placed_frame

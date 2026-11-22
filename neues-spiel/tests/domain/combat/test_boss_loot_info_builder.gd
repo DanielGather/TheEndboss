@@ -41,7 +41,7 @@ func _warlock_items() -> Array[GridEquipmentItemDef]:
 ## Die Zeilen der Werte eines Items mit diesem Faktor, so wie die Karten nach dem Sieg sie zeigen.
 func _expected_stat_lines(item: GridEquipmentItemDef, factor: float) -> Array[String]:
 	var lines: Array[String] = []
-	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, factor)
+	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, null, factor)
 	for definition in Stats.get_definitions():
 		if stats.get_value(definition.key) != 0.0:
 			lines.append(ItemStatList.format_bonus(definition, stats.get_value(definition.key)))

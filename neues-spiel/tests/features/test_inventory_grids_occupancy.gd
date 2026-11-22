@@ -81,3 +81,43 @@ func test_the_captions_stand_above_the_grids() -> void:
 
 	assert_eq((grids.get_node("%ActiveCaption") as Label).text, "Nur Ausrüstung, Schmuck, Rahmen")
 	assert_eq((grids.get_node("%StorageCaption") as Label).text, "Alles hier zählt nicht für Werte")
+
+
+# Umrahmte Felder (PRD_Rahmen_Umrandung 3.3, Etappe 3): Keilrahmen bei (0, 0) mit 9 Feldern in der
+# Fläche; eine Fassung hat ein Feld in der Fläche, 48 Fassungen umrahmen das ganze Raster.
+
+
+func test_the_active_line_names_the_framed_cells() -> void:
+	var base := new_character_with_inventory({})
+	var active: Array[GridItemEntry] = [
+		GridItemEntry.create("frame-1", "copper_wedge_frame", 0, 0, 0),
+		GridItemEntry.create(HAT, "iron_hat", 1, 1, 0),
+	]
+	start_game_with(base.with_active_grid(active))
+
+	var grids := _build_grids()
+
+	assert_eq(
+		(grids.get_node("%ActiveOccupancyLabel") as Label).text,
+		"Belegt 4 / 48 Felder · In Rahmen: 9 / 48"
+	)
+
+
+func test_a_fully_framed_grid_names_its_bonus() -> void:
+	var base := new_character_with_inventory({})
+	var active: Array[GridItemEntry] = []
+	for row in 6:
+		for column in 8:
+			active.append(
+				GridItemEntry.create(
+					"setting-%d-%d" % [column, row], "copper_setting_frame", column - 1, row - 1, 0
+				)
+			)
+	start_game_with(base.with_active_grid(active))
+
+	var grids := _build_grids()
+
+	assert_eq(
+		(grids.get_node("%ActiveOccupancyLabel") as Label).text,
+		"Belegt 0 / 48 Felder · Raster voll umrahmt: +10 % auf alle Werte"
+	)

@@ -14,13 +14,13 @@ extends RefCounted
 ## `StatCalculator.scale_item_stats` wendet sie auf alle Werte an. So nennt die Anzeige am Item
 ## genau den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
 ## Rohstoff) hat keine Werte.
-## `frame_factor`: Faktor des Rahmens, in dem das Item liegt (`FrameBonusCalc`); 1.0 = keiner.
+## `frame_bonus`: Bonus der Rahmen je Wert (`FrameBonusResult.get_stat_bonus`); `null` = keiner.
 ## `quality_factor`: Faktor der Qualität (`QualityConfig.get_stat_factor`); 1.0 = Normal.
 static func compute_item_stats(
 	item_id: String,
 	upgrade_level: int,
 	game_content: GameContent,
-	frame_factor: float = 1.0,
+	frame_bonus: StatBlock = null,
 	quality_factor: float = 1.0
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
@@ -31,7 +31,7 @@ static func compute_item_stats(
 		item_id, upgrade_level, game_content.item_upgrade_config
 	)
 	return StatCalculator.scale_item_stats(
-		equipment.stats, upgrade_bonus_percent, frame_factor, quality_factor
+		equipment.stats, upgrade_bonus_percent, frame_bonus, quality_factor
 	)
 
 
@@ -43,16 +43,18 @@ static func compute_item_stats(
 ## Instanz (PRD Crafting-Qualität 4). `passive_bonus` sind die flachen Boni der
 ## vergebenen Knoten des Passivbaums (`PassiveAllocation.compute_bonus`); sie zählen wie
 ## Ausrüstung, `null` = keine. `passive_percent` sind seine Prozent-Boni
-## (`PassiveAllocation.compute_percent_bonus`).
+## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der
+## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
 	game_content: GameContent,
 	item_qualities: Dictionary[String, int] = {},
 	passive_bonus: StatBlock = null,
-	passive_percent: StatBlock = null
+	passive_percent: StatBlock = null,
+	frame_types: Dictionary[String, String] = {}
 ) -> FinalStats:
-	var frame_bonus := compute_frame_bonus(active_grid, game_content)
+	var frame_bonus := compute_frame_bonus(active_grid, game_content, frame_types)
 	var active_items: Array[ActiveItem] = []
 	for grid_entry in active_grid:
 		var upgrade_level := ItemUpgrade.get_item_upgrade_level(
@@ -65,7 +67,7 @@ static func compute_final_stats(
 			ActiveItem.create(
 				grid_entry.item_id,
 				upgrade_bonus_percent,
-				frame_bonus.get_item_multiplier(grid_entry.instance_id),
+				frame_bonus.get_stat_bonus(grid_entry.instance_id),
 				game_content.quality_config.get_stat_factor(
 					ItemQuality.get_tier(item_qualities, grid_entry.instance_id)
 				)
@@ -82,17 +84,23 @@ static func compute_final_stats(
 	)
 
 
-## Die Rahmenboni des aktiven Rasters. Ohne das Feature Juwelier wirken Rahmen nicht (PRD Juwelier
-## 8): Das Ergebnis ist dann leer, jeder Faktor 1.0.
+## Die Rahmenboni des aktiven Rasters mit den Typen der Rahmen (fehlend: der feste aus der
+## Instanz-ID). Ohne das Feature Juwelier wirken Rahmen nicht (PRD Juwelier 8): Das Ergebnis ist
+## dann leer.
 static func compute_frame_bonus(
-	active_grid: Array[GridItemEntry], game_content: GameContent
+	active_grid: Array[GridItemEntry],
+	game_content: GameContent,
+	frame_types: Dictionary[String, String] = {}
 ) -> FrameBonusResult:
 	if not is_jewelcrafting_enabled(game_content):
 		return FrameBonusResult.new()
 	return FrameBonusCalc.compute(
 		active_grid,
 		game_content.get_equipment_shapes_by_item_id(),
-		game_content.get_frames_by_item_id()
+		game_content.get_frames_by_item_id(),
+		frame_types,
+		game_content.frame_types,
+		game_content.inventory_grid_config.active_grid_size
 	)
 
 

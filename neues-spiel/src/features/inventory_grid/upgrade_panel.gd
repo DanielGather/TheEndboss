@@ -112,7 +112,7 @@ func refresh() -> void:
 				selected_entry.item_id,
 				current_level,
 				game_content,
-				1.0,
+				null,
 				_get_quality_factor(selected_entry)
 			)
 		)
@@ -135,7 +135,7 @@ func refresh() -> void:
 			selected_entry.item_id,
 			current_level + 1,
 			game_content,
-			1.0,
+			null,
 			_get_quality_factor(selected_entry)
 		)
 	)

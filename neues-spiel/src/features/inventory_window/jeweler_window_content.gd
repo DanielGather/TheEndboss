@@ -72,22 +72,24 @@ func _build_choice(recipe: JewelcraftingRecipeDef, skill_level: int) -> RecipeCh
 	var detail_lines: Array[String] = []
 	if output_item.frame != null:
 		group_title = jewelcrafting_ui_config.get_group_title(output_item.frame.catalog_group)
-		detail_lines = _build_frame_lines(output_item.frame)
+		detail_lines = _build_frame_lines(game_content.frame_types)
 	return RecipeChoice.from_recipe(
 		recipe, group_title, detail_lines, skill_level, game_content, _summary.ui_config
 	)
 
 
-## Die Boni eines Rahmens als eine Zeile (statt der Werte, die ein Rahmen nicht hat).
-func _build_frame_lines(frame: FrameDef) -> Array[String]:
+## Die Boni eines Rahmens als eine Zeile (statt der Werte, die ein Rahmen nicht hat): Sie hängen am
+## Typ, den der Juwelier würfelt (PRD_Rahmen_Umrandung 3.2).
+func _build_frame_lines(type_config: FrameTypeConfig) -> Array[String]:
 	var lines: Array[String] = [
 		(
 			ui_config
 			. frame_bonus_format
 			. format(
 				{
-					"placement": JewelcraftingRecipeDetail.format_bonus(frame.item_bonus),
-					"complete": JewelcraftingRecipeDetail.format_bonus(frame.complete_item_bonus),
+					"single": JewelcraftingRecipeDetail.format_bonus(type_config.single_stat_bonus),
+					"double": JewelcraftingRecipeDetail.format_bonus(type_config.double_stat_bonus),
+					"complete": JewelcraftingRecipeDetail.format_bonus(type_config.complete_bonus),
 				}
 			)
 		)
@@ -230,7 +232,7 @@ func _show_artwork_popup(output_item: GridEquipmentItemDef, jeweler_result: Jewe
 		add_child(_artwork_popup)
 	var quality_config := game_content.quality_config
 	var item_stats := CharacterStats.compute_item_stats(
-		output_item.id, 0, game_content, 1.0, quality_config.get_stat_factor(quality_look.tier)
+		output_item.id, 0, game_content, null, quality_config.get_stat_factor(quality_look.tier)
 	)
 	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
 

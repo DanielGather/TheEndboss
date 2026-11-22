@@ -114,7 +114,9 @@ func refresh() -> void:
 	var entries := _get_entries()
 	# Rahmen wirken nur im aktiven Raster; ohne das Feature Juwelier zeigt das Raster keinen.
 	if grid_name == GridLayouts.GridName.ACTIVE:
-		_frame_result = CharacterStats.compute_frame_bonus(entries, game_content)
+		_frame_result = CharacterStats.compute_frame_bonus(
+			entries, game_content, GameState.save_data.meta_progression.frame_types
+		)
 	var is_jewelcrafting_on := CharacterStats.is_jewelcrafting_enabled(game_content)
 	for grid_entry in entries:
 		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
@@ -360,7 +362,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 			item.id,
 			upgrade_level,
 			GameState.game_content,
-			_frame_result.get_item_multiplier(grid_entry.instance_id),
+			_frame_result.get_stat_bonus(grid_entry.instance_id),
 			GameState.game_content.quality_config.get_stat_factor(quality_tier)
 		)
 		_set_frame_look(view, grid_entry, equipment)
@@ -453,31 +455,41 @@ func _build_filter_text(container_def: ContainerDef) -> String:
 	return ui_config.bag_filter_separator.join(names)
 
 
-## Rahmenfarbe und Zusatzzeilen des Infokastens: für einen Rahmen seine Boni und der Stand, für ein
-## Item im Rahmen der Rahmenbonus.
+## Rahmenfarbe und Zusatzzeilen des Infokastens: für einen Rahmen sein Typ, seine Boni und der
+## Stand, für ein Item der Bonus seines Rahmens und der des voll umrahmten Rasters.
 func _set_frame_look(
 	view: GridItemView, grid_entry: GridItemEntry, item: GridEquipmentItemDef
 ) -> void:
-	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
+	var game_content := GameState.game_content
+	if not CharacterStats.is_jewelcrafting_enabled(game_content):
 		return
 	if item.frame != null:
 		view.tile_tint = _dim_if_in_storage(frame_ui_config.frame_color)
 		var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
+		var type_def := FrameTypeRoll.resolve(
+			grid_entry.instance_id,
+			GameState.save_data.meta_progression.frame_types,
+			game_content.frame_types
+		)
 		view.extra_tooltip_lines = FrameTooltipLines.for_frame(
-			item.frame, item.shape, status, frame_ui_config
+			type_def, item.shape, status, game_content.frame_types, frame_ui_config
 		)
 		return
 
+	var lines: Array[String] = []
 	var frame_instance_id: String = _frame_result.frame_of_item.get(grid_entry.instance_id, "")
-	if frame_instance_id.is_empty() or not _frame_items.has(frame_instance_id):
-		return
-	var frame_status := _frame_result.frame_statuses[frame_instance_id]
-	view.extra_tooltip_lines = FrameTooltipLines.for_item_in_frame(
-		_frame_items[frame_instance_id].display_name,
-		_frame_result.get_item_multiplier(grid_entry.instance_id),
-		frame_status.is_complete,
-		frame_ui_config
-	)
+	if not frame_instance_id.is_empty() and _frame_items.has(frame_instance_id):
+		lines.append(
+			FrameTooltipLines.for_item_in_frame(
+				_frame_items[frame_instance_id].display_name,
+				_frame_result.frame_statuses[frame_instance_id],
+				game_content.frame_types,
+				frame_ui_config
+			)
+		)
+	if _frame_result.is_grid_full:
+		lines.append(FrameTooltipLines.for_full_grid(game_content.frame_types, frame_ui_config))
+	view.extra_tooltip_lines = lines
 
 
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).

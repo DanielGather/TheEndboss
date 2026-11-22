@@ -2,7 +2,9 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 8): Mit `features.jewelcrafting = false` geben Rahmen keinen
 # Bonus, und das Spiel rechnet trotzdem fehlerfrei. Erwartet (iron_hat gibt +5 Leben): im Keilrahmen
-# 5,5 mit dem Flag, 5,0 ohne.
+# vom Typ Leben (+25 %, PRD_Rahmen_Umrandung) 6,25 mit dem Flag, 5,0 ohne.
+
+const LIFE_TYPE: Dictionary[String, String] = {"frame-1": "leben"}
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -29,15 +31,19 @@ func _base_hp(content: GameContent) -> float:
 func test_with_the_feature_on_the_frame_gives_its_bonus() -> void:
 	var content := _content_with(true)
 
-	var final_stats := CharacterStats.compute_final_stats(_active_grid(), {}, content)
+	var final_stats := CharacterStats.compute_final_stats(
+		_active_grid(), {}, content, {}, null, null, LIFE_TYPE
+	)
 
-	assert_almost_eq(final_stats.max_hp.total, _base_hp(content) + 5.5, 0.0001)
+	assert_almost_eq(final_stats.max_hp.total, _base_hp(content) + 6.25, 0.0001)
 
 
 func test_with_the_feature_off_the_frame_gives_no_bonus() -> void:
 	var content := _content_with(false)
 
-	var final_stats := CharacterStats.compute_final_stats(_active_grid(), {}, content)
+	var final_stats := CharacterStats.compute_final_stats(
+		_active_grid(), {}, content, {}, null, null, LIFE_TYPE
+	)
 
 	assert_almost_eq(final_stats.max_hp.total, _base_hp(content) + 5.0, 0.0001)
 	assert_eq(final_stats.max_hp.frame_bonus, 0.0)
@@ -47,6 +53,8 @@ func test_without_feature_flags_the_frame_still_works() -> void:
 	var content := (load(GAME_CONTENT_PATH) as GameContent).duplicate() as GameContent
 	content.feature_flags = null
 
-	var final_stats := CharacterStats.compute_final_stats(_active_grid(), {}, content)
+	var final_stats := CharacterStats.compute_final_stats(
+		_active_grid(), {}, content, {}, null, null, LIFE_TYPE
+	)
 
-	assert_almost_eq(final_stats.max_hp.total, _base_hp(content) + 5.5, 0.0001)
+	assert_almost_eq(final_stats.max_hp.total, _base_hp(content) + 6.25, 0.0001)

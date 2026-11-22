@@ -49,7 +49,7 @@ func show_item(
 		_name_label.text = look.name_text
 		_name_label.add_theme_color_override(&"font_color", look.color)
 		var factor := game_content.quality_config.get_stat_factor(quality)
-		_stat_list.show_stats(StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, factor))
+		_stat_list.show_stats(StatCalculator.scale_item_stats(item.stats, 0.0, null, factor))
 	_choose_button.disabled = not is_enabled
 
 

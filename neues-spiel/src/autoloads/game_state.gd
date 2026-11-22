@@ -193,7 +193,8 @@ func get_final_stats() -> FinalStats:
 		game_content,
 		save_data.item_qualities,
 		_compute_meta_bonus(),
-		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes())
+		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes()),
+		save_data.meta_progression.frame_types
 	)
 
 

@@ -71,18 +71,27 @@ extends Resource
 @export var complete_fill_format: String = "%d / %d ✓"
 ## Zeile im Infokasten des Rahmens; `%d` ist die Zahl der Bonusfelder.
 @export var tooltip_bonus_cells_format: String = "Bonusfelder: %d"
-## Zeile im Infokasten des Rahmens; `%s` ist der Platzierungsbonus in Prozent.
-@export var tooltip_item_bonus_format: String = "+%s %% auf Items im Rahmen"
-## Zeile im Infokasten des Rahmens; `%s` ist der Vollständigkeitsbonus in Prozent.
-@export var tooltip_complete_bonus_format: String = "Voll: weitere +%s %%"
+## Zeile im Infokasten des Rahmens: sein Typ (PRD_Rahmen_Umrandung 3.2); `{type}` Name des Typs.
+@export var tooltip_type_format: String = "Typ: {type}"
+## Zeile im Infokasten des Rahmens; `{stats}` die Werte des Typs, `{percent}` sein Bonus.
+@export var tooltip_type_bonus_format: String = "{stats} +{percent} % für Items in der Fläche"
+## Zeile im Infokasten des Rahmens; `{percent}` der Bonus einer vollen Fläche.
+@export var tooltip_complete_bonus_format: String = "Volle Fläche: weitere +{percent} %"
 ## Zeile im Infokasten des Rahmens im aktiven Raster; `%d` belegte, dann `%d` alle Bonusfelder.
 @export var tooltip_fill_format: String = "%d / %d belegt"
 ## Zeile im Infokasten des Rahmens im Lager.
 @export var tooltip_storage_hint: String = "Wirkt nur im aktiven Inventar"
-## Zeile im Infokasten eines Items im Rahmen; `%s` Name des Rahmens, dann `%s` Bonus in Prozent.
-@export var tooltip_in_frame_format: String = "%s: +%s %%"
-## Wie `tooltip_in_frame_format`, wenn der Rahmen voll ist.
-@export var tooltip_in_frame_complete_format: String = "%s: +%s %% (voll)"
+## Zeile im Infokasten eines Items im Rahmen; `{frame}` Name des Rahmens, `{type}` sein Typ,
+## `{stats}` die Werte des Typs, `{percent}` der Bonus darauf.
+@export var tooltip_in_frame_format: String = "{frame} ({type}): {stats} +{percent} %"
+## Wie `tooltip_in_frame_format`, wenn die Fläche voll ist.
+@export
+var tooltip_in_frame_complete_format: String = "{frame} ({type}): {stats} +{percent} % (voll)"
+## Zeile im Infokasten jedes Items, wenn das ganze aktive Raster umrahmt ist; `{percent}` der
+## Bonus auf alle Werte.
+@export var tooltip_full_grid_format: String = "Raster voll umrahmt: +{percent} % auf alle Werte"
+## Trennt die Namen zweier Werte eines Typs ("Krit-Chance und Krit-Schaden").
+@export var stats_joiner: String = " und "
 
 @export_group("Vorschau")
 ## Kantenlänge eines Felds in der Formvorschau, in Pixeln.
@@ -157,12 +166,14 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"fill_format": fill_format,
 		"complete_fill_format": complete_fill_format,
 		"tooltip_bonus_cells_format": tooltip_bonus_cells_format,
-		"tooltip_item_bonus_format": tooltip_item_bonus_format,
+		"tooltip_type_format": tooltip_type_format,
+		"tooltip_type_bonus_format": tooltip_type_bonus_format,
 		"tooltip_complete_bonus_format": tooltip_complete_bonus_format,
 		"tooltip_fill_format": tooltip_fill_format,
 		"tooltip_storage_hint": tooltip_storage_hint,
 		"tooltip_in_frame_format": tooltip_in_frame_format,
 		"tooltip_in_frame_complete_format": tooltip_in_frame_complete_format,
+		"tooltip_full_grid_format": tooltip_full_grid_format,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():

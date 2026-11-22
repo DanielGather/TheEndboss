@@ -1,16 +1,16 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Juwelier 6.1 Punkt 7 und 8): Der Rahmenfaktor wird mit dem
-# Upgrade-Bonus multipliziert: wert x (1 + upgrade) x (1 + item_bonus + complete_item_bonus). Das
-# PRD rechnet mit einem Qualitätsbonus; es gibt keine Qualität im Spiel, an ihrer Stelle steht der
-# Upgrade-Bonus (siehe docs/migration/NOTES.md).
+# Neu, ohne TS-Vorlage (PRD Juwelier 6.1 Punkt 7 und 8, seit PRD_Rahmen_Umrandung 3.3 mit Typen):
+# Der Rahmenbonus wirkt je Wert und wird mit dem Upgrade-Bonus multipliziert:
+# wert x (1 + upgrade) x (1 + Rahmenbonus dieses Werts).
 #
 # Erwartete Werte (aus der Config, von Hand): iron_hat (2x2) gibt +5 Leben und +0,05 Regeneration.
-# Der Keilrahmen hat bei Spalte 1, Zeile 1 ein 2x2-Bonusfeld: Der Hut dort bekommt +10 %, also
-# 5,5 Leben. Upgrade-Stufe 1 des Huts: +5 %, also 5 x 1,05 x 1,10 = 5,775.
+# Der Keilrahmen hat bei Spalte 1, Zeile 1 ein 2x2-Bonusfeld; mit dem Typ Leben (ein Wert, +25 %)
+# bekommt der Hut dort 6,25 Leben, die Regeneration bleibt. Upgrade-Stufe 1: 5 x 1,05 x 1,25.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.0001
+const LIFE_TYPE: Dictionary[String, String] = {"frame-1": "leben"}
 
 var _game_content: GameContent
 
@@ -29,18 +29,20 @@ func _wedge_with_hat(hat_column: int, hat_row: int) -> Array[GridItemEntry]:
 func _final_stats(
 	active_grid: Array[GridItemEntry], item_upgrades: Dictionary[String, int] = {}
 ) -> FinalStats:
-	return CharacterStats.compute_final_stats(active_grid, item_upgrades, _game_content)
+	return CharacterStats.compute_final_stats(
+		active_grid, item_upgrades, _game_content, {}, null, null, LIFE_TYPE
+	)
 
 
 func _base_hp() -> float:
 	return _game_content.character_config.get_range(Stats.StatKey.MAX_HP).default_value
 
 
-func test_an_item_in_the_frame_gets_plus_10_percent_on_its_values() -> void:
+func test_an_item_in_the_frame_gets_the_bonus_of_the_type_on_that_value() -> void:
 	var final_stats := _final_stats(_wedge_with_hat(1, 1))
 
-	assert_almost_eq(final_stats.max_hp.total, _base_hp() + 5.5, CLOSE_ENOUGH)
-	assert_almost_eq(final_stats.hp_regen.flat_bonus, 0.055, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.max_hp.total, _base_hp() + 6.25, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.hp_regen.flat_bonus, 0.05, CLOSE_ENOUGH, "anderer Wert")
 
 
 func test_an_item_outside_the_frame_gets_no_bonus() -> void:
@@ -53,15 +55,15 @@ func test_an_item_outside_the_frame_gets_no_bonus() -> void:
 func test_the_frame_part_is_listed_separately_in_the_breakdown() -> void:
 	var breakdown := _final_stats(_wedge_with_hat(1, 1)).max_hp
 
-	assert_almost_eq(breakdown.flat_bonus, 5.5, CLOSE_ENOUGH, "Ausrüstung samt Rahmen")
-	assert_almost_eq(breakdown.frame_bonus, 0.5, CLOSE_ENOUGH, "davon der Rahmen")
+	assert_almost_eq(breakdown.flat_bonus, 6.25, CLOSE_ENOUGH, "Ausrüstung samt Rahmen")
+	assert_almost_eq(breakdown.frame_bonus, 1.25, CLOSE_ENOUGH, "davon der Rahmen")
 
 
 func test_the_frame_bonus_is_multiplied_with_the_upgrade_bonus() -> void:
 	var upgrade_percent := ItemUpgrade.get_upgrade_bonus_percent(
 		"iron_hat", 1, _game_content.item_upgrade_config
 	)
-	var expected_hp := 5.0 * (1.0 + upgrade_percent / 100.0) * 1.10
+	var expected_hp := 5.0 * (1.0 + upgrade_percent / 100.0) * 1.25
 
 	var final_stats := _final_stats(_wedge_with_hat(1, 1), {"hat-1": 1})
 
@@ -74,10 +76,13 @@ func test_the_frame_itself_gives_no_values() -> void:
 	assert_almost_eq(final_stats.max_hp.total, _base_hp(), CLOSE_ENOUGH)
 
 
-func test_the_item_tooltip_values_include_the_frame_factor() -> void:
-	var stats := CharacterStats.compute_item_stats("iron_hat", 0, _game_content, 1.10)
+func test_the_item_tooltip_values_include_the_frame_bonus_per_value() -> void:
+	var bonus := StatBlock.with_values({Stats.StatKey.MAX_HP: 0.10})
+
+	var stats := CharacterStats.compute_item_stats("iron_hat", 0, _game_content, bonus)
 
 	assert_almost_eq(stats.max_hp, 5.5, CLOSE_ENOUGH)
+	assert_almost_eq(stats.hp_regen, 0.05, CLOSE_ENOUGH)
 
 
 func test_the_item_tooltip_values_without_a_frame_are_unchanged() -> void:

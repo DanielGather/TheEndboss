@@ -54,7 +54,7 @@ func test_gear_counts_like_equipment_with_quality_and_upgrades() -> void:
 		"warlock_chestplate",
 		3,
 		_content,
-		1.0,
+		null,
 		_content.quality_config.get_stat_factor(ItemQuality.Tier.MASTERWORK)
 	)
 

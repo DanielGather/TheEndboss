@@ -1,11 +1,13 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier v2, Abschnitt 9, "Endwerte"): Schmuck wirkt nur im aktiven
-# Raster, und eine Fassung gibt dem Ring +10 % (bei vollem Rahmen +20 %) auf seinen Wert.
+# Raster, und eine Fassung vom Typ Präzision gibt dem Ring +25 % (bei voller Fläche +35 %) auf seine
+# Krit-Chance (PRD_Rahmen_Umrandung).
 # Erwartet aus der Config (von Hand): Kupferring +0,015 Krit-Chance, Kupferkette +0,05 Krit-Schaden,
 # Siegelring +0,01 Krit-Chance und +0,03 Krit-Schaden. Die Fassung (copper_setting_frame) hat ein
-# einziges Bonusfeld in der Mitte (Spalte 1, Zeile 1) und gibt +10 % und weitere +10 % bei vollem
-# Rahmen; ihr einziges Bonusfeld ist mit einem Ring sofort voll, also +20 %.
+# einziges Bonusfeld in der Mitte (Spalte 1, Zeile 1); mit einem Ring ist es sofort voll: +35 %.
+
+const PRECISION: Dictionary[String, String] = {"frame-1": "praezision"}
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.00001
@@ -18,7 +20,9 @@ func before_all() -> void:
 
 
 func _final_stats(active_grid: Array[GridItemEntry]) -> FinalStats:
-	return CharacterStats.compute_final_stats(active_grid, {}, _game_content)
+	return CharacterStats.compute_final_stats(
+		active_grid, {}, _game_content, {}, null, null, PRECISION
+	)
 
 
 func _base_crit_chance() -> float:
@@ -57,7 +61,7 @@ func test_the_signet_ring_gives_both_crit_values() -> void:
 	assert_almost_eq(final_stats.crit_damage.total, _base_crit_damage() + 0.03, CLOSE_ENOUGH)
 
 
-func test_a_ring_in_a_setting_frame_gets_the_full_frame_bonus_of_20_percent() -> void:
+func test_a_ring_in_a_setting_frame_gets_the_full_frame_bonus_of_35_percent() -> void:
 	var final_stats := _final_stats(
 		[
 			GridFixture.entry("frame-1", "copper_setting_frame", 0, 0),
@@ -66,7 +70,7 @@ func test_a_ring_in_a_setting_frame_gets_the_full_frame_bonus_of_20_percent() ->
 	)
 
 	assert_almost_eq(
-		final_stats.crit_chance.total, _base_crit_chance() + 0.015 * 1.20, CLOSE_ENOUGH
+		final_stats.crit_chance.total, _base_crit_chance() + 0.015 * 1.35, CLOSE_ENOUGH
 	)
 
 

@@ -3,8 +3,9 @@ extends ItemGridBoardTestCase
 ## Gemeinsame Hilfen der Tests von Rahmen im Raster (`ItemGridBoard`).
 # Neu, ohne TS-Vorlage (PRD Juwelier 9.1 bis 9.3 und 13): Rahmen im Raster. Erwartet (von Hand aus
 # den Configs): Der Kupferne Keilrahmen hat 9 Bonusfelder (Spalte, Zeile): (1,1) (2,1) (3,1) /
-# (1,2) (2,2) (3,2) (4,2) / (2,3) (3,3), +10 % für Items im Rahmen, weitere +10 % bei vollem Rahmen.
-# iron_hat (2x2, +5 Leben) bei (1,1) belegt 4 Bonusfelder: "4 / 9", +10 %, also 5,5 Leben.
+# (1,2) (2,2) (3,2) (4,2) / (2,3) (3,3). Beide Keilrahmen haben den Typ Leben
+# (PRD_Rahmen_Umrandung): +25 % Leben für Items in der Fläche, weitere +10 % bei voller Fläche.
+# iron_hat (2x2, +5 Leben) bei (1,1) belegt 4 Bonusfelder: "4 / 9", +25 %, also 6,25 Leben.
 # Voller Rahmen: iron_hat bei (1,1), iron_shoulders (3x1) einmal gedreht bei (3,1) auf den Feldern
 # (3,1) (3,2) (3,3), warlock_ring bei (4,2) und warlock_necklace bei (2,3): zusammen 4+3+1+1 = 9.
 # Die Rahmenfarbe, die Dämpfung im Lager und die Texte stehen in `FrameUiConfig`.
@@ -28,7 +29,12 @@ func _frame_entry() -> GridItemEntry:
 
 func _start_with(active: Array[GridItemEntry], storage: Array[GridItemEntry]) -> void:
 	var base := new_character_with_inventory({})
-	start_game_with(base.with_active_grid(active).with_storage_grid(storage))
+	var life_types: Dictionary[String, String] = {FRAME: "leben", STORAGE_FRAME: "leben"}
+	start_game_with(
+		base.with_active_grid(active).with_storage_grid(storage).with_meta_progression(
+			base.meta_progression.with_frame_types(life_types)
+		)
+	)
 
 
 func _start_with_hat_in_the_frame() -> void:

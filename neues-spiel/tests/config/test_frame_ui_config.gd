@@ -66,12 +66,14 @@ func test_an_empty_text_is_rejected() -> void:
 		"fill_format",
 		"complete_fill_format",
 		"tooltip_bonus_cells_format",
-		"tooltip_item_bonus_format",
+		"tooltip_type_format",
+		"tooltip_type_bonus_format",
 		"tooltip_complete_bonus_format",
 		"tooltip_fill_format",
 		"tooltip_storage_hint",
 		"tooltip_in_frame_format",
 		"tooltip_in_frame_complete_format",
+		"tooltip_full_grid_format",
 	]:
 		var config := FrameUiConfig.new()
 		config.set(text_name, " ")

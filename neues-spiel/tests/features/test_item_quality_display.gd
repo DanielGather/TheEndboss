@@ -133,9 +133,13 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 		GridItemEntry.create(RING, "copper_ring", 1, 1, 0),
 	]
 	var qualities: Dictionary[String, int] = {RING: TIER.MASTERWORK}
+	var precision: Dictionary[String, String] = {"frame-1": "praezision"}
 	start_game_with(
-		base.with_active_grid(active).with_quality_data(
-			qualities, {} as Dictionary[String, String], {}
+		(
+			base
+			. with_active_grid(active)
+			. with_quality_data(qualities, {} as Dictionary[String, String], {})
+			. with_meta_progression(base.meta_progression.with_frame_types(precision))
 		)
 	)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
@@ -144,6 +148,6 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 
 	assert_string_contains(
 		first_stat.text,
-		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0216),
+		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0243),
 		"1,5 % x 1,2 x 1,2 = 2,16 %"
 	)

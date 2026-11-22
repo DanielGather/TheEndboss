@@ -73,7 +73,7 @@ func show_recipe(
 		owned_quantity
 	)
 
-	_show_frame_parts(output_item)
+	_show_frame_parts(output_item, game_content.frame_types)
 	_show_stats(output_item)
 
 	_materials.show_materials(recipe.inputs, game_content, inventory)
@@ -90,7 +90,7 @@ func show_quality_line(line_text: String) -> void:
 
 
 ## Ein Rahmen zeigt Formvorschau und Boni, Schmuck (kein Rahmen) zeigt stattdessen seine Werte.
-func _show_frame_parts(output_item: GridEquipmentItemDef) -> void:
+func _show_frame_parts(output_item: GridEquipmentItemDef, type_config: FrameTypeConfig) -> void:
 	var is_frame := output_item.frame != null
 	for frame_only_node: CanvasItem in [
 		_shape_heading,
@@ -109,10 +109,11 @@ func _show_frame_parts(output_item: GridEquipmentItemDef) -> void:
 	_preview.show_shape(output_item.shape)
 	_bonus_cells_label.text = ui_config.bonus_cells_format % _preview.get_bonus_cells().size()
 	_placement_bonus_label.text = (
-		ui_config.placement_bonus_format % format_bonus(output_item.frame.item_bonus)
+		ui_config.placement_bonus_format
+		% [format_bonus(type_config.single_stat_bonus), format_bonus(type_config.double_stat_bonus)]
 	)
 	_complete_bonus_label.text = (
-		ui_config.complete_bonus_format % format_bonus(output_item.frame.complete_item_bonus)
+		ui_config.complete_bonus_format % format_bonus(type_config.complete_bonus)
 	)
 
 

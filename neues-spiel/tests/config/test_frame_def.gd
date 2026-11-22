@@ -1,8 +1,8 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Juwelier): `FrameDef` hält die Boni eines Rahmens, der Kupferne
-# Keilrahmen (`copper_wedge_frame`) ist der erste. Erwartete Werte stehen im PRD, Abschnitt 7:
-# +10 % für Items im Rahmen, weitere +10 % bei vollem Rahmen, 11 Rahmenfelder, 9 Bonusfelder.
+# Neu, ohne TS-Vorlage (PRD Juwelier): `FrameDef` macht ein Item zum Rahmen, der Kupferne Keilrahmen
+# (`copper_wedge_frame`) ist der erste: 11 Rahmenfelder, 9 Bonusfelder (PRD, Abschnitt 7). Die Boni
+# hängen seit PRD_Rahmen_Umrandung am gewürfelten Typ (test_frame_type_config.gd).
 
 const WEDGE_PATH: String = "res://src/config/items/copper_wedge_frame.tres"
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
@@ -22,8 +22,6 @@ func test_the_wedge_frame_has_the_values_of_the_prd() -> void:
 	assert_eq(wedge.id, "copper_wedge_frame")
 	assert_eq(wedge.display_name, "Kupferner Keilrahmen")
 	assert_eq(wedge.equipment_slot, GridEquipmentItemDef.EquipmentSlot.FRAME)
-	assert_eq(wedge.frame.item_bonus, 0.1)
-	assert_eq(wedge.frame.complete_item_bonus, 0.1)
 	assert_eq(wedge.shape.get_cells().size(), 11)
 	assert_eq(wedge.shape.get_bonus_cells().size(), 9)
 
@@ -39,18 +37,6 @@ func test_the_game_content_with_the_wedge_frame_is_valid() -> void:
 
 	assert_true(content.get_item("copper_wedge_frame") is GridEquipmentItemDef)
 	assert_eq(content.validate(), [] as Array[String])
-
-
-func test_negative_bonuses_are_rejected() -> void:
-	var frame := FrameDef.new()
-	frame.item_bonus = -0.1
-	frame.complete_item_bonus = -0.2
-
-	var problems := frame.validate()
-
-	assert_eq(problems.size(), 2)
-	assert_string_contains(problems[0], "item_bonus")
-	assert_string_contains(problems[1], "complete_item_bonus")
 
 
 func test_the_default_frame_is_valid() -> void:

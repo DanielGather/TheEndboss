@@ -18,9 +18,12 @@ extends Resource
 @export var pick_recipe_button_text: String = "Rezept wählen …"
 ## Infozeile über den Fächern; `{ingots}` Barren beim Juwelier.
 @export var stock_format: String = "Beim Juwelier: {ingots} Barren"
-## Zeile bei einem Rahmen statt der Werte; `{placement}` Bonus für Items im Rahmen, `{complete}`
-## weiterer Bonus bei vollem Rahmen (je mit Vorzeichen und Prozent, z. B. "+10 %").
-@export var frame_bonus_format: String = "Im Rahmen {placement} · voll weitere {complete}"
+## Zeile bei einem Rahmen statt der Werte (PRD_Rahmen_Umrandung 3.2): `{single}` Bonus eines Typs
+## mit einem Wert, `{double}` je Wert eines Typs mit zwei, `{complete}` weiterer Bonus bei voller
+## Fläche (je mit Vorzeichen und Prozent, z. B. "+25 %").
+@export var frame_bonus_format: String = (
+	"Typ gewürfelt: ein Wert {single} · zwei Werte je {double}" + " · volle Fläche {complete}"
+)
 
 @export_group("Kurzmeldungen")
 ## Nach dem Einfüllen; `%d` Barren.
@@ -62,7 +65,7 @@ func validate() -> Array[String]:
 		"crafted_format": ["{item}", "{quality}"],
 		"crafted_normal_format": ["{item}"],
 		"crafted_frame_format": ["{item}", "{type}"],
-		"frame_bonus_format": ["{placement}", "{complete}"],
+		"frame_bonus_format": ["{single}", "{double}", "{complete}"],
 	}
 	for format_name in placeholders:
 		for placeholder: String in placeholders[format_name]:

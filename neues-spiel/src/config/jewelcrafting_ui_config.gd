@@ -41,8 +41,9 @@ extends Resource
 var shape_legend: String = "Kupferfarben: Rahmen. Getönt: Bonusfelder, hier legst du Items hinein."
 ## Überschrift über den Boni (angezeigt in Großbuchstaben).
 @export var bonus_heading: String = "Boni"
-## Platzierungsbonus; `%s` ist der Prozentwert mit Vorzeichen, z. B. "+10 %".
-@export var placement_bonus_format: String = "Platzierungsbonus %s auf Items im Rahmen"
+## Bonus des gewürfelten Typs (PRD_Rahmen_Umrandung 3.2); zuerst `%s` für einen Wert, dann `%s`
+## je Wert bei zweien, mit Vorzeichen, z. B. "+25 %".
+@export var placement_bonus_format: String = "Typ gewürfelt: ein Wert %s, zwei je %s"
 ## Vollständigkeitsbonus; `%s` ist der Prozentwert mit Vorzeichen, z. B. "+10 %".
 @export var complete_bonus_format: String = "Voll (alle Bonusfelder belegt): weitere %s"
 ## Anzahl der Bonusfelder; `%d` ist die Zahl.

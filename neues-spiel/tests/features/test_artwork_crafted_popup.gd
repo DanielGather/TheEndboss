@@ -61,7 +61,7 @@ func test_the_popup_shows_the_stats_with_the_artwork_bonus() -> void:
 	start_game_with(new_character_with_inventory({"ingot_copper": 2}))
 	var ring_stats := (GameState.game_content.get_item("copper_ring") as GridEquipmentItemDef).stats
 	var expected_list := autofree(ItemStatList.new()) as ItemStatList
-	expected_list.show_stats(StatCalculator.scale_item_stats(ring_stats, 0.0, 1.0, 1.3))
+	expected_list.show_stats(StatCalculator.scale_item_stats(ring_stats, 0.0, null, 1.3))
 
 	_craft_ring_as(panel, TIER.ARTWORK, "twin_fire")
 

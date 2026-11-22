@@ -177,7 +177,7 @@ func test_choosing_the_frame_shows_shape_bonuses_and_material() -> void:
 	assert_eq(preview.get_bonus_cells().size(), 9)
 	assert_eq(_label(panel, "BonusCellsLabel").text, "9 Bonusfelder")
 	assert_eq(
-		_label(panel, "PlacementBonusLabel").text, "Platzierungsbonus +10 % auf Items im Rahmen"
+		_label(panel, "PlacementBonusLabel").text, "Typ gewürfelt: ein Wert +25 %, zwei je +15 %"
 	)
 	assert_eq(
 		_label(panel, "CompleteBonusLabel").text, "Voll (alle Bonusfelder belegt): weitere +10 %"

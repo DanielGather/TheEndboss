@@ -6,6 +6,22 @@ extends Resource
 ## Alle Typen; jede ID nur einmal.
 @export var types: Array[FrameTypeDef] = []
 
+@export_group("Wirkung")
+## Bonus eines Typs mit einem Wert auf diesen Wert der Items ganz in der Fläche (0,25 = +25 %).
+@export var single_stat_bonus: float = 0.25
+## Bonus eines Typs mit zwei Werten auf jeden der beiden (0,15 = je +15 %).
+@export var double_stat_bonus: float = 0.15
+## Zusätzlich auf dieselben Werte, wenn jedes Feld der Fläche von einem Item belegt ist.
+@export var complete_bonus: float = 0.10
+## Auf alle Werte jedes Items im aktiven Raster, wenn jedes Feld des Rasters in der Fläche eines
+## Rahmens liegt.
+@export var full_grid_bonus: float = 0.10
+
+
+## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche).
+func get_value_bonus(type_def: FrameTypeDef) -> float:
+	return single_stat_bonus if type_def.stats.size() == 1 else double_stat_bonus
+
 
 ## Der Typ mit dieser ID, oder `null`.
 func get_type(type_id: String) -> FrameTypeDef:
@@ -20,6 +36,16 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if types.is_empty():
 		problems.append("types ist leer.")
+	var bonuses: Dictionary[String, float] = {
+		"single_stat_bonus": single_stat_bonus,
+		"double_stat_bonus": double_stat_bonus,
+		"complete_bonus": complete_bonus,
+		"full_grid_bonus": full_grid_bonus,
+	}
+	for bonus_name in bonuses:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(bonus_name, bonuses[bonus_name])
+		)
 	var seen_ids: Array[String] = []
 	for index in types.size():
 		var type_def := types[index]

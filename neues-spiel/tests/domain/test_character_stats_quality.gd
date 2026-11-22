@@ -3,12 +3,14 @@ extends GutTest
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 4, Etappe 4): Die Qualität ist ein eigener Faktor je
 # Instanz: Basiswert x Qualität x (1 + Upgrade-%) x Rahmenfaktor. Erwartet aus Config und PRD (von
 # Hand): Kupferring +0,015 Krit-Chance; Qualität Gut +5 %, Erlesen +10 %, Meisterwerk +20 %,
-# Kunstwerk +30 %; Upgrade-Stufe 1 des Kupferrings +5 %; Fassung mit belegtem Bonusfeld +20 %.
-# Beispiel des PRDs: Meisterwerk im vollen Rahmen = 1,5 % x 1,2 x 1,2 = 2,16 %.
+# Kunstwerk +30 %; Upgrade-Stufe 1 des Kupferrings +5 %; Fassung vom Typ Präzision (Krit-Chance)
+# mit belegtem Bonusfeld +35 % (25 % Typ, 10 % volle Fläche, PRD_Rahmen_Umrandung). Meisterwerk im
+# vollen Rahmen = 1,5 % x 1,2 x 1,35 = 2,43 %.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.000001
 const TIER := ItemQuality.Tier
+const PRECISION: Dictionary[String, String] = {"frame-1": "praezision"}
 
 var _game_content: GameContent
 
@@ -28,7 +30,9 @@ func _crit_chance_with(
 ) -> float:
 	return (
 		CharacterStats
-		. compute_final_stats(active_grid, upgrades, _game_content, qualities)
+		. compute_final_stats(
+			active_grid, upgrades, _game_content, qualities, null, null, PRECISION
+		)
 		. crit_chance
 		. total
 	)
@@ -92,10 +96,10 @@ func test_the_quality_scales_every_value_of_the_signet_ring() -> void:
 	)
 
 
-func test_a_masterwork_ring_in_a_full_frame_gives_2_16_percent() -> void:
+func test_a_masterwork_ring_in_a_full_frame_gives_2_43_percent() -> void:
 	var crit_chance := _crit_chance_with(_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK})
 
-	assert_almost_eq(crit_chance, _base_crit_chance() + 0.0216, CLOSE_ENOUGH)
+	assert_almost_eq(crit_chance, _base_crit_chance() + 0.0243, CLOSE_ENOUGH)
 
 
 func test_quality_upgrade_and_frame_are_multiplied() -> void:
@@ -103,23 +107,30 @@ func test_quality_upgrade_and_frame_are_multiplied() -> void:
 		_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK}, {"ring-1": 1}
 	)
 
-	# 0,015 x 1,2 (Meisterwerk) x 1,05 (Upgrade-Stufe 1) x 1,2 (voller Rahmen) = 0,02268.
-	assert_almost_eq(crit_chance, _base_crit_chance() + 0.02268, CLOSE_ENOUGH)
+	# 0,015 x 1,2 (Meisterwerk) x 1,05 (Upgrade-Stufe 1) x 1,35 (voller Rahmen) = 0,025515.
+	assert_almost_eq(crit_chance, _base_crit_chance() + 0.025515, CLOSE_ENOUGH)
 
 
 func test_the_frame_part_of_the_breakdown_includes_the_quality() -> void:
 	var final_stats := CharacterStats.compute_final_stats(
-		_ring_in_a_setting_frame(), {}, _game_content, {"ring-1": TIER.MASTERWORK}
+		_ring_in_a_setting_frame(),
+		{},
+		_game_content,
+		{"ring-1": TIER.MASTERWORK},
+		null,
+		null,
+		PRECISION
 	)
 
-	# Ausrüstung 0,015 x 1,2 x 1,2 = 0,0216, davon der Rahmen 0,015 x 1,2 x 0,2 = 0,0036.
-	assert_almost_eq(final_stats.crit_chance.flat_bonus, 0.0216, CLOSE_ENOUGH)
-	assert_almost_eq(final_stats.crit_chance.frame_bonus, 0.0036, CLOSE_ENOUGH)
+	# Ausrüstung 0,015 x 1,2 x 1,35 = 0,0243, davon der Rahmen 0,015 x 1,2 x 0,35 = 0,0063.
+	assert_almost_eq(final_stats.crit_chance.flat_bonus, 0.0243, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.crit_chance.frame_bonus, 0.0063, CLOSE_ENOUGH)
 
 
 func test_the_tooltip_values_equal_the_contribution_to_the_final_stats() -> void:
+	var frame_bonus := StatBlock.with_values({Stats.StatKey.CRIT_CHANCE: 0.35})
 	var tooltip_stats := CharacterStats.compute_item_stats(
-		"copper_ring", 1, _game_content, 1.2, 1.2
+		"copper_ring", 1, _game_content, frame_bonus, 1.2
 	)
 
 	var final_contribution := (

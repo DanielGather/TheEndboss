@@ -65,7 +65,7 @@ static func _build_items(
 
 static func _build_item(item: GridEquipmentItemDef, quality_factor: float) -> InfoSection:
 	var section := InfoSection.create(item.display_name, InfoSection.Category.BOSS_LOOT)
-	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, 1.0, quality_factor)
+	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, null, quality_factor)
 	for definition in Stats.get_definitions():
 		var value := stats.get_value(definition.key)
 		if value == 0.0:

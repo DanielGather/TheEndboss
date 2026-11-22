@@ -2,12 +2,16 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Rahmenkatalog 7): Die 18 neuen Rahmen aus den `.tres`-Dateien gegen die
 # Tabelle des PRD (`FrameCatalogFixture`): Namen, Gruppe, Zahl der Rahmen- und Bonusfelder, Kosten,
-# XP, Level und Boni; dazu je Rahmen die Beispiel-Füllung (volle Belegung, Faktor 1,20 für alle
-# Items) und ohne ein Item (nicht voll, Faktor 1,10). Kosten, XP und Level der Rahmen stehen seit
-# PRD Juwelier v2 in test_frame_recipes.gd; der Keilrahmen gehört zur Gruppe Groß und kostet 20.
+# XP und Level; dazu je Rahmen die Beispiel-Füllung (volle Belegung) und ohne ein Item (nicht voll).
+# Seit PRD_Rahmen_Umrandung haben die Rahmen hier den Typ Krit (zwei Werte, je +15 %, voll +10 %
+# dazu). Kosten, XP und Level der Rahmen stehen seit PRD Juwelier v2 in test_frame_recipes.gd; der
+# Keilrahmen gehört zur Gruppe Groß und kostet 20.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.00001
+const CRIT: Dictionary[String, String] = {"frame": "krit"}
+## Groß genug, dass keine Füllung das ganze Raster umrahmt.
+const WIDE_GRID: Vector2i = Vector2i(20, 20)
 
 var _content: GameContent
 
@@ -47,7 +51,14 @@ func _compute(entries: Array[GridItemEntry]) -> FrameBonusResult:
 		var frame_item := _frame_item(frame_row[0])
 		shapes[frame_item.id] = frame_item.shape
 		frame_by_item_id[frame_item.id] = frame_item.frame
-	return FrameBonusCalc.compute(entries, shapes, frame_by_item_id)
+	return FrameBonusCalc.compute(
+		entries, shapes, frame_by_item_id, CRIT, _content.frame_types, WIDE_GRID
+	)
+
+
+func _crit_bonus(result: FrameBonusResult, instance_id: String) -> float:
+	var bonus := result.get_stat_bonus(instance_id)
+	return bonus.get_value(Stats.StatKey.CRIT_CHANCE) if bonus != null else 0.0
 
 
 func test_the_catalog_has_18_new_frames_and_the_wedge_in_the_content() -> void:
@@ -90,8 +101,6 @@ func test_every_frame_has_its_own_frame_def_with_the_start_bonuses() -> void:
 	var seen_defs: Array[FrameDef] = []
 	for frame_row: Array in FrameCatalogFixture.catalog():
 		var frame_def := _frame_item(frame_row[0]).frame
-		assert_eq(frame_def.item_bonus, 0.10, frame_row[0])
-		assert_eq(frame_def.complete_item_bonus, 0.10, frame_row[0])
 		assert_false(seen_defs.has(frame_def), "%s teilt seine FrameDef" % frame_row[0])
 		seen_defs.append(frame_def)
 
@@ -145,7 +154,7 @@ func test_every_example_filling_fills_its_frame_completely() -> void:
 		assert_true(status.is_complete, "%s: voll" % frame_id)
 
 
-func test_in_a_full_frame_every_item_gets_plus_20_percent() -> void:
+func test_in_a_full_frame_every_item_gets_the_type_and_the_full_area() -> void:
 	for frame_row: Array in FrameCatalogFixture.catalog():
 		var frame_id: String = frame_row[0]
 		var result := _compute(_build_entries(frame_id))
@@ -153,14 +162,14 @@ func test_in_a_full_frame_every_item_gets_plus_20_percent() -> void:
 		var placements: Array = FrameCatalogFixture.fillings()[frame_id]
 		for placement_index in placements.size():
 			assert_almost_eq(
-				result.get_item_multiplier("item-%d" % placement_index),
-				1.20,
+				_crit_bonus(result, "item-%d" % placement_index),
+				0.25,
 				CLOSE_ENOUGH,
 				"%s, Item %d" % [frame_id, placement_index]
 			)
 
 
-func test_with_one_item_less_the_frame_is_not_full_and_gives_plus_10_percent() -> void:
+func test_with_one_item_less_the_frame_is_not_full_and_gives_only_the_type() -> void:
 	for frame_row: Array in FrameCatalogFixture.catalog():
 		var frame_id: String = frame_row[0]
 		var result := _compute(_build_entries(frame_id, 0))
@@ -169,8 +178,8 @@ func test_with_one_item_less_the_frame_is_not_full_and_gives_plus_10_percent() -
 		var placements: Array = FrameCatalogFixture.fillings()[frame_id]
 		for placement_index: int in range(1, placements.size()):
 			assert_almost_eq(
-				result.get_item_multiplier("item-%d" % placement_index),
-				1.10,
+				_crit_bonus(result, "item-%d" % placement_index),
+				0.15,
 				CLOSE_ENOUGH,
 				"%s, Item %d" % [frame_id, placement_index]
 			)
