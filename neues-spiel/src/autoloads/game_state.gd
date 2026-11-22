@@ -617,6 +617,53 @@ func destroy_item(instance_id: String) -> Outcome:
 	return Outcome.success()
 
 
+## Schmilzt Ausrüstung ein (PRD Einschmelzen): Barren, Essenz und Berufs-XP kommen zurück,
+## Upgrade-Stufe, Qualität und geprägte Relikte der Stücke verschwinden. `ItemSalvage` entscheidet;
+## passt der Ertrag nicht in Taschen und Lager, ändert sich nichts. Erfolg: der `SalvagePlan`.
+func salvage_items(instance_ids: Array[String]) -> Outcome:
+	var plan := check_salvage(instance_ids)
+	if not plan.is_ok:
+		return plan
+
+	var salvage_plan := plan as SalvagePlan
+	var salvaged := ItemSalvage.apply_salvage(_crafting_state(), salvage_plan, game_content)
+	var item_upgrades: Dictionary[String, int] = save_data.item_upgrades.duplicate()
+	var relics := save_data.meta_progression.relics
+	for instance_id in salvage_plan.instance_ids:
+		item_upgrades.erase(instance_id)
+		if not relics.get_sockets(instance_id).is_empty():
+			relics = relics.with_sockets(instance_id, [] as Array[MintedRelic])
+	var salvaged_state := salvaged.state
+	var updated_save_data := (
+		save_data
+		. with_skills(salvaged_state.skills)
+		. with_holdings(salvaged_state.holdings)
+		. with_item_upgrades(item_upgrades)
+		. with_quality_data(
+			salvaged_state.item_qualities,
+			salvaged_state.item_artwork_effects,
+			salvaged_state.quality_pity
+		)
+	)
+	if relics != save_data.meta_progression.relics:
+		updated_save_data = updated_save_data.with_meta_progression(
+			save_data.meta_progression.with_relics(relics)
+		)
+	_replace_save_data(updated_save_data)
+	_add_events(salvaged.events)
+	_request_save()
+	return plan
+
+
+## Was das Einschmelzen dieser Stücke brächte, ohne etwas zu ändern: der `SalvagePlan` oder der
+## Grund, warum es nicht geht.
+func check_salvage(instance_ids: Array[String]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemSalvage.plan_salvage(_crafting_state(), instance_ids, game_content)
+
+
 ## Die Relikte der Items im aktiven Raster für einen Dungeon-Lauf (PRD_Sockel_Praegen 7), wie
 ## `get_active_artwork_effects`: gleiche nur einmal (bester Wurf), nicht passende wirken nicht. Der
 ## Bosskampf fragt das nie.
