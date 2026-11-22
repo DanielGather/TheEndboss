@@ -330,20 +330,17 @@ func _validate_stations() -> Array[String]:
 	return problems
 
 
-## Das Einschmelzen, wenn es eine Config gibt: Sie prüft sich selbst, und die Essenz ist ein
+## Das Einschmelzen, wenn es eine Config gibt: Sie prüft sich selbst, und jede Essenz ist ein
 ## Material, das es gibt.
 func _validate_salvage() -> Array[String]:
 	var problems: Array[String] = []
 	if salvage_config == null:
 		return problems
 	_append_prefixed(problems, "salvage_config", salvage_config.validate())
-	if not get_item(salvage_config.essence_item_id) is StackableItemDef:
-		problems.append(
-			(
-				'salvage_config: essence_item_id "%s" ist kein Material.'
-				% salvage_config.essence_item_id
-			)
-		)
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
+		var essence_id := salvage_config.get_essence_item_id(tier)
+		if not get_item(essence_id) is StackableItemDef:
+			problems.append('salvage_config: Essenz "%s" ist kein Material.' % essence_id)
 	return problems
 
 

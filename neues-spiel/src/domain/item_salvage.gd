@@ -1,7 +1,7 @@
 class_name ItemSalvage
 extends RefCounted
 ## Einschmelzen von Ausrüstung (PRD Einschmelzen, neu, nicht in TheIdle): Ein überflüssiges Stück
-## gibt einen Teil seiner Barren und Berufs-XP zurück und dazu Schmelzessenz nach seiner Qualität.
+## gibt einen Teil seiner Barren und Berufs-XP zurück und dazu eine Essenz nach seiner Qualität.
 ## Zwei reine Schritte (Regel 5), kein I/O:
 ##   1. `plan_salvage`  - ENTSCHEIDUNG: Sind es Ausrüstungsstücke im Besitz, und passt alles, was
 ##      zurückkommt, in Taschen und Lager?
@@ -10,13 +10,13 @@ extends RefCounted
 
 
 ## Was ein Stück dieser Art und Stufe zurückgibt. Barren und XP kommen aus dem Rezept, das das Stück
-## herstellt (Schmiede oder Juwelier); ohne Rezept gibt es nur Essenz.
+## herstellt (Schmiede oder Juwelier); ohne Rezept gibt es nur die Essenz.
 static func get_yield(
 	item_id: String, tier: ItemQuality.Tier, game_content: GameContent
 ) -> SalvageYield:
 	var config := game_content.salvage_config
 	var salvage_yield := SalvageYield.create_empty()
-	salvage_yield.essence = config.get_essence(tier)
+	salvage_yield.essences[config.get_essence_item_id(tier)] = 1
 	var recipe := _find_recipe(item_id, game_content)
 	if recipe == null:
 		return salvage_yield
@@ -65,8 +65,7 @@ static func plan_salvage(
 		holdings = holdings.without_instance(instance_id)
 
 	var returned: Dictionary[String, int] = total_yield.ingots.duplicate()
-	if total_yield.essence > 0:
-		returned[game_content.salvage_config.essence_item_id] = total_yield.essence
+	returned.merge(total_yield.essences)
 	for material_id in returned:
 		var insertion := holdings.with_material_added(
 			material_id, returned[material_id], game_content

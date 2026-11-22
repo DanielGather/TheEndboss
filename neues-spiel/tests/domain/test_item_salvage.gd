@@ -1,10 +1,10 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1/3.2, Etappe 1): `ItemSalvage`. Inhalt aus der kleinen
+# Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1/3.2): `ItemSalvage`. Inhalt aus der kleinen
 # `ContentFixture`: iron_hat kostet 3 Kupferbarren und gibt 30 Schmiede-XP, test_ring (Juwelier)
 # 5 Kupferbarren und 20 XP, boss_hat hat kein Rezept. Die Zahlen der Config stehen hier im Test.
-# Erwartet bei 40 % Barren und 25 % XP: iron_hat -> 1 Barren (1,2), 8 XP (7,5);
-# test_ring -> 2 Barren, 5 XP. Essenz: Normal 1, Gut 1, Erlesen 2, Meisterwerk 4, Kunstwerk 8.
+# Erwartet bei 20 % Barren und 20 % XP: iron_hat -> 1 Barren (0,6), 6 XP; test_ring -> 1 Barren,
+# 4 XP. Essenz je Stück: Normal und Gut klein, Erlesen mittel, Meisterwerk groß, Kunstwerk prächtig.
 
 const TIER := ItemQuality.Tier
 
@@ -13,13 +13,11 @@ func _content() -> GameContent:
 	var content := ContentFixture.build_content()
 	var ring := ContentFixture.build_equipment("test_ring")
 	ring.equipment_slot = GridEquipmentItemDef.EquipmentSlot.RING
-	content.items.append_array(
-		[
-			ContentFixture.build_stackable("smelt_essence"),
-			ring,
-			ContentFixture.build_equipment("boss_hat")
-		]
-	)
+	for essence_id: String in [
+		"essence_small", "essence_medium", "essence_large", "essence_splendid"
+	]:
+		content.items.append(ContentFixture.build_stackable(essence_id))
+	content.items.append_array([ring, ContentFixture.build_equipment("boss_hat")])
 	var ring_recipe := JewelcraftingRecipeDef.new()
 	ring_recipe.id = "craft_test_ring"
 	ring_recipe.output_item_id = "test_ring"
@@ -27,14 +25,13 @@ func _content() -> GameContent:
 	ring_recipe.inputs = [RecipeInput.create("ingot_copper", 5)]
 	content.jewelcrafting_recipes = [ring_recipe]
 	var config := SalvageConfig.new()
-	config.ingot_refund_share = 0.4
-	config.xp_refund_share = 0.25
-	config.essence_item_id = "smelt_essence"
-	config.essence_normal = 1
-	config.essence_good = 1
-	config.essence_fine = 2
-	config.essence_masterwork = 4
-	config.essence_artwork = 8
+	config.ingot_refund_share = 0.2
+	config.xp_refund_share = 0.2
+	config.essence_normal_item_id = "essence_small"
+	config.essence_good_item_id = "essence_small"
+	config.essence_fine_item_id = "essence_medium"
+	config.essence_masterwork_item_id = "essence_large"
+	config.essence_artwork_item_id = "essence_splendid"
 	content.salvage_config = config
 	return content
 
@@ -71,35 +68,41 @@ func test_the_yield_of_a_crafted_item_rounds_the_ingots_and_the_xp() -> void:
 	var salvage_yield := ItemSalvage.get_yield("iron_hat", TIER.NORMAL, _content())
 
 	assert_eq(salvage_yield.ingots, {"ingot_copper": 1} as Dictionary[String, int])
-	assert_eq(salvage_yield.essence, 1)
-	assert_eq(salvage_yield.xp_by_skill, {Skills.SkillType.SMITHING: 8})
+	assert_eq(salvage_yield.essences, {"essence_small": 1} as Dictionary[String, int])
+	assert_eq(salvage_yield.xp_by_skill, {Skills.SkillType.SMITHING: 6})
 
 
 func test_the_jeweler_recipe_gives_xp_to_the_jeweler() -> void:
 	var salvage_yield := ItemSalvage.get_yield("test_ring", TIER.NORMAL, _content())
 
-	assert_eq(salvage_yield.ingots, {"ingot_copper": 2} as Dictionary[String, int])
-	assert_eq(salvage_yield.xp_by_skill, {Skills.SkillType.JEWELCRAFTING: 5})
+	assert_eq(salvage_yield.ingots, {"ingot_copper": 1} as Dictionary[String, int])
+	assert_eq(salvage_yield.xp_by_skill, {Skills.SkillType.JEWELCRAFTING: 4})
 
 
-func test_the_essence_grows_with_the_quality() -> void:
+func test_the_size_of_the_essence_grows_with_the_quality() -> void:
 	var content := _content()
-	var expected: Dictionary[ItemQuality.Tier, int] = {
-		TIER.NORMAL: 1, TIER.GOOD: 1, TIER.FINE: 2, TIER.MASTERWORK: 4, TIER.ARTWORK: 8
+	var expected: Dictionary[ItemQuality.Tier, String] = {
+		TIER.NORMAL: "essence_small",
+		TIER.GOOD: "essence_small",
+		TIER.FINE: "essence_medium",
+		TIER.MASTERWORK: "essence_large",
+		TIER.ARTWORK: "essence_splendid",
 	}
 
 	for tier: ItemQuality.Tier in expected:
 		assert_eq(
-			ItemSalvage.get_yield("iron_hat", tier, content).essence, expected[tier], str(tier)
+			ItemSalvage.get_yield("iron_hat", tier, content).essences,
+			{expected[tier]: 1} as Dictionary[String, int],
+			str(tier)
 		)
 
 
-func test_an_item_without_recipe_gives_only_essence() -> void:
+func test_an_item_without_recipe_gives_only_the_essence() -> void:
 	var salvage_yield := ItemSalvage.get_yield("boss_hat", TIER.FINE, _content())
 
 	assert_true(salvage_yield.ingots.is_empty())
 	assert_true(salvage_yield.xp_by_skill.is_empty())
-	assert_eq(salvage_yield.essence, 2)
+	assert_eq(salvage_yield.essences, {"essence_medium": 1} as Dictionary[String, int])
 
 
 func test_a_half_ingot_is_rounded_up() -> void:
@@ -113,6 +116,13 @@ func test_a_half_ingot_is_rounded_up() -> void:
 	)
 
 
+func test_less_than_half_an_ingot_gives_none() -> void:
+	var content := _content()
+	content.salvage_config.ingot_refund_share = 0.1
+
+	assert_true(ItemSalvage.get_yield("iron_hat", TIER.NORMAL, content).ingots.is_empty())
+
+
 func test_the_plan_sums_up_all_items_and_puts_the_materials_into_the_storage() -> void:
 	var state := _state({"hat-2": TIER.MASTERWORK})
 
@@ -121,13 +131,17 @@ func test_the_plan_sums_up_all_items_and_puts_the_materials_into_the_storage() -
 	assert_true(plan.is_ok, plan.message)
 	var salvage_plan := plan as SalvagePlan
 	assert_eq(salvage_plan.total_yield.ingots, {"ingot_copper": 2} as Dictionary[String, int])
-	assert_eq(salvage_plan.total_yield.essence, 1 + 4 + 1)
-	assert_eq(salvage_plan.total_yield.xp_by_skill, {Skills.SkillType.SMITHING: 16})
+	assert_eq(
+		salvage_plan.total_yield.essences,
+		{"essence_small": 2, "essence_large": 1} as Dictionary[String, int]
+	)
+	assert_eq(salvage_plan.total_yield.xp_by_skill, {Skills.SkillType.SMITHING: 12})
 	assert_false(salvage_plan.holdings_after.has_instance("hat-1"))
 	assert_false(salvage_plan.holdings_after.has_instance("hat-2"))
 	assert_false(salvage_plan.holdings_after.has_instance("boss-1"))
 	assert_eq(salvage_plan.holdings_after.count_of("ingot_copper"), 2)
-	assert_eq(salvage_plan.holdings_after.count_of("smelt_essence"), 6)
+	assert_eq(salvage_plan.holdings_after.count_of("essence_small"), 2)
+	assert_eq(salvage_plan.holdings_after.count_of("essence_large"), 1)
 
 
 func test_an_item_of_the_active_grid_may_be_salvaged() -> void:
@@ -140,7 +154,9 @@ func test_an_item_of_the_active_grid_may_be_salvaged() -> void:
 func test_a_double_id_counts_once() -> void:
 	var plan := ItemSalvage.plan_salvage(_state(), _ids(["hat-1", "hat-1"]), _content())
 
-	assert_eq((plan as SalvagePlan).total_yield.essence, 1)
+	assert_eq(
+		(plan as SalvagePlan).total_yield.essences, {"essence_small": 1} as Dictionary[String, int]
+	)
 
 
 func test_nothing_selected_is_refused() -> void:
@@ -194,8 +210,8 @@ func test_apply_takes_the_items_credits_the_xp_and_forgets_their_quality() -> vo
 	var result := ItemSalvage.apply_salvage(state, plan, content)
 
 	assert_false(result.state.holdings.has_instance("hat-1"))
-	assert_eq(result.state.skills.smithing.xp, 8)
-	assert_eq(result.state.skills.jewelcrafting.xp, 5)
+	assert_eq(result.state.skills.smithing.xp, 6)
+	assert_eq(result.state.skills.jewelcrafting.xp, 4)
 	assert_eq(result.state.item_qualities, {"hat-2": TIER.GOOD} as Dictionary[String, int])
 	assert_true(result.state.item_artwork_effects.is_empty())
 

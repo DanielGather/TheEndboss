@@ -1,47 +1,45 @@
 class_name SalvageConfig
 extends Resource
 ## Die Regeln des Einschmelzens (PRD Einschmelzen 3.1): Wie viel von Barren und Berufs-XP eines
-## hergestellten Stücks zurückkommt und wie viel Schmelzessenz jede Qualitätsstufe bringt. Welche
-## Barren und XP ein Stück gekostet hat, steht im Rezept, das es herstellt.
+## hergestellten Stücks zurückkommt und welche Essenz jede Qualitätsstufe bringt (eine je Stück).
+## Welche Barren und XP ein Stück gekostet hat, steht im Rezept, das es herstellt.
 
 @export_group("Rückgabe")
-## Anteil der Barren aus dem Rezept des Stücks, je Zutat gerundet (0,4 = 40 %: 3 Barren → 1). Unter
+## Anteil der Barren aus dem Rezept des Stücks, je Zutat gerundet (0,2 = 20 %: 3 Barren → 1). Unter
 ## 1, sonst wäre Herstellen gratis. Ein Stück ohne Rezept (Beute) gibt keine Barren.
-@export_range(0.0, 1.0, 0.01) var ingot_refund_share: float = 0.4
+@export_range(0.0, 1.0, 0.01) var ingot_refund_share: float = 0.2
 ## Anteil der XP des Rezepts, die sein Beruf (Schmieden oder Juwelier) beim Einschmelzen bekommt,
-## gerundet (0,25: 48 XP → 12).
-@export_range(0.0, 1.0, 0.01) var xp_refund_share: float = 0.25
+## gerundet (0,2: 48 XP → 10).
+@export_range(0.0, 1.0, 0.01) var xp_refund_share: float = 0.2
 
-@export_group("Schmelzessenz")
-## Item-ID der Schmelzessenz, ein Material.
-@export var essence_item_id: String = "smelt_essence"
-## Essenz für ein Stück der Stufe Normal.
-@export var essence_normal: int = 1
-## Essenz für ein Stück der Stufe Gut.
-@export var essence_good: int = 1
-## Essenz für ein Stück der Stufe Erlesen.
-@export var essence_fine: int = 2
-## Essenz für ein Meisterwerk.
-@export var essence_masterwork: int = 4
-## Essenz für ein Kunstwerk.
-@export var essence_artwork: int = 8
+@export_group("Essenz je Qualität")
+## Item-ID der Essenz für ein Stück der Stufe Normal.
+@export var essence_normal_item_id: String = "essence_small"
+## Item-ID der Essenz für ein Stück der Stufe Gut.
+@export var essence_good_item_id: String = "essence_small"
+## Item-ID der Essenz für ein Stück der Stufe Erlesen.
+@export var essence_fine_item_id: String = "essence_medium"
+## Item-ID der Essenz für ein Meisterwerk.
+@export var essence_masterwork_item_id: String = "essence_large"
+## Item-ID der Essenz für ein Kunstwerk.
+@export var essence_artwork_item_id: String = "essence_splendid"
 
 
-## Wie viel Essenz ein Stück dieser Stufe bringt.
-func get_essence(tier: ItemQuality.Tier) -> int:
+## Die Item-ID der Essenz, die ein Stück dieser Stufe bringt.
+func get_essence_item_id(tier: ItemQuality.Tier) -> String:
 	match tier:
 		ItemQuality.Tier.GOOD:
-			return essence_good
+			return essence_good_item_id
 		ItemQuality.Tier.FINE:
-			return essence_fine
+			return essence_fine_item_id
 		ItemQuality.Tier.MASTERWORK:
-			return essence_masterwork
+			return essence_masterwork_item_id
 		ItemQuality.Tier.ARTWORK:
-			return essence_artwork
-	return essence_normal
+			return essence_artwork_item_id
+	return essence_normal_item_id
 
 
-## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Essenz ein Material ist, prüft
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Essenzen Materialien sind, prüft
 ## `GameContent`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -53,18 +51,9 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("xp_refund_share", xp_refund_share, 0.0, 1.0)
 	)
-	if essence_item_id.is_empty():
-		problems.append("essence_item_id fehlt.")
-	var essence_amounts: Dictionary[String, int] = {
-		"essence_normal": essence_normal,
-		"essence_good": essence_good,
-		"essence_fine": essence_fine,
-		"essence_masterwork": essence_masterwork,
-		"essence_artwork": essence_artwork,
-	}
-	for amount_name in essence_amounts:
-		if essence_amounts[amount_name] < 0:
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
+		if get_essence_item_id(tier).is_empty():
 			problems.append(
-				"%s darf nicht negativ sein (ist %d)." % [amount_name, essence_amounts[amount_name]]
+				"Die Essenz für %s fehlt (essence_*_item_id)." % ItemQuality.get_key_name(tier)
 			)
 	return problems
