@@ -17,6 +17,8 @@ extends VBoxContainer
 
 ## Texte und Breite des Fensters.
 @export var ui_config: UpgradeUiConfig
+## Texte des Einschmelzens (Knopf, Rückfrage, Ertrag).
+@export var salvage_ui_config: SalvageUiConfig
 
 var _selected_instance_id: String = ""
 ## Zeilen zur Qualität des gewählten Items (Stufe, bei einem Kunstwerk der Effekt) unter der Stufe.
@@ -41,6 +43,12 @@ var _quality_labels: Array[Label] = []
 @onready var _confirm_destroy_button: Button = %ConfirmDestroyButton
 @onready var _cancel_destroy_button: Button = %CancelDestroyButton
 @onready var _feedback_label: Label = %FeedbackLabel
+@onready var _salvage_button: Button = %SalvageButton
+@onready var _confirm_salvage: VBoxContainer = %ConfirmSalvage
+@onready var _confirm_salvage_label: Label = %ConfirmSalvageLabel
+@onready var _confirm_salvage_button: Button = %ConfirmSalvageButton
+@onready var _cancel_salvage_button: Button = %CancelSalvageButton
+@onready var _salvage_done_label: Label = %SalvageDoneLabel
 
 
 func _ready() -> void:
@@ -57,6 +65,13 @@ func _ready() -> void:
 	_destroy_button.pressed.connect(_on_destroy_button_pressed)
 	_confirm_destroy_button.pressed.connect(_on_confirm_destroy_pressed)
 	_cancel_destroy_button.pressed.connect(_hide_destroy_confirmation)
+	_salvage_button.text = salvage_ui_config.salvage_button
+	_confirm_salvage_button.text = salvage_ui_config.confirm_button
+	_cancel_salvage_button.text = salvage_ui_config.cancel_button
+	_salvage_button.pressed.connect(_on_salvage_button_pressed)
+	_confirm_salvage_button.pressed.connect(_on_confirm_salvage_pressed)
+	_cancel_salvage_button.pressed.connect(_hide_salvage_confirmation)
+	_salvage_done_label.visible = false
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.inventory_changed.connect(refresh)
 	GameState.item_upgrades_changed.connect(refresh)
@@ -69,7 +84,11 @@ func _ready() -> void:
 func show_selection(instance_id: String) -> void:
 	_selected_instance_id = instance_id
 	_feedback_label.visible = false
+	# Nach dem Einschmelzen ist nichts mehr gewählt; die Meldung bleibt, bis man etwas anderes wählt.
+	if not instance_id.is_empty():
+		_salvage_done_label.visible = false
 	_hide_destroy_confirmation()
+	_hide_salvage_confirmation()
 	refresh()
 
 
@@ -82,7 +101,9 @@ func refresh() -> void:
 		return
 
 	var game_content := GameState.game_content
-	if game_content.get_item(selected_entry.item_id) is RelicItemDef:
+	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
+	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
+	if is_relic:
 		_show_relic(selected_entry)
 		return
 	var item := game_content.get_item(selected_entry.item_id) as GridEquipmentItemDef
@@ -243,6 +264,66 @@ func _on_confirm_destroy_pressed() -> void:
 func _hide_destroy_confirmation() -> void:
 	_destroy_button.visible = true
 	_confirm_destroy.visible = false
+
+
+## Einschmelzen fragt erst nach und zeigt, was zurückkommt (PRD Einschmelzen 3.5).
+func _on_salvage_button_pressed() -> void:
+	var selected_entry := _find_selected_entry()
+	if selected_entry == null:
+		return
+
+	var ids: Array[String] = [selected_entry.instance_id]
+	var check := GameState.check_salvage(ids)
+	if not check.is_ok:
+		_feedback_label.visible = true
+		_feedback_label.text = check.message
+		return
+	var item := GameState.game_content.get_item(selected_entry.item_id)
+	var question_lines: Array[String] = [
+		salvage_ui_config.confirm_format.format({"name": item.display_name})
+	]
+	question_lines.append_array(
+		SalvageYieldText.build_lines(
+			(check as SalvagePlan).total_yield, GameState.game_content, salvage_ui_config
+		)
+	)
+	if ItemUpgrade.get_item_upgrade_level(GameState.save_data.item_upgrades, ids[0]) > 0:
+		question_lines.append(salvage_ui_config.upgrade_not_refunded)
+	var relic_count := GameState.get_relics().get_sockets(ids[0]).size()
+	if relic_count > 0:
+		question_lines.append(salvage_ui_config.relics_lost_format.format({"count": relic_count}))
+	_confirm_salvage_label.text = "\n".join(question_lines)
+	_hide_destroy_confirmation()
+	_salvage_button.visible = false
+	_confirm_salvage.visible = true
+
+
+func _on_confirm_salvage_pressed() -> void:
+	_hide_salvage_confirmation()
+	if _selected_instance_id.is_empty():
+		return
+
+	var ids: Array[String] = [_selected_instance_id]
+	var outcome := GameState.salvage_items(ids)
+	AudioService.play(SoundEvent.Id.UI_ITEM_DESTROYED if outcome.is_ok else SoundEvent.Id.UI_DENY)
+	if not outcome.is_ok:
+		_feedback_label.visible = true
+		_feedback_label.text = outcome.message
+		return
+	_salvage_done_label.text = salvage_ui_config.done_format.format(
+		{
+			"yield":
+			SalvageYieldText.build_line(
+				(outcome as SalvagePlan).total_yield, GameState.game_content, salvage_ui_config
+			)
+		}
+	)
+	_salvage_done_label.visible = true
+
+
+func _hide_salvage_confirmation() -> void:
+	_confirm_salvage.visible = false
+	_salvage_button.visible = true
 
 
 func _on_load_state_changed(_new_state: int) -> void:
