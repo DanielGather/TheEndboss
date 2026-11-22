@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/inventory_grid/bulk_salvage_content.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="2_config"]
+
+[node name="BulkSalvageContent" type="VBoxContainer"]
+custom_minimum_size = Vector2(300, 0)
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="TierRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="TierLabel" type="Label" parent="TierRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TierOption" type="OptionButton" parent="TierRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IncludeUpgradedCheck" type="CheckBox" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NeverLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="PreviewLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SalvageButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ConfirmBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmLabel" type="Label" parent="ConfirmBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="ConfirmBox"]
+layout_mode = 2
+
+[node name="ConfirmButton" type="Button" parent="ConfirmBox/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelButton" type="Button" parent="ConfirmBox/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
