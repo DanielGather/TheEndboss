@@ -6,10 +6,12 @@
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
 [ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="5_stats"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="6_materials"]
+[ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="7_salvage"]
 
 [node name="UpgradePanel" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
+salvage_ui_config = ExtResource("7_salvage")
 
 [node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
 unique_name_in_owner = true
@@ -81,6 +83,33 @@ layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 size_flags_horizontal = 0
 
+[node name="SalvageButton" type="Button" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ConfirmSalvage" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmSalvageLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmSalvage"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmSalvageButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmSalvage"]
+layout_mode = 2
+
+[node name="ConfirmSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="DestroyButton" type="Button" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -122,4 +151,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="SalvageDoneLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
