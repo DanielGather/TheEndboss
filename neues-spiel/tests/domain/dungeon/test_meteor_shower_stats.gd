@@ -182,13 +182,13 @@ func test_without_the_worldbreaker_there_is_no_knockback_and_the_normal_warning(
 # Wandlungen Sternenregen und Glutkrater (PRD Fähigkeiten-Wandlung 4.1)
 
 
-func test_the_starfall_halves_the_damage_doubles_the_interval_and_dims_the_warnings() -> void:
+func test_the_starfall_lowers_the_damage_lengthens_the_interval_and_dims_the_warnings() -> void:
 	var starfall := MeteorStarfallEffect.new()
 
 	var result := _compute(_baseline(), [starfall])
 
-	assert_almost_eq(result.damage_per_strike, _base_damage() * 0.5, 0.000001)
-	assert_almost_eq(result.spawn_interval_ms, _config.spawn_interval_ms * 2.0, 0.000001)
+	assert_almost_eq(result.damage_per_strike, _base_damage() * 0.4, 0.000001)
+	assert_almost_eq(result.spawn_interval_ms, _config.spawn_interval_ms * 2.4, 0.000001)
 	assert_eq(result.warning_alpha_scale, 0.5)
 	assert_eq(result.starfall, starfall)
 

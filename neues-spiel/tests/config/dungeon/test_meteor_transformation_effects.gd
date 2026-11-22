@@ -13,8 +13,8 @@ func test_the_three_meteor_transformations_are_in_the_config() -> void:
 		assert_true(option.is_transformation(), option_id)
 		assert_eq(option.transforms_option_id, "unlock_meteor_shower", option_id)
 	var starfall := abilities.get_upgrade("meteor_starfall").effect as MeteorStarfallEffect
-	assert_eq(starfall.damage_multiplier, 0.5)
-	assert_eq(starfall.interval_multiplier, 2.0)
+	assert_eq(starfall.damage_multiplier, 0.4)
+	assert_eq(starfall.interval_multiplier, 2.4)
 	var crater := abilities.get_upgrade("meteor_ember_crater").effect as MeteorEmberCraterEffect
 	assert_eq(crater.impact_damage_multiplier, 0.7)
 	assert_eq(crater.lava.duration_ms, 3000.0)

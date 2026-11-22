@@ -2,8 +2,10 @@ class_name MeteorStarfallEffect
 extends AbilityUpgradeEffect
 ## Wandlung des Meteorschauers „Sternenregen“ (PRD Fähigkeiten-Wandlung 4.1, Idee von Daniel): Je
 ## Schauer fällt ein Raster aus Meteoren über den ganzen sichtbaren Bereich, als Welle von einer
-## Seite zur anderen (`StarfallGrid`). Preis: halber Schaden je Meteor und doppelte Abklingzeit
-## (Daniel, 22.11.2026). Faktoren auf die effektiven Werte (Regel 9).
+## Seite zur anderen (`StarfallGrid`). Preis: 40 % Schaden je Meteor und 2,4-fache Abklingzeit
+## (Daniel, 22.11.2026: zuerst halber Schaden und doppelte Abklingzeit, dann 10 % weniger Schaden
+## und 1 s mehr Abklingzeit, 5 s → 6 s bei 2,5 s Grundwert). Faktoren auf die effektiven Werte
+## (Regel 9), damit die Abklingzeitverringerung weiter auf den ganzen Wert wirkt.
 
 @export_group("Raster")
 ## Größe des bedeckten Bereichs um die Figur in Einheiten (etwa der sichtbare Ausschnitt); er
@@ -26,10 +28,10 @@ extends AbilityUpgradeEffect
 @export_range(0.0, 1.0, 0.05) var warning_alpha_multiplier: float = 0.5
 
 @export_group("Preis")
-## Faktor auf den Schaden je Meteor (größer als 0, höchstens 1). Beispiel: 0,5.
-@export var damage_multiplier: float = 0.5
-## Faktor auf die Zeit zwischen zwei Schauern (mindestens 1). Beispiel: 2.
-@export var interval_multiplier: float = 2.0
+## Faktor auf den Schaden je Meteor (größer als 0, höchstens 1). Beispiel: 0,4.
+@export var damage_multiplier: float = 0.4
+## Faktor auf die Zeit zwischen zwei Schauern (mindestens 1). Beispiel: 2,4 (aus 2,5 s werden 6 s).
+@export var interval_multiplier: float = 2.4
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
