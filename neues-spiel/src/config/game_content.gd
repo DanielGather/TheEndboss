@@ -45,6 +45,9 @@ extends Resource
 @export var smelter_config: SmelterConfig
 ## Qualitätschancen der Schmiede je Zusatz.
 @export var forge_config: ForgeConfig
+## Was Einschmelzen von Ausrüstung zurückgibt (PRD Einschmelzen). `null` = kein Einschmelzen (z. B.
+## im kleinen Test-Inhalt).
+@export var salvage_config: SalvageConfig
 
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
@@ -258,6 +261,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_items())
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_stations())
+	problems.append_array(_validate_salvage())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
@@ -323,6 +327,23 @@ func _validate_stations() -> Array[String]:
 	for additive_item_id in forge_config.get_additive_item_ids():
 		if not get_item(additive_item_id) is StackableItemDef:
 			problems.append('forge_config: Zusatz "%s" ist kein Material.' % additive_item_id)
+	return problems
+
+
+## Das Einschmelzen, wenn es eine Config gibt: Sie prüft sich selbst, und die Essenz ist ein
+## Material, das es gibt.
+func _validate_salvage() -> Array[String]:
+	var problems: Array[String] = []
+	if salvage_config == null:
+		return problems
+	_append_prefixed(problems, "salvage_config", salvage_config.validate())
+	if not get_item(salvage_config.essence_item_id) is StackableItemDef:
+		problems.append(
+			(
+				'salvage_config: essence_item_id "%s" ist kein Material.'
+				% salvage_config.essence_item_id
+			)
+		)
 	return problems
 
 
