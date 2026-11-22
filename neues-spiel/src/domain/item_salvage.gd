@@ -30,6 +30,40 @@ static func get_yield(
 	return salvage_yield
 
 
+## Die Stücke für das Massen-Einschmelzen (PRD Einschmelzen 3.4), in der Reihenfolge Lager, dann
+## Taschen: Ausrüstung bis zur Stufe `max_tier` (höchstens Erlesen), ohne geprägtes Relikt, ohne
+## Upgrade-Stufe (außer `include_upgraded`). Nie dabei: das aktive Raster und die Fächer der
+## Stationen, Meisterwerke und Kunstwerke.
+static func find_bulk_candidates(
+	state: CraftingState,
+	item_upgrades: Dictionary[String, int],
+	relics: RelicHoldings,
+	max_tier: ItemQuality.Tier,
+	include_upgraded: bool,
+	game_content: GameContent
+) -> Array[String]:
+	var highest_tier := mini(max_tier, ItemQuality.Tier.FINE)
+	var entries: Array[GridItemEntry] = []
+	entries.append_array(state.holdings.storage_grid)
+	for container_id in state.holdings.bag_contents:
+		if not ContainerIds.is_compartment(container_id):
+			entries.append_array(state.holdings.bag_contents[container_id].entries)
+
+	var candidate_ids: Array[String] = []
+	for grid_entry in entries:
+		var instance_id := grid_entry.instance_id
+		if not game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
+			continue
+		if ItemQuality.get_tier(state.item_qualities, instance_id) > highest_tier:
+			continue
+		if not include_upgraded and item_upgrades.get(instance_id, 0) > 0:
+			continue
+		if not relics.get_sockets(instance_id).is_empty():
+			continue
+		candidate_ids.append(instance_id)
+	return candidate_ids
+
+
 ## Entscheidet, ob diese Stücke eingeschmolzen werden dürfen. Erfolg ist ein `SalvagePlan`.
 ## Fehlschlag, in dieser Reihenfolge: SALVAGE_NOTHING_SELECTED, SALVAGE_UNKNOWN_INSTANCE,
 ## SALVAGE_NOT_EQUIPMENT (für das erste Stück, auf das es zutrifft) oder SALVAGE_NO_SPACE (Barren

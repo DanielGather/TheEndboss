@@ -16,6 +16,9 @@ extends VBoxContainer
 ## passt neben die Seitenleiste, solange die Debug-Schublade der Hauptszene zu ist (F2). Titel und
 ## Texte stehen in der `InventoryGridUiConfig`.
 
+## Schlüssel des Fensters "Einschmelzen" beim `InventoryWindowManager`.
+const BULK_SALVAGE_WINDOW: StringName = &"bulk_salvage"
+
 ## Titel der Raster, Hinweis und Meldung.
 @export var ui_config: InventoryGridUiConfig
 ## Der Inhalt des Fensters einer Tasche (`BagWindowContent`).
@@ -26,6 +29,10 @@ extends VBoxContainer
 @export var forge_window_content_scene: PackedScene
 ## Der Inhalt des Fensters einer Juwelier-Station (`JewelerWindowContent`).
 @export var jeweler_window_content_scene: PackedScene
+## Der Inhalt des Fensters "Einschmelzen" (`BulkSalvageContent`, PRD Einschmelzen 3.4).
+@export var bulk_salvage_content_scene: PackedScene
+## Texte des Einschmelzens (Knopf unter dem Lager, Titel des Fensters).
+@export var salvage_ui_config: SalvageUiConfig
 
 ## Die per Rechtsklick gewählte Instanz (Zustand der Oberfläche; leer = nichts gewählt).
 var _selected_instance_id: String = ""
@@ -43,6 +50,7 @@ var _selected_instance_id: String = ""
 @onready var _open_mode_button: Button = %OpenModeButton
 @onready var _hint_label: Label = %HintLabel
 @onready var _error_label: Label = %ErrorLabel
+@onready var _bulk_salvage_button: Button = %BulkSalvageButton
 
 
 func _ready() -> void:
@@ -65,6 +73,8 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	_update_occupancy()
 	_open_mode_button.pressed.connect(_on_open_mode_pressed)
+	_bulk_salvage_button.text = salvage_ui_config.bulk_open_button
+	_bulk_salvage_button.pressed.connect(_on_bulk_salvage_pressed)
 	_window_manager.mode_changed.connect(_update_open_mode_button.unbind(1))
 	_update_open_mode_button()
 
@@ -121,11 +131,13 @@ func _get_all_boards() -> Array[ItemGridBoard]:
 	return boards
 
 
-## Die Taschen mit offenem Fenster, das oberste Fenster zuerst.
+## Die Taschen mit offenem Fenster, das oberste Fenster zuerst (ohne Fenster, die keine Tasche
+## sind, wie "Einschmelzen").
 func _get_open_bag_ids() -> Array[String]:
 	var bag_ids: Array[String] = []
 	for window_key in _window_manager.get_open_window_keys_top_first():
-		bag_ids.append(String(window_key))
+		if GameState.has_game() and GameState.save_data.holdings.has_instance(String(window_key)):
+			bag_ids.append(String(window_key))
 	return bag_ids
 
 
@@ -188,6 +200,22 @@ func _build_station_content(
 	content.toast_requested.connect(_window_manager.show_toast)
 	content.station_gone.connect(_on_bag_gone)
 	return content
+
+
+## Öffnet das Fenster "Einschmelzen" (PRD Einschmelzen 3.4); ist es offen, kommt es nach vorne.
+func _on_bulk_salvage_pressed() -> void:
+	if not GameState.has_game() or bulk_salvage_content_scene == null:
+		return
+	var content: Control = null
+	if not _window_manager.is_window_open(BULK_SALVAGE_WINDOW):
+		content = bulk_salvage_content_scene.instantiate() as Control
+	_window_manager.open_window(
+		BULK_SALVAGE_WINDOW,
+		salvage_ui_config.bulk_window_title,
+		ui_config.storage_grid_title,
+		content,
+		get_global_mouse_position()
+	)
 
 
 func _on_bag_gone(bag_instance_id: String) -> void:

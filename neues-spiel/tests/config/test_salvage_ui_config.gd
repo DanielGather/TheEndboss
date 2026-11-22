@@ -27,6 +27,13 @@ func test_a_missing_placeholder_is_refused() -> void:
 	assert_string_contains(" ".join(config.validate()), "{skill}")
 
 
+func test_masterwork_as_default_bulk_tier_is_refused() -> void:
+	var config := SalvageUiConfig.new()
+	config.bulk_default_max_tier = ItemQuality.Tier.MASTERWORK
+
+	assert_string_contains(" ".join(config.validate()), "bulk_default_max_tier")
+
+
 func test_the_skill_names_come_from_the_config() -> void:
 	var config := SalvageUiConfig.new()
 

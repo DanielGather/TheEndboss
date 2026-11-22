@@ -12,6 +12,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	AudioTestHelper.restore()
+	super.after_each()
 
 
 func _button(panel: UpgradePanel, unique_name: String) -> Button:

@@ -655,6 +655,23 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 	return plan
 
 
+## Die Stücke, die das Massen-Einschmelzen mit dieser Wahl nähme
+## (`ItemSalvage.find_bulk_candidates`); ohne Spiel keine.
+func find_bulk_salvage_candidates(
+	max_tier: ItemQuality.Tier, include_upgraded: bool
+) -> Array[String]:
+	if not has_game():
+		return [] as Array[String]
+	return ItemSalvage.find_bulk_candidates(
+		_crafting_state(),
+		save_data.item_upgrades,
+		save_data.meta_progression.relics,
+		max_tier,
+		include_upgraded,
+		game_content
+	)
+
+
 ## Was das Einschmelzen dieser Stücke brächte, ohne etwas zu ändern: der `SalvagePlan` oder der
 ## Grund, warum es nicht geht.
 func check_salvage(instance_ids: Array[String]) -> Outcome:
