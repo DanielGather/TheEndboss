@@ -51,6 +51,9 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"meteor_worldbreaker": "Preis: +30 % Abklingzeit, ×1,5 Vorwarnzeit",
 	"meteor_starfall": "Preis: −50 % Schaden, ×2 Abklingzeit",
 	"meteor_ember_crater": "Preis: −30 % Einschlagschaden",
+	"firewave_shockwave": "Preis: −25 % Schaden",
+	"firewave_echo": "Preis: +25 % Abklingzeit",
+	"firewave_heartbeat": "Preis: −40 % Radius, −60 % Schaden je Puls",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

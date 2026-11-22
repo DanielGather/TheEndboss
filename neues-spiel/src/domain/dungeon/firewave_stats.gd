@@ -15,6 +15,10 @@ var radius_px: float
 var crit_chance: float
 ## Faktor eines kritischen Treffers (aus den Charakterwerten).
 var crit_damage: float
+## Wie weit ein Puls die Getroffenen wegstößt (Druckwelle), 0 = gar nicht.
+var knockback_px: float = 0.0
+## Der Nachhall, wenn gewählt (die Welle läuft zurück und trifft noch einmal); sonst `null`.
+var echo: FirewaveEchoEffect = null
 
 
 static func compute(
@@ -43,4 +47,19 @@ static func compute(
 	stats.radius_px = config.radius_px * (1.0 + tally.area_bonus_percent / 100.0)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
+	_apply_transformations(stats, tally)
 	return stats
+
+
+## Die Wandlungen der Feuerwelle (PRD Fähigkeiten-Wandlung 4.2): Faktoren auf die Werte von oben.
+static func _apply_transformations(stats: FirewaveStats, tally: AbilityEffectTally) -> void:
+	if tally.firewave_shockwave != null:
+		stats.damage_per_pulse *= tally.firewave_shockwave.damage_multiplier
+		stats.knockback_px = tally.firewave_shockwave.knockback_px
+	if tally.firewave_echo != null:
+		stats.cooldown_ms *= tally.firewave_echo.interval_multiplier
+		stats.echo = tally.firewave_echo
+	if tally.firewave_heartbeat != null:
+		stats.cooldown_ms *= tally.firewave_heartbeat.interval_multiplier
+		stats.radius_px *= tally.firewave_heartbeat.radius_multiplier
+		stats.damage_per_pulse *= tally.firewave_heartbeat.damage_multiplier

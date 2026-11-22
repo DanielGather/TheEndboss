@@ -56,6 +56,16 @@ extends Resource
 ## Farbe der Partikel (heller als der Ring).
 @export var particle_color: Color = Color("ffb23a")
 
+@export_group("Wandlungen (Optik)")
+## Farbe des hellen Druckrings vor der Front (Wandlung Druckwelle).
+@export var shockwave_ring_color: Color = Color(1.0, 0.95, 0.8, 0.85)
+## Dicke des Druckrings in Einheiten (größer als 0). Beispiel: 4.
+@export var shockwave_ring_width_px: float = 4.0
+## So weit läuft der Druckring der Front voraus, in Einheiten (mindestens 0). Beispiel: 14.
+@export var shockwave_ring_lead_px: float = 14.0
+## Farbe des zurücklaufenden Rings (Wandlung Nachhall).
+@export var echo_color: Color = Color("ffd36b")
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -82,6 +92,12 @@ func validate() -> Array[String]:
 			ConfigChecks.find_positive_problems(property_name, get(property_name))
 		)
 	problems.append_array(ConfigChecks.find_range_problems("band_alpha", band_alpha, 0.0, 1.0))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("shockwave_ring_width_px", shockwave_ring_width_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("shockwave_ring_lead_px", shockwave_ring_lead_px)
+	)
 	if fade_duration_ms < 0:
 		problems.append("fade_duration_ms muss mindestens 0 sein (ist %d)." % fade_duration_ms)
 	return problems

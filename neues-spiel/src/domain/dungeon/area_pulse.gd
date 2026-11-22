@@ -7,6 +7,10 @@ extends RefCounted
 var center: Vector2
 var radius: float
 var hits: Array[AbilityHit]
+## Ist es der Rücklauf einer Welle (Nachhall)? Die Ansicht zeigt dann einen schrumpfenden Ring.
+var is_echo: bool = false
+## Stößt der Puls die Getroffenen weg (Druckwelle)? Die Ansicht zeigt dann einen Druckring.
+var pushes: bool = false
 
 
 static func create(

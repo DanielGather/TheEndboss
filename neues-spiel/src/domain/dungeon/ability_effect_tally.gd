@@ -59,6 +59,10 @@ var meteor_worldbreaker: MeteorWorldbreakerEffect = null
 var meteor_starfall: MeteorStarfallEffect = null
 ## Die Wandlung Glutkrater, wenn gewählt (Lavafelder an den Einschlägen); sonst `null`.
 var meteor_ember_crater: MeteorEmberCraterEffect = null
+## Die Wandlungen der Feuerwelle, wenn gewählt (höchstens eine); sonst `null`.
+var firewave_shockwave: FirewaveShockwaveEffect = null
+var firewave_echo: FirewaveEchoEffect = null
+var firewave_heartbeat: FirewaveHeartbeatEffect = null
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0

@@ -78,6 +78,12 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var starfall_format: String = "Preis: −{damage} % Schaden, ×{interval} Abklingzeit"
 ## Preis des Glutkraters; Platzhalter `{damage}` (weniger Einschlagschaden in Prozent).
 @export var ember_crater_format: String = "Preis: −{damage} % Einschlagschaden"
+## Preis „weniger Schaden“ (Druckwelle, Mantel-Wandlungen); Platzhalter `{damage}` (in Prozent).
+@export var damage_price_format: String = "Preis: −{damage} % Schaden"
+## Preis „längere Abklingzeit“ (Nachhall); Platzhalter `{interval}` (mehr in Prozent).
+@export var cooldown_price_format: String = "Preis: +{interval} % Abklingzeit"
+## Preis des Herzschlags; Platzhalter `{radius}` und `{damage}` (weniger in Prozent).
+@export var heartbeat_format: String = "Preis: −{radius} % Radius, −{damage} % Schaden je Puls"
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
 
@@ -255,6 +261,28 @@ func describe_ember_crater(impact_damage_multiplier: float) -> String:
 	)
 
 
+func describe_damage_price(damage_multiplier: float) -> String:
+	return damage_price_format.format({"damage": format_number((1.0 - damage_multiplier) * 100.0)})
+
+
+func describe_cooldown_price(interval_multiplier: float) -> String:
+	return cooldown_price_format.format(
+		{"interval": format_number((interval_multiplier - 1.0) * 100.0)}
+	)
+
+
+func describe_heartbeat(radius_multiplier: float, damage_multiplier: float) -> String:
+	return (
+		heartbeat_format
+		. format(
+			{
+				"radius": format_number((1.0 - radius_multiplier) * 100.0),
+				"damage": format_number((1.0 - damage_multiplier) * 100.0),
+			}
+		)
+	)
+
+
 func describe_meteor_damage_boost(percent: float) -> String:
 	return meteor_damage_boost_format.format({"percent": format_number(percent)})
 
@@ -382,6 +410,9 @@ func validate() -> Array[String]:
 		"worldbreaker_format": PackedStringArray(["interval", "warning"]),
 		"starfall_format": PackedStringArray(["damage", "interval"]),
 		"ember_crater_format": PackedStringArray(["damage"]),
+		"damage_price_format": PackedStringArray(["damage"]),
+		"cooldown_price_format": PackedStringArray(["interval"]),
+		"heartbeat_format": PackedStringArray(["radius", "damage"]),
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),

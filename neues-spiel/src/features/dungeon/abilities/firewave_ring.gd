@@ -6,6 +6,10 @@ extends RefCounted
 var center: Vector2
 var radius: float
 var age_ms: float = 0.0
+## Rücklauf (Nachhall): Der Ring läuft von außen zur Mitte.
+var is_echo: bool = false
+## Druckwelle: Ein heller Druckring läuft vor der Front.
+var pushes: bool = false
 
 
 static func create(ring_center: Vector2, ring_radius: float) -> FirewaveRing:

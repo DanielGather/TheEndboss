@@ -16,7 +16,10 @@ var _rings: Array[FirewaveRing] = []
 
 ## Ein neuer Ring für diesen Puls.
 func show_pulse(pulse: AreaPulse) -> void:
-	_rings.append(FirewaveRing.create(pulse.center, pulse.radius))
+	var ring := FirewaveRing.create(pulse.center, pulse.radius)
+	ring.is_echo = pulse.is_echo
+	ring.pushes = pulse.pushes
+	_rings.append(ring)
 	queue_redraw()
 
 
@@ -57,11 +60,13 @@ func get_ring_scale(ring_index: int) -> float:
 
 
 ## Der Radius der Wellenfront eines Rings: läuft schnell an und wird langsamer (ease-out), danach
-## wächst er mit dem Ausblenden.
+## wächst er mit dem Ausblenden. Ein Rücklauf (Nachhall) läuft umgekehrt von außen zur Mitte.
 func get_front_radius(ring_index: int) -> float:
 	var ring := _rings[ring_index]
 	var travel := clampf(ring.age_ms / config.expand_ms, 0.0, 1.0)
 	var eased := 1.0 - pow(1.0 - travel, 3.0)
+	if ring.is_echo:
+		return ring.radius * (1.0 - eased)
 	return ring.radius * eased * get_ring_scale(ring_index)
 
 
@@ -76,6 +81,8 @@ func _draw_wave(ring_index: int) -> void:
 	if front <= 0.0:
 		return
 	var color := get_ring_color(ring_index)
+	if ring.is_echo:
+		color = Color(config.echo_color, color.a)
 	var fade := 1.0 - get_ring_progress(ring_index)
 	var band := minf(config.band_width_px, front)
 	# Das Band ist ein einziger Bogen rundherum, damit nirgends eine Lücke bleibt.
@@ -90,6 +97,19 @@ func _draw_wave(ring_index: int) -> void:
 		true
 	)
 	draw_arc(ring.center, front, 0.0, TAU, 96, color, config.ring_thickness_px, true)
+	if ring.pushes:
+		var pressure := config.shockwave_ring_color
+		pressure.a *= fade
+		draw_arc(
+			ring.center,
+			front + config.shockwave_ring_lead_px,
+			0.0,
+			TAU,
+			96,
+			pressure,
+			config.shockwave_ring_width_px,
+			true
+		)
 	_draw_particles(ring, front, band, fade)
 
 

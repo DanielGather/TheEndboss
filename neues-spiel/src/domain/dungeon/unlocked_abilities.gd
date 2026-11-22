@@ -160,6 +160,7 @@ func _advance_firewave(
 	)
 	firewave_pulse_damage = stats.damage_per_pulse
 	if pulse != null:
+		_transform_firewave_pulse(pulse, stats, enemies)
 		firewave_pulses.append(pulse)
 		_display.show_firewave_pulse(pulse)
 		hits.append_array(pulse.hits)
@@ -169,10 +170,32 @@ func _advance_firewave(
 		delta_ms, frame.player_position, stats.radius_px, enemies, damage, frame.rng
 	)
 	if follow_up != null:
+		_transform_firewave_pulse(follow_up, stats, enemies)
 		firewave_pulses.append(follow_up)
 		_display.show_firewave_pulse(follow_up)
 		hits.append_array(follow_up.hits)
+	if stats.echo != null:
+		var echo_damage := FireballCombatStats.create(
+			stats.damage_per_pulse * stats.echo.echo_damage_multiplier,
+			stats.crit_chance,
+			stats.crit_damage,
+			0.0
+		)
+		for echo in _firewave.advance_echoes(delta_ms, enemies, echo_damage, frame.rng):
+			_display.show_firewave_pulse(echo)
+			hits.append_array(echo.hits)
 	return hits
+
+
+## Die Wandlungen der Feuerwelle an einem Puls: Druckwelle stößt weg, Nachhall plant den Rücklauf.
+func _transform_firewave_pulse(
+	pulse: AreaPulse, stats: FirewaveStats, enemies: Array[TargetCandidate]
+) -> void:
+	if stats.knockback_px > 0.0:
+		HitPush.push_away(pulse.hits, enemies, pulse.center, stats.knockback_px)
+		pulse.pushes = true
+	if stats.echo != null:
+		_firewave.schedule_echo(pulse.center, pulse.radius, stats.echo.echo_delay_ms)
 
 
 ## Der Meteorschauer: Schwünge in Spielernähe mit den Werten seiner Stufen (mehr Meteore, größerer
