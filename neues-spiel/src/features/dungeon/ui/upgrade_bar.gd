@@ -29,9 +29,10 @@ func _ready() -> void:
 func show_upgrades(
 	options: Array[AbilityUpgradeOption],
 	stacks: Dictionary[String, int],
-	consumed_ids: Array[String] = []
+	consumed_ids: Array[String] = [],
+	notes: Dictionary[String, String] = {}
 ) -> void:
-	var signature := _build_signature(options, stacks, consumed_ids)
+	var signature := _build_signature(options, stacks, consumed_ids) + str(notes)
 	if signature == _shown_signature:
 		return
 	_shown_signature = signature
@@ -44,6 +45,8 @@ func show_upgrades(
 		entry.show_upgrade(
 			option, stacks.get(option.id, 1), consumed_ids.has(option.id), ui_config, upgrade_pool
 		)
+		if notes.has(option.id):
+			entry.tooltip_text += "\n" + notes[option.id]
 
 
 ## Die gewählten Upgrades eines Laufs mit ihren Stufen, in der Reihenfolge der ersten Wahl (eine
@@ -57,9 +60,32 @@ func show_run_upgrades(upgrades: RunUpgradeState, abilities: DungeonAbilitiesCon
 		if option == null or upgrades.is_replaced(option_id):
 			continue
 		shown_options.append(option)
-		if upgrades.is_effect_consumed(option.effect):
+		if (
+			upgrades.is_effect_consumed(option.effect)
+			or _is_kept_effect_consumed(option, upgrades, abilities)
+		):
 			consumed_ids.append(option_id)
-	show_upgrades(shown_options, stacks, consumed_ids)
+	var notes: Dictionary[String, String] = {}
+	if upgrades.phoenix_recharge_remaining_ms > 0.0:
+		var seconds := ceili(upgrades.phoenix_recharge_remaining_ms / 1000.0)
+		for option in shown_options:
+			if option.keeps_required_effects:
+				notes[option.id] = ui_config.recharge_note_format.format({"seconds": str(seconds)})
+	show_upgrades(shown_options, stacks, consumed_ids, notes)
+
+
+## Eine Verschmelzung, die die Wirkung ihrer Voraussetzungen behält (Ewige Glut), gilt als
+## verbraucht, solange einer ihrer Effekte verbraucht ist (die Phönixasche lädt auf).
+static func _is_kept_effect_consumed(
+	option: AbilityUpgradeOption, upgrades: RunUpgradeState, abilities: DungeonAbilitiesConfig
+) -> bool:
+	if not option.keeps_required_effects:
+		return false
+	for required_id in option.fusion_requires_ids:
+		var required := abilities.get_upgrade(required_id)
+		if required != null and upgrades.is_effect_consumed(required.effect):
+			return true
+	return false
 
 
 ## Die Einträge von links nach rechts.

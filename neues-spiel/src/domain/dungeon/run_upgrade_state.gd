@@ -29,6 +29,9 @@ var has_offered_legendary: bool = false
 var banishes_used: int = 0
 ## Welche Fähigkeiten gewandelt oder deren Wandlung abgelehnt wurde (PRD Fähigkeiten-Wandlung).
 var transformations: RunTransformations = RunTransformations.new()
+## Wie lange die verbrauchte Phönixasche noch auflädt (Ewige Glut), in Millisekunden; -1 = sie lädt
+## gerade nicht. `PhoenixRevive.advance_recharge` pflegt es.
+var phoenix_recharge_remaining_ms: float = -1.0
 
 var _chosen_ids: Array[String] = []
 var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
@@ -36,6 +39,8 @@ var _ability_tags: Dictionary[DungeonAbility.Id, int] = {}
 var _options_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 var _legendary_pick_count: int = 0
 var _replaced_ids: Dictionary[String, bool] = {}
+## Ersetzte Optionen, deren Effekte weiter wirken (`keeps_required_effects`).
+var _kept_ids: Dictionary[String, bool] = {}
 var _consumed_effects: Array[AbilityUpgradeEffect] = []
 var _banished: Array[String] = []
 
@@ -83,7 +88,7 @@ func get_chosen_effects() -> Array[AbilityUpgradeEffect]:
 	for option_id in _chosen_ids:
 		stack_by_id[option_id] = stack_by_id.get(option_id, 0) + 1
 		var option: AbilityUpgradeOption = _options_by_id.get(option_id)
-		if option != null and not is_replaced(option_id):
+		if option != null and (not is_replaced(option_id) or _kept_ids.has(option_id)):
 			effects.append(option.get_effect_for_stack(stack_by_id[option_id]))
 	return effects
 
@@ -110,6 +115,11 @@ func is_replaced(option_id: String) -> bool:
 func consume_effect(effect: AbilityUpgradeEffect) -> void:
 	if not _consumed_effects.has(effect):
 		_consumed_effects.append(effect)
+
+
+## Gibt einen verbrauchten Effekt wieder frei (Ewige Glut: die Phönixasche ist aufgeladen).
+func restore_effect(effect: AbilityUpgradeEffect) -> void:
+	_consumed_effects.erase(effect)
 
 
 ## Ist dieser Effekt verbraucht?
@@ -200,6 +210,8 @@ func _activate(ability_id: DungeonAbility.Id) -> void:
 func _replace_required_options(fusion: AbilityUpgradeOption) -> void:
 	for required_id in fusion.fusion_requires_ids:
 		_replaced_ids[required_id] = true
+		if fusion.keeps_required_effects:
+			_kept_ids[required_id] = true
 		var required_option: AbilityUpgradeOption = _options_by_id.get(required_id)
 		if required_option == null:
 			continue

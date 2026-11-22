@@ -74,6 +74,10 @@ enum Scope {
 ## Nur bei der Seltenheit Verschmelzung: IDs der Optionen, die auf Maximalstufe sein müssen. Sie
 ## werden durch die Verschmelzung ersetzt. Beispiel: ["flame_cloak", "fire_wave"].
 @export var fusion_requires_ids: PackedStringArray = PackedStringArray()
+## Nur bei Verschmelzungen: Wirken die Voraussetzungen weiter, obwohl sie ersetzt sind? Sie werden
+## dann nicht mehr angeboten und nicht mehr gezeigt, ihre Effekte bleiben (Ewige Glut behält
+## Phönixasche und Glutherz).
+@export var keeps_required_effects: bool = false
 
 @export_group("Wandlung")
 ## Nur bei der Seltenheit Wandlung: ID der Option, die diese Wandlung umbaut. Erreicht sie ihre
@@ -172,6 +176,8 @@ func validate() -> Array[String]:
 		problems.append("fusion_requires_ids fehlt (eine Verschmelzung braucht Voraussetzungen).")
 	if not is_fusion() and not fusion_requires_ids.is_empty():
 		problems.append("fusion_requires_ids gilt nur für die Seltenheit Verschmelzung.")
+	if not is_fusion() and keeps_required_effects:
+		problems.append("keeps_required_effects gilt nur für die Seltenheit Verschmelzung.")
 	if has_requirement() and requires_upgrade_id == id:
 		problems.append("requires_upgrade_id verweist auf die Option selbst.")
 	if is_transformation() and transforms_option_id.is_empty():

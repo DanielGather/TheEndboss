@@ -217,6 +217,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var rarity_legendary_text: String = "LEGENDÄR"
 ## Beschriftung einer Verschmelzung.
 @export var rarity_fusion_text: String = "VERSCHMELZUNG"
+## Zusatz im Tooltip der Ewigen Glut, solange die Phönixasche auflädt; Platzhalter `{seconds}`.
+@export var recharge_note_format: String = "Lädt auf: noch {seconds} s"
 ## Beschriftung der Seltenheit Wandlung.
 @export var rarity_transformation_text: String = "WANDLUNG"
 ## Stufenanzeige, wenn das Upgrade neu ist.
@@ -471,6 +473,7 @@ func validate() -> Array[String]:
 		"rarity_legendary_text": PackedStringArray(),
 		"rarity_fusion_text": PackedStringArray(),
 		"rarity_transformation_text": PackedStringArray(),
+		"recharge_note_format": PackedStringArray(["seconds"]),
 		"stage_new_text": PackedStringArray(),
 		"stage_format": PackedStringArray(["current", "next"]),
 		"upgrade_bar_tooltip_format": PackedStringArray(["name", "stack", "strength"]),

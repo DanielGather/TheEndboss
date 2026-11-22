@@ -536,6 +536,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_boss()
 	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
 	_vitals.tick(delta_ms)
+	PhoenixRevive.advance_recharge(_run_bonuses, _run.get_leveling().get_upgrades(), delta_ms)
 	_blink.ability.tick(delta_ms)
 	_show_debuff()
 	_behaviors.advance_views(delta_ms)

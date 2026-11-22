@@ -86,6 +86,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var heartbeat_format: String = "Preis: −{radius} % Radius, −{damage} % Schaden je Puls"
 ## Preis „kleinerer Radius“ (Glutpanzer); Platzhalter `{radius}` (weniger in Prozent).
 @export var radius_price_format: String = "Preis: −{radius} % Radius"
+## Ewige Glut; Platzhalter `{seconds}` (Ladezeit).
+@export var eternal_ember_format: String = "Phönixasche lädt sich nach {seconds} s wieder auf"
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
 
@@ -289,6 +291,10 @@ func describe_radius_price(radius_multiplier: float) -> String:
 	return radius_price_format.format({"radius": format_number((1.0 - radius_multiplier) * 100.0)})
 
 
+func describe_eternal_ember(recharge_sec: float) -> String:
+	return eternal_ember_format.format({"seconds": format_number(recharge_sec)})
+
+
 func describe_meteor_damage_boost(percent: float) -> String:
 	return meteor_damage_boost_format.format({"percent": format_number(percent)})
 
@@ -420,6 +426,7 @@ func validate() -> Array[String]:
 		"cooldown_price_format": PackedStringArray(["interval"]),
 		"heartbeat_format": PackedStringArray(["radius", "damage"]),
 		"radius_price_format": PackedStringArray(["radius"]),
+		"eternal_ember_format": PackedStringArray(["seconds"]),
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),

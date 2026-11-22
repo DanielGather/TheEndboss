@@ -2,7 +2,8 @@ class_name PhoenixRevive
 extends RefCounted
 ## Die Wiederbelebung durch Phönixasche (PRD Fähigkeiten-Upgrades 8.1): ob sie greift und was sie
 ## bewirkt. Reine Entscheidung (Regel 5); die Welt führt sie aus (Leben, Unverwundbarkeit,
-## Explosion, Zeitlupe). Greift höchstens einmal je Lauf.
+## Explosion, Zeitlupe). Greift einmal je Lauf; mit der Ewigen Glut lädt sie sich danach wieder auf
+## (`advance_recharge`).
 
 ## Der Effekt, der wiederbelebt hat.
 var effect: PhoenixAshEffect
@@ -32,6 +33,24 @@ static func try_revive(
 	revive.explosion_radius_px = effect.explosion_radius_px
 	revive.explosion_damage = start_ability_damage * effect.explosion_damage_ratio
 	return revive
+
+
+## Ewige Glut (PRD Fähigkeiten-Wandlung 5.3): Ist die Phönixasche verbraucht, lädt sie in
+## `recharge_sec` wieder auf und ist dann wieder bereit. Ohne Ewige Glut tut es nichts.
+static func advance_recharge(
+	run_effects: AbilityEffectTally, upgrades: RunUpgradeState, delta_ms: float
+) -> void:
+	var eternal := run_effects.eternal_ember
+	var ash := run_effects.phoenix_ash
+	if eternal == null or ash == null or not upgrades.is_effect_consumed(ash):
+		upgrades.phoenix_recharge_remaining_ms = -1.0
+		return
+	if upgrades.phoenix_recharge_remaining_ms < 0.0:
+		upgrades.phoenix_recharge_remaining_ms = eternal.recharge_sec * 1000.0
+	upgrades.phoenix_recharge_remaining_ms -= delta_ms
+	if upgrades.phoenix_recharge_remaining_ms <= 0.0:
+		upgrades.restore_effect(ash)
+		upgrades.phoenix_recharge_remaining_ms = -1.0
 
 
 ## Die Treffer der Explosion: jeder Gegner im Kreis um die Figur, ohne Krit.

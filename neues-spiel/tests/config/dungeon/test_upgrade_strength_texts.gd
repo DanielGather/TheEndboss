@@ -59,6 +59,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"cloak_ember_armor": "Preis: −40 % Radius",
 	"ember_quake": "Neue Fähigkeit",
 	"world_blaze": "Neue Fähigkeit",
+	"eternal_ember": "Phönixasche lädt sich nach 120 s wieder auf",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

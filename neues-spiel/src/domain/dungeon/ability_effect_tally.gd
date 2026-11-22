@@ -67,6 +67,8 @@ var firewave_heartbeat: FirewaveHeartbeatEffect = null
 var cloak_heat_up: FlameCloakHeatUpEffect = null
 var cloak_corpse_igniter: FlameCloakCorpseIgniterEffect = null
 var cloak_ember_armor: FlameCloakEmberArmorEffect = null
+## Die Verschmelzung Ewige Glut, wenn gewählt (die Phönixasche lädt sich wieder auf); sonst `null`.
+var eternal_ember: EternalEmberEffect = null
 
 ## Zuschlag auf die Fläche (Radius) von Flächen und Auren in Prozent, additiv.
 var area_bonus_percent: float = 0.0
