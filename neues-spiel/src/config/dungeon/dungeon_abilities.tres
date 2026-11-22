@@ -31,6 +31,9 @@
 [ext_resource type="Script" path="res://src/config/dungeon/meteor_worldbreaker_effect.gd" id="w_worldbreaker"]
 [ext_resource type="Script" path="res://src/config/dungeon/meteor_starfall_effect.gd" id="w_starfall"]
 [ext_resource type="Script" path="res://src/config/dungeon/meteor_ember_crater_effect.gd" id="w_crater"]
+[ext_resource type="Script" path="res://src/config/dungeon/firewave_shockwave_effect.gd" id="w_shockwave"]
+[ext_resource type="Script" path="res://src/config/dungeon/firewave_echo_effect.gd" id="w_echo"]
+[ext_resource type="Script" path="res://src/config/dungeon/firewave_heartbeat_effect.gd" id="w_heartbeat"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -489,6 +492,54 @@ rarity = 5
 max_picks_per_run = 1
 transforms_option_id = "unlock_meteor_shower"
 
+[sub_resource type="Resource" id="W_shockwave_effect"]
+script = ExtResource("w_shockwave")
+
+[sub_resource type="Resource" id="W_shockwave"]
+script = ExtResource("6_qdvuu")
+id = "firewave_shockwave"
+card_background = ExtResource("bg_fire_wave")
+label = "Druckwelle"
+description = "Beide Pulse der Feuerwelle stoßen getroffene Gegner 150 Einheiten von der Mitte der Welle weg. Preis: −25 % Schaden."
+icon = "💥"
+scope = 3
+effect = SubResource("W_shockwave_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "fire_wave"
+
+[sub_resource type="Resource" id="W_echo_effect"]
+script = ExtResource("w_echo")
+
+[sub_resource type="Resource" id="W_echo"]
+script = ExtResource("6_qdvuu")
+id = "firewave_echo"
+card_background = ExtResource("bg_fire_wave")
+label = "Nachhall"
+description = "Am Rand prallt die Welle ab und läuft zurück; dabei trifft sie jeden Gegner in ihrer Fläche noch einmal mit vollem Schaden. Preis: +25 % Abklingzeit."
+icon = "↩"
+scope = 3
+effect = SubResource("W_echo_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "fire_wave"
+
+[sub_resource type="Resource" id="W_heartbeat_effect"]
+script = ExtResource("w_heartbeat")
+
+[sub_resource type="Resource" id="W_heartbeat"]
+script = ExtResource("6_qdvuu")
+id = "firewave_heartbeat"
+card_background = ExtResource("bg_fire_wave")
+label = "Herzschlag"
+description = "Die Feuerwelle pocht fast jede Sekunde (viermal so oft), mit dem zweiten Puls von Stufe 5 als Doppelschlag. Preis: −40 % Radius und −60 % Schaden je Puls."
+icon = "💓"
+scope = 3
+effect = SubResource("W_heartbeat_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "fire_wave"
+
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
 percent = 3.0
@@ -811,4 +862,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat")])
