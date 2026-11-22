@@ -73,7 +73,9 @@ extends Resource
 	+ " Relikte wirken nur einmal (bester Wurf). Umprägen behält den Wurf."
 )
 ## Die Sockel-Regel; Platzhalter `{normal}` und `{masterwork}`.
-@export var socket_rule_format: String = "{normal}, ab Meisterwerk {masterwork}, Rahmen keine"
+@export var socket_rule_format: String = (
+	"{normal}, ab Meisterwerk {masterwork}; " + "nur Kopf, Schultern, Halskette und Ring"
+)
 
 
 ## Kosten des Prägens für ein Relikt dieser Stufe.

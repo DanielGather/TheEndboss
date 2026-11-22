@@ -11,6 +11,14 @@ extends Resource
 @export var sockets_without_quality: int = 1
 ## Sockel für Rahmen.
 @export var sockets_frames: int = 0
+## Ausrüstungsarten, die überhaupt Sockel tragen (Daniel, 22.11.2026: Kopf, Schultern, Halskette und
+## Ring, erst mal). Alle anderen haben keinen; ein `socket_override` am Item gewinnt trotzdem.
+@export var socket_slots: Array[GridEquipmentItemDef.EquipmentSlot] = [
+	GridEquipmentItemDef.EquipmentSlot.HEAD,
+	GridEquipmentItemDef.EquipmentSlot.SHOULDERS,
+	GridEquipmentItemDef.EquipmentSlot.NECK,
+	GridEquipmentItemDef.EquipmentSlot.RING,
+]
 
 
 ## Die Sockel einer Qualitätsstufe.
@@ -31,6 +39,8 @@ func validate() -> Array[String]:
 	for index in sockets_by_quality.size():
 		if sockets_by_quality[index] < 0:
 			problems.append("sockets_by_quality[%d] darf nicht negativ sein." % index)
+	if socket_slots.has(GridEquipmentItemDef.EquipmentSlot.UNSET):
+		problems.append("socket_slots darf UNSET nicht enthalten.")
 	for count_name: String in ["sockets_without_quality", "sockets_frames"]:
 		if int(get(count_name)) < 0:
 			problems.append("%s darf nicht negativ sein." % count_name)

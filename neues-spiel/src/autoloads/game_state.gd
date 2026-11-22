@@ -140,6 +140,7 @@ func load_game() -> void:
 	var outcome := _save_service.load_game(game_content)
 	if outcome.is_ok:
 		_adopt((outcome as LoadedSave).save_data)
+		_release_unfit_relics()
 		return
 
 	save_data = null
@@ -823,6 +824,21 @@ func _commit_imprint(result: RelicImprintResult) -> Outcome:
 	_add_events(result.events)
 	_request_save()
 	return Outcome.success()
+
+
+## Nach dem Laden: Relikte, die nicht mehr in die Sockel ihres Items passen, kommen ins Lager oder
+## warten auf Platz (`RelicSocketCleanup`). Passt alles, ändert sich nichts und nichts wird
+## gespeichert.
+func _release_unfit_relics() -> void:
+	var relics := get_relics()
+	var released := RelicSocketCleanup.release_unfit(
+		save_data.holdings, save_data.item_qualities, relics, game_content
+	)
+	if released == relics:
+		return
+	_commit_relic_grant(
+		RelicGrant.grant(save_data.holdings, released, [] as Array[MintedRelic], game_content)
+	)
 
 
 func _commit_relic_grant(placement: RelicGrant) -> void:

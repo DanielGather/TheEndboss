@@ -50,6 +50,39 @@ func test_a_relic_cannot_go_into_the_active_grid() -> void:
 	assert_eq(quick.code, ErrorCodes.GRID_RELIC_ONLY_MINTED, "Umschalt + Klick")
 
 
+func test_loading_puts_relics_from_gloves_back_into_the_storage() -> void:
+	# PRD Essenzen (Daniel 22.11.2026): Handschuhe tragen keinen Sockel mehr.
+	var base := character_with_inventory({})
+	var storage: Array[GridItemEntry] = []
+	storage.append_array(base.storage_grid)
+	storage.append(GridItemEntry.create("gloves-1", "copper_gloves", 6, 0, 0))
+	var minted: Array[MintedRelic] = [MintedRelic.create("glutsplitter", PackedFloat32Array([0.4]))]
+	repository.load_outcome = LoadedSave.create(
+		base.with_storage_grid(storage).with_meta_progression(
+			base.meta_progression.with_relics(
+				RelicHoldings.create_empty().with_sockets("gloves-1", minted)
+			)
+		)
+	)
+
+	game_state.load_game()
+
+	assert_eq(game_state.get_relics().get_sockets("gloves-1").size(), 0)
+	assert_eq(game_state.get_relics().pending.size(), 0)
+	var relic_entry := _find_relic()
+	assert_not_null(relic_entry, "das Relikt liegt im Lager")
+	assert_eq(relic_entry.item_id, "glutsplitter")
+	assert_eq(repository.saved_documents.size(), 1)
+
+
+func test_loading_without_unfit_relics_saves_nothing() -> void:
+	repository.load_outcome = LoadedSave.create(character_with_inventory({}))
+
+	game_state.load_game()
+
+	assert_eq(repository.saved_documents.size(), 0)
+
+
 func test_destroying_a_relic_removes_its_rolls() -> void:
 	start_with(character_with_inventory({}))
 	game_state.add_debug_relic("magnetstein", 0.5)

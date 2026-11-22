@@ -14,7 +14,7 @@ func test_the_relic_page_explains_the_rules_with_numbers_from_the_configs() -> v
 		lines,
 		(
 			"Beim Juwelier prägst du sie auf ein Item; dabei verschwinden sie. Sockel: 1, ab Meisterwerk"
-			+ " 2, Rahmen keine."
+			+ " 2; nur Kopf, Schultern, Halskette und Ring."
 		)
 	)
 	assert_has(
