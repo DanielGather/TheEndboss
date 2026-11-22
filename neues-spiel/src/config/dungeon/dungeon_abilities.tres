@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="x_base"]
 [ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="x_combined"]
 [ext_resource type="Script" path="res://src/config/dungeon/meteor_worldbreaker_effect.gd" id="w_worldbreaker"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_starfall_effect.gd" id="w_starfall"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_ember_crater_effect.gd" id="w_crater"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -441,6 +443,52 @@ rarity = 5
 max_picks_per_run = 1
 transforms_option_id = "unlock_meteor_shower"
 
+[sub_resource type="Resource" id="W_starfall_effect"]
+script = ExtResource("w_starfall")
+
+[sub_resource type="Resource" id="W_starfall"]
+script = ExtResource("6_qdvuu")
+id = "meteor_starfall"
+card_background = ExtResource("bg_meteor")
+label = "Sternenregen"
+description = "Statt einzelner Meteore fällt ein Teppich aus Meteoren über den ganzen Bildschirm, als Welle von einer Seite zur anderen. Ein größerer AOE-Radius macht die Meteore größer. Preis: Jeder Meteor macht nur halben Schaden, und ein Schauer kommt nur halb so oft."
+icon = "🌠"
+scope = 5
+effect = SubResource("W_starfall_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "unlock_meteor_shower"
+
+[sub_resource type="Resource" id="W_crater_lava"]
+script = ExtResource("m_puddle")
+duration_ms = 3000.0
+radius_px = 50.0
+damage_percent = 20.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.3
+max_puddles = 40
+fill_color = Color(1, 0.32, 0.05, 0.42)
+edge_color = Color(1, 0.65, 0.2, 0.8)
+edge_width_px = 3.0
+z_index = -1
+
+[sub_resource type="Resource" id="W_crater_effect"]
+script = ExtResource("w_crater")
+lava = SubResource("W_crater_lava")
+
+[sub_resource type="Resource" id="W_crater"]
+script = ExtResource("6_qdvuu")
+id = "meteor_ember_crater"
+card_background = ExtResource("bg_meteor")
+label = "Glutkrater"
+description = "Jeder Einschlag hinterlässt ein Lavafeld, das 3 s brennt und Gegner darin alle 0,5 s mit 20 % des Meteor-Schadens verbrennt. Preis: −30 % Einschlagschaden."
+icon = "🌋"
+scope = 5
+effect = SubResource("W_crater_effect")
+rarity = 5
+max_picks_per_run = 1
+transforms_option_id = "unlock_meteor_shower"
+
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
 percent = 3.0
@@ -763,4 +811,4 @@ firewave = ExtResource("2_cfsau")
 flame_cloak = ExtResource("3_bfg8y")
 meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater")])
