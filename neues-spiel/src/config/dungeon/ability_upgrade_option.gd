@@ -17,6 +17,7 @@ enum Scope {
 	METEOR_SHOWER,
 	FIRESTORM,
 	EMBER_QUAKE,
+	WORLD_BLAZE,
 }
 
 @export_group("Anzeige")
@@ -208,6 +209,8 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.FIRESTORM
 		DungeonAbility.Id.EMBER_QUAKE:
 			ability_scope = Scope.EMBER_QUAKE
+		DungeonAbility.Id.WORLD_BLAZE:
+			ability_scope = Scope.WORLD_BLAZE
 		_:
 			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)
 	return ability_scope

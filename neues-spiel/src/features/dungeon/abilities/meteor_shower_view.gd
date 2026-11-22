@@ -34,6 +34,7 @@ const STREAK_STEPS: int = 24
 
 var _zones: Array[HazardZone] = []
 var _warning_alpha_scale: float = 1.0
+var _warning_tint: Color = Color(0, 0, 0, 0)
 var _lava: Array[EmberPuddle] = []
 ## Die Warnzeit jedes Meteors, wie sie beim ersten Anblick noch übrig war (Nummer → ms).
 var _warning_total_ms: Dictionary[int, float] = {}
@@ -63,11 +64,16 @@ func _process(delta: float) -> void:
 
 ## Zeigt genau diese Meteore (die Liste ersetzt die vorige). Ein Meteor, der neu eingeschlagen ist,
 ## löst Blitz, Ring, Funken, Brocken, Brandfleck und Wackeln aus.
-func show_zones(zones: Array[HazardZone], warning_alpha_scale: float = 1.0) -> void:
+func show_zones(
+	zones: Array[HazardZone],
+	warning_alpha_scale: float = 1.0,
+	warning_tint: Color = Color(0, 0, 0, 0)
+) -> void:
 	if zones.is_empty() and _zones.is_empty():
 		return
 	_zones = zones
 	_warning_alpha_scale = warning_alpha_scale
+	_warning_tint = warning_tint
 	_track_zones()
 	_redraw()
 
@@ -109,7 +115,8 @@ func get_zones() -> Array[HazardZone]:
 ## Die Farbe eines Meteors je Zustand (Warnung oder Einschlag).
 func get_zone_color(zone: HazardZone) -> Color:
 	if zone.state == HazardZone.State.WARNING:
-		return Color(config.warning_color, config.warning_alpha)
+		var warning := _warning_tint if _warning_tint.a > 0.0 else config.warning_color
+		return Color(warning, config.warning_alpha)
 	return Color(config.active_color, config.active_alpha)
 
 
@@ -375,7 +382,7 @@ func _draw_warning(zone: HazardZone, visuals: MeteorShowerVisuals) -> void:
 		draw_circle(
 			zone.position,
 			zone.radius * progress,
-			Color(config.warning_color, visuals.warning_fill_alpha * _warning_alpha_scale)
+			Color(get_zone_color(zone), visuals.warning_fill_alpha * _warning_alpha_scale)
 		)
 	var pulse_hz := lerpf(visuals.warning_pulse_start_hz, visuals.warning_pulse_end_hz, progress)
 	var wave := 0.5 * (1.0 + sin(TAU * pulse_hz * _time_s))

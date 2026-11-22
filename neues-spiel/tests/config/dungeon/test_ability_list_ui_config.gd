@@ -14,6 +14,7 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.meteor_shower = _display("Meteorschauer")
 	config.firestorm = _display("Feuersturm")
 	config.ember_quake = _display("Glutbeben")
+	config.world_blaze = _display("Weltenbrand")
 	return config
 
 

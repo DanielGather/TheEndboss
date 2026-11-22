@@ -98,6 +98,13 @@ func _spawn_volley(
 	if stats.starfall != null:
 		_spawn_starfall(stats, config, player_position, world_size, rng)
 		return
+	if stats.spawn_ring_outer_px > 0.0:
+		for strike_index in stats.strikes_per_spawn:
+			var distance := rng.randf_range(stats.spawn_ring_inner_px, stats.spawn_ring_outer_px)
+			var place := player_position + Vector2.from_angle(rng.randf() * TAU) * distance
+			place = place.clamp(Vector2.ZERO, world_size)
+			_add_zone(place, stats, config)
+		return
 	if stats.targets_densest_group:
 		var crowd := CrowdTargeting.find_densest_point(
 			enemies, player_position, config.spawn_radius_around_player_px, stats.radius_px

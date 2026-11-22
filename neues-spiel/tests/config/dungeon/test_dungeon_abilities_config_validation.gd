@@ -28,6 +28,7 @@ func _build_config() -> DungeonAbilitiesConfig:
 	config.meteor_shower = load(METEOR_SHOWER_PATH) as MeteorShowerConfig
 	config.firestorm = FirestormConfig.new()
 	config.ember_quake = EmberQuakeConfig.new()
+	config.world_blaze = WorldBlazeConfig.new()
 	config.upgrades = [_build_option("a"), _build_option("b", "a")] as Array[AbilityUpgradeOption]
 	return config
 
@@ -46,7 +47,13 @@ func test_a_fresh_config_is_invalid() -> void:
 
 func test_a_missing_ability_config_is_reported_by_name() -> void:
 	for property_name: String in [
-		"fireball", "firewave", "flame_cloak", "meteor_shower", "firestorm", "ember_quake"
+		"fireball",
+		"firewave",
+		"flame_cloak",
+		"meteor_shower",
+		"firestorm",
+		"ember_quake",
+		"world_blaze"
 	]:
 		var config := _build_config()
 		config.set(property_name, null)

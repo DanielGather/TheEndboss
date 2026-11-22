@@ -24,6 +24,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.meteor_shower = MeteorShowerConfig.new()
 	abilities.firestorm = FirestormConfig.new()
 	abilities.ember_quake = EmberQuakeConfig.new()
+	abilities.world_blaze = WorldBlazeConfig.new()
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

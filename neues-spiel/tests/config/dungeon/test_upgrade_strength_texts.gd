@@ -58,6 +58,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"cloak_corpse_igniter": "Preis: −25 % Schaden",
 	"cloak_ember_armor": "Preis: −40 % Radius",
 	"ember_quake": "Neue Fähigkeit",
+	"world_blaze": "Neue Fähigkeit",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.

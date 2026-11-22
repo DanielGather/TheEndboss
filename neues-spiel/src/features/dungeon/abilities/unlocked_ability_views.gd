@@ -47,8 +47,12 @@ func show_cloak_explosions(centers: Array[Vector2], radius_px: float) -> void:
 	_flame_cloak_view.show_explosions(centers, radius_px)
 
 
-func show_meteor_zones(zones: Array[HazardZone], warning_alpha_scale: float = 1.0) -> void:
-	_meteor_shower_view.show_zones(zones, warning_alpha_scale)
+func show_meteor_zones(
+	zones: Array[HazardZone],
+	warning_alpha_scale: float = 1.0,
+	warning_tint: Color = Color(0, 0, 0, 0)
+) -> void:
+	_meteor_shower_view.show_zones(zones, warning_alpha_scale, warning_tint)
 
 
 func show_meteor_lava(puddles: Array[EmberPuddle]) -> void:

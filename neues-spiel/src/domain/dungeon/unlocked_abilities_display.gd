@@ -36,8 +36,12 @@ func show_cloak_explosions(_centers: Array[Vector2], _radius_px: float) -> void:
 
 
 ## Die Einschlagzonen des Meteorschauers; `warning_alpha_scale` macht die Warnkreise blasser
-## (Sternenregen).
-func show_meteor_zones(_zones: Array[HazardZone], _warning_alpha_scale: float = 1.0) -> void:
+## (Sternenregen), `warning_tint` färbt sie (Weltenbrand; Alpha 0 = Farbe der Config).
+func show_meteor_zones(
+	_zones: Array[HazardZone],
+	_warning_alpha_scale: float = 1.0,
+	_warning_tint: Color = Color(0, 0, 0, 0)
+) -> void:
 	pass
 
 

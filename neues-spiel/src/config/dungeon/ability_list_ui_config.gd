@@ -18,6 +18,8 @@ extends Resource
 @export var firestorm: AbilityDisplay
 ## Das Glutbeben.
 @export var ember_quake: AbilityDisplay
+## Der Weltenbrand.
+@export var world_blaze: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -77,19 +79,16 @@ extends Resource
 
 ## Aussehen und Text dieser Fähigkeit.
 func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
-	match ability_id:
-		DungeonAbility.Id.FIREBALL:
-			return fireball
-		DungeonAbility.Id.FIREWAVE:
-			return firewave
-		DungeonAbility.Id.FLAME_CLOAK:
-			return flame_cloak
-		DungeonAbility.Id.FIRESTORM:
-			return firestorm
-		DungeonAbility.Id.EMBER_QUAKE:
-			return ember_quake
-		_:
-			return meteor_shower
+	var displays: Dictionary[DungeonAbility.Id, AbilityDisplay] = {
+		DungeonAbility.Id.FIREBALL: fireball,
+		DungeonAbility.Id.FIREWAVE: firewave,
+		DungeonAbility.Id.FLAME_CLOAK: flame_cloak,
+		DungeonAbility.Id.METEOR_SHOWER: meteor_shower,
+		DungeonAbility.Id.FIRESTORM: firestorm,
+		DungeonAbility.Id.EMBER_QUAKE: ember_quake,
+		DungeonAbility.Id.WORLD_BLAZE: world_blaze,
+	}
+	return displays.get(ability_id, meteor_shower)
 
 
 ## Die Abklingzeit im Eintrag ("Abklingzeit 2,5 s"; beim Flammenmantel "Alle 0,5 s").
@@ -182,6 +181,7 @@ func validate() -> Array[String]:
 		"meteor_shower": meteor_shower,
 		"firestorm": firestorm,
 		"ember_quake": ember_quake,
+		"world_blaze": world_blaze,
 	}
 	for display_name in displays:
 		var display := displays[display_name]

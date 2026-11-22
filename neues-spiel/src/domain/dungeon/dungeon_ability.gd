@@ -15,6 +15,8 @@ enum Id {
 	FIRESTORM,
 	## Die Verschmelzung aus Meteorschauer und Feuerwelle (PRD Fähigkeiten-Wandlung 5.1).
 	EMBER_QUAKE,
+	## Die Verschmelzung aus Feuersturm und Meteorschauer (PRD Fähigkeiten-Wandlung 5.2).
+	WORLD_BLAZE,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden

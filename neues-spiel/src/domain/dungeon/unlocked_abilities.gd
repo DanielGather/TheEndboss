@@ -30,6 +30,8 @@ var _flame_cloak: AreaPulseAbility = null
 var _meteor_shower: MeteorShowerAbility = null
 var _firestorm: FirestormAbility = null
 var _ember_quake: MeteorShowerAbility = null
+var _world_blaze_storm: FirestormAbility = null
+var _world_blaze_meteors: MeteorShowerAbility = null
 var _display: UnlockedAbilitiesDisplay
 var _heat: HeatStacks = HeatStacks.new()
 var _corpses: CorpseExplosions = CorpseExplosions.new()
@@ -66,6 +68,9 @@ func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 		_firestorm = FirestormAbility.new()
 	if unlocked_ids.has(DungeonAbility.Id.EMBER_QUAKE) and _ember_quake == null:
 		_ember_quake = MeteorShowerAbility.new()
+	if unlocked_ids.has(DungeonAbility.Id.WORLD_BLAZE) and _world_blaze_storm == null:
+		_world_blaze_storm = FirestormAbility.new()
+		_world_blaze_meteors = MeteorShowerAbility.new()
 	if not unlocked_ids.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower != null:
 		_meteor_shower = null
 		_display.show_meteor_zones([] as Array[HazardZone])
@@ -90,18 +95,17 @@ func note_horde_step(step: HordeStep) -> void:
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
 func is_unlocked(ability_id: DungeonAbility.Id) -> bool:
-	match ability_id:
-		DungeonAbility.Id.FIREWAVE:
-			return _firewave != null
-		DungeonAbility.Id.FLAME_CLOAK:
-			return _flame_cloak != null
-		DungeonAbility.Id.METEOR_SHOWER:
-			return _meteor_shower != null
-		DungeonAbility.Id.FIRESTORM:
-			return _firestorm != null
-		DungeonAbility.Id.EMBER_QUAKE:
-			return _ember_quake != null
-	return ability_id == DungeonAbility.BASE_ABILITY
+	if ability_id == DungeonAbility.BASE_ABILITY:
+		return true
+	var abilities: Dictionary[DungeonAbility.Id, Object] = {
+		DungeonAbility.Id.FIREWAVE: _firewave,
+		DungeonAbility.Id.FLAME_CLOAK: _flame_cloak,
+		DungeonAbility.Id.METEOR_SHOWER: _meteor_shower,
+		DungeonAbility.Id.FIRESTORM: _firestorm,
+		DungeonAbility.Id.EMBER_QUAKE: _ember_quake,
+		DungeonAbility.Id.WORLD_BLAZE: _world_blaze_storm,
+	}
+	return abilities.get(ability_id) != null
 
 
 ## Ein Schritt aller freigeschalteten Fähigkeiten: je ihr Takt. Gibt alle Treffer dieses Bildes
@@ -136,7 +140,10 @@ func advance(
 			AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
 		)
 	if _firestorm != null:
-		hits.append_array(_advance_firestorm(delta_ms, enemies, frame))
+		var storm_stats := _compute_firestorm(frame)
+		hits.append_array(_advance_firestorm(_firestorm, storm_stats, delta_ms, enemies, frame))
+	if _world_blaze_storm != null:
+		hits.append_array(_advance_world_blaze(delta_ms, enemies, frame))
 	if _ember_quake != null:
 		hits.append_array(_advance_ember_quake(delta_ms, enemies, frame))
 	return hits
@@ -144,7 +151,16 @@ func advance(
 
 ## Verkürzt die laufenden Abklingzeiten aller freigeschalteten Fähigkeiten (Krit-Glut).
 func shorten_cooldowns(reduction_ms: float) -> void:
-	for ability: Object in [_firewave, _flame_cloak, _meteor_shower, _firestorm, _ember_quake]:
+	var abilities: Array[Object] = [
+		_firewave,
+		_flame_cloak,
+		_meteor_shower,
+		_firestorm,
+		_ember_quake,
+		_world_blaze_storm,
+		_world_blaze_meteors,
+	]
+	for ability in abilities:
 		if ability != null:
 			ability.get_cooldown().shorten(reduction_ms)
 
@@ -173,6 +189,14 @@ func build_infos(frame: AbilityFrame) -> Array[AbilityInfo]:
 		infos.append(
 			AbilityInfo.from_ember_quake(_compute_ember_quake(frame), _ember_quake.get_cooldown())
 		)
+	if _world_blaze_storm != null:
+		var blaze := AbilityInfo.from_firestorm(
+			_compute_firestorm(frame, DungeonAbility.Id.WORLD_BLAZE),
+			_world_blaze_storm.get_cooldown()
+		)
+		blaze.ability_id = DungeonAbility.Id.WORLD_BLAZE
+		blaze.strikes_per_spawn = _compute_world_blaze_meteors(frame).strikes_per_spawn
+		infos.append(blaze)
 	return infos
 
 
@@ -336,10 +360,13 @@ func _show_heat(enemies: Array[TargetCandidate], heat_up: FlameCloakHeatUpEffect
 ## Der Feuersturm: Wirbel und Puls. Die Gegner im Wirbel sind anfälliger, die vom Puls getroffenen
 ## werden beim Zurückziehen gesaugt (`pulls`).
 func _advance_firestorm(
-	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
+	storm: FirestormAbility,
+	stats: FirestormStats,
+	delta_ms: float,
+	enemies: Array[TargetCandidate],
+	frame: AbilityFrame
 ) -> Array[AbilityHit]:
-	var stats := _compute_firestorm(frame)
-	var step := _firestorm.advance(delta_ms, frame.player_position, stats, enemies, frame.rng)
+	var step := storm.advance(delta_ms, frame.player_position, stats, enemies, frame.rng)
 	_display.show_firestorm(
 		frame.player_position, stats.radius_px, step.scale, delta_ms, step.reached_peak
 	)
@@ -426,7 +453,48 @@ func _compute_meteor_shower(frame: AbilityFrame) -> MeteorShowerStats:
 	)
 
 
-func _compute_firestorm(frame: AbilityFrame) -> FirestormStats:
+## Der Weltenbrand: ein Feuersturm wie der Vorgänger, dazu Meteore im Ring zwischen
+## `inner_radius_ratio` mal Wirbel-Radius und der Puls-Reichweite, in der Akzentfarbe angekündigt.
+func _advance_world_blaze(
+	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
+) -> Array[AbilityHit]:
+	var storm_stats := _compute_firestorm(frame, DungeonAbility.Id.WORLD_BLAZE)
+	var hits := _advance_firestorm(_world_blaze_storm, storm_stats, delta_ms, enemies, frame)
+	var meteors := _compute_world_blaze_meteors(frame)
+	var config := _abilities.world_blaze
+	meteors.spawn_ring_inner_px = storm_stats.radius_px * config.inner_radius_ratio
+	meteors.spawn_ring_outer_px = storm_stats.radius_px * storm_stats.pulse_scale
+	var meteor_hits := _world_blaze_meteors.advance(
+		delta_ms,
+		meteors,
+		_abilities.meteor_shower,
+		frame.player_position,
+		frame.world_size,
+		enemies,
+		frame.rng
+	)
+	_display.show_meteor_zones(_world_blaze_meteors.get_zones(), 1.0, config.accent_color)
+	hits.append_array(AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient))
+	return hits
+
+
+## Die Meteore des Weltenbrands: der Meteorschauer auf Stufe 5 mit den allgemeinen Karten, stärker
+## und öfter.
+func _compute_world_blaze_meteors(frame: AbilityFrame) -> MeteorShowerStats:
+	var config := _abilities.world_blaze
+	var effects: Array[AbilityUpgradeEffect] = _stage_effects(config.meteor_option_id)
+	effects.append_array(frame.effects_for.call(DungeonAbility.Id.WORLD_BLAZE))
+	var stats := MeteorShowerStats.compute(
+		_abilities.meteor_shower, frame.character_stats, effects, _limits
+	)
+	stats.damage_per_strike *= config.meteor_damage_ratio
+	stats.spawn_interval_ms *= config.interval_multiplier
+	return stats
+
+
+func _compute_firestorm(
+	frame: AbilityFrame, ability_id: DungeonAbility.Id = DungeonAbility.Id.FIRESTORM
+) -> FirestormStats:
 	var config := _abilities.firestorm
 	return FirestormStats.compute(
 		config,
@@ -434,7 +502,7 @@ func _compute_firestorm(frame: AbilityFrame) -> FirestormStats:
 		frame.character_stats,
 		_stage_effects(config.cloak_option_id),
 		_stage_effects(config.wave_option_id),
-		frame.effects_for.call(DungeonAbility.Id.FIRESTORM),
+		frame.effects_for.call(ability_id),
 		_limits,
 		maxf(_compute_flame_cloak(frame).radius_px, _compute_firewave(frame).radius_px)
 	)

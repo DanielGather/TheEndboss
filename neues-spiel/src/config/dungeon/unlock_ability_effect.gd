@@ -12,6 +12,7 @@ enum Unlockable {
 	METEOR_SHOWER,
 	FIRESTORM,
 	EMBER_QUAKE,
+	WORLD_BLAZE,
 }
 
 @export_group("Freischalten")
@@ -34,6 +35,8 @@ func get_unlocked_ability() -> DungeonAbility.Id:
 			ability_id = DungeonAbility.Id.FIRESTORM
 		Unlockable.EMBER_QUAKE:
 			ability_id = DungeonAbility.Id.EMBER_QUAKE
+		Unlockable.WORLD_BLAZE:
+			ability_id = DungeonAbility.Id.WORLD_BLAZE
 		_:
 			assert(false, "Freischalten ohne Fähigkeit (UNSET).")
 	return ability_id

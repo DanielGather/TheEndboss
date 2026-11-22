@@ -34,6 +34,10 @@ var warning_alpha_scale: float = 1.0
 var ember_crater: MeteorEmberCraterEffect = null
 ## Schaden eines Meteors vor dem Preis des Glutkraters; das Maß für die Takte des Lavafelds.
 var lava_hit_damage: float = 0.0
+## Fallen die Meteore in einem Ring um die Figur (Weltenbrand)? Innen- und Außenradius in
+## Einheiten; Außenradius 0 = wie üblich im Spawn-Bereich.
+var spawn_ring_inner_px: float = 0.0
+var spawn_ring_outer_px: float = 0.0
 
 
 static func compute(
