@@ -37,6 +37,7 @@
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_heat_up_effect.gd" id="w_heat_up"]
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_corpse_igniter_effect.gd" id="w_igniter"]
 [ext_resource type="Script" path="res://src/config/dungeon/flame_cloak_ember_armor_effect.gd" id="w_armor"]
+[ext_resource type="Script" path="res://src/config/dungeon/eternal_ember_effect.gd" id="w_eternal"]
 [ext_resource type="Resource" path="res://src/config/dungeon/firestorm_config.tres" id="x_firestorm"]
 [ext_resource type="Resource" path="res://src/config/dungeon/ember_quake_config.tres" id="x_ember_quake"]
 [ext_resource type="Resource" path="res://src/config/dungeon/world_blaze_config.tres" id="x_world_blaze"]
@@ -625,6 +626,23 @@ rarity = 3
 max_picks_per_run = 1
 fusion_requires_ids = PackedStringArray("firestorm", "unlock_meteor_shower")
 
+[sub_resource type="Resource" id="EE_effect"]
+script = ExtResource("w_eternal")
+
+[sub_resource type="Resource" id="EE_option"]
+script = ExtResource("6_qdvuu")
+id = "eternal_ember"
+card_background = ExtResource("bg_ember_heart")
+label = "Ewige Glut"
+description = "Phönixasche und Glutherz verschmelzen: Die Phönixasche lädt sich 120 s nach dem Auslösen wieder auf; war sie schon verbraucht, beginnt das Aufladen sofort. Die Regeneration von Glutherz bleibt."
+icon = "🕯"
+scope = 1
+effect = SubResource("EE_effect")
+rarity = 3
+max_picks_per_run = 1
+fusion_requires_ids = PackedStringArray("phoenix_ash", "ember_heart")
+keeps_required_effects = true
+
 [sub_resource type="Resource" id="E_sharp_eye_common"]
 script = ExtResource("x_critchance")
 percent = 3.0
@@ -949,4 +967,4 @@ meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
 ember_quake = ExtResource("x_ember_quake")
 world_blaze = ExtResource("x_world_blaze")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
