@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "essence_small"
+display_name = "Kleine Essenz"
+icon_ref = "material-essence-small"
+stack_max = 50
+short_name = "Klein"
+color = Color(0.7215686, 0.6470588, 0.5490196, 1)
+description = "Entsteht beim Einschmelzen von Ausrüstung. Je besser die Qualität des Stücks, desto größer die Essenz."

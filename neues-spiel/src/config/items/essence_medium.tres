@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "essence_medium"
+display_name = "Mittlere Essenz"
+icon_ref = "material-essence-medium"
+stack_max = 50
+short_name = "Mittel"
+color = Color(0.4352941, 0.7490196, 0.4509804, 1)
+description = "Entsteht beim Einschmelzen von Ausrüstung. Je besser die Qualität des Stücks, desto größer die Essenz."

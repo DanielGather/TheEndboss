@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "essence_superior"
+display_name = "Überragende Essenz"
+icon_ref = "material-essence-superior"
+stack_max = 50
+short_name = "Überragend"
+color = Color(0.8784314, 0.5411765, 0.172549, 1)
+description = "Entsteht beim Einschmelzen von Ausrüstung. Je besser die Qualität des Stücks, desto größer die Essenz."

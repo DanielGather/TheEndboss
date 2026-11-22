@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "essence_splendid"
+display_name = "Prächtige Essenz"
+icon_ref = "material-essence-splendid"
+stack_max = 50
+short_name = "Prächtig"
+color = Color(0.6078431, 0.4196078, 0.8509804, 1)
+description = "Entsteht beim Einschmelzen von Ausrüstung. Je besser die Qualität des Stücks, desto größer die Essenz."

@@ -26,7 +26,12 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"glow_coal": ["Glutkohle", "material-glow-coal"],
 	"bone_dust": ["Knochen", "material-bone-dust"],
 	"spirit_essence": ["Geisteressenz", "material-spirit-essence"],
-	"smelt_essence": ["Schmelzessenz", "material-smelt-essence"],
+	"essence_small": ["Kleine Essenz", "material-essence-small"],
+	"essence_medium": ["Mittlere Essenz", "material-essence-medium"],
+	"essence_large": ["Große Essenz", "material-essence-large"],
+	"essence_splendid": ["Prächtige Essenz", "material-essence-splendid"],
+	"essence_superior": ["Überragende Essenz", "material-essence-superior"],
+	"essence_glorious": ["Glorreiche Essenz", "material-essence-glorious"],
 }
 
 
@@ -214,6 +219,12 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 		found_ids,
 		[
 			"bone_dust",
+			"essence_glorious",
+			"essence_large",
+			"essence_medium",
+			"essence_small",
+			"essence_splendid",
+			"essence_superior",
 			"glow_coal",
 			"ingot_copper",
 			"ingot_iron",
@@ -221,7 +232,6 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 			"raw_ore_copper",
 			"raw_ore_iron",
 			"raw_ore_mithril",
-			"smelt_essence",
 			"spirit_essence"
 		]
 	)

@@ -83,7 +83,12 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"station-jeweler": "#70578e",
 		"material-bone-dust": "#b9af99",
 		"material-spirit-essence": "#4691ba",
-		"material-smelt-essence": "#d97333",
+		"material-essence-small": "#b8a58c",
+		"material-essence-medium": "#6fbf73",
+		"material-essence-large": "#4f8fd9",
+		"material-essence-splendid": "#9b6bd9",
+		"material-essence-superior": "#e08a2c",
+		"material-essence-glorious": "#f2cf4a",
 	}
 	for icon_ref in expected_colors:
 		_assert_color(config.get_placeholder_color(icon_ref), expected_colors[icon_ref], icon_ref)

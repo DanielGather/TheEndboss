@@ -4,11 +4,10 @@
 
 [resource]
 script = ExtResource("1_salvage")
-ingot_refund_share = 0.4
-xp_refund_share = 0.25
-essence_item_id = "smelt_essence"
-essence_normal = 1
-essence_good = 1
-essence_fine = 2
-essence_masterwork = 4
-essence_artwork = 8
+ingot_refund_share = 0.2
+xp_refund_share = 0.2
+essence_normal_item_id = "essence_small"
+essence_good_item_id = "essence_small"
+essence_fine_item_id = "essence_medium"
+essence_masterwork_item_id = "essence_large"
+essence_artwork_item_id = "essence_splendid"
