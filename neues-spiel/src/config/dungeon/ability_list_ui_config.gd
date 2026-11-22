@@ -16,6 +16,8 @@ extends Resource
 @export var meteor_shower: AbilityDisplay
 ## Der Feuersturm.
 @export var firestorm: AbilityDisplay
+## Das Glutbeben.
+@export var ember_quake: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -59,6 +61,10 @@ extends Resource
 @export var explosion_format: String = "Explosionsradius {radius}, {percent} % Schaden"
 ## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
 @export var strikes_format: String = "Meteore je Schauer {count}"
+## Schaden der Welle je Einschlag (Glutbeben); Platzhalter `{damage}`.
+@export var ring_damage_format: String = "Wellen-Schaden {damage}"
+## Radius der Welle je Einschlag (Glutbeben); Platzhalter `{radius}`.
+@export var ring_radius_format: String = "Wellen-AOE-Radius {radius}"
 
 @export_group("Lage")
 ## Abstand zwischen zwei Symbolen in Pixeln der Basisauflösung (1920 x 1080).
@@ -80,6 +86,8 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 			return flame_cloak
 		DungeonAbility.Id.FIRESTORM:
 			return firestorm
+		DungeonAbility.Id.EMBER_QUAKE:
+			return ember_quake
 		_:
 			return meteor_shower
 
@@ -157,6 +165,9 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 		)
 	if info.strikes_per_spawn > 0:
 		lines.append(strikes_format.format({"count": str(info.strikes_per_spawn)}))
+	if info.ring_damage > 0.0:
+		lines.append(ring_damage_format.format({"damage": _number(info.ring_damage)}))
+		lines.append(ring_radius_format.format({"radius": _number(info.ring_radius_px)}))
 	return lines
 
 
@@ -170,6 +181,7 @@ func validate() -> Array[String]:
 		"flame_cloak": flame_cloak,
 		"meteor_shower": meteor_shower,
 		"firestorm": firestorm,
+		"ember_quake": ember_quake,
 	}
 	for display_name in displays:
 		var display := displays[display_name]
@@ -194,6 +206,8 @@ func validate() -> Array[String]:
 		"pierce_format": PackedStringArray(["hits"]),
 		"explosion_format": PackedStringArray(["radius", "percent"]),
 		"strikes_format": PackedStringArray(["count"]),
+		"ring_damage_format": PackedStringArray(["damage"]),
+		"ring_radius_format": PackedStringArray(["radius"]),
 		"upgrade_hint_format": PackedStringArray(["hint"]),
 	}
 	for property_name in templates:

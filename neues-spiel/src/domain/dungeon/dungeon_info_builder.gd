@@ -263,6 +263,7 @@ static func _find_partial_lifesteal_names(
 		DungeonAbility.Id.METEOR_SHOWER:
 		content.abilities.meteor_shower.traits.lifesteal_coefficient,
 		DungeonAbility.Id.FIRESTORM: content.abilities.firestorm.traits.lifesteal_coefficient,
+		DungeonAbility.Id.EMBER_QUAKE: content.abilities.ember_quake.traits.lifesteal_coefficient,
 	}
 	for ability_id in coefficients:
 		if coefficients[ability_id] < 1.0:
@@ -680,6 +681,7 @@ static func _build_abilities(
 		ability_list_ui.flame_cloak,
 		ability_list_ui.meteor_shower,
 		ability_list_ui.firestorm,
+		ability_list_ui.ember_quake,
 	]
 	for display in displays:
 		var section := InfoSection.create(display.display_name, InfoSection.Category.ABILITIES)

@@ -19,6 +19,8 @@ extends Resource
 @export var meteor_shower: MeteorShowerConfig
 ## Der Feuersturm, die Verschmelzung aus Feuerwelle und Flammenmantel.
 @export var firestorm: FirestormConfig
+## Das Glutbeben, die Verschmelzung aus Meteorschauer und Feuerwelle.
+@export var ember_quake: EmberQuakeConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -34,6 +36,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.FLAME_CLOAK: flame_cloak.traits.tags,
 		DungeonAbility.Id.METEOR_SHOWER: meteor_shower.traits.tags,
 		DungeonAbility.Id.FIRESTORM: firestorm.traits.tags,
+		DungeonAbility.Id.EMBER_QUAKE: ember_quake.traits.tags,
 	}
 
 
@@ -69,6 +72,10 @@ func validate() -> Array[String]:
 		problems.append("firestorm fehlt.")
 	else:
 		_append_prefixed(problems, "firestorm", firestorm.validate())
+	if ember_quake == null:
+		problems.append("ember_quake fehlt.")
+	else:
+		_append_prefixed(problems, "ember_quake", ember_quake.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

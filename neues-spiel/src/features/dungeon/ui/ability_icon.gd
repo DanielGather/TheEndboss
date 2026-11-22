@@ -36,6 +36,8 @@ func _draw() -> void:
 			_draw_meteor(edge)
 		DungeonAbility.Id.FIRESTORM:
 			_draw_firestorm(edge)
+		DungeonAbility.Id.EMBER_QUAKE:
+			_draw_ember_quake(edge)
 
 
 ## Kugel oben rechts, der Schweif läuft nach unten links.
@@ -63,6 +65,16 @@ func _draw_flame_cloak(edge: float) -> void:
 	draw_circle(center, 0.46 * edge, Color(_color, 0.35))
 	draw_arc(center, 0.44 * edge, 0.0, TAU, 32, _color, 0.07 * edge, true)
 	draw_circle(center, 0.12 * edge, _color.lightened(0.4))
+
+
+## Glutbeben: ein Fels mit Schweif, unter ihm zwei Wellenringe.
+func _draw_ember_quake(edge: float) -> void:
+	var impact := Vector2(0.5, 0.66) * edge
+	draw_arc(impact, 0.3 * edge, 0.0, TAU, 32, Color(_color, 0.55), 0.05 * edge, true)
+	draw_arc(impact, 0.18 * edge, 0.0, TAU, 32, _color, 0.06 * edge, true)
+	var rock := Vector2(0.5, 0.4) * edge
+	draw_line(rock + Vector2(-0.22, -0.22) * edge, rock, Color(_color, 0.6), 0.1 * edge, true)
+	draw_circle(rock, 0.12 * edge, _color.lightened(0.3))
 
 
 ## Ein Wirbel: Aura mit drei Flammen auf der Kreisbahn.

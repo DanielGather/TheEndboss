@@ -42,6 +42,10 @@ var pulse_damage: float = 0.0
 var pulse_radius_px: float = 0.0
 ## Wie viel Prozent mehr Schaden Gegner im Wirbel von allem nehmen (Feuersturm); 0 = keine.
 var vulnerability_percent: float = 0.0
+## Schaden der Welle je Einschlag (Glutbeben); 0 = keine.
+var ring_damage: float = 0.0
+## Radius der Welle je Einschlag (Glutbeben); 0 = keine.
+var ring_radius_px: float = 0.0
 
 
 static func from_fireball(
@@ -115,6 +119,16 @@ static func from_firestorm(stats: FirestormStats, cooldown_state: AbilityCooldow
 	info.crit_chance = stats.crit_chance
 	info.crit_damage = stats.crit_damage
 	info.radius_px = stats.radius_px
+	return info
+
+
+static func from_ember_quake(
+	stats: EmberQuakeStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := from_meteor_shower(stats.meteors, cooldown_state)
+	info.ability_id = DungeonAbility.Id.EMBER_QUAKE
+	info.ring_damage = stats.ring_damage
+	info.ring_radius_px = stats.ring_radius_px
 	return info
 
 

@@ -13,6 +13,7 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.flame_cloak = _display("Flammenmantel")
 	config.meteor_shower = _display("Meteorschauer")
 	config.firestorm = _display("Feuersturm")
+	config.ember_quake = _display("Glutbeben")
 	return config
 
 

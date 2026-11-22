@@ -23,6 +23,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.flame_cloak = FlameCloakConfig.new()
 	abilities.meteor_shower = MeteorShowerConfig.new()
 	abilities.firestorm = FirestormConfig.new()
+	abilities.ember_quake = EmberQuakeConfig.new()
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

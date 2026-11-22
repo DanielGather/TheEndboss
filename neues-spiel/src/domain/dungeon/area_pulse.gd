@@ -11,6 +11,8 @@ var hits: Array[AbilityHit]
 var is_echo: bool = false
 ## Stößt der Puls die Getroffenen weg (Druckwelle)? Die Ansicht zeigt dann einen Druckring.
 var pushes: bool = false
+## Eigene Farbe der Welle (Glutbeben); Alpha 0 = die Farbe der Feuerwelle.
+var tint: Color = Color(0, 0, 0, 0)
 
 
 static func create(

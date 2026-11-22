@@ -29,6 +29,7 @@ var _firewave: AreaPulseAbility = null
 var _flame_cloak: AreaPulseAbility = null
 var _meteor_shower: MeteorShowerAbility = null
 var _firestorm: FirestormAbility = null
+var _ember_quake: MeteorShowerAbility = null
 var _display: UnlockedAbilitiesDisplay
 var _heat: HeatStacks = HeatStacks.new()
 var _corpses: CorpseExplosions = CorpseExplosions.new()
@@ -63,6 +64,12 @@ func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 		_meteor_shower = MeteorShowerAbility.new()
 	if unlocked_ids.has(DungeonAbility.Id.FIRESTORM) and _firestorm == null:
 		_firestorm = FirestormAbility.new()
+	if unlocked_ids.has(DungeonAbility.Id.EMBER_QUAKE) and _ember_quake == null:
+		_ember_quake = MeteorShowerAbility.new()
+	if not unlocked_ids.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower != null:
+		_meteor_shower = null
+		_display.show_meteor_zones([] as Array[HazardZone])
+		_display.show_meteor_lava([] as Array[EmberPuddle])
 	if not unlocked_ids.has(DungeonAbility.Id.FIREWAVE):
 		_firewave = null
 	if not unlocked_ids.has(DungeonAbility.Id.FLAME_CLOAK) and _flame_cloak != null:
@@ -92,6 +99,8 @@ func is_unlocked(ability_id: DungeonAbility.Id) -> bool:
 			return _meteor_shower != null
 		DungeonAbility.Id.FIRESTORM:
 			return _firestorm != null
+		DungeonAbility.Id.EMBER_QUAKE:
+			return _ember_quake != null
 	return ability_id == DungeonAbility.BASE_ABILITY
 
 
@@ -128,12 +137,14 @@ func advance(
 		)
 	if _firestorm != null:
 		hits.append_array(_advance_firestorm(delta_ms, enemies, frame))
+	if _ember_quake != null:
+		hits.append_array(_advance_ember_quake(delta_ms, enemies, frame))
 	return hits
 
 
 ## Verkürzt die laufenden Abklingzeiten aller freigeschalteten Fähigkeiten (Krit-Glut).
 func shorten_cooldowns(reduction_ms: float) -> void:
-	for ability: Object in [_firewave, _flame_cloak, _meteor_shower, _firestorm]:
+	for ability: Object in [_firewave, _flame_cloak, _meteor_shower, _firestorm, _ember_quake]:
 		if ability != null:
 			ability.get_cooldown().shorten(reduction_ms)
 
@@ -157,6 +168,10 @@ func build_infos(frame: AbilityFrame) -> Array[AbilityInfo]:
 	if _firestorm != null:
 		infos.append(
 			AbilityInfo.from_firestorm(_compute_firestorm(frame), _firestorm.get_cooldown())
+		)
+	if _ember_quake != null:
+		infos.append(
+			AbilityInfo.from_ember_quake(_compute_ember_quake(frame), _ember_quake.get_cooldown())
 		)
 	return infos
 
@@ -336,6 +351,52 @@ func _advance_firestorm(
 	hits.append_array(AbilityHit.tag_all(step.tick_hits, config.traits.lifesteal_coefficient))
 	hits.append_array(AbilityHit.tag_all(step.pulse_hits, config.pulse_lifesteal_coefficient))
 	return hits
+
+
+## Das Glutbeben: Meteore wie der Meteorschauer auf Stufe 5; jeder Einschlag schickt eine
+## Feuerwelle vom Einschlagspunkt aus (gezeigt mit den Ansichten von Meteorschauer und Feuerwelle).
+func _advance_ember_quake(
+	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
+) -> Array[AbilityHit]:
+	var config := _abilities.ember_quake
+	var stats := _compute_ember_quake(frame)
+	var meteor_hits := _ember_quake.advance(
+		delta_ms,
+		stats.meteors,
+		_abilities.meteor_shower,
+		frame.player_position,
+		frame.world_size,
+		enemies,
+		frame.rng
+	)
+	_display.show_meteor_zones(_ember_quake.get_zones(), stats.meteors.warning_alpha_scale)
+	var hits := AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
+	var ring_damage := FireballCombatStats.create(
+		stats.ring_damage, stats.meteors.crit_chance, stats.meteors.crit_damage, 0.0
+	)
+	for impact in _ember_quake.get_last_impacts():
+		var roll := FireballDamage.roll_fireball_damage(ring_damage, frame.rng)
+		var ring_hits: Array[AbilityHit] = []
+		for target_id in Targeting.find_enemies_in_radius(impact, enemies, stats.ring_radius_px):
+			ring_hits.append(AbilityHit.create(target_id, roll.damage))
+		var ring := AreaPulse.create(impact, stats.ring_radius_px, ring_hits)
+		ring.tint = config.accent_color
+		_display.show_firewave_pulse(ring)
+		hits.append_array(AbilityHit.tag_all(ring_hits, config.ring_lifesteal_coefficient))
+	return hits
+
+
+func _compute_ember_quake(frame: AbilityFrame) -> EmberQuakeStats:
+	var config := _abilities.ember_quake
+	return EmberQuakeStats.compute(
+		config,
+		_abilities,
+		frame.character_stats,
+		_stage_effects(config.meteor_option_id),
+		_stage_effects(config.wave_option_id),
+		frame.effects_for.call(DungeonAbility.Id.EMBER_QUAKE),
+		_limits
+	)
 
 
 func _compute_firewave(frame: AbilityFrame) -> FirewaveStats:

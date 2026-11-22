@@ -34,7 +34,7 @@ extends Resource
 @export var requires_ability_format: String = "Benötigt: {ability}"
 ## Namen der Fähigkeiten in der Reihenfolge von `DungeonAbility.Id` (für „Benötigt: …“).
 @export var ability_names: Array[String] = [
-	"Feuerball", "Feuerwelle", "Flammenmantel", "Meteorschauer", "Feuersturm"
+	"Feuerball", "Feuerwelle", "Flammenmantel", "Meteorschauer", "Feuersturm", "Glutbeben"
 ]
 ## Zeile der Sockel im Infokasten eines Items; Platzhalter `{sockets}`.
 @export var socket_line_format: String = "Sockel: {sockets}"

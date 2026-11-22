@@ -13,6 +13,8 @@ enum Id {
 	METEOR_SHOWER,
 	## Die Verschmelzung aus Feuerwelle und Flammenmantel.
 	FIRESTORM,
+	## Die Verschmelzung aus Meteorschauer und Feuerwelle (PRD Fähigkeiten-Wandlung 5.1).
+	EMBER_QUAKE,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden

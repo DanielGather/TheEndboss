@@ -19,6 +19,7 @@ func show_pulse(pulse: AreaPulse) -> void:
 	var ring := FirewaveRing.create(pulse.center, pulse.radius)
 	ring.is_echo = pulse.is_echo
 	ring.pushes = pulse.pushes
+	ring.tint = pulse.tint
 	_rings.append(ring)
 	queue_redraw()
 
@@ -83,6 +84,8 @@ func _draw_wave(ring_index: int) -> void:
 	var color := get_ring_color(ring_index)
 	if ring.is_echo:
 		color = Color(config.echo_color, color.a)
+	if ring.tint.a > 0.0:
+		color = Color(ring.tint, color.a)
 	var fade := 1.0 - get_ring_progress(ring_index)
 	var band := minf(config.band_width_px, front)
 	# Das Band ist ein einziger Bogen rundherum, damit nirgends eine Lücke bleibt.

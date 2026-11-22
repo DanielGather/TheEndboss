@@ -15,6 +15,7 @@ var _spawn_cooldown: AbilityCooldown = AbilityCooldown.new()
 var _zones: Array[HazardZone] = []
 var _next_zone_id: int = 1
 var _lava: EmberPuddleField = EmberPuddleField.new()
+var _last_impacts: Array[Vector2] = []
 
 
 ## Ein Schritt (das gedeckelte Delta): erst ein fälliger Schwung, dann vergeht die Zeit aller
@@ -36,11 +37,13 @@ func advance(
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 
 	var hits: Array[AbilityHit] = _lava.advance(delta_ms, enemies)
+	_last_impacts.clear()
 	for zone_index in _zones.size():
 		var zone := _zones[zone_index]
 		if zone.state != HazardZone.State.ACTIVE or zone.has_hit:
 			continue
 		_zones[zone_index] = zone.with_hit()
+		_last_impacts.append(zone.position)
 		var combat_stats := FireballCombatStats.create(
 			stats.damage_per_strike, stats.crit_chance, stats.crit_damage, 0.0
 		)
@@ -72,6 +75,11 @@ func get_cooldown() -> AbilityCooldown:
 ## Die Meteore (Warnung und Einschlag), in der Reihenfolge ihres Erscheinens.
 func get_zones() -> Array[HazardZone]:
 	return _zones.duplicate()
+
+
+## Die Stellen, an denen im letzten Schritt Meteore eingeschlagen sind (Glutbeben).
+func get_last_impacts() -> Array[Vector2]:
+	return _last_impacts.duplicate()
 
 
 ## Die brennenden Lavafelder des Glutkraters (leer ohne).

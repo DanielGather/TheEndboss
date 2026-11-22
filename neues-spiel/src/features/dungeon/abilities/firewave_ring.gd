@@ -10,6 +10,8 @@ var age_ms: float = 0.0
 var is_echo: bool = false
 ## Druckwelle: Ein heller Druckring läuft vor der Front.
 var pushes: bool = false
+## Eigene Farbe (Glutbeben); Alpha 0 = die Farbe der Config.
+var tint: Color = Color(0, 0, 0, 0)
 
 
 static func create(ring_center: Vector2, ring_radius: float) -> FirewaveRing:

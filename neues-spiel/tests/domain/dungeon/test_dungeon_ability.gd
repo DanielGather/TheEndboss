@@ -6,7 +6,7 @@ extends GutTest
 
 
 func test_there_are_five_abilities_the_fire_storm_is_the_fusion() -> void:
-	assert_eq(DungeonAbility.Id.size(), 5)
+	assert_eq(DungeonAbility.Id.size(), 6)
 
 
 func test_the_base_ability_is_the_fireball() -> void:
