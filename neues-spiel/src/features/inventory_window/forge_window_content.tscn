@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://src/config/forge_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="3_compartment"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_info.tscn" id="4_info"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="5_icon"]
 
 [node name="ForgeWindowContent" type="VBoxContainer"]
 theme_override_constants/separation = 6
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 compartment_scene = ExtResource("3_compartment")
+item_icon_scene = ExtResource("5_icon")
 
 [node name="SkillLine" parent="." instance=ExtResource("90_skill")]
 layout_mode = 2
@@ -42,6 +44,17 @@ layout_mode = 2
 [node name="AdditiveRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="AdditiveLabel" type="Label" parent="AdditiveRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="AdditiveSlotButton" type="Button" parent="AdditiveRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"InventoryButton"
 
 [node name="AdditiveEffectLabel" type="Label" parent="."]
 unique_name_in_owner = true
