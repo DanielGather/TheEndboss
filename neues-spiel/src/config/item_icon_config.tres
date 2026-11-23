@@ -8,6 +8,12 @@
 [ext_resource type="Texture2D" uid="uid://bsl8u6rmvwx26" path="res://assets/items/spirit_essence.png" id="6_spirit"]
 [ext_resource type="Texture2D" uid="uid://t6s705sji6pe" path="res://assets/items/glow_coal.png" id="7_coal"]
 [ext_resource type="Texture2D" uid="uid://v33xbcaumq7x" path="res://assets/items/bone.png" id="8_bone"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_small.png" id="20_ess_small"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_medium.png" id="21_ess_medium"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_large.png" id="22_ess_large"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_splendid.png" id="23_ess_splendid"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_superior.png" id="24_ess_superior"]
+[ext_resource type="Texture2D" path="res://assets/items/essence_glorious.png" id="25_ess_glorious"]
 [ext_resource type="Script" uid="uid://dng8c6nxy50i6" path="res://src/config/item_icon_config.gd" id="6_74t57"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
@@ -146,31 +152,37 @@ texture = ExtResource("6_spirit")
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-small"
 placeholder_color = Color(0.7215686, 0.6470588, 0.5490196, 1)
+texture = ExtResource("20_ess_small")
 
 [sub_resource type="Resource" id="Resource_essence_medium"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-medium"
 placeholder_color = Color(0.4352941, 0.7490196, 0.4509804, 1)
+texture = ExtResource("21_ess_medium")
 
 [sub_resource type="Resource" id="Resource_essence_large"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-large"
 placeholder_color = Color(0.3098039, 0.5607843, 0.8509804, 1)
+texture = ExtResource("22_ess_large")
 
 [sub_resource type="Resource" id="Resource_essence_splendid"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-splendid"
 placeholder_color = Color(0.6078431, 0.4196078, 0.8509804, 1)
+texture = ExtResource("23_ess_splendid")
 
 [sub_resource type="Resource" id="Resource_essence_superior"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-superior"
 placeholder_color = Color(0.8784314, 0.5411765, 0.172549, 1)
+texture = ExtResource("24_ess_superior")
 
 [sub_resource type="Resource" id="Resource_essence_glorious"]
 script = ExtResource("1_k3vpl")
 icon_ref = "material-essence-glorious"
 placeholder_color = Color(0.9490196, 0.8117647, 0.2901961, 1)
+texture = ExtResource("25_ess_glorious")
 
 [sub_resource type="Resource" id="Resource_stjeweler"]
 script = ExtResource("1_k3vpl")
