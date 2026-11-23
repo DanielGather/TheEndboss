@@ -112,3 +112,27 @@ func test_the_effect_note_explains_random_stacking_and_scope() -> void:
 			+ "Wirkt nur im aktiven Inventar, in Dungeon und Boss-Kampf."
 		)
 	)
+
+
+# Neu (Daniel 23.11.2026): Beim Juwelier erklärt das "i" auch die Rahmen-Typen. Von Hand aus
+# frame_types.tres: 8 Typen mit einem Wert (Gewicht 10) und 5 mit zwei Werten (Gewicht 5), Summe
+# 105; Leben also 10 / 105 = 9,5 %, Krit 5 / 105 = 4,8 %. Ein Wert +25 %, zwei Werte je +15 %.
+func test_the_frame_types_show_chance_and_effect() -> void:
+	var box := _build_box()
+
+	box.show_info(_game_content, 1, 1, 0, null, _game_content.frame_types)
+
+	var entries := box.get_frame_type_entries()
+	assert_eq(entries.size(), 13)
+	assert_eq(entries[0], ["Leben (9,5 %)", "Leben +25 %"])
+	assert_eq(entries[8], ["Krit (4,8 %)", "Kritische Trefferchance und Kritischer Schaden +15 %"])
+	assert_string_contains(box.get_frame_rules_text(), "+10 %")
+
+
+func test_without_frame_types_the_box_shows_none() -> void:
+	var box := _build_box()
+
+	box.show_info(_game_content, 1, 1, 0)
+
+	assert_true(box.get_frame_type_entries().is_empty())
+	assert_eq(box.get_frame_rules_text(), "")

@@ -3,13 +3,19 @@ extends PanelContainer
 ## Die Infobox im Juwelier-Fenster (PRD Crafting-Qualität 7.1): die Qualitätsstufen mit Bonus und
 ## den aktuellen Chancen des gewählten Rezepts, der Mitleids-Stand und alle Kunstwerk-Effekte mit
 ## den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und angepinntes Fenster. Alle Texte
-## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs.
+## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs. Beim Juwelier
+## stehen darunter die Rahmen-Typen mit Chance und Wirkung (Daniel 23.11.2026, Texte in der
+## `FrameUiConfig`).
 
 ## Kein Rezept gewählt: die Tabelle zeigt nur die Boni, keine Chancen.
 const NO_RECIPE: int = -1
 
+## Texte der Rahmen-Typen.
+@export var frame_ui_config: FrameUiConfig
+
 var _tier_rows: Array[Array] = []
 var _effect_entries: Array[Array] = []
+var _frame_type_entries: Array[Array] = []
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _tiers_heading: Label = %TiersHeading
@@ -19,17 +25,21 @@ var _effect_entries: Array[Array] = []
 @onready var _effects_heading: Label = %EffectsHeading
 @onready var _effect_list: GridContainer = %EffectList
 @onready var _effects_hint_label: Label = %EffectsHintLabel
+@onready var _frames_heading: Label = %FramesHeading
+@onready var _frame_type_list: GridContainer = %FrameTypeList
+@onready var _frames_hint_label: Label = %FramesHintLabel
 
 
 ## Zeigt die Box für diesen Spielstand: Berufslevel, Level des gewählten Rezepts (`NO_RECIPE` =
 ## keins) und Mitleids-Zähler des Berufs. `effect_pool` sind die Kunstwerk-Effekte der Station (leer
-## = die des Juweliers).
+## = die des Juweliers). `frame_types` zeigt darunter die Rahmen-Typen (null = keine).
 func show_info(
 	game_content: GameContent,
 	skill_level: int,
 	recipe_level: int,
 	pity_counter: int,
-	effect_pool: ArtworkEffectPool = null
+	effect_pool: ArtworkEffectPool = null,
+	frame_types: FrameTypeConfig = null
 ) -> void:
 	var config := game_content.quality_config
 	_effect_list.columns = config.info_effect_columns
@@ -51,6 +61,7 @@ func show_info(
 	)
 	_effects_hint_label.text = config.info_effects_hint
 	_show_effects(effect_pool if effect_pool != null else game_content.artwork_effect_pool, config)
+	_show_frame_types(frame_types, config)
 
 
 ## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit gewähltem Rezept) Chance.
@@ -70,6 +81,43 @@ func get_hint_texts() -> Array[String]:
 ## Die Effekte in der Reihenfolge des Pools: Name und Erklärung.
 func get_effect_entries() -> Array[Array]:
 	return _effect_entries
+
+
+## Die Rahmen-Typen: Name mit Chance und Wirkung (leer ohne Rahmen-Typen).
+func get_frame_type_entries() -> Array[Array]:
+	return _frame_type_entries
+
+
+## Die Regeln unter den Rahmen-Typen (leer ohne Rahmen-Typen).
+func get_frame_rules_text() -> String:
+	return _frames_hint_label.text if _frames_hint_label.visible else ""
+
+
+func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> void:
+	_clear_children(_frame_type_list)
+	_frame_type_entries.clear()
+	var has_types := frame_types != null
+	_frames_heading.visible = has_types
+	_frame_type_list.visible = has_types
+	_frames_hint_label.visible = has_types
+	if not has_types:
+		return
+	_frames_heading.text = frame_ui_config.info_types_heading.to_upper()
+	_frames_hint_label.text = FrameTooltipLines.for_type_rules(frame_types, frame_ui_config)
+	_frame_type_list.columns = config.info_effect_columns
+	_frame_type_entries = FrameTooltipLines.for_type_overview(frame_types, frame_ui_config)
+	for entry in _frame_type_entries:
+		var type_cell := VBoxContainer.new()
+		type_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var name_label := Label.new()
+		name_label.text = entry[0]
+		name_label.theme_type_variation = &"AccentLabel"
+		type_cell.add_child(name_label)
+		var bonus_label := Label.new()
+		bonus_label.text = entry[1]
+		bonus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		type_cell.add_child(bonus_label)
+		_frame_type_list.add_child(type_cell)
 
 
 func _show_tiers(config: QualityConfig, skill_level: int, recipe_level: int) -> void:

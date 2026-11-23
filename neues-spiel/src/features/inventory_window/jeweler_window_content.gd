@@ -145,6 +145,11 @@ func _update_quality_line() -> void:
 		)
 
 
+## Das "i" des Juweliers erklärt auch die Rahmen-Typen (Daniel 23.11.2026).
+func _get_quality_info_frame_types() -> FrameTypeConfig:
+	return GameState.game_content.frame_types
+
+
 ## Die Box zeigt die Chancen des gewählten Rezepts, wenn es einen Qualitätswurf hat.
 func _get_quality_info_recipe_level() -> int:
 	var game_content := GameState.game_content

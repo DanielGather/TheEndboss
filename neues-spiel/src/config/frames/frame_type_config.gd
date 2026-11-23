@@ -23,6 +23,14 @@ func get_value_bonus(type_def: FrameTypeDef) -> float:
 	return single_stat_bonus if type_def.stats.size() == 1 else double_stat_bonus
 
 
+## Wie wahrscheinlich der Juwelier diesen Typ würfelt (0 bis 1): sein Gewicht durch die Summe aller.
+func get_chance(type_def: FrameTypeDef) -> float:
+	var total_weight := 0.0
+	for each_type in types:
+		total_weight += each_type.weight
+	return type_def.weight / total_weight if total_weight > 0.0 else 0.0
+
+
 ## Der Typ mit dieser ID, oder `null`.
 func get_type(type_id: String) -> FrameTypeDef:
 	for type_def in types:

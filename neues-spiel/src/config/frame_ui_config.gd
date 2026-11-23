@@ -91,6 +91,22 @@ var tooltip_in_frame_complete_format: String = "{frame} ({type}): {stats} +{perc
 ## Trennt die Namen zweier Werte eines Typs ("Krit-Chance und Krit-Schaden").
 @export var stats_joiner: String = " und "
 
+@export_group("Infobox (Typen)")
+## Überschrift der Rahmen-Typen im "i" des Juweliers.
+@export var info_types_heading: String = "Rahmen-Typen"
+## Name eines Typs in der Infobox; `{name}` der Typ, `{chance}` wie oft er gewürfelt wird.
+@export var info_type_name_format: String = "{name} ({chance})"
+## Wirkung eines Typs; `{stats}` seine Werte, `{percent}` der Bonus auf jeden.
+@export var info_type_bonus_format: String = "{stats} +{percent} %"
+## Regeln unter den Typen; `{complete}` Bonus der vollen Fläche, `{full_grid}` Bonus des voll
+## umrahmten Rasters (beide in Prozent).
+@export var info_types_rules: String = (
+	"Beim Herstellen wird ein Typ gewürfelt (Chance in Klammern). Er verstärkt seine Werte bei"
+	+ " Items, die ganz in der Fläche liegen. Ist jedes Feld der Fläche belegt, kommen weitere"
+	+ " +{complete} % dazu. Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommen alle"
+	+ " Items +{full_grid} % auf alle Werte."
+)
+
 @export_group("Vorschau")
 ## Kantenlänge eines Felds in der Formvorschau, in Pixeln.
 @export var preview_cell_size_px: int = 18
@@ -166,6 +182,10 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"tooltip_in_frame_format": tooltip_in_frame_format,
 		"tooltip_in_frame_complete_format": tooltip_in_frame_complete_format,
 		"tooltip_full_grid_format": tooltip_full_grid_format,
+		"info_types_heading": info_types_heading,
+		"info_type_name_format": info_type_name_format,
+		"info_type_bonus_format": info_type_bonus_format,
+		"info_types_rules": info_types_rules,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():
