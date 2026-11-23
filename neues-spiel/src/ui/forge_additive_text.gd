@@ -16,8 +16,9 @@ const _TIERS: Array[ItemQuality.Tier] = [
 ]
 
 
-## Eine Zeile je Stufe, deren Chance sich durch den Zusatz ändert. Leer, wenn die Config den Zusatz
-## nicht kennt, es der Eintrag "kein Zusatz" ist oder sich nichts ändert.
+## Eine Zeile je Stufe, deren Chance sich durch den Zusatz ändert, bei einer Essenz dazu Veredelung
+## und Extra-Sockel (`EssenceEffectText`). Leer, wenn die Config den Zusatz nicht kennt, es der
+## Eintrag "kein Zusatz" ist oder sich nichts ändert.
 static func build_lines(
 	game_content: GameContent, ui_config: ForgeUiConfig, additive_item_id: String
 ) -> Array[String]:
@@ -50,6 +51,13 @@ static func build_lines(
 						}
 					)
 				)
+			)
+		)
+	var essence_config := game_content.essence_config
+	if essence_config != null:
+		lines.append_array(
+			EssenceEffectText.build_lines(
+				essence_config.get_essence(additive_item_id), essence_config
 			)
 		)
 	return lines

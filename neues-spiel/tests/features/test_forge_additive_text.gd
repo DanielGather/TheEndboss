@@ -52,6 +52,29 @@ func test_spirit_essence_has_different_lines_than_bone_dust() -> void:
 	)
 
 
+# Neu (Daniel 23.11.): Auch im Infokasten einer Essenz stehen Veredelung und Extra-Sockel, nicht nur
+# im Pop-up der Schmiede. Glorreich laut PRD: 3 Werte +20 % sicher, +2 Sockel 25 %, +1 Sockel 75 %.
+func test_glorious_essence_ends_with_refinement_and_socket_lines() -> void:
+	var lines := ForgeAdditiveText.build_lines(game_content, _forge_ui, "essence_glorious")
+
+	assert_eq(
+		lines.slice(lines.size() - 3),
+		(
+			[
+				"Veredelung: 3 Wert(e) +20 %",
+				"Extra-Sockel +2: Chance 25 %",
+				"Extra-Sockel +1: Chance 75 %",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_small_essence_has_no_refinement_or_socket_line() -> void:
+	for line in ForgeAdditiveText.build_lines(game_content, _forge_ui, "essence_small"):
+		assert_false(line.begins_with("Veredelung") or line.begins_with("Extra-Sockel"), line)
+
+
 func test_no_additive_and_unknown_items_have_no_lines() -> void:
 	assert_eq(ForgeAdditiveText.build_lines(game_content, _forge_ui, "").size(), 0)
 	assert_eq(ForgeAdditiveText.build_lines(game_content, _forge_ui, "ingot_copper").size(), 0)

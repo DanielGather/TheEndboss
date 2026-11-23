@@ -169,14 +169,7 @@ func _additive_text(additive_id: String, holdings: ItemHoldings) -> String:
 
 ## Die Wirkung eines Zusatzes: Änderung der Chancen, bei einer Essenz Veredelung und Sockel.
 func _additive_effect_lines(additive_id: String) -> Array[String]:
-	var game_content := GameState.game_content
-	var lines := ForgeAdditiveText.build_lines(game_content, ui_config, additive_id)
-	var essence_config := game_content.essence_config
-	if essence_config != null:
-		lines.append_array(
-			EssenceEffectText.build_lines(essence_config.get_essence(additive_id), essence_config)
-		)
-	return lines
+	return ForgeAdditiveText.build_lines(GameState.game_content, ui_config, additive_id)
 
 
 ## Öffnet das Pop-up mit "Keiner" und allen vorhandenen Zusätzen unter dem Zusatzfeld.
