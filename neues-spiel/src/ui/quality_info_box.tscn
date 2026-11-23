@@ -1,14 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/quality_info_box.gd" id="1_script"]
-[ext_resource type="Resource" path="res://src/config/frame_ui_config.tres" id="2_frame_ui"]
-
 [node name="QualityInfoBox" type="PanelContainer"]
 size_flags_horizontal = 3
 theme_type_variation = &"DetailPanel"
 script = ExtResource("1_script")
-frame_ui_config = ExtResource("2_frame_ui")
-
 [node name="Column" type="VBoxContainer" parent="."]
 layout_mode = 2
 
