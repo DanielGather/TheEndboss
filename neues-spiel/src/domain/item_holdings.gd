@@ -13,6 +13,9 @@ extends RefCounted
 
 ## Präfix der IDs neuer Stapel (`stack-<n>`).
 const STACK_ID_PREFIX: String = "stack-"
+## Wie viele einzeln genannte Items eine erlaubte Kategorie beim Vergleich der Filter zählt (eine
+## Kategorie ist immer breiter als jede Liste einzelner Items).
+const _CATEGORY_WIDTH: int = 1000
 
 ## Items im aktiven Raster (zählen für die Charakterwerte).
 var active_grid: Array[GridItemEntry] = []
@@ -389,11 +392,13 @@ func _find_accepting_bags(item: ItemDef, game_content: GameContent) -> Array[Gri
 	return accepting_bags
 
 
-## Wie viel die Tasche annimmt: Zahl der erlaubten Kategorien und Items; ohne Filter alles.
+## Wie viel die Tasche annimmt: Zahl der erlaubten Items, jede erlaubte Kategorie zählt wie
+## `_CATEGORY_WIDTH` Items (eine Kategorie ist immer breiter als einzeln genannte Items: die
+## Essenz-Tasche vor dem Erzbeutel, Daniel 23.11.2026); ohne Filter alles.
 func _get_filter_width(bag_entry: GridItemEntry, game_content: GameContent) -> int:
 	var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
 	var width := (
-		bag_def.container_def.accepted_categories.size()
+		bag_def.container_def.accepted_categories.size() * _CATEGORY_WIDTH
 		+ bag_def.container_def.accepted_item_ids.size()
 	)
 	if width == 0:

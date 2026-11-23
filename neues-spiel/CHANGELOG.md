@@ -14,6 +14,8 @@
 - Neu: Seite „Rahmen“ im Regeln-Fenster: wie Rahmen liegen (Umrandung, Fläche, im Lager belegt die Fläche), was der Typ bewirkt, volle Fläche und voll umrahmtes Raster, dazu alle Typen mit Würfel-Chance und Wirkung
 - Geändert: Im aktiven Raster liegt ein Item ganz in der Fläche eines Rahmens oder ganz daneben, nie mehr halb; auch ein Rahmen lässt sich nicht so legen, dass er ein Item nur halb einschließt. Nur Items ganz in der Fläche füllen sie. Lag in einem alten Spielstand ein Item halb in einer Fläche, rückt es beim Laden an einen freien Platz
 - Neu: Eine volle Rahmen-Fläche leuchtet golden auf der ganzen Fläche. Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommt das Raster einen goldenen, glänzenden Rand
+- Neu: Eigene Symbole für die sechs Essenzen, vom kleinen Splitter bis zum glorreichen Kristall
+- Behoben: Essenzen landen beim Einsammeln in der Essenz-Tasche statt im Erzbeutel
 - Geändert: Die Schmiede hat kein eigenes Zusatzfach mehr. Was beim Laden noch darin liegt, kommt ins Lager
 - Behoben: Rückte beim Laden ein Stapel im Lager an eine freie Stelle, verlor er seine Stückzahl (es blieb ein Stück)
 - Geändert: Die normale Schrift ist etwas kräftiger (Gewicht 450 statt 400). Bei 1920 × 1080 wirkten dünne Bögen an Buchstaben wie o, e, n und s sonst wie angeschnitten
