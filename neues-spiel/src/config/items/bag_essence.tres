@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BagItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/bag_item_def.gd" id="1_bag"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/config/container_def.gd" id="3_container"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("XX")
+
+[sub_resource type="Resource" id="Resource_container"]
+script = ExtResource("3_container")
+size = Vector2i(4, 3)
+accepted_item_ids = Array[String](["essence_small", "essence_medium", "essence_large", "essence_splendid", "essence_superior", "essence_glorious"])
+
+[resource]
+script = ExtResource("1_bag")
+id = "bag_essence"
+display_name = "Essenz-Tasche"
+icon_ref = "bag-essence"
+short_name = "Essenzen"
+color = Color(0.184, 0.365, 0.384, 1)
+description = "Nur Essenzen."
+shape = SubResource("Resource_shape")
+container_def = SubResource("Resource_container")

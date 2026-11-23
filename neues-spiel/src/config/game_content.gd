@@ -48,6 +48,8 @@ extends Resource
 ## Was Einschmelzen von Ausrüstung zurückgibt (PRD Einschmelzen). `null` = kein Einschmelzen (z. B.
 ## im kleinen Test-Inhalt).
 @export var salvage_config: SalvageConfig
+## Die Stufen der Essenzen (PRD Essenzen 2). `null` = keine Essenzen (z. B. im kleinen Test-Inhalt).
+@export var essence_config: EssenceConfig
 
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
@@ -262,6 +264,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_inventory_grid())
 	problems.append_array(_validate_stations())
 	problems.append_array(_validate_salvage())
+	problems.append_array(_validate_essences())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
@@ -341,6 +344,18 @@ func _validate_salvage() -> Array[String]:
 		var essence_id := salvage_config.get_essence_item_id(tier)
 		if not get_item(essence_id) is StackableItemDef:
 			problems.append('salvage_config: Essenz "%s" ist kein Material.' % essence_id)
+	return problems
+
+
+## Die Essenzen, wenn es eine Config gibt: Sie prüft sich selbst, und jede Stufe ist ein Material.
+func _validate_essences() -> Array[String]:
+	var problems: Array[String] = []
+	if essence_config == null:
+		return problems
+	_append_prefixed(problems, "essence_config", essence_config.validate())
+	for essence in essence_config.essences:
+		if essence != null and not get_item(essence.item_id) is StackableItemDef:
+			problems.append('essence_config: Essenz "%s" ist kein Material.' % essence.item_id)
 	return problems
 
 

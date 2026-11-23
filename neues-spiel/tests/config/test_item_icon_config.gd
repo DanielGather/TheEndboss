@@ -77,6 +77,7 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"bag-ore": "#5b4636",
 		"bag-leather-backpack": "#4a3b2a",
 		"bag-jewelry-box": "#6b2d5c",
+		"bag-essence": "#2f5d62",
 		"station-smelter": "#7a3320",
 		"material-glow-coal": "#3d302d",
 		"station-forge": "#475466",

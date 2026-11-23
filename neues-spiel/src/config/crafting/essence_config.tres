@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EssenceConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/essence_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/crafting/essence_def.gd" id="2_essence"]
+
+[sub_resource type="Resource" id="Resource_small"]
+script = ExtResource("2_essence")
+item_id = "essence_small"
+next_item_id = "essence_medium"
+fine_bonus = 0.05
+
+[sub_resource type="Resource" id="Resource_medium"]
+script = ExtResource("2_essence")
+item_id = "essence_medium"
+next_item_id = "essence_large"
+fine_bonus = 0.1
+refine_chance = 0.25
+refine_stat_count = 1
+refine_bonus = 0.1
+
+[sub_resource type="Resource" id="Resource_large"]
+script = ExtResource("2_essence")
+item_id = "essence_large"
+next_item_id = "essence_splendid"
+masterwork_bonus = 0.05
+refine_chance = 0.5
+refine_stat_count = 1
+refine_bonus = 0.1
+
+[sub_resource type="Resource" id="Resource_splendid"]
+script = ExtResource("2_essence")
+item_id = "essence_splendid"
+next_item_id = "essence_superior"
+masterwork_bonus = 0.08
+refine_chance = 1.0
+refine_stat_count = 2
+refine_bonus = 0.05
+extra_socket_one_chance = 0.15
+
+[sub_resource type="Resource" id="Resource_superior"]
+script = ExtResource("2_essence")
+item_id = "essence_superior"
+next_item_id = "essence_glorious"
+masterwork_bonus = 0.12
+refine_chance = 1.0
+refine_stat_count = 2
+refine_bonus = 0.1
+extra_socket_one_chance = 0.3
+
+[sub_resource type="Resource" id="Resource_glorious"]
+script = ExtResource("2_essence")
+item_id = "essence_glorious"
+masterwork_bonus = 0.15
+artwork_bonus = 0.01
+refine_chance = 1.0
+refine_stat_count = 3
+refine_bonus = 0.2
+extra_socket_one_chance = 0.75
+extra_socket_two_chance = 0.25
+
+[resource]
+script = ExtResource("1_config")
+essences = Array[ExtResource("2_essence")]([SubResource("Resource_small"), SubResource("Resource_medium"), SubResource("Resource_large"), SubResource("Resource_splendid"), SubResource("Resource_superior"), SubResource("Resource_glorious")])
