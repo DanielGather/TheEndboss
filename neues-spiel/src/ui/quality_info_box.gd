@@ -5,13 +5,10 @@ extends PanelContainer
 ## den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und angepinntes Fenster. Alle Texte
 ## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs. Beim Juwelier
 ## stehen darunter die Rahmen-Typen mit Chance und Wirkung (Daniel 23.11.2026, Texte in der
-## `FrameUiConfig`).
+## `FrameTypeConfig`, `FrameTypeTexts`).
 
 ## Kein Rezept gewählt: die Tabelle zeigt nur die Boni, keine Chancen.
 const NO_RECIPE: int = -1
-
-## Texte der Rahmen-Typen.
-@export var frame_ui_config: FrameUiConfig
 
 var _tier_rows: Array[Array] = []
 var _effect_entries: Array[Array] = []
@@ -102,10 +99,12 @@ func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> v
 	_frames_hint_label.visible = has_types
 	if not has_types:
 		return
-	_frames_heading.text = frame_ui_config.info_types_heading.to_upper()
-	_frames_hint_label.text = FrameTooltipLines.for_type_rules(frame_types, frame_ui_config)
+	_frames_heading.text = frame_types.info_types_heading.to_upper()
+	var hint_lines: Array[String] = [frame_types.info_types_hint]
+	hint_lines.append_array(FrameTypeTexts.build_rules(frame_types).slice(2))
+	_frames_hint_label.text = " ".join(hint_lines)
 	_frame_type_list.columns = config.info_effect_columns
-	_frame_type_entries = FrameTooltipLines.for_type_overview(frame_types, frame_ui_config)
+	_frame_type_entries = FrameTypeTexts.build_type_entries(frame_types)
 	for entry in _frame_type_entries:
 		var type_cell := VBoxContainer.new()
 		type_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -55,6 +55,7 @@ extends Resource
 	"Wandlungen",
 	"Einschmelzen",
 	"Essenzen",
+	"Rahmen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

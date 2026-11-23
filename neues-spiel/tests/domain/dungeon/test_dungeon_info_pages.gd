@@ -99,9 +99,10 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	]
 
 	# Die Seiten der Bosse (Angriffe, Phasen und Wut) gehören nicht zu einem Dungeon, Talente,
-	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen und Essenzen (am Ende der
-	# Aufzählung) schon.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 8)
+	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen, Essenzen und Rahmen (am
+	# Ende der Aufzählung) schon.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 9)
+	assert_has(data.get_categories(), InfoSection.Category.FRAMES)
 	assert_has(data.get_categories(), InfoSection.Category.ESSENCES)
 	assert_has(data.get_categories(), InfoSection.Category.RELICS)
 	assert_has(data.get_categories(), InfoSection.Category.SALVAGE)

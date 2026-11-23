@@ -69,54 +69,6 @@ static func for_full_grid(type_config: FrameTypeConfig, ui_config: FrameUiConfig
 	)
 
 
-## Alle Typen für das "i" des Juweliers, je Name mit Chance und Wirkung:
-## ["Leben (9,5 %)", "Leben +25 %"].
-static func for_type_overview(
-	type_config: FrameTypeConfig, ui_config: FrameUiConfig
-) -> Array[Array]:
-	var entries: Array[Array] = []
-	for type_def in type_config.types:
-		var chance := roundf(type_config.get_chance(type_def) * 1000.0) / 1000.0
-		(
-			entries
-			. append(
-				[
-					ui_config.info_type_name_format.format(
-						{
-							"name": type_def.display_name,
-							"chance": QualityRecipeLine.format_chance(chance)
-						}
-					),
-					(
-						ui_config
-						. info_type_bonus_format
-						. format(
-							{
-								"stats": describe_stats(type_def, ui_config),
-								"percent": _format_percent(type_config.get_value_bonus(type_def)),
-							}
-						)
-					),
-				]
-			)
-		)
-	return entries
-
-
-## Die Regeln unter den Typen (Würfeln, volle Fläche, voll umrahmtes Raster).
-static func for_type_rules(type_config: FrameTypeConfig, ui_config: FrameUiConfig) -> String:
-	return (
-		ui_config
-		. info_types_rules
-		. format(
-			{
-				"complete": _format_percent(type_config.complete_bonus),
-				"full_grid": _format_percent(type_config.full_grid_bonus),
-			}
-		)
-	)
-
-
 ## Die Namen der Werte eines Typs ("Krit-Chance und Krit-Schaden").
 static func describe_stats(type_def: FrameTypeDef, ui_config: FrameUiConfig) -> String:
 	var names: PackedStringArray = []

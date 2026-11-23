@@ -43,6 +43,8 @@ enum Category {
 	SALVAGE,
 	## Essenzen: Zusammenführen, Wirkung je Stufe in der Schmiede, Begriffe (PRD Essenzen 7).
 	ESSENCES,
+	## Rahmen: Umrandung, Fläche, Typen mit Chance und Wirkung (Daniel 23.11.2026).
+	FRAMES,
 }
 
 ## Die Überschrift.

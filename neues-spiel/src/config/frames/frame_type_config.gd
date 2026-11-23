@@ -17,6 +17,42 @@ extends Resource
 ## Rahmens liegt.
 @export var full_grid_bonus: float = 0.10
 
+@export_group("Texte (Regeln-Fenster und „i“ des Juweliers)")
+## Überschrift der Seite „Rahmen“ im Regeln-Fenster (Regel 12).
+@export var info_heading: String = "Rahmen"
+## Die Regeln als Zeilen; `{single}`, `{double}`, `{complete}`, `{full_grid}` die Boni in Prozent.
+@export var info_rules_lines: Array[String] = [
+	(
+		"Rahmen stellt der Juwelier her. Sie liegen als goldene Umrandung mit Griff; es zählt nur"
+		+ " ihre Fläche."
+	),
+	(
+		"Im aktiven Raster belegt ein Rahmen keine Felder: Items liegen in seiner Fläche, nur die"
+		+ " Flächen zweier Rahmen dürfen sich nicht überlappen. In Lager, Taschen und Fächern belegt"
+		+ " er seine Fläche."
+	),
+	(
+		"Ein Rahmen verstärkt die Items, die ganz in seiner Fläche liegen. Welche Werte, sagt sein"
+		+ " Typ: ein Wert +{single} %, zwei Werte je +{double} %."
+	),
+	"Ist jedes Feld der Fläche belegt (volle Fläche), kommen weitere +{complete} % dazu.",
+	(
+		"Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommen alle Items +{full_grid} %"
+		+ " auf alle Werte."
+	),
+	"Rahmen wirken nur im aktiven Raster.",
+]
+## Überschrift der Typen (Regeln-Fenster und „i“ des Juweliers).
+@export var info_types_heading: String = "Rahmen-Typen"
+## Hinweis über den Typen: wie der Typ entsteht.
+@export var info_types_hint: String = "Beim Herstellen wird ein Typ gewürfelt (Chance in Klammern)."
+## Name eines Typs; `{name}` der Typ, `{chance}` wie oft er gewürfelt wird (in Prozent).
+@export var info_type_name_format: String = "{name} ({chance} %)"
+## Wirkung eines Typs; `{stats}` seine Werte, `{percent}` der Bonus auf jeden.
+@export var info_type_bonus_format: String = "{stats} +{percent} %"
+## Trennt die Namen zweier Werte eines Typs in diesen Texten.
+@export var info_stats_joiner: String = " und "
+
 
 ## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche).
 func get_value_bonus(type_def: FrameTypeDef) -> float:
@@ -54,6 +90,18 @@ func validate() -> Array[String]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(bonus_name, bonuses[bonus_name])
 		)
+	var texts: Dictionary[String, String] = {
+		"info_heading": info_heading,
+		"info_types_heading": info_types_heading,
+		"info_types_hint": info_types_hint,
+		"info_type_name_format": info_type_name_format,
+		"info_type_bonus_format": info_type_bonus_format,
+	}
+	for text_name in texts:
+		if texts[text_name].strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	if info_rules_lines.is_empty():
+		problems.append("info_rules_lines darf nicht leer sein.")
 	var seen_ids: Array[String] = []
 	for index in types.size():
 		var type_def := types[index]
