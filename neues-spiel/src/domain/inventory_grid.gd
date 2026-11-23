@@ -666,7 +666,13 @@ static func _relocate(
 			grid_config.get_container_def(grid_name).frames_as_outline
 		)
 		if addition.is_ok:
-			return layouts.with_grid(grid_name, (addition as GridAddition).entries)
+			# Ein Stapel behält seine Stückzahl (`add_item_to_grid` legt ein Stück an).
+			var placed_entries: Array[GridItemEntry] = []
+			for placed_entry in (addition as GridAddition).entries:
+				if placed_entry.instance_id == displaced_entry.instance_id:
+					placed_entry = placed_entry.with_count(displaced_entry.count)
+				placed_entries.append(placed_entry)
+			return layouts.with_grid(grid_name, placed_entries)
 	return null
 
 

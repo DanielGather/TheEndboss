@@ -61,10 +61,10 @@ func test_the_real_forge_has_the_sizes_and_filters_of_the_prd() -> void:
 	assert_eq(forge.station_type, StationItemDef.StationType.FORGE)
 	assert_eq(forge.get_shape().get_cells().size(), 9, "3 x 3 Felder")
 	var input := forge.get_compartment_by_role(StationCompartmentDef.Role.INPUT)
-	var additive := forge.get_compartment_by_role(StationCompartmentDef.Role.ADDITIVE)
 	var output := forge.get_compartment_by_role(StationCompartmentDef.Role.OUTPUT)
 	assert_eq(input.container_def.size, Vector2i(2, 2))
-	assert_eq(additive.container_def.size, Vector2i(2, 1))
+	# PRD Essenzen 4: kein Zusatzfach mehr, der Zusatz kommt aus Taschen und Lager.
+	assert_null(forge.get_compartment_by_role(StationCompartmentDef.Role.ADDITIVE))
 	assert_eq(output.container_def.size, Vector2i(4, 4))
 	assert_eq(
 		output.container_def.accepted_categories,

@@ -51,6 +51,9 @@ const _VERSION_WITH_RELICS: int = 20
 const _VERSION_WITH_FRAME_TYPES: int = 21
 ## Die Version, auf die Dokumente der Version 21 gehoben werden (Veredelung durch Essenzen).
 const _VERSION_WITH_REFINEMENTS: int = 22
+## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
+const _FORGE_ID: String = "station_forge"
+const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -103,15 +106,41 @@ static func upgrade(raw_data: Variant) -> Variant:
 	return document
 
 
-## Version 21 → 22 (PRD Essenzen 5): noch keine Veredelung. Wie bei 7 → 8 wird vorgemerkt, dass
-## fehlende Starter-Taschen (die neue Essenz-Tasche) und Stationen ins Lager gehören. Schon
-## vorhandene Felder bleiben, die Stufe ist idempotent.
+## Version 21 → 22 (PRD Essenzen 4, 5): noch keine Veredelung. Wie bei 7 → 8 wird vorgemerkt, dass
+## fehlende Starter-Taschen (die neue Essenz-Tasche) und Stationen ins Lager gehören. Das
+## Zusatzfach der Schmiede gibt es nicht mehr: Was darin liegt, kommt ins Lager. Schon vorhandene
+## Felder bleiben, die Stufe ist idempotent.
 static func _upgrade_to_refinements(document: Dictionary) -> void:
 	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
 	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("item_refinements"):
 		meta["item_refinements"] = {}
 	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
+	_move_forge_additives_to_storage(document)
 	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_REFINEMENTS
+
+
+## Legt den Inhalt der Zusatzfächer aller Schmieden oben links ins Lager; `SaveData.from_dict`
+## rückt überlappende Stapel danach an die erste freie Stelle (`repair_grid_layouts`).
+static func _move_forge_additives_to_storage(document: Dictionary) -> void:
+	var contents: Variant = document.get(SaveData.KEY_BAG_CONTENTS)
+	var storage: Variant = document.get(SaveData.KEY_STORAGE_GRID)
+	if typeof(contents) != TYPE_DICTIONARY or typeof(storage) != TYPE_ARRAY:
+		return
+	var forge_ids: Array[String] = []
+	for storage_entry: Variant in storage:
+		if typeof(storage_entry) == TYPE_DICTIONARY and storage_entry.get("item_id") == _FORGE_ID:
+			forge_ids.append(str(storage_entry.get("instance_id")))
+	for forge_id in forge_ids:
+		var additive_key := ContainerIds.of_compartment(forge_id, _FORGE_ADDITIVE_COMPARTMENT)
+		var additive_entries: Variant = (contents as Dictionary).get(additive_key)
+		if typeof(additive_entries) != TYPE_ARRAY:
+			continue
+		for additive_entry: Variant in additive_entries:
+			if typeof(additive_entry) == TYPE_DICTIONARY:
+				additive_entry["column"] = 0
+				additive_entry["row"] = 0
+				(storage as Array).append(additive_entry)
+		(contents as Dictionary).erase(additive_key)
 
 
 ## Version 20 → 21 (PRD_Rahmen_Umrandung 5): noch keine gewürfelten Typen; alte Rahmen haben den

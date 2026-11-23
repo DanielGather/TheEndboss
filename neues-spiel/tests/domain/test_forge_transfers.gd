@@ -85,7 +85,9 @@ func test_an_ingot_dropped_on_the_forge_goes_into_the_ingot_compartment() -> voi
 	assert_eq((outcome as TransferPlan).target_container_id, ForgeFixture.INPUT_ID)
 
 
-func test_bone_dust_dropped_on_the_forge_goes_into_the_additive_compartment() -> void:
+func test_bone_dust_dropped_on_the_forge_is_refused_because_there_is_no_additive_compartment(
+) -> void:
+	# PRD Essenzen 4: Der Zusatz kommt aus Taschen und Lager, die Schmiede hat kein Zusatzfach mehr.
 	var holdings := ForgeFixture.holdings([], [], [], {"bone_dust": 2})
 	var dust_stack_id := holdings.storage_grid[1].instance_id
 
@@ -93,7 +95,7 @@ func test_bone_dust_dropped_on_the_forge_goes_into_the_additive_compartment() ->
 		holdings, dust_stack_id, ForgeFixture.STATION_ID, _content
 	)
 
-	assert_eq((outcome as TransferPlan).target_container_id, ForgeFixture.ADDITIVE_ID)
+	assert_eq(outcome.code, ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
 
 
 func test_ore_is_refused_by_the_forge() -> void:
@@ -108,7 +110,6 @@ func test_ore_is_refused_by_the_forge() -> void:
 
 
 func test_ingots_in_the_forge_do_not_count_for_other_crafts() -> void:
-	var holdings := ForgeFixture.holdings([[INGOT, 9]], [["bone_dust", 2]])
+	var holdings := ForgeFixture.holdings([[INGOT, 9]])
 
 	assert_eq(holdings.count_of(INGOT), 0)
-	assert_eq(holdings.count_of("bone_dust"), 0)

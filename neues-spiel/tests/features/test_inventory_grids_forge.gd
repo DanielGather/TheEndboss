@@ -7,7 +7,6 @@ extends BagUiTestCase
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const STATION: String = "forge-1"
 const INPUT: String = "forge-1/ingots"
-const ADDITIVE: String = "forge-1/additive"
 const OUTPUT: String = "forge-1/output"
 const HAT_RECIPE: String = "craft_iron_hat"
 
@@ -21,8 +20,11 @@ func start_with_forge(
 	storage.append(GridItemEntry.create(STATION, "station_forge", 6, 2, 0))
 	var holdings := base.holdings.with_storage_grid(storage)
 	holdings = holdings.with_container_entries(INPUT, _stacks("in", ingots))
-	holdings = holdings.with_container_entries(ADDITIVE, _stacks("add", additive))
-	holdings = SaveFixture.holdings_with(loose, game_content, holdings)
+	# PRD Essenzen 4: Zusätze liegen lose im Lager.
+	var all_loose: Dictionary[String, int] = loose.duplicate()
+	for additive_stack: Array in additive:
+		all_loose[additive_stack[0]] = all_loose.get(additive_stack[0], 0) + int(additive_stack[1])
+	holdings = SaveFixture.holdings_with(all_loose, game_content, holdings)
 	var level_xp := game_content.get_level_curve(Skills.SkillType.SMITHING).xp_to_reach_level(level)
 	var skills := base.skills.with_progress(
 		Skills.SkillType.SMITHING, SkillProgress.create(level, level_xp)
@@ -99,7 +101,7 @@ func test_the_forge_shows_the_marker_and_opens_a_window_with_three_compartments(
 	var container_ids: Array[String] = []
 	for compartment_board in content.get_boards():
 		container_ids.append(compartment_board.get_container_id())
-	assert_eq(container_ids, [INPUT, ADDITIVE, OUTPUT] as Array[String])
+	assert_eq(container_ids, [INPUT, OUTPUT] as Array[String], "kein Zusatzfach mehr")
 
 
 func test_the_picker_lists_all_recipes_as_cards_grouped_by_ingot() -> void:
@@ -188,32 +190,60 @@ func test_choosing_a_recipe_shows_it_and_the_chances_without_an_additive() -> vo
 	assert_false(_button(content, "ForgeButton").disabled)
 
 
+## Öffnet das Pop-up des Zusatzfelds und gibt seine Wahl-Knöpfe zurück (Text -> Knopf).
+func _popup_buttons(content: ForgeWindowContent) -> Dictionary[String, Button]:
+	_button(content, "AdditiveSlotButton").pressed.emit()
+	var buttons: Dictionary[String, Button] = {}
+	for found in content.get_additive_popup().find_children("*", "Button", true, false):
+		buttons[(found as Button).text] = found as Button
+	return buttons
+
+
 func test_an_additive_changes_the_chance_line() -> void:
 	start_with_forge([["ingot_copper", 10]], [["bone_dust", 3]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
 	_choose_recipe(content, HAT_RECIPE)
 
-	var additive_row := content.get_node("%AdditiveRow") as HBoxContainer
-	var bone_button: Button = null
-	for additive_child in additive_row.get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
-			bone_button = additive_child
-	bone_button.pressed.emit()
+	_popup_buttons(content)["Knochen (3)"].pressed.emit()
 
 	var chance_text := (content.get_node("%ChanceLabel") as RichTextLabel).get_parsed_text()
 	assert_eq(chance_text, "Normal 30 % · Gut 35 % · Erlesen 25 % · Meisterwerk 10 %")
+	assert_eq(_button(content, "AdditiveSlotButton").text, "Knochen (3)")
 
 
-func test_an_additive_that_is_not_there_cannot_be_chosen() -> void:
-	start_with_forge([["ingot_copper", 10]])
+func test_the_slot_shows_a_plus_and_the_popup_only_what_is_there() -> void:
+	start_with_forge([["ingot_copper", 10]], [["essence_small", 2]])
 	var grids := _build_grids()
 	var content := _open_forge(grids)
 
-	var additive_row := content.get_node("%AdditiveRow") as HBoxContainer
-	for additive_child in additive_row.get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
-			assert_true((additive_child as Button).disabled)
+	assert_eq(_button(content, "AdditiveSlotButton").text, "+ Zusatz wählen")
+	var texts := _popup_buttons(content).keys()
+	assert_eq(texts, ["Keiner", "Kleine Essenz (2)"])
+
+
+func test_choosing_none_takes_the_additive_out() -> void:
+	start_with_forge([["ingot_copper", 10]], [["bone_dust", 3]])
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+	_popup_buttons(content)["Knochen (3)"].pressed.emit()
+
+	_popup_buttons(content)["Keiner"].pressed.emit()
+
+	assert_eq(_button(content, "AdditiveSlotButton").text, "+ Zusatz wählen")
+
+
+func test_forging_with_an_essence_uses_it_up_from_the_storage() -> void:
+	start_with_forge([["ingot_copper", 10]], [["essence_large", 1]])
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+	_choose_recipe(content, HAT_RECIPE)
+	_popup_buttons(content)["Große Essenz (1)"].pressed.emit()
+
+	_button(content, "ForgeButton").pressed.emit()
+
+	assert_eq(GameState.save_data.holdings.count_of("essence_large"), 0)
+	assert_eq(_button(content, "AdditiveSlotButton").text, "+ Zusatz wählen", "aufgebraucht")
 
 
 func test_the_fill_button_takes_the_ingots_from_the_storage() -> void:

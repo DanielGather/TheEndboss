@@ -21,18 +21,6 @@ caption = "Barren"
 role = 0
 container_def = SubResource("Resource_input_container")
 
-[sub_resource type="Resource" id="Resource_additive_container"]
-script = ExtResource("3_container")
-size = Vector2i(2, 1)
-accepted_item_ids = Array[String](["bone_dust", "spirit_essence"])
-
-[sub_resource type="Resource" id="Resource_additive"]
-script = ExtResource("4_compartment")
-id = "additive"
-caption = "Zusatz"
-role = 1
-container_def = SubResource("Resource_additive_container")
-
 [sub_resource type="Resource" id="Resource_output_container"]
 script = ExtResource("3_container")
 size = Vector2i(4, 4)
@@ -55,4 +43,4 @@ color = Color(0.2784314, 0.3294118, 0.4, 1)
 description = "Barren hinein, Rüstung heraus. Ein Zusatz verbessert die Chance auf hohe Qualität."
 shape = SubResource("Resource_shape")
 station_type = 1
-compartments = Array[ExtResource("4_compartment")]([SubResource("Resource_input"), SubResource("Resource_additive"), SubResource("Resource_output")])
+compartments = Array[ExtResource("4_compartment")]([SubResource("Resource_input"), SubResource("Resource_output")])

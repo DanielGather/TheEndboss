@@ -1,12 +1,11 @@
 class_name ForgeFixture
 extends RefCounted
 ## Test-Hilfe für die Schmiede: ein Zustand mit der Schmiede "forge-1" im Lager des echten Inhalts
-## (`game_content.tres`), deren Fächer mit Stapeln gefüllt sind. Fächer: `ingots` (2 x 2),
-## `additive` (2 x 1), `output` (4 x 4).
+## (`game_content.tres`), deren Fächer mit Stapeln gefüllt sind. Fächer: `ingots` (2 x 2) und
+## `output` (4 x 4). Zusätze liegen seit PRD Essenzen 4 lose im Lager.
 
 const STATION_ID: String = "forge-1"
 const INPUT_ID: String = "forge-1/ingots"
-const ADDITIVE_ID: String = "forge-1/additive"
 const OUTPUT_ID: String = "forge-1/output"
 
 
@@ -33,7 +32,7 @@ static func content_with_fixed_chances() -> GameContent:
 
 ## Der Besitz: die Schmiede oben links im Lager, dazu die Fächer als Liste von Stapeln
 ## ([Item-ID, Menge], nebeneinander von oben links; Ausrüstung mit Menge 1) und `loose` als Material
-## lose im Lager.
+## lose im Lager. `additive` (Liste wie die Fächer) kommt ebenfalls lose ins Lager.
 static func holdings(
 	ingots: Array = [],
 	additive: Array = [],
@@ -44,9 +43,11 @@ static func holdings(
 	var storage: Array[GridItemEntry] = [station]
 	var base := ItemHoldings.create([], storage)
 	base = base.with_container_entries(INPUT_ID, _stacks("in", ingots, 2))
-	base = base.with_container_entries(ADDITIVE_ID, _stacks("add", additive, 2))
 	base = base.with_container_entries(OUTPUT_ID, _stacks("out", output, 4))
-	return SaveFixture.holdings_with(loose, content(), base)
+	var all_loose: Dictionary[String, int] = loose.duplicate()
+	for additive_stack: Array in additive:
+		all_loose[additive_stack[0]] = all_loose.get(additive_stack[0], 0) + int(additive_stack[1])
+	return SaveFixture.holdings_with(all_loose, content(), base)
 
 
 static func state(

@@ -262,7 +262,9 @@ static func _get_container(
 static func _find_bays(
 	holdings: ItemHoldings, station_id: String, game_content: GameContent
 ) -> StationBays:
-	return StationBays.find(holdings, station_id, StationItemDef.StationType.FORGE, game_content)
+	return StationBays.find(
+		holdings, station_id, StationItemDef.StationType.FORGE, game_content, false
+	)
 
 
 static func _unknown_station_failure(station_id: String) -> Outcome:

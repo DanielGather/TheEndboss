@@ -84,13 +84,9 @@ func test_the_forge_window_explains_the_chosen_additive_and_the_buttons_have_too
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
 	storage.append(GridItemEntry.create("forge-1", "station_forge", 6, 2, 0))
-	var additive_entries: Array[GridItemEntry] = [
-		GridItemEntry.create("add-0", "bone_dust", 0, 0, 0, false, 2),
-		GridItemEntry.create("add-1", "spirit_essence", 1, 0, 0, false, 2),
-	]
-	var holdings := base.holdings.with_storage_grid(storage).with_container_entries(
-		"forge-1/additive", additive_entries
-	)
+	storage.append(GridItemEntry.create("add-0", "bone_dust", 0, 8, 0, false, 2))
+	storage.append(GridItemEntry.create("add-1", "spirit_essence", 1, 8, 0, false, 2))
+	var holdings := base.holdings.with_storage_grid(storage)
 	start_game_with(base.with_holdings(holdings))
 	var grids := add_child_autofree(GridsScene.instantiate()) as InventoryGrids
 	(grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit("forge-1")
@@ -101,14 +97,18 @@ func test_the_forge_window_explains_the_chosen_additive_and_the_buttons_have_too
 	var effect_label := content.get_node("%AdditiveEffectLabel") as Label
 	assert_eq(effect_label.text, "Ohne Zusatz gelten die Grundchancen.")
 
-	var tooltips: Array[String] = []
-	for additive_child in (content.get_node("%AdditiveRow") as HBoxContainer).get_children():
-		if additive_child is Button and (additive_child as Button).text.begins_with("Knochen"):
-			(additive_child as Button).pressed.emit()
-		if additive_child is Button and not (additive_child as Button).tooltip_text.is_empty():
-			tooltips.append((additive_child as Button).tooltip_text)
+	(content.get_node("%AdditiveSlotButton") as Button).pressed.emit()
+	var effect_texts: Array[String] = []
+	var bone_button: Button = null
+	for found in content.get_additive_popup().find_children("*", "", true, false):
+		if found is Button and (found as Button).text.begins_with("Knochen"):
+			bone_button = found as Button
+		if found is Label and not (found as Label).text.is_empty():
+			effect_texts.append((found as Label).text)
+	# PRD Essenzen 4: Das Pop-up zeigt je Zusatz seine Wirkung (Keiner, Knochen, Geisteressenz).
+	assert_eq(effect_texts.size(), 3)
+	assert_ne(effect_texts[1], effect_texts[2])
+	bone_button.pressed.emit()
 
 	assert_string_contains(effect_label.text, "Wirkung von Knochen:")
 	assert_string_contains(effect_label.text, "Gut: 20 % → 35 % (+15 %)")
-	assert_eq(tooltips.size(), 2)
-	assert_ne(tooltips[0], tooltips[1])

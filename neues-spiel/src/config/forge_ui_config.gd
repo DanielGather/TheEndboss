@@ -21,7 +21,14 @@ extends Resource
 @export var additive_label_text: String = "Zusatz:"
 ## Knopf für "kein Zusatz".
 @export var additive_none_text: String = "Keiner"
-## Knopf eines Zusatzes; `{name}` Name, `{count}` Menge im Zusatzfach.
+## Das Zusatzfeld ohne gewählten Zusatz (PRD Essenzen 4); ein Klick öffnet die Auswahl.
+@export var additive_slot_empty_text: String = "+ Zusatz wählen"
+## Tooltip des Zusatzfelds.
+@export
+var additive_slot_tooltip: String = "Zusatz für das nächste Schmieden wählen (einer je Schmieden)"
+## Abstand zwischen den Einträgen im Pop-up der Zusätze, in Pixeln.
+@export var additive_popup_separation_px: int = 10
+## Knopf eines Zusatzes; `{name}` Name, `{count}` Menge in Taschen und Lager.
 @export var additive_format: String = "{name} ({count})"
 
 @export_group("Wirkung des Zusatzes")
@@ -67,6 +74,8 @@ func validate() -> Array[String]:
 		"empty_button_text": empty_button_text,
 		"additive_label_text": additive_label_text,
 		"additive_none_text": additive_none_text,
+		"additive_slot_empty_text": additive_slot_empty_text,
+		"additive_slot_tooltip": additive_slot_tooltip,
 		"additive_format": additive_format,
 		"stock_format": stock_format,
 		"chance_format": chance_format,
