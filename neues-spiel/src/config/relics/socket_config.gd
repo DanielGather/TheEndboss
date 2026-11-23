@@ -11,6 +11,8 @@ extends Resource
 @export var sockets_without_quality: int = 1
 ## Sockel für Rahmen.
 @export var sockets_frames: int = 0
+## Höchstens so viele Sockel trägt ein Item mit Extra-Sockeln aus Essenzen (PRD Essenzen 2).
+@export var max_sockets: int = 4
 ## Ausrüstungsarten, die überhaupt Sockel tragen (Daniel, 22.11.2026: Kopf, Schultern, Halskette und
 ## Ring, erst mal). Alle anderen haben keinen; ein `socket_override` am Item gewinnt trotzdem.
 @export var socket_slots: Array[GridEquipmentItemDef.EquipmentSlot] = [
@@ -41,7 +43,7 @@ func validate() -> Array[String]:
 			problems.append("sockets_by_quality[%d] darf nicht negativ sein." % index)
 	if socket_slots.has(GridEquipmentItemDef.EquipmentSlot.UNSET):
 		problems.append("socket_slots darf UNSET nicht enthalten.")
-	for count_name: String in ["sockets_without_quality", "sockets_frames"]:
+	for count_name: String in ["sockets_without_quality", "sockets_frames", "max_sockets"]:
 		if int(get(count_name)) < 0:
 			problems.append("%s darf nicht negativ sein." % count_name)
 	return problems

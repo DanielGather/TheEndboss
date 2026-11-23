@@ -19,10 +19,11 @@ static func of(
 	item: ItemDef,
 	quality: ItemQuality.Tier,
 	relics: RelicHoldings,
-	game_content: GameContent
+	game_content: GameContent,
+	extra_sockets: int = 0
 ) -> ItemSockets:
 	var sockets := ItemSockets.new()
-	sockets.count = SocketRules.count_for(item, quality, game_content.socket_config)
+	sockets.count = SocketRules.count_for(item, quality, game_content.socket_config, extra_sockets)
 	var used := 0
 	for minted_relic in relics.get_sockets(instance_id):
 		var relic := game_content.relics.get_relic(minted_relic.relic_id)

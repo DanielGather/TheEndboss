@@ -195,7 +195,8 @@ func get_final_stats() -> FinalStats:
 		save_data.item_qualities,
 		_compute_meta_bonus(),
 		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes()),
-		save_data.meta_progression.frame_types
+		save_data.meta_progression.frame_types,
+		save_data.meta_progression.item_refinements
 	)
 
 
@@ -612,7 +613,9 @@ func destroy_item(instance_id: String) -> Outcome:
 			. with_holdings(remaining.holdings)
 			. with_item_upgrades(remaining.item_upgrades)
 			. without_quality_of(instance_id)
-			. with_meta_progression(save_data.meta_progression.with_relics(relics))
+			. with_meta_progression(
+				save_data.meta_progression.with_relics(relics).without_refinements_of([instance_id])
+			)
 		)
 	)
 	return Outcome.success()
@@ -646,10 +649,11 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 			salvaged_state.quality_pity
 		)
 	)
-	if relics != save_data.meta_progression.relics:
-		updated_save_data = updated_save_data.with_meta_progression(
-			save_data.meta_progression.with_relics(relics)
+	updated_save_data = updated_save_data.with_meta_progression(
+		save_data.meta_progression.with_relics(relics).without_refinements_of(
+			salvage_plan.instance_ids
 		)
+	)
 	_replace_save_data(updated_save_data)
 	_add_events(salvaged.events)
 	_request_save()
@@ -695,7 +699,8 @@ func get_active_relics() -> RelicEffectSet:
 			game_content.get_item(grid_entry.item_id),
 			ItemQuality.get_tier(save_data.item_qualities, grid_entry.instance_id),
 			get_relics(),
-			game_content
+			game_content,
+			save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
 		)
 		for index in sockets.minted.size():
 			var relic := game_content.relics.get_relic(sockets.minted[index].relic_id)
@@ -831,8 +836,11 @@ func _commit_imprint(result: RelicImprintResult) -> Outcome:
 ## gespeichert.
 func _release_unfit_relics() -> void:
 	var relics := get_relics()
+	var extra_sockets: Dictionary[String, int] = {}
+	for instance_id in save_data.meta_progression.item_refinements:
+		extra_sockets[instance_id] = save_data.meta_progression.get_extra_sockets(instance_id)
 	var released := RelicSocketCleanup.release_unfit(
-		save_data.holdings, save_data.item_qualities, relics, game_content
+		save_data.holdings, save_data.item_qualities, relics, game_content, extra_sockets
 	)
 	if released == relics:
 		return

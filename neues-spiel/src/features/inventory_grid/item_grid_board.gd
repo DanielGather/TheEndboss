@@ -390,9 +390,11 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 			upgrade_level,
 			GameState.game_content,
 			_frame_result.get_stat_bonus(grid_entry.instance_id),
-			GameState.game_content.quality_config.get_stat_factor(quality_tier)
+			GameState.game_content.quality_config.get_stat_factor(quality_tier),
+			_refine_bonus_of(grid_entry.instance_id)
 		)
 		_set_frame_look(view, grid_entry, equipment)
+		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
 		_set_sockets(view, grid_entry, equipment, quality_tier)
 		view.quality_look = QualityLook.create(
 			equipment,
@@ -519,6 +521,33 @@ func _set_frame_look(
 	view.extra_tooltip_lines = lines
 
 
+func _refine_bonus_of(instance_id: String) -> StatBlock:
+	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
+	return null if refinement == null else refinement.get_stat_bonus()
+
+
+## Die Zeilen "Veredelt: Leben +10 %" und "Extra-Sockel: +1" (PRD Essenzen 2).
+func _build_refinement_lines(instance_id: String) -> Array[String]:
+	var lines: Array[String] = []
+	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
+	var config := GameState.game_content.essence_config
+	if refinement == null or config == null:
+		return lines
+	for stat_key in refinement.stat_bonuses:
+		lines.append(
+			(
+				config.tooltip_refined_format
+				% [
+					Stats.get_definition(stat_key).label,
+					roundi(refinement.stat_bonuses[stat_key] * 100.0)
+				]
+			)
+		)
+	if refinement.extra_sockets > 0:
+		lines.append(config.tooltip_extra_sockets_format % refinement.extra_sockets)
+	return lines
+
+
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
 func _set_sockets(
 	view: GridItemView,
@@ -528,7 +557,12 @@ func _set_sockets(
 ) -> void:
 	var game_content := GameState.game_content
 	var sockets := ItemSockets.of(
-		grid_entry.instance_id, equipment, quality_tier, GameState.get_relics(), game_content
+		grid_entry.instance_id,
+		equipment,
+		quality_tier,
+		GameState.get_relics(),
+		game_content,
+		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
 	)
 	view.socket_colors = SocketPips.build_colors(sockets, game_content)
 	view.socket_links = SocketPips.build_links(sockets)

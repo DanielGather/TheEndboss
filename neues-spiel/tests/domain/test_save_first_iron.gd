@@ -51,7 +51,8 @@ func test_a_version_16_document_has_not_found_iron() -> void:
 			"consumables": {},
 			"first_consumable_found": false,
 			"relics": RelicHoldings.create_empty().to_dict(),
-			"frame_types": {}
+			"frame_types": {},
+			"item_refinements": {}
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

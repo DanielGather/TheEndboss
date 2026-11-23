@@ -49,6 +49,8 @@ const _VERSION_WITH_CONSUMABLES: int = 19
 const _VERSION_WITH_RELICS: int = 20
 ## Die Version, auf die Dokumente der Version 20 gehoben werden (Typen der Rahmen).
 const _VERSION_WITH_FRAME_TYPES: int = 21
+## Die Version, auf die Dokumente der Version 21 gehoben werden (Veredelung durch Essenzen).
+const _VERSION_WITH_REFINEMENTS: int = 22
 
 
 ## Das Dokument auf der aktuellen Version, oder unverändert, wenn seine Version nicht bekannt ist.
@@ -96,7 +98,20 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_relics(document)
 	while _read_version(document) == _VERSION_WITH_FRAME_TYPES - 1:
 		_upgrade_to_frame_types(document)
+	while _read_version(document) == _VERSION_WITH_REFINEMENTS - 1:
+		_upgrade_to_refinements(document)
 	return document
+
+
+## Version 21 → 22 (PRD Essenzen 5): noch keine Veredelung. Wie bei 7 → 8 wird vorgemerkt, dass
+## fehlende Starter-Taschen (die neue Essenz-Tasche) und Stationen ins Lager gehören. Schon
+## vorhandene Felder bleiben, die Stufe ist idempotent.
+static func _upgrade_to_refinements(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("item_refinements"):
+		meta["item_refinements"] = {}
+	document[SaveData.KEY_ADD_STARTER_STATIONS] = true
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_REFINEMENTS
 
 
 ## Version 20 → 21 (PRD_Rahmen_Umrandung 5): noch keine gewürfelten Typen; alte Rahmen haben den

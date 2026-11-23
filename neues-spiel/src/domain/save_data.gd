@@ -63,11 +63,14 @@ extends RefCounted
 ## Version 21 (PRD_Rahmen_Umrandung 5): `meta_progression.frame_types` (gewürfelter Typ je Rahmen);
 ## ein Dokument der Version 20 beginnt leer, seine Rahmen haben den festen Typ ihrer Instanz-ID.
 ##
+## Version 22 (PRD Essenzen 5): `meta_progression.item_refinements` (Veredelung und Extra-Sockel
+## je Stück); ein Dokument der Version 21 beginnt leer und bekommt die fehlenden Starter-Taschen.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 21
+const SCHEMA_VERSION: int = 22
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -223,9 +226,12 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 			read_save_data, read_save.legacy_inventory, game_content
 		)
 	if read_save.needs_starter_stations:
+		var with_bags := InventoryGrid.add_missing_starter_bags(
+			read_save_data.storage_grid, game_content
+		)
 		read_save_data = read_save_data.with_holdings(
 			read_save_data.holdings.with_storage_grid(
-				InventoryGrid.add_starter_stations(read_save_data.storage_grid, game_content)
+				InventoryGrid.add_starter_stations(with_bags, game_content)
 			)
 		)
 	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
@@ -577,6 +583,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"first_consumable_found": meta_progression.first_consumable_found,
 		"relics": meta_progression.relics.to_dict(),
 		"frame_types": meta_progression.frame_types.duplicate(),
+		"item_refinements": meta_progression.refinements_to_dict(),
 	}
 
 

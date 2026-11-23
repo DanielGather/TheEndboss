@@ -310,6 +310,26 @@ static func add_starter_bags(
 	return storage_grid
 
 
+## Das Lager mit den Starter-Taschen, deren Item-ID dort noch nicht liegt (an der ersten freien
+## Stelle, Instanz-ID wie bei `add_starter_bags`). So bekommt ein älterer Spielstand eine neue
+## Starter-Tasche (die Essenz-Tasche, PRD Essenzen 3), ohne dass vorhandene doppelt kommen.
+static func add_missing_starter_bags(
+	storage_entries: Array[GridItemEntry], game_content: GameContent
+) -> Array[GridItemEntry]:
+	var grid_config := game_content.inventory_grid_config
+	var storage_grid := storage_entries
+	for bag_index in grid_config.starter_bag_item_ids.size():
+		var bag_item_id := grid_config.starter_bag_item_ids[bag_index]
+		if storage_grid.any(
+			func(entry: GridItemEntry) -> bool: return entry.item_id == bag_item_id
+		):
+			continue
+		storage_grid = _add_starter_item(
+			storage_grid, bag_item_id, "starter-bag-%d-%s" % [bag_index, bag_item_id], game_content
+		)
+	return storage_grid
+
+
 ## Das Lager mit den Starter-Stationen aus `InventoryGridConfig.starter_station_item_ids` dazu (an
 ## der ersten freien Stelle). Die Instanz-ID ist deterministisch
 ## (`starter-station-<Index>-<Item-ID>`): Liegt eine Station mit dieser ID schon im Lager, bleibt

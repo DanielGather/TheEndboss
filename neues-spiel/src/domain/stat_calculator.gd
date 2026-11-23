@@ -24,13 +24,15 @@ static func create_base_stats(character_config: CharacterConfig) -> StatBlock:
 ## (0 = unverändert). Eine einzige Stelle dafür (zusammen mit `_upgrade_factor`), damit
 ## Charakterwerte und Item-Anzeige nie auseinanderlaufen.
 ## `frame_bonus` ist der Bonus der Rahmen je Wert (0,25 = +25 %, `null` = keiner), `quality_factor`
-## der Faktor der Qualität der Instanz (1.0 = Normal). Reihenfolge: Basiswert x Qualität x
-## (1 + Upgrade-%) x (1 + Rahmenbonus des Werts).
+## der Faktor der Qualität der Instanz (1.0 = Normal), `refine_bonus` die Veredelung durch eine
+## Essenz je Wert (`null` = keine). Reihenfolge: Basiswert x Qualität x (1 + Upgrade-%) x
+## (1 + Veredelung des Werts) x (1 + Rahmenbonus des Werts).
 static func scale_item_stats(
 	item_stats: StatBlock,
 	bonus_percent: float,
 	frame_bonus: StatBlock = null,
-	quality_factor: float = 1.0
+	quality_factor: float = 1.0,
+	refine_bonus: StatBlock = null
 ) -> StatBlock:
 	var item_factor := quality_factor * _upgrade_factor(bonus_percent)
 	var scaled_stats := StatBlock.new()
@@ -38,8 +40,12 @@ static func scale_item_stats(
 		var frame_factor := 1.0
 		if frame_bonus != null:
 			frame_factor += frame_bonus.get_value(definition.key)
+		var refine_factor := 1.0
+		if refine_bonus != null:
+			refine_factor += refine_bonus.get_value(definition.key)
 		scaled_stats.set_value(
-			definition.key, item_stats.get_value(definition.key) * item_factor * frame_factor
+			definition.key,
+			item_stats.get_value(definition.key) * item_factor * refine_factor * frame_factor
 		)
 	return scaled_stats
 
@@ -95,6 +101,7 @@ static func _compute_breakdown(
 			item_value
 			* active_item.quality_factor
 			* _upgrade_factor(active_item.upgrade_bonus_percent)
+			* active_item.get_refine_factor(stat_key)
 		)
 		var frame_factor := active_item.get_frame_factor(stat_key)
 		flat_bonus += upgraded_value * frame_factor

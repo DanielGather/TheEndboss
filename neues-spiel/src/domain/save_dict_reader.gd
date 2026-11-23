@@ -60,6 +60,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"first_consumable_found",
 	"relics",
 	"frame_types",
+	"item_refinements",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -365,8 +366,25 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_loot_pity(document["consumables"], "%s.consumables" % label),
 		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label),
 		_read_relics(document["relics"], "%s.relics" % label),
-		_read_string_map(document["frame_types"], "%s.frame_types" % label)
+		_read_string_map(document["frame_types"], "%s.frame_types" % label),
+		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label)
 	)
+
+
+## Die Veredelung je Stück (SAVE_INVALID_META_PROGRESSION, wenn ein Eintrag nicht passt).
+func _read_item_refinements(raw: Variant, label: String) -> Dictionary[String, ItemRefinement]:
+	var refinements: Dictionary[String, ItemRefinement] = {}
+	var document := _as_dictionary(raw, label)
+	for instance_id: Variant in document:
+		var refinement := ItemRefinement.from_dict(document[instance_id])
+		if not _require(
+			typeof(instance_id) == TYPE_STRING and refinement != null,
+			ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+			"%s.%s: Werte und Extra-Sockel ab 0 erwartet." % [label, instance_id]
+		):
+			continue
+		refinements[instance_id] = refinement
+	return refinements
 
 
 ## Die Relikte (SAVE_INVALID_RELICS, wenn Schlüssel, Typen oder Würfe nicht passen).

@@ -21,7 +21,8 @@ static func compute_item_stats(
 	upgrade_level: int,
 	game_content: GameContent,
 	frame_bonus: StatBlock = null,
-	quality_factor: float = 1.0
+	quality_factor: float = 1.0,
+	refine_bonus: StatBlock = null
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
 	if equipment == null or equipment.stats == null:
@@ -31,7 +32,7 @@ static func compute_item_stats(
 		item_id, upgrade_level, game_content.item_upgrade_config
 	)
 	return StatCalculator.scale_item_stats(
-		equipment.stats, upgrade_bonus_percent, frame_bonus, quality_factor
+		equipment.stats, upgrade_bonus_percent, frame_bonus, quality_factor, refine_bonus
 	)
 
 
@@ -44,7 +45,8 @@ static func compute_item_stats(
 ## vergebenen Knoten des Passivbaums (`PassiveAllocation.compute_bonus`); sie zählen wie
 ## Ausrüstung, `null` = keine. `passive_percent` sind seine Prozent-Boni
 ## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der
-## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung).
+## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `item_refinements` die
+## Veredelung durch Essenzen je Instanz (PRD Essenzen 5).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
@@ -52,7 +54,8 @@ static func compute_final_stats(
 	item_qualities: Dictionary[String, int] = {},
 	passive_bonus: StatBlock = null,
 	passive_percent: StatBlock = null,
-	frame_types: Dictionary[String, String] = {}
+	frame_types: Dictionary[String, String] = {},
+	item_refinements: Dictionary[String, ItemRefinement] = {}
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(active_grid, game_content, frame_types)
 	var active_items: Array[ActiveItem] = []
@@ -70,7 +73,8 @@ static func compute_final_stats(
 				frame_bonus.get_stat_bonus(grid_entry.instance_id),
 				game_content.quality_config.get_stat_factor(
 					ItemQuality.get_tier(item_qualities, grid_entry.instance_id)
-				)
+				),
+				_refine_bonus_of(item_refinements, grid_entry.instance_id)
 			)
 		)
 
@@ -82,6 +86,14 @@ static func compute_final_stats(
 		passive_bonus,
 		passive_percent
 	)
+
+
+## Die Veredelung dieser Instanz als Werteblock, oder null.
+static func _refine_bonus_of(
+	item_refinements: Dictionary[String, ItemRefinement], instance_id: String
+) -> StatBlock:
+	var refinement: ItemRefinement = item_refinements.get(instance_id, null)
+	return null if refinement == null else refinement.get_stat_bonus()
 
 
 ## Die Rahmenboni des aktiven Rasters mit den Typen der Rahmen (fehlend: der feste aus der

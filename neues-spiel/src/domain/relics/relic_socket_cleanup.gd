@@ -11,7 +11,8 @@ static func release_unfit(
 	holdings: ItemHoldings,
 	item_qualities: Dictionary[String, int],
 	relics: RelicHoldings,
-	game_content: GameContent
+	game_content: GameContent,
+	extra_sockets: Dictionary[String, int] = {}
 ) -> RelicHoldings:
 	var released := relics
 	for instance_id: String in relics.item_sockets:
@@ -23,7 +24,8 @@ static func release_unfit(
 			game_content.get_item(grid_entry.item_id),
 			ItemQuality.get_tier(item_qualities, instance_id),
 			relics,
-			game_content
+			game_content,
+			extra_sockets.get(instance_id, 0)
 		)
 		if not sockets.fits.has(false):
 			continue

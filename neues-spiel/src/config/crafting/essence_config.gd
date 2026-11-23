@@ -24,6 +24,10 @@ extends Resource
 @export var merge_flash_color: Color = Color(1.6, 1.5, 1.1, 1.0)
 ## Wie lange das Aufleuchten abklingt, in Sekunden.
 @export_range(0.05, 3.0, 0.05) var merge_flash_s: float = 0.6
+## Zeile im Infokasten eines veredelten Stücks; `%s` Name des Werts, `%d` Prozent.
+@export var tooltip_refined_format: String = "Veredelt: %s +%d %%"
+## Zeile im Infokasten bei Extra-Sockeln; `%d` ihre Zahl.
+@export var tooltip_extra_sockets_format: String = "Extra-Sockel: +%d"
 
 
 ## Die Stufe dieser Essenz, oder null, wenn das Item keine Essenz ist.
@@ -46,6 +50,10 @@ func validate() -> Array[String]:
 		problems.append("merge_all_button_text darf nicht leer sein.")
 	if not toast_merged_format.contains("%d") or not toast_merged_format.contains("%s"):
 		problems.append("toast_merged_format braucht %d und %s.")
+	if not tooltip_refined_format.contains("%s") or not tooltip_refined_format.contains("%d"):
+		problems.append("tooltip_refined_format braucht %s und %d.")
+	if not tooltip_extra_sockets_format.contains("%d"):
+		problems.append("tooltip_extra_sockets_format braucht %d.")
 	if merge_flash_s <= 0.0:
 		problems.append("merge_flash_s muss größer als 0 sein (ist %s)." % merge_flash_s)
 	for essence_index in essences.size():
