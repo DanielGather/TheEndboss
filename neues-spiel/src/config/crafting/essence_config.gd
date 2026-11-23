@@ -29,6 +29,41 @@ extends Resource
 ## Zeile im Infokasten bei Extra-Sockeln; `%d` ihre Zahl.
 @export var tooltip_extra_sockets_format: String = "Extra-Sockel: +%d"
 
+@export_group("Regeln-Fenster")
+## Überschrift der Regeln auf der Seite "Essenzen" (Regel 12).
+@export var info_heading: String = "Essenzen"
+## Die Regeln als Zeilen; Platzhalter `{max_sockets}` (höchstens so viele Sockel je Stück).
+@export var info_rules_lines: Array[String] = [
+	"Einschmelzen gibt Essenzen: je besser die Qualität des Stücks, desto größer die Essenz.",
+	(
+		"In der Essenz-Tasche eine Essenz auf eine gleiche ziehen: Je zwei werden zu einer größeren,"
+		+ " ein ungerader Rest bleibt liegen. „Alles zusammenführen“ macht das für die ganze Tasche."
+	),
+	"Eine glorreiche Essenz entspricht 32 kleinen und lässt sich nicht weiter zusammenführen.",
+	(
+		"In der Schmiede wählt das „+“ im Zusatzfeld eine Essenz (eine je Schmieden); sie wird"
+		+ " beim Schmieden aus Taschen und Lager verbraucht."
+	),
+	(
+		"Extra-Sockel gibt es nur an Stücken mit Sockeln (Kopf, Schultern, Halskette, Ring),"
+		+ " höchstens {max_sockets} Sockel je Stück."
+	),
+]
+## Zeile mit dem Qualitäts-Bonus einer Stufe; `{quality}` Name der Stufe, `{percent}` Bonus.
+@export var info_quality_format: String = "Qualität: +{percent} {quality}"
+## Zeile, wozu zwei dieser Essenzen werden; `{next}` Name der nächsten Stufe.
+@export var info_next_format: String = "Zwei werden zu: {next}"
+## Überschrift der Begriffe auf der Seite.
+@export var info_terms_heading: String = "Begriffe"
+## Begriff "Veredelt" und seine Erklärung (Tooltip).
+@export var term_refined_text: String = "Veredelt"
+## Erklärung zu "Veredelt".
+@export var term_refined_tooltip: String = "Ein Wert ist durch eine Essenz verstärkt."
+## Begriff "Extra-Sockel".
+@export var term_extra_sockets_text: String = "Extra-Sockel"
+## Erklärung zu "Extra-Sockel".
+@export var term_extra_sockets_tooltip: String = "Sockel aus einer Essenz, zu den übrigen dazu."
+
 @export_group("Wirkung (Texte)")
 ## Wirkung einer Veredelung mit Chance; `{count}` Werte, `{percent}` Bonus in %, `{chance}` Chance.
 @export
@@ -66,6 +101,8 @@ func validate() -> Array[String]:
 	for format_name: String in ["effect_refine_format", "effect_socket_format"]:
 		if not String(get(format_name)).contains("{chance}"):
 			problems.append("%s braucht {chance}." % format_name)
+	if info_heading.strip_edges().is_empty() or info_rules_lines.is_empty():
+		problems.append("info_heading und info_rules_lines dürfen nicht leer sein.")
 	if merge_flash_s <= 0.0:
 		problems.append("merge_flash_s muss größer als 0 sein (ist %s)." % merge_flash_s)
 	for essence_index in essences.size():

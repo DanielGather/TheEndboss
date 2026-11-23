@@ -54,6 +54,7 @@ extends Resource
 	"Relikte",
 	"Wandlungen",
 	"Einschmelzen",
+	"Essenzen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

@@ -41,6 +41,8 @@ enum Category {
 	TRANSFORMATIONS,
 	## Einschmelzen von Ausrüstung: Ertrag und Essenz je Qualität (PRD Einschmelzen 5).
 	SALVAGE,
+	## Essenzen: Zusammenführen, Wirkung je Stufe in der Schmiede, Begriffe (PRD Essenzen 7).
+	ESSENCES,
 }
 
 ## Die Überschrift.
