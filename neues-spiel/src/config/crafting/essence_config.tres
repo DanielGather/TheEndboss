@@ -60,4 +60,5 @@ extra_socket_two_chance = 0.25
 
 [resource]
 script = ExtResource("1_config")
+merge_bag_item_id = "bag_essence"
 essences = Array[ExtResource("2_essence")]([SubResource("Resource_small"), SubResource("Resource_medium"), SubResource("Resource_large"), SubResource("Resource_splendid"), SubResource("Resource_superior"), SubResource("Resource_glorious")])

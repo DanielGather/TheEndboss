@@ -356,6 +356,8 @@ func _validate_essences() -> Array[String]:
 	for essence in essence_config.essences:
 		if essence != null and not get_item(essence.item_id) is StackableItemDef:
 			problems.append('essence_config: Essenz "%s" ist kein Material.' % essence.item_id)
+	if not get_item(essence_config.merge_bag_item_id) is BagItemDef:
+		problems.append('essence_config: "%s" ist keine Tasche.' % essence_config.merge_bag_item_id)
 	return problems
 
 

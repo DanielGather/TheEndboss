@@ -7,6 +7,10 @@ extends Resource
 ## Die Stufen der Essenzen, von klein nach groß.
 @export var essences: Array[EssenceDef] = []
 
+@export_group("Zusammenführen")
+## Item-ID der Tasche, in der zwei gleiche Essenzen zu einer größeren werden (PRD Essenzen 3).
+@export var merge_bag_item_id: String = "bag_essence"
+
 
 ## Die Stufe dieser Essenz, oder null, wenn das Item keine Essenz ist.
 func get_essence(essence_item_id: String) -> EssenceDef:
@@ -22,6 +26,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var seen_ids: Array[String] = []
 	var top_count := 0
+	if merge_bag_item_id.strip_edges().is_empty():
+		problems.append("merge_bag_item_id darf nicht leer sein.")
 	for essence_index in essences.size():
 		var essence := essences[essence_index]
 		if essence == null:

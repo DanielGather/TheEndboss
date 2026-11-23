@@ -165,6 +165,14 @@ const SALVAGE_UNKNOWN_INSTANCE: String = "SALVAGE_UNKNOWN_INSTANCE"
 const SALVAGE_NOT_EQUIPMENT: String = "SALVAGE_NOT_EQUIPMENT"
 const SALVAGE_NO_SPACE: String = "SALVAGE_NO_SPACE"
 
+# Essenzen zusammenführen (neu, PRD Essenzen 3): zwei Stapel, die sich nicht
+# zusammenführen lassen (unbekannt, verschieden, keine Essenz, nicht in derselben
+# Essenz-Tasche), höchste Stufe, kein Platz für das Ergebnis, in der Tasche kein Paar.
+const ESSENCE_MERGE_NOT_POSSIBLE: String = "ESSENCE_MERGE_NOT_POSSIBLE"
+const ESSENCE_MERGE_TOP_TIER: String = "ESSENCE_MERGE_TOP_TIER"
+const ESSENCE_MERGE_NO_SPACE: String = "ESSENCE_MERGE_NO_SPACE"
+const ESSENCE_MERGE_NOTHING: String = "ESSENCE_MERGE_NOTHING"
+
 # Talentbäume (neu, PRD Feuerball-Talentbaum)
 const MASTERY_UNKNOWN_TREE: String = "MASTERY_UNKNOWN_TREE"
 const MASTERY_UNKNOWN_OPTION: String = "MASTERY_UNKNOWN_OPTION"
