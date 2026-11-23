@@ -50,13 +50,11 @@ func test_the_frame_colors_are_copper_and_gold() -> void:
 func test_a_frame_config_with_no_cell_size_is_rejected() -> void:
 	var config := FrameUiConfig.new()
 	config.preview_cell_size_px = 0
-	config.preview_bonus_border_px = -1
 
 	var problems := config.validate()
 
-	assert_eq(problems.size(), 2)
+	assert_eq(problems.size(), 1)
 	assert_string_contains(problems[0], "preview_cell_size_px")
-	assert_string_contains(problems[1], "preview_bonus_border_px")
 
 
 func test_invisible_frame_colors_are_rejected() -> void:

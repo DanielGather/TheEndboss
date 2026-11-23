@@ -18,9 +18,10 @@ extends Control
 ## - Action `select_item` (Beschluss 39): Der Rechtsklick meldet `selected`.
 ## - `_make_custom_tooltip`: der Infokasten mit Name und Werten inklusive Upgrade-Bonus.
 ##
-## Ein Rahmen im aktiven Raster liegt als Umrandung (`show_as_outline`, PRD_Rahmen_Umrandung 4): Er
-## zeichnet dann nichts (Linie und Griff zeichnet die `FrameBonusLayer`), und nur sein Griff nimmt
-## die Maus an; alles oben gilt dann für den Griff.
+## Ein Rahmen liegt als Umrandung (`show_as_outline`, PRD_Rahmen_Umrandung 4, seit 23.11.2026 in
+## jedem Raster): Er zeichnet dann nichts (Linie und Griff zeichnet die `FrameBonusLayer`), und nur
+## sein Griff nimmt die Maus an, außerhalb des aktiven Rasters auch seine Fläche; alles oben gilt
+## dann dafür.
 ##
 ## Der Baustein kennt den `GameState` nicht: Das Raster gibt ihm Eintrag, Item, Werte und Stufe und
 ## setzt seine Lage (`position`); er rechnet nichts, die Entscheidung über das Ablegen trifft die
@@ -109,6 +110,9 @@ var _drag_data: GridDragData = null
 var _gem: RelicGemIcon = null
 ## Der Griff eines Rahmens als Umrandung (lokal); ohne Fläche = kein Rahmen als Umrandung.
 var _outline_handle_rect: Rect2 = Rect2()
+## Zellen (lokal), die ein Rahmen als Umrandung außer dem Griff belegt und mit denen er die Maus
+## annimmt (außerhalb des aktiven Rasters seine Fläche); leer = nur der Griff.
+var _outline_hit_cells: Array[Vector2i] = []
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _badge: Label = %UpgradeBadge
@@ -174,9 +178,11 @@ func show_entry(
 
 
 ## Zeigt den Rahmen als Umrandung: Er zeichnet nichts und zeigt kein Symbol, nur `handle_rect`
-## (lokal) nimmt die Maus an, mit dem Zeiger zum Verschieben.
-func show_as_outline(handle_rect: Rect2) -> void:
+## (lokal) und `hit_cells` (lokal, außerhalb des aktiven Rasters seine Fläche) nehmen die Maus an,
+## mit dem Zeiger zum Verschieben.
+func show_as_outline(handle_rect: Rect2, hit_cells: Array[Vector2i] = []) -> void:
 	_outline_handle_rect = handle_rect
+	_outline_hit_cells = hit_cells
 	mouse_default_cursor_shape = Control.CURSOR_MOVE
 	_hide_parts_for_outline()
 	queue_redraw()
@@ -422,10 +428,11 @@ func get_border_width_px() -> int:
 
 ## Nur die Zellen der Form gehören zum Item; bei einem Rahmen als Umrandung nur sein Griff.
 func _has_point(point: Vector2) -> bool:
-	if is_outline():
-		return _outline_handle_rect.has_point(point)
 	var cell_edge := float(ui_config.cell_size_px)
-	return _cells.has(Vector2i(floori(point.x / cell_edge), floori(point.y / cell_edge)))
+	var point_cell := Vector2i(floori(point.x / cell_edge), floori(point.y / cell_edge))
+	if is_outline():
+		return _outline_handle_rect.has_point(point) or _outline_hit_cells.has(point_cell)
+	return _cells.has(point_cell)
 
 
 func _gui_input(event: InputEvent) -> void:

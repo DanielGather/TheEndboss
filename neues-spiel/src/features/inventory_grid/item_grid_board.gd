@@ -418,7 +418,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.position = (
 		_get_origin() + Vector2(grid_entry.get_position()) * float(ui_config.cell_size_px)
 	)
-	if _is_outline_grid() and _frame_items.has(grid_entry.instance_id):
+	if _frame_items.has(grid_entry.instance_id):
 		_show_as_outline(view, grid_entry, item as GridEquipmentItemDef)
 	view.set_selected(grid_entry.instance_id == _selected_instance_id)
 	view.set_open(_open_bag_ids.has(grid_entry.instance_id))
@@ -582,8 +582,9 @@ func _is_outline_grid() -> bool:
 	return bag_instance_id.is_empty() and grid_name == GridLayouts.GridName.ACTIVE
 
 
-## Der Rahmen als Umrandung: Nur sein Griff nimmt die Maus an; steht sie darauf, hebt die Ebene die
-## Umrandung hervor.
+## Der Rahmen als Umrandung (in jedem Raster, Daniel 23.11.2026): Sein Griff nimmt die Maus an,
+## außerhalb des aktiven Rasters auch seine Fläche (die er dort belegt); steht sie darauf, hebt die
+## Ebene die Umrandung hervor.
 func _show_as_outline(
 	view: GridItemView, grid_entry: GridItemEntry, item: GridEquipmentItemDef
 ) -> void:
@@ -591,13 +592,17 @@ func _show_as_outline(
 	var display := _build_frame_display(grid_entry, item)
 	var handle := display.get_handle_rect(cell_size, frame_ui_config.handle_size_px)
 	handle.position -= Vector2(grid_entry.get_position()) * cell_size
-	view.show_as_outline(handle)
+	var hit_cells: Array[Vector2i] = []
+	if not _is_outline_grid():
+		for bonus_cell in display.bonus_cells:
+			hit_cells.append(bonus_cell - grid_entry.get_position())
+	view.show_as_outline(handle, hit_cells)
 	view.mouse_entered.connect(_frame_layer.show_hovered.bind(grid_entry.instance_id))
 	view.mouse_exited.connect(_frame_layer.show_hovered.bind(""))
 
 
-## Der Rahmen mit seinen Feldern im Raster; im aktiven Raster mit Füllstand als Umrandung, im Lager
-## gedämpft und ohne.
+## Der Rahmen mit seinen Feldern im Raster, überall als Umrandung; im aktiven Raster mit Füllstand,
+## sonst mit gedämpft getönter Fläche und ohne.
 func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef) -> FrameDisplay:
 	var placement := grid_entry.get_placement()
 	var frame_shape := item.shape.get_cells()
@@ -608,7 +613,7 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 	var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
 	if status == null:
 		return FrameDisplay.create(
-			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, _is_outline_grid()
+			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, true
 		)
 
 	var fill_format := (
@@ -621,7 +626,7 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 		fill_format % [status.filled_count, status.total_count],
 		status.is_complete,
 		false,
-		_is_outline_grid()
+		true
 	)
 
 
@@ -656,8 +661,8 @@ func _build_drop(at_position: Vector2, drag_data: GridDragData) -> _Drop:
 	drop.bonus_cells = InventoryGrid.get_bonus_cells(
 		shape_cells, _get_bonus_shape_cells(drag_data.item_id), placement
 	)
-	# Ein Rahmen als Umrandung belegt nur seine Fläche: Die Vorschau zeigt sie (PRD_Rahmen_Umrandung).
-	if _is_outline_grid() and not drop.bonus_cells.is_empty():
+	# Ein Rahmen belegt nur seine Fläche (überall, Daniel 23.11.2026): Die Vorschau zeigt sie.
+	if not drop.bonus_cells.is_empty():
 		drop.cells = drop.bonus_cells
 	return drop
 
@@ -750,20 +755,16 @@ func _check_drop(drop: _Drop, drag_data: GridDragData) -> Outcome:
 	return GameState.check_grid_move(drop.move)
 
 
-## Beim Ziehen eines Rahmens leuchten seine Bonusfelder an der Zielstelle; beim Ziehen eines Items
-## die Bonusfelder, auf denen es KOMPLETT läge (nur wenn es dort passt, nur im aktiven Raster).
+## Beim Ziehen eines Items leuchten die Bonusfelder, auf denen es KOMPLETT läge (nur wenn es dort
+## passt, nur im aktiven Raster); einen Rahmen zeigt schon die Vorschau als Fläche.
 func _update_frame_highlight(drop: _Drop) -> void:
 	_frame_layer.clear_highlight()
 	if drop.kind != DropKind.MOVE:
 		return
 	if not CharacterStats.is_jewelcrafting_enabled(GameState.game_content):
 		return
+	# Bei einem Rahmen zeigt schon die Vorschau die Fläche, eine zweite Tönung braucht es nicht.
 	if not drop.bonus_cells.is_empty():
-		# Als Umrandung zeigt schon die Vorschau die Fläche, eine zweite Tönung braucht es nicht.
-		if not _is_outline_grid():
-			_frame_layer.show_highlight(
-				_keep_cells_inside_grid(drop.bonus_cells), frame_ui_config.frame_bonus_preview_color
-			)
 		return
 	if not _is_preview_valid or grid_name != GridLayouts.GridName.ACTIVE:
 		return

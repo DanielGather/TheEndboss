@@ -38,8 +38,6 @@ extends Resource
 @export var locked_subtitle_format: String = "ab Lvl {level} · {cost}"
 ## Größe des Stücks im Raster; `{width}` Spalten, `{height}` Zeilen, `{cells}` belegte Felder.
 @export var footprint_format: String = "{width}×{height} · {cells} Felder"
-## Zusatz zur Größe bei einem Rahmen; `{count}` Bonusfelder.
-@export var bonus_cells_format: String = "{count} Bonusfelder"
 ## Zeile unter einem Stück ohne Werte.
 @export var no_stats_text: String = "Keine Werte"
 
@@ -56,19 +54,17 @@ extends Resource
 @export var no_sockets_text: String = "Keine Sockel"
 
 
-## Die Größe der Form im Raster als Text, z. B. "2×3 · 4 Felder" (bei einem Rahmen mit
-## "· 6 Bonusfelder"). Belegt sind nur die Rahmenfelder; Bonusfelder bleiben für andere Items frei.
+## Die Größe der Form im Raster als Text, z. B. "2×3 · 4 Felder". Ein Rahmen belegt nur seine
+## Fläche (Daniel 23.11.2026), also zählt nur sie.
 func describe_footprint(shape: ItemShape) -> String:
-	var cells := shape.get_cells()
-	var bounds := Vector2i.ZERO
-	for cell in cells + shape.get_bonus_cells():
-		bounds = Vector2i(maxi(bounds.x, cell.x + 1), maxi(bounds.y, cell.y + 1))
-	var text := footprint_format.format(
-		{"width": bounds.x, "height": bounds.y, "cells": cells.size()}
-	)
-	if shape.has_bonus_cells():
-		text += " · " + bonus_cells_format.format({"count": shape.get_bonus_cells().size()})
-	return text
+	var cells := shape.get_bonus_cells() if shape.has_bonus_cells() else shape.get_cells()
+	var min_cell := cells[0] if not cells.is_empty() else Vector2i.ZERO
+	var max_cell := min_cell
+	for cell in cells:
+		min_cell = Vector2i(mini(min_cell.x, cell.x), mini(min_cell.y, cell.y))
+		max_cell = Vector2i(maxi(max_cell.x, cell.x), maxi(max_cell.y, cell.y))
+	var bounds := max_cell - min_cell + Vector2i.ONE
+	return footprint_format.format({"width": bounds.x, "height": bounds.y, "cells": cells.size()})
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -96,7 +92,6 @@ func validate() -> Array[String]:
 		"subtitle_format": subtitle_format,
 		"locked_subtitle_format": locked_subtitle_format,
 		"footprint_format": footprint_format,
-		"bonus_cells_format": bonus_cells_format,
 		"no_stats_text": no_stats_text,
 		"socket_format": socket_format,
 		"no_sockets_text": no_sockets_text,
@@ -109,7 +104,6 @@ func validate() -> Array[String]:
 		"subtitle_format": ["{cost}", "{xp}"],
 		"locked_subtitle_format": ["{level}", "{cost}"],
 		"footprint_format": ["{width}", "{height}", "{cells}"],
-		"bonus_cells_format": ["{count}"],
 		"socket_format": ["{sockets}"],
 		"socket_range_format": ["{min}", "{max}"],
 		"socket_essence_format": ["{max}"],

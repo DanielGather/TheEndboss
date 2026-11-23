@@ -1,7 +1,8 @@
 class_name FramePatternPreview
 extends Control
-## Kleine Vorschau der Form eines Rahmens: Rahmenfelder in der Rahmenfarbe, Bonusfelder getönt mit
-## dünner Linie, dazwischen leer (PRD Juwelier 9.4). Gezeichnet wird aus `ItemShape.get_cells()` und
+## Kleine Vorschau der Form eines Items. Ein Rahmen zeigt nur seine Fläche, getönt und mit der
+## goldenen Umrandung wie im Raster (Daniel 23.11.2026; seine Rahmenfelder belegen nirgends etwas),
+## jedes andere Item seine Felder. Gezeichnet wird aus `ItemShape.get_cells()` und
 ## `get_bonus_cells()`; Farben und Feldgröße stehen in der `FrameUiConfig`. Der Baustein kennt
 ## weder Spielstand noch Item, er zeigt nur die Form, die er bekommt.
 
@@ -26,7 +27,7 @@ func show_shape(shape: ItemShape) -> void:
 	_frame_cells = shape.get_cells()
 	_bonus_cells = shape.get_bonus_cells()
 	var bounds := Vector2i.ZERO
-	for cell in _frame_cells + _bonus_cells:
+	for cell in _get_drawn_cells():
 		bounds = Vector2i(maxi(bounds.x, cell.x + 1), maxi(bounds.y, cell.y + 1))
 	_bounds = bounds
 	custom_minimum_size = Vector2(bounds) * float(_get_cell_edge())
@@ -48,18 +49,32 @@ func _draw() -> void:
 	var cell_color := ui_config.frame_color if item_color.a <= 0.0 else item_color
 	if show_grid:
 		_draw_grid(cell_edge)
-	for bonus_cell in _bonus_cells:
-		var bonus_rect := Rect2(Vector2(bonus_cell) * cell_edge, Vector2(cell_edge, cell_edge))
-		draw_rect(bonus_rect, ui_config.bonus_cell_color)
-		if ui_config.preview_bonus_border_px > 0:
-			draw_rect(
-				bonus_rect.grow(-ui_config.preview_bonus_border_px / 2.0),
-				ui_config.frame_color,
-				false,
-				float(ui_config.preview_bonus_border_px)
-			)
-	for frame_cell in _frame_cells:
-		draw_rect(Rect2(Vector2(frame_cell) * cell_edge, Vector2(cell_edge, cell_edge)), cell_color)
+	if _bonus_cells.is_empty():
+		for item_cell in _frame_cells:
+			draw_rect(Rect2(Vector2(item_cell) * cell_edge, Vector2.ONE * cell_edge), cell_color)
+		return
+	var area_cells := _get_drawn_cells()
+	for area_cell in area_cells:
+		draw_rect(
+			Rect2(Vector2(area_cell) * cell_edge, Vector2.ONE * cell_edge),
+			ui_config.bonus_cell_color
+		)
+	for edge in FrameOutline.get_outer_edges(area_cells, cell_edge):
+		draw_line(edge[0], edge[1], ui_config.outline_color, ui_config.outline_width_px)
+
+
+## Was gezeichnet wird: bei einem Rahmen seine Fläche (in die Ecke oben links gerückt), sonst die
+## Felder des Items.
+func _get_drawn_cells() -> Array[Vector2i]:
+	if _bonus_cells.is_empty():
+		return _frame_cells
+	var corner := _bonus_cells[0]
+	for cell in _bonus_cells:
+		corner = Vector2i(mini(corner.x, cell.x), mini(corner.y, cell.y))
+	var area_cells: Array[Vector2i] = []
+	for cell in _bonus_cells:
+		area_cells.append(cell - corner)
+	return area_cells
 
 
 func _draw_grid(cell_edge: float) -> void:

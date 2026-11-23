@@ -62,7 +62,8 @@ static func from_recipe(
 static func _set_socket_line(
 	choice: RecipeChoice, socket_config: SocketConfig, ui_config: RecipePickerUiConfig
 ) -> void:
-	if socket_config == null:
+	# Ein Rahmen trägt nie Sockel; die Zeile wäre bei jedem Rahmen nur Rauschen.
+	if socket_config == null or choice.item.frame != null:
 		return
 	var min_count := SocketRules.count_for(choice.item, ItemQuality.Tier.NORMAL, socket_config)
 	var max_count := min_count

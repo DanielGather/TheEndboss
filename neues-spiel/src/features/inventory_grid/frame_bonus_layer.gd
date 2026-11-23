@@ -13,6 +13,10 @@ extends Control
 ## an ihrer oberen linken Ecke. Steht die Maus auf dem Griff (`show_hovered`), wird die Linie
 ## breiter und der Griff hell; ein voller Rahmen leuchtet um die Linie. Der Füllstand steht dann im
 ## Infokasten des Griffs statt im Raster.
+##
+## Außerhalb des aktiven Rasters (Lager, Taschen, Fächer) liegt ein Rahmen genauso, belegt dort aber
+## seine Fläche (Daniel 23.11.2026, `FrameDisplay.is_dimmed`): Dann ist die Fläche zusätzlich
+## getönt, damit man sieht, dass sie belegt ist.
 
 ## Die Rahmen, die gezeichnet werden. Leer = nichts.
 var frames: Array[FrameDisplay] = []
@@ -85,6 +89,9 @@ func _draw() -> void:
 		return
 	for frame in frames:
 		if frame.is_outline:
+			if frame.is_dimmed:
+				for cell in frame.bonus_cells:
+					draw_rect(_cell_rect(cell), _frame_ui_config.bonus_cell_color)
 			_draw_outline(frame)
 			continue
 		_draw_bonus_cells(frame)
@@ -106,7 +113,7 @@ func _draw_outline(frame: FrameDisplay) -> void:
 	var width := _frame_ui_config.outline_width_px
 	if is_hovered:
 		width = _frame_ui_config.outline_hover_width_px
-	var edges := _get_outer_edges(frame.bonus_cells)
+	var edges := FrameOutline.get_outer_edges(frame.bonus_cells, _cell_size_px, _origin)
 	if _is_glowing(frame) and _frame_ui_config.outline_glow_width_px > 0.0:
 		var glow_color := _frame_ui_config.complete_glow_color
 		glow_color.a = _glow_alpha
@@ -114,27 +121,6 @@ func _draw_outline(frame: FrameDisplay) -> void:
 			draw_line(edge[0], edge[1], glow_color, _frame_ui_config.outline_glow_width_px)
 	for edge in edges:
 		draw_line(edge[0], edge[1], _frame_ui_config.outline_color, width)
-
-
-## Die Außenkanten einer Fläche als Paare von Punkten (in Pixeln der Schicht).
-func _get_outer_edges(cells: Array[Vector2i]) -> Array[PackedVector2Array]:
-	var edges: Array[PackedVector2Array] = []
-	for cell in cells:
-		var rect := _cell_rect(cell)
-		var corners: Array[Vector2] = [
-			rect.position,
-			rect.position + Vector2(rect.size.x, 0.0),
-			rect.end,
-			rect.position + Vector2(0.0, rect.size.y),
-		]
-		var neighbours: Array[Vector2i] = [
-			Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
-		]
-		for side in 4:
-			if cells.has(cell + neighbours[side]):
-				continue
-			edges.append(PackedVector2Array([corners[side], corners[(side + 1) % 4]]))
-	return edges
 
 
 ## Der Griff: ein kleines Feld mit Rand und Symbol, mittig auf der Ecke der Fläche; hell, solange

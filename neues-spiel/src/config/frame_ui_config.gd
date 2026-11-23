@@ -61,8 +61,6 @@ extends Resource
 @export_group("Vorschau beim Ziehen")
 ## Farbe der Bonusfelder, auf denen das gezogene Item komplett läge (grün).
 @export var item_fits_color: Color = Color(0.3, 0.85, 0.4, 0.45)
-## Farbe der Bonusfelder, die ein gezogener Rahmen an der Zielstelle umschließen würde.
-@export var frame_bonus_preview_color: Color = Color(0.72, 0.45, 0.2, 0.4)
 
 @export_group("Texte")
 ## Füllstand am Rahmen; `%d` belegte, dann `%d` alle Bonusfelder.
@@ -98,8 +96,6 @@ var tooltip_in_frame_complete_format: String = "{frame} ({type}): {stats} +{perc
 @export var preview_cell_size_px: int = 18
 ## Farbe der leeren Felder im Raster hinter der Form (`FramePatternPreview.show_grid`).
 @export var preview_grid_color: Color = Color(1.0, 1.0, 1.0, 0.12)
-## Breite der Linie um ein Bonusfeld in der Formvorschau, in Pixeln. 0 = keine Linie.
-@export var preview_bonus_border_px: int = 1
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -108,10 +104,6 @@ func validate() -> Array[String]:
 	if preview_cell_size_px <= 0:
 		problems.append(
 			"preview_cell_size_px muss größer als 0 sein (ist %d)." % preview_cell_size_px
-		)
-	if preview_bonus_border_px < 0:
-		problems.append(
-			"preview_bonus_border_px darf nicht negativ sein (ist %d)." % preview_bonus_border_px
 		)
 	if frame_color.a <= 0.0:
 		problems.append("frame_color ist durchsichtig: Der Rahmen wäre nicht zu sehen.")

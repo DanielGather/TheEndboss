@@ -4,9 +4,10 @@ extends FrameBoardTestCase
 # aktiven Raster zeichnet ein Rahmen keine Felder mehr. Die Rahmen-Ebene über den Items zieht eine
 # dünne goldene Linie um seine Bonusfläche und zeichnet an ihrer oberen linken Ecke einen Griff mit
 # Symbol; nur der Griff fängt die Maus (Ziehen, Umschalt + Klick, Infokasten), mit dem Zeiger zum
-# Verschieben. Fährt die Maus auf den Griff, hebt die Ebene die Umrandung hervor. Im Lager bleibt
-# der Rahmen, wie er war. Keilrahmen bei (0, 0): oberste linke Zelle der Fläche (1, 1), der Griff
-# sitzt mit seiner Mitte auf ihrer oberen linken Ecke.
+# Verschieben. Fährt die Maus auf den Griff, hebt die Ebene die Umrandung hervor. Seit 23.11.2026
+# (Daniel) sieht ein Rahmen im Lager genauso aus; dort belegt er seine Fläche, sie ist getönt und
+# nimmt (wie der Griff) die Maus an. Keilrahmen bei (0, 0): oberste linke Zelle der Fläche (1, 1),
+# der Griff sitzt mit seiner Mitte auf ihrer oberen linken Ecke.
 
 
 func _handle_center() -> Vector2:
@@ -65,12 +66,17 @@ func test_hovering_the_handle_highlights_the_outline() -> void:
 	assert_eq(board.get_frame_layer().hovered_frame_id, "")
 
 
-func test_a_frame_in_the_storage_keeps_its_old_look() -> void:
+func test_a_frame_in_the_storage_looks_like_in_the_active_grid() -> void:
 	_start_with_hat_in_the_frame()
 	var board := build_board(GridLayouts.GridName.STORAGE)
+	var view := view_of(board, STORAGE_FRAME)
+	var cell_edge := float(ui_config.cell_size_px)
 
-	assert_false(board.get_frame_displays()[0].is_outline)
-	assert_false(view_of(board, STORAGE_FRAME).is_outline())
+	assert_true(board.get_frame_displays()[0].is_outline)
+	assert_true(board.get_frame_displays()[0].is_dimmed, "getönte Fläche")
+	assert_true(view.is_outline())
+	assert_true(view._has_point(Vector2(1.5, 1.5) * cell_edge), "Feld der Fläche")
+	assert_false(view._has_point(Vector2(1.5, 0.5) * cell_edge), "Rahmenfeld belegt nichts")
 
 
 func test_dragging_a_frame_in_the_active_grid_previews_its_area() -> void:

@@ -35,11 +35,12 @@ func test_the_footprint_of_a_plain_piece_is_its_size_and_cells() -> void:
 	assert_eq(config.describe_footprint(shape), "2×2 · 3 Felder")
 
 
-func test_the_footprint_of_a_frame_names_the_bonus_cells() -> void:
+# Seit 23.11.2026 (Daniel) belegt ein Rahmen nur seine Fläche; die Karte nennt deshalb nur sie.
+func test_the_footprint_of_a_frame_is_its_area() -> void:
 	var config := RecipePickerUiConfig.new()
-	var shape := ItemShape.from_rows(PackedStringArray([".X.", "XOX", ".X."]))
+	var shape := ItemShape.from_rows(PackedStringArray([".XXX.", "XOOOX", "XOOX.", ".XX.."]))
 
-	assert_eq(config.describe_footprint(shape), "3×3 · 4 Felder · 1 Bonusfelder")
+	assert_eq(config.describe_footprint(shape), "3×2 · 5 Felder")
 
 
 func test_a_choice_for_an_open_recipe_shows_cost_and_xp() -> void:
