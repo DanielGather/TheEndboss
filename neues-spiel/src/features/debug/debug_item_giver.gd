@@ -46,6 +46,7 @@ func _ready() -> void:
 		_add_check_frames_button()
 	_add_artwork_ring_buttons()
 	_add_artwork_armor_buttons()
+	_add_bag_buttons()
 	_add_relic_buttons()
 
 
@@ -116,6 +117,27 @@ func _add_artwork_armor_buttons() -> void:
 			_on_give_artwork_ring_pressed.bind(armor_item, pool_entry.effect)
 		)
 		_add_to_grid(artwork_button)
+
+
+## Je Tasche ein Knopf: eine leere Tasche ins Lager (PRD Essenzen 6, Etappe 1), z. B. die
+## Essenz-Tasche für einen Spielstand, der sie noch nicht hat.
+func _add_bag_buttons() -> void:
+	for item in GameState.game_content.items:
+		if not item is BagItemDef:
+			continue
+		var bag_button := Button.new()
+		bag_button.text = "[Tasche] %s ins Lager" % item.display_name
+		bag_button.theme_type_variation = &"SecondaryButton"
+		bag_button.pressed.connect(_on_give_bag_pressed.bind(item))
+		_add_to_grid(bag_button)
+
+
+func _on_give_bag_pressed(bag_item: ItemDef) -> void:
+	var outcome := GameState.add_debug_equipment_to_storage(bag_item.id)
+	_message_label.text = (
+		"%s ins Lager gelegt." % bag_item.display_name if outcome.is_ok else outcome.message
+	)
+	_message_label.visible = true
 
 
 ## Ein Regler für den Wurf und je Relikt ein Knopf: das Relikt mit diesem Wurf ins Lager.

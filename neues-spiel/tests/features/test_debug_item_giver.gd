@@ -91,6 +91,10 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Kunstwerk] Kupferhandschuhe: Letzter Funke ins Lager",
 				"[Kunstwerk] Kupferhandschuhe: Phasenglut ins Lager",
 				"[Kunstwerk] Kupferhandschuhe: Spiegelbild ins Lager",
+				"[Tasche] Erzbeutel ins Lager",
+				"[Tasche] Lederrucksack ins Lager",
+				"[Tasche] Schmuckschatulle ins Lager",
+				"[Tasche] Essenz-Tasche ins Lager",
 			]
 			as Array[String]
 		)
@@ -252,6 +256,25 @@ func test_every_artwork_button_gives_its_own_effect() -> void:
 	expected_effect_ids.assign(expected_ids.values())
 	expected_effect_ids.sort()
 	assert_eq(found_effect_ids, expected_effect_ids)
+
+
+func test_the_bag_button_puts_an_empty_essence_bag_into_the_storage() -> void:
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+	var bag_button: Button = null
+	for button in _buttons(giver):
+		if button.text == "[Tasche] Essenz-Tasche ins Lager":
+			bag_button = button
+	assert_not_null(bag_button)
+	if bag_button == null:
+		return
+
+	bag_button.pressed.emit()
+
+	var bag := _find_entry("bag_essence")
+	assert_not_null(bag, "die Tasche liegt im Lager")
+	assert_eq(_message_text(giver), "Essenz-Tasche ins Lager gelegt.")
+	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
 
 
 func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:
