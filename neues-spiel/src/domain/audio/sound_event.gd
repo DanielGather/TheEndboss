@@ -56,6 +56,8 @@ enum Id {
 	CHEST_COLLECT,
 	CHEST_OPEN,
 	RARE_DROP,
+	# Essenzen (PRD Essenzen 3)
+	ESSENCE_MERGED,
 }
 
 

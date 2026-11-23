@@ -271,6 +271,9 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 		AudioService.play(SoundEvent.Id.UI_DENY)
 		move_rejected.emit(outcome.message)
 		return
+	if outcome is EssenceMergePlan:
+		announce_essence_merge(outcome as EssenceMergePlan)
+		return
 	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
 	if outcome is TransferPlan:
 		_announce_transfer(outcome as TransferPlan, drop)
@@ -284,6 +287,30 @@ func _execute_drop(drop: _Drop, drag_data: GridDragData) -> Outcome:
 		DropKind.MERGE:
 			return GameState.merge_stacks(drag_data.instance_id, drop.target_instance_id)
 	return GameState.move_grid_item(drop.move)
+
+
+## Nach dem Zusammenführen von Essenzen (PRD Essenzen 3): Ton, Kurzmeldung mit dem Entstandenen
+## und ein kurzes Aufleuchten der neuen Essenzen in diesem Raster.
+func announce_essence_merge(plan: EssenceMergePlan) -> void:
+	var game_content := GameState.game_content
+	var config := game_content.essence_config
+	AudioService.play(SoundEvent.Id.ESSENCE_MERGED)
+	var parts: Array[String] = []
+	for item_id in plan.created_counts:
+		parts.append(
+			(
+				config.toast_merged_format
+				% [plan.created_counts[item_id], game_content.get_display_name(item_id)]
+			)
+		)
+	toast_requested.emit(config.toast_separator.join(parts))
+	var holdings := GameState.save_data.holdings
+	for view in get_item_views():
+		var grid_entry := holdings.find_entry(view.instance_id)
+		if grid_entry == null or not plan.created_counts.has(grid_entry.item_id):
+			continue
+		view.modulate = config.merge_flash_color
+		view.create_tween().tween_property(view, "modulate", Color.WHITE, config.merge_flash_s)
 
 
 ## Die Kurzmeldung nach dem Hineinlegen: wohin es ging, oder dass nur ein Teil hineinpasste.

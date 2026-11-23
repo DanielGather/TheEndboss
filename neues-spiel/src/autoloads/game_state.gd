@@ -935,6 +935,8 @@ func check_stack_merge(source_id: String, target_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 
+	if EssenceMerge.plan_merge(save_data.holdings, source_id, target_id, game_content).is_ok:
+		return Outcome.success()
 	var plan := InventoryTransfer.plan_merge_stacks(
 		save_data.holdings, source_id, target_id, game_content
 	)
@@ -944,16 +946,46 @@ func check_stack_merge(source_id: String, target_id: String) -> Outcome:
 
 
 ## Legt den Stapel `source_id` auf den Stapel `target_id` (bis zur Stapelgröße). Erfolg ist ein
-## `TransferPlan`; was nicht mehr hineinpasst, bleibt im Quellstapel.
+## `TransferPlan`; was nicht mehr hineinpasst, bleibt im Quellstapel. Zwei gleiche Essenzen in der
+## Essenz-Tasche werden stattdessen zusammengeführt (PRD Essenzen 3): Erfolg ist dann ein
+## `EssenceMergePlan`.
 func merge_stacks(source_id: String, target_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
+	var essence_plan := EssenceMerge.plan_merge(
+		save_data.holdings, source_id, target_id, game_content
+	)
+	if essence_plan.is_ok:
+		_commit(save_data.with_holdings((essence_plan as EssenceMergePlan).holdings_after))
+		return essence_plan
+
 	var plan := InventoryTransfer.plan_merge_stacks(
 		save_data.holdings, source_id, target_id, game_content
 	)
 	return _commit_transfer(plan)
+
+
+## "Alles zusammenführen" in dieser Essenz-Tasche (PRD Essenzen 3): Erfolg ist ein
+## `EssenceMergePlan`, sonst der Fehler von `EssenceMerge.plan_merge_all`.
+func merge_all_essences(bag_instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	var plan := EssenceMerge.plan_merge_all(save_data.holdings, bag_instance_id, game_content)
+	if plan.is_ok:
+		_commit(save_data.with_holdings((plan as EssenceMergePlan).holdings_after))
+	return plan
+
+
+## Ist das die Essenz-Tasche (dort gibt es "Alles zusammenführen")?
+func is_essence_merge_bag(bag_instance_id: String) -> bool:
+	if not has_game() or game_content.essence_config == null:
+		return false
+	var bag_entry := save_data.holdings.find_entry(bag_instance_id)
+	return bag_entry != null and bag_entry.item_id == game_content.essence_config.merge_bag_item_id
 
 
 ## Shift + Klick (PRD Inventar 4.4): schickt das Item in das erste der offenen Fenster

@@ -11,6 +11,20 @@ extends Resource
 ## Item-ID der Tasche, in der zwei gleiche Essenzen zu einer größeren werden (PRD Essenzen 3).
 @export var merge_bag_item_id: String = "bag_essence"
 
+@export_group("Oberfläche")
+## Beschriftung des Knopfs im Fenster der Essenz-Tasche, der alle Paare zusammenführt.
+@export var merge_all_button_text: String = "Alles zusammenführen"
+## Tooltip des Knopfs "Alles zusammenführen".
+@export var merge_all_tooltip: String = "Je zwei gleiche Essenzen werden zu einer größeren."
+## Ein Teil der Kurzmeldung nach dem Zusammenführen; `%d` Stück, `%s` Name der neuen Essenz.
+@export var toast_merged_format: String = "+%d %s"
+## Trennt die Teile der Kurzmeldung, wenn mehrere Stufen entstanden sind.
+@export var toast_separator: String = ", "
+## Farbe, in der neu entstandene Essenzen kurz aufleuchten (dann zurück zu normal).
+@export var merge_flash_color: Color = Color(1.6, 1.5, 1.1, 1.0)
+## Wie lange das Aufleuchten abklingt, in Sekunden.
+@export_range(0.05, 3.0, 0.05) var merge_flash_s: float = 0.6
+
 
 ## Die Stufe dieser Essenz, oder null, wenn das Item keine Essenz ist.
 func get_essence(essence_item_id: String) -> EssenceDef:
@@ -28,6 +42,12 @@ func validate() -> Array[String]:
 	var top_count := 0
 	if merge_bag_item_id.strip_edges().is_empty():
 		problems.append("merge_bag_item_id darf nicht leer sein.")
+	if merge_all_button_text.strip_edges().is_empty():
+		problems.append("merge_all_button_text darf nicht leer sein.")
+	if not toast_merged_format.contains("%d") or not toast_merged_format.contains("%s"):
+		problems.append("toast_merged_format braucht %d und %s.")
+	if merge_flash_s <= 0.0:
+		problems.append("merge_flash_s muss größer als 0 sein (ist %s)." % merge_flash_s)
 	for essence_index in essences.size():
 		var essence := essences[essence_index]
 		if essence == null:

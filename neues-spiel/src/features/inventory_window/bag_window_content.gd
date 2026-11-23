@@ -21,6 +21,7 @@ var _caption_text: String = ""
 
 @onready var _caption: Label = %Caption
 @onready var _occupancy_label: Label = %OccupancyLabel
+@onready var _merge_all_button: Button = %MergeAllButton
 
 
 ## Legt fest, welche Tasche (oder welches Fach einer Station) gezeigt wird und, wenn nötig, eine
@@ -33,6 +34,11 @@ func setup(new_bag_instance_id: String, caption_text: String = "") -> void:
 
 func _ready() -> void:
 	_caption.text = ui_config.bag_window_caption if _caption_text.is_empty() else _caption_text
+	var essence_config := GameState.game_content.essence_config
+	if essence_config != null:
+		_merge_all_button.text = essence_config.merge_all_button_text
+		_merge_all_button.tooltip_text = essence_config.merge_all_tooltip
+	_merge_all_button.pressed.connect(_on_merge_all_pressed)
 	GameState.grid_changed.connect(_update)
 	GameState.load_state_changed.connect(_update.unbind(1))
 	_update()
@@ -61,3 +67,14 @@ func _update() -> void:
 		ui_config.occupancy_format % [occupied_cells, container_def.size.x * container_def.size.y]
 	)
 	_occupancy_label.visible = GameState.game_content.feature_flags.inventory_labels
+	_merge_all_button.visible = GameState.is_essence_merge_bag(bag_instance_id)
+
+
+## "Alles zusammenführen" in der Essenz-Tasche; das Raster meldet das Ergebnis.
+func _on_merge_all_pressed() -> void:
+	var outcome := GameState.merge_all_essences(bag_instance_id)
+	if not outcome.is_ok:
+		AudioService.play(SoundEvent.Id.UI_DENY)
+		get_board().move_rejected.emit(outcome.message)
+		return
+	get_board().announce_essence_merge(outcome as EssenceMergePlan)
