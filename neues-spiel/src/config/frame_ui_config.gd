@@ -57,6 +57,17 @@ extends Resource
 @export var glow_max_alpha: float = 0.40
 ## Dauer eines ganzen Pulses (hell, dunkel, hell) in Sekunden.
 @export var glow_pulse_duration_s: float = 1.6
+## Ein voller Rahmen leuchtet auf der ganzen Fläche: Faktor auf die pulsierende Deckkraft (1 = wie
+## das Leuchten der Linie, mehr = kräftiger; höchstens 1 Deckkraft).
+@export_range(0.0, 3.0, 0.05) var complete_area_glow_factor: float = 1.5
+
+@export_group("Leuchten (Raster voll umrahmt)")
+## Farbe des Rands des aktiven Rasters, wenn jedes Feld in einer Fläche liegt (Gold).
+@export var full_grid_border_color: Color = Color("ffc23d")
+## Faktor auf die pulsierende Deckkraft des Scheins um das Raster (höchstens 1 Deckkraft).
+@export_range(0.0, 3.0, 0.05) var full_grid_glow_factor: float = 1.5
+## Breite des pulsierenden Scheins außen um den goldenen Rand in Pixeln (0 = keiner).
+@export var full_grid_glow_width_px: float = 12.0
 
 @export_group("Vorschau beim Ziehen")
 ## Farbe der Bonusfelder, auf denen das gezogene Item komplett läge (grün).
@@ -117,6 +128,9 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_non_negative_problems("outline_glow_width_px", outline_glow_width_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("full_grid_glow_width_px", full_grid_glow_width_px)
 	)
 	if handle_size_px <= 0:
 		problems.append("handle_size_px muss größer als 0 sein (ist %d)." % handle_size_px)

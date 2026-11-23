@@ -107,6 +107,7 @@ func refresh() -> void:
 	_frame_displays = []
 	_frame_items = {}
 	_frame_layer.show_frames(_frame_displays)
+	_frame_layer.show_full_grid(false, Vector2i.ZERO)
 	if not GameState.has_game():
 		return
 
@@ -141,6 +142,8 @@ func refresh() -> void:
 		if _frame_items.has(grid_entry.instance_id):
 			_frame_displays.append(_build_frame_display(grid_entry, item as GridEquipmentItemDef))
 	_frame_layer.show_frames(_frame_displays)
+	_frame_layer.show_full_grid(_is_outline_grid() and _frame_result.is_grid_full, _get_grid_size())
+	queue_redraw()
 
 
 ## Markiert das Item mit dieser Instanz-ID als gewählt; eine leere ID oder eine, die nicht in diesem
@@ -178,6 +181,10 @@ func get_item_views() -> Array[GridItemView]:
 
 ## Die Farbe des Rahmens: grün beim aktiven Raster (dessen Items zählen), sonst die normale.
 func get_border_color() -> Color:
+	# Liegt jedes Feld des aktiven Rasters in einer Rahmen-Fläche, ist der Rand golden (Daniel
+	# 23.11.2026); die Rahmen-Schicht lässt ihn außen glänzen.
+	if _is_outline_grid() and _frame_result.is_grid_full:
+		return frame_ui_config.full_grid_border_color
 	if grid_name == GridLayouts.GridName.ACTIVE:
 		return ui_config.active_grid_border_color
 	return ui_config.grid_border_color

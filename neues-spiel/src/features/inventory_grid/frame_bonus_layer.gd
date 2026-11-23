@@ -12,7 +12,9 @@ extends Control
 ## goldene Linie um die Außenkanten der Fläche und zeichnet über allen Linien den Griff mit Symbol
 ## an ihrer oberen linken Ecke. Steht die Maus auf dem Griff (`show_hovered`), wird die Linie
 ## breiter und der Griff hell; ein voller Rahmen leuchtet um die Linie. Der Füllstand steht dann im
-## Infokasten des Griffs statt im Raster.
+## Infokasten des Griffs statt im Raster. Ein voller Rahmen leuchtet auf seiner ganzen Fläche, und
+## liegt jedes Feld des aktiven Rasters in einer Fläche (`show_full_grid`), bekommt das Raster eine
+## goldene, pulsierende Umrandung (Daniel 23.11.2026).
 ##
 ## Außerhalb des aktiven Rasters (Lager, Taschen, Fächer) liegt ein Rahmen genauso, belegt dort aber
 ## seine Fläche (Daniel 23.11.2026, `FrameDisplay.is_dimmed`): Dann ist die Fläche zusätzlich
@@ -26,6 +28,10 @@ var highlight_cells: Array[Vector2i] = []
 var highlight_color: Color = Color.TRANSPARENT
 ## Der Rahmen, auf dessen Griff die Maus steht (leer = keiner).
 var hovered_frame_id: String = ""
+## Liegt jedes Feld des Rasters in einer Fläche (goldene Umrandung)?
+var is_grid_full: bool = false
+
+var _grid_size: Vector2i = Vector2i.ZERO
 
 var _frame_ui_config: FrameUiConfig
 var _cell_size_px: float = 1.0
@@ -36,6 +42,12 @@ var _glow_tween: Tween = null
 
 func _exit_tree() -> void:
 	_stop_glow()
+
+
+## Wieder eingehängt (z. B. ein Fenster wird umgehängt): Das Leuchten läuft weiter, wenn es soll.
+func _enter_tree() -> void:
+	if _has_glowing_frame():
+		_start_glow()
 
 
 ## Kantenlänge einer Zelle, linke obere Ecke der Zelle 0,0 im Raster (hinter dem Rahmen) und die
@@ -74,6 +86,17 @@ func show_hovered(instance_id: String) -> void:
 	queue_redraw()
 
 
+## Zeigt die goldene Umrandung um das ganze Raster dieser Größe (oder nimmt sie weg).
+func show_full_grid(is_full: bool, grid_size: Vector2i) -> void:
+	is_grid_full = is_full
+	_grid_size = grid_size
+	if _has_glowing_frame():
+		_start_glow()
+	else:
+		_stop_glow()
+	queue_redraw()
+
+
 ## Pulsiert die Leuchtfarbe gerade (mindestens ein Rahmen ist voll)?
 func is_glowing() -> bool:
 	return _glow_tween != null and _glow_tween.is_valid()
@@ -102,8 +125,22 @@ func _draw() -> void:
 	for frame in frames:
 		if frame.is_outline:
 			_draw_handle(frame)
+	if is_grid_full:
+		_draw_full_grid()
 	for cell in highlight_cells:
 		draw_rect(_cell_rect(cell), highlight_color)
+
+
+## Der pulsierende goldene Schein außen um das voll umrahmte Raster (den goldenen Rand selbst
+## zeichnet das Raster, `ItemGridBoard.get_border_color`).
+func _draw_full_grid() -> void:
+	var glow_width := _frame_ui_config.full_grid_glow_width_px
+	if glow_width <= 0.0:
+		return
+	var grid_rect := Rect2(_origin, Vector2(_grid_size) * _cell_size_px)
+	var glow_color := _frame_ui_config.full_grid_border_color
+	glow_color.a = minf(1.0, _glow_alpha * _frame_ui_config.full_grid_glow_factor)
+	draw_rect(grid_rect.grow(glow_width / 2.0), glow_color, false, glow_width)
 
 
 ## Die Linie um die Außenkanten der Fläche (Kanten zu einer Zelle, die nicht zur Fläche gehört);
@@ -114,6 +151,11 @@ func _draw_outline(frame: FrameDisplay) -> void:
 	if is_hovered:
 		width = _frame_ui_config.outline_hover_width_px
 	var edges := FrameOutline.get_outer_edges(frame.bonus_cells, _cell_size_px, _origin)
+	if _is_glowing(frame):
+		var area_color := _frame_ui_config.complete_glow_color
+		area_color.a = minf(1.0, _glow_alpha * _frame_ui_config.complete_area_glow_factor)
+		for cell in frame.bonus_cells:
+			draw_rect(_cell_rect(cell), area_color)
 	if _is_glowing(frame) and _frame_ui_config.outline_glow_width_px > 0.0:
 		var glow_color := _frame_ui_config.complete_glow_color
 		glow_color.a = _glow_alpha
@@ -200,6 +242,8 @@ func _is_glowing(frame: FrameDisplay) -> bool:
 func _has_glowing_frame() -> bool:
 	if _frame_ui_config == null:
 		return false
+	if is_grid_full:
+		return true
 	for frame in frames:
 		if _is_glowing(frame):
 			return true
