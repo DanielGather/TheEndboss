@@ -146,8 +146,10 @@ func test_it_consumes_20_ingots_and_keeps_unrelated_inventory() -> void:
 func test_it_puts_the_frame_into_the_storage_grid() -> void:
 	var state := _craft(_base_state()).state
 
+	# Im Lager belegt der Rahmen nur seine Fläche (Daniel 23.11.2026); sie beginnt bei (1, 1) der
+	# Form, also liegt der Rahmen bei -1, -1 und die Fläche in der Ecke oben links.
 	assert_eq(
-		GridFixture.describe(state.holdings.storage_grid), ["crafted-0:copper_wedge_frame@0,0/0"]
+		GridFixture.describe(state.holdings.storage_grid), ["crafted-0:copper_wedge_frame@-1,-1/0"]
 	)
 	assert_eq(state.holdings.count_of("copper_wedge_frame"), 1)
 	assert_eq(state.account_stats.equipment_crafted_count, 1)

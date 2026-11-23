@@ -13,8 +13,9 @@ static func sort_frames(frame_items: Array[GridEquipmentItemDef]) -> Array[GridE
 	return sorted_items
 
 
-## Passt die Form in mindestens einer Ausrichtung (4 Drehungen, gespiegelt oder nicht) mit allen
-## Rahmen- und Bonusfeldern in ein leeres Raster dieser Größe?
+## Passt die Form in mindestens einer Ausrichtung (4 Drehungen, gespiegelt oder nicht) in ein leeres
+## Raster dieser Größe? Bei einem Rahmen zählt nur die Bonusfläche, die Rahmenfelder dürfen
+## hinausragen (Daniel 23.11.2026); die Fläche liegt dazu in der Ecke oben links.
 static func fits_in_any_orientation(shape: ItemShape, grid_size: Vector2i) -> bool:
 	var frame_cells := shape.get_cells()
 	if frame_cells.is_empty():
@@ -23,7 +24,15 @@ static func fits_in_any_orientation(shape: ItemShape, grid_size: Vector2i) -> bo
 	var bonus_cells := shape.get_bonus_cells()
 	for quarter_turns in InventoryGrid.ROTATIONS:
 		for is_mirrored: bool in [false, true]:
-			var placement := GridPlacement.create(0, 0, quarter_turns, is_mirrored)
+			var footprint := ShapeUtil.transform_bonus_cells(
+				frame_cells, bonus_cells, quarter_turns, is_mirrored
+			)
+			if bonus_cells.is_empty():
+				footprint = ShapeUtil.transform_cells(frame_cells, quarter_turns, is_mirrored)
+			var corner := Vector2i(footprint[0])
+			for cell in footprint:
+				corner = Vector2i(mini(corner.x, cell.x), mini(corner.y, cell.y))
+			var placement := GridPlacement.create(-corner.x, -corner.y, quarter_turns, is_mirrored)
 			var shapes: Dictionary[String, ItemShape] = {}
 			var outcome := InventoryGrid.check_placement(
 				[], grid_size, shapes, frame_cells, placement, "", bonus_cells

@@ -3,9 +3,9 @@ extends GutTest
 # Neu, ohne Vorbild in TheIdle (PRD_Rahmen_Umrandung 3.1 und 3.4, Etappe 2): Im aktiven Raster
 # liegen Rahmen als Umrandung. Ein Rahmen belegt dort keine Felder; nur seine Bonusfläche zählt:
 # Sie muss ganz im Raster liegen (die Rahmenfelder dürfen hinausragen) und darf die Fläche keines
-# anderen Rahmens berühren. Items und Rahmen stören sich nicht. Im Lager und in Taschen bleibt
-# alles, wie es war (Punkt A). Formen: Achteck 4 × 4 mit der Fläche 2 × 2 bei (1, 1), Ring 1 Feld,
-# Eisenhelm 2 × 2; aktives Raster 8 × 6.
+# anderen Rahmens berühren. Items und Rahmen stören sich nicht. Im Lager und in Taschen belegt ein
+# Rahmen seit 23.11.2026 (Daniel) seine Bonusfläche, und Items stören sie dort. Formen: Achteck
+# 4 × 4 mit der Fläche 2 × 2 bei (1, 1), Ring 1 Feld, Eisenhelm 2 × 2; aktives Raster 8 × 6.
 
 const OCTAGON := "copper_octagon_frame"
 const RING := "copper_ring"
@@ -54,9 +54,8 @@ func test_an_item_may_lie_on_the_cells_of_a_frame_in_the_active_grid() -> void:
 
 	assert_true(_check(entries, RING, 1, 0).is_ok, "Rahmenfeld")
 	assert_true(_check(entries, HAT, 1, 1).is_ok, "Bonusfläche")
-	assert_eq(
-		_check(entries, RING, 1, 0, false).code, ErrorCodes.GRID_OVERLAP, "im Lager wie bisher"
-	)
+	assert_true(_check(entries, RING, 1, 0, false).is_ok, "im Lager: Rahmenfeld ist frei")
+	assert_eq(_check(entries, RING, 1, 1, false).code, ErrorCodes.GRID_OVERLAP, "im Lager: Fläche")
 
 
 func test_a_frame_may_be_laid_over_items() -> void:
@@ -77,14 +76,14 @@ func test_only_the_area_must_lie_inside_the_grid() -> void:
 
 	assert_true(_check(empty, OCTAGON, -1, -1).is_ok, "die Fläche liegt in der Ecke")
 	assert_eq(_check(empty, OCTAGON, -2, 0).code, ErrorCodes.GRID_OUT_OF_BOUNDS)
-	assert_eq(_check(empty, OCTAGON, -1, -1, false).code, ErrorCodes.GRID_OUT_OF_BOUNDS)
+	assert_true(_check(empty, OCTAGON, -1, -1, false).is_ok, "im Lager ebenso")
 
 
 func test_a_frame_finds_a_place_in_a_grid_full_of_items() -> void:
 	var placement := InventoryGrid.find_first_fit(_all_rings(), GRID, _shapes, OCTAGON, true)
 
 	assert_not_null(placement)
-	assert_eq([placement.column, placement.row], [0, 0])
+	assert_eq([placement.column, placement.row], [-1, -1], "Fläche oben links, Rahmen ragt hinaus")
 	assert_null(InventoryGrid.find_first_fit(_all_rings(), GRID, _shapes, OCTAGON, false))
 
 
@@ -100,7 +99,7 @@ func test_frames_occupy_no_cells_in_the_active_grid() -> void:
 	var entries: Array[GridItemEntry] = [_entry("frame", OCTAGON, 0, 0), _entry("hat", HAT, 1, 1)]
 
 	assert_eq(InventoryGrid.count_occupied_cells(entries, _shapes, true), 4)
-	assert_eq(InventoryGrid.count_occupied_cells(entries, _shapes, false), 12)
+	assert_eq(InventoryGrid.count_occupied_cells(entries, _shapes, false), 8, "Fläche + Hut")
 
 
 func test_only_the_active_grid_has_frames_as_outline() -> void:
@@ -121,12 +120,20 @@ func test_moving_a_frame_into_the_active_grid_over_items_works() -> void:
 	assert_true(plan.is_ok, plan.message)
 
 
-func test_moving_an_item_onto_a_frame_cell_in_the_storage_is_still_refused() -> void:
+func test_moving_an_item_onto_the_area_of_a_frame_in_the_storage_is_refused() -> void:
 	var storage: Array[GridItemEntry] = [_entry("frame", OCTAGON, 0, 0), _entry("ring", RING, 6, 6)]
 	var holdings := ItemHoldings.create([], storage)
-	var move := GridMove.create("ring", GridLayouts.GridName.STORAGE, GridPlacement.create(1, 0, 0))
+	var onto_area := GridMove.create(
+		"ring", GridLayouts.GridName.STORAGE, GridPlacement.create(1, 1, 0)
+	)
+	var onto_frame_cell := GridMove.create(
+		"ring", GridLayouts.GridName.STORAGE, GridPlacement.create(1, 0, 0)
+	)
 
-	assert_eq(InventoryGrid.plan_grid_move(holdings, move, _content).code, ErrorCodes.GRID_OVERLAP)
+	assert_eq(
+		InventoryGrid.plan_grid_move(holdings, onto_area, _content).code, ErrorCodes.GRID_OVERLAP
+	)
+	assert_true(InventoryGrid.plan_grid_move(holdings, onto_frame_cell, _content).is_ok)
 
 
 func test_the_active_container_puts_a_frame_over_items() -> void:

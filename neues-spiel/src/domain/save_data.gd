@@ -208,7 +208,8 @@ func restarted_keeping_records(game_content: GameContent) -> SaveData:
 ## die Raster reparieren (`InventoryGrid.repair_grid_layouts`, in der Referenz
 ## `withRepairedGrids`: Items,
 ## die nach einer Änderung der Item-Formen über den Rand ragen oder überlappen, rücken an die erste
-## freie Stelle). Erfolg ist ein `LoadedSave`, ein Fehlschlag ein `Outcome.failure()` mit
+## freie Stelle; danach Taschen und Fächer, `InventoryGrid.repair_containers`). Erfolg ist ein
+## `LoadedSave`, ein Fehlschlag ein `Outcome.failure()` mit
 ## stabilem `SAVE_*`-Code (siehe `ErrorCodes`). Das übergebene Dokument bleibt unverändert.
 ## Gegenstück: `to_dict`.
 static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
@@ -534,13 +535,20 @@ func to_dict() -> Dictionary:
 func _with_repaired_grids(game_content: GameContent) -> SaveData:
 	var layouts := GridLayouts.create(active_grid, storage_grid)
 	var repaired_layouts := InventoryGrid.repair_grid_layouts(layouts, game_content)
-	if repaired_layouts == layouts:
+	var repaired_holdings := holdings
+	if repaired_layouts != layouts:
+		repaired_holdings = (
+			holdings
+			. with_active_grid(repaired_layouts.active_grid)
+			. with_storage_grid(repaired_layouts.storage_grid)
+		)
+	# Danach Taschen und Fächer: Was dort nicht mehr passt, kommt ins (schon reparierte) Lager.
+	repaired_holdings = InventoryGrid.repair_containers(repaired_holdings, game_content)
+	if repaired_holdings == holdings:
 		return self
 	return SaveData.create(
 		skills,
-		holdings.with_active_grid(repaired_layouts.active_grid).with_storage_grid(
-			repaired_layouts.storage_grid
-		),
+		repaired_holdings,
 		account_stats,
 		item_upgrades,
 		boss_records,
