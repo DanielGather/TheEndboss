@@ -38,7 +38,7 @@ func test_the_chance_is_the_weight_through_the_sum() -> void:
 func test_an_artwork_from_the_forge_draws_its_effect_from_the_forge_pool() -> void:
 	var content := ForgeFixture.content_with_fixed_chances()
 	content.forge_artwork_effect_pool = _pool({"forge_only": 1} as Dictionary[String, int])
-	var state := ForgeFixture.state([[INGOT, 3]], [[BONE_DUST, 1]])
+	var state := ForgeFixture.state([[INGOT, 3]], [], [], {BONE_DUST: 1})
 
 	var outcome := ForgeCraft.forge(
 		state,
@@ -57,7 +57,7 @@ func test_an_artwork_from_the_forge_draws_its_effect_from_the_forge_pool() -> vo
 func test_without_a_forge_pool_an_artwork_has_no_effect() -> void:
 	var content := ForgeFixture.content_with_fixed_chances()
 	content.forge_artwork_effect_pool = null
-	var state := ForgeFixture.state([[INGOT, 3]], [[BONE_DUST, 1]])
+	var state := ForgeFixture.state([[INGOT, 3]], [], [], {BONE_DUST: 1})
 
 	var outcome := ForgeCraft.forge(
 		state,

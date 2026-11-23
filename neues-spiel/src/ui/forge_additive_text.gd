@@ -25,10 +25,12 @@ static func build_lines(
 	var forge_config := game_content.forge_config
 	if additive_item_id.is_empty() or forge_config == null:
 		return lines
-	if forge_config.get_additive(additive_item_id) == null:
+	if not ForgeCraft.is_additive(game_content, additive_item_id):
 		return lines
 	var base_chances := ForgeCraft.get_full_chances(forge_config, "")
-	var chances := ForgeCraft.get_full_chances(forge_config, additive_item_id)
+	var chances := ForgeCraft.get_full_chances(
+		forge_config, additive_item_id, game_content.essence_config
+	)
 	for tier in _TIERS:
 		var change: float = chances[tier] - base_chances[tier]
 		if absf(change) < 0.0000001:

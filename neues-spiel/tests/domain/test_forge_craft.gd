@@ -101,15 +101,14 @@ func test_without_an_additive_the_fixed_chance_decides() -> void:
 
 func test_an_additive_uses_up_one_piece_and_changes_the_chances() -> void:
 	var fixed_content := ForgeFixture.content_with_fixed_chances()
-	var state := ForgeFixture.state([[INGOT, 3]], [[BONE_DUST, 2]])
+	# PRD Essenzen 4: Der Zusatz kommt aus Taschen und Lager, nicht mehr aus einem Fach.
+	var state := ForgeFixture.state([[INGOT, 3]], [], [], {BONE_DUST: 2})
 
 	var outcome := _forge(state, HAT_RECIPE, BONE_DUST, fixed_content)
 
 	var forge_result := outcome as ForgeResult
 	assert_eq(forge_result.tier, ItemQuality.Tier.ARTWORK)
-	assert_eq(
-		ForgeFixture.count_in(forge_result.state.holdings, ForgeFixture.ADDITIVE_ID, BONE_DUST), 1
-	)
+	assert_eq(forge_result.state.holdings.count_of(BONE_DUST), 1)
 	# PRD Schmiede-Kunstwerke 2: Ein Kunstwerk zieht seinen Effekt aus dem Pool der Schmiede.
 	var effect_id: String = forge_result.state.item_artwork_effects[forge_result.instance_id]
 	assert_not_null(fixed_content.forge_artwork_effect_pool.get_effect(effect_id))
@@ -117,7 +116,7 @@ func test_an_additive_uses_up_one_piece_and_changes_the_chances() -> void:
 
 func test_a_normal_piece_gets_no_entry_in_the_qualities() -> void:
 	var fixed_content := ForgeFixture.content_with_fixed_chances()
-	var state := ForgeFixture.state([[INGOT, 3]], [["spirit_essence", 1]])
+	var state := ForgeFixture.state([[INGOT, 3]], [], [], {"spirit_essence": 1})
 
 	var forge_result := _forge(state, HAT_RECIPE, "spirit_essence", fixed_content) as ForgeResult
 

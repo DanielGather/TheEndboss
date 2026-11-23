@@ -356,6 +356,19 @@ func _validate_essences() -> Array[String]:
 	for essence in essence_config.essences:
 		if essence != null and not get_item(essence.item_id) is StackableItemDef:
 			problems.append('essence_config: Essenz "%s" ist kein Material.' % essence.item_id)
+	var no_additive := forge_config.get_additive("") if forge_config != null else null
+	for essence in essence_config.essences:
+		if essence == null or no_additive == null:
+			continue
+		var total := 0.0
+		var base_chances := no_additive.get_chances()
+		var bonuses := essence.get_quality_bonuses()
+		for tier in bonuses:
+			total += base_chances[tier] + bonuses[tier]
+		if total > 1.0 + 0.000001:
+			problems.append(
+				'essence_config: "%s" mit "kein Zusatz" über 1 (%s).' % [essence.item_id, total]
+			)
 	if not get_item(essence_config.merge_bag_item_id) is BagItemDef:
 		problems.append('essence_config: "%s" ist keine Tasche.' % essence_config.merge_bag_item_id)
 	return problems

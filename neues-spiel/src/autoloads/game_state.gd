@@ -291,9 +291,9 @@ func fill_forge_with_ingots(station_id: String) -> Outcome:
 	return _commit_bulk_transfer(plan)
 
 
-## Schmiedet das Rezept in der Schmiede (Barren und Zusatz aus den Fächern, das Stück in die
-## Ausgabe, Qualität nach dem Zusatz, XP). `additive_item_id` leer = ohne Zusatz. Erfolg ist ein
-## `ForgeResult`.
+## Schmiedet das Rezept in der Schmiede (Barren aus der Eingabe, der Zusatz aus Taschen und
+## Lager, das Stück in die Ausgabe, Qualität und bei einer Essenz Veredelung, XP).
+## `additive_item_id` leer = ohne Zusatz. Erfolg ist ein `ForgeResult`.
 func forge_in_forge(station_id: String, recipe_id: String, additive_item_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -305,7 +305,11 @@ func forge_in_forge(station_id: String, recipe_id: String, additive_item_id: Str
 	if not forging.is_ok:
 		return forging
 	var forge_result := forging as ForgeResult
-	_commit_crafting(CraftResult.create(forge_result.state, forge_result.events))
+	_commit_crafting(
+		CraftResult.create(forge_result.state, forge_result.events),
+		forge_result.instance_id,
+		forge_result.refinement
+	)
 	return forging
 
 
@@ -1589,7 +1593,9 @@ func _commit_bulk_transfer(plan: Outcome) -> Outcome:
 	return plan
 
 
-func _commit_crafting(result: CraftResult) -> void:
+func _commit_crafting(
+	result: CraftResult, crafted_instance_id: String = "", refinement: ItemRefinement = null
+) -> void:
 	var crafted := result.state
 	var updated_save_data := (
 		save_data
@@ -1603,6 +1609,14 @@ func _commit_crafting(result: CraftResult) -> void:
 	if crafted.frame_types != save_data.meta_progression.frame_types:
 		updated_save_data = updated_save_data.with_meta_progression(
 			updated_save_data.meta_progression.with_frame_types(crafted.frame_types)
+		)
+	if refinement != null:
+		var refinements: Dictionary[String, ItemRefinement] = (
+			updated_save_data.meta_progression.item_refinements.duplicate()
+		)
+		refinements[crafted_instance_id] = refinement
+		updated_save_data = updated_save_data.with_meta_progression(
+			updated_save_data.meta_progression.with_item_refinements(refinements)
 		)
 	_replace_save_data(updated_save_data)
 	_add_events(result.events)

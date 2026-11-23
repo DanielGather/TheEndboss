@@ -179,7 +179,9 @@ func _build_additive_effect_text() -> String:
 ## ist der Rest, Stufen ohne Chance fehlen.
 func _build_chance_text() -> String:
 	var game_content := GameState.game_content
-	var chances := ForgeCraft.get_chances(game_content.forge_config, _selected_additive_id)
+	var chances := ForgeCraft.get_chances(
+		game_content.forge_config, _selected_additive_id, game_content.essence_config
+	)
 	var rest := 1.0
 	for tier in chances:
 		rest -= chances[tier]

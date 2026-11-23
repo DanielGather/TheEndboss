@@ -11,6 +11,8 @@ var events: Array[GameEvent] = []
 var instance_id: String
 ## Die Qualitätsstufe des Stücks.
 var tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+## Was eine Essenz dem Stück gebracht hat (Veredelung, Extra-Sockel); `null` = nichts.
+var refinement: ItemRefinement = null
 
 
 func _init() -> void:
@@ -21,7 +23,8 @@ static func create(
 	new_state: CraftingState,
 	new_events: Array[GameEvent],
 	crafted_instance_id: String,
-	rolled_tier: ItemQuality.Tier
+	rolled_tier: ItemQuality.Tier,
+	rolled_refinement: ItemRefinement = null
 ) -> ForgeResult:
 	assert(new_state != null, "Ein Ergebnis braucht den neuen Zustand.")
 	assert(not crafted_instance_id.is_empty(), "Ein Ergebnis braucht die ID des Stücks.")
@@ -30,4 +33,5 @@ static func create(
 	result.events = new_events
 	result.instance_id = crafted_instance_id
 	result.tier = rolled_tier
+	result.refinement = rolled_refinement
 	return result
