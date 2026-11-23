@@ -43,6 +43,18 @@ extends Resource
 ## Zeile unter einem Stück ohne Werte.
 @export var no_stats_text: String = "Keine Werte"
 
+@export_group("Sockel")
+## Zeile, wenn das Stück Sockel trägt und beim Juwelier geprägt werden kann; `{sockets}` Zahl oder
+## Spanne je nach Qualität ("1" oder "1–2").
+@export var socket_format: String = "◆ Prägbar: {sockets} Sockel"
+## Spanne der Sockel je nach Qualität; `{min}` bei Normal, `{max}` bei der besten Stufe.
+@export var socket_range_format: String = "{min}–{max}"
+## Zusatz, wenn Extra-Sockel aus Essenzen mehr erlauben (eigene Zeile); `{max}` höchstens so viele
+## Sockel.
+@export var socket_essence_format: String = "\n   mit Essenz bis {max}"
+## Zeile, wenn das Stück keine Sockel trägt (nicht prägbar).
+@export var no_sockets_text: String = "Keine Sockel"
+
 
 ## Die Größe der Form im Raster als Text, z. B. "2×3 · 4 Felder" (bei einem Rahmen mit
 ## "· 6 Bonusfelder"). Belegt sind nur die Rahmenfelder; Bonusfelder bleiben für andere Items frei.
@@ -86,6 +98,8 @@ func validate() -> Array[String]:
 		"footprint_format": footprint_format,
 		"bonus_cells_format": bonus_cells_format,
 		"no_stats_text": no_stats_text,
+		"socket_format": socket_format,
+		"no_sockets_text": no_sockets_text,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():
@@ -96,6 +110,9 @@ func validate() -> Array[String]:
 		"locked_subtitle_format": ["{level}", "{cost}"],
 		"footprint_format": ["{width}", "{height}", "{cells}"],
 		"bonus_cells_format": ["{count}"],
+		"socket_format": ["{sockets}"],
+		"socket_range_format": ["{min}", "{max}"],
+		"socket_essence_format": ["{max}"],
 	}
 	for format_name in placeholders:
 		for placeholder: String in placeholders[format_name]:
