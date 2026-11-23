@@ -3,7 +3,8 @@ extends Resource
 ## Eine fest beschriebene Beispielfigur für die Balancing-Leiter (PRD Balancing-Leiter 10):
 ## Ausrüstung, vergebene Knoten des Passivbaums und gewählte Talente des Feuerballs. Aus ihr rechnet
 ## `ReferenceCharacterCalc` Endwerte, Spielerstärke und die Aufteilung nach Quelle, ohne
-## Spielstand. Rahmen (Juwelier) gehören nicht hinein: Ihr Bonus hängt von der Lage im Raster ab.
+## Spielstand. Rahmen haben eine Lage im aktiven Raster, die Teile dann auch (ihr Bonus hängt davon
+## ab, PRD_Rahmen_Umrandung 6).
 
 @export_group("Anzeige")
 ## Name in der Dev-Tabelle. Beispiel: "Mittleres Gear".
@@ -12,6 +13,10 @@ extends Resource
 @export_group("Ausrüstung")
 ## Die angelegten Teile (leer = ohne Ausrüstung).
 @export var gear: Array[ReferenceGearDef] = []
+
+@export_group("Rahmen")
+## Die Rahmen im aktiven Raster mit Typ und Lage (leer = keine Rahmen).
+@export var frames: Array[ReferenceFrameDef] = []
 
 @export_group("Passivbaum")
 ## Die vergebenen Knoten des Passivbaums (ohne den Start, zusammenhängend). Beispiel:
@@ -37,4 +42,10 @@ func validate() -> Array[String]:
 			continue
 		for gear_problem in gear[gear_index].validate():
 			problems.append("gear[%d]: %s" % [gear_index, gear_problem])
+	for frame_index in frames.size():
+		if frames[frame_index] == null:
+			problems.append("frames[%d] fehlt." % frame_index)
+			continue
+		for frame_problem in frames[frame_index].validate():
+			problems.append("frames[%d]: %s" % [frame_index, frame_problem])
 	return problems

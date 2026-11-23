@@ -15,13 +15,15 @@ static func compute_stats(
 	var grid: Array[GridItemEntry] = []
 	var upgrades: Dictionary[String, int] = {}
 	var qualities: Dictionary[String, int] = {}
+	var frame_types: Dictionary[String, String] = {}
 	if with_gear:
+		grid = build_grid(figure)
 		for gear_index in figure.gear.size():
-			var gear_def := figure.gear[gear_index]
 			var instance_id := "reference-%d" % gear_index
-			grid.append(GridItemEntry.create(instance_id, gear_def.item_id, 0, 0, 0))
-			upgrades[instance_id] = gear_def.upgrade_level
-			qualities[instance_id] = gear_def.quality
+			upgrades[instance_id] = figure.gear[gear_index].upgrade_level
+			qualities[instance_id] = figure.gear[gear_index].quality
+		for frame_index in figure.frames.size():
+			frame_types["reference-frame-%d" % frame_index] = figure.frames[frame_index].type_id
 	var passive_bonus: StatBlock = null
 	var passive_percent: StatBlock = null
 	if with_passive_tree:
@@ -29,8 +31,36 @@ static func compute_stats(
 		passive_bonus = PassiveAllocation.compute_bonus(tree, figure.passive_nodes)
 		passive_percent = PassiveAllocation.compute_percent_bonus(tree, figure.passive_nodes)
 	return CharacterStats.compute_final_stats(
-		grid, upgrades, content, qualities, passive_bonus, passive_percent
+		grid, upgrades, content, qualities, passive_bonus, passive_percent, frame_types
 	)
+
+
+## Das aktive Raster der Figur: ihre Teile und Rahmen an ihrer Lage (Rahmen zählen zur Ausrüstung).
+static func build_grid(figure: ReferenceCharacterDef) -> Array[GridItemEntry]:
+	var grid: Array[GridItemEntry] = []
+	for gear_index in figure.gear.size():
+		var gear_def := figure.gear[gear_index]
+		grid.append(
+			GridItemEntry.create(
+				"reference-%d" % gear_index,
+				gear_def.item_id,
+				gear_def.column,
+				gear_def.row,
+				gear_def.rotation_quarter_turns
+			)
+		)
+	for frame_index in figure.frames.size():
+		var frame_def := figure.frames[frame_index]
+		grid.append(
+			GridItemEntry.create(
+				"reference-frame-%d" % frame_index,
+				frame_def.item_id,
+				frame_def.column,
+				frame_def.row,
+				frame_def.rotation_quarter_turns
+			)
+		)
+	return grid
 
 
 ## Die gewählten Talent-Knoten der Figur (unbekannte IDs fehlen; `GameContent` meldet sie).

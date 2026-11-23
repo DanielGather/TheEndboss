@@ -868,7 +868,7 @@ func _find_reference_problems(recipe: RecipeDef, skill_config: SkillConfig) -> A
 
 
 ## Jedes Teil einer Referenzfigur ist Ausrüstung ohne Rahmen und hat seine Upgrade-Stufe, jeder
-## Talent-Knoten steht im Baum.
+## Rahmen ist ein Rahmen mit bekanntem Typ, jeder Talent-Knoten steht im Baum.
 func _validate_reference_characters() -> Array[String]:
 	var problems: Array[String] = []
 	for figure in balancing.reference_characters:
@@ -894,6 +894,12 @@ func _validate_reference_characters() -> Array[String]:
 						% [prefix, gear_def.item_id, steps.size(), gear_def.upgrade_level]
 					)
 				)
+		for frame_def in figure.frames:
+			var frame_item := get_item(frame_def.item_id) as GridEquipmentItemDef
+			if frame_item == null or frame_item.frame == null:
+				problems.append('%s: "%s" ist kein Rahmen.' % [prefix, frame_def.item_id])
+			if frame_types == null or frame_types.get_type(frame_def.type_id) == null:
+				problems.append('%s: Rahmen-Typ "%s" gibt es nicht.' % [prefix, frame_def.type_id])
 		for node_id in figure.talent_node_ids:
 			if mastery == null or mastery.find_node(node_id) == null:
 				problems.append('%s: Talent-Knoten "%s" gibt es nicht.' % [prefix, node_id])

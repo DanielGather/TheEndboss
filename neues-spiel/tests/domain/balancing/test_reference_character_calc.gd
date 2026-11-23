@@ -132,3 +132,36 @@ func test_the_features_of_a_keystone_count_in_the_power() -> void:
 	assert_eq(
 		ReferenceCharacterCalc.get_passive_nodes(_figure([], with_keystone), _content).size(), 9
 	)
+
+
+# Neu (PRD_Rahmen_Umrandung 6, Daniel 23.11.2026): Eine Referenzfigur kann Rahmen mit Typ und Lage
+# haben. Von Hand: Deathknight-Helm (2 x 2, +18 Leben) bei 0, 0 in einem Achteck-Rahmen (Fläche
+# 2 x 2 bei 1, 1 der Form, also Rahmen bei -1, -1) vom Typ Leben: +25 % und volle Fläche +10 %,
+# zusammen 18 x 0,35 = 6,3 Leben mehr.
+func test_a_frame_of_the_figure_strengthens_the_item_in_its_area() -> void:
+	var figure := _figure(["deathknight_helm"] as Array[String])
+	var without_frame := ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total
+	var frame := ReferenceFrameDef.new()
+	frame.item_id = "copper_octagon_frame"
+	frame.type_id = "leben"
+	frame.column = -1
+	frame.row = -1
+	figure.frames.append(frame)
+
+	var with_frame := ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total
+
+	assert_almost_eq(with_frame - without_frame, 6.3, 0.001)
+
+
+func test_frames_count_as_gear_in_the_breakdown() -> void:
+	var figure := _figure(["deathknight_helm"] as Array[String])
+	var frame := ReferenceFrameDef.new()
+	frame.item_id = "copper_octagon_frame"
+	frame.type_id = "leben"
+	frame.column = -1
+	frame.row = -1
+	figure.frames.append(frame)
+
+	var without_gear := ReferenceCharacterCalc.compute_stats(figure, _content, false)
+
+	assert_eq(without_gear.max_hp.total, _base_stats().max_hp.total)
