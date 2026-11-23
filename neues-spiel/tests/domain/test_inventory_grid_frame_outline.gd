@@ -88,11 +88,13 @@ func test_a_frame_finds_a_place_in_a_grid_full_of_items() -> void:
 
 
 func test_an_item_finds_a_place_on_the_cells_of_a_frame() -> void:
+	# Seit 23.11.2026 (Daniel) nie halb in einer Fläche: Bei (0, 0) bis (2, 0) läge der Hut halb in
+	# der Fläche (1, 1) bis (2, 2), bei (3, 0) ganz daneben, auf dem Rahmenfeld (3, 1).
 	var entries: Array[GridItemEntry] = [_entry("frame", OCTAGON, 0, 0)]
 
 	var placement := InventoryGrid.find_first_fit(entries, GRID, _shapes, HAT, true)
 
-	assert_eq([placement.column, placement.row], [0, 0])
+	assert_eq([placement.column, placement.row], [3, 0])
 
 
 func test_frames_occupy_no_cells_in_the_active_grid() -> void:
@@ -178,3 +180,39 @@ func test_loading_moves_a_frame_whose_area_overlaps_another() -> void:
 			. is_ok
 		)
 	)
+
+
+# Neu (Daniel 23.11.2026): Im aktiven Raster liegt ein Item ganz in einer Fläche oder ganz daneben.
+# Achteck bei 0, 0: Fläche (1, 1) bis (2, 2). Hut 2 x 2.
+func test_an_item_half_in_an_area_is_refused() -> void:
+	var entries: Array[GridItemEntry] = [_entry("frame", OCTAGON, 0, 0)]
+
+	assert_eq(_check(entries, HAT, 2, 1).code, ErrorCodes.GRID_FRAME_PARTIAL)
+	assert_true(_check(entries, HAT, 1, 1).is_ok, "ganz in der Fläche")
+	assert_true(_check(entries, HAT, 3, 1).is_ok, "ganz daneben")
+
+
+func test_a_frame_that_would_enclose_an_item_only_halfway_is_refused() -> void:
+	var entries: Array[GridItemEntry] = [_entry("hat", HAT, 2, 1)]
+
+	assert_eq(_check(entries, OCTAGON, 0, 0).code, ErrorCodes.GRID_FRAME_PARTIAL)
+	assert_true(_check(entries, OCTAGON, 1, 0).is_ok, "Hut ganz in der Fläche")
+
+
+func test_the_first_fit_never_puts_an_item_half_into_an_area() -> void:
+	# Fläche bei (1, 1) bis (2, 2); der Hut passt oben links nur ganz hinein oder ganz daneben.
+	var entries: Array[GridItemEntry] = [_entry("frame", OCTAGON, 0, 0)]
+
+	var placement := InventoryGrid.find_first_fit(entries, GRID, _shapes, HAT, true)
+
+	var cells := InventoryGrid.get_occupied_cells(_shapes[HAT].get_cells(), placement)
+	var area := InventoryGrid.get_bonus_cells(
+		_shapes[OCTAGON].get_cells(),
+		_shapes[OCTAGON].get_bonus_cells(),
+		GridPlacement.create(0, 0, 0)
+	)
+	var inside := 0
+	for cell in cells:
+		if area.has(cell):
+			inside += 1
+	assert_true(inside == 0 or inside == cells.size(), "ganz oder gar nicht: %d" % inside)

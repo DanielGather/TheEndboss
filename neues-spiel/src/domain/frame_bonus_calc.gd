@@ -7,8 +7,9 @@ extends RefCounted
 ## - Ein Ausrüstungs-Item liegt im Rahmen, wenn ALLE seine Felder in der Fläche (den Bonusfeldern)
 ##   desselben Rahmens liegen. Es bekommt auf jeden Wert des Typs des Rahmens den Bonus des Typs
 ##   (`FrameTypeConfig.get_value_bonus`: ein Wert +25 %, zwei Werte je +15 %).
-## - Eine Fläche ist voll, wenn jedes ihrer Felder von einem Item belegt ist (nicht von einem
-##   Rahmen). Dann kommt `complete_bonus` auf dieselben Werte dazu.
+## - Eine Fläche ist voll, wenn jedes ihrer Felder von einem Item belegt ist, das ganz darin liegt
+##   (ein Item halb darin füllt nichts, Daniel 23.11.2026). Dann kommt `complete_bonus` auf
+##   dieselben Werte dazu.
 ## - Liegt jedes Feld des Rasters in der Fläche eines Rahmens, bekommt jedes Item `full_grid_bonus`
 ##   auf alle Werte, auch ohne eigenen Rahmen.
 ## - Alle Boni werden addiert. Rahmen bekommen nie einen Rahmenbonus. Flächen überlappen sich nicht
@@ -33,9 +34,19 @@ static func compute(
 	if frames.is_empty():
 		return result
 
-	var occupied_cells := _collect_item_cells(active_entries, shape_by_item_id, frame_by_item_id)
+	# Erst die Items den Rahmen zuordnen: Nur Items ganz in einer Fläche füllen sie.
+	var frame_by_instance_id: Dictionary[String, _PlacedFrame] = {}
+	for grid_entry in active_entries:
+		if frame_by_item_id.has(grid_entry.item_id) or not shape_by_item_id.has(grid_entry.item_id):
+			continue
+		var item_cells := InventoryGrid.get_occupied_cells(
+			shape_by_item_id[grid_entry.item_id].get_cells(), grid_entry.get_placement()
+		)
+		var item_frame := _find_frame(frames, item_cells)
+		if item_frame != null:
+			frame_by_instance_id[grid_entry.instance_id] = item_frame
+			item_frame.status.filled_count += item_cells.size()
 	for frame in frames:
-		frame.status.filled_count = _count_filled(frame.bonus_cells, occupied_cells)
 		result.frame_statuses[frame.entry.instance_id] = frame.status
 	result.framed_cell_count = _count_framed_cells(frames, grid_size)
 	result.is_grid_full = result.framed_cell_count == grid_size.x * grid_size.y
@@ -46,9 +57,7 @@ static func compute(
 		if frame_by_item_id.has(grid_entry.item_id) or not shape_by_item_id.has(grid_entry.item_id):
 			continue
 		var bonus := StatBlock.new()
-		var frame := _find_frame(
-			frames, shape_by_item_id[grid_entry.item_id].get_cells(), grid_entry.get_placement()
-		)
+		var frame: _PlacedFrame = frame_by_instance_id.get(grid_entry.instance_id, null)
 		if frame != null:
 			_add_type_bonus(bonus, frame, type_config)
 			frame.status.item_instance_ids.append(grid_entry.instance_id)
@@ -97,32 +106,6 @@ static func _collect_frames(
 	return frames
 
 
-## Die Felder der Items, die keine Rahmen sind (Rahmen liegen als Umrandung).
-static func _collect_item_cells(
-	active_entries: Array[GridItemEntry],
-	shape_by_item_id: Dictionary[String, ItemShape],
-	frame_by_item_id: Dictionary[String, FrameDef]
-) -> Dictionary[Vector2i, bool]:
-	var occupied_cells: Dictionary[Vector2i, bool] = {}
-	for grid_entry in active_entries:
-		if frame_by_item_id.has(grid_entry.item_id) or not shape_by_item_id.has(grid_entry.item_id):
-			continue
-		var shape_cells := shape_by_item_id[grid_entry.item_id].get_cells()
-		for cell in InventoryGrid.get_occupied_cells(shape_cells, grid_entry.get_placement()):
-			occupied_cells[cell] = true
-	return occupied_cells
-
-
-static func _count_filled(
-	bonus_cells: Dictionary[Vector2i, bool], occupied_cells: Dictionary[Vector2i, bool]
-) -> int:
-	var filled_count := 0
-	for bonus_cell in bonus_cells:
-		if occupied_cells.has(bonus_cell):
-			filled_count += 1
-	return filled_count
-
-
 ## Wie viele Felder des Rasters in der Fläche eines Rahmens liegen.
 static func _count_framed_cells(frames: Array[_PlacedFrame], grid_size: Vector2i) -> int:
 	var framed_count := 0
@@ -136,11 +119,11 @@ static func _count_framed_cells(frames: Array[_PlacedFrame], grid_size: Vector2i
 	return framed_count
 
 
-## Der erste Rahmen, in dessen Fläche das Item komplett liegt; null, wenn es in keiner liegt.
+## Der erste Rahmen, in dessen Fläche das Item (diese Felder im Raster) komplett liegt; null, wenn
+## es in keiner liegt.
 static func _find_frame(
-	frames: Array[_PlacedFrame], item_cells: Array[Vector2i], placement: GridPlacement
+	frames: Array[_PlacedFrame], occupied_cells: Array[Vector2i]
 ) -> _PlacedFrame:
-	var occupied_cells := InventoryGrid.get_occupied_cells(item_cells, placement)
 	for frame in frames:
 		if _lies_completely_in(occupied_cells, frame.bonus_cells):
 			return frame

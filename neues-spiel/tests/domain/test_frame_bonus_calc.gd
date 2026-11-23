@@ -238,3 +238,17 @@ func test_a_frame_without_a_stored_type_gets_its_fixed_one() -> void:
 	var expected := FrameTypeRoll.resolve("frame", no_types, _types)
 	assert_eq(result.frame_statuses["frame"].type_def.id, expected.id)
 	assert_not_null(result.get_stat_bonus("chest"))
+
+
+# Neu (Daniel 23.11.2026): Ein Item, das nur halb in der Fläche liegt, füllt sie nicht. Füllung 1
+# ohne das Feld bei (4, 2), dafür ein 2er-Balken bei (4, 2) bis (5, 2): halb darin. Die Fläche
+# bleibt bei 8 von 9 und ist nicht voll.
+func test_an_item_partly_in_the_area_does_not_fill_it() -> void:
+	var entries := _filling_one()
+	entries.remove_at(3)
+	entries.append(_entry("bar", "bar2", 4, 2))
+
+	var result := _compute(entries)
+
+	assert_eq(result.frame_statuses["frame"].filled_count, 8)
+	assert_false(result.frame_statuses["frame"].is_complete)

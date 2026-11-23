@@ -42,6 +42,8 @@ const _ERROR_MESSAGES: Dictionary[String, String] = {
 	ErrorCodes.GRID_OUT_OF_BOUNDS: "Das Item ragt über den Rand des Rasters hinaus.",
 	ErrorCodes.GRID_OVERLAP: "Das Item überlappt ein anderes Item.",
 	ErrorCodes.GRID_FRAME_OVERLAP: "Die Fläche überlappt die eines anderen Rahmens.",
+	ErrorCodes.GRID_FRAME_PARTIAL:
+	"Ein Item liegt ganz in der Fläche eines Rahmens oder ganz daneben.",
 	ErrorCodes.GRID_NO_SPACE: "Im Raster ist kein Platz mehr für dieses Item.",
 	ErrorCodes.GRID_UNKNOWN_ITEM: "Für dieses Item ist keine Form definiert.",
 	ErrorCodes.GRID_DUPLICATE_INSTANCE: "Dieselbe Item-Instanz liegt mehrfach im Raster.",
@@ -107,8 +109,9 @@ static func get_bonus_cells(
 ## GRID_OVERLAP, in dieser Reihenfolge. `ignored_instance_id` blendet beim Verschieben die eigene
 ## alte Position aus (leer = nichts ausblenden). Bei einem Rahmen (`bonus_shape` nicht leer) zählt
 ## nur seine Bonusfläche: Sie muss im Raster liegen und darf nichts überlappen. Mit
-## `frames_as_outline` stört sie nur die Flächen der anderen Rahmen (GRID_FRAME_OVERLAP), und ein
-## Item stört nur Items.
+## `frames_as_outline` stört sie nur die Flächen der anderen Rahmen (GRID_FRAME_OVERLAP), ein Item
+## stört nur Items, und ein Item liegt ganz in einer Fläche oder ganz daneben (GRID_FRAME_PARTIAL,
+## auch wenn ein Rahmen ein Item nur halb einschlösse).
 static func check_placement(
 	entries: Array[GridItemEntry],
 	grid_size: Vector2i,
@@ -140,6 +143,13 @@ static func check_placement(
 			return _failure(
 				ErrorCodes.GRID_FRAME_OVERLAP if is_outline_frame else ErrorCodes.GRID_OVERLAP
 			)
+	if (
+		frames_as_outline
+		and not _respects_frame_areas(
+			entries, shape_by_item_id, ignored_instance_id, footprint, is_outline_frame
+		)
+	):
+		return _failure(ErrorCodes.GRID_FRAME_PARTIAL)
 	return Outcome.success()
 
 
@@ -180,8 +190,20 @@ static func find_first_fit(
 		for row in range(-shift.y, grid_size.y - shift.y):
 			for column in range(-shift.x, grid_size.x - shift.x):
 				var top_left := Vector2i(column, row)
-				if _fits(rotated_footprint, top_left, grid_size, occupied_cells):
-					return GridPlacement.create(column, row, quarter_turns)
+				if not _fits(rotated_footprint, top_left, grid_size, occupied_cells):
+					continue
+				if (
+					frames_as_outline
+					and not _respects_frame_areas(
+						entries,
+						shape_by_item_id,
+						"",
+						_shifted(rotated_footprint, top_left),
+						is_outline_frame
+					)
+				):
+					continue
+				return GridPlacement.create(column, row, quarter_turns)
 	return null
 
 
@@ -553,6 +575,45 @@ static func _get_footprint(
 	if not bonus_shape.is_empty():
 		return get_bonus_cells(shape, bonus_shape, placement)
 	return get_occupied_cells(shape, placement)
+
+
+## Liegt jedes Item ganz in einer Rahmen-Fläche oder ganz daneben, wenn `footprint` (Felder eines
+## Items oder die Fläche eines Rahmens, `is_frame`) dazukommt? Nur im Raster mit Umrandung.
+static func _respects_frame_areas(
+	entries: Array[GridItemEntry],
+	shape_by_item_id: Dictionary[String, ItemShape],
+	ignored_instance_id: String,
+	footprint: Array[Vector2i],
+	is_frame: bool
+) -> bool:
+	for grid_entry in entries:
+		if not ignored_instance_id.is_empty() and grid_entry.instance_id == ignored_instance_id:
+			continue
+		var bonus_shape := _get_bonus_cells(shape_by_item_id, grid_entry.item_id)
+		if bonus_shape.is_empty() != is_frame:
+			continue
+		var other_cells := _get_footprint(
+			_get_cells(shape_by_item_id, grid_entry.item_id),
+			bonus_shape,
+			grid_entry.get_placement()
+		)
+		var item_cells := other_cells if is_frame else footprint
+		var area_cells := footprint if is_frame else other_cells
+		var inside_count := 0
+		for cell in item_cells:
+			if area_cells.has(cell):
+				inside_count += 1
+		if inside_count > 0 and inside_count < item_cells.size():
+			return false
+	return true
+
+
+## Die Zellen, um `offset` verschoben.
+static func _shifted(cells: Array[Vector2i], offset: Vector2i) -> Array[Vector2i]:
+	var shifted_cells: Array[Vector2i] = []
+	for cell in cells:
+		shifted_cells.append(cell + offset)
+	return shifted_cells
 
 
 ## Die kleinste Spalte und Zeile dieser Zellen (0, 0 ohne Zellen).

@@ -45,10 +45,9 @@ func test_a_dragged_item_that_does_not_fit_gets_no_green_cells() -> void:
 	assert_true(board.get_frame_layer().highlight_cells.is_empty())
 
 
-func test_a_dragged_item_on_frame_cells_fits_but_gets_no_green_cells() -> void:
-	# Der Hut bei (3,1) liegt zur Hälfte auf dem Rahmenfeld (4,1). Seit PRD_Rahmen_Umrandung
-	# (Etappe 2) belegt ein Rahmen im aktiven Raster keine Felder: Er passt, liegt aber nicht ganz
-	# in der Fläche, also bleibt sie dunkel.
+func test_a_dragged_item_half_in_the_area_is_refused_and_gets_no_green_cells() -> void:
+	# Der Hut bei (3,1) läge zur Hälfte in der Fläche, zur Hälfte auf dem Rahmenfeld (4,1). Seit
+	# 23.11.2026 (Daniel) geht das nicht: ganz in der Fläche oder ganz daneben.
 	_start_with_a_frame_and_a_hat_in_the_storage()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
@@ -56,7 +55,7 @@ func test_a_dragged_item_on_frame_cells_fits_but_gets_no_green_cells() -> void:
 		pointer_for(3, 1, Vector2i(2, 2)), drag_data_of(STORAGE_HAT)
 	)
 
-	assert_true(can_drop)
+	assert_false(can_drop)
 	assert_true(board.get_frame_layer().highlight_cells.is_empty())
 
 

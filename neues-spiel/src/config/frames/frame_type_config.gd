@@ -28,14 +28,17 @@ extends Resource
 	),
 	(
 		"Im aktiven Raster belegt ein Rahmen keine Felder: Items liegen in seiner Fläche, nur die"
-		+ " Flächen zweier Rahmen dürfen sich nicht überlappen. In Lager, Taschen und Fächern belegt"
-		+ " er seine Fläche."
+		+ " Flächen zweier Rahmen dürfen sich nicht überlappen. Ein Item liegt ganz in einer Fläche"
+		+ " oder ganz daneben, nie halb. In Lager, Taschen und Fächern belegt er seine Fläche."
 	),
 	(
 		"Ein Rahmen verstärkt die Items, die ganz in seiner Fläche liegen. Welche Werte, sagt sein"
 		+ " Typ: ein Wert +{single} %, zwei Werte je +{double} %."
 	),
-	"Ist jedes Feld der Fläche belegt (volle Fläche), kommen weitere +{complete} % dazu.",
+	(
+		"Ist jedes Feld der Fläche belegt (volle Fläche), leuchtet sie, und es kommen weitere"
+		+ " +{complete} % dazu."
+	),
 	(
 		"Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommen alle Items +{full_grid} %"
 		+ " auf alle Werte."

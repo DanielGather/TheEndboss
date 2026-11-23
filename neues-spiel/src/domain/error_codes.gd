@@ -14,6 +14,8 @@ const GRID_OUT_OF_BOUNDS: String = "GRID_OUT_OF_BOUNDS"
 const GRID_OVERLAP: String = "GRID_OVERLAP"
 ## Die Bonusfläche eines Rahmens im aktiven Raster berührt die eines anderen (PRD_Rahmen_Umrandung).
 const GRID_FRAME_OVERLAP: String = "GRID_FRAME_OVERLAP"
+## Ein Item läge nur halb in der Fläche eines Rahmens (aktives Raster, Daniel 23.11.2026).
+const GRID_FRAME_PARTIAL: String = "GRID_FRAME_PARTIAL"
 const GRID_NO_SPACE: String = "GRID_NO_SPACE"
 const GRID_UNKNOWN_ITEM: String = "GRID_UNKNOWN_ITEM"
 const GRID_DUPLICATE_INSTANCE: String = "GRID_DUPLICATE_INSTANCE"
