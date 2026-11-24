@@ -179,6 +179,10 @@ const SHOP_LIMIT_REACHED: String = "SHOP_LIMIT_REACHED"
 const SHOP_NOT_ENOUGH_GOLD: String = "SHOP_NOT_ENOUGH_GOLD"
 const SHOP_NO_SPACE: String = "SHOP_NO_SPACE"
 
+# Taschen und Lager vergrößern (neu, PRD Gold 3.4): kein ausbaubarer Container, letzte Stufe.
+const SPACE_UPGRADE_UNKNOWN: String = "SPACE_UPGRADE_UNKNOWN"
+const SPACE_UPGRADE_MAX_LEVEL: String = "SPACE_UPGRADE_MAX_LEVEL"
+
 # Essenzen zusammenführen (neu, PRD Essenzen 3): zwei Stapel, die sich nicht
 # zusammenführen lassen (unbekannt, verschieden, keine Essenz, nicht in derselben
 # Essenz-Tasche), höchste Stufe, kein Platz für das Ergebnis, in der Tasche kein Paar.

@@ -435,19 +435,25 @@ static func plan_grid_move(
 ## über den Rand ragen oder ein anderes überlappen, rücken an die erste freie Stelle desselben
 ## Rasters, sonst ins Lager. Es geht nie ein Item verloren (passt es nirgends, bleibt es
 ## unverändert). Deterministisch. Gibt dieselben Layouts zurück (dasselbe Objekt), wenn nichts zu
-## tun war.
-static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent) -> GridLayouts:
+## tun war. `growth` sind die zusätzlichen Zeilen des Spielers (`null` = keine).
+static func repair_grid_layouts(
+	layouts: GridLayouts, game_content: GameContent, growth: ContainerGrowth = null
+) -> GridLayouts:
 	var grid_config := game_content.inventory_grid_config
+	if growth == null:
+		growth = ContainerGrowth.create_empty()
+	var active_def := grid_config.get_container_def(GridLayouts.GridName.ACTIVE, growth.active_rows)
+	var storage_def := grid_config.get_container_def(
+		GridLayouts.GridName.STORAGE, growth.storage_rows
+	)
+	var def_by_grid: Dictionary[GridLayouts.GridName, ContainerDef] = {
+		GridLayouts.GridName.ACTIVE: active_def, GridLayouts.GridName.STORAGE: storage_def
+	}
 	var shape_by_item_id := game_content.get_item_shapes_by_item_id()
 	var active_split := _split_by_fit(
-		layouts.active_grid,
-		grid_config.active_grid_size,
-		shape_by_item_id,
-		grid_config.get_container_def(GridLayouts.GridName.ACTIVE).frames_as_outline
+		layouts.active_grid, active_def.size, shape_by_item_id, active_def.frames_as_outline
 	)
-	var storage_split := _split_by_fit(
-		layouts.storage_grid, grid_config.storage_grid_size, shape_by_item_id
-	)
+	var storage_split := _split_by_fit(layouts.storage_grid, storage_def.size, shape_by_item_id)
 	if active_split.displaced.is_empty() and storage_split.displaced.is_empty():
 		return layouts
 
@@ -459,7 +465,7 @@ static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent)
 		repaired,
 		still_homeless,
 		shape_by_item_id,
-		grid_config
+		def_by_grid
 	)
 	repaired = _relocate_all(
 		storage_split.displaced,
@@ -467,7 +473,7 @@ static func repair_grid_layouts(layouts: GridLayouts, game_content: GameContent)
 		repaired,
 		still_homeless,
 		shape_by_item_id,
-		grid_config
+		def_by_grid
 	)
 	repaired.storage_grid.append_array(still_homeless)
 	return repaired
@@ -693,12 +699,12 @@ static func _relocate_all(
 	layouts: GridLayouts,
 	still_homeless: Array[GridItemEntry],
 	shape_by_item_id: Dictionary[String, ItemShape],
-	grid_config: InventoryGridConfig
+	def_by_grid: Dictionary[GridLayouts.GridName, ContainerDef]
 ) -> GridLayouts:
 	var relocated_layouts := layouts
 	for displaced_entry in displaced_entries:
 		var next_layouts := _relocate(
-			displaced_entry, grid_order, relocated_layouts, shape_by_item_id, grid_config
+			displaced_entry, grid_order, relocated_layouts, shape_by_item_id, def_by_grid
 		)
 		if next_layouts == null:
 			still_homeless.append(displaced_entry)
@@ -714,16 +720,16 @@ static func _relocate(
 	grid_order: Array[GridLayouts.GridName],
 	layouts: GridLayouts,
 	shape_by_item_id: Dictionary[String, ItemShape],
-	grid_config: InventoryGridConfig
+	def_by_grid: Dictionary[GridLayouts.GridName, ContainerDef]
 ) -> GridLayouts:
 	for grid_name in grid_order:
 		var addition := add_item_to_grid(
 			layouts.get_grid(grid_name),
-			grid_config.get_grid_size(grid_name),
+			def_by_grid[grid_name].size,
 			shape_by_item_id,
 			displaced_entry.item_id,
 			displaced_entry.instance_id,
-			grid_config.get_container_def(grid_name).frames_as_outline
+			def_by_grid[grid_name].frames_as_outline
 		)
 		if addition.is_ok:
 			return layouts.with_grid(
@@ -750,7 +756,7 @@ static func _with_kept_count(
 ## war. Dasselbe Objekt, wenn nichts zu tun war.
 static func repair_containers(holdings: ItemHoldings, game_content: GameContent) -> ItemHoldings:
 	var shape_by_item_id := game_content.get_item_shapes_by_item_id()
-	var storage_size := game_content.inventory_grid_config.storage_grid_size
+	var storage_size := holdings.get_container_def(ContainerIds.STORAGE, game_content).size
 	var repaired := holdings
 	for container_id in holdings.bag_contents:
 		var container_def := holdings.get_container_def(container_id, game_content)

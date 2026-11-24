@@ -42,9 +42,10 @@ extends Resource
 
 ## Größe und Filter des Rasters mit diesem Namen als Container: das aktive Raster nimmt nur
 ## `active_grid_categories` an, das Lager alles samt Taschen und Stationen (PRD Inventar 4.2).
-func get_container_def(grid_name: GridLayouts.GridName) -> ContainerDef:
+## `extra_rows` sind die zusätzlichen Zeilen des Spielers (`ContainerGrowth`).
+func get_container_def(grid_name: GridLayouts.GridName, extra_rows: int = 0) -> ContainerDef:
 	var container_def := ContainerDef.new()
-	container_def.size = get_grid_size(grid_name)
+	container_def.size = get_grid_size(grid_name) + Vector2i(0, extra_rows)
 	if grid_name == GridLayouts.GridName.ACTIVE:
 		container_def.accepted_categories = active_grid_categories
 		container_def.frames_as_outline = true
@@ -53,7 +54,7 @@ func get_container_def(grid_name: GridLayouts.GridName) -> ContainerDef:
 	return container_def
 
 
-## Die Größe des Rasters mit diesem Namen (x = Spalten, y = Zeilen).
+## Die Grundgröße des Rasters mit diesem Namen (x = Spalten, y = Zeilen), ohne `ContainerGrowth`.
 func get_grid_size(grid_name: GridLayouts.GridName) -> Vector2i:
 	var grid_size := Vector2i.ZERO
 	match grid_name:

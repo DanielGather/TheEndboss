@@ -34,6 +34,22 @@ func with_gold(gold: int) -> EconomyState:
 	return create(gold, bag_upgrades, storage_upgrade_level)
 
 
+## Dieser Stand mit dieser Ausbaustufe des Lagers (`ContainerIds.STORAGE`) oder einer Tasche.
+func with_upgrade_level(container_id: String, level: int) -> EconomyState:
+	if container_id == ContainerIds.STORAGE:
+		return create(gold_amount, bag_upgrades, level)
+	var levels: Dictionary[String, int] = bag_upgrades.duplicate()
+	levels[container_id] = level
+	return create(gold_amount, levels, storage_upgrade_level)
+
+
+## Dieser Stand ohne den Ausbau dieser Tasche (zerstört).
+func without_bag(bag_instance_id: String) -> EconomyState:
+	var levels: Dictionary[String, int] = bag_upgrades.duplicate()
+	levels.erase(bag_instance_id)
+	return create(gold_amount, levels, storage_upgrade_level)
+
+
 func to_dict() -> Dictionary:
 	var levels := {}
 	for instance_id in bag_upgrades:

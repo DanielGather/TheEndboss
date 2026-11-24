@@ -46,7 +46,8 @@ static func compute_item_stats(
 ## Ausrüstung, `null` = keine. `passive_percent` sind seine Prozent-Boni
 ## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der
 ## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `item_refinements` die
-## Veredelung durch Essenzen je Instanz (PRD Essenzen 5).
+## Veredelung durch Essenzen je Instanz (PRD Essenzen 5), `extra_active_rows` die zusätzlichen
+## Zeilen des aktiven Rasters (`ContainerGrowth`).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
@@ -55,9 +56,12 @@ static func compute_final_stats(
 	passive_bonus: StatBlock = null,
 	passive_percent: StatBlock = null,
 	frame_types: Dictionary[String, String] = {},
-	item_refinements: Dictionary[String, ItemRefinement] = {}
+	item_refinements: Dictionary[String, ItemRefinement] = {},
+	extra_active_rows: int = 0
 ) -> FinalStats:
-	var frame_bonus := compute_frame_bonus(active_grid, game_content, frame_types)
+	var frame_bonus := compute_frame_bonus(
+		active_grid, game_content, frame_types, extra_active_rows
+	)
 	var active_items: Array[ActiveItem] = []
 	for grid_entry in active_grid:
 		var upgrade_level := ItemUpgrade.get_item_upgrade_level(
@@ -102,7 +106,8 @@ static func _refine_bonus_of(
 static func compute_frame_bonus(
 	active_grid: Array[GridItemEntry],
 	game_content: GameContent,
-	frame_types: Dictionary[String, String] = {}
+	frame_types: Dictionary[String, String] = {},
+	extra_active_rows: int = 0
 ) -> FrameBonusResult:
 	if not is_jewelcrafting_enabled(game_content):
 		return FrameBonusResult.new()
@@ -112,7 +117,7 @@ static func compute_frame_bonus(
 		game_content.get_frames_by_item_id(),
 		frame_types,
 		game_content.frame_types,
-		game_content.inventory_grid_config.active_grid_size
+		game_content.inventory_grid_config.active_grid_size + Vector2i(0, extra_active_rows)
 	)
 
 

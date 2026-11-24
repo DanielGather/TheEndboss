@@ -25,13 +25,16 @@ var storage_grid: Array[GridItemEntry] = []
 var bag_contents: Dictionary[String, BagContents] = {}
 ## Nummer der nächsten Stapel-ID (`stack-<n>`); sie sinkt nie, damit IDs nie doppelt vorkommen.
 var next_stack_number: int = 0
+## Zusätzliche Zeilen der Container (abgeleitet, nie gespeichert; `ContainerGrowth.apply_to`).
+var growth: ContainerGrowth = ContainerGrowth.create_empty()
 
 
 static func create(
 	active_entries: Array[GridItemEntry],
 	storage_entries: Array[GridItemEntry],
 	contents_by_bag_id: Dictionary[String, BagContents] = {},
-	next_stack: int = 0
+	next_stack: int = 0,
+	container_growth: ContainerGrowth = null
 ) -> ItemHoldings:
 	assert(next_stack >= 0, "Der Zähler der Stapel-IDs ist nie negativ: %d" % next_stack)
 	var holdings := ItemHoldings.new()
@@ -39,6 +42,8 @@ static func create(
 	holdings.storage_grid = storage_entries
 	holdings.bag_contents = contents_by_bag_id
 	holdings.next_stack_number = next_stack
+	if container_growth != null:
+		holdings.growth = container_growth
 	return holdings
 
 
@@ -48,15 +53,19 @@ static func create_empty() -> ItemHoldings:
 
 
 func with_active_grid(new_active_grid: Array[GridItemEntry]) -> ItemHoldings:
-	return ItemHoldings.create(new_active_grid, storage_grid, bag_contents, next_stack_number)
+	return ItemHoldings.create(
+		new_active_grid, storage_grid, bag_contents, next_stack_number, growth
+	)
 
 
 func with_storage_grid(new_storage_grid: Array[GridItemEntry]) -> ItemHoldings:
-	return ItemHoldings.create(active_grid, new_storage_grid, bag_contents, next_stack_number)
+	return ItemHoldings.create(
+		active_grid, new_storage_grid, bag_contents, next_stack_number, growth
+	)
 
 
 func with_next_stack_number(new_next_stack: int) -> ItemHoldings:
-	return ItemHoldings.create(active_grid, storage_grid, bag_contents, new_next_stack)
+	return ItemHoldings.create(active_grid, storage_grid, bag_contents, new_next_stack, growth)
 
 
 ## Mit diesen Einträgen im Innenraster der Tasche. Eine leere Liste lässt den Eintrag der Tasche
@@ -67,7 +76,9 @@ func with_bag_entries(bag_instance_id: String, new_entries: Array[GridItemEntry]
 		updated_contents.erase(bag_instance_id)
 	else:
 		updated_contents[bag_instance_id] = BagContents.create(bag_instance_id, new_entries)
-	return ItemHoldings.create(active_grid, storage_grid, updated_contents, next_stack_number)
+	return ItemHoldings.create(
+		active_grid, storage_grid, updated_contents, next_stack_number, growth
+	)
 
 
 ## Die Einträge im Innenraster dieser Tasche (leer, wenn nichts drin liegt).
@@ -114,16 +125,16 @@ func with_container_entries(
 ## ist ein Container, egal wo sie liegt (im Lager oder in einer anderen Tasche, die sie annimmt).
 func get_container_def(container_id: String, game_content: GameContent) -> ContainerDef:
 	if container_id == ContainerIds.ACTIVE:
-		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.ACTIVE)
+		return _get_grid_def(GridLayouts.GridName.ACTIVE, game_content)
 	if container_id == ContainerIds.STORAGE:
-		return game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.STORAGE)
+		return _get_grid_def(GridLayouts.GridName.STORAGE, game_content)
 	if ContainerIds.is_compartment(container_id):
 		return _get_compartment_def(container_id, game_content)
 	var bag_entry := find_entry(container_id)
 	if bag_entry == null:
 		return null
 	var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
-	return null if bag_def == null else bag_def.container_def
+	return null if bag_def == null else growth.grow_bag(container_id, bag_def.container_def)
 
 
 ## Die Namen der Fächer dieser Station (in der Reihenfolge ihrer Definition); leer, wenn die
@@ -197,7 +208,8 @@ func without_instance(instance_id: String) -> ItemHoldings:
 		_without_instance_in(active_grid, instance_id),
 		_without_instance_in(storage_grid, instance_id),
 		bag_contents,
-		next_stack_number
+		next_stack_number,
+		growth
 	)
 	for removed_id in _collect_subtree_ids(instance_id):
 		if updated.bag_contents.has(removed_id):
@@ -257,7 +269,7 @@ func add_equipment_to_storage(
 ) -> Outcome:
 	var addition := InventoryGrid.add_item_with_full_failure(
 		storage_grid,
-		game_content.inventory_grid_config.storage_grid_size,
+		_get_grid_def(GridLayouts.GridName.STORAGE, game_content).size,
 		game_content.get_item_shapes_by_item_id(),
 		item_id,
 		instance_id,
@@ -287,7 +299,8 @@ func with_material_added(
 			break
 		var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
 		var bag_container := ItemContainer.create(
-			bag_def.container_def, updated.get_bag_entries(bag_entry.instance_id)
+			growth.grow_bag(bag_entry.instance_id, bag_def.container_def),
+			updated.get_bag_entries(bag_entry.instance_id)
 		)
 		var bag_insertion := bag_container.insert_entry(
 			GridItemEntry.create(id_source.next_id(), item_id, 0, 0, 0, false, remaining),
@@ -406,10 +419,16 @@ func _get_filter_width(bag_entry: GridItemEntry, game_content: GameContent) -> i
 	return width
 
 
+## Größe und Filter eines der beiden Raster samt den zusätzlichen Zeilen.
+func _get_grid_def(grid_name: GridLayouts.GridName, game_content: GameContent) -> ContainerDef:
+	return game_content.inventory_grid_config.get_container_def(
+		grid_name, growth.get_grid_rows(grid_name)
+	)
+
+
 func _get_storage_container(game_content: GameContent) -> ItemContainer:
 	return ItemContainer.create(
-		game_content.inventory_grid_config.get_container_def(GridLayouts.GridName.STORAGE),
-		storage_grid
+		_get_grid_def(GridLayouts.GridName.STORAGE, game_content), storage_grid
 	)
 
 

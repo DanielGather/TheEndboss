@@ -220,7 +220,7 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 	if not read_outcome.is_ok:
 		return read_outcome
 	var read_save := read_outcome as LoadedSave
-	var read_save_data := read_save.save_data
+	var read_save_data := read_save.save_data.with_growth(game_content)
 
 	var content_outcome := SaveContentCheck.check(read_save_data, game_content)
 	if not content_outcome.is_ok:
@@ -281,6 +281,15 @@ func with_holdings(new_holdings: ItemHoldings) -> SaveData:
 		ability_mastery,
 		meta_progression
 	)
+
+
+## Derselbe Stand mit den zusätzlichen Zeilen, die sich aus ihm ergeben (`ContainerGrowth.derive`);
+## ohne Änderung derselbe Stand.
+func with_growth(game_content: GameContent) -> SaveData:
+	var growth := ContainerGrowth.derive(self, game_content)
+	if growth.equals(holdings.growth):
+		return self
+	return with_holdings(growth.apply_to(holdings))
 
 
 func with_active_grid(new_active_grid: Array[GridItemEntry]) -> SaveData:
@@ -537,7 +546,9 @@ func to_dict() -> Dictionary:
 ## Dieser Spielstand mit repariertem Raster-Layout; dasselbe Objekt, wenn nichts zu tun war.
 func _with_repaired_grids(game_content: GameContent) -> SaveData:
 	var layouts := GridLayouts.create(active_grid, storage_grid)
-	var repaired_layouts := InventoryGrid.repair_grid_layouts(layouts, game_content)
+	var repaired_layouts := InventoryGrid.repair_grid_layouts(
+		layouts, game_content, holdings.growth
+	)
 	var repaired_holdings := holdings
 	if repaired_layouts != layouts:
 		repaired_holdings = (

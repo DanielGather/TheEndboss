@@ -6,6 +6,10 @@ extends Resource
 ## Die Waren in der Reihenfolge der Anzeige.
 @export var offers: Array[ShopOfferDef] = []
 
+@export_group("Platz")
+## Taschen und Lager vergrößern; `null` = nicht im Angebot.
+@export var space: SpaceUpgradeConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -21,6 +25,9 @@ func validate() -> Array[String]:
 		if seen.has(offer.get_id()):
 			problems.append('offers[%d]: "%s" ist doppelt.' % [index, offer.get_id()])
 		seen[offer.get_id()] = true
+	if space != null:
+		for problem in space.validate():
+			problems.append("space: %s" % problem)
 	return problems
 
 
@@ -41,4 +48,6 @@ func find_content_problems(game_content: GameContent) -> Array[String]:
 			problems.append('"%s" ist weder Tasche noch Material.' % offer.item_id)
 		elif item is BagItemDef and offer.quantity != 1:
 			problems.append('Die Tasche "%s" gibt es nur einzeln.' % offer.item_id)
+	if space != null:
+		problems.append_array(space.find_content_problems(game_content))
 	return problems

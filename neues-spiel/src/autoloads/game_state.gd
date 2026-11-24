@@ -198,7 +198,8 @@ func get_final_stats() -> FinalStats:
 		_compute_meta_bonus(),
 		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes()),
 		save_data.meta_progression.frame_types,
-		save_data.meta_progression.item_refinements
+		save_data.meta_progression.item_refinements,
+		save_data.holdings.growth.active_rows
 	)
 
 
@@ -620,7 +621,13 @@ func destroy_item(instance_id: String) -> Outcome:
 			. with_item_upgrades(remaining.item_upgrades)
 			. without_quality_of(instance_id)
 			. with_meta_progression(
-				save_data.meta_progression.with_relics(relics).without_refinements_of([instance_id])
+				(
+					save_data
+					. meta_progression
+					. with_relics(relics)
+					. without_refinements_of([instance_id])
+					. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
+				)
 			)
 		)
 	)
@@ -732,6 +739,24 @@ func buy_offer(offer: ShopOfferDef) -> Outcome:
 	_commit(ShopPurchase.apply_purchase(save_data, plan as ShopPurchasePlan))
 	if offer.is_consumable():
 		consumables_changed.emit()
+	return plan
+
+
+## Ginge die nächste Ausbaustufe des Lagers oder dieser Tasche (PRD Gold 3.4)? Der
+## `SpaceUpgradePlan` oder der Grund dagegen.
+func check_space_upgrade(container_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return SpaceUpgrade.plan_upgrade(save_data, container_id, game_content)
+
+
+## Vergrößert das Lager oder diese Tasche um eine Stufe und zieht das Gold ab.
+func upgrade_space(container_id: String) -> Outcome:
+	var plan := check_space_upgrade(container_id)
+	if not plan.is_ok:
+		return plan
+	_commit(SpaceUpgrade.apply_upgrade(save_data, plan as SpaceUpgradePlan, game_content))
 	return plan
 
 
@@ -1704,7 +1729,7 @@ func _commit(updated_save_data: SaveData) -> void:
 ## Das Spiel läuft mit diesem Stand (geladen, neu angefangen oder zurückgesetzt): Alles wird
 ## gemeldet, damit sich eine Ansicht komplett neu füllt.
 func _adopt(adopted_save_data: SaveData) -> void:
-	save_data = adopted_save_data
+	save_data = adopted_save_data.with_growth(game_content)
 	load_failure = null
 	if not events.is_empty():
 		events = []
@@ -1735,6 +1760,7 @@ func _set_load_state(new_state: LoadState) -> void:
 ## nur am aktiven Raster und an den Upgrade-Stufen.
 func _replace_save_data(updated_save_data: SaveData) -> void:
 	var previous := save_data
+	updated_save_data = updated_save_data.with_growth(game_content)
 	save_data = updated_save_data
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
@@ -1772,6 +1798,8 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 ## Lager nicht.
 func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> bool:
 	if previous.active_grid != current.active_grid:
+		return true
+	if previous.holdings.growth.active_rows != current.holdings.growth.active_rows:
 		return true
 	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
 		return true
