@@ -1083,6 +1083,18 @@ func is_essence_merge_bag(bag_instance_id: String) -> bool:
 	return bag_entry != null and bag_entry.item_id == game_content.essence_config.merge_bag_item_id
 
 
+## Holt alles, was diese Tasche einsammelt (Erzbeutel: Erz), aus Lager und anderen Taschen hinein.
+## Erfolg ist ein `BulkTransferPlan`, sonst der Fehler von `BagCollect.plan_collect`.
+func collect_into_bag(bag_instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+
+	return _commit_bulk_transfer(
+		BagCollect.plan_collect(save_data.holdings, bag_instance_id, game_content)
+	)
+
+
 ## Shift + Klick (PRD Inventar 4.4): schickt das Item in das erste der offenen Fenster
 ## (`open_bag_ids`, das oberste zuerst), das es annimmt, sonst ins aktive Raster; ein Item
 ## außerhalb des Lagers geht ins Lager. Erfolg ist ein `TransferPlan`, ein Fehlschlag meldet "kein

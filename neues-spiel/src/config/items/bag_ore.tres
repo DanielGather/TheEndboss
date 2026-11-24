@@ -22,3 +22,6 @@ color = Color(0.357, 0.275, 0.212, 1)
 description = "Nur Materialien. Innen viel größer als außen."
 shape = SubResource("Resource_shape")
 container_def = SubResource("Resource_container")
+collect_item_ids = Array[String](["raw_ore_copper", "raw_ore_iron", "raw_ore_mithril"])
+collect_button_text = "Erz einsammeln"
+collect_tooltip = "Holt alles Erz aus Lager und anderen Taschen in diesen Erzbeutel. Ein zweiter Erzbeutel und die Stationen behalten ihres."

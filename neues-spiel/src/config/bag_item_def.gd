@@ -10,6 +10,15 @@ extends ItemDef
 ## Das Innenraster mit Größe und Filter. Pflicht.
 @export var container_def: ContainerDef
 
+@export_group("Einsammeln")
+## Items (IDs), die ein Knopf im Fenster der Tasche aus Lager und anderen Taschen hierher holt. Leer
+## = kein Knopf.
+@export var collect_item_ids: Array[String] = []
+## Beschriftung dieses Knopfs.
+@export var collect_button_text: String = ""
+## Tooltip dieses Knopfs.
+@export var collect_tooltip: String = ""
+
 
 func get_shape() -> ItemShape:
 	return shape
@@ -31,4 +40,6 @@ func validate() -> Array[String]:
 			problems.append("container_def: %s" % container_problem)
 		if container_def.accepts_bags_and_stations:
 			problems.append("container_def darf keine Taschen aufnehmen (keine Verschachtelung).")
+	if not collect_item_ids.is_empty() and collect_button_text.strip_edges().is_empty():
+		problems.append("collect_button_text fehlt.")
 	return problems

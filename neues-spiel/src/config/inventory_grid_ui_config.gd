@@ -239,6 +239,8 @@ extends Resource
 @export var toast_moved_into_format: String = "→ %s"
 ## Kurzmeldung, wenn nur ein Teil eines Stapels hineinpasste.
 @export var toast_partial_text: String = "Nicht alles passte hinein"
+## Kurzmeldung nach dem Einsammeln in eine Tasche; `%d` Stück.
+@export var toast_collected_format: String = "%d Stück eingesammelt"
 ## Kurzmeldung, wenn Beute keinen Platz fand; `%d` Stück `%s` (Name) gingen verloren.
 @export var toast_loot_lost_format: String = "Lager voll – %d %s verloren"
 
@@ -335,6 +337,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"move_failed_format": move_failed_format,
 		"toast_moved_into_format": toast_moved_into_format,
 		"toast_partial_text": toast_partial_text,
+		"toast_collected_format": toast_collected_format,
 		"bag_window_caption": bag_window_caption,
 		"toast_loot_lost_format": toast_loot_lost_format,
 		"bag_marker_format": bag_marker_format,
@@ -368,6 +371,8 @@ func _append_text_problems(problems: Array[String]) -> void:
 		problems.append('mirror_hint_format braucht den Platzhalter "%s" (die Taste zum Spiegeln).')
 	if not toast_moved_into_format.contains("%s"):
 		problems.append('toast_moved_into_format braucht den Platzhalter "%s" (den Namen).')
+	if not toast_collected_format.contains("%d"):
+		problems.append('toast_collected_format braucht den Platzhalter "%d" (die Menge).')
 	if not toast_loot_lost_format.contains("%d") or not toast_loot_lost_format.contains("%s"):
 		problems.append('toast_loot_lost_format braucht "%d" (Menge) und "%s" (Name).')
 	if not bag_marker_format.contains("%d"):
