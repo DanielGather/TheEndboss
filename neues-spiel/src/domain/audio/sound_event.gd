@@ -58,6 +58,9 @@ enum Id {
 	RARE_DROP,
 	# Essenzen (PRD Essenzen 3)
 	ESSENCE_MERGED,
+	# Gold (PRD Gold 4)
+	GOLD_EARNED,
+	GOLD_SPENT,
 }
 
 

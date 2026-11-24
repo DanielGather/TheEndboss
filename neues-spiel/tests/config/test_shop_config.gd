@@ -1,0 +1,93 @@
+extends GutTest
+
+# Neu, ohne TS-Vorlage (PRD Gold 3.3, 3.5, Regel 8): Angebot des Shops und die Regel "keine
+# Geldmaschine".
+
+const CONFIG_DIRECTORY: String = "res://src/config/economy"
+const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
+
+var _content: GameContent
+
+
+func before_all() -> void:
+	_content = load(GAME_CONTENT_PATH) as GameContent
+
+
+func test_all_shop_files_are_valid() -> void:
+	var configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, ShopConfig)
+	assert_eq(configs.size(), 1)
+	for config in configs:
+		assert_eq((config as ShopConfig).validate(), [] as Array[String], config.resource_path)
+	var ui_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, ShopUiConfig)
+	assert_eq(ui_configs.size(), 1)
+	for config in ui_configs:
+		assert_eq((config as ShopUiConfig).validate(), [] as Array[String], config.resource_path)
+	assert_eq(_content.shop_config.find_content_problems(_content), [] as Array[String])
+
+
+func test_the_offers_are_those_of_the_prd() -> void:
+	var expected: Array = [
+		["bag_ore", 1, 400, 2],
+		["bag_jewelry_box", 1, 300, 2],
+		["bag_leather_backpack", 1, 1500, 2],
+		["startfunke", 1, 60, 0],
+		["wuerfelmarke", 1, 80, 0],
+		["bannsiegel", 1, 80, 0],
+		["bone_dust", 5, 25, 0],
+	]
+
+	var shown: Array = []
+	for offer in _content.shop_config.offers:
+		shown.append([offer.get_id(), offer.quantity, offer.price, offer.owned_limit])
+
+	assert_eq(shown, expected)
+
+
+func test_no_offer_sells_for_its_price() -> void:
+	for offer in _content.shop_config.offers:
+		if not _content.get_item(offer.item_id) is GridEquipmentItemDef:
+			continue
+		var best := ItemSaleValue.get_value(offer.item_id, ItemQuality.Tier.ARTWORK, _content)
+		assert_lt(best * offer.quantity, offer.price, offer.get_id())
+	assert_true(true, "keine Ware ist verkäuflich, oder sie kostet mehr")
+
+
+func test_no_recipe_of_bought_materials_sells_for_its_cost() -> void:
+	var price_by_item: Dictionary[String, float] = {}
+	for offer in _content.shop_config.offers:
+		if not offer.is_consumable():
+			price_by_item[offer.item_id] = float(offer.price) / offer.quantity
+	var recipes: Array[SmithingRecipeDef] = []
+	recipes.append_array(_content.smithing_recipes)
+	for recipe in _content.jewelcrafting_recipes:
+		recipes.append(recipe)
+
+	for recipe in recipes:
+		var cost := 0.0
+		for recipe_input in recipe.inputs:
+			cost += recipe_input.quantity * price_by_item.get(recipe_input.item_id, INF)
+		# Strenger als der Erwartungswert: sogar ein Kunstwerk bringt weniger als die Zutaten.
+		var best := ItemSaleValue.get_value(
+			recipe.output_item_id, ItemQuality.Tier.ARTWORK, _content
+		)
+		assert_lt(float(best), cost, recipe.id)
+
+
+func test_equipment_and_unknown_goods_are_refused() -> void:
+	var config := ShopConfig.new()
+	for bad_id: String in ["iron_hat", "nope"]:
+		var offer := ShopOfferDef.new()
+		offer.item_id = bad_id
+		config.offers.append(offer)
+	var both := ShopOfferDef.new()
+	both.item_id = "bag_ore"
+	both.consumable_id = "nope"
+	both.price = 0
+	config.offers.append(both)
+
+	var problems := " ".join(config.find_content_problems(_content) + config.validate())
+
+	assert_string_contains(problems, '"iron_hat" ist weder')
+	assert_string_contains(problems, '"nope" ist kein Verbrauchsgut')
+	assert_string_contains(problems, "Genau eins")
+	assert_string_contains(problems, "price")

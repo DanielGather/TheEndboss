@@ -1,0 +1,88 @@
+class_name ShopPurchase
+extends RefCounted
+## Kaufen im Shop (PRD Gold 3.3, neu, nicht in TheIdle). Zwei reine Schritte (Regel 5):
+## `plan_purchase` entscheidet, `apply_purchase` legt die Ware ab und zieht das Gold ab.
+
+## Präfix der Instanz-IDs gekaufter Taschen (`shop-<n>`, derselbe Zähler wie bei den Stapeln).
+const BAG_ID_PREFIX: String = "shop"
+
+
+## Wie viele Stück dieser Ware der Spieler besitzt.
+static func count_owned(save_data: SaveData, offer: ShopOfferDef, game_content: GameContent) -> int:
+	if offer.is_consumable():
+		return save_data.meta_progression.consumables.get(offer.consumable_id, 0)
+	if not game_content.get_item(offer.item_id) is BagItemDef:
+		return save_data.holdings.count_of(offer.item_id)
+	var owned_bags := 0
+	for grid_entry in save_data.holdings.get_all_entries():
+		if grid_entry.item_id == offer.item_id:
+			owned_bags += 1
+	return owned_bags
+
+
+## Entscheidet, ob diese Ware gekauft werden darf. Erfolg ist ein `ShopPurchasePlan`. Fehlschlag, in
+## dieser Reihenfolge: SHOP_UNKNOWN_OFFER, SHOP_LIMIT_REACHED (Grenze der Ware oder des Bestands an
+## Verbrauchsgütern), SHOP_NOT_ENOUGH_GOLD oder SHOP_NO_SPACE.
+static func plan_purchase(
+	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
+) -> Outcome:
+	if game_content.shop_config == null or not game_content.shop_config.offers.has(offer):
+		return Outcome.failure(ErrorCodes.SHOP_UNKNOWN_OFFER, "Diese Ware gibt es nicht.")
+	var limit := offer.owned_limit
+	if offer.is_consumable() and limit == 0:
+		limit = game_content.consumables.max_stack
+	var owned := count_owned(save_data, offer, game_content)
+	if limit > 0 and owned + offer.quantity > limit:
+		return Outcome.failure(
+			ErrorCodes.SHOP_LIMIT_REACHED, "Mehr als %d kannst du nicht besitzen." % limit
+		)
+	var missing_gold := offer.price - save_data.meta_progression.economy.gold_amount
+	if missing_gold > 0:
+		return Outcome.failure(ErrorCodes.SHOP_NOT_ENOUGH_GOLD, "Es fehlen %d Gold." % missing_gold)
+
+	var holdings := save_data.holdings
+	var consumables := save_data.meta_progression.consumables
+	if offer.is_consumable():
+		var gains: Dictionary[String, int] = {offer.consumable_id: offer.quantity}
+		consumables = ConsumableStock.add(consumables, gains, game_content.consumables).stock
+		return ShopPurchasePlan.create(offer, holdings, consumables)
+	if game_content.get_item(offer.item_id) is BagItemDef:
+		return _plan_bag(holdings, consumables, offer, game_content)
+	var insertion := holdings.with_material_added(offer.item_id, offer.quantity, game_content)
+	if insertion.leftover_count > 0:
+		return Outcome.failure(
+			ErrorCodes.SHOP_NO_SPACE, "In Taschen und Lager ist kein Platz dafür."
+		)
+	return ShopPurchasePlan.create(offer, insertion.holdings, consumables)
+
+
+## Führt einen gültigen Plan aus.
+static func apply_purchase(save_data: SaveData, plan: ShopPurchasePlan) -> SaveData:
+	var meta := save_data.meta_progression.with_consumables(plan.consumables_after)
+	var economy := meta.economy.with_gold(meta.economy.gold_amount - plan.offer.price)
+	return save_data.with_holdings(plan.holdings_after).with_meta_progression(
+		meta.with_economy(economy)
+	)
+
+
+static func _plan_bag(
+	holdings: ItemHoldings,
+	consumables: Dictionary[String, int],
+	offer: ShopOfferDef,
+	game_content: GameContent
+) -> Outcome:
+	var id_source := InstanceIdSource.create(BAG_ID_PREFIX, holdings.next_stack_number)
+	var addition := holdings.add_equipment_to_storage(
+		offer.item_id,
+		id_source.next_id(),
+		ErrorCodes.SHOP_NO_SPACE,
+		"Im Lager ist kein Platz dafür.",
+		game_content
+	)
+	if not addition.is_ok:
+		return addition
+	return ShopPurchasePlan.create(
+		offer,
+		(addition as HoldingsAddition).holdings.with_next_stack_number(id_source.next_counter),
+		consumables
+	)

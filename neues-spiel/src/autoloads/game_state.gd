@@ -46,6 +46,8 @@ signal dungeon_loot_lost(lost_quantities: Dictionary[String, int])
 signal consumables_changed
 ## Die Relikte haben sich geändert (Würfe im Lager, Sockel, wartende Funde; PRD_Sockel_Praegen).
 signal relics_changed
+## Das Gold hat sich geändert (Verkauf, Kauf).
+signal gold_changed
 ## Upgrade-Stufen haben sich geändert.
 signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
@@ -688,6 +690,49 @@ func check_salvage(instance_ids: Array[String]) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemSalvage.plan_salvage(_crafting_state(), instance_ids, game_content)
+
+
+## Das Gold des Spielers; ohne Spiel 0.
+func get_gold_amount() -> int:
+	return save_data.meta_progression.economy.gold_amount if has_game() else 0
+
+
+## Was der Verkauf dieser Stücke brächte (PRD Gold 3.2), ohne etwas zu ändern: der `SalePlan` oder
+## der Grund, warum es nicht geht.
+func check_sale(instance_ids: Array[String]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemSale.plan_sale(save_data, instance_ids, game_content)
+
+
+## Verkauft Ausrüstung aus Lager und Taschen für Gold. Erfolg: der `SalePlan`.
+func sell_items(instance_ids: Array[String]) -> Outcome:
+	var plan := check_sale(instance_ids)
+	if not plan.is_ok:
+		return plan
+	_commit(ItemSale.apply_sale(save_data, plan as SalePlan))
+	return plan
+
+
+## Ginge der Kauf dieser Ware (PRD Gold 3.3)? Der `ShopPurchasePlan` oder der Grund dagegen.
+func check_purchase(offer: ShopOfferDef) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ShopPurchase.plan_purchase(save_data, offer, game_content)
+
+
+## Kauft diese Ware im Shop: Das Gold wird abgezogen, die Ware kommt in Taschen und Lager oder in
+## den Bestand an Verbrauchsgütern.
+func buy_offer(offer: ShopOfferDef) -> Outcome:
+	var plan := check_purchase(offer)
+	if not plan.is_ok:
+		return plan
+	_commit(ShopPurchase.apply_purchase(save_data, plan as ShopPurchasePlan))
+	if offer.is_consumable():
+		consumables_changed.emit()
+	return plan
 
 
 ## Die Relikte der Items im aktiven Raster für einen Dungeon-Lauf (PRD_Sockel_Praegen 7), wie
@@ -1671,6 +1716,7 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	dungeon_progress_changed.emit()
 	mastery_changed.emit()
 	meta_progression_changed.emit()
+	gold_changed.emit()
 	stats_changed.emit()
 
 
@@ -1710,6 +1756,9 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		meta_progression_changed.emit()
 		if previous.meta_progression.relics != updated_save_data.meta_progression.relics:
 			relics_changed.emit()
+		var gold_before := previous.meta_progression.economy.gold_amount
+		if gold_before != updated_save_data.meta_progression.economy.gold_amount:
+			gold_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
 

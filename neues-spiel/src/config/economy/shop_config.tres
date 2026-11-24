@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ShopConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/economy/shop_config.gd" id="1_shop"]
+[ext_resource type="Script" path="res://src/config/economy/shop_offer_def.gd" id="2_offer"]
+
+[sub_resource type="Resource" id="Resource_bag_ore"]
+script = ExtResource("2_offer")
+item_id = "bag_ore"
+price = 400
+owned_limit = 2
+
+[sub_resource type="Resource" id="Resource_bag_jewelry_box"]
+script = ExtResource("2_offer")
+item_id = "bag_jewelry_box"
+price = 300
+owned_limit = 2
+
+[sub_resource type="Resource" id="Resource_bag_leather_backpack"]
+script = ExtResource("2_offer")
+item_id = "bag_leather_backpack"
+price = 1500
+owned_limit = 2
+
+[sub_resource type="Resource" id="Resource_startfunke"]
+script = ExtResource("2_offer")
+consumable_id = "startfunke"
+price = 60
+
+[sub_resource type="Resource" id="Resource_wuerfelmarke"]
+script = ExtResource("2_offer")
+consumable_id = "wuerfelmarke"
+price = 80
+
+[sub_resource type="Resource" id="Resource_bannsiegel"]
+script = ExtResource("2_offer")
+consumable_id = "bannsiegel"
+price = 80
+
+[sub_resource type="Resource" id="Resource_bone_dust"]
+script = ExtResource("2_offer")
+item_id = "bone_dust"
+quantity = 5
+price = 25
+
+[resource]
+script = ExtResource("1_shop")
+offers = Array[ExtResource("2_offer")]([SubResource("Resource_bag_ore"), SubResource("Resource_bag_jewelry_box"), SubResource("Resource_bag_leather_backpack"), SubResource("Resource_startfunke"), SubResource("Resource_wuerfelmarke"), SubResource("Resource_bannsiegel"), SubResource("Resource_bone_dust")])

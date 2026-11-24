@@ -52,6 +52,8 @@ extends Resource
 @export var essence_config: EssenceConfig
 ## Goldwerte beim Verkaufen (PRD Gold). `null` = kein Verkaufen (z. B. im kleinen Test-Inhalt).
 @export var gold_config: GoldConfig
+## Das Angebot des Shops (PRD Gold 3.3). `null` = kein Shop (z. B. im kleinen Test-Inhalt).
+@export var shop_config: ShopConfig
 
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
@@ -354,6 +356,9 @@ func _validate_salvage() -> Array[String]:
 ## (aus ihrem Rezept oder einen eigenen).
 func _validate_gold() -> Array[String]:
 	var problems: Array[String] = []
+	if shop_config != null:
+		_append_prefixed(problems, "shop_config", shop_config.validate())
+		_append_prefixed(problems, "shop_config", shop_config.find_content_problems(self))
 	if gold_config == null:
 		return problems
 	_append_prefixed(problems, "gold_config", gold_config.validate())

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SaleUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/economy/sale_ui_config.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/coins.svg" id="2_coins"]
+
+[resource]
+script = ExtResource("1_script")
+coins_icon = ExtResource("2_coins")

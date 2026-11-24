@@ -167,6 +167,18 @@ const SALVAGE_UNKNOWN_INSTANCE: String = "SALVAGE_UNKNOWN_INSTANCE"
 const SALVAGE_NOT_EQUIPMENT: String = "SALVAGE_NOT_EQUIPMENT"
 const SALVAGE_NO_SPACE: String = "SALVAGE_NO_SPACE"
 
+# Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
+# trägt ein geprägtes Relikt.
+const SALE_NOTHING_SELECTED: String = "SALE_NOTHING_SELECTED"
+const SALE_NOT_SELLABLE: String = "SALE_NOT_SELLABLE"
+const SALE_HAS_RELIC: String = "SALE_HAS_RELIC"
+
+# Shop (neu, PRD Gold 3.3): unbekannte Ware, Grenze erreicht, zu wenig Gold, kein Platz.
+const SHOP_UNKNOWN_OFFER: String = "SHOP_UNKNOWN_OFFER"
+const SHOP_LIMIT_REACHED: String = "SHOP_LIMIT_REACHED"
+const SHOP_NOT_ENOUGH_GOLD: String = "SHOP_NOT_ENOUGH_GOLD"
+const SHOP_NO_SPACE: String = "SHOP_NO_SPACE"
+
 # Essenzen zusammenführen (neu, PRD Essenzen 3): zwei Stapel, die sich nicht
 # zusammenführen lassen (unbekannt, verschieden, keine Essenz, nicht in derselben
 # Essenz-Tasche), höchste Stufe, kein Platz für das Ergebnis, in der Tasche kein Paar.
