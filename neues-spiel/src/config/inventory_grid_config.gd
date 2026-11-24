@@ -16,6 +16,9 @@ extends Resource
 ## Größe des Lagers: x = Spalten, y = Zeilen. Referenzwert: 12 x 12.
 @export var storage_grid_size: Vector2i = Vector2i(12, 12)
 
+## Wie das aktive Raster durch Boss-Siege wächst; `null` = nie.
+@export var active_grid_growth: ActiveGridGrowthConfig
+
 @export_group("Bedienung")
 ## Dürfen Items beim Ziehen gespiegelt werden (Action `mirror_item`)? Aus = nur Drehen.
 @export var allow_mirror: bool = true
@@ -73,6 +76,9 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	_append_grid_size_problem(problems, "active_grid_size", active_grid_size)
 	_append_grid_size_problem(problems, "storage_grid_size", storage_grid_size)
+	if active_grid_growth != null:
+		for problem in active_grid_growth.validate():
+			problems.append("active_grid_growth: %s" % problem)
 	for item_index in starter_storage_item_ids.size():
 		if starter_storage_item_ids[item_index].is_empty():
 			problems.append("starter_storage_item_ids[%d]: ID fehlt." % item_index)

@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="InventoryGridConfig" format=3 uid="uid://xem8h6ti1wfo"]
 
 [ext_resource type="Script" path="res://src/config/inventory_grid_config.gd" id="1_uwb5p"]
+[ext_resource type="Resource" path="res://src/config/active_grid_growth_config.tres" id="2_growth"]
 
 [resource]
 script = ExtResource("1_uwb5p")
+active_grid_growth = ExtResource("2_growth")
 starter_storage_item_ids = Array[String]([])
 starter_bag_item_ids = Array[String](["bag_ore", "bag_leather_backpack", "bag_jewelry_box", "bag_essence"])
 starter_station_item_ids = Array[String](["station_smelter", "station_forge", "station_jeweler"])

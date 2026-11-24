@@ -1,7 +1,8 @@
 class_name ContainerGrowth
 extends RefCounted
 ## Zusätzliche Zeilen der Container über ihre Größe aus der Config hinaus (PRD Gold 3.4): gekaufte
-## Ausbauten von Taschen und Lager. Wird aus dem Spielstand abgeleitet, nie
+## Ausbauten von Taschen und Lager, Boss-Siege für das aktive Raster.
+## Wird aus dem Spielstand abgeleitet, nie
 ## gespeichert; `ItemHoldings.growth` trägt sie, damit jede Platzprüfung die echte Größe kennt. Nach
 ## `create` nie verändert.
 
@@ -27,19 +28,22 @@ static func create_empty() -> ContainerGrowth:
 	return create(0, 0)
 
 
-## Die Zeilen aus den Ausbauten dieses Spielstands. Stufen über der letzten zählen wie die letzte;
-## ohne `SpaceUpgradeConfig` gibt es keine.
+## Die Zeilen aus den Boss-Siegen und Ausbauten dieses Spielstands. Stufen über der letzten zählen
+## wie die letzte; ohne `SpaceUpgradeConfig` gibt es keine Ausbauten.
 static func derive(save_data: SaveData, game_content: GameContent) -> ContainerGrowth:
+	var extra_active_rows := ActiveGridGrowth.get_rows(
+		save_data.boss_records, game_content.inventory_grid_config.active_grid_growth
+	)
 	var space := SpaceUpgrade.get_config(game_content)
 	if space == null:
-		return create_empty()
+		return create(extra_active_rows, 0)
 	var economy := save_data.meta_progression.economy
 	var rows: Dictionary[String, int] = {}
 	for bag_id in economy.bag_upgrades:
 		var bag_level := mini(economy.bag_upgrades[bag_id], space.bag_prices.size())
 		rows[bag_id] = bag_level * space.bag_rows_per_level
 	var storage_level := mini(economy.storage_upgrade_level, space.storage_prices.size())
-	return create(0, storage_level * space.storage_rows_per_level, rows)
+	return create(extra_active_rows, storage_level * space.storage_rows_per_level, rows)
 
 
 ## Dieser Besitz mit diesen zusätzlichen Zeilen.

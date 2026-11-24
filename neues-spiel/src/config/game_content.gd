@@ -512,6 +512,10 @@ func _validate_inventory_grid() -> Array[String]:
 		return problems
 
 	var config_problems := inventory_grid_config.validate()
+	if inventory_grid_config.active_grid_growth != null:
+		config_problems.append_array(
+			inventory_grid_config.active_grid_growth.find_content_problems(self)
+		)
 	_append_prefixed(problems, "inventory_grid_config", config_problems)
 	for starter_item_id in inventory_grid_config.starter_storage_item_ids:
 		if not get_item(starter_item_id) is GridEquipmentItemDef:
