@@ -7,11 +7,13 @@
 [ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="5_stats"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="6_materials"]
 [ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="7_salvage"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="8_sale"]
 
 [node name="UpgradePanel" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 salvage_ui_config = ExtResource("7_salvage")
+sale_ui_config = ExtResource("8_sale")
 
 [node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
 unique_name_in_owner = true
@@ -107,6 +109,33 @@ layout_mode = 2
 theme_type_variation = &"DangerButton"
 
 [node name="CancelSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SellButton" type="Button" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ConfirmSale" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmSaleLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmSale"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmSaleButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmSale"]
+layout_mode = 2
+
+[node name="ConfirmSaleButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSale/ConfirmSaleButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelSaleButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSale/ConfirmSaleButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 

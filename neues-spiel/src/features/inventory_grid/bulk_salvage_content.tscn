@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://src/features/inventory_grid/bulk_salvage_content.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="2_config"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="3_sale"]
 
 [node name="BulkSalvageContent" type="VBoxContainer"]
 custom_minimum_size = Vector2(300, 0)
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
+sale_ui_config = ExtResource("3_sale")
 
 [node name="TierRow" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -34,10 +36,17 @@ unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="SalvageButton" type="Button" parent="."]
+[node name="ActionRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
+
+[node name="SalvageButton" type="Button" parent="ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SellButton" type="Button" parent="ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ConfirmBox" type="VBoxContainer" parent="."]
 unique_name_in_owner = true

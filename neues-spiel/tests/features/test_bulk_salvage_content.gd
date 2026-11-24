@@ -10,7 +10,7 @@ const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.ts
 
 func before_each() -> void:
 	super.before_each()
-	AudioTestHelper.install_probe([SoundEvent.Id.UI_ITEM_DESTROYED])
+	AudioTestHelper.install_probe([SoundEvent.Id.UI_ITEM_DESTROYED, SoundEvent.Id.GOLD_EARNED])
 
 
 func after_each() -> void:
@@ -130,6 +130,37 @@ func test_the_question_warns_of_masterworks_and_artworks() -> void:
 	)
 
 
+# Neu (PRD Gold 4, Etappe 3): dieselbe Wahl verkaufen. Kupferhut = 6 Gold.
+func test_selling_asks_first_and_then_gives_gold() -> void:
+	_start()
+	var content := _build()
+	assert_eq(_button(content, "SellButton").text, "Verkaufen (12 Gold)")
+
+	_button(content, "SellButton").pressed.emit()
+	assert_string_contains(_text(content, "ConfirmLabel"), "2 Stück für 12 Gold verkaufen?")
+	assert_eq(_button(content, "ConfirmButton").text, "Ja, verkaufen")
+	assert_eq(GameState.get_gold_amount(), 0, "erst nach der Rückfrage")
+
+	_button(content, "ConfirmButton").pressed.emit()
+
+	assert_eq(GameState.get_gold_amount(), 12)
+	assert_true(GameState.save_data.holdings.has_instance("hat-a"))
+	assert_eq(GameState.save_data.holdings.count_of("essence_small"), 0)
+	assert_eq(_text(content, "ResultLabel"), "Verkauft: +12 Gold")
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.GOLD_EARNED), 1)
+	assert_true(_button(content, "SellButton").disabled)
+
+
+func test_the_shop_shows_only_the_sale() -> void:
+	_start()
+	var content := ContentScene.instantiate() as BulkSalvageContent
+	content.shows_salvage = false
+	add_child_autofree(content)
+
+	assert_false(_button(content, "SalvageButton").visible)
+	assert_eq(_text(content, "PreviewLabel"), "2 Stück(e) aus Lager und Taschen bringen 12 Gold.")
+
+
 func test_cancelling_keeps_everything() -> void:
 	_start()
 	var content := _build()
@@ -157,7 +188,7 @@ func test_the_storage_button_opens_the_window_once() -> void:
 	_start()
 	var grids := add_child_autofree(GridsScene.instantiate()) as InventoryGrids
 	var open_button := grids.get_node("%BulkSalvageButton") as Button
-	assert_eq(open_button.text, "Einschmelzen…")
+	assert_eq(open_button.text, "Einschmelzen / Verkaufen…")
 
 	open_button.pressed.emit()
 	open_button.pressed.emit()
@@ -165,5 +196,5 @@ func test_the_storage_button_opens_the_window_once() -> void:
 	var manager := grids.get_node("%WindowManager") as InventoryWindowManager
 	assert_eq(manager.get_open_windows().size(), 1)
 	var window := manager.get_open_window(InventoryGrids.BULK_SALVAGE_WINDOW)
-	assert_eq(window.get_title(), "Einschmelzen")
+	assert_eq(window.get_title(), "Einschmelzen und Verkaufen")
 	assert_true(window.get_content().get_child(0) is BulkSalvageContent)

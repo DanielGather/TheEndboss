@@ -34,9 +34,9 @@ extends Resource
 
 @export_group("Massen-Einschmelzen")
 ## Knopf unter dem Lager, der das Fenster öffnet.
-@export var bulk_open_button: String = "Einschmelzen…"
+@export var bulk_open_button: String = "Einschmelzen / Verkaufen…"
 ## Titel des Fensters.
-@export var bulk_window_title: String = "Einschmelzen"
+@export var bulk_window_title: String = "Einschmelzen und Verkaufen"
 ## Beschriftung der Wahl, bis zu welcher Qualität eingeschmolzen wird.
 @export var bulk_max_tier_label: String = "Bis Qualität"
 ## Vorgewählte höchste Qualität (höchstens Erlesen, damit Meisterwerke und Kunstwerke nie aus

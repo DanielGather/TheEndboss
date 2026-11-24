@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/jeweler_window_content.tscn" id="10_jeweler"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/bulk_salvage_content.tscn" id="11_bulk_salvage"]
 [ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="12_salvage_ui"]
+[ext_resource type="PackedScene" path="res://src/features/shop/gold_display.tscn" id="13_gold"]
 
 [node name="InventoryGrids" type="VBoxContainer"]
 texture_filter = 2
@@ -52,10 +53,18 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 
-[node name="StorageCaption" type="Label" parent="Row/StoragePanel"]
+[node name="StorageHead" type="HBoxContainer" parent="Row/StoragePanel"]
+layout_mode = 2
+
+[node name="StorageCaption" type="Label" parent="Row/StoragePanel/StorageHead"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"InventoryDimLabel"
+
+[node name="GoldDisplay" parent="Row/StoragePanel/StorageHead" instance=ExtResource("13_gold")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="StorageBoard" parent="Row/StoragePanel" instance=ExtResource("4_board")]
 unique_name_in_owner = true

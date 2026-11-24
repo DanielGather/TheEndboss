@@ -53,6 +53,8 @@ enum DropKind {
 @export var frame_ui_config: FrameUiConfig
 ## Die Texte der Schmiede, für die Wirkung der Zusätze im Infokasten.
 @export var forge_ui_config: ForgeUiConfig
+## Texte von Gold und Verkaufen, für die Zeile "Verkaufswert" im Infokasten.
+@export var sale_ui_config: SaleUiConfig
 
 ## Zeigt das Raster das Innere einer Tasche, deren Instanz-ID; leer = es zeigt das Raster
 ## `grid_name`. Wer es setzt, tut das vor dem Einhängen in den Baum.
@@ -403,6 +405,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		_set_frame_look(view, grid_entry, equipment)
 		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
 		_set_sockets(view, grid_entry, equipment, quality_tier)
+		view.sale_line = _build_sale_line(item.id, quality_tier)
 		view.quality_look = QualityLook.create(
 			equipment,
 			quality_tier,
@@ -432,6 +435,14 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.selected.connect(_on_item_selected)
 	view.activated.connect(_on_item_activated)
 	view.quick_move_requested.connect(_on_quick_move_requested)
+
+
+## "Verkaufswert: 6 Gold" (PRD Gold 4); ohne Goldwerte im Inhalt keine Zeile.
+func _build_sale_line(item_id: String, quality_tier: ItemQuality.Tier) -> String:
+	if sale_ui_config == null or GameState.game_content.gold_config == null:
+		return ""
+	var sale_value := ItemSaleValue.get_value(item_id, quality_tier, GameState.game_content)
+	return sale_ui_config.tooltip_format.format({"gold": sale_ui_config.format_gold(sale_value)})
 
 
 ## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), bei einer Station "⚒", sonst

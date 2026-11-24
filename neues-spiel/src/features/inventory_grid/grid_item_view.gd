@@ -70,6 +70,8 @@ var socket_links: PackedInt32Array = PackedInt32Array()
 var socket_lines: Array[String] = []
 ## Zeilen im Infokasten, die nur bei gehaltener Alt-Taste erscheinen (Relikte in den Sockeln).
 var detail_tooltip_lines: Array[String] = []
+## Letzte Zeile im Infokasten: was das Stück beim Verkaufen bringt; leer = keine.
+var sale_line: String = ""
 ## Der Wert unten rechts statt einer Stückzahl (der gewürfelte Wert eines Relikts); leer = keiner.
 var value_text: String = ""
 
@@ -482,6 +484,8 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
 	var lines := extra_tooltip_lines.duplicate()
 	lines.append_array(socket_lines)
+	if not sale_line.is_empty():
+		lines.append(sale_line)
 	tooltip.show_item(
 		_item, _item_stats, _upgrade_level, lines, quality_look, show_label, detail_tooltip_lines
 	)

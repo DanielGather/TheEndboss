@@ -35,7 +35,7 @@ extends Resource
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
 	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Verbessern-Fenster.",
 	(
-		"Viele auf einmal: „Einschmelzen…“ unter dem Lager, bis zur gewählten Qualität. Nie"
+		"Viele auf einmal: „Einschmelzen / Verkaufen…“ unter dem Lager, bis zur gewählten Qualität. Nie"
 		+ " dabei sind Stücke mit Relikt und das aktive Raster."
 	),
 ]

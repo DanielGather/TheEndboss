@@ -19,6 +19,8 @@ extends VBoxContainer
 @export var ui_config: UpgradeUiConfig
 ## Texte des Einschmelzens (Knopf, Rückfrage, Ertrag).
 @export var salvage_ui_config: SalvageUiConfig
+## Texte von Gold und Verkaufen.
+@export var sale_ui_config: SaleUiConfig
 
 var _selected_instance_id: String = ""
 ## Zeilen zur Qualität des gewählten Items (Stufe, bei einem Kunstwerk der Effekt) unter der Stufe.
@@ -48,6 +50,11 @@ var _quality_labels: Array[Label] = []
 @onready var _confirm_salvage_label: Label = %ConfirmSalvageLabel
 @onready var _confirm_salvage_button: Button = %ConfirmSalvageButton
 @onready var _cancel_salvage_button: Button = %CancelSalvageButton
+@onready var _sell_button: Button = %SellButton
+@onready var _confirm_sale: VBoxContainer = %ConfirmSale
+@onready var _confirm_sale_label: Label = %ConfirmSaleLabel
+@onready var _confirm_sale_button: Button = %ConfirmSaleButton
+@onready var _cancel_sale_button: Button = %CancelSaleButton
 @onready var _salvage_done_label: Label = %SalvageDoneLabel
 
 
@@ -71,6 +78,11 @@ func _ready() -> void:
 	_salvage_button.pressed.connect(_on_salvage_button_pressed)
 	_confirm_salvage_button.pressed.connect(_on_confirm_salvage_pressed)
 	_cancel_salvage_button.pressed.connect(_hide_salvage_confirmation)
+	_confirm_sale_button.text = sale_ui_config.confirm_button
+	_cancel_sale_button.text = sale_ui_config.cancel_button
+	_sell_button.pressed.connect(_on_sell_button_pressed)
+	_confirm_sale_button.pressed.connect(_on_confirm_sale_pressed)
+	_cancel_sale_button.pressed.connect(_hide_sale_confirmation)
 	_salvage_done_label.visible = false
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.inventory_changed.connect(refresh)
@@ -89,6 +101,7 @@ func show_selection(instance_id: String) -> void:
 		_salvage_done_label.visible = false
 	_hide_destroy_confirmation()
 	_hide_salvage_confirmation()
+	_hide_sale_confirmation()
 	refresh()
 
 
@@ -103,6 +116,7 @@ func refresh() -> void:
 	var game_content := GameState.game_content
 	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
 	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
+	_sell_button.visible = not is_relic and not _confirm_sale.visible
 	if is_relic:
 		_show_relic(selected_entry)
 		return
@@ -112,6 +126,7 @@ func refresh() -> void:
 		GameState.save_data.item_upgrades, selected_entry.instance_id
 	)
 
+	_show_sell_button(selected_entry)
 	_icon.show_item(item)
 	_show_name_and_quality(selected_entry, item)
 	_level_label.text = _build_level_text(
@@ -246,6 +261,8 @@ func _on_destroy_button_pressed() -> void:
 		_confirm_destroy_label.text += (
 			"\n" + ui_config.destroy_relics_warning_format.format({"count": str(relic_count)})
 		)
+	_hide_sale_confirmation()
+	_hide_salvage_confirmation()
 	_destroy_button.visible = false
 	_confirm_destroy.visible = true
 
@@ -294,6 +311,7 @@ func _on_salvage_button_pressed() -> void:
 		question_lines.append(salvage_ui_config.relics_lost_format.format({"count": relic_count}))
 	_confirm_salvage_label.text = "\n".join(question_lines)
 	_hide_destroy_confirmation()
+	_hide_sale_confirmation()
 	_salvage_button.visible = false
 	_confirm_salvage.visible = true
 
@@ -324,6 +342,85 @@ func _on_confirm_salvage_pressed() -> void:
 func _hide_salvage_confirmation() -> void:
 	_confirm_salvage.visible = false
 	_salvage_button.visible = true
+
+
+## "Verkaufen (6 Gold)"; geht es nicht (aktives Raster, geprägtes Relikt), ist der Knopf gesperrt
+## und sein Tooltip nennt den Grund.
+func _show_sell_button(selected_entry: GridItemEntry) -> void:
+	if GameState.game_content.gold_config == null:
+		_sell_button.visible = false
+		return
+	var ids: Array[String] = [selected_entry.instance_id]
+	var check := GameState.check_sale(ids)
+	var sale_value := ItemSaleValue.get_value(
+		selected_entry.item_id,
+		ItemQuality.get_tier(GameState.save_data.item_qualities, selected_entry.instance_id),
+		GameState.game_content
+	)
+	_sell_button.text = sale_ui_config.sell_button_format.format(
+		{"gold": sale_ui_config.format_gold(sale_value)}
+	)
+	_sell_button.disabled = not check.is_ok
+	_sell_button.tooltip_text = check.message
+
+
+## Verkaufen fragt erst nach und nennt zum Vergleich den Ertrag des Einschmelzens (PRD Gold 3.2).
+func _on_sell_button_pressed() -> void:
+	var selected_entry := _find_selected_entry()
+	if selected_entry == null:
+		return
+
+	var ids: Array[String] = [selected_entry.instance_id]
+	var check := GameState.check_sale(ids)
+	if not check.is_ok:
+		_feedback_label.visible = true
+		_feedback_label.text = check.message
+		return
+	var item := GameState.game_content.get_item(selected_entry.item_id)
+	var question_lines: Array[String] = [
+		sale_ui_config.confirm_format.format(
+			{
+				"name": item.display_name,
+				"gold": sale_ui_config.format_gold((check as SalePlan).gold_amount)
+			}
+		)
+	]
+	var salvage := GameState.check_salvage(ids)
+	if salvage.is_ok:
+		var yield_text := SalvageYieldText.build_line(
+			(salvage as SalvagePlan).total_yield, GameState.game_content, salvage_ui_config
+		)
+		question_lines.append(sale_ui_config.compare_format.format({"yield": yield_text}))
+	if ItemUpgrade.get_item_upgrade_level(GameState.save_data.item_upgrades, ids[0]) > 0:
+		question_lines.append(salvage_ui_config.upgrade_not_refunded)
+	_confirm_sale_label.text = "\n".join(question_lines)
+	_hide_destroy_confirmation()
+	_hide_salvage_confirmation()
+	_sell_button.visible = false
+	_confirm_sale.visible = true
+
+
+func _on_confirm_sale_pressed() -> void:
+	_hide_sale_confirmation()
+	if _selected_instance_id.is_empty():
+		return
+
+	var ids: Array[String] = [_selected_instance_id]
+	var outcome := GameState.sell_items(ids)
+	AudioService.play(SoundEvent.Id.GOLD_EARNED if outcome.is_ok else SoundEvent.Id.UI_DENY)
+	if not outcome.is_ok:
+		_feedback_label.visible = true
+		_feedback_label.text = outcome.message
+		return
+	_salvage_done_label.text = sale_ui_config.done_format.format(
+		{"gold": sale_ui_config.format_gold((outcome as SalePlan).gold_amount)}
+	)
+	_salvage_done_label.visible = true
+
+
+func _hide_sale_confirmation() -> void:
+	_confirm_sale.visible = false
+	_sell_button.visible = true
 
 
 func _on_load_state_changed(_new_state: int) -> void:
