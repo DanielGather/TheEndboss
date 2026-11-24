@@ -118,7 +118,10 @@ func refresh() -> void:
 	# Rahmen wirken nur im aktiven Raster; ohne das Feature Juwelier zeigt das Raster keinen.
 	if grid_name == GridLayouts.GridName.ACTIVE:
 		_frame_result = CharacterStats.compute_frame_bonus(
-			entries, game_content, GameState.save_data.meta_progression.frame_types
+			entries,
+			game_content,
+			GameState.save_data.meta_progression.frame_types,
+			GameState.save_data.holdings.growth.active_rows
 		)
 	var is_jewelcrafting_on := CharacterStats.is_jewelcrafting_enabled(game_content)
 	for grid_entry in entries:
@@ -352,12 +355,12 @@ func _get_origin() -> Vector2:
 func _get_grid_size() -> Vector2i:
 	if GameState.game_content == null:
 		return Vector2i.ZERO
-	if bag_instance_id.is_empty():
-		return GameState.game_content.inventory_grid_config.get_grid_size(grid_name)
 	if not GameState.has_game():
-		return Vector2i.ZERO
+		if not bag_instance_id.is_empty():
+			return Vector2i.ZERO
+		return GameState.game_content.inventory_grid_config.get_grid_size(grid_name)
 	var container_def := GameState.save_data.holdings.get_container_def(
-		bag_instance_id, GameState.game_content
+		get_container_id(), GameState.game_content
 	)
 	return Vector2i.ZERO if container_def == null else container_def.size
 
@@ -422,7 +425,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
 		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
-		view.marker_text = _build_marker_text(item)
+		view.marker_text = _build_marker_text(grid_entry, item)
 	_items.add_child(view)
 	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
 	view.position = (
@@ -447,13 +450,14 @@ func _build_sale_line(item_id: String, quality_tier: ItemQuality.Tier) -> String
 
 ## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), bei einer Station "⚒", sonst
 ## keine.
-func _build_marker_text(item: ItemDef) -> String:
+func _build_marker_text(grid_entry: GridItemEntry, item: ItemDef) -> String:
 	if item is StationItemDef:
 		return ui_config.station_marker_text
 	var bag := item as BagItemDef
 	if bag == null or bag.container_def == null:
 		return ""
-	return ui_config.bag_marker_format % [bag.container_def.size.x, bag.container_def.size.y]
+	var inner := _get_bag_size(grid_entry, bag)
+	return ui_config.bag_marker_format % [inner.x, inner.y]
 
 
 ## Zeilen im Infokasten: bei einem Stapel "27 / 50 im Stapel", bei einer Tasche Innengröße und
@@ -469,11 +473,12 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 		)
 	var bag := item as BagItemDef
 	if bag != null and bag.container_def != null:
+		var inner := _get_bag_size(grid_entry, bag)
 		lines.append(
 			ui_config.tooltip_bag_format.format(
 				{
-					"width": bag.container_def.size.x,
-					"height": bag.container_def.size.y,
+					"width": inner.x,
+					"height": inner.y,
 					"filter": _build_filter_text(bag.container_def)
 				}
 			)
@@ -486,6 +491,12 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 			ForgeAdditiveText.build_lines(GameState.game_content, forge_ui_config, item.id)
 		)
 	return lines
+
+
+## Die Innengröße dieser Tasche samt Ausbau.
+func _get_bag_size(grid_entry: GridItemEntry, bag: BagItemDef) -> Vector2i:
+	var growth := GameState.save_data.holdings.growth
+	return growth.grow_bag(grid_entry.instance_id, bag.container_def).size
 
 
 ## Die erlaubten Kategorien einer Tasche als Text ("Material, Schmuck"), "Alles" ohne Filter.

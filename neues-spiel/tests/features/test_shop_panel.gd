@@ -88,3 +88,36 @@ func test_the_tabs_switch_between_buying_and_selling() -> void:
 	assert_false(buy_page.visible)
 	assert_true(sell_page.visible)
 	assert_false(sell_page.shows_salvage)
+
+
+func test_the_space_tab_grows_storage_and_bags() -> void:
+	var panel := _build(1000)
+	(panel.get_node("%Tabs") as UiTabs).get_tab_buttons()[2].pressed.emit()
+	assert_true((panel.get_node("%SpacePage") as Control).visible)
+	var storage_card := panel.get_space_cards()[0]
+	assert_eq(_text(storage_card, "NameLabel"), "Lager")
+	assert_eq(_text(storage_card, "LevelLabel"), "Ausbau 0 / 5")
+	assert_eq(_text(storage_card, "SizeLabel"), "12 × 12 → 12 × 13 Felder")
+	assert_eq(_text(storage_card, "UpgradeButton"), "Ausbauen (300 Gold)")
+
+	(storage_card.get_node("%UpgradeButton") as Button).pressed.emit()
+
+	assert_eq(_text(panel, "MessageLabel"), "Vergrößert: Lager (−300 Gold)")
+	assert_eq(_text(storage_card, "SizeLabel"), "12 × 13 → 12 × 14 Felder")
+	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.GOLD_SPENT), 1)
+
+
+func test_a_new_bag_can_be_grown_and_a_full_one_says_so() -> void:
+	var panel := _build(4000)
+	(panel.get_cards()[0].get_node("%BuyButton") as Button).pressed.emit()
+	assert_eq(panel.get_space_cards().size(), 2)
+	var bag_card := panel.get_space_cards()[1]
+	assert_eq(_text(bag_card, "SizeLabel"), "5 × 4 → 5 × 5 Felder")
+
+	for level in 3:
+		(bag_card.get_node("%UpgradeButton") as Button).pressed.emit()
+
+	assert_eq(_text(bag_card, "SizeLabel"), "5 × 7 Felder")
+	assert_eq(_text(bag_card, "BlockedLabel"), "Voll ausgebaut.")
+	assert_true((bag_card.get_node("%UpgradeButton") as Button).disabled)
+	assert_eq(GameState.get_gold_amount(), 1000)

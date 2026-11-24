@@ -9,6 +9,8 @@ extends Resource
 @export var buy_tab: String = "Kaufen"
 ## Reiter zum Verkaufen vieler Stücke.
 @export var sell_tab: String = "Verkaufen"
+## Reiter zum Vergrößern von Taschen und Lager.
+@export var space_tab: String = "Platz"
 ## Akzentfarbe (Regel 14): Strich unter dem Reiter und Preise, mindestens 4,5 : 1 zum Hintergrund.
 @export var accent_color: Color = Color("f2b84b")
 ## Satz über den Waren.
@@ -28,6 +30,24 @@ extends Resource
 ## Meldung nach dem Kauf; Platzhalter `{name}` und `{gold}`.
 @export var done_format: String = "Gekauft: {name} (−{gold})"
 
+@export_group("Platz")
+## Satz über den Ausbauten.
+@export var space_intro: String = "Mehr Zeilen innen; außen bleibt eine Tasche gleich groß."
+## Name des Lagers.
+@export var storage_name: String = "Lager"
+## Stufe eines Ausbaus; Platzhalter `{level}` und `{max}`.
+@export var space_level_format: String = "Ausbau {level} / {max}"
+## Größe vor und nach der nächsten Stufe; Platzhalter `{width}`, `{height}` und `{next}`.
+@export var space_size_format: String = "{width} × {height} → {width} × {next} Felder"
+## Größe eines voll ausgebauten Containers; Platzhalter `{width}` und `{height}`.
+@export var space_full_format: String = "{width} × {height} Felder"
+## Knopf; Platzhalter `{gold}` (Preis mit Einheit).
+@export var space_button_format: String = "Ausbauen ({gold})"
+## Knopf eines voll ausgebauten Containers.
+@export var space_full_button: String = "Ausbauen"
+## Meldung nach dem Ausbau; Platzhalter `{name}` und `{gold}`.
+@export var space_done_format: String = "Vergrößert: {name} (−{gold})"
+
 @export_group("Maße")
 ## Breite einer Kachel in Pixeln der Basisauflösung.
 @export var card_width_px: int = 300
@@ -44,6 +64,15 @@ func validate() -> Array[String]:
 		"panel_title": [],
 		"buy_tab": [],
 		"sell_tab": [],
+		"space_tab": [],
+		"space_intro": [],
+		"storage_name": [],
+		"space_level_format": ["level", "max"],
+		"space_size_format": ["width", "height", "next"],
+		"space_full_format": ["width", "height"],
+		"space_button_format": ["gold"],
+		"space_full_button": [],
+		"space_done_format": ["name", "gold"],
 		"buy_intro": [],
 		"quantity_format": ["count", "name"],
 		"bag_format": ["width", "height"],

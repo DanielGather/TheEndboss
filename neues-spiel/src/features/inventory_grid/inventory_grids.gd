@@ -84,17 +84,24 @@ func _ready() -> void:
 func _setup_fixed_windows() -> void:
 	if GameState.game_content == null:
 		return
-	var storage_size := GameState.game_content.inventory_grid_config.storage_grid_size
 	_active_panel.set_header(ui_config.active_grid_title, ui_config.active_grid_subtitle)
-	_storage_panel.set_header(
-		ui_config.storage_grid_title,
-		ui_config.storage_grid_subtitle_format % [storage_size.x, storage_size.y]
-	)
+	_update_storage_header()
 	_active_caption.text = ui_config.active_grid_caption
 	_storage_caption.text = ui_config.storage_grid_caption
 	for fixed_window: InventoryWindow in [_active_panel, _storage_panel]:
 		fixed_window.is_closable = false
 		fixed_window.is_draggable = false
+
+
+## Der graue Zusatz des Lagers nennt seine Größe samt Ausbau.
+func _update_storage_header() -> void:
+	var storage_size := GameState.game_content.inventory_grid_config.storage_grid_size
+	if GameState.has_game():
+		storage_size.y += GameState.save_data.holdings.growth.storage_rows
+	_storage_panel.set_header(
+		ui_config.storage_grid_title,
+		ui_config.storage_grid_subtitle_format % [storage_size.x, storage_size.y]
+	)
 
 
 ## Wählt das Item mit dieser Instanz-ID in beiden Rastern und im Verbessern-Fenster (leer = nichts).
@@ -275,6 +282,8 @@ func _on_move_rejected(message: String) -> void:
 ## Die Zeilen "Belegt X / Y Felder" unter den Rastern (PRD Inventar 3.1). Ohne Feature-Flag
 ## `inventory_labels` oder vor dem Laden bleiben sie leer.
 func _update_occupancy() -> void:
+	if GameState.game_content != null:
+		_update_storage_header()
 	var labels: Dictionary[GridLayouts.GridName, Label] = {
 		GridLayouts.GridName.ACTIVE: _active_occupancy_label,
 		GridLayouts.GridName.STORAGE: _storage_occupancy_label,
@@ -288,22 +297,23 @@ func _update_occupancy() -> void:
 
 func _build_occupancy_text(grid_name: GridLayouts.GridName) -> String:
 	var game_content := GameState.game_content
-	var grid_size := game_content.inventory_grid_config.get_grid_size(grid_name)
-	var entries := GameState.save_data.holdings.get_container_entries(
-		ContainerIds.of_grid(grid_name)
-	)
+	var holdings := GameState.save_data.holdings
+	var container_id := ContainerIds.of_grid(grid_name)
+	var container_def := holdings.get_container_def(container_id, game_content)
+	var entries := holdings.get_container_entries(container_id)
 	var occupied_cells := InventoryGrid.count_occupied_cells(
-		entries,
-		game_content.get_item_shapes_by_item_id(),
-		game_content.inventory_grid_config.get_container_def(grid_name).frames_as_outline
+		entries, game_content.get_item_shapes_by_item_id(), container_def.frames_as_outline
 	)
-	var total := grid_size.x * grid_size.y
+	var total := container_def.size.x * container_def.size.y
 	var text := ui_config.occupancy_format % [occupied_cells, total]
 	if grid_name != GridLayouts.GridName.ACTIVE:
 		return text
 	# Wie viel umrahmt ist und ob das volle Raster seinen Bonus gibt (PRD_Rahmen_Umrandung 3.3).
 	var frames := CharacterStats.compute_frame_bonus(
-		entries, game_content, GameState.save_data.meta_progression.frame_types
+		entries,
+		game_content,
+		GameState.save_data.meta_progression.frame_types,
+		holdings.growth.active_rows
 	)
 	if frames.frame_statuses.is_empty():
 		return text
