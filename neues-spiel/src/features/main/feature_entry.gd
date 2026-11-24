@@ -8,7 +8,7 @@ extends Resource
 
 ## Die Gruppen der Seitenleiste, in dieser Reihenfolge; die Überschriften stehen in der
 ## `NavigationUiConfig`.
-enum NavGroup { COMBAT, CHARACTER, CRAFTING, ACCOUNT }
+enum NavGroup { COMBAT, CHARACTER, CRAFTING, TRADE, ACCOUNT }
 
 @export_group("Eintrag")
 ## Das Feature, zu dem der Eintrag gehört (Schalter in `FeatureFlags`).

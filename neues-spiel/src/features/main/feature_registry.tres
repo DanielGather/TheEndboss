@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/chart-column.svg" id="icon_chart_column"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/sparkles.svg" id="icon_sparkles"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/network.svg" id="icon_network"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/store.svg" id="icon_store"]
+[ext_resource type="PackedScene" path="res://src/features/shop/shop_panel.tscn" id="12_shop"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -73,7 +75,7 @@ script = ExtResource("1_3eom8")
 feature = 6
 label = "Profil"
 panel_scene = ExtResource("6_profile")
-nav_group = 3
+nav_group = 4
 icon = ExtResource("icon_chart_column")
 
 [sub_resource type="Resource" id="Resource_talents"]
@@ -92,6 +94,14 @@ fullscreen_scene = ExtResource("11_passive_tree")
 nav_group = 1
 icon = ExtResource("icon_network")
 
+[sub_resource type="Resource" id="Resource_shop"]
+script = ExtResource("1_3eom8")
+feature = 9
+label = "Shop"
+panel_scene = ExtResource("12_shop")
+nav_group = 3
+icon = ExtResource("icon_store")
+
 [resource]
 script = ExtResource("3_tr0cq")
-entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree")])
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop")])

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/shop/shop_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/economy/shop_ui_config.tres" id="2_config"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="3_sale"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="4_panel"]
+[ext_resource type="PackedScene" path="res://src/features/shop/gold_display.tscn" id="5_gold"]
+[ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="6_tabs"]
+[ext_resource type="PackedScene" path="res://src/features/inventory_grid/bulk_salvage_content.tscn" id="7_sell"]
+
+[node name="ShopPanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+sale_ui_config = ExtResource("3_sale")
+
+[node name="Panel" parent="." instance=ExtResource("4_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Head" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Tabs" type="Container" parent="Panel/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("6_tabs")
+
+[node name="GoldDisplay" parent="Panel/Head" instance=ExtResource("5_gold")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BuyPage" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IntroLabel" type="Label" parent="Panel/BuyPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="MessageLabel" type="Label" parent="Panel/BuyPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="Offers" type="HFlowContainer" parent="Panel/BuyPage"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TileFlow"
+
+[node name="SellPage" parent="Panel" instance=ExtResource("7_sell")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+shows_salvage = false

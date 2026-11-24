@@ -274,6 +274,7 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	content.feature_flags.profile = false
 	content.feature_flags.talents = false
 	content.feature_flags.passive_tree = false
+	content.feature_flags.shop = false
 
 	_assert_single_problem(content.validate(), "feature_flags")
 

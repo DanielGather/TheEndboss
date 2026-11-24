@@ -12,6 +12,8 @@ extends Resource
 @export var character_title: String = "Figur"
 ## Überschrift der Gruppe mit Schmelze, Schmiede und Juwelier.
 @export var crafting_title: String = "Handwerk"
+## Überschrift der Gruppe mit dem Shop.
+@export var trade_title: String = "Handel"
 ## Überschrift der Gruppe mit dem Profil.
 @export var account_title: String = "Konto"
 
@@ -32,7 +34,7 @@ extends Resource
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	for title_name: String in [
-		"combat_title", "character_title", "crafting_title", "account_title"
+		"combat_title", "character_title", "crafting_title", "trade_title", "account_title"
 	]:
 		if str(get(title_name)).strip_edges().is_empty():
 			problems.append("%s fehlt." % title_name)
@@ -52,6 +54,8 @@ func get_group_title(group: FeatureEntry.NavGroup) -> String:
 			title = character_title
 		FeatureEntry.NavGroup.CRAFTING:
 			title = crafting_title
+		FeatureEntry.NavGroup.TRADE:
+			title = trade_title
 		FeatureEntry.NavGroup.ACCOUNT:
 			title = account_title
 	return title

@@ -63,6 +63,7 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 		FeatureFlags.Feature.PROFILE: "Profil",
 		FeatureFlags.Feature.TALENTS: "Talente",
 		FeatureFlags.Feature.PASSIVE_TREE: "Passivbaum",
+		FeatureFlags.Feature.SHOP: "Shop",
 	}
 	for feature in expected_labels:
 		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
@@ -80,6 +81,7 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 		FeatureFlags.Feature.PROFILE,
 		FeatureFlags.Feature.TALENTS,
 		FeatureFlags.Feature.PASSIVE_TREE,
+		FeatureFlags.Feature.SHOP,
 	]
 
 	for entry in registry.entries:
@@ -118,6 +120,7 @@ func test_the_entries_are_sorted_into_the_groups_of_the_sidebar() -> void:
 		FeatureFlags.Feature.SMELTING: FeatureEntry.NavGroup.CRAFTING,
 		FeatureFlags.Feature.SMITHING: FeatureEntry.NavGroup.CRAFTING,
 		FeatureFlags.Feature.JEWELCRAFTING: FeatureEntry.NavGroup.CRAFTING,
+		FeatureFlags.Feature.SHOP: FeatureEntry.NavGroup.TRADE,
 		FeatureFlags.Feature.PROFILE: FeatureEntry.NavGroup.ACCOUNT,
 	}
 
@@ -157,7 +160,16 @@ func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> voi
 	assert_eq(
 		labels,
 		(
-			["SMELTING", "JEWELCRAFTING", "BOSS", "CHARACTER", "PROFILE", "TALENTS", "PASSIVE_TREE"]
+			[
+				"SMELTING",
+				"JEWELCRAFTING",
+				"BOSS",
+				"CHARACTER",
+				"PROFILE",
+				"TALENTS",
+				"PASSIVE_TREE",
+				"SHOP"
+			]
 			as Array[String]
 		)
 	)
@@ -173,19 +185,19 @@ func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
 
 	var entries := registry.get_enabled_entries(flags)
 
-	assert_eq(entries.size(), 8)
+	assert_eq(entries.size(), 9)
 	for entry in entries:
 		assert_not_null(entry)
 
 
-func test_the_real_flags_enable_all_nine_features_and_six_navigation_entries() -> void:
+func test_the_real_flags_enable_all_ten_features_and_seven_navigation_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
 
-	assert_eq(game_content.feature_flags.get_enabled_features().size(), 9)
+	assert_eq(game_content.feature_flags.get_enabled_features().size(), 10)
 	assert_eq(
 		registry.get_enabled_entries(game_content.feature_flags).size(),
-		6,
+		7,
 		"Schmelze, Schmiede und Juwelier ersetzen die Stationen im Lager"
 	)
 

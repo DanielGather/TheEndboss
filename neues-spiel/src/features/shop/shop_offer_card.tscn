@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/shop/shop_offer_card.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/economy/shop_ui_config.tres" id="2_config"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="3_sale"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+[ext_resource type="Script" path="res://src/ui/consumable_icon.gd" id="5_consumable"]
+
+[node name="ShopOfferCard" type="PanelContainer"]
+theme_type_variation = &"Tile"
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+sale_ui_config = ExtResource("3_sale")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Head" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="ItemIcon" parent="Body/Head" instance=ExtResource("4_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ConsumableIcon" type="Control" parent="Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_consumable")
+
+[node name="Names" type="VBoxContainer" parent="Body/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="Body/Head/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="OwnedLabel" type="Label" parent="Body/Head/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="DescriptionLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="BuyButton" type="Button" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="BlockedLabel" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3

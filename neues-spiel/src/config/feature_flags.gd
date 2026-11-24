@@ -20,6 +20,8 @@ enum Feature {
 	TALENTS,
 	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026; am Ende, siehe oben).
 	PASSIVE_TREE,
+	## Gold und Shop (PRD Gold, 24.11.2026; am Ende, siehe oben).
+	SHOP,
 }
 
 @export_group("Features")
@@ -41,6 +43,8 @@ enum Feature {
 @export var talents: bool = true
 ## Passivbaum: Charakter-Level und Punkte im Baum.
 @export var passive_tree: bool = true
+## Shop: Waren für Gold kaufen, Ausrüstung verkaufen.
+@export var shop: bool = true
 
 @export_group("Inventar 2.0")
 ## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
@@ -74,6 +78,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = talents
 		Feature.PASSIVE_TREE:
 			enabled = passive_tree
+		Feature.SHOP:
+			enabled = shop
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled

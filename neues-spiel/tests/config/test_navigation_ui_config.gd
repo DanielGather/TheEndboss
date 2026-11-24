@@ -24,6 +24,7 @@ func test_the_group_titles_are_german() -> void:
 	assert_eq(config.get_group_title(FeatureEntry.NavGroup.COMBAT), "Kampf")
 	assert_eq(config.get_group_title(FeatureEntry.NavGroup.CHARACTER), "Figur")
 	assert_eq(config.get_group_title(FeatureEntry.NavGroup.CRAFTING), "Handwerk")
+	assert_eq(config.get_group_title(FeatureEntry.NavGroup.TRADE), "Handel")
 	assert_eq(config.get_group_title(FeatureEntry.NavGroup.ACCOUNT), "Konto")
 
 

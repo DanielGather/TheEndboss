@@ -9,7 +9,7 @@ extends MainTestCase
 
 
 func test_the_navigation_has_one_button_per_feature_grouped_like_the_sidebar() -> void:
-	# Seit der UI-Überarbeitung (Etappe 4) nach Gruppen: Kampf, Figur, Handwerk, Konto.
+	# Seit der UI-Überarbeitung (Etappe 4) nach Gruppen: Kampf, Figur, Handwerk, Handel, Konto.
 	var main := build_main()
 
 	var labels: Array[String] = []
@@ -27,6 +27,7 @@ func test_the_navigation_has_one_button_per_feature_grouped_like_the_sidebar() -
 				"Schmelze",
 				"Schmiede",
 				"Juwelier",
+				"Shop",
 				"Profil"
 			]
 			as Array[String]
@@ -88,12 +89,13 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 				"Schmelze",
 				"Schmiede",
 				"Juwelier",
+				"Shop",
 				"Profil"
 			]
 			as Array[String]
 		)
 	)
-	assert_eq(panels(main).size(), 7, "der Passivbaum ist ein Vollbild, kein Panel")
+	assert_eq(panels(main).size(), 8, "der Passivbaum ist ein Vollbild, kein Panel")
 
 
 func test_the_loot_panel_is_gone_because_material_lives_in_the_containers() -> void:
