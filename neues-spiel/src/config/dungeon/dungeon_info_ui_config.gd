@@ -56,6 +56,7 @@ extends Resource
 	"Einschmelzen",
 	"Essenzen",
 	"Rahmen",
+	"Gold und Shop",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

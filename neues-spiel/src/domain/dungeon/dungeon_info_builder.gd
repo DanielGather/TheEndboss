@@ -57,6 +57,8 @@ static func build(
 		data.add_section(essence_section)
 	for frame_section in FrameInfoBuilder.build(game_content):
 		data.add_section(frame_section)
+	for shop_section in ShopInfoBuilder.build(game_content):
+		data.add_section(shop_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
 	for talent_section in _build_talents(game_content.mastery, texts):

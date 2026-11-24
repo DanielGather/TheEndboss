@@ -10,6 +10,10 @@ extends Resource
 ## Taschen und Lager vergrößern; `null` = nicht im Angebot.
 @export var space: SpaceUpgradeConfig
 
+@export_group("Regeln-Fenster")
+## Texte der Seite „Gold und Shop“.
+@export var info: ShopInfoConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -25,6 +29,11 @@ func validate() -> Array[String]:
 		if seen.has(offer.get_id()):
 			problems.append('offers[%d]: "%s" ist doppelt.' % [index, offer.get_id()])
 		seen[offer.get_id()] = true
+	if info == null:
+		problems.append("info fehlt.")
+	else:
+		for problem in info.validate():
+			problems.append("info: %s" % problem)
 	if space != null:
 		for problem in space.validate():
 			problems.append("space: %s" % problem)

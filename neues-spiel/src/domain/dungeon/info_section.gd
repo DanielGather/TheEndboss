@@ -45,6 +45,8 @@ enum Category {
 	ESSENCES,
 	## Rahmen: Umrandung, Fläche, Typen mit Chance und Wirkung (Daniel 23.11.2026).
 	FRAMES,
+	## Gold, Verkaufen, Waren und Ausbauten (PRD Gold 4).
+	SHOP,
 }
 
 ## Die Überschrift.
