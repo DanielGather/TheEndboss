@@ -1083,7 +1083,8 @@ func is_essence_merge_bag(bag_instance_id: String) -> bool:
 	return bag_entry != null and bag_entry.item_id == game_content.essence_config.merge_bag_item_id
 
 
-## Holt alles, was diese Tasche einsammelt (Erzbeutel: Erz), aus Lager und anderen Taschen hinein.
+## Holt alles, was diese Tasche einsammelt (Erzbeutel: Material), aus Lager und anderen Taschen
+## hinein.
 ## Erfolg ist ein `BulkTransferPlan`, sonst der Fehler von `BagCollect.plan_collect`.
 func collect_into_bag(bag_instance_id: String) -> Outcome:
 	var guard := _require_game()

@@ -191,7 +191,7 @@ const ESSENCE_MERGE_TOP_TIER: String = "ESSENCE_MERGE_TOP_TIER"
 const ESSENCE_MERGE_NO_SPACE: String = "ESSENCE_MERGE_NO_SPACE"
 const ESSENCE_MERGE_NOTHING: String = "ESSENCE_MERGE_NOTHING"
 
-# Erz einsammeln (neu, 24.11.2026): keine Tasche, die einsammelt; nichts liegt außerhalb.
+# Material einsammeln (neu, 24.11.2026): keine Tasche, die einsammelt; nichts liegt außerhalb.
 const BAG_COLLECT_NOT_POSSIBLE: String = "BAG_COLLECT_NOT_POSSIBLE"
 const BAG_COLLECT_NOTHING: String = "BAG_COLLECT_NOTHING"
 

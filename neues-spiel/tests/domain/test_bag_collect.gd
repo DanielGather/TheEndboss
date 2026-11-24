@@ -1,6 +1,6 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (Wunsch von Daniel, 24.11.2026): „Erz einsammeln“ im Erzbeutel (Erz stapelt
+# Neu, ohne TS-Vorlage (Wunsch von Daniel, 24.11.2026): „Alles einsammeln“ im Erzbeutel (Erz stapelt
 # bis 50, innen 5 x 4).
 
 const ORE_BAG: String = "ore-bag"
@@ -15,7 +15,8 @@ func before_all() -> void:
 	_content = SaveFixture.load_content()
 
 
-## Lager: zwei Erzbeutel, Rucksack, Ofen, 30 Kupfererz, 5 Knochen; im Rucksack 40 Kupfererz, im
+## Lager: zwei Erzbeutel, Rucksack, Ofen, 30 Kupfererz, 5 Knochen, 2 kleine
+## Essenzen; im Rucksack 40 Kupfererz, im
 ## zweiten Erzbeutel 7, in der Eingabe des Ofens 9.
 func _holdings() -> ItemHoldings:
 	var storage: Array[GridItemEntry] = [
@@ -25,6 +26,7 @@ func _holdings() -> ItemHoldings:
 		GridItemEntry.create(SMELTER, "station_smelter", 7, 0, 0),
 		GridItemEntry.create("loose", "raw_ore_copper", 0, 5, 0, false, 30),
 		GridItemEntry.create("bone", "bone_dust", 1, 5, 0, false, 5),
+		GridItemEntry.create("essence", "essence_small", 2, 5, 0, false, 2),
 	]
 	var pack: Array[GridItemEntry] = [
 		GridItemEntry.create("packed", "raw_ore_copper", 0, 0, 0, false, 40)
@@ -65,20 +67,20 @@ func test_ore_from_storage_and_backpack_moves_into_the_pouch() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	var plan := outcome as BulkTransferPlan
-	assert_eq(plan.moved_count, 70)
+	assert_eq(plan.moved_count, 75)
 	assert_eq(plan.leftover_count, 0)
 	assert_eq(_count_in(plan.holdings, ORE_BAG), 70)
-	assert_eq(plan.holdings.get_bag_entries(ORE_BAG).size(), 2, "50 + 20")
+	assert_eq(plan.holdings.get_bag_entries(ORE_BAG).size(), 3, "50 + 20 Erz, 5 Knochen")
 	assert_eq(_count_in(plan.holdings, ContainerIds.STORAGE), 0)
 	assert_eq(_count_in(plan.holdings, BACKPACK), 0)
 
 
-func test_other_pouch_station_and_other_material_stay() -> void:
+func test_other_pouch_station_and_essences_stay() -> void:
 	var plan := _plan(_holdings()) as BulkTransferPlan
 
 	assert_eq(_count_in(plan.holdings, OTHER_BAG), 7)
 	assert_eq(plan.holdings.find_entry("bay").count, 9)
-	assert_eq(plan.holdings.find_container_id("bone"), ContainerIds.STORAGE)
+	assert_eq(plan.holdings.find_container_id("essence"), ContainerIds.STORAGE)
 
 
 func test_what_does_not_fit_stays() -> void:
@@ -98,7 +100,7 @@ func test_what_does_not_fit_stays() -> void:
 	var plan := _plan(_holdings().with_bag_entries(ORE_BAG, packed)) as BulkTransferPlan
 
 	assert_eq(plan.moved_count, 10)
-	assert_eq(plan.leftover_count, 60)
+	assert_eq(plan.leftover_count, 65)
 	assert_eq(plan.holdings.find_entry("loose").count, 20)
 	assert_eq(_plan(plan.holdings).code, ErrorCodes.GRID_NO_SPACE)
 
@@ -114,13 +116,20 @@ func test_nothing_outside_and_other_bags_are_refused() -> void:
 		)
 
 
-func test_the_pouch_collects_every_ore_the_smelter_takes() -> void:
-	var pouch := _content.get_item("bag_ore") as BagItemDef
-	var smelter := _content.get_item("station_smelter") as StationItemDef
+func test_every_material_except_essences_is_collected() -> void:
+	for item in _content.items:
+		if not item is StackableItemDef:
+			continue
+		var storage: Array[GridItemEntry] = [
+			GridItemEntry.create(ORE_BAG, "bag_ore", 0, 0, 0),
+			GridItemEntry.create("loose", item.id, 5, 5, 0, false, 1),
+		]
+		var outcome := _plan(ItemHoldings.create([] as Array[GridItemEntry], storage, {}, 10))
+		var is_essence := _content.essence_config.get_essence(item.id) != null
+		assert_eq(outcome.is_ok, not is_essence, item.id)
 
-	assert_eq(pouch.collect_item_ids, smelter.compartments[0].container_def.accepted_item_ids)
-	for item_id in pouch.collect_item_ids:
-		assert_true(pouch.container_def.accepts(_content.get_item(item_id)), item_id)
+
+func test_the_button_needs_a_text() -> void:
 	var broken := BagItemDef.new()
-	broken.collect_item_ids = ["raw_ore_copper"]
+	broken.collects_material = true
 	assert_has(broken.validate(), "collect_button_text fehlt.")

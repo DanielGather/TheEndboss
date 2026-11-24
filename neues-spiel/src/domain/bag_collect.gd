@@ -1,9 +1,10 @@
 class_name BagCollect
 extends RefCounted
-## „Erz einsammeln“ (Wunsch von Daniel, 24.11.2026): Holt alle Stapel, die eine Tasche einsammelt
-## (`BagItemDef.collect_item_ids`), aus Lager und anderen Taschen in diese Tasche. Fächer von
-## Stationen bleiben unberührt, ebenso Taschen, die dasselbe selbst einsammeln (ein zweiter
-## Erzbeutel). Was nicht hineinpasst, bleibt liegen. Reine Entscheidung (Regel 5).
+## „Alles einsammeln“ (Wunsch von Daniel, 24.11.2026): Holt jedes Material, das der Filter einer
+## Tasche annimmt (`BagItemDef.collects_material`), aus Lager und anderen Taschen in diese Tasche;
+## neue Erze sind so von selbst dabei. Essenzen bleiben liegen (sie haben ihre eigene Tasche),
+## ebenso Fächer von Stationen und Taschen, die selbst einsammeln (ein zweiter Erzbeutel). Was nicht
+## hineinpasst, bleibt liegen. Reine Entscheidung (Regel 5).
 
 
 ## Erfolg ist ein `BulkTransferPlan`. Fehlschlag: BAG_COLLECT_NOT_POSSIBLE (keine Tasche, die
@@ -16,7 +17,7 @@ static func plan_collect(
 		return Outcome.failure(
 			ErrorCodes.BAG_COLLECT_NOT_POSSIBLE, "Diese Tasche sammelt nichts ein."
 		)
-	var loose_entries := _find_loose_entries(holdings, bag_def.collect_item_ids, game_content)
+	var loose_entries := _find_loose_entries(holdings, bag_def, game_content)
 	if loose_entries.is_empty():
 		return Outcome.failure(
 			ErrorCodes.BAG_COLLECT_NOTHING, "Außerhalb der Tasche liegt nichts zum Einsammeln."
@@ -46,23 +47,28 @@ static func find_collecting_bag_def(
 	if bag_entry == null:
 		return null
 	var bag_def := game_content.get_item(bag_entry.item_id) as BagItemDef
-	return null if bag_def == null or bag_def.collect_item_ids.is_empty() else bag_def
+	return null if bag_def == null or not bag_def.collects_material else bag_def
 
 
 static func _find_loose_entries(
-	holdings: ItemHoldings, item_ids: Array[String], game_content: GameContent
+	holdings: ItemHoldings, bag_def: BagItemDef, game_content: GameContent
 ) -> Array[GridItemEntry]:
-	var loose_entries: Array[GridItemEntry] = []
-	for storage_entry in holdings.storage_grid:
-		if item_ids.has(storage_entry.item_id):
-			loose_entries.append(storage_entry)
+	var candidates: Array[GridItemEntry] = holdings.storage_grid.duplicate()
 	for container_id in holdings.bag_contents:
 		if ContainerIds.is_compartment(container_id):
 			continue
-		var other_bag := find_collecting_bag_def(holdings, container_id, game_content)
-		for bag_entry in holdings.get_bag_entries(container_id):
-			if not item_ids.has(bag_entry.item_id):
-				continue
-			if other_bag == null or not other_bag.collect_item_ids.has(bag_entry.item_id):
-				loose_entries.append(bag_entry)
+		if find_collecting_bag_def(holdings, container_id, game_content) == null:
+			candidates.append_array(holdings.get_bag_entries(container_id))
+	var loose_entries: Array[GridItemEntry] = []
+	for candidate in candidates:
+		if _collects(bag_def, candidate.item_id, game_content):
+			loose_entries.append(candidate)
 	return loose_entries
+
+
+static func _collects(bag_def: BagItemDef, item_id: String, game_content: GameContent) -> bool:
+	var material := game_content.get_item(item_id) as StackableItemDef
+	if material == null or not bag_def.container_def.accepts(material):
+		return false
+	var essence_config := game_content.essence_config
+	return essence_config == null or essence_config.get_essence(item_id) == null

@@ -1,6 +1,6 @@
 extends BagUiTestCase
 
-# Neu, ohne TS-Vorlage (Wunsch von Daniel, 24.11.2026): Knopf „Erz einsammeln“ im Erzbeutel.
+# Neu, ohne TS-Vorlage (Wunsch von Daniel, 24.11.2026): Knopf „Alles einsammeln“ im Erzbeutel.
 
 const BagWindowScene = preload("res://src/features/inventory_window/bag_window_content.tscn")
 
@@ -19,7 +19,7 @@ func test_only_the_ore_pouch_has_the_button() -> void:
 	start_with_bags()
 
 	assert_true(_button_of(_build_window(BAG)).visible)
-	assert_eq(_button_of(_build_window(BAG)).text, "Erz einsammeln")
+	assert_eq(_button_of(_build_window(BAG)).text, "Alles einsammeln")
 	assert_false(_button_of(_build_window(PACK)).visible)
 
 

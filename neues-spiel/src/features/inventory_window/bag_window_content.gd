@@ -73,7 +73,7 @@ func _update() -> void:
 	_update_collect_button()
 
 
-## Der Knopf "Erz einsammeln" steht nur bei Taschen, die etwas einsammeln.
+## Der Knopf "Alles einsammeln" steht nur bei Taschen, die etwas einsammeln.
 func _update_collect_button() -> void:
 	var bag_def := BagCollect.find_collecting_bag_def(
 		GameState.save_data.holdings, bag_instance_id, GameState.game_content
