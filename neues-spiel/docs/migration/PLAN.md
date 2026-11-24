@@ -972,3 +972,14 @@ Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist
 | 38 | 6b | Wie wird ein Item beim Ziehen gedreht? | Action `rotate_item` in der InputMap (Regel 3), kein Tastenwert in einer Config | Action `rotate_item` (Taste R, als physische Taste) in der `InputMap` von `project.godot`; der Verhaltenscode fragt nur die Action (`event.is_action_pressed(&"rotate_item")`). `rotateKey` aus `inventoryGridUi.config.ts` entfällt, in keiner Config steht ein Tastenwert. Das Drehen gilt nur während des Ziehens; Tap-zum-Drehen bleibt gestrichen (Beschluss 11, `clickMaxMovementPx` entfällt). |
 | 39 | 6b | Wie wählt der Spieler ein Item für das Upgrade-Panel? | Rechtsklick auf das Item | Rechtsklick auf ein Item wählt es für das Upgrade-Panel (alle Zellen des Items bekommen den „gewählt“-Rahmen). Nach Regel 3 über eine Action: `select_item` (rechte Maustaste) in der InputMap, kein fester Mausknopf im Code. Ein zweiter Rechtsklick auf dasselbe Item hebt die Wahl nicht auf; verschwindet das Item aus beiden Rastern, ist nichts mehr gewählt. |
 | 40 | 6b | Wo stehen die Farben der Raster-Vorschau und der Zellen? | Theme oder Config-Resource (Regel 8) | Farben und Maße des Rasters stehen in der Config-Resource `InventoryGridUiConfig` (`src/config/inventory_grid_ui_config.tres`: Zellgröße, Zellfarben, Vorschau grün gültig / rot ungültig, Rahmen des aktiven Rasters, Marke der Upgrade-Stufe), nicht im Code. Der Rahmen des Tooltips steht im Theme (`TooltipPanel`), die Texte des Upgrade-Panels in `UpgradeUiConfig`. Die Entscheidung „gültig oder nicht“ kommt aus der Domain (`plan_grid_move`, über `GameState.check_grid_move`), die Oberfläche rechnet nichts. |
+
+## Gold und Shop (PRD_Gold, 24.11.2026)
+
+- [x] **Etappe 1: Config und Verkaufswert** — `GoldConfig`, `ItemSaleValue` — *neu*
+- [x] **Etappe 2: Spielstand** — Schema 23, `EconomyState` (Gold, Ausbauten) — *neu*
+- [x] **Etappe 3: Verkaufen** — `ItemSale`, Massen-Fenster, Verbessern-Fenster, Infokasten, Goldstand — *neu*
+- [x] **Etappe 4: Shop-Seite** — `ShopConfig`, `ShopPurchase`, Navigation „Handel“, Reiter Kaufen und Verkaufen — *neu*
+- [ ] **Etappe 5: Taschen und Lager vergrößern** — *neu*
+- [ ] **Etappe 6: Aktives Raster durch Bosse** — *neu*
+- [ ] **Etappe 7: Gold in Truhen** — *neu*
+- [ ] **Etappe 8: Abschluss** — Regeln-Seite, Töne, Bericht — *neu*
