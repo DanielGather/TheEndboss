@@ -979,7 +979,7 @@ Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist
 - [x] **Etappe 2: Spielstand** — Schema 23, `EconomyState` (Gold, Ausbauten) — *neu*
 - [x] **Etappe 3: Verkaufen** — `ItemSale`, Massen-Fenster, Verbessern-Fenster, Infokasten, Goldstand — *neu*
 - [x] **Etappe 4: Shop-Seite** — `ShopConfig`, `ShopPurchase`, Navigation „Handel“, Reiter Kaufen und Verkaufen — *neu*
-- [ ] **Etappe 5: Taschen und Lager vergrößern** — *neu*
-- [ ] **Etappe 6: Aktives Raster durch Bosse** — *neu*
-- [ ] **Etappe 7: Gold in Truhen** — *neu*
-- [ ] **Etappe 8: Abschluss** — Regeln-Seite, Töne, Bericht — *neu*
+- [x] **Etappe 5: Taschen und Lager vergrößern** — *neu*
+- [x] **Etappe 6: Aktives Raster durch Bosse** — *neu*
+- [x] **Etappe 7: Gold in Truhen** — *neu*
+- [x] **Etappe 8: Abschluss** — Regeln-Seite, Töne, Bericht — *neu*
