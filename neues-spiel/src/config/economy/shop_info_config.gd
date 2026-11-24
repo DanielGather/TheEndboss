@@ -37,8 +37,10 @@ extends Resource
 @export_group("Platz")
 ## Überschrift der Ausbauten.
 @export var space_heading: String = "Mehr Platz"
-## Ausbau des Lagers; Platzhalter `{rows}` und `{prices}`.
-@export var storage_format: String = "Lager: je Stufe +{rows} Zeile. Preise in Gold: {prices}"
+## Ausbau des Lagers; Platzhalter `{levels}`.
+@export var storage_format: String = "Lager: {levels}"
+## Eine Stufe des Lagers; Platzhalter `{width}`, `{height}` und `{gold}`.
+@export var storage_level_format: String = "{width} × {height} für {gold}"
 ## Ausbau einer Tasche; Platzhalter `{rows}` und `{prices}`.
 @export var bag_format: String = "Tasche: je Stufe +{rows} Zeile innen. Preise in Gold: {prices}"
 ## Abweichender Preis einer Tasche; Platzhalter `{name}` und `{percent}`.
@@ -64,7 +66,8 @@ func validate() -> Array[String]:
 		"offer_format": ["count", "name", "gold"],
 		"offer_limit_format": ["count", "name", "gold", "limit"],
 		"space_heading": [],
-		"storage_format": ["rows", "prices"],
+		"storage_format": ["levels"],
+		"storage_level_format": ["width", "height", "gold"],
 		"bag_format": ["rows", "prices"],
 		"bag_factor_format": ["name", "percent"],
 		"active_grid_format": ["rows", "bosses", "tier"],

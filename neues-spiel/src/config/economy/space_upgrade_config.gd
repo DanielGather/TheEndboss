@@ -1,7 +1,7 @@
 class_name SpaceUpgradeConfig
 extends Resource
-## Taschen und Lager für Gold vergrößern (PRD Gold 3.4): je Stufe zusätzliche Zeilen. Die Zahl der
-## Preise ist die Zahl der Stufen.
+## Taschen und Lager für Gold vergrößern (PRD Gold 3.4): Taschen wachsen je Stufe um Zeilen, das
+## Lager hat je Stufe eine feste Größe. Die Zahl der Preise ist die Zahl der Stufen.
 
 @export_group("Taschen")
 ## Preis je Stufe einer Tasche.
@@ -14,8 +14,9 @@ extends Resource
 @export_group("Lager")
 ## Preis je Stufe des Lagers.
 @export var storage_prices: Array[int] = []
-## Zusätzliche Zeilen je Stufe des Lagers.
-@export var storage_rows_per_level: int = 1
+## Größe des Lagers je Stufe (Spalten, Zeilen), so viele wie Preise. Wird von Stufe zu Stufe nie
+## kleiner.
+@export var storage_sizes: Array[Vector2i] = []
 
 
 ## Der Preis der Stufe nach `level` für diese Tasche (nur unter der letzten Stufe).
@@ -33,8 +34,14 @@ func validate() -> Array[String]:
 		for price in prices:
 			if price < 1:
 				problems.append("%s: Preise sind mindestens 1 (ist %d)." % [prices_name, price])
-	for rows_name: String in ["bag_rows_per_level", "storage_rows_per_level"]:
-		problems.append_array(ConfigChecks.find_positive_problems(rows_name, get(rows_name)))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("bag_rows_per_level", bag_rows_per_level)
+	)
+	if storage_sizes.size() != storage_prices.size():
+		problems.append("storage_sizes braucht so viele Einträge wie storage_prices.")
+	for index in range(1, storage_sizes.size()):
+		if not _contains(storage_sizes[index], storage_sizes[index - 1]):
+			problems.append("storage_sizes[%d] ist kleiner als die Stufe davor." % index)
 	for item_id in bag_price_factors:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(
@@ -44,10 +51,17 @@ func validate() -> Array[String]:
 	return problems
 
 
-## Gehören die Faktoren zu Taschen, die es gibt?
+## Gehören die Faktoren zu Taschen, die es gibt, und ist Stufe 1 mindestens das Lager ohne Ausbau?
 func find_content_problems(game_content: GameContent) -> Array[String]:
 	var problems: Array[String] = []
 	for item_id in bag_price_factors:
 		if not game_content.get_item(item_id) is BagItemDef:
 			problems.append('bag_price_factors: "%s" ist keine Tasche.' % item_id)
+	var base_size := game_content.inventory_grid_config.storage_grid_size
+	if not storage_sizes.is_empty() and not _contains(storage_sizes[0], base_size):
+		problems.append("storage_sizes[0] ist kleiner als das Lager ohne Ausbau.")
 	return problems
+
+
+static func _contains(outer: Vector2i, inner: Vector2i) -> bool:
+	return outer.x >= inner.x and outer.y >= inner.y

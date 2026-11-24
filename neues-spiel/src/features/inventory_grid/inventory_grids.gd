@@ -100,7 +100,7 @@ func _setup_fixed_windows() -> void:
 func _update_storage_header() -> void:
 	var storage_size := GameState.game_content.inventory_grid_config.storage_grid_size
 	if GameState.has_game():
-		storage_size.y += GameState.save_data.holdings.growth.storage_rows
+		storage_size += GameState.save_data.holdings.growth.storage_gain
 	_storage_panel.set_header(
 		ui_config.storage_grid_title,
 		ui_config.storage_grid_subtitle_format % [storage_size.x, storage_size.y]

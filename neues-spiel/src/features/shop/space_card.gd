@@ -51,12 +51,11 @@ func refresh() -> void:
 	_level_label.text = ui_config.space_level_format.format({"level": level, "max": max_level})
 	var inner := save_data.holdings.get_container_def(container_id, game_content).size
 	var template := ui_config.space_full_format if is_full else ui_config.space_size_format
+	var next := inner
+	if not is_full:
+		next = SpaceUpgrade.get_next_size(save_data, container_id, level, game_content)
 	_size_label.text = template.format(
-		{
-			"width": inner.x,
-			"height": inner.y,
-			"next": inner.y + SpaceUpgrade.get_rows_per_level(container_id, config)
-		}
+		{"width": inner.x, "height": inner.y, "next_width": next.x, "next_height": next.y}
 	)
 	_upgrade_button.text = ui_config.space_full_button
 	if not is_full:

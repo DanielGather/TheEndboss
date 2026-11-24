@@ -22,7 +22,7 @@ func test_the_page_names_values_offers_and_space() -> void:
 	assert_has(_lines(sections[1]), "Kunstwerk: × 8")
 	assert_has(_lines(sections[2]), "1× Erzbeutel: 400 Gold (höchstens 2 im Besitz)")
 	var space_lines := _lines(sections[3])
-	assert_string_contains(space_lines[0], "300 / 700 / 1.500 / 3.000 / 6.000")
+	assert_string_contains(space_lines[0], "13 × 16 für 3.000 Gold / 15 × 20 für 50.000 Gold")
 	assert_string_contains(space_lines[1], "200 / 600 / 1.800")
 	assert_has(space_lines, "Schmuckschatulle: 50 % des Preises")
 	assert_string_contains(space_lines[-1], "auf Stufe 4")

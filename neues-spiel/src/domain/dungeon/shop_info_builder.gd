@@ -102,15 +102,19 @@ static func _build_space(game_content: GameContent, shop: ShopConfig) -> InfoSec
 	var texts := shop.info
 	var space := shop.space
 	var section := _create(texts.space_heading)
-	section.add(
-		InfoLine.create(
-			texts.storage_format.format(
+	var levels := PackedStringArray()
+	for index in space.storage_sizes.size():
+		levels.append(
+			texts.storage_level_format.format(
 				{
-					"rows": space.storage_rows_per_level,
-					"prices": _join_prices(space.storage_prices, texts)
+					"width": space.storage_sizes[index].x,
+					"height": space.storage_sizes[index].y,
+					"gold": _gold(space.storage_prices[index], game_content)
 				}
 			)
 		)
+	section.add(
+		InfoLine.create(texts.storage_format.format({"levels": texts.price_separator.join(levels)}))
 	)
 	section.add(
 		InfoLine.create(

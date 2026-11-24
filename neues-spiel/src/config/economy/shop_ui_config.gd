@@ -38,7 +38,7 @@ extends Resource
 ## Stufe eines Ausbaus; Platzhalter `{level}` und `{max}`.
 @export var space_level_format: String = "Ausbau {level} / {max}"
 ## Größe vor und nach der nächsten Stufe; Platzhalter `{width}`, `{height}` und `{next}`.
-@export var space_size_format: String = "{width} × {height} → {width} × {next} Felder"
+@export var space_size_format: String = "{width} × {height} → {next_width} × {next_height} Felder"
 ## Größe eines voll ausgebauten Containers; Platzhalter `{width}` und `{height}`.
 @export var space_full_format: String = "{width} × {height} Felder"
 ## Knopf; Platzhalter `{gold}` (Preis mit Einheit).
@@ -68,7 +68,7 @@ func validate() -> Array[String]:
 		"space_intro": [],
 		"storage_name": [],
 		"space_level_format": ["level", "max"],
-		"space_size_format": ["width", "height", "next"],
+		"space_size_format": ["width", "height", "next_width", "next_height"],
 		"space_full_format": ["width", "height"],
 		"space_button_format": ["gold"],
 		"space_full_button": [],

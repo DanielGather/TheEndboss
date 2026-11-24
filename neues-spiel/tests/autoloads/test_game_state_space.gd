@@ -18,7 +18,7 @@ func test_the_storage_grows_and_is_announced() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq(game_state.get_gold_amount(), 50)
-	assert_eq(game_state.save_data.holdings.growth.storage_rows, 1)
+	assert_eq(game_state.save_data.holdings.growth.storage_gain, Vector2i(0, 1))
 	assert_saved_once()
 	assert_signal_emitted(game_state, "gold_changed")
 	assert_signal_emitted(game_state, "grid_changed")
@@ -47,4 +47,4 @@ func test_a_restart_gives_the_storage_its_basic_size() -> void:
 
 	assert_true(game_state.restart_keeping_records().is_ok)
 
-	assert_eq(game_state.save_data.holdings.growth.storage_rows, 0)
+	assert_eq(game_state.save_data.holdings.growth.storage_gain, Vector2i.ZERO)

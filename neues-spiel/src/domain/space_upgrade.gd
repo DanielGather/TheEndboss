@@ -62,11 +62,15 @@ static func get_price(
 	return config.get_bag_price(save_data.holdings.find_entry(container_id).item_id, level)
 
 
-## Wie viele Zeilen eine Stufe dieses Containers bringt.
-static func get_rows_per_level(container_id: String, config: SpaceUpgradeConfig) -> int:
+## Die Größe dieses Containers nach der Stufe nach `level` (nur unter der letzten Stufe).
+static func get_next_size(
+	save_data: SaveData, container_id: String, level: int, game_content: GameContent
+) -> Vector2i:
+	var config := get_config(game_content)
 	if container_id == ContainerIds.STORAGE:
-		return config.storage_rows_per_level
-	return config.bag_rows_per_level
+		return config.storage_sizes[level]
+	var inner := save_data.holdings.get_container_def(container_id, game_content).size
+	return inner + Vector2i(0, config.bag_rows_per_level)
 
 
 ## Führt einen gültigen Plan aus.

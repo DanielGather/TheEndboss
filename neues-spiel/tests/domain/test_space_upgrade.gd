@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Gold 3.4, Etappe 5): Taschen und Lager vergrößern. Erwartet aus dem PRD:
 # Tasche 200 / 600 / 1800 (Essenz-Tasche und Schatulle die Hälfte), Lager 300 / 700 / 1500 / 3000 /
-# 6000, je Stufe +1 Zeile; Erzbeutel innen 5 × 4, Lager 12 × 12.
+# 50000 (12 × 13, 12 × 14, 12 × 15, 13 × 16, 15 × 20; Daniel, 24.11.2026), Tasche je Stufe +1 Zeile;
+# Erzbeutel innen 5 × 4, Lager 12 × 12.
 
 var _content: GameContent
 
@@ -54,13 +55,33 @@ func test_the_jewelry_box_costs_half() -> void:
 	assert_eq(_upgrade(_save(100), "box").meta_progression.economy.gold_amount, 0)
 
 
-func test_the_storage_grows_five_rows() -> void:
-	var save_data := _save(11500)
+func test_the_storage_grows_in_five_levels() -> void:
+	var save_data := _save(55500)
+	for expected: Vector2i in [
+		Vector2i(12, 13), Vector2i(12, 14), Vector2i(12, 15), Vector2i(13, 16), Vector2i(15, 20)
+	]:
+		save_data = _upgrade(save_data, ContainerIds.STORAGE)
+		assert_eq(_size(save_data, ContainerIds.STORAGE), expected)
+	assert_eq(save_data.meta_progression.economy.gold_amount, 0)
+	assert_eq(_code(save_data, ContainerIds.STORAGE), ErrorCodes.SPACE_UPGRADE_MAX_LEVEL)
+
+
+func test_the_new_columns_take_items_and_survive_saving_and_loading() -> void:
+	var save_data := _save(55500)
 	for level in 5:
 		save_data = _upgrade(save_data, ContainerIds.STORAGE)
-	assert_eq(save_data.meta_progression.economy.gold_amount, 0)
-	assert_eq(_size(save_data, ContainerIds.STORAGE), Vector2i(12, 17))
-	assert_eq(_code(save_data, ContainerIds.STORAGE), ErrorCodes.SPACE_UPGRADE_MAX_LEVEL)
+	var move := GridMove.create(
+		"box", GridLayouts.GridName.STORAGE, GridPlacement.create(13, 19, 0)
+	)
+	var plan := InventoryGrid.plan_grid_move(save_data.holdings, move, _content)
+	assert_true(plan.is_ok, plan.message)
+	save_data = save_data.with_holdings((plan as GridMovePlan).resulting_holdings)
+
+	var loaded := SaveData.from_dict(SaveFixture.through_json(save_data.to_dict()), _content)
+
+	assert_true(loaded.is_ok, loaded.message)
+	var box := (loaded as LoadedSave).save_data.holdings.find_entry("box")
+	assert_eq(box.get_position(), Vector2i(13, 19))
 
 
 func test_only_storage_and_own_bags_can_grow() -> void:
@@ -112,14 +133,15 @@ func test_levels_beyond_the_config_count_like_the_last_one() -> void:
 		. with_growth(_content)
 	)
 	assert_eq(_size(save_data, "ore"), Vector2i(5, 7))
-	assert_eq(_size(save_data, ContainerIds.STORAGE), Vector2i(12, 17))
+	assert_eq(_size(save_data, ContainerIds.STORAGE), Vector2i(15, 20))
 
 
 func test_without_the_growth_items_in_the_lost_row_move_to_a_free_place() -> void:
 	var entry := GridItemEntry.create("hat", "iron_hat", 0, 11, 0)
 	var layouts := GridLayouts.create([] as Array[GridItemEntry], [entry] as Array[GridItemEntry])
 
-	var kept := InventoryGrid.repair_grid_layouts(layouts, _content, ContainerGrowth.create(0, 1))
+	var growth := ContainerGrowth.create(0, Vector2i(0, 1))
+	var kept := InventoryGrid.repair_grid_layouts(layouts, _content, growth)
 	var moved := InventoryGrid.repair_grid_layouts(layouts, _content)
 
 	assert_same(kept, layouts)

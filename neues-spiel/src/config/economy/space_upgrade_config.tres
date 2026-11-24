@@ -9,4 +9,5 @@ bag_price_factors = Dictionary[String, float]({
 "bag_essence": 0.5,
 "bag_jewelry_box": 0.5
 })
-storage_prices = Array[int]([300, 700, 1500, 3000, 6000])
+storage_prices = Array[int]([300, 700, 1500, 3000, 50000])
+storage_sizes = Array[Vector2i]([Vector2i(12, 13), Vector2i(12, 14), Vector2i(12, 15), Vector2i(13, 16), Vector2i(15, 20)])

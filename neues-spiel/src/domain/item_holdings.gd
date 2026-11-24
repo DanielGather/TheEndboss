@@ -25,7 +25,7 @@ var storage_grid: Array[GridItemEntry] = []
 var bag_contents: Dictionary[String, BagContents] = {}
 ## Nummer der nächsten Stapel-ID (`stack-<n>`); sie sinkt nie, damit IDs nie doppelt vorkommen.
 var next_stack_number: int = 0
-## Zusätzliche Zeilen der Container (abgeleitet, nie gespeichert; `ContainerGrowth.apply_to`).
+## Wachstum der Container (abgeleitet, nie gespeichert; `ContainerGrowth.apply_to`).
 var growth: ContainerGrowth = ContainerGrowth.create_empty()
 
 
@@ -422,7 +422,7 @@ func _get_filter_width(bag_entry: GridItemEntry, game_content: GameContent) -> i
 ## Größe und Filter eines der beiden Raster samt den zusätzlichen Zeilen.
 func _get_grid_def(grid_name: GridLayouts.GridName, game_content: GameContent) -> ContainerDef:
 	return game_content.inventory_grid_config.get_container_def(
-		grid_name, growth.get_grid_rows(grid_name)
+		grid_name, growth.get_grid_gain(grid_name)
 	)
 
 

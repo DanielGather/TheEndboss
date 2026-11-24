@@ -435,16 +435,18 @@ static func plan_grid_move(
 ## über den Rand ragen oder ein anderes überlappen, rücken an die erste freie Stelle desselben
 ## Rasters, sonst ins Lager. Es geht nie ein Item verloren (passt es nirgends, bleibt es
 ## unverändert). Deterministisch. Gibt dieselben Layouts zurück (dasselbe Objekt), wenn nichts zu
-## tun war. `growth` sind die zusätzlichen Zeilen des Spielers (`null` = keine).
+## tun war. `growth` ist das Wachstum des Spielers (`null` = keine).
 static func repair_grid_layouts(
 	layouts: GridLayouts, game_content: GameContent, growth: ContainerGrowth = null
 ) -> GridLayouts:
 	var grid_config := game_content.inventory_grid_config
 	if growth == null:
 		growth = ContainerGrowth.create_empty()
-	var active_def := grid_config.get_container_def(GridLayouts.GridName.ACTIVE, growth.active_rows)
+	var active_def := grid_config.get_container_def(
+		GridLayouts.GridName.ACTIVE, growth.get_grid_gain(GridLayouts.GridName.ACTIVE)
+	)
 	var storage_def := grid_config.get_container_def(
-		GridLayouts.GridName.STORAGE, growth.storage_rows
+		GridLayouts.GridName.STORAGE, growth.storage_gain
 	)
 	var def_by_grid: Dictionary[GridLayouts.GridName, ContainerDef] = {
 		GridLayouts.GridName.ACTIVE: active_def, GridLayouts.GridName.STORAGE: storage_def
