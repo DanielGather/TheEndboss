@@ -57,6 +57,10 @@ func setup(
 		rare_ids,
 		_feedback.rare_color
 	)
+	if chest.gold_amount > 0:
+		_contents.add_gold(
+			chest.gold_amount, config.gold.gold_ui, config.reveal.content_icon_size_px
+		)
 	_tier = chest.tier
 
 

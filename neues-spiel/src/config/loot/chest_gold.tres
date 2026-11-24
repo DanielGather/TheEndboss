@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ChestGoldConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/loot/chest_gold_config.gd" id="1_gold"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="2_ui"]
+
+[resource]
+script = ExtResource("1_gold")
+gold_ui = ExtResource("2_ui")

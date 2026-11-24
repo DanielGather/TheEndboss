@@ -112,6 +112,17 @@ func test_rare_contents_flash_in_the_rare_color_with_their_sound() -> void:
 	AudioTestHelper.restore()
 
 
+func test_gold_in_a_chest_has_its_own_line() -> void:
+	var chest_log := ChestRunLog.new()
+	var contents: Array[RolledItemDrop] = [RolledItemDrop.create("ingot_copper", 4)]
+	chest_log.collected.append(RolledChest.create(ChestTier.Tier.GOLD, contents, 100))
+	var row := _show(chest_log)
+
+	assert_eq(
+		row.get_cards()[0].get_content_texts(), ["4× Kupferbarren", "100 Gold"] as Array[String]
+	)
+
+
 func test_rare_loot_stands_first_in_the_loot_list() -> void:
 	var loot: Dictionary[String, int] = {"ingot_copper": 12, "raw_ore_iron": 10}
 	_screen.show_result(

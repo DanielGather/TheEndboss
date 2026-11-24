@@ -105,3 +105,13 @@ static func roll_relic(
 		if pick < 0.0:
 			return entry.item_id
 	return pool.weighted[pool.weighted.size() - 1].item_id if not pool.weighted.is_empty() else ""
+
+
+## Das Gold einer Truhe dieser Stufe (PRD Gold 3.1), oder 0. Ein Wurf.
+static func roll_gold(
+	tier: ChestTier.Tier, config: ChestGoldConfig, rng: RandomNumberGenerator
+) -> int:
+	var roll := rng.randf()
+	if config == null or roll >= config.get_chance(tier):
+		return 0
+	return config.gold_amount

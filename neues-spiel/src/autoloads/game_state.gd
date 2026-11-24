@@ -704,6 +704,19 @@ func get_gold_amount() -> int:
 	return save_data.meta_progression.economy.gold_amount if has_game() else 0
 
 
+## Schreibt Gold gut (Truhen eines Laufs) und speichert; ohne Gold ändert sich nichts.
+func earn_gold(gold_amount: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if gold_amount <= 0:
+		return Outcome.success()
+	var economy := save_data.meta_progression.economy
+	economy = economy.with_gold(economy.gold_amount + gold_amount)
+	_commit(save_data.with_meta_progression(save_data.meta_progression.with_economy(economy)))
+	return Outcome.success()
+
+
 ## Was der Verkauf dieser Stücke brächte (PRD Gold 3.2), ohne etwas zu ändern: der `SalePlan` oder
 ## der Grund, warum es nicht geht.
 func check_sale(instance_ids: Array[String]) -> Outcome:

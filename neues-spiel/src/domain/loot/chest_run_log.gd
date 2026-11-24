@@ -8,3 +8,11 @@ extends RefCounted
 var elite_chest_count: int = 0
 var collected: Array[RolledChest] = []
 var lost_count: int = 0
+
+
+## Das Gold aller eingesammelten Truhen.
+func get_gold_amount() -> int:
+	var gold_amount := 0
+	for chest in collected:
+		gold_amount += chest.gold_amount
+	return gold_amount

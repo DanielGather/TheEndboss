@@ -23,6 +23,9 @@ const MAGNET_SEED_OFFSET: int = 2
 const BONUS_SEED_OFFSET: int = 3
 ## Abstand des Seeds der Truhen zum Seed des Laufs.
 const CHEST_SEED_OFFSET: int = 5
+## Abstand des Seeds des Goldes in Truhen zum Seed des Laufs (eigener Zufall, damit das Gold die
+## Würfe der Truhen nicht verschiebt).
+const CHEST_GOLD_SEED_OFFSET: int = 6
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
 ## Aufsammelradius der EXP-Orbs und Item-Drops (nicht der Truhen und Magnete), die Truhen-Chance
@@ -35,6 +38,7 @@ var _chest_config: ChestConfig
 var _chests: ChestField = ChestField.new()
 var _chests_view: ChestsView
 var _chest_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _chest_gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _chest_log: ChestRunLog = ChestRunLog.new()
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
@@ -74,6 +78,7 @@ static func create(
 	loot._numbers = numbers
 	loot._chests_view = chests_view
 	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
+	loot._chest_gold_rng.seed = run_seed + CHEST_GOLD_SEED_OFFSET
 	chests_view.setup(content.chests.pickup, numbers)
 	loot._pity = PityState.create(content.pity_rules)
 	loot._orbs_view = orbs_view
@@ -293,8 +298,12 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	if not relic_id.is_empty():
 		var relic := _game_content.relics.get_relic(relic_id)
 		contents.append(RolledItemDrop.create(relic_id, 1, relic.tier != RelicDef.Tier.RARE))
+	var gold_amount := ChestRoller.roll_gold(tier, _chest_config.gold, _chest_gold_rng)
 	var field_chest := _chests.spawn(
-		drop_position, RolledChest.create(tier, contents), _chest_config.pickup.motion, _chest_rng
+		drop_position,
+		RolledChest.create(tier, contents, gold_amount),
+		_chest_config.pickup.motion,
+		_chest_rng
 	)
 	_chests_view.show_drop(field_chest)
 

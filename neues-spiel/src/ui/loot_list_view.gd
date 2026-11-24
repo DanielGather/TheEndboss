@@ -53,6 +53,25 @@ func show_loot(
 			_rare_rows.append(row)
 
 
+## Hängt eine Zeile mit diesem Goldbetrag an (nach `show_loot`; Gold ist kein Item).
+func add_gold(gold_amount: int, gold_ui: SaleUiConfig, icon_size_px: int) -> void:
+	var row := HBoxContainer.new()
+	add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = gold_ui.coins_icon
+	icon.modulate = gold_ui.gold_color
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * icon_size_px
+	row.add_child(icon)
+	var label := Label.new()
+	label.name = "Label"
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.text = gold_ui.format_gold(gold_amount)
+	label.add_theme_color_override(&"font_color", gold_ui.gold_color)
+	row.add_child(label)
+
+
 ## Die Zeilen seltener Items (zum Aufblitzen).
 func get_rare_rows() -> Array[Control]:
 	return _rare_rows

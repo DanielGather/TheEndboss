@@ -36,6 +36,10 @@ extends Resource
 ## Relikte in Silber- und Gold-Truhen (PRD_Sockel_Praegen 9); `null` = keine.
 @export var relics: RelicDropConfig
 
+@export_group("Gold")
+## Gold in Truhen (PRD Gold 3.1); `null` = keins.
+@export var gold: ChestGoldConfig
+
 @export_group("Darstellung")
 ## Die Truhe im Feld.
 @export var pickup: ChestPickupConfig
@@ -67,6 +71,8 @@ func validate() -> Array[String]:
 	if relics != null:
 		for problem in relics.validate():
 			problems.append("relics: " + problem)
+	if gold != null:
+		_append_part_problems(problems, "gold", gold)
 	_append_part_problems(problems, "pickup", pickup)
 	_append_part_problems(problems, "reveal", reveal)
 	return problems

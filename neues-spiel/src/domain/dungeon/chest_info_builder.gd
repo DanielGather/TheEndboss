@@ -23,6 +23,7 @@ static func build(
 		for table in dungeon.loot.get_chest_tables(chest_tier):
 			_add_table(section, table, game_content, texts)
 		_add_relic_line(section, chest_tier, config.relics, game_content)
+		_add_gold_line(section, chest_tier, config.gold)
 		sections.append(section)
 	return sections
 
@@ -44,6 +45,19 @@ static func _add_relic_line(
 		visual.info_chest_gold_format if gold_share > 0.0 else visual.info_chest_format
 	)
 	section.add(InfoLine.create(line_format.format(values)))
+
+
+## „Mit 5 % liegen 100 Gold dabei.“ (PRD Gold 3.1).
+static func _add_gold_line(
+	section: InfoSection, tier: ChestTier.Tier, gold: ChestGoldConfig
+) -> void:
+	if gold == null or gold.get_chance(tier) <= 0.0:
+		return
+	var values := {
+		"percent": UpgradeStrengthTexts.format_number(gold.get_chance(tier) * 100.0),
+		"gold": gold.gold_ui.format_gold(gold.gold_amount),
+	}
+	section.add(InfoLine.create(gold.info_format.format(values)))
 
 
 ## Fallen in diesem Dungeon Truhen?
