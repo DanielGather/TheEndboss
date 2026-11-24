@@ -25,6 +25,7 @@ static func book(
 		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
 	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
+	var active_rows_before := _get_active_rows()
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	var fireball_kills: Dictionary[StringName, int] = {}
 	if defeated_targets > 0:
@@ -54,7 +55,31 @@ static func book(
 		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
 		GameState.build_level_up_report(total_kills_before),
 		"",
-		DungeonUnlockHint.describe_new(unlocked_before)
+		DungeonUnlockHint.join(
+			PackedStringArray(
+				[
+					DungeonUnlockHint.describe_new(unlocked_before),
+					_describe_grown_grid(active_rows_before)
+				]
+			)
+		)
+	)
+
+
+static func _get_active_rows() -> int:
+	return GameState.save_data.holdings.growth.active_rows if GameState.has_game() else 0
+
+
+## Der Hinweis, wenn dieser Sieg das aktive Raster vergrößert hat (PRD Gold 3.4b); sonst leer.
+static func _describe_grown_grid(rows_before: int) -> String:
+	if _get_active_rows() <= rows_before:
+		return ""
+	var game_content := GameState.game_content
+	var grid_size := (
+		GameState.save_data.holdings.get_container_def(ContainerIds.ACTIVE, game_content).size
+	)
+	return game_content.inventory_grid_config.active_grid_growth.unlocked_format.format(
+		{"width": grid_size.x, "height": grid_size.y}
 	)
 
 

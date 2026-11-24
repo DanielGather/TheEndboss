@@ -44,6 +44,7 @@ var _selected_instance_id: String = ""
 @onready var _active_board: ItemGridBoard = %ActiveBoard
 @onready var _storage_board: ItemGridBoard = %StorageBoard
 @onready var _active_occupancy_label: Label = %ActiveOccupancyLabel
+@onready var _active_growth_label: Label = %ActiveGrowthLabel
 @onready var _storage_occupancy_label: Label = %StorageOccupancyLabel
 @onready var _upgrade_panel: UpgradePanel = %UpgradePanel
 @onready var _window_manager: InventoryWindowManager = %WindowManager
@@ -71,6 +72,8 @@ func _ready() -> void:
 	GameState.dungeon_loot_lost.connect(_on_dungeon_loot_lost)
 	GameState.grid_changed.connect(_on_grid_changed)
 	GameState.load_state_changed.connect(_on_load_state_changed)
+	GameState.boss_records_changed.connect(_update_growth_goal)
+	_update_growth_goal()
 	_update_occupancy()
 	_open_mode_button.pressed.connect(_on_open_mode_pressed)
 	_bulk_salvage_button.text = salvage_ui_config.bulk_open_button
@@ -295,6 +298,18 @@ func _update_occupancy() -> void:
 			labels[grid_name].text = _build_occupancy_text(grid_name)
 
 
+## Was das aktive Raster als Nächstes wachsen lässt (PRD Gold 3.4b).
+func _update_growth_goal() -> void:
+	var goal_text := ""
+	if GameState.has_game():
+		goal_text = ActiveGridGrowth.describe_next_goal(
+			GameState.save_data.boss_records,
+			GameState.game_content.inventory_grid_config.active_grid_growth
+		)
+	_active_growth_label.text = goal_text
+	_active_growth_label.visible = not goal_text.is_empty()
+
+
 func _build_occupancy_text(grid_name: GridLayouts.GridName) -> String:
 	var game_content := GameState.game_content
 	var holdings := GameState.save_data.holdings
@@ -342,6 +357,7 @@ func _on_open_mode_pressed() -> void:
 
 func _on_load_state_changed(_new_state: int) -> void:
 	_update_occupancy()
+	_update_growth_goal()
 
 
 func _on_grid_changed() -> void:

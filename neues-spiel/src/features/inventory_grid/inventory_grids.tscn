@@ -48,6 +48,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"InventoryDimLabel"
 
+[node name="ActiveGrowthLabel" type="Label" parent="Row/ActivePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+autowrap_mode = 3
+
 [node name="StoragePanel" parent="Row" instance=ExtResource("3_panel")]
 unique_name_in_owner = true
 layout_mode = 2
