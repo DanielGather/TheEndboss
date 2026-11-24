@@ -22,6 +22,7 @@ var _caption_text: String = ""
 @onready var _caption: Label = %Caption
 @onready var _occupancy_label: Label = %OccupancyLabel
 @onready var _merge_all_button: Button = %MergeAllButton
+@onready var _collect_button: Button = %CollectButton
 
 
 ## Legt fest, welche Tasche (oder welches Fach einer Station) gezeigt wird und, wenn nötig, eine
@@ -39,6 +40,7 @@ func _ready() -> void:
 		_merge_all_button.text = essence_config.merge_all_button_text
 		_merge_all_button.tooltip_text = essence_config.merge_all_tooltip
 	_merge_all_button.pressed.connect(_on_merge_all_pressed)
+	_collect_button.pressed.connect(_on_collect_pressed)
 	GameState.grid_changed.connect(_update)
 	GameState.load_state_changed.connect(_update.unbind(1))
 	_update()
@@ -68,6 +70,33 @@ func _update() -> void:
 	)
 	_occupancy_label.visible = GameState.game_content.feature_flags.inventory_labels
 	_merge_all_button.visible = GameState.is_essence_merge_bag(bag_instance_id)
+	_update_collect_button()
+
+
+## Der Knopf "Erz einsammeln" steht nur bei Taschen, die etwas einsammeln.
+func _update_collect_button() -> void:
+	var bag_def := BagCollect.find_collecting_bag_def(
+		GameState.save_data.holdings, bag_instance_id, GameState.game_content
+	)
+	_collect_button.visible = bag_def != null
+	if bag_def == null:
+		return
+	_collect_button.text = bag_def.collect_button_text
+	_collect_button.tooltip_text = bag_def.collect_tooltip
+
+
+func _on_collect_pressed() -> void:
+	var outcome := GameState.collect_into_bag(bag_instance_id)
+	if not outcome.is_ok:
+		AudioService.play(SoundEvent.Id.UI_DENY)
+		get_board().move_rejected.emit(outcome.message)
+		return
+	AudioService.play(SoundEvent.Id.UI_ITEM_PLACED)
+	var plan := outcome as BulkTransferPlan
+	if plan.leftover_count > 0:
+		get_board().toast_requested.emit(ui_config.toast_partial_text)
+		return
+	get_board().toast_requested.emit(ui_config.toast_collected_format % plan.moved_count)
 
 
 ## "Alles zusammenführen" in der Essenz-Tasche; das Raster meldet das Ergebnis.

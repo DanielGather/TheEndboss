@@ -30,3 +30,10 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 theme_type_variation = &"SecondaryButton"
+
+[node name="CollectButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SecondaryButton"
