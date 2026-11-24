@@ -5,11 +5,6 @@ extends VBoxContainer
 ## Rückfrage. Welche Stücke es sind, entscheidet `ItemSalvage.find_bulk_candidates` über
 ## `GameState`; das Fenster hält nur die Wahl der Oberfläche. Texte: `SalvageUiConfig`.
 
-## Die Qualitäten, die zur Wahl stehen (Meisterwerke und Kunstwerke nie).
-const OFFERED_TIERS: Array[ItemQuality.Tier] = [
-	ItemQuality.Tier.NORMAL, ItemQuality.Tier.GOOD, ItemQuality.Tier.FINE
-]
-
 ## Texte des Einschmelzens.
 @export var ui_config: SalvageUiConfig
 
@@ -33,9 +28,9 @@ func _ready() -> void:
 	_salvage_button.text = ui_config.bulk_salvage_button
 	_confirm_button.text = ui_config.confirm_button
 	_cancel_button.text = ui_config.cancel_button
-	for tier in OFFERED_TIERS:
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
 		_tier_option.add_item(_get_tier_name(tier), tier)
-	_tier_option.select(OFFERED_TIERS.find(ui_config.bulk_default_max_tier))
+	_tier_option.select(_tier_option.get_item_index(ui_config.bulk_default_max_tier))
 	_tier_option.item_selected.connect(_on_choice_changed.unbind(1))
 	_include_upgraded_check.toggled.connect(_on_choice_changed.unbind(1))
 	_salvage_button.pressed.connect(_on_salvage_pressed)
@@ -50,7 +45,7 @@ func _ready() -> void:
 ## Die Stücke, die mit der aktuellen Wahl eingeschmolzen würden.
 func get_candidate_ids() -> Array[String]:
 	return GameState.find_bulk_salvage_candidates(
-		OFFERED_TIERS[_tier_option.selected], _include_upgraded_check.button_pressed
+		_tier_option.get_selected_id() as ItemQuality.Tier, _include_upgraded_check.button_pressed
 	)
 
 
@@ -103,12 +98,27 @@ func _on_choice_changed() -> void:
 
 
 func _on_salvage_pressed() -> void:
-	_confirm_label.text = ui_config.bulk_confirm_format.format(
-		{"count": get_candidate_ids().size()}
-	)
+	var candidate_ids := get_candidate_ids()
+	var question_lines: Array[String] = [
+		ui_config.bulk_confirm_format.format({"count": candidate_ids.size()})
+	]
+	var valuable_count := _count_valuable(candidate_ids)
+	if valuable_count > 0:
+		question_lines.append(ui_config.bulk_valuable_format.format({"count": valuable_count}))
+	_confirm_label.text = "\n".join(question_lines)
 	_salvage_button.visible = false
 	_confirm_box.visible = true
 	_fit_window.call_deferred()
+
+
+## Wie viele dieser Stücke Meisterwerke oder Kunstwerke sind.
+func _count_valuable(instance_ids: Array[String]) -> int:
+	var valuable_count := 0
+	for instance_id in instance_ids:
+		var tier := ItemQuality.get_tier(GameState.save_data.item_qualities, instance_id)
+		if tier >= ItemQuality.Tier.MASTERWORK:
+			valuable_count += 1
+	return valuable_count
 
 
 func _on_confirm_pressed() -> void:

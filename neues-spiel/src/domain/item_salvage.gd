@@ -17,7 +17,7 @@ static func get_yield(
 	var config := game_content.salvage_config
 	var salvage_yield := SalvageYield.create_empty()
 	salvage_yield.essences[config.get_essence_item_id(tier)] = 1
-	var recipe := _find_recipe(item_id, game_content)
+	var recipe := find_recipe(item_id, game_content)
 	if recipe == null:
 		return salvage_yield
 	for recipe_input in recipe.inputs:
@@ -31,9 +31,9 @@ static func get_yield(
 
 
 ## Die Stücke für das Massen-Einschmelzen (PRD Einschmelzen 3.4), in der Reihenfolge Lager, dann
-## Taschen: Ausrüstung bis zur Stufe `max_tier` (höchstens Erlesen), ohne geprägtes Relikt, ohne
+## Taschen: Ausrüstung bis zur Stufe `max_tier` (Kunstwerk = alle), ohne geprägtes Relikt, ohne
 ## Upgrade-Stufe (außer `include_upgraded`). Nie dabei: das aktive Raster und die Fächer der
-## Stationen, Meisterwerke und Kunstwerke.
+## Stationen.
 static func find_bulk_candidates(
 	state: CraftingState,
 	item_upgrades: Dictionary[String, int],
@@ -42,7 +42,6 @@ static func find_bulk_candidates(
 	include_upgraded: bool,
 	game_content: GameContent
 ) -> Array[String]:
-	var highest_tier := mini(max_tier, ItemQuality.Tier.FINE)
 	var entries: Array[GridItemEntry] = []
 	entries.append_array(state.holdings.storage_grid)
 	for container_id in state.holdings.bag_contents:
@@ -54,7 +53,7 @@ static func find_bulk_candidates(
 		var instance_id := grid_entry.instance_id
 		if not game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
 			continue
-		if ItemQuality.get_tier(state.item_qualities, instance_id) > highest_tier:
+		if ItemQuality.get_tier(state.item_qualities, instance_id) > max_tier:
 			continue
 		if not include_upgraded and item_upgrades.get(instance_id, 0) > 0:
 			continue
@@ -149,7 +148,7 @@ static func apply_salvage(
 
 
 ## Das Schmiede- oder Juwelier-Rezept, das dieses Item herstellt, oder null.
-static func _find_recipe(item_id: String, game_content: GameContent) -> SmithingRecipeDef:
+static func find_recipe(item_id: String, game_content: GameContent) -> SmithingRecipeDef:
 	for recipe in game_content.smithing_recipes:
 		if recipe.output_item_id == item_id:
 			return recipe

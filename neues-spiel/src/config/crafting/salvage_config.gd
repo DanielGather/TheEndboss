@@ -35,8 +35,8 @@ extends Resource
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
 	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Verbessern-Fenster.",
 	(
-		"Viele auf einmal: „Einschmelzen…“ unter dem Lager, bis Erlesen. Nie dabei sind"
-		+ " Meisterwerke, Kunstwerke, Stücke mit Relikt und das aktive Raster."
+		"Viele auf einmal: „Einschmelzen…“ unter dem Lager, bis zur gewählten Qualität. Nie"
+		+ " dabei sind Stücke mit Relikt und das aktive Raster."
 	),
 ]
 ## Überschrift der Liste, welche Essenz jede Qualität bringt.

@@ -46,7 +46,7 @@ func _button(content: Control, unique_name: String) -> Button:
 	return content.get_node("%" + unique_name) as Button
 
 
-func test_the_choice_offers_normal_to_fine_and_starts_at_good() -> void:
+func test_the_choice_offers_every_quality_and_starts_at_good() -> void:
 	_start()
 	var content := _build()
 
@@ -54,7 +54,7 @@ func test_the_choice_offers_normal_to_fine_and_starts_at_good() -> void:
 	var names: Array[String] = []
 	for index in option.item_count:
 		names.append(option.get_item_text(index))
-	assert_eq(names.size(), 3)
+	assert_eq(names, ["Normal", "Gut", "Erlesen", "Meisterwerk", "Kunstwerk"] as Array[String])
 	assert_eq(option.selected, 1, "Gut")
 
 
@@ -103,6 +103,31 @@ func test_salvaging_asks_first_and_then_takes_the_storage_items_only() -> void:
 	)
 	assert_eq(_text(content, "PreviewLabel"), "Nichts zum Einschmelzen.")
 	assert_true(_button(content, "SalvageButton").disabled)
+
+
+# Neu (Daniel 24.11.2026): Alle Qualitäten wählbar; die Rückfrage nennt Meisterwerke und Kunstwerke.
+func test_the_question_warns_of_masterworks_and_artworks() -> void:
+	_start()
+	var qualities: Dictionary[String, int] = {"hat-1": ItemQuality.Tier.MASTERWORK}
+	start_game_with(
+		GameState.save_data.with_quality_data(
+			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
+		)
+	)
+	var content := _build()
+	assert_eq(content.get_candidate_ids(), ["hat-2"] as Array[String])
+	_button(content, "SalvageButton").pressed.emit()
+	assert_false(_text(content, "ConfirmLabel").contains("Meisterwerk"))
+
+	var option := content.get_node("%TierOption") as OptionButton
+	option.select(ItemQuality.Tier.ARTWORK)
+	option.item_selected.emit(ItemQuality.Tier.ARTWORK)
+	_button(content, "SalvageButton").pressed.emit()
+
+	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2"] as Array[String])
+	assert_string_contains(
+		_text(content, "ConfirmLabel"), "Darunter 1 Meisterwerk(e) oder Kunstwerk(e)!"
+	)
 
 
 func test_cancelling_keeps_everything() -> void:

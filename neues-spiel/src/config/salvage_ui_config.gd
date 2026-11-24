@@ -39,14 +39,13 @@ extends Resource
 @export var bulk_window_title: String = "Einschmelzen"
 ## Beschriftung der Wahl, bis zu welcher Qualität eingeschmolzen wird.
 @export var bulk_max_tier_label: String = "Bis Qualität"
-## Vorgewählte höchste Qualität (höchstens Erlesen; Meisterwerke und Kunstwerke nie).
+## Vorgewählte höchste Qualität (höchstens Erlesen, damit Meisterwerke und Kunstwerke nie aus
+## Versehen dabei sind; wählbar sind alle).
 @export var bulk_default_max_tier: ItemQuality.Tier = ItemQuality.Tier.GOOD
 ## Häkchen, das auch verbesserte Stücke mitnimmt.
 @export var bulk_include_upgraded: String = "Auch verbesserte Stücke"
 ## Hinweis, was nie dabei ist.
-@export var bulk_never_note: String = (
-	"Nie dabei: Meisterwerke, Kunstwerke, Stücke mit Relikt " + "und das aktive Raster."
-)
+@export var bulk_never_note: String = "Nie dabei: Stücke mit Relikt und das aktive Raster."
 ## Erste Zeile der Vorschau; Platzhalter `{count}` (Zahl der Stücke).
 @export var bulk_count_format: String = "{count} Stück(e) aus Lager und Taschen bringen:"
 ## Vorschau, wenn kein Stück passt.
@@ -56,6 +55,8 @@ extends Resource
 ## Rückfrage; Platzhalter `{count}`.
 @export
 var bulk_confirm_format: String = "{count} Stück(e) wirklich einschmelzen? Das ist endgültig."
+## Warnung der Rückfrage, wenn Meisterwerke oder Kunstwerke dabei sind; Platzhalter `{count}`.
+@export var bulk_valuable_format: String = "Darunter {count} Meisterwerk(e) oder Kunstwerk(e)!"
 
 
 ## Der Name eines Berufs in der XP-Zeile.
@@ -95,6 +96,7 @@ func validate() -> Array[String]:
 		"xp_format": [xp_format, ["{xp}", "{skill}"]],
 		"bulk_count_format": [bulk_count_format, ["{count}"]],
 		"bulk_confirm_format": [bulk_confirm_format, ["{count}"]],
+		"bulk_valuable_format": [bulk_valuable_format, ["{count}"]],
 	}
 	for template_name in templates:
 		var template: String = templates[template_name][0]

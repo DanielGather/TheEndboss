@@ -61,10 +61,13 @@ func test_bulk_up_to_fine_takes_fine_items_too() -> void:
 	assert_eq(_bulk(state, TIER.FINE), _ids(["hat-1", "hat-2", "boss-1", "ring-1"]))
 
 
-func test_bulk_never_takes_masterworks_or_artworks() -> void:
+# Geändert (Daniel 24.11.2026): Bis Kunstwerk wählbar, dann ist alles dabei.
+func test_bulk_takes_masterworks_and_artworks_only_up_to_the_chosen_tier() -> void:
 	var state := _state({"hat-1": TIER.MASTERWORK, "hat-2": TIER.ARTWORK})
 
-	assert_eq(_bulk(state, TIER.ARTWORK), _ids(["boss-1", "ring-1"]))
+	assert_eq(_bulk(state, TIER.FINE), _ids(["boss-1", "ring-1"]))
+	assert_eq(_bulk(state, TIER.MASTERWORK), _ids(["hat-1", "boss-1", "ring-1"]))
+	assert_eq(_bulk(state, TIER.ARTWORK), _ids(["hat-1", "hat-2", "boss-1", "ring-1"]))
 
 
 func test_upgraded_items_only_with_the_checkbox() -> void:
