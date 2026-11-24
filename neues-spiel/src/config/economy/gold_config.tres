@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GoldConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/economy/gold_config.gd" id="1_gold"]
+
+[resource]
+script = ExtResource("1_gold")
+material_values = Dictionary[String, int]({
+"ingot_copper": 2,
+"ingot_iron": 10,
+"ingot_mithril": 50
+})
+loot_values = Dictionary[String, int]({
+"deathknight_amulet": 120,
+"deathknight_boots": 120,
+"deathknight_gauntlets": 120,
+"deathknight_greaves": 120,
+"deathknight_harness": 120,
+"deathknight_helm": 120,
+"deathknight_pauldrons": 120,
+"deathknight_signet": 120,
+"warlock_boots": 40,
+"warlock_chestplate": 40,
+"warlock_claws": 40,
+"warlock_gloves": 40,
+"warlock_helm": 40,
+"warlock_necklace": 40,
+"warlock_pauldrons": 40,
+"warlock_ring": 40,
+"warlock_treads": 40,
+"warlock_trousers": 40
+})

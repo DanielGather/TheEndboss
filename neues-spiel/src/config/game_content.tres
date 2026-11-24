@@ -116,6 +116,7 @@
 [ext_resource type="Resource" path="res://src/config/items/essence_superior.tres" id="910_ess4"]
 [ext_resource type="Resource" path="res://src/config/items/essence_glorious.tres" id="910_ess5"]
 [ext_resource type="Resource" path="res://src/config/crafting/salvage_config.tres" id="911_salvage"]
+[ext_resource type="Resource" path="res://src/config/economy/gold_config.tres" id="914_gold"]
 [ext_resource type="Resource" path="res://src/config/crafting/essence_config.tres" id="912_essences"]
 [ext_resource type="Resource" path="res://src/config/items/bag_essence.tres" id="913_bag"]
 [ext_resource type="Resource" path="res://src/config/forge_config.tres" id="909_forgecfg"]
@@ -164,6 +165,7 @@ smelter_config = ExtResource("905_smelter")
 forge_config = ExtResource("909_forgecfg")
 salvage_config = ExtResource("911_salvage")
 essence_config = ExtResource("912_essences")
+gold_config = ExtResource("914_gold")
 item_upgrade_config = ExtResource("29_w7n2d")
 boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003"), ExtResource("47_be004")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002"), ExtResource("960_dkloot")])

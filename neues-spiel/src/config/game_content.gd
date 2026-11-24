@@ -50,6 +50,8 @@ extends Resource
 @export var salvage_config: SalvageConfig
 ## Die Stufen der Essenzen (PRD Essenzen 2). `null` = keine Essenzen (z. B. im kleinen Test-Inhalt).
 @export var essence_config: EssenceConfig
+## Goldwerte beim Verkaufen (PRD Gold). `null` = kein Verkaufen (z. B. im kleinen Test-Inhalt).
+@export var gold_config: GoldConfig
 
 @export_group("Upgrades")
 ## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
@@ -265,6 +267,7 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_stations())
 	problems.append_array(_validate_salvage())
 	problems.append_array(_validate_essences())
+	problems.append_array(_validate_gold())
 	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
@@ -344,6 +347,29 @@ func _validate_salvage() -> Array[String]:
 		var essence_id := salvage_config.get_essence_item_id(tier)
 		if not get_item(essence_id) is StackableItemDef:
 			problems.append('salvage_config: Essenz "%s" ist kein Material.' % essence_id)
+	return problems
+
+
+## Die Goldwerte, wenn es eine Config gibt: Ihre Items gibt es, und jede Ausrüstung hat einen Wert
+## (aus ihrem Rezept oder einen eigenen).
+func _validate_gold() -> Array[String]:
+	var problems: Array[String] = []
+	if gold_config == null:
+		return problems
+	_append_prefixed(problems, "gold_config", gold_config.validate())
+	for item_id: String in gold_config.material_values.keys() + gold_config.loot_values.keys():
+		if get_item(item_id) == null:
+			problems.append('gold_config: Das Item "%s" gibt es nicht.' % item_id)
+	for item in items:
+		if not item is GridEquipmentItemDef or gold_config.loot_values.has(item.id):
+			continue
+		var recipe := ItemSalvage.find_recipe(item.id, self)
+		if recipe == null:
+			problems.append('gold_config: "%s" hat weder Rezept noch Wert.' % item.id)
+			continue
+		for recipe_input in recipe.inputs:
+			if not gold_config.material_values.has(recipe_input.item_id):
+				problems.append('gold_config: "%s" hat keinen Wert.' % recipe_input.item_id)
 	return problems
 
 
