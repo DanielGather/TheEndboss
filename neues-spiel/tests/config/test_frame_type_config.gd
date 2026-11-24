@@ -91,3 +91,41 @@ func test_ids_are_unique_and_there_is_at_least_one_type() -> void:
 
 	assert_has(twice.validate(), 'types[1]: doppelte id "a".')
 	assert_has(_config([] as Array[FrameTypeDef]).validate(), "types ist leer.")
+
+
+# Neu (Daniel 24.11.2026): Jeder Typ hat seine eigene Farbe, deutlich anders als die der anderen und
+# auf dem dunklen Grund des Griffs lesbar (Regel 14: mindestens 4,5 : 1).
+func test_each_type_has_its_own_readable_color() -> void:
+	var config := load(CONFIG_PATH) as FrameTypeConfig
+	var ui_config := load("res://src/config/frame_ui_config.tres") as FrameUiConfig
+
+	for index in config.types.size():
+		var type_def := config.types[index]
+		assert_gte(
+			_contrast(type_def.accent_color, ui_config.handle_background_color), 4.5, type_def.id
+		)
+		for other_type: FrameTypeDef in config.types.slice(index + 1):
+			var difference := _distance(type_def.accent_color, other_type.accent_color)
+			assert_gt(difference, 0.2, "%s und %s" % [type_def.id, other_type.id])
+
+
+func test_a_transparent_type_color_is_rejected() -> void:
+	var type_def := _type("a", [Stats.StatKey.MAX_HP])
+	type_def.accent_color = Color.TRANSPARENT
+
+	assert_has(
+		type_def.validate(), "accent_color ist durchsichtig: Die Umrandung wäre nicht zu sehen."
+	)
+
+
+func _distance(first: Color, second: Color) -> float:
+	return Vector3(first.r, first.g, first.b).distance_to(Vector3(second.r, second.g, second.b))
+
+
+func _contrast(first: Color, second: Color) -> float:
+	var first_luminance := first.srgb_to_linear().get_luminance()
+	var second_luminance := second.srgb_to_linear().get_luminance()
+	return (
+		(maxf(first_luminance, second_luminance) + 0.05)
+		/ (minf(first_luminance, second_luminance) + 0.05)
+	)

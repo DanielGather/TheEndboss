@@ -2,7 +2,8 @@ extends FrameBoardTestCase
 
 # Neu, ohne Vorbild in TheIdle (Wunsch von Daniel vom 22.11.2026, PRD_Rahmen_Umrandung 4): Im
 # aktiven Raster zeichnet ein Rahmen keine Felder mehr. Die Rahmen-Ebene über den Items zieht eine
-# dünne goldene Linie um seine Bonusfläche und zeichnet an ihrer oberen linken Ecke einen Griff mit
+# dünne Linie in der Farbe seines Typs (24.11.2026)
+# um seine Bonusfläche und zeichnet an ihrer oberen linken Ecke einen Griff mit
 # Symbol; nur der Griff fängt die Maus (Ziehen, Umschalt + Klick, Infokasten), mit dem Zeiger zum
 # Verschieben. Fährt die Maus auf den Griff, hebt die Ebene die Umrandung hervor. Seit 23.11.2026
 # (Daniel) sieht ein Rahmen im Lager genauso aus; dort belegt er seine Fläche, sie ist getönt und
@@ -89,8 +90,23 @@ func test_dragging_a_frame_in_the_active_grid_previews_its_area() -> void:
 	assert_true(board.get_frame_layer().highlight_cells.is_empty(), "keine zweite Tönung")
 
 
-func test_the_outline_color_is_gold_and_thin() -> void:
+func test_the_outline_of_the_shape_preview_is_gold_and_thin() -> void:
 	assert_eq(frame_ui_config.validate(), [] as Array[String])
 	assert_gt(frame_ui_config.outline_color.r, frame_ui_config.outline_color.b, "golden")
 	assert_lte(frame_ui_config.outline_width_px, 2.0)
 	assert_not_null(frame_ui_config.handle_icon)
+
+
+# Neu (Daniel 24.11.2026): Linie und Griff haben die Farbe des Typs, im aktiven Raster und im Lager.
+func test_a_frame_has_the_color_of_its_type_in_both_grids() -> void:
+	_start_with_hat_in_the_frame()
+	var base := GameState.save_data
+	var types: Dictionary[String, String] = {FRAME: "krit", STORAGE_FRAME: "fluss"}
+	start_game_with(base.with_meta_progression(base.meta_progression.with_frame_types(types)))
+	var type_config := GameState.game_content.frame_types
+
+	var active := build_board(GridLayouts.GridName.ACTIVE).get_frame_displays()[0]
+	var storage := build_board(GridLayouts.GridName.STORAGE).get_frame_displays()[0]
+
+	assert_eq(active.accent_color, type_config.get_type("krit").accent_color)
+	assert_eq(storage.accent_color, type_config.get_type("fluss").accent_color)

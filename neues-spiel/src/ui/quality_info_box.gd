@@ -105,12 +105,14 @@ func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> v
 	_frames_hint_label.text = " ".join(hint_lines)
 	_frame_type_list.columns = config.info_effect_columns
 	_frame_type_entries = FrameTypeTexts.build_type_entries(frame_types)
-	for entry in _frame_type_entries:
+	for index in _frame_type_entries.size():
+		var entry := _frame_type_entries[index]
 		var type_cell := VBoxContainer.new()
 		type_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_label := Label.new()
 		name_label.text = entry[0]
 		name_label.theme_type_variation = &"AccentLabel"
+		name_label.add_theme_color_override(&"font_color", frame_types.types[index].accent_color)
 		type_cell.add_child(name_label)
 		var bonus_label := Label.new()
 		bonus_label.text = entry[1]

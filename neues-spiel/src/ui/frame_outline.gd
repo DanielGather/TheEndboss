@@ -2,7 +2,7 @@ class_name FrameOutline
 extends RefCounted
 ## Die Außenkanten einer Rahmen-Fläche als Linien (PRD_Rahmen_Umrandung 4): Kanten zu einer Zelle,
 ## die nicht zur Fläche gehört. Raster (`FrameBonusLayer`) und Formvorschau
-## (`FramePatternPreview`) zeichnen damit dieselbe goldene Umrandung.
+## (`FramePatternPreview`) zeichnen damit dieselbe Umrandung.
 
 
 ## Je Außenkante ein Paar von Punkten in Pixeln; `origin` ist die linke obere Ecke der Zelle 0, 0.

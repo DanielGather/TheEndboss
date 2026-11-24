@@ -26,8 +26,9 @@ extends Resource
 @export var fill_label_color: Color = Color.WHITE
 
 @export_group("Umrandung (aktives Raster)")
-## Im aktiven Raster liegt ein Rahmen als Umrandung (PRD_Rahmen_Umrandung 4, Wunsch von Daniel vom
-## 22.11.2026): Farbe der dünnen Linie um seine Bonusfläche (Gold).
+## Rahmen liegen als Umrandung (PRD_Rahmen_Umrandung 4, Wunsch von Daniel vom 22.11.2026): Farbe der
+## dünnen Linie in der Formvorschau, solange der Typ noch nicht gewürfelt ist (Gold). Ein Rahmen im
+## Raster hat die Farbe seines Typs (`FrameTypeDef.accent_color`), auch sein Griff.
 @export var outline_color: Color = Color("e5b84c")
 ## Breite dieser Linie in Pixeln.
 @export var outline_width_px: float = 2.0
@@ -39,14 +40,10 @@ extends Resource
 ## Kantenlänge des Griffs an der oberen linken Ecke der Fläche, in Pixeln; seine Mitte liegt auf der
 ## Ecke. Nur er nimmt die Maus an (Ziehen, Umschalt + Klick, Infokasten).
 @export var handle_size_px: int = 20
-## Symbol auf dem Griff (Lucide, weiß; die Farben unten färben es).
+## Symbol auf dem Griff (Lucide, weiß; die Farbe des Typs färbt es).
 @export var handle_icon: Texture2D = preload("res://assets/icons/lucide/move.svg")
 ## Hintergrund des Griffs.
 @export var handle_background_color: Color = Color("1d1a12")
-## Farbe des Symbols und des Rands am Griff.
-@export var handle_icon_color: Color = Color("e5b84c")
-## Hintergrund des Griffs, solange die Maus darauf steht.
-@export var handle_hover_background_color: Color = Color("e5b84c")
 ## Farbe des Symbols, solange die Maus auf dem Griff steht.
 @export var handle_hover_icon_color: Color = Color("1d1a12")
 

@@ -19,6 +19,8 @@ var is_complete: bool = false
 var is_dimmed: bool = false
 ## Als Umrandung mit Griff (aktives Raster, PRD_Rahmen_Umrandung 4) statt als Felder.
 var is_outline: bool = false
+## Farbe des Rahmen-Typs (`FrameTypeDef.accent_color`) für Linie, Griff und getönte Fläche.
+var accent_color: Color = Color.WHITE
 
 
 static func create(
@@ -28,7 +30,8 @@ static func create(
 	text_of_fill: String,
 	complete: bool,
 	dimmed: bool,
-	outline: bool = false
+	outline: bool = false,
+	type_color: Color = Color.WHITE
 ) -> FrameDisplay:
 	var display := FrameDisplay.new()
 	display.instance_id = frame_instance_id
@@ -38,6 +41,7 @@ static func create(
 	display.is_complete = complete
 	display.is_dimmed = dimmed
 	display.is_outline = outline
+	display.accent_color = type_color
 	return display
 
 

@@ -23,8 +23,8 @@ extends Resource
 ## Die Regeln als Zeilen; `{single}`, `{double}`, `{complete}`, `{full_grid}` die Boni in Prozent.
 @export var info_rules_lines: Array[String] = [
 	(
-		"Rahmen stellt der Juwelier her. Sie liegen als goldene Umrandung mit Griff; es zählt nur"
-		+ " ihre Fläche."
+		"Rahmen stellt der Juwelier her. Sie liegen als Umrandung mit Griff in der Farbe ihres"
+		+ " Typs; es zählt nur ihre Fläche."
 	),
 	(
 		"Im aktiven Raster belegt ein Rahmen keine Felder: Items liegen in seiner Fläche, nur die"

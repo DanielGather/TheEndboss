@@ -1,7 +1,8 @@
 class_name FramePatternPreview
 extends Control
 ## Kleine Vorschau der Form eines Items. Ein Rahmen zeigt nur seine Fläche, getönt und mit der
-## goldenen Umrandung wie im Raster (Daniel 23.11.2026; seine Rahmenfelder belegen nirgends etwas),
+## goldenen Umrandung (Daniel 23.11.2026; Typ und Farbe sind noch nicht gewürfelt;
+## seine Rahmenfelder belegen nirgends etwas),
 ## jedes andere Item seine Felder. Gezeichnet wird aus `ItemShape.get_cells()` und
 ## `get_bonus_cells()`; Farben und Feldgröße stehen in der `FrameUiConfig`. Der Baustein kennt
 ## weder Spielstand noch Item, er zeigt nur die Form, die er bekommt.

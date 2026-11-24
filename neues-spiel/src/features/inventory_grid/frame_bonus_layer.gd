@@ -9,7 +9,8 @@ extends Control
 ##
 ## Im aktiven Raster liegt ein Rahmen als Umrandung (PRD_Rahmen_Umrandung 4, Wunsch von Daniel vom
 ## 22.11.2026, `FrameDisplay.is_outline`): Statt getönter Felder zieht die Schicht eine dünne
-## goldene Linie um die Außenkanten der Fläche und zeichnet über allen Linien den Griff mit Symbol
+## Linie in der Farbe des Typs (Daniel 24.11.2026)
+## um die Außenkanten der Fläche und zeichnet über allen Linien den Griff mit Symbol
 ## an ihrer oberen linken Ecke. Steht die Maus auf dem Griff (`show_hovered`), wird die Linie
 ## breiter und der Griff hell; ein voller Rahmen leuchtet um die Linie. Der Füllstand steht dann im
 ## Infokasten des Griffs statt im Raster. Ein voller Rahmen leuchtet auf seiner ganzen Fläche, und
@@ -113,8 +114,10 @@ func _draw() -> void:
 	for frame in frames:
 		if frame.is_outline:
 			if frame.is_dimmed:
+				var area_color := frame.accent_color
+				area_color.a = _frame_ui_config.bonus_cell_color.a
 				for cell in frame.bonus_cells:
-					draw_rect(_cell_rect(cell), _frame_ui_config.bonus_cell_color)
+					draw_rect(_cell_rect(cell), area_color)
 			_draw_outline(frame)
 			continue
 		_draw_bonus_cells(frame)
@@ -162,7 +165,7 @@ func _draw_outline(frame: FrameDisplay) -> void:
 		for edge in edges:
 			draw_line(edge[0], edge[1], glow_color, _frame_ui_config.outline_glow_width_px)
 	for edge in edges:
-		draw_line(edge[0], edge[1], _frame_ui_config.outline_color, width)
+		draw_line(edge[0], edge[1], frame.accent_color, width)
 
 
 ## Der Griff: ein kleines Feld mit Rand und Symbol, mittig auf der Ecke der Fläche; hell, solange
@@ -172,13 +175,13 @@ func _draw_handle(frame: FrameDisplay) -> void:
 	rect.position += _origin
 	var is_hovered := frame.instance_id == hovered_frame_id
 	var background := _frame_ui_config.handle_background_color
-	var icon_color := _frame_ui_config.handle_icon_color
+	var icon_color := frame.accent_color
 	if is_hovered:
-		background = _frame_ui_config.handle_hover_background_color
+		background = frame.accent_color
 		icon_color = _frame_ui_config.handle_hover_icon_color
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
-	style.border_color = _frame_ui_config.handle_icon_color
+	style.border_color = frame.accent_color
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(int(rect.size.x / 4.0))
 	draw_style_box(style, rect)

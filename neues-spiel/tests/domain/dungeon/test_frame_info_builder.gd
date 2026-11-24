@@ -31,6 +31,11 @@ func test_the_page_has_rules_and_every_type() -> void:
 	var type_lines := _lines(sections[1])
 	assert_eq(type_lines.size(), 14, "Hinweis und 13 Typen")
 	assert_eq(type_lines[1], "Leben (9,5 %): Leben +25 %")
+	assert_eq(
+		sections[1].lines[1].swatch_color,
+		content.frame_types.get_type("leben").accent_color,
+		"Farbpunkt wie die Umrandung"
+	)
 	assert_has(type_lines, "Krit (4,8 %): Kritische Trefferchance und Kritischer Schaden +15 %")
 
 

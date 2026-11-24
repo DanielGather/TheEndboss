@@ -13,6 +13,7 @@
 - Neu: Das „i“ des Juweliers erklärt die Rahmen-Typen: alle 13 Typen mit ihrer Würfel-Chance und Wirkung (ein Wert +25 %, zwei Werte je +15 %), dazu volle Fläche (+10 %) und voll umrahmtes Raster (+10 % auf alle Werte)
 - Neu: Seite „Rahmen“ im Regeln-Fenster: wie Rahmen liegen (Umrandung, Fläche, im Lager belegt die Fläche), was der Typ bewirkt, volle Fläche und voll umrahmtes Raster, dazu alle Typen mit Würfel-Chance und Wirkung
 - Geändert: Im aktiven Raster liegt ein Item ganz in der Fläche eines Rahmens oder ganz daneben, nie mehr halb; auch ein Rahmen lässt sich nicht so legen, dass er ein Item nur halb einschließt. Nur Items ganz in der Fläche füllen sie. Lag in einem alten Spielstand ein Item halb in einer Fläche, rückt es beim Laden an einen freien Platz
+- Neu: Jeder der 13 Rahmen-Typen hat eine eigene Farbe für Umrandung, Griff und (im Lager) Fläche, so erkennst du ihn auf einen Blick. Das „i“ des Juweliers und die Regeln-Seite „Rahmen“ zeigen dieselben Farben. Der Infokasten nennt den Typ wie bisher
 - Neu: Eine volle Rahmen-Fläche leuchtet golden auf der ganzen Fläche. Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommt das Raster einen goldenen, glänzenden Rand
 - Neu: Eigene Symbole für die sechs Essenzen, vom kleinen Splitter bis zum glorreichen Kristall
 - Behoben: Essenzen landen beim Einsammeln in der Essenz-Tasche statt im Erzbeutel

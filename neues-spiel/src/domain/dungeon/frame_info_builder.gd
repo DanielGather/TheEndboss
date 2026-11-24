@@ -17,7 +17,9 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 
 	var types := InfoSection.create(config.info_types_heading, InfoSection.Category.FRAMES)
 	types.add(InfoLine.create(config.info_types_hint))
-	for entry in FrameTypeTexts.build_type_entries(config):
-		types.add(InfoLine.create("%s: %s" % [entry[0], entry[1]]))
+	var entries := FrameTypeTexts.build_type_entries(config)
+	for index in entries.size():
+		var type_line := InfoLine.create("%s: %s" % [entries[index][0], entries[index][1]])
+		types.add(type_line.with_swatch(config.types[index].accent_color))
 	sections.append(types)
 	return sections

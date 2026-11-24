@@ -502,11 +502,7 @@ func _set_frame_look(
 	if item.frame != null:
 		view.tile_tint = _dim_if_in_storage(frame_ui_config.frame_color)
 		var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
-		var type_def := FrameTypeRoll.resolve(
-			grid_entry.instance_id,
-			GameState.save_data.meta_progression.frame_types,
-			game_content.frame_types
-		)
+		var type_def := _get_frame_type(grid_entry.instance_id)
 		view.extra_tooltip_lines = FrameTooltipLines.for_frame(
 			type_def, item.shape, status, game_content.frame_types, frame_ui_config
 		)
@@ -526,6 +522,14 @@ func _set_frame_look(
 	if _frame_result.is_grid_full:
 		lines.append(FrameTooltipLines.for_full_grid(game_content.frame_types, frame_ui_config))
 	view.extra_tooltip_lines = lines
+
+
+func _get_frame_type(frame_instance_id: String) -> FrameTypeDef:
+	return FrameTypeRoll.resolve(
+		frame_instance_id,
+		GameState.save_data.meta_progression.frame_types,
+		GameState.game_content.frame_types
+	)
 
 
 func _refine_bonus_of(instance_id: String) -> StatBlock:
@@ -618,9 +622,10 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 		frame_shape, item.shape.get_bonus_cells(), placement
 	)
 	var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
+	var type_color := _get_frame_type(grid_entry.instance_id).accent_color
 	if status == null:
 		return FrameDisplay.create(
-			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, true
+			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, true, type_color
 		)
 
 	var fill_format := (
@@ -633,7 +638,8 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 		fill_format % [status.filled_count, status.total_count],
 		status.is_complete,
 		false,
-		true
+		true,
+		type_color
 	)
 
 
