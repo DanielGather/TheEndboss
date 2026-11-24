@@ -43,6 +43,7 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
 			"item_refinements": {},
+			"economy": EconomyState.create_empty().to_dict(),
 		}
 	)
 
@@ -81,7 +82,8 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 			"first_consumable_found": false,
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
-			"item_refinements": {}
+			"item_refinements": {},
+			"economy": EconomyState.create_empty().to_dict()
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
@@ -107,7 +109,8 @@ func test_a_version_13_document_gets_an_empty_list_of_passive_nodes() -> void:
 			"first_consumable_found": false,
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
-			"item_refinements": {}
+			"item_refinements": {},
+			"economy": EconomyState.create_empty().to_dict()
 		}
 	)
 
@@ -134,7 +137,8 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 			"first_consumable_found": false,
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
-			"item_refinements": {}
+			"item_refinements": {},
+			"economy": EconomyState.create_empty().to_dict()
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
@@ -152,7 +156,8 @@ func test_negative_kills_are_rejected() -> void:
 			"first_consumable_found": false,
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
-			"item_refinements": {}
+			"item_refinements": {},
+			"economy": EconomyState.create_empty().to_dict()
 		}
 	)
 
@@ -174,7 +179,8 @@ func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 					"first_consumable_found": false,
 					"relics": RelicHoldings.create_empty().to_dict(),
 					"frame_types": {},
-					"item_refinements": {}
+					"item_refinements": {},
+					"economy": EconomyState.create_empty().to_dict()
 				}
 			)
 		),

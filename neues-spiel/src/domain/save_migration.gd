@@ -51,6 +51,8 @@ const _VERSION_WITH_RELICS: int = 20
 const _VERSION_WITH_FRAME_TYPES: int = 21
 ## Die Version, auf die Dokumente der Version 21 gehoben werden (Veredelung durch Essenzen).
 const _VERSION_WITH_REFINEMENTS: int = 22
+## Die Version, auf die Dokumente der Version 22 gehoben werden (Gold und Ausbauten).
+const _VERSION_WITH_ECONOMY: int = 23
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -103,7 +105,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_frame_types(document)
 	while _read_version(document) == _VERSION_WITH_REFINEMENTS - 1:
 		_upgrade_to_refinements(document)
+	while _read_version(document) == _VERSION_WITH_ECONOMY - 1:
+		_upgrade_to_economy(document)
 	return document
+
+
+## Version 22 → 23 (PRD Gold 5): noch kein Gold, nichts ausgebaut. Ein schon
+## vorhandenes Feld bleibt.
+static func _upgrade_to_economy(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("economy"):
+		meta["economy"] = EconomyState.create_empty().to_dict()
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_ECONOMY
 
 
 ## Version 21 → 22 (PRD Essenzen 4, 5): noch keine Veredelung. Wie bei 7 → 8 wird vorgemerkt, dass

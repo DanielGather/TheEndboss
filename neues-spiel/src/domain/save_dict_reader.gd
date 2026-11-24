@@ -61,6 +61,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"relics",
 	"frame_types",
 	"item_refinements",
+	"economy",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -367,7 +368,8 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label),
 		_read_relics(document["relics"], "%s.relics" % label),
 		_read_string_map(document["frame_types"], "%s.frame_types" % label),
-		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label)
+		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label),
+		_read_economy(document["economy"], "%s.economy" % label)
 	)
 
 
@@ -385,6 +387,17 @@ func _read_item_refinements(raw: Variant, label: String) -> Dictionary[String, I
 			continue
 		refinements[instance_id] = refinement
 	return refinements
+
+
+## Gold und Ausbauten (SAVE_INVALID_META_PROGRESSION, wenn eine Zahl nicht passt).
+func _read_economy(raw: Variant, label: String) -> EconomyState:
+	var economy := EconomyState.from_dict(raw)
+	_require(
+		economy != null,
+		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+		"%s: Gold und Ausbaustufen müssen ganze Zahlen ab 0 sein." % label
+	)
+	return economy if economy != null else EconomyState.create_empty()
 
 
 ## Die Relikte (SAVE_INVALID_RELICS, wenn Schlüssel, Typen oder Würfe nicht passen).

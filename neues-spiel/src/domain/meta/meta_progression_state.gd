@@ -11,7 +11,8 @@ extends RefCounted
 ## 9; `SaveData` ist an der gdlint-Grenze); beide Resets leeren den Bestand wie das Inventar
 ## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10),
 ## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5), seit Schema 22 die
-## Veredelung und Extra-Sockel je Stück (PRD Essenzen 5).
+## Veredelung und Extra-Sockel je Stück (PRD Essenzen 5), seit Schema 23 Gold und Ausbauten
+## (`EconomyState`, PRD Gold 5).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -36,6 +37,8 @@ var relics: RelicHoldings = RelicHoldings.create_empty()
 var frame_types: Dictionary[String, String] = {}
 ## Was Essenzen den Stücken gebracht haben (Instanz-ID -> `ItemRefinement`).
 var item_refinements: Dictionary[String, ItemRefinement] = {}
+## Gold und was damit ausgebaut ist.
+var economy: EconomyState = EconomyState.create_empty()
 
 
 static func create(
@@ -47,7 +50,8 @@ static func create(
 	has_found_first_consumable: bool = false,
 	relic_holdings: RelicHoldings = null,
 	frame_type_ids: Dictionary[String, String] = {},
-	refinements: Dictionary[String, ItemRefinement] = {}
+	refinements: Dictionary[String, ItemRefinement] = {},
+	economy_state: EconomyState = null
 ) -> MetaProgressionState:
 	assert(kill_count >= 0, "Die Gesamt-Kills sind nie negativ: %d" % kill_count)
 	var state := MetaProgressionState.new()
@@ -60,6 +64,7 @@ static func create(
 	state.relics = relic_holdings if relic_holdings != null else RelicHoldings.create_empty()
 	state.frame_types = frame_type_ids.duplicate()
 	state.item_refinements = refinements.duplicate()
+	state.economy = economy_state if economy_state != null else EconomyState.create_empty()
 	return state
 
 
@@ -121,6 +126,13 @@ func with_item_refinements(refinements: Dictionary[String, ItemRefinement]) -> M
 	return state
 
 
+## Dieser Stand mit diesem Gold und diesen Ausbauten.
+func with_economy(economy_state: EconomyState) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.economy = economy_state
+	return state
+
+
 ## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
 func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
@@ -148,7 +160,8 @@ func get_extra_sockets(instance_id: String) -> int:
 	return 0 if refinement == null else refinement.extra_sockets
 
 
-## Eine Kopie mit diesen Werten; Verbrauchsgüter, Relikte, Typen der Rahmen und Veredelung bleiben.
+## Eine Kopie mit diesen Werten; Verbrauchsgüter, Relikte, Typen der Rahmen, Veredelung und
+## Gold bleiben.
 func _copy(
 	kill_count: int, node_ids: PackedStringArray, pity_misses: Dictionary[String, int], iron: bool
 ) -> MetaProgressionState:
@@ -161,5 +174,6 @@ func _copy(
 		first_consumable_found,
 		relics,
 		frame_types,
-		item_refinements
+		item_refinements,
+		economy
 	)

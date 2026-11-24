@@ -66,11 +66,14 @@ extends RefCounted
 ## Version 22 (PRD Essenzen 5): `meta_progression.item_refinements` (Veredelung und Extra-Sockel
 ## je Stück); ein Dokument der Version 21 beginnt leer und bekommt die fehlenden Starter-Taschen.
 ##
+## Version 23 (PRD Gold 5): `meta_progression.economy` (Gold, Ausbaustufen der Taschen und des
+## Lagers); ein Dokument der Version 22 beginnt ohne.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 22
+const SCHEMA_VERSION: int = 23
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -592,6 +595,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"relics": meta_progression.relics.to_dict(),
 		"frame_types": meta_progression.frame_types.duplicate(),
 		"item_refinements": meta_progression.refinements_to_dict(),
+		"economy": meta_progression.economy.to_dict(),
 	}
 
 
