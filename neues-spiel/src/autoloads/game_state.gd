@@ -1144,7 +1144,11 @@ func reset_character_level() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	_commit(save_data.with_meta_progression(MetaProgressionState.create_empty()))
+	_commit(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_kill_count(0).with_passive_nodes(PackedStringArray())
+		)
+	)
 	return Outcome.success()
 
 

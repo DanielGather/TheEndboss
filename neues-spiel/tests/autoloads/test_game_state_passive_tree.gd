@@ -141,6 +141,24 @@ func test_resetting_the_character_level_clears_kills_and_nodes_and_saves() -> vo
 	assert_saved_once()
 
 
+func test_resetting_the_character_level_keeps_gold_and_consumables() -> void:
+	var save_data := _with_kills(55, PackedStringArray([PATH_0]))
+	var stock: Dictionary[String, int] = {"startfunke": 2}
+	start_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_consumables(stock).with_economy(
+				EconomyState.create(70, {}, 1)
+			)
+		)
+	)
+
+	assert_true(game_state.reset_character_level().is_ok)
+
+	assert_eq(game_state.get_meta_progression().consumables, stock)
+	assert_eq(game_state.get_meta_progression().economy.gold_amount, 70)
+	assert_eq(game_state.get_meta_progression().economy.storage_upgrade_level, 1)
+
+
 func test_without_a_game_the_level_cannot_be_reset() -> void:
 	assert_eq(game_state.reset_character_level().code, ErrorCodes.GAME_STATE_NOT_LOADED)
 
