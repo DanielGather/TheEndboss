@@ -39,3 +39,10 @@ func test_the_skill_names_come_from_the_config() -> void:
 
 	assert_eq(config.get_skill_name(Skills.SkillType.SMITHING), "Schmiede")
 	assert_eq(config.get_skill_name(Skills.SkillType.JEWELCRAFTING), "Juwelier")
+
+
+func test_frames_are_never_preselected() -> void:
+	var config := SalvageUiConfig.new()
+	config.bulk_default_kinds = [ItemCategory.Kind.FRAME] as Array[ItemCategory.Kind]
+
+	assert_string_contains(" ".join(config.validate()), "bulk_default_kinds")

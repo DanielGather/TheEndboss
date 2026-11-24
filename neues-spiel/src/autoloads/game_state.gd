@@ -676,7 +676,7 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 ## Die Stücke, die das Massen-Einschmelzen mit dieser Wahl nähme
 ## (`ItemSalvage.find_bulk_candidates`); ohne Spiel keine.
 func find_bulk_salvage_candidates(
-	max_tier: ItemQuality.Tier, include_upgraded: bool
+	max_tier: ItemQuality.Tier, include_upgraded: bool, kinds: Array[ItemCategory.Kind]
 ) -> Array[String]:
 	if not has_game():
 		return [] as Array[String]
@@ -686,6 +686,7 @@ func find_bulk_salvage_candidates(
 		save_data.meta_progression.relics,
 		max_tier,
 		include_upgraded,
+		kinds,
 		game_content
 	)
 

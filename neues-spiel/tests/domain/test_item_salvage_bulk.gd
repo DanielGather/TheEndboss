@@ -5,6 +5,9 @@ extends GutTest
 # das aktive Raster und nie die Fächer einer Station.
 
 const TIER := ItemQuality.Tier
+const ALL_KINDS: Array[ItemCategory.Kind] = [
+	ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL, ItemCategory.Kind.FRAME
+]
 
 
 func _content() -> GameContent:
@@ -45,7 +48,7 @@ func _bulk(
 	relics: RelicHoldings = RelicHoldings.create_empty()
 ) -> Array[String]:
 	return ItemSalvage.find_bulk_candidates(
-		state, item_upgrades, relics, max_tier, include_upgraded, _content()
+		state, item_upgrades, relics, max_tier, include_upgraded, ALL_KINDS, _content()
 	)
 
 

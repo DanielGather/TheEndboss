@@ -1,7 +1,8 @@
 class_name BulkSalvageContent
 extends VBoxContainer
 ## Der Inhalt des Fensters "Einschmelzen und Verkaufen" (PRD Einschmelzen 3.4, PRD Gold 4): bis zu
-## welcher Qualität, ob verbesserte Stücke mitgehen, die Vorschau (Zahl der Stücke und Ertrag) und
+## welcher Qualität, welche Arten (Ausrüstung, Schmuck, Rahmen),
+## ob verbesserte Stücke mitgehen, die Vorschau (Zahl der Stücke und Ertrag) und
 ## "Einschmelzen" und "Verkaufen" mit Rückfrage. Der Shop zeigt ihn nur zum Verkaufen
 ## (`shows_salvage` aus). Welche Stücke es sind, entscheidet `ItemSalvage.find_bulk_candidates` über
 ## `GameState`; das Fenster hält nur die Wahl der Oberfläche. Texte: `SalvageUiConfig`.
@@ -10,6 +11,8 @@ extends VBoxContainer
 @export var ui_config: SalvageUiConfig
 ## Texte von Gold und Verkaufen.
 @export var sale_ui_config: SaleUiConfig
+## Namen der Arten.
+@export var grid_ui_config: InventoryGridUiConfig
 ## Kann man hier auch einschmelzen? Aus = nur verkaufen (Shop).
 @export var shows_salvage: bool = true
 
@@ -18,6 +21,11 @@ var _asks_for_sale: bool = false
 
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_option: OptionButton = %TierOption
+@onready var _kind_checks: Dictionary[ItemCategory.Kind, CheckBox] = {
+	ItemCategory.Kind.GEAR: %GearCheck as CheckBox,
+	ItemCategory.Kind.JEWEL: %JewelCheck as CheckBox,
+	ItemCategory.Kind.FRAME: %FrameCheck as CheckBox,
+}
 @onready var _include_upgraded_check: CheckBox = %IncludeUpgradedCheck
 @onready var _never_label: Label = %NeverLabel
 @onready var _preview_label: Label = %PreviewLabel
@@ -42,6 +50,11 @@ func _ready() -> void:
 		_tier_option.add_item(_get_tier_name(tier), tier)
 	_tier_option.select(_tier_option.get_item_index(ui_config.bulk_default_max_tier))
 	_tier_option.item_selected.connect(_on_choice_changed.unbind(1))
+	for kind in _kind_checks:
+		var kind_check := _kind_checks[kind]
+		kind_check.text = grid_ui_config.get_kind_text(kind)
+		kind_check.button_pressed = ui_config.bulk_default_kinds.has(kind)
+		kind_check.toggled.connect(_on_choice_changed.unbind(1))
 	_include_upgraded_check.toggled.connect(_on_choice_changed.unbind(1))
 	_salvage_button.pressed.connect(_on_salvage_pressed)
 	_sell_button.pressed.connect(_on_sell_pressed)
@@ -55,8 +68,14 @@ func _ready() -> void:
 
 ## Die Stücke, die mit der aktuellen Wahl eingeschmolzen oder verkauft würden.
 func get_candidate_ids() -> Array[String]:
+	var kinds: Array[ItemCategory.Kind] = []
+	for kind in _kind_checks:
+		if _kind_checks[kind].button_pressed:
+			kinds.append(kind)
 	return GameState.find_bulk_salvage_candidates(
-		_tier_option.get_selected_id() as ItemQuality.Tier, _include_upgraded_check.button_pressed
+		_tier_option.get_selected_id() as ItemQuality.Tier,
+		_include_upgraded_check.button_pressed,
+		kinds
 	)
 
 

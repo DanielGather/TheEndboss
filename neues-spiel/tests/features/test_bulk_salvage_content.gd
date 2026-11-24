@@ -130,6 +130,67 @@ func test_the_question_warns_of_masterworks_and_artworks() -> void:
 	)
 
 
+## Lager wie in `_start`, dazu ein Kupferring und ein Rahmen.
+func _start_with_kinds() -> void:
+	_start()
+	var storage: Array[GridItemEntry] = GameState.save_data.storage_grid.duplicate()
+	storage.append(GridItemEntry.create("ring", "copper_ring", 4, 0, 0))
+	storage.append(GridItemEntry.create("frame", "copper_bar_frame", 0, 4, 0))
+	start_game_with(GameState.save_data.with_storage_grid(storage))
+
+
+func _check(content: Control, unique_name: String) -> CheckBox:
+	return content.get_node("%" + unique_name) as CheckBox
+
+
+# Neu (Daniel 24.11.2026): Ausrüstung, Schmuck und Rahmen einzeln wählbar, Rahmen anfangs aus.
+func test_the_kinds_can_be_chosen_and_frames_start_unchecked() -> void:
+	_start_with_kinds()
+	var content := _build()
+	assert_eq(_check(content, "GearCheck").text, "Ausrüstung")
+	assert_eq(_check(content, "JewelCheck").text, "Schmuck")
+	assert_eq(_check(content, "FrameCheck").text, "Rahmen")
+	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2", "ring"] as Array[String])
+
+	_check(content, "JewelCheck").button_pressed = false
+	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2"] as Array[String])
+
+	_check(content, "FrameCheck").button_pressed = true
+	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2", "frame"] as Array[String])
+
+	_check(content, "GearCheck").button_pressed = false
+	_check(content, "FrameCheck").button_pressed = false
+	assert_eq(content.get_candidate_ids(), [] as Array[String])
+	assert_true(_button(content, "SellButton").disabled)
+	assert_true(_button(content, "SalvageButton").disabled)
+
+
+func test_changing_the_kinds_closes_an_open_question() -> void:
+	_start_with_kinds()
+	var content := _build()
+	_button(content, "SellButton").pressed.emit()
+
+	_check(content, "FrameCheck").button_pressed = true
+
+	assert_false((content.get_node("%ConfirmBox") as Control).visible)
+	assert_true(GameState.save_data.holdings.has_instance("frame"))
+
+
+func test_selling_and_salvaging_gear_keeps_the_frame() -> void:
+	for button_name: String in ["SellButton", "SalvageButton"]:
+		_start_with_kinds()
+		var content := _build()
+		_check(content, "JewelCheck").button_pressed = false
+
+		_button(content, button_name).pressed.emit()
+		_button(content, "ConfirmButton").pressed.emit()
+
+		var holdings := GameState.save_data.holdings
+		assert_false(holdings.has_instance("hat-1"), button_name)
+		assert_true(holdings.has_instance("ring"), button_name)
+		assert_true(holdings.has_instance("frame"), button_name)
+
+
 # Neu (PRD Gold 4, Etappe 3): dieselbe Wahl verkaufen. Kupferhut = 6 Gold.
 func test_selling_asks_first_and_then_gives_gold() -> void:
 	_start()

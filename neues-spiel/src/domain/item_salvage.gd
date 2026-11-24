@@ -33,13 +33,14 @@ static func get_yield(
 ## Die Stücke für das Massen-Einschmelzen (PRD Einschmelzen 3.4), in der Reihenfolge Lager, dann
 ## Taschen: Ausrüstung bis zur Stufe `max_tier` (Kunstwerk = alle), ohne geprägtes Relikt, ohne
 ## Upgrade-Stufe (außer `include_upgraded`). Nie dabei: das aktive Raster und die Fächer der
-## Stationen.
+## Stationen. `kinds` sind die gewünschten Arten (Ausrüstung, Schmuck, Rahmen).
 static func find_bulk_candidates(
 	state: CraftingState,
 	item_upgrades: Dictionary[String, int],
 	relics: RelicHoldings,
 	max_tier: ItemQuality.Tier,
 	include_upgraded: bool,
+	kinds: Array[ItemCategory.Kind],
 	game_content: GameContent
 ) -> Array[String]:
 	var entries: Array[GridItemEntry] = []
@@ -51,7 +52,8 @@ static func find_bulk_candidates(
 	var candidate_ids: Array[String] = []
 	for grid_entry in entries:
 		var instance_id := grid_entry.instance_id
-		if not game_content.get_item(grid_entry.item_id) is GridEquipmentItemDef:
+		var item := game_content.get_item(grid_entry.item_id)
+		if not item is GridEquipmentItemDef or not kinds.has(ItemCategory.of(item)):
 			continue
 		if ItemQuality.get_tier(state.item_qualities, instance_id) > max_tier:
 			continue

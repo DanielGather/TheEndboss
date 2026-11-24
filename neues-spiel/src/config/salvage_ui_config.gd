@@ -42,6 +42,9 @@ extends Resource
 ## Vorgewählte höchste Qualität (höchstens Erlesen, damit Meisterwerke und Kunstwerke nie aus
 ## Versehen dabei sind; wählbar sind alle).
 @export var bulk_default_max_tier: ItemQuality.Tier = ItemQuality.Tier.GOOD
+## Vorgewählte Arten. Rahmen fehlen, damit sie nie aus Versehen dabei sind (Daniel, 24.11.2026).
+@export
+var bulk_default_kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL]
 ## Häkchen, das auch verbesserte Stücke mitnimmt.
 @export var bulk_include_upgraded: String = "Auch verbesserte Stücke"
 ## Hinweis, was nie dabei ist.
@@ -103,6 +106,8 @@ func validate() -> Array[String]:
 		for placeholder: String in templates[template_name][1]:
 			if not template.contains(placeholder):
 				problems.append("%s braucht %s." % [template_name, placeholder])
+	if bulk_default_kinds.has(ItemCategory.Kind.FRAME):
+		problems.append("bulk_default_kinds darf keine Rahmen enthalten.")
 	if bulk_default_max_tier > ItemQuality.Tier.FINE:
 		problems.append("bulk_default_max_tier darf höchstens FINE sein.")
 	if yield_separator.is_empty():
