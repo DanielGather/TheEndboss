@@ -43,6 +43,12 @@ func get_hitbox() -> CircleHitbox:
 	return _state.get_hitbox()
 
 
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	if not _state.has_contact_damage():
+		return []
+	return super.get_contact_hitboxes()
+
+
 func take_damage_on(_target_id: int, amount: float) -> void:
 	_state.take_damage(amount)
 

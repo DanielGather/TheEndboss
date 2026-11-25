@@ -42,7 +42,8 @@ extends Resource
 	"Felder eines Rasters leuchten nacheinander auf. Danach explodiert bei jeder "
 	+ "Welle alles außer dem nächsten Feld der Folge. Wer nicht darauf steht, "
 	+ "stirbt. Das gilt auch mit Funkenschild, Phönixfeder und Unverwundbarkeit. "
-	+ "{gather} s nach dem Zeigen kommt die erste Welle."
+	+ "{gather} s nach dem Zeigen kommt die erste Welle. Der Archivar weicht "
+	+ "zur Seite, seine Berührung schadet so lange nicht."
 )
 ## Eine Phase; Platzhalter `{section}`, `{size}`, `{length}`, `{gap}`.
 @export var rune_phase_format: String = (

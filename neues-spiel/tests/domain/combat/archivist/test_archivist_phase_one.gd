@@ -85,16 +85,42 @@ func test_a_wave_is_lethal_and_can_be_dodged() -> void:
 	assert_eq(state.pull_mechanic_hits().size(), 0)
 
 
-func test_the_boss_stands_still_and_holds_the_book_while_showing() -> void:
+func test_the_boss_leaves_the_grid_before_the_fields_light_up() -> void:
+	for section: ArchivistSection.Section in [
+		ArchivistSection.Section.OPENING, ArchivistSection.Section.DECAY
+	]:
+		state.jump_to(section)
+		state.start_runes()
+		_run(2.1)
+		assert_true(state.is_showing_runes())
+		assert_eq(state.get_animation().held_state, ArchivistAnimation.State.RUNE_HOLD)
+		var hitbox := state.get_hitbox()
+		var grid := state.get_runes().get_grid().grow(hitbox.radius)
+		assert_false(grid.has_point(hitbox.center), "neben dem Raster")
+
+
+func test_the_boss_waits_beside_the_grid_and_glides_back() -> void:
+	player.center = Vector2(912.0, 504.0)
+	state.hit_filter = DodgeAll.new()
 	state.start_runes()
-	_run(0.1)
-	var position := state.get_position()
-	_run(5.0)
-	assert_eq(state.get_position(), position)
-	assert_true(state.is_showing_runes())
-	assert_eq(state.get_animation().held_state, ArchivistAnimation.State.RUNE_HOLD)
+	_run(4.0)
+	var beside := state.get_position()
 	_run(1.0)
-	assert_false(state.is_showing_runes())
+	assert_almost_eq(state.get_position().distance_to(beside), 0.0, 2.0)
+	while state.get_runes() != null:
+		state.advance(50.0, player, ARENA)
+	var previous := state.get_position()
+	for step in 100:
+		state.advance(50.0, player, ARENA)
+		assert_lt(state.get_position().distance_to(previous), 15.0, "er springt nicht")
+		previous = state.get_position()
+	assert_lt(absf(previous.x - 912.0), 305.0, "wieder in seinem Bereich")
+
+
+func test_his_touch_is_harmless_during_a_rune_sequence() -> void:
+	assert_true(state.has_contact_damage())
+	state.start_runes()
+	assert_false(state.has_contact_damage())
 
 
 func test_no_new_bolts_during_the_waves_of_phase_one() -> void:

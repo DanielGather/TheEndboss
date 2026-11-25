@@ -82,9 +82,9 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_phase_ms += delta_ms
 	_advance_phase()
 	_advance_mechanics(delta_ms, player.center)
-	# Beim Zeigen der Folge steht er still.
-	if is_showing_runes():
-		_mover = BossMoverState.create_at(_mover.position)
+	# Eine Runenfolge räumt er und wartet neben ihr.
+	if _runes != null:
+		_mover = ArchivistMover.leave_grid(_mover, delta_ms, _runes.get_grid(), _gameplay.movement)
 	else:
 		_mover = ArchivistMover.tick(
 			_mover, delta_ms, player.center, arena_size, _gameplay.movement
@@ -171,6 +171,11 @@ func get_mirror() -> MirrorShield:
 
 func get_mirror_timer() -> MechanicTimer:
 	return _mirror_timer
+
+
+## Macht seine Berührung Schaden? Während einer Runenfolge nicht.
+func has_contact_damage() -> bool:
+	return _runes == null
 
 
 ## Zeigt er gerade eine Folge (Ansage und Leuchten)?

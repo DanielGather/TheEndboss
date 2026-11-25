@@ -104,6 +104,8 @@ accel_s = 0.3
 min_distance = 250.0
 max_distance = 450.0
 middle_share = 0.333333
+rune_exit_speed = 240.0
+rune_clearance = 110.0
 
 [sub_resource type="Resource" id="mirror_shield"]
 script = ExtResource("s6")
