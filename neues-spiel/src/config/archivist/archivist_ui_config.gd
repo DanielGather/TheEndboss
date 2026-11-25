@@ -154,7 +154,8 @@ extends Resource
 	+ "Laternen ({lantern}). Ein Feuerball zündet eine der {count} Laternen für "
 	+ "{burn} s, danach lässt sie sich {cooldown} s lang nicht zünden. "
 	+ "Runenfelder, Geschosse und die Zeichen der Kristalle erkennst du nur im "
-	+ "Licht; ein leuchtendes Runenfeld schimmert auch im Dunkeln schwach."
+	+ "Licht; ein leuchtendes Runenfeld schimmert auch im Dunkeln schwach, "
+	+ "erloschene Laternen glimmen."
 )
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"

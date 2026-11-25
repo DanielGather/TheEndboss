@@ -17,6 +17,8 @@ extends Resource
 @export var lit_sheet: Texture2D
 ## Bild der erloschenen Laterne.
 @export var unlit_sheet: Texture2D
+## Farbe und Deckkraft, mit der eine erloschene Laterne im Dunkeln glimmt.
+@export var glow_color: Color = Color(1.0, 0.75, 0.45, 0.6)
 ## Größe eines Bildes in Pixeln.
 @export var frame_size: Vector2i = Vector2i(16, 32)
 ## Vergrößerung (Einheiten je Pixel).

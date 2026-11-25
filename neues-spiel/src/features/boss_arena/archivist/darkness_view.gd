@@ -82,6 +82,17 @@ func get_hint_rect() -> Rect2:
 	return _hint_rect
 
 
+## Die erloschenen Laternen, die in der Dunkelheit schwach glimmen.
+func get_glowing_lanterns() -> Array[int]:
+	var glowing: Array[int] = []
+	if get_darkness_alpha() <= 0.0:
+		return glowing
+	for lantern in _lights.get_count():
+		if not _lights.is_burning(lantern):
+			glowing.append(lantern)
+	return glowing
+
+
 ## Der Shader erwartet immer alle Plätze.
 func _send_lights() -> void:
 	var padded := _circles.duplicate()
@@ -105,9 +116,8 @@ func _draw_lantern(lantern: int) -> void:
 	var frame_count := floori(float(sheet.get_width()) / _config.frame_size.x)
 	var frame := floori(_elapsed_ms / 1000.0 * _config.fps) % frame_count
 	var center := _lights.get_center(lantern)
-	var size := Vector2(_config.frame_size) * _config.scale
 	var source := Rect2(Vector2(frame * _config.frame_size.x, 0), _config.frame_size)
-	draw_texture_rect_region(sheet, Rect2(center - size / 2.0, size), source)
+	draw_texture_rect_region(sheet, _get_lantern_rect(lantern), source)
 	if not is_burning:
 		return
 	draw_arc(
@@ -121,6 +131,11 @@ func _draw_lantern(lantern: int) -> void:
 	)
 
 
+func _get_lantern_rect(lantern: int) -> Rect2:
+	var size := Vector2(_config.frame_size) * _config.scale
+	return Rect2(_lights.get_center(lantern) - size / 2.0, size)
+
+
 ## Über die Arena hinaus, damit beim Kamerawackeln kein heller Rand entsteht.
 func _draw_overlay() -> void:
 	if _lights == null:
@@ -128,3 +143,11 @@ func _draw_overlay() -> void:
 	var color := _config.darkness_color
 	color.a = get_darkness_alpha()
 	_overlay.draw_rect(Rect2(Vector2.ZERO, _arena_size).grow(_arena_size.x), color)
+	# Auf der Dunkelheit; in einem Lichtkreis blendet der Shader auch das Glimmen aus.
+	var glow := _config.glow_color
+	glow.a *= clampf(_elapsed_ms / _config.fade_ms, 0.0, 1.0)
+	var source := Rect2(Vector2.ZERO, _config.frame_size)
+	for lantern in get_glowing_lanterns():
+		_overlay.draw_texture_rect_region(
+			_config.unlit_sheet, _get_lantern_rect(lantern), source, glow
+		)

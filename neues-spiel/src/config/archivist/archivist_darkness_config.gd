@@ -27,7 +27,7 @@ extends Resource
 	Vector2i(19, 1),
 	Vector2i(33, 3),
 	Vector2i(4, 17),
-	Vector2i(19, 19),
+	Vector2i(20, 18),
 	Vector2i(33, 17)
 ]
 ## Lichtkreis einer brennenden Laterne in Einheiten.

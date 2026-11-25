@@ -127,6 +127,27 @@ func test_the_debug_buttons_light_all_and_hide_the_darkness() -> void:
 	assert_almost_eq(_darkness(arena).get_darkness_alpha(), 0.5, 0.0001, "Lösung: halbdunkel")
 
 
+func test_unlit_lanterns_glow_in_the_dark() -> void:
+	var arena := _build()
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [] as Array[int], "noch hell")
+	_jump(arena, ArchivistSection.Section.DARKNESS)
+	_frames(arena, 15)
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1, 2, 3, 4, 5] as Array[int])
+	_state_of(arena).light_lantern(3)
+	_frames(arena, 1)
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1, 2, 4, 5] as Array[int])
+
+
+func test_the_bottom_lantern_stands_clear_of_start_and_rune_fields() -> void:
+	var arena := _build()
+	_jump(arena, ArchivistSection.Section.DARKNESS)
+	var center := _state_of(arena).get_lights().get_center(4)
+	assert_eq(center, Vector2(984.0, 888.0))
+	assert_gt(center.distance_to(arena.arena_config.get_player_start_position()), 70.0)
+	# Das Runenraster der Phase 3 endet bei y = 864.
+	assert_gt(center.y, 864.0)
+
+
 func test_the_enrage_counts_down() -> void:
 	var arena := _build()
 	var view := _boss_of(arena).get_node("%EnrageView") as EnrageView
