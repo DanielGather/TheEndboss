@@ -209,7 +209,7 @@ func test_the_jump_list_is_closed_at_first_and_offers_every_section() -> void:
 	assert_eq(controls.get_mechanic_buttons().size(), 7)
 	for index in 7:
 		var button := controls.get_mechanic_buttons()[index] as Button
-		assert_eq(button.disabled, index > 4, button.text)
+		assert_false(button.disabled, button.text)
 
 	(buttons[5] as Button).pressed.emit()
 	assert_eq(_state_of(arena).get_section(), ArchivistSection.Section.DARKNESS)

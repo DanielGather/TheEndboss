@@ -3,8 +3,8 @@ extends Control
 ## Debug-Tasten und Sprungliste im Kampf gegen den Archivar (nur im Debug-Build, PRD Boss4_Archivar,
 ## Abschnitt 13.1). N springt zum nächsten Abschnitt, B beginnt den laufenden neu, M öffnet und
 ## schließt die Liste unten rechts, C zeigt die Lösung, G macht unverwundbar. Tasten und Knöpfe
-## melden nur den Wunsch; die Knöpfe nehmen keinen Fokus (Leertaste blinkt weiter). Was noch fehlt,
-## ist ausgegraut. Oben links steht „Debug-Lauf“, sobald gesprungen wurde.
+## melden nur den Wunsch; die Knöpfe nehmen keinen Fokus (Leertaste blinkt weiter). Oben links
+## steht „Debug-Lauf“, sobald gesprungen wurde.
 
 ## Eine Taste oder ein Knopf; `section` zählt nur für `JUMP`.
 signal trigger_requested(trigger: ArchivistBoss.DebugTrigger, section: ArchivistSection.Section)
@@ -20,18 +20,15 @@ const JUMP_MENU_ACTION: StringName = &"debug_archivist_jump_menu"
 const INVULNERABLE_ACTION: StringName = &"debug_invulnerable"
 const JUMP_MENU_LABEL: String = "Sprungliste (M)"
 const INVULNERABLE_LABEL: String = "Unverwundbar (G)"
-## Die Knöpfe, die eine gebaute Mechanik sofort auslösen.
+## Die Knöpfe, die eine Mechanik sofort auslösen.
 const MECHANIC_TRIGGERS: Dictionary[String, ArchivistBoss.DebugTrigger] = {
 	"Runenfolge": ArchivistBoss.DebugTrigger.RUNES,
 	"Spiegelschild": ArchivistBoss.DebugTrigger.MIRROR,
 	"Zeichen": ArchivistBoss.DebugTrigger.SIGIL,
 	"Arena-Schlag": ArchivistBoss.DebugTrigger.STRIKE,
 	"Labyrinth neu würfeln": ArchivistBoss.DebugTrigger.MAZE,
-}
-## Die Knöpfe der fehlenden Mechaniken und die Etappe, in der sie kommen.
-const MECHANICS: Dictionary[String, int] = {
-	"Alle Laternen an": 7,
-	"Dunkelheit an/aus": 7,
+	"Alle Laternen an": ArchivistBoss.DebugTrigger.LANTERNS,
+	"Dunkelheit an/aus": ArchivistBoss.DebugTrigger.DARKNESS,
 }
 ## Abstand zum Rand des Fensters in Pixeln.
 const MARGIN_PX: int = 16
@@ -115,9 +112,6 @@ func _build_menu() -> void:
 				MECHANIC_TRIGGERS[mechanic], ArchivistSection.Section.OPENING
 			)
 		)
-	for mechanic in MECHANICS:
-		var coming := _texts.coming_format.format({"name": mechanic, "stage": MECHANICS[mechanic]})
-		_add_button(mechanics, coming).disabled = true
 	var sections := _add_column()
 	for section: ArchivistSection.Section in ArchivistSection.Section.values():
 		var section_name := _texts.get_section_name(section)

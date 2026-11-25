@@ -26,6 +26,11 @@
 [ext_resource type="Script" path="res://src/features/boss_arena/archivist/maze_view.gd" id="24_maze"]
 [ext_resource type="Script" path="res://src/features/boss_arena/archivist/screen_fade.gd" id="25_fade"]
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_escape_visual_config.tres" id="26_escape_visual"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/darkness_view.gd" id="27_darkness"]
+[ext_resource type="Shader" path="res://src/features/boss_arena/archivist/darkness.gdshader" id="28_shader"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/rune_hint_view.gd" id="29_hint"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/enrage_view.gd" id="30_enrage"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_darkness_visual_config.tres" id="31_darkness_visual"]
 
 [node name="ArchivistBoss" type="Node2D"]
 texture_filter = 1
@@ -42,6 +47,7 @@ seal_visual_config = ExtResource("18_seal_visual")
 sigil_visual_config = ExtResource("22_sigil_visual")
 collapse_visual_config = ExtResource("21_collapse_visual")
 escape_visual_config = ExtResource("26_escape_visual")
+darkness_visual_config = ExtResource("31_darkness_visual")
 
 [node name="FloorView" type="TileMapLayer" parent="."]
 unique_name_in_owner = true
@@ -101,6 +107,21 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("20_sigil")
 
+[node name="DarknessView" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("27_darkness")
+darkness_shader = ExtResource("28_shader")
+
+[node name="DarknessOverlay" type="Node2D" parent="DarknessView"]
+unique_name_in_owner = true
+z_index = 90
+
+[node name="RuneHint" type="Node2D" parent="DarknessView"]
+unique_name_in_owner = true
+z_index = 91
+script = ExtResource("29_hint")
+
 [node name="MirrorView" type="Node2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("14_mirror")
@@ -114,6 +135,17 @@ unique_name_in_owner = true
 [node name="HealthBar" parent="." instance=ExtResource("8_bar")]
 unique_name_in_owner = true
 
+[node name="EnrageView" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 95
+script = ExtResource("30_enrage")
+
+[node name="EnrageTime" type="Label" parent="EnrageView"]
+unique_name_in_owner = true
+mouse_filter = 2
+horizontal_alignment = 1
+
 [node name="ScreenFade" type="Node2D" parent="."]
 unique_name_in_owner = true
 z_index = 100
@@ -122,6 +154,7 @@ script = ExtResource("25_fade")
 [node name="DebugOverlay" type="Node2D" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 99
 script = ExtResource("9_overlay")
 
 [node name="DebugLine" type="Label" parent="DebugOverlay"]

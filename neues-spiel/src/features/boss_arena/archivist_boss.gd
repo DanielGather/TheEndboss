@@ -30,6 +30,10 @@ enum DebugTrigger {
 	STRIKE,
 	## Das Labyrinth neu würfeln (nur in seiner Phase).
 	MAZE,
+	## Alle Laternen zünden (nur in Phase 3).
+	LANTERNS,
+	## Die Dunkelheit zeigen oder verbergen.
+	DARKNESS,
 }
 
 ## Alle Spielzahlen.
@@ -57,6 +61,8 @@ enum DebugTrigger {
 @export var collapse_visual_config: ArchivistCollapseVisualConfig
 ## Optik von Korridor und Labyrinth.
 @export var escape_visual_config: ArchivistEscapeVisualConfig
+## Optik von Dunkelheit, Laternen und Wut-Warnung.
+@export var darkness_visual_config: ArchivistDarknessVisualConfig
 
 ## Ist die Lösung eingeblendet (Debug-Taste C)?
 var is_solution_visible: bool = false
@@ -92,6 +98,9 @@ var _object_hit_text: String = ""
 @onready var _collapse_view: FloorCollapseView = %CollapseView
 @onready var _corridor_view: CorridorView = %CorridorView
 @onready var _maze_view: MazeView = %MazeView
+@onready var _darkness_view: DarknessView = %DarknessView
+@onready var _rune_hint: RuneHintView = %RuneHint
+@onready var _enrage_view: EnrageView = %EnrageView
 @onready var _screen_fade: ScreenFade = %ScreenFade
 @onready var _rune_view: RuneSequenceView = %RuneView
 @onready var _seals_view: SealsView = %SealsView
@@ -115,6 +124,8 @@ func _ready() -> void:
 	_collapse_view.setup(collapse_visual_config, gameplay_config.tile_size)
 	_corridor_view.setup(escape_visual_config, floor_tiles, gameplay_config.tile_size)
 	_maze_view.setup(escape_visual_config, floor_tiles, gameplay_config.maze.beam_radius)
+	_darkness_view.setup(darkness_visual_config, gameplay_config.darkness)
+	_enrage_view.setup(darkness_visual_config)
 	_health_bar.setup(visual_config.health_bar)
 	_debug_overlay.setup(visual_config)
 
@@ -149,6 +160,8 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_floor(delta_ms)
 	_sync_sigil(delta_ms, arena_size)
 	_sync_escape(delta_ms)
+	_sync_darkness(delta_ms, player.center, arena_size)
+	_sync_enrage()
 	_announce()
 	if _is_debug_visible:
 		_show_debug()
@@ -174,7 +187,7 @@ func heals_on_player_miss() -> bool:
 	return false
 
 
-## Der Boss, die Siegel (diese erst nach dem Zeigen) und die Kristalle.
+## Der Boss, die Siegel (diese erst nach dem Zeigen), die Kristalle und die zündbaren Laternen.
 func get_targets() -> Array[CombatTarget]:
 	var targets := super.get_targets()
 	if _state != null:
@@ -187,8 +200,8 @@ func get_player_healing_multiplier() -> float:
 	return _state.get_player_healing_multiplier() if _state != null else 1.0
 
 
-## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“; an Siegeln und
-## Kristallen der Stand.
+## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“; an Siegeln, Kristallen und
+## Laternen der Stand.
 func deflect_hit(target_id: int, _hit_position: Vector2) -> String:
 	if _state == null:
 		return ""
@@ -217,6 +230,11 @@ func register_fireball_hit(target_id: int) -> void:
 		return
 	if target_id == BOSS_TARGET_ID:
 		_state.reflect_fireball()
+		return
+	if target_id >= ArchivistState.FIRST_LANTERN_ID:
+		_object_hit_text = ""
+		if _state.light_lantern(target_id - ArchivistState.FIRST_LANTERN_ID):
+			_object_hit_text = ui_config.lantern_text
 		return
 	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
 		_hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
@@ -333,6 +351,10 @@ func _trigger_mechanic(trigger: DebugTrigger) -> void:
 			_state.start_strike()
 		DebugTrigger.MAZE:
 			_state.reroll_maze()
+		DebugTrigger.LANTERNS:
+			_state.light_all_lanterns()
+		DebugTrigger.DARKNESS:
+			_darkness_view.is_darkness_enabled = not _darkness_view.is_darkness_enabled
 
 
 func _jump_to(section: ArchivistSection.Section) -> void:
@@ -342,7 +364,9 @@ func _jump_to(section: ArchivistSection.Section) -> void:
 	_relocation = Vector2.INF
 	_shown_phase = _state.get_phase()
 	_screen_fade.stop()
+	_darkness_view.clear()
 	_sync_escape(0.0)
+	_sync_enrage()
 	_sync_floor(0.0)
 	_sync_body_and_bar()
 	_sync_bolt_views()
@@ -454,15 +478,8 @@ func _sync_floor(delta_ms: float) -> void:
 
 
 func _sync_sigil(delta_ms: float, arena_size: Vector2) -> void:
-	var sign_offset := visual_config.sigil_px * visual_config.scale
-	if not _state.get_animation().facing_right:
-		sign_offset.x = -sign_offset.x
 	var has_collapsed := _sigil_view.show_sigil(
-		_state.get_sigil(),
-		_state.get_position() + sign_offset,
-		arena_size,
-		delta_ms,
-		is_solution_visible
+		_state.get_sigil(), _get_sign_position(), arena_size, delta_ms, is_solution_visible
 	)
 	if has_collapsed:
 		shake_requested.emit(sigil_visual_config.shake_px, sigil_visual_config.shake_ms)
@@ -495,6 +512,45 @@ func _play_area_change() -> void:
 			announced.emit(ui_config.maze_announcement)
 		ArchivistPhase.Phase.DARKNESS:
 			_screen_fade.play(escape_visual_config.flash_color, duration_ms)
+			announced.emit(ui_config.darkness_announcement)
+
+
+## Lichtkreise, Laternen und das Schimmern des leuchtenden Runenfelds.
+func _sync_darkness(delta_ms: float, player_center: Vector2, arena_size: Vector2) -> void:
+	var lights := _state.get_lights()
+	var circles := PackedVector3Array()
+	if lights != null:
+		var sigil := _state.get_sigil()
+		var is_shown := sigil != null and sigil.get_step() == SigilMemory.Step.SHOW
+		circles = lights.get_circles(
+			player_center, _state.get_position(), _get_sign_position() if is_shown else Vector2.INF
+		)
+	var runes := _state.get_runes()
+	var lit_rune := Rect2()
+	if runes != null and runes.get_step() == RuneSequence.Step.SHOW and runes.get_lit_field() >= 0:
+		lit_rune = runes.get_field_rect(runes.get_lit_field())
+	_darkness_view.show_lights(lights, circles, lit_rune, arena_size, delta_ms, is_solution_visible)
+	_rune_hint.show_hint(
+		_darkness_view.get_hint_rect(),
+		Color(darkness_visual_config.rune_hint_color, gameplay_config.darkness.rune_hint_alpha)
+	)
+
+
+func _sync_enrage() -> void:
+	var timeline := gameplay_config.timeline
+	var remaining_ms := timeline.enrage_at_s * 1000.0 - _state.get_fight_ms()
+	var share := clampf(1.0 - remaining_ms / (timeline.enrage_warning_s * 1000.0), 0.0, 1.0)
+	_enrage_view.show_countdown(
+		_state.is_enrage_near(), remaining_ms, share, _state.get_camera_rect()
+	)
+
+
+## Das Zeichen schwebt über seinem Kopf.
+func _get_sign_position() -> Vector2:
+	var sign_offset := visual_config.sigil_px * visual_config.scale
+	if not _state.get_animation().facing_right:
+		sign_offset.x = -sign_offset.x
+	return _state.get_position() + sign_offset
 
 
 func _hit_crystal(crystal: int) -> void:
@@ -592,5 +648,7 @@ func _announce_defeat() -> void:
 	_seals_view.clear()
 	_sigil_view.clear()
 	_collapse_view.clear()
+	_darkness_view.clear()
+	_enrage_view.visible = false
 	_body.modulate.a = 1.0
 	defeated.emit()

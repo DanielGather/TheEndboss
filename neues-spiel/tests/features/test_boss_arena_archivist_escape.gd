@@ -123,7 +123,8 @@ func test_the_exit_brings_the_figure_back_into_the_arena() -> void:
 	assert_eq(player_of(arena).position, arena.arena_config.get_player_start_position())
 	assert_true((_node(arena, "ScreenFade") as ScreenFade).is_shown())
 	assert_true(_boss_of(arena).get_body().visible)
-	assert_eq(_boss_of(arena).get_targets().size(), 1)
+	assert_eq(_boss_of(arena).get_targets()[0].kind, CombatTarget.Kind.BOSS)
+	assert_eq(_boss_of(arena).get_targets().size(), 7, "er und die 6 Laternen")
 	assert_eq(arena.get_viewport().get_camera_2d().position, Vector2(912.0, 504.0))
 
 
