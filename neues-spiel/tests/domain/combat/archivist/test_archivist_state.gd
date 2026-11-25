@@ -87,12 +87,12 @@ func test_hasty_time_makes_everything_shorter() -> void:
 
 func test_the_life_stops_at_the_floor_and_then_the_boss_is_protected() -> void:
 	state.take_damage(1000.0)
-	assert_almost_eq(state.get_hp(), 266.0, 0.001, "70 % von 380")
+	assert_almost_eq(state.get_hp(), 350.0, 0.001, "70 % von 500")
 	assert_true(state.is_protected())
 
 	state.jump_to(ArchivistSection.Section.DECAY)
 	state.take_damage(1000.0)
-	assert_almost_eq(state.get_hp(), 152.0, 0.001, "40 % von 380")
+	assert_almost_eq(state.get_hp(), 200.0, 0.001, "40 % von 500")
 
 	state.jump_to(ArchivistSection.Section.DARKNESS)
 	assert_false(state.is_protected())
@@ -117,7 +117,7 @@ func test_life_and_damage_scale_with_the_gear() -> void:
 	# Doppelter Schaden, doppeltes Leben, Anteil 0,85: Faktor 1,85.
 	state = _create(PlayerCombatProfile.create(2.0, 200.0, 1.0, 100.0), 1.1)
 
-	assert_almost_eq(state.get_max_hp(), 380.0 * 1.85 * 1.1, 0.01)
+	assert_almost_eq(state.get_max_hp(), 500.0 * 1.85 * 1.1, 0.01)
 	assert_almost_eq(_run_until_hit(), 12.0 * 1.85, 0.01)
 
 
@@ -198,7 +198,7 @@ func test_every_jump_lands_at_the_time_life_and_phase_of_the_table() -> void:
 	for section in expected:
 		state.jump_to(section)
 		assert_almost_eq(state.get_fight_ms(), (expected[section][0] as float) * 1000.0, 0.001)
-		assert_almost_eq(state.get_hp(), (expected[section][1] as float) * 380.0, 0.001)
+		assert_almost_eq(state.get_hp(), (expected[section][1] as float) * 500.0, 0.001)
 		assert_eq(state.get_phase(), expected[section][2] as ArchivistPhase.Phase)
 		assert_eq(state.get_section(), section)
 		assert_eq(state.get_position(), START)

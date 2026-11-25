@@ -54,7 +54,7 @@ func test_all_files_are_valid() -> void:
 
 
 func test_the_start_values_come_from_the_prd() -> void:
-	assert_eq(gameplay.life.max_hp, 380.0)
+	assert_eq(gameplay.life.max_hp, 500.0)
 	assert_eq(gameplay.life.phase_floors, [0.7, 0.4] as Array[float])
 	assert_eq(gameplay.timeline.enrage_at_s, 480.0)
 	assert_eq(gameplay.hitbox_radius, 33.0)
@@ -195,7 +195,7 @@ func test_rule_7_light() -> void:
 
 
 func test_rule_8_life_of_phase_three() -> void:
-	gameplay.life.max_hp = 420.0
+	gameplay.life.max_hp = 520.0
 	_assert_broken("Phase 3")
 
 

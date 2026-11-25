@@ -5,7 +5,7 @@ extends Resource
 
 @export_group("Leben")
 ## Grundleben, vor der Skalierung.
-@export var max_hp: float = 380.0
+@export var max_hp: float = 500.0
 ## Wie viel vom Mehrschaden der Ausrüstung sein Leben aufhebt (0 bis 1).
 @export var hp_scaling_share: float = 0.85
 ## Wie viel vom Mehrleben der Ausrüstung der Schaden seiner Grundangriffe aufhebt (0 bis 1).
