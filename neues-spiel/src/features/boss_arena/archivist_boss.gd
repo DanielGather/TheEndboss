@@ -81,7 +81,6 @@ var _has_announced_enrage: bool = false
 var _has_announced_defeat: bool = false
 ## Was von Runenfolge und Spiegelschild schon angesagt ist.
 var _announced_runes: RuneSequence = null
-var _has_announced_reverse: bool = false
 var _announced_mirror_step: MirrorShield.Step = MirrorShield.Step.OFF
 var _announced_seals: SealOrder = null
 var _announced_sigil: SigilMemory = null
@@ -420,19 +419,13 @@ func _announce_sigil() -> void:
 		announced.emit(ui_config.crystal_announcement)
 
 
-## Die Ansage einer neuen Folge; beginnt sie zu leuchten und gilt sie rückwärts, auch das.
+## Die Ansage einer neuen Folge; „Rückwärts!“ steht nur groß über dem Raster.
 func _announce_runes() -> void:
 	var runes := _state.get_runes()
 	if runes != _announced_runes:
 		_announced_runes = runes
-		_has_announced_reverse = false
 		if runes != null:
 			announced.emit(ui_config.rune_announcement)
-	if runes == null or not runes.is_reversed() or _has_announced_reverse:
-		return
-	if runes.get_step() == RuneSequence.Step.SHOW:
-		_has_announced_reverse = true
-		announced.emit(ui_config.reverse_announcement)
 
 
 func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: Vector2) -> void:

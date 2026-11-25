@@ -105,3 +105,18 @@ func test_the_exit_of_the_maze_sounds() -> void:
 	_player.center = maze.get_cell_rect(maze.get_layout().exit).get_center()
 	_steps(2)
 	assert_eq(_voices(SoundEvent.Id.ARCHIVIST_MAZE_EXIT), 1)
+
+
+func test_backwards_stands_over_the_grid_only() -> void:
+	var announcements: Array[String] = []
+	_boss.announced.connect(announcements.append)
+	_boss.gameplay_config = _boss.gameplay_config.duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	for phase in _boss.gameplay_config.rune_sequence.phases:
+		phase.reverse_chance = 1.0
+	_boss.begin(START)
+	_boss.get_state().start_runes()
+	_steps(45)
+	assert_true(_boss.get_state().get_runes().is_reversed())
+	assert_eq(_voices(SoundEvent.Id.ARCHIVIST_RUNE_REVERSE), 1)
+	assert_has(announcements, _boss.ui_config.rune_announcement)
+	assert_does_not_have(announcements, _boss.ui_config.reverse_announcement)
