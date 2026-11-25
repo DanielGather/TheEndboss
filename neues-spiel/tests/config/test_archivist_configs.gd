@@ -58,6 +58,28 @@ func test_the_start_values_come_from_the_prd() -> void:
 	assert_eq(gameplay.bolt.opening.spread_deg, 14.0)
 
 
+func test_the_tiers_come_from_the_prd() -> void:
+	var tiers := load("res://src/config/boss_tiers/archivist_tiers.tres") as BossTierConfig
+	var affixes: Array[PackedStringArray] = []
+	for tier in tiers.tiers:
+		affixes.append(tier.affix_ids)
+	assert_eq(
+		affixes,
+		(
+			[
+				PackedStringArray(),
+				PackedStringArray(["hasty"]),
+				PackedStringArray(["hasty", "furious"]),
+				PackedStringArray(["hasty", "furious", "soul_chill"])
+			]
+			as Array[PackedStringArray]
+		)
+	)
+	assert_almost_eq(tiers.hp_curve.evaluate(1.0), 1.1, 0.0001)
+	assert_almost_eq(tiers.damage_curve.evaluate(1.0), 1.05, 0.0001)
+	assert_eq(tiers.base_recommended_power, 420.0)
+
+
 func test_missing_parts_and_bad_values_are_reported() -> void:
 	gameplay.sigil = null
 	gameplay.life.max_hp = 0.0
