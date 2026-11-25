@@ -124,3 +124,13 @@ func test_a_defeated_boss_has_no_waves_left() -> void:
 	_frames(arena, 130)
 	assert_true(arena.get_player_vitals().is_alive())
 	assert_eq(_boss_of(arena).get_body().get_animation_name(), &"death")
+
+
+func test_his_touch_is_harmless_during_a_rune_sequence() -> void:
+	var arena := _build()
+	assert_eq(_boss_of(arena).get_contact_hitboxes().size(), 1)
+	_state_of(arena).start_runes()
+	player_of(arena).position = _state_of(arena).get_position()
+	_frames(arena, 1)
+	assert_eq(_boss_of(arena).get_contact_hitboxes().size(), 0)
+	assert_eq(arena.get_player_vitals().hp, arena.get_player_vitals().max_hp)

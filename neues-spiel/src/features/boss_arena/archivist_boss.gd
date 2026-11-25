@@ -146,6 +146,13 @@ func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
 	return ui_config.protected_text if _state.is_protected() else ""
 
 
+## Während einer Runenfolge keine.
+func get_contact_hitboxes() -> Array[CircleHitbox]:
+	if _state == null or not _state.has_contact_damage():
+		return []
+	return super.get_contact_hitboxes()
+
+
 ## Im Spiegelschild wirft er den Feuerball zurück.
 func register_fireball_hit(_target_id: int) -> void:
 	if _state != null:
