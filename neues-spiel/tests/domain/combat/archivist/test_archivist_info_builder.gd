@@ -33,5 +33,17 @@ func test_the_phases_name_start_and_floor() -> void:
 	assert_string_contains(texts[3], "nicht unter 70 %, in Phase 2 nicht unter 40 %")
 
 
+func test_the_runes_name_their_phases() -> void:
+	var texts := _texts_of("Runenfolge")
+	assert_string_contains(texts[0], "2,5 s nach dem Zeigen")
+	assert_eq(texts[1], "Phase 1: 3 × 3 Felder, 6 Schritte, Wellen alle 1,3 s")
+	assert_string_contains(texts[4], "50 %")
+
+
+func test_the_mirror_names_its_numbers() -> void:
+	assert_string_contains(_texts_of("Spiegelschild")[0], "4 s lang")
+	assert_string_contains(_texts_of("Spiegelschild")[0], "10 % deines")
+
+
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")

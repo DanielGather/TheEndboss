@@ -6,6 +6,12 @@ extends Resource
 @export_group("Ansagen")
 ## Beim Kampfbeginn.
 @export var opening_announcement: String = "Das Archiv öffnet sich"
+## Vor einer Runenfolge.
+@export var rune_announcement: String = "Der Archivar öffnet das Buch"
+## Bei einer Folge, die rückwärts gespielt wird; steht auch über dem Raster.
+@export var reverse_announcement: String = "Rückwärts!"
+## Vor einem Spiegelschild.
+@export var mirror_announcement: String = "Spiegelschild!"
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
@@ -14,6 +20,8 @@ extends Resource
 @export var protected_text: String = "Geschützt"
 ## Text bei Treffern in den Zwischenphasen.
 @export var immune_text: String = "Immun"
+## Text bei Treffern im Spiegelschild.
+@export var mirror_text: String = "Zurückgeworfen"
 
 @export_group("Regeln-Fenster")
 ## Titel des Fensters.
@@ -27,6 +35,33 @@ extends Resource
 )
 ## Takt einer Phase; Platzhalter `{section}`, `{cooldown}`, `{speed}`.
 @export var bolt_phase_format: String = "{section}: alle {cooldown} s, {speed} Einheiten/s"
+## Überschrift der Runenfolge.
+@export var rune_heading: String = "Runenfolge"
+## Beschreibung; Platzhalter `{gather}`.
+@export var rune_description_format: String = (
+	"Felder eines Rasters leuchten nacheinander auf. Danach explodiert bei jeder "
+	+ "Welle alles außer dem nächsten Feld der Folge. Wer nicht darauf steht, "
+	+ "stirbt. Das gilt auch mit Funkenschild, Phönixfeder und Unverwundbarkeit. "
+	+ "{gather} s nach dem Zeigen kommt die erste Welle."
+)
+## Eine Phase; Platzhalter `{section}`, `{size}`, `{length}`, `{gap}`.
+@export var rune_phase_format: String = (
+	"{section}: {size} × {size} Felder, {length} Schritte, " + "Wellen alle {gap} s"
+)
+## Rückwärts; Platzhalter `{chance}` (Prozent).
+@export var rune_reverse_format: String = (
+	"Ab Phase 2 steht bei manchen Folgen „Rückwärts!“ ({chance} %): Dann gilt "
+	+ "die Folge von hinten."
+)
+## Überschrift des Spiegelschilds.
+@export var mirror_heading: String = "Spiegelschild"
+## Beschreibung; Platzhalter `{announce}`, `{active}`, `{share}`.
+@export var mirror_description_format: String = (
+	"Nach {announce} s Ansage wehrt er {active} s lang alles ab. Jeder "
+	+ "Feuerball, der ihn trifft, kostet dich {share} % deines maximalen Lebens, "
+	+ "auch mit Funkenschild und Unverwundbarkeit. Automatische Treffer werden nur "
+	+ "abgewehrt."
+)
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
@@ -74,6 +109,16 @@ func validate() -> Array[String]:
 		"enrage_announcement": [],
 		"protected_text": [],
 		"immune_text": [],
+		"rune_announcement": [],
+		"reverse_announcement": [],
+		"mirror_announcement": [],
+		"mirror_text": [],
+		"rune_heading": [],
+		"rune_description_format": ["gather"],
+		"rune_phase_format": ["section", "size", "length", "gap"],
+		"rune_reverse_format": ["chance"],
+		"mirror_heading": [],
+		"mirror_description_format": ["announce", "active", "share"],
 		"title": [],
 		"bolt_heading": [],
 		"bolt_description_format": ["count", "spread", "damage"],

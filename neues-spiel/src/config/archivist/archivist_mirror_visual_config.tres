@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ArchivistMirrorVisualConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/archivist/archivist_mirror_visual_config.gd" id="visual"]
+
+[resource]
+script = ExtResource("visual")

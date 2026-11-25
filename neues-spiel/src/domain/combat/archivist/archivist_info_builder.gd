@@ -1,6 +1,7 @@
 class_name ArchivistInfoBuilder
 extends RefCounted
-## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss, Phasen, Wut. Was noch nicht
+## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss,
+## Runenfolge, Spiegelschild, Phasen, Wut. Was noch nicht
 ## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
 ## `ArchivistUiConfig`.
 
@@ -9,6 +10,8 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	var info := DungeonInfoData.new()
 	info.title = texts.title
 	info.add_section(_build_bolt(gameplay, texts))
+	info.add_section(_build_runes(gameplay, texts))
+	info.add_section(_build_mirror(gameplay, texts))
 	info.add_section(_build_phases(gameplay, texts))
 	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
 	var timeline := gameplay.timeline
@@ -39,6 +42,48 @@ static func _build_bolt(gameplay: ArchivistGameplayConfig, texts: ArchivistUiCon
 			"speed": _number(bolt.speed_px_per_sec),
 		}
 		section.add(InfoLine.create(texts.bolt_phase_format.format(rhythm)))
+	return section
+
+
+static func _build_runes(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.rune_heading, InfoSection.Category.BOSS_ATTACKS)
+	var runes := gameplay.rune_sequence
+	var description := texts.rune_description_format.format({"gather": _number(runes.gather_s)})
+	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
+	var sections: Array[ArchivistSection.Section] = [
+		ArchivistSection.Section.OPENING,
+		ArchivistSection.Section.DECAY,
+		ArchivistSection.Section.DARKNESS,
+	]
+	var reverse_chance := 0.0
+	for index in runes.phases.size():
+		var phase := runes.phases[index]
+		reverse_chance = maxf(reverse_chance, phase.reverse_chance)
+		var values := {
+			"section": texts.get_section_name(sections[index]),
+			"size": phase.grid_size,
+			"length": phase.length,
+			"gap": _number(phase.wave_gap_s),
+		}
+		section.add(InfoLine.create(texts.rune_phase_format.format(values)))
+	var reverse := {"chance": _number(reverse_chance * 100.0)}
+	section.add(InfoLine.create(texts.rune_reverse_format.format(reverse)))
+	return section
+
+
+static func _build_mirror(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.mirror_heading, InfoSection.Category.BOSS_ATTACKS)
+	var mirror := gameplay.mirror_shield
+	var values := {
+		"announce": _number(mirror.announce_s),
+		"active": _number(mirror.active_s),
+		"share": _number(mirror.reflect_hp_share * 100.0),
+	}
+	section.add(InfoLine.create(texts.mirror_description_format.format(values)))
 	return section
 
 

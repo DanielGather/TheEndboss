@@ -5,6 +5,7 @@ extends RefCounted
 ## Mechanik an einen `PlayerHitFilter`; die Simulation würfelt damit das Ausweichen.
 ## Schadens-Checks (der Flächenzauber des Deathknight, das Ende der Seelenernte, der Berserker) sind
 ## keine Mechanik hier: Ihr Schaden ist tödlich und lässt sich nur mit genug Schaden abwenden.
+## Die tödlichen Mechaniken des Archivars sind ausweichbar (Gedächtnis), deshalb stehen sie hier.
 
 enum Kind {
 	## Berührung des Bosses oder eines Schildträgers (alle Bosse).
@@ -44,6 +45,10 @@ enum Kind {
 	FROST_BOLT,
 	## Runengeschoss des Archivars.
 	ARCHIVIST_BOLT,
+	## Welle der Runenfolge des Archivars (tödlich, mit dem richtigen Feld auszuweichen).
+	RUNE_WAVE,
+	## Zurückgeworfener Feuerball am Spiegelschild des Archivars.
+	MIRROR_REFLECT,
 }
 
 

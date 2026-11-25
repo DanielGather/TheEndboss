@@ -28,8 +28,12 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	assert_eq(assumptions.dungeon_runs_per_cell, 20)
 	assert_eq(assumptions.kite_threat_radius_px, 300.0)
 	assert_eq(assumptions.kite_center_pull, 1.0)
+	var own_chances: Dictionary[CombatMechanic.Kind, float] = {
+		CombatMechanic.Kind.RUNE_WAVE: 0.93, CombatMechanic.Kind.MIRROR_REFLECT: 0.9
+	}
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
-		assert_eq(assumptions.get_dodge_chance(kind), 0.7, CombatMechanic.Kind.keys()[kind])
+		var expected: float = own_chances.get(kind, 0.7)
+		assert_eq(assumptions.get_dodge_chance(kind), expected, CombatMechanic.Kind.keys()[kind])
 
 
 func test_the_real_game_content_knows_the_assumptions() -> void:

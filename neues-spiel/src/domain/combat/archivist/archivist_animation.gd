@@ -43,6 +43,9 @@ const _CLIPS: Dictionary[State, StringName] = {
 }
 
 var state: State = State.IDLE
+## Was er statt Schweben und Gleiten zeigt (Buch halten, Spiegelschild); `IDLE` = nichts. Ein
+## Treffer unterbricht es nicht.
+var held_state: State = State.IDLE
 ## Schaut der Boss nach rechts? Das Bild ist für rechts gezeichnet, links wird gespiegelt.
 var facing_right: bool = true
 
@@ -63,7 +66,7 @@ func trigger_attack() -> void:
 
 ## Ein Treffer am Boss: die Reaktion, außer er wirft gerade oder die letzte ist zu jung.
 func trigger_hurt(cooldown_ms: float) -> void:
-	if state == State.ATTACK01 or _hurt_cooldown_remaining_ms > 0.0:
+	if state == State.ATTACK01 or held_state != State.IDLE or _hurt_cooldown_remaining_ms > 0.0:
 		return
 	_begin(State.HURT)
 	_hurt_cooldown_remaining_ms = cooldown_ms
@@ -76,6 +79,9 @@ func advance(
 	_state_elapsed_ms += delta_ms
 	_hurt_cooldown_remaining_ms = maxf(0.0, _hurt_cooldown_remaining_ms - delta_ms)
 	if state == State.ATTACK01 and _state_elapsed_ms < attack_duration_ms:
+		return
+	if held_state != State.IDLE:
+		state = held_state
 		return
 	if state == State.HURT and _state_elapsed_ms < hurt_duration_ms:
 		return

@@ -63,6 +63,8 @@ extends Resource
 	"Frostnova",
 	"Frostblitz",
 	"Runengeschoss",
+	"Runen-Welle",
+	"Spiegelschild",
 ]
 
 @export_group("Farbstufen")

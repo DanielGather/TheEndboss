@@ -21,8 +21,9 @@ static func create(
 
 
 func advance(
-	delta_ms: float, player: CircleHitbox, arena_size: Vector2, _rng: RandomNumberGenerator
+	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
+	_state.rng = rng
 	return _state.advance(delta_ms, player, arena_size)
 
 
@@ -47,7 +48,7 @@ func take_damage_on(_target_id: int, amount: float) -> void:
 
 
 func deflects_hit(_target_id: int) -> bool:
-	return _state.is_immune() or _state.is_protected()
+	return _state.is_immune() or _state.is_protected() or _state.get_mirror().is_active()
 
 
 func heals_on_player_miss() -> bool:
