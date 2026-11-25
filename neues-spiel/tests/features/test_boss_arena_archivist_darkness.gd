@@ -117,7 +117,7 @@ func test_the_debug_buttons_light_all_and_hide_the_darkness() -> void:
 	var arena := _build()
 	_jump(arena, ArchivistSection.Section.DARKNESS)
 	_button(arena, 5)
-	assert_eq(_darkness(arena).get_circles().size(), 4)
+	assert_eq(_darkness(arena).get_circles().size(), 6)
 	_frames(arena, 15)
 	_button(arena, 6)
 	assert_eq(_darkness(arena).get_darkness_alpha(), 0.0)
@@ -132,10 +132,10 @@ func test_unlit_lanterns_glow_in_the_dark() -> void:
 	assert_eq(_darkness(arena).get_glowing_lanterns(), [] as Array[int], "noch hell")
 	_jump(arena, ArchivistSection.Section.DARKNESS)
 	_frames(arena, 15)
-	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1] as Array[int])
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1, 2, 3] as Array[int])
 	_state_of(arena).light_lantern(1)
 	_frames(arena, 1)
-	assert_eq(_darkness(arena).get_glowing_lanterns(), [0] as Array[int])
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 2, 3] as Array[int])
 
 
 func test_the_bottom_lantern_stands_clear_of_start_and_rune_fields() -> void:

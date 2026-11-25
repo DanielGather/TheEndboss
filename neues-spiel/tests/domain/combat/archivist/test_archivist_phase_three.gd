@@ -31,18 +31,19 @@ func _lantern_targets() -> int:
 
 
 func test_the_lanterns_are_only_there_in_phase_three() -> void:
-	assert_eq(state.get_lights().get_count(), 2)
+	assert_eq(state.get_lights().get_count(), 4)
 	assert_eq(state.get_lights().get_center(0), Vector2(840.0, 264.0))
-	assert_eq(_lantern_targets(), 2)
+	assert_eq(_lantern_targets(), 4)
 	assert_true(state.light_lantern(1))
-	assert_eq(_lantern_targets(), 1)
+	assert_eq(_lantern_targets(), 4, "auch brennend")
 	for step in 600:
 		state.advance(50.0, player, ARENA)
 	assert_false(state.get_lights().is_burning(1), "nach 30 s aus")
+	assert_eq(_lantern_targets(), 3, "in der Pause kein Ziel")
 	state.light_all_lanterns()
-	assert_eq(_lantern_targets(), 0)
+	assert_eq(_lantern_targets(), 4)
 	state.jump_to(ArchivistSection.Section.DARKNESS)
-	assert_eq(_lantern_targets(), 2, "nach dem Sprung sind alle aus")
+	assert_eq(_lantern_targets(), 4, "nach dem Sprung sind alle aus")
 	state.jump_to(ArchivistSection.Section.DECAY)
 	assert_null(state.get_lights())
 	assert_false(state.light_lantern(0))
@@ -79,14 +80,27 @@ func test_all_mechanics_come_and_the_big_ones_keep_five_seconds() -> void:
 			assert_gte(windows[index].x - windows[index - 1].y, 4.8)
 
 
-func test_both_lanterns_light_the_whole_rune_grid() -> void:
-	state.light_all_lanterns()
+func test_the_lanterns_at_the_grid_light_the_whole_rune_grid() -> void:
+	state.light_lantern(0)
+	state.light_lantern(1)
 	var circles := state.get_lights().get_circles(Vector2.INF, Vector2.INF, Vector2.INF)
 	# Raster ab Kachel (13,6), 4 × 4 Felder zu 3 Kacheln.
 	for x in 13:
 		for y in 13:
 			var point := Vector2(624.0 + x * 48.0, 288.0 + y * 48.0)
 			assert_true(DarknessLights.is_lit(point, circles), str(point))
+
+
+func test_all_lanterns_light_the_whole_arena() -> void:
+	state.light_all_lanterns()
+	var circles := state.get_lights().get_circles(Vector2.INF, Vector2.INF, Vector2.INF)
+	var dark: Array[Vector2] = []
+	for x in 77:
+		for y in 43:
+			var point := Vector2(x, y) * 24.0
+			if not DarknessLights.is_lit(point, circles):
+				dark.append(point)
+	assert_eq(dark, [] as Array[Vector2])
 
 
 func test_crystals_grow_away_from_the_lanterns() -> void:

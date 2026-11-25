@@ -83,8 +83,8 @@ func test_the_darkness_names_its_numbers() -> void:
 	var darkness := _texts_of("Dunkelheit und Laternen")[0]
 	assert_string_contains(darkness, "um dich (140 Einheiten)")
 	assert_string_contains(darkness, "Archivar (90)")
-	assert_string_contains(darkness, "Laternen (450)")
-	assert_string_contains(darkness, "eine der 2 Laternen für 30 s, danach lässt sie sich 4 s")
+	assert_string_contains(darkness, "Laternen (580)")
+	assert_string_contains(darkness, "eine der 4 Laternen für 30 s, ein weiterer füllt")
 
 
 func test_the_enrage_names_its_time() -> void:

@@ -1,8 +1,8 @@
 class_name DarknessLights
 extends RefCounted
 ## Dunkelheit und Laternen in Phase 3 (PRD Boss4_Archivar, Abschnitt 5.6): Ein Treffer zündet eine
-## Laterne, sie brennt eine Weile und lässt sich danach erst nach einer Pause wieder zünden. Reine
-## Entscheidung; ein Licht ist (x, y, Radius).
+## Laterne, ein weiterer füllt ihre Brenndauer auf. Erloschen lässt sie sich erst nach einer
+## Pause wieder zünden. Reine Entscheidung; ein Licht ist (x, y, Radius).
 
 var _config: ArchivistDarknessConfig
 var _centers: Array[Vector2] = []
@@ -29,9 +29,9 @@ func advance(delta_ms: float) -> void:
 			_elapsed_ms[lantern] = -1.0
 
 
-## Ein Feuerball trifft eine Laterne. `true`, wenn er sie gezündet hat.
+## Ein Feuerball trifft eine Laterne. `true`, wenn er sie gezündet oder neu entfacht hat.
 func light(lantern: int) -> bool:
-	if _elapsed_ms[lantern] >= 0.0:
+	if _is_resting(lantern):
 		return false
 	_elapsed_ms[lantern] = 0.0
 	return true
@@ -61,11 +61,11 @@ func get_center(lantern: int) -> Vector2:
 	return _centers[lantern]
 
 
-## Die zündbaren Laternen als Ziele (Nummer der ersten: `first_target_id`).
+## Die zündbaren und die brennenden Laternen als Ziele (Nummer der ersten: `first_target_id`).
 func get_targets(first_target_id: int) -> Array[CombatTarget]:
 	var targets: Array[CombatTarget] = []
 	for lantern in _centers.size():
-		if _elapsed_ms[lantern] >= 0.0:
+		if _is_resting(lantern):
 			continue
 		var hitbox := CircleHitbox.create(_centers[lantern], _config.lantern_hit_radius)
 		targets.append(
@@ -98,6 +98,11 @@ static func is_lit(point: Vector2, circles: PackedVector3Array) -> bool:
 		if point.distance_to(Vector2(circle.x, circle.y)) <= circle.z:
 			return true
 	return false
+
+
+## In der Pause nach dem Erlöschen?
+func _is_resting(lantern: int) -> bool:
+	return _elapsed_ms[lantern] >= 0.0 and not is_burning(lantern)
 
 
 func _circle(center: Vector2, radius: float) -> Vector3:
