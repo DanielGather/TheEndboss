@@ -29,6 +29,7 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.DEATH_GRIP: "death_grip_dodge_chance",
 	CombatMechanic.Kind.FROST_NOVA: "frost_nova_dodge_chance",
 	CombatMechanic.Kind.FROST_BOLT: "frost_bolt_dodge_chance",
+	CombatMechanic.Kind.ARCHIVIST_BOLT: "archivist_bolt_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -83,6 +84,12 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 ## Hitbox, Wurfpunkt und Zeiten der Animation des Seelenhirten.
 @export var soul_shepherd_visual: SoulShepherdVisualConfig
 
+@export_group("Archivar (dieselben Configs wie archivist_boss.tscn)")
+## Leben, Phasen und Mechaniken des Archivars.
+@export var archivist_gameplay: ArchivistGameplayConfig
+## Wurfpunkt und Zeiten der Animation des Archivars.
+@export var archivist_visual: ArchivistVisualConfig
+
 @export_group("Ausweichen: alle Bosse")
 ## Chance, einer Berührung des Bosses oder eines Schildträgers auszuweichen (0 bis 1). Startwert
 ## 0,7.
@@ -119,6 +126,10 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var frost_nova_dodge_chance: float = 0.7
 ## Chance, einem Frostblitz im Eis der Frostnova auszuweichen (0 bis 1). Startwert 0,7.
 @export var frost_bolt_dodge_chance: float = 0.7
+
+@export_group("Ausweichen: Archivar")
+## Chance, einem Runengeschoss auszuweichen (0 bis 1). Startwert 0,7.
+@export var archivist_bolt_dodge_chance: float = 0.7
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.
@@ -160,6 +171,8 @@ func validate() -> Array[String]:
 		"deathknight_config",
 		"soul_shepherd_gameplay",
 		"soul_shepherd_visual",
+		"archivist_gameplay",
+		"archivist_visual",
 	]:
 		if get(config_name) == null:
 			problems.append("%s fehlt." % config_name)

@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://src/config/deathknight_config.tres" id="9_deathknight"]
 [ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_gameplay_config.tres" id="10_shepherd"]
 [ext_resource type="Resource" path="res://src/config/soul_shepherd/soul_shepherd_visual_config.tres" id="11_shepherd_visual"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_gameplay_config.tres" id="12_archivist"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_visual_config.tres" id="13_archivist_visual"]
 
 [resource]
 script = ExtResource("1_sim")
@@ -24,3 +26,5 @@ warlock_visual = ExtResource("8_warlock_visual")
 deathknight_config = ExtResource("9_deathknight")
 soul_shepherd_gameplay = ExtResource("10_shepherd")
 soul_shepherd_visual = ExtResource("11_shepherd_visual")
+archivist_gameplay = ExtResource("12_archivist")
+archivist_visual = ExtResource("13_archivist_visual")

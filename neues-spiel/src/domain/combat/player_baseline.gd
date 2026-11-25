@@ -13,6 +13,8 @@ var player_radius: float
 var blink_distance: float
 ## Basis-Abklingzeit des Feuerballs in Sekunden.
 var fireball_cooldown_s: float
+## Schaden pro Sekunde ohne Ausrüstung (nur mit `from_configs`, sonst 0).
+var damage_per_second: float = 0.0
 ## Größe der Arena.
 var arena_size: Vector2
 
@@ -37,10 +39,14 @@ static func from_configs(
 	player_radius: float,
 	arena_size: Vector2
 ) -> PlayerBaseline:
-	return create(
+	var baseline := create(
 		character_config.move_speed.default_value,
 		player_radius,
 		blink_distance,
 		fireball_base_cooldown_s,
 		arena_size
 	)
+	baseline.damage_per_second = PlayerCombatProfile.compute_base_damage_per_second(
+		character_config, fireball_base_cooldown_s
+	)
+	return baseline

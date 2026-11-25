@@ -23,6 +23,9 @@ enum Phase { READY, RUNNING, VICTORY, DEFEAT, RESULT }
 ## Wie der Kampf ausgegangen ist; `NONE`, solange er nicht entschieden ist.
 enum Ending { NONE, VICTORY, DEFEAT }
 
+## Wurde in diesem Kampf gesprungen (Debug-Build)? Dann wird er nicht gebucht.
+var used_debug_jump: bool = false
+
 var _phase: Phase = Phase.READY
 var _ending: Ending = Ending.NONE
 var _victory_delay_ms: float

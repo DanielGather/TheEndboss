@@ -1,0 +1,51 @@
+class_name ArchivistMazeConfig
+extends Resource
+## Das Labyrinth (PRD Boss4_Archivar, Abschnitt 5.9). Das Zeitlimit steht in der Timeline, das
+## Tempo des Suchstrahls im Feinschliff der Stufe.
+
+@export_group("Aufbau")
+## Breite eines Gangs in Kacheln.
+@export var cell_tiles: int = 2
+## Dicke einer Wand in Kacheln.
+@export var wall_tiles: int = 1
+## Anteil der inneren Wände, die entfernt werden.
+@export var loop_share: float = 0.1
+## Anteil der übrigen inneren Wände, durch die man blinken kann.
+@export var blink_wall_share: float = 0.15
+## Anteil des Zeitlimits, den der kürzeste Weg höchstens braucht.
+@export var max_path_share: float = 0.6
+
+@export_group("Suchstrahl")
+## So lange nach dem Eintritt erscheint er (Sekunden).
+@export var beam_delay_s: float = 2.0
+## Radius in Einheiten.
+@export var beam_radius: float = 72.0
+## Anteil des maximalen Lebens je Berührung.
+@export var beam_hp_share: float = 0.35
+## Unverwundbarkeit nach einer Berührung in Sekunden.
+@export var beam_invulnerability_s: float = 1.0
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(ConfigChecks.find_range_problems("loop_share", loop_share, 0.0, 1.0))
+	problems.append_array(
+		ConfigChecks.find_range_problems("blink_wall_share", blink_wall_share, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("max_path_share", max_path_share, 0.0, 1.0)
+	)
+	problems.append_array(ConfigChecks.find_non_negative_problems("beam_delay_s", beam_delay_s))
+	problems.append_array(ConfigChecks.find_positive_problems("beam_radius", beam_radius))
+	problems.append_array(
+		ConfigChecks.find_range_problems("beam_hp_share", beam_hp_share, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("beam_invulnerability_s", beam_invulnerability_s)
+	)
+	if cell_tiles < 1:
+		problems.append("cell_tiles muss mindestens 1 sein (ist %d)." % cell_tiles)
+	if wall_tiles < 1:
+		problems.append("wall_tiles muss mindestens 1 sein (ist %d)." % wall_tiles)
+	return problems

@@ -67,6 +67,14 @@ static func create_boss(
 				profile,
 				modifiers
 			)
+		"archivist":
+			return SimulatedArchivist.create(
+				assumptions.archivist_gameplay,
+				assumptions.archivist_visual,
+				start,
+				profile,
+				modifiers
+			)
 	return null
 
 

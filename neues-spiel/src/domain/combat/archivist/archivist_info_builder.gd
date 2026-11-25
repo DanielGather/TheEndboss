@@ -1,0 +1,74 @@
+class_name ArchivistInfoBuilder
+extends RefCounted
+## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss, Phasen, Wut. Was noch nicht
+## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
+## `ArchivistUiConfig`.
+
+
+static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -> DungeonInfoData:
+	var info := DungeonInfoData.new()
+	info.title = texts.title
+	info.add_section(_build_bolt(gameplay, texts))
+	info.add_section(_build_phases(gameplay, texts))
+	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
+	var timeline := gameplay.timeline
+	var values := {
+		"time": _clock(timeline.enrage_at_s), "warning": _number(timeline.enrage_warning_s)
+	}
+	enrage.add(InfoLine.create(texts.enrage_format.format(values), InfoLine.Tone.WORSE))
+	info.add_section(enrage)
+	return info
+
+
+static func _build_bolt(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -> InfoSection:
+	var section := InfoSection.create(texts.bolt_heading, InfoSection.Category.BOSS_ATTACKS)
+	var first := gameplay.bolt.opening
+	var values := {
+		"count": first.count,
+		"spread": _number(first.spread_deg),
+		"damage": _number(first.damage),
+	}
+	section.add(InfoLine.create(texts.bolt_description_format.format(values)))
+	for phase: ArchivistPhase.Phase in ArchivistPhase.Phase.values():
+		var bolt := gameplay.bolt.get_for_phase(phase)
+		if bolt == null or not bolt.enabled:
+			continue
+		var rhythm := {
+			"section": texts.get_section_name(int(phase) as ArchivistSection.Section),
+			"cooldown": _number(bolt.cooldown_s),
+			"speed": _number(bolt.speed_px_per_sec),
+		}
+		section.add(InfoLine.create(texts.bolt_phase_format.format(rhythm)))
+	return section
+
+
+static func _build_phases(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.phases_heading, InfoSection.Category.BOSS_STAGES)
+	for phase: ArchivistPhase.Phase in [
+		ArchivistPhase.Phase.OPENING, ArchivistPhase.Phase.DECAY, ArchivistPhase.Phase.DARKNESS
+	]:
+		var values := {
+			"section": texts.get_section_name(int(phase) as ArchivistSection.Section),
+			"start": _clock(gameplay.timeline.get_phase_start_s(phase)),
+		}
+		section.add(InfoLine.create(texts.phase_format.format(values)))
+	var floors := {
+		"first": _number(gameplay.life.phase_floors[0] * 100.0),
+		"second": _number(gameplay.life.phase_floors[1] * 100.0),
+	}
+	section.add(InfoLine.create(texts.floor_format.format(floors)))
+	section.add(InfoLine.create(texts.immune_rule_text))
+	return section
+
+
+static func _number(amount: float) -> String:
+	var text := String.num(amount, 2)
+	if text.contains("."):
+		text = text.rstrip("0").rstrip(".")
+	return text.replace(".", ",")
+
+
+static func _clock(seconds: float) -> String:
+	return "%d:%02d" % [floori(seconds / 60.0), roundi(seconds) % 60]

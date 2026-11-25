@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ArchivistUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/archivist/archivist_ui_config.gd" id="ui"]
+
+[resource]
+script = ExtResource("ui")
+opening_announcement = "Das Archiv öffnet sich"
+enrage_announcement = "Das Archiv schließt sich…"
+protected_text = "Geschützt"
+immune_text = "Immun"
+title = "Der Archivar"
+bolt_heading = "Runengeschoss"
+bolt_description_format = "Ein Fächer aus {count} Geschossen ({spread}°) in deine Richtung. Jeder Treffer macht {damage} Schaden."
+bolt_phase_format = "{section}: alle {cooldown} s, {speed} Einheiten/s"
+phases_heading = "Phasen nach Zeit"
+phase_format = "{section} ab {start}"
+floor_format = "In Phase 1 sinkt sein Leben nicht unter {first} %, in Phase 2 nicht unter {second} %. Danach prallen Treffer bis zur nächsten Phase ab („Geschützt“)."
+immune_rule_text = "Zwischen den Phasen ist er immun. Fehlschüsse heilen ihn nie."
+enrage_heading = "Wut"
+enrage_format = "Nach {time} tötet er dich. {warning} s vorher schließt sich das Archiv."
+debug_jump_format = "Debug: {section}"
+debug_run_text = "Debug-Lauf"
+coming_format = "{name} (kommt in Etappe {stage})"
+section_names = PackedStringArray("Phase 1", "Siegel", "Phase 2", "Korridor", "Labyrinth", "Phase 3", "Wut-Test")
+debug_jump_invulnerability_s = 1.0

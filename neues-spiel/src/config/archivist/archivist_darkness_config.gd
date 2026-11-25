@@ -1,0 +1,55 @@
+class_name ArchivistDarknessConfig
+extends Resource
+## Dunkelheit und Laternen in Phase 3 (PRD Boss4_Archivar, Abschnitt 5.6). Der Lichtkreis der
+## Figur steht im Feinschliff der Stufe.
+
+@export_group("Dunkelheit")
+## Deckkraft der Dunkelheit.
+@export var darkness_alpha: float = 0.94
+## Mit Lichtkreisen aus dem Shader; aus: halbdunkel ohne Löcher.
+@export var use_shader: bool = true
+## Deckkraft ohne Shader.
+@export var fallback_alpha: float = 0.5
+## Höchstzahl der Lichtkreise.
+@export var max_lights: int = 16
+## Lichtkreis um den Archivar in Einheiten.
+@export var boss_light_radius: float = 90.0
+
+@export_group("Laternen")
+## Die Kacheln der Laternen.
+@export var lantern_tiles: Array[Vector2i] = [
+	Vector2i(4, 3),
+	Vector2i(19, 1),
+	Vector2i(33, 3),
+	Vector2i(4, 17),
+	Vector2i(19, 19),
+	Vector2i(33, 17)
+]
+## Lichtkreis einer brennenden Laterne in Einheiten.
+@export var lantern_light_radius: float = 320.0
+## Brenndauer in Sekunden.
+@export var burn_s: float = 10.0
+## Abklingzeit nach dem Erlöschen in Sekunden.
+@export var cooldown_s: float = 4.0
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_range_problems("darkness_alpha", darkness_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("fallback_alpha", fallback_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("boss_light_radius", boss_light_radius)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("lantern_light_radius", lantern_light_radius)
+	)
+	problems.append_array(ConfigChecks.find_positive_problems("burn_s", burn_s))
+	problems.append_array(ConfigChecks.find_non_negative_problems("cooldown_s", cooldown_s))
+	if max_lights < lantern_tiles.size() + 2:
+		problems.append("max_lights reicht nicht für alle Lichtkreise (ist %d)." % max_lights)
+	return problems

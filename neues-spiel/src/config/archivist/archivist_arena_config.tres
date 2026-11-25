@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ArenaConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/arena_config.gd" id="arena"]
+
+[resource]
+script = ExtResource("arena")
+width = 1824.0
+height = 1008.0
+player_start_bottom_margin = 120.0

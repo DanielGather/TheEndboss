@@ -42,6 +42,8 @@ enum Kind {
 	FROST_NOVA,
 	## Frostblitze des Deathknight, solange das Eis der Frostnova liegt.
 	FROST_BOLT,
+	## Runengeschoss des Archivars.
+	ARCHIVIST_BOLT,
 }
 
 

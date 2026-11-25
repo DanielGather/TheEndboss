@@ -222,7 +222,7 @@ func _ready() -> void:
 	_pause_menu.resume_requested.connect(resume)
 	_pause_menu.forfeit_requested.connect(forfeit)
 	_offer_boss_rules()
-	_install_boss_debug_controls()
+	BossArenaDebug.install(self, _boss, $HudLayer)
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	fit_camera_to(get_viewport().get_visible_rect().size)
 
@@ -267,24 +267,6 @@ func _handle_warlock_debug_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			trigger_warlock_debug(WARLOCK_DEBUG_ACTIONS[action])
 			return
-
-
-## Im Debug-Build: gegen den Warlock Knöpfe unten rechts für Kugel, Wand, Kreuz und Wut, gegen den
-## Seelenhirten Tasten und Knöpfe für seine Mechaniken und „Spieler unverwundbar“.
-func _install_boss_debug_controls() -> void:
-	if not is_debug_build:
-		return
-	if _boss is WarlockBoss:
-		var buttons := WarlockDebugButtons.new()
-		buttons.trigger_requested.connect(trigger_warlock_debug)
-		$HudLayer.add_child(buttons)
-	elif _boss is SoulShepherdBoss:
-		var controls := SoulShepherdDebugControls.new()
-		controls.trigger_requested.connect(trigger_soul_shepherd_debug)
-		controls.invulnerability_toggle_requested.connect(
-			func() -> void: player_debug_invulnerable = not player_debug_invulnerable
-		)
-		$HudLayer.add_child(controls)
 
 
 ## Löst einen Angriff oder die Wut des Warlock aus (nur im Debug-Build, nur im laufenden Kampf gegen
@@ -585,6 +567,9 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 ## und buchen das Material; der Bildschirm zeigt es.
 func _enter_result() -> void:
 	var is_victory := _encounter.get_ending() == BossEncounter.Ending.VICTORY
+	if _encounter.used_debug_jump:
+		BossArenaDebug.show_unbooked_result(_result_screen, encounter_config.boss_id, is_victory)
+		return
 	var reports := BossRunBooking.book(
 		encounter_config.boss_id,
 		is_victory,
