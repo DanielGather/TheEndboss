@@ -28,6 +28,8 @@ enum DebugTrigger {
 	SIGIL,
 	## Ein Arena-Schlag (nur in Phase 2).
 	STRIKE,
+	## Das Labyrinth neu würfeln (nur in seiner Phase).
+	MAZE,
 }
 
 ## Alle Spielzahlen.
@@ -53,6 +55,8 @@ enum DebugTrigger {
 @export var sigil_visual_config: ArchivistSigilVisualConfig
 ## Optik der zerbrechenden Arena.
 @export var collapse_visual_config: ArchivistCollapseVisualConfig
+## Optik von Korridor und Labyrinth.
+@export var escape_visual_config: ArchivistEscapeVisualConfig
 
 ## Ist die Lösung eingeblendet (Debug-Taste C)?
 var is_solution_visible: bool = false
@@ -78,12 +82,17 @@ var _has_announced_crystals: bool = false
 ## Die Platten, deren Boden zu sehen ist, und die Zahl ihrer gezeigten Schläge.
 var _shown_collapse: FloorCollapse = null
 var _shown_strikes: int = 0
+var _shown_phase: ArchivistPhase.Phase = ArchivistPhase.Phase.OPENING
+var _has_announced_collapse: bool = false
 ## Text des Feuerballs, der gerade ein Siegel oder einen Kristall getroffen hat; leer bei
 ## automatischen Treffern.
 var _object_hit_text: String = ""
 
 @onready var _floor_view: ArenaFloorView = %FloorView
 @onready var _collapse_view: FloorCollapseView = %CollapseView
+@onready var _corridor_view: CorridorView = %CorridorView
+@onready var _maze_view: MazeView = %MazeView
+@onready var _screen_fade: ScreenFade = %ScreenFade
 @onready var _rune_view: RuneSequenceView = %RuneView
 @onready var _seals_view: SealsView = %SealsView
 @onready var _mirror_view: MirrorShieldView = %MirrorView
@@ -104,6 +113,8 @@ func _ready() -> void:
 	_seals_view.setup(seal_visual_config)
 	_sigil_view.setup(sigil_visual_config)
 	_collapse_view.setup(collapse_visual_config, gameplay_config.tile_size)
+	_corridor_view.setup(escape_visual_config, floor_tiles, gameplay_config.tile_size)
+	_maze_view.setup(escape_visual_config, floor_tiles, gameplay_config.maze.beam_radius)
 	_health_bar.setup(visual_config.health_bar)
 	_debug_overlay.setup(visual_config)
 
@@ -137,6 +148,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_mechanic_views(delta_ms, player.center, arena_size)
 	_sync_floor(delta_ms)
 	_sync_sigil(delta_ms, arena_size)
+	_sync_escape(delta_ms)
 	_announce()
 	if _is_debug_visible:
 		_show_debug()
@@ -229,7 +241,20 @@ func get_max_hp() -> float:
 
 
 func get_floor() -> ArenaFloor:
-	return _state.get_floor() if _state != null else null
+	return _state.get_player_floor() if _state != null else null
+
+
+func get_play_rect(arena_size: Vector2) -> Rect2:
+	return _state.get_play_rect() if _state != null else super.get_play_rect(arena_size)
+
+
+func get_camera_rect(arena_size: Vector2) -> Rect2:
+	return _state.get_camera_rect() if _state != null else super.get_camera_rect(arena_size)
+
+
+## Im Labyrinth ist er nicht da.
+func is_targetable() -> bool:
+	return _state == null or _state.is_present()
 
 
 func pull_mechanic_hits() -> Array[MechanicHit]:
@@ -245,7 +270,7 @@ func pull_player_relocation() -> Vector2:
 	var target := _relocation
 	_relocation = Vector2.INF
 	# Auch der Sturz wird abgeholt; der Sprung geht vor.
-	var fall_target := _state.pull_fall_target() if _state != null else Vector2.INF
+	var fall_target := _state.pull_player_target() if _state != null else Vector2.INF
 	return target if target.is_finite() else fall_target
 
 
@@ -274,12 +299,11 @@ func trigger_debug(trigger: DebugTrigger, section: ArchivistSection.Section) -> 
 	var target := section
 	match trigger:
 		DebugTrigger.NEXT_SECTION:
-			target = ArchivistSection.get_next_built(_state.get_section())
+			target = ArchivistSection.get_next(_state.get_section())
 		DebugTrigger.RESTART_SECTION:
 			target = _state.get_section()
 		DebugTrigger.JUMP:
-			if not ArchivistSection.is_built(target):
-				return false
+			target = section
 		_:
 			_trigger_mechanic(trigger)
 			return false
@@ -307,6 +331,8 @@ func _trigger_mechanic(trigger: DebugTrigger) -> void:
 			_state.start_sigil()
 		DebugTrigger.STRIKE:
 			_state.start_strike()
+		DebugTrigger.MAZE:
+			_state.reroll_maze()
 
 
 func _jump_to(section: ArchivistSection.Section) -> void:
@@ -314,6 +340,9 @@ func _jump_to(section: ArchivistSection.Section) -> void:
 	_has_announced_opening = true
 	_has_announced_enrage = false
 	_relocation = Vector2.INF
+	_shown_phase = _state.get_phase()
+	_screen_fade.stop()
+	_sync_escape(0.0)
 	_sync_floor(0.0)
 	_sync_body_and_bar()
 	_sync_bolt_views()
@@ -342,6 +371,9 @@ func _announce() -> void:
 		if _announced_seals != null:
 			announced.emit(ui_config.seal_announcement)
 	_announce_sigil()
+	if _state.has_cracked_all() and not _has_announced_collapse:
+		announced.emit(ui_config.escape_announcement)
+	_has_announced_collapse = _state.has_cracked_all()
 
 
 func _announce_sigil() -> void:
@@ -434,6 +466,35 @@ func _sync_sigil(delta_ms: float, arena_size: Vector2) -> void:
 	)
 	if has_collapsed:
 		shake_requested.emit(sigil_visual_config.shake_px, sigil_visual_config.shake_ms)
+
+
+## Korridor und Labyrinth; beim Wechsel dorthin wird es kurz schwarz, am Ausgang hell.
+func _sync_escape(delta_ms: float) -> void:
+	_corridor_view.show_corridor(_state.get_corridor(), delta_ms)
+	_maze_view.show_maze(
+		_state.get_maze(), _state.get_phase_remaining_ms(), delta_ms, is_solution_visible
+	)
+	_body.visible = _state.is_present()
+	_health_bar.visible = _state.is_present()
+	if _state.has_cracked_all() and not _has_announced_collapse:
+		shake_requested.emit(escape_visual_config.shake_px, escape_visual_config.shake_ms)
+	if _state.get_phase() != _shown_phase:
+		_shown_phase = _state.get_phase()
+		_play_area_change()
+	_screen_fade.advance(delta_ms, _state.get_camera_rect())
+
+
+func _play_area_change() -> void:
+	var duration_ms := gameplay_config.corridor.blackout_s * 1000.0
+	match _shown_phase:
+		ArchivistPhase.Phase.ESCAPE_CORRIDOR:
+			_screen_fade.play(escape_visual_config.blackout_color, duration_ms)
+			announced.emit(ui_config.corridor_announcement)
+		ArchivistPhase.Phase.ESCAPE_MAZE:
+			_screen_fade.play(escape_visual_config.blackout_color, duration_ms)
+			announced.emit(ui_config.maze_announcement)
+		ArchivistPhase.Phase.DARKNESS:
+			_screen_fade.play(escape_visual_config.flash_color, duration_ms)
 
 
 func _hit_crystal(crystal: int) -> void:

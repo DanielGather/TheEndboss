@@ -111,7 +111,7 @@ func test_the_debug_actions_exist_with_their_keys() -> void:
 func test_the_next_key_goes_round_and_announces_the_section() -> void:
 	var arena := _build()
 	var sections: Array[ArchivistSection.Section] = []
-	for press in 5:
+	for press in 7:
 		_press(arena, &"debug_archivist_next_section")
 		sections.append(_state_of(arena).get_section())
 	assert_eq(
@@ -120,6 +120,8 @@ func test_the_next_key_goes_round_and_announces_the_section() -> void:
 			[
 				ArchivistSection.Section.SEALS,
 				ArchivistSection.Section.DECAY,
+				ArchivistSection.Section.CORRIDOR,
+				ArchivistSection.Section.MAZE,
 				ArchivistSection.Section.DARKNESS,
 				ArchivistSection.Section.ENRAGE_TEST,
 				ArchivistSection.Section.OPENING
@@ -190,7 +192,7 @@ func test_the_floor_is_made_of_tiles() -> void:
 	assert_eq(view.get_cell_atlas_coords(Vector2i(5, 5)).y, 0)
 
 
-func test_the_jump_list_is_closed_at_first_and_greys_out_what_is_missing() -> void:
+func test_the_jump_list_is_closed_at_first_and_offers_every_section() -> void:
 	var arena := _build()
 	var controls := _controls_of(arena)
 	assert_false(controls.is_menu_open())
@@ -203,26 +205,16 @@ func test_the_jump_list_is_closed_at_first_and_greys_out_what_is_missing() -> vo
 	for index in buttons.size():
 		var button := buttons[index] as Button
 		assert_eq(button.focus_mode, Control.FOCUS_NONE)
-		assert_eq(button.disabled, index in [3, 4], button.text)
+		assert_false(button.disabled, button.text)
 	assert_eq(controls.get_mechanic_buttons().size(), 7)
 	for index in 7:
 		var button := controls.get_mechanic_buttons()[index] as Button
-		assert_eq(button.disabled, index > 3, button.text)
+		assert_eq(button.disabled, index > 4, button.text)
 
 	(buttons[5] as Button).pressed.emit()
 	assert_eq(_state_of(arena).get_section(), ArchivistSection.Section.DARKNESS)
 	_press(arena, &"debug_archivist_jump_menu")
 	assert_false(controls.is_menu_open())
-
-
-func test_an_unbuilt_section_is_no_jump_target() -> void:
-	var arena := _build()
-	BossArenaDebug.trigger_archivist(
-		ArchivistBoss.DebugTrigger.JUMP, ArchivistSection.Section.MAZE, arena
-	)
-
-	assert_eq(_state_of(arena).get_section(), ArchivistSection.Section.OPENING)
-	assert_false(arena.get_encounter().used_debug_jump)
 
 
 func test_the_solution_key_toggles_and_does_not_count_as_a_jump() -> void:
