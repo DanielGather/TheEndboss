@@ -1,10 +1,11 @@
 extends GutTest
 
 # Neu (PRD Boss4_Archivar, Abschnitte 5.3 und 15): die Runenfolge. Phase 1: 3 × 3 Felder zu 144 ab
-# (672, 288), 6 Schritte, Ansage 2 s, Leuchten 0,6 s je Feld, Sammeln 2,5 s, Wellen alle 1,3 s.
+# (672, 288), 4 Schritte (Daniel, 25.11.2026: je Phase 4, 5, 6),
+# Ansage 2 s, Leuchten 0,6 s je Feld, Sammeln 2,5 s, Wellen alle 1,3 s.
 
 const GAMEPLAY: String = "res://src/config/archivist/archivist_gameplay_config.tres"
-const FIRST_WAVE_MS: float = 2000.0 + 6 * 600.0 + 2500.0
+const FIRST_WAVE_MS: float = 2000.0 + 4 * 600.0 + 2500.0
 
 var gameplay: ArchivistGameplayConfig
 var arena_floor: ArenaFloor
@@ -64,7 +65,7 @@ func test_the_steps_follow_the_time() -> void:
 	assert_false(runes.advance(2400.0, outside))
 	runes.advance(100.0, outside)
 	assert_eq(runes.get_step(), RuneSequence.Step.WAVES)
-	runes.advance(5 * 1300.0, outside)
+	runes.advance(3 * 1300.0, outside)
 	assert_eq(runes.get_step(), RuneSequence.Step.BURN)
 	runes.advance(1500.0, outside)
 	assert_true(runes.is_done())
@@ -73,7 +74,7 @@ func test_the_steps_follow_the_time() -> void:
 func test_a_wave_kills_only_outside_the_safe_field() -> void:
 	var runes := _create()
 	assert_false(runes.advance(FIRST_WAVE_MS - 1.0, Vector2.ZERO))
-	for wave in 6:
+	for wave in 4:
 		var safe_rect := runes.get_field_rect(runes.get_safe_field(wave))
 		assert_false(runes.advance(1.0, safe_rect.get_center()), "Welle %d" % wave)
 		assert_eq(runes.consume_waves(), [runes.get_safe_field(wave)] as Array[int])
@@ -115,12 +116,12 @@ func test_the_ring_closes_just_before_a_wave() -> void:
 func test_a_long_frame_plays_every_wave() -> void:
 	var runes := _create()
 	assert_true(runes.advance(60000.0, Vector2.ZERO))
-	assert_eq(runes.consume_waves().size(), 6)
+	assert_eq(runes.consume_waves().size(), 4)
 	assert_true(runes.is_done())
 
 
 func test_fields_over_the_void_stay_out_and_shorten_the_path() -> void:
-	# Die linke Spalte und das mittlere Feld der oberen Reihe fehlen: 5 heil, 3 zu wenig, 6 - 3 = 3,
+	# Die linke Spalte und das mittlere Feld der oberen Reihe fehlen: 5 heil, 3 zu wenig, 4 - 3 = 1,
 	# mindestens 4.
 	for tile: Vector2i in [Vector2i(15, 7), Vector2i(15, 10), Vector2i(15, 13), Vector2i(18, 7)]:
 		arena_floor.set_cell(tile, ArenaFloor.CellKind.VOID)

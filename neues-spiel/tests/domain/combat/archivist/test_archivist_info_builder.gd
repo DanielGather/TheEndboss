@@ -36,7 +36,7 @@ func test_the_phases_name_start_and_floor() -> void:
 func test_the_runes_name_their_phases() -> void:
 	var texts := _texts_of("Runenfolge")
 	assert_string_contains(texts[0], "2,5 s nach dem Zeigen")
-	assert_eq(texts[1], "Phase 1: 3 × 3 Felder, 6 Schritte, Wellen alle 1,3 s")
+	assert_eq(texts[1], "Phase 1: 3 × 3 Felder, 4 Schritte, Wellen alle 1,3 s")
 	assert_string_contains(texts[4], "50 %")
 
 

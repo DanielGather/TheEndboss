@@ -125,9 +125,9 @@ func test_his_touch_is_harmless_during_a_rune_sequence() -> void:
 
 func test_no_new_bolts_during_the_waves_of_phase_one() -> void:
 	state.start_runes()
-	_run(8.2)
+	_run(6.95)
 	var remaining := state.get_ms_until_next_bolt()
-	_run(6.0)
+	_run(3.5)
 	assert_eq(state.get_bolts()[ArchivistPhase.Phase.OPENING].get_orbs().size(), 0)
 	assert_lte(state.get_ms_until_next_bolt(), remaining)
 
