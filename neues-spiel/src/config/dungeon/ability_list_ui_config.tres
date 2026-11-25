@@ -133,6 +133,30 @@ affected_abilities = "Feuerwelle, Flammenmantel, Meteorschauer"
 boosted_by = "Stufe 5 der Fähigkeit; die Wandlung kommt im nächsten Level-up."
 color = Color(0.247, 0.847, 0.753, 1)
 
+[sub_resource type="Resource" id="Term_percent"]
+script = ExtResource("3_term")
+term = "Prozent-Schaden"
+explanation = "Ein Treffer kostet einen Anteil deines maximalen Lebens, egal wie viel Leben du hast. Der Funkenschild fängt ihn nicht ab, die Phönixfeder rettet dich vor dem Tod."
+affected_abilities = "Mechaniken des Archivars"
+boosted_by = "Nichts: Weiche der Mechanik aus."
+color = Color(0.9, 0.69, 0.29, 1)
+
+[sub_resource type="Resource" id="Term_lethal"]
+script = ExtResource("3_term")
+term = "Tödlich"
+explanation = "Der Treffer nimmt dir das ganze Leben. Funkenschild, Phönixfeder und Unverwundbarkeit schützen nicht."
+affected_abilities = "Runenfolge, Zeichen, Zeitlimits und Wut des Archivars"
+boosted_by = "Nichts: Löse die Mechanik."
+color = Color(0.9, 0.35, 0.35, 1)
+
+[sub_resource type="Resource" id="Term_phase_floor"]
+script = ExtResource("3_term")
+term = "Phasengrenze"
+explanation = "Tiefer sinkt das Leben des Archivars in dieser Phase nicht. Treffer prallen ab, bis die nächste Phase beginnt."
+affected_abilities = "Archivar, Phase 1 und 2"
+boosted_by = "Nichts: Erreichst du sie, endet die Phase früher."
+color = Color(0.6, 0.75, 0.95, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -142,4 +166,4 @@ meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
 ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor")])

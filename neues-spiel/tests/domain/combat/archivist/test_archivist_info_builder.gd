@@ -89,3 +89,11 @@ func test_the_darkness_names_its_numbers() -> void:
 
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")
+
+
+func test_the_equipment_and_the_colors_are_explained() -> void:
+	var texts := _texts_of("Was deine Ausrüstung bewirkt")
+	assert_string_contains(texts[0], "zu 85 % deinem Schaden")
+	assert_string_contains(texts[1], "Prozent-Schaden")
+	assert_string_contains(texts[2], "Phönixfeder")
+	assert_string_contains(_texts_of("Farben")[0], "Blink")

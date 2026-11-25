@@ -25,6 +25,10 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	}
 	enrage.add(InfoLine.create(texts.enrage_format.format(values), InfoLine.Tone.WORSE))
 	info.add_section(enrage)
+	info.add_section(_build_equipment(gameplay, texts))
+	var colors := InfoSection.create(texts.colors_heading, InfoSection.Category.BOSS_ATTACKS)
+	colors.add(InfoLine.create(texts.colors_text))
+	info.add_section(colors)
 	return info
 
 
@@ -202,6 +206,21 @@ static func _build_phases(
 	}
 	section.add(InfoLine.create(texts.floor_format.format(floors)))
 	section.add(InfoLine.create(texts.immune_rule_text))
+	return section
+
+
+static func _build_equipment(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.equipment_heading, InfoSection.Category.BOSS_EQUIPMENT)
+	var shares := {
+		"hp": _number(gameplay.life.hp_scaling_share * 100.0),
+		"damage": _number(gameplay.life.damage_scaling_share * 100.0),
+	}
+	section.add(InfoLine.create(texts.scaling_format.format(shares)))
+	section.add(InfoLine.create(texts.percent_rule_text))
+	section.add(InfoLine.create(texts.lethal_rule_text, InfoLine.Tone.WORSE))
+	section.add(InfoLine.create(texts.hits_rule_text))
 	return section
 
 

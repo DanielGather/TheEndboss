@@ -41,6 +41,10 @@ extends Resource
 ## Mindestabstand zum Bildschirmrand in Einheiten.
 @export var announcement_margin: float = 16.0
 
+@export_group("Töne")
+## Um so viel höher klingt jedes weitere leuchtende Runenfeld (Anteil der Tonhöhe).
+@export var rune_pitch_step: float = 0.12
+
 @export_group("Abgewehrte Treffer")
 ## Text bei Treffern, solange er an seiner Phasengrenze geschützt ist.
 @export var protected_text: String = "Geschützt"
@@ -167,6 +171,35 @@ extends Resource
 	+ "Licht; ein leuchtendes Runenfeld schimmert auch im Dunkeln schwach, "
 	+ "erloschene Laternen glimmen."
 )
+## Überschrift der Regeln zur Ausrüstung.
+@export var equipment_heading: String = "Was deine Ausrüstung bewirkt"
+## Sein Wachstum mit der Figur; Platzhalter `{hp}`, `{damage}` (Prozent).
+@export var scaling_format: String = (
+	"Beim Kampfbeginn misst er deine Stärke: Sein Leben folgt zu {hp} % deinem Schaden, "
+	+ "der Schaden seiner Geschosse zu {damage} % deinem Leben."
+)
+## Was Prozent-Schaden ist.
+@export var percent_rule_text: String = (
+	"Prozent-Schaden: Spiegelschild, Siegel, Sturz, Korridor und Suchstrahl kosten einen Anteil "
+	+ "deines maximalen Lebens. Der Funkenschild hält das nicht auf."
+)
+## Was tödlich ist.
+@export var lethal_rule_text: String = (
+	"Tödlich: Runenfolge, Zeichen, abgelaufene Zeitlimits und die Wut nehmen dir alles. Auch "
+	+ "Phönixfeder und Unverwundbarkeit retten nicht."
+)
+## Was Treffer zählt.
+@export var hits_rule_text: String = (
+	"Siegel, Kristalle und Laternen zählen Feuerbälle, nicht Schaden. Automatische Treffer "
+	+ "zählen dort nicht."
+)
+## Überschrift der Farben.
+@export var colors_heading: String = "Farben"
+## Was die Farben bedeuten.
+@export var colors_text: String = (
+	"Gold zeigt Gefahr. Blau-weiße Wände im Labyrinth lassen deinen Blink durch, goldene halten "
+	+ "ihn auf."
+)
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
@@ -210,7 +243,7 @@ func get_section_name(section: ArchivistSection.Section) -> String:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	for property_name: String in ["announcement_offset", "announcement_margin"]:
+	for property_name: String in ["announcement_offset", "announcement_margin", "rune_pitch_step"]:
 		var amount: float = get(property_name)
 		problems.append_array(ConfigChecks.find_non_negative_problems(property_name, amount))
 	if announcement_font_size < 1:
@@ -247,6 +280,13 @@ func validate() -> Array[String]:
 		"maze_description_format": ["delay", "share", "limit"],
 		"darkness_announcement": [],
 		"lantern_text": [],
+		"equipment_heading": [],
+		"scaling_format": ["hp", "damage"],
+		"percent_rule_text": [],
+		"lethal_rule_text": [],
+		"hits_rule_text": [],
+		"colors_heading": [],
+		"colors_text": [],
 		"darkness_heading": [],
 		"darkness_description_format": ["player", "boss", "lantern", "count", "burn", "cooldown"],
 		"seal_heading": [],

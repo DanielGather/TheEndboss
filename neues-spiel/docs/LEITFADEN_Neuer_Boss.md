@@ -16,6 +16,7 @@ Grundlage ist `docs/PRD_Balancing_Leiter.md`. Kurz gesagt: Jeder Inhalt hat eine
 | 4 | Deathknight | 335 (19.11.2026, = Mittleres Gear) |
 | 5 | Dungeon 3 | noch offen |
 | 6 | Seelenhirte | 420 (19.11.2026, = Endgear) |
+| 7 | Archivar | keine (Mechanik-Boss ohne Stufen, Daniel 25.11.2026; Ausrüstung soll kaum helfen) |
 
 Tore: Stufe 1 eines Dungeons schaltet den nächsten Dungeon frei (`DungeonDef.unlock_requirement`). Bosse sind immer spielbar.
 
@@ -23,7 +24,7 @@ Tore: Stufe 1 eines Dungeons schaltet den nächsten Dungeon frei (`DungeonDef.un
 
 1. **Stufen:** Lege eine `BossTierConfig` an (Vorlage `src/config/boss_tiers/warlock_tiers.tres`) und hänge sie an die `BossEncounterConfig` (`tiers`). Es gibt 4 Stufen: Stufe 1 ohne Affix, ab Stufe 2 je Stufe ein Affix mehr. Die Belohnung steht je Stufe (`extra_offered_items`, `loot_quality`).
 2. **Zielstärke von Stufe 1** (`base_recommended_power`) liegt über der des Dungeons davor.
-3. **Kampfdauer mit Zielstärke:** 60–120 s.
+3. **Kampfdauer mit Zielstärke:** 60–120 s. Ausnahme Archivar: Phasen nach Zeit, Kampf bis 8 Minuten (PRD Boss4, C1).
 4. **Treffer bis Tod mit Zielstärke:** 4–8 Treffer durch normale Angriffe.
 5. **Mindestens eine Mechanik, gegen die Werte wenig helfen:** Schaden in Prozent des maximalen Lebens, eine Heilbremse oder eine Fläche, die man verlassen muss.
 6. **Ein Schadens-Check:** Wut-Timer oder Ziele, die rechtzeitig fallen müssen.
