@@ -15,6 +15,10 @@ extends Resource
 @export var player_light_radius: float = 140.0
 ## Lichtkreis um den Archivar in Einheiten.
 @export var boss_light_radius: float = 90.0
+## Lichtkreis um das gezeigte Zeichen über ihm in Einheiten.
+@export var sign_light_radius: float = 70.0
+## Deckkraft, mit der ein leuchtendes Runenfeld außerhalb des Lichts zu sehen ist.
+@export var rune_hint_alpha: float = 0.15
 
 @export_group("Laternen")
 ## Die Kacheln der Laternen.
@@ -28,6 +32,10 @@ extends Resource
 ]
 ## Lichtkreis einer brennenden Laterne in Einheiten.
 @export var lantern_light_radius: float = 320.0
+## Radius ihres Trefferkreises in Einheiten.
+@export var lantern_hit_radius: float = 34.0
+## So weit bleiben Kristalle von Laternen weg (Einheiten).
+@export var crystal_clearance: float = 130.0
 ## Brenndauer in Sekunden.
 @export var burn_s: float = 10.0
 ## Abklingzeit nach dem Erlöschen in Sekunden.
@@ -54,6 +62,18 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(ConfigChecks.find_positive_problems("burn_s", burn_s))
 	problems.append_array(ConfigChecks.find_non_negative_problems("cooldown_s", cooldown_s))
-	if max_lights < lantern_tiles.size() + 2:
+	problems.append_array(
+		ConfigChecks.find_positive_problems("sign_light_radius", sign_light_radius)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("rune_hint_alpha", rune_hint_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("lantern_hit_radius", lantern_hit_radius)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("crystal_clearance", crystal_clearance)
+	)
+	if max_lights < lantern_tiles.size() + 3:
 		problems.append("max_lights reicht nicht für alle Lichtkreise (ist %d)." % max_lights)
 	return problems

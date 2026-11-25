@@ -26,6 +26,10 @@ extends Resource
 @export var corridor_announcement: String = "Lauf!"
 ## Am Anfang des Labyrinths.
 @export var maze_announcement: String = "Finde den Ausgang"
+## Am Anfang von Phase 3.
+@export var darkness_announcement: String = "Es wird dunkel…"
+## Über einer Laterne, die ein Feuerball zündet.
+@export var lantern_text: String = "Entzündet"
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
@@ -140,6 +144,18 @@ extends Resource
 	+ "blinken. Nach {delay} s folgt dir ein Suchstrahl: Jede Berührung kostet "
 	+ "{share} %. Wer den Ausgang nicht in {limit} s findet, stirbt."
 )
+## Überschrift der Dunkelheit.
+@export var darkness_heading: String = "Dunkelheit und Laternen"
+## Beschreibung; Platzhalter `{player}`, `{boss}`, `{lantern}`, `{count}`, `{burn}`,
+## `{cooldown}`.
+@export var darkness_description_format: String = (
+	"In Phase 3 ist die Arena dunkel. Du siehst nur, was im Licht liegt: um "
+	+ "dich ({player} Einheiten), um den Archivar ({boss}) und um brennende "
+	+ "Laternen ({lantern}). Ein Feuerball zündet eine der {count} Laternen für "
+	+ "{burn} s, danach lässt sie sich {cooldown} s lang nicht zünden. "
+	+ "Runenfelder, Geschosse und die Zeichen der Kristalle erkennst du nur im "
+	+ "Licht; ein leuchtendes Runenfeld schimmert auch im Dunkeln schwach."
+)
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
@@ -165,8 +181,6 @@ extends Resource
 @export var debug_jump_format: String = "Debug: {section}"
 ## Steht oben links, sobald gesprungen wurde.
 @export var debug_run_text: String = "Debug-Lauf"
-## Knopf für noch nicht Gebautes; Platzhalter `{name}`, `{stage}`.
-@export var coming_format: String = "{name} (kommt in Etappe {stage})"
 ## Namen der Abschnitte in der Reihenfolge der Sprungliste.
 @export var section_names: PackedStringArray = [
 	"Phase 1", "Siegel", "Phase 2", "Korridor", "Labyrinth", "Phase 3", "Wut-Test"
@@ -213,6 +227,10 @@ func validate() -> Array[String]:
 		"corridor_description_format": ["seconds", "void", "share"],
 		"maze_heading": [],
 		"maze_description_format": ["delay", "share", "limit"],
+		"darkness_announcement": [],
+		"lantern_text": [],
+		"darkness_heading": [],
+		"darkness_description_format": ["player", "boss", "lantern", "count", "burn", "cooldown"],
 		"seal_heading": [],
 		"seal_description_format": ["count", "hits", "share", "limit"],
 		"rune_heading": [],
@@ -233,7 +251,6 @@ func validate() -> Array[String]:
 		"enrage_format": ["time", "warning"],
 		"debug_jump_format": ["section"],
 		"debug_run_text": [],
-		"coming_format": ["name", "stage"],
 	}
 	for property_name in templates:
 		problems.append_array(

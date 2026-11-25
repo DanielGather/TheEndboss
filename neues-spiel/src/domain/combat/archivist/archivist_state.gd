@@ -3,12 +3,14 @@ class_name ArchivistState
 extends RefCounted
 ## Der Archivar als Entscheidung (PRD Boss4_Archivar): Leben mit Phasengrenzen, Phasen nach Zeit,
 ## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena,
-## Korridor, Labyrinth und der Debug-Sprung. Die Szene (`ArchivistBoss`) zeigt ihn. Alle Zeiten
-## sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
+## Korridor, Labyrinth, Dunkelheit und der Debug-Sprung. Die Szene (`ArchivistBoss`) zeigt ihn.
+## Alle Zeiten sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
 
 ## Nummer des ersten Siegels und des ersten Kristalls unter den Zielen (0 ist der Boss).
 const FIRST_SEAL_ID: int = 1
 const FIRST_CRYSTAL_ID: int = 101
+## Nummer der ersten Laterne.
+const FIRST_LANTERN_ID: int = 201
 
 ## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
 ## einen; `null` = jeder Treffer zählt).
@@ -56,6 +58,8 @@ var _player_center: Vector2 = Vector2.ZERO
 var _corridor: EscapeCorridor = null
 var _maze: MazeRun = null
 var _has_cracked_all: bool = false
+## Laternen und Lichtkreise (`null` = nicht Phase 3).
+var _lights: DarknessLights = null
 ## Wohin die Figur gesetzt wird; `Vector2.INF` = nirgends.
 var _player_target: Vector2 = Vector2.INF
 
@@ -256,9 +260,28 @@ func pull_player_target() -> Vector2:
 func get_object_targets() -> Array[CombatTarget]:
 	if _seals != null:
 		return _seals.get_targets(FIRST_SEAL_ID)
+	var targets: Array[CombatTarget] = []
 	if _sigil != null:
-		return _sigil.get_targets(FIRST_CRYSTAL_ID)
-	return []
+		targets.append_array(_sigil.get_targets(FIRST_CRYSTAL_ID))
+	if _lights != null:
+		targets.append_array(_lights.get_targets(FIRST_LANTERN_ID))
+	return targets
+
+
+## Ein Feuerball hat diese Laterne getroffen. `true`, wenn er sie gezündet hat.
+func light_lantern(lantern: int) -> bool:
+	return _lights != null and _lights.light(lantern)
+
+
+## Alle Laternen brennen (Debug); nur in Phase 3.
+func light_all_lanterns() -> void:
+	if _lights != null:
+		_lights.light_all()
+
+
+## Laternen und Lichtkreise (nur lesen; Treffer über `light_lantern`), `null` = nicht Phase 3.
+func get_lights() -> DarknessLights:
+	return _lights
 
 
 ## Zeigt er gerade ein Zeichen (samt Ansage)?
@@ -529,6 +552,7 @@ func _reset_mechanics() -> void:
 	_floor.fill(ArenaFloor.CellKind.FLOOR)
 	_collapse = FloorCollapse.create(_gameplay.floor_collapse, _floor)
 	_has_cracked_all = false
+	_lights = _create_lights() if _phase == ArchivistPhase.Phase.DARKNESS else null
 	_corridor = null
 	_maze = null
 	if has_terrain and _phase == ArchivistPhase.Phase.ESCAPE_CORRIDOR:
@@ -571,6 +595,13 @@ func _get_arena_rect() -> Rect2:
 	return Rect2(_floor.origin, Vector2(_floor.size) * _floor.cell_size)
 
 
+func _create_lights() -> DarknessLights:
+	var centers: Array[Vector2] = []
+	for tile in _gameplay.darkness.lantern_tiles:
+		centers.append(_floor.get_center(tile))
+	return DarknessLights.create(_gameplay.darkness, centers)
+
+
 func _create_seals() -> SealOrder:
 	var centers: Array[Vector2] = []
 	for tile in _gameplay.seals.tiles:
@@ -581,6 +612,8 @@ func _create_seals() -> SealOrder:
 func _advance_mechanics(delta_ms: float, player_center: Vector2) -> void:
 	if _seals != null:
 		_seals.advance(delta_ms)
+	if _lights != null:
+		_lights.advance(delta_ms)
 	_mirror.advance(delta_ms)
 	if _runes != null and _runes.advance(delta_ms, player_center):
 		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.RUNE_WAVE))
@@ -604,12 +637,22 @@ func _advance_sigil(delta_ms: float, player_center: Vector2) -> void:
 		_sigil = null
 
 
-## Heile Platten, die weit genug vom Rand liegen.
+## Heile Platten, die weit genug vom Rand und in Phase 3 von den Laternen liegen.
 func _get_crystal_places() -> Array[Vector2]:
 	var inner := Rect2(_floor.origin, Vector2(_floor.size) * _floor.cell_size).grow(
 		-_gameplay.sigil.min_edge_distance
 	)
-	return _collapse.get_whole_centers().filter(inner.has_point)
+	var places := _collapse.get_whole_centers().filter(inner.has_point)
+	if _lights == null:
+		return places
+	return places.filter(_is_clear_of_lanterns)
+
+
+func _is_clear_of_lanterns(place: Vector2) -> bool:
+	for lantern in _lights.get_count():
+		if place.distance_to(_lights.get_center(lantern)) < _gameplay.darkness.crystal_clearance:
+			return false
+	return true
 
 
 ## Was fällig ist und dessen gefährliches Fenster Abstand zu den anderen hält, beginnt; sonst wartet

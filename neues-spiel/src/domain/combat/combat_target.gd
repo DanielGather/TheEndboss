@@ -21,6 +21,8 @@ enum Kind {
 	SEAL,
 	## Ein Kristall des Archivars.
 	CRYSTAL,
+	## Eine Laterne des Archivars.
+	LANTERN,
 }
 
 ## Die Nummer des Ziels; der Boss ordnet damit den Treffer zu (`take_damage_on`).

@@ -75,6 +75,9 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 
 
 func take_damage_on(target_id: int, amount: float) -> void:
+	if target_id >= ArchivistState.FIRST_LANTERN_ID:
+		_state.light_lantern(target_id - ArchivistState.FIRST_LANTERN_ID)
+		return
 	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
 		_state.hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
 		return

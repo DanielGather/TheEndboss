@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ArchivistDarknessVisualConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/archivist/archivist_darkness_visual_config.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Laterne_An.png" id="lit"]
+[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Laterne_Aus.png" id="unlit"]
+
+[resource]
+script = ExtResource("visual")
+lit_sheet = ExtResource("lit")
+unlit_sheet = ExtResource("unlit")

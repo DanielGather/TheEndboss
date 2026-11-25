@@ -79,5 +79,13 @@ func test_the_flight_names_its_numbers() -> void:
 	assert_string_contains(maze, "in 25 s")
 
 
+func test_the_darkness_names_its_numbers() -> void:
+	var darkness := _texts_of("Dunkelheit und Laternen")[0]
+	assert_string_contains(darkness, "um dich (140 Einheiten)")
+	assert_string_contains(darkness, "Archivar (90)")
+	assert_string_contains(darkness, "Laternen (320)")
+	assert_string_contains(darkness, "eine der 6 Laternen für 10 s, danach lässt sie sich 4 s")
+
+
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")

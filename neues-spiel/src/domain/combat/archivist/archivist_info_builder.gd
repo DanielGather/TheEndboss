@@ -1,10 +1,8 @@
 class_name ArchivistInfoBuilder
 extends RefCounted
-## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss,
-## Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena, Korridor,
-## Labyrinth, Phasen, Wut. Was noch nicht
-## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
-## `ArchivistUiConfig`.
+## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss, Runenfolge,
+## Spiegelschild, Siegel, Zeichen, zerbrechende Arena, Korridor, Labyrinth, Dunkelheit, Phasen, Wut.
+## Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der `ArchivistUiConfig`.
 
 
 static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -> DungeonInfoData:
@@ -18,6 +16,7 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	info.add_section(_build_collapse(gameplay, texts))
 	info.add_section(_build_corridor(gameplay, texts))
 	info.add_section(_build_maze(gameplay, texts))
+	info.add_section(_build_darkness(gameplay, texts))
 	info.add_section(_build_phases(gameplay, texts))
 	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
 	var timeline := gameplay.timeline
@@ -165,6 +164,23 @@ static func _build_maze(gameplay: ArchivistGameplayConfig, texts: ArchivistUiCon
 	}
 	var description := texts.maze_description_format.format(values)
 	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
+	return section
+
+
+static func _build_darkness(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.darkness_heading, InfoSection.Category.BOSS_ATTACKS)
+	var darkness := gameplay.darkness
+	var values := {
+		"player": _number(darkness.player_light_radius),
+		"boss": _number(darkness.boss_light_radius),
+		"lantern": _number(darkness.lantern_light_radius),
+		"count": darkness.lantern_tiles.size(),
+		"burn": _number(darkness.burn_s),
+		"cooldown": _number(darkness.cooldown_s),
+	}
+	section.add(InfoLine.create(texts.darkness_description_format.format(values)))
 	return section
 
 
