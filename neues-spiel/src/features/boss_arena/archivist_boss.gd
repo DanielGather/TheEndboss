@@ -68,6 +68,7 @@ enum DebugTrigger {
 var is_solution_visible: bool = false
 
 var _state: ArchivistState = null
+var _cues: ArchivistCues = null
 var _profile: PlayerCombatProfile = PlayerCombatProfile.create(1.0, 1.0, 1.0, 1.0)
 var _bolt_arts: Dictionary[ArchivistPhase.Phase, ArcaneOrbArt] = {}
 ## Je Phase die Ansichten ihrer Geschosse nach Nummer.
@@ -139,6 +140,7 @@ func begin(start_position: Vector2) -> void:
 		tier_modifiers.target_hp_multiplier
 	)
 	_state.rng = rng
+	_cues = ArchivistCues.create(ui_config.rune_pitch_step)
 	for phase in _state.get_bolts():
 		_bolt_arts[phase] = ArcaneOrbArt.build(gameplay_config.bolt.get_for_phase(phase))
 		_bolt_views[phase] = {}
@@ -163,6 +165,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_darkness(delta_ms, player.center, arena_size)
 	_sync_enrage()
 	_announce()
+	_cues.observe(_state, gameplay_config.timeline.enrage_at_s - _state.get_fight_ms() / 1000.0)
 	if _is_debug_visible:
 		_show_debug()
 	return damage_to_player
@@ -235,6 +238,7 @@ func register_fireball_hit(target_id: int) -> void:
 		_object_hit_text = ""
 		if _state.light_lantern(target_id - ArchivistState.FIRST_LANTERN_ID):
 			_object_hit_text = ui_config.lantern_text
+			AudioService.play(SoundEvent.Id.ARCHIVIST_LANTERN_LIT)
 		return
 	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
 		_hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
@@ -289,6 +293,8 @@ func pull_player_relocation() -> Vector2:
 	_relocation = Vector2.INF
 	# Auch der Sturz wird abgeholt; der Sprung geht vor.
 	var fall_target := _state.pull_player_target() if _state != null else Vector2.INF
+	if fall_target.is_finite() and _state.get_phase() == ArchivistPhase.Phase.DECAY:
+		AudioService.play(SoundEvent.Id.ARCHIVIST_FALL)
 	return target if target.is_finite() else fall_target
 
 
@@ -441,6 +447,7 @@ func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: V
 		rune_visual_config.boss_alpha_while_showing if _state.is_showing_runes() else 1.0
 	)
 	if has_wave:
+		AudioService.play(SoundEvent.Id.ARCHIVIST_RUNE_WAVE)
 		shake_requested.emit(rune_visual_config.shake_px, rune_visual_config.shake_ms)
 	_seals_view.show_seals(
 		_state.get_seals(),
@@ -449,12 +456,11 @@ func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: V
 		_state.get_phase_remaining_ms(),
 		is_solution_visible
 	)
+	var has_reflected := _state.consume_reflections() > 0
+	if has_reflected:
+		AudioService.play(SoundEvent.Id.ARCHIVIST_MIRROR_REFLECT)
 	_mirror_view.show_mirror(
-		_state.get_mirror(),
-		_state.get_position(),
-		player_center,
-		delta_ms,
-		_state.consume_reflections() > 0
+		_state.get_mirror(), _state.get_position(), player_center, delta_ms, has_reflected
 	)
 
 
@@ -473,6 +479,7 @@ func _sync_floor(delta_ms: float) -> void:
 		return
 	_shown_strikes = _state.get_strike_count()
 	_collapse_view.play_strike(_state.get_position())
+	AudioService.play(SoundEvent.Id.ARCHIVIST_PLATE_CRACK)
 	shake_requested.emit(collapse_visual_config.shake_px, collapse_visual_config.shake_ms)
 	announced.emit(ui_config.strike_announcement)
 
@@ -482,6 +489,7 @@ func _sync_sigil(delta_ms: float, arena_size: Vector2) -> void:
 		_state.get_sigil(), _get_sign_position(), arena_size, delta_ms, is_solution_visible
 	)
 	if has_collapsed:
+		AudioService.play(SoundEvent.Id.ARCHIVIST_SIGIL_COLLAPSE)
 		shake_requested.emit(sigil_visual_config.shake_px, sigil_visual_config.shake_ms)
 
 
@@ -563,6 +571,7 @@ func _hit_crystal(crystal: int) -> void:
 			)
 		SigilMemory.HitResult.SOLVED:
 			_object_hit_text = ui_config.crystal_right_text
+			AudioService.play(SoundEvent.Id.ARCHIVIST_CRYSTAL_BROKEN)
 		SigilMemory.HitResult.WRONG:
 			_object_hit_text = ui_config.crystal_wrong_text
 
@@ -572,11 +581,13 @@ func _hit_seal(seal: int) -> void:
 	_seals_view.play_hit(seal, hit_result)
 	match hit_result:
 		SealOrder.HitResult.HIT:
+			AudioService.play(SoundEvent.Id.ARCHIVIST_SEAL_HIT)
 			_object_hit_text = ui_config.seal_progress_format.format(
 				{"hits": _state.get_seals().get_hits(), "needed": gameplay_config.seals.hits}
 			)
 		SealOrder.HitResult.BROKEN:
 			_object_hit_text = ui_config.seal_broken_text
+			AudioService.play(SoundEvent.Id.ARCHIVIST_SEAL_BROKEN)
 		SealOrder.HitResult.BACKLASH:
 			_object_hit_text = ui_config.seal_wrong_text
 			shake_requested.emit(seal_visual_config.shake_px, seal_visual_config.shake_ms)

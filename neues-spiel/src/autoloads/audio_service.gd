@@ -109,8 +109,8 @@ func save_settings() -> Outcome:
 
 
 ## Spielt den Ton zu diesem Ereignis, wenn die Config eine Datei dafür hat und die Grenzen es
-## erlauben.
-func play(event: SoundEvent.Id) -> void:
+## erlauben. `pitch_factor` verschiebt die Tonhöhe (1 = unverändert).
+func play(event: SoundEvent.Id, pitch_factor: float = 1.0) -> void:
 	var event_def: SoundEventDef = _event_defs.get(event)
 	if event_def == null or _settings.is_muted:
 		return
@@ -121,7 +121,7 @@ func play(event: SoundEvent.Id) -> void:
 	var voice_index := _take_voice_index(plan)
 	if voice_index == NO_VOICE:
 		return
-	_start_voice(voice_index, event_def, plan)
+	_start_voice(voice_index, event_def, plan, pitch_factor)
 	_limiter.apply_play(plan, event_def, voice_index, now_ms)
 
 
@@ -238,12 +238,14 @@ func _take_voice_index(plan: PlayPlan) -> int:
 	return NO_VOICE
 
 
-func _start_voice(voice_index: int, event_def: SoundEventDef, plan: PlayPlan) -> void:
+func _start_voice(
+	voice_index: int, event_def: SoundEventDef, plan: PlayPlan, pitch_factor: float
+) -> void:
 	var voice_player := _voice_players[voice_index]
 	voice_player.stream = event_def.streams[plan.stream_index]
 	voice_player.bus = AudioBus.bus_name(event_def.bus)
 	voice_player.volume_db = event_def.volume_db
-	voice_player.pitch_scale = plan.pitch
+	voice_player.pitch_scale = plan.pitch * pitch_factor
 	voice_player.play()
 	_is_voice_busy[voice_index] = true
 	if event_def.max_length_ms > 0:

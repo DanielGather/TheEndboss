@@ -78,6 +78,11 @@ func get_void_rect() -> Rect2:
 	return Rect2(play_rect.position, Vector2(_config.void_width, play_rect.size.y))
 
 
+## Das laufende Muster (0 = das erste).
+func get_pattern_index() -> int:
+	return _pattern
+
+
 func get_shots() -> Array[CorridorShot]:
 	return _shots
 

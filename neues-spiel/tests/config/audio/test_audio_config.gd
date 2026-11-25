@@ -25,10 +25,11 @@ func test_the_audio_config_file_loads_and_is_valid() -> void:
 	assert_eq(config.validate(), [])
 
 
-func test_only_level_up_the_soul_shepherd_and_the_loot_events_have_files_for_now() -> void:
+func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> void:
 	# Seelenhirte, Etappe 7: sechs neue Ereignisse, vorerst mit Dateien aus der Auswahl belegt
 	# (Daniel prüft, ob sie passen). PRD_Beute_Fortschrittskette 10: die legendäre Karte und sechs
-	# Beute-Ereignisse (Goblin, Truhe, seltene Beute), ebenso vorläufig aus der Auswahl.
+	# Beute-Ereignisse (Goblin, Truhe, seltene Beute), ebenso vorläufig aus der Auswahl. Archivar
+	# (PRD Boss4_Archivar 13): 16 Ereignisse, auch vorläufig.
 	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
 
 	var events_with_sound: Array[SoundEvent.Id] = []
@@ -54,6 +55,22 @@ func test_only_level_up_the_soul_shepherd_and_the_loot_events_have_files_for_now
 				SoundEvent.Id.CHEST_COLLECT,
 				SoundEvent.Id.CHEST_OPEN,
 				SoundEvent.Id.RARE_DROP,
+				SoundEvent.Id.ARCHIVIST_RUNE_LIT,
+				SoundEvent.Id.ARCHIVIST_RUNE_REVERSE,
+				SoundEvent.Id.ARCHIVIST_RUNE_WAVE,
+				SoundEvent.Id.ARCHIVIST_MIRROR_UP,
+				SoundEvent.Id.ARCHIVIST_MIRROR_REFLECT,
+				SoundEvent.Id.ARCHIVIST_SIGN_SHOWN,
+				SoundEvent.Id.ARCHIVIST_CRYSTAL_BROKEN,
+				SoundEvent.Id.ARCHIVIST_SIGIL_COLLAPSE,
+				SoundEvent.Id.ARCHIVIST_SEAL_HIT,
+				SoundEvent.Id.ARCHIVIST_SEAL_BROKEN,
+				SoundEvent.Id.ARCHIVIST_PLATE_CRACK,
+				SoundEvent.Id.ARCHIVIST_FALL,
+				SoundEvent.Id.ARCHIVIST_CORRIDOR_PATTERN,
+				SoundEvent.Id.ARCHIVIST_MAZE_EXIT,
+				SoundEvent.Id.ARCHIVIST_LANTERN_LIT,
+				SoundEvent.Id.ARCHIVIST_ENRAGE_TICK,
 			]
 			as Array[SoundEvent.Id]
 		)
