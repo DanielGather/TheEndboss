@@ -73,7 +73,7 @@ func _grow_crystals(arena: BossArena) -> void:
 	_state_of(arena).jump_to(ArchivistSection.Section.OPENING)
 	_trigger(arena, ArchivistBoss.DebugTrigger.SIGIL)
 	_state_of(arena).get_sigil().advance(
-		21600.0, _state_of(arena).get_collapse().get_whole_centers(), Vector2.ZERO, seeded(2)
+		23100.0, _state_of(arena).get_collapse().get_whole_centers(), Vector2.ZERO, seeded(2)
 	)
 	_frames(arena, 1)
 
@@ -86,7 +86,7 @@ func test_the_sign_is_shown_and_the_crystals_are_announced() -> void:
 	assert_false(_sigil_view(arena).is_sign_shown())
 	_frames(arena, 10)
 	assert_true(_sigil_view(arena).is_sign_shown())
-	_frames(arena, 8)
+	_frames(arena, 23)
 	assert_false(_sigil_view(arena).is_sign_shown())
 	_press(arena, &"debug_archivist_show_solution")
 	_frames(arena, 1)

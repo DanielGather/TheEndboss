@@ -77,11 +77,11 @@ func test_a_fireball_lights_a_lantern_without_hurting_the_boss() -> void:
 	var arena := _build()
 	_jump(arena, ArchivistSection.Section.DARKNESS)
 	var hp := _state_of(arena).get_hp()
-	var target_id := ArchivistState.FIRST_LANTERN_ID + 3
+	var target_id := ArchivistState.FIRST_LANTERN_ID + 1
 	_boss_of(arena).register_fireball_hit(target_id)
 	assert_eq(_boss_of(arena).deflect_hit(target_id, Vector2.ZERO), "Entzündet")
 	_frames(arena, 1)
-	assert_true(_state_of(arena).get_lights().is_burning(3))
+	assert_true(_state_of(arena).get_lights().is_burning(1))
 	assert_eq(_darkness(arena).get_circles().size(), 3)
 	assert_eq(_state_of(arena).get_hp(), hp)
 	assert_eq(
@@ -117,7 +117,7 @@ func test_the_debug_buttons_light_all_and_hide_the_darkness() -> void:
 	var arena := _build()
 	_jump(arena, ArchivistSection.Section.DARKNESS)
 	_button(arena, 5)
-	assert_eq(_darkness(arena).get_circles().size(), 8)
+	assert_eq(_darkness(arena).get_circles().size(), 4)
 	_frames(arena, 15)
 	_button(arena, 6)
 	assert_eq(_darkness(arena).get_darkness_alpha(), 0.0)
@@ -132,20 +132,36 @@ func test_unlit_lanterns_glow_in_the_dark() -> void:
 	assert_eq(_darkness(arena).get_glowing_lanterns(), [] as Array[int], "noch hell")
 	_jump(arena, ArchivistSection.Section.DARKNESS)
 	_frames(arena, 15)
-	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1, 2, 3, 4, 5] as Array[int])
-	_state_of(arena).light_lantern(3)
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1] as Array[int])
+	_state_of(arena).light_lantern(1)
 	_frames(arena, 1)
-	assert_eq(_darkness(arena).get_glowing_lanterns(), [0, 1, 2, 4, 5] as Array[int])
+	assert_eq(_darkness(arena).get_glowing_lanterns(), [0] as Array[int])
 
 
 func test_the_bottom_lantern_stands_clear_of_start_and_rune_fields() -> void:
 	var arena := _build()
 	_jump(arena, ArchivistSection.Section.DARKNESS)
-	var center := _state_of(arena).get_lights().get_center(4)
+	var center := _state_of(arena).get_lights().get_center(1)
 	assert_eq(center, Vector2(984.0, 888.0))
 	assert_gt(center.distance_to(arena.arena_config.get_player_start_position()), 70.0)
 	# Das Runenraster der Phase 3 endet bei y = 864.
 	assert_gt(center.y, 864.0)
+
+
+func test_the_announcement_follows_the_head_of_the_figure() -> void:
+	var arena := _build()
+	_jump(arena, ArchivistSection.Section.DARKNESS)
+	var label := arena.get_node("%Announcement") as OverheadAnnouncement
+	var centers: Array[Vector2] = []
+	for place: Vector2 in [Vector2(912.0, 700.0), Vector2(700.0, 600.0)]:
+		player_of(arena).position = place
+		await wait_process_frames(2)
+		label._process(0.0)
+		var head := player_of(arena).get_global_transform_with_canvas().origin
+		assert_almost_eq(label.get_global_rect().get_center().x, head.x, 1.0)
+		assert_lt(label.get_global_rect().end.y, head.y)
+		centers.append(label.get_global_rect().get_center())
+	assert_lt(centers[1].x, centers[0].x)
 
 
 func test_the_enrage_counts_down() -> void:

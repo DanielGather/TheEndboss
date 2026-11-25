@@ -4,8 +4,15 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/archivist_boss.tscn" id="2_boss"]
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_encounter_config.tres" id="3_encounter"]
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_arena_config.tres" id="4_arena"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/overhead_announcement.gd" id="5_overhead"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_ui_config.tres" id="6_ui"]
 
 [node name="BossArena" instance=ExtResource("1_arena")]
 arena_config = ExtResource("4_arena")
 boss_scene = ExtResource("2_boss")
 encounter_config = ExtResource("3_encounter")
+
+[node name="Announcement" parent="HudLayer/HudMargin" node_paths=PackedStringArray("player")]
+script = ExtResource("5_overhead")
+config = ExtResource("6_ui")
+player = NodePath("../../../World/Player")
