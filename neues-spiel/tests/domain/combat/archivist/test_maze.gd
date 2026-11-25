@@ -1,7 +1,8 @@
 extends GutTest
 
-# Neu (PRD Boss4_Archivar, Abschnitte 5.9 und 15): Labyrinth aus 12 × 6 Zellen, längster Weg 6000,
-# 10 % Schleifen, 15 % der übrigen Wände blinkbar, Suchstrahl ab 2 s mit 170 je Sekunde.
+# Neu (PRD Boss4_Archivar, Abschnitte 5.9 und 15): Labyrinth aus 12 × 6 Zellen, Weg 4200 bis 6000
+# lang (Mindestlänge: Daniel, 25.11.), 5 % Schleifen, 15 % der übrigen Wände blinkbar, Suchstrahl
+# ab 2 s mit 170 je Sekunde.
 
 const GAMEPLAY: String = "res://src/config/archivist/archivist_gameplay_config.tres"
 const VIEW: Rect2 = Rect2(8832.0, 1112.0, 1824.0, 1008.0)
@@ -44,19 +45,19 @@ func test_the_same_seed_gives_the_same_maze() -> void:
 	assert_ne(_describe(_create(1).get_layout()), _describe(_create(2).get_layout()))
 
 
-func test_every_maze_has_a_short_enough_way_and_its_shares() -> void:
+func test_every_maze_has_a_fitting_way_and_its_shares() -> void:
 	for seed_value in 60:
 		var layout := _create(seed_value).get_layout()
 		assert_eq(layout.size, Vector2i(12, 6))
 		assert_eq(layout.entrance, Vector2i(0, 3))
 		assert_eq(layout.exit.x, 11)
 		var path := layout.find_path()
-		assert_gt(path.size(), 11)
+		assert_gte((path.size() - 1) * 144.0, 4200.0)
 		assert_lte((path.size() - 1) * 144.0, 6000.0)
-		# 126 innere Wände, 71 fallen bei der Tiefensuche: 55 stehen, 6 (aufgerundet) fallen,
-		# 15 % von 49 sind 7.
-		assert_eq(_count(layout, MazeLayout.Wall.OPEN), 77)
-		assert_eq(_count(layout, MazeLayout.Wall.BLINK), 7)
+		# 126 innere Wände, 71 fallen bei der Tiefensuche: 55 stehen, 3 fallen,
+		# 15 % von 52 sind 8.
+		assert_eq(_count(layout, MazeLayout.Wall.OPEN), 74)
+		assert_eq(_count(layout, MazeLayout.Wall.BLINK), 8)
 
 
 ## Kachel-Flutung über den Boden, unabhängig von `find_path`.
@@ -122,3 +123,10 @@ func test_only_blue_walls_let_a_blink_through() -> void:
 				assert_eq(landing.is_equal_approx(target), wall != MazeLayout.Wall.GOLD)
 				tested[wall] = true
 	assert_eq(tested.size(), 3)
+
+
+func test_without_a_fitting_maze_the_nearest_one_counts() -> void:
+	gameplay.maze.max_attempts = 5
+	gameplay.maze.min_path_length = 100.0
+	gameplay.maze.max_path_length = 200.0
+	assert_gt(_create(1).get_layout().find_path().size(), 11)

@@ -4,19 +4,20 @@ extends RefCounted
 ## Teil der Wände weg, und durch einen Teil der übrigen kann man blinken. Reine Funktionen.
 
 
-## Das erste Labyrinth, dessen Weg kurz genug ist; sonst das mit dem kürzesten Weg.
+## Das erste Labyrinth, dessen Weg weder zu kurz noch zu lang ist; sonst das passendste.
 static func generate(
 	size: Vector2i, step_length: float, config: ArchivistMazeConfig, rng: RandomNumberGenerator
 ) -> MazeLayout:
 	var best: MazeLayout = null
-	var best_steps := 0
+	var best_miss := INF
 	for attempt in config.max_attempts:
 		var layout := _generate_once(size, config, rng)
-		var steps := layout.find_path().size() - 1
-		if best == null or steps < best_steps:
+		var length := (layout.find_path().size() - 1) * step_length
+		var miss := absf(length - clampf(length, config.min_path_length, config.max_path_length))
+		if miss < best_miss:
 			best = layout
-			best_steps = steps
-		if best_steps * step_length <= config.max_path_length:
+			best_miss = miss
+		if best_miss <= 0.0:
 			break
 	return best
 
