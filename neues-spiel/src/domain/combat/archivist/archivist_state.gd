@@ -38,6 +38,8 @@ var _mechanic_hits: Array[MechanicHit] = []
 ## Die laufende Runenfolge (`null` = keine) und ihr Takt (`null` = keine in dieser Phase).
 var _runes: RuneSequence = null
 var _rune_timer: MechanicTimer = null
+## Ist in dieser Phase schon eine Runenfolge zu Ende gegangen?
+var _has_finished_runes: bool = false
 var _mirror: MirrorShield
 var _mirror_timer: MechanicTimer = null
 var _new_reflections: int = 0
@@ -512,7 +514,9 @@ func get_phase_remaining_ms() -> float:
 
 ## Ist die Zeit der Phase um, beginnt die nächste; der Überhang zählt schon zu ihr. Sind die Siegel
 ## gebrochen oder der Ausgang erreicht, beginnt sie sofort; nach dem Zeitlimit stirbt die Figur.
+## Eine gewonnene Hauptphase endet vorzeitig.
 func _advance_phase() -> void:
+	_shorten_won_phase()
 	while _phase != ArchivistPhase.Phase.DARKNESS:
 		var is_solved := _seals != null and _seals.is_done()
 		is_solved = is_solved or _maze != null and _maze.has_escaped()
@@ -532,10 +536,28 @@ func _advance_phase() -> void:
 			_player_target = _gameplay.maze.return_position
 
 
+## Ist die Phasengrenze erreicht und eine Runenfolge geschafft, endet Phase 1 sofort, Phase 2 nach
+## der Warnung des Einsturzes (Wunsch von Daniel, 25.11.2026). Eine laufende Runenfolge und ein
+## gezeigtes Zeichen gehen erst zu Ende.
+func _shorten_won_phase() -> void:
+	if not _is_phase_won() or _has_cracked_all or _runes != null or _sigil != null:
+		return
+	var rest_s := 0.0 if _phase == ArchivistPhase.Phase.OPENING else _gameplay.corridor.warning_s
+	var rest_ms := minf(rest_s * 1000.0, get_phase_remaining_ms())
+	_phase_ms = _gameplay.timeline.get_phase_duration_s(_phase) * 1000.0 - rest_ms
+
+
+## Ist die Grenze dieser Hauptphase erreicht und eine ihrer Runenfolgen geschafft? Dann beginnt
+## nichts Neues mehr.
+func _is_phase_won() -> bool:
+	return _get_main_phase_index() >= 0 and is_protected() and _has_finished_runes
+
+
 ## Runenfolge und Spiegelschild enden, ihre Takte beginnen mit der Phase neu.
 func _reset_mechanics() -> void:
 	_runes = null
 	_rune_timer = null
+	_has_finished_runes = false
 	_mirror.stop()
 	_mirror_timer = null
 	_new_reflections = 0
@@ -619,6 +641,7 @@ func _advance_mechanics(delta_ms: float, player_center: Vector2) -> void:
 		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.RUNE_WAVE))
 	if _runes != null and _runes.is_done():
 		_runes = null
+		_has_finished_runes = true
 	if _mirror_timer != null and _mirror_timer.advance(delta_ms):
 		start_mirror()
 	_advance_sigil(delta_ms, player_center)
@@ -658,7 +681,7 @@ func _is_clear_of_lanterns(place: Vector2) -> bool:
 ## Was fällig ist und dessen gefährliches Fenster Abstand zu den anderen hält, beginnt; sonst wartet
 ## es (PRD 5.12). Eine Runenfolge wartet auch, bis keine Platte mehr reißt.
 func _start_due_mechanics() -> void:
-	if _has_cracked_all:
+	if _has_cracked_all or _is_phase_won():
 		return
 	if _is_rune_due and _runes == null and not _collapse.is_cracking():
 		var rune_window := _get_rune_window()

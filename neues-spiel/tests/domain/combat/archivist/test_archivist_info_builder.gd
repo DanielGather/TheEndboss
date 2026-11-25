@@ -27,9 +27,9 @@ func test_the_bolt_names_its_rhythm_per_phase() -> void:
 
 func test_the_phases_name_start_and_floor() -> void:
 	var texts := _texts_of("Phasen nach Zeit")
-	assert_eq(texts[0], "Phase 1 ab 0:00")
-	assert_eq(texts[1], "Phase 2 ab 2:40")
-	assert_eq(texts[2], "Phase 3 ab 5:30")
+	assert_eq(texts[0], "Phase 1 spätestens ab 0:00")
+	assert_eq(texts[1], "Phase 2 spätestens ab 2:40")
+	assert_eq(texts[2], "Phase 3 spätestens ab 5:30")
 	assert_string_contains(texts[3], "nicht unter 70 %, in Phase 2 nicht unter 40 %")
 
 

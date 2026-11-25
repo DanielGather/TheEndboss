@@ -74,14 +74,14 @@ func test_the_mirror_throws_every_fireball_back() -> void:
 
 func test_a_wave_is_lethal_and_can_be_dodged() -> void:
 	state.start_runes()
-	_run(8.2)
+	_run(10.2)
 	var hit := state.pull_mechanic_hits()[0]
 	assert_eq(hit.kind, MechanicHit.Kind.LETHAL)
 	assert_eq(hit.mechanic, CombatMechanic.Kind.RUNE_WAVE)
 
 	state.hit_filter = DodgeAll.new()
 	state.start_runes()
-	_run(8.2)
+	_run(10.2)
 	assert_eq(state.pull_mechanic_hits().size(), 0)
 
 
@@ -156,3 +156,17 @@ func test_the_shield_shows_its_clips() -> void:
 	assert_eq(state.get_animation().held_state, ArchivistAnimation.State.SHIELD_LOOP)
 	_run(4.1)
 	assert_eq(state.get_animation().held_state, ArchivistAnimation.State.IDLE)
+
+
+func test_phase_one_ends_once_the_floor_is_reached_and_the_runes_are_over() -> void:
+	_run(1.0)
+	state.take_damage(1000.0)
+	_run(28.0)
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.OPENING, "noch keine Runenfolge")
+	_run(2.0)
+	assert_not_null(state.get_runes())
+	while state.get_runes() != null:
+		_run(0.05)
+	_run(0.1)
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.SEALS)
+	assert_lt(state.get_fight_ms(), 60000.0)

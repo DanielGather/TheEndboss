@@ -2,10 +2,10 @@ extends GutTest
 
 # Neu (PRD Boss4_Archivar, Abschnitte 5.3 und 15): die Runenfolge. Phase 1: 3 × 3 Felder zu 144 ab
 # (672, 288), 4 Schritte (Daniel, 25.11.2026: je Phase 4, 5, 6),
-# Ansage 2 s, Leuchten 0,6 s je Feld, Sammeln 2,5 s, Wellen alle 1,3 s.
+# Ansage 2 s, Leuchten 1,1 s je Feld, Sammeln 2,5 s, Wellen alle 1,3 s.
 
 const GAMEPLAY: String = "res://src/config/archivist/archivist_gameplay_config.tres"
-const FIRST_WAVE_MS: float = 2000.0 + 4 * 600.0 + 2500.0
+const FIRST_WAVE_MS: float = 2000.0 + 4 * 1100.0 + 2500.0
 
 var gameplay: ArchivistGameplayConfig
 var arena_floor: ArenaFloor
@@ -59,7 +59,7 @@ func test_the_steps_follow_the_time() -> void:
 	assert_eq(runes.get_step(), RuneSequence.Step.SHOW)
 	for shown_field in runes.get_shown_fields():
 		assert_eq(runes.get_lit_field(), shown_field)
-		runes.advance(600.0, outside)
+		runes.advance(1100.0, outside)
 	assert_eq(runes.get_step(), RuneSequence.Step.GATHER)
 	assert_eq(runes.get_lit_field(), -1)
 	assert_false(runes.advance(2400.0, outside))

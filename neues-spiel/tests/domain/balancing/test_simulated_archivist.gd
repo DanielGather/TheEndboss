@@ -136,7 +136,7 @@ func test_the_fight_is_reproducible_and_winnable_without_mistakes() -> void:
 	var first := BossSimulationRunner.run_boss("archivist", 1, _fighter(), _content, 3)
 	var second := BossSimulationRunner.run_boss("archivist", 1, _fighter(), _content, 3)
 	assert_true(first.is_victory, "auch ohne Ausrüstung")
-	assert_gt(first.fight_time_s, 330.0, "erst in Phase 3")
+	assert_gt(first.fight_time_s, 150.0, "erst in Phase 3")
 	assert_eq(first.fight_time_s, second.fight_time_s)
 	assert_eq(first.dodges, second.dodges)
 

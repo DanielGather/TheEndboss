@@ -222,3 +222,27 @@ func test_the_simulated_figure_breaks_the_right_crystal_on_whole_ground() -> voi
 		assert_eq(aimed.kind, CombatTarget.Kind.CRYSTAL)
 		boss.take_damage_on(aimed.target_id, 1.0)
 	assert_eq(boss.choose_aim_target().kind, CombatTarget.Kind.BOSS)
+
+
+func test_phase_two_ends_early_once_the_floor_is_reached_and_the_runes_are_over() -> void:
+	state.take_damage(1000.0)
+	_run(14.0)
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.DECAY, "noch keine Runenfolge")
+	_run(3.0)
+	while state.get_runes() != null:
+		_run(0.05)
+	state.start_sigil()
+	_run(1.0)
+	assert_false(state.has_cracked_all(), "das Zeichen läuft noch")
+	while state.get_sigil() != null:
+		_run(0.05)
+	_run(0.1)
+	assert_true(state.has_cracked_all(), "der Einsturz warnt vorher")
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.DECAY)
+	_run(2.1)
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.ESCAPE_CORRIDOR)
+
+
+func test_phase_two_keeps_its_time_above_the_floor() -> void:
+	_run(110.0)
+	assert_eq(state.get_phase(), ArchivistPhase.Phase.DECAY)

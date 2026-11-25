@@ -73,7 +73,7 @@ func test_a_wave_kills_the_player_outside_the_fields() -> void:
 	_state_of(arena).start_runes()
 	arena.get_player_vitals().grant_invulnerability(60000.0)
 	player_of(arena).position = Vector2(60.0, 60.0)
-	_frames(arena, 67)
+	_frames(arena, 87)
 	assert_true(arena.get_player_vitals().is_alive())
 	_frames(arena, 3)
 	assert_false(arena.get_player_vitals().is_alive())

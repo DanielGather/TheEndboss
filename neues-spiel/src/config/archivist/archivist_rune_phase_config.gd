@@ -14,7 +14,7 @@ extends Resource
 ## Chance auf eine rückwärts gespielte Folge (0 bis 1).
 @export var reverse_chance: float = 0.0
 ## Leuchtzeit je Feld in Sekunden.
-@export var light_s: float = 0.6
+@export var light_s: float = 1.1
 ## Größter Abstand zweier Schritte in Feldern (auch schräg).
 @export var max_step_fields: int = 1
 ## Abstand zweier Wellen in Sekunden.

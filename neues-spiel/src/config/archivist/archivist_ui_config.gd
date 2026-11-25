@@ -170,11 +170,13 @@ extends Resource
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
-@export var phase_format: String = "{section} ab {start}"
+@export var phase_format: String = "{section} spätestens ab {start}"
 ## Die Phasengrenzen; Platzhalter `{first}`, `{second}` (Prozent).
 @export var floor_format: String = (
 	"In Phase 1 sinkt sein Leben nicht unter {first} %, in Phase 2 nicht unter "
-	+ "{second} %. Danach prallen Treffer bis zur nächsten Phase ab („Geschützt“)."
+	+ "{second} %. Danach prallen Treffer bis zur nächsten Phase ab („Geschützt“). "
+	+ "Ist die Grenze erreicht und eine Runenfolge der Phase geschafft, beginnt der "
+	+ "nächste Abschnitt früher; eine laufende Runenfolge und ein Zeichen enden vorher."
 )
 ## Zwischenphasen.
 @export var immune_rule_text: String = (
