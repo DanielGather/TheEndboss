@@ -16,6 +16,8 @@ var percent_of_max_hp: float
 var ignores_invulnerability: bool
 ## Kann man ausweichen? Ein Schadens-Check wie die Wut ist keine Mechanik (`CombatMechanic`).
 var is_dodgeable: bool
+## So lange (Millisekunden) ist die Figur danach unverwundbar; 0 = gar nicht.
+var invulnerability_after_ms: float = 0.0
 
 
 ## Ein Treffer, der diesen Anteil des maximalen Lebens kostet.
@@ -24,6 +26,15 @@ static func percent(
 ) -> MechanicHit:
 	assert(share > 0.0 and share <= 1.0, "Der Anteil liegt über 0 und höchstens bei 1.")
 	return _create(hit_mechanic, Kind.PERCENT, share, ignores, true)
+
+
+## Ein Treffer an der Unverwundbarkeit vorbei, nach dem die Figur kurz unverwundbar ist.
+static func percent_then_invulnerable(
+	hit_mechanic: CombatMechanic.Kind, share: float, after_ms: float
+) -> MechanicHit:
+	var hit := percent(hit_mechanic, share, true)
+	hit.invulnerability_after_ms = after_ms
+	return hit
 
 
 ## Ein tödlicher Treffer einer Mechanik.
@@ -50,6 +61,7 @@ func apply_to(vitals: PlayerVitals) -> bool:
 	if vitals.is_invulnerable() and not ignores_invulnerability:
 		return false
 	vitals.take_damage(vitals.hp if kind == Kind.LETHAL else vitals.max_hp * percent_of_max_hp)
+	vitals.grant_invulnerability(invulnerability_after_ms)
 	return true
 
 

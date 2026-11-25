@@ -55,6 +55,8 @@ func validate() -> Array[String]:
 		problems.append("arena_tiles muss mindestens 1 × 1 sein (ist %s)." % arena_tiles)
 	if not hitbox_offset.is_finite():
 		problems.append("hitbox_offset muss endlich sein (ist %s)." % hitbox_offset)
+	if floor_collapse != null and not _do_plates_fill_the_arena():
+		problems.append("floor_collapse: Die Platten füllen die Arena nicht aus.")
 	var parts: Dictionary[String, Resource] = {
 		"life": life,
 		"timeline": timeline,
@@ -78,3 +80,9 @@ func validate() -> Array[String]:
 		for problem in part_problems:
 			problems.append("%s: %s" % [part_name, problem])
 	return problems
+
+
+func _do_plates_fill_the_arena() -> bool:
+	var plates := floor_collapse
+	var width := plates.edge_plate_tiles * 2 + (plates.plate_grid.x - 2) * plates.plate_tiles
+	return arena_tiles == Vector2i(width, plates.plate_grid.y * plates.plate_tiles)

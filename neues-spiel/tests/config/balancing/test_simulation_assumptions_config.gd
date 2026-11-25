@@ -32,6 +32,8 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 		CombatMechanic.Kind.RUNE_WAVE: 0.93,
 		CombatMechanic.Kind.MIRROR_REFLECT: 0.9,
 		CombatMechanic.Kind.SEAL_BACKLASH: 0.95,
+		CombatMechanic.Kind.SIGIL_COLLAPSE: 0.95,
+		CombatMechanic.Kind.FLOOR_FALL: 0.9,
 	}
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var expected: float = own_chances.get(kind, 0.7)

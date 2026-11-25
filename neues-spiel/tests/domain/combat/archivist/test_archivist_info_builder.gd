@@ -53,5 +53,20 @@ func test_the_seals_name_their_numbers() -> void:
 	assert_string_contains(text, "Nach 40 s")
 
 
+func test_the_sign_names_its_numbers() -> void:
+	var text := _texts_of("Zeichen merken")[0]
+	assert_string_contains(text, "20 s später wachsen 4 Kristalle")
+	assert_string_contains(text, "binnen 8 s")
+	assert_string_contains(text, "3 Feuerbälle")
+
+
+func test_the_breaking_arena_names_its_numbers() -> void:
+	var text := _texts_of("Zerbrechende Arena")[0]
+	assert_string_contains(text, "Alle 16 s lässt er 5 Platten")
+	assert_string_contains(text, "Nach 2,5 s")
+	assert_string_contains(text, "kostet 40 %")
+	assert_string_contains(text, "Ab 60 s baut er bei jedem Schlag auch 2 Platten")
+
+
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")

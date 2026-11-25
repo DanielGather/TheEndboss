@@ -165,18 +165,22 @@ ring_s = 0.35
 burn_s = 1.5
 min_length = 4
 min_intact_fields = 8
+walk_clearance = 20.0
 
 [sub_resource type="Resource" id="sigil"]
 script = ExtResource("s9")
 interval_s = 45.0
 first_s_decay = 30.0
 first_s_darkness = 35.0
+announce_s = 1.0
 show_s = 0.7
 delay_s = 20.0
 window_s = 8.0
 sign_count = 6
 crystal_count = 4
 hits = 3
+min_edge_distance = 150.0
+hit_radius = 36.0
 min_crystal_distance = 300.0
 min_player_distance = 200.0
 

@@ -14,6 +14,12 @@ extends Resource
 @export var mirror_announcement: String = "Spiegelschild!"
 ## Vor den Siegeln.
 @export var seal_announcement: String = "Brich die Siegel in der richtigen Reihenfolge"
+## Vor einem Zeichen.
+@export var sigil_announcement: String = "Merk dir das Zeichen"
+## Wenn die Kristalle wachsen.
+@export var crystal_announcement: String = "Welches Zeichen?"
+## Bei einem Arena-Schlag.
+@export var strike_announcement: String = "Der Boden zerbricht!"
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
@@ -30,6 +36,10 @@ extends Resource
 @export var seal_broken_text: String = "Gebrochen"
 ## Text bei einem Treffer auf ein falsches Siegel.
 @export var seal_wrong_text: String = "Falsches Siegel!"
+## Text, wenn der richtige Kristall zerbricht.
+@export var crystal_right_text: String = "Richtig!"
+## Text, wenn ein falscher Kristall zerbricht.
+@export var crystal_wrong_text: String = "Falsches Zeichen!"
 
 @export_group("Regeln-Fenster")
 ## Titel des Fensters.
@@ -80,6 +90,29 @@ extends Resource
 	+ "Schaden und automatische Treffer zählen nicht. Ein Treffer auf ein falsches "
 	+ "macht alle wieder ganz und kostet {share} % deines maximalen Lebens. Nach "
 	+ "{limit} s tötet dich der Archivar."
+)
+## Überschrift des Zeichens.
+@export var sigil_heading: String = "Zeichen merken"
+## Beschreibung; Platzhalter `{delay}`, `{count}`, `{window}`, `{hits}`.
+@export var sigil_description_format: String = (
+	"Er zeigt kurz ein Zeichen über seinem Kopf. {delay} s später wachsen "
+	+ "{count} Kristalle mit verschiedenen Zeichen. Zerstöre binnen {window} s "
+	+ "den mit dem gezeigten Zeichen: {hits} Feuerbälle, automatische Treffer "
+	+ "zählen nicht. Wer einen falschen zerstört oder zu langsam ist, stirbt, "
+	+ "auch mit Funkenschild, Phönixfeder und Unverwundbarkeit. Einzelne "
+	+ "Treffer auf einen falschen schaden nicht."
+)
+## Überschrift der zerbrechenden Arena.
+@export var collapse_heading: String = "Zerbrechende Arena"
+## Beschreibung; Platzhalter `{interval}`, `{count}`, `{warning}`, `{share}`, `{rebuild}`,
+## `{plates}`.
+@export var collapse_description_format: String = (
+	"Nur in Phase 2: Alle {interval} s lässt er {count} Platten reißen. Nach "
+	+ "{warning} s fallen sie in den Abgrund. Du läufst nicht hinein, kannst "
+	+ "aber darüber hinwegblinken. Ein Sturz kostet {share} % deines maximalen "
+	+ "Lebens, auch mit Funkenschild und Unverwundbarkeit, und setzt dich auf "
+	+ "die nächste heile Platte. Ab {rebuild} s baut er bei jedem Schlag auch "
+	+ "{plates} Platten wieder auf."
 )
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
@@ -137,6 +170,16 @@ func validate() -> Array[String]:
 		"seal_progress_format": ["hits", "needed"],
 		"seal_broken_text": [],
 		"seal_wrong_text": [],
+		"sigil_announcement": [],
+		"crystal_announcement": [],
+		"strike_announcement": [],
+		"crystal_right_text": [],
+		"crystal_wrong_text": [],
+		"sigil_heading": [],
+		"sigil_description_format": ["delay", "count", "window", "hits"],
+		"collapse_heading": [],
+		"collapse_description_format":
+		["interval", "count", "warning", "share", "rebuild", "plates"],
 		"seal_heading": [],
 		"seal_description_format": ["count", "hits", "share", "limit"],
 		"rune_heading": [],

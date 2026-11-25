@@ -66,6 +66,8 @@ extends Resource
 	"Runen-Welle",
 	"Spiegelschild",
 	"Siegel-Rückschlag",
+	"Zeichen",
+	"Sturz",
 ]
 
 @export_group("Farbstufen")

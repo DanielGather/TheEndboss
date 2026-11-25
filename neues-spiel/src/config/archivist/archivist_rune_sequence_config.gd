@@ -28,6 +28,8 @@ extends Resource
 @export var min_length: int = 4
 ## Bei weniger heilen Feldern wird die Folge um so viele Schritte kürzer.
 @export var min_intact_fields: int = 8
+## So breit (Einheiten, halbe Breite) muss der gerade Weg zwischen zwei Schritten heil sein.
+@export var walk_clearance: float = 20.0
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -38,6 +40,7 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_positive_problems("gather_s", gather_s))
 	problems.append_array(ConfigChecks.find_positive_problems("ring_s", ring_s))
 	problems.append_array(ConfigChecks.find_non_negative_problems("burn_s", burn_s))
+	problems.append_array(ConfigChecks.find_positive_problems("walk_clearance", walk_clearance))
 	if phases.size() != 3:
 		problems.append("phases braucht 3 Einträge (ist %d)." % phases.size())
 	for index in phases.size():

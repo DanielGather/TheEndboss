@@ -40,7 +40,7 @@ static func create(
 	var intact := runes._find_intact_fields(arena_floor)
 	var missing := maxi(0, config.min_intact_fields - intact.size())
 	var length := maxi(mini(config.min_length, phase.length), phase.length - missing)
-	runes._shown = runes._choose_fields(intact, length, rng)
+	runes._shown = runes._choose_fields(intact, length, arena_floor, rng)
 	return runes if runes._shown.size() > 1 else null
 
 
@@ -154,25 +154,47 @@ func _find_intact_fields(arena_floor: ArenaFloor) -> Array[int]:
 
 ## Ein zufälliger Weg über heile Felder: jeder Schritt höchstens `max_step_fields` weit, nie auf der
 ## Stelle. Beginnt auf einem Feld mit Nachbarn; ohne eines ist der Weg leer.
-func _choose_fields(intact: Array[int], length: int, rng: RandomNumberGenerator) -> Array[int]:
+func _choose_fields(
+	intact: Array[int], length: int, arena_floor: ArenaFloor, rng: RandomNumberGenerator
+) -> Array[int]:
+	var reachable: Dictionary[int, Array] = {}
+	for field in intact:
+		reachable[field] = _get_reachable(field, intact, arena_floor)
 	var path: Array[int] = []
 	var candidates: Array[int] = []
 	candidates.assign(
-		intact.filter(func(field: int) -> bool: return not _get_reachable(field, intact).is_empty())
+		intact.filter(func(field: int) -> bool: return not reachable[field].is_empty())
 	)
 	while path.size() < length and not candidates.is_empty():
 		path.append(candidates[rng.randi_range(0, candidates.size() - 1)])
-		candidates = _get_reachable(path[-1], intact)
+		candidates.assign(reachable[path[-1]])
 	return path
 
 
-func _get_reachable(from: int, intact: Array[int]) -> Array[int]:
+func _get_reachable(from: int, intact: Array[int], arena_floor: ArenaFloor) -> Array[int]:
 	var reachable: Array[int] = []
 	for field in intact:
 		var offset := (_get_cell(field) - _get_cell(from)).abs()
-		if field != from and maxi(offset.x, offset.y) <= _phase.max_step_fields:
+		if field == from or maxi(offset.x, offset.y) > _phase.max_step_fields:
+			continue
+		if _is_way_clear(from, field, arena_floor):
 			reachable.append(field)
 	return reachable
+
+
+## Ist der gerade Weg zwischen den Mitten zweier Felder heil? Ein Umweg um den Abgrund dauerte
+## länger als der Abstand der Wellen.
+func _is_way_clear(from: int, to: int, arena_floor: ArenaFloor) -> bool:
+	var start := get_field_rect(from).get_center()
+	var end := get_field_rect(to).get_center()
+	var side := (end - start).normalized().orthogonal() * _config.walk_clearance
+	var steps := ceili(start.distance_to(end) / _config.walk_clearance)
+	for step in steps + 1:
+		var point := start.lerp(end, float(step) / steps)
+		for offset: Vector2 in [Vector2.ZERO, side, -side]:
+			if not arena_floor.is_walkable_at(point + offset):
+				return false
+	return true
 
 
 func _get_cell(field: int) -> Vector2i:

@@ -19,6 +19,8 @@ enum Kind {
 	CHAIN,
 	## Ein Siegel des Archivars.
 	SEAL,
+	## Ein Kristall des Archivars.
+	CRYSTAL,
 }
 
 ## Die Nummer des Ziels; der Boss ordnet damit den Treffer zu (`take_damage_on`).

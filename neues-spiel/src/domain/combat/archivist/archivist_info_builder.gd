@@ -1,7 +1,7 @@
 class_name ArchivistInfoBuilder
 extends RefCounted
 ## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss,
-## Runenfolge, Spiegelschild, Siegel, Phasen, Wut. Was noch nicht
+## Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena, Phasen, Wut. Was noch nicht
 ## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
 ## `ArchivistUiConfig`.
 
@@ -13,6 +13,8 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	info.add_section(_build_runes(gameplay, texts))
 	info.add_section(_build_mirror(gameplay, texts))
 	info.add_section(_build_seals(gameplay, texts))
+	info.add_section(_build_sigil(gameplay, texts))
+	info.add_section(_build_collapse(gameplay, texts))
 	info.add_section(_build_phases(gameplay, texts))
 	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
 	var timeline := gameplay.timeline
@@ -101,6 +103,39 @@ static func _build_seals(
 	}
 	var description := texts.seal_description_format.format(values)
 	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
+	return section
+
+
+static func _build_sigil(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.sigil_heading, InfoSection.Category.BOSS_ATTACKS)
+	var sigil := gameplay.sigil
+	var values := {
+		"delay": _number(sigil.delay_s),
+		"count": sigil.crystal_count,
+		"window": _number(sigil.window_s),
+		"hits": sigil.hits,
+	}
+	var description := texts.sigil_description_format.format(values)
+	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
+	return section
+
+
+static func _build_collapse(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.collapse_heading, InfoSection.Category.BOSS_ATTACKS)
+	var collapse := gameplay.floor_collapse
+	var values := {
+		"interval": _number(collapse.interval_s),
+		"count": collapse.plates_per_strike,
+		"warning": _number(collapse.warning_s),
+		"share": _number(collapse.fall_hp_share * 100.0),
+		"rebuild": _number(collapse.rebuild_from_s),
+		"plates": collapse.rebuild_plates,
+	}
+	section.add(InfoLine.create(texts.collapse_description_format.format(values)))
 	return section
 
 

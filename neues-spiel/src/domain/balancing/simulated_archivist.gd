@@ -1,7 +1,8 @@
 class_name SimulatedArchivist
 extends SimulatedBoss
 ## Der Archivar in der Simulation: der echte `ArchivistState` mit den Faktoren seiner Stufe. Die
-## Figur bricht die Siegel in ihrer Reihenfolge; das Spiegelschild wehrt bis Etappe 8 nur ab.
+## Figur bricht die Siegel und den richtigen Kristall. Bis Etappe 8 wehrt das Spiegelschild nur ab,
+## und der Boden zerbricht nicht.
 
 var _state: ArchivistState
 
@@ -17,6 +18,7 @@ static func create(
 	boss._state = ArchivistState.create(
 		gameplay, visual, start_position, profile, tier_modifiers.target_hp_multiplier
 	)
+	boss._state.does_floor_break = false
 	return boss
 
 
@@ -45,17 +47,19 @@ func get_hitbox() -> CircleHitbox:
 
 func get_targets() -> Array[CombatTarget]:
 	var targets := super.get_targets()
-	if _state.get_seals() != null:
-		targets.append_array(_state.get_seals().get_targets(BOSS_TARGET_ID + 1))
+	targets.append_array(_state.get_object_targets())
 	return targets
 
 
 func choose_aim_target() -> CombatTarget:
-	var seals := _state.get_seals()
-	if seals == null:
-		return super.choose_aim_target()
+	var wanted_id := BOSS_TARGET_ID
+	var sigil := _state.get_sigil()
+	if _state.get_seals() != null:
+		wanted_id = ArchivistState.FIRST_SEAL_ID + _state.get_seals().get_next_seal()
+	elif sigil != null and sigil.get_step() == SigilMemory.Step.CRYSTALS:
+		wanted_id = ArchivistState.FIRST_CRYSTAL_ID + sigil.get_right_crystal()
 	for target in get_targets():
-		if target.target_id == BOSS_TARGET_ID + 1 + seals.get_next_seal():
+		if target.target_id == wanted_id:
 			return target
 	return null
 
@@ -71,8 +75,11 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 
 
 func take_damage_on(target_id: int, amount: float) -> void:
+	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
+		_state.hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
+		return
 	if target_id != BOSS_TARGET_ID:
-		_state.hit_seal(target_id - BOSS_TARGET_ID - 1)
+		_state.hit_seal(target_id - ArchivistState.FIRST_SEAL_ID)
 		return
 	_state.take_damage(amount)
 

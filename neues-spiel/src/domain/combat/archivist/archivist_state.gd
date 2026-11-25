@@ -2,17 +2,23 @@
 class_name ArchivistState
 extends RefCounted
 ## Der Archivar als Entscheidung (PRD Boss4_Archivar): Leben mit Phasengrenzen, Phasen nach Zeit,
-## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel und der Debug-Sprung. Die
-## Szene (`ArchivistBoss`) zeigt ihn.
+## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena
+## und der Debug-Sprung. Die Szene (`ArchivistBoss`) zeigt ihn.
 ##
 ## Noch nicht gebaut: Korridor und Labyrinth haben noch keine Mechanik; sie laufen nach ihrem
 ## Zeitlimit ab, ohne zu töten. Alle Zeiten sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
+
+## Nummer des ersten Siegels und des ersten Kristalls unter den Zielen (0 ist der Boss).
+const FIRST_SEAL_ID: int = 1
+const FIRST_CRYSTAL_ID: int = 101
 
 ## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
 ## einen; `null` = jeder Treffer zählt).
 var hit_filter: PlayerHitFilter = null
 ## Die Zufallsquelle der Mechaniken (Regel 5); wer den Kampf führt, setzt sie.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Zerbricht der Boden? Die Simulation kennt keinen Abgrund und schaltet es ab.
+var does_floor_break: bool = true
 
 var _gameplay: ArchivistGameplayConfig
 var _visual: ArchivistVisualConfig
@@ -37,6 +43,19 @@ var _mirror_timer: MechanicTimer = null
 var _new_reflections: int = 0
 ## Die Siegel (`null` = nicht ihre Phase).
 var _seals: SealOrder = null
+var _windows: MechanicWindows
+## Ist eine Runenfolge, ein Zeichen, ein Schlag fällig und wartet auf ihr Fenster?
+var _is_rune_due: bool = false
+var _is_sigil_due: bool = false
+var _is_strike_due: bool = false
+var _sigil: SigilMemory = null
+var _sigil_timer: MechanicTimer = null
+var _collapse: FloorCollapse
+var _strike_timer: MechanicTimer = null
+var _strike_count: int = 0
+var _player_center: Vector2 = Vector2.ZERO
+## Wohin die gestürzte Figur kommt; `Vector2.INF` = nirgends.
+var _fall_target: Vector2 = Vector2.INF
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1. `profile` ist die Figur beim Kampfstart; danach
@@ -82,13 +101,17 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		return 0.0
 	_fight_ms += delta_ms
 	_phase_ms += delta_ms
+	_player_center = player.center
 	_advance_phase()
 	_advance_mechanics(delta_ms, player.center)
+	_advance_floor(delta_ms)
 	# Bei den Siegeln schwebt er in der Mitte, eine Runenfolge räumt er und wartet neben ihr.
 	if _seals != null:
 		_mover = ArchivistMover.move_to(_mover, delta_ms, arena_size / 2.0, _gameplay.movement)
 	elif _runes != null:
 		_mover = ArchivistMover.leave_grid(_mover, delta_ms, _runes.get_grid(), _gameplay.movement)
+	elif is_showing_sigil():
+		_mover = BossMoverState.create_at(_mover.position)
 	else:
 		_mover = ArchivistMover.tick(
 			_mover, delta_ms, player.center, arena_size, _gameplay.movement
@@ -151,6 +174,91 @@ func start_runes() -> void:
 		return
 	var config := _gameplay.rune_sequence
 	_runes = RuneSequence.create(config.phases[phase_index], config, _floor, rng)
+	if _runes != null:
+		var window := _get_rune_window()
+		_windows.reserve(window.x, window.y)
+
+
+## Beginnt ein Zeichen (auch ein laufendes neu); in den Zwischenphasen nicht.
+func start_sigil() -> void:
+	if _get_main_phase_index() < 0 or is_defeated():
+		return
+	_sigil = SigilMemory.create(_gameplay.sigil, rng)
+	_windows.reserve(
+		_phase_ms + _sigil.get_window_start_ms(), _phase_ms + _sigil.get_window_end_ms()
+	)
+
+
+## Ein Arena-Schlag; nur in Phase 2.
+func start_strike() -> void:
+	if _phase != ArchivistPhase.Phase.DECAY or is_defeated() or not does_floor_break:
+		return
+	var kept: Array[Vector2] = []
+	if _sigil != null:
+		for crystal in _sigil.get_crystal_count():
+			kept.append(_sigil.get_crystal_center(crystal))
+	if _runes != null:
+		for field in _runes.get_field_count():
+			kept.append(_runes.get_field_rect(field).get_center())
+	var collapse := _gameplay.floor_collapse
+	_collapse.strike(_player_center, kept, _phase_ms >= collapse.rebuild_from_s * 1000.0, rng)
+	_windows.reserve(_phase_ms, _phase_ms + collapse.warning_s * 1000.0)
+	_animation.trigger_attack()
+	_strike_count += 1
+
+
+## Ein Feuerball hat diesen Kristall getroffen. Ein zerstörter falscher ist tödlich.
+func hit_crystal(crystal: int) -> SigilMemory.HitResult:
+	if _sigil == null:
+		return SigilMemory.HitResult.IGNORED
+	var hit_result := _sigil.register_hit(crystal)
+	if hit_result == SigilMemory.HitResult.WRONG:
+		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.SIGIL_COLLAPSE))
+	return hit_result
+
+
+## Das laufende Zeichen (nur lesen; Treffer über `hit_crystal`), `null` = keines.
+func get_sigil() -> SigilMemory:
+	return _sigil
+
+
+func get_sigil_timer() -> MechanicTimer:
+	return _sigil_timer
+
+
+## Die Platten der Arena (nur lesen).
+func get_collapse() -> FloorCollapse:
+	return _collapse
+
+
+func get_strike_timer() -> MechanicTimer:
+	return _strike_timer
+
+
+## Wie viele Arena-Schläge es in dieser Phase gab.
+func get_strike_count() -> int:
+	return _strike_count
+
+
+## Wohin die gestürzte Figur kommt, nur einmal; `Vector2.INF` = sie ist nicht gestürzt.
+func pull_fall_target() -> Vector2:
+	var target := _fall_target
+	_fall_target = Vector2.INF
+	return target
+
+
+## Siegel und Kristalle, die gerade getroffen werden können.
+func get_object_targets() -> Array[CombatTarget]:
+	if _seals != null:
+		return _seals.get_targets(FIRST_SEAL_ID)
+	if _sigil != null:
+		return _sigil.get_targets(FIRST_CRYSTAL_ID)
+	return []
+
+
+## Zeigt er gerade ein Zeichen (samt Ansage)?
+func is_showing_sigil() -> bool:
+	return _sigil != null and _sigil.get_step() <= SigilMemory.Step.SHOW
 
 
 ## Beginnt ein Spiegelschild; in den Zwischenphasen nicht.
@@ -229,7 +337,6 @@ func jump_to(section: ArchivistSection.Section) -> void:
 	_reset_bolts()
 	_reset_mechanics()
 	_mechanic_hits.clear()
-	_floor.fill(ArenaFloor.CellKind.FLOOR)
 
 
 ## Der begehbare Boden der Arena.
@@ -352,6 +459,18 @@ func _reset_mechanics() -> void:
 	_mirror.stop()
 	_mirror_timer = null
 	_new_reflections = 0
+	_windows = MechanicWindows.create(_gameplay.timeline.min_gap_between_big_mechanics_s)
+	_is_rune_due = false
+	_is_sigil_due = false
+	_is_strike_due = false
+	_sigil = null
+	_sigil_timer = null
+	_strike_timer = null
+	_strike_count = 0
+	_fall_target = Vector2.INF
+	# Jede Phase beginnt auf ganzem Boden.
+	_floor.fill(ArenaFloor.CellKind.FLOOR)
+	_collapse = FloorCollapse.create(_gameplay.floor_collapse, _floor)
 	_seals = _create_seals() if _phase == ArchivistPhase.Phase.SEALS else null
 	var phase_index := _get_main_phase_index()
 	if phase_index < 0:
@@ -362,6 +481,13 @@ func _reset_mechanics() -> void:
 	)
 	var mirror := _gameplay.mirror_shield
 	_mirror_timer = MechanicTimer.create(mirror.first_s, mirror.interval_s_by_phase[phase_index])
+	var sigil := _gameplay.sigil
+	if _phase == ArchivistPhase.Phase.DECAY:
+		_sigil_timer = MechanicTimer.create(sigil.first_s_decay, sigil.interval_s)
+		var collapse := _gameplay.floor_collapse
+		_strike_timer = MechanicTimer.create(collapse.first_s, collapse.interval_s)
+	if _phase == ArchivistPhase.Phase.DARKNESS:
+		_sigil_timer = MechanicTimer.create(sigil.first_s_darkness, sigil.interval_s)
 
 
 func _create_seals() -> SealOrder:
@@ -379,10 +505,76 @@ func _advance_mechanics(delta_ms: float, player_center: Vector2) -> void:
 		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.RUNE_WAVE))
 	if _runes != null and _runes.is_done():
 		_runes = null
-	if _rune_timer != null and _rune_timer.advance(delta_ms):
-		start_runes()
 	if _mirror_timer != null and _mirror_timer.advance(delta_ms):
 		start_mirror()
+	_advance_sigil(delta_ms, player_center)
+	_is_rune_due = _is_rune_due or _rune_timer != null and _rune_timer.advance(delta_ms)
+	_is_sigil_due = _is_sigil_due or _sigil_timer != null and _sigil_timer.advance(delta_ms)
+	_is_strike_due = _is_strike_due or _strike_timer != null and _strike_timer.advance(delta_ms)
+	_start_due_mechanics()
+
+
+func _advance_sigil(delta_ms: float, player_center: Vector2) -> void:
+	if _sigil == null:
+		return
+	if _sigil.advance(delta_ms, _get_crystal_places(), player_center, rng):
+		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.SIGIL_COLLAPSE))
+	if _sigil.get_step() == SigilMemory.Step.DONE:
+		_sigil = null
+
+
+## Heile Platten, die weit genug vom Rand liegen.
+func _get_crystal_places() -> Array[Vector2]:
+	var inner := Rect2(_floor.origin, Vector2(_floor.size) * _floor.cell_size).grow(
+		-_gameplay.sigil.min_edge_distance
+	)
+	return _collapse.get_whole_centers().filter(inner.has_point)
+
+
+## Was fällig ist und dessen gefährliches Fenster Abstand zu den anderen hält, beginnt; sonst wartet
+## es (PRD 5.12). Eine Runenfolge wartet auch, bis keine Platte mehr reißt.
+func _start_due_mechanics() -> void:
+	if _is_rune_due and _runes == null and not _collapse.is_cracking():
+		var rune_window := _get_rune_window()
+		if _windows.allows(rune_window.x, rune_window.y):
+			_is_rune_due = false
+			start_runes()
+	if _is_sigil_due and _sigil == null:
+		var sigil := _gameplay.sigil
+		var start_ms := _phase_ms + (sigil.announce_s + sigil.show_s + sigil.delay_s) * 1000.0
+		if _windows.allows(start_ms, start_ms + sigil.window_s * 1000.0):
+			_is_sigil_due = false
+			start_sigil()
+	var strike_end_ms := _phase_ms + _gameplay.floor_collapse.warning_s * 1000.0
+	if _is_strike_due and _windows.allows(_phase_ms, strike_end_ms):
+		_is_strike_due = false
+		start_strike()
+
+
+## Anfang und Ende der Wellen, wenn die Runenfolge jetzt beginnt (Millisekunden der Phase).
+func _get_rune_window() -> Vector2:
+	var runes := _gameplay.rune_sequence
+	var phase := runes.phases[_get_main_phase_index()]
+	var start_ms := (
+		_phase_ms + (runes.announce_s + phase.length * phase.light_s + runes.gather_s) * 1000.0
+	)
+	return Vector2(start_ms, start_ms + (phase.length - 1) * phase.wave_gap_s * 1000.0)
+
+
+## Platten reißen und fallen. Steht die Mitte der Figur über dem Abgrund, stürzt sie.
+func _advance_floor(delta_ms: float) -> void:
+	_collapse.advance(delta_ms)
+	if _floor.is_walkable_at(_player_center):
+		return
+	var collapse := _gameplay.floor_collapse
+	_add_hit(
+		MechanicHit.percent_then_invulnerable(
+			CombatMechanic.Kind.FLOOR_FALL,
+			collapse.fall_hp_share,
+			collapse.fall_invulnerability_s * 1000.0
+		)
+	)
+	_fall_target = _collapse.get_rescue_point(_player_center)
 
 
 ## Die Phase 1, 2 oder 3 als Index 0 bis 2; -1 in einer Zwischenphase.
@@ -401,11 +593,18 @@ func _get_held_state() -> ArchivistAnimation.State:
 			return ArchivistAnimation.State.SHIELD_LOOP
 	if is_showing_runes():
 		return ArchivistAnimation.State.RUNE_HOLD
-	if _seals != null and _seals.get_step() == SealOrder.Step.ANNOUNCE:
+	return _get_book_state()
+
+
+## Das Buch über dem Kopf: beim Zeigen der Siegel und des Zeichens.
+func _get_book_state() -> ArchivistAnimation.State:
+	var is_raising := _seals != null and _seals.get_step() == SealOrder.Step.ANNOUNCE
+	is_raising = is_raising or _sigil != null and _sigil.get_step() == SigilMemory.Step.ANNOUNCE
+	if is_raising:
 		return ArchivistAnimation.State.ATTACK02
-	if _seals != null and _seals.get_step() == SealOrder.Step.SHOW:
-		return ArchivistAnimation.State.CHANNEL
-	return ArchivistAnimation.State.IDLE
+	var is_showing := _seals != null and _seals.get_step() == SealOrder.Step.SHOW
+	is_showing = is_showing or _sigil != null and _sigil.get_step() == SigilMemory.Step.SHOW
+	return ArchivistAnimation.State.CHANNEL if is_showing else ArchivistAnimation.State.IDLE
 
 
 ## Wie oft er jetzt wirft (1 = normal): während der Wellen seltener oder gar nicht.

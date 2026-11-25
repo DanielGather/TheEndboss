@@ -51,6 +51,10 @@ enum Kind {
 	MIRROR_REFLECT,
 	## Rückschlag nach einem Treffer auf ein falsches Siegel des Archivars.
 	SEAL_BACKLASH,
+	## Falscher Kristall oder verstrichene Zeit beim Zeichen des Archivars (tödlich).
+	SIGIL_COLLAPSE,
+	## Sturz in den Abgrund der zerbrechenden Arena des Archivars.
+	FLOOR_FALL,
 }
 
 

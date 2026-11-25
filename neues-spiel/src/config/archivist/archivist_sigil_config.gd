@@ -9,6 +9,8 @@ extends Resource
 @export var first_s_decay: float = 30.0
 ## Erstes Zeichen in Phase 3 nach Phasenbeginn in Sekunden.
 @export var first_s_darkness: float = 35.0
+## Zeit zwischen der Ansage und dem Zeichen in Sekunden.
+@export var announce_s: float = 1.0
 ## So lange ist das Zeichen zu sehen (Sekunden).
 @export var show_s: float = 0.7
 ## Zeit zwischen Zeichen und Kristallen in Sekunden.
@@ -23,6 +25,10 @@ extends Resource
 @export var crystal_count: int = 4
 ## Treffer, bis ein Kristall zerbricht.
 @export var hits: int = 3
+## Mindestabstand der Kristalle zum Rand der Arena in Einheiten (ihr Zeichen bleibt so zu sehen).
+@export var min_edge_distance: float = 150.0
+## Radius des Trefferkreises in Einheiten.
+@export var hit_radius: float = 36.0
 ## Mindestabstand zweier Kristalle in Einheiten.
 @export var min_crystal_distance: float = 300.0
 ## Mindestabstand zur Figur in Einheiten.
@@ -43,6 +49,11 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_non_negative_problems("min_player_distance", min_player_distance)
+	)
+	problems.append_array(ConfigChecks.find_non_negative_problems("announce_s", announce_s))
+	problems.append_array(ConfigChecks.find_positive_problems("hit_radius", hit_radius))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("min_edge_distance", min_edge_distance)
 	)
 	if crystal_count < 2:
 		problems.append("crystal_count muss mindestens 2 sein (ist %d)." % crystal_count)
