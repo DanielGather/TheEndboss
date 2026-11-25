@@ -3,8 +3,6 @@ extends Resource
 ## Die Grenzen der Schaffbarkeits-Prüfung (PRD Boss4_Archivar, Abschnitt 12).
 
 @export_group("Grenzen")
-## Höchster Tempo-Faktor aller Stufen (Hastig).
-@export var max_speed_factor: float = 1.15
 ## Reserve auf die Laufzeit zum nächsten Runenfeld.
 @export var step_reserve: float = 1.15
 ## Laufzeit je Siegel in Sekunden.
@@ -26,7 +24,6 @@ extends Resource
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	problems.append_array(ConfigChecks.find_positive_problems("max_speed_factor", max_speed_factor))
 	problems.append_array(ConfigChecks.find_positive_problems("step_reserve", step_reserve))
 	problems.append_array(ConfigChecks.find_non_negative_problems("seal_walk_s", seal_walk_s))
 	problems.append_array(

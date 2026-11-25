@@ -19,7 +19,7 @@ func test_the_page_has_power_dungeons_bosses_and_affixes() -> void:
 		sections.map(func(section: InfoSection) -> String: return section.heading),
 		["Deine Stärke", "Dungeon-Stufen", "Boss-Stufen", "Boss-Affixe"]
 	)
-	assert_eq(sections[2].lines.size(), 1 + 4 * 4)
+	assert_eq(sections[2].lines.size(), 1 + 3 * 4)
 	assert_eq(sections[3].lines.size(), 6)
 
 

@@ -9,6 +9,8 @@ extends Resource
 @export var first_s_decay: float = 30.0
 ## Erstes Zeichen in Phase 3 nach Phasenbeginn in Sekunden.
 @export var first_s_darkness: float = 35.0
+## So lange ist das Zeichen zu sehen (Sekunden).
+@export var show_s: float = 0.7
 ## Zeit zwischen Zeichen und Kristallen in Sekunden.
 @export var delay_s: float = 20.0
 ## Zeit zum Zerstören des richtigen Kristalls in Sekunden.
@@ -33,6 +35,7 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_positive_problems("interval_s", interval_s))
 	problems.append_array(ConfigChecks.find_positive_problems("first_s_decay", first_s_decay))
 	problems.append_array(ConfigChecks.find_positive_problems("first_s_darkness", first_s_darkness))
+	problems.append_array(ConfigChecks.find_positive_problems("show_s", show_s))
 	problems.append_array(ConfigChecks.find_positive_problems("delay_s", delay_s))
 	problems.append_array(ConfigChecks.find_positive_problems("window_s", window_s))
 	problems.append_array(

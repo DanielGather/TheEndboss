@@ -4,11 +4,11 @@ extends RefCounted
 ## Zielstärke sie hat und welche Stufen offen sind. Reine Funktionen (Regel 5).
 
 
-## Die Werte dieser Stufe; außerhalb der Stufen neutral.
+## Die Werte dieser Stufe; außerhalb der Stufen und für einen Boss ohne Stufen (null) neutral.
 static func compute_modifiers(
 	config: BossTierConfig, tier: int, pool: BossAffixPoolConfig
 ) -> BossTierModifiers:
-	var tier_def := config.get_tier(tier)
+	var tier_def := config.get_tier(tier) if config != null else null
 	if tier_def == null:
 		return BossTierModifiers.neutral()
 	return BossTierModifiers.create(

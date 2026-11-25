@@ -1,7 +1,6 @@
 class_name ArchivistMazeConfig
 extends Resource
-## Das Labyrinth (PRD Boss4_Archivar, Abschnitt 5.9). Das Zeitlimit steht in der Timeline, das
-## Tempo des Suchstrahls im Feinschliff der Stufe.
+## Das Labyrinth (PRD Boss4_Archivar, Abschnitt 5.9). Das Zeitlimit steht in der Timeline.
 
 @export_group("Aufbau")
 ## Breite eines Gangs in Kacheln.
@@ -18,6 +17,8 @@ extends Resource
 @export_group("Suchstrahl")
 ## So lange nach dem Eintritt erscheint er (Sekunden).
 @export var beam_delay_s: float = 2.0
+## Tempo in Einheiten pro Sekunde.
+@export var beam_speed: float = 170.0
 ## Radius in Einheiten.
 @export var beam_radius: float = 72.0
 ## Anteil des maximalen Lebens je Berührung.
@@ -37,6 +38,7 @@ func validate() -> Array[String]:
 		ConfigChecks.find_range_problems("max_path_share", max_path_share, 0.0, 1.0)
 	)
 	problems.append_array(ConfigChecks.find_non_negative_problems("beam_delay_s", beam_delay_s))
+	problems.append_array(ConfigChecks.find_positive_problems("beam_speed", beam_speed))
 	problems.append_array(ConfigChecks.find_positive_problems("beam_radius", beam_radius))
 	problems.append_array(
 		ConfigChecks.find_range_problems("beam_hp_share", beam_hp_share, 0.0, 1.0)

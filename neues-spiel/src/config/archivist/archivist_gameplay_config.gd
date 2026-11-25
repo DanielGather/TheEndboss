@@ -39,10 +39,6 @@ extends Resource
 ## Dunkelheit und Laternen (Etappe 7).
 @export var darkness: ArchivistDarknessConfig
 
-@export_group("Stufen")
-## Feinschliff je Stufe (Index 0 = Stufe 1).
-@export var tier_tuning: Array[ArchivistTierTuning] = []
-
 @export_group("Schaffbarkeit")
 ## Grenzen der Prüfung beim Kampfstart.
 @export var feasibility: ArchivistFeasibilityConfig
@@ -70,10 +66,6 @@ func validate() -> Array[String]:
 		"darkness": darkness,
 		"feasibility": feasibility,
 	}
-	for index in tier_tuning.size():
-		parts["tier_tuning[%d]" % index] = tier_tuning[index]
-	if tier_tuning.is_empty():
-		problems.append("tier_tuning ist leer.")
 	for part_name in parts:
 		if parts[part_name] == null:
 			problems.append("%s fehlt." % part_name)

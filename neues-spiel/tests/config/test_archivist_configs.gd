@@ -58,26 +58,17 @@ func test_the_start_values_come_from_the_prd() -> void:
 	assert_eq(gameplay.bolt.opening.spread_deg, 14.0)
 
 
-func test_the_tiers_come_from_the_prd() -> void:
-	var tiers := load("res://src/config/boss_tiers/archivist_tiers.tres") as BossTierConfig
-	var affixes: Array[PackedStringArray] = []
-	for tier in tiers.tiers:
-		affixes.append(tier.affix_ids)
-	assert_eq(
-		affixes,
-		(
-			[
-				PackedStringArray(),
-				PackedStringArray(["hasty"]),
-				PackedStringArray(["hasty", "furious"]),
-				PackedStringArray(["hasty", "furious", "soul_chill"])
-			]
-			as Array[PackedStringArray]
-		)
-	)
-	assert_almost_eq(tiers.hp_curve.evaluate(1.0), 1.1, 0.0001)
-	assert_almost_eq(tiers.damage_curve.evaluate(1.0), 1.05, 0.0001)
-	assert_eq(tiers.base_recommended_power, 420.0)
+func test_there_is_one_hard_version_without_tiers() -> void:
+	var encounter := SaveFixture.load_content().get_boss_encounter("archivist")
+	assert_null(encounter.tiers)
+	var lengths: Array[int] = []
+	for phase in gameplay.rune_sequence.phases:
+		lengths.append(phase.length)
+	assert_eq(lengths, [6, 8, 8] as Array[int])
+	assert_eq(gameplay.sigil.show_s, 0.7)
+	assert_eq(gameplay.seals.order_step_s, 0.5)
+	assert_eq(gameplay.darkness.player_light_radius, 140.0)
+	assert_eq(gameplay.maze.beam_speed, 170.0)
 
 
 func test_missing_parts_and_bad_values_are_reported() -> void:
@@ -95,7 +86,7 @@ func test_missing_parts_and_bad_values_are_reported() -> void:
 
 
 func test_an_empty_gameplay_config_reports_every_part() -> void:
-	assert_eq(ArchivistGameplayConfig.new().validate().size(), 14, "12 Teile, Grenzen, Stufen")
+	assert_eq(ArchivistGameplayConfig.new().validate().size(), 13, "12 Teile, Grenzen")
 
 
 func test_the_clips_have_the_frames_of_the_prd() -> void:
@@ -154,40 +145,41 @@ func test_the_real_config_is_feasible() -> void:
 
 
 func test_rule_1_wave_gap() -> void:
-	gameplay.rune_sequence.phases[1].wave_gap_s = 1.3
+	gameplay.rune_sequence.phases[1].wave_gap_s = 1.1
 	_assert_broken("Runenfolge 2: Der Abstand")
 
 
 func test_rule_2_way_to_the_first_field() -> void:
 	gameplay.rune_sequence.gather_s = 0.1
+	gameplay.rune_sequence.phases[0].light_s = 0.1
 	gameplay.rune_sequence.announce_s = 0.1
 	_assert_broken("Das erste Feld ist zu weit")
 
 
 func test_rule_3_seals() -> void:
-	gameplay.seals.hits = 12
+	gameplay.seals.hits = 15
 	_assert_broken("Siegel")
 
 
 func test_rule_4_crystals() -> void:
-	gameplay.sigil.window_s = 7.0
+	gameplay.sigil.window_s = 6.5
 	_assert_broken("Kristalle")
 
 
 func test_rule_5_corridor() -> void:
-	gameplay.corridor.scroll_speed = 300.0
+	gameplay.corridor.scroll_speed = 340.0
 	_assert_broken("Korridor")
 
 
 func test_rule_6_maze_path_and_beam() -> void:
-	gameplay.maze.max_path_share = 0.9
+	gameplay.maze.max_path_share = 1.0
 	_assert_broken("Labyrinth: Der längste Weg")
-	gameplay.tier_tuning[3].maze_beam_speed = 180.0
+	gameplay.maze.beam_speed = 200.0
 	_assert_broken("Labyrinth: Der Suchstrahl")
 
 
 func test_rule_7_light() -> void:
-	gameplay.tier_tuning[0].light_radius = 140.0
+	gameplay.darkness.player_light_radius = 130.0
 	_assert_broken("Dunkelheit")
 
 

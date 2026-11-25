@@ -1,11 +1,9 @@
 [gd_resource type="Resource" script_class="BossEncounterConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="encounter"]
-[ext_resource type="Resource" path="res://src/config/boss_tiers/archivist_tiers.tres" id="tiers"]
 
 [resource]
 script = ExtResource("encounter")
 boss_id = "archivist"
 display_name = "Der Archivar"
 victory_result_delay_ms = 1600
-tiers = ExtResource("tiers")

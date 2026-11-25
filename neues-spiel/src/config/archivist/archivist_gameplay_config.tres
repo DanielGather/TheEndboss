@@ -17,7 +17,6 @@
 [ext_resource type="Script" path="res://src/config/archivist/archivist_corridor_config.gd" id="s13"]
 [ext_resource type="Script" path="res://src/config/archivist/archivist_maze_config.gd" id="s14"]
 [ext_resource type="Script" path="res://src/config/archivist/archivist_darkness_config.gd" id="s15"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_tier_tuning.gd" id="s16"]
 [ext_resource type="Script" path="res://src/config/archivist/archivist_feasibility_config.gd" id="s17"]
 
 [sub_resource type="Resource" id="life"]
@@ -118,7 +117,7 @@ reflect_hp_share = 0.1
 script = ExtResource("s7")
 origin_tile = Vector2i(14,6)
 grid_size = 3
-length = 4
+length = 6
 reverse_chance = 0.0
 light_s = 0.6
 max_step_fields = 1
@@ -131,7 +130,7 @@ max_count = 2
 script = ExtResource("s7")
 origin_tile = Vector2i(13,4)
 grid_size = 4
-length = 6
+length = 8
 reverse_chance = 0.5
 light_s = 0.5
 max_step_fields = 2
@@ -144,7 +143,7 @@ max_count = 0
 script = ExtResource("s7")
 origin_tile = Vector2i(13,4)
 grid_size = 4
-length = 6
+length = 8
 reverse_chance = 0.5
 light_s = 0.45
 max_step_fields = 2
@@ -170,6 +169,7 @@ script = ExtResource("s9")
 interval_s = 45.0
 first_s_decay = 30.0
 first_s_darkness = 35.0
+show_s = 0.7
 delay_s = 20.0
 window_s = 8.0
 sign_count = 6
@@ -199,6 +199,7 @@ script = ExtResource("s11")
 tiles = Array[Vector2i]([Vector2i(6,4), Vector2i(31,4), Vector2i(6,16), Vector2i(31,16)])
 hit_radius = 36.0
 hits = 8
+order_step_s = 0.5
 backlash_hp_share = 0.3
 
 [sub_resource type="Resource" id="pattern_1"]
@@ -266,6 +267,7 @@ loop_share = 0.1
 blink_wall_share = 0.15
 max_path_share = 0.6
 beam_delay_s = 2.0
+beam_speed = 170.0
 beam_radius = 72.0
 beam_hp_share = 0.35
 beam_invulnerability_s = 1.0
@@ -276,47 +278,15 @@ darkness_alpha = 0.94
 use_shader = true
 fallback_alpha = 0.5
 max_lights = 16
+player_light_radius = 140.0
 boss_light_radius = 90.0
 lantern_tiles = Array[Vector2i]([Vector2i(4,3), Vector2i(19,1), Vector2i(33,3), Vector2i(4,17), Vector2i(19,19), Vector2i(33,17)])
 lantern_light_radius = 320.0
 burn_s = 10.0
 cooldown_s = 4.0
 
-[sub_resource type="Resource" id="tier_1"]
-script = ExtResource("s16")
-rune_length_bonus = 0
-sigil_show_s = 1.0
-seal_order_step_s = 0.75
-light_radius = 170.0
-maze_beam_speed = 150.0
-
-[sub_resource type="Resource" id="tier_2"]
-script = ExtResource("s16")
-rune_length_bonus = 1
-sigil_show_s = 1.0
-seal_order_step_s = 0.75
-light_radius = 170.0
-maze_beam_speed = 150.0
-
-[sub_resource type="Resource" id="tier_3"]
-script = ExtResource("s16")
-rune_length_bonus = 1
-sigil_show_s = 0.7
-seal_order_step_s = 0.5
-light_radius = 170.0
-maze_beam_speed = 160.0
-
-[sub_resource type="Resource" id="tier_4"]
-script = ExtResource("s16")
-rune_length_bonus = 2
-sigil_show_s = 0.7
-seal_order_step_s = 0.5
-light_radius = 140.0
-maze_beam_speed = 170.0
-
 [sub_resource type="Resource" id="feasibility"]
 script = ExtResource("s17")
-max_speed_factor = 1.15
 step_reserve = 1.15
 seal_walk_s = 3.0
 corridor_speed_share = 0.85
@@ -344,4 +314,3 @@ corridor = SubResource("corridor")
 maze = SubResource("maze")
 darkness = SubResource("darkness")
 feasibility = SubResource("feasibility")
-tier_tuning = Array[ExtResource("s16")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4")])

@@ -1,7 +1,6 @@
 class_name ArchivistDarknessConfig
 extends Resource
-## Dunkelheit und Laternen in Phase 3 (PRD Boss4_Archivar, Abschnitt 5.6). Der Lichtkreis der
-## Figur steht im Feinschliff der Stufe.
+## Dunkelheit und Laternen in Phase 3 (PRD Boss4_Archivar, Abschnitt 5.6).
 
 @export_group("Dunkelheit")
 ## Deckkraft der Dunkelheit.
@@ -12,6 +11,8 @@ extends Resource
 @export var fallback_alpha: float = 0.5
 ## Höchstzahl der Lichtkreise.
 @export var max_lights: int = 16
+## Lichtkreis um die Figur in Einheiten.
+@export var player_light_radius: float = 140.0
 ## Lichtkreis um den Archivar in Einheiten.
 @export var boss_light_radius: float = 90.0
 
@@ -41,6 +42,9 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_range_problems("fallback_alpha", fallback_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("player_light_radius", player_light_radius)
 	)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("boss_light_radius", boss_light_radius)

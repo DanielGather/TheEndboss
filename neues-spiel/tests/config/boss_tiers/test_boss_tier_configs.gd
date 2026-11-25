@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu (PRD Balancing-Leiter 7): Boss-Affixe und die Stufen der Bosse prüfen sich selbst; jeder
-# echte Boss hat 4 Stufen, Stufe 1 ist der Kampf wie bisher, ab Stufe 2 kommt je Stufe ein fest
+# Boss mit Stufen hat 4, Stufe 1 ist der Kampf wie bisher, ab Stufe 2 kommt je Stufe ein fest
 # eingestelltes Affix dazu. `GameContent` meldet Affixe, die es nicht gibt.
 
 
@@ -22,11 +22,14 @@ func test_the_real_affix_pool_and_tier_files_are_valid() -> void:
 		assert_eq(config.validate(), [] as Array[String], config.resource_path)
 
 
-func test_every_real_boss_has_four_tiers_with_one_more_affix_each() -> void:
+func test_every_boss_with_tiers_has_four_with_one_more_affix_each() -> void:
 	var content := SaveFixture.load_content()
 
 	for encounter in content.boss_encounters:
 		var tiers := encounter.tiers
+		if encounter.boss_id == "archivist":
+			assert_null(tiers, "Der Archivar hat keine Stufen (Daniel, 25.11.2026)")
+			continue
 		assert_not_null(tiers, encounter.boss_id)
 		assert_eq(tiers.get_tier_count(), 4, encounter.boss_id)
 		for tier in range(1, 5):

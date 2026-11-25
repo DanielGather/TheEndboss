@@ -1,7 +1,7 @@
 class_name ArchivistFeasibility
 extends RefCounted
 ## Ist der Archivar mit der Figur ohne Ausrüstung schaffbar (PRD Boss4_Archivar, Abschnitt 12)? Neun
-## Regeln mit dem höchsten Tempo-Faktor aller Stufen. Reine Funktionen.
+## Regeln. Reine Funktionen.
 
 
 ## Die verletzten Regeln; leer = schaffbar.
@@ -28,15 +28,9 @@ static func _find_rune_problems(
 	for index in runes.phases.size():
 		var phase := runes.phases[index]
 		var step := phase.max_step_fields * field_size * sqrt(2.0)
-		if (
-			phase.wave_gap_s / limits.max_speed_factor
-			< (step / baseline.move_speed * limits.step_reserve)
-		):
+		if phase.wave_gap_s < step / baseline.move_speed * limits.step_reserve:
 			problems.append("Runenfolge %d: Der Abstand der Wellen ist zu kurz." % (index + 1))
-		var time_s := (
-			(runes.announce_s + phase.length * phase.light_s + runes.gather_s)
-			/ limits.max_speed_factor
-		)
+		var time_s := runes.announce_s + phase.length * phase.light_s + runes.gather_s
 		var grid := Rect2(
 			Vector2(phase.origin_tile) * config.tile_size,
 			Vector2.ONE * field_size * phase.grid_size
@@ -69,50 +63,41 @@ static func _find_hit_window_problems(
 		config.seals.hits * seal_count * baseline.fireball_cooldown_s
 		+ seal_count * limits.seal_walk_s
 	)
-	if seal_s > config.timeline.seals_limit_s / limits.max_speed_factor:
+	if seal_s > config.timeline.seals_limit_s:
 		problems.append("Siegel: Das Zeitlimit ist zu kurz.")
 	var crystal_s := (
 		config.sigil.hits * baseline.fireball_cooldown_s
 		+ baseline.arena_size.length() / baseline.move_speed
 	)
-	if crystal_s > config.sigil.window_s / limits.max_speed_factor:
+	if crystal_s > config.sigil.window_s:
 		problems.append("Kristalle: Das Zeitfenster ist zu kurz.")
 	return problems
 
 
 ## Regeln 5 und 6: Korridor und Labyrinth. Der längste erlaubte Weg ist `max_path_share` mal
-## Zeitlimit mal Lauftempo; er muss auch bei höchstem Tempo-Faktor zu schaffen sein.
+## Zeitlimit mal Lauftempo.
 static func _find_escape_problems(
 	config: ArchivistGameplayConfig, baseline: PlayerBaseline
 ) -> Array[String]:
 	var problems: Array[String] = []
 	var limits := config.feasibility
-	if (
-		config.corridor.scroll_speed * limits.max_speed_factor
-		>= (baseline.move_speed * limits.corridor_speed_share)
-	):
+	if config.corridor.scroll_speed >= baseline.move_speed * limits.corridor_speed_share:
 		problems.append("Korridor: Die Kamera ist zu schnell.")
-	if config.maze.max_path_share > 1.0 / limits.max_speed_factor:
+	if config.maze.max_path_share >= 1.0:
 		problems.append("Labyrinth: Der längste Weg ist zu lang.")
-	for tuning in config.tier_tuning:
-		if (
-			tuning.maze_beam_speed * limits.max_speed_factor
-			>= (baseline.move_speed * limits.beam_speed_share)
-		):
-			problems.append("Labyrinth: Der Suchstrahl ist zu schnell.")
-			break
+	if config.maze.beam_speed >= baseline.move_speed * limits.beam_speed_share:
+		problems.append("Labyrinth: Der Suchstrahl ist zu schnell.")
 	return problems
 
 
-## Regeln 7 und 8: Lichtradius und Schaden in Phase 3. Regel 7 prüft den Lichtkreis der Stufe 1
-## (Stufe 4 verfehlt sie mit den Startwerten des PRD, Frage an Daniel).
+## Regeln 7 und 8: Lichtradius und Schaden in Phase 3.
 static func _find_darkness_problems(
 	config: ArchivistGameplayConfig, baseline: PlayerBaseline
 ) -> Array[String]:
 	var problems: Array[String] = []
 	var limits := config.feasibility
-	var bolt_speed := config.bolt.darkness.speed_px_per_sec * limits.max_speed_factor
-	if config.tier_tuning[0].light_radius / bolt_speed < limits.min_light_reaction_s:
+	var bolt_speed := config.bolt.darkness.speed_px_per_sec
+	if config.darkness.player_light_radius / bolt_speed < limits.min_light_reaction_s:
 		problems.append("Dunkelheit: Der Lichtkreis ist zu klein.")
 	var phase_three_s := config.timeline.get_phase_duration_s(ArchivistPhase.Phase.DARKNESS)
 	if (
