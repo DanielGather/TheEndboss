@@ -44,6 +44,7 @@ func test_all_files_are_valid() -> void:
 		"res://src/config/archivist/archivist_seal_visual_config.tres",
 		"res://src/config/archivist/archivist_sigil_visual_config.tres",
 		"res://src/config/archivist/archivist_collapse_visual_config.tres",
+		"res://src/config/archivist/archivist_escape_visual_config.tres",
 	]:
 		assert_eq(load(path).call(&"validate"), [] as Array[String], path)
 	assert_eq(ArchivistRuneVisualConfig.new().validate().size(), 3, "drei Clips")
@@ -181,7 +182,7 @@ func test_rule_5_corridor() -> void:
 
 
 func test_rule_6_maze_path_and_beam() -> void:
-	gameplay.maze.max_path_share = 1.0
+	gameplay.maze.max_path_length = 6100.0
 	_assert_broken("Labyrinth: Der längste Weg")
 	gameplay.maze.beam_speed = 200.0
 	_assert_broken("Labyrinth: Der Suchstrahl")

@@ -35,6 +35,25 @@ static func choose(
 	return _pick(config.floor_tiles, rng)
 
 
+## Die Kachel einer Wand; sie verbindet sich mit den Wänden daneben.
+static func choose_wall(
+	arena_floor: ArenaFloor, cell: Vector2i, config: ArenaFloorTilesConfig
+) -> Vector2i:
+	var mask := 0
+	for offset in NEIGHBOUR_BITS:
+		if is_wall(arena_floor, cell + offset):
+			mask += NEIGHBOUR_BITS[offset]
+	var is_blink := arena_floor.get_cell(cell) == ArenaFloor.CellKind.BLINK_WALL
+	var row := config.blink_wall_row if is_blink else config.wall_row
+	return Vector2i(mask % 4 * 4, row + floori(mask / 4.0))
+
+
+## Steht hier eine goldene oder blau-weiße Wand?
+static func is_wall(arena_floor: ArenaFloor, cell: Vector2i) -> bool:
+	var kind := arena_floor.get_cell(cell)
+	return kind == ArenaFloor.CellKind.WALL or kind == ArenaFloor.CellKind.BLINK_WALL
+
+
 static func _is_void(arena_floor: ArenaFloor, cell: Vector2i) -> bool:
 	return arena_floor.get_cell(cell) == ArenaFloor.CellKind.VOID
 

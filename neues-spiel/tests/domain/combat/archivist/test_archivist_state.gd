@@ -229,10 +229,10 @@ func test_a_defeated_boss_does_not_jump() -> void:
 	assert_true(state.is_defeated())
 
 
-func test_the_next_section_skips_unbuilt_ones_and_goes_round() -> void:
+func test_the_next_section_goes_round() -> void:
 	var seen: Array[ArchivistSection.Section] = [ArchivistSection.Section.OPENING]
-	for step in 5:
-		seen.append(ArchivistSection.get_next_built(seen[-1]))
+	for step in 7:
+		seen.append(ArchivistSection.get_next(seen[-1]))
 	assert_eq(
 		seen,
 		(
@@ -240,6 +240,8 @@ func test_the_next_section_skips_unbuilt_ones_and_goes_round() -> void:
 				ArchivistSection.Section.OPENING,
 				ArchivistSection.Section.SEALS,
 				ArchivistSection.Section.DECAY,
+				ArchivistSection.Section.CORRIDOR,
+				ArchivistSection.Section.MAZE,
 				ArchivistSection.Section.DARKNESS,
 				ArchivistSection.Section.ENRAGE_TEST,
 				ArchivistSection.Section.OPENING

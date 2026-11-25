@@ -76,8 +76,8 @@ static func _find_hit_window_problems(
 	return problems
 
 
-## Regeln 5 und 6: Korridor und Labyrinth. Der längste erlaubte Weg ist `max_path_share` mal
-## Zeitlimit mal Lauftempo.
+## Regeln 5 und 6: Korridor und Labyrinth. Der längste Weg braucht höchstens `max_path_share` des
+## Zeitlimits.
 static func _find_escape_problems(
 	config: ArchivistGameplayConfig, baseline: PlayerBaseline
 ) -> Array[String]:
@@ -85,7 +85,8 @@ static func _find_escape_problems(
 	var limits := config.feasibility
 	if config.corridor.scroll_speed >= baseline.move_speed * limits.corridor_speed_share:
 		problems.append("Korridor: Die Kamera ist zu schnell.")
-	if config.maze.max_path_share >= 1.0:
+	var max_path := config.maze.max_path_share * config.timeline.maze_limit_s * baseline.move_speed
+	if config.maze.max_path_length > max_path:
 		problems.append("Labyrinth: Der längste Weg ist zu lang.")
 	if config.maze.beam_speed >= baseline.move_speed * limits.beam_speed_share:
 		problems.append("Labyrinth: Der Suchstrahl ist zu schnell.")

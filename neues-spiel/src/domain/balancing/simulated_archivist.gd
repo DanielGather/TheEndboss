@@ -2,7 +2,7 @@ class_name SimulatedArchivist
 extends SimulatedBoss
 ## Der Archivar in der Simulation: der echte `ArchivistState` mit den Faktoren seiner Stufe. Die
 ## Figur bricht die Siegel und den richtigen Kristall. Bis Etappe 8 wehrt das Spiegelschild nur ab,
-## und der Boden zerbricht nicht.
+## der Boden zerbricht nicht, und Korridor und Labyrinth vergehen ohne Schaden.
 
 var _state: ArchivistState
 
@@ -18,7 +18,7 @@ static func create(
 	boss._state = ArchivistState.create(
 		gameplay, visual, start_position, profile, tier_modifiers.target_hp_multiplier
 	)
-	boss._state.does_floor_break = false
+	boss._state.has_terrain = false
 	return boss
 
 

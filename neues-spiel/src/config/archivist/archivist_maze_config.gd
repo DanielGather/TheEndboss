@@ -13,6 +13,12 @@ extends Resource
 @export var blink_wall_share: float = 0.15
 ## Anteil des Zeitlimits, den der kürzeste Weg höchstens braucht.
 @export var max_path_share: float = 0.6
+## Längster erlaubter kürzester Weg in Einheiten (ohne Blink).
+@export var max_path_length: float = 6000.0
+## So oft würfelt er neu, wenn der Weg zu lang ist; danach gilt der kürzeste.
+@export var max_attempts: int = 50
+## Wo die Figur nach dem Ausgang in der Arena steht.
+@export var return_position: Vector2 = Vector2(912.0, 888.0)
 
 @export_group("Suchstrahl")
 ## So lange nach dem Eintritt erscheint er (Sekunden).
@@ -46,6 +52,9 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_non_negative_problems("beam_invulnerability_s", beam_invulnerability_s)
 	)
+	problems.append_array(ConfigChecks.find_positive_problems("max_path_length", max_path_length))
+	if max_attempts < 1:
+		problems.append("max_attempts muss mindestens 1 sein (ist %d)." % max_attempts)
 	if cell_tiles < 1:
 		problems.append("cell_tiles muss mindestens 1 sein (ist %d)." % cell_tiles)
 	if wall_tiles < 1:

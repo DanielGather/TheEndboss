@@ -70,6 +70,15 @@ func strike(
 			_did_hit_player_plate = true
 
 
+## Alle heilen Platten reißen auf einmal (Ende von Phase 2).
+func crack_all(fall_ms: float) -> void:
+	for plate in _states.size():
+		if _states[plate] != PlateState.WHOLE:
+			continue
+		_states[plate] = PlateState.CRACKING
+		_remaining_ms[plate] = fall_ms
+
+
 func is_cracking() -> bool:
 	return PlateState.CRACKING in _states
 

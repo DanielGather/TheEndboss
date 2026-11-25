@@ -57,6 +57,8 @@ func validate() -> Array[String]:
 		problems.append("hitbox_offset muss endlich sein (ist %s)." % hitbox_offset)
 	if floor_collapse != null and not _do_plates_fill_the_arena():
 		problems.append("floor_collapse: Die Platten füllen die Arena nicht aus.")
+	if corridor != null and timeline != null and not _is_corridor_long_enough():
+		problems.append("corridor: Der Korridor endet vor seiner Zeit.")
 	var parts: Dictionary[String, Resource] = {
 		"life": life,
 		"timeline": timeline,
@@ -80,6 +82,13 @@ func validate() -> Array[String]:
 		for problem in part_problems:
 			problems.append("%s: %s" % [part_name, problem])
 	return problems
+
+
+## Läuft die Kamera die ganze Phase lang?
+func _is_corridor_long_enough() -> bool:
+	var view_width := arena_tiles.x * tile_size
+	var way := corridor.scroll_speed * timeline.corridor_s
+	return corridor.size_tiles.x * tile_size >= view_width + way
 
 
 func _do_plates_fill_the_arena() -> bool:

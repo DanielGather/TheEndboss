@@ -28,11 +28,11 @@ static func percent(
 	return _create(hit_mechanic, Kind.PERCENT, share, ignores, true)
 
 
-## Ein Treffer an der Unverwundbarkeit vorbei, nach dem die Figur kurz unverwundbar ist.
+## Ein Treffer, nach dem die Figur kurz unverwundbar ist.
 static func percent_then_invulnerable(
-	hit_mechanic: CombatMechanic.Kind, share: float, after_ms: float
+	hit_mechanic: CombatMechanic.Kind, share: float, after_ms: float, ignores: bool = false
 ) -> MechanicHit:
-	var hit := percent(hit_mechanic, share, true)
+	var hit := percent(hit_mechanic, share, ignores)
 	hit.invulnerability_after_ms = after_ms
 	return hit
 

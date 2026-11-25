@@ -68,5 +68,16 @@ func test_the_breaking_arena_names_its_numbers() -> void:
 	assert_string_contains(text, "Ab 60 s baut er bei jedem Schlag auch 2 Platten")
 
 
+func test_the_flight_names_its_numbers() -> void:
+	var corridor := _texts_of("Flucht-Korridor")[0]
+	assert_string_contains(corridor, "25 s lang nach rechts")
+	assert_string_contains(corridor, "kostet 40 %")
+	assert_string_contains(corridor, "Treffer kostet 15 %")
+	var maze := _texts_of("Labyrinth")[0]
+	assert_string_contains(maze, "Nach 2 s")
+	assert_string_contains(maze, "kostet 35 %")
+	assert_string_contains(maze, "in 25 s")
+
+
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")

@@ -2,11 +2,9 @@
 class_name ArchivistState
 extends RefCounted
 ## Der Archivar als Entscheidung (PRD Boss4_Archivar): Leben mit Phasengrenzen, Phasen nach Zeit,
-## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena
-## und der Debug-Sprung. Die Szene (`ArchivistBoss`) zeigt ihn.
-##
-## Noch nicht gebaut: Korridor und Labyrinth haben noch keine Mechanik; sie laufen nach ihrem
-## Zeitlimit ab, ohne zu töten. Alle Zeiten sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
+## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena,
+## Korridor, Labyrinth und der Debug-Sprung. Die Szene (`ArchivistBoss`) zeigt ihn. Alle Zeiten
+## sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
 
 ## Nummer des ersten Siegels und des ersten Kristalls unter den Zielen (0 ist der Boss).
 const FIRST_SEAL_ID: int = 1
@@ -17,8 +15,8 @@ const FIRST_CRYSTAL_ID: int = 101
 var hit_filter: PlayerHitFilter = null
 ## Die Zufallsquelle der Mechaniken (Regel 5); wer den Kampf führt, setzt sie.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## Zerbricht der Boden? Die Simulation kennt keinen Abgrund und schaltet es ab.
-var does_floor_break: bool = true
+## Gibt es Abgrund, Korridor und Labyrinth? Die Simulation kennt sie nicht und schaltet sie ab.
+var has_terrain: bool = true
 
 var _gameplay: ArchivistGameplayConfig
 var _visual: ArchivistVisualConfig
@@ -54,8 +52,12 @@ var _collapse: FloorCollapse
 var _strike_timer: MechanicTimer = null
 var _strike_count: int = 0
 var _player_center: Vector2 = Vector2.ZERO
-## Wohin die gestürzte Figur kommt; `Vector2.INF` = nirgends.
-var _fall_target: Vector2 = Vector2.INF
+## Der Korridor und das Labyrinth (`null` = nicht ihre Phase).
+var _corridor: EscapeCorridor = null
+var _maze: MazeRun = null
+var _has_cracked_all: bool = false
+## Wohin die Figur gesetzt wird; `Vector2.INF` = nirgends.
+var _player_target: Vector2 = Vector2.INF
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1. `profile` ist die Figur beim Kampfstart; danach
@@ -105,8 +107,11 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_advance_phase()
 	_advance_mechanics(delta_ms, player.center)
 	_advance_floor(delta_ms)
+	_advance_escape(delta_ms, player)
 	# Bei den Siegeln schwebt er in der Mitte, eine Runenfolge räumt er und wartet neben ihr.
-	if _seals != null:
+	if _corridor != null:
+		_mover = BossMoverState.create_at(_corridor.get_boss_position())
+	elif _seals != null:
 		_mover = ArchivistMover.move_to(_mover, delta_ms, arena_size / 2.0, _gameplay.movement)
 	elif _runes != null:
 		_mover = ArchivistMover.leave_grid(_mover, delta_ms, _runes.get_grid(), _gameplay.movement)
@@ -191,7 +196,7 @@ func start_sigil() -> void:
 
 ## Ein Arena-Schlag; nur in Phase 2.
 func start_strike() -> void:
-	if _phase != ArchivistPhase.Phase.DECAY or is_defeated() or not does_floor_break:
+	if _phase != ArchivistPhase.Phase.DECAY or is_defeated() or not has_terrain:
 		return
 	var kept: Array[Vector2] = []
 	if _sigil != null:
@@ -240,10 +245,10 @@ func get_strike_count() -> int:
 	return _strike_count
 
 
-## Wohin die gestürzte Figur kommt, nur einmal; `Vector2.INF` = sie ist nicht gestürzt.
-func pull_fall_target() -> Vector2:
-	var target := _fall_target
-	_fall_target = Vector2.INF
+## Wohin die Figur gesetzt wird (Sturz, Korridor, Labyrinth), nur einmal; `Vector2.INF` = nirgends.
+func pull_player_target() -> Vector2:
+	var target := _player_target
+	_player_target = Vector2.INF
 	return target
 
 
@@ -309,9 +314,56 @@ func get_mirror_timer() -> MechanicTimer:
 	return _mirror_timer
 
 
-## Macht seine Berührung Schaden? Während einer Runenfolge nicht.
+## Macht seine Berührung Schaden? Während einer Runenfolge und auf der Flucht nicht.
 func has_contact_damage() -> bool:
-	return _runes == null
+	return _runes == null and _corridor == null and _maze == null
+
+
+## Ist er zu sehen? Im Labyrinth nicht.
+func is_present() -> bool:
+	return _maze == null
+
+
+## Der laufende Korridor, `null` = nicht seine Phase.
+func get_corridor() -> EscapeCorridor:
+	return _corridor
+
+
+## Das laufende Labyrinth, `null` = nicht seine Phase.
+func get_maze() -> MazeRun:
+	return _maze
+
+
+## Würfelt das Labyrinth neu (Debug); nur in seiner Phase.
+func reroll_maze() -> void:
+	if _phase == ArchivistPhase.Phase.ESCAPE_MAZE and not is_defeated():
+		_create_maze()
+
+
+## Reißen gerade alle Platten, weil die Flucht beginnt?
+func has_cracked_all() -> bool:
+	return _has_cracked_all
+
+
+## Wo sich die Figur bewegen darf.
+func get_play_rect() -> Rect2:
+	if _corridor != null:
+		return _corridor.get_play_rect()
+	return _maze.get_play_rect() if _maze != null else _get_arena_rect()
+
+
+## Was die Kamera zeigt.
+func get_camera_rect() -> Rect2:
+	if _corridor != null:
+		return _corridor.get_view()
+	return _maze.get_view() if _maze != null else _get_arena_rect()
+
+
+## Der Boden, auf dem die Figur gerade läuft; `null` = nur der Bereich begrenzt sie (Korridor).
+func get_player_floor() -> ArenaFloor:
+	if _corridor != null:
+		return null
+	return _maze.get_floor() if _maze != null else _floor
 
 
 ## Zeigt er gerade eine Folge (Ansage und Leuchten)?
@@ -436,20 +488,25 @@ func get_phase_remaining_ms() -> float:
 
 
 ## Ist die Zeit der Phase um, beginnt die nächste; der Überhang zählt schon zu ihr. Sind die Siegel
-## gebrochen, beginnt sie sofort; sind sie es nach dem Zeitlimit nicht, stirbt die Figur.
+## gebrochen oder der Ausgang erreicht, beginnt sie sofort; nach dem Zeitlimit stirbt die Figur.
 func _advance_phase() -> void:
 	while _phase != ArchivistPhase.Phase.DARKNESS:
-		var are_seals_done := _seals != null and _seals.is_done()
-		if not are_seals_done and get_phase_remaining_ms() > 0.0:
+		var is_solved := _seals != null and _seals.is_done()
+		is_solved = is_solved or _maze != null and _maze.has_escaped()
+		if not is_solved and get_phase_remaining_ms() > 0.0:
 			return
-		if _seals != null and not are_seals_done:
+		if (_seals != null or _maze != null) and not is_solved:
 			_add_hit(MechanicHit.damage_check())
+		var was_in_maze := _maze != null
 		_phase_ms -= _gameplay.timeline.get_phase_duration_s(_phase) * 1000.0
 		_phase_ms = maxf(0.0, _phase_ms)
 		_phase = (int(_phase) + 1) as ArchivistPhase.Phase
 		if _bolts.has(_phase):
 			_bolts[_phase] = ArcaneOrbAbility.create(_bolt_configs[_phase])
 		_reset_mechanics()
+		if was_in_maze:
+			_mover = BossMoverState.create_at(_start_position)
+			_player_target = _gameplay.maze.return_position
 
 
 ## Runenfolge und Spiegelschild enden, ihre Takte beginnen mit der Phase neu.
@@ -467,10 +524,20 @@ func _reset_mechanics() -> void:
 	_sigil_timer = null
 	_strike_timer = null
 	_strike_count = 0
-	_fall_target = Vector2.INF
+	_player_target = Vector2.INF
 	# Jede Phase beginnt auf ganzem Boden.
 	_floor.fill(ArenaFloor.CellKind.FLOOR)
 	_collapse = FloorCollapse.create(_gameplay.floor_collapse, _floor)
+	_has_cracked_all = false
+	_corridor = null
+	_maze = null
+	if has_terrain and _phase == ArchivistPhase.Phase.ESCAPE_CORRIDOR:
+		_corridor = EscapeCorridor.create(
+			_gameplay.corridor, _gameplay.tile_size, _get_arena_rect().size
+		)
+		_player_target = _corridor.get_start_position()
+	if has_terrain and _phase == ArchivistPhase.Phase.ESCAPE_MAZE:
+		_create_maze()
 	_seals = _create_seals() if _phase == ArchivistPhase.Phase.SEALS else null
 	var phase_index := _get_main_phase_index()
 	if phase_index < 0:
@@ -488,6 +555,20 @@ func _reset_mechanics() -> void:
 		_strike_timer = MechanicTimer.create(collapse.first_s, collapse.interval_s)
 	if _phase == ArchivistPhase.Phase.DARKNESS:
 		_sigil_timer = MechanicTimer.create(sigil.first_s_darkness, sigil.interval_s)
+
+
+## Das Labyrinth liegt rechts vom Ende des Korridors, auf seiner Höhe.
+func _create_maze() -> void:
+	var view_size := _get_arena_rect().size
+	var corridor := EscapeCorridor.get_area_of(_gameplay.corridor, _gameplay.tile_size)
+	var corner := Vector2(corridor.end.x, corridor.get_center().y - view_size.y / 2.0)
+	_maze = MazeRun.create(_gameplay.maze, Rect2(corner, view_size), _gameplay.tile_size, rng)
+	_mover = BossMoverState.create_at(_start_position)
+	_player_target = _maze.get_start_position()
+
+
+func _get_arena_rect() -> Rect2:
+	return Rect2(_floor.origin, Vector2(_floor.size) * _floor.cell_size)
 
 
 func _create_seals() -> SealOrder:
@@ -534,6 +615,8 @@ func _get_crystal_places() -> Array[Vector2]:
 ## Was fällig ist und dessen gefährliches Fenster Abstand zu den anderen hält, beginnt; sonst wartet
 ## es (PRD 5.12). Eine Runenfolge wartet auch, bis keine Platte mehr reißt.
 func _start_due_mechanics() -> void:
+	if _has_cracked_all:
+		return
 	if _is_rune_due and _runes == null and not _collapse.is_cracking():
 		var rune_window := _get_rune_window()
 		if _windows.allows(rune_window.x, rune_window.y):
@@ -564,17 +647,72 @@ func _get_rune_window() -> Vector2:
 ## Platten reißen und fallen. Steht die Mitte der Figur über dem Abgrund, stürzt sie.
 func _advance_floor(delta_ms: float) -> void:
 	_collapse.advance(delta_ms)
-	if _floor.is_walkable_at(_player_center):
+	_crack_all_if_due()
+	if _corridor != null or _maze != null or _floor.is_walkable_at(_player_center):
 		return
 	var collapse := _gameplay.floor_collapse
 	_add_hit(
 		MechanicHit.percent_then_invulnerable(
 			CombatMechanic.Kind.FLOOR_FALL,
 			collapse.fall_hp_share,
-			collapse.fall_invulnerability_s * 1000.0
+			collapse.fall_invulnerability_s * 1000.0,
+			true
 		)
 	)
-	_fall_target = _collapse.get_rescue_point(_player_center)
+	_player_target = _collapse.get_rescue_point(_player_center)
+
+
+## Kurz vor der Flucht reißen alle Platten; sie fallen erst mit dem Ende der Phase.
+func _crack_all_if_due() -> void:
+	if _phase != ArchivistPhase.Phase.DECAY or not has_terrain or _has_cracked_all:
+		return
+	if get_phase_remaining_ms() > _gameplay.corridor.warning_s * 1000.0:
+		return
+	_has_cracked_all = true
+	_collapse.crack_all(get_phase_remaining_ms() + 1.0)
+
+
+## Korridor und Labyrinth. Steht die Figur noch nicht dort, warten sie.
+func _advance_escape(delta_ms: float, player: CircleHitbox) -> void:
+	if _player_target.is_finite():
+		return
+	if _corridor != null:
+		_advance_corridor(delta_ms, player)
+	if _maze == null:
+		return
+	_maze.advance(delta_ms, player)
+	if _maze.is_beam_touching():
+		var maze := _gameplay.maze
+		_add_hit(
+			MechanicHit.percent_then_invulnerable(
+				CombatMechanic.Kind.MAZE_BEAM,
+				maze.beam_hp_share,
+				maze.beam_invulnerability_s * 1000.0
+			)
+		)
+
+
+func _advance_corridor(delta_ms: float, player: CircleHitbox) -> void:
+	var config := _gameplay.corridor
+	_corridor.advance(delta_ms, player, rng)
+	for hit in _corridor.consume_hits():
+		_add_hit(
+			MechanicHit.percent_then_invulnerable(
+				CombatMechanic.Kind.CORRIDOR_PAGES,
+				config.hit_hp_share,
+				config.hit_invulnerability_s * 1000.0
+			)
+		)
+	for tick in _corridor.consume_void_ticks():
+		_add_hit(
+			MechanicHit.percent(
+				CombatMechanic.Kind.CORRIDOR_VOID,
+				config.void_hp_share_per_s * config.void_tick_s,
+				true
+			)
+		)
+	if _corridor.consume_casts() > 0:
+		_animation.trigger_attack()
 
 
 ## Die Phase 1, 2 oder 3 als Index 0 bis 2; -1 in einer Zwischenphase.

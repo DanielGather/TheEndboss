@@ -68,6 +68,9 @@ extends Resource
 	"Siegel-Rückschlag",
 	"Zeichen",
 	"Sturz",
+	"Korridor-Geschosse",
+	"Leere",
+	"Suchstrahl",
 ]
 
 @export_group("Farbstufen")

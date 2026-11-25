@@ -35,6 +35,9 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.SEAL_BACKLASH: "seal_backlash_dodge_chance",
 	CombatMechanic.Kind.SIGIL_COLLAPSE: "sigil_collapse_dodge_chance",
 	CombatMechanic.Kind.FLOOR_FALL: "floor_fall_dodge_chance",
+	CombatMechanic.Kind.CORRIDOR_PAGES: "corridor_pages_dodge_chance",
+	CombatMechanic.Kind.CORRIDOR_VOID: "corridor_void_dodge_chance",
+	CombatMechanic.Kind.MAZE_BEAM: "maze_beam_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -145,6 +148,12 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var sigil_collapse_dodge_chance: float = 0.95
 ## Chance, einem Arena-Schlag ohne Sturz zu entgehen (0 bis 1). Startwert 0,9.
 @export var floor_fall_dodge_chance: float = 0.9
+## Chance, einem Muster im Flucht-Korridor auszuweichen (0 bis 1). Startwert 0,75.
+@export var corridor_pages_dodge_chance: float = 0.75
+## Chance, der Leere im Flucht-Korridor zu entkommen (0 bis 1). Startwert 0,98.
+@export var corridor_void_dodge_chance: float = 0.98
+## Chance, dem Suchstrahl im Labyrinth auszuweichen (0 bis 1). Startwert 0,8.
+@export var maze_beam_dodge_chance: float = 0.8
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.

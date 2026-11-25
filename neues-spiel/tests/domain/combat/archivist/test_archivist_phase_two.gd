@@ -139,12 +139,12 @@ func test_a_fall_costs_forty_percent_and_rescues() -> void:
 	var vitals := PlayerVitals.create(100.0)
 	assert_true(hit.apply_to(vitals))
 	assert_eq(vitals.get_invulnerability_remaining_ms(), 1000.0)
-	var target := state.pull_fall_target()
+	var target := state.pull_player_target()
 	assert_true(state.get_floor().is_walkable_at(target))
 	assert_ne(
 		state.get_collapse().get_plate_at(target), state.get_collapse().get_plate_at(player.center)
 	)
-	assert_false(state.pull_fall_target().is_finite(), "nur einmal")
+	assert_false(state.pull_player_target().is_finite(), "nur einmal")
 
 
 func test_the_boss_stands_still_and_shows_the_sign() -> void:

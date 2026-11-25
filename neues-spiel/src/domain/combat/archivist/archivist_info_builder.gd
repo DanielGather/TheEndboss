@@ -1,7 +1,8 @@
 class_name ArchivistInfoBuilder
 extends RefCounted
 ## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss,
-## Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena, Phasen, Wut. Was noch nicht
+## Runenfolge, Spiegelschild, Siegel, Zeichen, zerbrechende Arena, Korridor,
+## Labyrinth, Phasen, Wut. Was noch nicht
 ## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
 ## `ArchivistUiConfig`.
 
@@ -15,6 +16,8 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	info.add_section(_build_seals(gameplay, texts))
 	info.add_section(_build_sigil(gameplay, texts))
 	info.add_section(_build_collapse(gameplay, texts))
+	info.add_section(_build_corridor(gameplay, texts))
+	info.add_section(_build_maze(gameplay, texts))
 	info.add_section(_build_phases(gameplay, texts))
 	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
 	var timeline := gameplay.timeline
@@ -136,6 +139,32 @@ static func _build_collapse(
 		"plates": collapse.rebuild_plates,
 	}
 	section.add(InfoLine.create(texts.collapse_description_format.format(values)))
+	return section
+
+
+static func _build_corridor(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.corridor_heading, InfoSection.Category.BOSS_ATTACKS)
+	var corridor := gameplay.corridor
+	var values := {
+		"seconds": _number(gameplay.timeline.corridor_s),
+		"void": _number(corridor.void_hp_share_per_s * 100.0),
+		"share": _number(corridor.hit_hp_share * 100.0),
+	}
+	section.add(InfoLine.create(texts.corridor_description_format.format(values)))
+	return section
+
+
+static func _build_maze(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -> InfoSection:
+	var section := InfoSection.create(texts.maze_heading, InfoSection.Category.BOSS_ATTACKS)
+	var values := {
+		"delay": _number(gameplay.maze.beam_delay_s),
+		"share": _number(gameplay.maze.beam_hp_share * 100.0),
+		"limit": _number(gameplay.timeline.maze_limit_s),
+	}
+	var description := texts.maze_description_format.format(values)
+	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
 	return section
 
 

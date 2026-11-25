@@ -55,6 +55,12 @@ enum Kind {
 	SIGIL_COLLAPSE,
 	## Sturz in den Abgrund der zerbrechenden Arena des Archivars.
 	FLOOR_FALL,
+	## Seiten, Runen und Bücher im Flucht-Korridor des Archivars.
+	CORRIDOR_PAGES,
+	## Leere am linken Rand des Flucht-Korridors.
+	CORRIDOR_VOID,
+	## Suchstrahl im Labyrinth des Archivars.
+	MAZE_BEAM,
 }
 
 

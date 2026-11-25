@@ -256,7 +256,7 @@ shadow_s = 0.8
 
 [sub_resource type="Resource" id="corridor"]
 script = ExtResource("s13")
-size_tiles = Vector2i(150,9)
+size_tiles = Vector2i(184, 9)
 top_y = 1400.0
 scroll_speed = 280.0
 warning_s = 2.0

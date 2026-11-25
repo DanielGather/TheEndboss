@@ -20,6 +20,12 @@ extends Resource
 @export var crystal_announcement: String = "Welches Zeichen?"
 ## Bei einem Arena-Schlag.
 @export var strike_announcement: String = "Der Boden zerbricht!"
+## Wenn alle Platten reißen.
+@export var escape_announcement: String = "Die Arena stürzt ein!"
+## Am Anfang des Korridors.
+@export var corridor_announcement: String = "Lauf!"
+## Am Anfang des Labyrinths.
+@export var maze_announcement: String = "Finde den Ausgang"
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
@@ -114,6 +120,26 @@ extends Resource
 	+ "die nächste heile Platte. Ab {rebuild} s baut er bei jedem Schlag auch "
 	+ "{plates} Platten wieder auf."
 )
+## Überschrift des Korridors.
+@export var corridor_heading: String = "Flucht-Korridor"
+## Beschreibung; Platzhalter `{seconds}`, `{void}`, `{share}`.
+@export var corridor_description_format: String = (
+	"Zwischen Phase 2 und 3 stürzt die Arena ein und du fällst in einen "
+	+ "Korridor. Das Bild läuft {seconds} s lang nach rechts. Die Leere am "
+	+ "linken Rand kostet {void} % deines maximalen Lebens je Sekunde, auch mit "
+	+ "Funkenschild und Unverwundbarkeit. Fliegende Seiten lassen immer eine "
+	+ "Lücke, dazu kommen Runen und fallende Bücher, deren Schatten du vorher "
+	+ "siehst. Jeder Treffer kostet {share} %."
+)
+## Überschrift des Labyrinths.
+@export var maze_heading: String = "Labyrinth"
+## Beschreibung; Platzhalter `{delay}`, `{share}`, `{limit}`.
+@export var maze_description_format: String = (
+	"Danach suchst du den Ausgang eines Labyrinths, das jedes Mal anders ist. "
+	+ "Goldene Wände halten dich und den Blink auf, durch blau-weiße kannst du "
+	+ "blinken. Nach {delay} s folgt dir ein Suchstrahl: Jede Berührung kostet "
+	+ "{share} %. Wer den Ausgang nicht in {limit} s findet, stirbt."
+)
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
@@ -180,6 +206,13 @@ func validate() -> Array[String]:
 		"collapse_heading": [],
 		"collapse_description_format":
 		["interval", "count", "warning", "share", "rebuild", "plates"],
+		"escape_announcement": [],
+		"corridor_announcement": [],
+		"maze_announcement": [],
+		"corridor_heading": [],
+		"corridor_description_format": ["seconds", "void", "share"],
+		"maze_heading": [],
+		"maze_description_format": ["delay", "share", "limit"],
 		"seal_heading": [],
 		"seal_description_format": ["count", "hits", "share", "limit"],
 		"rune_heading": [],
