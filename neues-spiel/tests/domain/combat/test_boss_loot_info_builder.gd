@@ -108,6 +108,9 @@ func test_the_soul_shepherd_without_items_shows_only_his_material() -> void:
 
 func test_every_boss_has_a_loot_page_with_material() -> void:
 	for encounter in _content.boss_encounters:
+		# Die Beute des Archivars kommt mit seinem Loot (PRD Boss4_Archivar, Abschnitt 14).
+		if encounter.boss_id == "archivist":
+			continue
 		var info := _build(encounter.boss_id, 1)
 		assert_eq(
 			info.get_categories(),

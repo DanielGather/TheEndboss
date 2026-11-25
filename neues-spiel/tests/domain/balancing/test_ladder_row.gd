@@ -16,7 +16,7 @@ func test_every_figure_gets_one_cell_per_dungeon_and_boss_tier() -> void:
 
 	assert_eq(rows.size(), 6, "mit Deathknight-Gear (PRD Boss2 Etappe 7)")
 	assert_eq(rows[0].figure.display_name, "Kein Gear")
-	assert_eq(rows[0].cells.size(), 4 + 3 * 4)
+	assert_eq(rows[0].cells.size(), 4 + 4 * 4)
 	assert_eq(rows[0].cells[0].content_name, "Krypta 1")
 	assert_eq(rows[0].cells[4].content_name, "Warlock 1")
 
@@ -51,7 +51,7 @@ func test_a_dungeon_without_a_last_tier_shows_the_configured_number_of_tiers() -
 	_content.balancing = _content.balancing.duplicate() as BalancingLadderConfig
 	_content.balancing.unlimited_dungeon_tiers_shown = 2
 
-	assert_eq(LadderRow.build_all(_content)[0].cells.size(), 2 + 3 * 4)
+	assert_eq(LadderRow.build_all(_content)[0].cells.size(), 2 + 4 * 4)
 
 
 func test_without_balancing_data_there_are_no_rows() -> void:

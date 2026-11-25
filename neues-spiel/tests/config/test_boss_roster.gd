@@ -134,12 +134,13 @@ func test_every_boss_has_a_portrait_and_an_opaque_accent_color() -> void:
 
 
 func test_the_accent_colors_follow_the_choice_of_daniel() -> void:
-	# Warlock Violett, Deathknight Eisblau, Seelenhirte Geistergrün (21.11.2026).
+	# Warlock Violett, Deathknight Eisblau, Seelenhirte Geistergrün (21.11.2026), Archivar Gold.
 	var roster := load(ROSTER_PATH) as BossRoster
 	var hue_ranges: Dictionary[String, Vector2] = {
 		"warlock": Vector2(0.70, 0.82),
 		"deathknight": Vector2(0.52, 0.62),
 		"soul_shepherd": Vector2(0.36, 0.48),
+		"archivist": Vector2(0.08, 0.15),
 	}
 
 	for boss_id in hue_ranges:

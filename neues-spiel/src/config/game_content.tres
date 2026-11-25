@@ -149,6 +149,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_iron_greaves.tres" id="recipe_iron_greaves"]
 [ext_resource type="Resource" path="res://src/config/items/iron_boots.tres" id="item_iron_boots"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_iron_boots.tres" id="recipe_iron_boots"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_encounter_config.tres" id="archivist_encounter"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -169,7 +170,7 @@ essence_config = ExtResource("912_essences")
 gold_config = ExtResource("914_gold")
 shop_config = ExtResource("915_shop")
 item_upgrade_config = ExtResource("29_w7n2d")
-boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003"), ExtResource("47_be004")])
+boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003"), ExtResource("47_be004"), ExtResource("archivist_encounter")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002"), ExtResource("960_dkloot")])
 quality_config = ExtResource("820_q")
 artwork_effect_pool = ExtResource("821_q")

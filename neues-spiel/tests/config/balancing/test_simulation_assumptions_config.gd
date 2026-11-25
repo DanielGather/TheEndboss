@@ -127,6 +127,16 @@ func test_the_simulation_uses_the_configs_of_the_real_fight() -> void:
 			"res://src/features/boss_arena/soul_shepherd_boss.tscn",
 			"visual_config"
 		],
+		[
+			assumptions.archivist_gameplay,
+			"res://src/features/boss_arena/archivist_boss.tscn",
+			"gameplay_config"
+		],
+		[
+			assumptions.archivist_visual,
+			"res://src/features/boss_arena/archivist_boss.tscn",
+			"visual_config"
+		],
 	]
 	for pair in pairs:
 		var used := pair[0] as Resource

@@ -45,7 +45,7 @@ func test_loading_the_game_shows_the_tiles() -> void:
 	start_game_with(SaveData.create_new(game_content))
 
 	assert_false((panel.get_node("%NotLoadedLabel") as Label).visible)
-	assert_eq(panel.get_tiles().size(), 3)
+	assert_eq(panel.get_tiles().size(), 4)
 
 
 # Mit Spiel
@@ -66,7 +66,10 @@ func test_there_is_one_tile_per_boss_in_the_order_of_the_content() -> void:
 	start_game_with(SaveData.create_new(game_content))
 	var panel := _build_panel()
 
-	assert_eq(_names_of(panel), ["Warlock", "Deathknight", "Der Seelenhirte"] as Array[String])
+	assert_eq(
+		_names_of(panel),
+		["Warlock", "Deathknight", "Der Seelenhirte", "Der Archivar"] as Array[String]
+	)
 
 
 func test_a_switched_off_boss_is_not_offered() -> void:
@@ -83,7 +86,7 @@ func test_a_switched_off_boss_is_not_offered() -> void:
 	panel.roster = roster
 	add_child_autofree(panel)
 
-	assert_eq(_names_of(panel), ["Warlock", "Deathknight"] as Array[String])
+	assert_eq(_names_of(panel), ["Warlock", "Deathknight", "Der Archivar"] as Array[String])
 
 
 func test_a_new_character_has_no_attempts_and_no_wins() -> void:
@@ -115,7 +118,7 @@ func test_a_booked_result_updates_the_numbers() -> void:
 
 	GameState.record_boss_result("deathknight", true, 60000, 1, "0.1.0")
 
-	assert_eq(panel.get_tiles().size(), 3, "die Kacheln werden neu gebaut, nicht verdoppelt")
+	assert_eq(panel.get_tiles().size(), 4, "die Kacheln werden neu gebaut, nicht verdoppelt")
 	assert_eq(panel.get_tiles()[1].get_record_text(), "Versuche: 1  ·  Siege: 1  ·  Bestzeit: 1:00")
 	assert_eq(panel.get_tiles()[0].get_record_text(), "Versuche: 0  ·  Siege: 0")
 

@@ -41,15 +41,15 @@ func test_all_boss_encounter_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_content_has_the_warlock_the_deathknight_and_the_soul_shepherd() -> void:
+func test_the_real_content_has_all_four_bosses_in_order() -> void:
 	var ids: Array[String] = []
 	var names: Array[String] = []
 	for encounter in game_content.boss_encounters:
 		ids.append(encounter.boss_id)
 		names.append(encounter.display_name)
 
-	assert_eq(ids, ["warlock", "deathknight", "soul_shepherd"] as Array[String])
-	assert_eq(names, ["Warlock", "Deathknight", "Der Seelenhirte"] as Array[String])
+	assert_eq(ids, ["warlock", "deathknight", "soul_shepherd", "archivist"] as Array[String])
+	assert_eq(names, ["Warlock", "Deathknight", "Der Seelenhirte", "Der Archivar"] as Array[String])
 
 
 func test_get_boss_encounter_finds_a_boss_by_its_id() -> void:
@@ -62,6 +62,7 @@ func test_get_boss_encounter_finds_a_boss_by_its_id() -> void:
 func test_warlock_and_deathknight_have_loot_tables_and_the_soul_shepherd_not_yet() -> void:
 	assert_not_null(game_content.get_boss_loot_table("deathknight"), "seit PRD Boss2 Etappe 7")
 	assert_null(game_content.get_boss_loot_table("soul_shepherd"))
+	assert_null(game_content.get_boss_loot_table("archivist"), "Beute kommt später")
 	assert_not_null(game_content.get_boss_loot_table("warlock"))
 
 
