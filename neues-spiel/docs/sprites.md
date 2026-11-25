@@ -96,6 +96,20 @@ Kopiert am 12.11.2026 aus dem Pack „Tiny RPG Character Asset Pack 02" (Variant
 
 Die Opferseele desselben Bosses nutzt die vorhandenen Ghostfire-Sheets aus `assets/enemies/ghostfire_mage/`, türkis getönt über `modulate`.
 
+## Der Archivar (Boss 4, `assets/boss/archivist/`)
+
+Eigene Grafik, kein fremdes Pack: Daniel hat die Sheets aus `tools/archivist_art/archivar_generator.py` erzeugt. Dieselbe Form wie oben: eine Zeile, Bilder 100×100 px, die Figur schaut nach rechts. Anker **(50, 40)**, Skalierung 3, Hitbox Radius 33 um Anker + (0, 12) Einheiten. Mündung des Runengeschosses (+18, −5) px, Zeichen über dem Kopf (+5, −44) px vom Anker. Clips: `docs/PRD_Boss4_Archivar.md`, Abschnitt 8.1. `Archivar.png` (1200×700) ist die Übersicht aller Reihen und wird im Spiel nicht benutzt. Das Tileset (`arena/`, 48 px je Kachel) ist ab Etappe 2 an der Reihe; Beschreibung: `docs/reference/archivist/LIESMICH_Arena_Tileset.md`.
+
+| Datei | Bild (px) | Bilder | Clip |
+|---|---|---|---|
+| `boss/archivist/Archivar_Idle.png` | 600×100 | 6 | `idle`: Bilder 1–6, 6 fps, Schleife |
+| `boss/archivist/Archivar_Walk.png` | 800×100 | 8 | `walk`: Bilder 1–8, 10 fps, Schleife |
+| `boss/archivist/Archivar_Attack01.png` | 1000×100 | 10 | `attack01`: Bilder 1–10, 14 fps, einmal, `release_frame` 7; `rune_hold`: Bild 4, gehalten |
+| `boss/archivist/Archivar_Attack02.png` | 1200×100 | 12 | `attack02`: 1–5, 12 fps, einmal; `channel`: 6–9, 8 fps, Schleife; `attack02_end`: 10–12, 12 fps, einmal |
+| `boss/archivist/Archivar_Attack03.png` | 800×100 | 8 | `shield_up`: 1–4, 4 fps, einmal; `shield_loop`: 5–8, 8 fps, Schleife |
+| `boss/archivist/Archivar_Hurt.png` | 400×100 | 4 | `hurt`: Bilder 1–4, 14 fps, Mindestabstand 600 ms |
+| `boss/archivist/Archivar_Death.png` | 1000×100 | 10 | `death`: Bilder 1–10, 8 fps, einmal, bleibt auf Bild 10 |
+
 ## Magnet (`assets/items/magnet_24x24.png`, PRD_Magnet_Pickup)
 
 Von Daniel abgelegt am 19.11.2026. Ein Einzelbild, kein Sheet: roter Hufeisenmagnet mit grauen Polen, schräg nach links unten geöffnet. Geprüft: 24 × 24 px, RGBA, Inhalt x 1–22, y 1–22 (1 px Rand ringsum). Gezeichnet wie ein Item-Drop: `MagnetPickupConfig.texture`, Skalierung 1,5 (36 px in der Welt), Filter Nearest über die Wurzel der Dungeon-Welt. Darunter liegt ein Leuchtkreis aus einem Verlauf im Code (kein Bild), Radius 26.
