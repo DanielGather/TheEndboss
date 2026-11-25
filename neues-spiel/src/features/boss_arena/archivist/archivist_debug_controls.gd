@@ -24,11 +24,11 @@ const INVULNERABLE_LABEL: String = "Unverwundbar (G)"
 const MECHANIC_TRIGGERS: Dictionary[String, ArchivistBoss.DebugTrigger] = {
 	"Runenfolge": ArchivistBoss.DebugTrigger.RUNES,
 	"Spiegelschild": ArchivistBoss.DebugTrigger.MIRROR,
+	"Zeichen": ArchivistBoss.DebugTrigger.SIGIL,
+	"Arena-Schlag": ArchivistBoss.DebugTrigger.STRIKE,
 }
 ## Die Knöpfe der fehlenden Mechaniken und die Etappe, in der sie kommen.
 const MECHANICS: Dictionary[String, int] = {
-	"Zeichen": 5,
-	"Arena-Schlag": 5,
 	"Alle Laternen an": 7,
 	"Dunkelheit an/aus": 7,
 	"Labyrinth neu würfeln": 6,

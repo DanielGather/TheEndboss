@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ArchivistCollapseVisualConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/archivist/archivist_collapse_visual_config.gd" id="visual"]
+[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Boden_Bruch.png" id="sheet_png"]
+
+[resource]
+script = ExtResource("visual")
+sheet = ExtResource("sheet_png")

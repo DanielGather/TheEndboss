@@ -18,6 +18,10 @@
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_mirror_visual_config.tres" id="16_mirror_visual"]
 [ext_resource type="Script" path="res://src/features/boss_arena/archivist/seals_view.gd" id="17_seals"]
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_seal_visual_config.tres" id="18_seal_visual"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/floor_collapse_view.gd" id="19_collapse"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/sigil_view.gd" id="20_sigil"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_collapse_visual_config.tres" id="21_collapse_visual"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_sigil_visual_config.tres" id="22_sigil_visual"]
 
 [node name="ArchivistBoss" type="Node2D"]
 texture_filter = 1
@@ -31,11 +35,17 @@ bolt_effect_scene = ExtResource("7_effect")
 rune_visual_config = ExtResource("15_rune_visual")
 mirror_visual_config = ExtResource("16_mirror_visual")
 seal_visual_config = ExtResource("18_seal_visual")
+sigil_visual_config = ExtResource("22_sigil_visual")
+collapse_visual_config = ExtResource("21_collapse_visual")
 
 [node name="FloorView" type="TileMapLayer" parent="."]
 unique_name_in_owner = true
 tile_set = ExtResource("11_tiles")
 script = ExtResource("10_floor")
+
+[node name="CollapseView" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("19_collapse")
 
 [node name="RuneView" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -47,6 +57,10 @@ script = ExtResource("17_seals")
 
 [node name="Body" parent="." instance=ExtResource("5_body")]
 unique_name_in_owner = true
+
+[node name="SigilView" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("20_sigil")
 
 [node name="MirrorView" type="Node2D" parent="."]
 unique_name_in_owner = true

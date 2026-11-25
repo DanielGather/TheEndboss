@@ -15,6 +15,10 @@ static func build(state: ArchivistState, texts: ArchivistUiConfig) -> String:
 		next_text += " · Runenfolge in " + _seconds(state.get_rune_timer().get_remaining_ms())
 	if state.get_mirror_timer() != null:
 		next_text += " · Spiegelschild in " + _seconds(state.get_mirror_timer().get_remaining_ms())
+	if state.get_sigil_timer() != null:
+		next_text += " · Zeichen in " + _seconds(state.get_sigil_timer().get_remaining_ms())
+	if state.get_strike_timer() != null:
+		next_text += " · Schlag in " + _seconds(state.get_strike_timer().get_remaining_ms())
 	return (
 		" · "
 		. join(

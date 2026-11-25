@@ -24,6 +24,10 @@ enum DebugTrigger {
 	RUNES,
 	## Ein Spiegelschild beginnen.
 	MIRROR,
+	## Ein Zeichen beginnen.
+	SIGIL,
+	## Ein Arena-Schlag (nur in Phase 2).
+	STRIKE,
 }
 
 ## Alle Spielzahlen.
@@ -45,6 +49,10 @@ enum DebugTrigger {
 @export var mirror_visual_config: ArchivistMirrorVisualConfig
 ## Optik der Siegel.
 @export var seal_visual_config: ArchivistSealVisualConfig
+## Optik des Zeichens und der Kristalle.
+@export var sigil_visual_config: ArchivistSigilVisualConfig
+## Optik der zerbrechenden Arena.
+@export var collapse_visual_config: ArchivistCollapseVisualConfig
 
 ## Ist die Lösung eingeblendet (Debug-Taste C)?
 var is_solution_visible: bool = false
@@ -65,13 +73,21 @@ var _announced_runes: RuneSequence = null
 var _has_announced_reverse: bool = false
 var _announced_mirror_step: MirrorShield.Step = MirrorShield.Step.OFF
 var _announced_seals: SealOrder = null
-## Text des Feuerballs, der gerade ein Siegel getroffen hat; leer bei automatischen Treffern.
-var _seal_hit_text: String = ""
+var _announced_sigil: SigilMemory = null
+var _has_announced_crystals: bool = false
+## Die Platten, deren Boden zu sehen ist, und die Zahl ihrer gezeigten Schläge.
+var _shown_collapse: FloorCollapse = null
+var _shown_strikes: int = 0
+## Text des Feuerballs, der gerade ein Siegel oder einen Kristall getroffen hat; leer bei
+## automatischen Treffern.
+var _object_hit_text: String = ""
 
 @onready var _floor_view: ArenaFloorView = %FloorView
+@onready var _collapse_view: FloorCollapseView = %CollapseView
 @onready var _rune_view: RuneSequenceView = %RuneView
 @onready var _seals_view: SealsView = %SealsView
 @onready var _mirror_view: MirrorShieldView = %MirrorView
+@onready var _sigil_view: SigilView = %SigilView
 @onready var _body: ArchivistBody = %Body
 @onready var _bolts: Node2D = %Bolts
 @onready var _bolt_effects: Node2D = %BoltEffects
@@ -86,6 +102,8 @@ func _ready() -> void:
 	_rune_view.setup(rune_visual_config)
 	_mirror_view.setup(mirror_visual_config)
 	_seals_view.setup(seal_visual_config)
+	_sigil_view.setup(sigil_visual_config)
+	_collapse_view.setup(collapse_visual_config, gameplay_config.tile_size)
 	_health_bar.setup(visual_config.health_bar)
 	_debug_overlay.setup(visual_config)
 
@@ -102,7 +120,7 @@ func begin(start_position: Vector2) -> void:
 	for phase in _state.get_bolts():
 		_bolt_arts[phase] = ArcaneOrbArt.build(gameplay_config.bolt.get_for_phase(phase))
 		_bolt_views[phase] = {}
-	_floor_view.show_floor(_state.get_floor(), floor_tiles)
+	_sync_floor(0.0)
 	_sync_body_and_bar()
 
 
@@ -117,6 +135,8 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_sync_body_and_bar()
 	_sync_bolt_views()
 	_sync_mechanic_views(delta_ms, player.center, arena_size)
+	_sync_floor(delta_ms)
+	_sync_sigil(delta_ms, arena_size)
 	_announce()
 	if _is_debug_visible:
 		_show_debug()
@@ -142,11 +162,11 @@ func heals_on_player_miss() -> bool:
 	return false
 
 
-## Der Boss und die Siegel (diese erst nach dem Zeigen).
+## Der Boss, die Siegel (diese erst nach dem Zeigen) und die Kristalle.
 func get_targets() -> Array[CombatTarget]:
 	var targets := super.get_targets()
-	if _state != null and _state.get_seals() != null:
-		targets.append_array(_state.get_seals().get_targets(BOSS_TARGET_ID + 1))
+	if _state != null:
+		targets.append_array(_state.get_object_targets())
 	return targets
 
 
@@ -155,14 +175,15 @@ func get_player_healing_multiplier() -> float:
 	return _state.get_player_healing_multiplier() if _state != null else 1.0
 
 
-## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“; an Siegeln der Stand.
+## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“; an Siegeln und
+## Kristallen der Stand.
 func deflect_hit(target_id: int, _hit_position: Vector2) -> String:
 	if _state == null:
 		return ""
 	if target_id != BOSS_TARGET_ID:
-		var seal_text := _seal_hit_text if _seal_hit_text != "" else ui_config.immune_text
-		_seal_hit_text = ""
-		return seal_text
+		var object_text := _object_hit_text if _object_hit_text != "" else ui_config.immune_text
+		_object_hit_text = ""
+		return object_text
 	if _state.is_immune():
 		return ui_config.immune_text
 	if _state.get_mirror().is_active():
@@ -177,14 +198,18 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 	return super.get_contact_hitboxes()
 
 
-## Im Spiegelschild wirft er den Feuerball zurück; an Siegeln zählt der Treffer.
+## Im Spiegelschild wirft er den Feuerball zurück; an Siegeln und Kristallen zählt
+## der Treffer.
 func register_fireball_hit(target_id: int) -> void:
 	if _state == null:
 		return
 	if target_id == BOSS_TARGET_ID:
 		_state.reflect_fireball()
 		return
-	_hit_seal(target_id - BOSS_TARGET_ID - 1)
+	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
+		_hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
+		return
+	_hit_seal(target_id - ArchivistState.FIRST_SEAL_ID)
 
 
 func get_hitbox() -> CircleHitbox:
@@ -219,7 +244,9 @@ func request_player_relocation(target: Vector2) -> void:
 func pull_player_relocation() -> Vector2:
 	var target := _relocation
 	_relocation = Vector2.INF
-	return target
+	# Auch der Sturz wird abgeholt; der Sprung geht vor.
+	var fall_target := _state.pull_fall_target() if _state != null else Vector2.INF
+	return target if target.is_finite() else fall_target
 
 
 func find_feasibility_problems(baseline: PlayerBaseline) -> Array[String]:
@@ -246,21 +273,16 @@ func trigger_debug(trigger: DebugTrigger, section: ArchivistSection.Section) -> 
 		return false
 	var target := section
 	match trigger:
-		DebugTrigger.TOGGLE_SOLUTION:
-			is_solution_visible = not is_solution_visible
-			return false
-		DebugTrigger.RUNES:
-			_state.start_runes()
-			return false
-		DebugTrigger.MIRROR:
-			_state.start_mirror()
-			return false
 		DebugTrigger.NEXT_SECTION:
 			target = ArchivistSection.get_next_built(_state.get_section())
 		DebugTrigger.RESTART_SECTION:
 			target = _state.get_section()
-	if trigger == DebugTrigger.JUMP and not ArchivistSection.is_built(target):
-		return false
+		DebugTrigger.JUMP:
+			if not ArchivistSection.is_built(target):
+				return false
+		_:
+			_trigger_mechanic(trigger)
+			return false
 	_jump_to(target)
 	return true
 
@@ -272,12 +294,27 @@ func set_debug_visible(should_show: bool) -> void:
 		_show_debug()
 
 
+## Die Debug-Tasten, die nicht springen.
+func _trigger_mechanic(trigger: DebugTrigger) -> void:
+	match trigger:
+		DebugTrigger.TOGGLE_SOLUTION:
+			is_solution_visible = not is_solution_visible
+		DebugTrigger.RUNES:
+			_state.start_runes()
+		DebugTrigger.MIRROR:
+			_state.start_mirror()
+		DebugTrigger.SIGIL:
+			_state.start_sigil()
+		DebugTrigger.STRIKE:
+			_state.start_strike()
+
+
 func _jump_to(section: ArchivistSection.Section) -> void:
 	_state.jump_to(section)
 	_has_announced_opening = true
 	_has_announced_enrage = false
 	_relocation = Vector2.INF
-	_floor_view.show_floor(_state.get_floor(), floor_tiles)
+	_sync_floor(0.0)
 	_sync_body_and_bar()
 	_sync_bolt_views()
 	debug_jumped.emit()
@@ -304,6 +341,21 @@ func _announce() -> void:
 		_announced_seals = _state.get_seals()
 		if _announced_seals != null:
 			announced.emit(ui_config.seal_announcement)
+	_announce_sigil()
+
+
+func _announce_sigil() -> void:
+	var sigil := _state.get_sigil()
+	if sigil != _announced_sigil:
+		_announced_sigil = sigil
+		_has_announced_crystals = false
+		if sigil != null:
+			announced.emit(ui_config.sigil_announcement)
+	if sigil == null or _has_announced_crystals:
+		return
+	if sigil.get_step() == SigilMemory.Step.CRYSTALS:
+		_has_announced_crystals = true
+		announced.emit(ui_config.crystal_announcement)
 
 
 ## Die Ansage einer neuen Folge; beginnt sie zu leuchten und gilt sie rückwärts, auch das.
@@ -350,18 +402,66 @@ func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: V
 	)
 
 
+## Der Boden und seine Platten; ein neuer Schlag wackelt und staubt.
+func _sync_floor(delta_ms: float) -> void:
+	var collapse := _state.get_collapse()
+	# Nach einem Phasenwechsel oder Sprung sind es neue Platten.
+	var is_new := collapse != _shown_collapse
+	if is_new or _state.get_strike_count() < _shown_strikes:
+		_shown_collapse = collapse
+		_shown_strikes = 0
+	if collapse.consume_floor_change() or is_new:
+		_floor_view.show_floor(_state.get_floor(), floor_tiles)
+	_collapse_view.show_collapse(collapse, delta_ms)
+	if _state.get_strike_count() == _shown_strikes:
+		return
+	_shown_strikes = _state.get_strike_count()
+	_collapse_view.play_strike(_state.get_position())
+	shake_requested.emit(collapse_visual_config.shake_px, collapse_visual_config.shake_ms)
+	announced.emit(ui_config.strike_announcement)
+
+
+func _sync_sigil(delta_ms: float, arena_size: Vector2) -> void:
+	var sign_offset := visual_config.sigil_px * visual_config.scale
+	if not _state.get_animation().facing_right:
+		sign_offset.x = -sign_offset.x
+	var has_collapsed := _sigil_view.show_sigil(
+		_state.get_sigil(),
+		_state.get_position() + sign_offset,
+		arena_size,
+		delta_ms,
+		is_solution_visible
+	)
+	if has_collapsed:
+		shake_requested.emit(sigil_visual_config.shake_px, sigil_visual_config.shake_ms)
+
+
+func _hit_crystal(crystal: int) -> void:
+	var sigil := _state.get_sigil()
+	match _state.hit_crystal(crystal):
+		SigilMemory.HitResult.HIT:
+			_sigil_view.play_hit(crystal)
+			_object_hit_text = ui_config.seal_progress_format.format(
+				{"hits": sigil.get_hits(crystal), "needed": gameplay_config.sigil.hits}
+			)
+		SigilMemory.HitResult.SOLVED:
+			_object_hit_text = ui_config.crystal_right_text
+		SigilMemory.HitResult.WRONG:
+			_object_hit_text = ui_config.crystal_wrong_text
+
+
 func _hit_seal(seal: int) -> void:
 	var hit_result := _state.hit_seal(seal)
 	_seals_view.play_hit(seal, hit_result)
 	match hit_result:
 		SealOrder.HitResult.HIT:
-			_seal_hit_text = ui_config.seal_progress_format.format(
+			_object_hit_text = ui_config.seal_progress_format.format(
 				{"hits": _state.get_seals().get_hits(), "needed": gameplay_config.seals.hits}
 			)
 		SealOrder.HitResult.BROKEN:
-			_seal_hit_text = ui_config.seal_broken_text
+			_object_hit_text = ui_config.seal_broken_text
 		SealOrder.HitResult.BACKLASH:
-			_seal_hit_text = ui_config.seal_wrong_text
+			_object_hit_text = ui_config.seal_wrong_text
 			shake_requested.emit(seal_visual_config.shake_px, seal_visual_config.shake_ms)
 
 
@@ -429,5 +529,7 @@ func _announce_defeat() -> void:
 	_rune_view.show_runes(null, Vector2.ZERO, 0.0, "", false)
 	_mirror_view.visible = false
 	_seals_view.clear()
+	_sigil_view.clear()
+	_collapse_view.clear()
 	_body.modulate.a = 1.0
 	defeated.emit()

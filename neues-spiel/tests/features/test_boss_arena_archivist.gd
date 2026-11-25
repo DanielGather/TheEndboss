@@ -207,7 +207,7 @@ func test_the_jump_list_is_closed_at_first_and_greys_out_what_is_missing() -> vo
 	assert_eq(controls.get_mechanic_buttons().size(), 7)
 	for index in 7:
 		var button := controls.get_mechanic_buttons()[index] as Button
-		assert_eq(button.disabled, index > 1, button.text)
+		assert_eq(button.disabled, index > 3, button.text)
 
 	(buttons[5] as Button).pressed.emit()
 	assert_eq(_state_of(arena).get_section(), ArchivistSection.Section.DARKNESS)
@@ -307,5 +307,6 @@ func test_the_debug_line_shows_section_time_life_and_next_mechanic() -> void:
 		(
 			"Phase 2 · 2:41 · 70 % · Runengeschoss in 1,6 s"
 			+ " · Runenfolge in 14,0 s · Spiegelschild in 19,0 s"
+			+ " · Zeichen in 29,0 s · Schlag in 4,0 s"
 		)
 	)
