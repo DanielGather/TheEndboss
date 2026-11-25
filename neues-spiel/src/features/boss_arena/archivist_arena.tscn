@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_ui_config.tres" id="6_ui"]
 
 [node name="BossArena" instance=ExtResource("1_arena")]
+ambience_scene = 6
 arena_config = ExtResource("4_arena")
 boss_scene = ExtResource("2_boss")
 encounter_config = ExtResource("3_encounter")
