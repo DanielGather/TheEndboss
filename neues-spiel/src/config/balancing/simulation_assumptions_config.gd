@@ -154,6 +154,8 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var corridor_void_dodge_chance: float = 0.98
 ## Chance, dem Suchstrahl im Labyrinth auszuweichen (0 bis 1). Startwert 0,8.
 @export var maze_beam_dodge_chance: float = 0.8
+## Chance, rechtzeitig aus dem Labyrinth zu finden (0 bis 1). Startwert 0,95.
+@export var maze_escape_chance: float = 0.95
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.
@@ -200,6 +202,9 @@ func validate() -> Array[String]:
 	]:
 		if get(config_name) == null:
 			problems.append("%s fehlt." % config_name)
+	problems.append_array(
+		ConfigChecks.find_range_problems("maze_escape_chance", maze_escape_chance, 0.0, 1.0)
+	)
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var property_name := _get_dodge_property(kind)
 		problems.append_array(

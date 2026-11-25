@@ -1,10 +1,12 @@
 class_name SimulatedArchivist
 extends SimulatedBoss
 ## Der Archivar in der Simulation: der echte `ArchivistState` mit den Faktoren seiner Stufe. Die
-## Figur bricht die Siegel und den richtigen Kristall. Bis Etappe 8 wehrt das Spiegelschild nur ab,
-## der Boden zerbricht nicht, und Korridor und Labyrinth vergehen ohne Schaden.
+## Figur bricht die Siegel und den richtigen Kristall und geht um andere herum. Was von Boden,
+## Gängen und Gedächtnis abhängt, würfelt `ArchivistMechanicDice`; Korridor und Labyrinth dauern
+## immer ihre volle Zeit. Dunkelheit und Laternen kennt sie nicht.
 
 var _state: ArchivistState
+var _dice: ArchivistMechanicDice
 
 
 static func create(
@@ -12,13 +14,15 @@ static func create(
 	visual: ArchivistVisualConfig,
 	start_position: Vector2,
 	profile: PlayerCombatProfile,
-	tier_modifiers: BossTierModifiers
+	tier_modifiers: BossTierModifiers,
+	maze_escape_chance: float = 1.0
 ) -> SimulatedArchivist:
 	var boss := SimulatedArchivist.new()
 	boss._state = ArchivistState.create(
 		gameplay, visual, start_position, profile, tier_modifiers.target_hp_multiplier
 	)
 	boss._state.has_terrain = false
+	boss._dice = ArchivistMechanicDice.create(gameplay, maze_escape_chance)
 	return boss
 
 
@@ -26,11 +30,16 @@ func advance(
 	delta_ms: float, player: CircleHitbox, arena_size: Vector2, rng: RandomNumberGenerator
 ) -> float:
 	_state.rng = rng
-	return _state.advance(delta_ms, player, arena_size)
+	var damage := _state.advance(delta_ms, player, arena_size)
+	if _state.hit_filter != null and not is_defeated():
+		_dice.advance(delta_ms, _state, _state.hit_filter, rng)
+	return damage
 
 
 func pull_mechanic_hits() -> Array[MechanicHit]:
-	return _state.pull_mechanic_hits()
+	var hits := _state.pull_mechanic_hits()
+	hits.append_array(_dice.pull_hits())
+	return hits
 
 
 func set_hit_filter(hit_filter: PlayerHitFilter) -> void:
@@ -47,17 +56,14 @@ func get_hitbox() -> CircleHitbox:
 
 func get_targets() -> Array[CombatTarget]:
 	var targets := super.get_targets()
-	targets.append_array(_state.get_object_targets())
+	for target in _state.get_object_targets():
+		if target.kind != CombatTarget.Kind.LANTERN:
+			targets.append(target)
 	return targets
 
 
 func choose_aim_target() -> CombatTarget:
-	var wanted_id := BOSS_TARGET_ID
-	var sigil := _state.get_sigil()
-	if _state.get_seals() != null:
-		wanted_id = ArchivistState.FIRST_SEAL_ID + _state.get_seals().get_next_seal()
-	elif sigil != null and sigil.get_step() == SigilMemory.Step.CRYSTALS:
-		wanted_id = ArchivistState.FIRST_CRYSTAL_ID + sigil.get_right_crystal()
+	var wanted_id := _get_wanted_id()
 	for target in get_targets():
 		if target.target_id == wanted_id:
 			return target
@@ -75,9 +81,6 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 
 
 func take_damage_on(target_id: int, amount: float) -> void:
-	if target_id >= ArchivistState.FIRST_LANTERN_ID:
-		_state.light_lantern(target_id - ArchivistState.FIRST_LANTERN_ID)
-		return
 	if target_id >= ArchivistState.FIRST_CRYSTAL_ID:
 		_state.hit_crystal(target_id - ArchivistState.FIRST_CRYSTAL_ID)
 		return
@@ -89,9 +92,19 @@ func take_damage_on(target_id: int, amount: float) -> void:
 
 func deflects_hit(target_id: int) -> bool:
 	if target_id != BOSS_TARGET_ID:
-		return false
+		return target_id != _get_wanted_id()
 	return _state.is_immune() or _state.is_protected() or _state.get_mirror().is_active()
 
 
 func heals_on_player_miss() -> bool:
 	return false
+
+
+## Das Siegel, der Kristall oder der Boss, auf den es gerade ankommt.
+func _get_wanted_id() -> int:
+	var sigil := _state.get_sigil()
+	if _state.get_seals() != null:
+		return ArchivistState.FIRST_SEAL_ID + _state.get_seals().get_next_seal()
+	if sigil != null and sigil.get_step() == SigilMemory.Step.CRYSTALS:
+		return ArchivistState.FIRST_CRYSTAL_ID + sigil.get_right_crystal()
+	return BOSS_TARGET_ID

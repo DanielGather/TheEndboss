@@ -73,7 +73,8 @@ static func create_boss(
 				assumptions.archivist_visual,
 				start,
 				profile,
-				modifiers
+				modifiers,
+				assumptions.maze_escape_chance
 			)
 	return null
 
