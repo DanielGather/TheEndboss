@@ -47,7 +47,7 @@ func test_the_fields_lie_on_the_tiles_of_the_prd() -> void:
 	assert_eq(runes.get_field_count(), 9)
 	assert_eq(runes.get_grid(), Rect2(672.0, 288.0, 432.0, 432.0))
 	assert_eq(runes.get_field_rect(5), Rect2(960.0, 432.0, 144.0, 144.0))
-	assert_eq(_create(1).get_grid(), Rect2(624.0, 192.0, 576.0, 576.0))
+	assert_eq(_create(1).get_grid(), Rect2(624.0, 288.0, 576.0, 576.0))
 
 
 func test_the_steps_follow_the_time() -> void:
@@ -134,3 +134,13 @@ func test_fields_over_the_void_stay_out_and_shorten_the_path() -> void:
 func test_without_intact_fields_there_is_no_sequence() -> void:
 	arena_floor.fill(ArenaFloor.CellKind.VOID)
 	assert_null(_create())
+
+
+# Phase 2 und 3 (Daniel, 25.11.2026): Jedes Feld liegt genau auf einer Platte, der Rand ist
+# waagerecht 4 Kacheln breit.
+func test_the_fields_of_the_breaking_arena_are_whole_plates() -> void:
+	var plates := gameplay.floor_collapse
+	for phase_index: int in [1, 2]:
+		var origin := gameplay.rune_sequence.phases[phase_index].origin_tile
+		assert_eq((origin.x - plates.edge_plate_tiles) % plates.plate_tiles, 0)
+		assert_eq(origin.y % plates.plate_tiles, 0)

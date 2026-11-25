@@ -130,7 +130,7 @@ max_count = 2
 
 [sub_resource type="Resource" id="rune_2"]
 script = ExtResource("s7")
-origin_tile = Vector2i(13,4)
+origin_tile = Vector2i(13,6)
 grid_size = 4
 length = 8
 reverse_chance = 0.5
@@ -143,7 +143,7 @@ max_count = 0
 
 [sub_resource type="Resource" id="rune_3"]
 script = ExtResource("s7")
-origin_tile = Vector2i(13,4)
+origin_tile = Vector2i(13,6)
 grid_size = 4
 length = 8
 reverse_chance = 0.5
