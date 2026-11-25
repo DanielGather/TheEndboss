@@ -12,6 +12,10 @@
 [ext_resource type="Script" path="res://src/features/boss_arena/archivist/arena_floor_view.gd" id="10_floor"]
 [ext_resource type="TileSet" path="res://src/features/boss_arena/archivist/archivist_tile_set.tres" id="11_tiles"]
 [ext_resource type="Resource" path="res://src/config/archivist/archivist_floor_tiles.tres" id="12_floor_tiles"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/rune_sequence_view.gd" id="13_runes"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/mirror_shield_view.gd" id="14_mirror"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_rune_visual_config.tres" id="15_rune_visual"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_mirror_visual_config.tres" id="16_mirror_visual"]
 
 [node name="ArchivistBoss" type="Node2D"]
 texture_filter = 1
@@ -22,14 +26,24 @@ ui_config = ExtResource("4_ui")
 floor_tiles = ExtResource("12_floor_tiles")
 bolt_view_scene = ExtResource("6_bolt")
 bolt_effect_scene = ExtResource("7_effect")
+rune_visual_config = ExtResource("15_rune_visual")
+mirror_visual_config = ExtResource("16_mirror_visual")
 
 [node name="FloorView" type="TileMapLayer" parent="."]
 unique_name_in_owner = true
 tile_set = ExtResource("11_tiles")
 script = ExtResource("10_floor")
 
+[node name="RuneView" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("13_runes")
+
 [node name="Body" parent="." instance=ExtResource("5_body")]
 unique_name_in_owner = true
+
+[node name="MirrorView" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("14_mirror")
 
 [node name="Bolts" type="Node2D" parent="."]
 unique_name_in_owner = true

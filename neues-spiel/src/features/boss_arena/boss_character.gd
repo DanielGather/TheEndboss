@@ -160,6 +160,12 @@ func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
 	return ""
 
 
+## Ein Feuerball der Figur hat dieses Ziel getroffen (kein Kunstwerk-Effekt), vor `deflect_hit`.
+## Standard: tut nichts.
+func register_fireball_hit(_target_id: int) -> void:
+	pass
+
+
 ## Mit welchem Faktor ein Treffer dieses Ziel gerade trifft (z. B. der erschöpfte Seelenhirte 1,5,
 ## der Warlock im Strahlenkreuz der Wut weniger). Der Boss wendet ihn in `take_damage_on` selbst an;
 ## die Arena braucht ihn für Schadenszahl, verursachten Schaden und Lebensraub. Standard: 1.

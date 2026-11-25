@@ -20,6 +20,10 @@ enum DebugTrigger {
 	JUMP,
 	## Die Lösung zeigen oder verbergen.
 	TOGGLE_SOLUTION,
+	## Eine Runenfolge beginnen.
+	RUNES,
+	## Ein Spiegelschild beginnen.
+	MIRROR,
 }
 
 ## Alle Spielzahlen.
@@ -35,7 +39,12 @@ enum DebugTrigger {
 ## Die Szene eines kurzen Effekts (`ArcaneOrbEffect`): Einschlag und Blitz.
 @export var bolt_effect_scene: PackedScene
 
-## Ist die Lösung eingeblendet (Debug-Taste C)? Die Mechaniken ab Etappe 3 lesen es.
+## Optik der Runenfolge.
+@export var rune_visual_config: ArchivistRuneVisualConfig
+## Optik des Spiegelschilds.
+@export var mirror_visual_config: ArchivistMirrorVisualConfig
+
+## Ist die Lösung eingeblendet (Debug-Taste C)?
 var is_solution_visible: bool = false
 
 var _state: ArchivistState = null
@@ -49,8 +58,14 @@ var _is_debug_visible: bool = false
 var _has_announced_opening: bool = false
 var _has_announced_enrage: bool = false
 var _has_announced_defeat: bool = false
+## Was von Runenfolge und Spiegelschild schon angesagt ist.
+var _announced_runes: RuneSequence = null
+var _has_announced_reverse: bool = false
+var _announced_mirror_step: MirrorShield.Step = MirrorShield.Step.OFF
 
 @onready var _floor_view: ArenaFloorView = %FloorView
+@onready var _rune_view: RuneSequenceView = %RuneView
+@onready var _mirror_view: MirrorShieldView = %MirrorView
 @onready var _body: ArchivistBody = %Body
 @onready var _bolts: Node2D = %Bolts
 @onready var _bolt_effects: Node2D = %BoltEffects
@@ -62,6 +77,8 @@ var _has_announced_defeat: bool = false
 func _ready() -> void:
 	rng.randomize()
 	_body.setup(visual_config)
+	_rune_view.setup(rune_visual_config)
+	_mirror_view.setup(mirror_visual_config)
 	_health_bar.setup(visual_config.health_bar)
 	_debug_overlay.setup(visual_config)
 
@@ -74,6 +91,7 @@ func begin(start_position: Vector2) -> void:
 		_profile,
 		tier_modifiers.target_hp_multiplier
 	)
+	_state.rng = rng
 	for phase in _state.get_bolts():
 		_bolt_arts[phase] = ArcaneOrbArt.build(gameplay_config.bolt.get_for_phase(phase))
 		_bolt_views[phase] = {}
@@ -91,6 +109,7 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	var damage_to_player := _state.advance(delta_ms, player, arena_size)
 	_sync_body_and_bar()
 	_sync_bolt_views()
+	_sync_mechanic_views(delta_ms, player.center, arena_size)
 	_announce()
 	if _is_debug_visible:
 		_show_debug()
@@ -122,7 +141,15 @@ func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
 		return ""
 	if _state.is_immune():
 		return ui_config.immune_text
+	if _state.get_mirror().is_active():
+		return ui_config.mirror_text
 	return ui_config.protected_text if _state.is_protected() else ""
+
+
+## Im Spiegelschild wirft er den Feuerball zurück.
+func register_fireball_hit(_target_id: int) -> void:
+	if _state != null:
+		_state.reflect_fireball()
 
 
 func get_hitbox() -> CircleHitbox:
@@ -187,6 +214,12 @@ func trigger_debug(trigger: DebugTrigger, section: ArchivistSection.Section) -> 
 		DebugTrigger.TOGGLE_SOLUTION:
 			is_solution_visible = not is_solution_visible
 			return false
+		DebugTrigger.RUNES:
+			_state.start_runes()
+			return false
+		DebugTrigger.MIRROR:
+			_state.start_mirror()
+			return false
 		DebugTrigger.NEXT_SECTION:
 			target = ArchivistSection.get_next_built(_state.get_section())
 		DebugTrigger.RESTART_SECTION:
@@ -227,6 +260,48 @@ func _announce() -> void:
 	if not _has_announced_enrage and _state.is_enrage_near():
 		_has_announced_enrage = true
 		announced.emit(ui_config.enrage_announcement)
+	_announce_runes()
+	var mirror_step := _state.get_mirror().get_step()
+	if mirror_step != _announced_mirror_step and mirror_step == MirrorShield.Step.ANNOUNCE:
+		announced.emit(ui_config.mirror_announcement)
+	_announced_mirror_step = mirror_step
+
+
+## Die Ansage einer neuen Folge; beginnt sie zu leuchten und gilt sie rückwärts, auch das.
+func _announce_runes() -> void:
+	var runes := _state.get_runes()
+	if runes != _announced_runes:
+		_announced_runes = runes
+		_has_announced_reverse = false
+		if runes != null:
+			announced.emit(ui_config.rune_announcement)
+	if runes == null or not runes.is_reversed() or _has_announced_reverse:
+		return
+	if runes.get_step() == RuneSequence.Step.SHOW:
+		_has_announced_reverse = true
+		announced.emit(ui_config.reverse_announcement)
+
+
+func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: Vector2) -> void:
+	var has_wave := _rune_view.show_runes(
+		_state.get_runes(),
+		arena_size,
+		delta_ms,
+		ui_config.reverse_announcement,
+		is_solution_visible
+	)
+	_body.modulate.a = (
+		rune_visual_config.boss_alpha_while_showing if _state.is_showing_runes() else 1.0
+	)
+	if has_wave:
+		shake_requested.emit(rune_visual_config.shake_px, rune_visual_config.shake_ms)
+	_mirror_view.show_mirror(
+		_state.get_mirror(),
+		_state.get_position(),
+		player_center,
+		delta_ms,
+		_state.consume_reflections() > 0
+	)
 
 
 func _show_debug() -> void:
@@ -290,4 +365,7 @@ func _announce_defeat() -> void:
 	for phase in _bolt_views:
 		for orb_id: int in _bolt_views[phase].keys():
 			_remove_bolt_view(_bolt_views[phase], orb_id)
+	_rune_view.show_runes(null, Vector2.ZERO, 0.0, "", false)
+	_mirror_view.visible = false
+	_body.modulate.a = 1.0
 	defeated.emit()

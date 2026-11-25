@@ -9,6 +9,10 @@ static func build(state: ArchivistState, texts: ArchivistUiConfig) -> String:
 	var next_text := "Runengeschoss in " + _seconds(state.get_ms_until_next_bolt())
 	if state.get_ms_until_next_bolt() < 0.0:
 		next_text = "Phasenende in " + _seconds(state.get_phase_remaining_ms())
+	if state.get_rune_timer() != null and state.get_rune_timer().get_remaining_ms() >= 0.0:
+		next_text += " · Runenfolge in " + _seconds(state.get_rune_timer().get_remaining_ms())
+	if state.get_mirror_timer() != null:
+		next_text += " · Spiegelschild in " + _seconds(state.get_mirror_timer().get_remaining_ms())
 	return (
 		" · "
 		. join(

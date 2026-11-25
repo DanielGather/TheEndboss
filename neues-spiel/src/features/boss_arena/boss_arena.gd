@@ -699,6 +699,8 @@ func _update_practice_readout() -> void:
 ## Ein Treffer: Der verursachte Schaden zählt voll (auch der Überlauf), das Ziel nimmt den Wurf, die
 ## Schadenszahl erscheint an der Einschlagstelle.
 func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> void:
+	if _boss != null:
+		_boss.register_fireball_hit(target_id)
 	_on_effect_hit(hit_position, damage_roll, 1.0, target_id)
 
 

@@ -20,11 +20,14 @@ const JUMP_MENU_ACTION: StringName = &"debug_archivist_jump_menu"
 const INVULNERABLE_ACTION: StringName = &"debug_invulnerable"
 const JUMP_MENU_LABEL: String = "Sprungliste (M)"
 const INVULNERABLE_LABEL: String = "Unverwundbar (G)"
-## Die Knöpfe der Mechaniken und die Etappe, in der sie kommen.
+## Die Knöpfe, die eine gebaute Mechanik sofort auslösen.
+const MECHANIC_TRIGGERS: Dictionary[String, ArchivistBoss.DebugTrigger] = {
+	"Runenfolge": ArchivistBoss.DebugTrigger.RUNES,
+	"Spiegelschild": ArchivistBoss.DebugTrigger.MIRROR,
+}
+## Die Knöpfe der fehlenden Mechaniken und die Etappe, in der sie kommen.
 const MECHANICS: Dictionary[String, int] = {
-	"Runenfolge": 3,
 	"Zeichen": 5,
-	"Spiegelschild": 3,
 	"Arena-Schlag": 5,
 	"Alle Laternen an": 7,
 	"Dunkelheit an/aus": 7,
@@ -106,6 +109,12 @@ func _build_menu() -> void:
 	_add_button(foot, JUMP_MENU_LABEL).pressed.connect(_toggle_menu)
 	_add_button(foot, INVULNERABLE_LABEL).pressed.connect(invulnerability_toggle_requested.emit)
 	var mechanics := _add_column()
+	for mechanic in MECHANIC_TRIGGERS:
+		_add_button(mechanics, mechanic).pressed.connect(
+			trigger_requested.emit.bind(
+				MECHANIC_TRIGGERS[mechanic], ArchivistSection.Section.OPENING
+			)
+		)
 	for mechanic in MECHANICS:
 		var coming := _texts.coming_format.format({"name": mechanic, "stage": MECHANICS[mechanic]})
 		_add_button(mechanics, coming).disabled = true
