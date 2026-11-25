@@ -62,6 +62,8 @@ static func _find_hit_window_problems(
 	var seal_s := (
 		config.seals.hits * seal_count * baseline.fireball_cooldown_s
 		+ seal_count * limits.seal_walk_s
+		+ config.seals.announce_s
+		+ seal_count * config.seals.order_step_s
 	)
 	if seal_s > config.timeline.seals_limit_s:
 		problems.append("Siegel: Das Zeitlimit ist zu kurz.")

@@ -29,7 +29,9 @@ func test_the_real_assumptions_are_valid_and_hold_the_start_values() -> void:
 	assert_eq(assumptions.kite_threat_radius_px, 300.0)
 	assert_eq(assumptions.kite_center_pull, 1.0)
 	var own_chances: Dictionary[CombatMechanic.Kind, float] = {
-		CombatMechanic.Kind.RUNE_WAVE: 0.93, CombatMechanic.Kind.MIRROR_REFLECT: 0.9
+		CombatMechanic.Kind.RUNE_WAVE: 0.93,
+		CombatMechanic.Kind.MIRROR_REFLECT: 0.9,
+		CombatMechanic.Kind.SEAL_BACKLASH: 0.95,
 	}
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var expected: float = own_chances.get(kind, 0.7)

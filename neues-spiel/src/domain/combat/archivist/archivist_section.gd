@@ -8,7 +8,6 @@ enum Section { OPENING, SEALS, DECAY, CORRIDOR, MAZE, DARKNESS, ENRAGE_TEST }
 
 ## In welcher Etappe ein noch fehlender Abschnitt kommt.
 const COMING_IN_STAGE: Dictionary[Section, int] = {
-	Section.SEALS: 4,
 	Section.CORRIDOR: 6,
 	Section.MAZE: 6,
 }

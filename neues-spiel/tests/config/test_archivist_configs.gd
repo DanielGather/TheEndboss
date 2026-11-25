@@ -41,6 +41,7 @@ func test_all_files_are_valid() -> void:
 	for path: String in [
 		"res://src/config/archivist/archivist_rune_visual_config.tres",
 		"res://src/config/archivist/archivist_mirror_visual_config.tres",
+		"res://src/config/archivist/archivist_seal_visual_config.tres",
 	]:
 		assert_eq(load(path).call(&"validate"), [] as Array[String], path)
 	assert_eq(ArchivistRuneVisualConfig.new().validate().size(), 3, "drei Clips")

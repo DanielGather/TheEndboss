@@ -231,13 +231,14 @@ func test_a_defeated_boss_does_not_jump() -> void:
 
 func test_the_next_section_skips_unbuilt_ones_and_goes_round() -> void:
 	var seen: Array[ArchivistSection.Section] = [ArchivistSection.Section.OPENING]
-	for step in 4:
+	for step in 5:
 		seen.append(ArchivistSection.get_next_built(seen[-1]))
 	assert_eq(
 		seen,
 		(
 			[
 				ArchivistSection.Section.OPENING,
+				ArchivistSection.Section.SEALS,
 				ArchivistSection.Section.DECAY,
 				ArchivistSection.Section.DARKNESS,
 				ArchivistSection.Section.ENRAGE_TEST,

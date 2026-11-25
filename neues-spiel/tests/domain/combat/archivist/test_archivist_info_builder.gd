@@ -45,5 +45,13 @@ func test_the_mirror_names_its_numbers() -> void:
 	assert_string_contains(_texts_of("Spiegelschild")[0], "10 % deines")
 
 
+func test_the_seals_name_their_numbers() -> void:
+	var text := _texts_of("Siegel")[0]
+	assert_string_contains(text, "leuchten 4 Siegel")
+	assert_string_contains(text, "braucht 8 Feuerbälle")
+	assert_string_contains(text, "kostet 30 %")
+	assert_string_contains(text, "Nach 40 s")
+
+
 func test_the_enrage_names_its_time() -> void:
 	assert_eq(_texts_of("Wut")[0], "Nach 8:00 tötet er dich. 10 s vorher schließt sich das Archiv.")

@@ -1,7 +1,7 @@
 class_name ArchivistInfoBuilder
 extends RefCounted
 ## Baut das Boss-Regeln-Fenster des Archivars (Regel 12): Runengeschoss,
-## Runenfolge, Spiegelschild, Phasen, Wut. Was noch nicht
+## Runenfolge, Spiegelschild, Siegel, Phasen, Wut. Was noch nicht
 ## gebaut ist, steht nicht darin. Zahlen aus der `ArchivistGameplayConfig`, Sätze aus der
 ## `ArchivistUiConfig`.
 
@@ -12,6 +12,7 @@ static func build(gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig) -
 	info.add_section(_build_bolt(gameplay, texts))
 	info.add_section(_build_runes(gameplay, texts))
 	info.add_section(_build_mirror(gameplay, texts))
+	info.add_section(_build_seals(gameplay, texts))
 	info.add_section(_build_phases(gameplay, texts))
 	var enrage := InfoSection.create(texts.enrage_heading, InfoSection.Category.BOSS_STAGES)
 	var timeline := gameplay.timeline
@@ -84,6 +85,22 @@ static func _build_mirror(
 		"share": _number(mirror.reflect_hp_share * 100.0),
 	}
 	section.add(InfoLine.create(texts.mirror_description_format.format(values)))
+	return section
+
+
+static func _build_seals(
+	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(texts.seal_heading, InfoSection.Category.BOSS_ATTACKS)
+	var seals := gameplay.seals
+	var values := {
+		"count": seals.tiles.size(),
+		"hits": seals.hits,
+		"share": _number(seals.backlash_hp_share * 100.0),
+		"limit": _number(gameplay.timeline.seals_limit_s),
+	}
+	var description := texts.seal_description_format.format(values)
+	section.add(InfoLine.create(description, InfoLine.Tone.WORSE))
 	return section
 
 

@@ -49,6 +49,8 @@ enum Kind {
 	RUNE_WAVE,
 	## Zurückgeworfener Feuerball am Spiegelschild des Archivars.
 	MIRROR_REFLECT,
+	## Rückschlag nach einem Treffer auf ein falsches Siegel des Archivars.
+	SEAL_BACKLASH,
 }
 
 

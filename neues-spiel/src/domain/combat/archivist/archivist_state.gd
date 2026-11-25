@@ -2,11 +2,11 @@
 class_name ArchivistState
 extends RefCounted
 ## Der Archivar als Entscheidung (PRD Boss4_Archivar): Leben mit Phasengrenzen, Phasen nach Zeit,
-## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild und der Debug-Sprung. Die Szene
-## (`ArchivistBoss`) zeigt ihn.
+## Wut, Bewegung, Runengeschoss, Runenfolge, Spiegelschild, Siegel und der Debug-Sprung. Die
+## Szene (`ArchivistBoss`) zeigt ihn.
 ##
-## Noch nicht gebaut: Die Zwischenphasen haben noch keine Mechanik; sie laufen nach ihrem Zeitlimit
-## ab, ohne zu töten. Alle Zeiten sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
+## Noch nicht gebaut: Korridor und Labyrinth haben noch keine Mechanik; sie laufen nach ihrem
+## Zeitlimit ab, ohne zu töten. Alle Zeiten sind Boss-Zeit (mit „Hastig“ läuft sie schneller).
 
 ## Entscheidet je Mechanik, ob ihr Treffer die Figur erreicht (nur die Balancing-Simulation setzt
 ## einen; `null` = jeder Treffer zählt).
@@ -35,6 +35,8 @@ var _rune_timer: MechanicTimer = null
 var _mirror: MirrorShield
 var _mirror_timer: MechanicTimer = null
 var _new_reflections: int = 0
+## Die Siegel (`null` = nicht ihre Phase).
+var _seals: SealOrder = null
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1. `profile` ist die Figur beim Kampfstart; danach
@@ -82,8 +84,10 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 	_phase_ms += delta_ms
 	_advance_phase()
 	_advance_mechanics(delta_ms, player.center)
-	# Eine Runenfolge räumt er und wartet neben ihr.
-	if _runes != null:
+	# Bei den Siegeln schwebt er in der Mitte, eine Runenfolge räumt er und wartet neben ihr.
+	if _seals != null:
+		_mover = ArchivistMover.move_to(_mover, delta_ms, arena_size / 2.0, _gameplay.movement)
+	elif _runes != null:
 		_mover = ArchivistMover.leave_grid(_mover, delta_ms, _runes.get_grid(), _gameplay.movement)
 	else:
 		_mover = ArchivistMover.tick(
@@ -153,6 +157,30 @@ func start_runes() -> void:
 func start_mirror() -> void:
 	if _get_main_phase_index() >= 0 and not is_defeated():
 		_mirror.start()
+
+
+## Ein Feuerball hat dieses Siegel getroffen. Ein falsches schlägt auf die Figur zurück.
+func hit_seal(seal: int) -> SealOrder.HitResult:
+	if _seals == null:
+		return SealOrder.HitResult.IGNORED
+	var hit_result := _seals.register_hit(seal)
+	if hit_result == SealOrder.HitResult.BACKLASH:
+		_add_hit(
+			MechanicHit.percent(
+				CombatMechanic.Kind.SEAL_BACKLASH, _gameplay.seals.backlash_hp_share
+			)
+		)
+	return hit_result
+
+
+## Die Siegel (nur lesen; Treffer über `hit_seal`), `null` = keine.
+func get_seals() -> SealOrder:
+	return _seals
+
+
+## Faktor auf Regeneration und Lebensraub der Figur: in den Zwischenphasen keine Heilung.
+func get_player_healing_multiplier() -> float:
+	return 0.0 if is_immune() else 1.0
 
 
 ## Die laufende Runenfolge (nur lesen), `null` = keine.
@@ -300,10 +328,17 @@ func get_phase_remaining_ms() -> float:
 	return _gameplay.timeline.get_phase_duration_s(_phase) * 1000.0 - _phase_ms
 
 
-## Ist die Zeit der Phase um, beginnt die nächste; der Überhang zählt schon zu ihr.
+## Ist die Zeit der Phase um, beginnt die nächste; der Überhang zählt schon zu ihr. Sind die Siegel
+## gebrochen, beginnt sie sofort; sind sie es nach dem Zeitlimit nicht, stirbt die Figur.
 func _advance_phase() -> void:
-	while _phase != ArchivistPhase.Phase.DARKNESS and get_phase_remaining_ms() <= 0.0:
+	while _phase != ArchivistPhase.Phase.DARKNESS:
+		var are_seals_done := _seals != null and _seals.is_done()
+		if not are_seals_done and get_phase_remaining_ms() > 0.0:
+			return
+		if _seals != null and not are_seals_done:
+			_add_hit(MechanicHit.damage_check())
 		_phase_ms -= _gameplay.timeline.get_phase_duration_s(_phase) * 1000.0
+		_phase_ms = maxf(0.0, _phase_ms)
 		_phase = (int(_phase) + 1) as ArchivistPhase.Phase
 		if _bolts.has(_phase):
 			_bolts[_phase] = ArcaneOrbAbility.create(_bolt_configs[_phase])
@@ -317,6 +352,7 @@ func _reset_mechanics() -> void:
 	_mirror.stop()
 	_mirror_timer = null
 	_new_reflections = 0
+	_seals = _create_seals() if _phase == ArchivistPhase.Phase.SEALS else null
 	var phase_index := _get_main_phase_index()
 	if phase_index < 0:
 		return
@@ -328,7 +364,16 @@ func _reset_mechanics() -> void:
 	_mirror_timer = MechanicTimer.create(mirror.first_s, mirror.interval_s_by_phase[phase_index])
 
 
+func _create_seals() -> SealOrder:
+	var centers: Array[Vector2] = []
+	for tile in _gameplay.seals.tiles:
+		centers.append(_floor.get_center(tile))
+	return SealOrder.create(_gameplay.seals, centers, rng)
+
+
 func _advance_mechanics(delta_ms: float, player_center: Vector2) -> void:
+	if _seals != null:
+		_seals.advance(delta_ms)
 	_mirror.advance(delta_ms)
 	if _runes != null and _runes.advance(delta_ms, player_center):
 		_add_hit(MechanicHit.lethal(CombatMechanic.Kind.RUNE_WAVE))
@@ -356,6 +401,10 @@ func _get_held_state() -> ArchivistAnimation.State:
 			return ArchivistAnimation.State.SHIELD_LOOP
 	if is_showing_runes():
 		return ArchivistAnimation.State.RUNE_HOLD
+	if _seals != null and _seals.get_step() == SealOrder.Step.ANNOUNCE:
+		return ArchivistAnimation.State.ATTACK02
+	if _seals != null and _seals.get_step() == SealOrder.Step.SHOW:
+		return ArchivistAnimation.State.CHANNEL
 	return ArchivistAnimation.State.IDLE
 
 

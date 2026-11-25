@@ -201,8 +201,10 @@ script = ExtResource("s11")
 tiles = Array[Vector2i]([Vector2i(6,4), Vector2i(31,4), Vector2i(6,16), Vector2i(31,16)])
 hit_radius = 36.0
 hits = 8
+announce_s = 1.5
 order_step_s = 0.5
 backlash_hp_share = 0.3
+backlash_pause_s = 1.0
 
 [sub_resource type="Resource" id="pattern_1"]
 script = ExtResource("s12")

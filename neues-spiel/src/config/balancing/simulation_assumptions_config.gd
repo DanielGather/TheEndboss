@@ -32,6 +32,7 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.ARCHIVIST_BOLT: "archivist_bolt_dodge_chance",
 	CombatMechanic.Kind.RUNE_WAVE: "rune_wave_dodge_chance",
 	CombatMechanic.Kind.MIRROR_REFLECT: "mirror_reflect_dodge_chance",
+	CombatMechanic.Kind.SEAL_BACKLASH: "seal_backlash_dodge_chance",
 }
 
 @export_group("Durchläufe")
@@ -136,6 +137,8 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 @export var rune_wave_dodge_chance: float = 0.93
 ## Chance, nicht ins Spiegelschild zu schießen (0 bis 1). Startwert 0,9.
 @export var mirror_reflect_dodge_chance: float = 0.9
+## Chance, ein Siegel in der richtigen Reihenfolge zu treffen (0 bis 1). Startwert 0,95.
+@export var seal_backlash_dodge_chance: float = 0.95
 
 @export_group("Ausweichen: Dungeon")
 ## Chance, dem Schlag eines Nahkämpfers auszuweichen (0 bis 1). Startwert 0,7.

@@ -12,6 +12,8 @@ extends Resource
 @export var reverse_announcement: String = "Rückwärts!"
 ## Vor einem Spiegelschild.
 @export var mirror_announcement: String = "Spiegelschild!"
+## Vor den Siegeln.
+@export var seal_announcement: String = "Brich die Siegel in der richtigen Reihenfolge"
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
@@ -22,6 +24,12 @@ extends Resource
 @export var immune_text: String = "Immun"
 ## Text bei Treffern im Spiegelschild.
 @export var mirror_text: String = "Zurückgeworfen"
+## Text bei Treffern auf das richtige Siegel; Platzhalter `{hits}`, `{needed}`.
+@export var seal_progress_format: String = "{hits} / {needed}"
+## Text, wenn ein Siegel bricht.
+@export var seal_broken_text: String = "Gebrochen"
+## Text bei einem Treffer auf ein falsches Siegel.
+@export var seal_wrong_text: String = "Falsches Siegel!"
 
 @export_group("Regeln-Fenster")
 ## Titel des Fensters.
@@ -63,6 +71,16 @@ extends Resource
 	+ "auch mit Funkenschild und Unverwundbarkeit. Automatische Treffer werden nur "
 	+ "abgewehrt."
 )
+## Überschrift der Siegel.
+@export var seal_heading: String = "Siegel"
+## Beschreibung; Platzhalter `{count}`, `{hits}`, `{share}`, `{limit}`.
+@export var seal_description_format: String = (
+	"Zwischen Phase 1 und 2 leuchten {count} Siegel einmal in ihrer Reihenfolge "
+	+ "auf. Brich sie in dieser Reihenfolge: Jedes braucht {hits} Feuerbälle, "
+	+ "Schaden und automatische Treffer zählen nicht. Ein Treffer auf ein falsches "
+	+ "macht alle wieder ganz und kostet {share} % deines maximalen Lebens. Nach "
+	+ "{limit} s tötet dich der Archivar."
+)
 ## Überschrift der Phasen.
 @export var phases_heading: String = "Phasen nach Zeit"
 ## Eine Phase; Platzhalter `{section}`, `{start}`.
@@ -73,8 +91,9 @@ extends Resource
 	+ "{second} %. Danach prallen Treffer bis zur nächsten Phase ab („Geschützt“)."
 )
 ## Zwischenphasen.
-@export
-var immune_rule_text: String = "Zwischen den Phasen ist er immun. Fehlschüsse heilen ihn nie."
+@export var immune_rule_text: String = (
+	"Zwischen den Phasen ist er immun und du heilst nicht. " + "Fehlschüsse heilen ihn nie."
+)
 ## Überschrift der Wut.
 @export var enrage_heading: String = "Wut"
 ## Die Wut; Platzhalter `{time}`, `{warning}`.
@@ -114,6 +133,12 @@ func validate() -> Array[String]:
 		"reverse_announcement": [],
 		"mirror_announcement": [],
 		"mirror_text": [],
+		"seal_announcement": [],
+		"seal_progress_format": ["hits", "needed"],
+		"seal_broken_text": [],
+		"seal_wrong_text": [],
+		"seal_heading": [],
+		"seal_description_format": ["count", "hits", "share", "limit"],
 		"rune_heading": [],
 		"rune_description_format": ["gather"],
 		"rune_phase_format": ["section", "size", "length", "gap"],

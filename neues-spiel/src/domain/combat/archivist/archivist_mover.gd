@@ -21,6 +21,14 @@ static func tick(
 	return _steer(mover, delta_ms, target, config.speed, config.accel_s, bounds)
 
 
+## Ein Schritt zu einem festen Ort.
+static func move_to(
+	mover: BossMoverState, delta_ms: float, target: Vector2, config: ArchivistMovementConfig
+) -> BossMoverState:
+	var bounds := Rect2(mover.position, Vector2.ZERO).expand(target)
+	return _steer(mover, delta_ms, target, config.speed, config.accel_s, bounds)
+
+
 ## Ein Schritt neben das Raster einer Runenfolge, auf die nähere Seite.
 static func leave_grid(
 	mover: BossMoverState, delta_ms: float, grid: Rect2, config: ArchivistMovementConfig

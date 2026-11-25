@@ -17,6 +17,8 @@ enum Kind {
 	CAGE,
 	## Das Glied der Kette des Todesgriffs (Deathknight).
 	CHAIN,
+	## Ein Siegel des Archivars.
+	SEAL,
 }
 
 ## Die Nummer des Ziels; der Boss ordnet damit den Treffer zu (`take_damage_on`).
