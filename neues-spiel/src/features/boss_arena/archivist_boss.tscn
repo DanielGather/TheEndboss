@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/attacks/arcane_orb_effect.tscn" id="7_effect"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="8_bar"]
 [ext_resource type="Script" path="res://src/features/boss_arena/archivist/archivist_debug_overlay.gd" id="9_overlay"]
+[ext_resource type="Script" path="res://src/features/boss_arena/archivist/arena_floor_view.gd" id="10_floor"]
+[ext_resource type="TileSet" path="res://src/features/boss_arena/archivist/archivist_tile_set.tres" id="11_tiles"]
+[ext_resource type="Resource" path="res://src/config/archivist/archivist_floor_tiles.tres" id="12_floor_tiles"]
 
 [node name="ArchivistBoss" type="Node2D"]
 texture_filter = 1
@@ -16,8 +19,14 @@ script = ExtResource("1_script")
 gameplay_config = ExtResource("2_gameplay")
 visual_config = ExtResource("3_visual")
 ui_config = ExtResource("4_ui")
+floor_tiles = ExtResource("12_floor_tiles")
 bolt_view_scene = ExtResource("6_bolt")
 bolt_effect_scene = ExtResource("7_effect")
+
+[node name="FloorView" type="TileMapLayer" parent="."]
+unique_name_in_owner = true
+tile_set = ExtResource("11_tiles")
+script = ExtResource("10_floor")
 
 [node name="Body" parent="." instance=ExtResource("5_body")]
 unique_name_in_owner = true

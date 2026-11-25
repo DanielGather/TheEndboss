@@ -51,8 +51,7 @@ static func trigger_archivist(
 	arena.get_blink().cooldown.start_ms(0.0)
 	arena.player_hp_changed.emit(vitals.hp, vitals.max_hp)
 	if ArchivistSection.moves_player(boss.get_state().get_section()):
-		var player := arena.get_node("%Player") as PlayerCharacter
-		player.place_at(arena.arena_config.get_player_start_position())
+		boss.request_player_relocation(arena.arena_config.get_player_start_position())
 
 
 ## Das Ergebnis eines Kampfs mit Sprung: nur der Bildschirm, nichts gebucht, keine Beute.

@@ -151,6 +151,7 @@ func test_a_jump_restores_the_player() -> void:
 	assert_eq(vitals.hp, vitals.max_hp)
 	assert_true(arena.get_blink().is_ready())
 	assert_eq(vitals.get_invulnerability_remaining_ms(), 1000.0)
+	_frames(arena, 1)
 	assert_eq(player_of(arena).position, PLAYER_START_HERE)
 
 
@@ -161,8 +162,31 @@ func test_the_enrage_test_leaves_the_player_where_he_is() -> void:
 	BossArenaDebug.trigger_archivist(
 		ArchivistBoss.DebugTrigger.JUMP, ArchivistSection.Section.ENRAGE_TEST, arena
 	)
+	_frames(arena, 1)
 
 	assert_eq(player_of(arena).position, Vector2(100.0, 100.0))
+
+
+func test_the_enrage_kills_past_shield_and_feather() -> void:
+	var arena := _build()
+	_state_of(arena).jump_to(ArchivistSection.Section.ENRAGE_TEST)
+	arena.get_player_vitals().grant_invulnerability(60000.0)
+	_frames(arena, 105)
+
+	assert_eq(arena.get_player_vitals().hp, 0.0)
+
+
+func test_the_floor_is_made_of_tiles() -> void:
+	var arena := _build()
+	var view := _boss_of(arena).get_node("%FloorView") as ArenaFloorView
+
+	assert_eq(view.get_used_rect(), Rect2i(0, 0, 38, 21))
+	assert_eq(view.scale, Vector2(3.0, 3.0))
+	assert_eq(view.get_index(), 0, "unter allem anderen")
+	_state_of(arena).get_floor().set_cell(Vector2i(5, 5), ArenaFloor.CellKind.VOID)
+	view.show_floor(_state_of(arena).get_floor(), _boss_of(arena).floor_tiles)
+	assert_eq(view.get_cell_atlas_coords(Vector2i(5, 4)), Vector2i(4, 1))
+	assert_eq(view.get_cell_atlas_coords(Vector2i(5, 5)).y, 0)
 
 
 func test_the_jump_list_is_closed_at_first_and_greys_out_what_is_missing() -> void:

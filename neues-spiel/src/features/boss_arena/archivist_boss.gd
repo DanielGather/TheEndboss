@@ -28,6 +28,8 @@ enum DebugTrigger {
 @export var visual_config: ArchivistVisualConfig
 ## Texte.
 @export var ui_config: ArchivistUiConfig
+## Die Kacheln des Bodens.
+@export var floor_tiles: ArenaFloorTilesConfig
 ## Die Szene eines Runengeschosses (`ArcaneOrbView`).
 @export var bolt_view_scene: PackedScene
 ## Die Szene eines kurzen Effekts (`ArcaneOrbEffect`): Einschlag und Blitz.
@@ -41,11 +43,14 @@ var _profile: PlayerCombatProfile = PlayerCombatProfile.create(1.0, 1.0, 1.0, 1.
 var _bolt_arts: Dictionary[ArchivistPhase.Phase, ArcaneOrbArt] = {}
 ## Je Phase die Ansichten ihrer Geschosse nach Nummer.
 var _bolt_views: Dictionary[ArchivistPhase.Phase, Dictionary] = {}
+## Wohin die Figur im nächsten Frame gesetzt wird; `Vector2.INF` = nirgends.
+var _relocation: Vector2 = Vector2.INF
 var _is_debug_visible: bool = false
 var _has_announced_opening: bool = false
 var _has_announced_enrage: bool = false
 var _has_announced_defeat: bool = false
 
+@onready var _floor_view: ArenaFloorView = %FloorView
 @onready var _body: ArchivistBody = %Body
 @onready var _bolts: Node2D = %Bolts
 @onready var _bolt_effects: Node2D = %BoltEffects
@@ -72,6 +77,7 @@ func begin(start_position: Vector2) -> void:
 	for phase in _state.get_bolts():
 		_bolt_arts[phase] = ArcaneOrbArt.build(gameplay_config.bolt.get_for_phase(phase))
 		_bolt_views[phase] = {}
+	_floor_view.show_floor(_state.get_floor(), floor_tiles)
 	_sync_body_and_bar()
 
 
@@ -135,6 +141,25 @@ func get_max_hp() -> float:
 	return _state.get_max_hp()
 
 
+func get_floor() -> ArenaFloor:
+	return _state.get_floor() if _state != null else null
+
+
+func pull_mechanic_hits() -> Array[MechanicHit]:
+	return _state.pull_mechanic_hits() if _state != null else [] as Array[MechanicHit]
+
+
+## Setzt die Figur im nächsten Frame an diesen Ort.
+func request_player_relocation(target: Vector2) -> void:
+	_relocation = target
+
+
+func pull_player_relocation() -> Vector2:
+	var target := _relocation
+	_relocation = Vector2.INF
+	return target
+
+
 func find_feasibility_problems(baseline: PlayerBaseline) -> Array[String]:
 	return ArchivistFeasibility.find_problems(gameplay_config, baseline)
 
@@ -183,6 +208,8 @@ func _jump_to(section: ArchivistSection.Section) -> void:
 	_state.jump_to(section)
 	_has_announced_opening = true
 	_has_announced_enrage = false
+	_relocation = Vector2.INF
+	_floor_view.show_floor(_state.get_floor(), floor_tiles)
 	_sync_body_and_bar()
 	_sync_bolt_views()
 	debug_jumped.emit()
