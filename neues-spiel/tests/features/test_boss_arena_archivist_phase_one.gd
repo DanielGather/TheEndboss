@@ -50,6 +50,7 @@ func test_the_debug_button_shows_a_rune_sequence_with_its_solution() -> void:
 	(_controls_of(arena).get_mechanic_buttons()[0] as Button).pressed.emit()
 	_frames(arena, 1)
 	assert_eq(view.get_fields().size(), 9)
+	assert_true(view.get_fields()[0].show_behind_parent, "der Takt-Ring liegt darüber")
 	assert_false(view.is_reverse_shown())
 	assert_eq((arena.get_node("%Announcement") as Label).text, "Der Archivar öffnet das Buch")
 	assert_false(view.get_solution_labels()[0].visible)
@@ -95,3 +96,31 @@ func test_only_fireballs_are_thrown_back() -> void:
 	assert_almost_eq(vitals.hp, vitals.max_hp * 0.9, 0.2)
 	assert_eq(_state_of(arena).get_hp(), _state_of(arena).get_max_hp())
 	assert_true((_boss_of(arena).get_node("%MirrorView") as MirrorShieldView).is_reflect_shown())
+
+
+func test_the_invulnerable_key_survives_wave_and_mirror() -> void:
+	var arena := _build()
+	_press(arena, &"debug_invulnerable")
+	_state_of(arena).start_runes()
+	_frames(arena, 85)
+	_state_of(arena).start_mirror()
+	_frames(arena, 12)
+	arena._on_fireball_hit(Vector2.ZERO, DamageRoll.create(10.0, false), 0)
+	_frames(arena, 1)
+	assert_true(arena.get_player_vitals().is_alive())
+	assert_eq(arena.get_player_vitals().hp, arena.get_player_vitals().max_hp)
+
+
+func test_a_defeated_boss_has_no_waves_left() -> void:
+	var arena := _build()
+	_state_of(arena).jump_to(ArchivistSection.Section.DARKNESS)
+	_state_of(arena).start_runes()
+	_frames(arena, 5)
+	_boss_of(arena).take_damage(1000.0)
+	_frames(arena, 1)
+	var view := _boss_of(arena).get_node("%RuneView") as RuneSequenceView
+	assert_eq(view.get_fields().size(), 0)
+	assert_eq(_boss_of(arena).get_body().modulate.a, 1.0)
+	_frames(arena, 130)
+	assert_true(arena.get_player_vitals().is_alive())
+	assert_eq(_boss_of(arena).get_body().get_animation_name(), &"death")

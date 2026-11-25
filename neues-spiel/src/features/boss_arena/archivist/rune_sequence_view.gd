@@ -91,6 +91,8 @@ func _rebuild(runes: RuneSequence, arena_size: Vector2, reverse_text: String) ->
 		var sprite := AnimatedSprite2D.new()
 		sprite.sprite_frames = _frames
 		sprite.position = rect.get_center()
+		# Der Takt-Ring wird im `_draw` darüber gezeichnet.
+		sprite.show_behind_parent = true
 		sprite.scale = rect.size / _config.frame_size
 		sprite.play(ArchivistRuneVisualConfig.CLIP_REST)
 		add_child(sprite)
