@@ -5,8 +5,8 @@ extends RefCounted
 ## Ton, damit man sich die Folge auch mit den Ohren merkt. Treffer, Wellen und Schläge spielt die
 ## Szene dort, wo sie sie zeigt.
 
-## Um so viel höher klingt jedes weitere Runenfeld (Anteil der Tonhöhe).
-var _rune_pitch_step: float = 0.0
+## Die Tonleiter der Runenfelder, in Halbtönen.
+var _rune_semitones: Array[int] = []
 var _runes: RuneSequence = null
 var _lit_field: int = -1
 var _lit_count: int = 0
@@ -15,12 +15,13 @@ var _is_sign_shown: bool = false
 var _has_cracked_all: bool = false
 var _pattern: int = -1
 var _phase: ArchivistPhase.Phase = ArchivistPhase.Phase.OPENING
+var _is_music_dark: bool = false
 var _enrage_second: int = -1
 
 
-static func create(rune_pitch_step: float) -> ArchivistCues:
+static func create(rune_semitones: Array[int]) -> ArchivistCues:
 	var cues := ArchivistCues.new()
-	cues._rune_pitch_step = rune_pitch_step
+	cues._rune_semitones = rune_semitones
 	return cues
 
 
@@ -55,7 +56,8 @@ func _observe_runes(runes: RuneSequence) -> void:
 		return
 	if _lit_count == 0 and runes.is_reversed():
 		AudioService.play(SoundEvent.Id.ARCHIVIST_RUNE_REVERSE)
-	var pitch := 1.0 + _lit_count * _rune_pitch_step
+	var note := _rune_semitones[mini(_lit_count, _rune_semitones.size() - 1)]
+	var pitch := pow(2.0, note / 12.0)
 	AudioService.play(SoundEvent.Id.ARCHIVIST_RUNE_LIT, pitch)
 	_lit_count += 1
 
@@ -70,6 +72,17 @@ func _observe_escape(state: ArchivistState) -> void:
 	if _phase == ArchivistPhase.Phase.ESCAPE_MAZE and phase == ArchivistPhase.Phase.DARKNESS:
 		AudioService.play(SoundEvent.Id.ARCHIVIST_MAZE_EXIT)
 	_phase = phase
+	_switch_music(phase == ArchivistPhase.Phase.DARKNESS)
+
+
+## In der letzten Phase wird die Musik bedrohlich. Den Beginn setzt die Hauptszene.
+func _switch_music(is_dark: bool) -> void:
+	if is_dark == _is_music_dark:
+		return
+	_is_music_dark = is_dark
+	AudioService.set_ambience(
+		AmbienceScene.Id.BOSS_ARCHIVIST_DARK if is_dark else AmbienceScene.Id.BOSS_ARCHIVIST
+	)
 
 
 ## Ein Schlag je Sekunde, solange die Wut naht.

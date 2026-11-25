@@ -9,7 +9,7 @@ Ein neuer Sound ist ein Eintrag in `src/config/audio/audio_config.tres`, ohne Co
 2. **Loops: Import-Tab.** Datei im Godot-Editor markieren, im Reiter „Import“ `Loop` einschalten, „Neu importieren“. Bei kurzen Effekten bleibt `Loop` aus.
 3. **In die Config eintragen.** `audio_config.tres` im Inspector öffnen:
    - Ereignis: unter `Ereignisse` den Eintrag des Ereignisses (zum Beispiel `UI_CONFIRM`) aufklappen und die Datei in `streams` ziehen. Mehrere Dateien sind Varianten: Es wird zufällig gewählt, nie zweimal dieselbe hintereinander.
-   - Ambiente: unter `Ambiente` den Eintrag des Bildschirms (`WORKSHOP`, `JEWELER`, `DUNGEON`, `BOSS_WARLOCK`, `BOSS_DEATHKNIGHT`) aufklappen und die Datei in `stream` ziehen.
+   - Ambiente: unter `Ambiente` den Eintrag des Bildschirms (`WORKSHOP`, `JEWELER`, `DUNGEON`, `BOSS_WARLOCK`, `BOSS_DEATHKNIGHT`, `BOSS_ARCHIVIST`, `BOSS_ARCHIVIST_DARK`) aufklappen und die Datei in `stream` ziehen.
 4. **Einstellen.** Pro Ereignis: `bus` (Kanal `SFX` oder `UI`), `volume_db` (Grundlautstärke, negativ = leiser), `pitch_min`/`pitch_max` (zufällige Tonhöhe, zum Beispiel 0,92 bis 1,08), `max_voices` (wie viele gleichzeitig), `min_interval_ms` (Mindestabstand zwischen zwei Starts), `priority` und `when_full` (was bei vollen Stimmen passiert), `max_length_ms` und `fade_out_ms` (zu lange Dateien abschneiden und ausblenden). Bei häufigen Ereignissen (Treffer, Tod) `max_voices` klein halten (zum Beispiel 4), sonst wird es Lärm-Brei.
 5. **Lizenz eintragen.** Eine Zeile in `docs/asset-lizenzen.md`, Abschnitt „Sounds“ (Quelle und Lizenz, sonst `ungeklärt`).
 6. **Prüfen.** `powershell -File tools/run_tests.ps1`: `AudioConfig.validate()` meldet doppelte Ereignisse und ungültige Werte.

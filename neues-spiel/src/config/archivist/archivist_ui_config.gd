@@ -42,8 +42,9 @@ extends Resource
 @export var announcement_margin: float = 16.0
 
 @export_group("Töne")
-## Um so viel höher klingt jedes weitere leuchtende Runenfeld (Anteil der Tonhöhe).
-@export var rune_pitch_step: float = 0.12
+## Die Tonleiter der leuchtenden Runenfelder: Halbtöne über dem Grundton, steigend. Längere Folgen
+## bleiben auf dem letzten Ton.
+@export var rune_semitones: Array[int] = [0, 3, 5, 7, 10, 12]
 
 @export_group("Abgewehrte Treffer")
 ## Text bei Treffern, solange er an seiner Phasengrenze geschützt ist.
@@ -243,9 +244,11 @@ func get_section_name(section: ArchivistSection.Section) -> String:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	for property_name: String in ["announcement_offset", "announcement_margin", "rune_pitch_step"]:
+	for property_name: String in ["announcement_offset", "announcement_margin"]:
 		var amount: float = get(property_name)
 		problems.append_array(ConfigChecks.find_non_negative_problems(property_name, amount))
+	if rune_semitones.is_empty():
+		problems.append("rune_semitones braucht mindestens einen Ton.")
 	if announcement_font_size < 1:
 		problems.append("announcement_font_size ist zu klein.")
 	var templates: Dictionary[String, PackedStringArray] = {

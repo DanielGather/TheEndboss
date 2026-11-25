@@ -16,6 +16,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ui/chest_collect.wav" id="14_chest_collect"]
 [ext_resource type="AudioStream" path="res://assets/audio/ui/chest_open.wav" id="15_chest_open"]
 [ext_resource type="AudioStream" path="res://assets/audio/spells/rare_drop.wav" id="16_rare_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/dungeon_crypt.ogg" id="amb_dungeon_crypt"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/archivist.ogg" id="amb_archivist"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/archivist_dark.ogg" id="amb_archivist_dark"]
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/rune_lit.wav" id="a_rune_lit"]
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/rune_reverse.wav" id="a_rune_reverse"]
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/mirror_up.wav" id="a_mirror_up"]
@@ -33,6 +36,7 @@ scene = 2
 [sub_resource type="Resource" id="Resource_d2buq"]
 script = ExtResource("1_eyu5n")
 scene = 3
+stream = ExtResource("amb_dungeon_crypt")
 
 [sub_resource type="Resource" id="Resource_ynrgl"]
 script = ExtResource("1_eyu5n")
@@ -286,7 +290,7 @@ fade_out_ms = 300
 script = ExtResource("2_oxm7l")
 event = 46
 streams = Array[AudioStream]([ExtResource("a_rune_lit")])
-max_voices = 2
+max_voices = 4
 priority = 6
 
 [sub_resource type="Resource" id="Resource_archivist_rune_reverse"]
@@ -416,7 +420,21 @@ streams = Array[AudioStream]([ExtResource("13_chest_drop")])
 max_voices = 1
 priority = 7
 
+[sub_resource type="Resource" id="Resource_amb_archivist"]
+script = ExtResource("1_eyu5n")
+scene = 6
+stream = ExtResource("amb_archivist")
+fade_in_ms = 2000
+fade_out_ms = 1500
+
+[sub_resource type="Resource" id="Resource_amb_archivist_dark"]
+script = ExtResource("1_eyu5n")
+scene = 7
+stream = ExtResource("amb_archivist_dark")
+fade_in_ms = 2500
+fade_out_ms = 1500
+
 [resource]
 script = ExtResource("4_sy7qb")
 events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full"), SubResource("Resource_goblin_spawn"), SubResource("Resource_goblin_escape"), SubResource("Resource_chest_drop"), SubResource("Resource_chest_collect"), SubResource("Resource_chest_open"), SubResource("Resource_rare_drop"), SubResource("Resource_essence_merged"), SubResource("Resource_gold_earned"), SubResource("Resource_gold_spent"), SubResource("Resource_archivist_rune_lit"), SubResource("Resource_archivist_rune_reverse"), SubResource("Resource_archivist_rune_wave"), SubResource("Resource_archivist_mirror_up"), SubResource("Resource_archivist_mirror_reflect"), SubResource("Resource_archivist_sign_shown"), SubResource("Resource_archivist_crystal_broken"), SubResource("Resource_archivist_sigil_collapse"), SubResource("Resource_archivist_seal_hit"), SubResource("Resource_archivist_seal_broken"), SubResource("Resource_archivist_plate_crack"), SubResource("Resource_archivist_fall"), SubResource("Resource_archivist_corridor_pattern"), SubResource("Resource_archivist_maze_exit"), SubResource("Resource_archivist_lantern_lit"), SubResource("Resource_archivist_enrage_tick")])
-ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd")])
+ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd"), SubResource("Resource_amb_archivist"), SubResource("Resource_amb_archivist_dark")])

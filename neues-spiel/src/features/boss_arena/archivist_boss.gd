@@ -139,7 +139,7 @@ func begin(start_position: Vector2) -> void:
 		tier_modifiers.target_hp_multiplier
 	)
 	_state.rng = rng
-	_cues = ArchivistCues.create(ui_config.rune_pitch_step)
+	_cues = ArchivistCues.create(ui_config.rune_semitones)
 	for phase in _state.get_bolts():
 		_bolt_arts[phase] = ArcaneOrbArt.build(gameplay_config.bolt.get_for_phase(phase))
 		_bolt_views[phase] = {}

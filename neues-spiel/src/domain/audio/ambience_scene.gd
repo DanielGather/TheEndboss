@@ -9,6 +9,9 @@ enum Id {
 	DUNGEON,
 	BOSS_WARLOCK,
 	BOSS_DEATHKNIGHT,
+	BOSS_ARCHIVIST,
+	## Seine letzte Phase.
+	BOSS_ARCHIVIST_DARK,
 }
 
 

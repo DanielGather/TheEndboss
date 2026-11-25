@@ -53,7 +53,8 @@ func test_every_lit_rune_sounds_higher_than_the_one_before() -> void:
 			pitches.append(voice_player.pitch_scale)
 	pitches.sort()
 	assert_eq(pitches.size(), 3)
-	assert_almost_eq(pitches[2], 1.36, 0.001)
+	assert_almost_eq(pitches[0], pow(2.0, 3.0 / 12.0), 0.001)
+	assert_almost_eq(pitches[2], pow(2.0, 7.0 / 12.0), 0.001)
 
 
 func test_waves_mirror_and_reflections_sound() -> void:
@@ -120,3 +121,10 @@ func test_backwards_stands_over_the_grid_only() -> void:
 	assert_eq(_voices(SoundEvent.Id.ARCHIVIST_RUNE_REVERSE), 1)
 	assert_has(announcements, _boss.ui_config.rune_announcement)
 	assert_does_not_have(announcements, _boss.ui_config.reverse_announcement)
+
+
+func test_the_last_phase_brings_the_dark_music() -> void:
+	_jump(ArchivistSection.Section.DARKNESS)
+	assert_eq(AudioService.get_current_ambience_scene(), AmbienceScene.Id.BOSS_ARCHIVIST_DARK)
+	_jump(ArchivistSection.Section.DECAY)
+	assert_eq(AudioService.get_current_ambience_scene(), AmbienceScene.Id.BOSS_ARCHIVIST)

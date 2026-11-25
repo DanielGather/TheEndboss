@@ -75,8 +75,26 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 			as Array[SoundEvent.Id]
 		)
 	)
+	var scenes_with_music: Array[AmbienceScene.Id] = []
 	for ambience_def in config.ambiences:
-		assert_null(ambience_def.stream, AmbienceScene.get_key_name(ambience_def.scene))
+		if ambience_def.stream == null:
+			continue
+		scenes_with_music.append(ambience_def.scene)
+		assert_true(
+			(ambience_def.stream as AudioStreamOggVorbis).loop,
+			"%d läuft im Kreis" % ambience_def.scene
+		)
+	assert_eq(
+		scenes_with_music,
+		(
+			[
+				AmbienceScene.Id.DUNGEON,
+				AmbienceScene.Id.BOSS_ARCHIVIST,
+				AmbienceScene.Id.BOSS_ARCHIVIST_DARK,
+			]
+			as Array[AmbienceScene.Id]
+		)
+	)
 
 
 func test_the_level_up_event_plays_on_the_sfx_bus() -> void:

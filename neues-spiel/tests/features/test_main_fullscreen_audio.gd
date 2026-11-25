@@ -35,6 +35,15 @@ func test_the_deathknight_arena_plays_the_deathknight_ambience() -> void:
 	assert_eq(AudioService.get_current_ambience_scene(), AmbienceScene.Id.BOSS_DEATHKNIGHT)
 
 
+func test_the_archivist_arena_plays_the_archivist_ambience() -> void:
+	AudioTestHelper.install_probe([])
+	var main := build_main()
+
+	_open_arena(main, 3)
+
+	assert_eq(AudioService.get_current_ambience_scene(), AmbienceScene.Id.BOSS_ARCHIVIST)
+
+
 func test_closing_the_arena_brings_back_the_ambience_of_the_panel() -> void:
 	AudioTestHelper.install_probe([])
 	var main := build_main()
