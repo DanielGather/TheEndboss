@@ -43,6 +43,8 @@ enum DebugTrigger {
 @export var rune_visual_config: ArchivistRuneVisualConfig
 ## Optik des Spiegelschilds.
 @export var mirror_visual_config: ArchivistMirrorVisualConfig
+## Optik der Siegel.
+@export var seal_visual_config: ArchivistSealVisualConfig
 
 ## Ist die Lösung eingeblendet (Debug-Taste C)?
 var is_solution_visible: bool = false
@@ -62,9 +64,13 @@ var _has_announced_defeat: bool = false
 var _announced_runes: RuneSequence = null
 var _has_announced_reverse: bool = false
 var _announced_mirror_step: MirrorShield.Step = MirrorShield.Step.OFF
+var _announced_seals: SealOrder = null
+## Text des Feuerballs, der gerade ein Siegel getroffen hat; leer bei automatischen Treffern.
+var _seal_hit_text: String = ""
 
 @onready var _floor_view: ArenaFloorView = %FloorView
 @onready var _rune_view: RuneSequenceView = %RuneView
+@onready var _seals_view: SealsView = %SealsView
 @onready var _mirror_view: MirrorShieldView = %MirrorView
 @onready var _body: ArchivistBody = %Body
 @onready var _bolts: Node2D = %Bolts
@@ -79,6 +85,7 @@ func _ready() -> void:
 	_body.setup(visual_config)
 	_rune_view.setup(rune_visual_config)
 	_mirror_view.setup(mirror_visual_config)
+	_seals_view.setup(seal_visual_config)
 	_health_bar.setup(visual_config.health_bar)
 	_debug_overlay.setup(visual_config)
 
@@ -135,10 +142,27 @@ func heals_on_player_miss() -> bool:
 	return false
 
 
-## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“.
-func deflect_hit(_target_id: int, _hit_position: Vector2) -> String:
+## Der Boss und die Siegel (diese erst nach dem Zeigen).
+func get_targets() -> Array[CombatTarget]:
+	var targets := super.get_targets()
+	if _state != null and _state.get_seals() != null:
+		targets.append_array(_state.get_seals().get_targets(BOSS_TARGET_ID + 1))
+	return targets
+
+
+## In den Zwischenphasen heilt die Figur nicht.
+func get_player_healing_multiplier() -> float:
+	return _state.get_player_healing_multiplier() if _state != null else 1.0
+
+
+## In den Zwischenphasen „Immun“, an der Phasengrenze „Geschützt“; an Siegeln der Stand.
+func deflect_hit(target_id: int, _hit_position: Vector2) -> String:
 	if _state == null:
 		return ""
+	if target_id != BOSS_TARGET_ID:
+		var seal_text := _seal_hit_text if _seal_hit_text != "" else ui_config.immune_text
+		_seal_hit_text = ""
+		return seal_text
 	if _state.is_immune():
 		return ui_config.immune_text
 	if _state.get_mirror().is_active():
@@ -153,10 +177,14 @@ func get_contact_hitboxes() -> Array[CircleHitbox]:
 	return super.get_contact_hitboxes()
 
 
-## Im Spiegelschild wirft er den Feuerball zurück.
-func register_fireball_hit(_target_id: int) -> void:
-	if _state != null:
+## Im Spiegelschild wirft er den Feuerball zurück; an Siegeln zählt der Treffer.
+func register_fireball_hit(target_id: int) -> void:
+	if _state == null:
+		return
+	if target_id == BOSS_TARGET_ID:
 		_state.reflect_fireball()
+		return
+	_hit_seal(target_id - BOSS_TARGET_ID - 1)
 
 
 func get_hitbox() -> CircleHitbox:
@@ -272,6 +300,10 @@ func _announce() -> void:
 	if mirror_step != _announced_mirror_step and mirror_step == MirrorShield.Step.ANNOUNCE:
 		announced.emit(ui_config.mirror_announcement)
 	_announced_mirror_step = mirror_step
+	if _state.get_seals() != _announced_seals:
+		_announced_seals = _state.get_seals()
+		if _announced_seals != null:
+			announced.emit(ui_config.seal_announcement)
 
 
 ## Die Ansage einer neuen Folge; beginnt sie zu leuchten und gilt sie rückwärts, auch das.
@@ -302,6 +334,13 @@ func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: V
 	)
 	if has_wave:
 		shake_requested.emit(rune_visual_config.shake_px, rune_visual_config.shake_ms)
+	_seals_view.show_seals(
+		_state.get_seals(),
+		delta_ms,
+		_state.get_position(),
+		_state.get_phase_remaining_ms(),
+		is_solution_visible
+	)
 	_mirror_view.show_mirror(
 		_state.get_mirror(),
 		_state.get_position(),
@@ -309,6 +348,21 @@ func _sync_mechanic_views(delta_ms: float, player_center: Vector2, arena_size: V
 		delta_ms,
 		_state.consume_reflections() > 0
 	)
+
+
+func _hit_seal(seal: int) -> void:
+	var hit_result := _state.hit_seal(seal)
+	_seals_view.play_hit(seal, hit_result)
+	match hit_result:
+		SealOrder.HitResult.HIT:
+			_seal_hit_text = ui_config.seal_progress_format.format(
+				{"hits": _state.get_seals().get_hits(), "needed": gameplay_config.seals.hits}
+			)
+		SealOrder.HitResult.BROKEN:
+			_seal_hit_text = ui_config.seal_broken_text
+		SealOrder.HitResult.BACKLASH:
+			_seal_hit_text = ui_config.seal_wrong_text
+			shake_requested.emit(seal_visual_config.shake_px, seal_visual_config.shake_ms)
 
 
 func _show_debug() -> void:
@@ -374,5 +428,6 @@ func _announce_defeat() -> void:
 			_remove_bolt_view(_bolt_views[phase], orb_id)
 	_rune_view.show_runes(null, Vector2.ZERO, 0.0, "", false)
 	_mirror_view.visible = false
+	_seals_view.clear()
 	_body.modulate.a = 1.0
 	defeated.emit()

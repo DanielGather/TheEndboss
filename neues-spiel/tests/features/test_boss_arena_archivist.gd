@@ -111,13 +111,14 @@ func test_the_debug_actions_exist_with_their_keys() -> void:
 func test_the_next_key_goes_round_and_announces_the_section() -> void:
 	var arena := _build()
 	var sections: Array[ArchivistSection.Section] = []
-	for press in 4:
+	for press in 5:
 		_press(arena, &"debug_archivist_next_section")
 		sections.append(_state_of(arena).get_section())
 	assert_eq(
 		sections,
 		(
 			[
+				ArchivistSection.Section.SEALS,
 				ArchivistSection.Section.DECAY,
 				ArchivistSection.Section.DARKNESS,
 				ArchivistSection.Section.ENRAGE_TEST,
@@ -136,7 +137,7 @@ func test_the_restart_key_begins_the_section_again() -> void:
 
 	_press(arena, &"debug_archivist_restart_section")
 
-	assert_almost_eq(_state_of(arena).get_fight_ms(), 160000.0, 0.01)
+	assert_almost_eq(_state_of(arena).get_fight_ms(), 120000.0, 0.01)
 
 
 func test_a_jump_restores_the_player() -> void:
@@ -198,11 +199,11 @@ func test_the_jump_list_is_closed_at_first_and_greys_out_what_is_missing() -> vo
 
 	var buttons := controls.get_section_buttons()
 	assert_eq(buttons.size(), 7)
-	assert_eq((buttons[1] as Button).text, "Siegel (kommt in Etappe 4)")
+	assert_eq((buttons[1] as Button).text, "Siegel")
 	for index in buttons.size():
 		var button := buttons[index] as Button
 		assert_eq(button.focus_mode, Control.FOCUS_NONE)
-		assert_eq(button.disabled, index in [1, 3, 4], button.text)
+		assert_eq(button.disabled, index in [3, 4], button.text)
 	assert_eq(controls.get_mechanic_buttons().size(), 7)
 	for index in 7:
 		var button := controls.get_mechanic_buttons()[index] as Button
