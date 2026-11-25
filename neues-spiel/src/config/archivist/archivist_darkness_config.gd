@@ -21,23 +21,16 @@ extends Resource
 @export var rune_hint_alpha: float = 0.15
 
 @export_group("Laternen")
-## Die Kacheln der Laternen.
-@export var lantern_tiles: Array[Vector2i] = [
-	Vector2i(4, 3),
-	Vector2i(19, 1),
-	Vector2i(33, 3),
-	Vector2i(4, 17),
-	Vector2i(20, 18),
-	Vector2i(33, 17)
-]
+## Die Kacheln der Laternen: knapp über und knapp unter dem Runenraster von Phase 3.
+@export var lantern_tiles: Array[Vector2i] = [Vector2i(17, 5), Vector2i(20, 18)]
 ## Lichtkreis einer brennenden Laterne in Einheiten.
-@export var lantern_light_radius: float = 320.0
+@export var lantern_light_radius: float = 450.0
 ## Radius ihres Trefferkreises in Einheiten.
 @export var lantern_hit_radius: float = 34.0
 ## So weit bleiben Kristalle von Laternen weg (Einheiten).
 @export var crystal_clearance: float = 130.0
 ## Brenndauer in Sekunden.
-@export var burn_s: float = 10.0
+@export var burn_s: float = 30.0
 ## Abklingzeit nach dem Erlöschen in Sekunden.
 @export var cooldown_s: float = 4.0
 

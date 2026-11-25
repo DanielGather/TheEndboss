@@ -173,7 +173,7 @@ interval_s = 45.0
 first_s_decay = 30.0
 first_s_darkness = 35.0
 announce_s = 1.0
-show_s = 0.7
+show_s = 2.2
 delay_s = 20.0
 window_s = 8.0
 sign_count = 6
@@ -288,9 +288,9 @@ fallback_alpha = 0.5
 max_lights = 16
 player_light_radius = 140.0
 boss_light_radius = 90.0
-lantern_tiles = Array[Vector2i]([Vector2i(4,3), Vector2i(19,1), Vector2i(33,3), Vector2i(4,17), Vector2i(20,18), Vector2i(33,17)])
-lantern_light_radius = 320.0
-burn_s = 10.0
+lantern_tiles = Array[Vector2i]([Vector2i(17,5), Vector2i(20,18)])
+lantern_light_radius = 450.0
+burn_s = 30.0
 cooldown_s = 4.0
 
 [sub_resource type="Resource" id="feasibility"]

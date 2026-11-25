@@ -76,7 +76,7 @@ func test_there_is_one_hard_version_without_tiers() -> void:
 	for phase in gameplay.rune_sequence.phases:
 		lengths.append(phase.length)
 	assert_eq(lengths, [4, 5, 6] as Array[int])
-	assert_eq(gameplay.sigil.show_s, 0.7)
+	assert_eq(gameplay.sigil.show_s, 2.2)
 	assert_eq(gameplay.seals.order_step_s, 0.5)
 	assert_eq(gameplay.darkness.player_light_radius, 140.0)
 	assert_eq(gameplay.maze.beam_speed, 170.0)

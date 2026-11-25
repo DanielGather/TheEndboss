@@ -155,14 +155,14 @@ func test_the_boss_stands_still_and_shows_the_sign() -> void:
 	_run(1.2)
 	assert_eq(state.get_position(), position)
 	assert_eq(state.get_animation().held_state, ArchivistAnimation.State.CHANNEL)
-	_run(0.6)
+	_run(2.1)
 	assert_eq(state.get_animation().held_state, ArchivistAnimation.State.IDLE)
 
 
 func test_wrong_crystals_and_the_time_limit_kill() -> void:
 	state.jump_to(ArchivistSection.Section.OPENING)
 	state.start_sigil()
-	_run(21.8)
+	_run(23.3)
 	assert_eq(state.get_object_targets().size(), 4)
 	state.pull_mechanic_hits()
 	var wrong := (state.get_sigil().get_right_crystal() + 1) % 4
@@ -175,7 +175,7 @@ func test_wrong_crystals_and_the_time_limit_kill() -> void:
 	assert_null(state.get_sigil())
 
 	state.start_sigil()
-	_run(29.0)
+	_run(30.5)
 	state.pull_mechanic_hits()
 	_run(1.0)
 	assert_eq(state.pull_mechanic_hits()[0].mechanic, CombatMechanic.Kind.SIGIL_COLLAPSE)
@@ -186,7 +186,7 @@ func test_the_crystals_stay_away_from_the_edge() -> void:
 		state.jump_to(ArchivistSection.Section.OPENING)
 		state.rng.seed = seed_value
 		state.start_sigil()
-		_run(21.8)
+		_run(23.3)
 		for target in state.get_object_targets():
 			assert_true(Rect2(Vector2.ZERO, ARENA).grow(-150.0).has_point(target.hitbox.center))
 
@@ -215,7 +215,7 @@ func test_the_simulated_figure_breaks_the_right_crystal_on_whole_ground() -> voi
 		boss._state.advance(50.0, player, ARENA)
 	assert_eq(boss._state.get_collapse().get_whole_centers().size(), 84)
 	boss._state.start_sigil()
-	for step in 440:
+	for step in 470:
 		boss._state.advance(50.0, player, ARENA)
 	for hit in 3:
 		var aimed := boss.choose_aim_target()

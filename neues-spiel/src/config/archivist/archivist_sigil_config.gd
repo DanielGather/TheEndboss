@@ -12,7 +12,7 @@ extends Resource
 ## Zeit zwischen der Ansage und dem Zeichen in Sekunden.
 @export var announce_s: float = 1.0
 ## So lange ist das Zeichen zu sehen (Sekunden).
-@export var show_s: float = 0.7
+@export var show_s: float = 2.2
 ## Zeit zwischen Zeichen und Kristallen in Sekunden.
 @export var delay_s: float = 20.0
 ## Zeit zum Zerstören des richtigen Kristalls in Sekunden.

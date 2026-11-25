@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu (PRD Boss4_Archivar, Abschnitte 5.6 und 15): Laternen und Lichtkreise. Figur 140, Archivar 90,
-# Laterne 320 für 10 s, danach 4 s Pause.
+# Laterne 450 für 30 s, danach 4 s Pause.
 
 const GAMEPLAY: String = "res://src/config/archivist/archivist_gameplay_config.tres"
 
@@ -14,15 +14,15 @@ func before_each() -> void:
 	lights = DarknessLights.create(gameplay.darkness, centers)
 
 
-func test_one_hit_lights_a_lantern_for_ten_seconds() -> void:
+func test_one_hit_lights_a_lantern_for_thirty_seconds() -> void:
 	assert_eq(lights.get_targets(201).size(), 2)
 	assert_true(lights.light(1))
 	assert_true(lights.is_burning(1))
 	assert_false(lights.is_burning(0))
 	assert_false(lights.light(1), "brennt schon")
-	lights.advance(5000.0)
+	lights.advance(15000.0)
 	assert_almost_eq(lights.get_burn_share(1), 0.5, 0.001)
-	lights.advance(4900.0)
+	lights.advance(14900.0)
 	assert_true(lights.is_burning(1))
 	lights.advance(100.0)
 	assert_false(lights.is_burning(1))
@@ -30,7 +30,7 @@ func test_one_hit_lights_a_lantern_for_ten_seconds() -> void:
 
 func test_after_burning_it_rests_four_seconds() -> void:
 	lights.light(0)
-	lights.advance(10000.0)
+	lights.advance(30000.0)
 	assert_false(lights.light(0))
 	assert_eq(lights.get_targets(201)[0].target_id, 202, "nur die andere ist ein Ziel")
 	lights.advance(3900.0)
@@ -48,10 +48,10 @@ func test_the_circles_hold_figure_boss_sign_and_burning_lanterns() -> void:
 	lights.light(0)
 	circles = lights.get_circles(player, boss, Vector2(912.0, 372.0))
 	assert_eq(circles[2], Vector3(912, 372, 70))
-	assert_eq(circles[3], Vector3(216, 168, 320))
+	assert_eq(circles[3], Vector3(216, 168, 450))
 	assert_true(DarknessLights.is_lit(Vector2(230.0, 900.0), circles))
 	assert_true(DarknessLights.is_lit(Vector2(500.0, 168.0), circles))
-	assert_false(DarknessLights.is_lit(Vector2(600.0, 800.0), circles))
+	assert_false(DarknessLights.is_lit(Vector2(700.0, 800.0), circles))
 
 
 func test_all_can_be_lit_at_once() -> void:

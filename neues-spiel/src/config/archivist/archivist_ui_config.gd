@@ -33,6 +33,14 @@ extends Resource
 ## Vor der Wut.
 @export var enrage_announcement: String = "Das Archiv schließt sich…"
 
+@export_group("Ansage über der Figur")
+## Schriftgröße der Ansage.
+@export var announcement_font_size: int = 40
+## Abstand ihrer Unterkante über der Mitte der Figur in Einheiten (Lebensbalken bleibt frei).
+@export var announcement_offset: float = 64.0
+## Mindestabstand zum Bildschirmrand in Einheiten.
+@export var announcement_margin: float = 16.0
+
 @export_group("Abgewehrte Treffer")
 ## Text bei Treffern, solange er an seiner Phasengrenze geschützt ist.
 @export var protected_text: String = "Geschützt"
@@ -153,6 +161,7 @@ extends Resource
 	+ "dich ({player} Einheiten), um den Archivar ({boss}) und um brennende "
 	+ "Laternen ({lantern}). Ein Feuerball zündet eine der {count} Laternen für "
 	+ "{burn} s, danach lässt sie sich {cooldown} s lang nicht zünden. "
+	+ "Brennen alle, liegt das ganze Runenraster im Licht. "
 	+ "Runenfelder, Geschosse und die Zeichen der Kristalle erkennst du nur im "
 	+ "Licht; ein leuchtendes Runenfeld schimmert auch im Dunkeln schwach, "
 	+ "erloschene Laternen glimmen."
@@ -198,6 +207,11 @@ func get_section_name(section: ArchivistSection.Section) -> String:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	for property_name: String in ["announcement_offset", "announcement_margin"]:
+		var amount: float = get(property_name)
+		problems.append_array(ConfigChecks.find_non_negative_problems(property_name, amount))
+	if announcement_font_size < 1:
+		problems.append("announcement_font_size ist zu klein.")
 	var templates: Dictionary[String, PackedStringArray] = {
 		"opening_announcement": [],
 		"enrage_announcement": [],

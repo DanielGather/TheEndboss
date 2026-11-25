@@ -33,7 +33,7 @@ func test_the_steps_follow_the_time() -> void:
 	assert_eq(sigil.get_step(), SigilMemory.Step.ANNOUNCE)
 	_advance(1000.0)
 	assert_eq(sigil.get_step(), SigilMemory.Step.SHOW)
-	_advance(700.0)
+	_advance(2200.0)
 	assert_eq(sigil.get_step(), SigilMemory.Step.WAIT)
 	assert_eq(sigil.get_targets(1).size(), 0)
 	_advance(20000.0)
@@ -46,7 +46,7 @@ func test_the_steps_follow_the_time() -> void:
 func test_four_different_signs_and_exactly_one_is_right() -> void:
 	for attempt in 50:
 		sigil = _create()
-		_advance(21700.0)
+		_advance(23200.0)
 		var seen: Dictionary[int, bool] = {}
 		for crystal in sigil.get_crystal_count():
 			seen[sigil.get_crystal_sign(crystal)] = true
@@ -58,7 +58,7 @@ func test_four_different_signs_and_exactly_one_is_right() -> void:
 func test_the_crystals_keep_their_distances() -> void:
 	for attempt in 50:
 		sigil = _create()
-		_advance(21700.0)
+		_advance(23200.0)
 		for crystal in 4:
 			var center := sigil.get_crystal_center(crystal)
 			assert_gte(center.distance_to(PLAYER), 200.0)
@@ -68,13 +68,13 @@ func test_the_crystals_keep_their_distances() -> void:
 
 func test_too_little_room_still_grows_crystals() -> void:
 	places = [Vector2(890.0, 500.0), Vector2(910.0, 500.0), Vector2(900.0, 520.0)]
-	_advance(21700.0)
+	_advance(23200.0)
 	assert_eq(sigil.get_crystal_count(), 3)
 	assert_gt(sigil.get_right_crystal(), -1)
 
 
 func test_three_hits_on_the_right_crystal_solve_it() -> void:
-	_advance(21700.0)
+	_advance(23200.0)
 	var right := sigil.get_right_crystal()
 	assert_eq(sigil.register_hit(right), SigilMemory.HitResult.HIT)
 	assert_eq(sigil.register_hit(right), SigilMemory.HitResult.HIT)
@@ -84,7 +84,7 @@ func test_three_hits_on_the_right_crystal_solve_it() -> void:
 
 
 func test_single_hits_on_a_wrong_crystal_are_allowed() -> void:
-	_advance(21700.0)
+	_advance(23200.0)
 	var wrong := (sigil.get_right_crystal() + 1) % 4
 	assert_eq(sigil.register_hit(wrong), SigilMemory.HitResult.HIT)
 	assert_eq(sigil.register_hit(wrong), SigilMemory.HitResult.HIT)
@@ -92,7 +92,7 @@ func test_single_hits_on_a_wrong_crystal_are_allowed() -> void:
 
 
 func test_the_time_runs_out_once() -> void:
-	_advance(21700.0)
+	_advance(23200.0)
 	assert_false(_advance(7900.0))
 	assert_true(_advance(100.0))
 	assert_false(_advance(100.0))
