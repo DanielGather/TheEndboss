@@ -64,7 +64,7 @@ boss_id = "archivist"
 arena_scene = ExtResource("10_archivist")
 accent_color = Color(0.9098039, 0.6901961, 0.2901961, 1)
 portrait = SubResource("Resource_archivist_portrait")
-portrait_scale = 3.0
+portrait_scale = 2.0
 
 [resource]
 script = ExtResource("1_roster")
