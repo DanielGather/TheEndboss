@@ -828,7 +828,7 @@ Teil 1 war das Container-Modell (`ItemCategory`, `ContainerDef`, `BagItemDef`, `
 - **Lager und aktives Raster** sind jetzt feste `InventoryWindow` (Kopfzeile mit grauem Zusatz, graue Zeile über dem Raster, ohne ✕).
 - **Test-Werte geändert:** Die Tests, die Farben, Linienbreite und Tooltip-Rahmen aus TheIdle festnagelten, prüfen jetzt die Werte des Looks (jeweils mit Kommentar).
 - **Globale Folgen:** Die neue Standardschrift gilt für das ganze Spiel. `tnum` hält die Breiten von Zahlen gleich (sonst schwankte die Breite des Juwelier-Panels je nach Ziffern). Die übrigen Panels (z. B. „Verbessern“) bleiben im blaugrauen Theme; nur das Inventar ist smaragdgrün.
-- **Nicht umgesetzt:** `CountLabel`/`MarkLabel`/Streifenmuster (gehören zu Stapeln, Taschen, Stationen, Phase B/C); F12-Screenshot-Taste (stattdessen `tools/screenshot.gd`, Zustand `items`, Szene `tools/inventory_look_demo.tscn`).
+- **Nicht umgesetzt:** `CountLabel`/`MarkLabel`/Streifenmuster (gehören zu Stapeln, Taschen, Stationen, Phase B/C); F12-Screenshot-Taste (stattdessen `tools/screenshot.gd`, Zustand `items`; die Hilfsszene dazu ist seit 25.11.2026 gelöscht).
 - **Abweichung vom Prototyp:** Lange Namen in schmalen Items werden mit „…“ gekürzt statt umgebrochen („Kupferha…“ bei 2 Zellen).
 
 - **Smaragd-Theme für das ganze Spiel:** Die blaugrauen Farben in `src/ui/theme.tres` sind auf die Smaragd-Palette umgestellt (Text #e3efe9, Panel #14201c, Panel2 #1a2a25, Linie #24382f, Akzent #10b981, gedämpft #7f978c, Hintergrund #0c1311; Hover-Akzent #34d399), dazu `default_clear_color` in `project.godot`. Andere Configs hatten keine blaugrauen UI-Farben. Geprüft per Screenshot (Hauptszene, Charakter); Dungeon- und Boss-Oberflächen nicht einzeln angesehen.
@@ -977,7 +977,8 @@ Stationen sind Items im Lager mit eigenen Fächern; als Erstes der Schmelzofen. 
 - **Kill-Zuordnung:** keine eigene Klasse `KillEvent` und kein `AbilityMasteryTracker`. `AbilityHit.source_ability_id` (Feuerball: `SOURCE_FIREBALL`, gesetzt in `DungeonFireball.advance`), der Gegner merkt sich die Quelle des Treffers, der ihn sterben lässt (`DungeonEnemy.killed_by_ability_id`), `EnemyDeath.source_ability_id`, `DungeonRun.record_deaths` zählt je Fähigkeit, `CombatRunTotals.kills_by_ability` bringt es zum `GameState`. Nur Feuerball-Treffer tragen bisher eine Quelle; Funkenseelen, Feuerwelle usw. zählen für keinen Baum (wie in PRD 11). Glutkraft verstärkt auch die Funken, weil deren Schaden ein Anteil des Feuerball-Schadens ist.
 - **Boss-Kampf:** Jedes besiegte Ziel zählt als Feuerball-Kill (`BossCharacter.get_kill_count`: der Boss nach dem Sieg, beim Seelenhirten dazu jede getötete Opferseele und jeder Schildträger; Anker und Käfig sind keine Kreaturen). Im Boss-Kampf richtet nur der Feuerball (samt Kunstwerk-Effekten) Schaden an.
 - **Spielstand:** eigener Block `ability_mastery` auf oberster Ebene (nicht in `AccountStats`), Schema 11, je Fähigkeit `total_kills` und `chosen_option_index` (-1 = nicht gewählt). Eine Wahl, die nicht mehr zum Baum passt, wirkt nicht und wird nicht abgelehnt. Beide Reset-Arten behalten den Fortschritt (PRD 14).
-- **Configs:** Symbole der Knoten als Emoji-Text wie bei Fähigkeiten und Karten statt `Texture2D` (der UI-Skill rät von Emoji ab; Projektkonvention geht vor). `respec_cost` fehlt, weil nichts es liest. `MasteryGlyphLayout.positions` ist `Array[PackedVector2Array]` mit Anteilen 0 bis 1 statt Pixeln, damit die Glyphe mitwächst. Ein Rang mit genau einer Option gilt mit der Freischaltung als gewählt.
+- **Talentbaum-Optik (24.11.2026):** Knoten zeigen `icon_texture` (eigene SVGs in `assets/icons/talents/`), das Emoji `icon` bleibt als Ersatz und für andere Stellen. Ein Talent braucht einen gewählten Knoten aus dem Rang davor (`MasteryNodeDef.required_node_ids`, zugleich die Pfeile). Eine abgeschnittene Wahl bleibt im Spielstand, wirkt aber nicht (keine Migration nötig).
+- **Configs:** Symbole der Knoten als Emoji-Text wie bei Fähigkeiten und Karten statt `Texture2D` (der UI-Skill rät von Emoji ab; Projektkonvention geht vor). `MasteryPoolConfig.respec_gold_cost` (seit 24.11.2026, vorläufig 1 Gold) gilt je umgeskilltem Rang. `MasteryGlyphLayout.positions` ist `Array[PackedVector2Array]` mit Anteilen 0 bis 1 statt Pixeln, damit die Glyphe mitwächst. Ein Rang mit genau einer Option gilt mit der Freischaltung als gewählt.
 - **Sperre während Lauf/Kampf:** ohne eigenen Schalter: Dungeon und Boss-Kampf sind Vollbild, der Talente-Screen ist dann nicht erreichbar.
 - **Navigation:** `FeatureFlags.Feature.TALENTS` und `InfoSection.Category.TALENTS` stehen am Ende ihrer Aufzählung (gespeicherte Nummern der Registry bleiben), „Talente“ steht deshalb hinter „Profil“. „Zu den Talenten“ meldet `FullscreenFeature.feature_requested`, die Hauptszene schließt die Vollbild-Szene und wählt das Feature.
 - **gdlint:** `DungeonWorld` lag kurz über 1000 Zeilen. Vor Rang 2 ausgelagert: Trefferanwendung (`DungeonHitApplier`) und Schadenszahlen (`DungeonDamageNumbers`); die Welt hat wieder unter 1000 Zeilen, `max-file-lines` gilt dort wieder. `DungeonRun` und `BossCharacter` haben `max-public-methods` abgeschaltet (je ein Getter je Zahl, Schnittstelle aller Bosse).
@@ -1196,3 +1197,69 @@ Felder umrahmt; Teil/Rahmen Spalte Zeile Drehung):
 
 Offen für Daniel: Grenze anheben, Ausrüstung drosseln oder Rahmen schwächer (Regel 13). Auch
 Veredelung und Extra-Sockel (PRD Essenzen) fehlen noch in der Leiter.
+
+## Talentbaum-Umbau: neuer Rang 3 (24.11.2026)
+
+Neuer Rang nach Rang 2 (Zunder, Ruhige Hand, Aufprall), Schwellen vorläufig
+200/1.000/2.000/3.500/8.000/15.000. Spielstand-Schema 24: Die Wahlen ab dem alten Rang 3 rücken
+eins weiter, der neue Rang ist ungewählt. Die Referenzfiguren der Balancing-Leiter mit Brand haben
+jetzt auch Zunder (es ist der Weg dorthin); die Grenzen sind unverändert. Die drei Talente wirken
+wie alle Talente nur im Dungeon. Gegen viele gleichzeitige Feuerbälle: Zunder höchstens ein Stapel
+je 0,5 s und Gegner, Aufprall je Gegner höchstens einmal je Sekunde und ohne Kette.
+
+## Talentbaum-Umbau: Ränge 4 bis 8 (25.11.2026)
+
+Zehn weitere Talente, zwei neue Ränge (5.500 und 11.500 Kills), Spielstand-Schema 26
+(`_insert_fireball_rank` an Index 4 und 6). Die letzte Stufe hat drei Optionen; die Meisterkarte
+bleibt Option 0 und gilt nicht mehr automatisch. Zustände am Gegner: `EnemyTalentMarks`. Nachglut gilt
+nur für Pfützen des Feuerballs (Glutsamen, Schweif der Korona), nicht fürs Lavafeld. Letzte Glut wirkt
+auf den Lebensraub der geworfenen Feuerbälle, nicht auf Splitter. Die Werte sind gegenüber dem
+Vorschlag gedrosselt, damit die Referenzfigur unter der Grenze von 20 % bleibt (Regel 13):
+Brennpunkt 8/40 → 3/15, Rückenwind 30 → 15, Sonnenwende 30/30 → 10/10, Nachglut 60 → 15, Letzte Glut
+40 → 15, Feuertanz 15 → 5, Suchsplitter Sichtweite 260 → 150 px. Die volle Referenzfigur geht jetzt
+über Versengen, Zunder, Brand, Brennpunkt, Sonnenfeuer, Sonnenwende und Letzte Glut.
+
+Offen für Daniel: Wege über Weitschuss, Ruhige Hand und Bumerang sind nach der Schätzung
+(`power_dps_factor`) stärker als die Referenzfigur und kommen auf bis zu 23 %. Der Test misst nur die
+Figur. Den Weg gab es schon vorher.
+
+Suchsplitter (Daniel, 25.11.2026): Mit 240° je Sekunde war der Wendekreis (143 px) größer als der
+Trefferkreis, die Splitter kreisten am Ziel vorbei. Jetzt 1440° je Sekunde, ein Splitter behält sein
+Ziel und fliegt ihm bis 150 px über seine Reichweite nach. Gemessen in einem künstlichen Aufbau (ein
+Feuerball alle 0,5 s, 15 unsterbliche Gegner): Gesamtschaden +79 % gegenüber Splitterglut allein (mit
+240° +17 %), bei 6 Gegnern +92 %, bei 40 +27 %. Daniel hat die Splitter
+deshalb mit Suchsplitter auf 15 % Schaden gedrosselt (Splitterglut allein bleibt bei 35 %). Damit
++31 % bei 6, +14 % bei 15 und -19 % bei 40 Gegnern; `power_dps_factor` 1,09.
+
+## Schmiede-Levelkurve (25.11.2026)
+
+Level 9 → 10 kostet 1165 statt 1600 XP (Abweichung von TheIdle, Daniel): Danach ging es mit 1255
+weiter, der Schritt war billiger als der davor. Gesenkt statt die folgenden gehoben, damit niemand
+ein Level verliert (das Level wird aus der XP-Summe neu berechnet).
+
+## Boss-Auswahl verdeckt Beute (25.11.2026)
+
+Nie gefundene Boss-Ausrüstung steht auch im Detailfenster der Boss-Auswahl als „???“ (`InfoMask`,
+`FoundItems.get_hidden_names`), wie in der Enzyklopädie.
+
+## Enzyklopädie, Etappe 1 (24.11.2026)
+
+Nachschlagewerk in der Navigation (`EncyclopediaScreen`), Kapitel in `EncyclopediaConfig`. Die
+Inhalte kommen aus `DungeonInfoSource`, derselben Quelle wie das Regeln-Fenster; jede Seite
+(`InfoSection.Category`) steht in genau einem Kapitel. Das Regeln-Fenster zeigt nur noch
+`DungeonInfoData.RULES_CATEGORIES`. Gesperrte Dungeons erscheinen als „???“, ihr Name wird überall
+verdeckt (`InfoMask`); zurzeit ist keiner gesperrt. Stufen sind nur bis zur freigeschalteten wählbar.
+
+Etappe 2: Kapitel „Bosse“ (`EncyclopediaSource.list_bosses`) aus den Regeln der Boss-Szenen und
+`BossTierInfoBuilder`, dazu „Alle Boss-Stufen“ (`LadderInfoBuilder.build_bosses`, neue Seite
+`BOSS_OVERVIEW`). Die Boss-Stufen sind aus der Dungeon-Seite „Stärke und Stufen“ dorthin gezogen;
+noch nicht freie Stufen und ihre Affixe stehen als „???“ da.
+
+Etappe 3: Seiten nur in der Enzyklopädie (`EncyclopediaInfoBuilder`, `CraftingInfoBuilder`, Texte in
+`EncyclopediaInfoConfig`). Rezepte stehen offen da, auch wenn das Level noch fehlt, wie in der
+Station. Die Seite „Werte“ mit den Fähigkeits-Begriffen heißt jetzt „Begriffe“.
+
+Etappe 4: Suche (`EncyclopediaSearch`), `EncyclopediaButton` (die Hauptszene hört auf alle in ihren
+Panels). Spielstand-Schema 25: `meta_progression.found_items` merkt jede je besessene Ausrüstung
+(`FoundItems`); nicht herstellbare Ausrüstung bleibt bis dahin in der Enzyklopädie verdeckt. Was vor
+Schema 25 schon wieder weg war, gilt als nicht gefunden. Die Boss-Auswahl zeigt die Beute weiter.

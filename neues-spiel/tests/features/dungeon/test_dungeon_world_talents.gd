@@ -36,7 +36,7 @@ func _first_flight() -> FireballFlight:
 
 func test_the_chosen_rank_two_talent_goes_with_every_fireball() -> void:
 	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
-		&"fireball": AbilityMasteryProgress.create(&"fireball", 1000, [0, 2] as Array[int])
+		&"fireball": AbilityMasteryProgress.create(&"fireball", 1000, [1, 2] as Array[int])
 	}
 	start_game_with(SaveData.create_new(game_content).with_ability_mastery(mastery))
 	_world = build_world()
@@ -69,6 +69,56 @@ func test_a_push_moves_the_hit_enemy() -> void:
 	_world._apply_hits([hit] as Array[AbilityHit])
 
 	assert_eq(enemy.position, Vector2(1700.0, 844.0))
+
+
+func test_an_impact_hurts_both_enemies_in_the_run() -> void:
+	_world = build_world()
+	var pushed := _enemy()
+	var partner := spawn_enemy(_world, "skeleton_melee", Vector2(1690.0, 844.0))
+	partner.hp = 1000.0
+	var hit := AbilityHit.create(str(pushed.id), 100.0)
+	hit.push = Vector2(50.0, 0.0)
+	hit.talents = FireballTalents.new()
+	hit.talents.impact = ImpactEffect.new()
+
+	_world._apply_hits([hit] as Array[AbilityHit])
+
+	assert_almost_eq(pushed.hp, 860.0, 0.0001, "100 Treffer + 40 Aufprall")
+	assert_almost_eq(partner.hp, 960.0, 0.0001)
+
+
+func _build_world_with(chosen: Array[int]) -> DungeonWorld:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"fireball": AbilityMasteryProgress.create(&"fireball", 2000, chosen)
+	}
+	start_game_with(SaveData.create_new(game_content).with_ability_mastery(mastery))
+	return build_world()
+
+
+func test_the_steady_hand_sign_shows_while_standing_until_death() -> void:
+	_world = _build_world_with([0, 0, 1] as Array[int])
+	var fireball := _world.get_fireball()
+	assert_false(fireball.is_steady_hand_shown())
+
+	play_frames(_world, 60)
+	assert_true(fireball.is_steady_hand_shown(), "lange genug gestanden")
+	_world.get_player().position += Vector2(20.0, 0.0)
+	play_frames(_world, 1)
+	assert_false(fireball.is_steady_hand_shown(), "bewegt")
+	play_frames(_world, 60)
+	assert_true(fireball.is_steady_hand_shown())
+
+	kill_the_player(_world)
+	play_frames(_world, 3)
+	assert_false(fireball.is_steady_hand_shown(), "tot")
+
+
+func test_without_the_talent_no_steady_hand_sign_shows() -> void:
+	_world = _build_world_with([0, 0, 0] as Array[int])
+
+	play_frames(_world, 60)
+
+	assert_false(_world.get_fireball().is_steady_hand_shown())
 
 
 func test_a_killing_hit_neither_scorches_nor_pushes() -> void:

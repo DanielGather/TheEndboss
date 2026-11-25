@@ -1,16 +1,16 @@
 class_name MasteryRankDef
 extends Resource
 ## Ein Rang des Talentbaums (PRD Feuerball-Talentbaum 4.2): ab einer Kill-Schwelle wählbar, mit
-## einer Gabelung aus 1 bis 3 Optionen. Hat ein Rang genau eine Option, gilt sie mit der
-## Freischaltung als gewählt (für Rang 5 vorgesehen).
+## einer Gabelung aus 1 bis 4 Optionen. Hat ein Rang genau eine Option, gilt sie mit der
+## Freischaltung als gewählt.
 
 ## Höchstzahl der Optionen eines Rangs.
-const MAX_OPTIONS: int = 3
+const MAX_OPTIONS: int = 4
 
 ## Kumulative Kills der Fähigkeit des Baums, ab denen der Rang wählbar wird (größer als 0, höher als
 ## im Rang davor). Beispiel: 200.
 @export var required_kills: int = 200
-## Die Optionen der Gabelung (1 bis 3), in der Reihenfolge der Anzeige. Der Spielstand merkt sich
+## Die Optionen der Gabelung (1 bis 4), in der Reihenfolge der Anzeige. Der Spielstand merkt sich
 ## den Index der gewählten; die Reihenfolge nie nachträglich ändern.
 @export var options: Array[MasteryNodeDef] = []
 

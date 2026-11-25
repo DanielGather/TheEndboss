@@ -24,6 +24,8 @@ extends Node2D
 @export var projectile_scene: PackedScene
 ## Die Szene eines Einschlags (`FireballImpact`).
 @export var impact_scene: PackedScene
+## Das Zeichen der Ruhigen Hand über der Lebensleiste.
+@export var steady_hand_view_config: SteadyHandViewConfig
 
 ## Die Kunstwerk-Effekte des Feuerballs (Zwillingsfeuer, Glutkern). `_ready` füllt sie aus dem
 ## aktiven Raster; sie gelten für den ganzen Lauf. Ein Test setzt eigene.
@@ -46,6 +48,9 @@ var _projectiles: Array[FireballProjectile] = []
 var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
 var _puddles_view: EmberPuddlesView = null
+## Das Talent Ruhige Hand, wenn gewählt; sonst `null`. Gilt für den ganzen Lauf.
+var _steady_hand: SteadyHandEffect = null
+var _steady_hand_view: SteadyHandView = null
 
 
 func _ready() -> void:
@@ -56,6 +61,11 @@ func _ready() -> void:
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
 	_puddles_view = EmberPuddlesView.new()
 	add_child(_puddles_view)
+	var mastery_effects := GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
+	_steady_hand = AbilityEffectTally.from_effects(mastery_effects).fireball_talents.steady_hand
+	_steady_hand_view = SteadyHandView.new()
+	_steady_hand_view.setup(steady_hand_view_config)
+	add_child(_steady_hand_view)
 
 
 ## Ein Schuss der Figur (`DungeonFireballShots.launch_shot`): Ton, Salve samt Kunstwerk-Effekten.
@@ -64,6 +74,11 @@ func launch_shot(
 ) -> void:
 	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
 	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
+
+
+## Die Werte des nächsten Schusses mit Letzter Glut und Feuertanz (`DungeonFireballShots.adapt`).
+func adapt(stats: EffectiveAbilityStats, hp_fraction: float) -> EffectiveAbilityStats:
+	return _shots.adapt(stats, hp_fraction)
 
 
 ## Die Schuss-Relikte des Laufs (Zwillingsdocht, Spiegelscherbe; PRD_Relikte_Katalog 3).
@@ -95,7 +110,20 @@ func advance(
 	for impact_position in step.impact_positions:
 		_spawn_impact(impact_position)
 	_puddles_view.show_puddles(_shots.get_puddles())
+	_steady_hand_view.position = player_position
+	_steady_hand_view.visible = _shots.is_steady(_steady_hand)
 	return step.hits
+
+
+## Die Figur ist tot: Das Zeichen der Ruhigen Hand bleibt für den Rest des Laufs weg.
+func end_steady_hand() -> void:
+	_steady_hand = null
+	_steady_hand_view.visible = false
+
+
+## Zeigt die Figur gerade das Zeichen der Ruhigen Hand?
+func is_steady_hand_shown() -> bool:
+	return _steady_hand_view.visible
 
 
 ## Die Feuerpfützen, die gerade brennen.

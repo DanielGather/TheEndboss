@@ -199,6 +199,8 @@ const BAG_COLLECT_NOTHING: String = "BAG_COLLECT_NOTHING"
 const MASTERY_UNKNOWN_TREE: String = "MASTERY_UNKNOWN_TREE"
 const MASTERY_UNKNOWN_OPTION: String = "MASTERY_UNKNOWN_OPTION"
 const MASTERY_RANK_LOCKED: String = "MASTERY_RANK_LOCKED"
+const MASTERY_NOT_CONNECTED: String = "MASTERY_NOT_CONNECTED"
+const MASTERY_NOT_ENOUGH_GOLD: String = "MASTERY_NOT_ENOUGH_GOLD"
 
 # Passivbaum (neu, Wunsch von Daniel vom 15.11.2026): unbekannter Knoten, schon vergeben, nicht
 # angrenzend, kein Punkt frei, nicht vergeben, Startknoten, Zurücknehmen trennt den Baum.

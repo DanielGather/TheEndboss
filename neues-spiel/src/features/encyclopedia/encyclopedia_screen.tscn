@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/encyclopedia/encyclopedia_screen.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/encyclopedia/encyclopedia_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="3_tabs"]
+[ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_panel.tscn" id="4_panel"]
+[ext_resource type="Resource" uid="uid://i8i5a5bq2pye" path="res://src/features/boss_arena/boss_roster.tres" id="5_roster"]
+[ext_resource type="Resource" path="res://src/config/fireball_config.tres" id="6_fireball"]
+
+[node name="EncyclopediaScreen" type="HBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WideGapHBox"
+script = ExtResource("1_script")
+config = ExtResource("2_config")
+roster = ExtResource("5_roster")
+fireball_config = ExtResource("6_fireball")
+
+[node name="NotLoadedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="ChapterPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChapterList" type="VBoxContainer" parent="ChapterPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HeadingLabel" type="Label" parent="ChapterPanel/ChapterList"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="SearchEdit" type="LineEdit" parent="ChapterPanel/ChapterList"]
+unique_name_in_owner = true
+layout_mode = 2
+clear_button_enabled = true
+
+[node name="Content" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"WideGapVBox"
+
+[node name="TitleLabel" type="Label" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+
+[node name="SubjectRow" type="HBoxContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="SubjectTabs" type="Container" parent="Content/SubjectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_tabs")
+
+[node name="TierDownButton" type="Button" parent="Content/SubjectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TierLabel" type="Label" parent="Content/SubjectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TierUpButton" type="Button" parent="Content/SubjectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PageTabs" type="Container" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_tabs")
+
+[node name="Scroll" type="ScrollContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ResultScroll" type="ScrollContainer" parent="Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ResultList" type="VBoxContainer" parent="Content/ResultScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InfoPanel" parent="Content/Scroll" instance=ExtResource("4_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3

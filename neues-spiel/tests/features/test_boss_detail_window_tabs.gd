@@ -86,3 +86,19 @@ func test_a_newly_opened_window_starts_with_the_abilities() -> void:
 	assert_eq(window.get_selected_tab(), 0)
 	var rules := _panel.roster.get_entry("soul_shepherd").build_rules_info()
 	assert_eq(window.get_info_panel().get_section_headings()[0], rules.sections[0].heading)
+
+
+# Daniel (25.11.2026): Die Boss-Auswahl verrät Beute erst, wenn man sie einmal hatte.
+func test_the_loot_tab_hides_gear_that_was_never_found() -> void:
+	var window := _open_warlock()
+	window.select_tab(2)
+	var headings := window.get_info_panel().get_section_headings()
+	assert_has(headings, "???")
+	for item in FoundItems.get_hidden_items(GameState.save_data, game_content):
+		assert_false(headings.has(item.display_name), item.display_name)
+
+	window = _open_with(SaveFixture.rich_save())
+	window.select_tab(2)
+	headings = window.get_info_panel().get_section_headings()
+	assert_has(headings, game_content.get_item("warlock_ring").display_name)
+	assert_has(headings, "???")

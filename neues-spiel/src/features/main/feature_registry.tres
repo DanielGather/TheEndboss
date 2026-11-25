@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/network.svg" id="icon_network"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/store.svg" id="icon_store"]
 [ext_resource type="PackedScene" path="res://src/features/shop/shop_panel.tscn" id="12_shop"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/book-open.svg" id="icon_book_open"]
+[ext_resource type="PackedScene" path="res://src/features/encyclopedia/encyclopedia_screen.tscn" id="13_encyclopedia"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -102,6 +104,14 @@ panel_scene = ExtResource("12_shop")
 nav_group = 3
 icon = ExtResource("icon_store")
 
+[sub_resource type="Resource" id="Resource_encyclopedia"]
+script = ExtResource("1_3eom8")
+feature = 10
+label = "Enzyklopädie"
+panel_scene = ExtResource("13_encyclopedia")
+nav_group = 5
+icon = ExtResource("icon_book_open")
+
 [resource]
 script = ExtResource("3_tr0cq")
-entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop")])
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop"), SubResource("Resource_encyclopedia")])

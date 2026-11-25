@@ -217,7 +217,7 @@ func _revive_with_phoenix_ash() -> bool:
 ## Der Feuerball wie `DungeonWorld._fire_fireball`: der nächste Gegner in Reichweite, Blick zu ihm,
 ## Abschuss an der Stabspitze gerade auf ihn.
 func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
-	var stats := _compute_fireball_stats()
+	var stats := _shots.adapt(_compute_fireball_stats(), _vitals.hp / _vitals.max_hp)
 	var target := _auto_cast.advance(
 		delta_ms, _position, targets, stats, _config.cooldown_while_no_target
 	)

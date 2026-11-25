@@ -38,6 +38,14 @@ func add_group(title: String) -> Label:
 	return label
 
 
+## Ein Abstand, der die folgenden Einträge an das untere Ende der Leiste schiebt.
+func add_spacer() -> void:
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(spacer)
+
+
 ## Ein Knopf mit Symbol unter den bisherigen Einträgen; was er tut, verdrahtet die Hauptszene.
 func add_entry(text: String, icon: Texture2D) -> Button:
 	var button := Button.new()

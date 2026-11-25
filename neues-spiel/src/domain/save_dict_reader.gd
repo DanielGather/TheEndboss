@@ -62,6 +62,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"frame_types",
 	"item_refinements",
 	"economy",
+	"found_items",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -359,7 +360,7 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		"%s.total_kill_count: muss eine ganze Zahl ab 0 sein (ist %d)." % [label, kills]
 	):
 		return MetaProgressionState.create_empty()
-	return MetaProgressionState.create(
+	var meta := MetaProgressionState.create(
 		kills,
 		_read_passive_nodes(document["passive_nodes"], "%s.passive_nodes" % label),
 		_read_loot_pity(document["loot_pity"], "%s.loot_pity" % label),
@@ -370,6 +371,9 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_string_map(document["frame_types"], "%s.frame_types" % label),
 		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label),
 		_read_economy(document["economy"], "%s.economy" % label)
+	)
+	return meta.with_found_items(
+		_read_passive_nodes(document["found_items"], "%s.found_items" % label)
 	)
 
 

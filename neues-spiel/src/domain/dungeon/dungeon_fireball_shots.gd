@@ -30,6 +30,12 @@ var twin_wick_delay_ms: float = 0.0
 var twin_wick_angle_offset_rad: float = 0.0
 var mirror_shot_damage: float = 0.0
 var _wick_shot_count: int = 0
+## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
+var _still_ms: float = 0.0
+## Talent Letzte Glut: Faktor auf den Lebensraub der nächsten Schüsse.
+var _lifesteal_factor: float = 1.0
+var _last_player_position: Vector2 = Vector2.INF
+var _has_moved: bool = false
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
 var _puddles: EmberPuddleField = EmberPuddleField.new()
@@ -56,8 +62,11 @@ static func create(fireball_config: FireballConfig) -> DungeonFireballShots:
 func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
+	stats = _with_steady_hand(stats)
 	var is_forced_crit := blink_crits.take_shot()
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
+	for flight in flights:
+		flight.lifesteal_coefficient *= _lifesteal_factor
 	var relic_flights := _launch_relic_shots(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
 		launch_volley(flights)
@@ -82,6 +91,42 @@ func launch_shot(
 		effects.mark_twin(twin_flight)
 	_pending_twins.append(twin)
 	return flights
+
+
+## Die Werte des nächsten Schusses mit Letzter Glut (`hp_fraction` = Anteil am Leben) und Feuertanz
+## (die Figur hat sich im letzten Schritt bewegt).
+func adapt(stats: EffectiveAbilityStats, hp_fraction: float) -> EffectiveAbilityStats:
+	var adapted := stats
+	var ember := stats.talents.last_ember
+	_lifesteal_factor = 1.0
+	if ember != null and hp_fraction < ember.hp_percent / 100.0:
+		adapted = adapted.with_damage_factor(1.0 + ember.damage_percent / 100.0)
+		_lifesteal_factor = 1.0 + ember.lifesteal_percent / 100.0
+	var dance := stats.talents.fire_dance
+	if dance != null and _has_moved:
+		adapted = adapted.with_cooldown_factor(1.0 - dance.cooldown_percent / 100.0)
+	return adapted
+
+
+## Steht die Figur lange genug für die Ruhige Hand? Ohne das Talent (`null`) nie.
+func is_steady(effect: SteadyHandEffect) -> bool:
+	return effect != null and _still_ms >= effect.still_ms
+
+
+## Ruhige Hand: mehr Schaden, wenn die Figur lange genug steht.
+func _with_steady_hand(stats: EffectiveAbilityStats) -> EffectiveAbilityStats:
+	var effect := stats.talents.steady_hand
+	if not is_steady(effect):
+		return stats
+	return stats.with_damage_factor(1.0 + effect.damage_percent / 100.0)
+
+
+## Zählt, wie lange die Figur an derselben Stelle steht.
+func _track_standing(delta_ms: float, player_position: Vector2) -> void:
+	var is_still := player_position.is_equal_approx(_last_player_position)
+	_still_ms = _still_ms + delta_ms if is_still else 0.0
+	_has_moved = not is_still and _last_player_position != Vector2.INF
+	_last_player_position = player_position
 
 
 ## Die Schüsse der Relikte zu einem Hauptschuss: der Rückwärtsschuss (ein Feuerball, sofort, wird
@@ -130,6 +175,7 @@ func advance(
 	world_size: Vector2,
 	player_position: Vector2 = Vector2.ZERO
 ) -> DungeonFireballStep:
+	_track_standing(delta_ms, player_position)
 	var step := DungeonFireballStep.new()
 	step.launched_flights = _release_due_twins(delta_ms)
 	_flights.append_array(step.launched_flights)
@@ -144,6 +190,7 @@ func advance(
 		_flights.append_array(_new_shards)
 		_new_shards = []
 	hits.append_array(_puddles.advance(delta_ms, enemies))
+	step.impact_positions.append_array(_puddles.take_explosions())
 	step.hits = AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
 	return step
 
@@ -160,7 +207,7 @@ func get_puddles() -> Array[EmberPuddle]:
 
 ## Der Trefferkreis dieses Feuerballs (Sonnenfeuer vergrößert ihn).
 func get_hit_radius(flight: FireballFlight) -> float:
-	return config.hit_radius * flight.hit_radius_scale
+	return config.hit_radius * flight.hit_radius_scale * flight.get_size_growth()
 
 
 ## Ein Feuerball in diesem Schritt; seine Treffer kommen in `hits`, seine Einschläge in `step`. Gibt
@@ -176,13 +223,14 @@ func _advance_flight(
 ) -> bool:
 	if flight.is_returning:
 		flight.steer_toward(player_position)
+	FireballShatter.seek(flight, enemies, delta_ms)
 	flight.advance(delta_ms / 1000.0)
 	_drop_trail(flight)
 	var is_caught := (
 		flight.is_returning
 		and flight.position.distance_to(player_position) <= flight.talents.boomerang_catch_radius_px
 	)
-	if is_caught or (flight.is_shard() and flight.has_reached_range()):
+	if is_caught or flight.is_spent_shard():
 		return false
 	var strike := flight.strike_crowd(enemies, get_hit_radius(flight))
 	if strike != null:

@@ -16,7 +16,8 @@ func test_the_talents_page_explains_the_trees_and_has_one_section_per_tree() -> 
 	assert_eq(sections.size(), 2)
 	assert_eq(sections[0].heading, texts.talents_heading)
 	assert_eq(
-		_texts_of(_build(), texts.talents_heading), [texts.talents_intro_text] as Array[String]
+		_texts_of(_build(), texts.talents_heading),
+		[texts.talents_intro_text.format({"gold": "1"})] as Array[String]
 	)
 	assert_eq(sections[1].heading, "Feuerball-Talente")
 
@@ -41,7 +42,20 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 					+ " Schaden je 150 px Flugstrecke, höchstens +40 %."
 				),
 				"Rückstoß: Treffer stoßen Gegner 50 px zurück.",
-				"Rang 3 – ab 3.000 Kills",
+				"Rang 3 – ab 2.000 Kills",
+				(
+					"Zunder: Versengen stapelt: Weitere Treffer legen bis zu 3 Stapel mit je 5 % mehr"
+					+ " Schaden drauf, höchstens einen alle 0,5 s je Gegner."
+				),
+				(
+					"Ruhige Hand: Stehst du mindestens 0,5 s still, machen deine Feuerbälle 20 % mehr"
+					+ " Schaden, bis du dich bewegst."
+				),
+				(
+					"Aufprall: Prallt ein zurückgestoßener Gegner gegen einen anderen, nehmen beide"
+					+ " 40 % des Treffers als Schaden. Jeder Gegner höchstens einmal pro Sekunde."
+				),
+				"Rang 4 – ab 3.500 Kills",
 				(
 					"Brand: Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des"
 					+ " Treffers als Schaden."
@@ -50,26 +64,67 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 					"Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir"
 					+ " zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
 				),
-				"Rang 4 – ab 7.500 Kills",
+				"Ascheschleier: Versengte Gegner machen 10 % weniger Schaden.",
+				"Gegenwind: Gestoßene Gegner sind 1,5 s lang 30 % langsamer.",
+				"Rang 5 – ab 5.500 Kills",
+				(
+					"Lauffeuer: Stirbt ein brennender Gegner, springt sein Brand auf die 2"
+					+ " nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht"
+					+ " weiter."
+				),
+				(
+					"Brennpunkt: Jeder Treffer auf denselben Gegner macht den nächsten 3 %"
+					+ " stärker, höchstens +15 %. Nach 2 s ohne Treffer verfällt es. Jeder Gegner"
+					+ " zählt für sich."
+				),
+				(
+					"Rückenwind: Auf dem Rückweg ist der Feuerball 30 % schneller und trifft"
+					+ " härter, je weiter er zurückfliegt: bis +15 % Schaden nach 400 px. Das"
+					+ " gilt für jeden Feuerball einzeln."
+				),
+				"Rang 6 – ab 8.000 Kills",
 				(
 					"Sonnenfeuer: Der Feuerball wird zur kleinen Sonne: 2,5-mal so groß und"
-					+ " durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 % länger"
-					+ " bis zum nächsten Wurf."
+					+ " durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 %"
+					+ " länger bis zum nächsten Wurf."
 				),
 				(
-					"Splitterglut: Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in"
-					+ " alle Richtungen fliegen und je 35 % Schaden machen."
+					"Splitterglut: Beim ersten Treffer zerfällt der Feuerball in 5 Splitter,"
+					+ " die in alle Richtungen fliegen und je 35 % Schaden machen."
 				),
 				(
-					"Glutsamen: Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die"
-					+ " alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
+					"Glutsamen: Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50),"
+					+ " die alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
 				),
-				"Rang 5 – ab 15.000 Kills",
+				"Rang 7 – ab 11.500 Kills",
+				(
+					"Sonnenwende: Das Sonnenfeuer wächst im Flug: bis +10 % Größe und +10 %"
+					+ " Schaden nach 400 px Flugstrecke."
+				),
+				(
+					"Suchsplitter: Die Splitter lenken sich zum nächsten Gegner, den sie noch"
+					+ " nicht getroffen haben. Dafür machen sie nur noch je 15 % statt 35 %"
+					+ " Schaden."
+				),
+				(
+					"Nachglut: Erlischt eine Feuerpfütze, explodiert sie und macht jedem Gegner"
+					+ " in ihr 15 % des Treffers als Schaden. Jeden Gegner trifft höchstens alle"
+					+ " 0,3 s eine Explosion."
+				),
+				"Rang 8 – ab 15.000 Kills",
 				(
 					"Meisterkarte: Schaltet eine neue seltene Level-up-Karte frei, passend zu"
-					+ " deiner Wahl auf Rang 4: Korona nach Sonnenfeuer, Splitterregen nach"
-					+ " Splitterglut, Flächenbrand nach Glutsamen. Wählst du auf Rang 4 um, wechselt"
+					+ " deinem Talent in Rang 6: Korona nach Sonnenfeuer, Splitterregen nach"
+					+ " Splitterglut, Flächenbrand nach Glutsamen. Wählst du dort um, wechselt"
 					+ " auch die Karte."
+				),
+				(
+					"Letzte Glut: Unter 35 % Leben machen deine Feuerbälle 15 % mehr Schaden"
+					+ " und haben 50 % mehr Lebensraub."
+				),
+				(
+					"Feuertanz: Wirfst du in Bewegung, ist die Abklingzeit des Feuerballs 5 %"
+					+ " kürzer."
 				),
 			]
 			as Array[String]

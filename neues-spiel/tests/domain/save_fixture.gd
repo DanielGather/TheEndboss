@@ -155,13 +155,16 @@ static func rich_save() -> SaveData:
 	var boss_records: Dictionary[String, BossRecord] = {
 		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0")
 	}
-	return SaveData.create(
+	var save_data := SaveData.create(
 		skills,
 		ItemHoldings.create(active_grid, storage_grid, bag_contents, 2),
 		AccountStats.create(2, 480.5, 17, 125000, 40, 3600000),
 		item_upgrades,
 		boss_records,
 		1
+	)
+	return save_data.with_meta_progression(
+		save_data.meta_progression.with_found_items(PackedStringArray(["warlock_ring"]))
 	)
 
 

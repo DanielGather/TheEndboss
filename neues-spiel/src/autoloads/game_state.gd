@@ -1268,10 +1268,11 @@ func refund_passive_node(node_id: String) -> Outcome:
 	)
 
 
-## Wählt im Talentbaum der Fähigkeit eine Option eines freien Rangs (PRD Feuerball-Talentbaum 6):
-## Wählen und Umwählen sind kostenlos, die Kills bleiben. Speichert. Gesperrt ist der Baum während
-## eines Laufs oder Kampfs von selbst: Beide sind Vollbild, der Talente-Screen ist dann nicht da.
-func choose_mastery_option(ability_id: StringName, rank_index: int, option_index: int) -> Outcome:
+## Übernimmt die gewählten Optionen (je Rang, `NOT_CHOSEN` = keine) in den Talentbaum der Fähigkeit,
+## alle zusammen oder keine: Erste Wahlen sind kostenlos, Umskillen und Abwählen ziehen Gold ab; die
+## Kills bleiben. Speichert. Gesperrt ist der Baum während eines Laufs oder Kampfs von selbst: Beide
+## sind Vollbild, der Talente-Screen ist dann nicht da.
+func confirm_mastery_choices(ability_id: StringName, chosen: Array[int]) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -1281,14 +1282,27 @@ func choose_mastery_option(ability_id: StringName, rank_index: int, option_index
 			ErrorCodes.MASTERY_UNKNOWN_TREE,
 			'Die Fähigkeit "%s" hat keinen Talentbaum.' % ability_id
 		)
-	var progress := get_mastery_progress(ability_id)
-	var check := MasteryCalc.check_choice(progress, tree, rank_index, option_index)
+	var saved := get_mastery_progress(ability_id)
+	var draft := AbilityMasteryProgress.create(ability_id, saved.total_kills, chosen)
+	var check := MasteryCalc.check_draft(saved, draft, tree)
 	if not check.is_ok:
 		return check
+	var cost := MasteryCalc.get_draft_cost(
+		saved, draft, tree, game_content.mastery.respec_gold_cost
+	)
+	var gold_check := MasteryCalc.check_respec_gold(cost, get_gold_amount())
+	if not gold_check.is_ok:
+		return gold_check
 
 	var updated_mastery := save_data.ability_mastery.duplicate()
-	updated_mastery[ability_id] = progress.with_choice(rank_index, option_index)
-	_commit(save_data.with_ability_mastery(updated_mastery))
+	updated_mastery[ability_id] = draft
+	var meta := save_data.meta_progression
+	var economy := meta.economy.with_gold(meta.economy.gold_amount - cost)
+	_commit(
+		save_data.with_ability_mastery(updated_mastery).with_meta_progression(
+			meta.with_economy(economy)
+		)
+	)
 	return Outcome.success()
 
 
@@ -1756,7 +1770,7 @@ func _commit(updated_save_data: SaveData) -> void:
 ## Das Spiel läuft mit diesem Stand (geladen, neu angefangen oder zurückgesetzt): Alles wird
 ## gemeldet, damit sich eine Ansicht komplett neu füllt.
 func _adopt(adopted_save_data: SaveData) -> void:
-	save_data = adopted_save_data.with_growth(game_content)
+	save_data = FoundItems.record(adopted_save_data.with_growth(game_content), game_content)
 	load_failure = null
 	if not events.is_empty():
 		events = []
@@ -1788,6 +1802,8 @@ func _set_load_state(new_state: LoadState) -> void:
 func _replace_save_data(updated_save_data: SaveData) -> void:
 	var previous := save_data
 	updated_save_data = updated_save_data.with_growth(game_content)
+	if previous.holdings != updated_save_data.holdings:
+		updated_save_data = FoundItems.record(updated_save_data, game_content)
 	save_data = updated_save_data
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():

@@ -9,7 +9,8 @@ const CONFIG_DIRECTORY: String = "res://src/config"
 const SMELTING_PATH: String = "res://src/config/skills/smelting.tres"
 const SMITHING_PATH: String = "res://src/config/skills/smithing.tres"
 
-# Erwartung aus smeltingConfig.xpPerLevel und smithingConfig.xpPerLevel in TheIdle.
+# Erwartung aus smeltingConfig.xpPerLevel und smithingConfig.xpPerLevel in TheIdle; beim Schmieden
+# steht 1165 statt 1600 (Daniel, 25.11.2026: kein Schritt ist billiger als der davor).
 const EXPECTED_SMELTING_STEPS: Array[int] = [
 	50,
 	131,
@@ -40,7 +41,7 @@ const EXPECTED_SMITHING_STEPS: Array[int] = [
 	740,
 	900,
 	1080,
-	1600,
+	1165,
 	1255,
 	1435,
 	1621,
@@ -110,13 +111,15 @@ func test_smelting_has_the_values_of_the_reference_project() -> void:
 	assert_eq(smelting.xp_per_level, EXPECTED_SMELTING_STEPS)
 
 
-func test_smithing_has_the_values_of_the_reference_project() -> void:
+func test_smithing_has_the_expected_values_and_no_step_is_cheaper() -> void:
 	var smithing := _load_skill_config(SMITHING_PATH)
 	if smithing == null:
 		return
 
 	assert_eq(smithing.max_level, 20)
 	assert_eq(smithing.xp_per_level, EXPECTED_SMITHING_STEPS)
+	for step_index in range(1, smithing.xp_per_level.size()):
+		assert_gt(smithing.xp_per_level[step_index], smithing.xp_per_level[step_index - 1])
 
 
 func test_the_smelting_curve_is_the_formula_curve_capped_at_level_20() -> void:

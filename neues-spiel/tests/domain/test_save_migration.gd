@@ -182,12 +182,27 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 	assert_eq(SaveMigration.upgrade(document), document)
 
 
+func test_version_26_inserts_the_two_new_talent_ranks() -> void:
+	var document := SaveFixture.rich_document()
+	document["schema_version"] = 25
+	document["ability_mastery"] = {
+		"fireball": {"total_kills": 15000, "chosen_option_index": [0, 1, 2, 1, 2, 0]}
+	}
+
+	var upgraded: Dictionary = SaveMigration.upgrade(document)
+
+	assert_eq(upgraded["schema_version"], 26)
+	assert_eq(
+		upgraded["ability_mastery"]["fireball"]["chosen_option_index"], [0, 1, 2, 1, -1, 2, -1, 0]
+	)
+
+
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:
 	var future_document := SaveFixture.rich_document()
-	future_document["schema_version"] = 24
+	future_document["schema_version"] = 99
 
 	assert_eq(SaveMigration.upgrade(future_document), future_document)
-	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "24")
+	assert_rejected(read_structure(future_document), ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "99")
 
 
 func test_a_broken_version_1_document_is_still_rejected_by_the_reader() -> void:

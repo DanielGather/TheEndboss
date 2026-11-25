@@ -14,6 +14,21 @@ const TOOLTIP_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.DROPS,
 ]
 
+## Die Seiten des Regeln-Fensters: was für diesen Dungeon und den Lauf gilt. Alles Übrige (Shop,
+## Schmieden, Talente …) steht in der Enzyklopädie (Wunsch von Daniel vom 24.11.2026).
+const RULES_CATEGORIES: Array[InfoSection.Category] = [
+	InfoSection.Category.OVERVIEW,
+	InfoSection.Category.ABILITIES,
+	InfoSection.Category.UPGRADES,
+	InfoSection.Category.TRANSFORMATIONS,
+	InfoSection.Category.TERMS,
+	InfoSection.Category.ENEMIES,
+	InfoSection.Category.ELITES,
+	InfoSection.Category.AFFIXES,
+	InfoSection.Category.DROPS,
+	InfoSection.Category.LADDER,
+]
+
 ## Der Titel ("Krypta · Stufe 3").
 var title: String
 ## Die Abschnitte; ein leerer Abschnitt wird nicht angelegt.
@@ -43,6 +58,14 @@ func get_categories() -> Array[InfoSection.Category]:
 				found.append(category)
 				break
 	return found
+
+
+## Derselbe Inhalt, nur mit den Seiten des Regeln-Fensters (`RULES_CATEGORIES`).
+func for_rules_window() -> DungeonInfoData:
+	var rules := DungeonInfoData.new()
+	rules.title = title
+	rules.sections = get_sections(RULES_CATEGORIES)
+	return rules
 
 
 ## Die Abschnitte dieser Seiten (leer = alle) in der Reihenfolge des Bauens.

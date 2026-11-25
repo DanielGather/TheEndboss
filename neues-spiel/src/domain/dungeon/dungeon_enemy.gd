@@ -34,8 +34,17 @@ var killed_by_ability_id: StringName = &""
 var scorch_remaining_ms: float = 0.0
 var scorch_damage_taken_percent: float = 0.0
 var scorch_tint: Color = Color.WHITE
+## Zunder (Feuerball-Talent): Stapel auf dem Versengen, Prozent je Stapel und wann der nächste
+## dazukommen kann (ms).
+var tinder_stacks: int = 0
+var tinder_percent_per_stack: float = 0.0
+var tinder_wait_ms: float = 0.0
+## Aufprall (Feuerball-Talent): so lange nimmt er keinen weiteren (ms).
+var impact_cooldown_ms: float = 0.0
 ## Der Brand (Feuerball-Talent); brennt nicht, solange keiner ihn entzündet hat.
 var burn: EnemyBurn = EnemyBurn.new()
+## Ascheschleier, Gegenwind und Brennpunkt (Feuerball-Talente).
+var marks: EnemyTalentMarks = EnemyTalentMarks.new()
 
 var _affix_runtimes: Array[AffixRuntime] = []
 
@@ -94,8 +103,12 @@ func advance_affixes(
 func scorch(talents: FireballTalents) -> void:
 	if not talents.has_scorch():
 		return
-	if not is_scorched():
+	if is_scorched():
+		_add_tinder_stack(talents.tinder)
+	else:
 		scorch_damage_taken_percent = 0.0
+		tinder_stacks = 0
+		tinder_wait_ms = talents.tinder.interval_ms if talents.tinder != null else 0.0
 	scorch_remaining_ms = maxf(scorch_remaining_ms, talents.scorch_duration_ms)
 	scorch_damage_taken_percent = maxf(
 		scorch_damage_taken_percent, talents.scorch_damage_taken_percent
@@ -111,13 +124,17 @@ func is_scorched() -> bool:
 func get_damage_taken_factor() -> float:
 	if not is_scorched():
 		return 1.0
-	return 1.0 + scorch_damage_taken_percent / 100.0
+	var percent := scorch_damage_taken_percent + tinder_stacks * tinder_percent_per_stack
+	return 1.0 + percent / 100.0
 
 
 ## Lässt Zustände wie Versengen und Brand ablaufen (das gedeckelte Delta in Millisekunden). Gibt
 ## den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der Aufrufer.
 func advance_conditions(delta_ms: float) -> float:
 	scorch_remaining_ms = maxf(0.0, scorch_remaining_ms - delta_ms)
+	tinder_wait_ms = maxf(0.0, tinder_wait_ms - delta_ms)
+	impact_cooldown_ms = maxf(0.0, impact_cooldown_ms - delta_ms)
+	marks.advance(delta_ms)
 	return burn.advance(delta_ms)
 
 
@@ -170,7 +187,7 @@ func move(
 	delta_ms: float, player_position: Vector2, world_size: Vector2, hysteresis: float
 ) -> void:
 	var previous_position := position
-	position = _step(delta_ms, player_position, hysteresis)
+	position = position.lerp(_step(delta_ms, player_position, hysteresis), marks.get_speed_factor())
 	contain(world_size)
 	is_moving = previous_position.distance_to(position) > 0.001
 	facing = _resolve_facing(player_position.x - position.x)
@@ -182,6 +199,15 @@ func contain(world_size: Vector2) -> void:
 	if EnemySteering.is_inside_world(position, radius, world_size):
 		has_entered_world = true
 	position = EnemySteering.contain(position, radius, world_size, has_entered_world)
+
+
+## Zunder: ein Stapel mehr, wenn die Wartezeit um ist und noch Platz ist.
+func _add_tinder_stack(tinder: TinderEffect) -> void:
+	if tinder == null or tinder_wait_ms > 0.0 or tinder_stacks >= tinder.max_stacks:
+		return
+	tinder_stacks += 1
+	tinder_percent_per_stack = tinder.percent_per_stack
+	tinder_wait_ms = tinder.interval_ms
 
 
 ## Die Blickrichtung zur Figur mit der Totzone der Sprite-Config (M6).

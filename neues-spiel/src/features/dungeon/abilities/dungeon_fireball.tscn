@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://src/config/fireball_sprite_config.tres" id="3_sprites"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/fireball_projectile.tscn" id="4_projectile"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/fireball_impact.tscn" id="5_impact"]
+[ext_resource type="Resource" path="res://src/config/mastery/steady_hand_view_config.tres" id="6_steady"]
 
 [node name="DungeonFireball" type="Node2D"]
 script = ExtResource("1_script")
@@ -12,3 +13,4 @@ fireball_config = ExtResource("2_config")
 sprite_config = ExtResource("3_sprites")
 projectile_scene = ExtResource("4_projectile")
 impact_scene = ExtResource("5_impact")
+steady_hand_view_config = ExtResource("6_steady")

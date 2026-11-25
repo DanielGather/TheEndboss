@@ -28,7 +28,8 @@ func test_the_navigation_has_one_button_per_feature_grouped_like_the_sidebar() -
 				"Schmiede",
 				"Juwelier",
 				"Shop",
-				"Profil"
+				"Profil",
+				"Enzyklopädie"
 			]
 			as Array[String]
 		)
@@ -90,12 +91,13 @@ func test_a_feature_that_is_switched_off_is_not_in_the_navigation() -> void:
 				"Schmiede",
 				"Juwelier",
 				"Shop",
-				"Profil"
+				"Profil",
+				"Enzyklopädie"
 			]
 			as Array[String]
 		)
 	)
-	assert_eq(panels(main).size(), 8, "der Passivbaum ist ein Vollbild, kein Panel")
+	assert_eq(panels(main).size(), 9, "der Passivbaum ist ein Vollbild, kein Panel")
 
 
 func test_the_loot_panel_is_gone_because_material_lives_in_the_containers() -> void:

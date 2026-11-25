@@ -42,7 +42,7 @@ func test_choosing_a_node_lights_it_up() -> void:
 	var screen := add_child_autofree(TalentsScreenScene.instantiate()) as TalentsScreen
 	_buttons(screen)[1].pressed.emit()
 
-	(screen.get_node("%ChooseButton") as Button).pressed.emit()
+	(screen.get_node("%ConfirmButton") as Button).pressed.emit()
 
 	assert_gt(_buttons(screen)[1].self_modulate.r, 1.0)
 	assert_eq(_buttons(screen)[0].self_modulate, Color.WHITE, "nur der gewählte")

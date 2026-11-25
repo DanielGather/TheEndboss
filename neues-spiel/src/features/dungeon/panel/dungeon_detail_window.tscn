@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/panel/dungeon_bar.tscn" id="3_bar"]
 [ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="4_tabs"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_panel.tscn" id="5_info"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
 
 [node name="DungeonDetailWindow" type="Control"]
 top_level = true
@@ -60,3 +61,8 @@ theme_type_variation = &"BarePanel"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 8
+
+[node name="EncyclopediaButton" parent="Modal/Columns/Right" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 0

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/features/shop/gold_display.tscn" id="5_gold"]
 [ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="6_tabs"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/bulk_salvage_content.tscn" id="7_sell"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
 
 [node name="ShopPanel" type="VBoxContainer"]
 script = ExtResource("1_script")
@@ -73,3 +74,8 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TileFlow"
+
+[node name="EncyclopediaButton" parent="Panel" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 23

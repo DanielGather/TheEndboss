@@ -73,6 +73,7 @@ theme_type_variation = &"DimLabel"
 [node name="SideNavigation" type="Container" parent="GameLayout/Sidebar/SidebarBody"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 script = ExtResource("13_side_navigation")
 
 [node name="NavMarker" type="Panel" parent="GameLayout/Sidebar/SidebarBody/SideNavigation"]
@@ -85,11 +86,6 @@ theme_type_variation = &"NavMarker"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
-
-[node name="SidebarSpacer" type="Control" parent="GameLayout/Sidebar/SidebarBody"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
 
 [node name="SidebarFooter" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody"]
 layout_mode = 2
@@ -131,6 +127,7 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="SideColumn" type="ScrollContainer" parent="GameLayout/Content/Body" unique_id=1271141116]
 unique_name_in_owner = true

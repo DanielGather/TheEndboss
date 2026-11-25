@@ -15,9 +15,14 @@ var lifesteal_coefficient: float = 0.0
 var source_ability_id: StringName = &""
 ## Farbton des brennenden Gegners.
 var tint: Color = Color.WHITE
+## Lauffeuer: auf so viele Nachbarn in diesem Umkreis springt er beim Tod des Gegners; 0 = gar
+## nicht.
+var spread_count: int = 0
+var spread_radius_px: float = 0.0
 
 var _tick_ms: float = 0.0
 var _until_next_tick_ms: float = 0.0
+var _full_duration_ms: float = 0.0
 
 
 func is_burning() -> bool:
@@ -39,6 +44,25 @@ func ignite(talents: FireballTalents, hit_damage: float, source_id: StringName) 
 	lifesteal_coefficient = talents.burn_lifesteal_coefficient
 	source_ability_id = source_id
 	tint = talents.burn_tint
+	if talents.spreading_fire != null:
+		spread_count = talents.spreading_fire.target_count
+		spread_radius_px = talents.spreading_fire.radius_px
+		_full_duration_ms = talents.burn_duration_ms
+
+
+## Lauffeuer: übernimmt den Brand eines gestorbenen Nachbarn, mit voller Dauer; von selbst springt
+## dieser nicht weiter. Es gilt der stärkere Brand.
+func catch_from(other: EnemyBurn) -> void:
+	if not is_burning():
+		damage_per_tick = 0.0
+		spread_count = 0
+		_tick_ms = other._tick_ms
+		_until_next_tick_ms = other._tick_ms
+		lifesteal_coefficient = other.lifesteal_coefficient
+		source_ability_id = other.source_ability_id
+		tint = other.tint
+	remaining_ms = maxf(remaining_ms, other._full_duration_ms)
+	damage_per_tick = maxf(damage_per_tick, other.damage_per_tick)
 
 
 ## Lässt den Brand laufen (das gedeckelte Delta in Millisekunden). Gibt den Schaden der Takte

@@ -1,11 +1,13 @@
 class_name MasteryPoolConfig
 extends Resource
 ## Alle Talentbäume des Spiels (PRD Feuerball-Talentbaum 4.5), je Fähigkeit höchstens einer. Erst
-## gibt es nur den Feuerball. Umskillen ist kostenlos; das vorbereitete Kostenfeld der PRD fehlt,
-## weil nichts es liest (NOTES.md).
+## gibt es nur den Feuerball. Die erste Wahl ist kostenlos, Umskillen
+## kostet Gold (`respec_gold_cost`).
 
 ## Die Bäume in der Reihenfolge der Liste im Talente-Screen.
 @export var trees: Array[AbilityMasteryTreeDef] = []
+## Gold für jedes Umskillen eines Rangs, der schon eine wirksame Wahl hat (0 = kostenlos).
+@export var respec_gold_cost: int = 0
 
 
 ## Der Baum dieser Fähigkeit, oder `null`, wenn sie keinen hat.
@@ -31,6 +33,9 @@ func find_node(node_id: StringName) -> MasteryNodeDef:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("respec_gold_cost", respec_gold_cost)
+	)
 	var seen_abilities: Dictionary[StringName, bool] = {}
 	for tree_index in trees.size():
 		var tree := trees[tree_index]

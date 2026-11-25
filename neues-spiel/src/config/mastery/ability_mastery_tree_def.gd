@@ -16,6 +16,8 @@ extends Resource
 @export var ranks: Array[MasteryRankDef] = []
 
 @export_group("Optik")
+## Bild des Startknotens oben im Baum; leer = ein leerer Ring.
+@export var icon_texture: Texture2D
 ## Wo die Knoten in der Glyphe sitzen (eine Position je Option jedes Rangs).
 @export var glyph_layout: MasteryGlyphLayout
 
@@ -31,6 +33,7 @@ func validate() -> Array[String]:
 		problems.append("ranks fehlt (mindestens ein Rang).")
 	problems.append_array(_find_rank_problems())
 	problems.append_array(_find_duplicate_node_problems())
+	problems.append_array(_find_requirement_problems())
 	problems.append_array(_find_layout_problems())
 	return problems
 
@@ -68,6 +71,30 @@ func _find_duplicate_node_problems() -> Array[String]:
 			if seen_ids.has(option.id):
 				problems.append('Knoten-ID "%s" kommt mehrfach vor.' % option.id)
 			seen_ids[option.id] = true
+	return problems
+
+
+## Die Voraussetzungen eines Knotens liegen immer im Rang direkt davor.
+func _find_requirement_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var previous_ids: Array[StringName] = []
+	for rank in ranks:
+		if rank == null:
+			continue
+		var rank_ids: Array[StringName] = []
+		for option in rank.options:
+			if option == null:
+				continue
+			rank_ids.append(option.id)
+			for required_id in option.required_node_ids:
+				if not previous_ids.has(required_id):
+					problems.append(
+						(
+							'"%s" verlangt "%s", das nicht im Rang davor liegt.'
+							% [option.id, required_id]
+						)
+					)
+		previous_ids = rank_ids
 	return problems
 
 

@@ -22,6 +22,8 @@ enum Feature {
 	PASSIVE_TREE,
 	## Gold und Shop (PRD Gold, 24.11.2026; am Ende, siehe oben).
 	SHOP,
+	## Enzyklopädie (Wunsch von Daniel vom 24.11.2026; am Ende, siehe oben).
+	ENCYCLOPEDIA,
 }
 
 @export_group("Features")
@@ -45,6 +47,8 @@ enum Feature {
 @export var passive_tree: bool = true
 ## Shop: Waren für Gold kaufen, Ausrüstung verkaufen.
 @export var shop: bool = true
+## Enzyklopädie: das Nachschlagewerk mit allen Regeln.
+@export var encyclopedia: bool = true
 
 @export_group("Inventar 2.0")
 ## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
@@ -80,6 +84,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = passive_tree
 		Feature.SHOP:
 			enabled = shop
+		Feature.ENCYCLOPEDIA:
+			enabled = encyclopedia
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled

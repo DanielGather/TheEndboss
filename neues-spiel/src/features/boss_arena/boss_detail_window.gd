@@ -49,6 +49,7 @@ var _pages: Array[TabPage] = []
 @onready var _fight_button: Button = %FightButton
 @onready var _tabs: UiTabs = %Tabs
 @onready var _scroll: ScrollContainer = %Scroll
+@onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
 @onready var _info_panel: DungeonInfoPanel = %InfoPanel
 
 
@@ -59,6 +60,7 @@ func _ready() -> void:
 	_fight_button.pressed.connect(fight_requested.emit)
 	_tabs.tab_selected.connect(_show_page.bind(true))
 	_modal.closed.connect(_on_closed)
+	_encyclopedia_button.pressed.connect(close)
 
 
 ## Texte und Maße der Boss-Auswahl (die Hauptszene setzt sie einmal).
@@ -75,6 +77,7 @@ func setup(ui_config: BossSelectUiConfig) -> void:
 ## des Bosses: Schein hinter dem Bild, Linie unter dem Kopf, Strich unter dem Reiter.
 func show_boss(boss_name: String, record_text: String, entry: BossEntry) -> void:
 	_modal.title = boss_name
+	_encyclopedia_button.subject_id = EncyclopediaSource.BOSS_PREFIX + entry.boss_id
 	_modal.set_accent(entry.accent_color)
 	_tabs.set_marker_color(entry.accent_color)
 	_record_label.text = record_text

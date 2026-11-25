@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/encyclopedia_button.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/encyclopedia/encyclopedia_button_config.tres" id="2_config"]
+
+[node name="EncyclopediaButton" type="Button"]
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 8
+script = ExtResource("1_script")
+config = ExtResource("2_config")

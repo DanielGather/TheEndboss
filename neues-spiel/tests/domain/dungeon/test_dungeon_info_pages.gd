@@ -98,7 +98,8 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 		InfoSection.Category.ABILITIES, InfoSection.Category.UPGRADES, InfoSection.Category.TERMS
 	]
 
-	# Die Seiten der Bosse (Angriffe, Phasen und Wut) gehören nicht zu einem Dungeon, Talente,
+	# Die Seiten der Bosse (Angriffe, Phasen und Wut, alle Stufen) gehören nicht zu einem Dungeon,
+	# Talente,
 	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen, Essenzen, Rahmen und „Gold
 	# und Shop“ (am Ende der Aufzählung) schon.
 	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 10)
@@ -113,6 +114,15 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	assert_has(data.get_categories(), InfoSection.Category.PASSIVE_TREE)
 	for section in data.get_sections(DungeonInfoData.TOOLTIP_CATEGORIES):
 		assert_false(reference_pages.has(section.category), section.heading)
+
+
+func test_the_rules_window_leaves_out_what_only_the_encyclopedia_explains() -> void:
+	var rules := _build().for_rules_window()
+
+	assert_eq(rules.title, _build().title)
+	assert_eq(rules.get_categories().size(), DungeonInfoData.RULES_CATEGORIES.size())
+	for category in rules.get_categories():
+		assert_has(DungeonInfoData.RULES_CATEGORIES, category)
 
 
 # Wandlungen (PRD Fähigkeiten-Wandlung 8)

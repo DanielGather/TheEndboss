@@ -33,6 +33,7 @@ var _tab_categories: Array[InfoSection.Category] = []
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _info_panel: DungeonInfoPanel = %InfoPanel
 @onready var _rules_button: Button = %RulesButton
+@onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_info_panel.custom_minimum_size.x = 0.0
 	_tabs.tab_selected.connect(_show_page.bind(true))
 	_rules_button.pressed.connect(rules_requested.emit)
+	_encyclopedia_button.pressed.connect(close)
 
 
 ## Maße und Texte (das Panel setzt sie einmal).
@@ -50,8 +52,10 @@ func setup(ui_config: DungeonUiConfig) -> void:
 	_rules_button.text = ui_config.rules_button
 
 
-## Name im Kopf und Akzentfarbe (Linie unter dem Kopf, Reiter-Strich).
-func show_dungeon(dungeon_name: String, accent_color: Color) -> void:
+## Name im Kopf und Akzentfarbe (Linie unter dem Kopf, Reiter-Strich); `dungeon_id` für den Knopf
+## zur Enzyklopädie.
+func show_dungeon(dungeon_name: String, accent_color: Color, dungeon_id: String = "") -> void:
+	_encyclopedia_button.subject_id = EncyclopediaSource.DUNGEON_PREFIX + dungeon_id
 	_modal.title = dungeon_name
 	_modal.set_accent(accent_color)
 	_tabs.set_marker_color(accent_color)

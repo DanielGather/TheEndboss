@@ -4,6 +4,9 @@ extends Resource
 ## die vorhandenen Level-up-Effekte (`AbilityUpgradeEffect`), kein zweites Effektsystem; sie gilt
 ## für die Fähigkeit des Baums, vor den Upgrades des Laufs.
 
+## Die Form des Knotens: rund = ein Wert wird besser, eckig = die Fähigkeit verhält sich neu.
+enum Shape { ROUND, SQUARE }
+
 @export_group("Anzeige")
 ## Eindeutige ID im ganzen Baum, im Spielstand nur über den Index der Option gespeichert. Beispiel:
 ## &"fireball_glutkraft".
@@ -14,6 +17,15 @@ extends Resource
 @export_multiline var description: String = ""
 ## Symbol im Knoten (ein Emoji oder Zeichen, wie bei den Fähigkeiten). Beispiel: "🔥".
 @export var icon: String = ""
+## Bild im Knoten des Talentbaums; leer = das Zeichen aus `icon`.
+@export var icon_texture: Texture2D
+## Form des Knotens im Talentbaum (siehe `Shape`).
+@export var shape: Shape = Shape.ROUND
+
+@export_group("Voraussetzung")
+## Nur wählbar, wenn einer dieser Knoten gewählt ist (alle aus dem Rang davor); leer = keine
+## Voraussetzung. Zugleich die Pfeile im Talentbaum. Beispiel: [&"fireball_glutkraft"].
+@export var required_node_ids: Array[StringName] = []
 
 @export_group("Wirkung")
 ## Was die Option bewirkt, sobald sie gewählt ist (mindestens ein Effekt). Beispiel:

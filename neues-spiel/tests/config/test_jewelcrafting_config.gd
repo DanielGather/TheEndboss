@@ -92,10 +92,10 @@ func test_level_13_needs_2400_xp_and_the_curve_has_no_kink() -> void:
 		previous_step = step
 
 
-func test_the_smithing_curve_stays_as_it_was() -> void:
+func test_the_smithing_curve_is_its_own() -> void:
 	var smithing := load(SMITHING_SKILL_PATH) as SkillConfig
 
-	assert_eq(smithing.xp_per_level[8], 1600)
+	assert_eq(smithing.xp_per_level[8], 1165)
 	assert_eq(smithing.xp_per_level[9], 1255)
 
 

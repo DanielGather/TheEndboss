@@ -113,7 +113,13 @@ static func _build_talents(
 	mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
 ) -> Array[InfoSection]:
 	var intro := InfoSection.create(texts.talents_heading, InfoSection.Category.TALENTS)
-	intro.add(InfoLine.create(texts.talents_intro_text))
+	intro.add(
+		InfoLine.create(
+			texts.talents_intro_text.format(
+				{"gold": GermanNumberFormat.format_whole_number(mastery.respec_gold_cost)}
+			)
+		)
+	)
 	var sections: Array[InfoSection] = [intro]
 	for tree in mastery.trees:
 		var section := InfoSection.create(

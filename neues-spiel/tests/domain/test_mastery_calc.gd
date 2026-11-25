@@ -131,6 +131,43 @@ func test_an_unknown_rank_or_option_cannot_be_chosen() -> void:
 	)
 
 
+# Voraussetzungen: c (Rang 2) verlangt a
+
+
+func _connected_tree() -> AbilityMasteryTreeDef:
+	var tree := _tree()
+	tree.ranks[1].options[0].required_node_ids = [&"a"] as Array[StringName]
+	return tree
+
+
+func test_a_node_is_only_reachable_through_a_chosen_node_before_it() -> void:
+	var tree := _connected_tree()
+
+	assert_true(MasteryCalc.is_reachable(_progress(1000, [0] as Array[int]), tree, 1, 0))
+	assert_false(MasteryCalc.is_reachable(_progress(1000, [1] as Array[int]), tree, 1, 0))
+	assert_false(MasteryCalc.is_reachable(_progress(1000), tree, 1, 0))
+
+
+func test_an_unreachable_node_cannot_be_chosen() -> void:
+	var outcome := MasteryCalc.check_choice(
+		_progress(1000, [1] as Array[int]), _connected_tree(), 1, 0
+	)
+
+	assert_eq(outcome.code, ErrorCodes.MASTERY_NOT_CONNECTED)
+
+
+func test_choosing_another_way_switches_the_later_talents_off_and_back_on() -> void:
+	var tree := _connected_tree()
+	var other_way := _progress(1000, [1, 0] as Array[int])
+
+	assert_eq(MasteryCalc.chosen_node_ids(other_way, tree), [&"b"] as Array[StringName])
+	assert_eq(MasteryCalc.get_node_state(other_way, tree, 1, 0), MasteryCalc.NodeState.UNREACHABLE)
+	assert_eq(
+		MasteryCalc.chosen_node_ids(other_way.with_choice(0, 0), tree),
+		[&"a", &"c"] as Array[StringName]
+	)
+
+
 # Kills gutschreiben
 
 

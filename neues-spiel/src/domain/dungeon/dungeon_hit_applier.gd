@@ -42,7 +42,9 @@ func apply(
 ) -> float:
 	var total_damage := 0.0
 	var lifesteal_heal := 0.0
-	for hit in hits:
+	# Ein Aufprall (Talent) hängt seine Treffer hinten an; die Schleife nimmt sie mit.
+	var pending: Array[AbilityHit] = hits.duplicate()
+	for hit in pending:
 		var enemy := _horde.get_enemy(int(hit.target_id))
 		if hit.amount <= 0.0:
 			if enemy != null and not enemy.is_dying():
@@ -57,12 +59,13 @@ func apply(
 				unlocked.vulnerability_radius_px
 			)
 			amount *= enemy.get_damage_taken_factor()
+			amount *= enemy.marks.get_focus_factor(hit.talents)
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_numbers.show_number(
 				head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn)
 			)
-			_apply_talents(hit, enemy, amount)
+			pending.append_array(_apply_talents(hit, enemy, amount))
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount, lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
@@ -89,12 +92,19 @@ func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vec
 
 
 ## Versengen, Brand (aus dem angerichteten Schaden `amount`) und Rückstoß des Treffers am noch
-## lebenden Gegner.
-func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> void:
+## lebenden Gegner. Gibt die Treffer eines Aufpralls zurück.
+func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Array[AbilityHit]:
 	if enemy.is_dying():
-		return
+		return [] as Array[AbilityHit]
 	if hit.talents != null:
 		enemy.scorch(hit.talents)
+		enemy.marks.on_hit(hit.talents)
 		if hit.talents.has_burn():
 			enemy.burn.ignite(hit.talents, amount, hit.source_ability_id)
+	var position_before := enemy.position
 	enemy.push_by(hit.push, _content.dungeon_config.world_size)
+	if hit.talents != null and enemy.position != position_before:
+		enemy.marks.on_pushed(hit.talents)
+	if hit.talents == null or hit.talents.impact == null:
+		return [] as Array[AbilityHit]
+	return EnemyImpact.collide(enemy, position_before, hit, _horde)

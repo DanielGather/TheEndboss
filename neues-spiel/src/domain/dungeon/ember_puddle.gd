@@ -19,6 +19,10 @@ var tick_ms: float
 var lifesteal_coefficient: float
 ## Ihre Werte und ihr Aussehen (Farben, Tiefe).
 var spec: FirePuddleParams
+## Nachglut: ihre Explosion am Ende; `null` = keine.
+var afterglow: AfterglowEffect = null
+## Der Treffer, der sie gelegt hat (Schaden).
+var hit_damage: float = 0.0
 
 
 ## Wie viel ihrer Zeit noch übrig ist (1 = frisch, 0 = vorbei).

@@ -51,6 +51,26 @@ func test_a_version_10_document_gets_an_empty_mastery() -> void:
 	assert_eq(loaded.ability_mastery, {} as Dictionary[StringName, AbilityMasteryProgress])
 
 
+func test_a_version_23_document_gets_the_new_ranks_without_a_choice() -> void:
+	var document := _document_with_entry({"total_kills": 9000, "chosen_option_index": [0, 1, 0, 2]})
+	document["schema_version"] = 23
+
+	var loaded := assert_loaded(read_document(document))
+
+	var progress: AbilityMasteryProgress = loaded.ability_mastery[&"fireball"]
+	assert_eq(progress.chosen_option_indices, [0, 1, -1, 0, -1, 2] as Array[int])
+	assert_eq(progress.total_kills, 9000)
+
+
+func test_the_new_rank_leaves_a_short_choice_alone() -> void:
+	var document := _document_with_entry({"total_kills": 1500, "chosen_option_index": [0, 1]})
+	document["schema_version"] = 23
+
+	var loaded := assert_loaded(read_document(document))
+
+	assert_eq(loaded.ability_mastery[&"fireball"].chosen_option_indices, [0, 1] as Array[int])
+
+
 func test_negative_kills_are_rejected() -> void:
 	var document := _document_with_entry({"total_kills": -1, "chosen_option_index": []})
 

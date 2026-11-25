@@ -62,8 +62,12 @@ var hit_radius_scale: float = 1.0
 ## Nur im Dungeon (Splitterglut): die wievielte Zerfallsstufe er ist; 0 = der Feuerball selbst,
 ## 1 = ein Splitter, 2 = ein Splitter eines Splitters.
 var shard_generation: int = 0
+## Nur im Dungeon (Suchsplitter): der Gegner, den der Splitter verfolgt; leer = keiner.
+var seek_target_id: String = ""
 ## Nur im Dungeon (Korona): ab dieser Flugstrecke legt er die nächste Pfütze seines Schweifs.
 var next_trail_drop_px: float = 0.0
+## Nur im Dungeon (Rückenwind): bei dieser Flugstrecke ist er umgekehrt.
+var turned_at_px: float = 0.0
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -88,6 +92,26 @@ func advance(delta_s: float) -> void:
 	var step := velocity * delta_s
 	position += step
 	traveled_px += step.length()
+
+
+## Sonnenwende: Wie viel größer ist er durch seinen Flug schon (1 = normal)?
+func get_size_growth() -> float:
+	if talents == null or talents.solstice == null:
+		return 1.0
+	return get_growth_factor_of(talents.solstice.max_size_percent)
+
+
+## Sonnenwende: Faktor für einen Zuschlag, der am Ende `max_percent` erreicht; ein Splitter wächst
+## nicht.
+func get_growth_factor_of(max_percent: float) -> float:
+	if is_shard():
+		return 1.0
+	return 1.0 + talents.get_solstice_fraction(traveled_px) * max_percent / 100.0
+
+
+## Hat er dieses Ziel schon getroffen?
+func has_struck(target_id: String) -> bool:
+	return _struck_target_ids.has(target_id)
 
 
 ## Bumerang: Kann er (noch) umkehren? Nur mit dem Talent, nur einmal und nie als Splitter.
@@ -131,9 +155,22 @@ func has_reached_range() -> bool:
 	return max_range_px > 0.0 and traveled_px >= max_range_px
 
 
+## Ist der Splitter zu Ende geflogen? Solange er ein Ziel verfolgt (Suchsplitter), fliegt er ein
+## Stück über seine Reichweite hinaus.
+func is_spent_shard() -> bool:
+	if not is_shard() or not has_reached_range():
+		return false
+	if seek_target_id.is_empty():
+		return true
+	return traveled_px >= max_range_px + talents.seeking_shards.chase_extra_px
+
+
 ## Bumerang: ab jetzt auf dem Rückweg (lenken: `steer_toward`).
 func turn_back() -> void:
 	is_returning = true
+	turned_at_px = traveled_px
+	if talents.tailwind != null:
+		velocity *= 1.0 + talents.tailwind.speed_percent / 100.0
 
 
 ## Lenkt ihn mit gleichem Tempo auf `target` zu (der Rückweg folgt der Figur).
@@ -252,6 +289,10 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		damage *= talents.get_long_shot_factor(traveled_px)
 		if is_returning:
 			damage *= talents.get_return_damage_factor()
+			damage *= talents.get_tailwind_factor(traveled_px - turned_at_px)
+		damage *= get_growth_factor_of(
+			talents.solstice.max_damage_percent if talents.solstice != null else 0.0
+		)
 	var main_hit := AbilityHit.create(struck.id, damage, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
 	if talents != null:

@@ -67,6 +67,7 @@ func _ready() -> void:
 func sync_to_flight() -> void:
 	position = flight.position
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
+	scale = Vector2.ONE * flight.get_size_growth()
 
 
 ## Der Radius des Trefferkreises (Arena-Einheiten), unabhängig von der Größe des Sprites.

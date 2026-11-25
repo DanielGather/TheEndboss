@@ -10,7 +10,7 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/boss_arena/boss_detail_window.tscn": ["FightButton"],
 	"res://src/features/boss_arena/boss_result_screen.tscn": ["RetryButton"],
 	"res://src/features/boss_arena/boss_loot_card.tscn": ["ChooseButton"],
-	"res://src/features/talents/talents_screen.tscn": ["ChooseButton"],
+	"res://src/features/talents/talents_screen.tscn": ["ConfirmButton"],
 	"res://src/features/jewelcrafting/artwork_crafted_popup.tscn": ["CloseButton"],
 	"res://src/features/jewelcrafting/jewelcrafting_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/smithing/smithing_recipe_detail.tscn": ["CraftButton"],

@@ -9,6 +9,14 @@ extends RefCounted
 ## - Versengen: Getroffene Gegner nehmen eine Zeit lang mehr Schaden aus allen Quellen.
 ## - Weitschuss: Je Strecke, die der Feuerball geflogen ist, mehr Schaden, mit Obergrenze.
 ## - Rückstoß: Der getroffene Gegner wird in Flugrichtung weggestoßen.
+## - Zunder: Versengen stapelt (`TinderEffect`).
+## - Ruhige Hand: mehr Schaden nach kurzem Stillstehen (`SteadyHandEffect`).
+## - Aufprall: ein weggestoßener Gegner verletzt den, gegen den er prallt (`EnemyImpact`).
+## - Ascheschleier, Gegenwind, Brennpunkt: Zustände am Gegner (`EnemyTalentMarks`).
+## - Lauffeuer: der Brand springt beim Tod über (`EnemyBurn.catch_from`).
+## - Rückenwind, Sonnenwende: Wachstum im Flug (`get_flight_damage_factor`).
+## - Suchsplitter (`FireballShatter.seek`), Nachglut (`EmberPuddleField`).
+## - Letzte Glut, Feuertanz: Werte beim Schuss (`DungeonFireballShots.adapt`).
 ## - Brand: Getroffene Gegner brennen eine Zeit lang (Schaden in Takten, `EnemyBurn`).
 ## - Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zur Figur zurück; auf dem
 ##   Rückweg trifft er mit weniger Schaden.
@@ -34,6 +42,21 @@ var long_shot_percent_per_step: float = 0.0
 var long_shot_max_percent: float = 0.0
 ## Rückstoß: wie weit der getroffene Gegner weggestoßen wird, in Einheiten; 0 = kein Rückstoß.
 var knockback_px: float = 0.0
+## Zunder, Ruhige Hand und Aufprall, wenn gewählt; sonst `null`.
+var tinder: TinderEffect = null
+var steady_hand: SteadyHandEffect = null
+var impact: ImpactEffect = null
+## Die Talente der späteren Ränge (Ascheschleier bis Feuertanz), wenn gewählt; sonst `null`.
+var ash_veil: AshVeilEffect = null
+var headwind: HeadwindEffect = null
+var spreading_fire: SpreadingFireEffect = null
+var focus: FocusEffect = null
+var tailwind: TailwindEffect = null
+var solstice: SolsticeEffect = null
+var seeking_shards: SeekingShardsEffect = null
+var afterglow: AfterglowEffect = null
+var last_ember: LastEmberEffect = null
+var fire_dance: FireDanceEffect = null
 ## Brand: wie lange ein getroffener Gegner brennt (ms); 0 = kein Brand.
 var burn_duration_ms: float = 0.0
 ## Brand: Schaden je Sekunde in Prozent des entzündenden Treffers.
@@ -142,6 +165,21 @@ func get_return_damage_factor() -> float:
 
 func has_scorch() -> bool:
 	return scorch_duration_ms > 0.0
+
+
+## Wie weit die Sonnenwende nach dieser Flugstrecke ist (0 bis 1; 0 ohne das Talent).
+func get_solstice_fraction(distance_px: float) -> float:
+	if solstice == null:
+		return 0.0
+	return clampf(distance_px / solstice.full_distance_px, 0.0, 1.0)
+
+
+## Der Faktor auf den Schaden nach dieser Strecke auf dem Rückweg (Rückenwind); ohne das Talent 1.
+func get_tailwind_factor(returned_px: float) -> float:
+	if tailwind == null:
+		return 1.0
+	var fraction := clampf(returned_px / tailwind.full_distance_px, 0.0, 1.0)
+	return 1.0 + fraction * tailwind.max_damage_percent / 100.0
 
 
 ## Der Faktor auf den Schaden nach dieser Flugstrecke (Weitschuss): je volle Stufe der Zuschlag,

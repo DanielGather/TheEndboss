@@ -64,6 +64,13 @@ static func create(
 	return stats
 
 
+## Dieselben Werte mit `factor` mal der Abklingzeit (Feuertanz). Das Original bleibt unverändert.
+func with_cooldown_factor(factor: float) -> EffectiveAbilityStats:
+	var adapted := with_damage_factor(1.0)
+	adapted.cooldown_ms = cooldown_ms * factor
+	return adapted
+
+
 ## Dieselben Werte mit `factor` mal dem Schaden (Spiegelbild im Dungeon); alles andere bleibt. Das
 ## Original bleibt unverändert.
 func with_damage_factor(factor: float) -> EffectiveAbilityStats:

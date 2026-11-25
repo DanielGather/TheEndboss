@@ -16,24 +16,38 @@ extends Resource
 @export var rank_label_format: String = "Rang {rank}"
 ## Schwelle eines gesperrten Knotens; Platzhalter `{kills}`.
 @export var locked_format: String = "ab {kills} Kills"
-## Knopf, der den gezeigten Knoten wählt.
-@export var choose_button_text: String = "Wählen"
+## Knopf, der alle ausgewählten Talente übernimmt.
+@export var confirm_button_text: String = "Talente bestätigen"
+## Derselbe Knopf, wenn die Auswahl Gold kostet; Platzhalter `{gold}` (Kosten).
+@export var confirm_cost_format: String = "Talente bestätigen ({gold} Gold)"
+## Goldbestand über dem Knopf, wenn die Auswahl Gold kostet; Platzhalter `{gold}`.
+@export var gold_owned_format: String = "Du hast {gold} Gold."
+## Hinweis über dem Knopf, solange nichts geändert ist.
+@export var no_changes_text: String = "Keine Änderungen"
+## Hinweis über dem Knopf bei einer kostenlosen Änderung.
+@export var unconfirmed_text: String = "Noch nicht bestätigt"
 ## Status eines gewählten Knotens im Detailbereich.
 @export var chosen_text: String = "Gewählt"
+## Status eines ausgewählten, noch nicht bestätigten Knotens im Detailbereich.
+@export var pending_text: String = "Ausgewählt, noch nicht bestätigt"
 ## Hinweis, solange kein Knoten angeklickt ist.
-@export var pick_hint_text: String = "Klicke einen Knoten an, um ihn anzusehen."
-## Hinweis zum Umskillen unter dem Baum.
-@export_multiline
-var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem nächsten Lauf."
+@export var pick_hint_text: String = "Linksklick wählt ein Talent aus, Rechtsklick wählt es ab."
+## Hinweis zum Umskillen unter dem Baum; Platzhalter `{gold}` (Kosten).
+@export_multiline var respec_hint_text: String = (
+	"Umskillen kostet {gold} Gold je Talent und gilt ab dem nächsten Lauf."
+	+ " Talente ohne Verbindung zu deinem Weg wirken nicht."
+)
 ## Hinweis, wenn eine Wahl eine Meisterkarte in den Level-up-Pool bringt (etwa nach dem Umwählen
 ## auf Rang 4); Platzhalter `{cards}` (Namen der Karten).
 @export var master_card_format: String = "Neu im Level-up-Pool: {cards}"
 ## Text, solange kein Spiel geladen ist.
 @export var not_loaded_text: String = "Der Spielstand ist noch nicht geladen."
-## Fähigkeiten ohne eigenen Baum, ausgegraut in der Liste. Beispiel: "Feuerwelle".
-@export var coming_soon_names: PackedStringArray = PackedStringArray()
-## Zusatz an einer Fähigkeit ohne Baum.
-@export var coming_soon_text: String = "bald verfügbar"
+## Status eines Knotens, zu dem kein Weg führt; Platzhalter `{names}` (Knoten davor).
+@export var unreachable_format: String = "Nur erreichbar über: {names}"
+## Verbindet die Namen in `unreachable_format`.
+@export var names_separator: String = " oder "
+## Tooltip eines leeren Platzes im Baum.
+@export var empty_slot_text: String = "Leerer Platz für ein künftiges Talent"
 
 @export_group("Ergebnis-Bildschirm")
 ## Kills am Lauf- oder Kampfende; Platzhalter `{name}` (Fähigkeit), `{gained}` (in diesem Lauf)
@@ -59,18 +73,40 @@ var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem n�
 @export var lock_symbol: String = "🔒"
 ## Zeichen eines gewählten Knotens (zusätzlich zur Farbe).
 @export var chosen_symbol: String = "✓"
+## Zeichen eines ausgewählten, noch nicht bestätigten Knotens.
+@export var pending_symbol: String = "+"
 
 @export_group("Glyphe")
 ## Seitenlänge eines Knotens in Pixeln (mindestens 44, damit er gut zu treffen ist).
 @export var node_size_px: float = 64.0
 ## Schriftgröße des Symbols im Knoten in Pixeln (größer als 0).
 @export var node_font_size: int = 30
+## Abstand des Symbols zum Rand des Knotens in Pixeln.
+@export var node_icon_margin_px: float = 7.0
+## Eckenradius eines eckigen Knotens in Pixeln.
+@export var node_square_radius_px: int = 12
+## Größe des Leuchtens um einen gewählten Knoten in Pixeln.
+@export var node_glow_px: int = 9
+## Schriftgröße des Abzeichens (Schloss, Häkchen) am Knoten in Pixeln (größer als 0).
+@export var badge_font_size: int = 16
+## Durchmesser des Abzeichens in Pixeln (größer als 0).
+@export var badge_size_px: float = 24.0
+## Durchmesser eines leeren Platzes in Pixeln (größer als 0).
+@export var empty_slot_size_px: float = 46.0
+## Schriftgröße der Rang-Beschriftung am linken Rand in Pixeln (größer als 0).
+@export var rank_label_font_size: int = 15
 ## Mindestgröße der Glyphe in Pixeln (die Positionen der Knoten sind Anteile davon).
-@export var glyph_min_size: Vector2 = Vector2(520.0, 420.0)
+@export var glyph_min_size: Vector2 = Vector2(960.0, 880.0)
 ## Breite der Verbindungslinien in Pixeln.
 @export var line_width_px: float = 3.0
+## Abstand der Linien zum Rand eines Knotens in Pixeln.
+@export var line_gap_px: float = 5.0
+## Länge der Pfeilspitzen in Pixeln (größer als 0).
+@export var arrow_size_px: float = 11.0
 ## Farbe einer Linie zu einem gesperrten Rang.
-@export var line_color: Color = Color(0.35, 0.3, 0.28, 1.0)
+@export var line_color: Color = Color(0.52, 0.46, 0.42, 1.0)
+## Farbe einer Linie von einem gewählten zu einem wählbaren Knoten.
+@export var line_open_color: Color = Color(0.85, 0.66, 0.3, 1.0)
 ## Farbe einer Linie zwischen gewählten Knoten.
 @export var line_active_color: Color = Color(1.0, 0.55, 0.15, 1.0)
 
@@ -83,10 +119,16 @@ var respec_hint_text: String = "Umwählen ist kostenlos. Die Wahl gilt ab dem n�
 @export var chosen_color: Color = Color(1.0, 0.45, 0.1, 1.0)
 ## Rahmen einer nicht gewählten Alternative.
 @export var alternative_color: Color = Color(0.45, 0.38, 0.32, 1.0)
+## Ring eines leeren Platzes.
+@export var empty_slot_color: Color = Color(0.48, 0.46, 0.45, 1.0)
+## Farbe der Rang-Beschriftung am linken Rand.
+@export var rank_label_color: Color = Color(0.86, 0.8, 0.72, 1.0)
+## Schrift des Abzeichens am Knoten.
+@export var badge_text_color: Color = Color(1.0, 0.95, 0.85, 1.0)
 ## Hintergrund eines Knotens.
 @export var node_background_color: Color = Color(0.1, 0.07, 0.06, 1.0)
 ## Deckkraft eines gesperrten Knotens und einer Alternative (0 bis 1), damit sie zurücktreten.
-@export var dimmed_alpha: float = 0.55
+@export var dimmed_alpha: float = 0.85
 ## Rahmenbreite eines Knotens in Pixeln.
 @export var node_border_px: int = 3
 
@@ -107,13 +149,20 @@ func validate() -> Array[String]:
 		"rank_label_format": PackedStringArray(["rank"]),
 		"locked_format": PackedStringArray(["kills"]),
 		"all_ranks_text": PackedStringArray(),
-		"choose_button_text": PackedStringArray(),
+		"confirm_button_text": PackedStringArray(),
+		"confirm_cost_format": PackedStringArray(["gold"]),
+		"no_changes_text": PackedStringArray(),
+		"unconfirmed_text": PackedStringArray(),
+		"pending_text": PackedStringArray(),
+		"gold_owned_format": PackedStringArray(["gold"]),
 		"chosen_text": PackedStringArray(),
 		"pick_hint_text": PackedStringArray(),
-		"respec_hint_text": PackedStringArray(),
+		"respec_hint_text": PackedStringArray(["gold"]),
 		"master_card_format": PackedStringArray(["cards"]),
 		"not_loaded_text": PackedStringArray(),
-		"coming_soon_text": PackedStringArray(),
+		"empty_slot_text": PackedStringArray(),
+		"unreachable_format": PackedStringArray(["names"]),
+		"names_separator": PackedStringArray(),
 		"result_kills_format": PackedStringArray(["name", "gained", "total"]),
 		"new_rank_format": PackedStringArray(["rank"]),
 		"to_talents_button_text": PackedStringArray(),
@@ -122,6 +171,7 @@ func validate() -> Array[String]:
 		"dev_reset_text": PackedStringArray(),
 		"lock_symbol": PackedStringArray(),
 		"chosen_symbol": PackedStringArray(),
+		"pending_symbol": PackedStringArray(),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -133,6 +183,22 @@ func validate() -> Array[String]:
 		problems.append("node_size_px muss mindestens 44 sein (ist %s)." % node_size_px)
 	problems.append_array(ConfigChecks.find_positive_problems("node_font_size", node_font_size))
 	problems.append_array(ConfigChecks.find_positive_problems("dev_kill_step", dev_kill_step))
+	for property_name: String in [
+		"badge_font_size",
+		"badge_size_px",
+		"empty_slot_size_px",
+		"rank_label_font_size",
+		"arrow_size_px",
+	]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(property_name, get(property_name))
+		)
+	for property_name: String in [
+		"node_icon_margin_px", "node_square_radius_px", "node_glow_px", "line_gap_px"
+	]:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(property_name, get(property_name))
+		)
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.x", glyph_min_size.x))
 	problems.append_array(ConfigChecks.find_positive_problems("glyph_min_size.y", glyph_min_size.y))
 	problems.append_array(ConfigChecks.find_positive_problems("line_width_px", line_width_px))

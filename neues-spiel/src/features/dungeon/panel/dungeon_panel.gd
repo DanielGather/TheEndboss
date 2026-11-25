@@ -172,7 +172,7 @@ func _show_detail(animated: bool) -> void:
 	)
 	_show_active_modifiers(dungeon, tier)
 	bar.show_assessment(_assess(dungeon, tier))
-	_detail_window.show_dungeon(dungeon.display_name, dungeon.accent_color)
+	_detail_window.show_dungeon(dungeon.display_name, dungeon.accent_color, dungeon.id)
 	_detail_window.show_pages(DungeonInfoSource.build(dungeon, tier), animated)
 
 
@@ -259,9 +259,8 @@ func _on_rules_requested() -> void:
 	if _info_popup == null:
 		_info_popup = InfoPopupScene.instantiate() as DungeonInfoPopup
 		add_child(_info_popup)
-	_info_popup.show_info(
-		DungeonInfoSource.build(choice.dungeon, _detail_window.get_bar().get_selected_tier())
-	)
+	var tier := _detail_window.get_bar().get_selected_tier()
+	_info_popup.show_info(DungeonInfoSource.build(choice.dungeon, tier).for_rules_window())
 
 
 func _on_load_state_changed(_new_state: int) -> void:

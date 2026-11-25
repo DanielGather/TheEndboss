@@ -75,7 +75,10 @@ func test_the_navigation_lists_the_groups_in_order_with_their_entries() -> void:
 		)
 		if group_entries.is_empty():
 			continue
-		expected_texts.append(main.navigation_ui_config.get_group_title(group))
+		if group == FeatureEntry.NavGroup.KNOWLEDGE:
+			expected_texts.append(str(null))  # ein Abstand statt einer Überschrift
+		else:
+			expected_texts.append(main.navigation_ui_config.get_group_title(group))
 		for entry: FeatureEntry in group_entries:
 			expected_texts.append(entry.label)
 

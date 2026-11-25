@@ -9,6 +9,9 @@ extends RefCounted
 ## `get_puddles`.
 
 var _puddles: Array[EmberPuddle] = []
+## Nachglut: je Gegner, wie lange ihn keine Explosion mehr trifft (ms), und wo gerade welche waren.
+var _blast_waits_ms: Dictionary[String, float] = {}
+var _explosions: Array[Vector2] = []
 
 
 ## Legt eine Pfütze mit den Werten `spec` an `puddle_position` für einen Treffer mit `hit_damage`.
@@ -27,8 +30,11 @@ func spawn(
 		var touching := _find_touching(puddle_position, radius, spec)
 		if touching != null:
 			_merge(touching, puddle_position, radius, damage_per_tick, growth)
+			touching.hit_damage = maxf(touching.hit_damage, hit_damage)
 			return
-	_add(puddle_position, radius, damage_per_tick, spec)
+	var puddle := _add(puddle_position, radius, damage_per_tick, spec)
+	puddle.hit_damage = hit_damage
+	puddle.afterglow = growth.afterglow if growth != null else null
 
 
 ## Legt eine Pfütze mit eigenem Radius an (Lavafeld des Glutkraters: Radius aus dem Meteor; der
@@ -41,7 +47,7 @@ func spawn_sized(
 
 func _add(
 	puddle_position: Vector2, radius: float, damage_per_tick: float, spec: FirePuddleParams
-) -> void:
+) -> EmberPuddle:
 	var puddle := EmberPuddle.new()
 	puddle.position = puddle_position
 	puddle.radius_px = radius
@@ -55,6 +61,7 @@ func _add(
 	while _puddles.size() >= spec.max_puddles:
 		_puddles.pop_front()
 	_puddles.append(puddle)
+	return puddle
 
 
 ## Lässt die Pfützen laufen (das gedeckelte Delta in Millisekunden). Gibt die Treffer der fälligen
@@ -62,6 +69,10 @@ func _add(
 func advance(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	var remaining: Array[EmberPuddle] = []
+	for target_id: String in _blast_waits_ms.keys():
+		_blast_waits_ms[target_id] -= delta_ms
+		if _blast_waits_ms[target_id] <= 0.0:
+			_blast_waits_ms.erase(target_id)
 	for puddle in _puddles:
 		var active_ms := minf(delta_ms, puddle.remaining_ms)
 		puddle.remaining_ms -= active_ms
@@ -71,8 +82,17 @@ func advance(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityH
 			hits.append_array(_tick(puddle, targets))
 		if puddle.remaining_ms > 0.0:
 			remaining.append(puddle)
+		elif puddle.afterglow != null:
+			hits.append_array(_explode(puddle, targets))
 	_puddles = remaining
 	return hits
+
+
+## Wo seit dem letzten Aufruf Pfützen explodiert sind (für die Ansicht).
+func take_explosions() -> Array[Vector2]:
+	var taken := _explosions
+	_explosions = []
+	return taken
 
 
 func get_puddles() -> Array[EmberPuddle]:
@@ -108,6 +128,26 @@ func _merge(
 	)
 	puddle.duration_ms = maxf(puddle.duration_ms, puddle.remaining_ms)
 	puddle.damage_per_tick = maxf(puddle.damage_per_tick, damage_per_tick)
+
+
+## Nachglut: die Explosion einer erloschenen Pfütze an jedem Gegner in ihr, der gerade keine Sperre
+## hat.
+func _explode(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[AbilityHit]:
+	_explosions.append(puddle.position)
+	var hits: Array[AbilityHit] = []
+	for target in targets:
+		if _blast_waits_ms.has(target.id):
+			continue
+		if puddle.position.distance_to(target.position) > puddle.radius_px + target.radius:
+			continue
+		_blast_waits_ms[target.id] = puddle.afterglow.cooldown_ms
+		var hit := AbilityHit.create(
+			target.id, puddle.hit_damage * puddle.afterglow.damage_percent / 100.0
+		)
+		hit.is_burn = true
+		hit.lifesteal_coefficient = puddle.afterglow.lifesteal_coefficient
+		hits.append(hit)
+	return hits
 
 
 func _tick(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[AbilityHit]:

@@ -709,6 +709,7 @@ func _damage_player(amount: float) -> void:
 	_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
 	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():
 		_player.play_death()
+		_fireball.end_steady_hand()
 
 
 ## Eine Heilungsreduktion trifft die Figur (Treffer des Strahls); unverwundbar ist sie davor sicher.
@@ -752,7 +753,7 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(DungeonAbility.Id.FIREBALL):
 		return
-	var stats := _compute_fireball_stats()
+	var stats := _fireball.adapt(_compute_fireball_stats(), _vitals.hp / _vitals.max_hp)
 	var target := _auto_cast.advance(
 		delta_ms, _player.position, targets, stats, _config.cooldown_while_no_target
 	)
@@ -901,7 +902,8 @@ func _get_progress() -> Dictionary[String, DungeonProgressEntry]:
 
 ## Das Pausenmenü zeigt die Regeln dieses Dungeons und dieser Stufe als angepinnte Box.
 func _show_rules() -> void:
-	(%InfoPopup as DungeonInfoPopup).show_info(DungeonInfoSource.build(_dungeon, _tier))
+	var rules := DungeonInfoSource.build(_dungeon, _tier).for_rules_window()
+	(%InfoPopup as DungeonInfoPopup).show_info(rules)
 
 
 func _on_next_tier_requested() -> void:

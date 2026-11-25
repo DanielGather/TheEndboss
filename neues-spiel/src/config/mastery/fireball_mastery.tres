@@ -16,6 +16,44 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/shatter_effect.gd" id="14_shatter"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/ember_seed_effect.gd" id="15_ember_seed"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="16_puddle"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/feuerball.svg" id="icon_feuerball"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/glutkraft.svg" id="icon_glutkraft"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/windfeuer.svg" id="icon_windfeuer"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/versengen.svg" id="icon_versengen"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/weitschuss.svg" id="icon_weitschuss"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/rueckstoss.svg" id="icon_rueckstoss"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/brand.svg" id="icon_brand"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/bumerang.svg" id="icon_bumerang"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/sonnenfeuer.svg" id="icon_sonnenfeuer"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/splitterglut.svg" id="icon_splitterglut"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/glutsamen.svg" id="icon_glutsamen"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/meisterkarte.svg" id="icon_meisterkarte"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/tinder_effect.gd" id="e_tinder"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/steady_hand_effect.gd" id="e_steady_hand"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/impact_effect.gd" id="e_impact"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/zunder.svg" id="icon_zunder"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/ruhige_hand.svg" id="icon_ruhige_hand"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/aufprall.svg" id="icon_aufprall"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/ash_veil_effect.gd" id="e_ash_veil"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/ascheschleier.svg" id="icon_ascheschleier"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/headwind_effect.gd" id="e_headwind"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/gegenwind.svg" id="icon_gegenwind"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/spreading_fire_effect.gd" id="e_spreading_fire"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/lauffeuer.svg" id="icon_lauffeuer"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/focus_effect.gd" id="e_focus"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/brennpunkt.svg" id="icon_brennpunkt"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/tailwind_effect.gd" id="e_tailwind"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/rueckenwind.svg" id="icon_rueckenwind"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/solstice_effect.gd" id="e_solstice"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/sonnenwende.svg" id="icon_sonnenwende"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/seeking_shards_effect.gd" id="e_seeking_shards"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/suchsplitter.svg" id="icon_suchsplitter"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/afterglow_effect.gd" id="e_afterglow"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/nachglut.svg" id="icon_nachglut"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/last_ember_effect.gd" id="e_last_ember"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/letzte_glut.svg" id="icon_letzte_glut"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_dance_effect.gd" id="e_fire_dance"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/feuertanz.svg" id="icon_feuertanz"]
 
 [sub_resource type="Resource" id="glutkraft_damage"]
 script = ExtResource("4_damage")
@@ -24,6 +62,7 @@ percent = 10.0
 [sub_resource type="Resource" id="glutkraft"]
 script = ExtResource("3_node")
 id = &"fireball_glutkraft"
+icon_texture = ExtResource("icon_glutkraft")
 display_name = "Glutkraft"
 description = "Der Feuerball brennt heißer: +10 % Schaden."
 icon = "🔥"
@@ -36,6 +75,7 @@ percent = 15.0
 [sub_resource type="Resource" id="windfeuer"]
 script = ExtResource("3_node")
 id = &"fireball_windfeuer"
+icon_texture = ExtResource("icon_windfeuer")
 display_name = "Windfeuer"
 description = "Der Feuerball fliegt schneller: +15 % Geschosstempo."
 icon = "💨"
@@ -55,6 +95,8 @@ tint_color = Color(1, 0.7, 0.45, 1)
 [sub_resource type="Resource" id="versengen"]
 script = ExtResource("3_node")
 id = &"fireball_versengen"
+required_node_ids = Array[StringName]([&"fireball_glutkraft"])
+icon_texture = ExtResource("icon_versengen")
 power_dps_factor = 1.08
 display_name = "Versengen"
 description = "Getroffene Gegner sind versengt und nehmen 3 s lang 10 % mehr Schaden aus allen Quellen."
@@ -70,6 +112,8 @@ max_percent = 40.0
 [sub_resource type="Resource" id="weitschuss"]
 script = ExtResource("3_node")
 id = &"fireball_weitschuss"
+required_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_windfeuer"])
+icon_texture = ExtResource("icon_weitschuss")
 power_dps_factor = 1.15
 display_name = "Weitschuss"
 description = "Je weiter der Feuerball fliegt, desto härter trifft er: +10 % Schaden je 150 px Flugstrecke, höchstens +40 %."
@@ -83,6 +127,8 @@ distance_px = 50.0
 [sub_resource type="Resource" id="rueckstoss"]
 script = ExtResource("3_node")
 id = &"fireball_rueckstoss"
+required_node_ids = Array[StringName]([&"fireball_windfeuer"])
+icon_texture = ExtResource("icon_rueckstoss")
 power_ehp_factor = 1.1
 display_name = "Rückstoß"
 description = "Treffer stoßen Gegner 50 px zurück."
@@ -93,6 +139,61 @@ effects = Array[ExtResource("7_effect")]([SubResource("rueckstoss_knockback")])
 script = ExtResource("2_rank")
 required_kills = 1000
 options = Array[ExtResource("3_node")]([SubResource("versengen"), SubResource("weitschuss"), SubResource("rueckstoss")])
+
+[sub_resource type="Resource" id="zunder_tinder"]
+script = ExtResource("e_tinder")
+max_stacks = 3
+percent_per_stack = 5.0
+interval_ms = 500.0
+
+[sub_resource type="Resource" id="zunder"]
+script = ExtResource("3_node")
+id = &"fireball_zunder"
+required_node_ids = Array[StringName]([&"fireball_versengen"])
+icon_texture = ExtResource("icon_zunder")
+power_dps_factor = 1.08
+display_name = "Zunder"
+description = "Versengen stapelt: Weitere Treffer legen bis zu 3 Stapel mit je 5 % mehr Schaden drauf, höchstens einen alle 0,5 s je Gegner."
+icon = "🕯️"
+effects = Array[ExtResource("7_effect")]([SubResource("zunder_tinder")])
+
+[sub_resource type="Resource" id="ruhige_hand_steady_hand"]
+script = ExtResource("e_steady_hand")
+still_ms = 500.0
+damage_percent = 20.0
+
+[sub_resource type="Resource" id="ruhige_hand"]
+script = ExtResource("3_node")
+id = &"fireball_ruhige_hand"
+required_node_ids = Array[StringName]([&"fireball_versengen", &"fireball_weitschuss", &"fireball_rueckstoss"])
+icon_texture = ExtResource("icon_ruhige_hand")
+power_dps_factor = 1.08
+display_name = "Ruhige Hand"
+description = "Stehst du mindestens 0,5 s still, machen deine Feuerbälle 20 % mehr Schaden, bis du dich bewegst."
+icon = "🧘"
+effects = Array[ExtResource("7_effect")]([SubResource("ruhige_hand_steady_hand")])
+
+[sub_resource type="Resource" id="aufprall_impact"]
+script = ExtResource("e_impact")
+damage_percent = 40.0
+cooldown_ms = 1000.0
+lifesteal_coefficient = 0.5
+
+[sub_resource type="Resource" id="aufprall"]
+script = ExtResource("3_node")
+id = &"fireball_aufprall"
+required_node_ids = Array[StringName]([&"fireball_rueckstoss"])
+icon_texture = ExtResource("icon_aufprall")
+power_dps_factor = 1.08
+display_name = "Aufprall"
+description = "Prallt ein zurückgestoßener Gegner gegen einen anderen, nehmen beide 40 % des Treffers als Schaden. Jeder Gegner höchstens einmal pro Sekunde."
+icon = "💢"
+effects = Array[ExtResource("7_effect")]([SubResource("aufprall_impact")])
+
+[sub_resource type="Resource" id="rank_path"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("zunder"), SubResource("ruhige_hand"), SubResource("aufprall")])
 
 [sub_resource type="Resource" id="brand_burn"]
 script = ExtResource("11_burn")
@@ -105,6 +206,9 @@ tint_color = Color(1, 0.55, 0.3, 1)
 [sub_resource type="Resource" id="brand"]
 script = ExtResource("3_node")
 id = &"fireball_brand"
+required_node_ids = Array[StringName]([&"fireball_zunder", &"fireball_ruhige_hand"])
+icon_texture = ExtResource("icon_brand")
+shape = 1
 power_dps_factor = 1.15
 display_name = "Brand"
 description = "Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des Treffers als Schaden."
@@ -119,16 +223,106 @@ catch_radius_px = 30.0
 [sub_resource type="Resource" id="bumerang"]
 script = ExtResource("3_node")
 id = &"fireball_bumerang"
+required_node_ids = Array[StringName]([&"fireball_ruhige_hand", &"fireball_aufprall"])
+icon_texture = ExtResource("icon_bumerang")
+shape = 1
 power_dps_factor = 1.25
 display_name = "Bumerang"
 description = "Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir zurück. Auf dem Rückweg trifft er noch einmal mit 60 % Schaden."
 icon = "🪃"
 effects = Array[ExtResource("7_effect")]([SubResource("bumerang_boomerang")])
 
+[sub_resource type="Resource" id="ascheschleier_ash_veil"]
+script = ExtResource("e_ash_veil")
+damage_reduction_percent = 10.0
+
+[sub_resource type="Resource" id="ascheschleier"]
+script = ExtResource("3_node")
+id = &"fireball_ascheschleier"
+required_node_ids = Array[StringName]([&"fireball_zunder"])
+icon_texture = ExtResource("icon_ascheschleier")
+power_ehp_factor = 1.06
+display_name = "Ascheschleier"
+description = "Versengte Gegner machen 10 % weniger Schaden."
+icon = "🌫️"
+effects = Array[ExtResource("7_effect")]([SubResource("ascheschleier_ash_veil")])
+
+[sub_resource type="Resource" id="gegenwind_headwind"]
+script = ExtResource("e_headwind")
+slow_percent = 30.0
+duration_ms = 1500.0
+
+[sub_resource type="Resource" id="gegenwind"]
+script = ExtResource("3_node")
+id = &"fireball_gegenwind"
+required_node_ids = Array[StringName]([&"fireball_aufprall"])
+icon_texture = ExtResource("icon_gegenwind")
+power_ehp_factor = 1.06
+display_name = "Gegenwind"
+description = "Gestoßene Gegner sind 1,5 s lang 30 % langsamer."
+icon = "🍃"
+effects = Array[ExtResource("7_effect")]([SubResource("gegenwind_headwind")])
+
 [sub_resource type="Resource" id="rank_3"]
 script = ExtResource("2_rank")
-required_kills = 3000
-options = Array[ExtResource("3_node")]([SubResource("brand"), SubResource("bumerang")])
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("brand"), SubResource("bumerang"), SubResource("ascheschleier"), SubResource("gegenwind")])
+
+[sub_resource type="Resource" id="lauffeuer_spreading_fire"]
+script = ExtResource("e_spreading_fire")
+target_count = 2
+radius_px = 160.0
+
+[sub_resource type="Resource" id="lauffeuer"]
+script = ExtResource("3_node")
+id = &"fireball_lauffeuer"
+required_node_ids = Array[StringName]([&"fireball_brand"])
+icon_texture = ExtResource("icon_lauffeuer")
+shape = 1
+power_dps_factor = 1.04
+display_name = "Lauffeuer"
+description = "Stirbt ein brennender Gegner, springt sein Brand auf die 2 nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht weiter."
+icon = "🔗"
+effects = Array[ExtResource("7_effect")]([SubResource("lauffeuer_spreading_fire")])
+
+[sub_resource type="Resource" id="brennpunkt_focus"]
+script = ExtResource("e_focus")
+percent_per_hit = 3.0
+max_percent = 15.0
+reset_ms = 2000.0
+
+[sub_resource type="Resource" id="brennpunkt"]
+script = ExtResource("3_node")
+id = &"fireball_brennpunkt"
+required_node_ids = Array[StringName]([&"fireball_ascheschleier", &"fireball_brand", &"fireball_bumerang", &"fireball_gegenwind"])
+icon_texture = ExtResource("icon_brennpunkt")
+power_dps_factor = 1.05
+display_name = "Brennpunkt"
+description = "Jeder Treffer auf denselben Gegner macht den nächsten 3 % stärker, höchstens +15 %. Nach 2 s ohne Treffer verfällt es. Jeder Gegner zählt für sich."
+icon = "🔎"
+effects = Array[ExtResource("7_effect")]([SubResource("brennpunkt_focus")])
+
+[sub_resource type="Resource" id="rueckenwind_tailwind"]
+script = ExtResource("e_tailwind")
+speed_percent = 30.0
+max_damage_percent = 15.0
+full_distance_px = 400.0
+
+[sub_resource type="Resource" id="rueckenwind"]
+script = ExtResource("3_node")
+id = &"fireball_rueckenwind"
+required_node_ids = Array[StringName]([&"fireball_bumerang"])
+icon_texture = ExtResource("icon_rueckenwind")
+power_dps_factor = 1.05
+display_name = "Rückenwind"
+description = "Auf dem Rückweg ist der Feuerball 30 % schneller und trifft härter, je weiter er zurückfliegt: bis +15 % Schaden nach 400 px. Das gilt für jeden Feuerball einzeln."
+icon = "🌀"
+effects = Array[ExtResource("7_effect")]([SubResource("rueckenwind_tailwind")])
+
+[sub_resource type="Resource" id="rank_reach"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("lauffeuer"), SubResource("brennpunkt"), SubResource("rueckenwind")])
 
 [sub_resource type="Resource" id="sonnenfeuer_sunfire"]
 script = ExtResource("13_sunfire")
@@ -139,6 +333,9 @@ cooldown_multiplier = 1.5
 [sub_resource type="Resource" id="sonnenfeuer"]
 script = ExtResource("3_node")
 id = &"fireball_sonnenfeuer"
+required_node_ids = Array[StringName]([&"fireball_lauffeuer", &"fireball_brennpunkt"])
+icon_texture = ExtResource("icon_sonnenfeuer")
+shape = 1
 power_dps_factor = 2.4
 display_name = "Sonnenfeuer"
 description = "Der Feuerball wird zur kleinen Sonne: 2,5-mal so groß und durchdringt alle Gegner, fliegt aber 40 % langsamer und braucht 50 % länger bis zum nächsten Wurf."
@@ -157,6 +354,9 @@ lifesteal_coefficient = 0.5
 [sub_resource type="Resource" id="splitterglut"]
 script = ExtResource("3_node")
 id = &"fireball_splitterglut"
+required_node_ids = Array[StringName]([&"fireball_lauffeuer", &"fireball_brennpunkt", &"fireball_rueckenwind"])
+icon_texture = ExtResource("icon_splitterglut")
+shape = 1
 power_dps_factor = 1.6
 display_name = "Splitterglut"
 description = "Beim ersten Treffer zerfällt der Feuerball in 5 Splitter, die in alle Richtungen fliegen und je 35 % Schaden machen."
@@ -183,6 +383,9 @@ puddle = SubResource("glutsamen_puddle")
 [sub_resource type="Resource" id="glutsamen"]
 script = ExtResource("3_node")
 id = &"fireball_glutsamen"
+required_node_ids = Array[StringName]([&"fireball_brennpunkt", &"fireball_rueckenwind"])
+icon_texture = ExtResource("icon_glutsamen")
+shape = 1
 power_dps_factor = 1.6
 display_name = "Glutsamen"
 description = "Jeder Treffer hinterlässt eine Feuerpfütze (2 s, Radius 50), die alle 0,5 s jedem Gegner in ihr 20 % des Treffers als Schaden macht."
@@ -191,25 +394,121 @@ effects = Array[ExtResource("7_effect")]([SubResource("glutsamen_ember_seed")])
 
 [sub_resource type="Resource" id="rank_4"]
 script = ExtResource("2_rank")
-required_kills = 7500
+required_kills = 8000
 options = Array[ExtResource("3_node")]([SubResource("sonnenfeuer"), SubResource("splitterglut"), SubResource("glutsamen")])
+
+[sub_resource type="Resource" id="sonnenwende_solstice"]
+script = ExtResource("e_solstice")
+max_size_percent = 10.0
+max_damage_percent = 10.0
+full_distance_px = 400.0
+
+[sub_resource type="Resource" id="sonnenwende"]
+script = ExtResource("3_node")
+id = &"fireball_sonnenwende"
+required_node_ids = Array[StringName]([&"fireball_sonnenfeuer"])
+icon_texture = ExtResource("icon_sonnenwende")
+shape = 1
+power_dps_factor = 1.06
+display_name = "Sonnenwende"
+description = "Das Sonnenfeuer wächst im Flug: bis +10 % Größe und +10 % Schaden nach 400 px Flugstrecke."
+icon = "🌅"
+effects = Array[ExtResource("7_effect")]([SubResource("sonnenwende_solstice")])
+
+[sub_resource type="Resource" id="suchsplitter_seeking_shards"]
+script = ExtResource("e_seeking_shards")
+radius_px = 150.0
+turn_deg_per_s = 1440.0
+chase_extra_px = 150.0
+damage_percent = 15.0
+
+[sub_resource type="Resource" id="suchsplitter"]
+script = ExtResource("3_node")
+id = &"fireball_suchsplitter"
+required_node_ids = Array[StringName]([&"fireball_splitterglut"])
+icon_texture = ExtResource("icon_suchsplitter")
+shape = 1
+power_dps_factor = 1.09
+display_name = "Suchsplitter"
+description = "Die Splitter lenken sich zum nächsten Gegner, den sie noch nicht getroffen haben. Dafür machen sie nur noch je 15 % statt 35 % Schaden."
+icon = "🧭"
+effects = Array[ExtResource("7_effect")]([SubResource("suchsplitter_seeking_shards")])
+
+[sub_resource type="Resource" id="nachglut_afterglow"]
+script = ExtResource("e_afterglow")
+damage_percent = 15.0
+cooldown_ms = 300.0
+lifesteal_coefficient = 0.1
+
+[sub_resource type="Resource" id="nachglut"]
+script = ExtResource("3_node")
+id = &"fireball_nachglut"
+required_node_ids = Array[StringName]([&"fireball_glutsamen"])
+icon_texture = ExtResource("icon_nachglut")
+shape = 1
+power_dps_factor = 1.06
+display_name = "Nachglut"
+description = "Erlischt eine Feuerpfütze, explodiert sie und macht jedem Gegner in ihr 15 % des Treffers als Schaden. Jeden Gegner trifft höchstens alle 0,3 s eine Explosion."
+icon = "🎆"
+effects = Array[ExtResource("7_effect")]([SubResource("nachglut_afterglow")])
+
+[sub_resource type="Resource" id="rank_bloom"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("sonnenwende"), SubResource("suchsplitter"), SubResource("nachglut")])
 
 [sub_resource type="Resource" id="meisterkarte"]
 script = ExtResource("3_node")
 id = &"fireball_meisterkarte"
+required_node_ids = Array[StringName]([&"fireball_sonnenwende", &"fireball_suchsplitter", &"fireball_nachglut"])
+icon_texture = ExtResource("icon_meisterkarte")
+shape = 1
 display_name = "Meisterkarte"
-description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Wahl auf Rang 4: Korona nach Sonnenfeuer, Splitterregen nach Splitterglut, Flächenbrand nach Glutsamen. Wählst du auf Rang 4 um, wechselt auch die Karte."
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deinem Talent in Rang 6: Korona nach Sonnenfeuer, Splitterregen nach Splitterglut, Flächenbrand nach Glutsamen. Wählst du dort um, wechselt auch die Karte."
 icon = "👑"
 effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="letzte_glut_last_ember"]
+script = ExtResource("e_last_ember")
+hp_percent = 35.0
+damage_percent = 15.0
+lifesteal_percent = 50.0
+
+[sub_resource type="Resource" id="letzte_glut"]
+script = ExtResource("3_node")
+id = &"fireball_letzte_glut"
+required_node_ids = Array[StringName]([&"fireball_sonnenwende", &"fireball_suchsplitter"])
+icon_texture = ExtResource("icon_letzte_glut")
+power_dps_factor = 1.015
+display_name = "Letzte Glut"
+description = "Unter 35 % Leben machen deine Feuerbälle 15 % mehr Schaden und haben 50 % mehr Lebensraub."
+icon = "❤️‍🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("letzte_glut_last_ember")])
+
+[sub_resource type="Resource" id="feuertanz_fire_dance"]
+script = ExtResource("e_fire_dance")
+cooldown_percent = 5.0
+
+[sub_resource type="Resource" id="feuertanz"]
+script = ExtResource("3_node")
+id = &"fireball_feuertanz"
+required_node_ids = Array[StringName]([&"fireball_suchsplitter", &"fireball_nachglut"])
+icon_texture = ExtResource("icon_feuertanz")
+power_dps_factor = 1.04
+display_name = "Feuertanz"
+description = "Wirfst du in Bewegung, ist die Abklingzeit des Feuerballs 5 % kürzer."
+icon = "💃"
+effects = Array[ExtResource("7_effect")]([SubResource("feuertanz_fire_dance")])
 
 [sub_resource type="Resource" id="rank_5"]
 script = ExtResource("2_rank")
 required_kills = 15000
-options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte"), SubResource("letzte_glut"), SubResource("feuertanz")])
 
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"fireball"
 display_name = "Feuerball"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_path"), SubResource("rank_3"), SubResource("rank_reach"), SubResource("rank_4"), SubResource("rank_bloom"), SubResource("rank_5")])
+icon_texture = ExtResource("icon_feuerball")
 glyph_layout = ExtResource("6_layout")

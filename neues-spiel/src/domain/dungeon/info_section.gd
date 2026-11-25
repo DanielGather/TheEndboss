@@ -47,6 +47,18 @@ enum Category {
 	FRAMES,
 	## Gold, Verkaufen, Waren und Ausbauten (PRD Gold 4).
 	SHOP,
+	## Alle Boss-Stufen und Boss-Affixe im Überblick (nur Enzyklopädie, `LadderInfoBuilder`).
+	BOSS_OVERVIEW,
+	## Ab hier Seiten, die es nur in der Enzyklopädie gibt (`EncyclopediaInfoBuilder`).
+	FIRST_STEPS,
+	CHARACTER_STATS,
+	SMELTING,
+	SMITHING,
+	JEWELCRAFTING,
+	QUALITY,
+	ITEM_UPGRADES,
+	INVENTORY,
+	PASSIVE_NODES,
 }
 
 ## Die Überschrift.

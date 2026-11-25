@@ -98,6 +98,33 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var long_shot_format: String = "+{percent} % Schaden je {step} px Flug, höchstens +{max} %"
 ## Rückstoß; Platzhalter `{distance}`.
 @export var knockback_format: String = "Stößt Gegner {distance} px zurück"
+## Zunder; Platzhalter `{stacks}`, `{percent}` (je Stapel) und `{seconds}` (Abstand).
+@export var tinder_format: String = "Versengen stapelt {stacks}× (+{percent} %), alle {seconds} s"
+## Ruhige Hand; Platzhalter `{percent}` und `{seconds}` (Stehzeit).
+@export var steady_hand_format: String = "+{percent} % Schaden nach {seconds} s Stehen"
+## Aufprall; Platzhalter `{percent}` (des Treffers) und `{seconds}` (Sperre je Gegner).
+@export var impact_format: String = "Aufprall: {percent} % für beide Gegner, je alle {seconds} s"
+## Stärke von "Ascheschleier"; Platzhalter `{percent}`.
+@export var ash_veil_format: String = "Versengte Gegner: −{percent} % Schaden"
+## Stärke von "Gegenwind"; Platzhalter `{percent}`, `{seconds}`.
+@export var headwind_format: String = "Gestoßene: {percent} % langsamer für {seconds} s"
+## Stärke von "Lauffeuer"; Platzhalter `{count}`.
+@export var spreading_fire_format: String = "Brand springt beim Tod auf {count} Nachbarn"
+## Stärke von "Brennpunkt"; Platzhalter `{percent}`, `{max}`.
+@export var focus_format: String = "+{percent} % je Treffer auf dasselbe Ziel, höchstens +{max} %"
+## Stärke von "Rückenwind"; Platzhalter `{speed}`, `{damage}`.
+@export var tailwind_format: String = "Rückweg: +{speed} % Tempo, bis +{damage} % Schaden"
+## Stärke von "Sonnenwende"; Platzhalter `{size}`, `{damage}`.
+@export var solstice_format: String = "Im Flug: bis +{size} % Größe und +{damage} % Schaden"
+## Stärke von "Suchsplitter"; Platzhalter `{radius}`.
+@export var seeking_shards_format: String = "Splitter suchen Gegner im Umkreis von {radius} px"
+## Stärke von "Nachglut"; Platzhalter `{percent}`.
+@export var afterglow_format: String = "Pfützen explodieren am Ende: {percent} % Schaden"
+## Stärke von "Letzte Glut"; Platzhalter `{hp}`, `{damage}`, `{lifesteal}`.
+@export
+var last_ember_format: String = "Unter {hp} % Leben: +{damage} % Schaden, +{lifesteal} % Lebensraub"
+## Stärke von "Feuertanz"; Platzhalter `{percent}`.
+@export var fire_dance_format: String = "In Bewegung: −{percent} % Abklingzeit"
 ## Brand; Platzhalter `{seconds}` (Dauer) und `{percent}` (Schaden je Sekunde).
 @export var burn_format: String = "Gegner brennen {seconds} s lang, {percent} % Schaden pro s"
 ## Bumerang; Platzhalter `{percent}` (Schaden auf dem Rückweg).
@@ -322,6 +349,146 @@ func describe_knockback(distance_px: float) -> String:
 	return knockback_format.format({"distance": format_number(distance_px)})
 
 
+func describe_tinder(max_stacks: int, percent_per_stack: float, interval_ms: float) -> String:
+	return tinder_format.format(
+		{
+			"stacks": max_stacks,
+			"percent": format_number(percent_per_stack),
+			"seconds": format_number(interval_ms / 1000.0)
+		}
+	)
+
+
+func describe_steady_hand(still_ms: float, damage_percent: float) -> String:
+	return steady_hand_format.format(
+		{"percent": format_number(damage_percent), "seconds": format_number(still_ms / 1000.0)}
+	)
+
+
+func describe_impact(damage_percent: float, cooldown_ms: float) -> String:
+	return impact_format.format(
+		{"percent": format_number(damage_percent), "seconds": format_number(cooldown_ms / 1000.0)}
+	)
+
+
+func describe_ash_veil(damage_reduction_percent: float) -> String:
+	return (
+		ash_veil_format
+		. format(
+			{
+				"percent": format_number(damage_reduction_percent),
+			}
+		)
+	)
+
+
+func describe_headwind(slow_percent: float, duration_ms: float) -> String:
+	return (
+		headwind_format
+		. format(
+			{
+				"percent": format_number(slow_percent),
+				"seconds": format_number(duration_ms / 1000.0),
+			}
+		)
+	)
+
+
+func describe_spreading_fire(target_count: int) -> String:
+	return (
+		spreading_fire_format
+		. format(
+			{
+				"count": str(target_count),
+			}
+		)
+	)
+
+
+func describe_focus(percent_per_hit: float, max_percent: float) -> String:
+	return (
+		focus_format
+		. format(
+			{
+				"percent": format_number(percent_per_hit),
+				"max": format_number(max_percent),
+			}
+		)
+	)
+
+
+func describe_tailwind(speed_percent: float, max_damage_percent: float) -> String:
+	return (
+		tailwind_format
+		. format(
+			{
+				"speed": format_number(speed_percent),
+				"damage": format_number(max_damage_percent),
+			}
+		)
+	)
+
+
+func describe_solstice(max_size_percent: float, max_damage_percent: float) -> String:
+	return (
+		solstice_format
+		. format(
+			{
+				"size": format_number(max_size_percent),
+				"damage": format_number(max_damage_percent),
+			}
+		)
+	)
+
+
+func describe_seeking_shards(radius_px: float) -> String:
+	return (
+		seeking_shards_format
+		. format(
+			{
+				"radius": format_number(radius_px),
+			}
+		)
+	)
+
+
+func describe_afterglow(damage_percent: float) -> String:
+	return (
+		afterglow_format
+		. format(
+			{
+				"percent": format_number(damage_percent),
+			}
+		)
+	)
+
+
+func describe_last_ember(
+	hp_percent: float, damage_percent: float, lifesteal_percent: float
+) -> String:
+	return (
+		last_ember_format
+		. format(
+			{
+				"hp": format_number(hp_percent),
+				"damage": format_number(damage_percent),
+				"lifesteal": format_number(lifesteal_percent),
+			}
+		)
+	)
+
+
+func describe_fire_dance(cooldown_percent: float) -> String:
+	return (
+		fire_dance_format
+		. format(
+			{
+				"percent": format_number(cooldown_percent),
+			}
+		)
+	)
+
+
 func describe_burn(duration_ms: float, damage_per_s_percent: float) -> String:
 	return burn_format.format(
 		{
@@ -430,6 +597,19 @@ func validate() -> Array[String]:
 		"scorch_format": PackedStringArray(["seconds", "percent"]),
 		"long_shot_format": PackedStringArray(["percent", "step", "max"]),
 		"knockback_format": PackedStringArray(["distance"]),
+		"tinder_format": PackedStringArray(["stacks", "percent", "seconds"]),
+		"steady_hand_format": PackedStringArray(["percent", "seconds"]),
+		"impact_format": PackedStringArray(["percent", "seconds"]),
+		"ash_veil_format": PackedStringArray(["percent"]),
+		"headwind_format": PackedStringArray(["percent", "seconds"]),
+		"spreading_fire_format": PackedStringArray(["count"]),
+		"focus_format": PackedStringArray(["percent", "max"]),
+		"tailwind_format": PackedStringArray(["speed", "damage"]),
+		"solstice_format": PackedStringArray(["size", "damage"]),
+		"seeking_shards_format": PackedStringArray(["radius"]),
+		"afterglow_format": PackedStringArray(["percent"]),
+		"last_ember_format": PackedStringArray(["hp", "damage", "lifesteal"]),
+		"fire_dance_format": PackedStringArray(["percent"]),
 		"burn_format": PackedStringArray(["seconds", "percent"]),
 		"boomerang_format": PackedStringArray(["percent"]),
 		"sunfire_format": PackedStringArray(["size", "speed", "cooldown"]),

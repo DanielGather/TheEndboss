@@ -53,6 +53,12 @@ const _VERSION_WITH_FRAME_TYPES: int = 21
 const _VERSION_WITH_REFINEMENTS: int = 22
 ## Die Version, auf die Dokumente der Version 22 gehoben werden (Gold und Ausbauten).
 const _VERSION_WITH_ECONOMY: int = 23
+## Die Version, auf die Dokumente der Version 23 gehoben werden (neuer Rang 3 im Feuerball-Baum).
+const _VERSION_WITH_TALENT_RANK_3: int = 24
+## Die Version, auf die Dokumente der Version 24 gehoben werden (gefundene Ausrüstung).
+const _VERSION_WITH_FOUND_ITEMS: int = 25
+## Die Talent-Ränge 5 (5.500 Kills) und 7 (11.500 Kills) kamen dazu.
+const _VERSION_WITH_FULL_TALENT_TREE: int = 26
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -107,7 +113,39 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_refinements(document)
 	while _read_version(document) == _VERSION_WITH_ECONOMY - 1:
 		_upgrade_to_economy(document)
+	while _read_version(document) == _VERSION_WITH_TALENT_RANK_3 - 1:
+		_insert_fireball_rank(document, 2)
+		document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_TALENT_RANK_3
+	while _read_version(document) == _VERSION_WITH_FOUND_ITEMS - 1:
+		_upgrade_to_found_items(document)
+	while _read_version(document) == _VERSION_WITH_FULL_TALENT_TREE - 1:
+		_insert_fireball_rank(document, 4)
+		_insert_fireball_rank(document, 6)
+		document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FULL_TALENT_TREE
 	return document
+
+
+## Version 23 → 24 und 25 → 26 (Talentbaum-Umbau): Ein neuer Rang an `rank_index` (0-basiert)
+## im Feuerball-Baum,
+## noch ohne Wahl; die Wahlen dahinter rücken eins weiter.
+static func _insert_fireball_rank(document: Dictionary, rank_index: int) -> void:
+	var mastery: Variant = document.get(SaveData.KEY_ABILITY_MASTERY)
+	if typeof(mastery) != TYPE_DICTIONARY:
+		return
+	var entry: Variant = (mastery as Dictionary).get("fireball")
+	if typeof(entry) != TYPE_DICTIONARY:
+		return
+	var chosen: Variant = (entry as Dictionary).get("chosen_option_index")
+	if typeof(chosen) == TYPE_ARRAY and (chosen as Array).size() > rank_index:
+		(chosen as Array).insert(rank_index, AbilityMasteryProgress.NOT_CHOSEN)
+
+
+## Version 24 → 25: noch nichts gefunden; was der Spieler hat, merkt `FoundItems` nach dem Laden.
+static func _upgrade_to_found_items(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("found_items"):
+		meta["found_items"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FOUND_ITEMS
 
 
 ## Version 22 → 23 (PRD Gold 5): noch kein Gold, nichts ausgebaut. Ein schon

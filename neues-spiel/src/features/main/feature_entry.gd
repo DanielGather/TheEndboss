@@ -7,8 +7,8 @@ extends Resource
 ## (`nav_group`) mit seinem Symbol (PRD UI-Überarbeitung, Etappe 4).
 
 ## Die Gruppen der Seitenleiste, in dieser Reihenfolge; die Überschriften stehen in der
-## `NavigationUiConfig`.
-enum NavGroup { COMBAT, CHARACTER, CRAFTING, TRADE, ACCOUNT }
+## `NavigationUiConfig`. `KNOWLEDGE` hat keine: Sie steht ganz unten, über der Fußleiste.
+enum NavGroup { COMBAT, CHARACTER, CRAFTING, TRADE, ACCOUNT, KNOWLEDGE }
 
 @export_group("Eintrag")
 ## Das Feature, zu dem der Eintrag gehört (Schalter in `FeatureFlags`).

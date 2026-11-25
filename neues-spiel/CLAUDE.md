@@ -135,6 +135,11 @@ Jede spielerseitige Fähigkeit liest ihre Zahlen aus den Endwerten (`GameState.g
 
 Jede neue Fähigkeit, jeder Zauber, Gegner, Boss, Elite-Affix, jedes Upgrade und jeder Wert, den der Spieler sehen kann, bekommt einen Eintrag im Regeln-Fenster (Esc, „Dungeon-Regeln“), damit er ihn nachlesen kann. Der `DungeonInfoBuilder` baut die Abschnitte aus den Configs, jeder `InfoSection` gehört zu einer Seite (`InfoSection.Category`, Beschriftung in `DungeonInfoUiConfig.category_labels`). Eine neue Art von Inhalt bekommt eine neue Seite; ein neuer Begriff kommt als `StatTermDef` mit „i“-Tooltip dazu. Beschreibungen stehen in den Configs, nie im Builder-Code.
 
+Dieselben Inhalte gehören in die **Enzyklopädie**: Jede Seite (`InfoSection.Category`) steht in einem
+Kapitel der `EncyclopediaConfig`; was nur dort steht, baut der `EncyclopediaInfoBuilder`. Was der
+Spieler noch nicht freigeschaltet oder gefunden hat, erscheint dort als „???“ (`InfoMask`,
+`FoundItems`). Ein neues Fenster bekommt einen `EncyclopediaButton` zu seiner Seite.
+
 ## 13. Power-Budget ist eine Grenze, keine Verhandlungssache
 
 `gear_max_share`, `talents_max_share` und `passive_tree_max_share` in

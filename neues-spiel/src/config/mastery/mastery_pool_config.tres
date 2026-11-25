@@ -7,3 +7,4 @@
 [resource]
 script = ExtResource("1_pool")
 trees = Array[ExtResource("2_tree")]([ExtResource("3_fireball")])
+respec_gold_cost = 1

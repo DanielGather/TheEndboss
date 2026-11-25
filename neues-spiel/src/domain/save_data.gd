@@ -69,11 +69,14 @@ extends RefCounted
 ## Version 23 (PRD Gold 5): `meta_progression.economy` (Gold, Ausbaustufen der Taschen und des
 ## Lagers); ein Dokument der Version 22 beginnt ohne.
 ##
+## Version 24 (Talentbaum-Umbau): Im Feuerball-Baum gibt es einen neuen Rang 3; die Wahlen ab dem
+## alten Rang 3 rücken eins weiter.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 23
+const SCHEMA_VERSION: int = 26
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -607,6 +610,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"frame_types": meta_progression.frame_types.duplicate(),
 		"item_refinements": meta_progression.refinements_to_dict(),
 		"economy": meta_progression.economy.to_dict(),
+		"found_items": Array(meta_progression.found_item_ids),
 	}
 
 

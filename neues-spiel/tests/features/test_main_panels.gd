@@ -76,7 +76,7 @@ func test_the_shop_shows_the_shop_panel() -> void:
 func test_every_feature_has_a_real_panel() -> void:
 	var main := build_main()
 
-	assert_eq(panels(main).size(), 9, "zehn Einträge, der Passivbaum ist ein Vollbild")
+	assert_eq(panels(main).size(), 10, "elf Einträge, der Passivbaum ist ein Vollbild")
 	for panel in panels(main):
 		assert_false(panel is BossArena)
 		assert_false(panel is PlaceholderPanel)
@@ -85,7 +85,7 @@ func test_every_feature_has_a_real_panel() -> void:
 func test_a_feature_without_a_scene_shows_the_placeholder() -> void:
 	var main := _build_main_with_an_unbuilt_dungeon()
 
-	assert_eq(panels(main).size(), 9)
+	assert_eq(panels(main).size(), 10)
 	assert_true(main.get_panel(FeatureFlags.Feature.DUNGEON) is PlaceholderPanel)
 
 
@@ -101,3 +101,21 @@ func test_the_placeholder_names_the_feature_and_says_it_comes_later() -> void:
 	var title := placeholder.get_node("%TitledPanel").get_node("%TitleLabel") as Label
 	assert_eq(title.text, "DUNGEON")
 	assert_eq((placeholder.get_node("%MessageLabel") as Label).text, "Kommt später.")
+
+
+func test_every_encyclopedia_button_opens_its_page() -> void:
+	var main := build_main()
+	var screen := main.get_panel(FeatureFlags.Feature.ENCYCLOPEDIA) as EncyclopediaScreen
+	var buttons := main.find_children("*", "EncyclopediaButton", true, false)
+	assert_gte(buttons.size(), 5, "Dungeon, Boss, Shop, Talente, Charakter")
+
+	for button: EncyclopediaButton in buttons:
+		if button.page == InfoSection.Category.BOSS_ATTACKS:
+			button.subject_id = EncyclopediaSource.BOSS_PREFIX + "warlock"
+		button.pressed.emit()
+		assert_true(screen.visible)
+		var tabs := screen.get_node("%PageTabs") as UiTabs
+		assert_eq(
+			screen.get_page_titles()[tabs.get_selected()],
+			screen.get_info_panel().texts.get_category_label(button.page)
+		)

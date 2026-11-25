@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SteadyHandViewConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/steady_hand_view_config.gd" id="1_view"]
+[ext_resource type="Texture2D" path="res://assets/icons/talents/ruhige_hand.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_view")
+icon_texture = ExtResource("2_icon")

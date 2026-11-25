@@ -1,0 +1,133 @@
+extends GutTest
+
+# Neu (Enzyklopädie, Etappe 3): die Seiten, die es nur dort gibt, mit den echten Inhalten. Erwartete
+# Werte stehen in den Configs (Knochenstaub: Gut 35 %, Erlesen 25 %, Meisterwerk 10 %; Glutkohle
+# spart 3 Erz; Meisterwerk +20 %; Krit höchstens 100 %).
+
+const CONFIG_PATH: String = "res://src/config/encyclopedia/encyclopedia_info_config.tres"
+
+var _content: GameContent
+var _texts: EncyclopediaInfoConfig
+
+
+func before_all() -> void:
+	_content = SaveFixture.load_content()
+	_texts = load(CONFIG_PATH) as EncyclopediaInfoConfig
+
+
+func _sections() -> Array[InfoSection]:
+	var key_texts: Dictionary[StringName, String] = {&"blink": "Leertaste"}
+	return EncyclopediaInfoBuilder.build(_content, _texts, key_texts)
+
+
+func _lines(category: InfoSection.Category) -> Array[String]:
+	var lines: Array[String] = []
+	for section in _sections():
+		if section.category != category:
+			continue
+		for line in section.lines:
+			lines.append(line.text)
+	return lines
+
+
+func _assert_any_contains(category: InfoSection.Category, part: String) -> void:
+	assert_string_contains("\n".join(_lines(category)), part)
+
+
+func test_the_texts_are_valid() -> void:
+	assert_eq(_texts.validate(), [] as Array[String])
+
+
+func test_an_empty_text_is_rejected() -> void:
+	var broken := _texts.duplicate() as EncyclopediaInfoConfig
+	broken.bags_heading = ""
+	broken.recipe_format = "{name}"
+
+	assert_eq(broken.validate().size(), 5, "ein leerer Text, vier fehlende Platzhalter")
+
+
+func test_every_control_is_an_action_of_the_input_map() -> void:
+	for action in _texts.controls:
+		assert_true(InputMap.has_action(action), action)
+
+
+func test_no_placeholder_stays_open_and_no_section_is_empty() -> void:
+	for section in _sections():
+		assert_gt(section.lines.size(), 0, section.heading)
+		for line in section.lines:
+			assert_false(line.text.contains("{"), line.text)
+
+
+func test_the_controls_name_their_keys() -> void:
+	assert_has(_lines(InfoSection.Category.FIRST_STEPS), "Leertaste: Blink")
+
+
+func test_every_stat_has_its_start_and_cap() -> void:
+	var lines := _lines(InfoSection.Category.CHARACTER_STATS)
+
+	assert_has(
+		lines,
+		"Kritische Trefferchance: Chance auf einen kritischen Treffer. Anfangs 5 %, höchstens 100 %."
+	)
+	assert_has(lines, "Leben: Maximale Gesundheit. Anfangs 100.")
+
+
+func test_every_recipe_stands_on_the_page_of_its_craft() -> void:
+	var recipes_by_category: Dictionary[InfoSection.Category, Array] = {
+		InfoSection.Category.SMELTING: _content.smelting_recipes,
+		InfoSection.Category.SMITHING: _content.smithing_recipes,
+		InfoSection.Category.JEWELCRAFTING: _content.jewelcrafting_recipes,
+	}
+	for category in recipes_by_category:
+		for recipe: RecipeDef in recipes_by_category[category]:
+			_assert_any_contains(
+				category,
+				(
+					"%s (Level %d)"
+					% [_content.get_display_name(recipe.output_item_id), recipe.required_level]
+				)
+			)
+
+
+func test_the_smelter_explains_the_coal() -> void:
+	_assert_any_contains(InfoSection.Category.SMELTING, "1 Stück spart 3 Erz")
+
+
+func test_the_forge_names_the_chances_of_each_additive() -> void:
+	_assert_any_contains(
+		InfoSection.Category.SMITHING,
+		"%s: Gut 35 %%, Erlesen 25 %%, Meisterwerk 10 %%" % _content.get_display_name("bone_dust")
+	)
+	_assert_any_contains(
+		InfoSection.Category.SMITHING, "Ohne Zusatz: Gut 20 %, Erlesen 5 %, sonst Normal"
+	)
+
+
+func test_the_qualities_have_bonus_chance_and_pity() -> void:
+	var lines := _lines(InfoSection.Category.QUALITY)
+
+	assert_has(lines, "Meisterwerk: alle Werte +20 %")
+	assert_has(lines, "Meisterwerk: 3 % bis 5 %")
+	assert_has(lines, "Spätestens jedes 30. Stück ist mindestens Meisterwerk.")
+
+
+func test_every_upgradable_item_names_its_steps() -> void:
+	for upgrade in _content.item_upgrade_config.upgrades:
+		if not upgrade.steps.is_empty():
+			_assert_any_contains(
+				InfoSection.Category.ITEM_UPGRADES, _content.get_display_name(upgrade.item_id)
+			)
+
+
+func test_every_bag_and_station_is_explained() -> void:
+	for item in _content.items:
+		if item is BagItemDef or item is StationItemDef:
+			_assert_any_contains(InfoSection.Category.INVENTORY, item.description)
+
+
+func test_every_big_node_of_the_passive_tree_is_listed() -> void:
+	for node in PassiveTree.build(_content.passive_tree).get_nodes():
+		if node.kind in [PassiveNode.Kind.NOTABLE, PassiveNode.Kind.KEYSTONE]:
+			_assert_any_contains(InfoSection.Category.PASSIVE_NODES, node.display_name)
+		if node.kind == PassiveNode.Kind.KEYSTONE:
+			_assert_any_contains(InfoSection.Category.PASSIVE_NODES, node.description)

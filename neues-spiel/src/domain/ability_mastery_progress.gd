@@ -46,7 +46,7 @@ func with_added_kills(kills: int) -> AbilityMasteryProgress:
 	return create(ability_id, total_kills + kills, chosen_option_indices)
 
 
-## Mit dieser Option auf diesem Rang (Wählen und kostenloses Umskillen); die Kills bleiben. Ob die
+## Mit dieser Option auf diesem Rang (Wählen und Umskillen); die Kills bleiben. Ob die
 ## Wahl erlaubt ist, prüft `MasteryCalc.check_choice` vorher.
 func with_choice(rank_index: int, option_index: int) -> AbilityMasteryProgress:
 	var chosen := chosen_option_indices.duplicate()

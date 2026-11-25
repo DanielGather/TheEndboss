@@ -143,7 +143,10 @@ func _build_navigation() -> void:
 	for entry in _entries_in_navigation_order():
 		if entry.nav_group != current_group:
 			current_group = entry.nav_group
-			_side_navigation.add_group(navigation_ui_config.get_group_title(entry.nav_group))
+			if entry.nav_group == FeatureEntry.NavGroup.KNOWLEDGE:
+				_side_navigation.add_spacer()
+			else:
+				_side_navigation.add_group(navigation_ui_config.get_group_title(entry.nav_group))
 		var nav_button := _side_navigation.add_entry(entry.label, entry.icon)
 		nav_button.pressed.connect(AudioService.play.bind(entry.select_sound))
 
@@ -191,6 +194,8 @@ func _add_panel(entry: FeatureEntry) -> Control:
 	_panel_host.add_child(panel)
 	if panel.has_signal(&"fullscreen_scene_requested"):
 		panel.connect(&"fullscreen_scene_requested", _open_fullscreen)
+	for button in panel.find_children("*", "EncyclopediaButton", true, false):
+		(button as EncyclopediaButton).page_requested.connect(_open_encyclopedia)
 	return panel
 
 
@@ -205,6 +210,18 @@ func _show_feature(feature: FeatureFlags.Feature) -> void:
 	var entry := registry.get_entry(feature)
 	_panel_ambience_scene = entry.ambience_scene
 	AudioService.set_ambience(_panel_ambience_scene)
+
+
+## Ein Knopf „Mehr in der Enzyklopädie“: zeigt sie mit dieser Seite. Ist sie abgeschaltet, geschieht
+## nichts.
+func _open_encyclopedia(page: InfoSection.Category, subject_id: String) -> void:
+	var feature := FeatureFlags.Feature.ENCYCLOPEDIA
+	var nav_button: Button = _nav_buttons_by_feature.get(feature)
+	if nav_button == null:
+		return
+	nav_button.button_pressed = true
+	_show_feature(feature)
+	(_panels_by_feature[feature] as EncyclopediaScreen).open_page(page, subject_id)
 
 
 ## Öffnet diese Vollbild-Szene (Arena, Dungeon) und blendet das Spiel-Layout aus; ein Neustart

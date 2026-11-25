@@ -4,14 +4,19 @@ extends RefCounted
 ## 7): freigeschaltete Ränge, die gewählten Knoten, ihre Effekte und ob eine Wahl erlaubt ist.
 ## Reine Funktionen ohne Szene (Regel 5); `GameState` wendet an und speichert.
 ##
-## Ein Rang ist frei, sobald die Kills seine Schwelle erreichen; er wirkt erst mit einer Wahl, außer
-## er hat nur eine Option. Eine Wahl, die nicht (mehr) zum Baum passt (Index außerhalb, nachdem die
-## Config geändert wurde), wirkt nicht und stört nicht: Der Spieler wählt neu.
+## Ein Rang ist frei, sobald die Kills seine Schwelle erreichen; er wirkt erst mit einer Wahl,
+## außer er hat nur eine Option. Ein Knoten mit Voraussetzung (`required_node_ids`) ist nur
+## erreichbar, wenn einer der Knoten davor gewählt ist. Wer weiter oben umwählt, kann so spätere
+## Talente vom Weg abschneiden: Ihre Wahl bleibt gespeichert, wirkt aber erst wieder mit passendem
+## Weg. Eine Wahl, die nicht (mehr) zum Baum passt (Index außerhalb, nachdem die Config geändert
+## wurde), wirkt nicht und stört nicht: Der Spieler wählt neu.
 
 ## Wie ein Knoten im Talente-Screen aussieht (PRD 8.2).
 enum NodeState {
 	## Sein Rang ist noch nicht frei.
 	LOCKED,
+	## Sein Rang ist frei, aber kein gewählter Knoten führt zu ihm.
+	UNREACHABLE,
 	## Sein Rang ist frei, aber noch nichts gewählt: wählbar.
 	AVAILABLE,
 	## Er ist gewählt (oder die einzige Option eines freien Rangs).
@@ -32,18 +37,34 @@ static func ranks_unlocked(progress: AbilityMasteryProgress, tree: AbilityMaster
 	return unlocked
 
 
-## Der gewählte Knoten dieses Rangs, oder `null`: Rang gesperrt, nichts gewählt oder Wahl ungültig.
-## Ein freier Rang mit nur einer Option hat sie gewählt.
+## Führt der Weg zu dieser Option? Ohne Voraussetzung immer, sonst nur, wenn der gewählte Knoten des
+## Rangs davor zu ihr führt.
+static func is_reachable(
+	progress: AbilityMasteryProgress,
+	tree: AbilityMasteryTreeDef,
+	rank_index: int,
+	option_index: int
+) -> bool:
+	var required_ids := tree.ranks[rank_index].options[option_index].required_node_ids
+	if required_ids.is_empty():
+		return true
+	var previous_node := get_chosen_node(progress, tree, rank_index - 1)
+	return previous_node != null and required_ids.has(previous_node.id)
+
+
+## Der gewählte Knoten dieses Rangs, oder `null`: Rang gesperrt, nichts gewählt, Wahl ungültig oder
+## nicht (mehr) erreichbar. Ein freier Rang mit nur einer Option hat sie gewählt, sobald sie
+## erreichbar ist.
 static func get_chosen_node(
 	progress: AbilityMasteryProgress, tree: AbilityMasteryTreeDef, rank_index: int
 ) -> MasteryNodeDef:
 	if rank_index < 0 or rank_index >= ranks_unlocked(progress, tree):
 		return null
 	var rank := tree.ranks[rank_index]
-	if rank.is_auto_chosen():
-		return rank.options[0]
-	var option_index := progress.get_chosen_option_index(rank_index)
+	var option_index := 0 if rank.is_auto_chosen() else progress.get_chosen_option_index(rank_index)
 	if option_index < 0 or option_index >= rank.options.size():
+		return null
+	if not is_reachable(progress, tree, rank_index, option_index):
 		return null
 	return rank.options[option_index]
 
@@ -70,6 +91,8 @@ static func get_node_state(
 ) -> NodeState:
 	if rank_index >= ranks_unlocked(progress, tree):
 		return NodeState.LOCKED
+	if not is_reachable(progress, tree, rank_index, option_index):
+		return NodeState.UNREACHABLE
 	var chosen_node := get_chosen_node(progress, tree, rank_index)
 	if chosen_node == null:
 		return NodeState.AVAILABLE
@@ -123,8 +146,9 @@ static func active_effects(
 	return effects
 
 
-## Darf diese Option gewählt werden? Nur auf einem freien Rang und nur eine Option, die es gibt.
-## Umskillen ist dasselbe und kostet nichts.
+## Darf diese Option gewählt werden? Nur auf einem freien Rang, nur eine Option, die es gibt, und
+## nur eine, zu der der Weg führt. Ob das Gold fürs Umskillen reicht,
+## prüft `check_respec_gold`.
 static func check_choice(
 	progress: AbilityMasteryProgress,
 	tree: AbilityMasteryTreeDef,
@@ -153,7 +177,92 @@ static func check_choice(
 				% [rank_index + 1, tree.ranks[rank_index].required_kills]
 			)
 		)
+	if not is_reachable(progress, tree, rank_index, option_index):
+		return Outcome.failure(
+			ErrorCodes.MASTERY_NOT_CONNECTED, "Dein Weg führt nicht zu diesem Talent."
+		)
 	return Outcome.success()
+
+
+## Der Entwurf `draft` mit dieser Option auf diesem Rang (`NOT_CHOSEN` = abgewählt). Schneidet das
+## spätere, noch nicht bestätigte Wahlen (anders als in `saved`) vom Weg ab, fallen sie auf den
+## gespeicherten Stand zurück. Ob die Option erlaubt ist, prüft `check_choice` vorher.
+static func with_draft_choice(
+	saved: AbilityMasteryProgress,
+	draft: AbilityMasteryProgress,
+	tree: AbilityMasteryTreeDef,
+	rank_index: int,
+	option_index: int
+) -> AbilityMasteryProgress:
+	var updated := draft.with_choice(rank_index, option_index)
+	for later_index in range(rank_index + 1, tree.ranks.size()):
+		if not is_rank_changed(saved, updated, later_index):
+			continue
+		if get_chosen_node(updated, tree, later_index) == null:
+			updated = updated.with_choice(later_index, saved.get_chosen_option_index(later_index))
+	return updated
+
+
+## Wählt der Entwurf auf diesem Rang etwas anderes als der gespeicherte Stand?
+static func is_rank_changed(
+	saved: AbilityMasteryProgress, draft: AbilityMasteryProgress, rank_index: int
+) -> bool:
+	return saved.get_chosen_option_index(rank_index) != draft.get_chosen_option_index(rank_index)
+
+
+static func has_changes(
+	saved: AbilityMasteryProgress, draft: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> bool:
+	for rank_index in tree.ranks.size():
+		if is_rank_changed(saved, draft, rank_index):
+			return true
+	return false
+
+
+## Darf der Entwurf so bestätigt werden? Jede neue Wahl muss erlaubt sein (`check_choice`); Abwählen
+## geht immer.
+static func check_draft(
+	saved: AbilityMasteryProgress, draft: AbilityMasteryProgress, tree: AbilityMasteryTreeDef
+) -> Outcome:
+	for rank_index in maxi(tree.ranks.size(), draft.chosen_option_indices.size()):
+		var option_index := draft.get_chosen_option_index(rank_index)
+		var is_new := is_rank_changed(saved, draft, rank_index)
+		if not is_new or option_index == AbilityMasteryProgress.NOT_CHOSEN:
+			continue
+		var check := check_choice(draft, tree, rank_index, option_index)
+		if not check.is_ok:
+			return check
+	return Outcome.success()
+
+
+## Was der Entwurf kostet: `respec_gold_cost` je Rang, dessen wirksame Wahl ersetzt oder abgewählt
+## wird. Frei sind erste Wahlen und solche, deren alte Wahl durch Umskillen weiter oben
+## abgeschnitten ist: Bezahlt sind sie dort.
+static func get_draft_cost(
+	saved: AbilityMasteryProgress,
+	draft: AbilityMasteryProgress,
+	tree: AbilityMasteryTreeDef,
+	respec_gold_cost: int
+) -> int:
+	var cost := 0
+	for rank_index in tree.ranks.size():
+		if tree.ranks[rank_index].is_auto_chosen() or not is_rank_changed(saved, draft, rank_index):
+			continue
+		if get_chosen_node(saved, tree, rank_index) == null:
+			continue
+		var old_option_index := saved.get_chosen_option_index(rank_index)
+		if is_reachable(draft, tree, rank_index, old_option_index):
+			cost += respec_gold_cost
+	return cost
+
+
+## Reicht das Gold für diese Wahl?
+static func check_respec_gold(cost: int, gold_amount: int) -> Outcome:
+	if gold_amount >= cost:
+		return Outcome.success()
+	return Outcome.failure(
+		ErrorCodes.MASTERY_NOT_ENOUGH_GOLD, "Es fehlen %d Gold." % (cost - gold_amount)
+	)
 
 
 ## Schreibt die Kills eines Laufs oder Kampfs gut (`kills_by_ability`). Eine Fähigkeit ohne Eintrag

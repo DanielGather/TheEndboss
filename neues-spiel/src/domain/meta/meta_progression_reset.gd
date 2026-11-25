@@ -4,7 +4,8 @@ extends RefCounted
 ## Meilensteine): Die Config entscheidet, ob sie bleiben oder leer werden. Der Bestand an
 ## Verbrauchsgütern, die Relikte, die Typen der Rahmen, die Veredelung, Gold und Ausbauten gehen
 ## immer mit dem Inventar (PRD_Verbrauchsgueter_Verbannen 4.3, PRD_Sockel_Praegen 10,
-## PRD_Rahmen_Umrandung 5, PRD Essenzen 5, PRD Gold 3.1). Die einzige
+## PRD_Rahmen_Umrandung 5, PRD Essenzen 5, PRD Gold 3.1). Was je gefunden wurde, bleibt beim
+## Neustart und geht beim vollen Reset. Die einzige
 ## Stelle mit dieser Regel; die Reset-Aktionen rufen nur diese beiden Funktionen.
 
 
@@ -13,7 +14,7 @@ static func on_soft_reset(
 	state: MetaProgressionState, config: MetaProgressionResetConfig
 ) -> MetaProgressionState:
 	var kept := state if config.level_survives_soft_reset else MetaProgressionState.create_empty()
-	return _without_inventory_data(kept)
+	return _without_inventory_data(kept).with_found_items(state.found_item_ids)
 
 
 ## „Fortschritt zurücksetzen“.
@@ -21,7 +22,7 @@ static func on_hard_reset(
 	state: MetaProgressionState, config: MetaProgressionResetConfig
 ) -> MetaProgressionState:
 	var kept := state if config.level_survives_hard_reset else MetaProgressionState.create_empty()
-	return _without_inventory_data(kept)
+	return _without_inventory_data(kept).with_found_items(PackedStringArray())
 
 
 static func _without_inventory_data(kept: MetaProgressionState) -> MetaProgressionState:

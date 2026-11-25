@@ -167,6 +167,10 @@ func test_a_restart_begins_a_new_character_but_keeps_account_stats_and_boss_reco
 		. with_account_stats(progressed.account_stats)
 		. with_boss_records(progressed.boss_records)
 	)
+	# Was man einmal gefunden hat, bleibt in der Enzyklopädie bekannt.
+	expected = expected.with_meta_progression(
+		expected.meta_progression.with_found_items(PackedStringArray(["warlock_ring"]))
+	)
 	assert_eq(game_state.save_data.to_dict(), expected.to_dict())
 	assert_gt(game_state.save_data.account_stats.total_damage_dealt, 0.0)
 	assert_gt(game_state.save_data.boss_records.size(), 0)

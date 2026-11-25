@@ -1,0 +1,75 @@
+extends UiStateTestCase
+
+# Neu: Talente auswählen (Linksklick), abwählen (Rechtsklick) und zusammen bestätigen; der Baum
+# bleibt dabei stehen.
+
+const TalentsScreenScene = preload("res://src/features/talents/talents_screen.tscn")
+const FIREBALL: StringName = &"fireball"
+
+
+func _with_fireball(kills: int, chosen: Array[int] = [], gold: int = 10) -> SaveData:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		FIREBALL: AbilityMasteryProgress.create(FIREBALL, kills, chosen)
+	}
+	var save := SaveData.create_new(game_content).with_ability_mastery(mastery)
+	return save.with_meta_progression(save.meta_progression.with_economy(EconomyState.create(gold)))
+
+
+func _build_screen(is_debug_build: bool = false) -> TalentsScreen:
+	var screen := TalentsScreenScene.instantiate() as TalentsScreen
+	screen.is_debug_build = is_debug_build
+	return add_child_autofree(screen) as TalentsScreen
+
+
+func _buttons(screen: TalentsScreen) -> Array[MasteryNodeButton]:
+	return (screen.get_node("%Glyph") as MasteryGlyph).get_buttons()
+
+
+func _confirm_button(screen: TalentsScreen) -> Button:
+	return screen.get_node("%ConfirmButton") as Button
+
+
+func test_several_ranks_are_confirmed_together() -> void:
+	start_game_with(_with_fireball(3500))
+	var screen := _build_screen()
+
+	screen.select_node(0, 0)
+	screen.select_node(1, 0)
+	screen.select_node(2, 0)
+	screen.select_node(3, 0)
+	_confirm_button(screen).pressed.emit()
+
+	assert_eq(
+		GameState.get_mastery_progress(FIREBALL).chosen_option_indices, [0, 0, 0, 0] as Array[int]
+	)
+	assert_eq(repository.saved_documents.size(), 1)
+
+
+func test_a_right_click_deselects_the_node_and_what_hangs_on_it() -> void:
+	start_game_with(_with_fireball(1000))
+	var screen := _build_screen()
+	screen.select_node(0, 0)
+	screen.select_node(1, 0)
+	var click := InputEventAction.new()
+	click.action = &"talent_deselect"
+	click.pressed = true
+
+	_buttons(screen)[0]._gui_input(click)
+
+	assert_eq(_buttons(screen)[0].state, MasteryCalc.NodeState.AVAILABLE)
+	assert_eq(_buttons(screen)[2].state, MasteryCalc.NodeState.UNREACHABLE)
+	assert_true(_confirm_button(screen).disabled, "wieder wie gespeichert")
+
+
+func test_clicking_a_node_never_resizes_the_tree() -> void:
+	start_game_with(_with_fireball(1000))
+	var screen := _build_screen()
+	screen.size = Vector2(2000.0, 1100.0)
+	await wait_process_frames(3)
+	var glyph := screen.get_node("%Glyph") as Control
+	var rect_before := glyph.get_global_rect()
+
+	for button in _buttons(screen):
+		screen.select_node(button.rank_index, button.option_index)
+		await wait_process_frames(3)
+		assert_eq(glyph.get_global_rect(), rect_before)

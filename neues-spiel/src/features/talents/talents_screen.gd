@@ -1,13 +1,14 @@
 class_name TalentsScreen
 extends VBoxContainer
 ## Der Talente-Screen (PRD Feuerball-Talentbaum 8.2, eigener Eintrag der Navigation): links die
-## Fähigkeiten mit eigenem Baum (dazu ausgegraut, was noch kommt), rechts der Baum der gewählten
-## Fähigkeit als Glyphe, darüber Kills und Weg zum nächsten Rang, darunter der Detailbereich des
-## angeklickten Knotens mit "Wählen". Die Wahl ist nie nur über Hover zu sehen: Ein Klick zeigt
-## Name, Beschreibung und Werte im Detailbereich.
+## Fähigkeiten mit eigenem Baum (nur bei mehreren), rechts der Baum der gewählten
+## Fähigkeit als Glyphe, darüber Kills und Weg zum nächsten Rang, daneben der Detailbereich des
+## angeklickten Knotens. Linksklick wählt aus, Rechtsklick wählt ab; erst "Talente bestätigen"
+## übernimmt alles zusammen. Name, Beschreibung und Werte zeigt der Detailbereich.
 ##
 ## Ein Panel (Beschluss 35): `refresh()` liest den `GameState`, einmal in `_ready()` und bei
-## `load_state_changed` und `mastery_changed`. Zustand der Oberfläche sind nur die gezeigte
+## `load_state_changed`,
+## `mastery_changed` und `gold_changed`. Zustand der Oberfläche sind nur die gezeigte
 ## Fähigkeit, der angeklickte Knoten und die letzte Meldung. Während eines Laufs oder Kampfs ist der
 ## Screen nicht da (beide sind Vollbild): Umwählen geht nur außerhalb.
 
@@ -22,6 +23,8 @@ var is_debug_build: bool = OS.is_debug_build()
 
 var _ability_id: StringName = &""
 var _selected: Vector2i = Vector2i(-1, -1)
+## Die ausgewählten, noch nicht bestätigten Talente; `null` = wie gespeichert.
+var _draft: AbilityMasteryProgress = null
 var _message: String = ""
 ## Ist `_message` ein Fehler (rot) oder ein Hinweis (Akzentfarbe)?
 var _is_message_error: bool = true
@@ -29,6 +32,7 @@ var _is_message_error: bool = true
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _content: HBoxContainer = %Content
 @onready var _ability_list: VBoxContainer = %AbilityList
+@onready var _backdrop: ColorRect = %Backdrop
 @onready var _tree_title_label: Label = %TreeTitleLabel
 @onready var _kills_label: Label = %KillsLabel
 @onready var _next_rank_bar: ProgressBar = %NextRankBar
@@ -38,7 +42,8 @@ var _is_message_error: bool = true
 @onready var _detail_description_label: Label = %DetailDescriptionLabel
 @onready var _detail_strength_label: Label = %DetailStrengthLabel
 @onready var _detail_status_label: Label = %DetailStatusLabel
-@onready var _choose_button: Button = %ChooseButton
+@onready var _pending_label: Label = %PendingLabel
+@onready var _confirm_button: Button = %ConfirmButton
 @onready var _message_label: Label = %MessageLabel
 @onready var _respec_hint_label: Label = %RespecHintLabel
 @onready var _dev_row: HBoxContainer = %DevRow
@@ -46,12 +51,12 @@ var _is_message_error: bool = true
 
 func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
-	_choose_button.text = ui_config.choose_button_text
-	_respec_hint_label.text = ui_config.respec_hint_text
 	_glyph.node_selected.connect(select_node)
-	_choose_button.pressed.connect(_on_choose_pressed)
+	_glyph.node_deselected.connect(deselect_node)
+	_confirm_button.pressed.connect(_on_confirm_pressed)
 	GameState.load_state_changed.connect(_on_load_state_changed)
-	GameState.mastery_changed.connect(refresh)
+	GameState.mastery_changed.connect(_discard_draft)
+	GameState.gold_changed.connect(refresh)
 	_build_ability_list()
 	_build_dev_row()
 	refresh()
@@ -66,20 +71,61 @@ func refresh() -> void:
 	if not has_tree:
 		return
 
-	var progress := GameState.get_mastery_progress(tree.ability_id)
-	_show_header(tree, progress)
-	_glyph.show_tree(tree, progress, ui_config, _selected)
-	_show_detail(tree, progress)
+	var saved := GameState.get_mastery_progress(tree.ability_id)
+	var draft := _get_draft()
+	_show_header(tree, saved)
+	_glyph.show_tree(tree, draft, saved, ui_config, _selected)
+	_show_detail(tree, draft, saved)
+	_show_confirm(tree, draft, saved)
 
 
-## Zeigt den Knoten (Rang, Option) im Detailbereich (ein Klick in der Glyphe).
+## Wählt den Knoten (Rang, Option) aus, wenn der Weg zu ihm führt, und zeigt ihn im Detailbereich
+## (ein Linksklick in der Glyphe).
 func select_node(rank_index: int, option_index: int) -> void:
+	var check := MasteryCalc.check_choice(_get_draft(), _get_tree(), rank_index, option_index)
+	if check.is_ok:
+		_change_draft(rank_index, option_index)
+	_show_node(rank_index, option_index)
+
+
+## Wählt den Knoten ab, wenn er ausgewählt ist, und zeigt ihn (ein Rechtsklick in der Glyphe).
+func deselect_node(rank_index: int, option_index: int) -> void:
+	if _get_draft().get_chosen_option_index(rank_index) == option_index:
+		_change_draft(rank_index, AbilityMasteryProgress.NOT_CHOSEN)
+	_show_node(rank_index, option_index)
+
+
+func _change_draft(rank_index: int, option_index: int) -> void:
+	if _get_tree().ranks[rank_index].is_auto_chosen():
+		return
+	var saved := GameState.get_mastery_progress(_ability_id)
+	_draft = MasteryCalc.with_draft_choice(
+		saved, _get_draft(), _get_tree(), rank_index, option_index
+	)
+
+
+func _show_node(rank_index: int, option_index: int) -> void:
 	_selected = Vector2i(rank_index, option_index)
 	_message = ""
 	refresh()
 
 
+func _get_draft() -> AbilityMasteryProgress:
+	return _draft if _draft != null else GameState.get_mastery_progress(_ability_id)
+
+
+## Der gespeicherte Stand hat sich geändert: Die Auswahl beginnt neu.
+func _discard_draft() -> void:
+	_draft = null
+	refresh()
+
+
 func _show_header(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress) -> void:
+	_respec_hint_label.text = ui_config.respec_hint_text.format(
+		{"gold": _format_gold(GameState.game_content.mastery.respec_gold_cost)}
+	)
+	_backdrop.material = tree.glyph_layout.background_material
+	_backdrop.visible = _backdrop.material != null
 	_tree_title_label.text = ui_config.tree_title_format.format({"name": tree.display_name})
 	_kills_label.text = ui_config.kills_format.format(
 		{"kills": GermanNumberFormat.format_whole_number(progress.total_kills)}
@@ -101,12 +147,13 @@ func _show_header(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress)
 	)
 
 
-func _show_detail(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress) -> void:
+func _show_detail(
+	tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress, saved: AbilityMasteryProgress
+) -> void:
 	var has_selection := _selected.x >= 0 and _selected.x < tree.ranks.size()
 	_detail_description_label.visible = has_selection
 	_detail_strength_label.visible = has_selection
 	_detail_status_label.visible = has_selection
-	_choose_button.visible = false
 	_message_label.text = _message
 	_message_label.visible = not _message.is_empty()
 	_message_label.theme_type_variation = &"DangerLabel" if _is_message_error else &"AccentLabel"
@@ -126,15 +173,40 @@ func _show_detail(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress)
 	# Ein Knoten ohne Werte (die Meisterkarte) lässt keine leere Zeile stehen.
 	_detail_strength_label.visible = not _detail_strength_label.text.is_empty()
 	match state:
-		MasteryCalc.NodeState.LOCKED:
-			_detail_status_label.text = ui_config.locked_format.format(
-				{"kills": GermanNumberFormat.format_whole_number(rank.required_kills)}
+		MasteryCalc.NodeState.LOCKED, MasteryCalc.NodeState.UNREACHABLE:
+			_detail_status_label.text = MasteryGlyph.describe_lock(
+				tree, _selected.x, _selected.y, state, ui_config
 			)
 		MasteryCalc.NodeState.CHOSEN:
-			_detail_status_label.text = ui_config.chosen_text
+			var is_pending := MasteryCalc.is_rank_changed(saved, progress, _selected.x)
+			_detail_status_label.text = (
+				ui_config.pending_text if is_pending else ui_config.chosen_text
+			)
 		_:
-			_detail_status_label.visible = false
-			_choose_button.visible = true
+			_detail_status_label.text = ui_config.pick_hint_text
+
+
+## Der Knopf zum Bestätigen mit den Kosten aller Änderungen; ohne Änderung oder ohne genug Gold
+## gesperrt.
+func _show_confirm(
+	tree: AbilityMasteryTreeDef, draft: AbilityMasteryProgress, saved: AbilityMasteryProgress
+) -> void:
+	var has_changes := MasteryCalc.has_changes(saved, draft, tree)
+	var cost := MasteryCalc.get_draft_cost(
+		saved, draft, tree, GameState.game_content.mastery.respec_gold_cost
+	)
+	var gold_amount := GameState.get_gold_amount()
+	_confirm_button.disabled = not has_changes or gold_amount < cost
+	_confirm_button.text = ui_config.confirm_button_text
+	_pending_label.text = ui_config.unconfirmed_text if has_changes else ui_config.no_changes_text
+	if cost == 0:
+		return
+	_confirm_button.text = ui_config.confirm_cost_format.format({"gold": _format_gold(cost)})
+	_pending_label.text = ui_config.gold_owned_format.format({"gold": _format_gold(gold_amount)})
+
+
+func _format_gold(gold_amount: int) -> String:
+	return GermanNumberFormat.format_whole_number(gold_amount)
 
 
 func _describe_effects(node: MasteryNodeDef) -> String:
@@ -144,7 +216,7 @@ func _describe_effects(node: MasteryNodeDef) -> String:
 	return " · ".join(parts)
 
 
-## Die Fähigkeiten mit Baum als Umschalter, danach die noch fehlenden ausgegraut.
+## Die Fähigkeiten mit Baum als Umschalter; bei nur einer ist keine Liste nötig.
 func _build_ability_list() -> void:
 	var group := ButtonGroup.new()
 	for tree in _get_trees():
@@ -158,12 +230,7 @@ func _build_ability_list() -> void:
 		if _ability_id.is_empty():
 			_ability_id = tree.ability_id
 			button.button_pressed = true
-	for coming_name in ui_config.coming_soon_names:
-		var button := Button.new()
-		button.text = "%s · %s" % [coming_name, ui_config.coming_soon_text]
-		button.disabled = true
-		button.theme_type_variation = &"SecondaryButton"
-		_ability_list.add_child(button)
+	_ability_list.visible = _get_trees().size() > 1
 
 
 ## Dev-Werkzeuge (nur im Debug-Build, PRD 9): Kills gutschreiben, alle Ränge freischalten, den
@@ -206,6 +273,7 @@ func _unlock_all_ranks() -> void:
 func _show_ability(ability_id: StringName) -> void:
 	_ability_id = ability_id
 	_selected = Vector2i(-1, -1)
+	_draft = null
 	_message = ""
 	refresh()
 
@@ -222,14 +290,21 @@ func _get_tree() -> AbilityMasteryTreeDef:
 	return GameState.game_content.mastery.get_tree(_ability_id)
 
 
-## Wählt den gezeigten Knoten. Bringt die Wahl eine Meisterkarte in den Level-up-Pool (PRD 6:
-## Umwählen auf Rang 4 wechselt die Karte), sagt ein kurzer Hinweis welche.
-func _on_choose_pressed() -> void:
+## Übernimmt die ausgewählten Talente. Bringt das eine Meisterkarte in den Level-up-Pool, sagt ein
+## kurzer Hinweis welche.
+func _on_confirm_pressed() -> void:
 	var cards_before := _master_card_labels()
-	var outcome := GameState.choose_mastery_option(_ability_id, _selected.x, _selected.y)
+	var saved := GameState.get_mastery_progress(_ability_id)
+	var draft := _get_draft()
+	var cost := MasteryCalc.get_draft_cost(
+		saved, draft, _get_tree(), GameState.game_content.mastery.respec_gold_cost
+	)
+	var outcome := GameState.confirm_mastery_choices(_ability_id, draft.chosen_option_indices)
 	_is_message_error = not outcome.is_ok
 	_message = outcome.message if not outcome.is_ok else ""
 	if outcome.is_ok:
+		if cost > 0:
+			AudioService.play(SoundEvent.Id.GOLD_SPENT)
 		var new_cards: PackedStringArray = []
 		for card_label in _master_card_labels():
 			if not cards_before.has(card_label):
@@ -238,13 +313,14 @@ func _on_choose_pressed() -> void:
 			_message = ui_config.master_card_format.format({"cards": ", ".join(new_cards)})
 	refresh()
 	if outcome.is_ok:
-		_flash_selected_node()
+		_flash_changed_nodes(saved, draft)
 
 
-## Der gewählte Knoten leuchtet kurz auf (PRD UI-Überarbeitung 5.5).
-func _flash_selected_node() -> void:
+## Die neu bestätigten Knoten leuchten kurz auf (PRD UI-Überarbeitung 5.5).
+func _flash_changed_nodes(saved: AbilityMasteryProgress, draft: AbilityMasteryProgress) -> void:
 	for button in _glyph.get_buttons():
-		if button.rank_index == _selected.x and button.option_index == _selected.y:
+		var is_new := MasteryCalc.is_rank_changed(saved, draft, button.rank_index)
+		if is_new and button.state == MasteryCalc.NodeState.CHOSEN:
 			UiMotion.flash(button)
 
 

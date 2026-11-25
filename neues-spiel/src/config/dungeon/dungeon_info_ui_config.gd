@@ -36,7 +36,7 @@ extends Resource
 	"Überblick",
 	"Fähigkeiten",
 	"Upgrades",
-	"Werte",
+	"Begriffe",
 	"Gegner",
 	"Elite-Gegner",
 	"Affixe",
@@ -57,6 +57,16 @@ extends Resource
 	"Essenzen",
 	"Rahmen",
 	"Gold und Shop",
+	"Alle Boss-Stufen",
+	"Erste Schritte",
+	"Charakterwerte",
+	"Schmelzofen",
+	"Schmiede",
+	"Juwelier",
+	"Qualität",
+	"Verbessern",
+	"Inventar",
+	"Passivbaum-Knoten",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -317,11 +327,14 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 @export_group("Talente")
 ## Überschrift des Abschnitts, der die Talentbäume erklärt.
 @export var talents_heading: String = "So funktionieren Talente"
-## Erklärung der Talentbäume.
+## Erklärung der Talentbäume; Platzhalter `{gold}` (Kosten des Umskillens).
 @export_multiline var talents_intro_text: String = (
 	"Fähigkeiten mit Talentbaum sammeln ihre Kills über alle Dungeon-Läufe und Boss-Kämpfe. Ab"
 	+ ' einer Kill-Schwelle wird ein Rang frei; im Fenster "Talente" wählst du dort eine Option.'
-	+ " Umwählen ist kostenlos, die Wahl gilt ab dem nächsten Lauf."
+	+ " Wählbar ist nur, was ein Pfeil mit deinem gewählten Talent im Rang davor verbindet."
+	+ " Linksklick wählt aus, Rechtsklick ab, „Talente bestätigen“ übernimmt alles zusammen."
+	+ " Die erste Wahl ist kostenlos, Umskillen und Abwählen kosten {gold} Gold je Talent; es gilt"
+	+ " ab dem nächsten Lauf."
 )
 ## Überschrift eines Baums; Platzhalter `{name}` (Fähigkeit).
 @export var talent_tree_heading_format: String = "{name}-Talente"
@@ -364,6 +377,8 @@ var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl a
 )
 ## Eine Boss-Stufe; Platzhalter `{boss}`, `{tier}`, `{affixes}`, `{reward}` und `{target}`.
 @export var ladder_boss_tier_format: String = "{boss} {tier}: {affixes} · {reward} · Ziel {target}"
+## Eine noch nicht freie Boss-Stufe in der Enzyklopädie; Platzhalter `{boss}`, `{tier}`, `{hidden}`.
+@export var ladder_boss_tier_hidden_format: String = "{boss} {tier}: {hidden}"
 ## Statt der Affixe, wenn eine Stufe keine hat.
 @export var ladder_no_affix_text: String = "keine Affixe"
 ## Belohnung einer Stufe ohne Zusatz.
@@ -634,6 +649,7 @@ func validate() -> Array[String]:
 		"ladder_boss_text": PackedStringArray(),
 		"ladder_boss_tier_format":
 		PackedStringArray(["boss", "tier", "affixes", "reward", "target"]),
+		"ladder_boss_tier_hidden_format": PackedStringArray(["boss", "tier", "hidden"]),
 		"ladder_no_affix_text": PackedStringArray(),
 		"ladder_reward_none_text": PackedStringArray(),
 		"ladder_reward_cards_format": PackedStringArray(["count"]),
@@ -649,7 +665,7 @@ func validate() -> Array[String]:
 		"boss_tier_curve_text": PackedStringArray(),
 		"ladder_affix_format": PackedStringArray(["icon", "name", "description"]),
 		"talents_heading": PackedStringArray(),
-		"talents_intro_text": PackedStringArray(),
+		"talents_intro_text": PackedStringArray(["gold"]),
 	}
 	for property_name in templates:
 		problems.append_array(

@@ -25,6 +25,7 @@ func _all_off() -> FeatureFlags:
 	flags.talents = false
 	flags.passive_tree = false
 	flags.shop = false
+	flags.encyclopedia = false
 	return flags
 
 
@@ -47,7 +48,7 @@ func test_the_real_flags_enable_every_feature_like_the_reference_project() -> vo
 		assert_true(flags.is_enabled(feature), FeatureFlags.Feature.keys()[feature])
 
 
-func test_the_features_are_the_ten_modules_of_the_game() -> void:
+func test_the_features_are_the_eleven_modules_of_the_game() -> void:
 	assert_eq(
 		FeatureFlags.Feature.keys(),
 		[
@@ -61,6 +62,7 @@ func test_the_features_are_the_ten_modules_of_the_game() -> void:
 			"TALENTS",
 			"PASSIVE_TREE",
 			"SHOP",
+			"ENCYCLOPEDIA",
 		]
 	)
 
@@ -89,6 +91,8 @@ func test_each_flag_switches_exactly_its_own_feature() -> void:
 				flags.passive_tree = true
 			FeatureFlags.Feature.SHOP:
 				flags.shop = true
+			FeatureFlags.Feature.ENCYCLOPEDIA:
+				flags.encyclopedia = true
 
 		var enabled_features := flags.get_enabled_features()
 
@@ -112,6 +116,7 @@ func test_the_enabled_features_come_in_the_order_of_the_enum() -> void:
 				FeatureFlags.Feature.TALENTS,
 				FeatureFlags.Feature.PASSIVE_TREE,
 				FeatureFlags.Feature.SHOP,
+				FeatureFlags.Feature.ENCYCLOPEDIA,
 			]
 			as Array[FeatureFlags.Feature]
 		)
@@ -129,7 +134,7 @@ func test_a_disabled_feature_is_not_enabled() -> void:
 func test_a_new_resource_enables_every_feature() -> void:
 	var flags := FeatureFlags.new()
 
-	assert_eq(flags.get_enabled_features().size(), 10)
+	assert_eq(flags.get_enabled_features().size(), 11)
 	assert_eq(flags.validate(), [] as Array[String])
 
 

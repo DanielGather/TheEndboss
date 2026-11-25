@@ -53,7 +53,8 @@ func test_a_version_16_document_has_not_found_iron() -> void:
 			"relics": RelicHoldings.create_empty().to_dict(),
 			"frame_types": {},
 			"item_refinements": {},
-			"economy": EconomyState.create_empty().to_dict()
+			"economy": EconomyState.create_empty().to_dict(),
+			"found_items": [],
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

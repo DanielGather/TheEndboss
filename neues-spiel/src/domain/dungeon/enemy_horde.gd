@@ -147,8 +147,9 @@ func update(
 	var melee_attacker_ids: Array[String] = []
 	for enemy in _enemies:
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
+		var damage_factor := enemy.marks.get_damage_factor(enemy.is_scorched())
 		var attack_damage := PlayerHitFilter.apply(
-			hit_filter, attack_result.mechanic, attack_result.damage
+			hit_filter, attack_result.mechanic, attack_result.damage * damage_factor
 		)
 		damage += attack_damage
 		if attack_damage > 0.0 and attack_result.mechanic == CombatMechanic.Kind.ENEMY_MELEE:
@@ -156,6 +157,7 @@ func update(
 		if attack_result.debuff != null and attack_damage > 0.0:
 			debuffs.append(attack_result.debuff)
 		if attack_result.arrow != null:
+			attack_result.arrow.damage *= damage_factor
 			add_arrow(attack_result.arrow)
 	damage += _advance_arrows(delta_ms, player_hitbox, config)
 	damage += _advance_explosions(delta_ms, player_hitbox)
@@ -205,10 +207,12 @@ func _reap_left() -> Array[Vector2]:
 func _reap_dead() -> Array[EnemyDeath]:
 	var deaths: Array[EnemyDeath] = []
 	var living: Array[DungeonEnemy] = []
+	var dying: Array[DungeonEnemy] = []
 	for enemy in _enemies:
 		if not enemy.is_dying():
 			living.append(enemy)
 			continue
+		dying.append(enemy)
 		var splits: Array[SplitSpawn] = []
 		if enemy.elite != null:
 			_explosions.append_array(enemy.elite.create_death_explosions(enemy.position))
@@ -224,7 +228,27 @@ func _reap_dead() -> Array[EnemyDeath]:
 		if max_corpses > 0:
 			_corpses.append(EnemyCorpse.create(_take_id(), enemy))
 	_enemies = living
+	_spread_burns(dying)
 	return deaths
+
+
+## Lauffeuer: Der Brand jedes Gestorbenen springt auf seine nächsten Nachbarn.
+func _spread_burns(dying: Array[DungeonEnemy]) -> void:
+	for dead in dying:
+		if not dead.burn.is_burning() or dead.burn.spread_count <= 0:
+			continue
+		var near: Array[DungeonEnemy] = []
+		for enemy in _enemies:
+			var distance := enemy.position.distance_to(dead.position)
+			if distance - enemy.get_hitbox_radius() <= dead.burn.spread_radius_px:
+				near.append(enemy)
+		near.sort_custom(_is_nearer.bind(dead.position))
+		for enemy: DungeonEnemy in near.slice(0, dead.burn.spread_count):
+			enemy.burn.catch_from(dead.burn)
+
+
+func _is_nearer(first: DungeonEnemy, second: DungeonEnemy, center: Vector2) -> bool:
+	return first.position.distance_squared_to(center) < second.position.distance_squared_to(center)
 
 
 ## Auseinanderschieben (M5) und danach erneut in der Welt halten: Ein dichter Haufen an der Kante

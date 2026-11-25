@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="EncyclopediaConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/encyclopedia/encyclopedia_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/encyclopedia/encyclopedia_chapter_def.gd" id="2_chapter"]
+[ext_resource type="Resource" path="res://src/config/encyclopedia/encyclopedia_info_config.tres" id="3_info"]
+
+[sub_resource type="Resource" id="first_steps"]
+script = ExtResource("2_chapter")
+title = "Erste Schritte"
+accent_color = Color(0.5, 0.85, 0.75, 1)
+categories = Array[int]([25])
+
+[sub_resource type="Resource" id="dungeons"]
+script = ExtResource("2_chapter")
+title = "Dungeons"
+accent_color = Color(0.95, 0.62, 0.3, 1)
+categories = Array[int]([0, 4, 5, 6, 7, 15])
+subject = 1
+
+[sub_resource type="Resource" id="bosses"]
+script = ExtResource("2_chapter")
+title = "Bosse"
+accent_color = Color(0.72, 0.55, 0.95, 1)
+categories = Array[int]([9, 10, 12, 11, 15, 17, 13, 24])
+subject = 2
+
+[sub_resource type="Resource" id="character"]
+script = ExtResource("2_chapter")
+title = "Charakter und Werte"
+accent_color = Color(0.36, 0.78, 0.6, 1)
+categories = Array[int]([26])
+
+[sub_resource type="Resource" id="abilities"]
+script = ExtResource("2_chapter")
+title = "Fähigkeiten"
+accent_color = Color(1, 0.5, 0.2, 1)
+categories = Array[int]([1, 2, 19])
+
+[sub_resource type="Resource" id="talents"]
+script = ExtResource("2_chapter")
+title = "Talente und Passivbaum"
+accent_color = Color(0.98, 0.8, 0.35, 1)
+categories = Array[int]([14, 16, 33])
+
+[sub_resource type="Resource" id="crafting"]
+script = ExtResource("2_chapter")
+title = "Handwerk"
+accent_color = Color(0.45, 0.68, 0.95, 1)
+categories = Array[int]([27, 28, 29, 30, 31, 8, 22, 21, 18, 20])
+
+[sub_resource type="Resource" id="shop"]
+script = ExtResource("2_chapter")
+title = "Inventar und Shop"
+accent_color = Color(0.9, 0.78, 0.25, 1)
+categories = Array[int]([32, 23])
+
+[sub_resource type="Resource" id="terms"]
+script = ExtResource("2_chapter")
+title = "Begriffe"
+accent_color = Color(0.7, 0.75, 0.85, 1)
+categories = Array[int]([3])
+
+[resource]
+script = ExtResource("1_config")
+chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
+info = ExtResource("3_info")

@@ -99,13 +99,13 @@ func test_a_tree_without_a_layout_is_rejected() -> void:
 	assert_true(tree.validate().has("glyph_layout fehlt."))
 
 
-func test_a_rank_has_one_to_three_options_and_needs_kills() -> void:
+func test_a_rank_has_one_to_four_options_and_needs_kills() -> void:
 	var empty_rank := _rank(0, [] as Array[StringName])
-	var crowded_rank := _rank(100, [&"a", &"b", &"c", &"d"] as Array[StringName])
+	var crowded_rank := _rank(100, [&"a", &"b", &"c", &"d", &"e"] as Array[StringName])
 
 	assert_true(empty_rank.validate().has("required_kills muss größer als 0 sein (ist 0)."))
-	assert_true(empty_rank.validate().has("options braucht 1 bis 3 Einträge (sind 0)."))
-	assert_true(crowded_rank.validate().has("options braucht 1 bis 3 Einträge (sind 4)."))
+	assert_true(empty_rank.validate().has("options braucht 1 bis 4 Einträge (sind 0)."))
+	assert_true(crowded_rank.validate().has("options braucht 1 bis 4 Einträge (sind 5)."))
 
 
 func test_a_node_needs_id_texts_icon_and_valid_effects() -> void:
@@ -147,6 +147,38 @@ func test_glyph_positions_lie_inside_the_glyph() -> void:
 	layout.positions[0][0] = Vector2(1.2, -0.1)
 
 	assert_true(layout.validate().has("positions[0][0] muss zwischen (0, 0) und (1, 1) liegen."))
+
+
+func test_requirements_lie_in_the_rank_before() -> void:
+	var tree := _tree()
+	tree.ranks[1].options[0].required_node_ids = [&"a"] as Array[StringName]
+	assert_eq(tree.validate(), [] as Array[String])
+
+	tree.ranks[1].options[0].required_node_ids = [&"d"] as Array[StringName]
+	assert_eq(
+		tree.validate(), ['"c" verlangt "d", das nicht im Rang davor liegt.'] as Array[String]
+	)
+
+
+func test_connections_join_two_existing_nodes() -> void:
+	var layout := _layout([1] as Array[int])
+	layout.placeholder_positions = PackedVector2Array([Vector2(0.5, 0.9)])
+	layout.connections = [Vector2i(0, 1), Vector2i(1, 2)] as Array[Vector2i]
+	assert_eq(layout.validate(), [] as Array[String])
+
+	layout.connections = [Vector2i(1, 1), Vector2i(0, 3)] as Array[Vector2i]
+	assert_eq(layout.validate().size(), 2)
+
+
+func test_start_and_empty_slots_lie_inside_the_glyph() -> void:
+	var layout := _layout([1] as Array[int])
+	layout.root_position = Vector2(0.5, -0.1)
+	layout.placeholder_positions = PackedVector2Array([Vector2(1.5, 0.5)])
+
+	var problems := layout.validate()
+
+	assert_true(problems.has("root_position muss zwischen (0, 0) und (1, 1) liegen."))
+	assert_true(problems.has("placeholder_positions[0] muss zwischen (0, 0) und (1, 1) liegen."))
 
 
 func test_the_pool_finds_a_tree_by_its_ability_and_rejects_duplicates() -> void:

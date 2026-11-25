@@ -35,6 +35,8 @@ extends Resource
 @export_group("Detailfenster")
 ## Titel des Reiters mit den Regeln des Kampfes (Angriffe, Phasen, Adds).
 @export var abilities_tab_title: String = "Fähigkeiten"
+## Steht statt der noch nie gefundenen Beute da (wie in der Enzyklopädie).
+@export var hidden_text: String = "???"
 ## Breite der linken Spalte (Bild, Stufen, Kampf) in Pixeln der Basisauflösung.
 @export var detail_left_width_px: int = 480
 ## Höhe des Bildbereichs links in Pixeln der Basisauflösung.
@@ -87,6 +89,7 @@ func validate() -> Array[String]:
 		"intro": intro,
 		"not_loaded_text": not_loaded_text,
 		"fight_button": fight_button,
+		"hidden_text": hidden_text,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():

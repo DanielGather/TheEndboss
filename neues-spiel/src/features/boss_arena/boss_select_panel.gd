@@ -178,7 +178,12 @@ func _build_tier_info(encounter: BossEncounterConfig, tier: int) -> DungeonInfoD
 	var profile := PlayerCombatProfile.from_stats(
 		GameState.get_final_stats(), content.character_config, fireball_config.base_cooldown_s
 	)
-	return BossTierInfoBuilder.build(encounter, tier, content, content.dungeon.info_ui, profile)
+	var info := BossTierInfoBuilder.build(
+		encounter, tier, content, content.dungeon.info_ui, profile
+	)
+	# Noch nie gefundene Beute ist wie in der Enzyklopädie ein Geheimnis.
+	var hidden_names := FoundItems.get_hidden_names(GameState.save_data, content)
+	return InfoMask.apply(info, hidden_names, ui_config.hidden_text, hidden_names)
 
 
 func _build_tier_view(encounter: BossEncounterConfig, tier: int) -> BossTierView:

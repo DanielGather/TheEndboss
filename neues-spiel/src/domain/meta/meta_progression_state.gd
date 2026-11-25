@@ -39,6 +39,8 @@ var frame_types: Dictionary[String, String] = {}
 var item_refinements: Dictionary[String, ItemRefinement] = {}
 ## Gold und was damit ausgebaut ist.
 var economy: EconomyState = EconomyState.create_empty()
+## Die Item-IDs der Ausrüstung, die der Spieler je hatte (`FoundItems`, seit Schema 25).
+var found_item_ids: PackedStringArray = PackedStringArray()
 
 
 static func create(
@@ -133,6 +135,13 @@ func with_economy(economy_state: EconomyState) -> MetaProgressionState:
 	return state
 
 
+## Dieser Stand mit diesen je gefundenen Ausrüstungs-Items.
+func with_found_items(item_ids: PackedStringArray) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.found_item_ids = item_ids.duplicate()
+	return state
+
+
 ## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
 func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
@@ -165,7 +174,7 @@ func get_extra_sockets(instance_id: String) -> int:
 func _copy(
 	kill_count: int, node_ids: PackedStringArray, pity_misses: Dictionary[String, int], iron: bool
 ) -> MetaProgressionState:
-	return create(
+	var state := create(
 		kill_count,
 		node_ids,
 		pity_misses,
@@ -177,3 +186,5 @@ func _copy(
 		item_refinements,
 		economy
 	)
+	state.found_item_ids = found_item_ids.duplicate()
+	return state
