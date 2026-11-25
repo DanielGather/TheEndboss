@@ -10,6 +10,8 @@ extends Resource
 @export var hitbox_offset: Vector2 = Vector2(0.0, 12.0)
 ## Kantenlänge einer Kachel in Einheiten.
 @export var tile_size: float = 48.0
+## Breite und Höhe der Arena in Kacheln.
+@export var arena_tiles: Vector2i = Vector2i(38, 21)
 
 @export_group("Grundlagen")
 ## Leben, Skalierung und Phasengrenzen.
@@ -49,6 +51,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(ConfigChecks.find_positive_problems("hitbox_radius", hitbox_radius))
 	problems.append_array(ConfigChecks.find_positive_problems("tile_size", tile_size))
+	if arena_tiles.x < 1 or arena_tiles.y < 1:
+		problems.append("arena_tiles muss mindestens 1 × 1 sein (ist %s)." % arena_tiles)
 	if not hitbox_offset.is_finite():
 		problems.append("hitbox_offset muss endlich sein (ist %s)." % hitbox_offset)
 	var parts: Dictionary[String, Resource] = {

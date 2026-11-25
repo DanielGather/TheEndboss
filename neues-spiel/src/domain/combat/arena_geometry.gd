@@ -10,14 +10,26 @@ extends RefCounted
 ## Der Bereich, in dem die Mitte einer Figur mit diesem Hitbox-Radius liegen darf: die Arena,
 ## an jeder Seite um den Radius verkleinert.
 static func get_walkable_rect(radius: float, arena_size: Vector2) -> Rect2:
-	var margin := Vector2(radius, radius)
-	return Rect2(margin, arena_size - margin * 2.0)
+	return get_walkable_rect_in(radius, Rect2(Vector2.ZERO, arena_size))
+
+
+## Wie `get_walkable_rect` für einen Bereich, der nicht im Ursprung beginnt.
+static func get_walkable_rect_in(radius: float, play_rect: Rect2) -> Rect2:
+	return play_rect.grow(-radius)
 
 
 ## Hält die Mitte einer Figur mit diesem Hitbox-Radius in der Arena (jede Achse für sich).
 static func clamp_to_arena(position: Vector2, radius: float, arena_size: Vector2) -> Vector2:
-	assert(radius * 2.0 <= minf(arena_size.x, arena_size.y), "Der Radius passt nicht in die Arena.")
-	var walkable_rect := get_walkable_rect(radius, arena_size)
+	return clamp_to_rect(position, radius, Rect2(Vector2.ZERO, arena_size))
+
+
+## Wie `clamp_to_arena` für einen Bereich, der nicht im Ursprung beginnt.
+static func clamp_to_rect(position: Vector2, radius: float, play_rect: Rect2) -> Vector2:
+	assert(
+		radius * 2.0 <= minf(play_rect.size.x, play_rect.size.y),
+		"Der Radius passt nicht in die Arena."
+	)
+	var walkable_rect := get_walkable_rect_in(radius, play_rect)
 	return Vector2(
 		clampf(position.x, walkable_rect.position.x, walkable_rect.end.x),
 		clampf(position.y, walkable_rect.position.y, walkable_rect.end.y),

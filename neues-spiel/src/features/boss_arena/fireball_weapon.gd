@@ -119,7 +119,12 @@ func launch_echo(origin: Vector2, direction_rad: float, stats: FireballCombatSta
 ## die die Feuerbälle treffen können (leer: nichts zu treffen); ein Feuerball trifft das erste auf
 ## seinem Weg (`FireballFlight.find_first_target`).
 func advance(delta_ms: float, arena_size: Vector2, targets: Array[CombatTarget]) -> void:
-	var step := _volley.advance(delta_ms, arena_size, targets)
+	advance_in(delta_ms, Rect2(Vector2.ZERO, arena_size), targets)
+
+
+## Wie `advance` für einen Bereich, der nicht im Ursprung beginnt.
+func advance_in(delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]) -> void:
+	var step := _volley.advance_in(delta_ms, play_rect, targets)
 	for flight in step.released_flights:
 		_add_projectile(flight)
 	_sync_projectiles()

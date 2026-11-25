@@ -147,6 +147,8 @@ var _actives: ArtworkActives = null
 ## Die Summe des verursachten Schadens dieses Laufs, vor dem Überlauf.
 var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
+## Bereich der Figur und der Kamera (entsteht in `_ready`).
+var _space: BossArenaSpace = null
 ## Die Stufe dieses Kampfs und was sie ändert (ohne Stufen des Bosses: 1, neutral).
 var _tier: int = 1
 var _tier_modifiers: BossTierModifiers = BossTierModifiers.neutral()
@@ -175,11 +177,11 @@ func _ready() -> void:
 	_floor.size = arena_config.get_size()
 	_floor.color = arena_config.background_color
 	_letterbox_fill.color = arena_config.letterbox_color
-	_camera.position = arena_config.get_size() / 2.0
 	_player.place_at(arena_config.get_player_start_position())
 	# Die Endwerte zuerst: Der Boss bekommt vor `begin` das Profil der Spielfigur.
 	_refresh_stats()
 	_install_boss()
+	_space = BossArenaSpace.create(_boss, arena_config.get_size())
 	BossArenaChecks.run(
 		_boss, blink_config.distance, _player.get_hitbox().radius, build_player_baseline()
 	)
@@ -308,7 +310,8 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 		BossEncounter.Phase.VICTORY, BossEncounter.Phase.DEFEAT:
 			_run_aftermath_frame(delta_ms)
 		BossEncounter.Phase.RESULT:
-			_weapon.advance(delta_ms, arena_config.get_size(), [])
+			_weapon.advance_in(delta_ms, _space.get_play_rect(), [])
+	_space.update_camera(_camera)
 
 
 ## Blink (Action `blink`): Springt in die gehaltene Bewegungsrichtung (`BossGame.tryBlink`: dieselbe
@@ -321,9 +324,7 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 func try_blink() -> void:
 	if not _is_fighting():
 		return
-	var walkable_rect := ArenaGeometry.get_walkable_rect(
-		_player.get_hitbox().radius, arena_config.get_size()
-	)
+	var walkable_rect := _space.get_blink_bounds(_player)
 	var direction := PlayerMovement.normalize_movement_vector(_read_movement_input())
 	var jump := _blink.use(_player.position, direction, walkable_rect, _cooldown_reduction)
 	if jump == null:
@@ -331,9 +332,10 @@ func try_blink() -> void:
 	AudioService.play(SoundEvent.Id.BLINK)
 	if _boss != null and _boss.catch_blink():
 		return
-	_actives.on_blink(_player.position, jump.target_position)
+	var landing := _space.resolve_blink(_player, jump.target_position)
+	_actives.on_blink(_player.position, landing)
 	_weapon.blink_crits.on_blink()
-	_player.position = jump.target_position
+	_player.position = landing
 	# Ein Blink verkürzt eine laufende Unverwundbarkeit nicht (`grant_invulnerability`).
 	_vitals.grant_invulnerability(jump.invulnerability_ms)
 
@@ -388,10 +390,10 @@ func is_paused() -> bool:
 	return _pause_menu.visible
 
 
-## Passt die Arena in eine Fläche dieser Größe ein: Die Kamera sitzt in der Mitte der Arena, ihr
-## Zoom ist der größte, bei dem noch die ganze Arena zu sehen ist.
+## Passt den Bereich der Kamera (Standard: die Arena) in eine Fläche dieser Größe ein: Sie sitzt in
+## seiner Mitte, ihr Zoom ist der größte, bei dem er noch ganz zu sehen ist.
 func fit_camera_to(view_size: Vector2) -> void:
-	_camera.zoom = Vector2.ONE * ArenaGeometry.compute_fit_zoom(view_size, arena_config.get_size())
+	_space.fit_camera_to(_camera, view_size)
 
 
 ## Schaltet das Debug-Overlay um (Hitbox, Körpermitte und Mündungspunkt der Figur, Trefferkreise der
@@ -480,12 +482,12 @@ func _is_fighting() -> bool:
 ## Ein Frame des laufenden Kampfes; am Ende steht fest, ob er entschieden ist.
 func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_encounter.advance_fight_time(delta_ms)
-	_move_player(delta_ms)
+	_space.move_player(_player, delta_ms, _read_movement_input(), _move_speed)
 	_blink.tick(delta_ms)
 	_update_life(delta_ms)
 	_advance_artwork(delta_ms)
 	_advance_boss(delta_ms)
-	_weapon.advance(delta_ms, arena_config.get_size(), _get_targets())
+	_weapon.advance_in(delta_ms, _space.get_play_rect(), _get_targets())
 	if Input.is_action_pressed(&"fire") and _is_fighting():
 		_try_fire_at(aim_point)
 	_update_player_health_bar()
@@ -493,21 +495,6 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_update_ability_bar()
 	_update_practice_readout()
 	_decide_encounter()
-
-
-## Die Figur geht einen Schritt. Schränkt der Boss ihre Bewegung ein (Knochengefängnis) und stand
-## sie vor dem Schritt im Kreis, bleibt ihre Hitbox darin. Wer draußen ist (hinausgeblinkt), wird
-## nicht zurückgeholt: Blink ist nicht eingeschränkt.
-func _move_player(delta_ms: float) -> void:
-	var position_before := _player.get_hitbox().center
-	_player.advance(delta_ms, _read_movement_input(), _move_speed, arena_config.get_size())
-	if _boss == null:
-		return
-	var constraint := _boss.get_player_constraint()
-	if constraint == null or not constraint.contains(position_before):
-		return
-	var hitbox := _player.get_hitbox()
-	_player.position += constraint.clamp_center(hitbox) - hitbox.center
 
 
 ## Ist der Kampf zu Ende? Hat der Boss 0 Leben, ist es der Sieg (er schlägt eine Niederlage im
@@ -546,7 +533,7 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 		_encounter.get_ending() == BossEncounter.Ending.DEFEAT
 		and _player.config.death_freezes_world
 	)
-	_player.advance(delta_ms, Vector2.ZERO, _move_speed, arena_config.get_size())
+	_player.advance_in(delta_ms, Vector2.ZERO, _move_speed, _space.get_play_rect())
 	if not is_world_frozen:
 		if _boss != null:
 			# Sein Schaden an der Figur gilt nicht mehr.
@@ -555,7 +542,7 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 				_player.get_hitbox(),
 				arena_config.get_size()
 			)
-		_weapon.advance(delta_ms, arena_config.get_size(), [])
+		_weapon.advance_in(delta_ms, _space.get_play_rect(), [])
 	_update_player_health_bar()
 	if _encounter.advance(delta_ms):
 		_enter_result()
@@ -638,7 +625,8 @@ func _launch_fireball(aim_point: Vector2) -> void:
 ## Fadenkreuz auf den Zielpunkt, höchstens am Rand der Arena (die Linie beginnt trotzdem an der
 ## echten Figur); weiß, wenn der Feuerball bereit ist.
 func _update_aim_cursor(aim_point: Vector2) -> void:
-	var crosshair_position := aim_point.clamp(Vector2.ZERO, arena_config.get_size())
+	var play_rect := _space.get_play_rect()
+	var crosshair_position := aim_point.clamp(play_rect.position, play_rect.end)
 	_aim_cursor.show_aim(_player.position, crosshair_position, _weapon.can_throw())
 
 
@@ -889,7 +877,22 @@ func _advance_boss(delta_ms: float) -> void:
 		delta_ms * boss_scale, _player.get_hitbox(), arena_config.get_size()
 	)
 	_damage_player(damage_to_player)
-	_apply_contact_damage()
+	_apply_mechanic_hits()
+	_space.relocate_player(_player)
+	# Wer tot ist, spürt keine Berührung: Sonst fänge die Phönixfeder einen tödlichen Treffer ab.
+	if _vitals.is_alive():
+		_apply_contact_damage()
+
+
+## Treffer mit Prozent-Schaden oder tödlich (`MechanicHit`): ohne Funkenschild und ohne
+## Stufen-Faktor; die Phönixfeder fängt nur den Tod durch Prozent-Schaden ab.
+func _apply_mechanic_hits() -> void:
+	for hit in _boss.pull_mechanic_hits():
+		if player_debug_invulnerable or not hit.apply_to(_vitals):
+			continue
+		_show_player_hurt()
+		if hit.kind == MechanicHit.Kind.PERCENT:
+			_revive_with_feather()
 
 
 ## Kontaktschaden (`updateContactDamage`): Berührt einer der Kontaktkreise des Boss
@@ -922,11 +925,16 @@ func _damage_player(boss_damage: float) -> void:
 		_show_defense()
 		return
 	_vitals.take_damage(amount)
+	_show_player_hurt()
+	_revive_with_feather()
+
+
+## Die Figur hat Leben verloren: Kunstwerke, Ton und Leiste erfahren es.
+func _show_player_hurt() -> void:
 	if _actives != null:
 		_actives.on_player_damaged(_vitals.hp / _vitals.max_hp)
 	AudioService.play(SoundEvent.Id.PLAYER_HURT)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_revive_with_feather()
 
 
 ## Glutorbit und Rachefeuer (PRD Schmiede-Kunstwerke): ihre Treffer wie Effekt-Treffer.

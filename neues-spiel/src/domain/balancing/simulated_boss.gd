@@ -16,6 +16,11 @@ func advance(
 	return 0.0
 
 
+## Treffer mit Prozent-Schaden oder tödlich seit dem letzten Abholen (schon durch den Filter).
+func pull_mechanic_hits() -> Array[MechanicHit]:
+	return []
+
+
 ## Setzt den Filter, der je Mechanik entscheidet, ob ein Treffer ankommt.
 func set_hit_filter(_hit_filter: PlayerHitFilter) -> void:
 	pass

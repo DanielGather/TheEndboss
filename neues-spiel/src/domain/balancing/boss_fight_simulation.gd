@@ -90,6 +90,8 @@ func _step(delta_ms: float) -> void:
 	)
 	var boss_delta_ms := delta_ms * _modifiers.speed_multiplier
 	_damage_player(_boss.advance(boss_delta_ms, _get_hitbox(), arena_size, _rng))
+	for hit in _boss.pull_mechanic_hits():
+		hit.apply_to(_vitals)
 	_apply_contact_damage()
 	var targets := _boss.get_targets()
 	_track_targets(targets, delta_ms)

@@ -95,6 +95,33 @@ func get_player_constraint() -> PlayerConstraint:
 	return null
 
 
+## Der begehbare Boden (Abgrund und Wände). Standard: `null` = das ganze Rechteck ist Boden.
+func get_floor() -> ArenaFloor:
+	return null
+
+
+## Wo sich die Figur gerade bewegen darf (Weltkoordinaten). Standard: die Arena.
+func get_play_rect(arena_size: Vector2) -> Rect2:
+	return Rect2(Vector2.ZERO, arena_size)
+
+
+## Was die Kamera zeigt. Standard: die Arena. Die Arena setzt jeden Frame Position (Mitte) und Zoom
+## (Einpassen) danach.
+func get_camera_rect(arena_size: Vector2) -> Rect2:
+	return Rect2(Vector2.ZERO, arena_size)
+
+
+## Treffer mit Prozent-Schaden oder tödlich seit dem letzten Abholen. Standard: keine.
+func pull_mechanic_hits() -> Array[MechanicHit]:
+	return []
+
+
+## Der Boss setzt die Figur an einen anderen Ort (Sturz, Fall in den Korridor). Standard:
+## `Vector2.INF` = nicht versetzen. Der Ort ist die Körpermitte (`position`).
+func pull_player_relocation() -> Vector2:
+	return Vector2.INF
+
+
 ## Die Figur blinkt: Hält der Boss sie dabei fest, bleibt sie stehen (`true`), und der Blink wirkt
 ## nur auf ihn (die Fessel des Deathknight verliert eine Kette, Wunsch von Daniel vom 21.11.2026).
 ## Ein Boss überschreibt dafür `_catch_blink`; Standard: Der Blink springt wie immer.

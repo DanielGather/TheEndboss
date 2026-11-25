@@ -55,10 +55,26 @@ func test_the_phases_follow_the_time() -> void:
 
 func test_the_enrage_kills_at_eight_minutes_and_not_before() -> void:
 	state.jump_to(ArchivistSection.Section.ENRAGE_TEST)
-	assert_true(is_finite(_run(9.9)))
+	_run(9.9)
 	assert_false(state.is_enraged())
+	assert_eq(state.pull_mechanic_hits().size(), 0)
 
-	assert_eq(_run(0.2), AreaCast.LETHAL_DAMAGE)
+	_run(0.2)
+	var hit := state.pull_mechanic_hits()[0]
+	assert_eq(hit.kind, MechanicHit.Kind.LETHAL)
+	assert_false(hit.is_dodgeable)
+
+
+func test_a_jump_drops_open_hits_and_mends_the_floor() -> void:
+	state.jump_to(ArchivistSection.Section.ENRAGE_TEST)
+	_run(10.1)
+	state.get_floor().set_cell(Vector2i(3, 3), ArenaFloor.CellKind.VOID)
+
+	state.jump_to(ArchivistSection.Section.OPENING)
+
+	assert_eq(state.pull_mechanic_hits().size(), 0)
+	assert_eq(state.get_floor().get_cell(Vector2i(3, 3)), ArenaFloor.CellKind.FLOOR)
+	assert_eq(Vector2(state.get_floor().size) * state.get_floor().cell_size, ARENA)
 
 
 func test_hasty_time_makes_everything_shorter() -> void:

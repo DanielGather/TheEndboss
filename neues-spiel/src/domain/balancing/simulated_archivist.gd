@@ -26,6 +26,10 @@ func advance(
 	return _state.advance(delta_ms, player, arena_size)
 
 
+func pull_mechanic_hits() -> Array[MechanicHit]:
+	return _state.pull_mechanic_hits()
+
+
 func set_hit_filter(hit_filter: PlayerHitFilter) -> void:
 	_state.hit_filter = hit_filter
 

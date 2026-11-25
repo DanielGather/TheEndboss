@@ -301,6 +301,7 @@ script = ExtResource("gameplay")
 hitbox_radius = 33.0
 hitbox_offset = Vector2(0, 12)
 tile_size = 48.0
+arena_tiles = Vector2i(38, 21)
 life = SubResource("life")
 timeline = SubResource("timeline")
 bolt = SubResource("bolt")

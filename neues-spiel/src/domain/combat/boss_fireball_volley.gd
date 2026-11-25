@@ -101,6 +101,13 @@ func launch_echo(
 func advance(
 	delta_ms: float, arena_size: Vector2, targets: Array[CombatTarget]
 ) -> BossFireballVolleyStep:
+	return advance_in(delta_ms, Rect2(Vector2.ZERO, arena_size), targets)
+
+
+## Wie `advance` für einen Bereich, der nicht im Ursprung beginnt.
+func advance_in(
+	delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]
+) -> BossFireballVolleyStep:
 	var step := BossFireballVolleyStep.new()
 	_attack.tick(delta_ms)
 	step.released_flights = _release_due_twins(delta_ms)
@@ -113,13 +120,13 @@ func advance(
 			if _resolve_hit(flight, struck, targets, step):
 				still_flying.append(flight)
 			continue
-		var status := flight.get_status(
-			null, config.hit_radius, arena_size, config.arena_exit_margin
+		var status := flight.get_status_in(
+			null, config.hit_radius, play_rect, config.arena_exit_margin
 		)
 		if status == FireballFlight.Status.FLYING:
 			still_flying.append(flight)
 			continue
-		_resolve_miss(flight, arena_size, step)
+		_resolve_miss(flight, play_rect, step)
 	_flights = still_flying
 	return step
 
@@ -182,10 +189,8 @@ func _report_hit(
 
 ## Die Arena verlassen, ohne zu treffen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten
 ## Feuerball des Zwillingsfeuers.
-func _resolve_miss(
-	flight: FireballFlight, arena_size: Vector2, step: BossFireballVolleyStep
-) -> void:
-	var impact_position := flight.get_impact_position(arena_size)
+func _resolve_miss(flight: FireballFlight, play_rect: Rect2, step: BossFireballVolleyStep) -> void:
+	var impact_position := flight.get_impact_position_in(play_rect)
 	step.add_impact(impact_position)
 	if not flight.is_twin:
 		step.add_miss(impact_position)

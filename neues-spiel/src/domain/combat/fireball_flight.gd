@@ -151,14 +151,21 @@ func steer_toward(target: Vector2) -> void:
 func get_status(
 	target: CircleHitbox, hit_radius: float, arena_size: Vector2, exit_margin: float
 ) -> Status:
+	return get_status_in(target, hit_radius, Rect2(Vector2.ZERO, arena_size), exit_margin)
+
+
+## Wie `get_status` für einen Bereich, der nicht im Ursprung beginnt.
+func get_status_in(
+	target: CircleHitbox, hit_radius: float, play_rect: Rect2, exit_margin: float
+) -> Status:
 	if target != null and position.distance_to(target.center) <= hit_radius + target.radius:
 		return Status.HIT
 
 	var has_left_the_arena := (
-		position.x < -exit_margin
-		or position.x > arena_size.x + exit_margin
-		or position.y < -exit_margin
-		or position.y > arena_size.y + exit_margin
+		position.x < play_rect.position.x - exit_margin
+		or position.x > play_rect.end.x + exit_margin
+		or position.y < play_rect.position.y - exit_margin
+		or position.y > play_rect.end.y + exit_margin
 	)
 	return Status.LEFT_ARENA if has_left_the_arena else Status.FLYING
 
@@ -210,7 +217,12 @@ func _find_entry(target: CombatTarget, hit_radius: float, direction: Vector2) ->
 ## Wo der Einschlag gezeigt wird: dort, wo der Feuerball ist, bei einem Fehlschuss am Rand der
 ## Arena statt außerhalb des sichtbaren Bereichs (PRD 6.2: "Bahnende: Einschlag am Kartenrand").
 func get_impact_position(arena_size: Vector2) -> Vector2:
-	return Vector2(clampf(position.x, 0.0, arena_size.x), clampf(position.y, 0.0, arena_size.y))
+	return get_impact_position_in(Rect2(Vector2.ZERO, arena_size))
+
+
+## Wie `get_impact_position` für einen Bereich, der nicht im Ursprung beginnt.
+func get_impact_position_in(play_rect: Rect2) -> Vector2:
+	return position.clamp(play_rect.position, play_rect.end)
 
 
 ## Der Treffer in einer Menge von Gegnern (Dungeon, `advanceProjectiles`): der erste noch nicht

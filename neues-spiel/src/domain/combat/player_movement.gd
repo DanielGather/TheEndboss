@@ -59,9 +59,24 @@ static func advance_position(
 	hitbox_radius: float,
 	arena_size: Vector2
 ) -> Vector2:
+	var play_rect := Rect2(Vector2.ZERO, arena_size)
+	return advance_position_in(
+		position, movement_input, move_speed, delta_s, hitbox_radius, play_rect
+	)
+
+
+## Wie `advance_position` für einen Bereich, der nicht im Ursprung beginnt.
+static func advance_position_in(
+	position: Vector2,
+	movement_input: Vector2,
+	move_speed: float,
+	delta_s: float,
+	hitbox_radius: float,
+	play_rect: Rect2
+) -> Vector2:
 	var direction := normalize_movement_vector(movement_input)
 	var moved_position := position + direction * move_speed * delta_s
-	return ArenaGeometry.clamp_to_arena(moved_position, hitbox_radius, arena_size)
+	return ArenaGeometry.clamp_to_rect(moved_position, hitbox_radius, play_rect)
 
 
 ## Die Animation (`WizardSprite.resolveState`), Priorität Tod, Zauber, Laufen, Stehen. Laufen ist

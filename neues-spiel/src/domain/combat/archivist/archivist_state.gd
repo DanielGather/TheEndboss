@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name ArchivistState
 extends RefCounted
 ## Der Archivar als Entscheidung (PRD Boss4_Archivar): Leben mit Phasengrenzen, Phasen nach Zeit,
@@ -23,6 +24,8 @@ var _animation: ArchivistAnimation = ArchivistAnimation.new()
 ## Die Fächer mit skaliertem Schaden je Phase und ihre Fähigkeiten.
 var _bolt_configs: Dictionary[ArchivistPhase.Phase, WarlockArcaneOrbConfig] = {}
 var _bolts: Dictionary[ArchivistPhase.Phase, ArcaneOrbAbility] = {}
+var _floor: ArenaFloor
+var _mechanic_hits: Array[MechanicHit] = []
 
 
 ## Ein neuer Boss mit vollem Leben in Phase 1. `profile` ist die Figur beim Kampfstart; danach
@@ -55,6 +58,7 @@ static func create(
 		)
 		boss._bolt_configs[phase] = scaled
 	boss._reset_bolts()
+	boss._floor = ArenaFloor.create(Vector2.ZERO, gameplay.arena_tiles, gameplay.tile_size)
 	return boss
 
 
@@ -77,8 +81,16 @@ func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> floa
 		hit_filter, CombatMechanic.Kind.ARCHIVIST_BOLT, _advance_bolts(delta_ms, player, arena_size)
 	)
 	_animation.resolve_facing(_mover.position, player.center, _mover.velocity.x)
-	# Die Wut tötet in jedem Frame, damit Funkenschild und Phönixfeder sie nicht überstehen.
-	return AreaCast.LETHAL_DAMAGE if is_enraged() else damage
+	if is_enraged():
+		_add_hit(MechanicHit.damage_check())
+	return damage
+
+
+## Die Treffer mit Prozent-Schaden oder tödlich seit dem letzten Abholen.
+func pull_mechanic_hits() -> Array[MechanicHit]:
+	var hits := _mechanic_hits
+	_mechanic_hits = []
+	return hits
 
 
 ## Schaden am Boss: In den Zwischenphasen und an der Phasengrenze keiner; das Leben sinkt höchstens
@@ -103,6 +115,13 @@ func jump_to(section: ArchivistSection.Section) -> void:
 	_mover = BossMoverState.create_at(_start_position)
 	_animation = ArchivistAnimation.new()
 	_reset_bolts()
+	_mechanic_hits.clear()
+	_floor.fill(ArenaFloor.CellKind.FLOOR)
+
+
+## Der begehbare Boden der Arena.
+func get_floor() -> ArenaFloor:
+	return _floor
 
 
 ## Der laufende Abschnitt der Sprungliste.
@@ -224,6 +243,12 @@ func _advance_bolts(delta_ms: float, player: CircleHitbox, arena_size: Vector2) 
 			_animation.trigger_attack()
 		damage += tick.damage_to_player
 	return damage
+
+
+## Ein Treffer an der Figur, wenn der Filter der Simulation ihn durchlässt.
+func _add_hit(hit: MechanicHit) -> void:
+	if hit.passes(hit_filter):
+		_mechanic_hits.append(hit)
 
 
 func _reset_bolts() -> void:

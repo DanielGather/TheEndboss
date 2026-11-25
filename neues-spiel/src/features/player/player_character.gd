@@ -54,13 +54,20 @@ func _ready() -> void:
 func advance(
 	delta_ms: float, movement_input: Vector2, move_speed: float, arena_size: Vector2
 ) -> void:
+	advance_in(delta_ms, movement_input, move_speed, Rect2(Vector2.ZERO, arena_size))
+
+
+## Wie `advance` für einen Bereich, der nicht im Ursprung beginnt.
+func advance_in(
+	delta_ms: float, movement_input: Vector2, move_speed: float, play_rect: Rect2
+) -> void:
 	if _is_dead:
 		return
 	_cast_elapsed_ms += delta_ms
 	facing = PlayerMovement.resolve_facing(movement_input, facing)
 	var hitbox_radius := PlayerBody.get_hitbox(position, config).radius
-	position = PlayerMovement.advance_position(
-		position, movement_input, move_speed, delta_ms / 1000.0, hitbox_radius, arena_size
+	position = PlayerMovement.advance_position_in(
+		position, movement_input, move_speed, delta_ms / 1000.0, hitbox_radius, play_rect
 	)
 	_release_pending_shot_if_due()
 
