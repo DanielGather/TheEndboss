@@ -12,7 +12,7 @@ extends RefCounted
 
 ## Entscheidet, ob die Instanz zerstört werden darf. Fehlschlag: ITEM_DESTROY_UNKNOWN_INSTANCE (sie
 ## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (weder Ausrüstung noch ein
-## ungeprägtes Relikt, PRD_Sockel_Praegen 4.5).
+## ungeprägtes Relikt, PRD_Sockel_Praegen 4.5) oder STAFF_LAST_ONE (der letzte Stab im Besitz).
 static func plan_item_destruction(
 	state: ItemUpgradeState, instance_id: String, game_content: GameContent
 ) -> Outcome:
@@ -27,7 +27,7 @@ static func plan_item_destruction(
 			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT,
 			"Nur Ausrüstung und Relikte lassen sich zerstören."
 		)
-	return Outcome.success()
+	return StaffRules.check_may_leave(state.holdings, [instance_id] as Array[String], game_content)
 
 
 ## Führt die Zerstörung aus: nimmt die Instanz aus ihrem Container und streicht ihre Upgrade-Stufe.

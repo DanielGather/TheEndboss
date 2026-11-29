@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StaffTraitDuplicateSupport" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/traits/staff_trait_duplicate_support.gd" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+id = &"resonance"
+display_name = "Resonanz"
+description = "Dieselbe Unterstützungs-Rune darf {max_copies}-mal in diesem Stab stecken. Wirkung und Preis zählen jedes Mal."
+power_dps_factor = 1.1
+max_copies = 2

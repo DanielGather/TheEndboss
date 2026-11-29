@@ -120,10 +120,13 @@ func test_the_list_shows_the_recipes_sorted_by_level_in_the_order_of_the_config(
 				"Kupferhandschuhe",
 				"Kupferbeinschienen",
 				"Kupferstiefel",
+				"Kupferstab des Lehrmeisters",
 				"Eisenhelm",
 				"Eisenschultern",
 				"Eisenhandschuhe",
 				"Eisenbeinschienen",
+				"Eisenstab der Resonanz",
+				"Eisenstab der Salve",
 				"Eisenstiefel",
 			]
 			as Array[String]
@@ -141,7 +144,13 @@ func test_the_list_counts_the_pieces_in_both_grids() -> void:
 	var owned: Array[String] = []
 	for entry in list_of(panel).get_children():
 		owned.append((entry.get_node("%OwnedLabel") as Label).text)
-	assert_eq(owned, ["×2", "×0", "×1", "×0", "×1", "×0", "×0", "×0", "×0", "×0"] as Array[String])
+	assert_eq(
+		owned,
+		(
+			["×2", "×0", "×1", "×0", "×1", "×0", "×0", "×0", "×0", "×0", "×0", "×0", "×0"]
+			as Array[String]
+		)
+	)
 
 
 func test_recipes_are_sorted_by_level_and_equal_levels_keep_the_order() -> void:

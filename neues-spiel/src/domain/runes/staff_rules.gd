@@ -1,0 +1,74 @@
+class_name StaffRules
+extends RefCounted
+## Regeln für Stäbe im Besitz (PRD Stäbe/Runen/Passivbaum 4.1 und 4.2): wie viele Runenplätze ein
+## Stab trägt, dass nur ein Stab im aktiven Raster liegt und dass der letzte Stab im Besitz bleibt.
+## Reine Funktionen (Regel 5).
+
+
+## Plätze für Unterstützungs-Runen dieses Stabs mit dieser Qualität: die des Stabs plus der Bonus
+## der Stufe, höchstens `StaffConfig.max_support_slots`. Nie gespeichert, immer berechnet (wie die
+## Relikt-Sockel).
+static func support_slot_count_for(
+	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
+) -> int:
+	return mini(
+		staff.support_slot_count + config.get_extra_support_slots(quality), config.max_support_slots
+	)
+
+
+## Der Stab im aktiven Raster, oder `null`, wenn dort keiner liegt.
+static func find_active_staff_entry(
+	holdings: ItemHoldings, game_content: GameContent
+) -> GridItemEntry:
+	for grid_entry in holdings.active_grid:
+		if game_content.get_item(grid_entry.item_id) is StaffItemDef:
+			return grid_entry
+	return null
+
+
+## Wie viele Stäbe im Besitz liegen (aktives Raster, Lager, Taschen, Fächer).
+static func count_owned_staffs(holdings: ItemHoldings, game_content: GameContent) -> int:
+	var staff_count := 0
+	for grid_entry in holdings.get_all_entries():
+		if game_content.get_item(grid_entry.item_id) is StaffItemDef:
+			staff_count += 1
+	return staff_count
+
+
+## Darf diese Instanz in diesen Container? Fehlschlag STAFF_ALREADY_ACTIVE, wenn sie ein Stab ist,
+## ins aktive Raster soll und dort schon ein anderer liegt.
+static func check_enters_container(
+	holdings: ItemHoldings,
+	moved_entry: GridItemEntry,
+	target_container_id: String,
+	game_content: GameContent
+) -> Outcome:
+	if target_container_id != ContainerIds.ACTIVE:
+		return Outcome.success()
+	if not game_content.get_item(moved_entry.item_id) is StaffItemDef:
+		return Outcome.success()
+	var active_staff := find_active_staff_entry(holdings, game_content)
+	if active_staff == null or active_staff.instance_id == moved_entry.instance_id:
+		return Outcome.success()
+	return Outcome.failure(
+		ErrorCodes.STAFF_ALREADY_ACTIVE, "Im aktiven Raster liegt schon ein Stab."
+	)
+
+
+## Dürfen diese Instanzen den Besitz verlassen (zerstören, verkaufen, einschmelzen)? Fehlschlag
+## STAFF_LAST_ONE, wenn danach kein Stab mehr übrig wäre. Ohne Stab unter den Instanzen immer
+## erlaubt.
+static func check_may_leave(
+	holdings: ItemHoldings, instance_ids: Array[String], game_content: GameContent
+) -> Outcome:
+	var leaving_staffs := 0
+	for instance_id in instance_ids:
+		var grid_entry := holdings.find_entry(instance_id)
+		if grid_entry != null and game_content.get_item(grid_entry.item_id) is StaffItemDef:
+			leaving_staffs += 1
+	if leaving_staffs == 0 or leaving_staffs < count_owned_staffs(holdings, game_content):
+		return Outcome.success()
+	return Outcome.failure(
+		ErrorCodes.STAFF_LAST_ONE,
+		"Dein letzter Stab lässt sich nicht zerstören, verkaufen oder einschmelzen."
+	)

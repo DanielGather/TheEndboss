@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StaffTraitLifePrice" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/traits/staff_trait_life_price.gd" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+id = &"blood_pact"
+display_name = "Blutpakt"
+description = "Unterstützungs-Runen in diesem Stab haben keinen Schadens- und Abklingzeit-Preis. Dafür kostet jede wirkende Rune {life_price_percent} % deines maximalen Lebens."
+power_dps_factor = 1.25
+life_price_percent = 15.0

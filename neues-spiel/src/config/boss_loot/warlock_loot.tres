@@ -53,8 +53,13 @@ script = ExtResource("1_76cij")
 item_id = "warlock_ring"
 drop_chance = 1.0
 
+[sub_resource type="Resource" id="Resource_staff"]
+script = ExtResource("1_76cij")
+item_id = "warlock_staff"
+drop_chance = 6.0
+
 [resource]
 script = ExtResource("2_d25r3")
 boss_id = "warlock"
 offered_item_count = 2
-drops = Array[ExtResource("1_76cij")]([SubResource("Resource_btc07"), SubResource("Resource_uucl3"), SubResource("Resource_txu7o"), SubResource("Resource_i3wic"), SubResource("Resource_5wlvh"), SubResource("Resource_veb5s"), SubResource("Resource_wveij"), SubResource("Resource_5xvjb"), SubResource("Resource_vcalq"), SubResource("Resource_v1rsn")])
+drops = Array[ExtResource("1_76cij")]([SubResource("Resource_btc07"), SubResource("Resource_uucl3"), SubResource("Resource_txu7o"), SubResource("Resource_i3wic"), SubResource("Resource_5wlvh"), SubResource("Resource_veb5s"), SubResource("Resource_wveij"), SubResource("Resource_5xvjb"), SubResource("Resource_vcalq"), SubResource("Resource_v1rsn"), SubResource("Resource_staff")])

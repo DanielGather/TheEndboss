@@ -59,8 +59,26 @@ static func _build_items(
 	var sections: Array[InfoSection] = [offer]
 	var factor := content.quality_config.get_stat_factor(quality)
 	for item in _get_droppable_items(loot_table, content):
-		sections.append(_build_item(item, factor))
+		if item is StaffItemDef and content.staff_config != null:
+			sections.append(_build_staff(item as StaffItemDef, quality, content.staff_config))
+		else:
+			sections.append(_build_item(item, factor))
 	return sections
+
+
+## Ein Stab hat keine Werte: Sein Abschnitt nennt die Runenplätze bei dieser Qualität und seine
+## Eigenschaft.
+static func _build_staff(
+	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
+) -> InfoSection:
+	var section := InfoSection.create(staff.display_name, InfoSection.Category.BOSS_LOOT)
+	section.add(
+		InfoLine.create(StaffTexts.describe_slots(staff, quality, config)).with_icon(staff.icon_ref)
+	)
+	var trait_text := StaffTexts.describe_trait(staff, config)
+	if not trait_text.is_empty():
+		section.add(InfoLine.create(trait_text))
+	return section
 
 
 static func _build_item(item: GridEquipmentItemDef, quality_factor: float) -> InfoSection:

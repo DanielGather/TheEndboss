@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StaffItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/staff_item_def.gd" id="1_staff"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+[ext_resource type="Resource" path="res://src/config/runes/traits/trait_duplicate_support.tres" id="4_trait"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("X", "X", "X", "X")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[resource]
+script = ExtResource("1_staff")
+support_slot_count = 2
+staff_trait = ExtResource("4_trait")
+accent_color = Color(0.62, 0.8, 0.96, 1)
+equipment_slot = 4
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+id = "iron_staff_resonance"
+display_name = "Eisenstab der Resonanz"
+icon_ref = "equip-weapon"
+short_name = "Stab"
+color = Color(0.5, 0.53, 0.6, 1)
+description = "Ein Stab aus der Schmiede für extreme Formen."

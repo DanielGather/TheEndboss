@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StaffItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/staff_item_def.gd" id="1_staff"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("X", "X", "X")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[resource]
+script = ExtResource("1_staff")
+support_slot_count = 1
+accent_color = Color(0.76, 0.6, 0.4, 1)
+equipment_slot = 4
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+id = "novice_staff"
+display_name = "Lehrlingsstab"
+icon_ref = "equip-weapon"
+short_name = "Stab"
+color = Color(0.45, 0.33, 0.22, 1)
+description = "Dein erster Stab. Er trägt eine Fertigkeits-Rune und eine Unterstützungs-Rune."

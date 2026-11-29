@@ -33,8 +33,10 @@ func _texts_of(info: DungeonInfoData, heading: String) -> Array[String]:
 func _warlock_items() -> Array[GridEquipmentItemDef]:
 	var items: Array[GridEquipmentItemDef] = []
 	for drop in _content.get_boss_loot_table("warlock").drops:
-		if drop.drop_chance > 0.0:
-			items.append(_content.get_item(drop.item_id) as GridEquipmentItemDef)
+		var item := _content.get_item(drop.item_id) as GridEquipmentItemDef
+		# Der Stab hat keine Werte, sein Abschnitt hat einen eigenen Test.
+		if drop.drop_chance > 0.0 and not item is StaffItemDef:
+			items.append(item)
 	return items
 
 
@@ -64,6 +66,17 @@ func test_every_item_that_can_drop_has_a_section_with_its_values_and_icon() -> v
 		assert_not_null(section, item.display_name)
 		assert_eq(_texts_of(info, item.display_name), _expected_stat_lines(item, 1.0))
 		assert_eq(section.lines[0].icon_ref, item.icon_ref, item.display_name)
+
+
+func test_a_staff_shows_its_rune_slots_and_its_trait() -> void:
+	# Stab des Hexers: 2 Plätze für Unterstützungs-Runen, Eigenschaft Brennglas (PRD 4.3).
+	var staff := _content.get_item("warlock_staff") as StaffItemDef
+
+	var texts := _texts_of(_build("warlock", 1), staff.display_name)
+
+	assert_eq(texts.size(), 2)
+	assert_eq(texts[0], "Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen")
+	assert_string_starts_with(texts[1], "Brennglas: ")
 
 
 func test_a_higher_tier_offers_more_items_in_a_better_quality_with_higher_values() -> void:

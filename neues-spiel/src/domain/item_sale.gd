@@ -8,7 +8,8 @@ extends RefCounted
 
 ## Entscheidet, ob diese Stücke verkauft werden dürfen. Erfolg ist ein `SalePlan`. Fehlschlag:
 ## SALE_NOTHING_SELECTED, SALE_NOT_SELLABLE (Inhalt ohne Goldwerte, keine Ausrüstung, oder sie liegt
-## nicht in Lager oder Tasche) oder SALE_HAS_RELIC (für das erste Stück, auf das es zutrifft).
+## nicht in Lager oder Tasche), SALE_HAS_RELIC (für das erste Stück, auf das es zutrifft) oder
+## STAFF_LAST_ONE (es bliebe kein Stab im Besitz).
 static func plan_sale(
 	save_data: SaveData, instance_ids: Array[String], game_content: GameContent
 ) -> Outcome:
@@ -51,6 +52,9 @@ static func plan_sale(
 			ItemQuality.get_tier(save_data.item_qualities, instance_id),
 			game_content
 		)
+	var staff_check := StaffRules.check_may_leave(save_data.holdings, unique_ids, game_content)
+	if not staff_check.is_ok:
+		return staff_check
 	return SalePlan.create(unique_ids, gold_amount)
 
 

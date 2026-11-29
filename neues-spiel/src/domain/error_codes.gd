@@ -24,6 +24,10 @@ const GRID_UNKNOWN_CONTAINER: String = "GRID_UNKNOWN_CONTAINER"
 const GRID_CONTAINER_REJECTS_ITEM: String = "GRID_CONTAINER_REJECTS_ITEM"
 ## Ein Relikt soll ins aktive Raster; es wirkt nur geprägt (PRD_Sockel_Praegen 4.5).
 const GRID_RELIC_ONLY_MINTED: String = "GRID_RELIC_ONLY_MINTED"
+## Ein zweiter Stab soll ins aktive Raster (PRD Stäbe/Runen/Passivbaum 4.1).
+const STAFF_ALREADY_ACTIVE: String = "STAFF_ALREADY_ACTIVE"
+## Der letzte Stab im Besitz soll zerstört, verkauft oder eingeschmolzen werden.
+const STAFF_LAST_ONE: String = "STAFF_LAST_ONE"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"

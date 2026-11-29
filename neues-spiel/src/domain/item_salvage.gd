@@ -55,6 +55,9 @@ static func find_bulk_candidates(
 		var item := game_content.get_item(grid_entry.item_id)
 		if not item is GridEquipmentItemDef or not kinds.has(ItemCategory.of(item)):
 			continue
+		# Stäbe tragen den Build; sie gehen nur einzeln und bewusst.
+		if item is StaffItemDef:
+			continue
 		if ItemQuality.get_tier(state.item_qualities, instance_id) > max_tier:
 			continue
 		if not include_upgraded and item_upgrades.get(instance_id, 0) > 0:
@@ -80,6 +83,10 @@ static func plan_salvage(
 		return Outcome.failure(
 			ErrorCodes.SALVAGE_NOTHING_SELECTED, "Es ist nichts zum Einschmelzen ausgewählt."
 		)
+
+	var staff_check := StaffRules.check_may_leave(state.holdings, unique_ids, game_content)
+	if not staff_check.is_ok:
+		return staff_check
 
 	var holdings := state.holdings
 	var total_yield := SalvageYield.create_empty()

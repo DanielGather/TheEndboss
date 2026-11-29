@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StaffConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/staff_config.gd" id="1_staff"]
+
+[resource]
+script = ExtResource("1_staff")
+extra_support_slots_by_quality = Array[int]([0, 0, 0, 1, 1])
+max_support_slots = 4
+starter_staff_item_id = "novice_staff"
+starter_skill_rune_id = &"fireball"

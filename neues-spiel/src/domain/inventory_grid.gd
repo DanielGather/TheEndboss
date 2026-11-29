@@ -403,6 +403,11 @@ static func plan_grid_move(
 		if moved_item is RelicItemDef and target_container_id == ContainerIds.ACTIVE:
 			return relic_only_minted(game_content)
 		return _failure(ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
+	var staff_check := StaffRules.check_enters_container(
+		holdings, moved_entry, target_container_id, game_content
+	)
+	if not staff_check.is_ok:
+		return staff_check
 
 	var placement_check := check_placement(
 		holdings.get_container_entries(target_container_id),

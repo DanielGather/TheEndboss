@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StaffTraitRuneLevelBonus" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/traits/staff_trait_rune_level_bonus.gd" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+id = &"mentor"
+display_name = "Lehrmeister"
+description = "Unterstützungs-Runen in diesem Stab wirken um {level_bonus} Stufe höher, höchstens auf der höchsten Stufe."
+power_dps_factor = 1.1
+level_bonus = 1
