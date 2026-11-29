@@ -1,0 +1,164 @@
+extends GutTest
+
+# Neu (PRD Stäbe/Runen/Passivbaum 5, Etappe 2): der Runen-Katalog. Erwartete Werte aus der Tabelle
+# in PRD 5.4 (Richtwerte): Geschosszahl und Winkel, Durchschlag, Explosion, Tempo, Schaden, Preis.
+
+const CATALOG_PATH: String = "res://src/config/runes/rune_catalog.tres"
+const SUPPORT_IDS: Array[StringName] = [
+	&"multi_projectile",
+	&"pierce",
+	&"fire_ring",
+	&"burst",
+	&"swift_projectiles",
+	&"heavy_ember",
+	&"rapid_fire",
+]
+
+var _content: GameContent
+var _catalog: RuneCatalog
+
+
+func before_all() -> void:
+	_content = load(SaveFixture.GAME_CONTENT_PATH) as GameContent
+	_catalog = load(CATALOG_PATH) as RuneCatalog
+
+
+func _tally(rune_id: StringName, level: int) -> AbilityEffectTally:
+	var effects: Array[AbilityUpgradeEffect] = [
+		_catalog.get_support_rune(rune_id).get_effect(level)
+	]
+	return AbilityEffectTally.from_effects(effects)
+
+
+func _plan_angles(rune_id: StringName, level: int) -> Array[float]:
+	var angles: Array[float] = []
+	for plan in AbilityStats.build_projectile_plans(_tally(rune_id, level)):
+		angles.append(plan.angle_offset_deg)
+	angles.sort()
+	return angles
+
+
+func test_the_catalog_is_valid_and_part_of_the_content() -> void:
+	assert_eq(_catalog.validate(), [] as Array[String])
+	assert_same(_content.runes, _catalog)
+	assert_eq(_content.validate(), [] as Array[String])
+	assert_eq(_catalog.config.max_level, 3)
+	assert_eq(_catalog.config.runes_per_merge, 3)
+
+
+func test_there_is_one_skill_rune_for_the_start_ability() -> void:
+	assert_eq(_catalog.skill_runes.size(), 1)
+	var skill_rune := _catalog.get_skill_rune(&"fireball")
+	assert_eq(skill_rune.ability_id, DungeonAbility.BASE_ABILITY)
+	assert_eq(skill_rune.display_name, "Feuerball")
+	assert_eq(_content.staff_config.starter_skill_rune_id, skill_rune.id)
+
+
+func test_there_are_seven_support_runes_with_three_levels() -> void:
+	var ids: Array[StringName] = []
+	for rune in _catalog.support_runes:
+		ids.append(rune.id)
+		assert_eq(rune.effects_by_level.size(), 3, rune.id)
+		assert_eq(rune.power_dps_factor_by_level, [1.1, 1.18, 1.28] as Array[float], rune.id)
+		assert_true(rune.accent_color.a > 0.0, rune.id)
+	assert_eq(ids, SUPPORT_IDS)
+
+
+func test_only_the_skill_rune_names_its_spell() -> void:
+	for rune in _catalog.support_runes:
+		var text := (rune.display_name + " " + rune.description).to_lower()
+		assert_false(text.contains("feuerball"), rune.id)
+
+
+func test_multi_projectile_adds_fans_and_costs_damage() -> void:
+	assert_eq(_plan_angles(&"multi_projectile", 1), [-30.0, 0.0, 30.0] as Array[float])
+	assert_eq(_plan_angles(&"multi_projectile", 2), [-60.0, -30.0, 0.0, 30.0, 60.0] as Array[float])
+	assert_eq(_plan_angles(&"multi_projectile", 3), [-40.0, -20.0, 0.0, 20.0, 40.0] as Array[float])
+	var rune := _catalog.get_support_rune(&"multi_projectile")
+	assert_eq(rune.damage_cost_percent_by_level, [30.0, 40.0, 30.0] as Array[float])
+
+
+func test_pierce_goes_through_one_to_three_more_enemies() -> void:
+	for level: int in [1, 2, 3]:
+		assert_eq(_tally(&"pierce", level).pierce_hit_limit, level)
+	assert_eq(_catalog.get_support_rune(&"pierce").get_damage_cost_percent(3), 0.0)
+
+
+func test_fire_ring_adds_two_four_and_seven_directions() -> void:
+	assert_eq(_plan_angles(&"fire_ring", 1), [-45.0, 0.0, 45.0] as Array[float])
+	assert_eq(_plan_angles(&"fire_ring", 2), [-90.0, -45.0, 0.0, 45.0, 90.0] as Array[float])
+	assert_eq(
+		_plan_angles(&"fire_ring", 3),
+		[-135.0, -90.0, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0] as Array[float]
+	)
+	var rune := _catalog.get_support_rune(&"fire_ring")
+	assert_eq(rune.damage_cost_percent_by_level, [25.0, 35.0, 45.0] as Array[float])
+
+
+func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
+	var radii: Array[float] = []
+	for level: int in [1, 2, 3]:
+		var tally := _tally(&"burst", level)
+		radii.append(tally.explosion_radius_px)
+		assert_eq(tally.explosion_damage_multiplier, 0.5)
+	assert_eq(radii, [60.0, 75.0, 90.0] as Array[float])
+
+
+func test_swift_projectiles_are_faster_and_hit_harder() -> void:
+	var speeds: Array[float] = []
+	var damages: Array[float] = []
+	for level: int in [1, 2, 3]:
+		var tally := _tally(&"swift_projectiles", level)
+		speeds.append(tally.projectile_speed_bonus_percent)
+		damages.append(tally.damage_bonus_percent)
+	assert_eq(speeds, [30.0, 45.0, 60.0] as Array[float])
+	assert_eq(damages, [8.0, 14.0, 20.0] as Array[float])
+
+
+func test_heavy_ember_hits_harder_and_costs_cooldown() -> void:
+	var damages: Array[float] = []
+	for level: int in [1, 2, 3]:
+		damages.append(_tally(&"heavy_ember", level).damage_bonus_percent)
+	assert_eq(damages, [30.0, 45.0, 60.0] as Array[float])
+	var rune := _catalog.get_support_rune(&"heavy_ember")
+	assert_eq(rune.cooldown_cost_percent_by_level, [15.0, 20.0, 25.0] as Array[float])
+	assert_eq(rune.required_tags, 0, "passt zu jeder Fertigkeit")
+
+
+func test_rapid_fire_shortens_the_cooldown_and_costs_damage() -> void:
+	var factors: Array[float] = []
+	for level: int in [1, 2, 3]:
+		factors.append(_tally(&"rapid_fire", level).cooldown_multiplier)
+	assert_almost_eq(factors[0], 0.8, 0.0001)
+	assert_almost_eq(factors[1], 0.7, 0.0001)
+	assert_almost_eq(factors[2], 0.6, 0.0001)
+	var rune := _catalog.get_support_rune(&"rapid_fire")
+	assert_eq(rune.damage_cost_percent_by_level, [10.0, 15.0, 20.0] as Array[float])
+
+
+func test_projectile_runes_need_the_projectile_tag() -> void:
+	for rune_id: StringName in [
+		&"multi_projectile", &"pierce", &"fire_ring", &"burst", &"swift_projectiles"
+	]:
+		assert_eq(_catalog.get_support_rune(rune_id).required_tags, AbilityTag.Tag.PROJECTILE)
+
+
+func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
+	var item_ids: Array[String] = ["skill_rune_fireball"]
+	for rune_id in SUPPORT_IDS:
+		for level: int in [1, 2, 3]:
+			item_ids.append("rune_%s_%d" % [rune_id, level])
+	assert_eq(_catalog.get_item_ids(), item_ids)
+	for item_id in item_ids:
+		var item := _content.get_item(item_id) as RuneItemDef
+		assert_not_null(item, item_id)
+		if item == null:
+			continue
+		assert_eq(item.validate(), [] as Array[String], item_id)
+		assert_eq(item.get_shape().get_cells().size(), 1, item_id)
+		assert_eq(ItemCategory.of(item), ItemCategory.Kind.MATERIAL, item_id)
+	var pierce := _content.get_item("rune_pierce_2") as RuneItemDef
+	assert_eq(pierce.support_rune.id, &"pierce")
+	assert_eq(pierce.level, 2)
+	assert_eq(pierce.display_name, "Durchbohren (Stufe 2)")
+	assert_true((_content.get_item("skill_rune_fireball") as RuneItemDef).is_skill_rune())

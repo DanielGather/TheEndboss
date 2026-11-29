@@ -12,9 +12,13 @@ extends RefCounted
 
 ## Entscheidet, ob die Instanz zerstört werden darf. Fehlschlag: ITEM_DESTROY_UNKNOWN_INSTANCE (sie
 ## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (weder Ausrüstung noch ein
-## ungeprägtes Relikt, PRD_Sockel_Praegen 4.5) oder STAFF_LAST_ONE (der letzte Stab im Besitz).
+## ungeprägtes Relikt und keine Rune), STAFF_HAS_RUNES, STAFF_LAST_ONE (der letzte Stab im Besitz)
+## oder RUNE_LAST_SKILL. `staff_runes` sind die Runen in den Stäben (`null` = keine).
 static func plan_item_destruction(
-	state: ItemUpgradeState, instance_id: String, game_content: GameContent
+	state: ItemUpgradeState,
+	instance_id: String,
+	game_content: GameContent,
+	staff_runes: StaffRunes = null
 ) -> Outcome:
 	var grid_entry := state.holdings.find_entry(instance_id)
 	if grid_entry == null:
@@ -22,12 +26,37 @@ static func plan_item_destruction(
 			ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
 		)
 	var item := game_content.get_item(grid_entry.item_id)
+	if item is RuneItemDef:
+		return _check_rune_destruction(
+			state.holdings, item as RuneItemDef, staff_runes, game_content
+		)
 	if not (item is GridEquipmentItemDef or item is RelicItemDef):
 		return Outcome.failure(
 			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT,
-			"Nur Ausrüstung und Relikte lassen sich zerstören."
+			"Nur Ausrüstung, Relikte und Runen lassen sich zerstören."
 		)
-	return StaffRules.check_may_leave(state.holdings, [instance_id] as Array[String], game_content)
+	return StaffRules.check_may_leave(
+		state.holdings, [instance_id] as Array[String], game_content, staff_runes
+	)
+
+
+## Ein Stapel Runen darf weg, nur nicht die letzte Fertigkeits-Rune im Besitz (RUNE_LAST_SKILL):
+## Ohne sie startet kein Kampf.
+static func _check_rune_destruction(
+	holdings: ItemHoldings,
+	rune_item: RuneItemDef,
+	staff_runes: StaffRunes,
+	game_content: GameContent
+) -> Outcome:
+	if not rune_item.is_skill_rune():
+		return Outcome.success()
+	var socketed := staff_runes if staff_runes != null else StaffRunes.create_empty()
+	var owned := RuneSocketing.count_owned_skill_runes(holdings, socketed, game_content)
+	if owned > holdings.count_of(rune_item.id):
+		return Outcome.success()
+	return Outcome.failure(
+		ErrorCodes.RUNE_LAST_SKILL, "Deine letzte Fertigkeits-Rune lässt sich nicht zerstören."
+	)
 
 
 ## Führt die Zerstörung aus: nimmt die Instanz aus ihrem Container und streicht ihre Upgrade-Stufe.

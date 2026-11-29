@@ -1,0 +1,100 @@
+class_name RuneCatalog
+extends Resource
+## Alle Runen (PRD Stäbe/Runen/Passivbaum 5) und ihre Regeln. Jede Rune ist zugleich ein Item im
+## Lager (`RuneItemDef`); die Items entstehen aus den Definitionen, nicht als einzelne `.tres`.
+
+## Stufen, Verschmelzen, Namen der Items.
+@export var config: RuneConfig
+## Die Fertigkeits-Runen.
+@export var skill_runes: Array[SkillRuneDef] = []
+## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
+@export var support_runes: Array[SupportRuneDef] = []
+
+var _items: Dictionary[String, RuneItemDef] = {}
+
+
+## Die Fertigkeits-Rune mit dieser Kennung, oder `null`.
+func get_skill_rune(rune_id: StringName) -> SkillRuneDef:
+	for rune in skill_runes:
+		if rune != null and rune.id == rune_id:
+			return rune
+	return null
+
+
+## Die Unterstützungs-Rune mit dieser Kennung, oder `null`.
+func get_support_rune(rune_id: StringName) -> SupportRuneDef:
+	for rune in support_runes:
+		if rune != null and rune.id == rune_id:
+			return rune
+	return null
+
+
+## Die Item-IDs aller Runen: erst die Fertigkeits-Runen, dann jede Unterstützungs-Rune auf jeder
+## Stufe.
+func get_item_ids() -> Array[String]:
+	var item_ids: Array[String] = []
+	for rune in skill_runes:
+		if rune != null:
+			item_ids.append(RuneItemDef.skill_item_id(rune.id))
+	for rune in support_runes:
+		if rune == null or config == null:
+			continue
+		for level in range(1, config.max_level + 1):
+			item_ids.append(RuneItemDef.support_item_id(rune.id, level))
+	return item_ids
+
+
+## Das Item mit dieser ID (einmal erzeugt, dann dasselbe), oder `null`, wenn es keine Rune ist.
+func get_item(item_id: String) -> RuneItemDef:
+	if _items.is_empty():
+		_build_items()
+	return _items.get(item_id)
+
+
+## Prüft sich selbst (Regel 8): die Regeln, jede Rune, keine doppelte Kennung.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if config == null:
+		problems.append("config fehlt.")
+		return problems
+	for config_problem in config.validate():
+		problems.append("config: %s" % config_problem)
+	if skill_runes.is_empty():
+		problems.append("skill_runes ist leer.")
+	var seen: Dictionary[StringName, bool] = {}
+	for index in skill_runes.size():
+		var skill_rune := skill_runes[index]
+		if skill_rune == null:
+			problems.append("skill_runes[%d] fehlt." % index)
+			continue
+		for rune_problem in skill_rune.validate():
+			problems.append('skill_runes[%d] "%s": %s' % [index, skill_rune.id, rune_problem])
+		if seen.has(skill_rune.id):
+			problems.append('Kennung "%s" ist doppelt.' % skill_rune.id)
+		seen[skill_rune.id] = true
+	for index in support_runes.size():
+		var support_rune := support_runes[index]
+		if support_rune == null:
+			problems.append("support_runes[%d] fehlt." % index)
+			continue
+		for rune_problem in support_rune.validate(config.max_level):
+			problems.append('support_runes[%d] "%s": %s' % [index, support_rune.id, rune_problem])
+		if seen.has(support_rune.id):
+			problems.append('Kennung "%s" ist doppelt.' % support_rune.id)
+		seen[support_rune.id] = true
+	return problems
+
+
+func _build_items() -> void:
+	if config == null:
+		return
+	for rune in skill_runes:
+		if rune != null:
+			var item := RuneItemDef.create_skill(rune, config)
+			_items[item.id] = item
+	for rune in support_runes:
+		if rune == null:
+			continue
+		for level in range(1, config.max_level + 1):
+			var item := RuneItemDef.create_support(rune, level, config)
+			_items[item.id] = item

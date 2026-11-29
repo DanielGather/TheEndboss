@@ -26,6 +26,7 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"item_refinements": {},
 		"economy": EconomyState.create_empty().to_dict(),
 		"found_items": [],
+		"staff_runes": {},
 	}
 	return document
 
@@ -79,7 +80,8 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 		upgraded["meta_progression"],
 		{
 			"total_kill_count": 70,
-			"passive_nodes": ["glut:path:0"],
+			# Schema 27 gibt die vergebenen Knoten frei (neuer Passivbaum).
+			"passive_nodes": [],
 			"loot_pity": {},
 			"first_iron_found": false,
 			"consumables": {},
@@ -89,6 +91,7 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

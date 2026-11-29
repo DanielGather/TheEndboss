@@ -607,7 +607,9 @@ func destroy_item(instance_id: String) -> Outcome:
 		return guard
 
 	var state := _item_upgrade_state()
-	var plan := ItemDestruction.plan_item_destruction(state, instance_id, game_content)
+	var plan := ItemDestruction.plan_item_destruction(
+		state, instance_id, game_content, save_data.meta_progression.staff_runes
+	)
 	if not plan.is_ok:
 		return plan
 
@@ -697,7 +699,9 @@ func check_salvage(instance_ids: Array[String]) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	return ItemSalvage.plan_salvage(_crafting_state(), instance_ids, game_content)
+	return ItemSalvage.plan_salvage(
+		_crafting_state(), instance_ids, game_content, save_data.meta_progression.staff_runes
+	)
 
 
 ## Das Gold des Spielers; ohne Spiel 0.
@@ -809,6 +813,63 @@ func get_relics() -> RelicHoldings:
 	if not has_game():
 		return RelicHoldings.create_empty()
 	return save_data.meta_progression.relics
+
+
+## Die Runen in den Stäben (ohne Spiel keine).
+func get_staff_runes() -> StaffRunes:
+	if not has_game():
+		return StaffRunes.create_empty()
+	return save_data.meta_progression.staff_runes
+
+
+## Ob sich diese Rune in diesen Platz des Stabs einsetzen lässt (`RuneSocketing.plan_insert`;
+## `RuneSocketing.SKILL_SLOT` ist der Platz der Fertigkeits-Rune).
+func check_insert_rune(staff_instance_id: String, rune_item_id: String, slot_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneSocketing.plan_insert(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		save_data.item_qualities,
+		staff_instance_id,
+		rune_item_id,
+		slot_index,
+		game_content
+	)
+
+
+## Setzt eine Rune aus dem Besitz in den Platz des Stabs.
+func insert_rune(staff_instance_id: String, rune_item_id: String, slot_index: int) -> Outcome:
+	return _commit_rune_plan(check_insert_rune(staff_instance_id, rune_item_id, slot_index))
+
+
+## Nimmt die Rune aus dem Platz des Stabs; sie kommt in Taschen oder Lager zurück.
+func remove_rune(staff_instance_id: String, slot_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_rune_plan(
+		RuneSocketing.plan_remove(
+			save_data.holdings,
+			save_data.meta_progression.staff_runes,
+			staff_instance_id,
+			slot_index,
+			game_content
+		)
+	)
+
+
+func _commit_rune_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	var socket_plan := plan as RuneSocketPlan
+	_commit(
+		save_data.with_holdings(socket_plan.holdings).with_meta_progression(
+			save_data.meta_progression.with_staff_runes(socket_plan.staff_runes)
+		)
+	)
+	return plan
 
 
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
@@ -1599,18 +1660,17 @@ func reset_progress() -> Outcome:
 	if not guard.is_ok:
 		return guard
 
-	_adopt(
-		(
-			SaveData
-			. create_new(game_content)
-			. with_ability_mastery(save_data.ability_mastery)
-			. with_meta_progression(
-				MetaProgressionReset.on_hard_reset(
-					save_data.meta_progression, game_content.meta_progression.reset
-				)
+	var reset_save := (
+		SaveData
+		. create_new(game_content)
+		. with_ability_mastery(save_data.ability_mastery)
+		. with_meta_progression(
+			MetaProgressionReset.on_hard_reset(
+				save_data.meta_progression, game_content.meta_progression.reset
 			)
 		)
 	)
+	_adopt(StaffStarter.ensure(reset_save, game_content))
 	_request_save()
 	return Outcome.success()
 
@@ -1845,6 +1905,9 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 	if previous.holdings.growth.active_rows != current.holdings.growth.active_rows:
 		return true
 	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
+		return true
+	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).
+	if previous.meta_progression.staff_runes != current.meta_progression.staff_runes:
 		return true
 	for grid_entry in current.active_grid:
 		var level_before := ItemUpgrade.get_item_upgrade_level(

@@ -63,6 +63,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"item_refinements",
 	"economy",
 	"found_items",
+	"staff_runes",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -372,8 +373,16 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label),
 		_read_economy(document["economy"], "%s.economy" % label)
 	)
-	return meta.with_found_items(
-		_read_passive_nodes(document["found_items"], "%s.found_items" % label)
+	var staff_runes := StaffRunes.from_dict(document["staff_runes"])
+	_require(
+		staff_runes != null,
+		ErrorCodes.SAVE_INVALID_STAFF_RUNES,
+		"%s.staff_runes: je Stab eine Fertigkeits-Rune und eine Liste von Plätzen erwartet." % label
+	)
+	return (
+		meta
+		. with_found_items(_read_passive_nodes(document["found_items"], "%s.found_items" % label))
+		. with_staff_runes(staff_runes if staff_runes != null else StaffRunes.create_empty())
 	)
 
 

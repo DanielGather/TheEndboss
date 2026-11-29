@@ -12,7 +12,8 @@ extends Resource
 @export var max_support_slots: int = 4
 
 @export_group("Start")
-## Der Stab, mit dem jeder Spielstand beginnt (`ItemDef.id`). Beispiel: "novice_staff".
+## Der Stab, mit dem jeder Spielstand beginnt (`ItemDef.id`). Beispiel: "novice_staff". Leer =
+## kein Starter-Stab (nur für Tests).
 @export var starter_staff_item_id: String = "novice_staff"
 ## Die Fertigkeits-Rune, die im Starter-Stab steckt (ID im Runen-Katalog).
 @export var starter_skill_rune_id: StringName = &""
@@ -50,8 +51,6 @@ func validate() -> Array[String]:
 			)
 	if max_support_slots < 1:
 		problems.append("max_support_slots muss mindestens 1 sein (ist %d)." % max_support_slots)
-	if starter_staff_item_id.is_empty():
-		problems.append("starter_staff_item_id fehlt.")
 	if String(starter_skill_rune_id).is_empty():
 		problems.append("starter_skill_rune_id fehlt.")
 	problems.append_array(

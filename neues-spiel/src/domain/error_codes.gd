@@ -28,6 +28,22 @@ const GRID_RELIC_ONLY_MINTED: String = "GRID_RELIC_ONLY_MINTED"
 const STAFF_ALREADY_ACTIVE: String = "STAFF_ALREADY_ACTIVE"
 ## Der letzte Stab im Besitz soll zerstört, verkauft oder eingeschmolzen werden.
 const STAFF_LAST_ONE: String = "STAFF_LAST_ONE"
+## Ein Stab mit Runen darin soll zerstört, verkauft oder eingeschmolzen werden.
+const STAFF_HAS_RUNES: String = "STAFF_HAS_RUNES"
+
+# Runen einsetzen und herausnehmen (PRD Stäbe/Runen/Passivbaum 5.2); neu, nicht in der Referenz.
+const RUNE_UNKNOWN_STAFF: String = "RUNE_UNKNOWN_STAFF"
+const RUNE_NOT_OWNED: String = "RUNE_NOT_OWNED"
+const RUNE_WRONG_KIND: String = "RUNE_WRONG_KIND"
+const RUNE_UNKNOWN_SLOT: String = "RUNE_UNKNOWN_SLOT"
+const RUNE_SLOT_OCCUPIED: String = "RUNE_SLOT_OCCUPIED"
+const RUNE_SLOT_EMPTY: String = "RUNE_SLOT_EMPTY"
+const RUNE_DUPLICATE_SUPPORT: String = "RUNE_DUPLICATE_SUPPORT"
+const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
+## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
+const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
+## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
+const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"

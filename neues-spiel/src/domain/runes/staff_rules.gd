@@ -55,17 +55,30 @@ static func check_enters_container(
 	)
 
 
+## Wie oft dieselbe Unterstützungs-Rune in diesem Stab stecken darf.
+static func max_copies_of_support(_staff: StaffItemDef) -> int:
+	return 1
+
+
 ## Dürfen diese Instanzen den Besitz verlassen (zerstören, verkaufen, einschmelzen)? Fehlschlag
-## STAFF_LAST_ONE, wenn danach kein Stab mehr übrig wäre. Ohne Stab unter den Instanzen immer
-## erlaubt.
+## STAFF_HAS_RUNES, wenn in einem der Stäbe noch Runen stecken, und STAFF_LAST_ONE, wenn danach
+## kein Stab mehr übrig wäre. Ohne Stab unter den Instanzen immer erlaubt.
 static func check_may_leave(
-	holdings: ItemHoldings, instance_ids: Array[String], game_content: GameContent
+	holdings: ItemHoldings,
+	instance_ids: Array[String],
+	game_content: GameContent,
+	staff_runes: StaffRunes = null
 ) -> Outcome:
 	var leaving_staffs := 0
 	for instance_id in instance_ids:
 		var grid_entry := holdings.find_entry(instance_id)
 		if grid_entry != null and game_content.get_item(grid_entry.item_id) is StaffItemDef:
 			leaving_staffs += 1
+			if staff_runes != null and staff_runes.has_runes(instance_id):
+				return Outcome.failure(
+					ErrorCodes.STAFF_HAS_RUNES,
+					"In diesem Stab stecken noch Runen. Nimm sie zuerst heraus."
+				)
 	if leaving_staffs == 0 or leaving_staffs < count_owned_staffs(holdings, game_content):
 		return Outcome.success()
 	return Outcome.failure(

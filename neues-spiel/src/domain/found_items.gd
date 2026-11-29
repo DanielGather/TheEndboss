@@ -37,6 +37,9 @@ static func get_hidden_items(
 		known.append(recipe.output_item_id)
 	for recipe in game_content.jewelcrafting_recipes:
 		known.append(recipe.output_item_id)
+	# Den Starter-Stab hat jeder von Anfang an.
+	if game_content.staff_config != null:
+		known.append(game_content.staff_config.starter_staff_item_id)
 	var hidden: Array[GridEquipmentItemDef] = []
 	for item in game_content.items:
 		if item is GridEquipmentItemDef and not known.has(item.id):

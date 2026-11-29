@@ -28,6 +28,10 @@ static func load_content() -> GameContent:
 		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
 	)
 	content.inventory_grid_config.starter_bag_item_ids = [] as Array[String]
+	# Auch ohne Starter-Stab: Die Tests legen ihre Raster selbst fest. Den Starter-Stab prüfen
+	# `test_staff_starter.gd` und die Tests der Stäbe mit dem echten Inhalt.
+	content.staff_config = content.staff_config.duplicate() as StaffConfig
+	content.staff_config.starter_staff_item_id = ""
 	content.inventory_grid_config.starter_station_item_ids = [] as Array[String]
 	# Die Navigation behält Schmelze (die Tests der Hauptszene prüfen sie); die Stationen im Lager
 	# prüfen ihre eigenen Tests.

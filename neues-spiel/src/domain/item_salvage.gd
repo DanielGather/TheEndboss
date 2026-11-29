@@ -73,7 +73,10 @@ static func find_bulk_candidates(
 ## SALVAGE_NOT_EQUIPMENT (für das erste Stück, auf das es zutrifft) oder SALVAGE_NO_SPACE (Barren
 ## oder Essenz passen nicht in Taschen und Lager; dann wird nichts eingeschmolzen).
 static func plan_salvage(
-	state: CraftingState, instance_ids: Array[String], game_content: GameContent
+	state: CraftingState,
+	instance_ids: Array[String],
+	game_content: GameContent,
+	staff_runes: StaffRunes = null
 ) -> Outcome:
 	var unique_ids: Array[String] = []
 	for instance_id in instance_ids:
@@ -84,7 +87,9 @@ static func plan_salvage(
 			ErrorCodes.SALVAGE_NOTHING_SELECTED, "Es ist nichts zum Einschmelzen ausgewählt."
 		)
 
-	var staff_check := StaffRules.check_may_leave(state.holdings, unique_ids, game_content)
+	var staff_check := StaffRules.check_may_leave(
+		state.holdings, unique_ids, game_content, staff_runes
+	)
 	if not staff_check.is_ok:
 		return staff_check
 
