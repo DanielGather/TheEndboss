@@ -1374,3 +1374,12 @@ Bewusst anders als im PRD:
   hat „Stab und Runen“ bei allen sechs Figuren 0 %.
 - In die Spielerstärke gehen nur `power_dps_factor_by_level` und die Faktoren der
   Stabeigenschaft ein (Zielwerte 1,10 / 1,18 / 1,28 und 1,10; Blutpakt vorläufig 1,25).
+
+### Etappe 3a: Lehrmeister, Resonanz, Blutpakt (29.11.2026)
+
+Wie im PRD, ohne Kampfcode. Der Lebenspreis des Blutpakts steht als Prozent-Wert auf `MAX_HP` in
+den Endwerten (`StaffLoadout.with_percent_stats`, addiert zu den Prozent-Werten der
+Schlüsselknoten); die Grenzen der Charakterwerte halten das Leben über 0. In der Aufteilung der
+Stärke zählt er zur Quelle „Stab und Runen“ (`PowerBreakdown` bekommt dafür die Endwerte mit Stab
+als eigenen Schritt). Im Resonanz-Stab wirkt eine zweite Rune Glutbersten nicht (die Explosion
+gibt es nur einmal), hat aber auch keinen Preis.

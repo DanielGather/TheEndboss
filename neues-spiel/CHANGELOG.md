@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Drei Stabeigenschaften wirken. Lehrmeister (Kupferstab): Unterstützungs-Runen wirken eine Stufe höher. Resonanz (Eisenstab): dieselbe Rune darf zweimal stecken. Blutpakt (Knochenzepter): Runen haben keinen Schadens- und Abklingzeit-Preis, kosten dafür je 15 % deines maximalen Lebens
 - Neu: Unterstützungs-Runen im Stab verändern deinen Feuerball, im Dungeon und im Boss-Kampf: Mehrfachprojektile, Durchbohren, Feuerring, Glutbersten, Schnelle Geschosse, Schwere Glut und Schnellfeuer, je in drei Stufen. Manche haben einen Preis (weniger Schaden je Geschoss oder eine längere Abklingzeit)
 - Geändert: Ohne Stab mit Fertigkeits-Rune im aktiven Raster startet weder ein Dungeon noch ein Boss-Kampf; der Knopf nennt den Grund
 - Geändert: Die Spielerstärke zählt Stab und Runen mit
