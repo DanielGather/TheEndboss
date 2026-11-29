@@ -1317,3 +1317,33 @@ Bewusst anders als im PRD:
   `game_content.gd` an der 1000-Zeilen-Grenze von gdlint liegt.
 
 Die Stärke der sechs Figuren ist unverändert (`tools/measure_ladder.gd -- 1 0`).
+
+### Etappe 2: Runen und Spielstand 27 (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Der Preis einer Rune steht getrennt von ihrer Wirkung** (`SupportRuneDef.damage_cost_percent_by_level`
+  und `cooldown_cost_percent_by_level`), nicht als negativer `DamageBonusEffect` in
+  `effects_by_level`. So kann der Blutpakt den Preis erlassen und die Oberfläche ihn nennen, ohne
+  die Effekte zu durchsuchen.
+- **Item-IDs:** Unterstützungs-Runen `rune_<id>_<stufe>`, Fertigkeits-Runen `skill_rune_<id>` (sie
+  haben keine Stufe).
+- **Runen sind stapelbare Items** (`RuneItemDef extends StackableItemDef`, Kategorie Material):
+  Sie liegen im Lager und in Taschen, die Material annehmen, nie im aktiven Raster.
+- **Der Starter-Stab kommt nicht aus der Migration, sondern aus `StaffStarter.ensure`:** Wer keinen
+  Stab besitzt, bekommt ihn beim Anlegen und bei jedem Laden (aktives Raster, sonst Lager). Passt
+  er nirgends hin, versucht es das nächste Laden wieder; ein eigener Merker wie bei den
+  Starter-Stationen ist nicht nötig. Wer keine Fertigkeits-Rune besitzt, bekommt sie in den Stab.
+  Dasselbe läuft nach „Fortschritt zurücksetzen“ und „Neustart“ (die Runen gehen dort mit dem
+  Inventar).
+- **Runen-Stapel lassen sich zerstören** (Rechtsklick wie bei Relikten), sonst gäbe es für
+  `RUNE_LAST_SKILL` keinen Fall. Verkaufen und Einschmelzen gibt es für Runen nicht.
+- **Feuerring:** Die Stufen 1/2/3 schalten 1/2/4 Stufen der vorhandenen Ring-Tabelle frei
+  (±45°, ±90°, ±135°, 180°). Zwei Feuerringe im Resonanz-Stab zählen ihre Stufen zusammen.
+- **Weitere Fehlercodes:** `RUNE_UNKNOWN_STAFF`, `RUNE_NOT_OWNED`, `RUNE_UNKNOWN_SLOT`,
+  `RUNE_SLOT_EMPTY`, `SAVE_INVALID_STAFF_RUNES`.
+- `FoundItems`: Der Starter-Stab gilt als bekannt (er ist kein verdecktes Beutestück).
+- Der Test-Inhalt (`SaveFixture.load_content`) hat keinen Starter-Stab, so wie er schon eigene
+  Starter-Items hat; den Starter-Stab prüfen die Tests mit dem echten Inhalt.
+
+Die Migration 26 → 27 leert `passive_nodes` schon jetzt, der neue Baum kommt erst in Etappe 6.
+Unbekannte Knoten-IDs fallen beim Laden ohnehin heraus (`PassiveAllocation.keep_connected`).
