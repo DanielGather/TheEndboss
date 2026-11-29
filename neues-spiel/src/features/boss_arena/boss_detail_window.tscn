@@ -125,6 +125,12 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="StartBlockLabel" type="Label" parent="Modal/Columns/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
 [node name="FightButton" type="Button" parent="Modal/Columns/Left"]
 unique_name_in_owner = true
 layout_mode = 2
