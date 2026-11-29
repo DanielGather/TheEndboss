@@ -1296,3 +1296,24 @@ ohne Talente), „mit Talenten“ die des Dungeons. Die Anteile decken sich mit 
 Boss-Zellen: Erfolgsquote · Median der Kampfdauer · Restleben bei Sieg. Dungeon-Zellen:
 Erfolgsquote (erreichte Zeit bei Niederlage). Aufgefallen: Bei nur 5 Läufen je Zelle schwanken die
 Dungeon-Quoten stark, und die Krypta fällt in der Simulation schwerer aus als der Friedhof.
+
+### Etappe 1: Stäbe (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Rezepte ohne Knochenstaub.** Das Barren-Fach der Schmiede nimmt nur Barren an
+  (`station_forge.tres`, `accepted_item_ids`); ein Rezept mit Knochenstaub ließe sich dort nicht
+  schmieden. Die drei Stab-Rezepte kosten deshalb nur Barren, Mengen und XP wie die Beinschienen
+  derselben Stufe (ein Brustteil aus Kupfer oder Eisen gibt es nicht).
+- **Stäbe lassen sich nicht verbessern.** Sie haben keine Werte, ein Upgrade brächte nichts; ihr
+  Eintrag in der `ItemUpgradeConfig` hat keine Schritte.
+- **Die Eigenschaften sind Unterklassen** von `StaffTraitDef` (`StaffTraitRuneLevelBonus`,
+  `…DuplicateSupport`, `…Volley`, `…FocusedProjectiles`, `…LifePrice`) statt eines Enums `Kind`:
+  Die Klasse sagt schon, welche Art es ist.
+- **Massen-Einschmelzen und Massen-Verkauf bieten nie einen Stab an** (`find_bulk_candidates`).
+  Einzeln geht es, solange ein Stab übrig bleibt.
+- Die Sperre der Eisenstäbe „wie die anderen Eisenteile“ (PRD_Freischaltungen) gibt es im Code
+  noch nicht; sie haben das Schmiede-Level der Eisenbeinschienen (13).
+- Die Prüfungen für `GameContent.validate()` stehen in `RuneContentCheck`, weil
+  `game_content.gd` an der 1000-Zeilen-Grenze von gdlint liegt.
+
+Die Stärke der sechs Figuren ist unverändert (`tools/measure_ladder.gd -- 1 0`).

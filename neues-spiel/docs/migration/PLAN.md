@@ -986,8 +986,13 @@ Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist
 
 ## Stäbe, Runen und großer Passivbaum (PRD_Staebe_Runen_Passivbaum, 29.11.2026)
 
+Gearbeitet wird im git worktree `C:\Programmieren\Privat\TheEndboss-staebe` auf dem Branch
+`staebe-runen-passivbaum` (im Hauptordner arbeitete parallel eine andere Sitzung). Daniels am
+29.11. offene Änderungen liegen dort als Kopie uncommittet dabei (`refs/backup/pre-prd`) und
+stehen in keinem Commit des Branches.
+
 - [x] **Etappe 0: Vorher-Messung** — `tools/measure_ladder.gd`, Tabelle in NOTES — *neu*
-- [ ] **Etappe 1: Stäbe** — `StaffItemDef`, `StaffConfig`, `StaffTraitDef`, sechs Stäbe, Rezepte, Boss-Beute, Ein-Stab-Regel — *neu*
+- [x] **Etappe 1: Stäbe** — `StaffItemDef`, `StaffConfig`, `StaffTraitDef`, sechs Stäbe, Rezepte, Boss-Beute, Ein-Stab-Regel — *neu*
 - [ ] **Etappe 2: Runen-Daten und Spielstand 27** — *neu*
 - [ ] **Etappe 3: Runen wirken, Budget-Quelle Stab und Runen** — *neu*
 - [ ] **Etappe 3a: Lehrmeister, Resonanz, Blutpakt** — *neu*
