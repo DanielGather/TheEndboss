@@ -102,7 +102,9 @@ func test_the_breakdown_splits_the_figure_by_source() -> void:
 
 	var total := 0.0
 	for source: PowerBreakdown.Source in PowerBreakdown.Source.values():
-		assert_gt(breakdown.get_share(source), 0.0)
+		# Die Figur trägt keinen Stab: „Stab und Runen“ hat keinen Anteil.
+		if source != PowerBreakdown.Source.STAFF_RUNES:
+			assert_gt(breakdown.get_share(source), 0.0)
 		total += breakdown.get_share(source)
 	assert_almost_eq(total, 1.0, 0.0001)
 

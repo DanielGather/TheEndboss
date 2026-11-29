@@ -84,7 +84,33 @@ static func get_passive_nodes(
 	)
 
 
-## Die Spielerstärke der Figur (normiert wie im Spiel, mit Talenten und Schlüsselknoten).
+## Der Aufbau des Stabs der Figur mit ihren Runen (PRD Stäbe/Runen/Passivbaum 9.3); `null`, wenn
+## sie keinen Stab trägt oder er sich nicht aufbauen lässt (das meldet `GameContent`).
+static func get_staff_loadout(figure: ReferenceCharacterDef, content: GameContent) -> StaffLoadout:
+	var staff := content.get_item(figure.staff_item_id) as StaffItemDef
+	if staff == null or content.staff_config == null:
+		return null
+	var supports: Dictionary[int, SocketedRune] = {}
+	for slot_index in figure.support_runes.size():
+		var rune := figure.support_runes[slot_index]
+		if rune != null and rune.level >= 1:
+			supports[slot_index] = SocketedRune.create(rune.rune_id, rune.level)
+	var skill_rune_id := figure.skill_rune_id
+	if String(skill_rune_id).is_empty():
+		skill_rune_id = content.staff_config.starter_skill_rune_id
+	return (
+		StaffLoadout.build(
+			staff,
+			figure.staff_quality as ItemQuality.Tier,
+			StaffRuneSet.create(skill_rune_id, supports),
+			content
+		)
+		as StaffLoadout
+	)
+
+
+## Die Spielerstärke der Figur (normiert wie im Spiel, mit Talenten, Schlüsselknoten, Stab und
+## Runen).
 static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -> PlayerPowerResult:
 	return PlayerPower.compute(
 		compute_stats(figure, content),
@@ -93,11 +119,12 @@ static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -
 		content.character_config,
 		content.dungeon.power,
 		get_talent_nodes(figure, content),
-		get_passive_nodes(figure, content)
+		get_passive_nodes(figure, content),
+		get_staff_loadout(figure, content)
 	)
 
 
-## Woher die Stärke der Figur kommt (Ausrüstung, Passivbaum, Talente).
+## Woher die Stärke der Figur kommt (Ausrüstung, Passivbaum, Talente, Stab und Runen).
 static func compute_breakdown(
 	figure: ReferenceCharacterDef, content: GameContent
 ) -> PowerBreakdown:
@@ -109,5 +136,6 @@ static func compute_breakdown(
 		content.dungeon.abilities.fireball,
 		content.character_config,
 		content.dungeon.power,
-		get_passive_nodes(figure, content)
+		get_passive_nodes(figure, content),
+		get_staff_loadout(figure, content)
 	)

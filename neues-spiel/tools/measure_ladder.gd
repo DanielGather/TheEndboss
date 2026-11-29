@@ -31,14 +31,17 @@ func _init() -> void:
 
 func _print_power_table(content: GameContent) -> void:
 	print(
-		"| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente |"
+		(
+			"| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | "
+			+ "Talente | Stab und Runen |"
+		)
 	)
-	print("|---|---|---|---|---|---|---|---|---|")
+	print("|---|---|---|---|---|---|---|---|---|---|")
 	for row in LadderRow.build_all(content):
 		var measured := ReferenceCharacterCalc.compute_power(row.figure, content)
 		print(
 			(
-				"| %s | %d | %d | %.2f | %.0f | %s | %s | %s | %s |"
+				"| %s | %d | %d | %.2f | %.0f | %s | %s | %s | %s | %s |"
 				% [
 					row.figure.display_name,
 					roundi(row.power),
@@ -49,6 +52,7 @@ func _print_power_table(content: GameContent) -> void:
 					_share(row.breakdown, PowerBreakdown.Source.GEAR),
 					_share(row.breakdown, PowerBreakdown.Source.PASSIVE_TREE),
 					_share(row.breakdown, PowerBreakdown.Source.TALENTS),
+					_share(row.breakdown, PowerBreakdown.Source.STAFF_RUNES),
 				]
 			)
 		)

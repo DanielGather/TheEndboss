@@ -2,8 +2,8 @@ class_name PowerBudget
 extends RefCounted
 ## Das Budget je Quelle (PRD Balancing-Leiter 8): Keine Quelle darf bei der voll ausgebauten Figur
 ## mehr Anteil an der Stärke haben, als die `BalancingLadderConfig` erlaubt. Die Quellen
-## sind Ausrüstung, Passivbaum (die vergebenen Knoten der Figur; früher die Meilensteine) und
-## Talente. Reine Funktionen (Regel 5).
+## sind Ausrüstung, Passivbaum (die vergebenen Knoten der Figur; früher die Meilensteine), Talente
+## und seit dem 29.11.2026 Stab und Runen. Reine Funktionen (Regel 5).
 
 
 ## Die Probleme des Budgets, eins je Quelle über ihrem Anteil. Leere Liste = im Budget. Ohne
@@ -17,6 +17,7 @@ static func check(content: GameContent) -> Array[String]:
 		PowerBreakdown.Source.GEAR: "Ausrüstung",
 		PowerBreakdown.Source.PASSIVE_TREE: "Passivbaum",
 		PowerBreakdown.Source.TALENTS: "Talente",
+		PowerBreakdown.Source.STAFF_RUNES: "Stab und Runen",
 	}
 	for source in source_names:
 		var share := breakdown.get_share(source)

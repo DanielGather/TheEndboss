@@ -8,6 +8,55 @@ extends RefCounted
 static func find_problems(content: GameContent) -> Array[String]:
 	var problems := _find_staff_problems(content)
 	problems.append_array(_find_rune_problems(content))
+	if content.balancing != null:
+		for figure in content.balancing.reference_characters:
+			if figure != null:
+				problems.append_array(_find_figure_problems(figure, content))
+	return problems
+
+
+## Stab und Runen einer Referenzfigur: Der Stab ist ein Stab, jede Rune gibt es auf ihrer Stufe,
+## und es sind nicht mehr Runen als Plätze.
+static func _find_figure_problems(
+	figure: ReferenceCharacterDef, content: GameContent
+) -> Array[String]:
+	var problems: Array[String] = []
+	var prefix := 'Referenzfigur "%s"' % figure.display_name
+	if figure.staff_item_id.is_empty():
+		if not figure.support_runes.is_empty():
+			problems.append("%s: Runen ohne Stab." % prefix)
+		return problems
+	if content.staff_config == null or content.runes == null:
+		problems.append("%s: trägt einen Stab, aber es gibt keine Stäbe und Runen." % prefix)
+		return problems
+	var staff := content.get_item(figure.staff_item_id) as StaffItemDef
+	if staff == null:
+		problems.append('%s: "%s" ist kein Stab.' % [prefix, figure.staff_item_id])
+	else:
+		var slot_count := StaffRules.support_slot_count_for(
+			staff, figure.staff_quality as ItemQuality.Tier, content.staff_config
+		)
+		if figure.support_runes.size() > slot_count:
+			problems.append(
+				(
+					"%s: %d Runen, der Stab hat %d Plätze."
+					% [prefix, figure.support_runes.size(), slot_count]
+				)
+			)
+	if (
+		not String(figure.skill_rune_id).is_empty()
+		and content.runes.get_skill_rune(figure.skill_rune_id) == null
+	):
+		problems.append('%s: Fertigkeits-Rune "%s" gibt es nicht.' % [prefix, figure.skill_rune_id])
+	for rune in figure.support_runes:
+		if rune == null:
+			continue
+		if content.runes.get_support_rune(rune.rune_id) == null:
+			problems.append('%s: Rune "%s" gibt es nicht.' % [prefix, rune.rune_id])
+		elif rune.level > content.runes.config.max_level:
+			problems.append(
+				'%s: Rune "%s" gibt es nicht auf Stufe %d.' % [prefix, rune.rune_id, rune.level]
+			)
 	return problems
 
 

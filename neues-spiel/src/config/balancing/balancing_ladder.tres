@@ -206,6 +206,7 @@ talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen
 script = ExtResource("1_ladder")
 budget_reference_name = "Endgear"
 passive_tree_max_share = 0.15
+staff_runes_max_share = 0.15
 gear_max_share = 0.6
 talents_max_share = 0.2
 reference_characters = Array[ExtResource("2_figure")]([SubResource("fresh"), SubResource("copper"), SubResource("grind"), SubResource("warlock"), SubResource("deathknight"), SubResource("endgame")])

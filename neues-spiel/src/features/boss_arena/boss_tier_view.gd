@@ -32,14 +32,16 @@ var rating_color: Color = Color.WHITE
 ## Affixe, Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon. Die Stärke rechnet ohne
 ## Talente: Sie wirken im Boss-Kampf noch nicht (PRD Feuerball-Talentbaum, Entscheidung
 ## „Boss-Kampf“; Entscheidung mit Daniel vom 14.11.2026, die Anbindung kommt später). Die
-## Schlüsselknoten des Passivbaums (`passive_nodes`) wirken dort und zählen mit.
+## Schlüsselknoten des Passivbaums (`passive_nodes`) wirken dort und zählen mit, ebenso Stab und
+## Runen (`loadout`, `null` = ohne Stab).
 static func build(
 	encounter: BossEncounterConfig,
 	tier: int,
 	content: GameContent,
 	final_stats: FinalStats,
 	ui: BossSelectUiConfig,
-	passive_nodes: Array[PassiveNode] = []
+	passive_nodes: Array[PassiveNode] = [],
+	loadout: StaffLoadout = null
 ) -> BossTierView:
 	var view := BossTierView.new()
 	var tier_def := encounter.tiers.get_tier(tier)
@@ -64,7 +66,8 @@ static func build(
 		content.character_config,
 		content.dungeon.power,
 		[] as Array[MasteryNodeDef],
-		passive_nodes
+		passive_nodes,
+		loadout
 	)
 	var target := BossTierCalc.compute_recommended_power(
 		encounter.tiers, tier, content.boss_affixes

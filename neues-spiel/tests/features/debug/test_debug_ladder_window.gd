@@ -21,16 +21,17 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_content() -> void:
 	var tree := _window.get_tree_control()
 
 	assert_eq(tree.get_root().get_child_count(), 6)
-	assert_eq(tree.columns, 7 + 16)
+	assert_eq(tree.columns, 8 + 16)
 	assert_eq(tree.get_column_title(0), "Figur")
 	assert_eq(tree.get_column_title(3), "Ausrüstung %")
 	assert_eq(tree.get_column_title(6), "Grundwerte %")
-	assert_eq(tree.get_column_title(11), "Warlock 1")
+	assert_eq(tree.get_column_title(7), "Stab und Runen %")
+	assert_eq(tree.get_column_title(12), "Warlock 1")
 	var fresh := tree.get_root().get_child(0)
 	assert_eq(fresh.get_text(0), "Kein Gear")
 	assert_eq(fresh.get_text(6), "100,00")
-	assert_eq(fresh.get_text(11), "Sehr schwer (0,67)")
-	assert_eq(fresh.get_tooltip_text(11), "Zielstärke: 150")
+	assert_eq(fresh.get_text(12), "Sehr schwer (0,67)")
+	assert_eq(fresh.get_tooltip_text(12), "Zielstärke: 150")
 
 
 func test_the_budget_line_says_that_every_source_keeps_its_share() -> void:

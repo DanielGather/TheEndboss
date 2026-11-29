@@ -51,7 +51,7 @@ static func create(
 	fight._fireball_stats = FireballCombatStats.from_final_stats(fighter.final_stats)
 	fight._vitals = PlayerVitals.create(fighter.final_stats.max_hp.total)
 	fight._volley = BossFireballVolley.create(assumptions.fireball_config)
-	fight._volley.boost = BossFireballBoost.from_effects(fighter.passive_effects)
+	fight._volley.boost = BossFireballBoost.from_effects(fighter.get_boss_effects())
 	fight._volley.blink_crits = BlinkCritShots.create(fight._volley.boost.crit_shots_after_blink)
 	fight._blink = BlinkAbility.create(assumptions.blink_config)
 	fight._position = assumptions.arena_config.get_player_start_position()

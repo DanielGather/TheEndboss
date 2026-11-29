@@ -13,6 +13,9 @@ const LADDER_PATH: String = "res://src/config/balancing/balancing_ladder.tres"
 const GEAR_MAX_SHARE: float = 0.6
 const TALENTS_MAX_SHARE: float = 0.2
 const PASSIVE_TREE_MAX_SHARE: float = 0.15
+# Entscheidung vom 29.11.2026 (PRD Stäbe/Runen/Passivbaum 0 und 9.4 Schritt 2): „Stab und Runen“
+# ist eine eigene Quelle mit 15 %. Die drei alten Grenzen folgen in Etappe 9 (55 / 18 / 12 %).
+const STAFF_RUNES_MAX_SHARE: float = 0.15
 
 
 func test_the_budget_limits_match_the_decided_values() -> void:
@@ -22,4 +25,7 @@ func test_the_budget_limits_match_the_decided_values() -> void:
 	assert_almost_eq(ladder.talents_max_share, TALENTS_MAX_SHARE, 0.0001, "talents_max_share")
 	assert_almost_eq(
 		ladder.passive_tree_max_share, PASSIVE_TREE_MAX_SHARE, 0.0001, "passive_tree_max_share"
+	)
+	assert_almost_eq(
+		ladder.staff_runes_max_share, STAFF_RUNES_MAX_SHARE, 0.0001, "staff_runes_max_share"
 	)
