@@ -983,3 +983,18 @@ Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist
 - [x] **Etappe 6: Aktives Raster durch Bosse** — *neu*
 - [x] **Etappe 7: Gold in Truhen** — *neu*
 - [x] **Etappe 8: Abschluss** — Regeln-Seite, Töne, Bericht — *neu*
+
+## Stäbe, Runen und großer Passivbaum (PRD_Staebe_Runen_Passivbaum, 29.11.2026)
+
+- [x] **Etappe 0: Vorher-Messung** — `tools/measure_ladder.gd`, Tabelle in NOTES — *neu*
+- [ ] **Etappe 1: Stäbe** — `StaffItemDef`, `StaffConfig`, `StaffTraitDef`, sechs Stäbe, Rezepte, Boss-Beute, Ein-Stab-Regel — *neu*
+- [ ] **Etappe 2: Runen-Daten und Spielstand 27** — *neu*
+- [ ] **Etappe 3: Runen wirken, Budget-Quelle Stab und Runen** — *neu*
+- [ ] **Etappe 3a: Lehrmeister, Resonanz, Blutpakt** — *neu*
+- [ ] **Etappe 3b: Salve, Brennglas** — *neu*
+- [ ] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
+- [ ] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
+- [ ] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
+- [ ] **Etappe 7: Passivbaum-Ansicht** — *neu*
+- [ ] **Etappe 8: Item-Bilder** — *neu*
+- [ ] **Etappe 9: Balancing** — *neu*

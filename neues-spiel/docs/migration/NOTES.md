@@ -1263,3 +1263,36 @@ Etappe 4: Suche (`EncyclopediaSearch`), `EncyclopediaButton` (die Hauptszene hö
 Panels). Spielstand-Schema 25: `meta_progression.found_items` merkt jede je besessene Ausrüstung
 (`FoundItems`); nicht herstellbare Ausrüstung bleibt bis dahin in der Enzyklopädie verdeckt. Was vor
 Schema 25 schon wieder weg war, gilt als nicht gefunden. Die Boss-Auswahl zeigt die Beute weiter.
+
+## Stäbe, Runen und großer Passivbaum (PRD_Staebe_Runen_Passivbaum, ab 29.11.2026)
+
+Neu, ohne Vorbild in TheIdle; Vorbild für Aufbau und Bedienung ist CFBTS (nur gelesen).
+
+### Etappe 0: Vorher-Messung (29.11.2026)
+
+Gemessen mit `tools/measure_ladder.gd` (`godot --headless --path . -s res://tools/measure_ladder.gd
+-- 100 5`: 100 Boss-Kämpfe und 5 Dungeon-Läufe je Zelle, Seeds ab 0), mit dem Kartenpool vor
+diesem PRD und samt dem noch nicht eingecheckten Friedhof. „Stärke“ ist die der Leiter (Boss-Kampf,
+ohne Talente), „mit Talenten“ die des Dungeons. Die Anteile decken sich mit PRD 9.1.
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente |
+|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 189 | 198 | 4.57 | 180 | 50,5 % | 25,8 % | 20,2 % | 3,5 % |
+| Viel gegrindet | 202 | 212 | 5.10 | 185 | 47,1 % | 25,0 % | 24,5 % | 3,3 % |
+| Mittleres Gear | 335 | 407 | 11.38 | 306 | 24,5 % | 48,8 % | 16,2 % | 10,4 % |
+| Deathknight-Gear | 420 | 510 | 13.80 | 395 | 19,6 % | 57,5 % | 13,3 % | 9,6 % |
+| Endgear | 548 | 894 | 31.02 | 542 | 11,2 % | 57,9 % | 11,0 % | 19,9 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (78 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (77 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (223 s) | 0 % (186 s) | 0 % (135 s) | 0 % (132 s) | 60 % (170 s) | 20 % (183 s) | 20 % (169 s) | 0 % (137 s) | 8 % · 52 s · 33 % | 2 % · 59 s · 26 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 67 s · 0 % | 0 % · 64 s · 0 % | 0 % · 46 s · 0 % | 0 % · 45 s · 0 % |
+| Viel gegrindet | 0 % (160 s) | 0 % (151 s) | 0 % (171 s) | 0 % (119 s) | 80 % (280 s) | 20 % (247 s) | 20 % (212 s) | 0 % (103 s) | 29 % · 48 s · 28 % | 0 % · 54 s · 0 % | 0 % · 50 s · 0 % | 0 % · 45 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 64 s · 0 % | 0 % · 64 s · 0 % | 0 % · 46 s · 0 % | 0 % · 45 s · 0 % |
+| Mittleres Gear | 40 % (130 s) | 60 % (212 s) | 20 % (220 s) | 80 % (182 s) | 100 % | 100 % | 100 % | 100 % | 97 % · 30 s · 58 % | 33 % · 54 s · 26 % | 1 % · 49 s · 5 % | 0 % · 48 s · 0 % | 54 % · 121 s · 42 % | 6 % · 66 s · 27 % | 2 % · 53 s · 21 % | 1 % · 56 s · 26 % | 0 % · 47 s · 0 % | 0 % · 74 s · 0 % | 0 % · 62 s · 0 % | 0 % · 52 s · 0 % |
+| Deathknight-Gear | 40 % (182 s) | 0 % (163 s) | 20 % (196 s) | 60 % (180 s) | 100 % | 100 % | 100 % | 100 % | 99 % · 27 s · 74 % | 82 % · 45 s · 54 % | 23 % · 49 s · 43 % | 10 % · 54 s · 19 % | 89 % · 94 s · 60 % | 49 % · 95 s · 44 % | 11 % · 55 s · 36 % | 1 % · 58 s · 28 % | 73 % · 85 s · 23 % | 0 % · 53 s · 0 % | 0 % · 67 s · 0 % | 0 % · 73 s · 0 % |
+| Endgear | 60 % (160 s) | 60 % (173 s) | 60 % (163 s) | 40 % (219 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 23 s · 85 % | 98 % · 38 s · 62 % | 68 % · 46 s · 44 % | 36 % · 56 s · 32 % | 100 % · 78 s · 63 % | 75 % · 83 s · 55 % | 28 % · 72 s · 50 % | 12 % · 64 s · 41 % | 100 % · 73 s · 58 % | 0 % · 47 s · 0 % | 0 % · 60 s · 0 % | 0 % · 67 s · 0 % |
+
+Boss-Zellen: Erfolgsquote · Median der Kampfdauer · Restleben bei Sieg. Dungeon-Zellen:
+Erfolgsquote (erreichte Zeit bei Niederlage). Aufgefallen: Bei nur 5 Läufen je Zelle schwanken die
+Dungeon-Quoten stark, und die Krypta fällt in der Simulation schwerer aus als der Friedhof.
