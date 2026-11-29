@@ -1347,3 +1347,30 @@ Bewusst anders als im PRD:
 
 Die Migration 26 → 27 leert `passive_nodes` schon jetzt, der neue Baum kommt erst in Etappe 6.
 Unbekannte Knoten-IDs fallen beim Laden ohnehin heraus (`PassiveAllocation.keep_connected`).
+
+### Etappe 3: Runen wirken, Start-Sperre, Budget-Quelle (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Schadens-Preise addieren sich** (wie im PRD: `DamageBonusEffect` mit negativem Wert in derselben
+  Summe wie alle Zuschläge). Drei Preis-Runen der Stufe 3 kämen so auf −95 %. Deshalb fällt der
+  Schaden einer Fähigkeit nie unter `UpgradeLimits.min_damage_factor` (neu, Startwert 0,1), im
+  Dungeon und in der Arena.
+- **Der Tag-Filter von `DamageBonusEffect` heißt `affected_tags`** und passt, wenn mindestens ein
+  Tag stimmt (wie bei `AreaBonusEffect`), damit „Schaden mit Flächen und Auren“ ein Effekt ist.
+- **Aufschlag auf die Abklingzeit:** `CooldownCostEffect` (neu, steht in keiner `.tres`). Der
+  `StaffLoadout` addiert die Aufschläge aller wirkenden Runen und erzeugt einen Effekt.
+- **Reihenfolge der Effekte am Feuerball:** Runen → Schlüsselknoten → Talente → Lauf-Upgrades
+  (`GameState.get_mastery_effects`); bisher standen die Talente vor den Schlüsselknoten.
+- **Die Grenze von 8 zusätzlichen Geschossen** (`UpgradeLimits.max_additional_projectiles`) galt
+  bisher nur für den Fächer. Sie gilt jetzt für Fächer und Ring zusammen (PRD 9.5), auch für die
+  Karten, solange es sie noch gibt.
+- **Start-Fähigkeit:** `RunUpgradeState.configure` bekommt sie als Parameter (die Klasse liegt an
+  der gdlint-Grenze von 20 öffentlichen Funktionen), die Welt reicht
+  `GameState.get_start_ability_id()` durch.
+- **Start-Sperre:** `GameState.check_run_start()`; der Dungeon zeigt den Grund in der Statuszeile
+  und im Tooltip des Knopfs, die Boss-Auswahl in einem Label über dem Knopf.
+- **Referenzfiguren** tragen Stab und Runen schon jetzt als Felder (`staff_item_id`,
+  `staff_quality`, `skill_rune_id`, `support_runes`); belegt werden sie in Etappe 9. Bis dahin
+  hat „Stab und Runen“ bei allen sechs Figuren 0 %.
+- In die Spielerstärke gehen nur `power_dps_factor_by_level` und die Faktoren der
+  Stabeigenschaft ein (Zielwerte 1,10 / 1,18 / 1,28 und 1,10; Blutpakt vorläufig 1,25).
