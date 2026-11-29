@@ -99,6 +99,8 @@ var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
+## Mehr zusätzliche Geschosse (Fächer und Ring zusammen) gibt es nicht; -1 = ohne Grenze.
+var max_additional_projectiles: int = -1
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -127,6 +129,7 @@ func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
 	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
 	_min_damage_factor = limits.min_damage_factor
+	max_additional_projectiles = limits.max_additional_projectiles
 
 
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
