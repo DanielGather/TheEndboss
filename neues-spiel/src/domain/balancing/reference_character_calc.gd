@@ -5,12 +5,14 @@ extends RefCounted
 ## `PassiveAllocation`, `PlayerPower`, `PowerBreakdown`). Reine Funktionen (Regel 5).
 
 
-## Die Endwerte der Figur, wahlweise ohne Ausrüstung oder ohne Passivbaum (für die Aufteilung).
+## Die Endwerte der Figur, wahlweise ohne Ausrüstung, ohne Passivbaum oder ohne den Lebenspreis
+## ihres Stabs (für die Aufteilung).
 static func compute_stats(
 	figure: ReferenceCharacterDef,
 	content: GameContent,
 	with_gear: bool = true,
-	with_passive_tree: bool = true
+	with_passive_tree: bool = true,
+	with_staff: bool = true
 ) -> FinalStats:
 	var grid: Array[GridItemEntry] = []
 	var upgrades: Dictionary[String, int] = {}
@@ -30,6 +32,9 @@ static func compute_stats(
 		var tree := PassiveTree.build(content.passive_tree)
 		passive_bonus = PassiveAllocation.compute_bonus(tree, figure.passive_nodes)
 		passive_percent = PassiveAllocation.compute_percent_bonus(tree, figure.passive_nodes)
+	var loadout := get_staff_loadout(figure, content) if with_staff else null
+	if loadout != null:
+		passive_percent = loadout.with_percent_stats(passive_percent)
 	return CharacterStats.compute_final_stats(
 		grid, upgrades, content, qualities, passive_bonus, passive_percent, frame_types
 	)
@@ -129,13 +134,14 @@ static func compute_breakdown(
 	figure: ReferenceCharacterDef, content: GameContent
 ) -> PowerBreakdown:
 	return PowerBreakdown.compute(
-		compute_stats(figure, content, false, false),
-		compute_stats(figure, content, true, false),
-		compute_stats(figure, content),
+		compute_stats(figure, content, false, false, false),
+		compute_stats(figure, content, true, false, false),
+		compute_stats(figure, content, true, true, false),
 		get_talent_nodes(figure, content),
 		content.dungeon.abilities.fireball,
 		content.character_config,
 		content.dungeon.power,
 		get_passive_nodes(figure, content),
-		get_staff_loadout(figure, content)
+		get_staff_loadout(figure, content),
+		compute_stats(figure, content)
 	)

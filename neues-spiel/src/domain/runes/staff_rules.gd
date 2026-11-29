@@ -55,9 +55,11 @@ static func check_enters_container(
 	)
 
 
-## Wie oft dieselbe Unterstützungs-Rune in diesem Stab stecken darf.
-static func max_copies_of_support(_staff: StaffItemDef) -> int:
-	return 1
+## Wie oft dieselbe Unterstützungs-Rune in diesem Stab stecken darf: einmal, mit der
+## Stabeigenschaft Resonanz so oft, wie sie sagt.
+static func max_copies_of_support(staff: StaffItemDef) -> int:
+	var duplicate_trait := staff.staff_trait as StaffTraitDuplicateSupport
+	return duplicate_trait.max_copies if duplicate_trait != null else 1
 
 
 ## Dürfen diese Instanzen den Besitz verlassen (zerstören, verkaufen, einschmelzen)? Fehlschlag

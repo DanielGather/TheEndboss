@@ -70,7 +70,8 @@ func test_staff_and_runes_above_their_share_are_reported() -> void:
 		PowerBreakdown.Source.STAFF_RUNES
 	)
 
-	assert_gt(share, 0.2, "drei Runen der Stufe 3 geben spürbar Stärke")
+	# Der Blutpakt des Knochenzepters kostet 45 % Leben; unterm Strich bleibt spürbar Stärke.
+	assert_gt(share, 0.1, "drei Runen der Stufe 3 geben spürbar Stärke")
 	assert_eq(
 		PowerBudget.check(_content),
 		(

@@ -24,6 +24,10 @@ var effects: Array[AbilityUpgradeEffect] = []
 var power_dps_factor: float = 1.0
 ## Nur für die Spielerstärke: Faktor auf das effektive Leben.
 var power_ehp_factor: float = 1.0
+## Abzug vom maximalen Leben als Anteil (0 = keiner, -0,3 = 30 % weniger): der Lebenspreis der
+## Stabeigenschaft Blutpakt je wirkender Rune. Er zählt wie die Prozent-Werte der Schlüsselknoten
+## (`with_percent_stats`).
+var max_hp_percent: float = 0.0
 
 
 func _init() -> void:
@@ -78,7 +82,7 @@ static func build(
 		var rune := catalog.get_support_rune(socketed.rune_id)
 		if rune == null or slot_index >= slot_count:
 			continue
-		var level := mini(socketed.level, catalog.config.max_level)
+		var level := mini(socketed.level + _get_level_bonus(staff_def), catalog.config.max_level)
 		loadout.runes.append(
 			LoadoutRune.create(
 				rune, slot_index, socketed.level, level, rune.fits_tags(ability_tags)
@@ -102,12 +106,37 @@ func get_active_runes() -> Array[LoadoutRune]:
 	return active
 
 
+## Die Prozent-Werte für die Endwerte: `base` (z. B. die des Passivbaums, `null` = keine) plus
+## der Lebenspreis dieses Aufbaus. `base` bleibt unverändert.
+func with_percent_stats(base: StatBlock) -> StatBlock:
+	var combined := StatBlock.new()
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		combined.set_value(stat_key, base.get_value(stat_key) if base != null else 0.0)
+	combined.set_value(
+		Stats.StatKey.MAX_HP, combined.get_value(Stats.StatKey.MAX_HP) + max_hp_percent
+	)
+	return combined
+
+
+## Haben die Runen in diesem Stab ihren Schadens- und Abklingzeit-Preis? Der Blutpakt erlässt ihn.
+func has_rune_prices() -> bool:
+	return not staff.staff_trait is StaffTraitLifePrice
+
+
 ## Der Aufschlag auf die Abklingzeit aus allen wirkenden Runen in Prozent (sie werden addiert).
 func get_cooldown_cost_percent() -> float:
+	if not has_rune_prices():
+		return 0.0
 	var cost_percent := 0.0
 	for loadout_rune in get_active_runes():
 		cost_percent += loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
 	return cost_percent
+
+
+## Um wie viele Stufen die Runen in diesem Stab höher wirken (Stabeigenschaft Lehrmeister).
+static func _get_level_bonus(staff_def: StaffItemDef) -> int:
+	var level_trait := staff_def.staff_trait as StaffTraitRuneLevelBonus
+	return level_trait.level_bonus if level_trait != null else 0
 
 
 func _collect_effects() -> void:
@@ -119,11 +148,14 @@ func _collect_effects() -> void:
 		effects.append(loadout_rune.rune.get_effect(loadout_rune.level))
 		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
 		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
-		if damage_cost > 0.0:
+		if damage_cost > 0.0 and has_rune_prices():
 			var price := DamageBonusEffect.new()
 			price.percent = -damage_cost
 			prices.append(price)
 	effects.append_array(prices)
+	var life_price := staff.staff_trait as StaffTraitLifePrice
+	if life_price != null:
+		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()
 	var cooldown_cost := get_cooldown_cost_percent()
 	if cooldown_cost > 0.0:
 		effects.append(CooldownCostEffect.create(cooldown_cost))

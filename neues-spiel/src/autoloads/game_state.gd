@@ -196,7 +196,7 @@ func get_final_stats() -> FinalStats:
 		game_content,
 		save_data.item_qualities,
 		_compute_meta_bonus(),
-		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes()),
+		_compute_percent_bonus(),
 		save_data.meta_progression.frame_types,
 		save_data.meta_progression.item_refinements,
 		save_data.holdings.growth.active_rows
@@ -1870,6 +1870,16 @@ func _commit_passive_plan(plan: Outcome) -> Outcome:
 ## Die flachen Boni der vergebenen Knoten des Passivbaums.
 func _compute_meta_bonus() -> StatBlock:
 	return PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+
+
+## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums und der Lebenspreis des
+## Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
+func _compute_percent_bonus() -> StatBlock:
+	var passive_percent := PassiveAllocation.compute_percent_bonus(
+		_passive_tree, get_allocated_passive_nodes()
+	)
+	var loadout := get_staff_loadout() as StaffLoadout
+	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
 
 
 func _commit(updated_save_data: SaveData) -> void:

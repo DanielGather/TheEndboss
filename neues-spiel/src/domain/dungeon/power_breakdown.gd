@@ -38,7 +38,8 @@ var _shares: Dictionary[Source, float] = {}
 ## Die Aufteilung. `base_stats` sind die Endwerte ohne Ausrüstung und Passivbaum, `gear_stats`
 ## mit Ausrüstung, `full_stats` mit Ausrüstung und Passivbaum; `talent_nodes` die gewählten
 ## Talente, `passive_nodes` die vergebenen Knoten des Passivbaums (ihre Features zählen zum Baum),
-## `loadout` der Aufbau des Stabs (`null` = ohne Stab).
+## `loadout` der Aufbau des Stabs (`null` = ohne Stab), `staff_stats` die Endwerte mit dem, was
+## der Stab an ihnen ändert (der Lebenspreis des Blutpakts; `null` = wie `full_stats`).
 static func compute(
 	base_stats: FinalStats,
 	gear_stats: FinalStats,
@@ -48,7 +49,8 @@ static func compute(
 	character_config: CharacterConfig,
 	config: PowerConfig,
 	passive_nodes: Array[PassiveNode] = [],
-	loadout: StaffLoadout = null
+	loadout: StaffLoadout = null,
+	staff_stats: FinalStats = null
 ) -> PowerBreakdown:
 	var no_talents: Array[MasteryNodeDef] = []
 	var steps: Array[float] = [
@@ -61,7 +63,13 @@ static func compute(
 			full_stats, ability_def, character_config, config, talent_nodes, passive_nodes
 		),
 		PlayerPower.measure_raw(
-			full_stats, ability_def, character_config, config, talent_nodes, passive_nodes, loadout
+			staff_stats if staff_stats != null else full_stats,
+			ability_def,
+			character_config,
+			config,
+			talent_nodes,
+			passive_nodes,
+			loadout
 		),
 	]
 	var breakdown := PowerBreakdown.new()
