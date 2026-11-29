@@ -1383,3 +1383,19 @@ Schlüsselknoten); die Grenzen der Charakterwerte halten das Leben über 0. In d
 Stärke zählt er zur Quelle „Stab und Runen“ (`PowerBreakdown` bekommt dafür die Endwerte mit Stab
 als eigenen Schritt). Im Resonanz-Stab wirkt eine zweite Rune Glutbersten nicht (die Explosion
 gibt es nur einmal), hat aber auch keinen Preis.
+
+### Etappe 3b: Salve und Brennglas (29.11.2026)
+
+Beide Eigenschaften kommen als Effekt aus dem `StaffLoadout` (`VolleyCastEffect`,
+`FocusedProjectilesEffect`, stehen in keiner `.tres`) und laufen durch dieselbe Summe wie alle
+Effekte; Welt und Arena brauchen keine eigene Verdrahtung, und die Simulation bekommt sie von
+selbst.
+- **Salve:** `CastPattern` (Domain) entscheidet die Abklingzeit nach jedem Schuss. Bewusst anders
+  als der Wortlaut „lädt dreimal so lang“: Nach der Salve lädt der Stab 3 × Abklingzeit **minus**
+  die beiden kurzen Abstände, damit über eine Salve genau so viel Zeit vergeht wie für drei
+  gleichmäßige Schüsse (Prüfschritt „gleicher Schaden pro Sekunde“). Ist die Abklingzeit kürzer
+  als der Abstand der Salve, gilt die Abklingzeit. Der Schadensbonus (+15 %) zählt in dieselbe
+  Summe wie alle Schadens-Zuschläge.
+- **Brennglas:** `AbilityProjectilePlan.delay_ms`; die gebündelten Geschosse haben Winkel 0 und
+  starten je `shot_delay_ms` (Startwert 80 ms) nacheinander. In der Arena zählt jedes als eigener
+  Feuerball (Treffer und Fehlschuss), anders als der Zwilling des Zwillingsfeuers.
