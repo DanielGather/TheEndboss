@@ -91,7 +91,9 @@ static func compute(
 		tally.pierce_hit_limit,
 		tally.explosion_radius_px,
 		tally.explosion_damage_multiplier,
-		tally.fireball_talents
+		tally.fireball_talents,
+		tally.volley_shots,
+		tally.volley_interval_ms
 	)
 
 
@@ -113,9 +115,27 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
 			if limit >= 0 and plans.size() - 1 >= limit:
-				return plans
+				return _focused(plans, tally.focused_projectile_delay_ms)
 			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
-	return plans
+	return _focused(plans, tally.focused_projectile_delay_ms)
+
+
+## Mit der Stabeigenschaft Brennglas (`delay_ms` über 0) fliegen die zusätzlichen Geschosse nicht
+## im Fächer oder Ring, sondern nacheinander in die Richtung des ersten: Winkel 0, jedes um
+## `delay_ms` später als das davor. Ohne sie bleiben die Pläne, wie sie sind.
+static func _focused(
+	plans: Array[AbilityProjectilePlan], delay_ms: float
+) -> Array[AbilityProjectilePlan]:
+	if delay_ms <= 0.0:
+		return plans
+	var focused: Array[AbilityProjectilePlan] = []
+	for plan_index in plans.size():
+		focused.append(
+			AbilityProjectilePlan.create(
+				0.0, plans[plan_index].damage_multiplier, delay_ms * plan_index
+			)
+		)
+	return focused
 
 
 ## Verteilt N Projektile eines Fächers symmetrisch über [-angle, +angle]: bei 2 sind es exakt

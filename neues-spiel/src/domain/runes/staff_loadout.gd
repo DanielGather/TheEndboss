@@ -16,7 +16,8 @@ var skill_rune: SkillRuneDef
 ## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
 var runes: Array[LoadoutRune] = []
 ## Was die wirkenden Runen an der Fertigkeit ändern, in fester Reihenfolge: die Wirkung jeder Rune
-## nach Platz, dann die Schadens-Preise, dann der zusammengezählte Aufschlag auf die Abklingzeit.
+## nach Platz, dann die Schadens-Preise, dann Schussrhythmus oder Bündelung der Stabeigenschaft,
+## dann der zusammengezählte Aufschlag auf die Abklingzeit.
 ## Sie gelten nur für die Fähigkeit der Fertigkeits-Rune und stehen vor Schlüsselknoten und
 ## Talenten.
 var effects: Array[AbilityUpgradeEffect] = []
@@ -153,6 +154,12 @@ func _collect_effects() -> void:
 			price.percent = -damage_cost
 			prices.append(price)
 	effects.append_array(prices)
+	if staff.staff_trait is StaffTraitVolley:
+		effects.append(VolleyCastEffect.create(staff.staff_trait as StaffTraitVolley))
+	if staff.staff_trait is StaffTraitFocusedProjectiles:
+		effects.append(
+			FocusedProjectilesEffect.create(staff.staff_trait as StaffTraitFocusedProjectiles)
+		)
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:
 		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()

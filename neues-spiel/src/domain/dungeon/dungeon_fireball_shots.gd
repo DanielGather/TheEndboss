@@ -67,6 +67,7 @@ func launch_shot(
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	for flight in flights:
 		flight.lifesteal_coefficient *= _lifesteal_factor
+	flights = _hold_back_delayed(flights)
 	var relic_flights := _launch_relic_shots(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
 		launch_volley(flights)
@@ -158,6 +159,21 @@ func _launch_relic_shots(
 	)
 	_pending_twins.append(twin)
 	return mirror
+
+
+## Die Feuerbälle, die sofort fliegen; wer später startet (Stabeigenschaft Brennglas,
+## `FireballFlight.launch_delay_ms`), wartet wie der Zwilling des Zwillingsfeuers auf seinen Start.
+func _hold_back_delayed(flights: Array[FireballFlight]) -> Array[FireballFlight]:
+	var immediate: Array[FireballFlight] = []
+	for flight in flights:
+		if flight.launch_delay_ms <= 0.0:
+			immediate.append(flight)
+			continue
+		var delayed := PendingTwin.new()
+		delayed.remaining_ms = flight.launch_delay_ms
+		delayed.flights = [flight] as Array[FireballFlight]
+		_pending_twins.append(delayed)
+	return immediate
 
 
 ## Lässt die Feuerbälle einer Salve fliegen (alle an der Stabspitze, je mit eigener Richtung).

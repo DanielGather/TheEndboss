@@ -75,7 +75,10 @@ func test_removing_the_rune_takes_its_effect_away() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_signal_emit_count(game_state, "stats_changed", 2)
-	assert_true(game_state.get_boss_ability_effects().is_empty())
+	# Der Eisenstab der Salve bringt weiter seinen Rhythmus mit; der Durchschlag der Rune ist weg.
+	assert_eq(
+		AbilityEffectTally.from_effects(game_state.get_boss_ability_effects()).pierce_hit_limit, 0
+	)
 
 
 func test_runes_do_nothing_while_the_staff_lies_in_the_storage() -> void:

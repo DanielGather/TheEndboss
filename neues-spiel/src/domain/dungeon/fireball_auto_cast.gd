@@ -7,6 +7,8 @@ extends RefCounted
 ## effektiven Werte (die Cast-Animation gibt den Feuerball später frei). Zustand eines Laufs.
 
 var cooldown: AbilityCooldown = AbilityCooldown.new()
+## Der Schussrhythmus (gleichmäßig oder die Salve eines Stabs, aus den effektiven Werten).
+var pattern: CastPattern = CastPattern.new()
 
 
 ## Ein Schritt (das gedeckelte Delta in Millisekunden) von der Figur `origin` aus. Gibt das Ziel
@@ -23,5 +25,7 @@ func advance(
 		cooldown.tick(delta_ms)
 	if target == null or not cooldown.is_ready():
 		return null
-	cooldown.start_ms(stats.cooldown_ms)
+	cooldown.start_ms(
+		pattern.next_cooldown_ms(stats.cooldown_ms, stats.volley_shots, stats.volley_interval_ms)
+	)
 	return target

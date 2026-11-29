@@ -23,6 +23,10 @@ var explosion_radius: float = 0.0
 var explosion_damage_multiplier: float = 1.0
 ## So viele Schüsse nach einem Blink sind kritisch (Blinkfeuer); 0 = keine.
 var crit_shots_after_blink: int = 0
+## Schüsse je Salve (Stabeigenschaft Salve, `CastPattern`); 1 = gleichmäßiger Rhythmus.
+var volley_shots: int = 1
+## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
+var volley_interval_ms: float = 0.0
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -42,6 +46,8 @@ static func from_effects(
 	boost.explosion_radius = tally.explosion_radius_px
 	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
 	boost.crit_shots_after_blink = tally.crit_shots_after_blink
+	boost.volley_shots = tally.volley_shots
+	boost.volley_interval_ms = tally.volley_interval_ms
 	return boost
 
 

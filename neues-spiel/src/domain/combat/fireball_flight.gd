@@ -44,6 +44,9 @@ var lifesteal_coefficient: float = 1.0
 var explosion_lifesteal_coefficient: float = 1.0
 ## Ist das der zweite Feuerball des Zwillingsfeuers (Kunstwerk-Effekt)? Er ist kein Fehlschuss.
 var is_twin: bool = false
+## Wie viel später als sein Schuss dieser Feuerball startet, in Millisekunden (Stabeigenschaft
+## Brennglas); 0 = zugleich.
+var launch_delay_ms: float = 0.0
 ## Ist das ein Glutkern-Feuerball (Kunstwerk-Effekt, größer und heller, explodiert)?
 var is_ember_core: bool = false
 ## Wie groß und wie hell das Geschoss aussieht (1 = normal); Glutkern setzt die Werte aus seiner

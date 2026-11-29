@@ -101,6 +101,13 @@ var crit_shots_after_blink: int = 0
 var fireball_talents: FireballTalents = FireballTalents.new()
 ## Mehr zusätzliche Geschosse (Fächer und Ring zusammen) gibt es nicht; -1 = ohne Grenze.
 var max_additional_projectiles: int = -1
+## Schüsse je Salve (Stabeigenschaft Salve); 1 = gleichmäßiger Rhythmus.
+var volley_shots: int = 1
+## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
+var volley_interval_ms: float = 0.0
+## Zeitversatz zwischen gebündelten Geschossen in Millisekunden (Stabeigenschaft Brennglas): Die
+## zusätzlichen Geschosse fliegen nacheinander in die Richtung des ersten. 0 = Fächer und Ring.
+var focused_projectile_delay_ms: float = 0.0
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -160,6 +167,15 @@ func add_cooldown_factor(factor: float) -> void:
 
 func add_projectile_speed_factor(factor: float) -> void:
 	projectile_speed_multiplier *= factor
+
+
+func set_volley(shots: int, interval_ms: float) -> void:
+	volley_shots = shots
+	volley_interval_ms = interval_ms
+
+
+func set_focused_projectiles(delay_ms: float) -> void:
+	focused_projectile_delay_ms = delay_ms
 
 
 func add_damage_bonus(percent: float) -> void:
