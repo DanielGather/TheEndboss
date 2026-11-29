@@ -9,7 +9,8 @@ const PanelScene = preload("res://src/features/dungeon/panel/dungeon_panel.tscn"
 
 func before_each() -> void:
 	super.before_each()
-	start_game_with(SaveData.create_new(game_content))
+	# Mit Stab und Fertigkeits-Rune: Ohne sie ist jeder Start gesperrt.
+	start_game_with(SaveFixture.with_staff(SaveData.create_new(game_content), game_content))
 	game_content.dungeon.dev_config.show_dummy_dungeon = true
 
 

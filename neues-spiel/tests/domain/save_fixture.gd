@@ -40,6 +40,26 @@ static func load_content() -> GameContent:
 	return content
 
 
+## Der Spielstand mit einem Lehrlingsstab samt Fertigkeits-Rune im aktiven Raster (Instanz
+## "test-staff", an der ersten freien Stelle): Ohne ihn startet kein Lauf und kein Boss-Kampf.
+static func with_staff(save_data: SaveData, content: GameContent) -> SaveData:
+	var active_def := save_data.holdings.get_container_def(ContainerIds.ACTIVE, content)
+	var addition := InventoryGrid.add_item_to_grid(
+		save_data.active_grid,
+		active_def.size,
+		content.get_item_shapes_by_item_id(),
+		"novice_staff",
+		"test-staff",
+		active_def.frames_as_outline
+	)
+	var rune_set := StaffRuneSet.create(content.staff_config.starter_skill_rune_id)
+	return save_data.with_active_grid((addition as GridAddition).entries).with_meta_progression(
+		save_data.meta_progression.with_staff_runes(
+			save_data.meta_progression.staff_runes.with_set("test-staff", rune_set)
+		)
+	)
+
+
 ## Der Bestand mit diesen Materialien als Stapel (Menge je Item-ID), abgelegt wie Beute: erst in
 ## passende Taschen, dann im Lager. Ersetzt das alte Mengen-Inventar der Tests.
 static func holdings_with(

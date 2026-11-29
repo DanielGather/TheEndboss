@@ -40,6 +40,10 @@ const RUNE_SLOT_OCCUPIED: String = "RUNE_SLOT_OCCUPIED"
 const RUNE_SLOT_EMPTY: String = "RUNE_SLOT_EMPTY"
 const RUNE_DUPLICATE_SUPPORT: String = "RUNE_DUPLICATE_SUPPORT"
 const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
+## Ein Lauf oder Boss-Kampf soll ohne Stab im aktiven Raster starten.
+const RUN_NO_STAFF: String = "RUN_NO_STAFF"
+## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.
+const RUN_NO_SKILL_RUNE: String = "RUN_NO_SKILL_RUNE"
 ## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.

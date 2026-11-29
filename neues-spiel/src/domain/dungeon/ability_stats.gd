@@ -73,7 +73,7 @@ static func compute(
 
 	# Gilt für jeden Schuss gleichermaßen (auch für die zusätzlichen Projektile), weil deren
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
-	var damage_per_hit := base_damage_per_hit * (1.0 + tally.damage_bonus_percent / 100.0)
+	var damage_per_hit := base_damage_per_hit * tally.get_damage_factor()
 
 	return EffectiveAbilityStats.create(
 		damage_per_hit,

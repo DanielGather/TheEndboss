@@ -74,7 +74,9 @@ func _ready() -> void:
 	rng.randomize()
 	_volley = BossFireballVolley.create(fireball_config)
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
-	boost = BossFireballBoost.from_effects(GameState.get_passive_fireball_effects())
+	boost = BossFireballBoost.from_effects(
+		GameState.get_boss_ability_effects(), GameState.get_upgrade_limits()
+	)
 	blink_crits = BlinkCritShots.create(boost.crit_shots_after_blink)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)

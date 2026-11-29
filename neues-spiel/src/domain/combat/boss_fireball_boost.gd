@@ -25,10 +25,14 @@ var explosion_damage_multiplier: float = 1.0
 var crit_shots_after_blink: int = 0
 
 
-static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBoost:
-	var tally := AbilityEffectTally.from_effects(effects)
+## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
+## die Preise der Runen nie unter den Mindestanteil.
+static func from_effects(
+	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null
+) -> BossFireballBoost:
+	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
-	boost.damage_factor = 1.0 + tally.damage_bonus_percent / 100.0
+	boost.damage_factor = tally.get_damage_factor()
 	boost.cooldown_multiplier = tally.cooldown_multiplier
 	boost.speed_factor = (
 		(1.0 + tally.projectile_speed_bonus_percent / 100.0) * tally.projectile_speed_multiplier

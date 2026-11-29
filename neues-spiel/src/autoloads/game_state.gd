@@ -1412,11 +1412,61 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
 	if tree == null:
 		return [] as Array[AbilityUpgradeEffect]
-	var effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
-	# Die Schlüsselknoten des Passivbaums geben dem Feuerball Features wie ein Talent.
-	if ability_id == AbilityHit.SOURCE_FIREBALL:
-		effects.append_array(get_passive_fireball_effects())
+	var talent_effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	if ability_id != AbilityHit.SOURCE_FIREBALL:
+		return talent_effects
+	# Erst die Runen im Stab, dann die Schlüsselknoten des Passivbaums, dann die Talente (PRD
+	# Stäbe/Runen/Passivbaum 5.5).
+	var effects := get_boss_ability_effects()
+	effects.append_array(talent_effects)
 	return effects
+
+
+## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Runen im Stab, dann die Features der
+## Schlüsselknoten. Talente gelten dort nicht.
+func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout != null:
+		effects.append_array(loadout.effects)
+	effects.append_array(get_passive_fireball_effects())
+	return effects
+
+
+## Der Aufbau des Stabs im aktiven Raster (`StaffLoadout`); ohne Stab oder Fertigkeits-Rune ein
+## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE.
+func get_staff_loadout() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return StaffLoadout.from_active_grid(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		save_data.item_qualities,
+		game_content
+	)
+
+
+## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen: die der Fertigkeits-Rune im Stab; ohne
+## Aufbau die Start-Fähigkeit.
+func get_start_ability_id() -> DungeonAbility.Id:
+	var loadout := get_staff_loadout() as StaffLoadout
+	return loadout.get_start_ability_id() if loadout != null else DungeonAbility.BASE_ABILITY
+
+
+## Die Grenzen der Upgrades (kürzeste Abklingzeit, kleinster Schaden); `null` ohne Inhalt.
+func get_upgrade_limits() -> UpgradeLimits:
+	if game_content == null or game_content.dungeon == null:
+		return null
+	return game_content.dungeon.dungeon_config.upgrade_limits
+
+
+## Darf ein Lauf oder Boss-Kampf starten? Nur mit einem Stab samt Fertigkeits-Rune im aktiven
+## Raster; der Fehlschlag nennt den Grund für den Start-Knopf.
+func check_run_start() -> Outcome:
+	if game_content == null or game_content.staff_config == null:
+		return Outcome.success()
+	return get_staff_loadout()
 
 
 ## Die Features der vergebenen Schlüsselknoten für den Feuerball, im Dungeon und im Boss-Kampf

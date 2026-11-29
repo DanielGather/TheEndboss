@@ -166,6 +166,8 @@ func _show_detail(animated: bool) -> void:
 	)
 	var bar := _detail_window.get_bar()
 	bar.show_choice(choice)
+	var start_check := GameState.check_run_start()
+	bar.show_start_block("" if start_check.is_ok else start_check.message)
 	bar.show_tiers(dungeon.min_tier, maxi(highest, dungeon.min_tier), dungeon.max_tier, tier)
 	bar.show_selectable_modifiers(
 		dungeon_content.get_selectable_modifiers(), _get_chosen_modifier_ids(dungeon)

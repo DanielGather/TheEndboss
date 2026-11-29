@@ -14,8 +14,12 @@ extends Resource
 @export var additional_projectiles_format: String = "+{count} Feuerbälle (±{angle}°)"
 ## Kürzere Abklingzeit; Platzhalter `{percent}`.
 @export var cooldown_reduction_format: String = "−{percent} % Abklingzeit"
+## Längere Abklingzeit (der Preis einer Rune); Platzhalter `{percent}`.
+@export var cooldown_cost_format: String = "+{percent} % Abklingzeit"
 ## Mehr Schaden in Prozent; Platzhalter `{percent}`.
 @export var damage_bonus_format: String = "+{percent} % Schaden"
+## Weniger Schaden in Prozent (der Preis einer Rune oder eines Knotens); Platzhalter `{percent}`.
+@export var damage_penalty_format: String = "−{percent} % Schaden"
 ## Mehr Grundschaden; Platzhalter `{amount}`.
 @export var flat_damage_bonus_format: String = "+{amount} Grundschaden"
 ## Schnellere Projektile; Platzhalter `{percent}`.
@@ -164,7 +168,13 @@ func describe_cooldown_reduction(percent: float) -> String:
 	return cooldown_reduction_format.format({"percent": format_number(percent)})
 
 
+func describe_cooldown_cost(percent: float) -> String:
+	return cooldown_cost_format.format({"percent": format_number(percent)})
+
+
 func describe_damage_bonus(percent: float) -> String:
+	if percent < 0.0:
+		return damage_penalty_format.format({"percent": format_number(-percent)})
 	return damage_bonus_format.format({"percent": format_number(percent)})
 
 

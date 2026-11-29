@@ -871,7 +871,9 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 		_content.find_active_modifiers(_dungeon, tier, _chosen_modifier_ids)
 	)
 	_run.get_leveling().get_upgrades().configure(
-		_content.abilities.upgrades, _content.abilities.get_ability_tags()
+		_content.abilities.upgrades,
+		_content.abilities.get_ability_tags(),
+		GameState.get_start_ability_id()
 	)
 	_run.get_leveling().get_upgrades().apply_run_modifiers(_run_modifiers)
 	_enemy_scaling = RunEnemyScaling.create(

@@ -105,6 +105,7 @@ var _additive_cooldown_percent: float = 0.0
 var _has_additional_projectiles: bool = false
 var _has_ring: bool = false
 var _has_explosion: bool = false
+var _min_damage_factor: float = 0.0
 
 
 ## Die Summe über die Effekte in der Reihenfolge der Wahl (dieselbe ID mehrfach = Stapel).
@@ -120,10 +121,18 @@ static func from_effects(
 	return tally
 
 
-## Hält Abklingzeit und zusätzliche Projektile in den Grenzen (PRD_Dungeon_Skalierung 12).
+## Hält Abklingzeit, zusätzliche Projektile und den Schaden in den Grenzen
+## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen).
 func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
 	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
+	_min_damage_factor = limits.min_damage_factor
+
+
+## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
+## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`.
+func get_damage_factor() -> float:
+	return maxf(_min_damage_factor, 1.0 + damage_bonus_percent / 100.0)
 
 
 ## Multiplikative Stapel multiplizieren den Faktor, additive addieren ihre Prozente (Faktor =
