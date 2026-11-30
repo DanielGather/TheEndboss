@@ -1,6 +1,10 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Runen sind in der Simulation gemessen und eingestellt. Durchbohren und Glutbersten kosten jetzt Schaden je Geschoss, Mehrfachprojektile, Feuerring und Schnellfeuer haben neue Preise. Die Schadens-Preise mehrerer Runen multiplizieren sich (30 % und 50 % lassen 35 % übrig)
+- Geändert: Brennglas gibt den gebündelten Geschossen mehr Schaden (46 % statt 30 %)
+- Geändert: Geschoss-Knoten im Passivbaum geben etwas weniger (kleine Knoten +0,5 %, Zielwasser +3 %, Meisterschütze +4 %, Scharfschütze 16 %)
+- Behoben: Ein Feuerball, der einen Gegner durchschlagen hat und danach die Arena verlässt, zählt nicht mehr als Fehlschuss und heilt den Warlock nicht
 - Behoben: Ein Geschoss, das den Boss durchschlägt und danach die Arena verlässt, zählt nicht mehr als Fehlschuss. Der Warlock heilte sich daran und war mit Durchschlag kaum zu besiegen
 - Neu: Jedes Ausrüstungsteil, jeder Stab und jede Rune hat ein eigenes gezeichnetes Bild. Im Raster füllt es die ganze Form und dreht und spiegelt sich mit dem Teil
 - Neu: Passivbaum mit Suche (Strg+F): Treffer leuchten, der Rest wird dunkel, daneben steht die Zahl der Treffer

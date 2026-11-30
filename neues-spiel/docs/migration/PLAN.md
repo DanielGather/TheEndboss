@@ -998,8 +998,8 @@ stehen in keinem Commit des Branches.
 - [x] **Etappe 3a: Lehrmeister, Resonanz, Blutpakt** — *neu*
 - [x] **Etappe 3b: Salve, Brennglas** — *neu*
 - [x] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
-- [ ] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
+- [x] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
 - [x] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
 - [x] **Etappe 7: Passivbaum-Ansicht** — *neu*
 - [x] **Etappe 8: Item-Bilder** — *neu*
-- [ ] **Etappe 9: Balancing** — *neu*
+- [ ] **Etappe 9: Balancing** — gemessen und eingestellt (Runen-Faktoren, Grenzen 55 / 18 / 12 / 15 %, Referenzfiguren, Nachher-Tabelle in NOTES); **offen:** Daniels Freigabe für Zielstärken der Bosse, empfohlene Stärke der Dungeon-Stufen und den Ausgleich der drei Karten — *neu*

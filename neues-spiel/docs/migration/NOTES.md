@@ -1552,3 +1552,128 @@ mit gedrehten Teilen, Lager mit allen Ausrüstungsarten und Stäben).
   sind höchstens 2 % der Pixel gezeichnet, in belegten mindestens 2 %.
 - Laut dem Agenten, der gezeichnet hat, am schwächsten: Schultern, Kupferhut, Beinschienen. Im
   Raster sind sie gut zu erkennen; nachzeichnen ginge über `tools/bake_item_icons.gd`.
+
+### Etappe 9: Balancing (30.11.2026)
+
+**Stand: gemessen und eingestellt; die Zielstärken der Bosse und die empfohlene Stärke der
+Dungeon-Stufen sind unverändert und warten auf Daniels Freigabe (PRD 9.4, Schritt 5).**
+
+**Messweg (PRD 9.2).** `tools/measure_runes.gd` lässt die Figur „Deathknight-Gear“ mit dem
+Lehrlingsstab gegen den Warlock (Stufe 1, 300 Kämpfe) und in die Krypta (Stufe 1, 8 Läufe von 120 s)
+laufen, einmal ohne und einmal mit der Rune, und teilt den ausgeteilten Schaden pro Sekunde. Die
+Figur ist dabei unverwundbar (1 000 000 Leben) und zieht keine Karten, sonst misst man Rauschen
+statt Runen. Der Faktor einer Rune ist das Mittel aus Boss und Dungeon. Eingestellt wurde über den
+Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
+
+| Rune | Preis je Stufe | Faktor Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|---|
+| Mehrfachprojektile | −47 / −50 / −55 % Schaden (PRD: 30 / 40 / 30) | 1,09 | 1,20 | 1,28 |
+| Durchbohren | −23 / −24 / −21 % Schaden (PRD: keiner) | 1,12 | 1,22 | 1,30 |
+| Feuerring | −41 / −44 / −45 % Schaden (PRD: 25 / 35 / 45) | 1,12 | 1,20 | 1,29 |
+| Glutbersten | −34 / −33 / −30 % Schaden (PRD: keiner) | 1,10 | 1,18 | 1,29 |
+| Schnelle Geschosse | keiner | 1,12 | 1,18 | 1,24 |
+| Schwere Glut | +15 / +20 / +25 % Abklingzeit | 1,10 | 1,16 | 1,24 |
+| Schnellfeuer | −5 / −10 / −16 % Schaden (PRD: 10 / 15 / 20) | 1,10 | 1,19 | 1,28 |
+
+| Stabeigenschaft | Faktor | Anmerkung |
+|---|---|---|
+| Lehrmeister | 1,00 | Zählt über die höhere Stufe der Runen, nicht über einen eigenen Faktor. |
+| Resonanz | 1,00 | Gemessen 0,99: Die zweite gleiche Rune bringt nicht mehr als eine andere Rune. Ziel waren rund 10 %. Offen für Daniel. |
+| Salve | 1,08 | |
+| Brennglas | 1,07 | Dafür `extra_damage_percent` von 30 auf 46 gehoben. |
+| Blutpakt | 1,47 | Keine Preise; dazu −15 % Leben je Rune (`power_ehp_factor` über das Leben). |
+
+**Bewusst anders als im PRD:**
+- **Durchbohren und Glutbersten haben einen Schadens-Preis.** Ohne Preis lagen sie in der Messung
+  weit über dem Zielwert (im Dungeon das 1,5- bis 1,8-Fache). Der Preis bringt sie auf die
+  Zielwerte.
+- **Die Schadens-Preise mehrerer Runen multiplizieren sich** (`DamagePriceEffect`), statt sich als
+  negativer `DamageBonusEffect` zu addieren (PRD 5.4). Addiert lagen drei Runen über 100 %
+  (Durchbohren, Mehrfachprojektile und Glutbersten auf Stufe 3: 106 %), und im Boss-Kampf blieb kein
+  Schaden übrig. Das fiel erst in der Nachher-Messung auf. Jetzt bleibt bei 30 % und 50 % ein Rest
+  von 35 %. Zuschläge (Schwere Glut, Karten) addieren sich weiter untereinander; die Preise nehmen
+  ihren Anteil vom Ergebnis. Die Alternative wäre: Preise addieren, dafür Durchbohren und
+  Glutbersten ohne Preis und mit schwächerer Wirkung, und jede Rune neu messen.
+- **Die Boss-Simulation hält die Untergrenze des Schadens ein** (`UpgradeLimits.min_damage_factor`),
+  wie die Arena es schon tat.
+- **Ein Geschoss, das schon getroffen hat, ist kein Fehlschuss** (`BossFireballVolley`): Mit
+  Durchbohren flog jeder Feuerball nach dem Treffer aus der Arena und heilte den Warlock; kein Kampf
+  endete mehr. Geschosse, die nichts treffen, heilen ihn weiter (PRD 5.6, gewollt).
+- **Endgear trägt nicht die Runen aus der PRD-Tabelle, sondern den Aufbau, der in der Simulation am
+  stärksten ist:** Eisenstab der Salve als Meisterwerk (3 Plätze) mit Schwere Glut, Schnellfeuer und
+  Schnelle Geschosse auf Stufe 3. Das Knochenzepter (Blutpakt) bringt Endgear nur rund 10 % (es
+  kostet 45 % Leben).
+- **Keine Referenzfigur trägt Mehrfachprojektile oder Feuerring.** Jedes Geschoss, das vorbeifliegt,
+  heilt den Warlock, und auf höheren Stufen heilen sich auch die anderen Bosse so. Mit
+  Mehrfachprojektile gewann die Figur „Deathknight-Gear“ gegen den Warlock 1 keinen von 20 Kämpfen
+  (rund 2 900 Fehlschüsse je Kampf), ohne die Rune 19 von 20. Ein Test hält das fest.
+- **Knoten gesenkt, damit die stärkste Belegung unter 12 % bleibt (Regel 13):** kleine
+  Geschoss-Knoten +0,5 % (Startwert 1 %), Zielwasser +3 % (4 %), Meisterschütze +4 % (6 %),
+  Scharfschütze +16 % / −16 % (25 %). Flächen-Knoten zählen in der Stärke mit dem halben Prozentwert
+  (PRD 9.2).
+- **Das Produkt der Faktoren überschätzt ganze Aufbauten.** Drei Runen der Stufe 3 sind nach den
+  Einzel-Faktoren rund das 2,0-Fache; gemessen sind es 1,2 bis 1,8 (Tabelle unten). Die Stärke und
+  der Anteil „Stab und Runen“ sind damit eine Obergrenze.
+
+**Ganze Aufbauten** (drei Runen Stufe 3 gegen den leeren Stab, `measure_runes.gd -- 300 8 Aufbau`):
+
+| Aufbau | Runen | Boss | Dungeon | Mittel |
+|---|---|---|---|---|
+| Horde | Durchbohren, Mehrfachprojektile, Glutbersten | 0,74 | 1,71 | 1,22 |
+| Einzelziel | Schwere Glut, Schnellfeuer, Schnelle Geschosse | 2,00 | 1,65 | 1,83 |
+| Ring | Feuerring, Glutbersten, Durchbohren | 0,72 | 1,74 | 1,23 |
+| Fächer | Mehrfachprojektile, Schwere Glut, Schnellfeuer | 1,53 | 1,84 | 1,68 |
+| Durchschlag | Durchbohren, Schwere Glut, Schnelle Geschosse | 1,22 | 1,95 | 1,58 |
+| Explosion | Glutbersten, Schwere Glut, Schnellfeuer | 1,76 | 1,73 | 1,74 |
+
+Im Dungeon liegt der stärkste Aufbau 10 % über dem Mittel (erlaubt 25 %,
+`SimulationAssumptionsConfig.rune_build_max_above_mean`).
+
+**Budget.** Grenzen seit dieser Etappe 0,55 / 0,18 / 0,12 / 0,15 (`balancing_ladder.tres`, Vorgaben
+der Klasse, `test_power_budget_limits.gd`, Regel 13 in `CLAUDE.md`). Endgear mit der stärksten
+Knotenliste der Suche (`tools/find_passive_build.gd`, Schlüsselknoten Scharfschütze): Ausrüstung
+50,5 %, Talente 17,1 %, Passivbaum 11,8 %, Stab und Runen 13,3 %. Mit den drei Runen der höchsten
+Faktoren wären es 14,8 %; kein Stab kommt über 15 %, auch nicht das Knochenzepter als Meisterwerk
+mit vier Plätzen (10,8 %, die vierte Rune kostet dort mehr Leben, als sie bringt).
+
+**Nachher-Messung** (`measure_ladder.gd -- 100 5`, wie Etappe 0):
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 383 | 465 | 13.88 | 327 | 21,5 % | 46,4 % | 15,0 % | 9,9 % | 7,1 % |
+| Deathknight-Gear | 494 | 601 | 30.67 | 247 | 16,7 % | 54,1 % | 12,5 % | 9,0 % | 7,7 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (96 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (145 s) | 0 % (136 s) | 0 % (135 s) | 0 % (122 s) | 0 % (210 s) | 0 % (152 s) | 0 % (180 s) | 0 % (103 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (173 s) | 0 % (154 s) | 0 % (119 s) | 0 % (97 s) | 20 % (152 s) | 20 % (137 s) | 0 % (196 s) | 0 % (106 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 80 % (187 s) | 0 % (183 s) | 20 % (291 s) | 40 % (214 s) | 100 % | 100 % | 80 % (268 s) | 80 % (246 s) | 99 % · 27 s · 67 % | 85 % · 41 s · 44 % | 12 % · 47 s · 38 % | 4 % · 48 s · 12 % | 74 % · 113 s · 38 % | 20 % · 91 s · 21 % | 3 % · 61 s · 15 % | 2 % · 52 s · 14 % | 6 % · 73 s · 17 % | 0 % · 70 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (112 s) | 0 % (124 s) | 0 % (145 s) | 0 % (121 s) | 100 % | 100 % | 100 % | 100 % | 98 % · 12 s · 84 % | 95 % · 22 s · 59 % | 71 % · 24 s · 51 % | 47 % · 25 s · 33 % | 100 % · 53 s · 92 % | 94 % · 56 s · 70 % | 80 % · 59 s · 58 % | 60 % · 62 s · 47 % | 94 % · 47 s · 51 % | 33 % · 59 s · 21 % | 0 % · 39 s · 0 % | 0 % · 40 s · 0 % |
+| Endgear | 20 % (186 s) | 20 % (152 s) | 20 % (171 s) | 0 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+**Vorher gegen Nachher (Stärke im Boss-Kampf / mit Talenten):** Kein Gear 100 / 100 → 100 / 100,
+Normales Gear 189 / 198 → 177 / 186, Viel gegrindet 202 / 212 → 218 / 229, Mittleres Gear 335 / 407
+→ 383 / 465, Deathknight-Gear 420 / 510 → 494 / 601, Endgear 548 / 894 → 850 / 1378 (+55 %, das PRD
+rechnete mit +52 %).
+
+**Die drei entfernten Karten** (Krypta 1 und Friedhof 1, je 15 Läufe, mit und ohne die drei Karten
+im Pool): „Kein Gear“ merkt nichts (stirbt nach rund 100 s, bevor die Karten zählen; 4,8 gegen 4,6
+und 2,9 gegen 3,3 Schaden je Sekunde). „Normales Gear“ verliert in der Krypta 14 % Schaden je
+Sekunde (16,3 → 14,1; erreichte Zeit 180 s → 162 s), im Friedhof 26 % (23,7 → 17,7; 219 s → 203 s).
+
+**Runen-Nachschub** (`tools/measure_rune_supply.gd -- 10 500`, Krypta): 0,09 bis 0,14 Runen je Lauf
+aus Truhen (0,5 bis 1,1 Truhen je Lauf). Die Figuren verlieren die meisten dieser Läufe, ein
+geschaffter Lauf bringt mehr Elites. Händler und Boss (25 % je Sieg, ab Boss-Stufe 3 gleich Stufe 2
+= drei Runen der Stufe 1) sind nicht eingerechnet. Ein voller Stab braucht 27 passende Runen; weil
+sieben Runen gleich häufig fallen, sind es im Mittel 54 Funde, bis irgendwelche drei Runen je
+neunmal da sind, und 81 Funde für drei bestimmte (mit viertem Platz 61 und 86). Allein aus Truhen
+wären das rund 400 bis 900 Läufe.
+
+**Nicht gemessen:** die vier Fassungen (PRD 7.7). Die Simulation kennt keine Relikte (weder
+`RunModifiers` noch die Verhalten der Relikte); dafür müsste sie erst alle Relikt-Wirkungen
+nachbauen.
