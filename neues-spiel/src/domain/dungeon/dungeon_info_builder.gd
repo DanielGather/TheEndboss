@@ -104,9 +104,8 @@ static func _build_passive_tree(
 	var keystones := InfoSection.create(
 		texts.passive_keystones_heading, InfoSection.Category.PASSIVE_TREE
 	)
-	for cluster in config.clusters:
-		if cluster.has_keystone():
-			keystones.add(InfoLine.create(_describe_keystone(cluster, texts)))
+	for keystone in config.keystones:
+		keystones.add(InfoLine.create(_describe_keystone(keystone, texts)))
 	return [intro, keystones] as Array[InfoSection]
 
 
@@ -861,17 +860,13 @@ static func _add_enemy(found: Array[EnemyInfo], enemy: EnemyDef, from_sec: float
 
 ## Ein Schlüsselknoten: Name und Beschreibung, dahinter seine Werte (Glaskanone), falls er welche
 ## gibt.
-static func _describe_keystone(cluster: PassiveClusterDef, texts: DungeonInfoUiConfig) -> String:
+static func _describe_keystone(keystone: PassiveKeystoneDef, texts: DungeonInfoUiConfig) -> String:
 	var line := texts.passive_keystone_format.format(
-		{"name": cluster.keystone_name, "description": cluster.keystone_description}
+		{"name": keystone.display_name, "description": keystone.description}
 	)
 	var bonus_lines := PassiveBonusText.build_lines(
-		cluster.keystone_stats if cluster.keystone_stats != null else StatBlock.new(),
-		(
-			cluster.keystone_percent_stats
-			if cluster.keystone_percent_stats != null
-			else StatBlock.new()
-		),
+		keystone.bonus.get_stats(),
+		keystone.bonus.get_percent_stats(),
 		texts.passive_bonus_line_format
 	)
 	if bonus_lines.is_empty():

@@ -1,9 +1,10 @@
 class_name PassiveTreeConfig
 extends Resource
 ## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026): Jeder Kill gibt dem
-## Charakter EP, jedes Level-up einen Punkt, Punkte kommen in Knoten des Baums. Der Baum besteht
-## aus Gruppen (`PassiveClusterDef`) um einen Startknoten; `PassiveTree` baut daraus Knoten und
-## Verbindungen.
+## Charakter EP, jedes Level-up einen Punkt, Punkte kommen in Knoten des Baums. Der Baum (PRD
+## Stäbe/Runen/Passivbaum 7) besteht aus Clustern auf Ringen um den Startknoten, Wegen aus
+## Wegknoten dazwischen, Schlüsselknoten am Außenrand und Fassungen; `PassiveTree` baut daraus
+## Knoten und Verbindungen, die Lage keines Knotens steht einzeln in den Daten.
 
 @export_group("Charakter-Level")
 ## EP je Kill (Dungeon und Boss-Ziele; größer als 0). Beispiel: 1.
@@ -21,19 +22,99 @@ extends Resource
 @export var start_name: String = "Ursprung"
 ## Was der Startknoten ist, für den Spieler.
 @export_multiline var start_description: String = "Hier beginnt dein Baum. Er ist immer vergeben."
-## Die Gruppen des Baums. Nachbarn in dieser Liste werden außen verbunden (die letzte mit der
-## ersten), wenn ihre Ringe nah genug beieinander liegen.
+## Die Sektoren: drei Hauptsektoren mit Leitwert und die Mischzonen dazwischen.
+@export var zones: Array[PassiveZoneDef] = []
+## Die Cluster des Baums. Nachbarn im selben Ring (nach Winkel) und der nächste Cluster des Rings
+## weiter innen werden durch Wege verbunden.
 @export var clusters: Array[PassiveClusterDef] = []
+## Die Schlüsselknoten am Außenrand.
+@export var keystones: Array[PassiveKeystoneDef] = []
+## Die Fassungen für 1×1-Relikte.
+@export var sockets: Array[PassiveSocketDef] = []
+
+@export_group("Fassungen")
+## Name einer Fassung.
+@export var socket_name: String = "Fassung"
+## Was eine Fassung ist, für den Spieler.
+@export_multiline var socket_description: String = (
+	"Gibt selbst nichts. In eine vergebene Fassung prägt " + "der Juwelier ein 1×1-Relikt."
+)
 
 @export_group("Anordnung")
-## Radius des Rings kleiner Knoten um den großen Knoten in Einheiten (größer als 0). Beispiel: 72.
-@export var ring_radius: float = 72.0
-## Abstand des Schlüsselknotens hinter dem großen Knoten in Einheiten (größer als 0).
-## Beispiel: 150.
-@export var keystone_distance: float = 150.0
-## So weit dürfen zwei Ringe benachbarter Gruppen auseinander sein, damit sie verbunden werden, in
-## Einheiten (mindestens 0). Beispiel: 380.
-@export var cross_link_max_distance: float = 380.0
+## Abstand der Cluster-Mitten vom Start je Ring in Einheiten (Index 0 = innerer Ring), jeder
+## größer als 0. Beispiel: 520, 900, 1290.
+@export var ring_radius: Array[float] = [520.0, 900.0, 1290.0]
+## Radius des Kreises kleiner Knoten um den großen Knoten in Einheiten (größer als 0).
+## Beispiel: 92.
+@export var cluster_radius: float = 92.0
+## Abstand der Schlüsselknoten vom Start in Einheiten (größer als 0). Beispiel: 1530.
+@export var keystone_radius: float = 1530.0
+## Abstand der Wegknoten auf einem Weg zwischen zwei Nachbarn desselben Rings in Einheiten (größer
+## als 0): Ein Weg der Länge L bekommt L / path_spacing Wegknoten (abgerundet). Beispiel: 350.
+@export var path_spacing: float = 350.0
+## Dasselbe für die Wege nach außen (vom Start zum inneren Ring, von Ring zu Ring, zum
+## Schlüsselknoten). Kleiner = mehr Punkte bis zum Außenrand. Beispiel: 125.
+@export var radial_path_spacing: float = 125.0
+
+
+## Der Cluster mit dieser Kennung oder `null`.
+func find_cluster(cluster_id: StringName) -> PassiveClusterDef:
+	for cluster in clusters:
+		if cluster != null and cluster.id == cluster_id:
+			return cluster
+	return null
+
+
+## Der Sektor oder `null`.
+func find_zone(zone: PassiveZone.Zone) -> PassiveZoneDef:
+	for zone_def in zones:
+		if zone_def != null and zone_def.zone == zone:
+			return zone_def
+	return null
+
+
+## Der Sektor mit Leitwert, dessen Winkel diesem am nächsten liegt (bei Gleichstand der frühere in
+## der Liste), oder `null`, wenn keiner einen Leitwert hat.
+func find_way_zone(angle_deg: float) -> PassiveZoneDef:
+	var nearest: PassiveZoneDef = null
+	var nearest_gap := INF
+	for zone_def in zones:
+		if zone_def == null or zone_def.way_bonus == null:
+			continue
+		var gap := PassiveZone.angle_gap_deg(angle_deg, zone_def.angle_deg)
+		if gap < nearest_gap - 0.001:
+			nearest = zone_def
+			nearest_gap = gap
+	return nearest
+
+
+## Die Cluster eines Rings, nach Winkel sortiert (bei gleichem Winkel in der Reihenfolge der Liste).
+func get_ring_clusters(ring: int) -> Array[PassiveClusterDef]:
+	var ring_clusters: Array[PassiveClusterDef] = []
+	for cluster in clusters:
+		if cluster != null and cluster.ring == ring:
+			ring_clusters.append(cluster)
+	ring_clusters.sort_custom(
+		func(first: PassiveClusterDef, second: PassiveClusterDef) -> bool:
+			return fposmod(first.angle_deg, 360.0) < fposmod(second.angle_deg, 360.0)
+	)
+	return ring_clusters
+
+
+## Sind diese beiden Cluster Nachbarn im selben Ring?
+func are_ring_neighbors(first_id: StringName, second_id: StringName) -> bool:
+	var first := find_cluster(first_id)
+	if first == null:
+		return false
+	var ring_clusters := get_ring_clusters(first.ring)
+	var index := ring_clusters.find(first)
+	var count := ring_clusters.size()
+	if count < 2:
+		return false
+	return (
+		ring_clusters[(index + 1) % count].id == second_id
+		or ring_clusters[(index + count - 1) % count].id == second_id
+	)
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -51,13 +132,43 @@ func validate() -> Array[String]:
 		problems.append("max_level muss mindestens 1 sein (ist %d)." % max_level)
 	if start_name.strip_edges().is_empty():
 		problems.append("start_name darf nicht leer sein.")
-	for value_name: String in ["ring_radius", "keystone_distance"]:
+	if socket_name.strip_edges().is_empty():
+		problems.append("socket_name darf nicht leer sein.")
+	for value_name: String in [
+		"cluster_radius", "keystone_radius", "path_spacing", "radial_path_spacing"
+	]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
-	problems.append_array(
-		ConfigChecks.find_non_negative_problems("cross_link_max_distance", cross_link_max_distance)
-	)
-	var seen_ids: Dictionary[StringName, bool] = {}
+	if ring_radius.is_empty():
+		problems.append("ring_radius braucht mindestens einen Eintrag.")
+	for radius in ring_radius:
+		problems.append_array(ConfigChecks.find_positive_problems("ring_radius", radius))
+	problems.append_array(_find_zone_problems())
+	problems.append_array(_find_node_def_problems())
+	return problems
+
+
+func _find_zone_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_zones: Dictionary[int, bool] = {}
+	for zone_def in zones:
+		if zone_def == null:
+			problems.append("zones enthält einen leeren Eintrag.")
+			continue
+		if seen_zones.has(zone_def.zone):
+			problems.append('zones: der Sektor "%s" kommt doppelt vor.' % zone_def.display_name)
+		seen_zones[zone_def.zone] = true
+		for problem in zone_def.validate():
+			problems.append("zones[%s]: %s" % [zone_def.display_name, problem])
+	if find_way_zone(0.0) == null:
+		problems.append("zones: kein Sektor hat einen Leitwert für die Wegknoten (way_bonus).")
+	return problems
+
+
+## Cluster, Schlüsselknoten und Fassungen: eindeutige Kennungen, bekannte Bezüge.
+func _find_node_def_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var seen_ids: Dictionary[StringName, bool] = {&"start": true}
 	for cluster in clusters:
 		if cluster == null:
 			problems.append("clusters enthält einen leeren Eintrag.")
@@ -65,6 +176,44 @@ func validate() -> Array[String]:
 		if seen_ids.has(cluster.id):
 			problems.append('clusters: die id "%s" kommt doppelt vor.' % cluster.id)
 		seen_ids[cluster.id] = true
+		if cluster.ring > ring_radius.size():
+			problems.append("clusters[%s]: den Ring %d gibt es nicht." % [cluster.id, cluster.ring])
+		if find_zone(cluster.zone) == null:
+			problems.append("clusters[%s]: sein Sektor steht nicht in zones." % cluster.id)
 		for problem in cluster.validate():
 			problems.append("clusters[%s]: %s" % [cluster.id, problem])
+	for keystone in keystones:
+		if keystone == null:
+			problems.append("keystones enthält einen leeren Eintrag.")
+			continue
+		if seen_ids.has(keystone.id):
+			problems.append('keystones: die id "%s" kommt doppelt vor.' % keystone.id)
+		seen_ids[keystone.id] = true
+		if find_cluster(keystone.attach_cluster_id) == null:
+			problems.append(
+				(
+					'keystones[%s]: den Cluster "%s" gibt es nicht.'
+					% [keystone.id, keystone.attach_cluster_id]
+				)
+			)
+		for problem in keystone.validate():
+			problems.append("keystones[%s]: %s" % [keystone.id, problem])
+	var seen_socket_ids: Dictionary[StringName, bool] = {}
+	for socket in sockets:
+		if socket == null:
+			problems.append("sockets enthält einen leeren Eintrag.")
+			continue
+		if seen_socket_ids.has(socket.id):
+			problems.append('sockets: die id "%s" kommt doppelt vor.' % socket.id)
+		seen_socket_ids[socket.id] = true
+		var socket_problems := socket.validate()
+		for problem in socket_problems:
+			problems.append("sockets[%s]: %s" % [socket.id, problem])
+		if (
+			socket_problems.is_empty()
+			and not are_ring_neighbors(socket.between_cluster_ids[0], socket.between_cluster_ids[1])
+		):
+			problems.append(
+				"sockets[%s]: die beiden Cluster sind keine Nachbarn im selben Ring." % socket.id
+			)
 	return problems

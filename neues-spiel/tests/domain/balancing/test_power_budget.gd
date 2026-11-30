@@ -5,7 +5,7 @@ extends GutTest
 # Talente. Eine Quelle über ihrem Anteil wird verständlich gemeldet.
 
 const LIFE_NODES: Array[String] = [
-	"leben:path:0", "leben:path:1", "leben:ring:0", "leben:ring:1", "leben:notable"
+	"way:start:leben:0", "way:start:leben:1", "leben:small:0", "leben:small:1", "leben:notable"
 ]
 
 var _content: GameContent
@@ -50,7 +50,7 @@ func test_a_source_above_its_share_is_reported() -> void:
 
 func test_within_the_budget_there_is_no_problem() -> void:
 	var ladder := _use_budget_figure(
-		PackedStringArray(["leben:path:0"]), [&"fireball_glutkraft"] as Array[StringName]
+		PackedStringArray(["way:start:leben:0"]), [&"fireball_glutkraft"] as Array[StringName]
 	)
 	ladder.gear_max_share = 1.0
 	ladder.talents_max_share = 1.0

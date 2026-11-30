@@ -116,21 +116,21 @@ func test_a_left_click_on_a_node_next_to_the_start_allocates_it() -> void:
 	var page := _open_page()
 	var view := page.get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	_click(view, target, MOUSE_BUTTON_LEFT)
 
-	assert_eq(GameState.get_allocated_passive_nodes(), PackedStringArray(["glut:path:0"]))
+	assert_eq(GameState.get_allocated_passive_nodes(), PackedStringArray(["way:start:glut:0"]))
 	assert_eq(_text(page, "PassivePointsLabel"), "0 / 1 Punkte frei")
 
 
 func test_a_right_click_takes_the_point_back() -> void:
-	start_game_with(_with_kills(20, PackedStringArray(["glut:path:0"])))
+	start_game_with(_with_kills(20, PackedStringArray(["way:start:glut:0"])))
 	var page := _open_page()
 	var view := page.get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	_click(view, target, MOUSE_BUTTON_RIGHT)
@@ -143,7 +143,7 @@ func test_a_refused_click_shows_the_reason() -> void:
 	var page := _open_page()
 	var view := page.get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	_click(view, target, MOUSE_BUTTON_LEFT)
@@ -159,7 +159,7 @@ func test_dragging_moves_the_tree_instead_of_allocating() -> void:
 	var view := page.get_view()
 	var start_screen := view.world_to_screen(Vector2.ZERO)
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
@@ -196,13 +196,13 @@ func test_the_tooltip_names_the_node_its_bonus_and_its_state() -> void:
 	start_game_with(_with_kills(20))
 	var view := _open_page().get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	var tooltip := view._get_tooltip(target)
 
 	assert_string_contains(tooltip, "Angriffsschaden")
-	assert_string_contains(tooltip, "Kleiner Knoten")
+	assert_string_contains(tooltip, "Wegknoten")
 	assert_string_contains(tooltip, "Linksklick vergibt einen Punkt")
 	assert_eq(view._get_tooltip(Vector2(-500.0, -500.0)), "", "kein Knoten, kein Infokasten")
 
@@ -212,7 +212,7 @@ func test_the_glass_cannon_lists_its_three_values_once_each() -> void:
 	start_game_with(_with_kills(0))
 	var view := _open_page().get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("inferno:keystone").position
+		GameState.get_passive_tree().find_node("keystone:glaskanone").position
 	)
 
 	var tooltip := view._get_tooltip(target)
@@ -258,12 +258,12 @@ func test_a_new_point_lights_up_its_node_for_a_moment() -> void:
 	start_game_with(_with_kills(20))
 	var view := _open_page().get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	_click(view, target, MOUSE_BUTTON_LEFT)
 
-	assert_eq(view.get_flash_node_id(), "glut:path:0")
+	assert_eq(view.get_flash_node_id(), "way:start:glut:0")
 	await wait_seconds(InterfaceService.get_motion().flash_duration_s + 0.1)
 	assert_eq(view.get_flash_node_id(), "")
 
@@ -273,7 +273,7 @@ func test_with_reduced_motion_nothing_lights_up() -> void:
 	start_game_with(_with_kills(20))
 	var view := _open_page().get_view()
 	var target := view.world_to_screen(
-		GameState.get_passive_tree().find_node("glut:path:0").position
+		GameState.get_passive_tree().find_node("way:start:glut:0").position
 	)
 
 	_click(view, target, MOUSE_BUTTON_LEFT)

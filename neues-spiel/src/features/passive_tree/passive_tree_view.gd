@@ -400,25 +400,11 @@ func _draw_glow(center: Vector2, radius: float, color: Color, strength: float) -
 
 
 func _radius_of(node: PassiveNode) -> float:
-	match node.kind:
-		PassiveNode.Kind.START:
-			return ui_config.start_radius
-		PassiveNode.Kind.NOTABLE:
-			return ui_config.notable_radius
-		PassiveNode.Kind.KEYSTONE:
-			return ui_config.keystone_radius
-	return ui_config.small_radius
+	return ui_config.get_node_radius(node.kind)
 
 
 func _kind_text(kind: PassiveNode.Kind) -> String:
-	match kind:
-		PassiveNode.Kind.START:
-			return ui_config.kind_start_text
-		PassiveNode.Kind.NOTABLE:
-			return ui_config.kind_notable_text
-		PassiveNode.Kind.KEYSTONE:
-			return ui_config.kind_keystone_text
-	return ui_config.kind_small_text
+	return ui_config.get_kind_text(kind)
 
 
 func _state_text(node_id: String) -> String:

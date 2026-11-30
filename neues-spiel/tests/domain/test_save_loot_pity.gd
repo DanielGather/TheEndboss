@@ -8,7 +8,7 @@ extends SaveReaderTestCase
 
 
 func _save_with_pity(misses: Dictionary[String, int]) -> SaveData:
-	var meta := MetaProgressionState.create(12, PackedStringArray(["glut:path:0"]), misses)
+	var meta := MetaProgressionState.create(12, PackedStringArray(["way:start:glut:0"]), misses)
 	return SaveFixture.rich_save().with_meta_progression(meta)
 
 
@@ -70,7 +70,7 @@ func test_the_state_keeps_a_copy_of_the_counters() -> void:
 func test_a_version_15_document_gets_empty_counters() -> void:
 	var document := SaveFixture.rich_document()
 	document["schema_version"] = 15
-	document["meta_progression"] = {"total_kill_count": 70, "passive_nodes": ["glut:path:0"]}
+	document["meta_progression"] = {"total_kill_count": 70, "passive_nodes": ["way:start:glut:0"]}
 
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))

@@ -95,7 +95,7 @@ func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure()
 		as Array[ReferenceGearDef]
 	)
 	figure.talent_node_ids = [&"fireball_glutkraft", &"gibt_es_nicht"] as Array[StringName]
-	figure.passive_nodes = PackedStringArray(["glut:path:0", "glut:ring:0"])
+	figure.passive_nodes = PackedStringArray(["way:start:glut:0", "glut:small:0"])
 
 	var problems := _content_with(figure).validate()
 
@@ -110,8 +110,11 @@ func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure()
 	)
 	assert_true(problems.has('Referenzfigur "Test": Talent-Knoten "gibt_es_nicht" gibt es nicht.'))
 	assert_true(
-		problems.has(
-			'Referenzfigur "Test": Knoten "glut:ring:0" gibt es nicht oder er hängt nicht am Start.'
+		(
+			problems
+			. has(
+				'Referenzfigur "Test": Knoten "glut:small:0" gibt es nicht oder er hängt nicht am Start.'
+			)
 		)
 	)
 	assert_eq(problems.size(), 5)

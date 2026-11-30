@@ -93,7 +93,7 @@ func _version_26_document() -> Dictionary:
 	document["schema_version"] = 26
 	var meta: Dictionary = document["meta_progression"]
 	meta.erase("staff_runes")
-	meta["passive_nodes"] = ["glut:path:0", "glut:path:1"]
+	meta["passive_nodes"] = ["way:start:glut:0", "way:start:glut:1"]
 	return document
 
 

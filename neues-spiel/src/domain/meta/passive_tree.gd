@@ -1,16 +1,20 @@
 class_name PassiveTree
 extends RefCounted
-## Der Passivbaum als Graph (Wunsch von Daniel vom 15.11.2026), gebaut aus der `PassiveTreeConfig`:
-## Start in der Mitte; je Gruppe ein Pfad kleiner Knoten vom Start zum Ring, ein Ring kleiner Knoten
-## um den großen Knoten (jeder Ringknoten ist mit dem nächsten und mit dem großen Knoten verbunden)
-## und optional ein Schlüsselknoten hinter dem großen (an ihm oder, liegt ein Ringknoten auf der
-## Linie dorthin, an diesem). Benachbarte Gruppen (in der Reihenfolge der Config, die letzte mit der
-## ersten) verbinden die beiden nächsten Ringknoten, wenn sie nah genug beieinander liegen. Reine
-## Rechnung (Regel 5), nach `build` nie verändert.
+## Der Passivbaum als Graph (PRD Stäbe/Runen/Passivbaum 7.2, nach `core/passive_tree.gd` aus
+## CFBTS), gebaut aus der `PassiveTreeConfig`: der Start in der Mitte, Cluster auf Ringen darum
+## (ein Kreis kleiner Knoten um einen großen Knoten), Wege aus Wegknoten zwischen den Clustern,
+## Schlüsselknoten am Außenrand und Fassungen. Verbunden wird jeder Cluster mit seinen beiden
+## Nachbarn im Ring und mit dem nächsten Cluster des Rings weiter innen, der innere Ring mit dem
+## Start. Reine Rechnung (Regel 5), nach `build` nie verändert.
 
 const START_ID: String = "start"
+## Zwei Abstände gelten als gleich, wenn sie sich um weniger unterscheiden (so entscheidet bei
+## Gleichstand die Reihenfolge und nicht ein Rundungsfehler).
+const DISTANCE_TOLERANCE: float = 0.01
 
 var _nodes: Dictionary[String, PassiveNode] = {}
+## Die Knoten, an denen eine Gruppe (Start, Cluster, Schlüsselknoten) einen Weg annimmt.
+var _members: Dictionary[String, PackedStringArray] = {}
 
 
 static func build(config: PassiveTreeConfig) -> PassiveTree:
@@ -20,14 +24,23 @@ static func build(config: PassiveTreeConfig) -> PassiveTree:
 	)
 	start.description = config.start_description
 	tree._add(start)
-	var rings: Array[PackedStringArray] = []
+	tree._members[START_ID] = PackedStringArray([START_ID])
 	for cluster in config.clusters:
-		rings.append(tree._build_cluster(cluster, config))
-	if rings.size() > 1:
-		for index in rings.size():
-			tree._link_nearest(
-				rings[index], rings[(index + 1) % rings.size()], config.cross_link_max_distance
-			)
+		tree._build_cluster(cluster, config)
+	var socket_by_pair: Dictionary[String, StringName] = {}
+	for socket in config.sockets:
+		var pair := socket.between_cluster_ids
+		socket_by_pair["%s|%s" % [pair[0], pair[1]]] = socket.id
+		socket_by_pair["%s|%s" % [pair[1], pair[0]]] = socket.id
+	for link in _collect_ring_links(config):
+		var socket_id: StringName = socket_by_pair.get("%s|%s" % [link[0], link[1]], &"")
+		tree._connect(link[0], link[1], config, config.path_spacing, socket_id)
+	var outward_links := _collect_outward_links(config)
+	for keystone in config.keystones:
+		tree._build_keystone(keystone, config)
+		outward_links.append(PackedStringArray([keystone.attach_cluster_id, keystone.id]))
+	for link in outward_links:
+		tree._connect(link[0], link[1], config, config.radial_path_spacing, &"")
 	return tree
 
 
@@ -58,105 +71,191 @@ func are_linked(first_id: String, second_id: String) -> bool:
 	return node != null and node.neighbor_ids.has(second_id)
 
 
-## Baut eine Gruppe und gibt die IDs ihres Rings zurück.
-func _build_cluster(cluster: PassiveClusterDef, config: PassiveTreeConfig) -> PackedStringArray:
-	var prefix := String(cluster.id)
-	var direction := Vector2.from_angle(deg_to_rad(cluster.angle_deg))
-	var center := direction * cluster.distance
-	var small_stats := StatBlock.with_values({cluster.small_stat: cluster.small_value})
-	var small_name := Stats.get_definition(cluster.small_stat).label
+## Die Knoten, die zu vergeben sind, um `target_id` von den vergebenen Knoten (oder vom Start) aus
+## zu erreichen: der kürzeste Weg in der Reihenfolge des Vergebens, der Zielknoten zuletzt. Leer,
+## wenn das Ziel schon vergeben, der Start oder unbekannt ist. Bei gleich langen Wegen entscheidet
+## die Reihenfolge der Nachbarn (immer dieselbe).
+func path_to(allocated_ids: PackedStringArray, target_id: String) -> PackedStringArray:
+	var path := PackedStringArray()
+	if target_id == START_ID or allocated_ids.has(target_id) or not _nodes.has(target_id):
+		return path
+	var came_from: Dictionary[String, String] = {target_id: ""}
+	var queue: Array[String] = [target_id]
+	var head := 0
+	while head < queue.size():
+		var current := queue[head]
+		head += 1
+		for neighbor_id in _nodes[current].neighbor_ids:
+			if came_from.has(neighbor_id):
+				continue
+			came_from[neighbor_id] = current
+			if neighbor_id == START_ID or allocated_ids.has(neighbor_id):
+				var step := current
+				while not step.is_empty():
+					path.append(step)
+					step = came_from[step]
+				return path
+			queue.append(neighbor_id)
+	return path
 
-	# Der Ring: Knoten 0 zeigt zum Start, die übrigen gleichmäßig herum.
-	var ring_ids := PackedStringArray()
-	var toward_start := (-direction).angle()
-	for index in cluster.ring_node_count:
-		var angle := toward_start + TAU * index / cluster.ring_node_count
-		var ring_node := PassiveNode.create(
-			"%s:ring:%d" % [prefix, index],
-			PassiveNode.Kind.SMALL,
-			small_name,
-			center + Vector2.from_angle(angle) * config.ring_radius,
-			small_stats
+
+## Die Wege innerhalb der Ringe, als Paare von Cluster-Kennungen in fester Reihenfolge (sie
+## bestimmt die IDs der Wegknoten): je Ring jeder Cluster mit dem nächsten nach Winkel.
+static func _collect_ring_links(config: PassiveTreeConfig) -> Array[PackedStringArray]:
+	var links: Array[PackedStringArray] = []
+	for ring in range(1, config.ring_radius.size() + 1):
+		var ring_clusters := config.get_ring_clusters(ring)
+		# Zwei Cluster haben nur eine Verbindung, nicht eine in jede Richtung.
+		var link_count := (
+			ring_clusters.size() if ring_clusters.size() > 2 else ring_clusters.size() - 1
 		)
-		ring_node.cluster_id = cluster.id
-		_add(ring_node)
-		ring_ids.append(ring_node.id)
-	for index in ring_ids.size() - 1:
-		_link(ring_ids[index], ring_ids[index + 1])
+		for index in link_count:
+			var next := ring_clusters[(index + 1) % ring_clusters.size()]
+			links.append(PackedStringArray([ring_clusters[index].id, next.id]))
+	return links
+
+
+## Die Wege nach außen: jeder Cluster mit dem nächstgelegenen des Rings weiter innen (bei gleichem
+## Winkelabstand der mit dem kleineren Winkel), dann der Start mit jedem Cluster des inneren Rings.
+static func _collect_outward_links(config: PassiveTreeConfig) -> Array[PackedStringArray]:
+	var links: Array[PackedStringArray] = []
+	for ring in range(2, config.ring_radius.size() + 1):
+		var inner_clusters := config.get_ring_clusters(ring - 1)
+		for cluster in config.get_ring_clusters(ring):
+			var nearest: PassiveClusterDef = null
+			var nearest_gap := INF
+			for inner in inner_clusters:
+				var gap := PassiveZone.angle_gap_deg(inner.angle_deg, cluster.angle_deg)
+				if gap < nearest_gap - DISTANCE_TOLERANCE:
+					nearest = inner
+					nearest_gap = gap
+			if nearest != null:
+				links.append(PackedStringArray([nearest.id, cluster.id]))
+	for cluster in config.get_ring_clusters(1):
+		links.append(PackedStringArray([START_ID, cluster.id]))
+	return links
+
+
+## Ein Kreis kleiner Knoten um den großen Knoten. Der kleine Knoten 0 zeigt zur Mitte des Baums; die
+## kleinen Knoten sind im Kreis verbunden, der große hängt an dem (bei ungerader Zahl: den beiden)
+## gegenüber der Mitte.
+func _build_cluster(cluster: PassiveClusterDef, config: PassiveTreeConfig) -> void:
+	var prefix := String(cluster.id)
+	var center := _polar(config.ring_radius[cluster.ring - 1], cluster.angle_deg)
+	var inward_deg := cluster.angle_deg + 180.0
+	var count := cluster.small_node_count
+	var small_ids := PackedStringArray()
+	for index in count:
+		var small := PassiveNode.create(
+			"%s:small:%d" % [prefix, index],
+			PassiveNode.Kind.SMALL,
+			cluster.notable_name,
+			center + _polar(config.cluster_radius, inward_deg + 360.0 * index / count),
+			null
+		)
+		small.apply_bonus(cluster.small_variants[index % cluster.small_variants.size()])
+		small.cluster_id = cluster.id
+		small.zone = cluster.zone
+		_add(small)
+		small_ids.append(small.id)
+	for index in count:
+		_link(small_ids[index], small_ids[(index + 1) % count])
 
 	var notable := PassiveNode.create(
-		"%s:notable" % prefix,
-		PassiveNode.Kind.NOTABLE,
-		cluster.notable_name,
-		center,
-		cluster.notable_stats
+		"%s:notable" % prefix, PassiveNode.Kind.NOTABLE, cluster.notable_name, center, null
 	)
+	notable.apply_bonus(cluster.notable)
+	notable.display_name = cluster.notable_name
 	notable.cluster_id = cluster.id
+	notable.zone = cluster.zone
 	notable.color = cluster.color
 	_add(notable)
-	for ring_id in ring_ids:
-		_link(ring_id, notable.id)
-
-	# Der Pfad vom Start zum Ringknoten 0, gleichmäßig verteilt.
-	var entry := find_node(ring_ids[0]).position
-	var previous_id := START_ID
-	for index in cluster.path_node_count:
-		var share := float(index + 1) / (cluster.path_node_count + 1)
-		var path_node := PassiveNode.create(
-			"%s:path:%d" % [prefix, index],
-			PassiveNode.Kind.SMALL,
-			small_name,
-			Vector2.ZERO.lerp(entry, share),
-			small_stats
-		)
-		path_node.cluster_id = cluster.id
-		_add(path_node)
-		_link(previous_id, path_node.id)
-		previous_id = path_node.id
-	_link(previous_id, ring_ids[0])
-
-	if cluster.has_keystone():
-		var keystone := PassiveNode.create(
-			"%s:keystone" % prefix,
-			PassiveNode.Kind.KEYSTONE,
-			cluster.keystone_name,
-			center + direction * config.keystone_distance,
-			cluster.keystone_stats
-		)
-		keystone.description = cluster.keystone_description
-		keystone.effects = cluster.keystone_effects
-		keystone.power_dps_factor = cluster.keystone_power_dps_factor
-		keystone.power_ehp_factor = cluster.keystone_power_ehp_factor
-		if cluster.keystone_percent_stats != null:
-			keystone.percent_stats = cluster.keystone_percent_stats
-		keystone.cluster_id = cluster.id
-		keystone.color = cluster.color
-		_add(keystone)
-		# Bei einer geraden Zahl Ringknoten liegt der gegenüber dem Eingang genau auf der Linie vom
-		# großen Knoten zum Schlüsselknoten; der Schlüsselknoten hängt dann an ihm, so wie das Bild
-		# es zeigt (Fehler, den Daniel am 21.11.2026 meldete). Sonst hängt er am großen Knoten.
-		var anchor_id := notable.id
-		if ring_ids.size() % 2 == 0:
-			anchor_id = ring_ids[int(ring_ids.size() / 2.0)]
-		_link(anchor_id, keystone.id)
-	return ring_ids
+	var opposite := int(count / 2.0)
+	_link(notable.id, small_ids[opposite])
+	if count % 2 == 1:
+		_link(notable.id, small_ids[opposite + 1])
+	_members[prefix] = small_ids
 
 
-## Verbindet die beiden nächsten Knoten zweier Ringe, wenn sie höchstens `max_distance` auseinander
-## liegen.
-func _link_nearest(
-	first_ring: PackedStringArray, second_ring: PackedStringArray, max_distance: float
+func _build_keystone(keystone: PassiveKeystoneDef, config: PassiveTreeConfig) -> void:
+	var cluster := config.find_cluster(keystone.attach_cluster_id)
+	var node := PassiveNode.create(
+		"keystone:%s" % keystone.id,
+		PassiveNode.Kind.KEYSTONE,
+		keystone.display_name,
+		_polar(config.keystone_radius, cluster.angle_deg),
+		null
+	)
+	node.apply_bonus(keystone.bonus)
+	node.display_name = keystone.display_name
+	node.description = keystone.description
+	node.cluster_id = cluster.id
+	node.zone = cluster.zone
+	node.color = cluster.color
+	_add(node)
+	_members[String(keystone.id)] = PackedStringArray([node.id])
+
+
+## Verbindet zwei Gruppen an ihren beiden nächstgelegenen Knoten durch einen Weg aus Wegknoten im
+## Abstand `spacing`. Eine Fassung ersetzt den ersten Wegknoten (und erzwingt einen).
+func _connect(
+	first_group: String,
+	second_group: String,
+	config: PassiveTreeConfig,
+	spacing: float,
+	socket_id: StringName
 ) -> void:
-	var best_pair := PackedStringArray()
-	var best_distance := INF
-	for first_id in first_ring:
-		for second_id in second_ring:
-			var gap := find_node(first_id).position.distance_to(find_node(second_id).position)
-			if gap < best_distance:
-				best_distance = gap
-				best_pair = PackedStringArray([first_id, second_id])
-	if best_pair.size() == 2 and best_distance <= max_distance:
-		_link(best_pair[0], best_pair[1])
+	var from_id := ""
+	var to_id := ""
+	var best_gap := INF
+	for first_id in _members[first_group]:
+		for second_id in _members[second_group]:
+			var gap := _nodes[first_id].position.distance_to(_nodes[second_id].position)
+			if gap < best_gap - DISTANCE_TOLERANCE:
+				best_gap = gap
+				from_id = first_id
+				to_id = second_id
+	var has_socket := not String(socket_id).is_empty()
+	var count := int(best_gap / spacing)
+	if has_socket:
+		count = maxi(count, 1)
+	var from := _nodes[from_id].position
+	var to := _nodes[to_id].position
+	var previous_id := from_id
+	for index in count:
+		var way_position := from.lerp(to, float(index + 1) / (count + 1))
+		var zone_def := config.find_way_zone(rad_to_deg(way_position.angle()))
+		var way: PassiveNode
+		if index == 0 and has_socket:
+			way = PassiveNode.create(
+				"socket:%s" % socket_id,
+				PassiveNode.Kind.SOCKET,
+				config.socket_name,
+				way_position,
+				null
+			)
+			way.description = config.socket_description
+		else:
+			way = PassiveNode.create(
+				"way:%s:%s:%d" % [first_group, second_group, index],
+				PassiveNode.Kind.WAY,
+				config.start_name,
+				way_position,
+				null
+			)
+			if zone_def != null:
+				way.apply_bonus(zone_def.way_bonus)
+		if zone_def != null:
+			way.zone = zone_def.zone
+			way.color = zone_def.color
+		_add(way)
+		_link(previous_id, way.id)
+		previous_id = way.id
+	_link(previous_id, to_id)
+
+
+static func _polar(distance: float, angle_deg: float) -> Vector2:
+	return Vector2.from_angle(deg_to_rad(angle_deg)) * distance
 
 
 func _add(node: PassiveNode) -> void:

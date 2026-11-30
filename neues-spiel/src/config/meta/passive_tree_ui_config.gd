@@ -34,6 +34,8 @@ extends Resource
 @export var kind_notable_text: String = "Großer Knoten"
 @export var kind_keystone_text: String = "Schlüsselknoten"
 @export var kind_start_text: String = "Start"
+@export var kind_way_text: String = "Wegknoten"
+@export var kind_socket_text: String = "Fassung"
 ## Zustand im Infokasten.
 @export var state_allocated_text: String = "Vergeben (Rechtsklick nimmt zurück)"
 @export var state_reachable_text: String = "Linksklick vergibt einen Punkt"
@@ -53,6 +55,10 @@ extends Resource
 @export var small_radius: float = 17.0
 @export var notable_radius: float = 32.0
 @export var keystone_radius: float = 36.0
+## Radius eines Wegknotens in Einheiten. Beispiel: 13.
+@export var way_radius: float = 13.0
+## Halbe Kantenlänge einer Fassung in Einheiten. Beispiel: 20.
+@export var socket_radius: float = 20.0
 ## So viel größer als der große Knoten ist seine Scheibe (größer als 1). Beispiel: 3,2.
 @export var notable_plate_scale: float = 3.2
 ## Breite der Verbindungen in Einheiten.
@@ -61,7 +67,7 @@ extends Resource
 ## nicht ins Bild passt. Beispiel: 0,7.
 @export var initial_zoom: float = 0.7
 ## Grenzen des Zooms (größer als 0). Beispiel: 0,3 und 2,5.
-@export var min_zoom: float = 0.3
+@export var min_zoom: float = 0.12
 @export var max_zoom: float = 2.5
 ## Faktor je Mausrad-Schritt (größer als 1). Beispiel: 1,15.
 @export var zoom_step: float = 1.15
@@ -107,6 +113,38 @@ extends Resource
 @export var locked_alpha: float = 0.6
 
 
+## Der Radius, mit dem ein Knoten dieser Art gezeichnet wird, in Einheiten des Baums.
+func get_node_radius(kind: PassiveNode.Kind) -> float:
+	match kind:
+		PassiveNode.Kind.START:
+			return start_radius
+		PassiveNode.Kind.NOTABLE:
+			return notable_radius
+		PassiveNode.Kind.KEYSTONE:
+			return keystone_radius
+		PassiveNode.Kind.WAY:
+			return way_radius
+		PassiveNode.Kind.SOCKET:
+			return socket_radius
+	return small_radius
+
+
+## Wie die Art eines Knotens im Infokasten heißt.
+func get_kind_text(kind: PassiveNode.Kind) -> String:
+	match kind:
+		PassiveNode.Kind.START:
+			return kind_start_text
+		PassiveNode.Kind.NOTABLE:
+			return kind_notable_text
+		PassiveNode.Kind.KEYSTONE:
+			return kind_keystone_text
+		PassiveNode.Kind.WAY:
+			return kind_way_text
+		PassiveNode.Kind.SOCKET:
+			return kind_socket_text
+	return kind_small_text
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -129,6 +167,8 @@ func validate() -> Array[String]:
 		"small_radius",
 		"notable_radius",
 		"keystone_radius",
+		"way_radius",
+		"socket_radius",
 		"link_width",
 		"min_zoom",
 		"max_zoom",
