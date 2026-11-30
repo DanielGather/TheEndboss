@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Der Charakter-Screen hat zwei Spalten. Links Level, Werte, Fertigkeit mit „Runen im Stab“ und ganz unten „Zurücksetzen“, rechts aktives Raster und Lager gleich ab dem oberen Rand, ohne Scrollen. Die Erklärung eines Werts steht jetzt im Tooltip der Zeile
+- Neu: Neben den freien Passivpunkten im Charakter-Screen öffnet „Passivbaum ›“ direkt den Passivbaum
+- Geändert: Fragt ein Zurücksetzen-Knopf nach, liegt der Fokus auf „Abbrechen“; Enter setzt also nicht aus Versehen zurück
 - Behoben: Die Punkte der Runenplätze ragten bei schmalen Stäben über das Item hinaus. Sie sind jetzt größer (40 % der Breite des Stabs) und stehen mittig am unteren Ende des Stabs übereinander
 - Neu: Runenzepter, ein zweiter Stab des Deathknight: 0,75 Angriffsschaden, 4 Plätze für Unterstützungs-Runen, Eigenschaft Runengeflecht (Runen haben keinen Abklingzeit-Preis, der Schadens-Preis bleibt)
 - Neu: Hirtenstab der Seelen: 1,75 Angriffsschaden, jeder Stab hat 2, 3 oder 4 Plätze für Unterstützungs-Runen. Eigenschaft Seelenernte: Jeder Kill gibt für 4 Sekunden +2 % Schaden, bis zu 10-mal gestapelt; im Boss-Kampf zählt stattdessen jeder Treffer. Vorerst nur über den Debug-Geber zu bekommen
