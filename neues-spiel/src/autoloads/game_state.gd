@@ -190,13 +190,18 @@ func has_game() -> bool:
 func get_final_stats() -> FinalStats:
 	if save_data == null:
 		return CharacterStats.compute_final_stats([], {}, game_content)
+	return _compute_final_stats(_compute_meta_bonus(), _compute_percent_bonus())
+
+
+## Die Endwerte mit diesen Boni des Passivbaums (flach und in Prozent).
+func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		save_data.active_grid,
 		save_data.item_upgrades,
 		game_content,
 		save_data.item_qualities,
-		_compute_meta_bonus(),
-		_compute_percent_bonus(),
+		passive_bonus,
+		percent_bonus,
 		save_data.meta_progression.frame_types,
 		save_data.meta_progression.item_refinements,
 		save_data.holdings.growth.active_rows
@@ -1366,6 +1371,50 @@ func allocate_passive_node(node_id: String) -> Outcome:
 		PassiveAllocation.plan_allocate(
 			_passive_tree, get_allocated_passive_nodes(), node_id, get_available_passive_points()
 		)
+	)
+
+
+## Vergibt den kürzesten Weg zu diesem Knoten, ganz oder gar nicht (ein Nachbar kostet einen Punkt).
+## Speichert einmal.
+func allocate_passive_path(node_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_passive_plan(
+		PassiveAllocation.plan_allocate_path(
+			_passive_tree, get_allocated_passive_nodes(), node_id, get_available_passive_points()
+		)
+	)
+
+
+## Die Wert-Vorschau: wie sich Stärke, Schaden pro Sekunde und effektives Leben ändern, wenn diese
+## Knoten dazukämen. Vergibt nichts.
+func preview_passive_nodes(node_ids: PackedStringArray) -> PassivePowerPreview:
+	if not has_game():
+		return PassivePowerPreview.new()
+	var allocated := get_allocated_passive_nodes()
+	var with_nodes := allocated.duplicate()
+	with_nodes.append_array(node_ids)
+	return PassivePowerPreview.compare(_measure_power(allocated), _measure_power(with_nodes))
+
+
+## Die Spielerstärke mit diesen vergebenen Knoten (sonst alles wie jetzt).
+func _measure_power(allocated_ids: PackedStringArray) -> PlayerPowerResult:
+	var loadout := get_staff_loadout() as StaffLoadout
+	var percent := PassiveAllocation.compute_percent_bonus(_passive_tree, allocated_ids)
+	var final_stats := _compute_final_stats(
+		PassiveAllocation.compute_bonus(_passive_tree, allocated_ids),
+		loadout.with_percent_stats(percent) if loadout != null else percent
+	)
+	return PlayerPower.compute(
+		final_stats,
+		CharacterStats.compute_final_stats([], {}, game_content),
+		game_content.dungeon.abilities.fireball,
+		game_content.character_config,
+		game_content.dungeon.power,
+		get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
+		PassiveAllocation.find_nodes(_passive_tree, allocated_ids),
+		loadout
 	)
 
 

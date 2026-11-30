@@ -53,6 +53,38 @@ static func plan_allocate(
 	return PassiveAllocationPlan.create(updated)
 
 
+## Vergeben entlang des Wegs (PRD Stäbe/Runen/Passivbaum 7.6): der kürzeste Weg von den vergebenen
+## Knoten zu `target_id`, ganz oder gar nicht. Erfolg ist ein `PassiveAllocationPlan`. Fehlschlag:
+## PASSIVE_UNKNOWN_NODE, PASSIVE_NODE_ALREADY_ALLOCATED, PASSIVE_NODE_NOT_REACHABLE oder
+## PASSIVE_NO_POINTS (die Meldung nennt, wie viele Punkte der Weg braucht).
+static func plan_allocate_path(
+	tree: PassiveTree, allocated_ids: PackedStringArray, target_id: String, available_points: int
+) -> Outcome:
+	if tree.find_node(target_id) == null:
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_UNKNOWN_NODE, 'Den Knoten "%s" gibt es nicht.' % target_id
+		)
+	if is_allocated(target_id, allocated_ids):
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NODE_ALREADY_ALLOCATED, "Dieser Knoten ist schon vergeben."
+		)
+	var path := tree.path_to(allocated_ids, target_id)
+	if path.is_empty():
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NODE_NOT_REACHABLE, "Zu diesem Knoten führt kein Weg."
+		)
+	if available_points <= 0:
+		return Outcome.failure(ErrorCodes.PASSIVE_NO_POINTS, "Kein Punkt frei.")
+	if path.size() > available_points:
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NO_POINTS,
+			"Der Weg dorthin braucht %d Punkte, frei sind %d." % [path.size(), available_points]
+		)
+	var updated := allocated_ids.duplicate()
+	updated.append_array(path)
+	return PassiveAllocationPlan.create(updated)
+
+
 static func plan_refund(
 	tree: PassiveTree, allocated_ids: PackedStringArray, node_id: String
 ) -> Outcome:

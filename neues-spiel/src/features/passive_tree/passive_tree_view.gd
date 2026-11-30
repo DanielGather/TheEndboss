@@ -8,6 +8,12 @@ extends Control
 ## Ziehen meldet `allocate_requested`, ein Rechtsklick `refund_requested` (Call down, signal up:
 ## die Seite entscheidet). Der Infokasten am Zeiger nennt Name, Art, Boni und Zustand.
 ##
+## Seit PRD Stäbe/Runen/Passivbaum 7.6: Die Suche lässt Treffer leuchten und dunkelt den Rest ab;
+## beim Überfahren zeichnet die Ansicht den kürzesten Weg zum Knoten und nennt seine Punkte und die
+## Wert-Vorschau (Gewinn grün, Verlust rot); Ringlinien, Sektorgrenzen und Sektornamen geben
+## Orientierung; Fassungen sind eckig und zeigen ihr Relikt als Stein. Gezeichnet wird nur, was im
+## Fenster liegt.
+##
 ## Ein Baustein: Er kennt den `GameState` nicht. Die Seite gibt ihm Baum, vergebene Knoten und freie
 ## Punkte (`show_tree`). Alle Farben und Maße stehen in der `PassiveTreeUiConfig`.
 
@@ -24,6 +30,10 @@ const KEYSTONE_SPIKES: int = 12
 const BACKGROUND_GLOW_RADIUS: float = 1400.0
 
 @export var ui_config: PassiveTreeUiConfig
+
+## Liefert die Wert-Vorschau zu Knoten, die dazukämen (ihre IDs -> `PassivePowerPreview`). Die Seite
+## setzt sie; ohne sie zeigt der Infokasten keine Vorschau.
+var power_preview_provider: Callable = Callable()
 
 var _tree: PassiveTree = null
 var _allocated: PackedStringArray = PackedStringArray()
@@ -43,9 +53,24 @@ var _time_s: float = 0.0
 ## Sterne als Anteil der Fläche (0 bis 1) und ihre Größe in Pixeln.
 var _stars: PackedVector2Array = PackedVector2Array()
 var _star_sizes: PackedFloat32Array = PackedFloat32Array()
-## Der gerade vergebene Knoten, um den kurz ein Lichtring läuft (leer = keiner), und wie lange noch.
-var _flash_node_id: String = ""
+## Die gerade vergebenen Knoten, um die kurz ein Lichtring läuft und Funken fliegen, und wie lange
+## noch.
+var _flash_ids: PackedStringArray = PackedStringArray()
 var _flash_left_s: float = 0.0
+## Die Ringe und Sektoren zur Orientierung (`show_layout`).
+var _ring_radii: Array[float] = []
+var _zones: Array[PassiveZoneDef] = []
+var _outer_radius: float = 0.0
+## Die Treffer der Suche; `_is_searching`, solange im Suchfeld etwas steht.
+var _search_hits: PackedStringArray = PackedStringArray()
+var _is_searching: bool = false
+## Der kürzeste Weg zum überfahrenen Knoten (leer, wenn er vergeben ist oder keiner überfahren
+## wird).
+var _path_preview: PackedStringArray = PackedStringArray()
+## Die Relikte in den Fassungen (Knoten-ID -> Stein).
+var _socket_gems: Dictionary[String, PassiveSocketGem] = {}
+## Die Zeilen des Infokastens, der gerade gezeigt wird (`_make_custom_tooltip`).
+var _tooltip_lines: Array[PassiveTooltipLine] = []
 
 
 func _ready() -> void:
@@ -69,7 +94,7 @@ func _process(delta: float) -> void:
 	if _flash_left_s > 0.0:
 		_flash_left_s -= delta
 		if _flash_left_s <= 0.0:
-			_flash_node_id = ""
+			_flash_ids = PackedStringArray()
 	queue_redraw()
 
 
@@ -81,9 +106,83 @@ func show_tree(tree: PassiveTree, allocated: PackedStringArray, available_points
 	_tree = tree
 	_allocated = allocated
 	_available_points = available_points
+	_update_path_preview()
 	if not _has_view:
 		reset_view()
 	queue_redraw()
+
+
+## Die Ringe und Sektoren des Baums für die Orientierung im Hintergrund.
+func show_layout(config: PassiveTreeConfig) -> void:
+	var is_first_layout := _zones.is_empty()
+	_ring_radii = config.ring_radius.duplicate()
+	_outer_radius = config.keystone_radius
+	_zones.clear()
+	for zone_def in config.zones:
+		if zone_def != null:
+			_zones.append(zone_def)
+	# Die Sektornamen gehören mit ins Bild: beim ersten Mal neu einpassen.
+	if is_first_layout and _has_view and not _is_view_moved:
+		reset_view()
+	queue_redraw()
+
+
+## Die Radien der Ringlinien.
+func get_ring_radii() -> Array[float]:
+	return _ring_radii
+
+
+## Die Namen der Hauptsektoren am Außenrand.
+func get_sector_names() -> Array[String]:
+	var names: Array[String] = []
+	for zone_def in _zones:
+		if zone_def.way_bonus != null:
+			names.append(zone_def.display_name)
+	return names
+
+
+## Sucht in Namen und Wirkung: Treffer leuchten, der Rest wird abgedunkelt. Eine leere Suche hebt
+## das auf. Gibt die Zahl der Treffer zurück.
+func set_search(query: String) -> int:
+	_is_searching = not query.strip_edges().is_empty()
+	_search_hits = PassiveSearch.find(_tree, query, ui_config.bonus_line_format)
+	queue_redraw()
+	return _search_hits.size()
+
+
+func get_search_hits() -> PackedStringArray:
+	return _search_hits
+
+
+## Der Weg der Weg-Vorschau zum überfahrenen Knoten (er selbst zuletzt).
+func get_path_preview() -> PackedStringArray:
+	return _path_preview
+
+
+## Die Relikte in den Fassungen (Knoten-ID der Fassung -> Stein).
+func show_socket_gems(gems: Dictionary[String, PassiveSocketGem]) -> void:
+	_socket_gems = gems
+	queue_redraw()
+
+
+func has_socket_gem(node_id: String) -> bool:
+	return _socket_gems.has(node_id)
+
+
+## Zoomt um die Mitte des Fensters (die Knöpfe „Kleiner“ und „Größer“).
+func zoom_by(factor: float) -> void:
+	_zoom_at(size / 2.0, factor)
+
+
+## Wie viele Knoten gerade im Fenster liegen (nur die werden gezeichnet).
+func count_visible_nodes() -> int:
+	var count := 0
+	if _tree == null:
+		return count
+	for node in _tree.get_nodes():
+		if _is_on_screen(world_to_screen(node.position), _radius_of(node) * _zoom):
+			count += 1
+	return count
 
 
 ## Stellt die Ansicht auf den Anfang: der Start in der Mitte, Zoom `initial_zoom`, kleiner, wenn der
@@ -109,6 +208,14 @@ func _find_fitting_zoom() -> float:
 	var extent := Vector2.ZERO
 	for node in _tree.get_nodes():
 		extent = extent.max(node.position.abs() + Vector2.ONE * padding)
+	# Die Sektornamen stehen hinter den Schlüsselknoten und gehören mit ins Bild.
+	for zone_def in _zones:
+		if zone_def.way_bonus != null:
+			var name_distance := (
+				_outer_radius + ui_config.sector_name_offset + ui_config.sector_name_font_size
+			)
+			var name_position := Vector2.from_angle(deg_to_rad(zone_def.angle_deg)) * name_distance
+			extent = extent.max(name_position.abs())
 	if extent.x <= 0.0 or extent.y <= 0.0:
 		return ui_config.initial_zoom
 	var fitting := minf(size.x / (2.0 * extent.x), size.y / (2.0 * extent.y))
@@ -164,17 +271,97 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _get_tooltip(at_position: Vector2) -> String:
-	var node := _tree.find_node(find_node_at(at_position)) if _tree != null else null
+	_tooltip_lines = build_tooltip_lines(find_node_at(at_position))
+	var texts := PackedStringArray()
+	for line in _tooltip_lines:
+		texts.append(line.text)
+	return "\n".join(texts)
+
+
+## Der Infokasten als Zeilen mit Farbe (Gewinn grün, Verlust rot), sonst wie der Text.
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _tooltip_lines.is_empty():
+		return null
+	var box := VBoxContainer.new()
+	for line in _tooltip_lines:
+		var label := Label.new()
+		label.text = line.text
+		label.theme_type_variation = &"TooltipLabel"
+		if line.has_color:
+			label.add_theme_color_override(&"font_color", line.color)
+		box.add_child(label)
+	return box
+
+
+## Die Zeilen des Infokastens eines Knotens: Name, Art, Werte, Beschreibung, bei einer Fassung ihr
+## Relikt, dann der Weg dorthin mit seinen Punkten, die Wert-Vorschau und der Zustand. Leer ohne
+## Knoten.
+func build_tooltip_lines(node_id: String) -> Array[PassiveTooltipLine]:
+	var lines: Array[PassiveTooltipLine] = []
+	var node := _tree.find_node(node_id) if _tree != null else null
 	if node == null:
-		return ""
-	var lines: Array[String] = [node.display_name, _kind_text(node.kind)]
-	lines.append_array(
-		PassiveBonusText.build_lines(node.stats, node.percent_stats, ui_config.bonus_line_format)
-	)
+		return lines
+	lines.append(PassiveTooltipLine.create(node.display_name))
+	lines.append(PassiveTooltipLine.create(_kind_text(node.kind)))
+	for bonus_line in PassiveBonusText.build_lines(
+		node.stats, node.percent_stats, ui_config.bonus_line_format
+	):
+		lines.append(PassiveTooltipLine.create(bonus_line))
 	if not node.description.is_empty():
-		lines.append(node.description)
-	lines.append(_state_text(node.id))
-	return "\n".join(lines)
+		lines.append(PassiveTooltipLine.create(node.description))
+	if node.kind == PassiveNode.Kind.SOCKET:
+		lines.append_array(_build_socket_lines(node_id))
+	var path := _tree.path_to(_allocated, node_id)
+	if path.size() > 1:
+		lines.append(PassiveTooltipLine.create(_path_text(path.size())))
+	lines.append_array(_build_preview_lines(path))
+	lines.append(PassiveTooltipLine.create(_state_text(node.id)))
+	return lines
+
+
+func _build_socket_lines(node_id: String) -> Array[PassiveTooltipLine]:
+	var lines: Array[PassiveTooltipLine] = []
+	var gem: PassiveSocketGem = _socket_gems.get(node_id)
+	if gem == null:
+		lines.append(PassiveTooltipLine.create(ui_config.socket_empty_text))
+		return lines
+	for index in gem.lines.size():
+		if index == 0:
+			lines.append(PassiveTooltipLine.create_colored(gem.lines[index], gem.color))
+		else:
+			lines.append(PassiveTooltipLine.create(gem.lines[index]))
+	return lines
+
+
+func _path_text(point_count: int) -> String:
+	if point_count > _available_points:
+		return ui_config.path_points_missing_format.format(
+			{"count": str(point_count), "free": str(_available_points)}
+		)
+	return ui_config.path_points_format.format({"count": str(point_count)})
+
+
+## Die Wert-Vorschau für diesen Weg (der Knoten oder der ganze Weg dorthin): nur was sich ändert.
+func _build_preview_lines(path: PackedStringArray) -> Array[PassiveTooltipLine]:
+	var lines: Array[PassiveTooltipLine] = []
+	if path.is_empty() or not power_preview_provider.is_valid():
+		return lines
+	var preview := power_preview_provider.call(path) as PassivePowerPreview
+	if preview == null or not preview.has_change():
+		return lines
+	var changes: Dictionary[String, float] = {
+		ui_config.preview_power_format: preview.power_change,
+		ui_config.preview_dps_format: preview.dps_change_percent,
+		ui_config.preview_ehp_format: preview.ehp_change_percent,
+	}
+	for line_format in changes:
+		var change := changes[line_format]
+		if is_zero_approx(snappedf(change, 0.1)):
+			continue
+		var value := ("%+.1f" % change).replace(".", ",").replace("-", "−")
+		var color := ui_config.preview_gain_color if change > 0.0 else ui_config.preview_loss_color
+		lines.append(PassiveTooltipLine.create_colored(line_format.format({"value": value}), color))
+	return lines
 
 
 func _on_mouse_moved(motion: InputEventMouseMotion) -> void:
@@ -188,7 +375,20 @@ func _on_mouse_moved(motion: InputEventMouseMotion) -> void:
 	var hovered := find_node_at(motion.position)
 	if hovered != _hovered_id:
 		_hovered_id = hovered
+		_update_path_preview()
 	queue_redraw()
+
+
+## Der kürzeste Weg zum überfahrenen Knoten; leer ohne Knoten oder wenn er schon vergeben ist.
+func _update_path_preview() -> void:
+	_path_preview = PackedStringArray()
+	if _tree != null and not _hovered_id.is_empty():
+		_path_preview = _tree.path_to(_allocated, _hovered_id)
+
+
+## Liegt ein Kreis mit diesem Radius um diesen Punkt (in Pixeln) im Fenster?
+func _is_on_screen(center: Vector2, radius: float) -> bool:
+	return Rect2(Vector2.ZERO, size).grow(radius).has_point(center)
 
 
 func _zoom_at(screen_position: Vector2, factor: float) -> void:
@@ -208,13 +408,73 @@ func _draw() -> void:
 	_draw_background()
 	if _tree == null:
 		return
+	_draw_guides()
+	var view_rect := Rect2(Vector2.ZERO, size)
 	for node in _tree.get_nodes():
-		if node.kind == PassiveNode.Kind.NOTABLE:
+		if node.kind != PassiveNode.Kind.NOTABLE:
+			continue
+		var plate_radius := _radius_of(node) * _zoom * ui_config.notable_plate_scale
+		if _is_on_screen(world_to_screen(node.position), plate_radius):
 			_draw_plate(world_to_screen(node.position), _radius_of(node) * _zoom)
 	for link in _tree.get_links():
-		_draw_link(link[0], link[1])
+		var from := world_to_screen(_tree.find_node(link[0]).position)
+		var to := world_to_screen(_tree.find_node(link[1]).position)
+		# Nur Verbindungen, deren Rechteck das Fenster schneidet.
+		if view_rect.intersects(Rect2(from, Vector2.ZERO).expand(to).grow(4.0)):
+			_draw_link(link[0], link[1])
 	for node in _tree.get_nodes():
-		_draw_node(node)
+		if _is_on_screen(world_to_screen(node.position), _radius_of(node) * _zoom * 3.0):
+			_draw_node(node)
+
+
+## Zur Orientierung: dünne Ringlinien, die Grenzen zwischen den Sektoren und die Sektornamen am
+## Außenrand.
+func _draw_guides() -> void:
+	var center := world_to_screen(Vector2.ZERO)
+	for ring_radius in _ring_radii:
+		draw_arc(
+			center,
+			ring_radius * _zoom,
+			0.0,
+			TAU,
+			CIRCLE_POINTS * 3,
+			ui_config.guide_line_color,
+			1.5,
+			true
+		)
+	var font := get_theme_default_font()
+	var font_size := maxi(
+		roundi(ui_config.sector_name_font_size * _zoom), ui_config.sector_name_min_font_size
+	)
+	for zone_def in _zones:
+		var direction := Vector2.from_angle(deg_to_rad(zone_def.angle_deg))
+		if zone_def.way_bonus == null:
+			# Eine Mischzone liegt auf der Grenze zwischen zwei Sektoren.
+			draw_line(
+				center + direction * _ring_radii[0] * 0.5 * _zoom,
+				center + direction * _outer_radius * _zoom,
+				ui_config.guide_line_color,
+				1.5,
+				true
+			)
+			continue
+		var name_color := zone_def.color
+		name_color.a = ui_config.sector_name_alpha
+		var name_size := font.get_string_size(
+			zone_def.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size
+		)
+		var name_center := (
+			center + direction * (_outer_radius + ui_config.sector_name_offset) * _zoom
+		)
+		draw_string(
+			font,
+			name_center + Vector2(-name_size.x / 2.0, name_size.y / 4.0),
+			zone_def.display_name,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			font_size,
+			name_color
+		)
 
 
 func _draw_background() -> void:
@@ -235,11 +495,6 @@ func _draw_background() -> void:
 		var color := ui_config.star_color
 		color.a *= twinkle
 		draw_circle(star, _star_sizes[index], color)
-	# Zarte Kreise um den Start wie ein Ornament im Hintergrund.
-	var rim := ui_config.plate_rim_color
-	rim.a *= 0.35
-	for radius: float in [520.0, 1000.0]:
-		draw_arc(center, radius * _zoom, 0.0, TAU, CIRCLE_POINTS * 3, rim, 1.5, true)
 
 
 func _draw_plate(center: Vector2, radius: float) -> void:
@@ -261,6 +516,11 @@ func _draw_link(first_id: String, second_id: String) -> void:
 		width *= 1.4
 	elif (first_allocated or second_allocated) and _available_points > 0:
 		color = ui_config.link_reachable_color
+	if _is_on_path(first_id) and _is_on_path(second_id):
+		color = ui_config.path_preview_color
+		width *= 1.4
+	elif _is_searching:
+		color.a *= ui_config.search_dim_alpha
 	var from := world_to_screen(_tree.find_node(first_id).position)
 	var to := world_to_screen(_tree.find_node(second_id).position)
 	draw_line(from, to, color, maxf(width, 1.0), true)
@@ -281,7 +541,14 @@ func _draw_node(node: PassiveNode) -> void:
 		var pulse := 0.55 + 0.45 * sin(_time_s * 4.0)
 		_draw_glow(center, radius * 2.0, ui_config.reachable_glow_color, pulse)
 	var alpha := 1.0 if is_allocated or is_reachable else ui_config.locked_alpha
+	var is_hit := _search_hits.has(node.id)
+	if _is_searching and not is_hit:
+		alpha *= ui_config.search_dim_alpha
+	if is_hit:
+		_draw_glow(center, radius * 2.6, ui_config.search_hit_color, 1.0)
 	var ring := ui_config.ring_allocated_color if is_allocated else ui_config.ring_color
+	if _path_preview.has(node.id):
+		ring = ui_config.path_preview_color
 	ring.a *= alpha
 	match node.kind:
 		PassiveNode.Kind.START:
@@ -291,6 +558,14 @@ func _draw_node(node: PassiveNode) -> void:
 		PassiveNode.Kind.NOTABLE:
 			_draw_round_node(center, radius, ring, alpha, is_allocated)
 			_draw_core(center, radius * 0.66, node.color, alpha, is_allocated)
+		PassiveNode.Kind.SOCKET:
+			_draw_socket(center, radius, ring, alpha, _socket_gems.get(node.id))
+		PassiveNode.Kind.WAY:
+			# Ein Wegknoten trägt die Farbe seines Sektors.
+			_draw_round_node(center, radius, ring, alpha, is_allocated)
+			var zone_dot := node.color
+			zone_dot.a = alpha
+			draw_circle(center, radius * 0.34, zone_dot)
 		_:
 			_draw_round_node(center, radius, ring, alpha, is_allocated)
 			var dot := ring
@@ -298,32 +573,79 @@ func _draw_node(node: PassiveNode) -> void:
 			draw_circle(center, radius * 0.28, dot)
 	if node.id == _hovered_id:
 		draw_arc(center, radius + 4.0, 0.0, TAU, CIRCLE_POINTS, ui_config.hover_color, 2.0, true)
-	if node.id == _flash_node_id:
+	if _flash_ids.has(node.id):
 		_draw_flash(center, radius)
 
 
-## Der Knoten, um den gerade der Lichtring des Freischaltens läuft (leer = keiner).
+## Der zuletzt vergebene Knoten, um den gerade der Lichtring läuft (leer = keiner).
 func get_flash_node_id() -> String:
-	return _flash_node_id
+	return _flash_ids[-1] if not _flash_ids.is_empty() else ""
 
 
-## Ein neu vergebener Knoten leuchtet kurz auf (PRD UI-Überarbeitung 5.5); mit „Animationen
-## reduzieren“ nicht.
+## Alle Knoten, um die gerade der Lichtring läuft (ein ganzer Weg leuchtet zusammen auf).
+func get_flash_node_ids() -> PackedStringArray:
+	return _flash_ids
+
+
+func _is_on_path(node_id: String) -> bool:
+	return (
+		_path_preview.has(node_id)
+		or (
+			not _path_preview.is_empty()
+			and PassiveAllocation.is_allocated(node_id, _allocated)
+			and _tree.find_node(_path_preview[0]).neighbor_ids.has(node_id)
+		)
+	)
+
+
+## Eine Fassung ist eckig; ein Relikt darin zeigt sie als Stein in seiner Farbe.
+func _draw_socket(
+	center: Vector2, radius: float, ring: Color, alpha: float, gem: PassiveSocketGem
+) -> void:
+	var frame := Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+	var fill := ui_config.node_fill_color
+	fill.a *= maxf(alpha, 0.85)
+	draw_rect(frame, fill)
+	draw_rect(frame, ring, false, maxf(radius * 0.2, 1.5))
+	if gem == null:
+		return
+	var gem_color := gem.color
+	gem_color.a = alpha
+	var stone := PackedVector2Array()
+	for index in 6:
+		stone.append(center + Vector2.from_angle(TAU * index / 6.0 - PI / 2.0) * radius * 0.62)
+	draw_colored_polygon(stone, gem_color)
+	draw_circle(center + Vector2(-radius, -radius) * 0.16, radius * 0.14, gem_color.lightened(0.6))
+
+
+## Neu vergebene Knoten leuchten kurz auf und sprühen Funken (PRD UI-Überarbeitung 5.5, PRD
+## Stäbe/Runen/Passivbaum 7.6); mit „Animationen reduzieren“ nicht.
 func _flash_new_node(allocated: PackedStringArray) -> void:
 	if InterfaceService.is_motion_reduced():
 		return
+	var new_ids := PackedStringArray()
 	for node_id in allocated:
 		if not _allocated.has(node_id):
-			_flash_node_id = node_id
-			_flash_left_s = InterfaceService.get_motion().flash_duration_s
+			new_ids.append(node_id)
+	if new_ids.is_empty():
+		return
+	_flash_ids = new_ids
+	_flash_left_s = InterfaceService.get_motion().flash_duration_s
 
 
 ## Ein Ring, der vom Knoten weg wächst und dabei verblasst.
 func _draw_flash(center: Vector2, radius: float) -> void:
-	var progress := 1.0 - _flash_left_s / InterfaceService.get_motion().flash_duration_s
+	var motion := InterfaceService.get_motion()
+	var progress := 1.0 - _flash_left_s / motion.flash_duration_s
 	var color := ui_config.ring_allocated_color
 	color.a = 1.0 - progress
 	draw_arc(center, radius * (1.2 + progress * 1.6), 0.0, TAU, CIRCLE_POINTS, color, 3.0, true)
+	# Funken fliegen vom Knoten weg und verblassen dabei.
+	var spark := color.lightened(clampf(motion.flash_brightness - 1.0, 0.0, 1.0))
+	for index in ui_config.spark_count:
+		var direction := Vector2.from_angle(TAU * index / ui_config.spark_count + PI / 8.0)
+		var distance := radius * (1.0 + progress * ui_config.spark_distance)
+		draw_circle(center + direction * distance, maxf(radius * 0.12, 1.5), spark)
 
 
 func _draw_round_node(
