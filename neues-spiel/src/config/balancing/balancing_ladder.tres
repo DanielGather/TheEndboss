@@ -111,12 +111,12 @@ upgrade_level = 1
 
 [sub_resource type="Resource" id="warlock_rune_0"]
 script = ExtResource("4_rune")
-rune_id = &"multi_projectile"
+rune_id = &"heavy_ember"
 level = 1
 
 [sub_resource type="Resource" id="warlock_rune_1"]
 script = ExtResource("4_rune")
-rune_id = &"heavy_ember"
+rune_id = &"swift_projectiles"
 level = 1
 
 [sub_resource type="Resource" id="warlock"]
@@ -170,17 +170,17 @@ upgrade_level = 1
 
 [sub_resource type="Resource" id="deathknight_rune_0"]
 script = ExtResource("4_rune")
-rune_id = &"pierce"
+rune_id = &"heavy_ember"
 level = 2
 
 [sub_resource type="Resource" id="deathknight_rune_1"]
 script = ExtResource("4_rune")
-rune_id = &"multi_projectile"
+rune_id = &"rapid_fire"
 level = 2
 
 [sub_resource type="Resource" id="deathknight_rune_2"]
 script = ExtResource("4_rune")
-rune_id = &"burst"
+rune_id = &"swift_projectiles"
 level = 2
 
 [sub_resource type="Resource" id="deathknight"]
@@ -242,17 +242,17 @@ upgrade_level = 3
 
 [sub_resource type="Resource" id="endgame_rune_0"]
 script = ExtResource("4_rune")
-rune_id = &"multi_projectile"
+rune_id = &"heavy_ember"
 level = 3
 
 [sub_resource type="Resource" id="endgame_rune_1"]
 script = ExtResource("4_rune")
-rune_id = &"heavy_ember"
+rune_id = &"rapid_fire"
 level = 3
 
 [sub_resource type="Resource" id="endgame_rune_2"]
 script = ExtResource("4_rune")
-rune_id = &"rapid_fire"
+rune_id = &"swift_projectiles"
 level = 3
 
 [sub_resource type="Resource" id="endgame"]
