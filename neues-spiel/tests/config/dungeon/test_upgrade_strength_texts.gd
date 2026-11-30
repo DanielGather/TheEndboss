@@ -11,7 +11,6 @@ const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
 
 ## Die Stärke der Stufe 1 jeder Option; die späteren Stufen stehen in `EXPECTED_LATER_STRENGTHS`.
 const EXPECTED_STRENGTHS: Dictionary[String, String] = {
-	"multi_shot": "+2 Feuerbälle (±30°)",
 	"quick_cast": "−10 % Abklingzeit",
 	"glowing_power": "+2 % Schaden",
 	"glowing_power_rare": "+5 % Schaden",
@@ -34,8 +33,6 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"deadly_force_epic": "+25 % Krit-Schaden",
 	"deadly_force_legendary": "+40 % Krit-Schaden",
 	"fireball_base_damage_boost": "+0,5 Grundschaden",
-	"fireball_directional_ring": "+1 Ringstufe (von 4)",
-	"fireball_piercing": "+1 Gegner durchschlagen",
 	"fire_wave": "Neue Fähigkeit",
 	"flame_cloak": "Neue Fähigkeit",
 	"unlock_meteor_shower": "Neue Fähigkeit",
@@ -62,9 +59,8 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"eternal_ember": "Phönixasche lädt sich nach 120 s wieder auf",
 }
 
-## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen und von Mehrfachschuss Stufe 2.
+## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.
 const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
-	"multi_shot": ["+2 Feuerbälle (±60°)"],
 	"flame_cloak":
 	[
 		"+20 % AOE-Radius",
@@ -96,6 +92,24 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 
 func _texts() -> UpgradeStrengthTexts:
 	return (load(UI_CONFIG_PATH) as DungeonUiConfig).strength_texts
+
+
+func test_the_effects_of_the_former_cards_still_describe_themselves() -> void:
+	# Mehrfachschuss, Feuerring und Durchschlag sind keine Karten mehr (jetzt Runen); ihre Effekte
+	# gibt es weiter.
+	var multi_shot := FormerCardFixture.build_multi_shot()
+
+	assert_eq(multi_shot.effect.describe_strength(_texts()), "+2 Feuerbälle (±30°)")
+	assert_eq(
+		multi_shot.get_effect_for_stack(2).describe_strength(_texts()), "+2 Feuerbälle (±60°)"
+	)
+	assert_eq(
+		FormerCardFixture.build_ring().effect.describe_strength(_texts()), "+1 Ringstufe (von 4)"
+	)
+	assert_eq(
+		FormerCardFixture.build_piercing().effect.describe_strength(_texts()),
+		"+1 Gegner durchschlagen"
+	)
 
 
 func test_every_real_option_shows_its_strength_from_its_effect() -> void:

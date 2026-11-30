@@ -18,6 +18,18 @@ extends Resource
 ## Die Rahmen im aktiven Raster mit Typ und Lage (leer = keine Rahmen).
 @export var frames: Array[ReferenceFrameDef] = []
 
+@export_group("Stab und Runen")
+## Der Stab im aktiven Raster (`ItemDef.id`). Leer = die Figur trägt keinen Stab und zählt ohne
+## die Quelle „Stab und Runen“. Beispiel: "deathknight_staff".
+@export var staff_item_id: String = ""
+## Die Qualität des Stabs (`ItemQuality.Tier`, 0 = Normal); ab Meisterwerk ein Runenplatz mehr.
+@export var staff_quality: int = 0
+## Die Fertigkeits-Rune im Stab. Leer = die Starter-Rune der `StaffConfig`.
+@export var skill_rune_id: StringName = &""
+## Die Unterstützungs-Runen in der Reihenfolge der Runenplätze (höchstens so viele, wie der Stab
+## Plätze hat).
+@export var support_runes: Array[ReferenceRuneDef] = []
+
 @export_group("Passivbaum")
 ## Die vergebenen Knoten des Passivbaums (ohne den Start, zusammenhängend). Beispiel:
 ## ["glut:path:0", "glut:path:1"].
@@ -48,4 +60,10 @@ func validate() -> Array[String]:
 			continue
 		for frame_problem in frames[frame_index].validate():
 			problems.append("frames[%d]: %s" % [frame_index, frame_problem])
+	for rune_index in support_runes.size():
+		if support_runes[rune_index] == null:
+			problems.append("support_runes[%d] fehlt." % rune_index)
+			continue
+		for rune_problem in support_runes[rune_index].validate():
+			problems.append("support_runes[%d]: %s" % [rune_index, rune_problem])
 	return problems

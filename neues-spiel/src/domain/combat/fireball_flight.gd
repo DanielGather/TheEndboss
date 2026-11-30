@@ -44,6 +44,9 @@ var lifesteal_coefficient: float = 1.0
 var explosion_lifesteal_coefficient: float = 1.0
 ## Ist das der zweite Feuerball des Zwillingsfeuers (Kunstwerk-Effekt)? Er ist kein Fehlschuss.
 var is_twin: bool = false
+## Wie viel später als sein Schuss dieser Feuerball startet, in Millisekunden (Stabeigenschaft
+## Brennglas); 0 = zugleich.
+var launch_delay_ms: float = 0.0
 ## Ist das ein Glutkern-Feuerball (Kunstwerk-Effekt, größer und heller, explodiert)?
 var is_ember_core: bool = false
 ## Wie groß und wie hell das Geschoss aussieht (1 = normal); Glutkern setzt die Werte aus seiner
@@ -148,6 +151,11 @@ func copy_struck_targets_from(parent: FireballFlight) -> void:
 ## jetzt.
 func register_strike(target_id: int) -> void:
 	_struck_target_ids[str(target_id)] = true
+
+
+## Hat er schon ein Ziel getroffen (und fliegt mit Durchschlag weiter)?
+func has_struck_a_target() -> bool:
+	return not _struck_target_ids.is_empty()
 
 
 ## Bumerang: Hat er seine größte Reichweite erreicht?

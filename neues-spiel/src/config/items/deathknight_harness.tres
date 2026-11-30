@@ -23,5 +23,5 @@ shape = SubResource("Resource_shape")
 stats = SubResource("Resource_stats")
 id = "deathknight_harness"
 display_name = "Todesritter-Harnisch"
-icon_ref = "equip-chest"
+icon_ref = "equip-deathknight_harness"
 color = Color(0.24, 0.31, 0.42, 1)

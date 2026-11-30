@@ -23,12 +23,20 @@ var explosion_radius: float = 0.0
 var explosion_damage_multiplier: float = 1.0
 ## So viele Schüsse nach einem Blink sind kritisch (Blinkfeuer); 0 = keine.
 var crit_shots_after_blink: int = 0
+## Schüsse je Salve (Stabeigenschaft Salve, `CastPattern`); 1 = gleichmäßiger Rhythmus.
+var volley_shots: int = 1
+## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
+var volley_interval_ms: float = 0.0
 
 
-static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBoost:
-	var tally := AbilityEffectTally.from_effects(effects)
+## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
+## die Preise der Runen nie unter den Mindestanteil.
+static func from_effects(
+	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null
+) -> BossFireballBoost:
+	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
-	boost.damage_factor = 1.0 + tally.damage_bonus_percent / 100.0
+	boost.damage_factor = tally.get_damage_factor()
 	boost.cooldown_multiplier = tally.cooldown_multiplier
 	boost.speed_factor = (
 		(1.0 + tally.projectile_speed_bonus_percent / 100.0) * tally.projectile_speed_multiplier
@@ -38,6 +46,8 @@ static func from_effects(effects: Array[AbilityUpgradeEffect]) -> BossFireballBo
 	boost.explosion_radius = tally.explosion_radius_px
 	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
 	boost.crit_shots_after_blink = tally.crit_shots_after_blink
+	boost.volley_shots = tally.volley_shots
+	boost.volley_interval_ms = tally.volley_interval_ms
 	return boost
 
 

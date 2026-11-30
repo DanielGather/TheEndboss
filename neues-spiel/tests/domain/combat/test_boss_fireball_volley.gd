@@ -91,6 +91,32 @@ func test_a_piercing_fireball_hits_two_targets_in_line() -> void:
 	assert_eq(hit_ids, [1, 2] as Array[int])
 
 
+func test_a_piercing_fireball_that_hit_its_target_is_no_miss_when_it_leaves() -> void:
+	# Fehler (gefunden in Etappe 9 des PRDs Stäbe/Runen/Passivbaum): Ein Geschoss, das den Boss
+	# durchschlägt und danach die Arena verlässt, zählte als Fehlschuss. Der Warlock heilt sich
+	# bei jedem Fehlschuss und war mit der Rune Durchbohren nicht zu besiegen.
+	_volley.boost.pierce_hits = 1
+	_volley.launch(
+		Vector2(300.0, 400.0), 0.0, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng
+	)
+
+	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
+
+	var kinds := _kinds(events)
+	assert_true(kinds.has(BossFireballVolleyStep.Kind.HIT))
+	assert_false(kinds.has(BossFireballVolleyStep.Kind.MISS), "getroffen ist getroffen")
+	assert_true(_volley.get_flights().is_empty(), "er hat die Arena verlassen")
+
+
+func test_a_piercing_fireball_that_hits_nothing_is_still_a_miss() -> void:
+	_volley.boost.pierce_hits = 1
+	_volley.launch(Vector2(300.0, 400.0), PI, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
+
+	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
+
+	assert_true(_kinds(events).has(BossFireballVolleyStep.Kind.MISS))
+
+
 func test_the_cooldown_follows_the_cooldown_reduction() -> void:
 	assert_true(_volley.can_throw())
 

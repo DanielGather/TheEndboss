@@ -13,18 +13,20 @@ const ALL_TAGS: int = -1
 ## Nur die Upgrade-Effekte, die für diese Fähigkeit gelten (`ANY` oder genau sie), und, bei einem
 ## Tag-Filter des Effekts, deren Tags (`ability_tags`) dazu passen, in der
 ## Reihenfolge der Wahl. `chosen_upgrade_ids` darf dieselbe ID mehrfach enthalten (Stapel, PRD 5.3:
-## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen.
+## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen. `leading_effects`
+## stehen davor (was der Passivbaum dieser Fähigkeit gibt, schon nach Tags gefiltert).
 static func select_applicable_upgrade_effects(
 	ability_id: DungeonAbility.Id,
 	chosen_upgrade_ids: Array[String],
 	all_upgrade_options: Array[AbilityUpgradeOption],
-	ability_tags: int = ALL_TAGS
+	ability_tags: int = ALL_TAGS,
+	leading_effects: Array[AbilityUpgradeEffect] = []
 ) -> Array[AbilityUpgradeEffect]:
 	var option_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 	for option in all_upgrade_options:
 		option_by_id[option.id] = option
 
-	var effects: Array[AbilityUpgradeEffect] = []
+	var effects: Array[AbilityUpgradeEffect] = leading_effects.duplicate()
 	var stack_by_id: Dictionary[String, int] = {}
 	for upgrade_id in chosen_upgrade_ids:
 		stack_by_id[upgrade_id] = stack_by_id.get(upgrade_id, 0) + 1
@@ -36,6 +38,18 @@ static func select_applicable_upgrade_effects(
 			continue
 		effects.append(stack_effect)
 	return effects
+
+
+## Nur die Effekte, die zu einer Fähigkeit mit diesen Tags passen (z. B. von den Knoten des
+## Passivbaums: „Schaden mit Flächen“ erreicht kein Geschoss).
+static func filter_by_tags(
+	effects: Array[AbilityUpgradeEffect], ability_tags: int
+) -> Array[AbilityUpgradeEffect]:
+	var fitting: Array[AbilityUpgradeEffect] = []
+	for effect in effects:
+		if effect.applies_to_tags(ability_tags):
+			fitting.append(effect)
+	return fitting
 
 
 ## Die effektiven Werte der Fähigkeit. Reihenfolge der Schadensrechnung (die Referenz begründet sie
@@ -73,7 +87,7 @@ static func compute(
 
 	# Gilt für jeden Schuss gleichermaßen (auch für die zusätzlichen Projektile), weil deren
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
-	var damage_per_hit := base_damage_per_hit * (1.0 + tally.damage_bonus_percent / 100.0)
+	var damage_per_hit := base_damage_per_hit * tally.get_damage_factor()
 
 	return EffectiveAbilityStats.create(
 		damage_per_hit,
@@ -91,11 +105,14 @@ static func compute(
 		tally.pierce_hit_limit,
 		tally.explosion_radius_px,
 		tally.explosion_damage_multiplier,
-		tally.fireball_talents
+		tally.fireball_talents,
+		tally.volley_shots,
+		tally.volley_interval_ms
 	)
 
 
-## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings.
+## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings (mit Grenzen
+## höchstens `UpgradeLimits.max_additional_projectiles` zusätzliche Geschosse).
 static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
 	var remaining_extra_projectiles := tally.extra_projectile_count
@@ -106,10 +123,36 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 			plans.append(
 				AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
 			)
+	# Die Grenze der zusätzlichen Geschosse gilt für Fächer und Ring zusammen (PRD
+	# Stäbe/Runen/Passivbaum 9.5): erst der Fächer, dann der Ring, bis sie erreicht ist.
+	var limit := tally.max_additional_projectiles
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
+			if limit >= 0 and plans.size() - 1 >= limit:
+				return _focused(plans, tally)
 			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
-	return plans
+	return _focused(plans, tally)
+
+
+## Mit der Stabeigenschaft Brennglas (Zeitversatz über 0) fliegen die zusätzlichen Geschosse nicht
+## im Fächer oder Ring, sondern nacheinander in die Richtung des ersten: Winkel 0, jedes um den
+## Zeitversatz später als das davor, und jedes zusätzliche mit seinem Anteil am Schaden
+## (`focused_extra_damage_share`). Ohne sie bleiben die Pläne, wie sie sind.
+static func _focused(
+	plans: Array[AbilityProjectilePlan], tally: AbilityEffectTally
+) -> Array[AbilityProjectilePlan]:
+	var delay_ms := tally.focused_projectile_delay_ms
+	if delay_ms <= 0.0:
+		return plans
+	var focused: Array[AbilityProjectilePlan] = []
+	for plan_index in plans.size():
+		var share := 1.0 if plan_index == 0 else tally.focused_extra_damage_share
+		focused.append(
+			AbilityProjectilePlan.create(
+				0.0, plans[plan_index].damage_multiplier * share, delay_ms * plan_index
+			)
+		)
+	return focused
 
 
 ## Verteilt N Projektile eines Fächers symmetrisch über [-angle, +angle]: bei 2 sind es exakt

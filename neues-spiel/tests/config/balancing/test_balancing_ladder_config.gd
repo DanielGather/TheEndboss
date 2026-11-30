@@ -95,7 +95,7 @@ func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure()
 		as Array[ReferenceGearDef]
 	)
 	figure.talent_node_ids = [&"fireball_glutkraft", &"gibt_es_nicht"] as Array[StringName]
-	figure.passive_nodes = PackedStringArray(["glut:path:0", "glut:ring:0"])
+	figure.passive_nodes = PackedStringArray(["way:start:glut:0", "glut:small:0"])
 
 	var problems := _content_with(figure).validate()
 
@@ -110,8 +110,11 @@ func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure()
 	)
 	assert_true(problems.has('Referenzfigur "Test": Talent-Knoten "gibt_es_nicht" gibt es nicht.'))
 	assert_true(
-		problems.has(
-			'Referenzfigur "Test": Knoten "glut:ring:0" gibt es nicht oder er hängt nicht am Start.'
+		(
+			problems
+			. has(
+				'Referenzfigur "Test": Knoten "glut:small:0" gibt es nicht oder er hängt nicht am Start.'
+			)
 		)
 	)
 	assert_eq(problems.size(), 5)
@@ -137,4 +140,5 @@ func test_the_budget_needs_its_figure_and_shares_between_zero_and_one() -> void:
 	assert_true(problems.has("gear_max_share muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
 	assert_true(problems.has("passive_tree_max_share muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
 	assert_eq(problems.size(), 3)
-	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.2)
+	# Vorgabe der Klasse seit dem 29.11.2026: 55 / 18 / 12 / 15 %.
+	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.18)

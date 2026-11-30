@@ -59,6 +59,8 @@ const _VERSION_WITH_TALENT_RANK_3: int = 24
 const _VERSION_WITH_FOUND_ITEMS: int = 25
 ## Die Talent-Ränge 5 (5.500 Kills) und 7 (11.500 Kills) kamen dazu.
 const _VERSION_WITH_FULL_TALENT_TREE: int = 26
+## Die Version, auf die Dokumente der Version 26 gehoben werden (Stäbe, Runen, neuer Passivbaum).
+const _VERSION_WITH_STAFF_RUNES: int = 27
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -122,7 +124,21 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_insert_fireball_rank(document, 4)
 		_insert_fireball_rank(document, 6)
 		document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FULL_TALENT_TREE
+	while _read_version(document) == _VERSION_WITH_STAFF_RUNES - 1:
+		_upgrade_to_staff_runes(document)
 	return document
+
+
+## Version 26 → 27 (PRD Stäbe/Runen/Passivbaum 6): noch keine Runen in Stäben; den Starter-Stab
+## legt `StaffStarter` nach dem Lesen an. Die vergebenen Knoten des Passivbaums werden frei (der
+## Baum ist neu, die Punkte kommen weiter aus den Kills).
+static func _upgrade_to_staff_runes(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		if not (meta as Dictionary).has("staff_runes"):
+			meta["staff_runes"] = {}
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_STAFF_RUNES
 
 
 ## Version 23 → 24 und 25 → 26 (Talentbaum-Umbau): Ein neuer Rang an `rank_index` (0-basiert)

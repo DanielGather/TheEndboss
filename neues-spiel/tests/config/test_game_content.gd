@@ -33,6 +33,7 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_rod_frame",
 	"copper_setting_frame",
 	"copper_signet_ring",
+	"copper_staff",
 	"copper_stairs_frame",
 	"copper_tee_frame",
 	"copper_triple_setting_frame",
@@ -46,6 +47,7 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"deathknight_helm",
 	"deathknight_pauldrons",
 	"deathknight_signet",
+	"deathknight_staff",
 	"iron_boots",
 	"iron_gloves",
 	"iron_greaves",
@@ -53,6 +55,9 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"iron_helmet",
 	"iron_pauldrons",
 	"iron_shoulders",
+	"iron_staff_resonance",
+	"iron_staff_volley",
+	"novice_staff",
 	"warlock_boots",
 	"warlock_chestplate",
 	"warlock_claws",
@@ -61,6 +66,7 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"warlock_necklace",
 	"warlock_pauldrons",
 	"warlock_ring",
+	"warlock_staff",
 	"warlock_treads",
 	"warlock_trousers",
 ]
@@ -104,15 +110,15 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		72,
+		78,
 		(
 			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
-			+ "8 Deathknight-Teile, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die Materialien "
-			+ "Glutkohle, Knochen, Geisteressenz und sechs Essenzen"
+			+ "8 Deathknight-Teile, 6 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
+			+ "Materialien Glutkohle, Knochen, Geisteressenz und sechs Essenzen"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
-	assert_eq(content.smithing_recipes.size(), 10)
+	assert_eq(content.smithing_recipes.size(), 13)
 
 
 func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:

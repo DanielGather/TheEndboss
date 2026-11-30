@@ -91,6 +91,10 @@ static func _check_relics(save_data: SaveData, game_content: GameContent) -> Out
 			)
 	var minted_list: Array[MintedRelic] = relics.pending.duplicate()
 	for instance_id in relics.item_sockets:
+		# Fassungen des Passivbaums tragen auch Relikte; unbekannte räumt `RelicSocketCleanup` auf.
+		if TreeSockets.is_holder(instance_id):
+			minted_list.append_array(relics.get_sockets(instance_id))
+			continue
 		if not game_content.get_item(item_by_instance.get(instance_id, "")) is GridEquipmentItemDef:
 			return _relic_failure(
 				ErrorCodes.SAVE_RELIC_UNKNOWN_INSTANCE, "%s trägt keine Sockel." % instance_id

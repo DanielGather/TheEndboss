@@ -15,6 +15,10 @@ extends RefCounted
 ## Passivbaum (Härtung der Balancing-Leiter, 18.11.2026): Die Werte der vergebenen Knoten stecken
 ## in den Endwerten; die Features der Schlüsselknoten zählen wie Talente (Effekte durch dieselbe
 ## Rechnung, Sonderwirkungen über die Faktoren des Knotens).
+##
+## Stab und Runen (PRD Stäbe/Runen/Passivbaum 9.2): Nur die in der Simulation gemessenen Faktoren
+## des `StaffLoadout` gehen ein, nicht die Effekte der Runen (die Formel zählte sonst jedes
+## zusätzliche Geschoss als vollen Treffer). Die Normierung rechnet ohne Aufbau.
 
 
 ## Die Stärke dieser Endwerte mit diesen Talenten und vergebenen Knoten des Passivbaums.
@@ -27,10 +31,11 @@ static func compute(
 	character_config: CharacterConfig,
 	config: PowerConfig,
 	talent_nodes: Array[MasteryNodeDef] = [],
-	passive_nodes: Array[PassiveNode] = []
+	passive_nodes: Array[PassiveNode] = [],
+	loadout: StaffLoadout = null
 ) -> PlayerPowerResult:
 	var measured := _measure(
-		final_stats, ability_def, character_config, config, talent_nodes, passive_nodes
+		final_stats, ability_def, character_config, config, talent_nodes, passive_nodes, loadout
 	)
 	var power := measured.power
 	if config.normalize_to_default_character:
@@ -48,10 +53,13 @@ static func measure_raw(
 	character_config: CharacterConfig,
 	config: PowerConfig,
 	talent_nodes: Array[MasteryNodeDef] = [],
-	passive_nodes: Array[PassiveNode] = []
+	passive_nodes: Array[PassiveNode] = [],
+	loadout: StaffLoadout = null
 ) -> float:
 	return (
-		_measure(final_stats, ability_def, character_config, config, talent_nodes, passive_nodes)
+		_measure(
+			final_stats, ability_def, character_config, config, talent_nodes, passive_nodes, loadout
+		)
 		. power
 	)
 
@@ -78,7 +86,8 @@ static func _measure(
 	character_config: CharacterConfig,
 	config: PowerConfig,
 	talent_nodes: Array[MasteryNodeDef],
-	passive_nodes: Array[PassiveNode]
+	passive_nodes: Array[PassiveNode],
+	loadout: StaffLoadout
 ) -> PlayerPowerResult:
 	var talent_effects: Array[AbilityUpgradeEffect] = []
 	var dps_factor := 1.0
@@ -87,10 +96,18 @@ static func _measure(
 		talent_effects.append_array(node.effects)
 		dps_factor *= node.power_dps_factor
 		ehp_factor *= node.power_ehp_factor
+	# Von den Knoten des Baums zählt als Wert nur, was zur gemessenen Fähigkeit passt; alles andere
+	# (z. B. Schaden mit Flächen) steht als Schätzfaktor am Knoten.
+	var ability_tags := (
+		ability_def.traits.tags if ability_def.traits != null else AbilityStats.ALL_TAGS
+	)
 	for passive_node in passive_nodes:
-		talent_effects.append_array(passive_node.effects)
+		talent_effects.append_array(AbilityStats.filter_by_tags(passive_node.effects, ability_tags))
 		dps_factor *= passive_node.power_dps_factor
 		ehp_factor *= passive_node.power_ehp_factor
+	if loadout != null:
+		dps_factor *= loadout.power_dps_factor
+		ehp_factor *= loadout.power_ehp_factor
 
 	var character_stats := AbilityCharacterStats.from_final_stats(final_stats, character_config)
 	var ability_stats := AbilityStats.compute(

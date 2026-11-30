@@ -47,6 +47,7 @@ var _pages: Array[TabPage] = []
 @onready var _power_bar: ProgressBar = %PowerBar
 @onready var _rating_badge: RatingBadge = %RatingBadge
 @onready var _fight_button: Button = %FightButton
+@onready var _start_block_label: Label = %StartBlockLabel
 @onready var _tabs: UiTabs = %Tabs
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
@@ -117,6 +118,20 @@ func show_tier(view: BossTierView) -> void:
 	fill.bg_color = view.rating_color
 	_power_bar.add_theme_stylebox_override(&"fill", fill)
 	_rating_badge.show_rating(view.rating_word, view.rating_color)
+
+
+## Sperrt den Kampf mit diesem Grund (z. B. kein Stab mit Fertigkeits-Rune im aktiven Raster): Der
+## Knopf ist aus, der Grund steht darüber und im Tooltip. Leer = keine Sperre.
+func show_start_block(reason: String) -> void:
+	_fight_button.disabled = not reason.is_empty()
+	_fight_button.tooltip_text = reason
+	_start_block_label.text = reason
+	_start_block_label.visible = not reason.is_empty()
+
+
+## Der Grund, aus dem der Kampf gesperrt ist (leer = frei).
+func get_start_block_text() -> String:
+	return _start_block_label.text if _start_block_label.visible else ""
 
 
 ## Die Reiter: zuerst die Regeln des Kampfes (`rules`, null = keine), dann je Seite der Stufe

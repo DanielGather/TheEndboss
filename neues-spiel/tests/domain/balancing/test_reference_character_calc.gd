@@ -63,11 +63,14 @@ func test_gear_counts_like_equipment_with_quality_and_upgrades() -> void:
 
 
 func test_passive_nodes_add_their_bonus_and_can_be_left_out() -> void:
-	var nodes := PackedStringArray(["leben:path:0", "leben:path:1"])
+	var nodes := PackedStringArray(["way:start:leben:0", "way:start:leben:1"])
 	var figure := _figure(["warlock_chestplate"] as Array[String], nodes)
 
 	assert_almost_eq(
-		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total, 150.66, 0.0001
+		# Zwei Wegknoten der Beständigkeit, je +0,25 Leben.
+		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total,
+		150.5,
+		0.0001
 	)
 	assert_almost_eq(
 		ReferenceCharacterCalc.compute_stats(figure, _content, true, false).max_hp.total,
@@ -94,7 +97,7 @@ func test_the_talents_go_into_the_power() -> void:
 
 
 func test_the_breakdown_splits_the_figure_by_source() -> void:
-	var nodes := PackedStringArray(["leben:path:0"])
+	var nodes := PackedStringArray(["way:start:leben:0"])
 	var talent_ids: Array[StringName] = [&"fireball_glutkraft"]
 	var figure := _figure(["warlock_chestplate"] as Array[String], nodes, talent_ids)
 
@@ -102,7 +105,9 @@ func test_the_breakdown_splits_the_figure_by_source() -> void:
 
 	var total := 0.0
 	for source: PowerBreakdown.Source in PowerBreakdown.Source.values():
-		assert_gt(breakdown.get_share(source), 0.0)
+		# Die Figur trägt keinen Stab: „Stab und Runen“ hat keinen Anteil.
+		if source != PowerBreakdown.Source.STAFF_RUNES:
+			assert_gt(breakdown.get_share(source), 0.0)
 		total += breakdown.get_share(source)
 	assert_almost_eq(total, 1.0, 0.0001)
 
@@ -117,20 +122,19 @@ func test_the_real_reference_figures_get_stronger_in_their_order() -> void:
 
 
 func test_the_features_of_a_keystone_count_in_the_power() -> void:
-	# Härtung (18.11.2026): Seelenfeuer (seele:keystone) macht 15 % mehr Schaden; die Power rechnet
-	# den Effekt wie bei einem Talent. Er hängt am Ringknoten 3 (seit 21.11.2026).
-	var to_notable := PackedStringArray(["seele:ring:0", "seele:notable", "seele:ring:3"])
-	for index in 5:
-		to_notable.insert(index, "seele:path:%d" % index)
-	var with_keystone := to_notable.duplicate()
-	with_keystone.append("seele:keystone")
+	# Härtung (18.11.2026): Seelenfeuer macht 15 % mehr Schaden; die Power rechnet den Effekt wie
+	# bei einem Talent. Der Schlüsselknoten liegt hinter dem Cluster "opfer".
+	var tree := PassiveTree.build(_content.passive_tree)
+	var with_keystone := tree.path_to(PackedStringArray(), "keystone:seelenfeuer")
+	var to_notable := with_keystone.slice(0, with_keystone.size() - 1)
 
 	var without := ReferenceCharacterCalc.compute_power(_figure([], to_notable), _content)
 	var with := ReferenceCharacterCalc.compute_power(_figure([], with_keystone), _content)
 
 	assert_almost_eq(with.dps, without.dps * 1.15, 0.0001)
 	assert_eq(
-		ReferenceCharacterCalc.get_passive_nodes(_figure([], with_keystone), _content).size(), 9
+		ReferenceCharacterCalc.get_passive_nodes(_figure([], with_keystone), _content).size(),
+		with_keystone.size()
 	)
 
 

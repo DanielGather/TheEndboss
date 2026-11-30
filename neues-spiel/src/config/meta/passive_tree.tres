@@ -1,316 +1,1162 @@
 [gd_resource type="Resource" script_class="PassiveTreeConfig" format=3]
 
-[ext_resource type="Script" path="res://src/config/meta/passive_tree_config.gd" id="1_tree"]
-[ext_resource type="Script" path="res://src/config/meta/passive_cluster_def.gd" id="2_cluster"]
-[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
-[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="10_effect"]
-[ext_resource type="Script" path="res://src/config/dungeon/crit_shots_after_blink_effect.gd" id="4_CritShotsAfterBlinkEffect"]
-[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="5_DamageBonusEffect"]
-[ext_resource type="Script" path="res://src/config/dungeon/explosion_on_impact_effect.gd" id="6_ExplosionOnImpactEffect"]
-[ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="7_CooldownReductionEffect"]
-[ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="8_ProjectileSpeedBonusEffect"]
-[ext_resource type="Script" path="res://src/config/dungeon/piercing_effect.gd" id="9_PiercingEffect"]
+[ext_resource type="Script" path="res://src/config/meta/passive_tree_config.gd" id="tree"]
+[ext_resource type="Script" path="res://src/config/meta/passive_cluster_def.gd" id="cluster"]
+[ext_resource type="Script" path="res://src/config/meta/passive_node_bonus.gd" id="bonus"]
+[ext_resource type="Script" path="res://src/config/meta/passive_keystone_def.gd" id="keystone"]
+[ext_resource type="Script" path="res://src/config/meta/passive_socket_def.gd" id="socket"]
+[ext_resource type="Script" path="res://src/config/meta/passive_zone_def.gd" id="zone"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="stats"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="damage"]
+[ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="speed"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="area"]
+[ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="pickup"]
+[ext_resource type="Script" path="res://src/config/dungeon/crit_shots_after_blink_effect.gd" id="blink"]
+[ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cdr"]
 
-[sub_resource type="Resource" id="Stats_glut"]
-script = ExtResource("3_stats")
-crit_damage = 0.008
+[sub_resource type="Resource" id="Zone_0_way_stats"]
+script = ExtResource("stats")
+attack_damage = 0.01
+
+[sub_resource type="Resource" id="Zone_0_way"]
+script = ExtResource("bonus")
+stats = SubResource("Zone_0_way_stats")
+
+[sub_resource type="Resource" id="Zone_0"]
+script = ExtResource("zone")
+zone = 0
+display_name = "Zerstörung"
+color = Color(0.91, 0.33, 0.2, 1)
+angle_deg = 270.0
+way_bonus = SubResource("Zone_0_way")
+
+[sub_resource type="Resource" id="Zone_1"]
+script = ExtResource("zone")
+zone = 1
+display_name = "Zerstörung und Gewandtheit"
+color = Color(0.75, 0.6, 0.65, 1)
+angle_deg = 330.0
+
+[sub_resource type="Resource" id="Zone_2_way_stats"]
+script = ExtResource("stats")
+move_speed = 0.33
+
+[sub_resource type="Resource" id="Zone_2_way"]
+script = ExtResource("bonus")
+stats = SubResource("Zone_2_way_stats")
+
+[sub_resource type="Resource" id="Zone_2"]
+script = ExtResource("zone")
+zone = 2
+display_name = "Gewandtheit"
+color = Color(0.38, 0.72, 0.98, 1)
+angle_deg = 30.0
+way_bonus = SubResource("Zone_2_way")
+
+[sub_resource type="Resource" id="Zone_3"]
+script = ExtResource("zone")
+zone = 3
+display_name = "Gewandtheit und Beständigkeit"
+color = Color(0.4, 0.75, 0.68, 1)
+angle_deg = 90.0
+
+[sub_resource type="Resource" id="Zone_4_way_stats"]
+script = ExtResource("stats")
+max_hp = 0.25
+
+[sub_resource type="Resource" id="Zone_4_way"]
+script = ExtResource("bonus")
+stats = SubResource("Zone_4_way_stats")
+
+[sub_resource type="Resource" id="Zone_4"]
+script = ExtResource("zone")
+zone = 4
+display_name = "Beständigkeit"
+color = Color(0.45, 0.72, 0.35, 1)
+angle_deg = 150.0
+way_bonus = SubResource("Zone_4_way")
+
+[sub_resource type="Resource" id="Zone_5"]
+script = ExtResource("zone")
+zone = 5
+display_name = "Beständigkeit und Zerstörung"
+color = Color(0.7, 0.5, 0.28, 1)
+angle_deg = 210.0
+
+[sub_resource type="Resource" id="Small_glut_0_stats"]
+script = ExtResource("stats")
+attack_damage = 0.02
+
+[sub_resource type="Resource" id="Small_glut_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_glut_0_stats")
+
+[sub_resource type="Resource" id="Notable_glut_stats"]
+script = ExtResource("stats")
 attack_damage = 0.17
+crit_damage = 0.008
 
-[sub_resource type="Resource" id="Effect_glut"]
-script = ExtResource("4_CritShotsAfterBlinkEffect")
-shots = 2
-
-[sub_resource type="Resource" id="Keystone_percent_glut"]
-script = ExtResource("3_stats")
-max_hp = -0.1
+[sub_resource type="Resource" id="Notable_glut"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_glut_stats")
 
 [sub_resource type="Resource" id="Cluster_glut"]
-script = ExtResource("2_cluster")
+script = ExtResource("cluster")
 id = &"glut"
+zone = 0
 color = Color(1, 0.45, 0.15, 1)
-angle_deg = 0.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 2
-small_value = 0.02
+ring = 1
+angle_deg = 270.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_glut_0")])
 notable_name = "Glutkern"
-notable_stats = SubResource("Stats_glut")
-keystone_name = "Blinkfeuer"
-keystone_description = "Nach jedem Blink sind deine nächsten 2 Feuerbälle kritisch. Dafür hast du weniger Leben."
-keystone_percent_stats = SubResource("Keystone_percent_glut")
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_glut")])
-keystone_power_dps_factor = 1.1
+notable = SubResource("Notable_glut")
 
-[sub_resource type="Resource" id="Stats_leben"]
-script = ExtResource("3_stats")
-max_hp = 2.5
-hp_regen = 0.05
+[sub_resource type="Resource" id="Small_krit_0_stats"]
+script = ExtResource("stats")
+crit_chance = 0.001
 
-[sub_resource type="Resource" id="Cluster_leben"]
-script = ExtResource("2_cluster")
-id = &"leben"
-color = Color(0.9, 0.25, 0.3, 1)
-angle_deg = 45.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 0
-small_value = 0.33
-notable_name = "Zähes Blut"
-notable_stats = SubResource("Stats_leben")
+[sub_resource type="Resource" id="Small_krit_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_krit_0_stats")
 
-[sub_resource type="Resource" id="Stats_tempo"]
-script = ExtResource("3_stats")
-cooldown_reduction = 0.002
-move_speed = 3.33
-
-[sub_resource type="Resource" id="Cluster_tempo"]
-script = ExtResource("2_cluster")
-id = &"tempo"
-color = Color(0.35, 0.85, 0.6, 1)
-angle_deg = 90.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 3
-small_value = 0.67
-notable_name = "Leichtfuß"
-notable_stats = SubResource("Stats_tempo")
-
-[sub_resource type="Resource" id="Stats_krit"]
-script = ExtResource("3_stats")
+[sub_resource type="Resource" id="Notable_krit_stats"]
+script = ExtResource("stats")
 crit_damage = 0.017
 crit_chance = 0.003
 
-[sub_resource type="Resource" id="Effect_krit"]
-script = ExtResource("9_PiercingEffect")
-additional_hits = 1
-
-[sub_resource type="Resource" id="Keystone_percent_krit"]
-script = ExtResource("3_stats")
-attack_damage = -0.13
+[sub_resource type="Resource" id="Notable_krit"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_krit_stats")
 
 [sub_resource type="Resource" id="Cluster_krit"]
-script = ExtResource("2_cluster")
+script = ExtResource("cluster")
 id = &"krit"
+zone = 1
 color = Color(0.95, 0.8, 0.3, 1)
-angle_deg = 135.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 4
-small_value = 0.001
+ring = 1
+angle_deg = 330.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_krit_0")])
 notable_name = "Scharfes Auge"
-notable_stats = SubResource("Stats_krit")
-keystone_name = "Durchbohrende Glut"
-keystone_description = "Deine Feuerbälle durchschlagen einen Gegner mehr, treffen aber schwächer."
-keystone_percent_stats = SubResource("Keystone_percent_krit")
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_krit")])
-keystone_power_dps_factor = 1.15
+notable = SubResource("Notable_krit")
 
-[sub_resource type="Resource" id="Stats_raub"]
-script = ExtResource("3_stats")
-lifesteal = 0.002
-max_hp = 0.83
+[sub_resource type="Resource" id="Small_tempo_0_stats"]
+script = ExtResource("stats")
+move_speed = 0.67
 
-[sub_resource type="Resource" id="Cluster_raub"]
-script = ExtResource("2_cluster")
-id = &"raub"
-color = Color(0.75, 0.2, 0.45, 1)
-angle_deg = 180.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 6
-small_value = 0.001
-notable_name = "Blutdurst"
-notable_stats = SubResource("Stats_raub")
+[sub_resource type="Resource" id="Small_tempo_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_tempo_0_stats")
 
-[sub_resource type="Resource" id="Stats_fokus"]
-script = ExtResource("3_stats")
-cooldown_reduction = 0.005
+[sub_resource type="Resource" id="Notable_tempo_stats"]
+script = ExtResource("stats")
+cooldown_reduction = 0.002
+move_speed = 3.33
 
-[sub_resource type="Resource" id="Effect_fokus"]
-script = ExtResource("7_CooldownReductionEffect")
-percent = 10.0
+[sub_resource type="Resource" id="Notable_tempo"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_tempo_stats")
 
-[sub_resource type="Resource" id="Keystone_percent_fokus"]
-script = ExtResource("3_stats")
-max_hp = -0.1
+[sub_resource type="Resource" id="Cluster_tempo"]
+script = ExtResource("cluster")
+id = &"tempo"
+zone = 2
+color = Color(0.35, 0.85, 0.6, 1)
+ring = 1
+angle_deg = 30.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_tempo_0")])
+notable_name = "Leichtfuß"
+notable = SubResource("Notable_tempo")
 
-[sub_resource type="Resource" id="Cluster_fokus"]
-script = ExtResource("2_cluster")
-id = &"fokus"
-color = Color(0.4, 0.6, 1, 1)
-angle_deg = 225.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 7
-small_value = 0.001
-notable_name = "Fokus"
-notable_stats = SubResource("Stats_fokus")
-keystone_name = "Schnellzauber"
-keystone_description = "Die Abklingzeit des Feuerballs ist um 10 % kürzer. Dafür hast du weniger Leben."
-keystone_percent_stats = SubResource("Keystone_percent_fokus")
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_fokus")])
+[sub_resource type="Resource" id="Small_erneuerung_0_stats"]
+script = ExtResource("stats")
+hp_regen = 0.01
 
-[sub_resource type="Resource" id="Stats_erneuerung"]
-script = ExtResource("3_stats")
+[sub_resource type="Resource" id="Small_erneuerung_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_erneuerung_0_stats")
+
+[sub_resource type="Resource" id="Notable_erneuerung_stats"]
+script = ExtResource("stats")
 max_hp = 1.67
 hp_regen = 0.08
 
+[sub_resource type="Resource" id="Notable_erneuerung"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_erneuerung_stats")
+
 [sub_resource type="Resource" id="Cluster_erneuerung"]
-script = ExtResource("2_cluster")
+script = ExtResource("cluster")
 id = &"erneuerung"
+zone = 3
 color = Color(0.4, 0.9, 0.85, 1)
-angle_deg = 270.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 1
-small_value = 0.01
+ring = 1
+angle_deg = 90.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_erneuerung_0")])
 notable_name = "Erneuerung"
-notable_stats = SubResource("Stats_erneuerung")
+notable = SubResource("Notable_erneuerung")
 
-[sub_resource type="Resource" id="Stats_wucht"]
-script = ExtResource("3_stats")
-crit_damage = 0.025
-attack_damage = 0.08
+[sub_resource type="Resource" id="Small_leben_0_stats"]
+script = ExtResource("stats")
+max_hp = 0.33
 
-[sub_resource type="Resource" id="Effect_wucht"]
-script = ExtResource("6_ExplosionOnImpactEffect")
-radius_px = 60.0
-damage_multiplier = 0.5
+[sub_resource type="Resource" id="Small_leben_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_leben_0_stats")
 
-[sub_resource type="Resource" id="Keystone_percent_wucht"]
-script = ExtResource("3_stats")
-attack_damage = -0.2
+[sub_resource type="Resource" id="Notable_leben_stats"]
+script = ExtResource("stats")
+max_hp = 2.5
+hp_regen = 0.05
 
-[sub_resource type="Resource" id="Cluster_wucht"]
-script = ExtResource("2_cluster")
-id = &"wucht"
-color = Color(1, 0.6, 0.2, 1)
-angle_deg = 315.0
-distance = 520.0
-path_node_count = 2
-ring_node_count = 5
-small_stat = 5
-small_value = 0.002
-notable_name = "Wucht"
-notable_stats = SubResource("Stats_wucht")
-keystone_name = "Glutbersten"
-keystone_description = "Deine Feuerbälle explodieren beim Einschlag (Radius 60, 50 % Schaden), treffen aber schwächer."
-keystone_percent_stats = SubResource("Keystone_percent_wucht")
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_wucht")])
-keystone_power_dps_factor = 1.25
+[sub_resource type="Resource" id="Notable_leben"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_leben_stats")
 
-[sub_resource type="Resource" id="Stats_inferno"]
-script = ExtResource("3_stats")
-attack_damage = 0.33
+[sub_resource type="Resource" id="Cluster_leben"]
+script = ExtResource("cluster")
+id = &"leben"
+zone = 4
+color = Color(0.9, 0.25, 0.3, 1)
+ring = 1
+angle_deg = 150.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_leben_0")])
+notable_name = "Zähes Blut"
+notable = SubResource("Notable_leben")
 
-[sub_resource type="Resource" id="Keystone_stats_inferno"]
-script = ExtResource("3_stats")
-crit_chance = 0.1
-crit_damage = 0.4
+[sub_resource type="Resource" id="Small_raub_0_stats"]
+script = ExtResource("stats")
+lifesteal = 0.001
 
-[sub_resource type="Resource" id="Keystone_percent_inferno"]
-script = ExtResource("3_stats")
-max_hp = -0.4
+[sub_resource type="Resource" id="Small_raub_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_raub_0_stats")
 
-[sub_resource type="Resource" id="Cluster_inferno"]
-script = ExtResource("2_cluster")
-id = &"inferno"
-color = Color(1, 0.3, 0.1, 1)
-angle_deg = 22.5
-distance = 1000.0
-path_node_count = 5
-ring_node_count = 6
-small_stat = 2
-small_value = 0.03
-notable_name = "Inferno"
-notable_stats = SubResource("Stats_inferno")
-keystone_name = "Glaskanone"
-keystone_description = "Tauscht Leben gegen kritische Treffer."
-keystone_stats = SubResource("Keystone_stats_inferno")
-keystone_percent_stats = SubResource("Keystone_percent_inferno")
+[sub_resource type="Resource" id="Notable_raub_stats"]
+script = ExtResource("stats")
+lifesteal = 0.002
+max_hp = 0.83
 
-[sub_resource type="Resource" id="Stats_bollwerk"]
-script = ExtResource("3_stats")
-max_hp = 5
-hp_regen = 0.08
+[sub_resource type="Resource" id="Notable_raub"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_raub_stats")
 
-[sub_resource type="Resource" id="Cluster_bollwerk"]
-script = ExtResource("2_cluster")
-id = &"bollwerk"
-color = Color(0.8, 0.8, 0.85, 1)
-angle_deg = 112.5
-distance = 1000.0
-path_node_count = 5
-ring_node_count = 6
-small_stat = 0
-small_value = 0.5
-notable_name = "Bollwerk"
-notable_stats = SubResource("Stats_bollwerk")
+[sub_resource type="Resource" id="Cluster_raub"]
+script = ExtResource("cluster")
+id = &"raub"
+zone = 5
+color = Color(0.75, 0.2, 0.45, 1)
+ring = 1
+angle_deg = 210.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_raub_0")])
+notable_name = "Blutdurst"
+notable = SubResource("Notable_raub")
 
-[sub_resource type="Resource" id="Stats_sturm"]
-script = ExtResource("3_stats")
-cooldown_reduction = 0.007
+[sub_resource type="Resource" id="Small_fokus_0_stats"]
+script = ExtResource("stats")
+cooldown_reduction = 0.001
+
+[sub_resource type="Resource" id="Small_fokus_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_fokus_0_stats")
+
+[sub_resource type="Resource" id="Notable_fokus_stats"]
+script = ExtResource("stats")
+cooldown_reduction = 0.005
+
+[sub_resource type="Resource" id="Notable_fokus"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_fokus_stats")
+
+[sub_resource type="Resource" id="Cluster_fokus"]
+script = ExtResource("cluster")
+id = &"fokus"
+zone = 2
+color = Color(0.4, 0.6, 1, 1)
+ring = 2
+angle_deg = 0.0
+small_node_count = 5
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_fokus_0")])
+notable_name = "Fokus"
+notable = SubResource("Notable_fokus")
+
+[sub_resource type="Resource" id="Small_sammler_0_effect_0"]
+script = ExtResource("pickup")
+percent = 2.0
+
+[sub_resource type="Resource" id="Small_sammler_0"]
+script = ExtResource("bonus")
+display_name = "Aufsammelradius"
+description = "+2 % Aufsammelradius"
+effects = Array[ExtResource("effect")]([SubResource("Small_sammler_0_effect_0")])
+
+[sub_resource type="Resource" id="Small_sammler_1_stats"]
+script = ExtResource("stats")
+move_speed = 0.67
+
+[sub_resource type="Resource" id="Small_sammler_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_sammler_1_stats")
+
+[sub_resource type="Resource" id="Notable_sammler_stats"]
+script = ExtResource("stats")
 move_speed = 2.5
 
-[sub_resource type="Resource" id="Effect_sturm"]
-script = ExtResource("8_ProjectileSpeedBonusEffect")
-percent = 30.0
+[sub_resource type="Resource" id="Notable_sammler_effect_0"]
+script = ExtResource("pickup")
+percent = 10.0
 
-[sub_resource type="Resource" id="Cluster_sturm"]
-script = ExtResource("2_cluster")
-id = &"sturm"
-color = Color(0.5, 0.75, 1, 1)
-angle_deg = 202.5
-distance = 1000.0
-path_node_count = 5
-ring_node_count = 6
-small_stat = 7
-small_value = 0.001
-notable_name = "Sturmruf"
-notable_stats = SubResource("Stats_sturm")
-keystone_name = "Windglut"
-keystone_description = "Deine Feuerbälle fliegen 30 % schneller."
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_sturm")])
+[sub_resource type="Resource" id="Notable_sammler"]
+script = ExtResource("bonus")
+description = "+10 % Aufsammelradius"
+stats = SubResource("Notable_sammler_stats")
+effects = Array[ExtResource("effect")]([SubResource("Notable_sammler_effect_0")])
 
-[sub_resource type="Resource" id="Stats_seele"]
-script = ExtResource("3_stats")
+[sub_resource type="Resource" id="Cluster_sammler"]
+script = ExtResource("cluster")
+id = &"sammler"
+zone = 2
+color = Color(0.45, 0.9, 0.95, 1)
+ring = 2
+angle_deg = 45.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_sammler_0"), SubResource("Small_sammler_1")])
+notable_name = "Sammler"
+notable = SubResource("Notable_sammler")
+
+[sub_resource type="Resource" id="Small_ausdauer_0_stats"]
+script = ExtResource("stats")
+hp_regen = 0.01
+
+[sub_resource type="Resource" id="Small_ausdauer_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_ausdauer_0_stats")
+
+[sub_resource type="Resource" id="Small_ausdauer_1_stats"]
+script = ExtResource("stats")
+move_speed = 0.67
+
+[sub_resource type="Resource" id="Small_ausdauer_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_ausdauer_1_stats")
+
+[sub_resource type="Resource" id="Notable_ausdauer_stats"]
+script = ExtResource("stats")
+hp_regen = 0.08
+move_speed = 2.5
+
+[sub_resource type="Resource" id="Notable_ausdauer"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_ausdauer_stats")
+
+[sub_resource type="Resource" id="Cluster_ausdauer"]
+script = ExtResource("cluster")
+id = &"ausdauer"
+zone = 3
+color = Color(0.5, 0.85, 0.7, 1)
+ring = 2
+angle_deg = 90.0
+small_node_count = 5
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_ausdauer_0"), SubResource("Small_ausdauer_1")])
+notable_name = "Langer Atem"
+notable = SubResource("Notable_ausdauer")
+
+[sub_resource type="Resource" id="Small_panzer_0_stats"]
+script = ExtResource("stats")
+max_hp = 0.5
+
+[sub_resource type="Resource" id="Small_panzer_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_panzer_0_stats")
+
+[sub_resource type="Resource" id="Notable_panzer_stats"]
+script = ExtResource("stats")
+max_hp = 5.0
+hp_regen = 0.08
+
+[sub_resource type="Resource" id="Notable_panzer"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_panzer_stats")
+
+[sub_resource type="Resource" id="Cluster_panzer"]
+script = ExtResource("cluster")
+id = &"panzer"
+zone = 4
+color = Color(0.8, 0.8, 0.85, 1)
+ring = 2
+angle_deg = 135.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_panzer_0")])
+notable_name = "Dickes Fell"
+notable = SubResource("Notable_panzer")
+
+[sub_resource type="Resource" id="Small_blutrausch_0_stats"]
+script = ExtResource("stats")
+lifesteal = 0.001
+
+[sub_resource type="Resource" id="Small_blutrausch_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_blutrausch_0_stats")
+
+[sub_resource type="Resource" id="Small_blutrausch_1_stats"]
+script = ExtResource("stats")
+attack_damage = 0.02
+
+[sub_resource type="Resource" id="Small_blutrausch_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_blutrausch_1_stats")
+
+[sub_resource type="Resource" id="Notable_blutrausch_stats"]
+script = ExtResource("stats")
 lifesteal = 0.003
 crit_chance = 0.002
 
-[sub_resource type="Resource" id="Effect_seele"]
-script = ExtResource("5_DamageBonusEffect")
-percent = 15.0
+[sub_resource type="Resource" id="Notable_blutrausch"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_blutrausch_stats")
 
-[sub_resource type="Resource" id="Keystone_percent_seele"]
-script = ExtResource("3_stats")
-max_hp = -0.13
+[sub_resource type="Resource" id="Cluster_blutrausch"]
+script = ExtResource("cluster")
+id = &"blutrausch"
+zone = 5
+color = Color(0.85, 0.25, 0.35, 1)
+ring = 2
+angle_deg = 180.0
+small_node_count = 5
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_blutrausch_0"), SubResource("Small_blutrausch_1")])
+notable_name = "Blutrausch"
+notable = SubResource("Notable_blutrausch")
+
+[sub_resource type="Resource" id="Small_flaechenglut_0_effect_0"]
+script = ExtResource("damage")
+percent = 1.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Small_flaechenglut_0"]
+script = ExtResource("bonus")
+display_name = "Flächenschaden"
+description = "+1 % Schaden mit Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Small_flaechenglut_0_effect_0")])
+power_dps_factor = 1.005
+
+[sub_resource type="Resource" id="Small_flaechenglut_1_effect_0"]
+script = ExtResource("area")
+percent = 1.0
+
+[sub_resource type="Resource" id="Small_flaechenglut_1"]
+script = ExtResource("bonus")
+display_name = "Radius"
+description = "+1 % Radius von Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Small_flaechenglut_1_effect_0")])
+power_dps_factor = 1.005
+
+[sub_resource type="Resource" id="Notable_flaechenglut_effect_0"]
+script = ExtResource("damage")
+percent = 4.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Notable_flaechenglut_effect_1"]
+script = ExtResource("area")
+percent = 4.0
+
+[sub_resource type="Resource" id="Notable_flaechenglut"]
+script = ExtResource("bonus")
+description = "+4 % Schaden und +4 % Radius mit Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Notable_flaechenglut_effect_0"), SubResource("Notable_flaechenglut_effect_1")])
+power_dps_factor = 1.04
+
+[sub_resource type="Resource" id="Cluster_flaechenglut"]
+script = ExtResource("cluster")
+id = &"flaechenglut"
+zone = 0
+color = Color(1, 0.55, 0.25, 1)
+ring = 2
+angle_deg = 225.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_flaechenglut_0"), SubResource("Small_flaechenglut_1")])
+notable_name = "Flächenglut"
+notable = SubResource("Notable_flaechenglut")
+
+[sub_resource type="Resource" id="Small_wucht_0_stats"]
+script = ExtResource("stats")
+crit_damage = 0.002
+
+[sub_resource type="Resource" id="Small_wucht_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_wucht_0_stats")
+
+[sub_resource type="Resource" id="Notable_wucht_stats"]
+script = ExtResource("stats")
+attack_damage = 0.08
+crit_damage = 0.025
+
+[sub_resource type="Resource" id="Notable_wucht"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_wucht_stats")
+
+[sub_resource type="Resource" id="Cluster_wucht"]
+script = ExtResource("cluster")
+id = &"wucht"
+zone = 0
+color = Color(1, 0.6, 0.2, 1)
+ring = 2
+angle_deg = 270.0
+small_node_count = 5
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_wucht_0")])
+notable_name = "Wucht"
+notable = SubResource("Notable_wucht")
+
+[sub_resource type="Resource" id="Small_geschosse_0_effect_0"]
+script = ExtResource("damage")
+percent = 0.5
+affected_tags = 1
+
+[sub_resource type="Resource" id="Small_geschosse_0"]
+script = ExtResource("bonus")
+display_name = "Geschossschaden"
+description = "+0,5 % Schaden mit Geschossen"
+effects = Array[ExtResource("effect")]([SubResource("Small_geschosse_0_effect_0")])
+
+[sub_resource type="Resource" id="Small_geschosse_1_effect_0"]
+script = ExtResource("speed")
+percent = 1.0
+
+[sub_resource type="Resource" id="Small_geschosse_1"]
+script = ExtResource("bonus")
+display_name = "Geschosstempo"
+description = "+1 % Geschosstempo"
+effects = Array[ExtResource("effect")]([SubResource("Small_geschosse_1_effect_0")])
+
+[sub_resource type="Resource" id="Notable_geschosse_effect_0"]
+script = ExtResource("damage")
+percent = 3.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="Notable_geschosse_effect_1"]
+script = ExtResource("speed")
+percent = 5.0
+
+[sub_resource type="Resource" id="Notable_geschosse"]
+script = ExtResource("bonus")
+description = "+3 % Schaden mit Geschossen, +5 % Geschosstempo"
+effects = Array[ExtResource("effect")]([SubResource("Notable_geschosse_effect_0"), SubResource("Notable_geschosse_effect_1")])
+
+[sub_resource type="Resource" id="Cluster_geschosse"]
+script = ExtResource("cluster")
+id = &"geschosse"
+zone = 0
+color = Color(1, 0.75, 0.35, 1)
+ring = 2
+angle_deg = 315.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_geschosse_0"), SubResource("Small_geschosse_1")])
+notable_name = "Zielwasser"
+notable = SubResource("Notable_geschosse")
+
+[sub_resource type="Resource" id="Small_sturm_0_stats"]
+script = ExtResource("stats")
+cooldown_reduction = 0.001
+
+[sub_resource type="Resource" id="Small_sturm_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_sturm_0_stats")
+
+[sub_resource type="Resource" id="Notable_sturm_stats"]
+script = ExtResource("stats")
+cooldown_reduction = 0.007
+move_speed = 2.5
+
+[sub_resource type="Resource" id="Notable_sturm"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_sturm_stats")
+
+[sub_resource type="Resource" id="Cluster_sturm"]
+script = ExtResource("cluster")
+id = &"sturm"
+zone = 2
+color = Color(0.5, 0.75, 1, 1)
+ring = 3
+angle_deg = 18.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_sturm_0")])
+notable_name = "Sturmruf"
+notable = SubResource("Notable_sturm")
+
+[sub_resource type="Resource" id="Small_windlauf_0_stats"]
+script = ExtResource("stats")
+move_speed = 0.67
+
+[sub_resource type="Resource" id="Small_windlauf_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_windlauf_0_stats")
+
+[sub_resource type="Resource" id="Small_windlauf_1_effect_0"]
+script = ExtResource("speed")
+percent = 1.0
+
+[sub_resource type="Resource" id="Small_windlauf_1"]
+script = ExtResource("bonus")
+display_name = "Geschosstempo"
+description = "+1 % Geschosstempo"
+effects = Array[ExtResource("effect")]([SubResource("Small_windlauf_1_effect_0")])
+
+[sub_resource type="Resource" id="Notable_windlauf_stats"]
+script = ExtResource("stats")
+move_speed = 4.0
+
+[sub_resource type="Resource" id="Notable_windlauf_effect_0"]
+script = ExtResource("speed")
+percent = 6.0
+
+[sub_resource type="Resource" id="Notable_windlauf"]
+script = ExtResource("bonus")
+description = "+6 % Geschosstempo"
+stats = SubResource("Notable_windlauf_stats")
+effects = Array[ExtResource("effect")]([SubResource("Notable_windlauf_effect_0")])
+
+[sub_resource type="Resource" id="Cluster_windlauf"]
+script = ExtResource("cluster")
+id = &"windlauf"
+zone = 2
+color = Color(0.6, 0.9, 1, 1)
+ring = 3
+angle_deg = 54.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_windlauf_0"), SubResource("Small_windlauf_1")])
+notable_name = "Windlauf"
+notable = SubResource("Notable_windlauf")
+
+[sub_resource type="Resource" id="Small_quell_0_stats"]
+script = ExtResource("stats")
+hp_regen = 0.015
+
+[sub_resource type="Resource" id="Small_quell_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_quell_0_stats")
+
+[sub_resource type="Resource" id="Notable_quell_stats"]
+script = ExtResource("stats")
+hp_regen = 0.12
+max_hp = 1.67
+
+[sub_resource type="Resource" id="Notable_quell"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_quell_stats")
+
+[sub_resource type="Resource" id="Cluster_quell"]
+script = ExtResource("cluster")
+id = &"quell"
+zone = 3
+color = Color(0.35, 0.8, 0.75, 1)
+ring = 3
+angle_deg = 90.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_quell_0")])
+notable_name = "Quell"
+notable = SubResource("Notable_quell")
+
+[sub_resource type="Resource" id="Small_festung_0_stats"]
+script = ExtResource("stats")
+max_hp = 0.5
+
+[sub_resource type="Resource" id="Small_festung_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_festung_0_stats")
+
+[sub_resource type="Resource" id="Notable_festung_stats"]
+script = ExtResource("stats")
+max_hp = 6.0
+hp_regen = 0.05
+
+[sub_resource type="Resource" id="Notable_festung"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_festung_stats")
+
+[sub_resource type="Resource" id="Cluster_festung"]
+script = ExtResource("cluster")
+id = &"festung"
+zone = 4
+color = Color(0.7, 0.75, 0.6, 1)
+ring = 3
+angle_deg = 126.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_festung_0")])
+notable_name = "Festung"
+notable = SubResource("Notable_festung")
+
+[sub_resource type="Resource" id="Small_seele_0_stats"]
+script = ExtResource("stats")
+lifesteal = 0.001
+
+[sub_resource type="Resource" id="Small_seele_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_seele_0_stats")
+
+[sub_resource type="Resource" id="Notable_seele_stats"]
+script = ExtResource("stats")
+lifesteal = 0.003
+crit_chance = 0.002
+
+[sub_resource type="Resource" id="Notable_seele"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_seele_stats")
 
 [sub_resource type="Resource" id="Cluster_seele"]
-script = ExtResource("2_cluster")
+script = ExtResource("cluster")
 id = &"seele"
+zone = 4
 color = Color(0.6, 0.35, 1, 1)
-angle_deg = 292.5
-distance = 1000.0
-path_node_count = 5
-ring_node_count = 6
-small_stat = 6
-small_value = 0.001
+ring = 3
+angle_deg = 162.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_seele_0")])
 notable_name = "Seelenhunger"
-notable_stats = SubResource("Stats_seele")
-keystone_name = "Seelenfeuer"
-keystone_description = "Deine Feuerbälle machen 15 % mehr Schaden. Dafür hast du weniger Leben."
-keystone_percent_stats = SubResource("Keystone_percent_seele")
-keystone_effects = Array[ExtResource("10_effect")]([SubResource("Effect_seele")])
+notable = SubResource("Notable_seele")
+
+[sub_resource type="Resource" id="Small_opfer_0_stats"]
+script = ExtResource("stats")
+attack_damage = 0.02
+
+[sub_resource type="Resource" id="Small_opfer_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_opfer_0_stats")
+
+[sub_resource type="Resource" id="Small_opfer_1_stats"]
+script = ExtResource("stats")
+max_hp = 0.33
+
+[sub_resource type="Resource" id="Small_opfer_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_opfer_1_stats")
+
+[sub_resource type="Resource" id="Notable_opfer_stats"]
+script = ExtResource("stats")
+attack_damage = 0.2
+max_hp = 2.5
+
+[sub_resource type="Resource" id="Notable_opfer"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_opfer_stats")
+
+[sub_resource type="Resource" id="Cluster_opfer"]
+script = ExtResource("cluster")
+id = &"opfer"
+zone = 5
+color = Color(0.8, 0.3, 0.55, 1)
+ring = 3
+angle_deg = 198.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_opfer_0"), SubResource("Small_opfer_1")])
+notable_name = "Opfergabe"
+notable = SubResource("Notable_opfer")
+
+[sub_resource type="Resource" id="Small_feuersbrunst_0_effect_0"]
+script = ExtResource("damage")
+percent = 1.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Small_feuersbrunst_0"]
+script = ExtResource("bonus")
+display_name = "Flächenschaden"
+description = "+1 % Schaden mit Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Small_feuersbrunst_0_effect_0")])
+power_dps_factor = 1.005
+
+[sub_resource type="Resource" id="Small_feuersbrunst_1_effect_0"]
+script = ExtResource("area")
+percent = 1.0
+
+[sub_resource type="Resource" id="Small_feuersbrunst_1"]
+script = ExtResource("bonus")
+display_name = "Radius"
+description = "+1 % Radius von Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Small_feuersbrunst_1_effect_0")])
+power_dps_factor = 1.005
+
+[sub_resource type="Resource" id="Notable_feuersbrunst_effect_0"]
+script = ExtResource("damage")
+percent = 6.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Notable_feuersbrunst_effect_1"]
+script = ExtResource("area")
+percent = 6.0
+
+[sub_resource type="Resource" id="Notable_feuersbrunst"]
+script = ExtResource("bonus")
+description = "+6 % Schaden und +6 % Radius mit Flächen und Auren"
+effects = Array[ExtResource("effect")]([SubResource("Notable_feuersbrunst_effect_0"), SubResource("Notable_feuersbrunst_effect_1")])
+power_dps_factor = 1.06
+
+[sub_resource type="Resource" id="Cluster_feuersbrunst"]
+script = ExtResource("cluster")
+id = &"feuersbrunst"
+zone = 0
+color = Color(1, 0.4, 0.2, 1)
+ring = 3
+angle_deg = 234.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_feuersbrunst_0"), SubResource("Small_feuersbrunst_1")])
+notable_name = "Feuersbrunst"
+notable = SubResource("Notable_feuersbrunst")
+
+[sub_resource type="Resource" id="Small_inferno_0_stats"]
+script = ExtResource("stats")
+attack_damage = 0.03
+
+[sub_resource type="Resource" id="Small_inferno_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_inferno_0_stats")
+
+[sub_resource type="Resource" id="Notable_inferno_stats"]
+script = ExtResource("stats")
+attack_damage = 0.33
+
+[sub_resource type="Resource" id="Notable_inferno"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_inferno_stats")
+
+[sub_resource type="Resource" id="Cluster_inferno"]
+script = ExtResource("cluster")
+id = &"inferno"
+zone = 0
+color = Color(1, 0.3, 0.1, 1)
+ring = 3
+angle_deg = 270.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_inferno_0")])
+notable_name = "Inferno"
+notable = SubResource("Notable_inferno")
+
+[sub_resource type="Resource" id="Small_henker_0_stats"]
+script = ExtResource("stats")
+crit_chance = 0.001
+
+[sub_resource type="Resource" id="Small_henker_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_henker_0_stats")
+
+[sub_resource type="Resource" id="Small_henker_1_stats"]
+script = ExtResource("stats")
+crit_damage = 0.002
+
+[sub_resource type="Resource" id="Small_henker_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_henker_1_stats")
+
+[sub_resource type="Resource" id="Notable_henker_stats"]
+script = ExtResource("stats")
+crit_chance = 0.004
+crit_damage = 0.03
+
+[sub_resource type="Resource" id="Notable_henker"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_henker_stats")
+
+[sub_resource type="Resource" id="Cluster_henker"]
+script = ExtResource("cluster")
+id = &"henker"
+zone = 0
+color = Color(0.95, 0.7, 0.2, 1)
+ring = 3
+angle_deg = 306.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_henker_0"), SubResource("Small_henker_1")])
+notable_name = "Henkersblick"
+notable = SubResource("Notable_henker")
+
+[sub_resource type="Resource" id="Small_meisterschuetze_0_effect_0"]
+script = ExtResource("damage")
+percent = 0.5
+affected_tags = 1
+
+[sub_resource type="Resource" id="Small_meisterschuetze_0"]
+script = ExtResource("bonus")
+display_name = "Geschossschaden"
+description = "+0,5 % Schaden mit Geschossen"
+effects = Array[ExtResource("effect")]([SubResource("Small_meisterschuetze_0_effect_0")])
+
+[sub_resource type="Resource" id="Small_meisterschuetze_1_effect_0"]
+script = ExtResource("speed")
+percent = 1.0
+
+[sub_resource type="Resource" id="Small_meisterschuetze_1"]
+script = ExtResource("bonus")
+display_name = "Geschosstempo"
+description = "+1 % Geschosstempo"
+effects = Array[ExtResource("effect")]([SubResource("Small_meisterschuetze_1_effect_0")])
+
+[sub_resource type="Resource" id="Notable_meisterschuetze_effect_0"]
+script = ExtResource("damage")
+percent = 4.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="Notable_meisterschuetze_effect_1"]
+script = ExtResource("speed")
+percent = 6.0
+
+[sub_resource type="Resource" id="Notable_meisterschuetze"]
+script = ExtResource("bonus")
+description = "+4 % Schaden mit Geschossen, +6 % Geschosstempo"
+effects = Array[ExtResource("effect")]([SubResource("Notable_meisterschuetze_effect_0"), SubResource("Notable_meisterschuetze_effect_1")])
+
+[sub_resource type="Resource" id="Cluster_meisterschuetze"]
+script = ExtResource("cluster")
+id = &"meisterschuetze"
+zone = 1
+color = Color(0.9, 0.85, 0.5, 1)
+ring = 3
+angle_deg = 342.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_meisterschuetze_0"), SubResource("Small_meisterschuetze_1")])
+notable_name = "Meisterschütze"
+notable = SubResource("Notable_meisterschuetze")
+
+[sub_resource type="Resource" id="Keystone_bonus_glaskanone_stats"]
+script = ExtResource("stats")
+crit_chance = 0.1
+crit_damage = 0.4
+
+[sub_resource type="Resource" id="Keystone_bonus_glaskanone_percent"]
+script = ExtResource("stats")
+max_hp = -0.4
+
+[sub_resource type="Resource" id="Keystone_bonus_glaskanone"]
+script = ExtResource("bonus")
+description = "Tauscht Leben gegen kritische Treffer."
+stats = SubResource("Keystone_bonus_glaskanone_stats")
+percent_stats = SubResource("Keystone_bonus_glaskanone_percent")
+
+[sub_resource type="Resource" id="Keystone_glaskanone"]
+script = ExtResource("keystone")
+id = &"glaskanone"
+display_name = "Glaskanone"
+description = "Tauscht Leben gegen kritische Treffer."
+attach_cluster_id = &"inferno"
+bonus = SubResource("Keystone_bonus_glaskanone")
+
+[sub_resource type="Resource" id="Keystone_bonus_blinkfeuer_percent"]
+script = ExtResource("stats")
+max_hp = -0.1
+
+[sub_resource type="Resource" id="Keystone_bonus_blinkfeuer_effect_0"]
+script = ExtResource("blink")
+shots = 2
+
+[sub_resource type="Resource" id="Keystone_bonus_blinkfeuer"]
+script = ExtResource("bonus")
+description = "Nach jedem Blink sind deine nächsten 2 Schüsse kritisch. Dafür hast du weniger Leben."
+percent_stats = SubResource("Keystone_bonus_blinkfeuer_percent")
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_blinkfeuer_effect_0")])
+power_dps_factor = 1.1
+
+[sub_resource type="Resource" id="Keystone_blinkfeuer"]
+script = ExtResource("keystone")
+id = &"blinkfeuer"
+display_name = "Blinkfeuer"
+description = "Nach jedem Blink sind deine nächsten 2 Schüsse kritisch. Dafür hast du weniger Leben."
+attach_cluster_id = &"henker"
+bonus = SubResource("Keystone_bonus_blinkfeuer")
+
+[sub_resource type="Resource" id="Keystone_bonus_scharfschuetze_effect_0"]
+script = ExtResource("damage")
+percent = 16.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="Keystone_bonus_scharfschuetze_effect_1"]
+script = ExtResource("damage")
+percent = -16.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Keystone_bonus_scharfschuetze"]
+script = ExtResource("bonus")
+description = "+16 % Schaden mit Geschossen. Dafür 16 % weniger Schaden mit Flächen und Auren."
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_scharfschuetze_effect_0"), SubResource("Keystone_bonus_scharfschuetze_effect_1")])
+
+[sub_resource type="Resource" id="Keystone_scharfschuetze"]
+script = ExtResource("keystone")
+id = &"scharfschuetze"
+display_name = "Scharfschütze"
+description = "+16 % Schaden mit Geschossen. Dafür 16 % weniger Schaden mit Flächen und Auren."
+attach_cluster_id = &"meisterschuetze"
+bonus = SubResource("Keystone_bonus_scharfschuetze")
+
+[sub_resource type="Resource" id="Keystone_bonus_aschenmeer_effect_0"]
+script = ExtResource("damage")
+percent = 25.0
+affected_tags = 10
+
+[sub_resource type="Resource" id="Keystone_bonus_aschenmeer_effect_1"]
+script = ExtResource("area")
+percent = 15.0
+
+[sub_resource type="Resource" id="Keystone_bonus_aschenmeer_effect_2"]
+script = ExtResource("damage")
+percent = -20.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="Keystone_bonus_aschenmeer"]
+script = ExtResource("bonus")
+description = "+25 % Schaden und +15 % Radius mit Flächen und Auren. Dafür 20 % weniger Schaden mit Geschossen."
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_aschenmeer_effect_0"), SubResource("Keystone_bonus_aschenmeer_effect_1"), SubResource("Keystone_bonus_aschenmeer_effect_2")])
+power_dps_factor = 1.2
+
+[sub_resource type="Resource" id="Keystone_aschenmeer"]
+script = ExtResource("keystone")
+id = &"aschenmeer"
+display_name = "Aschenmeer"
+description = "+25 % Schaden und +15 % Radius mit Flächen und Auren. Dafür 20 % weniger Schaden mit Geschossen."
+attach_cluster_id = &"feuersbrunst"
+bonus = SubResource("Keystone_bonus_aschenmeer")
+
+[sub_resource type="Resource" id="Keystone_bonus_schnellzauber_percent"]
+script = ExtResource("stats")
+max_hp = -0.1
+
+[sub_resource type="Resource" id="Keystone_bonus_schnellzauber_effect_0"]
+script = ExtResource("cdr")
+percent = 10.0
+
+[sub_resource type="Resource" id="Keystone_bonus_schnellzauber"]
+script = ExtResource("bonus")
+description = "Deine Abklingzeiten sind um 10 % kürzer. Dafür hast du weniger Leben."
+percent_stats = SubResource("Keystone_bonus_schnellzauber_percent")
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_schnellzauber_effect_0")])
+
+[sub_resource type="Resource" id="Keystone_schnellzauber"]
+script = ExtResource("keystone")
+id = &"schnellzauber"
+display_name = "Schnellzauber"
+description = "Deine Abklingzeiten sind um 10 % kürzer. Dafür hast du weniger Leben."
+attach_cluster_id = &"sturm"
+bonus = SubResource("Keystone_bonus_schnellzauber")
+
+[sub_resource type="Resource" id="Keystone_bonus_windglut_effect_0"]
+script = ExtResource("speed")
+percent = 30.0
+
+[sub_resource type="Resource" id="Keystone_bonus_windglut"]
+script = ExtResource("bonus")
+description = "Deine Geschosse fliegen 30 % schneller."
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_windglut_effect_0")])
+
+[sub_resource type="Resource" id="Keystone_windglut"]
+script = ExtResource("keystone")
+id = &"windglut"
+display_name = "Windglut"
+description = "Deine Geschosse fliegen 30 % schneller."
+attach_cluster_id = &"windlauf"
+bonus = SubResource("Keystone_bonus_windglut")
+
+[sub_resource type="Resource" id="Keystone_bonus_trollblut_percent"]
+script = ExtResource("stats")
+hp_regen = 1.0
+lifesteal = -0.999
+
+[sub_resource type="Resource" id="Keystone_bonus_trollblut"]
+script = ExtResource("bonus")
+description = "Deine Regeneration verdoppelt sich. Dafür versiegt dein Lebensraub."
+percent_stats = SubResource("Keystone_bonus_trollblut_percent")
+
+[sub_resource type="Resource" id="Keystone_trollblut"]
+script = ExtResource("keystone")
+id = &"trollblut"
+display_name = "Trollblut"
+description = "Deine Regeneration verdoppelt sich. Dafür versiegt dein Lebensraub."
+attach_cluster_id = &"quell"
+bonus = SubResource("Keystone_bonus_trollblut")
+
+[sub_resource type="Resource" id="Keystone_bonus_bollwerk_percent"]
+script = ExtResource("stats")
+max_hp = 0.25
+attack_damage = -0.15
+
+[sub_resource type="Resource" id="Keystone_bonus_bollwerk"]
+script = ExtResource("bonus")
+description = "Tauscht Angriffsschaden gegen Leben."
+percent_stats = SubResource("Keystone_bonus_bollwerk_percent")
+
+[sub_resource type="Resource" id="Keystone_bollwerk"]
+script = ExtResource("keystone")
+id = &"bollwerk"
+display_name = "Bollwerk"
+description = "Tauscht Angriffsschaden gegen Leben."
+attach_cluster_id = &"festung"
+bonus = SubResource("Keystone_bonus_bollwerk")
+
+[sub_resource type="Resource" id="Keystone_bonus_blutzoll_percent"]
+script = ExtResource("stats")
+lifesteal = 0.5
+hp_regen = -0.999
+
+[sub_resource type="Resource" id="Keystone_bonus_blutzoll"]
+script = ExtResource("bonus")
+description = "Dein Lebensraub wächst. Dafür versiegt deine Regeneration."
+percent_stats = SubResource("Keystone_bonus_blutzoll_percent")
+
+[sub_resource type="Resource" id="Keystone_blutzoll"]
+script = ExtResource("keystone")
+id = &"blutzoll"
+display_name = "Blutzoll"
+description = "Dein Lebensraub wächst. Dafür versiegt deine Regeneration."
+attach_cluster_id = &"seele"
+bonus = SubResource("Keystone_bonus_blutzoll")
+
+[sub_resource type="Resource" id="Keystone_bonus_seelenfeuer_percent"]
+script = ExtResource("stats")
+max_hp = -0.13
+
+[sub_resource type="Resource" id="Keystone_bonus_seelenfeuer_effect_0"]
+script = ExtResource("damage")
+percent = 15.0
+
+[sub_resource type="Resource" id="Keystone_bonus_seelenfeuer"]
+script = ExtResource("bonus")
+description = "+15 % Schaden. Dafür hast du weniger Leben."
+percent_stats = SubResource("Keystone_bonus_seelenfeuer_percent")
+effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_seelenfeuer_effect_0")])
+
+[sub_resource type="Resource" id="Keystone_seelenfeuer"]
+script = ExtResource("keystone")
+id = &"seelenfeuer"
+display_name = "Seelenfeuer"
+description = "+15 % Schaden. Dafür hast du weniger Leben."
+attach_cluster_id = &"opfer"
+bonus = SubResource("Keystone_bonus_seelenfeuer")
+
+[sub_resource type="Resource" id="Socket_wucht_geschosse"]
+script = ExtResource("socket")
+id = &"wucht_geschosse"
+between_cluster_ids = Array[StringName]([&"wucht", &"geschosse"])
+
+[sub_resource type="Resource" id="Socket_fokus_sammler"]
+script = ExtResource("socket")
+id = &"fokus_sammler"
+between_cluster_ids = Array[StringName]([&"fokus", &"sammler"])
+
+[sub_resource type="Resource" id="Socket_ausdauer_panzer"]
+script = ExtResource("socket")
+id = &"ausdauer_panzer"
+between_cluster_ids = Array[StringName]([&"ausdauer", &"panzer"])
+
+[sub_resource type="Resource" id="Socket_panzer_blutrausch"]
+script = ExtResource("socket")
+id = &"panzer_blutrausch"
+between_cluster_ids = Array[StringName]([&"panzer", &"blutrausch"])
 
 [resource]
-script = ExtResource("1_tree")
+script = ExtResource("tree")
 xp_per_level = Array[int]([20, 30, 45, 60, 80, 100, 125, 150, 180, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 260, 300, 340, 380, 420, 460, 500, 540, 580, 620, 660, 700, 740, 780, 820, 860, 900, 940, 980, 1020, 1060, 1100])
 max_level = 51
-clusters = Array[ExtResource("2_cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_leben"), SubResource("Cluster_tempo"), SubResource("Cluster_krit"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_erneuerung"), SubResource("Cluster_wucht"), SubResource("Cluster_inferno"), SubResource("Cluster_bollwerk"), SubResource("Cluster_sturm"), SubResource("Cluster_seele")])
+path_spacing = 350.0
+radial_path_spacing = 125.0
+zones = Array[ExtResource("zone")]([SubResource("Zone_0"), SubResource("Zone_1"), SubResource("Zone_2"), SubResource("Zone_3"), SubResource("Zone_4"), SubResource("Zone_5")])
+clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze")])
+keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer")])
+sockets = Array[ExtResource("socket")]([SubResource("Socket_wucht_geschosse"), SubResource("Socket_fokus_sammler"), SubResource("Socket_ausdauer_panzer"), SubResource("Socket_panzer_blutrausch")])

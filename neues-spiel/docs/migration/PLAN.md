@@ -862,7 +862,7 @@ Grundlage: `docs/PRD_Rahmen_Umrandung.md` (Entwurf von Claude Code nach Daniels 
 - [x] **Etappe 2: Umrandung im Raster** — im aktiven Raster zwei Ebenen (Items gegen Items, Bonusflächen gegen Bonusflächen; `ContainerDef.frames_as_outline`), Rahmenfelder dürfen über den Rand ragen, `GRID_FRAME_OVERLAP`, `Belegt X / Y` ohne Rahmen, Rahmen unter den Items gezeichnet — *neu*
 - [x] **Etappe 3: Wirkung** — Bonus je Wert nach Typ (`FrameBonusResult.get_stat_bonus`, `ActiveItem.frame_bonus`), volle Fläche, voll umrahmtes Raster; Rahmen füllen keine Fläche mehr; Infokästen mit Typ; Zeile „In Rahmen“ unter dem aktiven Raster — *neu*
 - [ ] **Etappe 4: Ansicht und Bedienung** — vorgezogen auf Daniels Wunsch (22.11.): goldene Umrandung, Griff mit Symbol (`move`), nur der Griff nimmt die Maus an, Vorschau zeigt die Fläche — *neu*; Farben je Typ (24.11.); offen: Symbole je Typ, Klicken statt Ziehen
-- [ ] **Etappe 5: Juwelier und Regeln-Fenster** — Chancen im Rezept, Regeln-Seite, Patchnotes
+- [x] **Etappe 5: Juwelier und Regeln-Fenster** — Chancen im Rezept, Regeln-Seite, Patchnotes
 - [ ] **Etappe 6: Balancing** — Referenzfigur mit Rahmen, Budget-Test
 
 ---
@@ -983,3 +983,23 @@ Dinge, die der Nutzer ausdrücklich auf später verschoben hat. Nichts davon ist
 - [x] **Etappe 6: Aktives Raster durch Bosse** — *neu*
 - [x] **Etappe 7: Gold in Truhen** — *neu*
 - [x] **Etappe 8: Abschluss** — Regeln-Seite, Töne, Bericht — *neu*
+
+## Stäbe, Runen und großer Passivbaum (PRD_Staebe_Runen_Passivbaum, 29.11.2026)
+
+Gearbeitet wird im git worktree `C:\Programmieren\Privat\TheEndboss-staebe` auf dem Branch
+`staebe-runen-passivbaum` (im Hauptordner arbeitete parallel eine andere Sitzung). Daniels am
+29.11. offene Änderungen liegen dort als Kopie uncommittet dabei (`refs/backup/pre-prd`) und
+stehen in keinem Commit des Branches.
+
+- [x] **Etappe 0: Vorher-Messung** — `tools/measure_ladder.gd`, Tabelle in NOTES — *neu*
+- [x] **Etappe 1: Stäbe** — `StaffItemDef`, `StaffConfig`, `StaffTraitDef`, sechs Stäbe, Rezepte, Boss-Beute, Ein-Stab-Regel — *neu*
+- [x] **Etappe 2: Runen-Daten und Spielstand 27** — *neu*
+- [x] **Etappe 3: Runen wirken, Budget-Quelle Stab und Runen** — *neu*
+- [x] **Etappe 3a: Lehrmeister, Resonanz, Blutpakt** — *neu*
+- [x] **Etappe 3b: Salve, Brennglas** — *neu*
+- [x] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
+- [x] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
+- [x] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
+- [x] **Etappe 7: Passivbaum-Ansicht** — *neu*
+- [x] **Etappe 8: Item-Bilder** — *neu*
+- [ ] **Etappe 9: Balancing** — gemessen und eingestellt (Runen-Faktoren, Grenzen 55 / 18 / 12 / 15 %, Referenzfiguren, Nachher-Tabelle in NOTES); **offen:** Daniels Freigabe für Zielstärken der Bosse, empfohlene Stärke der Dungeon-Stufen und den Ausgleich der drei Karten — *neu*

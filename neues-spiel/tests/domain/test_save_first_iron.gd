@@ -55,6 +55,7 @@ func test_a_version_16_document_has_not_found_iron() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

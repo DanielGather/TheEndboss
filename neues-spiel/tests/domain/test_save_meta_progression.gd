@@ -7,7 +7,9 @@ extends SaveReaderTestCase
 
 
 func _save_with_meta() -> SaveData:
-	var meta := MetaProgressionState.create(4321, PackedStringArray(["glut:path:0", "glut:path:1"]))
+	var meta := MetaProgressionState.create(
+		4321, PackedStringArray(["way:start:glut:0", "way:start:glut:1"])
+	)
 	return SaveFixture.rich_save().with_meta_progression(meta)
 
 
@@ -24,7 +26,8 @@ func test_kills_and_nodes_survive_saving_and_loading_through_json() -> void:
 
 	assert_eq(loaded.meta_progression.total_kill_count, 4321)
 	assert_eq(
-		loaded.meta_progression.passive_node_ids, PackedStringArray(["glut:path:0", "glut:path:1"])
+		loaded.meta_progression.passive_node_ids,
+		PackedStringArray(["way:start:glut:0", "way:start:glut:1"])
 	)
 
 
@@ -35,7 +38,7 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 		meta,
 		{
 			"total_kill_count": 4321,
-			"passive_nodes": ["glut:path:0", "glut:path:1"],
+			"passive_nodes": ["way:start:glut:0", "way:start:glut:1"],
 			"loot_pity": {},
 			"first_iron_found": false,
 			"consumables": {},
@@ -45,6 +48,7 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 
@@ -86,6 +90,7 @@ func test_a_version_11_document_gets_an_empty_block() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
@@ -114,15 +119,18 @@ func test_a_version_13_document_gets_an_empty_list_of_passive_nodes() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 
 
-func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_nodes() -> void:
+func test_a_version_14_document_loses_the_milestone_points_but_keeps_its_kills() -> void:
 	var document := SaveFixture.rich_document()
 	document["schema_version"] = 14
 	document["meta_progression"] = {
-		"total_kill_count": 70, "invested_points": {"max_hp": 3}, "passive_nodes": ["glut:path:0"]
+		"total_kill_count": 70,
+		"invested_points": {"max_hp": 3},
+		"passive_nodes": ["way:start:glut:0"]
 	}
 
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
@@ -133,7 +141,8 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 		upgraded["meta_progression"],
 		{
 			"total_kill_count": 70,
-			"passive_nodes": ["glut:path:0"],
+			# Schema 27 gibt die vergebenen Knoten frei (neuer Passivbaum).
+			"passive_nodes": [],
 			"loot_pity": {},
 			"first_iron_found": false,
 			"consumables": {},
@@ -143,6 +152,7 @@ func test_a_version_14_document_loses_the_milestone_points_but_keeps_kills_and_n
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
@@ -163,6 +173,7 @@ func test_negative_kills_are_rejected() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 
@@ -187,6 +198,7 @@ func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 					"item_refinements": {},
 					"economy": EconomyState.create_empty().to_dict(),
 					"found_items": [],
+					"staff_runes": {},
 				}
 			)
 		),

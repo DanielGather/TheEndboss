@@ -23,6 +23,8 @@ var _extra_labels: Array[Label] = []
 var _show_details: bool = false
 var _detail_lines: Array[String] = []
 var _is_details_held: bool = false
+var _accent_line: String = ""
+var _accent_color: Color = Color.WHITE
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
@@ -72,6 +74,13 @@ func show_item(
 		_refresh()
 
 
+## Eine abgesetzte Zeile über den übrigen in dieser Farbe (die Eigenschaft eines Stabs in seiner
+## Akzentfarbe); leer = keine. Vor `show_item` aufrufen.
+func set_accent_line(text: String, color: Color) -> void:
+	_accent_line = text
+	_accent_color = color
+
+
 func _refresh() -> void:
 	if _item == null:
 		return
@@ -83,7 +92,9 @@ func _refresh() -> void:
 
 	var has_stats := ItemStatList.has_any_stat(_item_stats)
 	_stat_list.visible = has_stats
-	_no_stats_label.visible = not has_stats and not _item is RelicItemDef
+	# Relikte, Stäbe und Runen haben keine Werte; sie erklären sich in ihren Zeilen.
+	var explains_itself := _item is RelicItemDef or _item is StaffItemDef or _item is RuneItemDef
+	_no_stats_label.visible = not has_stats and not explains_itself
 	if has_stats:
 		_stat_list.show_stats(_item_stats)
 	_show_details_lines()
@@ -118,6 +129,11 @@ func _show_extra_lines() -> void:
 		remove_child(old_label)
 		old_label.free()
 	_extra_labels.clear()
+	if not _accent_line.is_empty():
+		var accent_label := _add_line(_accent_line, &"InventoryTextLabel")
+		accent_label.add_theme_color_override(&"font_color", _accent_color)
+		accent_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		accent_label.custom_minimum_size.x = ui_config.tooltip_accent_line_width_px
 	var all_lines: Array[String] = []
 	if _quality_look != null:
 		all_lines.append_array(_quality_look.lines)

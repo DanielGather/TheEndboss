@@ -22,5 +22,5 @@ shape = SubResource("Resource_c12d8")
 stats = SubResource("Resource_ndqg7")
 id = "warlock_boots"
 display_name = "Warlock-Stiefel"
-icon_ref = "equip-feet"
+icon_ref = "equip-warlock_boots"
 color = Color(0.36, 0.22, 0.5, 1)

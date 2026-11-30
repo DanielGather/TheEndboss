@@ -1277,3 +1277,433 @@ außerhalb der Sicht wieder entladen. Ohne Karte (Krypta) bleibt alles wie zuvor
 ## EXP-Orbs über der Obergrenze (29.11.2026)
 
 TheIdle (`decideOrbSpawn`) legt die EXP eines neuen Orbs über `maxAlive` in den zuletzt gespawnten. Auf der unendlichen Karte des Friedhofs blieben die Orbs weit hinten liegen; war die Grenze voll, verschwand jede neue EXP in einem davon, und Gegner schienen keine Erfahrung mehr zu geben. Jetzt entsteht der neue Orb immer am Ort des Todes und schluckt die EXP des ältesten (`ExpOrbField.spawn`); es geht weiter keine EXP verloren. `LootMotion.get_merge_index` und seine portierten Tests sind entfallen.
+
+## Stäbe, Runen und großer Passivbaum (PRD_Staebe_Runen_Passivbaum, ab 29.11.2026)
+
+Neu, ohne Vorbild in TheIdle; Vorbild für Aufbau und Bedienung ist CFBTS (nur gelesen).
+
+### Etappe 0: Vorher-Messung (29.11.2026)
+
+Gemessen mit `tools/measure_ladder.gd` (`godot --headless --path . -s res://tools/measure_ladder.gd
+-- 100 5`: 100 Boss-Kämpfe und 5 Dungeon-Läufe je Zelle, Seeds ab 0), mit dem Kartenpool vor
+diesem PRD und samt dem noch nicht eingecheckten Friedhof. „Stärke“ ist die der Leiter (Boss-Kampf,
+ohne Talente), „mit Talenten“ die des Dungeons. Die Anteile decken sich mit PRD 9.1.
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente |
+|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 189 | 198 | 4.57 | 180 | 50,5 % | 25,8 % | 20,2 % | 3,5 % |
+| Viel gegrindet | 202 | 212 | 5.10 | 185 | 47,1 % | 25,0 % | 24,5 % | 3,3 % |
+| Mittleres Gear | 335 | 407 | 11.38 | 306 | 24,5 % | 48,8 % | 16,2 % | 10,4 % |
+| Deathknight-Gear | 420 | 510 | 13.80 | 395 | 19,6 % | 57,5 % | 13,3 % | 9,6 % |
+| Endgear | 548 | 894 | 31.02 | 542 | 11,2 % | 57,9 % | 11,0 % | 19,9 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (78 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (77 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (223 s) | 0 % (186 s) | 0 % (135 s) | 0 % (132 s) | 60 % (170 s) | 20 % (183 s) | 20 % (169 s) | 0 % (137 s) | 8 % · 52 s · 33 % | 2 % · 59 s · 26 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 67 s · 0 % | 0 % · 64 s · 0 % | 0 % · 46 s · 0 % | 0 % · 45 s · 0 % |
+| Viel gegrindet | 0 % (160 s) | 0 % (151 s) | 0 % (171 s) | 0 % (119 s) | 80 % (280 s) | 20 % (247 s) | 20 % (212 s) | 0 % (103 s) | 29 % · 48 s · 28 % | 0 % · 54 s · 0 % | 0 % · 50 s · 0 % | 0 % · 45 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 64 s · 0 % | 0 % · 64 s · 0 % | 0 % · 46 s · 0 % | 0 % · 45 s · 0 % |
+| Mittleres Gear | 40 % (130 s) | 60 % (212 s) | 20 % (220 s) | 80 % (182 s) | 100 % | 100 % | 100 % | 100 % | 97 % · 30 s · 58 % | 33 % · 54 s · 26 % | 1 % · 49 s · 5 % | 0 % · 48 s · 0 % | 54 % · 121 s · 42 % | 6 % · 66 s · 27 % | 2 % · 53 s · 21 % | 1 % · 56 s · 26 % | 0 % · 47 s · 0 % | 0 % · 74 s · 0 % | 0 % · 62 s · 0 % | 0 % · 52 s · 0 % |
+| Deathknight-Gear | 40 % (182 s) | 0 % (163 s) | 20 % (196 s) | 60 % (180 s) | 100 % | 100 % | 100 % | 100 % | 99 % · 27 s · 74 % | 82 % · 45 s · 54 % | 23 % · 49 s · 43 % | 10 % · 54 s · 19 % | 89 % · 94 s · 60 % | 49 % · 95 s · 44 % | 11 % · 55 s · 36 % | 1 % · 58 s · 28 % | 73 % · 85 s · 23 % | 0 % · 53 s · 0 % | 0 % · 67 s · 0 % | 0 % · 73 s · 0 % |
+| Endgear | 60 % (160 s) | 60 % (173 s) | 60 % (163 s) | 40 % (219 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 23 s · 85 % | 98 % · 38 s · 62 % | 68 % · 46 s · 44 % | 36 % · 56 s · 32 % | 100 % · 78 s · 63 % | 75 % · 83 s · 55 % | 28 % · 72 s · 50 % | 12 % · 64 s · 41 % | 100 % · 73 s · 58 % | 0 % · 47 s · 0 % | 0 % · 60 s · 0 % | 0 % · 67 s · 0 % |
+
+Boss-Zellen: Erfolgsquote · Median der Kampfdauer · Restleben bei Sieg. Dungeon-Zellen:
+Erfolgsquote (erreichte Zeit bei Niederlage). Aufgefallen: Bei nur 5 Läufen je Zelle schwanken die
+Dungeon-Quoten stark, und die Krypta fällt in der Simulation schwerer aus als der Friedhof.
+
+### Etappe 1: Stäbe (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Rezepte ohne Knochenstaub.** Das Barren-Fach der Schmiede nimmt nur Barren an
+  (`station_forge.tres`, `accepted_item_ids`); ein Rezept mit Knochenstaub ließe sich dort nicht
+  schmieden. Die drei Stab-Rezepte kosten deshalb nur Barren, Mengen und XP wie die Beinschienen
+  derselben Stufe (ein Brustteil aus Kupfer oder Eisen gibt es nicht).
+- **Stäbe lassen sich nicht verbessern.** Sie haben keine Werte, ein Upgrade brächte nichts; ihr
+  Eintrag in der `ItemUpgradeConfig` hat keine Schritte.
+- **Die Eigenschaften sind Unterklassen** von `StaffTraitDef` (`StaffTraitRuneLevelBonus`,
+  `…DuplicateSupport`, `…Volley`, `…FocusedProjectiles`, `…LifePrice`) statt eines Enums `Kind`:
+  Die Klasse sagt schon, welche Art es ist.
+- **Massen-Einschmelzen und Massen-Verkauf bieten nie einen Stab an** (`find_bulk_candidates`).
+  Einzeln geht es, solange ein Stab übrig bleibt.
+- Die Sperre der Eisenstäbe „wie die anderen Eisenteile“ (PRD_Freischaltungen) gibt es im Code
+  noch nicht; sie haben das Schmiede-Level der Eisenbeinschienen (13).
+- Die Prüfungen für `GameContent.validate()` stehen in `RuneContentCheck`, weil
+  `game_content.gd` an der 1000-Zeilen-Grenze von gdlint liegt.
+
+Die Stärke der sechs Figuren ist unverändert (`tools/measure_ladder.gd -- 1 0`).
+
+### Etappe 2: Runen und Spielstand 27 (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Der Preis einer Rune steht getrennt von ihrer Wirkung** (`SupportRuneDef.damage_cost_percent_by_level`
+  und `cooldown_cost_percent_by_level`), nicht als negativer `DamageBonusEffect` in
+  `effects_by_level`. So kann der Blutpakt den Preis erlassen und die Oberfläche ihn nennen, ohne
+  die Effekte zu durchsuchen.
+- **Item-IDs:** Unterstützungs-Runen `rune_<id>_<stufe>`, Fertigkeits-Runen `skill_rune_<id>` (sie
+  haben keine Stufe).
+- **Runen sind stapelbare Items** (`RuneItemDef extends StackableItemDef`, Kategorie Material):
+  Sie liegen im Lager und in Taschen, die Material annehmen, nie im aktiven Raster.
+- **Der Starter-Stab kommt nicht aus der Migration, sondern aus `StaffStarter.ensure`:** Wer keinen
+  Stab besitzt, bekommt ihn beim Anlegen und bei jedem Laden (aktives Raster, sonst Lager). Passt
+  er nirgends hin, versucht es das nächste Laden wieder; ein eigener Merker wie bei den
+  Starter-Stationen ist nicht nötig. Wer keine Fertigkeits-Rune besitzt, bekommt sie in den Stab.
+  Dasselbe läuft nach „Fortschritt zurücksetzen“ und „Neustart“ (die Runen gehen dort mit dem
+  Inventar).
+- **Runen-Stapel lassen sich zerstören** (Rechtsklick wie bei Relikten), sonst gäbe es für
+  `RUNE_LAST_SKILL` keinen Fall. Verkaufen und Einschmelzen gibt es für Runen nicht.
+- **Feuerring:** Die Stufen 1/2/3 schalten 1/2/4 Stufen der vorhandenen Ring-Tabelle frei
+  (±45°, ±90°, ±135°, 180°). Zwei Feuerringe im Resonanz-Stab zählen ihre Stufen zusammen.
+- **Weitere Fehlercodes:** `RUNE_UNKNOWN_STAFF`, `RUNE_NOT_OWNED`, `RUNE_UNKNOWN_SLOT`,
+  `RUNE_SLOT_EMPTY`, `SAVE_INVALID_STAFF_RUNES`.
+- `FoundItems`: Der Starter-Stab gilt als bekannt (er ist kein verdecktes Beutestück).
+- Der Test-Inhalt (`SaveFixture.load_content`) hat keinen Starter-Stab, so wie er schon eigene
+  Starter-Items hat; den Starter-Stab prüfen die Tests mit dem echten Inhalt.
+
+Die Migration 26 → 27 leert `passive_nodes` schon jetzt, der neue Baum kommt erst in Etappe 6.
+Unbekannte Knoten-IDs fallen beim Laden ohnehin heraus (`PassiveAllocation.keep_connected`).
+
+### Etappe 3: Runen wirken, Start-Sperre, Budget-Quelle (29.11.2026)
+
+Bewusst anders als im PRD:
+- **Schadens-Preise addieren sich** (wie im PRD: `DamageBonusEffect` mit negativem Wert in derselben
+  Summe wie alle Zuschläge). Drei Preis-Runen der Stufe 3 kämen so auf −95 %. Deshalb fällt der
+  Schaden einer Fähigkeit nie unter `UpgradeLimits.min_damage_factor` (neu, Startwert 0,1), im
+  Dungeon und in der Arena.
+- **Der Tag-Filter von `DamageBonusEffect` heißt `affected_tags`** und passt, wenn mindestens ein
+  Tag stimmt (wie bei `AreaBonusEffect`), damit „Schaden mit Flächen und Auren“ ein Effekt ist.
+- **Aufschlag auf die Abklingzeit:** `CooldownCostEffect` (neu, steht in keiner `.tres`). Der
+  `StaffLoadout` addiert die Aufschläge aller wirkenden Runen und erzeugt einen Effekt.
+- **Reihenfolge der Effekte am Feuerball:** Runen → Schlüsselknoten → Talente → Lauf-Upgrades
+  (`GameState.get_mastery_effects`); bisher standen die Talente vor den Schlüsselknoten.
+- **Die Grenze von 8 zusätzlichen Geschossen** (`UpgradeLimits.max_additional_projectiles`) galt
+  bisher nur für den Fächer. Sie gilt jetzt für Fächer und Ring zusammen (PRD 9.5), auch für die
+  Karten, solange es sie noch gibt.
+- **Start-Fähigkeit:** `RunUpgradeState.configure` bekommt sie als Parameter (die Klasse liegt an
+  der gdlint-Grenze von 20 öffentlichen Funktionen), die Welt reicht
+  `GameState.get_start_ability_id()` durch.
+- **Start-Sperre:** `GameState.check_run_start()`; der Dungeon zeigt den Grund in der Statuszeile
+  und im Tooltip des Knopfs, die Boss-Auswahl in einem Label über dem Knopf.
+- **Referenzfiguren** tragen Stab und Runen schon jetzt als Felder (`staff_item_id`,
+  `staff_quality`, `skill_rune_id`, `support_runes`); belegt werden sie in Etappe 9. Bis dahin
+  hat „Stab und Runen“ bei allen sechs Figuren 0 %.
+- In die Spielerstärke gehen nur `power_dps_factor_by_level` und die Faktoren der
+  Stabeigenschaft ein (Zielwerte 1,10 / 1,18 / 1,28 und 1,10; Blutpakt vorläufig 1,25).
+
+### Etappe 3a: Lehrmeister, Resonanz, Blutpakt (29.11.2026)
+
+Wie im PRD, ohne Kampfcode. Der Lebenspreis des Blutpakts steht als Prozent-Wert auf `MAX_HP` in
+den Endwerten (`StaffLoadout.with_percent_stats`, addiert zu den Prozent-Werten der
+Schlüsselknoten); die Grenzen der Charakterwerte halten das Leben über 0. In der Aufteilung der
+Stärke zählt er zur Quelle „Stab und Runen“ (`PowerBreakdown` bekommt dafür die Endwerte mit Stab
+als eigenen Schritt). Im Resonanz-Stab wirkt eine zweite Rune Glutbersten nicht (die Explosion
+gibt es nur einmal), hat aber auch keinen Preis.
+
+### Etappe 3b: Salve und Brennglas (29.11.2026)
+
+Beide Eigenschaften kommen als Effekt aus dem `StaffLoadout` (`VolleyCastEffect`,
+`FocusedProjectilesEffect`, stehen in keiner `.tres`) und laufen durch dieselbe Summe wie alle
+Effekte; Welt und Arena brauchen keine eigene Verdrahtung, und die Simulation bekommt sie von
+selbst.
+- **Salve:** `CastPattern` (Domain) entscheidet die Abklingzeit nach jedem Schuss. Bewusst anders
+  als der Wortlaut „lädt dreimal so lang“: Nach der Salve lädt der Stab 3 × Abklingzeit **minus**
+  die beiden kurzen Abstände, damit über eine Salve genau so viel Zeit vergeht wie für drei
+  gleichmäßige Schüsse (Prüfschritt „gleicher Schaden pro Sekunde“). Ist die Abklingzeit kürzer
+  als der Abstand der Salve, gilt die Abklingzeit. Der Schadensbonus (+15 %) zählt in dieselbe
+  Summe wie alle Schadens-Zuschläge.
+- **Brennglas:** `AbilityProjectilePlan.delay_ms`; die gebündelten Geschosse haben Winkel 0 und
+  starten je `shot_delay_ms` (Startwert 80 ms) nacheinander. In der Arena zählt jedes als eigener
+  Feuerball (Treffer und Fehlschuss), anders als der Zwilling des Zwillingsfeuers.
+
+### Etappe 4: Runen-Fenster, Regeln, Enzyklopädie (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Ziehen braucht eine Alternative mit einem Klick; gesperrte Knöpfe
+müssen als gesperrt erkennbar sein); geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720.
+
+Bewusst anders als im PRD:
+- **Kein eigener Reiter im Verbessern-Fenster.** Das Fenster hat keine Reiter. Ein Stab hat weder
+  Werte noch Stufen, deshalb zeigt es bei einem gewählten Stab an dieser Stelle sein Runen-Fenster
+  (`RunePanel`). Im Charakter-Screen öffnet der Knopf „Runen im Stab“ dasselbe Fenster als Popup
+  für den Stab im aktiven Raster.
+- **Herausnehmen mit Linksklick** auf den belegten Platz (nicht Rechtsklick), Einsetzen per Klick
+  auf die Rune (erster freier Platz) oder per Ziehen auf einen Platz.
+- **Runen-Symbole sind vorerst gezeichnet** (`RuneIcon`: rund = Fertigkeit, eckig = Unterstützung,
+  Punkte = Stufe), bis Etappe 8 die Bilder bringt.
+- **Die Änderung des Schadens pro Sekunde** im Fenster ist das Produkt der gemessenen Faktoren der
+  wirkenden Runen (`power_dps_factor_by_level`), dieselbe Zahl wie in der Spielerstärke.
+- **Begriffe** stehen als `RuneUiConfig.info_terms` auf der Seite „Stäbe und Runen“ (mit „i“),
+  nicht als `StatTermDef` in der `AbilityListUiConfig`: Deren Pflichtfelder („wirkt auf“, „erhöht
+  durch“) passen nicht. Schlüsselknoten und Fassung folgen mit dem Baum (Etappe 6).
+- Die Seite steht im Regeln-Fenster des Dungeons **und** in der Enzyklopädie (eigenes Kapitel
+  „Stäbe und Runen“). Jeder Stab und jede Rune hat einen eigenen Abschnitt; die Enzyklopädie
+  verdeckt Boss-Stäbe und Runen, die der Spieler noch nie hatte, als „???“ (`FoundItems` merkt
+  jetzt auch Runen).
+- Dev: `GameState.add_debug_runes`. Die Oberfläche des Item-Gebers folgt in Etappe 5.
+
+### Etappe 5: Runen-Quellen, Verschmelzen, Karten entfernt (30.11.2026)
+
+- **Quellen** wie im PRD (`RuneDropConfig`): Silber-Truhe 15 %, Gold-Truhe 50 %, Boss-Sieg 25 %
+  (ab Boss-Stufe 3 Stufe 2), alle sieben Unterstützungs-Runen gleich wahrscheinlich. Händler:
+  Durchbohren, Schnelle Geschosse, Schwere Glut auf Stufe 1 für je 120 Gold. Die Runen der Truhen
+  haben einen eigenen Zufall je Lauf (`RUNE_SEED_OFFSET`), damit sich die übrigen Würfe eines
+  Laufs mit gleichem Seed nicht verschieben. Die Boss-Rune wird mit dem Material des Bosses
+  gebucht.
+- **Verschmelzen** (`RuneMerge`): 3 gleiche → 1 der nächsten Stufe, kostet 1 Kupferbarren, gibt
+  10 Juwelier-EP (Startwert in `RuneConfig`). Bewusst anders: Der Knopf „Verschmelzen“ steht in
+  der Runen-Liste des Runen-Fensters, nicht in der Juwelier-Station (dort gibt es keinen Platz für
+  Runen, und der Spieler hat die Runen im Runen-Fenster vor sich). Zusätzlicher Fehlercode
+  RUNE_MERGE_MISSING_MATERIALS (der Barren fehlt); das PRD nennt nur drei Codes.
+- **Karten entfernt:** `multi_shot`, `fireball_piercing`, `fireball_directional_ring` sind aus
+  `dungeon_abilities.tres` heraus. Oberflächen-Tests, die sie als Beispielkarte nutzten, bauen sie
+  in `tests/config/dungeon/former_card_fixture.gd` nach; die Effekt-Klassen leben in den Runen
+  weiter. Das Kartenbild `assets/upgrade_cards/mehrfachschuss_feuerbaelle.png` ist damit unbenutzt
+  (nicht gelöscht).
+- **Offen für Etappe 9:** was die drei Karten einem Spieler ohne Runen fehlen (Frage an Daniel).
+- Aufgefallen: `test_debug_simulation_window.gd` ist in einem Teil-Lauf einmal mit Exit 139
+  abgestürzt (Hintergrund-Thread), danach in drei Läufen nicht mehr. Nicht von dieser Etappe.
+
+### Etappe 6: Neuer Passivbaum (30.11.2026)
+
+In drei Teilen: 6a Generator und Inhalte, 6b Effekte für alle Fähigkeiten, 6c Fassungen.
+
+Bewusst anders als im PRD:
+- **Zwei Wegabstände statt einem.** Mit dem Startwert aus CFBTS (`path_spacing` 95) hätte der Baum
+  369 Knoten. Mit einem einzigen größeren Abstand (190) wären es 257 Knoten, aber ein
+  Schlüsselknoten läge nur 14 bis 16 Punkte vom Start. Jetzt: `path_spacing` 350 für die Wege im
+  Ring, `radial_path_spacing` 125 für die Wege nach außen. Ergebnis: **253 Knoten**, ein
+  Schlüsselknoten liegt **18 bis 19 Punkte** vom Start (beides wie im PRD). Im inneren Ring sind
+  Nachbar-Cluster dadurch direkt verbunden (kein Wegknoten dazwischen).
+- **Der Sektor eines Clusters steht in der Config** (`PassiveClusterDef.zone`) und ergibt sich
+  nicht aus dem Winkel: Der mittlere Ring hat drei Cluster der Zerstörung bei 45° Abstand, das
+  passt in keinen 60°-Sektor. Ein Test prüft, dass jeder Cluster in der Richtung seines Sektors
+  liegt. Winkel: Ring 1 bei 270/330/30/90/150/210°, Ring 2 in 45°-Schritten ab 0° (Fokus), Ring 3
+  in 36°-Schritten ab 18° (Sturmruf).
+- **Sektoren als eigene Resource** (`PassiveZoneDef`: Name, Farbe, Winkel, Leitwert) statt
+  `zone_angles` und `way_bonus_by_zone` als Dictionaries.
+- `PassiveNodeBonus` hat zusätzlich `display_name` und `description` (Text eines Knotens mit
+  Effekt, z. B. „+1 % Schaden mit Geschossen“; Regel 12: Beschreibungen in der Config).
+- **Weg-IDs:** im Ring `way:<kleinerer Winkel>:<größerer Winkel>:<n>`, nach außen
+  `way:<innen>:<außen>:<n>`, zum Schlüsselknoten `way:<cluster>:<schlüsselknoten>:<n>`, vom Start
+  `way:start:<cluster>:<n>`. Eine Fassung ersetzt den Knoten 0 ihres Wegs.
+- `PassiveTree.path_to` (kürzester Weg) gibt es schon jetzt, weil Tests und Referenzfiguren ihn
+  brauchen; die Ansicht nutzt ihn ab Etappe 7.
+- **Referenzfiguren (Zwischenstand bis Etappe 9):** neue Knotenlisten mit derselben Punktzahl
+  (14 / 28 / 35 / 35 / 50). Stärke vorher → jetzt: Normales Gear 189 → 163, Viel gegrindet 202 →
+  195, Mittleres Gear 335 → 324, Deathknight-Gear 420 → 407, Endgear 548 → 548 (Passivbaum 11,0 %,
+  Talente 19,9 %, wie vorher). Frühe Punkte sind im neuen Baum schwächer, weil das Inferno
+  (Angriff) jetzt im äußeren Ring liegt. Keine Grenze und kein Knotenwert wurde dafür geändert;
+  alle Tests der Simulation blieben grün. Etappe 9 baut die Figuren neu.
+- **Effekte für alle Fähigkeiten (7.4):** `GameState.get_passive_effects()` liefert alles,
+  `get_passive_effects_for(ability)` das Passende für eine Fähigkeit, die nicht die Fertigkeit des
+  Stabs ist. Gefiltert wird nach den Tags der Fähigkeit (`AbilityStats.filter_by_tags`). Vorher
+  bekam die Fertigkeit des Stabs jeden Effekt ungefiltert; jetzt erreicht „Schaden mit Flächen“
+  kein Geschoss mehr. Der Aufsammelradius der Knoten wirkt in `DungeonRunLoot`.
+- **Spielerstärke:** Sie misst weiter nur die Fertigkeit des Stabs. Flächen-Knoten zählen dort mit
+  einem Schätzfaktor (`power_dps_factor`: kleine Knoten 1,003, Flächenglut 1,02, Feuersbrunst
+  1,03, Aschenmeer 1,3). Das sind Startwerte für Etappe 9. Knoten für Geschosstempo und
+  Aufsammelradius zählen nicht in die Stärke.
+- **Simulation:** Feuerwelle, Flammenmantel und Meteorschauer bekommen die Baum-Effekte auch dort.
+  Den Aufsammelradius bildet die Simulation nicht ab (gab es dort auch vorher nicht).
+- **Fassungen (7.7):** wie im PRD unter dem Halter `tree:<fassung>` in `RelicHoldings.item_sockets`.
+  Ob eine Fassung vergeben ist, liest die Regel aus den gespeicherten Knoten. Der Juwelier listet
+  vergebene Fassungen unter den Items; eine nicht vergebene Fassung erscheint dort nur, wenn noch
+  ein Relikt darin steckt (damit man es herausholen kann). **Offen bis Etappe 7:** die Fassung im
+  Baum eckig zeichnen und das Relikt als Stein und im Tooltip zeigen.
+- Der kleinste Zoom der Baum-Ansicht ist 0,12 statt 0,3, damit der größere Baum ins Fenster passt.
+
+### Etappe 7: Passivbaum-Ansicht (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Suche: bei null Treffern nicht leer bleiben, sondern sagen, was sich
+suchen lässt, und beim Tippen suchen; nichts Wichtiges nur über Hover; wenige bewegte Elemente,
+Dauer aus gemeinsamen Werten). Geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720
+(Übersicht, Suche, Weg-Vorschau).
+
+- **Suche:** `PassiveSearch` liest Name, Werte (wie im Infokasten) und Beschreibung. Daneben steht
+  die Zahl der Treffer; ohne Treffer ein Vorschlag. Erreichbar über die Action `passive_search`
+  (Strg+F).
+- **Weg-Vorschau und Vergeben:** Ein Linksklick vergibt immer den kürzesten Weg zum Knoten
+  (`PassiveAllocation.plan_allocate_path`, ganz oder gar nicht). Reichen die Punkte nicht, nennt
+  die Meldung, wie viele der Weg braucht. `allocate_passive_node` (ein Nachbar) gibt es weiter.
+- **Wert-Vorschau:** `GameState.preview_passive_nodes` misst die Stärke mit und ohne die Knoten
+  (`PlayerPower`, mit Stab, Talenten und Ausrüstung von jetzt). Der Infokasten zeigt nur, was sich
+  ändert: Stärke in Punkten, Schaden pro Sekunde und effektives Leben in Prozent, Gewinn grün,
+  Verlust rot. Bewusst anders: Knoten, die die Stärke nicht kennt (Geschosstempo,
+  Aufsammelradius), zeigen keine Vorschau.
+- **Orientierung:** Ringlinien bei den Radien der Config, Sektorgrenzen auf den Winkeln der
+  Mischzonen, Sektornamen hinter den Schlüsselknoten (in der Farbe des Sektors, nie kleiner als 13
+  Pixel). Beim Öffnen passt der Baum samt Namen ins Fenster.
+- **Fassungen** sind eckig; ein Relikt darin zeigt die Ansicht als Stein in der Farbe seiner Stufe,
+  der Infokasten nennt Relikt, Wurf und Wirkung. Bewusst anders: Der Stein ist in der Ansicht
+  selbst gezeichnet (sechseckig wie `RelicGemIcon`), nicht als eigenes `RelicGemIcon`-Control, weil
+  die Ansicht alles in einem Durchgang zeichnet.
+- **Rückmeldung:** Jeder Knoten eines neu vergebenen Wegs bekommt Lichtring und Funken; Dauer und
+  Helligkeit aus der `UiMotionConfig` (`flash_duration_s`, `flash_brightness`), Zahl und Weite der
+  Funken aus der `PassiveTreeUiConfig`. Mit „Animationen reduzieren“ nichts davon.
+- Gezeichnet wird nur, was im Fenster liegt (Knoten, Scheiben, Verbindungen).
+
+### Etappe 8: Item-Bilder (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Bilder mit ihrem Behälter skalieren und nie verzerren, keine
+übergroßen Dateien). Geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720 (aktives Raster
+mit gedrehten Teilen, Lager mit allen Ausrüstungsarten und Stäben).
+
+- **Werkzeug und Bilder** kamen vom Nebenbranch `staebe-bilder` (zwei Commits, per Cherry-Pick):
+  `tools/item_art/` (Zeichencode nach CFBTS, statisch typisiert), `tools/bake_item_icons.gd` und 59
+  PNGs unter `assets/items/equipment/` (31 Ausrüstungsteile, 6 Stäbe, 22 Runen; 88 Pixel je Zelle).
+- **Bewusst anders:** Die Formbilder stehen in einer eigenen Datei `item_art_icons.tres`
+  (`ItemIconConfig.equipment_art`), nicht in `item_icon_config.tres`, damit 59 Einträge nicht in
+  der großen Liste landen. Die alten Einträge `equip-head`, `equip-ring` usw. bleiben stehen
+  (unbenutzt außer `equip-frame`).
+- **Bewusst anders:** Der Schalter `inventory_labels` gilt weiter so, wie der Code ihn schon
+  kannte: Schriftzug und Farbe nur für Items **ohne** Bild. Ausrüstung, Stäbe und Runen haben jetzt
+  ein Bild und zeigen es deshalb immer; Rahmen, Taschen und Stationen zeigen weiter ihren
+  Schriftzug. Das PRD nennt den Schalter „Name statt Bild“; so gelesen hätte bei eingeschaltetem
+  Schalter (Standard) niemand die neuen Bilder gesehen. Der Name eines Teils steht im Infokasten.
+- Das Bild dreht und spiegelt sich mit dem Item (`ShapeUtil.build_image_transform`, dieselbe
+  Reihenfolge wie `transform_cells`: erst spiegeln, dann drehen). Formbilder werden weich
+  gezeichnet, die Pixel-Art der Rohstoffe bleibt scharf.
+- Runen-Symbole im Runen-Fenster nutzen jetzt die Bilder; die gezeichnete Form bleibt als Ersatz.
+- Tests: jedes Ausrüstungsteil hat ein eigenes Bild in der Größe seiner Form; in leeren Zellen
+  sind höchstens 2 % der Pixel gezeichnet, in belegten mindestens 2 %.
+- Laut dem Agenten, der gezeichnet hat, am schwächsten: Schultern, Kupferhut, Beinschienen. Im
+  Raster sind sie gut zu erkennen; nachzeichnen ginge über `tools/bake_item_icons.gd`.
+
+### Etappe 9: Balancing (30.11.2026)
+
+**Stand: gemessen und eingestellt; die Zielstärken der Bosse und die empfohlene Stärke der
+Dungeon-Stufen sind unverändert und warten auf Daniels Freigabe (PRD 9.4, Schritt 5).**
+
+**Messweg (PRD 9.2).** `tools/measure_runes.gd` lässt die Figur „Deathknight-Gear“ mit dem
+Lehrlingsstab gegen den Warlock (Stufe 1, 300 Kämpfe) und in die Krypta (Stufe 1, 8 Läufe von 120 s)
+laufen, einmal ohne und einmal mit der Rune, und teilt den ausgeteilten Schaden pro Sekunde. Die
+Figur ist dabei unverwundbar (1 000 000 Leben) und zieht keine Karten, sonst misst man Rauschen
+statt Runen. Der Faktor einer Rune ist das Mittel aus Boss und Dungeon. Eingestellt wurde über den
+Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
+
+| Rune | Preis je Stufe | Faktor Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|---|
+| Mehrfachprojektile | −47 / −50 / −55 % Schaden (PRD: 30 / 40 / 30) | 1,09 | 1,20 | 1,28 |
+| Durchbohren | −23 / −24 / −21 % Schaden (PRD: keiner) | 1,12 | 1,22 | 1,30 |
+| Feuerring | −41 / −44 / −45 % Schaden (PRD: 25 / 35 / 45) | 1,12 | 1,20 | 1,29 |
+| Glutbersten | −34 / −33 / −30 % Schaden (PRD: keiner) | 1,10 | 1,18 | 1,29 |
+| Schnelle Geschosse | keiner | 1,12 | 1,18 | 1,24 |
+| Schwere Glut | +15 / +20 / +25 % Abklingzeit | 1,10 | 1,16 | 1,24 |
+| Schnellfeuer | −5 / −10 / −16 % Schaden (PRD: 10 / 15 / 20) | 1,10 | 1,19 | 1,28 |
+
+| Stabeigenschaft | Faktor | Anmerkung |
+|---|---|---|
+| Lehrmeister | 1,00 | Zählt über die höhere Stufe der Runen, nicht über einen eigenen Faktor. |
+| Resonanz | 1,00 | Gemessen 0,99: Die zweite gleiche Rune bringt nicht mehr als eine andere Rune. Ziel waren rund 10 %. Offen für Daniel. |
+| Salve | 1,08 | |
+| Brennglas | 1,07 | Dafür `extra_damage_percent` von 30 auf 46 gehoben. |
+| Blutpakt | 1,50 | Keine Preise; dazu −15 % Leben je Rune. Der Wert hängt von den Runen ab: Mit sechs Aufbauten gemessen liegt der Schaden beim 1,07- bis 1,50-Fachen dessen, was die Faktoren der Runen erwarten lassen; die Stärke rechnet mit dem höchsten. |
+
+**Bewusst anders als im PRD:**
+- **Durchbohren und Glutbersten haben einen Schadens-Preis.** Ohne Preis lagen sie in der Messung
+  weit über dem Zielwert; der Preis bringt sie auf die Zielwerte.
+- **Die Schadens-Preise mehrerer Runen multiplizieren sich** (`DamagePriceEffect`), statt sich als
+  negativer `DamageBonusEffect` zu addieren (PRD 5.4). Addiert lagen drei Runen über 100 %
+  (Durchbohren, Mehrfachprojektile und Glutbersten auf Stufe 3: 106 %), und im Boss-Kampf blieb kein
+  Schaden übrig. Das fiel erst in der Nachher-Messung auf. Jetzt bleibt bei 30 % und 50 % ein Rest
+  von 35 %. Zuschläge (Schwere Glut, Karten) addieren sich weiter untereinander; die Preise nehmen
+  ihren Anteil vom Ergebnis. Die Alternative wäre: Preise addieren, dafür Durchbohren und
+  Glutbersten ohne Preis und mit schwächerer Wirkung, und jede Rune neu messen.
+- **Die Boss-Simulation hält die Untergrenze des Schadens ein** (`UpgradeLimits.min_damage_factor`),
+  wie die Arena es schon tat.
+- **Ein Geschoss, das schon getroffen hat, ist kein Fehlschuss** (`BossFireballVolley`): Mit
+  Durchbohren flog jeder Feuerball nach dem Treffer aus der Arena und heilte den Warlock; kein Kampf
+  endete mehr. Geschosse, die nichts treffen, heilen ihn weiter (PRD 5.6, gewollt).
+- **Endgear trägt nicht die Runen aus der PRD-Tabelle, sondern den Aufbau, der in der Simulation am
+  stärksten ist:** Eisenstab der Salve als Meisterwerk (3 Plätze) mit Schwere Glut, Schnellfeuer und
+  Schnelle Geschosse auf Stufe 3. Das Knochenzepter (Blutpakt) bringt Endgear höchstens 11,5 % (es
+  kostet 45 % Leben).
+- **Keine Referenzfigur trägt Mehrfachprojektile oder Feuerring.** Jedes Geschoss, das vorbeifliegt,
+  heilt den Warlock und den Deathknight (je 2 % ihres Lebens; der Seelenhirte nicht). Mit
+  Mehrfachprojektile gewann die Figur „Deathknight-Gear“ gegen den Warlock 1 keinen von 20 Kämpfen
+  (rund 2 900 Fehlschüsse je Kampf), ohne die Rune 19 von 20. Ein Test hält das fest.
+- **Knoten gesenkt, damit die stärkste Belegung unter 12 % bleibt (Regel 13):** kleine
+  Geschoss-Knoten +0,5 % (Startwert 1 %), Zielwasser +3 % (4 %), Meisterschütze +4 % (6 %),
+  Scharfschütze +16 % / −16 % (25 %). Flächen-Knoten zählen in der Stärke mit dem halben Prozentwert
+  (PRD 9.2).
+- **Das Produkt der Faktoren überschätzt ganze Aufbauten.** Drei Runen der Stufe 3 sind nach den
+  Einzel-Faktoren rund das 2,0-Fache; gemessen sind es 1,2 bis 1,8 (Tabelle unten). Die Stärke und
+  der Anteil „Stab und Runen“ sind damit eine Obergrenze.
+
+**Ganze Aufbauten** (drei Runen Stufe 3 gegen den leeren Stab, `measure_runes.gd -- 300 8 Aufbau`):
+
+| Aufbau | Runen | Boss | Dungeon | Mittel |
+|---|---|---|---|---|
+| Horde | Durchbohren, Mehrfachprojektile, Glutbersten | 0,74 | 1,71 | 1,22 |
+| Einzelziel | Schwere Glut, Schnellfeuer, Schnelle Geschosse | 2,00 | 1,65 | 1,83 |
+| Ring | Feuerring, Glutbersten, Durchbohren | 0,72 | 1,74 | 1,23 |
+| Fächer | Mehrfachprojektile, Schwere Glut, Schnellfeuer | 1,53 | 1,84 | 1,68 |
+| Durchschlag | Durchbohren, Schwere Glut, Schnelle Geschosse | 1,22 | 1,95 | 1,58 |
+| Explosion | Glutbersten, Schwere Glut, Schnellfeuer | 1,76 | 1,73 | 1,74 |
+
+Im Dungeon liegt der stärkste Aufbau 10 % über dem Mittel (erlaubt 25 %,
+`SimulationAssumptionsConfig.rune_build_max_above_mean`).
+
+**Budget.** Grenzen seit dieser Etappe 0,55 / 0,18 / 0,12 / 0,15 (`balancing_ladder.tres`, Vorgaben
+der Klasse, `test_power_budget_limits.gd`, Regel 13 in `CLAUDE.md`). Endgear mit der stärksten
+Knotenliste der Suche (`tools/find_passive_build.gd`, Schlüsselknoten Scharfschütze): Ausrüstung
+50,5 %, Talente 17,1 %, Passivbaum 11,8 %, Stab und Runen 13,3 %. Mit den drei Runen der höchsten
+Faktoren wären es 14,8 %; kein Stab kommt über 15 %, auch nicht das Knochenzepter als Meisterwerk
+mit vier Plätzen (11,1 %; mit drei Plätzen 11,5 %, die vierte Rune kostet dort mehr Leben, als
+sie bringt).
+
+**Nachher-Messung** (`measure_ladder.gd -- 100 5`, wie Etappe 0):
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 383 | 465 | 13.88 | 327 | 21,5 % | 46,4 % | 15,0 % | 9,9 % | 7,1 % |
+| Deathknight-Gear | 499 | 607 | 31.30 | 247 | 16,5 % | 53,9 % | 12,4 % | 9,0 % | 8,1 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (96 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (145 s) | 0 % (136 s) | 0 % (135 s) | 0 % (122 s) | 0 % (210 s) | 0 % (152 s) | 0 % (180 s) | 0 % (103 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (173 s) | 0 % (154 s) | 0 % (119 s) | 0 % (97 s) | 20 % (152 s) | 20 % (137 s) | 0 % (196 s) | 0 % (106 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 80 % (187 s) | 0 % (183 s) | 20 % (291 s) | 40 % (214 s) | 100 % | 100 % | 80 % (268 s) | 80 % (246 s) | 99 % · 27 s · 67 % | 85 % · 41 s · 44 % | 12 % · 47 s · 38 % | 4 % · 48 s · 12 % | 74 % · 113 s · 38 % | 20 % · 91 s · 21 % | 3 % · 61 s · 15 % | 2 % · 52 s · 14 % | 6 % · 73 s · 17 % | 0 % · 70 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (112 s) | 0 % (124 s) | 0 % (145 s) | 0 % (121 s) | 100 % | 100 % | 100 % | 100 % | 98 % · 12 s · 84 % | 95 % · 22 s · 59 % | 71 % · 24 s · 51 % | 47 % · 25 s · 33 % | 100 % · 53 s · 92 % | 94 % · 56 s · 70 % | 80 % · 59 s · 58 % | 60 % · 62 s · 47 % | 94 % · 47 s · 51 % | 33 % · 59 s · 21 % | 0 % · 39 s · 0 % | 0 % · 40 s · 0 % |
+| Endgear | 20 % (186 s) | 20 % (152 s) | 20 % (171 s) | 0 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+**Vorher gegen Nachher (Stärke im Boss-Kampf / mit Talenten):** Kein Gear 100 / 100 → 100 / 100,
+Normales Gear 189 / 198 → 177 / 186, Viel gegrindet 202 / 212 → 218 / 229, Mittleres Gear 335 / 407
+→ 383 / 465, Deathknight-Gear 420 / 510 → 499 / 607, Endgear 548 / 894 → 850 / 1378 (+55 %, das PRD
+rechnete mit +52 %).
+
+**Die drei entfernten Karten** (Krypta 1 und Friedhof 1, je 15 Läufe, mit und ohne die drei Karten
+im Pool): „Kein Gear“ merkt nichts (stirbt nach rund 100 s, bevor die Karten zählen; 4,8 gegen 4,6
+und 2,9 gegen 3,3 Schaden je Sekunde). „Normales Gear“ verliert in der Krypta 14 % Schaden je
+Sekunde (16,3 → 14,1; erreichte Zeit 180 s → 162 s), im Friedhof 26 % (23,7 → 17,7; 219 s → 203 s).
+Ohne jede Rune (der Spieler direkt nach dem Update) wiegen die Karten schwerer: „Normales Gear“ ohne
+Rune macht in der Krypta 13,2 statt 19,2 Schaden je Sekunde (−32 %, 175 s statt 191 s), im Friedhof
+11,2 statt 19,1 (−41 %, 164 s statt 180 s). „Mittleres Gear“ ohne Rune schafft den Friedhof 1 mit
+und ohne Karten in 15 von 15 Läufen.
+
+**Die Dungeon-Spalten hängen an der Wahl der Runen, nicht nur am Balancing.** Krypta, 10 Läufe je
+Stufe, Endgear: mit den eingecheckten Runen (Einzelziel) 2 / 2 / 2 / 0 geschafft, mit Durchbohren,
+Schwere Glut und Schnelle Geschosse 9 / 5 / 7 / 10, mit dem Fächer 10 / 6 / 4 / 3. Deathknight-Gear
+schafft die Krypta mit keinem Aufbau (Blutpakt: 45 % weniger Leben). Eine empfohlene Stärke der
+Dungeon-Stufen lässt sich aus der Nachher-Tabelle deshalb nicht ableiten. Dazu kommt der neue Baum:
+„Normales Gear“ fiel von 189 auf 177, weil 14 Punkte im neuen Baum weniger bringen (Passivbaum
+20,2 % → 10,5 %).
+
+**Aufbauten im Knochenzepter (Blutpakt, ohne Preise)**, gegen den leeren Stab: Horde 2,29,
+Einzelziel 2,43, Ring 2,18, Fächer 3,04, Durchschlag 1,99, Explosion 2,91 (Mittel aus Boss und
+Dungeon). Das Leben, das der Blutpakt kostet, steckt nicht in diesen Zahlen.
+
+**Runen-Nachschub** (`tools/measure_rune_supply.gd -- 10 500`, Krypta): 0,09 bis 0,14 Runen je Lauf
+aus Truhen (0,5 bis 1,1 Truhen je Lauf). Die Figuren verlieren die meisten dieser Läufe, ein
+geschaffter Lauf bringt mehr Elites. Händler und Boss (25 % je Sieg, ab Boss-Stufe 3 gleich Stufe 2
+= drei Runen der Stufe 1) sind nicht eingerechnet. Ein voller Stab braucht 27 passende Runen; weil
+sieben Runen gleich häufig fallen, sind es im Mittel 54 Funde, bis irgendwelche drei Runen je
+neunmal da sind, und 81 Funde für drei bestimmte (mit viertem Platz 61 und 86). Allein aus Truhen
+wären das rund 400 bis 900 Läufe.
+
+**Nicht gemessen:** die vier Fassungen (PRD 7.7). Die Simulation kennt keine Relikte (weder
+`RunModifiers` noch die Verhalten der Relikte); dafür müsste sie erst alle Relikt-Wirkungen
+nachbauen.

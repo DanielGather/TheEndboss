@@ -190,13 +190,18 @@ func has_game() -> bool:
 func get_final_stats() -> FinalStats:
 	if save_data == null:
 		return CharacterStats.compute_final_stats([], {}, game_content)
+	return _compute_final_stats(_compute_meta_bonus(), _compute_percent_bonus())
+
+
+## Die Endwerte mit diesen Boni des Passivbaums (flach und in Prozent).
+func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		save_data.active_grid,
 		save_data.item_upgrades,
 		game_content,
 		save_data.item_qualities,
-		_compute_meta_bonus(),
-		PassiveAllocation.compute_percent_bonus(_passive_tree, get_allocated_passive_nodes()),
+		passive_bonus,
+		percent_bonus,
 		save_data.meta_progression.frame_types,
 		save_data.meta_progression.item_refinements,
 		save_data.holdings.growth.active_rows
@@ -607,7 +612,9 @@ func destroy_item(instance_id: String) -> Outcome:
 		return guard
 
 	var state := _item_upgrade_state()
-	var plan := ItemDestruction.plan_item_destruction(state, instance_id, game_content)
+	var plan := ItemDestruction.plan_item_destruction(
+		state, instance_id, game_content, save_data.meta_progression.staff_runes
+	)
 	if not plan.is_ok:
 		return plan
 
@@ -697,7 +704,9 @@ func check_salvage(instance_ids: Array[String]) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	return ItemSalvage.plan_salvage(_crafting_state(), instance_ids, game_content)
+	return ItemSalvage.plan_salvage(
+		_crafting_state(), instance_ids, game_content, save_data.meta_progression.staff_runes
+	)
 
 
 ## Das Gold des Spielers; ohne Spiel 0.
@@ -774,7 +783,8 @@ func upgrade_space(container_id: String) -> Outcome:
 	return plan
 
 
-## Die Relikte der Items im aktiven Raster für einen Dungeon-Lauf (PRD_Sockel_Praegen 7), wie
+## Die Relikte der Items im aktiven Raster und der vergebenen Fassungen des Passivbaums für einen
+## Dungeon-Lauf (PRD_Sockel_Praegen 7, PRD Stäbe/Runen/Passivbaum 7.7), wie
 ## `get_active_artwork_effects`: gleiche nur einmal (bester Wurf), nicht passende wirken nicht. Der
 ## Bosskampf fragt das nie.
 func get_active_relics() -> RelicEffectSet:
@@ -801,6 +811,9 @@ func get_active_relics() -> RelicEffectSet:
 						sockets.fits[index]
 					)
 				)
+	candidates.append_array(
+		TreeSockets.collect_active(get_relics(), get_allocated_passive_nodes(), game_content)
+	)
 	return RelicEffectSet.build(candidates)
 
 
@@ -809,6 +822,109 @@ func get_relics() -> RelicHoldings:
 	if not has_game():
 		return RelicHoldings.create_empty()
 	return save_data.meta_progression.relics
+
+
+## Dev-Werkzeug: legt `quantity` Stück dieser Rune (Item-ID) in Taschen oder Lager. Fehlschlag:
+## GRID_UNKNOWN_ITEM (keine Rune) oder GRID_NO_SPACE (nicht alles passt hinein; dann ändert sich
+## nichts).
+func add_debug_runes(rune_item_id: String, quantity: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if not game_content.get_item(rune_item_id) is RuneItemDef:
+		return Outcome.failure(ErrorCodes.GRID_UNKNOWN_ITEM, "Das ist keine Rune.")
+	var insertion := save_data.holdings.with_material_added(rune_item_id, quantity, game_content)
+	if insertion.leftover_count > 0:
+		return Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Im Lager ist kein Platz für die Runen.")
+	_commit(save_data.with_holdings(insertion.holdings))
+	return Outcome.success()
+
+
+## Ob sich Runen dieser Art (Item-ID) verschmelzen lassen (`RuneMerge.plan_merge`).
+func check_rune_merge(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneMerge.plan_merge(save_data.holdings, rune_item_id, game_content)
+
+
+## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren und gibt
+## Juwelier-EP. Erfolg: der `RuneMergePlan`.
+func merge_runes(rune_item_id: String) -> Outcome:
+	var plan := check_rune_merge(rune_item_id)
+	if not plan.is_ok:
+		return plan
+	var merge_plan := plan as RuneMergePlan
+	var skill_type := Skills.SkillType.JEWELCRAFTING
+	var progress := save_data.skills.get_progress(skill_type)
+	var xp_application := game_content.get_level_curve(skill_type).apply_xp(
+		progress.xp, progress.level, merge_plan.xp_reward
+	)
+	var skills := save_data.skills.with_progress(
+		skill_type, SkillProgress.create(xp_application.new_level, xp_application.new_xp)
+	)
+	_replace_save_data(save_data.with_holdings(merge_plan.holdings_after).with_skills(skills))
+	if xp_application.leveled_up:
+		_add_events([GameEvent.level_up(skill_type, xp_application.new_level)] as Array[GameEvent])
+	_request_save()
+	return plan
+
+
+## Die Runen in den Stäben (ohne Spiel keine).
+func get_staff_runes() -> StaffRunes:
+	if not has_game():
+		return StaffRunes.create_empty()
+	return save_data.meta_progression.staff_runes
+
+
+## Ob sich diese Rune in diesen Platz des Stabs einsetzen lässt (`RuneSocketing.plan_insert`;
+## `RuneSocketing.SKILL_SLOT` ist der Platz der Fertigkeits-Rune).
+func check_insert_rune(staff_instance_id: String, rune_item_id: String, slot_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneSocketing.plan_insert(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		save_data.item_qualities,
+		staff_instance_id,
+		rune_item_id,
+		slot_index,
+		game_content
+	)
+
+
+## Setzt eine Rune aus dem Besitz in den Platz des Stabs.
+func insert_rune(staff_instance_id: String, rune_item_id: String, slot_index: int) -> Outcome:
+	return _commit_rune_plan(check_insert_rune(staff_instance_id, rune_item_id, slot_index))
+
+
+## Nimmt die Rune aus dem Platz des Stabs; sie kommt in Taschen oder Lager zurück.
+func remove_rune(staff_instance_id: String, slot_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_rune_plan(
+		RuneSocketing.plan_remove(
+			save_data.holdings,
+			save_data.meta_progression.staff_runes,
+			staff_instance_id,
+			slot_index,
+			game_content
+		)
+	)
+
+
+func _commit_rune_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	var socket_plan := plan as RuneSocketPlan
+	_commit(
+		save_data.with_holdings(socket_plan.holdings).with_meta_progression(
+			save_data.meta_progression.with_staff_runes(socket_plan.staff_runes)
+		)
+	)
+	return plan
 
 
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
@@ -1189,6 +1305,20 @@ func debug_add_total_kills(kills: int) -> Outcome:
 	return Outcome.success()
 
 
+## Dev: so viele Kills, dass der Charakter das höchste Level und damit alle Passivpunkte hat (PRD
+## Stäbe/Runen/Passivbaum 10). Speichert.
+func debug_reach_max_character_level() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var config := game_content.passive_tree
+	var xp_needed := 0
+	for level in range(1, config.max_level):
+		xp_needed += config.xp_per_level[mini(level - 1, config.xp_per_level.size() - 1)]
+	var kills_needed := ceili(xp_needed / config.xp_per_kill)
+	return debug_add_total_kills(maxi(kills_needed - get_meta_progression().total_kill_count, 0))
+
+
 ## Setzt das Charakter-Level zurück (Knopf im Charakter-Fenster, Wunsch von Daniel vom 15.11.2026):
 ## 0 Kills, also Level 1, und alle Knoten des Passivbaums sind frei. Ausrüstung, Inventar und
 ## Statistik bleiben. Speichert.
@@ -1255,6 +1385,50 @@ func allocate_passive_node(node_id: String) -> Outcome:
 		PassiveAllocation.plan_allocate(
 			_passive_tree, get_allocated_passive_nodes(), node_id, get_available_passive_points()
 		)
+	)
+
+
+## Vergibt den kürzesten Weg zu diesem Knoten, ganz oder gar nicht (ein Nachbar kostet einen Punkt).
+## Speichert einmal.
+func allocate_passive_path(node_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_passive_plan(
+		PassiveAllocation.plan_allocate_path(
+			_passive_tree, get_allocated_passive_nodes(), node_id, get_available_passive_points()
+		)
+	)
+
+
+## Die Wert-Vorschau: wie sich Stärke, Schaden pro Sekunde und effektives Leben ändern, wenn diese
+## Knoten dazukämen. Vergibt nichts.
+func preview_passive_nodes(node_ids: PackedStringArray) -> PassivePowerPreview:
+	if not has_game():
+		return PassivePowerPreview.new()
+	var allocated := get_allocated_passive_nodes()
+	var with_nodes := allocated.duplicate()
+	with_nodes.append_array(node_ids)
+	return PassivePowerPreview.compare(_measure_power(allocated), _measure_power(with_nodes))
+
+
+## Die Spielerstärke mit diesen vergebenen Knoten (sonst alles wie jetzt).
+func _measure_power(allocated_ids: PackedStringArray) -> PlayerPowerResult:
+	var loadout := get_staff_loadout() as StaffLoadout
+	var percent := PassiveAllocation.compute_percent_bonus(_passive_tree, allocated_ids)
+	var final_stats := _compute_final_stats(
+		PassiveAllocation.compute_bonus(_passive_tree, allocated_ids),
+		loadout.with_percent_stats(percent) if loadout != null else percent
+	)
+	return PlayerPower.compute(
+		final_stats,
+		CharacterStats.compute_final_stats([], {}, game_content),
+		game_content.dungeon.abilities.fireball,
+		game_content.character_config,
+		game_content.dungeon.power,
+		get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
+		PassiveAllocation.find_nodes(_passive_tree, allocated_ids),
+		loadout
 	)
 
 
@@ -1351,17 +1525,97 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
 	if tree == null:
 		return [] as Array[AbilityUpgradeEffect]
-	var effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
-	# Die Schlüsselknoten des Passivbaums geben dem Feuerball Features wie ein Talent.
-	if ability_id == AbilityHit.SOURCE_FIREBALL:
-		effects.append_array(get_passive_fireball_effects())
+	var talent_effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	if ability_id != AbilityHit.SOURCE_FIREBALL:
+		return talent_effects
+	# Erst die Runen im Stab, dann die Schlüsselknoten des Passivbaums, dann die Talente (PRD
+	# Stäbe/Runen/Passivbaum 5.5).
+	var effects := get_boss_ability_effects()
+	effects.append_array(talent_effects)
 	return effects
 
 
-## Die Features der vergebenen Schlüsselknoten für den Feuerball, im Dungeon und im Boss-Kampf
-## (dort ohne die Talente); leer ohne Spiel.
-func get_passive_fireball_effects() -> Array[AbilityUpgradeEffect]:
+## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Runen im Stab, dann die Features der
+## Schlüsselknoten. Talente gelten dort nicht.
+func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout != null:
+		effects.append_array(loadout.effects)
+	effects.append_array(_get_start_ability_passive_effects())
+	return effects
+
+
+## Der Aufbau des Stabs im aktiven Raster (`StaffLoadout`); ohne Stab oder Fertigkeits-Rune ein
+## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE.
+func get_staff_loadout() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return StaffLoadout.from_active_grid(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		save_data.item_qualities,
+		game_content
+	)
+
+
+## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen: die der Fertigkeits-Rune im Stab; ohne
+## Aufbau die Start-Fähigkeit.
+func get_start_ability_id() -> DungeonAbility.Id:
+	var loadout := get_staff_loadout() as StaffLoadout
+	return loadout.get_start_ability_id() if loadout != null else DungeonAbility.BASE_ABILITY
+
+
+## Die Grenzen der Upgrades (kürzeste Abklingzeit, kleinster Schaden); `null` ohne Inhalt.
+func get_upgrade_limits() -> UpgradeLimits:
+	if game_content == null or game_content.dungeon == null:
+		return null
+	return game_content.dungeon.dungeon_config.upgrade_limits
+
+
+## Darf ein Lauf oder Boss-Kampf starten? Nur mit einem Stab samt Fertigkeits-Rune im aktiven
+## Raster; der Fehlschlag nennt den Grund für den Start-Knopf.
+func check_run_start() -> Outcome:
+	if game_content == null or game_content.staff_config == null:
+		return Outcome.success()
+	return get_staff_loadout()
+
+
+## Alle Effekte der vergebenen Knoten des Passivbaums, ohne Filter nach Tags; leer ohne Spiel.
+func get_passive_effects() -> Array[AbilityUpgradeEffect]:
 	return PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+
+
+## Was der Passivbaum einer Fähigkeit des Laufs gibt, die NICHT die Fertigkeit des Stabs ist (vor
+## ihren Karten): die Effekte, die zu ihren Tags passen. Für die Fertigkeit des Stabs leer, sie
+## bekommt ihre über `get_mastery_effects` und `get_boss_ability_effects`.
+func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
+	if save_data == null or ability_id == get_start_ability_id():
+		return [] as Array[AbilityUpgradeEffect]
+	return PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(ability_id)
+	)
+
+
+## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius im Lauf vergrößern.
+func get_passive_pickup_radius_percent() -> float:
+	if save_data == null:
+		return 0.0
+	return PassiveAllocation.get_pickup_radius_percent(_passive_tree, get_allocated_passive_nodes())
+
+
+## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt).
+func _get_start_ability_passive_effects() -> Array[AbilityUpgradeEffect]:
+	return PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(get_start_ability_id())
+	)
+
+
+func _get_ability_tags(ability_id: DungeonAbility.Id) -> int:
+	if game_content == null or game_content.dungeon == null:
+		return AbilityStats.ALL_TAGS
+	return game_content.dungeon.abilities.get_ability_tags().get(ability_id, AbilityStats.ALL_TAGS)
 
 
 ## Die gewählten Talent-Knoten dieser Fähigkeit (für die Spielerstärke); leer ohne Baum oder ohne
@@ -1599,18 +1853,17 @@ func reset_progress() -> Outcome:
 	if not guard.is_ok:
 		return guard
 
-	_adopt(
-		(
-			SaveData
-			. create_new(game_content)
-			. with_ability_mastery(save_data.ability_mastery)
-			. with_meta_progression(
-				MetaProgressionReset.on_hard_reset(
-					save_data.meta_progression, game_content.meta_progression.reset
-				)
+	var reset_save := (
+		SaveData
+		. create_new(game_content)
+		. with_ability_mastery(save_data.ability_mastery)
+		. with_meta_progression(
+			MetaProgressionReset.on_hard_reset(
+				save_data.meta_progression, game_content.meta_progression.reset
 			)
 		)
 	)
+	_adopt(StaffStarter.ensure(reset_save, game_content))
 	_request_save()
 	return Outcome.success()
 
@@ -1762,6 +2015,16 @@ func _compute_meta_bonus() -> StatBlock:
 	return PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
 
 
+## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums und der Lebenspreis des
+## Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
+func _compute_percent_bonus() -> StatBlock:
+	var passive_percent := PassiveAllocation.compute_percent_bonus(
+		_passive_tree, get_allocated_passive_nodes()
+	)
+	var loadout := get_staff_loadout() as StaffLoadout
+	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
+
+
 func _commit(updated_save_data: SaveData) -> void:
 	_replace_save_data(updated_save_data)
 	_request_save()
@@ -1845,6 +2108,9 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 	if previous.holdings.growth.active_rows != current.holdings.growth.active_rows:
 		return true
 	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
+		return true
+	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).
+	if previous.meta_progression.staff_runes != current.meta_progression.staff_runes:
 		return true
 	for grid_entry in current.active_grid:
 		var level_before := ItemUpgrade.get_item_upgrade_level(

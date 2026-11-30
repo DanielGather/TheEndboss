@@ -28,12 +28,36 @@ static func load_content() -> GameContent:
 		["iron_hat", "copper_gloves", "copper_boots"] as Array[String]
 	)
 	content.inventory_grid_config.starter_bag_item_ids = [] as Array[String]
+	# Auch ohne Starter-Stab: Die Tests legen ihre Raster selbst fest. Den Starter-Stab prüfen
+	# `test_staff_starter.gd` und die Tests der Stäbe mit dem echten Inhalt.
+	content.staff_config = content.staff_config.duplicate() as StaffConfig
+	content.staff_config.starter_staff_item_id = ""
 	content.inventory_grid_config.starter_station_item_ids = [] as Array[String]
 	# Die Navigation behält Schmelze (die Tests der Hauptszene prüfen sie); die Stationen im Lager
 	# prüfen ihre eigenen Tests.
 	content.feature_flags = content.feature_flags.duplicate() as FeatureFlags
 	content.feature_flags.stations_in_inventory = false
 	return content
+
+
+## Der Spielstand mit einem Lehrlingsstab samt Fertigkeits-Rune im aktiven Raster (Instanz
+## "test-staff", an der ersten freien Stelle): Ohne ihn startet kein Lauf und kein Boss-Kampf.
+static func with_staff(save_data: SaveData, content: GameContent) -> SaveData:
+	var active_def := save_data.holdings.get_container_def(ContainerIds.ACTIVE, content)
+	var addition := InventoryGrid.add_item_to_grid(
+		save_data.active_grid,
+		active_def.size,
+		content.get_item_shapes_by_item_id(),
+		"novice_staff",
+		"test-staff",
+		active_def.frames_as_outline
+	)
+	var rune_set := StaffRuneSet.create(content.staff_config.starter_skill_rune_id)
+	return save_data.with_active_grid((addition as GridAddition).entries).with_meta_progression(
+		save_data.meta_progression.with_staff_runes(
+			save_data.meta_progression.staff_runes.with_set("test-staff", rune_set)
+		)
+	)
 
 
 ## Der Bestand mit diesen Materialien als Stapel (Menge je Item-ID), abgelegt wie Beute: erst in

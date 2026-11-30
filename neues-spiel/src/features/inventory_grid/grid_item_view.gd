@@ -59,6 +59,10 @@ signal quick_move_requested(instance_id: String)
 var tile_tint: Color = Color.TRANSPARENT
 ## Zusätzliche Zeilen im Infokasten (Rahmen und Items im Rahmen); das Raster setzt sie.
 var extra_tooltip_lines: Array[String] = []
+## Eine abgesetzte Zeile im Infokasten in eigener Farbe (die Eigenschaft eines Stabs in seiner
+## Akzentfarbe); leer = keine.
+var accent_tooltip_line: String = ""
+var accent_tooltip_color: Color = Color.WHITE
 ## Die Qualität des Items (Randfarbe, Name und Zeilen im Infokasten); null = Normal. Das Raster
 ## setzt sie vor `show_entry`.
 var quality_look: QualityLook = null
@@ -124,6 +128,8 @@ var _outline_hit_cells: Array[Vector2i] = []
 
 
 func _ready() -> void:
+	# Formbilder sind weich gezeichnet (die Pixel-Art-Symbole setzen ihren Filter selbst).
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	# `_input` ist nur während des Ziehens an (die Drehung), die Datei-Funktion schaltet es ein.
@@ -318,6 +324,7 @@ func _draw() -> void:
 				false,
 				float(ui_config.open_bag_border_width_px)
 			)
+	_draw_shape_image(cell_edge)
 	if not socket_colors.is_empty():
 		var pip_cell := _find_bottom_left_cell()
 		SocketPips.draw(
@@ -327,6 +334,43 @@ func _draw() -> void:
 			socket_links,
 			ui_config
 		)
+
+
+## Zeigt das Item sein Bild über die ganze Form (PRD Stäbe/Runen/Passivbaum 8.3)? Ausrüstung, Stäbe
+## und Runen mit einem Formbild in der `ItemIconConfig`; als Umrandung nicht.
+func shows_shape_image() -> bool:
+	return get_shape_image() != null and not is_outline()
+
+
+## Das Formbild des Items, oder `null`, wenn es keins hat (dann zeigt es sein kleines Symbol).
+func get_shape_image() -> Texture2D:
+	if _item == null or _icon == null or _icon.config == null:
+		return null
+	var icon_def := _icon.config.get_icon(_item.icon_ref)
+	if icon_def == null or not icon_def.spans_shape:
+		return null
+	return icon_def.texture
+
+
+## Wohin das Formbild gezeichnet wird: gedreht und gespiegelt wie das Item (`ShapeUtil`).
+func get_shape_image_transform() -> Transform2D:
+	return ShapeUtil.build_image_transform(
+		GridGeometry.get_shape_bounds(_item.get_shape().get_cells()),
+		_rotation_quarter_turns,
+		_is_mirrored,
+		float(ui_config.cell_size_px)
+	)
+
+
+## Das Bild liegt über der Kachel (Hintergrund und Rand bleiben) und unter Sockel-Punkten und
+## Marken; in leeren Zellen der Form ist es durchsichtig.
+func _draw_shape_image(cell_edge: float) -> void:
+	if not shows_shape_image():
+		return
+	var bounds := GridGeometry.get_shape_bounds(_item.get_shape().get_cells())
+	draw_set_transform_matrix(get_shape_image_transform())
+	draw_texture_rect(get_shape_image(), Rect2(Vector2.ZERO, Vector2(bounds) * cell_edge), false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## Die unterste Zelle der Form, davon die linke (dort sitzen die Sockel-Punkte).
@@ -486,6 +530,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	lines.append_array(socket_lines)
 	if not sale_line.is_empty():
 		lines.append(sale_line)
+	tooltip.set_accent_line(accent_tooltip_line, accent_tooltip_color)
 	tooltip.show_item(
 		_item, _item_stats, _upgrade_level, lines, quality_look, show_label, detail_tooltip_lines
 	)
@@ -553,7 +598,7 @@ func _layout() -> void:
 	_icon.size = Vector2(ui_config.cell_icon_size_px, ui_config.cell_icon_size_px)
 	_icon.position = icon_cell_origin + (cell_extent - _icon.size) / 2.0
 	_icon.show_item(_item, true)
-	_icon.visible = not _uses_label() and not _item is RelicItemDef
+	_icon.visible = (not _uses_label() and not _item is RelicItemDef and not shows_shape_image())
 	_layout_gem()
 	_layout_name_label()
 

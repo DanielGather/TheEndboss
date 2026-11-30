@@ -55,6 +55,12 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 ## Kampf oder Dungeon-Lauf endlos läuft. Beispiel: 600 = 10 Minuten.
 @export var time_limit_s: float = 600.0
 
+@export_group("Runen-Aufbauten")
+## So weit darf der stärkste Runen-Aufbau einer Figur im simulierten Dungeon-Lauf über dem Mittel
+## aller sinnvollen Aufbauten liegen (Anteil, mindestens 0; PRD Stäbe/Runen/Passivbaum 9.5).
+## Startwert 0,25 = 25 %. Gemessen mit `tools/measure_runes.gd` (Filter "Aufbau").
+@export var rune_build_max_above_mean: float = 0.25
+
 @export_group("Bewegung (Daniel, 19.11.2026: „Die Figur soll sich bewegen“)")
 ## Gegner näher als das treiben die Figur im Dungeon vor sich her (Pixel, größer als 0): Sie läuft
 ## weg, je näher einer ist, desto entschiedener. Ein Skelett läuft 240 px/s, die Figur 400 px/s;
@@ -211,12 +217,32 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("maze_escape_chance", maze_escape_chance, 0.0, 1.0)
 	)
+	if rune_build_max_above_mean < 0.0:
+		problems.append(
+			"rune_build_max_above_mean muss mindestens 0 sein (ist %s)." % rune_build_max_above_mean
+		)
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		var property_name := _get_dodge_property(kind)
 		problems.append_array(
 			ConfigChecks.find_range_problems(property_name, get(property_name), 0.0, 1.0)
 		)
 	return problems
+
+
+## So weit liegt der stärkste dieser gemessenen Aufbauten über ihrem Mittel (Anteil; 0 ohne Werte).
+func get_build_spread(build_strengths: Array[float]) -> float:
+	if build_strengths.is_empty():
+		return 0.0
+	var total := 0.0
+	for strength in build_strengths:
+		total += strength
+	var mean := total / build_strengths.size()
+	return build_strengths.max() / mean - 1.0 if mean > 0.0 else 0.0
+
+
+## Bleibt der stärkste Aufbau innerhalb von `rune_build_max_above_mean` über dem Mittel?
+func is_build_spread_allowed(build_strengths: Array[float]) -> bool:
+	return get_build_spread(build_strengths) <= rune_build_max_above_mean
 
 
 ## Die Chance, dieser Mechanik auszuweichen (0 bis 1).

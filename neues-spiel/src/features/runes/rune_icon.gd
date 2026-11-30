@@ -1,0 +1,66 @@
+class_name RuneIcon
+extends Control
+## Das Symbol einer Rune im Runen-Fenster, gezeichnet aus ihrer Akzentfarbe, solange sie kein Bild
+## hat: eine Fertigkeits-Rune ist ein runder Stein, eine Unterstützungs-Rune ein eckiger (so
+## unterscheidet man sie auch ohne Farbe), die Stufe zeigen Punkte am unteren Rand. Hat die
+## `ItemIconConfig` ein Bild für die Rune, zeigt es stattdessen das Bild.
+
+const BORDER_DARKEN: float = 0.45
+const BORDER_SHARE: float = 0.08
+const CORNER_SHARE: float = 0.22
+const PIP_SHARE: float = 0.07
+const PIP_GAP_SHARE: float = 0.2
+const PIP_BOTTOM_SHARE: float = 0.2
+const PIP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.92)
+## Die Bilder der Runen (PRD Stäbe/Runen/Passivbaum 8).
+const ICON_CONFIG: ItemIconConfig = preload("res://src/config/item_icon_config.tres")
+
+var _item: RuneItemDef = null
+
+
+## Zeigt diese Rune (`null` = nichts) in dieser Kantenlänge.
+func show_rune(item: RuneItemDef, size_px: float) -> void:
+	_item = item
+	custom_minimum_size = Vector2(size_px, size_px)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Die Bilder sind weich gezeichnet, nicht Pixel-Art.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	queue_redraw()
+
+
+## Das Bild dieser Rune, oder `null`, wenn es keins gibt (dann ist sie gezeichnet).
+func get_picture() -> Texture2D:
+	return ICON_CONFIG.get_texture(_item.icon_ref) if _item != null else null
+
+
+func _draw() -> void:
+	if _item == null:
+		return
+	var edge := minf(size.x, size.y)
+	var center := size / 2.0
+	var picture := get_picture()
+	if picture != null:
+		draw_texture_rect(
+			picture, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)), false
+		)
+		return
+	var border := _item.color.darkened(BORDER_DARKEN)
+	if _item.is_skill_rune():
+		draw_circle(center, edge / 2.0, border)
+		draw_circle(center, edge / 2.0 - edge * BORDER_SHARE, _item.color)
+		return
+	var style := StyleBoxFlat.new()
+	style.bg_color = _item.color
+	style.border_color = border
+	style.set_border_width_all(maxi(1, roundi(edge * BORDER_SHARE)))
+	style.set_corner_radius_all(roundi(edge * CORNER_SHARE))
+	draw_style_box(style, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)))
+	var gap := edge * PIP_GAP_SHARE
+	var first_x := center.x - gap * (_item.level - 1) / 2.0
+	for pip_index in _item.level:
+		draw_circle(
+			Vector2(first_x + gap * pip_index, center.y + edge / 2.0 - edge * PIP_BOTTOM_SHARE),
+			edge * PIP_SHARE,
+			PIP_COLOR
+		)

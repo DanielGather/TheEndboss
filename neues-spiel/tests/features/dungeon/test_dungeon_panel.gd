@@ -35,7 +35,7 @@ func after_each() -> void:
 
 ## Startet das Spiel mit der Krypta und einem gesperrten Turm (Voraussetzung: Krypta Stufe 5) und
 ## baut das Fenster; `max_tier` ist die höchste Stufe der Krypta (0 = unbegrenzt).
-func _build_panel(max_tier: int = 0) -> DungeonPanel:
+func _build_panel(max_tier: int = 0, has_staff: bool = true) -> DungeonPanel:
 	var real_dungeon := game_content.dungeon
 	_crypt = real_dungeon.get_first_dungeon().duplicate() as DungeonDef
 	_crypt.max_tier = max_tier
@@ -50,7 +50,10 @@ func _build_panel(max_tier: int = 0) -> DungeonPanel:
 	var content_with_tower := game_content.duplicate() as GameContent
 	content_with_tower.dungeon = content
 	GameState.setup(content_with_tower, SaveService)
-	start_game_with(SaveData.create_new(content_with_tower))
+	var save_data := SaveData.create_new(content_with_tower)
+	if has_staff:
+		save_data = SaveFixture.with_staff(save_data, content_with_tower)
+	start_game_with(save_data)
 
 	_panel = PanelScene.instantiate() as DungeonPanel
 	_panel.fullscreen_scene_requested.connect(_on_scene_requested)
@@ -93,6 +96,27 @@ func test_a_fresh_character_starts_on_tier_one_and_cannot_go_higher_yet() -> voi
 	assert_true(crypt_bar.get_tier_up_button().disabled)
 	assert_eq(crypt_bar.get_tier_up_button().tooltip_text, "Schaffe Stufe 1, um Stufe 2 zu öffnen.")
 	assert_eq(crypt_bar.get_status_text(), "Noch keine Stufe geschafft")
+
+
+func test_without_a_staff_with_a_skill_rune_the_dungeon_cannot_be_entered() -> void:
+	# PRD Stäbe/Runen/Passivbaum 4.1: Der Knopf ist gesperrt und nennt den Grund.
+	_build_panel(0, false)
+
+	var crypt_bar := _crypt_bar()
+
+	assert_true(crypt_bar.get_enter_button().disabled)
+	var reason := "Lege einen Stab mit einer Fertigkeits-Rune ins aktive Raster."
+	assert_eq(crypt_bar.get_status_text(), reason)
+	assert_eq(crypt_bar.get_enter_button().tooltip_text, reason)
+
+
+func test_with_a_staff_and_its_skill_rune_the_dungeon_can_be_entered() -> void:
+	_build_panel()
+
+	var crypt_bar := _crypt_bar()
+
+	assert_false(crypt_bar.get_enter_button().disabled)
+	assert_eq(crypt_bar.get_enter_button().tooltip_text, "")
 
 
 func test_the_arrows_are_big_enough_to_hit() -> void:

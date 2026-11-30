@@ -1,0 +1,218 @@
+extends GutTest
+
+# Neu (PRD Stäbe/Runen/Passivbaum 5.7, Etappe 4): was Runen und Stab dem Spieler über sich sagen
+# (`RuneTexts`). Die Zahlen kommen aus der Runen-Config (PRD 5.4), die Wortlaute aus der
+# `RuneUiConfig` (`RuneCatalog.ui`).
+
+var _content: GameContent
+var _ui: RuneUiConfig
+
+
+func before_all() -> void:
+	_content = SaveFixture.load_content()
+	_ui = _content.runes.ui
+
+
+func _level_text(rune_id: StringName, level: int) -> String:
+	return RuneTexts.describe_level(_content.runes.get_support_rune(rune_id), level, _ui)
+
+
+## Der Preis-Teil einer Stufenzeile, aus der Config (Etappe 9 hat die Preise eingestellt).
+func _price_text(rune_id: StringName, level: int) -> String:
+	var cost := _content.runes.get_support_rune(rune_id).get_damage_cost_percent(level)
+	return " · Preis: −%d %% Schaden" % roundi(cost)
+
+
+## „+N %“ aus dem Produkt der gemessenen Faktoren dieser Runen (Kennung, Stufe).
+func _dps_text(runes: Array) -> String:
+	var factor := 1.0
+	for rune: Array in runes:
+		factor *= _content.runes.get_support_rune(rune[0]).get_power_dps_factor(rune[1])
+	return "Schaden pro Sekunde: +%d %% gegenüber dem leeren Stab" % roundi((factor - 1.0) * 100.0)
+
+
+func _loadout(staff_id: String, runes: Array) -> StaffLoadout:
+	var supports: Dictionary[int, SocketedRune] = {}
+	for slot_index in runes.size():
+		supports[slot_index] = SocketedRune.create(
+			StringName(runes[slot_index][0]), runes[slot_index][1]
+		)
+	return (
+		StaffLoadout.build(
+			_content.get_item(staff_id) as StaffItemDef,
+			ItemQuality.Tier.NORMAL,
+			StaffRuneSet.create(&"fireball", supports),
+			_content
+		)
+		as StaffLoadout
+	)
+
+
+func test_the_config_is_valid() -> void:
+	assert_eq(_ui.validate(), [] as Array[String])
+
+
+func test_a_rune_level_names_its_effect_and_its_price() -> void:
+	assert_eq(
+		_level_text(&"pierce", 2), "durchschlägt 2 weitere Gegner" + _price_text(&"pierce", 2)
+	)
+	assert_eq(
+		_level_text(&"multi_projectile", 1),
+		"+2 Geschosse im Fächer" + _price_text(&"multi_projectile", 1)
+	)
+	assert_eq(_level_text(&"fire_ring", 3), "+7 Geschosse im Ring · Preis: −45 % Schaden")
+	assert_eq(
+		_level_text(&"burst", 1),
+		"Explosion beim Einschlag (Radius 60, 50 % Schaden)" + _price_text(&"burst", 1)
+	)
+	assert_eq(_level_text(&"swift_projectiles", 1), "+30 % Geschosstempo · +8 % Schaden")
+	assert_eq(_level_text(&"heavy_ember", 3), "+60 % Schaden · Preis: +25 % Abklingzeit")
+	assert_eq(_level_text(&"rapid_fire", 2), "−30 % Abklingzeit" + _price_text(&"rapid_fire", 2))
+
+
+func test_the_item_lines_of_a_rune_list_every_level_and_mark_its_own() -> void:
+	var item := _content.get_item("rune_pierce_2") as RuneItemDef
+
+	var lines := RuneTexts.build_item_lines(item, _content, _ui)
+
+	assert_eq(
+		lines,
+		(
+			[
+				"Unterstützungs-Rune · passt zu: Projektil",
+				"Stufe 1: durchschlägt 1 weiteren Gegner" + _price_text(&"pierce", 1),
+				"▶ Stufe 2: durchschlägt 2 weitere Gegner" + _price_text(&"pierce", 2),
+				"Stufe 3: durchschlägt 3 weitere Gegner" + _price_text(&"pierce", 3),
+				"Wirkt nur in einem Stab. 3 gleiche Runen werden beim Juwelier eine der nächsten Stufe.",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_the_skill_rune_says_what_it_is() -> void:
+	var item := _content.get_item("skill_rune_fireball") as RuneItemDef
+
+	var lines := RuneTexts.build_item_lines(item, _content, _ui)
+
+	assert_eq(lines[0], "Fertigkeits-Rune: bestimmt, was der Stab zaubert")
+	assert_eq(lines.size(), 2)
+
+
+func test_the_summary_says_what_the_staff_does_right_now() -> void:
+	# Mehrfachprojektile 2 (+4) und Durchbohren 2: 5 Geschosse, 2 Gegner, 0,50 s (Feuerball der
+	# Tests: 500 ms).
+	var loadout := _loadout("deathknight_staff", [["multi_projectile", 2], ["pierce", 2]])
+	var stats := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[] as Array[AbilityUpgradeEffect],
+		_content.dungeon.dungeon_config.upgrade_limits,
+		loadout.effects
+	)
+
+	assert_eq(
+		RuneTexts.describe_summary(loadout, stats, _ui),
+		"Feuerball: 5 Geschosse, durchschlägt 2 Gegner, Abklingzeit 0,50 s"
+	)
+
+
+func test_the_summary_of_an_empty_staff_is_short() -> void:
+	var loadout := _loadout("novice_staff", [])
+	var stats := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[] as Array[AbilityUpgradeEffect]
+	)
+
+	assert_eq(
+		RuneTexts.describe_summary(loadout, stats, _ui), "Feuerball: 1 Geschoss, Abklingzeit 0,50 s"
+	)
+
+
+func test_the_dps_change_compares_with_the_empty_staff() -> void:
+	# Das Produkt der gemessenen Faktoren der wirkenden Runen (rund 1,10 je Rune der Stufe 1 und
+	# 1,28 je Rune der Stufe 3, PRD 9.2).
+	assert_eq(
+		RuneTexts.describe_dps_change(_loadout("novice_staff", [["pierce", 1]]), _ui),
+		_dps_text([[&"pierce", 1]])
+	)
+	assert_eq(
+		RuneTexts.describe_dps_change(
+			_loadout("iron_staff_volley", [["pierce", 1], ["burst", 3]]), _ui
+		),
+		_dps_text([[&"pierce", 1], [&"burst", 3]])
+	)
+	assert_eq(RuneTexts.describe_dps_change(_loadout("novice_staff", []), _ui), "")
+
+
+func test_the_staff_lines_name_slots_and_socketed_runes() -> void:
+	var supports: Dictionary[int, SocketedRune] = {1: SocketedRune.create(&"pierce", 2)}
+	var staff := _content.get_item("iron_staff_volley") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
+	)
+
+	assert_eq(
+		lines,
+		(
+			[
+				"Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen",
+				"Fertigkeit: Feuerball",
+				"Unterstützung: ◇ frei · ◆ Durchbohren (Stufe 2)",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_a_staff_without_a_skill_rune_says_so() -> void:
+	var staff := _content.get_item("novice_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(), _content, _ui
+	)
+
+	assert_eq(lines[1], "Fertigkeit: ◇ keine (ohne sie startet kein Kampf)")
+
+
+func test_the_pips_of_a_staff_show_its_filled_and_free_slots() -> void:
+	var supports: Dictionary[int, SocketedRune] = {1: SocketedRune.create(&"pierce", 2)}
+	var staff := _content.get_item("iron_staff_volley") as StaffItemDef
+
+	var colors := RuneTexts.build_pip_colors(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content
+	)
+
+	assert_eq(colors.size(), 3, "Fertigkeit und zwei Plätze")
+	assert_eq(colors[0], _content.runes.get_skill_rune(&"fireball").accent_color)
+	assert_eq(colors[1], SocketPips.FREE)
+	assert_eq(colors[2], _content.runes.get_support_rune(&"pierce").accent_color)
+
+
+func test_a_rune_in_the_mentor_staff_names_the_level_it_works_at() -> void:
+	# Kupferstab des Lehrmeisters: Runen wirken eine Stufe höher (Wunsch von Daniel, 30.11.2026).
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"heavy_ember", 1)}
+	var staff := _content.get_item("copper_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
+	)
+
+	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
+
+
+func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -> void:
+	var max_level := _content.runes.config.max_level
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"heavy_ember", max_level)
+	}
+	var staff := _content.get_item("copper_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
+	)
+
+	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
+	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)

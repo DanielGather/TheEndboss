@@ -1,0 +1,28 @@
+class_name LoadoutRune
+extends RefCounted
+## Eine Unterstützungs-Rune im Aufbau eines Stabs (`StaffLoadout`): welche Rune in welchem Platz
+## steckt, auf welcher Stufe sie wirkt und ob sie zur Fertigkeit passt. Nach `create` nie verändert.
+
+## Die Rune.
+var rune: SupportRuneDef
+## Ihr Platz im Stab (ab 0).
+var slot_index: int
+## Die Stufe der Rune selbst.
+var socketed_level: int
+## Die Stufe, auf der sie in diesem Stab wirkt (eine Stabeigenschaft kann sie anheben).
+var level: int
+## Passt sie zu den Tags der Fertigkeit? Eine Rune, die nicht passt, steckt im Stab, wirkt aber
+## nicht.
+var is_active: bool
+
+
+static func create(
+	support_rune: SupportRuneDef, slot: int, rune_level: int, effective_level: int, fits: bool
+) -> LoadoutRune:
+	var loadout_rune := LoadoutRune.new()
+	loadout_rune.rune = support_rune
+	loadout_rune.slot_index = slot
+	loadout_rune.socketed_level = rune_level
+	loadout_rune.level = effective_level
+	loadout_rune.is_active = fits
+	return loadout_rune

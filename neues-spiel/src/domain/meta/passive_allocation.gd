@@ -3,7 +3,7 @@ extends RefCounted
 ## Die Regeln des Passivbaums (Wunsch von Daniel vom 15.11.2026): Der Start ist immer vergeben. Ein
 ## Knoten lässt sich vergeben, wenn ein Punkt frei ist und er an einen vergebenen grenzt; er lässt
 ## sich kostenlos zurücknehmen, solange alle übrigen mit dem Start verbunden bleiben. Die Boni der
-## vergebenen Knoten addieren sich, die Effekte der Schlüsselknoten gelten für den Feuerball. Reine
+## vergebenen Knoten addieren sich, ihre Effekte gelten für jede Fähigkeit mit passenden Tags. Reine
 ## Entscheidung (Regel 5): `plan_*` liefert die neue Liste oder einen Fehler mit Code.
 
 
@@ -50,6 +50,38 @@ static func plan_allocate(
 		return Outcome.failure(ErrorCodes.PASSIVE_NO_POINTS, "Kein Punkt frei.")
 	var updated := allocated_ids.duplicate()
 	updated.append(node_id)
+	return PassiveAllocationPlan.create(updated)
+
+
+## Vergeben entlang des Wegs (PRD Stäbe/Runen/Passivbaum 7.6): der kürzeste Weg von den vergebenen
+## Knoten zu `target_id`, ganz oder gar nicht. Erfolg ist ein `PassiveAllocationPlan`. Fehlschlag:
+## PASSIVE_UNKNOWN_NODE, PASSIVE_NODE_ALREADY_ALLOCATED, PASSIVE_NODE_NOT_REACHABLE oder
+## PASSIVE_NO_POINTS (die Meldung nennt, wie viele Punkte der Weg braucht).
+static func plan_allocate_path(
+	tree: PassiveTree, allocated_ids: PackedStringArray, target_id: String, available_points: int
+) -> Outcome:
+	if tree.find_node(target_id) == null:
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_UNKNOWN_NODE, 'Den Knoten "%s" gibt es nicht.' % target_id
+		)
+	if is_allocated(target_id, allocated_ids):
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NODE_ALREADY_ALLOCATED, "Dieser Knoten ist schon vergeben."
+		)
+	var path := tree.path_to(allocated_ids, target_id)
+	if path.is_empty():
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NODE_NOT_REACHABLE, "Zu diesem Knoten führt kein Weg."
+		)
+	if available_points <= 0:
+		return Outcome.failure(ErrorCodes.PASSIVE_NO_POINTS, "Kein Punkt frei.")
+	if path.size() > available_points:
+		return Outcome.failure(
+			ErrorCodes.PASSIVE_NO_POINTS,
+			"Der Weg dorthin braucht %d Punkte, frei sind %d." % [path.size(), available_points]
+		)
+	var updated := allocated_ids.duplicate()
+	updated.append_array(path)
 	return PassiveAllocationPlan.create(updated)
 
 
@@ -116,7 +148,24 @@ static func find_nodes(tree: PassiveTree, allocated_ids: PackedStringArray) -> A
 	return nodes
 
 
-## Die Zusatz-Features der vergebenen Schlüsselknoten (für den Feuerball).
+## Die Effekte der vergebenen Knoten, die zu einer Fähigkeit mit diesen Tags passen
+## (`AbilityUpgradeEffect.applies_to_tags`).
+static func active_effects_for_tags(
+	tree: PassiveTree, allocated_ids: PackedStringArray, ability_tags: int
+) -> Array[AbilityUpgradeEffect]:
+	return AbilityStats.filter_by_tags(active_effects(tree, allocated_ids), ability_tags)
+
+
+## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius vergrößern.
+static func get_pickup_radius_percent(tree: PassiveTree, allocated_ids: PackedStringArray) -> float:
+	return (
+		AbilityEffectTally
+		. from_effects(active_effects(tree, allocated_ids))
+		. pickup_radius_bonus_percent
+	)
+
+
+## Alle Effekte der vergebenen Knoten, ohne Filter nach Tags.
 static func active_effects(
 	tree: PassiveTree, allocated_ids: PackedStringArray
 ) -> Array[AbilityUpgradeEffect]:

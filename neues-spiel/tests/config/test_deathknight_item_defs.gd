@@ -63,4 +63,6 @@ func test_the_loot_table_offers_two_of_the_eight_items() -> void:
 	var expected: Array[String] = []
 	for item: Array in _expected_items():
 		expected.append(item[0])
+	# Neu (PRD Stäbe/Runen/Passivbaum 4.3): dazu das Knochenzepter, ein Stab ohne Werte.
+	expected.append("deathknight_staff")
 	assert_eq(dropped, expected)

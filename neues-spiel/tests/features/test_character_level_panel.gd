@@ -23,7 +23,7 @@ func _press(panel: CharacterLevelPanel, node_name: String) -> void:
 
 
 func test_the_character_screen_shows_the_level_first() -> void:
-	start_game_with(_with_kills(55, PackedStringArray(["glut:path:0"])))
+	start_game_with(_with_kills(55, PackedStringArray(["way:start:glut:0"])))
 
 	var panel := _panel()
 
@@ -43,7 +43,7 @@ func test_the_panel_follows_new_kills() -> void:
 
 
 func test_the_reset_asks_first_and_then_starts_again_at_level_1() -> void:
-	start_game_with(_with_kills(55, PackedStringArray(["glut:path:0"])))
+	start_game_with(_with_kills(55, PackedStringArray(["way:start:glut:0"])))
 	var grid_before := GameState.save_data.active_grid.size()
 	var panel := _panel()
 

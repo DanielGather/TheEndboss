@@ -30,6 +30,8 @@ const EXPECTED_WARLOCK_DROP_CHANCES: Array[Array] = [
 	["warlock_pauldrons", 4.0],
 	["warlock_necklace", 1.0],
 	["warlock_ring", 1.0],
+	# Neu (PRD Stäbe/Runen/Passivbaum 4.3): der Stab des Hexers, Gewicht 6.
+	["warlock_staff", 6.0],
 ]
 
 

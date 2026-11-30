@@ -29,6 +29,7 @@ static func launch(
 			stats.projectile_speed_px,
 			FireballDamage.roll_fireball_damage(combat_stats, rng)
 		)
+		flight.launch_delay_ms = plan.delay_ms
 		flight.pierce_hits_remaining = stats.pierce_hit_limit
 		flight.explosion_radius = stats.explosion_radius_px
 		flight.explosion_damage_multiplier = stats.explosion_damage_multiplier

@@ -85,3 +85,48 @@ func test_destroying_an_item_warns_about_its_relics() -> void:
 	)
 	(upgrade_panel.get_node("%ConfirmDestroyButton") as Button).pressed.emit()
 	assert_false(GameState.get_relics().item_sockets.has(HAT), "die Sockel gehen mit")
+
+
+# Neu (PRD Stäbe/Runen/Passivbaum 7.7, Etappe 6): Die vergebenen Fassungen des Passivbaums stehen
+# unter den Items und nehmen ein 1×1-Relikt.
+
+
+func _start_with_socket(is_allocated: bool) -> void:
+	_start()
+	if not is_allocated:
+		return
+	var tree := PassiveTree.build(game_content.passive_tree)
+	var nodes := tree.path_to(PackedStringArray(), "socket:fokus_sammler")
+	var meta := GameState.save_data.meta_progression.with_kill_count(1000000)
+	start_game_with(GameState.save_data.with_meta_progression(meta.with_passive_nodes(nodes)))
+
+
+func test_an_allocated_tree_socket_is_listed_and_takes_a_small_relic() -> void:
+	_start_with_socket(true)
+	var panel := _panel()
+
+	assert_has(panel.get_item_texts(), "Fassung: Fokus – Sammler  ◇")
+	panel.select_item("tree:fokus_sammler")
+	panel.select_relic("relic-0")
+	assert_false(panel.get_imprint_button().disabled)
+	panel.get_imprint_button().pressed.emit()
+
+	assert_eq(GameState.get_relics().get_sockets("tree:fokus_sammler")[0].relic_id, "glutsplitter")
+	assert_has(panel.get_item_texts(), "Fassung: Fokus – Sammler  ◆")
+
+
+func test_a_large_relic_says_that_it_does_not_fit_a_tree_socket() -> void:
+	_start_with_socket(true)
+	var panel := _panel()
+
+	panel.select_item("tree:fokus_sammler")
+
+	assert_has(panel.get_relic_texts(), "Seherauge (passt nicht in eine Fassung)")
+
+
+func test_a_tree_socket_that_is_not_allocated_is_not_listed() -> void:
+	_start_with_socket(false)
+	var panel := _panel()
+
+	for item_text in panel.get_item_texts():
+		assert_false(item_text.begins_with("Fassung"), item_text)

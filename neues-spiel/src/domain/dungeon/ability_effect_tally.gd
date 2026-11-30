@@ -18,6 +18,8 @@ var cooldown_multiplier: float = 1.0
 var damage_bonus_percent: float = 0.0
 ## Zuschlag auf den Grundschaden, additiv (wirkt vor Skalierung und Prozent).
 var flat_damage_bonus: float = 0.0
+## Was die Schadens-Preise der Runen vom Schaden übrig lassen (Produkt, 1 = kein Preis).
+var damage_price_factor: float = 1.0
 ## Zuschlag auf die Fluggeschwindigkeit der Projektile in Prozent, additiv.
 var projectile_speed_bonus_percent: float = 0.0
 ## Faktor auf die Fluggeschwindigkeit nach dem Zuschlag, multiplikativ (Talent Sonnenfeuer).
@@ -99,12 +101,24 @@ var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
+## Mehr zusätzliche Geschosse (Fächer und Ring zusammen) gibt es nicht; -1 = ohne Grenze.
+var max_additional_projectiles: int = -1
+## Schüsse je Salve (Stabeigenschaft Salve); 1 = gleichmäßiger Rhythmus.
+var volley_shots: int = 1
+## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
+var volley_interval_ms: float = 0.0
+## Zeitversatz zwischen gebündelten Geschossen in Millisekunden (Stabeigenschaft Brennglas): Die
+## zusätzlichen Geschosse fliegen nacheinander in die Richtung des ersten. 0 = Fächer und Ring.
+var focused_projectile_delay_ms: float = 0.0
+## Anteil seines Schadens, den ein gebündeltes zusätzliches Geschoss macht (Brennglas; 1 = voll).
+var focused_extra_damage_share: float = 1.0
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
 var _has_additional_projectiles: bool = false
 var _has_ring: bool = false
 var _has_explosion: bool = false
+var _min_damage_factor: float = 0.0
 
 
 ## Die Summe über die Effekte in der Reihenfolge der Wahl (dieselbe ID mehrfach = Stapel).
@@ -120,10 +134,24 @@ static func from_effects(
 	return tally
 
 
-## Hält Abklingzeit und zusätzliche Projektile in den Grenzen (PRD_Dungeon_Skalierung 12).
+## Hält Abklingzeit, zusätzliche Projektile und den Schaden in den Grenzen
+## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen).
 func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
 	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
+	_min_damage_factor = limits.min_damage_factor
+	max_additional_projectiles = limits.max_additional_projectiles
+
+
+## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
+## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`.
+func get_damage_factor() -> float:
+	return maxf(_min_damage_factor, (1.0 + damage_bonus_percent / 100.0) * damage_price_factor)
+
+
+## Der Schadens-Preis einer Rune: Er nimmt seinen Anteil vom Rest (`DamagePriceEffect`).
+func add_damage_price(percent: float) -> void:
+	damage_price_factor *= 1.0 - percent / 100.0
 
 
 ## Multiplikative Stapel multiplizieren den Faktor, additive addieren ihre Prozente (Faktor =
@@ -148,6 +176,16 @@ func add_cooldown_factor(factor: float) -> void:
 
 func add_projectile_speed_factor(factor: float) -> void:
 	projectile_speed_multiplier *= factor
+
+
+func set_volley(shots: int, interval_ms: float) -> void:
+	volley_shots = shots
+	volley_interval_ms = interval_ms
+
+
+func set_focused_projectiles(delay_ms: float, extra_damage_share: float = 1.0) -> void:
+	focused_projectile_delay_ms = delay_ms
+	focused_extra_damage_share = extra_damage_share
 
 
 func add_damage_bonus(percent: float) -> void:

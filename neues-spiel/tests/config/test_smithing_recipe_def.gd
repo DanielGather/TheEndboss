@@ -27,6 +27,10 @@ const EXPECTED_RECIPES: Array = [
 	["craft_iron_gloves", "iron_gloves", 12, 40, "ingot_iron", 3],
 	["craft_iron_greaves", "iron_greaves", 13, 64, "ingot_iron", 5],
 	["craft_iron_boots", "iron_boots", 14, 48, "ingot_iron", 2],
+	# Neu (PRD Stäbe/Runen/Passivbaum 4.3): Stäbe, Mengen und XP wie die Beinschienen der Stufe.
+	["craft_copper_staff", "copper_staff", 1, 40, "ingot_copper", 5],
+	["craft_iron_staff_resonance", "iron_staff_resonance", 13, 64, "ingot_iron", 5],
+	["craft_iron_staff_volley", "iron_staff_volley", 13, 64, "ingot_iron", 5],
 ]
 
 

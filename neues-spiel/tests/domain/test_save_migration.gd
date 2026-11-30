@@ -191,7 +191,7 @@ func test_version_26_inserts_the_two_new_talent_ranks() -> void:
 
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 
-	assert_eq(upgraded["schema_version"], 26)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(
 		upgraded["ability_mastery"]["fireball"]["chosen_option_index"], [0, 1, 2, 1, -1, 2, -1, 0]
 	)

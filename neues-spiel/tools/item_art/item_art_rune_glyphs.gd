@@ -1,0 +1,194 @@
+class_name ItemArtRuneGlyphs
+extends RefCounted
+## Das Zeichen jeder Rune (Vorbild: CFBTS `RuneGlyphs`). Eine Glyphe ist eine Liste von Strichen
+## in einem Kasten von etwa 26 Einheiten. Jeder Strich ist eine Zahlenliste, die erste Zahl sagt,
+## was er ist:
+##   LINE, x, y, x, y, ...   eine Linie durch die Punkte
+##   AREA, x, y, x, y, ...   eine gefüllte Fläche
+##   RING, x, y, Radius      ein Ring
+##   DOT, x, y, Radius       ein Punkt
+## Die Glyphen für die Fertigkeits-Rune sowie für Mehrfachprojektile, Durchbohren und Schnelle
+## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu.
+
+const LINE: float = 0.0
+const AREA: float = 1.0
+const RING: float = 2.0
+const DOT: float = 3.0
+const EDGE: Color = Color(0.08, 0.06, 0.1, 0.9)
+
+
+static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
+	match glyph_id:
+		"fireball":
+			return [
+				PackedFloat32Array(
+					[
+						AREA,
+						4,
+						-10.8,
+						8.8,
+						-3.6,
+						11.2,
+						3.6,
+						7.6,
+						9.6,
+						0.4,
+						9.6,
+						-3.2,
+						3.6,
+						0.4,
+						-2.4,
+						2.8,
+						-6
+					]
+				),
+				PackedFloat32Array([LINE, -13, -6, -6, -6]),
+				PackedFloat32Array([LINE, -13, 0, -8, 0]),
+				PackedFloat32Array([LINE, -13, 6, -6, 6]),
+			]
+		"multi_projectile":
+			return [
+				PackedFloat32Array([LINE, -9.5, -8, 9.5, -8]),
+				PackedFloat32Array([LINE, 4.8, -12.8, 9.5, -8, 4.8, -3.3]),
+				PackedFloat32Array([LINE, -9.5, 0, 9.5, 0]),
+				PackedFloat32Array([LINE, 4.8, -4.8, 9.5, 0, 4.8, 4.8]),
+				PackedFloat32Array([LINE, -9.5, 8, 9.5, 8]),
+				PackedFloat32Array([LINE, 4.8, 3.3, 9.5, 8, 4.8, 12.8]),
+			]
+		"pierce":
+			return [
+				PackedFloat32Array([LINE, -12, 0, 12, 0]),
+				PackedFloat32Array([LINE, 6, -6, 12, 0, 6, 6]),
+				PackedFloat32Array([LINE, -1, -10, -1, -3]),
+				PackedFloat32Array([LINE, -1, 3, -1, 10]),
+			]
+		"swift_projectiles":
+			return [
+				PackedFloat32Array([LINE, -6, 0, 12, 0]),
+				PackedFloat32Array([LINE, 7.5, -4.5, 12, 0, 7.5, 4.5]),
+				PackedFloat32Array([LINE, -12, -6, -5, -6]),
+				PackedFloat32Array([LINE, -12, 6, -5, 6]),
+			]
+		"fire_ring":
+			return [
+				PackedFloat32Array([RING, 0, 0, 5.5]),
+				PackedFloat32Array([LINE, 9, 0, 13, 0]),
+				PackedFloat32Array([LINE, 6.4, 6.4, 9.2, 9.2]),
+				PackedFloat32Array([LINE, 0, 9, 0, 13]),
+				PackedFloat32Array([LINE, -6.4, 6.4, -9.2, 9.2]),
+				PackedFloat32Array([LINE, -9, 0, -13, 0]),
+				PackedFloat32Array([LINE, -6.4, -6.4, -9.2, -9.2]),
+				PackedFloat32Array([LINE, 0, -9, 0, -13]),
+				PackedFloat32Array([LINE, 6.4, -6.4, 9.2, -9.2]),
+			]
+		"burst":
+			return [
+				PackedFloat32Array(
+					[
+						AREA,
+						0.0,
+						-13.0,
+						2.0,
+						-4.8,
+						9.2,
+						-9.2,
+						4.8,
+						-2.0,
+						13.0,
+						0.0,
+						4.8,
+						2.0,
+						9.2,
+						9.2,
+						2.0,
+						4.8,
+						0.0,
+						13.0,
+						-2.0,
+						4.8,
+						-9.2,
+						9.2,
+						-4.8,
+						2.0,
+						-13.0,
+						0.0,
+						-4.8,
+						-2.0,
+						-9.2,
+						-9.2,
+						-2.0,
+						-4.8
+					]
+				),
+				PackedFloat32Array([DOT, 0, 0, 2.2]),
+			]
+		"heavy_ember":
+			return [
+				PackedFloat32Array(
+					[
+						AREA,
+						0,
+						-13,
+						5,
+						-6,
+						7.5,
+						1.5,
+						3.8,
+						7,
+						-3.8,
+						7,
+						-7.5,
+						1.5,
+						-3.8,
+						-4.8,
+						-1.3,
+						-8.5
+					]
+				),
+				PackedFloat32Array([LINE, -10, 12, 10, 12]),
+			]
+		"rapid_fire":
+			return [
+				PackedFloat32Array([LINE, -12, -7, -5, 0, -12, 7]),
+				PackedFloat32Array([LINE, -4, -7, 3, 0, -4, 7]),
+				PackedFloat32Array([DOT, 10, 0, 3]),
+			]
+	return []
+
+
+## Zeichnet die Glyphe mit dunklem Rand unter der Tinte, damit sie auf jedem Stein lesbar ist.
+static func paint(painter: ItemArtPainter, glyph_id: String, ink: Color, size: float) -> void:
+	var strokes := get_strokes(glyph_id)
+	for pass_index in 2:
+		var color := EDGE if pass_index == 0 else ink
+		var grow := 2.4 if pass_index == 0 else 0.0
+		for stroke in strokes:
+			_paint_stroke(painter, stroke, color, size, grow)
+
+
+static func _paint_stroke(
+	painter: ItemArtPainter, stroke: PackedFloat32Array, color: Color, size: float, grow: float
+) -> void:
+	var kind := stroke[0]
+	if is_equal_approx(kind, LINE):
+		painter.polyline(_points(stroke, size), color, 2.8 * size + grow)
+	elif is_equal_approx(kind, AREA):
+		var area := _points(stroke, size)
+		if grow > 0.0:
+			area.append(area[0])
+			painter.polyline(area, color, grow)
+		else:
+			painter.fill(area, color)
+	elif is_equal_approx(kind, RING):
+		var center := Vector2(stroke[1], stroke[2]) * size
+		var ring := ItemArtShapes.arc(center, stroke[3] * size, stroke[3] * size, 0.0, TAU, 24)
+		painter.polyline(ring, color, 2.6 * size + grow)
+	else:
+		painter.dot(Vector2(stroke[1], stroke[2]) * size, stroke[3] * size + grow * 0.5, color)
+
+
+static func _points(stroke: PackedFloat32Array, size: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(1, stroke.size() - 1, 2):
+		points.append(Vector2(stroke[index], stroke[index + 1]) * size)
+	return points

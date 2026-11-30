@@ -173,6 +173,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ]
 ## Die kleinen Knoten einer Gruppe; Platzhalter `{count}` und `{bonus}`.
 @export var small_nodes_format: String = "{count} kleine Knoten: je {bonus}"
+## Steht zwischen den Varianten der kleinen Knoten eines Clusters (sie wechseln sich ab).
+@export var small_variants_separator: String = " oder "
 ## Ein großer Knoten; Platzhalter `{name}` und `{bonus}`.
 @export var notable_format: String = "Großer Knoten {name}: {bonus}"
 ## Ein Schlüsselknoten; Platzhalter `{name}`, `{description}` und `{bonus}`.

@@ -111,8 +111,8 @@ func test_a_keystone_counts_to_the_passive_tree_not_to_the_talents() -> void:
 	# Härtung (18.11.2026): Der Schlüsselknoten der Test-Gruppe "fire" gibt einen Feuerball mehr
 	# (DPS mal 4 mit dem Faktor 2, Power mal 2), ohne Ausrüstung und ohne Talente.
 	var config := PassiveTreeFixture.build_config()
-	config.clusters[0].keystone_power_dps_factor = 2.0
-	var keystone := PassiveTree.build(config).find_node("fire:keystone")
+	config.keystones[0].bonus.power_dps_factor = 2.0
+	var keystone := PassiveTree.build(config).find_node("keystone:doppelfeuer")
 
 	var breakdown := _compute(
 		_base, _base, [] as Array[MasteryNodeDef], [keystone] as Array[PassiveNode]

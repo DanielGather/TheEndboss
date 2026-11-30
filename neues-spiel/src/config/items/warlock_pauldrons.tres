@@ -22,5 +22,5 @@ shape = SubResource("Resource_4a8mh")
 stats = SubResource("Resource_hretw")
 id = "warlock_pauldrons"
 display_name = "Warlock-Schulterplatten"
-icon_ref = "equip-shoulders"
+icon_ref = "equip-warlock_pauldrons"
 color = Color(0.36, 0.22, 0.5, 1)

@@ -85,6 +85,13 @@ extends Resource
 ## Die Typen der Rahmen, die der Juwelier beim Herstellen würfelt (PRD_Rahmen_Umrandung 3.2).
 @export var frame_types: FrameTypeConfig
 
+@export_group("Stäbe und Runen")
+## Regeln für alle Stäbe: Runenplätze je Qualität, Starter-Stab (PRD Stäbe/Runen/Passivbaum 4.2).
+## `null` = keine Stäbe (z. B. im kleinen Test-Inhalt).
+@export var staff_config: StaffConfig
+## Alle Runen; jede ist zugleich ein Item im Lager (`RuneItemDef`). `null` = keine Runen.
+@export var runes: RuneCatalog
+
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
 @export var dungeon: DungeonContent
@@ -136,7 +143,10 @@ func get_item(item_id: String) -> ItemDef:
 	for item in items:
 		if item != null and item.id == item_id:
 			return item
-	return relics.get_item(item_id) if relics != null else null
+	var relic_item := relics.get_item(item_id) if relics != null else null
+	if relic_item != null or runes == null:
+		return relic_item
+	return runes.get_item(item_id)
 
 
 func get_smelting_recipe(recipe_id: String) -> SmeltingRecipeDef:
@@ -248,6 +258,9 @@ func get_item_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 		for relic in relics.relics:
 			if relic != null:
 				shape_by_item_id[relic.id] = relics.get_item(relic.id).get_shape()
+	if runes != null:
+		for rune_item_id in runes.get_item_ids():
+			shape_by_item_id[rune_item_id] = runes.get_item(rune_item_id).get_shape()
 	return shape_by_item_id
 
 
@@ -437,6 +450,7 @@ func _validate_configs() -> Array[String]:
 		if not iron_id.is_empty() and get_item(iron_id) == null:
 			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
 	problems.append_array(_validate_relics())
+	problems.append_array(RuneContentCheck.find_problems(self))
 	if consumables == null:
 		problems.append("consumables fehlt.")
 	else:

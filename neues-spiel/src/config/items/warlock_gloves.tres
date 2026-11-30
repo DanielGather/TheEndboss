@@ -22,5 +22,5 @@ shape = SubResource("Resource_i415y")
 stats = SubResource("Resource_llahm")
 id = "warlock_gloves"
 display_name = "Warlock-Handschuhe"
-icon_ref = "equip-hands"
+icon_ref = "equip-warlock_gloves"
 color = Color(0.36, 0.22, 0.5, 1)

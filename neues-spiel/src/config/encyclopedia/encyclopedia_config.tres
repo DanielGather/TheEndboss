@@ -48,6 +48,12 @@ title = "Handwerk"
 accent_color = Color(0.45, 0.68, 0.95, 1)
 categories = Array[int]([27, 28, 29, 30, 31, 8, 22, 21, 18, 20])
 
+[sub_resource type="Resource" id="runes"]
+script = ExtResource("2_chapter")
+title = "Stäbe und Runen"
+accent_color = Color(0.91, 0.63, 0.23, 1)
+categories = Array[int]([34])
+
 [sub_resource type="Resource" id="shop"]
 script = ExtResource("2_chapter")
 title = "Inventar und Shop"
@@ -62,5 +68,5 @@ categories = Array[int]([3])
 
 [resource]
 script = ExtResource("1_config")
-chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
+chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
 info = ExtResource("3_info")

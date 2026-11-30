@@ -23,5 +23,5 @@ shape = SubResource("Resource_shape")
 stats = SubResource("Resource_stats")
 id = "deathknight_boots"
 display_name = "Todesritter-Stiefel"
-icon_ref = "equip-feet"
+icon_ref = "equip-deathknight_boots"
 color = Color(0.24, 0.31, 0.42, 1)

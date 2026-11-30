@@ -24,6 +24,35 @@ const GRID_UNKNOWN_CONTAINER: String = "GRID_UNKNOWN_CONTAINER"
 const GRID_CONTAINER_REJECTS_ITEM: String = "GRID_CONTAINER_REJECTS_ITEM"
 ## Ein Relikt soll ins aktive Raster; es wirkt nur geprägt (PRD_Sockel_Praegen 4.5).
 const GRID_RELIC_ONLY_MINTED: String = "GRID_RELIC_ONLY_MINTED"
+## Ein zweiter Stab soll ins aktive Raster (PRD Stäbe/Runen/Passivbaum 4.1).
+const STAFF_ALREADY_ACTIVE: String = "STAFF_ALREADY_ACTIVE"
+## Der letzte Stab im Besitz soll zerstört, verkauft oder eingeschmolzen werden.
+const STAFF_LAST_ONE: String = "STAFF_LAST_ONE"
+## Ein Stab mit Runen darin soll zerstört, verkauft oder eingeschmolzen werden.
+const STAFF_HAS_RUNES: String = "STAFF_HAS_RUNES"
+
+# Runen einsetzen und herausnehmen (PRD Stäbe/Runen/Passivbaum 5.2); neu, nicht in der Referenz.
+const RUNE_UNKNOWN_STAFF: String = "RUNE_UNKNOWN_STAFF"
+const RUNE_NOT_OWNED: String = "RUNE_NOT_OWNED"
+const RUNE_WRONG_KIND: String = "RUNE_WRONG_KIND"
+const RUNE_UNKNOWN_SLOT: String = "RUNE_UNKNOWN_SLOT"
+const RUNE_SLOT_OCCUPIED: String = "RUNE_SLOT_OCCUPIED"
+const RUNE_SLOT_EMPTY: String = "RUNE_SLOT_EMPTY"
+const RUNE_DUPLICATE_SUPPORT: String = "RUNE_DUPLICATE_SUPPORT"
+const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
+## Ein Lauf oder Boss-Kampf soll ohne Stab im aktiven Raster starten.
+const RUN_NO_STAFF: String = "RUN_NO_STAFF"
+## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.
+const RUN_NO_SKILL_RUNE: String = "RUN_NO_SKILL_RUNE"
+# Runen verschmelzen (PRD Stäbe/Runen/Passivbaum 5.8).
+const RUNE_MERGE_NOT_POSSIBLE: String = "RUNE_MERGE_NOT_POSSIBLE"
+const RUNE_MERGE_TOP_LEVEL: String = "RUNE_MERGE_TOP_LEVEL"
+const RUNE_MERGE_MISSING_MATERIALS: String = "RUNE_MERGE_MISSING_MATERIALS"
+const RUNE_MERGE_NO_SPACE: String = "RUNE_MERGE_NO_SPACE"
+## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
+const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
+## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
+const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"
@@ -211,3 +240,7 @@ const PASSIVE_NO_POINTS: String = "PASSIVE_NO_POINTS"
 const PASSIVE_NODE_NOT_ALLOCATED: String = "PASSIVE_NODE_NOT_ALLOCATED"
 const PASSIVE_NODE_IS_START: String = "PASSIVE_NODE_IS_START"
 const PASSIVE_REFUND_DISCONNECTS: String = "PASSIVE_REFUND_DISCONNECTS"
+## Eine Fassung des Passivbaums nimmt erst ein Relikt an, wenn ihr Knoten vergeben ist.
+const PASSIVE_SOCKET_NOT_ALLOCATED: String = "PASSIVE_SOCKET_NOT_ALLOCATED"
+## In eine Fassung des Passivbaums passt nur ein 1×1-Relikt.
+const RELIC_TOO_LARGE_FOR_TREE_SOCKET: String = "RELIC_TOO_LARGE_FOR_TREE_SOCKET"

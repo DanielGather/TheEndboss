@@ -55,10 +55,12 @@ func _allocate(allocated: PackedStringArray, node_id: String, points: int = 10) 
 
 
 func test_a_node_next_to_the_start_can_be_allocated() -> void:
-	var plan := _allocate(PackedStringArray(), "fire:path:0")
+	var plan := _allocate(PackedStringArray(), "way:start:fire:0")
 
 	assert_true(plan.is_ok)
-	assert_eq((plan as PassiveAllocationPlan).allocated_ids, PackedStringArray(["fire:path:0"]))
+	assert_eq(
+		(plan as PassiveAllocationPlan).allocated_ids, PackedStringArray(["way:start:fire:0"])
+	)
 
 
 func test_a_node_far_from_the_tree_is_not_reachable() -> void:
@@ -68,27 +70,33 @@ func test_a_node_far_from_the_tree_is_not_reachable() -> void:
 
 
 func test_without_points_nothing_is_allocated() -> void:
-	assert_eq(_allocate(PackedStringArray(), "fire:path:0", 0).code, ErrorCodes.PASSIVE_NO_POINTS)
+	assert_eq(
+		_allocate(PackedStringArray(), "way:start:fire:0", 0).code, ErrorCodes.PASSIVE_NO_POINTS
+	)
 
 
 func test_unknown_and_already_allocated_nodes_are_refused() -> void:
-	var allocated := PackedStringArray(["fire:path:0"])
+	var allocated := PackedStringArray(["way:start:fire:0"])
 
 	assert_eq(_allocate(allocated, "nope").code, ErrorCodes.PASSIVE_UNKNOWN_NODE)
-	assert_eq(_allocate(allocated, "fire:path:0").code, ErrorCodes.PASSIVE_NODE_ALREADY_ALLOCATED)
+	assert_eq(
+		_allocate(allocated, "way:start:fire:0").code, ErrorCodes.PASSIVE_NODE_ALREADY_ALLOCATED
+	)
 	assert_eq(_allocate(allocated, "start").code, ErrorCodes.PASSIVE_NODE_ALREADY_ALLOCATED)
 
 
 func test_the_outer_node_can_be_refunded_but_not_one_others_hang_on() -> void:
-	var allocated := PackedStringArray(["fire:path:0", "fire:path:1"])
+	var allocated := PackedStringArray(["way:start:fire:0", "way:start:fire:1"])
 
 	assert_eq(
-		PassiveAllocation.plan_refund(_tree, allocated, "fire:path:0").code,
+		PassiveAllocation.plan_refund(_tree, allocated, "way:start:fire:0").code,
 		ErrorCodes.PASSIVE_REFUND_DISCONNECTS
 	)
-	var plan := PassiveAllocation.plan_refund(_tree, allocated, "fire:path:1")
+	var plan := PassiveAllocation.plan_refund(_tree, allocated, "way:start:fire:1")
 	assert_true(plan.is_ok)
-	assert_eq((plan as PassiveAllocationPlan).allocated_ids, PackedStringArray(["fire:path:0"]))
+	assert_eq(
+		(plan as PassiveAllocationPlan).allocated_ids, PackedStringArray(["way:start:fire:0"])
+	)
 
 
 func test_the_start_and_unallocated_nodes_are_not_refunded() -> void:
@@ -98,7 +106,7 @@ func test_the_start_and_unallocated_nodes_are_not_refunded() -> void:
 		PassiveAllocation.plan_refund(_tree, none, "start").code, ErrorCodes.PASSIVE_NODE_IS_START
 	)
 	assert_eq(
-		PassiveAllocation.plan_refund(_tree, none, "fire:path:0").code,
+		PassiveAllocation.plan_refund(_tree, none, "way:start:fire:0").code,
 		ErrorCodes.PASSIVE_NODE_NOT_ALLOCATED
 	)
 
@@ -114,29 +122,32 @@ func test_the_free_points_are_the_level_points_minus_the_allocated_nodes() -> vo
 
 
 func test_keep_connected_drops_unknown_and_cut_off_nodes() -> void:
-	var allocated := PackedStringArray(["fire:path:0", "gone", "fire:ring:0", "life:path:0"])
+	var allocated := PackedStringArray(
+		["way:start:fire:0", "gone", "fire:small:0", "way:start:life:0"]
+	)
 
 	assert_eq(
 		PassiveAllocation.keep_connected(_tree, allocated),
-		PackedStringArray(["fire:path:0", "life:path:0"]),
-		"fire:ring:0 hängt ohne fire:path:1 in der Luft"
+		PackedStringArray(["way:start:fire:0", "way:start:life:0"]),
+		"fire:small:0 hängt ohne way:start:fire:1 in der Luft"
 	)
 
 
 func test_the_bonus_adds_up_the_allocated_nodes() -> void:
 	var allocated := PackedStringArray(
-		["fire:path:0", "fire:path:1", "fire:ring:0", "fire:notable", "life:path:0"]
+		["way:start:fire:0", "way:start:fire:1", "fire:small:0", "fire:notable", "way:start:life:0"]
 	)
 
 	var bonus := PassiveAllocation.compute_bonus(_tree, allocated)
 
-	assert_almost_eq(bonus.attack_damage, 0.3, 0.0001)
+	# Zwei Wegknoten (+0,05) und ein kleiner Knoten (+0,1); der Wegknoten zum Leben gibt +1.
+	assert_almost_eq(bonus.attack_damage, 0.2, 0.0001)
 	assert_almost_eq(bonus.crit_chance, 0.02, 0.0001)
-	assert_eq(bonus.max_hp, 5.0)
+	assert_eq(bonus.max_hp, 1.0)
 
 
 func test_a_keystone_brings_its_feature_for_the_fireball() -> void:
-	var allocated := PackedStringArray(["fire:keystone", "fire:path:0"])
+	var allocated := PackedStringArray(["keystone:doppelfeuer", "way:start:fire:0"])
 
 	var effects := PassiveAllocation.active_effects(_tree, allocated)
 

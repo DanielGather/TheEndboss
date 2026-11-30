@@ -18,6 +18,8 @@ loot_values = Dictionary[String, int]({
 "deathknight_helm": 120,
 "deathknight_pauldrons": 120,
 "deathknight_signet": 120,
+"deathknight_staff": 120,
+"novice_staff": 5,
 "warlock_boots": 40,
 "warlock_chestplate": 40,
 "warlock_claws": 40,
@@ -26,6 +28,7 @@ loot_values = Dictionary[String, int]({
 "warlock_necklace": 40,
 "warlock_pauldrons": 40,
 "warlock_ring": 40,
+"warlock_staff": 40,
 "warlock_treads": 40,
 "warlock_trousers": 40
 })

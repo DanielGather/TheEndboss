@@ -12,13 +12,22 @@ extends Resource
 ## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur).
 ## Beispiel: "Endgear".
 @export var budget_reference_name: String = "Endgear"
-## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,6 = 60 %.
-## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle drei Grenzen.
-@export var gear_max_share: float = 0.6
-## Größter Anteil der Talente (0 bis 1). Beispiel: 0,2.
-@export var talents_max_share: float = 0.2
-## Größter Anteil des Passivbaums (0 bis 1). Beispiel: 0,15.
-@export var passive_tree_max_share: float = 0.15
+## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,55 = 55 %.
+## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle vier Grenzen. Stand
+## seit Daniels Entscheidung vom 29.11.2026 (PRD Stäbe/Runen/Passivbaum 0): 55 / 18 / 12 / 15 %.
+@export var gear_max_share: float = 0.55
+## Größter Anteil der Talente (0 bis 1). Beispiel: 0,18.
+@export var talents_max_share: float = 0.18
+## Größter Anteil des Passivbaums (0 bis 1). Beispiel: 0,12.
+@export var passive_tree_max_share: float = 0.12
+## Größter Anteil von Stab und Runen (0 bis 1). Beispiel: 0,15.
+@export var staff_runes_max_share: float = 0.15
+
+@export_group("Stärkste Belegung des Passivbaums")
+## Wie viele Punkte ein Schritt der Suche nach der stärksten Belegung höchstens kostet
+## (`PassiveBuildSearch`, mindestens 1): So weit sieht sie voraus, um einen großen Knoten hinter
+## schwachen zu finden. Beispiel: 4.
+@export var build_search_max_step_cost: int = 4
 
 @export_group("Tabelle")
 ## Wie viele Stufen die Tabelle von einem Dungeon ohne Obergrenze zeigt (mindestens 1). Beispiel: 4.
@@ -43,9 +52,13 @@ func validate() -> Array[String]:
 		problems.append(
 			'budget_reference_name "%s" ist keine Referenzfigur.' % budget_reference_name
 		)
-	for share_name: String in ["gear_max_share", "talents_max_share", "passive_tree_max_share"]:
+	for share_name: String in [
+		"gear_max_share", "talents_max_share", "passive_tree_max_share", "staff_runes_max_share"
+	]:
 		var share: float = get(share_name)
 		problems.append_array(ConfigChecks.find_range_problems(share_name, share, 0.0, 1.0))
+	if build_search_max_step_cost < 1:
+		problems.append("build_search_max_step_cost muss mindestens 1 sein.")
 	if unlimited_dungeon_tiers_shown < 1:
 		problems.append(
 			(
@@ -65,6 +78,8 @@ func get_max_share(source: PowerBreakdown.Source) -> float:
 			return talents_max_share
 		PowerBreakdown.Source.PASSIVE_TREE:
 			return passive_tree_max_share
+		PowerBreakdown.Source.STAFF_RUNES:
+			return staff_runes_max_share
 	# Die Grundwerte haben keine Grenze.
 	return 1.0
 

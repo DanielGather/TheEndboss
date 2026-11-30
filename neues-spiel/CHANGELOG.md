@@ -1,6 +1,34 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Der Charakter-Screen zeigt den Schaden pro Treffer deiner Fertigkeit im Dungeon und im Boss-Kampf. Ein Klick listet auf, woher er kommt: Angriffsschaden, Runen, Stabeigenschaft, Passivbaum, Talente und Relikte
+- Neu: Das Charakterfenster im Dungeon (Tab) hat dieselbe Aufschlüsselung, dazu die Karten des Laufs
+- Geändert: Eine Rune im Kupferstab des Lehrmeisters zeigt beide Stufen („Stufe 1, wirkt als Stufe 2“). Ihr Tooltip nennt die Werte der Stufe, auf der sie wirkt
+- Geändert: Runen sind in der Simulation gemessen und eingestellt. Durchbohren und Glutbersten kosten jetzt Schaden je Geschoss, Mehrfachprojektile, Feuerring und Schnellfeuer haben neue Preise. Die Schadens-Preise mehrerer Runen multiplizieren sich (30 % und 50 % lassen 35 % übrig)
+- Geändert: Brennglas gibt den gebündelten Geschossen mehr Schaden (46 % statt 30 %)
+- Geändert: Geschoss-Knoten im Passivbaum geben etwas weniger (kleine Knoten +0,5 %, Zielwasser +3 %, Meisterschütze +4 %, Scharfschütze 16 %)
+- Behoben: Ein Feuerball, der einen Gegner durchschlagen hat und danach die Arena verlässt, zählt nicht mehr als Fehlschuss und heilt den Warlock nicht
+- Behoben: Ein Geschoss, das den Boss durchschlägt und danach die Arena verlässt, zählt nicht mehr als Fehlschuss. Der Warlock heilte sich daran und war mit Durchschlag kaum zu besiegen
+- Neu: Jedes Ausrüstungsteil, jeder Stab und jede Rune hat ein eigenes gezeichnetes Bild. Im Raster füllt es die ganze Form und dreht und spiegelt sich mit dem Teil
+- Neu: Passivbaum mit Suche (Strg+F): Treffer leuchten, der Rest wird dunkel, daneben steht die Zahl der Treffer
+- Neu: Beim Überfahren eines Knotens zeigt der Baum den kürzesten Weg dorthin und wie viele Punkte er kostet. Ein Linksklick vergibt den ganzen Weg
+- Neu: Der Infokasten eines Knotens zeigt, wie sich Stärke, Schaden pro Sekunde und effektives Leben ändern (grün oder rot)
+- Neu: Ringlinien, Sektorgrenzen und Sektornamen im Passivbaum, dazu die Knöpfe „Kleiner“, „Größer“ und „Zum Start“. Fassungen sind eckig und zeigen ihr Relikt
+- Neu: Der Passivbaum ist neu. Drei Ringe mit 24 Clustern, Wegknoten dazwischen, zehn Schlüsselknoten am Außenrand und vier Fassungen für 1×1-Relikte (der Juwelier prägt sie). Deine Punkte sind frei. Dein Feuerball steckt jetzt als Rune in deinem Stab
+- Geändert: Knoten des Passivbaums wirken auf jede passende Fähigkeit, nicht mehr nur auf die Fertigkeit des Stabs: Flächen-Knoten auf Feuerwelle, Flammenmantel und Meteorschauer, Sammler-Knoten auf den Aufsammelradius
+- Geändert: Die Schlüsselknoten „Durchbohrende Glut“ und „Glutbersten“ gibt es nicht mehr, ihre Wirkung kommt aus den Runen Durchbohren und Glutbersten. Neu sind Scharfschütze, Aschenmeer, Trollblut, Bollwerk und Blutzoll
+- Neu: Runen finden. Silber-Truhen geben mit 15 %, Gold-Truhen mit 50 % eine Unterstützungs-Rune, ein Boss-Sieg mit 25 % (ab Boss-Stufe 3 gleich Stufe 2). Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut
+- Neu: Runen verschmelzen. Drei gleiche Runen werden im Runen-Fenster zu einer der nächsten Stufe (kostet 1 Kupferbarren, gibt Juwelier-EP)
+- Geändert: Mehrfachschuss, Durchschlag und Feuerring sind keine Level-up-Karten mehr. Ihre Wirkung kommt jetzt aus den Runen Mehrfachgeschoss, Durchbohren und Feuerring im Stab
+- Neu: Runen-Fenster. Ein Rechtsklick auf einen Stab zeigt im Verbessern-Fenster seine Runenplätze, im Charakter-Screen öffnet „Runen im Stab“ dasselbe für den Stab im aktiven Raster. Ein Klick auf eine Rune setzt sie in den ersten freien Platz (Ziehen geht auch), ein Klick auf einen belegten Platz nimmt sie heraus. Darunter steht, was der Stab gerade tut
+- Neu: Im Raster zeigt ein Stab seine Runenplätze als Punkte, der Infokasten nennt Eigenschaft, Plätze und Runen. Regeln-Fenster und Enzyklopädie haben die Seite „Stäbe und Runen“
+- Neu: Zwei weitere Stabeigenschaften wirken. Salve (Eisenstab): Der Stab gibt 3 Schüsse in schneller Folge ab und lädt danach entsprechend länger; jeder Schuss macht 15 % mehr Schaden. Brennglas (Stab des Hexers): Zusätzliche Geschosse aus Runen fliegen nicht im Fächer oder Ring, sondern nacheinander auf dasselbe Ziel
+- Neu: Drei Stabeigenschaften wirken. Lehrmeister (Kupferstab): Unterstützungs-Runen wirken eine Stufe höher. Resonanz (Eisenstab): dieselbe Rune darf zweimal stecken. Blutpakt (Knochenzepter): Runen haben keinen Schadens- und Abklingzeit-Preis, kosten dafür je 15 % deines maximalen Lebens
+- Neu: Unterstützungs-Runen im Stab verändern deinen Feuerball, im Dungeon und im Boss-Kampf: Mehrfachprojektile, Durchbohren, Feuerring, Glutbersten, Schnelle Geschosse, Schwere Glut und Schnellfeuer, je in drei Stufen. Manche haben einen Preis (weniger Schaden je Geschoss oder eine längere Abklingzeit)
+- Geändert: Ohne Stab mit Fertigkeits-Rune im aktiven Raster startet weder ein Dungeon noch ein Boss-Kampf; der Knopf nennt den Grund
+- Geändert: Die Spielerstärke zählt Stab und Runen mit
+- Neu: Jeder Spielstand hat einen Lehrlingsstab im aktiven Raster; bestehende Spielstände bekommen ihn beim Laden. In ihm steckt die Fertigkeits-Rune Feuerball. Die vergebenen Punkte des Passivbaums sind nach dem Update frei und lassen sich neu verteilen
+- Neu: Stäbe als Waffe. In der Schmiede gibt es den Kupferstab des Lehrmeisters und die Eisenstäbe der Resonanz und der Salve, der Warlock lässt den Stab des Hexers fallen, der Deathknight das Knochenzepter. Im aktiven Raster liegt immer nur ein Stab; im Lager dürfen beliebig viele liegen. Dein letzter Stab lässt sich nicht zerstören, verkaufen oder einschmelzen
 - Neu: Zweiter Dungeon „Friedhof“, frei nach dem ersten Sieg über den Warlock. Der Friedhof hat keinen Rand: Du kannst in jede Richtung beliebig weit laufen, die Kamera folgt dir, und Gräber, Fässer, Kisten, tote Bäume und Kerzen ziehen vorbei. Die Gegner kommen wie in der Krypta von allen Seiten, dazu zwei Ghul-Horden gegen Ende; wer zurückbleibt, taucht wieder am Rand auf. Vorerst kommt dort nur der Ghul, ein Nahkämpfer mit den Werten des Skeletts. Elites, Truhen und der Schatz-Goblin bringen Eisenerz, sehr selten auch Eisenbarren. Regeln-Fenster und Enzyklopädie erklären Karte und Ghul
 - Neu: Der Seuchen-Ghul im Friedhof (ab Minute 1, selten, höchstens zwei zugleich). Er hält Abstand, bleibt zum Spucken stehen und spuckt einen grünen Schleimklumpen im Bogen dorthin, wo du gerade stehst. Ein Volltreffer kostet 15 Leben, und wo der Klumpen landet, bleibt 2 Sekunden eine Giftpfütze liegen, die 15 Schaden pro Sekunde macht; überlappende Pfützen addieren sich. Er wird nie zum Elite und bringt Eisenerz, sehr selten einen Eisenbarren. Regeln-Fenster und Enzyklopädie erklären ihn
 - Behoben: Im Friedhof gaben Gegner nach einiger Zeit keine Erfahrung mehr. Liegen zu viele Erfahrungskugeln herum, erscheint die neue jetzt trotzdem beim besiegten Gegner und nimmt die Erfahrung der ältesten mit

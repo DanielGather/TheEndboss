@@ -48,6 +48,39 @@ func _ready() -> void:
 	_add_artwork_armor_buttons()
 	_add_bag_buttons()
 	_add_relic_buttons()
+	_add_staff_and_rune_buttons()
+
+
+## Je Stab ein Knopf (ins Lager) und je Rune und Stufe einer (PRD Stäbe/Runen/Passivbaum).
+func _add_staff_and_rune_buttons() -> void:
+	var game_content := GameState.game_content
+	for item in game_content.items:
+		if not item is StaffItemDef:
+			continue
+		var staff_button := Button.new()
+		staff_button.text = "[Stab] %s ins Lager" % item.display_name
+		staff_button.theme_type_variation = &"SecondaryButton"
+		staff_button.pressed.connect(_on_give_bag_pressed.bind(item))
+		_add_to_grid(staff_button)
+	if game_content.runes == null:
+		return
+	for rune_item_id in game_content.runes.get_item_ids():
+		var rune_item := game_content.runes.get_item(rune_item_id)
+		var rune_button := Button.new()
+		rune_button.text = "[Rune] +%d %s" % [config.runes_per_click, rune_item.display_name]
+		rune_button.theme_type_variation = &"SecondaryButton"
+		rune_button.pressed.connect(_on_give_rune_pressed.bind(rune_item))
+		_add_to_grid(rune_button)
+
+
+func _on_give_rune_pressed(rune_item: RuneItemDef) -> void:
+	var outcome := GameState.add_debug_runes(rune_item.id, config.runes_per_click)
+	_message_label.text = (
+		"%d× %s gegeben." % [config.runes_per_click, rune_item.display_name]
+		if outcome.is_ok
+		else outcome.message
+	)
+	_message_label.visible = true
 
 
 func _collect_frame_items() -> Array[GridEquipmentItemDef]:

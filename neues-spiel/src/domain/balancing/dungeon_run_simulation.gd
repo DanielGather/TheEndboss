@@ -41,6 +41,8 @@ var _upgrade_options: Array[AbilityUpgradeOption] = []
 ## Was vor den Upgrades des Laufs auf den Feuerball wirkt (Talente, Schlüsselknoten).
 var _mastery_effects: Array[AbilityUpgradeEffect] = []
 var _position: Vector2
+## Getötete Elites dieses Laufs (`SimulationRunResult.elite_kills`).
+var _elite_kills: int = 0
 var _facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
 var _character_stats: AbilityCharacterStats
@@ -145,6 +147,9 @@ func _step(delta_ms: float) -> void:
 			_vitals.debuffs.apply(debuff)
 	_apply_hits(horde_step.burn_hits)
 	_run.record_deaths(horde_step.deaths)
+	for death in horde_step.deaths:
+		if death.is_elite:
+			_elite_kills += 1
 	_spawner.spawn_splits(horde_step.deaths, _run.get_elapsed_seconds())
 	if not _run.is_running():
 		return
@@ -303,7 +308,7 @@ func _collect_orbs(deaths: Array[EnemyDeath]) -> int:
 ## EXP gutschreiben; jedes erreichte Level bekommt seine Karten, und die Figur wählt zufällig eine
 ## (wie `DungeonWorld._offer_next_level_up`, ohne Pause). Ein Level ohne Karten verfällt.
 func _gain_xp(amount: int) -> void:
-	if amount <= 0:
+	if amount <= 0 or not _fighter.takes_cards:
 		return
 	var leveling := _run.get_leveling()
 	leveling.gain_xp(amount)
@@ -346,14 +351,20 @@ func _refresh_stats() -> void:
 		_vitals.set_max_hp(final_stats.max_hp.total)
 
 
-## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
+## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten; davor, was der Passivbaum ihr
+## gibt (die Fertigkeit des Stabs bekommt das mit Runen und Talenten, wie im Spiel).
 func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	var abilities := _content.dungeon.abilities
+	var ability_tags := abilities.get_ability_tags()[ability_id]
+	var passive_effects: Array[AbilityUpgradeEffect] = []
+	if ability_id != DungeonAbility.BASE_ABILITY:
+		passive_effects = _fighter.get_passive_effects_for_tags(ability_tags)
 	return AbilityStats.select_applicable_upgrade_effects(
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		abilities.upgrades,
-		abilities.get_ability_tags()[ability_id]
+		ability_tags,
+		passive_effects
 	)
 
 
@@ -365,7 +376,7 @@ func _result(timed_out: bool) -> SimulationRunResult:
 	var is_cleared := _dungeon.is_run_cleared(
 		_run.get_ending() == DungeonRun.Ending.COMPLETED, _run.get_elapsed_seconds()
 	)
-	return SimulationRunResult.create(
+	var result := SimulationRunResult.create(
 		is_cleared,
 		timed_out,
 		_run.get_elapsed_seconds(),
@@ -374,3 +385,6 @@ func _result(timed_out: bool) -> SimulationRunResult:
 		_dodge_filter.dodges,
 		0
 	)
+	result.damage_dealt = _run.get_damage_dealt()
+	result.elite_kills = _elite_kills
+	return result

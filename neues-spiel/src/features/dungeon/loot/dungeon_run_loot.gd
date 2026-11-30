@@ -26,6 +26,9 @@ const CHEST_SEED_OFFSET: int = 5
 ## Abstand des Seeds des Goldes in Truhen zum Seed des Laufs (eigener Zufall, damit das Gold die
 ## Würfe der Truhen nicht verschiebt).
 const CHEST_GOLD_SEED_OFFSET: int = 6
+## Versatz des Seeds für die Runen der Truhen.
+const RUNE_SEED_OFFSET: int = 7
+const PERCENT: float = 100.0
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
 ## Aufsammelradius der EXP-Orbs und Item-Drops (nicht der Truhen und Magnete), die Truhen-Chance
@@ -39,6 +42,10 @@ var _chests: ChestField = ChestField.new()
 var _chests_view: ChestsView
 var _chest_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _chest_gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Was die Knoten des Passivbaums auf den Aufsammelradius geben (0,1 = +10 %), für den ganzen Lauf.
+var _passive_pickup_bonus: float = 0.0
+## Eigener Zufall für die Runen der Truhen, damit sie die übrigen Würfe nicht verschieben.
+var _rune_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _chest_log: ChestRunLog = ChestRunLog.new()
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
@@ -79,6 +86,8 @@ static func create(
 	loot._chests_view = chests_view
 	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
 	loot._chest_gold_rng.seed = run_seed + CHEST_GOLD_SEED_OFFSET
+	loot._rune_rng.seed = run_seed + RUNE_SEED_OFFSET
+	loot._passive_pickup_bonus = GameState.get_passive_pickup_radius_percent() / PERCENT
 	chests_view.setup(content.chests.pickup, numbers)
 	loot._pity = PityState.create(content.pity_rules)
 	loot._orbs_view = orbs_view
@@ -180,6 +189,7 @@ func collect(
 	pickup_radius_factor: float,
 	run: DungeonRun
 ) -> int:
+	pickup_radius_factor += _passive_pickup_bonus
 	var is_magnet_picked := _magnets.advance(
 		delta_ms, elapsed_s, player_position, pickup_radius_factor
 	)
@@ -298,6 +308,9 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	if not relic_id.is_empty():
 		var relic := _game_content.relics.get_relic(relic_id)
 		contents.append(RolledItemDrop.create(relic_id, 1, relic.tier != RelicDef.Tier.RARE))
+	var rune_item_id := RuneDrop.roll_chest(tier, _game_content.runes, _rune_rng)
+	if not rune_item_id.is_empty():
+		contents.append(RolledItemDrop.create(rune_item_id, 1, true))
 	var gold_amount := ChestRoller.roll_gold(tier, _chest_config.gold, _chest_gold_rng)
 	var field_chest := _chests.spawn(
 		drop_position,

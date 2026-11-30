@@ -1,0 +1,170 @@
+class_name StaffLoadout
+extends Outcome
+## Der Aufbau des Stabs im aktiven Raster (PRD Stäbe/Runen/Passivbaum 5.6): die Fertigkeits-Rune,
+## die Unterstützungs-Runen in der Reihenfolge ihrer Plätze und was sie an der Fertigkeit ändern.
+## Erfolg von `from_active_grid` und `build`; ein Fehlschlag ist `Outcome.failure()` mit
+## RUN_NO_STAFF oder RUN_NO_SKILL_RUNE. Nach dem Erzeugen nie verändert. Reine Funktionen (Regel 5).
+
+const _NO_LOADOUT_MESSAGE: String = "Lege einen Stab mit einer Fertigkeits-Rune ins aktive Raster."
+
+## Der Stab.
+var staff: StaffItemDef
+## Seine Instanz im Besitz; leer bei einem Aufbau ohne Spielstand (Referenzfigur).
+var staff_instance_id: String = ""
+## Die Fertigkeits-Rune: Sie bestimmt, was der Stab zaubert.
+var skill_rune: SkillRuneDef
+## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
+var runes: Array[LoadoutRune] = []
+## Was die wirkenden Runen an der Fertigkeit ändern, in fester Reihenfolge: die Wirkung jeder Rune
+## nach Platz, dann die Schadens-Preise, dann Schussrhythmus oder Bündelung der Stabeigenschaft,
+## dann der zusammengezählte Aufschlag auf die Abklingzeit.
+## Sie gelten nur für die Fähigkeit der Fertigkeits-Rune und stehen vor Schlüsselknoten und
+## Talenten.
+var effects: Array[AbilityUpgradeEffect] = []
+## Nur für die Spielerstärke: Faktor auf den Schaden pro Sekunde aus Runen und Stabeigenschaft.
+var power_dps_factor: float = 1.0
+## Nur für die Spielerstärke: Faktor auf das effektive Leben.
+var power_ehp_factor: float = 1.0
+## Abzug vom maximalen Leben als Anteil (0 = keiner, -0,3 = 30 % weniger): der Lebenspreis der
+## Stabeigenschaft Blutpakt je wirkender Rune. Er zählt wie die Prozent-Werte der Schlüsselknoten
+## (`with_percent_stats`).
+var max_hp_percent: float = 0.0
+
+
+func _init() -> void:
+	super(true, "", "")
+
+
+## Der Aufbau aus dem Stab im aktiven Raster des Besitzes. Fehlschlag: RUN_NO_STAFF (dort liegt
+## kein Stab) oder RUN_NO_SKILL_RUNE (in ihm steckt keine bekannte Fertigkeits-Rune).
+static func from_active_grid(
+	holdings: ItemHoldings,
+	staff_runes: StaffRunes,
+	item_qualities: Dictionary[String, int],
+	game_content: GameContent
+) -> Outcome:
+	var staff_entry := StaffRules.find_active_staff_entry(holdings, game_content)
+	if staff_entry == null:
+		return Outcome.failure(ErrorCodes.RUN_NO_STAFF, _NO_LOADOUT_MESSAGE)
+	var outcome := build(
+		game_content.get_item(staff_entry.item_id) as StaffItemDef,
+		ItemQuality.get_tier(item_qualities, staff_entry.instance_id),
+		staff_runes.get_set(staff_entry.instance_id),
+		game_content
+	)
+	if outcome.is_ok:
+		(outcome as StaffLoadout).staff_instance_id = staff_entry.instance_id
+	return outcome
+
+
+## Der Aufbau dieses Stabs mit diesen Runen (ohne Spielstand, z. B. für eine Referenzfigur).
+## Fehlschlag: RUN_NO_SKILL_RUNE.
+static func build(
+	staff_def: StaffItemDef,
+	quality: ItemQuality.Tier,
+	rune_set: StaffRuneSet,
+	game_content: GameContent
+) -> Outcome:
+	var catalog := game_content.runes
+	var skill := catalog.get_skill_rune(rune_set.skill_rune_id) if catalog != null else null
+	if skill == null:
+		return Outcome.failure(ErrorCodes.RUN_NO_SKILL_RUNE, _NO_LOADOUT_MESSAGE)
+	var loadout := StaffLoadout.new()
+	loadout.staff = staff_def
+	loadout.skill_rune = skill
+	var ability_tags: int = game_content.dungeon.abilities.get_ability_tags().get(
+		skill.ability_id, 0
+	)
+	var slot_count := StaffRules.support_slot_count_for(
+		staff_def, quality, game_content.staff_config
+	)
+	for slot_index in rune_set.get_occupied_slots():
+		var socketed := rune_set.get_support(slot_index)
+		var rune := catalog.get_support_rune(socketed.rune_id)
+		if rune == null or slot_index >= slot_count:
+			continue
+		var level := get_effective_level(staff_def, socketed.level, catalog.config)
+		loadout.runes.append(
+			LoadoutRune.create(
+				rune, slot_index, socketed.level, level, rune.fits_tags(ability_tags)
+			)
+		)
+	loadout._collect_effects()
+	return loadout
+
+
+## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen.
+func get_start_ability_id() -> DungeonAbility.Id:
+	return skill_rune.ability_id
+
+
+## Die wirkenden Runen in der Reihenfolge ihrer Plätze.
+func get_active_runes() -> Array[LoadoutRune]:
+	var active: Array[LoadoutRune] = []
+	for loadout_rune in runes:
+		if loadout_rune.is_active:
+			active.append(loadout_rune)
+	return active
+
+
+## Die Prozent-Werte für die Endwerte: `base` (z. B. die des Passivbaums, `null` = keine) plus
+## der Lebenspreis dieses Aufbaus. `base` bleibt unverändert.
+func with_percent_stats(base: StatBlock) -> StatBlock:
+	var combined := StatBlock.new()
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		combined.set_value(stat_key, base.get_value(stat_key) if base != null else 0.0)
+	combined.set_value(
+		Stats.StatKey.MAX_HP, combined.get_value(Stats.StatKey.MAX_HP) + max_hp_percent
+	)
+	return combined
+
+
+## Haben die Runen in diesem Stab ihren Schadens- und Abklingzeit-Preis? Der Blutpakt erlässt ihn.
+func has_rune_prices() -> bool:
+	return not staff.staff_trait is StaffTraitLifePrice
+
+
+## Der Aufschlag auf die Abklingzeit aus allen wirkenden Runen in Prozent (sie werden addiert).
+func get_cooldown_cost_percent() -> float:
+	if not has_rune_prices():
+		return 0.0
+	var cost_percent := 0.0
+	for loadout_rune in get_active_runes():
+		cost_percent += loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
+	return cost_percent
+
+
+## Die Stufe, auf der eine Rune dieser Stufe in diesem Stab wirkt: Die Stabeigenschaft Lehrmeister
+## hebt sie an, höchstens auf die höchste Stufe.
+static func get_effective_level(
+	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
+) -> int:
+	var level_trait := staff_def.staff_trait as StaffTraitRuneLevelBonus
+	var level_bonus := level_trait.level_bonus if level_trait != null else 0
+	return mini(rune_level + level_bonus, rune_config.max_level)
+
+
+func _collect_effects() -> void:
+	var prices: Array[AbilityUpgradeEffect] = []
+	if staff.staff_trait != null:
+		power_dps_factor *= staff.staff_trait.power_dps_factor
+		power_ehp_factor *= staff.staff_trait.power_ehp_factor
+	for loadout_rune in get_active_runes():
+		effects.append(loadout_rune.rune.get_effect(loadout_rune.level))
+		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
+		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
+		if damage_cost > 0.0 and has_rune_prices():
+			prices.append(DamagePriceEffect.create(damage_cost))
+	effects.append_array(prices)
+	if staff.staff_trait is StaffTraitVolley:
+		effects.append(VolleyCastEffect.create(staff.staff_trait as StaffTraitVolley))
+	if staff.staff_trait is StaffTraitFocusedProjectiles:
+		effects.append(
+			FocusedProjectilesEffect.create(staff.staff_trait as StaffTraitFocusedProjectiles)
+		)
+	var life_price := staff.staff_trait as StaffTraitLifePrice
+	if life_price != null:
+		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()
+	var cooldown_cost := get_cooldown_cost_percent()
+	if cooldown_cost > 0.0:
+		effects.append(CooldownCostEffect.create(cooldown_cost))

@@ -141,6 +141,17 @@ func show_assessment(assessment: TierAssessment) -> void:
 	_power_bar.add_theme_stylebox_override(&"fill", fill)
 
 
+## Sperrt den Start mit diesem Grund (z. B. kein Stab mit Fertigkeits-Rune im aktiven Raster): Der
+## Knopf ist aus, Grund steht daneben und im Tooltip. Leer = keine Sperre. Nach `show_choice`
+## aufrufen.
+func show_start_block(reason: String) -> void:
+	_enter_button.tooltip_text = reason
+	if reason.is_empty():
+		return
+	_enter_button.disabled = true
+	_status_label.text = reason
+
+
 ## Der Text zum Stand eines Dungeons: der Fortschritt oder, was zur Freischaltung fehlt (auch für
 ## die Kachel).
 static func describe_status(choice: DungeonChoice, texts: DungeonUiConfig) -> String:

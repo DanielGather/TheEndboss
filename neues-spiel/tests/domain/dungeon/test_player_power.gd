@@ -180,9 +180,9 @@ func test_a_keystone_counts_like_a_talent_with_its_effects_and_factors() -> void
 	# Der Schlüsselknoten der Test-Gruppe "fire" gibt einen Feuerball mehr (DPS mal 2); dazu ein
 	# geschätzter Faktor 1,5 auf DPS und 1,2 auf EHP.
 	var config := PassiveTreeFixture.build_config()
-	config.clusters[0].keystone_power_dps_factor = 1.5
-	config.clusters[0].keystone_power_ehp_factor = 1.2
-	var keystone := PassiveTree.build(config).find_node("fire:keystone")
+	config.keystones[0].bonus.power_dps_factor = 1.5
+	config.keystones[0].bonus.power_ehp_factor = 1.2
+	var keystone := PassiveTree.build(config).find_node("keystone:doppelfeuer")
 
 	var with_keystone := PlayerPower.compute(
 		_reference,
@@ -200,7 +200,7 @@ func test_a_keystone_counts_like_a_talent_with_its_effects_and_factors() -> void
 
 func test_small_and_notable_nodes_add_nothing_beyond_the_final_stats() -> void:
 	var tree := PassiveTreeFixture.build_tree()
-	var nodes: Array[PassiveNode] = [tree.find_node("fire:ring:0"), tree.find_node("fire:notable")]
+	var nodes: Array[PassiveNode] = [tree.find_node("fire:small:0"), tree.find_node("fire:notable")]
 
 	var with_nodes := PlayerPower.compute(
 		_reference,

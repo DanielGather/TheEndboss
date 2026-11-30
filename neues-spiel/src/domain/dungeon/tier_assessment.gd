@@ -15,7 +15,7 @@ var rating: RecommendedPower.Rating
 ## Dungeons. Ein Pflichtargument ist der ganze `DungeonContent`: Die Empfehlung braucht seine
 ## Skalierung, den Resolver, die Power-Configs und die Fähigkeit. `talent_nodes` sind die gewählten
 ## Talente des Feuerballs (PRD Balancing-Leiter 5.1), `passive_nodes` die vergebenen Knoten des
-## Passivbaums (ihre Features zählen wie Talente).
+## Passivbaums (ihre Features zählen wie Talente), `loadout` der Aufbau des Stabs (`null` = ohne).
 static func assess(
 	content: DungeonContent,
 	dungeon: DungeonDef,
@@ -24,7 +24,8 @@ static func assess(
 	reference_stats: FinalStats,
 	character_config: CharacterConfig,
 	talent_nodes: Array[MasteryNodeDef] = [],
-	passive_nodes: Array[PassiveNode] = []
+	passive_nodes: Array[PassiveNode] = [],
+	loadout: StaffLoadout = null
 ) -> TierAssessment:
 	var assessment := TierAssessment.new()
 	assessment.player = PlayerPower.compute(
@@ -34,7 +35,8 @@ static func assess(
 		character_config,
 		content.power,
 		talent_nodes,
-		passive_nodes
+		passive_nodes,
+		loadout
 	)
 	var resolver := content.create_resolver()
 	var recommended_config := resolver.resolve(dungeon, null, tier).recommended_power

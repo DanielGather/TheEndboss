@@ -11,6 +11,11 @@ extends Resource
 ## bis 1. Beispiel: 0.25 = die Abklingzeit sinkt im Lauf nie unter 25 % des Werts beim Betreten.
 @export_range(0.0, 1.0, 0.01) var min_cooldown_multiplier: float = 0.25
 
+@export_group("Schaden")
+## Auf weniger als diesen Anteil senken Abzüge (Preise von Runen und Knoten) den Schaden einer
+## Fähigkeit nie (über 0, höchstens 1). Beispiel: 0,1 = es bleiben immer 10 %.
+@export_range(0.01, 1.0, 0.01) var min_damage_factor: float = 0.1
+
 @export_group("Projektile")
 ## Höchstzahl zusätzlicher Projektile durch Upgrades (mindestens 0). Beispiel: 8.
 @export var max_additional_projectiles: int = 8
@@ -29,6 +34,10 @@ func validate() -> Array[String]:
 				"min_cooldown_multiplier muss größer als 0 und höchstens 1 sein (ist %s)."
 				% min_cooldown_multiplier
 			)
+		)
+	if not is_finite(min_damage_factor) or min_damage_factor <= 0.0 or min_damage_factor > 1.0:
+		problems.append(
+			"min_damage_factor muss größer als 0 und höchstens 1 sein (ist %s)." % min_damage_factor
 		)
 	if max_additional_projectiles < 0:
 		problems.append(

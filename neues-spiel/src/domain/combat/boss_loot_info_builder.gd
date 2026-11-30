@@ -19,6 +19,26 @@ static func add_sections(
 			info.add_section(section)
 	if encounter.material_loot != null:
 		info.add_section(_build_material(encounter.material_loot, tier, content, texts))
+	if content.runes != null and content.runes.drops != null and content.runes.ui != null:
+		info.add_section(_build_rune(content.runes, tier))
+
+
+## Die Rune, die jeder Boss mit etwas Glück zusätzlich gibt (PRD Stäbe/Runen/Passivbaum 5.8).
+static func _build_rune(catalog: RuneCatalog, tier: int) -> InfoSection:
+	var section := InfoSection.create(catalog.ui.boss_rune_heading, InfoSection.Category.BOSS_LOOT)
+	var rune_text := (
+		catalog
+		. ui
+		. boss_rune_format
+		. format(
+			{
+				"percent": str(roundi(catalog.drops.boss_chance * RuneTexts.PERCENT)),
+				"level": str(catalog.drops.get_boss_level(tier)),
+			}
+		)
+	)
+	section.add(InfoLine.create(rune_text))
+	return section
 
 
 ## Die Teile, die fallen können (Chance über 0), in der Reihenfolge der Tabelle.
@@ -59,8 +79,26 @@ static func _build_items(
 	var sections: Array[InfoSection] = [offer]
 	var factor := content.quality_config.get_stat_factor(quality)
 	for item in _get_droppable_items(loot_table, content):
-		sections.append(_build_item(item, factor))
+		if item is StaffItemDef and content.staff_config != null:
+			sections.append(_build_staff(item as StaffItemDef, quality, content.staff_config))
+		else:
+			sections.append(_build_item(item, factor))
 	return sections
+
+
+## Ein Stab hat keine Werte: Sein Abschnitt nennt die Runenplätze bei dieser Qualität und seine
+## Eigenschaft.
+static func _build_staff(
+	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
+) -> InfoSection:
+	var section := InfoSection.create(staff.display_name, InfoSection.Category.BOSS_LOOT)
+	section.add(
+		InfoLine.create(StaffTexts.describe_slots(staff, quality, config)).with_icon(staff.icon_ref)
+	)
+	var trait_text := StaffTexts.describe_trait(staff, config)
+	if not trait_text.is_empty():
+		section.add(InfoLine.create(trait_text))
+	return section
 
 
 static func _build_item(item: GridEquipmentItemDef, quality_factor: float) -> InfoSection:

@@ -148,6 +148,8 @@ func _show_detail(animated: bool) -> void:
 		_detail_window.close()
 		return
 	_detail_window.show_boss(encounter.display_name, _record_text(_shown_boss_id), entry)
+	var start_check := GameState.check_run_start()
+	_detail_window.show_start_block("" if start_check.is_ok else start_check.message)
 	if encounter.tiers == null:
 		_detail_window.show_tiers(0, 1, 1)
 		_detail_window.show_pages(_rules_of(entry), null, animated)
@@ -193,7 +195,8 @@ func _build_tier_view(encounter: BossEncounterConfig, tier: int) -> BossTierView
 		GameState.game_content,
 		GameState.get_final_stats(),
 		ui_config,
-		GameState.get_allocated_passive_node_list()
+		GameState.get_allocated_passive_node_list(),
+		GameState.get_staff_loadout() as StaffLoadout
 	)
 
 

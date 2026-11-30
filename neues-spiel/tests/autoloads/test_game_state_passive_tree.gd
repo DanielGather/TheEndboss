@@ -2,12 +2,17 @@ extends GameStateTestCase
 
 # Neu (Wunsch von Daniel vom 15.11.2026): Charakter-Level aus den Gesamt-Kills, Punkte je Level-up
 # und der Passivbaum im Spielzustand. Echter Inhalt: 1 EP je Kill, Level 2 ab 20 EP, Level 3 ab 50;
-# die Gruppe "glut" hat 2 Pfadknoten auf Angriffsschaden +0,02 (seit der Härtung vom 18.11.2026),
-# einen großen Knoten (+0,17 Angriffsschaden) und den Schlüsselknoten "Blinkfeuer" (2 kritische
-# Schüsse nach dem Blink, dafür 10 % weniger Leben).
+# zum Cluster "glut" führen vom Start Wegknoten der Zerstörung (+0,01 Angriffsschaden); der
+# Schlüsselknoten "Blinkfeuer" am Außenrand gibt 2 kritische Schüsse nach dem Blink, dafür 10 %
+# weniger Leben (seit PRD Stäbe/Runen/Passivbaum 7 hinter dem Cluster "henker").
 
-const PATH_0: String = "glut:path:0"
-const PATH_1: String = "glut:path:1"
+const PATH_0: String = "way:start:glut:0"
+const PATH_1: String = "way:start:glut:1"
+
+
+## Alle Knoten auf dem kürzesten Weg vom Start zu diesem Knoten, er selbst zuletzt.
+func _path_to(node_id: String) -> PackedStringArray:
+	return PassiveTree.build(game_content.passive_tree).path_to(PackedStringArray(), node_id)
 
 
 func _with_kills(kills: int, nodes: PackedStringArray = PackedStringArray()) -> SaveData:
@@ -71,7 +76,7 @@ func test_the_small_nodes_raise_the_final_stats() -> void:
 
 	start_with(_with_kills(50, PackedStringArray([PATH_0, PATH_1])))
 
-	assert_almost_eq(game_state.get_final_stats().attack_damage.total, damage_before + 0.04, 0.0001)
+	assert_almost_eq(game_state.get_final_stats().attack_damage.total, damage_before + 0.02, 0.0001)
 
 
 func test_unknown_or_cut_off_saved_nodes_are_ignored() -> void:
@@ -83,8 +88,7 @@ func test_unknown_or_cut_off_saved_nodes_are_ignored() -> void:
 
 
 func test_a_keystone_gives_the_fireball_its_feature() -> void:
-	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
-	start_with(_with_kills(1000, nodes))
+	start_with(_with_kills(100000, _path_to("keystone:blinkfeuer")))
 
 	var effects := game_state.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
 
@@ -96,27 +100,30 @@ func test_a_keystone_gives_the_fireball_its_feature() -> void:
 
 
 func test_the_boss_fight_gets_only_the_keystone_features() -> void:
-	# Im Boss-Kampf gelten die Schlüsselknoten, nicht die Talente (`get_passive_fireball_effects`).
-	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
-	start_with(_with_kills(1000, nodes))
+	# Im Boss-Kampf gelten die Knoten des Baums, nicht die Talente.
+	start_with(_with_kills(100000, _path_to("keystone:blinkfeuer")))
 
-	var effects := game_state.get_passive_fireball_effects()
+	var effects := game_state.get_passive_effects()
 
-	assert_eq(effects.size(), 1)
-	assert_true(effects[0] is CritShotsAfterBlinkEffect)
+	var node_effect_count := 0
+	for node in game_state.get_allocated_passive_node_list():
+		node_effect_count += node.effects.size()
+	assert_eq(effects.size(), node_effect_count, "nur die Effekte der Knoten")
+	assert_true(
+		effects.any(
+			func(effect: AbilityUpgradeEffect) -> bool: return effect is CritShotsAfterBlinkEffect
+		)
+	)
 
 
 func test_the_glass_cannon_trades_life_for_crits() -> void:
-	# Glaskanone (inferno:keystone): +10 % Krit-Chance, +40 % Krit-Schaden, 40 % weniger Leben.
-	# Sie hängt am Ringknoten 3 (seit 21.11.2026).
-	var to_notable := PackedStringArray(["inferno:ring:0", "inferno:notable", "inferno:ring:3"])
-	for index in 5:
-		to_notable.insert(index, "inferno:path:%d" % index)
-	start_with(_with_kills(5000, to_notable))
+	# Glaskanone (hinter dem Cluster "inferno"): +10 % Krit-Chance, +40 % Krit-Schaden, 40 % weniger
+	# Leben.
+	var with_keystone := _path_to("keystone:glaskanone")
+	var to_cluster := with_keystone.slice(0, with_keystone.size() - 1)
+	start_with(_with_kills(100000, to_cluster))
 	var before := game_state.get_final_stats()
-	var with_keystone := to_notable.duplicate()
-	with_keystone.append("inferno:keystone")
-	start_with(_with_kills(5000, with_keystone))
+	start_with(_with_kills(100000, with_keystone))
 
 	var after := game_state.get_final_stats()
 
@@ -178,11 +185,11 @@ func test_the_level_up_report_compares_the_kills_before_with_now() -> void:
 func test_the_allocated_nodes_are_listed_as_nodes_for_the_player_power() -> void:
 	# Härtung (18.11.2026): Die Spielerstärke im Dungeon und in der Boss-Auswahl zählt die
 	# Schlüsselknoten; dafür liefert der Spielzustand die vergebenen Knoten selbst.
-	var nodes := PackedStringArray([PATH_0, PATH_1, "glut:ring:0", "glut:notable", "glut:keystone"])
-	start_with(_with_kills(1000, nodes))
+	var nodes := _path_to("keystone:blinkfeuer")
+	start_with(_with_kills(100000, nodes))
 
 	var listed := game_state.get_allocated_passive_node_list()
 
-	assert_eq(listed.size(), 5)
-	assert_eq(listed[4].id, "glut:keystone")
-	assert_eq(listed[4].kind, PassiveNode.Kind.KEYSTONE)
+	assert_eq(listed.size(), nodes.size())
+	assert_eq(listed[-1].id, "keystone:blinkfeuer")
+	assert_eq(listed[-1].kind, PassiveNode.Kind.KEYSTONE)

@@ -22,8 +22,20 @@ static func of(
 	game_content: GameContent,
 	extra_sockets: int = 0
 ) -> ItemSockets:
+	return with_count(
+		instance_id,
+		SocketRules.count_for(item, quality, game_content.socket_config, extra_sockets),
+		relics,
+		game_content
+	)
+
+
+## Die Sockel eines Trägers mit fester Sockelzahl (z. B. einer Fassung des Passivbaums).
+static func with_count(
+	instance_id: String, socket_count: int, relics: RelicHoldings, game_content: GameContent
+) -> ItemSockets:
 	var sockets := ItemSockets.new()
-	sockets.count = SocketRules.count_for(item, quality, game_content.socket_config, extra_sockets)
+	sockets.count = socket_count
 	var used := 0
 	for minted_relic in relics.get_sockets(instance_id):
 		var relic := game_content.relics.get_relic(minted_relic.relic_id)

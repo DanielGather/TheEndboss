@@ -59,6 +59,9 @@ enum Category {
 	ITEM_UPGRADES,
 	INVENTORY,
 	PASSIVE_NODES,
+	## Stäbe und Runen: Regeln, Stabeigenschaften, jede Rune je Stufe (PRD Stäbe/Runen/Passivbaum
+	## 10).
+	RUNES,
 }
 
 ## Die Überschrift.

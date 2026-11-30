@@ -22,5 +22,5 @@ shape = SubResource("Resource_ws7w2")
 stats = SubResource("Resource_ri1l3")
 id = "warlock_chestplate"
 display_name = "Warlock-Brustpanzer"
-icon_ref = "equip-chest"
+icon_ref = "equip-warlock_chestplate"
 color = Color(0.36, 0.22, 0.5, 1)

@@ -20,6 +20,6 @@ shape = SubResource("Resource_shape")
 stats = SubResource("Resource_stats")
 id = "copper_signet_ring"
 display_name = "Kupfer-Siegelring"
-icon_ref = "equip-ring"
+icon_ref = "equip-copper_signet_ring"
 short_name = "Siegel"
 color = Color(0.54, 0.32, 0.19, 1)

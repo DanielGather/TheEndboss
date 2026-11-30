@@ -1,0 +1,252 @@
+class_name RuneTexts
+extends RefCounted
+## Was Runen und Stäbe dem Spieler über sich sagen (PRD Stäbe/Runen/Passivbaum 5.7): die Wirkung
+## einer Rune je Stufe mit ihrem Preis, die Zeilen der Infokästen, der Satz, was der Stab gerade
+## tut, und die Punkte der Runenplätze im Raster. Die Zahlen kommen aus den Runen, die Wortlaute aus
+## der `RuneUiConfig`. Reine Funktionen (Regel 5).
+
+const PERCENT: float = 100.0
+const MS_PER_SECOND: float = 1000.0
+## Farbe eines freien Runenplatzes in `build_pip_colors` (durchsichtig, wie bei den Sockeln).
+const FREE_SLOT: Color = Color(0.0, 0.0, 0.0, 0.0)
+
+
+## Die Wirkung dieser Rune auf dieser Stufe und dahinter ihr Preis, z. B. „+2 Geschosse im Fächer ·
+## Preis: −30 % Schaden“.
+static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -> String:
+	var effects: Array[AbilityUpgradeEffect] = [rune.get_effect(level)]
+	var tally := AbilityEffectTally.from_effects(effects)
+	var parts: PackedStringArray = []
+	var fan_count := tally.extra_projectile_count
+	var ring_count := AbilityStats.build_projectile_plans(tally).size() - 1 - fan_count
+	if fan_count > 0:
+		parts.append(ui.fan_format.format({"count": str(fan_count)}))
+	if ring_count > 0:
+		parts.append(ui.ring_format.format({"count": str(ring_count)}))
+	if tally.pierce_hit_limit == 1:
+		parts.append(ui.pierce_one_text)
+	elif tally.pierce_hit_limit > 1:
+		parts.append(ui.pierce_many_format.format({"count": str(tally.pierce_hit_limit)}))
+	if tally.explosion_radius_px > 0.0:
+		(
+			parts
+			. append(
+				(
+					ui
+					. explosion_format
+					. format(
+						{
+							"radius": _number(tally.explosion_radius_px),
+							"percent": _number(tally.explosion_damage_multiplier * PERCENT),
+						}
+					)
+				)
+			)
+		)
+	if tally.projectile_speed_bonus_percent > 0.0:
+		parts.append(
+			ui.speed_format.format({"percent": _number(tally.projectile_speed_bonus_percent)})
+		)
+	if tally.damage_bonus_percent > 0.0:
+		parts.append(
+			ui.damage_bonus_format.format({"percent": _number(tally.damage_bonus_percent)})
+		)
+	if tally.cooldown_multiplier < 1.0:
+		parts.append(
+			ui.cooldown_reduction_format.format(
+				{"percent": _number((1.0 - tally.cooldown_multiplier) * PERCENT)}
+			)
+		)
+	var price := describe_price(rune, level, ui)
+	if not price.is_empty():
+		parts.append(ui.price_format.format({"price": price}))
+	return ui.part_separator.join(parts)
+
+
+## Der Preis dieser Rune auf dieser Stufe (weniger Schaden, längere Abklingzeit); leer ohne Preis.
+static func describe_price(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -> String:
+	var prices: PackedStringArray = []
+	if rune.get_damage_cost_percent(level) > 0.0:
+		prices.append(
+			ui.damage_penalty_format.format(
+				{"percent": _number(rune.get_damage_cost_percent(level))}
+			)
+		)
+	if rune.get_cooldown_cost_percent(level) > 0.0:
+		prices.append(
+			ui.cooldown_cost_format.format(
+				{"percent": _number(rune.get_cooldown_cost_percent(level))}
+			)
+		)
+	return ui.price_separator.join(prices)
+
+
+## Die Zeilen im Infokasten einer Rune im Lager: ihre Art, bei einer Unterstützungs-Rune jede Stufe
+## (die eigene markiert) und der Hinweis zum Stab und zum Verschmelzen.
+static func build_item_lines(
+	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
+) -> Array[String]:
+	var lines: Array[String] = []
+	if item.is_skill_rune():
+		lines.append(ui.skill_kind_text)
+		lines.append(item.skill_rune.description)
+		return lines
+	var rune := item.support_rune
+	if rune.required_tags == 0:
+		lines.append(ui.support_kind_any_text)
+	else:
+		lines.append(ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)}))
+	var config := game_content.runes.config
+	for level in range(1, config.max_level + 1):
+		var line := ui.level_line_format.format(
+			{"level": str(level), "text": describe_level(rune, level, ui)}
+		)
+		lines.append(ui.own_level_mark + line if level == item.level else line)
+	lines.append(ui.item_hint_format.format({"count": str(config.runes_per_merge)}))
+	return lines
+
+
+## Der Satz, was der Stab gerade tut: Geschosse, Durchschlag, Abklingzeit. `stats` sind die
+## effektiven Werte der Fertigkeit mit den Effekten des Aufbaus.
+static func describe_summary(
+	loadout: StaffLoadout, stats: EffectiveAbilityStats, ui: RuneUiConfig
+) -> String:
+	var parts: PackedStringArray = []
+	if stats.projectiles.size() == 1:
+		parts.append(ui.projectiles_one_text)
+	else:
+		parts.append(ui.projectiles_many_format.format({"count": str(stats.projectiles.size())}))
+	if stats.pierce_hit_limit > 0:
+		parts.append(ui.summary_pierce_format.format({"count": str(stats.pierce_hit_limit)}))
+	var seconds := ("%.2f" % (stats.cooldown_ms / MS_PER_SECOND)).replace(".", ",")
+	parts.append(ui.summary_cooldown_format.format({"seconds": seconds}))
+	return ui.summary_format.format(
+		{"skill": loadout.skill_rune.display_name, "parts": ui.summary_separator.join(parts)}
+	)
+
+
+## Wie sich der Schaden pro Sekunde durch die Runen gegenüber dem leeren Stab ändert (die
+## gemessenen Faktoren der wirkenden Runen); leer ohne wirkende Rune.
+static func describe_dps_change(loadout: StaffLoadout, ui: RuneUiConfig) -> String:
+	var active_runes := loadout.get_active_runes()
+	if active_runes.is_empty():
+		return ""
+	var factor := 1.0
+	for loadout_rune in active_runes:
+		factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
+	var percent := roundi((factor - 1.0) * PERCENT)
+	return ui.dps_change_format.format(
+		{"sign": "+" if percent >= 0 else "−", "percent": str(absi(percent))}
+	)
+
+
+## Die Zeilen im Infokasten eines Stabs: seine Runenplätze, die Fertigkeits-Rune und was in den
+## Plätzen der Unterstützungs-Runen steckt. Die Eigenschaft steht in eigener Farbe darüber
+## (`StaffTexts.describe_trait`).
+static func build_staff_lines(
+	staff: StaffItemDef,
+	quality: ItemQuality.Tier,
+	rune_set: StaffRuneSet,
+	game_content: GameContent,
+	ui: RuneUiConfig
+) -> Array[String]:
+	var catalog := game_content.runes
+	var lines: Array[String] = [
+		StaffTexts.describe_slots(staff, quality, game_content.staff_config)
+	]
+	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
+	if skill == null:
+		lines.append(ui.staff_no_skill_text)
+	else:
+		lines.append(ui.staff_skill_format.format({"name": skill.display_name}))
+	var slots: PackedStringArray = []
+	var slot_count := StaffRules.support_slot_count_for(staff, quality, game_content.staff_config)
+	for slot_index in slot_count:
+		var socketed := rune_set.get_support(slot_index)
+		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
+		if rune == null:
+			slots.append(ui.slot_free_text)
+			continue
+		var effective := StaffLoadout.get_effective_level(staff, socketed.level, catalog.config)
+		var slot_format := (
+			ui.slot_filled_format if effective == socketed.level else ui.slot_boosted_format
+		)
+		(
+			slots
+			. append(
+				(
+					slot_format
+					. format(
+						{
+							"name": rune.display_name,
+							"level": str(socketed.level),
+							"effective": str(effective),
+						}
+					)
+				)
+			)
+		)
+	if not slots.is_empty():
+		lines.append(ui.staff_support_format.format({"slots": ui.slot_separator.join(slots)}))
+	return lines
+
+
+## Je Runenplatz eine Farbe für die Punkte am Stab im Raster (wie `SocketPips`): erst der Platz
+## der Fertigkeits-Rune, dann die der Unterstützungs-Runen; frei = `FREE_SLOT`, belegt = die
+## Akzentfarbe der Rune.
+static func build_pip_colors(
+	staff: StaffItemDef,
+	quality: ItemQuality.Tier,
+	rune_set: StaffRuneSet,
+	game_content: GameContent
+) -> PackedColorArray:
+	var catalog := game_content.runes
+	var colors := PackedColorArray()
+	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
+	colors.append(skill.accent_color if skill != null else FREE_SLOT)
+	for slot_index in StaffRules.support_slot_count_for(staff, quality, game_content.staff_config):
+		var socketed := rune_set.get_support(slot_index)
+		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
+		colors.append(rune.accent_color if rune != null else FREE_SLOT)
+	return colors
+
+
+## Was ein Verschmelzen kostet, z. B. „1 × Kupferbarren“.
+static func describe_merge_cost(game_content: GameContent, ui: RuneUiConfig) -> String:
+	var config := game_content.runes.config
+	return (
+		ui
+		. merge_cost_format
+		. format(
+			{
+				"quantity": str(config.merge_cost_quantity),
+				"item": game_content.get_display_name(config.merge_cost_item_id),
+			}
+		)
+	)
+
+
+## Der Tooltip des Knopfs „Verschmelzen“ an dieser Rune.
+static func describe_merge(
+	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
+) -> String:
+	var config := game_content.runes.config
+	return (
+		ui
+		. merge_tooltip_format
+		. format(
+			{
+				"count": str(config.runes_per_merge),
+				"level": str(item.level + 1),
+				"cost": describe_merge_cost(game_content, ui),
+				"xp": str(config.merge_xp_reward),
+			}
+		)
+	)
+
+
+## Eine Zahl ohne Nachkommastellen, wenn sie ganz ist, sonst mit einer und Komma.
+static func _number(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(roundi(value))
+	return ("%.1f" % value).replace(".", ",")

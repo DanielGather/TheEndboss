@@ -22,5 +22,5 @@ shape = SubResource("Resource_vafte")
 stats = SubResource("Resource_iiuxs")
 id = "warlock_helm"
 display_name = "Warlock-Helm"
-icon_ref = "equip-head"
+icon_ref = "equip-warlock_helm"
 color = Color(0.36, 0.22, 0.5, 1)

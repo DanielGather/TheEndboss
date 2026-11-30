@@ -8,7 +8,7 @@ extends SaveReaderTestCase
 
 
 func _save_with_pity(misses: Dictionary[String, int]) -> SaveData:
-	var meta := MetaProgressionState.create(12, PackedStringArray(["glut:path:0"]), misses)
+	var meta := MetaProgressionState.create(12, PackedStringArray(["way:start:glut:0"]), misses)
 	return SaveFixture.rich_save().with_meta_progression(meta)
 
 
@@ -26,6 +26,7 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"item_refinements": {},
 		"economy": EconomyState.create_empty().to_dict(),
 		"found_items": [],
+		"staff_runes": {},
 	}
 	return document
 
@@ -69,7 +70,7 @@ func test_the_state_keeps_a_copy_of_the_counters() -> void:
 func test_a_version_15_document_gets_empty_counters() -> void:
 	var document := SaveFixture.rich_document()
 	document["schema_version"] = 15
-	document["meta_progression"] = {"total_kill_count": 70, "passive_nodes": ["glut:path:0"]}
+	document["meta_progression"] = {"total_kill_count": 70, "passive_nodes": ["way:start:glut:0"]}
 
 	var upgraded: Dictionary = SaveMigration.upgrade(document)
 	var loaded := assert_loaded(read_document(document))
@@ -79,7 +80,8 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 		upgraded["meta_progression"],
 		{
 			"total_kill_count": 70,
-			"passive_nodes": ["glut:path:0"],
+			# Schema 27 gibt die vergebenen Knoten frei (neuer Passivbaum).
+			"passive_nodes": [],
 			"loot_pity": {},
 			"first_iron_found": false,
 			"consumables": {},
@@ -89,6 +91,7 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 			"item_refinements": {},
 			"economy": EconomyState.create_empty().to_dict(),
 			"found_items": [],
+			"staff_runes": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

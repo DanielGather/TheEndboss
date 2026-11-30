@@ -23,6 +23,8 @@ var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
 var config: FireballConfig = null
 
 var _attack: FireballAttack = null
+## Der Schussrhythmus (gleichmäßig oder die Salve eines Stabs, aus dem `boost`).
+var _pattern: CastPattern = CastPattern.new()
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
 
@@ -42,9 +44,15 @@ func can_throw() -> bool:
 
 
 ## Startet die Abklingzeit (Basis aus der Config, `cooldown_reduction` aus den Endwerten); ein
-## Schlüsselknoten verkürzt sie weiter.
+## Schlüsselknoten verkürzt sie weiter, die Stabeigenschaft Salve gibt ihr den Rhythmus.
 func start_cooldown(cooldown_reduction: float) -> void:
-	_attack.start_cooldown(cooldown_reduction, boost.cooldown_multiplier)
+	var base_ms := (
+		Cooldown.calculate_cooldown_ms(config.base_cooldown_s, cooldown_reduction)
+		* boost.cooldown_multiplier
+	)
+	_attack.cooldown.start_ms(
+		_pattern.next_cooldown_ms(base_ms, boost.volley_shots, boost.volley_interval_ms)
+	)
 
 
 ## Die Abklingzeit des Feuerballs.
@@ -187,12 +195,13 @@ func _report_hit(
 			)
 
 
-## Die Arena verlassen, ohne zu treffen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten
-## Feuerball des Zwillingsfeuers.
+## Die Arena verlassen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten Feuerball des
+## Zwillingsfeuers und bei einem, der vorher schon ein Ziel getroffen hat (Durchschlag): Getroffen
+## ist getroffen, sonst heilte sich der Warlock an jedem durchschlagenden Geschoss.
 func _resolve_miss(flight: FireballFlight, play_rect: Rect2, step: BossFireballVolleyStep) -> void:
 	var impact_position := flight.get_impact_position_in(play_rect)
 	step.add_impact(impact_position)
-	if not flight.is_twin:
+	if not flight.is_twin and not flight.has_struck_a_target():
 		step.add_miss(impact_position)
 
 
@@ -236,5 +245,14 @@ func _launch_extra_projectiles(
 			stats.cooldown_reduction
 		)
 		var angle := direction_rad + deg_to_rad(plan.angle_offset_deg)
-		extras.append(_launch_boosted(origin, angle, share, rng))
+		var extra := _launch_boosted(origin, angle, share, rng)
+		if plan.delay_ms <= 0.0:
+			extras.append(extra)
+			continue
+		# Gebündelt (Stabeigenschaft Brennglas): Er startet später, wie der Zwilling des
+		# Zwillingsfeuers, zählt aber als eigener Feuerball (Treffer und Fehlschuss).
+		var delayed := PendingTwin.new()
+		delayed.remaining_ms = plan.delay_ms
+		delayed.flight = extra
+		_pending_twins.append(delayed)
 	return extras

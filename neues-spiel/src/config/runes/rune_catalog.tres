@@ -1,0 +1,255 @@
+[gd_resource type="Resource" script_class="RuneCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/rune_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://src/config/runes/rune_config.gd" id="config"]
+[ext_resource type="Script" path="res://src/config/runes/skill_rune_def.gd" id="skill"]
+[ext_resource type="Script" path="res://src/config/runes/support_rune_def.gd" id="support"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="ap"]
+[ext_resource type="Script" path="res://src/config/dungeon/directional_ring_effect.gd" id="ring"]
+[ext_resource type="Script" path="res://src/config/dungeon/piercing_effect.gd" id="pierce"]
+[ext_resource type="Script" path="res://src/config/dungeon/explosion_on_impact_effect.gd" id="expl"]
+[ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="speed"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="dmg"]
+[ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cd"]
+[ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="comb"]
+[ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
+[ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
+
+[sub_resource type="Resource" id="multi_1"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 30.0
+
+[sub_resource type="Resource" id="multi_2a"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 30.0
+
+[sub_resource type="Resource" id="multi_2b"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 60.0
+
+[sub_resource type="Resource" id="multi_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("multi_2a"), SubResource("multi_2b")])
+
+[sub_resource type="Resource" id="multi_3a"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 20.0
+
+[sub_resource type="Resource" id="multi_3b"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 40.0
+
+[sub_resource type="Resource" id="multi_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("multi_3a"), SubResource("multi_3b")])
+
+[sub_resource type="Resource" id="pierce_1"]
+script = ExtResource("pierce")
+additional_hits = 1
+
+[sub_resource type="Resource" id="pierce_2"]
+script = ExtResource("pierce")
+additional_hits = 2
+
+[sub_resource type="Resource" id="pierce_3"]
+script = ExtResource("pierce")
+additional_hits = 3
+
+[sub_resource type="Resource" id="ring_step"]
+script = ExtResource("ring")
+tier_angles_deg = Array[PackedFloat64Array]([PackedFloat64Array(45, -45), PackedFloat64Array(90, -90), PackedFloat64Array(135, -135), PackedFloat64Array(180)])
+
+[sub_resource type="Resource" id="ring_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_step")])
+
+[sub_resource type="Resource" id="ring_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_step"), SubResource("ring_step"), SubResource("ring_step")])
+
+[sub_resource type="Resource" id="burst_1"]
+script = ExtResource("expl")
+radius_px = 60.0
+damage_multiplier = 0.5
+
+[sub_resource type="Resource" id="burst_2"]
+script = ExtResource("expl")
+radius_px = 75.0
+damage_multiplier = 0.5
+
+[sub_resource type="Resource" id="burst_3"]
+script = ExtResource("expl")
+radius_px = 90.0
+damage_multiplier = 0.5
+
+[sub_resource type="Resource" id="swift_1_speed"]
+script = ExtResource("speed")
+percent = 30.0
+
+[sub_resource type="Resource" id="swift_1_damage"]
+script = ExtResource("dmg")
+percent = 8.0
+
+[sub_resource type="Resource" id="swift_1"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_1_speed"), SubResource("swift_1_damage")])
+
+[sub_resource type="Resource" id="swift_2_speed"]
+script = ExtResource("speed")
+percent = 45.0
+
+[sub_resource type="Resource" id="swift_2_damage"]
+script = ExtResource("dmg")
+percent = 14.0
+
+[sub_resource type="Resource" id="swift_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_2_speed"), SubResource("swift_2_damage")])
+
+[sub_resource type="Resource" id="swift_3_speed"]
+script = ExtResource("speed")
+percent = 60.0
+
+[sub_resource type="Resource" id="swift_3_damage"]
+script = ExtResource("dmg")
+percent = 20.0
+
+[sub_resource type="Resource" id="swift_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_3_speed"), SubResource("swift_3_damage")])
+
+[sub_resource type="Resource" id="heavy_1"]
+script = ExtResource("dmg")
+percent = 30.0
+
+[sub_resource type="Resource" id="heavy_2"]
+script = ExtResource("dmg")
+percent = 45.0
+
+[sub_resource type="Resource" id="heavy_3"]
+script = ExtResource("dmg")
+percent = 60.0
+
+[sub_resource type="Resource" id="rapid_1"]
+script = ExtResource("cd")
+percent = 20.0
+
+[sub_resource type="Resource" id="rapid_2"]
+script = ExtResource("cd")
+percent = 30.0
+
+[sub_resource type="Resource" id="rapid_3"]
+script = ExtResource("cd")
+percent = 40.0
+
+[sub_resource type="Resource" id="rune_multi_projectile"]
+script = ExtResource("support")
+id = &"multi_projectile"
+display_name = "Mehrfachprojektile"
+description = "Die Fertigkeit schießt zusätzliche Geschosse im Fächer. Jedes Geschoss macht dafür weniger Schaden."
+accent_color = Color(0.3, 0.68, 0.38, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("multi_1"), SubResource("multi_2"), SubResource("multi_3")])
+damage_cost_percent_by_level = Array[float]([47.0, 50.0, 55.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.09, 1.2, 1.28])
+
+[sub_resource type="Resource" id="rune_pierce"]
+script = ExtResource("support")
+id = &"pierce"
+display_name = "Durchbohren"
+description = "Geschosse durchschlagen weitere Gegner. Jedes Geschoss macht dafür weniger Schaden."
+accent_color = Color(0.24, 0.68, 0.8, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("pierce_1"), SubResource("pierce_2"), SubResource("pierce_3")])
+damage_cost_percent_by_level = Array[float]([23.0, 24.0, 21.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.22, 1.3])
+
+[sub_resource type="Resource" id="rune_fire_ring"]
+script = ExtResource("support")
+id = &"fire_ring"
+display_name = "Feuerring"
+description = "Die Fertigkeit schießt zusätzlich in weitere Richtungen rund um dich. Jedes Geschoss macht dafür weniger Schaden."
+accent_color = Color(0.92, 0.72, 0.2, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_2"), SubResource("ring_3")])
+damage_cost_percent_by_level = Array[float]([41.0, 44.0, 45.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.2, 1.29])
+
+[sub_resource type="Resource" id="rune_burst"]
+script = ExtResource("support")
+id = &"burst"
+display_name = "Glutbersten"
+description = "Geschosse explodieren beim Einschlag und treffen Gegner im Umkreis. Jedes Geschoss macht dafür weniger Schaden."
+accent_color = Color(0.82, 0.2, 0.26, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("burst_1"), SubResource("burst_2"), SubResource("burst_3")])
+damage_cost_percent_by_level = Array[float]([34.0, 33.0, 30.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.29])
+
+[sub_resource type="Resource" id="rune_swift_projectiles"]
+script = ExtResource("support")
+id = &"swift_projectiles"
+display_name = "Schnelle Geschosse"
+description = "Geschosse fliegen schneller und treffen härter."
+accent_color = Color(0.36, 0.48, 0.94, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("swift_1"), SubResource("swift_2"), SubResource("swift_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.18, 1.24])
+
+[sub_resource type="Resource" id="rune_heavy_ember"]
+script = ExtResource("support")
+id = &"heavy_ember"
+display_name = "Schwere Glut"
+description = "Jeder Treffer macht deutlich mehr Schaden. Dafür lädt die Fertigkeit länger."
+accent_color = Color(0.62, 0.36, 0.84, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("heavy_1"), SubResource("heavy_2"), SubResource("heavy_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.16, 1.24])
+
+[sub_resource type="Resource" id="rune_rapid_fire"]
+script = ExtResource("support")
+id = &"rapid_fire"
+display_name = "Schnellfeuer"
+description = "Die Fertigkeit lädt schneller. Jeder Treffer macht dafür etwas weniger Schaden."
+accent_color = Color(0.92, 0.44, 0.7, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("rapid_1"), SubResource("rapid_2"), SubResource("rapid_3")])
+damage_cost_percent_by_level = Array[float]([5.0, 10.0, 16.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28])
+
+[sub_resource type="Resource" id="rune_config"]
+script = ExtResource("config")
+max_level = 3
+runes_per_merge = 3
+stack_max = 99
+
+[sub_resource type="Resource" id="skill_fireball"]
+script = ExtResource("skill")
+id = &"fireball"
+display_name = "Feuerball"
+description = "Der Stab schießt Feuerbälle: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf dorthin, wohin du zielst."
+accent_color = Color(0.86, 0.36, 0.14, 1)
+ability_id = 0
+
+[resource]
+script = ExtResource("catalog")
+ui = ExtResource("rune_ui")
+drops = ExtResource("rune_drops")
+config = SubResource("rune_config")
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire")])

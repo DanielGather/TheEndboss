@@ -19,5 +19,5 @@ shape = SubResource("Resource_8g8nn")
 stats = SubResource("Resource_xnci3")
 id = "copper_gloves"
 display_name = "Kupferhandschuhe"
-icon_ref = "equip-hands"
+icon_ref = "equip-copper_gloves"
 color = Color(0.54, 0.32, 0.19, 1)

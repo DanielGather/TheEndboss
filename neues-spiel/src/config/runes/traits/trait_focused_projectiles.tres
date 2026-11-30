@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StaffTraitFocusedProjectiles" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/traits/staff_trait_focused_projectiles.gd" id="1_trait"]
+
+[resource]
+script = ExtResource("1_trait")
+id = &"burning_glass"
+display_name = "Brennglas"
+description = "Zusätzliche Geschosse aus Runen fliegen nicht im Fächer oder Ring, sondern nacheinander auf dasselbe Ziel, im Abstand von {shot_delay_s} s. Jedes von ihnen macht {extra_damage_percent} % seines Schadens."
+power_dps_factor = 1.07
+shot_delay_ms = 80.0
+extra_damage_percent = 46.0

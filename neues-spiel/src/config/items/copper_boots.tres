@@ -20,5 +20,5 @@ shape = SubResource("Resource_8tvel")
 stats = SubResource("Resource_7uo6a")
 id = "copper_boots"
 display_name = "Kupferstiefel"
-icon_ref = "equip-feet"
+icon_ref = "equip-copper_boots"
 color = Color(0.54, 0.32, 0.19, 1)

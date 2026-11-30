@@ -67,6 +67,7 @@ extends Resource
 	"Verbessern",
 	"Inventar",
 	"Passivbaum-Knoten",
+	"Stäbe und Runen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -430,10 +431,11 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 	"Dein Charakter hat ein Level. Jeder Kill gibt {xp_per_kill} EP, im Dungeon wie im Boss-Kampf."
 	+ " Jedes Level-up (bis Level {max_level}) gibt {points_per_level} Punkt für den Passivbaum"
 	+ ' (Navigation "Passivbaum"). Ein Punkt geht nur in einen Knoten, der an deinen Baum'
-	+ " grenzt; zurücknehmen ist kostenlos, solange der Rest verbunden bleibt. Kleine Knoten geben"
-	+ " wenig auf einen Wert, große Knoten mehrere Werte, Schlüsselknoten ein Feature für deinen"
-	+ " Feuerball, im Dungeon wie im Boss-Kampf. Im Charakter-Fenster lässt sich das Level auf 1"
-	+ " zurücksetzen."
+	+ " grenzt; zurücknehmen ist kostenlos, solange der Rest verbunden bleibt. Wegknoten geben"
+	+ " den Leitwert ihres Sektors, kleine Knoten wenig auf einen Wert oder eine Art von Fähigkeit,"
+	+ " große Knoten mehr davon. Schlüsselknoten am Außenrand tauschen einen starken Vorteil gegen"
+	+ " einen Preis, im Dungeon wie im Boss-Kampf. Fassungen nehmen ein 1×1-Relikt auf. Im"
+	+ " Charakter-Fenster lässt sich das Level auf 1 zurücksetzen."
 )
 ## Überschrift der Liste der Schlüsselknoten.
 @export var passive_keystones_heading: String = "Schlüsselknoten"

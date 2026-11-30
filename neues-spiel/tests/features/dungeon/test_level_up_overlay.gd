@@ -24,13 +24,14 @@ func _build_overlay(keeps_input_lock: bool = false) -> LevelUpOverlay:
 	return overlay
 
 
-## Drei echte Optionen in dieser Reihenfolge: Doppelschuss, Durchschlag, Grundschaden.
+## Drei Optionen in dieser Reihenfolge: Mehrfachschuss, Durchschlag (beide seit den Runen keine
+## Karten mehr, nachgebaut in `FormerCardFixture`) und der echte Grundschaden.
 func _three_options() -> Array[AbilityUpgradeOption]:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	return (
 		[
-			abilities.get_upgrade("multi_shot"),
-			abilities.get_upgrade("fireball_piercing"),
+			FormerCardFixture.build_multi_shot(),
+			FormerCardFixture.build_piercing(),
 			abilities.get_upgrade("fireball_base_damage_boost"),
 		]
 		as Array[AbilityUpgradeOption]
@@ -207,7 +208,7 @@ func test_a_card_shows_its_kind_with_text_and_color_of_the_config() -> void:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	var options: Array[AbilityUpgradeOption] = [
 		abilities.get_upgrade("fire_wave"),
-		abilities.get_upgrade("fireball_piercing"),
+		FormerCardFixture.build_piercing(),
 		abilities.get_upgrade("glowing_power"),
 	]
 

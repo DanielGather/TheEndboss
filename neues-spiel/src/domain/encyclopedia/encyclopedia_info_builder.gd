@@ -120,7 +120,8 @@ static func _build_inventory(
 	return [rules, bags, stations, stacks]
 
 
-## Je Gruppe des Baums ein Abschnitt: kleine Knoten, großer Knoten, Schlüsselknoten.
+## Je Cluster des Baums ein Abschnitt: kleine Knoten (alle Varianten), großer Knoten und der
+## Schlüsselknoten dahinter.
 static func _build_passive_nodes(
 	config: PassiveTreeConfig, texts: EncyclopediaInfoConfig
 ) -> Array[InfoSection]:
@@ -132,19 +133,23 @@ static func _build_passive_nodes(
 	for cluster in config.clusters:
 		var section := InfoSection.create(cluster.notable_name, category)
 		var small_count := 0
-		var small_bonus := ""
+		var small_bonuses := PackedStringArray()
 		var big_lines: Array[InfoLine] = []
 		for node in nodes:
 			if node.cluster_id != cluster.id:
 				continue
 			if node.kind == PassiveNode.Kind.SMALL:
 				small_count += 1
-				small_bonus = _describe_bonus(node, texts)
+				var small_bonus := _describe_bonus(node, texts)
+				if not small_bonuses.has(small_bonus):
+					small_bonuses.append(small_bonus)
 			else:
 				big_lines.append(
 					InfoLine.create(_describe_big_node(node, texts)).with_swatch(cluster.color)
 				)
-		var values := {"count": str(small_count), "bonus": small_bonus}
+		var values := {
+			"count": str(small_count), "bonus": texts.small_variants_separator.join(small_bonuses)
+		}
 		section.add(InfoLine.create(texts.small_nodes_format.format(values)))
 		for line in big_lines:
 			section.add(line)
@@ -164,6 +169,10 @@ static func _describe_big_node(node: PassiveNode, texts: EncyclopediaInfoConfig)
 
 static func _describe_bonus(node: PassiveNode, texts: EncyclopediaInfoConfig) -> String:
 	var lines := PassiveBonusText.build_lines(node.stats, node.percent_stats, texts.bonus_format)
+	# Was ein Knoten über Effekte gibt, steht in seiner Beschreibung (beim Schlüsselknoten nennt die
+	# Zeile sie schon selbst).
+	if node.kind != PassiveNode.Kind.KEYSTONE and not node.description.is_empty():
+		lines.append(node.description)
 	return texts.separator.join(PackedStringArray(lines)).replace(".", ",")
 
 

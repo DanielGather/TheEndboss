@@ -12,7 +12,7 @@ extends RefCounted
 ## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10),
 ## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5), seit Schema 22 die
 ## Veredelung und Extra-Sockel je Stück (PRD Essenzen 5), seit Schema 23 Gold und Ausbauten
-## (`EconomyState`, PRD Gold 5).
+## (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -41,6 +41,8 @@ var item_refinements: Dictionary[String, ItemRefinement] = {}
 var economy: EconomyState = EconomyState.create_empty()
 ## Die Item-IDs der Ausrüstung, die der Spieler je hatte (`FoundItems`, seit Schema 25).
 var found_item_ids: PackedStringArray = PackedStringArray()
+## Die Runen in den Stäben (PRD Stäbe/Runen/Passivbaum 6, seit Schema 27).
+var staff_runes: StaffRunes = StaffRunes.create_empty()
 
 
 static func create(
@@ -142,6 +144,13 @@ func with_found_items(item_ids: PackedStringArray) -> MetaProgressionState:
 	return state
 
 
+## Dieser Stand mit diesen Runen in den Stäben.
+func with_staff_runes(runes: StaffRunes) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.staff_runes = runes
+	return state
+
+
 ## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
 func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
@@ -187,4 +196,5 @@ func _copy(
 		economy
 	)
 	state.found_item_ids = found_item_ids.duplicate()
+	state.staff_runes = staff_runes
 	return state

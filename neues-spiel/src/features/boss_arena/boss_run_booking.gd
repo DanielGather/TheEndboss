@@ -114,11 +114,21 @@ static func _roll_material(
 	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
 ) -> Dictionary[String, int]:
 	var material: Dictionary[String, int] = {}
-	if encounter.material_loot == null:
-		return material
-	var no_pity := PityState.create(PityRulesConfig.new())
-	for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
-		material[rolled_drop.item_id] = rolled_drop.quantity
+	if encounter.material_loot != null:
+		var no_pity := PityState.create(PityRulesConfig.new())
+		for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
+			material[rolled_drop.item_id] = rolled_drop.quantity
+	return _with_rune(material, tier, rng)
+
+
+## Dazu mit etwas Glück eine Unterstützungs-Rune (PRD Stäbe/Runen/Passivbaum 5.8), bei jedem Boss,
+## auch ohne eigenes Material.
+static func _with_rune(
+	material: Dictionary[String, int], tier: int, rng: RandomNumberGenerator
+) -> Dictionary[String, int]:
+	var rune_item_id := RuneDrop.roll_boss(tier, GameState.game_content.runes, rng)
+	if not rune_item_id.is_empty():
+		material[rune_item_id] = material.get(rune_item_id, 0) + 1
 	return material
 
 

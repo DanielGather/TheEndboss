@@ -18,9 +18,31 @@ extends Resource
 @export var points_format: String = "{free} / {total} Punkte frei"
 ## Bedienung unter dem Baum.
 @export var hint_text: String = (
-	"Linksklick: Punkt vergeben · Rechtsklick: zurücknehmen · Ziehen: verschieben"
+	"Linksklick: den Weg dorthin vergeben · Rechtsklick: zurücknehmen · Ziehen: verschieben"
 	+ " · Mausrad: Zoom"
 )
+## Platzhalter im leeren Suchfeld.
+@export var search_placeholder_text: String = "Knoten suchen (Name oder Wirkung)"
+## Die Zahl der Treffer neben dem Suchfeld. Platzhalter: {count}.
+@export var search_hits_format: String = "{count} Treffer"
+## Neben dem Suchfeld, wenn nichts passt (mit einem Vorschlag, was sich suchen lässt).
+@export var search_no_hits_text: String = "Keine Treffer. Versuch „Leben“, „Krit“ oder „Geschoss“."
+## Die Knöpfe für die Ansicht.
+@export var zoom_out_button_text: String = "Kleiner"
+@export var zoom_in_button_text: String = "Größer"
+@export var to_start_button_text: String = "Zum Start"
+## Im Infokasten eines nicht angrenzenden Knotens. Platzhalter: {count} = nötige Punkte.
+@export var path_points_format: String = "Weg dorthin: {count} Punkte"
+## Dasselbe, wenn die freien Punkte nicht reichen. Platzhalter: {count}, {free}.
+@export var path_points_missing_format: String = "Weg dorthin: {count} Punkte (frei: {free})"
+## Die Wert-Vorschau im Infokasten. Platzhalter: {value} = Änderung mit Vorzeichen.
+@export var preview_power_format: String = "Stärke {value}"
+@export var preview_dps_format: String = "Schaden pro Sekunde {value} %"
+@export var preview_ehp_format: String = "Effektives Leben {value} %"
+## Im Infokasten einer Fassung ohne Relikt.
+@export var socket_empty_text: String = "Leer. Der Juwelier prägt hier ein 1×1-Relikt."
+## Im Infokasten einer Fassung mit Relikt. Platzhalter: {relic} = Name und Wurf.
+@export var socket_relic_format: String = "Relikt: {relic}"
 ## Level-up auf dem Ergebnis-Bildschirm; Platzhalter `{level}`, `{gained}`, `{points}`.
 @export var level_up_result_format: String = "Level-up! Level {level} - freie Punkte: {points}"
 ## Knopf auf dem Ergebnis-Bildschirm.
@@ -34,6 +56,8 @@ extends Resource
 @export var kind_notable_text: String = "Großer Knoten"
 @export var kind_keystone_text: String = "Schlüsselknoten"
 @export var kind_start_text: String = "Start"
+@export var kind_way_text: String = "Wegknoten"
+@export var kind_socket_text: String = "Fassung"
 ## Zustand im Infokasten.
 @export var state_allocated_text: String = "Vergeben (Rechtsklick nimmt zurück)"
 @export var state_reachable_text: String = "Linksklick vergibt einen Punkt"
@@ -46,6 +70,8 @@ extends Resource
 @export var dev_kill_step: int = 100
 ## Beschriftung des Dev-Knopfs; Platzhalter `{kills}`.
 @export var dev_add_kills_format: String = "Dev: +{kills} Kills"
+## Beschriftung des Dev-Knopfs, der das höchste Level und damit alle Passivpunkte gibt.
+@export var dev_all_points_text: String = "Dev: alle Passivpunkte"
 
 @export_group("Größen")
 ## Radien der Knoten in Einheiten des Baums.
@@ -53,6 +79,10 @@ extends Resource
 @export var small_radius: float = 17.0
 @export var notable_radius: float = 32.0
 @export var keystone_radius: float = 36.0
+## Radius eines Wegknotens in Einheiten. Beispiel: 13.
+@export var way_radius: float = 13.0
+## Halbe Kantenlänge einer Fassung in Einheiten. Beispiel: 20.
+@export var socket_radius: float = 20.0
 ## So viel größer als der große Knoten ist seine Scheibe (größer als 1). Beispiel: 3,2.
 @export var notable_plate_scale: float = 3.2
 ## Breite der Verbindungen in Einheiten.
@@ -61,7 +91,7 @@ extends Resource
 ## nicht ins Bild passt. Beispiel: 0,7.
 @export var initial_zoom: float = 0.7
 ## Grenzen des Zooms (größer als 0). Beispiel: 0,3 und 2,5.
-@export var min_zoom: float = 0.3
+@export var min_zoom: float = 0.12
 @export var max_zoom: float = 2.5
 ## Faktor je Mausrad-Schritt (größer als 1). Beispiel: 1,15.
 @export var zoom_step: float = 1.15
@@ -105,6 +135,66 @@ extends Resource
 @export var start_core_color: Color = Color("3b82f6")
 ## Deckkraft eines nicht vergebenen Knotens (0 bis 1).
 @export var locked_alpha: float = 0.6
+## Der Weg der Weg-Vorschau (Verbindungen und Ringe der Knoten darauf).
+@export var path_preview_color: Color = Color("7dd3fc")
+## Schein um einen Treffer der Suche.
+@export var search_hit_color: Color = Color(0.49, 0.83, 0.99, 0.7)
+## Deckkraft von allem, was kein Treffer ist, solange gesucht wird (0 bis 1).
+@export var search_dim_alpha: float = 0.25
+## Gewinn in der Wert-Vorschau (mindestens 4,5 : 1 zum Infokasten).
+@export var preview_gain_color: Color = Color("6ee7a8")
+## Verlust in der Wert-Vorschau (mindestens 4,5 : 1 zum Infokasten).
+@export var preview_loss_color: Color = Color("fca5a5")
+## Ringlinien und Sektorgrenzen im Hintergrund.
+@export var guide_line_color: Color = Color(0.55, 0.62, 0.78, 0.16)
+## Deckkraft der Sektornamen am Außenrand (0 bis 1); ihre Farbe ist die des Sektors.
+@export var sector_name_alpha: float = 0.75
+
+@export_group("Orientierung")
+## Schriftgröße der Sektornamen am Außenrand in Pixeln (bei Zoom 1). Beispiel: 64.
+@export var sector_name_font_size: int = 64
+## Kleiner wird die Schrift der Sektornamen auch weit herausgezoomt nicht, in Pixeln. Beispiel: 13.
+@export var sector_name_min_font_size: int = 13
+## So weit hinter den Schlüsselknoten stehen die Sektornamen, in Einheiten. Beispiel: 170.
+@export var sector_name_offset: float = 170.0
+
+@export_group("Rückmeldung")
+## Funken um einen frisch vergebenen Knoten (0 = keine). Dauer und Helligkeit: `UiMotionConfig`.
+@export var spark_count: int = 8
+## So weit fliegen die Funken, als Vielfaches des Knotenradius. Beispiel: 2,4.
+@export var spark_distance: float = 2.4
+
+
+## Der Radius, mit dem ein Knoten dieser Art gezeichnet wird, in Einheiten des Baums.
+func get_node_radius(kind: PassiveNode.Kind) -> float:
+	match kind:
+		PassiveNode.Kind.START:
+			return start_radius
+		PassiveNode.Kind.NOTABLE:
+			return notable_radius
+		PassiveNode.Kind.KEYSTONE:
+			return keystone_radius
+		PassiveNode.Kind.WAY:
+			return way_radius
+		PassiveNode.Kind.SOCKET:
+			return socket_radius
+	return small_radius
+
+
+## Wie die Art eines Knotens im Infokasten heißt.
+func get_kind_text(kind: PassiveNode.Kind) -> String:
+	match kind:
+		PassiveNode.Kind.START:
+			return kind_start_text
+		PassiveNode.Kind.NOTABLE:
+			return kind_notable_text
+		PassiveNode.Kind.KEYSTONE:
+			return kind_keystone_text
+		PassiveNode.Kind.WAY:
+			return kind_way_text
+		PassiveNode.Kind.SOCKET:
+			return kind_socket_text
+	return kind_small_text
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -117,6 +207,13 @@ func validate() -> Array[String]:
 		"level_up_result_format": PackedStringArray(["level", "points"]),
 		"dev_add_kills_format": PackedStringArray(["kills"]),
 		"bonus_line_format": PackedStringArray(["stat", "value"]),
+		"search_hits_format": PackedStringArray(["count"]),
+		"path_points_format": PackedStringArray(["count"]),
+		"path_points_missing_format": PackedStringArray(["count", "free"]),
+		"preview_power_format": PackedStringArray(["value"]),
+		"preview_dps_format": PackedStringArray(["value"]),
+		"preview_ehp_format": PackedStringArray(["value"]),
+		"socket_relic_format": PackedStringArray(["relic"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -129,6 +226,8 @@ func validate() -> Array[String]:
 		"small_radius",
 		"notable_radius",
 		"keystone_radius",
+		"way_radius",
+		"socket_radius",
 		"link_width",
 		"min_zoom",
 		"max_zoom",
@@ -147,4 +246,12 @@ func validate() -> Array[String]:
 	if star_count < 0:
 		problems.append("star_count darf nicht negativ sein.")
 	problems.append_array(ConfigChecks.find_range_problems("locked_alpha", locked_alpha, 0.0, 1.0))
+	for alpha_name: String in ["search_dim_alpha", "sector_name_alpha"]:
+		var alpha: float = get(alpha_name)
+		problems.append_array(ConfigChecks.find_range_problems(alpha_name, alpha, 0.0, 1.0))
+	if sector_name_font_size < 1:
+		problems.append("sector_name_font_size muss mindestens 1 sein.")
+	if spark_count < 0:
+		problems.append("spark_count darf nicht negativ sein.")
+	problems.append_array(ConfigChecks.find_positive_problems("spark_distance", spark_distance))
 	return problems

@@ -52,6 +52,11 @@ static func plan_insert_into_container(
 	var item := game_content.get_item(source_entry.item_id)
 	if item == null or not target_def.accepts(item):
 		return _failure(ErrorCodes.GRID_CONTAINER_REJECTS_ITEM)
+	var staff_check := StaffRules.check_enters_container(
+		holdings, source_entry, target_container_id, game_content
+	)
+	if not staff_check.is_ok:
+		return staff_check
 
 	var id_source := InstanceIdSource.create(
 		ItemHoldings.STACK_ID_PREFIX.trim_suffix("-"), holdings.next_stack_number
@@ -193,6 +198,8 @@ static func plan_quick_move(
 			holdings, instance_id, target_container_id, game_content
 		)
 		if plan.is_ok:
+			return plan
+		if plan.code == ErrorCodes.STAFF_ALREADY_ACTIVE:
 			return plan
 	if game_content.get_item(holdings.find_entry(instance_id).item_id) is RelicItemDef:
 		return InventoryGrid.relic_only_minted(game_content)

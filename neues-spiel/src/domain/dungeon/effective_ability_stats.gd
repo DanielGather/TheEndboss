@@ -31,6 +31,10 @@ var explosion_radius_px: float
 var explosion_damage_multiplier: float
 ## Die Sonderverhalten der Feuerball-Talente; ohne Talent alle aus.
 var talents: FireballTalents
+## Schüsse je Salve (Stabeigenschaft Salve, `CastPattern`); 1 = gleichmäßiger Rhythmus.
+var volley_shots: int
+## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
+var volley_interval_ms: float
 
 
 static func create(
@@ -45,7 +49,9 @@ static func create(
 	pierce_limit: int,
 	explosion_radius: float,
 	explosion_multiplier: float,
-	fireball_talents: FireballTalents = null
+	fireball_talents: FireballTalents = null,
+	shots_per_volley: int = 1,
+	volley_interval: float = 0.0
 ) -> EffectiveAbilityStats:
 	assert(not projectile_plans.is_empty(), "Mindestens der Standard-Schuss.")
 	var stats := EffectiveAbilityStats.new()
@@ -61,6 +67,8 @@ static func create(
 	stats.explosion_radius_px = explosion_radius
 	stats.explosion_damage_multiplier = explosion_multiplier
 	stats.talents = fireball_talents if fireball_talents != null else FireballTalents.new()
+	stats.volley_shots = shots_per_volley
+	stats.volley_interval_ms = volley_interval
 	return stats
 
 
@@ -86,5 +94,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 		pierce_hit_limit,
 		explosion_radius_px,
 		explosion_damage_multiplier,
-		talents
+		talents,
+		volley_shots,
+		volley_interval_ms
 	)

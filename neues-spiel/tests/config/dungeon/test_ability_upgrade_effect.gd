@@ -62,7 +62,7 @@ func test_additional_projectiles_need_a_count_an_angle_and_a_damage_factor() -> 
 func test_percent_effects_accept_up_to_100_percent_and_reject_zero_negative_or_more() -> void:
 	var percent_effects: Array[AbilityUpgradeEffect] = [
 		CooldownReductionEffect.new(),
-		DamageBonusEffect.new(),
+		# `DamageBonusEffect` trägt auch Abzüge und hat seinen eigenen Test.
 		FlameCloakRadiusBoostEffect.new(),
 		MeteorShowerRadiusBoostEffect.new(),
 		MeteorShowerDamageBoostEffect.new(),

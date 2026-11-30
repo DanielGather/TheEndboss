@@ -28,6 +28,8 @@ var _position: Vector2
 var _facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 var _fight_ms: float = 0.0
 var _misses: int = 0
+## Der Schaden, der bei den Zielen ankam (für den Schaden pro Sekunde).
+var _damage_dealt: float = 0.0
 ## Wo jedes Ziel im letzten Schritt war (für das Vorhalten).
 var _last_target_centers: Dictionary[int, Vector2] = {}
 ## Wie schnell sich jedes Ziel zuletzt bewegt hat (Einheiten je Sekunde).
@@ -51,7 +53,9 @@ static func create(
 	fight._fireball_stats = FireballCombatStats.from_final_stats(fighter.final_stats)
 	fight._vitals = PlayerVitals.create(fighter.final_stats.max_hp.total)
 	fight._volley = BossFireballVolley.create(assumptions.fireball_config)
-	fight._volley.boost = BossFireballBoost.from_effects(fighter.passive_effects)
+	fight._volley.boost = BossFireballBoost.from_effects(
+		fighter.get_boss_effects(), fighter.upgrade_limits
+	)
 	fight._volley.blink_crits = BlinkCritShots.create(fight._volley.boost.crit_shots_after_blink)
 	fight._blink = BlinkAbility.create(assumptions.blink_config)
 	fight._position = assumptions.arena_config.get_player_start_position()
@@ -190,6 +194,7 @@ func _hit(damage_roll: DamageRoll, lifesteal_factor: float, target_id: int) -> v
 	if _boss.deflects_hit(target_id):
 		return
 	var dealt := damage_roll.damage * _boss.get_damage_taken_multiplier(target_id)
+	_damage_dealt += dealt
 	_vitals.apply_lifesteal(
 		dealt, _stats.lifesteal.total * lifesteal_factor * _get_healing_multiplier()
 	)
@@ -263,7 +268,7 @@ func _get_healing_multiplier() -> float:
 
 
 func _result(victory: bool, timed_out: bool) -> SimulationRunResult:
-	return SimulationRunResult.create(
+	var result := SimulationRunResult.create(
 		victory,
 		timed_out,
 		_fight_ms / 1000.0,
@@ -272,3 +277,5 @@ func _result(victory: bool, timed_out: bool) -> SimulationRunResult:
 		_dodge_filter.dodges,
 		_misses
 	)
+	result.damage_dealt = _damage_dealt
+	return result

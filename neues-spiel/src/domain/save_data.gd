@@ -72,11 +72,15 @@ extends RefCounted
 ## Version 24 (Talentbaum-Umbau): Im Feuerball-Baum gibt es einen neuen Rang 3; die Wahlen ab dem
 ## alten Rang 3 rücken eins weiter.
 ##
+## Version 27 (PRD Stäbe/Runen/Passivbaum 6): `meta_progression.staff_runes` (die Runen je Stab);
+## ein Dokument der Version 26 beginnt ohne, seine vergebenen Knoten des Passivbaums sind frei, und
+## es bekommt wie ein neuer Charakter den Starter-Stab mit Fertigkeits-Rune (`StaffStarter`).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 26
+const SCHEMA_VERSION: int = 27
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -179,13 +183,16 @@ static func create(
 ## Raster, die Starter-Items und Taschen im Lager (`InventoryGrid.build_starter_storage_grid`),
 ## alle Zähler null.
 static func create_new(game_content: GameContent) -> SaveData:
-	return create(
-		SkillSet.create_initial(),
-		ItemHoldings.create([], InventoryGrid.build_starter_storage_grid(game_content)),
-		AccountStats.create_empty(),
-		{},
-		{},
-		0
+	return StaffStarter.ensure(
+		create(
+			SkillSet.create_initial(),
+			ItemHoldings.create([], InventoryGrid.build_starter_storage_grid(game_content)),
+			AccountStats.create_empty(),
+			{},
+			{},
+			0
+		),
+		game_content
 	)
 
 
@@ -194,7 +201,7 @@ static func create_new(game_content: GameContent) -> SaveData:
 ## der Talentbäume stammen von hier. Level und Passivbaum bleiben, wenn die Config es sagt
 ## (`MetaProgressionReset.on_soft_reset`).
 func restarted_keeping_records(game_content: GameContent) -> SaveData:
-	return (
+	var restarted := (
 		SaveData
 		. create_new(game_content)
 		. with_account_stats(account_stats)
@@ -206,6 +213,8 @@ func restarted_keeping_records(game_content: GameContent) -> SaveData:
 			)
 		)
 	)
+	# Die Meta-Progression kommt von hier; der neue Starter-Stab braucht wieder seine Rune.
+	return StaffStarter.ensure(restarted, game_content)
 
 
 ## Das Dokument (aus der Datei) als Spielstand: erst lesen und die Form prüfen
@@ -241,7 +250,10 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 				InventoryGrid.add_starter_stations(with_bags, game_content)
 			)
 		)
-	return LoadedSave.create(read_save_data._with_repaired_grids(game_content))
+	read_save_data = StaffRuneCleanup.clean(
+		read_save_data._with_repaired_grids(game_content), game_content
+	)
+	return LoadedSave.create(StaffStarter.ensure(read_save_data, game_content))
 
 
 ## Der Schlüssel eines Skills im Dokument ("smelting", "smithing", "jewelcrafting").
@@ -611,6 +623,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"item_refinements": meta_progression.refinements_to_dict(),
 		"economy": meta_progression.economy.to_dict(),
 		"found_items": Array(meta_progression.found_item_ids),
+		"staff_runes": meta_progression.staff_runes.to_dict(),
 	}
 
 

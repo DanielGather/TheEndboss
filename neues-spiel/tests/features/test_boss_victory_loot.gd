@@ -61,4 +61,29 @@ func test_a_boss_without_material_gives_none() -> void:
 
 	var victory_loot := BossRunBooking.book_victory_loot(encounter, 1, LootFixture.seeded(7))
 
-	assert_eq(victory_loot.material, {} as Dictionary[String, int])
+	# Höchstens eine Rune (PRD Stäbe/Runen/Passivbaum 5.8), sonst nichts.
+	for item_id in victory_loot.material:
+		assert_true(game_content.get_item(item_id) is RuneItemDef, item_id)
+	assert_lte(victory_loot.material.size(), 1)
+
+
+func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
+	# Neu (PRD Stäbe/Runen/Passivbaum 5.8): 25 % je Sieg, auch bei einem Boss ohne Material (wie dem
+	# Archivar); ab Boss-Stufe 3 auf Stufe 2. Die Rune liegt danach im Lager.
+	var encounter := BossEncounterConfig.new()
+	var victories := 400
+	var runes_found := 0
+	for victory_index in victories:
+		var victory_loot := BossRunBooking.book_victory_loot(
+			encounter, 3, LootFixture.seeded(100 + victory_index)
+		)
+		for item_id in victory_loot.material:
+			runes_found += 1
+			assert_eq((game_content.get_item(item_id) as RuneItemDef).level, 2, item_id)
+
+	assert_almost_eq(float(runes_found) / victories, game_content.runes.drops.boss_chance, 0.06)
+	var runes_owned := 0
+	for rune_item_id in game_content.runes.get_item_ids():
+		runes_owned += GameState.save_data.holdings.count_of(rune_item_id)
+	# Die Feuerball-Rune steckt im Stab, im Lager liegen nur die gefundenen.
+	assert_eq(runes_owned, runes_found)

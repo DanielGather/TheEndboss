@@ -47,9 +47,14 @@ var _banished: Array[String] = []
 
 ## Gibt dem Stand die Optionen und die Tags der Fähigkeiten (ohne beides geht ein Stand nur ohne
 ## Tags und ohne Verschmelzung). `ability_tags` ist je Fähigkeit das Bitfeld `AbilityTag`.
+## `start_ability_id` ist die Fähigkeit, mit der der Lauf beginnt: die der Fertigkeits-Rune im
+## Stab (PRD Stäbe/Runen/Passivbaum 5.6). Vor der ersten Wahl aufrufen.
 func configure(
-	options: Array[AbilityUpgradeOption], ability_tags: Dictionary[DungeonAbility.Id, int]
+	options: Array[AbilityUpgradeOption],
+	ability_tags: Dictionary[DungeonAbility.Id, int],
+	start_ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
 ) -> void:
+	_active_ability_ids = [start_ability_id]
 	_ability_tags = ability_tags
 	_options_by_id.clear()
 	for option in options:
