@@ -997,7 +997,7 @@ stehen in keinem Commit des Branches.
 - [x] **Etappe 3: Runen wirken, Budget-Quelle Stab und Runen** — *neu*
 - [x] **Etappe 3a: Lehrmeister, Resonanz, Blutpakt** — *neu*
 - [x] **Etappe 3b: Salve, Brennglas** — *neu*
-- [ ] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
+- [x] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
 - [ ] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
 - [ ] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
 - [ ] **Etappe 7: Passivbaum-Ansicht** — *neu*

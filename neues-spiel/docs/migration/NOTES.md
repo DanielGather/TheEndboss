@@ -1399,3 +1399,28 @@ selbst.
 - **Brennglas:** `AbilityProjectilePlan.delay_ms`; die gebündelten Geschosse haben Winkel 0 und
   starten je `shot_delay_ms` (Startwert 80 ms) nacheinander. In der Arena zählt jedes als eigener
   Feuerball (Treffer und Fehlschuss), anders als der Zwilling des Zwillingsfeuers.
+
+### Etappe 4: Runen-Fenster, Regeln, Enzyklopädie (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Ziehen braucht eine Alternative mit einem Klick; gesperrte Knöpfe
+müssen als gesperrt erkennbar sein); geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720.
+
+Bewusst anders als im PRD:
+- **Kein eigener Reiter im Verbessern-Fenster.** Das Fenster hat keine Reiter. Ein Stab hat weder
+  Werte noch Stufen, deshalb zeigt es bei einem gewählten Stab an dieser Stelle sein Runen-Fenster
+  (`RunePanel`). Im Charakter-Screen öffnet der Knopf „Runen im Stab“ dasselbe Fenster als Popup
+  für den Stab im aktiven Raster.
+- **Herausnehmen mit Linksklick** auf den belegten Platz (nicht Rechtsklick), Einsetzen per Klick
+  auf die Rune (erster freier Platz) oder per Ziehen auf einen Platz.
+- **Runen-Symbole sind vorerst gezeichnet** (`RuneIcon`: rund = Fertigkeit, eckig = Unterstützung,
+  Punkte = Stufe), bis Etappe 8 die Bilder bringt.
+- **Die Änderung des Schadens pro Sekunde** im Fenster ist das Produkt der gemessenen Faktoren der
+  wirkenden Runen (`power_dps_factor_by_level`), dieselbe Zahl wie in der Spielerstärke.
+- **Begriffe** stehen als `RuneUiConfig.info_terms` auf der Seite „Stäbe und Runen“ (mit „i“),
+  nicht als `StatTermDef` in der `AbilityListUiConfig`: Deren Pflichtfelder („wirkt auf“, „erhöht
+  durch“) passen nicht. Schlüsselknoten und Fassung folgen mit dem Baum (Etappe 6).
+- Die Seite steht im Regeln-Fenster des Dungeons **und** in der Enzyklopädie (eigenes Kapitel
+  „Stäbe und Runen“). Jeder Stab und jede Rune hat einen eigenen Abschnitt; die Enzyklopädie
+  verdeckt Boss-Stäbe und Runen, die der Spieler noch nie hatte, als „???“ (`FoundItems` merkt
+  jetzt auch Runen).
+- Dev: `GameState.add_debug_runes`. Die Oberfläche des Item-Gebers folgt in Etappe 5.

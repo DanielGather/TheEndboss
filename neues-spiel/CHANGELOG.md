@@ -1,6 +1,8 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Runen-Fenster. Ein Rechtsklick auf einen Stab zeigt im Verbessern-Fenster seine Runenplätze, im Charakter-Screen öffnet „Runen im Stab“ dasselbe für den Stab im aktiven Raster. Ein Klick auf eine Rune setzt sie in den ersten freien Platz (Ziehen geht auch), ein Klick auf einen belegten Platz nimmt sie heraus. Darunter steht, was der Stab gerade tut
+- Neu: Im Raster zeigt ein Stab seine Runenplätze als Punkte, der Infokasten nennt Eigenschaft, Plätze und Runen. Regeln-Fenster und Enzyklopädie haben die Seite „Stäbe und Runen“
 - Neu: Zwei weitere Stabeigenschaften wirken. Salve (Eisenstab): Der Stab gibt 3 Schüsse in schneller Folge ab und lädt danach entsprechend länger; jeder Schuss macht 15 % mehr Schaden. Brennglas (Stab des Hexers): Zusätzliche Geschosse aus Runen fliegen nicht im Fächer oder Ring, sondern nacheinander auf dasselbe Ziel
 - Neu: Drei Stabeigenschaften wirken. Lehrmeister (Kupferstab): Unterstützungs-Runen wirken eine Stufe höher. Resonanz (Eisenstab): dieselbe Rune darf zweimal stecken. Blutpakt (Knochenzepter): Runen haben keinen Schadens- und Abklingzeit-Preis, kosten dafür je 15 % deines maximalen Lebens
 - Neu: Unterstützungs-Runen im Stab verändern deinen Feuerball, im Dungeon und im Boss-Kampf: Mehrfachprojektile, Durchbohren, Feuerring, Glutbersten, Schnelle Geschosse, Schwere Glut und Schnellfeuer, je in drei Stufen. Manche haben einen Preis (weniger Schaden je Geschoss oder eine längere Abklingzeit)
