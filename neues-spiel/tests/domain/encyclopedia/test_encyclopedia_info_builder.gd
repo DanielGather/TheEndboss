@@ -131,3 +131,18 @@ func test_every_big_node_of_the_passive_tree_is_listed() -> void:
 			_assert_any_contains(InfoSection.Category.PASSIVE_NODES, node.display_name)
 		if node.kind == PassiveNode.Kind.KEYSTONE:
 			_assert_any_contains(InfoSection.Category.PASSIVE_NODES, node.description)
+
+
+func test_the_small_nodes_of_a_cluster_list_every_variant() -> void:
+	# Neu (PRD Stäbe/Runen/Passivbaum 7.4): Kleine Knoten wechseln sich ab und geben auch Effekte.
+	_assert_any_contains(
+		InfoSection.Category.PASSIVE_NODES, "6 kleine Knoten: je +0,02 Angriffsschaden"
+	)
+	_assert_any_contains(
+		InfoSection.Category.PASSIVE_NODES,
+		"6 kleine Knoten: je +1 % Schaden mit Geschossen oder +1 % Geschosstempo"
+	)
+	_assert_any_contains(
+		InfoSection.Category.PASSIVE_NODES,
+		"Großer Knoten Sammler: +2,5 Bewegungstempo, +10 % Aufsammelradius"
+	)

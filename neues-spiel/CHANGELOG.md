@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Der Passivbaum ist neu. Drei Ringe mit 24 Clustern, Wegknoten dazwischen, zehn Schlüsselknoten am Außenrand und vier Fassungen für 1×1-Relikte (der Juwelier prägt sie). Deine Punkte sind frei. Dein Feuerball steckt jetzt als Rune in deinem Stab
+- Geändert: Knoten des Passivbaums wirken auf jede passende Fähigkeit, nicht mehr nur auf die Fertigkeit des Stabs: Flächen-Knoten auf Feuerwelle, Flammenmantel und Meteorschauer, Sammler-Knoten auf den Aufsammelradius
+- Geändert: Die Schlüsselknoten „Durchbohrende Glut“ und „Glutbersten“ gibt es nicht mehr, ihre Wirkung kommt aus den Runen Durchbohren und Glutbersten. Neu sind Scharfschütze, Aschenmeer, Trollblut, Bollwerk und Blutzoll
 - Neu: Runen finden. Silber-Truhen geben mit 15 %, Gold-Truhen mit 50 % eine Unterstützungs-Rune, ein Boss-Sieg mit 25 % (ab Boss-Stufe 3 gleich Stufe 2). Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut
 - Neu: Runen verschmelzen. Drei gleiche Runen werden im Runen-Fenster zu einer der nächsten Stufe (kostet 1 Kupferbarren, gibt Juwelier-EP)
 - Geändert: Mehrfachschuss, Durchschlag und Feuerring sind keine Level-up-Karten mehr. Ihre Wirkung kommt jetzt aus den Runen Mehrfachgeschoss, Durchbohren und Feuerring im Stab

@@ -69,6 +69,10 @@ static func build(
 		data.add_section(ladder_section)
 	for passive_section in _build_passive_tree(game_content.passive_tree, texts):
 		data.add_section(passive_section)
+	for passive_section in PassiveTreeInfoBuilder.build(
+		game_content.passive_tree, texts.passive_bonus_line_format
+	):
+		data.add_section(passive_section)
 	for transformation_section in _build_transformations(content, texts):
 		data.add_section(transformation_section)
 	return data

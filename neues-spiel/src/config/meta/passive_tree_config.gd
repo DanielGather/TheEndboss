@@ -48,6 +48,52 @@ extends Resource
 ## Grund in der Relikt-Liste des Juweliers, warum ein großes Relikt nicht in eine Fassung passt.
 @export var socket_only_small_text: String = "passt nicht in eine Fassung"
 
+@export_group("Regeln-Fenster")
+## Überschrift des Abschnitts über Sektoren und Wegknoten.
+@export var info_zones_heading: String = "Sektoren und Wegknoten"
+## Erste Zeile dieses Abschnitts.
+@export var info_zones_intro_text: String = (
+	"Zwischen den Clustern liegen Wegknoten. " + "Jeder gibt den Leitwert seines Sektors."
+)
+## Eine Zeile je Hauptsektor. Platzhalter: {zone} = Name, {bonus} = was ein Wegknoten dort gibt.
+@export var info_zone_line_format: String = "{zone}: Wegknoten geben {bonus}"
+## Überschrift des Abschnitts über die Fassungen.
+@export var info_sockets_heading: String = "Fassungen"
+## Die Regeln der Fassungen, eine Zeile je Eintrag; darunter stehen die Fassungen des Baums.
+@export var info_socket_lines: Array[String] = [
+	"Eine Fassung kostet einen Punkt wie jeder Knoten und gibt selbst nichts.",
+	(
+		"In eine vergebene Fassung prägt der Juwelier ein 1×1-Relikt, "
+		+ "mit denselben Kosten wie auf ein Item. Größere Relikte passen nicht."
+	),
+	(
+		"Das Relikt wirkt wie alle Relikte nur im Dungeon. Gleiche Relikte wirken einmal, "
+		+ "es zählt der beste Wurf, auch über Items und Fassungen hinweg."
+	),
+	(
+		"Nimmst du die Fassung zurück, bleibt das Relikt darin. "
+		+ "Es wirkt erst wieder, wenn die Fassung vergeben ist."
+	),
+]
+## Überschrift der Begriffe.
+@export var info_terms_heading: String = "Begriffe des Baums"
+## Eine Zeile je Begriff. Platzhalter: {term}, {explanation}.
+@export var info_term_line_format: String = "{term}: {explanation}"
+## Die Begriffe (Begriff -> Erklärung); die Erklärung steht auch im „i“ der Zeile.
+@export var info_terms: Dictionary[String, String] = {
+	"Cluster":
+	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 24 davon auf drei Ringen.",
+	"Wegknoten":
+	"Ein Knoten auf dem Weg zwischen zwei Clustern. Er gibt den Leitwert seines Sektors.",
+	"Schlüsselknoten":
+	(
+		"Ein Knoten am Außenrand, der viel ändert: ein starker Vorteil gegen einen Preis. "
+		+ "Er wirkt im Dungeon und im Boss-Kampf."
+	),
+	"Fassung": "Ein Knoten, der selbst nichts gibt, aber ein 1×1-Relikt aufnimmt.",
+	"Sektor": "Ein Drittel des Baums mit einem Thema: Zerstörung, Gewandtheit oder Beständigkeit.",
+}
+
 @export_group("Anordnung")
 ## Abstand der Cluster-Mitten vom Start je Ring in Einheiten (Index 0 = innerer Ring), jeder
 ## größer als 0. Beispiel: 520, 900, 1290.
@@ -171,6 +217,22 @@ func validate() -> Array[String]:
 		problems.append("ring_radius braucht mindestens einen Eintrag.")
 	for radius in ring_radius:
 		problems.append_array(ConfigChecks.find_positive_problems("ring_radius", radius))
+	for text_name: String in [
+		"info_zones_heading", "info_zones_intro_text", "info_sockets_heading", "info_terms_heading"
+	]:
+		if str(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	var templates: Dictionary[String, PackedStringArray] = {
+		"socket_label_format": PackedStringArray(["name", "first", "second"]),
+		"info_zone_line_format": PackedStringArray(["zone", "bonus"]),
+		"info_term_line_format": PackedStringArray(["term", "explanation"]),
+	}
+	for template_name in templates:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				template_name, str(get(template_name)), templates[template_name]
+			)
+		)
 	problems.append_array(_find_zone_problems())
 	problems.append_array(_find_node_def_problems())
 	return problems
