@@ -264,7 +264,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 
 | Paket | Plan freigegeben | Umgesetzt | Freigegeben |
 |---|---|---|---|
-| P1 Charakter | ☐ | ☐ | ☐ |
+| P1 Charakter | ☑ 30.11. | ☑ 30.11. | ☐ |
 | P2 Shop | ☐ | ☐ | ☐ |
 | P3 Talente | ☐ | ☐ | ☐ |
 | P4 Schmelzofen | ☐ | ☐ | ☐ |
