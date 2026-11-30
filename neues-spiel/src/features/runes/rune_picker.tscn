@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/runes/rune_picker.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_modal.tscn" id="2_modal"]
+[ext_resource type="Resource" path="res://src/config/small_modal_ui_config.tres" id="3_small"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
+
+[node name="RunePicker" type="Control"]
+top_level = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Modal" parent="." instance=ExtResource("2_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+ui_config = ExtResource("3_small")
+
+[node name="CurrentBox" type="VBoxContainer" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="CurrentHeading" type="Label" parent="Modal/CurrentBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="CurrentRow" type="HBoxContainer" parent="Modal/CurrentBox"]
+layout_mode = 2
+
+[node name="CurrentLabel" type="Label" parent="Modal/CurrentBox/CurrentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="RemoveButton" type="Button" parent="Modal/CurrentBox/CurrentRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="ListHeading" type="Label" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="EmptyListLabel" type="Label" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="RuneScroll" type="ScrollContainer" parent="Modal"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RuneList" type="VBoxContainer" parent="Modal/RuneScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FeedbackLabel" type="Label" parent="Modal"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="EncyclopediaButton" parent="Modal" instance=ExtResource("90_enc")]
+layout_mode = 2
+size_flags_horizontal = 8
+page = 34

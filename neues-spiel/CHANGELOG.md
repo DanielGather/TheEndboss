@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Ein Klick auf einen Runenplatz öffnet das Fenster „Rune wählen“. Es zeigt nur die Runen, die in diesen Platz passen, mit Stufe, Anzahl und Wirkung; ein Klick setzt die Rune ein oder tauscht sie in einem Schritt gegen die, die dort steckt. „Herausnehmen“ leert den Platz, „Verschmelzen“ steht in der Zeile der Rune. Die lange Runenliste mit Filtern im Verbessern-Fenster entfällt, Runen lassen sich nicht mehr auf einen Platz ziehen
+- Geändert: Alle Runenplätze eines Stabs sind gleich groß und beschriftet („Fertigkeit“, „Unterstützung 1“ …). „Runen im Stab“ öffnet ein Fenster in der Mitte wie die anderen Fenster
+- Geändert: Das Verbessern-Fenster ist fest gegliedert: Name nur einmal mit „Art · Größe“ darunter, die Stufe mit Marken (●●○), die Werte als „jetzt → danach“, die Kosten als „2 nötig · 30 da“ mit einem breiten Knopf „Verbessern“, bei einem Stab die Runen, dann „Weitere Aktionen“ (Einschmelzen, Verkaufen) und ganz unten Zerstören. Unten führt ein Knopf zur Enzyklopädie-Seite „Verbessern“
 - Geändert: Der Charakter-Screen hat zwei Spalten. Links Level, Werte, Fertigkeit mit „Runen im Stab“ und ganz unten „Zurücksetzen“, rechts aktives Raster und Lager gleich ab dem oberen Rand, ohne Scrollen. Die Erklärung eines Werts steht jetzt im Tooltip der Zeile
 - Neu: Neben den freien Passivpunkten im Charakter-Screen öffnet „Passivbaum ›“ direkt den Passivbaum
 - Geändert: Fragt ein Zurücksetzen-Knopf nach, liegt der Fokus auf „Abbrechen“; Enter setzt also nicht aus Versehen zurück

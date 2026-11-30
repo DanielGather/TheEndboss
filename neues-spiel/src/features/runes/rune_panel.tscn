@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/features/runes/rune_panel.gd" id="1_panel"]
 [ext_resource type="Script" path="res://src/features/runes/rune_slot_button.gd" id="2_slot"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="3_enc"]
+[ext_resource type="PackedScene" path="res://src/features/runes/rune_picker.tscn" id="4_picker"]
 
 [node name="RunePanel" type="VBoxContainer"]
 script = ExtResource("1_panel")
@@ -16,7 +17,6 @@ autowrap_mode = 3
 [node name="Content" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="StaffNameLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
@@ -29,6 +29,7 @@ layout_mode = 2
 autowrap_mode = 3
 
 [node name="SlotsRow" type="HBoxContainer" parent="Content"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"WideGapHBox"
 
@@ -36,33 +37,19 @@ theme_type_variation = &"WideGapHBox"
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
+[node name="SkillSlot" type="Button" parent="Content/SlotsRow/SkillColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"InventoryButton"
+script = ExtResource("2_slot")
+
 [node name="SkillCaption" type="Label" parent="Content/SlotsRow/SkillColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-
-[node name="SkillSlot" type="Button" parent="Content/SlotsRow/SkillColumn"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"InventoryButton"
-script = ExtResource("2_slot")
-
-[node name="SupportColumn" type="VBoxContainer" parent="Content/SlotsRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TightVBox"
-
-[node name="SupportCaption" type="Label" parent="Content/SlotsRow/SupportColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-
-[node name="SupportSlots" type="HBoxContainer" parent="Content/SlotsRow/SupportColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 10
+horizontal_alignment = 1
 
 [node name="SummaryLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
@@ -76,59 +63,12 @@ layout_mode = 2
 theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
 
-[node name="FeedbackLabel" type="Label" parent="Content"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"DangerLabel"
-autowrap_mode = 3
-
-[node name="ListHeading" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SectionHeadingLabel"
-
-[node name="FilterRow" type="HBoxContainer" parent="Content"]
-layout_mode = 2
-
-[node name="FilterAll" type="Button" parent="Content/FilterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-toggle_mode = true
-
-[node name="FilterSkill" type="Button" parent="Content/FilterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-toggle_mode = true
-
-[node name="FilterSupport" type="Button" parent="Content/FilterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-toggle_mode = true
-
-[node name="EmptyListLabel" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-autowrap_mode = 3
-
-[node name="RuneScroll" type="ScrollContainer" parent="Content"]
-custom_minimum_size = Vector2(0, 120)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="RuneList" type="VBoxContainer" parent="Content/RuneScroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
 [node name="EncyclopediaButton" parent="Content" instance=ExtResource("3_enc")]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 8
 page = 34
+
+[node name="RunePicker" parent="." instance=ExtResource("4_picker")]
+unique_name_in_owner = true
+layout_mode = 1
