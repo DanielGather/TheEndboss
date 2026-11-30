@@ -25,6 +25,8 @@ var _staff_instance_id: String = ""
 var _filter: Filter = Filter.ALL
 var _support_slots: Array[RuneSlotButton] = []
 var _rows: Array[RuneListRow] = []
+## Die Knöpfe „Verschmelzen“ der Liste (Item-ID der Rune -> Knopf); nur wo genug Runen da sind.
+var _merge_buttons: Dictionary[String, Button] = {}
 
 @onready var _no_staff_label: Label = %NoStaffLabel
 @onready var _content: VBoxContainer = %Content
@@ -129,6 +131,11 @@ func get_list_texts() -> Array[String]:
 	for row in _rows:
 		texts.append(row.text)
 	return texts
+
+
+## Der Knopf „Verschmelzen“ hinter dieser Rune (Item-ID), oder `null`, wenn es keinen gibt.
+func get_merge_button(rune_item_id: String) -> Button:
+	return _merge_buttons.get(rune_item_id)
 
 
 func is_empty_hint_visible() -> bool:
@@ -237,10 +244,11 @@ func _build_slot_tooltip(
 
 
 func _show_list(ui: RuneUiConfig) -> void:
-	for old_row in _rows:
-		_rune_list.remove_child(old_row)
-		old_row.queue_free()
+	for old_line in _rune_list.get_children():
+		_rune_list.remove_child(old_line)
+		old_line.queue_free()
 	_rows.clear()
+	_merge_buttons.clear()
 	var game_content := GameState.game_content
 	var quantities := GameState.save_data.holdings.get_quantities()
 	for rune_item_id in game_content.runes.get_item_ids():
@@ -248,9 +256,12 @@ func _show_list(ui: RuneUiConfig) -> void:
 		var item := game_content.runes.get_item(rune_item_id)
 		if count <= 0 or not _passes_filter(item):
 			continue
+		var line := HBoxContainer.new()
+		_rune_list.add_child(line)
 		var row := RuneListRow.new()
 		row.theme_type_variation = &"InventoryButton"
-		_rune_list.add_child(row)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(row)
 		row.show_rune(
 			item,
 			ui.list_row_format.format({"name": item.display_name, "count": str(count)}),
@@ -259,7 +270,30 @@ func _show_list(ui: RuneUiConfig) -> void:
 		row.tooltip_text = "\n".join(RuneTexts.build_item_lines(item, game_content, ui))
 		row.pressed.connect(_on_row_pressed.bind(rune_item_id))
 		_rows.append(row)
+		_add_merge_button(line, item, count, ui)
 	_empty_list_label.visible = _rows.is_empty()
+
+
+## Hinter einer Unterstützungs-Rune, von der genug zum Verschmelzen da sind, steht der Knopf dazu
+## (gesperrt mit Grund, solange etwas fehlt).
+func _add_merge_button(
+	line: HBoxContainer, item: RuneItemDef, count: int, ui: RuneUiConfig
+) -> void:
+	var config := GameState.game_content.runes.config
+	if item.is_skill_rune() or item.level >= config.max_level or count < config.runes_per_merge:
+		return
+	var button := Button.new()
+	button.text = ui.merge_button_text
+	button.theme_type_variation = &"SecondaryButton"
+	button.custom_minimum_size.y = ui.list_row_height_px
+	var check := GameState.check_rune_merge(item.id)
+	button.disabled = not check.is_ok
+	button.tooltip_text = (
+		RuneTexts.describe_merge(item, GameState.game_content, ui) if check.is_ok else check.message
+	)
+	button.pressed.connect(_on_merge_pressed.bind(item.id))
+	line.add_child(button)
+	_merge_buttons[item.id] = button
 
 
 func _passes_filter(item: RuneItemDef) -> bool:
@@ -329,6 +363,10 @@ func _on_row_pressed(rune_item_id: String) -> void:
 		_feedback_label.text = GameState.game_content.runes.ui.no_free_slot_text
 		return
 	_show_outcome(GameState.insert_rune(staff_entry.instance_id, rune_item_id, slot_index))
+
+
+func _on_merge_pressed(rune_item_id: String) -> void:
+	_show_outcome(GameState.merge_runes(rune_item_id))
 
 
 func _on_rune_dropped(slot_index: int, rune_item_id: String) -> void:

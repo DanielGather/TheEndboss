@@ -7,6 +7,8 @@ extends Resource
 @export var config: RuneConfig
 ## Wortlaute und Aussehen des Runen-Fensters und der Infokästen.
 @export var ui: RuneUiConfig
+## Woher Runen fallen: Truhen und Boss-Sieg.
+@export var drops: RuneDropConfig
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -61,6 +63,11 @@ func validate() -> Array[String]:
 		return problems
 	for config_problem in config.validate():
 		problems.append("config: %s" % config_problem)
+	if drops == null:
+		problems.append("drops fehlt.")
+	else:
+		for drop_problem in drops.validate(self):
+			problems.append("drops: %s" % drop_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

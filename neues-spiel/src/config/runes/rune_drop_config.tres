@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RuneDropConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/rune_drop_config.gd" id="1_drops"]
+
+[resource]
+script = ExtResource("1_drops")
+silver_chance = 0.15
+gold_chance = 0.5
+boss_chance = 0.25
+weights = Dictionary[StringName, float]({
+&"multi_projectile": 1.0,
+&"pierce": 1.0,
+&"fire_ring": 1.0,
+&"burst": 1.0,
+&"swift_projectiles": 1.0,
+&"heavy_ember": 1.0,
+&"rapid_fire": 1.0
+})

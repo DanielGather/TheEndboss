@@ -30,6 +30,8 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 	var texts: Array[String] = []
 	var relic_texts: Array[String] = []
 	for button in _buttons(giver):
+		if button.text.begins_with("[Stab]") or button.text.begins_with("[Rune]"):
+			continue
 		(relic_texts if button.text.begins_with("[Relikt]") else texts).append(button.text)
 	assert_eq(
 		relic_texts.size(), GameState.game_content.relics.relics.size() + 1, "alle, dann je Relikt"
@@ -99,6 +101,40 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 			as Array[String]
 		)
 	)
+
+
+func test_every_staff_and_every_rune_has_a_button() -> void:
+	# Neu (PRD Stäbe/Runen/Passivbaum, Etappe 5).
+	var giver := _build_giver()
+
+	var staff_texts: Array[String] = []
+	var rune_texts: Array[String] = []
+	for button in _buttons(giver):
+		if button.text.begins_with("[Stab]"):
+			staff_texts.append(button.text)
+		if button.text.begins_with("[Rune]"):
+			rune_texts.append(button.text)
+	assert_eq(staff_texts.size(), 6)
+	assert_eq(staff_texts[0], "[Stab] Lehrlingsstab ins Lager")
+	# 1 Fertigkeits-Rune und 7 Unterstützungs-Runen in je 3 Stufen.
+	assert_eq(rune_texts.size(), 1 + 7 * 3)
+	assert_true(rune_texts.has("[Rune] +3 Durchbohren (Stufe 2)"))
+
+
+func test_a_rune_button_gives_runes_and_a_staff_button_a_staff() -> void:
+	start_game_with(SaveData.create_new(game_content))
+	var giver := _build_giver()
+
+	for button in _buttons(giver):
+		if button.text in ["[Rune] +3 Durchbohren (Stufe 2)", "[Stab] Knochenzepter ins Lager"]:
+			button.pressed.emit()
+
+	assert_eq(GameState.save_data.holdings.count_of("rune_pierce_2"), 3)
+	var scepters := 0
+	for grid_entry in GameState.save_data.holdings.get_all_entries():
+		if grid_entry.item_id == "deathknight_staff":
+			scepters += 1
+	assert_eq(scepters, 1)
 
 
 func test_equipment_is_not_offered() -> void:

@@ -132,6 +132,36 @@ func test_dropping_a_rune_on_a_slot_puts_it_there() -> void:
 	assert_eq(panel.get_support_slots()[0].get_rune_item_id(), "")
 
 
+func test_three_equal_runes_can_be_merged_in_the_list() -> void:
+	start_game_with(_character({"rune_pierce_1": 3, "rune_burst_1": 2, "ingot_copper": 1}))
+	var panel := _build_panel()
+
+	assert_null(panel.get_merge_button("rune_burst_1"), "zwei reichen nicht")
+	var button := panel.get_merge_button("rune_pierce_1")
+	assert_false(button.disabled)
+	assert_eq(
+		button.tooltip_text,
+		"3 gleiche Runen werden eine der Stufe 2. Kostet 1 × Kupferbarren, gibt 10 Juwelier-EP."
+	)
+
+	button.pressed.emit()
+
+	assert_eq(
+		panel.get_list_texts(),
+		["Durchbohren (Stufe 2) ×1", "Glutbersten (Stufe 1) ×2"] as Array[String]
+	)
+
+
+func test_the_merge_button_says_what_is_missing() -> void:
+	start_game_with(_character({"rune_pierce_1": 3}))
+	var panel := _build_panel()
+
+	var button := panel.get_merge_button("rune_pierce_1")
+
+	assert_true(button.disabled)
+	assert_eq(button.tooltip_text, "Zum Verschmelzen fehlt: 1 × Kupferbarren.")
+
+
 func test_the_filter_shows_only_one_kind() -> void:
 	start_game_with(_character({"rune_pierce_2": 1, "skill_rune_fireball": 1}))
 	var panel := _build_panel()

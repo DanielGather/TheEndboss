@@ -43,6 +43,19 @@ func test_the_rules_come_from_the_configs() -> void:
 	assert_false(text.contains("{"), "kein offener Platzhalter")
 
 
+func test_the_sources_come_from_the_configs() -> void:
+	var sources := _find(RuneInfoBuilder.build(_content), "Woher Runen kommen")
+
+	var text := "\n".join(_texts(sources))
+	assert_string_contains(text, "Silber-Truhe: 15 %")
+	assert_string_contains(text, "Gold-Truhe: 50 %")
+	assert_string_contains(text, "Boss-Sieg: 25 %")
+	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
+	assert_string_contains(text, "3 gleiche Runen")
+	assert_string_contains(text, "1 × Kupferbarren und gibt 10 Juwelier-EP")
+	assert_false(text.contains("{"), "kein offener Platzhalter")
+
+
 func test_every_staff_has_a_section_with_slots_and_trait() -> void:
 	var sections := RuneInfoBuilder.build(_content)
 

@@ -24,6 +24,8 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 	for rule_line in ui.info_rules_lines:
 		rules.add(InfoLine.create(rule_line.format(placeholders)))
 	sections.append(rules)
+	if catalog.drops != null:
+		sections.append(_build_sources(game_content, ui))
 	for item in game_content.items:
 		if item is StaffItemDef:
 			sections.append(_build_staff(item as StaffItemDef, game_content, ui))
@@ -44,6 +46,25 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 		terms.add(InfoLine.create(term_text).with_tooltip(ui.info_terms[term]))
 	sections.append(terms)
 	return sections
+
+
+## Woher Runen kommen, mit den Zahlen aus `RuneDropConfig` und `RuneConfig`.
+static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoSection:
+	var drops := game_content.runes.drops
+	var section := InfoSection.create(ui.info_sources_heading, InfoSection.Category.RUNES)
+	var placeholders := {
+		"silver": str(roundi(drops.silver_chance * RuneTexts.PERCENT)),
+		"gold": str(roundi(drops.gold_chance * RuneTexts.PERCENT)),
+		"boss": str(roundi(drops.boss_chance * RuneTexts.PERCENT)),
+		"boss_tier": str(drops.boss_higher_level_from_tier),
+		"boss_level": str(drops.boss_higher_level),
+		"merge_count": str(game_content.runes.config.runes_per_merge),
+		"merge_cost": RuneTexts.describe_merge_cost(game_content, ui),
+		"merge_xp": str(game_content.runes.config.merge_xp_reward),
+	}
+	for source_line in ui.info_sources_lines:
+		section.add(InfoLine.create(source_line.format(placeholders)))
+	return section
 
 
 ## Ein Stab: seine Runenplätze und seine Eigenschaft in seiner Akzentfarbe.

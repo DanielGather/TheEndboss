@@ -34,6 +34,10 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["wuerfelmarke", 1, 80, 0],
 		["bannsiegel", 1, 80, 0],
 		["bone_dust", 5, 25, 0],
+		# Neu (PRD Stäbe/Runen/Passivbaum 5.8): drei Unterstützungs-Runen der Stufe 1.
+		["rune_pierce_1", 1, 120, 0],
+		["rune_swift_projectiles_1", 1, 120, 0],
+		["rune_heavy_ember_1", 1, 120, 0],
 	]
 
 	var shown: Array = []

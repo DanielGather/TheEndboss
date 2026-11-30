@@ -195,6 +195,40 @@ static func build_pip_colors(
 	return colors
 
 
+## Was ein Verschmelzen kostet, z. B. „1 × Kupferbarren“.
+static func describe_merge_cost(game_content: GameContent, ui: RuneUiConfig) -> String:
+	var config := game_content.runes.config
+	return (
+		ui
+		. merge_cost_format
+		. format(
+			{
+				"quantity": str(config.merge_cost_quantity),
+				"item": game_content.get_display_name(config.merge_cost_item_id),
+			}
+		)
+	)
+
+
+## Der Tooltip des Knopfs „Verschmelzen“ an dieser Rune.
+static func describe_merge(
+	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
+) -> String:
+	var config := game_content.runes.config
+	return (
+		ui
+		. merge_tooltip_format
+		. format(
+			{
+				"count": str(config.runes_per_merge),
+				"level": str(item.level + 1),
+				"cost": describe_merge_cost(game_content, ui),
+				"xp": str(config.merge_xp_reward),
+			}
+		)
+	)
+
+
 ## Eine Zahl ohne Nachkommastellen, wenn sie ganz ist, sonst mit einer und Komma.
 static func _number(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):

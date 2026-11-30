@@ -24,6 +24,16 @@ extends Resource
 @export var no_skill_hint_text: String = (
 	"In diesem Stab steckt keine Fertigkeits-Rune. " + "Ohne sie startet kein Kampf."
 )
+## Knopf hinter einer Rune der Liste, von der genug zum Verschmelzen da sind.
+@export var merge_button_text: String = "Verschmelzen"
+## Tooltip dieses Knopfs. Platzhalter: {count} = Runen je Verschmelzen, {level} = die Stufe danach,
+## {cost} = Kosten, {xp} = Juwelier-EP.
+@export var merge_tooltip_format: String = (
+	"{count} gleiche Runen werden eine der Stufe {level}. "
+	+ "Kostet {cost}, gibt {xp} Juwelier-EP."
+)
+## Die Kosten des Verschmelzens im Text. Platzhalter: {quantity}, {item}.
+@export var merge_cost_format: String = "{quantity} × {item}"
 ## Knopf im Charakter-Screen, der das Runen-Fenster des Stabs im aktiven Raster öffnet.
 @export var open_button_text: String = "Runen im Stab"
 ## Zusätzliche Geschosse im Fächer.
@@ -163,6 +173,24 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 	(
 		"Beim Warlock heilt jedes Geschoss, das die Arena verlässt, den Boss: Zusätzliche "
 		+ "Geschosse sind dort ein Risiko."
+	),
+]
+## Überschrift des Abschnitts, woher Runen kommen.
+@export var info_sources_heading: String = "Woher Runen kommen"
+## Die Quellen, eine Zeile je Eintrag. Platzhalter: {silver}, {gold}, {boss} = Chancen in Prozent,
+## {boss_tier} = ab dieser Boss-Stufe fällt Stufe {boss_level}, {merge_count} = Runen je
+## Verschmelzen, {merge_cost} = Kosten, {merge_xp} = Juwelier-EP.
+@export var info_sources_lines: Array[String] = [
+	"Jeder Spielstand beginnt mit dem Lehrlingsstab und der Fertigkeits-Rune Feuerball.",
+	"Silber-Truhe: {silver} % auf eine Unterstützungs-Rune der Stufe 1. Gold-Truhe: {gold} %.",
+	(
+		"Boss-Sieg: {boss} % auf eine Unterstützungs-Rune zusätzlich zur Beute, "
+		+ "ab Boss-Stufe {boss_tier} auf Stufe {boss_level}."
+	),
+	"Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut auf Stufe 1.",
+	(
+		"Verschmelzen (im Runen-Fenster): {merge_count} gleiche Runen einer Stufe werden eine der "
+		+ "nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
 	),
 ]
 ## Zeile eines Stabs ohne Eigenschaft.

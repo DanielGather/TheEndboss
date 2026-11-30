@@ -44,6 +44,11 @@ const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
 const RUN_NO_STAFF: String = "RUN_NO_STAFF"
 ## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.
 const RUN_NO_SKILL_RUNE: String = "RUN_NO_SKILL_RUNE"
+# Runen verschmelzen (PRD Stäbe/Runen/Passivbaum 5.8).
+const RUNE_MERGE_NOT_POSSIBLE: String = "RUNE_MERGE_NOT_POSSIBLE"
+const RUNE_MERGE_TOP_LEVEL: String = "RUNE_MERGE_TOP_LEVEL"
+const RUNE_MERGE_MISSING_MATERIALS: String = "RUNE_MERGE_MISSING_MATERIALS"
+const RUNE_MERGE_NO_SPACE: String = "RUNE_MERGE_NO_SPACE"
 ## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.

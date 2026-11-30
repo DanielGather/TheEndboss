@@ -831,6 +831,36 @@ func add_debug_runes(rune_item_id: String, quantity: int) -> Outcome:
 	return Outcome.success()
 
 
+## Ob sich Runen dieser Art (Item-ID) verschmelzen lassen (`RuneMerge.plan_merge`).
+func check_rune_merge(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneMerge.plan_merge(save_data.holdings, rune_item_id, game_content)
+
+
+## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren und gibt
+## Juwelier-EP. Erfolg: der `RuneMergePlan`.
+func merge_runes(rune_item_id: String) -> Outcome:
+	var plan := check_rune_merge(rune_item_id)
+	if not plan.is_ok:
+		return plan
+	var merge_plan := plan as RuneMergePlan
+	var skill_type := Skills.SkillType.JEWELCRAFTING
+	var progress := save_data.skills.get_progress(skill_type)
+	var xp_application := game_content.get_level_curve(skill_type).apply_xp(
+		progress.xp, progress.level, merge_plan.xp_reward
+	)
+	var skills := save_data.skills.with_progress(
+		skill_type, SkillProgress.create(xp_application.new_level, xp_application.new_xp)
+	)
+	_replace_save_data(save_data.with_holdings(merge_plan.holdings_after).with_skills(skills))
+	if xp_application.leveled_up:
+		_add_events([GameEvent.level_up(skill_type, xp_application.new_level)] as Array[GameEvent])
+	_request_save()
+	return plan
+
+
 ## Die Runen in den Stäben (ohne Spiel keine).
 func get_staff_runes() -> StaffRunes:
 	if not has_game():
