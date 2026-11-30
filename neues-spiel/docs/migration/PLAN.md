@@ -1001,5 +1001,5 @@ stehen in keinem Commit des Branches.
 - [ ] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
 - [x] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
 - [x] **Etappe 7: Passivbaum-Ansicht** — *neu*
-- [ ] **Etappe 8: Item-Bilder** — *neu*
+- [x] **Etappe 8: Item-Bilder** — *neu*
 - [ ] **Etappe 9: Balancing** — *neu*

@@ -1525,3 +1525,30 @@ Dauer aus gemeinsamen Werten). Geprüft mit `tools/screenshot.gd` in 1920×1080 
   Helligkeit aus der `UiMotionConfig` (`flash_duration_s`, `flash_brightness`), Zahl und Weite der
   Funken aus der `PassiveTreeUiConfig`. Mit „Animationen reduzieren“ nichts davon.
 - Gezeichnet wird nur, was im Fenster liegt (Knoten, Scheiben, Verbindungen).
+
+### Etappe 8: Item-Bilder (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Bilder mit ihrem Behälter skalieren und nie verzerren, keine
+übergroßen Dateien). Geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720 (aktives Raster
+mit gedrehten Teilen, Lager mit allen Ausrüstungsarten und Stäben).
+
+- **Werkzeug und Bilder** kamen vom Nebenbranch `staebe-bilder` (zwei Commits, per Cherry-Pick):
+  `tools/item_art/` (Zeichencode nach CFBTS, statisch typisiert), `tools/bake_item_icons.gd` und 59
+  PNGs unter `assets/items/equipment/` (31 Ausrüstungsteile, 6 Stäbe, 22 Runen; 88 Pixel je Zelle).
+- **Bewusst anders:** Die Formbilder stehen in einer eigenen Datei `item_art_icons.tres`
+  (`ItemIconConfig.equipment_art`), nicht in `item_icon_config.tres`, damit 59 Einträge nicht in
+  der großen Liste landen. Die alten Einträge `equip-head`, `equip-ring` usw. bleiben stehen
+  (unbenutzt außer `equip-frame`).
+- **Bewusst anders:** Der Schalter `inventory_labels` gilt weiter so, wie der Code ihn schon
+  kannte: Schriftzug und Farbe nur für Items **ohne** Bild. Ausrüstung, Stäbe und Runen haben jetzt
+  ein Bild und zeigen es deshalb immer; Rahmen, Taschen und Stationen zeigen weiter ihren
+  Schriftzug. Das PRD nennt den Schalter „Name statt Bild“; so gelesen hätte bei eingeschaltetem
+  Schalter (Standard) niemand die neuen Bilder gesehen. Der Name eines Teils steht im Infokasten.
+- Das Bild dreht und spiegelt sich mit dem Item (`ShapeUtil.build_image_transform`, dieselbe
+  Reihenfolge wie `transform_cells`: erst spiegeln, dann drehen). Formbilder werden weich
+  gezeichnet, die Pixel-Art der Rohstoffe bleibt scharf.
+- Runen-Symbole im Runen-Fenster nutzen jetzt die Bilder; die gezeichnete Form bleibt als Ersatz.
+- Tests: jedes Ausrüstungsteil hat ein eigenes Bild in der Größe seiner Form; in leeren Zellen
+  sind höchstens 2 % der Pixel gezeichnet, in belegten mindestens 2 %.
+- Laut dem Agenten, der gezeichnet hat, am schwächsten: Schultern, Kupferhut, Beinschienen. Im
+  Raster sind sie gut zu erkennen; nachzeichnen ginge über `tools/bake_item_icons.gd`.

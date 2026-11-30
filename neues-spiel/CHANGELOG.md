@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Jedes Ausrüstungsteil, jeder Stab und jede Rune hat ein eigenes gezeichnetes Bild. Im Raster füllt es die ganze Form und dreht und spiegelt sich mit dem Teil
 - Neu: Passivbaum mit Suche (Strg+F): Treffer leuchten, der Rest wird dunkel, daneben steht die Zahl der Treffer
 - Neu: Beim Überfahren eines Knotens zeigt der Baum den kürzesten Weg dorthin und wie viele Punkte er kostet. Ein Linksklick vergibt den ganzen Weg
 - Neu: Der Infokasten eines Knotens zeigt, wie sich Stärke, Schaden pro Sekunde und effektives Leben ändern (grün oder rot)
