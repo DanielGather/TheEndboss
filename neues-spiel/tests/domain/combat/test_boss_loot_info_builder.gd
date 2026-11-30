@@ -133,3 +133,16 @@ func test_every_boss_has_a_loot_page_with_material() -> void:
 		var material := info.find_section("Material nach dem Sieg")
 		assert_not_null(material, encounter.boss_id)
 		assert_ne(material.lines[0].icon_ref, "", encounter.boss_id)
+
+
+func test_every_boss_names_the_rune_he_may_give() -> void:
+	# Neu (PRD Stäbe/Runen/Passivbaum 5.8): 25 %, ab Boss-Stufe 3 auf Stufe 2; auch der Archivar,
+	# der kein Material hat.
+	assert_eq(
+		_texts_of(_build("warlock", 1), "Rune"),
+		["25 % auf eine Unterstützungs-Rune der Stufe 1"] as Array[String]
+	)
+	assert_eq(
+		_texts_of(_build("archivist", 3), "Rune"),
+		["25 % auf eine Unterstützungs-Rune der Stufe 2"] as Array[String]
+	)

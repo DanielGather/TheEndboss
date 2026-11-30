@@ -19,6 +19,26 @@ static func add_sections(
 			info.add_section(section)
 	if encounter.material_loot != null:
 		info.add_section(_build_material(encounter.material_loot, tier, content, texts))
+	if content.runes != null and content.runes.drops != null and content.runes.ui != null:
+		info.add_section(_build_rune(content.runes, tier))
+
+
+## Die Rune, die jeder Boss mit etwas Glück zusätzlich gibt (PRD Stäbe/Runen/Passivbaum 5.8).
+static func _build_rune(catalog: RuneCatalog, tier: int) -> InfoSection:
+	var section := InfoSection.create(catalog.ui.boss_rune_heading, InfoSection.Category.BOSS_LOOT)
+	var rune_text := (
+		catalog
+		. ui
+		. boss_rune_format
+		. format(
+			{
+				"percent": str(roundi(catalog.drops.boss_chance * RuneTexts.PERCENT)),
+				"level": str(catalog.drops.get_boss_level(tier)),
+			}
+		)
+	)
+	section.add(InfoLine.create(rune_text))
+	return section
 
 
 ## Die Teile, die fallen können (Chance über 0), in der Reihenfolge der Tabelle.

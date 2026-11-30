@@ -193,6 +193,10 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 		+ "nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
 	),
 ]
+## Überschrift der Rune in der Beute eines Bosses („i“ der Boss-Auswahl).
+@export var boss_rune_heading: String = "Rune"
+## Die Zeile dazu. Platzhalter: {percent} = Chance, {level} = Stufe der Rune auf dieser Boss-Stufe.
+@export var boss_rune_format: String = "{percent} % auf eine Unterstützungs-Rune der Stufe {level}"
 ## Zeile eines Stabs ohne Eigenschaft.
 @export var info_no_trait_text: String = "Keine Eigenschaft."
 ## Überschrift des Abschnitts der Fertigkeits-Runen.
