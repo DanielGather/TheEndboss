@@ -39,7 +39,8 @@ func test_the_rules_come_from_the_configs() -> void:
 	var text := "\n".join(_texts(rules))
 	assert_string_contains(text, "bis zu 4 Unterstützungs-Runen")
 	assert_string_contains(text, "Runen gibt es in 3 Stufen")
-	assert_string_contains(text, "Beim Warlock heilt jedes Geschoss")
+	# PRD 5.6: Der Hinweis nennt beide Bosse, die sich an Fehlschüssen heilen.
+	assert_string_contains(text, "Warlock und Deathknight heilen sich an jedem Geschoss")
 	assert_false(text.contains("{"), "kein offener Platzhalter")
 
 

@@ -171,8 +171,8 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 		+ "haben einen Preis: weniger Schaden je Geschoss oder eine längere Abklingzeit."
 	),
 	(
-		"Beim Warlock heilt jedes Geschoss, das die Arena verlässt, den Boss: Zusätzliche "
-		+ "Geschosse sind dort ein Risiko."
+		"Warlock und Deathknight heilen sich an jedem Geschoss, das die Arena verlässt, ohne zu "
+		+ "treffen: Zusätzliche Geschosse sind dort ein Risiko."
 	),
 ]
 ## Überschrift des Abschnitts, woher Runen kommen.
