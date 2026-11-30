@@ -21,7 +21,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DangerLabel"
-text = "Wirklich zurücksetzen? Level, Inventar und Ausrüstung gehen unwiderruflich verloren."
+text = "Wirklich zurücksetzen? Alles geht unwiderruflich verloren, auch Level, Passivbaum, Talente und die Statistik."
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="ConfirmBox"]

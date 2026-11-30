@@ -9,7 +9,7 @@ action = 1
 text = "Neustart (Statistiken behalten)"
 
 [node name="QuestionLabel" parent="ConfirmBox" index="0"]
-text = "Wirklich neu starten? Level, Inventar, Ausrüstung und Dungeon-Fortschritt gehen verloren. Spielzeit, Schaden, Kills und Boss-Rekorde bleiben."
+text = "Wirklich neu starten? Alles geht verloren: Level, Passivbaum, Talente, Inventar, Ausrüstung, Freischaltungen und Fortschritt in Dungeons und bei Bossen (wieder Stufe 1). Nur die Statistik bleibt: Spielzeit, Schaden, Kills und je Boss Versuche, Siege und Bestzeit."
 
 [node name="ConfirmButton" parent="ConfirmBox/Buttons" index="0"]
 text = "Ja, neu starten"
