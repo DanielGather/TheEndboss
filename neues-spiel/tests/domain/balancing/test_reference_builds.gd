@@ -110,9 +110,9 @@ func test_the_budget_figure_carries_the_strongest_staff() -> void:
 
 
 func test_no_three_runes_in_any_staff_break_the_budget_of_staff_and_runes() -> void:
-	# Die Figur trägt den Aufbau, der in der Simulation am stärksten ist (Runen, deren Preise sich
-	# nicht stapeln). Nach den Einzel-Faktoren wären die drei Runen mit den höchsten Faktoren noch
-	# stärker; auch damit bleibt jeder Stab mit drei Plätzen im Budget.
+	# Die Figur trägt den Aufbau, der in der Simulation am stärksten ist. Nach den Einzel-Faktoren
+	# wären die drei Runen mit den höchsten Faktoren noch stärker; auch damit bleibt jeder Stab mit
+	# drei Plätzen im Budget.
 	var figure := _figure(_content.balancing.budget_reference_name)
 	var own_staff := figure.staff_item_id
 	var own_quality := figure.staff_quality

@@ -7,5 +7,5 @@ script = ExtResource("1_trait")
 id = &"blood_pact"
 display_name = "Blutpakt"
 description = "Unterstützungs-Runen in diesem Stab haben keinen Schadens- und Abklingzeit-Preis. Dafür kostet jede wirkende Rune {life_price_percent} % deines maximalen Lebens."
-power_dps_factor = 1.47
+power_dps_factor = 1.5
 life_price_percent = 15.0

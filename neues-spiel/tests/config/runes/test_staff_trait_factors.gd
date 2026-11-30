@@ -38,10 +38,14 @@ func test_resonance_gives_choice_not_power() -> void:
 
 
 func test_the_blood_pact_is_the_exception_with_more_damage_for_life() -> void:
-	# Gemessen 1,47 mit drei Runen der Stufe 2; dafür kostet jede Rune Leben (PRD 4.4: „die
-	# Ausnahme mit Absicht“).
+	# Was der Erlass der Preise bringt, hängt von den Runen ab: Gemessen mit sechs Aufbauten aus
+	# drei Runen der Stufe 3 (`measure_runes.gd -- 300 8 "Blutpakt Aufbau"`) liegt der Schaden
+	# zwischen dem 1,07- und dem 1,50-Fachen dessen, was die Faktoren der Runen erwarten lassen.
+	# Die Stärke rechnet mit dem höchsten Wert, damit das Budget kein Aufbau unterläuft. Dafür
+	# kostet jede Rune Leben (PRD 4.4: „die Ausnahme mit Absicht“).
 	var blood_pact := _trait_of("deathknight_staff") as StaffTraitLifePrice
 
+	assert_eq(blood_pact.power_dps_factor, 1.5)
 	assert_gt(blood_pact.power_dps_factor, TARGET + TOLERANCE)
 	assert_gt(blood_pact.life_price_percent, 0.0)
 
