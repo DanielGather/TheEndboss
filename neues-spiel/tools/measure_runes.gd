@@ -32,8 +32,9 @@ const TRAIT_RUNES: Dictionary[String, Array] = {
 	"deathknight_staff": [&"multi_projectile", &"heavy_ember", &"rapid_fire"],
 }
 ## Ganze Aufbauten aus drei Runen der höchsten Stufe (Filter "Aufbau"), gemessen gegen den leeren
-## Stab: So zeigt sich, wie Runen zusammen wirken (ihre Schadens-Preise addieren sich) und wie weit
-## die Aufbauten auseinanderliegen (PRD 9.5). Gemessen im Stab `BUILD_STAFF_ID` ohne Eigenschaft.
+## Stab: So zeigt sich, wie Runen zusammen wirken (ihre Schadens-Preise multiplizieren sich) und
+## wie weit die Aufbauten auseinanderliegen (PRD 9.5). Im Stab `BUILD_STAFF_ID`, ohne
+## Eigenschaft.
 const BUILD_RUNES: Dictionary[String, Array] = {
 	"Aufbau Horde": [&"pierce", &"multi_projectile", &"burst"],
 	"Aufbau Einzelziel": [&"heavy_ember", &"rapid_fire", &"swift_projectiles"],
@@ -162,6 +163,7 @@ func _measure() -> void:
 	print("|---|---|---|---|")
 	var done: Dictionary[SimulatedFighter, Array] = {}
 	var printed: Dictionary[String, bool] = {}
+	var build_strengths: Array[float] = []
 	for pair_name in _pairs:
 		for fighter: SimulatedFighter in _pairs[pair_name]:
 			if done.has(fighter):
@@ -188,6 +190,24 @@ func _measure() -> void:
 		var dungeon := _ratio(with[1], without[1])
 		var mean := boss if _dungeon_runs == 0 else (boss + dungeon) / 2.0
 		print("| %s | %.3f | %.3f | %.3f |" % [pair_name, boss, dungeon, mean])
+		if BUILD_RUNES.has(pair_name) and _dungeon_runs > 0:
+			build_strengths.append(dungeon)
+	if build_strengths.is_empty():
+		return
+	print(
+		(
+			"Stärkster Aufbau im Dungeon: %.1f %% über dem Mittel (erlaubt: %.0f %%, %s)"
+			% [
+				_content.simulation.get_build_spread(build_strengths) * 100.0,
+				_content.simulation.rune_build_max_above_mean * 100.0,
+				(
+					"eingehalten"
+					if _content.simulation.is_build_spread_allowed(build_strengths)
+					else "ÜBERSCHRITTEN"
+				),
+			]
+		)
+	)
 
 
 func _ratio(with: SimulationBatch.Cell, without: SimulationBatch.Cell) -> float:

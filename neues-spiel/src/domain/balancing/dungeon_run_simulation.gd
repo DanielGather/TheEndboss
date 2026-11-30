@@ -41,6 +41,8 @@ var _upgrade_options: Array[AbilityUpgradeOption] = []
 ## Was vor den Upgrades des Laufs auf den Feuerball wirkt (Talente, Schlüsselknoten).
 var _mastery_effects: Array[AbilityUpgradeEffect] = []
 var _position: Vector2
+## Getötete Elites dieses Laufs (`SimulationRunResult.elite_kills`).
+var _elite_kills: int = 0
 var _facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
 var _run_bonuses: AbilityEffectTally = AbilityEffectTally.new()
 var _character_stats: AbilityCharacterStats
@@ -145,6 +147,9 @@ func _step(delta_ms: float) -> void:
 			_vitals.debuffs.apply(debuff)
 	_apply_hits(horde_step.burn_hits)
 	_run.record_deaths(horde_step.deaths)
+	for death in horde_step.deaths:
+		if death.is_elite:
+			_elite_kills += 1
 	_spawner.spawn_splits(horde_step.deaths, _run.get_elapsed_seconds())
 	if not _run.is_running():
 		return
@@ -381,4 +386,5 @@ func _result(timed_out: bool) -> SimulationRunResult:
 		0
 	)
 	result.damage_dealt = _run.get_damage_dealt()
+	result.elite_kills = _elite_kills
 	return result

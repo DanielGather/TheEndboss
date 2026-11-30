@@ -21,6 +21,9 @@ var misses: int
 ## Der ausgeteilte Schaden (PRD Stäbe/Runen/Passivbaum 9.2: für den Vergleich mit und ohne Rune).
 ## Die Simulation setzt ihn nach `create`.
 var damage_dealt: float = 0.0
+## Getötete Elites (nur im Dungeon; für die Rechnung, wie viele Truhen ein Lauf bringt). Die
+## Simulation setzt sie nach `create`.
+var elite_kills: int = 0
 
 
 static func create(
