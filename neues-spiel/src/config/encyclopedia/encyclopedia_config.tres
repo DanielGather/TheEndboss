@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EncyclopediaConfig" format=3]
+[gd_resource type="Resource" script_class="EncyclopediaConfig" format=3 uid="uid://cmf45jec81uxt"]
 
-[ext_resource type="Script" path="res://src/config/encyclopedia/encyclopedia_config.gd" id="1_config"]
-[ext_resource type="Script" path="res://src/config/encyclopedia/encyclopedia_chapter_def.gd" id="2_chapter"]
+[ext_resource type="Script" uid="uid://bgqxekpsbq8i5" path="res://src/config/encyclopedia/encyclopedia_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://bvawab3qgmfhv" path="res://src/config/encyclopedia/encyclopedia_chapter_def.gd" id="2_chapter"]
 [ext_resource type="Resource" path="res://src/config/encyclopedia/encyclopedia_info_config.tres" id="3_info"]
 
 [sub_resource type="Resource" id="first_steps"]

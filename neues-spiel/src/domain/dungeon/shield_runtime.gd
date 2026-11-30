@@ -38,7 +38,8 @@ func advance(
 	delta_ms: float,
 	_player_position: Vector2,
 	_world_size: Vector2,
-	_rng: RandomNumberGenerator
+	_rng: RandomNumberGenerator,
+	_world_origin: Vector2 = Vector2.ZERO
 ) -> void:
 	_ms_since_hit += delta_ms
 	if _ms_since_hit < effect.regen_delay_ms or shield >= max_shield:

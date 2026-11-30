@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://src/config/patch_notes_ui_config.tres" id="10_patch_notes_config"]
 [ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
 [ext_resource type="PackedScene" path="res://src/features/settings/settings_window.tscn" id="12_settings"]
-[ext_resource type="Script" path="res://src/features/main/side_navigation.gd" id="13_side_navigation"]
+[ext_resource type="Script" uid="uid://y4gn0ks27780" path="res://src/features/main/side_navigation.gd" id="13_side_navigation"]
 [ext_resource type="Resource" path="res://src/config/navigation_ui_config.tres" id="14_navigation_config"]
 
 [node name="Main" type="Control" unique_id=483833685]
@@ -26,8 +26,8 @@ script = ExtResource("1_script")
 registry = ExtResource("2_registry")
 placeholder_scene = ExtResource("3_placeholder")
 patch_notes_ui_config = ExtResource("10_patch_notes_config")
-display_config = ExtResource("7_display")
 navigation_ui_config = ExtResource("14_navigation_config")
+display_config = ExtResource("7_display")
 
 [node name="GameLayout" type="HBoxContainer" parent="." unique_id=235165034]
 unique_name_in_owner = true
@@ -39,16 +39,16 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"TightHBox"
 
-[node name="Sidebar" type="PanelContainer" parent="GameLayout"]
+[node name="Sidebar" type="PanelContainer" parent="GameLayout" unique_id=1447138503]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SidebarPanel"
 
-[node name="SidebarBody" type="VBoxContainer" parent="GameLayout/Sidebar"]
+[node name="SidebarBody" type="VBoxContainer" parent="GameLayout/Sidebar" unique_id=1455696318]
 layout_mode = 2
 theme_type_variation = &"WideGapVBox"
 
-[node name="Brand" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody"]
+[node name="Brand" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody" unique_id=348001818]
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
@@ -70,13 +70,13 @@ mouse_filter = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"DimLabel"
 
-[node name="SideNavigation" type="Container" parent="GameLayout/Sidebar/SidebarBody"]
+[node name="SideNavigation" type="Container" parent="GameLayout/Sidebar/SidebarBody" unique_id=1249317587]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("13_side_navigation")
 
-[node name="NavMarker" type="Panel" parent="GameLayout/Sidebar/SidebarBody/SideNavigation"]
+[node name="NavMarker" type="Panel" parent="GameLayout/Sidebar/SidebarBody/SideNavigation" unique_id=1074646711]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -87,7 +87,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
-[node name="SidebarFooter" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody"]
+[node name="SidebarFooter" type="VBoxContainer" parent="GameLayout/Sidebar/SidebarBody" unique_id=1854892414]
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
@@ -109,7 +109,7 @@ layout_mode = 2
 theme_type_variation = &"SideNavButton"
 alignment = 0
 
-[node name="Content" type="MarginContainer" parent="GameLayout"]
+[node name="Content" type="MarginContainer" parent="GameLayout" unique_id=1017836105]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ScreenMargin"

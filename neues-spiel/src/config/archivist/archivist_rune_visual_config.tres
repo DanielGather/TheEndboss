@@ -1,24 +1,10 @@
-[gd_resource type="Resource" script_class="ArchivistRuneVisualConfig" format=3]
+[gd_resource type="Resource" script_class="ArchivistRuneVisualConfig" format=3 uid="uid://h4l1hjlhf12g"]
 
-[ext_resource type="Script" path="res://src/config/archivist/archivist_rune_visual_config.gd" id="visual"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="clip"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Runenfeld_Ruhe.png" id="rest_png"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Runenfeld_Leuchten.png" id="glow_png"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Runenfeld_Explosion.png" id="explosion_png"]
-
-[sub_resource type="Resource" id="rest"]
-script = ExtResource("clip")
-sheet = ExtResource("rest_png")
-frames = Array[int]([1])
-fps = 1.0
-loop = true
-
-[sub_resource type="Resource" id="glow"]
-script = ExtResource("clip")
-sheet = ExtResource("glow_png")
-frames = Array[int]([1, 2, 3, 4])
-fps = 10.0
-loop = true
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="clip"]
+[ext_resource type="Texture2D" uid="uid://desgjodgykq2f" path="res://assets/boss/archivist/arena/Runenfeld_Explosion.png" id="explosion_png"]
+[ext_resource type="Texture2D" uid="uid://cvvxf2xxf0v5a" path="res://assets/boss/archivist/arena/Runenfeld_Leuchten.png" id="glow_png"]
+[ext_resource type="Texture2D" uid="uid://ddoucfajk1jux" path="res://assets/boss/archivist/arena/Runenfeld_Ruhe.png" id="rest_png"]
+[ext_resource type="Script" uid="uid://7xdqcjcjc05e" path="res://src/config/archivist/archivist_rune_visual_config.gd" id="visual"]
 
 [sub_resource type="Resource" id="explosion"]
 script = ExtResource("clip")
@@ -26,6 +12,17 @@ sheet = ExtResource("explosion_png")
 frames = Array[int]([1, 2, 3, 4, 5, 6, 7])
 fps = 14.0
 loop = false
+
+[sub_resource type="Resource" id="glow"]
+script = ExtResource("clip")
+sheet = ExtResource("glow_png")
+frames = Array[int]([1, 2, 3, 4])
+
+[sub_resource type="Resource" id="rest"]
+script = ExtResource("clip")
+sheet = ExtResource("rest_png")
+frames = Array[int]([1])
+fps = 1.0
 
 [resource]
 script = ExtResource("visual")

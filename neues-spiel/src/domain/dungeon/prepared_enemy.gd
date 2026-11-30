@@ -21,6 +21,7 @@ static func build(
 	elite_rng: RandomNumberGenerator
 ) -> PreparedEnemy:
 	var prepared := PreparedEnemy.new()
+	is_elite = is_elite and content.get_enemy(enemy_id).can_become_elite()
 	var affixes: Array[AffixDef] = []
 	if is_elite:
 		affixes = EliteRoll.roll_affixes(

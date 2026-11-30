@@ -11,13 +11,16 @@ enum Sweep { LEFT_TO_RIGHT, RIGHT_TO_LEFT, TOP_TO_BOTTOM, BOTTOM_TO_TOP }
 const COARSEN_STEP: float = 1.1
 
 
-## Der bedeckte Bereich: `cover_size` um `center`, in die Welt geschoben (nie größer als sie).
-static func build_area(center: Vector2, cover_size: Vector2, world_size: Vector2) -> Rect2:
+## Der bedeckte Bereich: `cover_size` um `center`, in die Welt geschoben (nie größer als sie). Die
+## Welt reicht von `origin` bis `origin + world_size` (der Spielbereich, `PlayArea`).
+static func build_area(
+	center: Vector2, cover_size: Vector2, world_size: Vector2, origin: Vector2 = Vector2.ZERO
+) -> Rect2:
 	var size := Vector2(minf(cover_size.x, world_size.x), minf(cover_size.y, world_size.y))
-	var corner := center - size / 2.0
+	var corner := center - origin - size / 2.0
 	corner.x = clampf(corner.x, 0.0, world_size.x - size.x)
 	corner.y = clampf(corner.y, 0.0, world_size.y - size.y)
-	return Rect2(corner, size)
+	return Rect2(origin + corner, size)
 
 
 ## Die Mitten der Meteore: ein gleichmäßiges Raster über `area` mit etwa `spacing` Abstand,

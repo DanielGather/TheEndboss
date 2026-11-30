@@ -1,29 +1,15 @@
-[gd_resource type="Resource" script_class="ArchivistVisualConfig" format=3]
+[gd_resource type="Resource" script_class="ArchivistVisualConfig" format=3 uid="uid://bva0qjmw6js20"]
 
-[ext_resource type="Script" path="res://src/config/archivist/archivist_visual_config.gd" id="visual"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="clip"]
-[ext_resource type="Script" path="res://src/config/health_bar_config.gd" id="bar"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Idle.png" id="Idle"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Walk.png" id="Walk"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Attack01.png" id="Attack01"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Attack02.png" id="Attack02"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Attack03.png" id="Attack03"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Hurt.png" id="Hurt"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Death.png" id="Death"]
-
-[sub_resource type="Resource" id="idle"]
-script = ExtResource("clip")
-sheet = ExtResource("Idle")
-frames = Array[int]([1, 2, 3, 4, 5, 6])
-fps = 6.0
-loop = true
-
-[sub_resource type="Resource" id="walk"]
-script = ExtResource("clip")
-sheet = ExtResource("Walk")
-frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
-fps = 10.0
-loop = true
+[ext_resource type="Texture2D" uid="uid://cir0lj0n12atg" path="res://assets/boss/archivist/Archivar_Attack01.png" id="Attack01"]
+[ext_resource type="Texture2D" uid="uid://bpawppo3jq3ug" path="res://assets/boss/archivist/Archivar_Attack02.png" id="Attack02"]
+[ext_resource type="Texture2D" uid="uid://boxknv8t4x2qf" path="res://assets/boss/archivist/Archivar_Attack03.png" id="Attack03"]
+[ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="bar"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="clip"]
+[ext_resource type="Texture2D" uid="uid://spde4tmdxs06" path="res://assets/boss/archivist/Archivar_Death.png" id="Death"]
+[ext_resource type="Texture2D" uid="uid://bmy3notpuqyxf" path="res://assets/boss/archivist/Archivar_Hurt.png" id="Hurt"]
+[ext_resource type="Texture2D" uid="uid://d1rwk6uoh7bjn" path="res://assets/boss/archivist/Archivar_Idle.png" id="Idle"]
+[ext_resource type="Script" uid="uid://da7re1n1sujwi" path="res://src/config/archivist/archivist_visual_config.gd" id="visual"]
+[ext_resource type="Texture2D" uid="uid://dl5oqp7o4btmm" path="res://assets/boss/archivist/Archivar_Walk.png" id="Walk"]
 
 [sub_resource type="Resource" id="attack01"]
 script = ExtResource("clip")
@@ -32,26 +18,12 @@ frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 fps = 14.0
 loop = false
 
-[sub_resource type="Resource" id="rune_hold"]
-script = ExtResource("clip")
-sheet = ExtResource("Attack01")
-frames = Array[int]([4])
-fps = 1.0
-loop = true
-
 [sub_resource type="Resource" id="attack02"]
 script = ExtResource("clip")
 sheet = ExtResource("Attack02")
 frames = Array[int]([1, 2, 3, 4, 5])
 fps = 12.0
 loop = false
-
-[sub_resource type="Resource" id="channel"]
-script = ExtResource("clip")
-sheet = ExtResource("Attack02")
-frames = Array[int]([6, 7, 8, 9])
-fps = 8.0
-loop = true
 
 [sub_resource type="Resource" id="attack02_end"]
 script = ExtResource("clip")
@@ -60,26 +32,11 @@ frames = Array[int]([10, 11, 12])
 fps = 12.0
 loop = false
 
-[sub_resource type="Resource" id="shield_up"]
+[sub_resource type="Resource" id="channel"]
 script = ExtResource("clip")
-sheet = ExtResource("Attack03")
-frames = Array[int]([1, 2, 3, 4])
-fps = 4.0
-loop = false
-
-[sub_resource type="Resource" id="shield_loop"]
-script = ExtResource("clip")
-sheet = ExtResource("Attack03")
-frames = Array[int]([5, 6, 7, 8])
+sheet = ExtResource("Attack02")
+frames = Array[int]([6, 7, 8, 9])
 fps = 8.0
-loop = true
-
-[sub_resource type="Resource" id="hurt"]
-script = ExtResource("clip")
-sheet = ExtResource("Hurt")
-frames = Array[int]([1, 2, 3, 4])
-fps = 14.0
-loop = false
 
 [sub_resource type="Resource" id="death"]
 script = ExtResource("clip")
@@ -98,14 +55,45 @@ fill_color = Color(0.9098039, 0.6901961, 0.2901961, 1)
 shows_value = true
 value_font_size_px = 14
 
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("clip")
+sheet = ExtResource("Hurt")
+frames = Array[int]([1, 2, 3, 4])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("clip")
+sheet = ExtResource("Idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
+[sub_resource type="Resource" id="rune_hold"]
+script = ExtResource("clip")
+sheet = ExtResource("Attack01")
+frames = Array[int]([4])
+fps = 1.0
+
+[sub_resource type="Resource" id="shield_loop"]
+script = ExtResource("clip")
+sheet = ExtResource("Attack03")
+frames = Array[int]([5, 6, 7, 8])
+fps = 8.0
+
+[sub_resource type="Resource" id="shield_up"]
+script = ExtResource("clip")
+sheet = ExtResource("Attack03")
+frames = Array[int]([1, 2, 3, 4])
+fps = 4.0
+loop = false
+
+[sub_resource type="Resource" id="walk"]
+script = ExtResource("clip")
+sheet = ExtResource("Walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
 [resource]
 script = ExtResource("visual")
-frame_size = 100
-scale = 3.0
-anchor_px = Vector2(50, 40)
-muzzle_px = Vector2(18, -5)
-sigil_px = Vector2(5, -44)
-stationary_speed_threshold = 1.0
 idle = SubResource("idle")
 walk = SubResource("walk")
 attack01 = SubResource("attack01")
@@ -117,6 +105,4 @@ shield_up = SubResource("shield_up")
 shield_loop = SubResource("shield_loop")
 hurt = SubResource("hurt")
 death = SubResource("death")
-attack01_release_frame = 7
-hurt_cooldown_ms = 600.0
 health_bar = SubResource("health_bar")

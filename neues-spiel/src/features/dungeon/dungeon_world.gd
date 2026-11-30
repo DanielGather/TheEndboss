@@ -129,6 +129,7 @@ var _relic_damage: Dictionary[DungeonAbility.Id, DamageBonusEffect] = {}
 var _ability_character_stats: AbilityCharacterStats = null
 var _current_wave: int = 0
 var _level_ups: DungeonLevelUps = null
+var _arena: DungeonArena = null
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _floor: ColorRect = %Floor
@@ -160,11 +161,7 @@ func _ready() -> void:
 			_rng.randomize()
 	_elite_rng = RandomNumberGenerator.new()
 	_elite_rng.seed = _rng.seed + 1
-	_floor.position = Vector2.ZERO
-	_floor.size = _config.world_size
-	_floor.color = _config.background_color
-	_letterbox_fill.color = _config.letterbox_color
-	_camera.position = _config.world_size / 2.0
+	_arena = DungeonArena.create(_config, _camera, _floor, _letterbox_fill)
 	_player.place_at(_config.player_start)
 	_horde = EnemyHorde.new()
 	_numbers = DungeonDamageNumbers.create(_damage_numbers, damage_number_scene)
@@ -196,6 +193,7 @@ func _ready() -> void:
 		_rng.seed
 	)
 	_loot.set_run(_dungeon, _tier, _modifiers, GameState.get_meta_progression().loot_pity)
+	(%Magnets as DungeonMagnets).play_area = _horde.play_area
 	_loot.run_modifiers = run_modifiers
 	_relic_behaviors = DungeonRelicBehaviors.create(
 		run_modifiers,
@@ -241,6 +239,8 @@ func _ready() -> void:
 	_blink = DungeonBlink.create(
 		_config.blink, _player, _vitals, _config.world_size, _behaviors.actives
 	)
+	_blink.play_area = _horde.play_area
+	_fireball.play_area = _horde.play_area
 	_ability_list.set_trailing(%BlinkBar as AbilityBar)
 	GameState.stats_changed.connect(_refresh_stats)
 	_player_health_bar.setup(player_combat_config.health_bar)
@@ -395,9 +395,9 @@ func is_paused() -> bool:
 	return _pause_menu.visible
 
 
-## Passt die ganze Welt in eine Fläche dieser Größe ein (keine Kamera-Verfolgung, PRD 4).
+## Passt die ganze Welt in eine Fläche dieser Größe ein (Kamera-Verfolgung nur auf der Karte).
 func fit_camera_to(view_size: Vector2) -> void:
-	_camera.fit_to(view_size, _config.world_size)
+	_arena.fit_camera_to(view_size)
 
 
 ## Schaltet die Hitboxen von Figur, Gegnern, Pfeilen und Feuerbällen um. Im Release-Build tut es
@@ -534,7 +534,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_wave()
 	_update_overtime()
 	_update_boss()
-	_player.advance(delta_ms, _read_movement_input(), _move_speed, _config.world_size)
+	_player.advance_in(delta_ms, _read_movement_input(), _move_speed, _horde.play_area.rect)
 	_vitals.tick(delta_ms)
 	PhoenixRevive.advance_recharge(_run_bonuses, _run.get_leveling().get_upgrades(), delta_ms)
 	_blink.ability.tick(delta_ms)
@@ -611,7 +611,7 @@ func _on_endless_finish_requested() -> void:
 ## Die Figur ist tot (`updateDeathSequence`): Sie spielt ihren Tod; Gegner und Feuerbälle laufen
 ## weiter, treffen die Figur nicht mehr (ihr Schaden zählt nicht), Kills zählen weiter.
 func _run_dying_frame(delta_ms: float) -> void:
-	_player.advance(delta_ms, Vector2.ZERO, _move_speed, _config.world_size)
+	_player.advance_in(delta_ms, Vector2.ZERO, _move_speed, _horde.play_area.rect)
 	if not _player.config.death_freezes_world:
 		var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 		_run.record_deaths(step.deaths)
@@ -803,7 +803,8 @@ func _make_ability_frame() -> AbilityFrame:
 		_run_bonuses,
 		_player.position,
 		_config.world_size,
-		_rng
+		_rng,
+		_horde.play_area.get_origin()
 	)
 
 
@@ -886,6 +887,7 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 		_horde, _rng, _elite_rng, _content, _dungeon, tier, _enemy_scaling, _modifiers, boss_hook
 	)
 	_spawner.apply_spawn_rate_mult(_run_modifiers.spawn_rate_mult)
+	_horde.play_area = _arena.prepare(_dungeon, _player.position, _rng.seed)
 	if _vitals != null:
 		_refresh_stats()
 
@@ -926,6 +928,8 @@ func _finish() -> void:
 
 
 func _update_views() -> void:
+	_arena.follow(_player.position)
+	_enemies.depth_origin_y = _arena.get_depth_origin_y()
 	_update_player_view()
 	(%BlinkBar as AbilityBar).show_cooldown(
 		AbilityBarSlotDef.Ability.BLINK, _blink.ability.cooldown
@@ -965,9 +969,7 @@ func _build_ability_infos() -> Array[AbilityInfo]:
 
 ## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y), Leiste auf der Körpermitte.
 func _update_player_view() -> void:
-	_player.z_index = clampi(
-		roundi(_player.get_foot_y()), -EnemyView.MAX_Z_INDEX, EnemyView.MAX_Z_INDEX
-	)
+	_player.z_index = _arena.get_z_index(_player.get_foot_y())
 	_player_health_bar.position = _player.position
 	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
 	var is_flickering_out := _vitals.is_flickering_out(

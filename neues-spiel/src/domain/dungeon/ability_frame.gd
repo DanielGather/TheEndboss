@@ -14,6 +14,9 @@ var run_bonuses: AbilityEffectTally
 var player_position: Vector2
 ## Die Größe der Welt.
 var world_size: Vector2
+## Die linke obere Ecke der Welt (des Spielbereichs, `PlayArea`; auf der unendlichen Karte läuft
+## er mit der Figur).
+var world_origin: Vector2 = Vector2.ZERO
 ## Der Zufall des Laufs.
 var rng: RandomNumberGenerator
 
@@ -24,7 +27,8 @@ static func create(
 	frame_run_bonuses: AbilityEffectTally,
 	frame_player_position: Vector2,
 	frame_world_size: Vector2,
-	frame_rng: RandomNumberGenerator
+	frame_rng: RandomNumberGenerator,
+	frame_world_origin: Vector2 = Vector2.ZERO
 ) -> AbilityFrame:
 	var frame := AbilityFrame.new()
 	frame.character_stats = frame_character_stats
@@ -33,4 +37,5 @@ static func create(
 	frame.player_position = frame_player_position
 	frame.world_size = frame_world_size
 	frame.rng = frame_rng
+	frame.world_origin = frame_world_origin
 	return frame

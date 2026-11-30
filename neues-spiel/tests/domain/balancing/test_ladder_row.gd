@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD Balancing-Leiter 10): Die Balancing-Leiter rechnet je Referenzfigur eine Zelle je
 # Dungeon-Stufe (mit Dungeon-Gewichtung, wie die Stufenwahl) und je Boss-Stufe (volle Endwerte).
-# Echter Inhalt: 5 Figuren, Krypta 4 Stufen, 3 Bosse mit je 4 Stufen; Warlock Stufe 1 Ziel 150.
+# Echter Inhalt: 5 Figuren, Krypta und Friedhof je 4 Stufen, 3 Bosse mit je 4 Stufen; Warlock
+# Stufe 1 Ziel 150.
 
 var _content: GameContent
 
@@ -16,14 +17,15 @@ func test_every_figure_gets_one_cell_per_dungeon_and_boss_tier() -> void:
 
 	assert_eq(rows.size(), 6, "mit Deathknight-Gear (PRD Boss2 Etappe 7)")
 	assert_eq(rows[0].figure.display_name, "Kein Gear")
-	assert_eq(rows[0].cells.size(), 4 + 3 * 4)
+	assert_eq(rows[0].cells.size(), 4 + 4 + 3 * 4)
 	assert_eq(rows[0].cells[0].content_name, "Krypta 1")
-	assert_eq(rows[0].cells[4].content_name, "Warlock 1")
+	assert_eq(rows[0].cells[4].content_name, "Friedhof 1")
+	assert_eq(rows[0].cells[8].content_name, "Warlock 1")
 
 
 func test_a_boss_cell_compares_the_full_power_with_the_target_of_the_tier() -> void:
 	var fresh := LadderRow.build_all(_content)[0]
-	var warlock_one := fresh.cells[4]
+	var warlock_one := fresh.cells[8]
 
 	assert_eq(fresh.power, 100.0)
 	assert_eq(warlock_one.target_power, 150.0)

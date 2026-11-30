@@ -7,6 +7,7 @@ extends GutTest
 
 const CONFIG_DIRECTORY: String = "res://src/config/dungeon"
 const CONFIG_PATH: String = "res://src/config/dungeon/skeleton_melee_sprite.tres"
+const GHOUL_PATH: String = "res://src/config/dungeon/ghoul_sprite.tres"
 
 
 func test_all_melee_sprite_files_are_valid() -> void:
@@ -55,6 +56,43 @@ func test_the_real_config_has_the_values_of_the_reference() -> void:
 	assert_eq(config.hitbox_radius_px, 8.0)
 	assert_eq(config.hitbox_offset_px, Vector2(0.0, -7.0))
 	assert_false(config.shadow_enabled)
+
+
+func test_the_ghoul_has_the_values_of_its_pixel_sheets() -> void:
+	# Ghul (Wunsch von Daniel vom 29.11.2026, am selben Tag von den geglätteten HD-Sheets auf
+	# Pixel-Art umgestellt): Sheets mit 150 px je Bild, Skalierung 2 (auf dem Bildschirm so groß wie
+	# vorher 300 px mal 1), Anker (75, 85.5), Walk 8 Bilder Schleife, Schlag 8 Bilder einmal mit
+	# Treffer bei Bild 5. Keine Todes-Animation: Bild 1 des Walk-Sheets, liegt 0 ms und wird nur
+	# ausgeblendet. Pixel-Art, also nicht geglättet. Hitbox wie vorher, in Pixeln des Sheets halbiert:
+	# Körper etwa 25 x 35 px, Mitte 16,5 px über dem Fuß.
+	var config := load(GHOUL_PATH) as MeleeSpriteDef
+	assert_not_null(config, "%s lässt sich nicht als MeleeSpriteDef laden" % GHOUL_PATH)
+	if config == null:
+		return
+
+	assert_eq(config.frame_size, 150)
+	assert_eq(config.scale, 2.0)
+	assert_eq(config.anchor_px, Vector2(75.0, 85.5))
+	assert_eq(config.walk.sheet.resource_path, "res://assets/enemies/ghoul/ghoul_walk_gk.png")
+	assert_eq(config.walk.frames, [1, 2, 3, 4, 5, 6, 7, 8] as Array[int])
+	assert_true(config.walk.loop)
+	assert_eq(config.attack.sheet.resource_path, "res://assets/enemies/ghoul/ghoul_attack_gk.png")
+	assert_eq(config.attack.frames, [1, 2, 3, 4, 5, 6, 7, 8] as Array[int])
+	assert_false(config.attack.loop)
+	assert_eq(config.attack_hit_frame, 5)
+	assert_eq(config.death.sheet.resource_path, "res://assets/enemies/ghoul/ghoul_walk_gk.png")
+	assert_eq(config.death.frames, [1] as Array[int])
+	assert_false(config.death.loop)
+	assert_eq(config.corpse_linger_ms, 0)
+	assert_gt(config.corpse_fade_out_ms, 0, "der Ghul blendet aus")
+	assert_false(config.smooth_filter)
+	assert_eq(config.hitbox_radius_px, 12.5)
+	assert_eq(config.hitbox_offset_px, Vector2(0.0, -16.5))
+
+
+func test_pixel_art_enemies_stay_unsmoothed() -> void:
+	assert_false((load(CONFIG_PATH) as MeleeSpriteDef).smooth_filter)
+	assert_false(EnemySpriteFixture.build_melee().smooth_filter, "Ausgangswert: aus")
 
 
 func test_the_hit_frame_must_lie_in_the_attack_clip() -> void:

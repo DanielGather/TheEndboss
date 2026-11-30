@@ -139,3 +139,25 @@ Von Daniel abgelegt. Ein Einzelbild 1254 × 1254 px, RGBA, Pixel-Art-Stil. Das P
 |---|---|---|---|
 | `items/schatztruhe.png` | 1254×1254 | 1 | `ChestRevealConfig.texture` (Ausschnitt) |
 | `items/schatztruhe_64.png` | 64×59 | 1 | `ChestPickupConfig.texture`, 44 px hoch |
+
+## Seuchen-Ghul (`assets/enemies/ghoul_elite/`, Spucker)
+
+Drei Sheets mit je 8 Bildern à 300×300 px, `scale` 2, Anker (150, 200), Filter Nearest (`smooth_filter` aus). Config: `src/config/dungeon/plague_ghoul_sprite.tres` (`SpitterSpriteDef`).
+
+| Datei | Clip | Hinweis |
+|---|---|---|
+| `ghoul_elite_walk_gk.png` | `walk`, Schleife | |
+| `ghoul_elite_cast_gk.png` | `cast`, einmal | Bilder 2–4 Ausholen, Bild 5 Spucken (`release_frame` 5), 7–8 Zurück |
+| `ghoul_elite_death_gk.png` | `death`, einmal | |
+
+Maul im Spuckbild: `mouth_offset_px` (28, −41) vom Anker, x beim Blick nach links gespiegelt. Hitbox Radius 28, Versatz (0, −45). Klumpen, Spritzer und Pfütze sind keine Bilder, sondern gezeichnet (`SlimeView`, Werte in `SlimeVisualConfig`).
+
+## Friedhof-Karte (`assets/maps/graveyard/`, PRD_Dungeon2_Friedhof)
+
+Selbst erzeugt mit `tools/graveyard_art/generate_graveyard_art.py` (Python, numpy, Pillow; Aufruf ohne Argumente schreibt alle Bilder neu und gibt die Fußpunkte aus). Pixel-Art wie die Figuren: in Weltgröße gezeichnet, dann auf ein Drittel verkleinert, auf eine kleine Palette reduziert (Boden 28, je Deko 16 Farben), harte Kontur und mit Nearest dreifach vergrößert. Ein Kunstpixel = 3 Weltpixel (Maßstab der Figuren); Deko ohne eigene Skalierung (`scale` 1), Filter Nearest (`InfiniteMapDef.smooth_filter` aus).
+
+| Datei | Bild (px) | Config |
+|---|---|---|
+| `graveyard_ground.png` | 768×2304 (8×24 Kacheln à 96 px = 32 Kunstpixel) | `graveyard_tile_set.tres`; Zeilen 0–7 periodisches Grundmuster 8×8, Zeilen 8–23 zwei Varianten-Blöcke (`InfiniteMapDef.variant_count` 3 = Grundmuster + 2) |
+| `grave_*.png`, `barrel*.png`, `crate.png`, `dead_tree*.png`, `candles.png` | Einzelbilder, Fußpunkt je Bild in `MapDecorationDef.anchor_px` | `graveyard_map.tres`, stehend (`upright`, Tiefe nach Fußpunkt) |
+| `grass_tuft*.png`, `leaf_pile.png`, `skull_bones.png`, `mushrooms.png`, `patch_*.png`, `puddle.png` | Einzelbilder | `graveyard_map.tres`, flach (unter allen Figuren) |

@@ -23,6 +23,7 @@ var _boss_hook: BossHook
 var _pity: PityState
 var _numbers: DungeonDamageNumbers
 var _world_size: Vector2
+var _dungeon_config: DungeonConfig
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _timer: TreasureGoblinSpawnTimer
 var _killed_count: int = 0
@@ -52,6 +53,7 @@ static func create(
 	goblin._pity = pity
 	goblin._numbers = numbers
 	goblin._world_size = content.dungeon_config.world_size
+	goblin._dungeon_config = content.dungeon_config
 	goblin._rng.seed = run_seed + SEED_OFFSET
 	var account := GameState.get_account_stats()
 	var is_guaranteed := TreasureGoblinSpawnTimer.is_guaranteed_for(
@@ -128,10 +130,16 @@ func _spawn(player_position: Vector2, elapsed_s: float) -> void:
 	var goblin_def := template.duplicate() as TreasureGoblinDef
 	goblin_def.hp = reference.hp * template.hp_factor
 	goblin_def.xp_reward = roundi(elite_reference.xp_reward * template.xp_factor)
+	var area := _horde.get_play_area(_dungeon_config)
 	var spawn_position := TreasureGoblinFlee.pick_target(
-		player_position, _world_size, template.edge_margin_px, template.target_jitter_px, _rng
+		player_position,
+		_world_size,
+		template.edge_margin_px,
+		template.target_jitter_px,
+		_rng,
+		area.get_origin()
 	)
 	var goblin := _horde.spawn(goblin_def, spawn_position, _rng) as TreasureGoblinDungeonEnemy
-	goblin.prepare(_world_size, _rng.randi())
+	goblin.prepare(_world_size, _rng.randi(), area if area.follows_player else null)
 	goblin.has_entered_world = true
 	AudioService.play(SoundEvent.Id.GOBLIN_SPAWN)

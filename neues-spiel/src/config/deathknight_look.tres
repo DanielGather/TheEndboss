@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DeathknightLook" format=3]
+[gd_resource type="Resource" script_class="DeathknightLook" format=3 uid="uid://ba2a5bi3q7guw"]
 
 [ext_resource type="Script" uid="uid://drnx6wribiaxh" path="res://src/config/deathknight_look.gd" id="1_look"]
 [ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="2_clip"]
@@ -9,38 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://y0pmvniuvc2u" path="res://assets/boss/deathknight/Black Knight_C_Attack01.png" id="7_attack1"]
 [ext_resource type="Texture2D" uid="uid://brs4k0fv2hqqc" path="res://assets/boss/deathknight/Black Knight_C_Attack02.png" id="8_attack2"]
 [ext_resource type="Texture2D" uid="uid://bfb2f0ij1cktk" path="res://assets/boss/deathknight/Black Knight_C_Attack03(No beam effects).png" id="9_attack3"]
-
-[sub_resource type="Resource" id="Resource_idle"]
-script = ExtResource("2_clip")
-sheet = ExtResource("3_idle")
-frames = Array[int]([1, 2, 3, 4, 5, 6])
-fps = 6.0
-
-[sub_resource type="Resource" id="Resource_walk"]
-script = ExtResource("2_clip")
-sheet = ExtResource("4_walk")
-frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
-
-[sub_resource type="Resource" id="Resource_hurt"]
-script = ExtResource("2_clip")
-sheet = ExtResource("5_hurt")
-frames = Array[int]([1, 2, 3, 4])
-fps = 12.0
-loop = false
-
-[sub_resource type="Resource" id="Resource_death"]
-script = ExtResource("2_clip")
-sheet = ExtResource("6_death")
-frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-fps = 8.0
-loop = false
-
-[sub_resource type="Resource" id="Resource_charge_windup"]
-script = ExtResource("2_clip")
-sheet = ExtResource("8_attack2")
-frames = Array[int]([1, 2, 3, 4])
-fps = 4.0
-loop = false
 
 [sub_resource type="Resource" id="Resource_charge_dash"]
 script = ExtResource("2_clip")
@@ -53,6 +21,20 @@ script = ExtResource("2_clip")
 sheet = ExtResource("8_attack2")
 frames = Array[int]([6, 7, 8, 9])
 fps = 5.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_charge_windup"]
+script = ExtResource("2_clip")
+sheet = ExtResource("8_attack2")
+frames = Array[int]([1, 2, 3, 4])
+fps = 4.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_death"]
+script = ExtResource("2_clip")
+sheet = ExtResource("6_death")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+fps = 8.0
 loop = false
 
 [sub_resource type="Resource" id="Resource_grip_aim"]
@@ -69,12 +51,30 @@ frames = Array[int]([5, 6, 7, 8])
 fps = 12.0
 loop = false
 
+[sub_resource type="Resource" id="Resource_hurt"]
+script = ExtResource("2_clip")
+sheet = ExtResource("5_hurt")
+frames = Array[int]([1, 2, 3, 4])
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="Resource_idle"]
+script = ExtResource("2_clip")
+sheet = ExtResource("3_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
 [sub_resource type="Resource" id="Resource_nova"]
 script = ExtResource("2_clip")
 sheet = ExtResource("9_attack3")
 frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
 fps = 2.6
 loop = false
+
+[sub_resource type="Resource" id="Resource_walk"]
+script = ExtResource("2_clip")
+sheet = ExtResource("4_walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
 
 [resource]
 script = ExtResource("1_look")

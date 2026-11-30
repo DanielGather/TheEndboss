@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SpitterSpriteDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="1_clip"]
+[ext_resource type="Script" path="res://src/config/dungeon/spitter_sprite_def.gd" id="2_spitter"]
+[ext_resource type="Texture2D" uid="uid://jrley5w3f4ts" path="res://assets/enemies/ghoul_elite/ghoul_elite_walk_gk.png" id="3_walk"]
+[ext_resource type="Texture2D" uid="uid://7qv8nfbot54h" path="res://assets/enemies/ghoul_elite/ghoul_elite_cast_gk.png" id="4_cast"]
+[ext_resource type="Texture2D" uid="uid://c0j2xj8vbysa2" path="res://assets/enemies/ghoul_elite/ghoul_elite_death_gk.png" id="5_death"]
+
+[sub_resource type="Resource" id="walk_clip"]
+script = ExtResource("1_clip")
+sheet = ExtResource("3_walk")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+
+[sub_resource type="Resource" id="cast_clip"]
+script = ExtResource("1_clip")
+sheet = ExtResource("4_cast")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+loop = false
+
+[sub_resource type="Resource" id="death_clip"]
+script = ExtResource("1_clip")
+sheet = ExtResource("5_death")
+frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
+loop = false
+
+[resource]
+script = ExtResource("2_spitter")
+cast = SubResource("cast_clip")
+release_frame = 5
+mouth_offset_px = Vector2(28, -41)
+frame_size = 300
+scale = 2.0
+anchor_px = Vector2(150, 200)
+walk = SubResource("walk_clip")
+death = SubResource("death_clip")
+hitbox_radius_px = 28.0
+hitbox_offset_px = Vector2(0, -45)

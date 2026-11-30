@@ -25,7 +25,8 @@ extends RefCounted
 const MAX_PLACEMENT_ATTEMPTS: int = 20
 
 
-## Eine Platzierung mit Würfen aus `rng`. Die Welt reicht von (0, 0) bis `world_size`.
+## Eine Platzierung mit Würfen aus `rng`. Die Welt reicht von `origin` bis `origin + world_size`
+## (der Spielbereich, `PlayArea`).
 ## `existing_meteors` sind bestehende und schon platzierte Meteore (Mitte und Radius).
 static func find_valid(
 	player_position: Vector2,
@@ -34,7 +35,8 @@ static func find_valid(
 	world_size: Vector2,
 	existing_meteors: Array[CircleHitbox],
 	max_overlap_fraction: float,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	origin: Vector2 = Vector2.ZERO
 ) -> Vector2:
 	var rolls: Array[Vector2] = []
 	for attempt in MAX_PLACEMENT_ATTEMPTS:
@@ -48,7 +50,8 @@ static func find_valid(
 		meteor_radius_px,
 		world_size,
 		existing_meteors,
-		max_overlap_fraction
+		max_overlap_fraction,
+		origin
 	)
 
 
@@ -65,13 +68,16 @@ static func place_from_rolls(
 	meteor_radius_px: float,
 	world_size: Vector2,
 	existing_meteors: Array[CircleHitbox],
-	max_overlap_fraction: float
+	max_overlap_fraction: float,
+	origin: Vector2 = Vector2.ZERO
 ) -> Vector2:
 	var min_corner := Vector2(meteor_radius_px, meteor_radius_px)
 	var max_corner := Vector2(
 		maxf(min_corner.x, world_size.x - meteor_radius_px),
 		maxf(min_corner.y, world_size.y - meteor_radius_px)
 	)
+	min_corner += origin
+	max_corner += origin
 
 	var on_screen_fallback: Variant = null
 	for attempt in mini(rolls.size(), MAX_PLACEMENT_ATTEMPTS):

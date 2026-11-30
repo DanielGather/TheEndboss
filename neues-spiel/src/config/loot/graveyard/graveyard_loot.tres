@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DungeonLootConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/loot/dungeon_loot_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_table"]
+[ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_elite_bonus.tres" id="3_elite"]
+[ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_treasure_goblin.tres" id="4_goblin"]
+[ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_chest_bronze.tres" id="5_bronze"]
+[ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_chest_silver.tres" id="6_silver"]
+[ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_chest_gold.tres" id="7_gold"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_bronze_consumables.tres" id="8_consumables_bronze"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_silver_consumables.tres" id="9_consumables_silver"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_gold_consumables.tres" id="10_consumables_gold"]
+
+[resource]
+script = ExtResource("1_config")
+elite_bonus_table = ExtResource("3_elite")
+treasure_goblin_table = ExtResource("4_goblin")
+bronze_chest_tables = Array[ExtResource("2_table")]([ExtResource("5_bronze"), ExtResource("8_consumables_bronze")])
+silver_chest_tables = Array[ExtResource("2_table")]([ExtResource("6_silver"), ExtResource("9_consumables_silver")])
+gold_chest_tables = Array[ExtResource("2_table")]([ExtResource("7_gold"), ExtResource("10_consumables_gold")])

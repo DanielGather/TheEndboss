@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="LootTableDef" format=3 uid="uid://dd5t8n8b4178k"]
 
-[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_swwst"]
-[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_ci3x4"]
+[ext_resource type="Script" uid="uid://ccwc672guphxg" path="res://src/config/loot/loot_entry_def.gd" id="1_swwst"]
+[ext_resource type="Script" uid="uid://bdqgxgrycskm2" path="res://src/config/loot/loot_table_def.gd" id="2_ci3x4"]
 
 [sub_resource type="Resource" id="Resource_175rg"]
 script = ExtResource("1_swwst")

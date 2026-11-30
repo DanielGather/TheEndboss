@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="SpitterEnemyDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/item_drop_def.gd" id="1_drop"]
+[ext_resource type="Script" path="res://src/config/dungeon/spitter_enemy_def.gd" id="2_spitter"]
+[ext_resource type="Script" path="res://src/config/dungeon/slime_visual_config.gd" id="3_visuals"]
+[ext_resource type="Resource" path="res://src/config/dungeon/plague_ghoul_sprite.tres" id="4_sprite"]
+
+[sub_resource type="Resource" id="drop_ore"]
+script = ExtResource("1_drop")
+item_id = "raw_ore_iron"
+drop_chance_percent = 30.0
+quantity_min = 2
+quantity_max = 4
+
+[sub_resource type="Resource" id="drop_ingot"]
+script = ExtResource("1_drop")
+item_id = "ingot_iron"
+drop_chance_percent = 0.5
+gets_tier_bonus = false
+
+[sub_resource type="Resource" id="slime_visuals"]
+script = ExtResource("3_visuals")
+
+[resource]
+script = ExtResource("2_spitter")
+spit_range_px = 600.0
+preferred_range_px = 450.0
+attack_cooldown_ms = 3500.0
+glob_damage = 15.0
+glob_flight_ms = 700.0
+glob_arc_height_px = 120.0
+glob_hit_radius_px = 30.0
+puddle_radius_px = 90.0
+puddle_duration_ms = 2000.0
+puddle_damage_per_second = 15.0
+puddle_tick_ms = 250.0
+sprite = ExtResource("4_sprite")
+slime_visuals = SubResource("slime_visuals")
+id = "plague_ghoul"
+display_name = "Seuchen-Ghul"
+death_puff_color = Color(0.3764706, 0.6666667, 0.15686275, 1)
+size_px = 80.0
+hp = 60.0
+move_speed_px = 140.0
+xp_reward = 90
+spawn_cost = 2.0
+drops = Array[ExtResource("1_drop")]([SubResource("drop_ore"), SubResource("drop_ingot")])

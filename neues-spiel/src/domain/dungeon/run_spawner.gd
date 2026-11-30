@@ -108,7 +108,9 @@ func _spawn_scheduled(elapsed_seconds: float, delta_ms: float) -> void:
 		_modifiers.get_director_multiplier(ModifierEffect.DirectorKey.ELITE_CHANCE)
 	)
 	for enemy_id in to_spawn:
-		var spawn_point := EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
+		var spawn_point := (
+			_get_origin() + EdgeSpawn.pick(_rng, _config.world_size, _config.spawn_margin_px)
+		)
 		_spawn_enemy(
 			enemy_id,
 			spawn_point,
@@ -140,10 +142,15 @@ func _spawn_director_packs(elapsed_seconds: float, delta_ms: float) -> void:
 		for member_index in positions.size():
 			_spawn_enemy(
 				group.enemy_id,
-				positions[member_index],
+				_get_origin() + positions[member_index],
 				member_index < group.elite_count,
 				elapsed_seconds
 			)
+
+
+## Die linke obere Ecke des Spielbereichs (auf der unendlichen Karte läuft er mit der Figur).
+func _get_origin() -> Vector2:
+	return _horde.get_play_area(_config).get_origin()
 
 
 ## Spawnt einen Gegner mit den Werten dieser Laufzeit; ein Elite bekommt dazu seine Affixe.

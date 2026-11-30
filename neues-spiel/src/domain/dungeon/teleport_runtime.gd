@@ -40,7 +40,8 @@ func advance(
 	delta_ms: float,
 	player_position: Vector2,
 	world_size: Vector2,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	world_origin: Vector2 = Vector2.ZERO
 ) -> void:
 	if enemy.is_fixed():
 		return
@@ -48,7 +49,7 @@ func advance(
 	if _phase_remaining_ms > 0.0:
 		return
 	if _phase == Phase.WAITING:
-		_target = _pick_target(player_position, world_size, rng)
+		_target = _pick_target(player_position, world_size, world_origin, rng)
 		_phase = Phase.TELEGRAPH
 		_phase_remaining_ms = effect.telegraph_ms
 		return
@@ -59,7 +60,7 @@ func advance(
 
 ## Ein Punkt im festen Abstand um die Figur in zufälliger Richtung, in der Welt gehalten.
 func _pick_target(
-	player_position: Vector2, world_size: Vector2, rng: RandomNumberGenerator
+	player_position: Vector2, world_size: Vector2, origin: Vector2, rng: RandomNumberGenerator
 ) -> Vector2:
 	var offset := Vector2.from_angle(rng.randf() * TAU) * effect.landing_distance_px
-	return (player_position + offset).clamp(Vector2.ZERO, world_size)
+	return (player_position + offset).clamp(origin, origin + world_size)

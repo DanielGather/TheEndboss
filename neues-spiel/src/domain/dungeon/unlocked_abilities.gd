@@ -271,7 +271,8 @@ func _advance_meteor_shower(
 		frame.player_position,
 		frame.world_size,
 		enemies,
-		frame.rng
+		frame.rng,
+		frame.world_origin
 	)
 	_display.show_meteor_zones(_meteor_shower.get_zones(), stats.warning_alpha_scale)
 	_display.show_meteor_lava(_meteor_shower.get_lava())
@@ -394,7 +395,8 @@ func _advance_ember_quake(
 		frame.player_position,
 		frame.world_size,
 		enemies,
-		frame.rng
+		frame.rng,
+		frame.world_origin
 	)
 	_display.show_meteor_zones(_ember_quake.get_zones(), stats.meteors.warning_alpha_scale)
 	var hits := AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
@@ -471,7 +473,8 @@ func _advance_world_blaze(
 		frame.player_position,
 		frame.world_size,
 		enemies,
-		frame.rng
+		frame.rng,
+		frame.world_origin
 	)
 	_display.show_meteor_zones(_world_blaze_meteors.get_zones(), 1.0, config.accent_color)
 	hits.append_array(AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient))

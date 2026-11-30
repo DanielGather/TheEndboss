@@ -16,6 +16,9 @@ extends Node2D
 ## Ebene des Rings: über allem in der Welt außer den Zahlen.
 @export var ring_z_index: int = 3150
 
+## Der Spielbereich des Laufs, wenn er mitläuft (unendliche Karte); leer = Welt ab (0, 0).
+var play_area: PlayArea = null
+
 var _config: MagnetPickupConfig = null
 var _world_size: Vector2 = Vector2.ZERO
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -108,7 +111,8 @@ static func get_glow_strength(time_ms: float, config: MagnetPickupConfig) -> flo
 
 
 func _spawn() -> void:
-	var spawn_point := MagnetSpawnPoint.pick(_player_position, _world_size, _config, _rng)
+	var origin := play_area.get_origin() if play_area != null else Vector2.ZERO
+	var spawn_point := MagnetSpawnPoint.pick(_player_position, _world_size, _config, _rng, origin)
 	_field.spawn(spawn_point, _config, _rng)
 
 

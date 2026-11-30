@@ -41,6 +41,9 @@ var blink_crits: BlinkCritShots:
 		return _shots.blink_crits
 	set(value):
 		_shots.blink_crits = value
+## Der Spielbereich des Laufs, wenn er mitläuft (unendliche Karte): Dort enden die Feuerbälle an
+## seinem Rand. Leer = Welt ab (0, 0).
+var play_area: PlayArea = null
 
 var _shots: DungeonFireballShots = DungeonFireballShots.new()
 var _sprite_frames: SpriteFrames = null
@@ -104,7 +107,8 @@ func advance(
 	world_size: Vector2,
 	player_position: Vector2 = Vector2.ZERO
 ) -> Array[AbilityHit]:
-	var step := _shots.advance(delta_ms, enemies, world_size, player_position)
+	var origin := play_area.get_origin() if play_area != null else Vector2.ZERO
+	var step := _shots.advance(delta_ms, enemies, world_size, player_position, origin)
 	_add_projectiles(step.launched_flights)
 	_sync_projectiles()
 	for impact_position in step.impact_positions:

@@ -21,7 +21,8 @@ static func simulate(
 	var chest_mult := modifiers.chest_chance_mult if modifiers != null else 1.0
 	var totals: Dictionary[String, int] = {}
 	var enemies: Array[EnemyDef] = []
-	for enemy in content.enemies:
+	for entry in dungeon.enemy_pool:
+		var enemy := content.get_enemy(entry.enemy_id)
 		if enemy != null and not enemy is TreasureGoblinDef:
 			enemies.append(enemy)
 	if enemies.is_empty():

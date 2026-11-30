@@ -20,7 +20,7 @@ var _last_impacts: Array[Vector2] = []
 
 ## Ein Schritt (das gedeckelte Delta): erst ein fälliger Schwung, dann vergeht die Zeit aller
 ## Meteore (ein neuer schon in diesem Schritt), dann treffen die eingeschlagenen. Gibt die Treffer
-## zurück.
+## zurück. Die Welt reicht von `world_origin` bis `world_origin + world_size` (`PlayArea`).
 func advance(
 	delta_ms: float,
 	stats: MeteorShowerStats,
@@ -28,12 +28,14 @@ func advance(
 	player_position: Vector2,
 	world_size: Vector2,
 	enemies: Array[TargetCandidate],
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	world_origin: Vector2 = Vector2.ZERO
 ) -> Array[AbilityHit]:
 	_spawn_cooldown.tick(delta_ms)
 	if _spawn_cooldown.is_ready() and _zones.size() < config.max_concurrent_strikes:
 		_spawn_cooldown.start_ms(stats.spawn_interval_ms)
-		_spawn_volley(stats, config, player_position, world_size, enemies, rng)
+		var world := Rect2(world_origin, world_size)
+		_spawn_volley(stats, config, player_position, world, enemies, rng)
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 
 	var hits: Array[AbilityHit] = _lava.advance(delta_ms, enemies)
@@ -91,18 +93,18 @@ func _spawn_volley(
 	stats: MeteorShowerStats,
 	config: MeteorShowerConfig,
 	player_position: Vector2,
-	world_size: Vector2,
+	world: Rect2,
 	enemies: Array[TargetCandidate],
 	rng: RandomNumberGenerator
 ) -> void:
 	if stats.starfall != null:
-		_spawn_starfall(stats, config, player_position, world_size, rng)
+		_spawn_starfall(stats, config, player_position, world, rng)
 		return
 	if stats.spawn_ring_outer_px > 0.0:
 		for strike_index in stats.strikes_per_spawn:
 			var distance := rng.randf_range(stats.spawn_ring_inner_px, stats.spawn_ring_outer_px)
 			var place := player_position + Vector2.from_angle(rng.randf() * TAU) * distance
-			place = place.clamp(Vector2.ZERO, world_size)
+			place = place.clamp(world.position, world.end)
 			_add_zone(place, stats, config)
 		return
 	if stats.targets_densest_group:
@@ -121,10 +123,11 @@ func _spawn_volley(
 			player_position,
 			config.spawn_radius_around_player_px,
 			stats.radius_px,
-			world_size,
+			world.size,
 			occupied,
 			config.max_overlap_fraction,
-			rng
+			rng,
+			world.position
 		)
 		occupied.append(CircleHitbox.create(place, stats.radius_px))
 		_add_zone(place, stats, config)
@@ -135,11 +138,13 @@ func _spawn_starfall(
 	stats: MeteorShowerStats,
 	config: MeteorShowerConfig,
 	player_position: Vector2,
-	world_size: Vector2,
+	world: Rect2,
 	rng: RandomNumberGenerator
 ) -> void:
 	var starfall := stats.starfall
-	var area := StarfallGrid.build_area(player_position, starfall.cover_size_px, world_size)
+	var area := StarfallGrid.build_area(
+		player_position, starfall.cover_size_px, world.size, world.position
+	)
 	var sweep := rng.randi_range(0, StarfallGrid.Sweep.size() - 1) as StarfallGrid.Sweep
 	var spacing := stats.radius_px * starfall.grid_spacing_factor
 	var jitter := spacing * starfall.position_jitter_fraction

@@ -95,38 +95,6 @@ func test_reached_only_when_the_target_is_really_reached() -> void:
 	assert_eq(close.position, Vector2(5.0, 0.0))
 
 
-# decideOrbSpawn
-
-
-func test_no_merge_below_the_maximum() -> void:
-	assert_eq(LootMotion.get_merge_index(0, 60), -1)
-	assert_eq(LootMotion.get_merge_index(59, 60), -1)
-
-
-func test_merges_into_the_last_orb_at_the_maximum() -> void:
-	assert_eq(LootMotion.get_merge_index(60, 60), 59)
-
-
-func test_no_xp_is_lost_when_merging() -> void:
-	var max_alive := 5
-	var orbs: Array[int] = []
-	var total_spawned := 0
-	for index in 50:
-		var xp_reward := 10 + index
-		total_spawned += xp_reward
-		var merge_index := LootMotion.get_merge_index(orbs.size(), max_alive)
-		if merge_index >= 0:
-			orbs[merge_index] += xp_reward
-		else:
-			orbs.append(xp_reward)
-
-	assert_lte(orbs.size(), max_alive)
-	var total_held := 0
-	for xp_reward in orbs:
-		total_held += xp_reward
-	assert_eq(total_held, total_spawned)
-
-
 # Zusätze
 
 
@@ -138,10 +106,6 @@ func test_the_magnet_step_never_overshoots_the_target() -> void:
 
 	assert_eq(step.position, Vector2(20.0, 0.0))
 	assert_false(step.reached)
-
-
-func test_with_a_maximum_of_zero_nothing_is_merged_into_nothing() -> void:
-	assert_eq(LootMotion.get_merge_index(0, 0), -1)
 
 
 func test_after_the_pop_the_position_stays_at_the_target() -> void:

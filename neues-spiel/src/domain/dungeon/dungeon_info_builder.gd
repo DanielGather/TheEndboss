@@ -156,6 +156,8 @@ static func _build_rules(
 ) -> InfoSection:
 	var section := InfoSection.create(texts.rules_heading, InfoSection.Category.OVERVIEW)
 	section.add(InfoLine.create(dungeon.end_condition.describe(texts)))
+	if dungeon.map != null:
+		section.add(InfoLine.create(dungeon.map.rules_text))
 	for modifier in content.find_modifiers(dungeon.get_modifier_ids(tier)):
 		section.add(
 			InfoLine.create(
@@ -332,7 +334,7 @@ static func _build_enemies(
 				texts.enemy_xp_color
 			)
 		)
-		var effect := _describe_effect(enemy)
+		var effect := _describe_effect(enemy, texts)
 		if not effect.is_empty():
 			section.add(
 				InfoLine.create(
@@ -364,6 +366,8 @@ static func _describe_damage(enemy: EnemyDef, base: EnemyDef, texts: DungeonInfo
 		template = texts.enemy_arrow_damage_format
 	elif enemy is MageEnemyDef:
 		template = texts.enemy_laser_damage_format
+	elif enemy is SpitterEnemyDef:
+		template = texts.enemy_spit_damage_format
 	else:
 		return ""
 	var attack := _attack_of(enemy)
@@ -389,13 +393,30 @@ static func _attack_of(enemy: EnemyDef) -> Vector2:
 	if enemy is MageEnemyDef:
 		var mage := enemy as MageEnemyDef
 		return Vector2(mage.laser_damage, mage.laser_cooldown_ms)
+	if enemy is SpitterEnemyDef:
+		var spitter := enemy as SpitterEnemyDef
+		return Vector2(spitter.glob_damage, spitter.attack_cooldown_ms)
 	return Vector2.ZERO
 
 
 ## Der besondere Effekt eines Gegners in einer Zeile (leer, wenn er keinen hat).
-static func _describe_effect(enemy: EnemyDef) -> String:
+static func _describe_effect(enemy: EnemyDef, texts: DungeonInfoUiConfig) -> String:
 	if enemy is MageEnemyDef and (enemy as MageEnemyDef).on_hit_debuff != null:
 		return (enemy as MageEnemyDef).on_hit_debuff.describe()
+	if enemy is SpitterEnemyDef:
+		var spitter := enemy as SpitterEnemyDef
+		return (
+			texts
+			. enemy_puddle_effect_format
+			. format(
+				{
+					"radius": UpgradeStrengthTexts.format_number(spitter.puddle_radius_px),
+					"seconds":
+					UpgradeStrengthTexts.format_number(spitter.puddle_duration_ms / 1000.0),
+					"damage": UpgradeStrengthTexts.format_number(spitter.puddle_damage_per_second),
+				}
+			)
+		)
 	return ""
 
 

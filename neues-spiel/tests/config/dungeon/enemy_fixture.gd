@@ -62,5 +62,25 @@ static func build_mage(enemy_id: String = "cultist_mage") -> MageEnemyDef:
 	return enemy_def
 
 
+## Ein Spucker (Seuchen-Ghul): Schleimklumpen und Giftpfütze mit runden Testwerten.
+static func build_spitter(enemy_id: String = "plague_ghoul") -> SpitterEnemyDef:
+	var enemy_def := SpitterEnemyDef.new()
+	fill_common(enemy_def, enemy_id)
+	enemy_def.spit_range_px = 600.0
+	enemy_def.preferred_range_px = 450.0
+	enemy_def.attack_cooldown_ms = 3500.0
+	enemy_def.glob_damage = 15.0
+	enemy_def.glob_flight_ms = 700.0
+	enemy_def.glob_arc_height_px = 120.0
+	enemy_def.glob_hit_radius_px = 30.0
+	enemy_def.puddle_radius_px = 90.0
+	enemy_def.puddle_duration_ms = 2000.0
+	enemy_def.puddle_damage_per_second = 16.0
+	enemy_def.puddle_tick_ms = 250.0
+	enemy_def.sprite = EnemySpriteFixture.build_spitter()
+	enemy_def.slime_visuals = SlimeVisualConfig.new()
+	return enemy_def
+
+
 static func problems_of(enemy_def: EnemyDef) -> String:
 	return " ".join(enemy_def.validate())

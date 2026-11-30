@@ -168,13 +168,16 @@ func launch_volley(flights: Array[FireballFlight]) -> void:
 ## Ein Schritt (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt; einer
 ## auf dem Rückweg folgt der Figur (`player_position`). Die Treffer kommen in der Reihenfolge der
 ## Feuerbälle, dem Feuerball zugeordnet (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für
-## seinen Talentbaum), danach die Takte der Pfützen.
+## seinen Talentbaum), danach die Takte der Pfützen. Die Welt reicht von `world_origin` bis
+## `world_origin + world_size` (der Spielbereich, `PlayArea`).
 func advance(
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
 	world_size: Vector2,
-	player_position: Vector2 = Vector2.ZERO
+	player_position: Vector2 = Vector2.ZERO,
+	world_origin: Vector2 = Vector2.ZERO
 ) -> DungeonFireballStep:
+	var world := Rect2(world_origin, world_size)
 	_track_standing(delta_ms, player_position)
 	var step := DungeonFireballStep.new()
 	step.launched_flights = _release_due_twins(delta_ms)
@@ -182,7 +185,7 @@ func advance(
 	var hits: Array[AbilityHit] = []
 	var still_flying: Array[FireballFlight] = []
 	for flight in _flights:
-		if _advance_flight(flight, delta_ms, enemies, world_size, player_position, hits, step):
+		if _advance_flight(flight, delta_ms, enemies, world, player_position, hits, step):
 			still_flying.append(flight)
 	_flights = still_flying
 	if not _new_shards.is_empty():
@@ -216,7 +219,7 @@ func _advance_flight(
 	flight: FireballFlight,
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
-	world_size: Vector2,
+	world: Rect2,
 	player_position: Vector2,
 	hits: Array[AbilityHit],
 	step: DungeonFireballStep
@@ -244,10 +247,10 @@ func _advance_flight(
 			return _turn_back_or_end(flight, flight.position, step)
 	if flight.can_turn_back() and flight.has_reached_range():
 		flight.turn_back()
-	var status := flight.get_status(null, config.hit_radius, world_size, config.arena_exit_margin)
+	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
-		return _turn_back_or_end(flight, flight.get_impact_position(world_size), step)
+		return _turn_back_or_end(flight, flight.get_impact_position_in(world), step)
 	return true
 
 

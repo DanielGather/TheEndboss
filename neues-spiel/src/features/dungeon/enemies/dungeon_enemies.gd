@@ -13,17 +13,25 @@ extends Node2D
 ## Die Szene eines Pfeils (`EnemyArrowView`).
 @export var arrow_scene: PackedScene
 
+## Ab welcher Höhe die Tiefe zählt (`DungeonArena.get_depth_origin_y`); die Welt setzt es je Bild.
+var depth_origin_y: float = 0.0
+
 var _dungeon_config: DungeonConfig = null
 var _enemy_views: Dictionary[int, EnemyView] = {}
 var _arrow_views: Dictionary[int, EnemyArrowView] = {}
 var _corpse_views: Dictionary[int, EnemyCorpseView] = {}
 var _explosion_views: Dictionary[DeathExplosion, ExplosionView] = {}
 var _is_debug_visible: bool = false
+var _slime_view: SlimeView = SlimeView.new()
 
 @onready var _corpse_layer: Node2D = %Corpses
 @onready var _enemy_layer: Node2D = %Enemies
 @onready var _arrow_layer: Node2D = %Arrows
 @onready var _explosion_layer: Node2D = %Explosions
+
+
+func _ready() -> void:
+	add_child(_slime_view)
 
 
 ## Die Config des Laufs (Debug-Farben). Vor dem ersten `sync` aufrufen.
@@ -37,6 +45,7 @@ func sync(horde: EnemyHorde) -> void:
 	_sync_arrows(horde.get_arrows())
 	_sync_corpses(horde.get_corpses())
 	_sync_explosions(horde.get_explosions())
+	_slime_view.sync(horde.get_slime_field())
 
 
 ## Zeigt die Debug-Marken aller Gegner und Pfeile (Action `debug_toggle`, nur im Debug-Build).
@@ -55,6 +64,11 @@ func is_debug_visible() -> bool:
 ## Die Ansicht des Gegners mit dieser Nummer, oder `null`.
 func get_enemy_view(enemy_id: int) -> EnemyView:
 	return _enemy_views.get(enemy_id)
+
+
+## Klumpen, Spritzer und Pfützen der Spucker.
+func get_slime_view() -> SlimeView:
+	return _slime_view
 
 
 func get_enemy_view_count() -> int:
@@ -79,10 +93,12 @@ func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
 		seen[enemy.id] = true
 		var view: EnemyView = _enemy_views.get(enemy.id)
 		if view != null:
+			view.depth_origin_y = depth_origin_y
 			view.sync()
 			continue
 		view = view_scenes[enemy.get_def().id].instantiate() as EnemyView
 		view.setup(enemy, _dungeon_config)
+		view.depth_origin_y = depth_origin_y
 		_enemy_layer.add_child(view)
 		view.set_debug_visible(_is_debug_visible)
 		_enemy_views[enemy.id] = view

@@ -48,7 +48,7 @@ func apply(
 		var enemy := _horde.get_enemy(int(hit.target_id))
 		if hit.amount <= 0.0:
 			if enemy != null and not enemy.is_dying():
-				enemy.push_by(hit.push, _content.dungeon_config.world_size)
+				_push(enemy, hit.push)
 			continue
 		var amount := hit.amount
 		if enemy != null:
@@ -102,9 +102,15 @@ func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Arra
 		if hit.talents.has_burn():
 			enemy.burn.ignite(hit.talents, amount, hit.source_ability_id)
 	var position_before := enemy.position
-	enemy.push_by(hit.push, _content.dungeon_config.world_size)
+	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
 		enemy.marks.on_pushed(hit.talents)
 	if hit.talents == null or hit.talents.impact == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
+
+
+## Rückstoß; in der festen Arena bleibt der Gegner in der Welt, auf der unendlichen Karte nicht.
+func _push(enemy: DungeonEnemy, push: Vector2) -> void:
+	var config := _content.dungeon_config
+	enemy.push_by(push, config.world_size, not _horde.get_play_area(config).follows_player)

@@ -125,7 +125,8 @@ func _add_tile(choice: DungeonChoice) -> void:
 		dungeon.portrait_scale,
 		dungeon.accent_color,
 		ui_config.tile_glow_alpha,
-		ui_config.tile_portrait_height_px
+		ui_config.tile_portrait_height_px,
+		sprite != null and sprite.smooth_filter
 	)
 	tile.is_locked = not choice.is_unlocked
 	tile.modulate = Color.WHITE if choice.is_unlocked else ui_config.locked_modulate

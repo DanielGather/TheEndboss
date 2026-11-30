@@ -36,7 +36,13 @@ func test_the_real_content_bundles_everything_of_the_dungeon() -> void:
 	var enemy_ids: Array[String] = []
 	for enemy_def in content.enemies:
 		enemy_ids.append(enemy_def.id)
-	assert_eq(enemy_ids, ["skeleton_melee", "goblin_ranged", "cultist_mage"] as Array[String])
+	assert_eq(
+		enemy_ids,
+		(
+			["skeleton_melee", "goblin_ranged", "cultist_mage", "ghoul", "plague_ghoul"]
+			as Array[String]
+		)
+	)
 
 
 func test_the_fixture_content_is_valid() -> void:

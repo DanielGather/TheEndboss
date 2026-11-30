@@ -18,6 +18,8 @@ enum Archetype {
 	MAGE = 4,
 	## Schatz-Goblin (`TreasureGoblinDef`). Nicht in `ALL_ARCHETYPES`: Er bekommt nie ein Affix.
 	TREASURE = 8,
+	## Spucker (`SpitterEnemyDef`, Seuchen-Ghul). Nicht in `ALL_ARCHETYPES`: eigene Art, kein Affix.
+	SPITTER = 16,
 }
 
 ## Alle Arten zusammen.
@@ -69,6 +71,12 @@ const ALL_ARCHETYPES: int = 7
 
 ## Die Sprites dieses Gegners (je Art ein eigener Typ in der Unterklasse).
 @abstract func get_sprite() -> EnemySpriteDef
+
+
+## Darf ein Exemplar beim Spawnen zum Elite werden? Der Spucker nicht (eigene Art neben dem
+## Elite-System, Daniel 29.11.2026).
+func can_become_elite() -> bool:
+	return true
 
 
 ## Ein Abbild mit den Werten nach Stufe und Laufzeit (`computeEnemyStats` in

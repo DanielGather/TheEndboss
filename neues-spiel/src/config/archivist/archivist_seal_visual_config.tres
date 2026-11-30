@@ -1,30 +1,29 @@
-[gd_resource type="Resource" script_class="ArchivistSealVisualConfig" format=3]
+[gd_resource type="Resource" script_class="ArchivistSealVisualConfig" format=3 uid="uid://diqncmb71d43n"]
 
-[ext_resource type="Script" path="res://src/config/archivist/archivist_seal_visual_config.gd" id="visual"]
-[ext_resource type="Script" path="res://src/config/sprite_clip_def.gd" id="clip"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Siegel_Aktiv.png" id="active_png"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Siegel_Treffer.png" id="hit_png"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/arena/Siegel_Gebrochen.png" id="broken_png"]
+[ext_resource type="Texture2D" uid="uid://6tqy4oy35nfl" path="res://assets/boss/archivist/arena/Siegel_Aktiv.png" id="active_png"]
+[ext_resource type="Texture2D" uid="uid://eunlo6to3kl8" path="res://assets/boss/archivist/arena/Siegel_Gebrochen.png" id="broken_png"]
+[ext_resource type="Script" uid="uid://dnlqn8obua6mb" path="res://src/config/sprite_clip_def.gd" id="clip"]
+[ext_resource type="Texture2D" uid="uid://ormwafyjbymc" path="res://assets/boss/archivist/arena/Siegel_Treffer.png" id="hit_png"]
+[ext_resource type="Script" uid="uid://c4c8nu8vbhnm8" path="res://src/config/archivist/archivist_seal_visual_config.gd" id="visual"]
 
 [sub_resource type="Resource" id="active"]
 script = ExtResource("clip")
 sheet = ExtResource("active_png")
 frames = Array[int]([1, 2, 3, 4])
 fps = 8.0
-loop = true
-
-[sub_resource type="Resource" id="hit"]
-script = ExtResource("clip")
-sheet = ExtResource("hit_png")
-frames = Array[int]([1, 2])
-fps = 14.0
-loop = false
 
 [sub_resource type="Resource" id="broken"]
 script = ExtResource("clip")
 sheet = ExtResource("broken_png")
 frames = Array[int]([1, 2, 3, 4, 5])
 fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="hit"]
+script = ExtResource("clip")
+sheet = ExtResource("hit_png")
+frames = Array[int]([1, 2])
+fps = 14.0
 loop = false
 
 [resource]

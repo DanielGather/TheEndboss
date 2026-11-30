@@ -24,6 +24,8 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 	CombatMechanic.Kind.ENEMY_MELEE: "enemy_melee_dodge_chance",
 	CombatMechanic.Kind.ENEMY_ARROW: "enemy_arrow_dodge_chance",
 	CombatMechanic.Kind.ENEMY_LASER: "enemy_laser_dodge_chance",
+	CombatMechanic.Kind.SLIME_GLOB: "slime_glob_dodge_chance",
+	CombatMechanic.Kind.SLIME_PUDDLE: "slime_puddle_dodge_chance",
 	CombatMechanic.Kind.DEATH_EXPLOSION: "death_explosion_dodge_chance",
 	CombatMechanic.Kind.DK_CHARGE: "dk_charge_dodge_chance",
 	CombatMechanic.Kind.DEATH_GRIP: "death_grip_dodge_chance",
@@ -165,6 +167,10 @@ const _DODGE_PROPERTIES: Dictionary[CombatMechanic.Kind, String] = {
 ## Chance, dem Strahl eines Magiers auszuweichen (0 bis 1; ausgewichen gibt es auch keinen
 ## Geisterbrand). Startwert 0,7.
 @export var enemy_laser_dodge_chance: float = 0.7
+## Chance, dem Schleimklumpen eines Spuckers auszuweichen (0 bis 1). Startwert 0,7.
+@export var slime_glob_dodge_chance: float = 0.7
+## Chance, einem Takt der Giftpfütze eines Spuckers zu entgehen (0 bis 1). Startwert 0,7.
+@export var slime_puddle_dodge_chance: float = 0.7
 ## Chance, der Explosion eines sterbenden Elite auszuweichen (0 bis 1). Startwert 0,7.
 @export var death_explosion_dodge_chance: float = 0.7
 

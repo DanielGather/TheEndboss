@@ -172,6 +172,15 @@ var tier_growth_elite_format: String = "Elite-Chance zu Beginn: {percent} % (Stu
 ## Schaden eines Magiers; Platzhalter `{damage}` und `{seconds}` (Pause zwischen Strahlen).
 @export
 var enemy_laser_damage_format: String = "Schaden: {damage} pro Treffer, Strahl alle {seconds} s"
+## Schaden eines Spuckers (Seuchen-Ghul); Platzhalter `{damage}` (Volltreffer) und `{seconds}`.
+@export
+var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, alle {seconds} s"
+## Die Giftpfütze eines Spuckers als besonderer Effekt; Platzhalter `{radius}`, `{seconds}`
+## (Dauer) und `{damage}` (pro Sekunde).
+@export var enemy_puddle_effect_format: String = (
+	"Hinterlässt eine Giftpfütze (Radius {radius}) für {seconds} s: {damage} Schaden pro Sekunde,"
+	+ " überlappende Pfützen addieren sich"
+)
 ## Der besondere Effekt eines Gegners; Platzhalter `{effect}`.
 @export var enemy_effect_format: String = "Wirkung: {effect}"
 ## Ein Wert eines Gegners auf einer höheren Stufe mit dem Faktor gegenüber Stufe 1 (Wunsch von
@@ -582,6 +591,8 @@ func validate() -> Array[String]:
 		"enemy_contact_damage_format": PackedStringArray(["damage", "seconds"]),
 		"enemy_arrow_damage_format": PackedStringArray(["damage", "seconds"]),
 		"enemy_laser_damage_format": PackedStringArray(["damage", "seconds"]),
+		"enemy_spit_damage_format": PackedStringArray(["damage", "seconds"]),
+		"enemy_puddle_effect_format": PackedStringArray(["radius", "seconds", "damage"]),
 		"enemy_effect_format": PackedStringArray(["effect"]),
 		"enemy_tier_factor_format": PackedStringArray(["value", "factor"]),
 		"tier_growth_heading_format": PackedStringArray(["tier"]),

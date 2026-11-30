@@ -39,8 +39,14 @@ func _ready() -> void:
 
 
 ## Zeigt diesen Clip (Bildgröße des Sheets in Pixeln), ruhend auf dem ersten Bild; `pixel_scale`
-## über 0 vergrößert fest, 0 passt das Bild in die Fläche ein.
-func show_clip(clip: SpriteClipDef, frame_size: int, pixel_scale: float = 0.0) -> void:
+## über 0 vergrößert fest, 0 passt das Bild in die Fläche ein. `smooth`: geglättet zeichnen (Linear)
+## für Figuren, die keine Pixel-Art sind (`EnemySpriteDef.smooth_filter`).
+func show_clip(
+	clip: SpriteClipDef, frame_size: int, pixel_scale: float = 0.0, smooth: bool = false
+) -> void:
+	texture_filter = (
+		CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
+	)
 	_clip = clip
 	_frame_size = frame_size
 	_pixel_scale = pixel_scale

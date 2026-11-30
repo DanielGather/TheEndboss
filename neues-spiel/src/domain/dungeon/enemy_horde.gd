@@ -11,11 +11,15 @@ extends RefCounted
 ## `null`: Dort entscheidet die Position der Figur. Die Balancing-Simulation setzt einen, der das
 ## Ausweichen würfelt (`DodgeHitFilter`); ein ausgewichener Strahl bringt keinen Geisterbrand.
 var hit_filter: PlayerHitFilter = null
+## Der Spielbereich (PRD_Dungeon2_Friedhof 3.1). Leer = die feste Arena aus `world_size` (beim
+## ersten Schritt angelegt); die Welt setzt auf der unendlichen Karte einen mitlaufenden.
+var play_area: PlayArea = null
 
 var _enemies: Array[DungeonEnemy] = []
 var _arrows: Array[EnemyArrow] = []
 var _corpses: Array[EnemyCorpse] = []
 var _explosions: Array[DeathExplosion] = []
+var _slime: SlimeField = SlimeField.new()
 var _next_id: int = 1
 
 
@@ -105,6 +109,11 @@ func get_corpses() -> Array[EnemyCorpse]:
 	return _corpses
 
 
+## Die Schleimklumpen und Giftpfützen der Spucker.
+func get_slime_field() -> SlimeField:
+	return _slime
+
+
 ## Die Explosionen, die gerade warnen oder blitzen.
 func get_explosions() -> Array[DeathExplosion]:
 	return _explosions
@@ -121,20 +130,28 @@ func add_arrow(arrow: EnemyArrow) -> void:
 func update(
 	delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig, rng: RandomNumberGenerator
 ) -> HordeStep:
+	var area := get_play_area(config)
+	var origin := area.get_origin()
+	var keep_inside := not area.follows_player
 	var escapes := _reap_left()
 	var deaths := _reap_dead()
 	var burn_hits: Array[AbilityHit] = []
 	for enemy in _enemies:
-		enemy.advance_affixes(delta_ms, player_hitbox.center, config.world_size, rng)
+		enemy.advance_affixes(delta_ms, player_hitbox.center, config.world_size, rng, origin)
 		var burn_damage := enemy.advance_conditions(delta_ms)
 		if burn_damage > 0.0:
 			burn_hits.append(_create_burn_hit(enemy, burn_damage))
 	for enemy in _enemies:
 		enemy.move(
-			delta_ms, player_hitbox.center, config.world_size, config.keep_distance_hysteresis_px
+			delta_ms,
+			player_hitbox.center,
+			config.world_size,
+			config.keep_distance_hysteresis_px,
+			keep_inside
 		)
 	if config.enemies_collide_with_each_other:
-		_separate(config.world_size, rng)
+		_separate(config.world_size, rng, keep_inside)
+	_recycle_stragglers(area, config, rng)
 	var spills: Array[Vector2] = []
 	for enemy in _enemies:
 		var goblin := enemy as TreasureGoblinDungeonEnemy
@@ -159,7 +176,11 @@ func update(
 		if attack_result.arrow != null:
 			attack_result.arrow.damage *= damage_factor
 			add_arrow(attack_result.arrow)
+		if attack_result.glob != null:
+			attack_result.glob.damage *= damage_factor
+			_slime.add_glob(attack_result.glob)
 	damage += _advance_arrows(delta_ms, player_hitbox, config)
+	damage += _slime.advance(delta_ms, player_hitbox, hit_filter)
 	damage += _advance_explosions(delta_ms, player_hitbox)
 	_advance_corpses(delta_ms)
 	var step := HordeStep.create(damage, deaths)
@@ -169,6 +190,24 @@ func update(
 	step.escapes = escapes
 	step.melee_attacker_ids = melee_attacker_ids
 	return step
+
+
+## Der Spielbereich; ohne gesetzten die feste Arena aus `world_size`.
+func get_play_area(config: DungeonConfig) -> PlayArea:
+	if play_area == null:
+		play_area = PlayArea.fixed(config.world_size)
+	return play_area
+
+
+## Auf der unendlichen Karte: Wer weit hinter dem mitlaufenden Bereich zurückbleibt (die Figur ist
+## schneller als die meisten Gegner), erscheint wieder an seinem Rand, mit Leben, Elite und Zustand.
+## Der Schatz-Goblin flieht nach eigenen Regeln und bleibt, wo er ist.
+func _recycle_stragglers(area: PlayArea, config: DungeonConfig, rng: RandomNumberGenerator) -> void:
+	for enemy in _enemies:
+		if enemy is TreasureGoblinDungeonEnemy or not area.is_straggler(enemy.position):
+			continue
+		var local := EdgeSpawn.pick(rng, config.world_size, config.spawn_margin_px)
+		enemy.position = area.get_origin() + local
 
 
 ## Ein Takt des Brandes als Treffer der Fähigkeit, die ihn entzündet hat.
@@ -253,7 +292,7 @@ func _is_nearer(first: DungeonEnemy, second: DungeonEnemy, center: Vector2) -> b
 
 ## Auseinanderschieben (M5) und danach erneut in der Welt halten: Ein dichter Haufen an der Kante
 ## könnte einen Gegner sonst über den Rand schieben.
-func _separate(world_size: Vector2, rng: RandomNumberGenerator) -> void:
+func _separate(world_size: Vector2, rng: RandomNumberGenerator, keep_inside: bool) -> void:
 	var colliding: Array[DungeonEnemy] = []
 	for enemy in _enemies:
 		if not enemy is TreasureGoblinDungeonEnemy:
@@ -268,7 +307,8 @@ func _separate(world_size: Vector2, rng: RandomNumberGenerator) -> void:
 	var moved := EnemySeparation.separate(positions, radii, fixed_flags, rng)
 	for index in colliding.size():
 		colliding[index].position = moved[index]
-		colliding[index].contain(world_size)
+		if keep_inside:
+			colliding[index].contain(world_size)
 
 
 func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: DungeonConfig) -> float:
@@ -281,7 +321,9 @@ func _advance_arrows(delta_ms: float, player_hitbox: CircleHitbox, config: Dunge
 				hit_filter, CombatMechanic.Kind.ENEMY_ARROW, arrow.damage
 			)
 			continue
-		if arrow.has_left_world(config.world_size, config.arrow_exit_margin_px):
+		if arrow.has_left_world(
+			config.world_size, config.arrow_exit_margin_px, get_play_area(config).get_origin()
+		):
 			continue
 		flying.append(arrow)
 	_arrows = flying

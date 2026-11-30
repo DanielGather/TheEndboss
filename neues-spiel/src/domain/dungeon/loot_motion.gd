@@ -52,15 +52,6 @@ static func magnet_step(
 	return MagnetStep.create(current + current.direction_to(target) * step_length, speed, false)
 
 
-## Wohin ein neuer Orb zusammengefasst wird (`decideOrbSpawn`): unter der Obergrenze nirgends (-1),
-## an ihr in den zuletzt gespawnten (Index `count - 1`). Ohne Orbs nie (dann ist `count - 1` auch
-## -1; die Referenz prüft `count === 0` zusätzlich).
-static func get_merge_index(current_count: int, max_alive: int) -> int:
-	if current_count < max_alive:
-		return -1
-	return current_count - 1
-
-
 static func _pop_progress(elapsed_ms: float, duration_ms: float) -> float:
 	if duration_ms <= 0.0:
 		return 1.0

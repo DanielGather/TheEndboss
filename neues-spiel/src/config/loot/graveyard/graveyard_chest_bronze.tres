@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_entry"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_table"]
+
+[sub_resource type="Resource" id="entry_0_raw_ore_iron"]
+script = ExtResource("1_entry")
+item_id = "raw_ore_iron"
+quantity_min = 10
+quantity_max = 20
+
+[sub_resource type="Resource" id="entry_1_glow_coal"]
+script = ExtResource("1_entry")
+item_id = "glow_coal"
+drop_chance_percent = 50.0
+quantity_min = 1
+quantity_max = 3
+
+[resource]
+script = ExtResource("2_table")
+guaranteed = Array[ExtResource("1_entry")]([SubResource("entry_0_raw_ore_iron")])
+independent = Array[ExtResource("1_entry")]([SubResource("entry_1_glow_coal")])

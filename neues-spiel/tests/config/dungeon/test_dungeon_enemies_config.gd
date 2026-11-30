@@ -71,6 +71,33 @@ func test_the_melee_enemy_has_the_values_of_the_reference() -> void:
 	)
 
 
+func test_the_ghoul_is_a_melee_enemy_with_the_values_of_the_skeleton() -> void:
+	# Ghul (Daniel, 29.11.2026): Kampfwerte und Beute vorerst wie das Skelett, Daniel stellt sie
+	# später selbst ein. Eigene ID, eigener Name, eigene Sprites.
+	var ghoul := load(ENEMY_DIRECTORY + "ghoul.tres") as MeleeEnemyDef
+	var skeleton := _load_melee()
+	assert_not_null(ghoul)
+	if ghoul == null:
+		return
+
+	assert_eq(ghoul.id, "ghoul")
+	assert_eq(ghoul.display_name, "Ghul")
+	assert_eq(ghoul.sprite.resource_path, "res://src/config/dungeon/ghoul_sprite.tres")
+	for property_name: String in [
+		"size_px",
+		"hp",
+		"move_speed_px",
+		"xp_reward",
+		"spawn_cost",
+		"contact_damage",
+		"contact_damage_cooldown_ms",
+		"hit_effect",
+		"hit_effect_duration_ms",
+	]:
+		assert_eq(ghoul.get(property_name), skeleton.get(property_name), property_name)
+	assert_eq(_drop_summary(ghoul), _drop_summary(skeleton))
+
+
 func test_the_ranged_enemy_has_the_values_of_the_reference() -> void:
 	# DUNGEON_ENEMY_DEFS.goblin_ranged: Skelett-Schütze, #4bc96b, sizePx 34, hp 14, moveSpeedPx 110,
 	# xpReward 18, arrowDamage 6, arrowSpeedPx 280, preferredRangePx 850, attackCooldownMs 3000.

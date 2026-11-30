@@ -27,8 +27,8 @@ extends Resource
 @export_group("Bewegung")
 ## Pop-Sprung, Schweben, Magnet und Schrumpfen.
 @export var motion: LootMotionConfig
-## Obergrenze sichtbarer Orbs; darüber wird die EXP eines neuen Orbs zum zuletzt gespawnten
-## addiert statt verworfen (mindestens 1). Referenzwert (effects expOrb.maxAlive): 60.
+## Obergrenze sichtbarer Orbs; darüber schluckt ein neuer Orb die EXP des ältesten, statt sie zu
+## verwerfen (mindestens 1). Referenzwert (effects expOrb.maxAlive): 60.
 @export var max_alive: int = 60
 
 

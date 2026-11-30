@@ -90,12 +90,16 @@ func make_elite(elite_info: EliteInfo) -> void:
 
 
 ## Lässt die Affixe laufen (Schild füllt sich, Teleport-Takt), das gedeckelte Delta in
-## Millisekunden.
+## Millisekunden. `world_origin`: linke obere Ecke des Spielbereichs (`PlayArea`).
 func advance_affixes(
-	delta_ms: float, player_position: Vector2, world_size: Vector2, rng: RandomNumberGenerator
+	delta_ms: float,
+	player_position: Vector2,
+	world_size: Vector2,
+	rng: RandomNumberGenerator,
+	world_origin: Vector2 = Vector2.ZERO
 ) -> void:
 	for runtime in _affix_runtimes:
-		runtime.advance(self, delta_ms, player_position, world_size, rng)
+		runtime.advance(self, delta_ms, player_position, world_size, rng, world_origin)
 
 
 ## Versengt ihn (Feuerball-Talent Versengen): Ein neuer Treffer frischt die Zeit auf; es gilt der
@@ -147,13 +151,14 @@ func get_condition_tint() -> Color:
 	return Color.WHITE
 
 
-## Stößt ihn um `push` weg (Feuerball-Talent Rückstoß) und hält ihn in der Welt; wer fest steht
-## (`is_fixed`), bleibt stehen.
-func push_by(push: Vector2, world_size: Vector2) -> void:
+## Stößt ihn um `push` weg (Feuerball-Talent Rückstoß) und hält ihn in der Welt (ohne
+## `keep_inside` nicht: unendliche Karte); wer fest steht (`is_fixed`), bleibt stehen.
+func push_by(push: Vector2, world_size: Vector2, keep_inside: bool = true) -> void:
 	if push == Vector2.ZERO or is_fixed():
 		return
 	position += push
-	contain(world_size)
+	if keep_inside:
+		contain(world_size)
 
 
 ## Stirbt er gleich (0 Leben oder weniger)?
@@ -181,14 +186,19 @@ func is_fixed() -> bool:
 	return false
 
 
-## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten, Bewegung und
-## Blickrichtung nachführen.
+## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten (ohne
+## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen.
 func move(
-	delta_ms: float, player_position: Vector2, world_size: Vector2, hysteresis: float
+	delta_ms: float,
+	player_position: Vector2,
+	world_size: Vector2,
+	hysteresis: float,
+	keep_inside: bool = true
 ) -> void:
 	var previous_position := position
 	position = position.lerp(_step(delta_ms, player_position, hysteresis), marks.get_speed_factor())
-	contain(world_size)
+	if keep_inside:
+		contain(world_size)
 	is_moving = previous_position.distance_to(position) > 0.001
 	facing = _resolve_facing(player_position.x - position.x)
 

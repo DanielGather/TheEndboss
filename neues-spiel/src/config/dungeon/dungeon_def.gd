@@ -58,6 +58,11 @@ enum SpawnMode {
 ## 10 = Stufe 5 ist 4 von 9 Schritten weit (15 % werden 26 %).
 @export var drop_chance_max_tier: int = 10
 
+@export_group("Karte")
+## Die unendliche Karte (PRD_Dungeon2_Friedhof): Der Spielbereich läuft mit der Figur mit, die
+## Kamera folgt ihr. Leer = feste Arena in Größe von `DungeonConfig.world_size` (wie die Krypta).
+@export var map: InfiniteMapDef
+
 @export_group("Beute")
 ## Zusätzliche Beute neben den Drops der Gegner (Elite-Zusatz, PRD_Beute_Fortschrittskette). Der
 ## Stufen-Zuschlag oben gilt dort nicht. Leer = keine.
@@ -194,6 +199,9 @@ func validate() -> Array[String]:
 			problems.append("unlock_requirement: %s" % requirement_problem)
 		if unlock_requirement.dungeon_id == id:
 			problems.append("unlock_requirement: Ein Dungeon kann sich nicht selbst freischalten.")
+	if map != null:
+		for map_problem in map.validate():
+			problems.append("map: %s" % map_problem)
 	if loot != null:
 		for loot_problem in loot.validate():
 			problems.append("loot: %s" % loot_problem)

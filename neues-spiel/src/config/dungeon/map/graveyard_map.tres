@@ -1,0 +1,224 @@
+[gd_resource type="Resource" script_class="InfiniteMapDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/map/infinite_map_def.gd" id="1_map"]
+[ext_resource type="Script" path="res://src/config/dungeon/map/map_decoration_def.gd" id="2_deco"]
+[ext_resource type="TileSet" path="res://src/config/dungeon/map/graveyard_tile_set.tres" id="3_tiles"]
+[ext_resource type="Texture2D" uid="uid://bfni6jc6231bt" path="res://assets/maps/graveyard/patch_dirt.png" id="t0_patch_dirt"]
+[ext_resource type="Texture2D" uid="uid://o08ebj0w0td4" path="res://assets/maps/graveyard/patch_moss.png" id="t1_patch_moss"]
+[ext_resource type="Texture2D" uid="uid://dk623h3t707q0" path="res://assets/maps/graveyard/puddle.png" id="t2_puddle"]
+[ext_resource type="Texture2D" uid="uid://q8o10g1muo6s" path="res://assets/maps/graveyard/leaf_pile.png" id="t3_leaf_pile"]
+[ext_resource type="Texture2D" uid="uid://cwoqpn6ucvfdc" path="res://assets/maps/graveyard/mushrooms.png" id="t4_mushrooms"]
+[ext_resource type="Texture2D" uid="uid://pjxrlw58sxeo" path="res://assets/maps/graveyard/skull_bones.png" id="t5_skull_bones"]
+[ext_resource type="Texture2D" uid="uid://de23huprsrty3" path="res://assets/maps/graveyard/grass_tuft.png" id="t6_grass_tuft"]
+[ext_resource type="Texture2D" uid="uid://6s0w7csfy11a" path="res://assets/maps/graveyard/grass_tuft_b.png" id="t7_grass_tuft_b"]
+[ext_resource type="Texture2D" uid="uid://bccfkccik16du" path="res://assets/maps/graveyard/dead_tree.png" id="t8_dead_tree"]
+[ext_resource type="Texture2D" uid="uid://cb5n7ojhimuu6" path="res://assets/maps/graveyard/dead_tree_small.png" id="t9_dead_tree_small"]
+[ext_resource type="Texture2D" uid="uid://yqx0tfyop357" path="res://assets/maps/graveyard/grave_obelisk.png" id="t10_grave_obelisk"]
+[ext_resource type="Texture2D" uid="uid://chylymp2id3sj" path="res://assets/maps/graveyard/grave_slab.png" id="t11_grave_slab"]
+[ext_resource type="Texture2D" uid="uid://bm6lvwq06kc5g" path="res://assets/maps/graveyard/grave_round.png" id="t12_grave_round"]
+[ext_resource type="Texture2D" uid="uid://f1yb25gp6t3c" path="res://assets/maps/graveyard/grave_round_mossy.png" id="t13_grave_round_mossy"]
+[ext_resource type="Texture2D" uid="uid://4m1066kgv783" path="res://assets/maps/graveyard/grave_cross.png" id="t14_grave_cross"]
+[ext_resource type="Texture2D" uid="uid://cjau86fk1qge1" path="res://assets/maps/graveyard/grave_leaning.png" id="t15_grave_leaning"]
+[ext_resource type="Texture2D" uid="uid://befowqogjdrgl" path="res://assets/maps/graveyard/grave_broken.png" id="t16_grave_broken"]
+[ext_resource type="Texture2D" uid="uid://xlh5hww01bnx" path="res://assets/maps/graveyard/barrel.png" id="t17_barrel"]
+[ext_resource type="Texture2D" uid="uid://rhsr8bd5gyhn" path="res://assets/maps/graveyard/barrel_lying.png" id="t18_barrel_lying"]
+[ext_resource type="Texture2D" uid="uid://dtk52p54hq3hu" path="res://assets/maps/graveyard/crate.png" id="t19_crate"]
+[ext_resource type="Texture2D" uid="uid://dnwt373bwgdeo" path="res://assets/maps/graveyard/candles.png" id="t20_candles"]
+
+[sub_resource type="Resource" id="d_patch_dirt"]
+script = ExtResource("2_deco")
+texture = ExtResource("t0_patch_dirt")
+anchor_px = Vector2(150, 100)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_patch_moss"]
+script = ExtResource("2_deco")
+texture = ExtResource("t1_patch_moss")
+anchor_px = Vector2(130, 90)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_puddle"]
+script = ExtResource("2_deco")
+texture = ExtResource("t2_puddle")
+anchor_px = Vector2(60, 32)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_leaf_pile"]
+script = ExtResource("2_deco")
+texture = ExtResource("t3_leaf_pile")
+anchor_px = Vector2(35, 22)
+min_per_chunk = 0
+max_per_chunk = 2
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_mushrooms"]
+script = ExtResource("2_deco")
+texture = ExtResource("t4_mushrooms")
+anchor_px = Vector2(20, 27)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_skull_bones"]
+script = ExtResource("2_deco")
+texture = ExtResource("t5_skull_bones")
+anchor_px = Vector2(27, 19)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_grass_tuft"]
+script = ExtResource("2_deco")
+texture = ExtResource("t6_grass_tuft")
+anchor_px = Vector2(22, 28)
+min_per_chunk = 2
+max_per_chunk = 4
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_grass_tuft_b"]
+script = ExtResource("2_deco")
+texture = ExtResource("t7_grass_tuft_b")
+anchor_px = Vector2(22, 28)
+min_per_chunk = 1
+max_per_chunk = 3
+min_spacing_px = 0.0
+upright = false
+
+[sub_resource type="Resource" id="d_dead_tree"]
+script = ExtResource("2_deco")
+texture = ExtResource("t8_dead_tree")
+anchor_px = Vector2(95, 234)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 280.0
+upright = true
+
+[sub_resource type="Resource" id="d_dead_tree_small"]
+script = ExtResource("2_deco")
+texture = ExtResource("t9_dead_tree_small")
+anchor_px = Vector2(75, 184)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 220.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_obelisk"]
+script = ExtResource("2_deco")
+texture = ExtResource("t10_grave_obelisk")
+anchor_px = Vector2(29, 138)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 170.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_slab"]
+script = ExtResource("2_deco")
+texture = ExtResource("t11_grave_slab")
+anchor_px = Vector2(37, 42)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 150.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_round"]
+script = ExtResource("2_deco")
+texture = ExtResource("t12_grave_round")
+anchor_px = Vector2(30, 82)
+min_per_chunk = 0
+max_per_chunk = 2
+min_spacing_px = 140.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_round_mossy"]
+script = ExtResource("2_deco")
+texture = ExtResource("t13_grave_round_mossy")
+anchor_px = Vector2(30, 82)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 140.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_cross"]
+script = ExtResource("2_deco")
+texture = ExtResource("t14_grave_cross")
+anchor_px = Vector2(28, 90)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 130.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_leaning"]
+script = ExtResource("2_deco")
+texture = ExtResource("t15_grave_leaning")
+anchor_px = Vector2(35, 82)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 140.0
+upright = true
+
+[sub_resource type="Resource" id="d_grave_broken"]
+script = ExtResource("2_deco")
+texture = ExtResource("t16_grave_broken")
+anchor_px = Vector2(30, 82)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 140.0
+upright = true
+
+[sub_resource type="Resource" id="d_barrel"]
+script = ExtResource("2_deco")
+texture = ExtResource("t17_barrel")
+anchor_px = Vector2(26, 60)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 90.0
+upright = true
+
+[sub_resource type="Resource" id="d_barrel_lying"]
+script = ExtResource("2_deco")
+texture = ExtResource("t18_barrel_lying")
+anchor_px = Vector2(39, 44)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 100.0
+upright = true
+
+[sub_resource type="Resource" id="d_crate"]
+script = ExtResource("2_deco")
+texture = ExtResource("t19_crate")
+anchor_px = Vector2(28, 56)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 90.0
+upright = true
+
+[sub_resource type="Resource" id="d_candles"]
+script = ExtResource("2_deco")
+texture = ExtResource("t20_candles")
+anchor_px = Vector2(30, 48)
+min_per_chunk = 0
+max_per_chunk = 1
+min_spacing_px = 80.0
+upright = true
+
+[resource]
+script = ExtResource("1_map")
+tile_set = ExtResource("3_tiles")
+smooth_filter = false
+chunk_size_px = 960
+tile_size_px = 96
+decorations = Array[ExtResource("2_deco")]([SubResource("d_patch_dirt"), SubResource("d_patch_moss"), SubResource("d_puddle"), SubResource("d_leaf_pile"), SubResource("d_mushrooms"), SubResource("d_skull_bones"), SubResource("d_grass_tuft"), SubResource("d_grass_tuft_b"), SubResource("d_dead_tree"), SubResource("d_dead_tree_small"), SubResource("d_grave_obelisk"), SubResource("d_grave_slab"), SubResource("d_grave_round"), SubResource("d_grave_round_mossy"), SubResource("d_grave_cross"), SubResource("d_grave_leaning"), SubResource("d_grave_broken"), SubResource("d_barrel"), SubResource("d_barrel_lying"), SubResource("d_crate"), SubResource("d_candles")])
+rules_text = "Der Friedhof hat keinen Rand: Du kannst in jede Richtung beliebig weit laufen, die Kamera folgt dir. Die Gegner kommen weiter von allen Seiten; wer zu weit zurückbleibt, taucht wieder am Rand auf. Gräber, Fässer und Bäume sind nur Kulisse, du läufst durch sie hindurch."

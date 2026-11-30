@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Blink mit seiner Abklingzeit (die Anzeige liest sie).
 var ability: BlinkAbility
+## Der Spielbereich des Laufs, wenn er mitläuft (unendliche Karte); leer = Welt ab (0, 0).
+var play_area: PlayArea = null
 
 var _player: PlayerCharacter
 var _vitals: PlayerVitals
@@ -35,6 +37,8 @@ static func create(
 ## wird. Der Sprung setzt die Figur direkt (wie im Boss-Kampf). Gibt zurück, ob gesprungen wurde.
 func try_blink(movement_input: Vector2, cooldown_reduction: float) -> bool:
 	var walkable_rect := ArenaGeometry.get_walkable_rect(_player.get_hitbox().radius, _world_size)
+	if play_area != null:
+		walkable_rect.position += play_area.get_origin()
 	var direction := PlayerMovement.normalize_movement_vector(movement_input)
 	var jump := ability.use(_player.position, direction, walkable_rect, cooldown_reduction)
 	if jump == null:

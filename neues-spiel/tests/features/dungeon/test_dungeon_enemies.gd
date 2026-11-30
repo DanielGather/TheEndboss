@@ -7,6 +7,7 @@ extends GutTest
 const SCENE: PackedScene = preload("res://src/features/dungeon/enemies/dungeon_enemies.tscn")
 const MELEE_PATH: String = "res://src/config/dungeon/enemies/skeleton_melee.tres"
 const RANGED_PATH: String = "res://src/config/dungeon/enemies/goblin_ranged.tres"
+const GHOUL_PATH: String = "res://src/config/dungeon/enemies/ghoul.tres"
 const CONFIG_PATH: String = "res://src/config/dungeon/dungeon_config.tres"
 
 var _horde: EnemyHorde
@@ -31,6 +32,15 @@ func _player(position: Vector2 = Vector2(1500.0, 800.0)) -> CircleHitbox:
 
 func _spawn_melee(position: Vector2) -> DungeonEnemy:
 	return _horde.spawn(load(MELEE_PATH) as EnemyDef, position, _rng)
+
+
+## Ein Nahkämpfer, dessen Bild geglättet gezeichnet wird (`EnemySpriteDef.smooth_filter`): der Ghul
+## als Kopie mit eingeschaltetem Filter. Im Spiel nutzt das zurzeit keine Figur.
+func _smooth_ghoul_def() -> MeleeEnemyDef:
+	var smooth_def := (load(GHOUL_PATH) as MeleeEnemyDef).duplicate() as MeleeEnemyDef
+	smooth_def.sprite = smooth_def.sprite.duplicate() as MeleeSpriteDef
+	smooth_def.sprite.smooth_filter = true
+	return smooth_def
 
 
 func test_every_enemy_gets_a_view_of_its_scene() -> void:
@@ -133,6 +143,50 @@ func test_a_faded_corpse_is_removed() -> void:
 	_views.sync(_horde)
 
 	assert_eq(_views.get_corpse_view_count(), 0)
+
+
+func test_a_smooth_figure_is_drawn_smoothed_and_pixel_art_keeps_sharp_pixels() -> void:
+	var smooth := _horde.spawn(_smooth_ghoul_def(), Vector2(100.0, 200.0), _rng)
+	var ghoul := _horde.spawn(load(GHOUL_PATH) as EnemyDef, Vector2(250.0, 200.0), _rng)
+	var skeleton := _spawn_melee(Vector2(400.0, 200.0))
+	_views.sync(_horde)
+
+	var smooth_view := _views.get_enemy_view(smooth.id)
+	assert_true(smooth_view is MeleeEnemyView)
+	assert_eq(smooth_view.get_sprite().texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR)
+	for pixel_enemy: DungeonEnemy in [ghoul, skeleton]:
+		assert_eq(
+			_views.get_enemy_view(pixel_enemy.id).get_sprite().texture_filter,
+			CanvasItem.TEXTURE_FILTER_PARENT_NODE,
+			"Pixel-Art erbt Nearest aus dem Projekt (%s)" % pixel_enemy.get_def().id
+		)
+
+
+func test_the_dead_ghoul_shows_its_single_frame_and_fades_at_once() -> void:
+	# Tod 1 Bild mit 10 fps (100 ms), liegen 0, ausblenden 300: bei 250 ms halb.
+	var ghoul := _horde.spawn(load(GHOUL_PATH) as EnemyDef, Vector2(100.0, 200.0), _rng)
+	_horde.apply_damage(ghoul.id, 1000.0)
+	_horde.update(0.0, _player(), _config, _rng)
+	_horde.update(250.0, _player(), _config, _rng)
+	_views.sync(_horde)
+
+	var corpse_view := _views.get_node("%Corpses").get_child(0) as EnemyCorpseView
+
+	assert_eq(corpse_view.region_rect, Rect2(0.0, 0.0, 150.0, 150.0), "Bild 1 des Walk-Sheets")
+	assert_almost_eq(corpse_view.modulate.a, 0.5, 0.001)
+	assert_eq(corpse_view.texture_filter, CanvasItem.TEXTURE_FILTER_PARENT_NODE, "Pixel-Art")
+
+
+func test_the_corpse_of_a_smooth_figure_is_drawn_smoothed() -> void:
+	var smooth := _horde.spawn(_smooth_ghoul_def(), Vector2(100.0, 200.0), _rng)
+	_horde.apply_damage(smooth.id, 1000.0)
+	_horde.update(0.0, _player(), _config, _rng)
+	_horde.update(250.0, _player(), _config, _rng)
+	_views.sync(_horde)
+
+	var corpse_view := _views.get_node("%Corpses").get_child(0) as EnemyCorpseView
+
+	assert_eq(corpse_view.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR)
 
 
 func test_an_arrow_gets_a_view_turned_into_its_flight_direction() -> void:

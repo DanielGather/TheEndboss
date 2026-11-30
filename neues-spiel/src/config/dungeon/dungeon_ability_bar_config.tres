@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityBarConfig" format=3]
+[gd_resource type="Resource" script_class="AbilityBarConfig" format=3 uid="uid://ctt2vmo1whnlo"]
 
 [ext_resource type="Script" uid="uid://bynnv5jf4opo" path="res://src/config/ability_bar_config.gd" id="1_bar"]
 [ext_resource type="Script" uid="uid://14yb63u4clb" path="res://src/config/ability_bar_slot_def.gd" id="2_slot"]

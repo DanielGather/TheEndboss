@@ -38,10 +38,13 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_tier() -> void:
 	var figure_count := _content.balancing.reference_characters.size()
 
 	assert_eq(tree.get_root().get_child_count(), figure_count)
-	assert_eq(tree.columns, 1 + 4 + 3 * 4, "Figur, Krypta 1-4, drei Bosse mit je 4 Stufen")
+	assert_eq(
+		tree.columns, 1 + 4 + 4 + 3 * 4, "Figur, Krypta 1-4, Friedhof 1-4, drei Bosse mit je 4"
+	)
 	assert_eq(tree.get_column_title(0), SIMULATION_UI.column_figure)
 	assert_eq(tree.get_column_title(1), "Krypta 1")
-	assert_eq(tree.get_column_title(5), "Warlock 1")
+	assert_eq(tree.get_column_title(5), "Friedhof 1")
+	assert_eq(tree.get_column_title(9), "Warlock 1")
 	var first_row := tree.get_root().get_child(0)
 	assert_eq(first_row.get_text(0), "Kein Gear")
 	assert_eq(first_row.get_text(1), SIMULATION_UI.empty_cell, "noch nicht gerechnet")

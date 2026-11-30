@@ -27,6 +27,16 @@ static func get_muzzle(
 	return get_foot(position, sprite) + offset
 
 
+## Das Maul des Spuckers: Fuß plus den skalierten Versatz der Config, x mit der Blickrichtung
+## gespiegelt.
+static func get_mouth(
+	position: Vector2, facing: PlayerMovement.Facing, sprite: SpitterSpriteDef
+) -> Vector2:
+	var offset := sprite.mouth_offset_px * sprite.scale
+	offset.x *= PlayerMovement.get_facing_sign(facing)
+	return get_foot(position, sprite) + offset
+
+
 ## Der Sortierwert für die Tiefe: die Höhe des Fußes plus den skalierten Fußversatz (beim Magier
 ## liegt der Anker in der Schädelmitte).
 static func get_depth_y(position: Vector2, sprite: EnemySpriteDef) -> float:

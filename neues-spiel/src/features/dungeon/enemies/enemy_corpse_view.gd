@@ -16,6 +16,8 @@ func setup(shown_corpse: EnemyCorpse) -> void:
 	centered = false
 	region_enabled = true
 	texture = corpse.sprite.death.sheet
+	if corpse.sprite.smooth_filter:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if corpse.sprite is TreasureGoblinSpriteDef:
 		add_child(_build_burst(corpse.sprite as TreasureGoblinSpriteDef, corpse.position))
 	sync()

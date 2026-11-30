@@ -21,6 +21,8 @@ const MAX_Z_INDEX: int = 4096
 
 ## Der Gegner der Domain, den diese Ansicht zeigt.
 var enemy: DungeonEnemy = null
+## Ab welcher Höhe die Tiefe zählt (auf der unendlichen Karte die Oberkante des Spielbereichs).
+var depth_origin_y: float = 0.0
 
 var _dungeon_config: DungeonConfig = null
 
@@ -41,6 +43,8 @@ func _ready() -> void:
 		add_child(marks)
 	_sprite.centered = false
 	_sprite.region_enabled = true
+	if enemy.get_def().get_sprite().smooth_filter:
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_debug_marks.view = self
 	sync()
 
@@ -50,7 +54,9 @@ func sync() -> void:
 	var sprite_def := enemy.get_def().get_sprite()
 	position = enemy.position
 	z_index = clampi(
-		roundi(EnemyBody.get_depth_y(enemy.position, sprite_def)), -MAX_Z_INDEX, MAX_Z_INDEX
+		roundi(EnemyBody.get_depth_y(enemy.position, sprite_def) - depth_origin_y),
+		-MAX_Z_INDEX,
+		MAX_Z_INDEX
 	)
 	var size_scale := enemy.get_size_scale()
 	_sprite.position = (

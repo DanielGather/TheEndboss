@@ -14,6 +14,7 @@ var phase: Phase = Phase.TAUNT
 
 var _def: TreasureGoblinDef
 var _world_size: Vector2 = Vector2.ZERO
+var _area: PlayArea = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _age_ms: float = 0.0
 var _phase_ms: float = 0.0
@@ -37,8 +38,10 @@ static func create(
 
 
 ## Die Arena und der eigene Zufall der Fluchtziele (aus dem Seed des Laufs); vor dem ersten Schritt.
-func prepare(world_size: Vector2, rng_seed: int) -> void:
+## `area`: der Spielbereich, wenn er mitläuft (unendliche Karte); leer = Arena ab (0, 0).
+func prepare(world_size: Vector2, rng_seed: int, area: PlayArea = null) -> void:
 	_world_size = world_size
+	_area = area
 	_rng.seed = rng_seed
 
 
@@ -139,7 +142,12 @@ func _flee(delta_ms: float, player_position: Vector2) -> Vector2:
 
 func _retarget(player_position: Vector2) -> void:
 	_target = TreasureGoblinFlee.pick_target(
-		player_position, _world_size, _def.edge_margin_px, _def.target_jitter_px, _rng
+		player_position,
+		_world_size,
+		_def.edge_margin_px,
+		_def.target_jitter_px,
+		_rng,
+		_area.get_origin() if _area != null else Vector2.ZERO
 	)
 	_retarget_ms = _def.retarget_interval_s * 1000.0
 

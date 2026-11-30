@@ -71,6 +71,8 @@ extends Resource
 	"Korridor-Geschosse",
 	"Leere",
 	"Suchstrahl",
+	"Schleimklumpen",
+	"Giftpfütze",
 ]
 
 @export_group("Farbstufen")

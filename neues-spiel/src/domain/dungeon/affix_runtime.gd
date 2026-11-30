@@ -7,13 +7,14 @@ extends RefCounted
 
 
 ## Ein Schritt (das gedeckelte Delta in Millisekunden) für diesen Gegner. `player_position` ist die
-## Mitte der Figur.
+## Mitte der Figur; der Spielbereich reicht von `world_origin` bis `world_origin + world_size`.
 func advance(
 	_enemy: DungeonEnemy,
 	_delta_ms: float,
 	_player_position: Vector2,
 	_world_size: Vector2,
-	_rng: RandomNumberGenerator
+	_rng: RandomNumberGenerator,
+	_world_origin: Vector2 = Vector2.ZERO
 ) -> void:
 	pass
 

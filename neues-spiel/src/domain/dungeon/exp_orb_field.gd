@@ -1,9 +1,11 @@
 class_name ExpOrbField
 extends RefCounted
 ## Alle EXP-Orbs eines Laufs (`ExpOrbController` in TheIdle ohne die Darstellung): Spawn beim Tod
-## eines Gegners, Bewegung, Gutschrift beim Erreichen der Figur. Über `max_alive` wird die EXP eines
-## neuen Orbs zum zuletzt gespawnten addiert (`LootMotion.get_merge_index`), damit bei sehr vielen
-## Toden keine EXP verloren geht. Zustand eines Laufs.
+## eines Gegners, Bewegung, Gutschrift beim Erreichen der Figur. Über `max_alive` schluckt ein neuer
+## Orb die EXP des ältesten, damit bei sehr vielen Toden keine EXP verloren geht. Abweichung von der
+## Referenz (dort ging die EXP in den zuletzt gespawnten): Auf der unendlichen Karte des Friedhofs
+## lagen sonst alle Orbs weit hinten, und jede neue EXP verschwand in einem davon (NOTES.md).
+## Zustand eines Laufs.
 
 var _orbs: Array[ExpOrb] = []
 var _next_id: int = 1
@@ -16,12 +18,12 @@ func spawn(
 ) -> void:
 	if xp_reward <= 0:
 		return
-	var merge_index := LootMotion.get_merge_index(_orbs.size(), config.max_alive)
-	if merge_index >= 0:
-		_orbs[merge_index].xp_reward += xp_reward
-		return
+	var carried_xp := 0
+	if _orbs.size() >= config.max_alive:
+		var oldest: ExpOrb = _orbs.pop_front()
+		carried_xp = oldest.xp_reward
 	var pickup := LootPickup.spawn(spawn_position, config.motion, rng)
-	_orbs.append(ExpOrb.create(_next_id, pickup, xp_reward))
+	_orbs.append(ExpOrb.create(_next_id, pickup, xp_reward + carried_xp))
 	_next_id += 1
 
 

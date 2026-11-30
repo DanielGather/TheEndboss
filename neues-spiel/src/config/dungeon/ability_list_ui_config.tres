@@ -4,6 +4,13 @@
 [ext_resource type="Script" uid="uid://c1vt0jg37yhck" path="res://src/config/dungeon/ability_display.gd" id="2_display"]
 [ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="3_term"]
 
+[sub_resource type="Resource" id="Resource_ember_quake"]
+script = ExtResource("2_display")
+display_name = "Glutbeben"
+description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschlag schickt eine magmarote Feuerwelle vom Einschlagspunkt aus."
+upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(0.878, 0.267, 0.165, 1)
+
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
@@ -17,20 +24,6 @@ display_name = "Feuersturm"
 description = "Ein Wirbel aus Feuer um die Figur: brennt dauernd, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle und Flammenmantel · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.4784314, 0.16470589, 1)
-
-[sub_resource type="Resource" id="Resource_ember_quake"]
-script = ExtResource("2_display")
-display_name = "Glutbeben"
-description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschlag schickt eine magmarote Feuerwelle vom Einschlagspunkt aus."
-upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
-color = Color(0.878, 0.267, 0.165, 1)
-
-[sub_resource type="Resource" id="Resource_world_blaze"]
-script = ExtResource("2_display")
-display_name = "Weltenbrand"
-description = "Der Feuersturm um die Figur, und in seinem Sturmgebiet schlagen immer wieder Meteore ein, stärker und öfter als beim Meteorschauer."
-upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle, Flammenmantel und Meteorschauer · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
-color = Color(1, 0.914, 0.659, 1)
 
 [sub_resource type="Resource" id="Resource_firewave"]
 script = ExtResource("2_display")
@@ -156,6 +149,13 @@ explanation = "Tiefer sinkt das Leben des Archivars in dieser Phase nicht. Treff
 affected_abilities = "Archivar, Phase 1 und 2"
 boosted_by = "Nichts: Erreichst du sie, endet die Phase früher."
 color = Color(0.6, 0.75, 0.95, 1)
+
+[sub_resource type="Resource" id="Resource_world_blaze"]
+script = ExtResource("2_display")
+display_name = "Weltenbrand"
+description = "Der Feuersturm um die Figur, und in seinem Sturmgebiet schlagen immer wieder Meteore ein, stärker und öfter als beim Meteorschauer."
+upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle, Flammenmantel und Meteorschauer · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(1, 0.914, 0.659, 1)
 
 [resource]
 script = ExtResource("1_config")

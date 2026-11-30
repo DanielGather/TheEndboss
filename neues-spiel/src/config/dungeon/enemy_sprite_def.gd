@@ -17,6 +17,9 @@ extends Resource
 @export var frame_size: int = 100
 ## Vergrößerung der Figur (ganzzahlig lassen: Pixel-Art). Referenzwert (scale): 3.
 @export var scale: float = 3.0
+## Glättet das Bild beim Zeichnen (Filter "Linear") für Figuren, die keine Pixel-Art sind
+## (zurzeit keine). Aus: scharfe Pixel ("Nearest") wie im ganzen Projekt.
+@export var smooth_filter: bool = false
 
 @export_group("Körper")
 ## Fußmitte im Bild (bei den Magiern die Schädelmitte). Beim Spiegeln dreht sich die Figur um

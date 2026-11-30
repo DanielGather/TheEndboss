@@ -1263,3 +1263,17 @@ Etappe 4: Suche (`EncyclopediaSearch`), `EncyclopediaButton` (die Hauptszene hö
 Panels). Spielstand-Schema 25: `meta_progression.found_items` merkt jede je besessene Ausrüstung
 (`FoundItems`); nicht herstellbare Ausrüstung bleibt bis dahin in der Enzyklopädie verdeckt. Was vor
 Schema 25 schon wieder weg war, gilt als nicht gefunden. Die Boss-Auswahl zeigt die Beute weiter.
+
+## Dungeon 2 „Friedhof“ (PRD_Dungeon2_Friedhof, 29.11.2026)
+
+Neu, ohne Vorbild in TheIdle. Eine unendliche Karte (`DungeonDef.map`, `InfiniteMapDef`): Der
+Spielbereich (`PlayArea`) läuft mit der Figur mit; Spawnen, Magnete, Meteore, Blink, Goblin und
+Pfeile rechnen in diesem Rechteck statt ab (0, 0). Gegner werden nicht im Bereich gehalten; wer
+mehr als `recycle_margin_px` außerhalb ist, wird auf einen Randpunkt gesetzt (nicht der Goblin).
+Die Tiefe (z) zählt ab der Oberkante des Bereichs. Boden und Deko kommen in Stücken
+(`MapChunkPlanner`, aus Lauf-Seed und Koordinaten, also bei jedem Besuch gleich) und werden
+außerhalb der Sicht wieder entladen. Ohne Karte (Krypta) bleibt alles wie zuvor.
+
+## EXP-Orbs über der Obergrenze (29.11.2026)
+
+TheIdle (`decideOrbSpawn`) legt die EXP eines neuen Orbs über `maxAlive` in den zuletzt gespawnten. Auf der unendlichen Karte des Friedhofs blieben die Orbs weit hinten liegen; war die Grenze voll, verschwand jede neue EXP in einem davon, und Gegner schienen keine Erfahrung mehr zu geben. Jetzt entsteht der neue Orb immer am Ort des Todes und schluckt die EXP des ältesten (`ExpOrbField.spawn`); es geht weiter keine EXP verloren. `LootMotion.get_merge_index` und seine portierten Tests sind entfallen.

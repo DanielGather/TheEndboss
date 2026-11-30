@@ -61,6 +61,10 @@ enum Kind {
 	CORRIDOR_VOID,
 	## Suchstrahl im Labyrinth des Archivars.
 	MAZE_BEAM,
+	## Volltreffer des Schleimklumpens eines Spuckers im Dungeon (Seuchen-Ghul).
+	SLIME_GLOB,
+	## Giftpfütze eines Spuckers im Dungeon (je Takt).
+	SLIME_PUDDLE,
 }
 
 

@@ -32,11 +32,15 @@ func is_fixed() -> bool:
 
 
 func move(
-	delta_ms: float, player_position: Vector2, world_size: Vector2, hysteresis: float
+	delta_ms: float,
+	player_position: Vector2,
+	world_size: Vector2,
+	hysteresis: float,
+	keep_inside: bool = true
 ) -> void:
 	if _laser.is_channeling():
 		return
-	super.move(delta_ms, player_position, world_size, hysteresis)
+	super.move(delta_ms, player_position, world_size, hysteresis, keep_inside)
 
 
 ## Der Laser; beginnt dabei ein Cast, dreht sich der Magier zur Strahlseite (`beginLaserVisual`).

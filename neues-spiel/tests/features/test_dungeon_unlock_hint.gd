@@ -25,7 +25,14 @@ func _win_against_the_warlock() -> CombatRunReports:
 func test_the_first_victory_over_the_warlock_announces_the_dummy_dungeon() -> void:
 	var reports := _win_against_the_warlock()
 
-	assert_eq(reports.unlock_hint, "Neuer Dungeon freigeschaltet: Dummy-Dungeon (Debug)")
+	# Der Warlock schaltet den Friedhof (PRD_Dungeon2_Friedhof) und den Dummy frei.
+	assert_eq(
+		reports.unlock_hint,
+		(
+			"Neuer Dungeon freigeschaltet: Friedhof\n"
+			+ "Neuer Dungeon freigeschaltet: Dummy-Dungeon (Debug)"
+		)
+	)
 
 
 func test_a_second_victory_or_a_defeat_announces_nothing() -> void:
@@ -40,8 +47,8 @@ func test_the_selection_shows_the_locked_dummy_with_its_boss() -> void:
 
 	var tiles := panel.get_tiles()
 
-	assert_eq(tiles.size(), 2)
-	var dummy_tile := tiles[1]
+	assert_eq(tiles.size(), 3, "Krypta, Friedhof, Dummy")
+	var dummy_tile := tiles[2]
 	assert_eq(dummy_tile.get_record_text(), "Gesperrt – freischalten: Warlock besiegen")
 	assert_true(dummy_tile.is_locked, "gesperrt: öffnet kein Fenster")
 
@@ -51,7 +58,7 @@ func test_after_the_victory_the_dummy_is_free() -> void:
 
 	_win_against_the_warlock()
 
-	var dummy_tile := panel.get_tiles()[1]
+	var dummy_tile := panel.get_tiles()[2]
 	assert_false(dummy_tile.is_locked)
 	dummy_tile.activated.emit()
 	assert_false(panel.get_detail_window().get_bar().get_enter_button().disabled)

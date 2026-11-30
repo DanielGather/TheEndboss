@@ -11,19 +11,19 @@
 [ext_resource type="PackedScene" path="res://src/features/jewelcrafting/jewelcrafting_panel.tscn" id="9_jewel"]
 [ext_resource type="PackedScene" path="res://src/features/talents/talents_screen.tscn" id="10_talents"]
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_screen.tscn" id="11_passive_tree"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/flame-kindling.svg" id="icon_flame_kindling"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/hammer.svg" id="icon_hammer"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/gem.svg" id="icon_gem"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/skull.svg" id="icon_skull"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/castle.svg" id="icon_castle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/user-round.svg" id="icon_user_round"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/chart-column.svg" id="icon_chart_column"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/sparkles.svg" id="icon_sparkles"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/network.svg" id="icon_network"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/store.svg" id="icon_store"]
 [ext_resource type="PackedScene" path="res://src/features/shop/shop_panel.tscn" id="12_shop"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/book-open.svg" id="icon_book_open"]
 [ext_resource type="PackedScene" path="res://src/features/encyclopedia/encyclopedia_screen.tscn" id="13_encyclopedia"]
+[ext_resource type="Texture2D" uid="uid://cfm7tol4e4j1e" path="res://assets/icons/lucide/book-open.svg" id="icon_book_open"]
+[ext_resource type="Texture2D" uid="uid://cecoosh2pop8w" path="res://assets/icons/lucide/castle.svg" id="icon_castle"]
+[ext_resource type="Texture2D" uid="uid://babcy7qn1om81" path="res://assets/icons/lucide/chart-column.svg" id="icon_chart_column"]
+[ext_resource type="Texture2D" uid="uid://b0pxivu8ly03o" path="res://assets/icons/lucide/flame-kindling.svg" id="icon_flame_kindling"]
+[ext_resource type="Texture2D" uid="uid://djk0i50upg0s7" path="res://assets/icons/lucide/gem.svg" id="icon_gem"]
+[ext_resource type="Texture2D" uid="uid://h7e6huyktust" path="res://assets/icons/lucide/hammer.svg" id="icon_hammer"]
+[ext_resource type="Texture2D" uid="uid://ehovo27myjqe" path="res://assets/icons/lucide/network.svg" id="icon_network"]
+[ext_resource type="Texture2D" uid="uid://cni6eniqcg3gf" path="res://assets/icons/lucide/skull.svg" id="icon_skull"]
+[ext_resource type="Texture2D" uid="uid://c4ojdwxoomhic" path="res://assets/icons/lucide/sparkles.svg" id="icon_sparkles"]
+[ext_resource type="Texture2D" uid="uid://bu4wp7gqmv4di" path="res://assets/icons/lucide/store.svg" id="icon_store"]
+[ext_resource type="Texture2D" uid="uid://b40dqomrisa5g" path="res://assets/icons/lucide/user-round.svg" id="icon_user_round"]
 
 [sub_resource type="Resource" id="Resource_73jtf"]
 script = ExtResource("1_3eom8")
@@ -45,9 +45,9 @@ script = ExtResource("1_3eom8")
 feature = 2
 label = "Juwelier"
 panel_scene = ExtResource("9_jewel")
-ambience_scene = 2
 nav_group = 2
 icon = ExtResource("icon_gem")
+ambience_scene = 2
 
 [sub_resource type="Resource" id="Resource_hmtjk"]
 script = ExtResource("1_3eom8")
@@ -68,9 +68,9 @@ script = ExtResource("1_3eom8")
 feature = 5
 label = "Charakter"
 panel_scene = ExtResource("5_char")
-select_sound = 3
 nav_group = 1
 icon = ExtResource("icon_user_round")
+select_sound = 3
 
 [sub_resource type="Resource" id="Resource_wqrsu"]
 script = ExtResource("1_3eom8")

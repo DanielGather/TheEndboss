@@ -8,22 +8,7 @@
 [ext_resource type="Script" uid="uid://cufi6in7ja4kd" path="res://src/config/deathknight_charge_config.gd" id="6_charge"]
 [ext_resource type="Script" uid="uid://bhyoblfavftt1" path="res://src/config/death_grip_config.gd" id="7_grip"]
 [ext_resource type="Script" uid="uid://dfcshcqg22nl6" path="res://src/config/frost_nova_config.gd" id="8_nova"]
-[ext_resource type="Resource" path="res://src/config/deathknight_look.tres" id="9_look"]
-
-[sub_resource type="Resource" id="Resource_movement"]
-script = ExtResource("5_move")
-speed = 150.0
-
-[sub_resource type="Resource" id="Resource_charge"]
-script = ExtResource("6_charge")
-
-[sub_resource type="Resource" id="Resource_grip"]
-script = ExtResource("7_grip")
-chain_hp = 20.0
-
-[sub_resource type="Resource" id="Resource_nova"]
-script = ExtResource("8_nova")
-frozen_share = 0.92
+[ext_resource type="Resource" uid="uid://ba2a5bi3q7guw" path="res://src/config/deathknight_look.tres" id="9_look"]
 
 [sub_resource type="Resource" id="Resource_area_cast"]
 script = ExtResource("4_cast")
@@ -37,6 +22,17 @@ corner_radius = 4.0
 offset_y = 110.0
 fill_color = Color(0.95, 0.6509804, 0.2, 1)
 
+[sub_resource type="Resource" id="Resource_charge"]
+script = ExtResource("6_charge")
+
+[sub_resource type="Resource" id="Resource_grip"]
+script = ExtResource("7_grip")
+chain_hp = 20.0
+
+[sub_resource type="Resource" id="Resource_nova"]
+script = ExtResource("8_nova")
+frozen_share = 0.92
+
 [sub_resource type="Resource" id="Resource_bar"]
 script = ExtResource("1_bar")
 width = 120.0
@@ -45,6 +41,10 @@ corner_radius = 6.0
 offset_y = 90.0
 shows_value = true
 value_font_size_px = 14
+
+[sub_resource type="Resource" id="Resource_movement"]
+script = ExtResource("5_move")
+speed = 150.0
 
 [sub_resource type="Resource" id="Resource_shield"]
 script = ExtResource("3_shield")
@@ -67,9 +67,9 @@ movement = SubResource("Resource_movement")
 charge = SubResource("Resource_charge")
 death_grip = SubResource("Resource_grip")
 frost_nova = SubResource("Resource_nova")
-look = ExtResource("9_look")
 shield = SubResource("Resource_shield")
 area_cast = SubResource("Resource_area_cast")
+look = ExtResource("9_look")
 health_bar = SubResource("Resource_bar")
 shield_bar = SubResource("Resource_shield_bar")
 cast_bar = SubResource("Resource_cast_bar")

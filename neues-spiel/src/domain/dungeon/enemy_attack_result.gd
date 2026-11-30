@@ -10,6 +10,8 @@ var damage: float
 var mechanic: CombatMechanic.Kind
 ## Der in diesem Schritt abgeschossene Pfeil, oder `null`, wenn keiner entstand.
 var arrow: EnemyArrow
+## Der in diesem Schritt gespuckte Schleimklumpen (Spucker), oder `null`.
+var glob: SlimeGlob = null
 ## Die Heilungsreduktion, die dieser Angriff auslöst (Treffer des Strahls), oder `null`.
 var debuff: HealingReductionDef = null
 

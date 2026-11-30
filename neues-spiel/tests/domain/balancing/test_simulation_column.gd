@@ -20,9 +20,10 @@ func test_the_columns_follow_the_ladder() -> void:
 		assert_eq(columns[column_index].display_name, ladder_cells[column_index].content_name)
 	assert_eq(columns[0].kind, SimulationColumn.Kind.DUNGEON)
 	assert_eq(columns[0].content_id, "crypt")
-	assert_eq(columns[4].kind, SimulationColumn.Kind.BOSS)
-	assert_eq(columns[4].content_id, "warlock")
-	assert_eq(columns[4].tier, 1)
+	assert_eq(columns[4].content_id, "graveyard")
+	assert_eq(columns[8].kind, SimulationColumn.Kind.BOSS)
+	assert_eq(columns[8].content_id, "warlock")
+	assert_eq(columns[8].tier, 1)
 
 
 func test_bosses_and_dungeons_have_their_own_number_of_runs() -> void:

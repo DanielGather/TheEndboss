@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_entry"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_table"]
+
+[sub_resource type="Resource" id="entry_0_raw_ore_iron"]
+script = ExtResource("1_entry")
+item_id = "raw_ore_iron"
+quantity_min = 30
+quantity_max = 50
+
+[sub_resource type="Resource" id="entry_1_glow_coal"]
+script = ExtResource("1_entry")
+item_id = "glow_coal"
+quantity_min = 2
+quantity_max = 5
+
+[sub_resource type="Resource" id="entry_2_spirit_essence"]
+script = ExtResource("1_entry")
+item_id = "spirit_essence"
+quantity_min = 2
+quantity_max = 5
+
+[sub_resource type="Resource" id="entry_3_bone_dust"]
+script = ExtResource("1_entry")
+item_id = "bone_dust"
+quantity_min = 2
+quantity_max = 5
+
+[sub_resource type="Resource" id="entry_4_ingot_iron"]
+script = ExtResource("1_entry")
+item_id = "ingot_iron"
+drop_chance_percent = 3.0
+quantity_min = 1
+quantity_max = 2
+
+[resource]
+script = ExtResource("2_table")
+guaranteed = Array[ExtResource("1_entry")]([SubResource("entry_0_raw_ore_iron"), SubResource("entry_1_glow_coal"), SubResource("entry_2_spirit_essence"), SubResource("entry_3_bone_dust")])
+independent = Array[ExtResource("1_entry")]([SubResource("entry_4_ingot_iron")])

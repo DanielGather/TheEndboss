@@ -1,41 +1,49 @@
-[gd_resource type="Resource" script_class="ArchivistGameplayConfig" format=3]
+[gd_resource type="Resource" script_class="ArchivistGameplayConfig" format=3 uid="uid://drs8mqwapqp2w"]
 
-[ext_resource type="Script" path="res://src/config/archivist/archivist_gameplay_config.gd" id="gameplay"]
-[ext_resource type="Resource" path="res://src/config/fireball_sprite_config.tres" id="sprite"]
-[ext_resource type="Script" path="res://src/config/warlock_arcane_orb_config.gd" id="orb"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_life_config.gd" id="s2"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_timeline_config.gd" id="s3"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_bolt_config.gd" id="s4"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_movement_config.gd" id="s5"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_mirror_shield_config.gd" id="s6"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_rune_phase_config.gd" id="s7"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_rune_sequence_config.gd" id="s8"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_sigil_config.gd" id="s9"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_floor_collapse_config.gd" id="s10"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_seals_config.gd" id="s11"]
-[ext_resource type="Script" path="res://src/config/archivist/corridor_pattern_def.gd" id="s12"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_corridor_config.gd" id="s13"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_maze_config.gd" id="s14"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_darkness_config.gd" id="s15"]
-[ext_resource type="Script" path="res://src/config/archivist/archivist_feasibility_config.gd" id="s17"]
+[ext_resource type="Script" uid="uid://s51u3rrg0kqo" path="res://src/config/archivist/archivist_gameplay_config.gd" id="gameplay"]
+[ext_resource type="Script" uid="uid://c286g75btt3u6" path="res://src/config/warlock_arcane_orb_config.gd" id="orb"]
+[ext_resource type="Script" uid="uid://cda26pkl6kxjg" path="res://src/config/archivist/archivist_life_config.gd" id="s2"]
+[ext_resource type="Script" uid="uid://b5pbpnq23a76g" path="res://src/config/archivist/archivist_timeline_config.gd" id="s3"]
+[ext_resource type="Script" uid="uid://gxhysln7fg66" path="res://src/config/archivist/archivist_bolt_config.gd" id="s4"]
+[ext_resource type="Script" uid="uid://bi07jd580nqit" path="res://src/config/archivist/archivist_movement_config.gd" id="s5"]
+[ext_resource type="Script" uid="uid://btc4ac482rhcy" path="res://src/config/archivist/archivist_mirror_shield_config.gd" id="s6"]
+[ext_resource type="Script" uid="uid://bm2h6svu5843v" path="res://src/config/archivist/archivist_rune_phase_config.gd" id="s7"]
+[ext_resource type="Script" uid="uid://cwmly2vc4mj83" path="res://src/config/archivist/archivist_rune_sequence_config.gd" id="s8"]
+[ext_resource type="Script" uid="uid://d7pe348cdkhe" path="res://src/config/archivist/archivist_sigil_config.gd" id="s9"]
+[ext_resource type="Script" uid="uid://ifsip16c7rll" path="res://src/config/archivist/archivist_floor_collapse_config.gd" id="s10"]
+[ext_resource type="Script" uid="uid://cu6cjkj3hgi6p" path="res://src/config/archivist/archivist_seals_config.gd" id="s11"]
+[ext_resource type="Script" uid="uid://c7eer3or8u5sy" path="res://src/config/archivist/corridor_pattern_def.gd" id="s12"]
+[ext_resource type="Script" uid="uid://dchn86fh4c337" path="res://src/config/archivist/archivist_corridor_config.gd" id="s13"]
+[ext_resource type="Script" uid="uid://bumcpbpqybd8s" path="res://src/config/archivist/archivist_maze_config.gd" id="s14"]
+[ext_resource type="Script" uid="uid://dlnlra1pwnxog" path="res://src/config/archivist/archivist_darkness_config.gd" id="s15"]
+[ext_resource type="Script" uid="uid://h1ryermu850d" path="res://src/config/archivist/archivist_feasibility_config.gd" id="s17"]
+[ext_resource type="Resource" uid="uid://dn524f6j3tnjp" path="res://src/config/fireball_sprite_config.tres" id="sprite"]
 
-[sub_resource type="Resource" id="life"]
-script = ExtResource("s2")
-max_hp = 500.0
-hp_scaling_share = 0.85
-damage_scaling_share = 0.85
-phase_floors = Array[float]([0.7, 0.4])
+[sub_resource type="Resource" id="orb_darkness"]
+script = ExtResource("orb")
+cooldown_s = 2.8
+speed_px_per_sec = 220.0
+count = 3
+spread_deg = 14.0
+damage = 12.0
+sprite = ExtResource("sprite")
+glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
+color_core = Color(1, 0.9647059, 0.7843137, 1)
+color_mid = Color(0.9647059, 0.8784314, 0.5411765, 1)
+color_outer = Color(0.9098039, 0.6901961, 0.2901961, 1)
 
-[sub_resource type="Resource" id="timeline"]
-script = ExtResource("s3")
-opening_s = 120.0
-seals_limit_s = 40.0
-decay_s = 120.0
-corridor_s = 25.0
-maze_limit_s = 25.0
-enrage_at_s = 480.0
-enrage_warning_s = 10.0
-min_gap_between_big_mechanics_s = 5.0
+[sub_resource type="Resource" id="orb_decay"]
+script = ExtResource("orb")
+cooldown_s = 2.6
+speed_px_per_sec = 300.0
+count = 3
+spread_deg = 14.0
+damage = 12.0
+sprite = ExtResource("sprite")
+glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
+color_core = Color(1, 0.9647059, 0.7843137, 1)
+color_mid = Color(0.9647059, 0.8784314, 0.5411765, 1)
+color_outer = Color(0.9098039, 0.6901961, 0.2901961, 1)
 
 [sub_resource type="Resource" id="orb_opening"]
 script = ExtResource("orb")
@@ -63,74 +71,63 @@ color_core = Color(1, 0.9647059, 0.7843137, 1)
 color_mid = Color(0.9647059, 0.8784314, 0.5411765, 1)
 color_outer = Color(0.9098039, 0.6901961, 0.2901961, 1)
 
-[sub_resource type="Resource" id="orb_decay"]
-script = ExtResource("orb")
-cooldown_s = 2.6
-speed_px_per_sec = 300.0
-count = 3
-spread_deg = 14.0
-damage = 12.0
-sprite = ExtResource("sprite")
-glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
-color_core = Color(1, 0.9647059, 0.7843137, 1)
-color_mid = Color(0.9647059, 0.8784314, 0.5411765, 1)
-color_outer = Color(0.9098039, 0.6901961, 0.2901961, 1)
-
-[sub_resource type="Resource" id="orb_darkness"]
-script = ExtResource("orb")
-cooldown_s = 2.8
-speed_px_per_sec = 220.0
-count = 3
-spread_deg = 14.0
-damage = 12.0
-sprite = ExtResource("sprite")
-glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
-color_core = Color(1, 0.9647059, 0.7843137, 1)
-color_mid = Color(0.9647059, 0.8784314, 0.5411765, 1)
-color_outer = Color(0.9098039, 0.6901961, 0.2901961, 1)
-
 [sub_resource type="Resource" id="bolt"]
 script = ExtResource("s4")
 opening = SubResource("orb_opening")
 seals = SubResource("orb_seals")
 decay = SubResource("orb_decay")
 darkness = SubResource("orb_darkness")
-rate_during_waves = Array[float]([0.0, 0.5, 0.5])
 
-[sub_resource type="Resource" id="movement"]
-script = ExtResource("s5")
-speed = 90.0
-accel_s = 0.3
-min_distance = 250.0
-max_distance = 450.0
-middle_share = 0.333333
-rune_exit_speed = 240.0
-rune_clearance = 110.0
+[sub_resource type="Resource" id="pattern_1"]
+script = ExtResource("s12")
+
+[sub_resource type="Resource" id="pattern_2"]
+script = ExtResource("s12")
+kind = 1
+duration_s = 5.0
+
+[sub_resource type="Resource" id="pattern_3"]
+script = ExtResource("s12")
+kind = 2
+duration_s = 6.0
+
+[sub_resource type="Resource" id="pattern_4"]
+script = ExtResource("s12")
+duration_s = 6.0
+row_interval_s = 1.3
+
+[sub_resource type="Resource" id="corridor"]
+script = ExtResource("s13")
+patterns = Array[ExtResource("s12")]([SubResource("pattern_1"), SubResource("pattern_2"), SubResource("pattern_3"), SubResource("pattern_4")])
+
+[sub_resource type="Resource" id="darkness"]
+script = ExtResource("s15")
+
+[sub_resource type="Resource" id="feasibility"]
+script = ExtResource("s17")
+phase_three_uptime = 0.65
+
+[sub_resource type="Resource" id="floor_collapse"]
+script = ExtResource("s10")
+
+[sub_resource type="Resource" id="life"]
+script = ExtResource("s2")
+
+[sub_resource type="Resource" id="maze"]
+script = ExtResource("s14")
 
 [sub_resource type="Resource" id="mirror_shield"]
 script = ExtResource("s6")
-interval_s_by_phase = Array[float]([35.0, 28.0, 25.0])
-first_s = 20.0
-announce_s = 1.0
-active_s = 4.0
-reflect_hp_share = 0.1
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("s5")
 
 [sub_resource type="Resource" id="rune_1"]
 script = ExtResource("s7")
-origin_tile = Vector2i(14,6)
-grid_size = 3
-length = 4
-reverse_chance = 0.0
-light_s = 1.1
-max_step_fields = 1
-wave_gap_s = 1.3
-first_s = 30.0
-interval_s = 60.0
-max_count = 2
 
 [sub_resource type="Resource" id="rune_2"]
 script = ExtResource("s7")
-origin_tile = Vector2i(13,6)
+origin_tile = Vector2i(13, 6)
 grid_size = 4
 length = 5
 reverse_chance = 0.5
@@ -143,7 +140,7 @@ max_count = 0
 
 [sub_resource type="Resource" id="rune_3"]
 script = ExtResource("s7")
-origin_tile = Vector2i(13,6)
+origin_tile = Vector2i(13, 6)
 grid_size = 4
 length = 6
 reverse_chance = 0.5
@@ -157,159 +154,18 @@ max_count = 0
 [sub_resource type="Resource" id="rune_sequence"]
 script = ExtResource("s8")
 phases = Array[ExtResource("s7")]([SubResource("rune_1"), SubResource("rune_2"), SubResource("rune_3")])
-field_tiles = 3
-unlit_alpha = 0.15
-announce_s = 2.0
-gather_s = 2.5
-ring_s = 0.35
-burn_s = 1.5
-min_length = 4
-min_intact_fields = 8
-walk_clearance = 20.0
-
-[sub_resource type="Resource" id="sigil"]
-script = ExtResource("s9")
-interval_s = 45.0
-first_s_decay = 30.0
-first_s_darkness = 35.0
-announce_s = 1.0
-show_s = 2.2
-delay_s = 20.0
-window_s = 8.0
-sign_count = 6
-crystal_count = 4
-hits = 3
-min_edge_distance = 150.0
-hit_radius = 36.0
-min_crystal_distance = 300.0
-min_player_distance = 200.0
-
-[sub_resource type="Resource" id="floor_collapse"]
-script = ExtResource("s10")
-plate_tiles = 3
-edge_plate_tiles = 4
-plate_grid = Vector2i(12,7)
-interval_s = 16.0
-first_s = 5.0
-plates_per_strike = 5
-warning_s = 2.5
-max_void_share = 0.45
-rebuild_from_s = 60.0
-rebuild_plates = 2
-rebuild_s = 1.5
-fall_hp_share = 0.4
-fall_invulnerability_s = 1.0
 
 [sub_resource type="Resource" id="seals"]
 script = ExtResource("s11")
-tiles = Array[Vector2i]([Vector2i(6,4), Vector2i(31,4), Vector2i(6,16), Vector2i(31,16)])
-hit_radius = 36.0
-hits = 8
-announce_s = 1.5
-order_step_s = 0.5
-backlash_hp_share = 0.3
-backlash_pause_s = 1.0
 
-[sub_resource type="Resource" id="pattern_1"]
-script = ExtResource("s12")
-kind = 0
-duration_s = 8.0
-row_interval_s = 1.6
-gap_tiles = 2
-max_gap_shift_tiles = 3
-spiral_projectiles = 12
-spiral_s = 2.0
-shadow_s = 0.8
+[sub_resource type="Resource" id="sigil"]
+script = ExtResource("s9")
 
-[sub_resource type="Resource" id="pattern_2"]
-script = ExtResource("s12")
-kind = 1
-duration_s = 5.0
-row_interval_s = 1.6
-gap_tiles = 2
-max_gap_shift_tiles = 3
-spiral_projectiles = 12
-spiral_s = 2.0
-shadow_s = 0.8
-
-[sub_resource type="Resource" id="pattern_3"]
-script = ExtResource("s12")
-kind = 2
-duration_s = 6.0
-row_interval_s = 1.6
-gap_tiles = 2
-max_gap_shift_tiles = 3
-spiral_projectiles = 12
-spiral_s = 2.0
-shadow_s = 0.8
-
-[sub_resource type="Resource" id="pattern_4"]
-script = ExtResource("s12")
-kind = 0
-duration_s = 6.0
-row_interval_s = 1.3
-gap_tiles = 2
-max_gap_shift_tiles = 3
-spiral_projectiles = 12
-spiral_s = 2.0
-shadow_s = 0.8
-
-[sub_resource type="Resource" id="corridor"]
-script = ExtResource("s13")
-size_tiles = Vector2i(184, 9)
-top_y = 1400.0
-scroll_speed = 280.0
-warning_s = 2.0
-blackout_s = 0.6
-void_width = 80.0
-void_hp_share_per_s = 0.4
-hit_hp_share = 0.15
-hit_invulnerability_s = 0.8
-patterns = Array[ExtResource("s12")]([SubResource("pattern_1"), SubResource("pattern_2"), SubResource("pattern_3"), SubResource("pattern_4")])
-
-[sub_resource type="Resource" id="maze"]
-script = ExtResource("s14")
-cell_tiles = 2
-wall_tiles = 1
-loop_share = 0.05
-blink_wall_share = 0.15
-max_path_share = 0.6
-beam_delay_s = 2.0
-beam_speed = 170.0
-beam_radius = 72.0
-beam_hp_share = 0.35
-beam_invulnerability_s = 1.0
-
-[sub_resource type="Resource" id="darkness"]
-script = ExtResource("s15")
-darkness_alpha = 0.94
-use_shader = true
-fallback_alpha = 0.5
-max_lights = 16
-player_light_radius = 140.0
-boss_light_radius = 90.0
-lantern_tiles = Array[Vector2i]([Vector2i(17,5), Vector2i(20,18), Vector2i(4,10), Vector2i(33,10)])
-lantern_light_radius = 580.0
-burn_s = 30.0
-cooldown_s = 4.0
-
-[sub_resource type="Resource" id="feasibility"]
-script = ExtResource("s17")
-step_reserve = 1.15
-seal_walk_s = 3.0
-corridor_speed_share = 0.85
-beam_speed_share = 0.5
-min_light_reaction_s = 0.6
-phase_three_uptime = 0.65
-max_void_share = 0.45
-min_rune_steps = 4
+[sub_resource type="Resource" id="timeline"]
+script = ExtResource("s3")
 
 [resource]
 script = ExtResource("gameplay")
-hitbox_radius = 33.0
-hitbox_offset = Vector2(0, 12)
-tile_size = 48.0
-arena_tiles = Vector2i(38, 21)
 life = SubResource("life")
 timeline = SubResource("timeline")
 bolt = SubResource("bolt")

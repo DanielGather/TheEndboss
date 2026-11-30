@@ -106,19 +106,43 @@ func test_an_orb_outside_the_pickup_radius_stays() -> void:
 	assert_eq(field.get_orbs()[0].pickup.state, LootPickup.State.IDLE)
 
 
-func test_orbs_over_the_maximum_add_their_xp_to_the_last_one() -> void:
+# Abweichung von der Referenz (NOTES.md): Über `max_alive` schluckt der neue Orb die EXP des
+# ältesten, statt seine EXP in den zuletzt gespawnten zu legen. Auf der unendlichen Karte des
+# Friedhofs lagen sonst alle Orbs weit hinten, und jede neue EXP verschwand in einem davon.
+func test_no_xp_is_lost_over_the_maximum() -> void:
+	_orb_config.max_alive = 5
+	var field := ExpOrbField.new()
+	var rng := _seeded(3)
+	var total_spawned := 0
+	for index in 50:
+		total_spawned += 10 + index
+		field.spawn(Vector2(index * 100.0, 0.0), 10 + index, _orb_config, rng)
+
+	assert_eq(field.get_orbs().size(), 5)
+	var total_held := 0
+	for orb in field.get_orbs():
+		total_held += orb.xp_reward
+	assert_eq(total_held, total_spawned)
+
+
+func test_a_new_orb_over_the_maximum_takes_the_xp_of_the_oldest_one() -> void:
 	_orb_config.max_alive = 2
 	var field := ExpOrbField.new()
 	var rng := _seeded(1)
 	field.spawn(Vector2.ZERO, 5, _orb_config, rng)
 	field.spawn(Vector2.ZERO, 7, _orb_config, rng)
-	var state_before := rng.state
 
-	field.spawn(Vector2.ZERO, 11, _orb_config, rng)
+	field.spawn(Vector2(5000.0, 0.0), 11, _orb_config, rng)
 
-	assert_eq(field.get_orbs().size(), 2)
-	assert_eq(field.get_orbs()[1].xp_reward, 18)
-	assert_eq(rng.state, state_before, "zusammengefasst: keine Würfe")
+	var orbs := field.get_orbs()
+	assert_eq(orbs.size(), 2)
+	assert_eq(orbs[0].xp_reward, 7)
+	assert_eq(orbs[1].xp_reward, 16, "neue EXP plus die des ältesten")
+	assert_lt(
+		orbs[1].pickup.rest_position.distance_to(Vector2(5000.0, 0.0)),
+		_orb_config.motion.landing_spread_px + 0.01,
+		"am Ort des neuen Todes"
+	)
 
 
 func test_the_orb_shrinks_on_its_last_pixels() -> void:

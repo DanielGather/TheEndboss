@@ -1,12 +1,26 @@
-[gd_resource type="Resource" script_class="BossTierConfig" format=3]
+[gd_resource type="Resource" script_class="BossTierConfig" format=3 uid="uid://cy32fdl6s57d0"]
 
-[ext_resource type="Script" path="res://src/config/boss_tiers/boss_tier_config.gd" id="1_config"]
-[ext_resource type="Script" path="res://src/config/boss_tiers/boss_tier_def.gd" id="2_tier"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/exponential_scaling_curve.gd" id="3_exp"]
-[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="4_lin"]
+[ext_resource type="Script" uid="uid://bhdjmrk7hcy1g" path="res://src/config/boss_tiers/boss_tier_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://bpm665qny4oha" path="res://src/config/boss_tiers/boss_tier_def.gd" id="2_tier"]
+[ext_resource type="Script" uid="uid://bmm4f641xcppm" path="res://src/config/dungeon/scaling/exponential_scaling_curve.gd" id="3_exp"]
+[ext_resource type="Script" uid="uid://cs8lkru6x06n3" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="4_lin"]
+
+[sub_resource type="Resource" id="damage_curve"]
+script = ExtResource("3_exp")
+factor = 1.08
+
+[sub_resource type="Resource" id="hp_curve"]
+script = ExtResource("3_exp")
+factor = 1.15
+
+[sub_resource type="Resource" id="speed_curve"]
+script = ExtResource("4_lin")
+per_step = 0.03
+max_multiplier = 1.2
 
 [sub_resource type="Resource" id="tier_1"]
 script = ExtResource("2_tier")
+affix_ids = null
 
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("2_tier")
@@ -24,19 +38,6 @@ script = ExtResource("2_tier")
 affix_ids = PackedStringArray("furious", "hasty", "tenacious")
 extra_offered_items = 2
 loot_quality = 1
-
-[sub_resource type="Resource" id="hp_curve"]
-script = ExtResource("3_exp")
-factor = 1.15
-
-[sub_resource type="Resource" id="damage_curve"]
-script = ExtResource("3_exp")
-factor = 1.08
-
-[sub_resource type="Resource" id="speed_curve"]
-script = ExtResource("4_lin")
-per_step = 0.03
-max_multiplier = 1.2
 
 [resource]
 script = ExtResource("1_config")

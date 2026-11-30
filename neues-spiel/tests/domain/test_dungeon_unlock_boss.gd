@@ -85,11 +85,16 @@ func test_the_dummy_dungeon_appears_only_in_a_debug_build_with_its_switch() -> v
 			ids.append(choice.dungeon.id)
 		return ids
 
-	assert_eq(ids_of.call(true), ["crypt"] as Array[String], "Schalter aus")
+	# Der Friedhof (Dungeon 2, PRD_Dungeon2_Friedhof) steht immer in der Liste, gesperrt bis zum
+	# Warlock-Sieg.
+	assert_eq(ids_of.call(true), ["crypt", "graveyard"] as Array[String], "Schalter aus")
 	dungeon_content.dev_config.show_dummy_dungeon = true
-	assert_eq(ids_of.call(false), ["crypt"] as Array[String], "Release-Build")
+	assert_eq(ids_of.call(false), ["crypt", "graveyard"] as Array[String], "Release-Build")
 	var debug_ids: Array[String] = ids_of.call(true)
-	assert_eq(debug_ids, ["crypt", dungeon_content.dev_config.dummy_dungeon_id] as Array[String])
+	assert_eq(
+		debug_ids,
+		["crypt", "graveyard", dungeon_content.dev_config.dummy_dungeon_id] as Array[String]
+	)
 	var dummy := dungeon_content.get_dungeon(dungeon_content.dev_config.dummy_dungeon_id)
 	assert_eq(dummy.unlock_requirement.kind, DungeonUnlockRequirement.Kind.BOSS_DEFEATED)
 	assert_eq(dummy.unlock_requirement.boss_id, "warlock")

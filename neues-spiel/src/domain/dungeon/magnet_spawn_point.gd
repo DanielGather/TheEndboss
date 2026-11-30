@@ -15,19 +15,21 @@ extends RefCounted
 const MAX_ATTEMPTS: int = 20
 
 
-## Ein Spawnpunkt mit Würfen aus `rng`. Die Welt reicht von (0, 0) bis `world_size`.
+## Ein Spawnpunkt mit Würfen aus `rng`. Die Welt reicht von `origin` bis `origin + world_size`
+## (der Spielbereich, `PlayArea`).
 static func pick(
 	player_position: Vector2,
 	world_size: Vector2,
 	config: MagnetPickupConfig,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	origin: Vector2 = Vector2.ZERO
 ) -> Vector2:
 	var rolls: Array[Vector2] = []
 	for attempt in MAX_ATTEMPTS:
 		var x_roll := rng.randf()
 		var y_roll := rng.randf()
 		rolls.append(Vector2(x_roll, y_roll))
-	return pick_from_rolls(rolls, player_position, world_size, config)
+	return origin + pick_from_rolls(rolls, player_position - origin, world_size, config)
 
 
 ## Der Kern: Jeder Eintrag von `rolls` ist ein Versuch (x und y je 0 bis 1 über die Fläche ohne den

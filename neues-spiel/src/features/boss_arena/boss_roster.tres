@@ -10,24 +10,12 @@
 [ext_resource type="Texture2D" uid="uid://bkrx5xej66or8" path="res://assets/boss/deathknight/Black Knight_C_Idle.png" id="8_deathknight_idle"]
 [ext_resource type="Texture2D" uid="uid://bgsxmsqyga0yt" path="res://assets/boss/soul_shepherd/Demoness_A_Idle.png" id="9_soul_shepherd_idle"]
 [ext_resource type="PackedScene" path="res://src/features/boss_arena/archivist_arena.tscn" id="10_archivist"]
-[ext_resource type="Texture2D" path="res://assets/boss/archivist/Archivar_Idle.png" id="11_archivist_idle"]
+[ext_resource type="Texture2D" uid="uid://d1rwk6uoh7bjn" path="res://assets/boss/archivist/Archivar_Idle.png" id="11_archivist_idle"]
 
 [sub_resource type="Resource" id="Resource_warlock_portrait"]
 script = ExtResource("6_clip")
 sheet = ExtResource("7_warlock_walk")
 frames = Array[int]([1, 2, 3, 4, 5, 6, 7, 8])
-
-[sub_resource type="Resource" id="Resource_deathknight_portrait"]
-script = ExtResource("6_clip")
-sheet = ExtResource("8_deathknight_idle")
-frames = Array[int]([1, 2, 3, 4, 5, 6])
-fps = 6.0
-
-[sub_resource type="Resource" id="Resource_soul_shepherd_portrait"]
-script = ExtResource("6_clip")
-sheet = ExtResource("9_soul_shepherd_idle")
-frames = Array[int]([1, 2, 3, 4, 5, 6])
-fps = 6.0
 
 [sub_resource type="Resource" id="Resource_warlock"]
 script = ExtResource("2_entry")
@@ -37,12 +25,24 @@ accent_color = Color(0.654902, 0.54509807, 0.98039216, 1)
 portrait = SubResource("Resource_warlock_portrait")
 portrait_scale = 4.0
 
+[sub_resource type="Resource" id="Resource_deathknight_portrait"]
+script = ExtResource("6_clip")
+sheet = ExtResource("8_deathknight_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
+
 [sub_resource type="Resource" id="Resource_deathknight"]
 script = ExtResource("2_entry")
 boss_id = "deathknight"
 arena_scene = ExtResource("4_deathknight")
 accent_color = Color(0.49019608, 0.827451, 0.9882353, 1)
 portrait = SubResource("Resource_deathknight_portrait")
+
+[sub_resource type="Resource" id="Resource_soul_shepherd_portrait"]
+script = ExtResource("6_clip")
+sheet = ExtResource("9_soul_shepherd_idle")
+frames = Array[int]([1, 2, 3, 4, 5, 6])
+fps = 6.0
 
 [sub_resource type="Resource" id="Resource_soul_shepherd"]
 script = ExtResource("2_entry")

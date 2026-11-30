@@ -38,21 +38,23 @@ func show_rating(word: String, color: Color) -> void:
 	_rating_badge.visible = true
 
 
-## Das Bild: dieser Clip (Bildgröße des Sheets, feste Vergrößerung; null = nur der Schein), dahinter
-## ein Schein in der Akzentfarbe mit dieser Deckkraft, in einem Bildbereich dieser Höhe.
+## Das Bild: dieser Clip (Bildgröße des Sheets, feste Vergrößerung; null = nur der Schein;
+## `smooth` = geglättet statt Pixel-Art), dahinter ein Schein in der Akzentfarbe mit dieser
+## Deckkraft, in einem Bildbereich dieser Höhe.
 func show_portrait(
 	clip: SpriteClipDef,
 	frame_size: int,
 	pixel_scale: float,
 	accent_color: Color,
 	glow_alpha: float,
-	height_px: int
+	height_px: int,
+	smooth: bool = false
 ) -> void:
 	_accent_color = accent_color
 	_portrait_area.custom_minimum_size.y = height_px
 	_glow.texture = build_glow(accent_color, glow_alpha)
 	if clip != null:
-		_portrait.show_clip(clip, frame_size, pixel_scale)
+		_portrait.show_clip(clip, frame_size, pixel_scale, smooth)
 
 
 func get_name_text() -> String:

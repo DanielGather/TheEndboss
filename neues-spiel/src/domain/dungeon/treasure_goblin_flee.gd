@@ -4,7 +4,8 @@ extends RefCounted
 ## Ecke des inneren Rechtecks (Arena minus `edge_margin_px`), die am weitesten von der Figur liegt,
 ## dazu ein Zufall bis `target_jitter_px` je Achse, damit er nicht vorhersehbar läuft, begrenzt auf
 ## das innere Rechteck (er sitzt nie in einer Ecke am Rand fest). Zwei Würfe (erst x, dann y), der
-## reine Kern bekommt sie als Vektor.
+## reine Kern bekommt sie als Vektor. Die Arena reicht von `origin` bis `origin + world_size` (der
+## Spielbereich, `PlayArea`; auf der unendlichen Karte läuft er mit der Figur).
 
 
 static func pick_target(
@@ -12,10 +13,14 @@ static func pick_target(
 	world_size: Vector2,
 	edge_margin_px: float,
 	jitter_px: float,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	origin: Vector2 = Vector2.ZERO
 ) -> Vector2:
 	var rolls := Vector2(rng.randf(), rng.randf())
-	return pick_target_from_rolls(player_position, world_size, edge_margin_px, jitter_px, rolls)
+	var local := pick_target_from_rolls(
+		player_position - origin, world_size, edge_margin_px, jitter_px, rolls
+	)
+	return origin + local
 
 
 ## Der reine Kern: `rolls` je Achse von 0 bis 1 (0,5 = kein Versatz).

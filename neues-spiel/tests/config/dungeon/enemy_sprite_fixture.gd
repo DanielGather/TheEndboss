@@ -57,5 +57,17 @@ static func build_mage() -> MageSpriteDef:
 	return sprite_def
 
 
+## Ein gültiger Spucker: Walk 8, Tod 8, Spucken 8 (Bild 5 spuckt), 10 Bilder pro Sekunde.
+static func build_spitter() -> SpitterSpriteDef:
+	var sprite_def := SpitterSpriteDef.new()
+	sprite_def.walk = build_clip(8, true)
+	sprite_def.death = build_clip(8)
+	sprite_def.cast = build_clip(8)
+	sprite_def.release_frame = 5
+	sprite_def.mouth_offset_px = Vector2(28.0, -41.0)
+	sprite_def.scale = 2.0
+	return sprite_def
+
+
 static func problems_of(sprite_def: EnemySpriteDef) -> String:
 	return " ".join(sprite_def.validate())

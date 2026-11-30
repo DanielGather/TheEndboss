@@ -41,13 +41,15 @@ func is_hitting(player_hitbox: CircleHitbox) -> bool:
 	return position.distance_to(player_hitbox.center) <= player_hitbox.radius + hit_radius
 
 
-## Ist er mehr als `margin` außerhalb der Welt (genau auf dem Rand fliegt er noch)?
-func has_left_world(world_size: Vector2, margin: float) -> bool:
+## Ist er mehr als `margin` außerhalb der Welt (genau auf dem Rand fliegt er noch)? Die Welt reicht
+## von `origin` bis `origin + world_size` (der Spielbereich, `PlayArea`).
+func has_left_world(world_size: Vector2, margin: float, origin: Vector2 = Vector2.ZERO) -> bool:
+	var local := position - origin
 	return (
-		position.x < -margin
-		or position.x > world_size.x + margin
-		or position.y < -margin
-		or position.y > world_size.y + margin
+		local.x < -margin
+		or local.x > world_size.x + margin
+		or local.y < -margin
+		or local.y > world_size.y + margin
 	)
 
 
