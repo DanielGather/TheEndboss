@@ -1,0 +1,284 @@
+# PRD – Untermenüs übersichtlich und intuitiv machen
+
+**Projekt:** TheEndboss – Godot 4.7.2 (GDScript)
+**Bereich:** alle Seiten und Fenster, die sich über die linke Navigationsleiste öffnen
+**Stand:** 30.11.2026 · Version 1.0 (Entwurf, wartet auf Daniels Freigabe)
+**Gilt zusammen mit:** `CLAUDE.md` im Spielordner (Regeln 1–14), `docs/PRD_UI_Ueberarbeitung.md` (Bausteine, Farbrollen, Bewegung), `docs/migration/PATTERNS.md`. Bei Abweichungen gilt der Code; Namen und Pfade hier sind Vorschläge.
+**Arbeitsweise:** **ein Paket = ein Untermenü.** Vor jedem Paket Plan + Skizze, nach jedem Paket Bilder + Diff, **Stopp bis Daniel ausdrücklich freigibt** (Kap. 6).
+
+---
+
+## 0. Ziel und Abgrenzung
+
+- **Ziel:** Jedes Untermenü erklärt sich beim ersten Blick: Was ist das Wichtigste hier, was kann ich tun, was passiert, wenn ich klicke? Maßstab sind die Regeln großer Publisher-Spiele (klare Hierarchie, eine Hauptaktion, feste Plätze für wiederkehrende Elemente, Tastatur vollständig bedienbar, gefährliche Aktionen abgesichert). Diese Regeln stehen hier als **prüfbare Kriterien** (Kap. 3), nicht als Verweis auf einzelne Spiele.
+- **Bleibt unverändert:** die **Navigationsleiste** selbst (`main.tscn` → `Sidebar`, `side_navigation.gd`, `navigation_ui_config.tres`, `feature_registry.tres`): Gruppen, Reihenfolge, Symbole, Marker, Fußzeile. Daniel findet sie gut.
+- **Nicht Teil:** neue Spielmechaniken, Werte- oder Balancing-Änderungen, neue Texte außer Überschriften, Leerzustände und Hinweise der überarbeiteten Seiten. Das Kampf-HUD im Lauf (Dungeon, Boss) ist kein Untermenü und bleibt außen vor.
+- **Baut auf:** `PRD_UI_Ueberarbeitung.md` (12 Etappen fertig). Dessen Bausteine werden **wiederverwendet, nicht neu erfunden**: `UiModal`, `UiTabs`, `UiTile`, `TitledPanel`, `RatingBadge`, `CountUpLabel`, `UiMotion`, `EncyclopediaButton`, die Theme-Varianten (`PrimaryButton`, `DangerButton`, `DimLabel`, …) und das 4er-Abstandsraster.
+
+---
+
+## 1. Bestandsaufnahme (gelesen 30.11.2026)
+
+### 1.1 Navigationsleiste (bleibt)
+
+| Gruppe | Eintrag | Öffnet | Datei |
+|---|---|---|---|
+| Kampf | Boss | Seite Boss-Auswahl → Fenster Boss-Detail | `boss_arena/boss_select_panel.tscn`, `boss_arena/boss_detail_window.tscn` |
+| Kampf | Dungeon | Seite Dungeon-Auswahl → Fenster Dungeon-Detail | `dungeon/panel/dungeon_panel.tscn`, `dungeon/panel/dungeon_detail_window.tscn`, `dungeon_bar.tscn`, `consumable_preparation.tscn` |
+| Figur | Charakter | Seite Charakter → Fenster Taschen/Stationen, Runen im Stab | `character/character_screen.tscn` (+ `character_level_panel`, `stat_list`, `skill_damage_panel`), `inventory_grid/inventory_grids.tscn`, `runes/rune_window_button.tscn` |
+| Figur | Talente | Seite Talente | `talents/talents_screen.tscn` |
+| Figur | Passivbaum | Vollbild | `passive_tree/passive_tree_screen.tscn` |
+| Handel | Shop | Seite mit Reitern Kaufen / Verkaufen / Platz | `shop/shop_panel.tscn` (+ `shop_offer_card`, `space_card`, `gold_display`) |
+| Konto | Profil | Seite Profil | `profile/profile_screen.tscn` (+ `account_stats_panel`, Zurücksetzen-Knöpfe) |
+| – | Enzyklopädie | Seite Enzyklopädie | `encyclopedia/encyclopedia_screen.tscn` |
+| Fuß | Einstellungen | Fenster | `settings/settings_window.tscn` |
+| Fuß | Patchnotes | Fenster | `src/ui/patch_notes_dialog.tscn` |
+| Fuß | Beenden | – (kein Untermenü) | – |
+
+Die Handwerks-Seiten (Schmelze, Schmiede, Juwelier) stehen in der Registry, sind aber über `FeatureFlags.stations_in_inventory` aus der Leiste genommen. Erreichbar sind sie als **Stationsfenster** aus dem Lager der Charakter-Seite: `inventory_window/` (`inventory_window.tscn`, `bag_window_content`, `smelter_window_content`, `forge_window_content`, `jeweler_window_content`) mit den Rezept-Bausteinen aus `src/ui/recipe_*.tscn`. Prägen: `relic_imprint/relic_imprint_panel.tscn`.
+
+### 1.2 Grundlage der Ist-Analyse
+
+- **Mit Bild:** Boss-Auswahl, Dungeon-Auswahl, Charakter, Talente, Passivbaum, Shop (Reiter Kaufen), Profil, Enzyklopädie – je 1920 × 1080, UI-Größe 100 %, Zustand `rich` (`tools/screenshot.gd`). Die Seiten wurden einzeln ohne Leiste aufgenommen; im Spiel ist die Fläche 270 px schmaler (Leistenbreite), Platzprobleme sind dort also eher größer.
+- **Nur aus dem Code, Bild folgt zu Paketbeginn:** Boss-Detail, Dungeon-Detail, Shop-Reiter Verkaufen/Platz, Stationsfenster, Runen im Stab, Prägen, Einstellungen, Patchnotes. Diese Fenster sind beim Start geschlossen; das erste Bild entsteht im Schritt „Plan“ des jeweiligen Pakets.
+- **Zu Paketbeginn immer prüfen** (nicht aus Zählungen ableitbar): Tab-/Pfeil-Reihenfolge, Startfokus, Esc, Tooltips (viele kommen aus `src/ui`), Verhalten bei 75 % und 130 % UI-Größe.
+
+---
+
+## 2. Ist-Analyse je Untermenü
+
+Kürzel der Befunde: **H** Hierarchie/Gruppierung, **L** Lesbarkeit, **F** Feedback/Zustände, **T** Tastatur/Fokus, **K** Konsistenz, **E** Leerzustand, **S** Skalierung/Platz, **G** Gefahr (unumkehrbare Aktion).
+
+### 2.1 Boss-Auswahl (Seite) – gut, kaum Bedarf
+- Kacheln mit Bild, Stufe, Bilanz, Bewertung – klar. **H:** Der Archivar hat keine Stufe und keine Bewertung; seine Kachel sieht dadurch „leer“ aus statt „anders“. **S:** Kacheln stehen links, rechts bleibt viel Fläche frei (bei 4 Bossen in Ordnung).
+
+### 2.2 Boss-Detail (Fenster) – Bild folgt
+- Linke Spalte stapelt zehn Elemente (Bild, Bilanz, Stufen, Faktoren, Affixe, Belohnung, Stärke-Balken, Bewertung, Sperrhinweis, „Kampf beginnen“). **H/S:** Risiko, dass „Kampf beginnen“ bei 130 % unter den Falz rutscht. Rechts Reiter + Enzyklopädie-Knopf. Zu prüfen: Startfokus auf „Kampf beginnen“, Enter, Reiter per Tastatur.
+
+### 2.3 Dungeon-Auswahl (Seite) – gut
+- **L:** Gesperrte Kachel (Friedhof) ist mit sehr schwachem Text kaum lesbar; Grund der Sperre steht nur als graue Zeile. **K:** „Noch keine Stufe geschafft“ bricht um, Kachelhöhen schwanken mit Textlänge.
+
+### 2.4 Dungeon-Detail (Fenster) – Bild folgt
+- Linke Spalte = alte `DungeonBar` inkl. **Vorbereitung (Verbrauchsgüter)** – mehr Inhalt als beim Boss. **H/S:** wahrscheinlich überladen; „Dungeon betreten“ muss ohne Scrollen sichtbar sein.
+
+### 2.5 Charakter (Seite) – **größter Bedarf**
+- **G/H:** „Charakter-Level zurücksetzen“ (rot) steht ganz oben, direkt unter der Level-Zeile – die gefährlichste Aktion hat den prominentesten Platz.
+- **S:** Werteübersicht (8 Zeilen mit Beschreibung), Fertigkeit und „Runen im Stab“ nehmen ~550 px; **Aktives Raster und Lager beginnen erst bei ~600 px und laufen bei 1080p unter den Falz** – das eigentliche Arbeitsgebiet der Seite ist abgeschnitten.
+- **K:** „Runen im Stab“ steht als einzelner Knopf ohne Abschnitt und in anderem Stil zwischen den Blöcken. „Verbessern“ ist ein Hinweiskasten, der eine Spalte belegt. Der Enzyklopädie-Knopf liegt unter dem Falz.
+- **L:** „0 / 0 Punkte frei“ (grün, rechts) sagt nicht, *wofür* die Punkte sind (Passivbaum) und führt nicht dorthin. „Dungeon 1 · Boss 1“ in der Fertigkeitszeile ist ohne Erklärung unverständlich.
+- **H:** Die Beschreibungen der Werte („Maximale Gesundheit.“) stehen dauerhaft da und verdoppeln die Höhe; das ist Wissen für Tooltip/„i“.
+
+### 2.6 Stationsfenster: Taschen, Schmelzofen, Schmiede, Juwelier – Bild folgt
+- Belegt: `station_window_content`, `forge_window_content` und `jeweler_window_content` nutzen die Rezept-Bausteine aus `src/ui/recipe_*`. **Annahme** (aus Bildern der alten, ausgeblendeten Handwerks-Seiten mit denselben Bausteinen, im Fenster zu bestätigen): **E:** Detail zeigt nur „Wähle links …“ und bleibt sonst leer, obwohl ein erstes Rezept vorgewählt sein könnte. **L:** gesperrte Rezepte (zu hohes Level) unterscheiden sich nur durch Grauton. **H:** Schmiede-Liste ist lang und ungruppiert (Kupfer- und Eisen-Teile gemischt nach Level, keine Abschnitte je Material/Slot).
+
+### 2.7 Runen im Stab, Prägen – Bild folgt
+- Eigene Fenster mit vielen festen Mindestgrößen (`rune_panel`: 14 × `custom_minimum_size`). Zu prüfen: Skalierung 75/130 %, Fokus, Rahmen wie `UiModal`.
+
+### 2.8 Talente (Seite)
+- **H/S:** Der Detailkasten schwebt in der Mitte des rechten Rands, weit weg vom Baum; dazwischen ~500 px leere Fläche. Ohne Auswahl zeigt er nur die Bedienhilfe – in **größerer Schrift als alles andere** auf der Seite.
+- **L:** Rang-Beschriftungen („Rang 3 / ab 2.000 Kills“) klein und kontrastarm auf dem roten Bild-Hintergrund. Die wichtige Regel „Umskillen kostet 1 Gold …“ steht ganz unten in einer Zeile.
+- **F:** „Talente bestätigen“ sieht deaktiviert aus, ohne dass klar ist, warum („Keine Änderungen“ steht darüber, aber klein).
+- **K:** Dev-Knöpfe im Seitenlayout (nur Debug-Build, aber nehmen dort Platz und Blick).
+
+### 2.9 Passivbaum (Vollbild)
+- **H:** Kopfzeile mit 9 gleich gewichteten Elementen (Zurück, Titel, Punkte, Level+Balken, 2 × Dev, Kleiner, Größer, Zum Start, Enzyklopädie). Wichtigste Info „0 / 0 Punkte frei“ steht klein in der Mitte. **L:** Suchfeld kaum erkennbar. Gut: Bedienhilfe unten, Esc zurück.
+
+### 2.10 Shop (Seite, Reiter Kaufen; Verkaufen/Platz Bild folgt)
+- **H:** Taschen, Lauf-Verbrauchsgüter, Schmiede-Zusatz und Fähigkeits-Erweiterungen stehen ungruppiert in einem Fluss.
+- **L:** Der Einleitungstext auf „Kaufen“ spricht vom *Verkaufen*. Titel wie „Durchbohren (Stufe 1)“ brechen um. Jede Karte wiederholt „Kaufen (400 Gold)“ **und** „Es fehlen 400 Gold.“
+- **F:** Nicht leistbare Kauf-Knöpfe unterscheiden sich kaum von leistbaren. Der Goldstand steht ganz rechts oben, weit weg von den Preisen.
+- **S/K:** Kartenhöhe richtet sich nach dem längsten Text der Zeile → große Leerflächen. Enzyklopädie-Knopf schwebt unten rechts.
+
+### 2.11 Profil (Seite)
+- **L/K:** Überschrift „ACCOUNT-STATS“ (Englisch, sonst alles Deutsch).
+- **H:** 12 gleich gewichtete Kacheln ohne Gruppen (Allgemein, Boss, Dungeon, Schatz-Goblins).
+- **G:** Zwei rote Knöpfe untereinander; der Unterschied „Fortschritt zurücksetzen“ vs. „Neustart (Statistiken behalten)“ ist ohne Erklärung nicht klar. Zu prüfen: Bestätigungsdialog nennt die Folgen, Standardfokus auf „Abbrechen“.
+
+### 2.12 Enzyklopädie (Seite)
+- **K:** Seitentitel und einziger Reiter heißen beide „Erste Schritte“ – ein einzelner Reiter ist kein Reiter.
+- **L:** Steuerung als Fließtext-Liste („W: nach oben laufen“); Tasten nicht als Tasten-Plaketten hervorgehoben. Gut: Kapitel links, Suche.
+
+### 2.13 Einstellungen (Fenster) – Bild folgt
+- Abschnitte Ton (Regler + Stumm) und Darstellung (UI-Größe + Animationen reduzieren), Fehlerzeile, „Standard“ / „Schließen“. Zu prüfen: „Standard“ ohne Rückfrage, Fokus beim Öffnen, Pfeiltasten an Reglern, Tasten-/Steuerungsabschnitt fehlt (ggf. Verweis auf Enzyklopädie).
+
+### 2.14 Patchnotes (Fenster) – Bild folgt
+- Zu prüfen: Lesbarkeit langer Listen (Versionen als Abschnitte, neueste zuerst aufgeklappt), Scrollen per Tastatur.
+
+---
+
+## 3. Soll: gemeinsame Kriterien (gelten für jedes Paket)
+
+Abgeleitet aus dem Skill `ui-ux-pro-max` (UX-Regeln Fokus, Bestätigung, Farbe-nicht-allein, Hierarchie) und `PRD_UI_Ueberarbeitung.md` Kap. 2. Jedes Paket hakt diese Liste im Bericht ab.
+
+| # | Kriterium | Prüfung |
+|---|---|---|
+| G1 | **Eine Hauptaktion je Ansicht** (`PrimaryButton`), sichtbar ohne Scrollen bei 1920 × 1080 und UI-Größe 130 %. | Bild 1080p/130 % |
+| G2 | **Gefährliche Aktionen** (`DangerButton`) nie oben/zuerst, in eigenem Abschnitt am Ende, immer mit Bestätigung, die die Folgen nennt; Standardfokus auf „Abbrechen“. | Klick + Bild des Dialogs |
+| G3 | **Gruppen mit Überschrift**; je Gruppe höchstens ~7 gleichrangige Elemente; das Wichtigste oben links. | Bild |
+| G4 | **Nur Container-Layouts** (keine festen Positionen/Offsets), Abstände aus dem 4er-Raster bzw. Theme-Konstanten, **keine neuen `theme_override_*`** in geänderten Knoten – fehlt eine Variante, kommt sie ins `theme.tres`. | Diff |
+| G5 | **Tastatur vollständig:** Tab/Pfeile erreichen jedes Element in Lesereihenfolge, sichtbarer Fokusring, sinnvoller Startfokus beim Öffnen, Enter = Hauptaktion, Esc = schließen/zurück. | Durchklicken nur mit Tastatur |
+| G6 | **Zustände unterscheidbar:** normal / Hover / gedrückt / Fokus / deaktiviert; deaktiviert nennt den Grund (Text oder Tooltip), **nicht nur über Farbe**. | Bild je Zustand |
+| G7 | **Leerzustände** erklären und nennen den nächsten Schritt; wo möglich ist etwas vorgewählt statt „Wähle links …“. | Neuer Spielstand (`new`) |
+| G8 | **Lesbarkeit:** kein Text unter der Theme-Stufe „Klein“; Kontrast ≥ 4,5 : 1, auch auf Bild-Hintergründen (sonst Fläche dahinter); Begriffe einheitlich Deutsch. | Bild + Kontrastwert |
+| G9 | **Skalierung:** 1920 × 1080 und 2560 × 1440 bei 75 / 100 / 130 %: nichts abgeschnitten, kein waagrechtes Scrollen, kein Überlappen. | 6 Bilder (`SHOT_UI_PERCENT`) |
+| G10 | **Details bei Bedarf:** Erklärtexte als Tooltip/„i“, nicht dauerhaft; aber nichts Spielentscheidendes *nur* per Hover. | Bild |
+| G11 | **Feste Plätze:** Titel oben links, Hauptaktion unten rechts bzw. am Ende der linken Spalte, Enzyklopädie-Knopf immer an derselben Stelle (Kopfzeile rechts), Ressourcen (Gold, Punkte) neben der Aktion, die sie verbraucht. | Bild-Vergleich mit freigegebenen Paketen |
+| G12 | **Dev-Elemente** nur im Debug-Build und abgesetzt (Debug-Schublade F2 oder eigene, eingeklappte Zeile), nie zwischen Spielinhalten. | Debug- und Release-Bild |
+| G13 | **Bewegung** über `UiMotion`, respektiert „Animationen reduzieren“. | Schalter an/aus |
+
+**Gamepad:** Laut Projektentscheidung (15.11.2026) nur Desktop mit Maus und Tastatur. G5 nutzt Godots Fokus-System; damit wäre Gamepad später günstig nachrüstbar. **Ob Gamepad Akzeptanzkriterium wird, entscheidet Daniel** (offene Frage F1).
+
+---
+
+## 4. Soll je Untermenü (zusätzlich zu Kap. 3)
+
+### 4.1 Boss-Auswahl + Archivar-Kachel
+- Archivar-Kachel zeigt statt Stufe/Bewertung eine eigene Zeile („Ohne Stufen“) und eine neutrale Plakette, damit sie gleich hoch und bewusst anders wirkt.
+- **Akzeptanz:** alle Kacheln gleich hoch; keine Kachel ohne dritte Zeile.
+
+### 4.2 Boss-Detail
+- Linke Spalte in drei Gruppen: *Kopf* (Bild, Name, Bilanz) · *Stufe* (Stufenwahl, Faktoren, Affixe, Belohnung, Stärke + Bewertung) · *Aktion* (Sperrhinweis, „Kampf beginnen“ am unteren Rand, fest).
+- **Akzeptanz:** „Kampf beginnen“ bei 1080p/130 % ohne Scrollen sichtbar; Startfokus darauf, Enter startet; Stufen per Pfeiltasten wählbar; Reiter per Tastatur.
+
+### 4.3 Dungeon-Auswahl
+- Gesperrte Kachel: Schloss-Symbol + Freischalt-Bedingung in normaler Textfarbe (Fläche abgedunkelt statt Text). Alle Kacheln gleich hoch.
+- **Akzeptanz:** Sperrgrund mit Kontrast ≥ 4,5 : 1; Kacheln gleich hoch.
+
+### 4.4 Dungeon-Detail
+- Wie Boss-Detail; Vorbereitung als eigene, einklappbare Gruppe oder eigener Reiter, damit „Dungeon betreten“ fest unten bleibt.
+- **Akzeptanz:** wie 4.2; Vorbereitung bleibt mit Tastatur bedienbar.
+
+### 4.5 Charakter
+- **Zwei Spalten:** links *Figur* (Level-Karte mit Punkten und Verweis „Zum Passivbaum“, kompakte Werteübersicht als Zweispalten-Raster **ohne** Dauer-Beschreibung → Tooltip, Fertigkeit, „Runen im Stab“ als Zeile in der Gruppe *Ausrüstung/Stab*), rechts *Raster* (Aktives Raster + Lager, ab Seitenanfang sichtbar).
+- „Charakter-Level zurücksetzen“ in einen Abschnitt *Zurücksetzen* am Ende der linken Spalte (G2).
+- „Verbessern“-Hinweis als Zeile unter dem Lager statt eigener Spalte.
+- **Akzeptanz:** Aktives Raster und Lager bei 1080p/100 % vollständig sichtbar ohne Scrollen; Reset nicht im ersten Bildschirmdrittel; „Punkte frei“ sagt wofür und führt per Klick in den Passivbaum; jede Wertbeschreibung als Tooltip erreichbar.
+
+### 4.6 Stationsfenster (Taschen, Schmelzofen, Schmiede, Juwelier)
+- Ein gemeinsamer Rahmen für alle Stationen; Rezeptliste **gruppiert** (Schmiede: nach Material, darin nach Slot; Juwelier: nach Art), gesperrte Rezepte mit Schloss + „ab Lvl X“, erstes herstellbares Rezept vorgewählt; Hauptaktion „Herstellen/Schmelzen“ fest unten rechts im Detail mit Menge daneben.
+- **Akzeptanz (vorläufig, wird nach dem Ist-Bild zu Beginn von P4 festgelegt):** nie leerer Detailbereich beim Öffnen; Liste per Pfeiltasten durchlaufbar, Enter stellt her; gesperrt nicht nur über Grauton erkennbar. P4 (Schmelzofen) legt den gemeinsamen Rahmen fest, P5–P7 übernehmen ihn.
+
+### 4.7 Runen im Stab, Prägen
+- Im Rahmen von `UiModal`; feste Mindestgrößen durch Container-Größen ersetzen, wo sie Skalierung brechen.
+- **Akzeptanz:** G9 erfüllt (6 Bilder ohne Abschneiden). Runen (P12) und Prägen (P13) sind getrennte Pakete.
+
+### 4.8 Talente
+- Detailkasten oben rechts **neben** dem Baum (gleiche Oberkante), zeigt ohne Auswahl den Fortschritt (Kills, nächster Rang) und die Umskill-Regel; Bedienhilfe als kleine Zeile darunter.
+- Rang-Beschriftungen auf einer leicht abgedunkelten Spur, Kontrast ≥ 4,5 : 1.
+- „Talente bestätigen“ = `PrimaryButton`, deaktiviert mit Grund („Keine Änderungen“) direkt im Knopf-Tooltip/Text; Kosten der Änderung neben dem Knopf.
+- Dev-Knöpfe in eine eingeklappte Debug-Zeile (G12).
+- **Akzeptanz:** keine Leerfläche > 25 % der Seitenbreite zwischen Baum und Detail; Hilfe-Schrift nicht größer als Detailtext; Rang-Text kontrastgeprüft.
+
+### 4.9 Passivbaum
+- Kopfzeile in drei Zonen: links Zurück + Titel, Mitte **Punkte frei** (groß, Akzent) + Level, rechts Werkzeuge (Suche, Zoom-Gruppe als eine Knopfgruppe, Enzyklopädie). Dev-Knöpfe in die Debug-Zeile.
+- **Akzeptanz:** Punkte-Anzeige ist das auffälligste Element der Kopfzeile; Suchfeld mit sichtbarem Rand und Lupen-Symbol; höchstens 6 sichtbare Kopf-Elemente im Release-Build.
+
+### 4.10 Shop
+- Kaufen in Gruppen mit Überschrift: *Taschen* · *Für den nächsten Lauf* · *Schmiede* · *Fähigkeiten*. Einleitungstext je Reiter passend.
+- Karten gleicher Höhe; Name einzeilig (Stufe als Plakette statt Klammer); **ein** Kauf-Knopf mit Preis, nicht leistbar = deaktiviert + Grund im Knopf („Es fehlen 400 Gold“) statt zweiter Zeile.
+- Goldstand in der Reiterzeile direkt links vom Inhalt bzw. neben den Preisen sichtbar; Enzyklopädie-Knopf nach G11.
+- **Akzeptanz:** keine doppelte Preisangabe; leistbar/nicht leistbar ohne Farbe unterscheidbar (Text/Symbol); Kauf bestätigt per Toast und Zählerwechsel („Im Besitz“). Verkaufen/Platz nach Bild zu Paketbeginn ergänzen.
+
+### 4.11 Profil
+- Überschrift „Konto-Statistik“; Kacheln in Gruppen *Allgemein* · *Bosse* · *Dungeon* · *Schatz-Goblins*.
+- Zurücksetzen-Abschnitt: je Knopf eine Zeile Erklärung, was verloren geht und was bleibt; Bestätigung nach G2.
+- **Akzeptanz:** keine englischen Begriffe; Unterschied der beiden Resets ohne Klick lesbar.
+
+### 4.12 Enzyklopädie
+- Reiterzeile nur ab zwei Reitern; Tasten als Plaketten (`Esc`, `W`) in einer zweispaltigen Tabelle „Taste – Wirkung“.
+- **Akzeptanz:** kein einzelner Reiter; Steuerung als Tabelle.
+
+### 4.13 Einstellungen
+- Abschnitte *Ton* · *Darstellung* · (*Steuerung*: Verweis auf Enzyklopädie, solange keine Tastenbelegung existiert). „Standard“ mit kurzer Rückfrage oder Rückgängig-Toast.
+- **Akzeptanz:** Startfokus auf erstem Regler; Regler per Pfeiltasten; Esc schließt.
+
+### 4.14 Patchnotes
+- Versionen als Abschnitte, neueste oben und hervorgehoben; Bild-auf/ab und Pfeile scrollen.
+- **Akzeptanz:** G5, G8, G9.
+
+---
+
+## 5. Arbeitspakete
+
+**Ein Paket = ein Untermenü.** Reihenfolge nach Nutzen (größte Unübersichtlichkeit zuerst); Daniel darf sie jederzeit ändern.
+
+| Paket | Untermenü | Hauptdateien | Kern-Akzeptanz | Prüfung durch Daniel im Spiel |
+|---|---|---|---|---|
+| **P1** | Charakter (4.5) | `character/character_screen.tscn`, `character_level_panel.*`, `character_level_reset_button.*`, `stat_list.*`, `stat_row.*`, `skill_damage_panel.*`, `runes/rune_window_button.*`, `inventory_grid/inventory_grids.*` (nur Einbettung), ggf. `theme.tres` | Raster ohne Scrollen sichtbar, Reset am Ende, Punkte → Passivbaum | Spiel starten (F5 im Editor oder `start-theendboss.cmd`) → *Charakter* → ohne Scrollen Raster sehen, Tooltip eines Werts, Reset-Dialog öffnen und abbrechen, nur Tastatur durchklicken |
+| **P2** | Shop (4.10) | `shop/shop_panel.tscn/.gd`, `shop_offer_card.*`, `space_card.*`, `gold_display.*`, Sell-Seite | Gruppen, gleiche Kartenhöhe, ein Preis | *Shop* → alle drei Reiter, mit 0 Gold und mit Gold (Debug-Item-Geber) kaufen |
+| **P3** | Talente (4.8) | `talents/talents_screen.tscn/.gd`, `mastery_*` | Detail neben Baum, kontrastreiche Ränge | *Talente* → Talent wählen/abwählen, bestätigen, ohne Auswahl Fortschritt sehen |
+| **P4** | Schmelzofen (4.6) – legt den gemeinsamen Stationsrahmen fest | `inventory_window/smelter_window_content.*`, `station_window_content.*`, `inventory_window.tscn`, betroffene `src/ui/recipe_*` | Vorwahl, Hauptaktion fest, gesperrt mit Schloss | *Charakter* → Lager → Schmelzofen öffnen, Barren schmelzen, nur Tastatur |
+| **P5** | Schmiede (4.6) | `inventory_window/forge_window_content.*` | Liste nach Material/Slot gruppiert | *Charakter* → Schmiede öffnen, Teil schmieden |
+| **P6** | Juwelier (4.6) | `inventory_window/jeweler_window_content.*` | Liste nach Art gruppiert | *Charakter* → Juwelier öffnen, Schmuck herstellen |
+| **P7** | Taschen (4.6) | `inventory_window/bag_window_content.*` | Rahmen wie P4, Belegung lesbar | *Charakter* → Erzbeutel, Lederrucksack, Schatulle öffnen |
+| **P8** | Dungeon-Detail (4.4) | `dungeon/panel/dungeon_detail_window.*`, `dungeon_bar.*`, `consumable_preparation.*` | „Dungeon betreten“ fest sichtbar | *Dungeon* → Krypta → Stufe wechseln, Verbrauchsgut wählen, Enter betritt |
+| **P9** | Boss-Detail (4.2) | `boss_arena/boss_detail_window.*` | „Kampf beginnen“ fest, Tastatur | *Boss* → Warlock → Stufe per Pfeil, Reiter per Tastatur, Enter startet |
+| **P10** | Profil (4.11) | `profile/profile_screen.tscn`, `account_stats_panel.*`, `account_stat_tile.*`, `reset_progress_button.*`, `restart_progress_button.*` | Gruppen, Deutsch, Reset erklärt | *Profil* → beide Resets öffnen und abbrechen |
+| **P11** | Passivbaum-Kopfzeile (4.9) | `passive_tree/passive_tree_screen.tscn/.gd` | Punkte dominant, ≤ 6 Elemente (Release) | *Passivbaum* → Punkte ablesen, suchen, zoomen, Esc |
+| **P12** | Runen im Stab (4.7) | `runes/rune_panel.*`, `rune_window_button.*` | G9 bei 75/130 % | *Charakter* → Runen im Stab; UI-Größe 75 % und 130 % |
+| **P13** | Prägen (4.7) | `relic_imprint/relic_imprint_panel.*` | G9 bei 75/130 % | Prägen öffnen; UI-Größe 75 % und 130 % |
+| **P14** | Dungeon-Auswahl (4.3) | `dungeon/panel/dungeon_panel.*` | gleiche Kachelhöhen, lesbare Sperre | *Dungeon* ansehen (neuer Spielstand: Friedhof gesperrt) |
+| **P15** | Boss-Auswahl (4.1) | `boss_arena/boss_select_panel.*` | Archivar-Kachel gleich hoch | *Boss* ansehen |
+| **P16** | Enzyklopädie (4.12) | `encyclopedia/encyclopedia_screen.*` | kein Einzelreiter, Tasten-Tabelle | *Enzyklopädie* → Erste Schritte, Suche |
+| **P17** | Einstellungen (4.13) | `settings/settings_window.*` | Startfokus, Standard abgesichert | *Einstellungen* → nur Tastatur bedienen, Standard |
+| **P18** | Patchnotes (4.14) | `src/ui/patch_notes_dialog.*` | Abschnitte, Tastatur-Scrollen | *Patchnotes* → lesen, scrollen, Esc |
+
+Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen Baustein in `src/ui/` (z. B. `recipe_layout`, `TitledPanel`, `theme.tres`), nennt der Plan **alle anderen Seiten, die ihn nutzen**, und das Nachher-Bild zeigt sie mit.
+
+---
+
+## 6. Freigabeprozess (verbindlich)
+
+1. **Nur ein Paket gleichzeitig.** Claude Code beginnt ein Paket erst, wenn Daniel es ausdrücklich nennt („P1 starten“). Kein Vorgriff auf das nächste Paket, auch nicht „nebenbei“.
+2. **Vorher – Plan zur Freigabe** (noch kein Code):
+   - Skills laden: `ui-ux-pro-max`, `godot-ui-containers`, `godot-ui-theming`.
+   - Ist-Bilder des Untermenüs (1920 × 1080, 100 %; bei Fenstern geöffnet) im Temp-Ordner, nie im Repository.
+   - Konkreter Plan: was sich ändert, welche Dateien, welche Kriterien aus Kap. 3/4 erfüllt werden, welche gemeinsamen Bausteine mitbetroffen sind, Annahmen offen genannt.
+   - **Skizze** des Soll-Layouts (ASCII-Raster oder kleines Mockup-Bild).
+   - **Stopp.** Weiter erst nach Daniels „Plan ok“; Änderungswünsche fließen in den Plan.
+3. **Umsetzen:** Tests zuerst (Logik), dann Szene; `powershell -File tools/check.ps1` grün; Szene (`.tscn`/`.tres`) und Logik in getrennten Commits (Regel 7); spielersichtbare Änderung in `CHANGELOG.md`; Werte in Configs mit `##`-Kommentar (Regel 8).
+4. **Nachher – Bericht zur Freigabe:**
+   - Vorher/Nachher-Bilder: 1920 × 1080 und 2560 × 1440 bei 75/100/130 % (G9), dazu je ein Bild der wichtigen Zustände (deaktiviert, Dialog, leer).
+   - Diff-Zusammenfassung (Dateien, Commits) und abgehakte Kriterien G1–G13 + Paket-Akzeptanz.
+   - Prüfschritt für Daniel aus Kap. 5.
+   - **Stopp.** Das nächste Paket beginnt **nur nach ausdrücklicher Freigabe** („freigegeben, weiter mit P…“). Ohne Antwort passiert nichts.
+5. **Nachbessern:** Wünsche nach dem Bericht bleiben im selben Paket, bis Daniel freigibt.
+6. **Stand festhalten:** nach jeder Freigabe Haken in Kap. 8 dieses PRD.
+
+**Vor P1:** Der Arbeitsbaum hat zurzeit nicht committete Änderungen aus anderen Arbeiten (u. a. `game_state.gd`, Configs). Vor dem ersten Paket bitte committen oder bewusst stehen lassen, damit Paket-Commits sauber bleiben.
+
+---
+
+## 7. Offene Fragen (Daniel)
+
+| # | Frage | Vorschlag |
+|---|---|---|
+| F1 | Soll Gamepad-Bedienung Akzeptanzkriterium werden? | Nein, nur Tastatur (G5); Gamepad später günstig nachrüstbar |
+| F2 | Reihenfolge der Pakete wie in Kap. 5? | Ja, P1 Charakter zuerst |
+| F3 | Charakter: Werte-Beschreibungen nur noch als Tooltip ok? | Ja (G10) |
+| F4 | Shop-Gruppen: *Taschen · Für den nächsten Lauf · Schmiede · Fähigkeiten* passend benannt? | Ja |
+
+---
+
+## 8. Fortschritt
+
+| Paket | Plan freigegeben | Umgesetzt | Freigegeben |
+|---|---|---|---|
+| P1 Charakter | ☐ | ☐ | ☐ |
+| P2 Shop | ☐ | ☐ | ☐ |
+| P3 Talente | ☐ | ☐ | ☐ |
+| P4 Schmelzofen | ☐ | ☐ | ☐ |
+| P5 Schmiede | ☐ | ☐ | ☐ |
+| P6 Juwelier | ☐ | ☐ | ☐ |
+| P7 Taschen | ☐ | ☐ | ☐ |
+| P8 Dungeon-Detail | ☐ | ☐ | ☐ |
+| P9 Boss-Detail | ☐ | ☐ | ☐ |
+| P10 Profil | ☐ | ☐ | ☐ |
+| P11 Passivbaum-Kopfzeile | ☐ | ☐ | ☐ |
+| P12 Runen im Stab | ☐ | ☐ | ☐ |
+| P13 Prägen | ☐ | ☐ | ☐ |
+| P14 Dungeon-Auswahl | ☐ | ☐ | ☐ |
+| P15 Boss-Auswahl | ☐ | ☐ | ☐ |
+| P16 Enzyklopädie | ☐ | ☐ | ☐ |
+| P17 Einstellungen | ☐ | ☐ | ☐ |
+| P18 Patchnotes | ☐ | ☐ | ☐ |
