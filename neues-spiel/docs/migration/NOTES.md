@@ -1424,3 +1424,25 @@ Bewusst anders als im PRD:
   verdeckt Boss-Stäbe und Runen, die der Spieler noch nie hatte, als „???“ (`FoundItems` merkt
   jetzt auch Runen).
 - Dev: `GameState.add_debug_runes`. Die Oberfläche des Item-Gebers folgt in Etappe 5.
+
+### Etappe 5: Runen-Quellen, Verschmelzen, Karten entfernt (30.11.2026)
+
+- **Quellen** wie im PRD (`RuneDropConfig`): Silber-Truhe 15 %, Gold-Truhe 50 %, Boss-Sieg 25 %
+  (ab Boss-Stufe 3 Stufe 2), alle sieben Unterstützungs-Runen gleich wahrscheinlich. Händler:
+  Durchbohren, Schnelle Geschosse, Schwere Glut auf Stufe 1 für je 120 Gold. Die Runen der Truhen
+  haben einen eigenen Zufall je Lauf (`RUNE_SEED_OFFSET`), damit sich die übrigen Würfe eines
+  Laufs mit gleichem Seed nicht verschieben. Die Boss-Rune wird mit dem Material des Bosses
+  gebucht.
+- **Verschmelzen** (`RuneMerge`): 3 gleiche → 1 der nächsten Stufe, kostet 1 Kupferbarren, gibt
+  10 Juwelier-EP (Startwert in `RuneConfig`). Bewusst anders: Der Knopf „Verschmelzen“ steht in
+  der Runen-Liste des Runen-Fensters, nicht in der Juwelier-Station (dort gibt es keinen Platz für
+  Runen, und der Spieler hat die Runen im Runen-Fenster vor sich). Zusätzlicher Fehlercode
+  RUNE_MERGE_MISSING_MATERIALS (der Barren fehlt); das PRD nennt nur drei Codes.
+- **Karten entfernt:** `multi_shot`, `fireball_piercing`, `fireball_directional_ring` sind aus
+  `dungeon_abilities.tres` heraus. Oberflächen-Tests, die sie als Beispielkarte nutzten, bauen sie
+  in `tests/config/dungeon/former_card_fixture.gd` nach; die Effekt-Klassen leben in den Runen
+  weiter. Das Kartenbild `assets/upgrade_cards/mehrfachschuss_feuerbaelle.png` ist damit unbenutzt
+  (nicht gelöscht).
+- **Offen für Etappe 9:** was die drei Karten einem Spieler ohne Runen fehlen (Frage an Daniel).
+- Aufgefallen: `test_debug_simulation_window.gd` ist in einem Teil-Lauf einmal mit Exit 139
+  abgestürzt (Hintergrund-Thread), danach in drei Läufen nicht mehr. Nicht von dieser Etappe.

@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Runen finden. Silber-Truhen geben mit 15 %, Gold-Truhen mit 50 % eine Unterstützungs-Rune, ein Boss-Sieg mit 25 % (ab Boss-Stufe 3 gleich Stufe 2). Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut
+- Neu: Runen verschmelzen. Drei gleiche Runen werden im Runen-Fenster zu einer der nächsten Stufe (kostet 1 Kupferbarren, gibt Juwelier-EP)
+- Geändert: Mehrfachschuss, Durchschlag und Feuerring sind keine Level-up-Karten mehr. Ihre Wirkung kommt jetzt aus den Runen Mehrfachgeschoss, Durchbohren und Feuerring im Stab
 - Neu: Runen-Fenster. Ein Rechtsklick auf einen Stab zeigt im Verbessern-Fenster seine Runenplätze, im Charakter-Screen öffnet „Runen im Stab“ dasselbe für den Stab im aktiven Raster. Ein Klick auf eine Rune setzt sie in den ersten freien Platz (Ziehen geht auch), ein Klick auf einen belegten Platz nimmt sie heraus. Darunter steht, was der Stab gerade tut
 - Neu: Im Raster zeigt ein Stab seine Runenplätze als Punkte, der Infokasten nennt Eigenschaft, Plätze und Runen. Regeln-Fenster und Enzyklopädie haben die Seite „Stäbe und Runen“
 - Neu: Zwei weitere Stabeigenschaften wirken. Salve (Eisenstab): Der Stab gibt 3 Schüsse in schneller Folge ab und lädt danach entsprechend länger; jeder Schuss macht 15 % mehr Schaden. Brennglas (Stab des Hexers): Zusätzliche Geschosse aus Runen fliegen nicht im Fächer oder Ring, sondern nacheinander auf dasselbe Ziel
