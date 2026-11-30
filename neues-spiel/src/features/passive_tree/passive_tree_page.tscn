@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_page.gd" id="1_page"]
 [ext_resource type="Resource" path="res://src/config/meta/passive_tree_ui_config.tres" id="2_ui"]
 [ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_view.gd" id="3_view"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
 
 [node name="PassiveTreePage" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -88,6 +89,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
+
+[node name="EncyclopediaButton" parent="Toolbar" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 16
 
 [node name="PassiveNotLoadedLabel" type="Label" parent="."]
 unique_name_in_owner = true
