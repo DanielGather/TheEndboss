@@ -93,7 +93,11 @@ func test_a_click_on_a_rune_puts_it_into_the_first_free_slot() -> void:
 	assert_eq(panel.get_support_slots()[0].get_rune_item_id(), "rune_pierce_2")
 	assert_eq(panel.get_list_texts(), ["Durchbohren (Stufe 2) ×1"] as Array[String])
 	assert_string_contains(panel.get_summary_text(), "durchschlägt 2 Gegner")
-	assert_eq(panel.get_dps_text(), "Schaden pro Sekunde: +18 % gegenüber dem leeren Stab")
+	var factor := game_content.runes.get_support_rune(&"pierce").get_power_dps_factor(2)
+	assert_eq(
+		panel.get_dps_text(),
+		"Schaden pro Sekunde: +%d %% gegenüber dem leeren Stab" % roundi((factor - 1.0) * 100.0)
+	)
 
 
 func test_a_click_on_a_filled_slot_takes_the_rune_out() -> void:

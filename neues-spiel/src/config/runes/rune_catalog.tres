@@ -156,9 +156,9 @@ description = "Die Fertigkeit schießt zusätzliche Geschosse im Fächer. Jedes 
 accent_color = Color(0.3, 0.68, 0.38, 1)
 required_tags = 1
 effects_by_level = Array[ExtResource("effect")]([SubResource("multi_1"), SubResource("multi_2"), SubResource("multi_3")])
-damage_cost_percent_by_level = Array[float]([30.0, 40.0, 30.0])
+damage_cost_percent_by_level = Array[float]([47.0, 50.0, 53.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.09, 1.2, 1.31])
 
 [sub_resource type="Resource" id="rune_pierce"]
 script = ExtResource("support")
@@ -168,9 +168,9 @@ description = "Geschosse durchschlagen weitere Gegner."
 accent_color = Color(0.24, 0.68, 0.8, 1)
 required_tags = 1
 effects_by_level = Array[ExtResource("effect")]([SubResource("pierce_1"), SubResource("pierce_2"), SubResource("pierce_3")])
-damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+damage_cost_percent_by_level = Array[float]([23.0, 24.0, 18.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.12, 1.22, 1.32])
 
 [sub_resource type="Resource" id="rune_fire_ring"]
 script = ExtResource("support")
@@ -180,9 +180,9 @@ description = "Die Fertigkeit schießt zusätzlich in weitere Richtungen rund um
 accent_color = Color(0.92, 0.72, 0.2, 1)
 required_tags = 1
 effects_by_level = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_2"), SubResource("ring_3")])
-damage_cost_percent_by_level = Array[float]([25.0, 35.0, 45.0])
+damage_cost_percent_by_level = Array[float]([41.0, 44.0, 45.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.12, 1.2, 1.29])
 
 [sub_resource type="Resource" id="rune_burst"]
 script = ExtResource("support")
@@ -192,9 +192,9 @@ description = "Geschosse explodieren beim Einschlag und treffen Gegner im Umkrei
 accent_color = Color(0.82, 0.2, 0.26, 1)
 required_tags = 1
 effects_by_level = Array[ExtResource("effect")]([SubResource("burst_1"), SubResource("burst_2"), SubResource("burst_3")])
-damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+damage_cost_percent_by_level = Array[float]([34.0, 33.0, 28.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.31])
 
 [sub_resource type="Resource" id="rune_swift_projectiles"]
 script = ExtResource("support")
@@ -206,7 +206,7 @@ required_tags = 1
 effects_by_level = Array[ExtResource("effect")]([SubResource("swift_1"), SubResource("swift_2"), SubResource("swift_3")])
 damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.12, 1.18, 1.24])
 
 [sub_resource type="Resource" id="rune_heavy_ember"]
 script = ExtResource("support")
@@ -218,7 +218,7 @@ required_tags = 0
 effects_by_level = Array[ExtResource("effect")]([SubResource("heavy_1"), SubResource("heavy_2"), SubResource("heavy_3")])
 damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 cooldown_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.1, 1.16, 1.24])
 
 [sub_resource type="Resource" id="rune_rapid_fire"]
 script = ExtResource("support")
@@ -228,9 +228,9 @@ description = "Die Fertigkeit lädt schneller. Jeder Treffer macht dafür etwas 
 accent_color = Color(0.92, 0.44, 0.7, 1)
 required_tags = 0
 effects_by_level = Array[ExtResource("effect")]([SubResource("rapid_1"), SubResource("rapid_2"), SubResource("rapid_3")])
-damage_cost_percent_by_level = Array[float]([10.0, 15.0, 20.0])
+damage_cost_percent_by_level = Array[float]([5.0, 10.0, 16.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.28])
+power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28])
 
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")

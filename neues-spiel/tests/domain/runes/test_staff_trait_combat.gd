@@ -130,7 +130,7 @@ func test_the_volley_sets_the_rhythm_in_the_boss_arena() -> void:
 
 func test_the_burning_glass_lines_additional_projectiles_up_behind_the_first() -> void:
 	# Mehrfachprojektile 1: +2 Geschosse, sonst bei ±30°; mit dem Brennglas bei 0° nach 80 und
-	# 160 ms. Der Preis (−30 %) bleibt.
+	# 160 ms. Der Preis der Rune bleibt.
 	var stats := _stats(_loadout("warlock_staff", [["multi_projectile", 1]]))
 
 	var angles: Array[float] = []
@@ -140,7 +140,26 @@ func test_the_burning_glass_lines_additional_projectiles_up_behind_the_first() -
 		delays.append(plan.delay_ms)
 	assert_eq(angles, [0.0, 0.0, 0.0] as Array[float])
 	assert_eq(delays, [0.0, 80.0, 160.0] as Array[float])
-	assert_almost_eq(stats.damage_per_hit, 7.0, 0.000001)
+	var price := _content.runes.get_support_rune(&"multi_projectile").get_damage_cost_percent(1)
+	assert_almost_eq(stats.damage_per_hit, 10.0 * (1.0 - price / 100.0), 0.000001)
+
+
+func test_a_bundled_extra_projectile_deals_its_share_of_the_damage() -> void:
+	# Etappe 9: Weil jedes gebündelte Geschoss dasselbe Ziel trifft, macht jedes zusätzliche nur den
+	# Anteil der Eigenschaft; das erste bleibt voll.
+	var focus := (_content.get_item("warlock_staff") as StaffItemDef).staff_trait
+	var share := (focus as StaffTraitFocusedProjectiles).extra_damage_percent / 100.0
+	var stats := _stats(_loadout("warlock_staff", [["multi_projectile", 1]]))
+	var plain := _stats(_loadout("novice_staff", [["multi_projectile", 1]]))
+
+	assert_lt(share, 1.0)
+	assert_eq(stats.projectiles[0].damage_multiplier, 1.0)
+	for plan_index in range(1, stats.projectiles.size()):
+		assert_almost_eq(
+			stats.projectiles[plan_index].damage_multiplier,
+			plain.projectiles[plan_index].damage_multiplier * share,
+			0.000001
+		)
 
 
 func test_the_burning_glass_also_bundles_the_ring() -> void:

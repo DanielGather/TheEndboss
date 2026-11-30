@@ -129,24 +129,27 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
 			if limit >= 0 and plans.size() - 1 >= limit:
-				return _focused(plans, tally.focused_projectile_delay_ms)
+				return _focused(plans, tally)
 			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
-	return _focused(plans, tally.focused_projectile_delay_ms)
+	return _focused(plans, tally)
 
 
-## Mit der Stabeigenschaft Brennglas (`delay_ms` über 0) fliegen die zusätzlichen Geschosse nicht
-## im Fächer oder Ring, sondern nacheinander in die Richtung des ersten: Winkel 0, jedes um
-## `delay_ms` später als das davor. Ohne sie bleiben die Pläne, wie sie sind.
+## Mit der Stabeigenschaft Brennglas (Zeitversatz über 0) fliegen die zusätzlichen Geschosse nicht
+## im Fächer oder Ring, sondern nacheinander in die Richtung des ersten: Winkel 0, jedes um den
+## Zeitversatz später als das davor, und jedes zusätzliche mit seinem Anteil am Schaden
+## (`focused_extra_damage_share`). Ohne sie bleiben die Pläne, wie sie sind.
 static func _focused(
-	plans: Array[AbilityProjectilePlan], delay_ms: float
+	plans: Array[AbilityProjectilePlan], tally: AbilityEffectTally
 ) -> Array[AbilityProjectilePlan]:
+	var delay_ms := tally.focused_projectile_delay_ms
 	if delay_ms <= 0.0:
 		return plans
 	var focused: Array[AbilityProjectilePlan] = []
 	for plan_index in plans.size():
+		var share := 1.0 if plan_index == 0 else tally.focused_extra_damage_share
 		focused.append(
 			AbilityProjectilePlan.create(
-				0.0, plans[plan_index].damage_multiplier, delay_ms * plan_index
+				0.0, plans[plan_index].damage_multiplier * share, delay_ms * plan_index
 			)
 		)
 	return focused

@@ -108,6 +108,8 @@ var volley_interval_ms: float = 0.0
 ## Zeitversatz zwischen gebündelten Geschossen in Millisekunden (Stabeigenschaft Brennglas): Die
 ## zusätzlichen Geschosse fliegen nacheinander in die Richtung des ersten. 0 = Fächer und Ring.
 var focused_projectile_delay_ms: float = 0.0
+## Anteil seines Schadens, den ein gebündeltes zusätzliches Geschoss macht (Brennglas; 1 = voll).
+var focused_extra_damage_share: float = 1.0
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -174,8 +176,9 @@ func set_volley(shots: int, interval_ms: float) -> void:
 	volley_interval_ms = interval_ms
 
 
-func set_focused_projectiles(delay_ms: float) -> void:
+func set_focused_projectiles(delay_ms: float, extra_damage_share: float = 1.0) -> void:
 	focused_projectile_delay_ms = delay_ms
+	focused_extra_damage_share = extra_damage_share
 
 
 func add_damage_bonus(percent: float) -> void:

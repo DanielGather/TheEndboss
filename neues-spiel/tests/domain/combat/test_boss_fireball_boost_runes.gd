@@ -10,6 +10,12 @@ func before_all() -> void:
 	_content = SaveFixture.load_content()
 
 
+## Was vom Schaden bleibt, wenn diese Rune auf dieser Stufe ihren Schadens-Preis nimmt; der Preis
+## kommt aus der Config (Etappe 9 hat ihn in der Simulation eingestellt).
+func _after_price(rune_id: StringName, level: int) -> float:
+	return 1.0 - _content.runes.get_support_rune(rune_id).get_damage_cost_percent(level) / 100.0
+
+
 func _boost(rune_id: StringName, level: int) -> BossFireballBoost:
 	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(rune_id, level)}
 	var staff := _content.get_item("novice_staff") as StaffItemDef
@@ -28,7 +34,8 @@ func test_multi_projectile_shoots_a_fan_with_less_damage() -> void:
 	var boost := _boost(&"multi_projectile", 1)
 
 	assert_eq(boost.projectile_plans.size(), 3)
-	assert_almost_eq(boost.damage_factor, 0.7, 0.000001)
+	assert_almost_eq(boost.damage_factor, _after_price(&"multi_projectile", 1), 0.000001)
+	assert_lt(boost.damage_factor, 1.0)
 
 
 func test_pierce_goes_through_targets() -> void:
@@ -39,7 +46,8 @@ func test_fire_ring_shoots_in_all_eight_directions_with_less_damage() -> void:
 	var boost := _boost(&"fire_ring", 3)
 
 	assert_eq(boost.projectile_plans.size(), 8)
-	assert_almost_eq(boost.damage_factor, 0.55, 0.000001)
+	assert_almost_eq(boost.damage_factor, _after_price(&"fire_ring", 3), 0.000001)
+	assert_lt(boost.damage_factor, 1.0)
 
 
 func test_burst_explodes_on_impact() -> void:
@@ -67,7 +75,8 @@ func test_rapid_fire_reloads_faster_and_hits_weaker() -> void:
 	var boost := _boost(&"rapid_fire", 3)
 
 	assert_almost_eq(boost.cooldown_multiplier, 0.6, 0.000001)
-	assert_almost_eq(boost.damage_factor, 0.8, 0.000001)
+	assert_almost_eq(boost.damage_factor, _after_price(&"rapid_fire", 3), 0.000001)
+	assert_lt(boost.damage_factor, 1.0)
 
 
 func test_the_prices_never_push_the_damage_below_the_limit() -> void:

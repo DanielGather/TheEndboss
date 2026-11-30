@@ -17,6 +17,20 @@ func _level_text(rune_id: StringName, level: int) -> String:
 	return RuneTexts.describe_level(_content.runes.get_support_rune(rune_id), level, _ui)
 
 
+## Der Preis-Teil einer Stufenzeile, aus der Config (Etappe 9 hat die Preise eingestellt).
+func _price_text(rune_id: StringName, level: int) -> String:
+	var cost := _content.runes.get_support_rune(rune_id).get_damage_cost_percent(level)
+	return " · Preis: −%d %% Schaden" % roundi(cost)
+
+
+## „+N %“ aus dem Produkt der gemessenen Faktoren dieser Runen (Kennung, Stufe).
+func _dps_text(runes: Array) -> String:
+	var factor := 1.0
+	for rune: Array in runes:
+		factor *= _content.runes.get_support_rune(rune[0]).get_power_dps_factor(rune[1])
+	return "Schaden pro Sekunde: +%d %% gegenüber dem leeren Stab" % roundi((factor - 1.0) * 100.0)
+
+
 func _loadout(staff_id: String, runes: Array) -> StaffLoadout:
 	var supports: Dictionary[int, SocketedRune] = {}
 	for slot_index in runes.size():
@@ -39,13 +53,21 @@ func test_the_config_is_valid() -> void:
 
 
 func test_a_rune_level_names_its_effect_and_its_price() -> void:
-	assert_eq(_level_text(&"pierce", 2), "durchschlägt 2 weitere Gegner")
-	assert_eq(_level_text(&"multi_projectile", 1), "+2 Geschosse im Fächer · Preis: −30 % Schaden")
+	assert_eq(
+		_level_text(&"pierce", 2), "durchschlägt 2 weitere Gegner" + _price_text(&"pierce", 2)
+	)
+	assert_eq(
+		_level_text(&"multi_projectile", 1),
+		"+2 Geschosse im Fächer" + _price_text(&"multi_projectile", 1)
+	)
 	assert_eq(_level_text(&"fire_ring", 3), "+7 Geschosse im Ring · Preis: −45 % Schaden")
-	assert_eq(_level_text(&"burst", 1), "Explosion beim Einschlag (Radius 60, 50 % Schaden)")
+	assert_eq(
+		_level_text(&"burst", 1),
+		"Explosion beim Einschlag (Radius 60, 50 % Schaden)" + _price_text(&"burst", 1)
+	)
 	assert_eq(_level_text(&"swift_projectiles", 1), "+30 % Geschosstempo · +8 % Schaden")
 	assert_eq(_level_text(&"heavy_ember", 3), "+60 % Schaden · Preis: +25 % Abklingzeit")
-	assert_eq(_level_text(&"rapid_fire", 2), "−30 % Abklingzeit · Preis: −15 % Schaden")
+	assert_eq(_level_text(&"rapid_fire", 2), "−30 % Abklingzeit" + _price_text(&"rapid_fire", 2))
 
 
 func test_the_item_lines_of_a_rune_list_every_level_and_mark_its_own() -> void:
@@ -58,9 +80,9 @@ func test_the_item_lines_of_a_rune_list_every_level_and_mark_its_own() -> void:
 		(
 			[
 				"Unterstützungs-Rune · passt zu: Projektil",
-				"Stufe 1: durchschlägt 1 weiteren Gegner",
-				"▶ Stufe 2: durchschlägt 2 weitere Gegner",
-				"Stufe 3: durchschlägt 3 weitere Gegner",
+				"Stufe 1: durchschlägt 1 weiteren Gegner" + _price_text(&"pierce", 1),
+				"▶ Stufe 2: durchschlägt 2 weitere Gegner" + _price_text(&"pierce", 2),
+				"Stufe 3: durchschlägt 3 weitere Gegner" + _price_text(&"pierce", 3),
 				"Wirkt nur in einem Stab. 3 gleiche Runen werden beim Juwelier eine der nächsten Stufe.",
 			]
 			as Array[String]
@@ -109,16 +131,17 @@ func test_the_summary_of_an_empty_staff_is_short() -> void:
 
 
 func test_the_dps_change_compares_with_the_empty_staff() -> void:
-	# Zielwerte: Stufe 1 = 1,10, Stufe 3 = 1,28; zusammen +41 % (1,10 × 1,28 = 1,408).
+	# Das Produkt der gemessenen Faktoren der wirkenden Runen (rund 1,10 je Rune der Stufe 1 und
+	# 1,28 je Rune der Stufe 3, PRD 9.2).
 	assert_eq(
 		RuneTexts.describe_dps_change(_loadout("novice_staff", [["pierce", 1]]), _ui),
-		"Schaden pro Sekunde: +10 % gegenüber dem leeren Stab"
+		_dps_text([[&"pierce", 1]])
 	)
 	assert_eq(
 		RuneTexts.describe_dps_change(
 			_loadout("iron_staff_volley", [["pierce", 1], ["burst", 3]]), _ui
 		),
-		"Schaden pro Sekunde: +41 % gegenüber dem leeren Stab"
+		_dps_text([[&"pierce", 1], [&"burst", 3]])
 	)
 	assert_eq(RuneTexts.describe_dps_change(_loadout("novice_staff", []), _ui), "")
 

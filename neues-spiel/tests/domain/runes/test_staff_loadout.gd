@@ -35,6 +35,12 @@ func _loadout(runes: Array, content: GameContent = null) -> StaffLoadout:
 	return outcome as StaffLoadout
 
 
+## Was vom Schaden bleibt, wenn diese Rune auf dieser Stufe ihren Schadens-Preis nimmt (0,7 bei
+## −30 %); der Preis kommt aus der Config (Etappe 9 hat ihn in der Simulation eingestellt).
+func _after_price(rune_id: StringName, level: int) -> float:
+	return 1.0 - _content.runes.get_support_rune(rune_id).get_damage_cost_percent(level) / 100.0
+
+
 func _stats(runes: Array) -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		AbilityStatsFixture.build_fireball(),
@@ -101,29 +107,41 @@ func test_a_staff_without_support_runes_changes_nothing() -> void:
 
 
 func test_multi_projectile_adds_shots_and_costs_damage() -> void:
-	# Stufe 1: +2 Geschosse, −30 %; Stufe 2: +4, −40 %; Stufe 3: +4, −30 %.
-	var expected: Dictionary[int, Array] = {1: [3, 7.0], 2: [5, 6.0], 3: [5, 7.0]}
-	for level in expected:
+	# Stufe 1: +2 Geschosse; Stufe 2 und 3: +4. Jedes Geschoss macht weniger Schaden (der Preis).
+	var expected_counts: Dictionary[int, int] = {1: 3, 2: 5, 3: 5}
+	for level in expected_counts:
 		var stats := _stats([["multi_projectile", level]])
-		assert_eq(stats.projectiles.size(), expected[level][0], "Stufe %d" % level)
-		assert_almost_eq(stats.damage_per_hit, expected[level][1], 0.000001, "Stufe %d" % level)
+		assert_eq(stats.projectiles.size(), expected_counts[level], "Stufe %d" % level)
+		assert_almost_eq(
+			stats.damage_per_hit,
+			10.0 * _after_price(&"multi_projectile", level),
+			0.000001,
+			"Stufe %d" % level
+		)
+		assert_lt(stats.damage_per_hit, 10.0, "Mehrfachprojektile hat einen Preis")
 		assert_almost_eq(stats.cooldown_ms, 500.0, 0.000001)
 
 
-func test_pierce_goes_through_more_enemies_without_a_price() -> void:
+func test_pierce_goes_through_more_enemies_and_costs_damage() -> void:
+	# Etappe 9: In der Simulation war Durchbohren ohne Preis weit über dem Zielwert.
 	for level: int in [1, 2, 3]:
 		var stats := _stats([["pierce", level]])
 		assert_eq(stats.pierce_hit_limit, level)
-		assert_almost_eq(stats.damage_per_hit, 10.0, 0.000001)
+		assert_almost_eq(stats.damage_per_hit, 10.0 * _after_price(&"pierce", level), 0.000001)
 
 
 func test_fire_ring_adds_directions_and_costs_damage() -> void:
-	# Stufe 1: 2 Richtungen, −25 %; Stufe 2: 4, −35 %; Stufe 3: 7, −45 %.
-	var expected: Dictionary[int, Array] = {1: [3, 7.5], 2: [5, 6.5], 3: [8, 5.5]}
-	for level in expected:
+	# Stufe 1: 2 weitere Richtungen; Stufe 2: 4; Stufe 3: 7. Jedes Geschoss macht weniger Schaden.
+	var expected_counts: Dictionary[int, int] = {1: 3, 2: 5, 3: 8}
+	for level in expected_counts:
 		var stats := _stats([["fire_ring", level]])
-		assert_eq(stats.projectiles.size(), expected[level][0], "Stufe %d" % level)
-		assert_almost_eq(stats.damage_per_hit, expected[level][1], 0.000001, "Stufe %d" % level)
+		assert_eq(stats.projectiles.size(), expected_counts[level], "Stufe %d" % level)
+		assert_almost_eq(
+			stats.damage_per_hit,
+			10.0 * _after_price(&"fire_ring", level),
+			0.000001,
+			"Stufe %d" % level
+		)
 
 
 func test_burst_explodes_on_impact() -> void:
@@ -132,6 +150,8 @@ func test_burst_explodes_on_impact() -> void:
 		var stats := _stats([["burst", level]])
 		assert_almost_eq(stats.explosion_radius_px, radii[level], 0.000001)
 		assert_almost_eq(stats.explosion_damage_multiplier, 0.5, 0.000001)
+		# Etappe 9: Auch Glutbersten hat einen Schadens-Preis.
+		assert_almost_eq(stats.damage_per_hit, 10.0 * _after_price(&"burst", level), 0.000001)
 
 
 func test_swift_projectiles_are_faster_and_stronger() -> void:
@@ -153,25 +173,31 @@ func test_heavy_ember_hits_harder_and_reloads_longer() -> void:
 
 
 func test_rapid_fire_reloads_faster_and_hits_weaker() -> void:
-	# −20 % Abklingzeit und −10 % Schaden, −30 % und −15 %, −40 % und −20 %.
-	var expected: Dictionary[int, Array] = {1: [9.0, 400.0], 2: [8.5, 350.0], 3: [8.0, 300.0]}
-	for level in expected:
+	# −20 %, −30 %, −40 % Abklingzeit; dafür weniger Schaden (der Preis aus der Config).
+	var expected_cooldowns: Dictionary[int, float] = {1: 400.0, 2: 350.0, 3: 300.0}
+	for level in expected_cooldowns:
 		var stats := _stats([["rapid_fire", level]])
-		assert_almost_eq(stats.damage_per_hit, expected[level][0], 0.000001, "Stufe %d" % level)
-		assert_almost_eq(stats.cooldown_ms, expected[level][1], 0.0001, "Stufe %d" % level)
+		assert_almost_eq(
+			stats.damage_per_hit,
+			10.0 * _after_price(&"rapid_fire", level),
+			0.000001,
+			"Stufe %d" % level
+		)
+		assert_almost_eq(stats.cooldown_ms, expected_cooldowns[level], 0.0001, "Stufe %d" % level)
 
 
 func test_several_runes_work_together() -> void:
-	# Schwere Glut 1 (+30 %, +15 % Abklingzeit) und Schnellfeuer 1 (−20 % Abklingzeit, −10 %):
-	# Schaden 10 × (1 + 0,30 − 0,10) = 12; Abklingzeit 500 × 0,8 × 1,15 = 460.
+	# Schwere Glut 1 (+30 %, +15 % Abklingzeit) und Schnellfeuer 1 (−20 % Abklingzeit, dazu sein
+	# Schadens-Preis): Die Prozente addieren sich; Abklingzeit 500 × 0,8 × 1,15 = 460.
 	var stats := _stats([["heavy_ember", 1], ["rapid_fire", 1]])
 
-	assert_almost_eq(stats.damage_per_hit, 12.0, 0.000001)
+	var rapid_price := 1.0 - _after_price(&"rapid_fire", 1)
+	assert_almost_eq(stats.damage_per_hit, 10.0 * (1.0 + 0.30 - rapid_price), 0.000001)
 	assert_almost_eq(stats.cooldown_ms, 460.0, 0.0001)
 
 
 func test_the_prices_never_push_the_damage_below_the_limit() -> void:
-	# Mehrfachprojektile 2 (−40 %), Feuerring 3 (−45 %), Schnellfeuer 3 (−20 %) wären −105 %.
+	# Die Preise von Mehrfachprojektile 2, Feuerring 3 und Schnellfeuer 3 wären zusammen über 100 %.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 
 	var stats := _stats([["multi_projectile", 2], ["fire_ring", 3], ["rapid_fire", 3]])
@@ -223,14 +249,26 @@ func test_a_rune_that_does_not_fit_the_skill_stays_in_the_staff_but_does_nothing
 	var tally := AbilityEffectTally.from_effects(loadout.effects)
 	assert_eq(tally.pierce_hit_limit, 0)
 	assert_almost_eq(tally.damage_bonus_percent, 30.0, 0.000001)
-	assert_almost_eq(loadout.power_dps_factor, 1.1, 0.000001, "nur die wirkende Rune zählt")
+	assert_almost_eq(
+		loadout.power_dps_factor,
+		_content.runes.get_support_rune(&"heavy_ember").get_power_dps_factor(1),
+		0.000001,
+		"nur die wirkende Rune zählt"
+	)
 
 
 func test_the_power_factor_is_the_product_of_the_working_runes() -> void:
-	# Zielwerte je Stufe: 1,10 / 1,18 / 1,28 (PRD 9.2).
+	# Die gemessenen Faktoren aus der Config (Zielwerte je Stufe: 1,10 / 1,18 / 1,28, PRD 9.2).
 	var loadout := _loadout([["pierce", 1], ["burst", 2], ["heavy_ember", 3]])
 
-	assert_almost_eq(loadout.power_dps_factor, 1.1 * 1.18 * 1.28, 0.000001)
+	var runes := _content.runes
+	var expected := (
+		runes.get_support_rune(&"pierce").get_power_dps_factor(1)
+		* runes.get_support_rune(&"burst").get_power_dps_factor(2)
+		* runes.get_support_rune(&"heavy_ember").get_power_dps_factor(3)
+	)
+	assert_almost_eq(loadout.power_dps_factor, expected, 0.000001)
+	assert_gt(expected, 1.5)
 	assert_almost_eq(loadout.power_ehp_factor, 1.0, 0.000001)
 
 

@@ -32,7 +32,7 @@ const TRAIT_RUNES: Dictionary[String, Array] = {
 	"deathknight_staff": [&"multi_projectile", &"heavy_ember", &"rapid_fire"],
 }
 ## Ohne die Eigenschaft Resonanz steckt statt der zweiten gleichen Rune diese im Stab.
-const RESONANCE_FALLBACK_RUNE: StringName = &"pierce"
+const RESONANCE_FALLBACK_RUNE: StringName = &"swift_projectiles"
 const TRAIT_RUNE_LEVEL: int = 2
 ## So viel Leben hat die Messfigur: Sie stirbt nie, jeder Lauf geht über die volle Zeit, und nur der
 ## Schaden unterscheidet die beiden Messungen (sonst entscheidet, wie lange sie überlebt).

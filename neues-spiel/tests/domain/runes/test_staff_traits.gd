@@ -60,13 +60,17 @@ func test_the_mentor_never_lifts_a_rune_above_the_highest_level() -> void:
 
 
 func test_the_mentor_counts_the_higher_level_for_price_and_power() -> void:
-	# Schwere Glut 1 wirkt wie Stufe 2: +45 % Schaden, +20 % Abklingzeit, Faktor 1,18.
+	# Schwere Glut 1 wirkt wie Stufe 2: +45 % Schaden, +20 % Abklingzeit und der gemessene Faktor
+	# der Stufe 2. Der Gewinn der Eigenschaft steckt damit in der höheren Stufe; ihr eigener Faktor
+	# ist 1 (Etappe 9), sonst zählte er doppelt.
 	var loadout := _loadout("copper_staff", [["heavy_ember", 1]])
 	var staff := _content.get_item("copper_staff") as StaffItemDef
 
 	assert_almost_eq(_stats(loadout).damage_per_hit, 14.5, 0.000001)
 	assert_almost_eq(_stats(loadout).cooldown_ms, 600.0, 0.0001)
-	assert_almost_eq(loadout.power_dps_factor, 1.18 * staff.staff_trait.power_dps_factor, 0.000001)
+	var level_two := _content.runes.get_support_rune(&"heavy_ember").get_power_dps_factor(2)
+	assert_almost_eq(loadout.power_dps_factor, level_two, 0.000001)
+	assert_eq(staff.staff_trait.power_dps_factor, 1.0)
 
 
 func test_other_staffs_leave_the_level_alone() -> void:
@@ -143,14 +147,20 @@ func test_two_pierce_runes_add_their_hits() -> void:
 
 
 func test_the_limits_still_hold_with_resonance() -> void:
-	# Zweimal Mehrfachprojektile 2 wären +8 Geschosse, mit −40 % und −40 % Schaden.
+	# Zweimal Mehrfachprojektile 2 wären +8 Geschosse; ihre Preise addieren sich, der Schaden fällt
+	# aber nie unter die Grenze der Upgrades.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 	var stats := _stats(
 		_loadout("iron_staff_resonance", [["multi_projectile", 2], ["multi_projectile", 2]])
 	)
 
 	assert_eq(stats.projectiles.size(), 1 + limits.max_additional_projectiles)
-	assert_almost_eq(stats.damage_per_hit, 2.0, 0.000001, "10 × (1 − 0,8)")
+	var price := _content.runes.get_support_rune(&"multi_projectile").get_damage_cost_percent(2)
+	assert_almost_eq(
+		stats.damage_per_hit,
+		10.0 * maxf(1.0 - 2.0 * price / 100.0, limits.min_damage_factor),
+		0.000001
+	)
 	# Zweimal Schnellfeuer 3 wären 36 % der Abklingzeit; die Grenze hält 25 %.
 	var rapid := _stats(_loadout("iron_staff_resonance", [["rapid_fire", 3], ["rapid_fire", 3]]))
 	assert_almost_eq(rapid.cooldown_ms, 500.0 * 0.36, 0.0001)

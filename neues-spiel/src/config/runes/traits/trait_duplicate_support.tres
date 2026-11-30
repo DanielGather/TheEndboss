@@ -7,5 +7,5 @@ script = ExtResource("1_trait")
 id = &"resonance"
 display_name = "Resonanz"
 description = "Dieselbe Unterstützungs-Rune darf {max_copies}-mal in diesem Stab stecken. Wirkung und Preis zählen jedes Mal."
-power_dps_factor = 1.1
+power_dps_factor = 1.0
 max_copies = 2

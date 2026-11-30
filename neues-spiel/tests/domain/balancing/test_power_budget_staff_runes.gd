@@ -48,11 +48,12 @@ func test_a_figure_carries_its_staff_and_runes_as_a_loadout() -> void:
 
 	var loadout := ReferenceCharacterCalc.get_staff_loadout(figure, _content)
 
-	# Drei wirkende Runen der Stufe 3 (Zielwert 1,28) mal die Eigenschaft des Stabs.
+	# Drei wirkende Runen der Stufe 3 (ihre gemessenen Faktoren) mal die Eigenschaft des Stabs.
 	assert_eq(loadout.get_active_runes().size(), 3)
-	assert_almost_eq(
-		loadout.power_dps_factor, pow(1.28, 3.0) * staff.staff_trait.power_dps_factor, 0.000001
-	)
+	var expected := staff.staff_trait.power_dps_factor
+	for rune_id: StringName in [&"pierce", &"burst", &"heavy_ember"]:
+		expected *= _content.runes.get_support_rune(rune_id).get_power_dps_factor(3)
+	assert_almost_eq(loadout.power_dps_factor, expected, 0.000001)
 	assert_eq(_content.validate(), [] as Array[String])
 
 

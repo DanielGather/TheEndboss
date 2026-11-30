@@ -16,7 +16,7 @@ static func create(focus_trait: StaffTraitFocusedProjectiles) -> FocusedProjecti
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
-	tally.set_focused_projectiles(focus.shot_delay_ms)
+	tally.set_focused_projectiles(focus.shot_delay_ms, focus.extra_damage_percent / 100.0)
 
 
 func describe_strength(_texts: UpgradeStrengthTexts) -> String:
