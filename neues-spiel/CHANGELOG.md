@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Der Charakter-Screen zeigt den Schaden pro Treffer deiner Fertigkeit im Dungeon und im Boss-Kampf. Ein Klick listet auf, woher er kommt: Angriffsschaden, Runen, Stabeigenschaft, Passivbaum, Talente und Relikte
+- Neu: Das Charakterfenster im Dungeon (Tab) hat dieselbe Aufschlüsselung, dazu die Karten des Laufs
+- Geändert: Eine Rune im Kupferstab des Lehrmeisters zeigt beide Stufen („Stufe 1, wirkt als Stufe 2“). Ihr Tooltip nennt die Werte der Stufe, auf der sie wirkt
 - Geändert: Runen sind in der Simulation gemessen und eingestellt. Durchbohren und Glutbersten kosten jetzt Schaden je Geschoss, Mehrfachprojektile, Feuerring und Schnellfeuer haben neue Preise. Die Schadens-Preise mehrerer Runen multiplizieren sich (30 % und 50 % lassen 35 % übrig)
 - Geändert: Brennglas gibt den gebündelten Geschossen mehr Schaden (46 % statt 30 %)
 - Geändert: Geschoss-Knoten im Passivbaum geben etwas weniger (kleine Knoten +0,5 %, Zielwasser +3 %, Meisterschütze +4 %, Scharfschütze 16 %)

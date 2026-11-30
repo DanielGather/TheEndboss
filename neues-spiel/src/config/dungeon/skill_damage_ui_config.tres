@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SkillDamageUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/skill_damage_ui_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")

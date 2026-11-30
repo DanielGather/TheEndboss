@@ -1,0 +1,133 @@
+extends GutTest
+
+# Neu (Wunsch von Daniel, 30.11.2026), ohne TS-Vorlage (Regel 8): die Texte der Aufschlüsselung
+# „Schaden pro Treffer“. Der Config-Test lädt alle `.tres` der Klasse und ruft `validate()` auf;
+# dazu die Zeilen mit den deutschen Zahlen.
+
+const CONFIG_DIRECTORY: String = "res://src/config"
+
+var _content: GameContent
+
+
+func before_all() -> void:
+	_content = SaveFixture.load_content()
+
+
+func _config() -> SkillDamageUiConfig:
+	return load(CONFIG_DIRECTORY + "/dungeon/skill_damage_ui_config.tres") as SkillDamageUiConfig
+
+
+func _breakdown() -> SkillDamageBreakdown:
+	var sources: Array[SkillDamageSource] = [
+		SkillDamageSource.create("Rune Mehrfachprojektile (Stufe 1)", 0.0, 0.0, 0.7, false),
+		SkillDamageSource.create("Rune Schwere Glut (Stufe 2)", 45.0, 0.0, 1.0, false),
+		SkillDamageSource.create("Talent: Glutkraft", 10.0, 0.0, 1.0, true),
+		SkillDamageSource.create("Karten des Laufs", 5.0, 0.5, 1.0, true),
+	]
+	return SkillDamageBreakdown.build(
+		"Feuerball",
+		_content.dungeon.abilities.fireball,
+		AbilityCharacterStats.create(2.0, 0.05, 2.0, 0.0, 0.0, 1.0),
+		sources
+	)
+
+
+func _texts(lines: Array[RunStatLine]) -> Array[String]:
+	var texts: Array[String] = []
+	for line in lines:
+		texts.append(line.label if line.is_heading else "%s: %s" % [line.label, line.value_text])
+	return texts
+
+
+func test_all_skill_damage_ui_config_files_are_valid() -> void:
+	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SkillDamageUiConfig)
+
+	assert_gt(all_configs.size(), 0, "Keine SkillDamageUiConfig-.tres unter %s" % CONFIG_DIRECTORY)
+	for config in all_configs:
+		assert_eq(config.validate(), [] as Array[String])
+
+
+func test_a_template_without_its_placeholder_is_rejected() -> void:
+	var config := SkillDamageUiConfig.new()
+	config.heading_format = "Schaden pro Treffer"
+	config.sum_label = " "
+
+	assert_eq(
+		config.validate(),
+		(
+			[
+				'heading_format braucht den Platzhalter "{skill}".',
+				"sum_label darf nicht leer sein.",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_the_lines_of_the_character_screen_name_both_hits_and_mark_dungeon_only_sources() -> void:
+	# Dungeon: (1 + 0,5) mal 2 mal (1 + 0,6) mal 0,7 = 3,36. Boss: 2 mal 1,45 mal 0,7 = 2,03.
+	assert_eq(
+		_texts(_config().build_lines(_breakdown(), true)),
+		(
+			[
+				"Feuerball: Schaden pro Treffer",
+				"Angriffsschaden: 2",
+				"Rune Schwere Glut (Stufe 2): +45 %",
+				"Talent: Glutkraft (nur im Dungeon): +10 %",
+				"Karten des Laufs (nur im Dungeon): +0,5 Grundschaden",
+				"Karten des Laufs (nur im Dungeon): +5 %",
+				"Summe der Zuschläge: +60 %",
+				"Preis: Rune Mehrfachprojektile (Stufe 1): × 0,7",
+				"Treffer im Dungeon: 3,36",
+				"Treffer im Boss-Kampf: 2,03",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_the_lines_of_a_run_name_only_the_dungeon_hit() -> void:
+	var texts := _texts(_config().build_lines(_breakdown(), false))
+
+	assert_true(texts.has("Talent: Glutkraft: +10 %"), str(texts))
+	assert_eq(texts[-1], "Treffer im Dungeon: 3,36")
+
+
+func test_without_sources_there_is_no_sum() -> void:
+	var breakdown := SkillDamageBreakdown.build(
+		"Feuerball",
+		_content.dungeon.abilities.fireball,
+		AbilityCharacterStats.create(2.0, 0.05, 2.0, 0.0, 0.0, 1.0),
+		[] as Array[SkillDamageSource]
+	)
+
+	assert_eq(
+		_texts(_config().build_lines(breakdown, true)),
+		(
+			[
+				"Feuerball: Schaden pro Treffer",
+				"Angriffsschaden: 2",
+				"Treffer im Dungeon: 2",
+				"Treffer im Boss-Kampf: 2",
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_a_penalty_is_shown_with_a_minus() -> void:
+	var sources: Array[SkillDamageSource] = [
+		SkillDamageSource.create("Passivbaum: Aschenmeer", -20.0, 0.0, 1.0, false)
+	]
+	var breakdown := SkillDamageBreakdown.build(
+		"Feuerball",
+		_content.dungeon.abilities.fireball,
+		AbilityCharacterStats.create(2.0, 0.05, 2.0, 0.0, 0.0, 1.0),
+		sources
+	)
+
+	assert_true(_texts(_config().build_lines(breakdown, true)).has("Passivbaum: Aschenmeer: −20 %"))
+
+
+func test_the_summary_names_both_hits() -> void:
+	assert_eq(_config().describe_summary(_breakdown()), "Dungeon 3,36 · Boss 2,03")

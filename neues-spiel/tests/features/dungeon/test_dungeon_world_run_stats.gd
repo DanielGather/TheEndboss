@@ -83,3 +83,36 @@ func test_it_does_not_open_before_the_run_has_started() -> void:
 
 	assert_false(window.visible)
 	assert_false(get_tree().paused)
+
+
+func test_the_window_shows_where_the_damage_of_the_skill_comes_from() -> void:
+	# Wunsch von Daniel (30.11.2026): Angriffsschaden, jede Quelle und der Treffer im Lauf.
+	start_game_with(SaveFixture.with_staff(SaveData.create_new(game_content), game_content))
+	without_waves()
+	var world := build_world()
+	var window := _window_of(world)
+
+	_press(&"run_stats", window)
+
+	var texts := window.get_line_texts()
+	var hit := UpgradeStrengthTexts.format_number(world._compute_fireball_stats().damage_per_hit)
+	assert_true(texts.has("Feuerball: Schaden pro Treffer"), str(texts))
+	assert_true(texts.has("Treffer im Dungeon: %s" % hit), str(texts))
+	assert_false(texts.has("Treffer im Boss-Kampf: %s" % hit), "im Lauf nur der Dungeon")
+
+
+func test_the_window_lists_the_cards_of_the_run_as_a_source() -> void:
+	# „Grundschaden erhöhen“ gibt +0,5 Grundschaden (dungeon_abilities.tres).
+	start_game_with(SaveFixture.with_staff(SaveData.create_new(game_content), game_content))
+	without_waves()
+	var world := build_world()
+	world.gain_xp(10)
+	world.choose_upgrade("fireball_base_damage_boost")
+	var window := _window_of(world)
+
+	_press(&"run_stats", window)
+
+	var texts := window.get_line_texts()
+	var hit := UpgradeStrengthTexts.format_number(world._compute_fireball_stats().damage_per_hit)
+	assert_true(texts.has("Karten des Laufs: +0,5 Grundschaden"), str(texts))
+	assert_true(texts.has("Treffer im Dungeon: %s" % hit), str(texts))

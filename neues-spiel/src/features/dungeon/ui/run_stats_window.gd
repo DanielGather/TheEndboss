@@ -4,8 +4,9 @@ extends Control
 ## Plus-Schaden, AOE-Radius und mehr. Neu, ohne Vorbild in der Referenz. Es hält den Lauf an,
 ## solange es offen ist, und schließt mit Tab, Esc oder dem Knopf.
 ##
-## Es kennt die Welt nicht: Die Welt meldet geänderte Werte (`run_stats_changed`), das Leben
-## (`player_hp_changed`), Start und Ende des Laufs; die Zeilen baut `RunStatsUiConfig`. Geöffnet
+## Die Welt meldet geänderte Werte (`run_stats_changed`), das Leben (`player_hp_changed`), Start
+## und Ende des Laufs; die Zeilen baut `RunStatsUiConfig`. Nur für die Karten des Laufs in der
+## Aufschlüsselung „Schaden pro Treffer“ fragt es die Welt, in der es hängt (`owner`). Geöffnet
 ## wird nur im laufenden Lauf und nur, wenn nichts anderes den Baum anhält (Level-up, Pause).
 ## Es läuft immer (`PROCESS_MODE_ALWAYS`), damit Tab auch im laufenden Spiel ankommt.
 
@@ -13,6 +14,8 @@ extends Control
 @export var ui_config: RunStatsUiConfig
 ## Grenzen der Upgrades (Abklingzeit) wie im Kampf.
 @export var dungeon_config: DungeonConfig
+## Texte der Aufschlüsselung „Schaden pro Treffer“.
+@export var skill_damage_ui: SkillDamageUiConfig
 
 var _character: AbilityCharacterStats = null
 var _bonuses: AbilityEffectTally = null
@@ -114,8 +117,45 @@ func _refresh() -> void:
 	var limits := dungeon_config.upgrade_limits if dungeon_config != null else null
 	for line in ui_config.build_lines(_character, _bonuses, _hp, limits):
 		_rows.add_child(_build_row(line))
+	_add_skill_damage()
 	_add_artwork_effects()
 	_add_relics()
+
+
+## Der Abschnitt „Schaden pro Treffer“ der Fertigkeit des Stabs: woher ihr Schaden in diesem Lauf
+## kommt, mit den gewählten Karten. Ohne Stab mit Fertigkeits-Rune entfällt er.
+func _add_skill_damage() -> void:
+	if skill_damage_ui == null:
+		return
+	var breakdown := SkillDamagePanel.build_breakdown(
+		skill_damage_ui, _character, _collect_card_sources()
+	)
+	if breakdown == null:
+		return
+	for line in skill_damage_ui.build_lines(breakdown, false):
+		_rows.add_child(_build_row(line))
+	var note_label := Label.new()
+	note_label.text = skill_damage_ui.hint_text
+	note_label.theme_type_variation = &"DimLabel"
+	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rows.add_child(note_label)
+
+
+## Die gewählten Karten des Laufs, die für die Fertigkeit des Stabs gelten, als eine Quelle; leer,
+## wenn das Fenster in keiner Welt hängt.
+func _collect_card_sources() -> Array[SkillDamageSource]:
+	var world := owner as DungeonWorld
+	if world == null:
+		return [] as Array[SkillDamageSource]
+	var abilities := GameState.game_content.dungeon.abilities
+	var ability_id := GameState.get_start_ability_id()
+	var card_effects := AbilityStats.select_applicable_upgrade_effects(
+		ability_id,
+		world.get_run().get_leveling().get_chosen_upgrade_ids(),
+		abilities.upgrades,
+		abilities.get_ability_tags().get(ability_id, AbilityStats.ALL_TAGS)
+	)
+	return [SkillDamageSource.from_effects(skill_damage_ui.cards_label, card_effects, true)]
 
 
 ## Der Abschnitt der Relikte (PRD_Sockel_Praegen 7.1): je Relikt Name in der Farbe der Stufe und
