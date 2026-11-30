@@ -20,6 +20,9 @@ var talent_node_ids: Array[StringName] = []
 var takes_cards: bool = true
 ## Was die Runen im Stab an der Fertigkeit ändern (Dungeon und Boss-Kampf); leer ohne Stab.
 var rune_effects: Array[AbilityUpgradeEffect] = []
+## Die Grenzen der Upgrades (wie in der Arena: Der Schaden fällt durch die Preise der Runen nie
+## unter den Mindestanteil). `null` = ohne Grenzen.
+var upgrade_limits: UpgradeLimits
 
 
 static func create(
@@ -51,6 +54,7 @@ static func from_figure(figure: ReferenceCharacterDef, content: GameContent) -> 
 		start_ability_id = loadout.get_start_ability_id()
 	if content.dungeon != null:
 		fighter.start_ability_tags = content.dungeon.abilities.get_ability_tags()[start_ability_id]
+		fighter.upgrade_limits = content.dungeon.dungeon_config.upgrade_limits
 	return fighter
 
 

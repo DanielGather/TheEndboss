@@ -188,22 +188,28 @@ func test_rapid_fire_reloads_faster_and_hits_weaker() -> void:
 
 func test_several_runes_work_together() -> void:
 	# Schwere Glut 1 (+30 %, +15 % Abklingzeit) und Schnellfeuer 1 (−20 % Abklingzeit, dazu sein
-	# Schadens-Preis): Die Prozente addieren sich; Abklingzeit 500 × 0,8 × 1,15 = 460.
+	# Schadens-Preis): Der Preis nimmt seinen Anteil vom Schaden samt Zuschlag; Abklingzeit
+	# 500 × 0,8 × 1,15 = 460.
 	var stats := _stats([["heavy_ember", 1], ["rapid_fire", 1]])
 
-	var rapid_price := 1.0 - _after_price(&"rapid_fire", 1)
-	assert_almost_eq(stats.damage_per_hit, 10.0 * (1.0 + 0.30 - rapid_price), 0.000001)
+	assert_almost_eq(stats.damage_per_hit, 10.0 * 1.30 * _after_price(&"rapid_fire", 1), 0.000001)
 	assert_almost_eq(stats.cooldown_ms, 460.0, 0.0001)
 
 
-func test_the_prices_never_push_the_damage_below_the_limit() -> void:
-	# Die Preise von Mehrfachprojektile 2, Feuerring 3 und Schnellfeuer 3 wären zusammen über 100 %.
+func test_the_prices_of_several_runes_multiply() -> void:
+	# Etappe 9: Jede Rune nimmt ihren Anteil von dem, was die anderen übrig lassen. Zusammengezählt
+	# wären Mehrfachprojektile 2, Feuerring 3 und Schnellfeuer 3 über 100 % und der Schaden fort.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 
 	var stats := _stats([["multi_projectile", 2], ["fire_ring", 3], ["rapid_fire", 3]])
 
-	assert_almost_eq(stats.damage_per_hit, 10.0 * limits.min_damage_factor, 0.000001)
-	assert_gt(limits.min_damage_factor, 0.0)
+	var remaining := (
+		_after_price(&"multi_projectile", 2)
+		* _after_price(&"fire_ring", 3)
+		* _after_price(&"rapid_fire", 3)
+	)
+	assert_almost_eq(stats.damage_per_hit, 10.0 * remaining, 0.000001)
+	assert_gt(remaining, limits.min_damage_factor)
 
 
 func test_the_limit_of_additional_projectiles_holds_for_runes_together() -> void:

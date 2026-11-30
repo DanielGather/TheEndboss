@@ -18,6 +18,8 @@ var cooldown_multiplier: float = 1.0
 var damage_bonus_percent: float = 0.0
 ## Zuschlag auf den Grundschaden, additiv (wirkt vor Skalierung und Prozent).
 var flat_damage_bonus: float = 0.0
+## Was die Schadens-Preise der Runen vom Schaden übrig lassen (Produkt, 1 = kein Preis).
+var damage_price_factor: float = 1.0
 ## Zuschlag auf die Fluggeschwindigkeit der Projektile in Prozent, additiv.
 var projectile_speed_bonus_percent: float = 0.0
 ## Faktor auf die Fluggeschwindigkeit nach dem Zuschlag, multiplikativ (Talent Sonnenfeuer).
@@ -144,7 +146,12 @@ func apply_limits(limits: UpgradeLimits) -> void:
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
 ## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`.
 func get_damage_factor() -> float:
-	return maxf(_min_damage_factor, 1.0 + damage_bonus_percent / 100.0)
+	return maxf(_min_damage_factor, (1.0 + damage_bonus_percent / 100.0) * damage_price_factor)
+
+
+## Der Schadens-Preis einer Rune: Er nimmt seinen Anteil vom Rest (`DamagePriceEffect`).
+func add_damage_price(percent: float) -> void:
+	damage_price_factor *= 1.0 - percent / 100.0
 
 
 ## Multiplikative Stapel multiplizieren den Faktor, additive addieren ihre Prozente (Faktor =

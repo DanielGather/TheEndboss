@@ -214,7 +214,11 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 	"Verändert, wie die Fertigkeit wirkt, z. B. mehr Geschosse oder Durchschlag.",
 	"Runenplatz": "Ein Platz im Stab für eine Rune. Wie viele ein Stab hat, hängt von ihm ab.",
 	"Runenstufe": "Je höher die Stufe einer Unterstützungs-Rune, desto stärker ihre Wirkung.",
-	"Preis": "Was eine Rune kostet: weniger Schaden je Geschoss oder eine längere Abklingzeit.",
+	"Preis":
+	(
+		"Was eine Rune kostet: weniger Schaden je Geschoss oder eine längere Abklingzeit. Die"
+		+ " Schadens-Preise mehrerer Runen multiplizieren sich: 30 % und 50 % lassen 35 % übrig."
+	),
 	"Stabeigenschaft":
 	"Eine eigene Regel des Stabs. Sie ändert, wie Runen in ihm zählen oder wie er schießt.",
 }

@@ -147,8 +147,8 @@ func test_two_pierce_runes_add_their_hits() -> void:
 
 
 func test_the_limits_still_hold_with_resonance() -> void:
-	# Zweimal Mehrfachprojektile 2 wären +8 Geschosse; ihre Preise addieren sich, der Schaden fällt
-	# aber nie unter die Grenze der Upgrades.
+	# Zweimal Mehrfachprojektile 2 wären +8 Geschosse; jede nimmt ihren Preis vom Rest, und der
+	# Schaden fällt nie unter die Grenze der Upgrades.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 	var stats := _stats(
 		_loadout("iron_staff_resonance", [["multi_projectile", 2], ["multi_projectile", 2]])
@@ -158,7 +158,7 @@ func test_the_limits_still_hold_with_resonance() -> void:
 	var price := _content.runes.get_support_rune(&"multi_projectile").get_damage_cost_percent(2)
 	assert_almost_eq(
 		stats.damage_per_hit,
-		10.0 * maxf(1.0 - 2.0 * price / 100.0, limits.min_damage_factor),
+		10.0 * maxf(pow(1.0 - price / 100.0, 2.0), limits.min_damage_factor),
 		0.000001
 	)
 	# Zweimal Schnellfeuer 3 wären 36 % der Abklingzeit; die Grenze hält 25 %.

@@ -150,9 +150,7 @@ func _collect_effects() -> void:
 		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
 		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
 		if damage_cost > 0.0 and has_rune_prices():
-			var price := DamageBonusEffect.new()
-			price.percent = -damage_cost
-			prices.append(price)
+			prices.append(DamagePriceEffect.create(damage_cost))
 	effects.append_array(prices)
 	if staff.staff_trait is StaffTraitVolley:
 		effects.append(VolleyCastEffect.create(staff.staff_trait as StaffTraitVolley))
