@@ -13,18 +13,20 @@ const ALL_TAGS: int = -1
 ## Nur die Upgrade-Effekte, die für diese Fähigkeit gelten (`ANY` oder genau sie), und, bei einem
 ## Tag-Filter des Effekts, deren Tags (`ability_tags`) dazu passen, in der
 ## Reihenfolge der Wahl. `chosen_upgrade_ids` darf dieselbe ID mehrfach enthalten (Stapel, PRD 5.3:
-## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen.
+## "kein 'bereits gewählt'-Mechanismus"); eine unbekannte ID wird übersprungen. `leading_effects`
+## stehen davor (was der Passivbaum dieser Fähigkeit gibt, schon nach Tags gefiltert).
 static func select_applicable_upgrade_effects(
 	ability_id: DungeonAbility.Id,
 	chosen_upgrade_ids: Array[String],
 	all_upgrade_options: Array[AbilityUpgradeOption],
-	ability_tags: int = ALL_TAGS
+	ability_tags: int = ALL_TAGS,
+	leading_effects: Array[AbilityUpgradeEffect] = []
 ) -> Array[AbilityUpgradeEffect]:
 	var option_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 	for option in all_upgrade_options:
 		option_by_id[option.id] = option
 
-	var effects: Array[AbilityUpgradeEffect] = []
+	var effects: Array[AbilityUpgradeEffect] = leading_effects.duplicate()
 	var stack_by_id: Dictionary[String, int] = {}
 	for upgrade_id in chosen_upgrade_ids:
 		stack_by_id[upgrade_id] = stack_by_id.get(upgrade_id, 0) + 1
@@ -36,6 +38,18 @@ static func select_applicable_upgrade_effects(
 			continue
 		effects.append(stack_effect)
 	return effects
+
+
+## Nur die Effekte, die zu einer Fähigkeit mit diesen Tags passen (z. B. von den Knoten des
+## Passivbaums: „Schaden mit Flächen“ erreicht kein Geschoss).
+static func filter_by_tags(
+	effects: Array[AbilityUpgradeEffect], ability_tags: int
+) -> Array[AbilityUpgradeEffect]:
+	var fitting: Array[AbilityUpgradeEffect] = []
+	for effect in effects:
+		if effect.applies_to_tags(ability_tags):
+			fitting.append(effect)
+	return fitting
 
 
 ## Die effektiven Werte der Fähigkeit. Reihenfolge der Schadensrechnung (die Referenz begründet sie

@@ -3,7 +3,7 @@ extends RefCounted
 ## Die Regeln des Passivbaums (Wunsch von Daniel vom 15.11.2026): Der Start ist immer vergeben. Ein
 ## Knoten lässt sich vergeben, wenn ein Punkt frei ist und er an einen vergebenen grenzt; er lässt
 ## sich kostenlos zurücknehmen, solange alle übrigen mit dem Start verbunden bleiben. Die Boni der
-## vergebenen Knoten addieren sich, die Effekte der Schlüsselknoten gelten für den Feuerball. Reine
+## vergebenen Knoten addieren sich, ihre Effekte gelten für jede Fähigkeit mit passenden Tags. Reine
 ## Entscheidung (Regel 5): `plan_*` liefert die neue Liste oder einen Fehler mit Code.
 
 
@@ -116,7 +116,24 @@ static func find_nodes(tree: PassiveTree, allocated_ids: PackedStringArray) -> A
 	return nodes
 
 
-## Die Zusatz-Features der vergebenen Schlüsselknoten (für den Feuerball).
+## Die Effekte der vergebenen Knoten, die zu einer Fähigkeit mit diesen Tags passen
+## (`AbilityUpgradeEffect.applies_to_tags`).
+static func active_effects_for_tags(
+	tree: PassiveTree, allocated_ids: PackedStringArray, ability_tags: int
+) -> Array[AbilityUpgradeEffect]:
+	return AbilityStats.filter_by_tags(active_effects(tree, allocated_ids), ability_tags)
+
+
+## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius vergrößern.
+static func get_pickup_radius_percent(tree: PassiveTree, allocated_ids: PackedStringArray) -> float:
+	return (
+		AbilityEffectTally
+		. from_effects(active_effects(tree, allocated_ids))
+		. pickup_radius_bonus_percent
+	)
+
+
+## Alle Effekte der vergebenen Knoten, ohne Filter nach Tags.
 static func active_effects(
 	tree: PassiveTree, allocated_ids: PackedStringArray
 ) -> Array[AbilityUpgradeEffect]:

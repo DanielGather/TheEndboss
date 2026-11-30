@@ -55,7 +55,7 @@ var _steady_hand_view: SteadyHandView = null
 
 func _ready() -> void:
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
-	var passive_tally := AbilityEffectTally.from_effects(GameState.get_passive_fireball_effects())
+	var passive_tally := AbilityEffectTally.from_effects(GameState.get_passive_effects())
 	blink_crits = BlinkCritShots.create(passive_tally.crit_shots_after_blink)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)

@@ -7,8 +7,10 @@ extends RefCounted
 
 ## Die Endwerte (Leben, Schaden, Krit, Abklingzeit, Regeneration, Lebensraub).
 var final_stats: FinalStats
-## Die Features der vergebenen Schlüsselknoten für den Feuerball (Dungeon und Boss-Kampf).
+## Alle Effekte der vergebenen Knoten des Passivbaums, ohne Filter nach Tags.
 var passive_effects: Array[AbilityUpgradeEffect] = []
+## Die Tags der Fertigkeit des Stabs: Von den Effekten des Baums bekommt sie nur, was dazu passt.
+var start_ability_tags: int = AbilityStats.ALL_TAGS
 ## Die Effekte der gewählten Talente des Feuerballs, von Rang 1 aufwärts (nur im Dungeon).
 var talent_effects: Array[AbilityUpgradeEffect] = []
 ## Die IDs der gewählten Talente: Sie bringen ihre Meisterkarten in den Level-up-Pool.
@@ -40,8 +42,12 @@ static func from_figure(figure: ReferenceCharacterDef, content: GameContent) -> 
 		ReferenceCharacterCalc.get_talent_nodes(figure, content)
 	)
 	var loadout := ReferenceCharacterCalc.get_staff_loadout(figure, content)
+	var start_ability_id := DungeonAbility.BASE_ABILITY
 	if loadout != null:
 		fighter.rune_effects = loadout.effects
+		start_ability_id = loadout.get_start_ability_id()
+	if content.dungeon != null:
+		fighter.start_ability_tags = content.dungeon.abilities.get_ability_tags()[start_ability_id]
 	return fighter
 
 
@@ -58,5 +64,10 @@ func get_fireball_mastery_effects() -> Array[AbilityUpgradeEffect]:
 func get_boss_effects() -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
 	effects.append_array(rune_effects)
-	effects.append_array(passive_effects)
+	effects.append_array(AbilityStats.filter_by_tags(passive_effects, start_ability_tags))
 	return effects
+
+
+## Was der Passivbaum einer anderen Fähigkeit des Laufs mit diesen Tags gibt (vor ihren Karten).
+func get_passive_effects_for_tags(ability_tags: int) -> Array[AbilityUpgradeEffect]:
+	return AbilityStats.filter_by_tags(passive_effects, ability_tags)

@@ -100,10 +100,10 @@ func test_a_keystone_gives_the_fireball_its_feature() -> void:
 
 
 func test_the_boss_fight_gets_only_the_keystone_features() -> void:
-	# Im Boss-Kampf gelten die Schlüsselknoten, nicht die Talente (`get_passive_fireball_effects`).
+	# Im Boss-Kampf gelten die Knoten des Baums, nicht die Talente.
 	start_with(_with_kills(100000, _path_to("keystone:blinkfeuer")))
 
-	var effects := game_state.get_passive_fireball_effects()
+	var effects := game_state.get_passive_effects()
 
 	var node_effect_count := 0
 	for node in game_state.get_allocated_passive_node_list():

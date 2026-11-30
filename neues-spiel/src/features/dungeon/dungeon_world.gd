@@ -813,7 +813,8 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		_content.abilities.upgrades,
-		_content.abilities.get_ability_tags()[ability_id]
+		_content.abilities.get_ability_tags()[ability_id],
+		GameState.get_passive_effects_for(ability_id)
 	)
 	if _relic_damage.has(ability_id):
 		effects.append(_relic_damage[ability_id])

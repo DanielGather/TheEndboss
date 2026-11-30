@@ -96,8 +96,13 @@ static func _measure(
 		talent_effects.append_array(node.effects)
 		dps_factor *= node.power_dps_factor
 		ehp_factor *= node.power_ehp_factor
+	# Von den Knoten des Baums zählt als Wert nur, was zur gemessenen Fähigkeit passt; alles andere
+	# (z. B. Schaden mit Flächen) steht als Schätzfaktor am Knoten.
+	var ability_tags := (
+		ability_def.traits.tags if ability_def.traits != null else AbilityStats.ALL_TAGS
+	)
 	for passive_node in passive_nodes:
-		talent_effects.append_array(passive_node.effects)
+		talent_effects.append_array(AbilityStats.filter_by_tags(passive_node.effects, ability_tags))
 		dps_factor *= passive_node.power_dps_factor
 		ehp_factor *= passive_node.power_ehp_factor
 	if loadout != null:

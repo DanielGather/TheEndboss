@@ -346,14 +346,20 @@ func _refresh_stats() -> void:
 		_vitals.set_max_hp(final_stats.max_hp.total)
 
 
-## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten.
+## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten; davor, was der Passivbaum ihr
+## gibt (die Fertigkeit des Stabs bekommt das mit Runen und Talenten, wie im Spiel).
 func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	var abilities := _content.dungeon.abilities
+	var ability_tags := abilities.get_ability_tags()[ability_id]
+	var passive_effects: Array[AbilityUpgradeEffect] = []
+	if ability_id != DungeonAbility.BASE_ABILITY:
+		passive_effects = _fighter.get_passive_effects_for_tags(ability_tags)
 	return AbilityStats.select_applicable_upgrade_effects(
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		abilities.upgrades,
-		abilities.get_ability_tags()[ability_id]
+		ability_tags,
+		passive_effects
 	)
 
 

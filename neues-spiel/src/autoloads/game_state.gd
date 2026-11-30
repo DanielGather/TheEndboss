@@ -1475,7 +1475,7 @@ func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
 	var loadout := get_staff_loadout() as StaffLoadout
 	if loadout != null:
 		effects.append_array(loadout.effects)
-	effects.append_array(get_passive_fireball_effects())
+	effects.append_array(_get_start_ability_passive_effects())
 	return effects
 
 
@@ -1515,10 +1515,40 @@ func check_run_start() -> Outcome:
 	return get_staff_loadout()
 
 
-## Die Features der vergebenen Schlüsselknoten für den Feuerball, im Dungeon und im Boss-Kampf
-## (dort ohne die Talente); leer ohne Spiel.
-func get_passive_fireball_effects() -> Array[AbilityUpgradeEffect]:
+## Alle Effekte der vergebenen Knoten des Passivbaums, ohne Filter nach Tags; leer ohne Spiel.
+func get_passive_effects() -> Array[AbilityUpgradeEffect]:
 	return PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+
+
+## Was der Passivbaum einer Fähigkeit des Laufs gibt, die NICHT die Fertigkeit des Stabs ist (vor
+## ihren Karten): die Effekte, die zu ihren Tags passen. Für die Fertigkeit des Stabs leer, sie
+## bekommt ihre über `get_mastery_effects` und `get_boss_ability_effects`.
+func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
+	if save_data == null or ability_id == get_start_ability_id():
+		return [] as Array[AbilityUpgradeEffect]
+	return PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(ability_id)
+	)
+
+
+## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius im Lauf vergrößern.
+func get_passive_pickup_radius_percent() -> float:
+	if save_data == null:
+		return 0.0
+	return PassiveAllocation.get_pickup_radius_percent(_passive_tree, get_allocated_passive_nodes())
+
+
+## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt).
+func _get_start_ability_passive_effects() -> Array[AbilityUpgradeEffect]:
+	return PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(get_start_ability_id())
+	)
+
+
+func _get_ability_tags(ability_id: DungeonAbility.Id) -> int:
+	if game_content == null or game_content.dungeon == null:
+		return AbilityStats.ALL_TAGS
+	return game_content.dungeon.abilities.get_ability_tags().get(ability_id, AbilityStats.ALL_TAGS)
 
 
 ## Die gewählten Talent-Knoten dieser Fähigkeit (für die Spielerstärke); leer ohne Baum oder ohne
