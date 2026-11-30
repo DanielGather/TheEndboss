@@ -12,15 +12,15 @@ extends Resource
 ## Die voll ausgebaute Figur, an der das Budget gemessen wird (Name einer Referenzfigur).
 ## Beispiel: "Endgear".
 @export var budget_reference_name: String = "Endgear"
-## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,6 = 60 %.
-## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle drei Grenzen.
-@export var gear_max_share: float = 0.6
-## Größter Anteil der Talente (0 bis 1). Beispiel: 0,2.
-@export var talents_max_share: float = 0.2
-## Größter Anteil des Passivbaums (0 bis 1). Beispiel: 0,15.
-@export var passive_tree_max_share: float = 0.15
-## Größter Anteil von Stab und Runen (0 bis 1). 0,15 nach Daniels Entscheidung vom 29.11.2026
-## (PRD Stäbe/Runen/Passivbaum 0); auch diese Grenze ändert nur Daniel.
+## Größter Anteil der Ausrüstung an der Stärke (0 bis 1, `PowerBreakdown`). Beispiel: 0,55 = 55 %.
+## Nur mit Daniels Freigabe ändern (CLAUDE.md Punkt 13), das gilt für alle vier Grenzen. Stand
+## seit Daniels Entscheidung vom 29.11.2026 (PRD Stäbe/Runen/Passivbaum 0): 55 / 18 / 12 / 15 %.
+@export var gear_max_share: float = 0.55
+## Größter Anteil der Talente (0 bis 1). Beispiel: 0,18.
+@export var talents_max_share: float = 0.18
+## Größter Anteil des Passivbaums (0 bis 1). Beispiel: 0,12.
+@export var passive_tree_max_share: float = 0.12
+## Größter Anteil von Stab und Runen (0 bis 1). Beispiel: 0,15.
 @export var staff_runes_max_share: float = 0.15
 
 @export_group("Stärkste Belegung des Passivbaums")

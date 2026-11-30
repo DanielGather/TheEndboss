@@ -106,9 +106,11 @@ func test_the_talents_of_a_figure_reach_the_dungeon_but_not_the_boss() -> void:
 
 
 # Daniel (19.11.2026): „Die Figur soll sich bewegen.“ Sie läuft vor den Gegnern weg.
+# Mit der Figur ohne Ausrüstung: Seit Stab und Runen (PRD Stäbe/Runen/Passivbaum 9.3) lässt Endgear
+# in diesem Lauf keinen Gegner mehr an sich heran und bleibt stehen.
 func test_the_figure_runs_from_the_enemies() -> void:
 	var crypt := _content.dungeon.get_dungeon("crypt")
-	var simulation := DungeonRunSimulation.create(crypt, 1, _figure("Endgear"), _content, 11)
+	var simulation := DungeonRunSimulation.create(crypt, 1, _figure("Kein Gear"), _content, 11)
 
 	simulation.run()
 

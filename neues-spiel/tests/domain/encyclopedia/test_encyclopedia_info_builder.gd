@@ -140,7 +140,7 @@ func test_the_small_nodes_of_a_cluster_list_every_variant() -> void:
 	)
 	_assert_any_contains(
 		InfoSection.Category.PASSIVE_NODES,
-		"6 kleine Knoten: je +1 % Schaden mit Geschossen oder +1 % Geschosstempo"
+		"6 kleine Knoten: je +0,5 % Schaden mit Geschossen oder +1 % Geschosstempo"
 	)
 	_assert_any_contains(
 		InfoSection.Category.PASSIVE_NODES,

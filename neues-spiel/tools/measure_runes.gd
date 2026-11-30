@@ -31,6 +31,18 @@ const TRAIT_RUNES: Dictionary[String, Array] = {
 	"warlock_staff": [&"multi_projectile", &"heavy_ember"],
 	"deathknight_staff": [&"multi_projectile", &"heavy_ember", &"rapid_fire"],
 }
+## Ganze Aufbauten aus drei Runen der höchsten Stufe (Filter "Aufbau"), gemessen gegen den leeren
+## Stab: So zeigt sich, wie Runen zusammen wirken (ihre Schadens-Preise addieren sich) und wie weit
+## die Aufbauten auseinanderliegen (PRD 9.5). Gemessen im Stab `BUILD_STAFF_ID` ohne Eigenschaft.
+const BUILD_RUNES: Dictionary[String, Array] = {
+	"Aufbau Horde": [&"pierce", &"multi_projectile", &"burst"],
+	"Aufbau Einzelziel": [&"heavy_ember", &"rapid_fire", &"swift_projectiles"],
+	"Aufbau Ring": [&"fire_ring", &"burst", &"pierce"],
+	"Aufbau Fächer": [&"multi_projectile", &"heavy_ember", &"rapid_fire"],
+	"Aufbau Durchschlag": [&"pierce", &"heavy_ember", &"swift_projectiles"],
+	"Aufbau Explosion": [&"burst", &"heavy_ember", &"rapid_fire"],
+}
+const BUILD_STAFF_ID: String = "deathknight_staff"
 ## Ohne die Eigenschaft Resonanz steckt statt der zweiten gleichen Rune diese im Stab.
 const RESONANCE_FALLBACK_RUNE: StringName = &"swift_projectiles"
 const TRAIT_RUNE_LEVEL: int = 2
@@ -62,6 +74,7 @@ func _init() -> void:
 		_filter = arguments[2]
 	_collect_rune_pairs()
 	_collect_trait_pairs()
+	_collect_build_pairs()
 	_measure()
 	quit()
 
@@ -126,6 +139,20 @@ func _collect_trait_pairs() -> void:
 
 ## Rechnet Figur für Figur (jede nur einmal: die Figur ohne Rune gehört zu jeder Runen-Messung) und
 ## druckt eine Messung, sobald beide Figuren fertig sind.
+## Je Aufbau: drei Runen der höchsten Stufe gegen den leeren Stab, beide ohne Eigenschaft.
+func _collect_build_pairs() -> void:
+	var staff := _content.get_item(BUILD_STAFF_ID) as StaffItemDef
+	var staff_trait := staff.staff_trait
+	staff.staff_trait = null
+	var plain := _fighter(BUILD_STAFF_ID, [])
+	for build_name in BUILD_RUNES:
+		var runes: Array = []
+		for rune_id: StringName in BUILD_RUNES[build_name]:
+			runes.append([rune_id, _content.runes.config.max_level])
+		_add_pair(build_name, plain, _fighter(BUILD_STAFF_ID, runes))
+	staff.staff_trait = staff_trait
+
+
 func _measure() -> void:
 	var boss_column := SimulationColumn.create(SimulationColumn.Kind.BOSS, BOSS_ID, TIER, BOSS_ID)
 	var dungeon_column := SimulationColumn.create(

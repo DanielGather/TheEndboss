@@ -87,7 +87,7 @@ func test_multi_projectile_adds_fans_and_costs_damage() -> void:
 	assert_eq(_plan_angles(&"multi_projectile", 3), [-40.0, -20.0, 0.0, 20.0, 40.0] as Array[float])
 	var rune := _catalog.get_support_rune(&"multi_projectile")
 	# Richtwert des PRDs: −30 / −40 / −30 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [47.0, 50.0, 53.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level, [47.0, 50.0, 55.0] as Array[float])
 
 
 func test_pierce_goes_through_one_to_three_more_enemies() -> void:
@@ -96,7 +96,7 @@ func test_pierce_goes_through_one_to_three_more_enemies() -> void:
 	# Das PRD sah keinen Preis vor; ohne ihn lag die Rune in der Messung weit über dem Zielwert.
 	assert_eq(
 		_catalog.get_support_rune(&"pierce").damage_cost_percent_by_level,
-		[23.0, 24.0, 18.0] as Array[float]
+		[23.0, 24.0, 21.0] as Array[float]
 	)
 
 
@@ -122,7 +122,7 @@ func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
 	# Das PRD sah keinen Preis vor; in Etappe 9 auf die Zielwerte eingestellt.
 	assert_eq(
 		_catalog.get_support_rune(&"burst").damage_cost_percent_by_level,
-		[34.0, 33.0, 28.0] as Array[float]
+		[34.0, 33.0, 30.0] as Array[float]
 	)
 
 

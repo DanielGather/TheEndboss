@@ -140,4 +140,5 @@ func test_the_budget_needs_its_figure_and_shares_between_zero_and_one() -> void:
 	assert_true(problems.has("gear_max_share muss zwischen 0.0 und 1.0 liegen (ist 1.5)."))
 	assert_true(problems.has("passive_tree_max_share muss zwischen 0.0 und 1.0 liegen (ist -0.1)."))
 	assert_eq(problems.size(), 3)
-	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.2)
+	# Vorgabe der Klasse seit dem 29.11.2026: 55 / 18 / 12 / 15 %.
+	assert_eq(ladder.get_max_share(PowerBreakdown.Source.TALENTS), 0.18)

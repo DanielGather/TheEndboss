@@ -142,15 +142,17 @@ Spieler noch nicht freigeschaltet oder gefunden hat, erscheint dort als „???�
 
 ## 13. Power-Budget ist eine Grenze, keine Verhandlungssache
 
-`gear_max_share`, `talents_max_share` und `passive_tree_max_share` in
-`src/config/balancing/balancing_ladder.tres` werden **niemals geändert, um
-einen roten `PowerBudget`-Test grün zu bekommen.** Schlägt der Test fehl,
-wird die Power-Quelle gedrosselt (z. B. Werte eines Knotens senken, Kurve
+`gear_max_share`, `talents_max_share`, `passive_tree_max_share` und
+`staff_runes_max_share` in `src/config/balancing/balancing_ladder.tres`
+werden **niemals geändert, um einen roten `PowerBudget`-Test grün zu
+bekommen.** Schlägt der Test fehl, wird die Power-Quelle gedrosselt (z. B.
+Werte eines Knotens, einer Rune oder einer Stabeigenschaft senken, Kurve
 abflachen, Obergrenze einziehen) – nicht die Grenze angehoben.
 
-Eine Änderung dieser drei Werte ist nur zulässig, wenn Daniel das
-ausdrücklich so entschieden hat (wie am 14.11.2026 für die Ursprungswerte
-60/20/15 %). Claude Code darf diese Zahlen nie eigenständig ändern, auch
+Eine Änderung dieser vier Werte ist nur zulässig, wenn Daniel das
+ausdrücklich so entschieden hat. Stand seit dem 29.11.2026: Ausrüstung
+55 %, Talente 18 %, Passivbaum 12 %, Stab und Runen 15 % (vorher, seit dem
+14.11.2026: 60/20/15 % ohne die vierte Quelle). Claude Code darf diese Zahlen nie eigenständig ändern, auch
 nicht „nur ein bisschen“, auch nicht als Zwischenschritt. Bei einem roten
 Budget-Test: Ursache in der neuen Power-Quelle beheben, nicht die
 `.tres` anfassen. Ist unklar, wie stark eine neue Quelle sein darf, fragt

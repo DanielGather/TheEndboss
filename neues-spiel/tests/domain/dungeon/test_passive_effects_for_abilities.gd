@@ -20,6 +20,16 @@ func before_all() -> void:
 	)
 
 
+## Der Schadens-Zuschlag eines Knotens (in Prozent) für Fähigkeiten mit diesen Tags, aus der
+## Config gelesen (Etappe 9 hat die Werte eingestellt).
+func _damage_percent_of(node_id: String, tags: int) -> float:
+	for effect in _tree.find_node(node_id).effects:
+		var damage := effect as DamageBonusEffect
+		if damage != null and damage.affected_tags == tags:
+			return damage.percent
+	return 0.0
+
+
 func _effects_of(node_id: String, ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	return PassiveAllocation.active_effects_for_tags(
 		_tree, PackedStringArray([node_id]), _abilities.get_ability_tags()[ability_id]
@@ -99,8 +109,14 @@ func test_an_area_node_does_not_change_the_projectile_of_the_staff() -> void:
 		_effects_of("geschosse:notable", DungeonAbility.Id.FIREBALL)
 	)
 
+	var projectile_bonus := _damage_percent_of("geschosse:notable", AbilityTag.Tag.PROJECTILE)
+	assert_gt(projectile_bonus, 0.0)
 	assert_almost_eq(with_area_node.damage_per_hit, plain.damage_per_hit, 0.0001)
-	assert_almost_eq(with_projectile_node.damage_per_hit, plain.damage_per_hit * 1.04, 0.0001)
+	assert_almost_eq(
+		with_projectile_node.damage_per_hit,
+		plain.damage_per_hit * (1.0 + projectile_bonus / 100.0),
+		0.0001
+	)
 	assert_almost_eq(
 		with_projectile_node.projectile_speed_px, plain.projectile_speed_px * 1.05, 0.0001
 	)
@@ -132,8 +148,15 @@ func test_the_keystone_sniper_weakens_areas_and_strengthens_projectiles() -> voi
 		_effects_of("keystone:scharfschuetze", DungeonAbility.Id.FIREBALL)
 	)
 
-	assert_almost_eq(wave.damage_per_pulse, plain_wave.damage_per_pulse * 0.75, 0.0001)
-	assert_almost_eq(shot.damage_per_hit, plain_shot.damage_per_hit * 1.25, 0.0001)
+	var area_tags := AbilityTag.Tag.AREA | AbilityTag.Tag.AURA
+	var bonus := _damage_percent_of("keystone:scharfschuetze", AbilityTag.Tag.PROJECTILE)
+	var penalty := _damage_percent_of("keystone:scharfschuetze", area_tags)
+	assert_gt(bonus, 0.0)
+	assert_lt(penalty, 0.0)
+	assert_almost_eq(
+		wave.damage_per_pulse, plain_wave.damage_per_pulse * (1.0 + penalty / 100.0), 0.0001
+	)
+	assert_almost_eq(shot.damage_per_hit, plain_shot.damage_per_hit * (1.0 + bonus / 100.0), 0.0001)
 
 
 func test_the_player_power_counts_only_what_fits_the_ability_of_the_staff() -> void:
@@ -147,8 +170,9 @@ func test_the_player_power_counts_only_what_fits_the_ability_of_the_staff() -> v
 	var with_area := _power(stats, [area_node] as Array[PassiveNode])
 	var with_projectile := _power(stats, [projectile_node] as Array[PassiveNode])
 
+	var projectile_bonus := _damage_percent_of("geschosse:notable", AbilityTag.Tag.PROJECTILE)
 	assert_almost_eq(with_area.dps, plain.dps * area_node.power_dps_factor, 0.0001)
-	assert_almost_eq(with_projectile.dps, plain.dps * 1.04, 0.0001)
+	assert_almost_eq(with_projectile.dps, plain.dps * (1.0 + projectile_bonus / 100.0), 0.0001)
 
 
 func _power(stats: FinalStats, nodes: Array[PassiveNode]) -> PlayerPowerResult:

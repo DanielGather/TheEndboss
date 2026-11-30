@@ -72,7 +72,8 @@ func test_the_boss_power_leaves_out_the_talents_that_do_not_work_there_yet() -> 
 		_content.character_config,
 		_content.dungeon.power,
 		[] as Array[MasteryNodeDef],
-		ReferenceCharacterCalc.get_passive_nodes(figure, _content)
+		ReferenceCharacterCalc.get_passive_nodes(figure, _content),
+		ReferenceCharacterCalc.get_staff_loadout(figure, _content)
 	)
 
 	assert_eq(endgame.power, without_talents.power)

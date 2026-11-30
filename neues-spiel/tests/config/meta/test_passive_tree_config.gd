@@ -163,9 +163,12 @@ func test_the_projectile_and_area_clusters_give_effects_with_a_tag_filter() -> v
 	var geschosse := _config.find_cluster(&"geschosse")
 	var flaechenglut := _config.find_cluster(&"flaechenglut")
 
-	assert_eq(_damage_percent(geschosse.small_variants[0], projectile), 1.0)
+	# Startwerte des PRDs: +1 % und +4 % (Zielwasser), +6 % (Meisterschütze). In Etappe 9 gesenkt,
+	# damit die stärkste Belegung mit 50 Punkten unter 12 % der Stärke bleibt (Regel 13).
+	assert_eq(_damage_percent(geschosse.small_variants[0], projectile), 0.5)
 	assert_true(geschosse.small_variants[1].effects[0] is ProjectileSpeedBonusEffect)
-	assert_eq(_damage_percent(geschosse.notable, projectile), 4.0)
+	assert_eq(_damage_percent(geschosse.notable, projectile), 3.0)
+	assert_eq(_damage_percent(_config.find_cluster(&"meisterschuetze").notable, projectile), 4.0)
 	assert_eq(_damage_percent(flaechenglut.small_variants[0], area_or_aura), 1.0)
 	assert_true(flaechenglut.small_variants[1].effects[0] is AreaBonusEffect)
 	assert_eq(_damage_percent(_config.find_cluster(&"feuersbrunst").notable, area_or_aura), 6.0)
@@ -192,8 +195,9 @@ func test_the_keystones_have_the_effects_of_the_prd() -> void:
 	assert_eq([glass.stats.crit_chance, glass.stats.crit_damage], [0.1, 0.4])
 	assert_eq(glass.percent_stats.max_hp, -0.4)
 	var sniper := _keystone(&"scharfschuetze").bonus
-	assert_eq(_damage_percent(sniper, projectile), 25.0)
-	assert_eq(_damage_percent(sniper, area_or_aura), -25.0)
+	# Startwert des PRDs: 25 %; in Etappe 9 auf 16 % gesenkt (Regel 13, wie oben).
+	assert_eq(_damage_percent(sniper, projectile), 16.0)
+	assert_eq(_damage_percent(sniper, area_or_aura), -16.0)
 	var ashes := _keystone(&"aschenmeer").bonus
 	assert_eq(_damage_percent(ashes, area_or_aura), 25.0)
 	assert_eq(_damage_percent(ashes, projectile), -20.0)

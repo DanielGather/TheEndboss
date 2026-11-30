@@ -443,7 +443,7 @@ script = ExtResource("bonus")
 display_name = "Flächenschaden"
 description = "+1 % Schaden mit Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Small_flaechenglut_0_effect_0")])
-power_dps_factor = 1.003
+power_dps_factor = 1.005
 
 [sub_resource type="Resource" id="Small_flaechenglut_1_effect_0"]
 script = ExtResource("area")
@@ -454,7 +454,7 @@ script = ExtResource("bonus")
 display_name = "Radius"
 description = "+1 % Radius von Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Small_flaechenglut_1_effect_0")])
-power_dps_factor = 1.003
+power_dps_factor = 1.005
 
 [sub_resource type="Resource" id="Notable_flaechenglut_effect_0"]
 script = ExtResource("damage")
@@ -469,7 +469,7 @@ percent = 4.0
 script = ExtResource("bonus")
 description = "+4 % Schaden und +4 % Radius mit Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Notable_flaechenglut_effect_0"), SubResource("Notable_flaechenglut_effect_1")])
-power_dps_factor = 1.02
+power_dps_factor = 1.04
 
 [sub_resource type="Resource" id="Cluster_flaechenglut"]
 script = ExtResource("cluster")
@@ -514,13 +514,13 @@ notable = SubResource("Notable_wucht")
 
 [sub_resource type="Resource" id="Small_geschosse_0_effect_0"]
 script = ExtResource("damage")
-percent = 1.0
+percent = 0.5
 affected_tags = 1
 
 [sub_resource type="Resource" id="Small_geschosse_0"]
 script = ExtResource("bonus")
 display_name = "Geschossschaden"
-description = "+1 % Schaden mit Geschossen"
+description = "+0,5 % Schaden mit Geschossen"
 effects = Array[ExtResource("effect")]([SubResource("Small_geschosse_0_effect_0")])
 
 [sub_resource type="Resource" id="Small_geschosse_1_effect_0"]
@@ -535,7 +535,7 @@ effects = Array[ExtResource("effect")]([SubResource("Small_geschosse_1_effect_0"
 
 [sub_resource type="Resource" id="Notable_geschosse_effect_0"]
 script = ExtResource("damage")
-percent = 4.0
+percent = 3.0
 affected_tags = 1
 
 [sub_resource type="Resource" id="Notable_geschosse_effect_1"]
@@ -544,7 +544,7 @@ percent = 5.0
 
 [sub_resource type="Resource" id="Notable_geschosse"]
 script = ExtResource("bonus")
-description = "+4 % Schaden mit Geschossen, +5 % Geschosstempo"
+description = "+3 % Schaden mit Geschossen, +5 % Geschosstempo"
 effects = Array[ExtResource("effect")]([SubResource("Notable_geschosse_effect_0"), SubResource("Notable_geschosse_effect_1")])
 
 [sub_resource type="Resource" id="Cluster_geschosse"]
@@ -766,7 +766,7 @@ script = ExtResource("bonus")
 display_name = "Flächenschaden"
 description = "+1 % Schaden mit Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Small_feuersbrunst_0_effect_0")])
-power_dps_factor = 1.003
+power_dps_factor = 1.005
 
 [sub_resource type="Resource" id="Small_feuersbrunst_1_effect_0"]
 script = ExtResource("area")
@@ -777,7 +777,7 @@ script = ExtResource("bonus")
 display_name = "Radius"
 description = "+1 % Radius von Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Small_feuersbrunst_1_effect_0")])
-power_dps_factor = 1.003
+power_dps_factor = 1.005
 
 [sub_resource type="Resource" id="Notable_feuersbrunst_effect_0"]
 script = ExtResource("damage")
@@ -792,7 +792,7 @@ percent = 6.0
 script = ExtResource("bonus")
 description = "+6 % Schaden und +6 % Radius mit Flächen und Auren"
 effects = Array[ExtResource("effect")]([SubResource("Notable_feuersbrunst_effect_0"), SubResource("Notable_feuersbrunst_effect_1")])
-power_dps_factor = 1.03
+power_dps_factor = 1.06
 
 [sub_resource type="Resource" id="Cluster_feuersbrunst"]
 script = ExtResource("cluster")
@@ -873,13 +873,13 @@ notable = SubResource("Notable_henker")
 
 [sub_resource type="Resource" id="Small_meisterschuetze_0_effect_0"]
 script = ExtResource("damage")
-percent = 1.0
+percent = 0.5
 affected_tags = 1
 
 [sub_resource type="Resource" id="Small_meisterschuetze_0"]
 script = ExtResource("bonus")
 display_name = "Geschossschaden"
-description = "+1 % Schaden mit Geschossen"
+description = "+0,5 % Schaden mit Geschossen"
 effects = Array[ExtResource("effect")]([SubResource("Small_meisterschuetze_0_effect_0")])
 
 [sub_resource type="Resource" id="Small_meisterschuetze_1_effect_0"]
@@ -894,7 +894,7 @@ effects = Array[ExtResource("effect")]([SubResource("Small_meisterschuetze_1_eff
 
 [sub_resource type="Resource" id="Notable_meisterschuetze_effect_0"]
 script = ExtResource("damage")
-percent = 6.0
+percent = 4.0
 affected_tags = 1
 
 [sub_resource type="Resource" id="Notable_meisterschuetze_effect_1"]
@@ -903,7 +903,7 @@ percent = 6.0
 
 [sub_resource type="Resource" id="Notable_meisterschuetze"]
 script = ExtResource("bonus")
-description = "+6 % Schaden mit Geschossen, +6 % Geschosstempo"
+description = "+4 % Schaden mit Geschossen, +6 % Geschosstempo"
 effects = Array[ExtResource("effect")]([SubResource("Notable_meisterschuetze_effect_0"), SubResource("Notable_meisterschuetze_effect_1")])
 
 [sub_resource type="Resource" id="Cluster_meisterschuetze"]
@@ -966,24 +966,24 @@ bonus = SubResource("Keystone_bonus_blinkfeuer")
 
 [sub_resource type="Resource" id="Keystone_bonus_scharfschuetze_effect_0"]
 script = ExtResource("damage")
-percent = 25.0
+percent = 16.0
 affected_tags = 1
 
 [sub_resource type="Resource" id="Keystone_bonus_scharfschuetze_effect_1"]
 script = ExtResource("damage")
-percent = -25.0
+percent = -16.0
 affected_tags = 10
 
 [sub_resource type="Resource" id="Keystone_bonus_scharfschuetze"]
 script = ExtResource("bonus")
-description = "+25 % Schaden mit Geschossen. Dafür 25 % weniger Schaden mit Flächen und Auren."
+description = "+16 % Schaden mit Geschossen. Dafür 16 % weniger Schaden mit Flächen und Auren."
 effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_scharfschuetze_effect_0"), SubResource("Keystone_bonus_scharfschuetze_effect_1")])
 
 [sub_resource type="Resource" id="Keystone_scharfschuetze"]
 script = ExtResource("keystone")
 id = &"scharfschuetze"
 display_name = "Scharfschütze"
-description = "+25 % Schaden mit Geschossen. Dafür 25 % weniger Schaden mit Flächen und Auren."
+description = "+16 % Schaden mit Geschossen. Dafür 16 % weniger Schaden mit Flächen und Auren."
 attach_cluster_id = &"meisterschuetze"
 bonus = SubResource("Keystone_bonus_scharfschuetze")
 
@@ -1005,7 +1005,7 @@ affected_tags = 1
 script = ExtResource("bonus")
 description = "+25 % Schaden und +15 % Radius mit Flächen und Auren. Dafür 20 % weniger Schaden mit Geschossen."
 effects = Array[ExtResource("effect")]([SubResource("Keystone_bonus_aschenmeer_effect_0"), SubResource("Keystone_bonus_aschenmeer_effect_1"), SubResource("Keystone_bonus_aschenmeer_effect_2")])
-power_dps_factor = 1.3
+power_dps_factor = 1.2
 
 [sub_resource type="Resource" id="Keystone_aschenmeer"]
 script = ExtResource("keystone")
