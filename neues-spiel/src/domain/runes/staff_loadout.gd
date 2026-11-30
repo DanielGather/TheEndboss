@@ -83,7 +83,7 @@ static func build(
 		var rune := catalog.get_support_rune(socketed.rune_id)
 		if rune == null or slot_index >= slot_count:
 			continue
-		var level := mini(socketed.level + _get_level_bonus(staff_def), catalog.config.max_level)
+		var level := get_effective_level(staff_def, socketed.level, catalog.config)
 		loadout.runes.append(
 			LoadoutRune.create(
 				rune, slot_index, socketed.level, level, rune.fits_tags(ability_tags)
@@ -134,10 +134,14 @@ func get_cooldown_cost_percent() -> float:
 	return cost_percent
 
 
-## Um wie viele Stufen die Runen in diesem Stab höher wirken (Stabeigenschaft Lehrmeister).
-static func _get_level_bonus(staff_def: StaffItemDef) -> int:
+## Die Stufe, auf der eine Rune dieser Stufe in diesem Stab wirkt: Die Stabeigenschaft Lehrmeister
+## hebt sie an, höchstens auf die höchste Stufe.
+static func get_effective_level(
+	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
+) -> int:
 	var level_trait := staff_def.staff_trait as StaffTraitRuneLevelBonus
-	return level_trait.level_bonus if level_trait != null else 0
+	var level_bonus := level_trait.level_bonus if level_trait != null else 0
+	return mini(rune_level + level_bonus, rune_config.max_level)
 
 
 func _collect_effects() -> void:

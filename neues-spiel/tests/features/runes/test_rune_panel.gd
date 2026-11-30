@@ -191,3 +191,26 @@ func test_the_panel_of_the_character_screen_follows_the_active_staff() -> void:
 
 	assert_false(panel.is_no_staff_hint_visible())
 	assert_eq(panel.get_staff_name_text(), "Eisenstab der Salve")
+
+
+func test_a_slot_in_the_mentor_staff_shows_the_level_the_rune_works_at() -> void:
+	# Schwere Glut Stufe 1 wirkt im Kupferstab des Lehrmeisters als Stufe 2: +45 % statt +30 %.
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "copper_staff", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"heavy_ember", 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"fireball", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	var tooltip := panel.get_support_slots()[0].tooltip_text
+	var rune := game_content.runes.get_support_rune(&"heavy_ember")
+	assert_string_contains(tooltip, "Stufe 1, wirkt in diesem Stab als Stufe 2")
+	assert_string_contains(tooltip, RuneTexts.describe_level(rune, 2, game_content.runes.ui))
+	assert_false(tooltip.contains(RuneTexts.describe_level(rune, 1, game_content.runes.ui)))

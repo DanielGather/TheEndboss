@@ -189,3 +189,30 @@ func test_the_pips_of_a_staff_show_its_filled_and_free_slots() -> void:
 	assert_eq(colors[0], _content.runes.get_skill_rune(&"fireball").accent_color)
 	assert_eq(colors[1], SocketPips.FREE)
 	assert_eq(colors[2], _content.runes.get_support_rune(&"pierce").accent_color)
+
+
+func test_a_rune_in_the_mentor_staff_names_the_level_it_works_at() -> void:
+	# Kupferstab des Lehrmeisters: Runen wirken eine Stufe höher (Wunsch von Daniel, 30.11.2026).
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"heavy_ember", 1)}
+	var staff := _content.get_item("copper_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
+	)
+
+	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
+
+
+func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -> void:
+	var max_level := _content.runes.config.max_level
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"heavy_ember", max_level)
+	}
+	var staff := _content.get_item("copper_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
+	)
+
+	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
+	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)

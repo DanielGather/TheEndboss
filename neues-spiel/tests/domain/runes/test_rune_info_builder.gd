@@ -102,7 +102,7 @@ func test_every_support_rune_has_a_section_with_all_levels_and_prices() -> void:
 func test_the_terms_explain_themselves_in_their_tooltip() -> void:
 	var terms := _find(RuneInfoBuilder.build(_content), "Begriffe")
 
-	assert_eq(terms.lines.size(), 6)
+	assert_eq(terms.lines.size(), 7, "seit dem 30.11.2026 mit „Schaden pro Treffer“")
 	for line in terms.lines:
 		assert_false(line.tooltip.is_empty(), line.text)
 	assert_string_starts_with(terms.lines[2].text, "Runenplatz: ")

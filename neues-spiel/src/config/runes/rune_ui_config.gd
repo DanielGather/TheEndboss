@@ -103,6 +103,11 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 @export var slot_free_text: String = "◇ frei"
 ## Ein belegter Platz in dieser Zeile.
 @export var slot_filled_format: String = "◆ {name} (Stufe {level})"
+## Ein belegter Platz, dessen Rune im Stab höher wirkt; {effective} = die Stufe, auf der sie wirkt.
+@export var slot_boosted_format: String = "◆ {name} (Stufe {level}, wirkt als Stufe {effective})"
+## Zeile im Tooltip eines Platzes, dessen Rune im Stab höher wirkt.
+@export
+var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stufe {effective}"
 ## Trenner zwischen den Plätzen.
 @export var slot_separator: String = " · "
 ## Hinweis an einer Rune, die nicht zur Fertigkeit passt.
@@ -213,7 +218,17 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 	"Unterstützungs-Rune":
 	"Verändert, wie die Fertigkeit wirkt, z. B. mehr Geschosse oder Durchschlag.",
 	"Runenplatz": "Ein Platz im Stab für eine Rune. Wie viele ein Stab hat, hängt von ihm ab.",
-	"Runenstufe": "Je höher die Stufe einer Unterstützungs-Rune, desto stärker ihre Wirkung.",
+	"Runenstufe":
+	(
+		"Je höher die Stufe einer Unterstützungs-Rune, desto stärker ihre Wirkung. Hebt ein Stab"
+		+ " sie an (Lehrmeister), stehen beide Stufen da: die der Rune und die, auf der sie wirkt."
+	),
+	"Schaden pro Treffer":
+	(
+		"Dein Angriffsschaden mal alle Zuschläge aus Runen, Stabeigenschaft, Passivbaum, Talenten"
+		+ " und Relikten. Die Zuschläge addieren sich, Preise multiplizieren sich. Woher er kommt,"
+		+ " steht im Charakter-Screen und im Charakterfenster des Laufs (Tab)."
+	),
 	"Preis":
 	(
 		"Was eine Rune kostet: weniger Schaden je Geschoss oder eine längere Abklingzeit. Die"
@@ -289,6 +304,8 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"staff_support_format": PackedStringArray(["slots"]),
 		"slot_free_text": PackedStringArray([]),
 		"slot_filled_format": PackedStringArray(["name", "level"]),
+		"slot_boosted_format": PackedStringArray(["name", "level", "effective"]),
+		"boosted_level_format": PackedStringArray(["level", "effective"]),
 		"slot_separator": PackedStringArray([]),
 		"inactive_format": PackedStringArray(["skill"]),
 		"no_staff_text": PackedStringArray([]),

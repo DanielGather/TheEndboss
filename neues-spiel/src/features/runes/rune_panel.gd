@@ -226,11 +226,16 @@ func _rebuild_support_slots(
 		)
 		var is_inactive: bool = inactive_slots.get(slot_index, false)
 		slot.show_rune(item, not is_inactive, ui.inactive_alpha)
-		slot.tooltip_text = _build_slot_tooltip(item, is_inactive, loadout, ui)
+		var effective := StaffLoadout.get_effective_level(
+			staff, socketed.level, game_content.runes.config
+		)
+		slot.tooltip_text = _build_slot_tooltip(item, is_inactive, loadout, ui, effective)
 
 
+## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
+## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen.
 func _build_slot_tooltip(
-	item: RuneItemDef, is_inactive: bool, loadout: StaffLoadout, ui: RuneUiConfig
+	item: RuneItemDef, is_inactive: bool, loadout: StaffLoadout, ui: RuneUiConfig, effective: int
 ) -> String:
 	if item == null:
 		return ui.empty_slot_tooltip
@@ -238,7 +243,13 @@ func _build_slot_tooltip(
 	if is_inactive and loadout != null:
 		lines.append(ui.inactive_format.format({"skill": loadout.skill_rune.display_name}))
 	else:
-		lines.append(RuneTexts.describe_level(item.support_rune, item.level, ui))
+		if effective != item.level:
+			lines.append(
+				ui.boosted_level_format.format(
+					{"level": str(item.level), "effective": str(effective)}
+				)
+			)
+		lines.append(RuneTexts.describe_level(item.support_rune, effective, ui))
 	lines.append(ui.remove_hint)
 	return "\n".join(lines)
 

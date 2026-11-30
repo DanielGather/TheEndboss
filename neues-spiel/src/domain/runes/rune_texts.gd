@@ -167,8 +167,24 @@ static func build_staff_lines(
 		if rune == null:
 			slots.append(ui.slot_free_text)
 			continue
-		slots.append(
-			ui.slot_filled_format.format({"name": rune.display_name, "level": str(socketed.level)})
+		var effective := StaffLoadout.get_effective_level(staff, socketed.level, catalog.config)
+		var slot_format := (
+			ui.slot_filled_format if effective == socketed.level else ui.slot_boosted_format
+		)
+		(
+			slots
+			. append(
+				(
+					slot_format
+					. format(
+						{
+							"name": rune.display_name,
+							"level": str(socketed.level),
+							"effective": str(effective),
+						}
+					)
+				)
+			)
 		)
 	if not slots.is_empty():
 		lines.append(ui.staff_support_format.format({"slots": ui.slot_separator.join(slots)}))
