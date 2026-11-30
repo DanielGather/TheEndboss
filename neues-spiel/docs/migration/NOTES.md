@@ -1585,8 +1585,7 @@ Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
 
 **Bewusst anders als im PRD:**
 - **Durchbohren und Glutbersten haben einen Schadens-Preis.** Ohne Preis lagen sie in der Messung
-  weit über dem Zielwert (im Dungeon das 1,5- bis 1,8-Fache). Der Preis bringt sie auf die
-  Zielwerte.
+  weit über dem Zielwert; der Preis bringt sie auf die Zielwerte.
 - **Die Schadens-Preise mehrerer Runen multiplizieren sich** (`DamagePriceEffect`), statt sich als
   negativer `DamageBonusEffect` zu addieren (PRD 5.4). Addiert lagen drei Runen über 100 %
   (Durchbohren, Mehrfachprojektile und Glutbersten auf Stufe 3: 106 %), und im Boss-Kampf blieb kein
@@ -1604,7 +1603,7 @@ Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
   Schnelle Geschosse auf Stufe 3. Das Knochenzepter (Blutpakt) bringt Endgear nur rund 10 % (es
   kostet 45 % Leben).
 - **Keine Referenzfigur trägt Mehrfachprojektile oder Feuerring.** Jedes Geschoss, das vorbeifliegt,
-  heilt den Warlock, und auf höheren Stufen heilen sich auch die anderen Bosse so. Mit
+  heilt den Warlock und den Deathknight (je 2 % ihres Lebens; der Seelenhirte nicht). Mit
   Mehrfachprojektile gewann die Figur „Deathknight-Gear“ gegen den Warlock 1 keinen von 20 Kämpfen
   (rund 2 900 Fehlschüsse je Kampf), ohne die Rune 19 von 20. Ein Test hält das fest.
 - **Knoten gesenkt, damit die stärkste Belegung unter 12 % bleibt (Regel 13):** kleine

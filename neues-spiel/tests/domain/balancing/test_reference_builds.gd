@@ -46,8 +46,8 @@ func test_every_figure_carries_a_staff_and_keeps_its_points() -> void:
 		var loadout := ReferenceCharacterCalc.get_staff_loadout(figure, _content)
 		assert_eq(loadout.get_active_runes().size(), figure.support_runes.size(), "jede Rune wirkt")
 		# Keine Figur trägt Mehrfachprojektile oder Feuerring: Jedes Geschoss, das vorbeifliegt,
-		# heilt den Warlock und die Bosse höherer Stufen (PRD 5.6, gewollt). Wer diese Bosse
-		# angeht, steckt sie nicht ein; mit ihnen gewinnt die Simulation dort keinen Kampf.
+		# heilt den Warlock und den Deathknight (PRD 5.6, gewollt). Wer diese Bosse angeht, steckt
+		# sie nicht ein; mit ihnen gewinnt die Simulation dort keinen Kampf.
 		for rune_def in figure.support_runes:
 			assert_false(
 				rune_def.rune_id in [&"multi_projectile", &"fire_ring"],
