@@ -244,6 +244,31 @@ func test_in_a_debug_build_a_dev_button_adds_kills() -> void:
 	assert_eq(GameState.get_meta_progression().total_kill_count, 100)
 
 
+func test_in_a_debug_build_a_dev_button_gives_all_passive_points() -> void:
+	# Neu (PRD Stäbe/Runen/Passivbaum 10): Dev-Knopf „alle Passivpunkte“.
+	start_game_with(_with_kills(0))
+	var page := PageScene.instantiate() as PassiveTreePage
+	page.is_debug_build = true
+	add_child_autofree(page)
+
+	var dev_button := page.find_child("DevAllPointsButton", true, false) as Button
+	dev_button.pressed.emit()
+
+	assert_eq(dev_button.text, "Dev: alle Passivpunkte")
+	assert_true(GameState.get_character_level().is_max_level())
+	assert_eq(GameState.get_available_passive_points(), 50)
+
+
+func test_the_page_links_to_its_page_of_the_encyclopedia() -> void:
+	# Regel 12: Ein Fenster bekommt einen Enzyklopädie-Knopf zu seiner Seite.
+	start_game_with(_with_kills(0))
+	var page := add_child_autofree(PageScene.instantiate()) as PassiveTreePage
+
+	var button := page.get_node("%EncyclopediaButton") as EncyclopediaButton
+
+	assert_eq(button.page, InfoSection.Category.PASSIVE_TREE)
+
+
 func test_in_a_release_build_there_is_no_dev_button() -> void:
 	start_game_with(_with_kills(0))
 	var page := PageScene.instantiate() as PassiveTreePage
@@ -251,6 +276,7 @@ func test_in_a_release_build_there_is_no_dev_button() -> void:
 	add_child_autofree(page)
 
 	assert_null(page.find_child("DevAddKillsButton", true, false))
+	assert_null(page.find_child("DevAllPointsButton", true, false))
 
 
 func test_a_new_point_lights_up_its_node_for_a_moment() -> void:

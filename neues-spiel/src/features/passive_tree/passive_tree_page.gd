@@ -150,7 +150,7 @@ func get_view() -> PassiveTreeView:
 	return _view
 
 
-## Der Dev-Knopf in der Kopfzeile (nur im Debug-Build).
+## Die Dev-Knöpfe in der Kopfzeile (nur im Debug-Build): Kills gutschreiben und alle Passivpunkte.
 func _add_dev_button() -> void:
 	if not is_debug_build:
 		return
@@ -162,6 +162,14 @@ func _add_dev_button() -> void:
 		func() -> void: _show_outcome(GameState.debug_add_total_kills(ui_config.dev_kill_step))
 	)
 	(%PassiveTitleLabel as Label).get_parent().add_child(dev_button)
+	var all_points_button := Button.new()
+	all_points_button.name = "DevAllPointsButton"
+	all_points_button.theme_type_variation = &"SecondaryButton"
+	all_points_button.text = ui_config.dev_all_points_text
+	all_points_button.pressed.connect(
+		func() -> void: _show_outcome(GameState.debug_reach_max_character_level())
+	)
+	(%PassiveTitleLabel as Label).get_parent().add_child(all_points_button)
 
 
 func _on_allocate_requested(node_id: String) -> void:

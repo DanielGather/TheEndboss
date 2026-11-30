@@ -70,6 +70,8 @@ extends Resource
 @export var dev_kill_step: int = 100
 ## Beschriftung des Dev-Knopfs; Platzhalter `{kills}`.
 @export var dev_add_kills_format: String = "Dev: +{kills} Kills"
+## Beschriftung des Dev-Knopfs, der das höchste Level und damit alle Passivpunkte gibt.
+@export var dev_all_points_text: String = "Dev: alle Passivpunkte"
 
 @export_group("Größen")
 ## Radien der Knoten in Einheiten des Baums.

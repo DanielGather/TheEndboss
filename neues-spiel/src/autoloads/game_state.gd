@@ -1305,6 +1305,20 @@ func debug_add_total_kills(kills: int) -> Outcome:
 	return Outcome.success()
 
 
+## Dev: so viele Kills, dass der Charakter das höchste Level und damit alle Passivpunkte hat (PRD
+## Stäbe/Runen/Passivbaum 10). Speichert.
+func debug_reach_max_character_level() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var config := game_content.passive_tree
+	var xp_needed := 0
+	for level in range(1, config.max_level):
+		xp_needed += config.xp_per_level[mini(level - 1, config.xp_per_level.size() - 1)]
+	var kills_needed := ceili(xp_needed / config.xp_per_kill)
+	return debug_add_total_kills(maxi(kills_needed - get_meta_progression().total_kill_count, 0))
+
+
 ## Setzt das Charakter-Level zurück (Knopf im Charakter-Fenster, Wunsch von Daniel vom 15.11.2026):
 ## 0 Kills, also Level 1, und alle Knoten des Passivbaums sind frei. Ausrüstung, Inventar und
 ## Statistik bleiben. Speichert.
