@@ -282,3 +282,5 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P16 Enzyklopädie | ☐ | ☐ | ☐ |
 | P17 Einstellungen | ☐ | ☐ | ☐ |
 | P18 Patchnotes | ☐ | ☐ | ☐ |
+
+**P1, Nachbesserung (30.11.):** A „Rune wählen“ als Fenster und B feste Gliederung des Verbessern-Fensters umgesetzt (Commits 5a5fc616, 64a4a8df) und von Daniel als „sieht sehr gut aus“ abgenommen. Offen: C, der Item-Tooltip in Blöcken, mit eigenen Bildern. Danach Freigabe von P1, dann P2.
