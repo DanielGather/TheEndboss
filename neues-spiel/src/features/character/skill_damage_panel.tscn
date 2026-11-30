@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/character/skill_damage_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/dungeon/skill_damage_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+
+[node name="SkillDamagePanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="Panel" parent="." instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Entry" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Frame" type="Button" parent="Panel/Entry"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+theme_type_variation = &"StatRowButton"
+
+[node name="Content" type="MarginContainer" parent="Panel/Entry"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"EntryContentMargin"
+
+[node name="Column" type="VBoxContainer" parent="Panel/Entry/Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Panel/Entry/Content/Column"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Texts" type="VBoxContainer" parent="Panel/Entry/Content/Column/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="Panel/Entry/Content/Column/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="Panel/Entry/Content/Column/Row/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="ValueLabel" type="Label" parent="Panel/Entry/Content/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AccentLabel"
+
+[node name="Details" type="VBoxContainer" parent="Panel/Entry/Content/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Entry/Content/Column/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TightVBox"
+
+[node name="NoteLabel" type="Label" parent="Panel/Entry/Content/Column/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
