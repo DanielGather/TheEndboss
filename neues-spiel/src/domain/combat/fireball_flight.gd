@@ -153,6 +153,11 @@ func register_strike(target_id: int) -> void:
 	_struck_target_ids[str(target_id)] = true
 
 
+## Hat er schon ein Ziel getroffen (und fliegt mit Durchschlag weiter)?
+func has_struck_a_target() -> bool:
+	return not _struck_target_ids.is_empty()
+
+
 ## Bumerang: Hat er seine größte Reichweite erreicht?
 func has_reached_range() -> bool:
 	return max_range_px > 0.0 and traveled_px >= max_range_px

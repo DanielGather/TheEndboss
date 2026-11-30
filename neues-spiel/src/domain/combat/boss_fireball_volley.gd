@@ -195,12 +195,13 @@ func _report_hit(
 			)
 
 
-## Die Arena verlassen, ohne zu treffen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten
-## Feuerball des Zwillingsfeuers.
+## Die Arena verlassen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten Feuerball des
+## Zwillingsfeuers und bei einem, der vorher schon ein Ziel getroffen hat (Durchschlag): Getroffen
+## ist getroffen, sonst heilte sich der Warlock an jedem durchschlagenden Geschoss.
 func _resolve_miss(flight: FireballFlight, play_rect: Rect2, step: BossFireballVolleyStep) -> void:
 	var impact_position := flight.get_impact_position_in(play_rect)
 	step.add_impact(impact_position)
-	if not flight.is_twin:
+	if not flight.is_twin and not flight.has_struck_a_target():
 		step.add_miss(impact_position)
 
 

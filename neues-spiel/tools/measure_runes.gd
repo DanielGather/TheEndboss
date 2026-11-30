@@ -37,6 +37,9 @@ const TRAIT_RUNE_LEVEL: int = 2
 ## So viel Leben hat die Messfigur: Sie stirbt nie, jeder Lauf geht über die volle Zeit, und nur der
 ## Schaden unterscheidet die beiden Messungen (sonst entscheidet, wie lange sie überlebt).
 const MEASURE_HP: float = 1000000.0
+## So lange läuft eine Dungeon-Messung in Sekunden. Ohne Karten räumt die Figur die Horde nicht ab,
+## jede weitere Minute kostet ein Vielfaches an Rechenzeit.
+const DUNGEON_SECONDS: float = 120.0
 
 var _content: GameContent
 var _boss_runs: int = DEFAULT_BOSS_RUNS
@@ -49,6 +52,8 @@ var _pairs: Dictionary[String, Array] = {}
 func _init() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	_content = load(GAME_CONTENT_PATH) as GameContent
+	_content.simulation = _content.simulation.duplicate() as SimulationAssumptionsConfig
+	_content.simulation.time_limit_s = DUNGEON_SECONDS
 	if arguments.size() > 0:
 		_boss_runs = int(arguments[0])
 	if arguments.size() > 1:
@@ -119,40 +124,41 @@ func _collect_trait_pairs() -> void:
 		_add_pair("Eigenschaft %s" % staff_trait.display_name, without, with)
 
 
+## Rechnet Figur für Figur (jede nur einmal: die Figur ohne Rune gehört zu jeder Runen-Messung) und
+## druckt eine Messung, sobald beide Figuren fertig sind.
 func _measure() -> void:
 	var boss_column := SimulationColumn.create(SimulationColumn.Kind.BOSS, BOSS_ID, TIER, BOSS_ID)
 	var dungeon_column := SimulationColumn.create(
 		SimulationColumn.Kind.DUNGEON, DUNGEON_ID, TIER, DUNGEON_ID
 	)
-	# Jede Figur wird nur einmal gerechnet (die Figur ohne Rune gehört zu jeder Runen-Messung).
-	var fighters: Array[SimulatedFighter] = []
-	for pair_name in _pairs:
-		for fighter: SimulatedFighter in _pairs[pair_name]:
-			if not fighters.has(fighter):
-				fighters.append(fighter)
-	var cells: Array[SimulationBatch.Cell] = []
-	for fighter_index in fighters.size():
-		cells.append(
-			SimulationBatch.Cell.create(
-				fighter_index, 0, boss_column, fighters[fighter_index], _boss_runs
-			)
-		)
-		cells.append(
-			SimulationBatch.Cell.create(
-				fighter_index, 1, dungeon_column, fighters[fighter_index], _dungeon_runs
-			)
-		)
-	var batch := SimulationBatch.start(_content, cells)
-	batch.wait()
 	print("| Messung | Boss | Dungeon | Mittel |")
 	print("|---|---|---|---|")
-	if not cells.is_empty():
-		print("| Rauschen (gerade gegen ungerade Seeds) | %s | %s | |" % _noise(cells[0], cells[1]))
+	var done: Dictionary[SimulatedFighter, Array] = {}
+	var printed: Dictionary[String, bool] = {}
 	for pair_name in _pairs:
-		var without := fighters.find(_pairs[pair_name][0])
-		var with := fighters.find(_pairs[pair_name][1])
-		var boss := _ratio(cells[with * 2], cells[without * 2])
-		var dungeon := _ratio(cells[with * 2 + 1], cells[without * 2 + 1])
+		for fighter: SimulatedFighter in _pairs[pair_name]:
+			if done.has(fighter):
+				continue
+			var cells: Array[SimulationBatch.Cell] = [
+				SimulationBatch.Cell.create(0, 0, boss_column, fighter, _boss_runs),
+				SimulationBatch.Cell.create(0, 1, dungeon_column, fighter, _dungeon_runs),
+			]
+			SimulationBatch.start(_content, cells).wait()
+			if done.is_empty():
+				print(
+					(
+						"| Rauschen (gerade gegen ungerade Seeds) | %s | %s | |"
+						% _noise(cells[0], cells[1])
+					)
+				)
+			done[fighter] = cells
+		if printed.has(pair_name):
+			continue
+		printed[pair_name] = true
+		var without: Array = done[_pairs[pair_name][0]]
+		var with: Array = done[_pairs[pair_name][1]]
+		var boss := _ratio(with[0], without[0])
+		var dungeon := _ratio(with[1], without[1])
 		var mean := boss if _dungeon_runs == 0 else (boss + dungeon) / 2.0
 		print("| %s | %.3f | %.3f | %.3f |" % [pair_name, boss, dungeon, mean])
 
