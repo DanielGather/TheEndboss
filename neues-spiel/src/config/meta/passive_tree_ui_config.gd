@@ -16,6 +16,10 @@ extends Resource
 @export var max_level_format: String = "Level {level} · höchstes Level"
 ## Freie Punkte; Platzhalter `{free}` und `{total}`.
 @export var points_format: String = "{free} / {total} Punkte frei"
+## Freie Punkte im Charakter-Fenster; nennt, wofür sie sind. Platzhalter `{free}` und `{total}`.
+@export var character_points_format: String = "{free} / {total} Passivpunkte frei"
+## Knopf neben den freien Punkten im Charakter-Fenster, öffnet den Passivbaum.
+@export var open_passive_tree_text: String = "Passivbaum ›"
 ## Bedienung unter dem Baum.
 @export var hint_text: String = (
 	"Linksklick: den Weg dorthin vergeben · Rechtsklick: zurücknehmen · Ziehen: verschieben"
@@ -204,6 +208,7 @@ func validate() -> Array[String]:
 		"level_format": PackedStringArray(["level", "xp", "needed"]),
 		"max_level_format": PackedStringArray(["level"]),
 		"points_format": PackedStringArray(["free", "total"]),
+		"character_points_format": PackedStringArray(["free", "total"]),
 		"level_up_result_format": PackedStringArray(["level", "points"]),
 		"dev_add_kills_format": PackedStringArray(["kills"]),
 		"bonus_line_format": PackedStringArray(["stat", "value"]),
