@@ -23,6 +23,12 @@ extends Resource
 ## (PRD Stäbe/Runen/Passivbaum 0); auch diese Grenze ändert nur Daniel.
 @export var staff_runes_max_share: float = 0.15
 
+@export_group("Stärkste Belegung des Passivbaums")
+## Wie viele Punkte ein Schritt der Suche nach der stärksten Belegung höchstens kostet
+## (`PassiveBuildSearch`, mindestens 1): So weit sieht sie voraus, um einen großen Knoten hinter
+## schwachen zu finden. Beispiel: 4.
+@export var build_search_max_step_cost: int = 4
+
 @export_group("Tabelle")
 ## Wie viele Stufen die Tabelle von einem Dungeon ohne Obergrenze zeigt (mindestens 1). Beispiel: 4.
 @export var unlimited_dungeon_tiers_shown: int = 4
@@ -51,6 +57,8 @@ func validate() -> Array[String]:
 	]:
 		var share: float = get(share_name)
 		problems.append_array(ConfigChecks.find_range_problems(share_name, share, 0.0, 1.0))
+	if build_search_max_step_cost < 1:
+		problems.append("build_search_max_step_cost muss mindestens 1 sein.")
 	if unlimited_dungeon_tiers_shown < 1:
 		problems.append(
 			(

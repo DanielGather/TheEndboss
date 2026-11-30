@@ -6,13 +6,15 @@ extends RefCounted
 
 
 ## Die Endwerte der Figur, wahlweise ohne Ausrüstung, ohne Passivbaum oder ohne den Lebenspreis
-## ihres Stabs (für die Aufteilung).
+## ihres Stabs (für die Aufteilung). `known_tree` erspart das Bauen des Baums, wenn der Aufrufer
+## ihn schon hat (die Suche nach der stärksten Belegung rechnet tausende Male).
 static func compute_stats(
 	figure: ReferenceCharacterDef,
 	content: GameContent,
 	with_gear: bool = true,
 	with_passive_tree: bool = true,
-	with_staff: bool = true
+	with_staff: bool = true,
+	known_tree: PassiveTree = null
 ) -> FinalStats:
 	var grid: Array[GridItemEntry] = []
 	var upgrades: Dictionary[String, int] = {}
@@ -29,7 +31,7 @@ static func compute_stats(
 	var passive_bonus: StatBlock = null
 	var passive_percent: StatBlock = null
 	if with_passive_tree:
-		var tree := PassiveTree.build(content.passive_tree)
+		var tree := known_tree if known_tree != null else PassiveTree.build(content.passive_tree)
 		passive_bonus = PassiveAllocation.compute_bonus(tree, figure.passive_nodes)
 		passive_percent = PassiveAllocation.compute_percent_bonus(tree, figure.passive_nodes)
 	var loadout := get_staff_loadout(figure, content) if with_staff else null
@@ -111,6 +113,29 @@ static func get_staff_loadout(figure: ReferenceCharacterDef, content: GameConten
 			content
 		)
 		as StaffLoadout
+	)
+
+
+## Der Rohwert der Stärke der Figur mit diesen Knoten statt ihrer eigenen (für die Suche nach der
+## stärksten Belegung, `PassiveBuildSearch`): nicht normiert, aber vergleichbar.
+static func measure_with_nodes(
+	figure: ReferenceCharacterDef,
+	content: GameContent,
+	tree: PassiveTree,
+	node_ids: PackedStringArray
+) -> float:
+	var own_nodes := figure.passive_nodes
+	figure.passive_nodes = node_ids
+	var stats := compute_stats(figure, content, true, true, true, tree)
+	figure.passive_nodes = own_nodes
+	return PlayerPower.measure_raw(
+		stats,
+		content.dungeon.abilities.fireball,
+		content.character_config,
+		content.dungeon.power,
+		[] as Array[MasteryNodeDef],
+		PassiveAllocation.find_nodes(tree, node_ids),
+		get_staff_loadout(figure, content)
 	)
 
 

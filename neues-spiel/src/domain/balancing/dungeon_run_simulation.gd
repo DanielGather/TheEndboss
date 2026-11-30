@@ -303,7 +303,7 @@ func _collect_orbs(deaths: Array[EnemyDeath]) -> int:
 ## EXP gutschreiben; jedes erreichte Level bekommt seine Karten, und die Figur wählt zufällig eine
 ## (wie `DungeonWorld._offer_next_level_up`, ohne Pause). Ein Level ohne Karten verfällt.
 func _gain_xp(amount: int) -> void:
-	if amount <= 0:
+	if amount <= 0 or not _fighter.takes_cards:
 		return
 	var leveling := _run.get_leveling()
 	leveling.gain_xp(amount)
@@ -371,7 +371,7 @@ func _result(timed_out: bool) -> SimulationRunResult:
 	var is_cleared := _dungeon.is_run_cleared(
 		_run.get_ending() == DungeonRun.Ending.COMPLETED, _run.get_elapsed_seconds()
 	)
-	return SimulationRunResult.create(
+	var result := SimulationRunResult.create(
 		is_cleared,
 		timed_out,
 		_run.get_elapsed_seconds(),
@@ -380,3 +380,5 @@ func _result(timed_out: bool) -> SimulationRunResult:
 		_dodge_filter.dodges,
 		0
 	)
+	result.damage_dealt = _run.get_damage_dealt()
+	return result

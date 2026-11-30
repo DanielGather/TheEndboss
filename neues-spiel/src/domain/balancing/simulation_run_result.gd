@@ -18,6 +18,9 @@ var hits_taken: Dictionary[CombatMechanic.Kind, int] = {}
 var dodges: Dictionary[CombatMechanic.Kind, int] = {}
 ## Feuerbälle, die die Arena ohne Treffer verlassen haben (nur im Boss-Kampf gezählt).
 var misses: int
+## Der ausgeteilte Schaden (PRD Stäbe/Runen/Passivbaum 9.2: für den Vergleich mit und ohne Rune).
+## Die Simulation setzt ihn nach `create`.
+var damage_dealt: float = 0.0
 
 
 static func create(
@@ -38,3 +41,8 @@ static func create(
 	result.dodges = dodged
 	result.misses = miss_count
 	return result
+
+
+## Der Schaden pro Sekunde dieses Durchlaufs (0 ohne Zeit).
+func get_damage_per_second() -> float:
+	return damage_dealt / fight_time_s if fight_time_s > 0.0 else 0.0

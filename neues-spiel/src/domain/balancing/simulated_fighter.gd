@@ -15,6 +15,9 @@ var start_ability_tags: int = AbilityStats.ALL_TAGS
 var talent_effects: Array[AbilityUpgradeEffect] = []
 ## Die IDs der gewählten Talente: Sie bringen ihre Meisterkarten in den Level-up-Pool.
 var talent_node_ids: Array[StringName] = []
+## Wählt die Figur im Dungeon Level-up-Karten? Aus = sie kämpft den ganzen Lauf nur mit dem, was
+## sie mitbringt (für Messungen, bei denen das Kartenglück sonst alles überdeckt).
+var takes_cards: bool = true
 ## Was die Runen im Stab an der Fertigkeit ändern (Dungeon und Boss-Kampf); leer ohne Stab.
 var rune_effects: Array[AbilityUpgradeEffect] = []
 
