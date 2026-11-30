@@ -1,0 +1,271 @@
+class_name RuneUiConfig
+extends Resource
+## Wortlaute, Farben und Maße rund um Stäbe und Runen (PRD Stäbe/Runen/Passivbaum 5.7): das
+## Runen-Fenster, die Infokästen von Runen und Stäben und die Zeilen im Regeln-Fenster. Eine
+## Instanz in `RuneCatalog.ui`. Zahlen kommen aus den Runen, hier stehen nur die Vorlagen.
+
+@export_group("Aussehen")
+## Akzentfarbe des Runen-Fensters (Regel 14): Bernstein, deutlich anders als Warlock-Violett,
+## Eisblau und Geistergrün.
+@export var accent_color: Color = Color("#e8a13a")
+## Kantenlänge des Platzes der Fertigkeits-Rune in Pixeln (mindestens 44).
+@export var skill_slot_size_px: int = 72
+## Kantenlänge eines Platzes für Unterstützungs-Runen in Pixeln (mindestens 44).
+@export var support_slot_size_px: int = 56
+## Höhe einer Zeile der Runen-Liste in Pixeln (mindestens 44).
+@export var list_row_height_px: int = 48
+## Deckkraft einer Rune, die nicht zur Fertigkeit passt (0 bis 1).
+@export var inactive_alpha: float = 0.45
+## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung).
+@export var tag_names: Array[String] = ["Projektil", "Fläche", "Feuer", "Aura", "Bewegung"]
+
+@export_group("Texte")
+## Steht statt des Satzes, was der Stab tut, solange keine Fertigkeits-Rune in ihm steckt.
+@export var no_skill_hint_text: String = (
+	"In diesem Stab steckt keine Fertigkeits-Rune. " + "Ohne sie startet kein Kampf."
+)
+## Knopf im Charakter-Screen, der das Runen-Fenster des Stabs im aktiven Raster öffnet.
+@export var open_button_text: String = "Runen im Stab"
+## Zusätzliche Geschosse im Fächer.
+@export var fan_format: String = "+{count} Geschosse im Fächer"
+## Zusätzliche Geschosse im Ring.
+@export var ring_format: String = "+{count} Geschosse im Ring"
+## Durchschlag um einen Gegner.
+@export var pierce_one_text: String = "durchschlägt 1 weiteren Gegner"
+## Durchschlag um mehrere Gegner.
+@export var pierce_many_format: String = "durchschlägt {count} weitere Gegner"
+## Explosion beim Einschlag.
+@export
+var explosion_format: String = "Explosion beim Einschlag (Radius {radius}, {percent} % Schaden)"
+## Mehr Geschosstempo.
+@export var speed_format: String = "+{percent} % Geschosstempo"
+## Mehr Schaden.
+@export var damage_bonus_format: String = "+{percent} % Schaden"
+## Weniger Schaden (Preis).
+@export var damage_penalty_format: String = "−{percent} % Schaden"
+## Kürzere Abklingzeit.
+@export var cooldown_reduction_format: String = "−{percent} % Abklingzeit"
+## Längere Abklingzeit (Preis).
+@export var cooldown_cost_format: String = "+{percent} % Abklingzeit"
+## Der Preis einer Rune hinter ihrer Wirkung.
+@export var price_format: String = "Preis: {price}"
+## Trenner zwischen den Teilen einer Wirkung.
+@export var part_separator: String = " · "
+## Trenner zwischen zwei Preisen.
+@export var price_separator: String = ", "
+## Eine Zeile je Stufe im Infokasten einer Rune.
+@export var level_line_format: String = "Stufe {level}: {text}"
+## Marke vor der Stufe, die die Rune selbst hat.
+@export var own_level_mark: String = "▶ "
+## Erste Zeile im Infokasten einer Unterstützungs-Rune mit Tag-Bedingung.
+@export var support_kind_format: String = "Unterstützungs-Rune · passt zu: {tags}"
+## Erste Zeile einer Unterstützungs-Rune ohne Bedingung.
+@export var support_kind_any_text: String = "Unterstützungs-Rune · passt zu jeder Fertigkeit"
+## Erste Zeile im Infokasten einer Fertigkeits-Rune.
+@export var skill_kind_text: String = "Fertigkeits-Rune: bestimmt, was der Stab zaubert"
+## Letzte Zeile im Infokasten einer Unterstützungs-Rune; {count} = Runen je Verschmelzen.
+@export var item_hint_format: String = (
+	"Wirkt nur in einem Stab. {count} gleiche Runen werden beim Juwelier "
+	+ "eine der nächsten Stufe."
+)
+## Der Satz, was der Stab gerade tut.
+@export var summary_format: String = "{skill}: {parts}"
+## Ein Geschoss im Satz.
+@export var projectiles_one_text: String = "1 Geschoss"
+## Mehrere Geschosse im Satz.
+@export var projectiles_many_format: String = "{count} Geschosse"
+## Durchschlag im Satz.
+@export var summary_pierce_format: String = "durchschlägt {count} Gegner"
+## Abklingzeit im Satz.
+@export var summary_cooldown_format: String = "Abklingzeit {seconds} s"
+## Trenner der Teile des Satzes.
+@export var summary_separator: String = ", "
+## Änderung des Schadens pro Sekunde gegenüber dem leeren Stab; {sign} ist + oder −.
+@export
+var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüber dem leeren Stab"
+## Zeile der Fertigkeits-Rune im Infokasten eines Stabs.
+@export var staff_skill_format: String = "Fertigkeit: {name}"
+## Dieselbe Zeile ohne Fertigkeits-Rune.
+@export var staff_no_skill_text: String = "Fertigkeit: ◇ keine (ohne sie startet kein Kampf)"
+## Zeile der Unterstützungs-Plätze im Infokasten eines Stabs.
+@export var staff_support_format: String = "Unterstützung: {slots}"
+## Ein freier Platz in dieser Zeile.
+@export var slot_free_text: String = "◇ frei"
+## Ein belegter Platz in dieser Zeile.
+@export var slot_filled_format: String = "◆ {name} (Stufe {level})"
+## Trenner zwischen den Plätzen.
+@export var slot_separator: String = " · "
+## Hinweis an einer Rune, die nicht zur Fertigkeit passt.
+@export var inactive_format: String = "Passt nicht zu {skill}"
+## Runen-Fenster ohne Stab im aktiven Raster.
+@export var no_staff_text: String = (
+	"Im aktiven Raster liegt kein Stab. " + "Lege einen Stab hinein, um seine Runen zu sehen."
+)
+## Überschrift über dem Platz der Fertigkeits-Rune.
+@export var skill_caption: String = "Fertigkeit"
+## Überschrift über den Plätzen der Unterstützungs-Runen.
+@export var support_caption: String = "Unterstützung"
+## Überschrift der Runen-Liste.
+@export var list_heading: String = "Runen im Lager"
+## Filter: alle Runen.
+@export var filter_all_text: String = "Alle"
+## Filter: Fertigkeits-Runen.
+@export var filter_skill_text: String = "Fertigkeit"
+## Filter: Unterstützungs-Runen.
+@export var filter_support_text: String = "Unterstützung"
+## Liste ohne Runen.
+@export var empty_list_text: String = (
+	"Du hast keine Runen im Lager. "
+	+ "Runen findest du in Silber- und Gold-Truhen, bei Bossen und beim Händler."
+)
+## Tooltip eines freien Platzes.
+@export var empty_slot_tooltip: String = (
+	"Freier Runenplatz. " + "Klicke eine Rune in der Liste an oder ziehe sie hierher."
+)
+## Zusatz im Tooltip eines belegten Platzes.
+@export var remove_hint: String = "Klicken: herausnehmen"
+## Zusatz im Tooltip einer Rune in der Liste.
+@export var insert_hint: String = "Klicken: in den ersten freien Platz setzen"
+## Meldung, wenn kein Platz frei ist.
+@export var no_free_slot_text: String = "In diesem Stab ist kein Platz für diese Rune frei."
+## Eine Zeile der Liste.
+@export var list_row_format: String = "{name} ×{count}"
+
+@export_group("Regeln-Fenster und Enzyklopädie")
+## Überschrift der Grundregeln auf der Seite „Stäbe und Runen“.
+@export var info_rules_heading: String = "Stäbe und Runen"
+## Die Grundregeln, eine Zeile je Eintrag. Platzhalter: {max_slots} = höchste Zahl an Plätzen für
+## Unterstützungs-Runen, {max_level} = höchste Runenstufe, {merge_count} = Runen je Verschmelzen.
+@export var info_rules_lines: Array[String] = [
+	(
+		"Dein Stab bestimmt, was du zauberst: In ihm steckt eine Fertigkeits-Rune und, je nach "
+		+ "Stab, bis zu {max_slots} Unterstützungs-Runen. Ab Meisterwerk hat ein Stab einen Platz "
+		+ "mehr."
+	),
+	(
+		"Im aktiven Raster liegt immer nur ein Stab. Im Lager dürfen beliebig viele liegen, jeder "
+		+ "mit seinen eigenen Runen."
+	),
+	"Ohne Stab mit Fertigkeits-Rune im aktiven Raster startet kein Dungeon und kein Boss-Kampf.",
+	(
+		"Runen setzt du im Runen-Fenster ein und nimmst sie dort wieder heraus, jederzeit außerhalb "
+		+ "eines Kampfs und ohne Kosten. Es öffnet sich per Rechtsklick auf einen Stab und über "
+		+ "den Knopf im Charakter-Screen."
+	),
+	(
+		"Dieselbe Unterstützungs-Rune passt nur einmal in einen Stab. Eine Rune, die nicht zur "
+		+ "Fertigkeit passt, steckt im Stab, wirkt aber nicht."
+	),
+	(
+		"Runen gibt es in {max_level} Stufen. Sie wirken im Dungeon und im Boss-Kampf. Manche "
+		+ "haben einen Preis: weniger Schaden je Geschoss oder eine längere Abklingzeit."
+	),
+	(
+		"Beim Warlock heilt jedes Geschoss, das die Arena verlässt, den Boss: Zusätzliche "
+		+ "Geschosse sind dort ein Risiko."
+	),
+]
+## Zeile eines Stabs ohne Eigenschaft.
+@export var info_no_trait_text: String = "Keine Eigenschaft."
+## Überschrift des Abschnitts der Fertigkeits-Runen.
+@export var info_skill_runes_heading: String = "Fertigkeits-Runen"
+## Eine Fertigkeits-Rune; Platzhalter {name}, {description}.
+@export var info_skill_line_format: String = "{name}: {description}"
+## Überschrift des Abschnitts der Begriffe.
+@export var info_terms_heading: String = "Begriffe"
+## Ein Begriff mit seiner Erklärung; Platzhalter {term}, {explanation}.
+@export var info_term_line_format: String = "{term}: {explanation}"
+## Die Begriffe rund um Stäbe und Runen (Begriff -> Erklärung); die Erklärung steht auch im „i“.
+@export var info_terms: Dictionary[String, String] = {
+	"Fertigkeits-Rune": "Bestimmt, was der Stab zaubert. Jeder Stab hat genau einen Platz dafür.",
+	"Unterstützungs-Rune":
+	"Verändert, wie die Fertigkeit wirkt, z. B. mehr Geschosse oder Durchschlag.",
+	"Runenplatz": "Ein Platz im Stab für eine Rune. Wie viele ein Stab hat, hängt von ihm ab.",
+	"Runenstufe": "Je höher die Stufe einer Unterstützungs-Rune, desto stärker ihre Wirkung.",
+	"Preis": "Was eine Rune kostet: weniger Schaden je Geschoss oder eine längere Abklingzeit.",
+	"Stabeigenschaft":
+	"Eine eigene Regel des Stabs. Sie ändert, wie Runen in ihm zählen oder wie er schießt.",
+}
+
+
+## Die Namen der Tags in diesem Bitfeld, mit Komma getrennt.
+func describe_tags(tags: int) -> String:
+	var names: PackedStringArray = []
+	for bit_index in tag_names.size():
+		if tags & (1 << bit_index) != 0:
+			names.append(tag_names[bit_index])
+	return ", ".join(names)
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if skill_slot_size_px < 44 or support_slot_size_px < 44:
+		problems.append("Die Runenplätze müssen mindestens 44 Pixel groß sein.")
+	problems.append_array(
+		ConfigChecks.find_range_problems("inactive_alpha", inactive_alpha, 0.0, 1.0)
+	)
+	if tag_names.size() != AbilityTag.Tag.size():
+		problems.append(
+			"tag_names braucht %d Namen (hat %d)." % [AbilityTag.Tag.size(), tag_names.size()]
+		)
+	var placeholders := _get_placeholders()
+	for property_name in placeholders:
+		var template: String = get(property_name)
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				property_name, template, placeholders[property_name]
+			)
+		)
+	return problems
+
+
+func _get_placeholders() -> Dictionary[String, PackedStringArray]:
+	return {
+		"fan_format": PackedStringArray(["count"]),
+		"ring_format": PackedStringArray(["count"]),
+		"pierce_one_text": PackedStringArray([]),
+		"pierce_many_format": PackedStringArray(["count"]),
+		"explosion_format": PackedStringArray(["radius", "percent"]),
+		"speed_format": PackedStringArray(["percent"]),
+		"damage_bonus_format": PackedStringArray(["percent"]),
+		"damage_penalty_format": PackedStringArray(["percent"]),
+		"cooldown_reduction_format": PackedStringArray(["percent"]),
+		"cooldown_cost_format": PackedStringArray(["percent"]),
+		"price_format": PackedStringArray(["price"]),
+		"part_separator": PackedStringArray([]),
+		"price_separator": PackedStringArray([]),
+		"level_line_format": PackedStringArray(["level", "text"]),
+		"own_level_mark": PackedStringArray([]),
+		"support_kind_format": PackedStringArray(["tags"]),
+		"support_kind_any_text": PackedStringArray([]),
+		"skill_kind_text": PackedStringArray([]),
+		"item_hint_format": PackedStringArray(["count"]),
+		"summary_format": PackedStringArray(["skill", "parts"]),
+		"projectiles_one_text": PackedStringArray([]),
+		"projectiles_many_format": PackedStringArray(["count"]),
+		"summary_pierce_format": PackedStringArray(["count"]),
+		"summary_cooldown_format": PackedStringArray(["seconds"]),
+		"summary_separator": PackedStringArray([]),
+		"dps_change_format": PackedStringArray(["sign", "percent"]),
+		"staff_skill_format": PackedStringArray(["name"]),
+		"staff_no_skill_text": PackedStringArray([]),
+		"staff_support_format": PackedStringArray(["slots"]),
+		"slot_free_text": PackedStringArray([]),
+		"slot_filled_format": PackedStringArray(["name", "level"]),
+		"slot_separator": PackedStringArray([]),
+		"inactive_format": PackedStringArray(["skill"]),
+		"no_staff_text": PackedStringArray([]),
+		"skill_caption": PackedStringArray([]),
+		"support_caption": PackedStringArray([]),
+		"list_heading": PackedStringArray([]),
+		"filter_all_text": PackedStringArray([]),
+		"filter_skill_text": PackedStringArray([]),
+		"filter_support_text": PackedStringArray([]),
+		"empty_list_text": PackedStringArray([]),
+		"empty_slot_tooltip": PackedStringArray([]),
+		"remove_hint": PackedStringArray([]),
+		"insert_hint": PackedStringArray([]),
+		"no_free_slot_text": PackedStringArray([]),
+		"list_row_format": PackedStringArray(["name", "count"]),
+	}

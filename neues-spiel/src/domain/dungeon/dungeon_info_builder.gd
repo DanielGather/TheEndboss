@@ -51,6 +51,8 @@ static func build(
 		data.add_section(consumable_section)
 	for relic_section in RelicInfoBuilder.build(game_content):
 		data.add_section(relic_section)
+	for rune_section in RuneInfoBuilder.build(game_content):
+		data.add_section(rune_section)
 	for salvage_section in SalvageInfoBuilder.build(game_content):
 		data.add_section(salvage_section)
 	for essence_section in EssenceInfoBuilder.build(game_content):

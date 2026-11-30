@@ -56,6 +56,7 @@ var _quality_labels: Array[Label] = []
 @onready var _confirm_sale_button: Button = %ConfirmSaleButton
 @onready var _cancel_sale_button: Button = %CancelSaleButton
 @onready var _salvage_done_label: Label = %SalvageDoneLabel
+@onready var _rune_panel: RunePanel = %RunePanel
 
 
 func _ready() -> void:
@@ -114,6 +115,7 @@ func refresh() -> void:
 		return
 
 	var game_content := GameState.game_content
+	_rune_panel.visible = false
 	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
 	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
 	_sell_button.visible = not is_relic and not _confirm_sale.visible
@@ -132,6 +134,11 @@ func refresh() -> void:
 	_level_label.text = _build_level_text(
 		selected_entry.item_id, current_level, upgrade_steps.size()
 	)
+
+	if item is StaffItemDef:
+		_show_staff(selected_entry)
+		return
+	_level_label.visible = true
 
 	var has_next_step := current_level < upgrade_steps.size()
 	_next_step_heading.visible = true
@@ -183,6 +190,24 @@ func refresh() -> void:
 	_upgrade_button.disabled = not blocker.is_ok
 	_blocked_label.visible = not blocker.is_ok
 	_blocked_label.text = blocker.message
+
+
+## Ein Stab hat keine Werte und keine Stufen: Statt ihrer zeigt das Fenster seine Runen (PRD
+## Stäbe/Runen/Passivbaum 5.7).
+func _show_staff(selected_entry: GridItemEntry) -> void:
+	for hidden: Control in [
+		_level_label,
+		_next_step_heading,
+		_stat_list,
+		_cost_heading,
+		_materials,
+		_upgrade_button,
+		_max_level_label,
+		_blocked_label
+	]:
+		hidden.visible = false
+	_rune_panel.visible = true
+	_rune_panel.show_staff(selected_entry.instance_id)
 
 
 ## Der Eintrag der gewählten Instanz (aus irgendeinem Container); null, wenn nichts gewählt ist, das

@@ -5,6 +5,8 @@ extends Resource
 
 ## Stufen, Verschmelzen, Namen der Items.
 @export var config: RuneConfig
+## Wortlaute und Aussehen des Runen-Fensters und der Infokästen.
+@export var ui: RuneUiConfig
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -59,6 +61,11 @@ func validate() -> Array[String]:
 		return problems
 	for config_problem in config.validate():
 		problems.append("config: %s" % config_problem)
+	if ui == null:
+		problems.append("ui fehlt.")
+	else:
+		for ui_problem in ui.validate():
+			problems.append("ui: %s" % ui_problem)
 	if skill_runes.is_empty():
 		problems.append("skill_runes ist leer.")
 	var seen: Dictionary[StringName, bool] = {}

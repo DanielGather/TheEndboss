@@ -102,7 +102,9 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# Talente,
 	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen, Essenzen, Rahmen und „Gold
 	# und Shop“ (am Ende der Aufzählung) schon.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 10)
+	# Dazu seit dem PRD Stäbe/Runen/Passivbaum die Seite „Stäbe und Runen“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 11)
+	assert_has(data.get_categories(), InfoSection.Category.RUNES)
 	assert_has(data.get_categories(), InfoSection.Category.SHOP)
 	assert_has(data.get_categories(), InfoSection.Category.FRAMES)
 	assert_has(data.get_categories(), InfoSection.Category.ESSENCES)

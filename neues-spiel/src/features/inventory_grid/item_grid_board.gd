@@ -408,6 +408,8 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		_set_frame_look(view, grid_entry, equipment)
 		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
 		_set_sockets(view, grid_entry, equipment, quality_tier)
+		if equipment is StaffItemDef:
+			_set_staff_runes(view, grid_entry, equipment as StaffItemDef, quality_tier)
 		view.sale_line = _build_sale_line(item.id, quality_tier)
 		view.quality_look = QualityLook.create(
 			equipment,
@@ -422,6 +424,10 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		)
 		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
 		view.value_text = relic.get_badge_text(rolls_t)
+	elif item is RuneItemDef:
+		view.extra_tooltip_lines = RuneTexts.build_item_lines(
+			item as RuneItemDef, GameState.game_content, GameState.game_content.runes.ui
+		)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
 		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
@@ -582,6 +588,28 @@ func _build_refinement_lines(instance_id: String) -> Array[String]:
 
 
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
+## Ein Stab zeigt seine Runenplätze als Punkte (wie Sockel) und im Infokasten seine Eigenschaft in
+## seiner Akzentfarbe, die Plätze und die Runen darin.
+func _set_staff_runes(
+	view: GridItemView,
+	grid_entry: GridItemEntry,
+	staff: StaffItemDef,
+	quality_tier: ItemQuality.Tier
+) -> void:
+	var game_content := GameState.game_content
+	if game_content.runes == null or game_content.staff_config == null:
+		return
+	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
+	view.socket_colors = RuneTexts.build_pip_colors(staff, quality_tier, rune_set, game_content)
+	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
+	view.accent_tooltip_color = staff.accent_color
+	view.extra_tooltip_lines.append_array(
+		RuneTexts.build_staff_lines(
+			staff, quality_tier, rune_set, game_content, game_content.runes.ui
+		)
+	)
+
+
 func _set_sockets(
 	view: GridItemView,
 	grid_entry: GridItemEntry,

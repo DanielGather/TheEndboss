@@ -67,6 +67,7 @@ extends Resource
 	"Verbessern",
 	"Inventar",
 	"Passivbaum-Knoten",
+	"Stäbe und Runen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

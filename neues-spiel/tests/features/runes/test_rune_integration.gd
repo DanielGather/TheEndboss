@@ -1,0 +1,65 @@
+extends UiStateTestCase
+
+# Neu (PRD Stäbe/Runen/Passivbaum 5.7, Etappe 4): Das Runen-Fenster steckt im Verbessern-Fenster
+# (statt der Werte, die ein Stab nicht hat) und hinter einem Knopf im Charakter-Screen; im Raster
+# zeigt ein Stab seine Runenplätze als Punkte und im Infokasten Eigenschaft, Plätze und Runen.
+
+const UpgradePanelScene = preload("res://src/features/inventory_grid/upgrade_panel.tscn")
+const ButtonScene = preload("res://src/features/runes/rune_window_button.tscn")
+const BoardScene = preload("res://src/features/inventory_grid/item_grid_board.tscn")
+const STAFF: String = "staff-1"
+
+
+func _character() -> SaveData:
+	var active: Array[GridItemEntry] = [
+		GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0),
+		GridItemEntry.create("hat-1", "iron_hat", 2, 0, 0),
+	]
+	var holdings := SaveFixture.holdings_with(
+		{"rune_pierce_2": 1}, game_content, ItemHoldings.create(active, [])
+	)
+	var save_data := SaveData.create_new(game_content).with_holdings(holdings)
+	var supports: Dictionary[int, SocketedRune] = {1: SocketedRune.create(&"burst", 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"fireball", supports)
+	}
+	return save_data.with_meta_progression(
+		save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+	)
+
+
+func test_the_upgrade_panel_shows_the_runes_of_a_selected_staff() -> void:
+	start_game_with(_character())
+	var panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+	var rune_panel := panel.get_node("%RunePanel") as RunePanel
+
+	panel.show_selection(STAFF)
+
+	assert_true(rune_panel.visible)
+	assert_eq(rune_panel.get_staff_name_text(), "Eisenstab der Salve")
+	assert_false((panel.get_node("%StatList") as Control).visible, "ein Stab hat keine Werte")
+	assert_false((panel.get_node("%UpgradeButton") as Control).visible)
+
+
+func test_the_upgrade_panel_shows_other_gear_as_before() -> void:
+	start_game_with(_character())
+	var panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+	panel.show_selection(STAFF)
+
+	panel.show_selection("hat-1")
+
+	assert_false((panel.get_node("%RunePanel") as Control).visible)
+	assert_true((panel.get_node("%StatList") as Control).visible)
+	assert_true((panel.get_node("%LevelLabel") as Control).visible)
+
+
+func test_the_button_of_the_character_screen_opens_the_runes_of_the_active_staff() -> void:
+	start_game_with(_character())
+	var button := add_child_autofree(ButtonScene.instantiate()) as RuneWindowButton
+
+	button.pressed.emit()
+
+	assert_eq(button.text, "Runen im Stab")
+	assert_true(button.is_open())
+	assert_eq(button.get_rune_panel().get_staff_name_text(), "Eisenstab der Salve")
+	assert_gte(button.custom_minimum_size.y, 44.0)

@@ -21,6 +21,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.ABILITIES,
 	InfoSection.Category.UPGRADES,
 	InfoSection.Category.TRANSFORMATIONS,
+	# Stab und Runen legen fest, wie die Fertigkeit im Lauf wirkt.
+	InfoSection.Category.RUNES,
 	InfoSection.Category.TERMS,
 	InfoSection.Category.ENEMIES,
 	InfoSection.Category.ELITES,

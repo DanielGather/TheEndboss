@@ -2,7 +2,8 @@ class_name FoundItems
 extends RefCounted
 ## Welche Beutestücke der Spieler schon gefunden hat (Daniel, 25.11.2026): Die Enzyklopädie verrät
 ## sie erst, wenn man sie einmal hatte. Herstellbare Ausrüstung zählt nicht dazu, ihre Rezepte sind
-## offen. Reine Funktionen (Regel 5).
+## offen. Dasselbe gilt für Unterstützungs-Runen (PRD Stäbe/Runen/Passivbaum 10). Reine Funktionen
+## (Regel 5).
 
 
 ## Derselbe Stand, dazu jedes Beutestück gemerkt, das gerade in einem Container liegt; ohne Neues
@@ -13,7 +14,8 @@ static func record(save_data: SaveData, game_content: GameContent) -> SaveData:
 		hidden_ids.append(item.id)
 	var found := save_data.meta_progression.found_item_ids.duplicate()
 	for entry in save_data.get_all_grid_entries():
-		if hidden_ids.has(entry.item_id) and not found.has(entry.item_id):
+		var is_new_rune := game_content.get_item(entry.item_id) is RuneItemDef
+		if (hidden_ids.has(entry.item_id) or is_new_rune) and not found.has(entry.item_id):
 			found.append(entry.item_id)
 	if found.size() == save_data.meta_progression.found_item_ids.size():
 		return save_data
@@ -25,6 +27,28 @@ static func get_hidden_names(save_data: SaveData, game_content: GameContent) -> 
 	var names: Array[String] = []
 	for item in get_hidden_items(save_data, game_content):
 		names.append(item.display_name)
+	names.append_array(get_hidden_rune_names(save_data, game_content))
+	return names
+
+
+## Die Namen der Unterstützungs-Runen, von denen der Spieler noch keine hatte (auf keiner Stufe).
+## Eine Rune zählt als gefunden, sobald sie einmal im Besitz lag oder in einem Stab steckt.
+static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent) -> Array[String]:
+	var names: Array[String] = []
+	if game_content.runes == null:
+		return names
+	var found := save_data.meta_progression.found_item_ids
+	var socketed: Dictionary[StringName, bool] = {}
+	var staff_runes := save_data.meta_progression.staff_runes
+	for instance_id in staff_runes.sets:
+		for slot_index in staff_runes.sets[instance_id].supports:
+			socketed[staff_runes.sets[instance_id].supports[slot_index].rune_id] = true
+	for rune in game_content.runes.support_runes:
+		var is_found := socketed.has(rune.id)
+		for level in range(1, game_content.runes.config.max_level + 1):
+			is_found = is_found or found.has(RuneItemDef.support_item_id(rune.id, level))
+		if not is_found:
+			names.append(rune.display_name)
 	return names
 
 

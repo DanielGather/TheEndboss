@@ -147,6 +147,9 @@ extends Resource
 @export_group("Tooltip")
 ## Kantenlänge des Symbols neben dem Namen im Tooltip.
 @export var tooltip_icon_size_px: int = 24
+## Breite, ab der die abgesetzte Zeile im Infokasten umbricht (die Eigenschaft eines Stabs), in
+## Pixeln.
+@export var tooltip_accent_line_width_px: int = 360
 ## Zeile "Kategorie · Größe" im Infokasten; `{category}` und `{size}` (z. B. "2×3").
 @export var tooltip_category_format: String = "{category} · {size}"
 ## Kategorie einer Ausrüstung (Kopf, Brust, Beine, Waffe, Schultern, Hände, Füße).

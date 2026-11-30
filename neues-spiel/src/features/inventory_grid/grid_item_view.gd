@@ -59,6 +59,10 @@ signal quick_move_requested(instance_id: String)
 var tile_tint: Color = Color.TRANSPARENT
 ## Zusätzliche Zeilen im Infokasten (Rahmen und Items im Rahmen); das Raster setzt sie.
 var extra_tooltip_lines: Array[String] = []
+## Eine abgesetzte Zeile im Infokasten in eigener Farbe (die Eigenschaft eines Stabs in seiner
+## Akzentfarbe); leer = keine.
+var accent_tooltip_line: String = ""
+var accent_tooltip_color: Color = Color.WHITE
 ## Die Qualität des Items (Randfarbe, Name und Zeilen im Infokasten); null = Normal. Das Raster
 ## setzt sie vor `show_entry`.
 var quality_look: QualityLook = null
@@ -486,6 +490,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	lines.append_array(socket_lines)
 	if not sale_line.is_empty():
 		lines.append(sale_line)
+	tooltip.set_accent_line(accent_tooltip_line, accent_tooltip_color)
 	tooltip.show_item(
 		_item, _item_stats, _upgrade_level, lines, quality_look, show_label, detail_tooltip_lines
 	)
