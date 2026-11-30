@@ -46,7 +46,7 @@ func test_support_slots_follow_staff_and_quality() -> void:
 		StaffRules.support_slot_count_for(
 			_staff("deathknight_staff"), ItemQuality.Tier.ARTWORK, config
 		),
-		4
+		3
 	)
 
 

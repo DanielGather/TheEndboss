@@ -65,4 +65,6 @@ func test_the_loot_table_offers_two_of_the_eight_items() -> void:
 		expected.append(item[0])
 	# Neu (PRD Stäbe/Runen/Passivbaum 4.3): dazu das Knochenzepter, ein Stab ohne Werte.
 	expected.append("deathknight_staff")
+	# Neu (Daniel, 30.11.2026): der zweite Stab, das Runenzepter.
+	expected.append("deathknight_rune_staff")
 	assert_eq(dropped, expected)

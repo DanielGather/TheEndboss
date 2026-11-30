@@ -28,6 +28,7 @@ func _loadout(runes: Array, content: GameContent = null) -> StaffLoadout:
 	var used_content := _content if content == null else content
 	var staff := used_content.get_item("deathknight_staff").duplicate() as StaffItemDef
 	staff.staff_trait = null
+	staff.support_slot_count = 3
 	var outcome := StaffLoadout.build(
 		staff, ItemQuality.Tier.NORMAL, _rune_set(runes), used_content
 	)

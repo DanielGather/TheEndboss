@@ -47,13 +47,13 @@ func test_the_icon_config_is_valid_with_the_art() -> void:
 	assert_not_null(_icons.equipment_art)
 
 
-func test_there_are_31_pieces_of_equipment_and_6_staffs() -> void:
+func test_there_are_31_pieces_of_equipment_and_8_staffs() -> void:
 	var staffs := 0
 	for item in _equipment():
 		if item is StaffItemDef:
 			staffs += 1
 
-	assert_eq(staffs, 6)
+	assert_eq(staffs, 8)
 	assert_eq(_equipment().size() - staffs, 31)
 
 

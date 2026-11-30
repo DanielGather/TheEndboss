@@ -18,11 +18,13 @@ func _rune(rune_id: StringName, level: int) -> ReferenceRuneDef:
 	return rune
 
 
-## Eine Figur mit dem Knochenzepter und drei Runen der Stufe 3 als Budget-Figur.
+## Eine Figur mit dem Knochenzepter (als Meisterwerk drei Plätze) und drei Runen der Stufe 3 als
+## Budget-Figur.
 func _use_staff_figure() -> ReferenceCharacterDef:
 	var figure := ReferenceCharacterDef.new()
 	figure.display_name = "Endgear"
 	figure.staff_item_id = "deathknight_staff"
+	figure.staff_quality = ItemQuality.Tier.MASTERWORK
 	figure.support_runes = (
 		[_rune(&"pierce", 3), _rune(&"burst", 3), _rune(&"heavy_ember", 3)]
 		as Array[ReferenceRuneDef]

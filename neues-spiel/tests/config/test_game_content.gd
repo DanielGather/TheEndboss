@@ -46,6 +46,7 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"deathknight_harness",
 	"deathknight_helm",
 	"deathknight_pauldrons",
+	"deathknight_rune_staff",
 	"deathknight_signet",
 	"deathknight_staff",
 	"iron_boots",
@@ -58,6 +59,7 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"iron_staff_resonance",
 	"iron_staff_volley",
 	"novice_staff",
+	"soul_shepherd_staff",
 	"warlock_boots",
 	"warlock_chestplate",
 	"warlock_claws",
@@ -110,10 +112,10 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		78,
+		80,
 		(
 			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
-			+ "8 Deathknight-Teile, 6 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
+			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
 			+ "Materialien Glutkohle, Knochen, Geisteressenz und sechs Essenzen"
 		)
 	)

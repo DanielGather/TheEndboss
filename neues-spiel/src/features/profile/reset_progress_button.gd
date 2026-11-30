@@ -19,7 +19,7 @@ enum Step {
 enum Action {
 	## Alles (`GameState.reset_progress`).
 	RESET_ALL,
-	## Ein Neustart, der Account-Stats und Boss-Rekorde behält (`restart_keeping_records`).
+	## Ein Neustart, der nur die Statistik behält (`restart_keeping_records`).
 	KEEP_RECORDS,
 	## Nur das Charakter-Level samt Passivbaum (`reset_character_level`; Wunsch von Daniel vom
 	## 15.11.2026, Knopf im Charakter-Fenster).

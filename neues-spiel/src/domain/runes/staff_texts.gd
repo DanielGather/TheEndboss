@@ -1,16 +1,31 @@
 class_name StaffTexts
 extends RefCounted
-## Was ein Stab dem Spieler über sich sagt (Tooltip, Beute-Seite der Bosse): seine Runenplätze und
-## seine Eigenschaft. Die Wortlaute stehen in der `StaffConfig`. Reine Funktionen (Regel 5).
+## Was ein Stab dem Spieler über sich sagt (Tooltip, Beute-Seite der Bosse): seinen
+## Angriffsschaden, seine Runenplätze und seine Eigenschaft. Die Wortlaute stehen in der
+## `StaffConfig`. Reine Funktionen (Regel 5).
 
 
-## Die Zeile mit den Runenplätzen dieses Stabs bei dieser Qualität.
-static func describe_slots(
-	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
-) -> String:
-	return config.slots_format.format(
-		{"count": str(StaffRules.support_slot_count_for(staff, quality, config))}
+## Die Zeile mit dem Angriffsschaden dieses Stabs (dem Grundwert des Charakters).
+static func describe_damage(staff: StaffItemDef, config: StaffConfig) -> String:
+	return config.damage_format.format(
+		{"damage": UpgradeStrengthTexts.format_number(staff.attack_damage)}
 	)
+
+
+## Die Zeile mit den Runenplätzen dieses Stabs bei dieser Qualität. Würfelt der Stab seine Plätze
+## und ist keine Instanz genannt, steht der Bereich da.
+static func describe_slots(
+	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig, instance_id: String = ""
+) -> String:
+	var lowest := StaffRules.support_slot_count_for(staff, quality, config, instance_id)
+	if instance_id.is_empty() and staff.support_slot_count_max > staff.support_slot_count:
+		var highest := mini(
+			staff.support_slot_count_max + config.get_extra_support_slots(quality),
+			config.max_support_slots
+		)
+		if highest > lowest:
+			return config.slots_range_format.format({"min": str(lowest), "max": str(highest)})
+	return config.slots_format.format({"count": str(lowest)})
 
 
 ## Die Zeile mit der Eigenschaft dieses Stabs; leer, wenn er keine hat.

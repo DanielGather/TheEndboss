@@ -86,8 +86,8 @@ static func _build_items(
 	return sections
 
 
-## Ein Stab hat keine Werte: Sein Abschnitt nennt die Runenplätze bei dieser Qualität und seine
-## Eigenschaft.
+## Ein Stab hat keine Werte, die mit der Qualität wachsen: Sein Abschnitt nennt die Runenplätze
+## bei dieser Qualität, seinen Angriffsschaden und seine Eigenschaft.
 static func _build_staff(
 	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
 ) -> InfoSection:
@@ -95,6 +95,7 @@ static func _build_staff(
 	section.add(
 		InfoLine.create(StaffTexts.describe_slots(staff, quality, config)).with_icon(staff.icon_ref)
 	)
+	section.add(InfoLine.create(StaffTexts.describe_damage(staff, config)))
 	var trait_text := StaffTexts.describe_trait(staff, config)
 	if not trait_text.is_empty():
 		section.add(InfoLine.create(trait_text))

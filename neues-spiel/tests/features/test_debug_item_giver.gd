@@ -114,7 +114,7 @@ func test_every_staff_and_every_rune_has_a_button() -> void:
 			staff_texts.append(button.text)
 		if button.text.begins_with("[Rune]"):
 			rune_texts.append(button.text)
-	assert_eq(staff_texts.size(), 6)
+	assert_eq(staff_texts.size(), 8)
 	assert_eq(staff_texts[0], "[Stab] Lehrlingsstab ins Lager")
 	# 1 Fertigkeits-Rune und 7 Unterstützungs-Runen in je 3 Stufen.
 	assert_eq(rune_texts.size(), 1 + 7 * 3)

@@ -113,6 +113,11 @@ extends Resource
 @export var socket_pip_spacing_px: int = 11
 ## Abstand der Punkte vom Rand der Zelle.
 @export var socket_pip_inset_px: int = 4
+## Runenplatz-Punkte eines Stabs: Anteil der Zellbreite, den der Durchmesser eines Punkts einnimmt
+## (über 0, höchstens 1). Beispiel: 0.4 = 40 % der Breite des Stabs.
+@export var rune_pip_width_share: float = 0.4
+## Lücke zwischen zwei Runenplatz-Punkten in Pixeln (mindestens 0).
+@export var rune_pip_gap_px: int = 2
 ## Stärke der Verbindung zweier Punkte eines 1×2-Relikts.
 @export var socket_link_width_px: float = 3.0
 ## Umriss eines freien Sockels.
@@ -252,6 +257,12 @@ extends Resource
 ## Vorschau sichtbar und jeder Text gesetzt mit den Platzhaltern, die der Code einsetzt.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if rune_pip_width_share <= 0.0 or rune_pip_width_share > 1.0:
+		problems.append(
+			"rune_pip_width_share muss über 0 und höchstens 1 sein (ist %s)." % rune_pip_width_share
+		)
+	if rune_pip_gap_px < 0:
+		problems.append("rune_pip_gap_px darf nicht negativ sein (ist %d)." % rune_pip_gap_px)
 	var positive_sizes: Dictionary[String, int] = {
 		"cell_size_px": cell_size_px,
 		"drag_icon_size_px": drag_icon_size_px,

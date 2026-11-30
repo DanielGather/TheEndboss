@@ -158,6 +158,10 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 		+ "mehr."
 	),
 	(
+		"Dein Stab gibt den Grundwert deines Angriffsschadens. Ausrüstung und Passivbaum "
+		+ "schlagen darauf auf; Qualität und Upgrades des Stabs ändern ihn nicht."
+	),
+	(
 		"Im aktiven Raster liegt immer nur ein Stab. Im Lager dürfen beliebig viele liegen, jeder "
 		+ "mit seinen eigenen Runen."
 	),

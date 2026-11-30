@@ -22,6 +22,7 @@ const IRON: Color = Color(0.5, 0.53, 0.6)
 const WARLOCK: Color = Color(0.36, 0.22, 0.5)
 const DEATHKNIGHT: Color = Color(0.24, 0.31, 0.42)
 const WOOD: Color = Color(0.45, 0.33, 0.22)
+const SOUL_SHEPHERD: Color = Color(0.2, 0.36, 0.46)
 
 ## Akzent je Herkunft: Steine, Augen und Zeichen im Bild.
 const COPPER_ACCENT: Color = Color(0.3, 0.78, 0.72)
@@ -34,6 +35,8 @@ const BOOKMARK: Color = Color(0.8, 0.25, 0.22)
 const RESONANCE: Color = Color(0.98, 0.86, 0.45)
 const CRYSTAL: Color = Color(0.45, 0.82, 0.98)
 const LENS: Color = Color(1.0, 0.7, 0.28)
+const RUNE_WEAVE: Color = Color(0.45, 0.85, 0.8)
+const SOUL_LIGHT: Color = Color(0.55, 0.9, 1.0)
 
 ## Akzentfarbe der Fertigkeits-Rune.
 const SKILL_RUNE_COLOR: Color = Color(0.86, 0.36, 0.14)
@@ -206,7 +209,8 @@ static func get_equipment_entries() -> Array[ItemArtEntry]:
 	]
 
 
-## Die sechs Stäbe (PRD 4.3), aufrecht mit dem Kopf oben.
+## Die Stäbe (PRD 4.3 und die zwei Boss-Stäbe vom 30.11.2026), aufrecht mit dem Kopf oben. Die
+## zwei neuen nutzen vorerst die Köpfe Kristalle und Linse in eigenen Farben.
 static func get_staff_entries() -> Array[ItemArtEntry]:
 	return [
 		ItemArtEntry.create(
@@ -256,6 +260,22 @@ static func get_staff_entries() -> Array[ItemArtEntry]:
 			ItemArtEntry.Motif.STAFF_SKULL,
 			ItemArtEntry.Style.GRIM,
 			DEATHKNIGHT_ACCENT
+		),
+		ItemArtEntry.create(
+			"deathknight_rune_staff",
+			STAFF_4,
+			DEATHKNIGHT,
+			ItemArtEntry.Motif.STAFF_CRYSTALS,
+			ItemArtEntry.Style.GRIM,
+			RUNE_WEAVE
+		),
+		ItemArtEntry.create(
+			"soul_shepherd_staff",
+			STAFF_4,
+			SOUL_SHEPHERD,
+			ItemArtEntry.Motif.STAFF_LENS,
+			ItemArtEntry.Style.ARCANE,
+			SOUL_LIGHT
 		),
 	]
 

@@ -55,7 +55,8 @@ static func build_breakdown(
 		abilities.fireball,
 		character_stats,
 		sources,
-		GameState.get_upgrade_limits()
+		GameState.get_upgrade_limits(),
+		loadout.staff
 	)
 
 

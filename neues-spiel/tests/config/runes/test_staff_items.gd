@@ -12,7 +12,7 @@ var _expected: Dictionary[String, Array] = {
 	"iron_staff_resonance": [4, 2, StaffTraitDuplicateSupport],
 	"iron_staff_volley": [4, 2, StaffTraitVolley],
 	"warlock_staff": [4, 2, StaffTraitFocusedProjectiles],
-	"deathknight_staff": [6, 3, StaffTraitLifePrice],
+	"deathknight_staff": [6, 2, StaffTraitLifePrice],
 }
 var _content: GameContent
 
@@ -40,7 +40,7 @@ func test_all_six_staffs_are_valid_weapons_with_their_slots_and_trait() -> void:
 		assert_true(staff.accent_color.a > 0.0, item_id + " hat eine Akzentfarbe")
 
 
-func test_staffs_carry_no_stats_and_no_sockets() -> void:
+func test_staffs_carry_no_stat_block_values_and_no_sockets() -> void:
 	for item_id in _expected:
 		var staff := _content.get_item(item_id) as StaffItemDef
 		for stat_key: Stats.StatKey in Stats.StatKey.values():

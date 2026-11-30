@@ -68,7 +68,10 @@ func test_the_question_names_what_is_lost_without_talents_or_login() -> void:
 	var question := (button.get_node("%QuestionLabel") as Label).text
 	assert_eq(
 		question,
-		"Wirklich zurücksetzen? Level, Inventar und Ausrüstung gehen unwiderruflich verloren."
+		(
+			"Wirklich zurücksetzen? Alles geht unwiderruflich verloren, auch Level, Passivbaum,"
+			+ " Talente und die Statistik."
+		)
 	)
 	assert_eq((button.get_node("%ConfirmButton") as Button).text, "Ja, endgültig zurücksetzen")
 	assert_eq((button.get_node("%CancelButton") as Button).text, "Abbrechen")

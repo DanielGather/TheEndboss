@@ -74,9 +74,10 @@ func test_a_staff_shows_its_rune_slots_and_its_trait() -> void:
 
 	var texts := _texts_of(_build("warlock", 1), staff.display_name)
 
-	assert_eq(texts.size(), 2)
+	assert_eq(texts.size(), 3)
 	assert_eq(texts[0], "Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen")
-	assert_string_starts_with(texts[1], "Brennglas: ")
+	assert_eq(texts[1], "Angriffsschaden des Stabs: 1,02")
+	assert_string_starts_with(texts[2], "Brennglas: ")
 
 
 func test_a_higher_tier_offers_more_items_in_a_better_quality_with_higher_values() -> void:

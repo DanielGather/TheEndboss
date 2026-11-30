@@ -67,7 +67,7 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 	return section
 
 
-## Ein Stab: seine Runenplätze und seine Eigenschaft in seiner Akzentfarbe.
+## Ein Stab: sein Angriffsschaden, seine Runenplätze und seine Eigenschaft in seiner Akzentfarbe.
 static func _build_staff(
 	staff: StaffItemDef, game_content: GameContent, ui: RuneUiConfig
 ) -> InfoSection:
@@ -77,6 +77,7 @@ static func _build_staff(
 		staff, ItemQuality.Tier.NORMAL, game_content.staff_config
 	)
 	section.add(InfoLine.create(slots_text).with_icon(staff.icon_ref))
+	section.add(InfoLine.create(StaffTexts.describe_damage(staff, game_content.staff_config)))
 	var trait_text := StaffTexts.describe_trait(staff, game_content.staff_config)
 	if trait_text.is_empty():
 		section.add(InfoLine.create(ui.info_no_trait_text))

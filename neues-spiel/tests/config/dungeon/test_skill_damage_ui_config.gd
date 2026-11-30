@@ -39,6 +39,24 @@ func _texts(lines: Array[RunStatLine]) -> Array[String]:
 	return texts
 
 
+func test_the_lines_name_what_the_staff_and_the_equipment_give_of_the_attack_damage() -> void:
+	var staff := _content.get_item("warlock_staff") as StaffItemDef
+	var breakdown := SkillDamageBreakdown.build(
+		"Feuerball",
+		_content.dungeon.abilities.fireball,
+		AbilityCharacterStats.create(1.17, 0.05, 2.0, 0.0, 0.0, 1.0),
+		[] as Array[SkillDamageSource],
+		null,
+		staff
+	)
+
+	var texts := _texts(_config().build_lines(breakdown, true))
+
+	assert_eq(texts[1], "Angriffsschaden: 1,17")
+	assert_eq(texts[2], "davon Stab: Stab des Hexers: 1,02")
+	assert_eq(texts[3], "davon Ausrüstung und Passivbaum: +0,15")
+
+
 func test_all_skill_damage_ui_config_files_are_valid() -> void:
 	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SkillDamageUiConfig)
 

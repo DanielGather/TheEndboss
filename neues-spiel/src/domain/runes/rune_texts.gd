@@ -140,7 +140,8 @@ static func describe_dps_change(loadout: StaffLoadout, ui: RuneUiConfig) -> Stri
 	)
 
 
-## Die Zeilen im Infokasten eines Stabs: seine Runenplätze, die Fertigkeits-Rune und was in den
+## Die Zeilen im Infokasten eines Stabs: sein Angriffsschaden, seine Runenplätze, die
+## Fertigkeits-Rune und was in den
 ## Plätzen der Unterstützungs-Runen steckt. Die Eigenschaft steht in eigener Farbe darüber
 ## (`StaffTexts.describe_trait`).
 static func build_staff_lines(
@@ -148,11 +149,16 @@ static func build_staff_lines(
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
-	ui: RuneUiConfig
+	ui: RuneUiConfig,
+	instance_id: String = ""
 ) -> Array[String]:
 	var catalog := game_content.runes
+	var slot_count := StaffRules.support_slot_count_for(
+		staff, quality, game_content.staff_config, instance_id
+	)
 	var lines: Array[String] = [
-		StaffTexts.describe_slots(staff, quality, game_content.staff_config)
+		StaffTexts.describe_damage(staff, game_content.staff_config),
+		game_content.staff_config.slots_format.format({"count": str(slot_count)}),
 	]
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
 	if skill == null:
@@ -160,7 +166,6 @@ static func build_staff_lines(
 	else:
 		lines.append(ui.staff_skill_format.format({"name": skill.display_name}))
 	var slots: PackedStringArray = []
-	var slot_count := StaffRules.support_slot_count_for(staff, quality, game_content.staff_config)
 	for slot_index in slot_count:
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
@@ -198,13 +203,16 @@ static func build_pip_colors(
 	staff: StaffItemDef,
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
-	game_content: GameContent
+	game_content: GameContent,
+	instance_id: String = ""
 ) -> PackedColorArray:
 	var catalog := game_content.runes
 	var colors := PackedColorArray()
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
 	colors.append(skill.accent_color if skill != null else FREE_SLOT)
-	for slot_index in StaffRules.support_slot_count_for(staff, quality, game_content.staff_config):
+	for slot_index in StaffRules.support_slot_count_for(
+		staff, quality, game_content.staff_config, instance_id
+	):
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
 		colors.append(rune.accent_color if rune != null else FREE_SLOT)

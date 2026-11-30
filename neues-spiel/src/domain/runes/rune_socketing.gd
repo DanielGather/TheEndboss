@@ -45,7 +45,10 @@ static func plan_insert(
 		)
 
 	var slot_count := StaffRules.support_slot_count_for(
-		staff, ItemQuality.get_tier(item_qualities, staff_instance_id), game_content.staff_config
+		staff,
+		ItemQuality.get_tier(item_qualities, staff_instance_id),
+		game_content.staff_config,
+		staff_instance_id
 	)
 	if slot_index < 0 or slot_index >= slot_count:
 		return Outcome.failure(

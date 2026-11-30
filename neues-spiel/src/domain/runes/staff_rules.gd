@@ -7,13 +7,25 @@ extends RefCounted
 
 ## Plätze für Unterstützungs-Runen dieses Stabs mit dieser Qualität: die des Stabs plus der Bonus
 ## der Stufe, höchstens `StaffConfig.max_support_slots`. Nie gespeichert, immer berechnet (wie die
-## Relikt-Sockel).
+## Relikt-Sockel). `instance_id` nennt die Instanz eines Stabs, der seine Plätze würfelt; ohne sie
+## gilt die niedrigste Zahl.
 static func support_slot_count_for(
-	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig
+	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig, instance_id: String = ""
 ) -> int:
 	return mini(
-		staff.support_slot_count + config.get_extra_support_slots(quality), config.max_support_slots
+		get_base_slot_count(staff, instance_id) + config.get_extra_support_slots(quality),
+		config.max_support_slots
 	)
+
+
+## Die Plätze dieses Stabs ohne Qualitätsbonus. Ein Stab mit `support_slot_count_max` würfelt sie
+## je Instanz: fest aus der Instanz-ID, bei jedem Lesen dieselben (wie der Typ eines Rahmens ohne
+## gespeicherten Wurf, `FrameTypeRoll.resolve`).
+static func get_base_slot_count(staff: StaffItemDef, instance_id: String = "") -> int:
+	var spread := staff.support_slot_count_max - staff.support_slot_count
+	if spread <= 0 or instance_id.is_empty():
+		return staff.support_slot_count
+	return staff.support_slot_count + hash(instance_id) % (spread + 1)
 
 
 ## Der Stab im aktiven Raster, oder `null`, wenn dort keiner liegt.

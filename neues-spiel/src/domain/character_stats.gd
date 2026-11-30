@@ -47,7 +47,10 @@ static func compute_item_stats(
 ## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der
 ## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `item_refinements` die
 ## Veredelung durch Essenzen je Instanz (PRD Essenzen 5), `extra_active_rows` die zusätzlichen
-## Zeilen des aktiven Rasters (`ContainerGrowth`).
+## Zeilen des aktiven Rasters (`ContainerGrowth`). Der Grundwert des Angriffsschadens kommt vom
+## Stab im aktiven Raster (`StaffItemDef.attack_damage`); `staff` nennt ihn für eine Figur ohne
+## Raster-Eintrag (Referenzfigur). Ohne Stab gilt der Bezugswert der `CharacterConfig` (so rechnen
+## Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur).
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
@@ -57,7 +60,8 @@ static func compute_final_stats(
 	passive_percent: StatBlock = null,
 	frame_types: Dictionary[String, String] = {},
 	item_refinements: Dictionary[String, ItemRefinement] = {},
-	extra_active_rows: int = 0
+	extra_active_rows: int = 0,
+	staff: StaffItemDef = null
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(
 		active_grid, game_content, frame_types, extra_active_rows
@@ -82,14 +86,29 @@ static func compute_final_stats(
 			)
 		)
 
+	var base_stats := StatCalculator.create_base_stats(game_content.character_config)
+	var active_staff := staff if staff != null else _find_staff(active_grid, game_content)
+	if active_staff != null:
+		base_stats.set_value(Stats.StatKey.ATTACK_DAMAGE, active_staff.attack_damage)
 	return StatCalculator.compute_stats(
-		StatCalculator.create_base_stats(game_content.character_config),
+		base_stats,
 		active_items,
 		game_content.get_equipment_stats_by_item_id(),
 		game_content.character_config,
 		passive_bonus,
 		passive_percent
 	)
+
+
+## Der Stab in diesem Raster, oder null.
+static func _find_staff(
+	active_grid: Array[GridItemEntry], game_content: GameContent
+) -> StaffItemDef:
+	for grid_entry in active_grid:
+		var staff := game_content.get_item(grid_entry.item_id) as StaffItemDef
+		if staff != null:
+			return staff
+	return null
 
 
 ## Die Veredelung dieser Instanz als Werteblock, oder null.

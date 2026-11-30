@@ -12,6 +12,8 @@ const PERCENT: float = 100.0
 var skill_name: String
 ## Der Angriffsschaden des Charakters.
 var attack_damage: float
+## Der Stab, von dem der Grundwert des Angriffsschadens kommt; `null`, wenn keiner genannt ist.
+var staff: StaffItemDef
 ## Die Quellen, die den Schaden ändern, in der Reihenfolge der Anzeige.
 var sources: Array[SkillDamageSource] = []
 
@@ -27,10 +29,12 @@ static func build(
 	ability_def: AbilityDef,
 	character_stats: AbilityCharacterStats,
 	all_sources: Array[SkillDamageSource],
-	limits: UpgradeLimits = null
+	limits: UpgradeLimits = null,
+	staff_def: StaffItemDef = null
 ) -> SkillDamageBreakdown:
 	var breakdown := SkillDamageBreakdown.new()
 	breakdown.skill_name = name
+	breakdown.staff = staff_def
 	breakdown.attack_damage = character_stats.attack_damage
 	breakdown._base_damage = ability_def.get_base_damage(character_stats.attack_damage_baseline)
 	breakdown._damage_scale = character_stats.get_damage_scale()

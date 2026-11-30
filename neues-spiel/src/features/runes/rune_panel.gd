@@ -172,7 +172,10 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	_trait_label.text = trait_text
 	_trait_label.add_theme_color_override(&"font_color", staff.accent_color)
 
-	var loadout := StaffLoadout.build(staff, quality, rune_set, game_content) as StaffLoadout
+	var loadout := (
+		StaffLoadout.build(staff, quality, rune_set, game_content, staff_entry.instance_id)
+		as StaffLoadout
+	)
 	var skill_item := game_content.runes.get_item(RuneItemDef.skill_item_id(rune_set.skill_rune_id))
 	_skill_slot.show_rune(skill_item, true, ui.inactive_alpha)
 	_skill_slot.tooltip_text = (
@@ -180,7 +183,10 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		if skill_item == null
 		else "%s\n%s" % [skill_item.display_name, ui.remove_hint]
 	)
-	_rebuild_support_slots(staff, quality, rune_set, loadout, ui)
+	var slot_count := StaffRules.support_slot_count_for(
+		staff, quality, game_content.staff_config, staff_entry.instance_id
+	)
+	_rebuild_support_slots(staff, slot_count, rune_set, loadout, ui)
 	_dps_label.visible = false
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
@@ -193,7 +199,7 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 
 func _rebuild_support_slots(
 	staff: StaffItemDef,
-	quality: ItemQuality.Tier,
+	slot_count: int,
 	rune_set: StaffRuneSet,
 	loadout: StaffLoadout,
 	ui: RuneUiConfig
@@ -207,7 +213,7 @@ func _rebuild_support_slots(
 	if loadout != null:
 		for loadout_rune in loadout.runes:
 			inactive_slots[loadout_rune.slot_index] = not loadout_rune.is_active
-	for slot_index in StaffRules.support_slot_count_for(staff, quality, game_content.staff_config):
+	for slot_index in slot_count:
 		var slot := RuneSlotButton.new()
 		slot.slot_index = slot_index
 		slot.theme_type_variation = &"InventoryButton"

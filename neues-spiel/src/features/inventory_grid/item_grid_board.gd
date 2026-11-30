@@ -600,12 +600,20 @@ func _set_staff_runes(
 	if game_content.runes == null or game_content.staff_config == null:
 		return
 	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
-	view.socket_colors = RuneTexts.build_pip_colors(staff, quality_tier, rune_set, game_content)
+	view.socket_colors = RuneTexts.build_pip_colors(
+		staff, quality_tier, rune_set, game_content, grid_entry.instance_id
+	)
+	view.socket_pips_along_shape = true
 	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
 	view.accent_tooltip_color = staff.accent_color
 	view.extra_tooltip_lines.append_array(
 		RuneTexts.build_staff_lines(
-			staff, quality_tier, rune_set, game_content, game_content.runes.ui
+			staff,
+			quality_tier,
+			rune_set,
+			game_content,
+			game_content.runes.ui,
+			grid_entry.instance_id
 		)
 	)
 

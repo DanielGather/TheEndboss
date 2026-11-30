@@ -105,10 +105,10 @@ func test_a_broken_entry_is_a_structure_error() -> void:
 	)
 
 
-func test_a_restart_keeping_the_records_keeps_the_mastery() -> void:
+func test_a_restart_clears_the_mastery() -> void:
 	var restarted := _save_with_mastery().restarted_keeping_records(SaveFixture.load_content())
 
-	assert_eq(restarted.ability_mastery[&"fireball"].total_kills, 1250)
+	assert_false(restarted.ability_mastery.has(&"fireball"))
 
 
 func test_every_other_change_keeps_the_mastery() -> void:

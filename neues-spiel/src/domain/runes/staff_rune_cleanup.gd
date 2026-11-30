@@ -51,7 +51,8 @@ static func _keep_fitting(
 		slot_count = StaffRules.support_slot_count_for(
 			staff,
 			ItemQuality.get_tier(save_data.item_qualities, instance_id),
-			game_content.staff_config
+			game_content.staff_config,
+			instance_id
 		)
 
 	var kept_set := rune_set

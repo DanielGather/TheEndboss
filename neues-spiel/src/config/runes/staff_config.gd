@@ -22,6 +22,13 @@ extends Resource
 ## Zeile mit den Runenplätzen eines Stabs (Tooltip, Beute-Seite). Platzhalter: {count} = Plätze für
 ## Unterstützungs-Runen.
 @export var slots_format: String = "Runenplätze: 1 Fertigkeits-Rune, {count} Unterstützungs-Runen"
+## Dieselbe Zeile für einen Stab, der seine Plätze würfelt, solange keine Instanz gemeint ist
+## (Beute-Seite, Regeln). Platzhalter: {min}, {max}.
+@export var slots_range_format: String = (
+	"Runenplätze: 1 Fertigkeits-Rune, {min} bis {max} Unterstützungs-Runen " + "(je Stab gewürfelt)"
+)
+## Zeile mit dem Angriffsschaden eines Stabs (Tooltip, Beute-Seite, Regeln). Platzhalter: {damage}.
+@export var damage_format: String = "Angriffsschaden des Stabs: {damage}"
 ## Zeile mit der Eigenschaft eines Stabs. Platzhalter: {name}, {description}.
 @export var trait_format: String = "{name}: {description}"
 
@@ -55,6 +62,14 @@ func validate() -> Array[String]:
 		problems.append("starter_skill_rune_id fehlt.")
 	problems.append_array(
 		ConfigChecks.find_template_problems("slots_format", slots_format, ["count"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"slots_range_format", slots_range_format, ["min", "max"]
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems("damage_format", damage_format, ["damage"])
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems("trait_format", trait_format, ["name", "description"])

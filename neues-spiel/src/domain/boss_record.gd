@@ -115,6 +115,24 @@ static func add_result(
 	)
 
 
+## Dieselben Rekorde ohne geschaffte Stufen (Neustart im Profil): Versuche, Siege und Bestzeiten
+## bleiben als Statistik, die Bosse beginnen wieder bei Stufe 1. Ein neues Dictionary.
+static func without_cleared_tiers(
+	records: Dictionary[String, BossRecord]
+) -> Dictionary[String, BossRecord]:
+	var reset_records: Dictionary[String, BossRecord] = {}
+	for boss_id in records:
+		var record := records[boss_id]
+		reset_records[boss_id] = create(
+			record.attempts,
+			record.wins,
+			record.best_time_ms,
+			record.best_time_at_unix,
+			record.best_time_build
+		)
+	return reset_records
+
+
 ## Schreibt das Ergebnis dieses Boss in die Zähler aller Bosse gut: Hat er noch keinen, beginnt er
 ## bei null. Gibt neue Zähler zurück (die Records der anderen Bosse sind dieselben Objekte), die
 ## übergebenen bleiben unverändert.

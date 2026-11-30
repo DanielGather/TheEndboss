@@ -27,6 +27,8 @@ var _attack: FireballAttack = null
 var _pattern: CastPattern = CastPattern.new()
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
+## Stabeigenschaft Seelenernte: Jeder Treffer gibt einen Stapel mit mehr Schaden.
+var _soul_harvest: SoulHarvestStacks = SoulHarvestStacks.create(null)
 
 
 ## Eine Salve ohne Feuerbälle in der Luft mit diesen Werten (Tempo, Basis-Abklingzeit,
@@ -72,7 +74,14 @@ func launch(
 	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	var launched: Array[FireballFlight] = []
+	_soul_harvest.set_trait(boost.soul_harvest)
 	var boosted := boost.apply_to_stats(stats, blink_crits.take_shot())
+	boosted = FireballCombatStats.create(
+		boosted.damage * _soul_harvest.get_damage_factor(),
+		boosted.crit_chance,
+		boosted.crit_damage,
+		boosted.cooldown_reduction
+	)
 	var flight := _launch_boosted(origin, direction_rad, boosted, rng)
 	var plan: FireballShotPlan = effects.plan_next_shot() if effects.has_any() else null
 	if plan != null and plan.is_ember_core:
@@ -91,6 +100,11 @@ func launch(
 	effects.mark_twin(twin.flight)
 	_pending_twins.append(twin)
 	return launched
+
+
+## Die Stapel der Seelenernte gerade (0 ohne die Stabeigenschaft).
+func get_soul_harvest_count() -> int:
+	return _soul_harvest.get_count()
 
 
 ## Ein Feuerball des Spiegelbilds: fliegt und trifft wie jeder andere, zählt aber nicht als eigener
@@ -118,6 +132,7 @@ func advance_in(
 ) -> BossFireballVolleyStep:
 	var step := BossFireballVolleyStep.new()
 	_attack.tick(delta_ms)
+	_soul_harvest.advance(delta_ms)
 	step.released_flights = _release_due_twins(delta_ms)
 
 	var still_flying: Array[FireballFlight] = []
@@ -179,6 +194,7 @@ func _report_hit(
 		return
 
 	step.add_hit(flight.position, flight.damage_roll, struck.target_id)
+	_soul_harvest.add()
 	if flight.explosion_radius <= 0.0:
 		return
 	var explosion_roll := DamageRoll.create(

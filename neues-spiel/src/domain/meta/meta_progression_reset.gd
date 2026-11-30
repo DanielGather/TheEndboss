@@ -5,8 +5,7 @@ extends RefCounted
 ## Verbrauchsgütern, die Relikte, die Typen der Rahmen, die Veredelung, Gold und Ausbauten gehen
 ## immer mit dem Inventar (PRD_Verbrauchsgueter_Verbannen 4.3, PRD_Sockel_Praegen 10,
 ## PRD_Rahmen_Umrandung 5, PRD Essenzen 5, PRD Gold 3.1),
-## ebenso die Runen in den Stäben. Was je gefunden wurde, bleibt beim
-## Neustart und geht beim vollen Reset. Die einzige
+## ebenso die Runen in den Stäben und was je gefunden wurde (Enzyklopädie). Die einzige
 ## Stelle mit dieser Regel; die Reset-Aktionen rufen nur diese beiden Funktionen.
 
 
@@ -15,7 +14,7 @@ static func on_soft_reset(
 	state: MetaProgressionState, config: MetaProgressionResetConfig
 ) -> MetaProgressionState:
 	var kept := state if config.level_survives_soft_reset else MetaProgressionState.create_empty()
-	return _without_inventory_data(kept).with_found_items(state.found_item_ids)
+	return _without_inventory_data(kept).with_found_items(PackedStringArray())
 
 
 ## „Fortschritt zurücksetzen“.

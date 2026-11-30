@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StaffItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/staff_item_def.gd" id="1_staff"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+[ext_resource type="Resource" path="res://src/config/runes/traits/trait_soul_harvest.tres" id="4_trait"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("X", "X", "X", "X")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[resource]
+script = ExtResource("1_staff")
+attack_damage = 1.75
+support_slot_count = 2
+support_slot_count_max = 4
+staff_trait = ExtResource("4_trait")
+accent_color = Color(0.55, 0.9, 1, 1)
+equipment_slot = 4
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+id = "soul_shepherd_staff"
+display_name = "Hirtenstab der Seelen"
+icon_ref = "equip-soul_shepherd_staff"
+short_name = "Stab"
+color = Color(0.2, 0.36, 0.46, 1)
+description = "Beute des Seelenhirten. Hoher eigener Schaden; jeder Stab hat zwei bis vier Plätze für Unterstützungs-Runen."

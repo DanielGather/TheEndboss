@@ -16,11 +16,11 @@ func test_all_meta_progression_config_files_are_valid() -> void:
 			assert_eq(config.call("validate"), [] as Array[String], config.resource_path)
 
 
-func test_level_and_tree_survive_both_resets_for_now() -> void:
+func test_level_and_tree_survive_neither_reset() -> void:
 	var reset := (load(CONFIG_PATH) as MetaProgressionConfig).reset
 
-	assert_true(reset.level_survives_soft_reset)
-	assert_true(reset.level_survives_hard_reset)
+	assert_false(reset.level_survives_soft_reset)
+	assert_false(reset.level_survives_hard_reset)
 
 
 func test_a_missing_reset_config_is_reported() -> void:

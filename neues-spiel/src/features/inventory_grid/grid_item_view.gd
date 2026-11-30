@@ -68,6 +68,10 @@ var accent_tooltip_color: Color = Color.WHITE
 var quality_look: QualityLook = null
 ## Je Sockel eine Farbe (`SocketPips.FREE` = frei); leer = keine Sockel (PRD_Sockel_Praegen 5.3).
 var socket_colors: PackedColorArray = PackedColorArray()
+## Liegen die Punkte groß und mittig am unteren Ende der längsten Reihe der Form statt klein unten
+## links (die Runenplätze eines Stabs, übereinander; bei einem gedrehten Stab nebeneinander)? So
+## ragen sie auch bei einem ein Feld breiten Stab nicht über das Item hinaus.
+var socket_pips_along_shape: bool = false
 ## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt).
 var socket_links: PackedInt32Array = PackedInt32Array()
 ## Die Zeilen der Sockel im Infokasten, unter `extra_tooltip_lines`.
@@ -326,14 +330,7 @@ func _draw() -> void:
 			)
 	_draw_shape_image(cell_edge)
 	if not socket_colors.is_empty():
-		var pip_cell := _find_bottom_left_cell()
-		SocketPips.draw(
-			self,
-			Rect2(Vector2(pip_cell) * cell_edge, Vector2(cell_edge, cell_edge)),
-			socket_colors,
-			socket_links,
-			ui_config
-		)
+		_draw_socket_pips(cell_edge)
 
 
 ## Zeigt das Item sein Bild über die ganze Form (PRD Stäbe/Runen/Passivbaum 8.3)? Ausrüstung, Stäbe
@@ -374,6 +371,30 @@ func _draw_shape_image(cell_edge: float) -> void:
 
 
 ## Die unterste Zelle der Form, davon die linke (dort sitzen die Sockel-Punkte).
+## Die Punkte der Sockel unten links; die Runenplätze eines Stabs groß und mittig am unteren Ende
+## seiner längsten Reihe (`socket_pips_along_shape`).
+func _draw_socket_pips(cell_edge: float) -> void:
+	if socket_pips_along_shape:
+		var run := SocketPips.find_longest_run(_cells)
+		SocketPips.draw_at(
+			self,
+			SocketPips.get_run_centers(run, socket_colors.size(), ui_config),
+			SocketPips.get_rune_pip_radius(ui_config),
+			socket_colors,
+			socket_links,
+			ui_config
+		)
+		return
+	var pip_cell := _find_bottom_left_cell()
+	SocketPips.draw(
+		self,
+		Rect2(Vector2(pip_cell) * cell_edge, Vector2(cell_edge, cell_edge)),
+		socket_colors,
+		socket_links,
+		ui_config
+	)
+
+
 func _find_bottom_left_cell() -> Vector2i:
 	var found := _cells[0]
 	for cell in _cells:

@@ -196,17 +196,17 @@ static func create_new(game_content: GameContent) -> SaveData:
 	)
 
 
-## Ein Neustart von ganz vorne, der die Aufzeichnungen behält: Alles ist wie bei `create_new`, nur
-## die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte), die Boss-Rekorde und der Fortschritt
-## der Talentbäume stammen von hier. Level und Passivbaum bleiben, wenn die Config es sagt
+## Ein Neustart von ganz vorne, der nur die Statistik behält (Daniel, 30.11.2026): Alles ist wie bei
+## `create_new`, nur die Account-Stats (Spielzeit, Schaden, Kills, Bestwerte) und je Boss Versuche,
+## Siege und Bestzeit stammen von hier. Die geschafften Boss-Stufen, Freischaltungen, Talentbäume
+## und Funde der Enzyklopädie gehen; Level und Passivbaum nach der Config
 ## (`MetaProgressionReset.on_soft_reset`).
 func restarted_keeping_records(game_content: GameContent) -> SaveData:
 	var restarted := (
 		SaveData
 		. create_new(game_content)
 		. with_account_stats(account_stats)
-		. with_boss_records(boss_records)
-		. with_ability_mastery(ability_mastery)
+		. with_boss_records(BossRecord.without_cleared_tiers(boss_records))
 		. with_meta_progression(
 			MetaProgressionReset.on_soft_reset(
 				meta_progression, game_content.meta_progression.reset

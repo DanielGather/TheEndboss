@@ -9,6 +9,10 @@ extends Resource
 @export var heading_format: String = "{skill}: Schaden pro Treffer"
 ## Der Angriffsschaden des Charakters, die Grundlage des Treffers.
 @export var attack_damage_label: String = "Angriffsschaden"
+## Der Teil des Angriffsschadens, der vom Stab kommt (sein Grundwert); Platzhalter `{name}`.
+@export var staff_damage_format: String = "davon Stab: {name}"
+## Der Rest des Angriffsschadens: Ausrüstung und Passivbaum.
+@export var gear_damage_label: String = "davon Ausrüstung und Passivbaum"
 ## Wert eines Zuschlags; Platzhalter `{percent}`.
 @export var bonus_format: String = "+{percent} %"
 ## Wert eines Abzugs; Platzhalter `{percent}`.
@@ -94,7 +98,8 @@ func describe_summary(breakdown: SkillDamageBreakdown) -> String:
 	)
 
 
-## Alle Zeilen der Aufschlüsselung in der Reihenfolge der Anzeige: Überschrift, Angriffsschaden,
+## Alle Zeilen der Aufschlüsselung in der Reihenfolge der Anzeige: Überschrift, Angriffsschaden
+## (mit dem Anteil des Stabs und dem von Ausrüstung und Passivbaum),
 ## je Quelle ihr Zuschlag, die Summe, die Preise, dann der Treffer. `with_boss` (Charakter-Screen)
 ## markiert, was nur im Dungeon wirkt, und nennt auch den Treffer im Boss-Kampf.
 func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunStatLine]:
@@ -102,6 +107,17 @@ func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunS
 		RunStatLine.heading(heading_format.format({"skill": breakdown.skill_name})),
 		RunStatLine.value(attack_damage_label, _number(breakdown.attack_damage)),
 	]
+	if breakdown.staff != null:
+		var staff_damage := breakdown.staff.attack_damage
+		lines.append(
+			RunStatLine.value(
+				staff_damage_format.format({"name": breakdown.staff.display_name}),
+				_number(staff_damage)
+			)
+		)
+		lines.append(
+			RunStatLine.value(gear_damage_label, _signed(breakdown.attack_damage - staff_damage))
+		)
 	var price_lines: Array[RunStatLine] = []
 	for source in breakdown.sources:
 		var label := source.label
@@ -138,6 +154,8 @@ func validate() -> Array[String]:
 	var placeholders: Dictionary[String, PackedStringArray] = {
 		"heading_format": PackedStringArray(["skill"]),
 		"attack_damage_label": PackedStringArray([]),
+		"staff_damage_format": PackedStringArray(["name"]),
+		"gear_damage_label": PackedStringArray([]),
 		"bonus_format": PackedStringArray(["percent"]),
 		"penalty_format": PackedStringArray(["percent"]),
 		"flat_format": PackedStringArray(["amount"]),
@@ -175,6 +193,10 @@ func _percent(percent: float) -> String:
 	if percent < 0.0:
 		return penalty_format.format({"percent": _number(-percent)})
 	return bonus_format.format({"percent": _number(percent)})
+
+
+static func _signed(amount: float) -> String:
+	return ("−" if amount < 0.0 else "+") + _number(absf(amount))
 
 
 static func _number(amount: float) -> String:

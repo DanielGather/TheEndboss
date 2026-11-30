@@ -43,6 +43,16 @@ func test_one_victory_unlocks_it() -> void:
 	assert_true(DungeonProgress.is_dungeon_unlocked(progress, _dungeon, _records(1)))
 
 
+func test_victories_without_a_cleared_tier_keep_it_locked() -> void:
+	# Nach dem Neustart im Profil: Siege bleiben als Statistik, die Stufe ist wieder 0.
+	var progress: Dictionary[String, DungeonProgressEntry] = {}
+	var restarted := BossRecord.without_cleared_tiers(_records(3))
+
+	assert_eq(restarted["warlock"].wins, 3)
+	assert_eq(restarted["warlock"].best_time_ms, 1000)
+	assert_false(DungeonProgress.is_dungeon_unlocked(progress, _dungeon, restarted))
+
+
 func test_a_boss_requirement_needs_a_boss_and_no_dungeon() -> void:
 	var requirement := _boss_requirement("")
 

@@ -158,6 +158,7 @@ func test_the_staff_lines_name_slots_and_socketed_runes() -> void:
 		lines,
 		(
 			[
+				"Angriffsschaden des Stabs: 1",
 				"Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen",
 				"Fertigkeit: Feuerball",
 				"Unterstützung: ◇ frei · ◆ Durchbohren (Stufe 2)",
@@ -174,7 +175,7 @@ func test_a_staff_without_a_skill_rune_says_so() -> void:
 		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(), _content, _ui
 	)
 
-	assert_eq(lines[1], "Fertigkeit: ◇ keine (ohne sie startet kein Kampf)")
+	assert_eq(lines[2], "Fertigkeit: ◇ keine (ohne sie startet kein Kampf)")
 
 
 func test_the_pips_of_a_staff_show_its_filled_and_free_slots() -> void:
@@ -200,7 +201,7 @@ func test_a_rune_in_the_mentor_staff_names_the_level_it_works_at() -> void:
 		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
 	)
 
-	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
+	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
 
 
 func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -> void:
@@ -214,5 +215,5 @@ func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -
 		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
 	)
 
-	assert_eq(lines[2], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
+	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
 	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)

@@ -50,7 +50,8 @@ static func from_active_grid(
 		game_content.get_item(staff_entry.item_id) as StaffItemDef,
 		ItemQuality.get_tier(item_qualities, staff_entry.instance_id),
 		staff_runes.get_set(staff_entry.instance_id),
-		game_content
+		game_content,
+		staff_entry.instance_id
 	)
 	if outcome.is_ok:
 		(outcome as StaffLoadout).staff_instance_id = staff_entry.instance_id
@@ -58,12 +59,14 @@ static func from_active_grid(
 
 
 ## Der Aufbau dieses Stabs mit diesen Runen (ohne Spielstand, z. B. für eine Referenzfigur).
-## Fehlschlag: RUN_NO_SKILL_RUNE.
+## Fehlschlag: RUN_NO_SKILL_RUNE. `instance_id` nennt die Instanz eines Stabs, der seine Plätze
+## würfelt.
 static func build(
 	staff_def: StaffItemDef,
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
-	game_content: GameContent
+	game_content: GameContent,
+	instance_id: String = ""
 ) -> Outcome:
 	var catalog := game_content.runes
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id) if catalog != null else null
@@ -76,7 +79,7 @@ static func build(
 		skill.ability_id, 0
 	)
 	var slot_count := StaffRules.support_slot_count_for(
-		staff_def, quality, game_content.staff_config
+		staff_def, quality, game_content.staff_config, instance_id
 	)
 	for slot_index in rune_set.get_occupied_slots():
 		var socketed := rune_set.get_support(slot_index)
@@ -125,8 +128,9 @@ func has_rune_prices() -> bool:
 
 
 ## Der Aufschlag auf die Abklingzeit aus allen wirkenden Runen in Prozent (sie werden addiert).
+## Das Runengeflecht erlässt ihn, der Schadens-Preis bleibt.
 func get_cooldown_cost_percent() -> float:
-	if not has_rune_prices():
+	if not has_rune_prices() or staff.staff_trait is StaffTraitNoCooldownPrice:
 		return 0.0
 	var cost_percent := 0.0
 	for loadout_rune in get_active_runes():
@@ -162,6 +166,8 @@ func _collect_effects() -> void:
 		effects.append(
 			FocusedProjectilesEffect.create(staff.staff_trait as StaffTraitFocusedProjectiles)
 		)
+	if staff.staff_trait is StaffTraitSoulHarvest:
+		effects.append(SoulHarvestEffect.create(staff.staff_trait as StaffTraitSoulHarvest))
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:
 		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()

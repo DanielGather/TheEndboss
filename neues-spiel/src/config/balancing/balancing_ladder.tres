@@ -178,15 +178,10 @@ script = ExtResource("4_rune")
 rune_id = &"rapid_fire"
 level = 2
 
-[sub_resource type="Resource" id="deathknight_rune_2"]
-script = ExtResource("4_rune")
-rune_id = &"swift_projectiles"
-level = 2
-
 [sub_resource type="Resource" id="deathknight"]
 script = ExtResource("2_figure")
 staff_item_id = "deathknight_staff"
-support_runes = Array[ExtResource("4_rune")]([SubResource("deathknight_rune_0"), SubResource("deathknight_rune_1"), SubResource("deathknight_rune_2")])
+support_runes = Array[ExtResource("4_rune")]([SubResource("deathknight_rune_0"), SubResource("deathknight_rune_1")])
 display_name = "Deathknight-Gear"
 gear = Array[ExtResource("3_gear")]([SubResource("deathknight_helm"), SubResource("deathknight_harness"), SubResource("deathknight_greaves"), SubResource("deathknight_pauldrons"), SubResource("deathknight_gauntlets"), SubResource("deathknight_boots"), SubResource("deathknight_amulet"), SubResource("deathknight_signet")])
 passive_nodes = PackedStringArray("way:start:glut:0", "way:start:glut:1", "way:start:glut:2", "glut:small:0", "glut:small:1", "glut:small:2", "glut:small:3", "glut:notable", "glut:small:4", "glut:small:5", "way:glut:wucht:0", "wucht:small:0", "wucht:small:1", "wucht:small:2", "wucht:notable", "way:wucht:inferno:0", "inferno:small:0", "inferno:small:1", "inferno:small:2", "inferno:small:3", "inferno:notable", "inferno:small:4", "inferno:small:5", "way:flaechenglut:wucht:0", "flaechenglut:small:5", "flaechenglut:small:0", "flaechenglut:small:1", "flaechenglut:small:4", "flaechenglut:small:3", "flaechenglut:notable", "flaechenglut:small:2", "way:blutrausch:flaechenglut:0", "blutrausch:small:4", "blutrausch:small:3", "blutrausch:notable")

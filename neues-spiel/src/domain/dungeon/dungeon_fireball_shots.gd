@@ -34,6 +34,9 @@ var _wick_shot_count: int = 0
 var _still_ms: float = 0.0
 ## Talent Letzte Glut: Faktor auf den Lebensraub der nächsten Schüsse.
 var _lifesteal_factor: float = 1.0
+## Stabeigenschaft Seelenernte: die Stapel und die Gegner des letzten Schritts (wer fehlt, ist tot).
+var _soul_harvest: SoulHarvestStacks = SoulHarvestStacks.create(null)
+var _known_enemy_ids: Dictionary[String, bool] = {}
 var _last_player_position: Vector2 = Vector2.INF
 var _has_moved: bool = false
 var _flights: Array[FireballFlight] = []
@@ -63,6 +66,8 @@ func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	stats = _with_steady_hand(stats)
+	_soul_harvest.set_trait(stats.talents.soul_harvest)
+	stats = stats.with_damage_factor(_soul_harvest.get_damage_factor())
 	var is_forced_crit := blink_crits.take_shot()
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	for flight in flights:
@@ -130,6 +135,26 @@ func _track_standing(delta_ms: float, player_position: Vector2) -> void:
 	_last_player_position = player_position
 
 
+## Seelenernte: Wer seit dem letzten Schritt aus der Liste der Gegner fehlt, ist gestorben (Gegner
+## verschwinden nur durch ihren Tod); jeder gibt einen Stapel. Die Stapel laufen mit der Zeit ab.
+func _track_kills(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
+	_soul_harvest.advance(delta_ms)
+	var alive_ids: Dictionary[String, bool] = {}
+	for enemy in enemies:
+		alive_ids[enemy.id] = true
+	var kills := 0
+	for enemy_id in _known_enemy_ids:
+		if not alive_ids.has(enemy_id):
+			kills += 1
+	_known_enemy_ids = alive_ids
+	_soul_harvest.add(kills)
+
+
+## Die Stapel der Seelenernte gerade (0 ohne die Stabeigenschaft).
+func get_soul_harvest_count() -> int:
+	return _soul_harvest.get_count()
+
+
 ## Die Schüsse der Relikte zu einem Hauptschuss: der Rückwärtsschuss (ein Feuerball, sofort, wird
 ## zurückgegeben) und jeder n-te Schuss ein zweiter wie ein Zwilling (wartet).
 func _launch_relic_shots(
@@ -195,6 +220,7 @@ func advance(
 ) -> DungeonFireballStep:
 	var world := Rect2(world_origin, world_size)
 	_track_standing(delta_ms, player_position)
+	_track_kills(delta_ms, enemies)
 	var step := DungeonFireballStep.new()
 	step.launched_flights = _release_due_twins(delta_ms)
 	_flights.append_array(step.launched_flights)

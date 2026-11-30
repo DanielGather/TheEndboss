@@ -1845,22 +1845,17 @@ func note_first_iron(loot: Dictionary[String, int]) -> String:
 	return feedback.first_iron_hint_text
 
 
-## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items. Der
-## Fortschritt der Talentbäume bleibt (PRD Feuerball-Talentbaum 14: bis Daniel es anders
-## entscheidet), Level und Passivbaum nach ihrer Config (`MetaProgressionReset.on_hard_reset`).
+## Setzt den Spielfortschritt zurück (Profil-Button): ein neuer Charakter mit den Starter-Items,
+## ohne Ausnahme (Daniel, 30.11.2026: auch Talentbäume und Statistik); Level und Passivbaum nach
+## ihrer Config (`MetaProgressionReset.on_hard_reset`, jetzt ebenfalls leer).
 func reset_progress() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	var reset_save := (
-		SaveData
-		. create_new(game_content)
-		. with_ability_mastery(save_data.ability_mastery)
-		. with_meta_progression(
-			MetaProgressionReset.on_hard_reset(
-				save_data.meta_progression, game_content.meta_progression.reset
-			)
+	var reset_save := SaveData.create_new(game_content).with_meta_progression(
+		MetaProgressionReset.on_hard_reset(
+			save_data.meta_progression, game_content.meta_progression.reset
 		)
 	)
 	_adopt(StaffStarter.ensure(reset_save, game_content))
@@ -1868,9 +1863,9 @@ func reset_progress() -> Outcome:
 	return Outcome.success()
 
 
-## Neustart von ganz vorne (Profil-Button): Inventar, Raster, Skills, Upgrades und
-## Dungeon-Fortschritt wie bei einem neuen Charakter; Account-Stats (Spielzeit, Schaden, Kills) und
-## Boss-Rekorde bleiben.
+## Neustart von ganz vorne (Profil-Button): alles wie bei einem neuen Charakter, auch Level,
+## Passivbaum, Talente, Freischaltungen und Boss-Stufen. Nur die Statistik bleibt: Account-Stats
+## (Spielzeit, Schaden, Kills) und je Boss Versuche, Siege und Bestzeit.
 func restart_keeping_records() -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:

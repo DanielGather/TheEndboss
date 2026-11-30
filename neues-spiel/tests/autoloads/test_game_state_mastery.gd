@@ -193,15 +193,17 @@ func test_the_report_names_the_kills_of_the_run_and_a_new_rank() -> void:
 	assert_null(game_state.build_mastery_report(&"firewave", 0), "ohne Baum kein Bericht")
 
 
-func test_both_resets_keep_the_mastery() -> void:
+func test_both_resets_clear_the_mastery() -> void:
 	start_with(_with_fireball(1234, [0] as Array[int]))
 	game_state.reset_progress()
-	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 1234, "zurücksetzen")
+	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 0, "zurücksetzen")
+	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), -1)
 
+	start_with(_with_fireball(1234, [0] as Array[int]))
 	game_state.restart_keeping_records()
 
-	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 1234, "neu anfangen")
-	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), 0)
+	assert_eq(game_state.get_mastery_progress(FIREBALL).total_kills, 0, "neu anfangen")
+	assert_eq(game_state.get_mastery_progress(FIREBALL).get_chosen_option_index(0), -1)
 
 
 func test_the_dev_tools_add_kills_and_reset_a_tree() -> void:

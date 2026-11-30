@@ -1,6 +1,13 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Behoben: Die Punkte der Runenplätze ragten bei schmalen Stäben über das Item hinaus. Sie sind jetzt größer (40 % der Breite des Stabs) und stehen mittig am unteren Ende des Stabs übereinander
+- Neu: Runenzepter, ein zweiter Stab des Deathknight: 0,75 Angriffsschaden, 4 Plätze für Unterstützungs-Runen, Eigenschaft Runengeflecht (Runen haben keinen Abklingzeit-Preis, der Schadens-Preis bleibt)
+- Neu: Hirtenstab der Seelen: 1,75 Angriffsschaden, jeder Stab hat 2, 3 oder 4 Plätze für Unterstützungs-Runen. Eigenschaft Seelenernte: Jeder Kill gibt für 4 Sekunden +2 % Schaden, bis zu 10-mal gestapelt; im Boss-Kampf zählt stattdessen jeder Treffer. Vorerst nur über den Debug-Geber zu bekommen
+- Geändert: Der Grundwert deines Angriffsschadens kommt jetzt von deinem Stab statt fest vom Charakter. Lehrlingsstab, Kupferstab und beide Eisenstäbe geben 1, der Stab des Hexers 1,02, das Knochenzepter 1,5 (dafür hat es nur noch 2 statt 3 Plätze für Unterstützungs-Runen; eine dritte Rune kommt beim Laden zurück ins Lager). Ausrüstung und Passivbaum schlagen darauf auf; Qualität und Upgrades des Stabs ändern ihn nicht
+- Neu: Der Infokasten eines Stabs, das Regeln-Fenster und die Beute-Seite der Bosse nennen seinen Angriffsschaden. Im Charakter-Screen steht beim Angriffsschaden „Stab“ statt „Basis“, und „Schaden pro Treffer“ zeigt, wie viel vom Stab und wie viel von Ausrüstung und Passivbaum kommt
+- Geändert: „Fortschritt zurücksetzen“ im Profil setzt ohne Ausnahme alles zurück, auch Level, Passivbaum, Talente und die Statistik
+- Geändert: „Neustart (Statistiken behalten)“ im Profil setzt jetzt wirklich alles zurück: Level, Passivbaum, Talente, Enzyklopädie, Freischaltungen und Boss-Stufen (alle Bosse wieder Stufe 1). Es bleibt nur die Statistik: Spielzeit, Schaden, Kills und je Boss Versuche, Siege und Bestzeit
 - Neu: Der Charakter-Screen zeigt den Schaden pro Treffer deiner Fertigkeit im Dungeon und im Boss-Kampf. Ein Klick listet auf, woher er kommt: Angriffsschaden, Runen, Stabeigenschaft, Passivbaum, Talente und Relikte
 - Neu: Das Charakterfenster im Dungeon (Tab) hat dieselbe Aufschlüsselung, dazu die Karten des Laufs
 - Geändert: Eine Rune im Kupferstab des Lehrmeisters zeigt beide Stufen („Stufe 1, wirkt als Stufe 2“). Ihr Tooltip nennt die Werte der Stufe, auf der sie wirkt

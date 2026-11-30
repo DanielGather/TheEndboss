@@ -45,9 +45,12 @@ static func format_breakdown(definition: StatDefinition, breakdown: StatBreakdow
 		frame_text = " · Rahmen %s" % _format_signed(definition, breakdown.frame_bonus)
 	if breakdown.passive_bonus != 0.0:
 		frame_text += " · Passivbaum %s" % _format_signed(definition, breakdown.passive_bonus)
+	# Der Grundwert des Angriffsschadens kommt vom Stab im aktiven Raster.
+	var base_label := "Stab" if definition.key == Stats.StatKey.ATTACK_DAMAGE else "Basis"
 	return (
-		"Basis %s · Ausrüstung %s%s · Gesamt %s"
+		"%s %s · Ausrüstung %s%s · Gesamt %s"
 		% [
+			base_label,
 			Stats.format_stat_value(definition.format, breakdown.base),
 			equipment_text,
 			frame_text,

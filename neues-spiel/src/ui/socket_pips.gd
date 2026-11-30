@@ -83,7 +83,73 @@ static func describe_minted(minted: MintedRelic, game_content: GameContent) -> S
 	return relic.display_name if short.is_empty() else "%s (%s)" % [relic.display_name, short]
 
 
-## Zeichnet die Punkte unten links in `cell_rect` (der unterste linke Zelle des Items).
+## Die längste gerade Reihe von Zellen einer Form, an der eine Punktreihe ganz im Item bleibt (die
+## Runenplätze eines Stabs): `start` ist ihre oberste bzw. linke Zelle, `is_vertical` ihre
+## Richtung. Bei gleicher Länge senkrecht (von oben nach unten), sonst die linke bzw. obere Reihe.
+static func find_longest_run(cells: Array[Vector2i]) -> Dictionary:
+	var best := {"start": cells[0], "is_vertical": true, "length": 0}
+	for is_vertical: bool in [true, false]:
+		for cell in cells:
+			var step := Vector2i(0, 1) if is_vertical else Vector2i(1, 0)
+			if cells.has(cell - step):
+				continue
+			var length := 1
+			while cells.has(cell + step * length):
+				length += 1
+			var is_earlier: bool = (
+				length == best["length"]
+				and is_vertical == best["is_vertical"]
+				and (cell.x < best["start"].x if is_vertical else cell.y < best["start"].y)
+			)
+			if length > best["length"] or is_earlier:
+				best = {"start": cell, "is_vertical": is_vertical, "length": length}
+	return best
+
+
+## Wo die Sockel-Punkte liegen: unten links in `cell_rect`, in einer Reihe nach rechts.
+static func get_centers(
+	cell_rect: Rect2, count: int, ui_config: InventoryGridUiConfig
+) -> PackedVector2Array:
+	var radius := float(ui_config.socket_pip_radius_px)
+	var edge := float(ui_config.socket_pip_inset_px) + radius
+	var first := cell_rect.position + Vector2(edge, cell_rect.size.y - edge)
+	var centers := PackedVector2Array()
+	for index in count:
+		centers.append(first + Vector2(float(ui_config.socket_pip_spacing_px) * index, 0.0))
+	return centers
+
+
+## Radius eines Runenplatz-Punkts am Stab: Sein Durchmesser nimmt `rune_pip_width_share` der
+## Breite einer Zelle ein.
+static func get_rune_pip_radius(ui_config: InventoryGridUiConfig) -> float:
+	return float(ui_config.cell_size_px) * ui_config.rune_pip_width_share * 0.5
+
+
+## Wo die Runenplatz-Punkte eines Stabs liegen: mittig auf seiner längsten Reihe (`run` aus
+## `find_longest_run`) und an deren unterem Ende gestapelt, der erste Punkt zuoberst. Bei einem
+## liegenden Stab mittig auf der Reihe und an ihrem rechten Ende.
+static func get_run_centers(
+	run: Dictionary, count: int, ui_config: InventoryGridUiConfig
+) -> PackedVector2Array:
+	var cell_edge := float(ui_config.cell_size_px)
+	var radius := get_rune_pip_radius(ui_config)
+	var step := radius * 2.0 + float(ui_config.rune_pip_gap_px)
+	var start: Vector2i = run["start"]
+	var length: int = run["length"]
+	var along := Vector2(0.0, 1.0) if run["is_vertical"] else Vector2(1.0, 0.0)
+	var across := Vector2(1.0, 0.0) if run["is_vertical"] else Vector2(0.0, 1.0)
+	var last := (
+		Vector2(start) * cell_edge
+		+ across * cell_edge * 0.5
+		+ along * (cell_edge * length - float(ui_config.socket_pip_inset_px) - radius)
+	)
+	var centers := PackedVector2Array()
+	for index in count:
+		centers.append(last - along * step * (count - 1 - index))
+	return centers
+
+
+## Zeichnet die Sockel-Punkte unten links in `cell_rect` (der untersten linken Zelle des Items).
 static func draw(
 	canvas: CanvasItem,
 	cell_rect: Rect2,
@@ -91,17 +157,31 @@ static func draw(
 	links: PackedInt32Array,
 	ui_config: InventoryGridUiConfig
 ) -> void:
-	var radius := float(ui_config.socket_pip_radius_px)
-	var spacing := float(ui_config.socket_pip_spacing_px)
-	var inset := float(ui_config.socket_pip_inset_px)
-	var first := cell_rect.position + Vector2(inset + radius, cell_rect.size.y - inset - radius)
+	draw_at(
+		canvas,
+		get_centers(cell_rect, colors.size(), ui_config),
+		float(ui_config.socket_pip_radius_px),
+		colors,
+		links,
+		ui_config
+	)
+
+
+## Zeichnet je Mitte einen Punkt mit diesem Radius: frei = Umriss, belegt = gefüllt in seiner Farbe.
+static func draw_at(
+	canvas: CanvasItem,
+	centers: PackedVector2Array,
+	radius: float,
+	colors: PackedColorArray,
+	links: PackedInt32Array,
+	ui_config: InventoryGridUiConfig
+) -> void:
 	for link in links:
-		var start := first + Vector2(spacing * link, 0.0)
 		canvas.draw_line(
-			start, start + Vector2(spacing, 0.0), colors[link], ui_config.socket_link_width_px
+			centers[link], centers[link + 1], colors[link], ui_config.socket_link_width_px
 		)
 	for index in colors.size():
-		var center := first + Vector2(spacing * index, 0.0)
+		var center := centers[index]
 		if colors[index].a > 0.0:
 			canvas.draw_circle(center, radius, colors[index])
 			canvas.draw_circle(center, radius, ui_config.socket_outline_color, false, 1.0, true)

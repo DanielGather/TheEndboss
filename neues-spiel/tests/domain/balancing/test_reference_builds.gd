@@ -32,7 +32,7 @@ func test_every_figure_carries_a_staff_and_keeps_its_points() -> void:
 		"Normales Gear": ["copper_staff", 1, 14],
 		"Viel gegrindet": ["copper_staff", 1, 28],
 		"Mittleres Gear": ["warlock_staff", 2, 35],
-		"Deathknight-Gear": ["deathknight_staff", 3, 35],
+		"Deathknight-Gear": ["deathknight_staff", 2, 35],
 		"Endgear": ["iron_staff_volley", 3, 50],
 	}
 	for figure_name in expected:

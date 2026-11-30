@@ -46,6 +46,8 @@ var knockback_px: float = 0.0
 var tinder: TinderEffect = null
 var steady_hand: SteadyHandEffect = null
 var impact: ImpactEffect = null
+## Stabeigenschaft Seelenernte, wenn der Stab sie hat; sonst `null` (`SoulHarvestStacks`).
+var soul_harvest: StaffTraitSoulHarvest = null
 ## Die Talente der späteren Ränge (Ascheschleier bis Feuertanz), wenn gewählt; sonst `null`.
 var ash_veil: AshVeilEffect = null
 var headwind: HeadwindEffect = null

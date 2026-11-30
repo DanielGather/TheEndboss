@@ -62,6 +62,8 @@ func test_a_click_shows_where_the_damage_comes_from() -> void:
 		PackedStringArray(
 			[
 				"Angriffsschaden: 1",
+				"davon Stab: Kupferstab des Lehrmeisters: 1",
+				"davon Ausrüstung und Passivbaum: +0",
 				"Rune Schwere Glut (Stufe 1, wirkt als Stufe 2): +45 %",
 				"Summe der Zuschläge: +45 %",
 				"Treffer im Dungeon: 1,45",

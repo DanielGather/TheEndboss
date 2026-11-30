@@ -152,7 +152,7 @@ func test_the_state_after_a_reset_is_what_the_next_load_would_give() -> void:
 # Neustart mit Aufzeichnungen
 
 
-func test_a_restart_begins_a_new_character_but_keeps_account_stats_and_boss_records() -> void:
+func test_a_restart_begins_a_new_character_and_keeps_only_the_statistics() -> void:
 	var progressed := SaveFixture.with_only_materials(
 		SaveFixture.rich_save(), {"ingot_copper": 40}, game_content
 	)
@@ -165,15 +165,35 @@ func test_a_restart_begins_a_new_character_but_keeps_account_stats_and_boss_reco
 		SaveData
 		. create_new(game_content)
 		. with_account_stats(progressed.account_stats)
-		. with_boss_records(progressed.boss_records)
-	)
-	# Was man einmal gefunden hat, bleibt in der Enzyklopädie bekannt.
-	expected = expected.with_meta_progression(
-		expected.meta_progression.with_found_items(PackedStringArray(["warlock_ring"]))
+		. with_boss_records(BossRecord.without_cleared_tiers(progressed.boss_records))
 	)
 	assert_eq(game_state.save_data.to_dict(), expected.to_dict())
 	assert_gt(game_state.save_data.account_stats.total_damage_dealt, 0.0)
 	assert_gt(game_state.save_data.boss_records.size(), 0)
+	for boss_id in progressed.boss_records:
+		var kept := game_state.save_data.boss_records[boss_id]
+		assert_eq(kept.wins, progressed.boss_records[boss_id].wins, boss_id)
+		assert_eq(kept.best_time_ms, progressed.boss_records[boss_id].best_time_ms, boss_id)
+		assert_eq(kept.highest_cleared_tier, 0, boss_id)
+		assert_eq(game_state.get_highest_unlocked_boss_tier(boss_id), 1, boss_id)
+	assert_eq(game_state.get_meta_progression().total_kill_count, 0)
+	assert_eq(game_state.get_meta_progression().found_item_ids.size(), 0)
+
+
+func test_a_restarted_save_loads_again_with_victories_but_no_cleared_tier() -> void:
+	start_with(SaveFixture.rich_save())
+	game_state.restart_keeping_records()
+
+	var loaded := SaveData.from_dict(
+		SaveFixture.through_json(game_state.save_data.to_dict()), game_content
+	)
+
+	assert_true(loaded.is_ok, "%s: %s" % [loaded.code, loaded.message])
+	var records := (loaded as LoadedSave).save_data.boss_records
+	assert_gt(records.size(), 0)
+	for boss_id in records:
+		assert_eq(records[boss_id].highest_cleared_tier, 0, boss_id)
+		assert_eq(records[boss_id].wins, game_state.save_data.boss_records[boss_id].wins, boss_id)
 
 
 func test_a_restart_announces_everything_and_saves_once() -> void:

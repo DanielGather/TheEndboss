@@ -66,9 +66,9 @@ func test_a_version_24_document_has_found_nothing() -> void:
 	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 
 
-func test_a_restart_keeps_the_finds_and_a_full_reset_clears_them() -> void:
+func test_both_resets_clear_the_finds() -> void:
 	var meta := MetaProgressionState.create(3).with_found_items(PackedStringArray(["ring"]))
 	var config := MetaProgressionResetConfig.new()
 
-	assert_eq(MetaProgressionReset.on_soft_reset(meta, config).found_item_ids.size(), 1)
+	assert_eq(MetaProgressionReset.on_soft_reset(meta, config).found_item_ids.size(), 0)
 	assert_eq(MetaProgressionReset.on_hard_reset(meta, config).found_item_ids.size(), 0)

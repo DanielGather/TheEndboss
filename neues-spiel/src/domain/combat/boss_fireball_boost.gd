@@ -27,6 +27,9 @@ var crit_shots_after_blink: int = 0
 var volley_shots: int = 1
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
 var volley_interval_ms: float = 0.0
+## Stabeigenschaft Seelenernte, wenn der Stab sie hat; sonst `null`. Im Boss-Kampf gibt jeder
+## Treffer einen Stapel (`BossFireballVolley`).
+var soul_harvest: StaffTraitSoulHarvest = null
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -48,6 +51,7 @@ static func from_effects(
 	boost.crit_shots_after_blink = tally.crit_shots_after_blink
 	boost.volley_shots = tally.volley_shots
 	boost.volley_interval_ms = tally.volley_interval_ms
+	boost.soul_harvest = tally.fireball_talents.soul_harvest
 	return boost
 
 

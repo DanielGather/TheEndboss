@@ -38,7 +38,16 @@ static func compute_stats(
 	if loadout != null:
 		passive_percent = loadout.with_percent_stats(passive_percent)
 	return CharacterStats.compute_final_stats(
-		grid, upgrades, content, qualities, passive_bonus, passive_percent, frame_types
+		grid,
+		upgrades,
+		content,
+		qualities,
+		passive_bonus,
+		passive_percent,
+		frame_types,
+		{},
+		0,
+		content.get_item(figure.staff_item_id) as StaffItemDef if with_staff else null
 	)
 
 

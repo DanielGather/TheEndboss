@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StaffItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/staff_item_def.gd" id="1_staff"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+[ext_resource type="Resource" path="res://src/config/runes/traits/trait_no_cooldown_price.tres" id="4_trait"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("X", "X", "X", "X")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[resource]
+script = ExtResource("1_staff")
+attack_damage = 0.75
+support_slot_count = 4
+staff_trait = ExtResource("4_trait")
+accent_color = Color(0.45, 0.85, 0.8, 1)
+equipment_slot = 4
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+id = "deathknight_rune_staff"
+display_name = "Runenzepter"
+icon_ref = "equip-deathknight_rune_staff"
+short_name = "Zepter"
+color = Color(0.24, 0.31, 0.42, 1)
+description = "Beute des Deathknight. Wenig eigener Schaden, dafür vier Plätze für Unterstützungs-Runen."

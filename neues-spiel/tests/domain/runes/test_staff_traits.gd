@@ -173,8 +173,11 @@ func test_the_limits_still_hold_with_resonance() -> void:
 func test_the_blood_pact_drops_the_prices_of_the_runes() -> void:
 	# Mehrfachprojektile 1 (sonst −30 %), Schwere Glut 1 (+30 %, sonst +15 % Abklingzeit),
 	# Schnellfeuer 1 (−20 % Abklingzeit, sonst −10 %): Schaden 10 × 1,3; Abklingzeit 500 × 0,8.
+	# Als Meisterwerk hat das Knochenzepter drei Plätze.
 	var loadout := _loadout(
-		"deathknight_staff", [["multi_projectile", 1], ["heavy_ember", 1], ["rapid_fire", 1]]
+		"deathknight_staff",
+		[["multi_projectile", 1], ["heavy_ember", 1], ["rapid_fire", 1]],
+		ItemQuality.Tier.MASTERWORK
 	)
 	var stats := _stats(loadout)
 
@@ -186,7 +189,11 @@ func test_the_blood_pact_drops_the_prices_of_the_runes() -> void:
 
 func test_the_blood_pact_costs_life_for_every_working_rune() -> void:
 	var one := _loadout("deathknight_staff", [["pierce", 1]])
-	var three := _loadout("deathknight_staff", [["pierce", 1], ["burst", 1], ["heavy_ember", 1]])
+	var three := _loadout(
+		"deathknight_staff",
+		[["pierce", 1], ["burst", 1], ["heavy_ember", 1]],
+		ItemQuality.Tier.MASTERWORK
+	)
 
 	assert_almost_eq(one.max_hp_percent, -0.15, 0.000001)
 	assert_almost_eq(three.max_hp_percent, -0.45, 0.000001)
