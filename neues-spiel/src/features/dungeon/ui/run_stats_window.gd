@@ -26,6 +26,7 @@ var _relics: RelicEffectSet = RelicEffectSet.create_empty()
 
 @onready var _panel: TitledPanel = %Panel
 @onready var _rows: VBoxContainer = %Rows
+@onready var _skill_rows: VBoxContainer = %SkillRows
 @onready var _hint_label: Label = %HintLabel
 @onready var _close_button: Button = %CloseButton
 
@@ -96,10 +97,11 @@ func _input(event: InputEvent) -> void:
 		close()
 
 
-## Die Zeilen, wie sie zu sehen sind: "Name: Wert", Überschriften ohne Wert.
+## Die Zeilen, wie sie zu sehen sind: "Name: Wert", Überschriften ohne Wert. Erst die Werte des
+## Laufs, dann die Spalte „Schaden pro Treffer“.
 func get_line_texts() -> PackedStringArray:
 	var texts := PackedStringArray()
-	for row in _rows.get_children():
+	for row in _rows.get_children() + _skill_rows.get_children():
 		if row is Label:
 			texts.append((row as Label).text)
 			continue
@@ -111,8 +113,8 @@ func get_line_texts() -> PackedStringArray:
 
 
 func _refresh() -> void:
-	for old_row in _rows.get_children():
-		_rows.remove_child(old_row)
+	for old_row in _rows.get_children() + _skill_rows.get_children():
+		old_row.get_parent().remove_child(old_row)
 		old_row.queue_free()
 	var limits := dungeon_config.upgrade_limits if dungeon_config != null else null
 	for line in ui_config.build_lines(_character, _bonuses, _hp, limits):
@@ -122,9 +124,10 @@ func _refresh() -> void:
 	_add_relics()
 
 
-## Der Abschnitt „Schaden pro Treffer“ der Fertigkeit des Stabs: woher ihr Schaden in diesem Lauf
-## kommt, mit den gewählten Karten. Ohne Stab mit Fertigkeits-Rune entfällt er.
+## Die Spalte „Schaden pro Treffer“ der Fertigkeit des Stabs neben den Werten: woher ihr Schaden
+## in diesem Lauf kommt, mit den gewählten Karten. Ohne Stab mit Fertigkeits-Rune entfällt sie.
 func _add_skill_damage() -> void:
+	_skill_rows.visible = false
 	if skill_damage_ui == null:
 		return
 	var breakdown := SkillDamagePanel.build_breakdown(
@@ -132,13 +135,14 @@ func _add_skill_damage() -> void:
 	)
 	if breakdown == null:
 		return
+	_skill_rows.visible = true
 	for line in skill_damage_ui.build_lines(breakdown, false):
-		_rows.add_child(_build_row(line))
+		_skill_rows.add_child(_build_row(line))
 	var note_label := Label.new()
 	note_label.text = skill_damage_ui.hint_text
 	note_label.theme_type_variation = &"DimLabel"
 	note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rows.add_child(note_label)
+	_skill_rows.add_child(note_label)
 
 
 ## Die gewählten Karten des Laufs, die für die Fertigkeit des Stabs gelten, als eine Quelle; leer,

@@ -126,3 +126,28 @@ func test_taking_the_rune_out_updates_the_panel() -> void:
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 	assert_eq(_text(panel, "ValueLabel"), "Dungeon 1 · Boss 1")
+
+
+func test_every_signal_of_a_source_refreshes_the_panel() -> void:
+	# Je Verbindung: Der Stand ändert sich hinter dem Rücken des Panels (die Rune fehlt), dann kommt
+	# nur dieses eine Signal.
+	var with_rune := _character_with("copper_staff", [["heavy_ember", 1]])
+	var without_rune := _character_with("copper_staff", [])
+	var signals: Array[Signal] = [
+		GameState.stats_changed,
+		GameState.grid_changed,
+		GameState.meta_progression_changed,
+		GameState.mastery_changed,
+		GameState.relics_changed,
+	]
+	start_game_with(with_rune)
+	var panel := _build_panel()
+	for source_signal in signals:
+		GameState.save_data = with_rune
+		panel.refresh()
+		assert_eq(_text(panel, "ValueLabel"), "Dungeon 1,45 · Boss 1,45")
+		GameState.save_data = without_rune
+
+		source_signal.emit()
+
+		assert_eq(_text(panel, "ValueLabel"), "Dungeon 1 · Boss 1", source_signal.get_name())
