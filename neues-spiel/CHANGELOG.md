@@ -1,6 +1,10 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Passivbaum mit Suche (Strg+F): Treffer leuchten, der Rest wird dunkel, daneben steht die Zahl der Treffer
+- Neu: Beim Überfahren eines Knotens zeigt der Baum den kürzesten Weg dorthin und wie viele Punkte er kostet. Ein Linksklick vergibt den ganzen Weg
+- Neu: Der Infokasten eines Knotens zeigt, wie sich Stärke, Schaden pro Sekunde und effektives Leben ändern (grün oder rot)
+- Neu: Ringlinien, Sektorgrenzen und Sektornamen im Passivbaum, dazu die Knöpfe „Kleiner“, „Größer“ und „Zum Start“. Fassungen sind eckig und zeigen ihr Relikt
 - Neu: Der Passivbaum ist neu. Drei Ringe mit 24 Clustern, Wegknoten dazwischen, zehn Schlüsselknoten am Außenrand und vier Fassungen für 1×1-Relikte (der Juwelier prägt sie). Deine Punkte sind frei. Dein Feuerball steckt jetzt als Rune in deinem Stab
 - Geändert: Knoten des Passivbaums wirken auf jede passende Fähigkeit, nicht mehr nur auf die Fertigkeit des Stabs: Flächen-Knoten auf Feuerwelle, Flammenmantel und Meteorschauer, Sammler-Knoten auf den Aufsammelradius
 - Geändert: Die Schlüsselknoten „Durchbohrende Glut“ und „Glutbersten“ gibt es nicht mehr, ihre Wirkung kommt aus den Runen Durchbohren und Glutbersten. Neu sind Scharfschütze, Aschenmeer, Trollblut, Bollwerk und Blutzoll

@@ -1495,3 +1495,33 @@ Bewusst anders als im PRD:
   ein Relikt darin steckt (damit man es herausholen kann). **Offen bis Etappe 7:** die Fassung im
   Baum eckig zeichnen und das Relikt als Stein und im Tooltip zeigen.
 - Der kleinste Zoom der Baum-Ansicht ist 0,12 statt 0,3, damit der größere Baum ins Fenster passt.
+
+### Etappe 7: Passivbaum-Ansicht (30.11.2026)
+
+Vorher `ui-ux-pro-max` befragt (Suche: bei null Treffern nicht leer bleiben, sondern sagen, was sich
+suchen lässt, und beim Tippen suchen; nichts Wichtiges nur über Hover; wenige bewegte Elemente,
+Dauer aus gemeinsamen Werten). Geprüft mit `tools/screenshot.gd` in 1920×1080 und 1280×720
+(Übersicht, Suche, Weg-Vorschau).
+
+- **Suche:** `PassiveSearch` liest Name, Werte (wie im Infokasten) und Beschreibung. Daneben steht
+  die Zahl der Treffer; ohne Treffer ein Vorschlag. Erreichbar über die Action `passive_search`
+  (Strg+F).
+- **Weg-Vorschau und Vergeben:** Ein Linksklick vergibt immer den kürzesten Weg zum Knoten
+  (`PassiveAllocation.plan_allocate_path`, ganz oder gar nicht). Reichen die Punkte nicht, nennt
+  die Meldung, wie viele der Weg braucht. `allocate_passive_node` (ein Nachbar) gibt es weiter.
+- **Wert-Vorschau:** `GameState.preview_passive_nodes` misst die Stärke mit und ohne die Knoten
+  (`PlayerPower`, mit Stab, Talenten und Ausrüstung von jetzt). Der Infokasten zeigt nur, was sich
+  ändert: Stärke in Punkten, Schaden pro Sekunde und effektives Leben in Prozent, Gewinn grün,
+  Verlust rot. Bewusst anders: Knoten, die die Stärke nicht kennt (Geschosstempo,
+  Aufsammelradius), zeigen keine Vorschau.
+- **Orientierung:** Ringlinien bei den Radien der Config, Sektorgrenzen auf den Winkeln der
+  Mischzonen, Sektornamen hinter den Schlüsselknoten (in der Farbe des Sektors, nie kleiner als 13
+  Pixel). Beim Öffnen passt der Baum samt Namen ins Fenster.
+- **Fassungen** sind eckig; ein Relikt darin zeigt die Ansicht als Stein in der Farbe seiner Stufe,
+  der Infokasten nennt Relikt, Wurf und Wirkung. Bewusst anders: Der Stein ist in der Ansicht
+  selbst gezeichnet (sechseckig wie `RelicGemIcon`), nicht als eigenes `RelicGemIcon`-Control, weil
+  die Ansicht alles in einem Durchgang zeichnet.
+- **Rückmeldung:** Jeder Knoten eines neu vergebenen Wegs bekommt Lichtring und Funken; Dauer und
+  Helligkeit aus der `UiMotionConfig` (`flash_duration_s`, `flash_brightness`), Zahl und Weite der
+  Funken aus der `PassiveTreeUiConfig`. Mit „Animationen reduzieren“ nichts davon.
+- Gezeichnet wird nur, was im Fenster liegt (Knoten, Scheiben, Verbindungen).
