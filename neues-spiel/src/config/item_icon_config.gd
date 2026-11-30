@@ -12,6 +12,11 @@ extends Resource
 ## Ein Eintrag je `icon_ref` (Farbe des Platzhalters, optional ein Bild).
 @export var icons: Array[ItemIconDef] = []
 
+@export_group("Formbilder")
+## Die Bilder der Ausrüstung, Stäbe und Runen in eigener Datei (ein Eintrag je Item). Ein Eintrag
+## in `icons` gewinnt; ein `icon_ref` darf nicht in beiden stehen.
+@export var equipment_art: ItemIconConfig
+
 @export_group("Platzhalter")
 ## Farbe für einen `icon_ref` ohne Eintrag.
 @export var fallback_color: Color = Color("#999999")
@@ -29,7 +34,7 @@ func get_icon(icon_ref: String) -> ItemIconDef:
 	for icon_def in icons:
 		if icon_def != null and icon_def.icon_ref == icon_ref:
 			return icon_def
-	return null
+	return equipment_art.get_icon(icon_ref) if equipment_art != null else null
 
 
 ## Die Platzhalter-Farbe; ohne Eintrag die Ersatzfarbe.
@@ -73,4 +78,12 @@ func validate() -> Array[String]:
 		if seen_icon_refs.has(icon_def.icon_ref):
 			problems.append('icon_ref "%s" steht mehrfach in icons.' % icon_def.icon_ref)
 		seen_icon_refs[icon_def.icon_ref] = true
+	if equipment_art != null:
+		for art_problem in equipment_art.validate():
+			problems.append("equipment_art: %s" % art_problem)
+		for art_def in equipment_art.icons:
+			if art_def != null and seen_icon_refs.has(art_def.icon_ref):
+				problems.append(
+					'icon_ref "%s" steht in icons und in equipment_art.' % art_def.icon_ref
+				)
 	return problems

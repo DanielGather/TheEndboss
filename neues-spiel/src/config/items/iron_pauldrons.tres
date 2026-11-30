@@ -20,5 +20,5 @@ shape = SubResource("Resource_eirrx")
 stats = SubResource("Resource_r86mk")
 id = "iron_pauldrons"
 display_name = "Eisenschultern"
-icon_ref = "equip-shoulders"
+icon_ref = "equip-iron_pauldrons"
 color = Color(0.5, 0.53, 0.6, 1)

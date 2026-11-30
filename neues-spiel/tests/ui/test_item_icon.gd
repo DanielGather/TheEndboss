@@ -68,11 +68,22 @@ func test_an_item_without_a_picture_shows_a_colored_placeholder() -> void:
 	assert_true(_placeholder_style().bg_color.is_equal_approx(Color("#6fb8c9")))
 
 
-func test_equipment_uses_the_color_of_its_slot() -> void:
-	icon.show_item(_item("iron_hat"))
+func test_equipment_shows_its_own_picture_fitted_into_the_square() -> void:
+	# Seit PRD Stäbe/Runen/Passivbaum 8: jedes Ausrüstungsteil hat ein Formbild. Im quadratischen
+	# Symbol wird es mit festem Seitenverhältnis eingepasst und weich gezeichnet.
+	icon.show_item(_item("copper_legs"))
 
-	# equip-head in COLOR_BY_ICON_REF: "#7c5cff".
-	assert_true(_placeholder_style().bg_color.is_equal_approx(Color("#7c5cff")))
+	assert_true(_picture().visible)
+	assert_false(_placeholder().visible)
+	assert_eq(_picture().texture.resource_path, "res://assets/items/equipment/copper_legs.png")
+	assert_eq(_picture().stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	assert_eq(_picture().texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR)
+
+
+func test_pixel_art_stays_sharp() -> void:
+	icon.show_item(_item("raw_ore_copper"))
+
+	assert_eq(_picture().texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST)
 
 
 func test_a_resource_placeholder_is_round() -> void:

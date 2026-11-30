@@ -8,8 +8,14 @@ extends GridItemViewTestCase
 # Kurzname, "Kupferschultern"), iron_hat Farbe Color(0.54, 0.32, 0.19).
 
 
+## Ein Item ohne Bild: Seit den Formbildern (PRD Stäbe/Runen/Passivbaum 8) hat Ausrüstung ein Bild
+## und zeigt es auch mit dem Flag. Hier ohne die Formbilder, damit die Regeln des Schriftzugs
+## (für Rahmen, Taschen, Stationen) weiter an denselben Items geprüft werden.
 func _label_view(item_id: String) -> GridItemView:
 	var view := add_child_autofree(ViewScene.instantiate()) as GridItemView
+	var icon := view.get_node("%Icon") as ItemIcon
+	icon.config = icon.config.duplicate() as ItemIconConfig
+	icon.config.equipment_art = null
 	view.show_label = true
 	var item := game_content.get_item(item_id) as GridEquipmentItemDef
 	view.show_entry(
@@ -75,7 +81,8 @@ func test_without_the_flag_nothing_changes() -> void:
 
 	assert_eq(view.get_label_text(), "")
 	assert_false(_name_label(view).visible)
-	assert_true((view.get_node("%Icon") as Control).visible)
+	# Ohne Schriftzug zeigt das Item sein Bild: als Formbild oder als kleines Symbol.
+	assert_true(view.shows_shape_image() or (view.get_node("%Icon") as Control).visible)
 	assert_eq(view.get_tile_background(), config.tile_background)
 
 

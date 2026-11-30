@@ -25,6 +25,7 @@
 | `assets/enemies/loot_goblin/` (`loot_goblin_walk.png`, `_idle.png`, `_death.png`, Bilder 100×100 px, siehe `docs/sprites.md`) | Beute 4 | Von Daniel abgelegt; aus dem Pack „Tiny RPG Character Asset Pack 01 v2.0 – Full 22 Characters“ (Figur Orc), Hautfarbe von Daniel per Paletten-Tausch auf Gold umgefärbt | wie das Original-Pack | ungeklärt |
 | `assets/items/schatztruhe.png` (1254×1254 px) und `schatztruhe_64.png` (verkleinerte Kopie, 64×59 px) | Beute 5 | Von Daniel mit ChatGPT (OpenAI) generiert; die 64-px-Kopie daraus verkleinert | KI-Bild; nach den Nutzungsbedingungen von OpenAI liegen die Rechte am Ergebnis beim Nutzer | geklärt |
 | `assets/fonts/` (`Inter-Variable.ttf`, Variable Font; Lizenztext `Inter-OFL.txt`) | Inventar-Look | Google Fonts (`github.com/google/fonts`, `ofl/inter`), Inter von Rasmus Andersson | SIL Open Font License 1.1 (kommerzielle Nutzung erlaubt, Lizenztext liegt bei) | geklärt |
+| `assets/items/equipment/` (31 Ausrüstungsteile, 6 Stäbe, 22 Runen; je Zelle der Form 88×88 px) | Stäbe/Runen, Etappe 8 | Ausrüstungs-, Stab- und Runenbilder: eigene Zeichnung, aus dem Schwesterprojekt CFBTS übernommen. Im Code gezeichnet (`tools/item_art/`) und mit `tools/bake_item_icons.gd` gebacken | eigene Grafik, keine fremde Lizenz | geklärt |
 
 ## Sounds
 

@@ -21,5 +21,5 @@ shape = SubResource("Resource_50dd7")
 stats = SubResource("Resource_6fkkc")
 id = "copper_legs"
 display_name = "Kupferbeinschienen"
-icon_ref = "equip-legs"
+icon_ref = "equip-copper_legs"
 color = Color(0.54, 0.32, 0.19, 1)

@@ -183,7 +183,9 @@ func test_every_warlock_item_has_name_icon_slot_and_shape_of_the_reference_proje
 			continue
 		var equipment := warlock_by_id[item_id]
 		assert_eq(equipment.display_name, expected[1], item_id)
-		assert_eq(equipment.icon_ref, expected[2], item_id)
+		# Seit den Formbildern (PRD Stäbe/Runen/Passivbaum 8.2) hat jedes Teil sein eigenes Bild;
+		# `expected[2]` nennt weiter das Symbol der Referenz.
+		assert_eq(equipment.icon_ref, "equip-%s" % item_id, item_id)
 		assert_eq(equipment.equipment_slot, expected[3], item_id)
 		assert_eq(equipment.shape.rows, PackedStringArray(expected[4]), item_id)
 

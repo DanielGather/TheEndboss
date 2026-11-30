@@ -45,7 +45,8 @@ func test_every_iron_item_has_the_shape_slot_and_symbol_of_its_copper_part() -> 
 		assert_eq(iron.display_name, PAIRS[iron_id][1])
 		assert_eq(iron.shape.rows, copper.shape.rows, iron_id)
 		assert_eq(iron.equipment_slot, copper.equipment_slot, iron_id)
-		assert_eq(iron.icon_ref, copper.icon_ref, iron_id)
+		# Seit den Formbildern hat jedes Teil sein eigenes Bild (PRD Stäbe/Runen/Passivbaum 8.2).
+		assert_eq(iron.icon_ref, "equip-%s" % iron_id, iron_id)
 
 
 func test_the_values_are_one_and_a_half_times_the_copper_values() -> void:

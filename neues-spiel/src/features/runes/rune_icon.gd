@@ -12,6 +12,8 @@ const PIP_SHARE: float = 0.07
 const PIP_GAP_SHARE: float = 0.2
 const PIP_BOTTOM_SHARE: float = 0.2
 const PIP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.92)
+## Die Bilder der Runen (PRD Stäbe/Runen/Passivbaum 8).
+const ICON_CONFIG: ItemIconConfig = preload("res://src/config/item_icon_config.tres")
 
 var _item: RuneItemDef = null
 
@@ -22,7 +24,14 @@ func show_rune(item: RuneItemDef, size_px: float) -> void:
 	custom_minimum_size = Vector2(size_px, size_px)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Die Bilder sind weich gezeichnet, nicht Pixel-Art.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	queue_redraw()
+
+
+## Das Bild dieser Rune, oder `null`, wenn es keins gibt (dann ist sie gezeichnet).
+func get_picture() -> Texture2D:
+	return ICON_CONFIG.get_texture(_item.icon_ref) if _item != null else null
 
 
 func _draw() -> void:
@@ -30,6 +39,12 @@ func _draw() -> void:
 		return
 	var edge := minf(size.x, size.y)
 	var center := size / 2.0
+	var picture := get_picture()
+	if picture != null:
+		draw_texture_rect(
+			picture, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)), false
+		)
+		return
 	var border := _item.color.darkened(BORDER_DARKEN)
 	if _item.is_skill_rune():
 		draw_circle(center, edge / 2.0, border)

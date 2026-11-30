@@ -23,5 +23,5 @@ shape = SubResource("Resource_shape")
 stats = SubResource("Resource_stats")
 id = "deathknight_helm"
 display_name = "Todesritter-Helm"
-icon_ref = "equip-head"
+icon_ref = "equip-deathknight_helm"
 color = Color(0.24, 0.31, 0.42, 1)

@@ -40,6 +40,31 @@ static func transform_bonus_cells(
 	return moved_bonus_cells
 
 
+## Wohin das Bild einer Form gehört, wenn die Form gespiegelt und gedreht ist: bildet einen Punkt
+## des ungedrehten Bilds (in Pixeln, eine Zelle = `cell_px`, `shape_bounds` Zellen groß) auf die
+## Fläche der verwandelten Form ab, deren linke obere Ecke wieder bei (0, 0) liegt. Dieselbe
+## Reihenfolge wie `transform_cells`: erst spiegeln, dann im Uhrzeigersinn drehen.
+static func build_image_transform(
+	shape_bounds: Vector2i, quarter_turns: int, is_mirrored: bool, cell_px: float
+) -> Transform2D:
+	var transform := Transform2D.IDENTITY
+	if is_mirrored:
+		transform = Transform2D(Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	# Eine Vierteldrehung im Uhrzeigersinn: (x, y) wird (-y, x).
+	var quarter_turn := Transform2D(Vector2(0.0, 1.0), Vector2(-1.0, 0.0), Vector2.ZERO)
+	for _turn in posmod(quarter_turns, 4):
+		transform = quarter_turn * transform
+	var image_size := Vector2(shape_bounds) * cell_px
+	var top_left := Vector2(INF, INF)
+	for corner: Vector2 in [
+		Vector2.ZERO, Vector2(image_size.x, 0.0), image_size, Vector2(0.0, image_size.y)
+	]:
+		var moved := transform * corner
+		top_left = Vector2(minf(top_left.x, moved.x), minf(top_left.y, moved.y))
+	transform.origin -= top_left
+	return transform
+
+
 static func _transform_unnormalized(
 	cells: Array[Vector2i], quarter_turns: int, is_mirrored: bool
 ) -> Array[Vector2i]:

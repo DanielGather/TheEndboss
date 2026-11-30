@@ -154,16 +154,17 @@ func test_the_icon_has_the_cell_icon_size_of_the_config() -> void:
 
 
 func test_the_icon_shows_the_picture_or_the_color_of_the_item() -> void:
-	# Das Symbol zeigt das Item (`icon_ref` "equip-head" mit der Farbe der `ItemIconConfig`), nicht den
-	# Ersatz: Das Raster kennt das Aussehen nicht, es gibt dem Symbol nur das Item.
-	var view := build_view("iron_hat")
+	# Das Symbol zeigt das Item (`icon_ref` mit der Farbe der `ItemIconConfig`), nicht den Ersatz:
+	# Das Raster kennt das Aussehen nicht, es gibt dem Symbol nur das Item. Ein Rahmen hat kein
+	# Formbild (Ausrüstung zeigt seit PRD Stäbe/Runen/Passivbaum 8 ihr Bild über die ganze Form).
+	var view := build_view("copper_setting_frame")
 
 	var icon := view.get_node("%Icon") as ItemIcon
 	var placeholder_style := (
 		(icon.get_node("%Placeholder") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat
 	)
 	assert_eq(
-		placeholder_style.bg_color, icon.config.get_placeholder_color("equip-head"), "Platzhalter"
+		placeholder_style.bg_color, icon.config.get_placeholder_color("equip-frame"), "Platzhalter"
 	)
 	assert_ne(placeholder_style.bg_color, icon.config.fallback_color, "nicht die Ersatzfarbe")
 

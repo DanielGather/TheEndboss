@@ -21,5 +21,5 @@ shape = SubResource("Resource_r7lbk")
 stats = SubResource("Resource_sv8sv")
 id = "iron_greaves"
 display_name = "Eisenbeinschienen"
-icon_ref = "equip-legs"
+icon_ref = "equip-iron_greaves"
 color = Color(0.5, 0.53, 0.6, 1)

@@ -43,6 +43,14 @@ func set_icon_size(new_size_px: int) -> void:
 
 func _refresh() -> void:
 	var texture := config.get_texture(_icon_ref)
+	var icon_def := config.get_icon(_icon_ref)
+	# Formbilder sind weich gezeichnet und größer als das Symbol; Pixel-Art bleibt scharf. Beide
+	# werden mit festem Seitenverhältnis ins Quadrat eingepasst.
+	_picture.texture_filter = (
+		CanvasItem.TEXTURE_FILTER_LINEAR
+		if icon_def != null and icon_def.spans_shape
+		else CanvasItem.TEXTURE_FILTER_NEAREST
+	)
 	_picture.texture = texture
 	_picture.visible = texture != null
 	_placeholder.visible = texture == null

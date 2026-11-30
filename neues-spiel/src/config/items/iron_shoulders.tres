@@ -20,5 +20,5 @@ shape = SubResource("Resource_71d72")
 stats = SubResource("Resource_kk8f7")
 id = "iron_shoulders"
 display_name = "Kupferschultern"
-icon_ref = "equip-shoulders"
+icon_ref = "equip-iron_shoulders"
 color = Color(0.54, 0.32, 0.19, 1)

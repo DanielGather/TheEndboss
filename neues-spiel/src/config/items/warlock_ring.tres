@@ -21,6 +21,6 @@ shape = SubResource("Resource_by060")
 stats = SubResource("Resource_yt3br")
 id = "warlock_ring"
 display_name = "Warlock-Ring"
-icon_ref = "equip-ring"
+icon_ref = "equip-warlock_ring"
 short_name = "Ring"
 color = Color(0.36, 0.22, 0.5, 1)

@@ -44,10 +44,12 @@ func test_the_jewelry_items_have_name_slot_shape_and_stats_of_the_prd() -> void:
 		assert_eq(item.validate(), [] as Array[String], item.id)
 
 
-func test_the_jewelry_items_reuse_the_ring_and_neck_icons() -> void:
-	assert_eq(_load_item("copper_ring").icon_ref, "equip-ring")
-	assert_eq(_load_item("copper_signet_ring").icon_ref, "equip-ring")
-	assert_eq(_load_item("copper_necklace").icon_ref, "equip-neck")
+func test_every_jewelry_item_has_its_own_picture() -> void:
+	# Bis zu den Formbildern (PRD Stäbe/Runen/Passivbaum 8.2) teilten sie sich "equip-ring" und
+	# "equip-neck".
+	assert_eq(_load_item("copper_ring").icon_ref, "equip-copper_ring")
+	assert_eq(_load_item("copper_signet_ring").icon_ref, "equip-copper_signet_ring")
+	assert_eq(_load_item("copper_necklace").icon_ref, "equip-copper_necklace")
 
 
 func test_the_jewelry_is_part_of_the_real_content_and_the_content_is_valid() -> void:

@@ -20,5 +20,5 @@ shape = SubResource("Resource_vl5nm")
 stats = SubResource("Resource_7udqf")
 id = "iron_hat"
 display_name = "Kupferhut"
-icon_ref = "equip-head"
+icon_ref = "equip-iron_hat"
 color = Color(0.54, 0.32, 0.19, 1)

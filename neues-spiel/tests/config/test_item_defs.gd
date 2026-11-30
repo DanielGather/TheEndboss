@@ -258,7 +258,9 @@ func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_r
 	for expected_item: Array in expected:
 		var equipment := equipment_by_id[expected_item[0]]
 		assert_eq(equipment.display_name, expected_item[1], equipment.id)
-		assert_eq(equipment.icon_ref, expected_item[2], equipment.id)
+		# Seit den Formbildern (PRD Stäbe/Runen/Passivbaum 8.2) hat jedes Teil sein eigenes Bild;
+		# `expected_item[2]` nennt weiter das Symbol der Referenz.
+		assert_eq(equipment.icon_ref, "equip-%s" % equipment.id, equipment.id)
 		assert_eq(equipment.equipment_slot, expected_item[3], equipment.id)
 		assert_eq(equipment.shape.rows, PackedStringArray(expected_item[4]), equipment.id)
 
