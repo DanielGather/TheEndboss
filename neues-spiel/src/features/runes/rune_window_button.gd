@@ -1,10 +1,10 @@
 class_name RuneWindowButton
 extends Button
 ## Der Knopf im Charakter-Screen, der das Runen-Fenster des Stabs im aktiven Raster öffnet (PRD
-## Stäbe/Runen/Passivbaum 5.7). Das Fenster ist ein Popup mit dem `RunePanel`, das dem aktiven Stab
-## folgt.
+## Stäbe/Runen/Passivbaum 5.7). Das Fenster ist ein `UiModal` mit dem `RunePanel`, das dem aktiven
+## Stab folgt; seit PRD GUI-Untermenüs P1 öffnet dort ein Klick auf einen Platz „Rune wählen“.
 
-@onready var _popup: PopupPanel = %RunePopup
+@onready var _modal: UiModal = %Modal
 
 
 func _ready() -> void:
@@ -15,11 +15,11 @@ func _ready() -> void:
 
 ## Öffnet das Runen-Fenster in der Mitte.
 func open() -> void:
-	_popup.popup_centered()
+	_modal.open()
 
 
 func is_open() -> bool:
-	return _popup.visible
+	return _modal.is_open()
 
 
 func get_rune_panel() -> RunePanel:
@@ -30,6 +30,8 @@ func _show_text() -> void:
 	var game_content := GameState.game_content
 	if game_content != null and game_content.runes != null:
 		text = game_content.runes.ui.open_button_text
+		_modal.title = text
+		_modal.set_accent(game_content.runes.ui.accent_color)
 
 
 func _on_load_state_changed(_new_state: int) -> void:

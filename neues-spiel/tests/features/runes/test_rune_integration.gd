@@ -49,7 +49,7 @@ func test_the_upgrade_panel_shows_other_gear_as_before() -> void:
 	panel.show_selection("hat-1")
 
 	assert_false((panel.get_node("%RunePanel") as Control).visible)
-	assert_true((panel.get_node("%StatList") as Control).visible)
+	assert_true((panel.get_node("%StatChanges") as Control).visible, "jetzt → danach")
 	assert_true((panel.get_node("%LevelLabel") as Control).visible)
 
 
@@ -63,3 +63,17 @@ func test_the_button_of_the_character_screen_opens_the_runes_of_the_active_staff
 	assert_true(button.is_open())
 	assert_eq(button.get_rune_panel().get_staff_name_text(), "Eisenstab der Salve")
 	assert_gte(button.custom_minimum_size.y, 44.0)
+
+
+func test_a_staff_shows_its_runes_under_their_own_heading_without_a_second_name() -> void:
+	# PRD GUI-Untermenüs P1: Der Name steht nur einmal, im Kopf des Verbessern-Fensters.
+	start_game_with(_character())
+	var panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+
+	panel.show_selection(STAFF)
+
+	assert_true((panel.get_node("%RuneHeading") as Control).visible)
+	assert_eq((panel.get_node("%RuneHeading") as Label).text, "RUNEN")
+	var rune_panel := panel.get_node("%RunePanel") as RunePanel
+	assert_false((rune_panel.get_node("%StaffNameLabel") as Control).visible)
+	assert_eq((panel.get_node("%NameLabel") as Label).text, "Eisenstab der Salve")

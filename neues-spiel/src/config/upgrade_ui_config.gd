@@ -32,6 +32,10 @@ extends Resource
 @export var not_upgradable: String = "Nicht verbesserbar"
 ## Text, wenn alle Stufen erreicht sind.
 @export var max_level_reached: String = "Höchste Stufe erreicht."
+## Marke einer erreichten Stufe hinter „Stufe x / y“ (eine je Stufe).
+@export var level_pip_filled: String = "●"
+## Marke einer offenen Stufe.
+@export var level_pip_empty: String = "○"
 
 @export_group("Werte")
 ## Überschrift über den Werten, wenn es keine nächste Stufe gibt (Höchststufe erreicht oder nicht
@@ -42,10 +46,20 @@ extends Resource
 ## Überschrift über den Werten der nächsten Stufe; zuerst `%s` (Zuwachs dieser Stufe in Prozent),
 ## dann `%s` (Gesamtbonus danach in Prozent).
 @export var next_step_format: String = "Nächste Stufe: +%s %% (gesamt +%s %%)"
+## Ein Wert vor und nach der nächsten Stufe (PRD GUI-Untermenüs P1); Platzhalter {before}, {after}.
+@export var stat_change_format: String = "{before} → {after}"
 ## Überschrift über den Kosten (angezeigt in Großbuchstaben).
 @export var cost_heading: String = "Kosten"
+## Menge einer Zutat der Kosten; Platzhalter {needed} (nötig), {available} (vorhanden).
+@export var cost_amount_format: String = "{needed} nötig · {available} da"
 ## Beschriftung des Knopfs (`upgradeButton`).
 @export var upgrade_button: String = "Verbessern"
+
+@export_group("Gliederung")
+## Überschrift über den Runenplätzen eines Stabs (angezeigt in Großbuchstaben).
+@export var rune_heading: String = "Runen"
+## Überschrift über Einschmelzen, Verkaufen und Zerstören (angezeigt in Großbuchstaben).
+@export var more_actions_heading: String = "Weitere Aktionen"
 
 @export_group("Zerstören")
 ## Knopf, der das gewählte Item wegwerfen will (fragt erst nach).
@@ -81,6 +95,10 @@ func validate() -> Array[String]:
 		"destroy_button": destroy_button,
 		"destroy_confirm_button": destroy_confirm_button,
 		"destroy_cancel_button": destroy_cancel_button,
+		"level_pip_filled": level_pip_filled,
+		"level_pip_empty": level_pip_empty,
+		"rune_heading": rune_heading,
+		"more_actions_heading": more_actions_heading,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -92,6 +110,16 @@ func validate() -> Array[String]:
 		problems.append('level_bonus_format braucht einmal "%s" (den Gesamtbonus).')
 	if next_step_format.count("%s") != 2:
 		problems.append('next_step_format braucht zweimal "%s" (Zuwachs, Gesamtbonus).')
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"stat_change_format", stat_change_format, PackedStringArray(["before", "after"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"cost_amount_format", cost_amount_format, PackedStringArray(["needed", "available"])
+		)
+	)
 	if destroy_confirm_format.count("%s") != 1:
 		problems.append('destroy_confirm_format braucht einmal "%s" (den Namen des Items).')
 	return problems
