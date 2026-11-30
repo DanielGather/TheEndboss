@@ -302,7 +302,9 @@ func build_tooltip_lines(node_id: String) -> Array[PassiveTooltipLine]:
 	if node == null:
 		return lines
 	lines.append(PassiveTooltipLine.create(node.display_name))
-	lines.append(PassiveTooltipLine.create(_kind_text(node.kind)))
+	# Eine Fassung heißt schon wie ihre Art.
+	if _kind_text(node.kind) != node.display_name:
+		lines.append(PassiveTooltipLine.create(_kind_text(node.kind)))
 	for bonus_line in PassiveBonusText.build_lines(
 		node.stats, node.percent_stats, ui_config.bonus_line_format
 	):

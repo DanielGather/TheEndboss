@@ -1061,14 +1061,14 @@ lifesteal = -0.999
 
 [sub_resource type="Resource" id="Keystone_bonus_trollblut"]
 script = ExtResource("bonus")
-description = "Doppelte Lebensregeneration. Dafür hast du keinen Lebensraub."
+description = "Deine Regeneration verdoppelt sich. Dafür versiegt dein Lebensraub."
 percent_stats = SubResource("Keystone_bonus_trollblut_percent")
 
 [sub_resource type="Resource" id="Keystone_trollblut"]
 script = ExtResource("keystone")
 id = &"trollblut"
 display_name = "Trollblut"
-description = "Doppelte Lebensregeneration. Dafür hast du keinen Lebensraub."
+description = "Deine Regeneration verdoppelt sich. Dafür versiegt dein Lebensraub."
 attach_cluster_id = &"quell"
 bonus = SubResource("Keystone_bonus_trollblut")
 
@@ -1079,14 +1079,14 @@ attack_damage = -0.15
 
 [sub_resource type="Resource" id="Keystone_bonus_bollwerk"]
 script = ExtResource("bonus")
-description = "+25 % Leben. Dafür 15 % weniger Angriffsschaden."
+description = "Tauscht Angriffsschaden gegen Leben."
 percent_stats = SubResource("Keystone_bonus_bollwerk_percent")
 
 [sub_resource type="Resource" id="Keystone_bollwerk"]
 script = ExtResource("keystone")
 id = &"bollwerk"
 display_name = "Bollwerk"
-description = "+25 % Leben. Dafür 15 % weniger Angriffsschaden."
+description = "Tauscht Angriffsschaden gegen Leben."
 attach_cluster_id = &"festung"
 bonus = SubResource("Keystone_bonus_bollwerk")
 
@@ -1097,14 +1097,14 @@ hp_regen = -0.999
 
 [sub_resource type="Resource" id="Keystone_bonus_blutzoll"]
 script = ExtResource("bonus")
-description = "+50 % Lebensraub. Dafür hast du keine Lebensregeneration."
+description = "Dein Lebensraub wächst. Dafür versiegt deine Regeneration."
 percent_stats = SubResource("Keystone_bonus_blutzoll_percent")
 
 [sub_resource type="Resource" id="Keystone_blutzoll"]
 script = ExtResource("keystone")
 id = &"blutzoll"
 display_name = "Blutzoll"
-description = "+50 % Lebensraub. Dafür hast du keine Lebensregeneration."
+description = "Dein Lebensraub wächst. Dafür versiegt deine Regeneration."
 attach_cluster_id = &"seele"
 bonus = SubResource("Keystone_bonus_blutzoll")
 

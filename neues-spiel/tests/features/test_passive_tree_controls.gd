@@ -258,7 +258,9 @@ func test_a_socket_shows_its_relic_in_the_tooltip() -> void:
 	var filled := view._get_tooltip(_screen_of(view, "socket:fokus_sammler"))
 	var empty := view._get_tooltip(_screen_of(view, "socket:wucht_geschosse"))
 
-	assert_string_contains(filled, "Fassung")
+	assert_eq(
+		Array(filled.split("\n")).count("Fassung"), 1, "Name und Art sind dasselbe Wort: einmal"
+	)
 	assert_string_contains(filled, "Relikt: Glutsplitter")
 	assert_string_contains(filled, "Wurf 70 %")
 	assert_string_contains(empty, view.ui_config.socket_empty_text)

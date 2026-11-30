@@ -35,4 +35,7 @@ func test_all_ten_keystones_are_listed_and_the_former_ones_are_gone() -> void:
 		assert_string_contains(text, keystone_name + ": ")
 	assert_false(text.contains("Durchbohrende Glut"), "ist jetzt eine Rune")
 	assert_false(text.contains("Glutbersten:"), "ist jetzt eine Rune")
-	assert_string_contains(text, "Bollwerk: +25 % Leben. Dafür 15 % weniger Angriffsschaden.")
+	# Die Werte stehen einzeln dahinter, der Text wiederholt sie nicht (Wunsch vom 15.11.2026).
+	assert_string_contains(
+		text, "Bollwerk: Tauscht Angriffsschaden gegen Leben. (+25 % Leben, -15 % Angriffsschaden)"
+	)
