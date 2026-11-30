@@ -1446,3 +1446,52 @@ Bewusst anders als im PRD:
 - **Offen für Etappe 9:** was die drei Karten einem Spieler ohne Runen fehlen (Frage an Daniel).
 - Aufgefallen: `test_debug_simulation_window.gd` ist in einem Teil-Lauf einmal mit Exit 139
   abgestürzt (Hintergrund-Thread), danach in drei Läufen nicht mehr. Nicht von dieser Etappe.
+
+### Etappe 6: Neuer Passivbaum (30.11.2026)
+
+In drei Teilen: 6a Generator und Inhalte, 6b Effekte für alle Fähigkeiten, 6c Fassungen.
+
+Bewusst anders als im PRD:
+- **Zwei Wegabstände statt einem.** Mit dem Startwert aus CFBTS (`path_spacing` 95) hätte der Baum
+  369 Knoten. Mit einem einzigen größeren Abstand (190) wären es 257 Knoten, aber ein
+  Schlüsselknoten läge nur 14 bis 16 Punkte vom Start. Jetzt: `path_spacing` 350 für die Wege im
+  Ring, `radial_path_spacing` 125 für die Wege nach außen. Ergebnis: **253 Knoten**, ein
+  Schlüsselknoten liegt **18 bis 19 Punkte** vom Start (beides wie im PRD). Im inneren Ring sind
+  Nachbar-Cluster dadurch direkt verbunden (kein Wegknoten dazwischen).
+- **Der Sektor eines Clusters steht in der Config** (`PassiveClusterDef.zone`) und ergibt sich
+  nicht aus dem Winkel: Der mittlere Ring hat drei Cluster der Zerstörung bei 45° Abstand, das
+  passt in keinen 60°-Sektor. Ein Test prüft, dass jeder Cluster in der Richtung seines Sektors
+  liegt. Winkel: Ring 1 bei 270/330/30/90/150/210°, Ring 2 in 45°-Schritten ab 0° (Fokus), Ring 3
+  in 36°-Schritten ab 18° (Sturmruf).
+- **Sektoren als eigene Resource** (`PassiveZoneDef`: Name, Farbe, Winkel, Leitwert) statt
+  `zone_angles` und `way_bonus_by_zone` als Dictionaries.
+- `PassiveNodeBonus` hat zusätzlich `display_name` und `description` (Text eines Knotens mit
+  Effekt, z. B. „+1 % Schaden mit Geschossen“; Regel 12: Beschreibungen in der Config).
+- **Weg-IDs:** im Ring `way:<kleinerer Winkel>:<größerer Winkel>:<n>`, nach außen
+  `way:<innen>:<außen>:<n>`, zum Schlüsselknoten `way:<cluster>:<schlüsselknoten>:<n>`, vom Start
+  `way:start:<cluster>:<n>`. Eine Fassung ersetzt den Knoten 0 ihres Wegs.
+- `PassiveTree.path_to` (kürzester Weg) gibt es schon jetzt, weil Tests und Referenzfiguren ihn
+  brauchen; die Ansicht nutzt ihn ab Etappe 7.
+- **Referenzfiguren (Zwischenstand bis Etappe 9):** neue Knotenlisten mit derselben Punktzahl
+  (14 / 28 / 35 / 35 / 50). Stärke vorher → jetzt: Normales Gear 189 → 163, Viel gegrindet 202 →
+  195, Mittleres Gear 335 → 324, Deathknight-Gear 420 → 407, Endgear 548 → 548 (Passivbaum 11,0 %,
+  Talente 19,9 %, wie vorher). Frühe Punkte sind im neuen Baum schwächer, weil das Inferno
+  (Angriff) jetzt im äußeren Ring liegt. Keine Grenze und kein Knotenwert wurde dafür geändert;
+  alle Tests der Simulation blieben grün. Etappe 9 baut die Figuren neu.
+- **Effekte für alle Fähigkeiten (7.4):** `GameState.get_passive_effects()` liefert alles,
+  `get_passive_effects_for(ability)` das Passende für eine Fähigkeit, die nicht die Fertigkeit des
+  Stabs ist. Gefiltert wird nach den Tags der Fähigkeit (`AbilityStats.filter_by_tags`). Vorher
+  bekam die Fertigkeit des Stabs jeden Effekt ungefiltert; jetzt erreicht „Schaden mit Flächen“
+  kein Geschoss mehr. Der Aufsammelradius der Knoten wirkt in `DungeonRunLoot`.
+- **Spielerstärke:** Sie misst weiter nur die Fertigkeit des Stabs. Flächen-Knoten zählen dort mit
+  einem Schätzfaktor (`power_dps_factor`: kleine Knoten 1,003, Flächenglut 1,02, Feuersbrunst
+  1,03, Aschenmeer 1,3). Das sind Startwerte für Etappe 9. Knoten für Geschosstempo und
+  Aufsammelradius zählen nicht in die Stärke.
+- **Simulation:** Feuerwelle, Flammenmantel und Meteorschauer bekommen die Baum-Effekte auch dort.
+  Den Aufsammelradius bildet die Simulation nicht ab (gab es dort auch vorher nicht).
+- **Fassungen (7.7):** wie im PRD unter dem Halter `tree:<fassung>` in `RelicHoldings.item_sockets`.
+  Ob eine Fassung vergeben ist, liest die Regel aus den gespeicherten Knoten. Der Juwelier listet
+  vergebene Fassungen unter den Items; eine nicht vergebene Fassung erscheint dort nur, wenn noch
+  ein Relikt darin steckt (damit man es herausholen kann). **Offen bis Etappe 7:** die Fassung im
+  Baum eckig zeichnen und das Relikt als Stein und im Tooltip zeigen.
+- Der kleinste Zoom der Baum-Ansicht ist 0,12 statt 0,3, damit der größere Baum ins Fenster passt.

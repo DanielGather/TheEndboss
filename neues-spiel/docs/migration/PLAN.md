@@ -999,7 +999,7 @@ stehen in keinem Commit des Branches.
 - [x] **Etappe 3b: Salve, Brennglas** — *neu*
 - [x] **Etappe 4: Runen-Fenster, Regeln, Enzyklopädie** — *neu*
 - [ ] **Etappe 5: Runen-Quellen, Verschmelzen, drei Karten entfernt** — *neu*
-- [ ] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
+- [x] **Etappe 6: Neuer Passivbaum (Generator, Inhalte, Fassungen)** — *neu*
 - [ ] **Etappe 7: Passivbaum-Ansicht** — *neu*
 - [ ] **Etappe 8: Item-Bilder** — *neu*
 - [ ] **Etappe 9: Balancing** — *neu*
