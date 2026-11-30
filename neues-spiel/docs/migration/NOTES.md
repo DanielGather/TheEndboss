@@ -1581,7 +1581,7 @@ Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
 | Resonanz | 1,00 | Gemessen 0,99: Die zweite gleiche Rune bringt nicht mehr als eine andere Rune. Ziel waren rund 10 %. Offen für Daniel. |
 | Salve | 1,08 | |
 | Brennglas | 1,07 | Dafür `extra_damage_percent` von 30 auf 46 gehoben. |
-| Blutpakt | 1,47 | Keine Preise; dazu −15 % Leben je Rune (`power_ehp_factor` über das Leben). |
+| Blutpakt | 1,50 | Keine Preise; dazu −15 % Leben je Rune. Der Wert hängt von den Runen ab: Mit sechs Aufbauten gemessen liegt der Schaden beim 1,07- bis 1,50-Fachen dessen, was die Faktoren der Runen erwarten lassen; die Stärke rechnet mit dem höchsten. |
 
 **Bewusst anders als im PRD:**
 - **Durchbohren und Glutbersten haben einen Schadens-Preis.** Ohne Preis lagen sie in der Messung
@@ -1600,7 +1600,7 @@ Preis, bis der Faktor am Zielwert lag (10 / 18 / 28 %).
   endete mehr. Geschosse, die nichts treffen, heilen ihn weiter (PRD 5.6, gewollt).
 - **Endgear trägt nicht die Runen aus der PRD-Tabelle, sondern den Aufbau, der in der Simulation am
   stärksten ist:** Eisenstab der Salve als Meisterwerk (3 Plätze) mit Schwere Glut, Schnellfeuer und
-  Schnelle Geschosse auf Stufe 3. Das Knochenzepter (Blutpakt) bringt Endgear nur rund 10 % (es
+  Schnelle Geschosse auf Stufe 3. Das Knochenzepter (Blutpakt) bringt Endgear höchstens 11,5 % (es
   kostet 45 % Leben).
 - **Keine Referenzfigur trägt Mehrfachprojektile oder Feuerring.** Jedes Geschoss, das vorbeifliegt,
   heilt den Warlock und den Deathknight (je 2 % ihres Lebens; der Seelenhirte nicht). Mit
@@ -1633,7 +1633,8 @@ der Klasse, `test_power_budget_limits.gd`, Regel 13 in `CLAUDE.md`). Endgear mit
 Knotenliste der Suche (`tools/find_passive_build.gd`, Schlüsselknoten Scharfschütze): Ausrüstung
 50,5 %, Talente 17,1 %, Passivbaum 11,8 %, Stab und Runen 13,3 %. Mit den drei Runen der höchsten
 Faktoren wären es 14,8 %; kein Stab kommt über 15 %, auch nicht das Knochenzepter als Meisterwerk
-mit vier Plätzen (10,8 %, die vierte Rune kostet dort mehr Leben, als sie bringt).
+mit vier Plätzen (11,1 %; mit drei Plätzen 11,5 %, die vierte Rune kostet dort mehr Leben, als
+sie bringt).
 
 **Nachher-Messung** (`measure_ladder.gd -- 100 5`, wie Etappe 0):
 
@@ -1643,7 +1644,7 @@ mit vier Plätzen (10,8 %, die vierte Rune kostet dort mehr Leben, als sie bring
 | Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
 | Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
 | Mittleres Gear | 383 | 465 | 13.88 | 327 | 21,5 % | 46,4 % | 15,0 % | 9,9 % | 7,1 % |
-| Deathknight-Gear | 494 | 601 | 30.67 | 247 | 16,7 % | 54,1 % | 12,5 % | 9,0 % | 7,7 % |
+| Deathknight-Gear | 499 | 607 | 31.30 | 247 | 16,5 % | 53,9 % | 12,4 % | 9,0 % | 8,1 % |
 | Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
 
 | Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
@@ -1657,13 +1658,29 @@ mit vier Plätzen (10,8 %, die vierte Rune kostet dort mehr Leben, als sie bring
 
 **Vorher gegen Nachher (Stärke im Boss-Kampf / mit Talenten):** Kein Gear 100 / 100 → 100 / 100,
 Normales Gear 189 / 198 → 177 / 186, Viel gegrindet 202 / 212 → 218 / 229, Mittleres Gear 335 / 407
-→ 383 / 465, Deathknight-Gear 420 / 510 → 494 / 601, Endgear 548 / 894 → 850 / 1378 (+55 %, das PRD
+→ 383 / 465, Deathknight-Gear 420 / 510 → 499 / 607, Endgear 548 / 894 → 850 / 1378 (+55 %, das PRD
 rechnete mit +52 %).
 
 **Die drei entfernten Karten** (Krypta 1 und Friedhof 1, je 15 Läufe, mit und ohne die drei Karten
 im Pool): „Kein Gear“ merkt nichts (stirbt nach rund 100 s, bevor die Karten zählen; 4,8 gegen 4,6
 und 2,9 gegen 3,3 Schaden je Sekunde). „Normales Gear“ verliert in der Krypta 14 % Schaden je
 Sekunde (16,3 → 14,1; erreichte Zeit 180 s → 162 s), im Friedhof 26 % (23,7 → 17,7; 219 s → 203 s).
+Ohne jede Rune (der Spieler direkt nach dem Update) wiegen die Karten schwerer: „Normales Gear“ ohne
+Rune macht in der Krypta 13,2 statt 19,2 Schaden je Sekunde (−32 %, 175 s statt 191 s), im Friedhof
+11,2 statt 19,1 (−41 %, 164 s statt 180 s). „Mittleres Gear“ ohne Rune schafft den Friedhof 1 mit
+und ohne Karten in 15 von 15 Läufen.
+
+**Die Dungeon-Spalten hängen an der Wahl der Runen, nicht nur am Balancing.** Krypta, 10 Läufe je
+Stufe, Endgear: mit den eingecheckten Runen (Einzelziel) 2 / 2 / 2 / 0 geschafft, mit Durchbohren,
+Schwere Glut und Schnelle Geschosse 9 / 5 / 7 / 10, mit dem Fächer 10 / 6 / 4 / 3. Deathknight-Gear
+schafft die Krypta mit keinem Aufbau (Blutpakt: 45 % weniger Leben). Eine empfohlene Stärke der
+Dungeon-Stufen lässt sich aus der Nachher-Tabelle deshalb nicht ableiten. Dazu kommt der neue Baum:
+„Normales Gear“ fiel von 189 auf 177, weil 14 Punkte im neuen Baum weniger bringen (Passivbaum
+20,2 % → 10,5 %).
+
+**Aufbauten im Knochenzepter (Blutpakt, ohne Preise)**, gegen den leeren Stab: Horde 2,29,
+Einzelziel 2,43, Ring 2,18, Fächer 3,04, Durchschlag 1,99, Explosion 2,91 (Mittel aus Boss und
+Dungeon). Das Leben, das der Blutpakt kostet, steckt nicht in diesen Zahlen.
 
 **Runen-Nachschub** (`tools/measure_rune_supply.gd -- 10 500`, Krypta): 0,09 bis 0,14 Runen je Lauf
 aus Truhen (0,5 bis 1,1 Truhen je Lauf). Die Figuren verlieren die meisten dieser Läufe, ein
