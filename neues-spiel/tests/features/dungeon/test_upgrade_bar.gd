@@ -21,7 +21,7 @@ func _build_bar() -> UpgradeBar:
 func _options(ids: Array[String]) -> Array[AbilityUpgradeOption]:
 	var options: Array[AbilityUpgradeOption] = []
 	for option_id in ids:
-		options.append(_abilities.get_upgrade(option_id))
+		options.append(FormerCardFixture.get_option(_abilities, option_id))
 	return options
 
 

@@ -96,8 +96,7 @@ func test_a_new_upgrade_says_new_and_a_chosen_one_names_the_next_stage() -> void
 
 func test_the_card_shows_the_strength_of_the_next_stage() -> void:
 	var overlay := _build_overlay()
-	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
-	var options: Array[AbilityUpgradeOption] = [abilities.get_upgrade("multi_shot")]
+	var options: Array[AbilityUpgradeOption] = [FormerCardFixture.build_multi_shot()]
 
 	overlay.show_choices(options, 4, {"multi_shot": 1} as Dictionary[String, int])
 

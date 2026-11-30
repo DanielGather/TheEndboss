@@ -8,19 +8,15 @@
 [ext_resource type="Texture2D" uid="uid://dq7o0t6d4lqyp" path="res://assets/upgrade_cards/feuersturm.png" id="bg_firestorm"]
 [ext_resource type="Texture2D" uid="uid://bkqfevmeu8glp" path="res://assets/upgrade_cards/flammendes_herz.png" id="bg_ember_heart"]
 [ext_resource type="Texture2D" uid="uid://41t8g3a1vub2" path="res://assets/upgrade_cards/funkenseele.png" id="bg_spark_souls"]
-[ext_resource type="Texture2D" uid="uid://cx36f0vt7eu20" path="res://assets/upgrade_cards/mehrfachschuss_feuerbaelle.png" id="bg_multi_shot"]
 [ext_resource type="Script" uid="uid://dui3vjyshnonb" path="res://src/config/dungeon/ability_def.gd" id="1_p24cg"]
 [ext_resource type="Resource" uid="uid://bxx3xp5m8oxou" path="res://src/config/dungeon/firewave_config.tres" id="2_cfsau"]
 [ext_resource type="Resource" uid="uid://d2bw1roh0t64d" path="res://src/config/dungeon/flame_cloak_config.tres" id="3_bfg8y"]
 [ext_resource type="Resource" uid="uid://b6e8jox6k5384" path="res://src/config/dungeon/meteor_shower_config.tres" id="4_odvn6"]
 [ext_resource type="Script" uid="uid://qqfbb5d7camm" path="res://src/config/dungeon/dungeon_abilities_config.gd" id="5_ab0oh"]
 [ext_resource type="Script" uid="uid://ccivsuy2yq3ny" path="res://src/config/dungeon/ability_upgrade_option.gd" id="6_qdvuu"]
-[ext_resource type="Script" uid="uid://cpwwaoiw0xii3" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="7_8grdp"]
 [ext_resource type="Script" uid="uid://c2xoitpt1mm2c" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="8_q4wd7"]
 [ext_resource type="Script" uid="uid://w1nundm50hsd" path="res://src/config/dungeon/damage_bonus_effect.gd" id="9_i4tq1"]
 [ext_resource type="Script" uid="uid://cchapgcuqw1bk" path="res://src/config/dungeon/flat_damage_bonus_effect.gd" id="10_jo6u1"]
-[ext_resource type="Script" uid="uid://dgb3emkctug53" path="res://src/config/dungeon/directional_ring_effect.gd" id="11_ummh7"]
-[ext_resource type="Script" uid="uid://deeks1ox2ufiy" path="res://src/config/dungeon/piercing_effect.gd" id="12_4g05h"]
 [ext_resource type="Script" uid="uid://7q6t3rkyvmq1" path="res://src/config/dungeon/unlock_ability_effect.gd" id="14_u7c3o"]
 [ext_resource type="Script" uid="uid://6psbq6jd3ypf" path="res://src/config/dungeon/flame_cloak_radius_boost_effect.gd" id="15_6khw1"]
 [ext_resource type="Script" uid="uid://datfq7xrhif0f" path="res://src/config/dungeon/meteor_shower_extra_strikes_effect.gd" id="16_0ck3l"]
@@ -71,29 +67,6 @@ display_name = "Feuerball"
 description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
 icon = "🔥"
 traits = SubResource("Resource_traits")
-
-[sub_resource type="Resource" id="G1"]
-script = ExtResource("7_8grdp")
-count = 2
-angle_offset_deg = 30.0
-
-[sub_resource type="Resource" id="G2"]
-script = ExtResource("7_8grdp")
-count = 2
-angle_offset_deg = 60.0
-
-[sub_resource type="Resource" id="O3"]
-script = ExtResource("6_qdvuu")
-id = "multi_shot"
-card_background = ExtResource("bg_multi_shot")
-label = "Mehrfachschuss"
-description = "Feuert zusätzliche Feuerbälle im Fächer ab: zwei auf Stufe 1, vier auf Stufe 2."
-scope = 2
-effect = SubResource("G1")
-later_stack_effects = Array[ExtResource("x_base")]([SubResource("G2")])
-rarity = 1
-required_tags = 1
-max_picks_per_run = 2
 
 [sub_resource type="Resource" id="G4"]
 script = ExtResource("8_q4wd7")
@@ -302,34 +275,6 @@ description = "Erhöht den Grundschaden der Fähigkeit um 0.5."
 scope = 2
 effect = SubResource("G12")
 max_picks_per_run = 2
-
-[sub_resource type="Resource" id="G14"]
-script = ExtResource("11_ummh7")
-tier_angles_deg = Array[PackedFloat64Array]([PackedFloat64Array(45, -45), PackedFloat64Array(90, -90), PackedFloat64Array(135, -135), PackedFloat64Array(180)])
-
-[sub_resource type="Resource" id="O15"]
-script = ExtResource("6_qdvuu")
-id = "fireball_directional_ring"
-label = "Feuerring"
-description = "Der Feuerball feuert zusätzlich in weitere Richtungen rund um das Ziel - mit jeder weiteren Wahl kommen mehr Richtungen hinzu, bis er rundum in alle 8 Richtungen schießt."
-scope = 2
-effect = SubResource("G14")
-rarity = 1
-max_picks_per_run = 4
-
-[sub_resource type="Resource" id="G16"]
-script = ExtResource("12_4g05h")
-additional_hits = 1
-
-[sub_resource type="Resource" id="O17"]
-script = ExtResource("6_qdvuu")
-id = "fireball_piercing"
-label = "Durchschlag"
-description = "Der Feuerball durchschlägt einen zusätzlichen Gegner, bevor er vergeht."
-scope = 2
-effect = SubResource("G16")
-rarity = 1
-max_picks_per_run = 3
 
 [sub_resource type="Resource" id="G20"]
 script = ExtResource("14_u7c3o")
@@ -967,4 +912,4 @@ meteor_shower = ExtResource("4_odvn6")
 firestorm = ExtResource("x_firestorm")
 ember_quake = ExtResource("x_ember_quake")
 world_blaze = ExtResource("x_world_blaze")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O3"), SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O15"), SubResource("O17"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])

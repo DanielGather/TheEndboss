@@ -86,7 +86,6 @@ func test_the_three_other_abilities_come_from_their_own_configs() -> void:
 
 func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_ids() -> void:
 	var expected_ids: Array[String] = [
-		"multi_shot",
 		"quick_cast",
 		"glowing_power",
 		"glowing_power_rare",
@@ -109,8 +108,6 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"deadly_force_epic",
 		"deadly_force_legendary",
 		"fireball_base_damage_boost",
-		"fireball_directional_ring",
-		"fireball_piercing",
 		"fire_wave",
 		"flame_cloak",
 		"unlock_meteor_shower",
@@ -205,25 +202,20 @@ func test_wide_flames_wait_for_an_area_or_an_aura() -> void:
 	assert_eq(wide_flames.required_tags, AbilityTag.Tag.AREA | AbilityTag.Tag.AURA)
 
 
-func test_multi_shot_is_rare_needs_a_projectile_and_adds_the_second_pair_at_60_degrees() -> void:
-	var multi_shot := _option("multi_shot")
-
-	assert_eq(multi_shot.rarity, UpgradeRarity.Rarity.RARE)
-	assert_eq(multi_shot.max_picks_per_run, 2)
-	assert_eq(multi_shot.required_tags, AbilityTag.Tag.PROJECTILE)
-	assert_eq(multi_shot.scope, AbilityUpgradeOption.Scope.FIREBALL)
-	var first := multi_shot.get_effect_for_stack(1) as AdditionalProjectilesEffect
-	var second := multi_shot.get_effect_for_stack(2) as AdditionalProjectilesEffect
-	assert_eq([first.count, first.angle_offset_deg, first.damage_multiplier], [2, 30.0, 1.0])
-	assert_eq([second.count, second.angle_offset_deg, second.damage_multiplier], [2, 60.0, 1.0])
+func test_the_three_cards_that_became_runes_are_gone() -> void:
+	# PRD Stäbe/Runen/Passivbaum 5.3: Mehrfachschuss, Durchschlag und Feuerring sind jetzt
+	# Unterstützungs-Runen (Mehrfachgeschoss, Durchbohren, Feuerring) und keine Karten mehr.
+	for former_id: String in ["multi_shot", "fireball_piercing", "fireball_directional_ring"]:
+		assert_null(_config.get_upgrade(former_id), former_id)
+	var runes := load("res://src/config/runes/rune_catalog.tres") as RuneCatalog
+	for rune_id: StringName in [&"multi_projectile", &"pierce", &"fire_ring"]:
+		assert_not_null(runes.get_support_rune(rune_id), rune_id)
 
 
 func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_planned() -> void:
 	# [id, Name, max. Stufen, Seltenheit]
 	var expected: Array = [
 		["fireball_base_damage_boost", "Grundschaden erhöhen", 2, UpgradeRarity.Rarity.COMMON],
-		["fireball_directional_ring", "Feuerring", 4, UpgradeRarity.Rarity.RARE],
-		["fireball_piercing", "Durchschlag", 3, UpgradeRarity.Rarity.RARE],
 	]
 	for entry: Array in expected:
 		var option := _option(entry[0])
@@ -233,25 +225,10 @@ func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_pla
 		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
 
 	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
-	assert_eq((_option("fireball_piercing").effect as PiercingEffect).additional_hits, 1)
 	# Aufsammelradius und Explosionsradius sind keine Level-up-Upgrades mehr (Daniel, 20.11.2026):
 	# der Magnet und der Schlüsselknoten Glutbersten im Passivbaum übernehmen.
 	assert_null(_config.get_upgrade("magnetism"))
 	assert_null(_config.get_upgrade("fireball_explosion"))
-
-
-func test_the_ring_has_the_four_tiers_of_the_reference() -> void:
-	# [45, -45], [90, -90], [135, -135], [180]; die Zahl der Wahlen ist die Zahl der Stufen.
-	var ring_option := _option("fireball_directional_ring")
-	var ring := ring_option.effect as DirectionalRingEffect
-
-	assert_eq(ring.tier_angles_deg.size(), 4)
-	assert_eq(ring.tier_angles_deg[0], PackedFloat64Array([45.0, -45.0]))
-	assert_eq(ring.tier_angles_deg[1], PackedFloat64Array([90.0, -90.0]))
-	assert_eq(ring.tier_angles_deg[2], PackedFloat64Array([135.0, -135.0]))
-	assert_eq(ring.tier_angles_deg[3], PackedFloat64Array([180.0]))
-	assert_eq(ring.damage_multiplier, 1.0)
-	assert_eq(ring_option.max_picks_per_run, ring.tier_angles_deg.size())
 
 
 func test_the_cloak_and_the_wave_have_five_stages_that_belong_to_their_ability() -> void:
