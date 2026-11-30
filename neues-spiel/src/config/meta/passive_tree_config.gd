@@ -40,6 +40,14 @@ extends Resource
 	"Gibt selbst nichts. In eine vergebene Fassung prägt " + "der Juwelier ein 1×1-Relikt."
 )
 
+## Wie eine Fassung in der Liste des Juweliers heißt. Platzhalter: {name} = `socket_name`, {first}
+## und {second} = die großen Knoten der beiden Cluster. Beispiel: "Fassung: Wucht – Zielwasser".
+@export var socket_label_format: String = "{name}: {first} – {second}"
+## Zusatz hinter einer Fassung, die nicht vergeben ist, aber noch ein Relikt trägt.
+@export var socket_unallocated_suffix: String = " (nicht vergeben, wirkt nicht)"
+## Grund in der Relikt-Liste des Juweliers, warum ein großes Relikt nicht in eine Fassung passt.
+@export var socket_only_small_text: String = "passt nicht in eine Fassung"
+
 @export_group("Anordnung")
 ## Abstand der Cluster-Mitten vom Start je Ring in Einheiten (Index 0 = innerer Ring), jeder
 ## größer als 0. Beispiel: 520, 900, 1290.
@@ -63,6 +71,26 @@ func find_cluster(cluster_id: StringName) -> PassiveClusterDef:
 		if cluster != null and cluster.id == cluster_id:
 			return cluster
 	return null
+
+
+## Der Name einer Fassung für Listen ("Fassung: Wucht – Zielwasser"); leer, wenn es sie nicht gibt.
+func describe_socket(socket_id: StringName) -> String:
+	for socket in sockets:
+		if socket == null or socket.id != socket_id or socket.between_cluster_ids.size() != 2:
+			continue
+		var first := find_cluster(socket.between_cluster_ids[0])
+		var second := find_cluster(socket.between_cluster_ids[1])
+		return (
+			socket_label_format
+			. format(
+				{
+					"name": socket_name,
+					"first": first.notable_name if first != null else "",
+					"second": second.notable_name if second != null else "",
+				}
+			)
+		)
+	return ""
 
 
 ## Der Sektor oder `null`.

@@ -778,7 +778,8 @@ func upgrade_space(container_id: String) -> Outcome:
 	return plan
 
 
-## Die Relikte der Items im aktiven Raster für einen Dungeon-Lauf (PRD_Sockel_Praegen 7), wie
+## Die Relikte der Items im aktiven Raster und der vergebenen Fassungen des Passivbaums für einen
+## Dungeon-Lauf (PRD_Sockel_Praegen 7, PRD Stäbe/Runen/Passivbaum 7.7), wie
 ## `get_active_artwork_effects`: gleiche nur einmal (bester Wurf), nicht passende wirken nicht. Der
 ## Bosskampf fragt das nie.
 func get_active_relics() -> RelicEffectSet:
@@ -805,6 +806,9 @@ func get_active_relics() -> RelicEffectSet:
 						sockets.fits[index]
 					)
 				)
+	candidates.append_array(
+		TreeSockets.collect_active(get_relics(), get_allocated_passive_nodes(), game_content)
+	)
 	return RelicEffectSet.build(candidates)
 
 

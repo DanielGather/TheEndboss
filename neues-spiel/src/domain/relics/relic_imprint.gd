@@ -7,6 +7,7 @@ extends RefCounted
 ##   - Umprägen: ein geprägtes Relikt mit unverändertem Wurf auf ein anderes Item mit genug freien
 ##     Sockeln; kostet Barren, keine XP.
 ##   - Leeren: ein geprägtes Relikt zerstören, kostenlos.
+## Ziel kann auch eine vergebene Fassung des Passivbaums sein (`TreeSockets`, nur 1×1-Relikte).
 ## Rein; `GameState` führt aus und speichert. `is_free` (Dev-Schalter) lässt die Kosten weg.
 
 
@@ -38,6 +39,11 @@ static func plan_imprint(
 			ErrorCodes.RELIC_IMPRINT_UNKNOWN_RELIC, "Dieses Relikt gibt es nicht."
 		)
 	var relic := game_content.relics.get_relic(relic_entry.item_id)
+	var tree_check := TreeSockets.check_target(
+		item_instance_id, save_data.meta_progression.passive_node_ids, relic.socket_cost()
+	)
+	if not tree_check.is_ok:
+		return tree_check
 	if replaced_index >= sockets.minted.size():
 		return Outcome.failure(
 			ErrorCodes.RELIC_IMPRINT_UNKNOWN_SOCKET, "Diesen Sockel gibt es nicht."
@@ -84,6 +90,11 @@ static func plan_remint(
 	if target == null or target_instance_id == source_instance_id:
 		return Outcome.failure(ErrorCodes.RELIC_IMPRINT_UNKNOWN_ITEM, "Wähle ein anderes Item.")
 	var minted := source.minted[minted_index]
+	var tree_check := TreeSockets.check_target(
+		target_instance_id, save_data.meta_progression.passive_node_ids, source.costs[minted_index]
+	)
+	if not tree_check.is_ok:
+		return tree_check
 	if target.get_free() < source.costs[minted_index]:
 		return Outcome.failure(
 			ErrorCodes.RELIC_IMPRINT_NO_SOCKET,
@@ -164,10 +175,13 @@ static func clear_socket(
 	)
 
 
-## Die Sockel einer Instanz in irgendeinem Container, oder `null`, wenn es sie nicht gibt.
+## Die Sockel einer Instanz in irgendeinem Container oder einer Fassung des Passivbaums
+## (`TreeSockets`), oder `null`, wenn es sie nicht gibt.
 static func _sockets_of(
 	save_data: SaveData, instance_id: String, game_content: GameContent
 ) -> ItemSockets:
+	if TreeSockets.is_holder(instance_id):
+		return TreeSockets.sockets_of(instance_id, save_data.meta_progression.relics, game_content)
 	var grid_entry := save_data.holdings.find_entry(instance_id)
 	if grid_entry == null:
 		return null

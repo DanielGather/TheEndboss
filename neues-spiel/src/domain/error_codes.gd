@@ -240,3 +240,7 @@ const PASSIVE_NO_POINTS: String = "PASSIVE_NO_POINTS"
 const PASSIVE_NODE_NOT_ALLOCATED: String = "PASSIVE_NODE_NOT_ALLOCATED"
 const PASSIVE_NODE_IS_START: String = "PASSIVE_NODE_IS_START"
 const PASSIVE_REFUND_DISCONNECTS: String = "PASSIVE_REFUND_DISCONNECTS"
+## Eine Fassung des Passivbaums nimmt erst ein Relikt an, wenn ihr Knoten vergeben ist.
+const PASSIVE_SOCKET_NOT_ALLOCATED: String = "PASSIVE_SOCKET_NOT_ALLOCATED"
+## In eine Fassung des Passivbaums passt nur ein 1×1-Relikt.
+const RELIC_TOO_LARGE_FOR_TREE_SOCKET: String = "RELIC_TOO_LARGE_FOR_TREE_SOCKET"

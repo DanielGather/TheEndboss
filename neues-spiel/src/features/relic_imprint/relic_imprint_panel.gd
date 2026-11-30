@@ -117,13 +117,13 @@ func _is_free() -> bool:
 
 func _drop_vanished_selection() -> void:
 	var holdings := GameState.save_data.holdings
-	if holdings.find_entry(_selected_item_id) == null:
+	if not _holder_exists(_selected_item_id):
 		_selected_item_id = ""
 		_overwrite_index = NO_INDEX
 		_remint_index = NO_INDEX
 	if holdings.find_entry(_selected_relic_id) == null:
 		_selected_relic_id = ""
-	if holdings.find_entry(_remint_target_id) == null:
+	if not _holder_exists(_remint_target_id):
 		_remint_target_id = ""
 
 
@@ -146,14 +146,39 @@ func _fill_items() -> void:
 		)
 		item_button.pressed.connect(select_item.bind(grid_entry.instance_id))
 		_item_list.add_child(item_button)
+	_fill_tree_sockets()
 	if _item_list.get_child_count() == 0:
 		_item_list.add_child(_dim_label(_config().no_items_text))
 	_hint_label.visible = _remint_index != NO_INDEX
 	if _remint_index != NO_INDEX:
-		var source := _sockets_of(GameState.save_data.holdings.find_entry(_selected_item_id))
+		var source := _sockets_of_id(_selected_item_id)
 		_hint_label.text = _config().remint_hint_format.format(
 			{"relic": SocketPips.describe_minted(source.minted[_remint_index], game_content)}
 		)
+
+
+## Die Fassungen des Passivbaums stehen unter den Items (PRD Stäbe/Runen/Passivbaum 7.7): jede
+## vergebene, dazu jede, die noch ein Relikt trägt.
+func _fill_tree_sockets() -> void:
+	var tree_config := GameState.game_content.passive_tree
+	if tree_config == null:
+		return
+	var allocated := GameState.get_allocated_passive_nodes()
+	for socket in tree_config.sockets:
+		var holder := TreeSockets.holder_id(socket.id)
+		var sockets := _sockets_of_id(holder)
+		var is_allocated := TreeSockets.is_allocated(holder, allocated)
+		if not is_allocated and sockets.minted.is_empty():
+			continue
+		if _free_only_check.button_pressed and (not is_allocated or sockets.get_free() == 0):
+			continue
+		var socket_button := Button.new()
+		socket_button.toggle_mode = true
+		socket_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		socket_button.text = "%s  %s" % [_holder_name(holder), _pip_text(sockets)]
+		socket_button.button_pressed = holder == _selected_item_id or holder == _remint_target_id
+		socket_button.pressed.connect(select_item.bind(holder))
+		_item_list.add_child(socket_button)
 
 
 func _fill_relics() -> void:
@@ -204,6 +229,8 @@ func _misfit_reason(relic_instance_id: String, relic: RelicDef) -> String:
 	var check := GameState.check_imprint_relic(
 		_selected_item_id, relic_instance_id, _overwrite_index, true
 	)
+	if check.code == ErrorCodes.RELIC_TOO_LARGE_FOR_TREE_SOCKET:
+		return GameState.game_content.passive_tree.socket_only_small_text
 	if check.code != ErrorCodes.RELIC_IMPRINT_NO_SOCKET:
 		return ""
 	return _config().needs_sockets_format.format({"count": str(relic.socket_cost())})
@@ -211,15 +238,14 @@ func _misfit_reason(relic_instance_id: String, relic: RelicDef) -> String:
 
 func _fill_detail() -> void:
 	_clear(_socket_rows)
-	var grid_entry := GameState.save_data.holdings.find_entry(_selected_item_id)
-	_imprint_button.visible = grid_entry != null
-	if grid_entry == null:
+	var sockets := _sockets_of_id(_selected_item_id)
+	_imprint_button.visible = sockets != null
+	if sockets == null:
 		_detail_name.text = ""
 		_dev_clear_button.disabled = true
 		return
 	_dev_clear_button.disabled = false
-	_detail_name.text = _item_name(grid_entry)
-	var sockets := _sockets_of(grid_entry)
+	_detail_name.text = _holder_name(_selected_item_id)
 	for line in SocketPips.build_lines(sockets, GameState.game_content):
 		_socket_rows.add_child(_dim_label(line))
 	for index in sockets.minted.size():
@@ -265,13 +291,13 @@ func _update_action_button() -> void:
 		var remint_check := GameState.check_remint_relic(
 			_selected_item_id, _remint_index, _remint_target_id, _is_free()
 		)
-		var target := GameState.save_data.holdings.find_entry(_remint_target_id)
+		var has_target := _holder_exists(_remint_target_id)
 		_imprint_button.text = (
 			config
 			. remint_confirm_format
 			. format(
 				{
-					"item": _item_name(target) if target != null else "…",
+					"item": _holder_name(_remint_target_id) if has_target else "…",
 					"cost": _cost_text(remint_check),
 				}
 			)
@@ -339,7 +365,7 @@ func _on_remint_pressed(index: int) -> void:
 
 
 func _on_clear_pressed(index: int) -> void:
-	var sockets := _sockets_of(GameState.save_data.holdings.find_entry(_selected_item_id))
+	var sockets := _sockets_of_id(_selected_item_id)
 	_ask(
 		sockets.minted[index],
 		func() -> void:
@@ -388,6 +414,29 @@ func _hide_confirm() -> void:
 func _report(outcome: Outcome) -> void:
 	_feedback_label.text = "" if outcome.is_ok else outcome.message
 	AudioService.play(SoundEvent.Id.CRAFT_DONE if outcome.is_ok else SoundEvent.Id.UI_DENY)
+
+
+## Gibt es diesen Träger (ein Item oder eine Fassung des Passivbaums)?
+func _holder_exists(holder_id: String) -> bool:
+	return _sockets_of_id(holder_id) != null
+
+
+## Die Sockel eines Trägers: eines Items oder einer Fassung des Passivbaums; `null` ohne Träger.
+func _sockets_of_id(holder_id: String) -> ItemSockets:
+	if TreeSockets.is_holder(holder_id):
+		return TreeSockets.sockets_of(holder_id, GameState.get_relics(), GameState.game_content)
+	return _sockets_of(GameState.save_data.holdings.find_entry(holder_id))
+
+
+## Der Name eines Trägers für Listen und Knöpfe.
+func _holder_name(holder_id: String) -> String:
+	if not TreeSockets.is_holder(holder_id):
+		return _item_name(GameState.save_data.holdings.find_entry(holder_id))
+	var tree_config := GameState.game_content.passive_tree
+	var socket_name := tree_config.describe_socket(holder_id.trim_prefix(TreeSockets.HOLDER_PREFIX))
+	if TreeSockets.is_allocated(holder_id, GameState.get_allocated_passive_nodes()):
+		return socket_name
+	return socket_name + tree_config.socket_unallocated_suffix
 
 
 func _sockets_of(grid_entry: GridItemEntry) -> ItemSockets:
