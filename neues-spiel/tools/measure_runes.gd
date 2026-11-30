@@ -152,6 +152,16 @@ func _collect_build_pairs() -> void:
 			runes.append([rune_id, _content.runes.config.max_level])
 		_add_pair(build_name, plain, _fighter(BUILD_STAFF_ID, runes))
 	staff.staff_trait = staff_trait
+	# Dieselben Aufbauten mit der Eigenschaft des Stabs (Blutpakt: ohne Preise), gegen denselben
+	# leeren Stab. Das Leben, das der Blutpakt kostet, zeigt diese Messung nicht (die Figur ist
+	# unverwundbar); es steht als Faktor auf das Leben in der Stärke.
+	for build_name in BUILD_RUNES:
+		var runes: Array = []
+		for rune_id: StringName in BUILD_RUNES[build_name]:
+			runes.append([rune_id, _content.runes.config.max_level])
+		_add_pair(
+			"%s %s" % [staff_trait.display_name, build_name], plain, _fighter(BUILD_STAFF_ID, runes)
+		)
 
 
 func _measure() -> void:
@@ -190,7 +200,7 @@ func _measure() -> void:
 		var dungeon := _ratio(with[1], without[1])
 		var mean := boss if _dungeon_runs == 0 else (boss + dungeon) / 2.0
 		print("| %s | %.3f | %.3f | %.3f |" % [pair_name, boss, dungeon, mean])
-		if BUILD_RUNES.has(pair_name) and _dungeon_runs > 0:
+		if (BUILD_RUNES.has(pair_name) or pair_name.contains(" Aufbau ")) and _dungeon_runs > 0:
 			build_strengths.append(dungeon)
 	if build_strengths.is_empty():
 		return
