@@ -64,10 +64,10 @@ theme_override_constants/margin_bottom = 16
 [node name="TreeRow" type="HBoxContainer" parent="Content/TreeFrame/TreeMargin"]
 layout_mode = 2
 theme_override_constants/separation = 24
+alignment = 1
 
 [node name="TreeColumn" type="VBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow"]
 layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="TreeTitleLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
 unique_name_in_owner = true
@@ -75,54 +75,71 @@ layout_mode = 2
 horizontal_alignment = 1
 theme_type_variation = &"DetailTitleLabel"
 
-[node name="KillsLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="NextRankBar" type="ProgressBar" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(520, 0)
-size_flags_horizontal = 4
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="NextRankLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
 [node name="Glyph" type="Container" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 6
+size_flags_horizontal = 4
 size_flags_vertical = 3
 script = ExtResource("4_glyph")
 
-[node name="RespecHintLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
+[node name="DebugBox" type="VBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
 
-[node name="DevRow" type="HBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn"]
+[node name="DevToggle" type="Button" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn/DebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="DevRow" type="HBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/TreeColumn/DebugBox"]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="SideColumn" type="VBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow"]
 custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_constants/separation = 12
 
 [node name="DetailPanel" type="PanelContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn"]
-custom_minimum_size = Vector2(380, 360)
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("detail_panel")
 
 [node name="DetailBox" type="VBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel"]
+layout_mode = 2
+
+[node name="ProgressHeadingLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="KillsLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NextRankBar" type="ProgressBar" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="NextRankLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="RespecHintLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="DetailSeparator" type="HSeparator" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="DetailTitleLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
@@ -154,15 +171,28 @@ layout_mode = 2
 theme_type_variation = &"DangerLabel"
 autowrap_mode = 3
 
-[node name="PendingLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn"]
+[node name="PickHintLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
+theme_type_variation = &"DimLabel"
+theme_override_font_sizes/font_size = 17
+autowrap_mode = 3
 
-[node name="ConfirmButton" type="Button" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn"]
+[node name="ConfirmRow" type="HBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ConfirmButton" type="Button" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/ConfirmRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
+
+[node name="CostLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/ConfirmRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
 
 [node name="EncyclopediaButton" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn" instance=ExtResource("90_enc")]
 unique_name_in_owner = true
