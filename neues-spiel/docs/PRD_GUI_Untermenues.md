@@ -265,7 +265,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | Paket | Plan freigegeben | Umgesetzt | Freigegeben |
 |---|---|---|---|
 | P1 Charakter | ☑ 30.11. | ☑ 30.11. | ☑ 01.12. |
-| P2 Shop | ☐ | ☐ | ☐ |
+| P2 Shop | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P3 Talente | ☐ | ☐ | ☐ |
 | P4 Schmelzofen | ☐ | ☐ | ☐ |
 | P5 Schmiede | ☐ | ☐ | ☐ |
@@ -284,3 +284,5 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P18 Patchnotes | ☐ | ☐ | ☐ |
 
 **P1, Nachbesserung (30.11.):** A „Rune wählen“ als Fenster und B feste Gliederung des Verbessern-Fensters umgesetzt (Commits 5a5fc616, 64a4a8df) und von Daniel als „sieht sehr gut aus“ abgenommen. C, der Item-Tooltip in Blöcken, am 01.12. umgesetzt (Commits 5513f08f, d64d3f10) und abgenommen. P1 ist damit freigegeben; P2 beginnt erst auf Daniels Ansage.
+
+**P2 (01.12.):** Shop umgesetzt (Commits 160a431a, 1c9f20b5) und von Daniel freigegeben.
