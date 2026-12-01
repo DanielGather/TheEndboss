@@ -139,8 +139,7 @@ func test_without_a_click_the_detail_area_asks_for_one() -> void:
 	var screen := _build_screen()
 
 	assert_eq(
-		_text(screen, "DetailTitleLabel"),
-		"Linksklick wählt ein Talent aus, Rechtsklick wählt es ab."
+		_text(screen, "PickHintLabel"), "Linksklick wählt ein Talent aus, Rechtsklick wählt es ab."
 	)
 	assert_true(_confirm_button(screen).disabled)
 
@@ -181,8 +180,8 @@ func test_an_unreachable_node_names_the_way_and_cannot_be_chosen() -> void:
 func test_the_dev_tools_exist_only_in_a_debug_build() -> void:
 	start_game_with(_with_fireball(0))
 
-	assert_false((_build_screen(false).get_node("%DevRow") as Control).visible)
-	assert_true((_build_screen(true).get_node("%DevRow") as Control).visible)
+	assert_false((_build_screen(false).get_node("%DebugBox") as Control).visible)
+	assert_true((_build_screen(true).get_node("%DebugBox") as Control).visible)
 
 
 func test_the_dev_tools_add_kills_unlock_every_rank_and_reset() -> void:
@@ -242,8 +241,8 @@ func test_switching_shows_its_price_and_needs_the_gold() -> void:
 
 	screen.select_node(0, 1)
 
-	assert_eq(_confirm_button(screen).text, "Talente bestätigen (1 Gold)")
-	assert_eq(_text(screen, "PendingLabel"), "Du hast 0 Gold.")
+	assert_eq(_confirm_button(screen).text, "Es fehlen 1 Gold")
+	assert_eq(_text(screen, "CostLabel"), "Kosten: 1 Gold · du hast 0")
 	assert_true(_confirm_button(screen).disabled)
 
 	GameState.earn_gold(1)

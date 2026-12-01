@@ -202,7 +202,8 @@ func _draw_rank_labels() -> void:
 			_config.rank_label_format.format({"rank": rank_index + 1}),
 			_config.locked_format.format({"kills": threshold}),
 		]
-		var baseline := Vector2(0.0, _center_of(rank_index, 0).y)
+		var baseline := Vector2(_config.rank_label_track_padding_px, _center_of(rank_index, 0).y)
+		_draw_rank_track(font, font_size, lines, baseline)
 		for line in lines:
 			draw_string(
 				font,
@@ -214,6 +215,16 @@ func _draw_rank_labels() -> void:
 				_config.rank_label_color
 			)
 			baseline.y += font.get_height(font_size)
+
+
+## Die abgedunkelte Spur unter den Zeilen einer Rang-Beschriftung (PRD GUI-Untermenüs P3).
+func _draw_rank_track(font: Font, font_size: int, lines: Array[String], baseline: Vector2) -> void:
+	var width := 0.0
+	for line in lines:
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var top_left := baseline - Vector2(0.0, font.get_ascent(font_size))
+	var track := Rect2(top_left, Vector2(width, font.get_height(font_size) * lines.size()))
+	draw_rect(track.grow(_config.rank_label_track_padding_px), _config.rank_label_track_color)
 
 
 ## Gilt der Knoten mit dieser Nummer (siehe `MasteryGlyphLayout`) als gewählt? Der Startknoten
