@@ -152,9 +152,9 @@ extends Resource
 @export_group("Tooltip")
 ## Kantenlänge des Symbols neben dem Namen im Tooltip.
 @export var tooltip_icon_size_px: int = 24
-## Breite, ab der die abgesetzte Zeile im Infokasten umbricht (die Eigenschaft eines Stabs), in
-## Pixeln.
-@export var tooltip_accent_line_width_px: int = 360
+## Breite, ab der eine Zeile im Infokasten umbricht (Beschreibung, Eigenschaften, Fuß), in Pixeln.
+## Kürzere Zeilen bleiben so schmal, wie sie sind.
+@export var tooltip_max_width_px: int = 360
 ## Zeile "Kategorie · Größe" im Infokasten; `{category}` und `{size}` (z. B. "2×3").
 @export var tooltip_category_format: String = "{category} · {size}"
 ## Kategorie einer Ausrüstung (Kopf, Brust, Beine, Waffe, Schultern, Hände, Füße).
@@ -269,6 +269,7 @@ func validate() -> Array[String]:
 		"cell_icon_size_px": cell_icon_size_px,
 		"upgrade_badge_font_size_px": upgrade_badge_font_size_px,
 		"tooltip_icon_size_px": tooltip_icon_size_px,
+		"tooltip_max_width_px": tooltip_max_width_px,
 		"label_font_size_px": label_font_size_px,
 		"label_single_cell_font_size_px": label_single_cell_font_size_px,
 		"short_label_max_cells": short_label_max_cells,

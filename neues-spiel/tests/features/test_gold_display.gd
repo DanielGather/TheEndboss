@@ -29,3 +29,4 @@ func test_the_storage_shows_gold_and_the_tooltip_the_value() -> void:
 
 	var items := grids.get_node("%StorageBoard").get_node("%Items")
 	assert_eq((items.get_child(0) as GridItemView).sale_line, "Verkaufswert: 6 Gold")
+	assert_eq((items.get_child(0) as GridItemView).sale_color, Color("f2b84b"), "Goldfarbe")

@@ -82,7 +82,7 @@ func test_the_smelter_shows_the_marker_the_stripes_and_the_hint_to_open() -> voi
 
 	assert_eq(station_view.marker_text, "⚒")
 	assert_true(station_view.has_stripes)
-	assert_has(station_view.extra_tooltip_lines, "Doppelklick oder Rechtsklick öffnet")
+	assert_has(station_view.hint_tooltip_lines, "Doppelklick oder Rechtsklick öffnet")
 
 
 func test_a_right_click_and_a_double_click_ask_to_open_the_smelter() -> void:
