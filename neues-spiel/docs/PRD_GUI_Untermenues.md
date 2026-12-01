@@ -156,7 +156,7 @@ Abgeleitet aus dem Skill `ui-ux-pro-max` (UX-Regeln Fokus, Bestätigung, Farbe-n
 
 ### 4.6 Stationsfenster (Taschen, Schmelzofen, Schmiede, Juwelier)
 - Ein gemeinsamer Rahmen für alle Stationen; Rezeptliste **gruppiert** (Schmiede: nach Material, darin nach Slot; Juwelier: nach Art), gesperrte Rezepte mit Schloss + „ab Lvl X“, erstes herstellbares Rezept vorgewählt; Hauptaktion „Herstellen/Schmelzen“ fest unten rechts im Detail mit Menge daneben.
-- **Akzeptanz (vorläufig, wird nach dem Ist-Bild zu Beginn von P4 festgelegt):** nie leerer Detailbereich beim Öffnen; Liste per Pfeiltasten durchlaufbar, Enter stellt her; gesperrt nicht nur über Grauton erkennbar. P4 (Schmelzofen) legt den gemeinsamen Rahmen fest, P5–P7 übernehmen ihn.
+- **Akzeptanz (festgelegt mit P4, 01.12.):** Gemeinsamer Rahmen: oben Berufszeile und rechts der Enzyklopädie-Knopf der Station; genau eine Hauptaktion (`PrimaryButton`) ganz rechts in der Aktionszeile, Nebenaktionen links; jeder gesperrte Knopf nennt den Grund (Hauptaktion im Text, sonst Tooltip), nicht nur über Grauton; ein leerer Zustand nennt den nächsten Schritt; beim Öffnen liegt der Fokus auf der Hauptaktion oder, wenn sie gesperrt ist, auf dem nächsten sinnvollen Schritt, Enter löst ihn aus. Für Rezeptlisten (P5, P6) zusätzlich: erstes herstellbares Rezept vorgewählt (nie leerer Detailbereich), Liste per Pfeiltasten durchlaufbar, gruppiert, gesperrte Rezepte mit Schloss und „ab Lvl X“. Der Schmelzofen hat keine Rezeptliste (Fächer statt Rezepte).
 
 ### 4.7 Runen im Stab, Prägen
 - Im Rahmen von `UiModal`; feste Mindestgrößen durch Container-Größen ersetzen, wo sie Skalierung brechen.
@@ -267,7 +267,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P1 Charakter | ☑ 30.11. | ☑ 30.11. | ☑ 01.12. |
 | P2 Shop | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P3 Talente | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
-| P4 Schmelzofen | ☐ | ☐ | ☐ |
+| P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☐ |
 | P5 Schmiede | ☐ | ☐ | ☐ |
 | P6 Juwelier | ☐ | ☐ | ☐ |
 | P7 Taschen | ☐ | ☐ | ☐ |
