@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Der Infokasten eines Items ist in Blöcke gegliedert, die eine dünne Linie trennt: Name mit „Art · Größe“, Werte, Beschreibung, Eigenschaften (Qualität, Sockel, Runenplätze, Rahmen, Inhalt einer Tasche) und unten der Verkaufswert in Goldfarbe mit den Bedienhinweisen. Lange Zeilen brechen um, statt den Kasten sehr breit zu machen, und Taschen, Stationen und Rahmen zeigen nicht mehr „Keine Werte“
 - Neu: Ein Klick auf einen Runenplatz öffnet das Fenster „Rune wählen“. Es zeigt nur die Runen, die in diesen Platz passen, mit Stufe, Anzahl und Wirkung; ein Klick setzt die Rune ein oder tauscht sie in einem Schritt gegen die, die dort steckt. „Herausnehmen“ leert den Platz, „Verschmelzen“ steht in der Zeile der Rune. Die lange Runenliste mit Filtern im Verbessern-Fenster entfällt, Runen lassen sich nicht mehr auf einen Platz ziehen
 - Geändert: Alle Runenplätze eines Stabs sind gleich groß und beschriftet („Fertigkeit“, „Unterstützung 1“ …). „Runen im Stab“ öffnet ein Fenster in der Mitte wie die anderen Fenster
 - Geändert: Das Verbessern-Fenster ist fest gegliedert: Name nur einmal mit „Art · Größe“ darunter, die Stufe mit Marken (●●○), die Werte als „jetzt → danach“, die Kosten als „2 nötig · 30 da“ mit einem breiten Knopf „Verbessern“, bei einem Stab die Runen, dann „Weitere Aktionen“ (Einschmelzen, Verkaufen) und ganz unten Zerstören. Unten führt ein Knopf zur Enzyklopädie-Seite „Verbessern“
