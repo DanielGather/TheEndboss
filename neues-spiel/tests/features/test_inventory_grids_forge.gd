@@ -312,3 +312,21 @@ func test_the_info_button_shows_the_tiers_without_chances() -> void:
 	assert_eq(box.get_tier_rows()[0].size(), 2)
 	button.pressed.emit()
 	assert_true(content.get_quality_info_popup().visible)
+
+
+func test_the_info_tooltip_fits_on_the_screen_and_the_window_keeps_the_explanations() -> void:
+	# Fehler 01.12.: Alle Kunstwerk-Effekte mit Erklärung machten den Tooltip über 2000 Pixel hoch.
+	# Der Tooltip zeigt die Effekte nur mit Name und Chance und sagt, dass ein Klick alles zeigt.
+	start_with_forge()
+	var content := _open_forge(_build_grids())
+	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
+
+	var tooltip := button._make_custom_tooltip("") as QualityInfoBox
+	add_child_autofree(tooltip)
+	assert_lt(tooltip.get_combined_minimum_size().y, 1000.0)
+	assert_string_contains(tooltip.get_hint_texts()[-1], "Klick auf „i“")
+
+	button.pressed.emit()
+	var scroll := content.get_quality_info_popup().get_child(0)
+	var window_box := scroll.get_child(0) as QualityInfoBox
+	assert_gt(window_box.get_combined_minimum_size().y, 1000.0, "mit allen Erklärungen")

@@ -10,7 +10,15 @@ extends Button
 var tooltip_factory: Callable = Callable()
 
 
+## Die Box wird kurz an diesem (sichtbaren) Knopf angeordnet (`TooltipLayout`), bevor Godot sie ins
+## noch versteckte Popup legt; dort ordnen Container nicht an, Godot mäße ihre umbrechenden Zeilen
+## ohne Breite und das Popup würde bildschirmhoch.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	if not tooltip_factory.is_valid():
 		return null
-	return tooltip_factory.call()
+	var box := tooltip_factory.call() as Control
+	if box != null:
+		add_child(box)
+		TooltipLayout.settle(box)
+		remove_child(box)
+	return box

@@ -10,6 +10,10 @@ extends PanelContainer
 ## Kein Rezept gewählt: die Tabelle zeigt nur die Boni, keine Chancen.
 const NO_RECIPE: int = -1
 
+## Im Tooltip: die Effekte nur mit Name und Chance, keine Rahmen-Typen, dazu ein Hinweis aufs
+## Fenster (sonst würde der Tooltip höher als der Bildschirm). Vor `show_info` setzen.
+var is_compact: bool = false
+
 var _tier_rows: Array[Array] = []
 var _effect_entries: Array[Array] = []
 var _frame_type_entries: Array[Array] = []
@@ -57,6 +61,8 @@ func show_info(
 		)
 	)
 	_effects_hint_label.text = config.info_effects_hint
+	if is_compact:
+		_effects_hint_label.text += " " + config.info_tooltip_hint
 	_show_effects(effect_pool if effect_pool != null else game_content.artwork_effect_pool, config)
 	_show_frame_types(frame_types, config)
 
@@ -93,7 +99,7 @@ func get_frame_rules_text() -> String:
 func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> void:
 	_clear_children(_frame_type_list)
 	_frame_type_entries.clear()
-	var has_types := frame_types != null
+	var has_types := frame_types != null and not is_compact
 	_frames_heading.visible = has_types
 	_frame_type_list.visible = has_types
 	_frames_hint_label.visible = has_types
@@ -176,6 +182,7 @@ func _show_effects(pool: ArtworkEffectPool, config: QualityConfig) -> void:
 		var description_label := Label.new()
 		description_label.text = effect.describe()
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description_label.visible = not is_compact
 		effect_cell.add_child(description_label)
 		_effect_list.add_child(effect_cell)
 

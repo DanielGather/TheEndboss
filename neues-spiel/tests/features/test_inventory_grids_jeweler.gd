@@ -253,3 +253,20 @@ func test_a_crafted_frame_names_its_type_in_the_toast() -> void:
 		_manager(grids).get_toast().get_message(),
 		"Kupferner Keilrahmen hergestellt – Typ: %s" % type_name
 	)
+
+
+func test_the_info_tooltip_fits_on_the_screen_and_the_window_keeps_the_frame_rules() -> void:
+	# Fehler 01.12.: Effekte und Rahmen-Typen mit Erklärung machten den Tooltip über 1700 Pixel hoch.
+	# Der Tooltip nennt die Effekte nur mit Name; Erklärungen und Rahmen zeigt das Fenster.
+	start_with_jeweler()
+	var content := _open_jeweler(_build_grids())
+	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
+
+	var tooltip := button._make_custom_tooltip("") as QualityInfoBox
+	add_child_autofree(tooltip)
+	assert_lt(tooltip.get_combined_minimum_size().y, 1000.0)
+	assert_eq(tooltip.get_frame_type_entries().size(), 0, "die Rahmen stehen im Fenster")
+
+	button.pressed.emit()
+	var window_box := content.get_quality_info_popup().get_child(0).get_child(0) as QualityInfoBox
+	assert_ne(window_box.get_frame_rules_text(), "")

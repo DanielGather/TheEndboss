@@ -74,7 +74,8 @@ func _open_recipe_picker(choices: Array[RecipeChoice], on_chosen: Callable) -> v
 
 
 ## Das "i" der Qualität (PRD Crafting-Qualität 7.1): beim Darüberfahren die Übersicht der
-## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`), per Klick als Fenster. `skill` ist der
+## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`, kompakt ohne Effekt-Erklärungen), per
+## Klick als Fenster mit allen Erklärungen. `skill` ist der
 ## Beruf der Station (Level und Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe.
 func _add_quality_info_button(parent: Control, skill: Skills.SkillType) -> InfoButton:
 	var quality_config := GameState.game_content.quality_config
@@ -83,7 +84,7 @@ func _add_quality_info_button(parent: Control, skill: Skills.SkillType) -> InfoB
 	button.text = quality_config.info_button_text
 	button.tooltip_text = quality_config.info_title
 	button.custom_minimum_size = Vector2.ONE * QUALITY_INFO_BUTTON_MIN_SIZE_PX
-	button.tooltip_factory = _build_quality_info_box.bind(skill)
+	button.tooltip_factory = _build_quality_info_box.bind(skill, true)
 	button.pressed.connect(_on_quality_info_pressed.bind(skill))
 	parent.add_child(button)
 	return button
@@ -110,8 +111,9 @@ func _get_quality_info_frame_types() -> FrameTypeConfig:
 	return null
 
 
-func _build_quality_info_box(skill: Skills.SkillType) -> Control:
+func _build_quality_info_box(skill: Skills.SkillType, is_compact: bool = false) -> Control:
 	var box := QualityInfoBoxScene.instantiate() as QualityInfoBox
+	box.is_compact = is_compact
 	box.ready.connect(
 		box.show_info.bind(
 			GameState.game_content,

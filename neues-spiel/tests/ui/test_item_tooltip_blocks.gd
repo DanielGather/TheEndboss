@@ -5,6 +5,8 @@ extends GutTest
 # (Stab-Eigenschaft, Qualität, Sockel, Rahmen, Tascheninhalt) und Fuß (Verkaufswert in Goldfarbe,
 # Bedienhinweise, „Alt halten“). Ein leerer Block fällt samt Linie weg. „Keine Werte“ steht nur bei
 # Ausrüstung und Schmuck. Lange Zeilen brechen bei `tooltip_max_width_px` um, kurze nicht.
+# Ein umbrechender Infokasten bleibt so hoch wie sein Text (Fehler 01.12.: Godot legte ihn in ein
+# Popup, bevor die Zeilen ihre Breite hatten, und das Popup wurde bildschirmhoch).
 #
 # Erwartete Werte: iron_hat ist Ausrüstung mit +5 Leben; bag_ore ist eine Tasche ohne Werte.
 
@@ -148,3 +150,31 @@ func test_the_alt_hint_stays_the_last_line_of_the_footer() -> void:
 		"die Details stehen bei den Eigenschaften"
 	)
 	assert_eq(tooltip.get_footer_texts(), ["Verkaufswert: 6 Gold"] as Array[String])
+
+
+func test_a_wrapping_tooltip_in_its_popup_is_only_as_high_as_its_text() -> void:
+	var long_line := (
+		"Innen 4×3 · Kleine Essenz, Mittlere Essenz, Große Essenz, Prächtige Essenz,"
+		+ " Überragende Essenz, Glorreiche Essenz"
+	)
+	var tooltip := ItemTooltipScene.instantiate() as ItemTooltip
+	_show(tooltip, "bag_ore", [long_line], [], long_line)
+
+	var height := await _popup_height(tooltip)
+
+	assert_lt(height, 400.0, "zwei lange Zeilen brechen in je wenige Zeilen um")
+
+
+## Legt den schon gefüllten Infokasten in ein Popup wie Godots Tooltip und misst dessen Höhe.
+func _popup_height(tooltip: ItemTooltip) -> float:
+	var panel := PopupPanel.new()
+	panel.theme_type_variation = &"TooltipPanel"
+	panel.wrap_controls = true
+	panel.add_child(tooltip)
+	add_child_autofree(panel)
+	var min_size := panel.get_contents_minimum_size()
+	panel.popup(Rect2i(Vector2i.ZERO, Vector2i(min_size.ceil())))
+	await wait_frames(2)
+	var height := float(panel.size.y)
+	panel.hide()
+	return height

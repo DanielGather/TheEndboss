@@ -281,7 +281,9 @@ func _add_line(block: VBoxContainer, text: String, variation: StringName) -> Lab
 
 
 ## Eine Zeile, die breiter als `tooltip_max_width_px` wäre, bricht dort um; eine kürzere bleibt so
-## schmal, wie sie ist.
+## schmal, wie sie ist. Die umbrechende Zeile bekommt ihre Breite sofort: Godot misst das Popup des
+## Tooltips, bevor es die Zeilen anordnet, und ohne Breite bräche sie nach jedem Wort um (das Popup
+## wurde bildschirmhoch und schrumpft nicht wieder).
 func _fit_width(line_label: Label) -> void:
 	var font := line_label.get_theme_font(&"font")
 	var font_size := line_label.get_theme_font_size(&"font_size")
@@ -293,3 +295,6 @@ func _fit_width(line_label: Label) -> void:
 		TextServer.AUTOWRAP_WORD_SMART if is_too_wide else TextServer.AUTOWRAP_OFF
 	)
 	line_label.custom_minimum_size.x = ui_config.tooltip_max_width_px if is_too_wide else 0.0
+	if is_too_wide:
+		line_label.size.x = ui_config.tooltip_max_width_px
+		line_label.update_minimum_size()
