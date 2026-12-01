@@ -24,12 +24,26 @@ layout_mode = 2
 [node name="Tabs" type="Container" parent="Panel/Head"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 script = ExtResource("6_tabs")
 
 [node name="GoldDisplay" parent="Panel/Head" instance=ExtResource("5_gold")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Panel/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="Panel/Head" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 23
+
+[node name="IntroLabel" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
 
 [node name="MessageLabel" type="Label" parent="Panel"]
 unique_name_in_owner = true
@@ -41,13 +55,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IntroLabel" type="Label" parent="Panel/BuyPage"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-autowrap_mode = 3
-
-[node name="Offers" type="HFlowContainer" parent="Panel/BuyPage"]
+[node name="Groups" type="HFlowContainer" parent="Panel/BuyPage"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TileFlow"
@@ -64,18 +72,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="SpaceIntroLabel" type="Label" parent="Panel/SpacePage"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-autowrap_mode = 3
-
 [node name="Spaces" type="HFlowContainer" parent="Panel/SpacePage"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TileFlow"
-
-[node name="EncyclopediaButton" parent="Panel" instance=ExtResource("90_enc")]
-unique_name_in_owner = true
-layout_mode = 2
-page = 23
