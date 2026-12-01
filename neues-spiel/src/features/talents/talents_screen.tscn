@@ -174,8 +174,7 @@ autowrap_mode = 3
 [node name="PickHintLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"HintLabel"
 autowrap_mode = 3
 
 [node name="ConfirmRow" type="HBoxContainer" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn"]
