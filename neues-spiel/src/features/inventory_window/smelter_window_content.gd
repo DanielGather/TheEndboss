@@ -8,6 +8,11 @@ extends StationWindowContent
 ##
 ## Wer es einhängt, ruft erst `setup` auf (vor dem Einhängen in den Baum) und verbindet die Signale
 ## der Raster (`get_boards`).
+##
+## PRD GUI-Untermenüs P4 (gemeinsamer Stationsrahmen): oben Berufszeile und Enzyklopädie-Knopf, ein
+## leerer Ofen nennt den nächsten Schritt, unten links die Nebenaktionen und rechts die einzige
+## Hauptaktion "Alles schmelzen · N Barren". Gesperrte Knöpfe nennen ihren Grund (im Text der
+## Hauptaktion, sonst im Tooltip); beim Öffnen liegt der Fokus auf dem sinnvollen nächsten Knopf.
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: SmelterUiConfig
@@ -23,7 +28,6 @@ extends StationWindowContent
 func _ready() -> void:
 	_fill_button.text = ui_config.fill_button_text
 	_smelt_one_button.text = ui_config.smelt_one_button_text
-	_smelt_all_button.text = ui_config.smelt_all_button_text
 	_empty_button.text = ui_config.empty_button_text
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_smelt_one_button.pressed.connect(_on_smelt_pressed.bind(1))
@@ -31,6 +35,7 @@ func _ready() -> void:
 	_empty_button.pressed.connect(_on_empty_pressed)
 	_connect_refresh()
 	_refresh()
+	_focus_next_step.call_deferred()
 
 
 func _refresh() -> void:
@@ -48,17 +53,43 @@ func _refresh() -> void:
 
 	var preview := GameState.preview_smelter(station_instance_id)
 	var ingots_possible := (preview as SmeltResult).ingots_made if preview.is_ok else 0
+	var ore_count := _count_items(holdings.get_container_entries(input_id))
 	_info_label.text = ui_config.info_format.format(
 		{
-			"ore": _count_items(holdings.get_container_entries(input_id)),
+			"ore": ore_count,
 			"coal": _count_items(holdings.get_container_entries(additive_id)),
 			"ingots": ingots_possible
 		}
 	)
+	if ore_count == 0:
+		_info_label.text = ui_config.empty_hint_text
 	_rule_label.text = _build_rule_text()
+	var blocked_reason := "" if preview.is_ok else _describe_block(preview)
 	_smelt_one_button.disabled = not preview.is_ok
+	_smelt_one_button.tooltip_text = blocked_reason
 	_smelt_all_button.disabled = not preview.is_ok
+	_smelt_all_button.text = ui_config.smelt_all_format.format({"ingots": ingots_possible})
+	if not preview.is_ok:
+		_smelt_all_button.text = blocked_reason
 	_empty_button.disabled = holdings.get_container_entries(output_id).is_empty()
+	_empty_button.tooltip_text = ui_config.output_empty_text if _empty_button.disabled else ""
+
+
+## Warum nicht geschmolzen werden kann, kurz genug für den Knopf.
+func _describe_block(preview: Outcome) -> String:
+	if preview.code == ErrorCodes.SMELTER_OUTPUT_FULL:
+		return ui_config.output_full_text
+	return preview.message.trim_suffix(".")
+
+
+## Beim Öffnen: die Hauptaktion, wenn sie geht, sonst das Einfüllen.
+func _focus_next_step() -> void:
+	if not is_inside_tree():
+		return
+	if _smelt_all_button.disabled:
+		_fill_button.grab_focus()
+		return
+	_smelt_all_button.grab_focus()
 
 
 ## Die Regelzeile mit den Zahlen des ersten Schmelz-Rezepts und der Glutkohle.

@@ -16,8 +16,7 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/smithing/smithing_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/smelting/smelting_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["UpgradeButton"],
-	"res://src/features/inventory_window/smelter_window_content.tscn":
-	["SmeltOneButton", "SmeltAllButton"],
+	"res://src/features/inventory_window/smelter_window_content.tscn": ["SmeltAllButton"],
 	"res://src/features/dungeon/panel/dungeon_bar.tscn": ["EnterButton"],
 	"res://src/features/dungeon/ui/dungeon_result_screen.tscn": ["NextTierButton", "RetryButton"],
 	"res://src/features/dungeon/ui/endless_offer_overlay.tscn": ["ContinueButton"],
@@ -37,7 +36,7 @@ const CALM_BUTTONS: Dictionary[String, Array] = {
 	"res://src/features/dungeon/panel/dungeon_detail_window.tscn": ["RulesButton"],
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["CancelDestroyButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn":
-	["FillButton", "EmptyButton"],
+	["FillButton", "EmptyButton", "SmeltOneButton"],
 	"res://src/features/dungeon/ui/level_up_overlay.tscn": ["RerollButton"],
 	"res://src/features/profile/reset_progress_button.tscn": ["CancelButton"],
 	"res://src/features/settings/settings_window.tscn": ["MutedCheck"],
