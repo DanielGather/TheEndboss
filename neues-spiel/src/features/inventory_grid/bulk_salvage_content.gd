@@ -45,6 +45,9 @@ func _ready() -> void:
 	_never_label.text = ui_config.bulk_never_note
 	_salvage_button.text = ui_config.bulk_salvage_button
 	_salvage_button.visible = shows_salvage
+	if not shows_salvage:
+		# Im Shop ist Verkaufen die Hauptaktion (PRD GUI-Untermenüs P2).
+		_sell_button.theme_type_variation = &"PrimaryButton"
 	_cancel_button.text = ui_config.cancel_button
 	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
 		_tier_option.add_item(_get_tier_name(tier), tier)

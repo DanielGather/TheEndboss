@@ -37,7 +37,7 @@ func test_every_offer_has_a_card() -> void:
 	assert_eq(_text(cards[0], "NameLabel"), "Erzbeutel")
 	assert_eq(_text(cards[0], "OwnedLabel"), "Im Besitz: 0 / 2")
 	assert_string_contains(_text(cards[0], "DescriptionLabel"), "Innen 5×4 Felder.")
-	assert_eq(_text(cards[0], "BuyButton"), "Kaufen (400 Gold)")
+	assert_eq(_text(cards[0], "BuyButton"), "Kaufen · 400 Gold")
 	assert_eq(_text(cards[6], "NameLabel"), "5× " + game_content.get_display_name("bone_dust"))
 
 
@@ -45,9 +45,9 @@ func test_what_is_too_expensive_is_locked_and_says_why() -> void:
 	var cards := _build(280).get_cards()
 
 	assert_true((cards[0].get_node("%BuyButton") as Button).disabled)
-	assert_eq(_text(cards[0], "BlockedLabel"), "Es fehlen 120 Gold.")
+	assert_eq(_text(cards[0], "BuyButton"), "Es fehlen 120 Gold", "der Grund steht im Knopf")
 	assert_false((cards[3].get_node("%BuyButton") as Button).disabled)
-	assert_eq(_text(cards[3], "BlockedLabel"), "")
+	assert_eq(_text(cards[3], "BuyButton"), "Kaufen · 60 Gold")
 
 
 func test_buying_takes_the_gold_and_says_so() -> void:
@@ -63,7 +63,7 @@ func test_buying_takes_the_gold_and_says_so() -> void:
 	assert_eq(repository.saved_documents.size(), 1)
 
 	(card.get_node("%BuyButton") as Button).pressed.emit()
-	assert_eq(_text(card, "BlockedLabel"), "Mehr als 2 kannst du nicht besitzen.")
+	assert_eq(_text(card, "BuyButton"), "Mehr als 2 kannst du nicht besitzen")
 
 
 func test_buying_a_consumable_is_announced() -> void:
@@ -98,7 +98,7 @@ func test_the_space_tab_grows_storage_and_bags() -> void:
 	assert_eq(_text(storage_card, "NameLabel"), "Lager")
 	assert_eq(_text(storage_card, "LevelLabel"), "Ausbau 0 / 5")
 	assert_eq(_text(storage_card, "SizeLabel"), "12 × 12 → 12 × 13 Felder")
-	assert_eq(_text(storage_card, "UpgradeButton"), "Ausbauen (300 Gold)")
+	assert_eq(_text(storage_card, "UpgradeButton"), "Ausbauen · 300 Gold")
 
 	(storage_card.get_node("%UpgradeButton") as Button).pressed.emit()
 
@@ -118,6 +118,6 @@ func test_a_new_bag_can_be_grown_and_a_full_one_says_so() -> void:
 		(bag_card.get_node("%UpgradeButton") as Button).pressed.emit()
 
 	assert_eq(_text(bag_card, "SizeLabel"), "5 × 7 Felder")
-	assert_eq(_text(bag_card, "BlockedLabel"), "Voll ausgebaut.")
+	assert_eq(_text(bag_card, "UpgradeButton"), "Voll ausgebaut")
 	assert_true((bag_card.get_node("%UpgradeButton") as Button).disabled)
 	assert_eq(GameState.get_gold_amount(), 1000)

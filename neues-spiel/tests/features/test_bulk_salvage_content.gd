@@ -219,7 +219,12 @@ func test_the_shop_shows_only_the_sale() -> void:
 	add_child_autofree(content)
 
 	assert_false(_button(content, "SalvageButton").visible)
-	assert_eq(_text(content, "PreviewLabel"), "2 Stück(e) aus Lager und Taschen bringen 12 Gold.")
+	assert_eq(_text(content, "PreviewLabel"), "2 Stück aus Lager und Taschen bringen 12 Gold.")
+	assert_eq(
+		_button(content, "SellButton").theme_type_variation,
+		&"PrimaryButton",
+		"im Shop ist Verkaufen die Hauptaktion"
+	)
 
 
 func test_cancelling_keeps_everything() -> void:

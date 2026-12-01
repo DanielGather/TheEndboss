@@ -13,8 +13,20 @@ extends Resource
 @export var space_tab: String = "Platz"
 ## Akzentfarbe (Regel 14): Strich unter dem Reiter und Preise, mindestens 4,5 : 1 zum Hintergrund.
 @export var accent_color: Color = Color("f2b84b")
-## Satz über den Waren.
-@export var buy_intro: String = "Verkaufe Ausrüstung für Gold und kaufe hier Nützliches."
+## Satz über den Waren (Reiter Kaufen).
+@export var buy_intro: String = "Kaufe Taschen, Lauf-Hilfen, Schmiede-Zusätze und Runen."
+## Satz über dem Verkaufen (Reiter Verkaufen).
+@export var sell_intro: String = "Verkaufe viele Stücke auf einmal; die Vorschau zeigt den Erlös."
+
+@export_group("Gruppen")
+## Überschrift der Taschen.
+@export var bags_heading: String = "Taschen"
+## Überschrift der Verbrauchsgüter.
+@export var run_heading: String = "Für den nächsten Lauf"
+## Überschrift der Materialien (Zusätze für die Schmiede).
+@export var forge_heading: String = "Schmiede"
+## Überschrift der Runen.
+@export var skills_heading: String = "Fähigkeiten"
 
 @export_group("Ware")
 ## Name einer Ware mit mehreren Stück; Platzhalter `{count}` und `{name}`.
@@ -26,7 +38,11 @@ extends Resource
 ## Wie viel man hat, mit Grenze; Platzhalter `{owned}` und `{limit}`.
 @export var owned_limit_format: String = "Im Besitz: {owned} / {limit}"
 ## Knopf; Platzhalter `{gold}` (Preis mit Einheit).
-@export var buy_button_format: String = "Kaufen ({gold})"
+@export var buy_button_format: String = "Kaufen · {gold}"
+## Plakette mit der Stufe einer Rune hinter ihrem Namen; Platzhalter `{level}`.
+@export var level_badge_format: String = "Stufe {level}"
+## Text im gesperrten Knopf, wenn Gold fehlt; Platzhalter `{gold}` (Betrag mit Einheit).
+@export var missing_gold_format: String = "Es fehlen {gold}"
 ## Meldung nach dem Kauf; Platzhalter `{name}` und `{gold}`.
 @export var done_format: String = "Gekauft: {name} (−{gold})"
 
@@ -42,9 +58,9 @@ extends Resource
 ## Größe eines voll ausgebauten Containers; Platzhalter `{width}` und `{height}`.
 @export var space_full_format: String = "{width} × {height} Felder"
 ## Knopf; Platzhalter `{gold}` (Preis mit Einheit).
-@export var space_button_format: String = "Ausbauen ({gold})"
+@export var space_button_format: String = "Ausbauen · {gold}"
 ## Knopf eines voll ausgebauten Containers.
-@export var space_full_button: String = "Ausbauen"
+@export var space_full_button: String = "Voll ausgebaut"
 ## Meldung nach dem Ausbau; Platzhalter `{name}` und `{gold}`.
 @export var space_done_format: String = "Vergrößert: {name} (−{gold})"
 
@@ -74,6 +90,13 @@ func validate() -> Array[String]:
 		"space_full_button": [],
 		"space_done_format": ["name", "gold"],
 		"buy_intro": [],
+		"sell_intro": [],
+		"bags_heading": [],
+		"run_heading": [],
+		"forge_heading": [],
+		"skills_heading": [],
+		"level_badge_format": ["level"],
+		"missing_gold_format": ["gold"],
 		"quantity_format": ["count", "name"],
 		"bag_format": ["width", "height"],
 		"owned_format": ["owned"],

@@ -33,7 +33,7 @@ extends Resource
 ## Knopf, der nachfragt; Platzhalter `{gold}`.
 @export var bulk_button_format: String = "Verkaufen ({gold})"
 ## Vorschau ohne Einschmelzen (Shop); Platzhalter `{count}` und `{gold}`.
-@export var bulk_preview_format: String = "{count} Stück(e) aus Lager und Taschen bringen {gold}."
+@export var bulk_preview_format: String = "{count} Stück aus Lager und Taschen bringen {gold}."
 ## Vorschau, wenn kein Stück passt (Shop).
 @export var bulk_nothing: String = "Nichts zum Verkaufen."
 ## Rückfrage; Platzhalter `{count}` und `{gold}`.
