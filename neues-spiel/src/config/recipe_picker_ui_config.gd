@@ -23,7 +23,8 @@ extends Resource
 @export var text_width_px: int = 190
 ## Kantenlänge eines Felds in der Formvorschau in Pixeln.
 @export var preview_cell_px: int = 16
-## Deckkraft einer gesperrten Karte (0 bis 1).
+## Deckkraft der Teile einer gesperrten Karte (0 bis 1); die Zeile mit Schloss und Level bleibt
+## voll deckend.
 @export var locked_alpha: float = 0.45
 
 @export_group("Texte")
@@ -33,9 +34,9 @@ extends Resource
 @export var cost_format: String = "{count} Barren"
 ## Zeile unter dem Namen; `{cost}` die Barren, `{xp}` die XP-Belohnung.
 @export var subtitle_format: String = "{cost} · +{xp} XP"
-## Zeile unter dem Namen, wenn das Level noch fehlt; `{level}` das benötigte Level, `{cost}` die
-## Barren.
-@export var locked_subtitle_format: String = "ab Lvl {level} · {cost}"
+## Zeile unter dem Namen, wenn das Level noch fehlt (mit Schloss, damit es nicht nur die blasse
+## Karte zeigt); `{level}` das benötigte Level, `{cost}` die Barren.
+@export var locked_subtitle_format: String = "🔒 ab Lvl {level} · {cost}"
 ## Größe des Stücks im Raster; `{width}` Spalten, `{height}` Zeilen, `{cells}` belegte Felder.
 @export var footprint_format: String = "{width}×{height} · {cells} Felder"
 ## Zeile unter einem Stück ohne Werte.

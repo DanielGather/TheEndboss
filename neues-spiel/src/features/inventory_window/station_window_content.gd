@@ -62,22 +62,28 @@ func get_recipe_picker() -> RecipePicker:
 	return _recipe_picker
 
 
-## Öffnet die Rezeptübersicht mit diesen Rezepten; `on_chosen` bekommt die ID des gewählten. Die
-## Übersicht entsteht erst beim ersten Öffnen: Ein Unterfenster, das schon im Baum hängt, bläht
-## sonst das Fenster der Station auf.
-func _open_recipe_picker(choices: Array[RecipeChoice], on_chosen: Callable) -> void:
+## Öffnet die Rezeptübersicht mit diesen Rezepten; `on_chosen` bekommt die ID des gewählten,
+## `selected_recipe_id` (das gerade gewählte) bekommt beim Öffnen den Fokus. Die Übersicht entsteht
+## erst beim ersten Öffnen: Ein Unterfenster, das schon im Baum hängt, bläht sonst das Fenster der
+## Station auf.
+func _open_recipe_picker(
+	choices: Array[RecipeChoice], on_chosen: Callable, selected_recipe_id: String = ""
+) -> void:
 	if _recipe_picker == null:
 		_recipe_picker = RecipePickerScene.instantiate() as RecipePicker
 		add_child(_recipe_picker)
 		_recipe_picker.recipe_chosen.connect(on_chosen)
-	_recipe_picker.open_with(choices)
+	_recipe_picker.open_with(choices, selected_recipe_id)
 
 
 ## Das "i" der Qualität (PRD Crafting-Qualität 7.1): beim Darüberfahren die Übersicht der
 ## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`, kompakt ohne Effekt-Erklärungen), per
 ## Klick als Fenster mit allen Erklärungen. `skill` ist der
-## Beruf der Station (Level und Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe.
-func _add_quality_info_button(parent: Control, skill: Skills.SkillType) -> InfoButton:
+## Beruf der Station (Level und Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe, an
+## die Stelle `index` (-1 = ans Ende; der Stationsrahmen will die Hauptaktion ganz rechts).
+func _add_quality_info_button(
+	parent: Control, skill: Skills.SkillType, index: int = -1
+) -> InfoButton:
 	var quality_config := GameState.game_content.quality_config
 	var button := InfoButton.new()
 	button.name = "QualityInfoButton"
@@ -87,6 +93,8 @@ func _add_quality_info_button(parent: Control, skill: Skills.SkillType) -> InfoB
 	button.tooltip_factory = _build_quality_info_box.bind(skill, true)
 	button.pressed.connect(_on_quality_info_pressed.bind(skill))
 	parent.add_child(button)
+	if index >= 0:
+		parent.move_child(button, index)
 	return button
 
 

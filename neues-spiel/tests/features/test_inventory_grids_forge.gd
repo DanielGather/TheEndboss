@@ -163,17 +163,19 @@ func test_the_close_button_closes_the_picker_without_a_choice() -> void:
 	(_picker(content).get_node("%CloseButton") as Button).pressed.emit()
 
 	assert_false(_picker(content).visible)
-	assert_eq(_summary_title(content), "Wähle ein Rezept.")
+	assert_eq(_summary_title(content), "Kupferhut", "die Vorwahl bleibt")
 
 
-func test_nothing_is_selected_at_first_and_forging_is_off() -> void:
+func test_the_first_craftable_recipe_is_chosen_at_first() -> void:
+	# Geändert (PRD GUI-Untermenüs P5): Früher war nichts gewählt ("Wähle ein Rezept.") und
+	# "Schmieden" aus; jetzt ist das erste herstellbare Rezept vorgewählt.
 	start_with_forge([["ingot_copper", 10]])
 	var grids := _build_grids()
 
 	var content := _open_forge(grids)
 
-	assert_eq(_summary_title(content), "Wähle ein Rezept.")
-	assert_true(_button(content, "ForgeButton").disabled)
+	assert_eq(_summary_title(content), "Kupferhut")
+	assert_false(_button(content, "ForgeButton").disabled)
 
 
 func test_choosing_a_recipe_shows_it_and_the_chances_without_an_additive() -> void:
