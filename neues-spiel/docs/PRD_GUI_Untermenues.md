@@ -269,7 +269,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P3 Talente | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☐ |
 | P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
-| P6 Juwelier | – (entfällt, 02.12.) | ☑ 02.12. | ☐ |
+| P6 Juwelier | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P7 Taschen | ☐ | ☐ | ☐ |
 | P8 Dungeon-Detail | ☐ | ☐ | ☐ |
 | P9 Boss-Detail | ☐ | ☐ | ☐ |
@@ -291,4 +291,4 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 
 **P5 (02.12.):** Schmiede umgesetzt (Commits fbc42090, 3d245e6d, ad965b54), von Daniel am 02.12. freigegeben. Entscheidungen: „herstellbar“ = jetzt schmiedbar, sonst ist das erste Rezept mit ausreichendem Level vorgewählt, und bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „darin nach Slot“ als Reihenfolge (Kopf, Schultern, Brust, Hände, Beine, Füße, Waffe) mit der Art vorn in der Kartenzeile statt Unterüberschriften; Menge der Hauptaktion = Barren des Rezepts („Schmieden · 3 Barren“); das „i“ bleibt links in der Aktionszeile. Gemeinsame Bausteine mit dem Juwelier: Schloss „🔒 ab Lvl X“ in heller, voll deckender Zeile (G8), Fokus und Mitrollen in der Rezeptübersicht.
 
-**P6 (02.12.):** Juwelier umgesetzt (Commits e2e4502e, 11053885), Freigabe offen. Entscheidungen wie P5: „herstellbar“ = jetzt herstellbar, sonst das erste Rezept mit ausreichendem Level, bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „nach Art“ = die vorhandenen Gruppen Schmuck, Groß, Klein, Mehrfach (bereits erfüllt), ohne Art-Vorsilbe in der Kartenzeile; Menge der Hauptaktion = Barren des Rezepts („Herstellen · 2 Barren“); „i“ und „Prägen…“ links in der Aktionszeile. Gemeinsame Bausteine unverändert. Offen: Die Gruppe „Klein“ hat mehr als ~7 Rahmen (G3).
+**P6 (02.12.):** Juwelier umgesetzt (Commits e2e4502e, 11053885), von Daniel am 02.12. freigegeben. Entscheidungen wie P5: „herstellbar“ = jetzt herstellbar, sonst das erste Rezept mit ausreichendem Level, bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „nach Art“ = die vorhandenen Gruppen Schmuck, Groß, Klein, Mehrfach (bereits erfüllt), ohne Art-Vorsilbe in der Kartenzeile; Menge der Hauptaktion = Barren des Rezepts („Herstellen · 2 Barren“); „i“ und „Prägen…“ links in der Aktionszeile. Gemeinsame Bausteine unverändert. Offen: Die Gruppe „Klein“ hat mehr als ~7 Rahmen (G3).
