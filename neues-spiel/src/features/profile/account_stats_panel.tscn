@@ -2,22 +2,73 @@
 
 [ext_resource type="Script" path="res://src/features/profile/account_stats_panel.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="2_panel"]
+[ext_resource type="Resource" path="res://src/config/profile_ui_config.tres" id="3_config"]
 
 [node name="AccountStatsPanel" type="VBoxContainer"]
 script = ExtResource("1_script")
+ui_config = ExtResource("3_config")
 
-[node name="TitledPanel" parent="." instance=ExtResource("2_panel")]
+[node name="StatsPanel" parent="." instance=ExtResource("2_panel")]
+unique_name_in_owner = true
 layout_mode = 2
-title = "Account-Stats"
+title = "Konto-Statistik"
 
-[node name="NotLoadedLabel" type="Label" parent="TitledPanel"]
+[node name="NotLoadedLabel" type="Label" parent="StatsPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "Der Spielstand ist noch nicht geladen."
 
-[node name="Tiles" type="GridContainer" parent="TitledPanel"]
+[node name="Tiles" type="HBoxContainer" parent="StatsPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-columns = 4
+theme_type_variation = &"WideGapHBox"
+
+[node name="GeneralGroup" type="VBoxContainer" parent="StatsPanel/Tiles"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="StatsPanel/Tiles/GeneralGroup"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "Allgemein"
+
+[node name="GroupTiles" type="VBoxContainer" parent="StatsPanel/Tiles/GeneralGroup"]
+layout_mode = 2
+
+[node name="BossGroup" type="VBoxContainer" parent="StatsPanel/Tiles"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="StatsPanel/Tiles/BossGroup"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "Bosse"
+
+[node name="GroupTiles" type="VBoxContainer" parent="StatsPanel/Tiles/BossGroup"]
+layout_mode = 2
+
+[node name="DungeonGroup" type="VBoxContainer" parent="StatsPanel/Tiles"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="StatsPanel/Tiles/DungeonGroup"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "Dungeon"
+
+[node name="GroupTiles" type="VBoxContainer" parent="StatsPanel/Tiles/DungeonGroup"]
+layout_mode = 2
+
+[node name="GoblinGroup" type="VBoxContainer" parent="StatsPanel/Tiles"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="StatsPanel/Tiles/GoblinGroup"]
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+text = "Schatz-Goblins"
+
+[node name="GroupTiles" type="VBoxContainer" parent="StatsPanel/Tiles/GoblinGroup"]
+layout_mode = 2
