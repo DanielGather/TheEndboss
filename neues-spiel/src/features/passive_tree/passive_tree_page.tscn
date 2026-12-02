@@ -12,99 +12,132 @@ script = ExtResource("1_page")
 ui_config = ExtResource("2_ui")
 
 [node name="Header" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"WideGapHBox"
 
-[node name="PassiveBackButton" type="Button" parent="Header"]
+[node name="LeftZone" type="HBoxContainer" parent="Header"]
 unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WideGapHBox"
+
+[node name="PassiveBackButton" type="Button" parent="Header/LeftZone"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
-[node name="PassiveTitleLabel" type="Label" parent="Header"]
+[node name="PassiveTitleLabel" type="Label" parent="Header/LeftZone"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PanelTitleLabel"
 
-[node name="Spacer" type="Control" parent="Header"]
+[node name="SpacerLeft" type="Control" parent="Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PointsPanel" type="PanelContainer" parent="Header"]
-layout_mode = 2
-theme_type_variation = &"TooltipPanel"
-
-[node name="PassivePointsLabel" type="Label" parent="Header/PointsPanel"]
+[node name="CenterZone" type="PanelContainer" parent="Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
+size_flags_vertical = 4
+theme_type_variation = &"TooltipPanel"
+
+[node name="CenterBox" type="VBoxContainer" parent="Header/CenterZone"]
+layout_mode = 2
+
+[node name="PassivePointsLabel" type="Label" parent="Header/CenterZone/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadlineAccentLabel"
 horizontal_alignment = 1
+
+[node name="LevelBox" type="VBoxContainer" parent="Header/CenterZone/CenterBox"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="PassiveLevelLabel" type="Label" parent="Header/CenterZone/CenterBox/LevelBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="PassiveXpBar" type="ProgressBar" parent="Header/CenterZone/CenterBox/LevelBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_type_variation = &"XpProgressBar"
+show_percentage = false
 
 [node name="SpacerRight" type="Control" parent="Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PassiveLevelLabel" type="Label" parent="Header"]
+[node name="RightZone" type="HBoxContainer" parent="Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-
-[node name="PassiveXpBar" type="ProgressBar" parent="Header"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 12)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"XpProgressBar"
-show_percentage = false
-
-[node name="Toolbar" type="HBoxContainer" parent="."]
-layout_mode = 2
 theme_type_variation = &"WideGapHBox"
 
-[node name="PassiveSearchField" type="LineEdit" parent="Toolbar"]
+[node name="PassiveSearchField" type="LineEdit" parent="Header/RightZone"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 44)
+custom_minimum_size = Vector2(400, 44)
 layout_mode = 2
+theme_type_variation = &"SearchLineEdit"
 clear_button_enabled = true
 
-[node name="PassiveSearchHitsLabel" type="Label" parent="Toolbar"]
+[node name="ZoomGroup" type="HBoxContainer" parent="Header/RightZone"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"DimLabel"
+theme_type_variation = &"TightHBox"
 
-[node name="PassiveZoomOutButton" type="Button" parent="Toolbar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-
-[node name="PassiveZoomInButton" type="Button" parent="Toolbar"]
+[node name="PassiveZoomOutButton" type="Button" parent="Header/RightZone/ZoomGroup"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
-[node name="PassiveToStartButton" type="Button" parent="Toolbar"]
+[node name="PassiveZoomInButton" type="Button" parent="Header/RightZone/ZoomGroup"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
-[node name="EncyclopediaButton" parent="Toolbar" instance=ExtResource("90_enc")]
+[node name="PassiveToStartButton" type="Button" parent="Header/RightZone/ZoomGroup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="EncyclopediaButton" parent="Header/RightZone" instance=ExtResource("90_enc")]
 unique_name_in_owner = true
 layout_mode = 2
 page = 16
 
-[node name="PassiveNotLoadedLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="PassiveMessageLabel" type="Label" parent="."]
+[node name="StatusRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="PassiveMessageLabel" type="Label" parent="StatusRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"DangerLabel"
 autowrap_mode = 3
+
+[node name="PassiveSearchHitsLabel" type="Label" parent="StatusRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 2
+
+[node name="PassiveNotLoadedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="PassiveTreeView" type="Control" parent="."]
 unique_name_in_owner = true
@@ -120,3 +153,17 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="DebugBox" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DevToggle" type="Button" parent="DebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="DevRow" type="HBoxContainer" parent="DebugBox"]
+unique_name_in_owner = true
+layout_mode = 2

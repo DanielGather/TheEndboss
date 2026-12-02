@@ -949,6 +949,22 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="sb_search"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078431375, 0.1254902, 0.10980392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29803923, 0.38431373, 0.34509805, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -1059,6 +1075,10 @@ GridContainer/constants/v_separation = 10
 HBoxContainer/constants/separation = 8
 HSeparator/constants/separation = 12
 HSeparator/styles/separator = SubResource("sb_10")
+HeadlineAccentLabel/base_type = &"Label"
+HeadlineAccentLabel/colors/font_color = Color(0.062745094, 0.7254902, 0.5058823, 1)
+HeadlineAccentLabel/font_sizes/font_size = 30
+HeadlineAccentLabel/fonts/font = ExtResource("inv_font_bold")
 HintPanel/base_type = &"PanelContainer"
 HintPanel/styles/panel = SubResource("sb_11")
 HpProgressBar/base_type = &"ProgressBar"
@@ -1209,6 +1229,11 @@ ScreenMargin/constants/margin_bottom = 16
 ScreenMargin/constants/margin_left = 16
 ScreenMargin/constants/margin_right = 16
 ScreenMargin/constants/margin_top = 16
+SearchLineEdit/base_type = &"LineEdit"
+SearchLineEdit/colors/font_placeholder_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SearchLineEdit/styles/focus = SubResource("sb_1")
+SearchLineEdit/styles/normal = SubResource("sb_search")
+SearchLineEdit/styles/read_only = SubResource("sb_search")
 SecondaryButton/base_type = &"Button"
 SectionHeadingLabel/base_type = &"Label"
 SectionHeadingLabel/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
