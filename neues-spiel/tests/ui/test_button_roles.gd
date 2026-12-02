@@ -19,6 +19,8 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/inventory_window/smelter_window_content.tscn": ["SmeltAllButton"],
 	"res://src/features/inventory_window/forge_window_content.tscn": ["ForgeButton"],
 	"res://src/features/inventory_window/jeweler_window_content.tscn": ["CraftButton"],
+	"res://src/features/inventory_window/bag_window_content.tscn":
+	["MergeAllButton", "CollectButton"],
 	"res://src/features/dungeon/panel/dungeon_bar.tscn": ["EnterButton"],
 	"res://src/features/dungeon/ui/dungeon_result_screen.tscn": ["NextTierButton", "RetryButton"],
 	"res://src/features/dungeon/ui/endless_offer_overlay.tscn": ["ContinueButton"],

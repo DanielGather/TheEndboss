@@ -19,7 +19,7 @@ func test_only_the_ore_pouch_has_the_button() -> void:
 	start_with_bags()
 
 	assert_true(_button_of(_build_window(BAG)).visible)
-	assert_eq(_button_of(_build_window(BAG)).text, "Alles einsammeln")
+	assert_eq(_button_of(_build_window(BAG)).text, "Alles einsammeln · 70 Stück")
 	assert_false(_button_of(_build_window(PACK)).visible)
 
 

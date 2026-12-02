@@ -229,6 +229,24 @@ extends Resource
 @export var active_grid_caption: String = "Nur Ausrüstung, Schmuck, Rahmen"
 ## Graue Zeile über dem Innenraster im Fenster einer Tasche.
 @export var bag_window_caption: String = "Inhalt"
+## Hinweis unter dem Raster einer leeren Tasche (PRD GUI-Untermenüs P7).
+@export var bag_empty_hint_text: String = (
+	"Die Tasche ist leer – zieh passende Items hinein " + "oder schick sie mit Shift + Klick her."
+)
+## Dieser Hinweis, wenn die leere Tasche jetzt etwas einsammeln kann; `%s` ist die Beschriftung des
+## Knopfs.
+@export var bag_empty_collect_format: String = (
+	"Die Tasche ist leer – „%s“ holt passende Materialien " + "aus Lager und Taschen."
+)
+## Hauptaktion einer Tasche, die einsammelt; `{action}` ist die Beschriftung des Knopfs, `{count}`
+## die Stückzahl, die hineingeht.
+@export var collect_count_format: String = "{action} · {count} Stück"
+## Statt dessen, wenn außerhalb der Tasche nichts zum Einsammeln liegt (Knopf gesperrt).
+@export var collect_nothing_text: String = "Nichts zum Einsammeln"
+## Statt "Alles zusammenführen", wenn keine zwei gleichen Essenzen in der Tasche liegen (gesperrt).
+@export var merge_nothing_text: String = "Keine zwei gleichen Essenzen"
+## Grund im gesperrten Knopf einer Tasche, wenn darin kein Platz mehr ist.
+@export var bag_full_text: String = "Kein Platz in der Tasche"
 ## Titel des Lagers (Kopfzeile des festen Fensters).
 @export var storage_grid_title: String = "Lager"
 ## Grauer Zusatz hinter dem Lager-Titel; `%d×%d` sind Spalten und Zeilen.
@@ -354,6 +372,12 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"toast_partial_text": toast_partial_text,
 		"toast_collected_format": toast_collected_format,
 		"bag_window_caption": bag_window_caption,
+		"bag_empty_hint_text": bag_empty_hint_text,
+		"bag_empty_collect_format": bag_empty_collect_format,
+		"collect_count_format": collect_count_format,
+		"collect_nothing_text": collect_nothing_text,
+		"merge_nothing_text": merge_nothing_text,
+		"bag_full_text": bag_full_text,
 		"toast_loot_lost_format": toast_loot_lost_format,
 		"bag_marker_format": bag_marker_format,
 		"station_marker_text": station_marker_text,
@@ -390,6 +414,11 @@ func _append_text_problems(problems: Array[String]) -> void:
 		problems.append('toast_collected_format braucht den Platzhalter "%d" (die Menge).')
 	if not toast_loot_lost_format.contains("%d") or not toast_loot_lost_format.contains("%s"):
 		problems.append('toast_loot_lost_format braucht "%d" (Menge) und "%s" (Name).')
+	if not bag_empty_collect_format.contains("%s"):
+		problems.append('bag_empty_collect_format braucht den Platzhalter "%s" (den Knopf).')
+	for placeholder: String in ["{action}", "{count}"]:
+		if not collect_count_format.contains(placeholder):
+			problems.append("collect_count_format braucht den Platzhalter %s." % placeholder)
 	if not bag_marker_format.contains("%d"):
 		problems.append('bag_marker_format braucht die Platzhalter "%d" (Spalten und Zeilen).')
 	for placeholder: String in ["{count}", "{max}"]:
