@@ -21,6 +21,19 @@ unique_name_in_owner = true
 layout_mode = 1
 ui_config = ExtResource("3_small")
 
+[node name="HeadRow" type="HBoxContainer" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Modal/HeadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="Modal/HeadRow" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 34
+
 [node name="CurrentBox" type="VBoxContainer" parent="Modal"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -75,8 +88,3 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"DangerLabel"
 autowrap_mode = 3
-
-[node name="EncyclopediaButton" parent="Modal" instance=ExtResource("90_enc")]
-layout_mode = 2
-size_flags_horizontal = 8
-page = 34

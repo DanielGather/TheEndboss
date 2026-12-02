@@ -8,6 +8,24 @@
 [node name="RunePanel" type="VBoxContainer"]
 script = ExtResource("1_panel")
 
+[node name="HeadRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StaffNameLabel" type="Label" parent="HeadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="Spacer" type="Control" parent="HeadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("3_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 34
+
 [node name="NoStaffLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
@@ -17,11 +35,6 @@ autowrap_mode = 3
 [node name="Content" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="StaffNameLabel" type="Label" parent="Content"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SectionHeadingLabel"
 
 [node name="TraitLabel" type="Label" parent="Content"]
 unique_name_in_owner = true
@@ -62,12 +75,6 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
-
-[node name="EncyclopediaButton" parent="Content" instance=ExtResource("3_enc")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 8
-page = 34
 
 [node name="RunePicker" parent="." instance=ExtResource("4_picker")]
 unique_name_in_owner = true
