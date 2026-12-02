@@ -39,11 +39,13 @@ extends Resource
 @export var hidden_text: String = "???"
 ## Breite der linken Spalte (Bild, Stufen, Kampf) in Pixeln der Basisauflösung.
 @export var detail_left_width_px: int = 480
-## Höhe des Bildbereichs links in Pixeln der Basisauflösung.
-@export var detail_portrait_height_px: int = 340
+## Seitenlänge des quadratischen Bilds im Kopf des Detailfensters in Pixeln der Basisauflösung
+## (neben der Bilanz, wie im Dungeon-Detail); klein genug, dass "Kampf beginnen" und die Stufe auch
+## bei 130 % UI-Größe Platz haben.
+@export var detail_portrait_size_px: int = 128
 ## Vergrößerung des Bildes gegenüber der Kachel (mal `BossEntry.portrait_scale`); ganzzahlig bleibt
 ## es scharf. Mindestens 1.
-@export var detail_portrait_zoom: float = 2.0
+@export var detail_portrait_zoom: float = 1.0
 ## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
 @export var detail_info_columns: int = 2
 ## Farbe der Plaketten der Affixe (Punkt und Text): Affixe machen den Kampf schwerer.
@@ -112,9 +114,9 @@ func _find_detail_problems() -> Array[String]:
 		problems.append(
 			"detail_left_width_px muss größer als 0 sein (ist %d)." % detail_left_width_px
 		)
-	if detail_portrait_height_px <= 0:
+	if detail_portrait_size_px <= 0:
 		problems.append(
-			"detail_portrait_height_px muss größer als 0 sein (ist %d)." % detail_portrait_height_px
+			"detail_portrait_size_px muss größer als 0 sein (ist %d)." % detail_portrait_size_px
 		)
 	problems.append_array(
 		ConfigChecks.find_range_problems("detail_info_columns", detail_info_columns, 1.0, 4.0)

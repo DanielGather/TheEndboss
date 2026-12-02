@@ -126,16 +126,20 @@ func test_the_detail_window_has_its_texts_and_sizes() -> void:
 	assert_eq(config.abilities_tab_title, "Fähigkeiten")
 	assert_eq(config.tier_label, "Stufe")
 	assert_gt(config.detail_left_width_px, 0)
-	assert_gt(config.detail_portrait_height_px, 0)
+	assert_gt(config.detail_portrait_size_px, 0)
 	assert_between(config.detail_info_columns, 1, 4)
-	assert_eq(config.detail_portrait_zoom, 2.0, "ganzzahlig, damit die Pixel scharf bleiben")
+	assert_eq(
+		config.detail_portrait_zoom,
+		1.0,
+		"ganzzahlig, damit die Pixel scharf bleiben (P9: Kopf wie im Dungeon)"
+	)
 	assert_eq(config.affix_chip_color.a, 1.0)
 
 
 func test_detail_sizes_out_of_range_are_rejected() -> void:
 	var config := (load(CONFIG_PATH) as BossSelectUiConfig).duplicate() as BossSelectUiConfig
 	config.detail_left_width_px = 0
-	config.detail_portrait_height_px = 0
+	config.detail_portrait_size_px = 0
 	config.detail_info_columns = 0
 	config.detail_portrait_zoom = 0.5
 	config.abilities_tab_title = ""
@@ -143,7 +147,7 @@ func test_detail_sizes_out_of_range_are_rejected() -> void:
 	var problems := " ".join(config.validate())
 
 	assert_string_contains(problems, "detail_left_width_px")
-	assert_string_contains(problems, "detail_portrait_height_px")
+	assert_string_contains(problems, "detail_portrait_size_px")
 	assert_string_contains(problems, "detail_info_columns")
 	assert_string_contains(problems, "abilities_tab_title")
 	assert_string_contains(problems, "detail_portrait_zoom")

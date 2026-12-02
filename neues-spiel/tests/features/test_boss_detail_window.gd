@@ -36,7 +36,7 @@ func test_the_portrait_of_the_boss_moves_while_the_window_is_open() -> void:
 	assert_true(window.get_portrait().playing)
 
 
-func test_the_portrait_is_larger_than_on_the_tile() -> void:
+func test_the_portrait_uses_the_zoom_of_the_detail_window() -> void:
 	var window := _open_warlock()
 	var entry := _panel.roster.get_entry("warlock")
 
@@ -170,7 +170,10 @@ func test_the_warlock_fight_asks_for_the_warlock_arena() -> void:
 
 
 func test_the_fight_button_has_the_focus_so_enter_starts_the_fight() -> void:
-	var window := _open_warlock()
+	# PRD GUI-Untermenüs P9: mit Stab, denn ein gesperrter Start legt den Fokus auf den ersten Reiter.
+	var window := _open_with(
+		SaveFixture.with_staff(SaveData.create_new(game_content), game_content)
+	)
 
 	assert_true(window.get_fight_button().has_focus())
 	assert_eq(window.get_fight_button().text, "Kampf beginnen")
