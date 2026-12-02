@@ -16,9 +16,10 @@ extends StationWindowContent
 ##
 ## PRD GUI-Untermenüs P5 (Stationsrahmen aus P4): oben Berufszeile und Enzyklopädie-Knopf; beim
 ## Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste, dessen Level reicht), so dass
-## der Detailbereich nie leer ist; eine leere Schmiede nennt den nächsten Schritt. Unten links die
-## Nebenaktionen, rechts die einzige Hauptaktion "Schmieden · N Barren"; gesperrt steht ihr Grund im
-## Knopf, beim Leeren im Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf. In
+## der Detailbereich nie leer ist; bis der Spieler selbst wählt, folgt diese Vorwahl den Barren.
+## Eine leere Schmiede nennt den nächsten Schritt. Unten links die Nebenaktionen, rechts die
+## einzige Hauptaktion "Schmieden · N Barren"; gesperrt steht ihr Grund im Knopf, beim Leeren im
+## Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf. In
 ## der Übersicht steht jede Barren-Gruppe nach Ausrüstungsart geordnet, die Art vorn in der Zeile.
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
@@ -27,6 +28,8 @@ extends StationWindowContent
 @export var item_icon_scene: PackedScene
 
 var _selected_recipe_id: String = ""
+## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt der Schmiede.
+var _is_recipe_chosen: bool = false
 var _selected_additive_id: String = ""
 var _additive_popup: PopupPanel = null
 
@@ -187,7 +190,7 @@ func _refresh() -> void:
 	var output_container_id := _get_container_id(station_def, StationCompartmentDef.Role.OUTPUT)
 
 	_update_additive_slot(holdings)
-	if _selected_recipe_id.is_empty():
+	if not _is_recipe_chosen:
 		_selected_recipe_id = _find_default_recipe_id()
 	_update_summary()
 	_additive_effect_label.text = _build_additive_effect_text()
@@ -392,6 +395,7 @@ func _on_pick_pressed() -> void:
 
 func _on_recipe_chosen(recipe_id: String) -> void:
 	_selected_recipe_id = recipe_id
+	_is_recipe_chosen = true
 	_refresh()
 
 

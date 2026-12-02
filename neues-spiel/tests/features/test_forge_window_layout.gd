@@ -16,7 +16,9 @@ const INPUT: String = "forge-1/ingots"
 const OUTPUT: String = "forge-1/output"
 
 
-func _start(ingots: int = 0, output: Array[GridItemEntry] = []) -> void:
+func _start(
+	ingots: int = 0, output: Array[GridItemEntry] = [], loose: Dictionary[String, int] = {}
+) -> void:
 	var base := new_character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
@@ -27,6 +29,7 @@ func _start(ingots: int = 0, output: Array[GridItemEntry] = []) -> void:
 		input.append(GridItemEntry.create("in-0", "ingot_copper", 0, 0, 0, false, ingots))
 	holdings = holdings.with_container_entries(INPUT, input)
 	holdings = holdings.with_container_entries(OUTPUT, output)
+	holdings = SaveFixture.holdings_with(loose, game_content, holdings)
 	start_game_with(base.with_holdings(holdings))
 
 
@@ -112,6 +115,17 @@ func test_without_ingots_the_first_unlocked_recipe_is_shown_and_forge_names_why(
 	assert_eq(_summary_title(content), "Kupferhut", "nie ein leerer Detailbereich")
 	assert_true(_button(content, "ForgeButton").disabled)
 	assert_eq(_button(content, "ForgeButton").text, "Nicht genug Barren in der Schmiede")
+
+
+func test_until_the_player_chooses_the_choice_follows_the_ingots() -> void:
+	_start(0, [], {"ingot_copper": 2})
+	var content := _open()
+	assert_eq(_summary_title(content), "Kupferhut")
+
+	_button(content, "FillButton").pressed.emit()
+
+	assert_eq(_summary_title(content), "Kupferstiefel", "jetzt schmiedbar")
+	assert_false(_button(content, "ForgeButton").disabled)
 
 
 func test_the_chosen_recipe_stays_after_forging() -> void:
