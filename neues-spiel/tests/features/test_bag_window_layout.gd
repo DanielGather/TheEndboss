@@ -187,3 +187,25 @@ func test_the_compartments_of_a_station_stay_as_they_were() -> void:
 		assert_false(_node(compartment, "EmptyHintLabel").visible)
 		assert_false(_node(compartment, "ButtonRow").visible)
 		assert_true(_node(compartment, "OccupancyLabel").visible)
+
+
+func test_an_opened_bag_window_is_only_as_high_as_its_content() -> void:
+	# Fehler 02.12.: Die umbrechende Beschreibung hatte beim ersten Messen keine Breite, brach nach
+	# jedem Wort um und machte das Fenster bildschirmhoch; es schrumpfte danach nicht wieder.
+	_start()
+	var grids := (
+		add_child_autofree(
+			(
+				(load("res://src/features/inventory_grid/inventory_grids.tscn") as PackedScene)
+				. instantiate()
+			)
+		)
+		as InventoryGrids
+	)
+	(grids.get_node("%StorageBoard") as ItemGridBoard).bag_open_requested.emit(PACK)
+	await wait_frames(3)
+
+	var window := (grids.get_node("%WindowManager") as InventoryWindowManager).get_open_window(
+		StringName(PACK)
+	)
+	assert_lt(window.size.y, 700.0)

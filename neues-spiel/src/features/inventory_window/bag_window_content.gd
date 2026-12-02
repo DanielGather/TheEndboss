@@ -87,6 +87,23 @@ func _update() -> void:
 	_update_collect_button()
 	_button_row.visible = _merge_all_button.visible or _collect_button.visible
 	_update_empty_hint(occupied_cells == 0)
+	_fit_text_width()
+
+
+## Die umbrechenden Zeilen (Beschreibung, Leerhinweis) bekommen die Breite des übrigen Inhalts,
+## bevor das Fenster gemessen wird (Fehler 02.12.): Ohne Breite brechen sie nach jedem Wort um, und
+## das Fenster wird bildschirmhoch und schrumpft danach nicht wieder.
+func _fit_text_width() -> void:
+	var width := get_board().get_combined_minimum_size().x
+	for row: Control in [_head_row, _button_row]:
+		if row.visible:
+			width = maxf(width, row.get_combined_minimum_size().x)
+	for line_label: Label in [_caption, _empty_hint_label]:
+		if line_label.autowrap_mode == TextServer.AUTOWRAP_OFF:
+			continue
+		line_label.custom_minimum_size.x = width
+		line_label.size.x = width
+		line_label.update_minimum_size()
 
 
 ## Der Knopf "Alles zusammenführen" steht nur in der Essenz-Tasche; gesperrt nennt er den Grund.

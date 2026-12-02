@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Behoben: Das Fenster einer Tasche war beim Öffnen so hoch wie der ganze Bildschirm. Es ist jetzt nur so hoch wie sein Inhalt
 - Geändert: Die Fenster der Taschen sind wie die Stationen aufgebaut: oben rechts der Knopf zur Enzyklopädie-Seite „Inventar“, darunter, was in die Tasche passt, unter dem Raster die Belegung. Eine leere Tasche sagt, wie etwas hineinkommt. Erzbeutel und Essenz-Tasche haben unten rechts eine Hauptaktion („Alles einsammeln · 70 Stück“, „Alles zusammenführen“); geht sie nicht, steht der Grund im Knopf, sonst liegt beim Öffnen der Fokus darauf.
 - Behoben: Der Knopf „Mehr in der Enzyklopädie“ in den Fenstern von Schmelzofen, Schmiede und Juwelier tat nichts. Er öffnet jetzt die passende Seite.
 - Geändert: Das Fenster des Juweliers ist wie die Schmiede aufgebaut: oben rechts der Knopf zur Enzyklopädie-Seite des Juweliers, unten rechts als einzige Hauptaktion „Herstellen · 2 Barren“, links „Rezept wählen …“, „Barren einfüllen“, „Fertiges → Lager“, das „i“ und „Prägen…“. Beim Öffnen ist schon das erste Rezept gewählt, das du herstellen kannst, und der Fokus liegt auf dem passenden Knopf, sodass Enter gleich herstellt oder einfüllt. Gesperrte Knöpfe nennen den Grund („Nicht genug Barren beim Juwelier“, „Fertig-Fach voll – erst leeren“), ein leerer Juwelier sagt, was zu tun ist, und die Rezeptübersicht springt beim Öffnen auf das gewählte Rezept
