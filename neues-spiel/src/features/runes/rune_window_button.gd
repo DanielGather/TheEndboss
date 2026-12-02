@@ -13,9 +13,10 @@ func _ready() -> void:
 	_show_text()
 
 
-## Öffnet das Runen-Fenster in der Mitte.
+## Öffnet das Runen-Fenster in der Mitte, die Tastatur steht dann auf dem ersten Platz.
 func open() -> void:
 	_modal.open()
+	get_rune_panel().grab_start_focus()
 
 
 func is_open() -> bool:

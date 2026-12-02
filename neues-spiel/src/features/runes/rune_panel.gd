@@ -8,7 +8,8 @@ extends VBoxContainer
 ## (`RuneSocketing`, `StaffLoadout`, `RuneTexts`).
 ##
 ## Im Verbessern-Fenster zeigt es den gewählten Stab (`show_staff`), im Charakter-Screen folgt es
-## dem Stab im aktiven Raster (`follows_active_staff`).
+## dem Stab im aktiven Raster (`follows_active_staff`). Oben steht eine Kopfzeile mit dem Namen des
+## Stabs und rechts dem Enzyklopädie-Knopf (PRD GUI-Untermenüs P12, G11), auch ohne Stab.
 
 ## Folgt das Fenster dem Stab im aktiven Raster (Charakter-Screen)? Sonst zeigt es den Stab aus
 ## `show_staff`.
@@ -21,6 +22,7 @@ var _staff_instance_id: String = ""
 var _support_slots: Array[RuneSlotButton] = []
 var _support_captions: Array[Label] = []
 
+@onready var _head_row: HBoxContainer = %HeadRow
 @onready var _no_staff_label: Label = %NoStaffLabel
 @onready var _content: VBoxContainer = %Content
 @onready var _staff_name_label: Label = %StaffNameLabel
@@ -38,6 +40,7 @@ func _ready() -> void:
 	_skill_slot.slot_index = RuneSocketing.SKILL_SLOT
 	_skill_slot.pressed.connect(_on_slot_pressed.bind(RuneSocketing.SKILL_SLOT))
 	_picker.closed.connect(_on_picker_closed)
+	_head_row.visible = not is_embedded
 	_encyclopedia_button.visible = not is_embedded
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.stats_changed.connect(refresh)
@@ -58,6 +61,7 @@ func refresh() -> void:
 	var staff_entry := _find_staff_entry()
 	_no_staff_label.visible = staff_entry == null
 	_content.visible = staff_entry != null
+	_staff_name_label.visible = staff_entry != null and not is_embedded
 	if not GameState.has_game() or GameState.game_content.runes == null:
 		_no_staff_label.text = ""
 		return
@@ -67,6 +71,15 @@ func refresh() -> void:
 		return
 	_show_texts(ui)
 	_show_staff(staff_entry, ui)
+
+
+## Setzt die Tastatur beim Öffnen auf den Platz der Fertigkeits-Rune, ohne Stab auf den
+## Enzyklopädie-Knopf (PRD GUI-Untermenüs P12, G5).
+func grab_start_focus() -> void:
+	if _content.visible:
+		_skill_slot.grab_focus()
+	else:
+		_encyclopedia_button.grab_focus()
 
 
 func get_staff_name_text() -> String:
@@ -121,7 +134,6 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	var staff := game_content.get_item(staff_entry.item_id) as StaffItemDef
 	var quality := ItemQuality.get_tier(GameState.save_data.item_qualities, staff_entry.instance_id)
 	var rune_set := GameState.get_staff_runes().get_set(staff_entry.instance_id)
-	_staff_name_label.visible = not is_embedded
 	_staff_name_label.text = staff.display_name
 	_staff_name_label.add_theme_color_override(&"font_color", ui.accent_color)
 	var trait_text := StaffTexts.describe_trait(staff, game_content.staff_config)
