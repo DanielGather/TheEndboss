@@ -1,10 +1,11 @@
 extends UiStateTestCase
 
-# Portiert aus AccountStatsPanel.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): sechs
-# Kacheln mit Zahl und Beschriftung: Gesamtlevel, Ausrüstung gecraftet, Boss-Versuche, Boss-Siege,
-# Schaden insgesamt, Dungeon-Kills. Lokal kommen alle Zahlen aus dem Spielstand
-# (`AccountSummary`), nicht aus einer Server-View; "Produzierte Ressourcen" entfällt mit den
-# `accountResourceTotals` (Beschluss 19). Schaden und Kills haben Tausenderpunkte
+# Portiert aus AccountStatsPanel.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür). Seit
+# PRD GUI-Untermenüs P10 in vier Gruppen (Allgemein, Bosse, Dungeon, Schatz-Goblins).
+# Ursprünglich sechs Kacheln mit Zahl und Beschriftung: Gesamtlevel, Ausrüstung gecraftet,
+# Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills. Lokal kommen alle Zahlen aus dem
+# Spielstand (`AccountSummary`), nicht aus einer Server-View; "Produzierte Ressourcen" entfällt
+# mit den `accountResourceTotals` (Beschluss 19). Schaden und Kills haben Tausenderpunkte
 # ("1.234.567", `formatTotal`). Das Panel liest nur den `GameState` (Beschluss 35).
 #
 # Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd): Schmelzen Level 3 und
@@ -24,8 +25,9 @@ func _build_panel() -> AccountStatsPanel:
 	return add_child_autofree(AccountStatsPanelScene.instantiate()) as AccountStatsPanel
 
 
+## Alle Kacheln, Gruppe für Gruppe von oben nach unten (PRD GUI-Untermenüs P10).
 func _tiles(panel: AccountStatsPanel) -> Array[Node]:
-	return panel.get_node("%Tiles").get_children()
+	return panel.get_node("%Tiles").find_children("*", "AccountStatTile", true, false)
 
 
 func _values(panel: AccountStatsPanel) -> Array[String]:
@@ -68,7 +70,31 @@ func test_after_a_load_failure_the_panel_goes_back_to_not_loaded() -> void:
 # Kacheln
 
 
-func test_the_tiles_have_the_labels_of_the_reference_in_order() -> void:
+func test_the_title_is_german() -> void:
+	# PRD GUI-Untermenüs 4.11: „Konto-Statistik“ statt „Account-Stats“.
+	var panel := _build_panel()
+
+	assert_eq((panel.get_node("%StatsPanel") as TitledPanel).title, "Konto-Statistik")
+
+
+func test_the_tiles_stand_in_four_groups_with_headings() -> void:
+	# PRD GUI-Untermenüs 4.11: Allgemein · Bosse · Dungeon · Schatz-Goblins, je mit Überschrift.
+	var panel := _build_panel()
+	start_game_with(new_character_with_inventory({}))
+
+	var groups := panel.get_node("%Tiles").get_children()
+	var headings: Array[String] = []
+	var tile_counts: Array[int] = []
+	for group in groups:
+		var heading := group.get_child(0) as Label
+		assert_eq(heading.theme_type_variation, &"SectionHeadingLabel")
+		headings.append(heading.text)
+		tile_counts.append(group.find_children("*", "AccountStatTile", true, false).size())
+	assert_eq(headings, ["Allgemein", "Bosse", "Dungeon", "Schatz-Goblins"] as Array[String])
+	assert_eq(tile_counts, [4, 2, 3, 3] as Array[int])
+
+
+func test_the_tiles_have_german_labels_in_order() -> void:
 	var panel := _build_panel()
 
 	start_game_with(new_character_with_inventory({}))
@@ -81,17 +107,17 @@ func test_the_tiles_have_the_labels_of_the_reference_in_order() -> void:
 		(
 			[
 				"Gesamtlevel",
-				"Ausrüstung gecraftet",
-				"Boss-Versuche",
-				"Boss-Siege",
-				"Schaden insgesamt",
-				"Dungeon-Kills",
 				"Gesamtspielzeit",
-				"Beste Dungeon-Laufzeit",
+				"Schaden insgesamt",
+				"Ausrüstung hergestellt",
+				"Versuche",
+				"Siege",
+				"Kills",
+				"Beste Laufzeit",
 				"Meiste Kills in einem Lauf",
-				"Schatz-Goblins gesehen",
-				"Schatz-Goblins erlegt",
-				"Schatz-Goblins entkommen",
+				"Gesehen",
+				"Erlegt",
+				"Entkommen",
 			]
 			as Array[String]
 		)
@@ -105,7 +131,7 @@ func test_a_new_character_shows_level_two_and_zeros() -> void:
 
 	assert_eq(
 		_values(panel),
-		["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0", "0", "0", "0"] as Array[String]
+		["3", "0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
 	)
 
 
@@ -116,7 +142,7 @@ func test_the_numbers_come_from_the_save() -> void:
 
 	assert_eq(
 		_values(panel),
-		["6", "2", "5", "2", "481", "17", "60:00", "2:05", "40", "0", "0", "0"] as Array[String]
+		["6", "60:00", "481", "2", "5", "2", "17", "2:05", "40", "0", "0", "0"] as Array[String]
 	)
 
 
@@ -139,8 +165,8 @@ func test_large_numbers_have_thousands_dots() -> void:
 	start_game_with(save_data)
 
 	var values := _values(panel)
-	assert_eq(values[4], "1.234.567")
-	assert_eq(values[5], "1.500")
+	assert_eq(values[2], "1.234.567")
+	assert_eq(values[6], "1.500")
 
 
 func test_a_panel_built_after_the_game_started_shows_the_state_at_once() -> void:
@@ -161,8 +187,8 @@ func test_a_combat_result_updates_damage_and_kills() -> void:
 	GameState.record_combat_totals(CombatRunTotals.create(2500.0, 4))
 
 	var values := _values(panel)
-	assert_eq(values[4], "2.500")
-	assert_eq(values[5], "4")
+	assert_eq(values[2], "2.500")
+	assert_eq(values[6], "4")
 
 
 func test_a_boss_result_updates_attempts_and_wins() -> void:
@@ -173,8 +199,8 @@ func test_a_boss_result_updates_attempts_and_wins() -> void:
 	GameState.record_boss_result("warlock", false, 60000, 1, "0.1.0")
 
 	var values := _values(panel)
-	assert_eq(values[2], "2", "Boss-Versuche")
-	assert_eq(values[3], "1", "Boss-Siege")
+	assert_eq(values[4], "2", "Boss-Versuche")
+	assert_eq(values[5], "1", "Boss-Siege")
 
 
 func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
@@ -190,8 +216,8 @@ func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
 	GameState.boss_records_changed.emit()
 
 	var values := _values(panel)
-	assert_eq(values[2], "4")
-	assert_eq(values[3], "3")
+	assert_eq(values[4], "4")
+	assert_eq(values[5], "3")
 
 
 func test_crafting_updates_the_counter_and_the_total_level() -> void:
@@ -204,7 +230,7 @@ func test_crafting_updates_the_counter_and_the_total_level() -> void:
 
 	var values := _values(panel)
 	assert_eq(values[0], "4", "Gesamtlevel: 1 + 2 + 1")
-	assert_eq(values[1], "1", "ein Stück gefertigt")
+	assert_eq(values[3], "1", "ein Stück gefertigt")
 
 
 func test_the_total_level_listens_to_the_skill_signal() -> void:
@@ -228,7 +254,7 @@ func test_a_reset_shows_the_new_character() -> void:
 
 	assert_eq(
 		_values(panel),
-		["3", "0", "0", "0", "0", "0", "0:00", "0:00", "0", "0", "0", "0"] as Array[String]
+		["3", "0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
 	)
 
 
