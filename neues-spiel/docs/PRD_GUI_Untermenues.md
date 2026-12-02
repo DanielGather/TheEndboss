@@ -271,7 +271,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P6 Juwelier | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P7 Taschen | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
-| P8 Dungeon-Detail | ☐ | ☐ | ☐ |
+| P8 Dungeon-Detail | – (entfällt, 02.12.) | ☑ 02.12. | ☐ |
 | P9 Boss-Detail | ☐ | ☐ | ☐ |
 | P10 Profil | ☐ | ☐ | ☐ |
 | P11 Passivbaum-Kopfzeile | ☐ | ☐ | ☐ |
@@ -294,3 +294,5 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 **P6 (02.12.):** Juwelier umgesetzt (Commits e2e4502e, 11053885), von Daniel am 02.12. freigegeben. Entscheidungen wie P5: „herstellbar“ = jetzt herstellbar, sonst das erste Rezept mit ausreichendem Level, bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „nach Art“ = die vorhandenen Gruppen Schmuck, Groß, Klein, Mehrfach (bereits erfüllt), ohne Art-Vorsilbe in der Kartenzeile; Menge der Hauptaktion = Barren des Rezepts („Herstellen · 2 Barren“); „i“ und „Prägen…“ links in der Aktionszeile. Gemeinsame Bausteine unverändert. Offen: Die Gruppe „Klein“ hat mehr als ~7 Rahmen (G3).
 
 **P7 (02.12.):** Taschen umgesetzt (Commits 049f68ca, 8a3c239a, 773298ee), von Daniel am 02.12. freigegeben. Entscheidungen: Was hineinpasst, zeigt die vorhandene Beschreibung der Tasche (statt „Inhalt“); Enzyklopädie-Seite für alle Taschen „Inventar“; Hauptaktion nur bei Erzbeutel („Alles einsammeln · N Stück“) und Essenz-Tasche („Alles zusammenführen“), Lederrucksack und Schatulle ohne Aktion; leere Tasche nennt den nächsten Schritt. Die Szene ist zugleich das Fach der Stationen, dort bleibt alles wie vorher. Nebenbei behoben: Der Enzyklopädie-Knopf in Fenstern, die erst später aufgehen (Schmelzofen, Schmiede, Juwelier, Taschen), tat nichts.
+
+**P8 (02.12.):** Dungeon-Detail umgesetzt (Commits ca8dddeb, dd284bad), Freigabe offen. Entscheidungen: Linke Spalte in Kopf (Bild 112 px neben Bilanz und Beschreibung, fest) · Mitte scrollt bei Bedarf (Gruppe „Stufe“ mit Überschrift, darunter die Vorbereitung) · Aktion fest (Sperrhinweis als Zeile über dem Knopf, „Gewählt: Stufe N“, „Dungeon betreten“); damit ist der Knopf bei jeder UI-Größe ohne Scrollen sichtbar. Vorbereitung als einklappbare Gruppe statt Reiter (die Reiter bleiben die Info-Seiten der Stufe), anfangs offen, Zustand bleibt in der Sitzung, die Überschrift nennt „· N eingesetzt“. Pfeil links/rechts wechselt die Stufe, solange „Dungeon betreten“ oder ein Stufenpfeil den Fokus hat; nach −/+ bleibt der Fokus auf dem Knopf; Startfokus bei gesperrtem Start auf dem ersten Reiter. Enzyklopädie-Knopf rechts in der Reiterzeile. Neuer Baustein `PortraitView` (src/ui) für P9.
