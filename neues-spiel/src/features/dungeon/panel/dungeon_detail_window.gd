@@ -8,6 +8,12 @@ extends Control
 ## Akzentfarbe des Dungeons (Regel 14). Ein Baustein: Er zeigt, was ihm das Panel gibt, und meldet
 ## Wünsche per Signal. Als `top_level` liegt es über der ganzen Hauptszene; geschlossen lässt es die
 ## Maus durch.
+##
+## PRD GUI-Untermenüs P8: Die linke Spalte scrollt nur in der Mitte (Stufe, Vorbereitung), Kopf und
+## "Dungeon betreten" stehen fest (`DungeonBar`). Der Enzyklopädie-Knopf steht rechts in der
+## Reiterzeile. Beim Öffnen hat "Dungeon betreten" den Fokus; ist der Start gesperrt, der erste
+## Reiter. Das Bild im Kopf läuft, solange das Fenster offen ist (außer mit "Animationen
+## reduzieren").
 
 ## Der Spieler will alle Regeln des Dungeons sehen.
 signal rules_requested
@@ -43,6 +49,7 @@ func _ready() -> void:
 	_tabs.tab_selected.connect(_show_page.bind(true))
 	_rules_button.pressed.connect(rules_requested.emit)
 	_encyclopedia_button.pressed.connect(close)
+	_modal.closed.connect(_bar.get_portrait().set_playing.bind(false))
 
 
 ## Maße und Texte (das Panel setzt sie einmal).
@@ -76,13 +83,20 @@ func show_pages(info: DungeonInfoData, animated: bool) -> void:
 	_show_page(_tabs.get_selected(), animated)
 
 
-## Öffnet das Fenster auf dem ersten Reiter; "Dungeon betreten" hat den Fokus.
+## Öffnet das Fenster auf dem ersten Reiter; "Dungeon betreten" hat den Fokus, ist der Start
+## gesperrt, der erste Reiter.
 func open() -> void:
 	_tabs.select(0)
 	_show_page(0, false)
 	_scroll.scroll_vertical = 0
 	_modal.open()
-	_bar.get_enter_button().grab_focus()
+	_bar.get_portrait().set_playing(not InterfaceService.is_motion_reduced())
+	var enter_button := _bar.get_enter_button()
+	var tab_buttons := _tabs.get_tab_buttons()
+	if enter_button.disabled and not tab_buttons.is_empty():
+		tab_buttons[0].grab_focus()
+	else:
+		enter_button.grab_focus()
 
 
 func close() -> void:

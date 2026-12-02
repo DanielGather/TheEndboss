@@ -19,6 +19,9 @@ extends Resource
 @export var empty_text: String = "Verbrauchsgüter findest du in Truhen."
 ## Bestand und Auswahl; Platzhalter `{chosen}` (eingesetzt) und `{stock}` (vorhanden).
 @export var stock_format: String = "{chosen} / {stock}"
+## Hängt an der Überschrift der Vorbereitung, sobald etwas eingesetzt ist (auch eingeklappt
+## sichtbar); Platzhalter `{count}` (Summe der eingesetzten).
+@export var planned_summary_format: String = " · {count} eingesetzt"
 ## Einmal-Hinweis beim ersten gefundenen Verbrauchsgut (Ergebnisfenster).
 @export var first_found_hint_text: String = (
 	"Verbrauchsgut gefunden! Setze es vor dem nächsten Lauf" + " auf dem Startbildschirm ein."
@@ -66,6 +69,11 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems(
 			"stock_full_format", stock_full_format, PackedStringArray(["name"])
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"planned_summary_format", planned_summary_format, PackedStringArray(["count"])
 		)
 	)
 	return problems

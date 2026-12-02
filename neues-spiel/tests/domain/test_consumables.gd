@@ -144,3 +144,14 @@ func test_both_resets_empty_the_stock() -> void:
 	assert_eq(MetaProgressionReset.on_soft_reset(state, config).consumables.size(), 0)
 	assert_eq(MetaProgressionReset.on_hard_reset(state, config).consumables.size(), 0)
 	assert_eq(MetaProgressionReset.on_soft_reset(state, config).total_kill_count, 5)
+
+
+# PRD GUI-Untermenüs P8: Die eingeklappte Vorbereitung nennt, wie viele eingesetzt sind.
+
+
+func test_the_planned_summary_needs_its_placeholder() -> void:
+	assert_eq(_catalog.planned_summary_format.format({"count": "2"}), " · 2 eingesetzt")
+	var broken := _catalog.duplicate() as ConsumableCatalog
+	broken.planned_summary_format = " eingesetzt"
+
+	assert_string_contains(" ".join(broken.validate()), "planned_summary_format")

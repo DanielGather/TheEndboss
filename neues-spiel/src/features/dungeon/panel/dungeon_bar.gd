@@ -7,6 +7,12 @@ extends PanelContainer
 ## Vorbereitung (Verbrauchsgüter, Relikte) und "Dungeon betreten". Ein Baustein ohne eigene Regeln:
 ## Das Panel (`DungeonPanel`) entscheidet, was gezeigt wird; die Spalte zeigt es und meldet die
 ## Wünsche (Stufe gewählt, Modifikator geschaltet, betreten).
+##
+## PRD GUI-Untermenüs P8: drei Gruppen. Der Kopf (Bild, Bilanz, Beschreibung) und die Aktion
+## (Sperrhinweis, gewählte Stufe, "Dungeon betreten") stehen fest; dazwischen scrollt die Gruppe
+## Stufe und die einklappbare Vorbereitung, damit "Dungeon betreten" bei jeder UI-Größe ohne
+## Scrollen sichtbar bleibt. Pfeil links/rechts wechselt die Stufe, solange "Dungeon betreten"
+## oder ein Stufenpfeil den Fokus hat.
 
 ## Der Spieler hat eine Stufe dieses Dungeons gewählt.
 signal tier_selected(dungeon: DungeonDef, tier: int)
@@ -24,8 +30,10 @@ var _min_tier: int = 1
 var _highest_unlocked_tier: int = 1
 var _max_tier: int = 0
 
+@onready var _portrait: PortraitView = %Portrait
 @onready var _status_label: Label = %StatusLabel
 @onready var _description_label: Label = %DescriptionLabel
+@onready var _tier_heading: Label = %TierHeading
 @onready var _tier_down_button: Button = %TierDownButton
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_up_button: Button = %TierUpButton
@@ -38,6 +46,7 @@ var _max_tier: int = 0
 @onready var _power_bar: ProgressBar = %PowerBar
 @onready var _preparation: ConsumablePreparation = %Preparation
 @onready var _selected_label: Label = %SelectedLabel
+@onready var _start_block_label: Label = %StartBlockLabel
 @onready var _enter_button: Button = %EnterButton
 
 
@@ -48,12 +57,25 @@ func _ready() -> void:
 		arrow.custom_minimum_size = Vector2.ONE * ui_config.tier_button_min_size_px
 	_tier_down_button.pressed.connect(_step_tier.bind(-1))
 	_tier_up_button.pressed.connect(_step_tier.bind(1))
+	_tier_heading.text = ui_config.tier_group_heading
+	_portrait.custom_minimum_size = Vector2.ONE * ui_config.detail_portrait_size_px
+	for key_target: Button in [_enter_button, _tier_down_button, _tier_up_button]:
+		key_target.gui_input.connect(_on_tier_key.bind(key_target))
 
 
-## Zeigt den Dungeon: Fortschritt (oder was zur Freischaltung fehlt) und Beschreibung. Ein
+## Zeigt den Dungeon: Bild, Fortschritt (oder was zur Freischaltung fehlt) und Beschreibung. Ein
 ## gesperrter lässt sich nicht betreten.
 func show_choice(choice: DungeonChoice) -> void:
 	_dungeon = choice.dungeon
+	var sprite := choice.dungeon.portrait_sprite
+	_portrait.show_portrait(
+		sprite.walk if sprite != null else null,
+		sprite.frame_size if sprite != null else 0,
+		choice.dungeon.portrait_scale * ui_config.detail_portrait_zoom,
+		choice.dungeon.accent_color,
+		ui_config.tile_glow_alpha,
+		sprite != null and sprite.smooth_filter
+	)
 	_description_label.text = choice.dungeon.description
 	_description_label.visible = not choice.dungeon.description.is_empty()
 	_enter_button.disabled = not choice.is_unlocked
@@ -142,14 +164,15 @@ func show_assessment(assessment: TierAssessment) -> void:
 
 
 ## Sperrt den Start mit diesem Grund (z. B. kein Stab mit Fertigkeits-Rune im aktiven Raster): Der
-## Knopf ist aus, Grund steht daneben und im Tooltip. Leer = keine Sperre. Nach `show_choice`
+## Knopf ist aus, der Grund steht darüber und im Tooltip. Leer = keine Sperre. Nach `show_choice`
 ## aufrufen.
 func show_start_block(reason: String) -> void:
 	_enter_button.tooltip_text = reason
+	_start_block_label.text = reason
+	_start_block_label.visible = not reason.is_empty()
 	if reason.is_empty():
 		return
 	_enter_button.disabled = true
-	_status_label.text = reason
 
 
 ## Der Text zum Stand eines Dungeons: der Fortschritt oder, was zur Freischaltung fehlt (auch für
@@ -184,6 +207,16 @@ func get_tier_up_button() -> Button:
 ## Der Knopf "Dungeon betreten" (zum Prüfen).
 func get_enter_button() -> Button:
 	return _enter_button
+
+
+## Der Grund, aus dem der Start gesperrt ist (leer = frei).
+func get_start_block_text() -> String:
+	return _start_block_label.text if _start_block_label.visible else ""
+
+
+## Das Bild im Kopf.
+func get_portrait() -> PortraitView:
+	return _portrait
 
 
 ## Die Vorbereitung: Verbrauchsgüter und aktive Relikte.
@@ -267,6 +300,22 @@ func _step_tier(step: int) -> void:
 	_selected_tier += step
 	_show_selected_tier()
 	tier_selected.emit(_dungeon, _selected_tier)
+
+
+## Pfeil links/rechts auf "Dungeon betreten" oder einem Stufenpfeil wechselt die Stufe, statt den
+## Fokus zu verschieben; geht es nicht weiter, bleibt alles, wie es ist.
+func _on_tier_key(event: InputEvent, key_target: Button) -> void:
+	var step := 0
+	if event.is_action_pressed(&"ui_left"):
+		step = -1
+	elif event.is_action_pressed(&"ui_right"):
+		step = 1
+	if step == 0:
+		return
+	key_target.accept_event()
+	var arrow := _tier_up_button if step > 0 else _tier_down_button
+	if not arrow.disabled:
+		_step_tier(step)
 
 
 func _on_modifier_toggled(is_on: bool, modifier_id: String) -> void:

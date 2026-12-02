@@ -62,6 +62,13 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var detail_info_columns: int = 2
 ## Knopf rechts unten im Detailfenster: alle Regeln des Dungeons als eigenes Fenster.
 @export var rules_button: String = "Alle Regeln"
+## Überschrift der Gruppe mit Stufenwahl, Modifikatoren und Stärke im Detailfenster.
+@export var tier_group_heading: String = "Stufe"
+## Seitenlänge des quadratischen Bilds im Kopf des Detailfensters in Pixeln der Basisauflösung;
+## kleiner als auf der Kachel, damit "Dungeon betreten" auch bei 130 % UI-Größe Platz hat.
+@export var detail_portrait_size_px: int = 112
+## Vergrößerung des Bilds im Detailfenster relativ zu `portrait_scale` des Dungeons (Kachel = 1).
+@export var detail_portrait_zoom: float = 0.75
 
 @export_group("Stärke")
 ## Die Stärke des Charakters (PRD_Dungeon_Skalierung 14.2); Platzhalter `{power}`.
@@ -424,6 +431,7 @@ func validate() -> Array[String]:
 		"tier_up_locked_tooltip_format": PackedStringArray(["tier", "next"]),
 		"tier_max_tooltip_format": PackedStringArray(["tier"]),
 		"rules_button": PackedStringArray(),
+		"tier_group_heading": PackedStringArray(),
 		"tier_selected_format": PackedStringArray(["tier"]),
 		"tier_drop_bonus_text": PackedStringArray(),
 		"power_player_format": PackedStringArray(["power"]),
@@ -536,7 +544,8 @@ func validate() -> Array[String]:
 		"tier_button_min_size_px",
 		"tile_min_width_px",
 		"tile_portrait_height_px",
-		"detail_left_width_px"
+		"detail_left_width_px",
+		"detail_portrait_size_px"
 	]:
 		if int(get(count_name)) <= 0:
 			problems.append(
@@ -547,6 +556,9 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_range_problems("tile_glow_alpha", tile_glow_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("detail_portrait_zoom", detail_portrait_zoom)
 	)
 	for time_name: String in ["level_up_input_lock_ms", "card_entry_duration_ms"]:
 		problems.append_array(ConfigChecks.find_non_negative_problems(time_name, get(time_name)))

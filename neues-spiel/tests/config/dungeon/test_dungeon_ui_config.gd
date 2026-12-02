@@ -187,3 +187,27 @@ func test_tier_arrow_templates_need_their_placeholders() -> void:
 	assert_string_contains(problems, "tier_up_locked_tooltip_format")
 	assert_string_contains(problems, "tier_max_tooltip_format")
 	assert_string_contains(problems, "detail_left_width_px")
+
+
+# PRD GUI-Untermenüs P8: Überschrift der Gruppe Stufe und das Bild im Kopf des Detailfensters.
+
+
+func test_the_detail_window_has_its_tier_heading_and_portrait_sizes() -> void:
+	var config := _config()
+
+	assert_eq(config.tier_group_heading, "Stufe")
+	assert_gt(config.detail_portrait_size_px, 0)
+	assert_lt(config.detail_portrait_size_px, config.tile_portrait_height_px, "kleiner als Kachel")
+	assert_gt(config.detail_portrait_zoom, 0.0)
+
+
+func test_an_empty_tier_heading_or_a_portrait_size_of_zero_is_rejected() -> void:
+	var cases: Dictionary[String, Variant] = {
+		"tier_group_heading": "", "detail_portrait_size_px": 0, "detail_portrait_zoom": 0.0
+	}
+	for property_name in cases:
+		var config := DungeonUiConfig.new()
+		config.strength_texts = UpgradeStrengthTexts.new()
+		config.set(property_name, cases[property_name])
+
+		assert_string_contains(" ".join(config.validate()), property_name)
