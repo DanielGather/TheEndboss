@@ -24,7 +24,7 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/dungeon/panel/dungeon_bar.tscn": ["EnterButton"],
 	"res://src/features/dungeon/ui/dungeon_result_screen.tscn": ["NextTierButton", "RetryButton"],
 	"res://src/features/dungeon/ui/endless_offer_overlay.tscn": ["ContinueButton"],
-	"res://src/features/relic_imprint/relic_imprint_panel.tscn": ["ImprintButton", "ConfirmButton"],
+	"res://src/features/relic_imprint/relic_imprint_panel.tscn": ["ImprintButton"],
 	"res://src/features/main/load_failure_dialog.tscn": ["StartOverButton"],
 	"res://src/features/settings/settings_window.tscn": ["CloseButton"],
 }
@@ -33,6 +33,8 @@ const DANGER_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/inventory_grid/upgrade_panel.tscn":
 	["DestroyButton", "ConfirmDestroyButton"],
 	"res://src/features/profile/reset_progress_button.tscn": ["ResetButton", "ConfirmButton"],
+	# PRD GUI-Untermenüs P13: Überprägen und Leeren zerstören ein Relikt.
+	"res://src/features/relic_imprint/relic_imprint_panel.tscn": ["ConfirmButton"],
 }
 
 ## Knöpfe, die ruhig bleiben sollen, obwohl sie früher grün waren.
