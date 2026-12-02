@@ -270,7 +270,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☐ |
 | P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P6 Juwelier | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
-| P7 Taschen | – (entfällt, 02.12.) | ☑ 02.12. | ☐ |
+| P7 Taschen | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P8 Dungeon-Detail | ☐ | ☐ | ☐ |
 | P9 Boss-Detail | ☐ | ☐ | ☐ |
 | P10 Profil | ☐ | ☐ | ☐ |
@@ -293,4 +293,4 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 
 **P6 (02.12.):** Juwelier umgesetzt (Commits e2e4502e, 11053885), von Daniel am 02.12. freigegeben. Entscheidungen wie P5: „herstellbar“ = jetzt herstellbar, sonst das erste Rezept mit ausreichendem Level, bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „nach Art“ = die vorhandenen Gruppen Schmuck, Groß, Klein, Mehrfach (bereits erfüllt), ohne Art-Vorsilbe in der Kartenzeile; Menge der Hauptaktion = Barren des Rezepts („Herstellen · 2 Barren“); „i“ und „Prägen…“ links in der Aktionszeile. Gemeinsame Bausteine unverändert. Offen: Die Gruppe „Klein“ hat mehr als ~7 Rahmen (G3).
 
-**P7 (02.12.):** Taschen umgesetzt (Commits 049f68ca, 8a3c239a, 773298ee), Freigabe offen. Entscheidungen: Was hineinpasst, zeigt die vorhandene Beschreibung der Tasche (statt „Inhalt“); Enzyklopädie-Seite für alle Taschen „Inventar“; Hauptaktion nur bei Erzbeutel („Alles einsammeln · N Stück“) und Essenz-Tasche („Alles zusammenführen“), Lederrucksack und Schatulle ohne Aktion; leere Tasche nennt den nächsten Schritt. Die Szene ist zugleich das Fach der Stationen, dort bleibt alles wie vorher. Nebenbei behoben: Der Enzyklopädie-Knopf in Fenstern, die erst später aufgehen (Schmelzofen, Schmiede, Juwelier, Taschen), tat nichts.
+**P7 (02.12.):** Taschen umgesetzt (Commits 049f68ca, 8a3c239a, 773298ee), von Daniel am 02.12. freigegeben. Entscheidungen: Was hineinpasst, zeigt die vorhandene Beschreibung der Tasche (statt „Inhalt“); Enzyklopädie-Seite für alle Taschen „Inventar“; Hauptaktion nur bei Erzbeutel („Alles einsammeln · N Stück“) und Essenz-Tasche („Alles zusammenführen“), Lederrucksack und Schatulle ohne Aktion; leere Tasche nennt den nächsten Schritt. Die Szene ist zugleich das Fach der Stationen, dort bleibt alles wie vorher. Nebenbei behoben: Der Enzyklopädie-Knopf in Fenstern, die erst später aufgehen (Schmelzofen, Schmiede, Juwelier, Taschen), tat nichts.
