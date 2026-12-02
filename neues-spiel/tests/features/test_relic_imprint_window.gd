@@ -221,6 +221,26 @@ func test_escape_closes_the_question_then_the_window_then_the_jeweler() -> void:
 	assert_null(manager.get_open_window(StringName(STATION)), "das dritte Esc schließt ihn")
 
 
+func test_closing_the_window_drops_an_open_question() -> void:
+	_start()
+	GameState.imprint_relic(IMPRINT_HAT, "relic-1")
+	var jeweler := _open_jeweler()
+	jeweler.open_imprint()
+	var panel := jeweler.get_imprint_panel()
+	panel.select_item(IMPRINT_HAT)
+	_button_with_text(panel, _config().clear_button_text).pressed.emit()
+	var manager := jeweler.find_parent("WindowManager") as InventoryWindowManager
+
+	jeweler.get_imprint_modal().close()
+
+	assert_false((panel.get_node("%Confirm") as Control).visible, "die Rückfrage geht mit")
+	_press_escape()
+	assert_null(
+		manager.get_open_window(StringName(STATION)), "das nächste Esc schließt den Juwelier"
+	)
+	assert_eq(GameState.get_relics().get_sockets(IMPRINT_HAT).size(), 1, "nichts zerstört")
+
+
 # Leerzustände
 
 

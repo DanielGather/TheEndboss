@@ -360,7 +360,9 @@ func _build_imprint_modal() -> UiModal:
 	return modal
 
 
+## Eine offene Rückfrage geht mit dem Fenster zu (sonst nähme sie das nächste Esc).
 func _on_imprint_closed() -> void:
+	get_imprint_panel().drop_question()
 	if _imprint_open_button != null and _imprint_open_button.is_visible_in_tree():
 		_imprint_open_button.grab_focus()
 

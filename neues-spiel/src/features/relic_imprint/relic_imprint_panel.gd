@@ -516,6 +516,11 @@ func _on_confirm_pressed() -> void:
 		action.call()
 
 
+## Verwirft eine offene Rückfrage (beim Schließen des Fensters), ohne etwas zu zerstören.
+func drop_question() -> void:
+	_hide_confirm()
+
+
 func _on_cancel_pressed() -> void:
 	_hide_confirm()
 	grab_start_focus()
