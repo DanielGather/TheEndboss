@@ -20,8 +20,7 @@ extends StationWindowContent
 
 const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 const ImprintPanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
-## Anteil des Bildschirms, den das Fenster „Prägen“ einnimmt.
-const IMPRINT_POPUP_RATIO: float = 0.75
+const ModalScene = preload("res://src/ui/ui_modal.tscn")
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: JewelerUiConfig
@@ -32,7 +31,8 @@ var _selected_recipe_id: String = ""
 ## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt des Juweliers.
 var _is_recipe_chosen: bool = false
 var _artwork_popup: ArtworkCraftedPopup = null
-var _imprint_popup: PopupPanel = null
+var _imprint_modal: UiModal = null
+var _imprint_open_button: Button = null
 
 @onready var _summary: RecipeInfo = %Summary
 @onready var _info_label: Label = %InfoLabel
@@ -314,22 +314,55 @@ func _add_imprint_button(parent: Control, index: int) -> void:
 	imprint_button.pressed.connect(open_imprint)
 	parent.add_child(imprint_button)
 	parent.move_child(imprint_button, index)
+	_imprint_open_button = imprint_button
 
 
-## Öffnet das Fenster „Prägen“ (entsteht beim ersten Öffnen).
+## Öffnet das Fenster „Prägen“ in der Mitte über dem ganzen Spiel (PRD GUI-Untermenüs P13: ein
+## `UiModal` wie „Runen im Stab“; entsteht beim ersten Öffnen). Die Tastatur steht dann auf dem
+## nächsten Schritt, nach dem Schließen wieder auf „Prägen…“.
 func open_imprint() -> void:
-	if _imprint_popup == null:
-		_imprint_popup = PopupPanel.new()
-		_imprint_popup.theme_type_variation = &"RulesWindowPanel"
-		_imprint_popup.add_child(ImprintPanelScene.instantiate())
-		add_child(_imprint_popup)
-	(_imprint_popup.get_child(0) as RelicImprintPanel).refresh()
-	_imprint_popup.popup_centered_ratio(IMPRINT_POPUP_RATIO)
+	if _imprint_modal == null:
+		_imprint_modal = _build_imprint_modal()
+	get_imprint_panel().refresh()
+	_imprint_modal.open()
+	get_imprint_panel().grab_start_focus()
 
 
 ## Das Fenster „Prägen“, oder null, solange es noch nie geöffnet wurde.
+func get_imprint_modal() -> UiModal:
+	return _imprint_modal
+
+
+## Der Inhalt des Fensters „Prägen“, oder null, solange es noch nie geöffnet wurde.
 func get_imprint_panel() -> RelicImprintPanel:
-	return _imprint_popup.get_child(0) as RelicImprintPanel if _imprint_popup != null else null
+	if _imprint_modal == null:
+		return null
+	return _imprint_modal.get_body().get_child(0) as RelicImprintPanel
+
+
+## Eine Ebene über dem ganzen Bildschirm (`top_level`, nimmt selbst keine Klicks), darin das
+## `UiModal` mit dem Inhalt. Der Inhalt hängt vor dem Einhängen am Modal, das ihn in `_ready()`
+## in seinen Inhaltsbereich verschiebt.
+func _build_imprint_modal() -> UiModal:
+	var layer := Control.new()
+	layer.name = "ImprintLayer"
+	layer.top_level = true
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var modal := ModalScene.instantiate() as UiModal
+	modal.title = GameState.game_content.relic_imprint.title
+	var panel := ImprintPanelScene.instantiate() as RelicImprintPanel
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	modal.add_child(panel)
+	layer.add_child(modal)
+	modal.closed.connect(_on_imprint_closed)
+	return modal
+
+
+func _on_imprint_closed() -> void:
+	if _imprint_open_button != null and _imprint_open_button.is_visible_in_tree():
+		_imprint_open_button.grab_focus()
 
 
 func _on_empty_pressed() -> void:
