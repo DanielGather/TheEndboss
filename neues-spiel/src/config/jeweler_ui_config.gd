@@ -8,16 +8,22 @@ extends Resource
 @export_group("Knöpfe")
 ## Holt alle Barren aus Lager und Taschen in die Eingabe.
 @export var fill_button_text: String = "Barren einfüllen"
-## Stellt das gewählte Rezept her.
-@export var craft_button_text: String = "Herstellen"
+## Hauptaktion: stellt das gewählte Rezept her; `{cost}` seine Barren, z. B. "2 Barren".
+@export var craft_format: String = "Herstellen · {cost}"
 ## Räumt das Fertige ins Lager.
 @export var empty_button_text: String = "Fertiges → Lager"
+## Tooltip des gesperrten Knopfs zum Leeren.
+@export var output_empty_text: String = "Das Fertig-Fach ist leer"
 
 @export_group("Zeilen")
 ## Knopf, der die Rezeptübersicht öffnet (Maße und Texte der Übersicht: `RecipePickerUiConfig`).
 @export var pick_recipe_button_text: String = "Rezept wählen …"
 ## Infozeile über den Fächern; `{ingots}` Barren beim Juwelier.
 @export var stock_format: String = "Beim Juwelier: {ingots} Barren"
+## Infozeile, wenn keine Barren beim Juwelier liegen: der nächste Schritt.
+@export var empty_hint_text: String = (
+	"Der Juwelier ist leer – „Barren einfüllen“ holt deine Barren " + "aus Lager und Taschen."
+)
 ## Zeile bei einem Rahmen statt der Werte (PRD_Rahmen_Umrandung 3.2): `{single}` Bonus eines Typs
 ## mit einem Wert, `{double}` je Wert eines Typs mit zwei, `{complete}` weiterer Bonus bei voller
 ## Fläche (je mit Vorzeichen und Prozent, z. B. "+25 %").
@@ -46,8 +52,10 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var texts: Dictionary[String, String] = {
 		"fill_button_text": fill_button_text,
-		"craft_button_text": craft_button_text,
+		"craft_format": craft_format,
 		"empty_button_text": empty_button_text,
+		"output_empty_text": output_empty_text,
+		"empty_hint_text": empty_hint_text,
 		"pick_recipe_button_text": pick_recipe_button_text,
 		"stock_format": stock_format,
 		"filled_format": filled_format,
@@ -62,6 +70,7 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 	var placeholders: Dictionary[String, Array] = {
 		"stock_format": ["{ingots}"],
+		"craft_format": ["{cost}"],
 		"crafted_format": ["{item}", "{quality}"],
 		"crafted_normal_format": ["{item}"],
 		"crafted_frame_format": ["{item}", "{type}"],

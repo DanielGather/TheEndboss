@@ -10,6 +10,13 @@ extends StationWindowContent
 ## Stück belegt und wo ein Rahmen seine Bonusfelder hat. Das gewählte Rezept ist Zustand der
 ## Oberfläche. Die Knöpfe rufen die Aktionen des `GameState`; Fehler und Ergebnisse kommen als
 ## Kurzmeldung, ein Kunstwerk öffnet zusätzlich sein Pop-up.
+##
+## PRD GUI-Untermenüs P6 (Stationsrahmen aus P4, wie die Schmiede in P5): oben Berufszeile und
+## Enzyklopädie-Knopf; beim Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste,
+## dessen Level reicht), so dass der Detailbereich nie leer ist; bis der Spieler selbst wählt, folgt
+## diese Vorwahl den Barren. Ein leerer Juwelier nennt den nächsten Schritt. Unten links die
+## Nebenaktionen, rechts die einzige Hauptaktion "Herstellen · N Barren"; gesperrt steht ihr Grund
+## im Knopf, beim Leeren im Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf.
 
 const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 const ImprintPanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
@@ -22,6 +29,8 @@ const IMPRINT_POPUP_RATIO: float = 0.75
 @export var jewelcrafting_ui_config: JewelcraftingUiConfig
 
 var _selected_recipe_id: String = ""
+## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt des Juweliers.
+var _is_recipe_chosen: bool = false
 var _artwork_popup: ArtworkCraftedPopup = null
 var _imprint_popup: PopupPanel = null
 
@@ -37,16 +46,19 @@ var _imprint_popup: PopupPanel = null
 func _ready() -> void:
 	_fill_button.text = ui_config.fill_button_text
 	_pick_button.text = ui_config.pick_recipe_button_text
-	_craft_button.text = ui_config.craft_button_text
 	_empty_button.text = ui_config.empty_button_text
 	_pick_button.pressed.connect(_on_pick_pressed)
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_craft_button.pressed.connect(_on_craft_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
-	_add_quality_info_button(_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING)
-	_add_imprint_button(_empty_button.get_parent())
+	# Beide links vor dem Abstand: Die Hauptaktion steht ganz rechts.
+	_add_quality_info_button(
+		_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING, _empty_button.get_index() + 1
+	)
+	_add_imprint_button(_empty_button.get_parent(), _empty_button.get_index() + 2)
 	_connect_refresh()
 	_refresh()
+	_focus_next_step.call_deferred()
 
 
 ## Die Rezepte der Übersicht in der Reihenfolge Schmuck, Groß, Klein, Mehrfach, darin nach Level.
@@ -97,6 +109,23 @@ func _build_frame_lines(type_config: FrameTypeConfig) -> Array[String]:
 	return lines
 
 
+## Das erste Rezept der Übersicht, das sich jetzt herstellen ließe; sonst das erste, dessen Level
+## reicht; sonst das erste überhaupt.
+func _find_default_recipe_id() -> String:
+	var choices := _build_choices()
+	if choices.is_empty():
+		return ""
+	var first_unlocked_id := ""
+	for choice in choices:
+		if choice.is_locked:
+			continue
+		if GameState.check_jeweler(station_instance_id, choice.recipe_id).is_ok:
+			return choice.recipe_id
+		if first_unlocked_id.is_empty():
+			first_unlocked_id = choice.recipe_id
+	return first_unlocked_id if not first_unlocked_id.is_empty() else choices[0].recipe_id
+
+
 func _refresh() -> void:
 	if not GameState.has_game():
 		return
@@ -109,13 +138,17 @@ func _refresh() -> void:
 	var input_container_id := _get_container_id(station_def, StationCompartmentDef.Role.INPUT)
 	var output_container_id := _get_container_id(station_def, StationCompartmentDef.Role.OUTPUT)
 
+	if not _is_recipe_chosen:
+		_selected_recipe_id = _find_default_recipe_id()
 	_update_summary()
-	_info_label.text = ui_config.stock_format.format(
-		{"ingots": _count_items(holdings.get_container_entries(input_container_id))}
-	)
+	var ingot_count := _count_items(holdings.get_container_entries(input_container_id))
+	_info_label.text = ui_config.stock_format.format({"ingots": ingot_count})
+	if ingot_count == 0:
+		_info_label.text = ui_config.empty_hint_text
 	_update_quality_line()
 	_update_craft_button()
 	_empty_button.disabled = holdings.get_container_entries(output_container_id).is_empty()
+	_empty_button.tooltip_text = ui_config.output_empty_text if _empty_button.disabled else ""
 
 
 ## Das gewählte Rezept oben im Fenster, oder der Hinweis, eins zu wählen.
@@ -159,21 +192,51 @@ func _get_quality_info_recipe_level() -> int:
 	return recipe.required_level
 
 
+## Die Hauptaktion mit den Barren des Rezepts; gesperrt steht der Grund im Knopf.
 func _update_craft_button() -> void:
-	if _selected_recipe_id.is_empty():
+	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
+	if recipe == null:
 		_craft_button.disabled = true
+		_craft_button.text = _summary.ui_config.nothing_selected_text
 		return
-	_craft_button.disabled = not (
-		GameState.check_jeweler(station_instance_id, _selected_recipe_id).is_ok
+	var check := GameState.check_jeweler(station_instance_id, _selected_recipe_id)
+	_craft_button.disabled = not check.is_ok
+	_craft_button.text = ui_config.craft_format.format(
+		{"cost": RecipeChoice.build_cost_text(recipe, _summary.ui_config)}
 	)
+	if not check.is_ok:
+		_craft_button.text = _describe_block(check)
+
+
+## Warum nicht hergestellt werden kann, kurz genug für den Knopf.
+func _describe_block(check: Outcome) -> String:
+	if check.code == ErrorCodes.JEWELER_OUTPUT_FULL:
+		return ui_config.output_full_text
+	return check.message.trim_suffix(".")
+
+
+## Beim Öffnen: die Hauptaktion, wenn sie geht; bei vollem Fertig-Fach das Leeren; sonst das
+## Einfüllen.
+func _focus_next_step() -> void:
+	if not is_inside_tree():
+		return
+	if not _craft_button.disabled:
+		_craft_button.grab_focus()
+		return
+	var check := GameState.check_jeweler(station_instance_id, _selected_recipe_id)
+	if check.code == ErrorCodes.JEWELER_OUTPUT_FULL:
+		_empty_button.grab_focus()
+		return
+	_fill_button.grab_focus()
 
 
 func _on_pick_pressed() -> void:
-	_open_recipe_picker(_build_choices(), _on_recipe_chosen)
+	_open_recipe_picker(_build_choices(), _on_recipe_chosen, _selected_recipe_id)
 
 
 func _on_recipe_chosen(recipe_id: String) -> void:
 	_selected_recipe_id = recipe_id
+	_is_recipe_chosen = true
 	_refresh()
 
 
@@ -242,13 +305,15 @@ func _show_artwork_popup(output_item: GridEquipmentItemDef, jeweler_result: Jewe
 	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
 
 
-## Der Knopf „Prägen…“ (PRD_Sockel_Praegen 6.1): öffnet das Fenster des Prägens.
-func _add_imprint_button(parent: Control) -> void:
+## Der Knopf „Prägen…“ (PRD_Sockel_Praegen 6.1): öffnet das Fenster des Prägens. Er kommt an die
+## Stelle `index` der Knopfreihe.
+func _add_imprint_button(parent: Control, index: int) -> void:
 	var imprint_button := Button.new()
 	imprint_button.name = "ImprintButton"
 	imprint_button.text = GameState.game_content.relic_imprint.open_button_text
 	imprint_button.pressed.connect(open_imprint)
 	parent.add_child(imprint_button)
+	parent.move_child(imprint_button, index)
 
 
 ## Öffnet das Fenster „Prägen“ (entsteht beim ersten Öffnen).
