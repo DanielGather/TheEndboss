@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Das Detailfenster eines Dungeons ist aufgeräumt. Links stehen oben fest Bild, Fortschritt und Beschreibung, unten fest „Dungeon betreten“ – auch bei 130 % UI-Größe ohne Scrollen sichtbar, ein gesperrter Start nennt den Grund direkt darüber. Dazwischen die Gruppe „Stufe“ (Stufenwahl, Modifikatoren, Stärke) und die „Vorbereitung“, die sich per Klick auf die Überschrift einklappen lässt und dann zeigt, wie viele Verbrauchsgüter eingesetzt sind. Mit der Tastatur: Beim Öffnen liegt der Fokus auf „Dungeon betreten“, Pfeil links/rechts wechselt die Stufe, Enter betritt; nach −/+ bleibt der Fokus auf dem Knopf. Der Knopf „Mehr in der Enzyklopädie“ steht rechts neben den Reitern
 - Behoben: Das Fenster einer Tasche war beim Öffnen so hoch wie der ganze Bildschirm. Es ist jetzt nur so hoch wie sein Inhalt
 - Geändert: Die Fenster der Taschen sind wie die Stationen aufgebaut: oben rechts der Knopf zur Enzyklopädie-Seite „Inventar“, darunter, was in die Tasche passt, unter dem Raster die Belegung. Eine leere Tasche sagt, wie etwas hineinkommt. Erzbeutel und Essenz-Tasche haben unten rechts eine Hauptaktion („Alles einsammeln · 70 Stück“, „Alles zusammenführen“); geht sie nicht, steht der Grund im Knopf, sonst liegt beim Öffnen der Fokus darauf.
 - Behoben: Der Knopf „Mehr in der Enzyklopädie“ in den Fenstern von Schmelzofen, Schmiede und Juwelier tat nichts. Er öffnet jetzt die passende Seite.

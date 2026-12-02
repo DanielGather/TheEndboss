@@ -768,6 +768,25 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="sb_section_toggle"]
+content_margin_left = 0.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="sb_section_toggle_hover"]
+content_margin_left = 0.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.04)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="sb_tab"]
 content_margin_left = 16.0
 content_margin_top = 10.0
@@ -1194,6 +1213,25 @@ SecondaryButton/base_type = &"Button"
 SectionHeadingLabel/base_type = &"Label"
 SectionHeadingLabel/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
 SectionHeadingLabel/font_sizes/font_size = 19
+SectionToggleButton/base_type = &"Button"
+SectionToggleButton/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SectionToggleButton/colors/font_disabled_color = Color(0.49803922, 0.5921569, 0.54901963, 0.5)
+SectionToggleButton/colors/font_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/font_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/font_hover_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/font_pressed_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SectionToggleButton/colors/icon_focus_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/icon_hover_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/icon_hover_pressed_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+SectionToggleButton/colors/icon_normal_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SectionToggleButton/colors/icon_pressed_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
+SectionToggleButton/font_sizes/font_size = 19
+SectionToggleButton/styles/disabled = SubResource("sb_section_toggle")
+SectionToggleButton/styles/focus = SubResource("sb_1")
+SectionToggleButton/styles/hover = SubResource("sb_section_toggle_hover")
+SectionToggleButton/styles/hover_pressed = SubResource("sb_section_toggle_hover")
+SectionToggleButton/styles/normal = SubResource("sb_section_toggle")
+SectionToggleButton/styles/pressed = SubResource("sb_section_toggle")
 SideNavButton/base_type = &"Button"
 SideNavButton/colors/font_color = Color(0.49803922, 0.5921569, 0.54901963, 1)
 SideNavButton/colors/font_disabled_color = Color(0.49803922, 0.5921569, 0.54901963, 0.5)
