@@ -187,18 +187,27 @@ func test_the_dev_tools_sit_in_a_collapsed_debug_row_below_the_tree() -> void:
 	)
 
 
-func test_escape_in_the_search_field_closes_the_tree_at_once() -> void:
-	# Entscheidung P11: Esc schließt wie bisher auch aus dem Suchfeld heraus (G5: Esc = zurück).
+func test_escape_while_typing_ends_the_search_and_a_second_escape_closes() -> void:
+	# Entscheidung P11 (Verhalten wie vorher, Godots LineEdit): Während man im Suchfeld tippt, beendet
+	# das erste Esc nur die Eingabe, das zweite schließt den Baum (G5: Esc = zurück). Echte Taste, das
+	# Feld fokussiert und im Bearbeiten wie nach einem Klick.
 	start_game_with(_with_kills(0))
 	var screen := add_child_autofree(ScreenScene.instantiate()) as PassiveTreeScreen
 	var page := screen.get_node("%PassiveTreePage") as PassiveTreePage
+	var field := page.get_node("%PassiveSearchField") as LineEdit
 	watch_signals(screen)
 	await wait_frames(1)
 	page.focus_search()
+	field.edit()
 
-	var escape := InputEventAction.new()
-	escape.action = &"ui_cancel"
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
 	escape.pressed = true
 	get_viewport().push_input(escape)
+	var after_first: int = get_signal_emit_count(screen, "exit_requested")
+	get_viewport().push_input(escape)
 
-	assert_signal_emit_count(screen, "exit_requested", 1)
+	assert_eq(after_first, 0, "das erste Esc beendet nur die Eingabe")
+	assert_false(field.is_editing())
+	assert_signal_emit_count(screen, "exit_requested", 1, "das zweite Esc schließt")
