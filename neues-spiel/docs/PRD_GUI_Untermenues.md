@@ -268,7 +268,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P2 Shop | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P3 Talente | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☐ |
-| P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☐ |
+| P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P6 Juwelier | ☐ | ☐ | ☐ |
 | P7 Taschen | ☐ | ☐ | ☐ |
 | P8 Dungeon-Detail | ☐ | ☐ | ☐ |
@@ -289,4 +289,4 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 
 **P3 (01.12.):** Talente umgesetzt (Commits d6e69787, 2919a65b) und von Daniel freigegeben. Abweichung vom Plan: Der Fortschritt bleibt auch mit Auswahl oben im Infokasten.
 
-**P5 (02.12.):** Schmiede umgesetzt (Commits fbc42090, 3d245e6d, ad965b54), Freigabe offen. Entscheidungen: „herstellbar“ = jetzt schmiedbar, sonst ist das erste Rezept mit ausreichendem Level vorgewählt, und bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „darin nach Slot“ als Reihenfolge (Kopf, Schultern, Brust, Hände, Beine, Füße, Waffe) mit der Art vorn in der Kartenzeile statt Unterüberschriften; Menge der Hauptaktion = Barren des Rezepts („Schmieden · 3 Barren“); das „i“ bleibt links in der Aktionszeile. Gemeinsame Bausteine mit dem Juwelier: Schloss „🔒 ab Lvl X“ in heller, voll deckender Zeile (G8), Fokus und Mitrollen in der Rezeptübersicht.
+**P5 (02.12.):** Schmiede umgesetzt (Commits fbc42090, 3d245e6d, ad965b54), von Daniel am 02.12. freigegeben. Entscheidungen: „herstellbar“ = jetzt schmiedbar, sonst ist das erste Rezept mit ausreichendem Level vorgewählt, und bis der Spieler selbst wählt, folgt die Vorwahl den Barren; „darin nach Slot“ als Reihenfolge (Kopf, Schultern, Brust, Hände, Beine, Füße, Waffe) mit der Art vorn in der Kartenzeile statt Unterüberschriften; Menge der Hauptaktion = Barren des Rezepts („Schmieden · 3 Barren“); das „i“ bleibt links in der Aktionszeile. Gemeinsame Bausteine mit dem Juwelier: Schloss „🔒 ab Lvl X“ in heller, voll deckender Zeile (G8), Fokus und Mitrollen in der Rezeptübersicht.
