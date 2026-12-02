@@ -10,6 +10,11 @@ extends VBoxContainer
 ## Debug-Build schreibt ein Dev-Knopf Kills gut (zum Testen der Level-ups). Seit 15.11.2026 füllt
 ## die Seite das ganze Fenster (`PassiveTreeScreen`); der Knopf „Zurück“ oben links bittet um das
 ## Schließen.
+##
+## PRD GUI-Untermenüs P11: Die Kopfzeile hat drei Zonen – links „Zurück“ und Titel, in der Mitte die
+## freien Punkte (groß, Akzent) mit Level und EP darunter, rechts Suche (Rand und Lupe), die
+## Zoom-Knöpfe als eine Gruppe und der Enzyklopädie-Knopf. Treffer der Suche und Meldungen stehen in
+## der Zeile darunter, die Dev-Knöpfe in einer eingeklappten Debug-Zeile unter dem Baum.
 
 ## Der Spieler will den Baum verlassen (Knopf „Zurück“).
 signal back_requested
@@ -26,6 +31,7 @@ var _message: String = ""
 @onready var _level_label: Label = %PassiveLevelLabel
 @onready var _xp_bar: ProgressBar = %PassiveXpBar
 @onready var _points_label: Label = %PassivePointsLabel
+@onready var _status_row: HBoxContainer = %StatusRow
 @onready var _message_label: Label = %PassiveMessageLabel
 @onready var _not_loaded_label: Label = %PassiveNotLoadedLabel
 @onready var _hint_label: Label = %PassiveHintLabel
@@ -35,6 +41,9 @@ var _message: String = ""
 @onready var _zoom_out_button: Button = %PassiveZoomOutButton
 @onready var _zoom_in_button: Button = %PassiveZoomInButton
 @onready var _to_start_button: Button = %PassiveToStartButton
+@onready var _debug_box: HBoxContainer = %DebugBox
+@onready var _dev_toggle: Button = %DevToggle
+@onready var _dev_row: HBoxContainer = %DevRow
 
 
 func _ready() -> void:
@@ -48,6 +57,7 @@ func _ready() -> void:
 	_view.allocate_requested.connect(_on_allocate_requested)
 	_view.refund_requested.connect(_on_refund_requested)
 	_search_field.placeholder_text = ui_config.search_placeholder_text
+	_search_field.right_icon = ui_config.search_icon
 	_search_field.text_changed.connect(search)
 	_zoom_out_button.text = ui_config.zoom_out_button_text
 	_zoom_out_button.pressed.connect(func() -> void: _view.zoom_by(1.0 / ui_config.zoom_step))
@@ -55,7 +65,7 @@ func _ready() -> void:
 	_zoom_in_button.pressed.connect(func() -> void: _view.zoom_by(ui_config.zoom_step))
 	_to_start_button.text = ui_config.to_start_button_text
 	_to_start_button.pressed.connect(_view.reset_view)
-	_add_dev_button()
+	_build_dev_row()
 	GameState.load_state_changed.connect(func(_state: int) -> void: refresh())
 	GameState.meta_progression_changed.connect(refresh)
 	refresh()
@@ -84,6 +94,7 @@ func refresh() -> void:
 	)
 	_message_label.text = _message
 	_message_label.visible = not _message.is_empty()
+	_show_status_row()
 	_view.show_layout(GameState.game_content.passive_tree)
 	_view.show_socket_gems(_collect_socket_gems())
 	_view.show_tree(
@@ -103,6 +114,13 @@ func search(query: String) -> void:
 		_search_hits_label.text = ui_config.search_no_hits_text
 	else:
 		_search_hits_label.text = ui_config.search_hits_format.format({"count": str(hit_count)})
+	_search_hits_label.visible = not _search_hits_label.text.is_empty()
+	_show_status_row()
+
+
+## Die Zeile unter der Kopfzeile steht nur da, wenn sie etwas zeigt (Meldung oder Treffer).
+func _show_status_row() -> void:
+	_status_row.visible = _message_label.visible or _search_hits_label.visible
 
 
 ## Setzt die Eingabe ins Suchfeld (Action `passive_search`).
@@ -150,26 +168,34 @@ func get_view() -> PassiveTreeView:
 	return _view
 
 
-## Die Dev-Knöpfe in der Kopfzeile (nur im Debug-Build): Kills gutschreiben und alle Passivpunkte.
-func _add_dev_button() -> void:
+## Die Dev-Knöpfe (nur im Debug-Build) in der eingeklappten Debug-Zeile unter dem Baum: Kills
+## gutschreiben und alle Passivpunkte.
+func _build_dev_row() -> void:
+	_debug_box.visible = is_debug_build
+	_dev_row.visible = false
 	if not is_debug_build:
 		return
+	_dev_toggle.text = ui_config.dev_toggle_text
+	_dev_toggle.toggled.connect(func(is_open: bool) -> void: _dev_row.visible = is_open)
+	_add_dev_button(
+		"DevAddKillsButton",
+		ui_config.dev_add_kills_format.format({"kills": ui_config.dev_kill_step}),
+		func() -> Outcome: return GameState.debug_add_total_kills(ui_config.dev_kill_step)
+	)
+	_add_dev_button(
+		"DevAllPointsButton",
+		ui_config.dev_all_points_text,
+		GameState.debug_reach_max_character_level
+	)
+
+
+func _add_dev_button(button_name: String, label_text: String, action: Callable) -> void:
 	var dev_button := Button.new()
-	dev_button.name = "DevAddKillsButton"
+	dev_button.name = button_name
 	dev_button.theme_type_variation = &"SecondaryButton"
-	dev_button.text = ui_config.dev_add_kills_format.format({"kills": ui_config.dev_kill_step})
-	dev_button.pressed.connect(
-		func() -> void: _show_outcome(GameState.debug_add_total_kills(ui_config.dev_kill_step))
-	)
-	(%PassiveTitleLabel as Label).get_parent().add_child(dev_button)
-	var all_points_button := Button.new()
-	all_points_button.name = "DevAllPointsButton"
-	all_points_button.theme_type_variation = &"SecondaryButton"
-	all_points_button.text = ui_config.dev_all_points_text
-	all_points_button.pressed.connect(
-		func() -> void: _show_outcome(GameState.debug_reach_max_character_level())
-	)
-	(%PassiveTitleLabel as Label).get_parent().add_child(all_points_button)
+	dev_button.text = label_text
+	dev_button.pressed.connect(func() -> void: _show_outcome(action.call()))
+	_dev_row.add_child(dev_button)
 
 
 func _on_allocate_requested(node_id: String) -> void:
