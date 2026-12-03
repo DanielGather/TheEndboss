@@ -1561,7 +1561,7 @@ func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
 	var loadout := get_staff_loadout() as StaffLoadout
 	if loadout != null:
 		effects.append_array(loadout.effects)
-	effects.append_array(_get_start_ability_passive_effects())
+	effects.append_array(_get_start_ability_passive_effects(loadout))
 	return effects
 
 
@@ -1625,12 +1625,11 @@ func get_passive_pickup_radius_percent() -> float:
 
 
 ## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine
-## Wechsel-Rune tauscht ihr Element-Tag).
-func _get_start_ability_passive_effects() -> Array[AbilityUpgradeEffect]:
-	var tags := _get_ability_tags(get_start_ability_id())
-	var loadout := get_staff_loadout() as StaffLoadout
+## Wechsel-Rune im `loadout` tauscht ihr Element-Tag). Ohne Aufbau (`null`) die Start-Fähigkeit.
+func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityUpgradeEffect]:
+	var tags := _get_ability_tags(DungeonAbility.BASE_ABILITY)
 	if loadout != null:
-		tags = loadout.get_skill_tags(tags)
+		tags = loadout.get_skill_tags(_get_ability_tags(loadout.get_start_ability_id()))
 	return PassiveAllocation.active_effects_for_tags(
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)

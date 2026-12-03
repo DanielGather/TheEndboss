@@ -2257,7 +2257,9 @@ und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wi
   Blitz eine getönte Kopie (Kern, Glühen, Funkenspur, Einschlag).
 - **Shop:** In jeder Gruppe des Reiters „Kaufen“ stehen höchstens `ShopUiConfig.max_cards_per_row` (3)
   Karten nebeneinander (`HFlowContainer` statt `HBoxContainer`, Mindestbreite drei Karten). Vorher
-  hätten die fünf Runen eine Zeile von über 1500 px gebraucht.
+  hätten die fünf Runen eine Zeile von über 1500 Einheiten gebraucht; das passt bei 130 % UI-Größe
+  neben der Navigation nicht mehr (`PanelScroll` in `main.tscn` scrollt nur nach unten). Der Preis:
+  eine Kartenzeile mehr, die Seite wird höher und scrollt.
 - Tests: `test_element_conversion.gd` (Element und Zuschlag über Werte, Salve, Treffer samt Explosion,
   Splitter; Kälte mit Zuschlag ohne Brand, Schock ohne Brand; zwei Wechsel-Runen: die vordere wirkt;
   zweimal dieselbe stapelt nicht; Tags; Boss-Kampf unverändert; Texte),
@@ -2294,7 +2296,7 @@ und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wi
 - **Folge für die Feuerball-Talente:** „Brand“ und „Lauffeuer“ wirken nur auf den Brand eines
   Feuer-Treffers; mit einer Wechsel-Rune sind sie für den Feuerball wirkungslos. Versengen, Rückstoß,
   Aufprall und die übrigen Talente wirken weiter. Das ist der Preis des Wechsels (die Beschreibung sagt
-  „brennen nicht mehr“). Daniel sollte entscheiden, ob die Brand-Talente später auf Kälte/Schock
+  „brennen aber nicht“). Daniel sollte entscheiden, ob die Brand-Talente später auf Kälte/Schock
   umgemünzt werden.
 - Zwei Wechsel-Runen: Auch der Zuschlag der hinteren zählt nicht (sie wirkt ganz nicht), ebenso bei
   zweimal derselben Rune.
@@ -2304,8 +2306,9 @@ und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wi
   nicht.“ „Feuerschaden“, weil heute nur der Feuerball eine Fertigkeits-Rune hat; mit PRD 2 prüfen.
   Dass nur die vordere Wechsel-Rune wirkt, sagt der Tooltip des Platzes (Regeln-Seite in Etappe 8).
 - Tönung: Farbton und Sättigung der Akzentfarbe (Frost helles Türkis, Blitz Gelb), damit Kern und
-  Spur hell bleiben. Frost wirkt dadurch blass-türkis, Blitz hellgelb – vom Orange des Feuers gut zu
-  unterscheiden, aber noch kein „Highend“.
+  Spur hell bleiben. Frost sollte dadurch blass-türkis wirken, Blitz hellgelb – nur berechnet und per
+  Test geprüft, **im Spiel nicht angesehen** (kein Bild im Lauf möglich ohne Spielstand mit Rune); noch
+  kein „Highend“.
 - **Shop:** höchstens drei Karten je Gruppe nebeneinander (Gruppe „Fähigkeiten“ jetzt 3 + 2; geprüft
   mit `tools/screenshot.gd` in 1920 × 1080).
 - **Bilder der Runen:** Frostwechsel als Schneeflocke, Blitzwechsel als Blitz auf einem Stein in der

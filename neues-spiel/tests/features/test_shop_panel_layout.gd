@@ -44,7 +44,9 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 	assert_eq(sizes, [3, 3, 1, 5] as Array[int])
 
 
-func test_no_group_is_wider_than_three_cards_so_the_tab_fits_into_1280() -> void:
+func test_no_group_is_wider_than_three_cards() -> void:
+	# Fünf Karten nebeneinander (über 1500 Einheiten) liefen bei 130 % UI-Größe neben der Navigation
+	# seitlich über den Rand; nach unten scrollt die Seite.
 	var panel := _build(0)
 	await wait_frames(3)
 

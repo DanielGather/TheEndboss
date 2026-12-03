@@ -647,6 +647,9 @@ func validate() -> Array[String]:
 		"element_conversion_format": PackedStringArray(["element"]),
 		"status_power_bonus_format": PackedStringArray(["percent"]),
 	}
+	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
+		if str(element_names.get(kind, "")).strip_edges().is_empty():
+			problems.append("element_names: Name für %s fehlt." % Element.Kind.keys()[kind])
 	for property_name in required_placeholders:
 		problems.append_array(
 			ConfigChecks.find_template_problems(

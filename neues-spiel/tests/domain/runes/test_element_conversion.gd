@@ -256,6 +256,9 @@ func test_the_conversion_describes_itself() -> void:
 	var texts := UpgradeStrengthTexts.new()
 
 	assert_eq(texts.validate(), [] as Array[String])
+	var without_frost := UpgradeStrengthTexts.new()
+	without_frost.element_names.erase(Element.Kind.FROST)
+	assert_false(without_frost.validate().is_empty(), "jedes Element braucht einen Namen")
 	assert_eq(
 		ElementConversionEffect.create(Element.Kind.FROST).describe_strength(texts),
 		"Frostschaden statt des eigenen Elements"
