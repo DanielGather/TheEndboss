@@ -183,3 +183,17 @@ func test_upgrading_an_equipped_item_raises_the_value_at_once() -> void:
 	assert_true(outcome.is_ok, outcome.message)
 	# 100 + 5 * 1,05 Leben, angezeigt mit zwei Nachkommastellen.
 	assert_eq(_max_hp_text(screen), "105.25")
+
+
+func test_the_grid_panels_wrap_so_the_page_fits_a_narrow_screen() -> void:
+	# Fehler 03.12.: Aktives Raster, Lager und Verbessern standen fest nebeneinander; bei 130 % auf
+	# 1650 Pixeln war die Seite breiter als der Bildschirm. Sie rücken jetzt in die nächste Zeile,
+	# die Raster brauchen also nur so viel Breite wie ihr breitestes Feld.
+	var screen := _build_screen()
+	await wait_process_frames(2)
+
+	var row := screen.find_child("InventoryGrids", true, false).get_node("Row") as Container
+	var widest := 0.0
+	for panel: Control in row.get_children():
+		widest = maxf(widest, panel.get_combined_minimum_size().x)
+	assert_lte(row.get_combined_minimum_size().x, widest)
