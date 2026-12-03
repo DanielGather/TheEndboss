@@ -38,6 +38,9 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["rune_pierce_1", 1, 120, 0],
 		["rune_swift_projectiles_1", 1, 120, 0],
 		["rune_heavy_ember_1", 1, 120, 0],
+		# Neu (PRD Elemente und Zustände 7): die zwei Wechsel-Runen der Stufe 1.
+		["rune_frost_conversion_1", 1, 120, 0],
+		["rune_lightning_conversion_1", 1, 120, 0],
 	]
 
 	var shown: Array = []

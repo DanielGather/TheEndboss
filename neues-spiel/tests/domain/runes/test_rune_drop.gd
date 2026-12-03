@@ -38,7 +38,7 @@ func test_the_config_has_the_start_values_of_the_prd() -> void:
 	assert_almost_eq(drops.bronze_chance, 0.0, 0.0001)
 	assert_almost_eq(drops.boss_chance, 0.25, 0.0001)
 	assert_eq(drops.boss_higher_level_from_tier, 3)
-	assert_eq(drops.weights.size(), 7)
+	assert_eq(drops.weights.size(), 9, "seit PRD Elemente und Zustände 7 mit den Wechsel-Runen")
 
 
 func test_chests_give_runes_at_their_chance() -> void:
@@ -47,7 +47,7 @@ func test_chests_give_runes_at_their_chance() -> void:
 	assert_eq(_chest_share(ChestTier.Tier.BRONZE), 0.0)
 
 
-func test_a_chest_rune_is_a_level_one_support_rune_and_all_seven_drop_alike() -> void:
+func test_a_chest_rune_is_a_level_one_support_rune_and_all_nine_drop_alike() -> void:
 	var rng := _rng(3)
 	var counts: Dictionary[String, int] = {}
 	for roll_index in ROLLS:
@@ -55,7 +55,7 @@ func test_a_chest_rune_is_a_level_one_support_rune_and_all_seven_drop_alike() ->
 		if not item_id.is_empty():
 			counts[item_id] = counts.get(item_id, 0) + 1
 
-	assert_eq(counts.size(), 7)
+	assert_eq(counts.size(), 9)
 	var total := 0
 	for item_id in counts:
 		total += counts[item_id]
@@ -63,7 +63,7 @@ func test_a_chest_rune_is_a_level_one_support_rune_and_all_seven_drop_alike() ->
 		assert_false(item.is_skill_rune(), item_id)
 		assert_eq(item.level, 1, item_id)
 	for item_id in counts:
-		assert_almost_eq(float(counts[item_id]) / total, 1.0 / 7.0, 0.03, item_id)
+		assert_almost_eq(float(counts[item_id]) / total, 1.0 / 9.0, 0.03, item_id)
 
 
 func test_a_boss_gives_a_rune_at_his_chance_and_a_better_one_from_tier_three() -> void:

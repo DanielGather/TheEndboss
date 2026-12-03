@@ -50,6 +50,8 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"swift_projectiles",
 	"heavy_ember",
 	"rapid_fire",
+	"frost_conversion",
+	"lightning_conversion",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -318,6 +320,11 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.62, 0.36, 0.84)
 		"rapid_fire":
 			return Color(0.92, 0.44, 0.7)
+		# Wechsel-Runen: die Akzentfarbe ihres Elements (`element_config.tres`).
+		"frost_conversion":
+			return Color(0.623529, 0.952941, 0.917647)
+		"lightning_conversion":
+			return Color(0.956863, 0.878431, 0.301961)
 	return Color(0.5, 0.52, 0.58)
 
 

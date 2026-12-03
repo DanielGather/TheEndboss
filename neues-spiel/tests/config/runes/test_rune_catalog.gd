@@ -12,7 +12,11 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"swift_projectiles",
 	&"heavy_ember",
 	&"rapid_fire",
+	&"frost_conversion",
+	&"lightning_conversion",
 ]
+## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
+const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
 
 var _content: GameContent
 var _catalog: RuneCatalog
@@ -54,11 +58,14 @@ func test_there_is_one_skill_rune_for_the_start_ability() -> void:
 	assert_eq(_content.staff_config.starter_skill_rune_id, skill_rune.id)
 
 
-func test_there_are_seven_support_runes_with_three_levels() -> void:
+func test_there_are_nine_support_runes_with_three_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)
 		assert_eq(rune.effects_by_level.size(), 3, rune.id)
+		assert_true(rune.accent_color.a > 0.0, rune.id)
+		if CONVERSION_IDS.has(rune.id):
+			continue
 		# Etappe 9 (PRD 9.2): in der Simulation gemessen; jeder Faktor liegt höchstens 5 Punkte vom
 		# Zielwert seiner Stufe (1,10 / 1,18 / 1,28) und steigt mit der Stufe.
 		var targets: Array[float] = [1.1, 1.18, 1.28]
@@ -71,8 +78,39 @@ func test_there_are_seven_support_runes_with_three_levels() -> void:
 			)
 		assert_lt(rune.power_dps_factor_by_level[0], rune.power_dps_factor_by_level[1], rune.id)
 		assert_lt(rune.power_dps_factor_by_level[1], rune.power_dps_factor_by_level[2], rune.id)
-		assert_true(rune.accent_color.a > 0.0, rune.id)
 	assert_eq(ids, SUPPORT_IDS)
+
+
+func test_the_conversion_runes_swap_the_element_and_strengthen_its_condition() -> void:
+	# PRD 7: Stufe 1 wechselt das Element, Stufe 2 und 3 geben +15 / +30 % Zustandsstärke dazu.
+	# Kein Preis, passt zu allen, zählt nicht zur Spielerstärke (Faktor 1), Akzentfarbe des Elements.
+	var elements: Dictionary[StringName, Element.Kind] = {
+		&"frost_conversion": Element.Kind.FROST,
+		&"lightning_conversion": Element.Kind.LIGHTNING,
+	}
+	for rune_id in CONVERSION_IDS:
+		var rune := _catalog.get_support_rune(rune_id)
+		var bonuses: Array[float] = []
+		for level: int in [1, 2, 3]:
+			var tally := _tally(rune_id, level)
+			assert_eq(tally.converted_element, elements[rune_id], "%s Stufe %d" % [rune_id, level])
+			bonuses.append(tally.status_power_bonus_percent)
+		assert_eq(bonuses, [0.0, 15.0, 30.0] as Array[float], rune_id)
+		assert_eq(rune.required_tags, 0, rune_id)
+		assert_eq(rune.damage_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
+		assert_eq(rune.cooldown_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
+		assert_eq(rune.power_dps_factor_by_level, [1.0, 1.0, 1.0] as Array[float], rune_id)
+		assert_eq(
+			rune.accent_color,
+			_content.element_config.get_element(elements[rune_id]).accent_color,
+			rune_id
+		)
+
+
+func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
+	var weights := _catalog.drops.weights
+	for rune_id in SUPPORT_IDS:
+		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
 
 
 func test_only_the_skill_rune_names_its_spell() -> void:

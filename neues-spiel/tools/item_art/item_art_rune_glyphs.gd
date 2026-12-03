@@ -8,7 +8,8 @@ extends RefCounted
 ##   RING, x, y, Radius      ein Ring
 ##   DOT, x, y, Radius       ein Punkt
 ## Die Glyphen für die Fertigkeits-Rune sowie für Mehrfachprojektile, Durchbohren und Schnelle
-## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu.
+## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu,
+## ebenso Frostwechsel (Schneeflocke) und Blitzwechsel (Blitz).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -152,6 +153,22 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([LINE, -12, -7, -5, 0, -12, 7]),
 				PackedFloat32Array([LINE, -4, -7, 3, 0, -4, 7]),
 				PackedFloat32Array([DOT, 10, 0, 3]),
+			]
+		"frost_conversion":
+			return [
+				PackedFloat32Array([LINE, 0, -12, 0, 12]),
+				PackedFloat32Array([LINE, -10.4, -6, 10.4, 6]),
+				PackedFloat32Array([LINE, -10.4, 6, 10.4, -6]),
+				PackedFloat32Array([LINE, 3, -9.5, 0, -6.5, -3, -9.5]),
+				PackedFloat32Array([LINE, 9.7, -2.2, 5.6, -3.2, 6.7, -7.3]),
+				PackedFloat32Array([LINE, 6.7, 7.3, 5.6, 3.2, 9.7, 2.2]),
+				PackedFloat32Array([LINE, -3, 9.5, 0, 6.5, 3, 9.5]),
+				PackedFloat32Array([LINE, -9.7, 2.2, -5.6, 3.3, -6.7, 7.3]),
+				PackedFloat32Array([LINE, -6.7, -7.3, -5.6, -3.3, -9.7, -2.2]),
+			]
+		"lightning_conversion":
+			return [
+				PackedFloat32Array([AREA, 2, -13, -8, 2, -1, 2, -4, 13, 8, -3, 1, -3, 5, -13]),
 			]
 	return []
 

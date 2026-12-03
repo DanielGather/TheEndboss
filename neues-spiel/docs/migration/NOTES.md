@@ -2220,3 +2220,118 @@ und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wi
 - Mit Weite: im Dungeon sind Feuerwelle, Flammenmantel, Meteore und Feuersturm sichtbar größer; mit dem
   Schlüsselknoten Glutbersten ist die Explosion größer, auch im Boss-Kampf.
 - Mit Nachwirkung: Brand-Zahlen an Gegnern sind größer (z. B. +20 % bei 4 belegten Feldern).
+
+### Etappe 6: Wechsel-Runen Frostwechsel und Blitzwechsel (03.12.2026)
+
+**Fertig:**
+
+- `ElementConversionEffect` (`src/config/runes/element_conversion_effect.gd`, `AbilityUpgradeEffect`):
+  `element` und `status_power_bonus_percent`. Er trägt sich über `AbilityEffectTally.add_element_conversion`
+  ein (`converted_element`, `status_power_bonus_percent`; die erste Wechsel-Rune in der Summe gewinnt).
+  `AbilityStats.compute` setzt `EffectiveAbilityStats.element` auf das neue Element und
+  `status_power_bonus` (Anteil, 0,15 = +15 %). Der Zuschlag läuft wie das Element weiter:
+  `with_damage_factor`/`with_cooldown_factor` → `FireballVolley` → `FireballFlight.status_power_bonus` →
+  Haupttreffer und Explosion → `AbilityHit.status_power_bonus`; Splitter (`FireballShatter`) und
+  Seelenkette (`SparkChain`) übernehmen ihn. `DungeonHitApplier` reicht
+  `character.status_power + hit.status_power_bonus` an `StatusParams.for_hit`.
+- Katalog (`rune_catalog.tres`): `frost_conversion` „Frostwechsel“ und `lightning_conversion`
+  „Blitzwechsel“, passen zu allen, Stufe 1 nur der Wechsel, Stufe 2 +15 %, Stufe 3 +30 %
+  Zustandsstärke, kein Preis, `power_dps_factor_by_level` 1,0 (zählen nicht zur Spielerstärke),
+  Akzentfarbe = Farbe ihres Elements aus der `ElementConfig`. Beute-Pool (`rune_drop_config.tres`)
+  Gewicht 1 wie alle anderen; Händler Stufe 1 für je 120 Gold (`shop_config.tres`).
+- **Nur die vordere wirkt:** `StaffLoadout.build` setzt bei einer zweiten (passenden) Wechsel-Rune
+  `LoadoutRune.is_overridden` und `is_active = false` (kein Effekt, keine Stärke, kein Lebenspreis des
+  Blutpakts). Das gilt auch für zweimal dieselbe Wechsel-Rune. Das Runen-Fenster zeigt sie ausgegraut
+  wie eine unpassende Rune, der Tooltip sagt aber „Wirkt nicht: Die Wechsel-Rune davor wechselt das
+  Element schon“ (`RuneUiConfig.overridden_text`) statt „Passt nicht zu Feuerball“.
+- **Tags:** `Element.replace_tag` und `StaffLoadout.get_skill_tags(base_tags)` tauschen das Element-Tag
+  der Fertigkeit (Feuer → Frost/Blitz). Genutzt im `GameState` für die Effekte des Passivbaums der
+  Fertigkeit (`_get_start_ability_passive_effects`).
+- Texte: `UpgradeStrengthTexts.element_conversion_format` („{element}schaden statt des eigenen
+  Elements“), `status_power_bonus_format` („+{percent} % Zustandsstärke“), `element_names`. Die Seite
+  „Stäbe und Runen“ im Regeln-Fenster und in der Enzyklopädie nennt die zwei Runen von selbst (aus dem
+  Katalog); bis zum ersten Fund stehen sie dort als „???“ (`FoundItems`).
+- **Aussehen (vorläufig, Tönung):** `FireballEffectLookConfig.tinted(tint)` macht eine Kopie, deren
+  Farben den Farbton der Akzentfarbe und ihre Sättigung mal die der Akzentfarbe bekommen; Helligkeit und
+  Deckkraft bleiben. `DungeonFireball.get_sprite_config_for(element)` gibt Feuer die Config, Frost und
+  Blitz eine getönte Kopie (Kern, Glühen, Funkenspur, Einschlag).
+- **Shop:** In jeder Gruppe des Reiters „Kaufen“ stehen höchstens `ShopUiConfig.max_cards_per_row` (3)
+  Karten nebeneinander (`HFlowContainer` statt `HBoxContainer`, Mindestbreite drei Karten). Vorher
+  hätten die fünf Runen eine Zeile von über 1500 px gebraucht.
+- Tests: `test_element_conversion.gd` (Element und Zuschlag über Werte, Salve, Treffer samt Explosion,
+  Splitter; Kälte mit Zuschlag ohne Brand, Schock ohne Brand; zwei Wechsel-Runen: die vordere wirkt;
+  zweimal dieselbe stapelt nicht; Tags; Boss-Kampf unverändert; Texte),
+  `test_dungeon_fireball_element_look.gd`, Erweiterungen in `test_rune_catalog.gd`, `test_rune_drop.gd`
+  (9 Runen, je 1/9), `test_rune_info_builder.gd`, `test_rune_panel.gd`, `test_game_state_rune_sources.gd`,
+  `test_shop_panel_layout.gd` (Gruppen 3/3/1/5, keine Gruppe breiter als drei Karten, Seite unter
+  1280 px; gleiche Höhe je Zeile jetzt nach Position der Karte), `test_item_art.gd`,
+  `test_debug_item_giver.gd`, `test_shop_config.gd` (27 Runen-Items, Händler).
+- Volle Testsuite (`tools/check.ps1`): 9753 Tests, 9747 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, unverändert 1378 statt 1490 und 17,1 %); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **Aussehen nur als Tönung im Dungeon** (Auftrag der Etappe): Kein eigenes Geschoss, kein eigener
+  Einschlag (Etappe 7a). Die Einschläge nehmen das Element des zuletzt abgeschossenen Feuerballs, weil
+  `DungeonFireballStep` nur Positionen liefert; in einem Lauf haben alle Feuerbälle dasselbe Element.
+- **Boss-Arena:** Die Rune ändert dort noch nichts, weder Element noch Aussehen;
+  `BossFireballBoost` ignoriert die neuen Felder (Test). Das kommt mit Etappe 6a.
+- **Tag-Tausch nur für den Passivbaum der Fertigkeit.** Auf den rohen Tags der Config bleiben:
+  Karten-Pool und `_applicable_effects` im Lauf (`dungeon_world.gd`, `RunUpgradeState.configure`),
+  `PlayerPower`, `SimulatedFighter`/`DungeonRunSimulation`, `SkillDamagePanel`, `RunStatsWindow` und
+  `fits_tags` der Runen im selben Stab. Heute filtert kein Effekt und keine Rune nach einem
+  Element-Tag, es ändert sich also nichts. Sobald PRD 2/4 Element-Filter bringt, müssen diese Stellen
+  `StaffLoadout.get_skill_tags` nutzen (`dungeon_world.gd` darf dabei nicht länger werden).
+- Der Hinweis „wirkt nicht“ ist ein eigener Text statt des vorhandenen „Passt nicht zu {skill}“, weil die
+  Rune ja passt.
+
+**Von Claude Code entschieden:**
+
+- **Was beim Wechsel Feuer bleibt:** Nur die Treffer des Feuerballs selbst (Haupttreffer, Explosion des
+  Glutbersten, Splitter, Zwillings- und Spiegelschüsse) wechseln das Element. Feuerpfützen
+  (Glutsaat, Korona, Nachglut), Aschefelder, Funkenseelen, Phönix, Kunstwerke und die Fähigkeiten aus
+  den Karten (Feuerwelle, Flammenmantel, Meteore …) bleiben Feuer und legen weiter Brand auf.
+- **Folge für die Feuerball-Talente:** „Brand“ und „Lauffeuer“ wirken nur auf den Brand eines
+  Feuer-Treffers; mit einer Wechsel-Rune sind sie für den Feuerball wirkungslos. Versengen, Rückstoß,
+  Aufprall und die übrigen Talente wirken weiter. Das ist der Preis des Wechsels (die Beschreibung sagt
+  „brennen nicht mehr“). Daniel sollte entscheiden, ob die Brand-Talente später auf Kälte/Schock
+  umgemünzt werden.
+- Zwei Wechsel-Runen: Auch der Zuschlag der hinteren zählt nicht (sie wirkt ganz nicht), ebenso bei
+  zweimal derselben Rune.
+- Beschreibungen der Runen, kurz, damit die Shop-Karte nicht zu hoch wird: „Die Fertigkeit macht
+  Frostschaden statt Feuerschaden: Gegner werden langsamer und frieren ein, brennen aber nicht.“ und
+  „… Blitzschaden statt Feuerschaden: Krits auf geschockte Gegner treffen härter, Gegner brennen aber
+  nicht.“ „Feuerschaden“, weil heute nur der Feuerball eine Fertigkeits-Rune hat; mit PRD 2 prüfen.
+  Dass nur die vordere Wechsel-Rune wirkt, sagt der Tooltip des Platzes (Regeln-Seite in Etappe 8).
+- Tönung: Farbton und Sättigung der Akzentfarbe (Frost helles Türkis, Blitz Gelb), damit Kern und
+  Spur hell bleiben. Frost wirkt dadurch blass-türkis, Blitz hellgelb – vom Orange des Feuers gut zu
+  unterscheiden, aber noch kein „Highend“.
+- **Shop:** höchstens drei Karten je Gruppe nebeneinander (Gruppe „Fähigkeiten“ jetzt 3 + 2; geprüft
+  mit `tools/screenshot.gd` in 1920 × 1080).
+- **Bilder der Runen:** Frostwechsel als Schneeflocke, Blitzwechsel als Blitz auf einem Stein in der
+  Farbe des Elements (`tools/item_art`, gebacken mit `bake_item_icons.gd`, nur die sechs neuen PNGs
+  übernommen). Die
+  Reihenfolge der Runen-Karten: Durchbohren, Schnelle Geschosse, Schwere Glut, Frostwechsel,
+  Blitzwechsel.
+
+**Erwartete Simulationswerte:** unverändert. Keine Referenzfigur trägt eine Wechsel-Rune, ihre
+Stärke-Faktoren sind 1,0, und die Simulation würfelt keine Runen. Die Beute-Würfe verteilen sich auf 9
+statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `test_rune_drop.gd` nicht.
+
+**Prüfpunkte im Spiel:**
+
+- Händler, Reiter „Kaufen“: In „Fähigkeiten“ stehen fünf Runen, drei oben, Frostwechsel und Blitzwechsel
+  darunter, je 120 Gold; in 1280 × 720 und 1920 × 1080 läuft nichts über den Rand, Karten einer Zeile
+  sind gleich hoch.
+- Frostwechsel kaufen und in den Stab stecken (Runen-Fenster): Tooltip „Frostschaden statt des eigenen
+  Elements“ (Stufe 2: „…, +15 % Zustandsstärke“). Im Dungeon: Feuerbälle und Einschläge sind
+  hell-türkis, getroffene Gegner werden langsamer und frieren nach einer Weile ein, kein Brand an ihnen;
+  Skelette zeigen „▼“ (Frost-Resistenz), Kultisten „▲“ (Frost-Schwäche).
+- Blitzwechsel: Feuerbälle gelb, Krits auf getroffene Gegner sind größer (+25 %); Skelette zeigen „▲“,
+  Ghule „▼“.
+- Beide Runen in einen Stab mit zwei Plätzen: Die hintere ist ausgegraut, ihr Tooltip sagt „Wirkt nicht:
+  Die Wechsel-Rune davor wechselt das Element schon“; Tauschen der Plätze tauscht das Element.
+- Feuerwelle, Flammenmantel und Meteore aus den Karten brennen weiter (orange, Brand).
+- Boss-Kampf mit Wechsel-Rune: Feuerbälle sehen aus und wirken wie bisher (erst Etappe 6a).
+- Regeln-Fenster/Enzyklopädie, Seite „Stäbe und Runen“: die zwei Runen mit Text je Stufe; vor dem ersten
+  Fund „???“.

@@ -6,8 +6,9 @@ extends UiStateTestCase
 # seinen Einleitungssatz, Goldstand und Enzyklopädie-Knopf stehen in der Kopfzeile, und Karten in
 # einer Zeile sind gleich hoch.
 #
-# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, Knochenstaub, 3 Runen der
-# Stufe 1; der Lederrucksack kostet 1.500 Gold.
+# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, Knochenstaub, 5 Runen der
+# Stufe 1 (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen); der Lederrucksack kostet
+# 1.500 Gold. Mehr als `max_cards_per_row` Karten einer Gruppe brechen um.
 
 const PanelScene = preload("res://src/features/shop/shop_panel.tscn")
 
@@ -40,7 +41,17 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 	var sizes: Array[int] = []
 	for group_index in 4:
 		sizes.append(panel.get_group_cards(group_index).size())
-	assert_eq(sizes, [3, 3, 1, 3] as Array[int])
+	assert_eq(sizes, [3, 3, 1, 5] as Array[int])
+
+
+func test_no_group_is_wider_than_three_cards_so_the_tab_fits_into_1280() -> void:
+	var panel := _build(0)
+	await wait_frames(3)
+
+	var widest_allowed := 3 * _ui().card_width_px + 2 * 64
+	for group_box: Control in panel.get_node("%Groups").get_children():
+		assert_lte(group_box.get_combined_minimum_size().x, float(widest_allowed))
+	assert_lt(panel.get_combined_minimum_size().x, 1280.0)
 
 
 func test_a_rune_has_a_one_line_name_and_a_level_badge() -> void:
@@ -87,7 +98,7 @@ func test_cards_in_one_line_are_equally_high() -> void:
 
 	var heights_by_line: Dictionary[float, float] = {}
 	for card in panel.get_cards():
-		var top := (card.get_parent().get_parent() as Control).position.y
+		var top := card.global_position.y
 		var height: float = heights_by_line.get(top, card.size.y)
 		assert_eq(card.size.y, height, card.get_node("%NameLabel").get(&"text"))
 		heights_by_line[top] = height

@@ -108,6 +108,31 @@ func test_the_panel_of_the_character_screen_follows_the_active_staff() -> void:
 	assert_eq(panel.get_staff_name_text(), "Eisenstab der Salve")
 
 
+func test_a_second_conversion_rune_is_greyed_out_and_says_why() -> void:
+	# PRD Elemente und Zustände 7: Stecken zwei Wechsel-Runen im Stab, wirkt nur die vordere.
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"lightning_conversion", 1),
+		1: SocketedRune.create(&"frost_conversion", 1),
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"fireball", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	var ui := game_content.runes.ui
+	assert_false(panel.get_support_slots()[0].tooltip_text.contains(ui.overridden_text))
+	assert_string_contains(panel.get_support_slots()[1].tooltip_text, ui.overridden_text)
+	assert_false(panel.get_support_slots()[1].tooltip_text.contains("Passt nicht"))
+
+
 func test_a_slot_in_the_mentor_staff_shows_the_level_the_rune_works_at() -> void:
 	# Schwere Glut Stufe 1 wirkt im Kupferstab des Lehrmeisters als Stufe 2: +45 % statt +30 %.
 	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "copper_staff", 0, 0, 0)]

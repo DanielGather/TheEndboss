@@ -14,5 +14,7 @@ weights = Dictionary[StringName, float]({
 &"burst": 1.0,
 &"swift_projectiles": 1.0,
 &"heavy_ember": 1.0,
-&"rapid_fire": 1.0
+&"rapid_fire": 1.0,
+&"frost_conversion": 1.0,
+&"lightning_conversion": 1.0
 })

@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="dmg"]
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cd"]
 [ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="comb"]
+[ext_resource type="Script" path="res://src/config/runes/element_conversion_effect.gd" id="conv"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 
@@ -148,6 +149,34 @@ percent = 30.0
 script = ExtResource("cd")
 percent = 40.0
 
+[sub_resource type="Resource" id="frost_1"]
+script = ExtResource("conv")
+element = 2
+
+[sub_resource type="Resource" id="frost_2"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 15.0
+
+[sub_resource type="Resource" id="frost_3"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="lightning_1"]
+script = ExtResource("conv")
+element = 3
+
+[sub_resource type="Resource" id="lightning_2"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 15.0
+
+[sub_resource type="Resource" id="lightning_3"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 30.0
+
 [sub_resource type="Resource" id="rune_multi_projectile"]
 script = ExtResource("support")
 id = &"multi_projectile"
@@ -232,6 +261,30 @@ damage_cost_percent_by_level = Array[float]([5.0, 10.0, 16.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28])
 
+[sub_resource type="Resource" id="rune_frost_conversion"]
+script = ExtResource("support")
+id = &"frost_conversion"
+display_name = "Frostwechsel"
+description = "Die Fertigkeit macht Frostschaden statt Feuerschaden: Gegner werden langsamer und frieren ein, brennen aber nicht."
+accent_color = Color(0.623529, 0.952941, 0.917647, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("frost_1"), SubResource("frost_2"), SubResource("frost_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_lightning_conversion"]
+script = ExtResource("support")
+id = &"lightning_conversion"
+display_name = "Blitzwechsel"
+description = "Die Fertigkeit macht Blitzschaden statt Feuerschaden: Krits auf geschockte Gegner treffen härter, Gegner brennen aber nicht."
+accent_color = Color(0.956863, 0.878431, 0.301961, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("lightning_1"), SubResource("lightning_2"), SubResource("lightning_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")
 max_level = 3
@@ -252,4 +305,4 @@ ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion")])
