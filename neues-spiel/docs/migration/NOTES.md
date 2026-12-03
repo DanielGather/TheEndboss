@@ -1799,3 +1799,64 @@ Deathknight-Gear ohne „Schnelle Geschosse“).
 
 **Für die Nachher-Messung:** Mit 5 Läufen je Zelle schwanken die Dungeon-Quoten um 20 Punkte je Lauf.
 Ob ±25 % Resistenz oder der Basis-Brand dort sichtbar werden, ist offen.
+
+### Etappe 1: Element, Tags Frost und Blitz, ElementConfig, Element jedes Treffers (03.12.2026)
+
+**Fertig:**
+
+- `Element.Kind` (`NONE`, `FIRE`, `FROST`, `LIGHTNING`) in `src/domain/combat/element.gd` mit
+  `from_tags`, `count_tags`, `get_tag`. `AbilityTag.Tag` hat `FROST = 32` und `LIGHTNING = 64`; die
+  fünf `@export_flags`-Listen nennen „Frost:32“ und „Blitz:64“, `test_ability_tag_flags.gd` vergleicht
+  jede Liste mit dem Enum. `AbilityTraits.get_element()` liest das Element aus den Tags,
+  `AbilityTraits.validate()` lehnt zwei Element-Tags ab.
+- `AbilityHit.element` (Vorgabe `NONE`) und `AbilityHit.set_element_all`. Wer welches Element setzt:
+  - **Fähigkeiten mit Tags** aus ihren `traits`: Feuerball über `AbilityStats.compute` →
+    `EffectiveAbilityStats.element` (auch in `with_damage_factor`, also Seelenernte, Ruhige Hand,
+    Rückwärtsschuss) → `FireballVolley` → `FireballFlight.element` → Haupttreffer und Explosion;
+    Splitter erben das Element ihres Feuerballs (`FireballShatter`). Feuerwelle, Flammenmantel
+    (samt Leichenzünder und Glutpanzer-Dornen), Meteorschauer, Feuersturm (Takt und Puls),
+    Glutbeben (Meteore und Ring) und Weltenbrand in `UnlockedAbilities.advance` (`_with_element`).
+  - **Quellen ohne Tags** setzen Feuer im Code: Brand-Takte (`EnemyHorde`), Feuerpfützen und
+    Nachglut, Funkenseelen, Phönixasche und Phönixfeder, Aschefelder, Herz des Vulkans,
+    Kunstwerk-Treffer (Glutorbit, Rachefeuer, Feuernova, Glutsprung, Phasenglut, alle über
+    `ArtworkActives._build_hits`). Die Seelenkette übernimmt das Element ihres Funkens.
+  - **Ohne Element:** Aufprall (`EnemyImpact`) und der Zug des Aschenwirbels (Treffer ohne Schaden).
+- `ElementConfig` mit drei `ElementDef` (Name, Beschreibung, Akzentfarbe, Symbol) in
+  `src/config/combat/element_config.tres`, Feld `element_config` im `GameContent` (Gruppe „Kampf“).
+  Farben wie im PRD: Feuer `#ff7a2f`, Frost `#9ff3ea`, Blitz `#f4e04d`.
+- `RuneUiConfig.tag_names` nennt auch „Frost“ und „Blitz“: `validate()` verlangt einen Namen je Tag.
+- Kein Verhalten geändert: Nichts liest `AbilityHit.element`, die Tags der Fähigkeiten und alle
+  Filter-Masken der `.tres` sind gleich geblieben.
+
+**Bewusst anders als im PRD:**
+
+- **„Splitter“ aus 4.1** (offene Frage aus Etappe 0): Gemeint sind die Splitter der Splitterglut
+  (`FireballShatter`) und die Explosion des Glutbersten (`FireballFlight.explosion_radius`). Beide
+  haben das Element ihres Feuerballs, nicht fest Feuer, damit eine Wechsel-Rune (Etappe 6) sie
+  mitnimmt.
+- **Quellen ohne Tags** (Pfützen, Brand, Relikte, Funken, Phönix, Kunstwerke) setzen `Element.Kind.FIRE`
+  im Code, nicht über ein Config-Feld. Sie sind dem Bild nach Feuer; ein Feld kommt, sobald eine von
+  ihnen ein anderes Element braucht.
+- **Symbol (`icon`)** der `ElementDef` ist leer und darf es sein: Es gibt noch keine Bilder. Sie
+  kommen mit der Optik (Etappe 7/8).
+- `element_config` darf im `GameContent` `null` sein (wie `shop_config` oder `runes`), damit die
+  kleinen Test-Inhalte gültig bleiben; der echte Inhalt hat sie (Test).
+- `test_ability_hit_elements.gd` vergleicht die Dateien in `src/`, die `AbilityHit.create(`
+  aufrufen, mit einer festen Liste (16 Dateien). Eine neue Trefferquelle macht ihn rot, bis sie ihr
+  Element setzt und dort eingetragen ist.
+
+**Von Claude Code entschieden:**
+
+- Ein Treffer ohne gesetztes Element ist `NONE` (Vorgabe in `AbilityHit`), nicht Feuer. So fällt eine
+  vergessene Quelle in Etappe 2 durch „kein Elementfaktor“ auf, statt still als Feuer zu zählen.
+- Die Beschreibungen der drei Elemente (noch nirgends zu sehen; erst im Regeln-Fenster, Etappe 8):
+  Feuer „Getroffene Gegner geraten in Brand …“, Frost „… werden langsamer und frieren schließlich
+  ein“, Blitz „Kritische Treffer auf geschockte Gegner machen mehr Schaden“.
+- Die Feuerbälle der Boss-Arena (`FireballAttack`) tragen noch kein Element (`NONE`); die Arena
+  baut keine `AbilityHit`. Das gehört zu Etappe 6a (Zustände im Boss-Kampf).
+
+**Erwartete Simulationswerte:** unverändert (kein Verhalten geändert).
+
+**Prüfpunkte im Spiel:** Nichts sichtbar. Wer will, prüft im Godot-Inspector an einer Fähigkeit
+(`traits.tags`) oder einer Unterstützungs-Rune (`required_tags`), dass die Liste jetzt auch „Frost“
+und „Blitz“ zeigt, und öffnet `src/config/combat/element_config.tres` (drei Elemente mit Farbe).

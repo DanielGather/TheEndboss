@@ -1009,3 +1009,4 @@ stehen in keinem Commit des Branches.
 Branch `feat/elemente-zustaende` ab `91d8485f`.
 
 - [x] **Etappe 0: Abschnitt 2 geprüft, Vorher-Messung** — `tools/measure_ladder.gd -- 100 5`, Tabelle und Abweichungen in NOTES — *neu*
+- [x] **Etappe 1: Element, Tags Frost und Blitz, ElementConfig, Element jedes Treffers** — `Element.Kind`, `AbilityHit.element` aus den Tags der Fähigkeit oder fest Feuer (Brand, Pfützen, Relikte, Kunstwerke), Aufprall und Zug ohne Element; kein geändertes Verhalten — *neu*

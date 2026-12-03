@@ -163,6 +163,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/craft_iron_staff_volley.tres" id="recipe_craft_iron_staff_volley"]
 [ext_resource type="Resource" path="res://src/config/runes/staff_config.tres" id="staff_config"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_catalog.tres" id="rune_catalog"]
+[ext_resource type="Resource" path="res://src/config/combat/element_config.tres" id="element_config"]
 
 [resource]
 script = ExtResource("15_2xm2w")
@@ -204,3 +205,4 @@ staff_config = ExtResource("staff_config")
 runes = ExtResource("rune_catalog")
 relic_imprint = ExtResource("relic_imprint")
 frame_types = ExtResource("frame_types")
+element_config = ExtResource("element_config")
