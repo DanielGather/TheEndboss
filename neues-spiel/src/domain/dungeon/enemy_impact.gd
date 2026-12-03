@@ -2,7 +2,8 @@ class_name EnemyImpact
 extends RefCounted
 ## Der Aufprall eines weggestoßenen Gegners auf einen anderen (Feuerball-Talent Aufprall): wen er
 ## auf dem Weg berührt und die beiden Treffer daraus; der Aufrufer wendet sie an. Sie tragen keine
-## Talente und stoßen nicht, also löst ein Aufprall nie einen weiteren aus.
+## Talente und stoßen nicht, also löst ein Aufprall nie einen weiteren aus. Ein Aufprall ist Wucht,
+## kein Element (`Element.Kind.NONE`).
 
 
 ## Die Treffer, wenn `pushed` von `from` bis zu seiner jetzigen Position gestoßen wurde; leer, wenn

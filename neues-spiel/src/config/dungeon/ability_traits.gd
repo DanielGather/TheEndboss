@@ -6,7 +6,8 @@ extends Resource
 
 @export_group("Tags")
 ## Tags dieser Fähigkeit. Upgrades mit `required_tags` greifen, wenn mindestens ein Tag passt.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var tags: int = 0
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64")
+var tags: int = 0
 
 @export_group("Lebensraub")
 ## Wie stark Treffer dieser Fähigkeit Lebensraub auslösen, von 0 bis 1. Beispiel: 1 = voll,
@@ -19,8 +20,16 @@ extends Resource
 @export var can_receive_extra_projectiles: bool = false
 
 
+## Das Element der Treffer dieser Fähigkeit, aus ihren Tags (PRD Elemente und Zustände 4.1).
+func get_element() -> Element.Kind:
+	return Element.from_tags(tags)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
-	return ConfigChecks.find_range_problems(
+	var problems := ConfigChecks.find_range_problems(
 		"lifesteal_coefficient", lifesteal_coefficient, 0.0, 1.0
 	)
+	if Element.count_tags(tags) > 1:
+		problems.append("tags: höchstens ein Element (Feuer, Frost oder Blitz).")
+	return problems

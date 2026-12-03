@@ -17,7 +17,8 @@ extends Resource
 
 @export_group("Passt zu")
 ## Die Fertigkeit braucht alle diese Tags. 0 = passt zu jeder.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var required_tags: int = 0
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64")
+var required_tags: int = 0
 
 @export_group("Wirkung je Stufe")
 ## Die Wirkung je Stufe (Index 0 = Stufe 1), ohne den Preis. Genau so viele Einträge wie

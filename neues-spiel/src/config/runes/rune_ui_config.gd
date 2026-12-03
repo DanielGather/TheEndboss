@@ -15,8 +15,11 @@ extends Resource
 @export var list_row_height_px: int = 60
 ## Deckkraft einer Rune, die nicht zur Fertigkeit passt (0 bis 1).
 @export var inactive_alpha: float = 0.45
-## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung).
-@export var tag_names: Array[String] = ["Projektil", "Fläche", "Feuer", "Aura", "Bewegung"]
+## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung,
+## Frost, Blitz).
+@export var tag_names: Array[String] = [
+	"Projektil", "Fläche", "Feuer", "Aura", "Bewegung", "Frost", "Blitz"
+]
 
 @export_group("Texte")
 ## Steht statt des Satzes, was der Stab tut, solange keine Fertigkeits-Rune in ihm steckt.

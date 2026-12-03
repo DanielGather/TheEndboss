@@ -83,6 +83,7 @@ func _hit_enemies(
 		spark.register_hit(enemy.id)
 		hits.append(AbilityHit.create(enemy.id, spark.damage, spark.is_crit))
 		hits[hits.size() - 1].lifesteal_coefficient = lifesteal_coefficient
+		hits[hits.size() - 1].element = Element.Kind.FIRE
 		hit_any = true
 	return hit_any
 

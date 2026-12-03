@@ -89,7 +89,7 @@ static func compute(
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
 	var damage_per_hit := base_damage_per_hit * tally.get_damage_factor()
 
-	return EffectiveAbilityStats.create(
+	var effective := EffectiveAbilityStats.create(
 		damage_per_hit,
 		maxf(0.0, cooldown_ms),
 		ability_def.base_range_px,
@@ -109,6 +109,8 @@ static func compute(
 		tally.volley_shots,
 		tally.volley_interval_ms
 	)
+	effective.element = ability_def.traits.get_element()
+	return effective
 
 
 ## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings (mit Grenzen

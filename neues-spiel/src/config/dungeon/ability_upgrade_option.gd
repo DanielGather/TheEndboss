@@ -62,7 +62,8 @@ enum Scope {
 @export_group("Voraussetzungen")
 ## Mindestens eine aktive Fähigkeit muss einen dieser Tags haben (`AbilityTag`). 0 = keine
 ## Voraussetzung. Beispiel: Fläche + Aura = "Weite Flammen" erscheint nur mit so einer Fähigkeit.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var required_tags: int = 0
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64")
+var required_tags: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
 @export var min_player_level: int = 1
 ## Die Karte erscheint nur, wenn alle diese Talent-Knoten gewählt sind (`MasteryNodeDef.id`, PRD

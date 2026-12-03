@@ -28,6 +28,7 @@ static func chain(
 		var jump := AbilityHit.create(next.id, hit.amount * damage_share, hit.is_crit)
 		jump.source_ability_id = hit.source_ability_id
 		jump.lifesteal_coefficient = hit.lifesteal_coefficient
+		jump.element = hit.element
 		chained.append(jump)
 	return chained
 

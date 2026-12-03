@@ -103,5 +103,6 @@ func _hit_all(
 			var hit := AbilityHit.create(target.id, fireball_damage * _config.vulcan_damage_factor)
 			hit.source_ability_id = SOURCE
 			hit.lifesteal_coefficient = 0.0
+			hit.element = Element.Kind.FIRE
 			hits.append(hit)
 	return hits

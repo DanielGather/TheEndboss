@@ -210,10 +210,11 @@ func _recycle_stragglers(area: PlayArea, config: DungeonConfig, rng: RandomNumbe
 		enemy.position = area.get_origin() + local
 
 
-## Ein Takt des Brandes als Treffer der Fähigkeit, die ihn entzündet hat.
+## Ein Takt des Brandes (Feuer) als Treffer der Fähigkeit, die ihn entzündet hat.
 func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
 	var hit := AbilityHit.create(str(enemy.id), damage)
 	hit.is_burn = true
+	hit.element = Element.Kind.FIRE
 	hit.lifesteal_coefficient = enemy.burn.lifesteal_coefficient
 	hit.source_ability_id = enemy.burn.source_ability_id
 	return hit

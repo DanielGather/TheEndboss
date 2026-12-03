@@ -152,6 +152,7 @@ func advance(
 	if _vortex != null:
 		var pulls := _vortex.advance(delta_ms, targets)
 		for target_id: String in pulls:
+			# Ein Zug ohne Schaden hat kein Element.
 			var pull := AbilityHit.create(target_id, 0.0)
 			pull.push = pulls[target_id]
 			pull.lifesteal_coefficient = 0.0
@@ -496,6 +497,7 @@ func _build_hits(
 	for target_id in target_ids:
 		var hit := AbilityHit.create(target_id, hit_damage * damage_percent / 100.0)
 		hit.lifesteal_coefficient = lifesteal
+		hit.element = Element.Kind.FIRE
 		hits.append(hit)
 	return hits
 

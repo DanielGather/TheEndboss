@@ -23,6 +23,9 @@ var talents: FireballTalents = null
 var push: Vector2 = Vector2.ZERO
 ## Ist das ein Takt eines Brandes oder einer Feuerpfütze (eigene Schadenszahl, kein Trefferton)?
 var is_burn: bool = false
+## Die Art des Schadens (PRD Elemente und Zustände 4.1); die Quelle setzt sie
+## (`set_element_all`). NONE = ohne Art (Aufprall, Zug des Aschenwirbels).
+var element: Element.Kind = Element.Kind.NONE
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.
@@ -45,6 +48,15 @@ static func scale_lifesteal_all(hits: Array[AbilityHit], factor: float) -> Array
 static func attribute_all(hits: Array[AbilityHit], source_id: StringName) -> Array[AbilityHit]:
 	for hit in hits:
 		hit.source_ability_id = source_id
+	return hits
+
+
+## Setzt das Element aller Treffer und gibt sie zurück.
+static func set_element_all(
+	hits: Array[AbilityHit], element_kind: Element.Kind
+) -> Array[AbilityHit]:
+	for hit in hits:
+		hit.element = element_kind
 	return hits
 
 

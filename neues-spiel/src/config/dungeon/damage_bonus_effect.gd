@@ -20,7 +20,8 @@ const MAX_PERCENT: float = 100.0
 @export var percent: float = 0.0
 ## Welche Fähigkeiten betroffen sind: mindestens ein Tag muss passen. 0 = alle (wie bisher).
 ## Beispiel: Projektil für „Schaden mit Geschossen“.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var affected_tags: int = 0
+@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64")
+var affected_tags: int = 0
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:

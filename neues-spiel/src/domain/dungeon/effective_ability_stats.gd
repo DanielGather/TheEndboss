@@ -35,6 +35,8 @@ var talents: FireballTalents
 var volley_shots: int
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
 var volley_interval_ms: float
+## Das Element der Treffer (aus den Tags der Fähigkeit, `AbilityTraits.get_element`); NONE ohne.
+var element: Element.Kind = Element.Kind.NONE
 
 
 static func create(
@@ -82,7 +84,7 @@ func with_cooldown_factor(factor: float) -> EffectiveAbilityStats:
 ## Dieselben Werte mit `factor` mal dem Schaden (Spiegelbild im Dungeon); alles andere bleibt. Das
 ## Original bleibt unverändert.
 func with_damage_factor(factor: float) -> EffectiveAbilityStats:
-	return create(
+	var adapted := create(
 		damage_per_hit * factor,
 		cooldown_ms,
 		range_px,
@@ -98,3 +100,5 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 		volley_shots,
 		volley_interval_ms
 	)
+	adapted.element = element
+	return adapted

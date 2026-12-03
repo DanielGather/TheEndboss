@@ -145,6 +145,7 @@ func _explode(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[Abi
 			target.id, puddle.hit_damage * puddle.afterglow.damage_percent / 100.0
 		)
 		hit.is_burn = true
+		hit.element = Element.Kind.FIRE
 		hit.lifesteal_coefficient = puddle.afterglow.lifesteal_coefficient
 		hits.append(hit)
 	return hits
@@ -157,6 +158,7 @@ func _tick(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[Abilit
 			continue
 		var hit := AbilityHit.create(target.id, puddle.damage_per_tick)
 		hit.is_burn = true
+		hit.element = Element.Kind.FIRE
 		hit.lifesteal_coefficient = puddle.lifesteal_coefficient
 		hits.append(hit)
 	return hits

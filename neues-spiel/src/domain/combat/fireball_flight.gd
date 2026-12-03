@@ -71,6 +71,8 @@ var seek_target_id: String = ""
 var next_trail_drop_px: float = 0.0
 ## Nur im Dungeon (Rückenwind): bei dieser Flugstrecke ist er umgekehrt.
 var turned_at_px: float = 0.0
+## Das Element seiner Treffer (Haupttreffer und Explosion), beim Abschuss fest; NONE = ohne Art.
+var element: Element.Kind = Element.Kind.NONE
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -315,6 +317,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 				hits.append(splash_hit)
 	for hit in hits:
 		hit.talents = talents
+		hit.element = element
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:

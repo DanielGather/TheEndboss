@@ -12,6 +12,9 @@ enum Tag {
 	FIRE = 4,
 	AURA = 8,
 	MOVEMENT = 16,
+	## Elemente (PRD Elemente und Zustände 4.1); Feuer steht oben. Höchstens eins je Fähigkeit.
+	FROST = 32,
+	LIGHTNING = 64,
 }
 
 

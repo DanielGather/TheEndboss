@@ -217,3 +217,42 @@ func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	assert_eq(candidates[0].id, "7")
 	assert_eq(candidates[0].position, Vector2(5.0, 6.0))
 	assert_eq(candidates[0].radius, 30.0)
+
+
+# Neu (PRD Elemente und Zustände 4.1, Etappe 1): Die Kunstwerk-Treffer sind Feuer, der Zug des
+# Aschenwirbels (ohne Schaden) hat kein Element.
+
+
+func test_artwork_hits_are_fire_and_a_pull_has_no_element() -> void:
+	var orbit := _actives(["ember_orbit"] as Array[String])
+	var orbit_hits := orbit.advance(0.0, Vector2.ZERO, _enemy_at(Vector2(140.0, 0.0)), 10.0)
+	var vortex := _actives(["ash_vortex"] as Array[String])
+	var targets: Array[TargetCandidate] = [
+		TargetCandidate.create("hit", Vector2(300.0, 0.0), 10.0),
+		TargetCandidate.create("other", Vector2(400.0, 0.0), 10.0),
+	]
+	vortex.advance(0.0, Vector2.ZERO, targets, 10.0)
+	var fireball_hit := AbilityHit.create("hit", 5.0)
+	fireball_hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	vortex.on_hits([fireball_hit] as Array[AbilityHit])
+	var pulls := vortex.advance(100.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(orbit_hits.size(), 1)
+	assert_eq(orbit_hits[0].element, Element.Kind.FIRE)
+	assert_eq(pulls.size(), 1)
+	assert_eq(pulls[0].element, Element.Kind.NONE)
+
+
+func test_the_fire_nova_is_fire() -> void:
+	var actives := _actives(["fire_nova"] as Array[String])
+	var targets := _enemy_at(Vector2(200.0, 0.0))
+	actives.advance(0.0, Vector2.ZERO, targets, 10.0)
+	var deaths: Array[EnemyDeath] = []
+	for _kill in 20:
+		deaths.append(EnemyDeath.create(Vector2(100.0, 0.0), null))
+	actives.on_deaths(deaths)
+
+	var hits := actives.advance(500.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(hits.size(), 1)
+	assert_eq(hits[0].element, Element.Kind.FIRE)
