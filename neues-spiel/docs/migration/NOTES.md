@@ -1912,8 +1912,14 @@ und „Blitz“ zeigt, und öffnet `src/config/combat/element_config.tres` (drei
   (gedämpftes Gold); beide mit schwarzem Rand gut lesbar.
 - **Teilungen** (Affix „Teilend“) sind normale Gegner: Sie bekommen den Stufen-Zuschlag, aber nicht
   den Elite-Faktor. Der Seuchen-Ghul kann kein Elite werden, der Elite-Faktor trifft ihn also nie.
-- Die Werte gelten nur für Gegner, die der `RunSpawner` erzeugt (alle Gegner eines Laufs; der
-  Schatz-Goblin hat keine Werte).
+- Die Grundwerte gelten für jeden Gegner des Typs; Stufen-Zuschlag und Elite-Faktor kommen über
+  `RunEnemyScaling.scale` (alle Gegner, die der `RunSpawner` erzeugt). Der Schatz-Goblin hat keine
+  Werte.
+- **Lauffeuer:** Springt ein Brand von einem Toten auf einen Nachbarn, nimmt er seinen Takt-Schaden
+  mit, also mit dem Elementfaktor des Toten; die Resistenz des neuen Ziels wirkt nicht. Folgt aus
+  „Brand-Takte ohne zweiten Faktor“; Etappe 3 baut den Brand ohnehin neu und prüft es dort.
+- Treffer auf Schwäche oder Resistenz spielen denselben Trefferton wie jeder Treffer
+  (`DungeonAudioCues`).
 
 **Erwartete Simulationswerte:** Kein Test mit festen Zahlen hat sich geändert; die Tests der
 Lauf-Simulation (`test_dungeon_simulation_runner.gd`, `test_simulation_damage.gd`,
