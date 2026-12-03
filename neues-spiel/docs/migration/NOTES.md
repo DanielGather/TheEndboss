@@ -2338,3 +2338,114 @@ statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `te
 - Boss-Kampf mit Wechsel-Rune: Feuerbälle sehen aus und wirken wie bisher (erst Etappe 6a).
 - Regeln-Fenster/Enzyklopädie, Seite „Stäbe und Runen“: die zwei Runen mit Text je Stufe; vor dem ersten
   Fund „???“.
+
+### Etappe 6a: Brand, Schock und Frostleiste im Boss-Kampf (03.12.2026)
+
+**Fertig:**
+
+- `StatusEffectConfig` hat die Gruppe „Frostleiste (Boss)“ (`boss_buildup_factor` 1200,
+  `brittle_duration_ms` 5000, `brittle_damage_taken_percent` 20, `brittle_immunity_ms` 5000) und
+  „Frostleiste (Anzeige)“ (`frost_bar` als `HealthBarConfig`, `frost_bar_gap`, `brittle_bar_color`),
+  mit `validate()` und Test gegen die `.tres`. Das Abklingen der Leiste nutzt die Werte der Kälte
+  (`chill_decay_delay_ms`, `chill_decay_per_s`).
+- Domain: `BossConditions` (`src/domain/combat/`) hält je Ziel (`target_id`) Brand (`EnemyBurn`),
+  Schock (`EnemyShock`) und die Frostleiste `BossFrostGauge`. `StatusParams.for_element` (aus
+  `for_hit` herausgezogen) und `StatusParams.for_boss_hit` (Frost mit `boss_buildup_factor`, Brand
+  ohne Talente). Brand: dieselben Werte wie im Dungeon; Takte kommen mit dem Faktor von Spröde, den
+  eigenen Faktor des Ziels rechnet die Arena. Schock: Krits auf das geschockte Ziel × (1 + 25 % ×
+  (1 + Zustandsstärke)). Frostleiste: `Schaden / maximales Leben × 1200 × (1 + Zustandsstärke)`;
+  voll → 5 s spröde (× 1,2 auf jeden Schaden, auch Brand-Takte), danach leer und 5 s gesperrt; ein
+  Frost-Treffer während Spröde verlängert nichts. Kein Verlangsamen, kein Einfrieren (die Klasse
+  bietet dafür nichts an).
+- `BossFireballBoost` trägt `element` (Feuer, außer eine Wechsel-Rune wechselt es) und
+  `status_power_bonus` aus `AbilityEffectTally`; Schaden und alles andere bleiben gleich.
+- `BossArenaConditions` (`src/features/boss_arena/`) verbindet Arena und Domain: Element der Treffer
+  (Feuerball nach dem Boost, Kunstwerke immer Feuer ohne Zuschlag), Zustandsstärke aus den Endwerten
+  plus Zuschlag der Rune, volles Leben der Ziele, Brand-Takte nur an Zielen, die es noch gibt und die
+  gerade nicht abwehren (`deflect_hit`), Zustände verschwundener Diener werden vergessen.
+- Arena: `_on_effect_hit` wendet nach den Kunstwerk-Effekten Schock und Spröde an (auf den Wurf, den
+  der Boss bekommt, so multipliziert sich Spröde mit seinem eigenen Faktor), danach legt der Treffer
+  seinen Zustand auf. Neu `_deal_damage` für Treffer und Brand-Takte: Takte laufen durch
+  `get_damage_taken_multiplier`, lösen Lebensraub mit dem Brand-Koeffizienten (0,1) aus, zeigen die
+  kleine Brand-Zahl (`DUNGEON_BURN`) und spielen keinen Trefferton. Zustände laufen nur im laufenden
+  Kampf (`_run_fight_frame`), nicht im Nachlauf.
+- **`boss_arena.gd` 990 → 983 Zeilen.** Ausgelagert: die Debug-Tasten des Warlock
+  (`WARLOCK_DEBUG_ACTIONS`, `BossArenaDebug.handle_warlock_input`), die Abklingzeiten der
+  Übungsanzeige (`FireballWeapon.get_cooldown_duration_ms`, `BlinkAbility.get_cooldown_duration_ms`)
+  und die Zustände selbst (`BossArenaConditions`).
+- Übungsziel: nimmt alle Zustände an; Brand-Takte zählen als Schaden, aber nicht als Treffer und nicht
+  als „letzter Schaden“ (`PracticeTargetState.take_tick`).
+- Frostleiste (schlicht, Etappe 7 macht die Optik): ein `EntityHealthBar` aus Code, als Kind der
+  Lebensleiste des Bosses (`BossCharacter.get_health_bar` sucht `%HealthBar`, alle vier Bosse haben
+  ihn), so breit wie diese und 3 Einheiten darunter; beim Übungsziel unter dem Kreis. Sichtbar nur,
+  solange Frost drin ist oder der Boss spröde ist; spröde in Eisweiß mit der Restzeit (die Leiste
+  läuft leer statt voll, also nicht nur Farbe). Keine Szene geändert.
+- Tests: `test_boss_conditions.gd` (Brand-Takte aus der Config, Dauer, Zustandsstärke; Schock-Krit,
+  ohne Krit nichts, Ablauf; Frostleiste relativ zum Leben, schneller mit Zustandsstärke, spröde
+  ×1,2 für 5 s, Sperre 5 s, Abklingen nach der Pause, Spröde verstärkt Brand-Takte, Ziel ohne Leben
+  ohne Leiste), `test_boss_arena_conditions.gd` (Blitz-Feuerball schockt, Kunstwerke bleiben Feuer,
+  Zuschlag der Rune, Frost macht spröde, Diener ohne Leiste, Takte fallen bei Abwehr und
+  verschwundenen Zielen weg, Leiste unter Übungsziel und unter der Lebensleiste des Warlock, Takt in
+  der Arena durch den Faktor 1,5 des Bosses, immun = kein Takt, Übungsziel zählt Takte nicht als
+  Treffer), `test_element_conversion.gd` (Boost trägt Element und Zuschlag),
+  `test_status_effect_config.gd` erweitert.
+
+**Bewusst anders als im PRD:**
+
+- **Spröde nicht in `get_damage_taken_multiplier` der Bosse,** sondern als Faktor auf den Wurf, bevor
+  der Boss ihn bekommt. Ergebnis gleich (multipliziert sich mit seinem Faktor), aber kein Eingriff in
+  vier Boss-Klassen und ihre Domain-Zustände.
+- **Frostleiste nur am Boss selbst und am Übungsziel.** Von Dienern, Ankern, Käfig und Kette kennt die
+  Arena kein volles Leben; Frost-Treffer auf sie machen nur Schaden. Brand und Schock wirken an allen
+  Zielen, die Schaden nehmen.
+- **Grundlage von Brand und Frostleiste** ist der Wurf nach den Kunstwerk-Effekten, aber vor Schock,
+  Spröde und dem Faktor des Bosses (im Dungeon: nach allen Faktoren). Sonst rechneten die Takte den
+  Faktor des Bosses doppelt.
+- **Element über den Boost, nicht über jeden Treffer:** Alle Feuerbälle eines Kampfs (Haupttreffer,
+  Zwilling, Fächer, Explosion) haben dasselbe Element. Die Signale der Waffe sind unverändert.
+- **Zustandsstärke** wird beim Kampfstart gelesen (wie der Boost), nicht bei jedem Treffer neu.
+- **Aussehen in der Arena:** Der Feuerball sieht mit Wechsel-Rune weiter wie Feuer aus; die
+  Sprite-Animation lässt sich nicht sinnvoll tönen (orange × türkis = braun). Kommt mit Etappe 7a.
+  Am Boss sieht man Brand nur an den kleinen Brand-Zahlen, Schock nur an größeren Krits; Tönung bzw.
+  Optik am Boss kommt mit Etappe 7.
+
+**Von Claude Code entschieden:**
+
+- **Kunstwerke im Boss-Kampf sind Feuer** (Glutorbit, Rachefeuer, Phönixfeder-Explosion), wie im
+  Dungeon, und setzen auch mit Wechsel-Rune in Brand. Der Zwilling des Zwillingsfeuers und die
+  Explosion des Glutkerns sind Feuerbälle und haben das Element der Rune.
+- **Ohne Wechsel-Rune brennt der Boss jetzt** durch jeden Feuerball: rund 5 % des Treffers je Sekunde,
+  stapelt nicht. Bei zwei Schuss je Sekunde sind das grob +2–3 % Schaden. Die Boss-Simulation rechnet
+  weiter ohne Zustände (PRD 6.6), die gemessene Spielerstärke ändert sich nicht; echte Kämpfe werden
+  minimal leichter.
+- **Brand-Takte an einem gerade immunen Boss** (Seelenhirte in der Seelenernte, Archivar in den
+  Zwischenphasen) machen keinen Schaden und zeigen keine „Immun“-Zahl; der Seelenhirte zeigt seine
+  Funken am Schutzring je Takt. Ein Schild (Deathknight) schluckt Takte wie Treffer (läuft über
+  `take_damage`).
+- Ein ausgeblendeter Boss (Warlock im Strahlenkreuz) brennt weiter, die Takte in dieser Zeit verfallen.
+- Brand-Takte zählen als verursachter Schaden des Kampfs (Buchung, Lebensraub mit 0,1).
+- Maße der Frostleiste: 5 Einheiten hoch, Ecken 2, 3 Einheiten unter der Lebensleiste, Hintergrund
+  dunkles Blau (55 %), Füllung Frost-Akzentfarbe `#9ff3ea`, spröde `#eefcff`.
+
+**Erwartete Simulationswerte:** unverändert (Boss-Simulation und Spielerstärke kennen keine Zustände).
+Geändert hat sich nur die Test-Hilfe `hit_the_boss_once` (`arena_encounter_test_case.gd`): Sie
+wartet jetzt, bis kein Feuerball mehr fliegt, weil ein Brand-Takt des vorigen Treffers den Schaden
+sonst schon vor dem zweiten Treffer steigen ließ (`test_the_damage_booked_is_the_whole_damage_of_the_fight`).
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht (Etappe 8). Die Boss-Seiten nennen die Zustände nicht.
+
+**Prüfpunkte im Spiel:**
+
+- Warlock (oder ein anderer Boss) ohne Wechsel-Rune: Nach Treffern steigen kleine orange Brand-Zahlen
+  über dem Boss auf, etwa alle 0,5 s, bis 3 s nach dem letzten Treffer. Stört das, sind sie in Etappe 7
+  zusammenzufassen.
+- Mit Frostwechsel: Unter der Lebensleiste erscheint eine türkise Leiste, die sich mit Treffern füllt
+  und ohne Treffer nach 1 s sinkt. Voll wird sie eisweiß und läuft in 5 s leer; in dieser Zeit sind die
+  Schadenszahlen 20 % größer. Danach bleibt sie 5 s leer. Der Boss bewegt sich normal. Prüfen: Breite
+  und Abstand bei allen vier Bossen (Seelenhirte, Archivar mit großen Leisten), Lesbarkeit.
+- Mit Blitzwechsel: Krits sind nach dem ersten Blitz-Treffer rund 25 % größer, keine Brand-Zahlen
+  mehr vom Feuerball (Glutorbit/Rachefeuer brennen weiter).
+- Seelenhirte in der Seelenernte (immun) oder Archivar in der Zwischenphase: Brennt er, kommen keine
+  Brand-Zahlen und kein Schaden; die Leiste des Kampfs zählt nichts dazu.
+- Übungsziel (Debug-Build, Arena ohne Boss): Brand-Zahlen, Frostleiste unter dem Kreis; die Anzeige
+  oben links zählt Takte im Gesamtschaden, nicht bei „Treffer“.
