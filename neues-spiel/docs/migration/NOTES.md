@@ -2111,3 +2111,110 @@ die Wechsel-Runen in Etappe 6). Wer will, öffnet im Inspector
 `src/config/combat/status_effect_config.tres` und sieht die neuen Gruppen „Unterkühlung“,
 „Einfrieren“ und „Schock“ mit ihren Tooltips. Im Spiel darf sich nichts geändert haben (Gegner laufen
 und greifen an wie vorher, Teleport-Elite springen wie vorher).
+
+### Etappe 5: Wirkungsbereich und Zustandsstärke, Rahmen-Typen Weite und Nachwirkung (03.12.2026)
+
+**Fertig:**
+
+- Zwei neue Charakterwerte am Ende von `Stats.StatKey`: `AREA_OF_EFFECT` „Wirkungsbereich“ (◎,
+  „Vergrößert den Radius von Flächen, Auren und Explosionen.“) und `STATUS_POWER` „Zustandsstärke“
+  (✺, „Verstärkt Brand, Unterkühlung und Schock.“), beide Prozent als Dezimalzahl (0,2 = 20 %).
+  Felder in `StatBlock`, `FinalStats`, `CharacterConfig` (Bereich 0 bis 200 %, Start 0,
+  `character_config.tres`) und `DungeonStatWeights`. Der Charakter-Screen, das Verbessern-Fenster,
+  die Item-Anzeige und der Passivbaum zählen die Werte über `Stats.get_definitions()` von selbst auf.
+- `AbilityCharacterStats` trägt `area_of_effect` und `status_power` (aus den Endwerten, bleiben in
+  `with_run_bonuses` erhalten) und `get_area_factor(bonus_percent)` = 1 + Zuschläge / 100 +
+  Wirkungsbereich.
+- **Verbraucher Wirkungsbereich** (addiert zu `area_bonus_percent` und den Radius-Zuschlägen der
+  Fähigkeit): Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm (Wirbel), Weltenbrand (über
+  Feuersturm und Meteore), Glutbeben (Meteore; der Ring über den Radius der Welle, also genau einmal),
+  Explosion des Glutbersten im Dungeon (`AbilityStats`) und im Boss-Kampf
+  (`BossFireballBoost.from_effects(..., area_of_effect)` aus `fireball_weapon.gd` und der
+  Boss-Simulation; `boss_arena.gd` unverändert).
+- **Verbraucher Zustandsstärke:** `StatusParams.for_hit(config, hit, status_power)` multipliziert den
+  Brand-Schaden je Sekunde (Grundwert plus Zuschlag des Talents „Brand“), die Kälte je Treffer und
+  den Krit-Zuschlag des Schocks mit (1 + Zustandsstärke). `DungeonHitApplier.apply` nimmt statt
+  `lifesteal: float` die `AbilityCharacterStats` der Figur (Lebensraub und Zustandsstärke);
+  `dungeon_world.gd` bleibt bei 997 Zeilen. Lauffeuer übernimmt den Takt-Schaden des Toten und
+  rechnet die Zustandsstärke nicht ein zweites Mal ein.
+- **Rahmen-Typen** in `frame_types.tres`: „Weite“ (Wirkungsbereich, `#ffd23f`) und „Nachwirkung“
+  (Zustandsstärke, `#f4ecdc`), Gewicht 10 wie die Typen mit einem Wert. Neue Felder an
+  `FrameTypeDef`: `flat_bonus_per_cell` (fester Bonus je belegtem Bonusfeld; Weite 0,025, Nachwirkung
+  0,05) und `in_fixed_roll` (beide neuen Typen `false`). `FrameBonusCalc` sammelt den festen Bonus in
+  `FrameBonusResult.flat_bonus`, `StatCalculator.compute_stats` zählt ihn als flachen Bonus und als
+  Rahmenbonus der Aufschlüsselung. Texte: `FrameTypeConfig.info_type_flat_format` („… je belegtes
+  Feld“), eine neue Regel-Zeile auf der Seite „Rahmen“, `FrameUiConfig.tooltip_type_flat_format`.
+- **Alte Rahmen behalten ihren Typ:** `FrameTypeRoll.resolve` würfelt den festen Typ nur unter den
+  Typen mit `in_fixed_roll`. Test mit einer Tabelle von 34 Instanz-IDs, aufgenommen mit dem Code vor
+  der Etappe. Beim Herstellen würfelt der Juwelier alle 15 Typen.
+- Tests: `test_area_of_effect.gd` (Feuerwelle mit 20 % = Radius × 1,2, zusammen mit „Weite
+  Flammen“, Mantel, Meteore, Feuersturm, Glutbeben-Ring nur einmal, Glutbersten im Dungeon und im
+  Boss-Kampf), `test_dungeon_hit_applier_status_power.gd` (Brand mit 50 % = Takt × 1,5, auch mit
+  Talent; Kälte, Schock-Zuschlag), `test_character_stats_frame_flat.gd` (Weite-Rahmen im aktiven
+  Raster → Endwerte → Dungeon-Gewichtung → Lauf → Radius der Feuerwelle), `test_player_power_new_stats.gd`,
+  `test_frame_tooltip_lines.gd`, Erweiterungen in `test_frame_type_roll.gd`,
+  `test_frame_type_config.gd`, `test_frame_bonus_calc.gd`, `test_stats.gd`,
+  `test_character_config.gd`, `test_quality_info_box.gd`, `test_frame_info_builder.gd` (Chancen
+  8 % statt 9,5 %, 15 Typen), `test_stat_list.gd` (zehn Zeilen).
+- Volle Testsuite: 9728 Tests, 9722 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **`DungeonStatWeights` mit Gewicht 1, nicht 0** (PRD 8.3). Das Gewicht dort bestimmt, wie viel
+  Ausrüstungs- und Rahmenbonus im Dungeon zählt; mit 0 wären beide Werte im Dungeon immer 0 und die
+  Rahmen nutzlos. „Zählt nicht zur Spielerstärke“ ist trotzdem erfüllt: `PlayerPower` liest keinen der
+  beiden Werte (Test: Stärke mit 100 % Wirkungsbereich und 200 % Zustandsstärke = ohne).
+- **Rahmen-Typen mit festem Bonus statt Prozent auf Items.** Rahmen verstärken sonst die Werte der
+  Items in ihrer Fläche um 25 %; kein Item trägt Wirkungsbereich oder Zustandsstärke (das kommt mit
+  PRD 4), „Weite“ gäbe also +25 % von 0. Deshalb gibt jedes belegte Bonusfeld den Wert direkt.
+- **Kein Feld `AbilityHit.status` / kein Zuschlag je Treffer.** Die Zustandsstärke der Figur kommt
+  über `DungeonHitApplier.apply` (eine Stelle statt 16 Trefferquellen). Etappe 6 (Wechsel-Runen,
+  +15/+30 % nur für diesen Zauber) legt dafür ein Feld neben `AbilityHit.element` an und reicht
+  `character.status_power + hit.<Zuschlag>` an `StatusParams.for_hit` weiter.
+- Der Wirkungsbereich wirkt (wie PRD 8.1) nur auf Fähigkeiten mit Fläche/Aura und den Glutbersten.
+  **Nicht** vergrößert: Feuerpfützen, Explosionen des Leichenzünders, Relikte (Aschefelder, Herz des
+  Vulkans, Seelenkette), Funkenseelen, Phönixasche, Kunstwerke (Feuernova, Glutkern, Phasenglut,
+  Phönixfeder), Splitter, Aufprall, Sprungweite des Lauffeuers.
+- Im Boss-Kampf wirkt die Zustandsstärke noch nicht: Brand, Schock und Frostleiste am Boss kommen erst
+  mit Etappe 6a (sie soll dann `final_stats.status_power` lesen).
+
+**Von Claude Code entschieden:**
+
+- **Stärke der Rahmen-Typen** (Startwerte): Weite +2,5 % Wirkungsbereich, Nachwirkung +5 %
+  Zustandsstärke je belegtem Bonusfeld; eine volle Fläche gibt wie bei allen Typen 10 % mehr (mal 1,1).
+  Der Keilrahmen (9 Bonusfelder) gibt voll also 24,75 % Wirkungsbereich bzw. 49,5 % Zustandsstärke.
+  Je Feld statt je Item, damit die Größe der Items keine Rolle spielt.
+- Bereich beider Werte 0 bis 200 % (PRD 8.3), Startwert 0.
+- Symbole ◎ (Wirkungsbereich) und ✺ (Zustandsstärke); wie die übrigen Wert-Symbole liegen sie nicht in
+  der Inter-Schrift und kommen aus der Ersatzschrift des Systems.
+- Akzentfarben: Weite Sonnengelb `#ffd23f`, Nachwirkung Aschweiß `#f4ecdc` (beide über 4,5 : 1 auf dem
+  Griff und deutlich anders als die 13 übrigen, Test). Die Chancen der alten Typen sinken dadurch
+  (Leben 8 % statt 9,5 %, Krit 4 % statt 4,8 %).
+- Der Infokasten eines Items in einem Weite-/Nachwirkung-Rahmen zeigt, was der ganze Rahmen gerade gibt
+  („Keilrahmen (Weite): Wirkungsbereich +10 %“), weil das Item selbst nichts bekommt.
+- Die Zeile „Fläche +X %“ im Lauf-Werte-Fenster zeigt weiter nur die Karten, nicht den Wirkungsbereich
+  (der steht im Charakter-Screen); das Fähigkeiten-Fenster zeigt den fertigen Radius.
+
+**Erwartete Simulationswerte:** unverändert. Die Referenzfiguren haben weder Wirkungsbereich noch
+Zustandsstärke, ihre Rahmen haben gespeicherte oder feste alte Typen; Spielerstärke und Budget-Tests
+lesen die Werte nicht.
+
+**Regeln-Fenster und Enzyklopädie:** Die Seite „Rahmen“ und das „i“ des Juweliers nennen die neuen Typen
+und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wirkungsbereich“ und
+„Zustandsstärke“ mit „i“ kommen in Etappe 8.
+
+**Prüfpunkte im Spiel:**
+
+- Charakter-Screen: zwei neue Zeilen „Wirkungsbereich ◎ 0 %“ und „Zustandsstärke ✺ 0 %“ unter
+  „Abklingzeitverringerung“; Symbole lesbar, Beschreibung im Tooltip.
+- Juwelier, „i“ und Regeln-Fenster Seite „Rahmen“: „Weite (8 %) – Wirkungsbereich +2,5 % je belegtes
+  Feld“ und „Nachwirkung (8 %) – Zustandsstärke +5 % je belegtes Feld“, neue Regel-Zeile.
+- Vorhandene Rahmen im Spielstand haben denselben Typ wie vorher (Farbe des Griffs prüfen).
+- Rahmen herstellen, bis Weite oder Nachwirkung kommt (je rund 8 %; einen Dev-Schalter dafür gibt es
+  nicht). Im aktiven Raster Items in die Fläche legen: Der Wert im Charakter-Screen steigt je belegtem
+  Feld, der Infokasten des Rahmens sagt „je belegtes Feld der Fläche“, die Griff-Farbe ist gelb bzw.
+  aschweiß.
+- Mit Weite: im Dungeon sind Feuerwelle, Flammenmantel, Meteore und Feuersturm sichtbar größer; mit dem
+  Schlüsselknoten Glutbersten ist die Explosion größer, auch im Boss-Kampf.
+- Mit Nachwirkung: Brand-Zahlen an Gegnern sind größer (z. B. +20 % bei 4 belegten Feldern).

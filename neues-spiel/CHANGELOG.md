@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Zwei Charakterwerte: Wirkungsbereich vergrößert Feuerwelle, Flammenmantel, Meteore, Feuersturm und die Explosion des Glutbersten (auch im Boss-Kampf), Zustandsstärke verstärkt den Brand. Beide kommen über zwei neue Rahmen-Typen beim Juwelier: „Weite“ gibt +2,5 % Wirkungsbereich, „Nachwirkung“ +5 % Zustandsstärke je belegtem Feld der Fläche. Vorhandene Rahmen behalten ihren Typ.
 - Neu: Jeder Feuer-Treffer setzt Gegner in Brand, nicht nur der Feuerball mit dem Talent: Sie nehmen 3 s lang jede Sekunde 5 % des Treffers als Schaden. Das Talent „Brand“ macht den Brand deiner Feuerbälle dreimal so stark (15 % wie bisher). „Lauffeuer“ springt nur beim Brand eines Feuerballs, und am neuen Ziel gilt dessen eigene Feuer-Resistenz.
 - Neu: Gegner haben Schwächen und Resistenzen gegen Feuer, Frost und Blitz. Ghule und Seuchen-Ghule nehmen 25 % mehr Feuerschaden, Kultisten 25 % weniger (als Elite 50 % weniger). Ab Dungeon-Stufe 5 wachsen die Resistenzen um 5 Punkte je Stufe, höchstens auf 75 %. Ein Treffer auf eine Schwäche zeigt „▲“ vor der Zahl, einer auf eine Resistenz „▼“ in gedämpfter Farbe.
 - Behoben: Bei großer UI-Größe (z. B. 130 %) auf einem schmalen Bildschirm ragt die Charakter-Seite nicht mehr über den Rand hinaus: Passen Aktives Raster, Lager und „Verbessern“ nicht nebeneinander, rückt das Feld „Verbessern“ unter die Raster.

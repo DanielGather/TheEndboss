@@ -40,6 +40,14 @@ default_value = 400.0
 min_value = 50.0
 max_value = 600.0
 
+[sub_resource type="Resource" id="Resource_area"]
+script = ExtResource("1_m4a6c")
+max_value = 2.0
+
+[sub_resource type="Resource" id="Resource_status"]
+script = ExtResource("1_m4a6c")
+max_value = 2.0
+
 [resource]
 script = ExtResource("2_rpd4y")
 max_hp = SubResource("Resource_oviwu")
@@ -50,3 +58,5 @@ crit_chance = SubResource("Resource_t6g0q")
 crit_damage = SubResource("Resource_2uwva")
 lifesteal = SubResource("Resource_hy3e0")
 cooldown_reduction = SubResource("Resource_yu6t6")
+area_of_effect = SubResource("Resource_area")
+status_power = SubResource("Resource_status")

@@ -107,6 +107,26 @@ stats = Array[int]([3, 7])
 weight = 5.0
 accent_color = Color(0.623529, 0.690196, 1, 1)
 
+[sub_resource type="Resource" id="Type_weite"]
+script = ExtResource("2_type")
+id = "weite"
+display_name = "Weite"
+stats = Array[int]([8])
+weight = 10.0
+accent_color = Color(1, 0.823529, 0.247059, 1)
+flat_bonus_per_cell = 0.025
+in_fixed_roll = false
+
+[sub_resource type="Resource" id="Type_nachwirkung"]
+script = ExtResource("2_type")
+id = "nachwirkung"
+display_name = "Nachwirkung"
+stats = Array[int]([9])
+weight = 10.0
+accent_color = Color(0.956863, 0.92549, 0.862745, 1)
+flat_bonus_per_cell = 0.05
+in_fixed_roll = false
+
 [resource]
 script = ExtResource("1_config")
-types = Array[ExtResource("2_type")]([SubResource("Type_leben"), SubResource("Type_regeneration"), SubResource("Type_wucht"), SubResource("Type_eile"), SubResource("Type_praezision"), SubResource("Type_haerte"), SubResource("Type_blutdurst"), SubResource("Type_fluss"), SubResource("Type_krit"), SubResource("Type_zaehigkeit"), SubResource("Type_raserei"), SubResource("Type_blutrausch"), SubResource("Type_tempo")])
+types = Array[ExtResource("2_type")]([SubResource("Type_leben"), SubResource("Type_regeneration"), SubResource("Type_wucht"), SubResource("Type_eile"), SubResource("Type_praezision"), SubResource("Type_haerte"), SubResource("Type_blutdurst"), SubResource("Type_fluss"), SubResource("Type_krit"), SubResource("Type_zaehigkeit"), SubResource("Type_raserei"), SubResource("Type_blutrausch"), SubResource("Type_tempo"), SubResource("Type_weite"), SubResource("Type_nachwirkung")])
