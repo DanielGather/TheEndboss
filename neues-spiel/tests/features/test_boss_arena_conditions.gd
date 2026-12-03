@@ -9,6 +9,8 @@ extends ArenaCombatTestCase
 
 const CONFIG_PATH: String = "res://src/config/combat/status_effect_config.tres"
 const PracticeTargetScene = preload("res://src/features/boss_arena/practice_target.tscn")
+const DeathknightArenaScene = preload("res://src/features/boss_arena/deathknight_arena.tscn")
+const STAFF: String = "staff-1"
 const BOSS: int = BossCharacter.BOSS_TARGET_ID
 const TOLERANCE: float = 0.0001
 ## Genug Frames für einen Brand-Takt (500 ms), nicht für zwei.
@@ -228,3 +230,74 @@ func test_the_practice_target_burns_without_counting_the_ticks_as_hits() -> void
 	assert_eq(state.hit_count, 1)
 	assert_eq(state.last_damage, 10.0)
 	assert_almost_eq(state.total_damage, 10.0 + _tick_of(10.0), TOLERANCE)
+
+
+## Ein Spiel mit einem Stab im aktiven Raster, der Fertigkeits-Rune Feuerball und dieser Rune im
+## ersten Platz (über `GameState.insert_rune`, wie im Spiel).
+func _start_with_staff_rune(rune_item_id: String) -> void:
+	var staff_entry := GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)
+	var holdings := SaveFixture.holdings_with(
+		{rune_item_id: 1},
+		game_content,
+		ItemHoldings.create([staff_entry] as Array[GridItemEntry], [] as Array[GridItemEntry])
+	)
+	var save_data := SaveData.create_new(game_content).with_holdings(holdings)
+	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: StaffRuneSet.create(&"fireball")}
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	var outcome := GameState.insert_rune(STAFF, rune_item_id, 0)
+	assert_true(outcome.is_ok, outcome.message)
+
+
+func test_a_socketed_lightning_rune_shocks_the_boss_in_the_arena() -> void:
+	_start_with_staff_rune("rune_lightning_conversion_1")
+	var arena := _build_arena_with_fake_boss(1.0)
+	var boss := arena.get_boss() as FakeMultiTargetBoss
+	assert_eq(weapon_of(arena).boost.element, Element.Kind.LIGHTNING)
+
+	arena._on_effect_hit(Vector2(900.0, 400.0), DamageRoll.create(10.0, false), 1.0, BOSS)
+	var before := boss.damage_by_target[BOSS]
+	arena._on_effect_hit(Vector2(900.0, 400.0), DamageRoll.create(20.0, true), 1.0, BOSS)
+
+	var bonus := 1.0 + _rules.shock_crit_damage_bonus_percent / 100.0
+	assert_almost_eq(boss.damage_by_target[BOSS] - before, 20.0 * bonus, TOLERANCE)
+
+
+func test_a_socketed_frost_rune_makes_the_boss_brittle_but_not_slower() -> void:
+	_start_with_staff_rune("rune_frost_conversion_1")
+	var arena := _build_arena_with_fake_boss(1.0)
+	var boss := arena.get_boss() as FakeMultiTargetBoss
+	var filling := BossFrostGauge.MAX_FROST / _rules.boss_buildup_factor * boss.get_max_hp()
+
+	arena._on_effect_hit(Vector2(900.0, 400.0), DamageRoll.create(filling, false), 1.0, BOSS)
+	var before := boss.damage_by_target[BOSS]
+	arena._on_effect_hit(Vector2(900.0, 400.0), DamageRoll.create(10.0, false), 1.0, BOSS)
+	arena.run_frame_with_aim(FRAME_S, Vector2(900.0, 400.0))
+
+	var brittle_factor := 1.0 + _rules.brittle_damage_taken_percent / 100.0
+	assert_almost_eq(boss.damage_by_target[BOSS] - before, 10.0 * brittle_factor, TOLERANCE)
+	assert_almost_eq(boss.last_delta_ms, FRAME_S * 1000.0, TOLERANCE, "kein Verlangsamen")
+
+
+func test_the_shield_of_the_deathknight_swallows_burn_ticks_too() -> void:
+	fake_cursor = FakeCursorAdapter.new()
+	var arena := DeathknightArenaScene.instantiate() as BossArena
+	arena.boss_rng = seeded(1)
+	arena.boss_loot_rng = seeded(3)
+	(arena.get_node("%AimCursor") as AimCursor).cursor_adapter = fake_cursor
+	add_child_autofree(arena)
+	var boss := arena.get_boss() as DeathknightBoss
+	var config := boss.config.duplicate() as DeathknightConfig
+	DeathknightFixture.keep_first_values(config)
+	boss.config = config
+	boss.begin(arena.arena_config.get_boss_start_position())
+	var center := boss.get_hitbox().center
+
+	arena._on_effect_hit(center, DamageRoll.create(10.0, false), 1.0, BOSS)
+	run_frames(arena, FRAMES_FOR_ONE_TICK, center)
+
+	assert_almost_eq(arena.get_damage_dealt(), 10.0 + _tick_of(10.0), TOLERANCE, "der Takt fiel")
+	assert_eq(boss.get_hp_fraction(), 1.0, "der Schild hat Treffer und Takt geschluckt")

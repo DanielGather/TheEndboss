@@ -146,14 +146,14 @@ func _install_frost_bar() -> void:
 	anchor.add_child(_frost_bar)
 
 
-## Sichtbar, solange die Leiste Frost hat oder der Boss spröde ist (dann in der Farbe von Spröde mit
-## der Restzeit).
+## Sichtbar, solange die Leiste Frost hat, der Boss spröde ist (dann in der Farbe von Spröde mit der
+## Restzeit) oder sie danach gesperrt ist (leer, damit man sieht, warum Frost gerade nichts füllt).
 func _update_frost_bar() -> void:
 	if _frost_bar == null:
 		return
 	var target := _conditions.get_target(BossCharacter.BOSS_TARGET_ID)
 	var gauge: BossFrostGauge = target.frost if target != null else null
-	var is_shown := gauge != null and (gauge.frost > 0.0 or gauge.is_brittle())
+	var is_shown := gauge != null and (gauge.frost > 0.0 or gauge.is_brittle() or gauge.is_immune())
 	_frost_bar.visible = is_shown
 	if not is_shown:
 		return

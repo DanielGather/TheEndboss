@@ -18,6 +18,13 @@ var deflection_text: String = ""
 var deflected_ids: Array[int] = []
 ## Mit welchem Faktor ein Treffer ihn trifft (der erschöpfte Seelenhirte: 1,5).
 var damage_taken_multiplier: float = 1.0
+## Das Delta des letzten Frames, das die Arena ihm gab (Zustände verlangsamen ihn nicht).
+var last_delta_ms: float = 0.0
+
+
+func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
+	last_delta_ms = delta_ms
+	return super.advance(delta_ms, player, arena_size)
 
 
 func begin(start_position: Vector2) -> void:
