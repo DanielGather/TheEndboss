@@ -347,6 +347,7 @@ func _setup_patch_notes() -> void:
 		)
 	_changelog = Changelog.parse(changelog_source.load_text())
 	_patch_notes_dialog.closed.connect(_on_patch_notes_closed)
+	_patch_notes_dialog.encyclopedia_requested.connect(_open_encyclopedia)
 
 
 ## Nach dem Laden des Spiels, einmal: Der Plan entscheidet, ob der Dialog "Neu in Version X"

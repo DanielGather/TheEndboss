@@ -200,3 +200,24 @@ func test_closing_the_notes_opened_by_the_button_remembers_nothing() -> void:
 	(_dialog_of(main).get_node("%CloseButton") as Button).pressed.emit()
 
 	assert_eq(settings.saved_versions.size(), 0)
+
+
+# Neu (PRD GUI-Untermenüs P18): Der Enzyklopädie-Knopf der Patchnotes schließt sie (nach einem
+# Update ist die Version damit gemerkt) und zeigt „Erste Schritte“.
+func test_the_encyclopedia_button_of_the_notes_opens_first_steps_and_remembers_the_version(
+) -> void:
+	settings.last_seen_version = "0.0.1"
+	var main := build_main()
+	var dialog := _dialog_of(main)
+	var screen := main.get_panel(FeatureFlags.Feature.ENCYCLOPEDIA) as EncyclopediaScreen
+
+	dialog.get_encyclopedia_button().pressed.emit()
+
+	assert_false(dialog.is_open())
+	assert_eq(settings.saved_versions, [BuildInfoAdapter.get_version()] as Array[String])
+	assert_true(screen.visible)
+	var tabs := screen.get_node("%PageTabs") as UiTabs
+	assert_eq(
+		screen.get_page_titles()[tabs.get_selected()],
+		screen.get_info_panel().texts.get_category_label(InfoSection.Category.FIRST_STEPS)
+	)
