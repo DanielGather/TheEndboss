@@ -51,7 +51,7 @@ func test_after_the_upgrade_the_panel_shows_the_next_step() -> void:
 
 	assert_eq(label_text(panel, "LevelLabel"), "Stufe 1 / 3 · +5 % auf alle Werte")
 	assert_eq(label_text(panel, "NextStepHeading"), "NÄCHSTE STUFE: +10 % (GESAMT +15 %)")
-	assert_eq(cost_lines(panel), ["Kupferbarren 3 / 4"] as Array[String])
+	assert_eq(cost_lines(panel), ["Kupferbarren 4 nötig · 3 da"] as Array[String])
 	assert_true(upgrade_button(panel).disabled, "für Stufe 2 fehlt ein Barren")
 	assert_eq(label_text(panel, "BlockedLabel"), "Nicht genug Material")
 
@@ -234,7 +234,7 @@ func test_the_panel_follows_inventory_changed() -> void:
 
 	GameState.inventory_changed.emit()
 
-	assert_eq(cost_lines(panel), ["Kupferbarren 7 / 2"] as Array[String])
+	assert_eq(cost_lines(panel), ["Kupferbarren 2 nötig · 7 da"] as Array[String])
 	assert_false(upgrade_button(panel).disabled)
 
 

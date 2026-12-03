@@ -3,10 +3,25 @@
 [ext_resource type="Script" path="res://src/features/inventory_window/bag_window_content.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/item_grid_board.tscn" id="3_board"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="4_enc"]
 
 [node name="BagWindowContent" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
+
+[node name="HeadRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="HeadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("4_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 32
 
 [node name="Caption" type="Label" parent="."]
 unique_name_in_owner = true
@@ -24,16 +39,29 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"InventoryDimLabel"
 
-[node name="MergeAllButton" type="Button" parent="."]
+[node name="EmptyHintLabel" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"SecondaryButton"
+autowrap_mode = 3
 
-[node name="CollectButton" type="Button" parent="."]
+[node name="ButtonRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"SecondaryButton"
+
+[node name="Spacer" type="Control" parent="ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MergeAllButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="CollectButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"

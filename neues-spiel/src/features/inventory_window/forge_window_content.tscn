@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="3_compartment"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_info.tscn" id="4_info"]
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="5_icon"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="6_enc"]
 
 [node name="ForgeWindowContent" type="VBoxContainer"]
 theme_override_constants/separation = 6
@@ -14,10 +15,20 @@ ui_config = ExtResource("2_config")
 compartment_scene = ExtResource("3_compartment")
 item_icon_scene = ExtResource("5_icon")
 
-[node name="SkillLine" parent="." instance=ExtResource("90_skill")]
+[node name="HeadRow" type="HBoxContainer" parent="."]
 layout_mode = 2
+
+[node name="SkillLine" parent="HeadRow" instance=ExtResource("90_skill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 skill_type = 1
 skill_name = "Schmiede"
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("6_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 28
 
 [node name="Summary" parent="." instance=ExtResource("4_info")]
 unique_name_in_owner = true
@@ -35,7 +46,6 @@ autowrap_mode = 0
 [node name="InfoLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryDimLabel"
 
 [node name="CompartmentsRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -67,19 +77,20 @@ layout_mode = 2
 [node name="PickRecipeButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
 
 [node name="FillButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
-
-[node name="ForgeButton" type="Button" parent="ButtonRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"InventoryButton"
 
 [node name="EmptyButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
+
+[node name="Spacer" type="Control" parent="ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ForgeButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"

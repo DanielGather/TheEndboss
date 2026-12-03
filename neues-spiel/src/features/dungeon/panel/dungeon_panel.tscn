@@ -5,11 +5,30 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/dungeon_world.tscn" id="3_world"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="4_panel"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/panel/dungeon_detail_window.tscn" id="5_window"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
 
 [node name="DungeonPanel" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 world_scene = ExtResource("3_world")
+
+[node name="Head" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"PanelTitleLabel"
+text = "Dungeon"
+uppercase = true
+
+[node name="EncyclopediaButton" parent="Head" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 0
 
 [node name="Panel" parent="." instance=ExtResource("4_panel")]
 unique_name_in_owner = true

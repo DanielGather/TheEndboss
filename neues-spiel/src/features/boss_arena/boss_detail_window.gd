@@ -10,6 +10,16 @@ extends Control
 ## `show_*`-Funktionen sagen, und meldet Stufenwahl und Kampf per Signal. Als `top_level` liegt es
 ## über der ganzen Hauptszene (Ankerfläche ist das Fenster), obwohl es im Panel der Boss-Auswahl
 ## steckt; geschlossen lässt es die Maus durch.
+##
+## PRD GUI-Untermenüs P9 (wie das Dungeon-Detail, P8): Die linke Spalte hat drei Gruppen. Der Kopf
+## (Bild, Bilanz) und die Aktion (Sperrhinweis, "Kampf beginnen") stehen fest; dazwischen scrollt
+## bei Bedarf die Gruppe Stufe, damit "Kampf beginnen" bei jeder UI-Größe ohne Scrollen sichtbar
+## bleibt. Ohne Stufen (Archivar) sagt die Gruppe das statt der Stufenwerte (P15). Pfeil
+## links/rechts wechselt die Stufe, solange "Kampf beginnen" oder ein Stufenknopf den Fokus hat;
+## nach einer Stufenwahl bleibt der Fokus auf dem Knopf der Stufe. Beim Öffnen hat "Kampf
+## beginnen" den Fokus, ist der Kampf gesperrt, der erste Reiter. Der Enzyklopädie-Knopf steht
+## rechts in der Reiterzeile; bei nur einem Reiter ist die Reiterzeile verborgen, der Knopf bleibt
+## rechts oben und hat bei gesperrtem Kampf den Fokus (P15: ein einzelner Reiter ist kein Reiter).
 
 ## Der Spieler hat diese Stufe gewählt.
 signal tier_selected(tier: int)
@@ -28,18 +38,18 @@ class TabPage:
 
 var _ui_config: BossSelectUiConfig = null
 var _selected_tier: int = 1
+var _highest_unlocked_tier: int = 1
 var _pages: Array[TabPage] = []
 
 @onready var _modal: UiModal = %Modal
 @onready var _left: Control = %Left
-@onready var _portrait_area: Control = %PortraitArea
-@onready var _glow: TextureRect = %Glow
-@onready var _portrait: SpritePortrait = %Portrait
+@onready var _portrait: PortraitView = %Portrait
 @onready var _record_label: Label = %RecordLabel
-@onready var _tier_box: Control = %TierBox
-@onready var _tier_label: Label = %TierLabel
+@onready var _tier_heading: Label = %TierHeading
 @onready var _tier_strip: HFlowContainer = %TierStrip
 @onready var _tier_details: Control = %TierDetails
+@onready var _no_tiers_label: Label = %NoTiersLabel
+@onready var _no_tiers_hint_label: Label = %NoTiersHintLabel
 @onready var _scaling_label: Label = %ScalingLabel
 @onready var _affixes: HFlowContainer = %Affixes
 @onready var _reward_label: Label = %RewardLabel
@@ -59,6 +69,7 @@ func _ready() -> void:
 	_info_panel.show_title = false
 	_info_panel.custom_minimum_size.x = 0.0
 	_fight_button.pressed.connect(fight_requested.emit)
+	_fight_button.gui_input.connect(_on_tier_key.bind(_fight_button))
 	_tabs.tab_selected.connect(_show_page.bind(true))
 	_modal.closed.connect(_on_closed)
 	_encyclopedia_button.pressed.connect(close)
@@ -68,9 +79,11 @@ func _ready() -> void:
 func setup(ui_config: BossSelectUiConfig) -> void:
 	_ui_config = ui_config
 	_left.custom_minimum_size.x = ui_config.detail_left_width_px
-	_portrait_area.custom_minimum_size.y = ui_config.detail_portrait_height_px
+	_portrait.custom_minimum_size = Vector2.ONE * ui_config.detail_portrait_size_px
 	_info_panel.column_count = ui_config.detail_info_columns
-	_tier_label.text = ui_config.tier_label
+	_tier_heading.text = ui_config.tier_label
+	_no_tiers_label.text = ui_config.no_tiers_text
+	_no_tiers_hint_label.text = ui_config.no_tiers_hint
 	_fight_button.text = ui_config.fight_button
 
 
@@ -82,27 +95,36 @@ func show_boss(boss_name: String, record_text: String, entry: BossEntry) -> void
 	_modal.set_accent(entry.accent_color)
 	_tabs.set_marker_color(entry.accent_color)
 	_record_label.text = record_text
-	_glow.texture = PortraitTile.build_glow(entry.accent_color, _ui_config.portrait_glow_alpha)
-	if _portrait.get_clip() != entry.portrait:
-		_portrait.show_clip(
-			entry.portrait,
-			entry.portrait_frame_size,
-			entry.portrait_scale * _ui_config.detail_portrait_zoom
-		)
+	_portrait.show_portrait(
+		entry.portrait,
+		entry.portrait_frame_size,
+		entry.portrait_scale * _ui_config.detail_portrait_zoom,
+		entry.accent_color,
+		_ui_config.portrait_glow_alpha
+	)
 
 
 ## Die Stufenknöpfe: 1 bis `tier_count`, wählbar bis `highest_unlocked`, `selected` gedrückt. Mit
-## nur einer Stufe bleiben die Knöpfe verborgen, ohne Stufen (0) auch die Angaben zur Stufe.
+## nur einer Stufe bleiben die Knöpfe verborgen; ohne Stufen (0) steht statt Knöpfen und Werten
+## "Ohne Stufen" mit einer Erklärung in der Gruppe Stufe. Hatte ein
+## Stufenknopf den Fokus, bekommt ihn der Knopf der gewählten Stufe (die Knöpfe sind neu).
 func show_tiers(tier_count: int, highest_unlocked: int, selected: int) -> void:
 	_selected_tier = selected
-	_tier_box.visible = tier_count > 1
+	_highest_unlocked_tier = highest_unlocked
+	_tier_strip.visible = tier_count > 1
 	_tier_details.visible = tier_count > 0
+	_no_tiers_label.visible = tier_count == 0
+	_no_tiers_hint_label.visible = tier_count == 0
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	var had_tier_focus := focus_owner != null and _tier_strip.is_ancestor_of(focus_owner)
 	for old_button in _tier_strip.get_children():
 		_tier_strip.remove_child(old_button)
 		old_button.queue_free()
 	var button_group := ButtonGroup.new()
 	for tier in range(1, tier_count + 1):
 		_tier_strip.add_child(_build_tier_button(tier, tier <= highest_unlocked, button_group))
+	if had_tier_focus and selected <= tier_count:
+		(_tier_strip.get_child(selected - 1) as Button).grab_focus()
 
 
 ## Was die gewählte Stufe erhöht, ihre Affixe, Belohnung, Stärke gegen Ziel und Bewertung.
@@ -148,6 +170,7 @@ func show_pages(rules: DungeonInfoData, tier_info: DungeonInfoData, animated: bo
 			_pages.append(_page(tier_info, [category] as Array[InfoSection.Category]))
 			titles.append(_info_panel.texts.get_category_label(category))
 	_tabs.set_tabs(titles)
+	_tabs.visible = titles.size() > 1
 	_show_page(_tabs.get_selected(), animated)
 
 
@@ -156,8 +179,14 @@ func open() -> void:
 	_tabs.select(0)
 	_show_page(0, false)
 	_modal.open()
-	_portrait.playing = not InterfaceService.is_motion_reduced()
-	_fight_button.grab_focus()
+	_portrait.set_playing(not InterfaceService.is_motion_reduced())
+	var tab_buttons := _tabs.get_tab_buttons()
+	if not _fight_button.disabled:
+		_fight_button.grab_focus()
+	elif _tabs.visible and not tab_buttons.is_empty():
+		tab_buttons[0].grab_focus()
+	else:
+		_encyclopedia_button.grab_focus()
 
 
 func close() -> void:
@@ -175,7 +204,7 @@ func select_tab(index: int) -> void:
 
 
 func get_portrait() -> SpritePortrait:
-	return _portrait
+	return _portrait.get_portrait()
 
 
 func get_selected_tier() -> int:
@@ -280,6 +309,7 @@ func _build_tier_button(tier: int, is_unlocked: bool, button_group: ButtonGroup)
 		)
 	button.set_pressed_no_signal(tier == _selected_tier)
 	button.pressed.connect(_on_tier_pressed.bind(tier))
+	button.gui_input.connect(_on_tier_key.bind(button))
 	return button
 
 
@@ -288,5 +318,28 @@ func _on_tier_pressed(tier: int) -> void:
 	tier_selected.emit(tier)
 
 
+## Pfeil links/rechts auf "Kampf beginnen" oder einem Stufenknopf wählt die Stufe daneben, statt
+## den Fokus zu verschieben; gesperrt oder am Rand bleibt alles, wie es ist. Auf einem Stufenknopf
+## geht der Fokus mit zur neuen Stufe.
+func _on_tier_key(event: InputEvent, key_target: Button) -> void:
+	var step := 0
+	if event.is_action_pressed(&"ui_left"):
+		step = -1
+	elif event.is_action_pressed(&"ui_right"):
+		step = 1
+	var buttons := get_tier_buttons()
+	if step == 0 or buttons.size() < 2:
+		return
+	key_target.accept_event()
+	var tier := _selected_tier + step
+	if tier < 1 or tier > mini(_highest_unlocked_tier, buttons.size()):
+		return
+	var tier_button := buttons[tier - 1]
+	tier_button.button_pressed = true
+	if key_target != _fight_button:
+		tier_button.grab_focus()
+	_on_tier_pressed(tier)
+
+
 func _on_closed() -> void:
-	_portrait.playing = false
+	_portrait.set_playing(false)

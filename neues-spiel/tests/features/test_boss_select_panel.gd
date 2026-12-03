@@ -55,7 +55,7 @@ func test_the_title_and_intro_come_from_the_config() -> void:
 	start_game_with(SaveData.create_new(game_content))
 	var panel := _build_panel()
 
-	assert_eq((panel.get_node("%Panel") as TitledPanel).title, "Boss-Auswahl")
+	assert_eq((panel.get_node("%TitleLabel") as Label).text, "Boss-Auswahl")
 	assert_eq(
 		(panel.get_node("%IntroLabel") as Label).text,
 		"Wähle einen Boss, gegen den du kämpfen willst."

@@ -45,14 +45,17 @@ func _click(row: StatRow) -> void:
 # Anzeige
 
 
-func test_it_shows_icon_name_and_description_of_the_stat() -> void:
+func test_it_shows_icon_and_name_and_explains_the_stat_in_the_tooltip() -> void:
+	# PRD GUI-Untermenüs P1: Die Erklärung steht nicht mehr dauerhaft in der Zeile (G10), sondern
+	# im Tooltip der ganzen Zeile.
 	var row := _build_row()
 
 	row.show_stat(Stats.get_definition(Stats.StatKey.MAX_HP), _breakdown(100.0, 0.0, 0.0, 100.0))
 
 	assert_eq(_text(row, "IconLabel"), "♥")
 	assert_eq(_text(row, "NameLabel"), "Leben")
-	assert_eq(_text(row, "DescriptionLabel"), "Maximale Gesundheit.")
+	assert_eq((row.get_node("%Frame") as Button).tooltip_text, "Maximale Gesundheit.")
+	assert_null(row.get_node_or_null("%DescriptionLabel"), "keine Dauer-Beschreibung")
 
 
 func test_it_shows_the_total_formatted_like_the_stat() -> void:

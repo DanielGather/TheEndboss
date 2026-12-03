@@ -18,14 +18,15 @@ extends Resource
 @export var locked_format: String = "ab {kills} Kills"
 ## Knopf, der alle ausgewählten Talente übernimmt.
 @export var confirm_button_text: String = "Talente bestätigen"
-## Derselbe Knopf, wenn die Auswahl Gold kostet; Platzhalter `{gold}` (Kosten).
-@export var confirm_cost_format: String = "Talente bestätigen ({gold} Gold)"
-## Goldbestand über dem Knopf, wenn die Auswahl Gold kostet; Platzhalter `{gold}`.
-@export var gold_owned_format: String = "Du hast {gold} Gold."
-## Hinweis über dem Knopf, solange nichts geändert ist.
+## Text im gesperrten Knopf, solange nichts geändert ist.
 @export var no_changes_text: String = "Keine Änderungen"
-## Hinweis über dem Knopf bei einer kostenlosen Änderung.
-@export var unconfirmed_text: String = "Noch nicht bestätigt"
+## Text im gesperrten Knopf, wenn Gold fehlt; Platzhalter `{gold}` (fehlender Betrag).
+@export var missing_gold_format: String = "Es fehlen {gold} Gold"
+## Kosten neben dem Knopf, wenn die Auswahl Gold kostet; Platzhalter `{cost}` und `{gold}`
+## (Goldstand).
+@export var cost_format: String = "Kosten: {cost} Gold · du hast {gold}"
+## Überschrift des Fortschritts im Infokasten.
+@export var progress_heading: String = "Fortschritt"
 ## Status eines gewählten Knotens im Detailbereich.
 @export var chosen_text: String = "Gewählt"
 ## Status eines ausgewählten, noch nicht bestätigten Knotens im Detailbereich.
@@ -61,6 +62,8 @@ extends Resource
 @export_group("Dev-Werkzeuge")
 ## Kills je Klick auf den Dev-Knopf (nur im Debug-Build, größer als 0).
 @export var dev_kill_step: int = 200
+## Knopf, der die eingeklappte Zeile der Dev-Werkzeuge öffnet.
+@export var dev_toggle_text: String = "Debug-Werkzeuge"
 ## Dev-Knopf: Kills gutschreiben; Platzhalter `{kills}`.
 @export var dev_add_kills_format: String = "Dev: +{kills} Kills"
 ## Dev-Knopf: alle Ränge freischalten.
@@ -123,6 +126,11 @@ extends Resource
 @export var empty_slot_color: Color = Color(0.48, 0.46, 0.45, 1.0)
 ## Farbe der Rang-Beschriftung am linken Rand.
 @export var rank_label_color: Color = Color(0.86, 0.8, 0.72, 1.0)
+## Abgedunkelte Spur unter der Rang-Beschriftung; die Deckkraft muss der Schrift auch auf weißem
+## Grund mindestens 4,5 : 1 Kontrast geben.
+@export var rank_label_track_color: Color = Color(0.0, 0.0, 0.0, 0.72)
+## Innenabstand der Spur um die Rang-Beschriftung in Pixeln.
+@export var rank_label_track_padding_px: float = 6.0
 ## Schrift des Abzeichens am Knoten.
 @export var badge_text_color: Color = Color(1.0, 0.95, 0.85, 1.0)
 ## Hintergrund eines Knotens.
@@ -150,11 +158,12 @@ func validate() -> Array[String]:
 		"locked_format": PackedStringArray(["kills"]),
 		"all_ranks_text": PackedStringArray(),
 		"confirm_button_text": PackedStringArray(),
-		"confirm_cost_format": PackedStringArray(["gold"]),
 		"no_changes_text": PackedStringArray(),
-		"unconfirmed_text": PackedStringArray(),
+		"missing_gold_format": PackedStringArray(["gold"]),
+		"cost_format": PackedStringArray(["cost", "gold"]),
+		"progress_heading": PackedStringArray(),
+		"dev_toggle_text": PackedStringArray(),
 		"pending_text": PackedStringArray(),
-		"gold_owned_format": PackedStringArray(["gold"]),
 		"chosen_text": PackedStringArray(),
 		"pick_hint_text": PackedStringArray(),
 		"respec_hint_text": PackedStringArray(["gold"]),
@@ -194,7 +203,11 @@ func validate() -> Array[String]:
 			ConfigChecks.find_positive_problems(property_name, get(property_name))
 		)
 	for property_name: String in [
-		"node_icon_margin_px", "node_square_radius_px", "node_glow_px", "line_gap_px"
+		"node_icon_margin_px",
+		"node_square_radius_px",
+		"node_glow_px",
+		"line_gap_px",
+		"rank_label_track_padding_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(property_name, get(property_name))
@@ -208,4 +221,22 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("pulse_min_alpha", pulse_min_alpha, 0.0, 1.0)
 	)
+	problems.append_array(_find_track_problems())
 	return problems
+
+
+## Die Rang-Beschriftung braucht auf der Spur mindestens 4,5 : 1, auch über einem weißen Grund.
+func _find_track_problems() -> Array[String]:
+	var track := Color.WHITE.lerp(Color(rank_label_track_color, 1.0), rank_label_track_color.a)
+	var text_luminance := rank_label_color.srgb_to_linear().get_luminance()
+	var track_luminance := track.srgb_to_linear().get_luminance()
+	var contrast := (
+		(maxf(text_luminance, track_luminance) + 0.05)
+		/ (minf(text_luminance, track_luminance) + 0.05)
+	)
+	if contrast >= 4.5:
+		return [] as Array[String]
+	return (
+		["rank_label_track_color gibt der Rang-Beschriftung nur %.1f : 1 Kontrast." % contrast]
+		as Array[String]
+	)

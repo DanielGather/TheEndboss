@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="1_panel"]
 [ext_resource type="Script" path="res://src/features/character/character_level_panel.gd" id="2_script"]
 [ext_resource type="Resource" path="res://src/config/meta/passive_tree_ui_config.tres" id="3_ui"]
-[ext_resource type="PackedScene" path="res://src/features/character/character_level_reset_button.tscn" id="4_reset"]
 
 [node name="CharacterLevelPanel" instance=ExtResource("1_panel")]
 script = ExtResource("2_script")
@@ -23,12 +22,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DetailTitleLabel"
 
-[node name="CharacterPointsLabel" type="Label" parent="LevelCard/LevelRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-theme_type_variation = &"AccentLabel"
-
 [node name="CharacterXpBar" type="ProgressBar" parent="LevelCard"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 12)
@@ -37,6 +30,17 @@ size_flags_horizontal = 3
 theme_type_variation = &"XpProgressBar"
 show_percentage = false
 
-[node name="CharacterLevelResetButton" parent="." instance=ExtResource("4_reset")]
+[node name="PointsRow" type="HBoxContainer" parent="LevelCard"]
+layout_mode = 2
+
+[node name="CharacterPointsLabel" type="Label" parent="LevelCard/PointsRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+
+[node name="PassiveTreeButton" type="Button" parent="LevelCard/PointsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+text = "Passivbaum ›"

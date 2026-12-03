@@ -197,6 +197,60 @@ func test_a_rune_stays_in_the_staff_when_the_storage_is_full() -> void:
 	assert_eq(outcome.code, ErrorCodes.RUNE_NO_STORAGE_SPACE)
 
 
+func _swap(
+	holdings: ItemHoldings, staff_runes: StaffRunes, rune_item_id: String, slot_index: int
+) -> Outcome:
+	return RuneSocketing.plan_swap(
+		holdings, staff_runes, NO_QUALITIES, STAFF_ID, rune_item_id, slot_index, _content
+	)
+
+
+func test_a_swap_puts_the_old_rune_back_and_the_new_one_in() -> void:
+	# PRD GUI-Untermenüs P1: Im Runenwahl-Fenster tauscht ein Klick die Rune eines belegten Platzes
+	# in einem Schritt, damit der Stab nie halb leer zurückbleibt.
+	var holdings := _holdings({"rune_pierce_1": 1, "rune_burst_1": 1})
+	var first := _inserted(holdings, StaffRunes.create_empty(), "rune_pierce_1", 0)
+
+	var outcome := _swap(first.holdings, first.staff_runes, "rune_burst_1", 0)
+
+	assert_true(outcome.is_ok, outcome.message)
+	var plan := outcome as RuneSocketPlan
+	assert_eq(plan.staff_runes.get_set(STAFF_ID).get_support(0).rune_id, &"burst")
+	assert_eq(plan.holdings.count_of("rune_pierce_1"), 1)
+	assert_eq(plan.holdings.count_of("rune_burst_1"), 0)
+
+
+func test_a_swap_into_a_free_slot_is_an_insert() -> void:
+	var outcome := _swap(
+		_holdings({"rune_pierce_1": 1}), StaffRunes.create_empty(), "rune_pierce_1", 1
+	)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_eq((outcome as RuneSocketPlan).staff_runes.get_set(STAFF_ID).get_support(1).level, 1)
+
+
+func test_a_swap_to_a_higher_level_of_the_same_rune_is_allowed() -> void:
+	var holdings := _holdings({"rune_pierce_1": 1, "rune_pierce_2": 1})
+	var first := _inserted(holdings, StaffRunes.create_empty(), "rune_pierce_1", 0)
+
+	var outcome := _swap(first.holdings, first.staff_runes, "rune_pierce_2", 0)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_eq((outcome as RuneSocketPlan).staff_runes.get_set(STAFF_ID).get_support(0).level, 2)
+
+
+func test_a_refused_swap_leaves_everything_as_it_was() -> void:
+	# Durchbohren steckt schon in Platz 1: in Platz 0 darf es nicht noch einmal hinein.
+	var holdings := _holdings({"rune_pierce_1": 1, "rune_pierce_2": 1, "rune_burst_1": 1})
+	var first := _inserted(holdings, StaffRunes.create_empty(), "rune_pierce_1", 1)
+	var both := _inserted(first.holdings, first.staff_runes, "rune_burst_1", 0)
+
+	var outcome := _swap(both.holdings, both.staff_runes, "rune_pierce_2", 0)
+
+	assert_eq(outcome.code, ErrorCodes.RUNE_DUPLICATE_SUPPORT)
+	assert_eq(both.staff_runes.get_set(STAFF_ID).get_support(0).rune_id, &"burst")
+
+
 func test_a_staff_with_runes_cannot_be_destroyed_sold_or_salvaged() -> void:
 	var holdings := (
 		SaveFixture

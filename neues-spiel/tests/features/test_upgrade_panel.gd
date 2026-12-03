@@ -134,21 +134,22 @@ func test_the_next_step_after_the_first_adds_up() -> void:
 	assert_eq(label_text(panel, "NextStepHeading"), "NÄCHSTE STUFE: +10 % (GESAMT +15 %)")
 
 
-func test_the_values_after_the_next_step_include_its_bonus() -> void:
-	# Kupferhut auf Stufe 1 (+5 %): 5 * 1,05 = 5,25 Leben.
+func test_the_values_show_now_and_after_the_next_step() -> void:
+	# Kupferhut auf Stufe 1 (+5 %): 5 * 1,05 = 5,25 Leben (PRD GUI-Untermenüs P1: jetzt → danach).
 	start_with_hat()
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(stat_lines(panel)[0], "+5,25 Leben")
-	assert_true(is_shown(panel, "StatList"))
+	assert_eq(stat_lines(panel)[0], "Leben: +5 → +5,25")
+	assert_true(is_shown(panel, "StatChanges"))
+	assert_false(is_shown(panel, "StatList"))
 
 
 func test_the_values_after_a_later_step_grow() -> void:
-	# Stufe 2 -> 3 = +30 %: 5 * 1,3 = 6,5 Leben.
+	# Stufe 2 (+15 %) -> 3 (+30 %): 5 * 1,15 = 5,75 und 5 * 1,3 = 6,5 Leben.
 	start_with_hat({}, {HAT: 2})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(stat_lines(panel)[0], "+6,5 Leben")
+	assert_eq(stat_lines(panel)[0], "Leben: +5,75 → +6,5")
 
 
 func test_the_cost_of_the_next_step_shows_owned_and_needed() -> void:
@@ -156,7 +157,7 @@ func test_the_cost_of_the_next_step_shows_owned_and_needed() -> void:
 	var panel := build_panel_with_hat_selected()
 
 	assert_eq(label_text(panel, "CostHeading"), "KOSTEN")
-	assert_eq(cost_lines(panel), ["Kupferbarren 1 / 2"] as Array[String])
+	assert_eq(cost_lines(panel), ["Kupferbarren 2 nötig · 1 da"] as Array[String])
 
 
 func test_missing_material_is_shown_in_red() -> void:
@@ -172,4 +173,4 @@ func test_the_cost_follows_the_step() -> void:
 	start_with_hat({"ingot_copper": 5}, {HAT: 1})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(cost_lines(panel), ["Kupferbarren 5 / 4"] as Array[String])
+	assert_eq(cost_lines(panel), ["Kupferbarren 4 nötig · 5 da"] as Array[String])

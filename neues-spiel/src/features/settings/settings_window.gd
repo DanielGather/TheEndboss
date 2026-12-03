@@ -19,12 +19,22 @@ extends Control
 ## wechselt), Esc schließt. Es läuft auch im pausierten Baum (Pausenmenü), deshalb
 ## `PROCESS_MODE_ALWAYS`. Das Fenster entscheidet nichts und kennt weder Datei noch Repository: Es
 ## spricht nur mit dem `AudioService` und dem `InterfaceService`.
+##
+## PRD GUI-Untermenüs P17: Kopfzeile mit Titel links und Enzyklopädie-Knopf rechts („Erste
+## Schritte“, dort steht die Steuerung); der Abschnitt „Steuerung“ verweist dorthin, eine eigene
+## Tastenbelegung gibt es nicht. „Standard“ fragt erst kurz nach (die Knopfzeile weicht der Frage,
+## Fokus auf „Abbrechen“); Esc bricht die Frage ab, sonst schließt es das Fenster.
 
 ## Das Fenster wurde geschlossen (Knopf oder Esc).
 signal closed
+## Der Spieler will diese Seite der Enzyklopädie lesen; das Fenster hat sich schon geschlossen.
+signal encyclopedia_requested(page: InfoSection.Category, subject_id: String)
 
 ## Texte und Maße.
 @export var ui_config: SettingsUiConfig
+## Zeigt den Enzyklopädie-Knopf. Aus im Pausenmenü der Läufe: Dort lässt sich die Enzyklopädie
+## nicht öffnen, der Verweis im Abschnitt „Steuerung“ bleibt als Text.
+@export var shows_encyclopedia: bool = true
 
 var _sliders: Dictionary[AudioBus.Id, HSlider] = {}
 var _percent_labels: Dictionary[AudioBus.Id, Label] = {}
@@ -38,21 +48,32 @@ var _is_open: bool = false
 
 @onready var _dimmer: Panel = %Dimmer
 @onready var _panel: TitledPanel = %Panel
+@onready var _title_label: Label = %TitleLabel
+@onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
 @onready var _section_label: Label = %SectionLabel
 @onready var _rows: VBoxContainer = %Rows
 @onready var _muted_check: CheckButton = %MutedCheck
 @onready var _display_section_label: Label = %DisplaySectionLabel
 @onready var _display_rows: VBoxContainer = %DisplayRows
 @onready var _reduce_motion_check: CheckButton = %ReduceMotionCheck
+@onready var _controls_section_label: Label = %ControlsSectionLabel
+@onready var _controls_hint_label: Label = %ControlsHintLabel
 @onready var _error_label: Label = %ErrorLabel
 @onready var _defaults_button: Button = %DefaultsButton
 @onready var _close_button: Button = %CloseButton
+@onready var _buttons: HBoxContainer = %Buttons
+@onready var _defaults_question_box: VBoxContainer = %DefaultsQuestionBox
+@onready var _defaults_question_label: Label = %DefaultsQuestionLabel
+@onready var _defaults_confirm_button: Button = %DefaultsConfirmButton
+@onready var _defaults_cancel_button: Button = %DefaultsCancelButton
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	_panel.title = ui_config.title
+	_title_label.text = ui_config.title
+	_encyclopedia_button.visible = shows_encyclopedia
+	_encyclopedia_button.page_requested.connect(_on_encyclopedia_page_requested)
 	_section_label.text = ui_config.audio_section_title
 	_muted_check.text = ui_config.muted_label
 	_defaults_button.text = ui_config.defaults_button
@@ -64,6 +85,14 @@ func _ready() -> void:
 	_build_scale_row()
 	_reduce_motion_check.text = ui_config.reduce_motion_label
 	_reduce_motion_check.toggled.connect(_on_reduce_motion_toggled)
+	_controls_section_label.text = ui_config.controls_section_title
+	_controls_hint_label.text = ui_config.controls_hint
+	_defaults_question_label.text = ui_config.defaults_question
+	_defaults_confirm_button.text = ui_config.defaults_confirm_button
+	_defaults_cancel_button.text = ui_config.defaults_cancel_button
+	_defaults_confirm_button.pressed.connect(_on_defaults_confirmed)
+	_defaults_cancel_button.pressed.connect(_end_defaults_question)
+	_show_defaults_question(false)
 	_muted_check.toggled.connect(_on_muted_toggled)
 	_defaults_button.pressed.connect(_on_defaults_pressed)
 	_close_button.pressed.connect(close)
@@ -74,6 +103,7 @@ func open() -> void:
 	_show_settings(AudioService.get_settings())
 	_is_scale_dragging = false
 	_error_label.visible = false
+	_show_defaults_question(false)
 	visible = true
 	_is_open = true
 	UiMotion.pop_in(_panel, _dimmer)
@@ -86,6 +116,7 @@ func close() -> void:
 	if not _is_open:
 		return
 	_save()
+	_show_defaults_question(false)
 	_is_open = false
 	UiMotion.pop_out(_panel, _dimmer, _hide_after_close)
 	AudioService.play(SoundEvent.Id.UI_POP)
@@ -137,16 +168,44 @@ func get_close_button() -> Button:
 	return _close_button
 
 
+func get_encyclopedia_button() -> EncyclopediaButton:
+	return _encyclopedia_button
+
+
+func get_defaults_confirm_button() -> Button:
+	return _defaults_confirm_button
+
+
+func get_defaults_cancel_button() -> Button:
+	return _defaults_cancel_button
+
+
+## Die Rückfrage zu „Standard“ ist zu sehen.
+func is_asking_for_defaults() -> bool:
+	return _defaults_question_box.visible
+
+
+## Die Überschriften der Abschnitte von oben nach unten.
+func get_section_titles() -> Array[String]:
+	var titles: Array[String] = []
+	for label: Label in [_section_label, _display_section_label, _controls_section_label]:
+		titles.append(label.text)
+	return titles
+
+
 ## Die Meldung über einen Speicherfehler, oder leer, wenn keine zu sehen ist.
 func get_error_text() -> String:
 	return _error_label.text if _error_label.visible else ""
 
 
-## Esc schließt das Fenster, solange es offen ist.
+## Esc bricht eine offene Rückfrage ab, sonst schließt es das Fenster, solange es offen ist.
 func _unhandled_input(event: InputEvent) -> void:
 	if not _is_open or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	if is_asking_for_defaults():
+		_end_defaults_question()
+		return
 	close()
 
 
@@ -298,7 +357,34 @@ func _on_muted_toggled(is_muted: bool) -> void:
 	_save()
 
 
+## „Standard“ fragt erst nach; der Fokus liegt auf „Abbrechen“, damit Enter nichts zurücksetzt.
 func _on_defaults_pressed() -> void:
+	_show_defaults_question(true)
+	_defaults_cancel_button.grab_focus()
+
+
+func _end_defaults_question() -> void:
+	_show_defaults_question(false)
+	_defaults_button.grab_focus()
+
+
+## Die Frage ersetzt die Knopfzeile, damit das Fenster nicht springt.
+func _show_defaults_question(is_asking: bool) -> void:
+	_defaults_question_box.visible = is_asking
+	_buttons.visible = not is_asking
+
+
+func _on_defaults_confirmed() -> void:
+	_reset_to_defaults()
+	_end_defaults_question()
+
+
+func _on_encyclopedia_page_requested(page: InfoSection.Category, subject_id: String) -> void:
+	close()
+	encyclopedia_requested.emit(page, subject_id)
+
+
+func _reset_to_defaults() -> void:
 	var default_settings := AudioService.get_default_settings()
 	AudioService.apply_settings(default_settings.with_muted(AudioService.get_settings().is_muted))
 	InterfaceService.apply_settings(InterfaceService.get_default_settings())

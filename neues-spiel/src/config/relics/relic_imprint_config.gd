@@ -35,12 +35,21 @@ extends Resource
 @export var free_only_text: String = "Nur mit freiem Sockel"
 ## Überschrift der Relikt-Liste.
 @export var relics_heading: String = "Relikt wählen"
-## Ohne Relikte im Lager.
-@export var no_relics_text: String = "Keine Relikte im Lager."
-## Ohne Items mit Sockel.
-@export var no_items_text: String = "Keine Items mit Sockel."
+## Ohne Relikte im Lager, mit dem nächsten Schritt (PRD GUI-Untermenüs P13, G7).
+@export var no_relics_text: String = (
+	"Keine Relikte im Lager. Relikte findest du im Dungeon in Silber- und" + " Gold-Truhen."
+)
+## Ohne Items mit Sockel, mit dem nächsten Schritt (PRD GUI-Untermenüs P13, G7).
+@export var no_items_text: String = (
+	"Keine Items mit Sockel. Kopf, Schultern, Halskette und Ring haben Sockel – stelle eines in"
+	+ " Schmiede oder Juwelier her."
+)
+## Grund über dem gesperrten Knopf Prägen, solange kein Relikt gewählt ist.
+@export var choose_relic_text: String = "Wähle in der Mitte ein Relikt."
 ## Grund, warum ein Relikt nicht passt; Platzhalter `{count}` (nötige Sockel).
 @export var needs_sockets_format: String = "braucht {count} freie Sockel"
+## Knopf Prägen, solange kein Relikt gewählt ist (ohne Kosten und XP).
+@export var imprint_button_text: String = "Prägen"
 ## Knopf Prägen; Platzhalter `{cost}` und `{xp}`.
 @export var imprint_button_format: String = "Prägen ({cost}, +{xp} XP)"
 ## Knopf Überprägen an einem belegten Sockel.
@@ -63,6 +72,8 @@ extends Resource
 @export var cost_entry_format: String = "{quantity} {item}"
 ## Ohne Kosten.
 @export var free_text: String = "kostenlos"
+## Knopf, der die eingeklappte Zeile mit den Dev-Knöpfen öffnet (nur Debug-Build).
+@export var dev_toggle_text: String = "Debug-Werkzeuge"
 ## Dev-Schalter (nur Debug-Build).
 @export var dev_free_text: String = "Dev: Prägen ohne Kosten"
 ## Dev-Knopf (nur Debug-Build): alle Sockel des gewählten Items leeren.
@@ -124,6 +135,11 @@ func validate() -> Array[String]:
 		for cost_input: RecipeInput in get(cost_name):
 			for problem in cost_input.validate():
 				problems.append("%s: %s" % [cost_name, problem])
+	for text_name: String in [
+		"no_relics_text", "no_items_text", "choose_relic_text", "imprint_button_text"
+	]:
+		if String(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
 	var templates := {
 		"needs_sockets_format": ["count"],
 		"imprint_button_format": ["cost", "xp"],

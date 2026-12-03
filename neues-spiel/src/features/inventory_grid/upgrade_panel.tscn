@@ -8,13 +8,16 @@
 [ext_resource type="PackedScene" path="res://src/ui/recipe_materials.tscn" id="6_materials"]
 [ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="7_salvage"]
 [ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="8_sale"]
+[ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="9_grid"]
 [ext_resource type="PackedScene" path="res://src/features/runes/rune_panel.tscn" id="90_runes"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="91_enc"]
 
 [node name="UpgradePanel" type="VBoxContainer"]
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 salvage_ui_config = ExtResource("7_salvage")
 sale_ui_config = ExtResource("8_sale")
+grid_ui_config = ExtResource("9_grid")
 
 [node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
 unique_name_in_owner = true
@@ -32,6 +35,7 @@ visible = false
 layout_mode = 2
 
 [node name="Header" type="HBoxContainer" parent="TitledPanel/Content"]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Icon" parent="TitledPanel/Content/Header" instance=ExtResource("4_icon")]
@@ -39,29 +43,46 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="NameLabel" type="Label" parent="TitledPanel/Content/Header"]
-unique_name_in_owner = true
+[node name="HeaderText" type="VBoxContainer" parent="TitledPanel/Content/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="TitledPanel/Content/Header/HeaderText"]
+unique_name_in_owner = true
+layout_mode = 2
 autowrap_mode = 3
 
-[node name="LevelLabel" type="Label" parent="TitledPanel/Content"]
+[node name="SubLabel" type="Label" parent="TitledPanel/Content/Header/HeaderText"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
+
+[node name="LevelRow" type="HBoxContainer" parent="TitledPanel/Content"]
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="TitledPanel/Content/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionHeadingLabel"
 autowrap_mode = 3
 
-[node name="RunePanel" parent="TitledPanel/Content" instance=ExtResource("90_runes")]
+[node name="LevelPips" type="Label" parent="TitledPanel/Content/LevelRow"]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
-size_flags_vertical = 3
+theme_type_variation = &"AccentLabel"
 
 [node name="NextStepHeading" type="Label" parent="TitledPanel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 autowrap_mode = 3
+
+[node name="StatChanges" type="GridContainer" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
 
 [node name="StatList" parent="TitledPanel/Content" instance=ExtResource("5_stats")]
 unique_name_in_owner = true
@@ -83,19 +104,60 @@ layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
+[node name="UpgradeButton" type="Button" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+
+[node name="BlockedLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="RuneHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="RunePanel" parent="TitledPanel/Content" instance=ExtResource("90_runes")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+is_embedded = true
+
+[node name="FeedbackLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="MoreHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
 [node name="Actions" type="VBoxContainer" parent="TitledPanel/Content"]
 layout_mode = 2
 
-[node name="UpgradeButton" type="Button" parent="TitledPanel/Content/Actions"]
+[node name="SecondaryActions" type="HFlowContainer" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-size_flags_horizontal = 0
 
-[node name="SalvageButton" type="Button" parent="TitledPanel/Content/Actions"]
+[node name="SalvageButton" type="Button" parent="TitledPanel/Content/Actions/SecondaryActions"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-size_flags_horizontal = 0
+
+[node name="SellButton" type="Button" parent="TitledPanel/Content/Actions/SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
 
 [node name="ConfirmSalvage" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
@@ -118,11 +180,6 @@ theme_type_variation = &"DangerButton"
 [node name="CancelSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="SellButton" type="Button" parent="TitledPanel/Content/Actions"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
 
 [node name="ConfirmSale" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
@@ -148,9 +205,10 @@ layout_mode = 2
 
 [node name="DestroyButton" type="Button" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_type_variation = &"DangerButton"
 size_flags_horizontal = 0
+theme_type_variation = &"DangerButton"
 
 [node name="ConfirmDestroy" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
 unique_name_in_owner = true
@@ -175,23 +233,15 @@ theme_type_variation = &"DangerButton"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BlockedLabel" type="Label" parent="TitledPanel/Content/Actions"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"DangerLabel"
-autowrap_mode = 3
-
-[node name="FeedbackLabel" type="Label" parent="TitledPanel/Content"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"DangerLabel"
-autowrap_mode = 3
-
 [node name="SalvageDoneLabel" type="Label" parent="TitledPanel"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
+
+[node name="EncyclopediaButton" parent="TitledPanel" instance=ExtResource("91_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+page = 31

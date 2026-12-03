@@ -7,6 +7,9 @@ extends VBoxContainer
 ## Datei und ohne Konto (die Frage nennt weder Talente noch Login). Den Zwischenzustand "resetting"
 ## der Referenz (wartet auf den Server) gibt es nicht, das Zurücksetzen ist sofort fertig.
 ##
+## Die Frage legt den Fokus auf "Abbrechen", damit Enter oder Leertaste nicht aus Versehen
+## zurücksetzen; "Abbrechen" gibt ihn dem Knopf zurück (PRD GUI-Untermenüs G2).
+##
 ## Das Panel liest nur den `GameState` (Beschluss 35): Es ist nur zu sehen, solange ein Spiel läuft.
 ## Die Stufe ist Zustand der Oberfläche.
 
@@ -61,10 +64,12 @@ func _go_to(new_step: Step) -> void:
 func _on_reset_button_pressed() -> void:
 	_message_label.visible = false
 	_go_to(Step.CONFIRMING)
+	_cancel_button.grab_focus()
 
 
 func _on_cancel_button_pressed() -> void:
 	_go_to(Step.IDLE)
+	_reset_button.grab_focus()
 
 
 func _on_confirm_button_pressed() -> void:

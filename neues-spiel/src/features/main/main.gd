@@ -116,11 +116,13 @@ func _ready() -> void:
 	_settings_button.text = _settings_window.ui_config.open_button
 	_settings_button.icon = navigation_ui_config.settings_icon
 	_settings_button.pressed.connect(_settings_window.open)
+	_settings_window.encyclopedia_requested.connect(_open_encyclopedia)
 	AudioService.use_settings_repository(settings_repository)
 	InterfaceService.use_settings_repository(settings_repository)
 	InterfaceService.settings_changed.connect(_on_interface_settings_changed)
 	_apply_ui_scale()
 	InventoryWindowManager.settings_repository = settings_repository
+	get_tree().node_added.connect(_on_node_added)
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -194,9 +196,17 @@ func _add_panel(entry: FeatureEntry) -> Control:
 	_panel_host.add_child(panel)
 	if panel.has_signal(&"fullscreen_scene_requested"):
 		panel.connect(&"fullscreen_scene_requested", _open_fullscreen)
-	for button in panel.find_children("*", "EncyclopediaButton", true, false):
-		(button as EncyclopediaButton).page_requested.connect(_open_encyclopedia)
 	return panel
+
+
+## Jeder Knopf „Mehr in der Enzyklopädie“ in einem Panel öffnet seine Seite, auch in Fenstern, die
+## erst später aufgehen (Taschen und Stationen im Lager der Charakter-Seite).
+func _on_node_added(node: Node) -> void:
+	if not node is EncyclopediaButton or not _panel_host.is_ancestor_of(node):
+		return
+	var button := node as EncyclopediaButton
+	if not button.page_requested.is_connected(_open_encyclopedia):
+		button.page_requested.connect(_open_encyclopedia)
 
 
 func _show_feature(feature: FeatureFlags.Feature) -> void:
@@ -337,6 +347,7 @@ func _setup_patch_notes() -> void:
 		)
 	_changelog = Changelog.parse(changelog_source.load_text())
 	_patch_notes_dialog.closed.connect(_on_patch_notes_closed)
+	_patch_notes_dialog.encyclopedia_requested.connect(_open_encyclopedia)
 
 
 ## Nach dem Laden des Spiels, einmal: Der Plan entscheidet, ob der Dialog "Neu in Version X"

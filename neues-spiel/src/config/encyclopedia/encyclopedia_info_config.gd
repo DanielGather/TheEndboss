@@ -19,15 +19,16 @@ extends Resource
 ]
 ## Überschrift der Steuerung.
 @export var controls_heading: String = "Steuerung"
-## Zeilen der Steuerung ohne eigene Taste in der Belegung.
+## Zeilen der Steuerung ohne eigene Taste in der Belegung; sie stehen über der Tastentabelle.
 @export var controls_lines: Array[String] = [
 	"Im Dungeon greifst du von selbst an, im Boss-Kampf zielst du mit der Maus.",
-	"Esc: Pause, Fenster schließen",
 ]
-## Eine Taste; Platzhalter `{key}` und `{text}`.
+## Eine Taste als Satz (für die Suche; die Seite zeigt Taste und Wirkung als Tabelle); Platzhalter
+## `{key}` und `{text}`.
 @export var control_format: String = "{key}: {text}"
-## Je Aktion der Belegung, was sie tut, in dieser Reihenfolge.
+## Je Aktion der Belegung, was sie tut, in dieser Reihenfolge (eine Zeile der Tastentabelle).
 @export var controls: Dictionary[StringName, String] = {
+	&"ui_cancel": "Pause, Fenster schließen",
 	&"move_up": "nach oben laufen",
 	&"move_left": "nach links laufen",
 	&"move_down": "nach unten laufen",

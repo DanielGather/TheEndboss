@@ -37,6 +37,8 @@ static func _mask_line(
 ) -> InfoLine:
 	var masked := InfoLine.create(_mask(line.text, hidden_names, hidden_text), line.tone)
 	masked.with_tooltip(_mask(line.tooltip, hidden_names, hidden_text)).with_icon(line.icon_ref)
+	if not line.key_text.is_empty():
+		masked.with_key(line.key_text, _mask(line.key_effect, hidden_names, hidden_text))
 	if line.has_swatch:
 		masked.with_swatch(line.swatch_color)
 	if line.has_color:

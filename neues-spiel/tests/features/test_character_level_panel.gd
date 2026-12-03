@@ -7,18 +7,22 @@ extends UiStateTestCase
 
 const CharacterScreenScene = preload("res://src/features/character/character_screen.tscn")
 
+var _screen: Control = null
+
 
 func _with_kills(kills: int, nodes: PackedStringArray = PackedStringArray()) -> SaveData:
 	return SaveFixture.rich_save().with_meta_progression(MetaProgressionState.create(kills, nodes))
 
 
 func _panel() -> CharacterLevelPanel:
-	var screen := add_child_autofree(CharacterScreenScene.instantiate()) as Control
-	return screen.get_node("%CharacterLevelPanel") as CharacterLevelPanel
+	_screen = add_child_autofree(CharacterScreenScene.instantiate()) as Control
+	return _screen.get_node("%CharacterLevelPanel") as CharacterLevelPanel
 
 
-func _press(panel: CharacterLevelPanel, node_name: String) -> void:
-	var reset := panel.get_node("%CharacterLevelResetButton")
+## Der Reset steht seit PRD GUI-Untermenüs P1 nicht mehr im Level-Feld, sondern im Abschnitt
+## "Zurücksetzen" am Ende der linken Spalte der Charakter-Seite.
+func _press(_panel_of_screen: CharacterLevelPanel, node_name: String) -> void:
+	var reset := _screen.get_node("%CharacterLevelResetButton")
 	(reset.get_node("%" + node_name) as Button).pressed.emit()
 
 
@@ -30,7 +34,7 @@ func test_the_character_screen_shows_the_level_first() -> void:
 	assert_eq(panel.get_index(), 0, "ganz oben")
 	assert_eq(panel.title, "Charakter-Level")
 	assert_eq((panel.get_node("%CharacterLevelLabel") as Label).text, "Level 3 · 5 / 45 EP")
-	assert_eq((panel.get_node("%CharacterPointsLabel") as Label).text, "1 / 2 Punkte frei")
+	assert_eq((panel.get_node("%CharacterPointsLabel") as Label).text, "1 / 2 Passivpunkte frei")
 
 
 func test_the_panel_follows_new_kills() -> void:
@@ -69,3 +73,16 @@ func test_cancel_keeps_the_level() -> void:
 
 func test_without_a_game_the_panel_is_hidden() -> void:
 	assert_false(_panel().visible)
+
+
+func test_the_panel_names_what_the_points_are_for_and_offers_the_passive_tree() -> void:
+	# PRD GUI-Untermenüs P1: "Punkte frei" sagt, wofür (Passivbaum), und führt dorthin.
+	start_game_with(_with_kills(55))
+	var panel := _panel()
+	watch_signals(panel)
+
+	var button := panel.get_node("%PassiveTreeButton") as Button
+	assert_eq(button.text, "Passivbaum ›")
+	button.pressed.emit()
+
+	assert_signal_emitted(panel, "passive_tree_requested")

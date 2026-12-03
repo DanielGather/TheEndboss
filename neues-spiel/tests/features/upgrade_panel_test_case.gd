@@ -47,11 +47,19 @@ func is_shown(panel: UpgradePanel, unique_name: String) -> bool:
 	return (panel.get_node("%" + unique_name) as Control).visible
 
 
-## Die Zeilen der Werte, die das Panel für die nächste Stufe zeigt.
+## Die Zeilen der Werte, die das Panel zeigt: vor der nächsten Stufe "Leben: +5 → +5,25" (jetzt →
+## danach, PRD GUI-Untermenüs P1), sonst die aktuellen Werte ("+6,5 Leben").
 func stat_lines(panel: UpgradePanel) -> Array[String]:
 	var lines: Array[String] = []
-	for stat_label in panel.get_node("%StatList").get_children():
-		lines.append((stat_label as Label).text)
+	if is_shown(panel, "StatList"):
+		for stat_label in panel.get_node("%StatList").get_children():
+			lines.append((stat_label as Label).text)
+		return lines
+	var cells := panel.get_node("%StatChanges").get_children()
+	for cell_index in range(0, cells.size(), 2):
+		lines.append(
+			"%s: %s" % [(cells[cell_index] as Label).text, (cells[cell_index + 1] as Label).text]
+		)
 	return lines
 
 
@@ -60,7 +68,7 @@ func upgrade_button(panel: UpgradePanel) -> Button:
 	return panel.get_node("%UpgradeButton") as Button
 
 
-## Die Kostenzeilen als "Name vorhanden / nötig".
+## Die Kostenzeilen als "Name 2 nötig · 30 da".
 func cost_lines(panel: UpgradePanel) -> Array[String]:
 	var lines: Array[String] = []
 	for entry in panel.get_node("%Materials").get_children():

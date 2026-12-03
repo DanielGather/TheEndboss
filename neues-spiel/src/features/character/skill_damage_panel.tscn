@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/features/character/skill_damage_panel.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/dungeon/skill_damage_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/features/runes/rune_window_button.tscn" id="4_runes"]
 
 [node name="SkillDamagePanel" type="VBoxContainer"]
 script = ExtResource("1_script")
@@ -77,3 +78,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
+
+[node name="RuneWindowButton" parent="Panel" instance=ExtResource("4_runes")]
+unique_name_in_owner = true
+layout_mode = 2

@@ -71,6 +71,35 @@ static func plan_insert(
 	)
 
 
+## Setzt die Rune in den Platz; steckt dort schon eine, kommt sie in einem Schritt zurück in Taschen
+## oder Lager (PRD GUI-Untermenüs P1: Tauschen im Runenwahl-Fenster). Fehlschlag wie `plan_remove`
+## und `plan_insert`; dann bleibt alles, wie es war.
+static func plan_swap(
+	holdings: ItemHoldings,
+	staff_runes: StaffRunes,
+	item_qualities: Dictionary[String, int],
+	staff_instance_id: String,
+	rune_item_id: String,
+	slot_index: int,
+	game_content: GameContent
+) -> Outcome:
+	var removal := plan_remove(holdings, staff_runes, staff_instance_id, slot_index, game_content)
+	if removal.code == ErrorCodes.RUNE_SLOT_EMPTY:
+		removal = RuneSocketPlan.create(holdings, staff_runes)
+	if not removal.is_ok:
+		return removal
+	var emptied := removal as RuneSocketPlan
+	return plan_insert(
+		emptied.holdings,
+		emptied.staff_runes,
+		item_qualities,
+		staff_instance_id,
+		rune_item_id,
+		slot_index,
+		game_content
+	)
+
+
 ## Nimmt die Rune aus dem Platz des Stabs; sie kommt in Taschen oder Lager zurück. Fehlschlag:
 ## RUNE_UNKNOWN_STAFF, RUNE_SLOT_EMPTY oder RUNE_NO_STORAGE_SPACE (dann bleibt sie im Stab).
 static func plan_remove(

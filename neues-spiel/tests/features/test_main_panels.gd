@@ -119,3 +119,31 @@ func test_every_encyclopedia_button_opens_its_page() -> void:
 			screen.get_page_titles()[tabs.get_selected()],
 			screen.get_info_panel().texts.get_category_label(button.page)
 		)
+
+
+# Neu (PRD GUI-Untermenüs P7): Auch der Enzyklopädie-Knopf eines Fensters, das erst später aufgeht
+# (Station im Lager der Charakter-Seite), öffnet seine Seite.
+func test_the_encyclopedia_button_of_a_later_opened_window_opens_its_page() -> void:
+	var main := build_main()
+	var base := new_character_with_inventory({})
+	var storage: Array[GridItemEntry] = base.holdings.storage_grid.duplicate()
+	storage.append(GridItemEntry.create("smelter-1", "station_smelter", 6, 2, 0))
+	start_game_with(base.with_holdings(base.holdings.with_storage_grid(storage)))
+	var screen := main.get_panel(FeatureFlags.Feature.ENCYCLOPEDIA) as EncyclopediaScreen
+	var character := main.get_panel(FeatureFlags.Feature.CHARACTER)
+	var storage_board := character.find_child("StorageBoard", true, false) as ItemGridBoard
+	storage_board.bag_open_requested.emit("smelter-1")
+	var manager := character.find_child("WindowManager", true, false) as InventoryWindowManager
+	var window := manager.get_open_window(&"smelter-1")
+	var button := (
+		window.find_children("*", "EncyclopediaButton", true, false)[0] as EncyclopediaButton
+	)
+
+	button.pressed.emit()
+
+	assert_true(screen.visible)
+	var tabs := screen.get_node("%PageTabs") as UiTabs
+	assert_eq(
+		screen.get_page_titles()[tabs.get_selected()],
+		screen.get_info_panel().texts.get_category_label(InfoSection.Category.SMELTING)
+	)

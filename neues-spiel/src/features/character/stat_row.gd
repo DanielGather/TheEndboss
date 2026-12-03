@@ -1,11 +1,12 @@
 class_name StatRow
 extends MarginContainer
-## Eine Zeile der Werteübersicht (StatRow.tsx in TheIdle): Symbol, Name, Erklärung und der Endwert
+## Eine Zeile der Werteübersicht (StatRow.tsx in TheIdle): Symbol, Name und der Endwert
 ## (zählt bei einer Änderung hoch, `CountUpLabel`, PRD UI-Überarbeitung 5.4);
 ## hat die Ausrüstung einen flachen Bonus, steht er als Etikett daneben ("+5") und der Wert ist
-## hervorgehoben. Ein Klick klappt die Aufschlüsselung auf und zu: "Basis X · Ausrüstung +Y ·
-## Gesamt Z" (mit "(+N %)", wenn es einen Prozent-Bonus gibt; der hat im Spiel noch keine Quelle,
-## die Zeile ist wie in der Referenz generisch dafür gebaut).
+## hervorgehoben. Die Erklärung des Werts steht im Tooltip der Zeile, nicht dauerhaft darin
+## (PRD GUI-Untermenüs P1, G10). Ein Klick klappt die Aufschlüsselung auf und zu: "Basis X ·
+## Ausrüstung +Y · Gesamt Z" (mit "(+N %)", wenn es einen Prozent-Bonus gibt; der hat im Spiel
+## noch keine Quelle, die Zeile ist wie in der Referenz generisch dafür gebaut).
 ##
 ## Der Baustein zeigt nur, was er bekommt (`show_stat`: Definition und Aufschlüsselung, beides aus
 ## `GameState.get_final_stats()`), und kennt den `GameState` nicht. Der Knopf (`%Frame`) liegt unter
@@ -18,7 +19,6 @@ var _is_breakdown_shown: bool = false
 @onready var _frame: Button = %Frame
 @onready var _icon_label: Label = %IconLabel
 @onready var _name_label: Label = %NameLabel
-@onready var _description_label: Label = %DescriptionLabel
 @onready var _value_label: CountUpLabel = %ValueLabel
 @onready var _bonus_label: Label = %BonusLabel
 @onready var _breakdown_label: Label = %BreakdownLabel
@@ -79,7 +79,7 @@ func show_stat(definition: StatDefinition, breakdown: StatBreakdown) -> void:
 	_stat_breakdown = breakdown
 	_icon_label.text = definition.icon
 	_name_label.text = definition.label
-	_description_label.text = definition.description
+	_frame.tooltip_text = definition.description
 
 	var has_flat_bonus := breakdown.flat_bonus != 0.0
 	var has_bonus := has_flat_bonus or breakdown.percent_bonus != 0.0

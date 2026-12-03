@@ -16,13 +16,20 @@ extends Resource
 @export var max_level_format: String = "Level {level} · höchstes Level"
 ## Freie Punkte; Platzhalter `{free}` und `{total}`.
 @export var points_format: String = "{free} / {total} Punkte frei"
+## Freie Punkte im Charakter-Fenster; nennt, wofür sie sind. Platzhalter `{free}` und `{total}`.
+@export var character_points_format: String = "{free} / {total} Passivpunkte frei"
+## Knopf neben den freien Punkten im Charakter-Fenster, öffnet den Passivbaum.
+@export var open_passive_tree_text: String = "Passivbaum ›"
 ## Bedienung unter dem Baum.
 @export var hint_text: String = (
 	"Linksklick: den Weg dorthin vergeben · Rechtsklick: zurücknehmen · Ziehen: verschieben"
 	+ " · Mausrad: Zoom"
 )
+## Lupe rechts im leeren Suchfeld (PRD GUI-Untermenüs P11); mit Text steht dort das Kreuz zum
+## Leeren.
+@export var search_icon: Texture2D
 ## Platzhalter im leeren Suchfeld.
-@export var search_placeholder_text: String = "Knoten suchen (Name oder Wirkung)"
+@export var search_placeholder_text: String = "Name oder Wirkung suchen"
 ## Die Zahl der Treffer neben dem Suchfeld. Platzhalter: {count}.
 @export var search_hits_format: String = "{count} Treffer"
 ## Neben dem Suchfeld, wenn nichts passt (mit einem Vorschlag, was sich suchen lässt).
@@ -68,6 +75,8 @@ extends Resource
 @export_group("Dev-Werkzeuge")
 ## So viele Kills schreibt der Dev-Knopf gut (nur im Debug-Build; mindestens 1). Beispiel: 100.
 @export var dev_kill_step: int = 100
+## Knopf, der die eingeklappte Zeile der Dev-Werkzeuge unter dem Baum öffnet.
+@export var dev_toggle_text: String = "Debug-Werkzeuge"
 ## Beschriftung des Dev-Knopfs; Platzhalter `{kills}`.
 @export var dev_add_kills_format: String = "Dev: +{kills} Kills"
 ## Beschriftung des Dev-Knopfs, der das höchste Level und damit alle Passivpunkte gibt.
@@ -204,6 +213,7 @@ func validate() -> Array[String]:
 		"level_format": PackedStringArray(["level", "xp", "needed"]),
 		"max_level_format": PackedStringArray(["level"]),
 		"points_format": PackedStringArray(["free", "total"]),
+		"character_points_format": PackedStringArray(["free", "total"]),
 		"level_up_result_format": PackedStringArray(["level", "points"]),
 		"dev_add_kills_format": PackedStringArray(["kills"]),
 		"bonus_line_format": PackedStringArray(["stat", "value"]),
@@ -214,6 +224,7 @@ func validate() -> Array[String]:
 		"preview_dps_format": PackedStringArray(["value"]),
 		"preview_ehp_format": PackedStringArray(["value"]),
 		"socket_relic_format": PackedStringArray(["relic"]),
+		"dev_toggle_text": PackedStringArray(),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -241,6 +252,8 @@ func validate() -> Array[String]:
 		problems.append("notable_plate_scale muss größer als 1 sein.")
 	if zoom_step <= 1.0:
 		problems.append("zoom_step muss größer als 1 sein.")
+	if search_icon == null:
+		problems.append("search_icon fehlt.")
 	if dev_kill_step < 1:
 		problems.append("dev_kill_step muss mindestens 1 sein.")
 	if star_count < 0:

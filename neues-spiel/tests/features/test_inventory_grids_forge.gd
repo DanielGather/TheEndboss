@@ -163,17 +163,19 @@ func test_the_close_button_closes_the_picker_without_a_choice() -> void:
 	(_picker(content).get_node("%CloseButton") as Button).pressed.emit()
 
 	assert_false(_picker(content).visible)
-	assert_eq(_summary_title(content), "Wähle ein Rezept.")
+	assert_eq(_summary_title(content), "Kupferhut", "die Vorwahl bleibt")
 
 
-func test_nothing_is_selected_at_first_and_forging_is_off() -> void:
+func test_the_first_craftable_recipe_is_chosen_at_first() -> void:
+	# Geändert (PRD GUI-Untermenüs P5): Früher war nichts gewählt ("Wähle ein Rezept.") und
+	# "Schmieden" aus; jetzt ist das erste herstellbare Rezept vorgewählt.
 	start_with_forge([["ingot_copper", 10]])
 	var grids := _build_grids()
 
 	var content := _open_forge(grids)
 
-	assert_eq(_summary_title(content), "Wähle ein Rezept.")
-	assert_true(_button(content, "ForgeButton").disabled)
+	assert_eq(_summary_title(content), "Kupferhut")
+	assert_false(_button(content, "ForgeButton").disabled)
 
 
 func test_choosing_a_recipe_shows_it_and_the_chances_without_an_additive() -> void:
@@ -312,3 +314,21 @@ func test_the_info_button_shows_the_tiers_without_chances() -> void:
 	assert_eq(box.get_tier_rows()[0].size(), 2)
 	button.pressed.emit()
 	assert_true(content.get_quality_info_popup().visible)
+
+
+func test_the_info_tooltip_fits_on_the_screen_and_the_window_keeps_the_explanations() -> void:
+	# Fehler 01.12.: Alle Kunstwerk-Effekte mit Erklärung machten den Tooltip über 2000 Pixel hoch.
+	# Der Tooltip zeigt die Effekte nur mit Name und Chance und sagt, dass ein Klick alles zeigt.
+	start_with_forge()
+	var content := _open_forge(_build_grids())
+	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
+
+	var tooltip := button._make_custom_tooltip("") as QualityInfoBox
+	add_child_autofree(tooltip)
+	assert_lt(tooltip.get_combined_minimum_size().y, 1000.0)
+	assert_string_contains(tooltip.get_hint_texts()[-1], "Klick auf „i“")
+
+	button.pressed.emit()
+	var scroll := content.get_quality_info_popup().get_child(0)
+	var window_box := scroll.get_child(0) as QualityInfoBox
+	assert_gt(window_box.get_combined_minimum_size().y, 1000.0, "mit allen Erklärungen")

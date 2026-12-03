@@ -31,6 +31,25 @@ func show_texts(boss_name: String, tier_text: String, record_text: String) -> vo
 	_record_label.text = record_text
 
 
+## Gesperrt (PRD GUI-Untermenüs P14): Die Kachel lässt sich nicht auslösen, ihre Fläche ist dunkler
+## (`UiTile`), das Bild ist mit `picture_modulate` abgeblendet, und die Bilanz-Zeile (der Grund)
+## steht in normaler statt blasser Textfarbe, damit sie lesbar bleibt.
+func show_locked(picture_modulate: Color) -> void:
+	is_locked = true
+	_portrait_area.modulate = picture_modulate
+	_record_label.theme_type_variation = &""
+
+
+## Hält für die Bilanz-Zeile so viele Zeilen frei, und die Stufenzeile bleibt auch leer stehen:
+## Kacheln mit kurzem und langem Text sind dann gleich hoch (PRD GUI-Untermenüs P14).
+func reserve_record_lines(line_count: int) -> void:
+	_tier_label.visible = true
+	var line_spacing := _record_label.get_theme_constant(&"line_spacing")
+	_record_label.custom_minimum_size.y = (
+		_record_label.get_line_height() * line_count + line_spacing * (line_count - 1)
+	)
+
+
 ## Die Bewertung (Wort und Farbe).
 func show_rating(word: String, color: Color) -> void:
 	_rating_color = color

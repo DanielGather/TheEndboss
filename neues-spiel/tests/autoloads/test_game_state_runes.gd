@@ -81,6 +81,17 @@ func test_removing_the_rune_takes_its_effect_away() -> void:
 	)
 
 
+func test_swapping_a_rune_is_one_saved_change() -> void:
+	start_with(_character())
+
+	var outcome := game_state.swap_rune(STAFF, "rune_pierce_2", 1)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_signal_emit_count(game_state, "stats_changed", 1)
+	assert_saved_once()
+	assert_eq(game_state.get_staff_runes().get_set(STAFF).get_support(1).rune_id, &"pierce")
+
+
 func test_runes_do_nothing_while_the_staff_lies_in_the_storage() -> void:
 	start_with(_character(true, false))
 

@@ -121,6 +121,7 @@ func test_defaults_reset_the_ui_size_and_save() -> void:
 	window.get_scale_slider().value = 125.0
 
 	window.get_defaults_button().pressed.emit()
+	window.get_defaults_confirm_button().pressed.emit()
 
 	var default_percent := InterfaceService.get_default_settings().scale_percent
 	assert_eq(InterfaceService.get_settings().scale_percent, default_percent)

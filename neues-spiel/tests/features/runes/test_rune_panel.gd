@@ -1,9 +1,9 @@
 extends UiStateTestCase
 
 # Neu (PRD Stäbe/Runen/Passivbaum 5.7, Etappe 4): das Runen-Fenster eines Stabs. Es zeigt Stab und
-# Eigenschaft, den Platz der Fertigkeits-Rune, die Plätze der Unterstützungs-Runen und die Runen im
-# Lager. Ein Klick auf eine Rune setzt sie in den ersten freien Platz, ein Klick auf einen belegten
-# Platz nimmt sie heraus (Ziehen geht auch; nichts geht nur mit Ziehen).
+# Eigenschaft, den Platz der Fertigkeits-Rune und die Plätze der Unterstützungs-Runen. Seit PRD
+# GUI-Untermenüs P1 öffnet ein Klick auf einen Platz das Fenster „Rune wählen“ (`RunePicker`,
+# eigene Tests); die Runenliste mit Filtern steht nicht mehr im Fenster.
 
 const PanelScene = preload("res://src/features/runes/rune_panel.tscn")
 const STAFF: String = "staff-1"
@@ -49,134 +49,49 @@ func test_the_panel_shows_the_staff_its_trait_and_its_slots() -> void:
 	assert_string_starts_with(panel.get_summary_text(), "Feuerball: 1 Geschoss, Abklingzeit ")
 
 
-func test_every_slot_is_big_enough_to_hit() -> void:
+func test_every_slot_is_big_enough_to_hit_and_all_are_the_same_size() -> void:
 	start_game_with(_character({}))
 
 	var panel := _build_panel()
 
+	var skill_size := panel.get_skill_slot().custom_minimum_size
+	assert_gte(skill_size.x, 44.0)
+	assert_gte(skill_size.y, 44.0)
 	for slot in panel.get_support_slots():
-		assert_gte(slot.custom_minimum_size.x, 44.0)
-		assert_gte(slot.custom_minimum_size.y, 44.0)
-	assert_gt(
-		panel.get_skill_slot().custom_minimum_size.x,
-		panel.get_support_slots()[0].custom_minimum_size.x,
-		"der Platz der Fertigkeit ist größer"
-	)
+		assert_eq(slot.custom_minimum_size, skill_size)
 
 
-func test_the_list_shows_the_runes_in_the_storage_with_level_and_count() -> void:
-	start_game_with(_character({"rune_pierce_2": 3, "rune_burst_1": 1}))
-
-	var panel := _build_panel()
-
-	assert_eq(
-		panel.get_list_texts(),
-		["Durchbohren (Stufe 2) ×3", "Glutbersten (Stufe 1) ×1"] as Array[String]
-	)
-
-
-func test_without_runes_the_list_says_where_they_come_from() -> void:
+func test_every_slot_has_its_own_caption() -> void:
 	start_game_with(_character({}))
 
 	var panel := _build_panel()
 
-	assert_true(panel.get_list_texts().is_empty())
-	assert_true(panel.is_empty_hint_visible())
-
-
-func test_a_click_on_a_rune_puts_it_into_the_first_free_slot() -> void:
-	start_game_with(_character({"rune_pierce_2": 2}))
-	var panel := _build_panel()
-
-	panel.get_list_rows()[0].pressed.emit()
-
-	assert_eq(panel.get_support_slots()[0].get_rune_item_id(), "rune_pierce_2")
-	assert_eq(panel.get_list_texts(), ["Durchbohren (Stufe 2) ×1"] as Array[String])
-	assert_string_contains(panel.get_summary_text(), "durchschlägt 2 Gegner")
-	var factor := game_content.runes.get_support_rune(&"pierce").get_power_dps_factor(2)
 	assert_eq(
-		panel.get_dps_text(),
-		"Schaden pro Sekunde: +%d %% gegenüber dem leeren Stab" % roundi((factor - 1.0) * 100.0)
+		panel.get_slot_captions(),
+		["Fertigkeit", "Unterstützung 1", "Unterstützung 2"] as Array[String]
 	)
 
 
-func test_a_click_on_a_filled_slot_takes_the_rune_out() -> void:
+func test_a_click_on_a_slot_opens_the_picker_for_that_slot() -> void:
 	start_game_with(_character({"rune_pierce_2": 1}))
 	var panel := _build_panel()
-	panel.get_list_rows()[0].pressed.emit()
 
-	panel.get_support_slots()[0].pressed.emit()
+	panel.get_support_slots()[1].pressed.emit()
 
-	assert_eq(panel.get_support_slots()[0].get_rune_item_id(), "")
-	assert_eq(panel.get_list_texts(), ["Durchbohren (Stufe 2) ×1"] as Array[String])
-
-
-func test_a_rune_that_cannot_go_in_says_why() -> void:
-	start_game_with(_character({"rune_pierce_1": 1, "rune_pierce_3": 1}))
-	var panel := _build_panel()
-	panel.get_list_rows()[0].pressed.emit()
-
-	panel.get_list_rows()[0].pressed.emit()
-
-	assert_eq(
-		panel.get_feedback_text(), "Dieselbe Unterstützungs-Rune passt nur einmal in einen Stab."
-	)
+	assert_true(panel.get_picker().is_open())
+	assert_eq(panel.get_picker().get_slot_index(), 1)
 
 
-func test_dropping_a_rune_on_a_slot_puts_it_there() -> void:
-	start_game_with(_character({"rune_burst_1": 1}))
-	var panel := _build_panel()
-	var slot := panel.get_support_slots()[1]
-	var drag_data: Variant = panel.get_list_rows()[0].get_drag_data_for_test()
+func test_inside_the_upgrade_panel_name_and_encyclopedia_are_left_to_it() -> void:
+	# Im Verbessern-Fenster stehen Name und Enzyklopädie schon (PRD GUI-Untermenüs P1).
+	start_game_with(_character({}))
+	var panel := PanelScene.instantiate() as RunePanel
+	panel.is_embedded = true
+	add_child_autofree(panel)
+	panel.show_staff(STAFF)
 
-	assert_true(slot._can_drop_data(Vector2.ZERO, drag_data))
-	slot._drop_data(Vector2.ZERO, drag_data)
-
-	assert_eq(panel.get_support_slots()[1].get_rune_item_id(), "rune_burst_1")
-	assert_eq(panel.get_support_slots()[0].get_rune_item_id(), "")
-
-
-func test_three_equal_runes_can_be_merged_in_the_list() -> void:
-	start_game_with(_character({"rune_pierce_1": 3, "rune_burst_1": 2, "ingot_copper": 1}))
-	var panel := _build_panel()
-
-	assert_null(panel.get_merge_button("rune_burst_1"), "zwei reichen nicht")
-	var button := panel.get_merge_button("rune_pierce_1")
-	assert_false(button.disabled)
-	assert_eq(
-		button.tooltip_text,
-		"3 gleiche Runen werden eine der Stufe 2. Kostet 1 × Kupferbarren, gibt 10 Juwelier-EP."
-	)
-
-	button.pressed.emit()
-
-	assert_eq(
-		panel.get_list_texts(),
-		["Durchbohren (Stufe 2) ×1", "Glutbersten (Stufe 1) ×2"] as Array[String]
-	)
-
-
-func test_the_merge_button_says_what_is_missing() -> void:
-	start_game_with(_character({"rune_pierce_1": 3}))
-	var panel := _build_panel()
-
-	var button := panel.get_merge_button("rune_pierce_1")
-
-	assert_true(button.disabled)
-	assert_eq(button.tooltip_text, "Zum Verschmelzen fehlt: 1 × Kupferbarren.")
-
-
-func test_the_filter_shows_only_one_kind() -> void:
-	start_game_with(_character({"rune_pierce_2": 1, "skill_rune_fireball": 1}))
-	var panel := _build_panel()
-
-	panel.show_filter(RunePanel.Filter.SKILL)
-	var skill_only := panel.get_list_texts()
-	panel.show_filter(RunePanel.Filter.SUPPORT)
-	var support_only := panel.get_list_texts()
-
-	assert_eq(skill_only, ["Fertigkeits-Rune Feuerball ×1"] as Array[String])
-	assert_eq(support_only, ["Durchbohren (Stufe 2) ×1"] as Array[String])
+	assert_false((panel.get_node("%StaffNameLabel") as Control).visible)
+	assert_false((panel.get_node("%EncyclopediaButton") as Control).visible)
 
 
 func test_the_panel_of_the_character_screen_follows_the_active_staff() -> void:

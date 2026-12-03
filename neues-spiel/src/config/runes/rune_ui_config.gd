@@ -8,12 +8,11 @@ extends Resource
 ## Akzentfarbe des Runen-Fensters (Regel 14): Bernstein, deutlich anders als Warlock-Violett,
 ## Eisblau und Geistergrün.
 @export var accent_color: Color = Color("#e8a13a")
-## Kantenlänge des Platzes der Fertigkeits-Rune in Pixeln (mindestens 44).
-@export var skill_slot_size_px: int = 72
-## Kantenlänge eines Platzes für Unterstützungs-Runen in Pixeln (mindestens 44).
-@export var support_slot_size_px: int = 56
-## Höhe einer Zeile der Runen-Liste in Pixeln (mindestens 44).
-@export var list_row_height_px: int = 48
+## Kantenlänge jedes Runenplatzes in Pixeln (mindestens 44); alle Plätze sind gleich groß
+## (PRD GUI-Untermenüs P1).
+@export var slot_size_px: int = 64
+## Höhe einer Zeile im Fenster „Rune wählen“ in Pixeln (mindestens 44; zwei Zeilen Text).
+@export var list_row_height_px: int = 60
 ## Deckkraft einer Rune, die nicht zur Fertigkeit passt (0 bis 1).
 @export var inactive_alpha: float = 0.45
 ## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung).
@@ -116,35 +115,38 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 @export var no_staff_text: String = (
 	"Im aktiven Raster liegt kein Stab. " + "Lege einen Stab hinein, um seine Runen zu sehen."
 )
-## Überschrift über dem Platz der Fertigkeits-Rune.
+## Beschriftung unter dem Platz der Fertigkeits-Rune.
 @export var skill_caption: String = "Fertigkeit"
-## Überschrift über den Plätzen der Unterstützungs-Runen.
-@export var support_caption: String = "Unterstützung"
-## Überschrift der Runen-Liste.
-@export var list_heading: String = "Runen im Lager"
-## Filter: alle Runen.
-@export var filter_all_text: String = "Alle"
-## Filter: Fertigkeits-Runen.
-@export var filter_skill_text: String = "Fertigkeit"
-## Filter: Unterstützungs-Runen.
-@export var filter_support_text: String = "Unterstützung"
-## Liste ohne Runen.
+## Beschriftung unter einem Platz für Unterstützungs-Runen; {number} zählt ab 1.
+@export var support_caption_format: String = "Unterstützung {number}"
+## Titel des Fensters „Rune wählen“ für den Platz der Fertigkeits-Rune.
+@export var picker_skill_title: String = "Fertigkeits-Rune wählen"
+## Titel desselben Fensters für einen Platz der Unterstützungs-Runen.
+@export var picker_support_title: String = "Unterstützungs-Rune wählen"
+## Überschrift über der Rune, die gerade im Platz steckt.
+@export var picker_current_heading: String = "Steckt jetzt"
+## Knopf, der die Rune aus dem Platz nimmt.
+@export var picker_remove_text: String = "Herausnehmen"
+## Überschrift der Liste im Fenster.
+@export var picker_list_heading: String = "Passende Runen im Lager"
+## Liste ohne passende Unterstützungs-Rune.
 @export var empty_list_text: String = (
-	"Du hast keine Runen im Lager. "
+	"Du hast keine passende Unterstützungs-Rune im Lager. "
 	+ "Runen findest du in Silber- und Gold-Truhen, bei Bossen und beim Händler."
 )
-## Tooltip eines freien Platzes.
-@export var empty_slot_tooltip: String = (
-	"Freier Runenplatz. " + "Klicke eine Rune in der Liste an oder ziehe sie hierher."
+## Liste ohne Fertigkeits-Rune (sie fällt nicht als Beute).
+@export var empty_skill_list_text: String = (
+	"Du hast keine freie Fertigkeits-Rune im Lager. "
+	+ "Steckt sie in einem anderen Stab, nimm sie dort heraus."
 )
+## Tooltip eines freien Platzes.
+@export var empty_slot_tooltip: String = "Freier Runenplatz. Klicken: Rune wählen."
 ## Zusatz im Tooltip eines belegten Platzes.
-@export var remove_hint: String = "Klicken: herausnehmen"
+@export var remove_hint: String = "Klicken: tauschen oder herausnehmen"
 ## Zusatz im Tooltip einer Rune in der Liste.
 @export var insert_hint: String = "Klicken: in den ersten freien Platz setzen"
-## Meldung, wenn kein Platz frei ist.
-@export var no_free_slot_text: String = "In diesem Stab ist kein Platz für diese Rune frei."
-## Eine Zeile der Liste.
-@export var list_row_format: String = "{name} ×{count}"
+## Eine Zeile der Liste: Name mit Stufe und Anzahl, darunter die Wirkung.
+@export var list_row_format: String = "{name} ×{count}\n{effect}"
 
 @export_group("Regeln-Fenster und Enzyklopädie")
 ## Überschrift der Grundregeln auf der Seite „Stäbe und Runen“.
@@ -168,8 +170,9 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 	"Ohne Stab mit Fertigkeits-Rune im aktiven Raster startet kein Dungeon und kein Boss-Kampf.",
 	(
 		"Runen setzt du im Runen-Fenster ein und nimmst sie dort wieder heraus, jederzeit außerhalb "
-		+ "eines Kampfs und ohne Kosten. Es öffnet sich per Rechtsklick auf einen Stab und über "
-		+ "den Knopf im Charakter-Screen."
+		+ "eines Kampfs und ohne Kosten. Ein Klick auf einen Runenplatz zeigt die Runen, die "
+		+ "hineinpassen. Das Fenster öffnet sich per Rechtsklick auf einen Stab und über den Knopf "
+		+ "im Charakter-Screen."
 	),
 	(
 		"Dieselbe Unterstützungs-Rune passt nur einmal in einen Stab. Eine Rune, die nicht zur "
@@ -198,8 +201,8 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 	),
 	"Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut auf Stufe 1.",
 	(
-		"Verschmelzen (im Runen-Fenster): {merge_count} gleiche Runen einer Stufe werden eine der "
-		+ "nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
+		"Verschmelzen (im Fenster „Rune wählen“): {merge_count} gleiche Runen einer Stufe werden "
+		+ "eine der nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
 	),
 ]
 ## Überschrift der Rune in der Beute eines Bosses („i“ der Boss-Auswahl).
@@ -255,8 +258,8 @@ func describe_tags(tags: int) -> String:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	if skill_slot_size_px < 44 or support_slot_size_px < 44:
-		problems.append("Die Runenplätze müssen mindestens 44 Pixel groß sein.")
+	if slot_size_px < 44 or list_row_height_px < 44:
+		problems.append("Runenplätze und Zeilen müssen mindestens 44 Pixel groß sein.")
 	problems.append_array(
 		ConfigChecks.find_range_problems("inactive_alpha", inactive_alpha, 0.0, 1.0)
 	)
@@ -314,15 +317,16 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"inactive_format": PackedStringArray(["skill"]),
 		"no_staff_text": PackedStringArray([]),
 		"skill_caption": PackedStringArray([]),
-		"support_caption": PackedStringArray([]),
-		"list_heading": PackedStringArray([]),
-		"filter_all_text": PackedStringArray([]),
-		"filter_skill_text": PackedStringArray([]),
-		"filter_support_text": PackedStringArray([]),
+		"support_caption_format": PackedStringArray(["number"]),
+		"picker_skill_title": PackedStringArray([]),
+		"picker_support_title": PackedStringArray([]),
+		"picker_current_heading": PackedStringArray([]),
+		"picker_remove_text": PackedStringArray([]),
+		"picker_list_heading": PackedStringArray([]),
 		"empty_list_text": PackedStringArray([]),
+		"empty_skill_list_text": PackedStringArray([]),
 		"empty_slot_tooltip": PackedStringArray([]),
 		"remove_hint": PackedStringArray([]),
 		"insert_hint": PackedStringArray([]),
-		"no_free_slot_text": PackedStringArray([]),
-		"list_row_format": PackedStringArray(["name", "count"]),
+		"list_row_format": PackedStringArray(["name", "count", "effect"]),
 	}

@@ -136,3 +136,20 @@ func test_a_locked_tile_cannot_be_activated() -> void:
 
 	assert_signal_not_emitted(_tile, "activated")
 	assert_eq(_tile.mouse_default_cursor_shape, Control.CURSOR_ARROW)
+
+
+# PRD GUI-Untermenüs P14: Eine gesperrte Kachel hat eine dunklere Fläche (`TileLocked`); mit Hover
+# oder Fokus zeigt sie wie jede Kachel den Hover-Rahmen, damit der Fokus sichtbar bleibt.
+func test_a_locked_tile_has_its_own_surface_and_still_shows_the_focus() -> void:
+	_tile.is_locked = true
+	# Im Testlauf meldet Godot die Maus über der Kachel; ohne sie gilt die Fläche.
+	_tile.mouse_exited.emit()
+
+	assert_eq(_tile.theme_type_variation, &"TileLocked")
+	_tile.focus_entered.emit()
+	assert_eq(_tile.theme_type_variation, &"TileHover")
+	_tile.focus_exited.emit()
+	assert_eq(_tile.theme_type_variation, &"TileLocked")
+	_tile.is_locked = false
+	_tile.mouse_exited.emit()
+	assert_eq(_tile.theme_type_variation, &"Tile")

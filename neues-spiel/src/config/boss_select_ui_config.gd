@@ -31,6 +31,21 @@ extends Resource
 @export var portrait_height_px: int = 220
 ## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
 @export var portrait_glow_alpha: float = 0.35
+## So viele Zeilen hält die Bilanz einer Kachel frei (mindestens 1): Eine Bilanz mit Bestzeit
+## bricht um, und alle Kacheln bleiben trotzdem gleich hoch (PRD GUI-Untermenüs P15).
+@export var tile_record_lines: int = 2
+
+@export_group("Ohne Stufen")
+## Steht bei einem Boss ohne Stufen (Archivar) statt der Stufe: auf der Kachel als dritte Zeile, im
+## Detailfenster in der Gruppe Stufe (PRD GUI-Untermenüs P15).
+@export var no_tiers_text: String = "Ohne Stufen"
+## Wort der neutralen Plakette, die ein Boss ohne Stufen auf der Kachel statt der Bewertung trägt.
+@export var no_tiers_badge_text: String = "Sonderkampf"
+## Farbe dieser Plakette (Punkt und Text): neutral, keine Farbe der Bewertung; Kontrast zur Kachel
+## mindestens 4,5 : 1.
+@export var no_tiers_badge_color: Color = Color8(0xd2, 0xd6, 0xde)
+## Erklärung unter "Ohne Stufen" im Detailfenster.
+@export var no_tiers_hint: String = "Immer gleich schwer: ohne Stufenwahl, Affixe und Bewertung."
 
 @export_group("Detailfenster")
 ## Titel des Reiters mit den Regeln des Kampfes (Angriffe, Phasen, Adds).
@@ -39,11 +54,13 @@ extends Resource
 @export var hidden_text: String = "???"
 ## Breite der linken Spalte (Bild, Stufen, Kampf) in Pixeln der Basisauflösung.
 @export var detail_left_width_px: int = 480
-## Höhe des Bildbereichs links in Pixeln der Basisauflösung.
-@export var detail_portrait_height_px: int = 340
+## Seitenlänge des quadratischen Bilds im Kopf des Detailfensters in Pixeln der Basisauflösung
+## (neben der Bilanz, wie im Dungeon-Detail); klein genug, dass "Kampf beginnen" und die Stufe auch
+## bei 130 % UI-Größe Platz haben.
+@export var detail_portrait_size_px: int = 128
 ## Vergrößerung des Bildes gegenüber der Kachel (mal `BossEntry.portrait_scale`); ganzzahlig bleibt
 ## es scharf. Mindestens 1.
-@export var detail_portrait_zoom: float = 2.0
+@export var detail_portrait_zoom: float = 1.0
 ## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
 @export var detail_info_columns: int = 2
 ## Farbe der Plaketten der Affixe (Punkt und Text): Affixe machen den Kampf schwerer.
@@ -90,6 +107,9 @@ func validate() -> Array[String]:
 		"not_loaded_text": not_loaded_text,
 		"fight_button": fight_button,
 		"hidden_text": hidden_text,
+		"no_tiers_text": no_tiers_text,
+		"no_tiers_badge_text": no_tiers_badge_text,
+		"no_tiers_hint": no_tiers_hint,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -112,9 +132,9 @@ func _find_detail_problems() -> Array[String]:
 		problems.append(
 			"detail_left_width_px muss größer als 0 sein (ist %d)." % detail_left_width_px
 		)
-	if detail_portrait_height_px <= 0:
+	if detail_portrait_size_px <= 0:
 		problems.append(
-			"detail_portrait_height_px muss größer als 0 sein (ist %d)." % detail_portrait_height_px
+			"detail_portrait_size_px muss größer als 0 sein (ist %d)." % detail_portrait_size_px
 		)
 	problems.append_array(
 		ConfigChecks.find_range_problems("detail_info_columns", detail_info_columns, 1.0, 4.0)
@@ -135,6 +155,8 @@ func _find_tile_problems() -> Array[String]:
 	)
 	if tile_min_width_px <= 0:
 		problems.append("tile_min_width_px muss größer als 0 sein (ist %d)." % tile_min_width_px)
+	if tile_record_lines < 1:
+		problems.append("tile_record_lines muss mindestens 1 sein (ist %d)." % tile_record_lines)
 	if portrait_height_px <= 0:
 		problems.append("portrait_height_px muss größer als 0 sein (ist %d)." % portrait_height_px)
 	problems.append_array(

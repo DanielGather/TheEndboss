@@ -36,6 +36,7 @@ theme_type_variation = &"InventoryButton"
 [node name="Scroll" type="ScrollContainer" parent="Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="Groups" type="VBoxContainer" parent="Margin/Column/Scroll"]

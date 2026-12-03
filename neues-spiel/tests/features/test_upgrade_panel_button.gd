@@ -71,7 +71,7 @@ func test_exactly_the_needed_amount_is_enough() -> void:
 	var panel := build_panel_with_hat_selected()
 
 	assert_false(upgrade_button(panel).disabled)
-	assert_eq(cost_lines(panel), ["Kupferbarren 2 / 2"] as Array[String])
+	assert_eq(cost_lines(panel), ["Kupferbarren 2 nötig · 2 da"] as Array[String])
 
 
 # Höchste Stufe (ITEM_UPGRADE_MAX_LEVEL)
@@ -126,6 +126,12 @@ func test_an_item_without_steps_says_it_is_not_upgradable() -> void:
 	assert_false(is_shown(panel, "Materials"))
 	assert_eq(label_text(panel, "NextStepHeading"), "AKTUELLE WERTE")
 	assert_true(is_shown(panel, "StatList"), "die Werte des Items stehen trotzdem da")
+
+
+func test_an_item_without_steps_has_no_pips() -> void:
+	var panel := _start_with_an_item_that_has_no_steps()
+
+	assert_false(is_shown(panel, "LevelPips"))
 
 
 func test_an_item_without_steps_is_not_on_the_highest_level() -> void:

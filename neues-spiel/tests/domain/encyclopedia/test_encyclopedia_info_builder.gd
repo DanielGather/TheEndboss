@@ -62,6 +62,30 @@ func test_the_controls_name_their_keys() -> void:
 	assert_has(_lines(InfoSection.Category.FIRST_STEPS), "Leertaste: Blink")
 
 
+# PRD GUI-Untermenüs P16: Jede Taste ist eine Zeile mit Taste und Wirkung (Tabelle), auch Esc.
+
+
+func test_every_key_line_carries_its_key_and_its_effect() -> void:
+	var key_texts: Dictionary[StringName, String] = {&"blink": "Leertaste", &"ui_cancel": "Esc"}
+	var controls: InfoSection = null
+	for section in EncyclopediaInfoBuilder.build(_content, _texts, key_texts):
+		if section.heading == _texts.controls_heading:
+			controls = section
+	var keyed: Dictionary[String, String] = {}
+	for line in controls.lines:
+		if not line.key_text.is_empty():
+			keyed[line.key_text] = line.key_effect
+	assert_eq(keyed, {"Leertaste": "Blink", "Esc": "Pause, Fenster schließen"})
+	assert_eq(controls.lines[0].key_text, "", "der Satz zur Maus steht ohne Taste darüber")
+
+
+func test_esc_comes_from_the_input_map() -> void:
+	assert_true(_texts.controls.has(&"ui_cancel"))
+	assert_eq(InputActionText.get_key_text(&"ui_cancel"), "Esc")
+	for line in _texts.controls_lines:
+		assert_false(line.begins_with("Esc"), "Esc steht nicht mehr als Satz da")
+
+
 func test_every_stat_has_its_start_and_cap() -> void:
 	var lines := _lines(InfoSection.Category.CHARACTER_STATS)
 

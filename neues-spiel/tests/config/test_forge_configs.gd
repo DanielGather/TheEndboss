@@ -91,7 +91,7 @@ func test_the_real_ui_config_is_valid_and_has_the_texts_of_the_prd() -> void:
 
 	assert_eq(config.validate(), [] as Array[String])
 	assert_eq(config.fill_button_text, "Barren einfüllen")
-	assert_eq(config.forge_button_text, "Schmieden")
+	assert_eq(config.forge_format, "Schmieden · {cost}")
 	assert_eq(config.empty_button_text, "Fertiges → Lager")
 
 

@@ -106,7 +106,7 @@ func test_without_a_staff_with_a_skill_rune_the_dungeon_cannot_be_entered() -> v
 
 	assert_true(crypt_bar.get_enter_button().disabled)
 	var reason := "Lege einen Stab mit einer Fertigkeits-Rune ins aktive Raster."
-	assert_eq(crypt_bar.get_status_text(), reason)
+	assert_eq(crypt_bar.get_start_block_text(), reason, "über dem Knopf (PRD GUI-Untermenüs P8)")
 	assert_eq(crypt_bar.get_enter_button().tooltip_text, reason)
 
 

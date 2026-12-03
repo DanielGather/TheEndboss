@@ -1,16 +1,24 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/features/relic_imprint/relic_imprint_panel.gd" id="1_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="2_enc"]
 
 [node name="RelicImprintPanel" type="VBoxContainer"]
-custom_minimum_size = Vector2(900, 480)
 theme_override_constants/separation = 10
 script = ExtResource("1_panel")
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="HeadRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PanelTitleLabel"
+
+[node name="Spacer" type="Control" parent="HeadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("2_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 18
 
 [node name="Columns" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -80,10 +88,14 @@ layout_mode = 2
 theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
 
-[node name="ImprintButton" type="Button" parent="Columns/DetailColumn"]
+[node name="DetailSpacer" type="Control" parent="Columns/DetailColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FeedbackLabel" type="Label" parent="Columns/DetailColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"PrimaryButton"
+autowrap_mode = 3
 
 [node name="Confirm" type="VBoxContainer" parent="Columns/DetailColumn"]
 unique_name_in_owner = true
@@ -99,32 +111,55 @@ autowrap_mode = 3
 [node name="ConfirmButtons" type="HBoxContainer" parent="Columns/DetailColumn/Confirm"]
 layout_mode = 2
 
-[node name="ConfirmButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-
 [node name="CancelButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
-[node name="FeedbackLabel" type="Label" parent="Columns/DetailColumn"]
+[node name="ConfirmButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
 unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="BlockLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="DevFreeCheck" type="CheckBox" parent="Columns/DetailColumn"]
+[node name="ImprintButton" type="Button" parent="Columns/DetailColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="DevClearButton" type="Button" parent="Columns/DetailColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
+theme_type_variation = &"PrimaryButton"
+autowrap_mode = 3
 
 [node name="RulesLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
+
+[node name="DebugBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DevToggle" type="Button" parent="DebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="DevRow" type="HBoxContainer" parent="DebugBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DevFreeCheck" type="CheckBox" parent="DebugBox/DevRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DevClearButton" type="Button" parent="DebugBox/DevRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"

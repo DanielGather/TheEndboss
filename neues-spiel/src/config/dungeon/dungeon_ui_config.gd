@@ -43,8 +43,8 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var tier_selected_format: String = "Gewählt: Stufe {tier}"
 ## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht (`DropChanceBoost`).
 @export var tier_drop_bonus_text: String = " · höhere Drop-Chancen"
-## Farbton über die Kachel eines gesperrten Dungeons (abgeblendet). Der Grund steht zusätzlich als
-## Text da.
+## Farbton über dem Bild der Kachel eines gesperrten Dungeons (abgeblendet; PRD GUI-Untermenüs P14:
+## nur das Bild, der Grund bleibt in normaler Textfarbe lesbar).
 @export var locked_modulate: Color = Color(1.0, 1.0, 1.0, 0.55)
 ## Mindestgröße der Stufenpfeile und Modifikator-Schalter in Pixeln (für sicheres Klicken).
 @export var tier_button_min_size_px: int = 48
@@ -56,12 +56,24 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var tile_portrait_height_px: int = 200
 ## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
 @export var tile_glow_alpha: float = 0.35
+## Zeichen vor dem Grund auf der Kachel eines gesperrten Dungeons (PRD GUI-Untermenüs P14).
+@export var tile_lock_symbol: String = "🔒"
+## So viele Zeilen hält eine Kachel für Fortschritt oder Sperrgrund frei, damit alle Kacheln gleich
+## hoch sind, egal wie lang der Text ist (PRD GUI-Untermenüs P14).
+@export var tile_record_lines: int = 2
 ## Breite der linken Spalte des Detailfensters (Stufen, Stärke, Vorbereitung) in Pixeln.
 @export var detail_left_width_px: int = 520
 ## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
 @export var detail_info_columns: int = 2
 ## Knopf rechts unten im Detailfenster: alle Regeln des Dungeons als eigenes Fenster.
 @export var rules_button: String = "Alle Regeln"
+## Überschrift der Gruppe mit Stufenwahl, Modifikatoren und Stärke im Detailfenster.
+@export var tier_group_heading: String = "Stufe"
+## Seitenlänge des quadratischen Bilds im Kopf des Detailfensters in Pixeln der Basisauflösung;
+## kleiner als auf der Kachel, damit "Dungeon betreten" auch bei 130 % UI-Größe Platz hat.
+@export var detail_portrait_size_px: int = 112
+## Vergrößerung des Bilds im Detailfenster relativ zu `portrait_scale` des Dungeons (Kachel = 1).
+@export var detail_portrait_zoom: float = 0.75
 
 @export_group("Stärke")
 ## Die Stärke des Charakters (PRD_Dungeon_Skalierung 14.2); Platzhalter `{power}`.
@@ -416,6 +428,7 @@ func validate() -> Array[String]:
 		"locked_format": PackedStringArray(["dungeon", "tier"]),
 		"locked_boss_format": PackedStringArray(["boss"]),
 		"panel_title": PackedStringArray(),
+		"tile_lock_symbol": PackedStringArray(),
 		"panel_intro": PackedStringArray(),
 		"panel_not_loaded_text": PackedStringArray(),
 		"tier_label_format": PackedStringArray(["tier"]),
@@ -424,6 +437,7 @@ func validate() -> Array[String]:
 		"tier_up_locked_tooltip_format": PackedStringArray(["tier", "next"]),
 		"tier_max_tooltip_format": PackedStringArray(["tier"]),
 		"rules_button": PackedStringArray(),
+		"tier_group_heading": PackedStringArray(),
 		"tier_selected_format": PackedStringArray(["tier"]),
 		"tier_drop_bonus_text": PackedStringArray(),
 		"power_player_format": PackedStringArray(["power"]),
@@ -536,7 +550,9 @@ func validate() -> Array[String]:
 		"tier_button_min_size_px",
 		"tile_min_width_px",
 		"tile_portrait_height_px",
-		"detail_left_width_px"
+		"tile_record_lines",
+		"detail_left_width_px",
+		"detail_portrait_size_px"
 	]:
 		if int(get(count_name)) <= 0:
 			problems.append(
@@ -547,6 +563,9 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_range_problems("tile_glow_alpha", tile_glow_alpha, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("detail_portrait_zoom", detail_portrait_zoom)
 	)
 	for time_name: String in ["level_up_input_lock_ms", "card_entry_duration_ms"]:
 		problems.append_array(ConfigChecks.find_non_negative_problems(time_name, get(time_name)))

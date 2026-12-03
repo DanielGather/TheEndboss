@@ -8,8 +8,12 @@ const RecipeMaterialEntryScene = preload("res://src/ui/recipe_material_entry.tsc
 
 
 ## Zeigt diese Zutaten. `available` ordnet jeder Item-ID die vorhandene Menge zu (fehlend = 0).
+## `amount_format` (Platzhalter {needed}, {available}) ersetzt „vorhanden / benötigt“; leer = so.
 func show_materials(
-	inputs: Array[RecipeInput], game_content: GameContent, available: Dictionary[String, int]
+	inputs: Array[RecipeInput],
+	game_content: GameContent,
+	available: Dictionary[String, int],
+	amount_format: String = ""
 ) -> void:
 	while get_child_count() > inputs.size():
 		var surplus_entry := get_child(get_child_count() - 1)
@@ -24,5 +28,6 @@ func show_materials(
 			game_content.get_item(recipe_input.item_id),
 			recipe_input.item_id,
 			available.get(recipe_input.item_id, 0),
-			recipe_input.quantity
+			recipe_input.quantity,
+			amount_format
 		)

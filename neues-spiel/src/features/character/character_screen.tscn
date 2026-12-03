@@ -1,39 +1,73 @@
 [gd_scene format=3 uid="uid://c5ma6537b2ap6"]
 
+[ext_resource type="Script" path="res://src/features/character/character_screen.gd" id="0_script"]
 [ext_resource type="PackedScene" path="res://src/features/character/stat_list.tscn" id="1_stats"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_grid/inventory_grids.tscn" id="2_grids"]
 [ext_resource type="PackedScene" path="res://src/features/character/character_level_panel.tscn" id="3_level"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="4_panel"]
+[ext_resource type="PackedScene" path="res://src/features/character/character_level_reset_button.tscn" id="5_reset"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_screen.tscn" id="6_passive_tree"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
-[ext_resource type="PackedScene" path="res://src/features/runes/rune_window_button.tscn" id="91_runes"]
 [ext_resource type="PackedScene" path="res://src/features/character/skill_damage_panel.tscn" id="92_skill"]
 
 [node name="CharacterScreen" type="VBoxContainer"]
+script = ExtResource("0_script")
+passive_tree_scene = ExtResource("6_passive_tree")
 
-[node name="CharacterLevelPanel" parent="." instance=ExtResource("3_level")]
+[node name="Head" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StatList" parent="." instance=ExtResource("1_stats")]
-unique_name_in_owner = true
+[node name="TitleLabel" type="Label" parent="Head"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"PanelTitleLabel"
+text = "Charakter"
+uppercase = true
 
-[node name="SkillDamagePanel" parent="." instance=ExtResource("92_skill")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="RuneWindowButton" parent="." instance=ExtResource("91_runes")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="GridHost" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="InventoryGrids" parent="GridHost" instance=ExtResource("2_grids")]
-layout_mode = 2
-
-[node name="EncyclopediaButton" parent="." instance=ExtResource("90_enc")]
+[node name="EncyclopediaButton" parent="Head" instance=ExtResource("90_enc")]
 unique_name_in_owner = true
 layout_mode = 2
 page = 26
+
+[node name="Columns" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"WideGapHBox"
+
+[node name="FigureColumn" type="VBoxContainer" parent="Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CharacterLevelPanel" parent="Columns/FigureColumn" instance=ExtResource("3_level")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StatList" parent="Columns/FigureColumn" instance=ExtResource("1_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SkillDamagePanel" parent="Columns/FigureColumn" instance=ExtResource("92_skill")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResetPanel" parent="Columns/FigureColumn" instance=ExtResource("4_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+title = "Zurücksetzen"
+
+[node name="CharacterLevelResetButton" parent="Columns/FigureColumn/ResetPanel" instance=ExtResource("5_reset")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GridHost" type="VBoxContainer" parent="Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="InventoryGrids" parent="Columns/GridHost" instance=ExtResource("2_grids")]
+layout_mode = 2

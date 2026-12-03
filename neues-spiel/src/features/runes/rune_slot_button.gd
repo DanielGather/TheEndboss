@@ -1,11 +1,8 @@
 class_name RuneSlotButton
 extends Button
 ## Ein Runenplatz im Runen-Fenster (PRD Stäbe/Runen/Passivbaum 5.7): zeigt die Rune darin oder ein
-## Plus. Ein Klick meldet sich über `pressed` (das Fenster nimmt die Rune heraus); eine Rune aus der
-## Liste lässt sich auch hierher ziehen (`rune_dropped`). Der Baustein kennt den `GameState` nicht.
-
-## Eine Rune (Item-ID) wurde auf diesen Platz gezogen.
-signal rune_dropped(slot_index: int, rune_item_id: String)
+## Plus. Ein Klick meldet sich über `pressed` (das Fenster öffnet „Rune wählen“). Der Baustein
+## kennt den `GameState` nicht.
 
 const EMPTY_TEXT: String = "+"
 const ICON_SHARE: float = 0.7
@@ -35,11 +32,3 @@ func show_rune(item: RuneItemDef, is_active: bool, inactive_alpha: float) -> voi
 ## Die Item-ID der Rune im Platz; leer = frei.
 func get_rune_item_id() -> String:
 	return _rune_item_id
-
-
-func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	return data is RuneListRow.DragData
-
-
-func _drop_data(_at_position: Vector2, data: Variant) -> void:
-	rune_dropped.emit(slot_index, (data as RuneListRow.DragData).rune_item_id)

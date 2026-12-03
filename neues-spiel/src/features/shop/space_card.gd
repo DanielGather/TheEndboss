@@ -1,8 +1,9 @@
 class_name SpaceCard
 extends PanelContainer
 ## Die Kachel eines Ausbaus im Shop (PRD Gold 3.4): Lager oder eine Tasche mit Stufe, Größe jetzt
-## und danach und dem Knopf "Ausbauen (200 Gold)". Geht es nicht, ist der Knopf gesperrt, und der
-## Grund steht darunter. Den Ausbau führt die Seite aus (`upgrade_requested`).
+## und danach und dem Knopf "Ausbauen · 200 Gold". Geht es nicht, ist der Knopf gesperrt, und statt
+## des Preises steht der Grund darin ("Voll ausgebaut", "Es fehlen 100 Gold"; PRD GUI-Untermenüs
+## P2). Den Ausbau führt die Seite aus (`upgrade_requested`).
 
 ## Der Spieler will diesen Container vergrößern.
 signal upgrade_requested(container_id: String)
@@ -20,7 +21,6 @@ var container_id: String = ""
 @onready var _level_label: Label = %LevelLabel
 @onready var _size_label: Label = %SizeLabel
 @onready var _upgrade_button: Button = %UpgradeButton
-@onready var _blocked_label: Label = %BlockedLabel
 
 
 func _ready() -> void:
@@ -57,15 +57,17 @@ func refresh() -> void:
 	_size_label.text = template.format(
 		{"width": inner.x, "height": inner.y, "next_width": next.x, "next_height": next.y}
 	)
-	_upgrade_button.text = ui_config.space_full_button
-	if not is_full:
-		var price := SpaceUpgrade.get_price(save_data, container_id, level, config)
-		_upgrade_button.text = ui_config.space_button_format.format(
-			{"gold": sale_ui_config.format_gold(price)}
-		)
 	var check := GameState.check_space_upgrade(container_id)
 	_upgrade_button.disabled = not check.is_ok
-	_blocked_label.text = check.message
+	if is_full:
+		_upgrade_button.text = ui_config.space_full_button
+		return
+	var price := SpaceUpgrade.get_price(save_data, container_id, level, config)
+	_upgrade_button.text = ui_config.space_button_format.format(
+		{"gold": sale_ui_config.format_gold(price)}
+	)
+	if not check.is_ok:
+		_upgrade_button.text = ShopOfferCard.describe_block(check, price, ui_config, sale_ui_config)
 
 
 ## Der Name des Containers.

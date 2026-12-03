@@ -203,10 +203,10 @@ func test_a_win_is_booked_and_the_profile_shows_it_after_a_restart() -> void:
 	assert_eq(GameState.save_data.account_stats.total_damage_dealt, damage_of_the_fight)
 	var tile_values: Array[String] = []
 	var stats_panel := second_main.find_children("*", "AccountStatsPanel", true, false)[0]
-	for tile in stats_panel.get_node("%Tiles").get_children():
+	for tile in stats_panel.find_children("*", "AccountStatTile", true, false):
 		tile_values.append((tile.get_node("%ValueLabel") as Label).text)
-	assert_eq(tile_values[2], "1", "Boss-Versuche")
-	assert_eq(tile_values[3], "1", "Boss-Siege")
+	assert_eq(tile_values[4], "1", "Boss-Versuche")
+	assert_eq(tile_values[5], "1", "Boss-Siege")
 
 
 func test_the_chosen_loot_lies_in_the_storage_after_a_restart() -> void:

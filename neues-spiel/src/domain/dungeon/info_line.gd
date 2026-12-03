@@ -27,6 +27,10 @@ var color: Color = Color.WHITE
 var has_color: bool = false
 ## Erklärung für das "i" hinter der Zeile (Tooltip beim Darüberfahren); leer = kein "i".
 var tooltip: String = ""
+## Eine Taste der Steuerung (PRD GUI-Untermenüs P16): Die Box zeigt sie als Plakette und daneben
+## `key_effect` statt `text`; `text` bleibt der ganze Satz (Suche). Leer = keine Taste.
+var key_text: String = ""
+var key_effect: String = ""
 
 
 static func create(line_text: String, line_tone: Tone = Tone.NORMAL) -> InfoLine:
@@ -53,6 +57,13 @@ func with_color(font_color: Color) -> InfoLine:
 ## Dieselbe Zeile mit einem "i", dessen Tooltip diesen Text zeigt.
 func with_tooltip(tooltip_text: String) -> InfoLine:
 	tooltip = tooltip_text
+	return self
+
+
+## Dieselbe Zeile als Taste der Steuerung: `key` als Plakette, daneben `effect`.
+func with_key(key: String, effect: String) -> InfoLine:
+	key_text = key
+	key_effect = effect
 	return self
 
 

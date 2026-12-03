@@ -35,6 +35,17 @@ func test_hidden_names_are_replaced_everywhere() -> void:
 	assert_eq(data.sections[0].heading, "Gruft", "das Original bleibt")
 
 
+func test_a_key_line_keeps_its_key_and_masks_its_effect() -> void:
+	var data := DungeonInfoData.new()
+	var section := InfoSection.create("Steuerung", InfoSection.Category.FIRST_STEPS)
+	section.add(InfoLine.create("W: zur Gruft").with_key("W", "zur Gruft"))
+	data.add_section(section)
+
+	var line := InfoMask.apply(data, ["Gruft"] as Array[String], "???").sections[0].lines[0]
+
+	assert_eq([line.text, line.key_text, line.key_effect], ["W: zur ???", "W", "zur ???"])
+
+
 func test_a_closed_section_shows_nothing() -> void:
 	var data := DungeonInfoData.new()
 	var section := InfoSection.create("Ring", InfoSection.Category.BOSS_LOOT)

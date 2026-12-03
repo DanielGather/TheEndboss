@@ -7,6 +7,12 @@ extends VBoxContainer
 ## Leeren fragen nach („… wird dabei zerstört“). Beim Umprägen wählt man danach das Ziel-Item links.
 ## Unten die Regeln aus den Configs. Es entscheidet nichts: Prüfen und Ausführen macht der
 ## `GameState`. Texte aus der `RelicImprintConfig`.
+##
+## PRD GUI-Untermenüs P13: Das Fenster steht in einem `UiModal` (Titel und ✕ im Kopf); oben rechts
+## der Enzyklopädie-Knopf (Seite Relikte). Ohne Wahl ist das erste Item mit freiem Sockel
+## vorgewählt. „Prägen“ steht unten in der Detailspalte und nennt gesperrt den Grund darüber. Die
+## Tastatur steht immer auf dem nächsten Schritt (Prägen, sonst Relikt, sonst Item); die Rückfrage
+## fokussiert „Abbrechen“, Esc schließt sie. Die Dev-Knöpfe stehen eingeklappt ganz unten.
 
 ## Kein Sockel gewählt (Überprägen, Umprägen).
 const NO_INDEX: int = -1
@@ -17,8 +23,12 @@ var _overwrite_index: int = NO_INDEX
 var _remint_index: int = NO_INDEX
 var _remint_target_id: String = ""
 var _confirmed_action: Callable = Callable()
+## Die Knöpfe der Listen für den Fokus (nach jedem Neuaufbau neu).
+var _selected_item_button: Button = null
+var _selected_relic_button: Button = null
+var _first_fitting_relic_button: Button = null
 
-@onready var _title_label: Label = %TitleLabel
+@onready var _encyclopedia_button: Button = %EncyclopediaButton
 @onready var _items_heading: Label = %ItemsHeading
 @onready var _free_only_check: CheckBox = %FreeOnlyCheck
 @onready var _item_list: VBoxContainer = %ItemList
@@ -27,12 +37,16 @@ var _confirmed_action: Callable = Callable()
 @onready var _detail_name: Label = %DetailName
 @onready var _socket_rows: VBoxContainer = %SocketRows
 @onready var _hint_label: Label = %HintLabel
+@onready var _block_label: Label = %BlockLabel
 @onready var _imprint_button: Button = %ImprintButton
 @onready var _confirm: VBoxContainer = %Confirm
 @onready var _confirm_label: Label = %ConfirmLabel
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _cancel_button: Button = %CancelButton
 @onready var _feedback_label: Label = %FeedbackLabel
+@onready var _debug_box: VBoxContainer = %DebugBox
+@onready var _dev_toggle: Button = %DevToggle
+@onready var _dev_row: HBoxContainer = %DevRow
 @onready var _dev_free_check: CheckBox = %DevFreeCheck
 @onready var _dev_clear_button: Button = %DevClearButton
 @onready var _rules_label: Label = %RulesLabel
@@ -40,7 +54,6 @@ var _confirmed_action: Callable = Callable()
 
 func _ready() -> void:
 	var config := _config()
-	_title_label.text = config.title
 	_items_heading.text = config.items_heading.to_upper()
 	_relics_heading.text = config.relics_heading.to_upper()
 	_free_only_check.text = config.free_only_text
@@ -48,13 +61,14 @@ func _ready() -> void:
 	_cancel_button.text = config.cancel_button_text
 	_dev_free_check.text = config.dev_free_text
 	_dev_clear_button.text = config.dev_clear_all_text
-	_dev_free_check.visible = OS.is_debug_build()
-	_dev_clear_button.visible = OS.is_debug_build()
+	_dev_toggle.text = config.dev_toggle_text
+	_debug_box.visible = OS.is_debug_build()
+	_dev_toggle.toggled.connect(func(is_open: bool) -> void: _dev_row.visible = is_open)
 	_rules_label.text = _build_rules_text()
 	_free_only_check.toggled.connect(func(_on: bool) -> void: refresh())
 	_imprint_button.pressed.connect(_on_imprint_pressed)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
-	_cancel_button.pressed.connect(_hide_confirm)
+	_cancel_button.pressed.connect(_on_cancel_pressed)
 	_dev_free_check.toggled.connect(func(_on: bool) -> void: refresh())
 	_dev_clear_button.pressed.connect(_on_dev_clear_pressed)
 	GameState.grid_changed.connect(refresh)
@@ -73,6 +87,7 @@ func select_item(instance_id: String) -> void:
 	_feedback_label.text = ""
 	_hide_confirm()
 	refresh()
+	grab_start_focus()
 
 
 ## Wählt dieses Relikt aus dem Lager (wie ein Klick in der Liste).
@@ -81,6 +96,25 @@ func select_relic(instance_id: String) -> void:
 	_feedback_label.text = ""
 	_hide_confirm()
 	refresh()
+	grab_start_focus()
+
+
+## Setzt die Tastatur auf den nächsten Schritt: „Prägen“, wenn es geht, sonst das gewählte oder
+## erste passende Relikt (nur mit gewähltem Item), sonst das gewählte Item, sonst den
+## Enzyklopädie-Knopf (P13, G5).
+func grab_start_focus() -> void:
+	if not is_visible_in_tree():
+		return
+	var candidates: Array[Button] = []
+	if _imprint_button.visible and not _imprint_button.disabled:
+		candidates.append(_imprint_button)
+	if _remint_index == NO_INDEX and not _selected_item_id.is_empty():
+		candidates.append_array([_selected_relic_button, _first_fitting_relic_button])
+	candidates.append_array([_selected_item_button, _encyclopedia_button])
+	for candidate in candidates:
+		if candidate != null and candidate.is_inside_tree():
+			candidate.grab_focus()
+			return
 
 
 ## Liest den Stand neu und baut die drei Spalten.
@@ -88,9 +122,16 @@ func refresh() -> void:
 	if not GameState.has_game():
 		return
 	_drop_vanished_selection()
+	if _selected_item_id.is_empty():
+		_selected_item_id = _first_holder_with_free_socket()
 	_fill_items()
 	_fill_relics()
 	_fill_detail()
+
+
+## Das gewählte Item oder die gewählte Fassung (leer, wenn es keines gibt).
+func get_selected_item_id() -> String:
+	return _selected_item_id
 
 
 ## Die Texte der Item-Liste (für Tests).
@@ -127,8 +168,50 @@ func _drop_vanished_selection() -> void:
 		_remint_target_id = ""
 
 
+## Das erste Item (sonst die erste Fassung) mit freiem Sockel, sonst das erste mit Sockeln (G7).
+func _first_holder_with_free_socket() -> String:
+	var first_holder := ""
+	for holder in _holder_ids():
+		var sockets := _sockets_of_id(holder)
+		if sockets.get_free() > 0:
+			return holder
+		if first_holder.is_empty():
+			first_holder = holder
+	return first_holder
+
+
+## Alle Träger in der Reihenfolge der Liste: Items mit Sockeln, dann die gezeigten Fassungen.
+func _holder_ids() -> Array[String]:
+	var holders: Array[String] = []
+	for grid_entry in GameState.save_data.get_all_grid_entries():
+		var sockets := _sockets_of(grid_entry)
+		if sockets != null and (sockets.count > 0 or not sockets.minted.is_empty()):
+			holders.append(grid_entry.instance_id)
+	var tree_config := GameState.game_content.passive_tree
+	if tree_config == null:
+		return holders
+	var allocated := GameState.get_allocated_passive_nodes()
+	for socket in tree_config.sockets:
+		var holder := TreeSockets.holder_id(socket.id)
+		if TreeSockets.is_allocated(holder, allocated):
+			holders.append(holder)
+	return holders
+
+
+## Ein Knopf einer Liste; der Text bricht um, statt das Fenster zu verbreitern (G9).
+func _list_button(text: String, is_pressed: bool) -> Button:
+	var list_button := Button.new()
+	list_button.toggle_mode = true
+	list_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	list_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list_button.text = text
+	list_button.button_pressed = is_pressed
+	return list_button
+
+
 func _fill_items() -> void:
 	_clear(_item_list)
+	_selected_item_button = null
 	var game_content := GameState.game_content
 	for grid_entry in GameState.save_data.get_all_grid_entries():
 		var sockets := _sockets_of(grid_entry)
@@ -136,14 +219,15 @@ func _fill_items() -> void:
 			continue
 		if _free_only_check.button_pressed and sockets.get_free() == 0:
 			continue
-		var item_button := Button.new()
-		item_button.toggle_mode = true
-		item_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		item_button.text = "%s  %s" % [_item_name(grid_entry), _pip_text(sockets)]
-		item_button.button_pressed = (
-			grid_entry.instance_id == _selected_item_id
-			or grid_entry.instance_id == _remint_target_id
+		var item_button := _list_button(
+			"%s  %s" % [_item_name(grid_entry), _pip_text(sockets)],
+			(
+				grid_entry.instance_id == _selected_item_id
+				or grid_entry.instance_id == _remint_target_id
+			)
 		)
+		if item_button.button_pressed:
+			_selected_item_button = item_button
 		item_button.pressed.connect(select_item.bind(grid_entry.instance_id))
 		_item_list.add_child(item_button)
 	_fill_tree_sockets()
@@ -172,17 +256,20 @@ func _fill_tree_sockets() -> void:
 			continue
 		if _free_only_check.button_pressed and (not is_allocated or sockets.get_free() == 0):
 			continue
-		var socket_button := Button.new()
-		socket_button.toggle_mode = true
-		socket_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		socket_button.text = "%s  %s" % [_holder_name(holder), _pip_text(sockets)]
-		socket_button.button_pressed = holder == _selected_item_id or holder == _remint_target_id
+		var socket_button := _list_button(
+			"%s  %s" % [_holder_name(holder), _pip_text(sockets)],
+			holder == _selected_item_id or holder == _remint_target_id
+		)
+		if socket_button.button_pressed:
+			_selected_item_button = socket_button
 		socket_button.pressed.connect(select_item.bind(holder))
 		_item_list.add_child(socket_button)
 
 
 func _fill_relics() -> void:
 	_clear(_relic_list)
+	_selected_relic_button = null
+	_first_fitting_relic_button = null
 	var game_content := GameState.game_content
 	var relics := GameState.get_relics()
 	for grid_entry in GameState.save_data.get_all_grid_entries():
@@ -192,11 +279,9 @@ func _fill_relics() -> void:
 		var rolls_t: PackedFloat32Array = relics.relic_rolls.get(
 			grid_entry.instance_id, PackedFloat32Array()
 		)
-		var relic_button := Button.new()
-		relic_button.toggle_mode = true
-		relic_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		relic_button.icon = null
-		relic_button.text = relic_item.display_name
+		var relic_button := _list_button(
+			relic_item.display_name, grid_entry.instance_id == _selected_relic_id
+		)
 		if not relic_item.relic.rolls.is_empty():
 			relic_button.text += (
 				" · "
@@ -210,11 +295,14 @@ func _fill_relics() -> void:
 		relic_button.add_theme_color_override(
 			&"font_color", game_content.relics.visual.get_tier_color(relic_item.relic.tier)
 		)
-		relic_button.button_pressed = grid_entry.instance_id == _selected_relic_id
 		var reason := _misfit_reason(grid_entry.instance_id, relic_item.relic)
 		if not reason.is_empty():
 			relic_button.text += " (%s)" % reason
 			relic_button.disabled = true
+		elif _first_fitting_relic_button == null:
+			_first_fitting_relic_button = relic_button
+		if relic_button.button_pressed:
+			_selected_relic_button = relic_button
 		relic_button.pressed.connect(select_relic.bind(grid_entry.instance_id))
 		_relic_list.add_child(relic_button)
 	if _relic_list.get_child_count() == 0:
@@ -242,6 +330,7 @@ func _fill_detail() -> void:
 	_imprint_button.visible = sockets != null
 	if sockets == null:
 		_detail_name.text = ""
+		_block_label.visible = false
 		_dev_clear_button.disabled = true
 		return
 	_dev_clear_button.disabled = false
@@ -253,14 +342,17 @@ func _fill_detail() -> void:
 	_update_action_button()
 
 
-func _build_socket_row(sockets: ItemSockets, index: int) -> HBoxContainer:
+## Ein geprägtes Relikt: oben sein Name, darunter die drei Knöpfe (so bleibt der Name lesbar,
+## auch wenn die Spalte schmal ist; P13, G9).
+func _build_socket_row(sockets: ItemSockets, index: int) -> VBoxContainer:
 	var config := _config()
-	var row := HBoxContainer.new()
+	var socket_box := VBoxContainer.new()
 	var name_label := Label.new()
 	name_label.text = SocketPips.describe_minted(sockets.minted[index], GameState.game_content)
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(name_label)
+	socket_box.add_child(name_label)
+	var row := HBoxContainer.new()
+	socket_box.add_child(row)
 	var overwrite_button := Button.new()
 	overwrite_button.text = config.overwrite_button_text
 	overwrite_button.toggle_mode = true
@@ -280,7 +372,7 @@ func _build_socket_row(sockets: ItemSockets, index: int) -> HBoxContainer:
 	clear_button.theme_type_variation = &"SecondaryButton"
 	clear_button.pressed.connect(_on_clear_pressed.bind(index))
 	row.add_child(clear_button)
-	return row
+	return socket_box
 
 
 ## Der Knopf unter den Sockeln: Prägen (mit Kosten und XP) oder beim Umprägen das Ziel.
@@ -304,6 +396,8 @@ func _update_action_button() -> void:
 		)
 		_imprint_button.disabled = not remint_check.is_ok
 		_imprint_button.tooltip_text = "" if remint_check.is_ok else remint_check.message
+		# Ohne Ziel sagt der Hinweis oben, was zu tun ist.
+		_show_block_reason("" if not has_target else _imprint_button.tooltip_text)
 		return
 	var check := GameState.check_imprint_relic(
 		_selected_item_id, _selected_relic_id, _overwrite_index, _is_free()
@@ -318,6 +412,16 @@ func _update_action_button() -> void:
 	)
 	_imprint_button.disabled = not check.is_ok
 	_imprint_button.tooltip_text = "" if check.is_ok else check.message
+	if relic_entry == null:
+		_imprint_button.text = config.imprint_button_text
+		_imprint_button.tooltip_text = config.choose_relic_text
+	_show_block_reason(_imprint_button.tooltip_text)
+
+
+## Der Grund, warum „Prägen“ gesperrt ist, direkt über dem Knopf (G6); leer = keiner.
+func _show_block_reason(reason: String) -> void:
+	_block_label.text = reason
+	_block_label.visible = not reason.is_empty()
 
 
 func _cost_text(check: Outcome) -> String:
@@ -335,6 +439,7 @@ func _on_imprint_pressed() -> void:
 		_remint_index = NO_INDEX
 		_remint_target_id = ""
 		refresh()
+		grab_start_focus()
 		return
 	if _overwrite_index == NO_INDEX:
 		_imprint()
@@ -349,12 +454,14 @@ func _imprint() -> void:
 	)
 	_overwrite_index = NO_INDEX
 	refresh()
+	grab_start_focus()
 
 
 func _on_overwrite_pressed(index: int) -> void:
 	_overwrite_index = NO_INDEX if _overwrite_index == index else index
 	_remint_index = NO_INDEX
 	refresh()
+	grab_start_focus()
 
 
 func _on_remint_pressed(index: int) -> void:
@@ -362,6 +469,7 @@ func _on_remint_pressed(index: int) -> void:
 	_remint_target_id = ""
 	_overwrite_index = NO_INDEX
 	refresh()
+	grab_start_focus()
 
 
 func _on_clear_pressed(index: int) -> void:
@@ -371,6 +479,7 @@ func _on_clear_pressed(index: int) -> void:
 		func() -> void:
 			_report(GameState.clear_relic_socket(_selected_item_id, index))
 			refresh()
+			grab_start_focus()
 	)
 
 
@@ -397,6 +506,7 @@ func _ask(minted: MintedRelic, action: Callable) -> void:
 	_confirm_label.text = _config().destroy_confirm_format.format({"relic": relic_text})
 	_confirmed_action = action
 	_confirm.visible = true
+	_cancel_button.grab_focus()
 
 
 func _on_confirm_pressed() -> void:
@@ -404,6 +514,24 @@ func _on_confirm_pressed() -> void:
 	_hide_confirm()
 	if action.is_valid():
 		action.call()
+
+
+## Verwirft eine offene Rückfrage (beim Schließen des Fensters), ohne etwas zu zerstören.
+func drop_question() -> void:
+	_hide_confirm()
+
+
+func _on_cancel_pressed() -> void:
+	_hide_confirm()
+	grab_start_focus()
+
+
+## Esc schließt zuerst die Rückfrage; danach schließt es das Fenster (`UiModal`).
+func _unhandled_input(event: InputEvent) -> void:
+	if not _confirm.visible or not event.is_action_pressed(&"ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	_on_cancel_pressed()
 
 
 func _hide_confirm() -> void:

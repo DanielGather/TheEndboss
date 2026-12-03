@@ -899,6 +899,25 @@ func insert_rune(staff_instance_id: String, rune_item_id: String, slot_index: in
 	return _commit_rune_plan(check_insert_rune(staff_instance_id, rune_item_id, slot_index))
 
 
+## Setzt eine Rune aus dem Besitz in den Platz des Stabs; eine Rune, die dort steckt, kommt im
+## selben Schritt zurück (`RuneSocketing.plan_swap`).
+func swap_rune(staff_instance_id: String, rune_item_id: String, slot_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_rune_plan(
+		RuneSocketing.plan_swap(
+			save_data.holdings,
+			save_data.meta_progression.staff_runes,
+			save_data.item_qualities,
+			staff_instance_id,
+			rune_item_id,
+			slot_index,
+			game_content
+		)
+	)
+
+
 ## Nimmt die Rune aus dem Platz des Stabs; sie kommt in Taschen oder Lager zurück.
 func remove_rune(staff_instance_id: String, slot_index: int) -> Outcome:
 	var guard := _require_game()

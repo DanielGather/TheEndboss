@@ -39,7 +39,11 @@ static func _build_first_steps(
 		if not key_texts.has(action):
 			continue
 		var values := {"key": key_texts[action], "text": texts.controls[action]}
-		controls.add(InfoLine.create(texts.control_format.format(values)))
+		controls.add(
+			InfoLine.create(texts.control_format.format(values)).with_key(
+				key_texts[action], texts.controls[action]
+			)
+		)
 	return [_create_list(texts.first_steps_heading, category, texts.first_steps_lines), controls]
 
 

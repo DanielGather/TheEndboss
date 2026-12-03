@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://src/config/jewelcrafting_ui_config.tres" id="3_jewelcrafting"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="4_compartment"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_info.tscn" id="5_info"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="6_enc"]
 
 [node name="JewelerWindowContent" type="VBoxContainer"]
 theme_override_constants/separation = 6
@@ -14,10 +15,20 @@ ui_config = ExtResource("2_config")
 jewelcrafting_ui_config = ExtResource("3_jewelcrafting")
 compartment_scene = ExtResource("4_compartment")
 
-[node name="SkillLine" parent="." instance=ExtResource("90_skill")]
+[node name="HeadRow" type="HBoxContainer" parent="."]
 layout_mode = 2
+
+[node name="SkillLine" parent="HeadRow" instance=ExtResource("90_skill")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 skill_type = 2
 skill_name = "Juwelier"
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("6_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 29
 
 [node name="Summary" parent="." instance=ExtResource("5_info")]
 unique_name_in_owner = true
@@ -31,7 +42,6 @@ theme_type_variation = &"InventoryAccentLabel"
 [node name="InfoLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryDimLabel"
 
 [node name="CompartmentsRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -43,19 +53,20 @@ layout_mode = 2
 [node name="PickRecipeButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
 
 [node name="FillButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
-
-[node name="CraftButton" type="Button" parent="ButtonRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"InventoryButton"
 
 [node name="EmptyButton" type="Button" parent="ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"InventoryButton"
+
+[node name="Spacer" type="Control" parent="ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CraftButton" type="Button" parent="ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"

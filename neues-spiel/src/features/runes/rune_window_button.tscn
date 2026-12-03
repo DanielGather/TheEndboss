@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/features/runes/rune_window_button.gd" id="1_button"]
 [ext_resource type="PackedScene" path="res://src/features/runes/rune_panel.tscn" id="2_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_modal.tscn" id="3_modal"]
+[ext_resource type="Resource" path="res://src/config/small_modal_ui_config.tres" id="4_small"]
 
 [node name="RuneWindowButton" type="Button"]
 custom_minimum_size = Vector2(0, 44)
@@ -9,18 +11,23 @@ size_flags_horizontal = 0
 theme_type_variation = &"SecondaryButton"
 script = ExtResource("1_button")
 
-[node name="RunePopup" type="PopupPanel" parent="."]
+[node name="Window" type="Control" parent="."]
+top_level = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Modal" parent="Window" instance=ExtResource("3_modal")]
 unique_name_in_owner = true
-size = Vector2i(560, 680)
+layout_mode = 1
+ui_config = ExtResource("4_small")
 
-[node name="Margin" type="MarginContainer" parent="RunePopup"]
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 556.0
-offset_bottom = 676.0
-theme_type_variation = &"ScreenMargin"
-
-[node name="RunePanel" parent="RunePopup/Margin" instance=ExtResource("2_panel")]
+[node name="RunePanel" parent="Window/Modal" instance=ExtResource("2_panel")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 follows_active_staff = true

@@ -20,7 +20,7 @@ func test_the_storage_shows_a_bag_with_marker_stripes_and_the_lines_of_the_toolt
 	assert_eq(bag_view.marker_text, "▦ 5×4")
 	assert_true(bag_view.has_stripes)
 	assert_has(bag_view.extra_tooltip_lines, "Innen 5×4 · Material")
-	assert_has(bag_view.extra_tooltip_lines, "Doppelklick oder Rechtsklick öffnet")
+	assert_has(bag_view.hint_tooltip_lines, "Doppelklick oder Rechtsklick öffnet")
 
 
 func test_a_stack_shows_its_count_and_how_full_it_is() -> void:

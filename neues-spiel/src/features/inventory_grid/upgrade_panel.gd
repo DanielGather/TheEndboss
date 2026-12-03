@@ -14,6 +14,10 @@ extends VBoxContainer
 ## Signal, das die Anzeige ändert; nur die gewählte Instanz und die Meldung sind Zustand der
 ## Oberfläche. Ist die gewählte Instanz nicht mehr in einem Raster (oder das Spiel nicht geladen),
 ## ist nichts gewählt. Die Texte stehen in der `UpgradeUiConfig`.
+##
+## Gliederung (PRD GUI-Untermenüs P1): Kopf mit Name und „Art · Größe“, Stufe mit Marken, die Werte
+## als „jetzt → danach“, Kosten („2 nötig · 30 da“) mit dem breiten Knopf „Verbessern“, bei einem
+## Stab die Runen, dann „Weitere Aktionen“ (Einschmelzen, Verkaufen) und ganz unten Zerstören.
 
 ## Texte und Breite des Fensters.
 @export var ui_config: UpgradeUiConfig
@@ -21,6 +25,8 @@ extends VBoxContainer
 @export var salvage_ui_config: SalvageUiConfig
 ## Texte von Gold und Verkaufen.
 @export var sale_ui_config: SaleUiConfig
+## „Art · Größe“ unter dem Namen (dieselbe Zeile wie im Infokasten).
+@export var grid_ui_config: InventoryGridUiConfig
 
 var _selected_instance_id: String = ""
 ## Zeilen zur Qualität des gewählten Items (Stufe, bei einem Kunstwerk der Effekt) unter der Stufe.
@@ -30,9 +36,13 @@ var _quality_labels: Array[Label] = []
 @onready var _no_selection_label: Label = %NoSelectionLabel
 @onready var _content: VBoxContainer = %Content
 @onready var _icon: ItemIcon = %Icon
+@onready var _header: HBoxContainer = %Header
 @onready var _name_label: Label = %NameLabel
+@onready var _sub_label: Label = %SubLabel
 @onready var _level_label: Label = %LevelLabel
+@onready var _level_pips: Label = %LevelPips
 @onready var _next_step_heading: Label = %NextStepHeading
+@onready var _stat_changes: GridContainer = %StatChanges
 @onready var _stat_list: ItemStatList = %StatList
 @onready var _cost_heading: Label = %CostHeading
 @onready var _materials: RecipeMaterials = %Materials
@@ -56,7 +66,9 @@ var _quality_labels: Array[Label] = []
 @onready var _confirm_sale_button: Button = %ConfirmSaleButton
 @onready var _cancel_sale_button: Button = %CancelSaleButton
 @onready var _salvage_done_label: Label = %SalvageDoneLabel
+@onready var _rune_heading: Label = %RuneHeading
 @onready var _rune_panel: RunePanel = %RunePanel
+@onready var _more_heading: Label = %MoreHeading
 
 
 func _ready() -> void:
@@ -64,6 +76,8 @@ func _ready() -> void:
 	_titled_panel.title = ui_config.panel_title
 	_no_selection_label.text = ui_config.no_selection
 	_cost_heading.text = ui_config.cost_heading.to_upper()
+	_rune_heading.text = ui_config.rune_heading.to_upper()
+	_more_heading.text = ui_config.more_actions_heading.to_upper()
 	_max_level_label.text = ui_config.max_level_reached
 	_upgrade_button.text = ui_config.upgrade_button
 	_upgrade_button.pressed.connect(_on_upgrade_button_pressed)
@@ -115,7 +129,9 @@ func refresh() -> void:
 		return
 
 	var game_content := GameState.game_content
+	_rune_heading.visible = false
 	_rune_panel.visible = false
+	_show_sub_line(game_content.get_item(selected_entry.item_id))
 	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
 	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
 	_sell_button.visible = not is_relic and not _confirm_sale.visible
@@ -134,6 +150,11 @@ func refresh() -> void:
 	_level_label.text = _build_level_text(
 		selected_entry.item_id, current_level, upgrade_steps.size()
 	)
+	_level_pips.visible = not upgrade_steps.is_empty()
+	_level_pips.text = (
+		ui_config.level_pip_filled.repeat(current_level)
+		+ ui_config.level_pip_empty.repeat(upgrade_steps.size() - current_level)
+	)
 
 	if item is StaffItemDef:
 		_show_staff(selected_entry)
@@ -142,7 +163,8 @@ func refresh() -> void:
 
 	var has_next_step := current_level < upgrade_steps.size()
 	_next_step_heading.visible = true
-	_stat_list.visible = true
+	_stat_list.visible = not has_next_step
+	_stat_changes.visible = has_next_step
 	_cost_heading.visible = has_next_step
 	_materials.visible = has_next_step
 	_upgrade_button.visible = has_next_step
@@ -173,17 +195,12 @@ func refresh() -> void:
 		)
 		. to_upper()
 	)
-	_stat_list.show_stats(
-		CharacterStats.compute_item_stats(
-			selected_entry.item_id,
-			current_level + 1,
-			game_content,
-			null,
-			_get_quality_factor(selected_entry)
-		)
-	)
+	_show_stat_changes(selected_entry, current_level)
 	_materials.show_materials(
-		next_step.cost, game_content, GameState.save_data.holdings.get_quantities()
+		next_step.cost,
+		game_content,
+		GameState.save_data.holdings.get_quantities(),
+		ui_config.cost_amount_format
 	)
 
 	var blocker := GameState.check_item_upgrade(selected_entry.instance_id)
@@ -197,7 +214,9 @@ func refresh() -> void:
 func _show_staff(selected_entry: GridItemEntry) -> void:
 	for hidden: Control in [
 		_level_label,
+		_level_pips,
 		_next_step_heading,
+		_stat_changes,
 		_stat_list,
 		_cost_heading,
 		_materials,
@@ -206,8 +225,54 @@ func _show_staff(selected_entry: GridItemEntry) -> void:
 		_blocked_label
 	]:
 		hidden.visible = false
+	_rune_heading.visible = true
 	_rune_panel.visible = true
 	_rune_panel.show_staff(selected_entry.instance_id)
+
+
+## Je Wert eine Zeile: Name links, „jetzt → danach“ rechts.
+func _show_stat_changes(selected_entry: GridItemEntry, current_level: int) -> void:
+	var game_content := GameState.game_content
+	var quality_factor := _get_quality_factor(selected_entry)
+	var before := CharacterStats.compute_item_stats(
+		selected_entry.item_id, current_level, game_content, null, quality_factor
+	)
+	var after := CharacterStats.compute_item_stats(
+		selected_entry.item_id, current_level + 1, game_content, null, quality_factor
+	)
+	for old_cell in _stat_changes.get_children():
+		_stat_changes.remove_child(old_cell)
+		old_cell.queue_free()
+	for definition in Stats.get_definitions():
+		if after.get_value(definition.key) == 0.0:
+			continue
+		var name_cell := Label.new()
+		name_cell.text = definition.label
+		name_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_stat_changes.add_child(name_cell)
+		var value_cell := Label.new()
+		value_cell.theme_type_variation = &"AccentLabel"
+		value_cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value_cell.text = (
+			ui_config
+			. stat_change_format
+			. format(
+				{
+					"before":
+					Stats.format_bonus_value(definition, before.get_value(definition.key)),
+					"after": Stats.format_bonus_value(definition, after.get_value(definition.key)),
+				}
+			)
+		)
+		_stat_changes.add_child(value_cell)
+
+
+## „Ausrüstung · 2×2“ unter dem Namen, wie im Infokasten.
+func _show_sub_line(item: ItemDef) -> void:
+	var bounds := GridGeometry.get_shape_bounds(item.get_shape().get_cells())
+	_sub_label.text = grid_ui_config.tooltip_category_format.format(
+		{"category": grid_ui_config.get_category_text(item), "size": "%d×%d" % [bounds.x, bounds.y]}
+	)
 
 
 ## Der Eintrag der gewählten Instanz (aus irgendeinem Container); null, wenn nichts gewählt ist, das
@@ -239,7 +304,14 @@ func _show_relic(selected_entry: GridItemEntry) -> void:
 	_show_look(relic_item.display_name, look)
 	_level_label.text = ""
 	for hidden_part: Control in [
-		_next_step_heading, _stat_list, _cost_heading, _materials, _upgrade_button, _blocked_label
+		_level_pips,
+		_next_step_heading,
+		_stat_changes,
+		_stat_list,
+		_cost_heading,
+		_materials,
+		_upgrade_button,
+		_blocked_label
 	]:
 		hidden_part.visible = false
 	_max_level_label.visible = false
@@ -488,7 +560,7 @@ func _show_look(display_name: String, quality_look: QualityLook) -> void:
 
 	_name_label.text = quality_look.name_text
 	_name_label.add_theme_color_override(&"font_color", quality_look.color)
-	var insert_index := _level_label.get_index() + 1
+	var insert_index := _header.get_index() + 1
 	for line_index in quality_look.lines.size():
 		var quality_label := Label.new()
 		quality_label.name = "QualityLine%d" % line_index

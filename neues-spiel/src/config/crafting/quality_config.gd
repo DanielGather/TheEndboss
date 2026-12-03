@@ -105,6 +105,9 @@ extends Resource
 	"Ein Kunstwerk bekommt einen zufälligen Effekt. Gleiche Effekte wirken nur einmal. "
 	+ "Wirkt nur im aktiven Inventar, in Dungeon und Boss-Kampf."
 )
+## Zusatz unter den Effekten im Tooltip, der die Effekte nur mit Name und Chance und keine
+## Rahmen-Typen zeigt (alles steht im Fenster, das ein Klick auf das "i" öffnet).
+@export var info_tooltip_hint: String = "Klick auf „i“ zeigt alle Erklärungen."
 
 @export_group("Effekt-Leiste im Boss-Kampf")
 ## Beschriftung des Funkenschilds in der Leiste. Platzhalter: {name}, {charges} (übrige Ladungen)
@@ -258,6 +261,7 @@ func _find_info_problems() -> Array[String]:
 		"info_tiers_heading": info_tiers_heading,
 		"info_effects_heading": info_effects_heading,
 		"info_effects_hint": info_effects_hint,
+		"info_tooltip_hint": info_tooltip_hint,
 		"info_forge_effects_heading": info_forge_effects_heading,
 	}
 	for text_name in plain_texts:

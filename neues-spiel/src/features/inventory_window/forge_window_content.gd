@@ -13,6 +13,14 @@ extends StationWindowContent
 ## je Rezept, nach Barren gruppiert, mit der Form des Stücks, so dass man sieht, wie viele Felder es
 ## belegt. Gewähltes Rezept und Zusatz sind Zustand der Oberfläche. Die Knöpfe rufen die Aktionen
 ## des `GameState`; Fehler und Ergebnisse kommen als Kurzmeldung.
+##
+## PRD GUI-Untermenüs P5 (Stationsrahmen aus P4): oben Berufszeile und Enzyklopädie-Knopf; beim
+## Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste, dessen Level reicht), so dass
+## der Detailbereich nie leer ist; bis der Spieler selbst wählt, folgt diese Vorwahl den Barren.
+## Eine leere Schmiede nennt den nächsten Schritt. Unten links die Nebenaktionen, rechts die
+## einzige Hauptaktion "Schmieden · N Barren"; gesperrt steht ihr Grund im Knopf, beim Leeren im
+## Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf. In
+## der Übersicht steht jede Barren-Gruppe nach Ausrüstungsart geordnet, die Art vorn in der Zeile.
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: ForgeUiConfig
@@ -20,6 +28,8 @@ extends StationWindowContent
 @export var item_icon_scene: PackedScene
 
 var _selected_recipe_id: String = ""
+## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt der Schmiede.
+var _is_recipe_chosen: bool = false
 var _selected_additive_id: String = ""
 var _additive_popup: PopupPanel = null
 
@@ -38,19 +48,21 @@ var _additive_popup: PopupPanel = null
 func _ready() -> void:
 	_fill_button.text = ui_config.fill_button_text
 	_pick_button.text = ui_config.pick_recipe_button_text
-	_forge_button.text = ui_config.forge_button_text
 	_empty_button.text = ui_config.empty_button_text
 	_pick_button.pressed.connect(_on_pick_pressed)
 	_fill_button.pressed.connect(_on_fill_pressed)
 	_forge_button.pressed.connect(_on_forge_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
 	# Ohne Chancen: die Schmiede rechnet sie über die Zusätze, sie stehen live im Fenster.
-	_add_quality_info_button(_empty_button.get_parent(), Skills.SkillType.SMITHING)
+	_add_quality_info_button(
+		_empty_button.get_parent(), Skills.SkillType.SMITHING, _empty_button.get_index() + 1
+	)
 	_additive_label.text = ui_config.additive_label_text
 	_additive_slot.tooltip_text = ui_config.additive_slot_tooltip
 	_additive_slot.pressed.connect(_on_additive_slot_pressed)
 	_connect_refresh()
 	_refresh()
+	_focus_next_step.call_deferred()
 
 
 ## Die Schmiede zeigt ihren eigenen Pool (PRD Schmiede-Kunstwerke 2); ohne Pool den des Juweliers.
@@ -59,10 +71,10 @@ func _get_quality_info_effect_pool() -> ArtworkEffectPool:
 	return forge_pool if forge_pool != null else super._get_quality_info_effect_pool()
 
 
-## Die Rezepte der Übersicht: je Barren eine Gruppe, darin die Rezepte nach Level.
+## Die Rezepte der Übersicht: je Barren eine Gruppe (die mit dem niedrigsten Level zuerst), darin
+## die Rezepte nach Ausrüstungsart (`ForgeUiConfig.slot_order`), bei gleicher Art nach Level.
 func _build_choices() -> Array[RecipeChoice]:
 	var game_content := GameState.game_content
-	var level := GameState.save_data.skills.smithing.level
 	var groups: Dictionary[String, Array] = {}
 	for recipe in SmithingPanel.sort_recipes_by_level(game_content.smithing_recipes):
 		var material_id := recipe.inputs[0].item_id if not recipe.inputs.is_empty() else ""
@@ -73,13 +85,77 @@ func _build_choices() -> Array[RecipeChoice]:
 	for material_id in groups:
 		var material_item := game_content.get_item(material_id)
 		var group_title := material_item.display_name if material_item != null else material_id
-		for recipe: SmithingRecipeDef in groups[material_id]:
-			var choice := RecipeChoice.from_recipe(
-				recipe, group_title, [] as Array[String], level, game_content, _summary.ui_config
-			)
+		var group_recipes: Array[SmithingRecipeDef] = []
+		group_recipes.assign(groups[material_id])
+		for recipe in _sort_by_slot(group_recipes):
+			var choice := _build_choice(recipe, group_title)
 			if choice != null:
 				choices.append(choice)
 	return choices
+
+
+## Ein Rezept für Übersicht und Zusammenfassung, mit der Ausrüstungsart vorn in der Zeile.
+func _build_choice(recipe: SmithingRecipeDef, group_title: String) -> RecipeChoice:
+	var choice := RecipeChoice.from_recipe(
+		recipe,
+		group_title,
+		[] as Array[String],
+		GameState.save_data.skills.smithing.level,
+		GameState.game_content,
+		_summary.ui_config
+	)
+	if choice == null:
+		return null
+	choice.subtitle = ui_config.slot_subtitle_format.format(
+		{
+			"slot": EquipmentSlotLabels.get_label(choice.item.equipment_slot),
+			"subtitle": choice.subtitle
+		}
+	)
+	return choice
+
+
+## Stabil nach der Reihenfolge der Ausrüstungsarten; innerhalb einer Art bleibt die nach Level.
+func _sort_by_slot(recipes: Array[SmithingRecipeDef]) -> Array[SmithingRecipeDef]:
+	var sorted_recipes: Array[SmithingRecipeDef] = []
+	for recipe in recipes:
+		var rank := _slot_rank(recipe)
+		var insert_index := sorted_recipes.size()
+		while insert_index > 0 and _slot_rank(sorted_recipes[insert_index - 1]) > rank:
+			insert_index -= 1
+		sorted_recipes.insert(insert_index, recipe)
+	return sorted_recipes
+
+
+func _slot_rank(recipe: SmithingRecipeDef) -> int:
+	var output_item := (
+		GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
+	)
+	if output_item == null:
+		return ui_config.slot_order.size()
+	var rank := ui_config.slot_order.find(output_item.equipment_slot)
+	return rank if rank >= 0 else ui_config.slot_order.size()
+
+
+## Das erste Rezept der Übersicht, das sich jetzt schmieden ließe; sonst das erste, dessen Level
+## reicht; sonst das erste überhaupt.
+func _find_default_recipe_id() -> String:
+	var choices := _build_choices()
+	if choices.is_empty():
+		return ""
+	var first_unlocked_id := ""
+	for choice in choices:
+		if choice.is_locked:
+			continue
+		if (
+			GameState
+			. check_forge(station_instance_id, choice.recipe_id, _selected_additive_id)
+			. is_ok
+		):
+			return choice.recipe_id
+		if first_unlocked_id.is_empty():
+			first_unlocked_id = choice.recipe_id
+	return first_unlocked_id if not first_unlocked_id.is_empty() else choices[0].recipe_id
 
 
 ## Das Pop-up der Zusätze (null, solange es nie offen war).
@@ -109,20 +185,23 @@ func _refresh() -> void:
 		station_gone.emit(station_instance_id)
 		return
 
-	var game_content := GameState.game_content
 	var holdings := GameState.save_data.holdings
 	var input_container_id := _get_container_id(station_def, StationCompartmentDef.Role.INPUT)
 	var output_container_id := _get_container_id(station_def, StationCompartmentDef.Role.OUTPUT)
 
-	_update_summary()
 	_update_additive_slot(holdings)
+	if not _is_recipe_chosen:
+		_selected_recipe_id = _find_default_recipe_id()
+	_update_summary()
 	_additive_effect_label.text = _build_additive_effect_text()
-	_info_label.text = ui_config.stock_format.format(
-		{"ingots": _count_items(holdings.get_container_entries(input_container_id))}
-	)
+	var ingot_count := _count_items(holdings.get_container_entries(input_container_id))
+	_info_label.text = ui_config.stock_format.format({"ingots": ingot_count})
+	if ingot_count == 0:
+		_info_label.text = ui_config.empty_hint_text
 	_chance_label.text = _build_chance_text()
 	_update_forge_button()
 	_empty_button.disabled = holdings.get_container_entries(output_container_id).is_empty()
+	_empty_button.tooltip_text = ui_config.output_empty_text if _empty_button.disabled else ""
 
 
 ## Das gewählte Rezept oben im Fenster, oder der Hinweis, eins zu wählen.
@@ -132,15 +211,7 @@ func _update_summary() -> void:
 	if recipe == null:
 		_summary.show_empty(_summary.ui_config.nothing_selected_text)
 		return
-	var choice := RecipeChoice.from_recipe(
-		recipe,
-		"",
-		[] as Array[String],
-		GameState.save_data.skills.smithing.level,
-		game_content,
-		_summary.ui_config
-	)
-	_summary.show_choice(choice)
+	_summary.show_choice(_build_choice(recipe, ""))
 
 
 ## Das Zusatzfeld: "+" ohne Zusatz, sonst Name und Menge. Ist der gewählte Zusatz aufgebraucht,
@@ -276,21 +347,55 @@ func _build_chance_part(tier: ItemQuality.Tier, chance: float) -> String:
 	return "[color=#%s]%s[/color]" % [tier_def.color.to_html(false), text]
 
 
+## Die Hauptaktion mit den Barren des Rezepts; gesperrt steht der Grund im Knopf.
 func _update_forge_button() -> void:
-	if _selected_recipe_id.is_empty():
+	var recipe := GameState.game_content.get_smithing_recipe(_selected_recipe_id)
+	if recipe == null:
 		_forge_button.disabled = true
+		_forge_button.text = _summary.ui_config.nothing_selected_text
 		return
-	_forge_button.disabled = not (
-		GameState.check_forge(station_instance_id, _selected_recipe_id, _selected_additive_id).is_ok
+	var check := GameState.check_forge(
+		station_instance_id, _selected_recipe_id, _selected_additive_id
 	)
+	_forge_button.disabled = not check.is_ok
+	_forge_button.text = ui_config.forge_format.format(
+		{"cost": RecipeChoice.build_cost_text(recipe, _summary.ui_config)}
+	)
+	if not check.is_ok:
+		_forge_button.text = _describe_block(check)
+
+
+## Warum nicht geschmiedet werden kann, kurz genug für den Knopf.
+func _describe_block(check: Outcome) -> String:
+	if check.code == ErrorCodes.FORGE_OUTPUT_FULL:
+		return ui_config.output_full_text
+	return check.message.trim_suffix(".")
+
+
+## Beim Öffnen: die Hauptaktion, wenn sie geht; bei vollem Fertig-Fach das Leeren; sonst das
+## Einfüllen.
+func _focus_next_step() -> void:
+	if not is_inside_tree():
+		return
+	if not _forge_button.disabled:
+		_forge_button.grab_focus()
+		return
+	var check := GameState.check_forge(
+		station_instance_id, _selected_recipe_id, _selected_additive_id
+	)
+	if check.code == ErrorCodes.FORGE_OUTPUT_FULL:
+		_empty_button.grab_focus()
+		return
+	_fill_button.grab_focus()
 
 
 func _on_pick_pressed() -> void:
-	_open_recipe_picker(_build_choices(), _on_recipe_chosen)
+	_open_recipe_picker(_build_choices(), _on_recipe_chosen, _selected_recipe_id)
 
 
 func _on_recipe_chosen(recipe_id: String) -> void:
 	_selected_recipe_id = recipe_id
+	_is_recipe_chosen = true
 	_refresh()
 
 

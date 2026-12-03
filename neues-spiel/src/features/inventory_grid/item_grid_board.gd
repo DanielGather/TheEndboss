@@ -411,6 +411,8 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		if equipment is StaffItemDef:
 			_set_staff_runes(view, grid_entry, equipment as StaffItemDef, quality_tier)
 		view.sale_line = _build_sale_line(item.id, quality_tier)
+		if sale_ui_config != null:
+			view.sale_color = sale_ui_config.gold_color
 		view.quality_look = QualityLook.create(
 			equipment,
 			quality_tier,
@@ -430,6 +432,8 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
+		if _opens_window(item):
+			view.hint_tooltip_lines = [ui_config.tooltip_bag_hint] as Array[String]
 		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
 		view.marker_text = _build_marker_text(grid_entry, item)
 	_items.add_child(view)
@@ -468,6 +472,12 @@ func _build_marker_text(grid_entry: GridItemEntry, item: ItemDef) -> String:
 
 ## Zeilen im Infokasten: bei einem Stapel "27 / 50 im Stapel", bei einer Tasche Innengröße und
 ## Filter und der Hinweis zum Öffnen.
+## Öffnet ein Doppelklick dieses Item in einem Fenster (eine Tasche mit Innenraster, eine Station)?
+func _opens_window(item: ItemDef) -> bool:
+	var bag := item as BagItemDef
+	return item is StationItemDef or (bag != null and bag.container_def != null)
+
+
 func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[String]:
 	var lines: Array[String] = []
 	var stackable := item as StackableItemDef
@@ -489,9 +499,6 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 				}
 			)
 		)
-		lines.append(ui_config.tooltip_bag_hint)
-	if item is StationItemDef:
-		lines.append(ui_config.tooltip_bag_hint)
 	if forge_ui_config != null:
 		lines.append_array(
 			ForgeAdditiveText.build_lines(GameState.game_content, forge_ui_config, item.id)

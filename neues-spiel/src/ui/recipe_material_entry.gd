@@ -13,11 +13,18 @@ extends HBoxContainer
 
 
 ## Zeigt diese Zutat. `material` ist das Item (null, wenn es keins mit dieser ID gibt).
-func show_material(material: ItemDef, item_id: String, available: int, needed: int) -> void:
+## `amount_format` (Platzhalter {needed}, {available}) ersetzt „vorhanden / benötigt“; leer = so.
+func show_material(
+	material: ItemDef, item_id: String, available: int, needed: int, amount_format: String = ""
+) -> void:
 	_icon.visible = material != null
 	if material != null:
 		_icon.set_icon_size(ui_config.material_icon_size_px)
 		_icon.show_item(material)
 	_name_label.text = item_id if material == null else material.display_name
-	_amount_label.text = "%d / %d" % [available, needed]
+	_amount_label.text = (
+		"%d / %d" % [available, needed]
+		if amount_format.is_empty()
+		else amount_format.format({"needed": str(needed), "available": str(available)})
+	)
 	_amount_label.theme_type_variation = &"DangerLabel" if available < needed else &""

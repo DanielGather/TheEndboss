@@ -2,7 +2,8 @@ class_name RecipeCard
 extends PanelContainer
 ## Eine Karte der Rezeptübersicht: ein `RecipeInfo` in einem Kasten, der sich beim Darüberfahren
 ## hervorhebt und beim Anklicken (oder mit Enter) das Rezept wählt. Ein gesperrtes Rezept (Level
-## fehlt) ist abgedunkelt und lässt sich nicht wählen.
+## fehlt) ist abgedunkelt, nur die Zeile mit Schloss und Level bleibt hell, und es lässt sich nicht
+## wählen.
 
 ## Der Spieler hat diese Karte gewählt.
 signal chosen(recipe_id: String)
@@ -30,7 +31,7 @@ func show_choice(choice: RecipeChoice, card_width_px: int, locked_alpha: float) 
 	for part: Control in _info.find_children("*", "Control", true, false):
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	modulate.a = locked_alpha if _is_locked else 1.0
+	_info.set_dimmed(locked_alpha if _is_locked else 1.0)
 	mouse_default_cursor_shape = (
 		Control.CURSOR_ARROW if _is_locked else Control.CURSOR_POINTING_HAND
 	)

@@ -41,6 +41,10 @@ func show_choice(choice: RecipeChoice) -> void:
 	_title_label.text = choice.title
 	_subtitle_label.text = choice.subtitle
 	_subtitle_label.visible = true
+	# Gesperrt: Schloss und Level hell, damit der Grund lesbar bleibt (PRD GUI-Untermenüs G8).
+	_subtitle_label.theme_type_variation = (
+		&"InventoryLockedLabel" if choice.is_locked else &"InventoryDimLabel"
+	)
 	_footprint_label.text = ui_config.describe_footprint(shape)
 	_footprint_label.visible = true
 	_socket_label.text = choice.socket_line
@@ -59,6 +63,15 @@ func show_choice(choice: RecipeChoice) -> void:
 	if not is_frame and not has_stats and choice.detail_lines.is_empty():
 		_detail_label.visible = true
 		_detail_label.text = ui_config.no_stats_text
+
+
+## Macht alles außer der Zeile unter dem Namen blass (`alpha` 0 bis 1, 1 = normal): So sieht ein
+## gesperrtes Rezept gesperrt aus, und sein Grund ("🔒 ab Lvl X") bleibt lesbar.
+func set_dimmed(alpha: float) -> void:
+	for part: CanvasItem in [
+		_preview_box, _title_label, _footprint_label, _socket_label, _stat_list, _detail_label
+	]:
+		part.modulate.a = alpha
 
 
 ## Der Text der Sockel-Zeile (zum Prüfen).

@@ -6,6 +6,11 @@ extends VBoxContainer
 ## angeklickten Knotens. Linksklick wählt aus, Rechtsklick wählt ab; erst "Talente bestätigen"
 ## übernimmt alles zusammen. Name, Beschreibung und Werte zeigt der Detailbereich.
 ##
+## PRD GUI-Untermenüs P3: Der Infokasten steht oben neben dem Baum und zeigt immer den Fortschritt
+## und die Umskill-Regel, darunter das angeklickte Talent oder eine kleine Zeile zur Bedienung. Der
+## gesperrte Bestätigen-Knopf nennt seinen Grund, die Kosten stehen daneben. Die Dev-Knöpfe liegen
+## in einer eingeklappten Debug-Zeile.
+##
 ## Ein Panel (Beschluss 35): `refresh()` liest den `GameState`, einmal in `_ready()` und bei
 ## `load_state_changed`,
 ## `mastery_changed` und `gold_changed`. Zustand der Oberfläche sind nur die gezeigte
@@ -38,19 +43,26 @@ var _is_message_error: bool = true
 @onready var _next_rank_bar: ProgressBar = %NextRankBar
 @onready var _next_rank_label: Label = %NextRankLabel
 @onready var _glyph: MasteryGlyph = %Glyph
+@onready var _progress_heading_label: Label = %ProgressHeadingLabel
+@onready var _detail_separator: HSeparator = %DetailSeparator
 @onready var _detail_title_label: Label = %DetailTitleLabel
 @onready var _detail_description_label: Label = %DetailDescriptionLabel
 @onready var _detail_strength_label: Label = %DetailStrengthLabel
 @onready var _detail_status_label: Label = %DetailStatusLabel
-@onready var _pending_label: Label = %PendingLabel
+@onready var _pick_hint_label: Label = %PickHintLabel
+@onready var _cost_label: Label = %CostLabel
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _message_label: Label = %MessageLabel
 @onready var _respec_hint_label: Label = %RespecHintLabel
+@onready var _debug_box: VBoxContainer = %DebugBox
+@onready var _dev_toggle: Button = %DevToggle
 @onready var _dev_row: HBoxContainer = %DevRow
 
 
 func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
+	_progress_heading_label.text = ui_config.progress_heading.to_upper()
+	_pick_hint_label.text = ui_config.pick_hint_text
 	_glyph.node_selected.connect(select_node)
 	_glyph.node_deselected.connect(deselect_node)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
@@ -151,6 +163,9 @@ func _show_detail(
 	tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress, saved: AbilityMasteryProgress
 ) -> void:
 	var has_selection := _selected.x >= 0 and _selected.x < tree.ranks.size()
+	_pick_hint_label.visible = not has_selection
+	_detail_separator.visible = has_selection
+	_detail_title_label.visible = has_selection
 	_detail_description_label.visible = has_selection
 	_detail_strength_label.visible = has_selection
 	_detail_status_label.visible = has_selection
@@ -158,7 +173,6 @@ func _show_detail(
 	_message_label.visible = not _message.is_empty()
 	_message_label.theme_type_variation = &"DangerLabel" if _is_message_error else &"AccentLabel"
 	if not has_selection:
-		_detail_title_label.text = ui_config.pick_hint_text
 		return
 
 	var rank := tree.ranks[_selected.x]
@@ -186,8 +200,8 @@ func _show_detail(
 			_detail_status_label.text = ui_config.pick_hint_text
 
 
-## Der Knopf zum Bestätigen mit den Kosten aller Änderungen; ohne Änderung oder ohne genug Gold
-## gesperrt.
+## Der Knopf zum Bestätigen, daneben die Kosten aller Änderungen; ohne Änderung oder ohne genug Gold
+## gesperrt, dann steht der Grund im Knopf.
 func _show_confirm(
 	tree: AbilityMasteryTreeDef, draft: AbilityMasteryProgress, saved: AbilityMasteryProgress
 ) -> void:
@@ -198,11 +212,16 @@ func _show_confirm(
 	var gold_amount := GameState.get_gold_amount()
 	_confirm_button.disabled = not has_changes or gold_amount < cost
 	_confirm_button.text = ui_config.confirm_button_text
-	_pending_label.text = ui_config.unconfirmed_text if has_changes else ui_config.no_changes_text
-	if cost == 0:
-		return
-	_confirm_button.text = ui_config.confirm_cost_format.format({"gold": _format_gold(cost)})
-	_pending_label.text = ui_config.gold_owned_format.format({"gold": _format_gold(gold_amount)})
+	if not has_changes:
+		_confirm_button.text = ui_config.no_changes_text
+	elif gold_amount < cost:
+		_confirm_button.text = ui_config.missing_gold_format.format(
+			{"gold": _format_gold(cost - gold_amount)}
+		)
+	_cost_label.visible = has_changes and cost > 0
+	_cost_label.text = ui_config.cost_format.format(
+		{"cost": _format_gold(cost), "gold": _format_gold(gold_amount)}
+	)
 
 
 func _format_gold(gold_amount: int) -> String:
@@ -236,9 +255,12 @@ func _build_ability_list() -> void:
 ## Dev-Werkzeuge (nur im Debug-Build, PRD 9): Kills gutschreiben, alle Ränge freischalten, den
 ## Fortschritt der gezeigten Fähigkeit zurücksetzen.
 func _build_dev_row() -> void:
-	_dev_row.visible = is_debug_build
+	_debug_box.visible = is_debug_build
+	_dev_row.visible = false
 	if not is_debug_build:
 		return
+	_dev_toggle.text = ui_config.dev_toggle_text
+	_dev_toggle.toggled.connect(func(is_open: bool) -> void: _dev_row.visible = is_open)
 	var step := ui_config.dev_kill_step
 	_add_dev_button(
 		ui_config.dev_add_kills_format.format({"kills": step}),

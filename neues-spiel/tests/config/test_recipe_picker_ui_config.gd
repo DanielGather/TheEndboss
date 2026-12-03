@@ -69,4 +69,4 @@ func test_a_choice_for_a_recipe_above_the_level_is_locked() -> void:
 	var choice := RecipeChoice.from_recipe(recipe, "Groß", [] as Array[String], 1, content, config)
 
 	assert_true(choice.is_locked)
-	assert_eq(choice.subtitle, "ab Lvl 5 · 20 Barren")
+	assert_eq(choice.subtitle, "🔒 ab Lvl 5 · 20 Barren")

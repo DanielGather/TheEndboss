@@ -59,6 +59,27 @@ func test_the_first_click_only_asks_and_changes_nothing() -> void:
 	assert_eq(repository.saved_documents.size(), 0, "nichts gespeichert")
 
 
+func test_the_question_puts_the_focus_on_cancel() -> void:
+	# PRD GUI-Untermenüs G2: Wer die Frage mit Enter oder Leertaste bestätigt, bricht ab, statt
+	# aus Versehen zurückzusetzen.
+	var button := _build_button()
+	_started_with_progress()
+
+	_press(button, "ResetButton")
+
+	assert_true((button.get_node("%CancelButton") as Button).has_focus())
+
+
+func test_cancel_gives_the_focus_back_to_the_reset_button() -> void:
+	var button := _build_button()
+	_started_with_progress()
+	_press(button, "ResetButton")
+
+	_press(button, "CancelButton")
+
+	assert_true((button.get_node("%ResetButton") as Button).has_focus())
+
+
 func test_the_question_names_what_is_lost_without_talents_or_login() -> void:
 	var button := _build_button()
 	_started_with_progress()

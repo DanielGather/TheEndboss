@@ -5,6 +5,10 @@ extends PopupPanel
 ## die nächste Zeile umbrechen). Jede Karte zeigt die Form des Stücks, so dass man sieht, wie viele
 ## Felder es belegt. Ein Klick auf eine Karte wählt das Rezept und schließt das Fenster. Der
 ## Baustein kennt den Spielstand nicht: Die Station gibt ihm die `RecipeChoice`-Liste.
+##
+## Tastatur (PRD GUI-Untermenüs 4.6): Beim Öffnen hat das gewählte Rezept den Fokus (sonst die erste
+## wählbare Karte), die Pfeiltasten wandern über die wählbaren Karten, die Liste rollt mit, Enter
+## wählt.
 
 ## Der Spieler hat dieses Rezept gewählt (die Übersicht schließt sich).
 signal recipe_chosen(recipe_id: String)
@@ -27,11 +31,12 @@ func _ready() -> void:
 
 ## Baut die Karten für diese Rezepte neu auf und öffnet die Übersicht in der Mitte des Bildschirms.
 ## Die Rezepte stehen in der Reihenfolge, in der sie gezeigt werden; wechselt `group_title`,
-## beginnt eine neue Gruppe.
-func open_with(choices: Array[RecipeChoice]) -> void:
+## beginnt eine neue Gruppe. Die Karte von `selected_recipe_id` bekommt den Fokus.
+func open_with(choices: Array[RecipeChoice], selected_recipe_id: String = "") -> void:
 	_rebuild(choices)
 	var screen_size := Vector2(get_tree().root.get_visible_rect().size)
 	popup_centered(Vector2i(screen_size * ui_config.popup_screen_ratio))
+	_focus_card.call_deferred(selected_recipe_id)
 
 
 ## Die Karten, die gerade gezeigt werden (zum Prüfen).
@@ -73,6 +78,23 @@ func _rebuild(choices: Array[RecipeChoice]) -> void:
 		current_flow.add_child(card)
 		card.show_choice(choice, ui_config.card_width_px, ui_config.locked_alpha)
 		card.chosen.connect(_on_card_chosen)
+
+
+## Fokus auf die Karte dieses Rezepts, sonst auf die erste wählbare.
+func _focus_card(recipe_id: String) -> void:
+	if not visible:
+		return
+	var first_choosable: RecipeCard = null
+	for card in get_cards():
+		if not card.is_choosable():
+			continue
+		if card.get_recipe_id() == recipe_id:
+			card.grab_focus()
+			return
+		if first_choosable == null:
+			first_choosable = card
+	if first_choosable != null:
+		first_choosable.grab_focus()
 
 
 func _on_card_chosen(recipe_id: String) -> void:
