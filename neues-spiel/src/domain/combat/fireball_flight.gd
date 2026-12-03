@@ -73,6 +73,8 @@ var next_trail_drop_px: float = 0.0
 var turned_at_px: float = 0.0
 ## Das Element seiner Treffer (Haupttreffer und Explosion), beim Abschuss fest; NONE = ohne Art.
 var element: Element.Kind = Element.Kind.NONE
+## Zuschlag auf die Zustandsstärke seiner Treffer (Wechsel-Rune), 0,15 = +15 %.
+var status_power_bonus: float = 0.0
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -318,6 +320,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 	for hit in hits:
 		hit.talents = talents
 		hit.element = element
+		hit.status_power_bonus = status_power_bonus
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:

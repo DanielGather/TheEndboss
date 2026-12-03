@@ -30,6 +30,9 @@ var has_element_factor: bool = false
 ## Die Art des Schadens (PRD Elemente und Zustände 4.1); die Quelle setzt sie
 ## (`set_element_all`). NONE = ohne Art (Aufprall, Zug des Aschenwirbels).
 var element: Element.Kind = Element.Kind.NONE
+## Zuschlag auf die Zustandsstärke nur für diesen Treffer (Wechsel-Rune, PRD Elemente und Zustände
+## 7), 0,15 = +15 %; er kommt zur Zustandsstärke der Figur dazu.
+var status_power_bonus: float = 0.0
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

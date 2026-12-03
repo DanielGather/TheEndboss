@@ -35,7 +35,8 @@ static func create(
 ## (Versengen), der Zustand seines Elements (Brand mit den Zuschlägen der Talente, Kälte, Schock),
 ## dann Rückstoß. Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt
 ## die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
-## `character` sind die Werte der Figur im Lauf: Lebensraub und Zustandsstärke.
+## `character` sind die Werte der Figur im Lauf: Lebensraub und Zustandsstärke (dazu kommt der
+## Zuschlag des Treffers, `AbilityHit.status_power_bonus`).
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
@@ -77,7 +78,9 @@ func apply(
 				amount,
 				DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn, element_factor)
 			)
-			pending.append_array(_apply_talents(hit, enemy, amount, character.status_power))
+			pending.append_array(
+				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
+			)
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount, character.lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules

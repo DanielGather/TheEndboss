@@ -95,6 +95,18 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
 
+@export_group("Elemente")
+## Wechsel-Rune; Platzhalter `{element}` (Name aus `element_names`).
+@export var element_conversion_format: String = "{element}schaden statt des eigenen Elements"
+## Zuschlag auf die Zustandsstärke nur dieser Fertigkeit; Platzhalter `{percent}`.
+@export var status_power_bonus_format: String = "+{percent} % Zustandsstärke"
+## Name je Element in `element_conversion_format`.
+@export var element_names: Dictionary[Element.Kind, String] = {
+	Element.Kind.FIRE: "Feuer",
+	Element.Kind.FROST: "Frost",
+	Element.Kind.LIGHTNING: "Blitz",
+}
+
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
 @export var scorch_format: String = "Getroffene Gegner nehmen {seconds} s lang +{percent} % Schaden"
@@ -192,6 +204,14 @@ func describe_directional_ring(tier_count: int) -> String:
 
 func describe_crit_shots_after_blink(shots: int) -> String:
 	return crit_shots_after_blink_format.format({"shots": str(shots)})
+
+
+func describe_element_conversion(element: Element.Kind) -> String:
+	return element_conversion_format.format({"element": element_names.get(element, "")})
+
+
+func describe_status_power_bonus(percent: float) -> String:
+	return status_power_bonus_format.format({"percent": format_number(percent)})
 
 
 func describe_piercing(additional_hits: int) -> String:
@@ -624,6 +644,8 @@ func validate() -> Array[String]:
 		"shard_rain_format": PackedStringArray(["count"]),
 		"wildfire_format": PackedStringArray(["percent"]),
 		"wildfire_merge_suffix_format": PackedStringArray(["seconds"]),
+		"element_conversion_format": PackedStringArray(["element"]),
+		"status_power_bonus_format": PackedStringArray(["percent"]),
 	}
 	for property_name in required_placeholders:
 		problems.append_array(

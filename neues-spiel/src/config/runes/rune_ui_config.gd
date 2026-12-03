@@ -114,6 +114,9 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 @export var slot_separator: String = " · "
 ## Hinweis an einer Rune, die nicht zur Fertigkeit passt.
 @export var inactive_format: String = "Passt nicht zu {skill}"
+## Hinweis an einer Wechsel-Rune hinter einer anderen: Nur die vordere wechselt das Element.
+@export
+var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das Element schon"
 ## Runen-Fenster ohne Stab im aktiven Raster.
 @export var no_staff_text: String = (
 	"Im aktiven Raster liegt kein Stab. " + "Lege einen Stab hinein, um seine Runen zu sehen."
@@ -318,6 +321,7 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"boosted_level_format": PackedStringArray(["level", "effective"]),
 		"slot_separator": PackedStringArray([]),
 		"inactive_format": PackedStringArray(["skill"]),
+		"overridden_text": PackedStringArray([]),
 		"no_staff_text": PackedStringArray([]),
 		"skill_caption": PackedStringArray([]),
 		"support_caption_format": PackedStringArray(["number"]),

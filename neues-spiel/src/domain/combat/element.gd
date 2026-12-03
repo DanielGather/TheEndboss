@@ -31,6 +31,15 @@ static func count_tags(tags: int) -> int:
 	return count
 
 
+## Die Tags mit genau diesem Element: Alle Element-Tags fallen weg, das von `kind` kommt dazu
+## (NONE = ohne Element).
+static func replace_tag(tags: int, kind: Kind) -> int:
+	var without := tags
+	for each_kind: Kind in [Kind.FIRE, Kind.FROST, Kind.LIGHTNING]:
+		without &= ~get_tag(each_kind)
+	return without | get_tag(kind)
+
+
 ## Das Tag dieses Elements; 0 für NONE.
 static func get_tag(kind: Kind) -> int:
 	match kind:

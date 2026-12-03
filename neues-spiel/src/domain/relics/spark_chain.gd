@@ -29,6 +29,7 @@ static func chain(
 		jump.source_ability_id = hit.source_ability_id
 		jump.lifesteal_coefficient = hit.lifesteal_coefficient
 		jump.element = hit.element
+		jump.status_power_bonus = hit.status_power_bonus
 		chained.append(jump)
 	return chained
 

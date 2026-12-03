@@ -182,9 +182,11 @@ func _rebuild_support_slots(
 	_support_slots.clear()
 	_support_captions.clear()
 	var inactive_slots: Dictionary[int, bool] = {}
+	var overridden_slots: Dictionary[int, bool] = {}
 	if loadout != null:
 		for loadout_rune in loadout.runes:
 			inactive_slots[loadout_rune.slot_index] = not loadout_rune.is_active
+			overridden_slots[loadout_rune.slot_index] = loadout_rune.is_overridden
 	for slot_index in slot_count:
 		var column := VBoxContainer.new()
 		column.theme_type_variation = &"TightVBox"
@@ -216,7 +218,9 @@ func _rebuild_support_slots(
 		var effective := StaffLoadout.get_effective_level(
 			staff, socketed.level, game_content.runes.config
 		)
-		slot.tooltip_text = _build_slot_tooltip(item, is_inactive, loadout, ui, effective)
+		slot.tooltip_text = _build_slot_tooltip(
+			item, is_inactive, loadout, ui, effective, overridden_slots.get(slot_index, false)
+		)
 
 
 ## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Verbessern-Fenster brechen sie um, damit
@@ -232,14 +236,22 @@ func _keep_slots_in_one_row() -> void:
 
 
 ## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
-## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen.
+## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen. `is_overridden`: Eine
+## Wechsel-Rune davor wechselt das Element schon.
 func _build_slot_tooltip(
-	item: RuneItemDef, is_inactive: bool, loadout: StaffLoadout, ui: RuneUiConfig, effective: int
+	item: RuneItemDef,
+	is_inactive: bool,
+	loadout: StaffLoadout,
+	ui: RuneUiConfig,
+	effective: int,
+	is_overridden: bool = false
 ) -> String:
 	if item == null:
 		return ui.empty_slot_tooltip
 	var lines: PackedStringArray = [item.display_name]
-	if is_inactive and loadout != null:
+	if is_overridden:
+		lines.append(ui.overridden_text)
+	elif is_inactive and loadout != null:
 		lines.append(ui.inactive_format.format({"skill": loadout.skill_rune.display_name}))
 	else:
 		if effective != item.level:

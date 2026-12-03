@@ -29,6 +29,7 @@ static func split(parent: FireballFlight, hit_damage: float) -> Array[FireballFl
 		shard.shard_generation = parent.shard_generation + 1
 		shard.talents = parent.talents
 		shard.element = parent.element
+		shard.status_power_bonus = parent.status_power_bonus
 		shard.max_range_px = spec.range_px
 		shard.visual_scale = spec.visual_scale
 		shard.lifesteal_coefficient = spec.lifesteal_coefficient

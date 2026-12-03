@@ -54,6 +54,11 @@ var _puddles_view: EmberPuddlesView = null
 ## Das Talent Ruhige Hand, wenn gewählt; sonst `null`. Gilt für den ganzen Lauf.
 var _steady_hand: SteadyHandEffect = null
 var _steady_hand_view: SteadyHandView = null
+## Das Aussehen je Element (Wechsel-Rune: getönte Kopie der Config, PRD Elemente und Zustände 7).
+var _sprite_configs: Dictionary[Element.Kind, FireballSpriteConfig] = {}
+## Das Element des zuletzt abgeschossenen Feuerballs: Die Einschläge bekommen sein Aussehen (in
+## einem Lauf haben alle Feuerbälle dasselbe Element).
+var _last_element: Element.Kind = Element.Kind.FIRE
 
 
 func _ready() -> void:
@@ -145,6 +150,24 @@ func get_impacts() -> Array[FireballImpact]:
 	return _impacts.duplicate()
 
 
+## Das Aussehen eines Feuerballs dieses Elements: Die Config zeigt Feuer; Frost und Blitz bekommen
+## vorerst eine Kopie in der Akzentfarbe ihres Elements (`ElementConfig`), bis Etappe 7a eigene
+## Geschosse bringt.
+func get_sprite_config_for(element: Element.Kind) -> FireballSpriteConfig:
+	if _sprite_configs.has(element):
+		return _sprite_configs[element]
+	var element_config := (
+		GameState.game_content.element_config if GameState.game_content != null else null
+	)
+	var element_def := element_config.get_element(element) if element_config != null else null
+	if element == Element.Kind.FIRE or element_def == null or sprite_config.effect_look == null:
+		return sprite_config
+	var tinted := sprite_config.duplicate() as FireballSpriteConfig
+	tinted.effect_look = sprite_config.effect_look.tinted(element_def.accent_color)
+	_sprite_configs[element] = tinted
+	return tinted
+
+
 ## Zeigt den Trefferkreis jedes Feuerballs (Action `debug_toggle`, nur im Debug-Build).
 func set_debug_visible(should_show: bool) -> void:
 	_is_debug_visible = should_show
@@ -159,7 +182,13 @@ func is_debug_visible() -> bool:
 func _add_projectiles(flights: Array[FireballFlight]) -> void:
 	for flight in flights:
 		var projectile := projectile_scene.instantiate() as FireballProjectile
-		projectile.setup(flight, _sprite_frames, sprite_config, _shots.get_hit_radius(flight))
+		_last_element = flight.element
+		projectile.setup(
+			flight,
+			_sprite_frames,
+			get_sprite_config_for(flight.element),
+			_shots.get_hit_radius(flight)
+		)
 		projectile.set_debug_visible(_is_debug_visible)
 		add_child(projectile)
 		_projectiles.append(projectile)
@@ -185,7 +214,7 @@ func _spawn_impact(impact_position: Vector2) -> void:
 		oldest.queue_free()
 
 	var impact := impact_scene.instantiate() as FireballImpact
-	impact.setup(_sprite_frames, sprite_config)
+	impact.setup(_sprite_frames, get_sprite_config_for(_last_element))
 	impact.position = impact_position
 	impact.finished.connect(_on_impact_finished)
 	add_child(impact)

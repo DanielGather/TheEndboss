@@ -137,7 +137,7 @@ func _build_cards() -> void:
 		)
 		if offers.is_empty():
 			continue
-		var cards := _add_group(headings[group])
+		var cards := _add_group(headings[group], offers.size())
 		for offer: ShopOfferDef in offers:
 			var card := CardScene.instantiate() as ShopOfferCard
 			cards.add_child(card)
@@ -146,16 +146,22 @@ func _build_cards() -> void:
 
 
 ## Eine Gruppe: Überschrift und darunter die Karten nebeneinander; sie füllen die Höhe der Zeile.
-func _add_group(heading: String) -> HBoxContainer:
+## Mehr als `ShopUiConfig.max_cards_per_row` Karten brechen in die nächste Zeile um.
+func _add_group(heading: String, card_count: int) -> HFlowContainer:
 	var group_box := VBoxContainer.new()
 	_groups.add_child(group_box)
 	var heading_label := Label.new()
 	heading_label.theme_type_variation = &"SectionHeadingLabel"
 	heading_label.text = heading.to_upper()
 	group_box.add_child(heading_label)
-	var cards := HBoxContainer.new()
+	var cards := HFlowContainer.new()
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	group_box.add_child(cards)
+	var columns := mini(card_count, ui_config.max_cards_per_row)
+	cards.custom_minimum_size.x = (
+		columns * ui_config.card_width_px
+		+ (columns - 1) * cards.get_theme_constant(&"h_separation")
+	)
 	return cards
 
 

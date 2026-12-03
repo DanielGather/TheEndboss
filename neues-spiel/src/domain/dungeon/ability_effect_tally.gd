@@ -112,6 +112,10 @@ var volley_interval_ms: float = 0.0
 var focused_projectile_delay_ms: float = 0.0
 ## Anteil seines Schadens, den ein gebündeltes zusätzliches Geschoss macht (Brennglas; 1 = voll).
 var focused_extra_damage_share: float = 1.0
+## Das Element einer Wechsel-Rune statt des eigenen der Fähigkeit; NONE = keine Wechsel-Rune.
+var converted_element: Element.Kind = Element.Kind.NONE
+## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für diese Fähigkeit, in Prozent.
+var status_power_bonus_percent: float = 0.0
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -273,6 +277,15 @@ func add_explosion(radius_px: float, multiplier: float) -> void:
 	_has_explosion = true
 	explosion_radius_px = radius_px
 	explosion_damage_multiplier = multiplier
+
+
+## Eine Wechsel-Rune: Die erste bestimmt Element und Zuschlag, weitere ändern nichts (PRD Elemente
+## und Zustände 7: Es wirkt nur die vordere).
+func add_element_conversion(element: Element.Kind, bonus_percent: float) -> void:
+	if converted_element != Element.Kind.NONE:
+		return
+	converted_element = element
+	status_power_bonus_percent = bonus_percent
 
 
 func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:

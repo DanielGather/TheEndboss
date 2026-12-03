@@ -110,6 +110,9 @@ static func compute(
 		tally.volley_interval_ms
 	)
 	effective.element = ability_def.traits.get_element()
+	if tally.converted_element != Element.Kind.NONE:
+		effective.element = tally.converted_element
+	effective.status_power_bonus = tally.status_power_bonus_percent / 100.0
 	return effective
 
 

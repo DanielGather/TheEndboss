@@ -11,18 +11,26 @@ var slot_index: int
 var socketed_level: int
 ## Die Stufe, auf der sie in diesem Stab wirkt (eine Stabeigenschaft kann sie anheben).
 var level: int
-## Passt sie zu den Tags der Fertigkeit? Eine Rune, die nicht passt, steckt im Stab, wirkt aber
-## nicht.
+## Wirkt sie? Eine Rune, die nicht zu den Tags der Fertigkeit passt oder deren Wechsel eine vordere
+## Wechsel-Rune schon übernimmt, steckt im Stab, wirkt aber nicht.
 var is_active: bool
+## Wirkt sie nicht, weil eine Wechsel-Rune in einem vorderen Platz das Element schon wechselt?
+var is_overridden: bool = false
 
 
 static func create(
-	support_rune: SupportRuneDef, slot: int, rune_level: int, effective_level: int, fits: bool
+	support_rune: SupportRuneDef,
+	slot: int,
+	rune_level: int,
+	effective_level: int,
+	fits: bool,
+	overridden: bool = false
 ) -> LoadoutRune:
 	var loadout_rune := LoadoutRune.new()
 	loadout_rune.rune = support_rune
 	loadout_rune.slot_index = slot
 	loadout_rune.socketed_level = rune_level
 	loadout_rune.level = effective_level
-	loadout_rune.is_active = fits
+	loadout_rune.is_active = fits and not overridden
+	loadout_rune.is_overridden = overridden
 	return loadout_rune

@@ -25,6 +25,8 @@ var effects: Array[AbilityUpgradeEffect] = []
 var power_dps_factor: float = 1.0
 ## Nur für die Spielerstärke: Faktor auf das effektive Leben.
 var power_ehp_factor: float = 1.0
+## Das Element der vordersten wirkenden Wechsel-Rune; NONE = keine.
+var converted_element: Element.Kind = Element.Kind.NONE
 ## Abzug vom maximalen Leben als Anteil (0 = keiner, -0,3 = 30 % weniger): der Lebenspreis der
 ## Stabeigenschaft Blutpakt je wirkender Rune. Er zählt wie die Prozent-Werte der Schlüsselknoten
 ## (`with_percent_stats`).
@@ -87,10 +89,15 @@ static func build(
 		if rune == null or slot_index >= slot_count:
 			continue
 		var level := get_effective_level(staff_def, socketed.level, catalog.config)
+		var fits := rune.fits_tags(ability_tags)
+		var conversion := rune.get_effect(level) as ElementConversionEffect
+		var is_overridden := (
+			fits and conversion != null and loadout.converted_element != Element.Kind.NONE
+		)
+		if fits and conversion != null and not is_overridden:
+			loadout.converted_element = conversion.element
 		loadout.runes.append(
-			LoadoutRune.create(
-				rune, slot_index, socketed.level, level, rune.fits_tags(ability_tags)
-			)
+			LoadoutRune.create(rune, slot_index, socketed.level, level, fits, is_overridden)
 		)
 	loadout._collect_effects()
 	return loadout
@@ -99,6 +106,14 @@ static func build(
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen.
 func get_start_ability_id() -> DungeonAbility.Id:
 	return skill_rune.ability_id
+
+
+## Die Tags der Fertigkeit mit diesem Aufbau: Eine Wechsel-Rune tauscht das Element-Tag
+## (PRD Elemente und Zustände 7), damit sich Effekte mit Tag-Filter nach dem neuen Element richten.
+func get_skill_tags(base_tags: int) -> int:
+	if converted_element == Element.Kind.NONE:
+		return base_tags
+	return Element.replace_tag(base_tags, converted_element)
 
 
 ## Die wirkenden Runen in der Reihenfolge ihrer Plätze.

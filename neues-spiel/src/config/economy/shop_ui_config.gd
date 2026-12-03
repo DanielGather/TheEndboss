@@ -71,6 +71,9 @@ extends Resource
 @export var icon_size_px: int = 48
 ## Breite des Bereichs Verkaufen.
 @export var sell_width_px: int = 460
+## Höchstens so viele Kacheln stehen in einer Gruppe nebeneinander; weitere rücken in die nächste
+## Zeile, damit der Reiter auch in 1280 × 720 nicht über den Rand läuft (mindestens 1). Beispiel: 3.
+@export var max_cards_per_row: int = 3
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -110,6 +113,8 @@ func validate() -> Array[String]:
 				template_name, str(get(template_name)), templates[template_name]
 			)
 		)
-	for size_name: String in ["card_width_px", "icon_size_px", "sell_width_px"]:
+	for size_name: String in [
+		"card_width_px", "icon_size_px", "sell_width_px", "max_cards_per_row"
+	]:
 		problems.append_array(ConfigChecks.find_positive_problems(size_name, get(size_name)))
 	return problems

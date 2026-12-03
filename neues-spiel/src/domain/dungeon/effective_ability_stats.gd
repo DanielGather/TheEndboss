@@ -37,6 +37,8 @@ var volley_shots: int
 var volley_interval_ms: float
 ## Das Element der Treffer (aus den Tags der Fähigkeit, `AbilityTraits.get_element`); NONE ohne.
 var element: Element.Kind = Element.Kind.NONE
+## Zuschlag auf die Zustandsstärke nur für diese Fähigkeit (Wechsel-Rune), 0,15 = +15 %.
+var status_power_bonus: float = 0.0
 
 
 static func create(
@@ -101,4 +103,5 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 		volley_interval_ms
 	)
 	adapted.element = element
+	adapted.status_power_bonus = status_power_bonus
 	return adapted

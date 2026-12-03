@@ -1624,10 +1624,15 @@ func get_passive_pickup_radius_percent() -> float:
 	return PassiveAllocation.get_pickup_radius_percent(_passive_tree, get_allocated_passive_nodes())
 
 
-## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt).
+## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine
+## Wechsel-Rune tauscht ihr Element-Tag).
 func _get_start_ability_passive_effects() -> Array[AbilityUpgradeEffect]:
+	var tags := _get_ability_tags(get_start_ability_id())
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout != null:
+		tags = loadout.get_skill_tags(tags)
 	return PassiveAllocation.active_effects_for_tags(
-		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(get_start_ability_id())
+		_passive_tree, get_allocated_passive_nodes(), tags
 	)
 
 
