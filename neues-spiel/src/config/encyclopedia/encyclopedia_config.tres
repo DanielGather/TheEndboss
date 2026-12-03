@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bgqxekpsbq8i5" path="res://src/config/encyclopedia/encyclopedia_config.gd" id="1_config"]
 [ext_resource type="Script" uid="uid://bvawab3qgmfhv" path="res://src/config/encyclopedia/encyclopedia_chapter_def.gd" id="2_chapter"]
 [ext_resource type="Resource" path="res://src/config/encyclopedia/encyclopedia_info_config.tres" id="3_info"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/search.svg" id="4_search"]
 
 [sub_resource type="Resource" id="first_steps"]
 script = ExtResource("2_chapter")
@@ -70,3 +71,4 @@ categories = Array[int]([3])
 script = ExtResource("1_config")
 chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
 info = ExtResource("3_info")
+search_icon = ExtResource("4_search")

@@ -981,6 +981,22 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="sb_keycap"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.13725491, 0.19607843, 0.17254902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.29803923, 0.38431373, 0.34509805, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -1169,6 +1185,9 @@ InventoryWindowHeader/styles/panel = SubResource("inv_header")
 InventoryWindowPanel/base_type = &"PanelContainer"
 InventoryWindowPanel/styles/panel = SubResource("inv_window")
 Label/colors/font_color = Color(0.8901961, 0.9372549, 0.9137255, 1)
+KeyCapLabel/base_type = &"Label"
+KeyCapLabel/font_sizes/font_size = 19
+KeyCapLabel/styles/normal = SubResource("sb_keycap")
 ModalMargin/base_type = &"MarginContainer"
 ModalMargin/constants/margin_bottom = 60
 ModalMargin/constants/margin_left = 160

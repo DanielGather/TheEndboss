@@ -37,6 +37,7 @@ theme_type_variation = &"DetailTitleLabel"
 [node name="SearchEdit" type="LineEdit" parent="ChapterPanel/ChapterList"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"SearchLineEdit"
 clear_button_enabled = true
 
 [node name="Content" type="VBoxContainer" parent="."]
