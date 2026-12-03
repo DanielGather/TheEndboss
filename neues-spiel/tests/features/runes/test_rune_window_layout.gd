@@ -181,3 +181,34 @@ func test_the_picker_with_the_longest_rows_fits_the_narrowest_window() -> void:
 
 	assert_eq(picker.get_list_rows().size(), 2)
 	assert_lte(body.get_combined_minimum_size().x, _narrowest_body_width(picker.get_node("%Modal")))
+
+
+# Im Verbessern-Fenster (Fehler 03.12.: der breiteste Stab schob die Charakter-Seite über den Rand)
+
+
+func test_embedded_slots_wrap_so_the_widest_staff_does_not_widen_the_upgrade_panel() -> void:
+	start_game_with(_character({}))
+	var panel := _build_panel(true)
+	await wait_frames(2)
+
+	var widest_column := 0.0
+	for slot in panel.get_support_slots():
+		widest_column = maxf(
+			widest_column, (slot.get_parent() as Control).get_combined_minimum_size().x
+		)
+
+	assert_eq(panel.get_support_slots().size(), 4, "der Stab mit den meisten Plätzen")
+	assert_lte(panel.get_combined_minimum_size().x, widest_column, "die Plätze brechen um")
+
+
+func test_the_window_keeps_all_slots_in_one_row() -> void:
+	start_game_with(_character({}))
+	var window := _build_window()
+	window.pressed.emit()
+	await wait_frames(2)
+
+	var panel := window.get_rune_panel()
+	var skill_top := panel.get_skill_slot().global_position.y
+
+	for slot in panel.get_support_slots():
+		assert_almost_eq(slot.global_position.y, skill_top, 0.5, "alle Plätze in einer Reihe")

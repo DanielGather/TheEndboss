@@ -29,7 +29,7 @@ var _support_captions: Array[Label] = []
 @onready var _trait_label: Label = %TraitLabel
 @onready var _skill_caption: Label = %SkillCaption
 @onready var _skill_slot: RuneSlotButton = %SkillSlot
-@onready var _slots_row: HBoxContainer = %SlotsRow
+@onready var _slots_row: HFlowContainer = %SlotsRow
 @onready var _summary_label: Label = %SummaryLabel
 @onready var _dps_label: Label = %DpsLabel
 @onready var _picker: RunePicker = %RunePicker
@@ -156,6 +156,7 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		staff, quality, game_content.staff_config, staff_entry.instance_id
 	)
 	_rebuild_support_slots(staff, slot_count, rune_set, loadout, ui)
+	_keep_slots_in_one_row()
 	_dps_label.visible = false
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
@@ -216,6 +217,18 @@ func _rebuild_support_slots(
 			staff, socketed.level, game_content.runes.config
 		)
 		slot.tooltip_text = _build_slot_tooltip(item, is_inactive, loadout, ui, effective)
+
+
+## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Verbessern-Fenster brechen sie um, damit
+## ein Stab mit vielen Plätzen die Charakter-Seite nicht über den Rand schiebt (Fehler 03.12.).
+func _keep_slots_in_one_row() -> void:
+	var width := 0.0
+	if not is_embedded:
+		var columns := _slots_row.get_children()
+		width = _slots_row.get_theme_constant(&"h_separation") * (columns.size() - 1)
+		for column: Control in columns:
+			width += column.get_combined_minimum_size().x
+	_slots_row.custom_minimum_size.x = width
 
 
 ## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
