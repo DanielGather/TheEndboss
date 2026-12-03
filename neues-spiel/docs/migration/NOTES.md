@@ -2377,9 +2377,10 @@ statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `te
   als „letzter Schaden“ (`PracticeTargetState.take_tick`).
 - Frostleiste (schlicht, Etappe 7 macht die Optik): ein `EntityHealthBar` aus Code, als Kind der
   Lebensleiste des Bosses (`BossCharacter.get_health_bar` sucht `%HealthBar`, alle vier Bosse haben
-  ihn), so breit wie diese und 3 Einheiten darunter; beim Übungsziel unter dem Kreis. Sichtbar nur,
-  solange Frost drin ist oder der Boss spröde ist; spröde in Eisweiß mit der Restzeit (die Leiste
-  läuft leer statt voll, also nicht nur Farbe). Keine Szene geändert.
+  ihn), so breit wie diese und 3 Einheiten darunter (beim Deathknight liegen Schild- und Zauberleiste
+  darüber, nichts überlappt); beim Übungsziel unter dem Kreis. Sichtbar, solange Frost drin ist, der
+  Boss spröde ist (Eisweiß mit der Restzeit: die Leiste läuft leer statt voll, also nicht nur Farbe)
+  oder die Sperre danach läuft (leer). Keine Szene geändert.
 - Tests: `test_boss_conditions.gd` (Brand-Takte aus der Config, Dauer, Zustandsstärke; Schock-Krit,
   ohne Krit nichts, Ablauf; Frostleiste relativ zum Leben, schneller mit Zustandsstärke, spröde
   ×1,2 für 5 s, Sperre 5 s, Abklingen nach der Pause, Spröde verstärkt Brand-Takte, Ziel ohne Leben
@@ -2387,7 +2388,9 @@ statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `te
   Zuschlag der Rune, Frost macht spröde, Diener ohne Leiste, Takte fallen bei Abwehr und
   verschwundenen Zielen weg, Leiste unter Übungsziel und unter der Lebensleiste des Warlock, Takt in
   der Arena durch den Faktor 1,5 des Bosses, immun = kein Takt, Übungsziel zählt Takte nicht als
-  Treffer), `test_element_conversion.gd` (Boost trägt Element und Zuschlag),
+  Treffer; durchgehend über `GameState.insert_rune`: Blitzwechsel im Stab → Krit am Boss × 1,25,
+  Frostwechsel → spröde × 1,2 und der Boss bekommt dasselbe Delta (kein Verlangsamen); der Schild des
+  Deathknight schluckt den Takt), `test_element_conversion.gd` (Boost trägt Element und Zuschlag),
   `test_status_effect_config.gd` erweitert.
 
 **Bewusst anders als im PRD:**
@@ -2421,11 +2424,21 @@ statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `te
 - **Brand-Takte an einem gerade immunen Boss** (Seelenhirte in der Seelenernte, Archivar in den
   Zwischenphasen) machen keinen Schaden und zeigen keine „Immun“-Zahl; der Seelenhirte zeigt seine
   Funken am Schutzring je Takt. Ein Schild (Deathknight) schluckt Takte wie Treffer (läuft über
-  `take_damage`).
+  `take_damage`, Test). Takte an Dienern wirken wie kleine Treffer: Ein Schildträger zeigt je Takt
+  sein Abblocken, ein Seelenanker setzt seine Erholung zurück.
 - Ein ausgeblendeter Boss (Warlock im Strahlenkreuz) brennt weiter, die Takte in dieser Zeit verfallen.
 - Brand-Takte zählen als verursachter Schaden des Kampfs (Buchung, Lebensraub mit 0,1).
 - Maße der Frostleiste: 5 Einheiten hoch, Ecken 2, 3 Einheiten unter der Lebensleiste, Hintergrund
   dunkles Blau (55 %), Füllung Frost-Akzentfarbe `#9ff3ea`, spröde `#eefcff`.
+
+Volle Testsuite (`tools/check.ps1`): 9783 Tests, 9777 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Hinweis zum Ablauf:** Die Tests dieser Etappe sind nach der Umsetzung geschrieben, nicht rot vorweg.
+Einzelne Testdateien lassen sich so filtern: `"$GODOT_BIN" --headless --path . -s addons/gut/gut_cmdln.gd
+-gconfig= -gdir=res://tests/features -gprefix=test_ -gselect=boss_arena_conditions -gexit` (das leere
+`-gconfig=` hebelt `.gutconfig.json` aus). Ein Test auf `ArenaCombatTestCase` mit eigenem
+`before_all` muss `super.before_all()` rufen.
 
 **Erwartete Simulationswerte:** unverändert (Boss-Simulation und Spielerstärke kennen keine Zustände).
 Geändert hat sich nur die Test-Hilfe `hit_the_boss_once` (`arena_encounter_test_case.gd`): Sie
