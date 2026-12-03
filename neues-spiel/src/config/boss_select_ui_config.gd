@@ -31,6 +31,21 @@ extends Resource
 @export var portrait_height_px: int = 220
 ## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
 @export var portrait_glow_alpha: float = 0.35
+## So viele Zeilen hält die Bilanz einer Kachel frei (mindestens 1): Eine Bilanz mit Bestzeit
+## bricht um, und alle Kacheln bleiben trotzdem gleich hoch (PRD GUI-Untermenüs P15).
+@export var tile_record_lines: int = 2
+
+@export_group("Ohne Stufen")
+## Steht bei einem Boss ohne Stufen (Archivar) statt der Stufe: auf der Kachel als dritte Zeile, im
+## Detailfenster in der Gruppe Stufe (PRD GUI-Untermenüs P15).
+@export var no_tiers_text: String = "Ohne Stufen"
+## Wort der neutralen Plakette, die ein Boss ohne Stufen auf der Kachel statt der Bewertung trägt.
+@export var no_tiers_badge_text: String = "Sonderkampf"
+## Farbe dieser Plakette (Punkt und Text): neutral, keine Farbe der Bewertung; Kontrast zur Kachel
+## mindestens 4,5 : 1.
+@export var no_tiers_badge_color: Color = Color8(0xd2, 0xd6, 0xde)
+## Erklärung unter "Ohne Stufen" im Detailfenster.
+@export var no_tiers_hint: String = "Immer gleich schwer: ohne Stufenwahl, Affixe und Bewertung."
 
 @export_group("Detailfenster")
 ## Titel des Reiters mit den Regeln des Kampfes (Angriffe, Phasen, Adds).
@@ -92,6 +107,9 @@ func validate() -> Array[String]:
 		"not_loaded_text": not_loaded_text,
 		"fight_button": fight_button,
 		"hidden_text": hidden_text,
+		"no_tiers_text": no_tiers_text,
+		"no_tiers_badge_text": no_tiers_badge_text,
+		"no_tiers_hint": no_tiers_hint,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -137,6 +155,8 @@ func _find_tile_problems() -> Array[String]:
 	)
 	if tile_min_width_px <= 0:
 		problems.append("tile_min_width_px muss größer als 0 sein (ist %d)." % tile_min_width_px)
+	if tile_record_lines < 1:
+		problems.append("tile_record_lines muss mindestens 1 sein (ist %d)." % tile_record_lines)
 	if portrait_height_px <= 0:
 		problems.append("portrait_height_px muss größer als 0 sein (ist %d)." % portrait_height_px)
 	problems.append_array(

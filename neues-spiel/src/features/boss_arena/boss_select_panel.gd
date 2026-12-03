@@ -4,7 +4,10 @@ extends VBoxContainer
 ## Etappe 5: Bild, Akzentfarbe, Name, höchste freie Stufe, Bilanz, Bewertung), die beim Zeigen
 ## nacheinander erscheinen. Ein Klick auf eine Kachel öffnet das Detailfenster des Bosses (Etappe 6:
 ## Stufenwahl mit Affixen, Belohnung, Stärke und Bewertung nach PRD Balancing-Leiter 7.4, rechts
-## Reiter mit Fähigkeiten, Beute und Stufe). "Kampf beginnen" setzt die gewählte Stufe
+## Reiter mit Fähigkeiten, Beute und Stufe). Oben die Kopfzeile mit Titel und Enzyklopädie-Knopf
+## (Kapitel Bosse); jede Kachel hat eine dritte Zeile und eine Plakette, ein Boss ohne Stufen
+## (Archivar) "Ohne Stufen" und eine neutrale Plakette, und alle sind gleich hoch (PRD
+## GUI-Untermenüs P15). "Kampf beginnen" setzt die gewählte Stufe
 ## (`BossArena.selected_tier`), schließt das Fenster und bittet mit `fullscreen_scene_requested` um
 ## die Arena des Boss; die Hauptszene öffnet sie im ganzen Fenster (call down, signal up).
 ##
@@ -35,7 +38,8 @@ var _shown_boss_id: String = ""
 ## Die Regeln je Boss: Sie hängen nicht vom Spielstand ab und werden einmal gebaut.
 var _rules_by_boss: Dictionary[String, DungeonInfoData] = {}
 
-@onready var _panel: TitledPanel = %Panel
+@onready var _title_label: Label = %TitleLabel
+@onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
 @onready var _intro_label: Label = %IntroLabel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _tiles: HFlowContainer = %Tiles
@@ -43,7 +47,7 @@ var _rules_by_boss: Dictionary[String, DungeonInfoData] = {}
 
 
 func _ready() -> void:
-	_panel.title = ui_config.title
+	_title_label.text = ui_config.title
 	_intro_label.text = ui_config.intro
 	_not_loaded_label.text = ui_config.not_loaded_text
 	_detail_window.setup(ui_config)
@@ -72,6 +76,8 @@ func refresh() -> void:
 		var entry := roster.get_entry(encounter.boss_id)
 		if entry == null or not entry.enabled:
 			continue
+		if _tiles.get_child_count() == 0:
+			_encyclopedia_button.subject_id = EncyclopediaSource.BOSS_PREFIX + encounter.boss_id
 		_add_tile(encounter, entry)
 	if _detail_window.is_open():
 		_show_detail(false)
@@ -91,7 +97,8 @@ func get_detail_window() -> BossDetailWindow:
 
 
 ## Die Kachel des Bosses: Bild mit Akzentfarbe, Name, höchste freie Stufe, Bilanz und deren
-## Bewertung. Ein Klick öffnet sein Detailfenster.
+## Bewertung; ohne Stufen "Ohne Stufen" und eine neutrale Plakette. Ein Klick öffnet sein
+## Detailfenster.
 func _add_tile(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 	var tile := PortraitTileScene.instantiate() as PortraitTile
 	tile.custom_minimum_size.x = ui_config.tile_min_width_px
@@ -104,8 +111,10 @@ func _add_tile(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 		ui_config.portrait_glow_alpha,
 		ui_config.portrait_height_px
 	)
-	var tier_text := ""
-	if encounter.tiers != null:
+	var tier_text := ui_config.no_tiers_text
+	if encounter.tiers == null:
+		tile.show_rating(ui_config.no_tiers_badge_text, ui_config.no_tiers_badge_color)
+	else:
 		var highest := GameState.get_highest_unlocked_boss_tier(encounter.boss_id)
 		tier_text = ui_config.tile_tier_format.format(
 			{"tier": str(highest), "count": str(encounter.tiers.get_tier_count())}
@@ -113,6 +122,7 @@ func _add_tile(encounter: BossEncounterConfig, entry: BossEntry) -> void:
 		var view := _build_tier_view(encounter, highest)
 		tile.show_rating(view.rating_word, view.rating_color)
 	tile.show_texts(encounter.display_name, tier_text, _record_text(encounter.boss_id))
+	tile.reserve_record_lines(ui_config.tile_record_lines)
 	tile.activated.connect(_open_detail.bind(encounter.boss_id))
 
 

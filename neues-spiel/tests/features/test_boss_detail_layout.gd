@@ -7,7 +7,7 @@ extends BossDetailTestCase
 # UI-Größe sichtbar. Tastatur: Startfokus auf "Kampf beginnen" (gesperrt: erster Reiter), Enter
 # startet, Pfeil links/rechts wechselt die Stufe, der Fokus bleibt nach einer Stufenwahl, Reiter per
 # Pfeil und Enter. Der Enzyklopädie-Knopf steht rechts in der Reiterzeile. Der Archivar hat keine
-# Stufen: ohne Gruppe Stufe.
+# Stufen: Die Gruppe Stufe sagt das (P15).
 
 const WARLOCK_ARENA_PATH: String = "res://src/features/boss_arena/boss_arena.tscn"
 
@@ -23,8 +23,11 @@ func _open_free_warlock(cleared_tier: int = 0) -> BossDetailWindow:
 	return _open_with(save_data.with_boss_records(records))
 
 
-func _open_archivist() -> BossDetailWindow:
-	var save_data := SaveFixture.with_staff(SaveData.create_new(game_content), game_content)
+## Das Fenster des Archivars; `has_staff` = false: ohne Stab (Start gesperrt).
+func _open_archivist(has_staff: bool = true) -> BossDetailWindow:
+	var save_data := SaveData.create_new(game_content)
+	if has_staff:
+		save_data = SaveFixture.with_staff(save_data, game_content)
 	var index := 0
 	for encounter in game_content.boss_encounters:
 		if encounter.boss_id == "archivist":
@@ -185,7 +188,7 @@ func test_a_blocked_fight_puts_the_start_focus_on_the_first_tab() -> void:
 # Archivar (ohne Stufen)
 
 
-func test_the_archivist_has_no_tier_group_and_the_arrows_do_nothing() -> void:
+func test_the_archivist_has_no_tier_buttons_and_the_arrows_do_nothing() -> void:
 	var window := _open_archivist()
 	assert_true(window.get_fight_button().has_focus())
 	watch_signals(window)
@@ -194,6 +197,67 @@ func test_the_archivist_has_no_tier_group_and_the_arrows_do_nothing() -> void:
 	_press(&"ui_right")
 
 	assert_eq(_text(window, "Modal/%TitleLabel"), "Der Archivar")
-	assert_false((window.get_node("%TierGroup") as Control).visible)
+	assert_false((window.get_node("%TierStrip") as Control).visible)
 	assert_signal_not_emitted(window, "tier_selected")
 	assert_not_null(window.get_portrait().get_clip())
+
+
+# PRD GUI-Untermenüs P15 (Wunsch von Daniel aus P9): Statt einer leeren Mitte steht in der Gruppe
+# Stufe "Ohne Stufen" mit einer kurzen Erklärung; die Werte einer Stufe (auch die eines vorher
+# gezeigten Bosses) sind verborgen. Ein einzelner Reiter ist kein Reiter: Die Reiterzeile ist
+# verborgen, der Enzyklopädie-Knopf bleibt rechts oben.
+
+
+func test_the_archivist_explains_in_the_tier_group_that_he_has_no_tiers() -> void:
+	var window := _open_free_warlock()
+	_panel.get_tiles()[_archivist_index()].activated.emit()
+
+	var config := _panel.ui_config
+	assert_true((window.get_node("%TierGroup") as Control).visible)
+	assert_false((window.get_node("%TierDetails") as Control).visible, "keine alten Stufenwerte")
+	var no_tiers := window.get_node("%NoTiersLabel") as Label
+	assert_true(no_tiers.visible)
+	assert_eq(no_tiers.text, config.no_tiers_text)
+	var hint := window.get_node("%NoTiersHintLabel") as Label
+	assert_true(hint.visible)
+	assert_eq(hint.text, config.no_tiers_hint)
+
+
+func test_a_boss_with_tiers_hides_the_no_tiers_lines() -> void:
+	var window := _open_free_warlock()
+
+	assert_false((window.get_node("%NoTiersLabel") as Control).visible)
+	assert_false((window.get_node("%NoTiersHintLabel") as Control).visible)
+	assert_true((window.get_node("%TierDetails") as Control).visible)
+
+
+func test_a_single_tab_hides_the_tab_row_but_not_the_encyclopedia_button() -> void:
+	var window := _open_archivist()
+	await wait_process_frames(2)
+
+	var row := window.get_node("%TabRow") as Control
+	var button := window.get_node("%EncyclopediaButton") as Control
+	assert_false((window.get_node("%Tabs") as Control).visible, "ein Reiter ist kein Reiter")
+	assert_true(button.visible)
+	assert_almost_eq(button.get_global_rect().end.x, row.get_global_rect().end.x, 0.5, "rechts")
+
+
+func test_several_tabs_show_the_tab_row() -> void:
+	var window := _open_free_warlock()
+
+	assert_true((window.get_node("%Tabs") as Control).visible)
+
+
+func test_a_blocked_archivist_puts_the_start_focus_on_the_encyclopedia_button() -> void:
+	var window := _open_archivist(false)
+
+	assert_true(window.get_fight_button().disabled)
+	assert_true((window.get_node("%EncyclopediaButton") as Control).has_focus())
+
+
+func _archivist_index() -> int:
+	var tiles := _panel.get_tiles()
+	for index in tiles.size():
+		if tiles[index].get_name_text() == "Der Archivar":
+			return index
+	return -1

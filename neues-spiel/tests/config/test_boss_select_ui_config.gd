@@ -7,7 +7,15 @@ extends GutTest
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CONFIG_PATH: String = "res://src/config/boss_select_ui_config.tres"
 
-const TEXT_PROPERTIES: Array[String] = ["title", "intro", "not_loaded_text", "fight_button"]
+const TEXT_PROPERTIES: Array[String] = [
+	"title",
+	"intro",
+	"not_loaded_text",
+	"fight_button",
+	"no_tiers_text",
+	"no_tiers_badge_text",
+	"no_tiers_hint",
+]
 
 
 func test_all_boss_select_ui_config_files_are_valid() -> void:
@@ -29,6 +37,8 @@ func test_the_real_config_has_the_texts() -> void:
 	assert_eq(config.title, "Boss-Auswahl")
 	assert_eq(config.fight_button, "Kampf beginnen")
 	assert_eq(config.record_format % [5, 2], "Versuche: 5  ·  Siege: 2")
+	assert_eq(config.no_tiers_text, "Ohne Stufen")
+	assert_eq(config.tile_record_lines, 2)
 
 
 func test_every_empty_text_is_rejected() -> void:
@@ -151,3 +161,12 @@ func test_detail_sizes_out_of_range_are_rejected() -> void:
 	assert_string_contains(problems, "detail_info_columns")
 	assert_string_contains(problems, "abilities_tab_title")
 	assert_string_contains(problems, "detail_portrait_zoom")
+
+
+func test_the_tile_needs_at_least_one_record_line() -> void:
+	# PRD GUI-Untermenüs P15: So viele Zeilen hält die Bilanz frei (gleich hohe Kacheln).
+	var config := BossSelectUiConfig.new()
+	config.rating_ui = DungeonUiConfig.new()
+
+	config.tile_record_lines = 0
+	assert_string_contains(" ".join(config.validate()), "tile_record_lines")

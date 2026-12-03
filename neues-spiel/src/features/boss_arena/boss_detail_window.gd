@@ -14,10 +14,12 @@ extends Control
 ## PRD GUI-Untermenüs P9 (wie das Dungeon-Detail, P8): Die linke Spalte hat drei Gruppen. Der Kopf
 ## (Bild, Bilanz) und die Aktion (Sperrhinweis, "Kampf beginnen") stehen fest; dazwischen scrollt
 ## bei Bedarf die Gruppe Stufe, damit "Kampf beginnen" bei jeder UI-Größe ohne Scrollen sichtbar
-## bleibt. Ohne Stufen (Archivar) fehlt die Gruppe. Pfeil links/rechts wechselt die Stufe, solange
-## "Kampf beginnen" oder ein Stufenknopf den Fokus hat; nach einer Stufenwahl bleibt der Fokus auf
-## dem Knopf der Stufe. Beim Öffnen hat "Kampf beginnen" den Fokus, ist der Kampf gesperrt, der
-## erste Reiter. Der Enzyklopädie-Knopf steht rechts in der Reiterzeile.
+## bleibt. Ohne Stufen (Archivar) sagt die Gruppe das statt der Stufenwerte (P15). Pfeil
+## links/rechts wechselt die Stufe, solange "Kampf beginnen" oder ein Stufenknopf den Fokus hat;
+## nach einer Stufenwahl bleibt der Fokus auf dem Knopf der Stufe. Beim Öffnen hat "Kampf
+## beginnen" den Fokus, ist der Kampf gesperrt, der erste Reiter. Der Enzyklopädie-Knopf steht
+## rechts in der Reiterzeile; bei nur einem Reiter ist die Reiterzeile verborgen, der Knopf bleibt
+## rechts oben und hat bei gesperrtem Kampf den Fokus (P15: ein einzelner Reiter ist kein Reiter).
 
 ## Der Spieler hat diese Stufe gewählt.
 signal tier_selected(tier: int)
@@ -43,9 +45,11 @@ var _pages: Array[TabPage] = []
 @onready var _left: Control = %Left
 @onready var _portrait: PortraitView = %Portrait
 @onready var _record_label: Label = %RecordLabel
-@onready var _tier_group: Control = %TierGroup
 @onready var _tier_heading: Label = %TierHeading
 @onready var _tier_strip: HFlowContainer = %TierStrip
+@onready var _tier_details: Control = %TierDetails
+@onready var _no_tiers_label: Label = %NoTiersLabel
+@onready var _no_tiers_hint_label: Label = %NoTiersHintLabel
 @onready var _scaling_label: Label = %ScalingLabel
 @onready var _affixes: HFlowContainer = %Affixes
 @onready var _reward_label: Label = %RewardLabel
@@ -78,6 +82,8 @@ func setup(ui_config: BossSelectUiConfig) -> void:
 	_portrait.custom_minimum_size = Vector2.ONE * ui_config.detail_portrait_size_px
 	_info_panel.column_count = ui_config.detail_info_columns
 	_tier_heading.text = ui_config.tier_label
+	_no_tiers_label.text = ui_config.no_tiers_text
+	_no_tiers_hint_label.text = ui_config.no_tiers_hint
 	_fight_button.text = ui_config.fight_button
 
 
@@ -99,13 +105,16 @@ func show_boss(boss_name: String, record_text: String, entry: BossEntry) -> void
 
 
 ## Die Stufenknöpfe: 1 bis `tier_count`, wählbar bis `highest_unlocked`, `selected` gedrückt. Mit
-## nur einer Stufe bleiben die Knöpfe verborgen, ohne Stufen (0) die ganze Gruppe Stufe. Hatte ein
+## nur einer Stufe bleiben die Knöpfe verborgen; ohne Stufen (0) steht statt Knöpfen und Werten
+## "Ohne Stufen" mit einer Erklärung in der Gruppe Stufe. Hatte ein
 ## Stufenknopf den Fokus, bekommt ihn der Knopf der gewählten Stufe (die Knöpfe sind neu).
 func show_tiers(tier_count: int, highest_unlocked: int, selected: int) -> void:
 	_selected_tier = selected
 	_highest_unlocked_tier = highest_unlocked
-	_tier_group.visible = tier_count > 0
 	_tier_strip.visible = tier_count > 1
+	_tier_details.visible = tier_count > 0
+	_no_tiers_label.visible = tier_count == 0
+	_no_tiers_hint_label.visible = tier_count == 0
 	var focus_owner := get_viewport().gui_get_focus_owner()
 	var had_tier_focus := focus_owner != null and _tier_strip.is_ancestor_of(focus_owner)
 	for old_button in _tier_strip.get_children():
@@ -161,6 +170,7 @@ func show_pages(rules: DungeonInfoData, tier_info: DungeonInfoData, animated: bo
 			_pages.append(_page(tier_info, [category] as Array[InfoSection.Category]))
 			titles.append(_info_panel.texts.get_category_label(category))
 	_tabs.set_tabs(titles)
+	_tabs.visible = titles.size() > 1
 	_show_page(_tabs.get_selected(), animated)
 
 
@@ -171,10 +181,12 @@ func open() -> void:
 	_modal.open()
 	_portrait.set_playing(not InterfaceService.is_motion_reduced())
 	var tab_buttons := _tabs.get_tab_buttons()
-	if _fight_button.disabled and not tab_buttons.is_empty():
+	if not _fight_button.disabled:
+		_fight_button.grab_focus()
+	elif _tabs.visible and not tab_buttons.is_empty():
 		tab_buttons[0].grab_focus()
 	else:
-		_fight_button.grab_focus()
+		_encyclopedia_button.grab_focus()
 
 
 func close() -> void:
