@@ -216,8 +216,8 @@ func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
 	hit.is_burn = true
 	hit.has_element_factor = true
 	hit.element = Element.Kind.FIRE
-	hit.lifesteal_coefficient = enemy.burn.lifesteal_coefficient
-	hit.source_ability_id = enemy.burn.source_ability_id
+	hit.lifesteal_coefficient = enemy.conditions.burn.lifesteal_coefficient
+	hit.source_ability_id = enemy.conditions.burn.source_ability_id
 	return hit
 
 
@@ -273,19 +273,26 @@ func _reap_dead() -> Array[EnemyDeath]:
 	return deaths
 
 
-## Lauffeuer: Der Brand jedes Gestorbenen springt auf seine nächsten Nachbarn.
+## Lauffeuer: Der Brand jedes Gestorbenen springt auf seine nächsten Nachbarn. Sein Schaden je
+## Takt enthält die Feuer-Resistenz des Toten; am Nachbarn gilt dessen eigene.
 func _spread_burns(dying: Array[DungeonEnemy]) -> void:
 	for dead in dying:
-		if not dead.burn.is_burning() or dead.burn.spread_count <= 0:
+		var burn := dead.conditions.burn
+		if not burn.is_burning() or burn.spread_count <= 0:
 			continue
 		var near: Array[DungeonEnemy] = []
 		for enemy in _enemies:
 			var distance := enemy.position.distance_to(dead.position)
-			if distance - enemy.get_hitbox_radius() <= dead.burn.spread_radius_px:
+			if distance - enemy.get_hitbox_radius() <= burn.spread_radius_px:
 				near.append(enemy)
 		near.sort_custom(_is_nearer.bind(dead.position))
-		for enemy: DungeonEnemy in near.slice(0, dead.burn.spread_count):
-			enemy.burn.catch_from(dead.burn)
+		for enemy: DungeonEnemy in near.slice(0, burn.spread_count):
+			enemy.conditions.burn.catch_from(burn, _get_fire_factor(enemy) / _get_fire_factor(dead))
+
+
+## Der Elementfaktor eines Feuer-Treffers an diesem Gegner (Schwäche oder Resistenz).
+func _get_fire_factor(enemy: DungeonEnemy) -> float:
+	return ElementResistances.get_factor_of(enemy.get_def().resistances, Element.Kind.FIRE)
 
 
 func _is_nearer(first: DungeonEnemy, second: DungeonEnemy, center: Vector2) -> bool:

@@ -111,9 +111,8 @@ func test_an_enemy_without_resistances_takes_full_damage() -> void:
 
 func test_a_burn_tick_gets_no_second_element_factor() -> void:
 	var enemy := _spawn(ElementResistances.create(-25.0, 0.0, 0.0))
-	var burn := BurnEffect.new()
-	var talents := AbilityEffectTally.from_effects([burn] as Array[AbilityUpgradeEffect])
-	enemy.burn.ignite(talents.fireball_talents, 100.0, AbilityHit.SOURCE_FIREBALL)
+	var status := StatusParams.create_burn(3000.0, 15.0, 500.0, 0.1, Color.WHITE)
+	enemy.conditions.burn.ignite(status, 100.0, AbilityHit.SOURCE_FIREBALL)
 	var step := _horde.update(
 		1000.0,
 		CircleHitbox.create(Vector2(2500.0, 1500.0), 10.0),

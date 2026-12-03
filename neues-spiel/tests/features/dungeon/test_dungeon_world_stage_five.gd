@@ -44,9 +44,19 @@ func test_the_firewave_has_no_second_pulse_below_stage_five() -> void:
 
 	world.run_frame(FRAME_S)
 	var after_first := enemy.hp
+	# Der erste Puls legt den Brand auf (Feuer, PRD Elemente und Zustände 6.2): ein Takt fällt in
+	# die halbe Sekunde, ein zweiter Puls nicht.
+	var status := game_content.dungeon.status_effects
+	var one_burn_tick := (
+		(1000000.0 - after_first)
+		* status.burn_base_damage_per_s_percent
+		/ 100.0
+		* status.burn_tick_ms
+		/ 1000.0
+	)
 	world.run_frame(0.5)
 
-	assert_eq(enemy.hp, after_first)
+	assert_almost_eq(after_first - enemy.hp, one_burn_tick, 0.0001)
 
 
 func test_enemies_in_the_cloak_take_more_damage_from_everything_at_stage_five() -> void:

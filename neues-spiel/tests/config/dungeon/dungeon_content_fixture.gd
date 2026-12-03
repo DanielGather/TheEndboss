@@ -60,6 +60,7 @@ static func build_content() -> DungeonContent:
 	content.upgrade_pool = UpgradePoolConfig.new()
 	content.stat_weights = DungeonStatWeights.new()
 	content.lifesteal_rules = LifestealRules.new()
+	content.status_effects = StatusEffectConfig.new()
 	content.drop_display = DropDisplayConfig.new()
 	content.info_ui = DungeonInfoUiConfig.new()
 	content.pity_rules = load(PITY_RULES_PATH) as PityRulesConfig

@@ -140,11 +140,13 @@ func test_a_burning_enemy_takes_its_ticks_and_a_kill_by_the_burn_counts_for_the_
 	var enemy := _enemy(20.0)
 	var hit := AbilityHit.create(str(enemy.id), 10.0)
 	hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	hit.element = Element.Kind.FIRE
 	hit.talents = FireballTalents.new()
-	hit.talents.set_burn(3000.0, 100.0, 500.0, 0.1, Color.RED)
+	# Grundwert der echten Config (5 %) plus Zuschlag 95 % = 100 % pro s, also 5 je Takt.
+	hit.talents.set_burn(100.0 - game_content.dungeon.status_effects.burn_base_damage_per_s_percent)
 
 	_world._apply_hits([hit] as Array[AbilityHit])
-	assert_true(enemy.burn.is_burning())
+	assert_true(enemy.conditions.burn.is_burning())
 	for _frame in 120:
 		play_frames(_world, 1)
 		if _world.get_horde().get_alive_count() == 0:

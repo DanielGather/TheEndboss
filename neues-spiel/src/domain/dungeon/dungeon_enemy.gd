@@ -41,8 +41,8 @@ var tinder_percent_per_stack: float = 0.0
 var tinder_wait_ms: float = 0.0
 ## Aufprall (Feuerball-Talent): so lange nimmt er keinen weiteren (ms).
 var impact_cooldown_ms: float = 0.0
-## Der Brand (Feuerball-Talent); brennt nicht, solange keiner ihn entzündet hat.
-var burn: EnemyBurn = EnemyBurn.new()
+## Die Zustände aus den Elementen (Brand).
+var conditions: EnemyConditions = EnemyConditions.new()
 ## Ascheschleier, Gegenwind und Brennpunkt (Feuerball-Talente).
 var marks: EnemyTalentMarks = EnemyTalentMarks.new()
 
@@ -139,13 +139,13 @@ func advance_conditions(delta_ms: float) -> float:
 	tinder_wait_ms = maxf(0.0, tinder_wait_ms - delta_ms)
 	impact_cooldown_ms = maxf(0.0, impact_cooldown_ms - delta_ms)
 	marks.advance(delta_ms)
-	return burn.advance(delta_ms)
+	return conditions.advance(delta_ms)
 
 
 ## Der Farbton seiner Zustände: brennend vor versengt, sonst Weiß.
 func get_condition_tint() -> Color:
-	if burn.is_burning():
-		return burn.tint
+	if conditions.burn.is_burning():
+		return conditions.burn.tint
 	if is_scorched():
 		return scorch_tint
 	return Color.WHITE

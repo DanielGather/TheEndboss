@@ -112,24 +112,26 @@ func test_the_burn_of_a_dead_enemy_jumps_to_its_two_nearest_neighbours_once() ->
 	var second := _enemy_at(horde, Vector2(440.0, 500.0))
 	var third := _enemy_at(horde, Vector2(500.0, 620.0))
 	var far := _enemy_at(horde, Vector2(1500.0, 500.0))
-	dead.burn.ignite(
-		_talents([BurnEffect.new(), SpreadingFireEffect.new()] as Array[AbilityUpgradeEffect]),
-		100.0,
-		AbilityHit.SOURCE_FIREBALL
+	var hit := AbilityHit.create(str(dead.id), 100.0)
+	hit.element = Element.Kind.FIRE
+	hit.talents = _talents(
+		[BurnEffect.new(), SpreadingFireEffect.new()] as Array[AbilityUpgradeEffect]
 	)
-	var damage_per_tick := dead.burn.damage_per_tick
+	var status := StatusParams.for_hit(StatusEffectConfig.new(), hit)
+	dead.conditions.burn.ignite(status, 100.0, AbilityHit.SOURCE_FIREBALL)
+	var damage_per_tick := dead.conditions.burn.damage_per_tick
 	horde.apply_damage(dead.id, 999999.0, AbilityHit.SOURCE_FIREBALL)
 
 	horde._reap_dead()
 
-	assert_true(near.burn.is_burning() and second.burn.is_burning())
-	assert_false(third.burn.is_burning() or far.burn.is_burning())
-	assert_almost_eq(near.burn.damage_per_tick, damage_per_tick, 0.0001)
-	assert_eq(near.burn.source_ability_id, AbilityHit.SOURCE_FIREBALL)
+	assert_true(near.conditions.burn.is_burning() and second.conditions.burn.is_burning())
+	assert_false(third.conditions.burn.is_burning() or far.conditions.burn.is_burning())
+	assert_almost_eq(near.conditions.burn.damage_per_tick, damage_per_tick, 0.0001)
+	assert_eq(near.conditions.burn.source_ability_id, AbilityHit.SOURCE_FIREBALL)
 
 	horde.apply_damage(near.id, 999999.0, AbilityHit.SOURCE_FIREBALL)
 	horde._reap_dead()
-	assert_false(third.burn.is_burning(), "ein übergesprungener springt nicht weiter")
+	assert_false(third.conditions.burn.is_burning(), "ein übergesprungener springt nicht weiter")
 
 
 # Rückenwind

@@ -129,8 +129,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 var last_ember_format: String = "Unter {hp} % Leben: +{damage} % Schaden, +{lifesteal} % Lebensraub"
 ## Stärke von "Feuertanz"; Platzhalter `{percent}`.
 @export var fire_dance_format: String = "In Bewegung: −{percent} % Abklingzeit"
-## Brand; Platzhalter `{seconds}` (Dauer) und `{percent}` (Schaden je Sekunde).
-@export var burn_format: String = "Gegner brennen {seconds} s lang, {percent} % Schaden pro s"
+## Brand (Zuschlag auf den Brand der Feuerbälle); Platzhalter `{percent}` (Zuschlag je Sekunde).
+@export var burn_format: String = "Brand der Feuerbälle +{percent} % des Treffers pro s"
 ## Bumerang; Platzhalter `{percent}` (Schaden auf dem Rückweg).
 @export var boomerang_format: String = "Kehrt um und trifft auf dem Rückweg mit {percent} % Schaden"
 ## Sonnenfeuer; Platzhalter `{size}` (Faktor Größe), `{speed}` (weniger Tempo in Prozent) und
@@ -499,13 +499,8 @@ func describe_fire_dance(cooldown_percent: float) -> String:
 	)
 
 
-func describe_burn(duration_ms: float, damage_per_s_percent: float) -> String:
-	return burn_format.format(
-		{
-			"seconds": format_number(duration_ms / 1000.0),
-			"percent": format_number(damage_per_s_percent)
-		}
-	)
+func describe_burn(bonus_damage_per_s_percent: float) -> String:
+	return burn_format.format({"percent": format_number(bonus_damage_per_s_percent)})
 
 
 func describe_boomerang(return_damage_percent: float) -> String:
@@ -620,7 +615,7 @@ func validate() -> Array[String]:
 		"afterglow_format": PackedStringArray(["percent"]),
 		"last_ember_format": PackedStringArray(["hp", "damage", "lifesteal"]),
 		"fire_dance_format": PackedStringArray(["percent"]),
-		"burn_format": PackedStringArray(["seconds", "percent"]),
+		"burn_format": PackedStringArray(["percent"]),
 		"boomerang_format": PackedStringArray(["percent"]),
 		"sunfire_format": PackedStringArray(["size", "speed", "cooldown"]),
 		"shatter_format": PackedStringArray(["count", "percent"]),

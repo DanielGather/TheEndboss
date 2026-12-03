@@ -208,9 +208,8 @@ func test_burn_ticks_are_fire() -> void:
 	var horde := EnemyHorde.new()
 	var rng := RandomNumberGenerator.new()
 	var enemy := horde.spawn(EnemyFixture.build_melee(), Vector2(500.0, 500.0), rng)
-	var burn := BurnEffect.new()
-	var talents := AbilityEffectTally.from_effects([burn] as Array[AbilityUpgradeEffect])
-	enemy.burn.ignite(talents.fireball_talents, 100.0, AbilityHit.SOURCE_FIREBALL)
+	var status := StatusParams.create_burn(3000.0, 15.0, 500.0, 0.1, Color.WHITE)
+	enemy.conditions.burn.ignite(status, 100.0, AbilityHit.SOURCE_FIREBALL)
 
 	var step := horde.update(
 		1000.0,
