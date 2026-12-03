@@ -115,7 +115,7 @@ func test_a_burning_enemy_glows_in_the_burn_tint_before_the_scorch_tint() -> voi
 	assert_eq(enemy.get_condition_tint(), Color.WHITE)
 	enemy.scorch(talents)
 	assert_eq(enemy.get_condition_tint(), Color.YELLOW)
-	enemy.conditions.apply(_status(), 100.0, &"fireball")
+	enemy.conditions.apply(_status(), 100.0, &"fireball", 10.0, false)
 	assert_eq(enemy.get_condition_tint(), Color.RED)
 
 

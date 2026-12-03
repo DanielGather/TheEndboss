@@ -1,10 +1,9 @@
 class_name StatusEffectConfig
 extends Resource
 ## Die Zustände der Elemente im Dungeon (PRD Elemente und Zustände 6): Jeder Treffer mit einem
-## Element legt dessen Zustand auf den Gegner. Bisher steht hier der Brand (Feuer); Unterkühlung,
-## Einfrieren und Schock folgen mit eigenen Gruppen. Die Feuerball-Talente verstärken den Brand des
-## Feuerballs (`BurnEffect`, `SpreadingFireEffect`), die fertigen Zahlen eines Treffers trägt
-## `StatusParams`.
+## Element legt dessen Zustand auf den Gegner: Feuer den Brand, Frost Kälte (Unterkühlung bis zum
+## Einfrieren), Blitz den Schock. Die Feuerball-Talente verstärken den Brand des Feuerballs
+## (`BurnEffect`, `SpreadingFireEffect`), die fertigen Zahlen eines Treffers trägt `StatusParams`.
 
 @export_group("Brand")
 ## Wie lange ein Gegner nach dem letzten Feuer-Treffer brennt, in Millisekunden (größer als 0).
@@ -21,6 +20,47 @@ extends Resource
 ## Farbton des brennenden Gegners (mal das Bild, Weiß = unverändert); Rückfall, bis der Zustand
 ## eine eigene Optik hat.
 @export var burn_tint: Color = Color(1.0, 0.55, 0.3)
+
+@export_group("Unterkühlung")
+## Wie schnell Frost-Treffer die Kälte (0 bis 100) füllen: Kälte = Schaden / maximales Leben des
+## Gegners × dieser Wert (größer als 0). Beispiel: 250 = 40 % seines Lebens als Frostschaden füllen
+## die Kälte ganz und frieren ihn ein.
+@export var chill_buildup_factor: float = 250.0
+## So viel Prozent langsamer ist ein Gegner bei voller Kälte, anteilig darunter (0 bis 100).
+## Mit Gegenwind gilt die stärkere Verlangsamung. Beispiel: 40 = bei Kälte 50 20 % langsamer.
+@export var chill_max_slow_percent: float = 40.0
+## So lange nach dem letzten Frost-Treffer bleibt die Kälte stehen, in Millisekunden (0 oder mehr).
+@export var chill_decay_delay_ms: float = 1000.0
+## Danach sinkt die Kälte um so viel je Sekunde (größer als 0). Beispiel: 25 = volle Kälte ist
+## nach 4 s weg.
+@export var chill_decay_per_s: float = 25.0
+## Farbton des unterkühlten Gegners (mal das Bild, Weiß = unverändert); Rückfall, bis der Zustand
+## eine eigene Optik hat.
+@export var chill_tint: Color = Color(0.78, 0.97, 1.0)
+
+@export_group("Einfrieren")
+## So lange steht ein eingefrorener Gegner still und greift nicht an, in Millisekunden (größer als
+## 0); ein laufender Angriff pausiert. Beispiel: 1500 = 1,5 s.
+@export var freeze_duration_ms: float = 1500.0
+## Elite sind nur so viel mal so lange eingefroren (größer als 0, höchstens 1). Beispiel: 0,5 = halb
+## so lange.
+@export var freeze_elite_duration_factor: float = 0.5
+## Nach dem Auftauen nimmt der Gegner so lange keine Kälte an, in Millisekunden (0 oder mehr); so
+## lässt er sich nicht dauerhaft einfrieren.
+@export var freeze_immunity_ms: float = 4000.0
+## Farbton des eingefrorenen Gegners (mal das Bild); Rückfall, bis der Zustand eine eigene Optik
+## hat.
+@export var freeze_tint: Color = Color(0.55, 0.92, 1.0)
+
+@export_group("Schock")
+## So lange bleibt ein Gegner nach dem letzten Blitz-Treffer geschockt, in Millisekunden (größer als
+## 0). Beispiel: 4000 = 4 s.
+@export var shock_duration_ms: float = 4000.0
+## So viel Prozent mehr Schaden machen kritische Treffer (jedes Elements) auf einen geschockten
+## Gegner (größer als 0). Der Treffer, der den Schock auflegt, hat noch nichts davon.
+@export var shock_crit_damage_bonus_percent: float = 25.0
+## Farbton des geschockten Gegners (mal das Bild); Rückfall, bis der Zustand eine eigene Optik hat.
+@export var shock_tint: Color = Color(1.0, 0.95, 0.5)
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -45,4 +85,40 @@ func validate() -> Array[String]:
 			"burn_lifesteal_coefficient", burn_lifesteal_coefficient, 0.0, 1.0
 		)
 	)
+	problems.append_array(_find_cold_and_shock_problems())
+	return problems
+
+
+## Unterkühlung, Einfrieren und Schock.
+func _find_cold_and_shock_problems() -> Array[String]:
+	var problems: Array[String] = []
+	for positive_name: String in [
+		"chill_buildup_factor",
+		"chill_decay_per_s",
+		"freeze_duration_ms",
+		"freeze_elite_duration_factor",
+		"shock_duration_ms",
+		"shock_crit_damage_bonus_percent",
+	]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(positive_name, float(get(positive_name)))
+		)
+	for non_negative_name: String in ["chill_decay_delay_ms", "freeze_immunity_ms"]:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(
+				non_negative_name, float(get(non_negative_name))
+			)
+		)
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"chill_max_slow_percent", chill_max_slow_percent, 0.0, 100.0
+		)
+	)
+	if freeze_elite_duration_factor > 1.0:
+		problems.append(
+			(
+				"freeze_elite_duration_factor darf höchstens 1 sein (ist %s)."
+				% freeze_elite_duration_factor
+			)
+		)
 	return problems

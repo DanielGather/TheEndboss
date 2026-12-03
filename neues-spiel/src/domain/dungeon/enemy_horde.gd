@@ -163,6 +163,9 @@ func update(
 	var debuffs: Array[HealingReductionDef] = []
 	var melee_attacker_ids: Array[String] = []
 	for enemy in _enemies:
+		# Eingefroren greift er nicht an; ein laufender Angriff pausiert.
+		if enemy.conditions.chill.is_frozen():
+			continue
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
 		var damage_factor := enemy.marks.get_damage_factor(enemy.is_scorched())
 		var attack_damage := PlayerHitFilter.apply(

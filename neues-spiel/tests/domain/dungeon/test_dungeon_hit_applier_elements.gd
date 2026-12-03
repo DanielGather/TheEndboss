@@ -88,14 +88,15 @@ func test_a_hit_on_a_resistance_deals_less_and_shows_the_resistance() -> void:
 func test_a_neutral_element_and_a_hit_without_element_deal_full_damage() -> void:
 	var enemy := _spawn(ElementResistances.create(-25.0, 25.0, 0.0))
 
-	_apply(_hit(enemy, Element.Kind.LIGHTNING))
+	# Der Krit zuerst: Nach dem Blitz-Treffer wäre der Gegner geschockt (Etappe 4).
 	_apply(_hit(enemy, Element.Kind.NONE, true))
+	_apply(_hit(enemy, Element.Kind.LIGHTNING))
 
 	assert_eq(_numbers.amounts, [10.0, 10.0] as Array[float])
 	assert_eq(
 		_numbers.kinds,
 		(
-			[DamageNumberKind.Kind.DUNGEON_NORMAL, DamageNumberKind.Kind.DUNGEON_CRIT]
+			[DamageNumberKind.Kind.DUNGEON_CRIT, DamageNumberKind.Kind.DUNGEON_NORMAL]
 			as Array[DamageNumberKind.Kind]
 		)
 	)

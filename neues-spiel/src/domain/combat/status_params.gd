@@ -2,10 +2,10 @@ class_name StatusParams
 extends RefCounted
 ## Die fertigen Zahlen des Zustands, den ein Treffer auflegt (PRD Elemente und Zustände 6.1): die
 ## Grundwerte aus der `StatusEffectConfig`, dazu die Zuschläge der Quelle (Feuerball-Talente
-## "Brand" und "Lauffeuer"). So hängt der Zustand am Gegner nicht an den Talenten. Bisher nur der
-## Brand (Feuer). Nach `create_burn` nie verändert.
+## "Brand" und "Lauffeuer"). So hängt der Zustand am Gegner nicht an den Talenten. Feuer legt den
+## Brand auf, Frost Kälte, Blitz den Schock. Nach `create_*` nie verändert.
 
-## Das Element des Zustands (FIRE = Brand).
+## Das Element des Zustands (FIRE = Brand, FROST = Kälte, LIGHTNING = Schock).
 var element: Element.Kind = Element.Kind.NONE
 ## Brand: wie lange der Gegner brennt (ms).
 var duration_ms: float = 0.0
@@ -20,6 +20,13 @@ var tint: Color = Color.WHITE
 ## Lauffeuer: auf so viele Nachbarn in `spread_radius_px` springt der Brand beim Tod; 0 = gar nicht.
 var spread_count: int = 0
 var spread_radius_px: float = 0.0
+## Kälte: Kälte je Treffer = Schaden / maximales Leben des Gegners × dieser Wert.
+var chill_buildup_factor: float = 0.0
+## Schock: so viel Prozent mehr Schaden machen Krits auf den geschockten Gegner.
+var shock_crit_damage_bonus_percent: float = 0.0
+## Kälte und Schock: die übrigen Regeln aus der Config (Verlangsamung, Abklingen, Einfrieren, Dauer,
+## Farbtöne), die keine Quelle verändert.
+var rules: StatusEffectConfig = null
 
 
 static func create_burn(
@@ -43,12 +50,45 @@ static func create_burn(
 	return params
 
 
-## Der Zustand, den dieser Treffer auflegt, oder `null`, wenn er keinen auflegt: Nur Feuer legt
-## bisher etwas auf (den Brand); Takte (`is_burn`: Brand, Feuerpfützen, Aschefelder) legen nichts
-## auf. Die Feuerball-Talente des Treffers verstärken den Brand (Zuschlag) und lassen ihn springen.
+## Kälte (Frost) mit diesem Faktor und den Regeln aus `config`.
+static func create_chill(config: StatusEffectConfig, buildup_factor: float) -> StatusParams:
+	var params := StatusParams.new()
+	params.element = Element.Kind.FROST
+	params.chill_buildup_factor = buildup_factor
+	params.rules = config
+	return params
+
+
+## Schock (Blitz) mit diesem Krit-Zuschlag und den Regeln aus `config`.
+static func create_shock(
+	config: StatusEffectConfig, crit_damage_bonus_percent: float
+) -> StatusParams:
+	var params := StatusParams.new()
+	params.element = Element.Kind.LIGHTNING
+	params.shock_crit_damage_bonus_percent = crit_damage_bonus_percent
+	params.rules = config
+	return params
+
+
+## Der Zustand, den dieser Treffer auflegt, oder `null`, wenn er keinen auflegt: Feuer den Brand,
+## Frost Kälte, Blitz den Schock; Treffer ohne Element und Takte (`is_burn`: Brand, Feuerpfützen,
+## Aschefelder) nichts. Die Feuerball-Talente des Treffers verstärken den Brand (Zuschlag) und
+## lassen ihn springen.
 static func for_hit(config: StatusEffectConfig, hit: AbilityHit) -> StatusParams:
-	if hit.is_burn or hit.element != Element.Kind.FIRE:
+	if hit.is_burn:
 		return null
+	match hit.element:
+		Element.Kind.FROST:
+			return create_chill(config, config.chill_buildup_factor)
+		Element.Kind.LIGHTNING:
+			return create_shock(config, config.shock_crit_damage_bonus_percent)
+		Element.Kind.FIRE:
+			return _burn_for_hit(config, hit)
+	return null
+
+
+## Der Brand eines Feuer-Treffers: Grundwert plus Zuschlag und Lauffeuer der Feuerball-Talente.
+static func _burn_for_hit(config: StatusEffectConfig, hit: AbilityHit) -> StatusParams:
 	var percent := config.burn_base_damage_per_s_percent
 	var spread_count := 0
 	var spread_radius_px := 0.0

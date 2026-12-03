@@ -30,11 +30,11 @@ static func create(
 
 ## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel und versengte
 ## Gegner nehmen mehr Schaden (`CloakVulnerability`, `DungeonEnemy.get_damage_taken_factor`), danach
-## wirkt der Elementfaktor (Schwäche oder Resistenz, außer bei Brand-Takten). Nach
-## dem Schaden wirken die Talente des Treffers (Versengen), der Zustand seines Elements (Brand, mit
-## den Zuschlägen der Talente), dann Rückstoß. Ein Treffer ohne
-## Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt die Heilung durch Lebensraub
-## zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
+## wirkt der Elementfaktor (Schwäche oder Resistenz, außer bei Brand-Takten), dann der Schock (ein
+## Krit auf einen geschockten Gegner macht mehr). Nach dem Schaden wirken die Talente des Treffers
+## (Versengen), der Zustand seines Elements (Brand mit den Zuschlägen der Talente, Kälte, Schock),
+## dann Rückstoß. Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt
+## die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
@@ -68,6 +68,7 @@ func apply(
 					enemy.get_def().resistances, hit.element
 				)
 			amount *= element_factor
+			amount *= enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_numbers.show_number(
@@ -101,8 +102,9 @@ func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vec
 	return true
 
 
-## Versengen, der Zustand des Elements (Brand aus dem angerichteten Schaden `amount`) und Rückstoß
-## des Treffers am noch lebenden Gegner. Gibt die Treffer eines Aufpralls zurück.
+## Versengen, der Zustand des Elements (Brand und Kälte aus dem angerichteten Schaden `amount`,
+## Kälte im Verhältnis zum Leben des Gegners) und Rückstoß des Treffers am noch lebenden Gegner.
+## Gibt die Treffer eines Aufpralls zurück.
 func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Array[AbilityHit]:
 	if enemy.is_dying():
 		return [] as Array[AbilityHit]
@@ -111,7 +113,9 @@ func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Arra
 		enemy.marks.on_hit(hit.talents)
 	var status := StatusParams.for_hit(_content.status_effects, hit)
 	if status != null:
-		enemy.conditions.apply(status, amount, hit.source_ability_id)
+		enemy.conditions.apply(
+			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
+		)
 	var position_before := enemy.position
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:

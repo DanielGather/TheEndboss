@@ -1,0 +1,83 @@
+class_name EnemyChill
+extends RefCounted
+## Unterkühlung und Einfrieren eines Gegners (PRD Elemente und Zustände 6.3): Frost-Treffer füllen
+## die Kälte (0 bis `MAX_CHILL`) im Verhältnis zu seinem Leben
+## (`StatusParams.chill_buildup_factor`), viele schwache Treffer also so viel wie ein gleich großer.
+## Kälte macht anteilig langsamer; nach einer Pause ohne Frost-Treffer sinkt sie. Bei voller Kälte
+## ist er eingefroren (steht, greift nicht an), danach ist die Kälte 0 und er nimmt eine Zeit lang
+## keine an. Elite sind kürzer eingefroren. Zustand eines Laufs.
+
+## Volle Kälte: Hier friert der Gegner ein (die Skala aus PRD 6.3, kein Spielwert).
+const MAX_CHILL: float = 100.0
+
+## Die Kälte, 0 bis `MAX_CHILL`.
+var chill: float = 0.0
+## Wie lange er noch eingefroren ist (ms); 0 = nicht eingefroren.
+var freeze_remaining_ms: float = 0.0
+## Wie lange er nach dem Auftauen noch keine Kälte annimmt (ms).
+var immunity_remaining_ms: float = 0.0
+
+## Die Regeln des letzten Frost-Treffers (Verlangsamung, Abklingen, Einfrieren, Farbtöne).
+var _rules: StatusEffectConfig = null
+var _since_frost_hit_ms: float = 0.0
+
+
+## Ist er unterkühlt (Kälte über 0, nicht eingefroren)?
+func is_chilled() -> bool:
+	return chill > 0.0 and not is_frozen()
+
+
+func is_frozen() -> bool:
+	return freeze_remaining_ms > 0.0
+
+
+## Ein Frost-Treffer mit dem angerichteten Schaden `hit_damage` (nach allen Faktoren) an einem
+## Gegner mit `max_hp` Leben. Eingefroren oder kurz nach dem Auftauen nimmt er keine Kälte an.
+func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool) -> void:
+	if is_frozen() or immunity_remaining_ms > 0.0:
+		return
+	_rules = status.rules
+	_since_frost_hit_ms = 0.0
+	chill = minf(MAX_CHILL, chill + hit_damage / max_hp * status.chill_buildup_factor)
+	if chill < MAX_CHILL:
+		return
+	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0
+	freeze_remaining_ms = _rules.freeze_duration_ms * elite_factor
+
+
+## Faktor auf sein Tempo: eingefroren 0, sonst anteilig zur Kälte langsamer.
+func get_speed_factor() -> float:
+	if is_frozen():
+		return 0.0
+	if _rules == null:
+		return 1.0
+	return 1.0 - chill / MAX_CHILL * _rules.chill_max_slow_percent / 100.0
+
+
+## Farbton: eingefroren oder unterkühlt aus den Regeln, sonst Weiß.
+func get_tint() -> Color:
+	if is_frozen():
+		return _rules.freeze_tint
+	if is_chilled():
+		return _rules.chill_tint
+	return Color.WHITE
+
+
+## Lässt Einfrieren, Sperre und Abklingen laufen (das gedeckelte Delta in Millisekunden); ein langes
+## Bild taut auf und zählt den Rest schon für die Sperre.
+func advance(delta_ms: float) -> void:
+	var remaining_ms := delta_ms
+	if is_frozen():
+		freeze_remaining_ms -= remaining_ms
+		if freeze_remaining_ms > 0.0:
+			return
+		remaining_ms = -freeze_remaining_ms
+		freeze_remaining_ms = 0.0
+		chill = 0.0
+		immunity_remaining_ms = _rules.freeze_immunity_ms
+	immunity_remaining_ms = maxf(0.0, immunity_remaining_ms - remaining_ms)
+	if chill <= 0.0:
+		return
+	_since_frost_hit_ms += remaining_ms
+	var decaying_ms := clampf(_since_frost_hit_ms - _rules.chill_decay_delay_ms, 0.0, remaining_ms)
+	chill = maxf(0.0, chill - _rules.chill_decay_per_s * decaying_ms / 1000.0)

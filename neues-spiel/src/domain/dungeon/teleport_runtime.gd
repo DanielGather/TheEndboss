@@ -2,7 +2,8 @@ class_name TeleportRuntime
 extends AffixRuntime
 ## Der Takt des Affixes "Teleportierend": Alle `interval_sec` wählt der Elite einen Landepunkt in
 ## `landing_distance_px` um die Figur, zeigt ihn `telegraph_ms` lang (Vorwarnung) und springt dann
-## dorthin. Ein Magier springt nicht, solange er zielt oder feuert. Werte im `TeleportEffect`.
+## dorthin. Ein Magier springt nicht, solange er zielt oder feuert, kein Elite, solange er
+## eingefroren ist (der Takt pausiert). Werte im `TeleportEffect`.
 
 ## Wo der Elite gerade warnt, dass er landet.
 enum Phase { WAITING, TELEGRAPH }
@@ -43,7 +44,7 @@ func advance(
 	rng: RandomNumberGenerator,
 	world_origin: Vector2 = Vector2.ZERO
 ) -> void:
-	if enemy.is_fixed():
+	if enemy.is_fixed() or enemy.conditions.chill.is_frozen():
 		return
 	_phase_remaining_ms -= delta_ms
 	if _phase_remaining_ms > 0.0:

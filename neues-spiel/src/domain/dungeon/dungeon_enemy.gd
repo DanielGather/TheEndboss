@@ -41,7 +41,7 @@ var tinder_percent_per_stack: float = 0.0
 var tinder_wait_ms: float = 0.0
 ## Aufprall (Feuerball-Talent): so lange nimmt er keinen weiteren (ms).
 var impact_cooldown_ms: float = 0.0
-## Die Zustände aus den Elementen (Brand).
+## Die Zustände aus den Elementen (Brand, Kälte, Schock).
 var conditions: EnemyConditions = EnemyConditions.new()
 ## Ascheschleier, Gegenwind und Brennpunkt (Feuerball-Talente).
 var marks: EnemyTalentMarks = EnemyTalentMarks.new()
@@ -132,8 +132,9 @@ func get_damage_taken_factor() -> float:
 	return 1.0 + percent / 100.0
 
 
-## Lässt Zustände wie Versengen und Brand ablaufen (das gedeckelte Delta in Millisekunden). Gibt
-## den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der Aufrufer.
+## Lässt Zustände wie Versengen, Brand, Kälte und Schock ablaufen (das gedeckelte Delta in
+## Millisekunden). Gibt den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der
+## Aufrufer.
 func advance_conditions(delta_ms: float) -> float:
 	scorch_remaining_ms = maxf(0.0, scorch_remaining_ms - delta_ms)
 	tinder_wait_ms = maxf(0.0, tinder_wait_ms - delta_ms)
@@ -142,10 +143,12 @@ func advance_conditions(delta_ms: float) -> float:
 	return conditions.advance(delta_ms)
 
 
-## Der Farbton seiner Zustände: brennend vor versengt, sonst Weiß.
+## Der Farbton seiner Zustände: eingefroren, brennend, geschockt, unterkühlt, dann versengt, sonst
+## Weiß.
 func get_condition_tint() -> Color:
-	if conditions.burn.is_burning():
-		return conditions.burn.tint
+	var tint := conditions.get_tint()
+	if tint != Color.WHITE:
+		return tint
 	if is_scorched():
 		return scorch_tint
 	return Color.WHITE
@@ -187,7 +190,8 @@ func is_fixed() -> bool:
 
 
 ## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten (ohne
-## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen.
+## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen. Eingefroren steht
+## er; von Kälte und Gegenwind gilt die stärkere Verlangsamung.
 func move(
 	delta_ms: float,
 	player_position: Vector2,
@@ -195,8 +199,12 @@ func move(
 	hysteresis: float,
 	keep_inside: bool = true
 ) -> void:
+	if conditions.chill.is_frozen():
+		is_moving = false
+		return
 	var previous_position := position
-	position = position.lerp(_step(delta_ms, player_position, hysteresis), marks.get_speed_factor())
+	var speed_factor := minf(marks.get_speed_factor(), conditions.chill.get_speed_factor())
+	position = position.lerp(_step(delta_ms, player_position, hysteresis), speed_factor)
 	if keep_inside:
 		contain(world_size)
 	is_moving = previous_position.distance_to(position) > 0.001
