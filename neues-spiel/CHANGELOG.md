@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Behoben: Bei großer UI-Größe (z. B. 130 %) auf einem schmalen Bildschirm ragt die Charakter-Seite nicht mehr über den Rand hinaus: Passen Aktives Raster, Lager und „Verbessern“ nicht nebeneinander, rückt das Feld „Verbessern“ unter die Raster.
 - Behoben: Wählt man im Lager einen Stab mit vielen Runen-Plätzen aus (z. B. das Runenzepter), ragt die Charakter-Seite nicht mehr über den Bildschirm hinaus: Im Feld „Verbessern“ stehen die Plätze jetzt untereinander, wenn sie nicht nebeneinander passen. Im Fenster „Runen im Stab“ bleiben sie in einer Reihe.
 - Geändert: Die Patchnotes sind übersichtlicher: Die Versionen stehen als Abschnitte mit Abstand, die neueste oben in Grün mit „Neueste Version“. Das Fenster ist höher, „OK“ steht unten rechts und oben rechts gibt es „Mehr in der Enzyklopädie“. Mit der Tastatur scrollen Pfeil hoch/runter, Bild auf/ab sowie Pos1/Ende den Text, Enter und Esc schließen
 - Geändert: Die Einstellungen haben oben „Mehr in der Enzyklopädie“ und einen neuen Abschnitt „Steuerung“, der sagt, wo alle Tasten stehen („Erste Schritte“). „Standard“ fragt jetzt kurz nach, bevor Lautstärken, UI-Größe und „Animationen reduzieren“ zurückgesetzt werden („Ton aus“ bleibt); Esc bricht die Frage ab. Das Fenster lässt sich ganz mit der Tastatur bedienen: Pfeiltasten verstellen den Regler, Esc schließt.

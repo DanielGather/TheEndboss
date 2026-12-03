@@ -25,8 +25,9 @@ jeweler_window_content_scene = ExtResource("10_jeweler")
 bulk_salvage_content_scene = ExtResource("11_bulk_salvage")
 salvage_ui_config = ExtResource("12_salvage_ui")
 
-[node name="Row" type="HBoxContainer" parent="."]
+[node name="Row" type="HFlowContainer" parent="."]
 layout_mode = 2
+theme_type_variation = &"TileFlow"
 
 [node name="ActivePanel" parent="Row" instance=ExtResource("3_panel")]
 unique_name_in_owner = true
