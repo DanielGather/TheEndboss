@@ -9,6 +9,9 @@ extends HBoxContainer
 ## Das Suchfeld über den Kapiteln durchsucht alle Seiten (`EncyclopediaSearch`); ein Klick auf einen
 ## Treffer öffnet seine Seite.
 ##
+## PRD GUI-Untermenüs P16: Ein Kapitel mit nur einer Seite zeigt keine Reiterzeile (ein einzelner
+## Reiter ist kein Reiter, der Titel nennt die Seite schon); das Suchfeld hat Rahmen und Lupe.
+##
 ## Ein Panel (Beschluss 35): Es liest den `GameState`, jedes Mal wenn es sichtbar wird.
 
 ## Kapitel, Texte und Maße.
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_not_loaded_label.text = config.not_loaded_text
 	_heading_label.text = config.heading
 	_search_edit.placeholder_text = config.search_placeholder
+	_search_edit.right_icon = config.search_icon
 	_search_edit.custom_minimum_size.y = config.tier_button_size_px
 	_search_edit.text_changed.connect(_on_search_changed)
 	_chapter_panel.custom_minimum_size.x = config.chapter_list_width_px
@@ -215,6 +219,7 @@ func _show_chapter() -> void:
 			titles.append(_info_panel.texts.get_category_label(category))
 	_page_tabs.set_tabs(titles)
 	_page_tabs.set_marker_color(chapter.accent_color)
+	_page_tabs.visible = _shows_page_tabs(_is_searching(_search_edit.text))
 	_show_page()
 
 
@@ -232,9 +237,9 @@ func _build_masked_info(subject: EncyclopediaSubject) -> DungeonInfoData:
 
 
 func _on_search_changed(query: String) -> void:
-	var is_searching := query.strip_edges().length() >= config.search_min_characters
+	var is_searching := _is_searching(query)
 	_result_scroll.visible = is_searching
-	_page_tabs.visible = not is_searching
+	_page_tabs.visible = _shows_page_tabs(is_searching)
 	_scroll.visible = not is_searching
 	var chapter := _get_chapter()
 	_subject_row.visible = (
@@ -243,6 +248,15 @@ func _on_search_changed(query: String) -> void:
 	_title_label.text = chapter.title
 	if is_searching and GameState.has_game():
 		_show_results(query)
+
+
+## Die Reiterzeile steht nur ab zwei Seiten und nicht während der Suche.
+func _shows_page_tabs(is_searching: bool) -> bool:
+	return _pages.size() > 1 and not is_searching
+
+
+func _is_searching(query: String) -> bool:
+	return query.strip_edges().length() >= config.search_min_characters
 
 
 func _end_search() -> void:

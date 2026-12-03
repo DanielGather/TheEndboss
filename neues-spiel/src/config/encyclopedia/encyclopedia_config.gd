@@ -23,6 +23,9 @@ extends Resource
 @export var tier_format: String = "Stufe {tier}"
 ## Hinweis im leeren Suchfeld.
 @export var search_placeholder: String = "Suchen …"
+## Lupe rechts im leeren Suchfeld (wie im Passivbaum, PRD GUI-Untermenüs P16); mit Text steht dort
+## das Kreuz zum Leeren.
+@export var search_icon: Texture2D
 ## Überschrift der Trefferliste; Platzhalter `{count}`.
 @export var search_title_format: String = "Suche: {count} Treffer"
 ## Überschrift ohne Treffer.
@@ -77,6 +80,8 @@ func validate() -> Array[String]:
 					)
 				)
 			seen_pages[page] = true
+	if search_icon == null:
+		problems.append("search_icon fehlt.")
 	if info == null:
 		problems.append("info fehlt.")
 	else:

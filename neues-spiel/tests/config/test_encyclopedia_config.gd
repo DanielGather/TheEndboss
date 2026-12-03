@@ -19,6 +19,7 @@ func test_a_page_in_two_chapters_is_rejected() -> void:
 	chapter.categories = [InfoSection.Category.SHOP] as Array[InfoSection.Category]
 	var config := EncyclopediaConfig.new()
 	config.info = EncyclopediaInfoConfig.new()
+	config.search_icon = PlaceholderTexture2D.new()
 	config.chapters = [chapter, chapter] as Array[EncyclopediaChapterDef]
 
 	assert_eq(
@@ -35,3 +36,10 @@ func test_the_button_config_is_valid() -> void:
 
 	assert_eq(config.validate(), [] as Array[String])
 	assert_eq(EncyclopediaButtonConfig.new().validate().size(), 1)
+
+
+func test_the_search_needs_its_magnifier() -> void:
+	var config := load(CONFIG_DIR + "/encyclopedia_config.tres").duplicate() as EncyclopediaConfig
+	config.search_icon = null
+
+	assert_has(config.validate(), "search_icon fehlt.")

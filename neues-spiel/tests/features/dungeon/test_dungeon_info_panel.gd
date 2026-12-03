@@ -150,3 +150,81 @@ func test_the_popup_shows_the_box_and_the_close_button_hides_it() -> void:
 	assert_gte(popup.get_close_button().custom_minimum_size.y, 44.0)
 	popup.get_close_button().pressed.emit()
 	assert_false(popup.visible)
+
+
+# PRD GUI-Untermenüs P16: Eine Zeile mit Taste steht als Tabellenzeile da: links die Taste als
+# Plakette in einer Spalte fester Breite, rechts die Wirkung.
+
+
+func _key_panel() -> DungeonInfoPanel:
+	var data := DungeonInfoData.new()
+	var controls := InfoSection.create("Steuerung", InfoSection.Category.FIRST_STEPS)
+	controls.add(InfoLine.create("Ohne Taste"))
+	controls.add(InfoLine.create("W: hoch").with_key("W", "hoch"))
+	controls.add(InfoLine.create("Linksklick: Feuer").with_key("Linksklick", "Feuer"))
+	data.add_section(controls)
+	var panel := add_child_autofree(PanelScene.instantiate()) as DungeonInfoPanel
+	panel.show_info(data)
+	return panel
+
+
+func test_a_key_line_shows_the_key_as_a_plaque_and_the_effect_beside_it() -> void:
+	var panel := _key_panel()
+
+	assert_eq(panel.get_line_texts("Steuerung"), ["Ohne Taste", "hoch", "Feuer"] as Array[String])
+	var rows := (
+		(panel.find_section_box("Steuerung").get_meta(&"lines") as VBoxContainer).get_children()
+	)
+	assert_null(rows[0].get_node_or_null("Key"), "ohne Taste keine Plakette")
+	for row_index: int in [1, 2]:
+		var cell := rows[row_index].get_node("Key") as Control
+		var cap := cell.get_child(0) as Label
+		assert_eq(cap.theme_type_variation, &"KeyCapLabel")
+		assert_eq(cell.custom_minimum_size.x, float(_texts.key_column_width_px))
+		assert_gte(cap.custom_minimum_size.x, float(_texts.key_cap_min_width_px))
+	assert_eq(((rows[1].get_node("Key") as Control).get_child(0) as Label).text, "W")
+
+
+func test_the_key_column_is_equally_wide_so_the_effects_line_up() -> void:
+	var panel := _key_panel()
+	await wait_physics_frames(2)
+
+	var rows := (
+		(panel.find_section_box("Steuerung").get_meta(&"lines") as VBoxContainer).get_children()
+	)
+	var short_text := rows[1].get_node("Text") as Control
+	var long_text := rows[2].get_node("Text") as Control
+	assert_almost_eq(short_text.global_position.x, long_text.global_position.x, 0.5)
+	var long_cap := (rows[2].get_node("Key") as Control).get_child(0) as Control
+	assert_lte(long_cap.size.x, float(_texts.key_column_width_px), "Linksklick passt in die Spalte")
+
+
+func test_a_key_plaque_is_readable() -> void:
+	var panel := _key_panel()
+	var rows := (
+		(panel.find_section_box("Steuerung").get_meta(&"lines") as VBoxContainer).get_children()
+	)
+	var cap := (rows[1].get_node("Key") as Control).get_child(0) as Label
+
+	var style := cap.get_theme_stylebox(&"normal") as StyleBoxFlat
+	assert_not_null(style, "Plakette hat einen Kasten")
+	assert_gt(style.border_width_bottom, 0, "Plakette hat einen Rand")
+	var text_color := cap.get_theme_color(&"font_color")
+	assert_gte(_contrast(text_color, style.bg_color), 4.5)
+
+
+func test_the_config_checks_the_key_column() -> void:
+	var broken := _texts.duplicate() as DungeonInfoUiConfig
+	broken.key_column_width_px = 0
+	broken.key_cap_min_width_px = 0
+
+	assert_eq(broken.validate().size(), 2)
+
+
+func _contrast(first: Color, second: Color) -> float:
+	var first_luminance := first.srgb_to_linear().get_luminance()
+	var second_luminance := second.srgb_to_linear().get_luminance()
+	return (
+		(maxf(first_luminance, second_luminance) + 0.05)
+		/ (minf(first_luminance, second_luminance) + 0.05)
+	)

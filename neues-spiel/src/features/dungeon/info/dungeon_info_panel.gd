@@ -120,9 +120,11 @@ func _build_row(line: InfoLine) -> HBoxContainer:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2.ONE * texts.icon_size_px
 		row.add_child(icon)
+	if not line.key_text.is_empty():
+		row.add_child(_build_key_cell(line.key_text))
 	var label := Label.new()
 	label.name = "Text"
-	label.text = line.text
+	label.text = line.text if line.key_text.is_empty() else line.key_effect
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_label(label, line.tone)
@@ -132,6 +134,21 @@ func _build_row(line: InfoLine) -> HBoxContainer:
 	if not line.tooltip.is_empty():
 		row.add_child(_build_term_marker(line.tooltip))
 	return row
+
+
+## Die Taste einer Zeile der Steuerung als Plakette in einer Spalte fester Breite (P16).
+func _build_key_cell(key_text: String) -> HBoxContainer:
+	var cell := HBoxContainer.new()
+	cell.name = "Key"
+	cell.custom_minimum_size.x = texts.key_column_width_px
+	var cap := Label.new()
+	cap.text = key_text
+	cap.theme_type_variation = &"KeyCapLabel"
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.custom_minimum_size.x = texts.key_cap_min_width_px
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cell.add_child(cap)
+	return cell
 
 
 ## Das kleine "i" hinter einer Zeile: Beim Darüberfahren erklärt der Tooltip den Begriff.

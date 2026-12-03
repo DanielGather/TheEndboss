@@ -509,6 +509,11 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var icon_size_px: int = 20
 ## Kantenlänge des Farbpunkts eines Affixes in Pixeln (größer als 0).
 @export var swatch_size_px: int = 12
+## Breite der Tastenspalte der Steuerung in Pixeln (größer als 0; PRD GUI-Untermenüs P16): So
+## stehen die Wirkungen aller Tasten bündig untereinander, auch neben "Linksklick".
+@export var key_column_width_px: int = 120
+## Mindestbreite einer Tasten-Plakette in Pixeln (größer als 0), damit "W" wie eine Taste aussieht.
+@export var key_cap_min_width_px: int = 32
 ## Farbe von Nachteilen (gedämpftes Orange).
 @export var worse_color: Color = Color("e0a060")
 ## Farbe von Verbesserungen (Grün).
@@ -743,6 +748,8 @@ func validate() -> Array[String]:
 		"navigation_width_px",
 		"icon_size_px",
 		"swatch_size_px",
+		"key_column_width_px",
+		"key_cap_min_width_px",
 	]:
 		if int(get(size_name)) <= 0:
 			problems.append(
