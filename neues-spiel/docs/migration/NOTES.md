@@ -2029,3 +2029,85 @@ stehen schon im Talente-Screen und in der Talent-Seite des Regeln-Fensters.
   („0,03“ bis „0,1“). Prüfen, ob das stört; falls ja, in Etappe 7 (Optik) kleine Brand-Zahlen
   zusammenfassen oder ausblenden.
 - Spürbar: Feuer-Builds machen insgesamt etwas mehr Schaden (PRD Abschnitt 0, F4 erlaubt).
+
+### Etappe 4: Unterkühlung, Einfrieren und Schock (03.12.2026)
+
+**Fertig** (noch ohne Quelle im Spiel; getestet über gebaute Frost- und Blitz-Treffer):
+
+- `StatusEffectConfig` hat die Gruppen „Unterkühlung“ (`chill_buildup_factor` 250,
+  `chill_max_slow_percent` 40, `chill_decay_delay_ms` 1000, `chill_decay_per_s` 25, `chill_tint`),
+  „Einfrieren“ (`freeze_duration_ms` 1500, `freeze_elite_duration_factor` 0,5, `freeze_immunity_ms`
+  4000, `freeze_tint`) und „Schock“ (`shock_duration_ms` 4000, `shock_crit_damage_bonus_percent` 25,
+  `shock_tint`), alle mit `validate()` und Test gegen die `.tres`.
+- `StatusParams.for_hit` gibt für Frost-Treffer die Kälte (`create_chill`), für Blitz-Treffer den
+  Schock (`create_shock`) zurück; Takte (`is_burn`) und Treffer ohne Element weiter nichts.
+- `EnemyChill` (`src/domain/dungeon/enemy_chill.gd`): Kälte 0 bis 100, je Frost-Treffer
+  `Schaden nach allen Faktoren / maximales Leben × 250`. Unterkühlt: `Kälte / 100 × 40 %` langsamer.
+  Nach 1 s ohne Frost-Treffer sinkt sie um 25 je Sekunde. Bei 100 eingefroren (1,5 s, Elite 0,75 s):
+  Der Gegner bewegt sich nicht, greift nicht an (`EnemyHorde` ruft `attack` nicht auf, ein laufender
+  Angriff oder Strahl pausiert) und der Takt des Affixes „Teleportierend“ pausiert. Danach ist die
+  Kälte 0 und er nimmt 4 s keine an. Ein langes Bild taut auf und zählt den Rest schon für die Sperre.
+- `EnemyShock` (`src/domain/dungeon/enemy_shock.gd`): 4 s geschockt, ein neuer Blitz-Treffer frischt
+  auf. Im `DungeonHitApplier` steht der Faktor direkt nach dem Elementfaktor: Krits jedes Elements
+  (auch ohne Element) auf einen geschockten Gegner machen 25 % mehr; Treffer ohne Krit nicht; der
+  auflegende Treffer nicht (der Zustand kommt erst nach dem Schaden).
+- `DungeonEnemy.move`: Von Kälte und Gegenwind gilt die stärkere Verlangsamung (`minf` der Faktoren),
+  eingefroren steht er. Keine neue öffentliche Funktion an `DungeonEnemy` (gdlint-Grenze 20).
+- `EnemyConditions` hält `burn`, `chill` und `shock`; `apply` bekommt dazu das maximale Leben und ob
+  der Gegner Elite ist.
+- Tests: `test_enemy_chill.gd` (20 schwache Treffer = einer gleich groß, Verlangsamung, Pause und
+  Abklingen, Einfrieren, Sperre nach dem Auftauen, Elite halb so lang), `test_dungeon_hit_applier_cold_shock.gd`
+  (Kälte nach Elementfaktor, stärkere Verlangsamung gegen Gegenwind, eingefroren kein Schritt und kein
+  Angriff, Schock-Krit +25 %, ohne Krit und auflegender Treffer nicht, Ablauf, Farbtöne),
+  `test_status_effect_config.gd` erweitert.
+
+**Bewusst anders als im PRD:**
+
+- **Kein `AbilityHit.status`** (wie Etappe 3): `StatusParams.for_hit` baut Kälte und Schock aus dem
+  Element des Treffers. Die Zustandsstärke (`× Zustandsstärke` in PRD 6.3/6.4) gibt es erst ab
+  Etappe 5; bis dahin wirken die Grundwerte.
+- `StatusParams` trägt für Kälte und Schock nur die Werte, die eine Quelle später verstärken kann
+  (`chill_buildup_factor`, `shock_crit_damage_bonus_percent`), und für den Rest die Config selbst
+  (`rules`: Verlangsamung, Abklingen, Einfrieren, Dauer, Farbtöne). Sonst bräuchte `create_chill`
+  neun Parameter mit Werten, die keine Quelle ändert.
+- **Die Boss-Werte aus PRD 6.6** (`boss_buildup_factor`, `brittle_*`) kommen erst mit Etappe 6a, wo sie
+  jemand liest; jetzt wären es Felder ohne Verbraucher.
+- `MAX_CHILL` (100) ist eine Konstante in `EnemyChill`: die Skala der Kälte aus PRD 6.3, kein
+  Spielwert. Wie schnell sie sich füllt, steht in der Config.
+
+**Von Claude Code entschieden:**
+
+- **Farbtöne als Rückfall schon jetzt** (PRD 6.5 nennt sie für die Optik): eingefroren `#8ceaff`,
+  unterkühlt `#c7f7ff`, geschockt `#fff280`, Reihenfolge eingefroren → Brand → Schock → unterkühlt →
+  versengt (`EnemyConditions.get_tint`). Sonst sähe man ab Etappe 6 (Wechsel-Runen) an Gegnern nur
+  die Verlangsamung. Die richtige Optik kommt in Etappe 7.
+- **Während des Einfrierens nimmt der Gegner keine Kälte an**, sie wäre nach dem Auftauen ohnehin 0.
+- **Teleportierende Elite springen eingefroren nicht** (ihr Takt pausiert), sonst würde ein Eisblock
+  durch die Arena springen. **Rückstoß** und das Auseinanderschieben bewegen einen eingefrorenen
+  Gegner weiter (ein gestoßener Eisblock wirkt nicht falsch, und Gegenwind/Aufprall bleiben nutzbar).
+- **Maximales Leben = Leben aus der Config des Gegners** (`get_def().hp`, mit Stufe, Elite und
+  Relikten). Kopien des Affixes „Teilend“ starten mit weniger Leben als ihr Gegnertyp und füllen ihre
+  Kälte daher etwas langsamer; sie tragen den Elite-Ring (`elite` gesetzt) und sind wie Elite nur halb
+  so lang eingefroren (wie sie auch sonst als Elite-Tod zählen).
+- **Schild-Affix:** Kälte (wie der Brand) rechnet mit dem Schaden des Treffers vor dem Schild. Ein
+  Elite mit Schild lässt sich also einfrieren, während der Schild die Treffer schluckt.
+- Bei einem neuen Blitz-Treffer gilt der stärkere Schock-Zuschlag (wie beim Brand); heute haben alle
+  denselben, ab Etappe 5/6 (Zustandsstärke) kann er sich unterscheiden.
+- Ein geschockter Krit zeigt dieselbe Schadenszahl-Art wie sonst (Krit, Schwäche-Krit,
+  Resistenz-Krit); ein eigenes Zeichen für den Schock-Krit kommt mit der Optik (Etappe 7, PRD 6.5).
+- `test_dungeon_hit_applier_elements.gd` (`test_a_neutral_element_and_a_hit_without_element_deal_full_damage`):
+  Reihenfolge der zwei Treffer getauscht (erst der Krit ohne Element, dann der Blitz-Treffer), weil der
+  Krit nach dem Blitz-Treffer jetzt den Schock-Zuschlag bekäme. Die geprüfte Aussage bleibt gleich.
+
+**Erwartete Simulationswerte:** unverändert. Kein Treffer im Spiel und in der Simulation ist Frost
+oder Blitz, die neuen Zustände greifen also nirgends. Volle Testsuite: 9700 Tests, 9694 grün, 4
+Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`).
+
+**Regeln-Fenster, Enzyklopädie, CHANGELOG:** nichts, es ist nichts spielersichtbar. Regeln-Fenster und
+Begriffe kommen in Etappe 8, der CHANGELOG-Eintrag mit den Wechsel-Runen (Etappe 6).
+
+**Prüfpunkte im Spiel:** Nichts sichtbar, weil noch keine Quelle Frost- oder Blitzschaden macht (erst
+die Wechsel-Runen in Etappe 6). Wer will, öffnet im Inspector
+`src/config/combat/status_effect_config.tres` und sieht die neuen Gruppen „Unterkühlung“,
+„Einfrieren“ und „Schock“ mit ihren Tooltips. Im Spiel darf sich nichts geändert haben (Gegner laufen
+und greifen an wie vorher, Teleport-Elite springen wie vorher).

@@ -28,6 +28,15 @@ func test_the_real_config_is_valid_and_has_the_start_values_of_the_prd() -> void
 	assert_eq(config.burn_tick_ms, 500.0)
 	assert_eq(config.burn_base_damage_per_s_percent, 5.0)
 	assert_eq(config.burn_lifesteal_coefficient, 0.1)
+	assert_eq(config.chill_buildup_factor, 250.0)
+	assert_eq(config.chill_max_slow_percent, 40.0)
+	assert_eq(config.chill_decay_delay_ms, 1000.0)
+	assert_eq(config.chill_decay_per_s, 25.0)
+	assert_eq(config.freeze_duration_ms, 1500.0)
+	assert_eq(config.freeze_elite_duration_factor, 0.5)
+	assert_eq(config.freeze_immunity_ms, 4000.0)
+	assert_eq(config.shock_duration_ms, 4000.0)
+	assert_eq(config.shock_crit_damage_bonus_percent, 25.0)
 
 
 func test_broken_values_are_rejected() -> void:
@@ -43,6 +52,25 @@ func test_broken_values_are_rejected() -> void:
 	var too_much_lifesteal := StatusEffectConfig.new()
 	too_much_lifesteal.burn_lifesteal_coefficient = 1.5
 	assert_false(too_much_lifesteal.validate().is_empty())
+
+
+func test_broken_values_of_cold_and_shock_are_rejected() -> void:
+	var broken_values: Dictionary[String, float] = {
+		"chill_buildup_factor": 0.0,
+		"chill_decay_per_s": 0.0,
+		"chill_decay_delay_ms": -1.0,
+		"chill_max_slow_percent": 101.0,
+		"freeze_duration_ms": 0.0,
+		"freeze_elite_duration_factor": 1.5,
+		"freeze_immunity_ms": -1.0,
+		"shock_duration_ms": 0.0,
+		"shock_crit_damage_bonus_percent": 0.0,
+	}
+	for property_name: String in broken_values:
+		var config := StatusEffectConfig.new()
+		assert_eq(config.validate(), [] as Array[String], "Vorgaben gültig")
+		config.set(property_name, broken_values[property_name])
+		assert_string_contains(" ".join(config.validate()), property_name)
 
 
 func test_the_dungeon_content_carries_the_config_and_needs_it() -> void:
