@@ -29,6 +29,20 @@ extends Resource
 @export var muted_label: String = "Ton aus"
 ## Knopf, der alle Lautstärken auf die Standardwerte zurücksetzt.
 @export var defaults_button: String = "Standard"
+## Kurze Rückfrage nach „Standard“ (PRD GUI-Untermenüs P17): nennt, was zurückgesetzt wird und was
+## bleibt. Erst „Zurücksetzen“ setzt die Werte.
+@export var defaults_question: String = (
+	"Lautstärken, UI-Größe und „Animationen reduzieren“ auf Standard setzen? " + "„Ton aus“ bleibt."
+)
+## Knopf der Rückfrage, der die Standardwerte wirklich setzt.
+@export var defaults_confirm_button: String = "Zurücksetzen"
+## Knopf der Rückfrage, der nichts ändert (hat beim Öffnen der Frage den Fokus).
+@export var defaults_cancel_button: String = "Abbrechen"
+## Überschrift des Abschnitts zur Steuerung (PRD GUI-Untermenüs 4.13; es gibt keine eigene
+## Tastenbelegung, der Abschnitt verweist auf die Enzyklopädie).
+@export var controls_section_title: String = "Steuerung"
+## Verweis im Abschnitt „Steuerung“: wo die Tasten stehen.
+@export var controls_hint: String = "Alle Tasten stehen in der Enzyklopädie unter „Erste Schritte“."
 ## Knopf, der das Fenster schließt.
 @export var close_button: String = "Schließen"
 ## Meldung, wenn die Einstellungen nicht gespeichert werden konnten.
@@ -77,6 +91,11 @@ func validate() -> Array[String]:
 		"muted_label": PackedStringArray(),
 		"defaults_button": PackedStringArray(),
 		"close_button": PackedStringArray(),
+		"defaults_question": PackedStringArray(),
+		"defaults_confirm_button": PackedStringArray(),
+		"defaults_cancel_button": PackedStringArray(),
+		"controls_section_title": PackedStringArray(),
+		"controls_hint": PackedStringArray(),
 		"save_failed_text": PackedStringArray(),
 		"open_button": PackedStringArray(),
 		"pause_menu_button": PackedStringArray(),

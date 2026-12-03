@@ -119,6 +119,7 @@ func test_defaults_turn_reduce_motion_back_off() -> void:
 	window.open()
 
 	window.get_defaults_button().pressed.emit()
+	window.get_defaults_confirm_button().pressed.emit()
 
 	assert_false(InterfaceService.is_motion_reduced())
 	assert_false(window.get_reduce_motion_check().button_pressed)

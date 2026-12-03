@@ -26,6 +26,25 @@ func test_the_texts_are_german() -> void:
 	assert_eq(config.display_section_title, "Darstellung")
 	assert_eq(config.ui_scale_label, "UI-Größe")
 	assert_eq(config.reduce_motion_label, "Animationen reduzieren")
+	assert_eq(config.controls_section_title, "Steuerung")
+	assert_eq(config.defaults_confirm_button, "Zurücksetzen")
+	assert_eq(config.defaults_cancel_button, "Abbrechen")
+
+
+# Neu (PRD GUI-Untermenüs P17): Die Rückfrage zu „Standard“ und der Verweis der Steuerung sind
+# Pflichttexte.
+func test_an_empty_defaults_question_gives_one_message() -> void:
+	var config := SettingsUiConfig.new()
+	config.defaults_question = ""
+
+	assert_eq(config.validate().size(), 1)
+
+
+func test_an_empty_controls_hint_gives_one_message() -> void:
+	var config := SettingsUiConfig.new()
+	config.controls_hint = ""
+
+	assert_eq(config.validate().size(), 1)
 
 
 func test_the_steps_are_five_percent() -> void:

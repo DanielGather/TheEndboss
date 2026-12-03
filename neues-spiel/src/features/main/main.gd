@@ -116,6 +116,7 @@ func _ready() -> void:
 	_settings_button.text = _settings_window.ui_config.open_button
 	_settings_button.icon = navigation_ui_config.settings_icon
 	_settings_button.pressed.connect(_settings_window.open)
+	_settings_window.encyclopedia_requested.connect(_open_encyclopedia)
 	AudioService.use_settings_repository(settings_repository)
 	InterfaceService.use_settings_repository(settings_repository)
 	InterfaceService.settings_changed.connect(_on_interface_settings_changed)

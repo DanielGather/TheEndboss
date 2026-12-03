@@ -187,6 +187,7 @@ func test_defaults_reset_the_volumes_and_save() -> void:
 	var default_settings := AudioService.get_default_settings()
 
 	window.get_defaults_button().pressed.emit()
+	window.get_defaults_confirm_button().pressed.emit()
 
 	assert_almost_eq(AudioService.get_settings().master, default_settings.master, 0.0001)
 	assert_eq(window.get_slider(AudioBus.Id.MASTER).value, roundf(default_settings.master * 100.0))

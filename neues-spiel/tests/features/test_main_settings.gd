@@ -63,3 +63,22 @@ func test_a_change_in_the_window_is_saved_through_the_repository_of_the_main_sce
 	_settings_window(main).close()
 
 	assert_almost_eq(fake_repository.audio_settings.master, 0.45, 0.0001)
+
+
+# Neu (PRD GUI-Untermenüs P17): Der Enzyklopädie-Knopf der Einstellungen schließt sie und zeigt
+# „Erste Schritte“ mit der Steuerung.
+func test_the_encyclopedia_button_of_the_settings_opens_first_steps() -> void:
+	var main := build_main()
+	var window := _settings_window(main)
+	var screen := main.get_panel(FeatureFlags.Feature.ENCYCLOPEDIA) as EncyclopediaScreen
+	window.open()
+
+	window.get_encyclopedia_button().pressed.emit()
+
+	assert_false(window.is_open())
+	assert_true(screen.visible)
+	var tabs := screen.get_node("%PageTabs") as UiTabs
+	assert_eq(
+		screen.get_page_titles()[tabs.get_selected()],
+		screen.get_info_panel().texts.get_category_label(InfoSection.Category.FIRST_STEPS)
+	)
