@@ -67,4 +67,5 @@ theme_type_variation = &"SecondaryButton"
 
 [node name="SettingsWindow" parent="." instance=ExtResource("4_settings")]
 unique_name_in_owner = true
+shows_encyclopedia = false
 layout_mode = 1
