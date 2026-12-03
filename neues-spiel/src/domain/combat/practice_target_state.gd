@@ -52,9 +52,14 @@ func take_hit(damage_roll: DamageRoll) -> void:
 		crit_count += 1
 	last_damage = damage_roll.damage
 	last_was_crit = damage_roll.is_crit
-	total_damage += damage_roll.damage
+	take_tick(damage_roll.damage)
 
-	hp -= damage_roll.damage
+
+## Schaden ohne Treffer (ein Brand-Takt): zählt zum Schaden und senkt das Leben, ist aber kein
+## Treffer und nicht der letzte Schaden.
+func take_tick(damage: float) -> void:
+	total_damage += damage
+	hp -= damage
 	if hp <= 0.0:
 		defeat_count += 1
 		hp = max_hp

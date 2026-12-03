@@ -100,6 +100,15 @@ func get_cooldown() -> AbilityCooldown:
 	return _volley.get_cooldown()
 
 
+## Die volle Abklingzeit eines Schusses mit dieser Verringerung, mit den Schlüsselknoten (ohne den
+## Rhythmus einer Salve).
+func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
+	return (
+		Cooldown.calculate_cooldown_ms(fireball_config.base_cooldown_s, cooldown_reduction)
+		* boost.cooldown_multiplier
+	)
+
+
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`
 ## (Bogenmaß, `Aim.launch_angle_rad`). Der Schaden wird jetzt aus den Charakterwerten gewürfelt. Ist
 ## der Schuss ein Glutkern, ist der Feuerball größer und explodiert; ein Zwillings-Schuss schickt

@@ -27,8 +27,12 @@ func get_hitbox() -> CircleHitbox:
 	return CircleHitbox.create(position, config.radius)
 
 
-## Ein Feuerball hat getroffen: Der Wurf (Schaden, Krit) geht in den Zustand.
-func take_hit(damage_roll: DamageRoll) -> void:
+## Ein Feuerball hat getroffen: Der Wurf (Schaden, Krit) geht in den Zustand. Ein Brand-Takt
+## (`is_tick`) zählt nur als Schaden, nicht als Treffer.
+func take_hit(damage_roll: DamageRoll, is_tick: bool = false) -> void:
+	if is_tick:
+		state.take_tick(damage_roll.damage)
+		return
 	state.take_hit(damage_roll)
 
 

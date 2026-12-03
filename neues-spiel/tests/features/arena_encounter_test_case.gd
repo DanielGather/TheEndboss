@@ -89,7 +89,8 @@ func fight_until_the_result(arena: BossArena, limit: int = 400) -> void:
 
 
 ## Ein Treffer auf den Boss mit 100 Leben, damit etwas Schaden zu buchen ist: Schuss, danach Frames,
-## bis der verursachte Schaden gestiegen ist (höchstens 120).
+## bis der verursachte Schaden gestiegen ist und kein Feuerball mehr fliegt (höchstens 120; ein
+## Brand-Takt des vorigen Treffers zählt nicht als Treffer, PRD Elemente und Zustände 6.6).
 func hit_the_boss_once(arena: BossArena) -> void:
 	var damage_before := arena.get_damage_dealt()
 	# Die Abklingzeit des vorigen Schusses (0,5 s) soll abgelaufen sein: Ein einzelner Frame mit
@@ -100,7 +101,8 @@ func hit_the_boss_once(arena: BossArena) -> void:
 	Input.action_release(&"fire")
 	for frame in 120:
 		arena.run_frame_with_aim(FRAME_S, BOSS_POINT)
-		if arena.get_damage_dealt() > damage_before:
+		var has_hit := arena.get_damage_dealt() > damage_before
+		if has_hit and weapon_of(arena).get_projectiles().is_empty():
 			return
 
 

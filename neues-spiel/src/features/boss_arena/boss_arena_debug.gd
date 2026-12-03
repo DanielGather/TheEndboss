@@ -3,6 +3,24 @@ extends RefCounted
 ## Die Debug-Knöpfe der Bosse und der Sprung im Kampf gegen den Archivar, aus `BossArena`
 ## ausgelagert, damit die Arena Platz behält. Nur im Debug-Build.
 
+## Die Debug-Tasten des Warlock (Actions der InputMap) und was sie auslösen.
+const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = {
+	&"debug_warlock_orb": WarlockBoss.DebugTrigger.ORB,
+	&"debug_warlock_wall": WarlockBoss.DebugTrigger.WALL,
+	&"debug_warlock_beams": WarlockBoss.DebugTrigger.BEAMS,
+	&"debug_warlock_enrage": WarlockBoss.DebugTrigger.ENRAGE,
+}
+
+
+## Die Debug-Tasten des Warlock (7 Kugel, 8 Feuerwand, 9 Strahlenkreuz, 0 Wut): Sie lösen im
+## Debug-Build den jeweiligen Angriff aus (`BossArena.trigger_warlock_debug` prüft Build und Kampf).
+static func handle_warlock_input(arena: BossArena, event: InputEvent) -> void:
+	for action in WARLOCK_DEBUG_ACTIONS:
+		if event.is_action_pressed(action):
+			arena.get_viewport().set_input_as_handled()
+			arena.trigger_warlock_debug(WARLOCK_DEBUG_ACTIONS[action])
+			return
+
 
 ## Gegen den Warlock Knöpfe unten rechts, gegen den Seelenhirten und den Archivar Tasten und Knöpfe
 ## für ihre Mechaniken und „Spieler unverwundbar“.

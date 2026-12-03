@@ -1,0 +1,161 @@
+class_name BossArenaConditions
+extends RefCounted
+## Brand, Schock und Frostleiste im Boss-Kampf (PRD Elemente und Zustände 6.6), aus `BossArena`
+## ausgelagert, damit die Arena nicht wächst. Entscheiden tut `BossConditions`; hier steht, was die
+## Arena dafür weiß: das Element der Treffer (der Feuerball nach `BossFireballBoost`, Kunstwerke
+## immer Feuer), die Zustandsstärke aus den Endwerten (Regel 9, beim Kampfstart), das volle Leben
+## der Ziele und welche Ziele es noch gibt. Dazu die schlichte Frostleiste unter der Lebensleiste
+## des Bosses (oder unter dem Übungsziel); die richtige Optik kommt mit Etappe 7.
+##
+## Nur der Boss selbst (und das Übungsziel) hat eine Frostleiste: Von Dienern, Ankern, Käfig und
+## Kette kennt die Arena kein volles Leben. Brand und Schock wirken an allen Zielen, die Schaden
+## nehmen.
+
+var _conditions: BossConditions = BossConditions.create(null)
+var _config: StatusEffectConfig = null
+var _boss: BossCharacter = null
+var _practice_target: PracticeTarget = null
+var _fireball_element: Element.Kind = Element.Kind.FIRE
+var _fireball_status_bonus: float = 0.0
+## Zustandsstärke der Figur beim Kampfstart (0,5 = +50 %).
+var _status_power: float = 0.0
+var _frost_bar: EntityHealthBar = null
+## Maße und Farben der Frostleiste (am Boss so breit wie seine Lebensleiste), dieselben mit der
+## Farbe von Spröde.
+var _frost_bar_config: HealthBarConfig = null
+var _brittle_bar_config: HealthBarConfig = null
+
+
+## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
+## `practice_target` (eines davon, sonst keins) die Ziele.
+static func create(
+	config: StatusEffectConfig,
+	boost: BossFireballBoost,
+	status_power: float,
+	boss: BossCharacter,
+	practice_target: PracticeTarget
+) -> BossArenaConditions:
+	var arena_conditions := BossArenaConditions.new()
+	arena_conditions._conditions = BossConditions.create(config)
+	arena_conditions._config = config
+	arena_conditions._fireball_element = boost.element
+	arena_conditions._fireball_status_bonus = boost.status_power_bonus
+	arena_conditions._status_power = status_power
+	arena_conditions._boss = boss
+	arena_conditions._practice_target = practice_target
+	arena_conditions._install_frost_bar()
+	return arena_conditions
+
+
+## Für die Arena: die Config aus dem Dungeon-Inhalt (`status_effects`), die Zustandsstärke aus den
+## Endwerten.
+static func for_arena(
+	boost: BossFireballBoost, boss: BossCharacter, practice_target: PracticeTarget
+) -> BossArenaConditions:
+	var content := GameState.game_content
+	var config: StatusEffectConfig = null
+	if content != null and content.dungeon != null:
+		config = content.dungeon.status_effects
+	var status_power := GameState.get_final_stats().status_power.total
+	return create(config, boost, status_power, boss, practice_target)
+
+
+## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel) und Spröde; der eigene Faktor
+## des Ziels kommt danach dazu (der Boss wendet ihn selbst an).
+func boost_hit(target_id: int, damage_roll: DamageRoll) -> DamageRoll:
+	var factor := _conditions.get_hit_factor(target_id, damage_roll.is_crit)
+	if factor == 1.0:
+		return damage_roll
+	return DamageRoll.create(damage_roll.damage * factor, damage_roll.is_crit)
+
+
+## Nach dem Schaden: Der Treffer legt den Zustand seines Elements auf das Ziel (`hit_damage`: der
+## Wurf vor Schock, Spröde und dem Faktor des Ziels). Kunstwerke sind immer Feuer und haben den
+## Zuschlag der Wechsel-Rune nicht.
+func register_hit(target_id: int, hit_damage: float, is_artwork: bool) -> void:
+	var element := Element.Kind.FIRE if is_artwork else _fireball_element
+	var bonus := 0.0 if is_artwork else _fireball_status_bonus
+	_conditions.apply(target_id, element, _status_power + bonus, hit_damage, _get_max_hp(target_id))
+
+
+## Ein Frame des laufenden Kampfs: Zustände laufen, die fälligen Brand-Takte an Zielen, die es noch
+## gibt und die gerade nicht abwehren (`deflect_hit`, z. B. immun), kommen zurück (Stelle: oben am
+## Ziel). Zustände verschwundener Ziele fallen weg; die des Bosses bleiben, auch wenn er gerade
+## nicht zu treffen ist (dann brennt er ohne Schaden weiter).
+func advance(delta_ms: float, targets: Array[CombatTarget]) -> Array[BossConditions.BurnTick]:
+	var kept_ids: Array[int] = [BossCharacter.BOSS_TARGET_ID]
+	var tops: Dictionary[int, Vector2] = {}
+	for target in targets:
+		kept_ids.append(target.target_id)
+		tops[target.target_id] = target.hitbox.center - Vector2(0.0, target.hitbox.radius)
+	_conditions.forget_all_except(kept_ids)
+	var due: Array[BossConditions.BurnTick] = []
+	for tick in _conditions.advance(delta_ms):
+		if not tops.has(tick.target_id):
+			continue
+		tick.position = tops[tick.target_id]
+		if _boss != null and _boss.deflect_hit(tick.target_id, tick.position) != "":
+			continue
+		due.append(tick)
+	_update_frost_bar()
+	return due
+
+
+## Die Zustände (nur lesen).
+func get_conditions() -> BossConditions:
+	return _conditions
+
+
+## Die Frostleiste (`null` ohne Config der Leiste oder ohne Ziel mit Lebensleiste).
+func get_frost_bar() -> EntityHealthBar:
+	return _frost_bar
+
+
+## Das volle Leben für die Frostleiste: der Boss selbst oder das Übungsziel, sonst 0 (keine Leiste).
+func _get_max_hp(target_id: int) -> float:
+	if _boss != null:
+		return _boss.get_max_hp() if target_id == BossCharacter.BOSS_TARGET_ID else 0.0
+	return _practice_target.config.max_hp if _practice_target != null else 0.0
+
+
+## Die Leiste hängt unter der Lebensleiste des Bosses (sie folgt ihr und verschwindet mit ihr) oder
+## unter dem Übungsziel.
+func _install_frost_bar() -> void:
+	if _config == null or _config.frost_bar == null:
+		return
+	var anchor: Node2D = _practice_target
+	var top_y := _practice_target.config.radius if _practice_target != null else 0.0
+	_frost_bar_config = _config.frost_bar
+	if _boss != null:
+		var health_bar := _boss.get_health_bar()
+		if health_bar == null or not health_bar.has_config():
+			return
+		anchor = health_bar
+		top_y = health_bar.get_bar_rect().end.y
+		# So breit wie die Lebensleiste darüber.
+		_frost_bar_config = _config.frost_bar.duplicate() as HealthBarConfig
+		_frost_bar_config.width = health_bar.get_bar_rect().size.x
+	if anchor == null:
+		return
+	_brittle_bar_config = _frost_bar_config.duplicate() as HealthBarConfig
+	_brittle_bar_config.fill_color = _config.brittle_bar_color
+	_frost_bar = EntityHealthBar.new()
+	_frost_bar.setup(_frost_bar_config)
+	_frost_bar.position = Vector2(0.0, top_y + _config.frost_bar_gap + _frost_bar_config.offset_y)
+	_frost_bar.visible = false
+	anchor.add_child(_frost_bar)
+
+
+## Sichtbar, solange die Leiste Frost hat oder der Boss spröde ist (dann in der Farbe von Spröde mit
+## der Restzeit).
+func _update_frost_bar() -> void:
+	if _frost_bar == null:
+		return
+	var target := _conditions.get_target(BossCharacter.BOSS_TARGET_ID)
+	var gauge: BossFrostGauge = target.frost if target != null else null
+	var is_shown := gauge != null and (gauge.frost > 0.0 or gauge.is_brittle())
+	_frost_bar.visible = is_shown
+	if not is_shown:
+		return
+	_frost_bar.setup(_brittle_bar_config if gauge.is_brittle() else _frost_bar_config)
+	_frost_bar.show_fraction(gauge.get_shown_fraction())

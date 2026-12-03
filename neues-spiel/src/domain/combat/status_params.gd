@@ -81,30 +81,51 @@ static func for_hit(
 ) -> StatusParams:
 	if hit.is_burn:
 		return null
+	return for_element(config, hit.element, status_power, hit.talents)
+
+
+## Der Zustand eines Treffers mit diesem Element (wie `for_hit`, ohne den Treffer selbst); `talents`
+## verstärken den Brand eines Feuerballs (`null` = Grundwerte).
+static func for_element(
+	config: StatusEffectConfig,
+	element: Element.Kind,
+	status_power: float,
+	talents: FireballTalents = null
+) -> StatusParams:
 	var power_factor := 1.0 + status_power
-	match hit.element:
+	match element:
 		Element.Kind.FROST:
 			return create_chill(config, config.chill_buildup_factor * power_factor)
 		Element.Kind.LIGHTNING:
 			return create_shock(config, config.shock_crit_damage_bonus_percent * power_factor)
 		Element.Kind.FIRE:
-			return _burn_for_hit(config, hit, power_factor)
+			return _burn_for_hit(config, talents, power_factor)
 	return null
+
+
+## Der Zustand eines Treffers im Boss-Kampf (PRD 6.6): Brand und Schock wie im Dungeon, ohne
+## Talente; Frost füllt die Frostleiste mit `boss_buildup_factor` statt der Kälte.
+static func for_boss_hit(
+	config: StatusEffectConfig, element: Element.Kind, status_power: float
+) -> StatusParams:
+	if element == Element.Kind.FROST:
+		return create_chill(config, config.boss_buildup_factor * (1.0 + status_power))
+	return for_element(config, element, status_power)
 
 
 ## Der Brand eines Feuer-Treffers: Grundwert plus Zuschlag und Lauffeuer der Feuerball-Talente, mal
 ## `power_factor` (Zustandsstärke).
 static func _burn_for_hit(
-	config: StatusEffectConfig, hit: AbilityHit, power_factor: float
+	config: StatusEffectConfig, talents: FireballTalents, power_factor: float
 ) -> StatusParams:
 	var percent := config.burn_base_damage_per_s_percent
 	var spread_count := 0
 	var spread_radius_px := 0.0
-	if hit.talents != null:
-		percent += hit.talents.burn_bonus_damage_per_s_percent
-		if hit.talents.spreading_fire != null:
-			spread_count = hit.talents.spreading_fire.target_count
-			spread_radius_px = hit.talents.spreading_fire.radius_px
+	if talents != null:
+		percent += talents.burn_bonus_damage_per_s_percent
+		if talents.spreading_fire != null:
+			spread_count = talents.spreading_fire.target_count
+			spread_radius_px = talents.spreading_fire.radius_px
 	return create_burn(
 		config.burn_duration_ms,
 		percent * power_factor,

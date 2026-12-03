@@ -62,6 +62,30 @@ extends Resource
 ## Farbton des geschockten Gegners (mal das Bild); Rückfall, bis der Zustand eine eigene Optik hat.
 @export var shock_tint: Color = Color(1.0, 0.95, 0.5)
 
+@export_group("Frostleiste (Boss)")
+## Wie schnell Frost-Treffer die Frostleiste eines Bosses (0 bis 100) füllen: Füllung = Schaden /
+## maximales Leben des Ziels × dieser Wert (größer als 0). Bosse frieren nicht ein und werden nicht
+## langsamer. Beispiel: 1200 = rund 8 % seines Lebens als Frostschaden füllen die Leiste. Ohne
+## Frost-Treffer sinkt sie wie die Kälte (`chill_decay_delay_ms`, `chill_decay_per_s`).
+@export var boss_buildup_factor: float = 1200.0
+## So lange ist der Boss bei voller Frostleiste spröde, in Millisekunden (größer als 0).
+@export var brittle_duration_ms: float = 5000.0
+## So viel Prozent mehr Schaden aus allen Quellen nimmt ein spröder Boss (größer als 0). Die
+## Zustandsstärke ändert diesen Wert nicht, sie füllt nur die Leiste schneller.
+@export var brittle_damage_taken_percent: float = 20.0
+## Nach dem Spröde-Sein bleibt die Leiste so lange leer und nimmt nichts an, in Millisekunden
+## (0 oder mehr); sonst wäre der Boss mit genug Frost dauerhaft spröde.
+@export var brittle_immunity_ms: float = 5000.0
+
+@export_group("Frostleiste (Anzeige)")
+## Maße und Farben der Frostleiste unter der Lebensleiste des Bosses (Füllung = Frost-Farbe). Leer =
+## keine Anzeige. `offset_y` ist hier die Höhe über ihrem Ankerpunkt (am besten = `height`).
+@export var frost_bar: HealthBarConfig = null
+## Abstand der Frostleiste unter der Lebensleiste in Arena-Einheiten (0 oder mehr).
+@export var frost_bar_gap: float = 3.0
+## Füllfarbe der Leiste, solange der Boss spröde ist (sie zeigt dann die Restzeit).
+@export var brittle_bar_color: Color = Color(0.93, 0.99, 1.0)
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -86,6 +110,27 @@ func validate() -> Array[String]:
 		)
 	)
 	problems.append_array(_find_cold_and_shock_problems())
+	problems.append_array(_find_boss_frost_problems())
+	return problems
+
+
+## Frostleiste und Spröde im Boss-Kampf.
+func _find_boss_frost_problems() -> Array[String]:
+	var problems: Array[String] = []
+	for positive_name: String in [
+		"boss_buildup_factor", "brittle_duration_ms", "brittle_damage_taken_percent"
+	]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(positive_name, float(get(positive_name)))
+		)
+	for non_negative_name: String in ["brittle_immunity_ms", "frost_bar_gap"]:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(
+				non_negative_name, float(get(non_negative_name))
+			)
+		)
+	if frost_bar != null:
+		problems.append_array(frost_bar.validate())
 	return problems
 
 

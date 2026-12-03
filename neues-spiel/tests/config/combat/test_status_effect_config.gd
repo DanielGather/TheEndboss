@@ -37,6 +37,29 @@ func test_the_real_config_is_valid_and_has_the_start_values_of_the_prd() -> void
 	assert_eq(config.freeze_immunity_ms, 4000.0)
 	assert_eq(config.shock_duration_ms, 4000.0)
 	assert_eq(config.shock_crit_damage_bonus_percent, 25.0)
+	assert_eq(config.boss_buildup_factor, 1200.0)
+	assert_eq(config.brittle_duration_ms, 5000.0)
+	assert_eq(config.brittle_damage_taken_percent, 20.0)
+	assert_eq(config.brittle_immunity_ms, 5000.0)
+	assert_not_null(config.frost_bar, "die Frostleiste hat Maße und Farben")
+
+
+func test_broken_values_of_the_frost_bar_are_rejected() -> void:
+	var broken_values: Dictionary[String, float] = {
+		"boss_buildup_factor": 0.0,
+		"brittle_duration_ms": 0.0,
+		"brittle_damage_taken_percent": 0.0,
+		"brittle_immunity_ms": -1.0,
+		"frost_bar_gap": -1.0,
+	}
+	for property_name in broken_values:
+		var config := StatusEffectConfig.new()
+		config.set(property_name, broken_values[property_name])
+		assert_false(config.validate().is_empty(), property_name)
+	var broken_bar := StatusEffectConfig.new()
+	broken_bar.frost_bar = HealthBarConfig.new()
+	broken_bar.frost_bar.width = 0.0
+	assert_false(broken_bar.validate().is_empty(), "die Maße der Leiste werden mitgeprüft")
 
 
 func test_broken_values_are_rejected() -> void:

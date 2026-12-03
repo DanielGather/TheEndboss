@@ -30,6 +30,12 @@ var volley_interval_ms: float = 0.0
 ## Stabeigenschaft Seelenernte, wenn der Stab sie hat; sonst `null`. Im Boss-Kampf gibt jeder
 ## Treffer einen Stapel (`BossFireballVolley`).
 var soul_harvest: StaffTraitSoulHarvest = null
+## Das Element der Treffer (PRD Elemente und Zustände 7): Feuer, außer eine Wechsel-Rune
+## wechselt es. Es bestimmt den Zustand am Ziel (`BossConditions`), nicht den Schaden.
+var element: Element.Kind = Element.Kind.FIRE
+## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für den Feuerball, als Anteil
+## (0,15 = +15 %).
+var status_power_bonus: float = 0.0
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -53,6 +59,9 @@ static func from_effects(
 	boost.volley_shots = tally.volley_shots
 	boost.volley_interval_ms = tally.volley_interval_ms
 	boost.soul_harvest = tally.fireball_talents.soul_harvest
+	if tally.converted_element != Element.Kind.NONE:
+		boost.element = tally.converted_element
+	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0
 	return boost
 
 

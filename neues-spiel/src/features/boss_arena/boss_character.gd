@@ -173,6 +173,12 @@ func get_damage_taken_multiplier(_target_id: int) -> float:
 	return 1.0
 
 
+## Die Lebensleiste des Bosses (die Frostleiste hängt darunter, PRD Elemente und Zustände 6.6):
+## der eindeutige Knoten `%HealthBar` seiner Szene (alle Bosse haben ihn), sonst `null`.
+func get_health_bar() -> EntityHealthBar:
+	return get_node_or_null(^"%HealthBar") as EntityHealthBar
+
+
 ## Faktor auf Regeneration und Lebensraub der Spielfigur in diesem Frame. Standard: 1 (voll).
 func get_player_healing_multiplier() -> float:
 	return 1.0

@@ -237,15 +237,19 @@ func test_the_skill_tags_swap_their_element() -> void:
 	)
 
 
-func test_the_boss_fight_ignores_the_conversion_for_now() -> void:
-	# Etappe 6a gibt dem Boss-Kampf Brand, Schock und Frostleiste; bis dahin ändert die Rune dort
-	# nichts.
+func test_the_boss_fight_changes_only_the_element_and_the_status_power() -> void:
+	# Etappe 6a: Im Boss-Kampf wechselt die Rune das Element der Treffer (Zustand am Boss) und gibt
+	# ihren Zuschlag auf die Zustandsstärke; der Schaden bleibt, Bosse haben keine Resistenzen.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 	var plain := BossFireballBoost.from_effects(_loadout([["pierce", 1]]).effects, limits)
 	var converted := BossFireballBoost.from_effects(
 		_loadout([["test_frost", 3], ["pierce", 1]]).effects, limits
 	)
 
+	assert_eq(plain.element, Element.Kind.FIRE)
+	assert_eq(plain.status_power_bonus, 0.0)
+	assert_eq(converted.element, Element.Kind.FROST)
+	assert_almost_eq(converted.status_power_bonus, 0.3, TOLERANCE)
 	assert_eq(converted.damage_factor, plain.damage_factor)
 	assert_eq(converted.cooldown_multiplier, plain.cooldown_multiplier)
 	assert_eq(converted.projectile_plans.size(), plain.projectile_plans.size())

@@ -20,6 +20,11 @@ static func create(blink_config: BlinkConfig) -> BlinkAbility:
 	return ability
 
 
+## Die volle Abklingzeit mit dieser Verringerung, in Millisekunden.
+func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
+	return Cooldown.calculate_cooldown_ms(_config.base_cooldown_s, cooldown_reduction)
+
+
 ## Ist Blink bereit?
 func is_ready() -> bool:
 	return cooldown.is_ready()
