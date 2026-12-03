@@ -1003,3 +1003,9 @@ stehen in keinem Commit des Branches.
 - [x] **Etappe 7: Passivbaum-Ansicht** — *neu*
 - [x] **Etappe 8: Item-Bilder** — *neu*
 - [ ] **Etappe 9: Balancing** — gemessen und eingestellt (Runen-Faktoren, Grenzen 55 / 18 / 12 / 15 %, Referenzfiguren, Nachher-Tabelle in NOTES); **offen:** Daniels Freigabe für Zielstärken der Bosse, empfohlene Stärke der Dungeon-Stufen und den Ausgleich der drei Karten — *neu*
+
+## Elemente und Zustände (PRD_Elemente_Zustaende, Build-Vielfalt Teil 1, ab 03.12.2026)
+
+Branch `feat/elemente-zustaende` ab `91d8485f`.
+
+- [x] **Etappe 0: Abschnitt 2 geprüft, Vorher-Messung** — `tools/measure_ladder.gd -- 100 5`, Tabelle und Abweichungen in NOTES — *neu*

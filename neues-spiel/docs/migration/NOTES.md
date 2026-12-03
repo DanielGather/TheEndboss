@@ -1707,3 +1707,95 @@ wären das rund 400 bis 900 Läufe.
 **Nicht gemessen:** die vier Fassungen (PRD 7.7). Die Simulation kennt keine Relikte (weder
 `RunModifiers` noch die Verhalten der Relikte); dafür müsste sie erst alle Relikt-Wirkungen
 nachbauen.
+
+## Elemente und Zustände (PRD_Elemente_Zustaende, ab 03.12.2026)
+
+### Etappe 0: Abschnitt 2 gegen den Code, Vorher-Messung (03.12.2026)
+
+Branch `feat/elemente-zustaende` ab `91d8485f`. Nichts am Code geändert.
+
+**Abschnitt 2 stimmt mit dem Code**, mit diesen Ergänzungen:
+
+- **Tags:** `AbilityTag` liegt in `src/config/dungeon/ability_tag.gd` (PROJECTILE 1, AREA 2, FIRE 4,
+  AURA 8, MOVEMENT 16). Die Liste `@export_flags("Projektil:1", …)` steht wörtlich in den fünf
+  genannten Dateien. Filter-Masken in den `.tres`: `affected_tags` 1 und 10, `required_tags` 0, 1
+  und 10; kein Filter nutzt Feuer.
+- **Treffer und Anwendung:** wie beschrieben (Mantel × Versengen × Brennpunkt, dann Schadenszahl, dann
+  Versengen, Talent-Marken, Brand, Rückstoß, Aufprall). `ignite` bekommt den Schaden nach allen
+  Faktoren.
+- **`is_burn = true` setzen vier Stellen, nicht nur die Brand-Takte:** Brand-Takte
+  (`enemy_horde.gd`), Takte der Feuerpfützen und die Nachglut-Explosion (`ember_puddle_field.gd`)
+  und die Aschefelder (Relikt Aschekrone, `ash_fields.gd`). Nur die Brand-Takte rechnen mit dem
+  Schaden **nach** den Gegner-Faktoren. Pfützen und Nachglut rechnen mit dem gewürfelten
+  Feuerball-Schaden, die Aschefelder mit dem Schaden der Feuerwelle, beide **vor** den Faktoren. Die
+  Begründung in PRD 5.1 („ihr Schaden stammt aus einem Treffer, der ihn schon hatte“) gilt also nur für
+  die Brand-Takte. Offene Frage für Etappe 2.
+- **Trefferquellen, die PRD 4.1 nicht nennt:** Funkenseelen (`spark_field.gd`), Seelenkette (Relikt,
+  `spark_chain.gd`), Explosion von Phönixasche und Phönixfeder (`phoenix_revive.gd`,
+  `phoenix_feather_revive.gd`), Aufprall (Talent, `enemy_impact.gd`), Dornen der Glutrüstung
+  (`unlocked_abilities.gd`), Kunstwerk-Nova und der Zug des Wirbels (Treffer mit 0 Schaden,
+  `artwork_actives.gd`). „Splitter“ aus 4.1 hat keine eigene Erzeugung; vermutlich ist die
+  Explosion des Glutbersten (`fireball_flight.gd`) gemeint. Offene Frage für Etappe 1.
+- **Gegner:** Die Anzeigenamen heißen „Skelett“ (`skeleton_melee.tres`), „Skelett-Schütze“
+  (`goblin_ranged.tres`) und „Schatz-Goblin“ (`treasure_goblin.tres`). `EliteMultipliers` hat
+  `hp` 4, `damage` 1,5, `size_scale` 1,75 und `xp_reward` 5.
+- **Talentwerte:** Brand 3000 ms, 15 %/s, Takt 500 ms, Lebensraub 0,1; Versengen 3000 ms, 10 %;
+  Gegenwind 30 %, 1500 ms; Lauffeuer 2 Ziele.
+- **Runen und Händler:** sieben Unterstützungs-Runen plus die Fertigkeits-Rune `fireball`. Der Händler
+  hat Durchbohren, Schnelle Geschosse und Schwere Glut der Stufe 1 für je 120 Gold.
+- **Zeilen:** `dungeon_world.gd` 997, `boss_arena.gd` 990.
+- **Spielstand (A8):** Werte stehen dort als Namen (`ItemRefinement` speichert `StatKey`-Namen), nur
+  `frame_types.tres` speichert Zahlen. Neue Werte am Ende von `StatKey` sind damit sicher. **Aber:**
+  Rahmen ohne gespeicherten Typ bekommen ihn über `FrameTypeRoll.resolve` fest aus der Instanz-ID
+  (`hash(instance_id)` als Seed, Wurf über die Gewichte aller Typen). Kommen die Typen „Weite“ und
+  „Nachwirkung“ mit Gewicht dazu, wechseln solche Rahmen ihren Typ. Offene Frage für Etappe 5.
+- **Abschnitt 10:** `PlayerPower`, `ReferenceCharacterCalc`, `LadderRow` und die Budget-Tests kennen
+  weder `DungeonHitApplier` noch `EnemyDef`, `EnemyHorde` oder die Simulationen. Die Stärke ändert
+  sich durch Resistenzen und Zustände also nicht. Die Dungeon-Simulation nutzt dagegen denselben
+  `DungeonHitApplier` und wendet auch die Brand-Takte an (`dungeon_run_simulation.gd`), ihre Zahlen
+  werden sich ändern.
+- **Tests, die die echte `DungeonRunSimulation` laufen lassen:** `test_dungeon_simulation_runner.gd`,
+  `test_simulation_damage.gd`, `test_simulation_rules.gd`, `test_simulation_column.gd`. Sie prüfen
+  fast nur Verhältnisse und Wiederholbarkeit. Feste Zahlen hat nur
+  `test_a_strong_figure_survives_the_short_crypt_reproducibly` (Laufzeit 20 s).
+- **PRD-intern:** Abschnitt 8 sagt „vor Etappe 4 prüfen“, die Werte kommen aber erst in Etappe 5.
+  Die Prüfung steht oben unter A8.
+
+**Ausgangslage der Tests (`91d8485f`, `tools/run_tests.ps1`):** 9606 Tests, 9600 grün, 4
+Risky/Pending, **2 rot**, beide in `test_reference_builds.gd`, bewusst seit dem Hirtenstab (30.11.):
+`test_the_budget_figure_carries_the_strongest_staff` (1378 statt 1490) und
+`test_no_three_runes_in_any_staff_break_the_budget_of_staff_and_runes` (17,1 % statt höchstens
+15 %). Sie warten auf Daniels Werte für die neuen Stäbe. Grenzen und Budget-Figur bleiben unberührt.
+
+**Vorher-Messung** mit Godot 4.7.2, `godot --headless --path . -s res://tools/measure_ladder.gd -- 100 5`
+(100 Boss-Kämpfe und 5 Dungeon-Läufe je Zelle, Seeds ab 0, Dauer rund 23 Minuten), wie Etappe 0 und 9
+der Stäbe:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (96 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (145 s) | 0 % (136 s) | 0 % (135 s) | 0 % (122 s) | 0 % (210 s) | 0 % (152 s) | 0 % (180 s) | 0 % (103 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (173 s) | 0 % (154 s) | 0 % (119 s) | 0 % (97 s) | 20 % (152 s) | 20 % (137 s) | 0 % (196 s) | 0 % (106 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 20 % (222 s) | 20 % (274 s) | 60 % (202 s) | 40 % (222 s) | 100 % | 100 % | 80 % (270 s) | 100 % | 99 % · 26 s · 70 % | 83 % · 41 s · 44 % | 17 % · 48 s · 34 % | 5 % · 46 s · 15 % | 77 % · 111 s · 42 % | 17 % · 81 s · 17 % | 1 % · 54 s · 2 % | 3 % · 59 s · 21 % | 9 % · 74 s · 15 % | 0 % · 69 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (105 s) | 0 % (136 s) | 0 % (159 s) | 20 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 16 s · 87 % | 98 % · 23 s · 68 % | 84 % · 26 s · 47 % | 59 % · 27 s · 41 % | 100 % · 48 s · 90 % | 97 % · 51 s · 78 % | 84 % · 55 s · 60 % | 74 % · 59 s · 53 % | 99 % · 45 s · 65 % | 77 % · 71 s · 25 % | 3 % · 53 s · 11 % | 0 % · 39 s · 0 % |
+| Endgear | 20 % (186 s) | 20 % (152 s) | 20 % (171 s) | 0 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+Boss-Zellen: Erfolgsquote · Median der Kampfdauer · Restleben bei Sieg. Dungeon-Zellen: Erfolgsquote
+(erreichte Zeit bei Niederlage).
+
+**Gegenüber der Nachher-Messung der Stäbe (30.11.):** Kein Gear, Normales Gear, Viel gegrindet und
+Endgear sind Zeile für Zeile gleich, die Messung lässt sich also wiederholen. Mittleres Gear (383 →
+384) und Deathknight-Gear (499 → 558) haben sich durch `5493a7e9` geändert (Angriffsschaden vom Stab,
+Deathknight-Gear ohne „Schnelle Geschosse“).
+
+**Für die Nachher-Messung:** Mit 5 Läufen je Zelle schwanken die Dungeon-Quoten um 20 Punkte je Lauf.
+Ob ±25 % Resistenz oder der Basis-Brand dort sichtbar werden, ist offen.
