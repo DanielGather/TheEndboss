@@ -5,7 +5,9 @@ extends PanelContainer
 ## (`activated`). Hover und Tastaturfokus heben sie leicht an (`UiMotion.hover`) und zeigen den
 ## Hover-Rahmen. Der Inhalt lässt die Maus durch (`mouse_filter` IGNORE), sonst verlöre die Kachel
 ## beim Überfahren den Hover. Eine gesperrte Kachel (`is_locked`) lässt sich nicht auslösen und
-## zeigt den normalen Mauszeiger. Aussehen im Theme: Varianten `Tile` und `TileHover`.
+## zeigt den normalen Mauszeiger und eine dunklere Fläche (PRD GUI-Untermenüs P14); mit Hover oder
+## Fokus zeigt auch sie den Hover-Rahmen, damit der Fokus sichtbar bleibt. Aussehen im Theme:
+## Varianten `Tile`, `TileHover` und `TileLocked`.
 
 ## Die Kachel wurde ausgelöst (Klick, Enter, Leertaste).
 signal activated
@@ -19,6 +21,7 @@ var is_locked: bool = false:
 		mouse_default_cursor_shape = (
 			Control.CURSOR_ARROW if locked else Control.CURSOR_POINTING_HAND
 		)
+		_update_look()
 
 var _is_mouse_over: bool = false
 var _has_keyboard_focus: bool = false
@@ -86,4 +89,7 @@ func _on_hover_state_changed(was_hovered: bool) -> void:
 
 
 func _update_look() -> void:
-	theme_type_variation = &"TileHover" if is_hovered() else &"Tile"
+	if is_hovered():
+		theme_type_variation = &"TileHover"
+		return
+	theme_type_variation = &"TileLocked" if is_locked else &"Tile"

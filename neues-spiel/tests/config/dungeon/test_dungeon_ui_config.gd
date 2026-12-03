@@ -85,7 +85,9 @@ func test_a_template_without_its_placeholder_is_rejected() -> void:
 
 
 func test_an_empty_text_is_rejected() -> void:
-	for property_name: String in ["panel_title", "enter_button", "retry_button", "no_loot_text"]:
+	for property_name: String in [
+		"panel_title", "enter_button", "retry_button", "no_loot_text", "tile_lock_symbol"
+	]:
 		var config := DungeonUiConfig.new()
 		config.strength_texts = UpgradeStrengthTexts.new()
 		config.set(property_name, "")
@@ -94,7 +96,9 @@ func test_an_empty_text_is_rejected() -> void:
 
 
 func test_sizes_of_zero_or_less_are_rejected() -> void:
-	for property_name: String in ["level_up_card_min_width_px", "loot_icon_size_px"]:
+	for property_name: String in [
+		"level_up_card_min_width_px", "loot_icon_size_px", "tile_record_lines"
+	]:
 		var config := DungeonUiConfig.new()
 		config.strength_texts = UpgradeStrengthTexts.new()
 		config.set(property_name, 0)

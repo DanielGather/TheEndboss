@@ -2,12 +2,14 @@ class_name DungeonPanel
 extends VBoxContainer
 ## Das Dungeon-Fenster der Hauptszene (neu, Wunsch von Daniel; PRD UI-Überarbeitung, Etappe 7): eine
 ## Kachel je Dungeon (`PortraitTile`: Bild aus seinen Gegnern, Akzentfarbe, gewählte Stufe,
-## Fortschritt, Bewertung), die beim Zeigen nacheinander erscheinen. Ein Klick auf einen freien
-## Dungeon öffnet sein Detailfenster (`DungeonDetailWindow`); ein gesperrter nennt auf der Kachel,
-## was fehlt. "Dungeon betreten" schließt das Fenster und bittet mit `fullscreen_scene_requested` um
-## die Welt; die Hauptszene öffnet sie im ganzen Fenster, und der Lauf beginnt sofort (zweites
-## Argument `true`: wie bei einem Neustart). Dungeon und Stufe merkt sich die Welt in
-## `restart_dungeon_id` und `restart_tier`.
+## Fortschritt, Bewertung), die beim Zeigen nacheinander erscheinen. Ein Klick (oder Enter) auf
+## einen freien Dungeon öffnet sein Detailfenster (`DungeonDetailWindow`); ein gesperrter nennt auf
+## der Kachel mit Schloss in normaler Textfarbe, was fehlt, Fläche und Bild sind abgedunkelt. Alle
+## Kacheln sind gleich hoch. Oben die Kopfzeile mit Titel und Enzyklopädie-Knopf (PRD
+## GUI-Untermenüs P14). "Dungeon betreten" schließt das Fenster und bittet mit
+## `fullscreen_scene_requested` um die Welt; die Hauptszene öffnet sie im ganzen Fenster, und der
+## Lauf beginnt sofort (zweites Argument `true`: wie bei einem Neustart). Dungeon und Stufe merkt
+## sich die Welt in `restart_dungeon_id` und `restart_tier`.
 ##
 ## Das Fenster liest nur den `GameState` (Beschluss 35): `refresh()` einmal in `_ready()` und bei
 ## jedem Signal, das die Anzeige ändert; ein offenes Detailfenster frischt mit auf. Welche Stufe je
@@ -34,7 +36,7 @@ var _choices_by_dungeon: Dictionary[String, DungeonChoice] = {}
 ## Der Dungeon im Detailfenster (leer = noch keiner geöffnet).
 var _shown_dungeon_id: String = ""
 
-@onready var _panel: TitledPanel = %Panel
+@onready var _title_label: Label = %TitleLabel
 @onready var _intro_label: Label = %IntroLabel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _tiles: HFlowContainer = %Tiles
@@ -42,7 +44,7 @@ var _shown_dungeon_id: String = ""
 
 
 func _ready() -> void:
-	_panel.title = ui_config.panel_title
+	_title_label.text = ui_config.panel_title
 	_intro_label.text = ui_config.panel_intro
 	_not_loaded_label.text = ui_config.panel_not_loaded_text
 	_detail_window.setup(ui_config)
@@ -112,7 +114,8 @@ func _refresh(animated: bool) -> void:
 
 
 ## Die Kachel des Dungeons: Bild aus seinen Gegnern, Name, gewählte Stufe, Fortschritt und die
-## Bewertung der gewählten Stufe; gesperrt abgeblendet mit dem, was fehlt.
+## Bewertung der gewählten Stufe; gesperrt mit abgedunkeltem Bild und dem, was fehlt, hinter einem
+## Schloss.
 func _add_tile(choice: DungeonChoice) -> void:
 	var dungeon := choice.dungeon
 	var tile := PortraitTileScene.instantiate() as PortraitTile
@@ -128,9 +131,8 @@ func _add_tile(choice: DungeonChoice) -> void:
 		ui_config.tile_portrait_height_px,
 		sprite != null and sprite.smooth_filter
 	)
-	tile.is_locked = not choice.is_unlocked
-	tile.modulate = Color.WHITE if choice.is_unlocked else ui_config.locked_modulate
 	var tier_text := ""
+	var record_text := DungeonBar.describe_status(choice, ui_config)
 	if choice.is_unlocked:
 		var tier := _get_selected_tier(dungeon)
 		tier_text = ui_config.tier_label_format.format({"tier": str(tier)})
@@ -139,7 +141,11 @@ func _add_tile(choice: DungeonChoice) -> void:
 			ui_config.get_rating_text(assessment.rating),
 			ui_config.get_rating_color(assessment.rating)
 		)
-	tile.show_texts(dungeon.display_name, tier_text, DungeonBar.describe_status(choice, ui_config))
+	else:
+		record_text = "%s %s" % [ui_config.tile_lock_symbol, record_text]
+		tile.show_locked(ui_config.locked_modulate)
+	tile.show_texts(dungeon.display_name, tier_text, record_text)
+	tile.reserve_record_lines(ui_config.tile_record_lines)
 	tile.activated.connect(_open_detail.bind(dungeon.id))
 
 

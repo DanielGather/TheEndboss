@@ -3,8 +3,8 @@ extends UiStateTestCase
 # Neu (PRD UI-Überarbeitung, Etappe 7): Die Dungeon-Auswahl zeigt eine Kachel je Dungeon (nach
 # `sort_order`): ein Bild aus seinen Gegnern vor einem Schein in seiner Akzentfarbe (Regel 14),
 # Name, gewählte Stufe, Fortschritt und die Bewertung der gewählten Stufe als Plakette. Ein
-# gesperrter Dungeon ist abgeblendet, nennt, was fehlt, und lässt sich nicht öffnen. Die echte
-# Krypta.
+# gesperrter Dungeon hat ein abgeblendetes Bild (seit PRD GUI-Untermenüs P14 nicht mehr die ganze
+# Kachel), nennt, was fehlt, und lässt sich nicht öffnen. Die echte Krypta.
 
 const PanelScene = preload("res://src/features/dungeon/panel/dungeon_panel.tscn")
 
@@ -74,7 +74,11 @@ func test_a_locked_dungeon_is_dimmed_and_says_what_is_missing() -> void:
 	var tower_tile := _panel.get_tiles()[1]
 
 	assert_true(tower_tile.is_locked)
-	assert_lt(tower_tile.modulate.a, 1.0, "abgeblendet")
+	assert_eq(
+		(tower_tile.get_node("%PortraitArea") as Control).modulate,
+		_panel.ui_config.locked_modulate,
+		"Bild abgeblendet"
+	)
 	assert_string_contains(tower_tile.get_record_text(), "Gesperrt")
 	assert_eq(tower_tile.get_rating_text(), "", "gesperrt: keine Bewertung")
 	assert_false(_panel.get_tiles()[0].is_locked)

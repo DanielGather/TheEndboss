@@ -43,8 +43,8 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var tier_selected_format: String = "Gewählt: Stufe {tier}"
 ## Wird an die gewählte Stufe gehängt, wenn sie die Drop-Chancen erhöht (`DropChanceBoost`).
 @export var tier_drop_bonus_text: String = " · höhere Drop-Chancen"
-## Farbton über die Kachel eines gesperrten Dungeons (abgeblendet). Der Grund steht zusätzlich als
-## Text da.
+## Farbton über dem Bild der Kachel eines gesperrten Dungeons (abgeblendet; PRD GUI-Untermenüs P14:
+## nur das Bild, der Grund bleibt in normaler Textfarbe lesbar).
 @export var locked_modulate: Color = Color(1.0, 1.0, 1.0, 0.55)
 ## Mindestgröße der Stufenpfeile und Modifikator-Schalter in Pixeln (für sicheres Klicken).
 @export var tier_button_min_size_px: int = 48
@@ -56,6 +56,11 @@ var tier_up_locked_tooltip_format: String = "Schaffe Stufe {tier}, um Stufe {nex
 @export var tile_portrait_height_px: int = 200
 ## Deckkraft des Scheins in der Akzentfarbe hinter dem Bild (0 bis 1).
 @export var tile_glow_alpha: float = 0.35
+## Zeichen vor dem Grund auf der Kachel eines gesperrten Dungeons (PRD GUI-Untermenüs P14).
+@export var tile_lock_symbol: String = "🔒"
+## So viele Zeilen hält eine Kachel für Fortschritt oder Sperrgrund frei, damit alle Kacheln gleich
+## hoch sind, egal wie lang der Text ist (PRD GUI-Untermenüs P14).
+@export var tile_record_lines: int = 2
 ## Breite der linken Spalte des Detailfensters (Stufen, Stärke, Vorbereitung) in Pixeln.
 @export var detail_left_width_px: int = 520
 ## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
@@ -423,6 +428,7 @@ func validate() -> Array[String]:
 		"locked_format": PackedStringArray(["dungeon", "tier"]),
 		"locked_boss_format": PackedStringArray(["boss"]),
 		"panel_title": PackedStringArray(),
+		"tile_lock_symbol": PackedStringArray(),
 		"panel_intro": PackedStringArray(),
 		"panel_not_loaded_text": PackedStringArray(),
 		"tier_label_format": PackedStringArray(["tier"]),
@@ -544,6 +550,7 @@ func validate() -> Array[String]:
 		"tier_button_min_size_px",
 		"tile_min_width_px",
 		"tile_portrait_height_px",
+		"tile_record_lines",
 		"detail_left_width_px",
 		"detail_portrait_size_px"
 	]:

@@ -50,7 +50,7 @@ func test_the_selection_shows_the_locked_dummy_with_its_boss() -> void:
 
 	assert_eq(tiles.size(), 3, "Krypta, Friedhof, Dummy")
 	var dummy_tile := tiles[2]
-	assert_eq(dummy_tile.get_record_text(), "Gesperrt – freischalten: Warlock besiegen")
+	assert_eq(dummy_tile.get_record_text(), "🔒 Gesperrt – freischalten: Warlock besiegen")
 	assert_true(dummy_tile.is_locked, "gesperrt: öffnet kein Fenster")
 
 
