@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu, ohne Vorbild in TheIdle (PRD_Rahmen_Umrandung 3.2 und 5, Etappe 1): die Typen der Rahmen.
 # Jeder Typ nennt einen oder zwei verschiedene Werte und hat ein Gewicht über 0; die IDs sind
-# eindeutig. Die echte Config hat die 13 Typen des PRDs (8 mit einem Wert, 5 mit zwei).
+# eindeutig. Die echte Config hat die 13 Typen des PRDs (8 mit einem Wert, 5 mit zwei) und seit PRD
+# Elemente und Zustände 8 (Etappe 5) Weite und Nachwirkung mit festem Bonus je Feld.
 
 const CONFIG_PATH: String = "res://src/config/frames/frame_types.tres"
 
@@ -24,20 +25,58 @@ func _config(types: Array[FrameTypeDef]) -> FrameTypeConfig:
 	return config
 
 
-func test_the_real_config_is_valid_and_has_the_13_types_of_the_prd() -> void:
+func test_the_real_config_is_valid_and_has_the_15_types() -> void:
 	var config := load(CONFIG_PATH) as FrameTypeConfig
 
 	assert_eq(config.validate(), [] as Array[String])
-	assert_eq(config.types.size(), 13)
+	assert_eq(config.types.size(), 15)
 	var single := config.types.filter(
 		func(type_def: FrameTypeDef) -> bool: return type_def.stats.size() == 1
 	)
-	assert_eq(single.size(), 8, "ein Wert")
+	assert_eq(single.size(), 10, "ein Wert")
 	assert_eq(
 		config.get_type("krit").stats,
 		[Stats.StatKey.CRIT_CHANCE, Stats.StatKey.CRIT_DAMAGE] as Array[Stats.StatKey]
 	)
 	assert_eq(config.get_type("leben").weight, 10.0)
+
+
+# PRD Elemente und Zustände 8.1 bis 8.3: Weite und Nachwirkung geben ihren Wert je belegtem Feld,
+# haben das Gewicht der Typen mit einem Wert und nehmen nicht am festen Wurf alter Rahmen teil.
+func test_weite_and_nachwirkung_give_area_and_status_power_per_cell() -> void:
+	var config := load(CONFIG_PATH) as FrameTypeConfig
+	var weite := config.get_type("weite")
+	var nachwirkung := config.get_type("nachwirkung")
+
+	assert_eq(weite.stats, [Stats.StatKey.AREA_OF_EFFECT] as Array[Stats.StatKey])
+	assert_eq(nachwirkung.stats, [Stats.StatKey.STATUS_POWER] as Array[Stats.StatKey])
+	assert_almost_eq(weite.flat_bonus_per_cell, 0.025, 0.00001)
+	assert_almost_eq(nachwirkung.flat_bonus_per_cell, 0.05, 0.00001)
+	for type_def: FrameTypeDef in [weite, nachwirkung]:
+		assert_true(type_def.is_flat(), type_def.id)
+		assert_false(type_def.in_fixed_roll, type_def.id)
+		assert_eq(type_def.weight, config.get_type("leben").weight, type_def.id)
+		assert_eq(config.get_value_bonus(type_def), 0.0, "kein Prozent-Bonus auf Items")
+	for old_type: FrameTypeDef in config.types.slice(0, 13):
+		assert_true(old_type.in_fixed_roll, old_type.id)
+		assert_false(old_type.is_flat(), old_type.id)
+
+
+func test_the_flat_bonus_counts_filled_cells_and_the_full_area() -> void:
+	var config := _config([_type("a", [Stats.StatKey.AREA_OF_EFFECT])] as Array[FrameTypeDef])
+	config.types[0].flat_bonus_per_cell = 0.025
+	config.complete_bonus = 0.1
+
+	assert_almost_eq(config.get_flat_bonus(config.types[0], 4, false), 0.1, 0.00001)
+	assert_almost_eq(config.get_flat_bonus(config.types[0], 9, true), 0.225 * 1.1, 0.00001)
+
+
+func test_a_negative_flat_bonus_is_rejected() -> void:
+	var type_def := _type("a", [Stats.StatKey.AREA_OF_EFFECT])
+	type_def.flat_bonus_per_cell = -0.1
+
+	assert_eq(type_def.validate().size(), 1)
+	assert_string_contains(type_def.validate()[0], "flat_bonus_per_cell")
 
 
 func test_the_game_content_has_the_frame_types() -> void:

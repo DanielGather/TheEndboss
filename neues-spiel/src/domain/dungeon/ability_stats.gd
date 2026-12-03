@@ -103,7 +103,7 @@ static func compute(
 		character_stats.lifesteal,
 		build_projectile_plans(tally),
 		tally.pierce_hit_limit,
-		tally.explosion_radius_px,
+		tally.explosion_radius_px * character_stats.get_area_factor(),
 		tally.explosion_damage_multiplier,
 		tally.fireball_talents,
 		tally.volley_shots,

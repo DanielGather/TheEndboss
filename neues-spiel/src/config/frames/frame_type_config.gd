@@ -43,6 +43,10 @@ extends Resource
 		"Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommen alle Items +{full_grid} %"
 		+ " auf alle Werte."
 	),
+	(
+		"Manche Typen verstärken Werte, die Items nicht tragen: Jedes belegte Feld ihrer Fläche"
+		+ " gibt den Wert direkt, eine volle Fläche +{complete} % mehr."
+	),
 	"Rahmen wirken nur im aktiven Raster.",
 ]
 ## Überschrift der Typen (Regeln-Fenster und „i“ des Juweliers).
@@ -53,13 +57,26 @@ extends Resource
 @export var info_type_name_format: String = "{name} ({chance} %)"
 ## Wirkung eines Typs; `{stats}` seine Werte, `{percent}` der Bonus auf jeden.
 @export var info_type_bonus_format: String = "{stats} +{percent} %"
+## Wirkung eines Typs mit festem Bonus je Feld; `{stats}` seine Werte, `{percent}` der Bonus
+## je Feld.
+@export var info_type_flat_format: String = "{stats} +{percent} % je belegtes Feld"
 ## Trennt die Namen zweier Werte eines Typs in diesen Texten.
 @export var info_stats_joiner: String = " und "
 
 
-## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche).
+## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche); 0 bei einem Typ mit festem
+## Bonus je Feld.
 func get_value_bonus(type_def: FrameTypeDef) -> float:
+	if type_def.is_flat():
+		return 0.0
 	return single_stat_bonus if type_def.stats.size() == 1 else double_stat_bonus
+
+
+## Der feste Bonus eines Typs mit Bonus je Feld auf jeden seiner Werte: je belegtem Feld
+## `flat_bonus_per_cell`, mit voller Fläche mal (1 + `complete_bonus`). 0 bei den übrigen Typen.
+func get_flat_bonus(type_def: FrameTypeDef, filled_cells: int, is_complete: bool) -> float:
+	var bonus := type_def.flat_bonus_per_cell * filled_cells
+	return bonus * (1.0 + complete_bonus) if is_complete else bonus
 
 
 ## Wie wahrscheinlich der Juwelier diesen Typ würfelt (0 bis 1): sein Gewicht durch die Summe aller.
@@ -99,6 +116,7 @@ func validate() -> Array[String]:
 		"info_types_hint": info_types_hint,
 		"info_type_name_format": info_type_name_format,
 		"info_type_bonus_format": info_type_bonus_format,
+		"info_type_flat_format": info_type_flat_format,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():

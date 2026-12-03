@@ -5,9 +5,9 @@ extends RefCounted
 ## `FrameTypeConfig`; hier werden sie nur eingesetzt.
 
 
-## Zeilen für einen Rahmen: Typ, Bonusfelder, Bonus des Typs, Bonus der vollen Fläche und dann der
-## Stand ("6 / 9 belegt") im aktiven Raster oder der Hinweis, dass er im Lager nicht wirkt.
-## `status` ist null im Lager.
+## Zeilen für einen Rahmen: Typ, Bonusfelder, Bonus des Typs (bei Weite und Nachwirkung je belegtem
+## Feld), Bonus der vollen Fläche und dann der Stand ("6 / 9 belegt") im aktiven Raster oder der
+## Hinweis, dass er im Lager nicht wirkt. `status` ist null im Lager.
 static func for_frame(
 	type_def: FrameTypeDef,
 	shape: ItemShape,
@@ -15,18 +15,16 @@ static func for_frame(
 	type_config: FrameTypeConfig,
 	ui_config: FrameUiConfig
 ) -> Array[String]:
+	var bonus_format := ui_config.tooltip_type_bonus_format
+	var bonus := type_config.get_value_bonus(type_def)
+	if type_def.is_flat():
+		bonus_format = ui_config.tooltip_type_flat_format
+		bonus = type_def.flat_bonus_per_cell
 	var lines: Array[String] = [
 		ui_config.tooltip_type_format.format({"type": type_def.display_name}),
 		ui_config.tooltip_bonus_cells_format % shape.get_bonus_cells().size(),
-		(
-			ui_config
-			. tooltip_type_bonus_format
-			. format(
-				{
-					"stats": describe_stats(type_def, ui_config),
-					"percent": _format_percent(type_config.get_value_bonus(type_def)),
-				}
-			)
+		bonus_format.format(
+			{"stats": describe_stats(type_def, ui_config), "percent": _format_percent(bonus)}
 		),
 		ui_config.tooltip_complete_bonus_format.format(
 			{"percent": _format_percent(type_config.complete_bonus)}
@@ -40,7 +38,8 @@ static func for_frame(
 
 
 ## Die Zeile für ein Item im Rahmen: "Kupferner Keilrahmen (Präzision): Krit-Chance +25 %", bei
-## voller Fläche mit ihrem Bonus und "(voll)".
+## voller Fläche mit ihrem Bonus und "(voll)". Bei Weite und Nachwirkung steht dort, was der ganze
+## Rahmen gerade gibt (je belegtem Feld).
 static func for_item_in_frame(
 	frame_name: String, status: FrameStatus, type_config: FrameTypeConfig, ui_config: FrameUiConfig
 ) -> String:
@@ -49,6 +48,10 @@ static func for_item_in_frame(
 	if status.is_complete:
 		percent += type_config.complete_bonus
 		format = ui_config.tooltip_in_frame_complete_format
+	if status.type_def.is_flat():
+		percent = type_config.get_flat_bonus(
+			status.type_def, status.filled_count, status.is_complete
+		)
 	return (
 		format
 		. format(

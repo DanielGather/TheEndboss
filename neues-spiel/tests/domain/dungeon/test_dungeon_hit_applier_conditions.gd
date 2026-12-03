@@ -51,7 +51,13 @@ func _hit(enemy: DungeonEnemy, kind: Element.Kind, source_id: StringName) -> Abi
 
 
 func _apply(hit: AbilityHit) -> void:
-	_applier.apply([hit] as Array[AbilityHit], Vector2(2500.0, 1500.0), 0.0, _unlocked, _run)
+	_applier.apply(
+		[hit] as Array[AbilityHit],
+		Vector2(2500.0, 1500.0),
+		AbilityCharacterStats.create(1.0, 0.0, 2.0, 0.0, 0.0, 1.0),
+		_unlocked,
+		_run
+	)
 
 
 ## Schaden je Takt bei diesem Anteil pro Sekunde und diesem Treffer, aus der Config.

@@ -24,6 +24,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var lifesteal: float = 0.5
 ## Abklingzeit-Verringerung aus Ausrüstung. Beispiel: 0,5 = halb.
 @export_range(0.0, 1.0, 0.05) var cooldown_reduction: float = 0.5
+## Wirkungsbereich aus Ausrüstung und Rahmen. Beispiel: 1 = voll.
+@export_range(0.0, 1.0, 0.05) var area_of_effect: float = 1.0
+## Zustandsstärke aus Ausrüstung und Rahmen. Beispiel: 1 = voll.
+@export_range(0.0, 1.0, 0.05) var status_power: float = 1.0
 
 
 ## Das Gewicht dieses Werts.
@@ -46,6 +50,10 @@ func get_weight(stat_key: Stats.StatKey) -> float:
 			weight = lifesteal
 		Stats.StatKey.COOLDOWN_REDUCTION:
 			weight = cooldown_reduction
+		Stats.StatKey.AREA_OF_EFFECT:
+			weight = area_of_effect
+		Stats.StatKey.STATUS_POWER:
+			weight = status_power
 	return weight
 
 

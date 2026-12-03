@@ -290,9 +290,7 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
-	var lifesteal_heal := _hit_applier.apply(
-		hits, _position, _character_stats.lifesteal, _unlocked, _run
-	)
+	var lifesteal_heal := _hit_applier.apply(hits, _position, _character_stats, _unlocked, _run)
 	_hit_applier.heal_by_lifesteal(lifesteal_heal, _vitals, _position)
 
 

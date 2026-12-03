@@ -81,6 +81,9 @@ extends Resource
 @export var tooltip_type_format: String = "Typ: {type}"
 ## Zeile im Infokasten des Rahmens; `{stats}` die Werte des Typs, `{percent}` sein Bonus.
 @export var tooltip_type_bonus_format: String = "{stats} +{percent} % für Items in der Fläche"
+## Wie `tooltip_type_bonus_format` für Typen mit festem Bonus je Feld (Weite, Nachwirkung);
+## `{percent}` der Bonus je belegtem Feld.
+@export var tooltip_type_flat_format: String = "{stats} +{percent} % je belegtes Feld der Fläche"
 ## Zeile im Infokasten des Rahmens; `{percent}` der Bonus einer vollen Fläche.
 @export var tooltip_complete_bonus_format: String = "Volle Fläche: weitere +{percent} %"
 ## Zeile im Infokasten des Rahmens im aktiven Raster; `%d` belegte, dann `%d` alle Bonusfelder.
@@ -171,6 +174,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"tooltip_bonus_cells_format": tooltip_bonus_cells_format,
 		"tooltip_type_format": tooltip_type_format,
 		"tooltip_type_bonus_format": tooltip_type_bonus_format,
+		"tooltip_type_flat_format": tooltip_type_flat_format,
 		"tooltip_complete_bonus_format": tooltip_complete_bonus_format,
 		"tooltip_fill_format": tooltip_fill_format,
 		"tooltip_storage_hint": tooltip_storage_hint,

@@ -73,22 +73,30 @@ static func create_shock(
 ## Der Zustand, den dieser Treffer auflegt, oder `null`, wenn er keinen auflegt: Feuer den Brand,
 ## Frost Kälte, Blitz den Schock; Treffer ohne Element und Takte (`is_burn`: Brand, Feuerpfützen,
 ## Aschefelder) nichts. Die Feuerball-Talente des Treffers verstärken den Brand (Zuschlag) und
-## lassen ihn springen.
-static func for_hit(config: StatusEffectConfig, hit: AbilityHit) -> StatusParams:
+## lassen ihn springen. `status_power` ist die Zustandsstärke dieses Treffers (0,5 = +50 %, PRD
+## 8.2): Sie vervielfacht den Brand-Schaden (Grundwert und Zuschlag), die Kälte je Treffer und den
+## Krit-Zuschlag des Schocks, im Moment des Auflegens.
+static func for_hit(
+	config: StatusEffectConfig, hit: AbilityHit, status_power: float = 0.0
+) -> StatusParams:
 	if hit.is_burn:
 		return null
+	var power_factor := 1.0 + status_power
 	match hit.element:
 		Element.Kind.FROST:
-			return create_chill(config, config.chill_buildup_factor)
+			return create_chill(config, config.chill_buildup_factor * power_factor)
 		Element.Kind.LIGHTNING:
-			return create_shock(config, config.shock_crit_damage_bonus_percent)
+			return create_shock(config, config.shock_crit_damage_bonus_percent * power_factor)
 		Element.Kind.FIRE:
-			return _burn_for_hit(config, hit)
+			return _burn_for_hit(config, hit, power_factor)
 	return null
 
 
-## Der Brand eines Feuer-Treffers: Grundwert plus Zuschlag und Lauffeuer der Feuerball-Talente.
-static func _burn_for_hit(config: StatusEffectConfig, hit: AbilityHit) -> StatusParams:
+## Der Brand eines Feuer-Treffers: Grundwert plus Zuschlag und Lauffeuer der Feuerball-Talente, mal
+## `power_factor` (Zustandsstärke).
+static func _burn_for_hit(
+	config: StatusEffectConfig, hit: AbilityHit, power_factor: float
+) -> StatusParams:
 	var percent := config.burn_base_damage_per_s_percent
 	var spread_count := 0
 	var spread_radius_px := 0.0
@@ -99,7 +107,7 @@ static func _burn_for_hit(config: StatusEffectConfig, hit: AbilityHit) -> Status
 			spread_radius_px = hit.talents.spreading_fire.radius_px
 	return create_burn(
 		config.burn_duration_ms,
-		percent,
+		percent * power_factor,
 		config.burn_tick_ms,
 		config.burn_lifesteal_coefficient,
 		config.burn_tint,

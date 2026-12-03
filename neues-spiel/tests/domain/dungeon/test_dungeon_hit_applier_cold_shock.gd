@@ -66,7 +66,13 @@ func _hit(
 
 
 func _apply(hit: AbilityHit) -> void:
-	_applier.apply([hit] as Array[AbilityHit], Vector2(2500.0, 1500.0), 0.0, _unlocked, _run)
+	_applier.apply(
+		[hit] as Array[AbilityHit],
+		Vector2(2500.0, 1500.0),
+		AbilityCharacterStats.create(1.0, 0.0, 2.0, 0.0, 0.0, 1.0),
+		_unlocked,
+		_run
+	)
 
 
 ## Die Kälte aus diesem Frostschaden an einem Gegner mit `ENEMY_HP` Leben, aus der Config.

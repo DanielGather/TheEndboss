@@ -44,7 +44,7 @@ static func compute(
 			* tally.cooldown_multiplier
 		)
 	)
-	stats.radius_px = config.radius_px * (1.0 + tally.area_bonus_percent / 100.0)
+	stats.radius_px = config.radius_px * character_stats.get_area_factor(tally.area_bonus_percent)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage
 	_apply_transformations(stats, tally)

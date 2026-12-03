@@ -60,7 +60,13 @@ func _hit(enemy: DungeonEnemy, kind: Element.Kind, is_crit: bool = false) -> Abi
 
 
 func _apply(hit: AbilityHit) -> void:
-	_applier.apply([hit] as Array[AbilityHit], Vector2(2000.0, 2000.0), 0.0, _unlocked, _run)
+	_applier.apply(
+		[hit] as Array[AbilityHit],
+		Vector2(2000.0, 2000.0),
+		AbilityCharacterStats.create(1.0, 0.0, 2.0, 0.0, 0.0, 1.0),
+		_unlocked,
+		_run
+	)
 
 
 func test_a_hit_on_a_weakness_deals_more_and_shows_the_weakness() -> void:

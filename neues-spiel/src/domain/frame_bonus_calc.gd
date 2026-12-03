@@ -7,6 +7,9 @@ extends RefCounted
 ## - Ein Ausrüstungs-Item liegt im Rahmen, wenn ALLE seine Felder in der Fläche (den Bonusfeldern)
 ##   desselben Rahmens liegen. Es bekommt auf jeden Wert des Typs des Rahmens den Bonus des Typs
 ##   (`FrameTypeConfig.get_value_bonus`: ein Wert +25 %, zwei Werte je +15 %).
+## - Typen mit festem Bonus je Feld (Weite, Nachwirkung) verstärken keine Items: Jedes belegte
+##   Bonusfeld gibt ihren Wert direkt (`FrameBonusResult.flat_bonus`,
+##   `FrameTypeConfig.get_flat_bonus`).
 ## - Eine Fläche ist voll, wenn jedes ihrer Felder von einem Item belegt ist, das ganz darin liegt
 ##   (ein Item halb darin füllt nichts, Daniel 23.11.2026). Dann kommt `complete_bonus` auf
 ##   dieselben Werte dazu.
@@ -48,6 +51,7 @@ static func compute(
 			item_frame.status.filled_count += item_cells.size()
 	for frame in frames:
 		result.frame_statuses[frame.entry.instance_id] = frame.status
+		_add_flat_bonus(result.flat_bonus, frame.status, type_config)
 	result.framed_cell_count = _count_framed_cells(frames, grid_size)
 	result.is_grid_full = result.framed_cell_count == grid_size.x * grid_size.y
 	if result.is_grid_full:
@@ -77,11 +81,25 @@ static func _add_type_bonus(
 	bonus: StatBlock, frame: _PlacedFrame, type_config: FrameTypeConfig
 ) -> void:
 	var type_def := frame.status.type_def
+	if type_def.is_flat():
+		return
 	var value_bonus := type_config.get_value_bonus(type_def)
 	if frame.status.is_complete:
 		value_bonus += type_config.complete_bonus
 	for stat_key in type_def.stats:
 		bonus.set_value(stat_key, bonus.get_value(stat_key) + value_bonus)
+
+
+## Der feste Bonus eines Typs mit Bonus je Feld aus dem Füllstand seiner Fläche.
+static func _add_flat_bonus(
+	flat_bonus: StatBlock, status: FrameStatus, type_config: FrameTypeConfig
+) -> void:
+	var type_def := status.type_def
+	if not type_def.is_flat():
+		return
+	var value := type_config.get_flat_bonus(type_def, status.filled_count, status.is_complete)
+	for stat_key in type_def.stats:
+		flat_bonus.set_value(stat_key, flat_bonus.get_value(stat_key) + value)
 
 
 static func _collect_frames(

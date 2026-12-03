@@ -14,6 +14,18 @@ extends Resource
 ## Farbe der Umrandung und des Griffs von Rahmen dieses Typs (Regel 14); auf dem dunklen Griff mit
 ## mindestens 4,5 : 1 Kontrast und deutlich anders als die der übrigen Typen.
 @export var accent_color: Color = Color("e5b84c")
+## Statt eines Prozent-Bonus auf die Werte der Items: So viel gibt jedes belegte Feld der Fläche
+## direkt auf die Werte des Typs (0,025 = +2,5 %), mit voller Fläche `complete_bonus` mehr. Für
+## Werte, die Items nicht tragen (Wirkungsbereich, Zustandsstärke). 0 = Prozent-Bonus wie üblich.
+@export var flat_bonus_per_cell: float = 0.0
+## Nimmt am festen Wurf für Rahmen ohne gespeicherten Typ teil (`FrameTypeRoll.resolve`). Neue
+## Typen bleiben draußen, damit alte Rahmen ihren Typ behalten; beim Herstellen zählen alle.
+@export var in_fixed_roll: bool = true
+
+
+## Gibt der Typ einen festen Bonus je belegtem Feld statt eines Prozent-Bonus auf die Items?
+func is_flat() -> bool:
+	return flat_bonus_per_cell > 0.0
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -28,6 +40,9 @@ func validate() -> Array[String]:
 	elif stats.size() == 2 and stats[0] == stats[1]:
 		problems.append("stats nennt einen Wert doppelt.")
 	problems.append_array(ConfigChecks.find_positive_problems("weight", weight))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("flat_bonus_per_cell", flat_bonus_per_cell)
+	)
 	if accent_color.a <= 0.0:
 		problems.append("accent_color ist durchsichtig: Die Umrandung wäre nicht zu sehen.")
 	return problems

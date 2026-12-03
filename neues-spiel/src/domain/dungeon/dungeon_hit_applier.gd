@@ -35,10 +35,11 @@ static func create(
 ## (Versengen), der Zustand seines Elements (Brand mit den Zuschlägen der Talente, Kälte, Schock),
 ## dann Rückstoß. Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt
 ## die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
+## `character` sind die Werte der Figur im Lauf: Lebensraub und Zustandsstärke.
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
-	lifesteal: float,
+	character: AbilityCharacterStats,
 	unlocked: UnlockedAbilities,
 	run: DungeonRun
 ) -> float:
@@ -76,10 +77,10 @@ func apply(
 				amount,
 				DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn, element_factor)
 			)
-			pending.append_array(_apply_talents(hit, enemy, amount))
+			pending.append_array(_apply_talents(hit, enemy, amount, character.status_power))
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
-			amount, lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
+			amount, character.lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
 		)
 	run.add_damage_dealt(total_damage)
 	return lifesteal_heal
@@ -103,15 +104,17 @@ func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vec
 
 
 ## Versengen, der Zustand des Elements (Brand und Kälte aus dem angerichteten Schaden `amount`,
-## Kälte im Verhältnis zum Leben des Gegners) und Rückstoß des Treffers am noch lebenden Gegner.
-## Gibt die Treffer eines Aufpralls zurück.
-func _apply_talents(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Array[AbilityHit]:
+## Kälte im Verhältnis zum Leben des Gegners, beide mit der Zustandsstärke `status_power`) und
+## Rückstoß des Treffers am noch lebenden Gegner. Gibt die Treffer eines Aufpralls zurück.
+func _apply_talents(
+	hit: AbilityHit, enemy: DungeonEnemy, amount: float, status_power: float
+) -> Array[AbilityHit]:
 	if enemy.is_dying():
 		return [] as Array[AbilityHit]
 	if hit.talents != null:
 		enemy.scorch(hit.talents)
 		enemy.marks.on_hit(hit.talents)
-	var status := StatusParams.for_hit(_content.status_effects, hit)
+	var status := StatusParams.for_hit(_content.status_effects, hit, status_power)
 	if status != null:
 		enemy.conditions.apply(
 			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null

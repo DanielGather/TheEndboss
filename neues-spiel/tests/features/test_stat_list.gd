@@ -114,7 +114,9 @@ func test_there_is_one_row_per_stat_in_the_order_of_the_stats() -> void:
 				"Kritische Trefferchance",
 				"Kritischer Schaden",
 				"Lebensraub",
-				"Abklingzeitverringerung"
+				"Abklingzeitverringerung",
+				"Wirkungsbereich",
+				"Zustandsstärke"
 			]
 			as Array[String]
 		)
@@ -128,7 +130,7 @@ func test_a_new_character_shows_the_base_values() -> void:
 
 	assert_eq(
 		_value_texts(list),
-		["100", "0/s", "1", "400", "5 %", "200 %", "0 %", "0 %"] as Array[String]
+		["100", "0/s", "1", "400", "5 %", "200 %", "0 %", "0 %", "0 %", "0 %"] as Array[String]
 	)
 	for row in _rows(list):
 		assert_false((row.get_node("%BonusLabel") as Label).visible)

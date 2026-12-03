@@ -96,7 +96,8 @@ static func compute_final_stats(
 		game_content.get_equipment_stats_by_item_id(),
 		game_content.character_config,
 		passive_bonus,
-		passive_percent
+		passive_percent,
+		frame_bonus.flat_bonus
 	)
 
 

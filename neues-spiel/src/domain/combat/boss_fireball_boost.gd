@@ -33,9 +33,10 @@ var soul_harvest: StaffTraitSoulHarvest = null
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
-## die Preise der Runen nie unter den Mindestanteil.
+## die Preise der Runen nie unter den Mindestanteil. `area_of_effect` ist der Wirkungsbereich des
+## Charakters (0,2 = +20 %): Er vergrößert die Explosion wie im Dungeon.
 static func from_effects(
-	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null
+	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null, area_of_effect: float = 0.0
 ) -> BossFireballBoost:
 	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
@@ -46,7 +47,7 @@ static func from_effects(
 	)
 	boost.projectile_plans = AbilityStats.build_projectile_plans(tally)
 	boost.pierce_hits = tally.pierce_hit_limit
-	boost.explosion_radius = tally.explosion_radius_px
+	boost.explosion_radius = tally.explosion_radius_px * (1.0 + area_of_effect)
 	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
 	boost.crit_shots_after_blink = tally.crit_shots_after_blink
 	boost.volley_shots = tally.volley_shots

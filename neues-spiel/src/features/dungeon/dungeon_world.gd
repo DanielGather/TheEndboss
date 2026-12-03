@@ -829,7 +829,7 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 		return
 	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked, _ability_character_stats)
 	var lifesteal_heal := _hit_applier.apply(
-		hits, _player.position, _ability_character_stats.lifesteal, _unlocked, _run
+		hits, _player.position, _ability_character_stats, _unlocked, _run
 	)
 	if _hit_applier.heal_by_lifesteal(lifesteal_heal, _vitals, _player_number_position()):
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)

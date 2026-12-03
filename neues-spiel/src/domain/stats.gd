@@ -14,6 +14,8 @@ enum StatKey {
 	CRIT_DAMAGE,
 	LIFESTEAL,
 	COOLDOWN_REDUCTION,
+	AREA_OF_EFFECT,
+	STATUS_POWER,
 }
 
 ## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %).
@@ -133,6 +135,20 @@ static func _build_definitions() -> Array[StatDefinition]:
 			"Abklingzeitverringerung",
 			"Verringert die Abklingzeit von Fähigkeiten.",
 			"⧗",
+			StatFormat.PERCENT
+		),
+		StatDefinition.create(
+			StatKey.AREA_OF_EFFECT,
+			"Wirkungsbereich",
+			"Vergrößert den Radius von Flächen, Auren und Explosionen.",
+			"◎",
+			StatFormat.PERCENT
+		),
+		StatDefinition.create(
+			StatKey.STATUS_POWER,
+			"Zustandsstärke",
+			"Verstärkt Brand, Unterkühlung und Schock.",
+			"✺",
 			StatFormat.PERCENT
 		),
 	]

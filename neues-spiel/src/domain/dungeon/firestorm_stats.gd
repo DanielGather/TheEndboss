@@ -61,7 +61,8 @@ static func compute(
 	)
 	stats.pulse_damage = wave_reference.damage_per_pulse * config.pulse_damage_ratio * damage_factor
 	stats.radius_px = maxf(
-		config.radius_px * (1.0 + tally.area_bonus_percent / 100.0), inherited_radius_px
+		config.radius_px * character_stats.get_area_factor(tally.area_bonus_percent),
+		inherited_radius_px
 	)
 	stats.tick_interval_ms = _apply_cooldown(config.tick_interval_sec, character_stats, tally)
 	stats.pulse_interval_ms = _apply_cooldown(config.pulse_interval_sec, character_stats, tally)

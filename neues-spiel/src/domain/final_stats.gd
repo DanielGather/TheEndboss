@@ -12,6 +12,8 @@ var crit_chance: StatBreakdown = StatBreakdown.new()
 var crit_damage: StatBreakdown = StatBreakdown.new()
 var lifesteal: StatBreakdown = StatBreakdown.new()
 var cooldown_reduction: StatBreakdown = StatBreakdown.new()
+var area_of_effect: StatBreakdown = StatBreakdown.new()
+var status_power: StatBreakdown = StatBreakdown.new()
 
 
 func get_breakdown(stat_key: Stats.StatKey) -> StatBreakdown:
@@ -33,6 +35,10 @@ func get_breakdown(stat_key: Stats.StatKey) -> StatBreakdown:
 			breakdown = lifesteal
 		Stats.StatKey.COOLDOWN_REDUCTION:
 			breakdown = cooldown_reduction
+		Stats.StatKey.AREA_OF_EFFECT:
+			breakdown = area_of_effect
+		Stats.StatKey.STATUS_POWER:
+			breakdown = status_power
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 	return breakdown
@@ -56,5 +62,9 @@ func set_breakdown(stat_key: Stats.StatKey, new_breakdown: StatBreakdown) -> voi
 			lifesteal = new_breakdown
 		Stats.StatKey.COOLDOWN_REDUCTION:
 			cooldown_reduction = new_breakdown
+		Stats.StatKey.AREA_OF_EFFECT:
+			area_of_effect = new_breakdown
+		Stats.StatKey.STATUS_POWER:
+			status_power = new_breakdown
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)

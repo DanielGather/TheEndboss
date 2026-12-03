@@ -23,6 +23,8 @@ func _build_valid_config() -> CharacterConfig:
 	config.crit_damage = _build_range(2.0, 1.0, 5.0)
 	config.lifesteal = _build_range(0.0, 0.0, 0.5)
 	config.cooldown_reduction = _build_range(0.0, 0.0, 0.4)
+	config.area_of_effect = _build_range(0.0, 0.0, 2.0)
+	config.status_power = _build_range(0.0, 0.0, 2.0)
 	return config
 
 
@@ -45,6 +47,8 @@ func test_get_range_returns_the_range_of_each_stat() -> void:
 	assert_same(config.get_range(Stats.StatKey.CRIT_DAMAGE), config.crit_damage)
 	assert_same(config.get_range(Stats.StatKey.LIFESTEAL), config.lifesteal)
 	assert_same(config.get_range(Stats.StatKey.COOLDOWN_REDUCTION), config.cooldown_reduction)
+	assert_same(config.get_range(Stats.StatKey.AREA_OF_EFFECT), config.area_of_effect)
+	assert_same(config.get_range(Stats.StatKey.STATUS_POWER), config.status_power)
 
 
 func test_complete_config_is_valid() -> void:
@@ -96,3 +100,6 @@ func test_character_config_has_the_values_of_the_reference_project() -> void:
 	_assert_range(config.crit_damage, 2.0, 1.0, 5.0)
 	_assert_range(config.lifesteal, 0.0, 0.0, 0.5)
 	_assert_range(config.cooldown_reduction, 0.0, 0.0, 0.4)
+	# Neu (PRD Elemente und Zustände 8.3): Wirkungsbereich und Zustandsstärke 0 bis 200 %.
+	_assert_range(config.area_of_effect, 0.0, 0.0, 2.0)
+	_assert_range(config.status_power, 0.0, 0.0, 2.0)

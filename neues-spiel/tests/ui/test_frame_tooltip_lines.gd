@@ -1,0 +1,43 @@
+extends GutTest
+
+# Neu (PRD Elemente und Zustände 8, Etappe 5): Der Infokasten eines Rahmens vom Typ Weite oder
+# Nachwirkung nennt den Bonus je belegtem Feld statt "für Items in der Fläche", ein Item darin den
+# Bonus, den der ganze Rahmen gerade gibt. Formate aus frame_ui_config.tres, Werte aus
+# frame_types.tres (Weite 2,5 % je Feld; 4 Felder belegt = 10 %).
+
+const TYPES_PATH: String = "res://src/config/frames/frame_types.tres"
+const UI_PATH: String = "res://src/config/frame_ui_config.tres"
+const WEDGE_PATH: String = "res://src/config/items/copper_wedge_frame.tres"
+
+var _types: FrameTypeConfig
+var _ui: FrameUiConfig
+
+
+func before_all() -> void:
+	_types = load(TYPES_PATH) as FrameTypeConfig
+	_ui = load(UI_PATH) as FrameUiConfig
+
+
+func test_a_weite_frame_names_its_bonus_per_cell() -> void:
+	var shape := (load(WEDGE_PATH) as GridEquipmentItemDef).shape
+
+	var lines := FrameTooltipLines.for_frame(_types.get_type("weite"), shape, null, _types, _ui)
+
+	assert_eq(
+		lines[2],
+		_ui.tooltip_type_flat_format.format({"stats": "Wirkungsbereich", "percent": "2,5"})
+	)
+
+
+func test_an_item_in_a_weite_frame_shows_what_the_frame_gives() -> void:
+	var status := FrameStatus.create("frame-1", 9, _types.get_type("weite"))
+	status.filled_count = 4
+
+	var line := FrameTooltipLines.for_item_in_frame("Keilrahmen", status, _types, _ui)
+
+	assert_eq(
+		line,
+		_ui.tooltip_in_frame_format.format(
+			{"frame": "Keilrahmen", "type": "Weite", "stats": "Wirkungsbereich", "percent": "10"}
+		)
+	)

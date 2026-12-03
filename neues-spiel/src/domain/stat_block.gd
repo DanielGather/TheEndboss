@@ -1,7 +1,7 @@
 class_name StatBlock
 extends Resource
 ## Ein Zahlenwert pro Charakterwert: die Basiswerte eines Charakters oder der flache Bonus eines
-## Items (BaseStats und ItemStats in TheIdle). Alle acht Werte sind immer vorhanden, es gibt
+## Items (BaseStats und ItemStats in TheIdle). Alle Werte sind immer vorhanden, es gibt
 ## keinen "vergessenen" Stat (Regel 4). 0 = kein Effekt und wird in der Item-Anzeige ausgeblendet.
 ## Prozentwerte als Dezimalzahl (0.05 = 5 %).
 
@@ -22,6 +22,10 @@ extends Resource
 @export var lifesteal: float = 0.0
 ## Abklingzeitverringerung (0.1 = 10 %).
 @export var cooldown_reduction: float = 0.0
+## Wirkungsbereich: größerer Radius von Flächen, Auren und Explosionen (0.2 = +20 %).
+@export var area_of_effect: float = 0.0
+## Zustandsstärke: stärkerer Brand, mehr Kälte, stärkerer Schock (0.5 = +50 %).
+@export var status_power: float = 0.0
 
 
 ## Baut einen vollständigen Block: alle Stats starten bei 0, nur die übergebenen Werte weichen ab
@@ -52,6 +56,10 @@ func get_value(stat_key: Stats.StatKey) -> float:
 			value = lifesteal
 		Stats.StatKey.COOLDOWN_REDUCTION:
 			value = cooldown_reduction
+		Stats.StatKey.AREA_OF_EFFECT:
+			value = area_of_effect
+		Stats.StatKey.STATUS_POWER:
+			value = status_power
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 	return value
@@ -75,6 +83,10 @@ func set_value(stat_key: Stats.StatKey, new_value: float) -> void:
 			lifesteal = new_value
 		Stats.StatKey.COOLDOWN_REDUCTION:
 			cooldown_reduction = new_value
+		Stats.StatKey.AREA_OF_EFFECT:
+			area_of_effect = new_value
+		Stats.StatKey.STATUS_POWER:
+			status_power = new_value
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 

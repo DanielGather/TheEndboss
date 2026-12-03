@@ -7,6 +7,46 @@ extends GutTest
 
 const CONFIG_PATH: String = "res://src/config/frames/frame_types.tres"
 
+# PRD Elemente und Zustände, Etappe 5: Die neuen Typen Weite und Nachwirkung nehmen nicht am festen
+# Wurf teil. Ein Rahmen ohne gespeicherten Typ behält den Typ, den er vor der Etappe hatte. Die
+# Tabelle stammt aus `resolve` mit frame_types.tres vor der Etappe (13 Typen, 03.12.2026).
+const TYPES_BEFORE_STAGE_FIVE: Dictionary[String, String] = {
+	"frame_0": "regeneration",
+	"frame_1": "wucht",
+	"frame_2": "haerte",
+	"frame_3": "leben",
+	"frame_4": "haerte",
+	"frame_5": "regeneration",
+	"frame_6": "blutdurst",
+	"frame_7": "eile",
+	"frame_8": "haerte",
+	"frame_9": "haerte",
+	"frame_10": "raserei",
+	"frame_11": "wucht",
+	"frame_12": "blutdurst",
+	"frame_13": "tempo",
+	"frame_14": "wucht",
+	"frame_15": "zaehigkeit",
+	"frame_16": "eile",
+	"frame_17": "fluss",
+	"frame_18": "fluss",
+	"frame_19": "wucht",
+	"frame_20": "krit",
+	"frame_21": "fluss",
+	"frame_22": "fluss",
+	"frame_23": "wucht",
+	"frame_24": "eile",
+	"frame_25": "blutdurst",
+	"frame_26": "regeneration",
+	"frame_27": "wucht",
+	"frame_28": "leben",
+	"frame_29": "wucht",
+	"a1b2c3": "haerte",
+	"kupfer-rahmen-7": "fluss",
+	"inst_42": "raserei",
+	"x": "blutdurst",
+}
+
 
 func _two_types() -> FrameTypeConfig:
 	var config := FrameTypeConfig.new()
@@ -64,3 +104,36 @@ func test_an_unknown_stored_type_falls_back_to_the_fixed_one() -> void:
 	assert_eq(
 		FrameTypeRoll.resolve("x", gone, config).id, FrameTypeRoll.resolve("x", empty, config).id
 	)
+
+
+func test_frames_without_a_stored_type_keep_their_type_from_before_the_new_types() -> void:
+	var config := load(CONFIG_PATH) as FrameTypeConfig
+	var empty: Dictionary[String, String] = {}
+
+	for instance_id: String in TYPES_BEFORE_STAGE_FIVE:
+		assert_eq(
+			FrameTypeRoll.resolve(instance_id, empty, config).id,
+			TYPES_BEFORE_STAGE_FIVE[instance_id],
+			instance_id
+		)
+
+
+func test_crafting_can_roll_the_new_types() -> void:
+	var config := load(CONFIG_PATH) as FrameTypeConfig
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var seen: Dictionary[String, bool] = {}
+	for roll in 2000:
+		seen[FrameTypeRoll.roll(config, rng)] = true
+
+	assert_true(seen.has("weite"))
+	assert_true(seen.has("nachwirkung"))
+
+
+func test_the_fixed_roll_never_picks_a_type_outside_it() -> void:
+	var config := _two_types()
+	config.types[1].in_fixed_roll = false
+	var empty: Dictionary[String, String] = {}
+
+	for number in 50:
+		assert_eq(FrameTypeRoll.resolve("frame-%d" % number, empty, config).id, "light")
