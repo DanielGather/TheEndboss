@@ -29,7 +29,8 @@ static func create(
 
 
 ## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel und versengte
-## Gegner nehmen mehr Schaden (`CloakVulnerability`, `DungeonEnemy.get_damage_taken_factor`). Nach
+## Gegner nehmen mehr Schaden (`CloakVulnerability`, `DungeonEnemy.get_damage_taken_factor`), danach
+## wirkt der Elementfaktor (Schwäche oder Resistenz, außer bei Brand-Takten). Nach
 ## dem Schaden wirken die Talente des Treffers: Versengen, Brand, dann Rückstoß. Ein Treffer ohne
 ## Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt die Heilung durch Lebensraub
 ## zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
@@ -51,6 +52,7 @@ func apply(
 				_push(enemy, hit.push)
 			continue
 		var amount := hit.amount
+		var element_factor := 1.0
 		if enemy != null:
 			amount *= CloakVulnerability.get_damage_factor(
 				unlocked.vulnerability_percent,
@@ -60,10 +62,17 @@ func apply(
 			)
 			amount *= enemy.get_damage_taken_factor()
 			amount *= enemy.marks.get_focus_factor(hit.talents)
+			if not hit.has_element_factor:
+				element_factor = ElementResistances.get_factor_of(
+					enemy.get_def().resistances, hit.element
+				)
+			amount *= element_factor
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
 			_numbers.show_number(
-				head, amount, DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn)
+				head,
+				amount,
+				DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn, element_factor)
 			)
 			pending.append_array(_apply_talents(hit, enemy, amount))
 		total_damage += amount

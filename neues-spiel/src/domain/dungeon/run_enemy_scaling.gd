@@ -96,11 +96,16 @@ func get_multipliers(
 
 
 ## Das Abbild dieses Gegners mit den Werten nach `elapsed_seconds` Laufzeit (als Elite mit den
-## Elite-Multiplikatoren und den Faktoren seiner `affixes`).
+## Elite-Multiplikatoren und den Faktoren seiner `affixes`), dazu seine Resistenzen dieser Stufe
+## (`EnemyResistanceScaling`; als Elite mit dem Elite-Faktor).
 func scale(
 	enemy_id: String, elapsed_seconds: float, is_elite: bool = false, affixes: Array[AffixDef] = []
 ) -> EnemyDef:
 	var resolved := get_resolved(enemy_id)
-	return resolved.enemy_def.scaled(
+	var scaled_def := resolved.enemy_def.scaled(
 		get_multipliers(enemy_id, elapsed_seconds, is_elite, affixes), resolved.scaling.limits
 	)
+	scaled_def.resistances = EnemyResistanceScaling.resolve(
+		scaled_def.resistances, resolved.scaling, _tier, _elite.multipliers if is_elite else null
+	)
+	return scaled_def

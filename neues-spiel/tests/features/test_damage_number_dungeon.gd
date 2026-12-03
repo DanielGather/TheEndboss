@@ -88,3 +88,77 @@ func test_a_dungeon_font_size_below_one_and_a_bad_offset_are_rejected() -> void:
 	var problems := " ".join(config.validate())
 	assert_string_contains(problems, "dungeon_duration_ms")
 	assert_string_contains(problems, "player_number_offset_y_px")
+
+
+# Neu (PRD Elemente und Zustände 5.3, Etappe 2): Ein Treffer auf eine Schwäche zeigt „▲“ vor der
+# Zahl, einer auf eine Resistenz „▼“ und eine gedämpfte Farbe. Nie nur über Farbe unterscheiden.
+
+
+func test_a_dungeon_hit_gets_the_kind_of_its_element_factor() -> void:
+	var expected := {
+		[false, 1.25]: DamageNumberKind.Kind.DUNGEON_WEAK,
+		[true, 1.25]: DamageNumberKind.Kind.DUNGEON_WEAK_CRIT,
+		[false, 0.75]: DamageNumberKind.Kind.DUNGEON_RESISTED,
+		[true, 0.75]: DamageNumberKind.Kind.DUNGEON_RESISTED_CRIT,
+		[false, 1.0]: DamageNumberKind.Kind.DUNGEON_NORMAL,
+		[true, 1.0]: DamageNumberKind.Kind.DUNGEON_CRIT,
+	}
+	for case: Array in expected:
+		assert_eq(
+			DamageNumberKind.for_dungeon_hit(case[0], false, case[1]), expected[case], str(case)
+		)
+	assert_eq(
+		DamageNumberKind.for_dungeon_hit(false, true, 1.25),
+		DamageNumberKind.Kind.DUNGEON_BURN,
+		"ein Takt bleibt ein Takt"
+	)
+
+
+func test_a_weakness_shows_its_marker_in_the_color_of_the_hit() -> void:
+	var config := load(CONFIG_PATH) as DamageNumberConfig
+
+	var weak := _label_of(_number(12.5, DamageNumberKind.Kind.DUNGEON_WEAK))
+	var weak_crit := _label_of(_number(12.5, DamageNumberKind.Kind.DUNGEON_WEAK_CRIT))
+
+	assert_eq(weak.text, config.weakness_marker + "12,50")
+	assert_eq(weak.get_theme_color(&"font_color"), config.dungeon_normal_color)
+	assert_eq(weak_crit.text, config.weakness_marker + "12,50")
+	assert_eq(weak_crit.get_theme_color(&"font_color"), config.dungeon_crit_color)
+	assert_eq(weak_crit.get_theme_font_size(&"font_size"), config.dungeon_crit_font_size_px)
+
+
+func test_a_resistance_shows_its_marker_in_a_muted_color() -> void:
+	var config := load(CONFIG_PATH) as DamageNumberConfig
+
+	var resisted := _label_of(_number(7.5, DamageNumberKind.Kind.DUNGEON_RESISTED))
+	var resisted_crit := _label_of(_number(7.5, DamageNumberKind.Kind.DUNGEON_RESISTED_CRIT))
+
+	assert_eq(resisted.text, config.resistance_marker + "7,50")
+	assert_eq(resisted.get_theme_color(&"font_color"), config.dungeon_resisted_color)
+	assert_ne(config.dungeon_resisted_color, config.dungeon_normal_color)
+	assert_eq(resisted_crit.text, config.resistance_marker + "7,50")
+	assert_eq(resisted_crit.get_theme_color(&"font_color"), config.dungeon_resisted_crit_color)
+	assert_ne(config.dungeon_resisted_crit_color, config.dungeon_crit_color)
+	assert_eq(resisted_crit.get_theme_font_size(&"font_size"), config.dungeon_crit_font_size_px)
+
+
+func test_the_real_markers_are_the_triangles_of_the_prd_and_the_font_has_them() -> void:
+	var config := load(CONFIG_PATH) as DamageNumberConfig
+	var label := _label_of(_number(1.0, DamageNumberKind.Kind.DUNGEON_WEAK))
+	var font := label.get_theme_font(&"font")
+
+	assert_eq(config.weakness_marker, "▲")
+	assert_eq(config.resistance_marker, "▼")
+	for marker: String in [config.weakness_marker, config.resistance_marker]:
+		assert_true(font.has_char(marker.unicode_at(0)), "Schrift kennt %s" % marker)
+
+
+func test_an_empty_marker_is_rejected() -> void:
+	var config := DamageNumberConfig.new()
+	config.weakness_marker = ""
+	config.resistance_marker = ""
+
+	var problems := " ".join(config.validate())
+
+	assert_string_contains(problems, "weakness_marker")
+	assert_string_contains(problems, "resistance_marker")

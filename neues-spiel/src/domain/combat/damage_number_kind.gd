@@ -26,6 +26,14 @@ enum Kind {
 	HINT,
 	## Ein Takt eines Brandes im Dungeon (Feuerball-Talent), kleiner und in Feuerfarbe.
 	DUNGEON_BURN,
+	## Ein normaler Treffer auf eine Schwäche des Gegners (PRD Elemente und Zustände 5.3): Zeichen „▲“.
+	DUNGEON_WEAK,
+	## Ein kritischer Treffer auf eine Schwäche: Krit-Stil mit Zeichen „▲“.
+	DUNGEON_WEAK_CRIT,
+	## Ein normaler Treffer auf eine Resistenz: Zeichen „▼“, gedämpfte Farbe.
+	DUNGEON_RESISTED,
+	## Ein kritischer Treffer auf eine Resistenz: Krit-Größe, Zeichen „▼“, gedämpfte Farbe.
+	DUNGEON_RESISTED_CRIT,
 }
 
 
@@ -35,8 +43,15 @@ static func for_hit(damage_roll: DamageRoll) -> Kind:
 
 
 ## Die Art für einen Treffer einer Fähigkeit im Dungeon (`isCrit ? "crit" : "normal"` in
-## `applyDamage`); ein Takt eines Brandes hat seine eigene.
-static func for_dungeon_hit(is_crit: bool, is_burn: bool = false) -> Kind:
+## `applyDamage`); ein Takt eines Brandes oder einer Pfütze hat seine eigene. Mit dem Elementfaktor
+## des Treffers (über 1 = Schwäche, unter 1 = Resistenz) zeigt die Zahl, wie das Element ankam.
+static func for_dungeon_hit(
+	is_crit: bool, is_burn: bool = false, element_factor: float = 1.0
+) -> Kind:
 	if is_burn:
 		return Kind.DUNGEON_BURN
+	if element_factor > 1.0:
+		return Kind.DUNGEON_WEAK_CRIT if is_crit else Kind.DUNGEON_WEAK
+	if element_factor < 1.0:
+		return Kind.DUNGEON_RESISTED_CRIT if is_crit else Kind.DUNGEON_RESISTED
 	return Kind.DUNGEON_CRIT if is_crit else Kind.DUNGEON_NORMAL

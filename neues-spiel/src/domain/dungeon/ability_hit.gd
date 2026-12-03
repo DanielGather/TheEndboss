@@ -23,6 +23,10 @@ var talents: FireballTalents = null
 var push: Vector2 = Vector2.ZERO
 ## Ist das ein Takt eines Brandes oder einer Feuerpfütze (eigene Schadenszahl, kein Trefferton)?
 var is_burn: bool = false
+## Enthält `amount` schon den Elementfaktor des Gegners? Nur Brand-Takte: Sie rechnen mit dem
+## Schaden nach allen Faktoren (PRD Elemente und Zustände 5.1). Feuerpfützen und Aschefelder rechnen
+## mit dem Schaden davor und bekommen ihn.
+var has_element_factor: bool = false
 ## Die Art des Schadens (PRD Elemente und Zustände 4.1); die Quelle setzt sie
 ## (`set_element_all`). NONE = ohne Art (Aufprall, Zug des Aschenwirbels).
 var element: Element.Kind = Element.Kind.NONE

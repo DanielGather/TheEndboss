@@ -13,12 +13,19 @@ var duration_ms: float
 ## Anteil der Anzeigedauer (0 bis unter 1), in dem die Zahl voll deckend bleibt, bevor sie
 ## ausblendet. 0 = blendet von Anfang an aus.
 var fade_start_fraction: float
+## Zeichen vor der Zahl (z. B. „▲“ bei einer Schwäche); leer = keins.
+var prefix: String = ""
 
 
 static func create(
-	number_color: Color, size_px: int, shown_for_ms: float, fade_start: float
+	number_color: Color,
+	size_px: int,
+	shown_for_ms: float,
+	fade_start: float,
+	text_prefix: String = ""
 ) -> DamageNumberStyle:
 	var style := DamageNumberStyle.new()
+	style.prefix = text_prefix
 	style.color = number_color
 	style.font_size_px = size_px
 	style.duration_ms = shown_for_ms

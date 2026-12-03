@@ -66,6 +66,18 @@ extends Resource
 ## (view25d.playerDamageNumberOffsetPx): 50.
 @export var player_number_offset_y_px: float = 50.0
 
+@export_group("Elemente")
+## Zeichen vor der Zahl eines Treffers auf eine Schwäche (PRD Elemente und Zustände 5.3; die Farbe
+## bleibt die des Treffers). Nie nur über Farbe unterscheiden.
+@export var weakness_marker: String = "▲"
+## Zeichen vor der Zahl eines Treffers auf eine Resistenz.
+@export var resistance_marker: String = "▼"
+## Gedämpfte Farbe eines normalen Treffers auf eine Resistenz (Schriftgröße wie ein normaler
+## Treffer).
+@export var dungeon_resisted_color: Color = Color8(0xa4, 0xa9, 0xb3)
+## Gedämpfte Farbe eines kritischen Treffers auf eine Resistenz (Schriftgröße wie ein Krit).
+@export var dungeon_resisted_crit_color: Color = Color8(0xc2, 0x9e, 0x6a)
+
 @export_group("Bewegung")
 ## Wie weit die Zahl während ihrer Dauer nach oben steigt (Arena-Einheiten). Referenzwert
 ## (damageNumbers.riseDistancePx): 44.
@@ -121,6 +133,20 @@ func get_style(kind: DamageNumberKind.Kind) -> DamageNumberStyle:
 			style = _dungeon_style(hint_color, hint_font_size_px)
 		DamageNumberKind.Kind.DUNGEON_BURN:
 			style = _dungeon_style(burn_color, burn_font_size_px)
+		DamageNumberKind.Kind.DUNGEON_WEAK:
+			style = _dungeon_style(
+				dungeon_normal_color, dungeon_normal_font_size_px, weakness_marker
+			)
+		DamageNumberKind.Kind.DUNGEON_WEAK_CRIT:
+			style = _dungeon_style(dungeon_crit_color, dungeon_crit_font_size_px, weakness_marker)
+		DamageNumberKind.Kind.DUNGEON_RESISTED:
+			style = _dungeon_style(
+				dungeon_resisted_color, dungeon_normal_font_size_px, resistance_marker
+			)
+		DamageNumberKind.Kind.DUNGEON_RESISTED_CRIT:
+			style = _dungeon_style(
+				dungeon_resisted_crit_color, dungeon_crit_font_size_px, resistance_marker
+			)
 		_:
 			assert(false, "Unbekannte Art der Schadenszahl: %d" % kind)
 	return style
@@ -133,6 +159,10 @@ func validate() -> Array[String]:
 		problems.append("decimals muss mindestens 0 sein (ist %d)." % decimals)
 	if decimal_separator.is_empty():
 		problems.append("decimal_separator darf nicht leer sein.")
+	if weakness_marker.is_empty():
+		problems.append("weakness_marker darf nicht leer sein.")
+	if resistance_marker.is_empty():
+		problems.append("resistance_marker darf nicht leer sein.")
 	_validate_kind(
 		"normal", normal_font_size_px, normal_duration_ms, normal_fade_start_fraction, problems
 	)
@@ -159,9 +189,9 @@ func validate() -> Array[String]:
 	return problems
 
 
-func _dungeon_style(color: Color, font_size_px: int) -> DamageNumberStyle:
+func _dungeon_style(color: Color, font_size_px: int, prefix: String = "") -> DamageNumberStyle:
 	return DamageNumberStyle.create(
-		color, font_size_px, dungeon_duration_ms, dungeon_fade_start_fraction
+		color, font_size_px, dungeon_duration_ms, dungeon_fade_start_fraction, prefix
 	)
 
 

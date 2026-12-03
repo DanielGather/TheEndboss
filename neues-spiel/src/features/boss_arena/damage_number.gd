@@ -65,7 +65,7 @@ func show_colored_text(
 
 func _ready() -> void:
 	_style = config.get_style(_kind)
-	_label.text = _text if not _text.is_empty() else config.format_amount(_amount)
+	_label.text = _text if not _text.is_empty() else _style.prefix + config.format_amount(_amount)
 	var font_color := _color_override if _has_color_override else _style.color
 	_label.add_theme_color_override(&"font_color", font_color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)

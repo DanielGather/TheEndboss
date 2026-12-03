@@ -214,6 +214,7 @@ func _recycle_stragglers(area: PlayArea, config: DungeonConfig, rng: RandomNumbe
 func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
 	var hit := AbilityHit.create(str(enemy.id), damage)
 	hit.is_burn = true
+	hit.has_element_factor = true
 	hit.element = Element.Kind.FIRE
 	hit.lifesteal_coefficient = enemy.burn.lifesteal_coefficient
 	hit.source_ability_id = enemy.burn.source_ability_id
