@@ -2156,7 +2156,7 @@ und greifen an wie vorher, Teleport-Elite springen wie vorher).
   `test_frame_type_config.gd`, `test_frame_bonus_calc.gd`, `test_stats.gd`,
   `test_character_config.gd`, `test_quality_info_box.gd`, `test_frame_info_builder.gd` (Chancen
   8 % statt 9,5 %, 15 Typen), `test_stat_list.gd` (zehn Zeilen).
-- Volle Testsuite: 9728 Tests, 9722 grün, 4 Risky/Pending, 2 rot (die bekannten in
+- Volle Testsuite (`tools/run_tests.ps1`): 9730 Tests, 9724 grün, 4 Risky/Pending, 2 rot (die bekannten in
   `test_reference_builds.gd`); gdformat und gdlint sauber.
 
 **Bewusst anders als im PRD:**
@@ -2182,7 +2182,9 @@ und greifen an wie vorher, Teleport-Elite springen wie vorher).
 **Von Claude Code entschieden:**
 
 - **Stärke der Rahmen-Typen** (Startwerte): Weite +2,5 % Wirkungsbereich, Nachwirkung +5 %
-  Zustandsstärke je belegtem Bonusfeld; eine volle Fläche gibt wie bei allen Typen 10 % mehr (mal 1,1).
+  Zustandsstärke je belegtem Bonusfeld; eine volle Fläche macht diesen Bonus um `complete_bonus` (10 %)
+  höher, also mal 1,1 (bei den übrigen Typen kommen 10 Prozentpunkte dazu). Der Infokasten sagt dafür
+  „Volle Fläche: Bonus um 10 % höher“ (`FrameUiConfig.tooltip_complete_flat_format`).
   Der Keilrahmen (9 Bonusfelder) gibt voll also 24,75 % Wirkungsbereich bzw. 49,5 % Zustandsstärke.
   Je Feld statt je Item, damit die Größe der Items keine Rolle spielt.
 - Bereich beider Werte 0 bis 200 % (PRD 8.3), Startwert 0.

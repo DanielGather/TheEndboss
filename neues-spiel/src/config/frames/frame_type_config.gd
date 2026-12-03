@@ -45,7 +45,7 @@ extends Resource
 	),
 	(
 		"Manche Typen verstärken Werte, die Items nicht tragen: Jedes belegte Feld ihrer Fläche"
-		+ " gibt den Wert direkt, eine volle Fläche +{complete} % mehr."
+		+ " gibt den Wert direkt; eine volle Fläche macht diesen Bonus um {complete} % höher."
 	),
 	"Rahmen wirken nur im aktiven Raster.",
 ]
@@ -123,6 +123,12 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 	if info_rules_lines.is_empty():
 		problems.append("info_rules_lines darf nicht leer sein.")
+	var has_fixed_roll := false
+	for type_def in types:
+		if type_def != null and type_def.in_fixed_roll:
+			has_fixed_roll = true
+	if not types.is_empty() and not has_fixed_roll:
+		problems.append("Kein Typ hat in_fixed_roll: Rahmen ohne gespeicherten Typ hätten keinen.")
 	var seen_ids: Array[String] = []
 	for index in types.size():
 		var type_def := types[index]

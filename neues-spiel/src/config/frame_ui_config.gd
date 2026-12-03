@@ -86,6 +86,9 @@ extends Resource
 @export var tooltip_type_flat_format: String = "{stats} +{percent} % je belegtes Feld der Fläche"
 ## Zeile im Infokasten des Rahmens; `{percent}` der Bonus einer vollen Fläche.
 @export var tooltip_complete_bonus_format: String = "Volle Fläche: weitere +{percent} %"
+## Wie `tooltip_complete_bonus_format` für Typen mit festem Bonus je Feld: Die volle Fläche
+## vervielfacht deren Bonus; `{percent}` um wie viel Prozent.
+@export var tooltip_complete_flat_format: String = "Volle Fläche: Bonus um {percent} % höher"
 ## Zeile im Infokasten des Rahmens im aktiven Raster; `%d` belegte, dann `%d` alle Bonusfelder.
 @export var tooltip_fill_format: String = "%d / %d belegt"
 ## Zeile im Infokasten des Rahmens im Lager.
@@ -176,6 +179,7 @@ func _append_text_problems(problems: Array[String]) -> void:
 		"tooltip_type_bonus_format": tooltip_type_bonus_format,
 		"tooltip_type_flat_format": tooltip_type_flat_format,
 		"tooltip_complete_bonus_format": tooltip_complete_bonus_format,
+		"tooltip_complete_flat_format": tooltip_complete_flat_format,
 		"tooltip_fill_format": tooltip_fill_format,
 		"tooltip_storage_hint": tooltip_storage_hint,
 		"tooltip_in_frame_format": tooltip_in_frame_format,

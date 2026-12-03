@@ -27,6 +27,16 @@ func test_a_weite_frame_names_its_bonus_per_cell() -> void:
 		lines[2],
 		_ui.tooltip_type_flat_format.format({"stats": "Wirkungsbereich", "percent": "2,5"})
 	)
+	assert_eq(lines[3], _ui.tooltip_complete_flat_format.format({"percent": "10"}))
+
+
+func test_a_normal_frame_keeps_its_lines() -> void:
+	var shape := (load(WEDGE_PATH) as GridEquipmentItemDef).shape
+
+	var lines := FrameTooltipLines.for_frame(_types.get_type("leben"), shape, null, _types, _ui)
+
+	assert_eq(lines[2], _ui.tooltip_type_bonus_format.format({"stats": "Leben", "percent": "25"}))
+	assert_eq(lines[3], _ui.tooltip_complete_bonus_format.format({"percent": "10"}))
 
 
 func test_an_item_in_a_weite_frame_shows_what_the_frame_gives() -> void:

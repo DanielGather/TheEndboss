@@ -71,6 +71,16 @@ func test_the_flat_bonus_counts_filled_cells_and_the_full_area() -> void:
 	assert_almost_eq(config.get_flat_bonus(config.types[0], 9, true), 0.225 * 1.1, 0.00001)
 
 
+func test_a_config_needs_a_type_in_the_fixed_roll() -> void:
+	var config := _config([_type("a", [Stats.StatKey.AREA_OF_EFFECT])] as Array[FrameTypeDef])
+	config.types[0].in_fixed_roll = false
+
+	assert_has(
+		config.validate(),
+		"Kein Typ hat in_fixed_roll: Rahmen ohne gespeicherten Typ hätten keinen."
+	)
+
+
 func test_a_negative_flat_bonus_is_rejected() -> void:
 	var type_def := _type("a", [Stats.StatKey.AREA_OF_EFFECT])
 	type_def.flat_bonus_per_cell = -0.1

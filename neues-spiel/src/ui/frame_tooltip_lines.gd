@@ -16,9 +16,11 @@ static func for_frame(
 	ui_config: FrameUiConfig
 ) -> Array[String]:
 	var bonus_format := ui_config.tooltip_type_bonus_format
+	var complete_format := ui_config.tooltip_complete_bonus_format
 	var bonus := type_config.get_value_bonus(type_def)
 	if type_def.is_flat():
 		bonus_format = ui_config.tooltip_type_flat_format
+		complete_format = ui_config.tooltip_complete_flat_format
 		bonus = type_def.flat_bonus_per_cell
 	var lines: Array[String] = [
 		ui_config.tooltip_type_format.format({"type": type_def.display_name}),
@@ -26,9 +28,7 @@ static func for_frame(
 		bonus_format.format(
 			{"stats": describe_stats(type_def, ui_config), "percent": _format_percent(bonus)}
 		),
-		ui_config.tooltip_complete_bonus_format.format(
-			{"percent": _format_percent(type_config.complete_bonus)}
-		),
+		complete_format.format({"percent": _format_percent(type_config.complete_bonus)}),
 	]
 	if status == null:
 		lines.append(ui_config.tooltip_storage_hint)
