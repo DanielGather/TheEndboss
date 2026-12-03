@@ -267,7 +267,7 @@ Kein Paket ändert die Navigationsleiste. Berührt ein Paket einen gemeinsamen B
 | P1 Charakter | ☑ 30.11. | ☑ 30.11. | ☑ 01.12. |
 | P2 Shop | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
 | P3 Talente | ☑ 01.12. | ☑ 01.12. | ☑ 01.12. |
-| P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☐ |
+| P4 Schmelzofen | ☑ 01.12. | ☑ 01.12. | ☑ 03.12. |
 | P5 Schmiede | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P6 Juwelier | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
 | P7 Taschen | – (entfällt, 02.12.) | ☑ 02.12. | ☑ 02.12. |
