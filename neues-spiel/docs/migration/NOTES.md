@@ -1860,3 +1860,76 @@ Ob ±25 % Resistenz oder der Basis-Brand dort sichtbar werden, ist offen.
 **Prüfpunkte im Spiel:** Nichts sichtbar. Wer will, prüft im Godot-Inspector an einer Fähigkeit
 (`traits.tags`) oder einer Unterstützungs-Rune (`required_tags`), dass die Liste jetzt auch „Frost“
 und „Blitz“ zeigt, und öffnet `src/config/combat/element_config.tres` (drei Elemente mit Farbe).
+
+### Etappe 2: Schwächen und Resistenzen (03.12.2026)
+
+**Fertig:**
+
+- `ElementResistances` (`src/config/combat/element_resistances.gd`): `fire_percent`, `frost_percent`,
+  `lightning_percent`, positiv = Resistenz, negativ = Schwäche, erlaubt -100 bis 75; Faktor eines
+  Treffers `1 - Prozent / 100`, ohne Element oder ohne Werte 1. `EnemyDef.resistances` (Gruppe
+  „Elemente“, leer = alles 0).
+- Werte der Gegner wie PRD 5.2 in den `.tres` (`src/config/dungeon/enemies/`): Skelett und
+  Skelett-Schütze Frost +25 / Blitz -25, Kultist Feuer +25 / Frost -25, Ghul Feuer -25 / Blitz +25,
+  Seuchen-Ghul Feuer -25 / Frost +25, Schatz-Goblin ohne Werte.
+- Stufe, Elite, Obergrenze: `EnemyScalingConfig` bekommt die Gruppe „Elemente“
+  (`resistance_start_tier` 5, `resistance_per_tier_percent` 5, `resistance_cap_percent` 75),
+  `EliteMultipliers.resistance_factor` 2,0. Gerechnet wird in `EnemyResistanceScaling.resolve`:
+  `min(Deckel, (Grundwert + max(0, Stufe - 5 + 1) × 5) × Elite-Faktor)`, nur für positive Werte.
+  Die Beispiele aus PRD 5.1 (Skelett gegen Frost 25/30/75, Elite 50/60/75) stehen als Test.
+- `RunEnemyScaling.scale` schreibt die Resistenzen der Stufe (und als Elite mit Faktor) ins Abbild
+  des Gegners beim Spawnen; der Gegner behält sie wie seine übrigen Werte. Der Gegnertyp bleibt
+  unverändert (neues Objekt, kein Schreiben in die geteilte Sub-Resource).
+- `DungeonHitApplier.apply`: Schaden × Mantel × Versengen × Brennpunkt × **Elementfaktor**. Brand,
+  Lebensraub und der gezählte Schaden des Laufs rechnen mit dem Schaden danach.
+- Schadenszahlen: vier neue Arten `DUNGEON_WEAK`, `DUNGEON_WEAK_CRIT`, `DUNGEON_RESISTED`,
+  `DUNGEON_RESISTED_CRIT`. Schwäche: „▲“ vor der Zahl, Farbe und Größe wie Treffer bzw. Krit.
+  Resistenz: „▼“ und gedämpfte Farbe, Größe wie Treffer bzw. Krit. Zeichen und Farben in der
+  `DamageNumberConfig` (Gruppe „Elemente“); `DamageNumberStyle.prefix` trägt das Zeichen. Die
+  Schrift (Inter) hat beide Zeichen (Test mit `has_char`).
+
+**Bewusst anders als im PRD:**
+
+- **Nur Brand-Takte sind vom Elementfaktor ausgenommen** (Entscheidung vom 03.12.2026, offene Frage
+  aus Etappe 0). Feuerpfützen, Nachglut und Aschefelder setzen ebenfalls `is_burn`, rechnen aber mit
+  dem Schaden vor den Gegner-Faktoren und bekommen ihn. Dafür gibt es ein eigenes Merkmal
+  `AbilityHit.has_element_factor`, das nur `EnemyHorde` an Brand-Takten setzt; `is_burn` bleibt
+  nur für Zahl und Ton zuständig.
+- Die Grenzen des Grundwerts (-100 und 75) stehen als Konstanten in `ElementResistances`, nicht in
+  einer Config: Sie sind die Regel aus PRD 5.1, kein Spielwert. Die Obergrenze nach Stufe und Elite
+  steht in der Config (`resistance_cap_percent`, 0 bis unter 100).
+- Die Werte der Skalierung stehen als Vorgaben im Skript; `enemy_scaling.tres` und `elite.tres`
+  sind unverändert, weil Godot Vorgabewerte nicht speichert (wie die übrigen Elite-Werte).
+
+**Von Claude Code entschieden:**
+
+- **Takte zeigen kein Zeichen.** Pfützen und Aschefelder bekommen den Elementfaktor, ihre Zahlen
+  bleiben aber im kleinen Brand-Stil ohne „▲“/„▼“. Sonst flackern bei vielen Takten überall
+  Zeichen; die Schwäche sieht man an den direkten Treffern.
+- **Ein Krit bleibt als Krit erkennbar**, auch auf Schwäche oder Resistenz (eigene Arten mit
+  Krit-Größe), damit der Schock (Etappe 4) sichtbar bleibt.
+- Gedämpfte Farben: Treffer auf Resistenz `#a4a9b3` (Grau), Krit auf Resistenz `#c29e6a`
+  (gedämpftes Gold); beide mit schwarzem Rand gut lesbar.
+- **Teilungen** (Affix „Teilend“) sind normale Gegner: Sie bekommen den Stufen-Zuschlag, aber nicht
+  den Elite-Faktor. Der Seuchen-Ghul kann kein Elite werden, der Elite-Faktor trifft ihn also nie.
+- Die Werte gelten nur für Gegner, die der `RunSpawner` erzeugt (alle Gegner eines Laufs; der
+  Schatz-Goblin hat keine Werte).
+
+**Erwartete Simulationswerte:** Kein Test mit festen Zahlen hat sich geändert; die Tests der
+Lauf-Simulation (`test_dungeon_simulation_runner.gd`, `test_simulation_damage.gd`,
+`test_simulation_rules.gd`, `test_simulation_column.gd`) sind ohne Anpassung grün. Die Läufe
+selbst ändern sich (Ghule nehmen 25 % mehr, Kultisten 25 % weniger Feuerschaden); die
+Nachher-Messung kommt mit Etappe 8. Spielerstärke und Budget-Tests kennen keine Gegner und sind
+unverändert.
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht, das ist Etappe 8 (PRD 11).
+
+**Prüfpunkte im Spiel:**
+
+- Krypta Stufe 1 mit Feuerball: Zahlen an Kultisten (Geisterfeuer) haben „▼“ und sind grau bzw.
+  gedämpft gold, an Skeletten und Schützen normal (Feuer 0).
+- Friedhof: Zahlen an Ghulen und Seuchen-Ghulen haben „▲“ in normaler Farbe; sie sterben spürbar
+  schneller als vorher.
+- Ein Elite-Kultist hält deutlich mehr aus (50 % Feuer-Resistenz). Auf Stufe 5 und höher werden
+  Kultisten weiter zäher (Stufe 5: 30 %, Elite 60 %; ab Stufe 14 75 %, Elite ab Stufe 7).
+- Die Zeichen „▲“/„▼“ sind in der Schrift gut zu erkennen und nicht zu klein.

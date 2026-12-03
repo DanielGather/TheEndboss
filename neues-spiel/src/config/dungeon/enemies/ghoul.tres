@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://smvdogv8urge" path="res://src/config/dungeon/item_drop_def.gd" id="1_drop"]
 [ext_resource type="Script" uid="uid://bl4m20tyk258x" path="res://src/config/dungeon/melee_enemy_def.gd" id="2_melee"]
 [ext_resource type="Resource" path="res://src/config/dungeon/ghoul_sprite.tres" id="3_sprite"]
+[ext_resource type="Script" uid="uid://bvob6jk3h27i5" path="res://src/config/combat/element_resistances.gd" id="res_script"]
 
 [sub_resource type="Resource" id="drop_ore"]
 script = ExtResource("1_drop")
@@ -20,6 +21,11 @@ item_id = "glow_coal"
 drop_chance_percent = 2.0
 gets_tier_bonus = false
 
+[sub_resource type="Resource" id="Resource_resist"]
+script = ExtResource("res_script")
+fire_percent = -25.0
+lightning_percent = 25.0
+
 [resource]
 script = ExtResource("2_melee")
 contact_damage = 15.0
@@ -35,3 +41,4 @@ hp = 10.0
 move_speed_px = 240.0
 xp_reward = 22
 drops = Array[ExtResource("1_drop")]([SubResource("drop_ore"), SubResource("drop_ingot"), SubResource("drop_coal")])
+resistances = SubResource("Resource_resist")

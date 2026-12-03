@@ -1010,3 +1010,4 @@ Branch `feat/elemente-zustaende` ab `91d8485f`.
 
 - [x] **Etappe 0: Abschnitt 2 geprüft, Vorher-Messung** — `tools/measure_ladder.gd -- 100 5`, Tabelle und Abweichungen in NOTES — *neu*
 - [x] **Etappe 1: Element, Tags Frost und Blitz, ElementConfig, Element jedes Treffers** — `Element.Kind`, `AbilityHit.element` aus den Tags der Fähigkeit oder fest Feuer (Brand, Pfützen, Relikte, Kunstwerke), Aufprall und Zug ohne Element; kein geändertes Verhalten — *neu*
+- [x] **Etappe 2: Schwächen und Resistenzen** — `ElementResistances` am Gegnertyp (Werte aus PRD 5.2), Zuschlag ab Stufe 5, Elite-Faktor 2, Deckel 75 % (`EnemyResistanceScaling` beim Spawnen), Elementfaktor im `DungeonHitApplier` (Brand-Takte ausgenommen), Schadenszahlen „▲“/„▼“ — *neu*
