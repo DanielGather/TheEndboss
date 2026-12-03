@@ -197,11 +197,7 @@ options = Array[ExtResource("3_node")]([SubResource("zunder"), SubResource("ruhi
 
 [sub_resource type="Resource" id="brand_burn"]
 script = ExtResource("11_burn")
-duration_ms = 3000.0
-damage_per_s_percent = 15.0
-tick_ms = 500.0
-lifesteal_coefficient = 0.1
-tint_color = Color(1, 0.55, 0.3, 1)
+bonus_damage_per_s_percent = 10.0
 
 [sub_resource type="Resource" id="brand"]
 script = ExtResource("3_node")
@@ -211,7 +207,7 @@ icon_texture = ExtResource("icon_brand")
 shape = 1
 power_dps_factor = 1.15
 display_name = "Brand"
-description = "Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des Treffers als Schaden."
+description = "Der Brand deiner Feuerbälle ist dreimal so stark: Gegner nehmen jede Sekunde 15 % statt 5 % des Treffers als Schaden."
 icon = "🌋"
 effects = Array[ExtResource("7_effect")]([SubResource("brand_burn")])
 
@@ -281,7 +277,7 @@ icon_texture = ExtResource("icon_lauffeuer")
 shape = 1
 power_dps_factor = 1.04
 display_name = "Lauffeuer"
-description = "Stirbt ein brennender Gegner, springt sein Brand auf die 2 nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht weiter."
+description = "Stirbt ein Gegner, den dein Feuerball in Brand gesetzt hat, springt sein Brand auf die 2 nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht weiter."
 icon = "🔗"
 effects = Array[ExtResource("7_effect")]([SubResource("lauffeuer_spreading_fire")])
 

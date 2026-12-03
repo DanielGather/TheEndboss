@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Jeder Feuer-Treffer setzt Gegner in Brand, nicht nur der Feuerball mit dem Talent: Sie nehmen 3 s lang jede Sekunde 5 % des Treffers als Schaden. Das Talent „Brand“ macht den Brand deiner Feuerbälle dreimal so stark (15 % wie bisher). „Lauffeuer“ springt nur beim Brand eines Feuerballs, und am neuen Ziel gilt dessen eigene Feuer-Resistenz.
 - Neu: Gegner haben Schwächen und Resistenzen gegen Feuer, Frost und Blitz. Ghule und Seuchen-Ghule nehmen 25 % mehr Feuerschaden, Kultisten 25 % weniger (als Elite 50 % weniger). Ab Dungeon-Stufe 5 wachsen die Resistenzen um 5 Punkte je Stufe, höchstens auf 75 %. Ein Treffer auf eine Schwäche zeigt „▲“ vor der Zahl, einer auf eine Resistenz „▼“ in gedämpfter Farbe.
 - Behoben: Bei großer UI-Größe (z. B. 130 %) auf einem schmalen Bildschirm ragt die Charakter-Seite nicht mehr über den Rand hinaus: Passen Aktives Raster, Lager und „Verbessern“ nicht nebeneinander, rückt das Feld „Verbessern“ unter die Raster.
 - Behoben: Wählt man im Lager einen Stab mit vielen Runen-Plätzen aus (z. B. das Runenzepter), ragt die Charakter-Seite nicht mehr über den Bildschirm hinaus: Im Feld „Verbessern“ stehen die Plätze jetzt untereinander, wenn sie nicht nebeneinander passen. Im Fenster „Runen im Stab“ bleiben sie in einer Reihe.

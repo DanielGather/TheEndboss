@@ -57,8 +57,8 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 				),
 				"Rang 4 – ab 3.500 Kills",
 				(
-					"Brand: Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des"
-					+ " Treffers als Schaden."
+					"Brand: Der Brand deiner Feuerbälle ist dreimal so stark: Gegner nehmen jede"
+					+ " Sekunde 15 % statt 5 % des Treffers als Schaden."
 				),
 				(
 					"Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir"
@@ -68,9 +68,9 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 				"Gegenwind: Gestoßene Gegner sind 1,5 s lang 30 % langsamer.",
 				"Rang 5 – ab 5.500 Kills",
 				(
-					"Lauffeuer: Stirbt ein brennender Gegner, springt sein Brand auf die 2"
-					+ " nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht"
-					+ " weiter."
+					"Lauffeuer: Stirbt ein Gegner, den dein Feuerball in Brand gesetzt hat, springt"
+					+ " sein Brand auf die 2 nächsten Gegner in seiner Nähe. Ein übergesprungener"
+					+ " Brand springt nicht weiter."
 				),
 				(
 					"Brennpunkt: Jeder Treffer auf denselben Gegner macht den nächsten 3 %"

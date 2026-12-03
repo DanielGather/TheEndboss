@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/config/dungeon/dungeon_content.gd" id="8_7rtv2"]
 [ext_resource type="Resource" path="res://src/config/dungeon/enemies/ghoul.tres" id="28_ghoul"]
 [ext_resource type="Resource" path="res://src/config/dungeon/enemies/plague_ghoul.tres" id="30_plague_ghoul"]
+[ext_resource type="Resource" path="res://src/config/combat/status_effect_config.tres" id="31_status_effects"]
 
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeons/crypt.tres" id="9_crypt"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeons/graveyard.tres" id="29_graveyard"]
@@ -47,6 +48,7 @@ abilities = ExtResource("1_jktvg")
 upgrade_pool = ExtResource("1_pool")
 stat_weights = ExtResource("1_weights")
 lifesteal_rules = ExtResource("1_rules")
+status_effects = ExtResource("31_status_effects")
 drop_display = ExtResource("1_dropdisplay")
 info_ui = ExtResource("1_infoui")
 enemies = Array[ExtResource("4_h4mi5")]([ExtResource("5_6o3ms"), ExtResource("6_r6iuv"), ExtResource("7_s5kje"), ExtResource("28_ghoul"), ExtResource("30_plague_ghoul")])

@@ -1939,3 +1939,88 @@ unverändert.
 - Ein Elite-Kultist hält deutlich mehr aus (50 % Feuer-Resistenz). Auf Stufe 5 und höher werden
   Kultisten weiter zäher (Stufe 5: 30 %, Elite 60 %; ab Stufe 14 75 %, Elite ab Stufe 7).
 - Die Zeichen „▲“/„▼“ sind in der Schrift gut zu erkennen und nicht zu klein.
+
+### Etappe 3: Brand für jede Feuerquelle, StatusEffectConfig, StatusParams, EnemyConditions (03.12.2026)
+
+**Fertig:**
+
+- `StatusEffectConfig` (`src/config/combat/status_effect_config.gd/.tres`), Gruppe „Brand“:
+  `burn_duration_ms` 3000, `burn_tick_ms` 500, `burn_base_damage_per_s_percent` 5,
+  `burn_lifesteal_coefficient` 0,1, `burn_tint` (Farbton wie bisher beim Talent). Mit `validate()`
+  und Test, der die `.tres` lädt.
+- `StatusParams` (`src/domain/combat/status_params.gd`): die fertigen Zahlen des Brands eines Treffers.
+  `StatusParams.for_hit(config, hit)` gibt für jeden Feuer-Treffer den Brand zurück (Grundwert plus
+  Zuschlag des Talents „Brand“, Lauffeuer aus dem Talent), sonst `null`: andere Elemente, ohne
+  Element und Takte (`is_burn`: Brand, Feuerpfützen, Nachglut, Aschefelder) legen nichts auf.
+- `EnemyConditions` (`src/domain/dungeon/enemy_conditions.gd`) ersetzt `DungeonEnemy.burn`
+  (`enemy.conditions.burn`) und läuft in `advance_conditions`. Kälte und Schock kommen in Etappe 4
+  dazu. `EnemyBurn.ignite` nimmt `StatusParams`, nicht mehr `FireballTalents`.
+- `DungeonHitApplier`: Jeder Feuer-Treffer, der Schaden macht und den Gegner leben lässt, legt den
+  Brand aus dem Schaden nach allen Faktoren auf (`_apply_talents`). Damit brennen Gegner durch
+  Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Glutbeben, Weltenbrand, Funken, Phönix,
+  Kunstwerke, Relikte (Herz des Vulkans) und den Feuerball ohne Talent.
+- Talent „Brand“: `BurnEffect.bonus_damage_per_s_percent` = 10 statt `damage_per_s_percent` = 15;
+  Dauer, Takt, Lebensraub und Farbton kommen jetzt aus der `StatusEffectConfig`. Mit Talent 5 + 10 =
+  15 % wie vorher (Test gegen die echten `.tres`: Summe 15 und dreimal der Grundwert).
+- Neue Texte: „Brand“ = „Der Brand deiner Feuerbälle ist dreimal so stark: Gegner nehmen jede Sekunde
+  15 % statt 5 % des Treffers als Schaden.“ (PRD 6.2); Stärke-Text „Brand der Feuerbälle +10 % des
+  Treffers pro s“. „Lauffeuer“ = „Stirbt ein Gegner, den dein Feuerball in Brand gesetzt hat,
+  springt sein Brand …“.
+- Lauffeuer springt nur beim Brand eines Feuerballs mit dem Talent (Test: Brand der Feuerwelle springt
+  nicht).
+- **Offener Punkt aus Etappe 2 gelöst:** Ein überspringender Brand nimmt die Feuer-Resistenz des neuen
+  Ziels statt der des Toten (`EnemyHorde._spread_burns`: Schaden je Takt × Faktor des Nachbarn /
+  Faktor des Toten). Test Ghul (−25) → Kultist (+25): Takt × 0,75 / 1,25.
+
+**Bewusst anders als im PRD:**
+
+- **Kein `AbilityHit.status`.** Der `DungeonHitApplier` rechnet die `StatusParams` beim Auflegen aus
+  Element und Talenten des Treffers (`StatusParams.for_hit`), statt dass alle 16 Trefferquellen ein
+  Feld setzen. Grund: eine Stelle statt 16, und die Quellen setzen ihr Element schon (Etappe 1).
+  Kommt in Etappe 5/6 ein Zuschlag je Zauber dazu (Zustandsstärke der Wechsel-Runen), braucht der
+  Treffer dafür ein Feld (z. B. über `FireballTalents` oder `EffectiveAbilityStats`).
+- **`StatusEffectConfig` hängt am `DungeonContent`** (Feld `status_effects`, Gruppe „Zustände“), nicht
+  am `GameContent`: Der Applier hält den `DungeonContent` schon, `dungeon_world.gd` und die
+  Simulation bleiben unverändert, und `game_content.gd` (986 Zeilen) wächst nicht. Die Boss-Arena
+  (Etappe 6a) erreicht sie über `game_content.dungeon.status_effects`.
+- Die Config hat nur die Gruppe „Brand“; Unterkühlung, Einfrieren und Schock kommen mit Etappe 4.
+- Die Feldnamen tragen das Präfix `burn_` (`burn_duration_ms` statt `duration_ms`), weil später
+  mehrere Zustände in derselben Config stehen.
+
+**Von Claude Code entschieden:**
+
+- **Der stärkere Brand gehört ganz:** Schaden je Takt, Quelle (Kill für den Talentbaum), Lebensraub,
+  Farbton und Lauffeuer kommen vom stärkeren Brand. Ein schwächerer Treffer frischt nur die Zeit auf.
+  Vorher übernahm jeder Treffer die Quelle, auch der schwächere. Folge: Brennt ein Gegner durch einen
+  sehr starken Feuerwellen-Treffer stärker als durch den Feuerball, springt sein Brand nicht
+  (Lauffeuer gehört dem Feuerball-Brand); mit dem Talent ist der Feuerball-Brand dreimal so stark,
+  das kommt also selten vor.
+- Ein neuer Brand nach einem erloschenen springt nicht mehr von selbst (vorher blieb `spread_count`
+  stehen; harmlos, solange nur der Feuerball brannte).
+- Der Lebensraub des Basis-Brands ist 0,1 wie beim Talent (PRD 6.2).
+- Ein Brand-Takt zeigt weiter die kleine Brand-Zahl. Beim Basis-Brand sind die Takte klein (2,5 %
+  des Treffers je Takt), Zahlen unter 1 können erscheinen.
+
+**Erwartete Simulationswerte:** Kein Test der Lauf-Simulation und kein Budget-Test hat sich geändert
+(die Simulation läuft durch denselben Applier und brennt jetzt, ihre Tests prüfen keine festen
+Schadenszahlen). Geändert hat sich nur `test_dungeon_world_stage_five.gd`
+(`test_the_firewave_has_no_second_pulse_below_stage_five`): Die Feuerwelle legt jetzt Brand auf, in
+der halben Sekunde fällt ein Takt (5 % × 0,5 s des ersten Pulses); erwartet wird genau dieser Takt
+statt 0. Die Nachher-Messung kommt mit Etappe 8.
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht, das ist Etappe 8 (PRD 11). Die neuen Talent-Texte
+stehen schon im Talente-Screen und in der Talent-Seite des Regeln-Fensters.
+
+**Prüfpunkte im Spiel:**
+
+- Krypta mit Feuerwelle oder Flammenmantel (ohne Feuerball-Talent „Brand“): Getroffene Gegner färben
+  sich orange und zeigen kleine Brand-Zahlen, etwa 3 s lang nach dem letzten Treffer.
+- Talente-Screen, Feuerball Rang 4: „Brand“ hat den neuen Text („dreimal so stark … 15 % statt 5 %“),
+  der Stärke-Text darunter „Brand der Feuerbälle +10 % des Treffers pro s“. „Lauffeuer“ (Rang 5)
+  sagt jetzt „den dein Feuerball in Brand gesetzt hat“.
+- Mit Talent „Brand“: Feuerball-Brand fühlt sich an wie vorher (15 %). Mit „Lauffeuer“: Stirbt ein
+  vom Feuerball brennender Gegner, brennen zwei Nachbarn; stirbt einer, der nur durch die Feuerwelle
+  brennt, springt nichts.
+- Prüfen, ob die vielen kleinen Brand-Zahlen (Feuerwelle/Mantel auf große Horden) stören oder
+  unter 1 komisch aussehen; das wäre ein Fall für Etappe 7 (Optik).
+- Spürbar: Feuer-Builds machen insgesamt etwas mehr Schaden (PRD Abschnitt 0, F4 erlaubt).
