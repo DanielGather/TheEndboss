@@ -74,6 +74,17 @@ func test_a_new_burn_after_a_spreading_one_has_gone_out_does_not_spread() -> voi
 	assert_eq(burn.spread_count, 0)
 
 
+func test_a_weaker_fireball_with_spreading_fire_still_lets_a_stronger_burn_jump() -> void:
+	var burn := EnemyBurn.new()
+	burn.ignite(_status(5.0), 1000.0, &"meteor_shower")
+
+	burn.ignite(_status(15.0, 2), 100.0, &"fireball")
+
+	assert_eq(burn.spread_count, 2)
+	assert_almost_eq(burn.damage_per_tick, 25.0, 0.0001, "der stärkere Brand bleibt")
+	assert_eq(burn.source_ability_id, &"meteor_shower")
+
+
 func test_the_horde_returns_the_ticks_as_hits_of_the_igniting_ability() -> void:
 	var horde := EnemyHorde.new()
 	var rng := RandomNumberGenerator.new()

@@ -1989,17 +1989,21 @@ unverändert.
 
 **Von Claude Code entschieden:**
 
-- **Der stärkere Brand gehört ganz:** Schaden je Takt, Quelle (Kill für den Talentbaum), Lebensraub,
-  Farbton und Lauffeuer kommen vom stärkeren Brand. Ein schwächerer Treffer frischt nur die Zeit auf.
-  Vorher übernahm jeder Treffer die Quelle, auch der schwächere. Folge: Brennt ein Gegner durch einen
-  sehr starken Feuerwellen-Treffer stärker als durch den Feuerball, springt sein Brand nicht
-  (Lauffeuer gehört dem Feuerball-Brand); mit dem Talent ist der Feuerball-Brand dreimal so stark,
-  das kommt also selten vor.
+- **Der stärkere Brand gilt:** Schaden je Takt, Quelle (Kill für den Talentbaum), Lebensraub und
+  Farbton kommen vom stärkeren Brand; ein schwächerer Treffer frischt nur die Zeit auf. Vorher
+  übernahm jeder Treffer die Quelle, auch der schwächere. Ein Meteor, der stärker brennt als der
+  Feuerball, bekommt also den Kill durch den Brand.
+- **Lauffeuer bleibt am laufenden Brand,** sobald ein Feuerball mit dem Talent ihn entzündet oder
+  aufgefrischt hat, auch wenn gerade der stärkere Brand einer anderen Quelle (z. B. Meteorschauer)
+  gilt. Dann springt dieser stärkere Brand. Sonst würden große Treffer anderer Fähigkeiten das
+  Lauffeuer abschalten, was sich für den Spieler wie ein Fehler anfühlt. Ein Gegner, den nur andere
+  Quellen in Brand gesetzt haben, gibt nichts weiter.
 - Ein neuer Brand nach einem erloschenen springt nicht mehr von selbst (vorher blieb `spread_count`
   stehen; harmlos, solange nur der Feuerball brannte).
 - Der Lebensraub des Basis-Brands ist 0,1 wie beim Talent (PRD 6.2).
 - Ein Brand-Takt zeigt weiter die kleine Brand-Zahl. Beim Basis-Brand sind die Takte klein (2,5 %
-  des Treffers je Takt), Zahlen unter 1 können erscheinen.
+  des Treffers je Takt): Früh im Lauf (Feuerwelle trifft mit rund 1,25) zeigen sie Zahlen wie
+  „0,03“ (zwei Nachkommastellen, `DamageNumberConfig.decimals`). Nicht geändert; Prüfpunkt unten.
 
 **Erwartete Simulationswerte:** Kein Test der Lauf-Simulation und kein Budget-Test hat sich geändert
 (die Simulation läuft durch denselben Applier und brennt jetzt, ihre Tests prüfen keine festen
@@ -2021,6 +2025,7 @@ stehen schon im Talente-Screen und in der Talent-Seite des Regeln-Fensters.
 - Mit Talent „Brand“: Feuerball-Brand fühlt sich an wie vorher (15 %). Mit „Lauffeuer“: Stirbt ein
   vom Feuerball brennender Gegner, brennen zwei Nachbarn; stirbt einer, der nur durch die Feuerwelle
   brennt, springt nichts.
-- Prüfen, ob die vielen kleinen Brand-Zahlen (Feuerwelle/Mantel auf große Horden) stören oder
-  unter 1 komisch aussehen; das wäre ein Fall für Etappe 7 (Optik).
+- **Wichtig:** Früh im Lauf zeigen Feuerwelle und Flammenmantel je Gegner sechs winzige Brand-Zahlen
+  („0,03“ bis „0,1“). Prüfen, ob das stört; falls ja, in Etappe 7 (Optik) kleine Brand-Zahlen
+  zusammenfassen oder ausblenden.
 - Spürbar: Feuer-Builds machen insgesamt etwas mehr Schaden (PRD Abschnitt 0, F4 erlaubt).
