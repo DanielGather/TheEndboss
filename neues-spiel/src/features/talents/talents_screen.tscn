@@ -165,6 +165,13 @@ layout_mode = 2
 autowrap_mode = 3
 theme_type_variation = &"DimLabel"
 
+[node name="DetailElementLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
 [node name="MessageLabel" type="Label" parent="Content/TreeFrame/TreeMargin/TreeRow/SideColumn/DetailPanel/DetailBox"]
 unique_name_in_owner = true
 layout_mode = 2

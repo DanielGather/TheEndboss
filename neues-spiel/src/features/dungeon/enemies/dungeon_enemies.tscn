@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/ghostfire.tscn" id="5_mage"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/treasure_goblin.tscn" id="6_goblin"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/plague_ghoul.tscn" id="7_plague_ghoul"]
+[ext_resource type="Resource" path="res://src/config/combat/element_config.tres" id="8_elements"]
 
 [node name="DungeonEnemies" type="Node2D"]
 script = ExtResource("1_script")
@@ -19,6 +20,7 @@ view_scenes = Dictionary[String, PackedScene]({
 "treasure_goblin": ExtResource("6_goblin")
 })
 arrow_scene = ExtResource("3_arrow")
+element_config = ExtResource("8_elements")
 
 [node name="Corpses" type="Node2D" parent="."]
 unique_name_in_owner = true

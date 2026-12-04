@@ -2,6 +2,37 @@
 
 [ext_resource type="Script" path="res://src/config/combat/element_config.gd" id="1_config"]
 [ext_resource type="Script" path="res://src/config/combat/element_def.gd" id="2_element"]
+[ext_resource type="Script" path="res://src/config/combat/element_look.gd" id="3_look"]
+
+[sub_resource type="Resource" id="Look_fire"]
+script = ExtResource("3_look")
+condition_color = Color(1, 0.415686, 0.101961, 1)
+condition_highlight_color = Color(1, 0.878431, 0.541176, 1)
+condition_opacity = 0.9
+pattern_size = 5.0
+motion_speed = 1.6
+rim_width = 1.5
+boss_pattern_factor = 2.5
+
+[sub_resource type="Resource" id="Look_frost"]
+script = ExtResource("3_look")
+condition_color = Color(0.623529, 0.952941, 0.917647, 1)
+condition_highlight_color = Color(0.94902, 1, 0.992157, 1)
+condition_opacity = 0.85
+pattern_size = 4.0
+motion_speed = 0.35
+rim_width = 2.0
+boss_pattern_factor = 2.5
+
+[sub_resource type="Resource" id="Look_lightning"]
+script = ExtResource("3_look")
+condition_color = Color(0.956863, 0.878431, 0.301961, 1)
+condition_highlight_color = Color(1, 0.984314, 0.878431, 1)
+condition_opacity = 0.95
+pattern_size = 7.0
+motion_speed = 3.0
+rim_width = 1.0
+boss_pattern_factor = 2.5
 
 [sub_resource type="Resource" id="Element_fire"]
 script = ExtResource("2_element")
@@ -9,6 +40,7 @@ element = 1
 display_name = "Feuer"
 description = "Feuer verbrennt: Getroffene Gegner geraten in Brand und nehmen eine Weile weiter Schaden."
 accent_color = Color(1, 0.478431, 0.184314, 1)
+look = SubResource("Look_fire")
 
 [sub_resource type="Resource" id="Element_frost"]
 script = ExtResource("2_element")
@@ -16,6 +48,7 @@ element = 2
 display_name = "Frost"
 description = "Frost kühlt Gegner aus: Sie werden langsamer und frieren schließlich ein."
 accent_color = Color(0.623529, 0.952941, 0.917647, 1)
+look = SubResource("Look_frost")
 
 [sub_resource type="Resource" id="Element_lightning"]
 script = ExtResource("2_element")
@@ -23,6 +56,7 @@ element = 3
 display_name = "Blitz"
 description = "Blitz schockt Gegner: Kritische Treffer auf geschockte Gegner machen mehr Schaden."
 accent_color = Color(0.956863, 0.878431, 0.301961, 1)
+look = SubResource("Look_lightning")
 
 [resource]
 script = ExtResource("1_config")
