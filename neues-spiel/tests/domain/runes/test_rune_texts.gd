@@ -204,7 +204,8 @@ func test_a_rune_in_the_mentor_staff_names_the_level_it_works_at() -> void:
 	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
 
 
-func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -> void:
+func test_a_rune_of_the_highest_level_works_one_level_higher_in_the_mentor_staff() -> void:
+	# PRD Barriere/Schwarzglut/Verderben 6.3: Der Lehrmeister hat keinen Deckel bei Stufe 3 mehr.
 	var max_level := _content.runes.config.max_level
 	var supports: Dictionary[int, SocketedRune] = {
 		0: SocketedRune.create(&"heavy_ember", max_level)
@@ -215,8 +216,8 @@ func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -
 		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
 	)
 
-	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
-	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)
+	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe 3, wirkt als Stufe 4)")
+	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), 4)
 
 
 # PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Der Infokasten einer Rune im Lager sagt, wenn sie mit

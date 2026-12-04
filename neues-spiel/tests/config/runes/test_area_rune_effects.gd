@@ -13,10 +13,10 @@ func _ground(duration_ms: float) -> FirePuddleParams:
 
 func test_an_area_bonus_may_be_a_price_but_not_zero_or_beyond_its_limits() -> void:
 	var effect := AreaBonusEffect.new()
-	for valid: float in [-25.0, -90.0, 30.0, 100.0]:
+	for valid: float in [-25.0, -90.0, 30.0, 100.0, 105.0, 200.0]:
 		effect.percent = valid
 		assert_eq(effect.validate(), [] as Array[String], str(valid))
-	for invalid: float in [0.0, -91.0, 101.0, INF]:
+	for invalid: float in [0.0, -91.0, 201.0, INF]:
 		effect.percent = invalid
 		assert_false(effect.validate().is_empty(), str(invalid))
 	effect.percent = -20.0

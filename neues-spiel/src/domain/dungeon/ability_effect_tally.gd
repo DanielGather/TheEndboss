@@ -101,8 +101,6 @@ var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
-## Mehr zusätzliche Geschosse (Fächer und Ring zusammen) gibt es nicht; -1 = ohne Grenze.
-var max_additional_projectiles: int = -1
 ## Schüsse je Salve (Stabeigenschaft Salve); 1 = gleichmäßiger Rhythmus.
 var volley_shots: int = 1
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
@@ -147,15 +145,13 @@ static func from_effects(
 	return tally
 
 
-## Hält Abklingzeit, zusätzliche Projektile und den Schaden in den Grenzen
-## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen, die Fläche seit ihren
-## Radius-Preisen).
+## Hält Abklingzeit, Schaden und Fläche in den Grenzen (PRD_Dungeon_Skalierung 12; der Schaden seit
+## den Preisen der Runen, die Fläche seit ihren Radius-Preisen). Die zusätzlichen Geschosse haben
+## seit PRD Barriere/Schwarzglut/Verderben 6.3 keine Grenze mehr.
 func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
 	area_bonus_percent = maxf(area_bonus_percent, (limits.min_area_factor - 1.0) * 100.0)
-	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
 	_min_damage_factor = limits.min_damage_factor
-	max_additional_projectiles = limits.max_additional_projectiles
 
 
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und

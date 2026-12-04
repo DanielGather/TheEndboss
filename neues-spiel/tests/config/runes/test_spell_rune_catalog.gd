@@ -39,7 +39,9 @@ func _tally(rune_id: StringName, level: int) -> AbilityEffectTally:
 func test_the_chain_and_projectile_runes_do_not_count_and_drop_a_little_rarer() -> void:
 	for rune_id in SPELL_RUNE_IDS:
 		var rune := _catalog.get_support_rune(rune_id)
-		assert_eq(rune.power_dps_factor_by_level, [1.0, 1.0, 1.0] as Array[float], rune_id)
+		assert_eq(
+			rune.power_dps_factor_by_level.slice(0, 3), [1.0, 1.0, 1.0] as Array[float], rune_id
+		)
 		assert_almost_eq(_catalog.drops.weights.get(rune_id, 0.0), 0.6, 0.0001, rune_id)
 	var colors: Array[Color] = []
 	for rune in _catalog.support_runes:
@@ -60,9 +62,11 @@ func test_the_chain_runes_add_jumps_forks_and_growth() -> void:
 	assert_eq(forks, [1, 1, 2] as Array[int])
 	assert_eq(growth, [5.0, 10.0, 15.0] as Array[float])
 	var branching := _catalog.get_support_rune(&"branching")
-	assert_eq(branching.damage_cost_percent_by_level, [10.0, 15.0, 20.0] as Array[float])
+	assert_eq(
+		branching.damage_cost_percent_by_level.slice(0, 3), [10.0, 15.0, 20.0] as Array[float]
+	)
 	var fork := _catalog.get_support_rune(&"fork_strike")
-	assert_eq(fork.cooldown_cost_percent_by_level, [20.0, 15.0, 25.0] as Array[float])
+	assert_eq(fork.cooldown_cost_percent_by_level.slice(0, 3), [20.0, 15.0, 25.0] as Array[float])
 
 
 func test_the_projectile_course_runes_bounce_and_seek() -> void:
@@ -106,10 +110,18 @@ func test_the_area_runes_change_damage_radius_cooldown_ground_and_pull() -> void
 	assert_eq(durations, [2000.0, 3000.0, 4000.0] as Array[float])
 	assert_eq(pulls, [30.0, 45.0, 60.0] as Array[float])
 	var expansion := _catalog.get_support_rune(&"expansion")
-	assert_eq(expansion.damage_cost_percent_by_level, [15.0, 20.0, 25.0] as Array[float])
+	assert_eq(
+		expansion.damage_cost_percent_by_level.slice(0, 3), [15.0, 20.0, 25.0] as Array[float]
+	)
 	var vortex := _catalog.get_support_rune(&"vortex")
-	assert_eq(vortex.cooldown_cost_percent_by_level, [10.0, 10.0, 10.0] as Array[float])
+	assert_eq(vortex.cooldown_cost_percent_by_level.slice(0, 3), [10.0, 10.0, 10.0] as Array[float])
 	for rune_id: StringName in [&"lens", &"lingering", &"pulsing"]:
 		var rune := _catalog.get_support_rune(rune_id)
-		assert_eq(rune.damage_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
-		assert_eq(rune.cooldown_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
+		assert_eq(
+			rune.damage_cost_percent_by_level.slice(0, 3), [0.0, 0.0, 0.0] as Array[float], rune_id
+		)
+		assert_eq(
+			rune.cooldown_cost_percent_by_level.slice(0, 3),
+			[0.0, 0.0, 0.0] as Array[float],
+			rune_id
+		)

@@ -4,8 +4,16 @@ extends Resource
 ## wie die Rune als Item im Lager heißt.
 
 @export_group("Stufen")
-## Höchste Stufe einer Unterstützungs-Rune (mindestens 1). Beispiel: 3.
+## Höchste Stufe, die Runen durch Verschmelzen, als Beute und beim Händler erreichen (mindestens 1).
+## Beispiel: 3.
 @export var max_level: int = 3
+## Höchste Stufe einer Rune als Item (PRD Barriere/Schwarzglut/Verderben 6.3): darüber nur durch
+## Überladen beim Verderben (mindestens `max_level`). Beispiel: 4.
+@export var max_item_level: int = 4
+## Höchste Stufe, auf der eine Unterstützungs-Rune wirkt (mindestens `max_item_level`): Für so
+## viele Stufen hat jede Rune Werte. Zuschläge (Stab Lehrmeister) stapeln frei; was darüber
+## hinausgeht, wirkt auf dieser Stufe. Beispiel: 6.
+@export var max_effective_level: int = 6
 ## So viele gleiche Runen einer Stufe werden beim Verschmelzen eine der nächsten (mindestens 2).
 ## Beispiel: 3.
 @export var runes_per_merge: int = 3
@@ -32,6 +40,15 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if max_level < 1:
 		problems.append("max_level muss mindestens 1 sein (ist %d)." % max_level)
+	if max_item_level < max_level:
+		problems.append("max_item_level muss mindestens max_level sein (ist %d)." % max_item_level)
+	if max_effective_level < max_item_level:
+		problems.append(
+			(
+				"max_effective_level muss mindestens max_item_level sein (ist %d)."
+				% max_effective_level
+			)
+		)
 	if runes_per_merge < 2:
 		problems.append("runes_per_merge muss mindestens 2 sein (ist %d)." % runes_per_merge)
 	if merge_cost_item_id.is_empty():

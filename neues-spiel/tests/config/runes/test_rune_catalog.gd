@@ -137,11 +137,12 @@ func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
 	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
 
 
-func test_there_are_twenty_four_support_runes_with_three_levels() -> void:
+func test_there_are_twenty_four_support_runes_with_six_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)
-		assert_eq(rune.effects_by_level.size(), 3, rune.id)
+		# PRD Barriere/Schwarzglut/Verderben 6.3: Werte für die wirkenden Stufen 1 bis 6.
+		assert_eq(rune.effects_by_level.size(), 6, rune.id)
 		assert_true(rune.accent_color.a > 0.0, rune.id)
 		if CONVERSION_IDS.has(rune.id) or SPELL_RUNE_IDS.has(rune.id):
 			continue
@@ -176,9 +177,17 @@ func test_the_conversion_runes_swap_the_element_and_strengthen_its_condition() -
 			bonuses.append(tally.status_power_bonus_percent)
 		assert_eq(bonuses, [0.0, 15.0, 30.0] as Array[float], rune_id)
 		assert_eq(rune.required_tags, 0, rune_id)
-		assert_eq(rune.damage_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
-		assert_eq(rune.cooldown_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
-		assert_eq(rune.power_dps_factor_by_level, [1.0, 1.0, 1.0] as Array[float], rune_id)
+		assert_eq(
+			rune.damage_cost_percent_by_level.slice(0, 3), [0.0, 0.0, 0.0] as Array[float], rune_id
+		)
+		assert_eq(
+			rune.cooldown_cost_percent_by_level.slice(0, 3),
+			[0.0, 0.0, 0.0] as Array[float],
+			rune_id
+		)
+		assert_eq(
+			rune.power_dps_factor_by_level.slice(0, 3), [1.0, 1.0, 1.0] as Array[float], rune_id
+		)
 		assert_eq(
 			rune.accent_color,
 			_content.element_config.get_element(elements[rune_id]).accent_color,
@@ -211,7 +220,7 @@ func test_multi_projectile_adds_fans_and_costs_damage() -> void:
 	assert_eq(_plan_angles(&"multi_projectile", 3), [-40.0, -20.0, 0.0, 20.0, 40.0] as Array[float])
 	var rune := _catalog.get_support_rune(&"multi_projectile")
 	# Richtwert des PRDs: −30 / −40 / −30 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [47.0, 50.0, 55.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [47.0, 50.0, 55.0] as Array[float])
 
 
 func test_pierce_goes_through_one_to_three_more_enemies() -> void:
@@ -219,7 +228,7 @@ func test_pierce_goes_through_one_to_three_more_enemies() -> void:
 		assert_eq(_tally(&"pierce", level).pierce_hit_limit, level)
 	# Das PRD sah keinen Preis vor; ohne ihn lag die Rune in der Messung weit über dem Zielwert.
 	assert_eq(
-		_catalog.get_support_rune(&"pierce").damage_cost_percent_by_level,
+		_catalog.get_support_rune(&"pierce").damage_cost_percent_by_level.slice(0, 3),
 		[23.0, 24.0, 21.0] as Array[float]
 	)
 
@@ -233,7 +242,7 @@ func test_fire_ring_adds_two_four_and_seven_directions() -> void:
 	)
 	var rune := _catalog.get_support_rune(&"fire_ring")
 	# Richtwert des PRDs: −25 / −35 / −45 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [41.0, 44.0, 45.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [41.0, 44.0, 45.0] as Array[float])
 
 
 func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
@@ -245,7 +254,7 @@ func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
 	assert_eq(radii, [60.0, 75.0, 90.0] as Array[float])
 	# Das PRD sah keinen Preis vor; in Etappe 9 auf die Zielwerte eingestellt.
 	assert_eq(
-		_catalog.get_support_rune(&"burst").damage_cost_percent_by_level,
+		_catalog.get_support_rune(&"burst").damage_cost_percent_by_level.slice(0, 3),
 		[34.0, 33.0, 30.0] as Array[float]
 	)
 
@@ -267,7 +276,7 @@ func test_heavy_ember_hits_harder_and_costs_cooldown() -> void:
 		damages.append(_tally(&"heavy_ember", level).damage_bonus_percent)
 	assert_eq(damages, [30.0, 45.0, 60.0] as Array[float])
 	var rune := _catalog.get_support_rune(&"heavy_ember")
-	assert_eq(rune.cooldown_cost_percent_by_level, [15.0, 20.0, 25.0] as Array[float])
+	assert_eq(rune.cooldown_cost_percent_by_level.slice(0, 3), [15.0, 20.0, 25.0] as Array[float])
 	assert_eq(rune.required_tags, 0, "passt zu jeder Fertigkeit")
 
 
@@ -280,7 +289,7 @@ func test_rapid_fire_shortens_the_cooldown_and_costs_damage() -> void:
 	assert_almost_eq(factors[2], 0.6, 0.0001)
 	var rune := _catalog.get_support_rune(&"rapid_fire")
 	# Richtwert des PRDs: −10 / −15 / −20 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [5.0, 10.0, 16.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [5.0, 10.0, 16.0] as Array[float])
 
 
 func test_projectile_runes_need_the_projectile_tag() -> void:

@@ -4,7 +4,8 @@ extends Resource
 ## Ohne sie wirkt zum Beispiel "Schnellere Zauber" bei jeder Wahl noch einmal multiplikativ, und
 ## fünf Wahlen ergeben ein Vielfaches an Schaden, das keine Gegnerkurve auffängt. Die Grenzen
 ## gelten nach allen Wahlen. Wie oft eine einzelne Option wählbar ist, steht an der Option selbst
-## (`AbilityUpgradeOption.max_picks_per_run`).
+## (`AbilityUpgradeOption.max_picks_per_run`). Die Zahl zusätzlicher Geschosse hat keine Grenze mehr
+## (PRD Barriere/Schwarzglut/Verderben 6.3, Daniel).
 
 @export_group("Abklingzeit")
 ## Kleinster Faktor, auf den die Upgrades die Abklingzeit zusammen senken, von 0 (ausgeschlossen)
@@ -20,10 +21,6 @@ extends Resource
 ## Auf weniger als diesen Anteil senken Abzüge (Radius-Preise der Runen) den Radius einer Fläche nie
 ## (über 0, höchstens 1); der Wirkungsbereich kommt danach dazu. Beispiel: 0,4 = höchstens −60 %.
 @export_range(0.01, 1.0, 0.01) var min_area_factor: float = 0.4
-
-@export_group("Projektile")
-## Höchstzahl zusätzlicher Projektile durch Upgrades (mindestens 0). Beispiel: 8.
-@export var max_additional_projectiles: int = 8
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -47,12 +44,5 @@ func validate() -> Array[String]:
 	if not is_finite(min_area_factor) or min_area_factor <= 0.0 or min_area_factor > 1.0:
 		problems.append(
 			"min_area_factor muss größer als 0 und höchstens 1 sein (ist %s)." % min_area_factor
-		)
-	if max_additional_projectiles < 0:
-		problems.append(
-			(
-				"max_additional_projectiles muss mindestens 0 sein (ist %d)."
-				% max_additional_projectiles
-			)
 		)
 	return problems

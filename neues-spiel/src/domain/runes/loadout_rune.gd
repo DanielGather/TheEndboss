@@ -9,8 +9,11 @@ var rune: SupportRuneDef
 var slot_index: int
 ## Die Stufe der Rune selbst.
 var socketed_level: int
-## Die Stufe, auf der sie in diesem Stab wirkt (eine Stabeigenschaft kann sie anheben).
+## Die Stufe, auf der sie in diesem Stab wirkt (Zuschläge wie die Stabeigenschaft Lehrmeister heben
+## sie an).
 var level: int
+## Wie sich `level` aus der Stufe der Rune und den Zuschlägen ergibt.
+var level_derivation: RuneLevel
 ## Wirkt sie? Eine Rune, die nicht zu den Tags der Fertigkeit passt oder deren Wechsel eine vordere
 ## Wechsel-Rune schon übernimmt, steckt im Stab, wirkt aber nicht.
 var is_active: bool
@@ -21,16 +24,16 @@ var is_overridden: bool = false
 static func create(
 	support_rune: SupportRuneDef,
 	slot: int,
-	rune_level: int,
-	effective_level: int,
+	rune_level: RuneLevel,
 	fits: bool,
 	overridden: bool = false
 ) -> LoadoutRune:
 	var loadout_rune := LoadoutRune.new()
 	loadout_rune.rune = support_rune
 	loadout_rune.slot_index = slot
-	loadout_rune.socketed_level = rune_level
-	loadout_rune.level = effective_level
+	loadout_rune.socketed_level = rune_level.item_level
+	loadout_rune.level = rune_level.effective_level
+	loadout_rune.level_derivation = rune_level
 	loadout_rune.is_active = fits and not overridden
 	loadout_rune.is_overridden = overridden
 	return loadout_rune

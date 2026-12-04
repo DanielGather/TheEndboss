@@ -98,7 +98,7 @@ func validate() -> Array[String]:
 		if support_rune == null:
 			problems.append("support_runes[%d] fehlt." % index)
 			continue
-		for rune_problem in support_rune.validate(config.max_level):
+		for rune_problem in support_rune.validate(config.max_effective_level):
 			problems.append('support_runes[%d] "%s": %s' % [index, support_rune.id, rune_problem])
 		if seen.has(support_rune.id):
 			problems.append('Kennung "%s" ist doppelt.' % support_rune.id)

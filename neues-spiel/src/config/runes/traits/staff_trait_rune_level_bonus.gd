@@ -1,7 +1,8 @@
 class_name StaffTraitRuneLevelBonus
 extends StaffTraitDef
 ## Stabeigenschaft „Lehrmeister“ (PRD 4.4): Unterstützungs-Runen in diesem Stab wirken um einige
-## Stufen höher, höchstens auf der höchsten Stufe der `RuneConfig`. Platzhalter: {level_bonus}.
+## Stufen höher, seit PRD Barriere/Schwarzglut/Verderben 6.3 auch über Stufe 3 hinaus (bis
+## `RuneConfig.max_effective_level`). Platzhalter: {level_bonus}.
 
 @export_group("Runenstufe")
 ## Um wie viele Stufen jede Unterstützungs-Rune höher wirkt (mindestens 1). Beispiel: 1.

@@ -77,17 +77,18 @@ func test_a_cooldown_above_the_minimum_is_untouched() -> void:
 	assert_almost_eq(tally.cooldown_multiplier, 0.64, TOLERANCE)
 
 
-func test_additional_projectiles_are_capped() -> void:
+func test_additional_projectiles_are_no_longer_capped() -> void:
+	# PRD Barriere/Schwarzglut/Verderben 6.3 (Daniel): Die Höchstzahl (vorher 8) entfällt.
 	var projectiles := AdditionalProjectilesEffect.new()
 	projectiles.count = 3
 	projectiles.angle_offset_deg = 10.0
 	projectiles.damage_multiplier = 1.0
 
-	var capped := AbilityEffectTally.from_effects(_effects(projectiles, 5), _limits)
-	var uncapped := AbilityEffectTally.from_effects(_effects(projectiles, 5))
+	var with_limits := AbilityEffectTally.from_effects(_effects(projectiles, 5), _limits)
+	var without_limits := AbilityEffectTally.from_effects(_effects(projectiles, 5))
 
-	assert_eq(capped.extra_projectile_count, 8)
-	assert_eq(uncapped.extra_projectile_count, 15)
+	assert_eq(with_limits.extra_projectile_count, 15)
+	assert_eq(without_limits.extra_projectile_count, 15)
 
 
 func test_the_limits_reach_the_stats_of_every_ability() -> void:
@@ -120,11 +121,9 @@ func test_the_limits_reach_the_stats_of_every_ability() -> void:
 func test_the_limits_check_their_values() -> void:
 	assert_eq(_limits.validate(), [] as Array[String])
 	_limits.min_cooldown_multiplier = 0.0
-	_limits.max_additional_projectiles = -1
 	var problems := " ".join(_limits.validate())
 
 	assert_string_contains(problems, "min_cooldown_multiplier")
-	assert_string_contains(problems, "max_additional_projectiles")
 	_limits.min_cooldown_multiplier = 1.5
 	assert_false(_limits.validate().is_empty())
 
@@ -136,7 +135,9 @@ func test_the_dungeon_config_needs_limits_and_the_real_ones_are_the_values_of_th
 
 	var real := load("res://src/config/dungeon/dungeon_config.tres") as DungeonConfig
 	assert_eq(real.upgrade_limits.min_cooldown_multiplier, 0.25)
-	assert_eq(real.upgrade_limits.max_additional_projectiles, 8)
+	# PRD Barriere/Schwarzglut/Verderben 6.3 (Daniel): Die Zahl zusätzlicher Geschosse hat keine
+	# Grenze mehr.
+	assert_false("max_additional_projectiles" in real.upgrade_limits)
 
 
 func test_the_effect_defaults_to_multiplicative_stacking_and_validates() -> void:

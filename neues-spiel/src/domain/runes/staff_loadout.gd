@@ -88,7 +88,8 @@ static func build(
 		var rune := catalog.get_support_rune(socketed.rune_id)
 		if rune == null or slot_index >= slot_count:
 			continue
-		var level := get_effective_level(staff_def, socketed.level, catalog.config)
+		var rune_level := derive_level(staff_def, socketed.level, catalog.config)
+		var level := rune_level.effective_level
 		var fits := rune.fits_tags(ability_tags)
 		var conversion := rune.get_effect(level) as ElementConversionEffect
 		var is_overridden := (
@@ -96,9 +97,7 @@ static func build(
 		)
 		if fits and conversion != null and not is_overridden:
 			loadout.converted_element = conversion.element
-		loadout.runes.append(
-			LoadoutRune.create(rune, slot_index, socketed.level, level, fits, is_overridden)
-		)
+		loadout.runes.append(LoadoutRune.create(rune, slot_index, rune_level, fits, is_overridden))
 	loadout._collect_effects()
 	return loadout
 
@@ -153,14 +152,26 @@ func get_cooldown_cost_percent() -> float:
 	return cost_percent
 
 
-## Die Stufe, auf der eine Rune dieser Stufe in diesem Stab wirkt: Die Stabeigenschaft Lehrmeister
-## hebt sie an, höchstens auf die höchste Stufe.
+## Die Stufe, auf der eine Rune dieser Stufe in diesem Stab wirkt.
 static func get_effective_level(
 	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
 ) -> int:
+	return derive_level(staff_def, rune_level, rune_config).effective_level
+
+
+## Die wirkende Stufe einer Rune dieser Stufe in diesem Stab mit ihrer Herleitung (PRD
+## Barriere/Schwarzglut/Verderben 6.3): Die Stabeigenschaft Lehrmeister hebt sie an; die Zuschläge
+## stapeln frei bis `RuneConfig.max_effective_level`.
+static func derive_level(
+	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
+) -> RuneLevel:
+	var bonuses: Array[RuneLevelBonus] = []
 	var level_trait := staff_def.staff_trait as StaffTraitRuneLevelBonus
-	var level_bonus := level_trait.level_bonus if level_trait != null else 0
-	return mini(rune_level + level_bonus, rune_config.max_level)
+	if level_trait != null:
+		bonuses.append(
+			RuneLevelBonus.create(RuneLevelBonus.Source.STAFF_TRAIT, level_trait.level_bonus)
+		)
+	return RuneLevel.create(rune_level, bonuses, rune_config.max_effective_level)
 
 
 ## Was die Stabeigenschaft am Zauber ändert: Schussrhythmus (Salve), Bündelung (Brennglas) oder

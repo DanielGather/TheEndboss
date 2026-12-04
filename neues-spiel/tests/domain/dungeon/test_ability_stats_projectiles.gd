@@ -48,21 +48,22 @@ func test_every_stack_brings_its_own_fan_so_two_stacks_give_the_inner_and_outer_
 	assert_eq(extra_angles, [-60.0, -30.0, 30.0, 60.0] as Array[float])
 
 
-func test_the_limit_of_additional_projectiles_cuts_the_last_fan() -> void:
-	var inner := AbilityStatsFixture.build_double_shot()
-	var outer := AbilityStatsFixture.build_double_shot()
-	outer.angle_offset_deg = 60.0
-	var limits := UpgradeLimits.new()
-	limits.max_additional_projectiles = 3
+func test_the_limits_no_longer_cut_additional_projectiles() -> void:
+	# PRD Barriere/Schwarzglut/Verderben 6.3 (Daniel): Die Höchstzahl zusätzlicher Geschosse entfällt.
+	var effects: Array[AbilityUpgradeEffect] = []
+	for angle_deg: float in [10.0, 20.0, 30.0, 40.0, 50.0, 60.0]:
+		var fan := AbilityStatsFixture.build_double_shot()
+		fan.angle_offset_deg = angle_deg
+		effects.append(fan)
 
 	var result := AbilityStats.compute(
 		AbilityStatsFixture.build_fireball(),
 		AbilityStatsFixture.build_baseline_stats(),
-		[inner, outer] as Array[AbilityUpgradeEffect],
-		limits
+		effects,
+		UpgradeLimits.new()
 	)
 
-	assert_eq(result.projectiles.size(), 4, "1 Standard + 3 zusätzliche")
+	assert_eq(result.projectiles.size(), 13, "1 Standard + 12 zusätzliche")
 
 
 func test_also_boosts_additional_double_shot_projectiles_since_their_multiplier_is_relative(

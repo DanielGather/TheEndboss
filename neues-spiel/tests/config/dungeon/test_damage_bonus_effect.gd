@@ -12,12 +12,12 @@ func _effect(percent: float, affected_tags: int = 0) -> DamageBonusEffect:
 
 
 func test_a_bonus_and_a_penalty_are_valid() -> void:
-	for percent: float in [5.0, 100.0, -1.0, -30.0, -90.0]:
+	for percent: float in [5.0, 100.0, 105.0, 200.0, -1.0, -30.0, -90.0]:
 		assert_eq(_effect(percent).validate(), [] as Array[String], str(percent))
 
 
 func test_zero_and_values_outside_the_range_are_refused() -> void:
-	for percent: float in [0.0, -90.5, 100.5, NAN, INF]:
+	for percent: float in [0.0, -90.5, 200.5, NAN, INF]:
 		assert_eq(_effect(percent).validate().size(), 1, str(percent))
 
 

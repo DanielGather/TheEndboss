@@ -11,11 +11,12 @@ extends AbilityUpgradeEffect
 
 ## Der größte Abzug in Prozent.
 const MIN_PERCENT: float = -90.0
-## Der größte Zuschlag in Prozent.
-const MAX_PERCENT: float = 100.0
+## Der größte Zuschlag in Prozent (seit PRD Barriere/Schwarzglut/Verderben 6.3 über 100: Schwere
+## Glut Stufe 6 gibt +105 %).
+const MAX_PERCENT: float = 200.0
 
 @export_group("Schaden")
-## Zuschlag in Prozent, additiv über alle Stapel; negativ = Abzug. Von −90 bis 100, nicht 0.
+## Zuschlag in Prozent, additiv über alle Stapel; negativ = Abzug. Von −90 bis 200, nicht 0.
 ## Referenzwert (percent): 5.
 @export var percent: float = 0.0
 ## Welche Fähigkeiten betroffen sind: mindestens ein Tag muss passen. 0 = alle (wie bisher).

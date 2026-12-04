@@ -177,7 +177,8 @@ func _add_projectiles(flights: Array[FireballFlight]) -> void:
 			_sprite_frames,
 			get_sprite_config_for(flight.element),
 			_shots.get_hit_radius(flight),
-			_get_looks().look_for(flight.element)
+			_get_looks().look_for(flight.element),
+			_get_looks().is_simple_at(_projectiles.size())
 		)
 		projectile.set_debug_visible(_is_debug_visible)
 		add_child(projectile)

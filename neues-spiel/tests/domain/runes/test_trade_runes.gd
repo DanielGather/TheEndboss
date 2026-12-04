@@ -323,4 +323,6 @@ func test_the_effects_check_themselves() -> void:
 	assert_eq(NoCritEffect.new().validate(), [] as Array[String])
 	assert_eq(RegenScalingDamageEffect.new().get_needed_tags(), AbilityTag.Tag.AREA)
 	for rune_id in TRADE_RUNE_IDS:
-		assert_eq(_rune(rune_id).power_dps_factor_by_level, [1.0, 1.0, 1.0] as Array[float])
+		assert_eq(
+			_rune(rune_id).power_dps_factor_by_level.slice(0, 3), [1.0, 1.0, 1.0] as Array[float]
+		)

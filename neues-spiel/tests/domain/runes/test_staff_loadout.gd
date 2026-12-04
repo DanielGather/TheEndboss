@@ -213,19 +213,21 @@ func test_the_prices_of_several_runes_multiply() -> void:
 	assert_gt(remaining, limits.min_damage_factor)
 
 
-func test_the_limit_of_additional_projectiles_holds_for_runes_together() -> void:
-	# Mehrfachprojektile 3 (+4) und Feuerring 3 (+7) wären 11; die Grenze der Upgrades erlaubt
-	# 8 zusätzliche Geschosse: erst der Fächer, dann der Ring, bis die Grenze erreicht ist.
-	var limits := _content.dungeon.dungeon_config.upgrade_limits
-
+func test_runes_together_fire_all_their_additional_projectiles() -> void:
+	# Mehrfachprojektile 3 (+4) und Feuerring 3 (+7): Seit PRD Barriere/Schwarzglut/Verderben 6.3
+	# (Daniel) gibt es keine Höchstzahl zusätzlicher Geschosse mehr, alle 11 fliegen (vorher 8).
 	var stats := _stats([["multi_projectile", 3], ["fire_ring", 3]])
 
-	assert_eq(limits.max_additional_projectiles, 8)
-	assert_eq(stats.projectiles.size(), 1 + limits.max_additional_projectiles)
 	var angles: Array[float] = []
 	for plan in stats.projectiles:
 		angles.append(plan.angle_offset_deg)
-	assert_eq(angles, [0.0, -20.0, 20.0, -40.0, 40.0, 45.0, -45.0, 90.0, -90.0] as Array[float])
+	assert_eq(
+		angles,
+		(
+			[0.0, -20.0, 20.0, -40.0, 40.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]
+			as Array[float]
+		)
+	)
 
 
 func test_the_runes_take_effect_in_the_order_of_their_slots() -> void:

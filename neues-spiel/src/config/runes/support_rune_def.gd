@@ -24,20 +24,23 @@ var required_tags: int = 0
 
 @export_group("Wirkung je Stufe")
 ## Die Wirkung je Stufe (Index 0 = Stufe 1), ohne den Preis. Genau so viele Einträge wie
-## `RuneConfig.max_level`; mehrere Effekte einer Stufe stehen in einem `CombinedUpgradeEffect`.
+## `RuneConfig.max_effective_level` (die wirkende Stufe kann über der des Items liegen); mehrere
+## Effekte einer Stufe stehen in einem `CombinedUpgradeEffect`.
 @export var effects_by_level: Array[AbilityUpgradeEffect] = []
 
 @export_group("Preis je Stufe")
 ## Abzug vom Schaden der Fertigkeit in Prozent je Stufe (0 bis unter 100, 0 = kein Preis).
-## Beispiel: [30, 40, 30].
-@export var damage_cost_percent_by_level: Array[float] = [0.0, 0.0, 0.0]
-## Aufschlag auf die Abklingzeit der Fertigkeit in Prozent je Stufe (ab 0). Beispiel: [15, 20, 25].
-@export var cooldown_cost_percent_by_level: Array[float] = [0.0, 0.0, 0.0]
+## Beispiel: [30, 40, 30, 20, 10, 0].
+@export var damage_cost_percent_by_level: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+## Aufschlag auf die Abklingzeit der Fertigkeit in Prozent je Stufe (ab 0). Beispiel:
+## [15, 20, 25, 30, 35, 40].
+@export var cooldown_cost_percent_by_level: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 @export_group("Spielerstärke")
 ## Nur für die Spielerstärke: Faktor auf den Schaden pro Sekunde je Stufe, in der Simulation
-## gemessen (PRD 9.2). 1 = die Rune ändert die Stärke nicht. Beispiel: [1.1, 1.18, 1.28].
-@export var power_dps_factor_by_level: Array[float] = [1.0, 1.0, 1.0]
+## gemessen (PRD 9.2). 1 = die Rune ändert die Stärke nicht. Stufe 4 bis 6 tragen vorerst den Wert
+## von Stufe 3. Beispiel: [1.1, 1.18, 1.28, 1.28, 1.28, 1.28].
+@export var power_dps_factor_by_level: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
 
 ## Passt die Rune zu einer Fertigkeit mit diesen Tags (`AbilityTag`-Bitfeld)?
@@ -62,8 +65,9 @@ func get_power_dps_factor(level: int) -> float:
 	return power_dps_factor_by_level[level - 1]
 
 
-## Prüft sich selbst (Regel 8) für `max_level` Stufen. Leere Liste = gültig.
-func validate(max_level: int) -> Array[String]:
+## Prüft sich selbst (Regel 8) für `level_count` Stufen (`RuneConfig.max_effective_level`).
+## Leere Liste = gültig.
+func validate(level_count: int) -> Array[String]:
 	var problems: Array[String] = []
 	if String(id).is_empty():
 		problems.append("id fehlt.")
@@ -78,9 +82,12 @@ func validate(max_level: int) -> Array[String]:
 		"power_dps_factor_by_level": power_dps_factor_by_level.size(),
 	}
 	for list_name in level_lists:
-		if level_lists[list_name] != max_level:
+		if level_lists[list_name] != level_count:
 			problems.append(
-				"%s braucht %d Einträge (hat %d)." % [list_name, max_level, level_lists[list_name]]
+				(
+					"%s braucht %d Einträge (hat %d)."
+					% [list_name, level_count, level_lists[list_name]]
+				)
 			)
 	for level_index in effects_by_level.size():
 		var effect := effects_by_level[level_index]

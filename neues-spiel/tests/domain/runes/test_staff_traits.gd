@@ -52,11 +52,12 @@ func test_the_mentor_lets_a_rune_work_one_level_higher() -> void:
 	assert_eq(_stats(loadout).pierce_hit_limit, 2, "Durchbohren Stufe 2: +2 Gegner")
 
 
-func test_the_mentor_never_lifts_a_rune_above_the_highest_level() -> void:
+func test_the_mentor_lifts_a_rune_of_level_three_to_level_four() -> void:
+	# Seit PRD Barriere/Schwarzglut/Verderben 6.3 ohne Deckel bei Stufe 3 (vorher blieb sie bei 3).
 	var loadout := _loadout("copper_staff", [["heavy_ember", 3]])
 
-	assert_eq(loadout.runes[0].level, 3)
-	assert_almost_eq(_stats(loadout).damage_per_hit, 16.0, 0.000001, "Stufe 3: +60 %")
+	assert_eq(loadout.runes[0].level, 4)
+	assert_almost_eq(_stats(loadout).damage_per_hit, 17.5, 0.000001, "Stufe 4: +75 %")
 
 
 func test_the_mentor_counts_the_higher_level_for_price_and_power() -> void:
@@ -147,14 +148,15 @@ func test_two_pierce_runes_add_their_hits() -> void:
 
 
 func test_the_limits_still_hold_with_resonance() -> void:
-	# Zweimal Mehrfachprojektile 2 wären +8 Geschosse; jede nimmt ihren Preis vom Rest, und der
-	# Schaden fällt nie unter die Grenze der Upgrades.
+	# Zweimal Mehrfachprojektile 2: +8 Geschosse (ohne Höchstzahl seit PRD Barriere/Schwarzglut/
+	# Verderben 6.3); jede nimmt ihren Preis vom Rest, und der Schaden fällt nie unter die Grenze
+	# der Upgrades.
 	var limits := _content.dungeon.dungeon_config.upgrade_limits
 	var stats := _stats(
 		_loadout("iron_staff_resonance", [["multi_projectile", 2], ["multi_projectile", 2]])
 	)
 
-	assert_eq(stats.projectiles.size(), 1 + limits.max_additional_projectiles)
+	assert_eq(stats.projectiles.size(), 1 + 8)
 	var price := _content.runes.get_support_rune(&"multi_projectile").get_damage_cost_percent(2)
 	assert_almost_eq(
 		stats.damage_per_hit,

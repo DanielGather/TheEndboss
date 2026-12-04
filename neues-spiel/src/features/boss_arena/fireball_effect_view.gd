@@ -15,8 +15,13 @@ var _trail: CPUParticles2D = null
 
 
 ## Der Feuerball mit dieser Darstellung, `size_scale` und `brightness` aus dem Feuerball der Domain.
+## Ohne `with_trail` fehlt die Funkenspur (viele Geschosse in der Luft, `ElementConfig`).
 static func create(
-	look: FireballEffectLookConfig, size_scale: float, brightness: float, is_sunfire: bool
+	look: FireballEffectLookConfig,
+	size_scale: float,
+	brightness: float,
+	is_sunfire: bool,
+	with_trail: bool = true
 ) -> FireballEffectView:
 	var view := FireballEffectView.new()
 	view.name = "EffectView"
@@ -25,8 +30,9 @@ static func create(
 	view._brightness = brightness
 	view._is_sunfire = is_sunfire
 	view.material = additive_material()
-	view._trail = view._build_trail()
-	view.add_child(view._trail)
+	if with_trail:
+		view._trail = view._build_trail()
+		view.add_child(view._trail)
 	return view
 
 
@@ -49,6 +55,7 @@ func is_sunfire() -> bool:
 	return _is_sunfire
 
 
+## Die Funkenspur, oder `null` ohne Spur.
 func get_trail() -> CPUParticles2D:
 	return _trail
 

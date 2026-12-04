@@ -28,24 +28,29 @@ var _is_debug_visible: bool = false
 var _element_look: ElementLook = null
 ## Funke am Abprallpunkt und Schweif der Zielsuche; `null` ohne diese Runen.
 var _course_marks: ProjectileCourseMarks = null
+## Ohne Funkenspur und Element-Verzierung (viele Geschosse in der Luft, PRD
+## Barriere/Schwarzglut/Verderben 6.3)?
+var _is_simple: bool = false
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
 
 ## Gibt dem Geschoss, was es zum Zeigen braucht. Wird vor dem Einhängen aufgerufen; angewendet wird
-## es in `_ready()`.
+## es in `_ready()`. `is_simple`: ohne Funkenspur und Element-Verzierung.
 func setup(
 	new_flight: FireballFlight,
 	shared_frames: SpriteFrames,
 	sprite_config: FireballSpriteConfig,
 	hit_radius: float,
-	element_look: ElementLook = null
+	element_look: ElementLook = null,
+	is_simple: bool = false
 ) -> void:
 	flight = new_flight
 	_sprite_frames = shared_frames
 	_config = sprite_config
 	_hit_radius = hit_radius
 	_element_look = element_look
+	_is_simple = is_simple
 
 
 func _ready() -> void:
@@ -67,10 +72,17 @@ func _ready() -> void:
 		var is_sunfire := flight.talents != null and flight.talents.pierces_all
 		add_child(
 			FireballEffectView.create(
-				_config.effect_look, flight.visual_scale, flight.visual_brightness, is_sunfire
+				_config.effect_look,
+				flight.visual_scale,
+				flight.visual_brightness,
+				is_sunfire,
+				not _is_simple
 			)
 		)
-		if _element_look != null and _element_look.projectile_detail != ElementLook.Detail.NONE:
+		var has_detail := (
+			_element_look != null and _element_look.projectile_detail != ElementLook.Detail.NONE
+		)
+		if has_detail and not _is_simple:
 			add_child(ElementProjectileDetail.create(_element_look, flight.visual_scale))
 		return
 	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)

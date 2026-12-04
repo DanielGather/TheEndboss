@@ -48,6 +48,12 @@ func get_element_config() -> ElementConfig:
 	return _element_config
 
 
+## Hat ein neues Geschoss bei so vielen Geschossen in der Luft nur Kern und Glühen, ohne Funkenspur
+## und Element-Verzierung (`ElementConfig.projectile_trail_limit`)? Ohne Config nie.
+func is_simple_at(flying_count: int) -> bool:
+	return _element_config != null and flying_count >= _element_config.projectile_trail_limit
+
+
 ## Das Aussehen dieses Elements für Form um den Kern und Einschlag; `null` für Feuer und „ohne“
 ## (der Feuerball wie heute).
 func look_for(element: Element.Kind) -> ElementLook:

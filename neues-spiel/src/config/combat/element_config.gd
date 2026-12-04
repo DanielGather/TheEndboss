@@ -23,6 +23,10 @@ extends Resource
 ## Ab mehr als so vielen Gegnern im Bild haben neue Höhepunkte keine Partikel (Form und Licht
 ## bleiben), mindestens 0. Beispiel: 100.
 @export var particle_enemy_limit: int = 100
+## Ab so vielen Geschossen des Feuerballs in der Luft bekommen neue Geschosse keine Funkenspur und
+## keine Element-Verzierung (Kern und Glühen bleiben), damit viele Geschosse flüssig laufen (PRD
+## Barriere/Schwarzglut/Verderben 6.3: die Zahl hat keine Grenze mehr). Mindestens 0. Beispiel: 24.
+@export var projectile_trail_limit: int = 24
 ## „Blitzen verringern“ (Einstellungen): Lichtblitze und Lichter haben nur diesen Anteil ihrer
 ## Helligkeit, 0 bis 1. Beispiel: 0,25.
 @export var reduced_flash_factor: float = 0.25
@@ -72,7 +76,9 @@ func validate() -> Array[String]:
 				% max_highlights_per_element
 			)
 		)
-	for count_name: String in ["max_highlight_lights", "particle_enemy_limit"]:
+	for count_name: String in [
+		"max_highlight_lights", "particle_enemy_limit", "projectile_trail_limit"
+	]:
 		var count: int = get(count_name)
 		if count < 0:
 			problems.append("%s darf nicht negativ sein (ist %d)." % [count_name, count])

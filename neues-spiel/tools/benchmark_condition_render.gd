@@ -25,6 +25,9 @@ extends Node
 ##              oft wie mit der Rune). Jeder dritte Wurf ist kritisch (Licht). `none` = ohne.
 ##              Mit Zauber liegt ein kariertes Bodenbild unter allem (zeigt Brechung und Boden).
 ##   Fenster    BreitexHöhe des Fensters für das Bildschirmfoto (Standard: wie gestartet).
+##   Treffer    Das Wort `hits` (PRD Barriere/Schwarzglut/Verderben 6.3, Etappe 4): Die Geschosse
+##              prüfen Treffer gegen die ganze Horde und schlagen dort ein (sonst fliegen sie ohne
+##              Ziele); dazu die Zeit der Geschosse je Bild (Flug, Treffer, Einschläge).
 ##
 ## Ausgabe: mittlere Bildzeit in Millisekunden ohne Bildsynchronisierung. Maßstab: höchstens 10 %
 ## schlechter als vor der Optik der Zustände. Dazu die Aufteilung je Bild (Nachbesserung 7b):
@@ -98,6 +101,10 @@ func _ready() -> void:
 	if arguments.size() > 8:
 		var size_parts := arguments[8].split("x")
 		get_window().size = Vector2i(int(size_parts[0]), int(size_parts[1]))
+	var targets: Array[TargetCandidate] = []
+	if arguments.size() > 9 and arguments[9] == "hits":
+		targets = horde.get_targets()
+	var flight_us := 0
 	var casts := 0
 	var last_cast_ms := 0
 	var camera := Camera2D.new()
@@ -119,7 +126,10 @@ func _ready() -> void:
 		views.sync(horde)
 		if frame >= WARMUP_FRAMES:
 			sync_us += Time.get_ticks_usec() - sync_started
-		_keep_flying(fireball, projectile_count, element, rng)
+		var flight_started := Time.get_ticks_usec()
+		_keep_flying(fireball, projectile_count, element, targets, rng)
+		if frame >= WARMUP_FRAMES:
+			flight_us += Time.get_ticks_usec() - flight_started
 		var highlights := views.get_highlights()
 		var shows_highlights := arguments.size() < 6 or arguments[5] != "nohl"
 		if (
@@ -167,9 +177,10 @@ func _ready() -> void:
 	)
 	print(
 		(
-			"Aufteilung je Bild: Abgleich %.3f ms, Zeichnen CPU %.3f ms, GPU %.3f ms"
+			"Aufteilung je Bild: Abgleich %.3f ms, Geschosse %.3f ms, Zeichnen CPU %.3f ms, GPU %.3f ms"
 			% [
 				sync_us / float(frames) / MICROSECONDS_PER_MS,
+				flight_us / float(frames) / MICROSECONDS_PER_MS,
 				render_cpu_ms / frames,
 				render_gpu_ms / frames
 			]
@@ -179,12 +190,15 @@ func _ready() -> void:
 
 
 ## Hält `count` Feuerbälle in der Luft: neue fliegen vom linken Rand nach rechts und schlagen am
-## rechten Rand ein.
+## rechten Rand ein, mit `targets` schon am ersten getroffenen Gegner.
 func _keep_flying(
-	fireball: DungeonFireball, count: int, element: Element.Kind, rng: RandomNumberGenerator
+	fireball: DungeonFireball,
+	count: int,
+	element: Element.Kind,
+	targets: Array[TargetCandidate],
+	rng: RandomNumberGenerator
 ) -> void:
-	var no_targets: Array[TargetCandidate] = []
-	fireball.advance(FRAME_MS, no_targets, AREA)
+	fireball.advance(FRAME_MS, targets, AREA)
 	var missing := count - fireball.get_projectiles().size()
 	var flights: Array[FireballFlight] = []
 	for index in missing:

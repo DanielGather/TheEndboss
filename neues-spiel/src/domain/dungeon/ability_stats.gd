@@ -133,25 +133,18 @@ static func compute(
 	return effective
 
 
-## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings (mit Grenzen
-## höchstens `UpgradeLimits.max_additional_projectiles` zusätzliche Geschosse).
+## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings. Die Zahl hat keine
+## Grenze (PRD Barriere/Schwarzglut/Verderben 6.3, Daniel); der Ring nur so viele Stufen, wie seine
+## Tabelle hat.
 static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
-	var remaining_extra_projectiles := tally.extra_projectile_count
 	for fan in tally.extra_projectile_fans:
-		var fan_count := mini(fan.count, remaining_extra_projectiles)
-		remaining_extra_projectiles -= fan_count
-		for angle_deg in _distribute_additional_projectile_angles(fan_count, fan.angle_deg):
+		for angle_deg in _distribute_additional_projectile_angles(fan.count, fan.angle_deg):
 			plans.append(
 				AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
 			)
-	# Die Grenze der zusätzlichen Geschosse gilt für Fächer und Ring zusammen (PRD
-	# Stäbe/Runen/Passivbaum 9.5): erst der Fächer, dann der Ring, bis sie erreicht ist.
-	var limit := tally.max_additional_projectiles
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
-			if limit >= 0 and plans.size() - 1 >= limit:
-				return _focused(plans, tally)
 			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
 	return _focused(plans, tally)
 
