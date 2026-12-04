@@ -3589,3 +3589,150 @@ steht aus.**
 das Bild eines ganzen Wurfs weg (der Schaden nicht) – mit Gabelblitz und Salven in Etappe 7
 `max_bolts` prüfen oder den ältesten Blitz wiederverwenden; Optik von Abpraller, Zielsuche, Strudel, Verweilen (Etappe 10); Regeln-Fenster und
 Enzyklopädie (Etappe 10).
+
+### Etappe 7: Runen für Kette und Geschosse (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Unterstützungs-Runen** im `rune_catalog.tres`, je drei Stufen, Stärke-Faktor 1,0 (zählen
+  nicht zur Spielerstärke), **noch nicht im Beute-Pool** (`rune_drop_config.tres` unverändert,
+  Etappe 9); erreichbar nur über den Dev-Item-Geber, der alle Runen des Katalogs kennt:
+  - **Verzweigung** (`branching`, Tag Kette): +1 / +2 / +3 Sprünge, Preis −10 / −15 / −20 % Schaden
+    je Treffer (Schadens-Preis der Rune wie bei den alten Runen).
+  - **Gabelblitz** (`fork_strike`, Kette): Der erste Einschlag trifft zusätzlich 1 / 1 / 2 Gegner
+    daneben (die nächsten im Sprung-Umkreis) mit dem Schaden des ersten Treffers; jeder Zweig springt
+    für sich weiter. Preis +20 / +15 / +25 % Abklingzeit.
+  - **Überspannung** (`surge`, Kette): Sprünge +5 / +10 / +15 % stärker als der vorige statt 75 %,
+    erster Treffer −30 %.
+  - **Abpraller** (`ricochet`, Projektil): Geschosse prallen 1 / 2 / 3-mal vom Rand ab, je Abprall
+    −10 % Schaden.
+  - **Zielsuche** (`seeking`, Projektil): Geschosse lenken 60 / 90 / 120 Grad je Sekunde zum
+    nächsten Ziel vor ihnen, −25 / −20 / −15 % Geschosstempo.
+- Effekte (`src/config/runes/`): `ExtraJumpsEffect`, `ForkStrikeEffect`, `JumpGrowthEffect`,
+  `RicochetEffect`, `SeekingEffect` (je `validate()`, `describe_strength`, `get_needed_tags` für
+  „wirkt nicht mit …“). Die Summe (`AbilityEffectTally`) füllt zwei kleine Wertobjekte:
+  `ChainShape` (Sprünge, Gabeln, Wachstum, Preis des ersten Treffers) und `ProjectileCourse`
+  (Abpraller, Abzug je Abprall, Lenkung; dazu die statischen Rechnungen `bounce`, `seek_in_crowd`,
+  `seek_in_arena`). Beide hängen an `EffectiveAbilityStats` (Dungeon, auch in
+  `with_damage_factor` mitkopiert) und `BossFireballBoost` (Arena).
+- **Kette:** `ChainLightningPath.link_chain` nimmt die `ChainShape`; Dungeon
+  (`ChainLightningStartSpell`) und Arena (`ChainLightningArenaSpell`) rechnen dieselbe Kette. Die
+  Fähigkeitenliste nennt die Sprünge mit Verzweigung.
+- **Geschosse:** `FireballFlight` hat `bounces_remaining`, `bounce_damage_factor`,
+  `seek_turn_deg_per_s` (gesetzt beim Abschuss: `FireballVolley` im Dungeon,
+  `BossFireballBoost.apply_to_flight` in der Arena); `DungeonFireballShots` und
+  `BossFireballVolley` lenken vor dem Flug und prallen am Rand ab, bevor ein Geschoss als
+  „verlassen“ zählt.
+- **Lesbarkeit der Gabeln:** `SpellImpact.from_first`; `ChainLightningFx.build_links` zeichnet eine
+  Gabel vom ersten Einschlag aus statt vom vorigen Glied (sonst liefe der Blitz sichtbar vom Ende
+  des einen Zweigs zum nächsten). Der Dungeon zeigt dafür die Glieder (`get_last_links`) statt des
+  Wegs.
+- Texte der Stärke je Stufe in `UpgradeStrengthTexts` (Gruppe „Runen der Zauber“, Vorgaben im
+  Skript, `dungeon_ui_config.tres` unverändert), z. B. „+2 Sprünge“, „Prallt 2-mal vom Rand ab, je
+  Abprall −10 % Schaden“.
+- Bilder der 15 Runen-Items (`tools/item_art`: neue Glyphen Ast, Gabel, steigender Zickzack,
+  Abprall an der Wand, Pfeil auf Ziel; gebacken mit `bake_item_icons.gd` in einen Temp-Ordner, nur die
+  15 neuen PNGs übernommen) und in `item_art_icons.tres`. Akzentfarben (Regel 14): Limette, Orange,
+  Magenta, Silber, Smaragd – Farbtöne, die keine andere Rune hat (Test: keine Farbe doppelt).
+- Tests neu: `tests/domain/runes/test_chain_runes.gd` (11: je Stufe Dungeon und Arena für alle drei
+  Ketten-Runen, Gabel zum nächsten Nachbarn mit eigenem Weitersprung, kein Gegner zweimal je Wurf,
+  Abklingzeit-Preis, Arena mit Adds und mit Boss allein, Überspannung auch bei erneuten
+  Einschlägen, Gabel vom ersten Einschlag gezeichnet, Texte), `test_projectile_runes.gd` (8: je Stufe
+  Abpraller im Dungeon und in der Arena samt Schaden je Abprall, kein Fehlschuss vor dem letzten
+  Abprall, Treffer am Boss hinter der Figur nach dem Abprall, Zielsuche je Stufe mit Tempo-Preis und
+  Lenkwinkel, kein Umkehren für Ziele dahinter, nie zu Siegeln), `tests/config/runes/test_spell_rune_catalog.gd`
+  (3); angepasst `test_rune_catalog.gd` (14 Runen, neue Runen ohne Zielwert der Stärke und ohne
+  Beute-Gewicht). Alle Runen kommen über `StaffLoadout` in den Stab (derselbe Weg wie im Spiel) und
+  der Feuerball über `launch_shot` (der Weg mit `with_damage_factor`).
+- **Reihenfolge Test/Code ehrlich:** Logik und Tests sind in einem Zug entstanden; rot gesehen habe
+  ich die Tests über eine Gegenprobe (Kopie der Geschossbahn in `with_damage_factor` und die
+  `ChainShape` im Dungeon-Kettenblitz entfernt: 6 von 19 Tests rot), danach wieder grün.
+- Angepasste Zählungen: `test_item_art.gd` und `test_debug_item_giver.gd` (3 + 14 × 3 Runen-Items),
+  `test_rune_info_builder.gd` (14 bzw. 12 verborgene Runen in der Enzyklopädie).
+- Nebenbei: `DungeonSpellcaster._impacts_along` brauchte keinen Weg mehr (der Kettenblitz zeigt jetzt
+  seine Glieder) und heißt `_impacts_of`.
+- `check.ps1`: 10082 Tests, 10076 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Gabelblitz-Preis +20 / +15 / +25 % statt +15 / +20 / +25 %:** Mit 1 / 1 / 2 Gabeln wäre Stufe 2
+  (eine Gabel, +20 %) schlechter als Stufe 1 (eine Gabel, +15 %) gewesen – Verschmelzen hätte die
+  Rune verschlechtert. Jetzt ist jede Stufe besser als die vorige. Die Zahl der Gabeln bleibt wie im
+  PRD (3 Gabeln je Wurf wären in Horden sehr stark gewesen).
+- **Preise von Überspannung, Abpraller und Zielsuche stehen im Effekt**, nicht in
+  `damage_cost_percent_by_level`: Der Schadens-Preis der Rune träfe jeden Treffer, Überspannung
+  kostet aber nur den ersten; Abpraller kostet nur je Abprall; Zielsuche kostet Tempo. Die Oberfläche
+  nennt sie über `describe_strength` in derselben Zeile.
+- Effekt-Klassen in `src/config/runes/` (wie Wechsel-Runen); `JumpGrowthEffect` heißt wie im PRD,
+  dazu kein eigener `CritOnlyEffect` usw. (Etappe 9).
+- **Optik** der neuen Runen (Funke am Abprallpunkt, gebogener Schweif) kommt in Etappe 10; hier nur
+  die Gabel am richtigen Ausgangspunkt. Das Geschoss dreht sich schon jetzt sichtbar mit seiner
+  Flugrichtung.
+- **Bildzeit nicht neu gemessen:** Die Ersatzlast aus Etappe 6 (alle 450 ms drei Ketten zu je sieben
+  Gliedern) ist schwerer als die echte schwerste Kette: Verzweigung 3 und Gabelblitz 3 geben je Wurf
+  3 Zweige zu 7 Gliedern = 21 Glieder, mit Gabelblitz-Preis aber erst alle 1125 ms (ohne
+  Abklingzeit-Verringerung) – rund 19 Glieder je Sekunde statt 47. Die Messung (+2,9 %) deckt das
+  ab. Der Pool zählt Würfe, nicht Glieder (ein Blitz je Wurf); ein Wurf mit 21 Gliedern läuft
+  30 ms × 20 + 850 ms ≈ 1,45 s, bei der kleinsten Abklingzeit (25 % von 900 ms) sind das höchstens
+  etwa 7 gleichzeitig, mit Salve etwas mehr – unter `max_bolts` 12. Nicht angehoben.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Gabeln** nehmen die nächsten Gegner am ersten Ziel (im Sprung-Umkreis 200, Rand zu Rand) und
+  werden vor den Sprüngen gewählt; kein Gegner wird von zwei Zweigen getroffen. Erst springt die
+  Hauptkette, dann jede Gabel. Die Gabeln haben den Schaden des ersten Treffers (mit dem Preis der
+  Überspannung, wenn sie steckt).
+- **Boss allein (Arena):** Eine Gabel ohne Ziel daneben schlägt einmal erneut im ersten Ziel ein
+  (30 % des ersten Treffers, wie jeder erneute Einschlag); so wirkt die Rune auch gegen einen Boss
+  allein, ungefähr ohne Gewinn (Stufe 1: 2,2 Treffer-Anteile je Wurf bei +20 % Abklingzeit gegen 1,9
+  ohne Rune). Mit Adds trifft die Gabel ein Add und springt/schlägt dort weiter ein.
+- **Überspannung** im Boss-Kampf: Auch die erneuten Einschläge im selben Ziel wachsen je Sprung
+  (sonst bliebe gegen einen Boss allein nur der Preis). Trotzdem verliert sie gegen einen Boss ohne
+  Adds (Stufe 1: 1,40 statt 1,9 Anteile je Wurf, Stufe 3: 1,54) und gewinnt in Mengen stark
+  (Dungeon, 3 Sprünge: 4,0 / 4,4 / 4,7 statt 2,7). Das ist die Entscheidung der Rune: Horde statt
+  Boss.
+- **Abpraller:** im Dungeon am Rand des Spielbereichs (Krypta: Rand der Karte; Friedhof: Rand des
+  mitlaufenden Bereichs, also am Bild), in der Arena am Rand der Arena; Einfallswinkel = Ausfallswinkel;
+  Abzug multiplikativ (nach 3 Abprallern 72,9 %). Abpraller vor Bumerang (er kehrt erst nach dem
+  letzten Abprall um); Splitter prallen nicht ab; schon getroffene Gegner trifft er nach dem Abprall
+  nicht noch einmal (sonst würde Durchbohren mit Abpraller dieselben Gegner mehrfach treffen). Kein
+  Fehlschuss, solange er abprallen darf (der Warlock heilt sich erst nach dem letzten).
+- **Zielsuche:** lenkt zum nächsten Ziel **vor** dem Geschoss (höchstens 90 Grad neben der
+  Flugrichtung, kein Umkehren), jedes Bild neu gewählt, ohne schon getroffene. Im Boss-Kampf nie zur
+  Käfigwand und nie zu Siegeln und Kristallen des Archivars (dort zählt die Reihenfolge; ein falsch
+  gelenktes Geschoss würde den Spieler bestrafen) – wer sie treffen will, zielt. **Risiko:** Ein
+  Geschoss, das auf ein Siegel zielt, kann zum Boss daneben abgelenkt werden. Nicht für Splitter und
+  den Rückweg des Bumerangs.
+- Stapel (zwei gleiche Runen in einem Stab): Sprünge, Gabeln und Abpraller addieren sich;
+  Überspannung und Zielsuche zählen nur einmal (größter Wert).
+- Beschreibungen ohne Zahlen (die nennt die Stufe): z. B. „Der Blitz springt zu mehr Gegnern. Jeder
+  Treffer macht dafür weniger Schaden.“
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber: die neuen Runen „Verzweigung“, „Gabelblitz“, „Überspannung“ (Kettenblitz)
+   und „Abpraller“, „Zielsuche“ (Feuerball) je Stufe; Bilder im Lager (Ast, Gabel, steigender Pfeil,
+   Abprall, Pfeil auf Ziel) in eigener Farbe. Im Runen-Fenster passen die drei Ketten-Runen nur zum
+   Kettenblitz, die zwei Geschoss-Runen nur zum Feuerball; Tooltip nennt je Stufe die Stärke.
+2. Dungeon mit Kettenblitz + Verzweigung: mehr Sprünge (Fähigkeitenliste nennt die Zahl), kleinere
+   Zahlen. Mit Gabelblitz: Der erste Einschlag verzweigt sich sichtbar zu Gegnern daneben, jeder
+   Zweig springt weiter; die Abklingzeit ist länger. Mit Überspannung: Die Zahlen werden entlang der
+   Kette größer, die erste ist kleiner.
+3. Boss-Kampf mit Kettenblitz: Boss allein → mit Gabelblitz ein zusätzlicher Einschlag von oben; mit
+   Adds (Warlock-Seelen, Schildträger) → die Gabel trifft ein Add.
+4. Feuerball + Abpraller: im Dungeon prallen Feuerbälle am Rand ab und kommen zurück (Friedhof: am
+   Bildrand); im Boss-Kampf daneben schießen → der Feuerball kommt zurück, der Warlock heilt sich
+   erst, wenn er nach dem letzten Abprall die Arena verlässt.
+5. Feuerball + Zielsuche: Feuerbälle biegen zu Gegnern, fliegen sichtbar langsamer; beim Archivar
+   biegen sie nicht zu Siegeln/Kristallen (Daniel: ob sie zum Boss abgelenkt werden und das stört).
+6. Regeln-Fenster → Runen: Die fünf Runen stehen schon mit Beschreibung dort (die eigenen
+   Abschnitte zu „Was wirkt mit welchem Zauber“ kommen in Etappe 10).
+
+**Offen für die nächsten Etappen:** Beute-Pool und Händler (Etappe 9); Optik von Abpraller und
+Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing der Stärke
+(Überspannung und Gabelblitz sind in Horden sehr stark).
