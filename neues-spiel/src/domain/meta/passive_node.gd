@@ -48,6 +48,8 @@ var cluster_id: StringName
 var zone: PassiveZone.Zone = PassiveZone.Zone.DESTRUCTION
 ## Farbe des Kerns (große und Schlüsselknoten).
 var color: Color = Color.WHITE
+## Das gezeichnete Zeichen eines Schlüsselknotens (sonst `NONE`).
+var glyph: PassiveKeystoneDef.Glyph = PassiveKeystoneDef.Glyph.NONE
 ## Die IDs der verbundenen Knoten.
 var neighbor_ids: PackedStringArray = PackedStringArray()
 

@@ -189,6 +189,7 @@ func _build_keystone(keystone: PassiveKeystoneDef, config: PassiveTreeConfig) ->
 	node.apply_bonus(keystone.bonus)
 	node.display_name = keystone.display_name
 	node.description = keystone.description
+	node.glyph = keystone.glyph
 	node.cluster_id = cluster.id
 	node.zone = cluster.zone
 	node.color = cluster.color

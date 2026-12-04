@@ -6331,3 +6331,117 @@ Spieltest nach Etappe 8 prüfen.
 **Risiken:** `PlayerVitals` hat jetzt 20 öffentliche Funktionen (`is_life_full`, Grenze erreicht),
 `FireballFlight` ebenfalls 20, `CharacterRules` 19. `dungeon_world.gd` (956) und `boss_arena.gd` (959) sind
 nicht gewachsen.
+
+### Etappe 8: Baum-Ansicht – Zeichen, Meisterschafts-Leiste, Sektor-Zähler, Effekte (04.12.2026)
+
+**Fertig:**
+
+- **Leiste der Meisterschaften** (`passive_specialization_bar.tscn/.gd`, `PassiveSpecializationBar`) rechts neben dem Baum
+  (`TreeRow` in `passive_tree_page.tscn`, Mindestbreite 340): je Thema eine Karte mit Streifen in der Akzentfarbe des
+  Themas, Zustand (gesperrt mit Grund und den großen Knoten des Themas im Infokasten / offen / „Gewählt: …“ / „Ruht: …“)
+  und den drei Meisterschaften als Knöpfe mit Name, Text und „Nur im Dungeon“. Die gewählte hat einen Rahmen in der
+  Akzentfarbe; ein Klick auf die gewählte tut nichts. Die Kopfzeile klappt eine Karte auf und zu (Lucide chevron);
+  offene Themen und solche mit Wahl stehen offen, gesperrte zu. Die Seite wählt über `GameState.choose_passive_specialization`
+  (Meldung bei Fehlschlag wie beim Vergeben). Die neu gewählte Karte leuchtet kurz auf (nicht mit „Animationen
+  reduzieren“ oder „Blitzen verringern“).
+- **Zeichen „Wahl offen“:** vergebene große Knoten, deren Thema noch keine (gültige) Wahl hat
+  (`PassiveSpecializations.get_pending_notable_ids`), tragen oben rechts eine Raute in der Akzentfarbe des Themas mit
+  hellem Punkt (pulsiert, steht mit „Animationen reduzieren“). Der Infokasten eines großen Knotens nennt sein Thema und,
+  ob eine Wahl wartet.
+- **Sektor-Zähler** (`PassiveSectorCounter`, `PassiveZoneThresholds.get_next`): unter jedem Sektornamen (beim oberen
+  Sektor darüber, immer vom Baum weg) drei Rauten (gefüllt = Schwelle erreicht), „12,5 Punkte · +3 % Angriffsschaden“ und
+  „Ab 20: +6 % Angriffsschaden“ bzw. „Alle Schwellen erreicht“. Das Einpassen beim Öffnen rechnet den Zähler mit (zwei
+  Durchgänge, weil seine Schrift eine Mindestgröße in Pixeln hat).
+- **Wert-Vorschau mit Schwellen** (Wunsch aus Etappe 7): Erreicht der Weg zum überfahrenen Knoten eine neue Schwelle,
+  steht sie grün im Infokasten („Sektor-Schwelle Zerstörung ab 10: +3 % Angriffsschaden“) mit dem Hinweis „Wirkt im
+  Kampf, zählt aber nicht zur Stärke.“ (`PassiveZoneThresholds.get_newly_reached`). Stärke/DPS/EHP der Vorschau bleiben
+  die gemessene Stärke (PRD 5.7, Akzeptanzkriterium 8).
+- **Zeichen der Schlüsselknoten:** `PassiveKeystoneDef.glyph` (Pflicht, `validate`), über `PassiveTree` an
+  `PassiveNode.glyph`; `PassiveGlyphPainter` zeichnet 17 Linien-Zeichen mit dunklem Rand: Glaskanone Kristall mit Riss,
+  Blinkfeuer Pfeil mit Strichen, Scharfschütze Fadenkreuz, Aschenmeer Wellen, Schnellzauber Doppelwinkel, Windglut
+  Wirbel, Trollblut Tropfen mit Plus, Bollwerk Schild, Blutzoll Tropfen mit Minus, Seelenfeuer Flamme, Kaltes Blut
+  Schneeflocke, Zauberecho Bögen, Gleichklang drei verbundene Punkte, Ruhepol Punkt in zwei Ringen, Reine Lehre drei
+  leere Plätze, Am Abgrund Kante mit Pfeil, Geisterhaut Geist. Unter 9 px Radius bleibt das Zeichen weg.
+- **Vergabe-Effekt der Schlüsselknoten:** zusätzlich zum Lichtring aller Knoten zwei Wellen in der Farbe des Knotens bis
+  zum 4-fachen Radius, das Zeichen wächst auf das 2,6-fache und verblasst. „Animationen reduzieren“: nichts (wie bisher
+  der Lichtring); „Blitzen verringern“: nur der normale Ring.
+- **Aus Etappe 5 nachgeholt:** Raureif, Gewitter und Siechtum (Thema „Elemente“, `shimmer_theme_ids`) schimmern: zwei
+  Bögen in der Kernfarbe laufen langsam um die Scheibe (stehen mit „Animationen reduzieren“). Die große Fassung ist
+  länglich (1,7-fach, ihr Stein ebenso).
+- Neue Hilfsklassen, damit `passive_tree_view.gd` unter 1000 Zeilen bleibt: `PassiveTreeMarks` (Zeichnen der Zeichen,
+  Effekte, Zähler), `PassiveSectorCounter`, `PassiveGlyphPainter`. Die Ansicht hat jetzt 923 Zeilen und 20 öffentliche
+  Funktionen (`show_open_choices`, `get_open_choice_ids`; Grenze erreicht). Alle Werte und Texte in
+  `PassiveTreeUiConfig` (Gruppen „Meisterschaften“, „Sektor-Zähler“, dazu Größen/Farben/Rückmeldung).
+- Tests: `test_passive_tree_view_rules.gd` (7: wartende große Knoten, nächste/neu erreichte Schwelle, Mischzonen),
+  `test_passive_keystone_glyphs.gd` (3), `test_passive_tree_specializations.gd` (10: acht Karten, gesperrt mit Grund,
+  offen, Wahl per Klick kostenlos, ruhend, „Nur im Dungeon“, Raute bis zur Wahl, Infokasten, Schwelle in der Vorschau,
+  Zähler mit halben Punkten); `passive_tree_fixture.gd` mit Zeichen. Ehrlich: Die Domain-Tests habe ich rot gesehen (Parse-
+  Fehler, Funktionen fehlten), die Feature-Tests liefen erst nach dem Code und waren gleich grün.
+
+**Bildzeit** (`tools/benchmark_passive_tree.tscn`, eigener Commit vor der Etappe; 1920×1080 mit Fenster, echter Baum mit
+324 Knoten, jeder zweite vergeben, 10 freie Punkte, 600 Bilder nach 60 Anlauf, ohne Bildsynchronisierung, RTX 5060 Ti):
+
+| Fall | vorher | nachher |
+|---|---|---|
+| Ganzer Baum im Bild | 53,2 / 53,4 / 54,4 ms (Zeichnen CPU 11,5 ms) | 56,5 / 56,8 / 56,4 / 56,4 ms (CPU 12,4–12,6 ms), ein Ausreißer 62,4 |
+| Hineingezoomt (×4) | 14,7 ms bei 61 Knoten im Bild | 15,7 ms bei 79 Knoten im Bild (Zoom 1,09 statt 1,22, nicht ganz vergleichbar) |
+
+Nachher mit Zeichen, Schimmer, Zählern und der Raute an **allen** vergebenen großen Knoten (schlimmster Fall): **rund +6 %**,
+unter der 10-%-Grenze früherer PRDs. Der Baum zeichnet weiter nur, was im Fenster liegt; neue Zeichnungen hängen an den
+vorhandenen Prüfungen. **Auffällig schon vorher:** Der ganze Baum braucht rund 53 ms je Bild (rund 18 Bilder/s), zum
+größten Teil im Skript (`_draw` rund 40 ms, Zeichnen 11,5 ms). Ein Versuch, die Listen-Suchen (`is_allocated`/
+`is_reachable`) je Bild durch einen Nachschlag zu ersetzen, brachte nichts messbares und ist wieder raus; die Zeit steckt
+in den vielen Zeichenbefehlen (Scheine aus sechs Kreisen, Ringe mit 48 Punkten). Mögliche spätere Verbesserung: Hintergrund und
+ruhende Knoten in eine Textur zwischenspeichern und nur Bewegtes je Bild zeichnen. Im Spiel sind meist weniger Knoten
+vergeben als im Benchmark (162).
+
+**Bewusst anders als im PRD:**
+
+- **Geisterhaut:** PRD 5.9 wünscht, dass sich „die Lebensleiste im Kopf des Fensters“ in Barriere verwandelt. Die Seite
+  des Passivbaums hat keine Lebensleiste; dafür eine eigene einzubauen wäre ein neues Element nur für einen Knoten.
+  Geisterhaut bekommt wie alle Schlüsselknoten den Vergabe-Effekt mit ihrem Zeichen (Geist) in ihrer Farbe.
+- „Eigener Effekt je Schlüsselknoten“: Der Effekt ist für alle derselbe Ablauf, eigen sind Zeichen und Farbe.
+- Die große Fassung hat noch keinen eigenen Präge-Effekt beim Juwelier (Etappe 5 nannte ihn); nur die längliche Form im Baum.
+- Die Wahl steht nicht als „kleine Karte mit drei Optionen“ über dem Baum, sondern in der Leiste am Rand (PRD 5.4 nennt
+  die Leiste): kein Fenster über dem Baum, also kein Konflikt mit Esc und mit Ziehen/Zoomen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Leiste immer sichtbar rechts (340 px), der Baum wird dadurch schmaler und beim Öffnen etwas kleiner eingepasst (Zoom
+  0,27 statt 0,31 bei 1920×1080). Gesperrte Themen zugeklappt, aufklappbar zum Nachlesen.
+- Akzentfarben der Themen nur als Streifen, Rahmen und Raute, nie als Text (Karmin und Indigo hätten auf Navy zu wenig
+  Kontrast); Zustand steht als Text da, nicht nur als Farbe.
+- Die Raute „Wahl offen“ sitzt an jedem vergebenen großen Knoten eines Themas ohne Wahl (nicht nur am ersten).
+- Sektor-Zähler: Schrift mindestens 15 px (darunter kaum lesbar), Bonus der erreichten Stufe in der ersten Zeile.
+- Element-Schimmer am Thema „Elemente“ festgemacht (`shimmer_theme_ids`), nicht an einem neuen Feld am Cluster.
+- Ein Klick auf die schon gewählte Meisterschaft tut nichts (statt der Meldung „schon gewählt“).
+
+**Simulationswerte:** keine Änderung (nur Anzeige); die gemessene Stärke und die Budget-Tests bleiben wie in Etappe 7.
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene, Level 51, Wege zu Glutkern, Raureif, Kaltes Blut und
+Zähes Blut, Angriff = Wuchtwurf; selbst angesehen), Ordner `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\berufung_e8\`:
+`tree_1920x1080.png`, `tree_1280x720.png`, `tree_130_1920x1080.png` (UI-Größe 130 %), `tree_zoom_1920x1080.png` (×3,2 um
+Raureif: Zeichen, Raute, Schimmer). Befund: Leiste und Kopfzeile stoßen nicht zusammen, auch bei 130 % nicht; bei 130 %
+und am Rand liegt der Zähler von Gewandtheit teils hinter einem großen Knoten des äußeren Rings (Knoten zeichnen über dem
+Hintergrund).
+
+**Prüfpunkte im Spiel:**
+
+1. Passivbaum öffnen (Figur → Passivbaum): Rechts die Leiste „Meisterschaften“ mit acht Themen; ohne großen Knoten alle
+   „Gesperrt“, Infokasten über einer gesperrten Karte nennt die großen Knoten.
+2. Einen großen Knoten vergeben (z. B. Glutkern): Raute am Knoten, Thema „Angriff“ in der Leiste „Offen“; eine
+   Meisterschaft anklicken → „Gewählt: …“, Rahmen, Karte leuchtet kurz, Raute weg, Punkte unverändert. Andere wählen geht
+   sofort. Großen Knoten zurücknehmen → „Ruht: …“.
+3. Zweiter Atem / Erfahrungsfluss / Taktgeber zeigen „Nur im Dungeon“.
+4. Sektor-Zähler an den drei Sektornamen: Punkte (halbe bei Mischzonen), Rauten, nächste Schwelle. Einen Knoten
+   überfahren, dessen Weg 10 Punkte in einem Sektor erreicht: grüne Zeile „Sektor-Schwelle …“ und der Hinweis.
+5. Hineinzoomen: Zeichen in allen 17 Schlüsselknoten lesbar? Einen Schlüsselknoten vergeben: Welle und großes Zeichen;
+   mit „Blitzen verringern“ nur der Ring, mit „Animationen reduzieren“ nichts.
+6. Raureif/Gewitter/Siechtum schimmern; große Fassung zwischen Festung und Schutzwall länglich.
+7. Flüssigkeit beim Ziehen und Zoomen im ganzen Baum (vorher schon rund 18 Bilder/s in der Messung).
+
+**Testlauf:** `check.ps1`: 1206 Skripte, 10 809 Tests, 10 803 grün, 4 Risky/Pending, 2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Seite braucht die Leiste aus `passive_tree_page.tscn`, die Zeichen stehen in `passive_tree.tres`, die Icons in `passive_tree_ui_config.tres`; alles im folgenden Szenen-/Config-Commit).
+
+**Risiken für Etappe 9:** `PassiveTreeView` hat 20 öffentliche Funktionen (Grenze); Neues dort über Hilfsklassen. Regeln-
+Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären; die Texte der Leiste stehen in
+`PassiveTreeUiConfig`, die der Meisterschaften in `passive_tree.tres`.

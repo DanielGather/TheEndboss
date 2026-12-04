@@ -49,6 +49,34 @@ static func get_reached(
 	return reached
 
 
+## Die nächste noch nicht erreichte Schwelle dieses Sektors bei so vielen halben Punkten (die
+## mit den wenigsten Punkten); `null`, wenn alle erreicht sind.
+static func get_next(
+	config: PassiveTreeConfig, zone: PassiveZone.Zone, half_points: int
+) -> PassiveZoneThresholdDef:
+	var next: PassiveZoneThresholdDef = null
+	for threshold in config.zone_thresholds:
+		if threshold == null or threshold.zone != zone or threshold.min_points * 2 <= half_points:
+			continue
+		if next == null or threshold.min_points < next.min_points:
+			next = threshold
+	return next
+
+
+## Die Schwellen, die mit `after` erreicht sind, mit `before` aber nicht (je Sektor die höchste;
+## für die Wert-Vorschau eines Wegs im Baum).
+static func get_newly_reached(
+	config: PassiveTreeConfig, before: Array[PassiveNode], after: Array[PassiveNode]
+) -> Array[PassiveZoneThresholdDef]:
+	var reached_before := get_reached(config, count_half_points(before))
+	var reached_after := get_reached(config, count_half_points(after))
+	var newly: Array[PassiveZoneThresholdDef] = []
+	for zone: PassiveZone.Zone in reached_after:
+		if reached_before.get(zone, null) != reached_after[zone]:
+			newly.append(reached_after[zone])
+	return newly
+
+
 ## Was die erreichten Schwellen dieser Knoten geben.
 static func collect_bonuses(
 	config: PassiveTreeConfig, nodes: Array[PassiveNode]

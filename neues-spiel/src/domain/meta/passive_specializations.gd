@@ -35,6 +35,23 @@ static func get_open_theme_ids(
 	return open
 
 
+## Die vergebenen großen Knoten, deren Thema offen ist, aber noch keine (gültige) Wahl hat: Die
+## Baum-Ansicht zeigt an ihnen ein Zeichen (PRD Berufungen und Passivbaum 5.4, Etappe 8).
+static func get_pending_notable_ids(
+	config: PassiveTreeConfig, allocated_ids: PackedStringArray, choices: Dictionary[String, String]
+) -> PackedStringArray:
+	var pending := PackedStringArray()
+	for cluster in config.clusters:
+		if cluster == null or String(cluster.specialization_theme).is_empty():
+			continue
+		var notable_id := String(cluster.id) + _NOTABLE_SUFFIX
+		if not allocated_ids.has(notable_id):
+			continue
+		if get_chosen_option(config, choices, cluster.specialization_theme) == null:
+			pending.append(notable_id)
+	return pending
+
+
 ## Die gespeicherte Wahl dieses Themas, auch wenn sie ruht; `null` ohne Wahl oder wenn es sie
 ## nicht mehr gibt.
 static func get_chosen_option(

@@ -90,6 +90,7 @@ static func build_keystone() -> PassiveKeystoneDef:
 	keystone.id = &"doppelfeuer"
 	keystone.display_name = "Doppelfeuer"
 	keystone.description = "Ein Geschoss mehr."
+	keystone.glyph = PassiveKeystoneDef.Glyph.CHEVRONS
 	keystone.attach_cluster_id = &"fire"
 	var extra := AdditionalProjectilesEffect.new()
 	extra.count = 1

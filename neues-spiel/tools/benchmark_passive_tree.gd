@@ -2,7 +2,8 @@ extends Node
 ## Misst die Bildzeit der Baum-Ansicht (PRD Berufungen und Passivbaum 5.9, Etappe 8: „Bildzeit mit
 ## rund 300 Knoten vorher und nachher messen“). Zeichnet den echten Baum aus der `GameContent`
 ## (alle Knoten im Bild, jeder zweite vergeben, zehn freie Punkte: vergebene leuchten, erreichbare
-## pulsieren) und misst nur das Zeichnen der Ansicht. Läuft OHNE `--headless` (ohne Fenster wird
+## pulsieren; seit Etappe 8 dazu Zeichen, Schimmer, Zähler und „Wahl offen“ an allen vergebenen
+## großen Knoten) und misst nur das Zeichnen der Ansicht. Läuft OHNE `--headless` (ohne Fenster wird
 ## nichts gezeichnet) und als Szene, damit die Autoloads da sind:
 ##
 ##   godot --path . --resolution 1920x1080 res://tools/benchmark_passive_tree.tscn --
@@ -46,6 +47,12 @@ func _ready() -> void:
 	await get_tree().process_frame
 	view.show_layout(content.passive_tree)
 	view.show_tree(tree, allocated, FREE_POINTS)
+	# Seit Etappe 8: Alle vergebenen großen Knoten tragen das Zeichen „Wahl offen“ (schlimmster Fall).
+	view.show_open_choices(
+		PassiveSpecializations.get_pending_notable_ids(
+			content.passive_tree, allocated, {} as Dictionary[String, String]
+		)
+	)
 	view.reset_view()
 	if not is_equal_approx(zoom_factor, 1.0):
 		view.zoom_by(zoom_factor)
