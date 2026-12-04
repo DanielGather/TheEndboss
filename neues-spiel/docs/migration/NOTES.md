@@ -4959,7 +4959,7 @@ kennen keine verderbten Runen).
   `EffectiveAbilityStats.corruption_shape` (Dungeon) und `BossFireballBoost.corruption_shape`
   (Arena). Treffer tragen die Form als `AbilityHit.corruption` (Sofort-Zauber, Feuerball-Salve,
   Flug, Splitter), so wie `status_power_bonus`.
-- **Dungeon** (`DungeonHitApplier`, 224 Zeilen): Erstschlag, Großwildjäger und Elementgeprägt
+- **Dungeon** (`DungeonHitApplier`, 228 Zeilen): Erstschlag, Großwildjäger und Elementgeprägt
   (eigenes Element) als Faktor vor Mantel und Element; Gnadenstoß nach dem Treffer; Nachbrenner über
   `StatusParams.extend_duration` (Brand, Schock, Einfrieren); Elementgeprägt mit fremdem Element als
   eigener Treffer dieses Elements (legt seinen Zustand auf, dieselbe Quelle, derselbe
@@ -4994,8 +4994,10 @@ kennen keine verderbten Runen).
   `test_boss_arena_conditions.gd`/`test_boss_arena_highlights.gd` mit `DamageRoll`.
 - Reihenfolge ehrlich: Die Umsetzung entstand vor den Tests (Kontextwechsel mitten in der Etappe).
   Nachgeholt: Gibt der Bonus-Faktor in `DungeonHitApplier` und `BossArenaConditions` immer 1 zurück,
-  werden 3 von 12 bzw. 4 von 10 Tests rot; zurückgesetzt grün. Volle Testsuite
-  (`tools/check.ps1`): 10380 Tests, 10374 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  werden 3 von 12 bzw. 4 von 10 Tests rot; zurückgesetzt grün. Nachtrag: `test_corruption_hit_propagation.gd` (5: der Weg
+  vom Effekt bis zum Treffer für Salve, Explosion, Splitter, Kettenblitz und Pulsschlag; ohne die
+  Zeile in `InstantStartSpell._attribute` 2 von 5 rot). Volle Testsuite (`tools/check.ps1`):
+  10385 Tests, 10379 grün, 4 Risky/Pending, 2 rot (die bekannten in
   `test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber.
 
 **Bewusst anders als im PRD:**
@@ -5041,6 +5043,11 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
 
 - Die zweischneidigen Boni (Etappe 8) brauchen den Stufen-Zuschlag in `LoadoutRune`; die neuen
   Unterklassen haben `add_to` und `removes_rune_price` als Haken, mehr nicht.
+- Das Gold der Kugeln wird gebucht, der Ergebnis-Bildschirm zeigt aber nur das Gold der Truhen
+  (Truhen-Karten). Etappe 9/10 sollte eine Zeile „Gold-Kugeln: n“ ergänzen.
+- Erstschlag und Gnadenstoß messen das Leben am Höchstwert des skalierten Gegners
+  (`get_def().hp`, wie die Kälte). Abspaltungen (`split_spawn`) starten mit weniger Leben und
+  bekommen deshalb nie Erstschlag.
 - Die Stärke (`power_dps_factor`) kennt die Boni nicht; Etappe 10 muss entscheiden, ob sie zählen.
 - `dungeon_hit_applier.gd` wächst mit jeder weiteren Trefferart; Etappe 8 sollte Neues in
   `CorruptionShape` oder eine eigene Hilfsklasse legen.

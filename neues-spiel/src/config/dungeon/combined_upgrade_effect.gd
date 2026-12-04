@@ -29,10 +29,12 @@ func describe_strength(texts: UpgradeStrengthTexts) -> String:
 ## Ohne die Teile, die nur Preis sind (`is_price`: Radius-Abzug der Sammellinse und von Pulsieren),
 ## die übrigen ohne ihre Abzüge.
 func without_price() -> AbilityUpgradeEffect:
-	var free := CombinedUpgradeEffect.new()
+	var free := duplicate() as CombinedUpgradeEffect
+	var free_parts: Array[AbilityUpgradeEffect] = []
 	for part in effects:
 		if not part.is_price():
-			free.effects.append(part.without_price())
+			free_parts.append(part.without_price())
+	free.effects = free_parts
 	return free
 
 
