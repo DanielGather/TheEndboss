@@ -1,9 +1,9 @@
 class_name EnemyConditionDevTool
 extends RefCounted
 ## Dev-Schalter (nur im Debug-Build, PRD Elemente und Zustände 9): legt einen Zustand auf alle
-## lebenden Gegner, ohne Treffer und ohne Schaden, damit sich jeder Zustand ohne Wechsel-Rune
-## ansehen lässt. Die Regeln kommen aus der `StatusEffectConfig` (ohne Zustandsstärke), die Stärke
-## aus der `DungeonDevConfig`. Reine Funktion (Regel 5).
+## lebenden Gegner ohne Treffer (nur der Brand macht danach seine Takte), damit sich jeder Zustand
+## ohne Wechsel-Rune ansehen lässt. Die Regeln kommen aus der `StatusEffectConfig` (ohne
+## Zustandsstärke), die Stärke aus der `DungeonDevConfig`. Reine Funktion (Regel 5).
 
 ## Die Zustände zur Wahl, in der Reihenfolge von `DungeonDevConfig.condition_names`.
 enum Condition { BURN, CHILL, FREEZE, SHOCK }

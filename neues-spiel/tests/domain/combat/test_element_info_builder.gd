@@ -243,3 +243,37 @@ func test_the_texts_are_valid_and_a_missing_placeholder_is_reported() -> void:
 	assert_string_contains(" ".join(broken.validate()), "burn_format")
 	var elements := ElementConfig.new()
 	assert_has(elements.validate(), "info fehlt.")
+
+
+func test_the_encyclopedia_mask_of_unfound_runes_leaves_the_new_texts_readable() -> void:
+	# Noch nicht gefundene Runen (Frostwechsel, Blitzwechsel …) verdeckt die Enzyklopädie überall mit
+	# „???“; die neuen Texte nennen deshalb nur „Wechsel-Runen“.
+	var hidden: Array[String] = ["Frostwechsel", "Blitzwechsel"]
+	assert_true(
+		FoundItems.get_hidden_names(SaveData.create_new(_game_content), _game_content).has(
+			hidden[0]
+		)
+	)
+	var masked := InfoMask.apply(_build(1), hidden, "???")
+
+	for category: InfoSection.Category in [
+		InfoSection.Category.ELEMENTS, InfoSection.Category.TERMS
+	]:
+		for section in masked.get_sections([category] as Array[InfoSection.Category]):
+			for line in section.lines:
+				assert_false(line.text.contains("???"), line.text)
+				assert_false(line.tooltip.contains("???"), line.tooltip)
+	assert_false(_any_contains(_texts_of(masked, "Stäbe und Runen"), "???"))
+
+
+func test_the_ghouls_of_the_graveyard_show_their_weakness_and_resistance() -> void:
+	_dungeon = _game_content.dungeon.get_dungeon("graveyard").duplicate() as DungeonDef
+	_dungeon.drop_chance_max_percent = 0.0
+	var data := _build(1)
+
+	var ghoul := _texts_of(data, "Ghul")
+	assert_has(ghoul, "Schwäche gegen Feuer: 25 % mehr Schaden")
+	assert_has(ghoul, "Resistenz gegen Blitz: 25 % weniger Schaden")
+	var plague := _texts_of(data, "Seuchen-Ghul")
+	assert_has(plague, "Schwäche gegen Feuer: 25 % mehr Schaden")
+	assert_has(plague, "Resistenz gegen Frost: 25 % weniger Schaden")
