@@ -38,6 +38,17 @@ func test_the_measured_power_is_the_same_with_and_without_vocation() -> void:
 	)
 
 
+func test_fire_nodes_do_not_count_in_the_measured_power_either() -> void:
+	start_with(SaveData.create_new(game_content))
+	var without := game_state._measure_power(game_state.get_allocated_passive_nodes()).power
+	var fire_nodes: Array[String] = ["zuendfunke", "heisse_hand"]
+	start_with(VocationFixture.save_with_vocation(game_content, &"pyromant", fire_nodes))
+
+	var with_vocation := game_state._measure_power(game_state.get_allocated_passive_nodes()).power
+
+	assert_almost_eq(with_vocation, without, TOLERANCE)
+
+
 func test_thick_blood_raises_the_life_by_eight_percent() -> void:
 	start_with(VocationFixture.save_with_vocation(game_content, &"blutmagier", ["dickes_blut"]))
 
@@ -70,6 +81,25 @@ func test_allocating_a_node_reports_changed_stats() -> void:
 	start_with(VocationFixture.save_with_vocation(game_content, &"sturmrufer", ["aufgeladen"]))
 
 	var outcome := game_state.allocate_vocation_node(&"wolkenlaeufer")
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_signal_emitted(game_state, "stats_changed")
+
+
+func test_refunding_a_node_reports_changed_stats() -> void:
+	start_with(VocationFixture.save_with_vocation(game_content, &"sturmrufer", ["aufgeladen"]))
+
+	var outcome := game_state.refund_vocation_node(&"aufgeladen")
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_signal_emitted(game_state, "stats_changed")
+
+
+func test_changing_the_vocation_reports_changed_stats() -> void:
+	var save_data := VocationFixture.save_with_vocation(game_content, &"sturmrufer", ["aufgeladen"])
+	start_with(SaveFixture.with_materials(save_data, {"black_ember": 3}, game_content))
+
+	var outcome := game_state.change_vocation(&"pyromant")
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_signal_emitted(game_state, "stats_changed")

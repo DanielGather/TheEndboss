@@ -5735,8 +5735,9 @@ folgenden Config-Commit), wie bei Barriere Etappe 10.
 - Tests: `test_vocation_node_effects.gd` (6, lädt den Katalog), `test_character_rules_effects.gd` (7),
   `test_thunder_strike_counter.gd` (3), `test_player_vitals_vocation_rules.gd` (6),
   `test_dungeon_hit_applier_vocation_rules.gd` (15, je Kernregel; Scheiterhaufen mit 20 Treffern; Donnerschlag
-  60 Treffer in einem Frame = 2 Schläge), `test_boss_arena_vocation_rules.gd` (6, je Kernregel),
-  `test_game_state_vocation_effects.gd` (6), je ein Test in `test_dungeon_world_character_rules.gd` und
+  60 Treffer in einem Frame = 2 Schläge), `test_boss_arena_vocation_rules.gd` (8, je Kernregel, Donnerschlag 2/s, kein Schlag am abwehrenden
+  Ziel), `test_game_state_vocation_effects.gd` (9, gemessene Stärke auch mit Feuer-Effekten unverändert;
+  `stats_changed` bei Vergeben, Zurücknehmen und Wechsel), je ein Test in `test_dungeon_world_character_rules.gd` und
   `test_boss_arena_character_rules.gd` (dieselbe Instanz an Leben und Treffern), `dungeon_rule_effects.gd` in
   `HIT_SOURCES`. Ehrlich: Die Tests entstanden nach dem Code (Kontextwechsel mitten in der Etappe) und liefen
   beim ersten Lauf grün; rot gesehen habe ich sie nicht.
@@ -5786,7 +5787,7 @@ zwei bekannten Budget-Tests in `test_reference_builds.gd` und 8 neue Fehler, all
 nachgeprüft (grün): Der Pool der Höhepunkte in der Arena wurde jeden Frame angelegt und zählte als Kind der
 Zahlen-Ebene (7 Asserts in `test_boss_arena_boss/_conditions/_hits/_stats_life/_targets`; jetzt nur, wenn
 es Blitzschläge oder Explosionen gibt), und `test_vocation_catalog.gd` kannte „bonus fehlt“ noch nicht.
-gdformat und gdlint (ganzer Baum) sauber. Der erste Lauf scheiterte nur an gdlint (Kommentarzeilen über 100
+gdformat und gdlint (ganzer Baum) sauber. Nach diesem Lauf kamen 5 Tests dazu (einzeln grün); die ganze Suite lief danach nicht noch einmal. Der erste Lauf scheiterte nur an gdlint (Kommentarzeilen über 100
 Zeichen, `max-returns` in `_final_stats_may_have_changed`).
 
 **Hinweis:** Der Logik-Commit allein ist rot (die Katalog-Tests brauchen die Boni aus der `.tres` im

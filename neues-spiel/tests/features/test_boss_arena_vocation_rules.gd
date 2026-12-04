@@ -126,6 +126,38 @@ func test_thunder_strike_on_every_tenth_hit() -> void:
 	assert_true(glue.get_conditions().get_target(BOSS).shock.is_shocked(), "Blitzschaden schockt")
 
 
+func test_thunder_strikes_at_most_twice_a_second() -> void:
+	var boss := _boss_with_adds([Vector2(60.0, 0.0)] as Array[Vector2])
+	var glue := _glue(Element.Kind.FIRE, boss, [ThunderStrikeRule.new()] as Array[PassiveRuleDef])
+	glue.advance(16.0, boss.targets)
+
+	for _index in 60:
+		glue.register_hit(BOSS, DamageRoll.create(10.0, false), false)
+	var first_second := glue.advance(500.0, boss.targets)
+	for _index in 60:
+		glue.register_hit(BOSS, DamageRoll.create(10.0, false), false)
+	var same_second := glue.advance(600.0, boss.targets)
+	for _index in 10:
+		glue.register_hit(BOSS, DamageRoll.create(10.0, false), false)
+	var next_second := glue.advance(1.0, boss.targets)
+
+	assert_almost_eq(_sum_on(first_second, 10), 2.0 * 15.0, TOLERANCE, "zwei Schläge")
+	assert_eq(_sum_on(same_second, 10), 0.0, "noch in derselben Sekunde")
+	assert_almost_eq(_sum_on(next_second, 10), 15.0, TOLERANCE, "nach 1000 ms wieder")
+
+
+func test_a_deflecting_target_takes_no_strike() -> void:
+	var boss := _boss_with_adds([Vector2(60.0, 0.0)] as Array[Vector2])
+	boss.deflection_text = "Immun"
+	var glue := _glue(Element.Kind.FIRE, boss, [ThunderStrikeRule.new()] as Array[PassiveRuleDef])
+	glue.advance(16.0, boss.targets)
+
+	for _index in 10:
+		glue.register_hit(10, DamageRoll.create(100.0, false), false)
+
+	assert_eq(glue.advance(1.0, boss.targets).size(), 0, "kein Schlag am abwehrenden Ziel")
+
+
 func test_pain_frenzy_raises_the_damage_with_missing_life() -> void:
 	var boss := _boss_with_adds([] as Array[Vector2])
 	var glue := _glue(
