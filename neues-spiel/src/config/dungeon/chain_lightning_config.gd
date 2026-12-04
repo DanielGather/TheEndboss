@@ -32,6 +32,10 @@ extends AbilityDef
 ## Treffers (vor Krit), größer als 0.
 @export var repeat_damage_percent: float = 30.0
 
+@export_group("Optik")
+## Wie der Blitz aussieht (Kern, Halo, Zacken, Funken, Nachleuchten, Licht); leer = unsichtbar.
+@export var look: ChainLightningLook = null
+
 
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -47,6 +51,9 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("repeat_damage_percent", repeat_damage_percent)
 	)
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.CHAIN == 0:
 		problems.append("traits.tags braucht das Tag Kette.")
 	return problems

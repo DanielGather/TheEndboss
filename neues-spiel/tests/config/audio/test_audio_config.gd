@@ -31,7 +31,9 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 	# Beute-Ereignisse (Goblin, Truhe, seltene Beute), ebenso vorläufig aus der Auswahl. Archivar
 	# (PRD Boss4_Archivar 13): 16 Ereignisse, auch vorläufig. Elemente und Zustände (Etappe 7a):
 	# Kälte, Schock, Einfrieren, Zerspringen, Blitzeinschlag und Lauffeuer aus der Auswahl; der
-	# Brand hat noch keine Datei.
+	# Brand hat noch keine Datei. Kettenblitz/Pulsschlag (Etappe 6): Treffer und Krit des Blitzes,
+	# Wurf und Krit des Pulses aus vorhandenen Dateien; Wurf des Blitzes und Treffer des Pulses
+	# bleiben still.
 	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
 
 	var events_with_sound: Array[SoundEvent.Id] = []
@@ -79,6 +81,10 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.FREEZE_SHATTER,
 				SoundEvent.Id.SHOCK_STRIKE,
 				SoundEvent.Id.BURN_SPREAD,
+				SoundEvent.Id.CHAIN_LIGHTNING_HIT,
+				SoundEvent.Id.CHAIN_LIGHTNING_CRIT,
+				SoundEvent.Id.PULSE_CAST,
+				SoundEvent.Id.PULSE_CRIT,
 			]
 			as Array[SoundEvent.Id]
 		)

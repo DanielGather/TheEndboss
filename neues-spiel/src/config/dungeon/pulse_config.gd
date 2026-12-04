@@ -23,6 +23,10 @@ extends AbilityDef
 ## den vollen Schaden. Beispiel: 50.
 @export var edge_damage_percent: float = 50.0
 
+@export_group("Optik")
+## Wie der Puls aussieht (Druckwelle, Kern, Glut, Brandspur, Licht); leer = unsichtbar.
+@export var look: PulseLook = null
+
 
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -35,6 +39,9 @@ func validate() -> Array[String]:
 		problems.append(
 			"edge_damage_percent darf höchstens 100 sein (ist %s)." % edge_damage_percent
 		)
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.AREA == 0:
 		problems.append("traits.tags braucht das Tag Fläche.")
 	return problems

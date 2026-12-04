@@ -216,3 +216,54 @@ func _start_with_chain_lightning(rune_id: StringName = AbilityHit.SOURCE_CHAIN_L
 			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
 		)
 	)
+
+
+# PRD Kettenblitz/Pulsschlag 7, Etappe 6: Der Wurf ist auch in der Arena zu sehen. Ein Kettenblitz
+# ins Leere zuckt von der Stabspitze zum Zielpunkt; ein Puls ohne Ziel im Kreis zeigt trotzdem
+# seine Welle um die Figur, mit dem Radius des Zaubers.
+func test_a_chain_lightning_into_the_void_is_shown_up_to_the_aim_point() -> void:
+	var arena := build_arena()
+	var config := load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
+	var spell := ChainLightningArenaSpell.create(
+		config, BossFireballBoost.from_effects([], null, 0.0, Element.Kind.LIGHTNING)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	caster.refresh_stats(GameState.get_final_stats())
+	var muzzle := player_of(arena).get_muzzle_position()
+	var aim := muzzle + Vector2(400.0, 0.0)
+
+	caster.launch_at(aim)
+	caster.advance(16.0, Rect2(-5000.0, -5000.0, 10000.0, 10000.0), [])
+
+	var fx := caster.get_fx() as ChainLightningFx
+	assert_eq(fx.get_active_count(), 1)
+	var link := fx.get_bolts()[0].get_link(0)
+	assert_eq(link.from, muzzle)
+	assert_eq(link.to, aim)
+	assert_false(link.has_impact)
+
+
+func test_a_pulse_without_targets_shows_its_wave_with_the_radius_of_the_spell() -> void:
+	var arena := build_arena()
+	var config := load(PULSE_PATH) as PulseConfig
+	var spell := PulseArenaSpell.create(
+		config, BossFireballBoost.from_effects([], null, 0.0, Element.Kind.FIRE)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	caster.refresh_stats(GameState.get_final_stats())
+
+	caster.launch_at(player_of(arena).position + Vector2(500.0, 0.0))
+	caster.advance(16.0, Rect2(-5000.0, -5000.0, 10000.0, 10000.0), [])
+
+	var fx := caster.get_fx() as PulseFx
+	assert_eq(fx.get_active_count(), 1)
+	assert_eq(fx.get_waves()[0].get_center(), player_of(arena).position)
+	assert_eq(fx.get_waves()[0].get_radius(), spell.get_radius())
+
+
+func test_the_fireball_has_no_start_spell_fx() -> void:
+	var arena := build_arena()
+
+	assert_null(_caster_of(arena).get_fx())

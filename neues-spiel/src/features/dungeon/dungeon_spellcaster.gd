@@ -22,6 +22,8 @@ var _rng: RandomNumberGenerator
 ## Würfe eines Zaubers ohne Flug, die die Cast-Animation freigegeben hat; sie treffen im nächsten
 ## Bild.
 var _pending_strikes: Array[PendingStrike] = []
+## Optik und Töne eines Zaubers ohne Flug (`null` beim Feuerball, der seine Szene hat).
+var _fx: StartSpellFx = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -50,6 +52,12 @@ static func create(
 	caster._content = content
 	caster._effects_for = effects_for
 	caster._rng = rng
+	caster._fx = StartSpellFx.create_for(
+		caster.spell.get_ability_id(), content.abilities, GameState.game_content.element_config
+	)
+	if caster._fx != null:
+		view.add_child(caster._fx)
+		caster._fx.put_ground_at(_ground_z_of(caster.spell.get_ability_id(), content.abilities))
 	if behaviors.actives != null:
 		behaviors.actives.start_spell_source = caster.spell.get_source_id()
 	return caster
@@ -154,8 +162,51 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	instant.track_kills(delta_ms, targets)
 	var strikes := _pending_strikes
 	_pending_strikes = []
+	if _fx != null:
+		_fx.set_crowd_size(targets.size())
 	for strike in strikes:
-		hits.append_array(
-			instant.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
-		)
+		var struck := instant.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
+		_show_strike(strike, struck)
+		hits.append_array(struck)
 	return hits
+
+
+## Die Optik des Start-Zaubers (`null` beim Feuerball).
+func get_fx() -> StartSpellFx:
+	return _fx
+
+
+## Zeigt einen Wurf: den Kettenblitz von der Stabspitze durch die getroffenen Gegner (nichts, wenn
+## er niemanden mehr fand), den Puls um die Figur.
+func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
+	if _fx == null:
+		return
+	var chain := spell as ChainLightningStartSpell
+	if chain != null:
+		if hits.is_empty():
+			return
+		var path := chain.get_last_path()
+		var muzzle := _player.get_muzzle_position()
+		_fx.show_strike(muzzle, muzzle, _impacts_along(path, hits), 0.0, strike.stats.element)
+		return
+	var pulse := (spell as PulseStartSpell).get_last_pulse()
+	var impacts := _impacts_along(PackedVector2Array(), hits)
+	_fx.show_strike(pulse.center, pulse.center, impacts, pulse.radius, strike.stats.element)
+
+
+## Die Treffer als Einschläge für die Optik: an den Punkten des Wegs (ohne Weg an der Mitte), mit
+## ihrem Krit-Flag.
+static func _impacts_along(path: PackedVector2Array, hits: Array[AbilityHit]) -> Array[SpellImpact]:
+	var impacts: Array[SpellImpact] = []
+	for index in hits.size():
+		var at := path[index] if index < path.size() else Vector2.ZERO
+		var roll := DamageRoll.create(hits[index].amount, hits[index].is_crit)
+		impacts.append(SpellImpact.create(index, at, roll))
+	return impacts
+
+
+## Die Tiefe des Bodens (Nachleuchten, Brandspur) aus dem Look des Zaubers.
+static func _ground_z_of(ability_id: DungeonAbility.Id, abilities: DungeonAbilitiesConfig) -> int:
+	if ability_id == DungeonAbility.Id.CHAIN_LIGHTNING:
+		return abilities.chain_lightning.look.dungeon_ground_z_index
+	return abilities.pulse.look.dungeon_ground_z_index

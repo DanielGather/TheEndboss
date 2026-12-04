@@ -17,7 +17,12 @@ extends Node
 ##   Element    fire, frost oder lightning: Element der Geschosse und ihrer Einschläge; dazu alle
 ##              `HIGHLIGHT_EVERY_FRAMES` Bilder ein Höhepunkt dieses Elements (Standard fire).
 ##   nohl       Das Wort: ohne Höhepunkte (ein anderes Wort, z. B. `hl`, lässt sie an).
-##   Bild       Pfad einer PNG-Datei: nach dem Anlauf ein Bildschirmfoto dorthin.
+##   Bild       Pfad einer PNG-Datei: nach dem Anlauf ein Bildschirmfoto dorthin (`-` = keins).
+##   Zauber     chain oder pulse (PRD Kettenblitz/Pulsschlag 7, Etappe 6): Optik des Start-Zaubers
+##              unter Dauerlast. Ersatz für Runen, die es noch nicht gibt: Kettenblitz mit
+##              Verzweigung 3 und Gabelblitz 3 = alle `CHAIN_EVERY_MS` drei Ketten zu je sieben
+##              Gliedern; Pulsschlag mit Pulsieren 3 = alle `PULSE_EVERY_MS` ein Puls (doppelt so
+##              oft wie mit der Rune). Jeder dritte Wurf ist kritisch (Licht). `none` = ohne.
 ##
 ## Ausgabe: mittlere Bildzeit in Millisekunden ohne Bildsynchronisierung. Maßstab: höchstens 10 %
 ## schlechter als vor der Optik der Zustände. Dazu die Aufteilung je Bild (Nachbesserung 7b):
@@ -40,6 +45,14 @@ const FIREBALL_SCENE_PATH: String = "res://src/features/dungeon/abilities/dungeo
 const FLIGHT_SPEED: float = 700.0
 const FRAME_MS: float = 16.0
 const HIGHLIGHT_EVERY_FRAMES: int = 6
+const CHAIN_EVERY_MS: int = 450
+const CHAIN_COUNT: int = 3
+const CHAIN_LINKS: int = 7
+const PULSE_EVERY_MS: int = 300
+const PULSE_RADIUS: float = 150.0
+const CRIT_EVERY: int = 3
+## Wartezeit vor dem Bildschirmfoto nach einem Wurf (Glieder sichtbar, Welle halb draußen).
+const SHOT_DELAY_S: Dictionary[String, float] = {"chain": 0.075, "pulse": 0.12}
 const ELEMENT_NAMES: Dictionary[String, Element.Kind] = {
 	"fire": Element.Kind.FIRE, "frost": Element.Kind.FROST, "lightning": Element.Kind.LIGHTNING
 }
@@ -72,6 +85,10 @@ func _ready() -> void:
 	var fireball := (load(FIREBALL_SCENE_PATH) as PackedScene).instantiate() as DungeonFireball
 	fireball.z_index = 4000
 	add_child(fireball)
+	var spell_name := arguments[7] if arguments.size() > 7 else "none"
+	var spell_fx := _build_spell_fx(spell_name)
+	var casts := 0
+	var last_cast_ms := 0
 	var camera := Camera2D.new()
 	camera.position = AREA / 2.0
 	add_child(camera)
@@ -102,18 +119,29 @@ func _ready() -> void:
 		):
 			var spot := Vector2(rng.randf() * AREA.x, rng.randf() * AREA.y)
 			highlights.play(element, spot - Vector2(60.0, 0.0), spot)
+		if spell_fx != null:
+			var every := CHAIN_EVERY_MS if spell_fx is ChainLightningFx else PULSE_EVERY_MS
+			if Time.get_ticks_msec() - last_cast_ms >= every:
+				last_cast_ms = Time.get_ticks_msec()
+				casts += 1
+				_cast(spell_fx, horde, casts % CRIT_EVERY == 0, false, rng)
 		for number_index in NUMBERS_PER_FRAME:
 			var at := Vector2(rng.randf() * AREA.x, rng.randf() * AREA.y)
 			var number := number_scene.instantiate() as DamageNumber
 			number.show_number(at, rng.randf() * 50.0, DamageNumberKind.Kind.DUNGEON_NORMAL)
 			number_layer.add_child(number)
 		await get_tree().process_frame
-		if arguments.size() > 6 and frame == WARMUP_FRAMES:
+		if arguments.size() > 6 and arguments[6] != "-" and frame == WARMUP_FRAMES:
+			if spell_fx != null:
+				_cast(spell_fx, horde, true, true, rng)
+				await get_tree().create_timer(SHOT_DELAY_S[spell_name]).timeout
 			get_viewport().get_texture().get_image().save_png(arguments[6])
 		if frame >= WARMUP_FRAMES:
 			total_us += Time.get_ticks_usec() - started
 			render_cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid)
 			render_gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid)
+	if spell_fx != null:
+		print("Zauber %s: %d Würfe" % [spell_name, casts])
 	print(
 		(
 			"Gegner %d mit Zuständen, %d Geschosse (%s), %d Bilder: mittlere Bildzeit %.3f ms"
@@ -189,3 +217,78 @@ func _build_horde(content: DungeonContent, count: int, rng: RandomNumberGenerato
 				var shock := StatusParams.for_element(rules, Element.Kind.LIGHTNING, 0.0)
 				enemy.conditions.apply(shock, 1.0, &"bench", max_hp, false)
 	return horde
+
+
+## Die Optik des Start-Zaubers (`chain` oder `pulse`), sonst `null`.
+func _build_spell_fx(spell_name: String) -> StartSpellFx:
+	var abilities := GameState.game_content.dungeon.abilities
+	var elements := GameState.game_content.element_config
+	var ability_id := DungeonAbility.Id.FIREBALL
+	match spell_name:
+		"chain":
+			ability_id = DungeonAbility.Id.CHAIN_LIGHTNING
+		"pulse":
+			ability_id = DungeonAbility.Id.PULSE
+	var fx := StartSpellFx.create_for(ability_id, abilities, elements)
+	if fx == null:
+		return null
+	fx.z_index = 4000
+	add_child(fx)
+	var ground_z := (
+		abilities.chain_lightning.look.dungeon_ground_z_index
+		if fx is ChainLightningFx
+		else abilities.pulse.look.dungeon_ground_z_index
+	)
+	fx.put_ground_at(ground_z)
+	return fx
+
+
+## Ein Wurf: drei Ketten durch nahe Gegner (Ersatz für Verzweigung 3 und Gabelblitz 3) bzw. ein
+## Puls in der Mitte. `with_repeat`: die erste Kette schlägt am Ende noch einmal von oben ein.
+func _cast(
+	fx: StartSpellFx,
+	horde: EnemyHorde,
+	is_crit: bool,
+	with_repeat: bool,
+	rng: RandomNumberGenerator
+) -> void:
+	var center := AREA / 2.0
+	fx.set_crowd_size(horde.get_targets().size())
+	if fx is PulseFx:
+		var hits: Array[SpellImpact] = [
+			SpellImpact.create(0, center, DamageRoll.create(1.0, is_crit))
+		]
+		fx.show_strike(center, center, hits, PULSE_RADIUS, Element.Kind.FIRE)
+		return
+	var targets := horde.get_targets()
+	var used: Dictionary[int, bool] = {}
+	for chain in CHAIN_COUNT:
+		var at := center + Vector2.from_angle(rng.randf() * TAU) * 120.0
+		var impacts: Array[SpellImpact] = []
+		for link in CHAIN_LINKS:
+			var nearest := _nearest_unused(targets, at, used)
+			at = targets[nearest].position
+			var roll := DamageRoll.create(1.0, is_crit and link == 0)
+			impacts.append(SpellImpact.create(nearest, at, roll))
+		if with_repeat and chain == 0:
+			impacts.append(SpellImpact.create(0, at, DamageRoll.create(1.0, false), true))
+		fx.show_strike(center, center, impacts, 0.0, Element.Kind.LIGHTNING)
+
+
+func _nearest_unused(
+	targets: Array[TargetCandidate], at: Vector2, used: Dictionary[int, bool]
+) -> int:
+	var best := -1
+	for index in targets.size():
+		if used.has(index):
+			continue
+		if (
+			best < 0
+			or (
+				at.distance_squared_to(targets[index].position)
+				< at.distance_squared_to(targets[best].position)
+			)
+		):
+			best = index
+	used[best] = true
+	return best

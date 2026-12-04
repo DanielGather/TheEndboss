@@ -25,6 +25,7 @@ func test_the_start_spell_of_a_run_is_the_fireball() -> void:
 
 	assert_true(world._caster.spell is FireballStartSpell)
 	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_FIREBALL)
+	assert_null(world._caster.get_fx(), "der Feuerball zeigt sich selbst")
 
 
 # PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: Mit der Rune im Stab fliegt kein Feuerball; der Blitz
@@ -45,6 +46,12 @@ func test_with_the_chain_lightning_rune_the_run_strikes_with_lightning() -> void
 	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_CHAIN_LIGHTNING)
 	assert_lt(enemy.hp, 1000000.0, "der Blitz hat getroffen")
 	assert_true(world._caster._view.get_shots().get_flights().is_empty(), "kein Feuerball")
+	# Etappe 6: Der Blitz ist zu sehen, von der Stabspitze zum Gegner.
+	var fx := world._caster.get_fx() as ChainLightningFx
+	assert_eq(fx.get_active_count(), 1)
+	var link := fx.get_bolts()[0].get_link(0)
+	assert_eq(link.to, enemy.position)
+	assert_true(link.has_impact)
 
 
 # PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: Mit der Rune Pulsschlag fliegt kein Feuerball; der Puls
@@ -65,6 +72,14 @@ func test_with_the_pulse_rune_the_run_pulses_around_the_figure() -> void:
 	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_PULSE)
 	assert_lt(enemy.hp, 1000000.0, "der Puls hat getroffen")
 	assert_true(world._caster._view.get_shots().get_flights().is_empty(), "kein Feuerball")
+	# Etappe 6: Der Puls ist zu sehen, als Welle um die Figur mit dem Radius des Pulses; die
+	# Brandspur liegt unter den Gegnern.
+	var fx := world._caster.get_fx() as PulseFx
+	var pulse := (world._caster.spell as PulseStartSpell).get_last_pulse()
+	assert_eq(fx.get_active_count(), 1)
+	assert_eq(fx.get_waves()[0].get_center(), pulse.center)
+	assert_eq(fx.get_waves()[0].get_radius(), pulse.radius)
+	assert_false(fx.get_ground().z_as_relative)
 
 
 # Die Karte „Weite Flammen“ (Fläche/Aura) gilt für den Pulsschlag: Sein Radius wächst um ihren

@@ -87,6 +87,13 @@ enum Id {
 	FREEZE_SHATTER,
 	SHOCK_STRIKE,
 	BURN_SPREAD,
+	# Start-Zauber (PRD Kettenblitz/Pulsschlag 7): je Zauber Wurf, Treffer und Krit, einmal je Wurf
+	CHAIN_LIGHTNING_CAST,
+	CHAIN_LIGHTNING_HIT,
+	CHAIN_LIGHTNING_CRIT,
+	PULSE_CAST,
+	PULSE_HIT,
+	PULSE_CRIT,
 }
 
 

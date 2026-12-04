@@ -32,6 +32,8 @@ var _actives: ArtworkActives = null
 ## Würfe eines Zaubers ohne Flug, die die Cast-Animation freigegeben hat; sie treffen im nächsten
 ## Frame.
 var _pending_strikes: Array[PendingStrike] = []
+## Optik und Töne eines Zaubers ohne Flug (`null` beim Feuerball, den die Waffe zeigt).
+var _fx: StartSpellFx = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -51,6 +53,12 @@ static func create(
 	caster._weapon = weapon
 	caster._player = player
 	caster._spell = spell if spell != null else _create_start_spell(weapon)
+	var content := GameState.game_content
+	caster._fx = StartSpellFx.create_for(
+		caster._spell.get_ability_id(), content.dungeon.abilities, content.element_config
+	)
+	if caster._fx != null:
+		caster.add_child(caster._fx)
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)
 	weapon.fireball_missed.connect(caster.missed.emit)
@@ -194,11 +202,29 @@ func _release_strikes(targets: Array[CombatTarget]) -> void:
 	var strikes := _pending_strikes
 	_pending_strikes = []
 	for strike in strikes:
-		for link in instant.strike(
+		var impacts := instant.strike(
 			strike.origin, strike.aim_point, targets, strike.stats, _weapon.rng
-		):
+		)
+		_show_strike(instant, strike, impacts)
+		for link in impacts:
 			var target_id := targets[link.target_index].target_id
 			if link.is_repeat:
 				effect_hit_registered.emit(link.position, link.damage_roll, 1.0, target_id)
 			else:
 				hit_registered.emit(link.position, link.damage_roll, target_id)
+
+
+## Die Optik des Start-Zaubers (`null` beim Feuerball).
+func get_fx() -> StartSpellFx:
+	return _fx
+
+
+## Zeigt einen Wurf, auch einen ohne Treffer (Blitz ins Leere, Welle ohne Ziel im Kreis).
+func _show_strike(
+	instant: InstantArenaSpell, strike: PendingStrike, impacts: Array[SpellImpact]
+) -> void:
+	if _fx == null:
+		return
+	var pulse := instant as PulseArenaSpell
+	var radius := pulse.get_radius() if pulse != null else 0.0
+	_fx.show_strike(strike.origin, strike.aim_point, impacts, radius, get_boost().element)
