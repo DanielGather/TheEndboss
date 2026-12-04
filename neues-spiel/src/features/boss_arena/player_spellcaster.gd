@@ -3,8 +3,9 @@ extends Node2D
 ## Das Zaubern der Spielfigur im Boss-Kampf (PRD Kettenblitz/Pulsschlag 4.2, aus `BossArena`
 ## gezogen): Es hält den Start-Zauber (`ArenaSpell`, heute der Feuerball), seine Werte aus den
 ## Endwerten (`SpellCombatStats`, Regel 9) und die Waffe, die den Feuerball zeigt
-## (`FireballWeapon`). Mit der Fertigkeits-Rune Kettenblitz zaubert er statt des Feuerballs den
-## `ChainLightningArenaSpell`; dessen Wurf trifft im nächsten Frame mit den Zielen dieses Frames.
+## (`FireballWeapon`). Mit einer anderen Fertigkeits-Rune zaubert er statt des Feuerballs einen
+## Zauber ohne Flug (`InstantArenaSpell`, z. B. den Kettenblitz); dessen Wurf trifft im nächsten
+## Frame mit den Zielen dieses Frames.
 ## Der Wurfbefehl startet sofort die Abklingzeit und die Cast-Animation der Figur; erst wenn sie
 ## den Zauber freigibt, zählen Stabspitze, Käfig des Boss und Werte. Treffer und Fehlschüsse meldet
 ## es per Signal; was sie anrichten, entscheidet die Arena (Regel 10: Call down, signal up). Es
@@ -28,11 +29,12 @@ var _player: PlayerCharacter = null
 var _boss: BossCharacter = null
 ## Das Spiegelbild schießt mit (gesetzt mit `attach`).
 var _actives: ArtworkActives = null
-## Würfe des Kettenblitzes, die die Cast-Animation freigegeben hat; sie treffen im nächsten Frame.
+## Würfe eines Zaubers ohne Flug, die die Cast-Animation freigegeben hat; sie treffen im nächsten
+## Frame.
 var _pending_strikes: Array[PendingStrike] = []
 
 
-## Ein freigegebener Wurf des Kettenblitzes: von wo, wohin, mit welchen Werten.
+## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
 class PendingStrike:
 	var origin: Vector2
 	var aim_point: Vector2
@@ -94,9 +96,10 @@ func launch_at(aim_point: Vector2) -> void:
 	var constraint := _boss.get_player_constraint() if _boss != null else null
 	if constraint != null and constraint.contains(_player.get_hitbox().center):
 		muzzle = constraint.clamp_point(muzzle)
-	if _spell is ChainLightningArenaSpell:
+	var instant := _spell as InstantArenaSpell
+	if instant != null:
 		var strike := PendingStrike.new()
-		strike.origin = muzzle
+		strike.origin = instant.get_origin(muzzle, _player.position)
 		strike.aim_point = aim_point
 		strike.stats = _stats
 		_pending_strikes.append(strike)
@@ -151,33 +154,41 @@ func set_debug_visible(should_show: bool) -> void:
 	_weapon.set_debug_visible(should_show)
 
 
-## Der Start-Zauber der Fertigkeits-Rune im Stab: der Kettenblitz mit den Runen und Schlüsselknoten
-## (Element Blitz, außer eine Wechsel-Rune wechselt es), sonst der Feuerball der Waffe.
+## Der Start-Zauber der Fertigkeits-Rune im Stab: ein Zauber ohne Flug mit den Runen und
+## Schlüsselknoten (Element des Zaubers, außer eine Wechsel-Rune wechselt es), sonst der Feuerball
+## der Waffe.
 static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
-	if GameState.get_start_ability_id() != DungeonAbility.Id.CHAIN_LIGHTNING:
-		return FireballArenaSpell.create(weapon.get_volley())
-	var config := GameState.game_content.dungeon.abilities.chain_lightning
-	var boost := BossFireballBoost.from_effects(
+	var abilities := GameState.game_content.dungeon.abilities
+	match GameState.get_start_ability_id():
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			return ChainLightningArenaSpell.create(
+				abilities.chain_lightning, _create_boost(abilities.chain_lightning)
+			)
+	return FireballArenaSpell.create(weapon.get_volley())
+
+
+## Die Features der Runen und Schlüsselknoten für einen Zauber ohne Flug, mit seinem Element.
+static func _create_boost(ability: AbilityDef) -> BossFireballBoost:
+	return BossFireballBoost.from_effects(
 		GameState.get_boss_ability_effects(),
 		GameState.get_upgrade_limits(),
 		GameState.get_final_stats().area_of_effect.total,
-		config.traits.get_element()
+		ability.traits.get_element()
 	)
-	return ChainLightningArenaSpell.create(config, boost)
 
 
-## Die freigegebenen Würfe des Kettenblitzes treffen jetzt (`targets` leer: ins Leere). Der erste
-## Einschlag und jeder Sprung sind Treffer; ein erneuter Einschlag im selben Ziel zählt wie ein
+## Die freigegebenen Würfe eines Zaubers ohne Flug treffen jetzt (`targets` leer: ins Leere). Jeder
+## Einschlag ist ein Treffer; ein erneuter Einschlag des Kettenblitzes im selben Ziel zählt wie ein
 ## Effekt-Treffer (voller Lebensraub), damit Boss-Mechaniken je Treffer (Spiegelschild des
 ## Archivars) ihn nicht mehrfach zählen.
 func _release_strikes(targets: Array[CombatTarget]) -> void:
-	var chain := _spell as ChainLightningArenaSpell
-	if chain == null or _pending_strikes.is_empty():
+	var instant := _spell as InstantArenaSpell
+	if instant == null or _pending_strikes.is_empty():
 		return
 	var strikes := _pending_strikes
 	_pending_strikes = []
 	for strike in strikes:
-		for link in chain.strike(
+		for link in instant.strike(
 			strike.origin, strike.aim_point, targets, strike.stats, _weapon.rng
 		):
 			var target_id := targets[link.target_index].target_id

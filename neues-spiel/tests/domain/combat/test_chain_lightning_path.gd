@@ -36,7 +36,7 @@ func _all_jumpable(count: int) -> Array[bool]:
 	return jumpable
 
 
-func _indices(links: Array[ChainLightningLink]) -> Array[int]:
+func _indices(links: Array[SpellImpact]) -> Array[int]:
 	var indices: Array[int] = []
 	for link in links:
 		indices.append(link.target_index)
@@ -94,7 +94,7 @@ func test_without_a_new_target_it_strikes_the_same_target_again() -> void:
 	assert_eq(links.size(), 1 + _config.jump_count)
 	assert_eq(_indices(links).slice(0, 2), [0, 1] as Array[int])
 	var repeat_damage := 100.0 * _config.repeat_damage_percent / 100.0
-	for link: ChainLightningLink in links.slice(2):
+	for link: SpellImpact in links.slice(2):
 		assert_eq(link.target_index, 1, "erneut im zuletzt getroffenen Ziel")
 		assert_true(link.is_repeat)
 		assert_almost_eq(link.damage_roll.damage, repeat_damage, 0.0001)

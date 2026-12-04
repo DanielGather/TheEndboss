@@ -55,8 +55,8 @@ static func link_chain(
 	repeats_on_last: bool,
 	stats: SpellCombatStats,
 	rng: RandomNumberGenerator
-) -> Array[ChainLightningLink]:
-	var links: Array[ChainLightningLink] = [
+) -> Array[SpellImpact]:
+	var links: Array[SpellImpact] = [
 		_roll_link(first_index, centers[first_index], first_damage, false, stats, rng)
 	]
 	var struck: Dictionary[int, bool] = {first_index: true}
@@ -85,10 +85,10 @@ static func _roll_link(
 	is_repeat: bool,
 	stats: SpellCombatStats,
 	rng: RandomNumberGenerator
-) -> ChainLightningLink:
+) -> SpellImpact:
 	var link_stats := SpellCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0)
 	var roll := FireballDamage.roll_fireball_damage(link_stats, rng)
-	return ChainLightningLink.create(index, hit_position, roll, is_repeat)
+	return SpellImpact.create(index, hit_position, roll, is_repeat)
 
 
 ## Das nächste noch nicht getroffene Sprungziel (Abstand der Kreise, der Rand zählt mit), oder -1.

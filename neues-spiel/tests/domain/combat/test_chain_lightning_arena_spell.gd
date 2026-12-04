@@ -48,7 +48,7 @@ func test_without_a_jump_target_it_strikes_the_boss_again() -> void:
 	var first := 100.0 * _config.base_damage_factor
 	assert_almost_eq(links[0].damage_roll.damage, first, 0.0001)
 	assert_false(links[0].is_repeat)
-	for link: ChainLightningLink in links.slice(1):
+	for link: SpellImpact in links.slice(1):
 		assert_eq(link.target_index, 0)
 		assert_true(link.is_repeat)
 		assert_almost_eq(
