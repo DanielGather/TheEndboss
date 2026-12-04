@@ -16,6 +16,11 @@ extends Resource
 ## Fähigkeit nie (über 0, höchstens 1). Beispiel: 0,1 = es bleiben immer 10 %.
 @export_range(0.01, 1.0, 0.01) var min_damage_factor: float = 0.1
 
+@export_group("Fläche")
+## Auf weniger als diesen Anteil senken Abzüge (Radius-Preise der Runen) den Radius einer Fläche nie
+## (über 0, höchstens 1); der Wirkungsbereich kommt danach dazu. Beispiel: 0,4 = höchstens −60 %.
+@export_range(0.01, 1.0, 0.01) var min_area_factor: float = 0.4
+
 @export_group("Projektile")
 ## Höchstzahl zusätzlicher Projektile durch Upgrades (mindestens 0). Beispiel: 8.
 @export var max_additional_projectiles: int = 8
@@ -38,6 +43,10 @@ func validate() -> Array[String]:
 	if not is_finite(min_damage_factor) or min_damage_factor <= 0.0 or min_damage_factor > 1.0:
 		problems.append(
 			"min_damage_factor muss größer als 0 und höchstens 1 sein (ist %s)." % min_damage_factor
+		)
+	if not is_finite(min_area_factor) or min_area_factor <= 0.0 or min_area_factor > 1.0:
+		problems.append(
+			"min_area_factor muss größer als 0 und höchstens 1 sein (ist %s)." % min_area_factor
 		)
 	if max_additional_projectiles < 0:
 		problems.append(

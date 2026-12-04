@@ -37,6 +37,9 @@ extends Resource
 @export_group("Allgemein")
 ## Größerer AOE-Radius von Flächen und Auren; Platzhalter `{percent}`.
 @export var area_bonus_format: String = "+{percent} % AOE-Radius"
+## Kleinerer AOE-Radius (Preis einer Rune, z. B. Sammellinse); Platzhalter `{percent}` (ohne
+## Vorzeichen).
+@export var area_penalty_format: String = "−{percent} % AOE-Radius"
 ## Größerer Aufsammelradius der EXP-Orbs; Platzhalter `{percent}`.
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Bewegungsgeschwindigkeit; Platzhalter `{percent}`.
@@ -120,6 +123,11 @@ var jump_growth_format: String = "Sprünge je +{growth} % stärker, erster Treff
 var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{percent} % Schaden"
 ## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
 @export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
+## Verweilen; Platzhalter `{seconds}` (wie lange der Boden brennt) und `{percent}` (Anteil des
+## Treffers je Sekunde).
+@export var lingering_format: String = "Boden brennt {seconds} s, {percent} % des Treffers je s"
+## Strudel; Platzhalter `{distance}` (Zug zur Mitte in Einheiten).
+@export var pull_format: String = "Zieht Gegner {distance} px zur Mitte"
 
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
@@ -239,6 +247,8 @@ func describe_explosion(radius_px: float, damage_multiplier: float) -> String:
 
 
 func describe_area_bonus(percent: float) -> String:
+	if percent < 0.0:
+		return area_penalty_format.format({"percent": format_number(-percent)})
 	return area_bonus_format.format({"percent": format_number(percent)})
 
 
@@ -611,6 +621,16 @@ func describe_ricochet(bounces: int, loss_percent: float) -> String:
 	return ricochet_format.format({"count": str(bounces), "percent": format_number(loss_percent)})
 
 
+func describe_lingering(seconds: float, percent_per_s: float) -> String:
+	return lingering_format.format(
+		{"seconds": format_number(seconds), "percent": format_number(percent_per_s)}
+	)
+
+
+func describe_pull(distance_px: float) -> String:
+	return pull_format.format({"distance": format_number(distance_px)})
+
+
 func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> String:
 	return seeking_format.format(
 		{"degrees": format_number(turn_deg_per_s), "percent": format_number(speed_price_percent)}
@@ -632,6 +652,7 @@ func validate() -> Array[String]:
 		"crit_shots_after_blink_format": PackedStringArray(["shots"]),
 		"explosion_format": PackedStringArray(["radius", "damage"]),
 		"area_bonus_format": PackedStringArray(["percent"]),
+		"area_penalty_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"move_speed_format": PackedStringArray(["percent"]),
 		"crit_chance_format": PackedStringArray(["percent"]),
@@ -689,6 +710,8 @@ func validate() -> Array[String]:
 		"jump_growth_format": PackedStringArray(["growth", "price"]),
 		"ricochet_format": PackedStringArray(["count", "percent"]),
 		"seeking_format": PackedStringArray(["degrees", "percent"]),
+		"lingering_format": PackedStringArray(["seconds", "percent"]),
+		"pull_format": PackedStringArray(["distance"]),
 	}
 	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
 		if str(element_names.get(kind, "")).strip_edges().is_empty():

@@ -30,6 +30,17 @@ func on_blink() -> void:
 	_blink_crits.on_blink()
 
 
+## Ein Bild des liegenden Bodens (Rune Verweilen): die Takte an `enemies`, dem Zauber zugeordnet.
+## Ohne Boden leer.
+func advance_ground(_delta_ms: float, _enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	return [] as Array[AbilityHit]
+
+
+## Der Boden, der gerade brennt (für die Ansicht); ohne leer.
+func get_ground() -> Array[EmberPuddle]:
+	return [] as Array[EmberPuddle]
+
+
 ## Seelenernte: Wer seit dem letzten Schritt aus der Liste der Gegner fehlt, ist gestorben; jeder
 ## gibt einen Stapel. Die Stapel laufen mit der Zeit ab. Einmal je Bild.
 func track_kills(delta_ms: float, enemies: Array[TargetCandidate]) -> void:

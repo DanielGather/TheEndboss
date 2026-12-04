@@ -12,13 +12,21 @@ extends InstantArenaSpell
 ## nächste: Ein Treffer auf ein falsches bestraft, und zielen lässt sich ein Puls nicht.
 ## Abklingzeit, Salve, Blinkfeuer und Seelenernte je Treffer hält `InstantArenaSpell`; der Radius
 ## wächst mit dem Wirkungsbereich und den Flächen-Zuschlägen der Runen und Schlüsselknoten
-## (`BossFireballBoost.area_factor`). Zustand eines Kampfs.
+## (`BossFireballBoost.area_factor`).
+##
+## Flächen-Runen (Etappe 8): Mit Verweilen bleibt jeder Puls als brennender Boden liegen (Takte
+## mit dem Schaden der Mitte, nie an Käfig, Siegeln oder Kristallen; im Käfig legt der Puls keinen
+## Boden, durch die Wand brennt nichts). Strudel zieht hier niemanden (Boss und Ziele der Arena
+## stehen fest): Jedes Ziel zählt für den Schaden um den Zug näher an der Mitte. Zustand eines
+## Kampfs.
 
 ## Ziele, die in einer Reihenfolge getroffen werden müssen; ein Puls trifft von ihnen nur das
 ## nächste.
 const PUZZLE_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL]
 
 var _config: PulseConfig
+## Der liegende Boden der Rune Verweilen.
+var _ground: EmberPuddleField = EmberPuddleField.new()
 
 
 ## `boost` aus den Runen und Schlüsselknoten, mit dem Element des Pulsschlags als Grundlage.
@@ -68,9 +76,11 @@ func strike(
 		),
 		rng
 	)
+	var shape := _boost.area_shape
 	for index in reached:
 		var hitbox := targets[index].hitbox
 		var gap := _gap_to(origin, targets[index])
+		gap -= shape.get_pull_distance(gap)
 		var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
 		impacts.append(
 			SpellImpact.create(
@@ -80,7 +90,37 @@ func strike(
 			)
 		)
 	_harvest(impacts.size())
+	var is_caged := targets[reached[0]].kind == CombatTarget.Kind.CAGE
+	if shape.ground != null and not is_caged:
+		_ground.spawn_sized(origin, radius, roll.damage, shape.ground, _boost.element)
 	return impacts
+
+
+## Die fälligen Takte des Bodens an Zielen, die er treffen darf (kein Käfig, keine Siegel und
+## Kristalle).
+func advance_ground(
+	delta_ms: float, targets: Array[CombatTarget]
+) -> Array[BossConditions.BurnTick]:
+	var candidates: Array[TargetCandidate] = []
+	for index in targets.size():
+		var target := targets[index]
+		if target.kind == CombatTarget.Kind.CAGE or PUZZLE_KINDS.has(target.kind):
+			continue
+		candidates.append(
+			TargetCandidate.create(str(index), target.hitbox.center, target.hitbox.radius)
+		)
+	var ticks: Array[BossConditions.BurnTick] = []
+	for hit in _ground.advance(delta_ms, candidates):
+		var tick := BossConditions.BurnTick.new()
+		tick.target_id = targets[int(hit.target_id)].target_id
+		tick.damage = hit.amount
+		tick.lifesteal_coefficient = hit.lifesteal_coefficient
+		ticks.append(tick)
+	return ticks
+
+
+func get_ground() -> Array[EmberPuddle]:
+	return _ground.get_puddles()
 
 
 ## Die Indizes der Ziele im Kreis. Sitzt die Figur in einem Käfig, nur dessen Wand (wenn sie in

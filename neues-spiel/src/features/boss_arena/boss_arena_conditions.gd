@@ -121,8 +121,12 @@ func register_hit(target_id: int, hit_damage: float, is_artwork: bool) -> void:
 ## Ein Frame des laufenden Kampfs: Zustände laufen, die fälligen Brand-Takte an Zielen, die es noch
 ## gibt und die gerade nicht abwehren (`deflect_hit`, z. B. immun), kommen zurück (Stelle: oben am
 ## Ziel). Zustände verschwundener Ziele fallen weg; die des Bosses bleiben, auch wenn er gerade
-## nicht zu treffen ist (dann brennt er ohne Schaden weiter).
-func advance(delta_ms: float, targets: Array[CombatTarget]) -> Array[BossConditions.BurnTick]:
+## nicht zu treffen ist (dann brennt er ohne Schaden weiter). `ground_ticks` (der liegende Boden der
+## Rune Verweilen) kommen mit dem Faktor von Spröde dazu und laufen danach wie Brand-Takte: kein
+## Treffer, kein Zustand.
+func advance(
+	delta_ms: float, targets: Array[CombatTarget], ground_ticks: Array[BossConditions.BurnTick] = []
+) -> Array[BossConditions.BurnTick]:
 	var kept_ids: Array[int] = [BossCharacter.BOSS_TARGET_ID]
 	var tops: Dictionary[int, Vector2] = {}
 	for target in targets:
@@ -132,7 +136,11 @@ func advance(delta_ms: float, targets: Array[CombatTarget]) -> Array[BossConditi
 			_show_boss_changes(target.hitbox.center)
 	_conditions.forget_all_except(kept_ids)
 	var due: Array[BossConditions.BurnTick] = []
-	for tick in _conditions.advance(delta_ms):
+	var all_ticks := _conditions.advance(delta_ms)
+	for ground_tick in ground_ticks:
+		ground_tick.damage *= _conditions.get_hit_factor(ground_tick.target_id, false)
+		all_ticks.append(ground_tick)
+	for tick in all_ticks:
 		if not tops.has(tick.target_id):
 			continue
 		tick.position = tops[tick.target_id]

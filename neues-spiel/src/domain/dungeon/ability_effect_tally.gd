@@ -120,6 +120,8 @@ var status_power_bonus_percent: float = 0.0
 var chain_shape: ChainShape = ChainShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
+## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
+var area_shape: AreaShape = AreaShape.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -143,9 +145,11 @@ static func from_effects(
 
 
 ## Hält Abklingzeit, zusätzliche Projektile und den Schaden in den Grenzen
-## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen).
+## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen, die Fläche seit ihren
+## Radius-Preisen).
 func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
+	area_bonus_percent = maxf(area_bonus_percent, (limits.min_area_factor - 1.0) * 100.0)
 	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
 	_min_damage_factor = limits.min_damage_factor
 	max_additional_projectiles = limits.max_additional_projectiles
@@ -322,6 +326,18 @@ func set_seeking(turn_deg_per_s: float) -> void:
 	projectile_course.seek_turn_deg_per_s = maxf(
 		projectile_course.seek_turn_deg_per_s, turn_deg_per_s
 	)
+
+
+## Verweilen: Es gilt der längste Boden.
+func set_lingering(ground: FirePuddleParams) -> void:
+	var current := area_shape.ground
+	if current == null or ground.duration_ms > current.duration_ms:
+		area_shape.ground = ground
+
+
+## Strudel: Die Züge addieren sich.
+func add_pull(pull_px: float) -> void:
+	area_shape.pull_px += pull_px
 
 
 func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:

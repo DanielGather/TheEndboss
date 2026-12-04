@@ -1,12 +1,22 @@
 extends GutTest
 
-# Neu (PRD Kettenblitz/Pulsschlag 6, Etappe 7): die Runen für Kette und Geschosse im Runen-Katalog.
+# Neu (PRD Kettenblitz/Pulsschlag 6, Etappe 7): die Runen für Kette und Geschosse im Runen-Katalog,
+# seit Etappe 8 auch die für Flächen und Auren.
 # Erwartete Werte aus der Tabelle in PRD 6 (Gabelblitz: Abklingzeit bewusst +20 / +15 / +25 % statt
 # +15 / +20 / +25 %, damit Stufe 2 besser ist als Stufe 1; NOTES).
 
 const CATALOG_PATH: String = "res://src/config/runes/rune_catalog.tres"
 const SPELL_RUNE_IDS: Array[StringName] = [
-	&"branching", &"fork_strike", &"surge", &"ricochet", &"seeking"
+	&"branching",
+	&"fork_strike",
+	&"surge",
+	&"ricochet",
+	&"seeking",
+	&"lens",
+	&"expansion",
+	&"lingering",
+	&"pulsing",
+	&"vortex",
 ]
 
 var _catalog: RuneCatalog
@@ -71,3 +81,35 @@ func test_the_projectile_course_runes_bounce_and_seek() -> void:
 	var expected_speeds: Array[float] = [0.75, 0.8, 0.85]
 	for index in expected_speeds.size():
 		assert_almost_eq(speeds[index], expected_speeds[index], 0.0001)
+
+
+# Etappe 8: die Runen für Flächen und Auren, Werte aus der Tabelle in PRD 6.
+func test_the_area_runes_change_damage_radius_cooldown_ground_and_pull() -> void:
+	var damage: Array[float] = []
+	var areas: Array[float] = []
+	var cooldowns: Array[float] = []
+	var durations: Array[float] = []
+	var pulls: Array[float] = []
+	for level: int in [1, 2, 3]:
+		damage.append(_tally(&"lens", level).damage_bonus_percent)
+		assert_eq(_tally(&"lens", level).area_bonus_percent, -25.0)
+		areas.append(_tally(&"expansion", level).area_bonus_percent)
+		cooldowns.append(_tally(&"pulsing", level).cooldown_multiplier)
+		assert_eq(_tally(&"pulsing", level).area_bonus_percent, -20.0)
+		durations.append(_tally(&"lingering", level).area_shape.ground.duration_ms)
+		pulls.append(_tally(&"vortex", level).area_shape.pull_px)
+	assert_eq(damage, [25.0, 35.0, 45.0] as Array[float])
+	assert_eq(areas, [30.0, 45.0, 60.0] as Array[float])
+	var expected_cooldowns: Array[float] = [0.75, 0.65, 0.55]
+	for index in expected_cooldowns.size():
+		assert_almost_eq(cooldowns[index], expected_cooldowns[index], 0.0001)
+	assert_eq(durations, [2000.0, 3000.0, 4000.0] as Array[float])
+	assert_eq(pulls, [30.0, 45.0, 60.0] as Array[float])
+	var expansion := _catalog.get_support_rune(&"expansion")
+	assert_eq(expansion.damage_cost_percent_by_level, [15.0, 20.0, 25.0] as Array[float])
+	var vortex := _catalog.get_support_rune(&"vortex")
+	assert_eq(vortex.cooldown_cost_percent_by_level, [10.0, 10.0, 10.0] as Array[float])
+	for rune_id: StringName in [&"lens", &"lingering", &"pulsing"]:
+		var rune := _catalog.get_support_rune(rune_id)
+		assert_eq(rune.damage_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)
+		assert_eq(rune.cooldown_cost_percent_by_level, [0.0, 0.0, 0.0] as Array[float], rune_id)

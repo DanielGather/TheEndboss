@@ -73,6 +73,19 @@ func advance(delta_ms: float) -> void:
 	_soul_harvest.advance(delta_ms)
 
 
+## Ein Frame des liegenden Bodens (Rune Verweilen): die fälligen Takte an `targets` (Ziel und
+## Schaden; die Stelle setzt die Arena). Ohne Boden leer.
+func advance_ground(
+	_delta_ms: float, _targets: Array[CombatTarget]
+) -> Array[BossConditions.BurnTick]:
+	return [] as Array[BossConditions.BurnTick]
+
+
+## Der Boden, der gerade brennt (für die Ansicht); ohne leer.
+func get_ground() -> Array[EmberPuddle]:
+	return [] as Array[EmberPuddle]
+
+
 ## Setzt die Features der Schlüsselknoten und Runen (beim Erzeugen der Unterklasse).
 func _use_boost(boost: BossFireballBoost) -> void:
 	_boost = boost

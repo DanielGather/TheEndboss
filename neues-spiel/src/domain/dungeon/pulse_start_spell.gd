@@ -4,11 +4,17 @@ extends InstantStartSpell
 ## um die Figur, sobald ein Gegner in seinem Radius ist, im Takt der Basisklasse (Abklingzeit,
 ## Salve). Ein Puls würfelt EINEN Schaden mit Krit und trifft jeden Gegner im Kreis, in der Mitte
 ## voll, zum Rand hin weniger (`PulseWave`); alle Treffer tragen das Krit-Flag des Pulses.
-## Blinkfeuer und Seelenernte zählt `InstantStartSpell`. Zustand eines Laufs.
+## Blinkfeuer und Seelenernte zählt `InstantStartSpell`.
+##
+## Flächen-Runen (Etappe 8): Mit Verweilen bleibt jeder Puls als brennender Boden liegen (so groß
+## wie der Puls, Takte mit dem Schaden der Mitte); mit Strudel zieht er jeden getroffenen Gegner
+## zur Mitte (`AbilityHit.push`, die Welt verschiebt ihn nach dem Treffer). Zustand eines Laufs.
 
 var _config: PulseConfig
 ## Der letzte Puls (Mitte, Radius, Treffer), für die Anzeige; `null` vor dem ersten.
 var _last_pulse: AreaPulse = null
+## Der liegende Boden der Rune Verweilen.
+var _ground: EmberPuddleField = EmberPuddleField.new()
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -67,15 +73,29 @@ func strike(
 	var reached := _find_reached(origin, enemies, radius)
 	if not reached.is_empty():
 		var roll := FireballDamage.roll_fireball_damage(_take_roll_stats(stats), rng)
+		var shape := stats.area_shape
 		for enemy in reached:
-			var factor := PulseWave.get_damage_factor(
-				PulseWave.get_gap(origin, enemy.position, enemy.radius),
-				radius,
-				_config.edge_damage_percent
-			)
-			hits.append(AbilityHit.create(enemy.id, roll.damage * factor, roll.is_crit))
+			var gap := PulseWave.get_gap(origin, enemy.position, enemy.radius)
+			var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
+			var hit := AbilityHit.create(enemy.id, roll.damage * factor, roll.is_crit)
+			var to_center := origin - enemy.position
+			if not to_center.is_zero_approx():
+				hit.push = to_center.normalized() * shape.get_pull_distance(gap)
+			hits.append(hit)
+		if shape.ground != null:
+			_ground.spawn_sized(origin, radius, roll.damage, shape.ground, stats.element)
 	_last_pulse = AreaPulse.create(origin, radius, hits)
 	return _attribute(hits, stats)
+
+
+## Ein Bild des liegenden Bodens: die fälligen Takte (`is_burn`, mit dem Element, das der Boden
+## beim Puls bekam), dem Pulsschlag zugeordnet.
+func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	return AbilityHit.attribute_all(_ground.advance(delta_ms, enemies), get_source_id())
+
+
+func get_ground() -> Array[EmberPuddle]:
+	return _ground.get_puddles()
 
 
 ## Der letzte Puls (Mitte, Radius, Treffer); `null` vor dem ersten.

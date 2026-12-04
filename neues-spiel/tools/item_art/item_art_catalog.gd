@@ -57,6 +57,11 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"surge",
 	"ricochet",
 	"seeking",
+	"lens",
+	"expansion",
+	"lingering",
+	"pulsing",
+	"vortex",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -354,6 +359,17 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.82, 0.85, 0.9)
 		"seeking":
 			return Color(0.15, 0.8, 0.62)
+		# Runen für Flächen und Auren (Etappe 8): Sand, Bronze, Lachs, Karminrosa, Stahlblau.
+		"lens":
+			return Color(0.98, 0.82, 0.55)
+		"expansion":
+			return Color(0.66, 0.46, 0.3)
+		"lingering":
+			return Color(1.0, 0.6, 0.5)
+		"pulsing":
+			return Color(0.86, 0.1, 0.45)
+		"vortex":
+			return Color(0.42, 0.55, 0.78)
 	return Color(0.5, 0.52, 0.58)
 
 

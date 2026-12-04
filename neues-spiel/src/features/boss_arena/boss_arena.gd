@@ -474,8 +474,8 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_update_life(delta_ms)
 	_advance_artwork(delta_ms)
 	_advance_boss(delta_ms)
-	_caster.advance(delta_ms, _space.get_play_rect(), _get_targets())
-	for tick in _conditions.advance(delta_ms, _get_targets()):
+	var ground_ticks := _caster.advance(delta_ms, _space.get_play_rect(), _get_targets())
+	for tick in _conditions.advance(delta_ms, _get_targets(), ground_ticks):
 		var tick_roll := DamageRoll.create(tick.damage, false)
 		_deal_damage(tick.position, tick_roll, tick.lifesteal_coefficient, tick.target_id, true)
 	if Input.is_action_pressed(&"fire") and _is_fighting():

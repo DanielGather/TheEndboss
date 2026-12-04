@@ -77,9 +77,9 @@ func test_every_rune_has_a_picture_of_one_cell() -> void:
 	var rune_ids := _content.runes.get_item_ids()
 
 	# 3 Fertigkeits-Runen (seit PRD Kettenblitz/Pulsschlag 5.1 und 5.2 Kettenblitz und Pulsschlag)
-	# und 14 Unterstützungs-Runen (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit
-	# PRD Kettenblitz/Pulsschlag 6 mit den fünf Runen für Kette und Geschosse) in je 3 Stufen.
-	assert_eq(rune_ids.size(), 3 + 14 * 3)
+	# und 19 Unterstützungs-Runen (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit
+	# PRD Kettenblitz/Pulsschlag 6 mit den zehn Runen für Kette, Geschosse und Flächen) in je 3 Stufen.
+	assert_eq(rune_ids.size(), 3 + 19 * 3)
 	for rune_item_id in rune_ids:
 		var icon_def := _icons.get_icon(_content.runes.get_item(rune_item_id).icon_ref)
 		assert_not_null(icon_def, rune_item_id)

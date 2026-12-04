@@ -24,6 +24,8 @@ var _rng: RandomNumberGenerator
 var _pending_strikes: Array[PendingStrike] = []
 ## Optik und Töne eines Zaubers ohne Flug (`null` beim Feuerball, der seine Szene hat).
 var _fx: StartSpellFx = null
+## Der liegende Boden der Rune Verweilen (`null` beim Feuerball, dessen Pfützen seine Szene zeigt).
+var _ground_view: EmberPuddlesView = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -58,6 +60,9 @@ static func create(
 	if caster._fx != null:
 		view.add_child(caster._fx)
 		caster._fx.put_ground_at(_ground_z_of(caster.spell.get_ability_id(), content.abilities))
+	if caster.spell is InstantStartSpell:
+		caster._ground_view = EmberPuddlesView.new()
+		view.add_child(caster._ground_view)
 	if behaviors.actives != null:
 		behaviors.actives.start_spell_source = caster.spell.get_source_id()
 	return caster
@@ -153,13 +158,16 @@ func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: Target
 	_pending_strikes.append(strike)
 
 
-## Seelenernte eines Zaubers ohne Flug und seine freigegebenen Würfe; leer beim Feuerball.
+## Seelenernte eines Zaubers ohne Flug, sein liegender Boden (Rune Verweilen) und seine
+## freigegebenen Würfe; leer beim Feuerball.
 func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	var instant := spell as InstantStartSpell
 	if instant == null:
 		return hits
 	instant.track_kills(delta_ms, targets)
+	hits.append_array(instant.advance_ground(delta_ms, targets))
+	_ground_view.show_puddles(instant.get_ground())
 	var strikes := _pending_strikes
 	_pending_strikes = []
 	if _fx != null:

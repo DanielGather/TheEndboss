@@ -37,12 +37,18 @@ func spawn(
 	puddle.afterglow = growth.afterglow if growth != null else null
 
 
-## Legt eine Pfütze mit eigenem Radius an (Lavafeld des Glutkraters: Radius aus dem Meteor; der
-## `radius_px` von `spec` gilt dann nicht). Ohne Flächenbrand.
+## Legt eine Pfütze mit eigenem Radius an (Lavafeld des Glutkraters: Radius aus dem Meteor; Boden
+## der Rune Verweilen: Radius des Pulses; der `radius_px` von `spec` gilt dann nicht). Ohne
+## Flächenbrand; `element` ist das Element ihrer Takte.
 func spawn_sized(
-	puddle_position: Vector2, radius_px: float, hit_damage: float, spec: FirePuddleParams
+	puddle_position: Vector2,
+	radius_px: float,
+	hit_damage: float,
+	spec: FirePuddleParams,
+	element: Element.Kind = Element.Kind.FIRE
 ) -> void:
-	_add(puddle_position, radius_px, hit_damage * spec.damage_percent / 100.0, spec)
+	var puddle := _add(puddle_position, radius_px, hit_damage * spec.damage_percent / 100.0, spec)
+	puddle.element = element
 
 
 func _add(
@@ -158,7 +164,7 @@ func _tick(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[Abilit
 			continue
 		var hit := AbilityHit.create(target.id, puddle.damage_per_tick)
 		hit.is_burn = true
-		hit.element = Element.Kind.FIRE
+		hit.element = puddle.element
 		hit.lifesteal_coefficient = puddle.lifesteal_coefficient
 		hits.append(hit)
 	return hits

@@ -34,6 +34,8 @@ var _actives: ArtworkActives = null
 var _pending_strikes: Array[PendingStrike] = []
 ## Optik und Töne eines Zaubers ohne Flug (`null` beim Feuerball, den die Waffe zeigt).
 var _fx: StartSpellFx = null
+## Der liegende Boden der Rune Verweilen (`null` beim Feuerball).
+var _ground_view: EmberPuddlesView = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -60,6 +62,10 @@ static func create(
 	if caster._fx != null:
 		caster._fx.put_above_targets()
 		caster.add_child(caster._fx)
+	if caster._spell is InstantArenaSpell:
+		caster._ground_view = EmberPuddlesView.new()
+		caster._ground_view.z_offset = 1
+		caster.add_child(caster._ground_view)
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)
 	weapon.fireball_missed.connect(caster.missed.emit)
@@ -118,11 +124,20 @@ func launch_at(aim_point: Vector2) -> void:
 
 
 ## Ein Frame: Abklingzeit und alles, was der Zauber in der Luft hat (`targets` leer: nichts zu
-## treffen).
-func advance(delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]) -> void:
+## treffen). Gibt die Takte seines liegenden Bodens zurück (Rune Verweilen); was sie anrichten,
+## entscheidet die Arena wie bei Brand-Takten.
+func advance(
+	delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]
+) -> Array[BossConditions.BurnTick]:
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
 	_release_strikes(targets)
+	var instant := _spell as InstantArenaSpell
+	if instant == null:
+		return [] as Array[BossConditions.BurnTick]
+	var ground_ticks := instant.advance_ground(delta_ms, targets)
+	_ground_view.show_puddles(instant.get_ground())
+	return ground_ticks
 
 
 ## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch).

@@ -23,6 +23,9 @@ var spec: FirePuddleParams
 var afterglow: AfterglowEffect = null
 ## Der Treffer, der sie gelegt hat (Schaden).
 var hit_damage: float = 0.0
+## Das Element ihrer Takte: Feuer, außer der Boden der Rune Verweilen liegt unter einem Zauber mit
+## anderem Element (Wechsel-Rune).
+var element: Element.Kind = Element.Kind.FIRE
 
 
 ## Wie viel ihrer Zeit noch übrig ist (1 = frisch, 0 = vorbei).

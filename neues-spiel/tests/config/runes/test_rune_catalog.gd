@@ -19,11 +19,26 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"surge",
 	&"ricochet",
 	&"seeking",
+	&"lens",
+	&"expansion",
+	&"lingering",
+	&"pulsing",
+	&"vortex",
 ]
-## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7): Sie zählen vorerst
-## nicht zur Spielerstärke und fallen erst ab Etappe 9 als Beute.
+## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7) und für Flächen und
+## Auren (Etappe 8): Sie zählen vorerst nicht zur Spielerstärke und fallen erst ab Etappe 9 als
+## Beute.
 const SPELL_RUNE_IDS: Array[StringName] = [
-	&"branching", &"fork_strike", &"surge", &"ricochet", &"seeking"
+	&"branching",
+	&"fork_strike",
+	&"surge",
+	&"ricochet",
+	&"seeking",
+	&"lens",
+	&"expansion",
+	&"lingering",
+	&"pulsing",
+	&"vortex",
 ]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
@@ -112,7 +127,7 @@ func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
 	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
 
 
-func test_there_are_fourteen_support_runes_with_three_levels() -> void:
+func test_there_are_nineteen_support_runes_with_three_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)

@@ -12,7 +12,9 @@ extends RefCounted
 ## ebenso Frostwechsel (Schneeflocke), Blitzwechsel (Blitz), Kettenblitz (springender Blitz) und
 ## Pulsschlag (Wellen um einen Kern), dazu Verzweigung (ein Strang, drei Äste), Gabelblitz (Blitz,
 ## der sich am Einschlag gabelt), Überspannung (steigender Zickzack mit Pfeil), Abpraller (Bahn, die
-## an einer Wand umkehrt) und Zielsuche (gebogener Pfeil auf ein Ziel).
+## an einer Wand umkehrt) und Zielsuche (gebogener Pfeil auf ein Ziel), dazu Sammellinse (Linse, die
+## Strahlen bündelt), Ausdehnung (Ring mit Pfeilen nach außen), Verweilen (Flammen auf dem Boden),
+## Pulsieren (Herzschlag) und Strudel (Spirale).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -215,6 +217,98 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([LINE, -11, -9, 7, 0, -11, 9]),
 				PackedFloat32Array([LINE, -6, 11, -11, 9, -8, 4]),
 				PackedFloat32Array([DOT, -11, -9, 2.4]),
+			]
+		"lens":
+			return [
+				PackedFloat32Array([LINE, -6, -12, -2, -6, -1, 0, -2, 6, -6, 12]),
+				PackedFloat32Array([LINE, -6, -12, -10, -6, -11, 0, -10, 6, -6, 12]),
+				PackedFloat32Array([LINE, -1, -6, 10, 0]),
+				PackedFloat32Array([LINE, -1, 0, 10, 0]),
+				PackedFloat32Array([LINE, -1, 6, 10, 0]),
+				PackedFloat32Array([DOT, 10, 0, 2.4]),
+			]
+		"expansion":
+			return [
+				PackedFloat32Array([DOT, 0, 0, 2.4]),
+				PackedFloat32Array([RING, 0, 0, 6]),
+				PackedFloat32Array([LINE, 9, 0, 13, 0]),
+				PackedFloat32Array([LINE, 11, -2.5, 13, 0, 11, 2.5]),
+				PackedFloat32Array([LINE, -9, 0, -13, 0]),
+				PackedFloat32Array([LINE, -11, -2.5, -13, 0, -11, 2.5]),
+				PackedFloat32Array([LINE, 0, 9, 0, 13]),
+				PackedFloat32Array([LINE, -2.5, 11, 0, 13, 2.5, 11]),
+				PackedFloat32Array([LINE, 0, -9, 0, -13]),
+				PackedFloat32Array([LINE, -2.5, -11, 0, -13, 2.5, -11]),
+			]
+		"lingering":
+			return [
+				PackedFloat32Array([LINE, -12, 10, 12, 10]),
+				PackedFloat32Array([LINE, -8, 8, -10, 3, -7, -2, -6, 3, -4, 8]),
+				PackedFloat32Array([LINE, -2, 8, -4, 0, 0, -9, 3, 0, 1, 8]),
+				PackedFloat32Array([LINE, 4, 8, 5, 2, 8, -2, 9, 3, 8, 8]),
+			]
+		"pulsing":
+			return [
+				PackedFloat32Array([LINE, -12, 0, -6, 0, -4, -4, -1, 8, 2, -10, 5, 4, 7, 0, 12, 0]),
+			]
+		"vortex":
+			return [
+				PackedFloat32Array(
+					[
+						LINE,
+						1.5,
+						0.0,
+						1.8,
+						0.7,
+						1.6,
+						1.6,
+						1.1,
+						2.5,
+						0.0,
+						3.2,
+						-1.4,
+						3.3,
+						-2.8,
+						2.8,
+						-4.1,
+						1.7,
+						-4.8,
+						0.0,
+						-4.9,
+						-2.0,
+						-4.0,
+						-4.0,
+						-2.3,
+						-5.6,
+						-0.0,
+						-6.5,
+						2.6,
+						-6.4,
+						5.2,
+						-5.2,
+						7.2,
+						-3.0,
+						8.2,
+						-0.0,
+						7.9,
+						3.3,
+						6.4,
+						6.4,
+						3.6,
+						8.7,
+						0.0,
+						9.8,
+						-3.9,
+						9.5,
+						-7.5,
+						7.5,
+						-10.2,
+						4.2,
+						-11.5,
+						0.0
+					]
+				),
+				PackedFloat32Array([DOT, 0, 0, 2]),
 			]
 		"seeking":
 			return [
