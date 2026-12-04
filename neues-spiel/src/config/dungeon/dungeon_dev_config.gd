@@ -63,6 +63,11 @@ extends Resource
 ## eingefroren).
 @export var dev_condition_chill: float = 50.0
 
+@export_group("Dev-Panel: Start-Zauber")
+## Knopf: mitten im Lauf zum gewählten Start-Zauber wechseln (PRD Kettenblitz/Pulsschlag 8); die
+## Auswahl nennt die Fertigkeits-Runen.
+@export var start_spell_button_text: String = "Start-Zauber wechseln"
+
 @export_group("Dev-Panel: Beute")
 ## Knopf: ein Schatz-Goblin sofort, an der Ecke am weitesten von der Figur.
 @export var goblin_button_text: String = "Schatz-Goblin jetzt"
@@ -146,6 +151,7 @@ func validate() -> Array[String]:
 		"ghostfire_button_text",
 		"magnet_spawn_button_text",
 		"magnet_pull_button_text",
+		"start_spell_button_text",
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)

@@ -31,8 +31,10 @@ static func get_hidden_names(save_data: SaveData, game_content: GameContent) -> 
 	return names
 
 
-## Die Namen der Unterstützungs-Runen, von denen der Spieler noch keine hatte (auf keiner Stufe).
-## Eine Rune zählt als gefunden, sobald sie einmal im Besitz lag oder in einem Stab steckt.
+## Die Namen der Runen, von denen der Spieler noch keine hatte (Unterstützungs-Runen auf keiner
+## Stufe). Eine Rune zählt als gefunden, sobald sie einmal im Besitz lag oder in einem Stab steckt.
+## Fertigkeits-Runen ohne Boss als Quelle (der Feuerball liegt jedem Spielstand bei) sind nie
+## verdeckt.
 static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent) -> Array[String]:
 	var names: Array[String] = []
 	if game_content.runes == null:
@@ -41,6 +43,7 @@ static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent
 	var socketed: Dictionary[StringName, bool] = {}
 	var staff_runes := save_data.meta_progression.staff_runes
 	for instance_id in staff_runes.sets:
+		socketed[staff_runes.sets[instance_id].skill_rune_id] = true
 		for slot_index in staff_runes.sets[instance_id].supports:
 			socketed[staff_runes.sets[instance_id].supports[slot_index].rune_id] = true
 	for rune in game_content.runes.support_runes:
@@ -49,6 +52,11 @@ static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent
 			is_found = is_found or found.has(RuneItemDef.support_item_id(rune.id, level))
 		if not is_found:
 			names.append(rune.display_name)
+	for skill_rune in game_content.runes.skill_runes:
+		if skill_rune.first_victory_boss_id.is_empty() or socketed.has(skill_rune.id):
+			continue
+		if not found.has(RuneItemDef.skill_item_id(skill_rune.id)):
+			names.append(skill_rune.display_name)
 	return names
 
 

@@ -2,7 +2,9 @@ class_name RuneInfoBuilder
 extends RefCounted
 ## Die Seite „Stäbe und Runen“ im Regeln-Fenster und in der Enzyklopädie (Regel 12, PRD
 ## Stäbe/Runen/Passivbaum 10): die Grundregeln, jeder Stab mit Runenplätzen und Eigenschaft, die
-## Fertigkeits-Runen, jede Unterstützungs-Rune mit Wirkung und Preis je Stufe, und die Begriffe.
+## Fertigkeits-Runen (je Zauber Verhalten im Dungeon und im Boss-Kampf, Tags, passende Runen), was
+## vom Bestand mit welchem Zauber wirkt (PRD Kettenblitz/Pulsschlag 4.4 und 8), jede
+## Unterstützungs-Rune mit Wirkung und Preis je Stufe, und die Begriffe.
 ## Jeder Stab und jede Rune hat einen eigenen Abschnitt unter seinem Namen, damit die Enzyklopädie
 ## noch nicht Gefundenes als „???“ verdecken kann. Texte aus der `RuneUiConfig`, Zahlen aus den
 ## Configs.
@@ -29,13 +31,13 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 	for item in game_content.items:
 		if item is StaffItemDef:
 			sections.append(_build_staff(item as StaffItemDef, game_content, ui))
-	var skills := InfoSection.create(ui.info_skill_runes_heading, InfoSection.Category.RUNES)
 	for skill_rune in catalog.skill_runes:
-		var skill_text := ui.info_skill_line_format.format(
-			{"name": skill_rune.display_name, "description": skill_rune.description}
-		)
-		skills.add(InfoLine.create(skill_text).with_swatch(skill_rune.accent_color))
-	sections.append(skills)
+		sections.append(_build_skill(skill_rune, game_content, ui))
+	var fit := InfoSection.create(ui.info_fit_heading, InfoSection.Category.RUNES)
+	fit.with_heading_color(ui.accent_color)
+	for fit_line in ui.info_fit_lines:
+		fit.add(InfoLine.create(fit_line))
+	sections.append(fit)
 	for rune in catalog.support_runes:
 		sections.append(_build_rune(rune, game_content, ui))
 	var terms := InfoSection.create(ui.info_terms_heading, InfoSection.Category.RUNES)
@@ -92,6 +94,54 @@ static func _build_staff(
 	else:
 		section.add(InfoLine.create(trait_text).with_color(staff.accent_color))
 	return section
+
+
+## Eine Fertigkeits-Rune unter ihrem Namen in ihrer Akzentfarbe: was sie tut, wie im Dungeon und im
+## Boss-Kampf (Zahlen aus der Config des Zaubers), ihre Tags und die passenden Unterstützungs-Runen
+## (dieselbe Prüfung wie im Stab).
+static func _build_skill(
+	skill_rune: SkillRuneDef, game_content: GameContent, ui: RuneUiConfig
+) -> InfoSection:
+	var section := InfoSection.create(skill_rune.display_name, InfoSection.Category.RUNES)
+	section.with_heading_color(skill_rune.accent_color)
+	section.add(InfoLine.create(ui.info_skill_kind_text).with_swatch(skill_rune.accent_color))
+	section.add(InfoLine.create(skill_rune.description))
+	var placeholders := _skill_placeholders(skill_rune, game_content)
+	var dungeon_text := skill_rune.dungeon_text.format(placeholders)
+	section.add(InfoLine.create(ui.info_skill_dungeon_format.format({"text": dungeon_text})))
+	var boss_text := skill_rune.boss_text.format(placeholders)
+	section.add(InfoLine.create(ui.info_skill_boss_format.format({"text": boss_text})))
+	var tags: int = game_content.dungeon.abilities.get_ability_tags().get(skill_rune.ability_id, 0)
+	section.add(InfoLine.create(ui.info_skill_tags_format.format({"tags": ui.describe_tags(tags)})))
+	var fitting: PackedStringArray = []
+	for rune in game_content.runes.support_runes:
+		if RuneTexts.fits_skill(rune, skill_rune, game_content):
+			fitting.append(rune.display_name)
+	var fitting_text := ui.info_skill_fitting_format.format(
+		{"count": str(fitting.size()), "names": ui.info_name_separator.join(fitting)}
+	)
+	section.add(InfoLine.create(fitting_text))
+	return section
+
+
+## Die Zahlen für die Texte der Fertigkeits-Runen aus den Configs der Zauber.
+static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameContent) -> Dictionary:
+	var abilities := game_content.dungeon.abilities
+	var spell := abilities.get_start_spell_def(skill_rune.ability_id)
+	var chain := abilities.chain_lightning
+	var pulse := abilities.pulse
+	return {
+		"cooldown": RuneTexts.format_number(spell.base_cooldown_ms / 1000.0),
+		"damage_percent": str(roundi(spell.base_damage_factor * RuneTexts.PERCENT)),
+		"range": str(roundi(spell.base_range_px)),
+		"jumps": str(chain.jump_count),
+		"jump_radius": str(roundi(chain.jump_radius_px)),
+		"jump_percent": RuneTexts.format_number(chain.jump_damage_percent),
+		"repeat_percent": RuneTexts.format_number(chain.repeat_damage_percent),
+		"aim_width": str(roundi(chain.aim_width_px)),
+		"radius": str(roundi(pulse.base_radius_px)),
+		"edge_percent": RuneTexts.format_number(pulse.edge_damage_percent),
+	}
 
 
 ## Eine Unterstützungs-Rune: wozu sie passt und was sie je Stufe tut und kostet.

@@ -54,6 +54,13 @@ func test_a_skill_rune_is_sold_only_after_the_first_victory_over_its_boss() -> v
 	var records := fresh.boss_records.duplicate()
 	records["warlock"] = BossRecord.create(1, 1, 60000, 1, "0.1.8", 1)
 	var won := fresh.with_boss_records(records)
+	# Etappe 10: Solange die Rune geschuldet ist (Lager voll), verkauft der Händler sie nicht; sie
+	# kommt geschenkt. Gekauft wird sie, nachdem sie einmal da war (verkauft oder eingeschmolzen).
+	var owed := ShopPurchase.plan_purchase(won, _offer("skill_rune_chain_lightning"), _content)
+	assert_eq(owed.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(owed.message, "Kommt geschenkt, sobald Platz ist.")
+	var had_it := SaveFixture.with_materials(won, {"skill_rune_chain_lightning": 1}, _content)
+	won = FoundItems.record(had_it, _content).with_holdings(won.holdings)
 
 	var after := _buy(won, "skill_rune_chain_lightning")
 	assert_eq(after.holdings.count_of("skill_rune_chain_lightning"), 1)

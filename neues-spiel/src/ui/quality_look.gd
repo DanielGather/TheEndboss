@@ -61,3 +61,6 @@ func _append_effect_lines(effect_id: String, game_content: GameContent) -> void:
 		game_content.quality_config.tooltip_effect_format.format({"effect": effect.display_name})
 	)
 	lines.append(effect.describe())
+	var limit := SpellFit.describe_artwork_limit(effect, game_content)
+	if not limit.is_empty():
+		lines.append(limit)

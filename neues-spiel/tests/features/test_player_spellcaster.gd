@@ -383,3 +383,26 @@ func test_with_life_spring_in_the_staff_the_regeneration_heals_half() -> void:
 	assert_gt(regen, 0.0)
 	assert_lt(effect.regen_heal_factor, 1.0)
 	assert_almost_eq(arena._hp_regen, regen * effect.regen_heal_factor, 0.0001)
+
+
+# PRD Kettenblitz/Pulsschlag 7, Etappe 10: Der Boden von Verweilen liegt im Boss-Kampf direkt über
+# dem Boden der Arena, unter der Figur und dem Übungsziel (vorher halbdurchsichtig über der Figur).
+func test_the_ground_of_lingering_lies_below_the_figure() -> void:
+	var arena := build_arena()
+	var config := load(PULSE_PATH) as PulseConfig
+	var no_effects: Array[AbilityUpgradeEffect] = []
+	var spell := PulseArenaSpell.create(
+		config, BossFireballBoost.from_effects(no_effects, null, 0.0, Element.Kind.FIRE)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	weapon_of(arena).add_sibling(caster)
+	# Die Arena hat ihr Spiegelbild schon mit derselben Waffe verbunden.
+	arena._actives.mirror_shot_requested.disconnect(weapon_of(arena).launch_echo)
+
+	caster.attach(null, arena._actives)
+
+	var world := player_of(arena).get_parent()
+	assert_same(caster._ground_view.get_parent(), world)
+	assert_eq(caster._ground_view.get_index(), 1, "direkt über dem Boden der Arena")
+	assert_lt(caster._ground_view.get_index(), player_of(arena).get_index())
+	assert_lt(caster._ground_view.get_index(), arena._practice_target.get_index())

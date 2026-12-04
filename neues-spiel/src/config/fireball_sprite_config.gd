@@ -47,6 +47,11 @@ const IMPACT_CLIP_NAME: StringName = &"impact"
 ## (impact.maxConcurrent): 40.
 @export var impact_max_concurrent: int = 40
 
+@export_group("Runen-Bahnen")
+## Wie Abpraller und Zielsuche am Geschoss aussehen (Funke am Abprallpunkt, gebogener Schweif, PRD
+## Kettenblitz/Pulsschlag 7); leer = nichts davon zu sehen.
+@export var course_look: ProjectileCourseLook
+
 @export_group("Debug")
 ## Farbe des Trefferkreises des Feuerballs (Action `debug_toggle`, nur im Debug-Build). Referenzwert
 ## (debug.hitboxColor): 0xffa500.
@@ -75,6 +80,9 @@ func validate() -> Array[String]:
 	if effect_look != null:
 		for look_problem in effect_look.validate():
 			problems.append("effect_look: %s" % look_problem)
+	if course_look != null:
+		for course_problem in course_look.validate():
+			problems.append("course_look: %s" % course_problem)
 	return problems
 
 

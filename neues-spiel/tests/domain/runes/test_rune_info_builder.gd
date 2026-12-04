@@ -137,8 +137,11 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 	var hidden := FoundItems.get_hidden_rune_names(fresh, _content)
 
 	# 24 Unterstützungs-Runen (seit PRD Kettenblitz/Pulsschlag 6 mit den Runen für Kette, Geschosse,
-	# Flächen und den Tausch-Runen).
-	assert_eq(hidden.size(), 24)
+	# Flächen und den Tausch-Runen) und seit Etappe 10 die zwei Fertigkeits-Runen aus Boss-Siegen.
+	assert_eq(hidden.size(), 26)
+	assert_true(hidden.has("Kettenblitz"))
+	assert_true(hidden.has("Pulsschlag"))
+	assert_false(hidden.has("Feuerball"), "liegt jedem Spielstand bei")
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Strudel"))
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Durchbohren"))
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Zielsuche"))
@@ -164,4 +167,73 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 22)
+	assert_eq(hidden.size(), 24)
+
+
+# PRD Kettenblitz/Pulsschlag 8, Etappe 10: Eine Fertigkeits-Rune zählt als gefunden, sobald sie
+# einmal im Besitz lag oder in einem Stab steckt; sonst ist sie in der Enzyklopädie verdeckt.
+func test_a_skill_rune_once_owned_or_socketed_is_no_longer_hidden() -> void:
+	var with_rune := SaveFixture.with_materials(
+		SaveData.create_new(_content), {RuneItemDef.skill_item_id(&"chain_lightning"): 1}, _content
+	)
+	var recorded := FoundItems.record(with_rune, _content)
+	var gone_again := recorded.with_holdings(ItemHoldings.create([], []))
+	var no_supports: Dictionary[int, SocketedRune] = {}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		"s": StaffRuneSet.create(&"pulse", no_supports)
+	}
+	var socketed := gone_again.with_meta_progression(
+		gone_again.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+	)
+
+	var hidden := FoundItems.get_hidden_rune_names(socketed, _content)
+
+	assert_false(hidden.has("Kettenblitz"), "einmal im Lager gehabt")
+	assert_false(hidden.has("Pulsschlag"), "steckt in einem Stab")
+
+
+# PRD Kettenblitz/Pulsschlag 8, Etappe 10: Jede Fertigkeits-Rune hat einen eigenen Abschnitt unter
+# ihrem Namen (die Enzyklopädie kann ihn verdecken) mit Verhalten im Dungeon und im Boss-Kampf,
+# Tags und passenden Runen. Zahlen aus den Configs: Kettenblitz 3 Sprünge im Umkreis 200, 75 % je
+# Sprung, 30 % je erneutem Einschlag, Abklingzeit 900 ms; Pulsschlag Radius 150, Rand 50 %.
+func test_every_skill_rune_has_its_own_section_with_numbers_from_the_configs() -> void:
+	var sections := RuneInfoBuilder.build(_content)
+
+	var expected_fitting := {"Feuerball": 15, "Kettenblitz": 11, "Pulsschlag": 14}
+	for skill_name: String in expected_fitting:
+		var section := _find(sections, skill_name)
+		assert_not_null(section, skill_name)
+		var text := "\n".join(_texts(section))
+		assert_string_contains(text, "Im Dungeon: ")
+		assert_string_contains(text, "Im Boss-Kampf: ")
+		assert_string_contains(text, "Tags: ")
+		assert_string_contains(
+			text, "Passende Unterstützungs-Runen (%d): " % expected_fitting[skill_name]
+		)
+		assert_false(text.contains("{"), "kein offener Platzhalter: " + skill_name)
+	var chain := "\n".join(_texts(_find(sections, "Kettenblitz")))
+	assert_string_contains(chain, "springt zu 3 weiteren Gegnern im Umkreis von 200")
+	assert_string_contains(chain, "jeder Sprung macht 75 % des vorigen")
+	assert_string_contains(chain, "mit 30 % des ersten Treffers")
+	assert_string_contains(chain, "Abklingzeit 0,9 s")
+	assert_string_contains(chain, "heilt Warlock und Deathknight deshalb nie")
+	assert_string_contains(chain, "Tags: Blitz, Kette")
+	assert_string_contains(chain, "Verzweigung")
+	assert_false(chain.contains("Durchbohren"), "braucht Projektil")
+	var pulse := "\n".join(_texts(_find(sections, "Pulsschlag")))
+	assert_string_contains(pulse, "Radius 150")
+	assert_string_contains(pulse, "bis auf 50 % davon")
+	assert_string_contains(pulse, "Lebensquell")
+
+
+# PRD Kettenblitz/Pulsschlag 4.4 und 8, Etappe 10: Die Tabelle „Was wirkt mit welchem Zauber“ steht
+# als eigener Abschnitt auf der Seite der Runen.
+func test_what_works_with_which_spell_is_its_own_section() -> void:
+	var fit := _find(RuneInfoBuilder.build(_content), "Was wirkt mit welchem Zauber")
+
+	assert_not_null(fit)
+	var text := "\n".join(_texts(fit))
+	assert_string_contains(text, "Brennglas")
+	assert_string_contains(text, "Scharfschütze")
+	assert_string_contains(text, "Zwillingsfeuer, Glutkern und Spiegelbild")
+	assert_string_contains(text, "Zwillingsdocht und Spiegelscherbe")

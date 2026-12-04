@@ -6,7 +6,8 @@ extends Node2D
 ## damit es nichts kostet), Glut fliegt nach außen (`GPUParticles2D`), ein heller Kern leuchtet an
 ## der Mitte auf (`_draw`, additiv), am Boden bleibt eine Brandspur, die verblasst
 ## (`draw_ground`), ein kritischer Puls leuchtet kurz (`PointLight2D`). Die Stärke der Welle folgt
-## dem Schaden (`PulseWave.get_damage_factor` an der Front). Läuft über sein eigenes Alter.
+## dem Schaden (`PulseWave.get_damage_factor` an der Front). Mit der Rune Strudel wirbeln
+## Glutstriche vom Rand zur Mitte (Etappe 10). Läuft über sein eigenes Alter.
 
 ## Ein additives Material für die Kerne aller Wellen.
 static var _shared_material: CanvasItemMaterial = null
@@ -25,8 +26,13 @@ var _core_color: Color = Color.WHITE
 var _ember_color: Color = Color.WHITE
 var _scorch_color: Color = Color.WHITE
 var _has_light: bool = false
+## Wie weit der Puls Gegner zur Mitte zieht (Rune Strudel); 0 = keine Striche.
+var _pull_px: float = 0.0
 var _quad: Node2D = null
 var _particles: GPUParticles2D = null
+## Die Striche des Strudels in einem eigenen Kind nach der Druckwelle: Ihr Shader bräche sie sonst
+## mit dem Bild dahinter weg.
+var _vortex: Node2D = null
 var _light: PointLight2D = null
 
 
@@ -46,6 +52,10 @@ static func create(look: PulseLook) -> PulseWaveEffect:
 	wave._quad.material = _wave_material
 	wave._quad.draw.connect(wave._draw_quad)
 	wave.add_child(wave._quad)
+	wave._vortex = Node2D.new()
+	wave._vortex.use_parent_material = true
+	wave._vortex.draw.connect(wave._draw_vortex)
+	wave.add_child(wave._vortex)
 	if look.ember_count > 0:
 		wave._particles = wave._build_particles()
 		wave.add_child(wave._particles)
@@ -64,9 +74,11 @@ func play(
 	colors: Array[Color],
 	flash_factor: float,
 	with_particles: bool,
-	with_light: bool
+	with_light: bool,
+	pull_px: float = 0.0
 ) -> void:
 	position = center
+	_pull_px = pull_px
 	_radius = radius
 	_edge_damage_percent = edge_damage_percent
 	_wave_color = colors[0]
@@ -148,10 +160,24 @@ func get_light_energy() -> float:
 
 ## Wie lange die Welle samt Glut und Brandspur läuft, in Millisekunden.
 func get_total_ms() -> float:
-	return maxf(
+	var total := maxf(
 		maxf(_look.expand_ms, _look.trail_duration_ms),
 		maxf(_look.ember_lifetime_ms, _look.core_flash_ms)
 	)
+	return maxf(total, _look.vortex_duration_ms) if shows_vortex() else total
+
+
+## Wirbeln Glutstriche nach innen (Rune Strudel)?
+func shows_vortex() -> bool:
+	return _pull_px > 0.0 and _look.vortex_streak_count > 0
+
+
+## Wie weit die Striche des Strudels jetzt nach innen sind (0 am Rand, 1 am Ende ihres Wegs); -1,
+## wenn keine zu sehen sind.
+func get_vortex_progress() -> float:
+	if not is_active() or not shows_vortex() or _age_ms >= _look.vortex_duration_ms:
+		return -1.0
+	return _age_ms / _look.vortex_duration_ms
 
 
 func advance(delta_ms: float) -> void:
@@ -178,6 +204,7 @@ func advance(delta_ms: float) -> void:
 	if _light != null:
 		_light.enabled = has_light()
 		_light.energy = get_light_energy()
+	_vortex.queue_redraw()
 	queue_redraw()
 
 
@@ -223,6 +250,33 @@ func _draw() -> void:
 	StartSpellFx.draw_glow(self, Vector2.ZERO, _look.core_radius_px * (0.7 + 0.6 * share), core)
 	var hot := Color(1.0, 1.0, 1.0, core_alpha * 0.8)
 	StartSpellFx.draw_glow(self, Vector2.ZERO, _look.core_radius_px * 0.35, hot)
+
+
+## Die Striche des Strudels: vom Rand nach innen, dabei im Kreis gedreht (beschleunigt wie ein
+## Sog), am Anfang und Ende blass.
+func _draw_vortex() -> void:
+	var progress := get_vortex_progress()
+	if progress < 0.0:
+		return
+	var color := _ember_color.lerp(_core_color, 0.5)
+	color.a = _look.vortex_alpha * sin(progress * PI)
+	var twist := deg_to_rad(_look.vortex_twist_deg)
+	for index in _look.vortex_streak_count:
+		# Feste Lage je Strich (keine Zufallszahl, damit die Striche nicht springen).
+		var seed_value := fposmod(sin(index * 78.233) * 43758.5453, 1.0)
+		var start_angle := TAU * (index + seed_value * 0.5) / _look.vortex_streak_count
+		var head := _vortex_point(start_angle, progress, twist, seed_value)
+		var tail_progress := maxf(0.0, progress - _look.vortex_streak_share)
+		var tail := _vortex_point(start_angle, tail_progress, twist, seed_value)
+		_vortex.draw_line(tail, head, color, _look.vortex_width_px, true)
+
+
+func _vortex_point(start_angle: float, progress: float, twist: float, seed_value: float) -> Vector2:
+	var pulled := progress * progress
+	var distance := (
+		_radius * (1.0 - _look.vortex_travel_share * pulled) * (0.85 + 0.15 * seed_value)
+	)
+	return Vector2.from_angle(start_angle + twist * pulled) * distance
 
 
 func _draw_quad() -> void:

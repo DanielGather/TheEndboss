@@ -51,6 +51,23 @@ extends Resource
 ## Glutpunkte in der Brandspur (mindestens 0).
 @export var trail_ember_count: int = 18
 
+@export_group("Strudel")
+## Mit der Rune Strudel: so viele Glutstriche wirbeln vom Rand zur Mitte und zeigen, dass der Puls
+## Gegner einzieht (mindestens 0; 0 = nichts zu sehen).
+@export var vortex_streak_count: int = 16
+## So lange wirbeln sie nach innen, in Millisekunden (größer als 0).
+@export var vortex_duration_ms: float = 420.0
+## Um so viele Grad dreht sich ein Strich auf seinem Weg nach innen (Wirbel).
+@export var vortex_twist_deg: float = 80.0
+## Welchen Anteil des Radius ein Strich nach innen zurücklegt (über 0, höchstens 1).
+@export var vortex_travel_share: float = 0.7
+## Länge eines Strichs als Anteil seines Wegs (über 0, höchstens 1).
+@export var vortex_streak_share: float = 0.18
+## Breite eines Strichs in Einheiten (größer als 0).
+@export var vortex_width_px: float = 4.0
+## Deckkraft der Striche (über 0, höchstens 1).
+@export var vortex_alpha: float = 0.85
+
 @export_group("Licht")
 ## Stärke des kurzen Lichts (`PointLight2D`) bei einem kritischen Puls (mindestens 0; 0 = kein
 ## Licht). Nur Krits leuchten (Licht nur für Höhepunkte). „Blitzen verringern“ dämpft es.
@@ -85,6 +102,8 @@ func validate() -> Array[String]:
 		"trail_width_px",
 		"light_radius_factor",
 		"light_duration_ms",
+		"vortex_duration_ms",
+		"vortex_width_px",
 	]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
@@ -93,7 +112,11 @@ func validate() -> Array[String]:
 		problems.append_array(ConfigChecks.find_non_negative_problems(value_name, value))
 	if not is_finite(ring_alpha) or ring_alpha <= 0.0 or ring_alpha > 1.0:
 		problems.append("ring_alpha muss über 0 und höchstens 1 sein (ist %s)." % ring_alpha)
-	for count_name: String in ["ember_count", "trail_ember_count"]:
+	for share_name: String in ["vortex_travel_share", "vortex_streak_share", "vortex_alpha"]:
+		var share: float = get(share_name)
+		if not is_finite(share) or share <= 0.0 or share > 1.0:
+			problems.append("%s muss über 0 und höchstens 1 sein (ist %s)." % [share_name, share])
+	for count_name: String in ["ember_count", "trail_ember_count", "vortex_streak_count"]:
 		var count: int = get(count_name)
 		if count < 0:
 			problems.append("%s darf nicht negativ sein (ist %d)." % [count_name, count])

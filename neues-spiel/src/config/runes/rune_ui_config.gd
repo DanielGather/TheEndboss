@@ -250,10 +250,61 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 @export var boss_rune_format: String = "{percent} % auf eine Unterstützungs-Rune der Stufe {level}"
 ## Zeile eines Stabs ohne Eigenschaft.
 @export var info_no_trait_text: String = "Keine Eigenschaft."
-## Überschrift des Abschnitts der Fertigkeits-Runen.
-@export var info_skill_runes_heading: String = "Fertigkeits-Runen"
-## Eine Fertigkeits-Rune; Platzhalter {name}, {description}.
-@export var info_skill_line_format: String = "{name}: {description}"
+## Erste Zeile im Abschnitt einer Fertigkeits-Rune (jede hat einen eigenen Abschnitt unter ihrem
+## Namen, damit die Enzyklopädie sie verdecken kann).
+@export var info_skill_kind_text: String = "Fertigkeits-Rune: Dieser Zauber ist dein Start-Zauber."
+## Verhalten im Dungeon; Platzhalter {text} (aus der Rune).
+@export var info_skill_dungeon_format: String = "Im Dungeon: {text}"
+## Verhalten im Boss-Kampf; Platzhalter {text} (aus der Rune).
+@export var info_skill_boss_format: String = "Im Boss-Kampf: {text}"
+## Die Tags des Zaubers; Platzhalter {tags}.
+@export var info_skill_tags_format: String = "Tags: {tags}"
+## Die Unterstützungs-Runen, die zum Zauber passen; Platzhalter {count}, {names}.
+@export var info_skill_fitting_format: String = "Passende Unterstützungs-Runen ({count}): {names}"
+## Trenner zwischen den Namen der passenden Runen.
+@export var info_name_separator: String = ", "
+## Überschrift des Abschnitts, was vom Bestand mit welchem Zauber wirkt (PRD 4.4).
+@export var info_fit_heading: String = "Was wirkt mit welchem Zauber"
+## Eine Zeile je Bestand (Stäbe, Schlüsselknoten, Talente, Karten, Kunstwerke, Relikte); ohne
+## Platzhalter. Gilt in Dungeon und Boss-Kampf.
+@export var info_fit_lines: Array[String] = [
+	(
+		"Unterstützungs-Runen: Welche zu einem Zauber passen, steht bei jedem Zauber oben und an "
+		+ "jeder Rune („passt zu …“). Eine Rune, die nicht passt, steckt im Stab, wirkt aber nicht."
+	),
+	(
+		"Stäbe: Salve, Lehrmeister, Resonanz, Blutpakt, Runengeflecht und Seelenernte wirken mit "
+		+ "jedem Zauber. Brennglas bündelt nur zusätzliche Geschosse, also nur mit dem Feuerball."
+	),
+	(
+		"Schlüsselknoten: Blinkfeuer wirkt mit jedem Zauber (die nächsten Würfe bzw. Pulse nach "
+		+ "einem Blink). Windglut nur mit dem Feuerball."
+	),
+	(
+		"Scharfschütze: Der Bonus gilt nur Geschossen (Feuerball), der Preis trifft Flächen "
+		+ "(Pulsschlag). Aschenmeer: Der Bonus gilt nur Flächen (Pulsschlag), der Preis trifft "
+		+ "Geschosse (Feuerball). Mit dem Kettenblitz wirkt von beiden nichts."
+	),
+	"Flächen-Knoten des Passivbaums: Pulsschlag und die Flächen-Fähigkeiten aus Karten.",
+	(
+		"Feuerball-Talente und die Meisterkarten des Feuerballs: nur mit dem Feuerball im Stab. "
+		+ "Mit einem anderen Zauber werden die Meisterkarten im Lauf nicht angeboten."
+	),
+	(
+		"Karten Feuerwelle, Flammenmantel, Meteorschauer und ihre Verschmelzungen: mit jedem "
+		+ "Zauber."
+	),
+	(
+		"Kunstwerke: Zwillingsfeuer, Glutkern und Spiegelbild hängen am Geschoss und wirken nur "
+		+ "mit dem Feuerball. Alle anderen wirken mit jedem Zauber; Glutsprung und Aschenwirbel "
+		+ "hören auf Treffer und Kills deines Start-Zaubers."
+	),
+	"Relikte Zwillingsdocht und Spiegelscherbe: nur mit dem Feuerball.",
+	(
+		"Warlock und Deathknight heilen sich an Geschossen, die die Arena verlassen. Kettenblitz "
+		+ "und Pulsschlag verlassen die Arena nie und heilen sie nie."
+	),
+]
 ## Überschrift des Abschnitts der Begriffe.
 @export var info_terms_heading: String = "Begriffe"
 ## Ein Begriff mit seiner Erklärung; Platzhalter {term}, {explanation}.
@@ -361,6 +412,13 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"skill_rune_granted_format": PackedStringArray(["name"]),
 		"skill_rune_waiting_format": PackedStringArray(["name"]),
 		"skill_rune_source_format": PackedStringArray(["name", "boss"]),
+		"info_skill_kind_text": PackedStringArray([]),
+		"info_skill_dungeon_format": PackedStringArray(["text"]),
+		"info_skill_boss_format": PackedStringArray(["text"]),
+		"info_skill_tags_format": PackedStringArray(["tags"]),
+		"info_skill_fitting_format": PackedStringArray(["count", "names"]),
+		"info_name_separator": PackedStringArray([]),
+		"info_fit_heading": PackedStringArray([]),
 		"overridden_text": PackedStringArray([]),
 		"no_staff_text": PackedStringArray([]),
 		"skill_caption": PackedStringArray([]),

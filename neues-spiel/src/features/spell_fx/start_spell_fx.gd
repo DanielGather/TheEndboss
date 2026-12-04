@@ -43,13 +43,15 @@ static func create_for(
 
 ## Zeigt einen Wurf von `origin` (Stabspitze bzw. Mitte des Pulses) zum Zielpunkt `aim_point` mit
 ## seinen Einschlägen in ihrer Reihenfolge (leer: ins Leere); `radius` ist der des Pulses (0 beim
-## Kettenblitz); `element` das Element der Treffer.
+## Kettenblitz); `element` das Element der Treffer; `pull_px`, wie weit der Puls Gegner zur Mitte
+## zieht (Rune Strudel, sonst 0).
 @abstract func show_strike(
 	origin: Vector2,
 	aim_point: Vector2,
 	impacts: Array[SpellImpact],
 	radius: float,
-	element: Element.Kind
+	element: Element.Kind,
+	pull_px: float = 0.0
 ) -> void
 
 ## Wie viele Blitze bzw. Wellen gerade laufen.

@@ -11,7 +11,8 @@ extends Node2D
 ## von der Größe des Sprites (Regel 8). Mit `FireballSpriteConfig.use_effect_look` zeigt statt des
 ## Sprites ein `FireballEffectView` den Feuerball (Kern, Glühen, Funkenspur; Sonnenfeuer mit
 ## Strahlenkranz). In Frost oder Blitz (PRD Elemente und Zustände 6.5) kommt die Form des Elements
-## dazu (`ElementProjectileDetail`: Kristallsplitter bzw. Entladungen).
+## dazu (`ElementProjectileDetail`: Kristallsplitter bzw. Entladungen). Mit Abpraller oder
+## Zielsuche zeigt es Funke und Schweif (`ProjectileCourseMarks`, Etappe 10).
 
 ## Wie fein der Trefferkreis gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
 const ARC_POINT_COUNT: int = 32
@@ -25,6 +26,8 @@ var _hit_radius: float = 0.0
 var _is_debug_visible: bool = false
 ## Das Aussehen des Elements (Frost, Blitz) für die Form um den Kern; `null` = Feuer wie heute.
 var _element_look: ElementLook = null
+## Funke am Abprallpunkt und Schweif der Zielsuche; `null` ohne diese Runen.
+var _course_marks: ProjectileCourseMarks = null
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -55,6 +58,10 @@ func _ready() -> void:
 	)
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 	position = flight.position
+	_course_marks = ProjectileCourseMarks.create_for(flight, _config.course_look, _course_colors())
+	if _course_marks != null:
+		add_child(_course_marks)
+		_course_marks.record(flight, global_position)
 	if _config.use_effect_look:
 		_sprite.visible = false
 		var is_sunfire := flight.talents != null and flight.talents.pierces_all
@@ -75,6 +82,21 @@ func sync_to_flight() -> void:
 	position = flight.position
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 	scale = Vector2.ONE * flight.get_size_growth()
+	if _course_marks != null:
+		_course_marks.record(flight, global_position)
+
+
+## Funke und Schweif des Geschosses in seinen Farben: Einschlag und Schweif seines Aussehens (auch
+## in Frost oder Blitz), ohne eigenes Aussehen die Ersatzfarbe der Config.
+func _course_colors() -> Array[Color]:
+	var effect_look := _config.effect_look
+	if effect_look != null:
+		return [
+			effect_look.impact_color, effect_look.trail_start_color, effect_look.trail_end_color
+		]
+	var course_look := _config.course_look
+	var fallback := course_look.fallback_color if course_look != null else Color.WHITE
+	return [fallback, fallback, Color(fallback, 0.0)]
 
 
 ## Der Radius des Trefferkreises (Arena-Einheiten), unabhängig von der Größe des Sprites.

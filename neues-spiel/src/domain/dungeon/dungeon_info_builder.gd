@@ -688,7 +688,7 @@ static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSecti
 	)
 	note_section.add(InfoLine.create(quality_config.info_effects_hint))
 	sections.append(note_section)
-	sections.append_array(_build_effect_sections(game_content.artwork_effect_pool, quality_config))
+	sections.append_array(_build_effect_sections(game_content.artwork_effect_pool, game_content))
 	var forge_pool := game_content.forge_artwork_effect_pool
 	if forge_pool != null:
 		sections.append(
@@ -696,14 +696,16 @@ static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSecti
 				quality_config.info_forge_effects_heading, InfoSection.Category.ARTWORK
 			)
 		)
-		sections.append_array(_build_effect_sections(forge_pool, quality_config))
+		sections.append_array(_build_effect_sections(forge_pool, game_content))
 	return sections
 
 
-## Je Effekt des Pools ein Abschnitt: Name mit Chance, darunter die Erklärung mit echten Zahlen.
+## Je Effekt des Pools ein Abschnitt: Name mit Chance, darunter die Erklärung mit echten Zahlen und,
+## wenn er am Geschoss hängt, mit welchen Zaubern er nicht wirkt.
 static func _build_effect_sections(
-	pool: ArtworkEffectPool, quality_config: QualityConfig
+	pool: ArtworkEffectPool, game_content: GameContent
 ) -> Array[InfoSection]:
+	var quality_config := game_content.quality_config
 	var sections: Array[InfoSection] = []
 	for pool_entry in pool.entries:
 		var heading := (
@@ -724,6 +726,9 @@ static func _build_effect_sections(
 		)
 		var effect_section := InfoSection.create(heading, InfoSection.Category.ARTWORK)
 		effect_section.add(InfoLine.create(pool_entry.effect.describe()))
+		var limit := SpellFit.describe_artwork_limit(pool_entry.effect, game_content)
+		if not limit.is_empty():
+			effect_section.add(InfoLine.create(limit))
 		sections.append(effect_section)
 	return sections
 

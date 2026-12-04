@@ -13,8 +13,9 @@ extends Resource
 ## Was ein Element ist, über den drei Elementen.
 @export_multiline var elements_intro_text: String = (
 	"Jeder Treffer hat ein Element: Feuer, Frost oder Blitz. Es bestimmt, welchen Zustand er "
-	+ "auflegt und ob eine Schwäche oder Resistenz des Gegners greift. Deine Fähigkeiten machen "
-	+ "Feuerschaden; Wechsel-Runen im Stab machen deine Fertigkeit zu Frost oder Blitz. "
+	+ "auflegt und ob eine Schwäche oder Resistenz des Gegners greift. Der Kettenblitz macht "
+	+ "Blitzschaden, Feuerball, Pulsschlag und alle anderen Fähigkeiten Feuerschaden; "
+	+ "Wechsel-Runen im Stab machen deinen Zauber zu Frost oder Blitz. "
 	+ "Aufprall-Treffer haben kein Element."
 )
 ## Eine Zeile je Element; Platzhalter `{name}` und `{description}`.

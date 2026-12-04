@@ -92,3 +92,27 @@ func _staff_with_trait(trait_class: GDScript) -> StaffItemDef:
 			return staff
 	fail_test("Kein Stab mit dieser Eigenschaft im Inhalt")
 	return null
+
+
+# Etappe 10: Kunstwerke, die am Geschoss hängen, sagen, mit welchen Zaubern sie nicht wirken (alle
+# Fertigkeits-Runen ohne Tag Projektil); die anderen sagen nichts.
+func test_artworks_on_the_projectile_name_the_spells_they_do_not_work_with() -> void:
+	for effect_id: String in ["twin_fire", "ember_core", "mirror_image"]:
+		var effect := _content.find_artwork_effect(effect_id)
+		assert_not_null(effect, effect_id)
+		assert_eq(
+			SpellFit.describe_artwork_limit(effect, _content),
+			"Wirkt nicht mit Kettenblitz, Pulsschlag",
+			effect_id
+		)
+	var limited := 0
+	var total := 0
+	var pools: Array[ArtworkEffectPool] = [
+		_content.artwork_effect_pool, _content.forge_artwork_effect_pool
+	]
+	for pool in pools:
+		for entry in pool.entries:
+			total += 1
+			if not SpellFit.describe_artwork_limit(entry.effect, _content).is_empty():
+				limited += 1
+	assert_eq(limited, 3, "nur die drei Geschoss-Kunstwerke (von %d)" % total)

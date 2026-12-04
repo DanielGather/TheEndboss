@@ -6,7 +6,8 @@ extends PanelContainer
 ## der Beute-Teil (`DevLootSection`). Es
 ## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Nur der
 ## Zustands-Schalter (PRD Elemente und Zustände 9) wirkt selbst auf die Horde, über
-## `EnemyConditionDevTool`. Texte stehen in `DungeonDevConfig`.
+## `EnemyConditionDevTool`, und der Schalter „Start-Zauber wechseln“ (PRD Kettenblitz/Pulsschlag 8)
+## auf den Zaubernden des Laufs. Texte stehen in `DungeonDevConfig`.
 
 ## Der Spieler will dieses Upgrade (ohne die Ziehung, aber mit seiner Maximalstufe).
 signal give_requested(option_id: String)
@@ -26,6 +27,9 @@ var _content: DungeonContent = null
 var _horde: EnemyHorde = null
 var _is_debug_build: bool = false
 var _option_ids: Array[String] = []
+var _caster: DungeonSpellcaster = null
+## Die Start-Zauber der Auswahl (die Fähigkeiten der Fertigkeits-Runen), in ihrer Reihenfolge.
+var _spell_ids: Array[DungeonAbility.Id] = []
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _upgrade_select: OptionButton = %UpgradeSelect
@@ -37,6 +41,8 @@ var _option_ids: Array[String] = []
 @onready var _magnet_pull_button: Button = %MagnetPullButton
 @onready var _condition_select: OptionButton = %ConditionSelect
 @onready var _condition_button: Button = %ConditionButton
+@onready var _spell_select: OptionButton = %SpellSelect
+@onready var _spell_button: Button = %SpellButton
 @onready var _loot_section: DevLootSection = %LootSection
 @onready var _state_label: Label = %StateLabel
 
@@ -50,17 +56,31 @@ func _ready() -> void:
 	_magnet_spawn_button.pressed.connect(magnet_spawn_requested.emit)
 	_magnet_pull_button.pressed.connect(magnet_pull_requested.emit)
 	_condition_button.pressed.connect(_on_condition_pressed)
+	_spell_button.pressed.connect(_on_spell_pressed)
 
 
 ## Füllt die Auswahl mit allen Upgrades und setzt die Texte; der Zustands-Schalter wirkt auf
-## `horde` und nur im Debug-Build.
-func setup(content: DungeonContent, horde: EnemyHorde, is_debug_build: bool) -> void:
+## `horde`, der Start-Zauber-Schalter auf `caster`, beide nur im Debug-Build.
+func setup(
+	content: DungeonContent,
+	horde: EnemyHorde,
+	is_debug_build: bool,
+	caster: DungeonSpellcaster = null
+) -> void:
 	var texts := content.dev_config
 	var options := content.abilities.upgrades
 	_texts = texts
 	_content = content
 	_horde = horde
 	_is_debug_build = is_debug_build
+	_caster = caster
+	_spell_button.text = texts.start_spell_button_text
+	_spell_select.clear()
+	_spell_ids.clear()
+	if GameState.game_content != null and GameState.game_content.runes != null:
+		for skill_rune in GameState.game_content.runes.skill_runes:
+			_spell_select.add_item(skill_rune.display_name)
+			_spell_ids.append(skill_rune.ability_id)
 	_title_label.text = texts.panel_title
 	_give_button.text = texts.give_button_text
 	_level_up_button.text = texts.level_up_button_text
@@ -121,6 +141,22 @@ func _on_give_pressed() -> void:
 	if selected_index < 0 or selected_index >= _option_ids.size():
 		return
 	give_requested.emit(_option_ids[selected_index])
+
+
+## Wechselt den Start-Zauber des Laufs zu diesem (nur im Debug-Build); gibt zurück, ob gewechselt
+## wurde.
+func switch_start_spell(ability_id: DungeonAbility.Id) -> bool:
+	if not _is_debug_build or _caster == null:
+		return false
+	_caster.switch_start_spell(ability_id)
+	return true
+
+
+func _on_spell_pressed() -> void:
+	var selected_index := _spell_select.selected
+	if selected_index < 0 or selected_index >= _spell_ids.size():
+		return
+	switch_start_spell(_spell_ids[selected_index])
 
 
 func _on_condition_pressed() -> void:

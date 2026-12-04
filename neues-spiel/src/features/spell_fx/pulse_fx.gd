@@ -27,7 +27,8 @@ func show_strike(
 	_aim_point: Vector2,
 	impacts: Array[SpellImpact],
 	radius: float,
-	element: Element.Kind
+	element: Element.Kind,
+	pull_px: float = 0.0
 ) -> void:
 	StartSpellFx._play_strike_sounds(
 		impacts, SoundEvent.Id.PULSE_CAST, SoundEvent.Id.PULSE_HIT, SoundEvent.Id.PULSE_CRIT
@@ -45,7 +46,8 @@ func show_strike(
 		get_colors(element),
 		get_flash_factor(),
 		_allows_particles(),
-		is_crit and _look.crit_light_energy > 0.0 and get_lit_count() < _max_lights()
+		is_crit and _look.crit_light_energy > 0.0 and get_lit_count() < _max_lights(),
+		pull_px
 	)
 	_ground.queue_redraw()
 

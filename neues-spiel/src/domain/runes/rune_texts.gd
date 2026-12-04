@@ -36,8 +36,8 @@ static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 					. explosion_format
 					. format(
 						{
-							"radius": _number(tally.explosion_radius_px),
-							"percent": _number(tally.explosion_damage_multiplier * PERCENT),
+							"radius": format_number(tally.explosion_radius_px),
+							"percent": format_number(tally.explosion_damage_multiplier * PERCENT),
 						}
 					)
 				)
@@ -45,16 +45,16 @@ static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 		)
 	if tally.projectile_speed_bonus_percent > 0.0:
 		parts.append(
-			ui.speed_format.format({"percent": _number(tally.projectile_speed_bonus_percent)})
+			ui.speed_format.format({"percent": format_number(tally.projectile_speed_bonus_percent)})
 		)
 	if tally.damage_bonus_percent > 0.0:
 		parts.append(
-			ui.damage_bonus_format.format({"percent": _number(tally.damage_bonus_percent)})
+			ui.damage_bonus_format.format({"percent": format_number(tally.damage_bonus_percent)})
 		)
 	if tally.cooldown_multiplier < 1.0:
 		parts.append(
 			ui.cooldown_reduction_format.format(
-				{"percent": _number((1.0 - tally.cooldown_multiplier) * PERCENT)}
+				{"percent": format_number((1.0 - tally.cooldown_multiplier) * PERCENT)}
 			)
 		)
 	var price := describe_price(rune, level, ui)
@@ -69,13 +69,13 @@ static func describe_price(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 	if rune.get_damage_cost_percent(level) > 0.0:
 		prices.append(
 			ui.damage_penalty_format.format(
-				{"percent": _number(rune.get_damage_cost_percent(level))}
+				{"percent": format_number(rune.get_damage_cost_percent(level))}
 			)
 		)
 	if rune.get_cooldown_cost_percent(level) > 0.0:
 		prices.append(
 			ui.cooldown_cost_format.format(
-				{"percent": _number(rune.get_cooldown_cost_percent(level))}
+				{"percent": format_number(rune.get_cooldown_cost_percent(level))}
 			)
 		)
 	return ui.price_separator.join(prices)
@@ -276,7 +276,7 @@ static func describe_merge(
 
 
 ## Eine Zahl ohne Nachkommastellen, wenn sie ganz ist, sonst mit einer und Komma.
-static func _number(value: float) -> String:
+static func format_number(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):
 		return str(roundi(value))
 	return ("%.1f" % value).replace(".", ",")

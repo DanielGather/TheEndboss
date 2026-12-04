@@ -18,6 +18,15 @@ extends Resource
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen.
 @export var ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
 
+@export_group("Regeln-Fenster")
+## Wie sich der Zauber im Dungeon verhält (eigener Abschnitt im Regeln-Fenster, PRD
+## Kettenblitz/Pulsschlag 8). Platzhalter aus den Configs: {cooldown} (s), {damage_percent},
+## {range}; Kettenblitz {jumps}, {jump_radius}, {jump_percent}, {repeat_percent}, {aim_width};
+## Pulsschlag {radius}, {edge_percent}.
+@export_multiline var dungeon_text: String = ""
+## Wie sich der Zauber im Boss-Kampf verhält; dieselben Platzhalter.
+@export_multiline var boss_text: String = ""
+
 @export_group("Quelle")
 ## Der Boss, dessen erster Sieg diese Rune sicher schenkt (`boss_id`, PRD Kettenblitz/Pulsschlag
 ## 5.3); alte Spielstände mit diesem Sieg bekommen sie beim Laden. Leer = keiner (der Feuerball
@@ -35,6 +44,8 @@ func validate() -> Array[String]:
 		problems.append("display_name fehlt.")
 	if description.strip_edges().is_empty():
 		problems.append("description fehlt.")
+	if dungeon_text.strip_edges().is_empty() or boss_text.strip_edges().is_empty():
+		problems.append("dungeon_text und boss_text dürfen nicht leer sein.")
 	if not DungeonAbility.can_be_start_spell(ability_id):
 		problems.append("ability_id muss ein Start-Zauber sein.")
 	return problems

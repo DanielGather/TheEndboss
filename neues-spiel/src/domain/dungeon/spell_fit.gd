@@ -83,3 +83,20 @@ static func describe_for_loadout(
 		loadout.skill_rune.display_name,
 		game_content.runes.ui
 	)
+
+
+## Der Hinweis an einem Kunstwerk, das am Geschoss hängt (Zwillingsfeuer, Glutkern, Spiegelbild):
+## „Wirkt nicht mit …“ mit allen Zaubern der Fertigkeits-Runen ohne Geschoss. Leer, wenn es mit
+## jedem Zauber wirkt.
+static func describe_artwork_limit(effect: ArtworkEffectDef, game_content: GameContent) -> String:
+	if not effect.needs_projectile() or game_content.runes == null:
+		return ""
+	var tags_by_ability := game_content.dungeon.abilities.get_ability_tags()
+	var names: PackedStringArray = []
+	for skill_rune in game_content.runes.skill_runes:
+		if tags_by_ability.get(skill_rune.ability_id, 0) & AbilityTag.Tag.PROJECTILE == 0:
+			names.append(skill_rune.display_name)
+	if names.is_empty():
+		return ""
+	var ui := game_content.runes.ui
+	return ui.fit_none_format.format({"skill": ui.info_name_separator.join(names)})

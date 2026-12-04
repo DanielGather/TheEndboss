@@ -149,3 +149,34 @@ func test_the_dev_texts_are_valid() -> void:
 
 	assert_string_contains(problems, "state_format")
 	assert_string_contains(problems, "give_button_text")
+
+
+# PRD Kettenblitz/Pulsschlag 8, Etappe 10: Der Schalter „Start-Zauber wechseln“ wechselt mitten im
+# Lauf den Zauber samt Optik und Kunstwerk-Quelle; zurück zum Feuerball ohne Optik. Die Auswahl
+# nennt die drei Fertigkeits-Runen.
+func test_the_start_spell_can_be_switched_in_the_run() -> void:
+	var world := build_world(true)
+	var panel := _panel(world)
+	assert_eq(panel._spell_select.item_count, 3)
+
+	assert_true(panel.switch_start_spell(DungeonAbility.Id.CHAIN_LIGHTNING))
+	assert_true(world._caster.spell is ChainLightningStartSpell)
+	assert_true(world._caster.get_fx() is ChainLightningFx)
+	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+
+	panel.switch_start_spell(DungeonAbility.Id.PULSE)
+	assert_true(world._caster.spell is PulseStartSpell)
+	assert_true(world._caster.get_fx() is PulseFx)
+
+	panel.switch_start_spell(DungeonAbility.Id.FIREBALL)
+	assert_true(world._caster.spell is FireballStartSpell)
+	assert_null(world._caster.get_fx())
+	for frame in 5:
+		world.run_frame(FRAME_S)
+
+
+func test_the_start_spell_switch_does_nothing_in_a_release_build() -> void:
+	var world := build_world(false)
+
+	assert_false(_panel(world).switch_start_spell(DungeonAbility.Id.CHAIN_LIGHTNING))
+	assert_true(world._caster.spell is FireballStartSpell)

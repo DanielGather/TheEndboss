@@ -28,7 +28,8 @@ func show_strike(
 	aim_point: Vector2,
 	impacts: Array[SpellImpact],
 	_radius: float,
-	element: Element.Kind
+	element: Element.Kind,
+	_pull_px: float = 0.0
 ) -> void:
 	StartSpellFx._play_strike_sounds(
 		impacts,

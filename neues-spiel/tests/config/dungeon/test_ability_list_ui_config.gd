@@ -216,3 +216,16 @@ func test_the_start_spells_have_their_own_display_and_lines() -> void:
 	assert_eq(config.get_display(DungeonAbility.Id.CHAIN_LIGHTNING).display_name, "Kettenblitz")
 	assert_eq(config.get_display(DungeonAbility.Id.PULSE).display_name, "Pulsschlag")
 	assert_has(config.build_detail_lines(info), config.jumps_format.format({"count": "3"}))
+
+
+# PRD Kettenblitz/Pulsschlag 8, Etappe 10: die neuen Begriffe als Zeile mit „i“, und das Element
+# nennt den Kettenblitz als Blitz (nicht mehr „alles ist Feuer“).
+func test_the_terms_of_the_new_spells_and_runes_are_there() -> void:
+	var config := _load_real_config()
+	var by_term: Dictionary[String, StatTermDef] = {}
+	for term in config.terms:
+		by_term[term.term] = term
+
+	for term_name: String in ["Start-Zauber", "Kette", "Sprung", "Tausch-Rune"]:
+		assert_true(by_term.has(term_name), term_name)
+	assert_string_contains(by_term["Element"].affected_abilities, "Kettenblitz: Blitz")

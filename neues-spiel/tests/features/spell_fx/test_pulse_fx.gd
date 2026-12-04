@@ -171,3 +171,26 @@ func test_a_pulse_plays_cast_and_crit_once() -> void:
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.PULSE_CAST), 1)
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.PULSE_CRIT), 1)
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.PULSE_HIT), 0)
+
+
+# Etappe 10: Mit der Rune Strudel wirbeln Glutstriche vom Rand zur Mitte, `vortex_duration_ms`
+# lang (420 aus der Config); ohne Strudel keine.
+func test_with_vortex_streaks_swirl_inward_for_their_duration() -> void:
+	var plain := _pulse()
+	assert_false(plain.shows_vortex())
+	assert_eq(plain.get_vortex_progress(), -1.0)
+
+	var impacts: Array[SpellImpact] = []
+	_fx.show_strike(Vector2.ZERO, Vector2.ZERO, impacts, RADIUS, Element.Kind.FIRE, 45.0)
+	var pulling: PulseWaveEffect = null
+	for wave in _fx.get_waves():
+		if wave.is_active() and wave != plain:
+			pulling = wave
+	assert_not_null(pulling)
+	assert_true(pulling.shows_vortex())
+	assert_eq(pulling.get_vortex_progress(), 0.0)
+	pulling.advance(_look.vortex_duration_ms / 2.0)
+	assert_almost_eq(pulling.get_vortex_progress(), 0.5, 0.0001)
+	pulling.advance(_look.vortex_duration_ms / 2.0)
+	assert_eq(pulling.get_vortex_progress(), -1.0, "vorbei")
+	assert_gt(_look.vortex_streak_count, 0)

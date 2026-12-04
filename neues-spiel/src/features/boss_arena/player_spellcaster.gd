@@ -80,6 +80,17 @@ func attach(boss: BossCharacter, actives: ArtworkActives) -> void:
 	_boss = boss
 	_actives = actives
 	actives.mirror_shot_requested.connect(_weapon.launch_echo)
+	_put_ground_below_bodies()
+
+
+## Der Boden der Rune Verweilen liegt direkt über dem Boden der Arena (dem ersten Kind der Welt),
+## also unter der Figur, dem Boss und seinen Dienern, nicht halbdurchsichtig über ihnen.
+func _put_ground_below_bodies() -> void:
+	var world := _player.get_parent()
+	if _ground_view == null or world == null or world.get_child_count() == 0:
+		return
+	_ground_view.reparent(world, false)
+	world.move_child(_ground_view, mini(1, world.get_child_count() - 1))
 
 
 ## Die Werte aus den Endwerten, neu bei jeder Änderung (`GameState.stats_changed`), mit den
@@ -261,4 +272,11 @@ func _show_strike(
 		return
 	var pulse := instant as PulseArenaSpell
 	var radius := pulse.get_radius() if pulse != null else 0.0
-	_fx.show_strike(strike.origin, strike.aim_point, impacts, radius, get_boost().element)
+	_fx.show_strike(
+		strike.origin,
+		strike.aim_point,
+		impacts,
+		radius,
+		get_boost().element,
+		get_boost().area_shape.pull_px
+	)

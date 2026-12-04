@@ -29,6 +29,11 @@ extends ArtworkEffectDef
 @export var image_radius: float = 40.0
 
 
+## Hängt am Geschoss: wirkt nur mit dem Feuerball (PRD Kettenblitz/Pulsschlag 4.4).
+func needs_projectile() -> bool:
+	return true
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {
 		"duration_s": UpgradeStrengthTexts.format_number(duration_ms / 1000.0),

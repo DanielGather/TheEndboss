@@ -49,25 +49,46 @@ static func create(
 	rng: RandomNumberGenerator
 ) -> DungeonSpellcaster:
 	var caster := DungeonSpellcaster.new()
-	caster.spell = _create_start_spell(GameState.get_start_ability_id(), view, content)
 	caster._view = view
 	caster._player = player
 	caster._behaviors = behaviors
 	caster._content = content
 	caster._effects_for = effects_for
 	caster._rng = rng
-	caster._fx = StartSpellFx.create_for(
-		caster.spell.get_ability_id(), content.abilities, GameState.game_content.element_config
-	)
-	if caster._fx != null:
-		view.add_child(caster._fx)
-		caster._fx.put_ground_at(_ground_z_of(caster.spell.get_ability_id(), content.abilities))
-	if caster.spell is InstantStartSpell:
-		caster._ground_view = EmberPuddlesView.new()
-		view.add_child(caster._ground_view)
-	if behaviors.actives != null:
-		behaviors.actives.start_spell_source = caster.spell.get_source_id()
+	caster._use_start_spell(GameState.get_start_ability_id())
 	return caster
+
+
+## Dev-Schalter „Start-Zauber wechseln“ (PRD Kettenblitz/Pulsschlag 8, nur im Debug-Build): Ab jetzt
+## zaubert die Figur diesen Start-Zauber, mit seiner Optik und seinem Boden. Runen im Stab und
+## Karten des Laufs bleiben; es wirkt, was zum neuen Zauber passt. Würfe, die noch auf ihr Bild
+## warten, fallen weg.
+func switch_start_spell(ability_id: DungeonAbility.Id) -> void:
+	if spell != null and spell.get_ability_id() == ability_id:
+		return
+	for old_view: Node in [_fx, _ground_view]:
+		if old_view != null:
+			old_view.queue_free()
+	_fx = null
+	_ground_view = null
+	_pending_strikes.clear()
+	_use_start_spell(ability_id)
+
+
+## Baut den Start-Zauber dieser Fähigkeit mit Optik und Boden; die Kunstwerke hören auf ihn.
+func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
+	spell = _create_start_spell(ability_id, _view, _content)
+	_fx = StartSpellFx.create_for(
+		spell.get_ability_id(), _content.abilities, GameState.game_content.element_config
+	)
+	if _fx != null:
+		_view.add_child(_fx)
+		_fx.put_ground_at(_ground_z_of(spell.get_ability_id(), _content.abilities))
+	if spell is InstantStartSpell:
+		_ground_view = EmberPuddlesView.new()
+		_view.add_child(_ground_view)
+	if _behaviors.actives != null:
+		_behaviors.actives.start_spell_source = spell.get_source_id()
 
 
 ## Die Werte des Start-Zaubers: Charakterwerte, gewählte Talente, dann die Upgrades des Laufs.
@@ -213,7 +234,12 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 		return
 	var pulse := (spell as PulseStartSpell).get_last_pulse()
 	_fx.show_strike(
-		pulse.center, pulse.center, _impacts_of(hits), pulse.radius, strike.stats.element
+		pulse.center,
+		pulse.center,
+		_impacts_of(hits),
+		pulse.radius,
+		strike.stats.element,
+		strike.stats.area_shape.pull_px
 	)
 
 

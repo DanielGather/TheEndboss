@@ -34,6 +34,8 @@ static func plan_purchase(
 		return Outcome.failure(
 			ErrorCodes.SHOP_OFFER_LOCKED, "Erst nach Sieg gegen %s." % locking_boss.display_name
 		)
+	if _is_owed_skill_rune(save_data, offer, game_content):
+		return Outcome.failure(ErrorCodes.SHOP_OFFER_LOCKED, "Kommt geschenkt, sobald Platz ist.")
 	var limit := offer.owned_limit
 	if offer.is_consumable() and limit == 0:
 		limit = game_content.consumables.max_stack
@@ -78,6 +80,20 @@ static func find_locking_boss(
 	if boss_id.is_empty() or (record != null and record.highest_cleared_tier > 0):
 		return null
 	return game_content.get_boss_encounter(boss_id)
+
+
+## Ist das eine Fertigkeits-Rune, die der Spieler noch geschenkt bekommt (`SkillRuneGrant`: Boss
+## besiegt, aber bei vollem Lager noch nicht abgelegt)? Dann verkauft der Händler sie nicht, sonst
+## zahlte er 300 Gold für eine Rune, die ihm zusteht.
+static func _is_owed_skill_rune(
+	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
+) -> bool:
+	if offer.is_consumable():
+		return false
+	var rune := game_content.get_item(offer.item_id) as RuneItemDef
+	if rune == null or not rune.is_skill_rune():
+		return false
+	return SkillRuneGrant.find_owed(save_data, game_content).has(rune.skill_rune)
 
 
 ## Führt einen gültigen Plan aus.
