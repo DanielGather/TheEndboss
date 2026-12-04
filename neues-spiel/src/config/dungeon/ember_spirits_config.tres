@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EmberSpiritsConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/ember_spirits_config.gd" id="1_spirits"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+
+[sub_resource type="Resource" id="traits_ember_spirits"]
+script = ExtResource("2_traits")
+tags = 516
+lifesteal_coefficient = 1.0
+
+[resource]
+script = ExtResource("1_spirits")
+traits = SubResource("traits_ember_spirits")
+display_name = "Glutgeister"
+description = "Begleiter, die um dich schweben und sich von selbst auf Gegner stürzen."
+icon = "👻"
+base_damage_factor = 0.6
+base_cooldown_ms = 1200.0
+base_range_px = 320.0
+projectile_speed_px = 0.0
+spirit_count = 2
+max_spirits = 8
+lifetime_ms = 12000.0
+reform_ms = 3000.0
+arena_range_px = 600.0
+command_damage_bonus_percent = 25.0
+command_pick_radius_px = 60.0
+orbit_radius_px = 46.0
+orbit_turns_per_s = 0.35
+spirit_radius_px = 7.0
+spirit_color = Color(1, 0.6, 0.3, 0.95)
+trail_ms = 180.0
+burst_color = Color(1, 0.32, 0.18, 0.8)

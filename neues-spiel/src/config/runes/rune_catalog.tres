@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://src/config/runes/regen_scaling_damage_effect.gd" id="spring"]
 [ext_resource type="Script" path="res://src/config/runes/beam_focus_effect.gd" id="beamfocus"]
 [ext_resource type="Script" path="res://src/config/runes/split_beam_effect.gd" id="beamsplit"]
+[ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="companionpack"]
+[ext_resource type="Script" path="res://src/config/runes/burnout_effect.gd" id="companionburnout"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 [ext_resource type="Resource" path="res://src/config/runes/black_ember_config.tres" id="black_ember"]
@@ -1385,6 +1387,102 @@ dungeon_text = "Haftet von selbst am nächsten Gegner in Reichweite ({range}) un
 boss_text = "Brennt von der Stabspitze zum Mauszeiger (Länge {beam_length}), solange du angreifst, und trifft das erste Ziel auf dem Weg im selben Takt. Loslassen oder ein neues Ziel setzt das Aufheizen zurück. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen den Strahl einmal je Sekunde. Der Strahl verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
 first_victory_boss_id = "archivist"
 
+[sub_resource type="Resource" id="pack_1"]
+script = ExtResource("companionpack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="pack_2"]
+script = ExtResource("companionpack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="pack_3"]
+script = ExtResource("companionpack")
+extra_spirits = 2
+
+[sub_resource type="Resource" id="pack_4"]
+script = ExtResource("companionpack")
+extra_spirits = 3
+
+[sub_resource type="Resource" id="pack_5"]
+script = ExtResource("companionpack")
+extra_spirits = 4
+
+[sub_resource type="Resource" id="pack_6"]
+script = ExtResource("companionpack")
+extra_spirits = 5
+
+[sub_resource type="Resource" id="burnout_1"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 150.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_2"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 200.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_3"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 250.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_4"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 300.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_5"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 350.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_6"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 400.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="rune_pack"]
+script = ExtResource("support")
+id = &"pack"
+display_name = "Rudel"
+description = "Mehr Glutgeister begleiten dich. Dafür macht jeder Geist weniger Schaden."
+accent_color = Color(0.9, 0.5, 0.42, 1)
+required_tags = 512
+effects_by_level = Array[ExtResource("effect")]([SubResource("pack_1"), SubResource("pack_2"), SubResource("pack_3"), SubResource("pack_4"), SubResource("pack_5"), SubResource("pack_6")])
+damage_cost_percent_by_level = Array[float]([15.0, 10.0, 15.0, 20.0, 25.0, 30.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_burnout"]
+script = ExtResource("support")
+id = &"burnout"
+display_name = "Opferglut"
+description = "Die Geister erlöschen früher und explodieren dabei an dem Gegner, der dir am nächsten ist. Sie bilden sich wie gewohnt neu."
+accent_color = Color(1, 0.32, 0.18, 1)
+required_tags = 512
+effects_by_level = Array[ExtResource("effect")]([SubResource("burnout_1"), SubResource("burnout_2"), SubResource("burnout_3"), SubResource("burnout_4"), SubResource("burnout_5"), SubResource("burnout_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_ember_spirits"]
+script = ExtResource("skill")
+id = &"ember_spirits"
+display_name = "Glutgeister"
+description = "Der Stab ruft Geister aus Glut: Sie schweben um dich und stürzen sich von selbst auf Gegner in der Nähe; du selbst zauberst mit diesem Stab nicht. Ein Geist erlischt nach einer Weile und bildet sich neu. Im Boss-Kampf schickst du sie mit der Angriffstaste auf das Ziel am Mauszeiger."
+accent_color = Color(1, 0.6, 0.3, 1)
+ability_id = 11
+dungeon_text = "{spirits} Geister schweben um dich und stoßen alle {cooldown} s gemeinsam zu, jeder auf einen der nächsten Gegner im Umkreis von {range}, mit {damage_percent} % deines Angriffsschadens und eigenem Krit-Wurf; Lebensraub wirkt wie bei jedem Treffer. Ein Geist erlischt nach {lifetime} s und bildet sich {reform} s später neu. Abklingzeitverringerung beschleunigt den Takt. Ein Wurf ist ein gemeinsamer Angriff (Aderlass, jeder n-te Wurf). Geister können nicht getroffen werden."
+boss_text = "Die Geister greifen Boss und Diener im Umkreis von {arena_range} von selbst an; sitzt du im Käfig, die Käfigwand. Hältst du die Angriffstaste, stürzen sich alle auf das Ziel am Mauszeiger, gleich wie weit (auch Siegel, Kristalle und Ketten), und machen dort {command_percent} % mehr Schaden. Sie verfehlen nie."
+first_clear_dungeon_id = "graveyard"
+first_clear_dungeon_tier = 5
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1392,5 +1490,5 @@ drops = ExtResource("rune_drops")
 black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout")])
