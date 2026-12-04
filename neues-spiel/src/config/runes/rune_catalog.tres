@@ -14,6 +14,11 @@
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cd"]
 [ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="comb"]
 [ext_resource type="Script" path="res://src/config/runes/element_conversion_effect.gd" id="conv"]
+[ext_resource type="Script" path="res://src/config/runes/extra_jumps_effect.gd" id="jumps"]
+[ext_resource type="Script" path="res://src/config/runes/fork_strike_effect.gd" id="fork"]
+[ext_resource type="Script" path="res://src/config/runes/jump_growth_effect.gd" id="surge"]
+[ext_resource type="Script" path="res://src/config/runes/ricochet_effect.gd" id="ricochet"]
+[ext_resource type="Script" path="res://src/config/runes/seeking_effect.gd" id="seeking"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 
@@ -285,6 +290,135 @@ damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
 
+[sub_resource type="Resource" id="branching_1"]
+script = ExtResource("jumps")
+extra_jumps = 1
+
+[sub_resource type="Resource" id="branching_2"]
+script = ExtResource("jumps")
+extra_jumps = 2
+
+[sub_resource type="Resource" id="branching_3"]
+script = ExtResource("jumps")
+extra_jumps = 3
+
+[sub_resource type="Resource" id="fork_strike_1"]
+script = ExtResource("fork")
+fork_count = 1
+
+[sub_resource type="Resource" id="fork_strike_2"]
+script = ExtResource("fork")
+fork_count = 1
+
+[sub_resource type="Resource" id="fork_strike_3"]
+script = ExtResource("fork")
+fork_count = 2
+
+[sub_resource type="Resource" id="surge_1"]
+script = ExtResource("surge")
+growth_percent = 5.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_2"]
+script = ExtResource("surge")
+growth_percent = 10.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_3"]
+script = ExtResource("surge")
+growth_percent = 15.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="ricochet_1"]
+script = ExtResource("ricochet")
+bounces = 1
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_2"]
+script = ExtResource("ricochet")
+bounces = 2
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_3"]
+script = ExtResource("ricochet")
+bounces = 3
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="seeking_1"]
+script = ExtResource("seeking")
+turn_deg_per_s = 60.0
+speed_price_percent = 25.0
+
+[sub_resource type="Resource" id="seeking_2"]
+script = ExtResource("seeking")
+turn_deg_per_s = 90.0
+speed_price_percent = 20.0
+
+[sub_resource type="Resource" id="seeking_3"]
+script = ExtResource("seeking")
+turn_deg_per_s = 120.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="rune_branching"]
+script = ExtResource("support")
+id = &"branching"
+display_name = "Verzweigung"
+description = "Der Blitz springt zu mehr Gegnern. Jeder Treffer macht dafür weniger Schaden."
+accent_color = Color(0.62, 0.88, 0.25, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("branching_1"), SubResource("branching_2"), SubResource("branching_3")])
+damage_cost_percent_by_level = Array[float]([10.0, 15.0, 20.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_fork_strike"]
+script = ExtResource("support")
+id = &"fork_strike"
+display_name = "Gabelblitz"
+description = "Der erste Einschlag gabelt sich auf Gegner daneben, und jeder Zweig springt für sich weiter. Dafür lädt die Fertigkeit länger."
+accent_color = Color(0.96, 0.5, 0.16, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("fork_strike_1"), SubResource("fork_strike_2"), SubResource("fork_strike_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([20.0, 15.0, 25.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_surge"]
+script = ExtResource("support")
+id = &"surge"
+display_name = "Überspannung"
+description = "Jeder Sprung trifft härter als der vorige statt schwächer. Dafür macht der erste Treffer weniger Schaden."
+accent_color = Color(0.9, 0.28, 0.9, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("surge_1"), SubResource("surge_2"), SubResource("surge_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_ricochet"]
+script = ExtResource("support")
+id = &"ricochet"
+display_name = "Abpraller"
+description = "Geschosse prallen vom Rand ab und fliegen weiter, statt zu verschwinden. Jeder Abprall kostet etwas Schaden."
+accent_color = Color(0.82, 0.85, 0.9, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("ricochet_1"), SubResource("ricochet_2"), SubResource("ricochet_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_seeking"]
+script = ExtResource("support")
+id = &"seeking"
+display_name = "Zielsuche"
+description = "Geschosse lenken im Flug zum nächsten Gegner vor ihnen. Dafür fliegen sie langsamer."
+accent_color = Color(0.15, 0.8, 0.62, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("seeking_1"), SubResource("seeking_2"), SubResource("seeking_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")
 max_level = 3
@@ -323,4 +457,4 @@ ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking")])
