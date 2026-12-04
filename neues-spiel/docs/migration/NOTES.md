@@ -2731,3 +2731,149 @@ gdformat und gdlint sauber.
 - Große Friedhof-Horde mit Frost oder Blitz: läuft es flüssig? Die Zustände an den Gegnern
   (Flammen, Reif, Eispanzer, Blitzbögen) sehen aus wie vorher; Reif wächst und schwindet weiter
   sichtbar mit der Kälte, ein Gegner verliert seine Zustandsoptik, wenn sie endet.
+
+### Etappe 8: Regeln-Fenster, Enzyklopädie, Begriffe, Dev-Schalter, Abschluss (03.12.2026)
+
+**Fertig:**
+
+- **Seite „Elemente und Zustände“** (`InfoSection.Category.ELEMENTS`, am Ende des Enums, weil die
+  Enzyklopädie Seiten als Zahl speichert; Beschriftung in `DungeonInfoUiConfig.category_labels`, im
+  Regeln-Fenster über `DungeonInfoData.RULES_CATEGORIES`). `ElementInfoBuilder`
+  (`src/domain/combat/element_info_builder.gd`) baut sechs Abschnitte: Elemente (Einleitung, je
+  Element Name und Beschreibung mit Farbpunkt), Schwächen und Resistenzen (Regel; Stufe, Elite-Faktor
+  und Deckel aus `EnemyScalingConfig`/`EliteMultipliers`; „▲“/„▼“; Reihenfolge der Faktoren in
+  einem Satz), Brand, Unterkühlung und Einfrieren, Schock (je Überschrift in der Akzentfarbe des
+  Elements, alle Zahlen aus der `StatusEffectConfig`, dazu Feuerball-Talente und Zustandsstärke),
+  Zustände gegen Bosse (Brand und Schock wirken; Frost nur Frostleiste, „spröde“, Sperre; kein
+  Verlangsamen, kein Einfrieren). Texte in `ElementInfoConfig` (`element_info_config.gd/.tres`,
+  Feld `ElementConfig.info`, mit `validate()`), nie im Builder.
+- **Seite „Gegner“:** Jede Karte nennt Schwäche und Resistenz mit den Werten der gewählten Stufe
+  (`EnemyResistanceScaling.resolve` ohne Elite), Schwäche grün („besser“), Resistenz rot
+  („schlechter“), Farbpunkt des Elements; ohne Werte „Keine Schwäche, keine Resistenz“. **„Elite-Gegner“:**
+  „Resistenzen: 2-fach (Schwächen bleiben), höchstens 75 %“. **„Stärke und Stufen“:** „Ab
+  Dungeon-Stufe 5 steigt jede Resistenz der Gegner um 5 Prozentpunkte je Stufe, höchstens auf 75 %.“
+  **„Stäbe und Runen“:** neue Regel-Zeile „Stecken zwei Wechsel-Runen im Stab, wirkt nur die vordere“
+  (`RuneUiConfig.info_rules_lines`); die zwei Runen selbst standen dort schon seit Etappe 6.
+- **Begriffe** (`StatTermDef` in `ability_list_ui_config.tres`, Seite „Begriffe“ mit „i“): Element,
+  Schwäche, Resistenz, Brand, Unterkühlung, Einfrieren, Frostleiste, Spröde, Schock, Wirkungsbereich,
+  Zustandsstärke (ohne Zahlen, die stehen auf der Seite).
+- **Enzyklopädie:** Die Seite steht im Kapitel „Fähigkeiten“ (neben Fähigkeiten, Upgrades,
+  Wandlungen), die Gegner-Karten mit Schwäche/Resistenz im Kapitel „Dungeons“ je Dungeon und Stufe.
+- **Dev-Schalter** (F7, nur Debug-Build): Auswahl Brand / Unterkühlung / Einfrieren / Schock und
+  Knopf „Zustand auf alle Gegner“ legen den Zustand auf alle lebenden Gegner
+  (`EnemyConditionDevTool`, Domain; Stärke in `DungeonDevConfig`, Gruppe „Dev-Panel: Zustände“:
+  Brand wie nach einem Treffer über 20 % des Lebens, Kälte 50). `DevUpgradePanel.setup` nimmt jetzt
+  `DungeonContent`, Horde und `is_debug_build`; `dungeon_world.gd` bleibt bei 997 Zeilen.
+- **Offen aus 7b erledigt:** „Blitzen verringern“ dämpft auch die Zustände am Körper. Der Shader hat
+  `flash_factor` (Flackern des Brands, Aufhellen des Schocks × `reduced_flash_factor` 0,25) und
+  `max_changes_per_s` (Zucken, Entladungen, Brand-Flackern und Frost-Glitzern höchstens
+  `reduced_flicker_max_per_s` = 3 Wechsel je Sekunde, sonst 18 bzw. 24). Gesetzt einmal im geteilten
+  Material (`ConditionLookMaterial.build`), keine Rechnung je Gegner und Bild; wirkt ab dem nächsten
+  Lauf oder Kampf. Shader mit echtem Renderer geprüft (`benchmark_condition_render.tscn`, 150 Gegner,
+  Blitz: 6,7 ms, Bild unauffällig).
+- `docs/asset-lizenzen.md`: Runenbilder 27 statt 22 (Frostwechsel, Blitzwechsel aus Etappe 6); die
+  Töne aus 7a standen schon drin. `docs/sprites.md` führt nur Sprite-Sheets, keine Runenbilder (unverändert).
+- Tests: `test_element_info_builder.gd` (18, zuerst rot, Zahlen aus den Configs nachgerechnet: Brand
+  3 s/5 %/0,5 s, Kälte 100/250 = 40 % des Lebens, 4 s Abklingen, Einfrieren 1,5 s/Elite 0,75 s,
+  Sperre 4 s, Schock 4 s/+25 %, Frostleiste 100/1200 ≈ 8 %, spröde 5 s/+20 %/5 s, Skelett Frost
+  Stufe 4 = 25, Stufe 12 = 65, Stufe 16 = 75), `test_dungeon_dev_conditions.gd` (6),
+  `test_condition_look_material_flashing.gd` (2); `test_dungeon_info_pages.gd`: eine Seite mehr.
+- Volle Testsuite (`tools/check.ps1`): 9895 Tests, 9889 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber. `dungeon_world.gd` 997, `boss_arena.gd` 982.
+
+**Bewusst anders als im PRD:**
+
+- **Schwäche und Resistenz in der Enzyklopädie nicht als „???“, bis der Gegner besiegt ist.** Der
+  Spielstand kennt keine Kills je Gegnertyp; dafür bräuchte es ein neues Feld samt Schema-Wechsel
+  (A8, „kein Feld ohne Not“). Die Werte stehen da, sobald der Dungeon frei ist, wie Leben, Schaden und
+  Tempo der Gegner auch. Für den Spieler ist das eher besser: Er soll vor dem Lauf wissen, dass
+  Kultisten Feuer widerstehen, um eine Wechsel-Rune zu wählen.
+- Es gibt kein Kapitel „Kampf“ in der Enzyklopädie; die Seite steht im Kapitel „Fähigkeiten“.
+- Die Zeichen „▲“/„▼“ stehen als Text in der `ElementInfoConfig` (die `DamageNumberConfig` hängt nicht
+  am Spielinhalt); ein Test prüft, dass sie mit `weakness_marker`/`resistance_marker` übereinstimmen.
+- Der Dev-Schalter wirkt auf alle lebenden Gegner der Horde, nicht nur die im Bild (auf der Karte des
+  Friedhofs sind die übrigen ohnehin nah). Das Dev-Panel ruft dafür selbst `EnemyConditionDevTool`
+  auf, statt ein Signal an die Welt zu schicken: Eine Verbindung mehr hätte `dungeon_world.gd` über
+  997 Zeilen gebracht.
+
+**Von Claude Code entschieden:**
+
+- Texte der Seite und der elf Begriffe (Wortlaut in `element_info_config.gd` bzw.
+  `ability_list_ui_config.tres`); Schwäche auf der Gegner-Karte als „besser“ (grün), Resistenz als
+  „schlechter“ (rot), aus Sicht des Spielers.
+- Farben der Begriffe: Elemente in ihrer Akzentfarbe, Schwäche Grün `#73d980`, Resistenz das Grau der
+  Resistenz-Zahl, Wirkungsbereich und Zustandsstärke in den Farben ihrer Rahmen-Typen.
+- „Blitzen verringern“ gilt für die Zustände am Körper ab dem nächsten Lauf/Kampf (das geteilte
+  Material wird einmal gebaut; ein Umbau mitten im Lauf wäre Rechnung je Gegner).
+
+**Nachher-Messung** (`tools/measure_ladder.gd -- 100 5`, Stand `d785380b` = Code vor dieser Etappe;
+gültig, weil Etappe 8 nur Texte, Dev-Werkzeug und Shader-Optik ändert, keinen Kampf-Code):
+
+Stärke-Tabelle: **Zeile für Zeile gleich** wie die Vorher-Messung in Etappe 0 (Kein Gear 100,
+Normales 177/186, Viel gegrindet 218/229, Mittleres 384/467, Deathknight-Gear 558/678, Endgear
+850/1378, gleiche DPS, EHP und Anteile). Akzeptanzkriterium 7 erfüllt.
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (124 s) | 0 % (73 s) | 0 % (89 s) | 0 % (131 s) | 0 % (113 s) | 0 % (108 s) | 0 % (97 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 20 % (221 s) | 0 % (157 s) | 0 % (155 s) | 0 % (110 s) | 20 % (216 s) | 0 % (195 s) | 0 % (152 s) | 0 % (148 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (195 s) | 0 % (173 s) | 0 % (157 s) | 0 % (103 s) | 80 % (156 s) | 0 % (223 s) | 0 % (144 s) | 0 % (162 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 20 % (264 s) | 0 % (260 s) | 60 % (277 s) | 20 % (244 s) | 100 % | 100 % | 100 % | 100 % | 99 % · 26 s · 70 % | 83 % · 41 s · 44 % | 17 % · 48 s · 34 % | 5 % · 46 s · 15 % | 77 % · 111 s · 42 % | 17 % · 81 s · 17 % | 1 % · 54 s · 2 % | 3 % · 59 s · 21 % | 9 % · 74 s · 15 % | 0 % · 69 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (107 s) | 0 % (135 s) | 0 % (129 s) | 20 % (152 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 16 s · 87 % | 98 % · 23 s · 68 % | 84 % · 26 s · 47 % | 59 % · 27 s · 41 % | 100 % · 48 s · 90 % | 97 % · 51 s · 78 % | 84 % · 55 s · 60 % | 74 % · 59 s · 53 % | 99 % · 45 s · 65 % | 77 % · 71 s · 25 % | 3 % · 53 s · 11 % | 0 % · 39 s · 0 % |
+| Endgear | 40 % (144 s) | 20 % (153 s) | 80 % (148 s) | 0 % (150 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+Unterschiede zur Vorher-Tabelle:
+
+- **Boss-Zellen sind alle gleich.** Die Boss-Simulation (`BossFightSimulation`) kennt keine Zustände
+  (`BossConditions` steckt nur in der Arena); der Basis-Brand am Boss fehlt dort also. Die echten
+  Boss-Kämpfe sind dadurch etwas leichter als die Simulation sagt (rund 5 % des Treffers je Sekunde
+  für 3 s, nicht stapelnd).
+- **Dungeon-Zellen** (je 5 Läufe, ±20 Punkte Rauschen): überwiegend längere Laufzeiten und einige
+  höhere Quoten, wie vom Basis-Brand und den Feuer-Schwächen der Ghule erwartet: Krypta 1 Normales
+  Gear 0 % (145 s) → 20 % (221 s), Friedhof 1 Viel gegrindet 20 % → 80 %, Friedhof 3 Mittleres Gear
+  80 % → 100 %, Krypta 3 Endgear 20 % → 80 %, Krypta 1 Endgear 20 % → 40 %. Etwas schlechter:
+  Krypta 2 Mittleres Gear 20 % → 0 %, Friedhof 2 Viel gegrindet 20 % → 0 % (Rauschen bei 5
+  Läufen). Zielstärken und Gegner-Skalierung bleiben, wie PRD 10
+  sagt, für das Feintuning.
+
+**Akzeptanzkriterien (PRD 12):**
+
+1. Jeder Treffer hat ein Element, alles Heutige ist Feuer: **erfüllt** (Etappe 1,
+   `test_ability_hit_elements.gd`; Aufprall und Zug des Wirbels bewusst ohne Element).
+2. Ghul „▲“, Kultist „▼“, Elite-Kultist weniger, Stufe 5+ je +5 bis 75 %, Bosse gleich: **erfüllt**
+   (Etappe 2).
+3. Jede Feuerquelle setzt in Brand, Talent „Brand“ dreimal so stark = 15 % wie vorher: **erfüllt**
+   (Etappe 3).
+4. Frostwechsel verlangsamt und friert ein, nicht dauerhaft: **erfüllt** (Etappen 4 und 6, Sperre 4 s).
+5. Blitzwechsel schockt, Krits sichtbar stärker („★“, Blitzeinschlag): **erfüllt** (Etappen 4, 6, 7a).
+5a. Bosse brennen, lassen sich schocken, Frostleiste mit 5 s +20 %, kein Einfrieren: **erfüllt**
+   (Etappe 6a). Die Boss-Simulation rechnet die Zustände nicht ein (siehe oben).
+5b. Ohne Farbe an Form und Bewegung erkennbar, Bildzeit höchstens +10 %: **erfüllt** nach Messung 7b
+   (+1,9 bis +4,4 %); ob die Formen ohne Farbe reichen, ist Daniels Blick (offen).
+6. Wirkungsbereich und Zustandsstärke im Charakter-Screen, über „Weite“/„Nachwirkung“, messbar:
+   **erfüllt** (Etappe 5).
+7. Stärke unverändert, Budget-Grenzen unberührt: **erfüllt** (Tabelle oben gleich). Die zwei roten
+   Tests in `test_reference_builds.gd` sind die bekannten aus dem Hirtenstab (seit 30.11., nicht
+   durch dieses PRD); `test_power_budget*` sind grün.
+8. `dungeon_world.gd` und `boss_arena.gd` nicht länger: **erfüllt** (997 → 997, 990 → 982).
+9. Alles im Regeln-Fenster und in der Enzyklopädie, jedes Element mit Akzentfarbe: **erfüllt** mit
+   dieser Etappe; **bewusst anders:** Schwäche/Resistenz ohne „???“-Maske (siehe oben).
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Dev-Werkzeug und Optik).
+
+**Prüfpunkte im Spiel:**
+
+- Im Dungeon Esc → „Dungeon-Regeln“: In der linken Leiste ganz unten „Elemente und Zustände“. Sechs
+  Abschnitte, Überschriften von Brand/Frost/Schock in Orange/Türkis/Gelb gut lesbar, Zahlen stimmen
+  mit dem Spiel überein (3 s, 5 %, 40 %, 1,5 s, 25 %, Frostleiste rund 8 %, 5 s, 20 %).
+- Seite „Gegner“ (Krypta Stufe 1): Skelett „Resistenz gegen Frost: 25 % weniger Schaden“ (rot) und
+  „Schwäche gegen Blitz: 25 % mehr Schaden“ (grün), Kultist Feuer-Resistenz; auf Stufe 12 Frost
+  65 %. Seiten „Elite-Gegner“ und „Stärke und Stufen“ mit der neuen Zeile.
+- Seite „Begriffe“: elf neue Begriffe, „i“-Tooltip mit „Betrifft“ und „Erhöht durch“. Texte gegenlesen.
+- Enzyklopädie → „Fähigkeiten“: neuer Reiter „Elemente und Zustände“; Suche „Schock“ findet ihn.
+- „Stäbe und Runen“: Regel-Zeile zu zwei Wechsel-Runen.
+- Debug-Build, im Lauf F7: unten „Brand/Unterkühlung/Einfrieren/Schock“ und „Zustand auf alle
+  Gegner“ – jede Wahl einmal probieren (Einfrieren: alle Gegner im Eisblock, danach 4 s immun).
+- Einstellungen → „Blitzen verringern“ an, **neuer Lauf**, dann per F7 Schock und Brand auf alle:
+  Schock zuckt und springt nur noch ruhig (etwa dreimal je Sekunde), kaum Aufhellen; Brand flackert
+  schwächer. Ohne die Einstellung wie bisher.
