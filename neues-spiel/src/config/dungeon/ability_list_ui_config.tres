@@ -291,6 +291,54 @@ description = "Der Feuersturm um die Figur, und in seinem Sturmgebiet schlagen i
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle, Flammenmantel und Meteorschauer · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.914, 0.659, 1)
 
+[sub_resource type="Resource" id="Term_barrier"]
+script = ExtResource("3_term")
+term = "Barriere"
+explanation = "Eine zweite Schicht vor dem Leben: Schaden trifft zuerst sie. Nach kurzer Zeit ohne Treffer lädt sie sich von selbst wieder auf; Heilung füllt sie nicht."
+affected_abilities = "Alles, was die Figur trifft, im Dungeon und im Boss-Kampf (außer tödlichen Boss-Mechaniken)"
+boosted_by = "Rahmen-Typ „Schutz“ beim Juwelier, Zusatzbonus Schildfunke (gibt sie zurück)."
+color = Color(0, 0.94, 1, 1)
+
+[sub_resource type="Resource" id="Term_black_ember"]
+script = ExtResource("3_term")
+term = "Schwarzglut"
+explanation = "Seltene Glut im Lager. Mit ihr verdirbst du beim Juwelier eine Unterstützungs-Rune."
+affected_abilities = "Verderben beim Juwelier"
+boosted_by = "Boss-Siege ab Stufe 3, Elite und Schatz-Goblin im Dungeon, Zerlegen einer Rune ab Stufe 3."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_corrupted"]
+script = ExtResource("3_term")
+term = "Verderbt"
+explanation = "Eine Rune nach dem Verderben: ein Einzelstück mit glimmendem Rahmen, das sich nicht stapeln, verschmelzen oder ein zweites Mal verderben lässt. Oft trägt sie einen Zusatzbonus."
+affected_abilities = "Die Fertigkeit im selben Stab, im Dungeon und im Boss-Kampf"
+boosted_by = "Verderben beim Juwelier („Schwarzglut…“)."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_overload"]
+script = ExtResource("3_term")
+term = "Überladen"
+explanation = "Ein Ausgang des Verderbens: Die Rune steigt um eine Stufe, auch von Stufe 3 auf 4. Nur so gibt es Runen der Stufe 4."
+affected_abilities = "Die überladene Rune selbst"
+boosted_by = "Glück beim Verderben."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_effective_level"]
+script = ExtResource("3_term")
+term = "Wirkende Stufe"
+explanation = "Die Stufe, auf der eine Rune im Stab wirkt: ihre eigene plus Zuschläge (Lehrmeister, Aderlass, Einzelgängerin, Leitrune), höchstens Stufe 6."
+affected_abilities = "Unterstützungs-Runen im Stab"
+boosted_by = "Stab mit Lehrmeister, Zusatzboni verderbter Runen, Reihenfolge der Plätze."
+color = Color(0.91, 0.63, 0.23, 1)
+
+[sub_resource type="Resource" id="Term_guide_rune"]
+script = ExtResource("3_term")
+term = "Leitrune"
+explanation = "Ein zweischneidiger Zusatzbonus: Die Rune wirkt selbst nicht, hebt aber die Rune im Platz rechts daneben um eine Stufe."
+affected_abilities = "Die Rune rechts neben ihr im Stab"
+boosted_by = "Verderben beim Juwelier; im letzten Platz tut sie nichts."
+color = Color(0.91, 0.63, 0.23, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -302,4 +350,4 @@ ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
 chain_lightning = SubResource("Resource_chain_lightning")
 pulse = SubResource("Resource_pulse")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune")])

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/config/runes/corruption/rune_corruption_config.gd" id="1_config"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/corruption_bonus_def.gd" id="2_bonus"]
+[ext_resource type="Resource" path="res://src/config/runes/corruption/corruption_info_config.tres" id="3_info"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/unleashed_bonus_def.gd" id="10_unleashed"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/element_imprint_bonus_def.gd" id="11_element_imprint"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/afterburner_bonus_def.gd" id="12_afterburner"]
@@ -146,4 +147,5 @@ max_alive = 30
 [resource]
 script = ExtResource("1_config")
 gold_orb = SubResource("gold_orb")
+info = ExtResource("3_info")
 bonuses = Array[ExtResource("2_bonus")]([SubResource("bonus_unleashed"), SubResource("bonus_element_imprint"), SubResource("bonus_afterburner"), SubResource("bonus_coup_de_grace"), SubResource("bonus_first_strike"), SubResource("bonus_big_game_hunter"), SubResource("bonus_shield_spark"), SubResource("bonus_blood_spring"), SubResource("bonus_gold_vein"), SubResource("bonus_bloodletting"), SubResource("bonus_unstable"), SubResource("bonus_glass_core"), SubResource("bonus_loner"), SubResource("bonus_guide_rune"), SubResource("bonus_voracious")])
