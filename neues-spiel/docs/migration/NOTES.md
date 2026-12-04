@@ -4052,3 +4052,105 @@ gemessen werden.
 - Der volle `check.ps1` lief vor diesem Nachtrag; danach nur die betroffenen Testdateien
   (`test_dungeon_world_start_spell` 8, `test_player_spellcaster` 18, `test_fireball_volley` 7, alle
   grün), gdformat und gdlint sauber.
+
+### Etappe 10: Optik der Runen, Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, Abschluss (03.12.2026)
+
+**Fertig:**
+
+- **Optik der Runen** (nur Darstellung, Werte in Configs, Regel 8): Abpraller – Funke aus 7 Strichen
+  und kurzes Aufblitzen am Abprallpunkt (240 ms); Zielsuche – gebogener, spitz auslaufender Schweif
+  aus höchstens 18 Punkten (`ProjectileCourseLook` in `FireballSpriteConfig.course_look`,
+  `ProjectileCourseMarks` am `FireballProjectile`, also Dungeon und Arena, Farben vom Geschoss und
+  damit auch in Frost/Blitz); Strudel – 16 Glutstriche wirbeln 420 ms vom Rand zur Mitte
+  (`PulseLook`, Gruppe „Strudel“, `PulseWaveEffect`; `show_strike` bekommt `pull_px`); Verweilen –
+  der Boden glüht und pulsiert (`FirePuddleParams.glow_*`, nur die drei Stufen von Verweilen,
+  Glutsamen unverändert mit `glow_alpha` 0). „Blitzen verringern“ dämpft das Aufblitzen (Faktor 0,3).
+- **Arena:** Der Boden von Verweilen hängt jetzt in der Welt direkt über dem Boden-Bild, unter Übungsziel,
+  Boss und Figur (`PlayerSpellcaster._put_ground_below_bodies`, Test).
+- **Regeln-Fenster / Enzyklopädie, Seite „Runen“:** je Fertigkeits-Rune ein eigener Abschnitt in ihrer
+  Akzentfarbe: Art, Beschreibung, „Im Dungeon: …“, „Im Boss-Kampf: …“ (Texte mit Platzhaltern in
+  `SkillRuneDef.dungeon_text`/`boss_text`, Zahlen aus den Zauber-Configs), Tags und Zahl der
+  passenden Unterstützungs-Runen (Feuerball 15, Kettenblitz 11, Pulsschlag 14). Abschnitt „Was wirkt
+  mit welchem Zauber“ (10 Zeilen in `RuneUiConfig.info_fit_lines`). Begriffe Start-Zauber, Kette,
+  Sprung, Tausch-Rune als `StatTermDef`.
+- **„Alles ist Feuer“ korrigiert:** Einleitung der Elemente-Seite und Begriff „Element“; Frost- und
+  Blitzwechsel sagen „statt ihres eigenen Elements“ (nicht mehr „statt Feuer“).
+- **Enzyklopädie:** `FoundItems.get_hidden_rune_names` verbirgt auch Fertigkeits-Runen (Kettenblitz,
+  Pulsschlag), bis sie gefunden oder gesockelt sind; der Feuerball nie.
+- **„Wirkt nicht mit …“:** Kunstwerke Zwillingsfeuer, Glutkern, Spiegelbild (`ArtworkEffectDef.needs_projectile`,
+  `SpellFit.describe_artwork_limit`, Infokasten und Regeln-Fenster); Relikte Zwillingsdocht und
+  Spiegelscherbe über das vorhandene `requires_ability` → „Benötigt: Feuerball“.
+- **Händler-Lücke geschlossen:** Eine geschuldete Fertigkeits-Rune (Sieg gezählt, Lager voll) ist
+  gesperrt mit „Kommt geschenkt, sobald Platz ist.“ (`ShopPurchase`, `SkillRuneGrant.find_owed`).
+  Die Lücke bestand wirklich: Platz freiräumen → Rune für 300 Gold kaufbar, danach zusätzlich geschenkt.
+- **Dev:** Dev-Panel im Lauf hat „Start-Zauber wechseln“ (Auswahl aus den Fertigkeits-Runen, nur im
+  Debug-Build; `DungeonSpellcaster.switch_start_spell`). Der Item-Geber bot alle 15 Runen und beide
+  Fertigkeits-Runen schon (er liest den Runen-Katalog), keine Änderung nötig.
+- `docs/sprites.md` und `docs/asset-lizenzen.md`: keine neuen Dateien (alles im Code gezeichnet),
+  deshalb unverändert.
+
+**Bewusst anders als im PRD:**
+
+- Die Optik ist im Code gezeichnet (Linien, Glow, Shader des Pulses), keine Partikel-Assets.
+- Die Enzyklopädie maskiert Namen seitenweit (`InfoMask`): Solange der Kettenblitz nicht gefunden ist,
+  steht „???“ auch in anderen Texten der Enzyklopädie, die ihn nennen (Spoiler-Schutz). Im
+  Regeln-Fenster steht alles offen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Relikte über `requires_ability` statt eines neuen Felds: zeigt „Benötigt: Feuerball“;
+  `ActiveRelic.is_waiting` wird nirgends genutzt, das Spiel ändert sich also nicht.
+- Sperrtext der geschuldeten Rune: „Kommt geschenkt, sobald Platz ist.“
+- Werte der Optik (nach Bild eingestellt): Funke 7 Striche × 36 px, Blitz 26 px; Schweif 18 Punkte
+  × 9 px, 11 px breit; Strudel 16 Striche, 4 px, 80° Drehung; Glühen des Bodens 0,35 Deckkraft, 1,5
+  Pulse je Sekunde, ±35 %.
+- „Start-Zauber wechseln“ behält Stab-Runen und Karten des Laufs; das Bild in der Fähigkeitenleiste
+  kann veralten (nur Dev-Werkzeug).
+- Rohe Tag-Namen (Projektil, Kette, Fläche) stehen in den Abschnitten wie auf den Runen.
+
+**Ehrlich zur Reihenfolge:** Der Code entstand meist vor den Tests; die Tests liefen danach auf Anhieb
+grün (außer den in dieser Etappe behobenen Testfehlern selbst). Die Händler-Lücke ist durch Nachlesen
+belegt (`owned_limit` zählt nur Taschen und Lager, `find_owed` schenkt danach trotzdem); der Test kam
+mit der Korrektur.
+
+**Simulationswerte:** unverändert (nur Optik, Texte, Sperre beim Händler).
+
+**Akzeptanzkriterien (PRD 10):**
+
+1. Kettenblitz ohne Feuerball, Sprünge sichtbar, Arena-Zielen/Mehrfacheinschlag – per Test (Etappen 3–6)
+   und im Bild (Etappe 6); hier nicht erneut angesehen.
+2. Pulsschlag-Ring, Mitte stärker als Rand – per Test (Etappe 4/6), im Bild (Etappe 6).
+3. Mindestens acht passende Unterstützungs-Runen je Zauber (15 / 11 / 14), Rest ausgegraut mit Grund –
+   per Test (`test_rune_info_builder`, `test_spell_fit`).
+4. Jede neue Rune wirkt im Dungeon und in der Arena – per Test (Etappen 7–9).
+5. Feuerball wie vorher – per Test (`check.ps1`, alle alten Tests grün außer den 2 bekannten roten
+   Budget-Tests in `test_reference_builds.gd`).
+6. `dungeon_world.gd` 997 → 960 Zeilen, `boss_arena.gd` 982 → 961 (vor Etappe 1 gemessen) – erfüllt.
+7. Stärke der Referenzfiguren unverändert – per Test (Faktoren 1,0, Gewichte 0).
+8. Beide Zauber und alle Runen in Regeln-Fenster und Enzyklopädie, eigene Akzentfarbe – per Test
+   (Abschnitte, Begriffe, `???`); das Regeln-Fenster selbst **nicht im Bild** angesehen.
+
+**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\`):
+`etappe10_runen_optik.png` (Verweilen-Boden, Strudel, Zielsuche-Schweif, Abpraller-Funke, Hilfsszene),
+`etappe10_shop_130_lang.png` (Händler bei 130 %: Fertigkeits-Runen mit „Erst nach Sieg gegen
+Warlock/Deathknight“, Knopf bricht beim Deathknight in zwei Zeilen, passt).
+
+**Prüfpunkte im Spiel:**
+
+1. Esc → Dungeon-Regeln → „Runen“: Abschnitte Feuerball, Kettenblitz, Pulsschlag (Farbe, Zahlen,
+   Texte), „Was wirkt mit welchem Zauber“; „i“ bei Start-Zauber, Kette, Sprung, Tausch-Rune.
+2. Enzyklopädie ohne gefundene Fertigkeits-Rune: Kettenblitz/Pulsschlag als „???“.
+3. Dungeon mit Abpraller/Zielsuche: Funke am Rand, Schweif hinter dem Geschoss (auch mit Frostwechsel).
+4. Pulsschlag mit Strudel: Striche wirbeln nach innen; mit Verweilen: Boden glüht und pulsiert.
+5. Boss-Kampf mit Pulsschlag + Verweilen: Boden unter Figur und Boss.
+6. Infokasten von Zwillingsfeuer/Glutkern/Spiegelbild und Relikt Zwillingsdocht/Spiegelscherbe.
+7. Dev-Panel im Lauf: „Start-Zauber wechseln“ auf Kettenblitz/Pulsschlag und zurück.
+8. Lager voll, Warlock zum ersten Mal besiegt → Händler-Knopf „Kommt geschenkt, sobald Platz ist.“
+
+**Tests:** `check.ps1` 10143 Tests, 10140 grün; rot die 2 bekannten Budget-Tests in
+`test_reference_builds.gd` und `test_dungeon_info_artwork` (erwartete die neue Zeile „Wirkt nicht mit
+Kettenblitz, Pulsschlag“ beim Zwillingsfeuer noch nicht). Test angepasst und einzeln grün (5/5);
+`check.ps1` danach nicht erneut gelaufen (höchstens zweimal je Etappe), gdformat und gdlint sauber.
+
+**Risiken / offen:** Krit-Anzeige mit „Alles auf Krit“ weiter relativ (Etappe 9); Glow und Funke nach
+Bild eingestellt, im echten Gewimmel nicht gesehen; Bild im Regeln-Fenster nicht angesehen.
