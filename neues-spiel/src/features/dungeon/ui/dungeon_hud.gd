@@ -11,10 +11,14 @@ extends Control
 
 ## Die Texte des HUD.
 @export var ui_config: DungeonUiConfig
+## Farbe und Aussehen der Barriere (Balken über dem Leben, PRD Barriere 4.3).
+@export var barrier_config: BarrierConfig
 
 var _banner_serial: int = 0
+var _barrier_shimmer: ShaderMaterial = null
 
 @onready var _hp_bar: LabeledProgressBar = %HpBar
+@onready var _barrier_bar: LabeledProgressBar = %BarrierBar
 @onready var _xp_bar: LabeledProgressBar = %XpBar
 @onready var _debuff_indicator: DebuffIndicator = %DebuffIndicator
 @onready var _banner_label: Label = %BannerLabel
@@ -32,6 +36,26 @@ func show_hp(hp: float, max_hp: float) -> void:
 	_hp_bar.show_progress(
 		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
 	)
+
+
+## Die Barriere als eigener Balken über dem Leben: Symbol, Zahl (aufgerundet wie das Leben), Füllung
+## in ihrer Akzentfarbe mit schräger Kante und bewegtem Licht. Ohne Barriere bleibt er weg.
+func show_barrier(barrier: float, max_barrier: float) -> void:
+	_barrier_bar.visible = max_barrier > 0.0
+	if not _barrier_bar.visible:
+		return
+	if _barrier_shimmer == null:
+		var look := barrier_config.look
+		_barrier_bar.show_fill(barrier_config.accent_color, look.hud_fill_skew)
+		_barrier_shimmer = BarrierShimmer.create_material(look, 0.0, _barrier_bar.size.x)
+		_barrier_bar.set_bar_material(_barrier_shimmer)
+	_barrier_shimmer.set_shader_parameter(&"bar_width", maxf(_barrier_bar.size.x, 1.0))
+	var values: Dictionary[String, String] = {
+		"icon": Stats.get_definition(Stats.StatKey.BARRIER).icon,
+		"barrier": str(ceili(barrier)),
+		"max_barrier": str(roundi(max_barrier)),
+	}
+	_barrier_bar.show_progress(barrier / max_barrier, ui_config.barrier_format.format(values))
 
 
 ## Zeigt die Heilungsreduktion neben dem Lebensbalken (Zeichen, ablaufender Ring, Stärke) und gibt

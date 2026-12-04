@@ -127,6 +127,9 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var tier_format: String = "{dungeon} · Stufe {tier}"
 ## Leben; Platzhalter `{hp}` (aufgerundet) und `{max_hp}` (gerundet). Referenz: "HP: 87 / 100".
 @export var hp_format: String = "HP: {hp} / {max_hp}"
+## Barriere über dem Leben (PRD Barriere 4.3); Platzhalter `{icon}` (Symbol des Charakterwerts),
+## `{barrier}` (aufgerundet) und `{max_barrier}` (gerundet).
+@export var barrier_format: String = "{icon} Barriere: {barrier} / {max_barrier}"
 ## EXP-Leiste; Platzhalter `{level}`, `{xp}` und `{threshold}`. Referenz: "Level 2 · 3 / 15 EXP".
 @export var xp_format: String = "Level {level} · {xp} / {threshold} EXP"
 ## Laufzeit; Platzhalter `{time}` (m:ss). Referenz: "⏱ 1:05" (das Symbol fehlt der Schrift).
@@ -464,6 +467,7 @@ func validate() -> Array[String]:
 		"modifier_choice_tooltip_format": PackedStringArray(["description", "bonus"]),
 		"modifiers_loot_format": PackedStringArray(["bonus"]),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
+		"barrier_format": PackedStringArray(["icon", "barrier", "max_barrier"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),
 		"kills_format": PackedStringArray(["kills"]),

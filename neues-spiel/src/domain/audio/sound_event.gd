@@ -94,6 +94,8 @@ enum Id {
 	PULSE_CAST,
 	PULSE_HIT,
 	PULSE_CRIT,
+	# Barriere (PRD Barriere, Schwarzglut und Verderben 4.3): sie bricht und zerspringt
+	BARRIER_BROKEN,
 }
 
 

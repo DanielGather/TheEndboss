@@ -47,3 +47,57 @@ func test_a_recharge_of_zero_or_less_is_rejected() -> void:
 		assert_string_contains(
 			" ".join(config.validate()), "recharge_per_s_percent", "%s" % invalid_rate
 		)
+
+
+# Etappe 2 (PRD 4.3, Regel 14): eigene Akzentfarbe, gleich der des Rahmen-Typs „Schutz“ (der die
+# Barriere gibt), deutlich anders als Frost; das Aussehen steht in der Config und prüft sich selbst.
+func test_the_accent_color_is_the_one_of_the_frame_type_schutz() -> void:
+	var config := load(CONFIG_PATH) as BarrierConfig
+	var frame_types := load("res://src/config/frames/frame_types.tres") as FrameTypeConfig
+
+	assert_eq(config.accent_color, frame_types.get_type("schutz").accent_color)
+
+
+func test_the_accent_color_differs_clearly_from_frost_and_the_deathknight_ice_blue() -> void:
+	var accent := (load(CONFIG_PATH) as BarrierConfig).accent_color
+	var elements := load("res://src/config/combat/element_config.tres") as ElementConfig
+	var frost := elements.get_element(Element.Kind.FROST).accent_color
+	var deathknight := (
+		(load("res://src/config/items/deathknight_rune_staff.tres") as Resource).get(
+			&"accent_color"
+		)
+		as Color
+	)
+
+	for other: Color in [frost, deathknight]:
+		var difference := Vector3(accent.r - other.r, accent.g - other.g, accent.b - other.b)
+		assert_gt(difference.length(), 0.2, "%s" % other)
+
+
+func test_the_real_config_has_a_valid_look() -> void:
+	var config := load(CONFIG_PATH) as BarrierConfig
+
+	assert_not_null(config.look)
+	assert_eq(config.look.validate(), [] as Array[String])
+
+
+func test_a_missing_look_is_rejected() -> void:
+	var config := BarrierConfig.new()
+	config.look = null
+
+	assert_string_contains(" ".join(config.validate()), "look")
+
+
+func test_invalid_look_values_are_rejected() -> void:
+	var look := BarrierLook.new()
+	look.shell_radius = 0.0
+	look.shimmer_band_share = 1.5
+	look.shell_min_alpha = 0.9
+	look.shell_point_count = 3
+
+	var problems := " ".join(look.validate())
+
+	for field: String in [
+		"shell_radius", "shimmer_band_share", "shell_min_alpha", "shell_point_count"
+	]:
+		assert_string_contains(problems, field)

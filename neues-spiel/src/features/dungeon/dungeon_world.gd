@@ -136,7 +136,7 @@ var _arena: DungeonArena = null
 @onready var _floor: ColorRect = %Floor
 @onready var _letterbox_fill: ColorRect = %LetterboxFill
 @onready var _player: PlayerCharacter = %Player
-@onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
+@onready var _player_health_bar: PlayerHealthBar = %PlayerHealthBar
 @onready var _enemies: DungeonEnemies = %Enemies
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _damage_numbers: Node2D = %DamageNumbers
@@ -932,11 +932,10 @@ func _build_ability_infos() -> Array[AbilityInfo]:
 	return infos
 
 
-## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y), Leiste auf der Körpermitte.
+## Tiefe der Figur auf derselben Skala wie die Gegner (Fuß-y); Leiste, Barriere und Hülle folgen.
 func _update_player_view() -> void:
 	_player.z_index = _arena.get_z_index(_player.get_foot_y())
-	_player_health_bar.position = _player.position
-	_player_health_bar.show_fraction(_vitals.get_hp_fraction())
+	_player_health_bar.follow(_player, _vitals)
 	var is_flickering_out := _vitals.is_flickering_out(
 		player_combat_config.invulnerability_flicker_period_ms
 	)

@@ -153,7 +153,7 @@ var _conditions: BossArenaConditions = null
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _player: PlayerCharacter = %Player
-@onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
+@onready var _player_health_bar: PlayerHealthBar = %PlayerHealthBar
 @onready var _aim_cursor: AimCursor = %AimCursor
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _floor: ColorRect = %Floor
@@ -942,10 +942,9 @@ func _show_defense() -> void:
 	_artwork_effect_bar.show_defense(_defense, GameState.game_content.quality_config)
 
 
-## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben.
+## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben, darüber die Barriere.
 func _update_player_health_bar() -> void:
-	_player_health_bar.position = _player.position
-	_player_health_bar.show_health(_vitals.hp, _vitals.max_hp)
+	_player_health_bar.follow(_player, _vitals)
 
 
 func _set_debug_visible(should_show: bool) -> void:

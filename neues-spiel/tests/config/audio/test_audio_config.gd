@@ -85,6 +85,7 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.CHAIN_LIGHTNING_CRIT,
 				SoundEvent.Id.PULSE_CAST,
 				SoundEvent.Id.PULSE_CRIT,
+				SoundEvent.Id.BARRIER_BROKEN,
 			]
 			as Array[SoundEvent.Id]
 		)

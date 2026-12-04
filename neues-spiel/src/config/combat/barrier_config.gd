@@ -13,6 +13,13 @@ extends Resource
 ## Start: 25.
 @export var recharge_per_s_percent: float = 25.0
 
+@export_group("Aussehen")
+## Akzentfarbe der Barriere (Regel 14): Balken, Hülle, Welle und Scherben. Gleich der Farbe des
+## Rahmen-Typs „Schutz“, der sie gibt (Arkan-Cyan), klar anders als Frost und Deathknight-Eisblau.
+@export var accent_color: Color = Color(0.0, 0.94, 1.0, 1.0)
+## Balken, Hülle, Welle, Brechen und Schimmer (PRD 4.3).
+@export var look: BarrierLook = BarrierLook.new()
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -24,4 +31,10 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("recharge_per_s_percent", recharge_per_s_percent)
 	)
+	if look == null:
+		problems.append("look fehlt (Aussehen der Barriere).")
+	else:
+		problems.append_array(look.validate())
+	if accent_color.a <= 0.0:
+		problems.append("accent_color ist durchsichtig.")
 	return problems

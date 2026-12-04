@@ -48,3 +48,18 @@ func test_the_barrier_recharges_in_the_run() -> void:
 	vitals.tick(world.player_combat_config.barrier.recharge_delay_ms + 4000.0)
 
 	assert_eq(vitals.barrier, 30.0)
+
+
+# Etappe 2 (PRD 4.3): Leiste über der Figur, Hülle und HUD zeigen die Barriere des Laufs.
+func test_strip_shell_and_hud_show_the_barrier() -> void:
+	var world := build_world()
+	world._damage_player(5.0)
+
+	world._update_player_view()
+
+	var bar := world.get_node("%PlayerHealthBar") as PlayerHealthBar
+	var icon := Stats.get_definition(Stats.StatKey.BARRIER).icon
+	assert_eq(bar.get_barrier_strip().get_value_text(), icon + " 25")
+	assert_true((world.get_node("%Player") as PlayerCharacter).get_barrier_shell().visible)
+	var hud_bar := world.get_node("%Hud").get_node("%BarrierBar") as LabeledProgressBar
+	assert_true(hud_bar.visible)

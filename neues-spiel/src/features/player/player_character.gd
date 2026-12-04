@@ -34,6 +34,7 @@ var _is_dead: bool = false
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 @onready var _debug_overlay: PlayerDebugOverlay = %DebugOverlay
+@onready var _barrier_shell: BarrierShell = %BarrierShell
 
 
 func _ready() -> void:
@@ -178,6 +179,11 @@ func set_debug_visible(should_show: bool) -> void:
 
 func is_debug_visible() -> bool:
 	return _debug_overlay.visible
+
+
+## Die Hülle der Barriere (zeigt die Lebensleiste über der Figur, `PlayerHealthBar.follow`).
+func get_barrier_shell() -> BarrierShell:
+	return _barrier_shell
 
 
 ## Eine neue Animation beginnt bei Bild 1; derselbe Zustand lässt die laufende weiterlaufen.

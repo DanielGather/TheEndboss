@@ -55,5 +55,20 @@ func test_the_barrier_recharges_in_the_arena() -> void:
 	assert_not_null(player_combat_config_of(arena).barrier)
 
 
+# Etappe 2 (PRD 4.3): Die Leiste über der Figur zeigt die Barriere mit eigener Zahl, die Hülle liegt
+# um die Figur (die Arena hat kein HUD-Leben; die Leiste über der Figur ist die Lebensleiste).
+func test_strip_and_shell_show_the_barrier_in_the_arena() -> void:
+	use_base_stats({Stats.StatKey.BARRIER: 30.0})
+	var arena := build_arena()
+	arena._damage_player(10.0)
+
+	arena.run_frame_with_aim(FRAME_S, Vector2(900.0, 300.0))
+
+	var bar := arena.get_node("%PlayerHealthBar") as PlayerHealthBar
+	var icon := Stats.get_definition(Stats.StatKey.BARRIER).icon
+	assert_eq(bar.get_barrier_strip().get_value_text(), icon + " 20")
+	assert_true((arena.get_node("%Player") as PlayerCharacter).get_barrier_shell().visible)
+
+
 func player_combat_config_of(arena: BossArena) -> PlayerCombatConfig:
 	return arena.player_combat_config
