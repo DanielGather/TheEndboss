@@ -6490,7 +6490,8 @@ Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären;
 - **`InfoMask.apply(..., kept_names)`:** Namen, die lesbar bleiben sollen, auch wenn ein verdeckter Name in ihnen
   steckt. Gefunden beim Testen: Die Rune „Blutmagie“ ist bis zum Fund verdeckt, das Verdecken ersetzt Text ohne
   Wortgrenzen – aus „Blutmagier“ wurde „???r“. Nach der Freischaltung sind die Namen der Berufungen `kept_names`;
-  vorher werden sie vor den Runen verdeckt. Texte außerhalb der Seite „Berufungen“ nennen keine Berufung.
+  vorher werden sie vor den Runen verdeckt. Texte für den Spieler außerhalb der Seite „Berufungen“ nennen keine
+  Berufung (geprüft: `rg` über `src/config` außerhalb von `vocation_catalog.tres` findet nur Code-Kommentare).
 - **Enzyklopädie-Knopf** im Berufungs-Fenster zeigt auf „Berufungen“ (vorher „Passivbaum“).
 - **Dev-Werkzeuge** im Berufungs-Fenster (Knopf „Debug-Werkzeuge“ unter der Kopfzeile, nur im Debug-Build, auch im
   gesperrten Fenster): „Dev: Berufung freischalten“ (`GameState.debug_unlock_vocation`), „Dev: +1 Berufungspunkt“
@@ -6520,11 +6521,15 @@ Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären;
 
 **Von Claude Code entschieden (bitte prüfen):**
 
-- Die Dev-Knöpfe schreiben echte Boss-Siege: Damit werden auch **Boss-Stufen frei** (und alles, was an Siegen hängt,
-  z. B. Dungeons hinter einem Boss oder Fertigkeits-Runen aus dem ersten Sieg beim nächsten Start). Für Tests eines
-  frischen Spielstands also einen Test-Spielstand nehmen.
+- Die Dev-Knöpfe schreiben echte Boss-Siege (`highest_cleared_tier`, `wins`). Im Code nachgesehen, was daran hängt:
+  die nächste Boss-Stufe wird frei (`BossTierCalc`), Dungeons mit Boss-Bedingung (`DungeonProgress`), das aktive
+  Raster wächst mit Boss-Stufen (`ActiveGridGrowth`), Fertigkeits-Runen aus dem ersten Sieg kommen beim nächsten Start
+  bzw. stehen beim Händler (`SkillRuneGrant`, `ShopPurchase`), die Siege zählen in der Profil-Statistik
+  (`AccountSummary`). Umgekehrt gibt ein Dev-Sieg **keine** Beute und keine Schwarzglut (er geht nicht über
+  `record_boss_result`). Für Tests eines frischen Spielstands also einen Test-Spielstand nehmen.
 - Kapitel-Farbe Magenta (unterscheidet sich von allen anderen Kapiteln); Begriffe Berufung/Kernregel in derselben
-  Farbe, Meisterschaft/Sektor-Schwelle im Gold des Kapitels „Talente und Passivbaum“.
+  Farbe, Meisterschaft/Sektor-Schwelle im Gold des Kapitels „Talente und Passivbaum“. Ohne den Skill `ui-ux-pro-max`
+  gewählt (nur Farbpunkte und Reiter-Marker, nie Text in der Farbe) – bitte ansehen.
 - Knoten der Berufung als „Stamm“/„Ast zu …“/„Kernregel“ beschriftet (nicht als Baum gezeichnet).
 
 **Erwartete Simulationswerte:** unverändert (nur Texte, Enzyklopädie, Dev-Werkzeuge).
@@ -6571,16 +6576,19 @@ LEGENDARY_CARD). `docs/sprites.md`: nichts nachzutragen.
 4. Berufungs-Fenster → Knopf „Enzyklopädie“ oben rechts öffnet „Berufungen“.
 5. Berufungs-Fenster (Debug-Build) → „Debug-Werkzeuge“ aufklappen: „Berufung freischalten“ (Fenster wechselt zur
    Auswahl), „+1 Berufungspunkt“ (Kopfzeile zählt hoch, „Nächster Punkt“ springt weiter), „+3 Schwarzglut“ (Wechsel
-   wird möglich). Achtung: schreibt echte Boss-Siege (siehe oben).
+   wird möglich). Achtung: schreibt echte Boss-Siege (siehe oben). Die Zeile „Debug-Werkzeuge“ steht im Debug-Build
+  zwischen Kopfzeile und Karten (rund 44 px): Passt bei UI-Größe 130 % die vergrößerte gewählte Karte noch über die
+  Hinweiszeile (Nachbesserung 4)? Nicht im Bild geprüft.
 
 **Testlauf** (`check.ps1`): 1209 Skripte, 10 837 Tests, 10 831 grün, 4 Risky/Pending, 2 rot – nur die zwei
 bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint
-sauber. Der Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapitel in
+sauber; danach im Nachtrag ein Test mehr (Dev-Knöpfe ohne Spiel, `test_vocation_page` einzeln 14/14 grün). Der
+Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapitel in
 `encyclopedia_config.tres`, Begriffe in `ability_list_ui_config.tres` kommen im folgenden Szenen-/Config-Commit).
 
 **Risiken / offen:**
 
-- `VocationPage` hat jetzt die Dev-Zeile im Code (wie der Passivbaum); ein Fenster-Test prüft sie.
+- `VocationPage` hat jetzt die Dev-Zeile im Code (wie der Passivbaum); Fenster-Tests prüfen sie mit und ohne Spiel.
 - Das Verdecken der Enzyklopädie ersetzt weiter ohne Wortgrenzen; `kept_names` behebt nur den bekannten Fall. Neue
   Namen, in denen ein verdeckbarer Name steckt, brauchen dasselbe.
 - Offen aus früheren Etappen: Spieltest der Kernregeln, Meisterschaften und Schwellen; Bildzeit des ganzen Baums

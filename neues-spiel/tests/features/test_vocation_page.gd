@@ -238,3 +238,14 @@ func test_the_dev_tools_unlock_add_points_and_give_black_ember() -> void:
 	assert_eq(GameState.get_available_vocation_points(), 2)
 	(row.get_node("DevBlackEmberButton") as Button).pressed.emit()
 	assert_eq(GameState.save_data.holdings.count_of("black_ember"), 3)
+
+
+func test_without_a_game_the_dev_tools_change_nothing() -> void:
+	var page := _open().get_page()
+	var row := page.get_node("%VocationDevRow") as Control
+
+	for button_name: String in ["DevUnlockButton", "DevAddPointButton", "DevBlackEmberButton"]:
+		(row.get_node(button_name) as Button).pressed.emit()
+
+	assert_eq(page.get_mode(), VocationPage.Mode.NOT_LOADED)
+	assert_false(GameState.has_game())
