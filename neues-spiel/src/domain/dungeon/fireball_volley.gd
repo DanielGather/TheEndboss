@@ -38,6 +38,7 @@ static func launch(
 		flight.talents = stats.talents
 		flight.element = stats.element
 		flight.status_power_bonus = stats.status_power_bonus
+		flight.corruption = stats.corruption_shape
 		flight.max_range_px = stats.range_px
 		flight.hit_radius_scale = stats.talents.size_multiplier
 		flight.visual_scale = stats.talents.size_multiplier

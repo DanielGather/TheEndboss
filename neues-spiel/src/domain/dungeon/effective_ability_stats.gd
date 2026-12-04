@@ -51,6 +51,9 @@ var area_shape: AreaShape = AreaShape.new()
 ## Was die Tausch-Runen ändern; Schaden und Krit sind schon eingerechnet, es bleiben der Abzug im
 ## Stillstand, die Sperre der Krits nach einem Blink und die Heilung der Regeneration.
 var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen am Zauber ändern; `null` = keine. Die Quellen geben es
+## ihren Treffern mit (`AbilityHit.corruption`).
+var corruption_shape: CorruptionShape = null
 
 
 static func create(
@@ -121,6 +124,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.projectile_course = projectile_course
 	adapted.area_shape = area_shape
 	adapted.trade_shape = trade_shape
+	adapted.corruption_shape = corruption_shape
 	return adapted
 
 

@@ -24,6 +24,8 @@ const SOURCE_LIFESTEAL: StringName = &"lifesteal"
 const SOURCE_UPGRADE: StringName = &"upgrade"
 ## Quelle einer Belohnung (Ersatzkarte "Heilung"): wird nie durch Heilungsreduktion gemindert.
 const SOURCE_REWARD: StringName = &"reward"
+## Quelle der Heilung durch den Zusatzbonus Blutquell einer verderbten Rune.
+const SOURCE_BLOOD_SPRING: StringName = &"blood_spring"
 
 ## Das maximale Leben (`max_hp` der Endwerte).
 var max_hp: float
@@ -117,6 +119,17 @@ func heal(amount: float, source: StringName) -> float:
 	var healed := minf(reduced_amount, max_hp - hp)
 	hp += healed
 	return healed
+
+
+## Gibt Barriere zurück (Zusatzbonus Schildfunke), höchstens bis zur vollen; nichts ohne Barriere
+## und bei einer toten Figur. Die Wartezeit des Aufladens bleibt, wie sie ist. Gibt zurück, wie viel
+## dazukam.
+func restore_barrier(amount: float) -> float:
+	if amount <= 0.0 or hp <= 0.0:
+		return 0.0
+	var restored := minf(amount, max_barrier - barrier)
+	barrier += restored
+	return restored
 
 
 ## Regeneration (`updateHpRegen`): `hp_regen` Leben pro Sekunde über `delta_ms` Millisekunden, aus

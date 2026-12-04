@@ -19,6 +19,8 @@ var immunity_remaining_ms: float = 0.0
 ## Die Regeln (Abklingen, Dauer und Stärke von Spröde); kommen mit dem ersten Frost-Treffer.
 var _rules: StatusEffectConfig = null
 var _since_last_hit_ms: float = 0.0
+## Wie lange er beim letzten Spröde-Werden spröde wurde (ms; Nachbrenner verlängert es).
+var _brittle_full_ms: float = 0.0
 
 
 func is_brittle() -> bool:
@@ -40,7 +42,8 @@ func add(status: StatusParams, hit_damage: float, max_hp: float) -> void:
 	if frost < MAX_FROST and not is_equal_approx(frost, MAX_FROST):
 		return
 	frost = 0.0
-	brittle_remaining_ms = _rules.brittle_duration_ms
+	brittle_remaining_ms = _rules.brittle_duration_ms * status.duration_factor
+	_brittle_full_ms = brittle_remaining_ms
 
 
 ## Lässt Zeit vergehen (das gedeckelte Delta in Millisekunden): Spröde läuft ab, danach die Sperre;
@@ -79,5 +82,5 @@ func get_damage_taken_factor() -> float:
 ## Was die Leiste zeigt, 0 bis 1: die Füllung, spröde die Restzeit.
 func get_shown_fraction() -> float:
 	if is_brittle():
-		return brittle_remaining_ms / _rules.brittle_duration_ms
+		return brittle_remaining_ms / _brittle_full_ms
 	return frost / MAX_FROST

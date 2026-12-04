@@ -130,6 +130,8 @@ static func compute(
 	effective.projectile_course = tally.projectile_course
 	effective.area_shape = tally.area_shape
 	effective.trade_shape = trade
+	if tally.corruption_shape.has_any():
+		effective.corruption_shape = tally.corruption_shape
 	return effective
 
 

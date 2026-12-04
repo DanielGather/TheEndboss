@@ -1,5 +1,6 @@
 # gdlint: disable=max-public-methods
-# Ein Zähler und ein Getter je Zahl des Laufs (Zeit, Kills, Kills je Fähigkeit, Schaden, Beute).
+# Ein Zähler und ein Getter je Zahl des Laufs (Zeit, Kills, Kills je Fähigkeit, Schaden, Beute,
+# Gold der Gold-Kugeln).
 class_name DungeonRun
 extends RefCounted
 ## Der Zustand eines Dungeon-Laufs (die Felder `elapsedSeconds`, `kills`, `damageDealt`, `level`,
@@ -22,6 +23,15 @@ enum Phase { READY, RUNNING, DYING, ENDED }
 ## Wie der Lauf ausging (`DungeonRunOutcome`); `NONE`, solange er nicht beendet ist.
 enum Ending { NONE, COMPLETED, DIED }
 
+
+## Ein Krit eines Zaubers mit Goldader (PRD Barriere/Schwarzglut/Verderben 6.5): wo und mit welcher
+## Chance eine Gold-Kugel fallen kann. Gewürfelt wird in der Beute (`DungeonRunLoot`, eigener
+## Zufall).
+class GoldRoll:
+	var position: Vector2
+	var chance: float
+
+
 var _dungeon: DungeonDef
 var _death_delay_ms: float
 var _phase: Phase = Phase.READY
@@ -34,6 +44,8 @@ var _kills_by_ability: Dictionary[StringName, int] = {}
 var _damage_dealt: float = 0.0
 var _loot: Dictionary[String, int] = {}
 var _is_result_taken: bool = false
+var _gold_rolls: Array[GoldRoll] = []
+var _orb_gold: int = 0
 
 
 ## Ein Lauf, bereit zum Start, in diesem Dungeon. `death_delay_ms` ist die Wartezeit zwischen dem
@@ -175,9 +187,33 @@ func forfeit() -> bool:
 	return true
 
 
+## Goldader: Ein Krit an `roll_position` kann mit `chance` (0 bis 1) eine Gold-Kugel fallen lassen.
+func queue_gold_roll(roll_position: Vector2, chance: float) -> void:
+	var roll := GoldRoll.new()
+	roll.position = roll_position
+	roll.chance = chance
+	_gold_rolls.append(roll)
+
+
+## Die vorgemerkten Würfe der Goldader; danach ist die Liste leer.
+func take_gold_rolls() -> Array[GoldRoll]:
+	var rolls := _gold_rolls
+	_gold_rolls = []
+	return rolls
+
+
+## Gold aus eingesammelten Gold-Kugeln (gebucht am Ende des Laufs, auch nach dem Tod).
+func add_orb_gold(amount: int) -> void:
+	_orb_gold += amount
+
+
+func get_orb_gold() -> int:
+	return _orb_gold
+
+
 ## Das Ergebnis mit den Zahlen dieses Laufs.
 func build_result() -> DungeonRunResult:
-	return DungeonRunResult.create(
+	var result := DungeonRunResult.create(
 		_ending,
 		get_elapsed_seconds(),
 		_leveling.get_level(),
@@ -186,6 +222,8 @@ func build_result() -> DungeonRunResult:
 		get_loot(),
 		get_kills_by_ability()
 	)
+	result.orb_gold = _orb_gold
+	return result
 
 
 ## Das Ergebnis zum Buchen, genau einmal: `null`, solange der Lauf nicht beendet ist oder wenn es

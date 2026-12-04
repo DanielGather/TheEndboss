@@ -39,3 +39,10 @@ func validate() -> Array[String]:
 ## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
 func get_needed_tags() -> int:
 	return AbilityTag.Tag.PROJECTILE
+
+
+## Ohne den Abzug je Abprall (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as RicochetEffect
+	free.damage_loss_percent_per_bounce = 0.0
+	return free

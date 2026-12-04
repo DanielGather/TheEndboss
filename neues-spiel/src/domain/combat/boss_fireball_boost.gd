@@ -47,6 +47,8 @@ var projectile_course: ProjectileCourse = ProjectileCourse.new()
 var area_shape: AreaShape = AreaShape.new()
 ## Was die Tausch-Runen ändern (`PlayerSpellcaster` wendet es auf die Werte aus den Endwerten an).
 var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen ändern (`BossArenaConditions` wendet es an).
+var corruption_shape: CorruptionShape = CorruptionShape.new()
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -83,6 +85,7 @@ static func from_effects(
 	boost.projectile_course = tally.projectile_course
 	boost.area_shape = tally.area_shape
 	boost.trade_shape = tally.trade_shape
+	boost.corruption_shape = tally.corruption_shape
 	return boost
 
 

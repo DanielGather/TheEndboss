@@ -2,8 +2,9 @@ class_name CorruptionBonusDef
 extends Resource
 ## Ein Zusatzbonus einer verderbten Rune (PRD Barriere/Schwarzglut/Verderben 6.4). Hier steht, was
 ## das Verderben zum Würfeln braucht: Kennung, Name, Gruppe (gewöhnlich oder zweischneidig) und ob
-## ein Element mitgewürfelt wird. Die Wirkung bekommt jeder Bonus mit seiner Unterklasse (Etappe 7
-## und 8); bis dahin hat er keine. Eine Instanz je Bonus in `RuneCorruptionConfig.bonuses`.
+## ein Element mitgewürfelt wird. Die Wirkung bekommt jeder Bonus mit seiner Unterklasse
+## (`add_to`, gewöhnliche Boni seit Etappe 7, zweischneidige mit Etappe 8); die Basis wirkt nicht.
+## Eine Instanz je Bonus in `RuneCorruptionConfig.bonuses`.
 
 @export_group("Bonus")
 ## Eindeutige Kennung; steht in jeder verderbten Rune mit diesem Bonus im Spielstand und darf sich
@@ -21,6 +22,27 @@ extends Resource
 ## Elemente, aus denen beim Verderben eines für diese Rune gewürfelt wird (gleich wahrscheinlich;
 ## „Elementgeprägt“). Leer = der Bonus würfelt kein Element.
 @export var rolled_elements: Array[Element.Kind] = []
+
+
+## Die Wirkung am Zauber: Der Bonus trägt sich in `shape` ein (`element`: das beim Verderben
+## gewürfelte Element des Stücks). Die Basis wirkt nicht; jede Unterklasse trägt ihre Zahlen ein.
+func add_to(_shape: CorruptionShape, _element: Element.Kind) -> void:
+	pass
+
+
+## Erlässt der Bonus seiner Rune die Preise (Entfesselt)? Die Basis nicht.
+func removes_rune_price() -> bool:
+	return false
+
+
+## Die Beschreibung mit den Zahlen des Bonus statt der Platzhalter (Infokasten, Regeln-Fenster).
+func describe() -> String:
+	return description.format(get_placeholder_values())
+
+
+## Die Zahlen für die Platzhalter der Beschreibung (Name ohne Klammern -> Text); leer = keine.
+func get_placeholder_values() -> Dictionary[String, String]:
+	return {}
 
 
 ## Passt dieses gewürfelte Element zum Bonus? Ohne Elemente-Liste nur NONE, sonst eines daraus.
@@ -42,4 +64,21 @@ func validate() -> Array[String]:
 		if element == Element.Kind.NONE or seen.has(element):
 			problems.append("rolled_elements: kein Element oder doppelt (%d)." % element)
 		seen[element] = true
+	var placeholders := PackedStringArray(get_placeholder_values().keys())
+	if not placeholders.is_empty():
+		problems.append_array(
+			ConfigChecks.find_template_problems("description", description, placeholders)
+		)
 	return problems
+
+
+## Meldung, wenn `percent` nicht über 0 liegt; sonst leer.
+func _find_positive_percent_problems(property_name: String, percent: float) -> Array[String]:
+	if is_finite(percent) and percent > 0.0:
+		return [] as Array[String]
+	return ["%s muss größer als 0 sein (ist %s)." % [property_name, percent]] as Array[String]
+
+
+## Zahl für die Beschreibung (deutsch, ohne unnötige Nachkommastellen).
+static func _format(value: float) -> String:
+	return UpgradeStrengthTexts.format_number(value)

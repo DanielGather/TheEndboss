@@ -8,10 +8,10 @@ extends RefCounted
 
 ## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? `pity`: der Pech-Ausgleich des
 ## Laufs (auch nach dem Tod zählen alle Versuche). `goblins`: die Schatz-Goblins des Laufs (der
-## Lauf selbst zählt mit, für „der erste Goblin im n-ten Lauf“). `chest_gold`: das Gold der
-## eingesammelten Truhen. Gibt zurück, was der Lauf zum Talentbaum des Start-Zaubers und zum
-## Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für den
-## Ergebnis-Bildschirm.
+## Lauf selbst zählt mit, für „der erste Goblin im n-ten Lauf“). `run_gold`: das Gold der
+## eingesammelten Truhen und Gold-Kugeln. Gibt zurück, was der Lauf zum Talentbaum des
+## Start-Zaubers und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für
+## den Ergebnis-Bildschirm.
 static func book(
 	result: DungeonRunResult,
 	dungeon: DungeonDef,
@@ -19,14 +19,14 @@ static func book(
 	is_cleared: bool,
 	pity: PityState,
 	goblins: TreasureGoblinStats,
-	chest_gold: int = 0
+	run_gold: int = 0
 ) -> CombatRunReports:
 	var spell_source := DungeonAbility.get_source_id(GameState.get_start_ability_id())
 	var spell_kills_before := GameState.get_mastery_progress(spell_source).total_kills
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
-	_log_failure(GameState.earn_gold(chest_gold), "Gold aus Truhen")
+	_log_failure(GameState.earn_gold(run_gold), "Gold aus Truhen und Gold-Kugeln")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
 	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")
 	var loot_hint := DungeonUnlockHint.join(

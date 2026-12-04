@@ -24,7 +24,7 @@ func is_shocked() -> bool:
 func apply(status: StatusParams) -> void:
 	if not is_shocked():
 		crit_damage_bonus_percent = 0.0
-	remaining_ms = maxf(remaining_ms, status.rules.shock_duration_ms)
+	remaining_ms = maxf(remaining_ms, status.rules.shock_duration_ms * status.duration_factor)
 	crit_damage_bonus_percent = maxf(
 		crit_damage_bonus_percent, status.shock_crit_damage_bonus_percent
 	)

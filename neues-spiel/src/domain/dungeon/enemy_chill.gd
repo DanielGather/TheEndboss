@@ -49,7 +49,7 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 	if chill < MAX_CHILL:
 		return
 	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0
-	freeze_remaining_ms = _rules.freeze_duration_ms * elite_factor
+	freeze_remaining_ms = _rules.freeze_duration_ms * elite_factor * status.duration_factor
 	_freeze_full_ms = freeze_remaining_ms
 
 

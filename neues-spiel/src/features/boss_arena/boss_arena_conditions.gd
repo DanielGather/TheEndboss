@@ -19,6 +19,14 @@ extends RefCounted
 ## auf das geschockte Ziel holt einen Blitzeinschlag, ein Treffer auf den spröden Boss schlägt
 ## kleine Eissplitter heraus, und wenn „spröde“ endet, springt das Eis ab (Zerspringen). Beginnt ein
 ## Zustand am Boss, klingt sein Ton (`ConditionCues`).
+##
+## Zusatzboni verderbter Runen (PRD Barriere/Schwarzglut/Verderben 6.4, `BossFireballBoost.
+## corruption_shape`), nur an Treffern des Zaubers, nicht an Kunstwerken: Im Boss-Kampf zählt jedes
+## Ziel als Boss (Großwildjäger mehr Schaden, kein Gnadenstoß). Erstschlag und der Zuschlag des
+## Gnadenstoßes brauchen das Leben des Ziels, das nur der Boss selbst (und das Übungsziel) zeigt.
+## Elementgeprägt kommt auf den Treffer (hier hat Schaden kein Element) und legt den Zustand des
+## fremden Elements auf; Nachbrenner verlängert alle Zustände des Zaubers. Jeder Krit löst
+## Schildfunke und Blutquell aus (Heilung mal der Heilungsminderung von Boss und Stufe).
 
 var _conditions: BossConditions = BossConditions.create(null)
 var _config: StatusEffectConfig = null
@@ -26,6 +34,9 @@ var _boss: BossCharacter = null
 var _practice_target: PracticeTarget = null
 var _fireball_element: Element.Kind = Element.Kind.FIRE
 var _fireball_status_bonus: float = 0.0
+## Die Zusatzboni verderbter Runen des Zaubers und Schildfunke/Blutquell dieses Kampfs.
+var _corruption: CorruptionShape = CorruptionShape.new()
+var _rewards: CorruptionRewards = CorruptionRewards.new()
 ## Zustandsstärke der Figur beim Kampfstart (0,5 = +50 %).
 var _status_power: float = 0.0
 var _frost_bar: FrostGaugeBar = null
@@ -67,6 +78,7 @@ static func create(
 	arena_conditions._config = config
 	arena_conditions._fireball_element = boost.element
 	arena_conditions._fireball_status_bonus = boost.status_power_bonus
+	arena_conditions._corruption = boost.corruption_shape
 	arena_conditions._status_power = status_power
 	arena_conditions._boss = boss
 	arena_conditions._practice_target = practice_target
@@ -93,9 +105,9 @@ static func for_arena(
 	return create(config, boost, status_power, boss, practice_target, elements)
 
 
-## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel) und Spröde; der eigene Faktor
-## des Ziels kommt danach dazu (der Boss wendet ihn selbst an). Merkt sich Element (Kunstwerke
-## Feuer) und Schock-Krit für die Zahl dieses Treffers (`show_number`).
+## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel), Spröde und den Zusatzboni des
+## Zaubers; der eigene Faktor des Ziels kommt danach dazu (der Boss wendet ihn selbst an). Merkt
+## sich Element (Kunstwerke Feuer) und Schock-Krit für die Zahl dieses Treffers (`show_number`).
 func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false) -> DamageRoll:
 	_number_element = Element.Kind.FIRE if is_artwork else _fireball_element
 	var target := _conditions.get_target(target_id)
@@ -104,18 +116,36 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 	)
 	_is_brittle_hit = target != null and target.frost.is_brittle()
 	var factor := _conditions.get_hit_factor(target_id, damage_roll.is_crit)
+	if not is_artwork:
+		factor *= _get_corruption_factor(target_id)
 	if factor == 1.0:
 		return damage_roll
 	return DamageRoll.create(damage_roll.damage * factor, damage_roll.is_crit)
 
 
-## Nach dem Schaden: Der Treffer legt den Zustand seines Elements auf das Ziel (`hit_damage`: der
-## Wurf vor Schock, Spröde und dem Faktor des Ziels). Kunstwerke sind immer Feuer und haben den
-## Zuschlag der Wechsel-Rune nicht.
-func register_hit(target_id: int, hit_damage: float, is_artwork: bool) -> void:
-	var element := Element.Kind.FIRE if is_artwork else _fireball_element
-	var bonus := 0.0 if is_artwork else _fireball_status_bonus
-	_conditions.apply(target_id, element, _status_power + bonus, hit_damage, _get_max_hp(target_id))
+## Nach dem Schaden: Der Treffer legt den Zustand seines Elements auf das Ziel (der Schaden des
+## Wurfs `roll` vor Schock, Spröde und dem Faktor des Ziels). Kunstwerke sind immer Feuer und haben
+## weder den Zuschlag der Wechsel-Rune noch Zusatzboni. Ein Treffer des Zaubers legt dazu die
+## Zustände von Elementgeprägt auf, alle so lang wie der Nachbrenner sagt; ein Krit löst Schildfunke
+## und Blutquell an `vitals` aus (`null` = keine Figur).
+func register_hit(
+	target_id: int, roll: DamageRoll, is_artwork: bool, vitals: PlayerVitals = null
+) -> void:
+	var max_hp := _get_max_hp(target_id)
+	if is_artwork:
+		_conditions.apply(target_id, Element.Kind.FIRE, _status_power, roll.damage, max_hp)
+		return
+	var power := _status_power + _fireball_status_bonus
+	var duration := _corruption.condition_duration_factor
+	_conditions.apply(target_id, _fireball_element, power, roll.damage, max_hp, duration)
+	var foreign := _corruption.get_foreign_imprints(_fireball_element)
+	for element: Element.Kind in foreign:
+		_conditions.apply(
+			target_id, element, power, roll.damage * foreign[element], max_hp, duration
+		)
+	if roll.is_crit and vitals != null and _corruption.has_kill_rewards():
+		_rewards.trigger(_corruption, _clock_ms)
+		_rewards.pay_out(vitals, _get_healing_multiplier())
 
 
 ## Ein Frame des laufenden Kampfs: Zustände laufen, die fälligen Brand-Takte an Zielen, die es noch
@@ -248,6 +278,33 @@ func _update_body_look() -> void:
 		_conditions.get_target(BossCharacter.BOSS_TARGET_ID)
 	)
 	ConditionLookMaterial.apply(_body_sprite, _boss_material, strengths, 0.0)
+
+
+## Der Faktor der Zusatzboni auf einen Treffer des Zaubers: Elementgeprägt (alle Anteile),
+## Großwildjäger (jedes Ziel im Boss-Kampf zählt als Boss), dazu Erstschlag und der Zuschlag des
+## Gnadenstoßes am Boss selbst oder am Übungsziel (nur dort ist das Leben bekannt).
+func _get_corruption_factor(target_id: int) -> float:
+	var factor := (
+		(1.0 + _corruption.get_total_imprint_share()) * _corruption.get_target_factor(true)
+	)
+	var life_fraction := _get_life_fraction(target_id)
+	if life_fraction >= 0.0:
+		factor *= _corruption.get_life_factor(life_fraction, true)
+	return factor
+
+
+## Das Leben des Ziels als Anteil (0 bis 1); -1, wenn die Arena es nicht kennt.
+func _get_life_fraction(target_id: int) -> float:
+	if _boss != null:
+		return _boss.get_hp_fraction() if target_id == BossCharacter.BOSS_TARGET_ID else -1.0
+	return _practice_target.state.get_hp_fraction() if _practice_target != null else -1.0
+
+
+## Heilungsminderung des Bosses und seiner Stufe (wie die übrige Heilung im Kampf).
+func _get_healing_multiplier() -> float:
+	if _boss == null:
+		return 1.0
+	return _boss.get_player_healing_multiplier() * _boss.tier_modifiers.player_healing_multiplier
 
 
 ## Das volle Leben für die Frostleiste: der Boss selbst oder das Übungsziel, sonst 0 (keine Leiste).

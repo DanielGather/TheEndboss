@@ -36,3 +36,10 @@ func validate() -> Array[String]:
 ## Wirkt nur mit einer Kette (Anzeige `SpellFit`).
 func get_needed_tags() -> int:
 	return AbilityTag.Tag.CHAIN
+
+
+## Ohne den Abzug vom ersten Treffer (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as JumpGrowthEffect
+	free.first_hit_price_percent = 0.0
+	return free

@@ -81,6 +81,8 @@ var seek_turn_deg_per_s: float = 0.0
 var element: Element.Kind = Element.Kind.NONE
 ## Zuschlag auf die Zustandsstärke seiner Treffer (Wechsel-Rune), 0,15 = +15 %.
 var status_power_bonus: float = 0.0
+## Die Zusatzboni verderbter Runen für seine Treffer; `null` = keine.
+var corruption: CorruptionShape = null
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -327,6 +329,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		hit.talents = talents
 		hit.element = element
 		hit.status_power_bonus = status_power_bonus
+		hit.corruption = corruption
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:

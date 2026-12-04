@@ -34,3 +34,10 @@ func validate() -> Array[String]:
 		)
 	)
 	return problems
+
+
+## Ohne den Abzug im Stillstand (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as SpeedScalingDamageEffect
+	free.standstill_price_percent = 0.0
+	return free

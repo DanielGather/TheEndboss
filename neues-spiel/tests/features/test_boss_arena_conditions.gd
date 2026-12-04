@@ -56,7 +56,7 @@ func test_a_lightning_fireball_shocks_the_boss_for_stronger_crits() -> void:
 	var boss := _fake_boss()
 	var glue := _glue(_boost(Element.Kind.LIGHTNING), boss)
 
-	glue.register_hit(BOSS, 10.0, false)
+	glue.register_hit(BOSS, DamageRoll.create(10.0, false), false)
 
 	var bonus := 1.0 + _rules.shock_crit_damage_bonus_percent / 100.0
 	assert_almost_eq(
@@ -70,7 +70,7 @@ func test_artwork_hits_stay_fire_even_with_a_conversion_rune() -> void:
 	var boss := _fake_boss()
 	var glue := _glue(_boost(Element.Kind.LIGHTNING, 0.5), boss)
 
-	glue.register_hit(BOSS, 100.0, true)
+	glue.register_hit(BOSS, DamageRoll.create(100.0, false), true)
 
 	assert_eq(glue.boost_hit(BOSS, DamageRoll.create(20.0, true)).damage, 20.0, "kein Schock")
 	var ticks := glue.advance(_rules.burn_tick_ms, boss.targets)
@@ -82,7 +82,7 @@ func test_the_rune_bonus_strengthens_the_burn_of_the_fireball() -> void:
 	var boss := _fake_boss()
 	var glue := BossArenaConditions.create(_rules, _boost(Element.Kind.FIRE, 0.5), 0.2, boss, null)
 
-	glue.register_hit(BOSS, 100.0, false)
+	glue.register_hit(BOSS, DamageRoll.create(100.0, false), false)
 
 	var ticks := glue.advance(_rules.burn_tick_ms, boss.targets)
 	assert_almost_eq(ticks[0].damage, _tick_of(100.0, 0.7), TOLERANCE, "Figur 20 % + Rune 50 %")
@@ -93,7 +93,7 @@ func test_a_frost_fireball_makes_the_boss_brittle_for_every_hit() -> void:
 	var glue := _glue(_boost(Element.Kind.FROST), boss)
 	var filling := BossFrostGauge.MAX_FROST / _rules.boss_buildup_factor * boss.get_max_hp()
 
-	glue.register_hit(BOSS, filling, false)
+	glue.register_hit(BOSS, DamageRoll.create(filling, false), false)
 
 	var brittle_factor := 1.0 + _rules.brittle_damage_taken_percent / 100.0
 	assert_almost_eq(
@@ -109,7 +109,7 @@ func test_frost_on_an_add_fills_no_bar() -> void:
 	var boss := _fake_boss()
 	var glue := _glue(_boost(Element.Kind.FROST), boss)
 
-	glue.register_hit(5, 100000.0, false)
+	glue.register_hit(5, DamageRoll.create(100000.0, false), false)
 
 	assert_eq(glue.boost_hit(5, DamageRoll.create(10.0, false)).damage, 10.0)
 
@@ -121,8 +121,8 @@ func test_ticks_fall_away_for_vanished_and_deflecting_targets() -> void:
 	)
 	boss.targets.append(add)
 	var glue := _glue(_boost(Element.Kind.FIRE), boss)
-	glue.register_hit(BOSS, 100.0, false)
-	glue.register_hit(4, 100.0, false)
+	glue.register_hit(BOSS, DamageRoll.create(100.0, false), false)
+	glue.register_hit(4, DamageRoll.create(100.0, false), false)
 
 	boss.targets = [boss.targets[0]]
 	boss.deflection_text = "Immun"
@@ -147,7 +147,7 @@ func test_the_frost_bar_hangs_under_the_practice_target_and_shows_brittle() -> v
 
 	assert_eq(bar.get_parent(), target)
 	assert_false(bar.visible, "ohne Frost unsichtbar")
-	glue.register_hit(BOSS, 5.0, false)
+	glue.register_hit(BOSS, DamageRoll.create(5.0, false), false)
 	glue.advance(16.0, targets)
 	assert_true(bar.visible)
 	assert_almost_eq(
@@ -155,7 +155,7 @@ func test_the_frost_bar_hangs_under_the_practice_target_and_shows_brittle() -> v
 		5.0 / target.config.max_hp * _rules.boss_buildup_factor / BossFrostGauge.MAX_FROST,
 		TOLERANCE
 	)
-	glue.register_hit(BOSS, target.config.max_hp, false)
+	glue.register_hit(BOSS, DamageRoll.create(target.config.max_hp, false), false)
 	glue.advance(16.0, targets)
 	assert_true(bar.visible, "spröde: Restzeit")
 	assert_gt(bar.get_fraction(), 0.99)

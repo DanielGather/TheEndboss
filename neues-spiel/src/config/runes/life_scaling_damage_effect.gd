@@ -26,3 +26,10 @@ func validate() -> Array[String]:
 		ConfigChecks.find_range_problems("attack_price_percent", attack_price_percent, 0.0, 90.0)
 	)
 	return problems
+
+
+## Ohne den Abzug vom Anteil aus dem Angriffsschaden (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as LifeScalingDamageEffect
+	free.attack_price_percent = 0.0
+	return free

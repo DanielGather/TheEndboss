@@ -20,8 +20,11 @@ var is_active: bool
 ## Wirkt sie nicht, weil eine Wechsel-Rune in einem vorderen Platz das Element schon wechselt?
 var is_overridden: bool = false
 ## Die verderbte Rune mit ihrem Bonus (PRD Barriere/Schwarzglut/Verderben 6.6); `null` bei einer
-## gewöhnlichen Rune. Die Boni wirken erst ab Etappe 7.
+## gewöhnlichen Rune.
 var corrupted: CorruptedRune = null
+## Der Zusatzbonus des Stücks (`RuneCorruptionConfig.get_bonus`); `null` ohne Stück, ohne Bonus
+## oder bei einer unbekannten Kennung.
+var bonus: CorruptionBonusDef = null
 
 
 static func create(
@@ -42,3 +45,8 @@ static func create(
 	loadout_rune.is_overridden = overridden
 	loadout_rune.corrupted = corrupted_rune
 	return loadout_rune
+
+
+## Hat die Rune keinen Preis (Zusatzbonus Entfesselt)?
+func is_unleashed() -> bool:
+	return bonus != null and bonus.removes_rune_price()

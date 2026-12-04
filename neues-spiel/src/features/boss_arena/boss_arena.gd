@@ -678,7 +678,7 @@ func _on_effect_hit(
 	_deal_damage(
 		at, _conditions.boost_hit(target_id, roll, is_artwork), lifesteal_factor, target_id
 	)
-	_conditions.register_hit(target_id, roll.damage, is_artwork)
+	_conditions.register_hit(target_id, roll, is_artwork, _vitals)
 
 
 ## Schaden am Ziel aus einem Treffer oder einem Brand-Takt (`is_tick`: kein Ton, kleine Brand-Zahl).

@@ -24,6 +24,9 @@ var spread_radius_px: float = 0.0
 var chill_buildup_factor: float = 0.0
 ## Schock: so viel Prozent mehr Schaden machen Krits auf den geschockten Gegner.
 var shock_crit_damage_bonus_percent: float = 0.0
+## Faktor auf die Dauer von Schock, Einfrieren und Spröde (Nachbrenner); der Brand hat ihn schon in
+## `duration_ms`. 1 = unverändert.
+var duration_factor: float = 1.0
 ## Kälte und Schock: die übrigen Regeln aus der Config (Verlangsamung, Abklingen, Einfrieren, Dauer,
 ## Farbtöne), die keine Quelle verändert.
 var rules: StatusEffectConfig = null
@@ -68,6 +71,12 @@ static func create_shock(
 	params.shock_crit_damage_bonus_percent = crit_damage_bonus_percent
 	params.rules = config
 	return params
+
+
+## Nachbrenner (Zusatzbonus einer verderbten Rune): Der Zustand hält `factor`-mal so lang.
+func extend_duration(factor: float) -> void:
+	duration_factor *= factor
+	duration_ms *= factor
 
 
 ## Der Zustand, den dieser Treffer auflegt, oder `null`, wenn er keinen auflegt: Feuer den Brand,

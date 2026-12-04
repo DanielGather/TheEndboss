@@ -17,6 +17,12 @@ extends RefCounted
 ## werden beim Fallen gewürfelt (`ChestRoller`, eigener Zufall: Seed + 5). Sie liegt im Feld, bis
 ## die Figur hinläuft; erst dann zählt ihr Inhalt zur Beute des Laufs (`ChestRunLog`). Nur in einem
 ## Dungeon mit Truhen-Tabellen.
+##
+## Gold-Kugeln (Goldader, PRD Barriere/Schwarzglut/Verderben 6.5): Krits eines Zaubers mit Goldader
+## merkt der Lauf vor (`DungeonRun.take_gold_rolls`); hier wird mit eigenem Zufall (Seed + 9)
+## gewürfelt. Die Kugeln fallen und fliegen wie EXP-Orbs (ein zweites `ExpOrbField` mit der
+## `GoldOrbLootConfig`, ihre Ansicht neben der der EXP-Orbs), ein Magnet zieht sie mit. Ihr Gold
+## zählt der Lauf (`DungeonRun.add_orb_gold`); was am Ende noch liegt, verfällt wie EXP.
 
 ## Abstand des Seeds der Magnet-Spawnpunkte zum Seed des Laufs.
 const MAGNET_SEED_OFFSET: int = 2
@@ -32,6 +38,8 @@ const RUNE_SEED_OFFSET: int = 7
 ## Versatz des Seeds für die Schwarzglut von Elites und Schatz-Goblin (eigener Zufall, damit sie die
 ## übrigen Würfe nicht verschiebt).
 const BLACK_EMBER_SEED_OFFSET: int = 8
+## Versatz des Seeds für die Gold-Kugeln der Goldader.
+const GOLD_ORB_SEED_OFFSET: int = 9
 const PERCENT: float = 100.0
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
@@ -65,6 +73,12 @@ var _drop_boost: DropChanceBoost = DropChanceBoost.none()
 var _pity: PityState
 var _game_content: GameContent
 var _numbers: DungeonDamageNumbers
+## Die Gold-Kugeln der Goldader (Wert in `ExpOrb.xp_reward`), ihr Aussehen, ihre Ansicht (`null`
+## ohne Config oder ohne Platz im Baum) und ihr eigener Zufall.
+var _gold_orbs: ExpOrbField = ExpOrbField.new()
+var _gold_orb_config: GoldOrbLootConfig = null
+var _gold_view: ExpOrbsView = null
+var _gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Items, die in diesem Lauf selten eingesammelt wurden (für die Beuteliste am Ende).
 var _rare_item_ids: Dictionary[String, bool] = {}
 
@@ -109,6 +123,7 @@ static func create(
 		numbers
 	)
 	orbs_view.config = config.exp_orb
+	loot._install_gold_orbs(orbs_view, run_seed + GOLD_ORB_SEED_OFFSET)
 	drops_view.config = config.item_drop
 	drops_view.game_content = game_content
 	return loot
@@ -211,6 +226,7 @@ func collect(
 	var relic_bonus := run_modifiers.pickup_radius_percent
 	var relic_factor := pickup_radius_factor + relic_bonus
 	var collected_xp := _orbs.advance(delta_ms, player_position, _config.exp_orb, relic_factor)
+	_advance_gold_orbs(delta_ms, player_position, relic_factor, is_magnet_picked, run)
 	for collected_drop in _drops.advance(
 		delta_ms, player_position, _config.item_drop, 1.0 + relic_bonus
 	):
@@ -242,6 +258,8 @@ func finish_chests(run: DungeonRun, is_victory: bool) -> void:
 ## Die Ansichten folgen dem Stand der Felder.
 func sync_views(player_position: Vector2) -> void:
 	_orbs_view.sync(_orbs, player_position)
+	if _gold_view != null:
+		_gold_view.sync(_gold_orbs, player_position)
 	_drops_view.sync(_drops, player_position)
 	_chests_view.sync(_chests)
 
@@ -272,6 +290,11 @@ func drop_dev_items(item_quantities: Dictionary[String, int], drop_position: Vec
 ## Die Items, die in diesem Lauf selten eingesammelt wurden (ID -> wahr).
 func get_rare_item_ids() -> Dictionary[String, bool]:
 	return _rare_item_ids
+
+
+## Die Gold-Kugeln der Goldader.
+func get_gold_orbs() -> ExpOrbField:
+	return _gold_orbs
 
 
 func get_exp_orbs() -> ExpOrbField:
@@ -353,6 +376,42 @@ func _take_chest(field_chest: FieldChest, run: DungeonRun) -> void:
 			_rare_item_ids[content.item_id] = true
 	_chest_log.collected.append(field_chest.chest)
 	_chests_view.show_collected(field_chest)
+
+
+## Die Gold-Kugeln: Config aus dem Verderben (ohne keine Kugeln), Ansicht neben der der EXP-Orbs.
+func _install_gold_orbs(orbs_view: ExpOrbsView, gold_seed: int) -> void:
+	_gold_rng.seed = gold_seed
+	var catalog := _game_content.runes if _game_content != null else null
+	var corruption := catalog.corruption if catalog != null else null
+	_gold_orb_config = corruption.gold_orb if corruption != null else null
+	if _gold_orb_config == null or orbs_view.get_parent() == null:
+		return
+	_gold_view = ExpOrbsView.new()
+	_gold_view.name = "GoldOrbs"
+	_gold_view.config = _gold_orb_config
+	orbs_view.add_sibling(_gold_view)
+
+
+## Würfelt die vorgemerkten Krits der Goldader (eine Kugel mit dem Wert der Stufe), bewegt die
+## Kugeln (ein Magnet zieht sie wie die EXP-Orbs) und schreibt dem Lauf das eingesammelte Gold gut.
+func _advance_gold_orbs(
+	delta_ms: float,
+	player_position: Vector2,
+	radius_factor: float,
+	is_magnet_picked: bool,
+	run: DungeonRun
+) -> void:
+	var rolls := run.take_gold_rolls()
+	if _gold_orb_config == null:
+		return
+	for roll in rolls:
+		if _gold_rng.randf() < roll.chance:
+			_gold_orbs.spawn(
+				roll.position, _gold_orb_config.get_gold_per_orb(_tier), _gold_orb_config, _gold_rng
+			)
+	if is_magnet_picked and _config.magnet.pulls_exp_orbs:
+		_gold_orbs.pull_all(_config.magnet.pull_speed_factor)
+	run.add_orb_gold(_gold_orbs.advance(delta_ms, player_position, _gold_orb_config, radius_factor))
 
 
 func _has_chests() -> bool:

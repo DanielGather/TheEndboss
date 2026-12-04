@@ -123,6 +123,8 @@ var area_shape: AreaShape = AreaShape.new()
 ## Was die Tausch-Runen am Zauber ändern (Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit,
 ## Lebensquell).
 var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen am Zauber ändern (`CorruptionBonusEffect`).
+var corruption_shape: CorruptionShape = CorruptionShape.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0

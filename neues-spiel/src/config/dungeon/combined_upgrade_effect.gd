@@ -26,6 +26,16 @@ func describe_strength(texts: UpgradeStrengthTexts) -> String:
 	return texts.combined_separator.join(part_texts)
 
 
+## Ohne die Teile, die nur Preis sind (`is_price`: Radius-Abzug der Sammellinse und von Pulsieren),
+## die übrigen ohne ihre Abzüge.
+func without_price() -> AbilityUpgradeEffect:
+	var free := CombinedUpgradeEffect.new()
+	for part in effects:
+		if not part.is_price():
+			free.effects.append(part.without_price())
+	return free
+
+
 ## Die stärkste Art der Teile (neue Fähigkeit vor Verbesserung vor Wert).
 func get_kind() -> UpgradeKind.Kind:
 	if effects.is_empty():

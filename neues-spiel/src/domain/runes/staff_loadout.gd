@@ -16,8 +16,10 @@ var skill_rune: SkillRuneDef
 ## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
 var runes: Array[LoadoutRune] = []
 ## Was die wirkenden Runen an der Fertigkeit ändern, in fester Reihenfolge: die Wirkung jeder Rune
-## nach Platz, dann die Schadens-Preise, dann Schussrhythmus oder Bündelung der Stabeigenschaft,
-## dann der zusammengezählte Aufschlag auf die Abklingzeit.
+## nach Platz, dann die Schadens-Preise, dann die Zusatzboni verderbter Runen
+## (`CorruptionBonusEffect`), dann Schussrhythmus oder Bündelung der Stabeigenschaft, dann der
+## zusammengezählte Aufschlag auf die Abklingzeit. Eine entfesselte Rune bringt ihre Wirkung ohne
+## Abzüge und keinen Preis mit. Die Boni wirken nur, wenn ihre Rune wirkt.
 ## Sie gelten nur für die Fähigkeit der Fertigkeits-Rune und stehen vor Schlüsselknoten und
 ## Talenten.
 var effects: Array[AbilityUpgradeEffect] = []
@@ -104,9 +106,12 @@ static func build(
 		var corrupted: CorruptedRune = null
 		if corrupted_runes != null and socketed.is_corrupted():
 			corrupted = corrupted_runes.get_rune(socketed.instance_id)
-		loadout.runes.append(
-			LoadoutRune.create(rune, slot_index, rune_level, fits, is_overridden, corrupted)
+		var loadout_rune := LoadoutRune.create(
+			rune, slot_index, rune_level, fits, is_overridden, corrupted
 		)
+		if corrupted != null and corrupted.has_bonus() and catalog.corruption != null:
+			loadout_rune.bonus = catalog.corruption.get_bonus(corrupted.bonus_id)
+		loadout.runes.append(loadout_rune)
 	loadout._collect_effects()
 	return loadout
 
@@ -157,7 +162,8 @@ func get_cooldown_cost_percent() -> float:
 		return 0.0
 	var cost_percent := 0.0
 	for loadout_rune in get_active_runes():
-		cost_percent += loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
+		if not loadout_rune.is_unleashed():
+			cost_percent += loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
 	return cost_percent
 
 
@@ -202,16 +208,25 @@ static func build_trait_effects(staff_def: StaffItemDef) -> Array[AbilityUpgrade
 
 func _collect_effects() -> void:
 	var prices: Array[AbilityUpgradeEffect] = []
+	var bonuses: Array[AbilityUpgradeEffect] = []
 	if staff.staff_trait != null:
 		power_dps_factor *= staff.staff_trait.power_dps_factor
 		power_ehp_factor *= staff.staff_trait.power_ehp_factor
 	for loadout_rune in get_active_runes():
-		effects.append(loadout_rune.rune.get_effect(loadout_rune.level))
+		var effect := loadout_rune.rune.get_effect(loadout_rune.level)
+		effects.append(effect.without_price() if loadout_rune.is_unleashed() else effect)
 		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
 		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
-		if damage_cost > 0.0 and has_rune_prices():
+		if damage_cost > 0.0 and has_rune_prices() and not loadout_rune.is_unleashed():
 			prices.append(DamagePriceEffect.create(damage_cost))
+		if loadout_rune.bonus != null:
+			bonuses.append(
+				CorruptionBonusEffect.create(
+					loadout_rune.bonus, loadout_rune.corrupted.bonus_element
+				)
+			)
 	effects.append_array(prices)
+	effects.append_array(bonuses)
 	effects.append_array(build_trait_effects(staff))
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:

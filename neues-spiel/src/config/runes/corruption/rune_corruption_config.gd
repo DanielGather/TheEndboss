@@ -39,6 +39,10 @@ extends Resource
 ## {bonus}.
 @export var bonus_line_format: String = "Zusatzbonus: {bonus}"
 
+@export_group("Goldader")
+## Die Gold-Kugel, die Krits eines Zaubers mit Goldader fallen lassen (Bild, Wert, Bewegung).
+@export var gold_orb: GoldOrbLootConfig
+
 
 ## Der Bonus mit dieser Kennung, oder `null`.
 func get_bonus(bonus_id: StringName) -> CorruptionBonusDef:
@@ -77,6 +81,11 @@ func validate(catalog: RuneCatalog) -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems("bonus_line_format", bonus_line_format, ["bonus"])
 	)
+	if gold_orb == null:
+		problems.append("gold_orb fehlt.")
+	else:
+		for orb_problem in gold_orb.validate():
+			problems.append("gold_orb: %s" % orb_problem)
 	return problems
 
 

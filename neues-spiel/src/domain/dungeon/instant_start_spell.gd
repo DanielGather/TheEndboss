@@ -74,9 +74,10 @@ func _take_roll_stats(stats: EffectiveAbilityStats) -> SpellCombatStats:
 	)
 
 
-## Die Treffer dem Zauber zugeordnet, mit dem Element und dem Zuschlag der Werte.
+## Die Treffer dem Zauber zugeordnet, mit dem Element, dem Zuschlag und den Zusatzboni der Werte.
 func _attribute(hits: Array[AbilityHit], stats: EffectiveAbilityStats) -> Array[AbilityHit]:
 	for hit in hits:
 		hit.element = stats.element
 		hit.status_power_bonus = stats.status_power_bonus
+		hit.corruption = stats.corruption_shape
 	return AbilityHit.attribute_all(hits, get_source_id())

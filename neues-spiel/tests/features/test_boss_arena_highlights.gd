@@ -46,7 +46,7 @@ func _active(glue: BossArenaConditions, kind: Element.Kind) -> int:
 
 func test_a_crit_on_the_shocked_boss_calls_a_lightning_strike() -> void:
 	var glue := _glue(Element.Kind.LIGHTNING)
-	glue.register_hit(BOSS, 10.0, false)
+	glue.register_hit(BOSS, DamageRoll.create(10.0, false), false)
 
 	_hit(glue, DamageRoll.create(20.0, false))
 	assert_eq(_active(glue, Element.Kind.LIGHTNING), 0, "ohne Krit nichts")
@@ -58,7 +58,7 @@ func test_a_crit_on_the_shocked_boss_calls_a_lightning_strike() -> void:
 
 func test_a_hit_on_the_brittle_boss_knocks_out_shards() -> void:
 	var glue := _glue(Element.Kind.FROST)
-	glue.register_hit(BOSS, 1.0e9, false)
+	glue.register_hit(BOSS, DamageRoll.create(1.0e9, false), false)
 	assert_true(glue.get_conditions().get_target(BOSS).frost.is_brittle())
 
 	_hit(glue, DamageRoll.create(20.0, false))

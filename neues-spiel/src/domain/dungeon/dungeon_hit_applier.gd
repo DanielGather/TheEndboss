@@ -12,6 +12,8 @@ var _horde: EnemyHorde
 var _numbers: HitNumberDisplay
 var _lifesteal_budget: LifestealBudget
 var _content: DungeonContent
+## Schildfunke und Blutquell dieses Laufs (Kills des Zaubers, höchstens so oft je Sekunde).
+var _rewards: CorruptionRewards = CorruptionRewards.new()
 
 
 static func create(
@@ -35,6 +37,10 @@ static func create(
 ## (Versengen), der Zustand seines Elements (Brand mit den Zuschlägen der Talente, Kälte, Schock),
 ## dann Rückstoß. Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt
 ## die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
+## Die Zusatzboni verderbter Runen (`AbilityHit.corruption`, nie an Takten) wirken zuerst auf den
+## Schaden (Erstschlag und Großwildjäger nach dem Leben vor dem Treffer, Elementgeprägt mit dem
+## eigenen Element); nach dem Schaden folgen Gnadenstoß, Goldader (Krit), Schildfunke und Blutquell
+## (Kill) und der zusätzliche Treffer von Elementgeprägt mit fremdem Element.
 ## `character` sind die Werte der Figur im Lauf: Lebensraub und Zustandsstärke (dazu kommt der
 ## Zuschlag des Treffers, `AbilityHit.status_power_bonus`).
 func apply(
@@ -57,7 +63,10 @@ func apply(
 		var amount := hit.amount
 		var element_factor := 1.0
 		var shock_factor := 1.0
+		var bonus_factor := 1.0
 		if enemy != null:
+			bonus_factor = _get_bonus_factor(hit, enemy)
+			amount *= bonus_factor
 			amount *= CloakVulnerability.get_damage_factor(
 				unlocked.vulnerability_percent,
 				enemy.position,
@@ -74,12 +83,14 @@ func apply(
 			shock_factor = enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
 			amount *= shock_factor
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
+			amount += _execute(hit, enemy)
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:
 				enemy.conditions.shock.crits_taken += 1
 			pending.append_array(
 				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
 			)
+			pending.append_array(_apply_corruption(hit, enemy, hit.amount * bonus_factor, run))
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount, character.lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
@@ -90,11 +101,13 @@ func apply(
 
 
 ## Die Heilung durch Lebensraub (`amount`, schon nach Gewichtung, Koeffizient und Heilbudget) läuft
-## wie jede Heilung durch `PlayerVitals.heal`; was nicht heilt, geht ins Budget zurück. Die Heilzahl
-## steht bei `number_position`. Gibt zurück, ob sich das Leben geändert hat.
+## wie jede Heilung durch `PlayerVitals.heal`; was nicht heilt, geht ins Budget zurück. Dazu heilt
+## Blutquell und füllt Schildfunke die Barriere (`CorruptionRewards`). Die Heilzahl steht bei
+## `number_position`. Gibt zurück, ob sich das Leben geändert hat.
 func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vector2) -> bool:
 	var healed := vitals.heal(amount, PlayerVitals.SOURCE_LIFESTEAL)
 	_lifesteal_budget.give_back(amount - healed, vitals.max_hp, _content.lifesteal_rules)
+	healed += _rewards.pay_out(vitals)
 	if healed <= 0.0:
 		return false
 	var kind := (
@@ -136,6 +149,8 @@ func _apply_talents(
 		enemy.scorch(hit.talents)
 		enemy.marks.on_hit(hit.talents)
 	var status := StatusParams.for_hit(_content.status_effects, hit, status_power)
+	if status != null and hit.corruption != null:
+		status.extend_duration(hit.corruption.condition_duration_factor)
 	if status != null:
 		enemy.conditions.apply(
 			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
@@ -147,6 +162,64 @@ func _apply_talents(
 	if hit.talents == null or hit.talents.impact == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
+
+
+## Faktor der Zusatzboni auf einen Treffer am Gegner: Erstschlag (volles Leben), Großwildjäger
+## (Elite mehr, normale Gegner weniger; der Dungeon hat keine Bosse) und Elementgeprägt mit dem
+## Element des Treffers. Ohne Boni und an Takten 1.
+func _get_bonus_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+	var shape := hit.corruption
+	if shape == null or hit.is_burn:
+		return 1.0
+	return (
+		shape.get_life_factor(enemy.hp / enemy.get_def().hp, false)
+		* shape.get_target_factor(enemy.elite != null)
+		* shape.get_own_imprint_factor(hit.element)
+	)
+
+
+## Gnadenstoß: Steht der Gegner nach dem Treffer unter der Schwelle, stirbt er; gibt das dabei
+## genommene Leben zurück (0 ohne Gnadenstoß).
+func _execute(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+	var shape := hit.corruption
+	if shape == null or hit.is_burn or enemy.is_dying():
+		return 0.0
+	if not shape.should_execute(enemy.hp / enemy.get_def().hp):
+		return 0.0
+	# Er stirbt sofort, an Schilden vorbei; der Kill gehört der Fähigkeit des Treffers.
+	var taken := enemy.hp
+	enemy.hp = 0.0
+	enemy.killed_by_ability_id = hit.source_ability_id
+	return taken
+
+
+## Nach dem Schaden: Goldader merkt einen Krit für die Beute vor, ein Kill löst Schildfunke und
+## Blutquell aus, ein lebender Gegner bekommt den Treffer von Elementgeprägt mit fremdem Element
+## (`bonus_amount`: der Treffer mit den Zuschlägen der Boni, vor den Faktoren des Gegners). Gibt
+## diese Treffer zurück.
+func _apply_corruption(
+	hit: AbilityHit, enemy: DungeonEnemy, bonus_amount: float, run: DungeonRun
+) -> Array[AbilityHit]:
+	var imprint_hits: Array[AbilityHit] = []
+	var shape := hit.corruption
+	if shape == null or hit.is_burn:
+		return imprint_hits
+	if hit.is_crit and shape.gold_chance > 0.0:
+		run.queue_gold_roll(enemy.position, shape.gold_chance)
+	if enemy.is_dying():
+		if shape.has_kill_rewards():
+			_rewards.trigger(shape, run.get_elapsed_seconds() * 1000.0)
+		return imprint_hits
+	var foreign := shape.get_foreign_imprints(hit.element)
+	for element: Element.Kind in foreign:
+		var imprint_hit := AbilityHit.create(hit.target_id, bonus_amount * foreign[element])
+		imprint_hit.element = element
+		imprint_hit.source_ability_id = hit.source_ability_id
+		imprint_hit.lifesteal_coefficient = hit.lifesteal_coefficient
+		imprint_hit.status_power_bonus = hit.status_power_bonus
+		imprint_hit.corruption = shape.get_conditions_only()
+		imprint_hits.append(imprint_hit)
+	return imprint_hits
 
 
 ## Rückstoß; in der festen Arena bleibt der Gegner in der Welt, auf der unendlichen Karte nicht.

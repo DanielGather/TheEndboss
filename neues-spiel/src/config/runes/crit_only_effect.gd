@@ -30,3 +30,10 @@ func validate() -> Array[String]:
 		)
 	)
 	return problems
+
+
+## Ohne den Abzug von Treffern ohne Krit (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as CritOnlyEffect
+	free.non_crit_price_percent = 0.0
+	return free

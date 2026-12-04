@@ -68,6 +68,13 @@ func is_price() -> bool:
 	return false
 
 
+## Dieser Effekt ohne seine Abzüge an Schaden, Abklingzeit, Radius und Tempo (Zusatzbonus
+## Entfesselt einer verderbten Rune). Die Basis hat keine und gibt sich selbst zurück; ein Effekt
+## mit Abzug gibt eine Kopie zurück, nie sich selbst verändert (er stammt aus einer `.tres`).
+func without_price() -> AbilityUpgradeEffect:
+	return self
+
+
 ## Das Element, das die Fähigkeit haben muss, damit der Effekt wirkt (PRD Elemente und Zustände
 ## 6.2: Brand und Lauffeuer verstärken nur Feuer); `NONE` = wirkt bei jedem Element.
 func get_required_element() -> Element.Kind:

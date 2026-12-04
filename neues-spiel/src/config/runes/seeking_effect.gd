@@ -33,3 +33,10 @@ func validate() -> Array[String]:
 ## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
 func get_needed_tags() -> int:
 	return AbilityTag.Tag.PROJECTILE
+
+
+## Ohne den Abzug vom Geschosstempo (Entfesselt).
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as SeekingEffect
+	free.speed_price_percent = 0.0
+	return free
