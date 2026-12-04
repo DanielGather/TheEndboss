@@ -3052,23 +3052,27 @@ das Abbild nach einem Blink mit; im Käfig des Seelenhirten treffen die Feuerbä
 - `dungeon_world.gd`: **997 → 960 Zeilen**; kein `_auto_cast`, `_fire_fireball`,
   `_launch_volley` mehr. `DungeonFireball.adapt` entfällt (nur die Welt rief es), dafür
   `get_shots`.
-- Tests neu: `test_fireball_start_spell.gd` (5, u. a. gleiche Ziele und Abklingzeit wie ein nackter
-  `FireballAutoCast`), `test_upgrade_roller_start_spell.gd` (2), `test_artwork_actives_start_spell.gd`
+- Tests neu: `test_fireball_start_spell.gd` (4, u. a. gleiche Ziele und Abklingzeit wie ein nackter
+  `FireballAutoCast`, Letzte Glut über `adapt`; ohne die Weitergabe rot gesehen), `test_upgrade_roller_start_spell.gd` (2), `test_artwork_actives_start_spell.gd`
   (3), `test_dungeon_world_start_spell.gd` (1), je einer in `test_ability_upgrade_option.gd` (2)
   und `test_dungeon_ability.gd`.
 
-**Bewusst anders als im PRD:**
+**Bewusst anders als im PRD (und als vom Koordinator verlangt):**
 
+- **Blinkfeuer und Seelenernte bleiben in `DungeonFireballShots`**; in die Basisklasse `StartSpell`
+  zieht nur die Salve. Grund: Die Balancing-Simulation und rund zehn Domain-Tests lassen dieselben
+  Feuerbälle ohne Start-Zauber fliegen; zöge der Start-Zauber die beiden heraus, liefen sie in der
+  Simulation nicht mehr oder doppelt, und der reine Umbau müsste Simulation und Tests ändern. Folgen
+  für Etappe 3: `StartSpell` hat für Seelenernte **gar keine** Schnittstelle; die Zahl der
+  Blinkfeuer-Würfe liest die Szene des Feuerballs (`DungeonFireball._ready`), `StartSpell.on_blink`
+  meldet nur weiter. Der Kettenblitz bekommt beides also **nicht** geschenkt: Etappe 3 muss
+  Blinkfeuer (`BlinkCritShots` aus dem Passivbaum) und Seelenernte (`SoulHarvestStacks`, Kills aus
+  der Gegnerliste) in die Basisklasse heben und dabei Simulation und `DungeonFireballShots` mit
+  umstellen, oder der Kettenblitz zählt sie selbst.
 - Kein einzelnes `advance(delta_ms, origin, enemies, stats, rng) -> Array[AbilityHit]`: Ein Wurf hat
   zwei Schritte (Entscheidung startet die Abklingzeit, die Cast-Animation gibt ihn später an der
   Stabspitze frei). `StartSpell.plan_cast` entscheidet, `DungeonSpellcaster.launch_volley` und
   `advance` führen aus – wie in Etappe 1 für die Arena.
-- **Blinkfeuer und Seelenernte bleiben in `DungeonFireballShots`** (nur die Salve ist in der
-  Basisklasse). Grund: Die Balancing-Simulation und rund zehn Domain-Tests lassen dieselben
-  Feuerbälle ohne Start-Zauber fliegen; zöge der Start-Zauber sie heraus, liefen beide Mechaniken
-  in der Simulation nicht mehr oder doppelt. `StartSpell.on_blink` ist die Schnittstelle; Etappe 3
-  muss beim Kettenblitz entscheiden, ob Blinkfeuer/Seelenernte in die Basisklasse ziehen (dann die
-  Simulation mit umstellen) oder der Kettenblitz sie selbst zählt.
 - `START_SPELL` wird über `DungeonAbility.can_be_start_spell` aufgelöst, nicht über die
   Start-Fähigkeit des Laufs (kein neuer Parameter durch `AbilityStats`/`UpgradeRoller`). Das reicht,
   weil ein Lauf genau einen Start-Zauber hat. `AbilityDef.can_be_start_spell` (PRD 4.1) kommt mit
@@ -3082,8 +3086,8 @@ das Abbild nach einem Blink mit; im Käfig des Seelenhirten treffen die Feuerbä
   „Grundschaden erhöhen“ jetzt `START_SPELL`.
 
 **Von Claude Code entschieden:** nichts Spielerisches. Im Sterben der Figur fliegen die Geschosse
-weiter **ohne** Lebensraub-Anteil wie bisher (vermutlich ein altes Versehen, aber ohne Wirkung, weil
-die tote Figur nicht heilt); nicht geändert, weil reiner Umbau.
+weiter **ohne** Lebensraub-Anteil wie bisher (vielleicht ein altes Versehen; nicht geprüft, ob es im
+Sterben etwas ausmacht); nicht geändert, weil reiner Umbau.
 
 **Simulationswerte:** unverändert (kein Rechenweg geändert).
 

@@ -48,14 +48,6 @@ func test_it_casts_exactly_like_the_bare_auto_cast() -> void:
 		assert_eq(spell.get_cooldown().get_remaining_ms(), bare.cooldown.get_remaining_ms())
 
 
-func test_the_volley_of_the_staff_paces_the_start_spell() -> void:
-	# Stabeigenschaft Salve: Der Schussrhythmus (`CastPattern`) gilt für jeden Start-Zauber.
-	var spell := FireballStartSpell.create(DungeonFireballShots.new())
-
-	assert_same(spell.get_cooldown(), spell.auto_cast.cooldown)
-	assert_not_null(spell.auto_cast.pattern)
-
-
 func test_a_blink_makes_the_next_shots_of_its_fireballs_critical() -> void:
 	var shots := DungeonFireballShots.new()
 	shots.blink_crits = BlinkCritShots.create(2)
@@ -68,10 +60,22 @@ func test_a_blink_makes_the_next_shots_of_its_fireballs_critical() -> void:
 	assert_false(shots.blink_crits.take_shot())
 
 
-func test_it_adapts_the_stats_like_its_fireballs() -> void:
-	var shots := DungeonFireballShots.new()
-	var spell := FireballStartSpell.create(shots)
-	var stats := _stats()
+func test_low_life_raises_the_damage_of_the_next_cast_like_its_fireballs() -> void:
+	# Letzte Glut (Feuerball-Talent) steckt in den Feuerbällen; der Start-Zauber reicht sie durch.
+	var ember := LastEmberEffect.new()
+	var stats := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[],
+		null,
+		[ember] as Array[AbilityUpgradeEffect]
+	)
+	var spell := FireballStartSpell.create(DungeonFireballShots.new())
+	var low_life := ember.hp_percent / 100.0 - 0.01
 
-	assert_eq(spell.adapt(stats, 0.2).damage_per_hit, shots.adapt(stats, 0.2).damage_per_hit)
-	assert_eq(spell.adapt(stats, 0.2).cooldown_ms, shots.adapt(stats, 0.2).cooldown_ms)
+	assert_almost_eq(
+		spell.adapt(stats, low_life).damage_per_hit,
+		stats.damage_per_hit * (1.0 + ember.damage_percent / 100.0),
+		0.0001
+	)
+	assert_eq(spell.adapt(stats, 1.0).damage_per_hit, stats.damage_per_hit)

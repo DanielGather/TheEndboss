@@ -219,7 +219,7 @@ func _revive_with_phoenix_ash() -> bool:
 	return true
 
 
-## Der Feuerball wie `DungeonWorld._fire_fireball`: der nächste Gegner in Reichweite, Blick zu ihm,
+## Der Feuerball wie `DungeonSpellcaster.cast`: der nächste Gegner in Reichweite, Blick zu ihm,
 ## Abschuss an der Stabspitze gerade auf ihn.
 func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	var stats := _shots.adapt(_compute_fireball_stats(), _vitals.hp / _vitals.max_hp)
@@ -238,7 +238,7 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 
 
 ## Die Werte des Feuerballs: Charakterwerte, Talente und Schlüsselknoten der Figur, dann die
-## Upgrades des Laufs (wie `DungeonWorld._compute_fireball_stats`).
+## Upgrades des Laufs (wie `DungeonSpellcaster.compute_stats`).
 func _compute_fireball_stats() -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		_content.dungeon.abilities.fireball,
