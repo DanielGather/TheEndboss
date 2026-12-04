@@ -4160,3 +4160,55 @@ die beiden Fertigkeits-Runen-Karten breiter als die übrigen und stehen in einer
 Nach dem zweiten `check.ps1`: Farbe der Strudel-Striche als `PulseLook.vortex_core_blend` in die
 Config verschoben (Regel 8), dazu ein Prüftest; nur `test_pulse_config` (6/6) und `test_pulse_fx`
 (12/12) einzeln gelaufen.
+
+
+## Barriere, Schwarzglut und Verderben (PRD_Barriere_Schwarzglut_Verderben, Build-Vielfalt Teil 3, ab 03.12.2026)
+
+### Etappe 0: Schaden an der Figur, Relikt-Einzelstücke, Vorher-Messung (03.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Jede Stelle, die der Figur Schaden macht** (geht alles durch `PlayerVitals.take_damage`?):
+
+| Stelle | Weg | Vor dem Leben greift |
+|---|---|---|
+| Dungeon: Treffer der Gegner (Nahkampf, Pfeile, Strahl) | `DungeonWorld._damage_player` aus `HordeStep.damage_to_player` × `player_damage_taken_factor` → `take_damage` | Unverwundbarkeit, Funkenschild (`_behaviors.absorb_hit`); danach Phönixfeder/Phönixasche |
+| Arena: Schaden aus dem Frame des Bosses (Kugeln, Wand, Strahlen, Ansturm, Griff, Nova, Ernte …) | `BossArena._damage_player` mal Faktor der Stufe → `take_damage` | `player_debug_invulnerable`, Funkenschild (`_defense.absorb_hit`); danach Phönixfeder |
+| Arena: Kontaktschaden | `_apply_contact_damage` → `_damage_player` | nur verwundbar, danach 1 s Unverwundbarkeit |
+| Arena: Boss-Mechaniken mit Anteil des Lebens | `MechanicHit.apply_to` → `take_damage(max_hp × Anteil)` | Unverwundbarkeit (außer `ignores_invulnerability`) |
+| Arena: tödliche Mechanik und Schadens-Check der Wut | `MechanicHit.apply_to` → **`take_damage(vitals.hp)`** | ein tödlicher Treffer ignoriert Unverwundbarkeit |
+| Arena: Aufgeben | `BossArena.forfeit` → **`take_damage(_vitals.hp)`** | – |
+| Simulationen | `DungeonRunSimulation._damage_player`, `BossFightSimulation._damage_player` und `MechanicHit.apply_to` | wie im Spiel |
+
+Sonst ändert nichts das Leben nach unten: `set_max_hp` begrenzt es nur, Blutpakt senkt das maximale
+Leben (Prozent-Bonus), Blutmagie und Lebensquell rechnen Leben nur in Schaden um, Geisterbrand
+mindert nur Heilung. **Ja, alles geht durch `take_damage`** – aber die zwei fett markierten Stellen
+meinen „tot“ und rufen `take_damage(hp)`. Mit Barriere davor würde die Figur überleben; Etappe 1
+gibt ihnen einen eigenen Weg an der Barriere vorbei.
+
+Für später: Aderlass (Etappe 8, „die Barriere zahlt nicht“, nie tödlich) braucht einen Abzug nur vom
+Leben, nicht `take_damage`.
+
+**Muster der Relikt-Einzelstücke** (Vorlage für die verderbten Runen, Etappe 5):
+
+- Item im Lager: `RelicItemDef` steht in keiner `.tres`, sondern entsteht aus dem Katalog
+  (`RelicCatalog.get_item`); die Item-ID ist die ID des Relikts, die **Instanz-ID** des Rasters
+  (`relic-N`) unterscheidet die Exemplare.
+- Die Daten je Exemplar stehen in `RelicHoldings` (Instanz-ID → Würfe, geprägte Relikte je Item,
+  wartende Funde `pending` bei vollem Lager, Zähler `next_relic_number`), unveränderlich, mit
+  `from_dict`/`to_dict`, im `MetaProgressionState` statt in `SaveData` (die ist an der
+  gdlint-Grenze). Prüfung bekannter IDs in `SaveContentCheck`, Aufräumen in
+  `RelicSocketCleanup`/`MetaProgressionReset`, Zerlegen über `ItemSalvage`.
+- Spielstand heute Schema 27; Etappe 5 zählt hoch.
+
+**Enzyklopädie der Boni (PRD 7, „Etappe 0 entscheidet“):** `found_item_ids` wird nicht gegen den
+Inhalt geprüft. Ein gefundener Bonus kommt dort als eigene Kennung hinein
+(`corruption_bonus_<id>`), kein neues Feld; beide Resets leeren sie mit den übrigen Funden.
+**Von Claude Code entschieden**, umgesetzt in Etappe 6/10.
+
+**Vorher-Messung** (`godot --headless --path . -s res://tools/measure_ladder.gd -- 100 0`, nur die
+Stärke-Tabelle, ohne Simulation): Zeile für Zeile gleich der Tabelle aus Etappe 0 von PRD 1 (Kein Gear
+100 / EHP 100, Normales Gear 177 / 180, Viel gegrindet 218 / 180, Mittleres Gear 384 / 327,
+Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit Talenten / 555).
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
