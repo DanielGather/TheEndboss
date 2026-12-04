@@ -2,7 +2,8 @@ class_name RunePicker
 extends Control
 ## Das Fenster „Rune wählen“ (PRD GUI-Untermenüs P1): Ein Klick auf einen Runenplatz öffnet es. Es
 ## zeigt die Rune, die im Platz steckt (mit „Herausnehmen“), und nur die Runen im Lager, die in
-## diesen Platz passen, mit Stufe, Anzahl und Wirkung. Ein Klick auf eine Rune setzt sie ein oder
+## diesen Platz passen, mit Stufe, Anzahl und Wirkung, dahinter jede verderbte Rune als eigene Zeile
+## (Einzelstück mit Zusatzbonus im Namen). Ein Klick auf eine Rune setzt sie ein oder
 ## tauscht sie in einem Schritt (`GameState.swap_rune`) und schließt das Fenster; geht es nicht,
 ## bleibt es offen und sagt, warum. Verschmelzen geht in der Zeile der Rune.
 ## Es liest den `GameState` und frischt bei jeder Änderung auf, solange es offen ist.
@@ -117,7 +118,7 @@ func refresh() -> void:
 	var current := _find_current_rune()
 	_current_box.visible = current != null
 	_remove_button.visible = current != null
-	_current_label.text = current.display_name if current != null else ""
+	_current_label.text = _describe_current(current)
 	_show_list(ui, is_skill_slot)
 
 
@@ -137,29 +138,71 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 		var item := game_content.runes.get_item(rune_item_id)
 		if count <= 0 or item.is_skill_rune() != is_skill_slot:
 			continue
-		var line := HBoxContainer.new()
-		_rune_list.add_child(line)
-		var row := RuneListRow.new()
-		row.theme_type_variation = &"InventoryButton"
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(row)
-		var row_text := ui.list_row_format.format(
-			{"name": item.display_name, "count": str(count), "effect": _describe(item, ui)}
+		var row := _add_row(
+			item, item.support_rune, item.display_name, count, _describe(item, ui), skill, ui
 		)
-		var fits := (
-			skill == null
-			or is_skill_slot
-			or RuneTexts.fits_skill(item.support_rune, skill, game_content)
-		)
-		if not fits:
-			row_text += "\n" + RuneTexts.describe_not_fitting(item.support_rune, skill, ui)
-		row.show_rune(item, row_text, ui.list_row_height_px)
-		row.show_fitting(fits, ui.inactive_alpha)
 		row.tooltip_text = "\n".join(RuneTexts.build_item_lines(item, game_content, ui, skill))
 		row.pressed.connect(_on_row_pressed.bind(rune_item_id))
-		_rows.append(row)
-		_add_merge_button(line, item, count, ui)
+		_add_merge_button(row.get_parent() as HBoxContainer, item, count, ui)
+	if not is_skill_slot:
+		_show_pieces(skill, ui)
 	_empty_list_label.visible = _rows.is_empty()
+
+
+## Je verderbte Rune im Besitz eine Zeile (Einzelstück, PRD Barriere/Schwarzglut/Verderben 6.6);
+## ein Klick setzt genau dieses Stück ein. Verschmelzen lässt es sich nicht.
+func _show_pieces(skill: SkillRuneDef, ui: RuneUiConfig) -> void:
+	var game_content := GameState.game_content
+	for grid_entry in GameState.save_data.holdings.get_all_entries():
+		var item := game_content.runes.get_corrupted_item(grid_entry.item_id)
+		if item == null:
+			continue
+		var piece := GameState.get_corrupted_runes().get_rune(grid_entry.instance_id)
+		var row := _add_row(
+			item,
+			item.support_rune,
+			RuneTexts.describe_corrupted_name(item, piece, game_content),
+			1,
+			RuneTexts.describe_level(item.support_rune, item.level, ui),
+			skill,
+			ui
+		)
+		row.tooltip_text = "\n".join(RuneTexts.build_corrupted_item_lines(item, ui))
+		row.pressed.connect(_on_piece_pressed.bind(grid_entry.instance_id))
+
+
+## Eine Zeile der Liste (in einer eigenen Reihe, hinter die ein Knopf passt): Bild, Name mit
+## Anzahl, Wirkung und, wenn sie mit der Fertigkeit nicht wirkt, warum (ohne `support_rune` eine
+## Fertigkeits-Rune).
+func _add_row(
+	item: ItemDef,
+	support_rune: SupportRuneDef,
+	rune_name: String,
+	count: int,
+	effect: String,
+	skill: SkillRuneDef,
+	ui: RuneUiConfig
+) -> RuneListRow:
+	var line := HBoxContainer.new()
+	_rune_list.add_child(line)
+	var row := RuneListRow.new()
+	row.theme_type_variation = &"InventoryButton"
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(row)
+	var row_text := ui.list_row_format.format(
+		{"name": rune_name, "count": str(count), "effect": effect}
+	)
+	var fits := (
+		skill == null
+		or support_rune == null
+		or RuneTexts.fits_skill(support_rune, skill, GameState.game_content)
+	)
+	if not fits:
+		row_text += "\n" + RuneTexts.describe_not_fitting(support_rune, skill, ui)
+	row.show_rune(item, row_text, ui.list_row_height_px)
+	row.show_fitting(fits, ui.inactive_alpha)
+	_rows.append(row)
+	return row
 
 
 ## Die Wirkung in der zweiten Zeile: bei einer Unterstützungs-Rune die ihrer Stufe, bei einer
@@ -192,8 +235,8 @@ func _add_merge_button(
 	_merge_buttons[item.id] = button
 
 
-## Die Rune im Platz; `null`, wenn er frei ist.
-func _find_current_rune() -> RuneItemDef:
+## Die Rune im Platz (ein Stapel oder eine verderbte Rune); `null`, wenn er frei ist.
+func _find_current_rune() -> ItemDef:
 	var runes := GameState.game_content.runes
 	var rune_set := GameState.get_staff_runes().get_set(_staff_instance_id)
 	if _slot_index == RuneSocketing.SKILL_SLOT:
@@ -201,7 +244,21 @@ func _find_current_rune() -> RuneItemDef:
 	var socketed := rune_set.get_support(_slot_index)
 	if socketed == null:
 		return null
-	return runes.get_item(RuneItemDef.support_item_id(socketed.rune_id, socketed.level))
+	return runes.find_item(socketed.get_item_id())
+
+
+## Der Name der Rune im Platz, bei einer verderbten mit ihrem Zusatzbonus; leer, wenn er frei ist.
+func _describe_current(current: ItemDef) -> String:
+	if current == null:
+		return ""
+	if not current is CorruptedRuneItemDef:
+		return current.display_name
+	var socketed := GameState.get_staff_runes().get_set(_staff_instance_id).get_support(_slot_index)
+	return RuneTexts.describe_corrupted_name(
+		current as CorruptedRuneItemDef,
+		GameState.get_corrupted_runes().get_rune(socketed.instance_id),
+		GameState.game_content
+	)
 
 
 ## Nach Erfolg schließt das Fenster; sonst sagt es, warum nicht.
@@ -215,6 +272,10 @@ func _finish(outcome: Outcome) -> void:
 
 func _on_row_pressed(rune_item_id: String) -> void:
 	_finish(GameState.swap_rune(_staff_instance_id, rune_item_id, _slot_index))
+
+
+func _on_piece_pressed(rune_instance_id: String) -> void:
+	_finish(GameState.swap_corrupted_rune(_staff_instance_id, rune_instance_id, _slot_index))
 
 
 func _on_remove_pressed() -> void:

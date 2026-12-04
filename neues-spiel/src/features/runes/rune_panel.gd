@@ -230,16 +230,20 @@ func _rebuild_support_slots(
 			slot.show_rune(null, true, ui.inactive_alpha)
 			slot.tooltip_text = ui.empty_slot_tooltip
 			continue
-		var item := game_content.runes.get_item(
-			RuneItemDef.support_item_id(socketed.rune_id, socketed.level)
-		)
+		var item := game_content.runes.find_item(socketed.get_item_id())
 		var is_inactive: bool = inactive_slots.get(slot_index, false)
 		slot.show_rune(item, not is_inactive, ui.inactive_alpha)
 		var effective := StaffLoadout.get_effective_level(
 			staff, socketed.level, game_content.runes.config
 		)
 		slot.tooltip_text = _build_slot_tooltip(
-			item, is_inactive, loadout, ui, effective, overridden_slots.get(slot_index, false)
+			item,
+			socketed,
+			is_inactive,
+			loadout,
+			ui,
+			effective,
+			overridden_slots.get(slot_index, false)
 		)
 
 
@@ -257,9 +261,11 @@ func _keep_slots_in_one_row() -> void:
 
 ## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
 ## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen. `is_overridden`: Eine
-## Wechsel-Rune davor wechselt das Element schon.
+## Wechsel-Rune davor wechselt das Element schon. `socketed` ist die Rune im Platz (bei einer
+## verderbten Rune steht ihr Zusatzbonus im Namen).
 func _build_slot_tooltip(
-	item: RuneItemDef,
+	item: ItemDef,
+	socketed: SocketedRune,
 	is_inactive: bool,
 	loadout: StaffLoadout,
 	ui: RuneUiConfig,
@@ -268,19 +274,27 @@ func _build_slot_tooltip(
 ) -> String:
 	if item == null:
 		return ui.empty_slot_tooltip
+	var game_content := GameState.game_content
+	var rune := game_content.runes.get_support_rune(socketed.rune_id)
 	var lines: PackedStringArray = [item.display_name]
+	if item is CorruptedRuneItemDef:
+		lines[0] = RuneTexts.describe_corrupted_name(
+			item as CorruptedRuneItemDef,
+			GameState.get_corrupted_runes().get_rune(socketed.instance_id),
+			game_content
+		)
 	if is_overridden:
 		lines.append(ui.overridden_text)
 	elif is_inactive and loadout != null:
-		lines.append(RuneTexts.describe_not_fitting(item.support_rune, loadout.skill_rune, ui))
+		lines.append(RuneTexts.describe_not_fitting(rune, loadout.skill_rune, ui))
 	else:
-		if effective != item.level:
+		if effective != socketed.level:
 			lines.append(
 				ui.boosted_level_format.format(
-					{"level": str(item.level), "effective": str(effective)}
+					{"level": str(socketed.level), "effective": str(effective)}
 				)
 			)
-		lines.append(RuneTexts.describe_level(item.support_rune, effective, ui))
+		lines.append(RuneTexts.describe_level(rune, effective, ui))
 	lines.append(ui.remove_hint)
 	return "\n".join(lines)
 

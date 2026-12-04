@@ -15,11 +15,12 @@ const PIP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.92)
 ## Die Bilder der Runen (PRD Stäbe/Runen/Passivbaum 8).
 const ICON_CONFIG: ItemIconConfig = preload("res://src/config/item_icon_config.tres")
 
-var _item: RuneItemDef = null
+var _item: ItemDef = null
 
 
-## Zeigt diese Rune (`null` = nichts) in dieser Kantenlänge.
-func show_rune(item: RuneItemDef, size_px: float) -> void:
+## Zeigt diese Rune (`null` = nichts) in dieser Kantenlänge: einen Stapel (`RuneItemDef`) oder eine
+## verderbte Rune (`CorruptedRuneItemDef`).
+func show_rune(item: ItemDef, size_px: float) -> void:
 	_item = item
 	custom_minimum_size = Vector2(size_px, size_px)
 	size = custom_minimum_size
@@ -34,6 +35,13 @@ func get_picture() -> Texture2D:
 	return ICON_CONFIG.get_texture(_item.icon_ref) if _item != null else null
 
 
+## Die Stufe der Rune (Punkte am unteren Rand).
+func _get_level() -> int:
+	if _item is CorruptedRuneItemDef:
+		return (_item as CorruptedRuneItemDef).level
+	return (_item as RuneItemDef).level
+
+
 func _draw() -> void:
 	if _item == null:
 		return
@@ -46,7 +54,7 @@ func _draw() -> void:
 		)
 		return
 	var border := _item.color.darkened(BORDER_DARKEN)
-	if _item.is_skill_rune():
+	if _item is RuneItemDef and (_item as RuneItemDef).is_skill_rune():
 		draw_circle(center, edge / 2.0, border)
 		draw_circle(center, edge / 2.0 - edge * BORDER_SHARE, _item.color)
 		return
@@ -57,8 +65,9 @@ func _draw() -> void:
 	style.set_corner_radius_all(roundi(edge * CORNER_SHARE))
 	draw_style_box(style, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)))
 	var gap := edge * PIP_GAP_SHARE
-	var first_x := center.x - gap * (_item.level - 1) / 2.0
-	for pip_index in _item.level:
+	var level := _get_level()
+	var first_x := center.x - gap * (level - 1) / 2.0
+	for pip_index in level:
 		draw_circle(
 			Vector2(first_x + gap * pip_index, center.y + edge / 2.0 - edge * PIP_BOTTOM_SHARE),
 			edge * PIP_SHARE,

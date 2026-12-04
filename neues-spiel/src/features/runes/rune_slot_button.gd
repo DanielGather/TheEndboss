@@ -14,9 +14,9 @@ var _rune_item_id: String = ""
 var _icon: RuneIcon = null
 
 
-## Zeigt diese Rune im Platz (`null` = frei). `is_active`: Passt sie zur Fertigkeit? Sonst ist sie
-## mit `inactive_alpha` abgeblendet.
-func show_rune(item: RuneItemDef, is_active: bool, inactive_alpha: float) -> void:
+## Zeigt diese Rune im Platz (`null` = frei; ein Stapel oder eine verderbte Rune). `is_active`:
+## Passt sie zur Fertigkeit? Sonst ist sie mit `inactive_alpha` abgeblendet.
+func show_rune(item: ItemDef, is_active: bool, inactive_alpha: float) -> void:
 	_rune_item_id = item.id if item != null else ""
 	text = EMPTY_TEXT if item == null else ""
 	if _icon == null:

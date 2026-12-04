@@ -4820,3 +4820,117 @@ Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
   das Bild des Stapels. Das Fenster sieht verderbte Runen im Lager auch noch nicht. Spätestens mit dem
   Überladen (Etappe 6) bzw. dem Fenster (Etappe 9) auf `SocketedRune.get_item_id()` und
   `RuneCatalog.find_item` umstellen.
+
+### Etappe 6: Verderben – RuneCorruption, fünf Ausgänge, Fehlercodes; Boni noch ohne Wirkung (04.12.2026)
+
+**Fertig:**
+
+- **`RuneCorruptionConfig`** (`src/config/runes/corruption/`, `.tres` dort, am Katalog als
+  `RuneCatalog.corruption`): Kosten 1 Schwarzglut (`black_ember_cost`), Gewichte der fünf Ausgänge
+  (Zusatzbonus 40, Überladen 15, Umformung 10, Nichts 25, Zerbricht 10), Anteile der Bonus-Gruppen
+  (gewöhnlich 60, zweischneidig 40, innerhalb der Gruppe gleich wahrscheinlich), die Liste der Boni,
+  `bonus_name_format` („{name} – {bonus}“) und `bonus_line_format` („Zusatzbonus: {bonus}“).
+  `validate(catalog)`: Kosten ≥ 1, Gewichte ≥ 0 und mindestens eines > 0, Umformung braucht zwei
+  Unterstützungs-Runen, Zusatzbonus braucht einen würfelbaren Bonus, keine doppelte Kennung,
+  Platzhalter.
+- **`CorruptionBonusDef`** (Basis der späteren Unterklassen): Kennung, Name, Beschreibung,
+  Akzentfarbe (Regel 14, je Bonus eine eigene), `is_double_edged`, `rolled_elements` (nur
+  „Elementgeprägt“: Feuer, Frost, Blitz). Alle 15 Boni des PRD (9 gewöhnliche, 6 zweischneidige)
+  stehen mit Kennung, Name, Text und Farbe in der `.tres`, **ohne Wirkung**.
+- **`RuneCorruption`** (Domain, Regel 5): `check_corrupt` (ohne Zufall, für das Fenster in Etappe 9),
+  `roll` (Ausgang, beim Zusatzbonus Bonus und Element, bei der Umformung die neue Rune) und
+  `plan_corrupt` (Prüfung, Wurf, Besitz danach; `RuneCorruptionPlan` mit `RuneCorruptionRoll`).
+  Überladen hebt die Stufe um 1 bis `max_item_level` (3 → 4), Umformung wählt gleich wahrscheinlich
+  unter den übrigen Unterstützungs-Runen derselben Stufe, „Nichts“ gibt ein Stück ohne Bonus,
+  „Zerbricht“ nimmt Rune und Schwarzglut ohne Stück. Jedes Stück kommt unter
+  `CorruptedRunes.next_instance_id()` ins Lager.
+- **Fehlercodes:** `RUNE_ALREADY_CORRUPTED` (eine verderbte Rune als Eingang),
+  `RUNE_CORRUPT_NOT_SUPPORT` (Fertigkeits-Rune, kein Runen-Item), `RUNE_NOT_OWNED` (vorhandener
+  Code), `RUNE_CORRUPT_NO_CURRENCY`, `RUNE_CORRUPT_NO_SPACE`; `RUNE_MERGE_CORRUPTED` als erste
+  Prüfung in `RuneMerge.plan_merge`. Bei jedem Fehlschlag wird nicht gewürfelt (Test: Zustand des
+  Zufallsgenerators unverändert).
+- **`GameState`:** `corruption_rng` (wie `relic_rng`), `check_rune_corruption`, `corrupt_rune`
+  (übernimmt Besitz und verderbte Runen, speichert einmal).
+- **Laden:** `SaveContentCheck` prüft je Stück, dass der Bonus in der Liste steht und das Element
+  dazu passt (ohne Bonus kein Element); sonst `SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS` (neu).
+- **Name mit Bonus:** `RuneTexts.describe_corrupted_name` („Verderbte Rune: Durchbohren (Stufe 4) –
+  Entfesselt“), `find_bonus`, `build_corrupted_item_lines` (wozu sie passt, Wirkung auf ihrer
+  Stufe).
+- **Runen-Fenster (Übergabe aus Etappe 5):** `RunePicker` listet hinter den Stapeln jede verderbte
+  Rune als eigene Zeile (Name mit Bonus, Wirkung ihrer Stufe, kein Verschmelzen, nicht im Platz der
+  Fertigkeits-Rune); ein Klick setzt genau dieses Stück ein (`swap_corrupted_rune`). Platz und
+  „Rune im Platz“ suchen das Item über `SocketedRune.get_item_id()`/`RuneCatalog.find_item`; ein
+  Stück der Stufe 4 zeigt Bild (das der Stufe 3) und Tooltip. `RuneIcon`, `RuneSlotButton`,
+  `RuneListRow` nehmen jedes `ItemDef` (Stapel oder Stück). Im Lager zeigt der Infokasten eines
+  Stücks „Zusatzbonus: …“ in der Akzentfarbe des Bonus und die Wirkung seiner Stufe
+  (`ItemGridBoard._set_corrupted_rune`, 962 → 980 Zeilen).
+- `dungeon_world.gd` (958) und `boss_arena.gd` (959) unverändert, `game_content.gd` unverändert
+  (985); kein Spielstand-Feld (die Art des Ausgangs trägt nur der Plan).
+- Tests: `test_rune_corruption_config.gd` (9: `.tres` gültig und am Katalog, Startwerte, 9 + 6 Boni
+  in der Reihenfolge des PRD, eigene Farben, nur Elementgeprägt würfelt ein Element, ungültige Werte,
+  alle Gewichte 0, Zusatzbonus ohne würfelbaren Bonus, Katalog ohne Config),
+  `test_rune_corruption.gd` (14: je Ausgang mit festem Seed – die Config lässt nur ihn zu –,
+  Umformung über 40 Seeds, **Verteilung über 10 000 Würfe** je Ausgang ±1,5 Prozentpunkte und Anteil
+  zweischneidig ±2,5 Prozentpunkte, jeder Bonus kommt vor, alle drei Elemente, jeder Fehlercode,
+  kein Platz bei „Nichts“ und „Zerbricht“, die letzte Rune eines Stapels macht Platz,
+  `RUNE_MERGE_CORRUPTED`), `test_game_state_rune_corruption.gd` (5: jeder Ausgang über den
+  `GameState` mit Speichern, Prüfung beim Laden und JSON-Rundweg; überladenes Stück der Stufe 4 lässt
+  sich einsetzen und wirkt als 4; ohne Schwarzglut keine Änderung; die Prüfung würfelt nicht),
+  `test_save_corrupted_runes.gd` (+1: unbekannter Bonus, fehlendes/überzähliges/falsches Element),
+  `test_rune_texts.gd` (+1: Name mit und ohne Bonus, Zeilen), `test_rune_picker.gd` (+1: Zeile des
+  Stücks, Einsetzen mit derselben Instanz-ID, Tooltip und Name im Platz, nicht im Fertigkeits-Platz),
+  `test_item_grid_board_corrupted_runes.gd` (2: Bonus-Zeile in der Farbe, ohne Bonus keine).
+  Angepasst: `test_save_corrupted_runes.gd` nutzt statt der erfundenen Kennung `imbued` den echten
+  Bonus `element_imprint`. `SaveFixture.with_corrupted_piece` als gemeinsame Hilfe.
+- Tests vor dem Code geschrieben; ein eigener roter Lauf fehlt wie in Etappe 5 (die neuen Klassen
+  hätten nur Parse-Fehler gebracht). Volle Testsuite (`tools/check.ps1`): 10338 Tests, 10332 grün,
+  4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490
+  und 0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `RuneCorruption.Result` statt eines Ausgangs im Spielstand: Der Ausgang steht nur im Plan; das
+  Stück selbst trägt Rune, Stufe und Bonus (Etappe 5), mehr braucht es nicht.
+- „Rune nicht im Besitz“ meldet den vorhandenen Code `RUNE_NOT_OWNED` statt eines neuen.
+- Die Beschreibungen der Boni stehen noch mit festen Zahlen (aus der PRD-Tabelle) in der `.tres`;
+  Etappe 7/8 ersetzt sie durch Platzhalter aus den Werten der Unterklassen.
+- Juwelier-EP gibt das Verderben nicht (das PRD nennt keine).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Platz vor dem Wurf:** Ohne freies Feld im Lager für das Stück lehnt das Verderben ab
+  (`RUNE_CORRUPT_NO_SPACE`), auch wenn der Wurf „Zerbricht“ ergeben hätte. So hängt die Antwort nie
+  vom Zufall ab, und es wird nichts verbraucht. Das Stück kommt immer ins Lager (nicht in Taschen),
+  wie herausgenommene Stücke.
+- **Elementgeprägt würfelt aus allen drei Elementen** (Feuer, Frost, Blitz, gleich wahrscheinlich):
+  Beim Verderben ist der Zauber noch unbekannt (die Rune liegt im Lager). Was passiert, wenn das
+  Element gleich dem des Zaubers ist, entscheidet Etappe 7 (Vorschlag: dann wirken die 20 % als
+  Schaden desselben Elements ohne zweiten Zustand).
+- **Unbekannter Bonus beim Laden lehnt den Spielstand ab** (wie ein unbekanntes Relikt), statt ihn
+  still zu entfernen. Folge: Eine Bonus-Kennung darf nie umbenannt oder gelöscht werden ohne
+  Spielstand-Migration (steht am Feld `CorruptionBonusDef.id`).
+- **Umformung** kann jede andere Unterstützungs-Rune ergeben, auch eine, die zur Fertigkeit des
+  Stabs nicht passt (der Stab ist beim Verderben unbekannt).
+- **Akzentfarben der 15 Boni** (Regel 14), z. B. Entfesselt Orangerot, Elementgeprägt Türkis,
+  Goldader Gold, Aderlass Dunkelrot, Instabil Violett, Leitrune Grün; alle verschieden (Test).
+  Text in diesen Farben steht bisher nur im Infokasten des Lagers auf dunklem Grund.
+
+**Erwartete Simulationswerte:** unverändert (Boni ohne Wirkung; Referenzfiguren und Simulationen
+kennen keine verderbten Runen).
+
+**Prüfpunkte im Spiel:**
+
+- **Verderben selbst ist im Spiel noch nicht auslösbar:** Das Fenster „Verderben“ beim Juwelier kommt
+  in Etappe 9, der Dev-Knopf in Etappe 10. Deshalb **keine CHANGELOG-Zeile**.
+- Mit dem vorhandenen Spielstand: Spiel startet, Runen-Fenster („Rune wählen“) zeigt die Stapel wie
+  bisher, Einsetzen, Tauschen, Herausnehmen und Verschmelzen gehen wie vorher.
+
+**Risiken für die nächsten Etappen:**
+
+- `item_grid_board.gd` hat jetzt 980/1000 Zeilen; der Rahmen der verderbten Runen (Etappe 9) gehört
+  in `GridItemView` bzw. eine eigene Hilfsklasse.
+- Die Boni haben noch die Basisklasse; Etappe 7/8 tauscht in der `.tres` das Skript je Bonus gegen
+  die Unterklasse (Kennungen bleiben gleich, sonst lehnt das Laden Stücke ab).
+- Der Stufen-Tooltip im Runen-Fenster rechnet weiter mit `StaffLoadout.get_effective_level` (nur
+  Lehrmeister); die Zuschläge der zweischneidigen Boni (Etappe 8) müssen dort die Herleitung aus
+  `LoadoutRune.level_derivation` zeigen.

@@ -6,16 +6,16 @@ extends Button
 const ICON_SHARE: float = 0.6
 const ICON_LEFT_PX: float = 10.0
 
-var _item: RuneItemDef = null
+var _item: ItemDef = null
 var _rune_icon: RuneIcon = null
 ## Wirkt die Rune mit der Fertigkeit des Stabs? Sonst ist ihr Bild abgeblendet, der Text bleibt
 ## gut lesbar.
 var _fits: bool = true
 
 
-## Zeigt diese Rune mit diesem Text ("Durchbohren (Stufe 2) ×3", darunter die Wirkung) in einer
-## Zeile dieser Höhe.
-func show_rune(item: RuneItemDef, row_text: String, row_height_px: float) -> void:
+## Zeigt diese Rune (ein Stapel oder eine verderbte Rune) mit diesem Text ("Durchbohren (Stufe 2)
+## ×3", darunter die Wirkung) in einer Zeile dieser Höhe.
+func show_rune(item: ItemDef, row_text: String, row_height_px: float) -> void:
 	_item = item
 	text = row_text
 	alignment = HORIZONTAL_ALIGNMENT_LEFT

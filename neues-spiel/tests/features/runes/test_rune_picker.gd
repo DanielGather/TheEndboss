@@ -45,6 +45,40 @@ func _open(panel: RunePanel, slot_index: int) -> RunePicker:
 	return panel.get_picker()
 
 
+func test_a_corrupted_piece_has_its_own_row_and_goes_in_as_that_piece() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 6.6, Etappe 6): Eine verderbte Rune (hier überladen
+	# auf Stufe 4, mit Bonus) steht als eigene Zeile mit dem Bonus im Namen, ohne Verschmelzen, und
+	# nicht im Platz der Fertigkeits-Rune. Ein Klick setzt genau dieses Stück ein.
+	var piece_name := "Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt"
+	start_game_with(
+		SaveFixture.with_corrupted_piece(
+			_character({"rune_pierce_2": 1}), &"pierce", 4, game_content, &"unleashed"
+		)
+	)
+	var panel := _build_panel()
+	var picker := _open(panel, 0)
+
+	var texts := picker.get_list_texts()
+	assert_eq(texts.size(), 2)
+	assert_string_contains(texts[1], piece_name)
+	assert_string_contains(texts[1], _support_effect(&"pierce", 4))
+	assert_null(picker.get_merge_button("corrupted_rune_pierce_4"))
+
+	picker.get_list_rows()[1].pressed.emit()
+
+	assert_false(picker.is_open())
+	var socketed := GameState.get_staff_runes().get_set(STAFF).get_support(0)
+	assert_eq(socketed.instance_id, "corrupted-rune-0")
+	var slot := panel.get_support_slots()[0]
+	assert_eq(slot.get_rune_item_id(), "corrupted_rune_pierce_4")
+	assert_string_contains(slot.tooltip_text, piece_name)
+	assert_string_contains(slot.tooltip_text, _support_effect(&"pierce", 4))
+	assert_eq(_open(panel, 0).get_current_text(), piece_name)
+	picker.close()
+	for row_text in _open(panel, RuneSocketing.SKILL_SLOT).get_list_texts():
+		assert_false(row_text.contains("Verderbte"), row_text)
+
+
 func _ui() -> RuneUiConfig:
 	return game_content.runes.ui
 

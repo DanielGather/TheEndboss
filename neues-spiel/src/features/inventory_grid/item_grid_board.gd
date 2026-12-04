@@ -426,6 +426,8 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		)
 		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
 		view.value_text = relic.get_badge_text(rolls_t)
+	elif item is CorruptedRuneItemDef:
+		_set_corrupted_rune(view, grid_entry, item as CorruptedRuneItemDef)
 	elif item is RuneItemDef:
 		var loadout := GameState.get_staff_loadout() as StaffLoadout
 		view.extra_tooltip_lines = RuneTexts.build_item_lines(
@@ -596,6 +598,23 @@ func _build_refinement_lines(instance_id: String) -> Array[String]:
 	if refinement.extra_sockets > 0:
 		lines.append(config.tooltip_extra_sockets_format % refinement.extra_sockets)
 	return lines
+
+
+## Eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.4): ihr Zusatzbonus als Zeile in seiner
+## Akzentfarbe, darunter wozu sie passt und ihre Wirkung.
+func _set_corrupted_rune(
+	view: GridItemView, grid_entry: GridItemEntry, item: CorruptedRuneItemDef
+) -> void:
+	var game_content := GameState.game_content
+	var bonus := RuneTexts.find_bonus(
+		GameState.get_corrupted_runes().get_rune(grid_entry.instance_id), game_content
+	)
+	if bonus != null:
+		view.accent_tooltip_line = game_content.runes.corruption.bonus_line_format.format(
+			{"bonus": bonus.display_name}
+		)
+		view.accent_tooltip_color = bonus.accent_color
+	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, game_content.runes.ui)
 
 
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
