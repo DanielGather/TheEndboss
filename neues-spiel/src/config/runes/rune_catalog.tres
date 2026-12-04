@@ -306,6 +306,7 @@ display_name = "Kettenblitz"
 description = "Der Stab schleudert Kettenblitze: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf auf das erste Ziel zwischen dir und dem Mauszeiger. Der Blitz springt zu weiteren Gegnern in der Nähe; findet er im Boss-Kampf keinen, schlägt er erneut im selben Ziel ein."
 accent_color = Color(1, 0.84, 0.28, 1)
 ability_id = 7
+first_victory_boss_id = "warlock"
 
 [sub_resource type="Resource" id="skill_pulse"]
 script = ExtResource("skill")
@@ -314,6 +315,7 @@ display_name = "Pulsschlag"
 description = "Der Stab pulst Glut um dich: im Dungeon von selbst, sobald ein Gegner in der Nähe ist, im Boss-Kampf, solange du angreifst. Gegner in der Mitte nehmen den vollen Schaden, am Rand die Hälfte; der Boss muss in den Kreis ragen."
 accent_color = Color(0.78, 0.12, 0.1, 1)
 ability_id = 8
+first_victory_boss_id = "deathknight"
 
 [resource]
 script = ExtResource("catalog")

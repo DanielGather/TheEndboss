@@ -11,6 +11,20 @@ description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschla
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(0.878, 0.267, 0.165, 1)
 
+[sub_resource type="Resource" id="Resource_chain_lightning"]
+script = ExtResource("2_display")
+display_name = "Kettenblitz"
+description = "Trifft automatisch den nächsten Gegner in Reichweite und springt von ihm zu weiteren Gegnern in der Nähe; jeder Sprung macht etwas weniger Schaden."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Runen im Stab: Schwere Glut, Schnellfeuer, Wechsel-Runen"
+color = Color(1, 0.84, 0.28, 1)
+
+[sub_resource type="Resource" id="Resource_pulse"]
+script = ExtResource("2_display")
+display_name = "Pulsschlag"
+description = "Pulst automatisch Glut um dich, sobald ein Gegner nah genug ist. In der Mitte voller Schaden, am Rand die Hälfte."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(1, 0.45, 0.4, 1)
+
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
@@ -254,4 +268,6 @@ meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
 ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
+chain_lightning = SubResource("Resource_chain_lightning")
+pulse = SubResource("Resource_pulse")
 terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power")])
