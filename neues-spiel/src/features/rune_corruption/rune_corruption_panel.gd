@@ -459,7 +459,7 @@ func _corrupt(rune_item_id: String) -> void:
 			GameState.game_content
 		)
 	_pending_result = _describe_result(plan.roll, after, bonus)
-	_pending_result_color = bonus.accent_color if bonus != null else _theme_accent()
+	_pending_result_color = _result_color(plan.roll.result, bonus)
 	_feedback_label.text = ""
 	_result_label.visible = true
 	_result_label.text = ui_config.skip_hint_text
@@ -470,8 +470,12 @@ func _corrupt(rune_item_id: String) -> void:
 	_update_action_button()
 
 
-func _theme_accent() -> Color:
-	return get_theme_color(&"font_color", &"AccentLabel")
+## Farbe des Ergebnisses: die des Bonus, beim Zerbrechen die Gefahrenfarbe, sonst der Akzent.
+func _result_color(result: RuneCorruption.Result, bonus: CorruptionBonusDef) -> Color:
+	if bonus != null:
+		return bonus.accent_color
+	var variation := &"DangerLabel" if result == RuneCorruption.Result.SHATTER else &"AccentLabel"
+	return get_theme_color(&"font_color", variation)
 
 
 ## Der Text des Ergebnisses je Ausgang.

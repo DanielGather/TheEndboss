@@ -5278,6 +5278,13 @@ Animation mit Bedeutung und überspringbar, „Animationen reduzieren“ beachte
 `show_shatter_*`, `storage_1920x1080.png` (Rahmen im Lager), `mark_test.png` (Rahmen groß), je
 1920×1080, teils 1280×720 und 130 %.
 
+Hinweis zu den `show_*`-Bildern: Dort spielt ein Hilfsskript die Bühne mit „Durchbohren (Stufe 3)“,
+während links Stufe 1 gewählt ist – daher „Stufe 3“ über „Durchbohren (Stufe 1)“ und am Ende kein
+Name. Der echte Ablauf (Verderben → Rückfrage → Schauspiel → Ergebnis) steht in `real_bonus_*`
+(1920×1080 bei 130 % und 1280×720) und `real_shatter_1920x1080.png`; `dismantle_1920x1080_ui130.png`
+zeigt die längsten Zeilen beim Zerlegen. Nachtrag: Das Ergebnis „Zerbrochen“ steht in der
+Gefahrenfarbe statt im grünen Akzent (Test).
+
 **Risiken für die nächsten Etappen:**
 
 - Der Rahmen ist im Lager bei 1×1-Feldern kräftig (viel Rot); ggf. `frame_width_share` oder
@@ -5285,3 +5292,5 @@ Animation mit Bedeutung und überspringbar, „Animationen reduzieren“ beachte
 - Shader-Fehler zeigen sich nur in einem Lauf mit Fenster (headless nicht); im Screenshot-Lauf ohne
   Fehler.
 - Etappe 10: Regeln-Fenster und eigene Enzyklopädie-Seite für Schwarzglut/Verderben.
+- Töne vorläufig; bei schnellem Werfen mit Instabil kommt der Verpuff-Ton etwa bei jedem zehnten Wurf.
+- Die Höhe des Fensters ist nur im Bild geprüft (130 % passt), nicht in einem Test.

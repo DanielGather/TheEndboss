@@ -16,6 +16,7 @@ const STATION: String = "jeweler-1"
 const EMBER: String = "black_ember"
 
 var _settings_before: UiSettings
+var _weights_before: PackedInt32Array = PackedInt32Array()
 
 
 func before_each() -> void:
@@ -26,7 +27,30 @@ func before_each() -> void:
 
 func after_each() -> void:
 	InterfaceService.apply_settings(_settings_before)
+	if not _weights_before.is_empty():
+		_force_outcome(_weights_before)
+		_weights_before = PackedInt32Array()
 	super.after_each()
+
+
+## Setzt die Gewichte der fünf Ausgänge (Bonus, Überladen, Umformung, Nichts, Zerbricht).
+func _force_outcome(weights: PackedInt32Array) -> void:
+	var corruption := game_content.runes.corruption
+	if _weights_before.is_empty():
+		_weights_before = PackedInt32Array(
+			[
+				corruption.bonus_weight,
+				corruption.overload_weight,
+				corruption.transform_weight,
+				corruption.nothing_weight,
+				corruption.shatter_weight,
+			]
+		)
+	corruption.bonus_weight = weights[0]
+	corruption.overload_weight = weights[1]
+	corruption.transform_weight = weights[2]
+	corruption.nothing_weight = weights[3]
+	corruption.shatter_weight = weights[4]
 
 
 func _rune_id(level: int) -> String:
@@ -278,4 +302,40 @@ func test_the_widest_content_fits_the_narrowest_window_at_the_largest_ui_size() 
 
 	assert_lte(
 		panel.get_combined_minimum_size().x, _narrowest_body_width(jeweler.get_corruption_modal())
+	)
+
+
+func test_the_bonus_result_fits_the_narrowest_window_at_the_largest_ui_size() -> void:
+	_force_outcome(PackedInt32Array([100, 0, 0, 0, 0]))
+	_start({_rune_id(1): 2, EMBER: 1})
+	var jeweler := _open_jeweler()
+	jeweler.open_corruption()
+	var panel := jeweler.get_corruption_panel()
+	panel.get_action_button().pressed.emit()
+	(panel.get_node("%ConfirmButton") as Button).pressed.emit()
+	panel.get_stage().skip()
+	await wait_frames(2)
+
+	assert_string_starts_with(panel.get_result_text(), "Zusatzbonus: ")
+	assert_lte(
+		panel.get_combined_minimum_size().x, _narrowest_body_width(jeweler.get_corruption_modal())
+	)
+
+
+func test_after_shattering_the_stage_shows_no_rune_and_no_level() -> void:
+	_force_outcome(PackedInt32Array([0, 0, 0, 0, 100]))
+	_start({_rune_id(1): 2, EMBER: 1})
+	var panel := _open()
+	panel.get_action_button().pressed.emit()
+	(panel.get_node("%ConfirmButton") as Button).pressed.emit()
+
+	panel.get_stage().skip()
+
+	assert_null(panel.get_stage().get_shown_item())
+	assert_eq(panel.get_stage().get_level_text(), "")
+	assert_eq(panel.get_result_text(), _config().result_shatter_text)
+	assert_eq(
+		(panel.get_node("%ResultLabel") as Label).get_theme_color(&"font_color"),
+		panel.get_theme_color(&"font_color", &"DangerLabel"),
+		"ein Verlust, keine gute Nachricht"
 	)
