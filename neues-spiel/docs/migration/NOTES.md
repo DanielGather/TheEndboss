@@ -5444,18 +5444,20 @@ Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
   (`BossTierCalc.get_highest_unlocked_tier`). Wer Stufe 3 geschafft hat, hat also auch 1 und 2
   geschafft. **Daraus folgt: Berufungspunkte = Summe von `highest_cleared_tier` über alle Bosse.**
   Einschränkung: `GameState.record_boss_result` selbst nimmt jede Stufe von 1 bis zur letzten an;
-  nur die Auswahl im Spiel (und kein Dev-Schalter, der Stufen bucht) sorgt für die Reihenfolge. Ein
+  nur die Auswahl im Spiel sorgt für die Reihenfolge. Geprüft: Einziger Aufrufer ist
+  `BossRunBooking` mit der Stufe des Kampfs; kein Dev-Schalter schreibt `highest_cleared_tier`. Ein
   übersprungener Sieg (nur denkbar über Code/Tests) würde als alle Stufen darunter zählen.
-- Der Archivar hat keine Stufen (`tiers` leer); `_get_boss_tier_count` gibt 1, ein Sieg bucht
+- Der Archivar hat keine Stufen (`tiers` leer); `_get_boss_tier_count` gibt dann 1, ein Sieg bucht
   Stufe 1 → `highest_cleared_tier` 1 → **ein Punkt**, wie im PRD.
 - Alte Spielstände: `SaveMigration` setzt `highest_cleared_tier = 1` für Bosse mit Sieg; sie
   bekommen also je besiegtem Boss einen Punkt.
 - **Freischaltung:** „erster Sieg über den Deathknight“ = `boss_records["deathknight"].highest_cleared_tier > 0`
-  (wie `DungeonProgress` und `SkillRuneGrant`, nicht `wins`, siehe PRD 2 Etappe 0).
+  (`boss_id` „deathknight“ laut `deathknight_encounter_config.tres`; wie `DungeonProgress` und
+  `SkillRuneGrant`, nicht `wins`, siehe PRD 2 Etappe 0).
 - **Zahl für F1:** Warlock, Deathknight und Seelenhirte haben je 4 Stufen (`*_tiers.tres`), dazu der
   Archivar: **höchstens 13 Punkte, 6 vergebbar**. Im Moment der Freischaltung hat der Spieler
-  mindestens 2 (Warlock 1 + Deathknight 1; nach dem Fahrplan kommt der Warlock vorher), meist 3–4
-  (Warlock-Stufen 2/3 sind vorher leichter als der Deathknight). 6 Punkte z. B. mit Warlock 1–4 und
+  mindestens 2 (Warlock 1 + Deathknight 1; nach dem Fahrplan kommt der Warlock vorher), geschätzt
+  3–4, wenn er vorher schon Warlock-Stufen 2/3 geschafft hat (Schätzung, nicht gemessen). 6 Punkte z. B. mit Warlock 1–4 und
   Deathknight 1–2, oder Warlock 1–3, Deathknight 1–2, Archivar. Das passt zum Tempo „Kernregel nach
   einigen Stufen“; F1 bleibt bei „je Boss und Stufe ein Punkt, höchstens 6 vergebbar“.
 - **Für Etappe 2:** „Neustart (Statistiken behalten)“ setzt die Stufen auf 0
@@ -5514,7 +5516,7 @@ anderer Wirkung (→ bleibt, notiert).
 | Flächen | B: +3 % je Gegner über dem dritten, ≤ 30 % | ähnlich | Angriff C |
 | Flächen | C: Auren ticken 10 % schneller | ähnlich | Rune Pulsieren (Fläche lädt schneller, kleiner), Karte Herzschlag |
 | Elemente | A: Zustände halten 30 % länger | ähnlich | Zusatzbonus Nachbrenner (nur ein Zauber, Zufall beim Verderben), Pyromant A1, Sturmrufer A1 |
-| Elemente | B: zwei verschiedene Zustände +15 % | keine | Talent Versengen (ein eigener Zustand) |
+| Elemente | B: zwei verschiedene Zustände +15 % | ähnlich | Schlüsselknoten Gleichklang (gleiches Thema: Elemente mischen macht anfälliger), Talent Versengen |
 | Elemente | C: erster Treffer auf Gegner ohne Zustand +25 % | **Dopplung (praktisch)** | Zusatzbonus **Erstschlag** (+% gegen Gegner mit vollem Leben): Jeder Feuer-Treffer legt Brand, „ohne Zustand“ heißt fast immer „noch nicht getroffen“ |
 
 **Von Claude Code entschieden (Ersatz für die vier Dopplungen, umgesetzt in Etappe 7; das PRD bleibt
@@ -5569,14 +5571,19 @@ Stärke-Tabelle): Zeile für Zeile gleich der Messung aus PRD 3 Etappe 0:
   `create_empty`, `is_empty`, `get_rules`) hält sie. `GameState.get_character_rules()` baut es
   (leer ohne Spiel).
 - Weitergabe: `DungeonWorld` und `BossArena` holen die Regeln einmal beim Anlegen
-  (`_character_rules`, je Lauf bzw. Kampf eine neue Instanz), nicht bei `stats_changed`. Noch liest
-  sie niemand. Die Simulationen und `PlayerPower` bekommen keine Regeln (PRD 5.7).
+  (`_character_rules`, je Lauf bzw. Kampf eine neue Instanz: `Main` instanziiert die Vollbild-Szene
+  beim Öffnen und ersetzt sie bei „Wiederholen“; zum Passivbaum wird sie geschlossen), nicht bei
+  `stats_changed`. Noch liest sie niemand. Die Simulationen und `PlayerPower` bekommen vorerst keine
+  Regeln (**von Claude Code entschieden**; PRD 5.7 nimmt nur Berufung, Schwellen und
+  Meisterschaften aus der Messung – ob Schlüsselknoten mit Regeln in die Simulation gehören, klärt
+  Etappe 6).
 - Tests: `test_passive_node_bonus_rules.gd` (5), `test_character_rules.gd` (5, darunter: kein Knoten
   des echten Baums gibt eine Regel), `test_game_state_character_rules.gd` (4),
   `test_dungeon_world_character_rules.gd` (2) und `test_boss_arena_character_rules.gd` (2) – die
   beiden letzten tragen eine Test-Regel (`CharacterRulesFixture.MarkerRule` am großen Knoten von
-  „glut“) über den echten `GameState` bis in Lauf und Arena. Erst rot gesehen
-  (`get_character_rules` fehlte), dann grün.
+  „glut“) über den echten `GameState` bis in Lauf und Arena. Rot gesehen hat nur
+  `test_game_state_character_rules.gd` (`get_character_rules` fehlte); Bonus, Knoten und Sammeln waren
+  vor ihren Tests geschrieben, die Tests für Lauf und Arena liefen erst nach dem Anschluss.
 - Volle Testsuite (`tools/check.ps1`): 10507 Tests, 10501 grün, 4 Risky/Pending, 2 rot (die bekannten
   in `test_reference_builds.gd`); gdformat und gdlint sauber.
 
