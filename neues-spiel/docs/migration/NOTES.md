@@ -4212,3 +4212,94 @@ Stärke-Tabelle, ohne Simulation): Zeile für Zeile gleich der Tabelle aus Etapp
 Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit Talenten / 555).
 
 **Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: Wert Barriere, BarrierConfig, PlayerVitals, Rahmen-Typ „Schutz“ (03.12.2026)
+
+**Fertig:**
+
+- Neuer Charakterwert `BARRIER` „Barriere“ (◈, Zahl wie das Leben, „Fängt Schaden vor dem Leben ab
+  und lädt sich nach kurzer Zeit ohne Treffer wieder auf.“) am Ende von `Stats.StatKey`; Felder in
+  `StatBlock`, `FinalStats`, `CharacterConfig` (Start 0, Untergrenze 0, ohne Obergrenze) und
+  `DungeonStatWeights`. Charakter-Screen und Item-Anzeigen zählen ihn von selbst auf.
+- `BarrierConfig` (`src/config/combat/barrier_config.tres`): `recharge_delay_ms` 4000,
+  `recharge_per_s_percent` 25, mit `validate()`. Sie hängt an der `PlayerCombatConfig`
+  (`barrier`), die Dungeon, Arena und die Simulations-Annahmen schon haben.
+- `PlayerVitals`: `max_barrier`, `barrier`; `take_damage` trifft zuerst die Barriere, der Rest das
+  Leben, und startet die Wartezeit neu (auch wenn die Barriere alles schluckt); `tick` lädt nach der
+  Wartezeit 25 % der vollen Barriere je Sekunde (ein Frame über das Ende lädt nur den Rest, eine tote
+  Figur lädt nicht). `heal`, Regeneration, Lebensraub füllen nur das Leben; Heilungsreduktion
+  betrifft die Barriere nicht. Neu `take_lethal_damage` (Leben auf 0 an der Barriere vorbei) und
+  `set_maximums(max_hp, max_barrier)`.
+- `MechanicHit`: „Anteil des Lebens“ trifft zuerst die Barriere, tödliche Treffer und der
+  Schadens-Check der Wut gehen über `take_lethal_damage`; ebenso `BossArena.forfeit`.
+- Angeschlossen in Dungeon und Arena (`_refresh_stats`, Barriere aus den Endwerten bzw. den
+  gewichteten Dungeon-Endwerten) und in beiden Simulationen. `dungeon_world.gd` 960 → 959,
+  `boss_arena.gd` 961 → 960 Zeilen.
+- Rahmen-Typ „Schutz“ in `frame_types.tres`: Barriere +5 je belegtem Bonusfeld (`flat_bonus_per_cell`,
+  volle Fläche mal 1,1), Gewicht 10, `in_fixed_roll = false` (alte Rahmen behalten ihren Typ),
+  Farbe Arkan-Cyan `#00f0ff`. Texte für Typen mit Zahl statt Prozent:
+  `FrameTypeConfig.info_type_flat_number_format` („Barriere +5 je belegtes Feld“),
+  `FrameUiConfig.tooltip_type_number_format`, `tooltip_in_frame_number_format` und
+  `…_complete_format` („Keilrahmen (Schutz): Barriere +20“), gewählt über
+  `FrameTypeDef.is_flat_number()`.
+- Tests: `test_player_vitals_barrier.gd` (16: erst Barriere, dann Leben; Wartezeit; Aufladen aus der
+  Config nachgerechnet; jeder Treffer setzt neu; Heilung/Regeneration/Lebensraub füllen nicht;
+  Heilungsreduktion stört das Aufladen nicht; tödlich ignoriert sie; Anteil am Leben zählt nur das
+  Leben; Maximum steigt/sinkt), `test_barrier_config.gd`, `test_boss_arena_barrier.gd` (Endwert →
+  Arena, Treffer, Aufgeben tötet durch die Barriere), `test_dungeon_world_barrier.gd` (Endwert →
+  Dungeon, Treffer, Aufladen mit der echten Config), Erweiterungen in `test_mechanic_hit.gd`,
+  `test_player_combat_config.gd`, `test_stats.gd`, `test_character_config.gd`, `test_stat_list.gd`,
+  `test_frame_type_config.gd`, `test_frame_tooltip_lines.gd`, `test_frame_info_builder.gd` und
+  `test_quality_info_box.gd` (16 Typen, Leben 7,4 % statt 8 %), `test_character_stats_frame_flat.gd`
+  (Schutz → Endwerte → Dungeon-Gewichtung), `test_player_power_new_stats.gd` (Stärke und EHP mit
+  500 Barriere unverändert).
+- Volle Testsuite (`tools/check.ps1`): 10180 Tests, 10174 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `BarrierConfig` hängt an der `PlayerCombatConfig`, nicht am `GameContent` (der steht bei 986 von
+  1000 Zeilen); Dungeon, Arena und Simulationen erreichen sie so ohne neue Wege.
+- `DungeonStatWeights.barrier` = 1, nicht 0: Das Gewicht dort bestimmt, wie viel vom Rahmen im
+  Dungeon ankommt (wie bei Weite/Nachwirkung). Zur Spielerstärke zählt die Barriere trotzdem nicht:
+  `PlayerPower` liest sie nicht (Test).
+- Die Simulationen kennen die Barriere schon (gleicher Code wie im Spiel); die Referenzfiguren haben
+  keine, ihre Zahlen ändern sich nicht.
+- Die Akzentfarbe der Barriere selbst (Leiste, Hülle, „helles Arkanblau“) kommt mit der Optik in
+  Etappe 2 (mit dem Skill `ui-ux-pro-max`). Für den Rahmen-Typ ist Cyan `#00f0ff` gewählt, weil das
+  Blau zwischen Eile, Fluss und Tempo voll ist (Test: Abstand über 0,2 zu allen 15 Typen, Kontrast
+  über 4,5 : 1 auf dem Griff); deutlich anders als Frost (blasses Türkis) und Deathknight-Eisblau.
+
+**Von Claude Code entschieden:**
+
+- **Schutz = +5 Barriere je belegtem Bonusfeld** (Keilrahmen mit 4 belegten Feldern 20, voll
+  9 × 5 × 1,1 = 49,5). Rund ein halbes Grund-Leben bei voller großer Fläche, das sich alle paar
+  Sekunden erneuert; bewusst spürbar, damit sich der Typ lohnt.
+- **Neue Figur beginnt mit voller Barriere.** Steigt die volle Barriere im Lauf (neue Endwerte), kommt
+  der Zuwachs sofort dazu; sinkt sie, wird die Barriere darauf begrenzt.
+- **Was die Wartezeit nicht neu startet:** Treffer, die Unverwundbarkeit oder Funkenschild abfangen
+  (sie erreichen `take_damage` nicht), und tödliche Treffer.
+- **Hitzestau, Letzter Funke, Rachefeuer** hören weiter auf jeden Treffer und bekommen den Anteil des
+  Lebens: Ein Treffer, den die Barriere ganz schluckt, setzt Hitzestau also zurück, löst aber keine
+  Lebens-Schwelle aus. Die Schadenszahl im Dungeon zeigt den ganzen Treffer.
+- **Phönixfeder/Phönixasche** füllen nur das Leben; die Barriere bleibt, wie sie ist (meist leer), und
+  lädt nach der Wartezeit wieder auf.
+- Beim Tod lädt die Barriere nicht.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile
+gleich der Vorher-Messung (Etappe 0).
+
+**Prüfpunkte im Spiel:**
+
+- Charakter-Screen: neue Zeile „Barriere ◈ 0“ unter „Zustandsstärke“, Beschreibung im Tooltip.
+- Juwelier, „i“ und Regeln-Fenster Seite „Rahmen“: „Schutz (7,4 %) – Barriere +5 je belegtes Feld“;
+  die übrigen Chancen sind etwas kleiner (Leben 7,4 % statt 8 %).
+- Vorhandene Rahmen behalten Typ und Griff-Farbe.
+- Rahmen herstellen, bis „Schutz“ kommt (rund 7 %; kein Dev-Schalter): Griff cyan, Infokasten
+  „Barriere +5 je belegtes Feld der Fläche“, ein Item darin „… (Schutz): Barriere +20“; im aktiven
+  Raster steigt „Barriere“ im Charakter-Screen je belegtem Feld.
+- **Im Kampf ist die Barriere noch unsichtbar** (Leiste und Hülle kommen in Etappe 2). Spürbar ist
+  sie so: Mit Schutz-Rahmen sinkt das Leben bei den ersten Treffern nicht (Dungeon: Schadenszahl
+  erscheint, Lebensleiste bleibt voll), nach 4 s ohne Treffer ist sie wieder da. Im Boss-Kampf eine
+  tödliche Mechanik (z. B. Archivar) tötet trotz Barriere; Aufgeben im Pause-Menü beendet den Kampf
+  wie bisher.

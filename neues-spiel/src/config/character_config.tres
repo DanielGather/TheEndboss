@@ -48,6 +48,9 @@ max_value = 2.0
 script = ExtResource("1_m4a6c")
 max_value = 2.0
 
+[sub_resource type="Resource" id="Resource_barrier"]
+script = ExtResource("1_m4a6c")
+
 [resource]
 script = ExtResource("2_rpd4y")
 max_hp = SubResource("Resource_oviwu")
@@ -60,3 +63,4 @@ lifesteal = SubResource("Resource_hy3e0")
 cooldown_reduction = SubResource("Resource_yu6t6")
 area_of_effect = SubResource("Resource_area")
 status_power = SubResource("Resource_status")
+barrier = SubResource("Resource_barrier")

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Rahmen-Typ „Schutz“ (beim Herstellen von Rahmen, rund 7 %): Jedes belegte Feld seiner Fläche gibt +5 Barriere. Die Barriere fängt Schaden vor dem Leben ab und lädt sich nach 4 Sekunden ohne Treffer mit 25 % je Sekunde wieder auf, im Dungeon und im Boss-Kampf. Heilung füllt sie nicht, tödliche Boss-Mechaniken gehen an ihr vorbei. Neuer Wert „Barriere“ im Charakter-Screen; die Anzeige im Kampf folgt. Die Chancen der übrigen Rahmen-Typen sinken dadurch leicht (z. B. Leben 7,4 % statt 8 %).
 - Neu: Regeln-Fenster und Enzyklopädie (Seite „Runen“) erklären jeden Zauber einzeln: Feuerball, Kettenblitz und Pulsschlag mit ihrem Verhalten im Dungeon und im Boss-Kampf (mit ihren Zahlen), ihren Tags und wie viele Unterstützungs-Runen zu ihnen passen. Dazu der Abschnitt „Was wirkt mit welchem Zauber“ (Runen, Stäbe, Blinkfeuer, Schlüsselknoten, Talente, Karten, Kunstwerke, Relikte) und neue Begriffe mit „i“: Start-Zauber, Kette, Sprung und Tausch-Rune.
 - Geändert: Die Seite „Elemente und Zustände“ und der Begriff „Element“ sagen nicht mehr, dass alles Feuer ist: Der Kettenblitz macht Blitzschaden, Feuerball, Pulsschlag und alle anderen Fähigkeiten Feuerschaden.
 - Neu: Die Enzyklopädie zeigt Kettenblitz und Pulsschlag als „???“, bis du die Rune gefunden hast.

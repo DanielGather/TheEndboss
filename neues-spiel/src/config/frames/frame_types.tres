@@ -127,6 +127,16 @@ accent_color = Color(0.956863, 0.92549, 0.862745, 1)
 flat_bonus_per_cell = 0.05
 in_fixed_roll = false
 
+[sub_resource type="Resource" id="Type_schutz"]
+script = ExtResource("2_type")
+id = "schutz"
+display_name = "Schutz"
+stats = Array[int]([10])
+weight = 10.0
+accent_color = Color(0, 0.94, 1, 1)
+flat_bonus_per_cell = 5.0
+in_fixed_roll = false
+
 [resource]
 script = ExtResource("1_config")
-types = Array[ExtResource("2_type")]([SubResource("Type_leben"), SubResource("Type_regeneration"), SubResource("Type_wucht"), SubResource("Type_eile"), SubResource("Type_praezision"), SubResource("Type_haerte"), SubResource("Type_blutdurst"), SubResource("Type_fluss"), SubResource("Type_krit"), SubResource("Type_zaehigkeit"), SubResource("Type_raserei"), SubResource("Type_blutrausch"), SubResource("Type_tempo"), SubResource("Type_weite"), SubResource("Type_nachwirkung")])
+types = Array[ExtResource("2_type")]([SubResource("Type_leben"), SubResource("Type_regeneration"), SubResource("Type_wucht"), SubResource("Type_eile"), SubResource("Type_praezision"), SubResource("Type_haerte"), SubResource("Type_blutdurst"), SubResource("Type_fluss"), SubResource("Type_krit"), SubResource("Type_zaehigkeit"), SubResource("Type_raserei"), SubResource("Type_blutrausch"), SubResource("Type_tempo"), SubResource("Type_weite"), SubResource("Type_nachwirkung"), SubResource("Type_schutz")])
