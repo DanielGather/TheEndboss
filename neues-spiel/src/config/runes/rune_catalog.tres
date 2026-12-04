@@ -28,6 +28,8 @@
 [ext_resource type="Script" path="res://src/config/runes/no_crit_effect.gd" id="nocrit"]
 [ext_resource type="Script" path="res://src/config/runes/crit_only_effect.gd" id="critonly"]
 [ext_resource type="Script" path="res://src/config/runes/regen_scaling_damage_effect.gd" id="spring"]
+[ext_resource type="Script" path="res://src/config/runes/beam_focus_effect.gd" id="beamfocus"]
+[ext_resource type="Script" path="res://src/config/runes/split_beam_effect.gd" id="beamsplit"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 [ext_resource type="Resource" path="res://src/config/runes/black_ember_config.tres" id="black_ember"]
@@ -1288,6 +1290,101 @@ dungeon_text = "Fliegt von selbst auf den nächsten Gegner in Reichweite ({range
 boss_text = "Fliegt zum Mauszeiger und füllt die Frostleiste {chill_factor}-mal so schnell. Trifft sie den spröden Boss, zerspringt Eis: {shatter_percent} % des Treffers zusätzlich als Frostschaden am Boss und an Dienern im Umkreis von {shatter_radius}; spröde bleibt er. Verlässt eine Lanze die Arena, ohne etwas getroffen zu haben, heilt sie Warlock und Deathknight wie ein Feuerball, jedes Geschoss einzeln."
 first_victory_boss_id = "soul_shepherd"
 
+[sub_resource type="Resource" id="focus_beam_1"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 30.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_2"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 45.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_3"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 60.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_4"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 75.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_5"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 90.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_6"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 105.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="split_beam_1"]
+script = ExtResource("beamsplit")
+extra_targets = 1
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="split_beam_2"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="split_beam_3"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 55.0
+
+[sub_resource type="Resource" id="split_beam_4"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 70.0
+
+[sub_resource type="Resource" id="split_beam_5"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 85.0
+
+[sub_resource type="Resource" id="split_beam_6"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 100.0
+
+[sub_resource type="Resource" id="rune_focus_beam"]
+script = ExtResource("support")
+id = &"focus_beam"
+display_name = "Bündelung"
+description = "Der Strahl heizt schneller auf. Dafür reicht er weniger weit."
+accent_color = Color(1, 0.78, 0.35, 1)
+required_tags = 256
+effects_by_level = Array[ExtResource("effect")]([SubResource("focus_beam_1"), SubResource("focus_beam_2"), SubResource("focus_beam_3"), SubResource("focus_beam_4"), SubResource("focus_beam_5"), SubResource("focus_beam_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_split_beam"]
+script = ExtResource("support")
+id = &"split_beam"
+display_name = "Streulicht"
+description = "Der Strahl spaltet sich und trifft weitere Gegner nahe seinem Ziel mit einem Teil seines Schadens. Die Nebenstrahlen heizen nicht auf."
+accent_color = Color(0.98, 0.55, 0.75, 1)
+required_tags = 256
+effects_by_level = Array[ExtResource("effect")]([SubResource("split_beam_1"), SubResource("split_beam_2"), SubResource("split_beam_3"), SubResource("split_beam_4"), SubResource("split_beam_5"), SubResource("split_beam_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_ember_beam"]
+script = ExtResource("skill")
+id = &"ember_beam"
+display_name = "Glutstrahl"
+description = "Der Stab brennt einen Dauerstrahl: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf zum Mauszeiger, solange du angreifst. Je länger der Strahl auf demselben Ziel liegt, desto heißer wird er. Solange er brennt, läufst du langsamer."
+accent_color = Color(1, 0.88, 0.6, 1)
+ability_id = 10
+dungeon_text = "Haftet von selbst am nächsten Gegner in Reichweite ({range}) und bleibt an ihm, solange er lebt und in Reichweite ist. Trifft alle {tick} ms mit {damage_percent} % deines Angriffsschadens, jeder Takt mit eigenem Krit-Wurf; Abklingzeitverringerung verkürzt den Takt. Je {heat_step} s auf demselben Gegner +{heat_percent} % Schaden, höchstens +{heat_max} %; ein neuer Gegner beginnt bei 0. Solange der Strahl brennt, läufst du {slow_percent} % langsamer. Ein Wurf ist jede volle Sekunde des Strahls (Aderlass, jeder n-te Wurf)."
+boss_text = "Brennt von der Stabspitze zum Mauszeiger (Länge {beam_length}), solange du angreifst, und trifft das erste Ziel auf dem Weg im selben Takt. Loslassen oder ein neues Ziel setzt das Aufheizen zurück. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen den Strahl einmal je Sekunde. Der Strahl verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
+first_victory_boss_id = "archivist"
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1295,5 +1392,5 @@ drops = ExtResource("rune_drops")
 black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam")])

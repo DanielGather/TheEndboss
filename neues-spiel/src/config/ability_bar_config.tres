@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bsvd5ynwceeaf" path="res://assets/items/equipment/skill_rune_chain_lightning.png" id="4_chain"]
 [ext_resource type="Texture2D" uid="uid://dhnduk7q2han4" path="res://assets/items/equipment/skill_rune_pulse.png" id="5_pulse"]
 [ext_resource type="Texture2D" uid="uid://bgb65o3dm46xx" path="res://assets/items/equipment/skill_rune_frost_lance.png" id="6_frost_lance"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_ember_beam.png" id="7_ember_beam"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fireball"]
 atlas = ExtResource("3_fireball")
@@ -44,6 +45,7 @@ script = ExtResource("1_bar")
 start_spell_icons = Dictionary[int, Texture2D]({
 7: ExtResource("4_chain"),
 8: ExtResource("5_pulse"),
-9: ExtResource("6_frost_lance")
+9: ExtResource("6_frost_lance"),
+10: ExtResource("7_ember_beam")
 })
 slots = Array[ExtResource("2_slot")]([SubResource("Resource_fire"), SubResource("Resource_secondary"), SubResource("Resource_blink"), SubResource("Resource_slot1"), SubResource("Resource_slot2"), SubResource("Resource_slot3")])
