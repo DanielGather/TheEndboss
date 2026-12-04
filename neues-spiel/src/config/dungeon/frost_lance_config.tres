@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FrostLanceConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/frost_lance_config.gd" id="1_lance"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+
+[sub_resource type="Resource" id="traits_frost_lance"]
+script = ExtResource("2_traits")
+tags = 33
+lifesteal_coefficient = 1.0
+
+[resource]
+script = ExtResource("1_lance")
+traits = SubResource("traits_frost_lance")
+display_name = "Frostlanze"
+description = "Wirft von selbst eine langsame, schwere Eislanze auf den nächsten Gegner. Sie durchschlägt Gegner, füllt doppelt so viel Kälte und zersplittert eingefrorene Gegner."
+icon = "❄"
+base_damage_factor = 2.2
+base_cooldown_ms = 1400.0
+base_range_px = 750.0
+projectile_speed_px = 420.0
+pierce_count = 2
+chill_factor = 2.0
+shatter_damage_percent = 60.0
+shatter_radius_px = 120.0

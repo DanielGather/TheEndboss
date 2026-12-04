@@ -1277,6 +1277,17 @@ dungeon_text = "Pulst von selbst, sobald ein Gegner im Kreis um dich ist (Radius
 boss_text = "Pulst, solange du angreifst, alle {cooldown} s; der Boss muss in den Kreis ragen, du stehst also nah bei ihm. Der Puls verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
 first_victory_boss_id = "deathknight"
 
+[sub_resource type="Resource" id="skill_frost_lance"]
+script = ExtResource("skill")
+id = &"frost_lance"
+display_name = "Frostlanze"
+description = "Der Stab wirft Frostlanzen: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf zum Mauszeiger. Die Lanze fliegt langsam, trifft hart, durchschlägt Gegner und füllt doppelt so viel Kälte; trifft sie einen eingefrorenen Gegner, zerspringt das Eis."
+accent_color = Color(0.86, 0.95, 1, 1)
+ability_id = 9
+dungeon_text = "Fliegt von selbst auf den nächsten Gegner in Reichweite ({range}), langsam (Tempo {speed}), mit {damage_percent} % deines Angriffsschadens, und durchschlägt {pierce} Gegner. Ihre Treffer füllen {chill_factor}-mal so viel Kälte wie ein gewöhnlicher Frost-Treffer. Trifft sie einen eingefrorenen Gegner, zerspringt das Eis: {shatter_percent} % des Treffers als Frostschaden an allen Gegnern im Umkreis von {shatter_radius}, auch am getroffenen; sein Einfrieren endet. Alle Projektil-Runen passen. Abklingzeit {cooldown} s."
+boss_text = "Fliegt zum Mauszeiger und füllt die Frostleiste {chill_factor}-mal so schnell. Trifft sie den spröden Boss, zerspringt Eis: {shatter_percent} % des Treffers zusätzlich als Frostschaden am Boss und an Dienern im Umkreis von {shatter_radius}; spröde bleibt er. Verlässt eine Lanze die Arena, ohne etwas getroffen zu haben, heilt sie Warlock und Deathknight wie ein Feuerball, jedes Geschoss einzeln."
+first_victory_boss_id = "soul_shepherd"
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1284,5 +1295,5 @@ drops = ExtResource("rune_drops")
 black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring")])
