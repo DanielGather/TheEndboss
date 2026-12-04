@@ -193,12 +193,16 @@ static func _create_start_spell(
 
 ## Die Cast-Animation gibt den Wurf frei: Feuerbälle fliegen los, ein Zauber ohne Flug wartet auf
 ## das nächste Bild (dann mit den Gegnern von da). Aderlass zahlt je Wurf, Instabil entscheidet,
-## ob er ausfällt oder doppelt kommt (die zweite Kopie leicht gedreht).
+## ob er ausfällt (er verpufft sichtbar an der Stabspitze) oder doppelt kommt (die zweite Kopie
+## leicht gedreht).
 func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate) -> void:
 	var shape := stats.corruption_shape
 	if CorruptionCast.pay_life(shape, _vitals) > 0.0:
 		life_paid.emit(_vitals.hp, _vitals.max_hp)
-	for copy in CorruptionCast.roll_copies(shape, _rng):
+	var copies := CorruptionCast.roll_copies(shape, _rng)
+	if copies == 0:
+		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
+	for copy in copies:
 		if spell as InstantStartSpell == null:
 			launch_volley(
 				stats,

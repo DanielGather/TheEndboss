@@ -1,6 +1,10 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Im Juwelier öffnet „Schwarzglut…“ ein eigenes Fenster mit zwei Reitern: „Verderben“ (eine Unterstützungs-Rune für 1 Schwarzglut verderben, die fünf möglichen Ausgänge stehen mit ihren Chancen da, vorher eine Rückfrage) und „Zerlegen“ (Runen ab Stufe 3, auch verderbte, werden zu Schwarzglut).
+- Neu: Beim Verderben läuft ein kurzes Schauspiel je Ausgang mit eigenem Ton – Risse in der Farbe des neuen Bonus, Aufleuchten und springende Stufe beim Überladen, Verwandlung, erlöschende Asche oder zerspringende Scherben. Klick oder Esc überspringt es; mit „Animationen reduzieren“ entfällt es.
+- Neu: Verderbte Runen tragen überall einen Rahmen in Dunkelkarmesin mit glimmenden Rissen und unten rechts das Zeichen ihres Zusatzbonus in dessen Farbe (bei zweischneidigen Boni geteilt).
+- Neu: Fällt ein Wurf durch „Instabil“ aus, verpufft er sichtbar und hörbar an der Stabspitze.
 - Geändert: Im Runen-Fenster sagt der Tooltip eines Platzes jetzt, woher die wirkende Stufe einer Rune kommt, z. B. im Kupferstab des Lehrmeisters „Stufe 3 + 1 Lehrmeister = Stufe 4“.
 - Geändert: Zusätzliche Geschosse haben keine Höchstzahl mehr (vorher 8 zusätzlich je Wurf). Mehrfachprojektile und Feuerring zusammen schießen jetzt alle ihre Geschosse (auf Stufe 3 zwölf statt neun), ebenso mit Karten, dem Stab der Resonanz und Kunstwerken. Sind sehr viele Feuerbälle in der Luft (ab 24), fliegen weitere ohne Funkenspur, damit das Spiel flüssig bleibt. Die Untergrenze der Abklingzeit (25 %) gilt weiter.
 - Geändert: Der Kupferstab des Lehrmeisters hebt jetzt auch Runen der Stufe 3 an: Sie wirken als Stufe 4 (vorher blieb es bei Stufe 3). Jede Unterstützungs-Rune hat dafür Werte bis Stufe 6 und setzt ihre Reihe fort, z. B. Schwere Glut auf Stufe 4 +75 % Schaden (+30 % Abklingzeit), Durchbohren +4 Gegner. Der Stab nennt „Stufe 3, wirkt als Stufe 4“, der Platz im Runen-Fenster zeigt die Werte der Stufe 4.

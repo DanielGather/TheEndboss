@@ -16,18 +16,40 @@ const PIP_COLOR: Color = Color(1.0, 1.0, 1.0, 0.92)
 const ICON_CONFIG: ItemIconConfig = preload("res://src/config/item_icon_config.tres")
 
 var _item: ItemDef = null
+## Der Rahmen einer verderbten Rune (entsteht beim ersten Stück); sonst `null`.
+var _mark: CorruptedRuneMark = null
 
 
 ## Zeigt diese Rune (`null` = nichts) in dieser Kantenlänge: einen Stapel (`RuneItemDef`) oder eine
-## verderbte Rune (`CorruptedRuneItemDef`).
-func show_rune(item: ItemDef, size_px: float) -> void:
+## verderbte Rune (`CorruptedRuneItemDef`, mit ihrem Rahmen und dem Zeichen von `bonus`; Etappe 9).
+func show_rune(item: ItemDef, size_px: float, bonus: CorruptionBonusDef = null) -> void:
 	_item = item
 	custom_minimum_size = Vector2(size_px, size_px)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Die Bilder sind weich gezeichnet, nicht Pixel-Art.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_show_mark(item is CorruptedRuneItemDef, bonus)
 	queue_redraw()
+
+
+## Der Rahmen der verderbten Rune, oder `null`, wenn keiner zu sehen ist.
+func get_mark() -> CorruptedRuneMark:
+	return _mark if _mark != null and _mark.visible else null
+
+
+func _show_mark(is_corrupted: bool, bonus: CorruptionBonusDef) -> void:
+	if not is_corrupted:
+		if _mark != null:
+			_mark.visible = false
+		return
+	if _mark == null:
+		_mark = CorruptedRuneMark.new()
+		add_child(_mark)
+	_mark.visible = true
+	_mark.position = Vector2.ZERO
+	_mark.size = size
+	_mark.show_bonus(bonus)
 
 
 ## Das Bild dieser Rune, oder `null`, wenn es keins gibt (dann ist sie gezeichnet).

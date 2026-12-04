@@ -96,6 +96,16 @@ enum Id {
 	PULSE_CRIT,
 	# Barriere (PRD Barriere, Schwarzglut und Verderben 4.3): sie bricht und zerspringt
 	BARRIER_BROKEN,
+	# Verderben beim Juwelier (PRD Barriere, Schwarzglut und Verderben 6.7): Glut fließt ein, je
+	# Ausgang ein Ende, Zerlegen; ein ausgefallener Wurf (Instabil) verpufft
+	RUNE_CORRUPTION_START,
+	RUNE_CORRUPTION_BONUS,
+	RUNE_CORRUPTION_OVERLOAD,
+	RUNE_CORRUPTION_TRANSFORM,
+	RUNE_CORRUPTION_NOTHING,
+	RUNE_CORRUPTION_SHATTER,
+	RUNE_DISMANTLED,
+	CAST_FIZZLED,
 }
 
 

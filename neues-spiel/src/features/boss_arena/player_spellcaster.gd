@@ -137,11 +137,15 @@ func try_cast_at(aim_point: Vector2) -> void:
 
 
 ## Die Cast-Animation gibt den Wurf frei (PRD Barriere/Schwarzglut/Verderben 6.4): Aderlass zahlt
-## Leben, Instabil lässt ihn ausfallen oder doppelt kommen (die zweite Kopie leicht gedreht).
+## Leben, Instabil lässt ihn ausfallen (er verpufft sichtbar an der Stabspitze) oder doppelt kommen
+## (die zweite Kopie leicht gedreht).
 func launch_at(aim_point: Vector2) -> void:
 	var shape := get_boost().corruption_shape
 	CorruptionCast.pay_life(shape, _vitals)
-	for copy in CorruptionCast.roll_copies(shape, _weapon.rng):
+	var copies := CorruptionCast.roll_copies(shape, _weapon.rng)
+	if copies == 0:
+		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
+	for copy in copies:
 		_launch_copy(CorruptionCast.aim_of_copy(aim_point, _player.position, copy, shape))
 
 

@@ -5195,3 +5195,93 @@ Stärke einer Rune rechnet wie vorher mit Item-Stufe + Lehrmeister).
 - Etappe 10 (Regeln-Fenster): Die sechs Boni, Herleitung und „Gefräßig belegt zwei Plätze“ erklären;
   die Schadenszahl unter Glaskern zeigt den Wert vor dem Zuschlag.
 - `staff_loadout.gd` wächst (rund 300 Zeilen), `rune_socketing.gd` rund 320; beide weit unter der Grenze.
+
+### Etappe 9: Juwelier-Fenster „Schwarzglut“ – Verderben und Zerlegen, Schauspiel je Ausgang, Rahmen der verderbten Runen, Töne, Verpuffen (04.12.2026)
+
+Vorher `ui-ux-pro-max` befragt (Bestätigung vor unumkehrbaren Aktionen mit „Abbrechen“ im Fokus,
+Animation mit Bedeutung und überspringbar, „Animationen reduzieren“ beachten, Kontrast 4,5 : 1).
+
+**Fertig:**
+
+- **`RuneCorruptionUiConfig`** (`src/config/runes/corruption/rune_corruption_ui_config.gd` + `.tres`,
+  Gruppen Fenster, Ergebnis, Schauspiel, Rahmen, Verpuffen, `validate()` mit Platzhalter-, Dauer- und
+  Anteil-Prüfung, Test): alle Texte, Zeiten, Farben und Maße des Fensters, des Schauspiels, des
+  Rahmens und des Verpuffens. Akzentfarbe Glutrot `(0.95, 0.32, 0.36)` (rund 5,4 : 1 auf dem
+  Fenstergrund; Regel 14).
+- **Fenster „Schwarzglut“** (`src/features/rune_corruption/rune_corruption_panel.gd/.tscn`): öffnet
+  aus dem Juwelier über die Nebenaktion „Schwarzglut…“ (links in der Knopfzeile) als `UiModal` wie das
+  Prägen. Zwei Reiter (`UiTabs`) „Verderben“ und „Zerlegen“, oben rechts der Enzyklopädie-Knopf.
+  Links die Runen im Lager (beim Zerlegen auch die verderbten mit Bonus im Namen, Runen unter Stufe 3
+  gesperrt mit „(ab Stufe 3)“), rechts die Bühne, Schwarzglut-Stand, beim Verderben die fünf Ausgänge
+  mit Chancen (aus den Gewichten, „Zerbricht“ in Gefahrenfarbe), die Warnung und die einzige
+  Hauptaktion. Gesperrt nennt sie ihren Grund (Meldung aus `check_rune_corruption` bzw.
+  `check_rune_dismantle`). Beides fragt nach („Abbrechen“ im Fokus, „Verderben“/„Zerlegen“ als
+  DangerButton). Esc: erst Schauspiel überspringen, dann Rückfrage schließen, dann Fenster, dann Juwelier.
+- **Schauspiel** (`RuneCorruptionShow`, rund 2,1 s, Klick oder Esc überspringt): Glut fließt ein,
+  Risse laufen von der Mitte nach außen (Shader), die Rune pulsiert, dann je Ausgang:
+  Zusatzbonus – Risse nehmen die Farbe des Bonus an, am Ende Rahmen mit Zeichen;
+  Überladen – weißes Aufleuchten, die Stufenzahl springt auf die neue;
+  Umformung – die alte Rune verblasst, die neue erscheint;
+  Nichts – die Risse werden aschgrau und erlöschen fast;
+  Zerbricht – die Rune zerspringt in Scherben, die fallen. Danach steht das Ergebnis als Text da
+  (beim Bonus Name und Wirkung in seiner Akzentfarbe). Mit „Animationen reduzieren“ springt es sofort
+  ans Ende, mit „Blitze reduzieren“ ist das Aufleuchten gedämpft.
+- **Rahmen verderbter Runen** (`CorruptedRuneMark` + `corrupted_cracks.gdshader`): Rand in
+  Dunkelkarmesin, glimmende Risse am Rand (Mitte mit dem Runenbild frei), unten rechts eine Raute in
+  der Akzentfarbe des Bonus, bei zweischneidigen Boni zur Hälfte Glutrot. Ohne Bonus nur Rand und
+  Risse. Zu sehen im Lager-Raster (`GridItemView`), in den Plätzen und der Auswahl des
+  Runen-Fensters (`RuneIcon`, `RuneSlotButton`, `RuneListRow`, `RunePicker`) und auf der Bühne.
+  Glimmen aus bei „Animationen reduzieren“.
+- **Töne** (`SoundEvent.Id` angehängt, `audio_config.tres`): `RUNE_CORRUPTION_START`, je Ausgang
+  `RUNE_CORRUPTION_BONUS/OVERLOAD/TRANSFORM/NOTHING/SHATTER`, `RUNE_DISMANTLED` (UI-Bus) und
+  `CAST_FIZZLED` (SFX-Bus).
+- **Verpuffen** (Nachtrag aus Etappe 8): Fällt ein Wurf durch Instabil aus, verpufft an der Stabspitze
+  ein kleiner violetter Ring mit Rauch und Funken (`CastFizzle`, 0,5 s, Ton `CAST_FIZZLED`), im Dungeon
+  (`DungeonSpellcaster`) und in der Arena (`PlayerSpellcaster`). `dungeon_world.gd` und
+  `boss_arena.gd` unverändert.
+
+**Bewusst anders als im PRD:**
+
+- Das Fenster ist ein `UiModal` über dem Juwelier (wie „Prägen“), kein dritter Reiter im
+  Juwelier-Fenster: Das Juwelier-Fenster ist bei 130 % schon voll, und Verderben braucht Platz für
+  Bühne und Chancen.
+- Der Enzyklopädie-Knopf zeigt bis Etappe 10 auf die Seite „Runen“ (eine eigene Seite
+  „Schwarzglut“ kommt mit dem Regeln-Fenster).
+- Das Zeichen des Bonus ist eine gezeichnete Raute in seiner Akzentfarbe (zweischneidig geteilt), kein
+  Schriftsymbol: Ob die Schrift alle Symbole hat, ließ sich nicht prüfen.
+
+**Von Claude Code entschieden:**
+
+- Töne vorläufig aus vorhandenen Dateien: Start `a_rune_reverse`, Bonus `16_rare_drop`, Überladen der
+  Level-Aufstieg, Umformung `a_rune_lit`, Nichts `e_chill`, Zerbricht `e_shatter`, Zerlegen
+  `a_plate_crack`, Verpuffen `e_chill` – eigene Töne später nur in `audio_config.tres` eintragen.
+- Auch Zerlegen fragt vorher nach (eine verderbte Rune mit gutem Bonus soll nicht aus Versehen weg sein).
+- Nach dem Schauspiel bleibt das Ergebnis auf der Bühne stehen, bis der Spieler eine andere Rune
+  wählt; die Liste aktualisiert sich trotzdem.
+- Verpuffen in Violett (Farbe der Instabilität, deutlich anders als Feuer), klein, damit es im Kampf
+  nicht stört.
+
+**Prüfpunkte im Spiel:**
+
+- Juwelier öffnen, „Schwarzglut…“: Reiter, Chancen-Zeilen, Warnung, gesperrte Hauptaktion ohne
+  Schwarzglut mit Grund.
+- Eine Rune verderben: Rückfrage („Abbrechen“ im Fokus), Schauspiel ansehen (Länge, Wirkung je
+  Ausgang, Töne), einmal per Klick und einmal per Esc überspringen; danach den Rahmen der neuen Rune
+  im Lager und im Runen-Fenster.
+- Zerlegen: Runen unter Stufe 3 gesperrt, eine verderbte Rune zerlegen, „+1 Schwarzglut“.
+- Einstellungen „Animationen reduzieren“ und „Blitze reduzieren“ mit dem Schauspiel.
+- Instabil im Stab: ein ausgefallener Wurf verpufft sichtbar an der Stabspitze (Dungeon und Arena).
+- Bei 130 % Oberfläche: Fenster passt, nichts abgeschnitten.
+
+**Screenshots** (`%TEMP%\theendboss_screenshots\barriere_etappe9\`): `corrupt_*`, `confirm_*`,
+`dismantle_*`, `show_bonus_*`, `show_overload_*`, `show_transform_1.85_*`, `show_nothing_2.0_*`,
+`show_shatter_*`, `storage_1920x1080.png` (Rahmen im Lager), `mark_test.png` (Rahmen groß), je
+1920×1080, teils 1280×720 und 130 %.
+
+**Risiken für die nächsten Etappen:**
+
+- Der Rahmen ist im Lager bei 1×1-Feldern kräftig (viel Rot); ggf. `frame_width_share` oder
+  `crack_clear_share` in der Config senken.
+- Shader-Fehler zeigen sich nur in einem Lauf mit Fenster (headless nicht); im Screenshot-Lauf ohne
+  Fehler.
+- Etappe 10: Regeln-Fenster und eigene Enzyklopädie-Seite für Schwarzglut/Verderben.

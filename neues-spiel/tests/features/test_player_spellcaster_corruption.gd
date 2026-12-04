@@ -1,7 +1,8 @@
 extends ArenaCombatTestCase
 
 # Neu (PRD Barriere/Schwarzglut/Verderben 6.4, Etappe 8): Aderlass zahlt je freigegebenem Wurf Leben
-# (nie die Barriere), Instabil lässt ihn doppelt kommen oder ausfallen.
+# (nie die Barriere), Instabil lässt ihn doppelt kommen oder ausfallen. Seit Etappe 9 verpufft ein
+# ausgefallener Wurf sichtbar an der Stabspitze (`CastFizzle`).
 const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
 
 
@@ -65,3 +66,29 @@ func test_the_arena_gives_its_vitals_to_the_spellcaster() -> void:
 	var arena := build_arena()
 
 	assert_same(arena._caster._vitals, arena._vitals)
+
+
+func test_a_dropped_cast_fizzles_at_the_staff_tip() -> void:
+	var arena := build_arena()
+	var player := player_of(arena)
+	var dropping := _caster_with_bonuses(
+		arena, [_unstable(0.0, 100.0)] as Array[CorruptionBonusDef]
+	)
+
+	dropping.launch_at(player.position + Vector2(400.0, 0.0))
+
+	var fizzles := player.get_parent().find_children("*", "CastFizzle", false, false)
+	assert_eq(fizzles.size(), 1)
+	assert_eq((fizzles[0] as CastFizzle).position, player.get_muzzle_position())
+
+
+func test_a_cast_that_comes_does_not_fizzle() -> void:
+	var arena := build_arena()
+	var player := player_of(arena)
+	var doubling := _caster_with_bonuses(
+		arena, [_unstable(100.0, 0.0)] as Array[CorruptionBonusDef]
+	)
+
+	doubling.launch_at(player.position + Vector2(400.0, 0.0))
+
+	assert_eq(player.get_parent().find_children("*", "CastFizzle", false, false).size(), 0)

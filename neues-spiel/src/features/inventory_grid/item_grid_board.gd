@@ -614,6 +614,7 @@ func _set_corrupted_rune(
 			{"bonus": bonus.display_name}
 		)
 		view.accent_tooltip_color = bonus.accent_color
+	view.corrupted_bonus = bonus
 	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, game_content.runes.ui)
 
 

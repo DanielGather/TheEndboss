@@ -3,9 +3,22 @@ extends DungeonWorldTestCase
 # Neu (PRD Barriere/Schwarzglut/Verderben 6.4, Etappe 8): Die zweischneidigen Zusatzboni im echten
 # Lauf. Aderlass kostet je Wurf Leben (die HUD-Leiste erfährt es über `player_hp_changed`),
 # Glaskern erhöht den Schaden an der Figur. Der Lehrlingsstab trägt den Pulsschlag und eine
-# verderbte Schwere Glut.
+# verderbte Schwere Glut. Seit Etappe 9 verpufft ein ausgefallener Wurf (Instabil) sichtbar an der
+# Stabspitze; dafür fällt hier jeder Wurf aus (Chance kurz auf 100 %).
 
 const STAFF: String = "staff-bonus"
+
+var _unstable_before: PackedFloat64Array = PackedFloat64Array()
+
+
+func after_each() -> void:
+	super.after_each()
+	if _unstable_before.is_empty():
+		return
+	var unstable := game_content.runes.corruption.get_bonus(&"unstable") as UnstableBonusDef
+	unstable.double_chance_percent = _unstable_before[0]
+	unstable.fizzle_chance_percent = _unstable_before[1]
+	_unstable_before = PackedFloat64Array()
 
 
 func _start_with_piece(bonus_id: StringName) -> void:
@@ -60,3 +73,28 @@ func test_glass_core_raises_the_damage_taken_in_the_run() -> void:
 		1.0 + bonus.damage_taken_percent / 100.0,
 		0.0001
 	)
+
+
+func test_a_dropped_cast_fizzles_at_the_staff_tip_in_the_run() -> void:
+	var unstable := game_content.runes.corruption.get_bonus(&"unstable") as UnstableBonusDef
+	_unstable_before = PackedFloat64Array(
+		[unstable.double_chance_percent, unstable.fizzle_chance_percent]
+	)
+	unstable.double_chance_percent = 0.0
+	unstable.fizzle_chance_percent = 100.0
+	_start_with_piece(&"unstable")
+	without_waves()
+	var world := build_world()
+	var player := world.get_player()
+	var enemy := spawn_enemy(world, "skeleton_melee", player.position + Vector2(90, 0))
+	enemy.hp = 1000000.0
+	var fizzles: Array[Node] = []
+
+	for frame in 200:
+		world.run_frame(FRAME_S)
+		fizzles = player.get_parent().find_children("*", "CastFizzle", false, false)
+		if not fizzles.is_empty():
+			break
+
+	assert_eq(fizzles.size(), 1, "der erste Wurf verpufft")
+	assert_eq(enemy.hp, 1000000.0, "nichts getroffen")

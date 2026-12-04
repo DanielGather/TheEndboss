@@ -243,7 +243,7 @@ func _rebuild_support_slots(
 			continue
 		var item := game_content.runes.find_item(socketed.get_item_id())
 		var is_inactive: bool = inactive_slots.get(slot_index, false)
-		slot.show_rune(item, not is_inactive, ui.inactive_alpha)
+		slot.show_rune(item, not is_inactive, ui.inactive_alpha, _find_bonus(socketed))
 		slot.tooltip_text = _build_slot_tooltip(
 			item,
 			socketed,
@@ -254,6 +254,13 @@ func _rebuild_support_slots(
 			overridden_slots.get(slot_index, false),
 			guide_slots.get(slot_index, false)
 		)
+
+
+## Der Zusatzbonus der Rune in einem Platz (`null` = keine verderbte Rune oder ohne Bonus).
+func _find_bonus(socketed: SocketedRune) -> CorruptionBonusDef:
+	return RuneTexts.find_bonus(
+		GameState.get_corrupted_runes().get_rune(socketed.instance_id), GameState.game_content
+	)
 
 
 ## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Verbessern-Fenster brechen sie um, damit
@@ -274,7 +281,7 @@ func _show_blocked_slot(
 	slot: RuneSlotButton, voracious_rune: SocketedRune, ui: RuneUiConfig
 ) -> void:
 	var item := GameState.game_content.runes.find_item(voracious_rune.get_item_id())
-	slot.show_rune(item, false, ui.inactive_alpha)
+	slot.show_rune(item, false, ui.inactive_alpha, _find_bonus(voracious_rune))
 	var rune_name := item.display_name if item != null else ""
 	slot.tooltip_text = ui.blocked_slot_tooltip_format.format({"name": rune_name})
 

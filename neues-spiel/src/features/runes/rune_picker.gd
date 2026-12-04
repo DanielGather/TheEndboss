@@ -165,7 +165,8 @@ func _show_pieces(skill: SkillRuneDef, ui: RuneUiConfig) -> void:
 			1,
 			RuneTexts.describe_level(item.support_rune, item.level, ui),
 			skill,
-			ui
+			ui,
+			RuneTexts.find_bonus(piece, game_content)
 		)
 		row.tooltip_text = "\n".join(RuneTexts.build_corrupted_item_lines(item, ui))
 		row.pressed.connect(_on_piece_pressed.bind(grid_entry.instance_id))
@@ -173,7 +174,7 @@ func _show_pieces(skill: SkillRuneDef, ui: RuneUiConfig) -> void:
 
 ## Eine Zeile der Liste (in einer eigenen Reihe, hinter die ein Knopf passt): Bild, Name mit
 ## Anzahl, Wirkung und, wenn sie mit der Fertigkeit nicht wirkt, warum (ohne `support_rune` eine
-## Fertigkeits-Rune).
+## Fertigkeits-Rune). `bonus`: das Zeichen einer verderbten Rune.
 func _add_row(
 	item: ItemDef,
 	support_rune: SupportRuneDef,
@@ -181,7 +182,8 @@ func _add_row(
 	count: int,
 	effect: String,
 	skill: SkillRuneDef,
-	ui: RuneUiConfig
+	ui: RuneUiConfig,
+	bonus: CorruptionBonusDef = null
 ) -> RuneListRow:
 	var line := HBoxContainer.new()
 	_rune_list.add_child(line)
@@ -199,7 +201,7 @@ func _add_row(
 	)
 	if not fits:
 		row_text += "\n" + RuneTexts.describe_not_fitting(support_rune, skill, ui)
-	row.show_rune(item, row_text, ui.list_row_height_px)
+	row.show_rune(item, row_text, ui.list_row_height_px, bonus)
 	row.show_fitting(fits, ui.inactive_alpha)
 	_rows.append(row)
 	return row

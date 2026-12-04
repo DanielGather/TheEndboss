@@ -14,8 +14,11 @@ var _fits: bool = true
 
 
 ## Zeigt diese Rune (ein Stapel oder eine verderbte Rune) mit diesem Text ("Durchbohren (Stufe 2)
-## ×3", darunter die Wirkung) in einer Zeile dieser Höhe.
-func show_rune(item: ItemDef, row_text: String, row_height_px: float) -> void:
+## ×3", darunter die Wirkung) in einer Zeile dieser Höhe; eine verderbte mit dem Zeichen ihres
+## Zusatzbonus `bonus`.
+func show_rune(
+	item: ItemDef, row_text: String, row_height_px: float, bonus: CorruptionBonusDef = null
+) -> void:
 	_item = item
 	text = row_text
 	alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -31,7 +34,7 @@ func show_rune(item: ItemDef, row_text: String, row_height_px: float) -> void:
 	add_theme_color_override(&"icon_focus_color", Color.TRANSPARENT)
 	_rune_icon = RuneIcon.new()
 	add_child(_rune_icon)
-	_rune_icon.show_rune(item, icon_size)
+	_rune_icon.show_rune(item, icon_size, bonus)
 	_rune_icon.position = Vector2(ICON_LEFT_PX, (row_height_px - icon_size) / 2.0)
 
 
