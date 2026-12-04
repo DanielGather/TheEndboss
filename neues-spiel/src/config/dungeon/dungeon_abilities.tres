@@ -272,7 +272,7 @@ script = ExtResource("6_qdvuu")
 id = "fireball_base_damage_boost"
 label = "Grundschaden erhöhen"
 description = "Erhöht den Grundschaden der Fähigkeit um 0.5."
-scope = 2
+scope = 9
 effect = SubResource("G12")
 max_picks_per_run = 2
 

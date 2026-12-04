@@ -222,7 +222,8 @@ func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_pla
 		assert_eq(option.label, entry[1], entry[0])
 		assert_eq(option.max_picks_per_run, entry[2], entry[0])
 		assert_eq(option.rarity, entry[3], entry[0])
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
+		# PRD Kettenblitz 4.1: nichts Feuerball-Eigenes, gilt für jeden Start-Zauber.
+		assert_eq(option.scope, AbilityUpgradeOption.Scope.START_SPELL, entry[0])
 
 	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
 	# Aufsammelradius und Explosionsradius sind keine Level-up-Upgrades mehr (Daniel, 20.11.2026):
