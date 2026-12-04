@@ -44,6 +44,27 @@ func test_the_merchant_sells_a_rune_for_every_spell() -> void:
 	assert_eq(after.holdings.count_of("rune_blood_magic_1"), 1)
 
 
+# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 3): Die Glutgeister gibt es erst nach dem ersten
+# Abschluss des Friedhofs auf Stufe 5; Stufe 4 reicht nicht.
+func test_the_ember_spirits_are_sold_only_after_tier_5_of_the_graveyard() -> void:
+	var tier_4 := _with_graveyard(_save(1000), 4)
+	var locked := ShopPurchase.plan_purchase(tier_4, _offer("skill_rune_ember_spirits"), _content)
+	assert_eq(locked.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(locked.message, "Erst nach Stufe 5 in Friedhof.")
+
+	var tier_5 := _with_graveyard(_save(1000), 5)
+	var had_it := SaveFixture.with_materials(tier_5, {"skill_rune_ember_spirits": 1}, _content)
+	tier_5 = FoundItems.record(had_it, _content).with_holdings(tier_5.holdings)
+	var after := _buy(tier_5, "skill_rune_ember_spirits")
+	assert_eq(after.holdings.count_of("skill_rune_ember_spirits"), 1)
+
+
+func _with_graveyard(save_data: SaveData, cleared_tier: int) -> SaveData:
+	var progress := save_data.dungeon_progress.duplicate()
+	progress["graveyard"] = DungeonProgressEntry.create(cleared_tier, cleared_tier)
+	return save_data.with_dungeon_progress(progress)
+
+
 func test_a_skill_rune_is_sold_only_after_the_first_victory_over_its_boss() -> void:
 	var fresh := _save(1000)
 	var outcome := ShopPurchase.plan_purchase(fresh, _offer("skill_rune_chain_lightning"), _content)

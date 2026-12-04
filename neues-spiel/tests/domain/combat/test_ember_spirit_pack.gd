@@ -34,6 +34,16 @@ func test_all_spirits_strike_together_at_once_and_then_every_attack_interval() -
 	assert_eq(attacks, [0, 12, 24] as Array[int], "sofort, dann alle 1200 ms")
 
 
+func test_the_attack_interval_keeps_its_rate_with_short_frames() -> void:
+	var attacks := 0
+	# 6 s nach dem ersten Angriff in 16-ms-Bildern bei 600 ms Takt: sofort und dann zehnmal, ohne
+	# Rest zu verlieren (ohne Rest kämen nur neun dazu).
+	for frame in 376:
+		if _pack.advance(16.0, 2, LIFETIME_MS, REFORM_MS, 600.0, true).is_attack():
+			attacks += 1
+	assert_eq(attacks, 11)
+
+
 func test_without_a_target_the_attack_waits_and_comes_at_once() -> void:
 	var idle := _run(30, 2, false)
 	for step in idle:

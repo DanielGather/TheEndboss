@@ -61,7 +61,8 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 ## Feuerball-Spieler weiter so oft eine passende Rune findet (`test_rune_drop`).
 const CHANNEL_RUNE_IDS: Array[StringName] = [&"focus_beam", &"split_beam"]
 ## Die Begleiter-Runen (Etappe 3): Sie zählen nicht zur Spielerstärke und fallen nicht aus Truhen
-## (jedes Gewicht drückte `test_rune_drop` unter seine Grenze); es gibt sie beim Händler.
+## (ein Gewicht, das sich lohnt, drückte `test_rune_drop` unter seine Grenze); es gibt sie beim
+## Händler.
 const COMPANION_RUNE_IDS: Array[StringName] = [&"pack", &"burnout"]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]

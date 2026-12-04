@@ -5,11 +5,15 @@ extends InstantArenaSpell
 ## Umkreis `arena_range_px` an (der nächste zuerst, wie im Dungeon verteilt). Sitzt die Figur im
 ## Käfig des Bosses, greifen sie die Käfigwand an. Wird `fire` gehalten (Befehl), stoßen alle auf
 ## das Ziel am Mauszeiger, gleich welcher Art und wie weit (Siegel, Kristalle, Anker, Ketten
-## eingeschlossen), und machen dort `command_damage_bonus_percent` mehr Schaden.
+## eingeschlossen), und machen dort `command_damage_bonus_percent` mehr Schaden; zeigt der
+## Mauszeiger auf kein Ziel, halten sie inne (etwa vor dem Spiegelschild des Archivars).
 ##
 ## Die Figur zaubert selbst nicht (`strike` trifft nichts); die Geister handeln über `lead`. Jeder
 ## Stoß ist ein Treffer, ein Angriffstakt ein Wurf (Aderlass und Meisterschaften zählt der
-## `PlayerSpellcaster` über `take_started_casts`). Die Features der Runen und Schlüsselknoten
+## `PlayerSpellcaster` über `take_started_casts`). Für Boss-Mechaniken je Treffer (Spiegelschild,
+## Laternen, Siegel, Kristalle) zählt wie beim Glutstrahl nur der erste Stoß je Angriffstakt; die
+## übrigen sind Effekt-Treffer (`SpellImpact.is_repeat`) mit vollem Schaden und Lebensraub. Die
+## Features der Runen und Schlüsselknoten
 ## (`BossFireballBoost`: Schaden samt Preis von Rudel, Abklingzeit als Takt, Element, Rudel,
 ## Opferglut) gelten wie beim Feuerball; Blinkfeuer macht ganze Angriffstakte kritisch, jeder Stoß
 ## gibt einen Stapel der Seelenernte. Explosionen der Opferglut sind Effekt-Treffer
@@ -73,9 +77,11 @@ func lead(
 ) -> Array[SpellImpact]:
 	var chosen := _find_auto_targets(body_center, targets)
 	var command_factor := 1.0
-	var commanded := _find_commanded(aim_point, targets) if is_commanded else -1
-	if commanded >= 0 and not _is_caged(body_center, targets):
-		chosen = [commanded] as Array[int]
+	if is_commanded and not _is_caged(body_center, targets):
+		var commanded := _find_commanded(aim_point, targets)
+		chosen.clear()
+		if commanded >= 0:
+			chosen.append(commanded)
 		command_factor += _config.command_damage_bonus_percent / 100.0
 	var shape := _boost.companion_shape
 	var step := _pack.advance(
@@ -98,7 +104,9 @@ func lead(
 	for slot in step.striking.size():
 		var index := chosen[slot % chosen.size()]
 		var center := targets[index].hitbox.center
-		impacts.append(_roll_impact(index, center, hit_damage * command_factor, boosted, rng))
+		var impact := _roll_impact(index, center, hit_damage * command_factor, boosted, rng)
+		impact.is_repeat = slot > 0
+		impacts.append(impact)
 		_strike_points.append(center)
 	_harvest(step.striking.size())
 	if shape.has_burnout():

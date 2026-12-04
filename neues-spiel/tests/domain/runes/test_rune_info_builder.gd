@@ -56,6 +56,10 @@ func test_the_sources_come_from_the_configs() -> void:
 	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
 	assert_string_contains(text, "3 gleiche Runen")
 	assert_string_contains(text, "1 × Kupferbarren und gibt 10 Juwelier-EP")
+	# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 3): eine Fertigkeits-Rune aus einem Dungeon.
+	assert_string_contains(
+		text, "Glutgeister: sicher beim ersten Abschluss von Friedhof auf Stufe 5."
+	)
 	assert_false(text.contains("{"), "kein offener Platzhalter")
 
 

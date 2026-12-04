@@ -47,11 +47,15 @@ func advance(
 		_is_alive[index] = true
 		_remaining_ms[index] = maxf(1.0, _remaining_ms[index] + lifetime_ms)
 	var interval := maxf(1.0, attack_interval_ms)
-	_since_attack_ms = minf(_since_attack_ms + delta_ms, interval)
+	# Bereit (wartete auf ein Ziel): kein Rest. Sonst bleibt der Rest, damit der Takt bei
+	# 16-ms-Bildern genau bleibt.
+	var was_ready := _since_attack_ms >= interval
+	_since_attack_ms += delta_ms
 	var alive := get_alive_indices()
 	if not has_target or alive.is_empty() or _since_attack_ms < interval:
+		_since_attack_ms = minf(_since_attack_ms, interval)
 		return step
-	_since_attack_ms = 0.0
+	_since_attack_ms = 0.0 if was_ready else _since_attack_ms - interval
 	step.striking = alive
 	return step
 

@@ -68,7 +68,9 @@ func test_they_attack_boss_and_adds_nearby_on_their_own() -> void:
 	assert_eq(impacts[0].target_index, 1, "das Add zuerst, es ist näher")
 	assert_eq(impacts[1].target_index, 0, "dann der Boss")
 	assert_almost_eq(impacts[0].damage_roll.damage, ATTACK * _config.base_damage_factor, 0.0001)
-	assert_false(impacts[0].is_repeat, "ein Stoß ist ein Treffer")
+	assert_almost_eq(impacts[1].damage_roll.damage, ATTACK * _config.base_damage_factor, 0.0001)
+	assert_false(impacts[0].is_repeat, "der erste Stoß je Takt zählt für Boss-Mechaniken")
+	assert_true(impacts[1].is_repeat, "die übrigen sind Effekt-Treffer (Spiegelschild)")
 	assert_eq(_spell.take_started_casts(), 1)
 	assert_eq(_spell.strike(BODY, BODY, targets, _stats(), _rng).size(), 0, "du zauberst nicht")
 
@@ -110,13 +112,11 @@ func test_a_command_sends_all_spirits_to_the_target_at_the_mouse_with_a_bonus() 
 		)
 
 
-func test_a_command_beside_any_target_changes_nothing() -> void:
+func test_a_command_beside_any_target_holds_the_spirits_back() -> void:
 	var targets: Array[CombatTarget] = [_target(1, BODY + Vector2(200, 0), CombatTarget.Kind.BOSS)]
 
-	var impacts := _lead(1, targets, BODY + Vector2(0, 900), true)
-
-	assert_eq(impacts.size(), 2)
-	assert_almost_eq(impacts[0].damage_roll.damage, ATTACK * _config.base_damage_factor, 0.0001)
+	assert_eq(_lead(10, targets, BODY + Vector2(0, 900), true).size(), 0, "sie halten inne")
+	assert_eq(_lead(1, targets).size(), 2, "losgelassen: sofort wieder")
 
 
 func test_caged_they_attack_the_cage_wall() -> void:
@@ -140,14 +140,30 @@ func test_burnout_explosions_are_effect_hits() -> void:
 
 	var impacts := _lead(30, targets)
 
+	var burst_damage := ATTACK * _config.base_damage_factor * 1.5
 	var explosions: Array[SpellImpact] = []
 	for impact in impacts:
-		if impact.is_repeat:
+		if is_equal_approx(impact.damage_roll.damage, burst_damage):
 			explosions.append(impact)
 	assert_eq(explosions.size(), 1, "Geist 1 erlischt nach 3 s")
-	assert_almost_eq(
-		explosions[0].damage_roll.damage, ATTACK * _config.base_damage_factor * 1.5, 0.0001
-	)
+	assert_true(explosions[0].is_repeat, "ein Effekt-Treffer")
+
+
+func test_the_price_of_the_pack_weakens_each_spirit() -> void:
+	var pack := _catalog.get_support_rune(&"pack")
+	var effects: Array[AbilityUpgradeEffect] = [
+		pack.get_effect(1), DamagePriceEffect.create(pack.get_damage_cost_percent(1))
+	]
+	_spell = _create(effects)
+	var targets: Array[CombatTarget] = [_target(1, BODY + Vector2(200, 0), CombatTarget.Kind.BOSS)]
+
+	var impacts := _lead(1, targets)
+
+	assert_eq(impacts.size(), 3)
+	for impact in impacts:
+		assert_almost_eq(
+			impact.damage_roll.damage, ATTACK * _config.base_damage_factor * 0.85, 0.0001
+		)
 
 
 func test_the_pack_adds_spirits() -> void:

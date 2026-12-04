@@ -403,7 +403,7 @@ func _channel_beam(delta_ms: float, targets: Array[CombatTarget]) -> void:
 ## Effekt-Treffer.
 func _lead_spirits(delta_ms: float, targets: Array[CombatTarget]) -> void:
 	var spirits := _spell as EmberSpiritsArenaSpell
-	if spirits == null:
+	if spirits == null or not _vitals.is_alive():
 		return
 	var is_commanded := _is_fire_held
 	_is_fire_held = false
