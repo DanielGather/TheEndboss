@@ -9,6 +9,12 @@ extends RefCounted
 const SHADER: Shader = preload("res://src/features/dungeon/enemies/condition_look.gdshader")
 const CONDITIONS_PARAMETER: StringName = &"conditions"
 const EXTRAS_PARAMETER: StringName = &"extras"
+## „Blitzen verringern“: Anteil des Flackerns und höchstens so viele Wechsel je Sekunde.
+const FLASH_FACTOR_PARAMETER: StringName = &"flash_factor"
+const MAX_CHANGES_PARAMETER: StringName = &"max_changes_per_s"
+## Ohne die Einstellung: volles Flackern, keine Grenze (die Vorgaben des Shaders).
+const FULL_FLASH: float = 1.0
+const NO_CHANGE_LIMIT: float = 0.0
 ## Vorsilbe der Shader-Parameter je Element.
 const PREFIXES: Dictionary[Element.Kind, String] = {
 	Element.Kind.FIRE: "fire",
@@ -18,8 +24,14 @@ const PREFIXES: Dictionary[Element.Kind, String] = {
 
 
 ## Das Material für Gegner (`is_boss` falsch) oder Bosse; `null`, wenn ein Element kein Aussehen
-## hat.
-static func build(elements: ElementConfig, is_boss: bool) -> ShaderMaterial:
+## hat. Mit `is_flashing_reduced` („Blitzen verringern“) flackern Brand und Schock schwächer
+## (`reduced_flash_factor`) und wechseln höchstens `reduced_flicker_max_per_s`-mal je Sekunde; das
+## gilt ab dem nächsten Lauf oder Kampf (das Material wird einmal gebaut).
+static func build(
+	elements: ElementConfig,
+	is_boss: bool,
+	is_flashing_reduced: bool = InterfaceService.is_flashing_reduced()
+) -> ShaderMaterial:
 	if elements == null:
 		return null
 	var material := ShaderMaterial.new()
@@ -37,6 +49,13 @@ static func build(elements: ElementConfig, is_boss: bool) -> ShaderMaterial:
 		material.set_shader_parameter(prefix + "_pattern", look.pattern_size * size_factor)
 		material.set_shader_parameter(prefix + "_speed", look.motion_speed)
 		material.set_shader_parameter(prefix + "_rim", look.rim_width * size_factor)
+	material.set_shader_parameter(
+		FLASH_FACTOR_PARAMETER, elements.reduced_flash_factor if is_flashing_reduced else FULL_FLASH
+	)
+	material.set_shader_parameter(
+		MAX_CHANGES_PARAMETER,
+		elements.reduced_flicker_max_per_s if is_flashing_reduced else NO_CHANGE_LIMIT
+	)
 	return material
 
 

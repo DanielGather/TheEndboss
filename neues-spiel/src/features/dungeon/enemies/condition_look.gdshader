@@ -31,6 +31,11 @@ uniform float lightning_pattern = 7.0;
 uniform float lightning_speed = 3.0;
 uniform float lightning_rim = 1.0;
 
+// „Blitzen verringern“ (ConditionLookMaterial.build): Anteil des Flackerns und Aufhellens (1 = voll)
+// und höchstens so viele Wechsel je Sekunde für Zucken, Entladungen und Flackern (0 = keine Grenze).
+uniform float flash_factor = 1.0;
+uniform float max_changes_per_s = 0.0;
+
 // Je Sprite: Brand, Kälte (0 bis 1), eingefroren, Schock.
 instance uniform vec4 conditions = vec4(0.0);
 // Je Sprite: spröde, Welt-Einheiten je Bildpunkt, Fortschritt von spröde (0 bis 1), Versatz.
@@ -63,6 +68,11 @@ float noise(vec2 p) {
 
 float fbm(vec2 p) {
 	return 0.6 * noise(p) + 0.3 * noise(p * 2.1 + 3.7) + 0.1 * noise(p * 4.3 + 1.3);
+}
+
+// Ein Tempo von Wechseln je Sekunde, gedeckelt bei „Blitzen verringern“.
+float change_rate(float rate) {
+	return max_changes_per_s > 0.0 ? min(rate, max_changes_per_s) : rate;
 }
 
 // Zellen (Kristalle, Facetten, Risse): x = Abstand zur nächsten Zellkante, y = Kennung der Zelle.
@@ -117,7 +127,7 @@ void fragment() {
 	float burst = 0.0;
 	vec2 uv = UV;
 	if (shock > 0.0) {
-		float shock_step = floor(t * lightning_speed * 6.0 + seed);
+		float shock_step = floor(t * change_rate(lightning_speed * 6.0) + seed);
 		burst = step(0.55, hash(vec2(shock_step, seed)));
 		float jitter = (hash(vec2(shock_step, 7.0)) - 0.5) * 2.0 * burst * shock;
 		uv += vec2(jitter * TEXTURE_PIXEL_SIZE.x, 0.0);
@@ -145,7 +155,9 @@ void fragment() {
 		float strength = burn * fire_opacity;
 		float tongue = smoothstep(0.42, 0.78, flame) * near_body * strength;
 		vec3 flame_color = mix(fire_color.rgb, fire_highlight.rgb, smoothstep(0.55, 0.9, flame));
-		float flicker = 0.6 + 0.4 * noise(vec2(t * fire_speed * 4.0, seed));
+		float flicker_amount = 0.4 * flash_factor;
+		float flicker = 1.0 - flicker_amount
+			+ flicker_amount * noise(vec2(t * change_rate(fire_speed * 4.0), seed));
 		float rim = alpha * (1.0 - around.x);
 		vec2 ember_cell = vec2(fp.x * 2.0, fp.y * 2.0 + t * fire_speed * 2.5);
 		float ember = step(0.93, hash(floor(ember_cell)));
@@ -171,7 +183,7 @@ void fragment() {
 		// Reif kriecht von den Rändern nach innen: Je kälter, desto mehr vom Körper ist bedeckt.
 		float growth = edge * 0.7 + fbm(cp * 0.7) * 0.7;
 		float rime = smoothstep(1.0 - chill * 1.1, 1.12 - chill * 1.1, growth) * base.a;
-		float glint_step = floor(t * frost_speed * 2.0);
+		float glint_step = floor(t * change_rate(frost_speed * 2.0));
 		// Funkeln: kleine runde Lichtpunkte im Reif, die in Stufen wechseln.
 		vec2 glint_cell = cp * 3.0;
 		float glint = step(0.97, hash(floor(glint_cell) + glint_step)) * rime;
@@ -216,21 +228,21 @@ void fragment() {
 		vec2 px = rim_step(TEXTURE_PIXEL_SIZE, lightning_rim, world_per_texel);
 		vec2 around = NEIGHBOUR_ALPHA(uv, px);
 		// Die Entladungen springen ruckartig: das Muster wechselt in Stufen, nicht fließend.
-		float arc_step = floor(t * lightning_speed * 8.0 + seed);
+		float arc_step = floor(t * change_rate(lightning_speed * 8.0) + seed);
 		vec2 lp = p / max(lightning_pattern, coarsest);
 		lp += vec2(hash(vec2(arc_step, 1.0)), hash(vec2(arc_step, 2.0))) * 10.0;
 		float arc_noise = abs(fbm(lp) - 0.5);
 		float arc = 1.0 - smoothstep(0.0, 0.07, arc_noise);
 		float arc_core = 1.0 - smoothstep(0.0, 0.025, arc_noise);
 		float body = max(alpha, around.y * 0.8);
-		float arc_alpha = arc * body * lightning_opacity * (0.4 + 0.6 * burst) * shock;
+		float arc_alpha = arc * body * lightning_opacity * (0.4 + 0.6 * burst * flash_factor) * shock;
 		vec3 arc_color = mix(lightning_color.rgb, lightning_highlight.rgb, arc_core);
 		// Ein Entladungssaum knistert in Stößen um den Umriss.
 		vec2 thin = NEIGHBOUR_ALPHA(uv, TEXTURE_PIXEL_SIZE);
 		float spark_cell = hash(floor(local_position) + arc_step);
 		float rim_spark = alpha * (1.0 - thin.x) * step(0.45, spark_cell);
-		color = mix(color, lightning_highlight.rgb, rim_spark * (0.3 + 0.7 * burst) * shock * lightning_opacity);
-		color += lightning_color.rgb * 0.12 * burst * shock * alpha;
+		color = mix(color, lightning_highlight.rgb, rim_spark * (0.3 + 0.7 * burst * flash_factor) * shock * lightning_opacity);
+		color += lightning_color.rgb * 0.12 * burst * flash_factor * shock * alpha;
 		float with_arc = max(alpha, arc_alpha);
 		color = mix(color, arc_color, arc_alpha / max(with_arc, 0.0001));
 		alpha = with_arc;
