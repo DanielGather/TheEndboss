@@ -4029,3 +4029,26 @@ womit“, Begriffe), Optik der Runen, CHANGELOG-Zusammenfassung; Anzeige des Kri
 Krit; die Seite „Elemente und Zustände“ sagt noch „alles ist Feuer“ (Etappe 10). Blutmagie ist mit viel
 Leben sehr stark (4 % von 2000 Leben = 80 Angriffsschaden) – Balancing-Kandidat, sobald die Stärke-Faktoren
 gemessen werden.
+
+**Nachtrag nach der Prüfung (04.12.2026):**
+
+- **Fehler behoben:** Lebensquell im Stab halbierte die Regeneration im Dungeon nicht –
+  `DungeonSpellcaster.get_regen_heal_factor` las nur die Effekte des Laufs, die Runen im Stab kommen
+  aber über `GameState.get_mastery_effects` (wie in `compute_stats`). Der neue Test war vorher rot.
+- **Anschluss-Tests** neu, je mit Gegenprobe (Zeile entfernt → Test rot): Regeneration halb in
+  `dungeon_world.gd` und `boss_arena.gd`, Stillstand in `DungeonSpellcaster.cast` (erster Wurf zählt
+  als Bewegung, zweiter am selben Ort als Stillstand, dritter nach einem Schritt wieder voll),
+  Blinkfeuer gesperrt in `FireballVolley`, `trade_shape` in `with_damage_factor`.
+- **Kunstwerke im Boss-Kampf** (Glutorbit, Rachefeuer, Phönixfeder) rechnen mit dem Schaden des
+  Zaubernden, jetzt also mit den Tausch-Runen (Blutmagie mehr, Alles auf Krit −30 %, sie würfeln
+  keinen Krit). Im Dungeon rechneten sie schon immer mit dem Schaden des Zaubers; beide Kämpfe sind
+  damit gleich. Funkenseelen nehmen Schaden und Krit-Werte des Zaubers zusammen: passt.
+- Händler bei Standardgröße (1920×1080) per `tools/screenshot.gd` angesehen: Gruppe Fähigkeiten mit
+  3 Karten je Reihe, sauber. **Nicht angesehen:** 130 % UI-Größe und der gesperrte Knopf der
+  Fertigkeits-Runen (unter dem Bildrand).
+- **Nicht geprüft:** ob es einen Moment gibt, in dem der erste Sieg gezählt, die Fertigkeits-Rune
+  aber noch nicht geschenkt ist; dort ließe sie sich für 300 Gold kaufen (`owned_limit` zählt nur
+  Taschen und Lager).
+- Der volle `check.ps1` lief vor diesem Nachtrag; danach nur die betroffenen Testdateien
+  (`test_dungeon_world_start_spell` 8, `test_player_spellcaster` 18, `test_fireball_volley` 7, alle
+  grün), gdformat und gdlint sauber.
