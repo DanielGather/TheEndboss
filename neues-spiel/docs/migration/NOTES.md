@@ -4313,3 +4313,99 @@ Nachtrag nach dem zweiten `check.ps1`: Höhere volle Barriere füllt nicht mehr 
 Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_player_vitals_barrier`
 (16/16), `test_boss_arena_barrier` (4/4), `test_dungeon_world_barrier` (3/3),
 `test_boss_arena_stats_life` (25/25) und `test_mechanic_hit` (7/7) einzeln gelaufen.
+
+### Etappe 2: Barriere-Optik – Leiste und Figur, im Dungeon und in der Arena (03.12.2026)
+
+**Fertig:**
+
+- `BarrierDisplay` (`src/domain/combat/`, ohne Node): liest je Bild Barriere, Maximum und Leben und
+  sagt, was passiert ist: `HIT` (Barriere gesunken, nicht leer), `BROKEN` (auf 0 gesunken), sonst
+  `NONE`; danach „baut sich auf“, bis sie wieder voll ist. Ein niedrigeres Maximum, das sie nur
+  begrenzt, ist kein Treffer; eine tote Figur zeigt keine Barriere (ein tödlicher Treffer geht an
+  ihr vorbei, sie zerspringt dabei nicht).
+- `BarrierConfig` bekommt die Gruppe „Aussehen“: `accent_color` (Regel 14, `#00f0ff` wie der
+  Rahmen-Typ „Schutz“) und `look` (`BarrierLook`, neue Sub-Resource mit `validate()`: Balken,
+  Schimmer, Hülle, Welle, Brechen, alles mit `##`-Kommentar).
+- **Balken über der Figur:** `PlayerHealthBar` (`player_health_bar.tscn`, erbt von `EntityHealthBar`)
+  ersetzt in Dungeon und Arena die Lebensleiste der Figur. `follow(player, vitals)` setzt Lage, Leben,
+  den `BarrierStrip` darüber (so breit wie die Leiste, 85 % ihrer Höhe, Füllung mit Rauten-Spitze,
+  Symbol ◈ aus der Stat-Definition und eigene Zahl, aufgerundet) und die Hülle. Die Zahl steht nur,
+  wo auch die Lebensleiste ihre Zahl zeigt (`HealthBarConfig.shows_value`: Arena ja, Dungeon nein).
+- **Schimmer:** `barrier_shimmer.gdshader` (canvas_item): ein weiches Lichtband wandert alle 2,4 s über
+  den Balken und hellt nur helle Pixel auf (Füllung, Zahl), den dunklen Hintergrund kaum. Mit
+  „Animationen reduzieren“ Stärke 0.
+- **HUD im Dungeon:** neuer Balken `BarrierBar` direkt über „HP“ („◈ Barriere: 16 / 20“,
+  `DungeonUiConfig.barrier_format`), Füllung in der Akzentfarbe mit schräger Kante (StyleBox-Skew) und
+  demselben Schimmer; ohne Barriere unsichtbar. Er hört auf das neue Signal
+  `PlayerHealthBar.barrier_changed` (Verbindung in `dungeon_world.tscn`, keine Code-Zeile in der Welt),
+  das nur bei geänderter gezeigter Zahl kommt. `LabeledProgressBar` kann dafür `show_fill` und
+  `set_bar_material`.
+- **Hülle:** `BarrierShell` als Kind der `PlayerCharacter` (Tiefe wie die Figur, im Dungeon und in der
+  Arena): Ring (Radius 44) mit weichem Schein, Dicke und Deckkraft folgen dem Füllstand; additiv,
+  zeichnet nur bei Änderung neu. Treffer: Welle läuft 300 ms nach außen. Brechen: 12 Scherben fliegen
+  550 ms drehend nach außen, Lichtblitz in der Hülle (160 ms) und `PointLight2D` (vorgebaut, nur in
+  diesen 160 ms an); mit „Blitzen verringern“ beides mal 0,3. Ton `BARRIER_BROKEN` (neu am Ende von
+  `SoundEvent.Id`, Datei `shatter.wav` des Frost-Zerspringens, höher gestimmt 1,2–1,32). Wiederaufladen
+  nach dem Brechen: Die Hülle steht nur unten bis zur Höhe des Füllstands, oben eine helle Kante.
+- `dungeon_world.gd` 959 → 958, `boss_arena.gd` 960 → 959 Zeilen (je ein Aufruf
+  `_player_health_bar.follow(_player, _vitals)` statt zwei Zeilen); keine neue öffentliche Funktion in
+  `BossArena`.
+- Tests: `test_barrier_display.gd` (9), `test_player_health_bar_barrier.gd` (12: Lage, Balken über der
+  Leiste, Zahl nur wo die Leiste eine hat, Rauten-Spitze, Shader, Hülle folgt dem Füllstand, Welle,
+  Scherben und Aufbauen von unten aus der Config nachgerechnet, Ende der Scherben, „Blitzen
+  verringern“, Signal nur bei Änderung, Tod), `test_barrier_config.gd` (+5: Farbe = Schutz, Abstand zu
+  Frost und Deathknight-Eisblau, `look` gültig/fehlt/ungültig), `test_dungeon_hud.gd` (+3),
+  `test_dungeon_world_barrier.gd` und `test_boss_arena_barrier.gd` (je +1: Balken, Hülle, HUD im
+  echten Lauf), `test_audio_config.gd` (Ton hat eine Datei).
+- Volle Testsuite (`tools/check.ps1`): 10212 Tests, nach dem Lauf 3 rote Tests in `test_player_combat_config.gd` behoben (eine neue `BarrierConfig` hat jetzt ein Standard-Aussehen statt `null`; die Datei danach einzeln 15/15 grün) – also 10205 grün, 4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **Farbe:** Cyan `#00f0ff` (wie „Schutz“) statt „helles Arkanblau“ – Begründung in Etappe 1; so ist
+  die Barriere überall dieselbe Farbe wie der Rahmen-Typ, der sie gibt. Test: Abstand über 0,2 zu
+  Frost (`#9ff3ea`) und zum Deathknight-Eisblau (`#73d9cc`, Stab).
+- **Balken „über dem Leben“** heißt hier: eigener Balken direkt darüber (nicht über die Lebensleiste
+  gelegt). In der Arena ist die Leiste über der Figur die einzige Lebensleiste (kein HUD-Leben); im
+  Dungeon steht die Zahl im HUD, über der Figur nur der Balken (wie die Lebensleiste dort ohne Zahl).
+- **Keine Partikel** (`GPUParticles2D`) beim Brechen: die gezeichneten Scherben, der Lichtblitz und das
+  Licht reichen als Höhepunkt und kosten fast nichts.
+- Die Rauten-Kante im HUD ist eine schräge Kante (StyleBox-Skew), über der Figur eine echte Spitze.
+
+**Von Claude Code entschieden:**
+
+- Ton beim Brechen ist das vorhandene Eis-Zerspringen, höher gestimmt (kein neues Asset). Lauter als
+  die Treffer-Töne (−6 dB), höchstens einmal je 300 ms.
+- Die Hülle liegt über dem Bild der Figur (sie „umhüllt“ sie), Radius 44 – sichtbar um den ganzen
+  Zauberer, im Dungeon (weiter herausgezoomt) ein kleiner Ring.
+- Welle nur bei Treffern, die Barriere übrig lassen; der Treffer, der sie bricht, zeigt nur Scherben.
+- Kein Ton bei Welle oder Wiederaufladen (nur das Brechen ist ein Höhepunkt; der Treffer-Ton der Figur
+  bleibt wie bisher).
+- Werte zum Nachjustieren in `barrier_config.tres` → `look`: Höhe des Balkens, Hülle (Radius, Dicke,
+  Deckkraft), Scherben (Zahl, Tempo, Größe), Lichtblitz, Schimmer.
+
+**Erwartete Simulationswerte:** unverändert (nur Optik).
+
+**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\barriere_etappe2\`, mit `tools/screenshot.gd` und einer gelöschten Hilfsszene, die die Barriere
+direkt setzt): `arena_full_1920x1080.png`, `arena_partial_1280x720.png` (14/40, Welle),
+`arena_broken_1920x1080.png` und `arena_broken_1280x720.png` (Scherben, Lichtblitz),
+`arena_rebuild_1920x1080.png` (16/40 von unten), `dungeon_full_1920x1080.png` (HUD-Balken über
+„HP“), `dungeon_broken_1280x720.png`; dazu jeweils `*_crop.png` (Ausschnitt vergrößert). Selbst
+beurteilt: Zahl im Balken lesbar ab 1280×720 (nach Anheben auf 85 % Höhe und Schrift 13), Hülle klar
+erkennbar, aber nicht deckend; die Kante beim Aufbauen lief zu kräftig durch die Figur und ist jetzt
+dünner und blasser. Der Shader läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar).
+
+**Prüfpunkte im Spiel** (Rahmen „Schutz“ ins aktive Raster, Charakter-Screen zeigt „Barriere“ > 0):
+
+- **Boss-Kampf** (z. B. Warlock): über der Lebensleiste der Figur ein cyanfarbener Balken mit „◈ 20“,
+  ein Lichtband wandert darüber; um den Zauberer ein leuchtender Ring.
+- Einen Treffer nehmen: Balken kürzer, Ring dünner und blasser, eine Welle läuft nach außen; das Leben
+  bleibt voll, solange die Barriere reicht.
+- Mehrere Treffer, bis sie bricht: Ring zerspringt in Scherben mit Klirren und kurzem Aufleuchten.
+  4 s ohne Treffer: Ring baut sich von unten nach oben wieder auf (helle Kante), Balken füllt sich.
+- **Dungeon:** oben links über „HP“ der Balken „◈ Barriere: 20 / 20“, über der Figur der schmale
+  Balken ohne Zahl, Ring um die Figur; Verhalten wie oben.
+- Einstellungen: „Blitzen verringern“ an → Aufleuchten beim Brechen deutlich schwächer;
+  „Animationen reduzieren“ an → kein wanderndes Licht im Balken (Kampf neu starten).
+- Ohne Barriere: nichts davon sichtbar, HUD unverändert.
+- Gefühl prüfen: Ist der Ring zu groß/zu kräftig? Die Scherben zu klein? (Werte in
+  `barrier_config.tres` → `look`.)

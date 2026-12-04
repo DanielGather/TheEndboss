@@ -1,8 +1,14 @@
 [gd_resource type="Resource" script_class="BarrierConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/combat/barrier_config.gd" id="1_barrier"]
+[ext_resource type="Script" path="res://src/config/combat/barrier_look.gd" id="2_look"]
+
+[sub_resource type="Resource" id="Look_barrier"]
+script = ExtResource("2_look")
 
 [resource]
 script = ExtResource("1_barrier")
 recharge_delay_ms = 4000.0
 recharge_per_s_percent = 25.0
+accent_color = Color(0, 0.94, 1, 1)
+look = SubResource("Look_barrier")
