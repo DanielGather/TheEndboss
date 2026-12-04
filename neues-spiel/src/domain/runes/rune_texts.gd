@@ -81,10 +81,29 @@ static func describe_price(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 	return ui.price_separator.join(prices)
 
 
+## Passt diese Unterstützungs-Rune zu dieser Fertigkeit (dieselbe Prüfung wie `StaffLoadout.build`)?
+static func fits_skill(
+	rune: SupportRuneDef, skill: SkillRuneDef, game_content: GameContent
+) -> bool:
+	var tags: int = game_content.dungeon.abilities.get_ability_tags().get(skill.ability_id, 0)
+	return rune.fits_tags(tags)
+
+
+## Der Hinweis, dass diese Rune mit dieser Fertigkeit nicht wirkt, z. B. „Wirkt nicht mit
+## Kettenblitz (braucht Projektil)“ (PRD Kettenblitz/Pulsschlag 4.4).
+static func describe_not_fitting(
+	rune: SupportRuneDef, skill: SkillRuneDef, ui: RuneUiConfig
+) -> String:
+	return ui.inactive_format.format(
+		{"skill": skill.display_name, "tags": ui.describe_tags(rune.required_tags)}
+	)
+
+
 ## Die Zeilen im Infokasten einer Rune im Lager: ihre Art, bei einer Unterstützungs-Rune jede Stufe
-## (die eigene markiert) und der Hinweis zum Stab und zum Verschmelzen.
+## (die eigene markiert) und der Hinweis zum Stab und zum Verschmelzen. Mit `skill` (der
+## Fertigkeit des Stabs im aktiven Raster) steht unter der Art, wenn die Rune mit ihr nicht wirkt.
 static func build_item_lines(
-	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
+	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig, skill: SkillRuneDef = null
 ) -> Array[String]:
 	var lines: Array[String] = []
 	if item.is_skill_rune():
@@ -96,6 +115,8 @@ static func build_item_lines(
 		lines.append(ui.support_kind_any_text)
 	else:
 		lines.append(ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)}))
+	if skill != null and not fits_skill(rune, skill, game_content):
+		lines.append(describe_not_fitting(rune, skill, ui))
 	var config := game_content.runes.config
 	for level in range(1, config.max_level + 1):
 		var line := ui.level_line_format.format(
@@ -107,16 +128,17 @@ static func build_item_lines(
 
 
 ## Der Satz, was der Stab gerade tut: Geschosse, Durchschlag, Abklingzeit. `stats` sind die
-## effektiven Werte der Fertigkeit mit den Effekten des Aufbaus.
+## effektiven Werte der Fertigkeit mit den Effekten des Aufbaus. Ohne `has_projectiles`
+## (Kettenblitz, Pulsschlag) fehlen Geschosse und Durchschlag.
 static func describe_summary(
-	loadout: StaffLoadout, stats: EffectiveAbilityStats, ui: RuneUiConfig
+	loadout: StaffLoadout, stats: EffectiveAbilityStats, ui: RuneUiConfig, has_projectiles := true
 ) -> String:
 	var parts: PackedStringArray = []
-	if stats.projectiles.size() == 1:
+	if has_projectiles and stats.projectiles.size() == 1:
 		parts.append(ui.projectiles_one_text)
-	else:
+	elif has_projectiles:
 		parts.append(ui.projectiles_many_format.format({"count": str(stats.projectiles.size())}))
-	if stats.pierce_hit_limit > 0:
+	if has_projectiles and stats.pierce_hit_limit > 0:
 		parts.append(ui.summary_pierce_format.format({"count": str(stats.pierce_hit_limit)}))
 	var seconds := ("%.2f" % (stats.cooldown_ms / MS_PER_SECOND)).replace(".", ",")
 	parts.append(ui.summary_cooldown_format.format({"seconds": seconds}))

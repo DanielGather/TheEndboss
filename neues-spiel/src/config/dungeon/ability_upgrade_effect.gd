@@ -56,6 +56,18 @@ func applies_to_tags(_ability_tags: int) -> bool:
 	return true
 
 
+## Nur für die Anzeige „wirkt nicht mit …“ (`SpellFit`): die Tags, ohne die der Effekt nichts
+## bewirkt, obwohl `applies_to_tags` ihn zulässt (Geschoss-Eigenschaften brauchen Projektil). 0 =
+## keine.
+func get_needed_tags() -> int:
+	return 0
+
+
+## Nur für die Anzeige `SpellFit`: Ist der Effekt ein Preis (ein Abzug) statt eines Bonus?
+func is_price() -> bool:
+	return false
+
+
 ## Das Element, das die Fähigkeit haben muss, damit der Effekt wirkt (PRD Elemente und Zustände
 ## 6.2: Brand und Lauffeuer verstärken nur Feuer); `NONE` = wirkt bei jedem Element.
 func get_required_element() -> Element.Kind:

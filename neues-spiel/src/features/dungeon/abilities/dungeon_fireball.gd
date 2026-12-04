@@ -68,8 +68,11 @@ func _ready() -> void:
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
 	_puddles_view = EmberPuddlesView.new()
 	add_child(_puddles_view)
-	var mastery_effects := GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
-	_steady_hand = AbilityEffectTally.from_effects(mastery_effects).fireball_talents.steady_hand
+	# Die Ruhige Hand gilt nur, wenn der Feuerball der Start-Zauber ist; sonst stünde ihr Zeichen über
+	# der Figur, ohne dass sie wirkt (PRD Kettenblitz/Pulsschlag, Etappe 5).
+	if GameState.get_start_ability_id() == DungeonAbility.Id.FIREBALL:
+		var mastery_effects := GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
+		_steady_hand = AbilityEffectTally.from_effects(mastery_effects).fireball_talents.steady_hand
 	_steady_hand_view = SteadyHandView.new()
 	_steady_hand_view.setup(steady_hand_view_config)
 	add_child(_steady_hand_view)

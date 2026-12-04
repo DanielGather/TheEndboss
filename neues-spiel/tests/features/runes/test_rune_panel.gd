@@ -154,3 +154,30 @@ func test_a_slot_in_the_mentor_staff_shows_the_level_the_rune_works_at() -> void
 	assert_string_contains(tooltip, "Stufe 1, wirkt in diesem Stab als Stufe 2")
 	assert_string_contains(tooltip, RuneTexts.describe_level(rune, 2, game_content.runes.ui))
 	assert_false(tooltip.contains(RuneTexts.describe_level(rune, 1, game_content.runes.ui)))
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Mit dem Kettenblitz im Stab ist eine Projektil-Rune
+# ausgegraut und sagt, warum; der Satz des Stabs nennt keine Geschosse.
+func test_a_projectile_rune_with_the_chain_lightning_says_it_does_not_work() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"pierce", 1), 1: SocketedRune.create(&"heavy_ember", 1)
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	assert_string_contains(
+		panel.get_support_slots()[0].tooltip_text, "Wirkt nicht mit Kettenblitz (braucht Projektil)"
+	)
+	assert_false(panel.get_support_slots()[1].tooltip_text.contains("Wirkt nicht"))
+	assert_string_starts_with(panel.get_summary_text(), "Kettenblitz: Abklingzeit ")
+	assert_false(panel.get_summary_text().contains("Geschoss"))

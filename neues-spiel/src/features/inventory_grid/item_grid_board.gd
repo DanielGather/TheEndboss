@@ -427,8 +427,12 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
 		view.value_text = relic.get_badge_text(rolls_t)
 	elif item is RuneItemDef:
+		var loadout := GameState.get_staff_loadout() as StaffLoadout
 		view.extra_tooltip_lines = RuneTexts.build_item_lines(
-			item as RuneItemDef, GameState.game_content, GameState.game_content.runes.ui
+			item as RuneItemDef,
+			GameState.game_content,
+			GameState.game_content.runes.ui,
+			loadout.skill_rune if loadout != null else null
 		)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)

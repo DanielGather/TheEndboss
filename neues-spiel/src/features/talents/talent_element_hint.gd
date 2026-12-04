@@ -27,3 +27,25 @@ static func describe(
 static func get_converted_element() -> Element.Kind:
 	var loadout := GameState.get_staff_loadout() as StaffLoadout
 	return loadout.converted_element if loadout != null else Element.Kind.NONE
+
+
+## Der Hinweis an den Talenten des Baums `tree_ability_id`, wenn ein anderer Start-Zauber im Stab
+## steckt (PRD Kettenblitz/Pulsschlag 4.4: Feuerball-Talente wirken nicht mit dem Kettenblitz);
+## leer, wenn der Baum zum Zauber im Stab gehört oder kein Stab im aktiven Raster liegt.
+static func describe_other_start_spell(
+	tree_ability_id: StringName, ui_config: MasteryUiConfig
+) -> String:
+	var loadout := GameState.get_staff_loadout() as StaffLoadout
+	if loadout == null or loadout.skill_rune.id == tree_ability_id:
+		return ""
+	var tree_rune := GameState.game_content.runes.get_skill_rune(tree_ability_id)
+	return (
+		ui_config
+		. other_start_spell_format
+		. format(
+			{
+				"skill": loadout.skill_rune.display_name,
+				"ability": tree_rune.display_name if tree_rune != null else String(tree_ability_id),
+			}
+		)
+	)

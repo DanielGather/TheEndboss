@@ -23,3 +23,8 @@ func validate() -> Array[String]:
 	if additional_hits < 1:
 		problems.append("additional_hits muss mindestens 1 sein (ist %d)." % additional_hits)
 	return problems
+
+
+## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
+func get_needed_tags() -> int:
+	return AbilityTag.Tag.PROJECTILE

@@ -163,6 +163,23 @@ static func get_effective_level(
 	return mini(rune_level + level_bonus, rune_config.max_level)
 
 
+## Was die Stabeigenschaft am Zauber ändert: Schussrhythmus (Salve), Bündelung (Brennglas) oder
+## Seelenernte; leer bei Eigenschaften, die nur Runen und Preise ändern.
+static func build_trait_effects(staff_def: StaffItemDef) -> Array[AbilityUpgradeEffect]:
+	var trait_effects: Array[AbilityUpgradeEffect] = []
+	if staff_def.staff_trait is StaffTraitVolley:
+		trait_effects.append(VolleyCastEffect.create(staff_def.staff_trait as StaffTraitVolley))
+	if staff_def.staff_trait is StaffTraitFocusedProjectiles:
+		trait_effects.append(
+			FocusedProjectilesEffect.create(staff_def.staff_trait as StaffTraitFocusedProjectiles)
+		)
+	if staff_def.staff_trait is StaffTraitSoulHarvest:
+		trait_effects.append(
+			SoulHarvestEffect.create(staff_def.staff_trait as StaffTraitSoulHarvest)
+		)
+	return trait_effects
+
+
 func _collect_effects() -> void:
 	var prices: Array[AbilityUpgradeEffect] = []
 	if staff.staff_trait != null:
@@ -175,14 +192,7 @@ func _collect_effects() -> void:
 		if damage_cost > 0.0 and has_rune_prices():
 			prices.append(DamagePriceEffect.create(damage_cost))
 	effects.append_array(prices)
-	if staff.staff_trait is StaffTraitVolley:
-		effects.append(VolleyCastEffect.create(staff.staff_trait as StaffTraitVolley))
-	if staff.staff_trait is StaffTraitFocusedProjectiles:
-		effects.append(
-			FocusedProjectilesEffect.create(staff.staff_trait as StaffTraitFocusedProjectiles)
-		)
-	if staff.staff_trait is StaffTraitSoulHarvest:
-		effects.append(SoulHarvestEffect.create(staff.staff_trait as StaffTraitSoulHarvest))
+	effects.append_array(build_trait_effects(staff))
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:
 		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()

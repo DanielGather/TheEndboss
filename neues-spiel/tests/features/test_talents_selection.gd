@@ -73,3 +73,24 @@ func test_clicking_a_node_never_resizes_the_tree() -> void:
 		screen.select_node(button.rank_index, button.option_index)
 		await wait_process_frames(3)
 		assert_eq(glyph.get_global_rect(), rect_before)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Steckt ein anderer Zauber im Stab, sagt jedes Talent des
+# Feuerballs, dass es nicht wirkt.
+func test_with_another_spell_in_the_staff_the_talents_say_they_do_not_work() -> void:
+	var save := _with_fireball(2000)
+	var staff := GridItemEntry.create("staff-1", "novice_staff", 0, 0, 0)
+	var rune_sets: Dictionary[String, StaffRuneSet] = {"staff-1": StaffRuneSet.create(&"pulse")}
+	save = save.with_active_grid([staff] as Array[GridItemEntry])
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	var screen := _build_screen()
+
+	screen.select_node(0, 0)
+
+	var label := screen.get_node("%DetailElementLabel") as Label
+	assert_true(label.visible)
+	assert_eq(label.text, "Wirkt nicht mit Pulsschlag: nur mit Feuerball im Stab.")

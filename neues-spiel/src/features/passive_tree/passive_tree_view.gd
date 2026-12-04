@@ -34,6 +34,9 @@ const BACKGROUND_GLOW_RADIUS: float = 1400.0
 ## Liefert die Wert-Vorschau zu Knoten, die dazukämen (ihre IDs -> `PassivePowerPreview`). Die Seite
 ## setzt sie; ohne sie zeigt der Infokasten keine Vorschau.
 var power_preview_provider: Callable = Callable()
+## Liefert zu den Effekten eines Knotens den Hinweis „wirkt nicht mit …“ (`SpellFit`); leer = alles
+## wirkt. Ungültig = kein Hinweis.
+var spell_fit_provider: Callable = Callable()
 
 var _tree: PassiveTree = null
 var _allocated: PackedStringArray = PackedStringArray()
@@ -311,6 +314,10 @@ func build_tooltip_lines(node_id: String) -> Array[PassiveTooltipLine]:
 		lines.append(PassiveTooltipLine.create(bonus_line))
 	if not node.description.is_empty():
 		lines.append(PassiveTooltipLine.create(node.description))
+	if spell_fit_provider.is_valid() and not node.effects.is_empty():
+		var fit_text := spell_fit_provider.call(node.effects) as String
+		if not fit_text.is_empty():
+			lines.append(PassiveTooltipLine.create(fit_text))
 	if node.kind == PassiveNode.Kind.SOCKET:
 		lines.append_array(_build_socket_lines(node_id))
 	var path := _tree.path_to(_allocated, node_id)

@@ -34,6 +34,10 @@ func applies_to_tags(ability_tags: int) -> bool:
 	return AbilityTag.matches_any(ability_tags, affected_tags)
 
 
+func is_price() -> bool:
+	return percent < 0.0
+
+
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
 	return texts.describe_damage_bonus(percent)
 

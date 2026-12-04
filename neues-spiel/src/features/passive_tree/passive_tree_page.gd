@@ -54,6 +54,7 @@ func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
 	_view.ui_config = ui_config
 	_view.power_preview_provider = GameState.preview_passive_nodes
+	_view.spell_fit_provider = _describe_spell_fit
 	_view.allocate_requested.connect(_on_allocate_requested)
 	_view.refund_requested.connect(_on_refund_requested)
 	_search_field.placeholder_text = ui_config.search_placeholder_text
@@ -209,3 +210,12 @@ func _on_refund_requested(node_id: String) -> void:
 func _show_outcome(outcome: Outcome) -> void:
 	_message = "" if outcome.is_ok else outcome.message
 	refresh()
+
+
+## Was von diesen Effekten eines Knotens mit dem Start-Zauber im Stab wirkt (`SpellFit`); leer ohne
+## Stab oder wenn alles wirkt.
+func _describe_spell_fit(effects: Array[AbilityUpgradeEffect]) -> String:
+	var loadout := GameState.get_staff_loadout() as StaffLoadout
+	if loadout == null:
+		return ""
+	return SpellFit.describe_for_loadout(effects, loadout, GameState.game_content)

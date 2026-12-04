@@ -161,7 +161,20 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
 		return
-	_summary_label.text = RuneTexts.describe_summary(loadout, _compute_stats(loadout), ui)
+	var trait_fit := SpellFit.describe_for_loadout(
+		StaffLoadout.build_trait_effects(staff), loadout, game_content
+	)
+	if not trait_fit.is_empty():
+		_trait_label.text += "\n" + trait_fit
+	var skill_tags: int = game_content.dungeon.abilities.get_ability_tags().get(
+		loadout.get_start_ability_id(), 0
+	)
+	_summary_label.text = RuneTexts.describe_summary(
+		loadout,
+		_compute_stats(loadout),
+		ui,
+		AbilityTag.matches_any(skill_tags, AbilityTag.Tag.PROJECTILE)
+	)
 	var dps_text := RuneTexts.describe_dps_change(loadout, ui)
 	_dps_label.visible = not dps_text.is_empty()
 	_dps_label.text = dps_text
@@ -252,7 +265,7 @@ func _build_slot_tooltip(
 	if is_overridden:
 		lines.append(ui.overridden_text)
 	elif is_inactive and loadout != null:
-		lines.append(ui.inactive_format.format({"skill": loadout.skill_rune.display_name}))
+		lines.append(RuneTexts.describe_not_fitting(item.support_rune, loadout.skill_rune, ui))
 	else:
 		if effective != item.level:
 			lines.append(
@@ -269,7 +282,7 @@ func _build_slot_tooltip(
 func _compute_stats(loadout: StaffLoadout) -> EffectiveAbilityStats:
 	var game_content := GameState.game_content
 	return AbilityStats.compute(
-		game_content.dungeon.abilities.fireball,
+		game_content.dungeon.abilities.get_start_spell_def(loadout.get_start_ability_id()),
 		AbilityCharacterStats.from_final_stats(
 			GameState.get_final_stats(), game_content.character_config
 		),

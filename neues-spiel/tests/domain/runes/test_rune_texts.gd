@@ -217,3 +217,38 @@ func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -
 
 	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
 	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Der Infokasten einer Rune im Lager sagt, wenn sie mit
+# der Fertigkeit des Stabs nicht wirkt, und warum; eine passende Rune bekommt keinen Hinweis.
+func test_the_item_lines_say_when_a_rune_does_not_work_with_the_skill() -> void:
+	var chain := _content.runes.get_skill_rune(&"chain_lightning")
+	var pierce := _content.runes.get_item(RuneItemDef.support_item_id(&"pierce", 1))
+	var heavy := _content.runes.get_item(RuneItemDef.support_item_id(&"heavy_ember", 1))
+
+	var pierce_lines := RuneTexts.build_item_lines(pierce, _content, _ui, chain)
+
+	assert_eq(pierce_lines[1], "Wirkt nicht mit Kettenblitz (braucht Projektil)")
+	assert_false(
+		"\n".join(RuneTexts.build_item_lines(heavy, _content, _ui, chain)).contains("Wirkt nicht")
+	)
+	assert_eq(
+		RuneTexts.build_item_lines(pierce, _content, _ui),
+		RuneTexts.build_item_lines(
+			pierce, _content, _ui, _content.runes.get_skill_rune(&"fireball")
+		)
+	)
+
+
+# Ohne Geschosse (Kettenblitz, Pulsschlag) nennt der Satz des Stabs nur die Abklingzeit.
+func test_the_summary_of_a_spell_without_projectiles_has_no_projectile_count() -> void:
+	var loadout := _loadout("novice_staff", [])
+	var stats := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[] as Array[AbilityUpgradeEffect]
+	)
+
+	assert_eq(
+		RuneTexts.describe_summary(loadout, stats, _ui, false), "Feuerball: Abklingzeit 0,50 s"
+	)

@@ -129,6 +129,9 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 	_merge_buttons.clear()
 	var game_content := GameState.game_content
 	var quantities := GameState.save_data.holdings.get_quantities()
+	var skill := game_content.runes.get_skill_rune(
+		GameState.get_staff_runes().get_set(_staff_instance_id).skill_rune_id
+	)
 	for rune_item_id in game_content.runes.get_item_ids():
 		var count: int = quantities.get(rune_item_id, 0)
 		var item := game_content.runes.get_item(rune_item_id)
@@ -140,14 +143,19 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 		row.theme_type_variation = &"InventoryButton"
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(row)
-		row.show_rune(
-			item,
-			ui.list_row_format.format(
-				{"name": item.display_name, "count": str(count), "effect": _describe(item, ui)}
-			),
-			ui.list_row_height_px
+		var row_text := ui.list_row_format.format(
+			{"name": item.display_name, "count": str(count), "effect": _describe(item, ui)}
 		)
-		row.tooltip_text = "\n".join(RuneTexts.build_item_lines(item, game_content, ui))
+		var fits := (
+			skill == null
+			or is_skill_slot
+			or RuneTexts.fits_skill(item.support_rune, skill, game_content)
+		)
+		if not fits:
+			row_text += "\n" + RuneTexts.describe_not_fitting(item.support_rune, skill, ui)
+		row.show_rune(item, row_text, ui.list_row_height_px)
+		row.show_fitting(fits, ui.inactive_alpha)
+		row.tooltip_text = "\n".join(RuneTexts.build_item_lines(item, game_content, ui, skill))
 		row.pressed.connect(_on_row_pressed.bind(rune_item_id))
 		_rows.append(row)
 		_add_merge_button(line, item, count, ui)

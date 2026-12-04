@@ -193,9 +193,13 @@ func _show_detail(
 	_detail_strength_label.text = _describe_effects(node)
 	# Ein Knoten ohne Werte (die Meisterkarte) lässt keine leere Zeile stehen.
 	_detail_strength_label.visible = not _detail_strength_label.text.is_empty()
-	_detail_element_label.text = TalentElementHint.describe(
-		node, _glyph.converted_element, _glyph.elements, ui_config
+	_detail_element_label.text = TalentElementHint.describe_other_start_spell(
+		tree.ability_id, ui_config
 	)
+	if _detail_element_label.text.is_empty():
+		_detail_element_label.text = TalentElementHint.describe(
+			node, _glyph.converted_element, _glyph.elements, ui_config
+		)
 	_detail_element_label.visible = not _detail_element_label.text.is_empty()
 	match state:
 		MasteryCalc.NodeState.LOCKED, MasteryCalc.NodeState.UNREACHABLE:
