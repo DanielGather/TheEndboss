@@ -2582,7 +2582,9 @@ gdformat und gdlint sauber. Neue Tests zuerst rot (fehlende Klassen), dann grün
 - „Blitzen verringern“ (Einstellungen, direkt unter „Animationen reduzieren“;
   `UiSettings.reduce_flashing`, `InterfaceService.is_flashing_reduced()`): Lichtblitz der
   Einschläge, Licht und Helligkeit der Höhepunkte × `reduced_flash_factor` (0,25), der
-  Blitzeinschlag flackert nicht mehr. Fehlt der Schlüssel im gespeicherten Stand, gilt
+  Blitzeinschlag flackert nicht mehr. Nicht gedämpft: das Flackern des Blitz-Geschosses selbst
+  (`flicker_amount` 0,35 bei 14 je Sekunde, Entladungen 18 je Sekunde) und die Shader der Zustände.
+  Fehlt der Schlüssel im gespeicherten Stand, gilt
   `InterfaceConfig.default_reduce_flashing` (aus), keine Migration.
 - Töne (`SoundEvent.Id` 62–68, `audio_config.tres`): `CONDITION_BURN`, `CONDITION_CHILL`,
   `CONDITION_SHOCK` beim Anlegen, `ENEMY_FROZEN`, `FREEZE_SHATTER`, `SHOCK_STRIKE`,
@@ -2620,10 +2622,16 @@ gdformat und gdlint sauber. Neue Tests zuerst rot (fehlende Klassen), dann grün
   ein gemeinsames Material, Kristalle drehen den Knoten statt neu zu zeichnen.
 
 **Leistung** (`benchmark_condition_render.tscn`, 150 Gegner mit Zuständen, 20 Geschosse, alle 6
-Bilder ein Höhepunkt, 1920×1080, ohne VSync, je 3 Läufe abwechselnd): Stand vor Etappe 7 (`tint`,
-Feuerbälle) 8,07–8,43 ms; mit Shader und Feuer 8,50–8,79 ms, Frost 8,62–8,88 ms, Blitz
-8,89–8,96 ms. Höchstens rund 8 % mehr (Grenze 10 %). Der Vergleich mit `tint` steht für „vor Etappe
-7“, weil der alte Stand die Messung mit Geschossen nicht kannte.
+Bilder ein Höhepunkt, 1920×1080, ohne VSync, Läufe abwechselnd; im Hintergrund liefen Editor und
+Spiel): Gegen den echten Stand vor Etappe 7 (Worktree auf `221e4f70`, dieselbe Messung ohne
+Höhepunkte) 7,66–8,07 ms. Jetzt: ohne Shader und Höhepunkte (`tint`) 8,30–8,50 ms (rund +5 %), mit
+Shader ohne Höhepunkte (`nohl`) 8,43–8,96 ms (rund +9 %), mit Shader und Höhepunkten Feuer
+8,60–8,96 ms, Frost 8,55–9,00 ms, Blitz 8,97–9,14 ms (rund +11 bis +16 %). **Die Grenze von 10 % ist
+in dieser Dauerlast überschritten**, vor allem durch Etappe 7 (Shader) plus die Höhepunkte; zehn
+Höhepunkte je Sekunde bei 20 ständig fliegenden Geschossen ist mehr als im Spiel. Bereits gespart:
+Linien ohne Kantenglättung, ein Zeichenaufruf je Form, gemeinsames Material, Licht nur 0,15–0,2 s,
+Schnappschuss nur bei geändertem Schlüssel, leichterer Frost-Schweif. Weitere Stellschrauben, falls
+es im Spiel ruckelt: `max_highlights_per_element`, `particle_enemy_limit`, `trail_amount`.
 
 **Erwartete Simulationswerte:** unverändert (nur Anzeige und Ton; die Zähler zählen nur mit).
 
@@ -2645,5 +2653,6 @@ Volle Testsuite (`tools/check.ps1`): 9861 Tests, 9855 grün, 4 Risky/Pending, 2 
   Boss: kleine Scherben je Treffer, große beim Ende von spröde.
 - Einstellungen → „Blitzen verringern“ an: Lichtblitze und Blitzeinschlag deutlich dunkler, kein
   Flackern; bleibt nach Neustart gespeichert.
-- Töne anhören (Lautstärke, nicht zu oft); große Friedhof-Horde mit Blitz: Bildrate, wirkt es zu
-  unruhig?
+- Töne anhören (Lautstärke, nicht zu oft); große Friedhof-Horde mit Blitz: Bildrate (Messung über
+  10 %, siehe Leistung), wirkt es zu unruhig?
+- Mit „Blitzen verringern“: Ist das flackernde Blitz-Geschoss noch zu unruhig? Dann auch dort dämpfen.
