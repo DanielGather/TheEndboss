@@ -3102,3 +3102,104 @@ Feuerball schießt von selbst auf den nächsten Gegner; mit dem Stab „Salve“
 Salventakt; nach einem Blink mit Blinkfeuer sind die nächsten Schüsse kritisch; mit den Kunstwerken
 Glutsprung/Aschenwirbel springen Glutkugeln nach Feuerball-Kills bzw. zieht ein Wirbel nach einem
 Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level-up-Auswahl.
+
+### Etappe 3: Kettenblitz: Config, Domain für Dungeon und Arena, Fertigkeits-Rune, Tag Kette (03.12.2026)
+
+**Fertig:**
+
+- Tag `AbilityTag.Tag.CHAIN = 128` („Kette“ in `RuneUiConfig.tag_names` und allen `@export_flags`).
+- `DungeonAbility.Id.CHAIN_LIGHTNING` (am Ende, Wert 7). `DungeonAbility.START_SPELL_SOURCES` ist die
+  eine Quelle für „taugt als Start-Zauber“ und „wem gehören seine Treffer/Kills“
+  (`can_be_start_spell`, neu `get_source_id`); `AbilityHit.SOURCE_CHAIN_LIGHTNING = &"chain_lightning"`
+  (zugleich ID der Fertigkeits-Rune und künftiger Schlüssel des Talentbaums). `SkillRuneDef.validate`
+  lässt jeden Start-Zauber zu.
+- `ChainLightningConfig` (`src/config/dungeon/`, erweitert `AbilityDef`) + `chain_lightning_config.tres`
+  mit den Startwerten aus 5.1 (erster Treffer 0,8 × Angriffsschaden, 900 ms, Reichweite 520, 3 Sprünge
+  im Umkreis 200, je 75 % des vorigen; Arena: Linienbreite 24, erneuter Einschlag 30 % des ersten);
+  Tags Blitz + Kette, Lebensraub-Koeffizient 1. Hängt an `DungeonAbilitiesConfig.chain_lightning`.
+- Domain: `ChainLightningPath` (erstes Ziel auf einer Linie, Sprünge zum nächsten noch nicht
+  getroffenen Ziel; Schaden vor Krit, jeder Treffer würfelt seinen Krit selbst), `ChainLightningLink`,
+  `ChainLightningStartSpell` (Dungeon, Unterklasse von `StartSpell`, zählt Blinkfeuer und Seelenernte
+  selbst), `ChainLightningArenaSpell` (Arena, Unterklasse von `ArenaSpell`: eigene Abklingzeit mit
+  Salve, Blinkfeuer, Seelenernte je Treffer, `BossFireballBoost` für Schaden/Abklingzeit/Element).
+- Verdrahtet: `DungeonSpellcaster` und `PlayerSpellcaster` wählen den Zauber aus
+  `GameState.get_start_ability_id()`. Der freigegebene Wurf (Ende der Cast-Animation) trifft im
+  nächsten Bild mit dessen Gegnern; `dungeon_world.gd` (962) und `boss_arena.gd` (961) unverändert.
+- Fertigkeits-Rune „Kettenblitz“ im `rune_catalog.tres` (Akzent Sturmgelb `#FFD647`, Regel 14), mit
+  Bild `skill_rune_chain_lightning.png` (gebacken mit `tools/bake_item_icons.gd`, neue Glyphe
+  „springender Blitz“; nur dieses eine PNG übernommen). Keine Quelle (Etappe 5), nur der Dev-Geber.
+- `GameState.get_mastery_effects`: Der Start-Zauber bekommt Runen und Schlüsselknoten auch ohne
+  Talentbaum (vorher gab es ohne Baum gar nichts – der Kettenblitz hätte Stab und Runen verloren).
+- **Kills je Zauber (F1):** `BossRunBooking` bucht die besiegten Ziele auf die Quelle des Start-Zaubers
+  statt fest auf den Feuerball; im Dungeon zählten Kills schon je Trefferquelle. Der Bericht für den
+  Ergebnis-Bildschirm fragt den Start-Zauber (ohne Baum: kein Talent-Bericht). Kein neues
+  Spielstand-Feld: `ability_mastery` nimmt jede ID an.
+- `BossFireballBoost.from_effects(…, base_element)`: Element des Zaubers ohne Wechsel-Rune (Kettenblitz:
+  Blitz, also Schock im Boss-Kampf); eine Wechsel-Rune wechselt es wie beim Feuerball.
+- Nebenbei nötig: `RelicVisualConfig.ability_names` braucht einen Namen je `DungeonAbility.Id`
+  („Kettenblitz“); `AbilityUpgradeOption._scope_of` kennt die neue ID (sonst Assert in der
+  Karten-Ziehung, die über alle IDs läuft).
+- Tests neu: `test_chain_lightning_path.gd` (8), `test_chain_lightning_arena_spell.gd` (9),
+  `test_chain_lightning_start_spell.gd` (7), `test_chain_lightning_config.gd` (6), dazu je einer in
+  `test_player_spellcaster.gd`, `test_game_state_runes.gd` (Runen/Salve ohne Baum, Projektil-Rune
+  wirkt nicht), `test_dungeon_ability.gd`, drei in `test_rune_catalog.gd`; angepasst: Zahl der IDs (8),
+  Zahl der Runen-Bilder, „alles ist Feuer außer dem Kettenblitz“, Start-Zauber-Karten mit dem
+  Kettenblitz statt der Feuerwelle. Neue Trefferquelle in `HIT_SOURCES`.
+
+**Bewusst anders als im PRD:**
+
+- Kein Feld `AbilityDef.can_be_start_spell` (PRD 4.1): Die Tabelle `DungeonAbility.START_SPELL_SOURCES`
+  ist die einzige Stelle; ein zweites Feld in der `.tres` könnte ihr widersprechen.
+- Kein `advance(delta_ms, origin, enemies, stats, rng) -> Array[AbilityHit]` im `StartSpell`: Der
+  Kettenblitz hat `strike(…)`, der `DungeonSpellcaster` unterscheidet Feuerball und Kettenblitz an zwei
+  Stellen (`_release`, `_strike_pending`), der `PlayerSpellcaster` ebenso. Die gemeinsame Schnittstelle
+  für „Wurf ohne Flug“ entsteht mit dem Pulsschlag (Etappe 4), wenn es zwei Beispiele gibt.
+- Reichweite in der Arena eigenes Feld `arena_range_px` (1200) statt der 520 des Dungeons: Die Arena
+  ist ein fester Raum, in dem man selbst zielt; 520 hätte Würfe auf einen fernen Boss ins Leere
+  geschickt.
+- Keine Optik und keine Töne (Etappe 6): Der Blitz ist unsichtbar, man sieht nur Schadenszahlen und den
+  Schock am Gegner. `ChainLightningStartSpell.get_last_path` und `ChainLightningLink.position` liefern
+  den Weg für die spätere Anzeige.
+- Die Fähigkeitsleiste (Arena: Platz `fire`) und die Fähigkeitsliste des Laufs zeigen weiter den
+  Feuerball (Bild, Name), mit der Abklingzeit des Kettenblitzes; `SkillDamagePanel` rechnet mit
+  `abilities.fireball`. Beides ist Etappe 5.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Sprung-Umkreis von Rand zu Rand der Trefferkreise (ein großer Boss ist leichter zu erreichen als
+  von Mitte zu Mitte).
+- Im **Dungeon** endet die Kette ohne neues Ziel (kein erneuter Einschlag; den gibt es laut PRD nur in
+  der Arena). Ist das erste Ziel bis zum Ende der Cast-Animation gestorben, trifft der Blitz den
+  nächsten Gegner in Reichweite statt ins Leere.
+- **Arena:** Erneute Einschläge im selben Ziel zählen als Effekt-Treffer (voller Lebensraub), nur
+  erster Einschlag und Sprünge als Treffer. So wirft der Spiegelschild des Archivars einen Wurf nur
+  einmal zurück statt viermal. Im Käfig des Seelenhirten trifft der Blitz nur die Käfigwand, ohne zu
+  springen (wie der Feuerball).
+- Blinkfeuer macht alle Treffer eines Wurfs kritisch (ein Wurf = eine Kette, PRD 4.3). Seelenernte:
+  im Dungeon je Kill (wie der Feuerball), in der Arena je Treffer, also bis zu 4 Stapel je Wurf.
+- Lebensraub-Koeffizient 1 je Treffer (wie der Feuerball); eine Kette macht bei 3 Sprüngen rund
+  2,2 × den Schaden eines Treffers, alle 900 ms.
+- Spiegelbild, Zwillingsfeuer, Glutkern, Zwillingsdocht, Spiegelscherbe und alle Geschoss-Features
+  der Schlüsselknoten (Durchschlag, weitere Geschosse, Explosion, Tempo, Brennglas) wirken mit dem
+  Kettenblitz nicht (Tabelle 4.4: Geschoss).
+
+**Simulationswerte:** unverändert (Simulation und `PlayerPower` messen weiter den Feuerball, A5).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber → „[Rune] … Kettenblitz“; im Runen-Fenster den Feuerball aus dem Stab nehmen
+   und den Kettenblitz einsetzen (Bild: gelber Stein mit Zacken). Projektil-Runen (Durchbohren,
+   Mehrfachprojektile …) sind im Stab inaktiv, Schwere Glut/Schnellfeuer wirken.
+2. Dungeon-Lauf: Es fliegen keine Feuerbälle; Gegner in Reichweite bekommen gelbe Schadenszahlen,
+   bis zu 4 Gegner je Wurf mit abnehmendem Schaden, geschockte Gegner zucken. **Der Blitz selbst ist
+   noch unsichtbar** (Etappe 6). Die Fähigkeitsliste zeigt noch „Feuerball“ (Etappe 5).
+3. Boss-Kampf (Übungsziel oder Warlock): auf den Boss zielen → eine Zahl für den Einschlag und drei
+   kleinere (30 %) für die erneuten Einschläge; daneben zielen → nichts, die Abklingzeit läuft. Der
+   Warlock heilt sich nicht an verfehlten Blitzen. Der Boss wird geschockt (nicht gebrannt).
+4. Regeln-Fenster (Esc) → Runen: Die Fertigkeits-Rune Kettenblitz steht dort schon mit ihrer
+   Beschreibung (die eigentlichen Abschnitte kommen in Etappe 10).
+
+**Offen für die nächsten Etappen:** gemeinsame Schnittstelle „Wurf ohne Flug“ mit dem Pulsschlag;
+Fähigkeitsleiste, `AbilityInfo.from_fireball`, `SkillDamagePanel` (Etappe 5); Quelle der Rune und
+Nachreichen (Etappe 5); Optik/Töne (Etappe 6); Seiten „Elemente und Zustände“/„Element“ sagen noch
+„alles ist Feuer“ (spätestens Etappe 10).
