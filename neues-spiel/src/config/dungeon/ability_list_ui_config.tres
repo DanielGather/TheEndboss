@@ -155,7 +155,7 @@ script = ExtResource("3_term")
 term = "Element"
 explanation = "Die Art eines Treffers: Feuer, Frost oder Blitz. Sie bestimmt, welchen Zustand er auflegt und ob eine Schwäche oder Resistenz greift."
 affected_abilities = "Alle Fähigkeiten (Feuer); Aufprall-Treffer haben kein Element"
-boosted_by = "Frostwechsel und Blitzwechsel im Stab machen deine Fertigkeit zu Frost oder Blitz."
+boosted_by = "Wechsel-Runen im Stab machen deine Fertigkeit zu Frost oder Blitz."
 color = Color(0.85, 0.87, 0.92, 1)
 
 [sub_resource type="Resource" id="Term_weakness"]
@@ -187,7 +187,7 @@ script = ExtResource("3_term")
 term = "Unterkühlung"
 explanation = "Der Zustand des Frosts: Frost-Treffer füllen die Kälte des Gegners, je kälter, desto langsamer ist er."
 affected_abilities = "Frost-Treffer im Dungeon (nicht gegen Bosse)"
-boosted_by = "Zustandsstärke (füllt die Kälte schneller), Frostwechsel ab Stufe 2."
+boosted_by = "Zustandsstärke (füllt die Kälte schneller), Wechsel-Runen ab Stufe 2."
 color = Color(0.624, 0.953, 0.918, 1)
 
 [sub_resource type="Resource" id="Term_freeze"]
@@ -203,7 +203,7 @@ script = ExtResource("3_term")
 term = "Frostleiste"
 explanation = "Die Leiste unter dem Leben eines Bosses: Frost-Treffer füllen sie, statt ihn langsamer zu machen. Ist sie voll, wird er spröde."
 affected_abilities = "Frost-Treffer im Boss-Kampf"
-boosted_by = "Zustandsstärke (füllt sie schneller), Frostwechsel ab Stufe 2."
+boosted_by = "Zustandsstärke (füllt sie schneller), Wechsel-Runen ab Stufe 2."
 color = Color(0.624, 0.953, 0.918, 1)
 
 [sub_resource type="Resource" id="Term_brittle"]
@@ -219,7 +219,7 @@ script = ExtResource("3_term")
 term = "Schock"
 explanation = "Der Zustand des Blitzes: Kritische Treffer jedes Elements auf einen geschockten Gegner machen mehr Schaden."
 affected_abilities = "Krits auf geschockte Gegner und Bosse"
-boosted_by = "Zustandsstärke (größerer Zuschlag), Blitzwechsel ab Stufe 2, Krit-Chance."
+boosted_by = "Zustandsstärke (größerer Zuschlag), Wechsel-Runen ab Stufe 2, Krit-Chance."
 color = Color(0.957, 0.878, 0.302, 1)
 
 [sub_resource type="Resource" id="Term_area"]
@@ -235,7 +235,7 @@ script = ExtResource("3_term")
 term = "Zustandsstärke"
 explanation = "Charakterwert: verstärkt Brand, Kälte, Frostleiste und den Schock-Zuschlag, im Moment des Auflegens."
 affected_abilities = "Brand, Unterkühlung, Einfrieren, Frostleiste und Schock"
-boosted_by = "Rahmen-Typ „Nachwirkung“ beim Juwelier, Frostwechsel und Blitzwechsel ab Stufe 2."
+boosted_by = "Rahmen-Typ „Nachwirkung“ beim Juwelier, Wechsel-Runen ab Stufe 2."
 color = Color(0.957, 0.925, 0.863, 1)
 
 [sub_resource type="Resource" id="Resource_world_blaze"]
