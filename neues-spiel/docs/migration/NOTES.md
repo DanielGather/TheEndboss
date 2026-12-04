@@ -4086,8 +4086,9 @@ gemessen werden.
 - **Dev:** Dev-Panel im Lauf hat „Start-Zauber wechseln“ (Auswahl aus den Fertigkeits-Runen, nur im
   Debug-Build; `DungeonSpellcaster.switch_start_spell`). Der Item-Geber bot alle 15 Runen und beide
   Fertigkeits-Runen schon (er liest den Runen-Katalog), keine Änderung nötig.
-- `docs/sprites.md` und `docs/asset-lizenzen.md`: keine neuen Dateien (alles im Code gezeichnet),
-  deshalb unverändert.
+- `docs/sprites.md`: keine neuen Dateien in dieser Etappe (alles im Code gezeichnet), unverändert.
+  `docs/asset-lizenzen.md`: Zählung in `assets/items/equipment/` war seit Etappe 7–9 veraltet, jetzt
+  34 Ausrüstungsteile, 8 Stäbe, 72 Runenbilder (24 Runen × 3 Stufen).
 
 **Bewusst anders als im PRD:**
 
@@ -4147,10 +4148,15 @@ Warlock/Deathknight“, Knopf bricht beim Deathknight in zwei Zeilen, passt).
 7. Dev-Panel im Lauf: „Start-Zauber wechseln“ auf Kettenblitz/Pulsschlag und zurück.
 8. Lager voll, Warlock zum ersten Mal besiegt → Händler-Knopf „Kommt geschenkt, sobald Platz ist.“
 
-**Tests:** `check.ps1` 10143 Tests, 10140 grün; rot die 2 bekannten Budget-Tests in
-`test_reference_builds.gd` und `test_dungeon_info_artwork` (erwartete die neue Zeile „Wirkt nicht mit
+**Tests:** `check.ps1` 10143 Tests, 10136 grün, 3 rot, 4 Risky/Pending; rot die 2 bekannten Budget-Tests
+in `test_reference_builds.gd` und `test_dungeon_info_artwork` (erwartete die neue Zeile „Wirkt nicht mit
 Kettenblitz, Pulsschlag“ beim Zwillingsfeuer noch nicht). Test angepasst und einzeln grün (5/5);
 `check.ps1` danach nicht erneut gelaufen (höchstens zweimal je Etappe), gdformat und gdlint sauber.
 
 **Risiken / offen:** Krit-Anzeige mit „Alles auf Krit“ weiter relativ (Etappe 9); Glow und Funke nach
-Bild eingestellt, im echten Gewimmel nicht gesehen; Bild im Regeln-Fenster nicht angesehen.
+Bild eingestellt, im echten Gewimmel nicht gesehen; Bild im Regeln-Fenster nicht angesehen; **Boden
+in der Arena unter der Figur nur per Test, nicht im Bild** (Prüfpunkt 5). Im Händler bei 130 % sind
+die beiden Fertigkeits-Runen-Karten breiter als die übrigen und stehen in einer eigenen Reihe (Prüfpunkt).
+Nach dem zweiten `check.ps1`: Farbe der Strudel-Striche als `PulseLook.vortex_core_blend` in die
+Config verschoben (Regel 8), dazu ein Prüftest; nur `test_pulse_config` (6/6) und `test_pulse_fx`
+(12/12) einzeln gelaufen.
