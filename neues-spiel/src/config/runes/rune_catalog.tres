@@ -23,6 +23,11 @@
 [ext_resource type="Script" path="res://src/config/runes/lingering_area_effect.gd" id="linger"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="puddle"]
 [ext_resource type="Script" path="res://src/config/runes/pull_effect.gd" id="pull"]
+[ext_resource type="Script" path="res://src/config/runes/life_scaling_damage_effect.gd" id="blood"]
+[ext_resource type="Script" path="res://src/config/runes/speed_scaling_damage_effect.gd" id="storm"]
+[ext_resource type="Script" path="res://src/config/runes/no_crit_effect.gd" id="nocrit"]
+[ext_resource type="Script" path="res://src/config/runes/crit_only_effect.gd" id="critonly"]
+[ext_resource type="Script" path="res://src/config/runes/regen_scaling_damage_effect.gd" id="spring"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 
@@ -630,6 +635,137 @@ damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 cooldown_cost_percent_by_level = Array[float]([10.0, 10.0, 10.0])
 power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
 
+[sub_resource type="Resource" id="blood_magic_1"]
+script = ExtResource("blood")
+life_percent = 2.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_2"]
+script = ExtResource("blood")
+life_percent = 3.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_3"]
+script = ExtResource("blood")
+life_percent = 4.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="storm_step_1"]
+script = ExtResource("storm")
+damage_percent_per_step = 1.0
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_2"]
+script = ExtResource("storm")
+damage_percent_per_step = 1.5
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_3"]
+script = ExtResource("storm")
+damage_percent_per_step = 2.0
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="cold_precision_1"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 20.0
+
+[sub_resource type="Resource" id="cold_precision_2"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="cold_precision_3"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 40.0
+
+[sub_resource type="Resource" id="all_on_crit_1"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 40.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_2"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 60.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_3"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 80.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="life_spring_1"]
+script = ExtResource("spring")
+regen_percent = 100.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_2"]
+script = ExtResource("spring")
+regen_percent = 150.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_3"]
+script = ExtResource("spring")
+regen_percent = 200.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="rune_blood_magic"]
+script = ExtResource("support")
+id = &"blood_magic"
+display_name = "Blutmagie"
+description = "Ein Teil deines maximalen Lebens zählt als Angriffsschaden, jeder Treffer nimmt ihn mit. Dafür zählt dein eigener Angriffsschaden weniger."
+accent_color = Color(0.72, 0.06, 0.14, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("blood_magic_1"), SubResource("blood_magic_2"), SubResource("blood_magic_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_storm_step"]
+script = ExtResource("support")
+id = &"storm_step"
+display_name = "Sturmschritt"
+description = "Jedes Bewegungstempo über dem Grundwert macht die Fertigkeit stärker. Wirfst du im Stehen, macht sie dafür weniger Schaden."
+accent_color = Color(0.35, 0.85, 0.95, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("storm_step_1"), SubResource("storm_step_2"), SubResource("storm_step_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_cold_precision"]
+script = ExtResource("support")
+id = &"cold_precision"
+display_name = "Kalte Präzision"
+description = "Die Fertigkeit macht mehr Schaden, trifft aber nie kritisch, auch nicht nach einem Blink. Steckt Alles auf Krit davor im Stab, wirkt diese Rune nicht."
+accent_color = Color(0.76, 0.72, 0.96, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("cold_precision_1"), SubResource("cold_precision_2"), SubResource("cold_precision_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_all_on_crit"]
+script = ExtResource("support")
+id = &"all_on_crit"
+display_name = "Alles auf Krit"
+description = "Kritische Treffer machen viel mehr Krit-Schaden, Treffer ohne Krit dafür weniger Schaden. Steckt Kalte Präzision davor im Stab, wirkt diese Rune nicht."
+accent_color = Color(1, 0.84, 0.22, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("all_on_crit_1"), SubResource("all_on_crit_2"), SubResource("all_on_crit_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_life_spring"]
+script = ExtResource("support")
+id = &"life_spring"
+display_name = "Lebensquell"
+description = "Deine Lebensregeneration je Sekunde zählt als Angriffsschaden, jeder Treffer der Fläche nimmt sie mit. Dafür heilt die Regeneration nur noch zum Teil."
+accent_color = Color(0.55, 0.95, 0.45, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("life_spring_1"), SubResource("life_spring_2"), SubResource("life_spring_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")
 max_level = 3
@@ -668,4 +804,4 @@ ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring")])
