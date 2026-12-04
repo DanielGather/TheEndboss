@@ -34,6 +34,7 @@ light_radius_px = 200.0
 light_duration_ms = 130.0
 max_bolts = 12
 dungeon_ground_z_index = -1
+arena_z_index = 10
 
 [resource]
 script = ExtResource("1_chain")

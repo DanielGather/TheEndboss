@@ -18,7 +18,7 @@ scorch_color = Color(0.5, 0.08, 0.03, 0.5)
 expand_ms = 300.0
 band_width_px = 24.0
 ring_alpha = 0.9
-distortion_px = 9.0
+distortion_px = 14.0
 core_radius_px = 46.0
 core_flash_ms = 180.0
 ember_count = 28
@@ -31,6 +31,7 @@ light_radius_factor = 1.4
 light_duration_ms = 150.0
 max_waves = 4
 dungeon_ground_z_index = -1
+arena_z_index = 10
 
 [resource]
 script = ExtResource("1_pulse")
