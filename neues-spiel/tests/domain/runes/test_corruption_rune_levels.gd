@@ -308,3 +308,34 @@ func test_the_staff_lines_show_the_levels_and_the_blocked_slot() -> void:
 		bled_lines[bled_lines.size() - 1].contains("wirkt als Stufe 3"),
 		bled_lines[bled_lines.size() - 1]
 	)
+
+
+## Alle Werte eines Objekts mit seinen Unter-Objekten als Text (nur Skript-Variablen).
+func _fingerprint(value: Variant, depth: int = 0) -> String:
+	if depth > 3 or not value is Object or value == null:
+		return str(value)
+	var parts: PackedStringArray = []
+	for property in (value as Object).get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+			continue
+		parts.append(
+			"%s=%s" % [property["name"], _fingerprint(value.get(property["name"]), depth + 1)]
+		)
+	return "{" + ",".join(parts) + "}"
+
+
+func test_every_rune_that_counts_twice_really_changes_with_a_second_copy() -> void:
+	# Glaskern und Gefräßig nehmen zwei Kopien nur, wenn sich die Wirkung stapelt; sonst zahlte die
+	# Rune doppelt für nichts.
+	for rune in _content.runes.support_runes:
+		for level: int in [1, 3, 6]:
+			var effect := rune.get_effect(level)
+			if not effect.stacks_with_copies():
+				continue
+			var once := _fingerprint(
+				AbilityEffectTally.from_effects([effect] as Array[AbilityUpgradeEffect])
+			)
+			var twice := _fingerprint(
+				AbilityEffectTally.from_effects([effect, effect] as Array[AbilityUpgradeEffect])
+			)
+			assert_ne(once, twice, "%s Stufe %d" % [rune.id, level])

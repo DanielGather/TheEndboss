@@ -44,3 +44,9 @@ func validate() -> Array[String]:
 		)
 	)
 	return problems
+
+
+## Mehrere zählen nicht doppelt (es gilt die vordere Wechsel-Rune): Glaskern und Gefräßig
+## verdoppeln weder Wirkung noch Preis.
+func stacks_with_copies() -> bool:
+	return false

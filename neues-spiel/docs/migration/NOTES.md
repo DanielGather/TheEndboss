@@ -5074,9 +5074,11 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
   `is_active` falsch, kein Elementwechsel, kein Preis, kein Blutpakt-Preis).
 - **Zwei Kopien (Glaskern, Gefräßig):** `LoadoutRune.copies`; `_collect_effects` hängt Wirkung und
   Schadens-Preis je Kopie an, Abklingzeit-Preis und Blutpakt-Lebenspreis zählen je Kopie. Neu
-  `AbilityUpgradeEffect.stacks_with_copies()` (Basis ja, `CombinedUpgradeEffect`: alle Teile): Die
-  sechs Effekte „mehrere zählen nicht doppelt“ (Zielsuche, Verweilen, Sprungwachstum, Blutmagie,
-  Lebensquell, Sturmschritt) sagen nein – dann bleibt es bei einer Kopie, auch beim Preis.
+  `AbilityUpgradeEffect.stacks_with_copies()` (Basis ja, `CombinedUpgradeEffect`: alle Teile):
+  Effekte, die mehrfach nicht mehr bringen, sagen nein – dann bleibt es bei einer Kopie, auch beim
+  Preis. Das sind die Runen Zielsuche, Verweilen, Überspannung, Blutmagie, Lebensquell, Sturmschritt,
+  Glutbersten (eine Explosion) und Frost-/Blitzwechsel (es gilt die vordere). Ein Test geht alle
+  Runen auf Stufe 1, 3 und 6 durch: Wo zwei Kopien gelten, ändert die zweite die Summe.
 - **Gefräßig im Stab:** `VoraciousSlots` (Domain) leitet den zweiten Platz aus dem Stück ab (kein
   Spielstand-Feld). `RuneSocketing`: neu `RUNE_VORACIOUS_NO_SPACE` (rechter Platz fehlt oder ist
   belegt) und `RUNE_SLOT_BLOCKED` (Platz gehört zur gefräßigen Rune links); `plan_insert`/`plan_swap`
@@ -5108,11 +5110,17 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
   (5: **Gefräßig braucht zwei freie Plätze**, letzter Platz, belegter Nachbar, gesperrter Platz für
   gewöhnliche und verderbte Runen, Herausnehmen gibt frei), `test_corruption_cast.gd` (7),
   `test_dungeon_world_double_edged_bonuses.gd` (2: Aderlass im echten Lauf samt Signal an das HUD,
-  Glaskern-Faktor), `test_player_spellcaster_corruption.gd` (2: Aderlass und Instabil in der Arena). Angepasst:
+  Glaskern-Faktor), `test_player_spellcaster_corruption.gd` (3: Aderlass und Instabil in der Arena,
+  die Arena gibt ihr Leben an den Zaubernden). Angepasst:
   `test_dungeon_world_start_spell.gd` (`cast` mit `PlayerVitals`).
 - Reihenfolge: Tests vor dem Code geschrieben; der erste Lauf scheiterte an den fehlenden Klassen
   (Parse-Fehler), daher als roter Nachweis eine Gegenprobe: Leitrune ohne Zuschlag und Instabil ohne
-  Wurf machen 9 von 58 Tests in `tests/domain/runes` (Auswahl „corruption“) rot, zurückgesetzt grün.
+  Wurf machen 9 von 58 Tests in `tests/domain/runes` (Auswahl „corruption“) rot, zurückgesetzt grün;
+  ohne die Zeile `life_paid.connect` in der Welt wird der HUD-Test rot.
+- Nachtrag nach `check.ps1`: Test über alle Runen (zwei Kopien ändern wirklich etwas) fand Glutbersten
+  und die Wechsel-Runen; beide sagen jetzt `stacks_with_copies() = false`. Danach nur einzeln
+  gelaufen: `tests/domain/runes` Auswahl „corruption“ (59/59), `test_dungeon_world_double_edged_bonuses`
+  (2/2), `test_player_spellcaster_corruption` (3/3), Patchnotes-Tests (17/17); gdformat/gdlint sauber.
 - **Ergebnis-Bildschirm (Übergabe aus Etappe 7, eigene Commits für Szene und Logik):** neue Zeile
   „Gold-Kugeln: +42 Gold“ (`DungeonUiConfig.result_orb_gold_format`, Label `OrbGoldLabel` unter der
   Goblin-Zeile, Akzentfarbe), nur wenn Kugel-Gold eingesammelt wurde; Test
@@ -5139,6 +5147,8 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
 - **Wer zahlt bei Instabil?** Aderlass kostet je Wurf einmal – auch, wenn Instabil ihn ausfallen lässt,
   und nur einmal, wenn er doppelt kommt. Ein ausgefallener Wurf verbraucht die Abklingzeit (die
   Animation läuft, es kommt nichts). Zwei Instabil-Runen addieren ihre Chancen.
+- **Ein doppelter Wurf zählt als ein Wurf** (eine Abklingzeit, ein Blinkfeuer-Schuss); seine Kopie
+  bringt die ganze Salve des Stabs (Schussrhythmus) noch einmal mit.
 - **Aderlass** hält das Leben bei mindestens 1 (bei weniger als 1 Leben kostet er nichts), löst keine
   Treffer-Folgen aus (Hitzestau, Letzter Funke, Rachefeuer, Wartezeit der Barriere) und zeigt keine
   Schadenszahl.
@@ -5146,13 +5156,14 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
   eine Leitrune hebt auch eine Leitrune rechts daneben (die dann trotzdem nichts tut), es gibt keine
   Kette. Eine Wechsel-Rune als Leitrune wechselt kein Element.
 - **Einzelgängerin:** „im Stab“ heißt in den Plätzen, die der Stab hat; Gefräßig zählt als eine Rune.
-- **Glaskern/Gefräßig bei Runen, die nicht doppelt zählen** (Zielsuche, Verweilen, Sprungwachstum,
-  Blutmagie, Lebensquell, Sturmschritt): eine Kopie, also auch nur ein Preis – sonst zahlte der
+- **Glaskern/Gefräßig bei Runen, die nicht doppelt zählen** (Zielsuche, Verweilen, Überspannung,
+  Blutmagie, Lebensquell, Sturmschritt, Glutbersten, Frost-/Blitzwechsel): eine Kopie, also auch nur ein Preis – sonst zahlte der
   Spieler doppelt für nichts. Bei Gefräßig bleibt dann nur der Nachteil, zwei Plätze zu belegen.
 - **Blutpakt** nimmt seinen Lebenspreis je Kopie (Gefräßig/Glaskern zählen zweimal), eine Leitrune
   kostet nichts.
 - **Spielerstärke:** Zuschläge aus Boni und Leitrune zählen nicht (`RuneLevel.power_level` nur mit
-  Lehrmeister), doppelte Kopien auch nicht (Faktor einmal).
+  Lehrmeister), doppelte Kopien auch nicht (Faktor einmal). Die Zeile „Schaden pro Sekunde“ im
+  Runen-Fenster rechnet dagegen mit der wirkenden Stufe samt Zuschlägen.
 - Ein Stab, der durch Bearbeiten der Datei eine Rune im von Gefräßig belegten Platz hat, wird nicht
   abgelehnt; dann wirken beide.
 
@@ -5174,6 +5185,11 @@ Stärke einer Rune rechnet wie vorher mit Item-Stufe + Lehrmeister).
 
 **Risiken für die nächsten Etappen:**
 
+- Glaskern in der Arena ist nur über die Domain (`PlayerVitals`) und die Übergabe des Lebens an den
+  Zaubernden getestet (`attach`), nicht über einen ganzen Kampf mit Stück im Stab.
+- Das Runen-Fenster (gesperrter Platz, Klick auf den Platz der gefräßigen Rune, Text der Leitrune)
+  hat keinen eigenen Fenster-Test; ein misslungenes Einsetzen meldet „Rune wählen“ wie jeden anderen
+  Fehlercode (im Code geprüft, nicht im Spiel).
 - Etappe 9 (Fenster/Rahmen): Ein ausgefallener Instabil-Wurf hat noch kein eigenes Zeichen (kein
   „Verpuffen“); die Animation läuft, es kommt nichts. Ein kleiner Effekt würde helfen.
 - Etappe 10 (Regeln-Fenster): Die sechs Boni, Herleitung und „Gefräßig belegt zwei Plätze“ erklären;

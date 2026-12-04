@@ -59,3 +59,9 @@ func test_unstable_doubles_or_drops_a_cast_in_the_arena() -> void:
 	)
 	dropping.launch_at(aim)
 	assert_eq(dropping._pending_strikes.size(), 0)
+
+
+func test_the_arena_gives_its_vitals_to_the_spellcaster() -> void:
+	var arena := build_arena()
+
+	assert_same(arena._caster._vitals, arena._vitals)
