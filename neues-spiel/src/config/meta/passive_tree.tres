@@ -14,6 +14,10 @@
 [ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="pickup"]
 [ext_resource type="Script" path="res://src/config/dungeon/crit_shots_after_blink_effect.gd" id="blink"]
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cdr"]
+[ext_resource type="Script" path="res://src/config/meta/passive_rule_def.gd" id="rule"]
+[ext_resource type="Script" path="res://src/config/meta/rules/target_kind_damage_rule.gd" id="target_kind"]
+[ext_resource type="Script" path="res://src/config/meta/rules/barrier_recharge_rule.gd" id="barrier_recharge"]
+[ext_resource type="Script" path="res://src/config/meta/rules/condition_boost_rule.gd" id="condition_boost"]
 
 [sub_resource type="Resource" id="Zone_0_way_stats"]
 script = ExtResource("stats")
@@ -1150,6 +1154,255 @@ script = ExtResource("socket")
 id = &"panzer_blutrausch"
 between_cluster_ids = Array[StringName]([&"panzer", &"blutrausch"])
 
+[sub_resource type="Resource" id="Small_raureif_0_effect_0"]
+script = ExtResource("damage")
+percent = 1.0
+affected_tags = 32
+
+[sub_resource type="Resource" id="Small_raureif_0"]
+script = ExtResource("bonus")
+description = "+1 % Frostschaden"
+effects = Array[ExtResource("effect")]([SubResource("Small_raureif_0_effect_0")])
+
+[sub_resource type="Resource" id="Small_raureif_1_stats"]
+script = ExtResource("stats")
+status_power = 0.01
+
+[sub_resource type="Resource" id="Small_raureif_1"]
+script = ExtResource("bonus")
+stats = SubResource("Small_raureif_1_stats")
+
+[sub_resource type="Resource" id="Notable_raureif_stats"]
+script = ExtResource("stats")
+status_power = 0.05
+
+[sub_resource type="Resource" id="Notable_raureif_effect_0"]
+script = ExtResource("damage")
+percent = 5.0
+affected_tags = 32
+
+[sub_resource type="Resource" id="Notable_raureif"]
+script = ExtResource("bonus")
+description = "+5 % Frostschaden, +5 % Zustandsstärke"
+stats = SubResource("Notable_raureif_stats")
+effects = Array[ExtResource("effect")]([SubResource("Notable_raureif_effect_0")])
+
+[sub_resource type="Resource" id="Cluster_raureif"]
+script = ExtResource("cluster")
+id = &"raureif"
+zone = 2
+color = Color(0.55, 0.85, 1, 1)
+ring = 3
+angle_deg = 36.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_raureif_0"), SubResource("Small_raureif_1")])
+notable_name = "Raureif"
+notable = SubResource("Notable_raureif")
+
+[sub_resource type="Resource" id="Small_schwarmbrecher_0_rule_0"]
+script = ExtResource("target_kind")
+normal_damage_percent = 1.0
+
+[sub_resource type="Resource" id="Small_schwarmbrecher_0"]
+script = ExtResource("bonus")
+description = "+1 % Schaden gegen normale Gegner"
+rules = Array[ExtResource("rule")]([SubResource("Small_schwarmbrecher_0_rule_0")])
+
+[sub_resource type="Resource" id="Notable_schwarmbrecher_rule_0"]
+script = ExtResource("target_kind")
+normal_damage_percent = 6.0
+
+[sub_resource type="Resource" id="Notable_schwarmbrecher"]
+script = ExtResource("bonus")
+description = "+6 % Schaden gegen normale Gegner"
+rules = Array[ExtResource("rule")]([SubResource("Notable_schwarmbrecher_rule_0")])
+
+[sub_resource type="Resource" id="Cluster_schwarmbrecher"]
+script = ExtResource("cluster")
+id = &"schwarmbrecher"
+zone = 3
+color = Color(0.5, 0.82, 0.58, 1)
+ring = 3
+angle_deg = 72.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_schwarmbrecher_0")])
+notable_name = "Schwarmbrecher"
+notable = SubResource("Notable_schwarmbrecher")
+
+[sub_resource type="Resource" id="Small_schutzwall_0_stats"]
+script = ExtResource("stats")
+barrier = 1.0
+
+[sub_resource type="Resource" id="Small_schutzwall_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_schutzwall_0_stats")
+
+[sub_resource type="Resource" id="Notable_schutzwall_stats"]
+script = ExtResource("stats")
+barrier = 6.0
+
+[sub_resource type="Resource" id="Notable_schutzwall_rule_0"]
+script = ExtResource("barrier_recharge")
+recharge_speed_percent = 10.0
+
+[sub_resource type="Resource" id="Notable_schutzwall"]
+script = ExtResource("bonus")
+description = "+6 Barriere, die Barriere lädt 10 % schneller"
+stats = SubResource("Notable_schutzwall_stats")
+rules = Array[ExtResource("rule")]([SubResource("Notable_schutzwall_rule_0")])
+
+[sub_resource type="Resource" id="Cluster_schutzwall"]
+script = ExtResource("cluster")
+id = &"schutzwall"
+zone = 4
+color = Color(0.72, 0.84, 1, 1)
+ring = 3
+angle_deg = 144.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_schutzwall_0")])
+notable_name = "Schutzwall"
+notable = SubResource("Notable_schutzwall")
+
+[sub_resource type="Resource" id="Small_siechtum_0_stats"]
+script = ExtResource("stats")
+status_power = 0.015
+
+[sub_resource type="Resource" id="Small_siechtum_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_siechtum_0_stats")
+
+[sub_resource type="Resource" id="Notable_siechtum_stats"]
+script = ExtResource("stats")
+status_power = 0.08
+
+[sub_resource type="Resource" id="Notable_siechtum"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_siechtum_stats")
+
+[sub_resource type="Resource" id="Cluster_siechtum"]
+script = ExtResource("cluster")
+id = &"siechtum"
+zone = 5
+color = Color(0.62, 0.78, 0.3, 1)
+ring = 3
+angle_deg = 216.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_siechtum_0")])
+notable_name = "Siechtum"
+notable = SubResource("Notable_siechtum")
+
+[sub_resource type="Resource" id="Small_weitblick_0_stats"]
+script = ExtResource("stats")
+area_of_effect = 0.01
+
+[sub_resource type="Resource" id="Small_weitblick_0"]
+script = ExtResource("bonus")
+stats = SubResource("Small_weitblick_0_stats")
+
+[sub_resource type="Resource" id="Notable_weitblick_stats"]
+script = ExtResource("stats")
+area_of_effect = 0.06
+
+[sub_resource type="Resource" id="Notable_weitblick"]
+script = ExtResource("bonus")
+stats = SubResource("Notable_weitblick_stats")
+
+[sub_resource type="Resource" id="Cluster_weitblick"]
+script = ExtResource("cluster")
+id = &"weitblick"
+zone = 0
+color = Color(1, 0.62, 0.3, 1)
+ring = 3
+angle_deg = 252.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_weitblick_0")])
+notable_name = "Weitblick"
+notable = SubResource("Notable_weitblick")
+
+[sub_resource type="Resource" id="Small_grosswild_0_rule_0"]
+script = ExtResource("target_kind")
+elite_damage_percent = 1.0
+boss_damage_percent = 1.0
+
+[sub_resource type="Resource" id="Small_grosswild_0"]
+script = ExtResource("bonus")
+description = "+1 % Schaden gegen Elite und Bosse"
+rules = Array[ExtResource("rule")]([SubResource("Small_grosswild_0_rule_0")])
+
+[sub_resource type="Resource" id="Notable_grosswild_rule_0"]
+script = ExtResource("target_kind")
+elite_damage_percent = 6.0
+boss_damage_percent = 6.0
+
+[sub_resource type="Resource" id="Notable_grosswild"]
+script = ExtResource("bonus")
+description = "+6 % Schaden gegen Elite und Bosse"
+rules = Array[ExtResource("rule")]([SubResource("Notable_grosswild_rule_0")])
+
+[sub_resource type="Resource" id="Cluster_grosswild"]
+script = ExtResource("cluster")
+id = &"grosswild"
+zone = 0
+color = Color(0.88, 0.42, 0.2, 1)
+ring = 3
+angle_deg = 288.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_grosswild_0")])
+notable_name = "Großwild"
+notable = SubResource("Notable_grosswild")
+
+[sub_resource type="Resource" id="Small_gewitter_0_effect_0"]
+script = ExtResource("damage")
+percent = 1.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="Small_gewitter_0"]
+script = ExtResource("bonus")
+description = "+1 % Blitzschaden"
+effects = Array[ExtResource("effect")]([SubResource("Small_gewitter_0_effect_0")])
+
+[sub_resource type="Resource" id="Small_gewitter_1_rule_0"]
+script = ExtResource("condition_boost")
+shock_duration_bonus_percent = 2.0
+
+[sub_resource type="Resource" id="Small_gewitter_1"]
+script = ExtResource("bonus")
+description = "Schock hält 2 % länger"
+rules = Array[ExtResource("rule")]([SubResource("Small_gewitter_1_rule_0")])
+
+[sub_resource type="Resource" id="Notable_gewitter_effect_0"]
+script = ExtResource("damage")
+percent = 5.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="Notable_gewitter_rule_0"]
+script = ExtResource("condition_boost")
+shock_duration_bonus_percent = 10.0
+
+[sub_resource type="Resource" id="Notable_gewitter"]
+script = ExtResource("bonus")
+description = "+5 % Blitzschaden, Schock hält 10 % länger"
+effects = Array[ExtResource("effect")]([SubResource("Notable_gewitter_effect_0")])
+rules = Array[ExtResource("rule")]([SubResource("Notable_gewitter_rule_0")])
+
+[sub_resource type="Resource" id="Cluster_gewitter"]
+script = ExtResource("cluster")
+id = &"gewitter"
+zone = 1
+color = Color(1, 0.88, 0.35, 1)
+ring = 3
+angle_deg = 324.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_gewitter_0"), SubResource("Small_gewitter_1")])
+notable_name = "Gewitter"
+notable = SubResource("Notable_gewitter")
+
+[sub_resource type="Resource" id="Socket_festung_schutzwall"]
+script = ExtResource("socket")
+id = &"festung_schutzwall"
+between_cluster_ids = Array[StringName]([&"festung", &"schutzwall"])
+accepts_large = true
+
 [resource]
 script = ExtResource("tree")
 xp_per_level = Array[int]([20, 30, 45, 60, 80, 100, 125, 150, 180, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 260, 300, 340, 380, 420, 460, 500, 540, 580, 620, 660, 700, 740, 780, 820, 860, 900, 940, 980, 1020, 1060, 1100])
@@ -1157,6 +1410,6 @@ max_level = 51
 path_spacing = 350.0
 radial_path_spacing = 125.0
 zones = Array[ExtResource("zone")]([SubResource("Zone_0"), SubResource("Zone_1"), SubResource("Zone_2"), SubResource("Zone_3"), SubResource("Zone_4"), SubResource("Zone_5")])
-clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze")])
+clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze"), SubResource("Cluster_raureif"), SubResource("Cluster_schwarmbrecher"), SubResource("Cluster_schutzwall"), SubResource("Cluster_siechtum"), SubResource("Cluster_weitblick"), SubResource("Cluster_grosswild"), SubResource("Cluster_gewitter")])
 keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer")])
-sockets = Array[ExtResource("socket")]([SubResource("Socket_wucht_geschosse"), SubResource("Socket_fokus_sammler"), SubResource("Socket_ausdauer_panzer"), SubResource("Socket_panzer_blutrausch")])
+sockets = Array[ExtResource("socket")]([SubResource("Socket_wucht_geschosse"), SubResource("Socket_fokus_sammler"), SubResource("Socket_ausdauer_panzer"), SubResource("Socket_panzer_blutrausch"), SubResource("Socket_festung_schutzwall")])
