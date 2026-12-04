@@ -195,8 +195,9 @@ func test_the_new_terms_have_an_i_with_what_they_affect() -> void:
 func test_the_rune_page_lists_the_levels_four_to_six() -> void:
 	var lines := _texts_of(_build(1), "Schwere Glut")
 
-	assert_has(lines, "Stufe 4 (nur wirkend): +75 % Schaden · Preis: +30 % Abklingzeit")
-	assert_has(lines, "Stufe 6 (nur wirkend): +105 % Schaden · Preis: +40 % Abklingzeit")
+	var marker := "(über Verderben und Zuschläge): "
+	assert_has(lines, "Stufe 4 " + marker + "+75 % Schaden · Preis: +30 % Abklingzeit")
+	assert_has(lines, "Stufe 6 " + marker + "+105 % Schaden · Preis: +40 % Abklingzeit")
 
 
 func test_the_encyclopedia_has_the_page_in_the_runes_chapter() -> void:

@@ -5323,8 +5323,9 @@ rot nur die zwei bekannten Budget-Tests in `test_reference_builds.gd`.
   `barrier_config.tres` für Zahlen und Farbe der Barriere.
 - **Sechs Begriffe** mit „i“ in `ability_list_ui_config.tres`: Barriere, Schwarzglut, Verderbt,
   Überladen, Wirkende Stufe, Leitrune.
-- **Runen-Seite:** Jede Unterstützungs-Rune nennt auch Stufe 4 bis 6 („Stufe 4 (nur wirkend): …“,
-  `RuneUiConfig.effective_level_line_format`), wie in Etappe 4 versprochen.
+- **Runen-Seite:** Jede Unterstützungs-Rune nennt auch Stufe 4 bis 6 („Stufe 4 (über Verderben und
+  Zuschläge): …“, `RuneUiConfig.effective_level_line_format`), wie in Etappe 4 versprochen. Stufe 4
+  gibt es durch Überladen als Item, 5 und 6 nur mit Zuschlägen.
 - **Enzyklopädie:** Seite im Kapitel „Stäbe und Runen“ (`[34, 36]`). Ein Bonus gilt als gefunden,
   sobald ein Stück ihn trägt: `FoundItems.record` liest die Daten der verderbten Runen
   (`corruption_bonus_<id>` in `found_item_ids`, kein neues Feld) – so zählt auch ein Stück im Stab und
@@ -5340,8 +5341,9 @@ rot nur die zwei bekannten Budget-Tests in `test_reference_builds.gd`.
   Schwarzglut“ gab es schon (Knopf je Stapel-Item).
 - Tests: `test_corruption_info_builder.gd` (18), `test_game_state_corruption_dev.gd` (7), angepasst
   `test_dungeon_info_pages` (ARTWORK + 13), `test_rune_info_builder` (Stufe 4–6),
-  `test_rune_corruption_window` (Knopf auf CORRUPTION). Rot gesehen (Parse-Fehler: Seite, Config und
-  `FoundItems`-Funktion fehlten), dann grün.
+  `test_rune_corruption_window` (Knopf auf CORRUPTION). Rot gesehen nur für
+  `test_corruption_info_builder` (Parse-Fehler: Seite, Config und `FoundItems`-Funktion fehlten), dann
+  alle grün.
 
 **Bewusst anders als im PRD:**
 
@@ -5403,7 +5405,8 @@ Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
 - Dungeon, Esc → Regeln-Fenster: links die Seite „Schwarzglut und Verderben“ (ganz unten); Chancen,
   15 Boni in ihren Farben, Rechenbeispiel „Stufe 4 + 1 Lehrmeister + 1 Leitrune = Stufe 6“. Seite
   „Begriffe“: Abschnitt „Barriere“ und die sechs neuen Begriffe mit „i“. Seite „Stäbe und Runen“: je
-  Rune die Zeilen „Stufe 4 bis 6 (nur wirkend)“. Bei 130 % Oberfläche: nichts abgeschnitten.
+  Rune die Zeilen „Stufe 4 bis 6 (über Verderben und Zuschläge)“. Bei 130 % Oberfläche: nichts
+  abgeschnitten.
 - Enzyklopädie → „Stäbe und Runen“: zweiter Reiter „Schwarzglut und Verderben“, alle Boni als „???“;
   dann mit dem Dev-Geber eine Rune mit „Leitrune“ geben → Abschnitt „Leitrune“ erscheint.
   „Charakter und Werte“: Abschnitt „Barriere“.
@@ -5420,6 +5423,8 @@ Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
 
 - Der Debug-Item-Geber hat für die neue Zeile keinen eigenen Fenster-Test (die Logik dahinter ist
   getestet); die Zeile steht über dem Knopf-Raster.
+- Offen aus Etappe 8: Die Schadenszahl an der Figur unter Glaskern zeigt den Wert vor dem Zuschlag
+  (+15 %); die Seite erklärt den Zuschlag, die Zahl nicht.
 - Der Text des Begriffs „Wirkungsbereich“ (älter) nennt „Glutbersten“; in der Enzyklopädie wird das
   bei ungefundener Rune zu „???“ (nicht neu, nur bemerkt).
 - PRD 4 (Berufung, Barriere im Baum) baut auf der Barriere und der Schwarzglut auf; die Texte der

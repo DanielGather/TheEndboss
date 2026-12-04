@@ -67,10 +67,11 @@ var explosion_format: String = "Explosion beim Einschlag (Radius {radius}, {perc
 @export var price_separator: String = ", "
 ## Eine Zeile je Stufe im Infokasten einer Rune.
 @export var level_line_format: String = "Stufe {level}: {text}"
-## Eine Zeile je Stufe über der Grenze des Verschmelzens auf der Runen-Seite: Diese Stufen gibt es
-## nur als wirkende Stufe (Überladen, Lehrmeister, Zusatzboni; PRD Barriere/Schwarzglut/Verderben
-## 6.3).
-@export var effective_level_line_format: String = "Stufe {level} (nur wirkend): {text}"
+## Eine Zeile je Stufe über der Grenze des Verschmelzens auf der Runen-Seite: Stufe 4 gibt es nur
+## durch Überladen beim Verderben, höher nur mit Zuschlägen (Lehrmeister, Zusatzboni; PRD
+## Barriere/Schwarzglut/Verderben 6.3).
+@export
+var effective_level_line_format: String = "Stufe {level} (über Verderben und Zuschläge): {text}"
 ## Marke vor der Stufe, die die Rune selbst hat.
 @export var own_level_mark: String = "▶ "
 ## Erste Zeile im Infokasten einer Unterstützungs-Rune mit Tag-Bedingung.

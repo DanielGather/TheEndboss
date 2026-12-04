@@ -79,7 +79,10 @@ func test_the_dev_giver_can_give_a_frame_of_type_protection() -> void:
 	)
 
 	assert_true(outcome.is_ok, outcome.message)
-	assert_eq(game_state.save_data.meta_progression.frame_types.get("debug-0", ""), "schutz")
+	var frame_types := game_state.save_data.meta_progression.frame_types
+	assert_eq(frame_types.get("debug-0", ""), "schutz")
+	var resolved := FrameTypeRoll.resolve("debug-0", frame_types, game_content.frame_types)
+	assert_eq(resolved.display_name, "Schutz", "das Spiel liest denselben Typ")
 
 
 func test_a_bonus_counts_as_found_once_a_piece_carries_it() -> void:
