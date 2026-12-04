@@ -14,6 +14,11 @@ extends InstantArenaSpell
 ## Spielraum der Rechnung, wenn die Stabspitze genau auf der Käfigwand sitzt (`launch_at` setzt sie
 ## im Käfig höchstens auf den Rand); kein Spielwert.
 const CAGE_RIM_TOLERANCE_PX: float = 0.01
+## Ziele, zu denen der Blitz nie springt oder gabelt (Käfigwand; Siegel und Kristalle des
+## Archivars, deren Reihenfolge der Spieler selbst trifft).
+const NOT_JUMPABLE: Array[CombatTarget.Kind] = [
+	CombatTarget.Kind.CAGE, CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL
+]
 
 var _config: ChainLightningConfig
 
@@ -76,7 +81,9 @@ func _strike_cage(
 	return links
 
 
-## Das erste Ziel auf der Linie, dann die Sprünge (nie zur Käfigwand), ohne neues Ziel erneut.
+## Das erste Ziel auf der Linie, dann die Sprünge (nie zur Käfigwand, nie zu Siegeln und Kristallen
+## des Archivars: dort zählt die Reihenfolge, sie trifft nur, wer auf sie zielt), ohne neues Ziel
+## erneut.
 func _strike_line(
 	origin: Vector2,
 	direction: Vector2,
@@ -91,11 +98,11 @@ func _strike_line(
 	for target in targets:
 		centers.append(target.hitbox.center)
 		radii.append(target.hitbox.radius)
-		jumpable.append(target.kind != CombatTarget.Kind.CAGE)
+		jumpable.append(not NOT_JUMPABLE.has(target.kind))
 	var first_index := ChainLightningPath.find_first_on_line(
 		origin, direction, _config.arena_range_px, _config.aim_width_px, centers, radii
 	)
-	if first_index < 0 or not jumpable[first_index]:
+	if first_index < 0 or targets[first_index].kind == CombatTarget.Kind.CAGE:
 		return [] as Array[SpellImpact]
 	var links := ChainLightningPath.link_chain(
 		first_index,

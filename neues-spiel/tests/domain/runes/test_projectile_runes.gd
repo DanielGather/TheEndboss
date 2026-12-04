@@ -183,31 +183,47 @@ func test_seeking_turns_toward_an_enemy_ahead_and_slows_the_fireball_in_the_dung
 
 
 func test_seeking_steers_to_the_boss_but_never_to_a_seal_in_the_arena() -> void:
-	var effect := _rune(&"seeking").get_effect(2) as SeekingEffect
-	var plain := _volley([])
-	var plain_flight := (
-		plain
-		. launch(Vector2(500.0, 500.0), 0.0, SpellCombatStats.create(100.0, 0.0, 2.0, 0.0), _rng())[0]
+	var stats := SpellCombatStats.create(100.0, 0.0, 2.0, 0.0)
+	var plain_flight := _volley([]).launch(Vector2(500.0, 500.0), 0.0, stats, _rng())[0]
+	var kinds: Array[CombatTarget.Kind] = [
+		CombatTarget.Kind.BOSS, CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL
+	]
+	for level: int in [1, 2, 3]:
+		var effect := _rune(&"seeking").get_effect(level) as SeekingEffect
+		for kind in kinds:
+			var volley := _volley([[&"seeking", level]])
+			var flight := volley.launch(Vector2(500.0, 500.0), 0.0, stats, _rng())[0]
+			var target := CombatTarget.create(
+				1, CircleHitbox.create(Vector2(900.0, 700.0), 20.0), kind
+			)
+			var targets: Array[CombatTarget] = [target]
+
+			volley.advance_in(100.0, Rect2(0.0, 0.0, 2000.0, 2000.0), targets)
+
+			var speed := plain_flight.velocity.length() * (1.0 - effect.speed_price_percent / 100.0)
+			assert_almost_eq(flight.velocity.length(), speed, 0.001, "Stufe %d" % level)
+			var is_seekable := kind == CombatTarget.Kind.BOSS
+			var turned := deg_to_rad(effect.turn_deg_per_s) * 0.1 if is_seekable else 0.0
+			var label := "Stufe %d, %s" % [level, CombatTarget.Kind.keys()[kind]]
+			assert_almost_eq(flight.velocity.angle(), turned, 0.0001, label)
+
+
+# Friedhof: Der Spielbereich läuft mit der Figur mit. Überholt er ein Geschoss, das nach innen oder
+# quer fliegt, prallt es nicht ab (sonst kostete es je Bild einen Abprall).
+func test_a_shot_overtaken_by_the_moving_play_area_does_not_bounce() -> void:
+	var shots := DungeonFireballShots.create(_fireball_config)
+	var flight := (
+		shots.launch_shot(_dungeon_stats([[&"ricochet", 3]]), -PI / 2.0, MUZZLE, _rng())[0]
 	)
-	for kind: CombatTarget.Kind in [CombatTarget.Kind.BOSS, CombatTarget.Kind.SEAL]:
-		var volley := _volley([[&"seeking", 2]])
-		var flight := (
-			volley
-			. launch(
-				Vector2(500.0, 500.0), 0.0, SpellCombatStats.create(100.0, 0.0, 2.0, 0.0), _rng()
-			)[0]
-		)
-		var target := CombatTarget.create(1, CircleHitbox.create(Vector2(900.0, 700.0), 20.0), kind)
-		var targets: Array[CombatTarget] = [target]
+	var damage := flight.damage_roll.damage
 
-		volley.advance_in(100.0, Rect2(0.0, 0.0, 2000.0, 2000.0), targets)
+	shots.advance(
+		STEP_MS, [] as Array[TargetCandidate], AREA.size, MUZZLE, Vector2(MUZZLE.x + 50.0, 0.0)
+	)
 
-		var speed := plain_flight.velocity.length() * (1.0 - effect.speed_price_percent / 100.0)
-		assert_almost_eq(flight.velocity.length(), speed, 0.001)
-		var turned := (
-			deg_to_rad(effect.turn_deg_per_s) * 0.1 if kind == CombatTarget.Kind.BOSS else 0.0
-		)
-		assert_almost_eq(flight.velocity.angle(), turned, 0.0001, CombatTarget.Kind.keys()[kind])
+	assert_eq(flight.bounces_remaining, 3)
+	assert_almost_eq(flight.damage_roll.damage, damage, 0.0001)
+	assert_almost_eq(flight.velocity.x, 0.0, 0.0001)
 
 
 func test_the_projectile_runes_describe_their_strength() -> void:

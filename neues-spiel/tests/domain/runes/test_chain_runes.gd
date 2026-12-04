@@ -216,6 +216,25 @@ func test_fork_strike_hits_adds_in_the_arena_and_strikes_a_lone_boss_again() -> 
 		assert_true(alone[alone.size() - 1].is_repeat)
 
 
+func test_jumps_and_forks_never_go_to_seals_or_crystals_of_the_archivist() -> void:
+	var targets: Array[CombatTarget] = [
+		_boss(),
+		CombatTarget.create(
+			5, CircleHitbox.create(Vector2(500.0, 90.0), 15.0), CombatTarget.Kind.SEAL
+		),
+		CombatTarget.create(
+			6, CircleHitbox.create(Vector2(500.0, -90.0), 15.0), CombatTarget.Kind.CRYSTAL
+		),
+	]
+
+	var links := _arena_spell([[&"fork_strike", 3], [&"branching", 3]]).strike(
+		Vector2.ZERO, Vector2(900.0, 0.0), targets, _arena_stats(), _rng()
+	)
+
+	for link in links:
+		assert_eq(link.target_index, 0, "nur der Boss, erneut")
+
+
 func test_surge_makes_jumps_stronger_and_costs_the_first_hit_in_the_dungeon() -> void:
 	for level: int in [1, 2, 3]:
 		var effect := _rune(&"surge").get_effect(level) as JumpGrowthEffect

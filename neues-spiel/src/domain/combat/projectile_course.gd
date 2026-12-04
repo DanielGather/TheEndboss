@@ -21,18 +21,26 @@ func apply_to(flight: FireballFlight) -> void:
 	flight.seek_turn_deg_per_s = seek_turn_deg_per_s
 
 
-## Abpraller: Hat das Geschoss den Bereich `area` verlassen und darf es noch abprallen, kehrt es
-## an der Kante um (Einfallswinkel = Ausfallswinkel), liegt wieder im Bereich und macht weniger
-## Schaden. Gibt zurück, ob es abgeprallt ist.
+## Abpraller: Hat das Geschoss den Bereich `area` verlassen, fliegt es weiter nach außen und darf es
+## noch abprallen, kehrt es an der Kante um (Einfallswinkel = Ausfallswinkel), liegt wieder im
+## Bereich und macht weniger Schaden. Fliegt es schon nach innen (der mitlaufende Bereich des
+## Friedhofs hat es überholt), prallt es nicht ab. Gibt zurück, ob es abgeprallt ist.
 static func bounce(flight: FireballFlight, area: Rect2) -> bool:
 	if flight.bounces_remaining <= 0:
 		return false
 	var bounced := false
-	if flight.position.x < area.position.x or flight.position.x > area.end.x:
-		flight.velocity.x = -flight.velocity.x
+	var velocity := flight.velocity
+	if (
+		(flight.position.x < area.position.x and velocity.x < 0.0)
+		or (flight.position.x > area.end.x and velocity.x > 0.0)
+	):
+		flight.velocity.x = -velocity.x
 		bounced = true
-	if flight.position.y < area.position.y or flight.position.y > area.end.y:
-		flight.velocity.y = -flight.velocity.y
+	if (
+		(flight.position.y < area.position.y and velocity.y < 0.0)
+		or (flight.position.y > area.end.y and velocity.y > 0.0)
+	):
+		flight.velocity.y = -velocity.y
 		bounced = true
 	if not bounced:
 		return false

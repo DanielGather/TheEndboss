@@ -3634,13 +3634,13 @@ Enzyklopädie (Etappe 10).
   Abprall an der Wand, Pfeil auf Ziel; gebacken mit `bake_item_icons.gd` in einen Temp-Ordner, nur die
   15 neuen PNGs übernommen) und in `item_art_icons.tres`. Akzentfarben (Regel 14): Limette, Orange,
   Magenta, Silber, Smaragd – Farbtöne, die keine andere Rune hat (Test: keine Farbe doppelt).
-- Tests neu: `tests/domain/runes/test_chain_runes.gd` (11: je Stufe Dungeon und Arena für alle drei
+- Tests neu: `tests/domain/runes/test_chain_runes.gd` (12, davon einer für Siegel/Kristalle: je Stufe Dungeon und Arena für alle drei
   Ketten-Runen, Gabel zum nächsten Nachbarn mit eigenem Weitersprung, kein Gegner zweimal je Wurf,
   Abklingzeit-Preis, Arena mit Adds und mit Boss allein, Überspannung auch bei erneuten
-  Einschlägen, Gabel vom ersten Einschlag gezeichnet, Texte), `test_projectile_runes.gd` (8: je Stufe
+  Einschlägen, Gabel vom ersten Einschlag gezeichnet, Texte), `test_projectile_runes.gd` (9, davon einer für den mitlaufenden Bereich des Friedhofs: je Stufe
   Abpraller im Dungeon und in der Arena samt Schaden je Abprall, kein Fehlschuss vor dem letzten
   Abprall, Treffer am Boss hinter der Figur nach dem Abprall, Zielsuche je Stufe mit Tempo-Preis und
-  Lenkwinkel, kein Umkehren für Ziele dahinter, nie zu Siegeln), `tests/config/runes/test_spell_rune_catalog.gd`
+  Lenkwinkel, kein Umkehren für Ziele dahinter, in der Arena je Stufe nie zu Siegeln/Kristallen), `tests/config/runes/test_spell_rune_catalog.gd`
   (3); angepasst `test_rune_catalog.gd` (14 Runen, neue Runen ohne Zielwert der Stärke und ohne
   Beute-Gewicht). Alle Runen kommen über `StaffLoadout` in den Stab (derselbe Weg wie im Spiel) und
   der Feuerball über `launch_shot` (der Weg mit `with_damage_factor`).
@@ -3695,8 +3695,10 @@ Enzyklopädie (Etappe 10).
   Boss.
 - **Abpraller:** im Dungeon am Rand des Spielbereichs (Krypta: Rand der Karte; Friedhof: Rand des
   mitlaufenden Bereichs, also am Bild), in der Arena am Rand der Arena; Einfallswinkel = Ausfallswinkel;
-  Abzug multiplikativ (nach 3 Abprallern 72,9 %). Abpraller vor Bumerang (er kehrt erst nach dem
-  letzten Abprall um); Splitter prallen nicht ab; schon getroffene Gegner trifft er nach dem Abprall
+  Abzug multiplikativ (nach 3 Abprallern 72,9 %). Mit Bumerang: Er kehrt wie bisher an seiner
+  Reichweite um; erreicht er vorher den Rand, prallt er dort ab; auf dem Rückweg prallt er nicht ab.
+  Abgeprallt wird nur, wenn das Geschoss nach außen fliegt (auf dem Friedhof kann der mitlaufende
+  Bereich ein Geschoss überholen; das kostet keinen Abprall). Splitter prallen nicht ab; schon getroffene Gegner trifft er nach dem Abprall
   nicht noch einmal (sonst würde Durchbohren mit Abpraller dieselben Gegner mehrfach treffen). Kein
   Fehlschuss, solange er abprallen darf (der Warlock heilt sich erst nach dem letzten).
 - **Zielsuche:** lenkt zum nächsten Ziel **vor** dem Geschoss (höchstens 90 Grad neben der
@@ -3705,6 +3707,14 @@ Enzyklopädie (Etappe 10).
   gelenktes Geschoss würde den Spieler bestrafen) – wer sie treffen will, zielt. **Risiko:** Ein
   Geschoss, das auf ein Siegel zielt, kann zum Boss daneben abgelenkt werden. Nicht für Splitter und
   den Rückweg des Bumerangs.
+- **Siegel und Kristalle des Archivars** sind kein Sprung- und kein Gabelziel mehr (seit Etappe 3
+  sprang der Blitz auch zu ihnen und konnte so ein falsches Siegel treffen); getroffen werden sie nur
+  als erstes Ziel, also durch Zielen. Wie Zielsuche und Pulsschlag (Etappe 4). Test.
+- **Blutpakt und Runengeflecht** erlassen nur den Schadens- und Abklingzeit-Preis der Rune
+  (`damage_cost_percent_by_level`/`cooldown_cost_percent_by_level`): Mit Blutpakt sind Verzweigung
+  und Gabelblitz ohne Preis, Überspannung, Abpraller und Zielsuche behalten ihren (er steckt im
+  Effekt). Gleiches Muster droht bei den Tausch-Runen (Etappe 9) – dort entscheiden, ob der Preis in
+  die Rune oder in den Effekt gehört.
 - Stapel (zwei gleiche Runen in einem Stab): Sprünge, Gabeln und Abpraller addieren sich;
   Überspannung und Zielsuche zählen nur einmal (größter Wert).
 - Beschreibungen ohne Zahlen (die nennt die Stufe): z. B. „Der Blitz springt zu mehr Gegnern. Jeder
@@ -3732,6 +3742,13 @@ Simulation würfelt keine Runen).
    biegen sie nicht zu Siegeln/Kristallen (Daniel: ob sie zum Boss abgelenkt werden und das stört).
 6. Regeln-Fenster → Runen: Die fünf Runen stehen schon mit Beschreibung dort (die eigenen
    Abschnitte zu „Was wirkt mit welchem Zauber“ kommen in Etappe 10).
+
+**Risiken:** Mehr Glieder je Wurf heißt mehr Treffer: Seelenernte im Boss-Kampf (ein Stapel je
+Treffer), Krit-Glut (je kritischem Treffer), Lebensraub (Koeffizient 1 je Treffer) und Schock wachsen
+mit Verzweigung und Gabelblitz mit. Die Bildzeit ist nur für den Fall ohne Abklingzeit-Verringerung
+abgeschätzt; mit Schnellfeuer und viel Abklingzeit-Verringerung kommen mehr Glieder je Sekunde (bis
+zur Grenze 25 % der Abklingzeit: rund 75 Glieder je Sekunde, über der Ersatzlast) – im Spieltest auf
+die Bildrate achten.
 
 **Offen für die nächsten Etappen:** Beute-Pool und Händler (Etappe 9); Optik von Abpraller und
 Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing der Stärke
