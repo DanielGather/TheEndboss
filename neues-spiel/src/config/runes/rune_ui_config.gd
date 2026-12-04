@@ -185,6 +185,10 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 		+ "Fertigkeit passt, steckt im Stab, wirkt aber nicht."
 	),
 	(
+		"Wechsel-Runen (Frostwechsel, Blitzwechsel) wechseln das Element der Fertigkeit. Stecken "
+		+ "zwei im Stab, wirkt nur die vordere; die andere ist ausgegraut."
+	),
+	(
 		"Runen gibt es in {max_level} Stufen. Sie wirken im Dungeon und im Boss-Kampf. Manche "
 		+ "haben einen Preis: weniger Schaden je Geschoss oder eine längere Abklingzeit."
 	),

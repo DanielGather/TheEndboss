@@ -29,6 +29,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.AFFIXES,
 	InfoSection.Category.DROPS,
 	InfoSection.Category.LADDER,
+	# Elemente und Zustände bestimmen, wie die Treffer dieses Laufs wirken.
+	InfoSection.Category.ELEMENTS,
 ]
 
 ## Der Titel ("Krypta · Stufe 3").

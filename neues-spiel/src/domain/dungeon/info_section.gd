@@ -62,6 +62,10 @@ enum Category {
 	## Stäbe und Runen: Regeln, Stabeigenschaften, jede Rune je Stufe (PRD Stäbe/Runen/Passivbaum
 	## 10).
 	RUNES,
+	## Elemente und Zustände: Elemente, Schwächen und Resistenzen, Brand, Kälte, Schock, gegen Bosse
+	## (PRD Elemente und Zustände 9, `ElementInfoBuilder`). Am Ende, weil Seiten als Zahl gespeichert
+	## sind (`EncyclopediaChapterDef.categories`).
+	ELEMENTS,
 }
 
 ## Die Überschrift.

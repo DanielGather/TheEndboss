@@ -8,6 +8,11 @@ extends Resource
 ## Feuer, Frost und Blitz, je genau einmal.
 @export var elements: Array[ElementDef] = []
 
+@export_group("Regeln-Fenster")
+## Die Texte der Seite „Elemente und Zustände“ und der Zeilen zu Schwäche und Resistenz
+## (`ElementInfoBuilder`).
+@export var info: ElementInfoConfig = null
+
 @export_group("Höhepunkte und Leistung")
 ## Höchstens so viele Höhepunkte je Element gleichzeitig (Flammenzunge, Zerspringen,
 ## Blitzeinschlag); weitere fallen weg. Mindestens 1. Beispiel: 6.
@@ -55,6 +60,11 @@ func validate() -> Array[String]:
 					% [Element.Kind.keys()[kind], counts.get(kind, 0)]
 				)
 			)
+	if info == null:
+		problems.append("info fehlt.")
+	else:
+		for info_problem in info.validate():
+			problems.append("info: %s" % info_problem)
 	if max_highlights_per_element < 1:
 		problems.append(
 			(

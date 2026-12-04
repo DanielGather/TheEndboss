@@ -36,9 +36,10 @@ static func build(
 	for upgrade_section in _build_upgrades(content, game_content.mastery, texts):
 		data.add_section(upgrade_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
-	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts):
+	var elements := game_content.element_config
+	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts, elements):
 		data.add_section(enemy_section)
-	data.add_section(_build_elites(content, dungeon, tier, texts))
+	data.add_section(_build_elites(content, dungeon, tier, texts, elements))
 	data.add_section(_build_affixes(content, tier, texts))
 	data.add_section(_build_drops(game_content, enemies, dungeon, tier, texts))
 	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
@@ -75,6 +76,8 @@ static func build(
 		data.add_section(passive_section)
 	for transformation_section in _build_transformations(content, texts):
 		data.add_section(transformation_section)
+	for element_section in ElementInfoBuilder.build(game_content):
+		data.add_section(element_section)
 	return data
 
 
@@ -293,15 +296,16 @@ static func _find_partial_lifesteal_names(
 	return names
 
 
-## Eine Karte je Gegner: wann er kommt, Leben, Schaden, Tempo, EXP und sein besonderer Effekt. Die
-## Werte sind die dieses Dungeons und dieser Stufe (Basiswerte der Ebenen), ohne die Skalierung
-## über die Zeit.
+## Eine Karte je Gegner: wann er kommt, Leben, Schaden, Tempo, EXP, sein besonderer Effekt und
+## Schwäche und Resistenz gegen die Elemente (`elements`). Die Werte sind die dieses Dungeons und
+## dieser Stufe (Basiswerte der Ebenen), ohne die Skalierung über die Zeit.
 static func _build_enemies(
 	content: DungeonContent,
 	dungeon: DungeonDef,
 	tier: int,
 	enemies: Array[EnemyInfo],
-	texts: DungeonInfoUiConfig
+	texts: DungeonInfoUiConfig,
+	elements: ElementConfig
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	var resolver := content.create_resolver()
@@ -346,6 +350,11 @@ static func _build_enemies(
 					texts.enemy_effect_format.format({"effect": effect}), InfoLine.Tone.WORSE
 				)
 			)
+		var resistances := EnemyResistanceScaling.resolve(
+			base.resistances, resolved.scaling, tier, null
+		)
+		for resistance_line in ElementInfoBuilder.describe_enemy(resistances, elements):
+			section.add(resistance_line)
 		sections.append(section)
 	return sections
 
@@ -435,10 +444,15 @@ static func _collect_debuffs(enemies: Array[EnemyInfo]) -> Array[HealingReductio
 
 
 static func _build_elites(
-	content: DungeonContent, dungeon: DungeonDef, tier: int, texts: DungeonInfoUiConfig
+	content: DungeonContent,
+	dungeon: DungeonDef,
+	tier: int,
+	texts: DungeonInfoUiConfig,
+	elements: ElementConfig
 ) -> InfoSection:
 	var section := InfoSection.create(texts.elites_heading, InfoSection.Category.ELITES)
-	var elite := content.create_resolver().resolve(dungeon, null, tier).elite
+	var resolved := content.create_resolver().resolve(dungeon, null, tier)
+	var elite := resolved.elite
 	var chance := EliteRoll.get_chance(elite, tier, 0.0)
 	if chance <= 0.0:
 		return section
@@ -472,6 +486,11 @@ static func _build_elites(
 			)
 		)
 	)
+	var resistance_text := ElementInfoBuilder.describe_elite(
+		multipliers, resolved.scaling, elements
+	)
+	if not resistance_text.is_empty():
+		section.add(InfoLine.create(resistance_text))
 	var count_line := describe_affix_count(elite, tier, texts)
 	if not count_line.is_empty():
 		section.add(InfoLine.create(count_line))
