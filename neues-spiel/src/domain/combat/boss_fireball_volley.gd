@@ -62,6 +62,15 @@ func get_cooldown() -> AbilityCooldown:
 	return _attack.cooldown
 
 
+## Die volle Abklingzeit eines Schusses mit dieser Verringerung, mit den Schlüsselknoten (ohne den
+## Rhythmus einer Salve).
+func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
+	return (
+		Cooldown.calculate_cooldown_ms(config.base_cooldown_s, cooldown_reduction)
+		* boost.cooldown_multiplier
+	)
+
+
 ## Die Feuerbälle in der Luft, in der Reihenfolge des Abschusses.
 func get_flights() -> Array[FireballFlight]:
 	return _flights.duplicate()

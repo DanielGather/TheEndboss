@@ -105,10 +105,12 @@ func get_cooldown() -> AbilityCooldown:
 ## Die volle Abklingzeit eines Schusses mit dieser Verringerung, mit den Schlüsselknoten (ohne den
 ## Rhythmus einer Salve).
 func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
-	return (
-		Cooldown.calculate_cooldown_ms(fireball_config.base_cooldown_s, cooldown_reduction)
-		* boost.cooldown_multiplier
-	)
+	return _volley.get_cooldown_duration_ms(cooldown_reduction)
+
+
+## Die Salve hinter der Waffe (der `FireballArenaSpell` liest sie).
+func get_volley() -> BossFireballVolley:
+	return _volley
 
 
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`

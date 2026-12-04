@@ -2978,3 +2978,50 @@ Start-Zaubers“ (Etappe 2); Anzeige von Bonus und Preis der Schlüsselknoten ge
 Fehlercodes braucht es nicht.
 
 **Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: Zaubern der Arena in PlayerSpellcaster/ArenaSpell, SpellCombatStats (03.12.2026)
+
+**Fertig (reiner Umbau, kein geändertes Verhalten):**
+
+- `FireballCombatStats` heißt `SpellCombatStats` (eigener Commit, Datei, `.uid` und Test mit
+  umbenannt; der Name aus TheIdle steht im Kopfkommentar).
+- `ArenaSpell` (`src/domain/combat/arena_spell.gd`, `@abstract` wie `SaveRepository`): bereit?,
+  Abklingzeit starten, Abklingzeit, volle Dauer, Basis-Abklingzeit. `FireballArenaSpell` liest alles
+  bei jedem Aufruf aus der `BossFireballVolley` der Waffe (Config, Schlüsselknoten bleiben live,
+  auch wenn ein Test sie nach dem Erzeugen tauscht). Die Formel der vollen Abklingzeit sitzt jetzt in
+  `BossFireballVolley.get_cooldown_duration_ms`; `FireballWeapon` gibt nur weiter.
+- `PlayerSpellcaster` (`src/features/boss_arena/player_spellcaster.gd`, `Node2D`): hält Waffe,
+  `ArenaSpell` und `SpellCombatStats`; Wurfbefehl (Abklingzeit sofort, Abschuss beim Freigeben der
+  Cast-Animation mit Stabspitze, Käfig-Rand und Werten von diesem Moment), `advance`, Blinkfeuer,
+  Krit-Erzwingen (Letzter Funke), Verkürzen (Krit-Glut), Spiegelbild, Debug-Overlay. Treffer,
+  Effekt-Treffer und Fehlschüsse reicht er als eigene Signale weiter.
+- `boss_arena.gd`: **982 → 961 Zeilen**; hält weder `_weapon` noch `_fireball_stats`. Ein öffentlicher
+  Getter für den Zaubernden geht nicht (gdlint: höchstens 20 öffentliche Funktionen); Tests greifen
+  wie bei `_blink` auf `_caster` zu.
+- Tests: `test_fireball_arena_spell.gd` (4) und `test_player_spellcaster.gd` (6). Vorher/nachher
+  gleiche Zahlen: Arena-Tests 44 Skripte / 468 Tests / 1147 Asserts, `FireballWeapon` 7 / 46 / 116,
+  `tests/domain/combat` 124 / 1283 / 20947 (danach 125 / 1287 mit dem neuen Test).
+
+**Bewusst anders als im PRD:**
+
+- Der `PlayerSpellcaster` steht nicht in `boss_arena.tscn`, sondern entsteht in `_ready` aus
+  `%Fireballs` und wird direkt hinter die Waffe in die Welt gehängt (`add_sibling`). So braucht der
+  reine Umbau keine Szenenänderung (Regel 7), `%Fireballs` bleibt, wo es ist, und das Fadenkreuz
+  bleibt das letzte Kind der Welt.
+- `ArenaSpell` umfasst nur Bereitschaft und Abklingzeit. Wurf und Treffer bleiben für den Feuerball
+  in `BossFireballVolley`/`FireballWeapon`; die Schnittstelle für Würfe anderer Zauber kommt mit dem
+  Kettenblitz (Etappe 3), damit sie an einem echten zweiten Zauber entsteht.
+- `test_boss_arena_artwork_offense.gd`: zwei Zugriffe auf private Teile der Arena gehen jetzt über
+  `_caster` (`get_stats().crit_damage` statt `_fireball_stats.crit_damage`,
+  `launch_at` statt `_launch_fireball`); die Prüfungen sind unverändert.
+- `boss_fight_simulation.gd` nutzt die neuen Klassen nicht (nur die Umbenennung): Die Messung bleibt
+  beim Feuerball (A5, Akzeptanzkriterium 7).
+
+**Von Claude Code entschieden:** nichts Spielerisches.
+
+**Simulationswerte:** unverändert (kein Rechenweg geändert).
+
+**Prüfpunkte im Spiel:** Nichts Neues zu sehen. Kurzer Gegentest im Boss-Kampf (Übungsziel oder
+Warlock): Dauerfeuer mit gehaltener Maustaste, Fadenkreuz weiß/grau mit der Abklingzeit, Abklingzeit
+auf der Fähigkeitenleiste; mit Krit-Glut verkürzen Krits Feuerball und Blink; mit Spiegelbild schießt
+das Abbild nach einem Blink mit; im Käfig des Seelenhirten treffen die Feuerbälle die Käfigwand.
