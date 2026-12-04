@@ -27,7 +27,8 @@ extends Resource
 	"Blitz:64",
 	"Kette:128",
 	"Kanal:256",
-	"Begleiter:512"
+	"Begleiter:512",
+	"Falle:1024"
 )
 var required_tags: int = 0
 

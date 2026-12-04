@@ -65,7 +65,7 @@ func strike(
 	rng: RandomNumberGenerator
 ) -> Array[SpellImpact]:
 	var radius := get_radius() * stats.area_scale
-	var reached := _find_reached(origin, targets, radius)
+	var reached := find_reached(origin, targets, radius)
 	var impacts: Array[SpellImpact] = []
 	if reached.is_empty():
 		return impacts
@@ -82,7 +82,7 @@ func strike(
 	var shape := _boost.area_shape
 	for index in reached:
 		var hitbox := targets[index].hitbox
-		var gap := _gap_to(origin, targets[index])
+		var gap := gap_to(origin, targets[index])
 		gap -= shape.get_pull_distance(gap)
 		var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
 		if specialization != null:
@@ -90,7 +90,7 @@ func strike(
 		impacts.append(
 			SpellImpact.create(
 				index,
-				_rim_towards(origin, hitbox),
+				rim_towards(origin, hitbox),
 				DamageRoll.create(roll.damage * factor, roll.is_crit)
 			)
 		)
@@ -106,6 +106,14 @@ func strike(
 func advance_ground(
 	delta_ms: float, targets: Array[CombatTarget]
 ) -> Array[BossConditions.BurnTick]:
+	return tick_ground(_ground, delta_ms, targets)
+
+
+## Die fälligen Takte eines liegenden Bodens `ground` an Zielen, die er treffen darf (kein Käfig,
+## keine Siegel und Kristalle); auch für die Explosionen der Runenmine.
+static func tick_ground(
+	ground: EmberPuddleField, delta_ms: float, targets: Array[CombatTarget]
+) -> Array[BossConditions.BurnTick]:
 	var candidates: Array[TargetCandidate] = []
 	for index in targets.size():
 		var target := targets[index]
@@ -115,7 +123,7 @@ func advance_ground(
 			TargetCandidate.create(str(index), target.hitbox.center, target.hitbox.radius)
 		)
 	var ticks: Array[BossConditions.BurnTick] = []
-	for hit in _ground.advance(delta_ms, candidates):
+	for hit in ground.advance(delta_ms, candidates):
 		var tick := BossConditions.BurnTick.new()
 		tick.target_id = targets[int(hit.target_id)].target_id
 		tick.damage = hit.amount
@@ -130,7 +138,7 @@ func get_ground() -> Array[EmberPuddle]:
 
 ## Die Indizes der Ziele im Kreis. Sitzt die Figur in einem Käfig, nur dessen Wand (wenn sie in
 ## Reichweite ist); sonst jedes Ziel außer Käfigen, von Siegeln und Kristallen nur das nächste.
-static func _find_reached(
+static func find_reached(
 	origin: Vector2, targets: Array[CombatTarget], radius: float
 ) -> Array[int]:
 	var reached: Array[int] = []
@@ -140,19 +148,17 @@ static func _find_reached(
 			continue
 		if origin.distance_to(target.hitbox.center) > target.hitbox.radius:
 			continue
-		if _gap_to(origin, target) <= radius:
+		if gap_to(origin, target) <= radius:
 			reached.append(index)
 		return reached
 	var nearest_puzzle := -1
 	for index in targets.size():
 		var target := targets[index]
-		if target.kind == CombatTarget.Kind.CAGE or _gap_to(origin, target) > radius:
+		if target.kind == CombatTarget.Kind.CAGE or gap_to(origin, target) > radius:
 			continue
 		if not PUZZLE_KINDS.has(target.kind):
 			reached.append(index)
-		elif (
-			nearest_puzzle < 0 or _gap_to(origin, target) < _gap_to(origin, targets[nearest_puzzle])
-		):
+		elif nearest_puzzle < 0 or gap_to(origin, target) < gap_to(origin, targets[nearest_puzzle]):
 			nearest_puzzle = index
 	if nearest_puzzle >= 0:
 		reached.append(nearest_puzzle)
@@ -161,7 +167,7 @@ static func _find_reached(
 
 ## Der Abstand der Mitte des Pulses zum nächsten Punkt des Ziels; bei einem Käfig, in dem die Figur
 ## sitzt, zur Wand.
-static func _gap_to(origin: Vector2, target: CombatTarget) -> float:
+static func gap_to(origin: Vector2, target: CombatTarget) -> float:
 	var hitbox := target.hitbox
 	if target.kind == CombatTarget.Kind.CAGE:
 		return absf(hitbox.radius - origin.distance_to(hitbox.center))
@@ -170,7 +176,7 @@ static func _gap_to(origin: Vector2, target: CombatTarget) -> float:
 
 ## Der Punkt auf dem Rand des Ziels, der der Figur am nächsten ist (bei einem Käfig: auf der Wand);
 ## steht sie genau in der Mitte, der rechte Rand.
-static func _rim_towards(origin: Vector2, hitbox: CircleHitbox) -> Vector2:
+static func rim_towards(origin: Vector2, hitbox: CircleHitbox) -> Vector2:
 	var direction := origin - hitbox.center
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT

@@ -120,6 +120,8 @@ var chain_shape: ChainShape = ChainShape.new()
 var beam_shape: BeamShape = BeamShape.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).
 var companion_shape: CompanionShape = CompanionShape.new()
+## Was die Fallen-Runen an der Runenmine ändern (Kettenzündung).
+var trap_shape: TrapShape = TrapShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
@@ -348,6 +350,12 @@ func set_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float)
 	shape.burnout_radius_px = maxf(shape.burnout_radius_px, radius_px)
 
 
+## Kettenzündung: Es gelten der größte Umkreis und der größte Zuschlag (zwei zählen nicht doppelt).
+func set_chain_fuse(radius_px: float, bonus_percent: float) -> void:
+	trap_shape.chain_radius_px = maxf(trap_shape.chain_radius_px, radius_px)
+	trap_shape.chain_bonus_percent = maxf(trap_shape.chain_bonus_percent, bonus_percent)
+
+
 ## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.
 func add_ricochet(bounces: int, damage_loss_percent: float) -> void:
 	if projectile_course.bounces == 0:
@@ -360,6 +368,23 @@ func set_seeking(turn_deg_per_s: float) -> void:
 	projectile_course.seek_turn_deg_per_s = maxf(
 		projectile_course.seek_turn_deg_per_s, turn_deg_per_s
 	)
+
+
+## Sog: Es gelten der größte Umkreis und der stärkste Zug (zwei zählen nicht doppelt; die Abzüge
+## vom Tempo multiplizieren sich).
+func set_projectile_pull(radius_px: float, speed_px_per_s: float) -> void:
+	projectile_course.pull_radius_px = maxf(projectile_course.pull_radius_px, radius_px)
+	projectile_course.pull_speed_px_per_s = maxf(
+		projectile_course.pull_speed_px_per_s, speed_px_per_s
+	)
+
+
+## Zeitzünder: Es gelten die stärkste Explosion, der größte Umkreis und die längste Verzögerung.
+func set_delayed_blast(delay_ms: float, damage_percent: float, radius_px: float) -> void:
+	var course := projectile_course
+	course.delayed_blast_ms = maxf(course.delayed_blast_ms, delay_ms)
+	course.delayed_blast_percent = maxf(course.delayed_blast_percent, damage_percent)
+	course.delayed_blast_radius_px = maxf(course.delayed_blast_radius_px, radius_px)
 
 
 ## Verweilen: Es gilt der längste Boden.

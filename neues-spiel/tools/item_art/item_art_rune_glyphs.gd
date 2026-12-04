@@ -407,6 +407,38 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([LINE, 6, 5, 12, -1]),
 				PackedFloat32Array([DOT, 5, 5, 4]),
 			]
+		"rune_mine":
+			# Ein Runenzeichen am Boden: Ring mit Kreuz und hellem Kern.
+			return [
+				PackedFloat32Array([RING, 0, 2, 9]),
+				PackedFloat32Array([LINE, -9, 2, 9, 2]),
+				PackedFloat32Array([LINE, 0, -7, 0, 11]),
+				PackedFloat32Array([DOT, 0, 2, 3]),
+			]
+		"chain_fuse":
+			# Zwei Minen, verbunden durch eine Lunte mit Funken in der Mitte.
+			return [
+				PackedFloat32Array([RING, -8, 5, 4]),
+				PackedFloat32Array([RING, 8, -5, 4]),
+				PackedFloat32Array([LINE, -4, 2, 4, -2]),
+				PackedFloat32Array([DOT, 0, 0, 2.4]),
+			]
+		"pull":
+			# Ein Geschoss, zu dessen Bahn zwei Bögen von den Seiten ziehen.
+			return [
+				PackedFloat32Array([LINE, -11, 0, 7, 0]),
+				PackedFloat32Array([DOT, 9, 0, 3]),
+				PackedFloat32Array([LINE, -6, -10, -1, -3]),
+				PackedFloat32Array([LINE, -6, 10, -1, 3]),
+			]
+		"delayed_blast":
+			# Ein steckendes Geschoss mit Zeiger: Ring, darin ein Uhrzeiger.
+			return [
+				PackedFloat32Array([RING, 0, 0, 8]),
+				PackedFloat32Array([LINE, 0, 0, 0, -6]),
+				PackedFloat32Array([LINE, 0, 0, 4, 2]),
+				PackedFloat32Array([LINE, -12, 12, -6, 6]),
+			]
 		"pack":
 			# Drei Glutpunkte nebeneinander, der mittlere größer.
 			return [

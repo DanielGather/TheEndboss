@@ -2,9 +2,12 @@ class_name ProjectileCourse
 extends RefCounted
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (PRD Kettenblitz/Pulsschlag 6,
 ## Etappe 7), im Dungeon und im Boss-Kampf gleich: Abprallen am Rand (Abpraller) und Lenken zum
-## nächsten Ziel (Zielsuche). Beides ändert nur Bahnen; kein Treffer löst etwas Neues aus. Die Summe
-## der Effekte (`AbilityEffectTally`) füllt das Objekt, `apply_to` gibt es jedem Geschoss beim
-## Abschuss mit. Reine Kreis- und Vektor-Mathematik ohne Szene (Regel 10).
+## nächsten Ziel (Zielsuche). Dazu (PRD Zauber, Auslöser, Runenwörter 4.6, Etappe 4) Sog (das
+## Geschoss zieht Gegner in seine Bahn; im Boss-Kampf stehen Boss und Diener fest, dort trifft es
+## sie stattdessen um den Umkreis weiter) und Zeitzünder (es bleibt im ersten Ziel stecken und
+## explodiert später, `DelayedBlastCharges`). Die Summe der Effekte (`AbilityEffectTally`) füllt
+## das Objekt, `apply_to` gibt es jedem Geschoss beim Abschuss mit. Reine Kreis- und
+## Vektor-Mathematik ohne Szene (Regel 10).
 
 ## Wie oft ein Geschoss vom Rand abprallt, statt zu verschwinden (Abpraller); 0 = nie.
 var bounces: int = 0
@@ -12,13 +15,85 @@ var bounces: int = 0
 var bounce_damage_loss_percent: float = 0.0
 ## Wie weit ein Geschoss je Sekunde zum Ziel dreht, in Grad (Zielsuche); 0 = fliegt gerade.
 var seek_turn_deg_per_s: float = 0.0
+## Sog: Umkreis um das Geschoss, aus dem es Gegner in seine Bahn zieht; 0 = kein Sog.
+var pull_radius_px: float = 0.0
+## Sog: so schnell zieht es sie zur Bahn, in Einheiten je Sekunde.
+var pull_speed_px_per_s: float = 0.0
+## Zeitzünder: Schaden der Explosion in Prozent des Treffers; 0 = kein Zeitzünder.
+var delayed_blast_percent: float = 0.0
+## Zeitzünder: Umkreis der Explosion.
+var delayed_blast_radius_px: float = 0.0
+## Zeitzünder: so viele Millisekunden nach dem Einschlag explodiert das Geschoss.
+var delayed_blast_ms: float = 0.0
 
 
-## Gibt einem eben abgeschossenen Geschoss Abpraller und Zielsuche mit.
+## Gibt einem eben abgeschossenen Geschoss Abpraller, Zielsuche, Sog und Zeitzünder mit.
 func apply_to(flight: FireballFlight) -> void:
 	flight.bounces_remaining = bounces
 	flight.bounce_damage_factor = 1.0 - bounce_damage_loss_percent / 100.0
 	flight.seek_turn_deg_per_s = seek_turn_deg_per_s
+	if has_pull() or has_delayed_blast():
+		flight.rune_course = self
+
+
+## Zieht das Geschoss Gegner in seine Bahn (Sog)?
+func has_pull() -> bool:
+	return pull_radius_px > 0.0
+
+
+## Bleibt das Geschoss im ersten Ziel stecken (Zeitzünder)?
+func has_delayed_blast() -> bool:
+	return delayed_blast_percent > 0.0
+
+
+## Sog im Dungeon: Jeder noch nicht getroffene Gegner, dessen Kreis in den Umkreis des Geschosses
+## ragt und der nicht hinter ihm liegt, rückt in diesem Bild um höchstens `pull_speed_px_per_s` mal
+## die Zeit quer zur Flugrichtung auf die Bahn zu (nie über sie hinaus). Trägt den Zug je Gegner in
+## `pulls` ein (zieht ihn ein anderes Geschoss stärker, gilt der stärkere). Ohne Sog und als
+## Splitter nichts.
+static func pull_in_crowd(
+	flight: FireballFlight,
+	enemies: Array[TargetCandidate],
+	delta_ms: float,
+	pulls: Dictionary[String, Vector2]
+) -> void:
+	var course := flight.rune_course
+	if course == null or not course.has_pull() or flight.is_shard():
+		return
+	var direction := flight.velocity.normalized()
+	if direction.is_zero_approx():
+		return
+	var step := course.pull_speed_px_per_s * delta_ms / 1000.0
+	for enemy in enemies:
+		if flight.has_struck(enemy.id):
+			continue
+		var offset := enemy.position - flight.position
+		var along := offset.dot(direction)
+		if offset.length() > course.pull_radius_px + enemy.radius or along < -enemy.radius:
+			continue
+		var across := offset - direction * along
+		var distance := across.length()
+		if distance <= 0.001:
+			continue
+		var push := -across / distance * minf(step, distance)
+		if not pulls.has(enemy.id) or pulls[enemy.id].length() < push.length():
+			pulls[enemy.id] = push
+
+
+## Sog im Boss-Kampf: Boss und Diener stehen fest; das Geschoss trifft sie stattdessen, wenn sie
+## höchstens um den Umkreis des Sogs neben seiner Bahn liegen. Das erste solche Ziel auf seinem Weg;
+## `null` ohne Sog oder ohne Ziel. Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
+static func find_pulled_target(
+	flight: FireballFlight, targets: Array[CombatTarget], hit_radius: float
+) -> CombatTarget:
+	var course := flight.rune_course
+	if course == null or not course.has_pull():
+		return null
+	var pullable: Array[CombatTarget] = []
+	for target in targets:
+		if target.kind == CombatTarget.Kind.BOSS or target.kind == CombatTarget.Kind.ADD:
+			pullable.append(target)
+	return flight.find_first_target(pullable, hit_radius + course.pull_radius_px)
 
 
 ## Abpraller: Hat das Geschoss den Bereich `area` verlassen, fliegt es weiter nach außen und darf es

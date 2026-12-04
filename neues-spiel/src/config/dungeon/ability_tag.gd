@@ -22,6 +22,9 @@ enum Tag {
 	CHANNEL = 256,
 	## Begleiter, die von selbst angreifen (Glutgeister, PRD Zauber, Auslöser, Runenwörter 4.3).
 	COMPANION = 512,
+	## Fallen, die liegen und bei Berührung zünden (Runenmine, PRD Zauber, Auslöser, Runenwörter
+	## 4.4).
+	TRAP = 1024,
 }
 
 

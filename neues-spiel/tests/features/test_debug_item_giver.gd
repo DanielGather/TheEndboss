@@ -120,8 +120,9 @@ func test_every_staff_and_every_rune_has_a_button() -> void:
 	# 4 Fertigkeits-Runen (Feuerball, Kettenblitz, Pulsschlag, Frostlanze) und 24 Unterstützungs-Runen
 	# (mit den zwei Wechsel-Runen und den 15 für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
 	# Seit PRD Zauber, Auslöser, Runenwörter 4.2 und 4.6 (Etappe 2): Glutstrahl, Bündelung, Streulicht.
-	# Seit Etappe 3: Glutgeister, Rudel, Opferglut.
-	assert_eq(rune_texts.size(), 6 + 28 * 3)
+	# Seit Etappe 3: Glutgeister, Rudel, Opferglut; seit Etappe 4: Runenmine, Kettenzündung, Sog,
+	# Zeitzünder.
+	assert_eq(rune_texts.size(), 7 + 31 * 3)
 	assert_true(rune_texts.has("[Rune] +3 Frostwechsel (Stufe 1)"))
 	assert_true(rune_texts.has("[Rune] +3 Gabelblitz (Stufe 3)"))
 	assert_true(rune_texts.has("[Rune] +3 Durchbohren (Stufe 2)"))

@@ -157,7 +157,9 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 	# seit PRD Zauber, Auslöser, Runenwörter 4.1 drei (Frostlanze).
 	# Seit Etappe 2 der Glutstrahl und die Kanal-Runen Bündelung und Streulicht, seit Etappe 3 die
 	# Glutgeister (aus dem Friedhof) und die Begleiter-Runen Rudel und Opferglut.
-	assert_eq(hidden.size(), 33)
+	# Seit Etappe 4 Kettenzündung, Sog und Zeitzünder (die Runenmine hat keine Quelle, sie liegt beim
+	# Händler offen).
+	assert_eq(hidden.size(), 36)
 	assert_true(hidden.has("Glutgeister"))
 	assert_true(hidden.has("Kettenblitz"))
 	assert_true(hidden.has("Frostlanze"))
@@ -188,7 +190,7 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 31)
+	assert_eq(hidden.size(), 34)
 
 
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: Eine Fertigkeits-Rune zählt als gefunden, sobald sie
@@ -220,7 +222,9 @@ func test_a_skill_rune_once_owned_or_socketed_is_no_longer_hidden() -> void:
 func test_every_skill_rune_has_its_own_section_with_numbers_from_the_configs() -> void:
 	var sections := RuneInfoBuilder.build(_content)
 
-	var expected_fitting := {"Feuerball": 15, "Kettenblitz": 11, "Pulsschlag": 14}
+	# Seit Etappe 4 passen Sog und Zeitzünder zum Feuerball; die Runenmine nimmt die Flächen-Runen,
+	# Kettenzündung und die Runen für alle.
+	var expected_fitting := {"Feuerball": 17, "Kettenblitz": 11, "Pulsschlag": 14, "Runenmine": 15}
 	for skill_name: String in expected_fitting:
 		var section := _find(sections, skill_name)
 		assert_not_null(section, skill_name)
@@ -232,6 +236,12 @@ func test_every_skill_rune_has_its_own_section_with_numbers_from_the_configs() -
 			text, "Passende Unterstützungs-Runen (%d): " % expected_fitting[skill_name]
 		)
 		assert_false(text.contains("{"), "kein offener Platzhalter: " + skill_name)
+	var mine := "\n".join(_texts(_find(sections, "Runenmine")))
+	assert_string_contains(mine, "Alle 1,6 s legst du eine Mine")
+	assert_string_contains(mine, "höchstens 6 zugleich")
+	assert_string_contains(mine, "250 % deines Angriffsschadens an jedem Gegner im Umkreis 110")
+	assert_string_contains(mine, "höchstens 350 weit")
+	assert_string_contains(mine, "von selbst nach 4 s")
 	var chain := "\n".join(_texts(_find(sections, "Kettenblitz")))
 	assert_string_contains(chain, "springt zu 3 weiteren Gegnern im Umkreis von 200")
 	assert_string_contains(chain, "jeder Sprung macht 75 % des vorigen")

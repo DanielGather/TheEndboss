@@ -41,8 +41,9 @@ func test_the_config_has_the_start_values_of_the_prd() -> void:
 	assert_almost_eq(drops.bronze_chance, 0.0, 0.0001)
 	assert_almost_eq(drops.boss_chance, 0.35, 0.0001)
 	assert_eq(drops.boss_higher_level_from_tier, 3)
+	# Seit PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 4) mit Sog und Zeitzünder.
 	assert_eq(
-		drops.weights.size(), 26, "seit PRD Kettenblitz/Pulsschlag 6 mit den Runen der Zauber"
+		drops.weights.size(), 28, "seit PRD Kettenblitz/Pulsschlag 6 mit den Runen der Zauber"
 	)
 
 
@@ -60,7 +61,7 @@ func test_a_chest_rune_is_a_level_one_support_rune_and_drops_by_its_weight() -> 
 		if not item_id.is_empty():
 			counts[item_id] = counts.get(item_id, 0) + 1
 
-	assert_eq(counts.size(), 26)
+	assert_eq(counts.size(), 28)
 	var total := 0
 	for item_id in counts:
 		total += counts[item_id]

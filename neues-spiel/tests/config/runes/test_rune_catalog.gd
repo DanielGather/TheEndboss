@@ -35,6 +35,10 @@ const SUPPORT_IDS: Array[StringName] = [
 	# Etappe 3: die Begleiter-Runen.
 	&"pack",
 	&"burnout",
+	# Etappe 4: die Fallen-Rune und zwei Geschoss-Runen.
+	&"chain_fuse",
+	&"pull",
+	&"delayed_blast",
 ]
 ## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7), für Flächen und
 ## Auren (Etappe 8) und die Tausch-Runen (Etappe 9): Sie zählen vorerst nicht zur Spielerstärke und
@@ -55,6 +59,9 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 	&"cold_precision",
 	&"all_on_crit",
 	&"life_spring",
+	# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 4): Sog und Zeitzünder.
+	&"pull",
+	&"delayed_blast",
 ]
 ## Die Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6, Etappe 2): Sie zählen nicht zur
 ## Spielerstärke und fallen halb so oft wie die übrigen Runen der Zauber (Gewicht 0,3), damit ein
@@ -63,7 +70,8 @@ const CHANNEL_RUNE_IDS: Array[StringName] = [&"focus_beam", &"split_beam"]
 ## Die Begleiter-Runen (Etappe 3): Sie zählen nicht zur Spielerstärke und fallen nicht aus Truhen
 ## (ein Gewicht, das sich lohnt, drückte `test_rune_drop` unter seine Grenze); es gibt sie beim
 ## Händler.
-const COMPANION_RUNE_IDS: Array[StringName] = [&"pack", &"burnout"]
+## Ebenso die Fallen-Rune Kettenzündung (Etappe 4).
+const COMPANION_RUNE_IDS: Array[StringName] = [&"pack", &"burnout", &"chain_fuse"]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
 
@@ -109,7 +117,7 @@ func test_there_is_one_skill_rune_for_the_start_ability() -> void:
 # PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
 # Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
 func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
-	assert_eq(_catalog.skill_runes.size(), 6)
+	assert_eq(_catalog.skill_runes.size(), 7)
 	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
 	assert_not_null(skill_rune)
 	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
@@ -330,6 +338,7 @@ func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
 		"skill_rune_frost_lance",
 		"skill_rune_ember_beam",
 		"skill_rune_ember_spirits",
+		"skill_rune_rune_mine",
 	]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:

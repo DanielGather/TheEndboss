@@ -109,6 +109,16 @@ static func from_ember_spirits(
 	return info
 
 
+## Die Runenmine als Start-Zauber: Schaden einer Explosion, der Takt des Legens und der Umkreis der
+## Explosion mit Wirkungsbereich und Flächen-Runen.
+static func from_rune_mine(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, explosion_radius: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.RUNE_MINE, stats, cooldown_state)
+	info.radius_px = explosion_radius
+	return info
+
+
 ## Der Pulsschlag als Start-Zauber: Schaden in der Mitte und der Radius mit Wirkungsbereich.
 static func from_pulse(
 	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, pulse_radius: float

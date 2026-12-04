@@ -56,6 +56,8 @@ var _casting: SpecializationCasting = SpecializationCasting.create(null)
 ## gezielt wird und ob `fire` seit dem letzten Frame gehalten wurde (`try_cast_at`).
 var _beam_view: EmberBeamView = null
 var _spirits_view: EmberSpiritsView = null
+## Die vorläufige Optik der Runenmine (`null` bei jedem anderen Zauber).
+var _mines_view: RuneMineView = null
 var _held_aim: Vector2 = Vector2.ZERO
 var _is_fire_held: bool = false
 
@@ -90,6 +92,9 @@ static func create(
 	if caster._spell is EmberSpiritsArenaSpell:
 		caster._spirits_view = EmberSpiritsView.create(content.dungeon.abilities.ember_spirits)
 		caster.add_child(caster._spirits_view)
+	if caster._spell is RuneMineArenaSpell:
+		caster._mines_view = RuneMineView.create(content.dungeon.abilities.rune_mine)
+		caster.add_child(caster._mines_view)
 	if caster._spell is InstantArenaSpell:
 		caster._ground_view = EmberPuddlesView.new()
 		caster._ground_view.uses_arena_depth = true
@@ -118,13 +123,16 @@ func attach(boss: BossCharacter, actives: ArtworkActives, vitals: PlayerVitals =
 	_put_ground_below_bodies()
 
 
-## Die Meisterschaften an Würfe, Feuerbälle (Geschosse, Flächen) und Puls (Flächen).
+## Die Meisterschaften an Würfe, Feuerbälle (Geschosse, Flächen), Puls und Minen (Flächen).
 func _give_specialization(specialization: SpecializationRules) -> void:
 	_casting = SpecializationCasting.create(specialization.casting)
 	_weapon.get_volley().specialization = specialization
 	var pulse := _spell as PulseArenaSpell
 	if pulse != null:
 		pulse.specialization = specialization.area
+	var mines := _spell as RuneMineArenaSpell
+	if mines != null:
+		mines.specialization = specialization.area
 
 
 ## Ein eigener Treffer des Zaubers (Meisterschaft „Geduld“).
@@ -250,6 +258,7 @@ func advance(
 	_lead_spirits(delta_ms, targets)
 	_echoes.advance(delta_ms)
 	_release_strikes(targets)
+	_tend_mines(delta_ms, targets)
 	var instant := _spell as InstantArenaSpell
 	if instant == null:
 		return [] as Array[BossConditions.BurnTick]
@@ -329,6 +338,10 @@ static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 		DungeonAbility.Id.EMBER_SPIRITS:
 			return EmberSpiritsArenaSpell.create(
 				abilities.ember_spirits, _create_boost(abilities.ember_spirits)
+			)
+		DungeonAbility.Id.RUNE_MINE:
+			return RuneMineArenaSpell.create(
+				abilities.rune_mine, _create_boost(abilities.rune_mine)
 			)
 	return FireballArenaSpell.create(weapon.get_volley())
 
@@ -428,6 +441,28 @@ func _lead_spirits(delta_ms: float, targets: Array[CombatTarget]) -> void:
 		spirits.take_strike_points(),
 		spirits.take_burst_points()
 	)
+
+
+## Ein Frame der Runenmine (PRD Zauber, Auslöser, Runenwörter 4.4): Minen werden scharf und zünden
+## bei Berührung durch Boss oder Diener oder von selbst. Der erste Einschlag eines Frames ist ein
+## Treffer, die übrigen sind Effekt-Treffer (Boss-Mechaniken je Treffer zählen sie einmal).
+func _tend_mines(delta_ms: float, targets: Array[CombatTarget]) -> void:
+	var mines := _spell as RuneMineArenaSpell
+	if mines == null:
+		return
+	_emit_impacts(mines.tend(delta_ms, targets), targets)
+	_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
+
+
+## Meldet Einschläge: ein erneuter (`is_repeat`) als Effekt-Treffer mit vollem Lebensraub, sonst
+## als Treffer.
+func _emit_impacts(impacts: Array[SpellImpact], targets: Array[CombatTarget]) -> void:
+	for impact in impacts:
+		var target_id := targets[impact.target_index].target_id
+		if impact.is_repeat:
+			effect_hit_registered.emit(impact.position, impact.damage_roll, 1.0, target_id)
+		else:
+			hit_registered.emit(impact.position, impact.damage_roll, target_id)
 
 
 ## Die freigegebenen Würfe eines Zaubers ohne Flug treffen jetzt (`targets` leer: ins Leere). Jeder

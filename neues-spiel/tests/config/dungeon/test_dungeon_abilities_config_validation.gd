@@ -13,6 +13,7 @@ const PULSE_PATH: String = "res://src/config/dungeon/pulse_config.tres"
 const FROST_LANCE_PATH: String = "res://src/config/dungeon/frost_lance_config.tres"
 const EMBER_BEAM_PATH: String = "res://src/config/dungeon/ember_beam_config.tres"
 const EMBER_SPIRITS_PATH: String = "res://src/config/dungeon/ember_spirits_config.tres"
+const RUNE_MINE_PATH: String = "res://src/config/dungeon/rune_mine_config.tres"
 
 
 func _build_option(option_id: String, required_id: String = "") -> AbilityUpgradeOption:
@@ -39,6 +40,7 @@ func _build_config() -> DungeonAbilitiesConfig:
 	config.frost_lance = load(FROST_LANCE_PATH) as FrostLanceConfig
 	config.ember_beam = load(EMBER_BEAM_PATH) as EmberBeamConfig
 	config.ember_spirits = load(EMBER_SPIRITS_PATH) as EmberSpiritsConfig
+	config.rune_mine = load(RUNE_MINE_PATH) as RuneMineConfig
 	config.upgrades = [_build_option("a"), _build_option("b", "a")] as Array[AbilityUpgradeOption]
 	return config
 

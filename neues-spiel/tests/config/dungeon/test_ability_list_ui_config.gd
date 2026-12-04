@@ -20,6 +20,7 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.frost_lance = _display("Frostlanze")
 	config.ember_beam = _display("Glutstrahl")
 	config.ember_spirits = _display("Glutgeister")
+	config.rune_mine = _display("Runenmine")
 	return config
 
 

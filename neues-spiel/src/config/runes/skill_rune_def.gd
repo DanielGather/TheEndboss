@@ -25,7 +25,8 @@ extends Resource
 ## Pulsschlag {radius}, {edge_percent}; Frostlanze {speed}, {pierce}, {chill_factor},
 ## {shatter_percent}, {shatter_radius}; Glutstrahl {tick} (ms), {heat_step} (s), {heat_percent},
 ## {heat_max}, {slow_percent}, {beam_length}; Glutgeister {spirits}, {lifetime} (s), {reform} (s),
-## {arena_range}, {command_percent}.
+## {arena_range}, {command_percent}; Runenmine {max_mines}, {arm} (s), {mine_radius},
+## {throw_range}, {fuse} (s).
 @export_multiline var dungeon_text: String = ""
 ## Wie sich der Zauber im Boss-Kampf verhält; dieselben Platzhalter.
 @export_multiline var boss_text: String = ""

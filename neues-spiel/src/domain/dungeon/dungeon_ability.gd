@@ -32,6 +32,9 @@ enum Id {
 	## Ein Start-Zauber der Fertigkeits-Rune Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3);
 	## keine Karte schaltet ihn frei.
 	EMBER_SPIRITS,
+	## Ein Start-Zauber der Fertigkeits-Rune Runenmine (PRD Zauber, Auslöser, Runenwörter 4.4);
+	## keine Karte schaltet ihn frei.
+	RUNE_MINE,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden
@@ -47,11 +50,13 @@ const START_SPELL_SOURCES: Dictionary[Id, StringName] = {
 	Id.FROST_LANCE: AbilityHit.SOURCE_FROST_LANCE,
 	Id.EMBER_BEAM: AbilityHit.SOURCE_EMBER_BEAM,
 	Id.EMBER_SPIRITS: AbilityHit.SOURCE_EMBER_SPIRITS,
+	Id.RUNE_MINE: AbilityHit.SOURCE_RUNE_MINE,
 }
 
 
 ## Taugt diese Fähigkeit als Start-Zauber (die Fertigkeits-Rune im Stab, PRD Kettenblitz 4.1)? Der
-## Feuerball, der Kettenblitz, der Pulsschlag, die Frostlanze, der Glutstrahl und die Glutgeister.
+## Feuerball, der Kettenblitz, der Pulsschlag, die Frostlanze, der Glutstrahl, die Glutgeister und
+## die Runenmine.
 ## Karten mit `AbilityUpgradeOption.Scope.START_SPELL` gelten für jede Fähigkeit, für die das
 ## stimmt: Ein Lauf hat genau einen Start-Zauber. `SkillRuneDef.validate` lässt nur solche
 ## Fähigkeiten zu.

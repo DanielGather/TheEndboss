@@ -17,6 +17,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/area_pulse_ability.gd",  # Feuerwelle, Flammenmantel (Tags)
 	"res://src/domain/dungeon/chain_lightning_start_spell.gd",  # Kettenblitz (Element der Werte)
 	"res://src/domain/dungeon/corpse_explosions.gd",  # Flammenmantel (Tags)
+	"res://src/domain/dungeon/dungeon_fireball_shots.gd",  # Zeitzünder: des Geschosses; Sog: ohne
 	"res://src/domain/dungeon/dungeon_hit_applier.gd",  # Elementgeprägt: gewürfeltes Element
 	"res://src/domain/dungeon/dungeon_rule_effects.gd",  # Feuertod: Feuer, Donnerschlag: Blitz
 	"res://src/domain/dungeon/ember_puddle_field.gd",  # Feuer; Boden von Verweilen: des Zaubers
@@ -28,6 +29,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/meteor_shower_ability.gd",  # Meteore (Tags)
 	"res://src/domain/dungeon/phoenix_revive.gd",  # Feuer
 	"res://src/domain/dungeon/pulse_start_spell.gd",  # Pulsschlag (Element der Werte)
+	"res://src/domain/dungeon/rune_mine_start_spell.gd",  # Runenmine (Element der Werte)
 	"res://src/domain/dungeon/spark_field.gd",  # Feuer
 	"res://src/domain/dungeon/unlocked_abilities.gd",  # Glutrüstung, Glutbeben-Ring (Tags)
 	"res://src/domain/relics/ash_fields.gd",  # Feuer

@@ -33,6 +33,8 @@ extends Resource
 @export var ember_beam: EmberBeamConfig
 ## Die Glutgeister, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.3).
 @export var ember_spirits: EmberSpiritsConfig
+## Die Runenmine, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.4).
+@export var rune_mine: RuneMineConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -55,6 +57,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.FROST_LANCE: frost_lance.traits.tags,
 		DungeonAbility.Id.EMBER_BEAM: ember_beam.traits.tags,
 		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits.traits.tags,
+		DungeonAbility.Id.RUNE_MINE: rune_mine.traits.tags,
 	}
 
 
@@ -68,6 +71,7 @@ func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
 		DungeonAbility.Id.FROST_LANCE: frost_lance,
 		DungeonAbility.Id.EMBER_BEAM: ember_beam,
 		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits,
+		DungeonAbility.Id.RUNE_MINE: rune_mine,
 	}
 	return defs.get(ability_id)
 
@@ -132,6 +136,10 @@ func validate() -> Array[String]:
 		problems.append("ember_spirits fehlt.")
 	else:
 		_append_prefixed(problems, "ember_spirits", ember_spirits.validate())
+	if rune_mine == null:
+		problems.append("rune_mine fehlt.")
+	else:
+		_append_prefixed(problems, "rune_mine", rune_mine.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

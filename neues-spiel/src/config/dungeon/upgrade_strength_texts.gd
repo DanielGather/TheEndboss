@@ -134,6 +134,16 @@ var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {per
 	"Geister erlöschen nach {seconds} s und explodieren mit {percent} % eines Treffers "
 	+ "im Umkreis {radius}"
 )
+## Kettenzündung; Platzhalter `{radius}` (Umkreis) und `{percent}` (Zuschlag der so gezündeten).
+@export
+var chain_fuse_format: String = "Zündet Minen im Umkreis {radius}, diese +{percent} % Schaden"
+## Sog; Platzhalter `{radius}` (Umkreis) und `{percent}` (weniger Tempo).
+@export
+var projectile_pull_format: String = "Zieht Gegner im Umkreis {radius} heran, −{percent} % Tempo"
+## Zeitzünder; Platzhalter `{seconds}` (Verzögerung), `{percent}` (Schaden) und `{radius}`
+## (Umkreis der Explosion).
+@export
+var delayed_blast_format: String = "Explodiert nach {seconds} s: {percent} %, Umkreis {radius}"
 ## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
 @export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
 ## Verweilen; Platzhalter `{seconds}` (wie lange der Boden brennt) und `{percent}` (Anteil des
@@ -672,6 +682,31 @@ func describe_split_beam(extra_targets: int, damage_percent: float) -> String:
 	)
 
 
+func describe_chain_fuse(radius_px: float, bonus_percent: float) -> String:
+	return chain_fuse_format.format(
+		{"radius": format_number(radius_px), "percent": format_number(bonus_percent)}
+	)
+
+
+func describe_projectile_pull(radius_px: float, speed_price_percent: float) -> String:
+	return projectile_pull_format.format(
+		{"radius": format_number(radius_px), "percent": format_number(speed_price_percent)}
+	)
+
+
+func describe_delayed_blast(delay_ms: float, damage_percent: float, radius_px: float) -> String:
+	return (
+		delayed_blast_format
+		. format(
+			{
+				"seconds": format_number(delay_ms / 1000.0),
+				"percent": format_number(damage_percent),
+				"radius": format_number(radius_px),
+			}
+		)
+	)
+
+
 func describe_pack(extra_spirits: int) -> String:
 	return pack_format.format({"count": str(extra_spirits)})
 
@@ -806,6 +841,9 @@ func validate() -> Array[String]:
 		"beam_focus_format": PackedStringArray(["percent", "price"]),
 		"split_beam_format": PackedStringArray(["count", "percent"]),
 		"pack_format": PackedStringArray(["count"]),
+		"chain_fuse_format": PackedStringArray(["radius", "percent"]),
+		"projectile_pull_format": PackedStringArray(["radius", "percent"]),
+		"delayed_blast_format": PackedStringArray(["seconds", "percent", "radius"]),
 		"burnout_format": PackedStringArray(["seconds", "percent", "radius"]),
 		"lingering_format": PackedStringArray(["seconds", "percent"]),
 		"pull_format": PackedStringArray(["distance"]),

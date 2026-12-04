@@ -156,6 +156,7 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 	var lance := abilities.frost_lance
 	var beam := abilities.ember_beam
 	var spirits := abilities.ember_spirits
+	var mine := abilities.rune_mine
 	return {
 		"cooldown": RuneTexts.format_number(spell.base_cooldown_ms / 1000.0),
 		"damage_percent": str(roundi(spell.base_damage_factor * RuneTexts.PERCENT)),
@@ -183,6 +184,11 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 		"reform": RuneTexts.format_number(spirits.reform_ms / 1000.0),
 		"arena_range": str(roundi(spirits.arena_range_px)),
 		"command_percent": RuneTexts.format_number(spirits.command_damage_bonus_percent),
+		"max_mines": str(mine.max_mines),
+		"arm": RuneTexts.format_number(mine.arm_ms / 1000.0),
+		"mine_radius": str(roundi(mine.explosion_radius_px)),
+		"throw_range": str(roundi(mine.base_range_px)),
+		"fuse": RuneTexts.format_number(mine.arena_fuse_ms / 1000.0),
 	}
 
 

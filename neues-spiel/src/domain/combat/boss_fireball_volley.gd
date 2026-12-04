@@ -30,6 +30,8 @@ var _attack: FireballAttack = null
 var _pattern: CastPattern = CastPattern.new()
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
+## Zeitzünder: Feuerbälle, die in ihrem ersten Ziel stecken und gleich explodieren.
+var _charges: DelayedBlastCharges = DelayedBlastCharges.new()
 ## Stabeigenschaft Seelenernte: Jeder Treffer gibt einen Stapel mit mehr Schaden.
 var _soul_harvest: SoulHarvestStacks = SoulHarvestStacks.create(null)
 
@@ -154,9 +156,10 @@ func advance_in(
 	for flight in _flights:
 		ProjectileCourse.seek_in_arena(flight, targets, delta_ms)
 		flight.advance(delta_ms / 1000.0)
-		var struck := flight.find_first_target(
-			targets, config.hit_radius * flight.get_size_growth()
-		)
+		var hit_radius := config.hit_radius * flight.get_size_growth()
+		var struck := flight.find_first_target(targets, hit_radius)
+		if struck == null:
+			struck = ProjectileCourse.find_pulled_target(flight, targets, hit_radius)
 		if struck != null:
 			if _resolve_hit(flight, struck, targets, step):
 				still_flying.append(flight)
@@ -172,6 +175,7 @@ func advance_in(
 			continue
 		_resolve_miss(flight, play_rect, step)
 	_flights = still_flying
+	_explode_charges(delta_ms, targets, step)
 	return step
 
 
@@ -194,6 +198,16 @@ func _resolve_hit(
 	var first_target_factor := 1.0
 	if flight.specialization != null and not flight.has_struck_a_target():
 		first_target_factor = flight.specialization.projectile.get_first_target_factor()
+	var course := flight.rune_course
+	if course != null and course.has_delayed_blast():
+		var damage := flight.damage_roll.damage * first_target_factor
+		_charges.add(
+			flight,
+			str(struck.target_id),
+			struck.hitbox.center,
+			damage * course.delayed_blast_percent / 100.0
+		)
+		return false
 	var pierces := flight.pierce_hits_remaining > 0 and struck.kind != CombatTarget.Kind.CAGE
 	if pierces:
 		flight.pierce_hits_remaining -= 1
@@ -246,6 +260,45 @@ func _report_hit(
 			flight.explosion_lifesteal_coefficient,
 			target.target_id
 		)
+
+
+## Zeitzünder: Die Ladungen wandern mit ihren Zielen; fällige explodieren. Das Ziel, in dem eine
+## steckte, bekommt einen Treffer (er zählt für Boss-Mechaniken und gibt einen Stapel der
+## Seelenernte; beim zweiten Feuerball des Zwillingsfeuers ein Effekt-Treffer), Boss und Diener im
+## Umkreis Effekt-Treffer mit dem Lebensraub der Explosion. Ist das Ziel weg, explodiert sie, wo es
+## zuletzt war, nur mit Effekt-Treffern. Käfigwand, Siegel und Kristalle trifft nur eine Ladung,
+## die in ihnen steckt.
+func _explode_charges(
+	delta_ms: float, targets: Array[CombatTarget], step: BossFireballVolleyStep
+) -> void:
+	if _charges.is_empty():
+		return
+	var centers: Dictionary[String, Vector2] = {}
+	for target in targets:
+		centers[str(target.target_id)] = target.hitbox.center
+	for charge in _charges.advance(delta_ms, centers):
+		var flight := charge.flight
+		step.add_impact(charge.position)
+		for target in targets:
+			var is_stuck := str(target.target_id) == charge.target_key
+			if is_stuck and not flight.is_twin:
+				step.add_hit(charge.position, charge.damage_roll, target.target_id)
+				_soul_harvest.add()
+				continue
+			if not is_stuck and not _is_in_blast(charge, target):
+				continue
+			var lifesteal := (
+				flight.lifesteal_coefficient if is_stuck else flight.explosion_lifesteal_coefficient
+			)
+			step.add_effect_hit(charge.position, charge.damage_roll, lifesteal, target.target_id)
+
+
+## Liegt das Ziel im Umkreis der Explosion (Boss oder Diener, sein Kreis ragt hinein)?
+static func _is_in_blast(charge: DelayedBlastCharges.Charge, target: CombatTarget) -> bool:
+	if target.kind != CombatTarget.Kind.BOSS and target.kind != CombatTarget.Kind.ADD:
+		return false
+	var reach := charge.radius_px + target.hitbox.radius
+	return charge.position.distance_to(target.hitbox.center) <= reach
 
 
 ## Die Arena verlassen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten Feuerball des

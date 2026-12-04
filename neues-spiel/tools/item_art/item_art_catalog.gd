@@ -71,6 +71,9 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"split_beam",
 	"pack",
 	"burnout",
+	"chain_fuse",
+	"pull",
+	"delayed_blast",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -345,6 +348,15 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 			"ember_spirits",
 			0
 		),
+		# Runenmine (PRD Zauber, Auslöser, Runenwörter 4.4): die Akzentfarbe ihrer Rune
+		# (Bernsteinrot).
+		ItemArtEntry.create_rune(
+			"skill_rune_rune_mine",
+			Color(0.85, 0.3, 0.15),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"rune_mine",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):
@@ -426,6 +438,14 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.9, 0.5, 0.42)
 		"burnout":
 			return Color(1.0, 0.32, 0.18)
+		# Fallen- und Geschoss-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Lunten-Gelb,
+		# Sog-Türkis und Zünder-Kupfer.
+		"chain_fuse":
+			return Color(1.0, 0.72, 0.25)
+		"pull":
+			return Color(0.4, 0.78, 0.85)
+		"delayed_blast":
+			return Color(0.88, 0.5, 0.28)
 	return Color(0.5, 0.52, 0.58)
 
 

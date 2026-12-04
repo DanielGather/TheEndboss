@@ -32,7 +32,7 @@ func test_each_effect_is_explained_with_its_real_numbers() -> void:
 	var expected := _game_content.artwork_effect_pool.get_effect("twin_fire").describe()
 	# PRD Kettenblitz/Pulsschlag 4.4 (Etappe 10): Zwillingsfeuer hängt am Geschoss und sagt, womit es
 	# nicht wirkt.
-	var limit := "Wirkt nicht mit Kettenblitz, Pulsschlag, Glutstrahl, Glutgeister"
+	var limit := "Wirkt nicht mit Kettenblitz, Pulsschlag, Glutstrahl, Glutgeister, Runenmine"
 	assert_eq(twin_fire, [expected, limit] as Array[String])
 	assert_string_contains(expected, "Jeder 3. Feuerball")
 

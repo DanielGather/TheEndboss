@@ -31,7 +31,8 @@ const MAX_PERCENT: float = 200.0
 	"Blitz:64",
 	"Kette:128",
 	"Kanal:256",
-	"Begleiter:512"
+	"Begleiter:512",
+	"Falle:1024"
 )
 var affected_tags: int = 0
 

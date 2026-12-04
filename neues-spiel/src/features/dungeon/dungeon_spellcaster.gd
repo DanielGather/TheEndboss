@@ -20,7 +20,7 @@ extends RefCounted
 signal life_paid(hp: float, max_hp: float)
 
 ## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz,
-## Pulsschlag, Frostlanze, Glutstrahl oder Glutgeister).
+## Pulsschlag, Frostlanze, Glutstrahl, Glutgeister oder Runenmine).
 var spell: StartSpell
 
 var _view: DungeonFireball
@@ -41,6 +41,8 @@ var _ground_view: EmberPuddlesView = null
 var _beam_view: EmberBeamView = null
 ## Die vorläufige Optik der Glutgeister (`null` bei jedem anderen Zauber).
 var _spirits_view: EmberSpiritsView = null
+## Die vorläufige Optik der Runenmine (`null` bei jedem anderen Zauber).
+var _mines_view: RuneMineView = null
 ## Die Treffer der Zauber ohne Wurf aus `cast` (Takte des Glutstrahls, Stöße der Glutgeister);
 ## `advance` gibt sie mit den übrigen Treffern zurück.
 var _own_hits: Array[AbilityHit] = []
@@ -94,13 +96,14 @@ static func create(
 func switch_start_spell(ability_id: DungeonAbility.Id) -> void:
 	if spell != null and spell.get_ability_id() == ability_id:
 		return
-	for old_view: Node in [_fx, _ground_view, _beam_view, _spirits_view]:
+	for old_view: Node in [_fx, _ground_view, _beam_view, _spirits_view, _mines_view]:
 		if old_view != null:
 			old_view.queue_free()
 	_fx = null
 	_ground_view = null
 	_beam_view = null
 	_spirits_view = null
+	_mines_view = null
 	_own_hits.clear()
 	_player.channel_speed_factor = 1.0
 	_pending_strikes.clear()
@@ -126,12 +129,15 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 	if spell is EmberSpiritsStartSpell:
 		_spirits_view = EmberSpiritsView.create(_content.abilities.ember_spirits)
 		_view.add_child(_spirits_view)
+	if spell is RuneMineStartSpell:
+		_mines_view = RuneMineView.create(_content.abilities.rune_mine)
+		_view.add_child(_mines_view)
 	if _behaviors.actives != null:
 		_behaviors.actives.start_spell_source = spell.get_source_id()
 	_give_specialization()
 
 
-## Die Meisterschaften „Geschosse“ und „Flächen“ an die Feuerbälle und den Puls.
+## Die Meisterschaften „Geschosse“ und „Flächen“ an die Feuerbälle, den Puls und die Minen.
 func _give_specialization() -> void:
 	if _specialization == null:
 		return
@@ -139,6 +145,9 @@ func _give_specialization() -> void:
 	var pulse := spell as PulseStartSpell
 	if pulse != null:
 		pulse.specialization = _specialization.area
+	var mines := spell as RuneMineStartSpell
+	if mines != null:
+		mines.specialization = _specialization.area
 
 
 ## Die Werte des Start-Zaubers: Charakterwerte, gewählte Talente, dann die Upgrades des Laufs.
@@ -300,6 +309,10 @@ static func _create_start_spell(
 			return EmberSpiritsStartSpell.create(
 				content.abilities.ember_spirits, passive_tally.crit_shots_after_blink
 			)
+		DungeonAbility.Id.RUNE_MINE:
+			return RuneMineStartSpell.create(
+				content.abilities.rune_mine, passive_tally.crit_shots_after_blink
+			)
 	return FireballStartSpell.create(view.get_shots())
 
 
@@ -440,6 +453,9 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		var struck := instant.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
+	var mines := spell as RuneMineStartSpell
+	if mines != null:
+		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
 	return hits
 
 

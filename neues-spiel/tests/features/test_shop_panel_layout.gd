@@ -44,8 +44,9 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 	for group_index in 4:
 		sizes.append(panel.get_group_cards(group_index).size())
 	# Fähigkeiten: seit PRD Zauber, Auslöser, Runenwörter 4.1 mit der Fertigkeits-Rune Frostlanze.
-	# Seit Etappe 2 mit dem Glutstrahl, seit Etappe 3 mit den Glutgeistern, Rudel und Opferglut.
-	assert_eq(sizes, [3, 3, 1, 15] as Array[int])
+	# Seit Etappe 2 mit dem Glutstrahl, seit Etappe 3 mit den Glutgeistern, Rudel und Opferglut, seit
+	# Etappe 4 mit Runenmine und Kettenzündung.
+	assert_eq(sizes, [3, 3, 1, 17] as Array[int])
 
 
 func test_no_group_is_wider_than_three_cards() -> void:

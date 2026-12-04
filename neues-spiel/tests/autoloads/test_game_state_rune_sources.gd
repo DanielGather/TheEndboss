@@ -55,6 +55,8 @@ func test_the_shop_sells_eight_level_one_runes_and_the_skill_runes() -> void:
 			# Truhen fallen.
 			"rune_pack_1": 120,
 			"rune_burnout_1": 120,
+			# Etappe 4: die Fallen-Rune, die nicht aus Truhen fällt.
+			"rune_chain_fuse_1": 120,
 			"skill_rune_chain_lightning": 300,
 			"skill_rune_pulse": 300,
 			# PRD Zauber, Auslöser, Runenwörter 4.1 (Etappe 1): die Frostlanze.
@@ -63,6 +65,8 @@ func test_the_shop_sells_eight_level_one_runes_and_the_skill_runes() -> void:
 			"skill_rune_ember_beam": 300,
 			# Etappe 3: die Glutgeister.
 			"skill_rune_ember_spirits": 300,
+			# Etappe 4: die Runenmine (PRD 4.7: nur beim Händler, 600 Gold).
+			"skill_rune_rune_mine": 600,
 		}
 	)
 

@@ -50,6 +50,8 @@ func _draw() -> void:
 			_draw_ember_beam(edge)
 		DungeonAbility.Id.EMBER_SPIRITS:
 			_draw_ember_spirits(edge)
+		DungeonAbility.Id.RUNE_MINE:
+			_draw_rune_mine(edge)
 
 
 ## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
@@ -100,6 +102,19 @@ func _draw_ember_spirits(edge: float) -> void:
 		draw_line(spirit * edge, tail * edge, _color, 0.07 * edge, true)
 		draw_circle(spirit * edge, 0.13 * edge, _color)
 		draw_circle(spirit * edge, 0.06 * edge, _color.lightened(0.6))
+
+
+## Ein Runenzeichen am Boden: ein Ring mit Kreuz und hellem Kern.
+func _draw_rune_mine(edge: float) -> void:
+	var center := Vector2(0.5, 0.56) * edge
+	draw_arc(center, 0.3 * edge, 0.0, TAU, 24, _color, 0.07 * edge, true)
+	draw_line(
+		center + Vector2(-0.3, 0.0) * edge, center + Vector2(0.3, 0.0) * edge, _color, 0.05 * edge
+	)
+	draw_line(
+		center + Vector2(0.0, -0.3) * edge, center + Vector2(0.0, 0.3) * edge, _color, 0.05 * edge
+	)
+	draw_circle(center, 0.1 * edge, _color.lightened(0.6))
 
 
 ## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.

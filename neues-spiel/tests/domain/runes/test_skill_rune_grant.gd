@@ -38,6 +38,7 @@ func test_skill_runes_come_from_the_first_victory_over_their_boss() -> void:
 		&"frost_lance": "soul_shepherd",
 		&"ember_beam": "archivist",
 		&"ember_spirits": "",
+		&"rune_mine": "",
 	}
 	assert_eq(sources, expected)
 

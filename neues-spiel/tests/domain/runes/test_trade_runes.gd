@@ -124,10 +124,11 @@ func test_the_trade_runes_fit_every_spell_and_life_spring_only_areas() -> void:
 		assert_eq(_loadout([[rune_id, 1]]).get_active_runes().size(), 1, rune_id)
 		assert_eq(fits_fireball, rune_id != &"life_spring", rune_id)
 		assert_eq(fits_chain, rune_id != &"life_spring", rune_id)
-	# PRD 6: Feuerball 15, Kettenblitz 11, Pulsschlag 14 passende Unterstützungs-Runen.
+	# PRD 6: Feuerball 15, Kettenblitz 11, Pulsschlag 14 passende Unterstützungs-Runen; seit PRD
+	# Zauber, Auslöser, Runenwörter 4.6 (Etappe 4) passen Sog und Zeitzünder zum Feuerball (17).
 	var abilities := _content.dungeon.abilities
 	var expected: Dictionary[int, int] = {
-		abilities.fireball.traits.tags: 15,
+		abilities.fireball.traits.tags: 17,
 		abilities.chain_lightning.traits.tags: 11,
 		abilities.pulse.traits.tags: 14,
 	}

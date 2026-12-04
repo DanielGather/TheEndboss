@@ -19,6 +19,7 @@ const PULSE_PATH: String = "res://src/config/dungeon/pulse_config.tres"
 const FROST_LANCE_PATH: String = "res://src/config/dungeon/frost_lance_config.tres"
 const EMBER_BEAM_PATH: String = "res://src/config/dungeon/ember_beam_config.tres"
 const EMBER_SPIRITS_PATH: String = "res://src/config/dungeon/ember_spirits_config.tres"
+const RUNE_MINE_PATH: String = "res://src/config/dungeon/rune_mine_config.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -35,6 +36,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.frost_lance = load(FROST_LANCE_PATH) as FrostLanceConfig
 	abilities.ember_beam = load(EMBER_BEAM_PATH) as EmberBeamConfig
 	abilities.ember_spirits = load(EMBER_SPIRITS_PATH) as EmberSpiritsConfig
+	abilities.rune_mine = load(RUNE_MINE_PATH) as RuneMineConfig
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

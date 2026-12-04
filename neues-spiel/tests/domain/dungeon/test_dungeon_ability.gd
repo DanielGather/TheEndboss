@@ -7,7 +7,7 @@ extends GutTest
 
 func test_there_are_five_abilities_the_fire_storm_is_the_fusion() -> void:
 	# Dazu Kettenblitz und Pulsschlag als Start-Zauber (PRD Kettenblitz/Pulsschlag, Etappen 3 und 4).
-	assert_eq(DungeonAbility.Id.size(), 12)
+	assert_eq(DungeonAbility.Id.size(), 13)
 
 
 func test_the_base_ability_is_the_fireball() -> void:
@@ -24,6 +24,7 @@ func test_fireball_chain_lightning_pulse_and_frost_lance_can_be_the_start_spell(
 		DungeonAbility.Id.FROST_LANCE,
 		DungeonAbility.Id.EMBER_BEAM,
 		DungeonAbility.Id.EMBER_SPIRITS,
+		DungeonAbility.Id.RUNE_MINE,
 	]
 	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
 		assert_eq(

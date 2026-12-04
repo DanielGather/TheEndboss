@@ -50,11 +50,15 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		# Truhen fallen, und die Glutgeister (erst nach Stufe 5 im Friedhof).
 		["rune_pack_1", 1, 120, 0],
 		["rune_burnout_1", 1, 120, 0],
+		# Neu (Etappe 4): die Fallen-Rune, die nicht aus Truhen fällt, und die Runenmine (PRD 4.7:
+		# Händler, 600 Gold).
+		["rune_chain_fuse_1", 1, 120, 0],
 		["skill_rune_chain_lightning", 1, 300, 1],
 		["skill_rune_pulse", 1, 300, 1],
 		["skill_rune_frost_lance", 1, 300, 1],
 		["skill_rune_ember_beam", 1, 300, 1],
 		["skill_rune_ember_spirits", 1, 300, 1],
+		["skill_rune_rune_mine", 1, 600, 1],
 	]
 
 	var shown: Array = []

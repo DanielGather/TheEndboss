@@ -51,6 +51,10 @@ var _has_moved: bool = false
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
 var _puddles: EmberPuddleField = EmberPuddleField.new()
+## Zeitzünder: Geschosse, die in ihrem ersten Gegner stecken und gleich explodieren.
+var _charges: DelayedBlastCharges = DelayedBlastCharges.new()
+## Sog: der Zug je Gegner in diesem Schritt (Gegner-ID -> Verschiebung).
+var _pulls: Dictionary[String, Vector2] = {}
 ## Splitter, die in diesem Schritt entstanden sind; sie starten nach der Schleife.
 var _new_shards: Array[FireballFlight] = []
 ## Feuerbälle der Figur, die seit dem letzten Abholen nichts getroffen haben (`take_miss_count`).
@@ -248,10 +252,12 @@ func advance(
 		step.launched_flights.append_array(_new_shards)
 		_flights.append_array(_new_shards)
 		_new_shards = []
+	hits.append_array(_explode_charges(delta_ms, enemies, step))
 	hits.append_array(_puddles.advance(delta_ms, enemies))
 	for explosion_position in _puddles.take_explosions():
 		step.add_impact(explosion_position, Element.Kind.FIRE)
 	step.hits = AbilityHit.attribute_all(hits, source_id)
+	step.hits.append_array(_take_pulls())
 	return step
 
 
@@ -293,6 +299,7 @@ func _advance_flight(
 		flight.steer_toward(player_position)
 	FireballShatter.seek(flight, enemies, delta_ms)
 	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
+	ProjectileCourse.pull_in_crowd(flight, enemies, delta_ms, _pulls)
 	flight.advance(delta_ms / 1000.0)
 	_drop_trail(flight)
 	var is_caught := (
@@ -303,11 +310,7 @@ func _advance_flight(
 		return false
 	var strike := flight.strike_crowd(enemies, get_hit_radius(flight))
 	if strike != null:
-		hits.append_array(strike.hits)
-		_seed_puddle(flight, strike.hits[0].amount)
-		if flight.get_shatter_count() > 0:
-			_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
-			step.add_impact(flight.position, flight.element)
+		if _ends_at_strike(flight, strike, enemies, hits, step):
 			return false
 		if strike.ends_flight:
 			return _turn_back_or_end(flight, flight.position, step)
@@ -322,6 +325,97 @@ func _advance_flight(
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
 		return _turn_back_or_end(flight, flight.get_impact_position_in(world), step)
 	return true
+
+
+## Der Treffer eines Feuerballs: Er steckt (Zeitzünder) oder trifft (Treffer in `hits`, Pfütze) und
+## zerfällt vielleicht in Splitter. Gibt zurück, ob er damit endet (Einschlag an seiner Stelle).
+func _ends_at_strike(
+	flight: FireballFlight,
+	strike: CrowdStrike,
+	enemies: Array[TargetCandidate],
+	hits: Array[AbilityHit],
+	step: DungeonFireballStep
+) -> bool:
+	if _sticks(flight, strike, enemies):
+		step.add_impact(flight.position, flight.element)
+		return true
+	hits.append_array(strike.hits)
+	_seed_puddle(flight, strike.hits[0].amount)
+	if flight.get_shatter_count() <= 0:
+		return false
+	_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
+	step.add_impact(flight.position, flight.element)
+	return true
+
+
+## Zeitzünder: Hat das Geschoss die Rune (und ist kein Splitter), bleibt es im getroffenen Gegner
+## stecken, statt zu treffen (kein Durchschlag, keine Explosion, kein Zerfallen); die Ladung trägt
+## den Schaden seines Treffers mal den Anteil der Rune. Gibt zurück, ob es steckt.
+func _sticks(flight: FireballFlight, strike: CrowdStrike, enemies: Array[TargetCandidate]) -> bool:
+	if (
+		flight.rune_course == null
+		or not flight.rune_course.has_delayed_blast()
+		or flight.is_shard()
+	):
+		return false
+	var main_hit := strike.hits[0]
+	for enemy in enemies:
+		if enemy.id == main_hit.target_id:
+			var share := flight.rune_course.delayed_blast_percent / 100.0
+			_charges.add(flight, enemy.id, enemy.position, main_hit.amount * share)
+			return true
+	return false
+
+
+## Zeitzünder: Die Ladungen wandern mit ihren Gegnern; fällige explodieren und treffen jeden Gegner
+## im Umkreis (sein Radius zählt mit) mit dem Schaden der Ladung. Der Treffer am Gegner, in dem sie
+## steckte, zählt wie der direkte Treffer des Geschosses (Lebensraub, Zersplittern der Frostlanze),
+## die übrigen wie seine Explosion.
+func _explode_charges(
+	delta_ms: float, enemies: Array[TargetCandidate], step: DungeonFireballStep
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	if _charges.is_empty():
+		return hits
+	var centers: Dictionary[String, Vector2] = {}
+	for enemy in enemies:
+		centers[enemy.id] = enemy.position
+	for charge in _charges.advance(delta_ms, centers):
+		var flight := charge.flight
+		step.add_impact(charge.position, flight.element)
+		for enemy_id in Targeting.find_enemies_in_radius(
+			charge.position, enemies, charge.radius_px
+		):
+			var hit := AbilityHit.create(
+				enemy_id, charge.damage_roll.damage, charge.damage_roll.is_crit
+			)
+			hit.lifesteal_coefficient = flight.explosion_lifesteal_coefficient
+			if enemy_id == charge.target_key:
+				hit.lifesteal_coefficient = flight.lifesteal_coefficient
+				hit.shatter_share = flight.shatter_share
+				hit.shatter_radius_px = flight.shatter_radius_px
+			hit.talents = flight.talents
+			hit.element = flight.element
+			hit.status_power_bonus = flight.status_power_bonus
+			hit.corruption = flight.corruption
+			hit.chill_factor = flight.chill_factor
+			hits.append(hit)
+	return hits
+
+
+## Sog: je gezogenem Gegner ein Treffer ohne Schaden, der ihn verschiebt (ohne Element, ohne
+## Lebensraub, keinem Zauber zugeordnet und für Auslöser je Treffer bedeutungslos wie ein kleiner
+## Takt).
+func _take_pulls() -> Array[AbilityHit]:
+	var pulls: Array[AbilityHit] = []
+	for enemy_id: String in _pulls:
+		var pull := AbilityHit.create(enemy_id, 0.0)
+		pull.push = _pulls[enemy_id]
+		pull.lifesteal_coefficient = 0.0
+		pull.is_minor_tick = true
+		pulls.append(pull)
+	_pulls.clear()
+	return pulls
 
 
 ## Das Ende der Bahn: Einschlag an `impact_position`; mit Bumerang kehrt er danach um und fliegt

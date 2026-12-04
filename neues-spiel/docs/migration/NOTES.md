@@ -6762,3 +6762,50 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 6. Archivar mit Glutgeistern: Beim Spiegelschild höchstens ein Rückwurf je Angriffstakt; linke Maustaste auf eine leere Stelle halten lässt die Geister innehalten.
 4. Friedhof Stufe 5 erstmals schaffen → Hinweis „Glutgeister“ am Ende des Laufs, Rune im Lager; vorher beim Händler gesperrt („Erst nach Stufe 5 in Friedhof.“).
 5. Gefühl: Reicht 1 × Angriffsschaden je Sekunde ohne Zielen? Ist 600 als Umkreis im Boss-Kampf gut? Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.
+
+### Etappe 4: Runenmine samt Tag Falle, Kettenzündung; Sog und Zeitzünder (05.12.2026)
+
+**Fertig:**
+- Vorab (eigener Commit): Glutgeister im Boss-Kampf geben einen Stapel der Seelenernte je Angriffstakt statt je Stoß (der Risikopunkt aus Etappe 3).
+- Tag `AbilityTag.Tag.TRAP` (1024, „Falle“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `RuneMineConfig` (`src/config/dungeon/rune_mine_config.tres`, an `DungeonAbilitiesConfig.rune_mine`, `DungeonAbility.Id.RUNE_MINE` = 12): Legen alle 1600 ms, höchstens 6 Minen, scharf nach 400 ms, Kontaktkreis 22, Explosion 2,5 × Angriffsschaden im Umkreis 110, Wurfweite 350 und Zündschnur 4 s im Boss-Kampf, vorläufige Optik; Tags Feuer, Fläche, Falle; `validate()` mit Test.
+- `RuneMine` und `RuneMineField` (Domain, Dungeon und Arena gleich): Höchstzahl, Scharfwerden, Berührung, Zündschnur, Kettenzündung (Breitensuche über alle liegenden Minen, scharf oder nicht). Schaden und Krit werden beim Legen gewürfelt.
+- Dungeon: `RuneMineStartSpell` (ein `InstantStartSpell`): legt im Takt an die Figur, solange es Gegner gibt; `advance_ground` lässt Minen altern und zünden. Explosion trifft jeden Gegner, dessen Kreis in den Umkreis ragt; Strudel zieht zur Mitte, Verweilen legt Boden, Meisterschaften „Flächen“ wirken.
+- Boss-Kampf: `RuneMineArenaSpell` (ein `InstantArenaSpell`), `fire` wirft zum Mauszeiger (höchstens 350, im Käfig bleibt die Mine darin); `PlayerSpellcaster._tend_mines` lässt sie jedes Bild altern und meldet die Einschläge. Ziele wie beim Pulsschlag (`PulseArenaSpell.find_reached`/`gap_to`/`rim_towards`/`tick_ground` sind dafür statisch und öffentlich geworden).
+- Runen Kettenzündung (`chain_fuse`, `ChainFuseEffect` → `TrapShape`), Sog (`pull`, `ProjectilePullEffect`; `PullEffect` heißt schon die Rune Strudel) und Zeitzünder (`delayed_blast`, `DelayedBlastEffect` → `DelayedBlastCharges`) über `AbilityEffectTally`, `EffectiveAbilityStats`, `BossFireballBoost` und `ProjectileCourse` (an `FireballFlight.rune_course`, neue Variable statt neuer Funktion). Stärke-Texte, Item-Bilder (je 3 Stufen) und Glyphen.
+- Fertigkeits-Rune „Runenmine“ (Akzent Bernsteinrot `Color(0.85, 0.3, 0.15)`), keine Quelle, beim Händler für 600 Gold (PRD 4.7). Kettenzündung beim Händler für 120 Gold; Sog und Zeitzünder fallen aus Truhen (Gewicht 0,6 wie die übrigen Zauber-Runen).
+- Vorläufige Optik `RuneMineView` (Dungeon und Boss-Kampf): Runenzeichen je Mine, blass bis scharf, Ring je Explosion; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion, `FireballFlight` nur eine neue Variable.
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Kettenzündung fällt **nicht aus Truhen**, sondern liegt beim Händler (wie Rudel und Opferglut, Grund siehe Etappe 3: `test_rune_drop`). Sog und Zeitzünder passen zum Feuerball und heben die Chance eines Feuerball-Spielers auf eine passende Rune deshalb an, statt sie zu senken.
+- **Boss-Mechaniken je Treffer** (Spiegelschild, Laternen, Siegel, Kristalle): je Bild zählt nur der erste Einschlag der Minen, auch wenn eine Kette mehrere Minen zündet; die übrigen sind Effekt-Treffer mit vollem Schaden und Lebensraub (wie Glutstrahl und Glutgeister). PRD 4.5 sagt „jeder Gegner in der Explosion ist ein Treffer“; Schaden, Krit und Lebensraub gelten weiter je Gegner.
+- **Sog im Boss-Kampf:** Boss und Diener stehen fest (keine Verschiebung in der Arena); das Geschoss trifft sie stattdessen, wenn sie höchstens um den Umkreis des Sogs neben seiner Bahn liegen. Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
+- Optik vorläufig (Kreise und Linien), ohne Ton; die echte (einrastendes Runenzeichen, Aufblitzen, Bodenriss) kommt in Etappe 5. Steckende Zeitzünder-Ladungen haben noch kein eigenes Bild (nur Einschlag beim Stecken und beim Explodieren).
+
+**Von Claude Code entschieden:**
+- **Quelle der Runenmine:** 600 Gold beim Händler laut PRD 4.7 (die Aufgabe nannte 300 wie bei den übrigen Fertigkeits-Runen); `owned_limit` 1.
+- **Legen im Dungeon:** im Takt, sobald irgendwo ein Gegner lebt, gleich wie weit (die Figur ist die Falle); ein Legen ist ein Wurf (Aderlass, Instabil, Zauberecho, „jeder n-te Wurf“, Salve). Ohne Gegner legt sie nicht.
+- **Höchstzahl:** Wäre die neue Mine die siebte, zündet vorher die älteste (samt Kette unter den liegenden); die neue zündet sie nicht mit, sonst ginge beim Stehenbleiben mit Kettenzündung der ganze Haufen samt der neuen hoch.
+- **Kettenzündung** zündet auch Minen, die noch nicht scharf sind; der Zuschlag gilt für jede gezündete Mine (nicht für die erste); zwei Runen zählen nicht doppelt (größter Umkreis, größter Zuschlag). Stufen 4–6: Umkreis 300/350/400, Zuschlag 25/30/35 %.
+- **Minen im Boss-Kampf:** zünden bei Berührung durch Boss oder Diener (Kontaktkreis 22 plus deren Kreis); Käfigwand, Siegel und Kristalle zünden sie nicht. Liegt die Mine in einem Käfig, trifft sie nur dessen Wand. Minen verlassen die Arena nie (kein Heilen des Warlocks durch Fehlschüsse). Seelenernte: ein Stapel je gezähltem Treffer.
+- **Sog im Dungeon:** Gegner, deren Kreis in den Umkreis um das Geschoss ragt und die nicht hinter ihm liegen, rücken quer zur Flugrichtung auf die Bahn zu, höchstens 700 je Sekunde und nie über die Bahn hinaus; zieht mehr als ein Geschoss, gilt der stärkere Zug. Der Zug ist ein Treffer ohne Schaden (ohne Element, ohne Lebensraub, für Auslöser wie ein kleiner Takt), wie der Zug von Aschenwirbel. Splitter ziehen nicht. Preis −15 % Geschosstempo auf allen Stufen; Stufen 4–6: Umkreis 120/140/160.
+- **Zeitzünder:** Das Geschoss steckt im ersten Ziel (wandert mit ihm, bleibt nach dessen Tod liegen) und explodiert nach 1 s mit Anteil × Schaden des Treffers im Umkreis 70 (Rand zählt). Dafür kein sofortiger Treffer, kein Durchschlag, keine Explosion von Glutbersten, kein Zerfallen in Splitter, keine Feuerpfütze, kein Bumerang. Der Treffer am steckenden Ziel zählt wie der direkte Treffer (Lebensraub, Zersplittern der Frostlanze), die übrigen wie eine Explosion. Im Boss-Kampf ist der am steckenden Ziel ein Treffer (Boss-Mechaniken, Seelenernte), die an Boss oder Dienern im Umkreis Effekt-Treffer; der zweite Feuerball des Zwillingsfeuers meldet nur Effekt-Treffer. Ohne Sog und Zeitzünder bleibt jede Bahn genau wie vorher (keine zusätzlichen Zufallswürfe). Stufen 4–6: 230/260/290 %.
+- **Farben:** Runenmine Bernsteinrot `(0.85, 0.3, 0.15)`, Kettenzündung Lunten-Gelb `(1, 0.72, 0.25)`, Sog Türkis `(0.4, 0.78, 0.85)`, Zeitzünder Kupfer `(0.88, 0.5, 0.28)`. Ohne `ui-ux-pro-max` (vorläufige Optik).
+- Die Beschreibung von Weltenbrand sagt „Der Puls zieht …“ statt „Der Sog des Pulses …“, weil die Enzyklopädie den Namen der noch nicht gefundenen Rune „Sog“ sonst darin verdeckte.
+- Grobe Stärke: 2,5 × Angriffsschaden je 1,6 s an jedem Gegner in der Explosion = 1,56 × je Sekunde und Gegner (Feuerball 2 × an einem); dafür muss der Gegner auf die Mine laufen.
+
+**Simulation:** keine geänderten Werte; Runenmine, Kettenzündung, Sog und Zeitzünder zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %). Gold-Truhe: Chance eines Feuerball-Spielers auf eine passende Rune steigt durch Sog und Zeitzünder (`test_rune_drop`).
+
+**Risiken für spätere Etappen:**
+- Etappe 10 („Runenmine eine Mine am Ziel“ als Auslöser) braucht ein Legen an einer fremden Stelle; `RuneMine.create` und `RuneMineField.lay` taugen dafür.
+- Fernkämpfer laufen selten auf Minen; im Dungeon zündet dann nur die Höchstzahl.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Runenmine: Alle 1,6 s erscheint ein blasses Runenzeichen unter der Figur, nach 0,4 s kräftig mit Kreuz; ein Gegner, der darüber läuft, löst einen Ring aus und nimmt Schaden. Beim siebten Legen explodiert die älteste.
+2. Boss-Kampf: Linke Maustaste wirft eine Mine zum Mauszeiger (höchstens 350 weit); sie explodiert, wenn der Boss sie berührt, sonst nach 4 s von selbst. Im Käfig bleibt sie darin und trifft die Wand.
+3. Kettenzündung beim Händler (120 Gold) in den Stab der Runenmine: Mehrere Minen nebeneinander gehen zusammen hoch, die gezündeten mit höheren Zahlen.
+4. Sog und Zeitzünder (Debug-Item-Geber) in einen Feuerball-Stab: Sog zieht Gegner neben der Bahn heran (Feuerball etwas langsamer); im Boss-Kampf trifft er den Boss knapp daneben. Zeitzünder: kein Treffer beim Einschlag, 1 s später eine Explosion mit größeren Zahlen.
+5. Archivar mit Runenmine und Kettenzündung: Beim Spiegelschild höchstens ein Rückwurf je Kette.
+6. Gefühl: Lohnt die Runenmine 600 Gold? Zünden die Minen im Dungeon oft genug (Fernkämpfer)? Bild der Rune und Symbol ansehen.
