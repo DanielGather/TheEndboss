@@ -168,9 +168,41 @@ color = Color(0.6, 0.75, 0.95, 1)
 script = ExtResource("3_term")
 term = "Element"
 explanation = "Die Art eines Treffers: Feuer, Frost oder Blitz. Sie bestimmt, welchen Zustand er auflegt und ob eine Schwäche oder Resistenz greift."
-affected_abilities = "Alle Fähigkeiten (Feuer); Aufprall-Treffer haben kein Element"
-boosted_by = "Wechsel-Runen im Stab machen deine Fertigkeit zu Frost oder Blitz."
+affected_abilities = "Kettenblitz: Blitz; Feuerball, Pulsschlag und alle anderen Fähigkeiten: Feuer; Aufprall-Treffer haben kein Element"
+boosted_by = "Wechsel-Runen im Stab machen deinen Zauber zu Frost oder Blitz."
 color = Color(0.85, 0.87, 0.92, 1)
+
+[sub_resource type="Resource" id="Term_start_spell"]
+script = ExtResource("3_term")
+term = "Start-Zauber"
+explanation = "Der Zauber, mit dem jeder Lauf und jeder Boss-Kampf beginnt: Feuerball, Kettenblitz oder Pulsschlag. Ihn bestimmt die Fertigkeits-Rune im Stab des aktiven Rasters."
+affected_abilities = "Feuerball, Kettenblitz, Pulsschlag"
+boosted_by = "Unterstützungs-Runen im selben Stab, Angriffsschaden, Krit und Abklingzeit-Verringerung."
+color = Color(0.91, 0.63, 0.23, 1)
+
+[sub_resource type="Resource" id="Term_chain"]
+script = ExtResource("3_term")
+term = "Kette"
+explanation = "Ein Zauber mit dem Tag Kette trifft ein Ziel und springt von dort zu weiteren Gegnern in der Nähe, ohne zu fliegen."
+affected_abilities = "Kettenblitz"
+boosted_by = "Die Runen Verzweigung (mehr Sprünge), Gabelblitz (mehr erste Ziele) und Überspannung (stärkere Sprünge)."
+color = Color(1, 0.84, 0.28, 1)
+
+[sub_resource type="Resource" id="Term_jump"]
+script = ExtResource("3_term")
+term = "Sprung"
+explanation = "Ein Treffer der Kette nach dem ersten. Jeder Sprung sucht den nächsten noch nicht getroffenen Gegner im Umkreis und macht einen Anteil des vorigen Treffers. Im Boss-Kampf schlägt ein Sprung ohne neues Ziel noch einmal im selben Ziel ein."
+affected_abilities = "Kettenblitz"
+boosted_by = "Verzweigung (mehr Sprünge), Überspannung (Sprünge werden stärker statt schwächer)."
+color = Color(0.98, 0.9, 0.55, 1)
+
+[sub_resource type="Resource" id="Term_trade_rune"]
+script = ExtResource("3_term")
+term = "Tausch-Rune"
+explanation = "Eine Unterstützungs-Rune, die deinen Schaden an einen anderen Wert bindet (Leben, Tempo, Regeneration, Krit) und dafür einen Preis hat. Passt zu jedem Zauber; Lebensquell nur zu Flächen."
+affected_abilities = "Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit, Lebensquell"
+boosted_by = "Der Wert, an den sie bindet: maximales Leben, Bewegungstempo, Regeneration oder Krit-Schaden."
+color = Color(0.86, 0.3, 0.36, 1)
 
 [sub_resource type="Resource" id="Term_weakness"]
 script = ExtResource("3_term")
@@ -270,4 +302,4 @@ ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
 chain_lightning = SubResource("Resource_chain_lightning")
 pulse = SubResource("Resource_pulse")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power")])

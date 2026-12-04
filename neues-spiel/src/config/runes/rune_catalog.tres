@@ -279,7 +279,7 @@ power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28])
 script = ExtResource("support")
 id = &"frost_conversion"
 display_name = "Frostwechsel"
-description = "Die Fertigkeit macht Frostschaden statt Feuerschaden: Gegner werden langsamer und frieren ein, brennen aber nicht."
+description = "Die Fertigkeit macht Frostschaden statt ihres eigenen Elements: Gegner werden langsamer und frieren ein, brennen aber nicht."
 accent_color = Color(0.623529, 0.952941, 0.917647, 1)
 required_tags = 0
 effects_by_level = Array[ExtResource("effect")]([SubResource("frost_1"), SubResource("frost_2"), SubResource("frost_3")])
@@ -291,7 +291,7 @@ power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
 script = ExtResource("support")
 id = &"lightning_conversion"
 display_name = "Blitzwechsel"
-description = "Die Fertigkeit macht Blitzschaden statt Feuerschaden: Krits auf geschockte Gegner treffen härter, Gegner brennen aber nicht."
+description = "Die Fertigkeit macht Blitzschaden statt ihres eigenen Elements: Krits auf geschockte Gegner treffen härter, Gegner brennen aber nicht."
 accent_color = Color(0.956863, 0.878431, 0.301961, 1)
 required_tags = 0
 effects_by_level = Array[ExtResource("effect")]([SubResource("lightning_1"), SubResource("lightning_2"), SubResource("lightning_3")])
@@ -487,6 +487,9 @@ max_puddles = 4
 fill_color = Color(0.95, 0.32, 0.12, 0.28)
 edge_color = Color(1, 0.6, 0.3, 0.55)
 edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
 z_index = -1
 
 [sub_resource type="Resource" id="lingering_1"]
@@ -504,6 +507,9 @@ max_puddles = 4
 fill_color = Color(0.95, 0.32, 0.12, 0.28)
 edge_color = Color(1, 0.6, 0.3, 0.55)
 edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
 z_index = -1
 
 [sub_resource type="Resource" id="lingering_2"]
@@ -521,6 +527,9 @@ max_puddles = 4
 fill_color = Color(0.95, 0.32, 0.12, 0.28)
 edge_color = Color(1, 0.6, 0.3, 0.55)
 edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
 z_index = -1
 
 [sub_resource type="Resource" id="lingering_3"]
@@ -779,6 +788,8 @@ display_name = "Feuerball"
 description = "Der Stab schießt Feuerbälle: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf dorthin, wohin du zielst."
 accent_color = Color(0.86, 0.36, 0.14, 1)
 ability_id = 0
+dungeon_text = "Fliegt von selbst auf den nächsten Gegner in Reichweite ({range}), alle {cooldown} s. Runen für Geschosse ändern Zahl, Durchschlag und Bahn."
+boss_text = "Fliegt dorthin, wohin du zielst. Ein Feuerball, der die Arena verlässt, ohne zu treffen, heilt Warlock und Deathknight."
 
 [sub_resource type="Resource" id="skill_chain_lightning"]
 script = ExtResource("skill")
@@ -787,6 +798,8 @@ display_name = "Kettenblitz"
 description = "Der Stab schleudert Kettenblitze: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf auf das erste Ziel zwischen dir und dem Mauszeiger. Der Blitz springt zu weiteren Gegnern in der Nähe; findet er im Boss-Kampf keinen, schlägt er erneut im selben Ziel ein."
 accent_color = Color(1, 0.84, 0.28, 1)
 ability_id = 7
+dungeon_text = "Trifft sofort den nächsten Gegner in Reichweite ({range}) mit {damage_percent} % deines Angriffsschadens und springt zu {jumps} weiteren Gegnern im Umkreis von {jump_radius}; jeder Sprung macht {jump_percent} % des vorigen. Jeder Treffer würfelt seinen Krit selbst. Abklingzeit {cooldown} s."
+boss_text = "Trifft sofort das erste Ziel auf der Linie zum Mauszeiger (Breite {aim_width}); ohne Ziel geht der Wurf ins Leere. Er springt zuerst zu Dienern in der Nähe; für jeden Sprung ohne neues Ziel schlägt er noch einmal im selben Ziel ein, mit {repeat_percent} % des ersten Treffers. Er verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
 first_victory_boss_id = "warlock"
 
 [sub_resource type="Resource" id="skill_pulse"]
@@ -796,6 +809,8 @@ display_name = "Pulsschlag"
 description = "Der Stab pulst Glut um dich: im Dungeon von selbst, sobald ein Gegner in der Nähe ist, im Boss-Kampf, solange du angreifst. Gegner in der Mitte nehmen den vollen Schaden, am Rand die Hälfte; der Boss muss in den Kreis ragen."
 accent_color = Color(0.78, 0.12, 0.1, 1)
 ability_id = 8
+dungeon_text = "Pulst von selbst, sobald ein Gegner im Kreis um dich ist (Radius {radius}, wächst mit Wirkungsbereich und Flächen-Zuschlägen), alle {cooldown} s. In der Mitte {damage_percent} % deines Angriffsschadens, zum Rand hin weniger bis auf {edge_percent} % davon. Ein Puls würfelt den Krit einmal für alle seine Treffer."
+boss_text = "Pulst, solange du angreifst, alle {cooldown} s; der Boss muss in den Kreis ragen, du stehst also nah bei ihm. Der Puls verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
 first_victory_boss_id = "deathknight"
 
 [resource]

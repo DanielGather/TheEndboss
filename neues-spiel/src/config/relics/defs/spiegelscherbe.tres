@@ -24,3 +24,5 @@ description = "Jeder Feuerball wird zusätzlich nach hinten geschossen und verur
 short_description = "Rückwärtsschuss {w1}"
 rolls = Array[ExtResource("2_roll")]([SubResource("Resource_roll0")])
 effects = Array[ExtResource("4_base")]([SubResource("Resource_effect0")])
+requires_ability = true
+required_ability = 0
