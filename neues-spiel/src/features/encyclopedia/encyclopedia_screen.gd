@@ -228,11 +228,15 @@ func _build_masked_info(subject: EncyclopediaSubject) -> DungeonInfoData:
 	var hidden_item_names := FoundItems.get_hidden_names(
 		GameState.save_data, GameState.game_content
 	)
+	# Ungefundene Zusatzboni: nur ihr Abschnitt ist zu, ihr Name bleibt in den Regeln lesbar.
+	var hidden_bonus_names := FoundItems.get_hidden_corruption_bonus_names(
+		GameState.save_data, GameState.game_content
+	)
 	return InfoMask.apply(
 		subject.build_info(_get_tier(subject)),
 		_get_hidden_names() + hidden_item_names,
 		config.hidden_text,
-		hidden_item_names
+		hidden_item_names + hidden_bonus_names
 	)
 
 

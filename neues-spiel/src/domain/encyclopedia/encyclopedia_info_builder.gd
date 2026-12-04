@@ -77,7 +77,14 @@ static func _build_stats(content: GameContent, texts: EncyclopediaInfoConfig) ->
 			texts.level_xp_format.format({"list": join_numbers(tree.xp_per_level, texts)})
 		)
 	)
-	return [stats, _create_list(texts.stat_rules_heading, category, texts.stat_rules_lines), level]
+	var sections: Array[InfoSection] = [
+		stats, _create_list(texts.stat_rules_heading, category, texts.stat_rules_lines), level
+	]
+	# Die Barriere als zweite Schicht vor dem Leben (PRD Barriere/Schwarzglut/Verderben 7).
+	var barrier := CorruptionInfoBuilder.build_barrier(content, category)
+	if barrier != null:
+		sections.append(barrier)
+	return sections
 
 
 static func _format_stat(definition: StatDefinition, value: float) -> String:

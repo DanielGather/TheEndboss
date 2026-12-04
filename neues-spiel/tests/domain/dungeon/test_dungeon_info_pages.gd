@@ -103,8 +103,10 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen, Essenzen, Rahmen und „Gold
 	# und Shop“ (am Ende der Aufzählung) schon.
 	# Dazu seit dem PRD Stäbe/Runen/Passivbaum die Seite „Stäbe und Runen“ und seit dem PRD Elemente
-	# und Zustände die Seite „Elemente und Zustände“.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 12)
+	# und Zustände die Seite „Elemente und Zustände“, seit dem PRD Barriere/Schwarzglut/Verderben die
+	# Seite „Schwarzglut und Verderben“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 13)
+	assert_has(data.get_categories(), InfoSection.Category.CORRUPTION)
 	assert_has(data.get_categories(), InfoSection.Category.ELEMENTS)
 	assert_has(data.get_categories(), InfoSection.Category.RUNES)
 	assert_has(data.get_categories(), InfoSection.Category.SHOP)

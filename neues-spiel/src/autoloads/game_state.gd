@@ -480,11 +480,13 @@ func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 ## `debug-<n>`). Nur der Debug-Item-Geber ruft das, und der gibt es nur im Debug-Build. Ein volles
 ## Lager ändert nichts (GRID_NO_SPACE). Mit einer Qualität über Normal steht sie samt Effekt
 ## (`artwork_effect_id`, nur bei Kunstwerk) an der Instanz; eine unbekannte Effekt-ID ändert nichts
-## (SAVE_INVALID_ARTWORK_EFFECT).
+## (SAVE_INVALID_ARTWORK_EFFECT). Ein Rahmen bekommt mit `frame_type_id` diesen Typ statt des festen
+## Wurfs (z. B. „Schutz“ für die Barriere, PRD Barriere/Schwarzglut/Verderben 7).
 func add_debug_equipment_to_storage(
 	item_id: String,
 	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
-	artwork_effect_id: String = ""
+	artwork_effect_id: String = "",
+	frame_type_id: String = ""
 ) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -508,13 +510,22 @@ func add_debug_equipment_to_storage(
 	)
 	if not addition.is_ok:
 		return addition
-	_commit(
-		save_data.with_holdings((addition as HoldingsAddition).holdings).with_quality_data(
+	var updated := (
+		save_data
+		. with_holdings((addition as HoldingsAddition).holdings)
+		. with_quality_data(
 			_with_debug_quality(save_data.item_qualities, instance_id, quality),
 			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
 			save_data.quality_pity
 		)
 	)
+	if not frame_type_id.is_empty():
+		var frame_types := updated.meta_progression.frame_types.duplicate()
+		frame_types[instance_id] = frame_type_id
+		updated = updated.with_meta_progression(
+			updated.meta_progression.with_frame_types(frame_types)
+		)
+	_commit(updated)
 	return Outcome.success()
 
 
@@ -945,6 +956,29 @@ func corrupt_rune(rune_item_id: String) -> Outcome:
 	_replace_save_data(
 		save_data.with_holdings(corruption_plan.holdings_after).with_meta_progression(
 			save_data.meta_progression.with_corrupted_runes(corruption_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Dev-Geber (nur Debug-Build, PRD Barriere/Schwarzglut/Verderben 7): eine verderbte Rune mit
+## gewählter Stufe, Bonus und Element ins Lager (`RuneCorruption.plan_debug_piece`).
+func add_debug_corrupted_rune(
+	rune_id: StringName, level: int, bonus_id: StringName, element: Element.Kind
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := RuneCorruption.plan_debug_piece(
+		save_data.holdings, get_corrupted_runes(), rune_id, level, bonus_id, element, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	var piece_plan := plan as RuneCorruptionPlan
+	_replace_save_data(
+		save_data.with_holdings(piece_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(piece_plan.corrupted_runes_after)
 		)
 	)
 	_request_save()

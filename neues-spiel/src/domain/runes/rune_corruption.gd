@@ -123,6 +123,60 @@ static func plan_corrupt(
 	)
 
 
+## Dev-Werkzeug (Item-Geber, nur im Debug-Build; PRD Barriere/Schwarzglut/Verderben 7): ein Stück
+## dieser Rune mit gewählter Stufe, Bonus und Element ins Lager, ohne Rune und Schwarzglut zu nehmen
+## und ohne Wurf. Erfolg: ein `RuneCorruptionPlan` (Ausgang Zusatzbonus, Überladen über
+## `RuneConfig.max_level`, sonst Nichts). Fehlschlag: RUNE_CORRUPT_NOT_SUPPORT (keine
+## Unterstützungs-Rune), SAVE_INVALID_CORRUPTED_RUNES (Stufe außerhalb 1 bis `max_item_level`,
+## unbekannter Bonus oder Element passt nicht – so ein Stück würde das Laden ablehnen) oder
+## RUNE_CORRUPT_NO_SPACE.
+static func plan_debug_piece(
+	holdings: ItemHoldings,
+	corrupted_runes: CorruptedRunes,
+	rune_id: StringName,
+	level: int,
+	bonus_id: StringName,
+	element: Element.Kind,
+	game_content: GameContent
+) -> Outcome:
+	var catalog := game_content.runes
+	if catalog == null or catalog.corruption == null or catalog.get_support_rune(rune_id) == null:
+		return Outcome.failure(
+			ErrorCodes.RUNE_CORRUPT_NOT_SUPPORT, "Keine Unterstützungs-Rune: %s" % rune_id
+		)
+	var bonus := catalog.corruption.get_bonus(bonus_id)
+	var fits_bonus := (
+		bonus.fits_element(element)
+		if bonus != null
+		else String(bonus_id).is_empty() and element == Element.Kind.NONE
+	)
+	if level < 1 or level > catalog.config.max_item_level or not fits_bonus:
+		return Outcome.failure(
+			ErrorCodes.SAVE_INVALID_CORRUPTED_RUNES,
+			(
+				"Ungültiges Stück: %s Stufe %d, Bonus „%s“, Element %d"
+				% [rune_id, level, bonus_id, element]
+			)
+		)
+	var result := Result.NOTHING
+	if bonus != null:
+		result = Result.BONUS
+	elif level > catalog.config.max_level:
+		result = Result.OVERLOAD
+	var instance_id := corrupted_runes.next_instance_id()
+	var stored := _store_piece(
+		holdings, CorruptedRuneItemDef.item_id_for(rune_id, level), instance_id, game_content
+	)
+	if not stored.is_ok:
+		return stored
+	return RuneCorruptionPlan.create(
+		RuneCorruptionRoll.create(result, rune_id, level, bonus_id, element),
+		(stored as HoldingsAddition).holdings,
+		corrupted_runes.with_new_rune(rune_id, level, bonus_id, element),
+		instance_id
+	)
+
+
 ## Der Besitz ohne die Rune und ohne die Schwarzglut.
 static func _take_inputs(
 	holdings: ItemHoldings, rune_item_id: String, game_content: GameContent

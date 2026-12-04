@@ -100,6 +100,9 @@ func test_every_support_rune_has_a_section_with_all_levels_and_prices() -> void:
 				"Stufe 1: +30 % Schaden · Preis: +15 % Abklingzeit",
 				"Stufe 2: +45 % Schaden · Preis: +20 % Abklingzeit",
 				"Stufe 3: +60 % Schaden · Preis: +25 % Abklingzeit",
+				"Stufe 4 (nur wirkend): +75 % Schaden · Preis: +30 % Abklingzeit",
+				"Stufe 5 (nur wirkend): +90 % Schaden · Preis: +35 % Abklingzeit",
+				"Stufe 6 (nur wirkend): +105 % Schaden · Preis: +40 % Abklingzeit",
 			]
 			as Array[String]
 		)

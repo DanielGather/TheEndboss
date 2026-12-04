@@ -67,6 +67,10 @@ var explosion_format: String = "Explosion beim Einschlag (Radius {radius}, {perc
 @export var price_separator: String = ", "
 ## Eine Zeile je Stufe im Infokasten einer Rune.
 @export var level_line_format: String = "Stufe {level}: {text}"
+## Eine Zeile je Stufe über der Grenze des Verschmelzens auf der Runen-Seite: Diese Stufen gibt es
+## nur als wirkende Stufe (Überladen, Lehrmeister, Zusatzboni; PRD Barriere/Schwarzglut/Verderben
+## 6.3).
+@export var effective_level_line_format: String = "Stufe {level} (nur wirkend): {text}"
 ## Marke vor der Stufe, die die Rune selbst hat.
 @export var own_level_mark: String = "▶ "
 ## Erste Zeile im Infokasten einer Unterstützungs-Rune mit Tag-Bedingung.
@@ -400,6 +404,7 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"part_separator": PackedStringArray([]),
 		"price_separator": PackedStringArray([]),
 		"level_line_format": PackedStringArray(["level", "text"]),
+		"effective_level_line_format": PackedStringArray(["level", "text"]),
 		"own_level_mark": PackedStringArray([]),
 		"support_kind_format": PackedStringArray(["tags"]),
 		"support_kind_any_text": PackedStringArray([]),

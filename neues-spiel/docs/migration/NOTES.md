@@ -5294,3 +5294,133 @@ Gefahrenfarbe statt im grünen Akzent (Test).
 - Etappe 10: Regeln-Fenster und eigene Enzyklopädie-Seite für Schwarzglut/Verderben.
 - Töne vorläufig; bei schnellem Werfen mit Instabil kommt der Verpuff-Ton etwa bei jedem zehnten Wurf.
 - Die Höhe des Fensters ist nur im Bild geprüft (130 % passt), nicht in einem Test.
+
+### Etappe 10: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, CHANGELOG, Abschluss (04.12.2026)
+
+Vorher `check.ps1` voll laufen lassen (nach Etappe 9 fehlte ein ganzer Lauf): 10 464 Tests, 10 458 grün,
+rot nur die zwei bekannten Budget-Tests in `test_reference_builds.gd`.
+
+**Fertig:**
+
+- **Neue Seite `InfoSection.Category.CORRUPTION` „Schwarzglut und Verderben“** (am Ende des Enums,
+  Wert 36; Beschriftung in `DungeonInfoUiConfig.category_labels`; in `RULES_CATEGORIES`, also auch im
+  Regeln-Fenster des Dungeons). `CorruptionInfoBuilder` (`src/domain/runes/`) baut: Schwarzglut
+  (Beschreibung des Items, Boss-Sieg ab Stufe 3: 1, ab Stufe 4: 2, ohne Stufen 1; Elite 1 %, Goblin 10 %),
+  Rune zerlegen (ab Stufe 3 → 1), Verderben (Regeln und die fünf Ausgänge mit Chance aus den Gewichten,
+  „Zerbricht“ als Warnung), Zusatzboni (Anteil der Gruppen, Zahl der Boni und Chance eines bestimmten
+  Bonus je Verderben: 40 % × 60 % ÷ 9 = 40 % × 40 % ÷ 6 ≈ 2,7 %), **je Bonus ein Abschnitt** unter seinem
+  Namen in seiner Akzentfarbe („Gewöhnlich: …“/„Zweischneidig: …“ mit `describe()`, bei Elementgeprägt
+  die Elemente), Runenstufen über 3 (Regeln und Rechenbeispiel aus `StaffLoadout.derive_level` und
+  `RuneTexts.describe_level_derivation`: „Stufe 4 + 1 Lehrmeister + 1 Leitrune = Stufe 6“), Gold-Kugeln
+  (3 Gold + 1 je Stufe).
+- **Abschnitt „Barriere“** auf der Seite „Begriffe“ (Regeln-Fenster und Enzyklopädie-Kapitel
+  „Begriffe“) und auf „Charakterwerte“ der Enzyklopädie: Schicht vor dem Leben, nach 4 s ohne Treffer
+  25 % je Sekunde (in 4 s voll), Heilung füllt sie nicht, tödliche Mechaniken gehen vorbei, Quellen
+  „Schutz“ (+5 je Feld, aus `frame_types.tres`) und Schildfunke.
+- **Texte** in der neuen `CorruptionInfoConfig` (`src/config/runes/corruption/`, `.gd` + `.tres`,
+  `validate()` mit Platzhalter-Prüfung, Akzentfarbe Glutrot wie das Fenster), angehängt an
+  `RuneCorruptionConfig.info` (deren `validate()` meldet „info fehlt.“); sie verweist auf
+  `barrier_config.tres` für Zahlen und Farbe der Barriere.
+- **Sechs Begriffe** mit „i“ in `ability_list_ui_config.tres`: Barriere, Schwarzglut, Verderbt,
+  Überladen, Wirkende Stufe, Leitrune.
+- **Runen-Seite:** Jede Unterstützungs-Rune nennt auch Stufe 4 bis 6 („Stufe 4 (nur wirkend): …“,
+  `RuneUiConfig.effective_level_line_format`), wie in Etappe 4 versprochen.
+- **Enzyklopädie:** Seite im Kapitel „Stäbe und Runen“ (`[34, 36]`). Ein Bonus gilt als gefunden,
+  sobald ein Stück ihn trägt: `FoundItems.record` liest die Daten der verderbten Runen
+  (`corruption_bonus_<id>` in `found_item_ids`, kein neues Feld) – so zählt auch ein Stück im Stab und
+  ein vorhandener Spielstand beim Laden. Ungefundene Boni: nur ihr Abschnitt wird geschlossen
+  (`FoundItems.get_hidden_corruption_bonus_names` als geschlossene Überschriften in
+  `EncyclopediaScreen`), ihr Name wird **nicht** überall ersetzt.
+- **Enzyklopädie-Knopf** im Fenster „Schwarzglut…“ zeigt auf die neue Seite.
+- **Dev-Werkzeuge** im Debug-Item-Geber (Debug-Schublade, F2): Zeile „verderbte Rune“ mit Rune, Stufe 1–4
+  und Bonus (Elementgeprägt je Element, auch „Kein Bonus“) → `GameState.add_debug_corrupted_rune` →
+  `RuneCorruption.plan_debug_piece` (prüft Rune, Stufe bis `max_item_level`, Bonus und Element wie das
+  Laden; `SAVE_INVALID_CORRUPTED_RUNES` sonst). Auswahl „Rahmen-Typ“ für die Rahmen-Knöpfe
+  (`add_debug_equipment_to_storage(..., frame_type_id)`), z. B. „Schutz“ für die Barriere. „+10
+  Schwarzglut“ gab es schon (Knopf je Stapel-Item).
+- Tests: `test_corruption_info_builder.gd` (18), `test_game_state_corruption_dev.gd` (7), angepasst
+  `test_dungeon_info_pages` (ARTWORK + 13), `test_rune_info_builder` (Stufe 4–6),
+  `test_rune_corruption_window` (Knopf auf CORRUPTION). Rot gesehen (Parse-Fehler: Seite, Config und
+  `FoundItems`-Funktion fehlten), dann grün.
+
+**Bewusst anders als im PRD:**
+
+- **„Ausgang erzwingen“ nicht gebaut.** Der Geber legt jedes Ergebnis direkt ins Lager (Bonus,
+  Überladen = Stufe 4, Nichts = ohne Bonus); nur das Schauspiel von Umformung und Zerbricht sieht man
+  ausschließlich beim echten Verderben (10 Schwarzglut je Klick, Chancen 10 %). Ein erzwungener Wurf
+  hätte `plan_corrupt` und das Fenster um einen Dev-Pfad erweitert.
+- **„Barriere setzen“ als Rahmen-Typ-Auswahl** statt eines Schalters an der Figur: Die Barriere kommt
+  aus den Endwerten (Regel 9); ein Schalter in Dungeon oder Arena hätte `dungeon_world.gd`/`boss_arena.gd`
+  berührt. Mit „Schutz“-Rahmen läuft sie über den echten Weg.
+- Der Abschnitt „Barriere“ steht auf „Begriffe“ (Regeln-Fenster) und „Charakterwerte“ (Enzyklopädie),
+  nicht auf einer eigenen Seite „Figur“ (die es im Regeln-Fenster nicht gibt).
+- Die Texte hängen an `RuneCorruptionConfig.info`, nicht am `GameContent` (985 von 1000 Zeilen).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Die Zusatzboni zählen nicht zur Spielerstärke** (Faktor 1,0, Gewicht 0; offen aus Etappe 7). Wie
+  vorgegeben: Neues zählt vorerst nicht; die Budget-Grenzen sind unberührt.
+- Die Seite steht auch im **Regeln-Fenster des Dungeons** (Esc), weil verderbte Runen im Lauf wirken.
+- Die Seite nennt die **Chance je Bonus** (rund 2,7 %), damit klar ist, wie selten ein bestimmter ist.
+- Ungefundene Boni: **nur ihr Abschnitt ist „???“**; ihre Namen bleiben in Regeln und Begriffen lesbar
+  (sonst würde z. B. der Begriff „Leitrune“ und das Rechenbeispiel unlesbar). Das Regeln-Fenster im
+  Dungeon verdeckt wie bisher nichts.
+- Farben der Begriffe: Barriere Arkan-Cyan, Schwarzglut/Verderbt/Überladen Glutrot, Wirkende Stufe und
+  Leitrune Runen-Gold.
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Enzyklopädie und Dev-Werkzeuge).
+
+**Akzeptanzkriterien (PRD 9):**
+
+1. Barriere mit „Schutz“, fängt vor dem Leben ab, bricht, lädt nach 4 s – per Test
+   (`test_player_vitals_barrier`, Etappen 1/2, Dungeon und Arena); im Bild Etappe 2. **Daniels Blick.**
+2. Schwarzglut aus vier Quellen, stapelbar – per Test (`test_black_ember_drop`, `test_rune_dismantle`,
+   Etappe 3).
+3. Verderben kostet 1 Schwarzglut, Chancen vorher, genau ein Ausgang – per Test (`test_rune_corruption`,
+   `test_rune_corruption_window`, Etappen 6/9).
+4. Einzelstück: einsetzen, herausnehmen, zerlegen, nicht verschmelzen/verderben – per Test
+   (`test_corrupted_rune_socketing`, `test_rune_dismantle`, `test_rune_merge`, Etappen 5/6).
+5. Stufe 4 neben Leitrune wirkt als 5, Herleitung im Runen-Fenster – per Test
+   (`test_corruption_double_edged_bonuses`, `test_corruption_rune_levels`, Etappe 8). **Daniels Blick**
+   auf den Tooltip.
+6. Jeder der 15 Boni tut, was sein Text sagt – per Test je Bonus (Etappen 7/8); im Spiel nicht
+   durchgespielt. **Daniels Spieltest** (jetzt mit dem Dev-Geber möglich).
+7. Gold-Kugeln fallen, fliegen, werden am Ende gebucht – per Test (Etappen 7/8). **Daniels Blick.**
+8. Alter Spielstand lädt ohne Verlust – per Test (Migration 27 → 28, Etappe 5).
+9. Stärke der Referenzfiguren unverändert – `measure_ladder.gd -- 100 0` nach dieser Etappe Zeile für
+   Zeile wie die Vorher-Messung aus Etappe 0 (Kein Gear 100 / EHP 100, Normales Gear 177 / 180, Viel
+   gegrindet 218 / 180, Mittleres Gear 384 / 327, Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit
+   Talenten / 555); `dungeon_world.gd` 960 → 958, `boss_arena.gd` 961 → 959 Zeilen – erfüllt.
+10. Alles Neue im Regeln-Fenster und in der Enzyklopädie – per Test (`test_corruption_info_builder`);
+    die Seite selbst **nicht im Bild** angesehen. **Daniels Blick.**
+
+`docs/sprites.md` und `docs/asset-lizenzen.md`: nichts nachzutragen – einziges neues Bild ist
+`black_ember.png` (eingetragen in Etappe 3); Gold-Kugel nutzt `gold_coin.png` (Gold-PRD), Rahmen und
+Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon, Esc → Regeln-Fenster: links die Seite „Schwarzglut und Verderben“ (ganz unten); Chancen,
+  15 Boni in ihren Farben, Rechenbeispiel „Stufe 4 + 1 Lehrmeister + 1 Leitrune = Stufe 6“. Seite
+  „Begriffe“: Abschnitt „Barriere“ und die sechs neuen Begriffe mit „i“. Seite „Stäbe und Runen“: je
+  Rune die Zeilen „Stufe 4 bis 6 (nur wirkend)“. Bei 130 % Oberfläche: nichts abgeschnitten.
+- Enzyklopädie → „Stäbe und Runen“: zweiter Reiter „Schwarzglut und Verderben“, alle Boni als „???“;
+  dann mit dem Dev-Geber eine Rune mit „Leitrune“ geben → Abschnitt „Leitrune“ erscheint.
+  „Charakter und Werte“: Abschnitt „Barriere“.
+- Juwelier → „Schwarzglut…“ → Knopf „Enzyklopädie“ oben rechts öffnet die neue Seite.
+- Debug-Schublade (F2), Debug-Item-Geber: Zeile mit drei Auswahlen und „[Verderbt] ins Lager“ (z. B.
+  Schwere Glut, Stufe 4, Gefräßig) → Stück im Lager mit Rahmen, im Runen-Fenster einsetzen. Auswahl
+  „Rahmen-Typ: Schutz“, dann einen Rahmen-Knopf → Rahmen im Lager mit Typ „Schutz“, ins aktive Raster
+  um Items legen → Barriere im Charakter-Screen und als Balken im Kampf.
+
+**Testlauf** (`check.ps1`): 10 489 Tests, 10 483 grün, rot nur die zwei bekannten Budget-Tests in
+`test_reference_builds.gd`; gdformat und gdlint sauber.
+
+**Risiken / offen:**
+
+- Der Debug-Item-Geber hat für die neue Zeile keinen eigenen Fenster-Test (die Logik dahinter ist
+  getestet); die Zeile steht über dem Knopf-Raster.
+- Der Text des Begriffs „Wirkungsbereich“ (älter) nennt „Glutbersten“; in der Enzyklopädie wird das
+  bei ungefundener Rune zu „???“ (nicht neu, nur bemerkt).
+- PRD 4 (Berufung, Barriere im Baum) baut auf der Barriere und der Schwarzglut auf; die Texte der
+  Barriere stehen in `CorruptionInfoConfig` und sollten dort ergänzt werden, wenn neue Quellen kommen.

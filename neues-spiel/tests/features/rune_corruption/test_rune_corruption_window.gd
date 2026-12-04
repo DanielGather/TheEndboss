@@ -126,7 +126,7 @@ func test_the_window_opens_from_the_jeweler_as_a_modal_with_two_tabs() -> void:
 	assert_eq(jeweler.get_corruption_panel().get_mode(), RuneCorruptionPanel.Mode.CORRUPT)
 
 
-func test_the_encyclopedia_button_sits_top_right_on_the_rune_page() -> void:
+func test_the_encyclopedia_button_sits_top_right_on_the_corruption_page() -> void:
 	_start({_rune_id(1): 2})
 	var panel := _open()
 
@@ -134,7 +134,7 @@ func test_the_encyclopedia_button_sits_top_right_on_the_rune_page() -> void:
 	var button := panel.get_node("%EncyclopediaButton") as EncyclopediaButton
 	assert_eq(head_row.get_index(), 0)
 	assert_eq(button.get_index(), head_row.get_child_count() - 1)
-	assert_eq(button.page, InfoSection.Category.RUNES)
+	assert_eq(button.page, InfoSection.Category.CORRUPTION)
 
 
 # Verderben

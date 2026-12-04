@@ -5,7 +5,8 @@ extends VBoxContainer
 ## Schmiede wären sonst nicht zu testen. Dazu je ein Knopf "Rahmen ins Lager" (PRD Juwelier 11),
 ## um Rahmen ohne Herstellen auszuprobieren: nach Katalog sortiert, die Gruppe vor dem Namen. Der
 ## Knopf "Alle Rahmen prüfen" schreibt für jeden Rahmen eine Zeile in die Konsole (PRD
-## Rahmenkatalog 6). Dazu je Relikt ein Knopf mit einem Regler für den Wurf (PRD_Sockel_Praegen 11).
+## Rahmenkatalog 6). Dazu je Relikt ein Knopf mit einem Regler für den Wurf (PRD_Sockel_Praegen 11)
+## und eine Zeile für verderbte Runen mit Stufe und Bonus (PRD Barriere/Schwarzglut/Verderben 7).
 ##
 ## Er bucht über `GameState.collect_dungeon_loot`, nicht an den Spielregeln vorbei: Die
 ## 16-Slot-Regel
@@ -20,6 +21,8 @@ extends VBoxContainer
 
 ## Der Wurf der Relikte aus dem Geber (0 bis 100 %, PRD_Sockel_Praegen 11); null ohne Relikte.
 var _relic_roll_slider: HSlider = null
+## Der Typ der Rahmen aus dem Geber (Metadaten: Typ-ID, leer = fester Wurf); null ohne Rahmen.
+var _frame_type_option: OptionButton = null
 
 @onready var _button_grid: GridContainer = %ButtonGrid
 @onready var _message_label: Label = %MessageLabel
@@ -44,11 +47,13 @@ func _ready() -> void:
 		_add_frame_button(frame_item)
 	if not frame_items.is_empty():
 		_add_check_frames_button()
+		_add_frame_type_row()
 	_add_artwork_ring_buttons()
 	_add_artwork_armor_buttons()
 	_add_bag_buttons()
 	_add_relic_buttons()
 	_add_staff_and_rune_buttons()
+	_add_corrupted_rune_row()
 
 
 ## Je Stab ein Knopf (ins Lager) und je Rune und Stufe einer (PRD Stäbe/Runen/Passivbaum).
@@ -71,6 +76,74 @@ func _add_staff_and_rune_buttons() -> void:
 		rune_button.theme_type_variation = &"SecondaryButton"
 		rune_button.pressed.connect(_on_give_rune_pressed.bind(rune_item))
 		_add_to_grid(rune_button)
+
+
+## Eine Zeile für verderbte Runen (PRD Barriere/Schwarzglut/Verderben 7): Rune, Stufe (bis
+## `max_item_level`) und Bonus wählen (Elementgeprägt je Element), dann ins Lager. So lässt sich
+## jeder Bonus ausprobieren, ohne zu würfeln.
+func _add_corrupted_rune_row() -> void:
+	var catalog := GameState.game_content.runes
+	if catalog == null or catalog.corruption == null:
+		return
+	var row := HFlowContainer.new()
+	var rune_option := OptionButton.new()
+	for rune in catalog.support_runes:
+		rune_option.add_item(rune.display_name)
+		rune_option.set_item_metadata(rune_option.item_count - 1, rune.id)
+	var level_option := OptionButton.new()
+	for level in range(1, catalog.config.max_item_level + 1):
+		level_option.add_item("Stufe %d" % level, level)
+	level_option.select(catalog.config.max_level - 1)
+	var bonus_option := OptionButton.new()
+	bonus_option.add_item("Kein Bonus")
+	bonus_option.set_item_metadata(0, [&"", Element.Kind.NONE])
+	for bonus in catalog.corruption.bonuses:
+		var elements: Array[Element.Kind] = [Element.Kind.NONE]
+		if not bonus.rolled_elements.is_empty():
+			elements = bonus.rolled_elements
+		for element in elements:
+			var suffix := "" if element == Element.Kind.NONE else " (%s)" % _element_name(element)
+			bonus_option.add_item(bonus.display_name + suffix)
+			bonus_option.set_item_metadata(bonus_option.item_count - 1, [bonus.id, element])
+	var give_button := Button.new()
+	give_button.text = "[Verderbt] ins Lager"
+	give_button.theme_type_variation = &"SecondaryButton"
+	give_button.pressed.connect(
+		func() -> void: _on_give_corrupted_pressed(rune_option, level_option, bonus_option)
+	)
+	for control: Control in [rune_option, level_option, bonus_option, give_button]:
+		row.add_child(control)
+	add_child(row)
+	move_child(row, _button_grid.get_index())
+
+
+func _on_give_corrupted_pressed(
+	rune_option: OptionButton, level_option: OptionButton, bonus_option: OptionButton
+) -> void:
+	var rune_id: StringName = rune_option.get_selected_metadata()
+	var bonus_pick: Array = bonus_option.get_selected_metadata()
+	var outcome := GameState.add_debug_corrupted_rune(
+		rune_id, level_option.get_selected_id(), bonus_pick[0], bonus_pick[1]
+	)
+	_message_label.text = (
+		(
+			"Verderbte Rune %s, %s, %s ins Lager gelegt."
+			% [
+				rune_option.get_item_text(rune_option.selected),
+				level_option.get_item_text(level_option.selected),
+				bonus_option.get_item_text(bonus_option.selected)
+			]
+		)
+		if outcome.is_ok
+		else outcome.message
+	)
+	_message_label.visible = true
+
+
+func _element_name(element: Element.Kind) -> String:
+	var elements := GameState.game_content.element_config
+	var element_def := elements.get_element(element) if elements != null else null
+	return element_def.display_name if element_def != null else str(element)
 
 
 func _on_give_rune_pressed(rune_item: RuneItemDef) -> void:
@@ -264,8 +337,29 @@ func _on_check_frames_pressed() -> void:
 	_message_label.visible = true
 
 
+## Eine Auswahl für den Typ der Rahmen aus dem Geber (PRD Barriere/Schwarzglut/Verderben 7): z. B.
+## „Schutz“, um die Barriere ohne Glück beim Herstellen auszuprobieren.
+func _add_frame_type_row() -> void:
+	var frame_types := GameState.game_content.frame_types
+	if frame_types == null:
+		return
+	_frame_type_option = OptionButton.new()
+	_frame_type_option.add_item("Rahmen-Typ: fester Wurf")
+	_frame_type_option.set_item_metadata(0, "")
+	for type_def in frame_types.types:
+		_frame_type_option.add_item("Rahmen-Typ: %s" % type_def.display_name)
+		_frame_type_option.set_item_metadata(_frame_type_option.item_count - 1, type_def.id)
+	add_child(_frame_type_option)
+	move_child(_frame_type_option, _button_grid.get_index())
+
+
 func _on_give_frame_pressed(frame_item: GridEquipmentItemDef) -> void:
-	var outcome := GameState.add_debug_equipment_to_storage(frame_item.id)
+	var frame_type_id: String = (
+		_frame_type_option.get_selected_metadata() if _frame_type_option != null else ""
+	)
+	var outcome := GameState.add_debug_equipment_to_storage(
+		frame_item.id, ItemQuality.Tier.NORMAL, "", frame_type_id
+	)
 	if outcome.is_ok:
 		_message_label.text = "%s ins Lager gelegt." % frame_item.display_name
 	else:

@@ -69,6 +69,7 @@ extends Resource
 	"Passivbaum-Knoten",
 	"Stäbe und Runen",
 	"Elemente und Zustände",
+	"Schwarzglut und Verderben",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

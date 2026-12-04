@@ -43,6 +43,11 @@ extends Resource
 ## Die Gold-Kugel, die Krits eines Zaubers mit Goldader fallen lassen (Bild, Wert, Bewegung).
 @export var gold_orb: GoldOrbLootConfig
 
+@export_group("Regeln-Fenster")
+## Die Texte der Seite „Schwarzglut und Verderben“ und des Abschnitts „Barriere“
+## (`CorruptionInfoBuilder`).
+@export var info: CorruptionInfoConfig
+
 
 ## Der Bonus mit dieser Kennung, oder `null`.
 func get_bonus(bonus_id: StringName) -> CorruptionBonusDef:
@@ -86,6 +91,11 @@ func validate(catalog: RuneCatalog) -> Array[String]:
 	else:
 		for orb_problem in gold_orb.validate():
 			problems.append("gold_orb: %s" % orb_problem)
+	if info == null:
+		problems.append("info fehlt.")
+	else:
+		for info_problem in info.validate():
+			problems.append("info: %s" % info_problem)
 	return problems
 
 

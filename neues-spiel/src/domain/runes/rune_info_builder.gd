@@ -159,10 +159,18 @@ static func _build_rune(
 				ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)})
 			)
 		)
-	for level in range(1, game_content.runes.config.max_level + 1):
+	var rune_config := game_content.runes.config
+	for level in range(1, rune_config.max_effective_level + 1):
+		# Über der Grenze des Verschmelzens nur als wirkende Stufe (PRD Barriere/Schwarzglut/Verderben
+		# 6.3): durch Überladen, Lehrmeister und Zusatzboni.
+		var template := (
+			ui.level_line_format
+			if level <= rune_config.max_level
+			else ui.effective_level_line_format
+		)
 		section.add(
 			InfoLine.create(
-				ui.level_line_format.format(
+				template.format(
 					{"level": str(level), "text": RuneTexts.describe_level(rune, level, ui)}
 				)
 			)

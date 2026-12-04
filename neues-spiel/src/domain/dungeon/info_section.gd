@@ -66,6 +66,10 @@ enum Category {
 	## (PRD Elemente und Zustände 9, `ElementInfoBuilder`). Am Ende, weil Seiten als Zahl gespeichert
 	## sind (`EncyclopediaChapterDef.categories`).
 	ELEMENTS,
+	## Schwarzglut und Verderben: Quellen, Zerlegen, Ausgänge mit Chancen, Zusatzboni, Runenstufen über
+	## 3, Gold-Kugeln (PRD Barriere/Schwarzglut/Verderben 7, `CorruptionInfoBuilder`). Am Ende wie
+	## ELEMENTS.
+	CORRUPTION,
 }
 
 ## Die Überschrift.
