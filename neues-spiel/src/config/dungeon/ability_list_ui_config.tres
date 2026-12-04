@@ -46,6 +46,13 @@ description = "Geister aus Glut schweben um dich und stürzen sich im gemeinsame
 upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnellerer Angriffstakt) · Runen im Stab: Rudel, Opferglut, Schwere Glut, Schnellfeuer"
 color = Color(1, 0.6, 0.3, 1)
 
+[sub_resource type="Resource" id="Resource_rune_mine"]
+script = ExtResource("2_display")
+display_name = "Runenmine"
+description = "Du legst im Takt eine Mine an deine Position. Sie wird kurz darauf scharf und explodiert, sobald ein Gegner sie berührt, mit Schaden an jedem Gegner im Umkreis. Liegen zu viele, zündet die älteste."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnelleres Legen) · Runen im Stab: Kettenzündung, Linse, Ausdehnung, Verweilen, Strudel, Pulsieren"
+color = Color(0.95, 0.45, 0.25, 1)
+
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
@@ -406,4 +413,5 @@ pulse = SubResource("Resource_pulse")
 frost_lance = SubResource("Resource_frost_lance")
 ember_beam = SubResource("Resource_ember_beam")
 ember_spirits = SubResource("Resource_ember_spirits")
+rune_mine = SubResource("Resource_rune_mine")
 terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold")])

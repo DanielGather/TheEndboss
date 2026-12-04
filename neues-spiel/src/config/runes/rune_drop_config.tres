@@ -33,5 +33,7 @@ weights = Dictionary[StringName, float]({
 &"all_on_crit": 0.6,
 &"life_spring": 0.6,
 &"focus_beam": 0.3,
-&"split_beam": 0.3
+&"split_beam": 0.3,
+&"pull": 0.6,
+&"delayed_blast": 0.6
 })

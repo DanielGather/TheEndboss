@@ -32,6 +32,9 @@
 [ext_resource type="Script" path="res://src/config/runes/split_beam_effect.gd" id="beamsplit"]
 [ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="companionpack"]
 [ext_resource type="Script" path="res://src/config/runes/burnout_effect.gd" id="companionburnout"]
+[ext_resource type="Script" path="res://src/config/runes/chain_fuse_effect.gd" id="trapchain"]
+[ext_resource type="Script" path="res://src/config/runes/projectile_pull_effect.gd" id="projpull"]
+[ext_resource type="Script" path="res://src/config/runes/delayed_blast_effect.gd" id="delayedblast"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 [ext_resource type="Resource" path="res://src/config/runes/black_ember_config.tres" id="black_ember"]
@@ -1483,6 +1486,154 @@ boss_text = "Die Geister greifen Boss und Diener im Umkreis von {arena_range} vo
 first_clear_dungeon_id = "graveyard"
 first_clear_dungeon_tier = 5
 
+[sub_resource type="Resource" id="chain_fuse_1"]
+script = ExtResource("trapchain")
+radius_px = 150.0
+bonus_percent = 10.0
+
+[sub_resource type="Resource" id="chain_fuse_2"]
+script = ExtResource("trapchain")
+radius_px = 200.0
+bonus_percent = 15.0
+
+[sub_resource type="Resource" id="chain_fuse_3"]
+script = ExtResource("trapchain")
+radius_px = 250.0
+bonus_percent = 20.0
+
+[sub_resource type="Resource" id="chain_fuse_4"]
+script = ExtResource("trapchain")
+radius_px = 300.0
+bonus_percent = 25.0
+
+[sub_resource type="Resource" id="chain_fuse_5"]
+script = ExtResource("trapchain")
+radius_px = 350.0
+bonus_percent = 30.0
+
+[sub_resource type="Resource" id="chain_fuse_6"]
+script = ExtResource("trapchain")
+radius_px = 400.0
+bonus_percent = 35.0
+
+[sub_resource type="Resource" id="pull_1"]
+script = ExtResource("projpull")
+radius_px = 60.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_2"]
+script = ExtResource("projpull")
+radius_px = 80.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_3"]
+script = ExtResource("projpull")
+radius_px = 100.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_4"]
+script = ExtResource("projpull")
+radius_px = 120.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_5"]
+script = ExtResource("projpull")
+radius_px = 140.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_6"]
+script = ExtResource("projpull")
+radius_px = 160.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="delayed_blast_1"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 140.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_2"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 170.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_3"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 200.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_4"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 230.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_5"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 260.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_6"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 290.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="rune_chain_fuse"]
+script = ExtResource("support")
+id = &"chain_fuse"
+display_name = "Kettenzündung"
+description = "Eine explodierende Mine zündet alle Minen in ihrem Umkreis mit, scharf oder nicht; jede so gezündete macht mehr Schaden."
+accent_color = Color(1, 0.72, 0.25, 1)
+required_tags = 1024
+effects_by_level = Array[ExtResource("effect")]([SubResource("chain_fuse_1"), SubResource("chain_fuse_2"), SubResource("chain_fuse_3"), SubResource("chain_fuse_4"), SubResource("chain_fuse_5"), SubResource("chain_fuse_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_pull"]
+script = ExtResource("support")
+id = &"pull"
+display_name = "Sog"
+description = "Das Geschoss zieht Gegner neben seiner Bahn zu sich heran. Dafür fliegt es langsamer. Im Boss-Kampf stehen Boss und Diener fest: Das Geschoss trifft sie dort auch, wenn es im Umkreis an ihnen vorbeifliegt."
+accent_color = Color(0.4, 0.78, 0.85, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("pull_1"), SubResource("pull_2"), SubResource("pull_3"), SubResource("pull_4"), SubResource("pull_5"), SubResource("pull_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_delayed_blast"]
+script = ExtResource("support")
+id = &"delayed_blast"
+display_name = "Zeitzünder"
+description = "Das Geschoss bleibt im ersten Ziel stecken und explodiert kurz darauf mit mehr Schaden im Umkreis. Dafür trifft es nicht sofort und durchschlägt nichts."
+accent_color = Color(0.88, 0.5, 0.28, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("delayed_blast_1"), SubResource("delayed_blast_2"), SubResource("delayed_blast_3"), SubResource("delayed_blast_4"), SubResource("delayed_blast_5"), SubResource("delayed_blast_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_rune_mine"]
+script = ExtResource("skill")
+id = &"rune_mine"
+display_name = "Runenmine"
+description = "Der Stab legt Runenminen: Fallen, die kurz nach dem Legen scharf werden und explodieren, sobald ein Gegner sie berührt. Im Boss-Kampf wirfst du sie zum Mauszeiger."
+accent_color = Color(0.85, 0.3, 0.15, 1)
+ability_id = 12
+dungeon_text = "Alle {cooldown} s legst du eine Mine an deine Position, solange Gegner da sind, höchstens {max_mines} zugleich (eine weitere lässt die älteste zünden). Nach {arm} s ist sie scharf und explodiert, sobald ein Gegner sie berührt: {damage_percent} % deines Angriffsschadens an jedem Gegner im Umkreis {mine_radius}, Krit beim Legen gewürfelt. Ein Wurf ist das Legen einer Mine, ein Treffer jeder Gegner in der Explosion. Flächen-Runen wirken auf die Explosion; Pulsieren verkürzt das Legen."
+boss_text = "Die Angriffstaste wirft eine Mine zum Mauszeiger, höchstens {throw_range} weit; sitzt du im Käfig, bleibt sie darin. Sie wird nach {arm} s scharf, explodiert bei Berührung durch Boss oder Diener und sonst von selbst nach {fuse} s. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen je Augenblick nur die erste Explosion, auch wenn eine Kette mehrere zündet. Minen verlassen die Arena nie."
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1490,5 +1641,5 @@ drops = ExtResource("rune_drops")
 black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast")])

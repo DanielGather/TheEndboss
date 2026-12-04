@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/frost_lance_config.tres" id="x_frost_lance"]
 [ext_resource type="Resource" path="res://src/config/dungeon/ember_beam_config.tres" id="x_ember_beam"]
 [ext_resource type="Resource" path="res://src/config/dungeon/ember_spirits_config.tres" id="x_ember_spirits"]
+[ext_resource type="Resource" path="res://src/config/dungeon/rune_mine_config.tres" id="x_rune_mine"]
 [ext_resource type="Resource" path="res://src/config/dungeon/pulse_config.tres" id="x_pulse"]
 [ext_resource type="Script" path="res://src/config/dungeon/phoenix_ash_effect.gd" id="x_phoenix"]
 [ext_resource type="Script" path="res://src/config/dungeon/spark_souls_effect.gd" id="x_spark"]
@@ -569,7 +570,7 @@ script = ExtResource("6_qdvuu")
 id = "world_blaze"
 card_background = ExtResource("bg_firestorm")
 label = "Weltenbrand"
-description = "Feuersturm und Meteorschauer verschmelzen: Der Feuersturm bleibt, wie er ist, und die Meteore fallen nur noch in seinem Sturmgebiet, 30 % stärker und öfter. Der Sog des Pulses zieht die Gegner in die Einschläge."
+description = "Feuersturm und Meteorschauer verschmelzen: Der Feuersturm bleibt, wie er ist, und die Meteore fallen nur noch in seinem Sturmgebiet, 30 % stärker und öfter. Der Puls zieht die Gegner in die Einschläge."
 scope = 1
 effect = SubResource("WB_unlock")
 rarity = 3
@@ -922,4 +923,5 @@ pulse = ExtResource("x_pulse")
 frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
+rune_mine = ExtResource("x_rune_mine")
 upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
