@@ -16,9 +16,9 @@ extends InstantArenaSpell
 ## Features der Runen und Schlüsselknoten
 ## (`BossFireballBoost`: Schaden samt Preis von Rudel, Abklingzeit als Takt, Element, Rudel,
 ## Opferglut) gelten wie beim Feuerball; Blinkfeuer macht ganze Angriffstakte kritisch, jeder
-## Angriffstakt gibt einen Stapel der Seelenernte (wie die Boss-Mechaniken nur der erste Stoß). Explosionen der Opferglut sind Effekt-Treffer
-## (`SpellImpact.is_repeat`). Die Geister verlassen die Arena nie (kein Fehlschuss). Zustand eines
-## Kampfs.
+## Angriffstakt gibt einen Stapel der Seelenernte (wie die Boss-Mechaniken nur der erste Stoß).
+## Explosionen der Opferglut sind Effekt-Treffer (`SpellImpact.is_repeat`). Die Geister verlassen
+## die Arena nie (kein Fehlschuss). Zustand eines Kampfs.
 
 ## Ziele, die die Geister von selbst angreifen (dazu die Käfigwand, in der die Figur sitzt).
 const AUTO_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.BOSS, CombatTarget.Kind.ADD]
