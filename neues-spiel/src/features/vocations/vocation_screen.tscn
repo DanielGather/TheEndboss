@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/vocations/vocation_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://src/features/vocations/vocation_page.tscn" id="2_page"]
+[ext_resource type="Shader" path="res://src/features/vocations/vocation_backdrop.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://src/features/vocations/vocation_choice_show.gd" id="4_show"]
+[ext_resource type="Resource" path="res://src/config/meta/vocations/vocation_ui_config.tres" id="5_ui"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backdrop"]
+shader = ExtResource("3_shader")
+
+[node name="VocationScreen" type="Node2D"]
+script = ExtResource("1_screen")
+
+[node name="ScreenLayer" type="CanvasLayer" parent="."]
+
+[node name="VocationBackdrop" type="ColorRect" parent="ScreenLayer"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_backdrop")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="ScreenLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ScreenMargin"
+
+[node name="VocationPage" parent="ScreenLayer/Margin" instance=ExtResource("2_page")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VocationChoiceShow" type="Control" parent="ScreenLayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_show")
+ui_config = ExtResource("5_ui")

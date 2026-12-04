@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_screen.tscn" id="11_passive_tree"]
 [ext_resource type="PackedScene" path="res://src/features/shop/shop_panel.tscn" id="12_shop"]
 [ext_resource type="PackedScene" path="res://src/features/encyclopedia/encyclopedia_screen.tscn" id="13_encyclopedia"]
+[ext_resource type="PackedScene" path="res://src/features/vocations/vocation_screen.tscn" id="14_vocations"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/crown.svg" id="icon_crown"]
 [ext_resource type="Texture2D" uid="uid://cfm7tol4e4j1e" path="res://assets/icons/lucide/book-open.svg" id="icon_book_open"]
 [ext_resource type="Texture2D" uid="uid://cecoosh2pop8w" path="res://assets/icons/lucide/castle.svg" id="icon_castle"]
 [ext_resource type="Texture2D" uid="uid://babcy7qn1om81" path="res://assets/icons/lucide/chart-column.svg" id="icon_chart_column"]
@@ -112,6 +114,14 @@ panel_scene = ExtResource("13_encyclopedia")
 nav_group = 5
 icon = ExtResource("icon_book_open")
 
+[sub_resource type="Resource" id="Resource_vocations"]
+script = ExtResource("1_3eom8")
+feature = 11
+label = "Berufung"
+fullscreen_scene = ExtResource("14_vocations")
+nav_group = 1
+icon = ExtResource("icon_crown")
+
 [resource]
 script = ExtResource("3_tr0cq")
-entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop"), SubResource("Resource_encyclopedia")])
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop"), SubResource("Resource_encyclopedia"), SubResource("Resource_vocations")])
