@@ -1053,3 +1053,4 @@ Branch `feat/elemente-zustaende` ab `91d8485f`.
 Branch `feat/elemente-zustaende`.
 
 - [x] **Etappe 0: Erstsiege, Themen, Dopplungen, Vorher-Messung** — Punkte = Summe `highest_cleared_tier` über alle Bosse (höchstens 13, 6 vergebbar), Freischaltung über `highest_cleared_tier > 0` des Deathknight; Themen-Zuordnung der 24 Cluster bestätigt (Elemente erst mit Etappe 5); vier Meisterschaften ersetzt (Krit A, Erneuerung C, Tempo C, Elemente C); `measure_ladder.gd -- 100 0` unverändert; Tabellen in NOTES — *neu*
+- [x] **Etappe 1: PassiveRuleDef, CharacterRules, Weitergabe** — `PassiveRuleDef` (Basisklasse), `PassiveNodeBonus.rules`/`PassiveNode.rules`, `PassiveAllocation.collect_rules`, `CharacterRules`, `GameState.get_character_rules()`; `DungeonWorld` und `BossArena` holen sie zu Beginn (`_character_rules`), noch ohne Regel und ohne Wirkung; große Dateien unverändert lang; Stärke unverändert — *neu*

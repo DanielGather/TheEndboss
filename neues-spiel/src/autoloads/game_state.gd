@@ -1817,6 +1817,17 @@ func get_passive_pickup_radius_percent() -> float:
 	return PassiveAllocation.get_pickup_radius_percent(_passive_tree, get_allocated_passive_nodes())
 
 
+## Die Regeln der Figur außerhalb von Fähigkeiten (PRD Berufungen und Passivbaum 5.3) aus den
+## vergebenen Knoten des Passivbaums. Dungeon und Boss-Kampf holen sie zu Laufbeginn; leer ohne
+## Spiel.
+func get_character_rules() -> CharacterRules:
+	if save_data == null:
+		return CharacterRules.create_empty()
+	return CharacterRules.create(
+		PassiveAllocation.collect_rules(_passive_tree, get_allocated_passive_nodes())
+	)
+
+
 ## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine
 ## Wechsel-Rune im `loadout` tauscht ihr Element-Tag). Ohne Aufbau (`null`) die Start-Fähigkeit.
 func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityUpgradeEffect]:

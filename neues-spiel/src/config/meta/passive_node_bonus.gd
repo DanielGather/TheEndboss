@@ -2,13 +2,13 @@ class_name PassiveNodeBonus
 extends Resource
 ## Was ein Knoten des Passivbaums gibt (PRD Stäbe/Runen/Passivbaum 7.2): flache Werte, Prozent-Werte
 ## und/oder Effekte für Fähigkeiten. Jede Fähigkeit nimmt von den Effekten nur, was zu ihren Tags
-## passt.
+## passt. Dazu Regeln der Figur außerhalb von Fähigkeiten (PRD Berufungen und Passivbaum 5.3).
 
 @export_group("Anzeige")
 ## Name des Knotens. Leer = der Name seines ersten Werts (z. B. "Angriffsschaden").
 @export var display_name: String = ""
-## Was der Knoten tut, für den Spieler. Pflicht, wenn er Effekte hat (die Werte nennt die Anzeige
-## selbst). Beispiel: "+1 % Schaden mit Geschossen".
+## Was der Knoten tut, für den Spieler. Pflicht, wenn er Effekte oder Regeln hat (die Werte nennt
+## die Anzeige selbst). Beispiel: "+1 % Schaden mit Geschossen".
 @export_multiline var description: String = ""
 
 @export_group("Werte")
@@ -21,6 +21,12 @@ extends Resource
 @export_group("Effekte")
 ## Effekte für Fähigkeiten, wie Talente (vor den Karten eines Laufs).
 @export var effects: Array[AbilityUpgradeEffect] = []
+
+@export_group("Regeln")
+## Regeln der Figur außerhalb von Fähigkeiten, je Regel eine Unterklasse von `PassiveRuleDef` mit
+## eigenen Werten (z. B. für Schlüsselknoten, die das Leben oder den erlittenen Schaden ändern).
+## Darf leer sein.
+@export var rules: Array[PassiveRuleDef] = []
 
 @export_group("Spielerstärke")
 ## Nur für die Spielerstärke (Balancing-Leiter), nicht im Kampf: geschätzter Faktor auf den Schaden
@@ -44,7 +50,7 @@ func get_percent_stats() -> StatBlock:
 
 ## Gibt dieser Bonus gar nichts?
 func is_empty() -> bool:
-	if not effects.is_empty():
+	if not effects.is_empty() or not rules.is_empty():
 		return false
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		if get_stats().get_value(stat_key) != 0.0 or get_percent_stats().get_value(stat_key) != 0.0:
@@ -65,14 +71,20 @@ func validate() -> Array[String]:
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		if get_percent_stats().get_value(stat_key) <= -1.0:
 			problems.append("percent_stats: %s muss über -1 liegen." % Stats.get_key_name(stat_key))
-	if not effects.is_empty() and description.strip_edges().is_empty():
-		problems.append("description darf mit Effekten nicht leer sein.")
+	if (not effects.is_empty() or not rules.is_empty()) and description.strip_edges().is_empty():
+		problems.append("description darf mit Effekten oder Regeln nicht leer sein.")
 	for effect in effects:
 		if effect == null:
 			problems.append("effects enthält einen leeren Eintrag.")
 			continue
 		for problem in effect.validate():
 			problems.append("effects: %s" % problem)
+	for rule in rules:
+		if rule == null:
+			problems.append("rules enthält einen leeren Eintrag.")
+			continue
+		for problem in rule.validate():
+			problems.append("rules: %s" % problem)
 	problems.append_array(ConfigChecks.find_positive_problems("power_dps_factor", power_dps_factor))
 	problems.append_array(ConfigChecks.find_positive_problems("power_ehp_factor", power_ehp_factor))
 	return problems

@@ -5551,3 +5551,54 @@ Stärke-Tabelle): Zeile für Zeile gleich der Messung aus PRD 3 Etappe 0:
 | Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
 
 **Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: PassiveRuleDef, CharacterRules, Weitergabe an Lauf und Arena (04.12.2026)
+
+**Fertig:**
+
+- `PassiveRuleDef` (`src/config/meta/passive_rule_def.gd`): Basisklasse einer Regel der Figur
+  außerhalb von Fähigkeiten, ohne eigene Wirkung, mit `validate()`. Die Regeln selbst
+  (`DamageOverTimeIntakeRule`, `LifeCapRule`, `LifeToBarrierRule`, `EmptySlotDamageRule`, die
+  Kernregeln der Berufungen) kommen als Unterklassen in Etappe 3 und 6.
+- `PassiveNodeBonus.rules: Array[PassiveRuleDef]` (Gruppe „Regeln“): zählt für `is_empty`,
+  `validate` meldet leere Einträge und die Probleme jeder Regel, eine Beschreibung ist mit Regeln
+  Pflicht (wie mit Effekten). `PassiveNode.rules` übernimmt sie in `apply_bonus` – für kleine,
+  große, Schlüssel- und Wegknoten.
+- `PassiveAllocation.collect_rules` sammelt die Regeln der vergebenen (mit dem Start verbundenen)
+  Knoten; `CharacterRules` (`src/domain/meta/character_rules.gd`, unveränderlich: `create`,
+  `create_empty`, `is_empty`, `get_rules`) hält sie. `GameState.get_character_rules()` baut es
+  (leer ohne Spiel).
+- Weitergabe: `DungeonWorld` und `BossArena` holen die Regeln einmal beim Anlegen
+  (`_character_rules`, je Lauf bzw. Kampf eine neue Instanz), nicht bei `stats_changed`. Noch liest
+  sie niemand. Die Simulationen und `PlayerPower` bekommen keine Regeln (PRD 5.7).
+- Tests: `test_passive_node_bonus_rules.gd` (5), `test_character_rules.gd` (5, darunter: kein Knoten
+  des echten Baums gibt eine Regel), `test_game_state_character_rules.gd` (4),
+  `test_dungeon_world_character_rules.gd` (2) und `test_boss_arena_character_rules.gd` (2) – die
+  beiden letzten tragen eine Test-Regel (`CharacterRulesFixture.MarkerRule` am großen Knoten von
+  „glut“) über den echten `GameState` bis in Lauf und Arena. Erst rot gesehen
+  (`get_character_rules` fehlte), dann grün.
+- Volle Testsuite (`tools/check.ps1`): 10507 Tests, 10501 grün, 4 Risky/Pending, 2 rot (die bekannten
+  in `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `CharacterRules` sammelt heute nur den Passivbaum; die Berufung kommt mit ihrem Zustand in Etappe 2
+  dazu (`create` nimmt eine einfache Liste, an die sie angehängt wird).
+- Die Regeln liegen in Lauf und Arena als eigenes Feld, nicht an `PlayerVitals` oder dem
+  Treffer-Rechner: Wer sie in Etappe 3/6 braucht (Leben, Treffer, Zustände, Zaubern), bekommt dieselbe
+  Instanz von der Welt gereicht.
+- Keine Abfragen je Regel-Art: Die kommen mit den Regeln, die sie brauchen.
+- Zeilen: `dungeon_world.gd` bleibt bei 958 (Kopf-Kommentar mit verwaister Zeile „dünn:“ neu
+  umbrochen), `boss_arena.gd` bei 959 (eine Leerzeile in `_update_life` entfernt);
+  das neue Feld hat deshalb keinen eigenen `##`-Kommentar. `BossArena` hat keine neue öffentliche
+  Funktion.
+
+**Von Claude Code entschieden:** keine Spielentscheidung in dieser Etappe. Technisch: Regeln wirken nur
+von vergebenen und mit dem Start verbundenen Knoten (wie Werte und Effekte), in der Reihenfolge der
+Vergabe; gleiche Regeln zweier Knoten bleiben beide in der Liste.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile
+gleich der Vorher-Messung (Etappe 0).
+
+**Prüfpunkte im Spiel:** keine – im Spiel ist nichts sichtbar und nichts ändert sich (kein Knoten
+gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.

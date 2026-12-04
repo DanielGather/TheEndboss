@@ -130,6 +130,7 @@ var _hp_regen: float = 0.0
 var _lifesteal: float = 0.0
 ## Das Leben der Spielfigur in diesem Lauf (entsteht in `_refresh_stats`).
 var _vitals: PlayerVitals = null
+var _character_rules: CharacterRules = GameState.get_character_rules()
 ## Die Schutz-Effekte der Kunstwerke (Funkenschild, Phönixfeder); stehen zu Kampfbeginn fest.
 var _defense: ArtworkDefense = ArtworkDefense.new()
 ## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt); stehen ebenfalls fest.
@@ -580,7 +581,6 @@ func _update_life(delta_ms: float) -> void:
 	)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-
 	var is_flickering_out := _vitals.is_flickering_out(
 		player_combat_config.invulnerability_flicker_period_ms
 	)

@@ -177,6 +177,18 @@ static func active_effects(
 	return effects
 
 
+## Die Regeln aller vergebenen Knoten in der Reihenfolge der Eingabe (für `CharacterRules`).
+static func collect_rules(
+	tree: PassiveTree, allocated_ids: PackedStringArray
+) -> Array[PassiveRuleDef]:
+	var rules: Array[PassiveRuleDef] = []
+	for node_id in allocated_ids:
+		var node := tree.find_node(node_id)
+		if node != null:
+			rules.append_array(node.rules)
+	return rules
+
+
 static func _sum_blocks(
 	tree: PassiveTree, allocated_ids: PackedStringArray, block_of: Callable
 ) -> StatBlock:

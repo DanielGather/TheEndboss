@@ -5,10 +5,9 @@ extends FullscreenFeature
 ## sie ganz ins Fenster ein, Beschluss 12), Wellen von Gegnern, die am Rand erscheinen, die
 ## Spielfigur und der automatische Feuerball aus Phase 7 (nicht neu gebaut: `PlayerCharacter`,
 ## `FireballFlight`, `FireballProjectile`), EXP und Level-ups mit Pause, Endbedingung. Die Welt ist
-## dünn:
-## Entscheidungen treffen die Domain-Bausteine (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`,
-## `EnemyHorde`, `StartSpell`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt
-## liest die Eingabe, ruft sie in der Reihenfolge der Referenz (`update`) und zeigt das Ergebnis.
+## dünn: Entscheidungen treffen die Domain-Bausteine (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`,
+## `EnemyHorde`, `StartSpell`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt liest
+## die Eingabe, ruft sie in der Reihenfolge der Referenz (`update`) und zeigt das Ergebnis.
 ##
 ## Der Ablauf: bereit → läuft → Ende. Dungeon und Stufe wählt das Dungeon-Fenster der Hauptszene
 ## (`DungeonPanel`) vor; es öffnet die Welt mit `opened_as_restart`, und der Lauf beginnt sofort
@@ -121,6 +120,7 @@ var _relic_behaviors: DungeonRelicBehaviors = null
 var _loot_dev_tools: DungeonLootDevTools = null
 ## Was Verbrauchsgüter und Relikte an diesem Lauf ändern (zu Laufbeginn gebaut).
 var _run_modifiers: RunModifiers = RunModifiers.create_neutral()
+var _character_rules: CharacterRules = GameState.get_character_rules()
 var _move_speed: float = 0.0
 var _hp_regen: float = 0.0
 ## Die Summe aller gewählten Effekte, für Werte des ganzen Laufs (Aufsammelradius, Regeneration).
