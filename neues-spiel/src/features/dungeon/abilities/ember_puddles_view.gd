@@ -8,9 +8,8 @@ extends Node2D
 ## Wie fein ein Rand gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
 const ARC_POINT_COUNT: int = 48
 
-## Versatz auf die Tiefe aus dem Effekt (Boss-Kampf: Dort liegt der Boden der Arena auf 0, der
-## Boden der Rune Verweilen muss darüber liegen).
-var z_offset: int = 0
+## Im Boss-Kampf gilt die Tiefe `arena_z_index` des Effekts (der Boden der Arena liegt auf 0).
+var uses_arena_depth: bool = false
 
 var _puddles: Array[EmberPuddle] = []
 
@@ -25,7 +24,8 @@ func show_puddles(puddles: Array[EmberPuddle]) -> void:
 		return
 	_puddles = puddles.duplicate()
 	if not _puddles.is_empty():
-		z_index = _puddles[0].spec.z_index + z_offset
+		var spec := _puddles[0].spec
+		z_index = spec.arena_z_index if uses_arena_depth else spec.z_index
 	queue_redraw()
 
 

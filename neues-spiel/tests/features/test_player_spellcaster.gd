@@ -269,3 +269,37 @@ func test_the_fireball_has_no_start_spell_fx() -> void:
 	var arena := build_arena()
 
 	assert_null(_caster_of(arena).get_fx())
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 8: Mit Verweilen gibt der Zaubernde die Takte des liegenden
+# Bodens an die Arena zurück (sie laufen dort wie Brand-Takte) und zeigt den Boden in Arena-Tiefe.
+func test_the_ground_of_lingering_comes_back_as_ticks_and_is_shown() -> void:
+	var arena := build_arena()
+	var config := load(PULSE_PATH) as PulseConfig
+	var lingering := GameState.game_content.runes.get_support_rune(&"lingering").get_effect(1)
+	var effects: Array[AbilityUpgradeEffect] = [lingering]
+	var spell := PulseArenaSpell.create(
+		config, BossFireballBoost.from_effects(effects, null, 0.0, Element.Kind.FIRE)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	caster.refresh_stats(GameState.get_final_stats())
+	var boss := CombatTarget.create(
+		3,
+		CircleHitbox.create(player_of(arena).position + Vector2(60.0, 0.0), 30.0),
+		CombatTarget.Kind.BOSS
+	)
+	var targets: Array[CombatTarget] = [boss]
+	var play_rect := Rect2(-5000.0, -5000.0, 10000.0, 10000.0)
+
+	caster.launch_at(player_of(arena).position + Vector2(100.0, 0.0))
+	caster.advance(16.0, play_rect, targets)
+	var ticks: Array[BossConditions.BurnTick] = []
+	for frame in 40:
+		ticks.append_array(caster.advance(16.0, play_rect, targets))
+
+	assert_eq(spell.get_ground().size(), 1)
+	assert_false(ticks.is_empty(), "nach einem Takt (500 ms) kommt der Boden zurück")
+	assert_eq(ticks[0].target_id, 3)
+	assert_eq(caster._ground_view.get_shown_count(), 1)
+	assert_eq(caster._ground_view.z_index, spell.get_ground()[0].spec.arena_z_index)

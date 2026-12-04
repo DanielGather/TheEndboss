@@ -302,3 +302,27 @@ func test_the_shield_of_the_deathknight_swallows_burn_ticks_too() -> void:
 
 	assert_almost_eq(arena.get_damage_dealt(), 10.0 + _tick_of(10.0), TOLERANCE, "der Takt fiel")
 	assert_eq(boss.get_hp_fraction(), 1.0, "der Schild hat Treffer und Takt geschluckt")
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 8: Die Takte des Bodens der Rune Verweilen laufen wie
+# Brand-Takte: mit dem Faktor von Spröde, an der Stelle oben am Ziel, nicht an Zielen, die es nicht
+# mehr gibt, und ohne selbst einen Zustand aufzulegen.
+func test_ground_ticks_run_like_burn_ticks_without_laying_a_condition() -> void:
+	var boss := _fake_boss()
+	var glue := _glue(_boost(Element.Kind.FIRE), boss)
+	var tick := BossConditions.BurnTick.new()
+	tick.target_id = BOSS
+	tick.damage = 10.0
+	tick.lifesteal_coefficient = 0.1
+	var gone := BossConditions.BurnTick.new()
+	gone.target_id = 77
+	gone.damage = 10.0
+	var ground: Array[BossConditions.BurnTick] = [tick, gone]
+
+	var due := glue.advance(16.0, boss.targets, ground)
+
+	assert_eq(due.size(), 1, "nur am Ziel, das es gibt")
+	assert_almost_eq(due[0].damage, 10.0, TOLERANCE)
+	var hitbox := boss.get_hitbox()
+	assert_eq(due[0].position, hitbox.center - Vector2(0.0, hitbox.radius))
+	assert_eq(glue.advance(_rules.burn_tick_ms * 3.0, boss.targets).size(), 0, "kein Brand")

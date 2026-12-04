@@ -4,7 +4,9 @@ extends AbilityUpgradeEffect
 ## sonst genau einen Effekt (`AbilityUpgradeOption.later_stack_effects`). Der Meteorschauer
 ## bekommt so je Stufe Meteore, AOE-Radius und Schaden zugleich. Alle Teile tragen sich in die
 ## Summe ein, die Stärke-Zeile verbindet ihre Texte. Teile mit eigener Tag-Regel
-## (`AreaBonusEffect`) gehören nicht hinein: Der Sammel-Effekt gilt für jede Fähigkeit.
+## (`AreaBonusEffect`) gehören in Level-up-Optionen nicht hinein: Der Sammel-Effekt gilt für jede
+## Fähigkeit. In einer Rune dürfen sie stehen (Sammellinse, Pulsieren): Runen wirken nur auf den
+## Zauber im Stab, und sie passen nur, wenn er die Tags hat.
 
 @export_group("Teile")
 ## Die Effekte dieser Stufe, in der Reihenfolge der Stärke-Zeile (mindestens einer). Beispiel:

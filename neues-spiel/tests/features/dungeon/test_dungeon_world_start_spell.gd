@@ -121,3 +121,36 @@ func test_the_ability_list_shows_the_start_spell() -> void:
 	assert_eq(chain_info.jump_count, game_content.dungeon.abilities.chain_lightning.jump_count)
 	assert_gt(chain_info.range_px, 0.0)
 	assert_eq(chain_info.projectile_count, 0)
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 8: Mit Verweilen im Stab bleibt der Puls als Boden liegen;
+# die Welt lässt ihn laufen und zeigt ihn.
+func test_with_lingering_the_pulse_leaves_ground_that_burns_down() -> void:
+	var staff := GridItemEntry.create(STAFF, "novice_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"lingering", 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_PULSE, supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	without_waves()
+	var world := build_world()
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(90, 0))
+	enemy.hp = 1000000.0
+	var spell := world._caster.spell as PulseStartSpell
+
+	for frame in 120:
+		world.run_frame(FRAME_S)
+		if not spell.get_ground().is_empty():
+			break
+	for frame in 10:
+		world.run_frame(FRAME_S)
+
+	assert_false(spell.get_ground().is_empty(), "der Puls liegt als Boden")
+	var ground := spell.get_ground()[0]
+	assert_lt(ground.remaining_ms, ground.duration_ms, "die Welt lässt ihn brennen")
+	assert_eq(world._caster._ground_view.get_shown_count(), spell.get_ground().size())

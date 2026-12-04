@@ -64,7 +64,7 @@ static func create(
 		caster.add_child(caster._fx)
 	if caster._spell is InstantArenaSpell:
 		caster._ground_view = EmberPuddlesView.new()
-		caster._ground_view.z_offset = 1
+		caster._ground_view.uses_arena_depth = true
 		caster.add_child(caster._ground_view)
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)

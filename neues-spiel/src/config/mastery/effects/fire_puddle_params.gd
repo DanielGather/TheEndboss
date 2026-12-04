@@ -27,6 +27,9 @@ extends Resource
 @export var edge_width_px: float = 2.0
 ## Zeichenreihenfolge (`z_index`), negativ = unter den Gegnern. Beispiel: -1.
 @export var z_index: int = -1
+## Zeichenreihenfolge im Boss-Kampf (nur der Boden der Rune Verweilen): Der Boden der Arena liegt
+## auf 0, darunter wäre die Pfütze unsichtbar. Beispiel: 0.
+@export var arena_z_index: int = 0
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
