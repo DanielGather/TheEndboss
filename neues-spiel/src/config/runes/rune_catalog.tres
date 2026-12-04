@@ -19,6 +19,10 @@
 [ext_resource type="Script" path="res://src/config/runes/jump_growth_effect.gd" id="surge"]
 [ext_resource type="Script" path="res://src/config/runes/ricochet_effect.gd" id="ricochet"]
 [ext_resource type="Script" path="res://src/config/runes/seeking_effect.gd" id="seeking"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="area"]
+[ext_resource type="Script" path="res://src/config/runes/lingering_area_effect.gd" id="linger"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="puddle"]
+[ext_resource type="Script" path="res://src/config/runes/pull_effect.gd" id="pull"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 
@@ -419,6 +423,213 @@ damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
 power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
 
+[sub_resource type="Resource" id="lens_damage_1"]
+script = ExtResource("dmg")
+percent = 25.0
+
+[sub_resource type="Resource" id="lens_area_1"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_1"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_1"), SubResource("lens_area_1")])
+
+[sub_resource type="Resource" id="lens_damage_2"]
+script = ExtResource("dmg")
+percent = 35.0
+
+[sub_resource type="Resource" id="lens_area_2"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_2"), SubResource("lens_area_2")])
+
+[sub_resource type="Resource" id="lens_damage_3"]
+script = ExtResource("dmg")
+percent = 45.0
+
+[sub_resource type="Resource" id="lens_area_3"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_3"), SubResource("lens_area_3")])
+
+[sub_resource type="Resource" id="expansion_1"]
+script = ExtResource("area")
+percent = 30.0
+
+[sub_resource type="Resource" id="expansion_2"]
+script = ExtResource("area")
+percent = 45.0
+
+[sub_resource type="Resource" id="expansion_3"]
+script = ExtResource("area")
+percent = 60.0
+
+[sub_resource type="Resource" id="lingering_ground_1"]
+script = ExtResource("puddle")
+duration_ms = 2000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_1"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_1")
+
+[sub_resource type="Resource" id="lingering_ground_2"]
+script = ExtResource("puddle")
+duration_ms = 3000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_2"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_2")
+
+[sub_resource type="Resource" id="lingering_ground_3"]
+script = ExtResource("puddle")
+duration_ms = 4000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_3"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_3")
+
+[sub_resource type="Resource" id="pulsing_cooldown_1"]
+script = ExtResource("cd")
+percent = 25.0
+
+[sub_resource type="Resource" id="pulsing_area_1"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_1"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_1"), SubResource("pulsing_area_1")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_2"]
+script = ExtResource("cd")
+percent = 35.0
+
+[sub_resource type="Resource" id="pulsing_area_2"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_2"), SubResource("pulsing_area_2")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_3"]
+script = ExtResource("cd")
+percent = 45.0
+
+[sub_resource type="Resource" id="pulsing_area_3"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_3"), SubResource("pulsing_area_3")])
+
+[sub_resource type="Resource" id="vortex_1"]
+script = ExtResource("pull")
+pull_px = 30.0
+
+[sub_resource type="Resource" id="vortex_2"]
+script = ExtResource("pull")
+pull_px = 45.0
+
+[sub_resource type="Resource" id="vortex_3"]
+script = ExtResource("pull")
+pull_px = 60.0
+
+[sub_resource type="Resource" id="rune_lens"]
+script = ExtResource("support")
+id = &"lens"
+display_name = "Sammellinse"
+description = "Die Fläche bündelt ihre Kraft: Sie macht mehr Schaden, ihr Kreis wird dafür kleiner."
+accent_color = Color(0.98, 0.82, 0.55, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("lens_1"), SubResource("lens_2"), SubResource("lens_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_expansion"]
+script = ExtResource("support")
+id = &"expansion"
+display_name = "Ausdehnung"
+description = "Der Kreis der Fläche wird größer. Dafür macht sie weniger Schaden."
+accent_color = Color(0.66, 0.46, 0.3, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("expansion_1"), SubResource("expansion_2"), SubResource("expansion_3")])
+damage_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_lingering"]
+script = ExtResource("support")
+id = &"lingering"
+display_name = "Verweilen"
+description = "Die Fläche bleibt als brennender Boden liegen und verbrennt Gegner darin noch eine Weile mit einem Teil ihres Schadens in der Mitte."
+accent_color = Color(1, 0.6, 0.5, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("lingering_1"), SubResource("lingering_2"), SubResource("lingering_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_pulsing"]
+script = ExtResource("support")
+id = &"pulsing"
+display_name = "Pulsieren"
+description = "Die Fläche lädt schneller nach. Dafür wird ihr Kreis kleiner."
+accent_color = Color(0.86, 0.1, 0.45, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("pulsing_1"), SubResource("pulsing_2"), SubResource("pulsing_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_vortex"]
+script = ExtResource("support")
+id = &"vortex"
+display_name = "Strudel"
+description = "Jeder Puls zieht die getroffenen Gegner zur Mitte, wo er am stärksten trifft. Bosse stehen fest: Im Boss-Kampf zählen die Ziele dafür als näher an der Mitte. Dafür lädt die Fertigkeit länger."
+accent_color = Color(0.42, 0.55, 0.78, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("vortex_1"), SubResource("vortex_2"), SubResource("vortex_3")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([10.0, 10.0, 10.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0])
+
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")
 max_level = 3
@@ -457,4 +668,4 @@ ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex")])
