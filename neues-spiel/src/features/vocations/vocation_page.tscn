@@ -89,7 +89,21 @@ theme_type_variation = &"WideGapHBox"
 [node name="EncyclopediaButton" parent="Header/RightZone" instance=ExtResource("90_enc")]
 unique_name_in_owner = true
 layout_mode = 2
-page = 16
+page = 37
+
+[node name="VocationDebugBox" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VocationDevToggle" type="Button" parent="VocationDebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="VocationDevRow" type="HBoxContainer" parent="VocationDebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="VocationMessageLabel" type="Label" parent="."]
 unique_name_in_owner = true

@@ -296,7 +296,7 @@ script = ExtResource("3_term")
 term = "Barriere"
 explanation = "Eine zweite Schicht vor dem Leben: Schaden trifft zuerst sie. Nach kurzer Zeit ohne Treffer lädt sie sich von selbst wieder auf; Heilung füllt sie nicht."
 affected_abilities = "Alles, was die Figur trifft, im Dungeon und im Boss-Kampf (außer tödlichen Boss-Mechaniken)"
-boosted_by = "Rahmen-Typ „Schutz“ beim Juwelier, Zusatzbonus Schildfunke (gibt sie zurück)."
+boosted_by = "Rahmen-Typ „Schutz“ beim Juwelier, Zusatzbonus Schildfunke (gibt sie zurück), im Passivbaum Schutzwall, Schutzschicht und Geisterhaut, in der Berufung Blutschild und Überfluss."
 color = Color(0, 0.94, 1, 1)
 
 [sub_resource type="Resource" id="Term_black_ember"]
@@ -339,6 +339,38 @@ affected_abilities = "Die Rune rechts neben ihr im Stab"
 boosted_by = "Verderben beim Juwelier; im letzten Platz tut sie nichts."
 color = Color(0.91, 0.63, 0.23, 1)
 
+[sub_resource type="Resource" id="Term_vocation"]
+script = ExtResource("3_term")
+term = "Berufung"
+explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür gibt jede Boss-Stufe, die du zum ersten Mal schaffst (höchstens 6)."
+affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo oder Leben und Barriere; im Dungeon und im Boss-Kampf"
+boosted_by = "Boss-Stufen zum ersten Mal schaffen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
+color = Color(0.86, 0.42, 0.78, 1)
+
+[sub_resource type="Resource" id="Term_core_rule"]
+script = ExtResource("3_term")
+term = "Kernregel"
+explanation = "Der letzte Knoten eines Asts einer Berufung. Er ändert, wie du spielst. Jede Berufung hat zwei, vergeben lässt sich nur eine."
+affected_abilities = "Je nach Kernregel Brand, Blitz, Krit, Leben oder Barriere; im Dungeon und im Boss-Kampf"
+boosted_by = "Den Ast bis zum Ende vergeben; die andere Kernregel ist dann gesperrt."
+color = Color(0.86, 0.42, 0.78, 1)
+
+[sub_resource type="Resource" id="Term_specialization"]
+script = ExtResource("3_term")
+term = "Meisterschaft"
+explanation = "Eine von drei Wahlen in einem der acht Themen des Passivbaums. Kostet keinen Punkt und lässt sich jederzeit ändern; ohne großen Knoten des Themas ruht sie."
+affected_abilities = "Je nach Meisterschaft Schaden, Krit, Leben, Heilung, Tempo, Geschosse, Flächen oder Zustände"
+boosted_by = "Einen großen Knoten des Themas im Passivbaum vergeben, dann in der Leiste rechts wählen."
+color = Color(0.98, 0.8, 0.35, 1)
+
+[sub_resource type="Resource" id="Term_zone_threshold"]
+script = ExtResource("3_term")
+term = "Sektor-Schwelle"
+explanation = "Ein Bonus eines Sektors des Passivbaums ab 10, 20 und 30 vergebenen Punkten darin: Zerstörung mehr Schaden, Beständigkeit mehr Leben, Gewandtheit mehr Abklingzeitverringerung. Knoten einer Mischzone zählen für beide Seiten halb."
+affected_abilities = "Alle Fähigkeiten und die Figur, im Dungeon und im Boss-Kampf"
+boosted_by = "Mehr Punkte in einem Sektor vergeben; es gilt die höchste erreichte Schwelle."
+color = Color(0.98, 0.8, 0.35, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -350,4 +382,4 @@ ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
 chain_lightning = SubResource("Resource_chain_lightning")
 pulse = SubResource("Resource_pulse")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold")])
