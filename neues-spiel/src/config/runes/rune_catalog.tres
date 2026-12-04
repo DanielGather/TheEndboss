@@ -307,10 +307,18 @@ description = "Der Stab schleudert Kettenblitze: im Dungeon von selbst auf den n
 accent_color = Color(1, 0.84, 0.28, 1)
 ability_id = 7
 
+[sub_resource type="Resource" id="skill_pulse"]
+script = ExtResource("skill")
+id = &"pulse"
+display_name = "Pulsschlag"
+description = "Der Stab pulst Glut um dich: im Dungeon von selbst, sobald ein Gegner in der Nähe ist, im Boss-Kampf, solange du angreifst. Gegner in der Mitte nehmen den vollen Schaden, am Rand die Hälfte; der Boss muss in den Kreis ragen."
+accent_color = Color(0.78, 0.12, 0.1, 1)
+ability_id = 8
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion")])

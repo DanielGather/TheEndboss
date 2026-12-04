@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PulseConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/pulse_config.gd" id="1_pulse"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+
+[sub_resource type="Resource" id="traits_pulse"]
+script = ExtResource("2_traits")
+tags = 6
+lifesteal_coefficient = 1.0
+
+[resource]
+script = ExtResource("1_pulse")
+traits = SubResource("traits_pulse")
+display_name = "Pulsschlag"
+description = "Pulst von selbst um dich, sobald ein Gegner in der Nähe ist: in der Mitte voller Schaden, zum Rand hin weniger."
+icon = "💥"
+base_damage_factor = 1.3
+base_cooldown_ms = 1100.0
+base_range_px = 150.0
+projectile_speed_px = 0.0
+base_radius_px = 150.0
+edge_damage_percent = 50.0
