@@ -21,6 +21,8 @@ var _elements: ElementConfig = null
 var _crowd_size: int = 0
 ## Das Nachleuchten bzw. die Brandspur am Boden (eigene Tiefe im Dungeon).
 var _ground: Node2D = null
+## Tiefe im Boss-Kampf aus dem Look (`arena_z_index`).
+var _arena_z_index: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -57,6 +59,11 @@ static func create_for(
 @abstract func advance(delta_s: float) -> void
 
 
+## Im Boss-Kampf: über dem Körper des Bosses, der erst nach dem Zaubernden in die Welt kommt.
+func put_above_targets() -> void:
+	z_index = _arena_z_index
+
+
 ## Das Nachleuchten am Boden in eigener, absoluter Tiefe (Dungeon: unter den Gegnern).
 func put_ground_at(z: int) -> void:
 	_ground.z_as_relative = false
@@ -90,8 +97,9 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-func _setup_base(native_element: Element.Kind, elements: ElementConfig) -> void:
+func _setup_base(native_element: Element.Kind, elements: ElementConfig, arena_z_index: int) -> void:
 	_native_element = native_element
+	_arena_z_index = arena_z_index
 	_elements = elements
 	_rng.randomize()
 	_ground = Node2D.new()

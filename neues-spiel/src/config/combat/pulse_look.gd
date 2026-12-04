@@ -28,7 +28,7 @@ extends Resource
 @export var ring_alpha: float = 0.9
 ## Wie weit die Welle das Bild dahinter verschiebt (Brechung), in Bildpunkten (mindestens 0; 0 =
 ## keine Brechung, z. B. wenn die Bildrate leidet).
-@export var distortion_px: float = 9.0
+@export var distortion_px: float = 14.0
 
 @export_group("Kern")
 ## Radius des hellen Kerns an der Figur in Einheiten (größer als 0).
@@ -67,6 +67,9 @@ extends Resource
 ## Tiefe der Brandspur im Dungeon (absolut, wie die Feuerpfützen: über dem Boden, unter den
 ## Gegnern). Im Boss-Kampf liegt sie in der Ebene des Zaubers.
 @export var dungeon_ground_z_index: int = -1
+## Tiefe der Welle im Boss-Kampf (relativ): über dem Körper des Bosses (0), unter seinen
+## Überlagerungen (Dunkelheit des Archivars ab 90).
+@export var arena_z_index: int = 10
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.

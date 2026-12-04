@@ -23,6 +23,8 @@ extends Node
 ##              Verzweigung 3 und Gabelblitz 3 = alle `CHAIN_EVERY_MS` drei Ketten zu je sieben
 ##              Gliedern; Pulsschlag mit Pulsieren 3 = alle `PULSE_EVERY_MS` ein Puls (doppelt so
 ##              oft wie mit der Rune). Jeder dritte Wurf ist kritisch (Licht). `none` = ohne.
+##              Mit Zauber liegt ein kariertes Bodenbild unter allem (zeigt Brechung und Boden).
+##   Fenster    BreitexHöhe des Fensters für das Bildschirmfoto (Standard: wie gestartet).
 ##
 ## Ausgabe: mittlere Bildzeit in Millisekunden ohne Bildsynchronisierung. Maßstab: höchstens 10 %
 ## schlechter als vor der Optik der Zustände. Dazu die Aufteilung je Bild (Nachbesserung 7b):
@@ -53,6 +55,10 @@ const PULSE_RADIUS: float = 150.0
 const CRIT_EVERY: int = 3
 ## Wartezeit vor dem Bildschirmfoto nach einem Wurf (Glieder sichtbar, Welle halb draußen).
 const SHOT_DELAY_S: Dictionary[String, float] = {"chain": 0.075, "pulse": 0.12}
+## Kantenlänge eines Karos des Bodenbilds und seine zwei Farben (nur mit Zauber).
+const FLOOR_TILE_PX: int = 48
+const FLOOR_COLORS: Array[Color] = [Color(0.16, 0.15, 0.13), Color(0.22, 0.2, 0.17)]
+const FLOOR_Z_INDEX: int = -1000
 const ELEMENT_NAMES: Dictionary[String, Element.Kind] = {
 	"fire": Element.Kind.FIRE, "frost": Element.Kind.FROST, "lightning": Element.Kind.LIGHTNING
 }
@@ -87,6 +93,11 @@ func _ready() -> void:
 	add_child(fireball)
 	var spell_name := arguments[7] if arguments.size() > 7 else "none"
 	var spell_fx := _build_spell_fx(spell_name)
+	if spell_fx != null:
+		add_child(_build_floor())
+	if arguments.size() > 8:
+		var size_parts := arguments[8].split("x")
+		get_window().size = Vector2i(int(size_parts[0]), int(size_parts[1]))
 	var casts := 0
 	var last_cast_ms := 0
 	var camera := Camera2D.new()
@@ -292,3 +303,19 @@ func _nearest_unused(
 			best = index
 	used[best] = true
 	return best
+
+
+## Ein kariertes Bodenbild über die ganze Fläche (unter Gegnern und Zaubern).
+func _build_floor() -> Sprite2D:
+	var image := Image.create(int(AREA.x), int(AREA.y), false, Image.FORMAT_RGB8)
+	for tile_x in ceili(AREA.x / FLOOR_TILE_PX):
+		for tile_y in ceili(AREA.y / FLOOR_TILE_PX):
+			var tile := Rect2i(
+				tile_x * FLOOR_TILE_PX, tile_y * FLOOR_TILE_PX, FLOOR_TILE_PX, FLOOR_TILE_PX
+			)
+			image.fill_rect(tile, FLOOR_COLORS[(tile_x + tile_y) % FLOOR_COLORS.size()])
+	var floor_sprite := Sprite2D.new()
+	floor_sprite.texture = ImageTexture.create_from_image(image)
+	floor_sprite.centered = false
+	floor_sprite.z_index = FLOOR_Z_INDEX
+	return floor_sprite

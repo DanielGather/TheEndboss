@@ -238,6 +238,7 @@ func test_a_chain_lightning_into_the_void_is_shown_up_to_the_aim_point() -> void
 
 	var fx := caster.get_fx() as ChainLightningFx
 	assert_eq(fx.get_active_count(), 1)
+	assert_eq(fx.z_index, config.look.arena_z_index, "über dem Boss, der später in die Welt kommt")
 	var link := fx.get_bolts()[0].get_link(0)
 	assert_eq(link.from, muzzle)
 	assert_eq(link.to, aim)
@@ -259,6 +260,7 @@ func test_a_pulse_without_targets_shows_its_wave_with_the_radius_of_the_spell() 
 
 	var fx := caster.get_fx() as PulseFx
 	assert_eq(fx.get_active_count(), 1)
+	assert_eq(fx.z_index, config.look.arena_z_index)
 	assert_eq(fx.get_waves()[0].get_center(), player_of(arena).position)
 	assert_eq(fx.get_waves()[0].get_radius(), spell.get_radius())
 

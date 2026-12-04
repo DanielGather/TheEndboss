@@ -58,6 +58,7 @@ static func create(
 		caster._spell.get_ability_id(), content.dungeon.abilities, content.element_config
 	)
 	if caster._fx != null:
+		caster._fx.put_above_targets()
 		caster.add_child(caster._fx)
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)

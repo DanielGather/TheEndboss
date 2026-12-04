@@ -17,7 +17,7 @@ static func create(config: PulseConfig, elements: ElementConfig) -> PulseFx:
 	fx.name = "PulseFx"
 	fx._config = config
 	fx._look = config.look
-	fx._setup_base(config.traits.get_element(), elements)
+	fx._setup_base(config.traits.get_element(), elements, config.look.arena_z_index)
 	fx._ground.draw.connect(fx._draw_ground)
 	return fx
 

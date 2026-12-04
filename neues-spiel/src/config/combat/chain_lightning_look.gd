@@ -73,6 +73,9 @@ extends Resource
 ## Tiefe des Nachleuchtens im Dungeon (absolut, wie die Feuerpfützen: über dem Boden, unter den
 ## Gegnern). Im Boss-Kampf liegt es in der Ebene des Zaubers.
 @export var dungeon_ground_z_index: int = -1
+## Tiefe des Blitzes im Boss-Kampf (relativ): über dem Körper des Bosses (0), unter seinen
+## Überlagerungen (Dunkelheit des Archivars ab 90).
+@export var arena_z_index: int = 10
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
