@@ -6,7 +6,9 @@ extends Resource
 
 @export_group("Tags")
 ## Tags dieser Fähigkeit. Upgrades mit `required_tags` greifen, wenn mindestens ein Tag passt.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64")
+@export_flags(
+	"Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64", "Kette:128"
+)
 var tags: int = 0
 
 @export_group("Lebensraub")

@@ -10,8 +10,9 @@ extends RefCounted
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
-## Opferseelen und Schildträger); sie zählen als Feuerball-Kills (nur der Feuerball richtet im
-## Boss-Kampf Schaden an) und für das Charakter-Level. Gibt die Berichte für den Ergebnis-Bildschirm
+## Opferseelen und Schildträger); sie zählen als Kills des Start-Zaubers (nur er richtet im
+## Boss-Kampf Schaden an; Kills je Zauber, PRD Kettenblitz/Pulsschlag F1) und für das
+## Charakter-Level. Gibt die Berichte für den Ergebnis-Bildschirm
 ## zurück. `tier` ist die Stufe des Kampfs (PRD Balancing-Leiter 7.1).
 static func book(
 	boss_id: String,
@@ -21,20 +22,17 @@ static func book(
 	defeated_targets: int,
 	tier: int = 1
 ) -> CombatRunReports:
-	var fireball_kills_before := (
-		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
-	)
+	var spell_source := DungeonAbility.get_source_id(GameState.get_start_ability_id())
+	var spell_kills_before := GameState.get_mastery_progress(spell_source).total_kills
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var active_rows_before := _get_active_rows()
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
-	var fireball_kills: Dictionary[StringName, int] = {}
+	var spell_kills: Dictionary[StringName, int] = {}
 	if defeated_targets > 0:
-		fireball_kills[AbilityHit.SOURCE_FIREBALL] = defeated_targets
+		spell_kills[spell_source] = defeated_targets
 	_log_failure(
 		GameState.record_combat_totals(
-			CombatRunTotals.create(
-				damage_dealt, 0, fight_time_ms, 0, fireball_kills, defeated_targets
-			)
+			CombatRunTotals.create(damage_dealt, 0, fight_time_ms, 0, spell_kills, defeated_targets)
 		),
 		"Schaden",
 		boss_id
@@ -52,7 +50,7 @@ static func book(
 		boss_id
 	)
 	return CombatRunReports.create(
-		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
+		GameState.build_mastery_report(spell_source, spell_kills_before),
 		GameState.build_level_up_report(total_kills_before),
 		"",
 		DungeonUnlockHint.join(

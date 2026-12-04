@@ -16,9 +16,9 @@ extends Resource
 ## Deckkraft einer Rune, die nicht zur Fertigkeit passt (0 bis 1).
 @export var inactive_alpha: float = 0.45
 ## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung,
-## Frost, Blitz).
+## Frost, Blitz, Kette).
 @export var tag_names: Array[String] = [
-	"Projektil", "Fläche", "Feuer", "Aura", "Bewegung", "Frost", "Blitz"
+	"Projektil", "Fläche", "Feuer", "Aura", "Bewegung", "Frost", "Blitz", "Kette"
 ]
 
 @export_group("Texte")

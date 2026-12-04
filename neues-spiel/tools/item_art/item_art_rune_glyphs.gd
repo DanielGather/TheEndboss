@@ -9,7 +9,7 @@ extends RefCounted
 ##   DOT, x, y, Radius       ein Punkt
 ## Die Glyphen für die Fertigkeits-Rune sowie für Mehrfachprojektile, Durchbohren und Schnelle
 ## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu,
-## ebenso Frostwechsel (Schneeflocke) und Blitzwechsel (Blitz).
+## ebenso Frostwechsel (Schneeflocke), Blitzwechsel (Blitz) und Kettenblitz (springender Blitz).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -169,6 +169,13 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 		"lightning_conversion":
 			return [
 				PackedFloat32Array([AREA, 2, -13, -8, 2, -1, 2, -4, 13, 8, -3, 1, -3, 5, -13]),
+			]
+		"chain_lightning":
+			# Ein Blitz, der von Ziel zu Ziel springt: Zacken zwischen zwei Zielen.
+			return [
+				PackedFloat32Array([LINE, -10, -10, -1, -7, -6, -1, 5, -3, 0, 3, 10, 10]),
+				PackedFloat32Array([DOT, -10, -10, 3.2]),
+				PackedFloat32Array([DOT, 10, 10, 3.2]),
 			]
 	return []
 

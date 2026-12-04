@@ -3,6 +3,8 @@ extends ArenaCombatTestCase
 # nicht mehr in der Arena. Reiner Umbau: Werte aus den Endwerten (Regel 9), Abklingzeit der Waffe,
 # Treffer per Signal weitergereicht.
 
+const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
+
 
 func _caster_of(arena: BossArena) -> PlayerSpellcaster:
 	return arena._caster
@@ -74,3 +76,31 @@ func test_a_shortened_cooldown_shortens_the_weapon() -> void:
 	caster.shorten_cooldown(150.0)
 
 	assert_eq(weapon_of(arena).get_cooldown().get_remaining_ms(), 850.0)
+
+
+# PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: Mit dem Kettenblitz trifft ein freigegebener Wurf im
+# nächsten Frame mit dessen Zielen. Der erste Einschlag ist ein Treffer, die erneuten Einschläge im
+# selben Ziel kommen als Effekt-Treffer; einen Fehlschuss (Heilung des Warlocks) gibt es nie.
+func test_a_chain_lightning_strikes_in_the_next_frame_and_never_misses() -> void:
+	var arena := build_arena()
+	var config := load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
+	var spell := ChainLightningArenaSpell.create(
+		config, BossFireballBoost.from_effects([], null, 0.0, Element.Kind.LIGHTNING)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	caster.refresh_stats(GameState.get_final_stats())
+	watch_signals(caster)
+	var muzzle := player_of(arena).get_muzzle_position()
+	var boss := CombatTarget.create(
+		3, CircleHitbox.create(muzzle + Vector2(300.0, 0.0), 30.0), CombatTarget.Kind.BOSS
+	)
+
+	caster.launch_at(muzzle + Vector2(600.0, 0.0))
+	assert_signal_not_emitted(caster, "hit_registered")
+	caster.advance(16.0, Rect2(-5000.0, -5000.0, 10000.0, 10000.0), [boss])
+
+	assert_signal_emit_count(caster, "hit_registered", 1)
+	assert_signal_emit_count(caster, "effect_hit_registered", config.jump_count)
+	assert_signal_not_emitted(caster, "missed")
+	assert_eq(caster.get_boost().element, Element.Kind.LIGHTNING)

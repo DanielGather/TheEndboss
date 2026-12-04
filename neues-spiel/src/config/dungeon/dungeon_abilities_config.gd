@@ -23,6 +23,8 @@ extends Resource
 @export var ember_quake: EmberQuakeConfig
 ## Der Weltenbrand, die Verschmelzung aus Feuersturm und Meteorschauer.
 @export var world_blaze: WorldBlazeConfig
+## Der Kettenblitz, ein Start-Zauber (Fertigkeits-Rune, PRD Kettenblitz/Pulsschlag 5.1).
+@export var chain_lightning: ChainLightningConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -40,6 +42,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.FIRESTORM: firestorm.traits.tags,
 		DungeonAbility.Id.EMBER_QUAKE: ember_quake.traits.tags,
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze.traits.tags,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning.traits.tags,
 	}
 
 
@@ -83,6 +86,10 @@ func validate() -> Array[String]:
 		problems.append("world_blaze fehlt.")
 	else:
 		_append_prefixed(problems, "world_blaze", world_blaze.validate())
+	if chain_lightning == null:
+		problems.append("chain_lightning fehlt.")
+	else:
+		_append_prefixed(problems, "chain_lightning", chain_lightning.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

@@ -14,6 +14,7 @@ const BALANCING_PATH: String = "res://src/config/dungeon/balancing_ui_config.tre
 const PITY_RULES_PATH: String = "res://src/config/loot/pity_rules.tres"
 const TREASURE_GOBLIN_PATH: String = "res://src/config/dungeon/treasure_goblin.tres"
 const CHESTS_PATH: String = "res://src/config/loot/chests.tres"
+const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -25,6 +26,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.firestorm = FirestormConfig.new()
 	abilities.ember_quake = EmberQuakeConfig.new()
 	abilities.world_blaze = WorldBlazeConfig.new()
+	abilities.chain_lightning = load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

@@ -31,3 +31,11 @@ func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
 
 func get_base_cooldown_s() -> float:
 	return _volley.config.base_cooldown_s
+
+
+func get_boost() -> BossFireballBoost:
+	return _volley.boost
+
+
+func on_blink() -> void:
+	_volley.blink_crits.on_blink()

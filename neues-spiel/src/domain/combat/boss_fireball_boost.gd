@@ -40,9 +40,13 @@ var status_power_bonus: float = 0.0
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
 ## die Preise der Runen nie unter den Mindestanteil. `area_of_effect` ist der Wirkungsbereich des
-## Charakters (0,2 = +20 %): Er vergrößert die Explosion wie im Dungeon.
+## Charakters (0,2 = +20 %): Er vergrößert die Explosion wie im Dungeon. `base_element` ist das
+## Element des Zaubers ohne Wechsel-Rune (der Kettenblitz ist Blitz).
 static func from_effects(
-	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null, area_of_effect: float = 0.0
+	effects: Array[AbilityUpgradeEffect],
+	limits: UpgradeLimits = null,
+	area_of_effect: float = 0.0,
+	base_element: Element.Kind = Element.Kind.FIRE
 ) -> BossFireballBoost:
 	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
@@ -59,6 +63,7 @@ static func from_effects(
 	boost.volley_shots = tally.volley_shots
 	boost.volley_interval_ms = tally.volley_interval_ms
 	boost.soul_harvest = tally.fireball_talents.soul_harvest
+	boost.element = base_element
 	if tally.converted_element != Element.Kind.NONE:
 		boost.element = tally.converted_element
 	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0

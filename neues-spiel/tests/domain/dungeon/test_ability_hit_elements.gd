@@ -14,6 +14,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/combat/fireball_flight.gd",  # Element des Feuerballs (Tags)
 	"res://src/domain/combat/phoenix_feather_revive.gd",  # Feuer
 	"res://src/domain/dungeon/area_pulse_ability.gd",  # Feuerwelle, Flammenmantel (Tags)
+	"res://src/domain/dungeon/chain_lightning_start_spell.gd",  # Kettenblitz (Element der Werte)
 	"res://src/domain/dungeon/corpse_explosions.gd",  # Flammenmantel (Tags)
 	"res://src/domain/dungeon/ember_puddle_field.gd",  # Feuer
 	"res://src/domain/dungeon/enemy_horde.gd",  # Brand: Feuer
@@ -93,12 +94,17 @@ func test_set_element_all_marks_every_hit() -> void:
 	_assert_all(hits, Element.Kind.FROST, "Frost")
 
 
-func test_every_ability_of_the_dungeon_is_fire() -> void:
+func test_every_ability_of_the_dungeon_is_fire_except_the_chain_lightning() -> void:
 	var tags_by_ability := _abilities.get_ability_tags()
 
 	assert_eq(tags_by_ability.size(), DungeonAbility.Id.size())
 	for ability_id: DungeonAbility.Id in tags_by_ability:
-		assert_eq(Element.from_tags(tags_by_ability[ability_id]), Element.Kind.FIRE)
+		var expected := (
+			Element.Kind.LIGHTNING
+			if ability_id == DungeonAbility.Id.CHAIN_LIGHTNING
+			else Element.Kind.FIRE
+		)
+		assert_eq(Element.from_tags(tags_by_ability[ability_id]), expected)
 
 
 func test_the_unlocked_abilities_hit_with_their_element() -> void:

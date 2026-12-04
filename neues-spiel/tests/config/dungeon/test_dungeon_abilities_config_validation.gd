@@ -8,6 +8,7 @@ extends GutTest
 const FIREWAVE_PATH: String = "res://src/config/dungeon/firewave_config.tres"
 const FLAME_CLOAK_PATH: String = "res://src/config/dungeon/flame_cloak_config.tres"
 const METEOR_SHOWER_PATH: String = "res://src/config/dungeon/meteor_shower_config.tres"
+const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
 
 
 func _build_option(option_id: String, required_id: String = "") -> AbilityUpgradeOption:
@@ -29,6 +30,7 @@ func _build_config() -> DungeonAbilitiesConfig:
 	config.firestorm = FirestormConfig.new()
 	config.ember_quake = EmberQuakeConfig.new()
 	config.world_blaze = WorldBlazeConfig.new()
+	config.chain_lightning = load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
 	config.upgrades = [_build_option("a"), _build_option("b", "a")] as Array[AbilityUpgradeOption]
 	return config
 
@@ -53,7 +55,8 @@ func test_a_missing_ability_config_is_reported_by_name() -> void:
 		"meteor_shower",
 		"firestorm",
 		"ember_quake",
-		"world_blaze"
+		"world_blaze",
+		"chain_lightning"
 	]:
 		var config := _build_config()
 		config.set(property_name, null)

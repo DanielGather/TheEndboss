@@ -1538,14 +1538,18 @@ func build_mastery_report(ability_id: StringName, kills_before: int) -> MasteryR
 	return MasteryRunReport.create(tree, kills_before, get_mastery_progress(ability_id).total_kills)
 
 
-## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); leer ohne
-## Baum oder ohne Spiel.
+## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); für den
+## Start-Zauber davor die Runen im Stab und die Schlüsselknoten, auch ohne Talentbaum. Leer ohne
+## Spiel.
 func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
-	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
-	if tree == null:
+	if game_content == null:
 		return [] as Array[AbilityUpgradeEffect]
-	var talent_effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
-	if ability_id != AbilityHit.SOURCE_FIREBALL:
+	var tree := game_content.mastery.get_tree(ability_id)
+	var talent_effects: Array[AbilityUpgradeEffect] = []
+	if tree != null:
+		talent_effects = MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	# Runen und Schlüsselknoten gelten für den Start-Zauber, auch ohne Talentbaum (Kettenblitz).
+	if ability_id != DungeonAbility.get_source_id(get_start_ability_id()):
 		return talent_effects
 	# Erst die Runen im Stab, dann die Schlüsselknoten des Passivbaums, dann die Talente (PRD
 	# Stäbe/Runen/Passivbaum 5.5).

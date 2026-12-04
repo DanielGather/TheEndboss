@@ -17,19 +17,35 @@ enum Id {
 	EMBER_QUAKE,
 	## Die Verschmelzung aus Feuersturm und Meteorschauer (PRD Fähigkeiten-Wandlung 5.2).
 	WORLD_BLAZE,
+	## Ein Start-Zauber der Fertigkeits-Rune Kettenblitz (PRD Kettenblitz/Pulsschlag 5.1); keine
+	## Karte schaltet ihn frei.
+	CHAIN_LIGHTNING,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden
 ## (die Referenz liest sie an einer einzigen Stelle, `getActiveDungeonAbilityId`).
 const BASE_ABILITY: Id = Id.FIREBALL
 
+## Die Start-Zauber und die Quelle ihrer Treffer (`AbilityHit.source_ability_id`). Die Quelle ist
+## zugleich die ID der Fertigkeits-Rune und der Schlüssel des Talentbaums.
+const START_SPELL_SOURCES: Dictionary[Id, StringName] = {
+	Id.FIREBALL: AbilityHit.SOURCE_FIREBALL,
+	Id.CHAIN_LIGHTNING: AbilityHit.SOURCE_CHAIN_LIGHTNING,
+}
 
-## Taugt diese Fähigkeit als Start-Zauber (die Fertigkeits-Rune im Stab, PRD Kettenblitz 4.1)? Heute
-## nur der Feuerball; Kettenblitz und Pulsschlag kommen dazu. Karten mit
+
+## Taugt diese Fähigkeit als Start-Zauber (die Fertigkeits-Rune im Stab, PRD Kettenblitz 4.1)? Der
+## Feuerball und der Kettenblitz; der Pulsschlag kommt dazu. Karten mit
 ## `AbilityUpgradeOption.Scope.START_SPELL` gelten für jede Fähigkeit, für die das stimmt: Ein Lauf
-## hat genau einen Start-Zauber.
+## hat genau einen Start-Zauber. `SkillRuneDef.validate` lässt nur solche Fähigkeiten zu.
 static func can_be_start_spell(ability_id: Id) -> bool:
-	return ability_id == Id.FIREBALL
+	return START_SPELL_SOURCES.has(ability_id)
+
+
+## Wem Treffer und Kills dieses Start-Zaubers gehören (`AbilityHit.source_ability_id`, Talentbaum,
+## Kills je Zauber); leer für eine Fähigkeit, die kein Start-Zauber ist.
+static func get_source_id(ability_id: Id) -> StringName:
+	return START_SPELL_SOURCES.get(ability_id, &"")
 
 
 ## Name des Enum-Werts (z. B. "FLAME_CLOAK") für Log- und Fehlermeldungen.

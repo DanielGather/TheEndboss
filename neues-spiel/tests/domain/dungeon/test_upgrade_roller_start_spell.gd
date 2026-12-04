@@ -30,12 +30,14 @@ func test_with_the_fireball_as_start_spell_both_start_spell_and_fireball_cards_c
 
 
 func test_with_another_start_spell_only_the_start_spell_card_comes() -> void:
-	# Die Feuerwelle steht hier für einen späteren Start-Zauber (Kettenblitz, Pulsschlag).
+	# Der Kettenblitz (PRD Kettenblitz/Pulsschlag, Etappe 3) ist ein anderer Start-Zauber.
 	var options: Array[AbilityUpgradeOption] = [
 		_scoped("start_power", AbilityUpgradeOption.Scope.START_SPELL),
 		_scoped("fireball_only", AbilityUpgradeOption.Scope.FIREBALL),
 	]
 	var state := RunUpgradeState.new()
-	state.configure(options, UpgradeRollFixture.tags_of_the_abilities(), DungeonAbility.Id.FIREWAVE)
+	state.configure(
+		options, UpgradeRollFixture.tags_of_the_abilities(), DungeonAbility.Id.CHAIN_LIGHTNING
+	)
 
 	assert_eq(_roll(options, state), ["start_power"] as Array[String])

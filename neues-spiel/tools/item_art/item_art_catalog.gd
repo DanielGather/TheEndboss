@@ -287,7 +287,15 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 	var entries: Array[ItemArtEntry] = [
 		ItemArtEntry.create_rune(
 			"skill_rune_fireball", SKILL_RUNE_COLOR, ItemArtEntry.Motif.SKILL_RUNE, "fireball", 0
-		)
+		),
+		# Kettenblitz (PRD Kettenblitz/Pulsschlag 5.1): die Akzentfarbe seiner Rune (Sturmgelb).
+		ItemArtEntry.create_rune(
+			"skill_rune_chain_lightning",
+			Color(1.0, 0.84, 0.28),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"chain_lightning",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):

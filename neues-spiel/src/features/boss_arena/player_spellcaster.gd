@@ -2,9 +2,11 @@ class_name PlayerSpellcaster
 extends Node2D
 ## Das Zaubern der Spielfigur im Boss-Kampf (PRD Kettenblitz/Pulsschlag 4.2, aus `BossArena`
 ## gezogen): Es hält den Start-Zauber (`ArenaSpell`, heute der Feuerball), seine Werte aus den
-## Endwerten (`SpellCombatStats`, Regel 9) und die Waffe, die ihn zeigt (`FireballWeapon`). Der
-## Wurfbefehl startet sofort die Abklingzeit und die Cast-Animation der Figur; erst wenn sie den
-## Zauber freigibt, zählen Stabspitze, Käfig des Boss und Werte. Treffer und Fehlschüsse meldet
+## Endwerten (`SpellCombatStats`, Regel 9) und die Waffe, die den Feuerball zeigt
+## (`FireballWeapon`). Mit der Fertigkeits-Rune Kettenblitz zaubert er statt des Feuerballs den
+## `ChainLightningArenaSpell`; dessen Wurf trifft im nächsten Frame mit den Zielen dieses Frames.
+## Der Wurfbefehl startet sofort die Abklingzeit und die Cast-Animation der Figur; erst wenn sie
+## den Zauber freigibt, zählen Stabspitze, Käfig des Boss und Werte. Treffer und Fehlschüsse meldet
 ## es per Signal; was sie anrichten, entscheidet die Arena (Regel 10: Call down, signal up). Es
 ## sitzt in der Welt der Arena (Arena-Koordinaten), damit spätere Zauber dort zeichnen können.
 
@@ -26,15 +28,27 @@ var _player: PlayerCharacter = null
 var _boss: BossCharacter = null
 ## Das Spiegelbild schießt mit (gesetzt mit `attach`).
 var _actives: ArtworkActives = null
+## Würfe des Kettenblitzes, die die Cast-Animation freigegeben hat; sie treffen im nächsten Frame.
+var _pending_strikes: Array[PendingStrike] = []
 
 
-## Ein Zaubernder für diese Figur mit dem Feuerball dieser Waffe.
-static func create(weapon: FireballWeapon, player: PlayerCharacter) -> PlayerSpellcaster:
+## Ein freigegebener Wurf des Kettenblitzes: von wo, wohin, mit welchen Werten.
+class PendingStrike:
+	var origin: Vector2
+	var aim_point: Vector2
+	var stats: SpellCombatStats
+
+
+## Ein Zaubernder für diese Figur: mit `spell`, ohne ihn mit dem Start-Zauber der Fertigkeits-Rune
+## im Stab (der Feuerball dieser Waffe oder der Kettenblitz).
+static func create(
+	weapon: FireballWeapon, player: PlayerCharacter, spell: ArenaSpell = null
+) -> PlayerSpellcaster:
 	var caster := PlayerSpellcaster.new()
 	caster.name = "PlayerSpellcaster"
 	caster._weapon = weapon
 	caster._player = player
-	caster._spell = FireballArenaSpell.create(weapon.get_volley())
+	caster._spell = spell if spell != null else _create_start_spell(weapon)
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)
 	weapon.fireball_missed.connect(caster.missed.emit)
@@ -80,6 +94,13 @@ func launch_at(aim_point: Vector2) -> void:
 	var constraint := _boss.get_player_constraint() if _boss != null else null
 	if constraint != null and constraint.contains(_player.get_hitbox().center):
 		muzzle = constraint.clamp_point(muzzle)
+	if _spell is ChainLightningArenaSpell:
+		var strike := PendingStrike.new()
+		strike.origin = muzzle
+		strike.aim_point = aim_point
+		strike.stats = _stats
+		_pending_strikes.append(strike)
+		return
 	_weapon.launch(muzzle, direction_rad, _stats)
 	_actives.on_fireball_launched(aim_point, _stats)
 
@@ -88,11 +109,13 @@ func launch_at(aim_point: Vector2) -> void:
 ## treffen).
 func advance(delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]) -> void:
 	_weapon.advance_in(delta_ms, play_rect, targets)
+	_spell.advance(delta_ms)
+	_release_strikes(targets)
 
 
 ## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch).
 func on_blink() -> void:
-	_weapon.blink_crits.on_blink()
+	_spell.on_blink()
 
 
 ## Letzter Funke: ein Treffer wird kritisch, mit dem Krit-Schaden der Endwerte (Regel 9).
@@ -120,9 +143,45 @@ func get_base_cooldown_s() -> float:
 
 ## Die Features der Schlüsselknoten und der Wechsel-Rune (Element der Treffer).
 func get_boost() -> BossFireballBoost:
-	return _weapon.boost
+	return _spell.get_boost()
 
 
 ## Trefferkreise des Zaubers im Debug-Overlay.
 func set_debug_visible(should_show: bool) -> void:
 	_weapon.set_debug_visible(should_show)
+
+
+## Der Start-Zauber der Fertigkeits-Rune im Stab: der Kettenblitz mit den Runen und Schlüsselknoten
+## (Element Blitz, außer eine Wechsel-Rune wechselt es), sonst der Feuerball der Waffe.
+static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
+	if GameState.get_start_ability_id() != DungeonAbility.Id.CHAIN_LIGHTNING:
+		return FireballArenaSpell.create(weapon.get_volley())
+	var config := GameState.game_content.dungeon.abilities.chain_lightning
+	var boost := BossFireballBoost.from_effects(
+		GameState.get_boss_ability_effects(),
+		GameState.get_upgrade_limits(),
+		GameState.get_final_stats().area_of_effect.total,
+		config.traits.get_element()
+	)
+	return ChainLightningArenaSpell.create(config, boost)
+
+
+## Die freigegebenen Würfe des Kettenblitzes treffen jetzt (`targets` leer: ins Leere). Der erste
+## Einschlag und jeder Sprung sind Treffer; ein erneuter Einschlag im selben Ziel zählt wie ein
+## Effekt-Treffer (voller Lebensraub), damit Boss-Mechaniken je Treffer (Spiegelschild des
+## Archivars) ihn nicht mehrfach zählen.
+func _release_strikes(targets: Array[CombatTarget]) -> void:
+	var chain := _spell as ChainLightningArenaSpell
+	if chain == null or _pending_strikes.is_empty():
+		return
+	var strikes := _pending_strikes
+	_pending_strikes = []
+	for strike in strikes:
+		for link in chain.strike(
+			strike.origin, strike.aim_point, targets, strike.stats, _weapon.rng
+		):
+			var target_id := targets[link.target_index].target_id
+			if link.is_repeat:
+				effect_hit_registered.emit(link.position, link.damage_roll, 1.0, target_id)
+			else:
+				hit_registered.emit(link.position, link.damage_roll, target_id)

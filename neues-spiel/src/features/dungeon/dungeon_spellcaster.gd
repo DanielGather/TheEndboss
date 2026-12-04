@@ -3,10 +3,12 @@ extends RefCounted
 ## Der Start-Zauber der Figur im Dungeon (PRD Kettenblitz/Pulsschlag 4.1), aus der Welt
 ## herausgelöst wie der `PlayerSpellcaster` aus der Boss-Arena: Der `StartSpell` entscheidet (Ziel,
 ## Abklingzeit, Salve), die Figur spielt die Cast-Animation und gibt den Wurf an der Stabspitze frei
-## (samt Spiegelbild), die Szene des Zaubers lässt ihn fliegen. Die Treffer gibt `advance` zurück;
+## (samt Spiegelbild), die Szene des Zaubers lässt ihn fliegen. Der Kettenblitz fliegt nicht: Sein
+## freigegebener Wurf trifft im nächsten Bild mit den Gegnern dieses Bildes. Die Treffer gibt
+## `advance` zurück;
 ## anwenden muss sie die Welt (Call down, signal up per Rückgabe). Zustand eines Laufs.
 
-## Der Start-Zauber des Laufs (heute immer der Feuerball).
+## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball oder Kettenblitz).
 var spell: StartSpell
 
 var _view: DungeonFireball
@@ -16,6 +18,15 @@ var _content: DungeonContent
 ## Die gewählten Upgrade-Effekte einer Fähigkeit (`func(DungeonAbility.Id) -> Array`).
 var _effects_for: Callable
 var _rng: RandomNumberGenerator
+## Würfe des Kettenblitzes, die die Cast-Animation freigegeben hat; sie treffen im nächsten Bild.
+var _pending_strikes: Array[PendingStrike] = []
+
+
+## Ein freigegebener Wurf des Kettenblitzes: von wo, auf wen, mit welchen Werten.
+class PendingStrike:
+	var origin: Vector2
+	var target_id: String
+	var stats: EffectiveAbilityStats
 
 
 ## `effects_for` liefert die Upgrade-Effekte, die für eine Fähigkeit gelten (die Welt kennt den
@@ -30,7 +41,7 @@ static func create(
 	rng: RandomNumberGenerator
 ) -> DungeonSpellcaster:
 	var caster := DungeonSpellcaster.new()
-	caster.spell = FireballStartSpell.create(view.get_shots())
+	caster.spell = _create_start_spell(GameState.get_start_ability_id(), view, content)
 	caster._view = view
 	caster._player = player
 	caster._behaviors = behaviors
@@ -75,8 +86,7 @@ func cast(
 		return
 	var body_center := _player.position
 	_player.play_cast(
-		target.position.x - body_center.x,
-		func() -> void: launch_volley(stats, body_center, target.position)
+		target.position.x - body_center.x, func() -> void: _release(stats, body_center, target)
 	)
 
 
@@ -95,7 +105,50 @@ func advance(
 	delta_ms: float, targets: Array[TargetCandidate], world_size: Vector2, with_lifesteal: bool
 ) -> Array[AbilityHit]:
 	var hits := _view.advance(delta_ms, targets, world_size, _player.position)
+	hits.append_array(_strike_pending(delta_ms, targets))
 	if not with_lifesteal:
 		return hits
 	var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
 	return AbilityHit.scale_lifesteal_all(hits, lifesteal)
+
+
+## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): der Kettenblitz mit dem
+## Blinkfeuer der Schlüsselknoten, sonst der Feuerball der Szene.
+static func _create_start_spell(
+	ability_id: DungeonAbility.Id, view: DungeonFireball, content: DungeonContent
+) -> StartSpell:
+	if ability_id != DungeonAbility.Id.CHAIN_LIGHTNING:
+		return FireballStartSpell.create(view.get_shots())
+	var passive_tally := AbilityEffectTally.from_effects(GameState.get_passive_effects())
+	return ChainLightningStartSpell.create(
+		content.abilities.chain_lightning, passive_tally.crit_shots_after_blink
+	)
+
+
+## Die Cast-Animation gibt den Wurf frei: Feuerbälle fliegen los, ein Kettenblitz wartet auf das
+## nächste Bild (dann mit den Gegnern von da).
+func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate) -> void:
+	if spell as ChainLightningStartSpell == null:
+		launch_volley(stats, body_center, target.position)
+		return
+	var strike := PendingStrike.new()
+	strike.origin = _player.position
+	strike.target_id = target.id
+	strike.stats = stats
+	_pending_strikes.append(strike)
+
+
+## Seelenernte des Kettenblitzes und seine freigegebenen Würfe; leer beim Feuerball.
+func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	var chain := spell as ChainLightningStartSpell
+	if chain == null:
+		return hits
+	chain.track_kills(delta_ms, targets)
+	var strikes := _pending_strikes
+	_pending_strikes = []
+	for strike in strikes:
+		hits.append_array(
+			chain.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
+		)
+	return hits

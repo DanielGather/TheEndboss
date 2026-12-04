@@ -15,6 +15,8 @@ enum Tag {
 	## Elemente (PRD Elemente und Zustände 4.1); Feuer steht oben. Höchstens eins je Fähigkeit.
 	FROST = 32,
 	LIGHTNING = 64,
+	## Springt von Gegner zu Gegner (Kettenblitz, PRD Kettenblitz/Pulsschlag 5.1).
+	CHAIN = 128,
 }
 
 

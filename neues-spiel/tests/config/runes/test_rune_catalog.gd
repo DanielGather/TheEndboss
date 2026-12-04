@@ -51,11 +51,38 @@ func test_the_catalog_is_valid_and_part_of_the_content() -> void:
 
 
 func test_there_is_one_skill_rune_for_the_start_ability() -> void:
-	assert_eq(_catalog.skill_runes.size(), 1)
 	var skill_rune := _catalog.get_skill_rune(&"fireball")
 	assert_eq(skill_rune.ability_id, DungeonAbility.BASE_ABILITY)
 	assert_eq(skill_rune.display_name, "Feuerball")
 	assert_eq(_content.staff_config.starter_skill_rune_id, skill_rune.id)
+
+
+# PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
+# Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
+func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
+	assert_eq(_catalog.skill_runes.size(), 2)
+	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
+	assert_not_null(skill_rune)
+	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
+	assert_eq(skill_rune.display_name, "Kettenblitz")
+	assert_eq(skill_rune.id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	assert_eq(DungeonAbility.get_source_id(skill_rune.ability_id), skill_rune.id)
+	assert_ne(skill_rune.accent_color, _catalog.get_skill_rune(&"fireball").accent_color)
+
+
+func test_a_skill_rune_must_cast_a_start_spell() -> void:
+	var skill_rune := _catalog.get_skill_rune(&"chain_lightning").duplicate() as SkillRuneDef
+	assert_eq(skill_rune.validate(), [] as Array[String])
+
+	skill_rune.ability_id = DungeonAbility.Id.FIREWAVE
+
+	assert_eq(skill_rune.validate(), ["ability_id muss ein Start-Zauber sein."] as Array[String])
+
+
+func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
+	var chain_tags := _content.dungeon.abilities.chain_lightning.traits.tags
+	assert_false(_catalog.get_support_rune(&"pierce").fits_tags(chain_tags))
+	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
 
 
 func test_there_are_nine_support_runes_with_three_levels() -> void:
@@ -205,7 +232,7 @@ func test_projectile_runes_need_the_projectile_tag() -> void:
 
 
 func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
-	var item_ids: Array[String] = ["skill_rune_fireball"]
+	var item_ids: Array[String] = ["skill_rune_fireball", "skill_rune_chain_lightning"]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:
 			item_ids.append("rune_%s_%d" % [rune_id, level])

@@ -19,8 +19,8 @@ extends Resource
 @export var ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
 
 
-## Prüft sich selbst (Regel 8). Leere Liste = gültig. Vorerst gibt es nur die Start-Fähigkeit;
-## weitere Zauber bringt ein eigenes PRD.
+## Prüft sich selbst (Regel 8). Leere Liste = gültig. Die Fähigkeit muss als Start-Zauber taugen
+## (`DungeonAbility.can_be_start_spell`).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if String(id).is_empty():
@@ -29,6 +29,6 @@ func validate() -> Array[String]:
 		problems.append("display_name fehlt.")
 	if description.strip_edges().is_empty():
 		problems.append("description fehlt.")
-	if ability_id != DungeonAbility.BASE_ABILITY:
-		problems.append("ability_id muss vorerst die Start-Fähigkeit sein.")
+	if not DungeonAbility.can_be_start_spell(ability_id):
+		problems.append("ability_id muss ein Start-Zauber sein.")
 	return problems

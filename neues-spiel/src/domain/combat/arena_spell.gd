@@ -20,3 +20,14 @@ extends RefCounted
 
 ## Die Basis-Abklingzeit in Sekunden, vor der Verringerung (Grundwerte und Profil der Figur).
 @abstract func get_base_cooldown_s() -> float
+
+## Die Features der Schlüsselknoten und Runen im Boss-Kampf; ihr Element ist das der Treffer.
+@abstract func get_boost() -> BossFireballBoost
+
+## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch).
+@abstract func on_blink() -> void
+
+
+## Ein Frame: Abklingzeit und Stapel. Der Feuerball lässt beides in seiner Waffe laufen.
+func advance(_delta_ms: float) -> void:
+	pass

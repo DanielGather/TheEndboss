@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Die Quelle der Treffer des Feuerballs (`source_ability_id`); Schlüssel seines Talentbaums.
 const SOURCE_FIREBALL: StringName = &"fireball"
+## Die Quelle der Treffer des Kettenblitzes (PRD Kettenblitz/Pulsschlag 4.1).
+const SOURCE_CHAIN_LIGHTNING: StringName = &"chain_lightning"
 
 var target_id: String
 var amount: float
