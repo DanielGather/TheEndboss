@@ -3754,3 +3754,128 @@ die Bildrate achten.
 **Offen für die nächsten Etappen:** Beute-Pool und Händler (Etappe 9); Optik von Abpraller und
 Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing der Stärke
 (Überspannung und Gabelblitz sind in Horden sehr stark).
+
+### Etappe 8: Runen für Flächen und Auren (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Unterstützungs-Runen** im `rune_catalog.tres`, je drei Stufen, Tag **Fläche** (passen
+  heute nur zum Pulsschlag), Stärke-Faktor 1,0, **noch nicht im Beute-Pool** (Etappe 9; erreichbar
+  über den Dev-Item-Geber):
+  - **Sammellinse** (`lens`): +25 / +35 / +45 % Schaden (`DamageBonusEffect`), −25 % Radius
+    (`AreaBonusEffect` mit Abzug), beides in einem `CombinedUpgradeEffect`.
+  - **Ausdehnung** (`expansion`): +30 / +45 / +60 % Radius, Preis −15 / −20 / −25 % Schaden
+    (Schadens-Preis der Rune).
+  - **Verweilen** (`lingering`, `LingeringAreaEffect` mit `FirePuddleParams`): Jeder Puls bleibt
+    2 / 3 / 4 s als brennender Boden liegen, so groß wie der Puls, Takt 500 ms mit 10 % des
+    Schadens der Mitte (= 20 % je Sekunde), Lebensraub-Anteil 0,1, höchstens 4 Böden zugleich.
+  - **Pulsieren** (`pulsing`): −25 / −35 / −45 % Abklingzeit (`CooldownReductionEffect`,
+    multiplikativ, Grenze 25 % wie immer), −20 % Radius.
+  - **Strudel** (`vortex`, `PullEffect`): zieht jeden getroffenen Gegner 30 / 45 / 60 px zur Mitte,
+    Preis +10 % Abklingzeit (Abklingzeit-Preis der Rune).
+- `AreaShape` (Boden, Zug) hängt wie `ChainShape` an `AbilityEffectTally`,
+  `EffectiveAbilityStats` (auch in `with_damage_factor` kopiert) und `BossFireballBoost`.
+- `AreaBonusEffect` kennt Abzüge (−90 bis 100, nicht 0; `is_price`, Text „−25 % AOE-Radius“).
+  Neue Grenze `UpgradeLimits.min_area_factor` (0,4, Vorgabe im Skript, `dungeon_config.tres`
+  unverändert): Radius-Abzüge zusammen höchstens −60 % (vier Plätze voller Sammellinsen würden den
+  Kreis sonst auf 0 schrumpfen).
+- **Dungeon:** `PulseStartSpell` legt den Boden (`EmberPuddleField.spawn_sized`, neu mit dem
+  Element des Zaubers; `EmberPuddle.element`) und setzt den Zug als `AbilityHit.push` zur Mitte
+  (nie über die Mitte hinaus; die Welt schiebt wie beim Rückstoß, feste Gegner bleiben stehen).
+  `InstantStartSpell.advance_ground`/`get_ground`; der `DungeonSpellcaster` ruft sie neben
+  `track_kills` und zeigt den Boden mit dem vorhandenen `EmberPuddlesView`.
+- **Arena:** `PulseArenaSpell` legt denselben Boden; seine Takte kommen über
+  `PlayerSpellcaster.advance` (gibt sie jetzt zurück) in `BossArenaConditions.advance` und laufen
+  dort wie Brand-Takte (Faktor von Spröde, Abwehr/Immun, kleine gesammelte Zahl, kein Ton, kein
+  Zustand, keine Kunstwerk-Effekte). `boss_arena.gd` hat dafür nur zwei geänderte Zeilen (961
+  Zeilen wie vorher), `dungeon_world.gd` ist unverändert (960).
+- **Zielsuche (Rest aus Etappe 7):** Fliegt ein Feuerball geradeaus auf ein noch nicht getroffenes
+  Siegel oder einen Kristall des Archivars, lenkt die Zielsuche ihn nicht ab
+  (`ProjectileCourse._flies_at_puzzle`); fliegt er daran vorbei, lenkt sie wie bisher. Test.
+- Texte der Stärke je Stufe in `UpgradeStrengthTexts` (`area_penalty_format`, `lingering_format`
+  „Boden brennt 4 s, 20 % des Treffers je s“, `pull_format` „Zieht Gegner 60 px zur Mitte“).
+- Bilder der 15 Runen-Items (Glyphen Linse mit gebündelten Strahlen, Ring mit Pfeilen nach außen,
+  Flammen auf dem Boden, Herzschlag, Spirale; gebacken in einen Temp-Ordner, nur die 15 neuen PNGs
+  übernommen) in `item_art_icons.tres`. Akzentfarben (Regel 14): Sand, Bronze, Lachs, Karminrosa,
+  Stahlblau (keine doppelt, Test).
+- Tests neu: `tests/domain/runes/test_area_runes.gd` (13: je Rune und Stufe Dungeon und Arena aus
+  den Configs nachgerechnet, Boden mit Element der Wechsel-Rune, Boden nie an Siegeln/Kristallen,
+  kein Boden im Käfig, Untergrenze des Radius, Texte), `tests/config/runes/test_area_rune_effects.gd`
+  (5), ein Test in `test_spell_rune_catalog.gd` (Werte der Tabelle) und einer in
+  `test_projectile_runes.gd` (Zielsuche und Siegel). Angepasste Zählungen (19 Runen):
+  `test_rune_catalog.gd`, `test_item_art.gd`, `test_debug_item_giver.gd`,
+  `test_rune_info_builder.gd`.
+- **Reihenfolge Test/Code ehrlich:** Die Tests der Etappe sind zuerst geschrieben, der Code direkt
+  danach, ohne Lauf dazwischen. Rot gesehen über eine Gegenprobe: Ohne Zug in der Arena, ohne
+  Boden im Dungeon und ohne Untergrenze des Radius waren 4 von 13 Tests rot; die Zielsuche ohne die
+  neue Prüfung 6 Fälle rot. Danach wieder grün.
+- `check.ps1`: 10104 Tests, 10098 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Strudel im Boss-Kampf zieht niemanden:** In der Arena bewegt kein Code Bosse oder Diener von
+  außen (Boss, Seelen, Schildträger, Anker, Siegel haben eigene Bahnen). Stattdessen zählt jedes
+  Ziel für den Schaden des Pulses um den Zug näher an der Mitte (Boss 100 px vom Rand: mit Stufe 3
+  wie 40 px). Erreichen tut der Puls dadurch niemanden zusätzlich. Im Dungeon wirkt der Zug erst
+  nach dem Treffer (der nächste Puls trifft den Gegner näher an der Mitte), in der Arena schon beim
+  selben Puls.
+- **Radius-Preise stehen im Effekt** (Sammellinse, Pulsieren), weil die Rune nur Schadens- und
+  Abklingzeit-Preise kennt. Blutpakt und Runengeflecht erlassen sie also nicht – wie die Preise im
+  Effekt aus Etappe 7. Die Preise von Ausdehnung (Schaden) und Strudel (Abklingzeit) sind
+  Runen-Preise (Regel aus Etappe 7: an keine Bedingung gebunden) und werden erlassen.
+- **Optik** von Verweilen und Strudel (glühender Boden, eingezogene Partikel) kommt in Etappe 10;
+  hier zeigt der vorhandene `EmberPuddlesView` den Boden als verblassende orange Scheibe, damit der
+  Schaden nicht unsichtbar ist. Der Zug ist im Dungeon an den Gegnern selbst zu sehen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Boden-Schaden = 20 % des Schadens in der Mitte je Sekunde** (der Wurf des Pulses mit Krit), auch
+  für Gegner, die der Puls nur am Rand traf. Er liegt da, wo der Puls war (unter der Figur), nicht
+  bei den Gegnern.
+- **Höchstens 4 Böden zugleich** (`max_puddles`): Wer stehen bleibt, stapelt die Böden. Ohne
+  Grenze wären mit Stufe 3 (4 s) und Pulsieren 3 (605 ms) sechs bis sieben Böden übereinander
+  (≈ 130 % des Mitte-Schadens je Sekunde). Mit 4 sind es höchstens 80 % je Sekunde; ohne Pulsieren
+  bei 1100 ms: Stufe 1 ≈ 2 Böden (40 %/s), Stufe 3 ≈ 3,6 (≈ 73 %/s). Der Pulsschlag selbst macht in
+  der Mitte ≈ 91 %/s – Verweilen 3 fast verdoppelt den Schaden an stehenden Gruppen, ohne Preis
+  (PRD: „–“). Balancing-Kandidat.
+- **Boden-Takte** tragen `is_burn` (keine Treffer: kein Blinkfeuer, keine Seelenernte-Stapel im
+  Boss-Kampf, keine Kunstwerk-Effekte „bei Treffer“, kein Zustand), aber das Element des Zaubers
+  (mit Frostwechsel ein Frost-Boden) und im Dungeon den Elementfaktor (wie Feuerpfützen). Kills
+  durch den Boden gehören dem Pulsschlag.
+- **Boss-Kampf:** Der Boden trifft nie Käfigwand, Siegel oder Kristalle; ein Puls im Käfig legt
+  keinen Boden (durch die Wand brennt nichts). Lebensraub der Takte: Anteil 0,1 wie Glutsamen.
+- **Verweilen doppelt:** Es gilt der längste Boden. **Strudel doppelt:** Die Züge addieren sich.
+  **Sammellinse/Pulsieren mehrfach:** Radius-Abzüge addieren sich bis zur Grenze −60 %.
+- **Tag Fläche statt „Fläche oder Aura“:** `required_tags` verlangt alle Bits; ein Aura-Zauber ohne
+  Fläche gibt es noch nicht. Kommt einer (PRD 5), muss die Passt-Regel erweitert werden.
+- Die Arena zeichnet den Boden mit `z_offset` 1 (über dem Boden der Arena, der auf Tiefe 0 liegt);
+  er liegt damit halbdurchsichtig auch über der Figur, die im Baum vor dem Zaubernden steht.
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber: „Sammellinse“, „Ausdehnung“, „Verweilen“, „Pulsieren“, „Strudel“ je
+   Stufe; Bilder im Lager (Linse, Ring mit Pfeilen, Flammen, Herzschlag, Spirale) in eigener Farbe.
+   Im Runen-Fenster passen sie nur zum Pulsschlag; mit Feuerball/Kettenblitz abgeblendet. Tooltip
+   je Stufe, z. B. „+25 % Schaden, −25 % AOE-Radius“.
+2. Dungeon mit Pulsschlag: Sammellinse → kleinerer Ring, größere Zahlen; Ausdehnung → größerer Ring
+   (Fähigkeitenliste nennt den Radius), kleinere Zahlen; Pulsieren → pulst sichtbar öfter, kleiner.
+3. Dungeon mit Verweilen: Nach jedem Puls bleibt eine orange Scheibe 2–4 s liegen und verblasst;
+   Gegner darin bekommen kleine gesammelte Brandzahlen. Stehen bleiben stapelt bis zu 4 Scheiben.
+4. Dungeon mit Strudel: Gegner rücken nach jedem Puls zur Figur (Bosse und feste Gegner nicht);
+   die Abklingzeit ist etwas länger.
+5. Boss-Kampf mit Pulsschlag + Verweilen: Boden unter der Figur, der Boss nimmt Brandzahlen, solange
+   er hineinragt; Archivar: keine Takte an Siegeln/Kristallen; Deathknight-Käfig: kein Boden.
+   Bitte schauen, ob der Boden über der Figur stört.
+6. Boss-Kampf mit Strudel: höhere Zahlen am Boss, wenn er am Rand des Rings steht.
+7. Archivar mit Feuerball + Zielsuche: Direkt auf ein Siegel/einen Kristall zielen → der Feuerball
+   fliegt geradeaus dorthin, nicht zum Boss.
+
+**Risiken / offen für die nächsten Etappen:** Verweilen ist stark (siehe oben); Beute-Pool und
+Händler (Etappe 9, dort auch Blutmagie/Lebensquell: Preis im Effekt oder in der Rune); Optik von
+Verweilen/Strudel und Regeln-Fenster-Abschnitte (Etappe 10). Lebensquell soll nur zu „Fläche und
+Aura“ passen – mit `required_tags` geht nur Fläche (siehe oben).
