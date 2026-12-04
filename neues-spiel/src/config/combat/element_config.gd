@@ -21,6 +21,10 @@ extends Resource
 ## „Blitzen verringern“ (Einstellungen): Lichtblitze und Lichter haben nur diesen Anteil ihrer
 ## Helligkeit, 0 bis 1. Beispiel: 0,25.
 @export var reduced_flash_factor: float = 0.25
+## „Blitzen verringern“: Das Glühen der Geschosse flackert höchstens so oft je Sekunde, die
+## Entladungen um den Blitz-Kern springen höchstens so oft neu (größer als 0). Beispiel: 3 (Grenze
+## für Lichtblitze, WCAG 2.3.1).
+@export var reduced_flicker_max_per_s: float = 3.0
 
 
 ## Das Element dieser Art, oder `null`, wenn es fehlt (immer bei NONE).
@@ -64,5 +68,8 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht negativ sein (ist %d)." % [count_name, count])
 	problems.append_array(
 		ConfigChecks.find_range_problems("reduced_flash_factor", reduced_flash_factor, 0.0, 1.0)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("reduced_flicker_max_per_s", reduced_flicker_max_per_s)
 	)
 	return problems

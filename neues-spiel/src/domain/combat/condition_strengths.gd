@@ -24,18 +24,27 @@ var brittle_progress: float = 0.0
 static func of_enemy(
 	conditions: EnemyConditions, freeze_grow_ms: float = 0.0
 ) -> ConditionStrengths:
+	var shown := vector_of_enemy(conditions, freeze_grow_ms)
 	var strengths := ConditionStrengths.new()
-	strengths.burn = 1.0 if conditions.burn.is_burning() else 0.0
-	strengths.shock = 1.0 if conditions.shock.is_shocked() else 0.0
-	strengths.chill = clampf(conditions.chill.chill / EnemyChill.MAX_CHILL, 0.0, 1.0)
-	if conditions.chill.is_frozen():
-		strengths.frozen = 1.0
-		if freeze_grow_ms > 0.0:
-			strengths.frozen = clampf(
-				conditions.chill.get_frozen_elapsed_ms() / freeze_grow_ms, 0.0, 1.0
-			)
-		strengths.chill = 1.0
+	strengths.burn = shown.x
+	strengths.chill = shown.y
+	strengths.frozen = shown.z
+	strengths.shock = shown.w
 	return strengths
+
+
+## Wie `of_enemy`, gleich als Vektor wie `get_conditions_vector` und ohne neues Objekt: Die Ansicht
+## fragt das je Gegner und Bild (Leistung, Nachbesserung 7b).
+static func vector_of_enemy(conditions: EnemyConditions, freeze_grow_ms: float = 0.0) -> Vector4:
+	var burn_shown := 1.0 if conditions.burn.is_burning() else 0.0
+	var shock_shown := 1.0 if conditions.shock.is_shocked() else 0.0
+	if not conditions.chill.is_frozen():
+		var chill_shown := clampf(conditions.chill.chill / EnemyChill.MAX_CHILL, 0.0, 1.0)
+		return Vector4(burn_shown, chill_shown, 0.0, shock_shown)
+	var frozen_shown := 1.0
+	if freeze_grow_ms > 0.0:
+		frozen_shown = clampf(conditions.chill.get_frozen_elapsed_ms() / freeze_grow_ms, 0.0, 1.0)
+	return Vector4(burn_shown, 1.0, frozen_shown, shock_shown)
 
 
 ## Die Zustände eines Ziels im Boss-Kampf (`null` = keine): Frost zeigt die Füllung der Leiste als

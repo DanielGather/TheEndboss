@@ -32,6 +32,11 @@ var condition_material: ShaderMaterial = null
 var freeze_grow_ms: float = 0.0
 
 var _dungeon_config: DungeonConfig = null
+## Was der Shader zuletzt bekommen hat (Zustände und Größe des Bildes): Nur bei einer Änderung wird
+## das Material neu gesetzt (Leistung, 150 Gegner je Bild).
+var _shown_conditions: Vector4 = Vector4.ZERO
+var _shown_scale_y: float = 0.0
+var _is_condition_shown: bool = false
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _debug_marks: EnemyDebugMarks = %DebugMarks
@@ -78,12 +83,16 @@ func sync() -> void:
 	_sprite.texture = clip.sheet
 	var frame_number := clip.frames[enemy.get_frame_index()]
 	_sprite.region_rect = Rect2(SpriteSheetMath.get_frame_rect(frame_number, sprite_def.frame_size))
-	var strengths := ConditionStrengths.of_enemy(enemy.conditions, freeze_grow_ms)
-	var pattern_seed := float(enemy.id % SEED_CYCLE)
-	var is_shown := ConditionLookMaterial.apply(
-		_sprite, condition_material, strengths, pattern_seed
-	)
-	_sprite.self_modulate = Color.WHITE if is_shown else enemy.get_condition_tint()
+	var shown := ConditionStrengths.vector_of_enemy(enemy.conditions, freeze_grow_ms)
+	if shown != _shown_conditions or _sprite.scale.y != _shown_scale_y:
+		_shown_conditions = shown
+		_shown_scale_y = _sprite.scale.y
+		var strengths := ConditionStrengths.of_enemy(enemy.conditions, freeze_grow_ms)
+		var pattern_seed := float(enemy.id % SEED_CYCLE)
+		_is_condition_shown = ConditionLookMaterial.apply(
+			_sprite, condition_material, strengths, pattern_seed
+		)
+	_sprite.self_modulate = Color.WHITE if _is_condition_shown else enemy.get_condition_tint()
 	if _debug_marks.visible:
 		_debug_marks.queue_redraw()
 

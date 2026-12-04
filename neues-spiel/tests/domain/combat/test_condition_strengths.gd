@@ -75,6 +75,30 @@ func test_conditions_end_with_their_time() -> void:
 	assert_true(ConditionStrengths.of_enemy(conditions).is_empty())
 
 
+func test_the_vector_of_an_enemy_matches_its_strengths() -> void:
+	# Nachbesserung 7b: Die Ansicht fragt je Bild nur den Vektor (ohne neues Objekt).
+	var growing := 250.0
+	var conditions := EnemyConditions.new()
+	assert_eq(ConditionStrengths.vector_of_enemy(conditions), Vector4.ZERO)
+	_apply(conditions, Element.Kind.FIRE, 10.0)
+	_apply(conditions, Element.Kind.FROST, _damage_for_chill(40.0))
+	var partly := ConditionStrengths.vector_of_enemy(conditions)
+	assert_eq(partly.x, 1.0)
+	assert_almost_eq(partly.y, 0.4, TOLERANCE)
+	assert_eq(partly.z, 0.0)
+	assert_eq(partly.w, 0.0)
+	_apply(conditions, Element.Kind.LIGHTNING, 10.0)
+	_apply(conditions, Element.Kind.FROST, _damage_for_chill(EnemyChill.MAX_CHILL))
+	conditions.advance(growing / 2.0)
+
+	var shown := ConditionStrengths.vector_of_enemy(conditions, growing)
+
+	assert_true(conditions.chill.is_frozen(), "Vorbedingung")
+	assert_eq(shown, ConditionStrengths.of_enemy(conditions, growing).get_conditions_vector())
+	assert_almost_eq(shown.z, 0.5, TOLERANCE, "der Eisblock ist halb zugewachsen")
+	assert_eq(shown.y, 1.0)
+
+
 func test_the_boss_shows_rime_with_the_frost_gauge() -> void:
 	var boss := BossConditions.create(_rules)
 	var boss_hp := 10000.0

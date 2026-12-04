@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: „Blitzen verringern“ beruhigt jetzt auch die Geschosse: Das Blitz-Geschoss pulsiert nur noch schwach und höchstens dreimal je Sekunde, seine Entladungen springen seltener; auch Feuerball und Frost-Geschoss flackern sanfter. Große Horden mit Zuständen laufen flüssiger.
 - Neu: Frost- und Blitz-Feuerbälle sehen jetzt wie ihr Element aus, im Dungeon und im Boss-Kampf: Frost fliegt türkis mit kreisenden Eiskristallen und hinterlässt beim Einschlag einen Reifring, Blitz zuckt gelb mit springenden Entladungen und verästelt sich beim Einschlag. Eingefrorene Gegner frieren sichtbar zu und zerspringen in Scherben, wenn sie auftauen oder sterben; ein Krit auf ein geschocktes Ziel schlägt als Blitz von oben ein; Lauffeuer springt als Flammenzunge zum nächsten Gegner. Dazu eigene Töne.
 - Neu: Einstellung „Blitzen verringern“ (unter „Animationen reduzieren“): dämpft Lichtblitze und Blitzeinschläge stark und lässt sie nicht flackern.
 - Geändert: Die Zahl eines Krits auf ein geschocktes Ziel („★“) ist etwas kleiner und verdeckt die Zahlen daneben nicht mehr.

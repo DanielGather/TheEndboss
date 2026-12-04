@@ -20,7 +20,10 @@ extends Node
 ##   Bild       Pfad einer PNG-Datei: nach dem Anlauf ein Bildschirmfoto dorthin.
 ##
 ## Ausgabe: mittlere Bildzeit in Millisekunden ohne Bildsynchronisierung. Maßstab: höchstens 10 %
-## schlechter als vor der Optik der Zustände.
+## schlechter als vor der Optik der Zustände. Dazu die Aufteilung je Bild (Nachbesserung 7b):
+## Abgleich der Gegner-Ansichten (`DungeonEnemies.sync`, reines GDScript), Zeichnen auf der CPU
+## und auf der GPU (`RenderingServer.viewport_get_measured_render_time_*`). Achtung: Die Horde
+## läuft nicht, die Zustände bleiben also gleich; im Spiel ändert sich z. B. die Kälte jedes Bild.
 
 const CONTENT_PATH: String = "res://src/config/dungeon/dungeon_content.tres"
 const ENEMIES_SCENE_PATH: String = "res://src/features/dungeon/enemies/dungeon_enemies.tscn"
@@ -77,9 +80,18 @@ func _ready() -> void:
 	camera.make_current()
 
 	var total_us := 0
+	var viewport_rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
+	var process_ms := 0.0
+	var sync_us := 0
+	var render_cpu_ms := 0.0
+	var render_gpu_ms := 0.0
 	for frame in WARMUP_FRAMES + frames:
 		var started := Time.get_ticks_usec()
+		var sync_started := Time.get_ticks_usec()
 		views.sync(horde)
+		if frame >= WARMUP_FRAMES:
+			sync_us += Time.get_ticks_usec() - sync_started
 		_keep_flying(fireball, projectile_count, element, rng)
 		var highlights := views.get_highlights()
 		var shows_highlights := arguments.size() < 6 or arguments[5] != "nohl"
@@ -101,6 +113,9 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_png(arguments[6])
 		if frame >= WARMUP_FRAMES:
 			total_us += Time.get_ticks_usec() - started
+			process_ms += Performance.get_monitor(Performance.TIME_PROCESS) * MICROSECONDS_PER_MS
+			render_cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid)
+			render_gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid)
 	print(
 		(
 			"Gegner %d mit Zuständen, %d Geschosse (%s), %d Bilder: mittlere Bildzeit %.3f ms"
@@ -110,6 +125,16 @@ func _ready() -> void:
 				Element.Kind.keys()[element],
 				frames,
 				total_us / float(frames) / MICROSECONDS_PER_MS
+			]
+		)
+	)
+	print(
+		(
+			"Aufteilung je Bild: Abgleich %.3f ms, Zeichnen CPU %.3f ms, GPU %.3f ms"
+			% [
+				sync_us / float(frames) / MICROSECONDS_PER_MS,
+				render_cpu_ms / frames,
+				render_gpu_ms / frames
 			]
 		)
 	)

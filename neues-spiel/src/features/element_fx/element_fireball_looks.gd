@@ -4,11 +4,17 @@ extends RefCounted
 ## Dungeon (`DungeonFireball`) und Boss-Kampf (`FireballWeapon`): Feuer und „ohne“ zeigen die
 ## `FireballSpriteConfig` wie heute; Frost und Blitz eine Kopie mit dem Geschoss ihres
 ## `ElementLook` (eigener Kern, Schweif, Einschlag-Funken), ohne eigenes Geschoss die Feuer-Optik
-## in ihrer Akzentfarbe getönt. Dazu die Dämpfung der Lichtblitze für „Blitzen verringern“.
+## in ihrer Akzentfarbe getönt. Dazu die Dämpfung der Lichtblitze für „Blitzen verringern“; mit der
+## Einstellung flackert auch das Glühen der Geschosse schwächer und seltener, und die Entladungen
+## um den Blitz-Kern springen seltener (Nachbesserung 7b). Gilt für jedes neue Geschoss; die
+## Einstellung lässt sich mitten im Lauf umschalten.
 
 var _sprite_config: FireballSpriteConfig = null
 var _element_config: ElementConfig = null
 var _configs: Dictionary[Element.Kind, FireballSpriteConfig] = {}
+## Dieselben, gedämpft für „Blitzen verringern“.
+var _calm_configs: Dictionary[Element.Kind, FireballSpriteConfig] = {}
+var _calm_looks: Dictionary[Element.Kind, ElementLook] = {}
 
 
 static func create(
@@ -48,11 +54,48 @@ func look_for(element: Element.Kind) -> ElementLook:
 	if element == Element.Kind.FIRE or _element_config == null:
 		return null
 	var element_def := _element_config.get_element(element)
-	return element_def.look if element_def != null else null
+	if element_def == null or element_def.look == null:
+		return null
+	if not InterfaceService.is_flashing_reduced():
+		return element_def.look
+	return _calm_look_for(element, element_def.look)
 
 
-## Die Config des Geschosses in diesem Element (für Feuer und „ohne“ die eigene).
+## Die Config des Geschosses in diesem Element (für Feuer und „ohne“ die eigene); mit „Blitzen
+## verringern“ mit gedämpftem Flackern.
 func sprite_config_for(element: Element.Kind) -> FireballSpriteConfig:
+	var sprite_config := _plain_sprite_config_for(element)
+	if (
+		_element_config == null
+		or sprite_config.effect_look == null
+		or not InterfaceService.is_flashing_reduced()
+	):
+		return sprite_config
+	if not _calm_configs.has(element):
+		var calm := sprite_config.duplicate() as FireballSpriteConfig
+		calm.effect_look = sprite_config.effect_look.duplicate() as FireballEffectLookConfig
+		calm.effect_look.flicker_amount *= _element_config.reduced_flash_factor
+		calm.effect_look.flicker_per_s = minf(
+			calm.effect_look.flicker_per_s, _element_config.reduced_flicker_max_per_s
+		)
+		_calm_configs[element] = calm
+	return _calm_configs[element]
+
+
+## Das Aussehen mit seltener springenden Entladungen (höchstens `reduced_flicker_max_per_s`).
+func _calm_look_for(element: Element.Kind, look: ElementLook) -> ElementLook:
+	if look.projectile_detail != ElementLook.Detail.ARCS:
+		return look
+	if not _calm_looks.has(element):
+		var calm := look.duplicate() as ElementLook
+		calm.projectile_detail_speed = minf(
+			look.projectile_detail_speed, _element_config.reduced_flicker_max_per_s
+		)
+		_calm_looks[element] = calm
+	return _calm_looks[element]
+
+
+func _plain_sprite_config_for(element: Element.Kind) -> FireballSpriteConfig:
 	if _configs.has(element):
 		return _configs[element]
 	var element_def := _element_config.get_element(element) if _element_config != null else null

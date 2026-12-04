@@ -2656,3 +2656,77 @@ Volle Testsuite (`tools/check.ps1`): 9861 Tests, 9855 grün, 4 Risky/Pending, 2 
 - Töne anhören (Lautstärke, nicht zu oft); große Friedhof-Horde mit Blitz: Bildrate (Messung über
   10 %, siehe Leistung), wirkt es zu unruhig?
 - Mit „Blitzen verringern“: Ist das flackernde Blitz-Geschoss noch zu unruhig? Dann auch dort dämpfen.
+
+### Nachbesserung 7b: Leistung unter 10 %, Blitz-Geschoss bei „Blitzen verringern“ (04.12.2026)
+
+**Fertig:**
+
+- **Leistung.** Die Messung zerlegt jetzt jedes Bild (`benchmark_condition_render.gd` gibt dazu
+  den Abgleich `DungeonEnemies.sync`, Zeichnen-CPU und GPU aus). Ergebnis: GPU (1,4–1,6 ms) und
+  Zeichnen-CPU (2,8–3,1 ms) sind mit und ohne Optik gleich, der Shader der Zustände kostet auf der
+  GPU nichts Messbares. Die Mehrkosten lagen fast ganz im GDScript je Gegner und Bild: Der Abgleich
+  stieg von 1,21 ms (vor Etappe 7) auf 1,98–2,09 ms (ein neues `ConditionStrengths`-Objekt, die
+  globale Transformation und zwei `set_instance_shader_parameter` je Gegner und Bild).
+  Jetzt fragt die Ansicht je Bild nur einen Vektor ab (`ConditionStrengths.vector_of_enemy`, ohne
+  neues Objekt) und setzt Material und Shader-Parameter nur, wenn sich Zustände oder Größe ändern
+  (`EnemyView`). Der Abgleich liegt bei 1,46–1,50 ms. Am Aussehen ändert sich nichts.
+- **„Blitzen verringern“ dämpft das Blitz-Geschoss.** Mit der Einstellung flackert das Glühen
+  jedes Geschosses nur mit `reduced_flash_factor` (0,25) seiner Stärke und höchstens
+  `reduced_flicker_max_per_s` (neu in `ElementConfig`, 3) je Sekunde: Blitz 0,35 bei 14/s →
+  0,0875 bei 3/s; die Entladungen um den Blitz-Kern springen höchstens 3- statt 18-mal je Sekunde
+  neu. Frost (0,04 bei 1,5/s) und der Feuerball (0,12 bei 3/s) flackern nur schwächer, im selben
+  Takt. `ElementFireballLooks` hält dafür gedämpfte Kopien bereit; die Configs bleiben unverändert,
+  und jedes neue Geschoss fragt die Einstellung (umschalten mitten im Lauf wirkt ab dem nächsten
+  Geschoss).
+
+**Messung** (gleicher Aufbau wie 7a: 150 Gegner mit Zuständen, 20 Geschosse, alle 6 Bilder ein
+Höhepunkt, 1920×1080, ohne VSync; Vergleichsbasis wieder ein Worktree auf `221e4f70` mit derselben
+Messung ohne Höhepunkte; fünf Runden abwechselnd, Editor und Spiel liefen im Hintergrund):
+
+| Lauf | Bildzeit min–max (Median) | gegenüber der Basis (Median) | Abgleich (Median) |
+|---|---|---|---|
+| Basis vor Etappe 7 | 7,79–8,28 ms (8,08) | – | 1,23 ms |
+| Feuer mit Höhepunkten | 8,02–8,36 ms (8,23) | +1,9 % | 1,46 ms |
+| Frost mit Höhepunkten | 8,37–8,51 ms (8,44) | +4,4 % | 1,50 ms |
+| Blitz mit Höhepunkten | 8,27–8,58 ms (8,34) | +3,3 % | 1,46 ms |
+
+Vorher (dieselbe Sitzung, vor der Änderung, Einzelläufe): Feuer 8,99, Frost 8,72, Blitz 8,87–9,27 ms
+bei einer Basis von 7,62–8,11 ms (+11 bis +16 %, wie in 7a). Die Grenze von 10 % hält jetzt mit Abstand.
+
+**Bewusst anders als vorgeschlagen:**
+
+- Keine Partikel-Schwelle gesenkt, keine Höhepunkte oder Lichter stärker gedeckelt, kein Shader
+  vereinfacht und kein „Shader nur bei sichtbaren Gegnern“: Die Messung zeigt, dass weder GPU noch
+  Partikel (bei 150 Gegnern ohnehin aus, `particle_enemy_limit` 100) die Mehrkosten verursachen.
+  Die Optik bleibt deshalb genau wie in 7a, und `element_config.tres` behält alle Werte aus 7a.
+- Die Messung schmeichelt dem Zwischenspeicher: Die Horde läuft im Messaufbau nicht, die Zustände
+  bleiben gleich. Im Spiel sinkt die Kälte jedes Bild, unterkühlte Gegner setzen das Material dann
+  weiter je Bild (wie vor 7b, nur ohne doppeltes Lesen). Brand, Schock und Eingefroren ändern sich
+  selten und sparen voll.
+- Die Shader der Zustände (Zucken des Schocks, Flackern des Brands am Körper) dämpft „Blitzen
+  verringern“ weiter nicht; das stand nicht im Auftrag und bleibt offen.
+
+**Von Claude Code entschieden:**
+
+- Grenze 3 Wechsel je Sekunde (`reduced_flicker_max_per_s`) nach der Lichtblitz-Grenze aus WCAG
+  2.3.1; die Stärke des Flackerns sinkt mit demselben Faktor wie die Lichtblitze (0,25).
+- Die Dämpfung gilt für alle Geschosse, auch den Feuerball (0,12 → 0,03), damit „Blitzen
+  verringern“ überall gleich wirkt.
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige).
+
+Neue Tests zuerst rot (4 von 6 in `test_element_fireball_looks_flashing.gd`), dann grün; dazu
+`test_enemy_view_condition_material.gd` (Material folgt jeder Änderung), `vector_of_enemy` in
+`test_condition_strengths.gd`, die neue Grenze in `test_element_look_7a.gd`.
+`dungeon_world.gd` (997) und `boss_arena.gd` (982) unverändert. Volle Testsuite (`tools/check.ps1`):
+9869 Tests, 9863 grün, 4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`);
+gdformat und gdlint sauber.
+
+**Prüfpunkte im Spiel:**
+
+- Einstellungen → „Blitzen verringern“ an, Dungeon mit Blitzwechsel: Das gelbe Geschoss pulsiert
+  nur noch leicht und langsam, die Entladungen springen etwa dreimal je Sekunde statt zu flirren.
+  Ohne die Einstellung: wie bisher.
+- Große Friedhof-Horde mit Frost oder Blitz: läuft es flüssig? Die Zustände an den Gegnern
+  (Flammen, Reif, Eispanzer, Blitzbögen) sehen aus wie vorher; Reif wächst und schwindet weiter
+  sichtbar mit der Kälte, ein Gegner verliert seine Zustandsoptik, wenn sie endet.

@@ -49,6 +49,8 @@ func test_the_caps_of_the_highlights_are_valid() -> void:
 	assert_gt(_config.max_highlight_lights, 0)
 	assert_gt(_config.particle_enemy_limit, 0)
 	assert_between(_config.reduced_flash_factor, 0.0, 0.5, "Blitzen verringern dämpft deutlich")
+	# Nachbesserung 7b: höchstens drei Wechsel je Sekunde (Grenze für Lichtblitze, WCAG 2.3.1).
+	assert_eq(_config.reduced_flicker_max_per_s, 3.0)
 	assert_eq(_config.validate(), [] as Array[String])
 
 
@@ -73,5 +75,6 @@ func test_bad_caps_are_rejected() -> void:
 	config.max_highlight_lights = -1
 	config.particle_enemy_limit = -1
 	config.reduced_flash_factor = 1.5
+	config.reduced_flicker_max_per_s = 0.0
 
-	assert_eq(config.validate().size(), 4)
+	assert_eq(config.validate().size(), 5)
