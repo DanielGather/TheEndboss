@@ -6321,6 +6321,13 @@ alte Spielstand-Tests mit von Hand geschriebenem `meta_progression`-Block ohne d
 Tests entstanden zusammen mit dem Code, nicht vorher rot gesehen. Der Logik-Commit allein ist rot (die Tests der
 Meisterschaften laden sie aus der `passive_tree.tres` im folgenden Config-Commit).
 
+**Nachtrag (Prüfung nach den Commits):** Leben und Barriere geprüft: `set_maximums` setzt die eigene Barriere jedes
+Mal neu, Schutzschicht stapelt sich also nicht. Neuer Test `test_dungeon_spellcaster_specializations.gd` für
+Zweiter Atem über `DungeonSpellcaster.on_loot_collected` (die Welt ruft es jedes Bild auf). Nur auf Ebene der Regeln
+getestet, nicht über Szene/Spellcaster: Geduld, Zweite Chance, Erfahrungsfluss (`_note_specialization`,
+`PlayerSpellcaster._on_own_hit/_on_own_miss`) und Leichter Fuß (`PlayerCharacter.boost_speed_after_blink`) – im
+Spieltest nach Etappe 8 prüfen.
+
 **Risiken:** `PlayerVitals` hat jetzt 20 öffentliche Funktionen (`is_life_full`, Grenze erreicht),
 `FireballFlight` ebenfalls 20, `CharacterRules` 19. `dungeon_world.gd` (956) und `boss_arena.gd` (959) sind
 nicht gewachsen.
