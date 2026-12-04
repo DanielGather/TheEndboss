@@ -7,6 +7,7 @@ script = ExtResource("1_script")
 choose_subtitle_text = "Die erste Wahl ist kostenlos. Ein späterer Wechsel kostet Schwarzglut, deine Punkte bleiben."
 change_subtitle_text = "Ein Wechsel kostet {cost} Schwarzglut. Deine Punkte bleiben, ihre Vergabe wird frei."
 choose_hint_text = "Karte anklicken (oder Pfeiltasten und Enter), dann unten rechts bestätigen. Ein zweiter Klick auf die gewählte Karte bestätigt auch."
+chosen_card_scale = 1.08
 confirm_body_format = "Du wechselst von {old} zu {new}. Alle vergebenen Berufungspunkte werden frei, deine Punkte bleiben. Das kostet {cost} Schwarzglut."
 tree_hint_text = "Linksklick oder Enter: Punkt vergeben · Rechtsklick oder Entf: zurücknehmen (kostenlos)"
 core_locked_format = "Gesperrt: Du hast schon die Kernregel „{core}“. Nur eine Kernregel ist möglich."

@@ -32,7 +32,6 @@ stats = SubResource("Stats_zuendfunke")
 script = ExtResource("node")
 id = &"zuendfunke"
 display_name = "Zündfunke"
-description = "+10 % Zustandsstärke"
 bonus = SubResource("Bonus_zuendfunke")
 
 [sub_resource type="Resource" id="Effect_heisse_hand"]
@@ -49,7 +48,6 @@ effects = Array[ExtResource("effect")]([SubResource("Effect_heisse_hand")])
 script = ExtResource("node")
 id = &"heisse_hand"
 display_name = "Heiße Hand"
-description = "+8 % Feuerschaden"
 parent_id = &"zuendfunke"
 bonus = SubResource("Bonus_heisse_hand")
 
@@ -66,7 +64,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_trockenes_holz")])
 script = ExtResource("node")
 id = &"trockenes_holz"
 display_name = "Trockenes Holz"
-description = "Brand hält 1 s länger"
 parent_id = &"heisse_hand"
 bonus = SubResource("Bonus_trockenes_holz")
 
@@ -83,7 +80,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_glutnest")])
 script = ExtResource("node")
 id = &"glutnest"
 display_name = "Glutnest"
-description = "+15 % Brandschaden"
 parent_id = &"trockenes_holz"
 bonus = SubResource("Bonus_glutnest")
 
@@ -99,7 +95,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_scheiterhaufen")])
 script = ExtResource("node")
 id = &"scheiterhaufen"
 display_name = "Scheiterhaufen"
-description = "Brand stapelt ohne Obergrenze: Jeder Feuer-Treffer addiert seinen Brandschaden zum laufenden Brand, statt nur den stärkeren zu behalten. Erlischt der Brand, ist alles weg."
 parent_id = &"glutnest"
 is_core = true
 bonus = SubResource("Bonus_scheiterhaufen")
@@ -117,7 +112,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_brandbeschleuniger")])
 script = ExtResource("node")
 id = &"brandbeschleuniger"
 display_name = "Brandbeschleuniger"
-description = "+10 % Schaden gegen brennende Gegner"
 parent_id = &"heisse_hand"
 bonus = SubResource("Bonus_brandbeschleuniger")
 
@@ -134,7 +128,6 @@ stats = SubResource("Stats_funkenflug")
 script = ExtResource("node")
 id = &"funkenflug"
 display_name = "Funkenflug"
-description = "+15 % Wirkungsbereich"
 parent_id = &"brandbeschleuniger"
 bonus = SubResource("Bonus_funkenflug")
 
@@ -153,7 +146,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_feuertod")])
 script = ExtResource("node")
 id = &"feuertod"
 display_name = "Feuertod"
-description = "Brennende Gegner explodieren beim Tod: 10 % ihres maximalen Lebens als Feuerschaden im Umkreis 110; die Explosion setzt Getroffene in Brand."
 parent_id = &"funkenflug"
 is_core = true
 bonus = SubResource("Bonus_feuertod")
@@ -181,7 +173,6 @@ effects = Array[ExtResource("effect")]([SubResource("Effect_aufgeladen")])
 script = ExtResource("node")
 id = &"aufgeladen"
 display_name = "Aufgeladen"
-description = "+8 % Blitzschaden"
 bonus = SubResource("Bonus_aufgeladen")
 
 [sub_resource type="Resource" id="Stats_wolkenlaeufer"]
@@ -197,7 +188,6 @@ stats = SubResource("Stats_wolkenlaeufer")
 script = ExtResource("node")
 id = &"wolkenlaeufer"
 display_name = "Wolkenläufer"
-description = "+5 Bewegungstempo"
 parent_id = &"aufgeladen"
 bonus = SubResource("Bonus_wolkenlaeufer")
 
@@ -214,7 +204,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_dauerstrom")])
 script = ExtResource("node")
 id = &"dauerstrom"
 display_name = "Dauerstrom"
-description = "Schock hält 2 s länger"
 parent_id = &"wolkenlaeufer"
 bonus = SubResource("Bonus_dauerstrom")
 
@@ -231,7 +220,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_ueberspannt")])
 script = ExtResource("node")
 id = &"ueberspannt"
 display_name = "Überspannt"
-description = "+10 % Krit-Schaden gegen geschockte Gegner"
 parent_id = &"dauerstrom"
 bonus = SubResource("Bonus_ueberspannt")
 
@@ -249,7 +237,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_sturmfront")])
 script = ExtResource("node")
 id = &"sturmfront"
 display_name = "Sturmfront"
-description = "Schock springt über: Wird ein Gegner geschockt, werden auch die 2 nächsten im Umkreis 180 geschockt. Übergesprungener Schock springt nicht weiter."
 parent_id = &"ueberspannt"
 is_core = true
 bonus = SubResource("Bonus_sturmfront")
@@ -267,7 +254,6 @@ stats = SubResource("Stats_wetterleuchten")
 script = ExtResource("node")
 id = &"wetterleuchten"
 display_name = "Wetterleuchten"
-description = "+3 % Krit-Chance"
 parent_id = &"wolkenlaeufer"
 bonus = SubResource("Bonus_wetterleuchten")
 
@@ -284,7 +270,6 @@ stats = SubResource("Stats_schneller_schlag")
 script = ExtResource("node")
 id = &"schneller_schlag"
 display_name = "Schneller Schlag"
-description = "−5 % Abklingzeit"
 parent_id = &"wetterleuchten"
 bonus = SubResource("Bonus_schneller_schlag")
 
@@ -304,7 +289,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_donnerschlag")])
 script = ExtResource("node")
 id = &"donnerschlag"
 display_name = "Donnerschlag"
-description = "Jeder zehnte Treffer ruft einen Blitzschlag auf das Ziel: 150 % des Treffers als Blitzschaden im Umkreis 70. Höchstens 2 je Sekunde. Ein Blitzschlag zählt nicht als Treffer."
 parent_id = &"schneller_schlag"
 is_core = true
 bonus = SubResource("Bonus_donnerschlag")
@@ -332,7 +316,6 @@ percent_stats = SubResource("Percent_dickes_blut")
 script = ExtResource("node")
 id = &"dickes_blut"
 display_name = "Dickes Blut"
-description = "+8 % Leben"
 bonus = SubResource("Bonus_dickes_blut")
 
 [sub_resource type="Resource" id="Stats_durst"]
@@ -348,7 +331,6 @@ stats = SubResource("Stats_durst")
 script = ExtResource("node")
 id = &"durst"
 display_name = "Durst"
-description = "+0,5 % Lebensraub"
 parent_id = &"dickes_blut"
 bonus = SubResource("Bonus_durst")
 
@@ -366,7 +348,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_wundfieber")])
 script = ExtResource("node")
 id = &"wundfieber"
 display_name = "Wundfieber"
-description = "+10 % Schaden unter 50 % Leben"
 parent_id = &"durst"
 bonus = SubResource("Bonus_wundfieber")
 
@@ -384,7 +365,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_zaehne_zeigen")])
 script = ExtResource("node")
 id = &"zaehne_zeigen"
 display_name = "Zähne zeigen"
-description = "Lebensraub wirkt unter 50 % Leben um ein Fünftel stärker"
 parent_id = &"wundfieber"
 bonus = SubResource("Bonus_zaehne_zeigen")
 
@@ -401,7 +381,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_schmerzrausch")])
 script = ExtResource("node")
 id = &"schmerzrausch"
 display_name = "Schmerzrausch"
-description = "Schaden steigt mit fehlendem Leben: +1 % Schaden je 2 % fehlendes Leben."
 parent_id = &"zaehne_zeigen"
 is_core = true
 bonus = SubResource("Bonus_schmerzrausch")
@@ -419,7 +398,6 @@ stats = SubResource("Stats_blutschild")
 script = ExtResource("node")
 id = &"blutschild"
 display_name = "Blutschild"
-description = "+10 Barriere"
 parent_id = &"durst"
 bonus = SubResource("Bonus_blutschild")
 
@@ -436,7 +414,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_gerinnung")])
 script = ExtResource("node")
 id = &"gerinnung"
 display_name = "Gerinnung"
-description = "Die Barriere lädt 20 % schneller"
 parent_id = &"blutschild"
 bonus = SubResource("Bonus_gerinnung")
 
@@ -453,7 +430,6 @@ rules = Array[ExtResource("rule")]([SubResource("Rule_ueberfluss")])
 script = ExtResource("node")
 id = &"ueberfluss"
 display_name = "Überfluss"
-description = "Überheilung wird zu Barriere: Heilung über das volle Leben hinaus füllt die Barriere, bis zu einer Barriere von 30 % deines maximalen Lebens, auch ohne eigenen Barriere-Wert."
 parent_id = &"gerinnung"
 is_core = true
 bonus = SubResource("Bonus_ueberfluss")
