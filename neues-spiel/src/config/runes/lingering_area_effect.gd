@@ -34,3 +34,8 @@ func validate() -> Array[String]:
 ## Wirkt nur mit einer Fläche (Anzeige `SpellFit`).
 func get_needed_tags() -> int:
 	return AbilityTag.Tag.AREA
+
+
+## Mehrere zählen nicht doppelt: Glaskern und Gefräßig verdoppeln weder Wirkung noch Preis.
+func stacks_with_copies() -> bool:
+	return false

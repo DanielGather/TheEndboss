@@ -75,6 +75,13 @@ func without_price() -> AbilityUpgradeEffect:
 	return self
 
 
+## Zählt dieser Effekt mehrfach, wenn er mehrfach wirkt (Zusatzboni Glaskern und Gefräßig)? Die
+## Basis ja; Effekte, bei denen „mehrere nicht doppelt zählen“, sagen nein – dann zahlt die Rune
+## ihren Preis auch nur einmal.
+func stacks_with_copies() -> bool:
+	return true
+
+
 ## Das Element, das die Fähigkeit haben muss, damit der Effekt wirkt (PRD Elemente und Zustände
 ## 6.2: Brand und Lauffeuer verstärken nur Feuer); `NONE` = wirkt bei jedem Element.
 func get_required_element() -> Element.Kind:

@@ -6,7 +6,12 @@ extends RefCounted
 ## (samt Spiegelbild), die Szene des Zaubers lässt ihn fliegen. Ein Zauber ohne Flug
 ## (`InstantStartSpell`, z. B. der Kettenblitz) trifft mit seinem freigegebenen Wurf im nächsten
 ## Bild mit den Gegnern dieses Bildes. Die Treffer gibt `advance` zurück; anwenden muss sie die Welt
-## (Call down, signal up per Rückgabe). Zustand eines Laufs.
+## (Call down, signal up per Rückgabe). Die zweischneidigen Zusatzboni wirken je freigegebenem Wurf
+## (`CorruptionCast`): Aderlass kostet Leben, Instabil lässt ihn doppelt kommen oder ausfallen;
+## Glaskern setzt den Schaden an der Figur. Zustand eines Laufs.
+
+## Aderlass hat Leben gekostet (die Welt zeigt es wie jede andere Änderung des Lebens).
+signal life_paid(hp: float, max_hp: float)
 
 ## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz oder
 ## Pulsschlag).
@@ -28,6 +33,8 @@ var _fx: StartSpellFx = null
 var _ground_view: EmberPuddlesView = null
 ## Wo die Figur im vorigen Bild stand (Rune Sturmschritt: Würfe im Stillstand).
 var _last_player_position: Vector2 = Vector2.INF
+## Das Leben der Figur (aus `cast`; Aderlass zahlt damit, Glaskern setzt seinen Faktor).
+var _vitals: PlayerVitals = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -105,20 +112,23 @@ func compute_stats(character_stats: AbilityCharacterStats) -> EffectiveAbilitySt
 
 ## Ein Bild (`AbilityController.update`): zielt auf den nächsten Gegner, startet die Cast-Animation,
 ## und die Figur gibt den Wurf an der Stabspitze frei. Ein Dev-Schalter (nur im Debug-Build)
-## schaltet den Zauber ab.
+## schaltet den Zauber ab. `vitals`: das Leben der Figur (Blutmagie, Aderlass, Glaskern).
 func cast(
 	delta_ms: float,
 	targets: Array[TargetCandidate],
 	character_stats: AbilityCharacterStats,
-	hp_fraction: float,
+	vitals: PlayerVitals,
 	is_debug_build: bool
 ) -> void:
+	_vitals = vitals
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(spell.get_ability_id()):
 		return
-	var stats := spell.adapt(compute_stats(character_stats), hp_fraction)
+	var computed := compute_stats(character_stats)
+	vitals.damage_taken_factor = CorruptionCast.get_damage_taken_factor(computed.corruption_shape)
+	var stats := spell.adapt(computed, vitals.get_hp_fraction())
 	var standstill_factor := stats.trade_shape.get_standstill_factor(is_standing)
 	if standstill_factor != 1.0:
 		stats = stats.with_damage_factor(standstill_factor)
@@ -182,16 +192,25 @@ static func _create_start_spell(
 
 
 ## Die Cast-Animation gibt den Wurf frei: Feuerbälle fliegen los, ein Zauber ohne Flug wartet auf
-## das nächste Bild (dann mit den Gegnern von da).
+## das nächste Bild (dann mit den Gegnern von da). Aderlass zahlt je Wurf, Instabil entscheidet,
+## ob er ausfällt oder doppelt kommt (die zweite Kopie leicht gedreht).
 func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate) -> void:
-	if spell as InstantStartSpell == null:
-		launch_volley(stats, body_center, target.position)
-		return
-	var strike := PendingStrike.new()
-	strike.origin = _player.position
-	strike.target_id = target.id
-	strike.stats = stats
-	_pending_strikes.append(strike)
+	var shape := stats.corruption_shape
+	if CorruptionCast.pay_life(shape, _vitals) > 0.0:
+		life_paid.emit(_vitals.hp, _vitals.max_hp)
+	for copy in CorruptionCast.roll_copies(shape, _rng):
+		if spell as InstantStartSpell == null:
+			launch_volley(
+				stats,
+				body_center,
+				CorruptionCast.aim_of_copy(target.position, body_center, copy, shape)
+			)
+			continue
+		var strike := PendingStrike.new()
+		strike.origin = _player.position
+		strike.target_id = target.id
+		strike.stats = stats
+		_pending_strikes.append(strike)
 
 
 ## Seelenernte eines Zaubers ohne Flug, sein liegender Boden (Rune Verweilen) und seine

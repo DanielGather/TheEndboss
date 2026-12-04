@@ -5051,3 +5051,131 @@ Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vo
 - Die Stärke (`power_dps_factor`) kennt die Boni nicht; Etappe 10 muss entscheiden, ob sie zählen.
 - `dungeon_hit_applier.gd` wächst mit jeder weiteren Trefferart; Etappe 8 sollte Neues in
   `CorruptionShape` oder eine eigene Hilfsklasse legen.
+
+### Etappe 8: Die sechs zweischneidigen Zusatzboni – Stufen-Zuschläge, Leitrune, Gefräßig, Einzelgängerin, Aderlass, Instabil, Glaskern (04.12.2026)
+
+**Fertig:**
+
+- **Unterklassen** (`src/config/runes/corruption/`, je eigene `@export_group`, `##`-Kommentare,
+  `validate()`): `BloodlettingBonusDef` (Aderlass: +1 Stufe, 1 % Leben je Wurf),
+  `UnstableBonusDef` (Instabil: 15 % doppelt, 10 % Ausfall, zweite Kopie um 8° gedreht),
+  `GlassCoreBonusDef` (Glaskern: 2 Kopien, +15 % Schaden an der Figur), `LonerBonusDef`
+  (Einzelgängerin: +2 allein, −1 sonst), `GuideRuneBonusDef` (Leitrune: rechter Nachbar +1),
+  `VoraciousBonusDef` (Gefräßig: 2 Kopien, 2 Plätze). In `rune_corruption_config.tres` ist nur das
+  Skript getauscht, **Kennungen unverändert**, Texte mit Platzhaltern aus den Feldern.
+- **Haken an `CorruptionBonusDef`:** `get_own_level_bonus(is_only_rune)`, `get_neighbor_level_bonus()`,
+  `acts_itself()`, `get_copies()`, `get_slot_span()` (Basis: 0/0/ja/1/1).
+- **Stufen-Zuschläge:** `RuneLevelBonus` hat die Quellen `CORRUPTION` (eigener Bonus) und
+  `GUIDE_RUNE` und einen Namen (`source_name`, für die Herleitung); `amount` darf negativ sein.
+  `RuneLevel` deckelt bei 6 und hält mindestens Stufe 1; neu `power_level` (nur Lehrmeister, für die
+  Stärke). `StaffLoadout.derive_slot_levels` rechnet die wirkende Stufe je Platz ohne
+  Fertigkeits-Rune (Aufbau, Runen-Fenster, Infokasten des Stabs), `StaffLoadout.find_bonus` findet den
+  Bonus eines Platzes. `build` nimmt sie; eine Leitrune wirkt nicht (`LoadoutRune.is_guide`,
+  `is_active` falsch, kein Elementwechsel, kein Preis, kein Blutpakt-Preis).
+- **Zwei Kopien (Glaskern, Gefräßig):** `LoadoutRune.copies`; `_collect_effects` hängt Wirkung und
+  Schadens-Preis je Kopie an, Abklingzeit-Preis und Blutpakt-Lebenspreis zählen je Kopie. Neu
+  `AbilityUpgradeEffect.stacks_with_copies()` (Basis ja, `CombinedUpgradeEffect`: alle Teile): Die
+  sechs Effekte „mehrere zählen nicht doppelt“ (Zielsuche, Verweilen, Sprungwachstum, Blutmagie,
+  Lebensquell, Sturmschritt) sagen nein – dann bleibt es bei einer Kopie, auch beim Preis.
+- **Gefräßig im Stab:** `VoraciousSlots` (Domain) leitet den zweiten Platz aus dem Stück ab (kein
+  Spielstand-Feld). `RuneSocketing`: neu `RUNE_VORACIOUS_NO_SPACE` (rechter Platz fehlt oder ist
+  belegt) und `RUNE_SLOT_BLOCKED` (Platz gehört zur gefräßigen Rune links); `plan_insert`/`plan_swap`
+  bekommen `CorruptedRunes` als freiwilligen letzten Parameter (`GameState` gibt sie mit).
+  Herausnehmen der gefräßigen Rune gibt beide Plätze frei.
+- **Je Wurf (`CorruptionCast`, Domain):** `pay_life` (Aderlass, über neues
+  `PlayerVitals.pay_life`: nur Leben, nie unter 1, Barriere und ihre Wartezeit unberührt),
+  `roll_copies` (Instabil: 0/1/2, Zufall nur mit dem Bonus aus dem übergebenen RNG),
+  `aim_of_copy` (zweite Kopie gedreht). Dungeon: `DungeonSpellcaster._release`, Arena:
+  `PlayerSpellcaster.launch_at` (alter Inhalt jetzt `_launch_copy`). Glaskern:
+  `PlayerVitals.damage_taken_factor` (in `take_damage`), gesetzt vom Zaubernden.
+- **Zeilen der großen Dateien unverändert:** `dungeon_world.gd` 958 (statt `hp_fraction` gibt die
+  Welt `_vitals` an `_caster.cast`, dafür eine Zeile `_caster.life_paid.connect(player_hp_changed.emit)`,
+  damit die HP-Leiste im HUD den Aderlass zeigt), `boss_arena.gd` 959 (`attach` bekommt `_vitals`),
+  keine neue öffentliche Funktion in `BossArena`.
+- **Runen-Fenster (Übergabe aus Etappe 6):** Der Tooltip eines Platzes zeigt die Herleitung
+  („Stufe 3 + 1 Lehrmeister + 1 Aderlass + 1 Leitrune = Stufe 6“, über 6 der Hinweis „Mehr als Stufe 6
+  gibt es nicht: Sie wirkt als Stufe 6.“), an einer Leitrune „Wirkt selbst nicht: Sie hebt die Rune im
+  Platz rechts daneben.“; der von Gefräßig mitbelegte Platz zeigt die Rune blass mit „Belegt von …
+  (Gefräßig: zwei Plätze)“ und öffnet beim Klick den Platz der gefräßigen Rune. Der Infokasten des
+  Stabs rechnet die Stufen mit allen Zuschlägen und zeigt „◆ belegt (Gefräßig)“. Texte in
+  `RuneUiConfig` (Standardwerte im Skript, wie die übrigen Formate).
+- Tests: `test_corruption_double_edged_bonuses.gd` (6), `test_corruption_rune_levels.gd` (15: Aderlass,
+  **Leitrune hebt nur den rechten Nachbarn**, Leitrune im letzten Platz, Leitrune wechselt kein
+  Element, Einzelgängerin allein/mit anderen/mindestens 1/mit Leitrune, **Rechenbeispiele Stufe 6**
+  (3 + Aderlass + Leitrune + Lehrmeister, 4 + Leitrune + Lehrmeister, Einzelgängerin 3 + 2 +
+  Lehrmeister), **7 wirkt als 6**, Stärke unverändert, doppelte Wirkung und Preis, Zielsuche nur
+  einmal, Herleitung ohne Fertigkeits-Rune, Tooltip-Text, Infokasten), `test_voracious_socketing.gd`
+  (5: **Gefräßig braucht zwei freie Plätze**, letzter Platz, belegter Nachbar, gesperrter Platz für
+  gewöhnliche und verderbte Runen, Herausnehmen gibt frei), `test_corruption_cast.gd` (7),
+  `test_dungeon_world_double_edged_bonuses.gd` (2: Aderlass im echten Lauf samt Signal an das HUD,
+  Glaskern-Faktor), `test_player_spellcaster_corruption.gd` (2: Aderlass und Instabil in der Arena). Angepasst:
+  `test_dungeon_world_start_spell.gd` (`cast` mit `PlayerVitals`).
+- Reihenfolge: Tests vor dem Code geschrieben; der erste Lauf scheiterte an den fehlenden Klassen
+  (Parse-Fehler), daher als roter Nachweis eine Gegenprobe: Leitrune ohne Zuschlag und Instabil ohne
+  Wurf machen 9 von 58 Tests in `tests/domain/runes` (Auswahl „corruption“) rot, zurückgesetzt grün.
+- **Ergebnis-Bildschirm (Übergabe aus Etappe 7, eigene Commits für Szene und Logik):** neue Zeile
+  „Gold-Kugeln: +42 Gold“ (`DungeonUiConfig.result_orb_gold_format`, Label `OrbGoldLabel` unter der
+  Goblin-Zeile, Akzentfarbe), nur wenn Kugel-Gold eingesammelt wurde; Test
+  `test_dungeon_result_orb_gold.gd` (2, ohne eigenen roten Lauf).
+- Volle Testsuite (`tools/check.ps1`): 10424 Tests, 10418 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber (der
+  erste Lauf brach an gdlint ab: Zeilenlängen und mehr als 20 öffentliche Funktionen in
+  `test_player_spellcaster.gd` – die Arena-Tests stehen deshalb in
+  `test_player_spellcaster_corruption.gd`).
+
+**Bewusst anders als im PRD:**
+
+- **Instabil, zweite Kopie:** um 8° gedreht (`double_angle_deg`), sonst lägen beide Feuerbälle genau
+  übereinander und der Doppelwurf wäre unsichtbar. Beim Kettenblitz zielt sie im Boss-Kampf ebenfalls
+  leicht gedreht, im Dungeon springt sie vom selben Ziel aus; der Puls pulst zweimal.
+- **Glaskern wirkt in `PlayerVitals.take_damage`:** auf jeden Schaden an der Figur, auch auf Boss-
+  Mechaniken mit Anteil des Lebens; tödliche Treffer bleiben tödlich. Die Schadenszahl im Dungeon
+  zeigt weiter den Treffer **vor** dem Glaskern-Zuschlag.
+- Die Simulationen (Dungeon, Boss-Kampf) kennen die Wurf-Boni nicht (Referenzfiguren tragen keine
+  verderbten Runen); Stufen und Kopien laufen über denselben `StaffLoadout` wie im Spiel.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Wer zahlt bei Instabil?** Aderlass kostet je Wurf einmal – auch, wenn Instabil ihn ausfallen lässt,
+  und nur einmal, wenn er doppelt kommt. Ein ausgefallener Wurf verbraucht die Abklingzeit (die
+  Animation läuft, es kommt nichts). Zwei Instabil-Runen addieren ihre Chancen.
+- **Aderlass** hält das Leben bei mindestens 1 (bei weniger als 1 Leben kostet er nichts), löst keine
+  Treffer-Folgen aus (Hitzestau, Letzter Funke, Rachefeuer, Wartezeit der Barriere) und zeigt keine
+  Schadenszahl.
+- **Leitrune** wirkt auch, wenn ihre eigene Rune nicht zum Zauber passt (sie wirkt ja selbst nicht);
+  eine Leitrune hebt auch eine Leitrune rechts daneben (die dann trotzdem nichts tut), es gibt keine
+  Kette. Eine Wechsel-Rune als Leitrune wechselt kein Element.
+- **Einzelgängerin:** „im Stab“ heißt in den Plätzen, die der Stab hat; Gefräßig zählt als eine Rune.
+- **Glaskern/Gefräßig bei Runen, die nicht doppelt zählen** (Zielsuche, Verweilen, Sprungwachstum,
+  Blutmagie, Lebensquell, Sturmschritt): eine Kopie, also auch nur ein Preis – sonst zahlte der
+  Spieler doppelt für nichts. Bei Gefräßig bleibt dann nur der Nachteil, zwei Plätze zu belegen.
+- **Blutpakt** nimmt seinen Lebenspreis je Kopie (Gefräßig/Glaskern zählen zweimal), eine Leitrune
+  kostet nichts.
+- **Spielerstärke:** Zuschläge aus Boni und Leitrune zählen nicht (`RuneLevel.power_level` nur mit
+  Lehrmeister), doppelte Kopien auch nicht (Faktor einmal).
+- Ein Stab, der durch Bearbeiten der Datei eine Rune im von Gefräßig belegten Platz hat, wird nicht
+  abgelehnt; dann wirken beide.
+
+**Erwartete Simulationswerte:** unverändert (Referenzfiguren tragen keine verderbten Runen; die
+Stärke einer Rune rechnet wie vorher mit Item-Stufe + Lehrmeister).
+
+**Prüfpunkte im Spiel:**
+
+- **Die Boni sind noch nicht erhältlich** (Verderben im Fenster: Etappe 9, Dev-Knopf: Etappe 10).
+  Sichtbar ist jetzt nur: Im **Runen-Fenster** zeigt der Tooltip eines Platzes im **Kupferstab des
+  Lehrmeisters** zusätzlich „Stufe 3 + 1 Lehrmeister = Stufe 4“ (bzw. „Stufe 1 + 1 Lehrmeister =
+  Stufe 2“). Im Infokasten des Stabs im Lager unverändert „Stufe 3, wirkt als Stufe 4“.
+- Mit dem vorhandenen Spielstand: Runen einsetzen, tauschen, herausnehmen wie bisher; Dungeon und
+  Boss-Kampf wie vorher (Leben, Schaden, Abklingzeit).
+- Sobald Stücke erhältlich sind: Aderlass – die HP sinken bei jedem Wurf um 1 %, nie unter 1;
+  Instabil – etwa jeder siebte Wurf schießt zwei leicht gefächerte Feuerbälle, etwa jeder zehnte gar
+  keinen; Glaskern – Treffer kosten sichtbar mehr Leben; Gefräßig – belegt zwei Plätze (der zweite
+  blass mit Hinweis); Leitrune – der Tooltip der Rune rechts nennt „+ 1 Leitrune“.
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 9 (Fenster/Rahmen): Ein ausgefallener Instabil-Wurf hat noch kein eigenes Zeichen (kein
+  „Verpuffen“); die Animation läuft, es kommt nichts. Ein kleiner Effekt würde helfen.
+- Etappe 10 (Regeln-Fenster): Die sechs Boni, Herleitung und „Gefräßig belegt zwei Plätze“ erklären;
+  die Schadenszahl unter Glaskern zeigt den Wert vor dem Zuschlag.
+- `staff_loadout.gd` wächst (rund 300 Zeilen), `rune_socketing.gd` rund 320; beide weit unter der Grenze.

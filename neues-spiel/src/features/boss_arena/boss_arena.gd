@@ -207,7 +207,7 @@ func _ready() -> void:
 	_damage_numbers.get_parent().add_child(_actives)
 	_actives.get_parent().move_child(_actives, _damage_numbers.get_index())
 	_actives.shake_requested.connect(_camera.shake)
-	_caster.attach(_boss, _actives)
+	_caster.attach(_boss, _actives, _vitals)
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)

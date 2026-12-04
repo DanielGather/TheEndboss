@@ -185,6 +185,7 @@ func _ready() -> void:
 	_caster = DungeonSpellcaster.create(
 		_fireball, _player, _behaviors, _content, _applicable_effects, _rng
 	)
+	_caster.life_paid.connect(player_hp_changed.emit)
 	_loot = DungeonRunLoot.create(
 		_content,
 		GameState.game_content,
@@ -566,8 +567,7 @@ func _run_running_frame(delta_ms: float) -> void:
 		# Zielwahl und Flug des Start-Zaubers sehen dieselbe Liste (`AbilityController.update`);
 		# die übrigen Fähigkeiten eine neue ohne die, die er eben getötet hat.
 		var targets := _horde.get_targets()
-		var hp_fraction := _vitals.hp / _vitals.max_hp
-		_caster.cast(delta_ms, targets, _ability_character_stats, hp_fraction, is_debug_build)
+		_caster.cast(delta_ms, targets, _ability_character_stats, _vitals, is_debug_build)
 		_apply_hits(_caster.advance(delta_ms, targets, _config.world_size, true))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_advance_sparks(delta_ms, _collect_loot(delta_ms))

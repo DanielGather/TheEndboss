@@ -38,6 +38,14 @@ func without_price() -> AbilityUpgradeEffect:
 	return free
 
 
+## Zählt mehrfach, wenn jeder Teil es tut.
+func stacks_with_copies() -> bool:
+	for part in effects:
+		if not part.stacks_with_copies():
+			return false
+	return true
+
+
 ## Die stärkste Art der Teile (neue Fähigkeit vor Verbesserung vor Wert).
 func get_kind() -> UpgradeKind.Kind:
 	if effects.is_empty():

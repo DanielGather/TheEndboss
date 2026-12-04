@@ -203,10 +203,17 @@ func _rebuild_support_slots(
 	_support_captions.clear()
 	var inactive_slots: Dictionary[int, bool] = {}
 	var overridden_slots: Dictionary[int, bool] = {}
+	var guide_slots: Dictionary[int, bool] = {}
 	if loadout != null:
 		for loadout_rune in loadout.runes:
 			inactive_slots[loadout_rune.slot_index] = not loadout_rune.is_active
 			overridden_slots[loadout_rune.slot_index] = loadout_rune.is_overridden
+			guide_slots[loadout_rune.slot_index] = loadout_rune.is_guide
+	var corrupted_runes := GameState.get_corrupted_runes()
+	var levels := StaffLoadout.derive_slot_levels(
+		staff, slot_count, rune_set, game_content.runes, corrupted_runes
+	)
+	var blocked := VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, game_content.runes)
 	for slot_index in slot_count:
 		var column := VBoxContainer.new()
 		column.theme_type_variation = &"TightVBox"
@@ -224,7 +231,11 @@ func _rebuild_support_slots(
 		column.add_child(caption)
 		_support_slots.append(slot)
 		_support_captions.append(caption)
-		slot.pressed.connect(_on_slot_pressed.bind(slot_index))
+		# Ein Platz, den eine gefräßige Rune mitbelegt, öffnet ihren Platz.
+		slot.pressed.connect(_on_slot_pressed.bind(blocked.get(slot_index, slot_index)))
+		if blocked.has(slot_index):
+			_show_blocked_slot(slot, rune_set.get_support(blocked[slot_index]), ui)
+			continue
 		var socketed := rune_set.get_support(slot_index)
 		if socketed == null:
 			slot.show_rune(null, true, ui.inactive_alpha)
@@ -233,17 +244,15 @@ func _rebuild_support_slots(
 		var item := game_content.runes.find_item(socketed.get_item_id())
 		var is_inactive: bool = inactive_slots.get(slot_index, false)
 		slot.show_rune(item, not is_inactive, ui.inactive_alpha)
-		var effective := StaffLoadout.get_effective_level(
-			staff, socketed.level, game_content.runes.config
-		)
 		slot.tooltip_text = _build_slot_tooltip(
 			item,
 			socketed,
 			is_inactive,
 			loadout,
 			ui,
-			effective,
-			overridden_slots.get(slot_index, false)
+			levels.get(slot_index),
+			overridden_slots.get(slot_index, false),
+			guide_slots.get(slot_index, false)
 		)
 
 
@@ -259,21 +268,36 @@ func _keep_slots_in_one_row() -> void:
 	_slots_row.custom_minimum_size.x = width
 
 
-## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
-## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen. `is_overridden`: Eine
-## Wechsel-Rune davor wechselt das Element schon. `socketed` ist die Rune im Platz (bei einer
-## verderbten Rune steht ihr Zusatzbonus im Namen).
+## Ein Platz, den die gefräßige Rune `voracious_rune` links daneben mitbelegt: ihr Bild, blass,
+## und wem er gehört.
+func _show_blocked_slot(
+	slot: RuneSlotButton, voracious_rune: SocketedRune, ui: RuneUiConfig
+) -> void:
+	var item := GameState.game_content.runes.find_item(voracious_rune.get_item_id())
+	slot.show_rune(item, false, ui.inactive_alpha)
+	var rune_name := item.display_name if item != null else ""
+	slot.tooltip_text = ui.blocked_slot_tooltip_format.format({"name": rune_name})
+
+
+## `derivation` ist die Stufe, auf der die Rune in diesem Stab wirkt, mit ihrer Herleitung:
+## Der Tooltip nennt die Wirkung dieser Stufe und, wenn sie anders ist als die der Rune, beide
+## Stufen und woher der Unterschied kommt (Lehrmeister, Zusatzboni, Leitrune). `is_overridden`:
+## Eine Wechsel-Rune davor wechselt das Element schon. `is_guide`: eine Leitrune, die selbst
+## nicht wirkt. `socketed` ist die Rune im Platz (bei einer verderbten Rune steht ihr Zusatzbonus
+## im Namen).
 func _build_slot_tooltip(
 	item: ItemDef,
 	socketed: SocketedRune,
 	is_inactive: bool,
 	loadout: StaffLoadout,
 	ui: RuneUiConfig,
-	effective: int,
-	is_overridden: bool = false
+	derivation: RuneLevel,
+	is_overridden: bool = false,
+	is_guide: bool = false
 ) -> String:
 	if item == null:
 		return ui.empty_slot_tooltip
+	var effective := derivation.effective_level if derivation != null else socketed.level
 	var game_content := GameState.game_content
 	var rune := game_content.runes.get_support_rune(socketed.rune_id)
 	var lines: PackedStringArray = [item.display_name]
@@ -283,7 +307,9 @@ func _build_slot_tooltip(
 			GameState.get_corrupted_runes().get_rune(socketed.instance_id),
 			game_content
 		)
-	if is_overridden:
+	if is_guide:
+		lines.append(ui.guide_text)
+	elif is_overridden:
 		lines.append(ui.overridden_text)
 	elif is_inactive and loadout != null:
 		lines.append(RuneTexts.describe_not_fitting(rune, loadout.skill_rune, ui))
@@ -294,6 +320,9 @@ func _build_slot_tooltip(
 					{"level": str(socketed.level), "effective": str(effective)}
 				)
 			)
+		var derivation_text := RuneTexts.describe_level_derivation(derivation, ui)
+		if not derivation_text.is_empty():
+			lines.append(derivation_text)
 		lines.append(RuneTexts.describe_level(rune, effective, ui))
 	lines.append(ui.remove_hint)
 	return "\n".join(lines)

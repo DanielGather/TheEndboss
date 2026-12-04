@@ -643,7 +643,8 @@ func _set_staff_runes(
 			rune_set,
 			game_content,
 			game_content.runes.ui,
-			grid_entry.instance_id
+			grid_entry.instance_id,
+			GameState.get_corrupted_runes()
 		)
 	)
 

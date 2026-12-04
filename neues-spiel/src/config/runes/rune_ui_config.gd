@@ -110,6 +110,22 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 ## Zeile im Tooltip eines Platzes, dessen Rune im Stab höher wirkt.
 @export
 var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stufe {effective}"
+## Herleitung der wirkenden Stufe im Tooltip eines Platzes (PRD Barriere/Schwarzglut/Verderben
+## 6.4); {level} = Stufe der Rune, {bonuses} = die Zuschläge, {sum} = Summe ohne Deckel.
+@export var level_derivation_format: String = "Stufe {level} {bonuses} = Stufe {sum}"
+## Ein Zuschlag in der Herleitung; {sign} = + oder −, {amount} = Stufen, {source} = Quelle.
+@export var level_bonus_format: String = "{sign} {amount} {source}"
+## Zusatz, wenn die Summe über der höchsten Stufe mit Werten liegt; {max} = diese Stufe.
+@export
+var level_capped_format: String = "Mehr als Stufe {max} gibt es nicht: Sie wirkt als Stufe {max}."
+## Hinweis an einer Leitrune im Tooltip ihres Platzes.
+@export var guide_text: String = "Wirkt selbst nicht: Sie hebt die Rune im Platz rechts daneben."
+## Tooltip eines Platzes, den eine gefräßige Rune links daneben mitbelegt; {name} = ihr Name.
+@export var blocked_slot_tooltip_format: String = (
+	"Belegt von {name} (Gefräßig: zwei Plätze). " + "Klicken: tauschen oder herausnehmen"
+)
+## Ein solcher Platz in der Zeile der Unterstützungs-Plätze im Infokasten eines Stabs.
+@export var slot_blocked_text: String = "◆ belegt (Gefräßig)"
 ## Trenner zwischen den Plätzen.
 @export var slot_separator: String = " · "
 ## Hinweis an einer Rune, die nicht zur Fertigkeit passt (Runen-Fenster, „Rune wählen“, Infokasten
@@ -403,6 +419,12 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"slot_filled_format": PackedStringArray(["name", "level"]),
 		"slot_boosted_format": PackedStringArray(["name", "level", "effective"]),
 		"boosted_level_format": PackedStringArray(["level", "effective"]),
+		"level_derivation_format": PackedStringArray(["level", "bonuses", "sum"]),
+		"level_bonus_format": PackedStringArray(["sign", "amount", "source"]),
+		"level_capped_format": PackedStringArray(["max"]),
+		"guide_text": PackedStringArray([]),
+		"blocked_slot_tooltip_format": PackedStringArray(["name"]),
+		"slot_blocked_text": PackedStringArray([]),
 		"slot_separator": PackedStringArray([]),
 		"inactive_format": PackedStringArray(["skill", "tags"]),
 		"fit_none_format": PackedStringArray(["skill"]),

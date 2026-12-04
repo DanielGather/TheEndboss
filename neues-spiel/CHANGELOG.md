@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Im Runen-Fenster sagt der Tooltip eines Platzes jetzt, woher die wirkende Stufe einer Rune kommt, z. B. im Kupferstab des Lehrmeisters „Stufe 3 + 1 Lehrmeister = Stufe 4“.
 - Geändert: Zusätzliche Geschosse haben keine Höchstzahl mehr (vorher 8 zusätzlich je Wurf). Mehrfachprojektile und Feuerring zusammen schießen jetzt alle ihre Geschosse (auf Stufe 3 zwölf statt neun), ebenso mit Karten, dem Stab der Resonanz und Kunstwerken. Sind sehr viele Feuerbälle in der Luft (ab 24), fliegen weitere ohne Funkenspur, damit das Spiel flüssig bleibt. Die Untergrenze der Abklingzeit (25 %) gilt weiter.
 - Geändert: Der Kupferstab des Lehrmeisters hebt jetzt auch Runen der Stufe 3 an: Sie wirken als Stufe 4 (vorher blieb es bei Stufe 3). Jede Unterstützungs-Rune hat dafür Werte bis Stufe 6 und setzt ihre Reihe fort, z. B. Schwere Glut auf Stufe 4 +75 % Schaden (+30 % Abklingzeit), Durchbohren +4 Gegner. Der Stab nennt „Stufe 3, wirkt als Stufe 4“, der Platz im Runen-Fenster zeigt die Werte der Stufe 4.
 - Neu: Schwarzglut, eine neue seltene Glut im Lager („Glut, die nicht wärmt, sondern frisst.“). Jeder Boss-Sieg auf Stufe 3 bringt eine, auf Stufe 4 zwei, der Archivar bei jedem Sieg eine. Im Dungeon lässt ein erlegter Elite sie mit 1 % fallen, der Schatz-Goblin mit 10 % – sie blitzt dann mit Klang auf. Wofür sie gut ist, verrät bald der Juwelier.

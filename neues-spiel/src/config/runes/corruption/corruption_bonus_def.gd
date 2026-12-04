@@ -35,6 +35,32 @@ func removes_rune_price() -> bool:
 	return false
 
 
+## Um so viele Stufen wirkt die eigene Rune höher (negativ: niedriger; Aderlass, Einzelgängerin).
+## `is_only_rune`: Ist sie die einzige Unterstützungs-Rune im Stab? Die Basis: 0.
+func get_own_level_bonus(_is_only_rune: bool) -> int:
+	return 0
+
+
+## Um so viele Stufen wirkt die Rune im Platz rechts daneben höher (Leitrune). Die Basis: 0.
+func get_neighbor_level_bonus() -> int:
+	return 0
+
+
+## Wirkt die Rune selbst (Wirkung, Preis, Bonus am Zauber)? Die Leitrune nicht.
+func acts_itself() -> bool:
+	return true
+
+
+## Wie viele Kopien der Rune wirken (Wirkung und Preis; Glaskern, Gefräßig). Die Basis: 1.
+func get_copies() -> int:
+	return 1
+
+
+## Wie viele Plätze die Rune im Stab belegt (Gefräßig: ihren und den rechts daneben). Die Basis: 1.
+func get_slot_span() -> int:
+	return 1
+
+
 ## Die Beschreibung mit den Zahlen des Bonus statt der Platzhalter (Infokasten, Regeln-Fenster).
 func describe() -> String:
 	return description.format(get_placeholder_values())

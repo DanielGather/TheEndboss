@@ -28,6 +28,16 @@ var heal_per_trigger: float = 0.0
 var heal_triggers_per_second: int = 0
 ## Goldader: Chance je Krit auf eine Gold-Kugel (0 bis 1; nur im Dungeon).
 var gold_chance: float = 0.0
+## Aderlass: Kosten je Wurf als Anteil des maximalen Lebens (`CorruptionCast.pay_life`).
+var cast_life_cost_share: float = 0.0
+## Instabil: Chance je Wurf auf eine zweite Kopie und auf einen Ausfall (Anteile, zusammen
+## höchstens 1).
+var double_cast_chance: float = 0.0
+var fizzle_chance: float = 0.0
+## Instabil: Drehung der zweiten Kopie gegen die erste in Grad.
+var double_cast_angle_deg: float = 0.0
+## Glaskern: Faktor auf jeden Schaden an der Figur (1 = unverändert).
+var damage_taken_factor: float = 1.0
 
 var _conditions_only: CorruptionShape = null
 
@@ -43,6 +53,10 @@ func has_any() -> bool:
 		or normal_damage_price > 0.0
 		or has_kill_rewards()
 		or gold_chance > 0.0
+		or cast_life_cost_share > 0.0
+		or double_cast_chance > 0.0
+		or fizzle_chance > 0.0
+		or damage_taken_factor != 1.0
 	)
 
 

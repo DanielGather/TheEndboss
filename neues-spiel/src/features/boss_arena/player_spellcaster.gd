@@ -39,6 +39,8 @@ var _ground_view: EmberPuddlesView = null
 ## Wo die Figur im vorigen Bild stand und ob sie seitdem stillsteht (Rune Sturmschritt).
 var _last_player_position: Vector2 = Vector2.INF
 var _is_standing: bool = false
+## Das Leben der Figur (gesetzt mit `attach`; `null`: kein Aderlass).
+var _vitals: PlayerVitals = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -76,9 +78,15 @@ static func create(
 
 
 ## Boss und Kunstwerke des Kampfs, sobald es sie gibt: Das Spiegelbild schießt mit der Waffe mit.
-func attach(boss: BossCharacter, actives: ArtworkActives) -> void:
+## `vitals`: das Leben der Figur (Aderlass zahlt damit, Glaskern setzt seinen Faktor).
+func attach(boss: BossCharacter, actives: ArtworkActives, vitals: PlayerVitals = null) -> void:
 	_boss = boss
 	_actives = actives
+	_vitals = vitals
+	if vitals != null:
+		vitals.damage_taken_factor = CorruptionCast.get_damage_taken_factor(
+			get_boost().corruption_shape
+		)
 	actives.mirror_shot_requested.connect(_weapon.launch_echo)
 	_put_ground_below_bodies()
 
@@ -128,10 +136,19 @@ func try_cast_at(aim_point: Vector2) -> void:
 	_player.play_cast(aim_point.x - _player.position.x, func() -> void: launch_at(aim_point))
 
 
+## Die Cast-Animation gibt den Wurf frei (PRD Barriere/Schwarzglut/Verderben 6.4): Aderlass zahlt
+## Leben, Instabil lässt ihn ausfallen oder doppelt kommen (die zweite Kopie leicht gedreht).
+func launch_at(aim_point: Vector2) -> void:
+	var shape := get_boost().corruption_shape
+	CorruptionCast.pay_life(shape, _vitals)
+	for copy in CorruptionCast.roll_copies(shape, _weapon.rng):
+		_launch_copy(CorruptionCast.aim_of_copy(aim_point, _player.position, copy, shape))
+
+
 ## Der Feuerball startet an der Stabspitze und fliegt von dort GERADE auf den Zielpunkt (nicht
 ## parallel zur Linie Körpermitte-Ziel). Sitzt die Figur in einem Käfig (Bewegungsgrenze des
 ## Boss), startet er höchstens auf dessen Rand: Ihre Feuerbälle treffen die Käfigwand.
-func launch_at(aim_point: Vector2) -> void:
+func _launch_copy(aim_point: Vector2) -> void:
 	var muzzle := _player.get_muzzle_position()
 	var direction_rad := Aim.launch_angle_rad(_player.position, muzzle, aim_point)
 	var constraint := _boss.get_player_constraint() if _boss != null else null

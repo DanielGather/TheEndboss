@@ -89,15 +89,15 @@ static func build(
 	var slot_count := StaffRules.support_slot_count_for(
 		staff_def, quality, game_content.staff_config, instance_id
 	)
-	for slot_index in rune_set.get_occupied_slots():
+	var levels := derive_slot_levels(staff_def, slot_count, rune_set, catalog, corrupted_runes)
+	for slot_index: int in levels:
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id)
-		if rune == null or slot_index >= slot_count:
-			continue
-		var rune_level := derive_level(staff_def, socketed.level, catalog.config)
-		var level := rune_level.effective_level
-		var fits := rune.fits_tags(ability_tags)
-		var conversion := rune.get_effect(level) as ElementConversionEffect
+		var bonus := find_bonus(socketed, corrupted_runes, catalog)
+		var is_guide := bonus != null and not bonus.acts_itself()
+		var rune_level := levels[slot_index]
+		var fits := rune.fits_tags(ability_tags) and not is_guide
+		var conversion := rune.get_effect(rune_level.effective_level) as ElementConversionEffect
 		var is_overridden := (
 			fits and conversion != null and loadout.converted_element != Element.Kind.NONE
 		)
@@ -109,8 +109,10 @@ static func build(
 		var loadout_rune := LoadoutRune.create(
 			rune, slot_index, rune_level, fits, is_overridden, corrupted
 		)
-		if corrupted != null and corrupted.has_bonus() and catalog.corruption != null:
-			loadout_rune.bonus = catalog.corruption.get_bonus(corrupted.bonus_id)
+		loadout_rune.bonus = bonus
+		loadout_rune.is_guide = is_guide
+		if bonus != null and rune.get_effect(rune_level.effective_level).stacks_with_copies():
+			loadout_rune.copies = bonus.get_copies()
 		loadout.runes.append(loadout_rune)
 	loadout._collect_effects()
 	return loadout
@@ -163,7 +165,10 @@ func get_cooldown_cost_percent() -> float:
 	var cost_percent := 0.0
 	for loadout_rune in get_active_runes():
 		if not loadout_rune.is_unleashed():
-			cost_percent += loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
+			cost_percent += (
+				loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
+				* loadout_rune.copies
+			)
 	return cost_percent
 
 
@@ -175,18 +180,82 @@ static func get_effective_level(
 
 
 ## Die wirkende Stufe einer Rune dieser Stufe in diesem Stab mit ihrer Herleitung (PRD
-## Barriere/Schwarzglut/Verderben 6.3): Die Stabeigenschaft Lehrmeister hebt sie an; die Zuschläge
-## stapeln frei bis `RuneConfig.max_effective_level`.
+## Barriere/Schwarzglut/Verderben 6.3): Die Stabeigenschaft Lehrmeister hebt sie an, dazu
+## `extra_bonuses` (Zusatzboni, Leitrune); die Zuschläge stapeln frei bis
+## `RuneConfig.max_effective_level`.
 static func derive_level(
-	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
+	staff_def: StaffItemDef,
+	rune_level: int,
+	rune_config: RuneConfig,
+	extra_bonuses: Array[RuneLevelBonus] = []
 ) -> RuneLevel:
 	var bonuses: Array[RuneLevelBonus] = []
 	var level_trait := staff_def.staff_trait as StaffTraitRuneLevelBonus
 	if level_trait != null:
 		bonuses.append(
-			RuneLevelBonus.create(RuneLevelBonus.Source.STAFF_TRAIT, level_trait.level_bonus)
+			RuneLevelBonus.create(
+				RuneLevelBonus.Source.STAFF_TRAIT, level_trait.level_bonus, level_trait.display_name
+			)
 		)
+	bonuses.append_array(extra_bonuses)
 	return RuneLevel.create(rune_level, bonuses, rune_config.max_effective_level)
+
+
+## Die wirkende Stufe jeder bekannten Unterstützungs-Rune in den `slot_count` Plätzen des Stabs
+## (Platz -> Stufe mit Herleitung, in der Reihenfolge der Plätze): Lehrmeister, der eigene
+## Zusatzbonus (Aderlass; Einzelgängerin je nachdem, ob sie die einzige Rune im Stab ist) und eine
+## Leitrune im Platz links daneben. Braucht keine Fertigkeits-Rune (Runen-Fenster, Infokasten).
+static func derive_slot_levels(
+	staff_def: StaffItemDef,
+	slot_count: int,
+	rune_set: StaffRuneSet,
+	catalog: RuneCatalog,
+	corrupted_runes: CorruptedRunes = null
+) -> Dictionary[int, RuneLevel]:
+	var slots: Array[int] = []
+	for slot_index in rune_set.get_occupied_slots():
+		var rune_id := rune_set.get_support(slot_index).rune_id
+		if slot_index < slot_count and catalog.get_support_rune(rune_id) != null:
+			slots.append(slot_index)
+	var levels: Dictionary[int, RuneLevel] = {}
+	for slot_index in slots:
+		var socketed := rune_set.get_support(slot_index)
+		var bonuses: Array[RuneLevelBonus] = []
+		var own := find_bonus(socketed, corrupted_runes, catalog)
+		if own != null and own.get_own_level_bonus(slots.size() == 1) != 0:
+			bonuses.append(
+				RuneLevelBonus.create(
+					RuneLevelBonus.Source.CORRUPTION,
+					own.get_own_level_bonus(slots.size() == 1),
+					own.display_name
+				)
+			)
+		var guide: CorruptionBonusDef = null
+		if slots.has(slot_index - 1):
+			guide = find_bonus(rune_set.get_support(slot_index - 1), corrupted_runes, catalog)
+		if guide != null and guide.get_neighbor_level_bonus() != 0:
+			bonuses.append(
+				RuneLevelBonus.create(
+					RuneLevelBonus.Source.GUIDE_RUNE,
+					guide.get_neighbor_level_bonus(),
+					guide.display_name
+				)
+			)
+		levels[slot_index] = derive_level(staff_def, socketed.level, catalog.config, bonuses)
+	return levels
+
+
+## Der Zusatzbonus der Rune in einem Platz (`null`: keine verderbte Rune, kein Bonus, keine Daten
+## oder kein Katalog).
+static func find_bonus(
+	socketed: SocketedRune, corrupted_runes: CorruptedRunes, catalog: RuneCatalog
+) -> CorruptionBonusDef:
+	if socketed == null or not socketed.is_corrupted() or corrupted_runes == null:
+		return null
+	var corrupted := corrupted_runes.get_rune(socketed.instance_id)
+	if corrupted == null or not corrupted.has_bonus() or catalog.corruption == null:
+		return null
+	return catalog.corruption.get_bonus(corrupted.bonus_id)
 
 
 ## Was die Stabeigenschaft am Zauber ändert: Schussrhythmus (Salve), Bündelung (Brennglas) oder
@@ -214,11 +283,14 @@ func _collect_effects() -> void:
 		power_ehp_factor *= staff.staff_trait.power_ehp_factor
 	for loadout_rune in get_active_runes():
 		var effect := loadout_rune.rune.get_effect(loadout_rune.level)
-		effects.append(effect.without_price() if loadout_rune.is_unleashed() else effect)
-		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(loadout_rune.level)
 		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
-		if damage_cost > 0.0 and has_rune_prices() and not loadout_rune.is_unleashed():
-			prices.append(DamagePriceEffect.create(damage_cost))
+		for copy in loadout_rune.copies:
+			effects.append(effect.without_price() if loadout_rune.is_unleashed() else effect)
+			if damage_cost > 0.0 and has_rune_prices() and not loadout_rune.is_unleashed():
+				prices.append(DamagePriceEffect.create(damage_cost))
+		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(
+			loadout_rune.level_derivation.power_level
+		)
 		if loadout_rune.bonus != null:
 			bonuses.append(
 				CorruptionBonusEffect.create(
@@ -230,7 +302,10 @@ func _collect_effects() -> void:
 	effects.append_array(build_trait_effects(staff))
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:
-		max_hp_percent = -life_price.life_price_percent / 100.0 * get_active_runes().size()
+		var copies := 0
+		for loadout_rune in get_active_runes():
+			copies += loadout_rune.copies
+		max_hp_percent = -life_price.life_price_percent / 100.0 * copies
 	var cooldown_cost := get_cooldown_cost_percent()
 	if cooldown_cost > 0.0:
 		effects.append(CooldownCostEffect.create(cooldown_cost))

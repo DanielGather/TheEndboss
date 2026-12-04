@@ -25,6 +25,12 @@ var corrupted: CorruptedRune = null
 ## Der Zusatzbonus des Stücks (`RuneCorruptionConfig.get_bonus`); `null` ohne Stück, ohne Bonus
 ## oder bei einer unbekannten Kennung.
 var bonus: CorruptionBonusDef = null
+## Ist sie eine Leitrune (Zusatzbonus)? Dann wirkt sie selbst nicht (`is_active` falsch), hebt aber
+## die Rune rechts daneben.
+var is_guide: bool = false
+## Wie viele Kopien wirken (Wirkung und Preis): 2 mit Glaskern oder Gefräßig, wenn ihre Wirkung sich
+## stapelt (`AbilityUpgradeEffect.stacks_with_copies`), sonst 1.
+var copies: int = 1
 
 
 static func create(

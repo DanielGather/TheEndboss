@@ -978,7 +978,8 @@ func check_insert_rune(staff_instance_id: String, rune_item_id: String, slot_ind
 		staff_instance_id,
 		rune_item_id,
 		slot_index,
-		game_content
+		game_content,
+		get_corrupted_runes()
 	)
 
 
@@ -1001,7 +1002,8 @@ func swap_rune(staff_instance_id: String, rune_item_id: String, slot_index: int)
 			staff_instance_id,
 			rune_item_id,
 			slot_index,
-			game_content
+			game_content,
+			get_corrupted_runes()
 		)
 	)
 

@@ -14,8 +14,9 @@ const SKILL_SLOT: int = -1
 ## Fehlschlag, in dieser Reihenfolge: RUNE_UNKNOWN_STAFF (die Instanz ist kein Stab im Besitz),
 ## RUNE_NOT_OWNED (keine Rune oder keine im Besitz), RUNE_WRONG_KIND (Fertigkeits-Rune in einen
 ## Unterstützungs-Platz oder umgekehrt), RUNE_UNKNOWN_SLOT (den Platz hat der Stab nicht),
-## RUNE_SLOT_OCCUPIED, RUNE_DUPLICATE_SUPPORT (dieselbe Unterstützungs-Rune steckt schon, egal
-## auf welcher Stufe).
+## RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED (der Platz gehört zu einer gefräßigen Rune daneben; nur mit
+## `corrupted_runes` geprüft), RUNE_DUPLICATE_SUPPORT (dieselbe Unterstützungs-Rune steckt schon,
+## egal auf welcher Stufe).
 static func plan_insert(
 	holdings: ItemHoldings,
 	staff_runes: StaffRunes,
@@ -23,7 +24,8 @@ static func plan_insert(
 	staff_instance_id: String,
 	rune_item_id: String,
 	slot_index: int,
-	game_content: GameContent
+	game_content: GameContent,
+	corrupted_runes: CorruptedRunes = null
 ) -> Outcome:
 	var staff := _find_staff(holdings, staff_instance_id, game_content)
 	if staff == null:
@@ -54,15 +56,17 @@ static func plan_insert(
 		staff_instance_id,
 		SocketedRune.create(rune_item.get_rune_id(), rune_item.level),
 		slot_index,
-		game_content
+		game_content,
+		corrupted_runes
 	)
 
 
 ## Setzt diese verderbte Rune (das Stück mit `rune_instance_id` im Besitz) in den Platz des Stabs.
 ## Fehlschlag wie `plan_insert`: RUNE_UNKNOWN_STAFF, RUNE_NOT_OWNED (kein verderbtes Stück im
 ## Besitz oder keine Daten dazu), RUNE_WRONG_KIND (der Platz der Fertigkeits-Rune),
-## RUNE_UNKNOWN_SLOT, RUNE_SLOT_OCCUPIED, RUNE_DUPLICATE_SUPPORT (verderbte und gewöhnliche Runen
-## derselben Art zählen zusammen).
+## RUNE_UNKNOWN_SLOT, RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED, RUNE_VORACIOUS_NO_SPACE (Gefräßig ohne
+## freien Platz rechts daneben), RUNE_DUPLICATE_SUPPORT (verderbte und gewöhnliche Runen derselben
+## Art zählen zusammen).
 static func plan_insert_corrupted(
 	holdings: ItemHoldings,
 	staff_runes: StaffRunes,
@@ -96,7 +100,8 @@ static func plan_insert_corrupted(
 		staff_instance_id,
 		SocketedRune.create(rune.rune_id, rune.level, rune.instance_id),
 		slot_index,
-		game_content
+		game_content,
+		corrupted_runes
 	)
 
 
@@ -110,7 +115,8 @@ static func plan_swap(
 	staff_instance_id: String,
 	rune_item_id: String,
 	slot_index: int,
-	game_content: GameContent
+	game_content: GameContent,
+	corrupted_runes: CorruptedRunes = null
 ) -> Outcome:
 	var removal := _empty_slot(holdings, staff_runes, staff_instance_id, slot_index, game_content)
 	if not removal.is_ok:
@@ -123,7 +129,8 @@ static func plan_swap(
 		staff_instance_id,
 		rune_item_id,
 		slot_index,
-		game_content
+		game_content,
+		corrupted_runes
 	)
 
 
@@ -232,7 +239,8 @@ static func _empty_slot(
 
 
 ## Setzt diese Unterstützungs-Rune (aus dem Besitz schon genommen: `holdings_after`) in den Platz.
-## Fehlschlag: RUNE_UNKNOWN_SLOT, RUNE_SLOT_OCCUPIED oder RUNE_DUPLICATE_SUPPORT.
+## Fehlschlag: RUNE_UNKNOWN_SLOT, RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED, RUNE_VORACIOUS_NO_SPACE
+## oder RUNE_DUPLICATE_SUPPORT. Gefräßig prüft es nur mit `corrupted_runes`.
 static func _plan_support(
 	holdings_after: ItemHoldings,
 	staff_runes: StaffRunes,
@@ -241,7 +249,8 @@ static func _plan_support(
 	staff_instance_id: String,
 	socketed: SocketedRune,
 	slot_index: int,
-	game_content: GameContent
+	game_content: GameContent,
+	corrupted_runes: CorruptedRunes
 ) -> Outcome:
 	var rune_set := staff_runes.get_set(staff_instance_id)
 	var slot_count := StaffRules.support_slot_count_for(
@@ -253,6 +262,11 @@ static func _plan_support(
 		)
 	if rune_set.get_support(slot_index) != null:
 		return _occupied()
+	var span_check := _check_voracious(
+		rune_set, socketed, slot_index, slot_count, corrupted_runes, game_content.runes
+	)
+	if not span_check.is_ok:
+		return span_check
 	if rune_set.count_support_rune(socketed.rune_id) >= StaffRules.max_copies_of_support(staff):
 		return Outcome.failure(
 			ErrorCodes.RUNE_DUPLICATE_SUPPORT,
@@ -262,6 +276,31 @@ static func _plan_support(
 		holdings_after,
 		staff_runes.with_set(staff_instance_id, rune_set.with_support(slot_index, socketed))
 	)
+
+
+## Gefräßig (PRD Barriere/Schwarzglut/Verderben 6.4): Der Platz darf nicht zu einer gefräßigen Rune
+## daneben gehören, und eine gefräßige Rune braucht die Plätze rechts daneben frei.
+static func _check_voracious(
+	rune_set: StaffRuneSet,
+	socketed: SocketedRune,
+	slot_index: int,
+	slot_count: int,
+	corrupted_runes: CorruptedRunes,
+	catalog: RuneCatalog
+) -> Outcome:
+	if corrupted_runes == null:
+		return Outcome.success()
+	if VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, catalog).has(slot_index):
+		return Outcome.failure(
+			ErrorCodes.RUNE_SLOT_BLOCKED, "Diesen Platz belegt die gefräßige Rune links daneben."
+		)
+	for offset in range(1, VoraciousSlots.get_span(socketed, corrupted_runes, catalog)):
+		if slot_index + offset >= slot_count or rune_set.get_support(slot_index + offset) != null:
+			return Outcome.failure(
+				ErrorCodes.RUNE_VORACIOUS_NO_SPACE,
+				"Eine gefräßige Rune braucht auch den Platz rechts daneben frei."
+			)
+	return Outcome.success()
 
 
 static func _find_staff(

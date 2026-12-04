@@ -210,12 +210,17 @@ static func build_staff_lines(
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
 	ui: RuneUiConfig,
-	instance_id: String = ""
+	instance_id: String = "",
+	corrupted_runes: CorruptedRunes = null
 ) -> Array[String]:
 	var catalog := game_content.runes
 	var slot_count := StaffRules.support_slot_count_for(
 		staff, quality, game_content.staff_config, instance_id
 	)
+	var levels := StaffLoadout.derive_slot_levels(
+		staff, slot_count, rune_set, catalog, corrupted_runes
+	)
+	var blocked := VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, catalog)
 	var lines: Array[String] = [
 		StaffTexts.describe_damage(staff, game_content.staff_config),
 		game_content.staff_config.slots_format.format({"count": str(slot_count)}),
@@ -230,9 +235,9 @@ static func build_staff_lines(
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
 		if rune == null:
-			slots.append(ui.slot_free_text)
+			slots.append(ui.slot_blocked_text if blocked.has(slot_index) else ui.slot_free_text)
 			continue
-		var effective := StaffLoadout.get_effective_level(staff, socketed.level, catalog.config)
+		var effective := levels[slot_index].effective_level
 		var slot_format := (
 			ui.slot_filled_format if effective == socketed.level else ui.slot_boosted_format
 		)
@@ -254,6 +259,46 @@ static func build_staff_lines(
 	if not slots.is_empty():
 		lines.append(ui.staff_support_format.format({"slots": ui.slot_separator.join(slots)}))
 	return lines
+
+
+## Die Herleitung der wirkenden Stufe für den Tooltip eines Platzes („Stufe 3 + 1 Lehrmeister + 1
+## Aderlass = Stufe 5“); leer ohne Zuschläge. Über der höchsten Stufe mit Werten folgt der Hinweis,
+## als welche Stufe sie wirkt.
+static func describe_level_derivation(derivation: RuneLevel, ui: RuneUiConfig) -> String:
+	if derivation == null or derivation.bonuses.is_empty():
+		return ""
+	var parts: PackedStringArray = []
+	for bonus in derivation.bonuses:
+		(
+			parts
+			. append(
+				(
+					ui
+					. level_bonus_format
+					. format(
+						{
+							"sign": "+" if bonus.amount >= 0 else "−",
+							"amount": str(absi(bonus.amount)),
+							"source": bonus.source_name,
+						}
+					)
+				)
+			)
+		)
+	var text := (
+		ui
+		. level_derivation_format
+		. format(
+			{
+				"level": str(derivation.item_level),
+				"bonuses": " ".join(parts),
+				"sum": str(maxi(derivation.uncapped_level, derivation.effective_level)),
+			}
+		)
+	)
+	if derivation.is_capped():
+		text += "\n" + ui.level_capped_format.format({"max": str(derivation.effective_level)})
+	return text
 
 
 ## Je Runenplatz eine Farbe für die Punkte am Stab im Raster (wie `SocketPips`): erst der Platz

@@ -33,3 +33,8 @@ func without_price() -> AbilityUpgradeEffect:
 	var free := duplicate() as LifeScalingDamageEffect
 	free.attack_price_percent = 0.0
 	return free
+
+
+## Mehrere zählen nicht doppelt: Glaskern und Gefräßig verdoppeln weder Wirkung noch Preis.
+func stacks_with_copies() -> bool:
+	return false

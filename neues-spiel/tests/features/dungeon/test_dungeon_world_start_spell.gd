@@ -226,7 +226,9 @@ func test_with_storm_step_a_cast_while_standing_hits_softer() -> void:
 		if step == 2:
 			player.position += Vector2(5.0, 0.0)
 		caster._pending_strikes.clear()
-		caster.cast(10000.0, world._horde.get_targets(), character_stats, 1.0, true)
+		caster.cast(
+			10000.0, world._horde.get_targets(), character_stats, world.get_player_vitals(), true
+		)
 		assert_eq(caster._pending_strikes.size(), 1, "Wurf %d" % step)
 		if caster._pending_strikes.size() == 1:
 			casts.append(caster._pending_strikes[0].stats.damage_per_hit)

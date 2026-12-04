@@ -39,6 +39,9 @@ var barrier: float = 0.0
 
 ## Die aktiven Heilungsreduktionen (Geisterbrand); jede Heilung außer einer Belohnung fragt sie.
 var debuffs: PlayerDebuffs = PlayerDebuffs.new()
+## Faktor auf jeden Schaden an der Figur (`take_damage`; Zusatzbonus Glaskern einer verderbten
+## Rune, gesetzt vom Zaubernden). 1 = unverändert; tödliche Treffer betrifft er nicht.
+var damage_taken_factor: float = 1.0
 
 var _invulnerability_remaining_ms: float = 0.0
 ## Wie sich die Barriere auflädt; `null` = gar nicht.
@@ -77,9 +80,21 @@ func take_damage(amount: float) -> void:
 	_barrier_delay_remaining_ms = (
 		_barrier_config.recharge_delay_ms if _barrier_config != null else 0.0
 	)
-	var absorbed := minf(barrier, amount)
+	var taken := amount * damage_taken_factor
+	var absorbed := minf(barrier, taken)
 	barrier -= absorbed
-	hp = maxf(0.0, hp - (amount - absorbed))
+	hp = maxf(0.0, hp - (taken - absorbed))
+
+
+## Zahlt Leben für einen Wurf (Zusatzbonus Aderlass): nur vom Leben, an der Barriere vorbei, nie
+## unter 1 (nie tödlich). Kein Treffer: Die Wartezeit der Barriere bleibt, wie sie ist. Gibt das
+## bezahlte Leben zurück.
+func pay_life(amount: float) -> float:
+	if amount <= 0.0 or not is_alive():
+		return 0.0
+	var paid := clampf(amount, 0.0, maxf(0.0, hp - 1.0))
+	hp -= paid
+	return paid
 
 
 ## Ein tödlicher Treffer (Boss-Mechanik, Schadens-Check der Wut, Aufgeben): Das Leben fällt auf 0,
