@@ -52,6 +52,11 @@ var _rules: CharacterRules = CharacterRules.create_empty()
 var _echoes: SpellEchoQueue = SpellEchoQueue.new()
 ## Was die Meisterschaften über den Kampf zählen (aus `attach`).
 var _casting: SpecializationCasting = SpecializationCasting.create(null)
+## Glutstrahl: seine vorläufige Optik (`null` bei jedem anderen Zauber), wohin er zielt und ob
+## `fire` seit dem letzten Frame gehalten wurde (`try_cast_at`).
+var _beam_view: EmberBeamView = null
+var _beam_aim: Vector2 = Vector2.ZERO
+var _is_beam_held: bool = false
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -78,6 +83,9 @@ static func create(
 	if caster._fx != null:
 		caster._fx.put_above_targets()
 		caster.add_child(caster._fx)
+	if caster._spell is EmberBeamArenaSpell:
+		caster._beam_view = EmberBeamView.create(content.dungeon.abilities.ember_beam)
+		caster.add_child(caster._beam_view)
 	if caster._spell is InstantArenaSpell:
 		caster._ground_view = EmberPuddlesView.new()
 		caster._ground_view.uses_arena_depth = true
@@ -162,8 +170,13 @@ func can_cast() -> bool:
 
 
 ## Der Wurfbefehl auf diesen Zielpunkt: Die Abklingzeit startet sofort, die Cast-Animation gibt den
-## Zauber frei. Während der Abklingzeit geschieht nichts.
+## Zauber frei. Während der Abklingzeit geschieht nichts. Der Glutstrahl merkt sich nur, dass
+## `fire` gehalten wird und wohin; er brennt im nächsten `advance`.
 func try_cast_at(aim_point: Vector2) -> void:
+	if _spell is EmberBeamArenaSpell:
+		_beam_aim = aim_point
+		_is_beam_held = true
+		return
 	if not _spell.can_cast():
 		return
 	_spell.start_cooldown(_stats.cooldown_reduction)
@@ -204,14 +217,8 @@ func _launch_copies(aim_point: Vector2, copies: int, shape: CorruptionShape) -> 
 func _launch_copy(aim_point: Vector2) -> void:
 	var muzzle := _player.get_muzzle_position()
 	var direction_rad := Aim.launch_angle_rad(_player.position, muzzle, aim_point)
-	var constraint := _boss.get_player_constraint() if _boss != null else null
-	if constraint != null and constraint.contains(_player.get_hitbox().center):
-		muzzle = constraint.clamp_point(muzzle)
-	var stats := get_boost().trade_shape.apply_standstill(_stats, _is_standing)
-	var area_rule := _rules.get_standstill_area()
-	if area_rule != null:
-		stats = stats.with_area_scale(area_rule.get_area_factor(_is_standing))
-	stats = _casting.adapt_combat_stats(stats, get_boost().trade_shape.allows_crit())
+	muzzle = _clamp_to_cage(muzzle)
+	var stats := _adapt_stats()
 	var instant := _spell as InstantArenaSpell
 	if instant != null:
 		var strike := PendingStrike.new()
@@ -234,6 +241,7 @@ func advance(
 	_last_player_position = _player.position
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
+	_channel_beam(delta_ms, targets)
 	_echoes.advance(delta_ms)
 	_release_strikes(targets)
 	var instant := _spell as InstantArenaSpell
@@ -290,9 +298,9 @@ func set_debug_visible(should_show: bool) -> void:
 	_weapon.set_debug_visible(should_show)
 
 
-## Der Start-Zauber der Fertigkeits-Rune im Stab: ein Zauber ohne Flug mit den Runen und
-## Schlüsselknoten (Element des Zaubers, außer eine Wechsel-Rune wechselt es), die Frostlanze mit
-## einer eigenen Salve in der Waffe, sonst der Feuerball der Waffe.
+## Der Start-Zauber der Fertigkeits-Rune im Stab: ein Zauber ohne Flug (auch der Glutstrahl) mit den
+## Runen und Schlüsselknoten (Element des Zaubers, außer eine Wechsel-Rune wechselt es), die
+## Frostlanze mit einer eigenen Salve in der Waffe, sonst der Feuerball der Waffe.
 static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 	var abilities := GameState.game_content.dungeon.abilities
 	match GameState.get_start_ability_id():
@@ -308,6 +316,10 @@ static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 				FrostLanceArenaSpell.build_volley(weapon.get_volley(), lance, _create_boost(lance))
 			)
 			return FrostLanceArenaSpell.create(weapon.get_volley())
+		DungeonAbility.Id.EMBER_BEAM:
+			return EmberBeamArenaSpell.create(
+				abilities.ember_beam, _create_boost(abilities.ember_beam)
+			)
 	return FireballArenaSpell.create(weapon.get_volley())
 
 
@@ -320,6 +332,58 @@ static func _create_boost(ability: AbilityDef) -> BossFireballBoost:
 		GameState.get_final_stats().area_of_effect.total,
 		ability.traits.get_element()
 	)
+
+
+## Sitzt die Figur in einem Käfig (Bewegungsgrenze des Boss), höchstens auf dessen Rand.
+func _clamp_to_cage(muzzle: Vector2) -> Vector2:
+	var constraint := _boss.get_player_constraint() if _boss != null else null
+	if constraint != null and constraint.contains(_player.get_hitbox().center):
+		return constraint.clamp_point(muzzle)
+	return muzzle
+
+
+## Die Werte eines Wurfs: Stillstand (Tausch-Runen, Ruhepol) und Meisterschaften.
+func _adapt_stats() -> SpellCombatStats:
+	var stats := get_boost().trade_shape.apply_standstill(_stats, _is_standing)
+	var area_rule := _rules.get_standstill_area()
+	if area_rule != null:
+		stats = stats.with_area_scale(area_rule.get_area_factor(_is_standing))
+	return _casting.adapt_combat_stats(stats, get_boost().trade_shape.allows_crit())
+
+
+## Ein Frame des Glutstrahls (PRD Zauber, Auslöser, Runenwörter 4.2): Wurde `fire` seit dem letzten
+## Frame gehalten und gibt es Ziele, brennt er von der Stabspitze zur Maus, sonst geht er aus
+## (Loslassen setzt das Aufheizen zurück). Je begonnenem Wurf (jede volle Sekunde) zahlt Aderlass
+## (reicht es nicht, geht er aus) und zählt der Wurf für die Meisterschaften. Der erste Takt eines
+## Wurfs ist ein Treffer, die übrigen sind Effekt-Treffer mit vollem Lebensraub (Boss-Mechaniken je
+## Treffer zählen ihn einmal je Sekunde). Solange er brennt, läuft die Figur langsamer.
+func _channel_beam(delta_ms: float, targets: Array[CombatTarget]) -> void:
+	var beam := _spell as EmberBeamArenaSpell
+	if beam == null:
+		return
+	var is_held := _is_beam_held and not targets.is_empty()
+	_is_beam_held = false
+	var muzzle := _clamp_to_cage(_player.get_muzzle_position())
+	if not is_held:
+		beam.stop()
+	else:
+		var impacts := beam.channel(
+			delta_ms, muzzle, _beam_aim, targets, _adapt_stats(), _weapon.rng
+		)
+		for _cast in beam.take_started_casts():
+			if not CorruptionCast.pay_cost(get_boost().corruption_shape, _vitals):
+				beam.stop()
+				impacts.clear()
+				break
+			_casting.count_cast()
+		for impact in impacts:
+			var target_id := targets[impact.target_index].target_id
+			if impact.is_repeat:
+				effect_hit_registered.emit(impact.position, impact.damage_roll, 1.0, target_id)
+			else:
+				hit_registered.emit(impact.position, impact.damage_roll, target_id)
+	_player.channel_speed_factor = beam.get_move_speed_factor()
+	_beam_view.show_beam(muzzle, beam.get_beam_ends(), beam.get_heat_fraction())
 
 
 ## Die freigegebenen Würfe eines Zaubers ohne Flug treffen jetzt (`targets` leer: ins Leere). Jeder

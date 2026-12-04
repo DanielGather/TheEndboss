@@ -36,6 +36,7 @@ func test_skill_runes_come_from_the_first_victory_over_their_boss() -> void:
 		&"chain_lightning": "warlock",
 		&"pulse": "deathknight",
 		&"frost_lance": "soul_shepherd",
+		&"ember_beam": "archivist",
 	}
 	assert_eq(sources, expected)
 
@@ -70,10 +71,15 @@ func test_a_beaten_deathknight_gives_the_pulse() -> void:
 	assert_eq(skill_grant.granted_names.size(), 2)
 
 
-func test_other_bosses_give_no_skill_rune() -> void:
+# PRD Zauber, Auslöser, Runenwörter 4.7, Etappe 2: Der erste Sieg über den Archivar gibt den
+# Glutstrahl. Seitdem gibt jeder der vier Bosse eine Fertigkeits-Rune.
+func test_a_beaten_archivist_gives_the_ember_beam() -> void:
 	var save_data := _with_win(_new_save(), "archivist")
 
-	assert_eq(SkillRuneGrant.find_owed(save_data, _content).size(), 0)
+	var skill_grant := SkillRuneGrant.grant(save_data, _content)
+
+	assert_eq(skill_grant.granted_names, ["Glutstrahl"] as Array[String])
+	assert_eq(skill_grant.save_data.holdings.count_of("skill_rune_ember_beam"), 1)
 
 
 # PRD Zauber, Auslöser, Runenwörter 4.7, Etappe 1: Der erste Sieg über den Seelenhirten gibt die

@@ -41,6 +41,8 @@ var status_power_bonus: float = 0.0
 var area_factor: float = 1.0
 ## Was die Ketten-Runen am Kettenblitz ändern; ohne Rune nichts.
 var chain_shape: ChainShape = ChainShape.new()
+## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
+var beam_shape: BeamShape = BeamShape.new()
 ## Was die Geschoss-Runen an der Bahn der Feuerbälle ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
@@ -89,6 +91,7 @@ static func from_effects(
 	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0
 	boost.area_factor = 1.0 + tally.area_bonus_percent / 100.0 + area_of_effect
 	boost.chain_shape = tally.chain_shape
+	boost.beam_shape = tally.beam_shape
 	boost.projectile_course = tally.projectile_course
 	boost.area_shape = tally.area_shape
 	boost.trade_shape = tally.trade_shape

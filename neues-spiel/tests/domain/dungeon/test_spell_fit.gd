@@ -102,7 +102,7 @@ func test_artworks_on_the_projectile_name_the_spells_they_do_not_work_with() -> 
 		assert_not_null(effect, effect_id)
 		assert_eq(
 			SpellFit.describe_artwork_limit(effect, _content),
-			"Wirkt nicht mit Kettenblitz, Pulsschlag",
+			"Wirkt nicht mit Kettenblitz, Pulsschlag, Glutstrahl",
 			effect_id
 		)
 	var limited := 0

@@ -23,7 +23,8 @@ extends Resource
 ## Kettenblitz/Pulsschlag 8). Platzhalter aus den Configs: {cooldown} (s), {damage_percent},
 ## {range}; Kettenblitz {jumps}, {jump_radius}, {jump_percent}, {repeat_percent}, {aim_width};
 ## Pulsschlag {radius}, {edge_percent}; Frostlanze {speed}, {pierce}, {chill_factor},
-## {shatter_percent}, {shatter_radius}.
+## {shatter_percent}, {shatter_radius}; Glutstrahl {tick} (ms), {heat_step} (s), {heat_percent},
+## {heat_max}, {slow_percent}, {beam_length}.
 @export_multiline var dungeon_text: String = ""
 ## Wie sich der Zauber im Boss-Kampf verhält; dieselben Platzhalter.
 @export_multiline var boss_text: String = ""

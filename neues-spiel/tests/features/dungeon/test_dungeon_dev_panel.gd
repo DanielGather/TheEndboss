@@ -157,7 +157,7 @@ func test_the_dev_texts_are_valid() -> void:
 func test_the_start_spell_can_be_switched_in_the_run() -> void:
 	var world := build_world(true)
 	var panel := _panel(world)
-	assert_eq(panel._spell_select.item_count, 4)
+	assert_eq(panel._spell_select.item_count, 5)
 
 	assert_true(panel.switch_start_spell(DungeonAbility.Id.CHAIN_LIGHTNING))
 	assert_true(world._caster.spell is ChainLightningStartSpell)

@@ -67,6 +67,8 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"cold_precision",
 	"all_on_crit",
 	"life_spring",
+	"focus_beam",
+	"split_beam",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -324,6 +326,14 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 			"frost_lance",
 			0
 		),
+		# Glutstrahl (PRD Zauber, Auslöser, Runenwörter 4.2): die Akzentfarbe seiner Rune (Weißglut).
+		ItemArtEntry.create_rune(
+			"skill_rune_ember_beam",
+			Color(1.0, 0.88, 0.6),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"ember_beam",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):
@@ -395,6 +405,11 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(1.0, 0.84, 0.22)
 		"life_spring":
 			return Color(0.55, 0.95, 0.45)
+		# Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Glutgold und Streulicht-Rosa.
+		"focus_beam":
+			return Color(1.0, 0.78, 0.35)
+		"split_beam":
+			return Color(0.98, 0.55, 0.75)
 	return Color(0.5, 0.52, 0.58)
 
 

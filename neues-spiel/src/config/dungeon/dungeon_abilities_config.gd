@@ -29,6 +29,8 @@ extends Resource
 @export var pulse: PulseConfig
 ## Die Frostlanze, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.1).
 @export var frost_lance: FrostLanceConfig
+## Der Glutstrahl, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.2).
+@export var ember_beam: EmberBeamConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -49,6 +51,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning.traits.tags,
 		DungeonAbility.Id.PULSE: pulse.traits.tags,
 		DungeonAbility.Id.FROST_LANCE: frost_lance.traits.tags,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam.traits.tags,
 	}
 
 
@@ -64,6 +67,8 @@ func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
 			return pulse
 		DungeonAbility.Id.FROST_LANCE:
 			return frost_lance
+		DungeonAbility.Id.EMBER_BEAM:
+			return ember_beam
 	return null
 
 
@@ -119,6 +124,10 @@ func validate() -> Array[String]:
 		problems.append("frost_lance fehlt.")
 	else:
 		_append_prefixed(problems, "frost_lance", frost_lance.validate())
+	if ember_beam == null:
+		problems.append("ember_beam fehlt.")
+	else:
+		_append_prefixed(problems, "ember_beam", ember_beam.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

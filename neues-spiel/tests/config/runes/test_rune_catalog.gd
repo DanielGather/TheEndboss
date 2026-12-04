@@ -29,6 +29,9 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"cold_precision",
 	&"all_on_crit",
 	&"life_spring",
+	# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 2): die Kanal-Runen.
+	&"focus_beam",
+	&"split_beam",
 ]
 ## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7), für Flächen und
 ## Auren (Etappe 8) und die Tausch-Runen (Etappe 9): Sie zählen vorerst nicht zur Spielerstärke und
@@ -50,6 +53,10 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 	&"all_on_crit",
 	&"life_spring",
 ]
+## Die Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6, Etappe 2): Sie zählen nicht zur
+## Spielerstärke und fallen halb so oft wie die übrigen Runen der Zauber (Gewicht 0,3), damit ein
+## Feuerball-Spieler weiter so oft eine passende Rune findet (`test_rune_drop`).
+const CHANNEL_RUNE_IDS: Array[StringName] = [&"focus_beam", &"split_beam"]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
 
@@ -95,7 +102,7 @@ func test_there_is_one_skill_rune_for_the_start_ability() -> void:
 # PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
 # Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
 func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
-	assert_eq(_catalog.skill_runes.size(), 4)
+	assert_eq(_catalog.skill_runes.size(), 5)
 	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
 	assert_not_null(skill_rune)
 	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
@@ -144,7 +151,11 @@ func test_there_are_twenty_four_support_runes_with_six_levels() -> void:
 		# PRD Barriere/Schwarzglut/Verderben 6.3: Werte für die wirkenden Stufen 1 bis 6.
 		assert_eq(rune.effects_by_level.size(), 6, rune.id)
 		assert_true(rune.accent_color.a > 0.0, rune.id)
-		if CONVERSION_IDS.has(rune.id) or SPELL_RUNE_IDS.has(rune.id):
+		if (
+			CONVERSION_IDS.has(rune.id)
+			or SPELL_RUNE_IDS.has(rune.id)
+			or CHANNEL_RUNE_IDS.has(rune.id)
+		):
 			continue
 		# Etappe 9 (PRD 9.2): in der Simulation gemessen; jeder Faktor liegt höchstens 5 Punkte vom
 		# Zielwert seiner Stufe (1,10 / 1,18 / 1,28) und steigt mit der Stufe.
@@ -198,7 +209,7 @@ func test_the_conversion_runes_swap_the_element_and_strengthen_its_condition() -
 func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
 	var weights := _catalog.drops.weights
 	for rune_id in SUPPORT_IDS:
-		if SPELL_RUNE_IDS.has(rune_id):
+		if SPELL_RUNE_IDS.has(rune_id) or CHANNEL_RUNE_IDS.has(rune_id):
 			continue
 		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
 	# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Alle 15 neuen Runen fallen, je mit Gewicht 0,6 (die
@@ -305,6 +316,7 @@ func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
 		"skill_rune_chain_lightning",
 		"skill_rune_pulse",
 		"skill_rune_frost_lance",
+		"skill_rune_ember_beam",
 	]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:

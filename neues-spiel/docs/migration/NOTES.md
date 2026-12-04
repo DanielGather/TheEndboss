@@ -6655,3 +6655,49 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 3. Boss-Kampf: Die Frostleiste füllt sich schnell; ist der Boss spröde, kommt zu jedem Lanzentreffer eine zweite Zahl dazu, nahe Diener nehmen mit Schaden. Lanzen, die beim Warlock danebengehen, heilen ihn.
 4. Fühlt sich 2,2 × Schaden bei 1,4 s Abklingzeit gut an (Abstand zum Feuerball)?
 5. Bild der Rune im Lager und Symbol in der Fähigkeitsleiste.
+
+### Etappe 2: Glutstrahl samt Tag Kanal, Bündelung, Streulicht (03.12.2026)
+
+**Fertig:**
+- Tag `AbilityTag.Tag.CHANNEL` (256, „Kanal“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `EmberBeamConfig` (`src/config/dungeon/ember_beam_config.tres`, an `DungeonAbilitiesConfig.ember_beam`): 0,22 × Angriffsschaden je Takt, Takt = `base_cooldown_ms` 150, Reichweite 380, Aufheizen +10 % je 500 ms bis +100 %, 20 % langsamer, Strahl im Boss-Kampf 600 lang und 24 breit, vorläufige Optik (Breite, Grundfarbe, Weißglut, Breite der Nebenstrahlen); Tags Feuer und Kanal; `validate()` mit Test.
+- `EmberBeamChannel` (Domain, Dungeon und Arena gleich): erster Takt sofort beim Anbrennen, danach je Takt mit Restzeit (der Takt bleibt bei 16-ms-Bildern genau); ein Wurf beim Anbrennen und je volle Sekunde; Aufheizen in Stufen, neues Ziel = 0, Ausgehen setzt alles zurück.
+- Dungeon: `EmberBeamStartSpell` (ein `InstantStartSpell`, der nie wirft) brennt über `DungeonSpellcaster._channel_beam` in `cast`, die Takte kommen mit `advance` zurück (Lebensraub-Anteil, Meisterschaften wie bisher). Er bleibt am Ziel, solange es lebt und in Reichweite ist; der Takt ist `stats.cooldown_ms` (Abklingzeitverringerung, Schnellfeuer, Runen-Preise).
+- Boss-Kampf: `EmberBeamArenaSpell` (ein `InstantArenaSpell`) brennt über `PlayerSpellcaster._channel_beam` in `advance`; `try_cast_at` merkt sich nur „gehalten“ und das Ziel; wer im nächsten Frame nicht mehr hält, lässt los. Takt = `get_cooldown_duration_ms` (Verringerung aus den Endwerten mal Runen).
+- Langsamer: `PlayerCharacter.channel_speed_factor`, von beiden Zaubernden je Bild gesetzt (Dungeon und Arena laufen über `advance_in`).
+- Runen Bündelung (`focus_beam`, `BeamFocusEffect`) und Streulicht (`split_beam`, `SplitBeamEffect`) mit `BeamShape` an `AbilityEffectTally`, `EffectiveAbilityStats` und `BossFireballBoost`; Stärke-Texte; Item-Bilder (je 3 Stufen) und Glyphen; Beute-Pool mit Gewicht 0,3.
+- Fertigkeits-Rune „Glutstrahl“ (Akzent Weißglut `Color(1, 0.88, 0.6)`), erster Sieg über den Archivar, danach beim Händler für 300 Gold; alte Spielstände mit Archivar-Sieg bekommen sie nachgereicht (`SkillRuneGrant`, ohne neuen Code). Platzhalter `{tick}`, `{heat_step}`, `{heat_percent}`, `{heat_max}`, `{slow_percent}`, `{beam_length}` für die Runen-Texte; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- Vorläufige Optik `EmberBeamView`: Linie von der Stabspitze zum Ziel, mit dem Aufheizen von Orange zu Weiß und doppelt so dick; Nebenstrahlen dünner vom Ziel aus.
+- `dungeon_world.gd` und `boss_arena.gd` nicht angefasst. `PlayerSpellcaster` bleibt bei 19 öffentlichen Funktionen (nur private dazu; Stabspitze im Käfig und Werte eines Wurfs als `_clamp_to_cage`/`_adapt_stats` herausgezogen, vom Feuerball mitbenutzt).
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind in diesem Durchgang zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Die Optik ist vorläufig (Linie statt Shader, Funken, Licht, Hitzeflimmern) und ohne eigenen Ton; die echte kommt in Etappe 5.
+
+**Von Claude Code entschieden:**
+- **Wurf** = beim Anbrennen und danach je volle Sekunde (nicht erst am Ende der Sekunde): Auch kurzes Antippen kostet Aderlass einmal. Aderlass zahlt je Wurf; kann er nicht zahlen (Geisterhaut ohne Barriere), geht der Strahl aus. Meisterschaften „jeder n-te Wurf“ zählen Würfe, der stärkere n-te Wurf gilt die ganze Sekunde. Blinkfeuer macht ganze Würfe kritisch.
+- **Instabil** (doppelt/ausfallen) und **Zauberecho** wirken auf den Strahl nicht; das Zauberecho verlängert dafür auch seinen Takt nicht (sonst nur ein Nachteil).
+- **Aufheizen** in Stufen (+10 % erst nach vollen 0,5 s), Bündelung beschleunigt die Zeit des Aufheizens (30 % schneller = Stufe nach 0,385 s).
+- **Ziel im Dungeon** bleibt, solange es lebt und seine Mitte in Reichweite ist (sonst würde das Aufheizen in der Horde dauernd neu beginnen). Ohne Gegner in Reichweite ist der Strahl aus, die Figur schnell.
+- **Boss-Kampf:** Länge des Strahls 600 (das PRD nennt keine; die Arena ist breiter, der Strahl soll Nähe verlangen, aber nicht in den Nahkampf zwingen), Breite der Ziel-Linie 24 wie der Kettenblitz. Hält man `fire` ohne Ziel auf der Strecke, ist der Strahl bis zu seinem Ende sichtbar, macht aber nichts und verlangsamt nicht. Im Käfig trifft er die Wand.
+- **Boss-Mechaniken je Treffer:** Nur der erste Takt je Wurf ist ein Treffer (`hit_registered`: Spiegelschild des Archivars, Laternen, Siegel, Kristalle, Meisterschaft „Geduld“), die übrigen Takte und alle Nebenstrahlen sind Effekt-Treffer mit vollem Lebensraub (wie die erneuten Einschläge des Kettenblitzes). Sonst würfe der Spiegelschild sieben Treffer je Sekunde zurück. Schilde (deflect) wirken auf jeden Takt.
+- **Streulicht:** Nebenziele sind die Gegner, die dem Ziel am nächsten sind (Dungeon: in Reichweite der Figur; Arena: höchstens eine Strahllänge vom Ziel, nie Käfig, Siegel, Kristalle); je Nebenziel ein eigener Krit-Wurf, Schaden vom Takt ohne Aufheizen. Zwei Streulicht-Runen zählen nicht doppelt (es gelten die meisten Ziele und der höchste Anteil); zwei Bündelungen addieren das Aufheizen, die Reichweiten-Abzüge multiplizieren sich. Bündelung kürzt auch den Strahl im Boss-Kampf.
+- **Stufen 4–6** nach der Regel „Schritt von Stufe 2 auf 3 fortsetzen“ (`test_rune_levels_above_three`): Bündelung 75 / 90 / 105 % schneller (immer −20 % Reichweite), Streulicht 2 Ziele mit 70 / 85 / 100 %.
+- **Herkunft:** Beide Runen fallen mit Gewicht 0,3 (halb so oft wie die übrigen Runen der Zauber): Mit 0,6 fände ein Feuerball-Spieler aus der Gold-Truhe nur noch zu 46 % eine passende Rune statt der festgelegten 50 % ± 3 (`test_rune_drop`), mit 0,3 zu gut 47 %. Die Truhen-Chancen bleiben; beim Händler gibt es nur die Fertigkeits-Rune (300 Gold wie die Frostlanze, nicht 600 wie die Runenmine).
+- **Farben:** Glutstrahl Weißglut `(1, 0.88, 0.6)` (warm, deutlich vom kalten Gletscherweiß der Frostlanze getrennt), Bündelung Glutgold `(1, 0.78, 0.35)`, Streulicht Rosa `(0.98, 0.55, 0.75)`; Strahlfarbe Orange `(1, 0.55, 0.15)` bis Weiß `(1, 0.97, 0.85)`. Ohne `ui-ux-pro-max` (vorläufige Optik, Etappe 5 macht sie neu).
+- Lebensraub-Anteil 1 (der Lebensraub folgt ohnehin dem Schaden). Feuerball-Talente und Geschoss-Kunstwerke wirken nicht; Kunstwerke, die auf Treffer und Kills des Start-Zaubers hören, hören auf ihn.
+- Grobe Stärke: kalt 0,22 / 0,15 s ≈ 1,47 × Angriffsschaden je Sekunde, voll aufgeheizt (nach 5 s auf einem Ziel) ≈ 2,93 × gegen den Feuerball mit 2 × je Sekunde – ein Einzelziel-Zauber, der Geduld belohnt.
+
+**Simulation:** keine geänderten Werte; der Glutstrahl und die zwei Runen zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1, kein Gewicht).
+
+**Risiken für spätere Etappen:**
+- Alles, was je Treffer auslöst (Kunstwerke wie Glutsprung, Zusatzboni verderbter Runen wie Schildfunke, Donnerschlag, Krit-Glut), bekommt beim Strahl rund sieben Treffer je Sekunde. Wo es keine Obergrenze je Sekunde gibt, sollte Etappe 5 oder 6 sie nachziehen (PRD 4.2 verlangt sie).
+- Die Meisterschaft „Geduld“ sieht im Boss-Kampf nur den ersten Takt je Wurf, im Dungeon jeden Takt.
+- Etappe 10 (ausgelöstes Wirken „1 s Strahl auf das Ziel“) kann `EmberBeamChannel` wiederverwenden; `strike` des Strahls ist heute leer.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Glutstrahl (oder Rune per Debug-Item-Geber in den Stab): Der Strahl haftet am nächsten Gegner, wird in etwa 5 s von Orange zu Weiß und dicker, bleibt am Gegner, auch wenn ein anderer näher kommt; die Figur läuft spürbar langsamer, solange er brennt, und wieder normal, wenn kein Gegner in Reichweite (380) ist.
+2. Boss-Kampf mit der Rune im Stab: linke Maustaste halten → Strahl zur Maus (bis 600 weit), Boss nimmt viele kleine Zahlen; Loslassen und neu drücken beginnt wieder kalt. Beim Archivar mit aktivem Spiegelschild darf nur ungefähr ein Rückwurf je Sekunde kommen, nicht sieben.
+3. Runen „Bündelung“ und „Streulicht“ (Debug-Item-Geber, Stufen 1–3) in den Stab: Bündelung heizt schneller, der Strahl reicht kürzer; Streulicht zeigt dünnere Linien vom Ziel zu den nächsten Gegnern, im Boss-Kampf zu Dienern, nie zu Siegeln oder Kristallen.
+4. Nach dem ersten Sieg über den Archivar liegt die Rune „Glutstrahl“ im Lager (ältere Spielstände mit Sieg bekommen sie beim Laden), danach beim Händler für 300 Gold. Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.
+5. Gefühl: 20 % langsamer gegen bis zu doppelten Schaden – lohnt sich das Stehenbleiben auf einem Ziel? Ist 600 als Strahllänge im Boss-Kampf gut?

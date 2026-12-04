@@ -13,6 +13,8 @@ const SOURCE_CHAIN_LIGHTNING: StringName = &"chain_lightning"
 const SOURCE_PULSE: StringName = &"pulse"
 ## Die Quelle der Treffer der Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1).
 const SOURCE_FROST_LANCE: StringName = &"frost_lance"
+## Die Quelle der Treffer des Glutstrahls (PRD Zauber, Auslöser, Runenwörter 4.2).
+const SOURCE_EMBER_BEAM: StringName = &"ember_beam"
 
 var target_id: String
 var amount: float

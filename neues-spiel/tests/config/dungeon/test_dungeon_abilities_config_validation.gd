@@ -11,6 +11,7 @@ const METEOR_SHOWER_PATH: String = "res://src/config/dungeon/meteor_shower_confi
 const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
 const PULSE_PATH: String = "res://src/config/dungeon/pulse_config.tres"
 const FROST_LANCE_PATH: String = "res://src/config/dungeon/frost_lance_config.tres"
+const EMBER_BEAM_PATH: String = "res://src/config/dungeon/ember_beam_config.tres"
 
 
 func _build_option(option_id: String, required_id: String = "") -> AbilityUpgradeOption:
@@ -35,6 +36,7 @@ func _build_config() -> DungeonAbilitiesConfig:
 	config.chain_lightning = load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
 	config.pulse = load(PULSE_PATH) as PulseConfig
 	config.frost_lance = load(FROST_LANCE_PATH) as FrostLanceConfig
+	config.ember_beam = load(EMBER_BEAM_PATH) as EmberBeamConfig
 	config.upgrades = [_build_option("a"), _build_option("b", "a")] as Array[AbilityUpgradeOption]
 	return config
 

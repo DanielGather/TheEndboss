@@ -392,6 +392,30 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([DOT, -9, -2, 1.8]),
 				PackedFloat32Array([DOT, 9, -2, 1.8]),
 			]
+		"ember_beam":
+			# Ein Strahl schräg nach oben rechts, zum Ende dicker, am Ende ein glühender Punkt.
+			return [
+				PackedFloat32Array([LINE, -12, 12, 0, 0]),
+				PackedFloat32Array([AREA, -1, -3, 3, 1, 10, -6, 6, -10]),
+				PackedFloat32Array([DOT, 9, -9, 3]),
+			]
+		"focus_beam":
+			# Zwei Linien laufen zu einem Brennpunkt zusammen, dahinter ein gebündelter Strahl.
+			return [
+				PackedFloat32Array([LINE, -12, -8, 0, 0]),
+				PackedFloat32Array([LINE, -12, 8, 0, 0]),
+				PackedFloat32Array([LINE, 0, 0, 12, 0]),
+				PackedFloat32Array([DOT, 0, 0, 2.4]),
+			]
+		"split_beam":
+			# Ein Strahl, der sich an einem Punkt in drei Strahlen auffächert.
+			return [
+				PackedFloat32Array([LINE, -12, 0, -1, 0]),
+				PackedFloat32Array([LINE, -1, 0, 11, -9]),
+				PackedFloat32Array([LINE, -1, 0, 12, 0]),
+				PackedFloat32Array([LINE, -1, 0, 11, 9]),
+				PackedFloat32Array([DOT, -1, 0, 2]),
+			]
 		"seeking":
 			return [
 				PackedFloat32Array([RING, 6, -6, 5.5]),

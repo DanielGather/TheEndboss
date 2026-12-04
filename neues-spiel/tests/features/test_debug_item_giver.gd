@@ -119,7 +119,8 @@ func test_every_staff_and_every_rune_has_a_button() -> void:
 	assert_eq(staff_texts[0], "[Stab] Lehrlingsstab ins Lager")
 	# 4 Fertigkeits-Runen (Feuerball, Kettenblitz, Pulsschlag, Frostlanze) und 24 Unterstützungs-Runen
 	# (mit den zwei Wechsel-Runen und den 15 für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
-	assert_eq(rune_texts.size(), 4 + 24 * 3)
+	# Seit PRD Zauber, Auslöser, Runenwörter 4.2 und 4.6 (Etappe 2): Glutstrahl, Bündelung, Streulicht.
+	assert_eq(rune_texts.size(), 5 + 26 * 3)
 	assert_true(rune_texts.has("[Rune] +3 Frostwechsel (Stufe 1)"))
 	assert_true(rune_texts.has("[Rune] +3 Gabelblitz (Stufe 3)"))
 	assert_true(rune_texts.has("[Rune] +3 Durchbohren (Stufe 2)"))

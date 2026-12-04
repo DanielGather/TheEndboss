@@ -46,6 +46,8 @@ func _draw() -> void:
 			_draw_pulse(edge)
 		DungeonAbility.Id.FROST_LANCE:
 			_draw_frost_lance(edge)
+		DungeonAbility.Id.EMBER_BEAM:
+			_draw_ember_beam(edge)
 
 
 ## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
@@ -76,6 +78,17 @@ func _draw_frost_lance(edge: float) -> void:
 	draw_colored_polygon(head, _color.lightened(0.4))
 	for shard: Vector2 in [Vector2(0.24, 0.6), Vector2(0.4, 0.78)]:
 		draw_circle(shard * edge, 0.05 * edge, _color.lightened(0.6))
+
+
+## Ein Strahl von unten links nach oben rechts, der zum Ende hin heller und dicker wird, am Ende ein
+## glühender Trefferpunkt.
+func _draw_ember_beam(edge: float) -> void:
+	var start := Vector2(0.14, 0.86) * edge
+	var middle := Vector2(0.5, 0.5) * edge
+	var end_point := Vector2(0.8, 0.2) * edge
+	draw_line(start, middle, _color, 0.06 * edge, true)
+	draw_line(middle, end_point, _color.lightened(0.4), 0.1 * edge, true)
+	draw_circle(end_point, 0.12 * edge, _color.lightened(0.6))
 
 
 ## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.

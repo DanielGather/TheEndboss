@@ -88,6 +88,16 @@ static func from_chain_lightning(
 	return info
 
 
+## Der Glutstrahl als Start-Zauber: Schaden eines Takts (ohne Aufheizen), der Takt und die
+## Reichweite mit den Kanal-Runen.
+static func from_ember_beam(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, beam_range: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.EMBER_BEAM, stats, cooldown_state)
+	info.range_px = beam_range
+	return info
+
+
 ## Der Pulsschlag als Start-Zauber: Schaden in der Mitte und der Radius mit Wirkungsbereich.
 static func from_pulse(
 	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, pulse_radius: float

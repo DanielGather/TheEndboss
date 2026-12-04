@@ -131,6 +131,7 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 	var chain := abilities.chain_lightning
 	var pulse := abilities.pulse
 	var lance := abilities.frost_lance
+	var beam := abilities.ember_beam
 	return {
 		"cooldown": RuneTexts.format_number(spell.base_cooldown_ms / 1000.0),
 		"damage_percent": str(roundi(spell.base_damage_factor * RuneTexts.PERCENT)),
@@ -147,6 +148,12 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 		"chill_factor": RuneTexts.format_number(lance.chill_factor),
 		"shatter_percent": RuneTexts.format_number(lance.shatter_damage_percent),
 		"shatter_radius": str(roundi(lance.shatter_radius_px)),
+		"tick": str(roundi(beam.base_cooldown_ms)),
+		"heat_step": RuneTexts.format_number(beam.heat_step_ms / 1000.0),
+		"heat_percent": RuneTexts.format_number(beam.heat_step_percent),
+		"heat_max": RuneTexts.format_number(beam.heat_max_percent),
+		"slow_percent": RuneTexts.format_number(beam.move_slow_percent),
+		"beam_length": str(roundi(beam.arena_range_px)),
 	}
 
 

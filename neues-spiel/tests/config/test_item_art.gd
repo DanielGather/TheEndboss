@@ -80,7 +80,8 @@ func test_every_rune_has_a_picture_of_one_cell() -> void:
 	# PRD Zauber, Auslöser, Runenwörter 4.1 die Frostlanze) und 24 Unterstützungs-Runen (seit PRD
 	# Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit PRD Kettenblitz/Pulsschlag 6 mit den
 	# 15 Runen für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
-	assert_eq(rune_ids.size(), 4 + 24 * 3)
+	# Seit Etappe 2 der Glutstrahl und die zwei Kanal-Runen.
+	assert_eq(rune_ids.size(), 5 + 26 * 3)
 	for rune_item_id in rune_ids:
 		var icon_def := _icons.get_icon(_content.runes.get_item(rune_item_id).icon_ref)
 		assert_not_null(icon_def, rune_item_id)

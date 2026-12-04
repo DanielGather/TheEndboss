@@ -121,6 +121,11 @@ var jump_growth_format: String = "Sprünge je +{growth} % stärker, erster Treff
 ## Abpraller; Platzhalter `{count}` (Abpraller) und `{percent}` (weniger je Abprall).
 @export
 var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{percent} % Schaden"
+## Bündelung; Platzhalter `{percent}` (schneller aufheizen) und `{price}` (weniger Reichweite).
+@export var beam_focus_format: String = "Heizt {percent} % schneller auf, −{price} % Reichweite"
+## Streulicht; Platzhalter `{count}` (weitere Ziele) und `{percent}` (Anteil am Takt).
+@export
+var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {percent} % Schaden"
 ## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
 @export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
 ## Verweilen; Platzhalter `{seconds}` (wie lange der Boden brennt) und `{percent}` (Anteil des
@@ -647,6 +652,18 @@ func describe_pull(distance_px: float) -> String:
 	return pull_format.format({"distance": format_number(distance_px)})
 
 
+func describe_beam_focus(heat_speed_percent: float, range_price_percent: float) -> String:
+	return beam_focus_format.format(
+		{"percent": format_number(heat_speed_percent), "price": format_number(range_price_percent)}
+	)
+
+
+func describe_split_beam(extra_targets: int, damage_percent: float) -> String:
+	return split_beam_format.format(
+		{"count": str(extra_targets), "percent": format_number(damage_percent)}
+	)
+
+
 func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> String:
 	return seeking_format.format(
 		{"degrees": format_number(turn_deg_per_s), "percent": format_number(speed_price_percent)}
@@ -761,6 +778,8 @@ func validate() -> Array[String]:
 		"jump_growth_format": PackedStringArray(["growth", "price"]),
 		"ricochet_format": PackedStringArray(["count", "percent"]),
 		"seeking_format": PackedStringArray(["degrees", "percent"]),
+		"beam_focus_format": PackedStringArray(["percent", "price"]),
+		"split_beam_format": PackedStringArray(["count", "percent"]),
 		"lingering_format": PackedStringArray(["seconds", "percent"]),
 		"pull_format": PackedStringArray(["distance"]),
 		"life_damage_format": PackedStringArray(["percent", "price"]),

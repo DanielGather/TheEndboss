@@ -17,6 +17,7 @@ const CHESTS_PATH: String = "res://src/config/loot/chests.tres"
 const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
 const PULSE_PATH: String = "res://src/config/dungeon/pulse_config.tres"
 const FROST_LANCE_PATH: String = "res://src/config/dungeon/frost_lance_config.tres"
+const EMBER_BEAM_PATH: String = "res://src/config/dungeon/ember_beam_config.tres"
 
 
 static func build_abilities() -> DungeonAbilitiesConfig:
@@ -31,6 +32,7 @@ static func build_abilities() -> DungeonAbilitiesConfig:
 	abilities.chain_lightning = load(CHAIN_LIGHTNING_PATH) as ChainLightningConfig
 	abilities.pulse = load(PULSE_PATH) as PulseConfig
 	abilities.frost_lance = load(FROST_LANCE_PATH) as FrostLanceConfig
+	abilities.ember_beam = load(EMBER_BEAM_PATH) as EmberBeamConfig
 	abilities.upgrades = (
 		[
 			AbilityStatsFixture.build_option(

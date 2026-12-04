@@ -116,6 +116,8 @@ var converted_element: Element.Kind = Element.Kind.NONE
 var status_power_bonus_percent: float = 0.0
 ## Was die Ketten-Runen am Kettenblitz ändern (Verzweigung, Gabelblitz, Überspannung).
 var chain_shape: ChainShape = ChainShape.new()
+## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
+var beam_shape: BeamShape = BeamShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
@@ -313,6 +315,18 @@ func set_jump_growth(growth_percent: float, first_hit_price_percent: float) -> v
 	chain_shape.first_hit_price_percent = maxf(
 		chain_shape.first_hit_price_percent, first_hit_price_percent
 	)
+
+
+## Bündelung: Das Aufheizen addiert sich, die Abzüge von der Reichweite multiplizieren sich.
+func add_beam_focus(heat_speed_percent: float, range_price_percent: float) -> void:
+	beam_shape.heat_speed_percent += heat_speed_percent
+	beam_shape.range_factor *= 1.0 - range_price_percent / 100.0
+
+
+## Streulicht: Es gelten die meisten Ziele und der höchste Anteil (zwei zählen nicht doppelt).
+func set_split_beam(extra_targets: int, damage_percent: float) -> void:
+	beam_shape.split_count = maxi(beam_shape.split_count, extra_targets)
+	beam_shape.split_damage_percent = maxf(beam_shape.split_damage_percent, damage_percent)
 
 
 ## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.

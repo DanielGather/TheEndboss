@@ -17,6 +17,9 @@ enum Tag {
 	LIGHTNING = 64,
 	## Springt von Gegner zu Gegner (Kettenblitz, PRD Kettenblitz/Pulsschlag 5.1).
 	CHAIN = 128,
+	## Ein Dauerstrahl, der trifft, solange er brennt (Glutstrahl, PRD Zauber, Auslöser, Runenwörter
+	## 4.2).
+	CHANNEL = 256,
 }
 
 

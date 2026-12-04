@@ -21,7 +21,15 @@ const MAX_PERCENT: float = 200.0
 @export var percent: float = 0.0
 ## Welche Fähigkeiten profitieren: mindestens ein Tag muss passen. Beispiel: Fläche + Aura.
 @export_flags(
-	"Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64", "Kette:128"
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256"
 )
 var affected_tags: int = AbilityTag.Tag.AREA | AbilityTag.Tag.AURA
 

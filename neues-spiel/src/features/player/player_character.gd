@@ -22,6 +22,9 @@ extends Node2D
 
 ## Wohin die Figur schaut (das Bild ist für rechts gezeichnet, links wird gespiegelt).
 var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
+## Faktor auf das Tempo, solange ein Zauber es verlangt (der Glutstrahl, solange er brennt: 0,8);
+## der Zaubernde setzt ihn in jedem Bild. 1 = unverändert.
+var channel_speed_factor: float = 1.0
 
 var _previous_position: Vector2 = Vector2.ZERO
 var _animation_state: PlayerMovement.AnimationState = PlayerMovement.AnimationState.IDLE
@@ -83,6 +86,7 @@ func advance_in(
 	facing = PlayerMovement.resolve_facing(movement_input, facing)
 	var hitbox_radius := PlayerBody.get_hitbox(position, config).radius
 	var speed := move_speed * (_speed_boost_factor if _speed_boost_remaining_ms > 0.0 else 1.0)
+	speed *= channel_speed_factor
 	_speed_boost_remaining_ms = maxf(0.0, _speed_boost_remaining_ms - delta_ms)
 	position = PlayerMovement.advance_position_in(
 		position, movement_input, speed, delta_ms / 1000.0, hitbox_radius, play_rect

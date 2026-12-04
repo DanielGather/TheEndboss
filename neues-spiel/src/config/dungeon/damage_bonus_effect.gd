@@ -22,7 +22,15 @@ const MAX_PERCENT: float = 200.0
 ## Welche Fähigkeiten betroffen sind: mindestens ein Tag muss passen. 0 = alle (wie bisher).
 ## Beispiel: Projektil für „Schaden mit Geschossen“.
 @export_flags(
-	"Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16", "Frost:32", "Blitz:64", "Kette:128"
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256"
 )
 var affected_tags: int = 0
 
