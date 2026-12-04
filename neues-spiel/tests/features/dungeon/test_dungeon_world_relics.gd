@@ -70,12 +70,12 @@ func test_the_magnet_stone_and_the_ember_shard_reach_the_run() -> void:
 		[_minted("magnetstein", 1.0), _minted("glutsplitter", 1.0)] as Array[MintedRelic]
 	)
 	var with_relics := build_world()
-	var damage := with_relics._compute_fireball_stats().damage_per_hit
+	var damage := with_relics._compute_spell_stats().damage_per_hit
 	_start_with_relics([] as Array[MintedRelic])
 	var without := build_world()
 
 	assert_almost_eq(with_relics.get_loot().run_modifiers.pickup_radius_percent, 0.6, 0.0001)
-	assert_almost_eq(damage / without._compute_fireball_stats().damage_per_hit, 1.2, 0.0001)
+	assert_almost_eq(damage / without._compute_spell_stats().damage_per_hit, 1.2, 0.0001)
 
 
 func test_the_tab_window_and_the_preparation_show_the_relics() -> void:

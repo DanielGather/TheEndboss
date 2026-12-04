@@ -71,11 +71,11 @@ func test_a_crit_shortens_the_fireball_cooldown() -> void:
 	var world := build_world()
 	var enemy := spawn_enemy(world, "skeleton_melee", Vector2.ZERO)
 	enemy.hp = 1000000.0
-	world._auto_cast.cooldown.start_ms(1000.0)
+	world._caster.spell.get_cooldown().start_ms(1000.0)
 
 	_hit_on(world, enemy.id, 100.0, true)
 
-	assert_eq(world._auto_cast.cooldown.get_remaining_ms(), 850.0)
+	assert_eq(world._caster.spell.get_cooldown().get_remaining_ms(), 850.0)
 
 
 func test_a_normal_hit_does_not_shorten_the_cooldown() -> void:
@@ -83,8 +83,8 @@ func test_a_normal_hit_does_not_shorten_the_cooldown() -> void:
 	var world := build_world()
 	var enemy := spawn_enemy(world, "skeleton_melee", Vector2.ZERO)
 	enemy.hp = 1000000.0
-	world._auto_cast.cooldown.start_ms(1000.0)
+	world._caster.spell.get_cooldown().start_ms(1000.0)
 
 	_hit_on(world, enemy.id, 100.0)
 
-	assert_eq(world._auto_cast.cooldown.get_remaining_ms(), 1000.0)
+	assert_eq(world._caster.spell.get_cooldown().get_remaining_ms(), 1000.0)

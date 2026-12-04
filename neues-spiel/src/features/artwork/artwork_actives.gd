@@ -31,6 +31,9 @@ const RING_POINTS: int = 96
 
 ## Der Zufall für die Funken des Glutherz (ein Test setzt einen mit festem Seed).
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Wem die Treffer und Kills gehören, auf die Glutsprung und Aschenwirbel hören: dem Start-Zauber
+## (PRD Kettenblitz 4.4, A7). Der Dungeon setzt ihn (`DungeonSpellcaster`).
+var start_spell_source: StringName = AbilityHit.SOURCE_FIREBALL
 
 var _offense: ArtworkOffense = ArtworkOffense.new()
 var _heat_def: HeatBuildUpEffectDef = null
@@ -178,13 +181,13 @@ func on_player_damaged(hp_fraction: float) -> void:
 	shake_requested.emit(_ring_def.shake_px, _ring_def.shake_ms)
 
 
-## Treffer dieses Bildes: Der erste Treffer des Feuerballs auf ein bekanntes Ziel startet den
+## Treffer dieses Bildes: Der erste Treffer des Start-Zaubers auf ein bekanntes Ziel startet den
 ## Aschenwirbel an dessen Stelle (wenn die Wartezeit um ist).
 func on_hits(hits: Array[AbilityHit]) -> void:
 	if _vortex == null:
 		return
 	for hit in hits:
-		if hit.source_ability_id != AbilityHit.SOURCE_FIREBALL or hit.amount <= 0.0:
+		if hit.source_ability_id != start_spell_source or hit.amount <= 0.0:
 			continue
 		if not _target_positions.has(hit.target_id):
 			continue
@@ -195,11 +198,11 @@ func on_hits(hits: Array[AbilityHit]) -> void:
 		return
 
 
-## Kills dieses Bildes: Ein Kill des Feuerballs startet eine Kette des Glutsprungs, jeder Kill kann
-## einen Funken des Glutherz fallen lassen und zählt für die Feuernova.
+## Kills dieses Bildes: Ein Kill des Start-Zaubers startet eine Kette des Glutsprungs, jeder Kill
+## kann einen Funken des Glutherz fallen lassen und zählt für die Feuernova.
 func on_deaths(deaths: Array[EnemyDeath]) -> void:
 	for death in deaths:
-		if _leap != null and death.source_ability_id == AbilityHit.SOURCE_FIREBALL:
+		if _leap != null and death.source_ability_id == start_spell_source:
 			_leap.trigger(death.position)
 		if _heart != null:
 			_heart.on_kill(death.position, rng.randf())

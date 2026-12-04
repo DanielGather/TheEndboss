@@ -7,7 +7,7 @@ extends FullscreenFeature
 ## `FireballFlight`, `FireballProjectile`), EXP und Level-ups mit Pause, Endbedingung. Die Welt ist
 ## dünn:
 ## Entscheidungen treffen die Domain-Bausteine (`DungeonRun`, `SpawnSchedule`, `EdgeSpawn`,
-## `EnemyHorde`, `FireballAutoCast`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt
+## `EnemyHorde`, `StartSpell`, `FireballVolley`, `LevelUpChoices`, `AbilityStats`), die Welt
 ## liest die Eingabe, ruft sie in der Reihenfolge der Referenz (`update`) und zeigt das Ergebnis.
 ##
 ## Der Ablauf: bereit → läuft → Ende. Dungeon und Stufe wählt das Dungeon-Fenster der Hauptszene
@@ -105,7 +105,8 @@ var _spawner: RunSpawner = null
 var _enemy_scaling: RunEnemyScaling = null
 var _horde: EnemyHorde = null
 var _vitals: PlayerVitals = null
-var _auto_cast: FireballAutoCast = null
+## Der Start-Zauber der Figur (`DungeonSpellcaster`, heute der Feuerball).
+var _caster: DungeonSpellcaster = null
 ## Die freigeschalteten Fähigkeiten (`null`, solange nicht gewählt; Daniel-Feature).
 var _unlocked: UnlockedAbilities
 var _behaviors: UpgradeBehaviors
@@ -181,7 +182,9 @@ func _ready() -> void:
 	_relic_damage = run_modifiers.get_damage_effects()
 	_run_modifiers = run_modifiers
 	_pick_initial_selection()
-	_auto_cast = FireballAutoCast.new()
+	_caster = DungeonSpellcaster.create(
+		_fireball, _player, _behaviors, _content, _applicable_effects, _rng
+	)
 	_loot = DungeonRunLoot.create(
 		_content,
 		GameState.game_content,
@@ -201,7 +204,7 @@ func _ready() -> void:
 		_fireball,
 		_behaviors,
 		_hud,
-		func() -> float: return _compute_fireball_stats().damage_per_hit
+		func() -> float: return _compute_spell_stats().damage_per_hit
 	)
 	_level_ups = DungeonLevelUps.create(
 		_content, _run, _level_up_overlay, _rng, is_debug_build, _set_paused, _apply_chosen_option
@@ -432,7 +435,7 @@ func get_fireball() -> DungeonFireball:
 func _try_blink() -> void:
 	if _is_playing():
 		if _blink.try_blink(_read_movement_input(), _ability_character_stats.cooldown_reduction):
-			_fireball.blink_crits.on_blink()
+			_caster.spell.on_blink()
 
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
@@ -561,16 +564,12 @@ func _run_running_frame(delta_ms: float) -> void:
 		_relic_behaviors.on_deaths(step.deaths, _horde.get_targets(), _run.get_elapsed_seconds())
 	)
 	if _run.is_running():
-		# Zielwahl und Flug des Feuerballs sehen dieselbe Liste (`AbilityController.update`); die
-		# übrigen Fähigkeiten eine neue ohne die, die der Feuerball eben getötet hat.
+		# Zielwahl und Flug des Start-Zaubers sehen dieselbe Liste (`AbilityController.update`);
+		# die übrigen Fähigkeiten eine neue ohne die, die er eben getötet hat.
 		var targets := _horde.get_targets()
-		_fire_fireball(delta_ms, targets)
-		_apply_hits(
-			AbilityHit.scale_lifesteal_all(
-				_fireball.advance(delta_ms, targets, _config.world_size, _player.position),
-				_content.abilities.fireball.traits.lifesteal_coefficient
-			)
-		)
+		var hp_fraction := _vitals.hp / _vitals.max_hp
+		_caster.cast(delta_ms, targets, _ability_character_stats, hp_fraction, is_debug_build)
+		_apply_hits(_caster.advance(delta_ms, targets, _config.world_size, true))
 		_advance_unlocked_abilities(delta_ms, _horde.get_targets())
 		_advance_sparks(delta_ms, _collect_loot(delta_ms))
 		_check_end()
@@ -616,9 +615,7 @@ func _run_dying_frame(delta_ms: float) -> void:
 		var step := _horde.update(delta_ms, _player.get_hitbox(), _config, _rng)
 		_run.record_deaths(step.deaths)
 		_apply_hits(step.burn_hits)
-		_apply_hits(
-			_fireball.advance(delta_ms, _horde.get_targets(), _config.world_size, _player.position)
-		)
+		_apply_hits(_caster.advance(delta_ms, _horde.get_targets(), _config.world_size, false))
 	_run.advance_death(delta_ms)
 	_update_views()
 
@@ -651,7 +648,7 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 			collected_orbs,
 			_player.position,
 			_horde.get_targets(),
-			_compute_fireball_stats(),
+			_compute_spell_stats(),
 			_run_bonuses,
 			_rng
 		)
@@ -736,7 +733,7 @@ func _revive_with_phoenix_ash() -> bool:
 		_run.get_leveling().get_upgrades(),
 		_vitals,
 		_player.position,
-		_compute_fireball_stats().damage_per_hit
+		_compute_spell_stats().damage_per_hit
 	)
 	if revive == null:
 		return false
@@ -746,43 +743,9 @@ func _revive_with_phoenix_ash() -> bool:
 	return true
 
 
-## Der Feuerball (`AbilityController.update`): zielt auf den nächsten Gegner, startet die Cast-
-## Animation, und die Figur gibt die Salve an der Stabspitze frei. Ein Dev-Schalter (nur im Debug-
-## Build) schaltet ihn ab.
-func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
-	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
-	if disabled.has(DungeonAbility.Id.FIREBALL):
-		return
-	var stats := _fireball.adapt(_compute_fireball_stats(), _vitals.hp / _vitals.max_hp)
-	var target := _auto_cast.advance(
-		delta_ms, _player.position, targets, stats, _config.cooldown_while_no_target
-	)
-	if target == null:
-		return
-	var body_center := _player.position
-	_player.play_cast(
-		target.position.x - body_center.x,
-		func() -> void: _launch_volley(stats, body_center, target.position)
-	)
-
-
-## Die Werte des Feuerballs: Charakterwerte, gewählte Talente, dann die Upgrades des Laufs.
-func _compute_fireball_stats() -> EffectiveAbilityStats:
-	return AbilityStats.compute(
-		_content.abilities.fireball,
-		_ability_character_stats,
-		_applicable_effects(DungeonAbility.Id.FIREBALL),
-		_config.upgrade_limits,
-		GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
-	)
-
-
-## Die Salve startet an der Stabspitze und zielt von dort GERADE auf das Ziel (`launchAngleRad`).
-func _launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_point: Vector2) -> void:
-	var muzzle := _player.get_muzzle_position()
-	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
-	_fireball.launch_shot(stats, angle, muzzle, _rng)
-	_behaviors.fire_mirror(_fireball, stats, aim_point, _rng)
+## Die Werte des Start-Zaubers (`DungeonSpellcaster.compute_stats`).
+func _compute_spell_stats() -> EffectiveAbilityStats:
+	return _caster.compute_stats(_ability_character_stats)
 
 
 ## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.
@@ -827,7 +790,9 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
-	_behaviors.apply_offense(hits, _auto_cast.cooldown, _unlocked, _ability_character_stats)
+	_behaviors.apply_offense(
+		hits, _caster.spell.get_cooldown(), _unlocked, _ability_character_stats
+	)
 	var lifesteal_heal := _hit_applier.apply(
 		hits, _player.position, _ability_character_stats, _unlocked, _run
 	)
@@ -964,7 +929,7 @@ func _refresh_ability_list() -> void:
 ## Zahlen (dieselben Stats wie im Kampf, Regel 9).
 func _build_ability_infos() -> Array[AbilityInfo]:
 	var infos: Array[AbilityInfo] = [
-		AbilityInfo.from_fireball(_compute_fireball_stats(), _auto_cast.cooldown)
+		AbilityInfo.from_fireball(_compute_spell_stats(), _caster.spell.get_cooldown())
 	]
 	infos.append_array(_unlocked.build_infos(_make_ability_frame()))
 	return infos

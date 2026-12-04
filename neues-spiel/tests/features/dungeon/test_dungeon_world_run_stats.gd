@@ -95,7 +95,7 @@ func test_the_window_shows_where_the_damage_of_the_skill_comes_from() -> void:
 	_press(&"run_stats", window)
 
 	var texts := window.get_line_texts()
-	var hit := UpgradeStrengthTexts.format_number(world._compute_fireball_stats().damage_per_hit)
+	var hit := UpgradeStrengthTexts.format_number(world._compute_spell_stats().damage_per_hit)
 	assert_true(texts.has("Feuerball: Schaden pro Treffer"), str(texts))
 	assert_true(texts.has("Treffer im Dungeon: %s" % hit), str(texts))
 	assert_false(texts.has("Treffer im Boss-Kampf: %s" % hit), "im Lauf nur der Dungeon")
@@ -113,7 +113,7 @@ func test_the_window_lists_the_cards_of_the_run_as_a_source() -> void:
 	_press(&"run_stats", window)
 
 	var texts := window.get_line_texts()
-	var hit := UpgradeStrengthTexts.format_number(world._compute_fireball_stats().damage_per_hit)
+	var hit := UpgradeStrengthTexts.format_number(world._compute_spell_stats().damage_per_hit)
 	assert_true(texts.has("Karten des Laufs: +0,5 Grundschaden"), str(texts))
 	assert_true(texts.has("Treffer im Dungeon: %s" % hit), str(texts))
 
@@ -132,7 +132,7 @@ func test_the_character_screen_names_the_hit_the_run_starts_with() -> void:
 		as SkillDamagePanel
 	)
 
-	var hit := UpgradeStrengthTexts.format_number(world._compute_fireball_stats().damage_per_hit)
+	var hit := UpgradeStrengthTexts.format_number(world._compute_spell_stats().damage_per_hit)
 	assert_true(panel.get_line_texts().has("Treffer im Dungeon: %s" % hit))
 
 

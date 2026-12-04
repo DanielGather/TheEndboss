@@ -3025,3 +3025,76 @@ Fehlercodes braucht es nicht.
 Warlock): Dauerfeuer mit gehaltener Maustaste, Fadenkreuz weiß/grau mit der Abklingzeit, Abklingzeit
 auf der Fähigkeitenleiste; mit Krit-Glut verkürzen Krits Feuerball und Blink; mit Spiegelbild schießt
 das Abbild nach einem Blink mit; im Käfig des Seelenhirten treffen die Feuerbälle die Käfigwand.
+
+### Etappe 2: Dungeon: StartSpell, Feuerball als erste Unterklasse, Scope.START_SPELL (03.12.2026)
+
+**Fertig (reiner Umbau, mit dem Feuerball verhält sich nichts anders):**
+
+- `AbilityUpgradeOption.Scope.START_SPELL` (am Ende des Enums, Wert 9, weil die `.tres` Zahlen
+  speichern). Gilt für jede Fähigkeit, die als Start-Zauber taugt (`DungeonAbility.can_be_start_spell`,
+  heute nur der Feuerball); ein Lauf hat genau einen. `UpgradeRoller` bietet solche Karten mit jedem
+  Start-Zauber an, `FIREBALL`-Karten weiter nur, wenn der Feuerball aktiv ist (Test mit einem
+  anderen Start-Zauber).
+- Karte „Grundschaden erhöhen“ (`fireball_base_damage_boost`, ID unverändert) hat jetzt
+  `START_SPELL` (eigener Commit). Die drei Meisterkarten (Korona, Splitterregen, Flächenbrand)
+  bleiben `FIREBALL`: Sie verlangen Feuerball-Talente.
+- `StartSpell` (`src/domain/dungeon/start_spell.gd`, `@abstract`): Ability-ID, Quelle der Treffer,
+  `AbilityDef`, Blink melden, Werte anpassen; der Takt (`FireballAutoCast`: nächster Gegner,
+  Abklingzeit, Schussrhythmus `CastPattern`) sitzt in der Basisklasse, die **Salve gilt damit für
+  jeden Start-Zauber**. `FireballStartSpell` umschließt `DungeonFireballShots` der Szene.
+- `DungeonSpellcaster` (`src/features/dungeon/dungeon_spellcaster.gd`, RefCounted wie
+  `DungeonBlink`): Werte des Zaubers (Talente über `get_source_id`), Dev-Schalter, Wurf mit
+  Cast-Animation, Abschuss an der Stabspitze samt Spiegelbild, Flug mit Lebensraub-Anteil aus der
+  `AbilityDef` des Zaubers. Er setzt `ArtworkActives.start_spell_source`.
+- `ArtworkActives`: Glutsprung und Aschenwirbel hören auf `start_spell_source` statt fest auf
+  `SOURCE_FIREBALL` (A7). Funkenseelen, Phönixasche, Phönixfeder, Glutorbit, Rachefeuer und die
+  Relikte rechnen mit `_compute_spell_stats()`, also dem Treffer-Schaden des Start-Zaubers.
+- `dungeon_world.gd`: **997 → 960 Zeilen**; kein `_auto_cast`, `_fire_fireball`,
+  `_launch_volley` mehr. `DungeonFireball.adapt` entfällt (nur die Welt rief es), dafür
+  `get_shots`.
+- Tests neu: `test_fireball_start_spell.gd` (5, u. a. gleiche Ziele und Abklingzeit wie ein nackter
+  `FireballAutoCast`), `test_upgrade_roller_start_spell.gd` (2), `test_artwork_actives_start_spell.gd`
+  (3), `test_dungeon_world_start_spell.gd` (1), je einer in `test_ability_upgrade_option.gd` (2)
+  und `test_dungeon_ability.gd`.
+
+**Bewusst anders als im PRD:**
+
+- Kein einzelnes `advance(delta_ms, origin, enemies, stats, rng) -> Array[AbilityHit]`: Ein Wurf hat
+  zwei Schritte (Entscheidung startet die Abklingzeit, die Cast-Animation gibt ihn später an der
+  Stabspitze frei). `StartSpell.plan_cast` entscheidet, `DungeonSpellcaster.launch_volley` und
+  `advance` führen aus – wie in Etappe 1 für die Arena.
+- **Blinkfeuer und Seelenernte bleiben in `DungeonFireballShots`** (nur die Salve ist in der
+  Basisklasse). Grund: Die Balancing-Simulation und rund zehn Domain-Tests lassen dieselben
+  Feuerbälle ohne Start-Zauber fliegen; zöge der Start-Zauber sie heraus, liefen beide Mechaniken
+  in der Simulation nicht mehr oder doppelt. `StartSpell.on_blink` ist die Schnittstelle; Etappe 3
+  muss beim Kettenblitz entscheiden, ob Blinkfeuer/Seelenernte in die Basisklasse ziehen (dann die
+  Simulation mit umstellen) oder der Kettenblitz sie selbst zählt.
+- `START_SPELL` wird über `DungeonAbility.can_be_start_spell` aufgelöst, nicht über die
+  Start-Fähigkeit des Laufs (kein neuer Parameter durch `AbilityStats`/`UpgradeRoller`). Das reicht,
+  weil ein Lauf genau einen Start-Zauber hat. `AbilityDef.can_be_start_spell` (PRD 4.1) kommt mit
+  den neuen `DungeonAbility.Id`s in Etappe 3; dann beide abgleichen.
+- Die Simulation (`dungeon_run_simulation.gd`) nutzt den Start-Zauber nicht, sie bleibt beim
+  Feuerball (A5, Akzeptanzkriterium 7).
+- Tests mit Zugriff auf private Teile der Welt gehen jetzt über die neuen Namen, Prüfungen
+  unverändert: `_compute_fireball_stats` → `_compute_spell_stats` (blink, spark_souls, run_stats,
+  relics), `_launch_volley` → `_caster.launch_volley` (blink), `_auto_cast.cooldown` →
+  `_caster.spell.get_cooldown()` (artwork_offense). `test_dungeon_abilities_config.gd` erwartet für
+  „Grundschaden erhöhen“ jetzt `START_SPELL`.
+
+**Von Claude Code entschieden:** nichts Spielerisches. Im Sterben der Figur fliegen die Geschosse
+weiter **ohne** Lebensraub-Anteil wie bisher (vermutlich ein altes Versehen, aber ohne Wirkung, weil
+die tote Figur nicht heilt); nicht geändert, weil reiner Umbau.
+
+**Simulationswerte:** unverändert (kein Rechenweg geändert).
+
+**Offen für die nächsten Etappen:** neue `DungeonAbility.Id`s und `AbilityDef.can_be_start_spell`;
+`GameState.get_start_ability_id` → Wahl der `StartSpell`-Unterklasse im `DungeonSpellcaster` (heute
+fest `FireballStartSpell`); Kills je Zauber (`dungeon_run_booking.gd`/`boss_run_booking.gd` zählen
+fest `SOURCE_FIREBALL`); `AbilityInfo.from_fireball` in der Fähigkeitsleiste; Stellen mit rohen Tags
+(`_applicable_effects` liest `get_ability_tags()[ability_id]`) auf `StaffLoadout.get_skill_tags`.
+
+**Prüfpunkte im Spiel:** Nichts Neues zu sehen. Kurzer Gegentest in einem Dungeon-Lauf: Der
+Feuerball schießt von selbst auf den nächsten Gegner; mit dem Stab „Salve“ kommen die Schüsse im
+Salventakt; nach einem Blink mit Blinkfeuer sind die nächsten Schüsse kritisch; mit den Kunstwerken
+Glutsprung/Aschenwirbel springen Glutkugeln nach Feuerball-Kills bzw. zieht ein Wirbel nach einem
+Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level-up-Auswahl.

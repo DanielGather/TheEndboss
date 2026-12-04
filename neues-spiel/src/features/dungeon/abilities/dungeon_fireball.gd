@@ -8,8 +8,9 @@ extends Node2D
 ## Aussehen (`FireballProjectile`, `FireballImpact`, `FireballSpriteConfig`), Trefferradius und Rand
 ## (`FireballConfig`); kein zweiter Feuerball.
 ##
-## Wann und wohin geschossen wird, entscheidet `FireballAutoCast`, die Salve baut `FireballVolley`;
-## die Welt übergibt sie hier (`launch_shot`, `launch_volley`). `advance` gibt die Treffer zurück,
+## Wann und wohin geschossen wird, entscheidet der Start-Zauber (`FireballStartSpell`), die Salve
+## baut `FireballVolley`; der `DungeonSpellcaster` übergibt sie hier (`launch_shot`,
+## `launch_volley`). `advance` gibt die Treffer zurück,
 ## was sie anrichten (Schaden, Lebensraub, Schadenszahl), entscheidet die Welt (Call down, signal
 ## up per Rückgabe).
 
@@ -82,9 +83,9 @@ func launch_shot(
 	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
 
 
-## Die Werte des nächsten Schusses mit Letzter Glut und Feuertanz (`DungeonFireballShots.adapt`).
-func adapt(stats: EffectiveAbilityStats, hp_fraction: float) -> EffectiveAbilityStats:
-	return _shots.adapt(stats, hp_fraction)
+## Die Feuerbälle ohne Szene; der Start-Zauber (`FireballStartSpell`) umschließt sie.
+func get_shots() -> DungeonFireballShots:
+	return _shots
 
 
 ## Die Schuss-Relikte des Laufs (Zwillingsdocht, Spiegelscherbe; PRD_Relikte_Katalog 3).
