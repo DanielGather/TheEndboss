@@ -50,6 +50,19 @@ extends Resource
 ## Zeile mit Pity-Zähler und Heilbudget; Platzhalter `{pity}` und `{budget}`.
 @export var state_format: String = "Pity: {pity} · Heilbudget: {budget}"
 
+@export_group("Dev-Panel: Zustände")
+## Knopf: den gewählten Zustand auf alle lebenden Gegner legen (PRD Elemente und Zustände 9).
+@export var condition_button_text: String = "Zustand auf alle Gegner"
+## Die Zustände zur Wahl, in der Reihenfolge von `EnemyConditionDevTool.Condition` (Brand,
+## Unterkühlung, Einfrieren, Schock).
+@export var condition_names: Array[String] = ["Brand", "Unterkühlung", "Einfrieren", "Schock"]
+## Der Brand rechnet wie nach einem Treffer über so viel Prozent des Lebens des Gegners (größer als
+## 0). Beispiel: 20 = mit 5 % je Sekunde 1 % seines Lebens je Sekunde.
+@export var dev_condition_burn_hit_percent: float = 20.0
+## So viel Kälte bekommt jeder Gegner bei „Unterkühlung“ (größer als 0, unter 100 = noch nicht
+## eingefroren).
+@export var dev_condition_chill: float = 50.0
+
 @export_group("Dev-Panel: Beute")
 ## Knopf: ein Schatz-Goblin sofort, an der Ecke am weitesten von der Figur.
 @export var goblin_button_text: String = "Schatz-Goblin jetzt"
@@ -116,6 +129,7 @@ func validate() -> Array[String]:
 			problems.append(
 				"%s muss mindestens 1 sein (ist %d)." % [count_name, int(get(count_name))]
 			)
+	problems.append_array(_find_condition_problems())
 	for dummy_name: String in ["dummy_dungeon_id", "dummy_dungeon_name", "dummy_unlock_boss_id"]:
 		if String(get(dummy_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % dummy_name)
@@ -135,4 +149,31 @@ func validate() -> Array[String]:
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
+	return problems
+
+
+## Die Werte des Zustands-Schalters.
+func _find_condition_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if condition_names.size() != EnemyConditionDevTool.Condition.size():
+		problems.append(
+			(
+				"condition_names braucht %d Namen (hat %d)."
+				% [EnemyConditionDevTool.Condition.size(), condition_names.size()]
+			)
+		)
+	if condition_button_text.strip_edges().is_empty():
+		problems.append("condition_button_text darf nicht leer sein.")
+	problems.append_array(
+		ConfigChecks.find_positive_problems(
+			"dev_condition_burn_hit_percent", dev_condition_burn_hit_percent
+		)
+	)
+	if dev_condition_chill <= 0.0 or dev_condition_chill >= EnemyChill.MAX_CHILL:
+		problems.append(
+			(
+				"dev_condition_chill muss größer als 0 und kleiner als 100 sein (ist %s)."
+				% dev_condition_chill
+			)
+		)
 	return problems

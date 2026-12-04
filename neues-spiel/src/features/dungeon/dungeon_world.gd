@@ -516,7 +516,7 @@ func _connect_screens() -> void:
 	(%Firestorm as FirestormView).shake_requested.connect(_camera.shake)
 	(%MeteorShower as MeteorShowerView).shake_requested.connect(_camera.shake)
 	_behaviors.actives.shake_requested.connect(_camera.shake)
-	_dev_panel.setup(_content.dev_config, _content.abilities.upgrades)
+	_dev_panel.setup(_content, _horde, is_debug_build)
 	_dev_panel.give_requested.connect(_level_ups.give_dev)
 	_dev_panel.level_up_requested.connect(
 		func() -> void: gain_xp(_run.get_leveling().get_xp_threshold())

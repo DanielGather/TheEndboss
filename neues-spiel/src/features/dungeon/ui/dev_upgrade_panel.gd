@@ -4,8 +4,9 @@ extends PanelContainer
 ## direkt geben, ein Level-up auslösen, nur legendäre Karten ziehen, Geisterbrand auslösen, einen
 ## Magnet spawnen oder seine Wirkung auslösen und den Pity-Zähler samt Heilbudget sehen; darunter
 ## der Beute-Teil (`DevLootSection`). Es
-## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Texte
-## stehen in `DungeonDevConfig`.
+## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Nur der
+## Zustands-Schalter (PRD Elemente und Zustände 9) wirkt selbst auf die Horde, über
+## `EnemyConditionDevTool`. Texte stehen in `DungeonDevConfig`.
 
 ## Der Spieler will dieses Upgrade (ohne die Ziehung, aber mit seiner Maximalstufe).
 signal give_requested(option_id: String)
@@ -21,6 +22,9 @@ signal magnet_spawn_requested
 signal magnet_pull_requested
 
 var _texts: DungeonDevConfig = null
+var _content: DungeonContent = null
+var _horde: EnemyHorde = null
+var _is_debug_build: bool = false
 var _option_ids: Array[String] = []
 
 @onready var _title_label: Label = %TitleLabel
@@ -31,6 +35,8 @@ var _option_ids: Array[String] = []
 @onready var _ghostfire_button: Button = %GhostfireButton
 @onready var _magnet_spawn_button: Button = %MagnetSpawnButton
 @onready var _magnet_pull_button: Button = %MagnetPullButton
+@onready var _condition_select: OptionButton = %ConditionSelect
+@onready var _condition_button: Button = %ConditionButton
 @onready var _loot_section: DevLootSection = %LootSection
 @onready var _state_label: Label = %StateLabel
 
@@ -43,11 +49,18 @@ func _ready() -> void:
 	_ghostfire_button.pressed.connect(ghostfire_requested.emit)
 	_magnet_spawn_button.pressed.connect(magnet_spawn_requested.emit)
 	_magnet_pull_button.pressed.connect(magnet_pull_requested.emit)
+	_condition_button.pressed.connect(_on_condition_pressed)
 
 
-## Füllt die Auswahl mit allen Upgrades und setzt die Texte.
-func setup(texts: DungeonDevConfig, options: Array[AbilityUpgradeOption]) -> void:
+## Füllt die Auswahl mit allen Upgrades und setzt die Texte; der Zustands-Schalter wirkt auf
+## `horde` und nur im Debug-Build.
+func setup(content: DungeonContent, horde: EnemyHorde, is_debug_build: bool) -> void:
+	var texts := content.dev_config
+	var options := content.abilities.upgrades
 	_texts = texts
+	_content = content
+	_horde = horde
+	_is_debug_build = is_debug_build
 	_title_label.text = texts.panel_title
 	_give_button.text = texts.give_button_text
 	_level_up_button.text = texts.level_up_button_text
@@ -55,6 +68,10 @@ func setup(texts: DungeonDevConfig, options: Array[AbilityUpgradeOption]) -> voi
 	_ghostfire_button.text = texts.ghostfire_button_text
 	_magnet_spawn_button.text = texts.magnet_spawn_button_text
 	_magnet_pull_button.text = texts.magnet_pull_button_text
+	_condition_button.text = texts.condition_button_text
+	_condition_select.clear()
+	for condition_name in texts.condition_names:
+		_condition_select.add_item(condition_name)
 	_upgrade_select.clear()
 	_option_ids.clear()
 	for option in options:
@@ -79,6 +96,16 @@ func get_option_count() -> int:
 	return _option_ids.size()
 
 
+## Legt diesen Zustand auf alle lebenden Gegner; gibt zurück, auf wie viele (0 außerhalb des
+## Debug-Builds).
+func apply_condition(condition: EnemyConditionDevTool.Condition) -> int:
+	if not _is_debug_build or _horde == null or _content.status_effects == null:
+		return 0
+	return EnemyConditionDevTool.apply_to_all(
+		_horde.get_enemies(), condition, _content.status_effects, _texts
+	)
+
+
 ## Der Beute-Teil (PRD_Beute_Fortschrittskette 15); verdrahtet von `DungeonLootDevTools`.
 func get_loot_section() -> DevLootSection:
 	return _loot_section
@@ -94,3 +121,10 @@ func _on_give_pressed() -> void:
 	if selected_index < 0 or selected_index >= _option_ids.size():
 		return
 	give_requested.emit(_option_ids[selected_index])
+
+
+func _on_condition_pressed() -> void:
+	var selected_index := _condition_select.selected
+	if selected_index < 0 or selected_index >= EnemyConditionDevTool.Condition.size():
+		return
+	apply_condition(selected_index as EnemyConditionDevTool.Condition)
