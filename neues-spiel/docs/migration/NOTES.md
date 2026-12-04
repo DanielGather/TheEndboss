@@ -4245,8 +4245,8 @@ Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit Talenten / 555).
 - Tests: `test_player_vitals_barrier.gd` (16: erst Barriere, dann Leben; Wartezeit; Aufladen aus der
   Config nachgerechnet; jeder Treffer setzt neu; Heilung/Regeneration/Lebensraub füllen nicht;
   Heilungsreduktion stört das Aufladen nicht; tödlich ignoriert sie; Anteil am Leben zählt nur das
-  Leben; Maximum steigt/sinkt), `test_barrier_config.gd`, `test_boss_arena_barrier.gd` (Endwert →
-  Arena, Treffer, Aufgeben tötet durch die Barriere), `test_dungeon_world_barrier.gd` (Endwert →
+  Leben; Maximum steigt ohne Auffüllen/sinkt), `test_barrier_config.gd`, `test_boss_arena_barrier.gd`
+  (Endwert → Arena, Treffer, Aufladen über Frames der Arena, Aufgeben tötet durch die Barriere), `test_dungeon_world_barrier.gd` (Endwert →
   Dungeon, Treffer, Aufladen mit der echten Config), Erweiterungen in `test_mechanic_hit.gd`,
   `test_player_combat_config.gd`, `test_stats.gd`, `test_character_config.gd`, `test_stat_list.gd`,
   `test_frame_type_config.gd`, `test_frame_tooltip_lines.gd`, `test_frame_info_builder.gd` und
@@ -4266,17 +4266,22 @@ Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit Talenten / 555).
 - Die Simulationen kennen die Barriere schon (gleicher Code wie im Spiel); die Referenzfiguren haben
   keine, ihre Zahlen ändern sich nicht.
 - Die Akzentfarbe der Barriere selbst (Leiste, Hülle, „helles Arkanblau“) kommt mit der Optik in
-  Etappe 2 (mit dem Skill `ui-ux-pro-max`). Für den Rahmen-Typ ist Cyan `#00f0ff` gewählt, weil das
-  Blau zwischen Eile, Fluss und Tempo voll ist (Test: Abstand über 0,2 zu allen 15 Typen, Kontrast
-  über 4,5 : 1 auf dem Griff); deutlich anders als Frost (blasses Türkis) und Deathknight-Eisblau.
+  Etappe 2. Für den Rahmen-Typ ist **Cyan `#00f0ff` statt „helles Arkanblau“** gewählt, weil das
+  Blau zwischen Eile (`#4cc9f0`), Fluss (`#4d88ff`) und Tempo (`#9fb0ff`) voll ist: Kein helleres Blau
+  hält den Abstand über 0,2 zu allen 15 Typen (Test). Kontrast auf dem Griff rund 12 : 1, klar
+  anders als Frost (blasses Türkis `#9ff3ea`). Der Skill `ui-ux-pro-max` hatte keine passende
+  Palette (Treffer nur für Brett-/Arcade-Spiele); angewandt sind seine Regeln Kontrast über 4,5 : 1 und
+  „nicht nur über Farbe“ (der Typ steht im Infokasten mit Namen).
 
 **Von Claude Code entschieden:**
 
 - **Schutz = +5 Barriere je belegtem Bonusfeld** (Keilrahmen mit 4 belegten Feldern 20, voll
   9 × 5 × 1,1 = 49,5). Rund ein halbes Grund-Leben bei voller großer Fläche, das sich alle paar
   Sekunden erneuert; bewusst spürbar, damit sich der Typ lohnt.
-- **Neue Figur beginnt mit voller Barriere.** Steigt die volle Barriere im Lauf (neue Endwerte), kommt
-  der Zuwachs sofort dazu; sinkt sie, wird die Barriere darauf begrenzt.
+- **Neue Figur beginnt mit voller Barriere.** Steigt die volle Barriere später (neue Endwerte, z. B.
+  Ausrüstung bei offener Arena umgesteckt), füllt das nichts auf – das macht das Aufladen; so lässt
+  sich die Barriere nicht durch Umstecken sofort nachfüllen. Sinkt sie, wird die Barriere darauf
+  begrenzt.
 - **Was die Wartezeit nicht neu startet:** Treffer, die Unverwundbarkeit oder Funkenschild abfangen
   (sie erreichen `take_damage` nicht), und tödliche Treffer.
 - **Hitzestau, Letzter Funke, Rachefeuer** hören weiter auf jeden Treffer und bekommen den Anteil des
@@ -4303,3 +4308,8 @@ gleich der Vorher-Messung (Etappe 0).
   erscheint, Lebensleiste bleibt voll), nach 4 s ohne Treffer ist sie wieder da. Im Boss-Kampf eine
   tödliche Mechanik (z. B. Archivar) tötet trotz Barriere; Aufgeben im Pause-Menü beendet den Kampf
   wie bisher.
+
+Nachtrag nach dem zweiten `check.ps1`: Höhere volle Barriere füllt nicht mehr auf (nur der erste
+Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_player_vitals_barrier`
+(16/16), `test_boss_arena_barrier` (4/4), `test_dungeon_world_barrier` (3/3),
+`test_boss_arena_stats_life` (25/25) und `test_mechanic_hit` (7/7) einzeln gelaufen.

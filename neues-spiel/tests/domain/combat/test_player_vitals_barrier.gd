@@ -140,12 +140,13 @@ func test_the_life_fraction_counts_only_the_life() -> void:
 	assert_almost_eq(vitals.get_hp_fraction(), 0.8, CLOSE_ENOUGH)
 
 
-func test_a_higher_full_barrier_adds_the_difference_a_lower_one_cuts() -> void:
-	vitals.take_damage(30.0)
+func test_a_higher_full_barrier_fills_nothing_a_lower_one_cuts() -> void:
+	vitals.take_damage(10.0)
 
 	vitals.set_maximums(100.0, 60.0)
 
-	assert_eq(vitals.barrier, 30.0, "10 übrig plus 20 Zuwachs")
+	assert_eq(vitals.barrier, 30.0, "kein Auffüllen: Ausrüstung umstecken lädt nicht nach")
+	assert_eq(vitals.max_barrier, 60.0)
 
 	vitals.set_maximums(100.0, 20.0)
 

@@ -43,6 +43,8 @@ var _invulnerability_remaining_ms: float = 0.0
 var _barrier_config: BarrierConfig = null
 ## Wie lange die Barriere noch wartet, bis sie sich auflädt (Millisekunden).
 var _barrier_delay_remaining_ms: float = 0.0
+## Hat `set_maximums` die Barriere schon einmal gesetzt (beim ersten Mal ist sie voll)?
+var _has_barrier_maximum: bool = false
 
 
 ## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`).
@@ -92,14 +94,14 @@ func set_max_hp(new_max_hp: float) -> void:
 	hp = minf(hp, max_hp)
 
 
-## Neue Endwerte für Leben und Barriere: Das Leben wie `set_max_hp`. Steigt die volle Barriere,
-## kommt der Zuwachs sofort dazu (eine neue Figur beginnt so mit voller Barriere); sinkt sie, wird
-## die Barriere darauf begrenzt.
+## Neue Endwerte für Leben und Barriere: Das Leben wie `set_max_hp`. Beim ersten Aufruf ist die
+## Barriere voll (Beginn des Kampfes); danach füllt eine höhere volle Barriere nichts auf (das macht
+## das Aufladen), eine niedrigere begrenzt die Barriere darauf.
 func set_maximums(new_max_hp: float, new_max_barrier: float) -> void:
 	set_max_hp(new_max_hp)
-	var gained := maxf(0.0, new_max_barrier - max_barrier)
 	max_barrier = maxf(0.0, new_max_barrier)
-	barrier = clampf(barrier + gained, 0.0, max_barrier)
+	barrier = max_barrier if not _has_barrier_maximum else minf(barrier, max_barrier)
+	_has_barrier_maximum = true
 
 
 ## Die einzige Stelle, an der die Figur Leben zurückbekommt (PRD Fähigkeiten-Upgrades 10.3):

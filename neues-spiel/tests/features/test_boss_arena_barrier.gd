@@ -34,5 +34,26 @@ func test_giving_up_kills_the_figure_through_the_barrier() -> void:
 	assert_eq(arena.get_player_vitals().barrier, 300.0)
 
 
+# Die Arena lädt die Barriere mit der BarrierConfig aus boss_arena.tscn: nach 4000 ms Wartezeit
+# 25 % je Sekunde, also nach rund 8 s ohne Treffer wieder voll. Ohne Boss (Übungsziel) trifft
+# nichts die Figur; höchstens 10 s Frames.
+func test_the_barrier_recharges_in_the_arena() -> void:
+	use_base_stats({Stats.StatKey.BARRIER: 30.0})
+	var arena := build_arena()
+	var vitals := arena.get_player_vitals()
+	arena._damage_player(30.0)
+	assert_eq(vitals.barrier, 0.0)
+
+	var frames := ceili(10.0 / FRAME_S)
+	for frame in frames:
+		arena.run_frame_with_aim(FRAME_S, Vector2(900.0, 300.0))
+		if vitals.barrier >= 30.0:
+			break
+
+	assert_eq(vitals.barrier, 30.0)
+	assert_eq(vitals.hp, 100.0)
+	assert_not_null(player_combat_config_of(arena).barrier)
+
+
 func player_combat_config_of(arena: BossArena) -> PlayerCombatConfig:
 	return arena.player_combat_config
