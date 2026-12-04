@@ -95,6 +95,9 @@ var events: Array[GameEvent] = []
 var quality_rng := RandomNumberGenerator.new()
 ## Zufall der Würfe gefundener Relikte (PRD_Sockel_Praegen 4.2); Tests setzen einen festen Seed.
 var relic_rng := RandomNumberGenerator.new()
+## Zufall des Verderbens einer Rune (PRD Barriere/Schwarzglut/Verderben 6.2); Tests setzen einen
+## festen Seed.
+var corruption_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
 ## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
@@ -912,6 +915,36 @@ func dismantle_corrupted_rune(rune_instance_id: String) -> Outcome:
 	_replace_save_data(
 		save_data.with_holdings(dismantle_plan.holdings_after).with_meta_progression(
 			save_data.meta_progression.with_corrupted_runes(dismantle_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Ob sich diese Rune (Item-ID) verderben lässt, ohne zu würfeln (`RuneCorruption.check_corrupt`).
+func check_rune_corruption(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneCorruption.check_corrupt(save_data.holdings, rune_item_id, game_content)
+
+
+## Verdirbt eine Unterstützungs-Rune aus dem Besitz mit Schwarzglut (PRD Barriere/Schwarzglut/
+## Verderben 6.1): genau einer von fünf Ausgängen, nicht rückgängig zu machen. Erfolg: der
+## `RuneCorruptionPlan` (Ausgang und Instanz-ID der verderbten Rune, leer wenn sie zerbrach).
+func corrupt_rune(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := RuneCorruption.plan_corrupt(
+		save_data.holdings, get_corrupted_runes(), rune_item_id, game_content, corruption_rng
+	)
+	if not plan.is_ok:
+		return plan
+	var corruption_plan := plan as RuneCorruptionPlan
+	_replace_save_data(
+		save_data.with_holdings(corruption_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(corruption_plan.corrupted_runes_after)
 		)
 	)
 	_request_save()

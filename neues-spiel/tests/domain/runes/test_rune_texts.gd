@@ -90,6 +90,35 @@ func test_the_item_lines_of_a_rune_list_every_level_and_mark_its_own() -> void:
 	)
 
 
+func test_a_corrupted_piece_names_its_bonus_and_its_own_level() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 6.4, Etappe 6): „Verderbte Rune: <Name> (Stufe X) –
+	# <Bonus>“; ohne Bonus nur der Name des Items. Die Zeilen nennen nur die eigene Stufe.
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var with_bonus := CorruptedRune.create("corrupted-rune-0", &"pierce", 4, &"unleashed")
+	var plain := CorruptedRune.create("corrupted-rune-1", &"pierce", 4)
+
+	assert_eq(
+		RuneTexts.describe_corrupted_name(item, with_bonus, _content),
+		"Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt"
+	)
+	assert_eq(
+		RuneTexts.describe_corrupted_name(item, plain, _content),
+		"Verderbte Rune: Durchbohren (Stufe 4)"
+	)
+	assert_eq(RuneTexts.describe_corrupted_name(item, null, _content), item.display_name)
+	assert_eq(RuneTexts.find_bonus(with_bonus, _content).accent_color.a, 1.0)
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui),
+		(
+			[
+				"Unterstützungs-Rune · passt zu: Projektil",
+				"Stufe 4: durchschlägt 4 weitere Gegner" + _price_text(&"pierce", 4),
+			]
+			as Array[String]
+		)
+	)
+
+
 func test_the_skill_rune_says_what_it_is() -> void:
 	var item := _content.get_item("skill_rune_fireball") as RuneItemDef
 

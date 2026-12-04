@@ -53,7 +53,7 @@ func _with_piece_in_staff(
 	)
 	return save_data.with_meta_progression(
 		meta.with_staff_runes(meta.staff_runes.with_set(staff_id, rune_set)).with_corrupted_runes(
-			store.with_new_rune(rune_id, level, &"imbued", Element.Kind.FROST)
+			store.with_new_rune(rune_id, level, &"element_imprint", Element.Kind.FROST)
 		)
 	)
 
@@ -142,6 +142,29 @@ func test_data_that_does_not_match_the_piece_is_rejected() -> void:
 		ErrorCodes.SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE,
 		"corrupted-rune-0"
 	)
+
+
+func test_an_unknown_bonus_or_a_wrong_element_is_rejected() -> void:
+	# Neu (Etappe 6): Der Bonus muss in `RuneCorruptionConfig.bonuses` stehen, sein Element passen.
+	var save_data := _with_piece_in_staff(
+		SaveFixture.with_staff(SaveFixture.rich_save(), _content), &"burst", 4
+	)
+	var cases: Array[Dictionary] = [
+		{"bonus": "imbued", "bonus_element": "frost"},
+		{"bonus": "element_imprint", "bonus_element": "none"},
+		{"bonus": "unleashed", "bonus_element": "fire"},
+		{"bonus": "", "bonus_element": "fire"},
+	]
+	for broken: Dictionary in cases:
+		var document := save_data.to_dict()
+		document["meta_progression"]["corrupted_runes"]["runes"]["corrupted-rune-0"].merge(
+			broken, true
+		)
+		assert_rejected(
+			read_document(document, _content),
+			ErrorCodes.SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS,
+			"corrupted-rune-0"
+		)
 
 
 func test_a_socketed_piece_without_its_data_is_rejected() -> void:

@@ -11,6 +11,8 @@ extends Resource
 @export var drops: RuneDropConfig
 ## Schwarzglut: Item, Quellen und Zerlegen einer Rune (PRD Barriere/Schwarzglut/Verderben 5).
 @export var black_ember: BlackEmberConfig
+## Verderben: Kosten, Ausgänge und Zusatzboni (PRD Barriere/Schwarzglut/Verderben 6).
+@export var corruption: RuneCorruptionConfig
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -102,6 +104,11 @@ func validate() -> Array[String]:
 	else:
 		for ember_problem in black_ember.validate(self):
 			problems.append("black_ember: %s" % ember_problem)
+	if corruption == null:
+		problems.append("corruption fehlt.")
+	else:
+		for corruption_problem in corruption.validate(self):
+			problems.append("corruption: %s" % corruption_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

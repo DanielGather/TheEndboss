@@ -113,9 +113,19 @@ static func _check_relics(save_data: SaveData, game_content: GameContent) -> Out
 ## Die verderbten Runen passen zum Besitz (PRD Barriere/Schwarzglut/Verderben 6.6): Jedes Stück in
 ## einem Container und jede verderbte Rune in einem Runenplatz hat Daten unter ihrer Instanz-ID, mit
 ## derselben Rune und Stufe; kein Stück liegt an zwei Stellen, und seine Nummer liegt unter dem
-## Zähler. Daten ohne Stück lehnt die Prüfung nicht ab: Sie räumt `StaffRuneCleanup` auf.
+## Zähler. Daten ohne Stück lehnt die Prüfung nicht ab: Sie räumt `StaffRuneCleanup` auf. Jeder
+## Bonus steht in `RuneCorruptionConfig.bonuses` und sein Element passt
+## (SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS sonst; eine Kennung umbenennen braucht eine Migration).
 static func _check_corrupted_runes(save_data: SaveData, game_content: GameContent) -> Outcome:
 	var store := save_data.meta_progression.corrupted_runes
+	var corruption := game_content.runes.corruption if game_content.runes != null else null
+	for instance_id in store.runes:
+		var bonus_problem := _find_bonus_problem(store.runes[instance_id], corruption)
+		if not bonus_problem.is_empty():
+			return Outcome.failure(
+				ErrorCodes.SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS,
+				"meta_progression.corrupted_runes: " + bonus_problem
+			)
 	var placed: Dictionary[String, bool] = {}
 	for grid_entry in save_data.get_all_grid_entries():
 		var item := game_content.get_item(grid_entry.item_id) as CorruptedRuneItemDef
@@ -166,6 +176,21 @@ static func _find_corrupted_problem(
 	):
 		return "%s wurde nie vergeben." % instance_id
 	placed[instance_id] = true
+	return ""
+
+
+## Der Bonus eines Stücks steht in der Liste und sein Element passt dazu (`fits_element`); ohne
+## Bonus kein Element. Leer, wenn alles passt.
+static func _find_bonus_problem(rune: CorruptedRune, corruption: RuneCorruptionConfig) -> String:
+	if not rune.has_bonus():
+		if rune.bonus_element == Element.Kind.NONE:
+			return ""
+		return "%s hat ein Element ohne Bonus." % rune.instance_id
+	var bonus := corruption.get_bonus(rune.bonus_id) if corruption != null else null
+	if bonus == null:
+		return '%s hat einen unbekannten Bonus "%s".' % [rune.instance_id, rune.bonus_id]
+	if not bonus.fits_element(rune.bonus_element):
+		return "%s: Das Element passt nicht zum Bonus %s." % [rune.instance_id, rune.bonus_id]
 	return ""
 
 

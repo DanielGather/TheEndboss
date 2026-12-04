@@ -7,11 +7,17 @@ extends RefCounted
 
 
 ## Verschmilzt einmal Runen dieser Art (Item-ID). Erfolg ist ein `RuneMergePlan`. Fehlschlag, in
-## dieser Reihenfolge: RUNE_MERGE_NOT_POSSIBLE (keine Unterstützungs-Rune oder zu wenige),
+## dieser Reihenfolge: RUNE_MERGE_CORRUPTED (eine verderbte Rune, ein Einzelstück),
+## RUNE_MERGE_NOT_POSSIBLE (keine Unterstützungs-Rune oder zu wenige),
 ## RUNE_MERGE_TOP_LEVEL, RUNE_MERGE_MISSING_MATERIALS (die Barren fehlen) oder RUNE_MERGE_NO_SPACE.
 static func plan_merge(
 	holdings: ItemHoldings, rune_item_id: String, game_content: GameContent
 ) -> Outcome:
+	if game_content.get_item(rune_item_id) is CorruptedRuneItemDef:
+		return Outcome.failure(
+			ErrorCodes.RUNE_MERGE_CORRUPTED,
+			"Eine verderbte Rune ist ein Einzelstück und lässt sich nicht verschmelzen."
+		)
 	var item := game_content.get_item(rune_item_id) as RuneItemDef
 	var config := game_content.runes.config if game_content.runes != null else null
 	if (

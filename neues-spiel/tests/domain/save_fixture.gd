@@ -60,6 +60,32 @@ static func with_staff(save_data: SaveData, content: GameContent) -> SaveData:
 	)
 
 
+## Der Spielstand mit einer verderbten Rune (Einzelstück, PRD Barriere/Schwarzglut/Verderben 6.6)
+## unter der nächsten Instanz-ID (die erste ist "corrupted-rune-0") an der ersten freien Stelle im
+## Lager.
+static func with_corrupted_piece(
+	save_data: SaveData,
+	rune_id: StringName,
+	level: int,
+	content: GameContent,
+	bonus_id: StringName = &""
+) -> SaveData:
+	var store := save_data.meta_progression.corrupted_runes
+	var addition := save_data.holdings.add_equipment_to_storage(
+		CorruptedRuneItemDef.item_id_for(rune_id, level),
+		store.next_instance_id(),
+		ErrorCodes.GRID_NO_SPACE,
+		"",
+		content
+	)
+	assert(addition.is_ok, addition.message)
+	return save_data.with_holdings((addition as HoldingsAddition).holdings).with_meta_progression(
+		save_data.meta_progression.with_corrupted_runes(
+			store.with_new_rune(rune_id, level, bonus_id)
+		)
+	)
+
+
 ## Der Bestand mit diesen Materialien als Stapel (Menge je Item-ID), abgelegt wie Beute: erst in
 ## passende Taschen, dann im Lager. Ersetzt das alte Mengen-Inventar der Tests.
 static func holdings_with(

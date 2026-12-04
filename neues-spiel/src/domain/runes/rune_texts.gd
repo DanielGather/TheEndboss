@@ -111,10 +111,7 @@ static func build_item_lines(
 		lines.append(item.skill_rune.description)
 		return lines
 	var rune := item.support_rune
-	if rune.required_tags == 0:
-		lines.append(ui.support_kind_any_text)
-	else:
-		lines.append(ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)}))
+	lines.append(_describe_support_kind(rune, ui))
 	if skill != null and not fits_skill(rune, skill, game_content):
 		lines.append(describe_not_fitting(rune, skill, ui))
 	var config := game_content.runes.config
@@ -125,6 +122,47 @@ static func build_item_lines(
 		lines.append(ui.own_level_mark + line if level == item.level else line)
 	lines.append(ui.item_hint_format.format({"count": str(config.runes_per_merge)}))
 	return lines
+
+
+## Die Zeilen im Infokasten einer verderbten Rune (PRD Barriere/Schwarzglut/Verderben 6.6): wozu sie
+## passt und ihre Wirkung auf ihrer Stufe (ein Einzelstück verschmilzt nicht, deshalb nur diese).
+static func build_corrupted_item_lines(
+	item: CorruptedRuneItemDef, ui: RuneUiConfig
+) -> Array[String]:
+	return [
+		_describe_support_kind(item.support_rune, ui),
+		ui.level_line_format.format(
+			{"level": str(item.level), "text": describe_level(item.support_rune, item.level, ui)}
+		),
+	]
+
+
+## Der Name einer verderbten Rune: der des Items, mit Zusatzbonus nach
+## `RuneCorruptionConfig.bonus_name_format` („Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt“).
+## `piece` sind die Daten des Stücks (`null` = ohne Bonus).
+static func describe_corrupted_name(
+	item: CorruptedRuneItemDef, piece: CorruptedRune, game_content: GameContent
+) -> String:
+	var bonus := find_bonus(piece, game_content)
+	if bonus == null:
+		return item.display_name
+	return game_content.runes.corruption.bonus_name_format.format(
+		{"name": item.display_name, "bonus": bonus.display_name}
+	)
+
+
+## Der Zusatzbonus dieses Stücks, oder `null` (kein Stück, kein Bonus oder unbekannt).
+static func find_bonus(piece: CorruptedRune, game_content: GameContent) -> CorruptionBonusDef:
+	var corruption := game_content.runes.corruption
+	if piece == null or not piece.has_bonus() or corruption == null:
+		return null
+	return corruption.get_bonus(piece.bonus_id)
+
+
+static func _describe_support_kind(rune: SupportRuneDef, ui: RuneUiConfig) -> String:
+	if rune.required_tags == 0:
+		return ui.support_kind_any_text
+	return ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)})
 
 
 ## Der Satz, was der Stab gerade tut: Geschosse, Durchschlag, Abklingzeit. `stats` sind die

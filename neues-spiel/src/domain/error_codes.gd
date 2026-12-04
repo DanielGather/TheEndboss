@@ -49,6 +49,15 @@ const RUNE_MERGE_NOT_POSSIBLE: String = "RUNE_MERGE_NOT_POSSIBLE"
 const RUNE_MERGE_TOP_LEVEL: String = "RUNE_MERGE_TOP_LEVEL"
 const RUNE_MERGE_MISSING_MATERIALS: String = "RUNE_MERGE_MISSING_MATERIALS"
 const RUNE_MERGE_NO_SPACE: String = "RUNE_MERGE_NO_SPACE"
+## Eine verderbte Rune ist ein Einzelstück und lässt sich nicht verschmelzen (PRD
+## Barriere/Schwarzglut/Verderben 6.1).
+const RUNE_MERGE_CORRUPTED: String = "RUNE_MERGE_CORRUPTED"
+# Rune verderben (PRD Barriere/Schwarzglut/Verderben 6.1): schon verderbt, keine
+# Unterstützungs-Rune, keine Schwarzglut, kein freies Feld für das Einzelstück.
+const RUNE_ALREADY_CORRUPTED: String = "RUNE_ALREADY_CORRUPTED"
+const RUNE_CORRUPT_NOT_SUPPORT: String = "RUNE_CORRUPT_NOT_SUPPORT"
+const RUNE_CORRUPT_NO_CURRENCY: String = "RUNE_CORRUPT_NO_CURRENCY"
+const RUNE_CORRUPT_NO_SPACE: String = "RUNE_CORRUPT_NO_SPACE"
 # Rune zerlegen (PRD Barriere/Schwarzglut/Verderben 5.1): keine Unterstützungs-Rune im Besitz,
 # Stufe zu niedrig, kein Platz für die Schwarzglut.
 const RUNE_DISMANTLE_NOT_POSSIBLE: String = "RUNE_DISMANTLE_NOT_POSSIBLE"
@@ -64,6 +73,9 @@ const SAVE_INVALID_CORRUPTED_RUNES: String = "SAVE_INVALID_CORRUPTED_RUNES"
 ## Eine verderbte Rune im Lager oder in einem Runenplatz passt nicht zu ihren Daten (keine, andere
 ## Rune oder Stufe, an zwei Stellen, Instanz-ID nie vergeben).
 const SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE: String = "SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE"
+## Eine verderbte Rune im Spielstand hat einen unbekannten Zusatzbonus oder ein Element, das nicht
+## zu ihrem Bonus passt.
+const SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS: String = "SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"
