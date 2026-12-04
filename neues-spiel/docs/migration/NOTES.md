@@ -3209,3 +3209,118 @@ Fähigkeitsleiste, `AbilityInfo.from_fireball`, `SkillDamagePanel` (Etappe 5); Q
 Nachreichen (Etappe 5); Optik/Töne (Etappe 6); Seiten „Elemente und Zustände“/„Element“ sagen noch
 „alles ist Feuer“ (spätestens Etappe 10). `DungeonFireball` liest weiter die Feuerball-Talente: Mit
 dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts bewirkt (Etappe 5).
+
+### Etappe 4: Pulsschlag: Config, Domain für Dungeon und Arena, Fertigkeits-Rune, Krit-Flag am Puls (03.12.2026)
+
+**Fertig:**
+
+- **Umbau vorab (eigener Commit, kein geändertes Verhalten): „Wurf ohne Flug“** als gemeinsame
+  Schnittstelle. `InstantStartSpell` (Dungeon, Unterklasse von `StartSpell`): `strike(…)`, Blinkfeuer,
+  Seelenernte je Kill, Zuordnen der Treffer (Quelle, Element, Zustandsstärke). `InstantArenaSpell`
+  (Arena, Unterklasse von `ArenaSpell`): `strike(…)`, Abklingzeit mit Salve, Blinkfeuer, Seelenernte
+  je Treffer, Ausgangspunkt `get_origin` (Stabspitze oder Mitte der Figur). `SpellImpact` ersetzt
+  `ChainLightningLink`. `DungeonSpellcaster` und `PlayerSpellcaster` unterscheiden nur noch
+  „fliegt“ (Feuerball) und „ohne Flug“; welcher Zauber, wählt je ein `match` an einer Stelle. Der
+  Kettenblitz erbt beides; seine Tests liefen unverändert grün.
+- `DungeonAbility.Id.PULSE` (am Ende, Wert 8), `AbilityHit.SOURCE_PULSE = &"pulse"` (zugleich ID der
+  Fertigkeits-Rune und künftiger Schlüssel des Talentbaums), Eintrag in `START_SPELL_SOURCES`.
+- `PulseConfig` (`src/config/dungeon/`, erweitert `AbilityDef`) + `pulse_config.tres` mit den
+  Startwerten aus 5.2: Schaden in der Mitte 1,3 × Angriffsschaden, 1100 ms, Radius 150, am Rand 50 %;
+  Tags Feuer + Fläche, Lebensraub-Koeffizient 1. Hängt an `DungeonAbilitiesConfig.pulse`.
+- Domain: `PulseWave` (Verteilung Mitte → Rand, gleich für Dungeon und Arena), `PulseStartSpell`
+  (Dungeon: pulst nur mit einem Gegner im Kreis, trifft jeden darin; `get_last_pulse` liefert den
+  Puls als `AreaPulse` für die Optik in Etappe 6), `PulseArenaSpell` (Arena: Kreis um die Mitte der
+  Figur, der Boss muss hineinragen).
+- **Krit-Flag am Puls:** Ein Puls würfelt seinen Krit einmal; alle seine Treffer tragen das Flag (für
+  Schock, Krit-Glut, Krit-Zahlen). `AreaPulseAbility` (Feuerwelle, Flammenmantel) bleibt, wie sie
+  ist – ihre Treffer tragen weiter kein Flag.
+- **Radius mit Wirkungsbereich:** `EffectiveAbilityStats.area_factor` (aus `AbilityStats.compute`:
+  Wirkungsbereich + Flächen-Zuschläge, `AbilityCharacterStats.get_area_factor`) und
+  `BossFireballBoost.area_factor` (Runen/Schlüsselknoten + Wirkungsbereich). Der Feuerball liest
+  beide nicht. Mit dem Pulsschlag kommt die Karte „Weite Flammen“ in die Auswahl (Tag Fläche) und
+  vergrößert ihn (Test über den echten Weg der Welt).
+- Fertigkeits-Rune „Pulsschlag“ im `rune_catalog.tres` (Akzent tiefes Glutrot `#C71F1A`, Regel 14;
+  deutlich anders als das Orange des Feuerballs und das Gelb des Kettenblitzes), Bild
+  `skill_rune_pulse.png` (gebacken mit `tools/bake_item_icons.gd` in einen Temp-Ordner, neue Glyphe
+  „Kern mit zwei Wellen“; nur dieses PNG übernommen). Keine Quelle (Etappe 5), nur der Dev-Geber.
+- Kills je Zauber: Boss-Kampf und Dungeon buchen auf `pulse` (Test im Boss-Kampf).
+- Nebenbei nötig: `RelicVisualConfig.ability_names` („Pulsschlag“), `AbilityUpgradeOption._scope_of`.
+- Tests neu: `test_pulse_config.gd` (5), `test_pulse_start_spell.gd` (9: nur mit Gegner im Kreis,
+  großer Gegner mit Rand im Kreis, Radius mit Wirkungsbereich und mit Flächen-Zuschlag, Schaden in
+  der Mitte/halbem Radius/am Rand aus der Config, ein Krit-Wurf je Puls über 40 Pulse, Element und
+  Quelle, Blinkfeuer, letzter Puls), `test_pulse_arena_spell.gd` (9: Boss muss hineinragen, voller
+  Schaden bei Berührung, Adds, ein Krit-Wurf, Mitte der Figur statt Stabspitze, Radius, Käfigwand,
+  Abklingzeit, Feuer, Blinkfeuer); dazu in `test_player_spellcaster.gd` (Puls trifft im nächsten
+  Frame um die Figur, nie ein Fehlschuss; Rune im Stab → `PulseArenaSpell`, Kills für `pulse`),
+  `test_dungeon_world_start_spell.gd` (Lauf mit der Rune: kein Feuerball, der Puls trifft; „Weite
+  Flammen“ vergrößert den Radius), `test_upgrade_roller_start_spell.gd` (Flächen-Karten mit dem
+  Pulsschlag, nicht mit dem Kettenblitz), `test_rune_catalog.gd`, `test_dungeon_ability.gd`;
+  angepasst: Zahl der IDs (9), Zahl der Runen-Bilder und Dev-Geber-Knöpfe, `HIT_SOURCES`, Fixtures.
+- Der Logik-Commit allein läuft nicht: `get_ability_tags()` braucht `pulse` aus der `.tres` des
+  folgenden Commits (Regel 7 trennt beide, wie in Etappe 3).
+
+**Bewusst anders als im PRD:**
+
+- **Takt nicht über `AreaPulseAbility`** (PRD 5.2: „Nutzt `AreaPulseAbility` als Takt“), sondern
+  über den Takt jedes Start-Zaubers (`StartSpell.auto_cast` im Dungeon, `InstantArenaSpell` in der
+  Arena). Nur so gelten Salve, Krit-Glut, Abklingzeit-Anzeige und Cast-Animation wie bei Feuerball
+  und Kettenblitz; `AreaPulseAbility` bliebe sonst ein zweiter, eigener Takt.
+- Eigenes Feld `base_radius_px`; `base_range_px` aus `AbilityDef` liest der Pulsschlag nicht (in der
+  `.tres` auf 150 gesetzt, damit nichts Falsches dasteht). Die Zielsuche des Dungeons ist der
+  (wachsende) Radius selbst, derselbe Test wie der Treffer.
+- Die gemeinsame Schnittstelle heißt `strike(…)` (Wurf ohne Flug), nicht
+  `advance(delta_ms, origin, enemies, stats, rng)`: Ein Wurf hat zwei Schritte (Entscheidung,
+  Freigabe durch die Cast-Animation), wie seit Etappe 2.
+- Keine Optik, keine Töne (Etappe 6): Der Puls ist unsichtbar, man sieht nur Schadenszahlen.
+  Fähigkeitsleiste und Fähigkeitsliste zeigen weiter den Feuerball (Etappe 5).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Abstand für den Abfall zum Rand:** vom nächsten Punkt des Ziels (Rand seines Trefferkreises),
+  nicht von seiner Mitte. Ein Gegner oder Boss, der die Figur berührt, nimmt den vollen Schaden; einer,
+  der gerade noch hineinragt, 50 %. Von der Mitte gemessen bekäme ein großer Boss nie den vollen
+  Schaden.
+- **Boss-Kampf mit demselben Radius 150** wie im Dungeon (PRD „derselbe Kreis“): Man muss nah an den
+  Boss. Ob das gegen Nahkampf-Angriffe der Bosse spielbar ist, zeigt erst der Spieltest; ein eigenes
+  `arena_radius_px` wie beim Kettenblitz wäre ein Feld mehr.
+- Der Puls geht in der Arena von der **Mitte der Figur** aus (nicht von der Stabspitze), der
+  Zielpunkt der Maus zählt nicht. Er verfehlt nie (kein Fehlschuss: der Warlock heilt sich nie an ihm).
+  Jeder Einschlag ist ein Treffer (voller Lebensraub), sein Punkt liegt auf dem Rand des Ziels zur
+  Figur hin.
+- **Käfig des Seelenhirten:** Sitzt die Figur darin, trifft der Puls nur die Käfigwand, und nur, wenn
+  sie im Radius liegt (der Abstand zur Wand zählt für den Abfall); durch die Wand trifft er nichts.
+  Von außen trifft er einen Käfig nie.
+- Ein **leerer Puls** (zum Einschlag niemand mehr im Kreis) verbraucht keinen Wurf des Blinkfeuers;
+  die Abklingzeit läuft trotzdem.
+- **Lebensraub-Koeffizient 1** (wie Feuerball und Kettenblitz; die Feuerwelle hat 0,3): Wer
+  Pulsschlag spielt, steht im Nahkampf, Lebensraub ist sein Ausgleich (PRD 5.2). In großen Horden
+  heilt jeder Puls an vielen Gegnern – im Spieltest beobachten, ggf. senken.
+- **Blinkfeuer:** Die nächsten Pulse nach einem Blink sind ganz kritisch. **Seelenernte:** im Dungeon
+  je Kill, in der Arena je Treffer (bis zu ein Stapel je Ziel im Puls).
+- Über das Tag Fläche wirken die Flächen-Teile des Passivbaums (z. B. Aschenmeer-Bonus,
+  Scharfschütze-Preis −16 %) und die Flächen-Karten des Laufs; einzeln getestet ist nur „Weite
+  Flammen“ (Radius) und der Flächen-Zuschlag allgemein.
+- Symbol der Fähigkeit „💥“ (`AbilityDef.icon`), Bild der Rune: roter Stein mit Kern und zwei Ringen.
+
+**Simulationswerte:** unverändert (Simulation und `PlayerPower` messen weiter den Feuerball, A5).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber → „[Rune] … Pulsschlag“; im Runen-Fenster die Fertigkeits-Rune aus dem
+   Stab nehmen und den Pulsschlag einsetzen (Bild: roter Stein mit hellem Kern und zwei Ringen).
+   Projektil-Runen sind im Stab inaktiv, Schwere Glut/Schnellfeuer wirken.
+2. Dungeon-Lauf: Es fliegen keine Feuerbälle. Sobald ein Gegner nah an der Figur ist (etwa 150),
+   bekommen alle Gegner im Umkreis etwa alle 1,1 s orange Schadenszahlen; Gegner direkt an der Figur
+   deutlich mehr als am Rand. Ist ein Puls kritisch, sind alle seine Zahlen kritisch. **Der Puls
+   selbst ist noch unsichtbar** (Etappe 6); die Fähigkeitsliste zeigt noch „Feuerball“ (Etappe 5).
+   Mit der Karte „Weite Flammen“ reicht er weiter. Leben und Lebensraub im Nahkampf beobachten.
+3. Boss-Kampf (Übungsziel oder Warlock): linke Maustaste halten – Zahlen gibt es nur, wenn der Boss in
+   den Kreis um die Figur ragt; weit weg passiert nichts, der Warlock heilt sich nie. Der Boss brennt
+   (Feuer). Seelenhirte: im Käfig trifft der Puls die Wand nur, wenn sie nah genug ist.
+4. Mit einer Frost-/Blitz-Wechsel-Rune wird der Puls Frost bzw. Blitz (Zahlenfarbe).
+
+**Offen für die nächsten Etappen:** Fähigkeitsleiste, `AbilityInfo`, `SkillDamagePanel`, Anzeige
+„wirkt nicht mit …“ (Etappe 5); Quelle der Rune (Deathknight) und Nachreichen (Etappe 5); Optik und
+Töne (Etappe 6, `PulseStartSpell.get_last_pulse`; für die Arena fehlt noch ein Weg, den Puls an die
+Ansicht zu geben); Regeln-Fenster und Enzyklopädie (Etappe 10). Die Seiten „Elemente und Zustände“
+und „Element“ sagen weiter „alles ist Feuer“ (spätestens Etappe 10).
