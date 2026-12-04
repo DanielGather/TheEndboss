@@ -4882,8 +4882,9 @@ Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
   `test_item_grid_board_corrupted_runes.gd` (2: Bonus-Zeile in der Farbe, ohne Bonus keine).
   Angepasst: `test_save_corrupted_runes.gd` nutzt statt der erfundenen Kennung `imbued` den echten
   Bonus `element_imprint`. `SaveFixture.with_corrupted_piece` als gemeinsame Hilfe.
-- Tests vor dem Code geschrieben; ein eigener roter Lauf fehlt wie in Etappe 5 (die neuen Klassen
-  hätten nur Parse-Fehler gebracht). Volle Testsuite (`tools/check.ps1`): 10338 Tests, 10332 grün,
+- Reihenfolge ehrlich: Config, Domain, `GameState` und Fenster entstanden jeweils kurz vor ihren
+  Tests, nicht nach einem roten Lauf. Nachgeholt: Ohne die Prüfung `RUNE_MERGE_CORRUPTED` in
+  `RuneMerge` wird `test_rune_corruption.gd` rot (1 von 14), mit ihr grün. Volle Testsuite (`tools/check.ps1`): 10338 Tests, 10332 grün,
   4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490
   und 0,171); gdformat und gdlint sauber.
 
@@ -4911,9 +4912,14 @@ Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
   Spielstand-Migration (steht am Feld `CorruptionBonusDef.id`).
 - **Umformung** kann jede andere Unterstützungs-Rune ergeben, auch eine, die zur Fertigkeit des
   Stabs nicht passt (der Stab ist beim Verderben unbekannt).
-- **Akzentfarben der 15 Boni** (Regel 14), z. B. Entfesselt Orangerot, Elementgeprägt Türkis,
-  Goldader Gold, Aderlass Dunkelrot, Instabil Violett, Leitrune Grün; alle verschieden (Test).
-  Text in diesen Farben steht bisher nur im Infokasten des Lagers auf dunklem Grund.
+- **Akzentfarben der 15 Boni** (Regel 14, Kontrastregel aus `ui-ux-pro-max`): z. B. Entfesselt
+  Orange, Gnadenstoß Rot, Blutquell Rosa, Aderlass Magenta (bewusst nicht Dunkelrot wie die
+  Schwarzglut), Elementgeprägt Türkis, Goldader Gold, Instabil Violett, Leitrune Grün. Jede hat
+  mindestens 4,5 : 1 zum Hintergrund des Infokastens (kleinster Wert rund 6 : 1) und liegt deutlich
+  von den anderen weg (Test wie bei den Rahmen-Typen).
+- Ein Stück in einer Tasche (Erzbeutel) erscheint ebenfalls in „Rune wählen“:
+  `ItemHoldings.get_all_entries()` liest aktives Raster, Lager und alle Taschen (im Code geprüft,
+  kein eigener Fenster-Test).
 
 **Erwartete Simulationswerte:** unverändert (Boni ohne Wirkung; Referenzfiguren und Simulationen
 kennen keine verderbten Runen).

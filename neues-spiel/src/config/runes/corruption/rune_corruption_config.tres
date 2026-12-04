@@ -8,14 +8,14 @@ script = ExtResource("2_bonus")
 id = &"unleashed"
 display_name = "Entfesselt"
 description = "Die Rune hat keinen Preis mehr (Schaden, Abklingzeit, Radius, Tempo)."
-accent_color = Color(1, 0.45, 0.2, 1)
+accent_color = Color(1, 0.45, 0.1, 1)
 
 [sub_resource type="Resource" id="bonus_element_imprint"]
 script = ExtResource("2_bonus")
 id = &"element_imprint"
 display_name = "Elementgeprägt"
 description = "20 % des Treffers kommen zusätzlich als Schaden eines zweiten Elements, das beim Verderben gewürfelt wird, und legen dessen Zustand auf."
-accent_color = Color(0.3, 0.85, 0.9, 1)
+accent_color = Color(0.2, 0.9, 0.85, 1)
 rolled_elements = Array[int]([1, 2, 3])
 
 [sub_resource type="Resource" id="bonus_afterburner"]
@@ -23,21 +23,21 @@ script = ExtResource("2_bonus")
 id = &"afterburner"
 display_name = "Nachbrenner"
 description = "Zustände dieses Zaubers halten 50 % länger."
-accent_color = Color(1, 0.65, 0.15, 1)
+accent_color = Color(1, 0.72, 0.45, 1)
 
 [sub_resource type="Resource" id="bonus_coup_de_grace"]
 script = ExtResource("2_bonus")
 id = &"coup_de_grace"
 display_name = "Gnadenstoß"
 description = "Gegner unter 10 % Leben sterben beim Treffer sofort. Gegen Bosse stattdessen +30 % Schaden, solange sie unter 10 % sind."
-accent_color = Color(0.85, 0.15, 0.25, 1)
+accent_color = Color(1, 0.25, 0.25, 1)
 
 [sub_resource type="Resource" id="bonus_first_strike"]
 script = ExtResource("2_bonus")
 id = &"first_strike"
 display_name = "Erstschlag"
 description = "+40 % Schaden gegen Gegner mit vollem Leben."
-accent_color = Color(1, 0.92, 0.6, 1)
+accent_color = Color(1, 0.97, 0.75, 1)
 
 [sub_resource type="Resource" id="bonus_big_game_hunter"]
 script = ExtResource("2_bonus")
@@ -51,28 +51,28 @@ script = ExtResource("2_bonus")
 id = &"shield_spark"
 display_name = "Schildfunke"
 description = "Ein Kill gibt 2 % deiner vollen Barriere zurück, höchstens fünfmal je Sekunde. Im Boss-Kampf zählt jeder Krit. Ohne Barriere wirkt er nicht."
-accent_color = Color(0.45, 0.75, 1, 1)
+accent_color = Color(0.4, 0.65, 1, 1)
 
 [sub_resource type="Resource" id="bonus_blood_spring"]
 script = ExtResource("2_bonus")
 id = &"blood_spring"
 display_name = "Blutquell"
 description = "Ein Kill heilt 1 % deines maximalen Lebens, höchstens fünfmal je Sekunde. Im Boss-Kampf zählt jeder Krit."
-accent_color = Color(0.95, 0.35, 0.45, 1)
+accent_color = Color(1, 0.45, 0.65, 1)
 
 [sub_resource type="Resource" id="bonus_gold_vein"]
 script = ExtResource("2_bonus")
 id = &"gold_vein"
 display_name = "Goldader"
 description = "Krits dieses Zaubers lassen mit 5 % Chance eine Gold-Kugel fallen. Nur im Dungeon."
-accent_color = Color(1, 0.8, 0.2, 1)
+accent_color = Color(1, 0.85, 0.1, 1)
 
 [sub_resource type="Resource" id="bonus_bloodletting"]
 script = ExtResource("2_bonus")
 id = &"bloodletting"
 display_name = "Aderlass"
 description = "Die Rune wirkt eine Stufe höher. Jeder Wurf kostet 1 % deines maximalen Lebens (nie tödlich; die Barriere zahlt nicht)."
-accent_color = Color(0.7, 0.05, 0.1, 1)
+accent_color = Color(1, 0.2, 0.75, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_unstable"]
@@ -80,7 +80,7 @@ script = ExtResource("2_bonus")
 id = &"unstable"
 display_name = "Instabil"
 description = "15 % der Würfe kommen doppelt, 10 % fallen aus."
-accent_color = Color(0.7, 0.4, 1, 1)
+accent_color = Color(0.65, 0.45, 1, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_glass_core"]
@@ -88,7 +88,7 @@ script = ExtResource("2_bonus")
 id = &"glass_core"
 display_name = "Glaskern"
 description = "Wirkung und Preis der Rune zählen doppelt. Du nimmst 15 % mehr Schaden."
-accent_color = Color(0.75, 0.95, 1, 1)
+accent_color = Color(0.7, 1, 1, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_loner"]
@@ -96,7 +96,7 @@ script = ExtResource("2_bonus")
 id = &"loner"
 display_name = "Einzelgängerin"
 description = "Wirkt zwei Stufen höher, wenn sie die einzige Unterstützungs-Rune im Stab ist (eine Leitrune zählt als Rune); sonst eine Stufe niedriger (mindestens 1)."
-accent_color = Color(0.75, 0.75, 0.85, 1)
+accent_color = Color(0.7, 0.7, 0.75, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_guide_rune"]
@@ -104,7 +104,7 @@ script = ExtResource("2_bonus")
 id = &"guide_rune"
 display_name = "Leitrune"
 description = "Sie wirkt selbst nicht. Die Rune im Platz rechts daneben wirkt eine Stufe höher. Im letzten Platz tut sie nichts."
-accent_color = Color(0.4, 0.9, 0.5, 1)
+accent_color = Color(0.35, 0.95, 0.4, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_voracious"]
@@ -112,7 +112,7 @@ script = ExtResource("2_bonus")
 id = &"voracious"
 display_name = "Gefräßig"
 description = "Sie belegt zwei Plätze und wirkt wie zwei Kopien (Wirkung und Preis doppelt)."
-accent_color = Color(0.65, 0.8, 0.15, 1)
+accent_color = Color(0.7, 0.85, 0.1, 1)
 is_double_edged = true
 
 [resource]

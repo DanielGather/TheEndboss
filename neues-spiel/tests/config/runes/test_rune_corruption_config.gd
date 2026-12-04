@@ -67,13 +67,31 @@ func test_there_are_nine_common_and_six_double_edged_bonuses() -> void:
 	assert_eq(double_edged, DOUBLE_EDGED_IDS)
 
 
-func test_every_bonus_has_its_own_accent_color() -> void:
-	var seen: Dictionary[Color, StringName] = {}
-	for bonus in _config().bonuses:
-		assert_false(
-			seen.has(bonus.accent_color), "%s wie %s" % [bonus.id, seen.get(bonus.accent_color)]
-		)
-		seen[bonus.accent_color] = bonus.id
+func test_every_bonus_color_is_readable_and_differs_from_the_others() -> void:
+	# Regel 14: Die Bonus-Zeile im Infokasten steht in der Akzentfarbe, also mindestens 4,5 : 1 zum
+	# Hintergrund des Infokastens; die Farben liegen deutlich auseinander (wie bei den Rahmen-Typen).
+	var theme := load("res://src/ui/theme.tres") as Theme
+	var background := (theme.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat).bg_color
+	var bonuses := _config().bonuses
+	for index in bonuses.size():
+		var bonus := bonuses[index]
+		assert_gte(_contrast(bonus.accent_color, background), 4.5, String(bonus.id))
+		for other: CorruptionBonusDef in bonuses.slice(index + 1):
+			var difference := Vector3(
+				bonus.accent_color.r - other.accent_color.r,
+				bonus.accent_color.g - other.accent_color.g,
+				bonus.accent_color.b - other.accent_color.b
+			)
+			assert_gt(difference.length(), 0.2, "%s und %s" % [bonus.id, other.id])
+
+
+func _contrast(first: Color, second: Color) -> float:
+	var first_luminance := first.srgb_to_linear().get_luminance()
+	var second_luminance := second.srgb_to_linear().get_luminance()
+	return (
+		(maxf(first_luminance, second_luminance) + 0.05)
+		/ (minf(first_luminance, second_luminance) + 0.05)
+	)
 
 
 func test_only_the_element_imprint_rolls_an_element() -> void:
