@@ -2887,3 +2887,94 @@ Unterschiede zur Vorher-Tabelle:
 - Einstellungen → „Blitzen verringern“ an, **neuer Lauf**, dann per F7 Schock und Brand auf alle:
   Schock zuckt und springt nur noch ruhig (etwa dreimal je Sekunde), kaum Aufhellen; Brand flackert
   schwächer. Ohne die Einstellung wie bisher.
+
+## Zauber: Kettenblitz und Pulsschlag, neue Runen (PRD_Zauber_Kettenblitz_Pulsschlag, Build-Vielfalt Teil 2, ab 03.12.2026)
+
+### Etappe 0: Tabelle 4.4 am Code geprüft, Kunstwerk-Effekte, Erstsiege (03.12.2026)
+
+**Stand:** nur gelesen und geprüft, kein Code geändert. Die Tabelle unten ist der **Ist-Stand** (was
+heute mit dem Feuerball verdrahtet ist) und das **Ziel** für Kettenblitz und Pulsschlag; „Ziel“
+heißt: Die Etappen 2 bis 5 müssen es bauen, heute wirkt es nur, weil es nur den Feuerball gibt.
+
+**Tabelle 4.4, Zeile für Zeile am Code:**
+
+| Bestand | Ist-Stand im Code | Feuerball | Kettenblitz | Pulsschlag |
+|---|---|---|---|---|
+| Runen mit Tag Projektil (Mehrfachprojektile, Durchbohren, Feuerring, Glutbersten, Schnelle Geschosse) | `required_tags = 1` (Projektil) im `rune_catalog.tres` | ja | nein | nein |
+| Schwere Glut, Schnellfeuer, Wechsel-Runen | `required_tags = 0`; Schaden/Abklingzeit über `DamageBonusEffect`/`CooldownReductionEffect` | ja | ja | ja |
+| Stab Salve | `CastPattern` sitzt in `FireballAutoCast` (Dungeon) und `BossFireballVolley` (Arena) | ja | Ziel (Etappe 2/3: in den Start-Zauber heben) | Ziel |
+| Stab Brennglas | `FocusedProjectilesEffect`, bündelt nur zusätzliche Geschosse | ja | nein | nein |
+| Stäbe Lehrmeister, Resonanz, Blutpakt, Runengeflecht | wirken auf Runen-Stufen und Preise (`StaffLoadout`), zauberunabhängig | ja | ja | ja |
+| Stab Seelenernte | Stapel in `SoulHarvestStacks`, gezählt in `DungeonFireballShots`/`BossFireballVolley`; im Boss-Kampf je **Treffer** | ja | Ziel; Achtung: je Treffer zählt jeder Sprung | Ziel; zählt jeden Gegner im Puls |
+| Schlüsselknoten Blinkfeuer | `BlinkCritShots` in `BossFireballVolley` (Arena) bzw. im Feuerball des Dungeons | ja | Ziel: die 2 Würfe nach einem Blink | Ziel: die 2 Pulse |
+| Schlüsselknoten Scharfschütze | **+16 % Geschosse, −16 % Flächen und Auren** | Bonus ja | weder Bonus noch Preis (weder Projektil noch Fläche) | **nur der Preis (−16 %)** |
+| Schlüsselknoten Windglut | +30 % Geschosstempo | ja | nein | nein |
+| Schlüsselknoten Aschenmeer | **+25 % Schaden, +15 % Radius mit Flächen und Auren, −20 % Geschosse** | **nur der Preis (−20 %)** | weder noch | Bonus ja |
+| Flächen-Cluster des Passivbaums | Tag Fläche/Aura | nein | nein | ja |
+| Feuerball-Talente | `get_mastery_effects(SOURCE_FIREBALL)` | ja | nein (PRD 6) | nein (PRD 6) |
+| Karten mit `Scope.FIREBALL` | | ja | nicht angeboten | nicht angeboten |
+| Karten Feuerwelle, Flammenmantel, Meteorschauer, Verschmelzungen | eigene Fähigkeiten, rechnen aus den Endwerten | ja | ja | ja |
+| Funkenseelen, Phönixasche (Lauf-Upgrades) | Schaden aus `_compute_fireball_stats().damage_per_hit`, also **mit** Feuerball-Talenten und Projektil-Runen-Preisen | ja | Ziel: Basis wird der Treffer-Schaden des Start-Zaubers (Etappe 2) | wie Kettenblitz |
+| Relikte Zwillingsdocht, Spiegelscherbe | im Feuerball-Code | ja | nein | nein |
+
+Gegenüber dem PRD korrigiert: Scharfschütze und Aschenmeer haben einen **Preis**, der den anderen
+Zauber trifft. Das ist gewollt (Schlüsselknoten sind Entscheidungen), muss aber in der Anzeige
+„wirkt nicht mit …“ (Etappe 5) getrennt stehen: „Bonus wirkt nicht mit Pulsschlag, Preis schon“.
+
+**Die 16 Kunstwerk-Effekte** (Auslöser, Schadensbasis, wo verdrahtet). `on_hits`/`on_deaths` von
+`ArtworkActives` ruft **nur der Dungeon** (so entschieden, Kommentar in `artwork_actives.gd`);
+Effekte mit diesen Auslösern wirken im Boss-Kampf heute nicht – unabhängig vom Zauber.
+
+| Effekt | Auslöser | Schadensbasis | Dungeon / Arena | Feuerball | Kettenblitz | Pulsschlag |
+|---|---|---|---|---|---|---|
+| Zwillingsfeuer | jeder n-te **Schuss** | eigenes Geschoss | beide | ja | nein (Geschoss) | nein |
+| Glutkern | jeder n-te **Feuerball** explodiert | Geschoss | beide | ja | nein (Geschoss) | nein |
+| Spiegelbild | Blink, schießt **jeden Feuerball** mit | Geschoss | beide | ja | nein (Geschoss) | nein |
+| Krit-Glut | jeder kritische **Treffer** | – (verkürzt Abklingzeiten) | beide | ja | ja | ja |
+| Schmelzpunkt | jeder **Treffer** je Ziel | Faktor auf jeden Treffer | beide | ja | ja (jeder Sprung stapelt) | ja |
+| Hitzestau | Zeit ohne Schaden | Faktor auf jeden Treffer | beide | ja | ja | ja |
+| Letzter Funke | Leben unter Schwelle | jeder Treffer kritisch (`crit_damage` der Endwerte) | beide | ja | ja | ja |
+| Funkenschild | Treffer gegen die Figur | – | beide | ja | ja | ja |
+| Phönixfeder | Tod der Figur | Explosion aus `attack_damage` | beide | ja | ja | ja |
+| Glutorbit | Zeit | Anteil am Treffer-Schaden (Arena: `attack_damage`) | beide | ja | ja | ja |
+| Rachefeuer | Leben unter Schwellen | wie Glutorbit | beide | ja | ja | ja |
+| Phasenglut | Blink | wie Glutorbit | beide | ja | ja | ja |
+| Feuernova | jeder n-te **Kill** (alle Quellen) | wie Glutorbit | nur Dungeon | ja | ja | ja |
+| Glutherz | **Kill** (alle Quellen) | – (heilt) | nur Dungeon | ja | ja | ja |
+| Glutsprung | **Kill durch den Feuerball** (filtert `SOURCE_FIREBALL`) | Anteil am Treffer-Schaden | nur Dungeon | ja | Ziel: Kill des Start-Zaubers (A7) | wie Kettenblitz |
+| Aschenwirbel | erster **Treffer des Feuerballs** (filtert `SOURCE_FIREBALL`) | – (zieht) | nur Dungeon | ja | Ziel: Treffer des Start-Zaubers (A7) | wie Kettenblitz |
+
+Regel daraus (A7): Was an einem **Treffer** oder **Kill** hängt, gilt für jeden Start-Zauber; was am
+**Geschoss** hängt (Zwillingsfeuer, Glutkern, Spiegelbild), nur für den Feuerball. Glutsprung und
+Aschenwirbel filtern heute fest auf `SOURCE_FIREBALL`; Etappe 2 ersetzt den Filter durch „Quelle ist
+der Start-Zauber“. Wo „Treffer-Schaden des Feuerballs“ die Basis ist (Glutorbit, Rachefeuer,
+Phasenglut, Feuernova, Glutsprung), wird es der Treffer-Schaden des Start-Zaubers.
+
+**Erstsiege aus `boss_records`:**
+
+- „Boss besiegt“ heißt `boss_records[boss_id].highest_cleared_tier > 0`. Das nutzt schon
+  `DungeonProgress` für Freischaltungen. Alte Spielstände ohne Stufen bekommen bei der Migration
+  `highest_cleared_tier = 1`, wenn sie einen Sieg hatten (`SaveMigration`); der Leser verlangt
+  `highest_cleared_tier > 0` nur mit `wins > 0`.
+- `wins` taugt **nicht**: „Neustart (Statistiken behalten)“ (`restarted_keeping_records`) behält
+  Versuche, Siege und Bestzeiten, setzt aber die Stufen auf 0 und leert Inventar, Runen in den
+  Stäben und die Funde der Enzyklopädie. „Fortschritt zurücksetzen“ beginnt ganz neu.
+- „Schon bekommen“ ohne neues Spielstand-Feld: Die Rune steht in `found_item_ids`
+  (`FoundItems.record` merkt **jede** `RuneItemDef`, die in einem Container liegt, also auch
+  Fertigkeits-Runen) oder steckt in einem Stab. Beide Resets leeren beides zusammen mit den Stufen,
+  die Regel bleibt also stimmig: nach einem Neustart gibt es die Rune beim nächsten Sieg wieder.
+- Regel für Etappe 5: Beim Laden und nach jedem gebuchten Sieg bekommt der Spieler die
+  Fertigkeits-Rune des Bosses, wenn der Boss besiegt ist (oben) und die Rune weder gefunden noch in
+  einem Stab ist. Lücke: Wartet sie bei vollem Lager (Regel wie bei Relikten), ist sie noch nicht
+  „gefunden“; Etappe 5 muss die Warteschlange mitprüfen, sonst käme sie doppelt. Und
+  `FoundItems.get_hidden_rune_names` geht heute nur über Unterstützungs-Runen – für die Enzyklopädie
+  in Etappe 10 erweitern.
+- **Von Claude Code entschieden:** `highest_cleared_tier > 0` statt `wins > 0`, damit ein Neustart
+  den Zauber nicht vor dem Sieg schenkt.
+
+**Offene Punkte für die nächsten Etappen:** Salve, Seelenernte und Blinkfeuer sitzen im Feuerball-Code
+(Etappe 2 für den Dungeon, Etappe 3 für die Arena); Kunstwerk-Basis „Treffer-Schaden des
+Start-Zaubers“ (Etappe 2); Anzeige von Bonus und Preis der Schlüsselknoten getrennt (Etappe 5). Neue
+Fehlercodes braucht es nicht.
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
