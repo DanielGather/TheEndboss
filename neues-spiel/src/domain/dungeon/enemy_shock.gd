@@ -11,6 +11,9 @@ var remaining_ms: float = 0.0
 var crit_damage_bonus_percent: float = 0.0
 ## Farbton des geschockten Gegners.
 var tint: Color = Color.WHITE
+## Wie viele Krits ihn im Schock getroffen haben (zählt nur hoch): Daran sieht die Ansicht einen
+## neuen Krit auf geschockt und zeigt den Blitzeinschlag (Etappe 7a).
+var crits_taken: int = 0
 
 
 func is_shocked() -> bool:

@@ -1,16 +1,23 @@
-extends SceneTree
+extends Node
 ## Misst die Bildzeit einer großen Horde mit Zuständen im Fenster (PRD Elemente und Zustände 6.5,
 ## Leistung): Ansichten der Gegner (`DungeonEnemies`) mit Brand, Kälte, Einfrieren und Schock, dazu
 ## Schadenszahlen (ohne Ton). Anders als `benchmark_horde.gd` misst es das Zeichnen, nicht die
-## Rechnung. Läuft OHNE `--headless` (ohne Fenster wird nichts gezeichnet):
+## Rechnung. Läuft OHNE `--headless` (ohne Fenster wird nichts gezeichnet) und als Szene, damit die
+## Autoloads da sind (seit Etappe 7a brauchen Höhepunkte und Feuerbälle `AudioService`, `GameState`
+## und `InterfaceService`):
 ##
-##   godot --path . --resolution 1920x1080 -s res://tools/benchmark_condition_render.gd --
-##       [Anzahl] [Bilder] [tint]
+##   godot --path . --resolution 1920x1080 res://tools/benchmark_condition_render.tscn --
+##       [Anzahl] [Bilder] [tint] [Geschosse] [Element]
 ##
 ##   Anzahl  Gegner im Bild (Standard 150, die größte Horde des Friedhofs).
 ##   Bilder  Wie viele Bilder gemessen werden (Standard 600, nach 60 Bildern Anlauf).
 ##   tint    Das Wort: ohne Shader der Zustände, nur Farbton (der Stand vor Etappe 7, zum
-##           Vergleich).
+##           Vergleich); ein anderes Wort (z. B. `shader`) lässt den Shader an.
+##   Geschosse  So viele Feuerbälle fliegen ständig quer durchs Bild (Standard 0; Etappe 7a: 20).
+##   Element    fire, frost oder lightning: Element der Geschosse und ihrer Einschläge; dazu alle
+##              `HIGHLIGHT_EVERY_FRAMES` Bilder ein Höhepunkt dieses Elements (Standard fire).
+##   nohl       Das Wort: ohne Höhepunkte (ein anderes Wort, z. B. `hl`, lässt sie an).
+##   Bild       Pfad einer PNG-Datei: nach dem Anlauf ein Bildschirmfoto dorthin.
 ##
 ## Ausgabe: mittlere Bildzeit in Millisekunden ohne Bildsynchronisierung. Maßstab: höchstens 10 %
 ## schlechter als vor der Optik der Zustände.
@@ -26,9 +33,16 @@ const AREA: Vector2 = Vector2(1800.0, 1000.0)
 const SEED: int = 4711
 const STATE_COUNT: int = 4
 const MICROSECONDS_PER_MS: float = 1000.0
+const FIREBALL_SCENE_PATH: String = "res://src/features/dungeon/abilities/dungeon_fireball.tscn"
+const FLIGHT_SPEED: float = 700.0
+const FRAME_MS: float = 16.0
+const HIGHLIGHT_EVERY_FRAMES: int = 6
+const ELEMENT_NAMES: Dictionary[String, Element.Kind] = {
+	"fire": Element.Kind.FIRE, "frost": Element.Kind.FROST, "lightning": Element.Kind.LIGHTNING
+}
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	var count := int(arguments[0]) if arguments.size() > 0 else DEFAULT_COUNT
 	var frames := int(arguments[1]) if arguments.size() > 1 else DEFAULT_FRAMES
@@ -43,37 +57,81 @@ func _initialize() -> void:
 	views.setup(content.dungeon_config)
 	if arguments.size() > 2 and arguments[2] == "tint":
 		views.element_config = null
-	root.add_child(views)
+	add_child(views)
 	var number_layer := Node2D.new()
 	number_layer.z_index = 4000
-	root.add_child(number_layer)
+	add_child(number_layer)
 	var number_scene := load(NUMBER_SCENE_PATH) as PackedScene
+	var projectile_count := int(arguments[3]) if arguments.size() > 3 else 0
+	var element: Element.Kind = ELEMENT_NAMES.get(
+		arguments[4] if arguments.size() > 4 else "fire", Element.Kind.FIRE
+	)
+	var fireball := (load(FIREBALL_SCENE_PATH) as PackedScene).instantiate() as DungeonFireball
+	fireball.z_index = 4000
+	add_child(fireball)
 	var camera := Camera2D.new()
 	camera.position = AREA / 2.0
-	root.add_child(camera)
+	add_child(camera)
 	# Die Ansichten (und die Kamera) sind erst nach dem ersten Bild bereit (`@onready`).
-	await process_frame
+	await get_tree().process_frame
 	camera.make_current()
 
 	var total_us := 0
 	for frame in WARMUP_FRAMES + frames:
 		var started := Time.get_ticks_usec()
 		views.sync(horde)
+		_keep_flying(fireball, projectile_count, element, rng)
+		var highlights := views.get_highlights()
+		var shows_highlights := arguments.size() < 6 or arguments[5] != "nohl"
+		if (
+			highlights != null
+			and shows_highlights
+			and projectile_count > 0
+			and frame % HIGHLIGHT_EVERY_FRAMES == 0
+		):
+			var spot := Vector2(rng.randf() * AREA.x, rng.randf() * AREA.y)
+			highlights.play(element, spot - Vector2(60.0, 0.0), spot)
 		for number_index in NUMBERS_PER_FRAME:
 			var at := Vector2(rng.randf() * AREA.x, rng.randf() * AREA.y)
 			var number := number_scene.instantiate() as DamageNumber
 			number.show_number(at, rng.randf() * 50.0, DamageNumberKind.Kind.DUNGEON_NORMAL)
 			number_layer.add_child(number)
-		await process_frame
+		await get_tree().process_frame
+		if arguments.size() > 6 and frame == WARMUP_FRAMES:
+			get_viewport().get_texture().get_image().save_png(arguments[6])
 		if frame >= WARMUP_FRAMES:
 			total_us += Time.get_ticks_usec() - started
 	print(
 		(
-			"Gegner %d mit Zuständen, %d Bilder: mittlere Bildzeit %.3f ms"
-			% [count, frames, total_us / float(frames) / MICROSECONDS_PER_MS]
+			"Gegner %d mit Zuständen, %d Geschosse (%s), %d Bilder: mittlere Bildzeit %.3f ms"
+			% [
+				count,
+				projectile_count,
+				Element.Kind.keys()[element],
+				frames,
+				total_us / float(frames) / MICROSECONDS_PER_MS
+			]
 		)
 	)
-	quit(0)
+	get_tree().quit(0)
+
+
+## Hält `count` Feuerbälle in der Luft: neue fliegen vom linken Rand nach rechts und schlagen am
+## rechten Rand ein.
+func _keep_flying(
+	fireball: DungeonFireball, count: int, element: Element.Kind, rng: RandomNumberGenerator
+) -> void:
+	var no_targets: Array[TargetCandidate] = []
+	fireball.advance(FRAME_MS, no_targets, AREA)
+	var missing := count - fireball.get_projectiles().size()
+	var flights: Array[FireballFlight] = []
+	for index in missing:
+		var start := Vector2(0.0, rng.randf() * AREA.y)
+		var flight := FireballFlight.launch(start, 0.0, FLIGHT_SPEED, DamageRoll.create(1.0, false))
+		flight.element = element
+		flights.append(flight)
+	if not flights.is_empty():
+		fireball.launch_volley(flights)
 
 
 ## Gegner über die Fläche verteilt; je ein Viertel brennt, ist unterkühlt, eingefroren oder

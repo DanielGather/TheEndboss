@@ -6,7 +6,13 @@ extends Node2D
 ## Welche Szene ein Gegner bekommt, steht in `view_scenes` (Gegner-ID → Szene, je Archetyp eine).
 ##
 ## Ebenen: Leichen unter allem Lebenden, die Gegner nach Tiefe (`z_index`, dieselbe Skala wie die
-## Spielfigur), Pfeile darüber.
+## Spielfigur), Pfeile darüber, die Höhepunkte der Elemente über allem.
+##
+## Zustände (PRD Elemente und Zustände 6.5, Etappe 7a): Je Gegner vergleicht die Ansicht die
+## Zustände mit dem letzten Bild (`ConditionSnapshot`): Beginnt ein Zustand, klingt sein Ton
+## (`ConditionCues`); taut ein Gegner auf oder verschwindet er eingefroren, zerspringt der Eisblock;
+## ein Krit auf einen geschockten Gegner holt einen Blitzeinschlag; ein übergesprungener Brand zeigt
+## eine Flammenzunge (`ElementHighlightPool`).
 
 ## Die Szene der Ansicht je Gegner-ID (`EnemyDef.id`), z. B. "skeleton_melee" → skeleton_melee.tscn.
 @export var view_scenes: Dictionary[String, PackedScene] = {}
@@ -27,6 +33,11 @@ var _explosion_views: Dictionary[DeathExplosion, ExplosionView] = {}
 var _is_debug_visible: bool = false
 var _slime_view: SlimeView = SlimeView.new()
 var _condition_material: ShaderMaterial = null
+var _highlights: ElementHighlightPool = null
+var _snapshots: Dictionary[int, ConditionSnapshot] = {}
+## Je Gegner der Schlüssel seiner Zustände im letzten Bild (`ConditionSnapshot.key_of_enemy`).
+var _condition_keys: Dictionary[int, int] = {}
+var _freeze_grow_ms: float = 0.0
 
 @onready var _corpse_layer: Node2D = %Corpses
 @onready var _enemy_layer: Node2D = %Enemies
@@ -37,6 +48,14 @@ var _condition_material: ShaderMaterial = null
 func _ready() -> void:
 	add_child(_slime_view)
 	_condition_material = ConditionLookMaterial.build(element_config, false)
+	if element_config == null:
+		return
+	_highlights = ElementHighlightPool.create(element_config)
+	_highlights.z_index = EnemyView.MAX_Z_INDEX
+	add_child(_highlights)
+	var frost := element_config.get_element(Element.Kind.FROST)
+	if frost != null and frost.look != null:
+		_freeze_grow_ms = frost.look.freeze_grow_s * 1000.0
 
 
 ## Die Config des Laufs (Debug-Farben). Vor dem ersten `sync` aufrufen.
@@ -71,6 +90,11 @@ func get_enemy_view(enemy_id: int) -> EnemyView:
 	return _enemy_views.get(enemy_id)
 
 
+## Die Höhepunkte der Elemente (`null` ohne `element_config`).
+func get_highlights() -> ElementHighlightPool:
+	return _highlights
+
+
 ## Klumpen, Spritzer und Pfützen der Spucker.
 func get_slime_view() -> SlimeView:
 	return _slime_view
@@ -93,9 +117,12 @@ func get_explosion_view_count() -> int:
 
 
 func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
+	if _highlights != null:
+		_highlights.set_crowd_size(enemies.size())
 	var seen: Dictionary[int, bool] = {}
 	for enemy in enemies:
 		seen[enemy.id] = true
+		_show_condition_changes(enemy)
 		var view: EnemyView = _enemy_views.get(enemy.id)
 		if view != null:
 			view.depth_origin_y = depth_origin_y
@@ -105,13 +132,47 @@ func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
 		view.setup(enemy, _dungeon_config)
 		view.depth_origin_y = depth_origin_y
 		view.condition_material = _condition_material
+		view.freeze_grow_ms = _freeze_grow_ms
 		_enemy_layer.add_child(view)
 		view.set_debug_visible(_is_debug_visible)
 		_enemy_views[enemy.id] = view
 	for enemy_id: int in _enemy_views.keys():
 		if not seen.has(enemy_id):
+			_shatter_if_frozen(enemy_id, _enemy_views[enemy_id].position)
 			_free_view(_enemy_views[enemy_id])
 			_enemy_views.erase(enemy_id)
+
+
+## Töne und Höhepunkte zu dem, was sich an den Zuständen des Gegners seit dem letzten Bild geändert
+## hat.
+func _show_condition_changes(enemy: DungeonEnemy) -> void:
+	if _highlights == null:
+		return
+	var key := ConditionSnapshot.key_of_enemy(enemy.conditions)
+	if _condition_keys.get(enemy.id, 0) == key:
+		return
+	_condition_keys[enemy.id] = key
+	var now := ConditionSnapshot.of_enemy(enemy.conditions)
+	var before: ConditionSnapshot = _snapshots.get(enemy.id)
+	for change in now.get_changes_since(before):
+		ConditionCues.play(change)
+		match change:
+			ConditionSnapshot.Change.THAWED:
+				_highlights.play(Element.Kind.FROST, enemy.position, enemy.position)
+			ConditionSnapshot.Change.SHOCK_CRIT:
+				_highlights.play(Element.Kind.LIGHTNING, enemy.position, enemy.position)
+			ConditionSnapshot.Change.BURN_CAUGHT:
+				_highlights.play(Element.Kind.FIRE, now.burn_caught_from, enemy.position)
+	_snapshots[enemy.id] = now
+
+
+## Ein Gegner ist weg (gestorben): War er eingefroren, zerspringt der Eisblock.
+func _shatter_if_frozen(enemy_id: int, at: Vector2) -> void:
+	var last: ConditionSnapshot = _snapshots.get(enemy_id)
+	_snapshots.erase(enemy_id)
+	_condition_keys.erase(enemy_id)
+	if last != null and last.is_frozen:
+		_highlights.play(Element.Kind.FROST, at, at)
 
 
 func _sync_arrows(arrows: Array[EnemyArrow]) -> void:

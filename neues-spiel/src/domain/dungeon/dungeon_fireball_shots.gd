@@ -235,7 +235,8 @@ func advance(
 		_flights.append_array(_new_shards)
 		_new_shards = []
 	hits.append_array(_puddles.advance(delta_ms, enemies))
-	step.impact_positions.append_array(_puddles.take_explosions())
+	for explosion_position in _puddles.take_explosions():
+		step.add_impact(explosion_position, Element.Kind.FIRE)
 	step.hits = AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
 	return step
 
@@ -283,7 +284,7 @@ func _advance_flight(
 		_seed_puddle(flight, strike.hits[0].amount)
 		if flight.get_shatter_count() > 0:
 			_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
-			step.impact_positions.append(flight.position)
+			step.add_impact(flight.position, flight.element)
 			return false
 		if strike.ends_flight:
 			return _turn_back_or_end(flight, flight.position, step)
@@ -301,7 +302,7 @@ func _advance_flight(
 func _turn_back_or_end(
 	flight: FireballFlight, impact_position: Vector2, step: DungeonFireballStep
 ) -> bool:
-	step.impact_positions.append(impact_position)
+	step.add_impact(impact_position, flight.element)
 	if not flight.can_turn_back():
 		return false
 	flight.turn_back()

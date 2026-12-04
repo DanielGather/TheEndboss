@@ -28,6 +28,8 @@ var enemy: DungeonEnemy = null
 var depth_origin_y: float = 0.0
 ## Das geteilte Material der Zustände (`null` = nur Farbton); vor dem Einhängen setzen.
 var condition_material: ShaderMaterial = null
+## In so vielen Millisekunden wächst der Eisblock beim Einfrieren zu (0 = sofort).
+var freeze_grow_ms: float = 0.0
 
 var _dungeon_config: DungeonConfig = null
 
@@ -76,7 +78,7 @@ func sync() -> void:
 	_sprite.texture = clip.sheet
 	var frame_number := clip.frames[enemy.get_frame_index()]
 	_sprite.region_rect = Rect2(SpriteSheetMath.get_frame_rect(frame_number, sprite_def.frame_size))
-	var strengths := ConditionStrengths.of_enemy(enemy.conditions)
+	var strengths := ConditionStrengths.of_enemy(enemy.conditions, freeze_grow_ms)
 	var pattern_seed := float(enemy.id % SEED_CYCLE)
 	var is_shown := ConditionLookMaterial.apply(
 		_sprite, condition_material, strengths, pattern_seed

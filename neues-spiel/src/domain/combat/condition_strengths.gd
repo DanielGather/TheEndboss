@@ -19,14 +19,21 @@ var brittle: float = 0.0
 var brittle_progress: float = 0.0
 
 
-## Die Zustände eines Gegners im Dungeon.
-static func of_enemy(conditions: EnemyConditions) -> ConditionStrengths:
+## Die Zustände eines Gegners im Dungeon. `freeze_grow_ms`: In so vielen Millisekunden wächst der
+## Eisblock nach dem Einfrieren zu (0 = sofort ganz).
+static func of_enemy(
+	conditions: EnemyConditions, freeze_grow_ms: float = 0.0
+) -> ConditionStrengths:
 	var strengths := ConditionStrengths.new()
 	strengths.burn = 1.0 if conditions.burn.is_burning() else 0.0
 	strengths.shock = 1.0 if conditions.shock.is_shocked() else 0.0
 	strengths.chill = clampf(conditions.chill.chill / EnemyChill.MAX_CHILL, 0.0, 1.0)
 	if conditions.chill.is_frozen():
 		strengths.frozen = 1.0
+		if freeze_grow_ms > 0.0:
+			strengths.frozen = clampf(
+				conditions.chill.get_frozen_elapsed_ms() / freeze_grow_ms, 0.0, 1.0
+			)
 		strengths.chill = 1.0
 	return strengths
 

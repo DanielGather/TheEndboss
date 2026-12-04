@@ -113,6 +113,17 @@ func test_a_crit_on_a_shocked_enemy_is_marked_but_not_the_hit_that_shocks() -> v
 	assert_eq(_numbers.shock_crits, [false, true, false] as Array[bool])
 
 
+# Etappe 7a: Der Gegner zählt die Krits auf ihn im Schock, damit die Ansicht den Blitzeinschlag
+# zeigt.
+func test_a_crit_on_a_shocked_enemy_is_counted_at_the_enemy() -> void:
+	var enemy := _spawn()
+	_apply(_hit(enemy, 10.0, Element.Kind.LIGHTNING, true))
+	_apply(_hit(enemy, 10.0, Element.Kind.FIRE, true))
+	_apply(_hit(enemy, 10.0, Element.Kind.FIRE, false))
+
+	assert_eq(enemy.conditions.shock.crits_taken, 1)
+
+
 func test_burn_ticks_of_one_enemy_come_as_one_number_per_interval() -> void:
 	var enemy := _spawn()
 	var interval := _number_config.tick_number_interval_ms

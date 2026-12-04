@@ -7,7 +7,8 @@ extends Control
 ## UI-Überarbeitung 3; Grenzen und Schritte aus der `InterfaceConfig`). Die UI-Größe wirkt erst
 ## beim Loslassen, sonst wüchse der Regler unter der Maus; Pfeiltasten wirken sofort. Dazu der
 ## Schalter "Animationen reduzieren". Das Fenster zoomt weich auf und zu (`UiMotion`): Es gilt
-## sofort als geschlossen und verschwindet erst nach dem Zuzoomen.
+## sofort als geschlossen und verschwindet erst nach dem Zuzoomen. Dazu „Blitzen verringern“ (PRD
+## Elemente und Zustände 6.5): dämpft Lichtblitze und Lichter im Kampf.
 ##
 ## Ein Lautstärke-Regler wirkt sofort (`AudioService.apply_settings`). Gespeichert wird beim
 ## Loslassen eines Reglers (`drag_ended`), beim Schalter, bei "Standard" und beim Schließen. Beim
@@ -56,6 +57,7 @@ var _is_open: bool = false
 @onready var _display_section_label: Label = %DisplaySectionLabel
 @onready var _display_rows: VBoxContainer = %DisplayRows
 @onready var _reduce_motion_check: CheckButton = %ReduceMotionCheck
+@onready var _reduce_flashing_check: CheckButton = %ReduceFlashingCheck
 @onready var _controls_section_label: Label = %ControlsSectionLabel
 @onready var _controls_hint_label: Label = %ControlsHintLabel
 @onready var _error_label: Label = %ErrorLabel
@@ -85,6 +87,8 @@ func _ready() -> void:
 	_build_scale_row()
 	_reduce_motion_check.text = ui_config.reduce_motion_label
 	_reduce_motion_check.toggled.connect(_on_reduce_motion_toggled)
+	_reduce_flashing_check.text = ui_config.reduce_flashing_label
+	_reduce_flashing_check.toggled.connect(_on_reduce_flashing_toggled)
 	_controls_section_label.text = ui_config.controls_section_title
 	_controls_hint_label.text = ui_config.controls_hint
 	_defaults_question_label.text = ui_config.defaults_question
@@ -154,6 +158,10 @@ func get_scale_percent_text() -> String:
 
 func get_reduce_motion_check() -> CheckButton:
 	return _reduce_motion_check
+
+
+func get_reduce_flashing_check() -> CheckButton:
+	return _reduce_flashing_check
 
 
 func get_muted_check() -> CheckButton:
@@ -273,6 +281,7 @@ func _show_settings(settings: AudioSettings) -> void:
 	_scale_slider.set_value_no_signal(scale_percent)
 	_show_scale_percent(scale_percent)
 	_reduce_motion_check.set_pressed_no_signal(InterfaceService.is_motion_reduced())
+	_reduce_flashing_check.set_pressed_no_signal(InterfaceService.is_flashing_reduced())
 
 
 func _show_percent(bus_id: AudioBus.Id, percent: float) -> void:
@@ -343,6 +352,13 @@ func _apply_scale(percent: float) -> void:
 
 func _on_reduce_motion_toggled(is_reduced: bool) -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(is_reduced))
+	_save()
+
+
+func _on_reduce_flashing_toggled(is_reduced: bool) -> void:
+	InterfaceService.apply_settings(
+		InterfaceService.get_settings().with_reduce_flashing(is_reduced)
+	)
 	_save()
 
 

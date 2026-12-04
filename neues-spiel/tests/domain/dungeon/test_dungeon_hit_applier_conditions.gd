@@ -174,6 +174,9 @@ func test_only_the_burn_of_a_fireball_with_spreading_fire_jumps() -> void:
 
 	assert_false(near_wave.conditions.burn.is_burning(), "der Brand der Feuerwelle springt nicht")
 	assert_true(near_fireball.conditions.burn.is_burning(), "der des Feuerballs springt")
+	# Etappe 7a: Der Nachbar merkt sich, woher der Brand kam (die Flammenzunge der Ansicht).
+	assert_eq(near_fireball.conditions.burn.catch_count, 1)
+	assert_eq(near_fireball.conditions.burn.caught_from, Vector2(1500.0, 500.0))
 
 
 func test_a_jumping_burn_takes_the_fire_resistance_of_its_new_target() -> void:

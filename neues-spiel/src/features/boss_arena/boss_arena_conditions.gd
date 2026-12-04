@@ -14,6 +14,11 @@ extends RefCounted
 ## Optik (Etappe 7): Der Körper des Bosses zeigt seine Zustände mit dem Shader der Zustände
 ## (`ConditionLookMaterial`, größeres Muster); die Schadenszahlen haben die Farbe des Elements, ein
 ## Krit auf den geschockten Boss ist größer, Brand-Takte erscheinen je Ziel zusammengefasst.
+##
+## Etappe 7a: Höhepunkte aus dem Pool (`ElementHighlightPool`, in der Ebene der Zahlen): Ein Krit
+## auf das geschockte Ziel holt einen Blitzeinschlag, ein Treffer auf den spröden Boss schlägt
+## kleine Eissplitter heraus, und wenn „spröde“ endet, springt das Eis ab (Zerspringen). Beginnt ein
+## Zustand am Boss, klingt sein Ton (`ConditionCues`).
 
 var _conditions: BossConditions = BossConditions.create(null)
 var _config: StatusEffectConfig = null
@@ -39,6 +44,12 @@ var _number_layer: Node = null
 ## Element und Schock-Krit des Treffers, dessen Zahl als Nächstes erscheint (`boost_hit`).
 var _number_element: Element.Kind = Element.Kind.FIRE
 var _is_shock_crit: bool = false
+## War das Ziel des Treffers, dessen Zahl als Nächstes erscheint, spröde?
+var _is_brittle_hit: bool = false
+var _elements: ElementConfig = null
+var _highlights: ElementHighlightPool = null
+## Die Zustände des Bosses im letzten Bild (für Töne und das Zerspringen).
+var _boss_snapshot: ConditionSnapshot = null
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
@@ -61,6 +72,7 @@ static func create(
 	arena_conditions._practice_target = practice_target
 	arena_conditions._install_frost_bar()
 	arena_conditions._boss_material = ConditionLookMaterial.build(elements, true)
+	arena_conditions._elements = elements
 	if boss != null:
 		arena_conditions._body_sprite = boss.get_body_sprite()
 	return arena_conditions
@@ -90,6 +102,7 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 	_is_shock_crit = (
 		target != null and target.shock.get_crit_damage_factor(damage_roll.is_crit) > 1.0
 	)
+	_is_brittle_hit = target != null and target.frost.is_brittle()
 	var factor := _conditions.get_hit_factor(target_id, damage_roll.is_crit)
 	if factor == 1.0:
 		return damage_roll
@@ -115,6 +128,8 @@ func advance(delta_ms: float, targets: Array[CombatTarget]) -> Array[BossConditi
 	for target in targets:
 		kept_ids.append(target.target_id)
 		tops[target.target_id] = target.hitbox.center - Vector2(0.0, target.hitbox.radius)
+		if target.target_id == BossCharacter.BOSS_TARGET_ID:
+			_show_boss_changes(target.hitbox.center)
 	_conditions.forget_all_except(kept_ids)
 	var due: Array[BossConditions.BurnTick] = []
 	for tick in _conditions.advance(delta_ms):
@@ -147,6 +162,7 @@ func show_number(
 		var number := scene.instantiate() as DamageNumber
 		number.show_hit(at, dealt_roll, _number_element, _is_shock_crit)
 		layer.add_child(number)
+		_show_hit_highlights(at)
 		return
 	if _tick_numbers == null:
 		var probe := scene.instantiate() as DamageNumber
@@ -163,9 +179,47 @@ func get_conditions() -> BossConditions:
 	return _conditions
 
 
+## Die Höhepunkte (`null`, solange keine Zahl erschienen ist oder ohne Elemente).
+func get_highlights() -> ElementHighlightPool:
+	return _highlights
+
+
 ## Die Frostleiste (`null` ohne Config der Leiste oder ohne Ziel mit Lebensleiste).
 func get_frost_bar() -> EntityHealthBar:
 	return _frost_bar
+
+
+## Blitzeinschlag beim Krit auf das geschockte Ziel, kleine Eissplitter beim Treffer auf das spröde.
+func _show_hit_highlights(at: Vector2) -> void:
+	if not _is_shock_crit and not _is_brittle_hit:
+		return
+	var pool := _get_highlights()
+	if pool == null:
+		return
+	if _is_shock_crit:
+		pool.play(Element.Kind.LIGHTNING, at, at)
+	if _is_brittle_hit:
+		pool.play(Element.Kind.FROST, at, at, true)
+
+
+## Töne der Zustände, die am Boss beginnen; endet „spröde“, springt das Eis ab (an `center`).
+func _show_boss_changes(center: Vector2) -> void:
+	var now := ConditionSnapshot.of_boss_target(
+		_conditions.get_target(BossCharacter.BOSS_TARGET_ID)
+	)
+	for change in now.get_changes_since(_boss_snapshot):
+		ConditionCues.play(change)
+		if change == ConditionSnapshot.Change.THAWED and _get_highlights() != null:
+			_get_highlights().play(Element.Kind.FROST, center, center)
+	_boss_snapshot = now
+
+
+## Der Pool der Höhepunkte in der Ebene der Zahlen, sobald es sie gibt.
+func _get_highlights() -> ElementHighlightPool:
+	if _highlights == null and _elements != null and _number_layer != null:
+		_highlights = ElementHighlightPool.create(_elements)
+		_number_layer.add_child(_highlights)
+	return _highlights
 
 
 ## Die gesammelten Brand-Zahlen, deren Intervall um ist.

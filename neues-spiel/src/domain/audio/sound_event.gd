@@ -78,6 +78,15 @@ enum Id {
 	ARCHIVIST_MAZE_EXIT,
 	ARCHIVIST_LANTERN_LIT,
 	ARCHIVIST_ENRAGE_TICK,
+	# Elemente und Zustände (PRD Elemente und Zustände 6.5): je Zustand ein Auflege-Ton, je
+	# Höhepunkt einer
+	CONDITION_BURN,
+	CONDITION_CHILL,
+	CONDITION_SHOCK,
+	ENEMY_FROZEN,
+	FREEZE_SHATTER,
+	SHOCK_STRIKE,
+	BURN_SPREAD,
 }
 
 

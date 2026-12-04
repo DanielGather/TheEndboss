@@ -290,7 +290,9 @@ func _spread_burns(dying: Array[DungeonEnemy]) -> void:
 				near.append(enemy)
 		near.sort_custom(_is_nearer.bind(dead.position))
 		for enemy: DungeonEnemy in near.slice(0, burn.spread_count):
-			enemy.conditions.burn.catch_from(burn, _get_fire_factor(enemy) / _get_fire_factor(dead))
+			enemy.conditions.burn.catch_from(
+				burn, _get_fire_factor(enemy) / _get_fire_factor(dead), dead.position
+			)
 
 
 ## Der Elementfaktor eines Feuer-Treffers an diesem Gegner (Schwäche oder Resistenz).

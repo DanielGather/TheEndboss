@@ -20,6 +20,8 @@ var immunity_remaining_ms: float = 0.0
 ## Die Regeln des letzten Frost-Treffers (Verlangsamung, Abklingen, Einfrieren, Farbtöne).
 var _rules: StatusEffectConfig = null
 var _since_frost_hit_ms: float = 0.0
+## Wie lange er beim Einfrieren eingefroren wurde (ms), für die Ansicht des wachsenden Eisblocks.
+var _freeze_full_ms: float = 0.0
 
 
 ## Ist er unterkühlt (Kälte über 0, nicht eingefroren)?
@@ -29,6 +31,11 @@ func is_chilled() -> bool:
 
 func is_frozen() -> bool:
 	return freeze_remaining_ms > 0.0
+
+
+## Wie lange er schon eingefroren ist (ms); 0, wenn nicht.
+func get_frozen_elapsed_ms() -> float:
+	return _freeze_full_ms - freeze_remaining_ms if is_frozen() else 0.0
 
 
 ## Ein Frost-Treffer mit dem angerichteten Schaden `hit_damage` (nach allen Faktoren) an einem
@@ -43,6 +50,7 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 		return
 	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0
 	freeze_remaining_ms = _rules.freeze_duration_ms * elite_factor
+	_freeze_full_ms = freeze_remaining_ms
 
 
 ## Faktor auf sein Tempo: eingefroren 0, sonst anteilig zur Kälte langsamer.

@@ -75,6 +75,8 @@ func apply(
 			amount *= shock_factor
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
+			if shock_factor > 1.0:
+				enemy.conditions.shock.crits_taken += 1
 			pending.append_array(
 				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
 			)

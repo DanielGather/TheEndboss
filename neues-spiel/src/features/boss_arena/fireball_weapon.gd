@@ -68,6 +68,8 @@ var _sprite_frames: SpriteFrames = null
 var _projectiles: Array[FireballProjectile] = []
 var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
+## Das Aussehen je Element (Wechsel-Rune, PRD Elemente und Zustände 6.5).
+var _looks: ElementFireballLooks = null
 
 
 func _ready() -> void:
@@ -166,6 +168,14 @@ func is_debug_visible() -> bool:
 	return _is_debug_visible
 
 
+## Das Element, in dem dieser Feuerball aussieht: das der Wechsel-Rune (`boost`); der zweite
+## Feuerball des Zwillingsfeuers ist ein Kunstwerk und bleibt Feuer wie seine Treffer.
+func get_element_of(flight: FireballFlight) -> Element.Kind:
+	if flight.is_twin or boost == null:
+		return Element.Kind.FIRE
+	return boost.element
+
+
 ## Bewegt die Geschosse mit ihren Feuerbällen und räumt die ab, deren Feuerball nicht mehr fliegt.
 func _sync_projectiles() -> void:
 	var flying := _volley.get_flights()
@@ -196,7 +206,14 @@ func _show_event(event: BossFireballVolleyStep.Event) -> void:
 
 func _add_projectile(flight: FireballFlight) -> void:
 	var projectile := projectile_scene.instantiate() as FireballProjectile
-	projectile.setup(flight, _sprite_frames, sprite_config, fireball_config.hit_radius)
+	var element := get_element_of(flight)
+	projectile.setup(
+		flight,
+		_sprite_frames,
+		_get_looks().sprite_config_for(element),
+		fireball_config.hit_radius,
+		_get_looks().look_for(element)
+	)
 	projectile.set_debug_visible(_is_debug_visible)
 	add_child(projectile)
 	_projectiles.append(projectile)
@@ -209,7 +226,14 @@ func _spawn_impact(impact_position: Vector2) -> void:
 		oldest.queue_free()
 
 	var impact := impact_scene.instantiate() as FireballImpact
-	impact.setup(_sprite_frames, sprite_config)
+	var element := boost.element if boost != null else Element.Kind.FIRE
+	var looks := _get_looks()
+	impact.setup(
+		_sprite_frames,
+		looks.sprite_config_for(element),
+		looks.look_for(element),
+		looks.get_flash_factor_now()
+	)
 	impact.position = impact_position
 	impact.finished.connect(_on_impact_finished)
 	add_child(impact)
@@ -218,3 +242,10 @@ func _spawn_impact(impact_position: Vector2) -> void:
 
 func _on_impact_finished(impact: FireballImpact) -> void:
 	_impacts.erase(impact)
+
+
+## Das Aussehen je Element, neu, wenn ein Test die Config getauscht hat.
+func _get_looks() -> ElementFireballLooks:
+	if _looks == null or _looks.get_sprite_config() != sprite_config:
+		_looks = ElementFireballLooks.from_game_state(sprite_config)
+	return _looks

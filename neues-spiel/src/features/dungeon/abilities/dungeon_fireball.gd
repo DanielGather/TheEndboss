@@ -54,11 +54,9 @@ var _puddles_view: EmberPuddlesView = null
 ## Das Talent Ruhige Hand, wenn gewählt; sonst `null`. Gilt für den ganzen Lauf.
 var _steady_hand: SteadyHandEffect = null
 var _steady_hand_view: SteadyHandView = null
-## Das Aussehen je Element (Wechsel-Rune: getönte Kopie der Config, PRD Elemente und Zustände 7).
-var _sprite_configs: Dictionary[Element.Kind, FireballSpriteConfig] = {}
-## Das Element des zuletzt abgeschossenen Feuerballs: Die Einschläge bekommen sein Aussehen (in
-## einem Lauf haben alle Feuerbälle dasselbe Element).
-var _last_element: Element.Kind = Element.Kind.FIRE
+## Das Aussehen je Element (Wechsel-Rune: Geschoss und Einschlag des Elements, PRD Elemente und
+## Zustände 6.5).
+var _looks: ElementFireballLooks = null
 
 
 func _ready() -> void:
@@ -116,8 +114,8 @@ func advance(
 	var step := _shots.advance(delta_ms, enemies, world_size, player_position, origin)
 	_add_projectiles(step.launched_flights)
 	_sync_projectiles()
-	for impact_position in step.impact_positions:
-		_spawn_impact(impact_position)
+	for impact_index in step.impact_positions.size():
+		_spawn_impact(step.impact_positions[impact_index], step.impact_elements[impact_index])
 	_puddles_view.show_puddles(_shots.get_puddles())
 	_steady_hand_view.position = player_position
 	_steady_hand_view.visible = _shots.is_steady(_steady_hand)
@@ -151,21 +149,9 @@ func get_impacts() -> Array[FireballImpact]:
 
 
 ## Das Aussehen eines Feuerballs dieses Elements: Die Config zeigt Feuer; Frost und Blitz bekommen
-## vorerst eine Kopie in der Akzentfarbe ihres Elements (`ElementConfig`), bis Etappe 7a eigene
-## Geschosse bringt.
+## ihr eigenes Geschoss aus der `ElementConfig` (`ElementFireballLooks`).
 func get_sprite_config_for(element: Element.Kind) -> FireballSpriteConfig:
-	if _sprite_configs.has(element):
-		return _sprite_configs[element]
-	var element_config := (
-		GameState.game_content.element_config if GameState.game_content != null else null
-	)
-	var element_def := element_config.get_element(element) if element_config != null else null
-	if element == Element.Kind.FIRE or element_def == null or sprite_config.effect_look == null:
-		return sprite_config
-	var tinted := sprite_config.duplicate() as FireballSpriteConfig
-	tinted.effect_look = sprite_config.effect_look.tinted(element_def.accent_color)
-	_sprite_configs[element] = tinted
-	return tinted
+	return _get_looks().sprite_config_for(element)
 
 
 ## Zeigt den Trefferkreis jedes Feuerballs (Action `debug_toggle`, nur im Debug-Build).
@@ -182,12 +168,12 @@ func is_debug_visible() -> bool:
 func _add_projectiles(flights: Array[FireballFlight]) -> void:
 	for flight in flights:
 		var projectile := projectile_scene.instantiate() as FireballProjectile
-		_last_element = flight.element
 		projectile.setup(
 			flight,
 			_sprite_frames,
 			get_sprite_config_for(flight.element),
-			_shots.get_hit_radius(flight)
+			_shots.get_hit_radius(flight),
+			_get_looks().look_for(flight.element)
 		)
 		projectile.set_debug_visible(_is_debug_visible)
 		add_child(projectile)
@@ -207,14 +193,21 @@ func _sync_projectiles() -> void:
 	_projectiles = still_flying
 
 
-## Spielt den Einschlag einmalig an; über `impact_max_concurrent` hinaus geht der älteste.
-func _spawn_impact(impact_position: Vector2) -> void:
+## Spielt den Einschlag im Aussehen seines Elements einmalig an; über `impact_max_concurrent` hinaus
+## geht der älteste.
+func _spawn_impact(impact_position: Vector2, element: Element.Kind) -> void:
 	while _impacts.size() >= sprite_config.impact_max_concurrent:
 		var oldest: FireballImpact = _impacts.pop_front()
 		oldest.queue_free()
 
 	var impact := impact_scene.instantiate() as FireballImpact
-	impact.setup(_sprite_frames, get_sprite_config_for(_last_element))
+	var looks := _get_looks()
+	impact.setup(
+		_sprite_frames,
+		looks.sprite_config_for(element),
+		looks.look_for(element),
+		looks.get_flash_factor_now()
+	)
 	impact.position = impact_position
 	impact.finished.connect(_on_impact_finished)
 	add_child(impact)
@@ -223,3 +216,10 @@ func _spawn_impact(impact_position: Vector2) -> void:
 
 func _on_impact_finished(impact: FireballImpact) -> void:
 	_impacts.erase(impact)
+
+
+## Das Aussehen je Element, neu, wenn ein Test die Config getauscht hat.
+func _get_looks() -> ElementFireballLooks:
+	if _looks == null or _looks.get_sprite_config() != sprite_config:
+		_looks = ElementFireballLooks.from_game_state(sprite_config)
+	return _looks

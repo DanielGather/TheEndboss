@@ -8,6 +8,20 @@ extends Resource
 ## Feuer, Frost und Blitz, je genau einmal.
 @export var elements: Array[ElementDef] = []
 
+@export_group("Höhepunkte und Leistung")
+## Höchstens so viele Höhepunkte je Element gleichzeitig (Flammenzunge, Zerspringen,
+## Blitzeinschlag); weitere fallen weg. Mindestens 1. Beispiel: 6.
+@export var max_highlights_per_element: int = 6
+## Höchstens so viele Lichter der Höhepunkte gleichzeitig, alle Elemente zusammen (mindestens 0).
+## Beispiel: 2.
+@export var max_highlight_lights: int = 2
+## Ab mehr als so vielen Gegnern im Bild haben neue Höhepunkte keine Partikel (Form und Licht
+## bleiben), mindestens 0. Beispiel: 100.
+@export var particle_enemy_limit: int = 100
+## „Blitzen verringern“ (Einstellungen): Lichtblitze und Lichter haben nur diesen Anteil ihrer
+## Helligkeit, 0 bis 1. Beispiel: 0,25.
+@export var reduced_flash_factor: float = 0.25
+
 
 ## Das Element dieser Art, oder `null`, wenn es fehlt (immer bei NONE).
 func get_element(kind: Element.Kind) -> ElementDef:
@@ -37,4 +51,18 @@ func validate() -> Array[String]:
 					% [Element.Kind.keys()[kind], counts.get(kind, 0)]
 				)
 			)
+	if max_highlights_per_element < 1:
+		problems.append(
+			(
+				"max_highlights_per_element muss mindestens 1 sein (ist %d)."
+				% max_highlights_per_element
+			)
+		)
+	for count_name: String in ["max_highlight_lights", "particle_enemy_limit"]:
+		var count: int = get(count_name)
+		if count < 0:
+			problems.append("%s darf nicht negativ sein (ist %d)." % [count_name, count])
+	problems.append_array(
+		ConfigChecks.find_range_problems("reduced_flash_factor", reduced_flash_factor, 0.0, 1.0)
+	)
 	return problems

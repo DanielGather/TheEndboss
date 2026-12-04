@@ -22,6 +22,10 @@ var tint: Color = Color.WHITE
 ## nicht.
 var spread_count: int = 0
 var spread_radius_px: float = 0.0
+## Wie oft ein Lauffeuer auf ihn übergesprungen ist (zählt nur hoch) und woher zuletzt: Daran zeigt
+## die Ansicht die Flammenzunge (Etappe 7a).
+var catch_count: int = 0
+var caught_from: Vector2 = Vector2.ZERO
 
 var _tick_ms: float = 0.0
 var _until_next_tick_ms: float = 0.0
@@ -58,8 +62,12 @@ func ignite(status: StatusParams, hit_damage: float, source_id: StringName) -> v
 
 ## Lauffeuer: übernimmt den Brand eines gestorbenen Nachbarn mit voller Dauer, sein Schaden je Takt
 ## mal `damage_factor` (Resistenz dieses Gegners statt der des Toten). Von selbst springt dieser
-## nicht weiter. Es gilt der stärkere Brand.
-func catch_from(other: EnemyBurn, damage_factor: float) -> void:
+## nicht weiter. Es gilt der stärkere Brand. `from_position`: wo der Tote lag (für die Ansicht).
+func catch_from(
+	other: EnemyBurn, damage_factor: float, from_position: Vector2 = Vector2.ZERO
+) -> void:
+	catch_count += 1
+	caught_from = from_position
 	var caught_damage := other.damage_per_tick * damage_factor
 	if not is_burning():
 		damage_per_tick = 0.0

@@ -10,7 +10,8 @@ extends Node2D
 ## das Bild; der Trefferkreis des Debug-Overlays hängt an der Wurzel und bleibt deshalb unabhängig
 ## von der Größe des Sprites (Regel 8). Mit `FireballSpriteConfig.use_effect_look` zeigt statt des
 ## Sprites ein `FireballEffectView` den Feuerball (Kern, Glühen, Funkenspur; Sonnenfeuer mit
-## Strahlenkranz).
+## Strahlenkranz). In Frost oder Blitz (PRD Elemente und Zustände 6.5) kommt die Form des Elements
+## dazu (`ElementProjectileDetail`: Kristallsplitter bzw. Entladungen).
 
 ## Wie fein der Trefferkreis gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
 const ARC_POINT_COUNT: int = 32
@@ -22,6 +23,8 @@ var _sprite_frames: SpriteFrames = null
 var _config: FireballSpriteConfig = null
 var _hit_radius: float = 0.0
 var _is_debug_visible: bool = false
+## Das Aussehen des Elements (Frost, Blitz) für die Form um den Kern; `null` = Feuer wie heute.
+var _element_look: ElementLook = null
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -32,12 +35,14 @@ func setup(
 	new_flight: FireballFlight,
 	shared_frames: SpriteFrames,
 	sprite_config: FireballSpriteConfig,
-	hit_radius: float
+	hit_radius: float,
+	element_look: ElementLook = null
 ) -> void:
 	flight = new_flight
 	_sprite_frames = shared_frames
 	_config = sprite_config
 	_hit_radius = hit_radius
+	_element_look = element_look
 
 
 func _ready() -> void:
@@ -58,6 +63,8 @@ func _ready() -> void:
 				_config.effect_look, flight.visual_scale, flight.visual_brightness, is_sunfire
 			)
 		)
+		if _element_look != null and _element_look.projectile_detail != ElementLook.Detail.NONE:
+			add_child(ElementProjectileDetail.create(_element_look, flight.visual_scale))
 		return
 	_sprite.play(FireballSpriteConfig.FLIGHT_CLIP_NAME)
 
