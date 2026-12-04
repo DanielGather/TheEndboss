@@ -4354,10 +4354,12 @@ Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_play
   Leiste, Zahl nur wo die Leiste eine hat, Rauten-Spitze, Shader, Hülle folgt dem Füllstand, Welle,
   Scherben und Aufbauen von unten aus der Config nachgerechnet, Ende der Scherben, „Blitzen
   verringern“, Signal nur bei Änderung, Tod), `test_barrier_config.gd` (+5: Farbe = Schutz, Abstand zu
-  Frost und Deathknight-Eisblau, `look` gültig/fehlt/ungültig), `test_dungeon_hud.gd` (+3),
+  Frost und Deathknight-Eisblau, `look` gültig/fehlt/ungültig), `test_dungeon_hud.gd` (+4, auch: Lichtband über die Breite nach dem Layout),
   `test_dungeon_world_barrier.gd` und `test_boss_arena_barrier.gd` (je +1: Balken, Hülle, HUD im
   echten Lauf), `test_audio_config.gd` (Ton hat eine Datei).
-- Volle Testsuite (`tools/check.ps1`): 10212 Tests, nach dem Lauf 3 rote Tests in `test_player_combat_config.gd` behoben (eine neue `BarrierConfig` hat jetzt ein Standard-Aussehen statt `null`; die Datei danach einzeln 15/15 grün) – also 10205 grün, 4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`); gdformat und gdlint sauber.
+- Volle Testsuite (`tools/check.ps1`, Lauf nach dem Nachtrag): 10213 Tests, 10207 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber. (Der erste Lauf hatte 3 rote Tests in
+  `test_player_combat_config.gd`: eine neue `BarrierConfig` hat jetzt ein Standard-Aussehen statt `null`.)
 
 **Bewusst anders als im PRD:**
 
@@ -4369,7 +4371,8 @@ Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_play
   Dungeon steht die Zahl im HUD, über der Figur nur der Balken (wie die Lebensleiste dort ohne Zahl).
 - **Keine Partikel** (`GPUParticles2D`) beim Brechen: die gezeichneten Scherben, der Lichtblitz und das
   Licht reichen als Höhepunkt und kosten fast nichts.
-- Die Rauten-Kante im HUD ist eine schräge Kante (StyleBox-Skew), über der Figur eine echte Spitze.
+- Die Rauten-Kante im HUD ist eine schräge Kante (StyleBox-Skew 1,0 mit eckigen Ecken), über der Figur
+  eine echte Spitze.
 
 **Von Claude Code entschieden:**
 
@@ -4381,18 +4384,21 @@ Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_play
 - Kein Ton bei Welle oder Wiederaufladen (nur das Brechen ist ein Höhepunkt; der Treffer-Ton der Figur
   bleibt wie bisher).
 - Werte zum Nachjustieren in `barrier_config.tres` → `look`: Höhe des Balkens, Hülle (Radius, Dicke,
-  Deckkraft), Scherben (Zahl, Tempo, Größe), Lichtblitz, Schimmer.
+  Deckkraft), Welle, Scherben (Zahl, Tempo, Größe, Breite, Streuung), Lichtblitz, Licht, Schimmer.
 
 **Erwartete Simulationswerte:** unverändert (nur Optik).
 
-**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\barriere_etappe2\`, mit `tools/screenshot.gd` und einer gelöschten Hilfsszene, die die Barriere
-direkt setzt): `arena_full_1920x1080.png`, `arena_partial_1280x720.png` (14/40, Welle),
-`arena_broken_1920x1080.png` und `arena_broken_1280x720.png` (Scherben, Lichtblitz),
-`arena_rebuild_1920x1080.png` (16/40 von unten), `dungeon_full_1920x1080.png` (HUD-Balken über
-„HP“), `dungeon_broken_1280x720.png`; dazu jeweils `*_crop.png` (Ausschnitt vergrößert). Selbst
-beurteilt: Zahl im Balken lesbar ab 1280×720 (nach Anheben auf 85 % Höhe und Schrift 13), Hülle klar
-erkennbar, aber nicht deckend; die Kante beim Aufbauen lief zu kräftig durch die Figur und ist jetzt
-dünner und blasser. Der Shader läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar).
+**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\barriere_etappe2\`, mit `tools/screenshot.gd` und einer danach gelöschten Hilfsszene, die die
+Barriere direkt setzt; alle mit dem eingecheckten Stand): `arena_full_1920x1080.png` (40/40, Lichtband
+im Balken), `arena_partial_1280x720.png` (14/40 kurz nach dem Treffer: Welle), `arena_broken_1920x1080.png`
+und `arena_broken_1280x720.png` (Scherben, Lichtblitz, Licht), `arena_rebuild_1920x1080.png` (16/40 von
+unten), `dungeon_full_1920x1080.png`, `dungeon_partial_1280x720.png` (HUD 15/40 mit schräger Kante),
+`dungeon_broken_1280x720.png`; dazu jeweils `*_crop.png` (Ausschnitt vergrößert). Selbst beurteilt: Zahl
+im Balken ab 1280×720 lesbar (nach Anheben auf 85 % Höhe und Schrift 13), Hülle klar erkennbar, aber
+nicht deckend; die Kante beim Aufbauen lief zuerst zu kräftig durch die Figur und ist jetzt dünner und
+blasser; die Schräge im HUD war mit runden Ecken nicht zu sehen und hat jetzt eckige Ecken. Der Shader
+läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x1080.png` und
+`dungeon_broken_1280x720.png` stammen vom Stand vor dem Nachtrag (HUD noch mit runden Ecken).
 
 **Prüfpunkte im Spiel** (Rahmen „Schutz“ ins aktive Raster, Charakter-Screen zeigt „Barriere“ > 0):
 

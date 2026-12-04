@@ -108,7 +108,7 @@ func _configure(config: BarrierConfig) -> void:
 	_accent_color = config.accent_color
 	for index in _look.shard_count:
 		# Gleichmäßig verteilt, leicht versetzt (fest, ohne Zufall: dieselben Scherben jedes Mal).
-		var angle := TAU * index / _look.shard_count + 0.35 * sin(index * 1.7)
+		var angle := TAU * index / _look.shard_count + _look.shard_angle_jitter * sin(index * 1.7)
 		_shard_directions.append(Vector2.from_angle(angle))
 	if _look.break_light_energy > 0.0:
 		_light = _build_light()
@@ -184,7 +184,7 @@ func _draw_wave() -> void:
 	var progress := clampf(_wave_age_s * 1000.0 / _look.wave_duration_ms, 0.0, 1.0)
 	var radius := _look.shell_radius + _look.wave_spread * ease(progress, 0.5)
 	var wave_color := Color(_accent_color, _look.wave_alpha * (1.0 - progress))
-	var width := _look.shell_width * (1.5 - progress)
+	var width := _look.shell_width * (_look.wave_start_width_factor - progress)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, _look.shell_point_count, wave_color, width)
 
 
@@ -203,7 +203,7 @@ func _draw_break() -> void:
 		var center := direction * distance
 		var spin := TAU * _look.shard_spin_per_s * _break_age_s + index
 		var along := Vector2.from_angle(spin) * length / 2.0
-		var across := along.orthogonal() * 0.45
+		var across := along.orthogonal() * _look.shard_width_share
 		draw_colored_polygon(
 			PackedVector2Array([center - along, center + across, center + along, center - across]),
 			shard_color

@@ -29,6 +29,19 @@ var _barrier_shimmer: ShaderMaterial = null
 @onready var _chests_label: Label = %ChestsLabel
 
 
+func _ready() -> void:
+	_barrier_bar.show_fill(barrier_config.accent_color, barrier_config.look.hud_fill_skew)
+	_barrier_shimmer = BarrierShimmer.create_material(barrier_config.look, 0.0, 1.0)
+	_barrier_bar.set_bar_material(_barrier_shimmer)
+	_barrier_bar.resized.connect(_fit_barrier_shimmer)
+	_fit_barrier_shimmer()
+
+
+## Das Licht läuft über die ganze Breite des Balkens (erst nach dem Layout bekannt).
+func _fit_barrier_shimmer() -> void:
+	_barrier_shimmer.set_shader_parameter(&"bar_width", maxf(_barrier_bar.size.x, 1.0))
+
+
 ## Das Leben: aufgerundet (wie `Math.ceil` der Referenz: 0,4 Leben sind noch "1"), das Maximum
 ## gerundet; die Leiste ist leer, solange es kein Maximum gibt.
 func show_hp(hp: float, max_hp: float) -> void:
@@ -44,12 +57,6 @@ func show_barrier(barrier: float, max_barrier: float) -> void:
 	_barrier_bar.visible = max_barrier > 0.0
 	if not _barrier_bar.visible:
 		return
-	if _barrier_shimmer == null:
-		var look := barrier_config.look
-		_barrier_bar.show_fill(barrier_config.accent_color, look.hud_fill_skew)
-		_barrier_shimmer = BarrierShimmer.create_material(look, 0.0, _barrier_bar.size.x)
-		_barrier_bar.set_bar_material(_barrier_shimmer)
-	_barrier_shimmer.set_shader_parameter(&"bar_width", maxf(_barrier_bar.size.x, 1.0))
 	var values: Dictionary[String, String] = {
 		"icon": Stats.get_definition(Stats.StatKey.BARRIER).icon,
 		"barrier": str(ceili(barrier)),

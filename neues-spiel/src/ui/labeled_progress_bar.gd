@@ -28,7 +28,8 @@ func show_border(color: Color, width_px: int) -> void:
 
 
 ## Färbt die Füllung (eine Kopie der Theme-Füllung) und schrägt sie um `skew` (StyleBox-Skew,
-## waagerecht), z. B. für die Barriere im HUD.
+## waagerecht; dann mit eckigen Ecken, damit die Schräge zu sehen ist), z. B. für die Barriere im
+## HUD.
 func show_fill(color: Color, skew: float) -> void:
 	var fill := _bar.get_theme_stylebox(&"fill")
 	if not fill is StyleBoxFlat:
@@ -36,6 +37,8 @@ func show_fill(color: Color, skew: float) -> void:
 	var styled := (fill as StyleBoxFlat).duplicate() as StyleBoxFlat
 	styled.bg_color = color
 	styled.skew = Vector2(skew, 0.0)
+	if skew != 0.0:
+		styled.set_corner_radius_all(0)
 	_bar.add_theme_stylebox_override(&"fill", styled)
 
 

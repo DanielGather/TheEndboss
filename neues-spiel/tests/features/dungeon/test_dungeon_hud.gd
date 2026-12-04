@@ -126,3 +126,14 @@ func test_the_barrier_bar_has_the_accent_color_and_a_slanted_edge() -> void:
 	assert_eq(Color(fill.bg_color, 1.0), accent)
 	assert_ne(fill.skew.x, 0.0, "Rauten-Kante")
 	assert_true(bar.material is ShaderMaterial, "Schimmer")
+
+
+func test_the_shimmer_runs_over_the_laid_out_width_of_the_barrier_bar() -> void:
+	var hud := _build_hud()
+	hud.show_barrier(20.0, 20.0)
+	await wait_process_frames(3)
+
+	var barrier_bar := hud.get_node("%BarrierBar") as LabeledProgressBar
+	var shimmer := (barrier_bar.get_node("%Bar") as ProgressBar).material as ShaderMaterial
+	assert_gt(barrier_bar.size.x, 100.0)
+	assert_almost_eq(shimmer.get_shader_parameter(&"bar_width") as float, barrier_bar.size.x, 0.5)

@@ -28,8 +28,9 @@ extends Resource
 @export var strip_text_outline_color: Color = Color(0.0, 0.0, 0.0, 1.0)
 ## Dicke des Rands um Symbol und Zahl (Arena-Einheiten).
 @export var strip_text_outline_px: int = 3
-## Schräge der Füllung im HUD des Dungeons (StyleBox-Skew, waagerecht): die Rauten-Kante dort.
-@export var hud_fill_skew: float = 0.6
+## Schräge der Füllung im HUD des Dungeons (StyleBox-Skew, waagerecht, mal der Balkenhöhe): die
+## schräge Kante dort, mit eckigen Ecken.
+@export var hud_fill_skew: float = 1.0
 
 @export_group("Schimmer")
 ## So viele Sekunden braucht das bewegte Licht einmal über den Balken. Mit „Animationen reduzieren“
@@ -68,6 +69,9 @@ extends Resource
 @export var wave_spread: float = 14.0
 ## Deckkraft der Welle am Anfang (0 bis 1).
 @export var wave_alpha: float = 0.85
+## Dicke der Welle am Anfang als Vielfaches von `shell_width`; sie wird bis zum Ende um
+## `shell_width` dünner.
+@export var wave_start_width_factor: float = 1.5
 
 @export_group("Brechen")
 ## So viele Scherben fliegen, wenn die Barriere bricht.
@@ -78,6 +82,11 @@ extends Resource
 @export var shard_speed: float = 110.0
 ## Länge einer Scherbe (Arena-Einheiten).
 @export var shard_size: float = 13.0
+## Breite einer Scherbe als Anteil ihrer Länge (Raute; 0 bis 1).
+@export var shard_width_share: float = 0.45
+## So weit (Bogenmaß) weichen die Scherben von gleichmäßig verteilten Richtungen ab (fest, ohne
+## Zufall: jedes Brechen sieht gleich aus).
+@export var shard_angle_jitter: float = 0.35
 ## Drehung der Scherben (Umdrehungen je Sekunde).
 @export var shard_spin_per_s: float = 1.5
 ## Deckkraft des Lichtblitzes beim Brechen (0 bis 1).
@@ -107,6 +116,7 @@ func validate() -> Array[String]:
 		"shard_size",
 		"break_flash_ms",
 		"break_light_size",
+		"wave_start_width_factor",
 	]:
 		problems.append_array(ConfigChecks.find_positive_problems(field, get(field) as float))
 	for field: String in [
@@ -119,11 +129,15 @@ func validate() -> Array[String]:
 		"wave_alpha",
 		"break_flash_alpha",
 		"reduced_flash_factor",
+		"shard_width_share",
 	]:
 		problems.append_array(
 			ConfigChecks.find_range_problems(field, get(field) as float, 0.0, 1.0)
 		)
 	problems.append_array(ConfigChecks.find_non_negative_problems("strip_gap", strip_gap))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("shard_angle_jitter", shard_angle_jitter)
+	)
 	if shell_point_count < 8:
 		problems.append("shell_point_count muss mindestens 8 sein (ist %s)." % shell_point_count)
 	if shard_count < 0:
