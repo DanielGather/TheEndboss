@@ -15,8 +15,8 @@ extends InstantArenaSpell
 ## übrigen sind Effekt-Treffer (`SpellImpact.is_repeat`) mit vollem Schaden und Lebensraub. Die
 ## Features der Runen und Schlüsselknoten
 ## (`BossFireballBoost`: Schaden samt Preis von Rudel, Abklingzeit als Takt, Element, Rudel,
-## Opferglut) gelten wie beim Feuerball; Blinkfeuer macht ganze Angriffstakte kritisch, jeder Stoß
-## gibt einen Stapel der Seelenernte. Explosionen der Opferglut sind Effekt-Treffer
+## Opferglut) gelten wie beim Feuerball; Blinkfeuer macht ganze Angriffstakte kritisch, jeder
+## Angriffstakt gibt einen Stapel der Seelenernte (wie die Boss-Mechaniken nur der erste Stoß). Explosionen der Opferglut sind Effekt-Treffer
 ## (`SpellImpact.is_repeat`). Die Geister verlassen die Arena nie (kein Fehlschuss). Zustand eines
 ## Kampfs.
 
@@ -108,7 +108,8 @@ func lead(
 		impact.is_repeat = slot > 0
 		impacts.append(impact)
 		_strike_points.append(center)
-	_harvest(step.striking.size())
+	# Seelenernte wie die Boss-Mechaniken: ein Stapel je Angriffstakt (der erste Stoß), nicht je Stoß.
+	_harvest(mini(1, step.striking.size()))
 	if shape.has_burnout():
 		for _spirit in step.burned_out:
 			var burst_center := (

@@ -172,3 +172,29 @@ func test_the_pack_adds_spirits() -> void:
 	_spell = _create(effects)
 
 	assert_eq(_spell.get_spirit_count(), 4)
+
+
+func test_the_soul_harvest_counts_only_the_first_strike_of_an_attack() -> void:
+	var pack := _catalog.get_support_rune(&"pack")
+	var effects: Array[AbilityUpgradeEffect] = [pack.get_effect(3)]
+	var boost := BossFireballBoost.from_effects(effects, null, 0.0, Element.Kind.FIRE)
+	var harvest := StaffTraitSoulHarvest.new()
+	harvest.duration_s = 100.0
+	harvest.max_stacks = 50
+	boost.soul_harvest = harvest
+	_spell = EmberSpiritsArenaSpell.create(_config, boost)
+	var targets: Array[CombatTarget] = [_target(1, BODY + Vector2(200, 0), CombatTarget.Kind.BOSS)]
+
+	var first := _lead(1, targets)
+	var takt_frames := int(_config.base_cooldown_ms / FRAME_MS)
+	var second := _lead(takt_frames, targets)
+
+	assert_eq(first.size(), 4, "vier Geister mit Rudel Stufe 3")
+	assert_eq(second.size(), 4, "der nächste Angriffstakt")
+	var one_stack := 1.0 + harvest.damage_percent_per_stack / 100.0
+	assert_almost_eq(
+		second[0].damage_roll.damage,
+		ATTACK * _config.base_damage_factor * one_stack,
+		0.0001,
+		"ein Stapel je Angriffstakt, nicht je Stoß"
+	)
